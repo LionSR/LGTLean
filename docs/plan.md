@@ -440,8 +440,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `zcr16_hyperfine_hint_normalization.tex`), `Examples/SU2HalfGenerators.lean`,
   `Gauge/FluxTube.lean` and `Examples/StrongCouplingU1.lean` (the strong-coupling flux tube and
   its minimality), `Examples/SumGaussLaw.lean`
-- [ ] the prepotential link `U = U_L U_R` of `SU(2)` (four oscillators, `N_L = N_R`): its left
-  and right laws, unitarity and determinant; the truncated rotation matrices `USum` for general
+- [x] the prepotential link `U = U_L U_R` of `SU(2)` (`Realization/Boson.lean`,
+  `Examples/SU2Prepotential.lean`): unitarity on `N_L = N_R` and the generator relations
+- [ ] the truncated rotation matrices `USum` for general
   `J_max` (needs `SU(2)` Clebsch–Gordan coefficients; the notes report that the `trace` formula
   of 1409.3085 line 720 and 1503.02312 line 2248 fails for `j ≥ 1`, to be checked before any
   statement relies on it)

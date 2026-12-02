@@ -5,6 +5,7 @@ import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
+import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StrongCouplingU1
@@ -40,6 +41,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
