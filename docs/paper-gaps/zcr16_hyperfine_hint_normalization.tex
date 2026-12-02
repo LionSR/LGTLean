@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Normalization of the Interaction in the Hyperfine Realization of the $SU(2)$ Link}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, \emph{Quantum Simulations of Lattice Gauge Theories
+using Ultracold Atoms in Optical Lattices}, arXiv:1503.02312v2, source file
+\texttt{progrep.tex}, Section ``Realization of the truncated on-link
+interactions'', lines 2264--2353.
+
+The scattering produces, on an even link, the interaction
+$\epsilon\sum_{ij}\psi^\dagger_i M_{ij}\chi_j+\mathrm{h.c.}$ with
+\begin{equation}
+  M=\frac{1}{\sqrt2}\begin{pmatrix}
+    b_2^\dagger b_0+b_0^\dagger b_{-2} & -b_1^\dagger b_0+b_0^\dagger b_{-1}\\
+    -b_{-1}^\dagger b_0+b_0^\dagger b_1 & b_0^\dagger b_2+b_{-2}^\dagger b_0
+  \end{pmatrix}
+\end{equation}
+(lines 2323--2328), and similarly with $M^\dagger$ on odd links. Under the
+relabellings \texttt{M1} and \texttt{M2} of the atomic levels as link states
+the source states $M=U$ on even links and $M^\dagger=U$ on odd links, with $U$
+the link variable truncated at $J_{\max}=\tfrac12$, whose nonzero matrix
+elements are the Clebsch--Gordan coefficients $\pm1/\sqrt2$ (lines
+2344--2346). It then writes (line 2352)
+\begin{equation}
+  H_{\mathrm{int}}=\frac{\epsilon}{\sqrt2}\sum_n\bigl(\Psi_n^\dagger
+  U_{n,n+1}\Psi_{n+1}+\mathrm{h.c.}\bigr).
+\end{equation}
+
+\section{Deviation}
+
+The factor $1/\sqrt2$ is already part of $M$, and $M=U$ holds with it. The
+interaction obtained from the scattering is therefore
+$\epsilon\sum_n(\Psi_n^\dagger U_{n,n+1}\Psi_{n+1}+\mathrm{h.c.})$; the
+printed factor $1/\sqrt2$ counts the normalization twice.
+
+\section{Formal status}
+
+\texttt{LGT.SU2HalfHyperfine.even\_intertwines} and
+\texttt{LGT.SU2HalfHyperfine.odd\_intertwines} prove $M=U$ and $M^\dagger=U$
+with $M$ as printed, including its factor $1/\sqrt2$, for the truncated link
+variable \texttt{LGT.SU2Half.U}. The library does not state $H_{\mathrm{int}}$
+with the printed coefficient. The correction changes only the value of the
+hopping amplitude, not gauge invariance.
+
+\end{document}

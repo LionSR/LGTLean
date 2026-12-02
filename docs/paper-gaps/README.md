@@ -26,3 +26,7 @@ Notes:
   Hamiltonian have the projector `P_0(x + e_i)` on the right of the link
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
+- `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
+  hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
+  carries the factor `1/√2` and equals `U`, so the interaction `H_int` of
+  line 2352 has a superfluous `1/√2`.

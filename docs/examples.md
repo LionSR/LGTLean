@@ -26,6 +26,14 @@ Line numbers refer to the sources at the versions pinned in
 | `SU(2)` in one dimension, colour-neutral basis | 1707.06434 lines 107–470 | Reduced basis; dimension formula; reduced Hamiltonian; exactness of `j_max ≥ N/4` | `Models/SU2Chain/` | planned (needs fermionic matter) |
 | `SU(2)` string breaking setup | 1505.04441 lines 61–122 | Hamiltonian with `j ≤ ½` links; static charges | `Models/SU2Chain/` | planned (needs fermionic matter; the link is `Examples/SU2Half.lean`) |
 | Elimination of fermionic matter (`U(N)`, `SU(2N)`, `ℤ_{2N}`) | 1805.05347 | The transformation `𝒰` and the transformed Hamiltonian | `Reduction/Fermion/` | planned (Stage 3, needs graded algebras) |
+| `ℤ_N` clock and shift operators | 1503.02312 lines 815–888 | `P^N = Q^N = 1`, `P† Q P = e^{iδ} Q`; Gauss law `∏ P† ∏ P`; electric term | `Examples/ZNClock.lean` | done (identified with `AbelianFlux.zmodLink`) |
+| Spin-gauge truncation of cQED | 1503.02312 lines 1867–1898, `eq:HSG` | `U = L₊/√(ℓ(ℓ+1))` is a gauge link; matrix elements; `[L_z, L₊] = L₊`, `[L₊, L₋] = 2L_z` | `Examples/SpinGauge.lean`, `Realization/CutoffFlux.lean` (`weightedLink`) | done (integer `ℓ`) |
+| Hyperfine realization of the `SU(2)` link at `J_max = ½` | 1503.02312 lines 2323–2347 | `M = U` on even links, `M† = U` on odd links | `Examples/SU2HalfHyperfine.lean` | done; `zcr16_hyperfine_hint_normalization.tex` |
+| Two-boson (Schwinger) realization of the cQED link | 1503.02312 lines 2056–2085 | Link from two boson modes; half-integer `ℓ` for odd atom number | `Examples/SpinGauge.lean` | planned |
+| `SU(2)` prepotential link `U = U_L U_R` | 1503.02312 lines 2116–2150 | Untruncated link from two doublets of bosons; left and right laws | `Realization/Prepotential.lean` | planned |
+| Truncated rotation matrices for any `J_max` and `j` | 1503.02312 lines 2199–2251 (`USum`) | Truncated link as a sum over Clebsch–Gordan blocks; the `trace` formula holds for `j = ½` only (reported in `docs/sources/1503.02312.md`, to verify) | `Examples/SU2Half.lean` | planned (needs `SU(2)` Clebsch–Gordan coefficients) |
+| Strong-coupling energies and flux tubes | 1503.02312 lines 1095–1157 | `L² U \|0⟩ = C₂ U \|0⟩`; flux-tube energy proportional to length | | planned |
+| Plaquettes from a Gauss-law penalty | 1503.02312 lines 1749–1834 | Exact second-order operator identity; the low-energy statement is perturbative | | planned |
 
 ## Tensor network states
 
