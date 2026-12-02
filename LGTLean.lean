@@ -2,6 +2,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
+import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis

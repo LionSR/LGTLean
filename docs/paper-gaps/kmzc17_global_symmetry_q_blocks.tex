@@ -1,0 +1,53 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Global Symmetry of an MPV in Canonical Form: the Permutation of the $q$ Blocks}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{open}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, Corollary
+\texttt{thm:GlobalSymmUnitary} (lines 1486--1511): if a tensor $A$ in canonical
+form II generates matrix product vectors with $\Theta^{\otimes N}\lvert\psi^N_A
+\rangle=\lvert\psi^N_A\rangle$ for a unitary $\Theta$, then
+$\sum_{i'}\Theta_{ii'}A^{i'}=X^{-1}\Pi^{-1}A^i\Pi X$ with $X$ block diagonal in
+the block structure of $A$ and $\Pi$ ``a permutation between the $j$ blocks of
+$A$ (it does not permute the $q$ blocks)''. The proof (lines 1513--1515) argues
+that, since the coefficients $\mu_{j,q}$ are the same for $A$ and $\Theta A$,
+$\Pi$ permutes only $j$ blocks.
+
+\section{Counterexample}
+
+Take one physical level, $A=[1]\oplus[-1]$, the normal tensor $[1]$ with the
+weights $\mu_{1,1}=1$, $\mu_{1,2}=-1$, and $\Theta=-1$. Then
+$\psi^N_A=\operatorname{tr}(A^N)=1+(-1)^N$ and
+$\Theta^{\otimes N}\psi^N_A=(-1)^N\psi^N_A=\psi^N_A$ for every $N$. But
+$\Theta A=-A=[-1]\oplus[1]$, and for every invertible $X$ with the block
+structure of $A$, here a diagonal matrix, $X^{-1}AX=A\neq -A$. The
+permutation $\Pi$ exchanging the two $q$ blocks does give $\Pi^{-1}A\Pi=-A$.
+
+The proof drops the phases $e^{i\phi_j}$ of \texttt{prop:similarBNTs}: $\Theta$
+may multiply a normal tensor of the basis by a phase, which permutes the
+$q$ blocks of that $j$ whose weights differ by that phase.
+
+\section{Formal status}
+
+\texttt{LGT.MPS.GlobalSymmCounterexample.invariant},
+\texttt{LGT.MPS.GlobalSymmCounterexample.not\_conj\_diagonal} and
+\texttt{LGT.MPS.GlobalSymmCounterexample.conj\_swap}. The corrected corollary,
+with $\Pi$ allowed to permute the $q$ blocks of each $j$ (and $X$ then block
+diagonal), is not formalized; it rests on the fundamental theorem of matrix
+product vectors in canonical form.
+
+\end{document}

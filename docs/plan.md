@@ -418,8 +418,10 @@ Stage 4, started:
   arXiv:1708.00362 for normal tensors (scope restriction, note
   `kmzc17_local_symmetry_normal.tex`)
 - [ ] the same for a tensor in canonical form, through `lem:BAAAA_CFequ`
-- [ ] Theorem 2 (pure gauge) and Theorem 3 (matter and gauge); first settle the question about
-  `thm:GlobalSymmUnitary` in `docs/sources/1708.00362.md`, section 5
+- [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
+  act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
+  `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)
+- [ ] Theorem 2 (pure gauge) and Theorem 3 (matter and gauge)
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
