@@ -369,9 +369,12 @@ Stage 2, remaining, in order:
 - [x] `Realization/GroupElementGauge.lean`: the gauge group acts on product basis states by
   `g_e ↦ k(src) g_e k(dst)⁻¹`; a state is gauge invariant iff its wave function is constant on
   gauge orbits (any group, any lattice)
-- [ ] on a ring, gauge orbits are classified by the conjugacy class of the holonomy, so the
-  gauge-invariant subspace is the space of class functions of the holonomy (needs a gauge
-  fixing along a spanning path)
+- [x] `Models/PureGauge/Ring.lean`: on a ring, gauge orbits are the conjugacy classes of the
+  holonomy, and the gauge-invariant states are the class functions of the holonomy
+  (**Stage 1 acceptance theorem**, `LGT.Ring.gauge_invariant_iff`, any group)
+- [ ] on a general connected lattice, gauge orbits are classified by the holonomies of a basis
+  of loops at a base vertex, up to simultaneous conjugation (gauge fixing along a spanning
+  tree)
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 
