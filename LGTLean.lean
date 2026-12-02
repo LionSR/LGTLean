@@ -1,5 +1,7 @@
 import LGTLean.Examples.D3
+import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
