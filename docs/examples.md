@@ -34,7 +34,7 @@ Line numbers refer to the sources at the versions pinned in
 | Local symmetry of a matter MPS is trivial | 1708.00362 Theorem 1 | For normal tensors | `States/LocalSymmetry.lean` | done (normal tensors) |
 | Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective; orthonormal for unitary coupling | `Examples/MPS/ClebschGordan.lean` | done (any representations and invertible coupling matrix) |
 | `D₁₀` example: local symmetry without global symmetry | 1708.00362 Prop 11, lines 2419–2571 | Explicit tensors with the local symmetry, no global symmetry for `A`, no local symmetry for `B` | `Examples/MPS/D10.lean` | done |
-| `SU(2)` MPS with Gauss law | 1708.00362 lines 2590–2693 | | `Examples/MPS/SU2Gauss.lean` | planned |
+| `SU(2)` MPS with Gauss law | 1708.00362 lines 2590–2693 | Virtual Gauss laws of `A` and `B`; lattice Gauss law `eq:GaussLaw2` | `Examples/MPS/SU2Gauss.lean`, `States/GaussLaw.lean` | done (any generators and invertible coupling matrix) |
 | `ℤ₂` gauge–Higgs PEPS; toric code from the product state | 1407.1025 lines 249–283 | Gauss projector, CNOT disentangler, gauged `|+⟩^{⊗V}` is the toric code, filtered states | `Examples/Z2GaugeHiggs.lean` | done (any finite graph; the PEPS form of the state is not formalized) |
 | Square-lattice gauge-invariant PEPS | 2410.18947 lines 304–526 | Symmetry conditions on the tensors | `Examples/PEPS/Square.lean` | planned (Stage 8) |
 | `U(1)` and `SU(2)` gauge-invariant PEPS | 1511.08426 lines 336–765 | Construction and verification | `Examples/PEPS/` | planned (Stage 8) |

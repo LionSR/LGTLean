@@ -1,6 +1,7 @@
 import LGTLean.Examples.D3
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
+import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
@@ -38,4 +39,5 @@ import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Rep.Intertwiner
+import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
