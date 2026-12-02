@@ -1,4 +1,5 @@
 import LGTLean.Examples.D3
+import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.SU2Gauss
@@ -6,6 +7,7 @@ import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.U1
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
+import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
@@ -64,6 +66,8 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.Vertex
+import LGTLean.Reduction.GaussPenalty
+import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry

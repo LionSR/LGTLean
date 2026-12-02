@@ -48,3 +48,9 @@ Notes:
   carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
   legs are contracted with bras. With `R_g^†` on kets the map is not a
   homomorphism for a nonabelian group.
+- `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
+  effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
+  lines 1749–1834) is formalized as the exact identity
+  `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and the odd orders
+  of the loop method vanish exactly; the perturbative claims and the
+  quantum-rotor approximation are not.

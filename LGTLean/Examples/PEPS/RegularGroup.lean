@@ -157,12 +157,13 @@ def vertexRep (v : V) (Q Qinv : Matrix (Cfg G Λ v) (Cfg G Λ v) ℂ) (hQ : Qinv
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc Qinv, hQ, Matrix.one_mul]
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq E] in
 /-- The action on the virtual legs at a vertex of `L_g` at the targets and `R_g⁻¹` at the
 sources is the permutation `η ↦ act g η`. -/
 theorem gaugeAction_eq (v : V) (g : G) (η η' : Cfg G Λ v) :
     gaugeAction Λ (fun _ : E ↦ G) (fun _ ↦ leftReg) (fun _ g ↦ rightReg g⁻¹) g v η η' =
       if η' = act Λ v g η then 1 else 0 := by
+  classical
   unfold gaugeAction endpointAction
   have h : (if η' = act Λ v g η then (1 : ℂ) else 0) =
       if ∀ p ∈ Finset.univ, η' p = act Λ v g η p then 1 else 0 := by

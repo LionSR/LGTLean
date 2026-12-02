@@ -1,0 +1,65 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Effective Gauge Invariance from a Gauss-Law Penalty: the Second-Order Term}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, source file \texttt{progrep.tex}.
+The penalty $H_G=\lambda\sum_{\mathbf n}G_{\mathbf n}^2$ (\texttt{eq:HG},
+lines 1749--1760) makes transitions out of the gauge-invariant sector
+energetically forbidden, and ``an effective Hamiltonian for the ground sector
+has been introduced''. In the proposal for compact QED with link condensates
+(lines 1815--1834 and the figure \texttt{fig:Generation-of-plaquette}),
+second-order processes of two hops close a plaquette, or give a constant when
+a hop is followed by its inverse. The sum Gauss law of the experiment is
+\texttt{eq:modgauss} (line 1842). No formula for the second-order term is
+printed.
+
+\section{Deviation}
+
+The formal statements are the exact algebra behind the second order: if every
+term $V_k$ shifts the Gauss generators by numbers with
+$\sum_{\mathbf n}\delta_{k,\mathbf n}^2=c$ ($c=2$ for a hop between
+neighbouring links), then $V$ maps the gauge-invariant sector into the
+eigenspace $\lambda c$ of $H_G$, $PVP=0$, the second-order term
+$-PV(H_G-E_0)^{-1}VP$ equals $-(\lambda c)^{-1}PV^2P$ exactly, and of the
+products $V_kV_l$ only those with $\delta_k+\delta_l=0$ survive the projection.
+The claim that this term governs the low-energy dynamics up to higher orders
+in $1/\lambda$ (the Schrieffer--Wolff expansion) is not formalized, and
+neither is the quantum-rotor approximation $a\approx\sqrt{N_0}e^{i\theta}$
+that turns $a_1^\dagger a_2a_3^\dagger a_4$ into the plaquette of compact QED.
+
+The same applies to the loop method (lines 2367--2379): the parity argument
+that the perturbative series of the ancilla hopping contains only even orders
+is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for a product with an odd
+number of hops; that the fourth order is the plaquette interaction is not.
+
+\section{Formal status}
+
+\texttt{LGT.GaussPenalty.secondOrder\_eq},
+\texttt{LGT.GaussPenalty.proj\_apply\_eq\_zero},
+\texttt{LGT.GaussPenalty.isGaugeInvariant\_mul} and
+\texttt{LGT.GaussPenalty.proj\_mul\_apply\_eq\_zero} hold for any vector
+space; \texttt{LGT.PenaltyPlaquette} instantiates them for bosons on the links
+of any lattice with the sum Gauss law. \texttt{LGT.ParityOrders} and
+\texttt{LGT.LoopMethod} give the vanishing of the odd orders.
+
+\section{Elimination plan}
+
+A formal Schrieffer--Wolff bound for a penalty with a gap $\lambda c$ would
+give the effective Hamiltonian with an error $O(\lVert V\rVert^3/\lambda^2)$
+on the low-energy subspace.
+
+\end{document}
