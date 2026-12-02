@@ -187,9 +187,9 @@ group, any lattice (1409.3085 lines 360–367, 397, 407: candidate theorems 10,
   paired with `G` by characters, the link algebra of operators on `Λ →₀ ℂ`
   with `U |λ⟩ = |λ + 1⟩` and translations acting by the character. `Λ = ℤ` is
   `U(1)`; `Λ = ZMod N` is `ℤ_N`.
-- `Realization/FiniteGroup.lean`: the link algebra `Matrix G G ℂ` with
-  permutation matrices for `left`, `right` and the diagonal `U` of
-  1409.3085 `gUh`; the electric term from a class function.
+- `Realization/GroupElement.lean`: the link algebra of operators on finitely
+  supported functions on the group, with `left`, `right` the translations and the diagonal `U`
+  of 1409.3085 `gUh`; the electric term from a class function.
 - `Net/FinsuppNet.lean`: operators on finitely supported wave functions of a
   system of sites with arbitrary basis types, as `SiteAlgebras`.
 
@@ -321,13 +321,16 @@ Stage 1, in order:
 
 - [ ] `Rep/Basic.lean`
 - [x] `Realization/FinsuppOperator.lean`, `Realization/AbelianFlux.lean`
-- [x] `Realization/FiniteGroup.lean`
+- [x] `Realization/GroupElement.lean` (replaces `Realization/FiniteGroup.lean`): the link in the
+  group-element basis on finitely supported functions, for any group; electric terms from class
+  functions of a finite group
+- [x] `Realization/GroupElementWilson.lean`: Wilson lines are `D` of the holonomy on product basis
+  states; Wilson loops are diagonal with the character as eigenvalue (1409.3085 `discmag`)
 - [ ] `Rep/Intertwiner.lean`
 - [x] `Net/TensorSites.lean` (operators on a tensor product of arbitrary site modules; replaces
   the planned `Net/FinsuppNet.lean`) and `Gauge/TensorSystem.lean` (the gauge system on
   `(⨂ v, MM v) ⊗ (⨂ e, ML e)` for any link and matter realizations)
-- [ ] `GaugeLink.mapEquiv`: transport along an algebra isomorphism, to use the finite-group link
-  (`Matrix G G 𝕜`) in the tensor system
+
 
 Stage 2:
 
@@ -363,8 +366,9 @@ Stage 2, remaining, in order:
 - [ ] a flux cutoff `|l| ≤ Λ` that is not a group: the link variable is then not invertible, so
   it is not a `GaugeLink`; needs a weaker structure (covariance without invertibility) and the
   comparison on the Gauss-law states
-- [ ] `GaugeLink.mapEquiv` and the finite-group link in the tensor system; pure gauge theory on
-  a ring: the gauge-invariant subspace is the space of class functions of the holonomy
+- [ ] pure gauge theory on a ring with the group-element link: the action of the gauge group on
+  product basis states (`|g_e⟩ ↦ |k(src) g_e k(dst)⁻¹⟩`), and the gauge-invariant subspace as
+  the class functions of the holonomy
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 

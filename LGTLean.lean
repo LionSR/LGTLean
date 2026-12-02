@@ -20,8 +20,9 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FiniteGroup
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.GroupElement
+import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.LocalSymmetry

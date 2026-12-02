@@ -24,6 +24,7 @@ the model.
 * `LGT.Lattice.Path` — paths along links, in either direction.
 * `LGT.Lattice.Path.links` — the links a path uses.
 * `LGT.Lattice.Path.flow` — the signed number of times a path follows each link.
+* `LGT.Lattice.Path.holonomy` — the ordered product of group elements along a path.
 
 ## Main results
 
@@ -74,6 +75,14 @@ def append : ∀ {x y z : V}, Λ.Path x y → Λ.Path y z → Λ.Path x z
   | _, _, _, nil _, q => q
   | _, _, _, forward e p, q => forward e (p.append q)
   | _, _, _, backward e p, q => backward e (p.append q)
+
+/-- The holonomy of a path in a configuration `g` of group elements on the links: the ordered
+product of `g e` along the links followed forwards and of `(g e)⁻¹` along the links followed
+backwards. -/
+def holonomy {G : Type*} [Group G] (g : E → G) : ∀ {x y : V}, Λ.Path x y → G
+  | _, _, nil _ => 1
+  | _, _, forward e p => g e * p.holonomy g
+  | _, _, backward e p => (g e)⁻¹ * p.holonomy g
 
 /-- The flow of a path: the number of times it follows each link forwards, minus the number of
 times it follows it backwards. -/
