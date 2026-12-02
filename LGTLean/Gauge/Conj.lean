@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.Algebra.Equiv
+import Mathlib.Algebra.Algebra.Subalgebra.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.GroupTheory.NoncommPiCoprod
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -131,6 +132,13 @@ theorem trace_liftMatrix_mul_mul {M N : Matrix n n 𝕜} (h : N * M = 1) (X : Ma
     Matrix.mul_one]
 
 end LiftMatrix
+
+/-- The entries of a product of matrices with entries in a subalgebra lie in the subalgebra. -/
+theorem _root_.Subalgebra.matrix_mul_apply_mem {𝕜 A n : Type*} [CommSemiring 𝕜] [Semiring A]
+    [Algebra 𝕜 A] [Fintype n] {B : Subalgebra 𝕜 A} {M N : Matrix n n A}
+    (hM : ∀ i j, M i j ∈ B) (hN : ∀ i j, N i j ∈ B) (i j : n) : (M * N) i j ∈ B := by
+  rw [Matrix.mul_apply]
+  exact sum_mem fun k _ ↦ mul_mem (hM i k) (hN k j)
 
 end LGT
 

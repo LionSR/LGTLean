@@ -306,15 +306,16 @@ Done:
 - [x] `Net/LocalNet.lean`, `Net/MatrixNet.lean`.
 - [x] Sources fetched and read; extraction notes in `docs/sources/`.
 
-Stage 0, in order:
+Stage 0 (complete; acceptance theorem
+`LGT.GaugeSystem.KogutSusskind.commute_gauge_hamiltonian`):
 
 - [x] `Net/SiteAlgebras.lean`
 - [x] `Gauge/Link.lean`
 - [x] `Gauge/Matter.lean`
 - [x] `Gauge/Lattice.lean`
 - [x] `Gauge/System.lean`
-- [ ] `Gauge/WilsonLine.lean`
-- [ ] `Gauge/KogutSusskind.lean`
+- [x] `Gauge/WilsonLine.lean`
+- [x] `Gauge/KogutSusskind.lean`
 
 Stage 1, in order:
 

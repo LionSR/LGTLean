@@ -1,4 +1,5 @@
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
