@@ -8,6 +8,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StrongCouplingU1
+import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
