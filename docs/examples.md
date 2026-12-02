@@ -34,7 +34,8 @@ Line numbers refer to the sources at the versions pinned in
 | Truncated rotation matrices for any `J_max` and `j` | 1503.02312 lines 2199–2251 (`USum`) | Truncated link as a sum over Clebsch–Gordan blocks; the `trace` formula holds for `j = ½` only (reported in `docs/sources/1503.02312.md`, to verify) | `Examples/SU2Half.lean` | planned (needs `SU(2)` Clebsch–Gordan coefficients) |
 | Strong-coupling energies and flux tubes | 1503.02312 lines 1095–1157 | `L² U \|0⟩ = C₂ U \|0⟩`; flux-tube energy proportional to length | `Examples/SU2HalfGenerators.lean` | `SU(2)` at `J_max = ½` done (generators of traceless `T`, generator relations, `L² = R² = j(j+1)`, `L² U\|0⟩ = ¾ U\|0⟩`); `U(1)` flux tube on any lattice, its energy `g²/2 · R` and its minimality in the two-charge sector in `Examples/StrongCouplingU1.lean`, `Gauge/FluxTube.lean` (the minimality, only asserted in the source, proved with a potential of slope at most one) |
 | Sum Gauss law of the atomic simulator and its staggered sign change | 1503.02312 lines 1838–1850, `eq:modgauss`, `eq:cantrans` | The sum Gauss law is `(-1)^{m+n}` times the divergence Gauss law of the transformed field | `Examples/SumGaussLaw.lean` | done (any bipartite lattice) |
-| Plaquettes from a Gauss-law penalty | 1503.02312 lines 1749–1834 | Exact second-order operator identity; the low-energy statement is perturbative | | planned |
+| Plaquettes from a Gauss-law penalty | 1503.02312 lines 1749–1834 | Exact second-order operator identity; the low-energy statement is perturbative | | planned (perturbative) |
+| Loop method: plaquettes from virtual loops of ancillary fermions | 1503.02312 lines 2367–2379 | Odd orders of the ancilla hopping vanish; the plaquette appears at fourth order | | planned (perturbative; needs fermionic matter) |
 
 ## Tensor network states
 
