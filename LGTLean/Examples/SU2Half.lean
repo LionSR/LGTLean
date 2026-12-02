@@ -46,6 +46,8 @@ source's example.
 * `LGT.SU2Half.trace_Urev_mul_U` — `Tr(U† U) = 2` on `|0⟩` and `½` on the states `|½ m n⟩`,
   that is `2 - (3/2) P_{½}`.
 * `LGT.SU2Half.not_isInvertible` — the truncated link variable is not invertible.
+* `LGT.SU2Half.finrank_space`, `LGT.SU2Half.six_mul_sum_sq` — the five states, and the number
+  of states for a general cutoff.
 -/
 
 open Matrix
@@ -75,6 +77,22 @@ theorem ε_mul_transpose : ε * εᵀ = 1 := by
 
 /-- The five-state link space: `ℂ` for `j = 0` and `2 × 2` matrices for `j = ½`. -/
 abbrev Space := ℂ × Matrix (Fin 2) (Fin 2) ℂ
+
+/-- The truncated link space has five states. Source: arXiv:1409.3085v2, line 717, at
+`J_max = ½`. -/
+theorem finrank_space : Module.finrank ℂ Space = 5 := by
+  simp [Module.finrank_prod, Module.finrank_matrix]
+
+/-- The number of states of the link truncated at `J_max = n/2`: `Σ_{j ≤ J_max} (2j + 1)²`
+equals `(J_max + 1)(2J_max + 1)(4J_max + 3)/3`, here multiplied by `6`. Source:
+arXiv:1409.3085v2, line 717. -/
+theorem six_mul_sum_sq (n : ℕ) :
+    6 * ∑ k ∈ Finset.range (n + 1), (k + 1) ^ 2 = (n + 2) * (n + 1) * (2 * n + 3) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, mul_add, ih]
+    ring
 
 /-- The normalization `1/√2` of the Clebsch–Gordan coefficients. -/
 def c : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
