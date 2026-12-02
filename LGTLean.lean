@@ -6,6 +6,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.System
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
+import LGTLean.Models.Schwinger.Defs
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
