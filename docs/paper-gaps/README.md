@@ -19,8 +19,9 @@ Notes:
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, open): Theorem
-  `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors,
-  not for tensors in canonical form.
+  `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
+  and for the canonical form with a left-canonical basis; the reduction of a
+  general canonical form to that gauge is not formalized.
 - `zc19_hardcore_projector_order.tex` (local correction, resolved): in
   arXiv:1905.00652 the physical hopping term `Hspinphys` and the final
   Hamiltonian have the projector `P_0(x + e_i)` on the right of the link

@@ -55,17 +55,28 @@ $X=\sum_{i'}\Theta_{ii'}A^{i'}-A^i$, invariance gives
 $\operatorname{tr}(X\,A^{w})=0$ for every word $w$ of length $N$, and these
 words span all matrices, so $X=0$.
 
+\section{Canonical form}
+
+The theorem is now also formalized for a tensor in canonical form presented by
+a basis of left-canonical normal tensors with nonzero weights
+(\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant}), through the
+lemma \texttt{lem:BAAAA\_CFequ} as proved in TNLean
+(\texttt{IsLeftCanonicalBNTPresentation.markedTensor\_basis\_eq\_of\_trace\_agree}),
+which also supplies the length $N$ with $\sum_q\mu_{jq}^N\neq 0$ that the
+source uses at line 1437 without proof. The hypothesis is the invariance under
+$\Theta$ on the first site for every length.
+
 \section{Elimination plan}
 
-Formalize the source's lemma for a tensor in canonical form. The additional
-input is the independence of the blocks of a basis of normal tensors
-(Proposition \texttt{prop:OrthogBNT}, line 1349), available in TNLean for
-its presentations by a basis of normal tensors, and the existence of a
-length $N$ with $\sum_q\mu_{jq}^N\neq 0$ for nonzero weights (used at line
-1437 and not proved in the source).
+The remaining restriction is the left-canonical gauge of the basis tensors and
+the absence of the gauges $V_{jq}$ of the source's block structure. Every
+canonical form is of this form after a gauge transformation of each block, and
+the conclusion is covariant under it; formalize that reduction.
 
 \section{Lean declarations}
 
-\texttt{LGT.MPS.twisted\_eq\_of\_site\_invariant}.
+\texttt{LGT.MPS.twisted\_eq\_of\_site\_invariant} (normal tensors),
+\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant} (canonical form with
+a left-canonical basis).
 
 \end{document}

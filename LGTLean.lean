@@ -81,5 +81,6 @@ import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
+import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance

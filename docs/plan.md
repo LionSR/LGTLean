@@ -417,7 +417,9 @@ Stage 4, started:
 - [x] `States/LocalSymmetry.lean`: `LGT.MPS.twisted_eq_of_site_invariant`, Theorem 1 of
   arXiv:1708.00362 for normal tensors (scope restriction, note
   `kmzc17_local_symmetry_normal.tex`)
-- [ ] the same for a tensor in canonical form, through `lem:BAAAA_CFequ`
+- [x] the same for a tensor in canonical form, through `lem:BAAAA_CFequ` (TNLean's
+  `markedTensor_basis_eq_of_trace_agree`; basis tensors left-canonical,
+  `States/LocalSymmetryCF.lean`)
 - [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
   act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
   `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)

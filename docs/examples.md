@@ -42,7 +42,7 @@ Line numbers refer to the sources at the versions pinned in
 
 | Example | Source | Content to formalize | File | Status |
 |---------|--------|----------------------|------|--------|
-| Local symmetry of a matter MPS is trivial | 1708.00362 Theorem 1 | For normal tensors | `States/LocalSymmetry.lean` | done (normal tensors) |
+| Local symmetry of a matter MPS is trivial | 1708.00362 Theorem 1 | For normal tensors and for the canonical form | `States/LocalSymmetry.lean`, `States/LocalSymmetryCF.lean` | done (normal tensors; canonical form with a left-canonical basis of normal tensors, through TNLean's `lem:BAAAA_CFequ`) |
 | Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective; orthonormal for unitary coupling | `Examples/MPS/ClebschGordan.lean` | done (any representations and invertible coupling matrix) |
 | Global symmetry of an MPV in canonical form: `q` blocks may be permuted | 1708.00362 `thm:GlobalSymmUnitary`, lines 1486–1515 | `A = [1] ⊕ [-1]`, `Θ = -1`: invariant for all `N`, not of the claimed form | `Examples/MPS/GlobalSymmCounterexample.lean` | done (counterexample; `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`) |
 | `D₁₀` example: local symmetry without global symmetry | 1708.00362 Prop 11, lines 2419–2571 | Explicit tensors with the local symmetry, no global symmetry for `A`, no local symmetry for `B` | `Examples/MPS/D10.lean` | done |
