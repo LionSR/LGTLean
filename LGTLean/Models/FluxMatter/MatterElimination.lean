@@ -220,6 +220,14 @@ theorem embedFlux_single (l : AdmissibleFlux Λ s) (a : 𝕜) :
     embedFlux 𝕜 Λ s (Finsupp.single l a) = a • tensorBasis 𝕜 (occOf Λ s l.1) l.1 := by
   simp [embedFlux, Finsupp.linearCombination_single]
 
+omit [DecidableEq E] in
+/-- **The map `W'` is injective**: distinct admissible configurations of fluxes go to linearly
+independent states of the gauge theory. -/
+theorem embedFlux_injective [Finite V] : Function.Injective (embedFlux 𝕜 Λ s) :=
+  (linearIndependent_tensorBasis (𝕜 := 𝕜) (XM := fun _ : V ↦ Bool) (XL := fun _ : E ↦ ℤ)).comp
+    (fun l : AdmissibleFlux Λ s ↦ (occOf Λ s l.1, l.1))
+    (fun _ _ h ↦ Subtype.ext (congrArg Prod.snd h))
+
 variable [Fintype V]
 
 /-- **The Hamiltonian of the gauge field alone**: the electric term, the mass term as a function

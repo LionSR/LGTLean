@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.SiteAlgebras
 import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 
 /-!
 # Operators on a tensor product of site spaces
@@ -124,6 +125,26 @@ theorem siteEnd_basisVec (s : S) (K : Module.End 𝕜 (X s →₀ 𝕜)) (σ : �
   · subst h
     simp
   · simp [h]
+
+/-- The product basis states form a basis of the tensor product, for finitely many sites. -/
+noncomputable def basisVecBasis (𝕜 : Type*) [CommSemiring 𝕜] [Finite S] (X : S → Type*) :
+    Module.Basis (∀ s, X s) 𝕜 (⨂[𝕜] s, (X s →₀ 𝕜)) :=
+  Basis.piTensorProduct fun _ ↦ Finsupp.basisSingleOne
+
+omit [DecidableEq S] in
+theorem basisVecBasis_apply [Finite S] (σ : ∀ s, X s) :
+    basisVecBasis 𝕜 X σ = basisVec 𝕜 σ := by
+  rw [basisVecBasis, Basis.piTensorProduct_apply]
+  simp [basisVec]
+
+omit [DecidableEq S] in
+/-- Product basis states of distinct configurations are linearly independent. -/
+theorem linearIndependent_basisVec [Finite S] :
+    LinearIndependent 𝕜 (fun σ : ∀ s, X s ↦ basisVec 𝕜 σ) := by
+  have h : (fun σ : ∀ s, X s ↦ basisVec 𝕜 σ) = basisVecBasis 𝕜 X :=
+    funext fun σ ↦ (basisVecBasis_apply σ).symm
+  rw [h]
+  exact (basisVecBasis 𝕜 X).linearIndependent
 
 end Basis
 

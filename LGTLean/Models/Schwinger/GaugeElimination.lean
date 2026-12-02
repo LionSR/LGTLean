@@ -125,6 +125,13 @@ theorem embed_single (occ : Fin (L + 1) → Bool) (a : 𝕜) :
     embed 𝕜 u bg (Finsupp.single occ a) = a • tensorBasis 𝕜 occ (fluxIn u bg occ) := by
   simp [embed, Finsupp.linearCombination_single]
 
+/-- **The map `W` is injective**: distinct configurations of the matter go to linearly
+independent states of the gauge theory. -/
+theorem embed_injective : Function.Injective (embed 𝕜 u bg) :=
+  (linearIndependent_tensorBasis (𝕜 := 𝕜) (XM := fun _ : Fin (L + 1) ↦ Bool)
+    (XL := fun _ : Fin L ↦ Λ)).comp (fun occ ↦ (occ, fluxIn u bg occ))
+    (fun _ _ h ↦ congrArg Prod.fst h)
+
 /-- The hop on the matter alone from the site `y` to the site `x`: `a†_x a_y`. -/
 def hopEff (𝕜 : Type*) [CommRing 𝕜] (x y : Fin (L + 1)) :
     Module.End 𝕜 ((Fin (L + 1) → Bool) →₀ 𝕜) :=

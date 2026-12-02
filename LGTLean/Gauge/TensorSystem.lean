@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.System
 import LGTLean.Net.TensorSites
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
@@ -72,6 +73,18 @@ variable (𝕜) in
 noncomputable def tensorBasis (m : ∀ v, XM v) (l : ∀ e, XL e) :
     (⨂[𝕜] v, (XM v →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] e, (XL e →₀ 𝕜)) :=
   basisVec 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 l
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- Product basis states of distinct configurations are linearly independent. -/
+theorem linearIndependent_tensorBasis [Finite V] [Finite E] :
+    LinearIndependent 𝕜 (fun p : (∀ v, XM v) × (∀ e, XL e) ↦ tensorBasis 𝕜 p.1 p.2) := by
+  have h : (fun p : (∀ v, XM v) × (∀ e, XL e) ↦ tensorBasis 𝕜 p.1 p.2) =
+      (basisVecBasis 𝕜 XM).tensorProduct (basisVecBasis 𝕜 XL) :=
+    funext fun p ↦ by
+      rw [Module.Basis.tensorProduct_apply', basisVecBasis_apply, basisVecBasis_apply]
+      rfl
+  rw [h]
+  exact Module.Basis.linearIndependent _
 
 variable (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End 𝕜 (XL e →₀ 𝕜)))
   (matter : ∀ v, Matter D (Module.End 𝕜 (XM v →₀ 𝕜)))
