@@ -435,7 +435,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `States/GaussLaw.lean`
 - [ ] fermionic matter (two-colour staggered fermions through a Jordan–Wigner realization):
   blocks the `SU(2)` string-breaking setup of 1505.04441, the colour-neutral basis of
-  1707.06434 and the fermionic elimination of 1805.05347
+  1707.06434 and the fermionic elimination of 1805.05347. Design note: one site is the Fock
+  space `ℂ ⊕ ℂ² ⊕ ℂ` with `c_a (z, v, w) = (v_a, w ε_a, 0)` and charge `(z, D v, det D · w)`;
+  covariance of `c_a†` is `Dᵀ ε D = det D · ε` (as in `Examples/SU2Half.lean`). On a chain the
+  Jordan–Wigner image of `f†_{n,a} f_{n+1,b}` is `± (c†_{n,a} P_n) ⊗ c_{n+1,b}` with `P_n` the
+  parity of site `n`, but that of the conjugate term is `± (P_n c_{n,a}) ⊗ c†_{n+1,b}`: the
+  parity sits on the lower site in both directions. So a single `Matter` structure with fixed
+  `ψ`, `ψdag` and commuting site algebras does not give both hopping directions; the hopping
+  term needs the order of the chain (a parity-dressed hop), or the site algebras must be graded
+  (super-commuting), which is the cleaner route for 1805.05347
 - [ ] the gauge-invariant PEPS of 2410.18947 and 1511.08426, and the PEPS form of the `ℤ₂`
   gauge–Higgs state (bond dimension 4, and 2 after the CNOT circuit)
 
