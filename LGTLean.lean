@@ -10,6 +10,7 @@ import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.GaussLaw
+import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixNet

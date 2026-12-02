@@ -11,4 +11,10 @@ A note is required in particular whenever a statement that the source makes
 for a compact gauge group is formalized only for a finite group or for a
 truncated link space.
 
-No notes yet.
+Notes:
+
+- `bccj13_schwinger_link_variable.tex` (local correction, resolved): the spin
+  Hamiltonian `eq:Hspin` of arXiv:1305.3765 omits the link variable in its
+  hopping term while keeping the electric field operators; the formalized
+  elimination of the gauge field keeps the link variable. Also records the
+  identification of the couplings and what is not formalized.

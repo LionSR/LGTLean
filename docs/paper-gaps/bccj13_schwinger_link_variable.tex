@@ -1,0 +1,110 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Link Variable in the Spin Form of the Lattice Schwinger Hamiltonian}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac and Jansen, \emph{The mass spectrum of the Schwinger
+model with Matrix Product States}, arXiv:1305.3765v2, source file
+\texttt{MPSSchwinger.tex}, lines 243--299.
+
+The source starts from the Kogut--Susskind Hamiltonian on an open chain with
+sites $n=0,\dots,N-1$ (label \texttt{eq:Hferm}, lines 243--248),
+\begin{equation}
+  H=-\frac{i}{2a}\sum_n\bigl(\phi_n^\dagger e^{i\theta_n}\phi_{n+1}-\mathrm{h.c.}\bigr)
+    +m\sum_n(-1)^n\phi_n^\dagger\phi_n+\frac{ag^2}{2}\sum_n L_n^2 ,
+\end{equation}
+with $[\theta_n,L_m]=i\delta_{nm}$ and the Gauss law (label
+\texttt{eq:Gaussferm}, lines 257--261)
+\begin{equation}
+  L_n-L_{n-1}=\phi_n^\dagger\phi_n-\tfrac12\bigl[1-(-1)^n\bigr].
+\end{equation}
+After a Jordan--Wigner transformation it prints the spin Hamiltonian (label
+\texttt{eq:Hspin}, lines 272--276)
+\begin{equation}\label{eq:Hspin}
+  H=x\sum_{n=0}^{N-2}\bigl[\sigma_n^+\sigma_{n+1}^-+\sigma_n^-\sigma_{n+1}^+\bigr]
+    +\frac{\mu}{2}\sum_{n=0}^{N-1}\bigl[1+(-1)^n\sigma_n^z\bigr]
+    +\sum_{n=0}^{N-2}(L_n+\alpha)^2 ,
+\end{equation}
+states the Gauss law as $L_n-L_{n-1}=\tfrac12[\sigma_n^z+(-1)^n]$ (line 277),
+and concludes that the Gauss law ``can be used to eliminate the gauge degrees
+of freedom, leaving the Hamiltonian'' (label \texttt{eq:H}, lines 279--285)
+\begin{equation}\label{eq:H}
+  H=x\sum_{n=0}^{N-2}\bigl[\sigma_n^+\sigma_{n+1}^-+\sigma_n^-\sigma_{n+1}^+\bigr]
+    +\frac{\mu}{2}\sum_{n=0}^{N-1}\bigl[1+(-1)^n\sigma_n^z\bigr]
+    +\sum_{n=0}^{N-2}\Bigl[\ell+\frac12\sum_{k=0}^{n}\bigl((-1)^k+\sigma_k^z\bigr)\Bigr]^2 ,
+\end{equation}
+with $\ell$ the boundary electric field. The step is attributed to the
+literature and not derived.
+
+\section{The deviation}
+
+In~\eqref{eq:Hspin} the hopping term contains no link variable, while the
+electric field operators $L_n$ are still present. As an operator on the
+tensor product of the spins and the links, a hopping term
+$\sigma_n^+\sigma_{n+1}^-$ without the link variable commutes with every
+$L_m$ and changes the charges of the sites $n$ and $n+1$. It therefore does
+not commute with the Gauss-law operator
+$L_n-L_{n-1}-\tfrac12[\sigma_n^z+(-1)^n]$, and~\eqref{eq:Hspin} read
+literally does not map the states that satisfy the Gauss law to one another.
+The passage from~\eqref{eq:Hspin} to~\eqref{eq:H} is then not the restriction
+of an operator to an invariant subspace.
+
+The intended operator keeps the link variable of \texttt{eq:Hferm}: the
+hopping term is $\sigma_n^+U_n\sigma_{n+1}^-+\sigma_{n+1}^+U_n^{-1}\sigma_n^-$
+with $U_n=e^{i\theta_n}$ raising $L_n$ by one. With it the Hamiltonian
+commutes with the Gauss-law operators, and on the states
+$\lvert i_0\dots i_{N-1}\rangle\otimes\lvert L(i)\rangle$, in which every
+$L_n$ has the value that the Gauss law determines, it acts as~\eqref{eq:H}.
+
+\section{What is formalized}
+
+The Lean statement is the corrected one. With $W$ the linear map sending
+the spin configuration $i$ to the product basis state
+$\lvert i\rangle\otimes\lvert L(i)\rangle$, and $H$ the Hamiltonian with
+link variables on links of integer flux (finitely supported functions of the
+flux; no truncation),
+\begin{equation}
+  H\circ W=W\circ H_{\mathrm{eff}},
+\end{equation}
+where $H_{\mathrm{eff}}$ is~\eqref{eq:H} without the additive constant of its
+mass term. The identifications are
+$\tfrac12((-1)^k+\sigma_k^z)=N_k-(k\bmod 2)$ with $N_k$ the occupation, so
+that the staggering is a background charge $k\bmod 2$ and the boundary field
+$\ell$ a background charge $-\ell$ at the site $0$; and
+$\tfrac{\mu}{2}(1+(-1)^n\sigma_n^z)=\mu(-1)^nN_n+\mu\,(n\bmod 2)$, so that the
+source's Hamiltonian is the formalized one plus the constant
+$\mu\lfloor N/2\rfloor$.
+
+The range of $W$ satisfies the Gauss law at the sites $0,\dots,N-2$. At the
+last site the Gauss law of the source involves $L_{N-1}$, which does not
+occur in the Hamiltonian; no condition is imposed there, in agreement with
+the source, which selects the total charge separately (lines 297--299).
+
+Not formalized: the Jordan--Wigner step from \texttt{eq:Hferm} to the spin
+form, including the phase convention that turns the prefactor $-i/(2a)$ into
+the real amplitude $x$; and the statement that the range of $W$ is all of the
+Gauss-law subspace for a fixed boundary field.
+
+\section{Lean declarations}
+
+\texttt{LGT.Schwinger.hamiltonian\_comp\_embed},
+\texttt{LGT.Schwinger.integerHamiltonian\_comp\_embed},
+\texttt{LGT.Schwinger.bccjHamiltonian\_comp\_embed},
+\texttt{LGT.Schwinger.flux\_bccjBackground},
+\texttt{LGT.Schwinger.gaussLaw\_comp\_embed},
+\texttt{LGT.Schwinger.gaussLaw\_first\_comp\_embed}.
+
+\end{document}
