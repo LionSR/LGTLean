@@ -49,6 +49,10 @@ import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Reduction.ColourSinglet.Dimension
+import LGTLean.Reduction.ColourSinglet.Flux
+import LGTLean.Reduction.ColourSinglet.Hopping
+import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
