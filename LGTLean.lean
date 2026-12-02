@@ -69,6 +69,7 @@ import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.HardCore
+import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
