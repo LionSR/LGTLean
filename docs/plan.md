@@ -319,14 +319,16 @@ Stage 0 (complete; acceptance theorem
 
 Stage 1, in order:
 
-- [ ] `Rep/Basic.lean`
+- [x] `Rep/Basic.lean`: sectors of a character of the gauge group, the physical subspace,
+  preserved by operators commuting with the gauge transformations and by every
+  Kogut–Susskind Hamiltonian; distinct sectors intersect trivially
 - [x] `Realization/FinsuppOperator.lean`, `Realization/AbelianFlux.lean`
 - [x] `Realization/GroupElement.lean` (replaces `Realization/FiniteGroup.lean`): the link in the
   group-element basis on finitely supported functions, for any group; electric terms from class
   functions of a finite group
 - [x] `Realization/GroupElementWilson.lean`: Wilson lines are `D` of the holonomy on product basis
   states; Wilson loops are diagonal with the character as eigenvalue (1409.3085 `discmag`)
-- [ ] `Rep/Intertwiner.lean`
+- [x] `Rep/Intertwiner.lean` (see Stage 2)
 - [x] `Net/TensorSites.lean` (operators on a tensor product of arbitrary site modules; replaces
   the planned `Net/FinsuppNet.lean`) and `Gauge/TensorSystem.lean` (the gauge system on
   `(⨂ v, MM v) ⊗ (⨂ e, ML e)` for any link and matter realizations)

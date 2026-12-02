@@ -75,6 +75,7 @@ import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
