@@ -1,0 +1,116 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Order of the Projectors in the Physical Hopping Term of Hard-Core Matter}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Removing Staggered Fermionic Matter in $U(N)$ and
+$SU(N)$ Lattice Gauge Theories}, arXiv:1905.00652v2, source file
+\texttt{Fermions.tex}, Section ``Staggered Hard-Core Bosonic matter'', lines
+298--402.
+
+Conventions of the source. The link operator $U(\mathbf x,i)=e^{i\phi(\mathbf
+x,i)}$ raises the electric field $E(\mathbf x,i)$ of the link from $\mathbf x$
+to $\mathbf x+\mathbf e_i$ (lines 85--97). The divergence is
+$D(\mathbf x)=\sum_i\bigl(E(\mathbf x,i)-E(\mathbf x-\mathbf e_i,i)\bigr)$
+(lines 119--148), $n(\mathbf x)=\tfrac12(\sigma_z(\mathbf x)+1)$,
+$G(\mathbf x)=D(\mathbf x)+s(\mathbf x)$ (label \texttt{Gdef}), and the Gauss
+law is $G(\mathbf x)\lvert\psi\rangle=n(\mathbf x)\lvert\psi\rangle$ (label
+\texttt{GaussG}). The interaction is
+\begin{equation}
+  H_{\mathrm{int}}=\sum_{\mathbf x,i}\bigl(\epsilon(\mathbf x,i)\,
+    \sigma_+(\mathbf x)\,U(\mathbf x,i)\,\sigma_-(\mathbf x+\mathbf e_i)
+    +\mathrm{h.c.}\bigr).
+\end{equation}
+With $P_g(\mathbf x)$ the projector onto $G(\mathbf x)=g$, the source prints
+(label \texttt{Hspinphys}, lines 336--340)
+\begin{equation}\label{eq:printed}
+  H^{\mathrm{phys}}_{\mathrm{int}}=\sum_{\mathbf x,i}\bigl(
+    \epsilon(\mathbf x,i)\,P_1(\mathbf x)\,\sigma_+(\mathbf x)\,U(\mathbf x,i)\,
+    \sigma_-(\mathbf x+\mathbf e_i)\,P_0(\mathbf x+\mathbf e_i)
+    +\mathrm{h.c.}\bigr),
+\end{equation}
+and, after the transformation $\mathcal U=\prod_{\mathbf x}
+\sigma_x(\mathbf x)^{G(\mathbf x)}$ and the removal of the matter, the final
+interaction (lines 386--400)
+\begin{equation}\label{eq:printedfinal}
+  \sum_{\mathbf x,i}\bigl(\epsilon(\mathbf x,i)\,P_1(\mathbf x)\,
+    U(\mathbf x,i)\,P_0(\mathbf x+\mathbf e_i)+\mathrm{h.c.}\bigr).
+\end{equation}
+
+\section{The deviation}
+
+The term $\sigma_+(\mathbf x)U(\mathbf x,i)\sigma_-(\mathbf x+\mathbf e_i)$
+moves a particle from $\mathbf x+\mathbf e_i$ to $\mathbf x$ and raises
+$E(\mathbf x,i)$. It raises $G(\mathbf x)$ by one and lowers
+$G(\mathbf x+\mathbf e_i)$ by one, so that
+$P_g(\mathbf x+\mathbf e_i)\,U(\mathbf x,i)
+=U(\mathbf x,i)\,P_{g+1}(\mathbf x+\mathbf e_i)$. On a state that satisfies
+the Gauss law, the term is nonzero only if, before it acts,
+$n(\mathbf x+\mathbf e_i)=G(\mathbf x+\mathbf e_i)=1$ and
+$n(\mathbf x)=G(\mathbf x)=0$; afterwards $G(\mathbf x)=1$ and
+$G(\mathbf x+\mathbf e_i)=0$.
+
+In~\eqref{eq:printed} the projector $P_0(\mathbf x+\mathbf e_i)$ stands to
+the right of the term and acts first. On a state satisfying the Gauss law it
+selects $n(\mathbf x+\mathbf e_i)=0$, which $\sigma_-(\mathbf x+\mathbf e_i)$
+then annihilates: as printed, the term vanishes on the physical Hilbert
+space. Likewise~\eqref{eq:printedfinal} maps a configuration with
+$G(\mathbf x+\mathbf e_i)=0$ to one with $G(\mathbf x+\mathbf e_i)=-1$, which
+violates the constraint $G(G-1)=0$ (label \texttt{GGG}) that the source
+imposes on the transformed states.
+
+The intended operators have both projectors on the left, where they describe
+the configuration after the hop,
+\begin{equation}
+  P_1(\mathbf x)\,P_0(\mathbf x+\mathbf e_i)\,
+    \sigma_+(\mathbf x)\,U(\mathbf x,i)\,\sigma_-(\mathbf x+\mathbf e_i)
+  \qquad\text{and}\qquad
+  P_1(\mathbf x)\,P_0(\mathbf x+\mathbf e_i)\,U(\mathbf x,i),
+\end{equation}
+equivalently $U(\mathbf x,i)\,P_0(\mathbf x)\,P_1(\mathbf x+\mathbf e_i)$ with
+the projectors on the right describing the configuration before it.
+
+\section{What is formalized}
+
+The Lean statement is for integer flux and hard-core matter on an arbitrary
+lattice without loops. A configuration $l$ of fluxes is admissible when every
+Gauss charge
+$G(v)=\sum_{\mathrm{src}\,e=v}l_e-\sum_{\mathrm{dst}\,e=v}l_e+s(v)$ is $0$
+or $1$. With $W'$ sending an admissible $l$ to the product basis state whose
+occupation at $v$ is $1$ exactly when $G(v)=1$,
+\begin{equation}
+  H\circ W'=W'\circ H',
+\end{equation}
+where $H'$ acts on admissible configurations of fluxes: the electric term;
+the mass term $\sum_v m_v\,[G(v)=1]$, which is $M\sum(-1)^sG$ of the source
+(label \texttt{HMM}) for $m_v=M(-1)^{s(v)}$; and, for every link $e$, the
+raising of $l_e$ on the configurations with $G(\mathrm{dst}\,e)=1$ and
+$G(\mathrm{src}\,e)=0$, and the lowering of $l_e$ on those with
+$G(\mathrm{src}\,e)=1$ and $G(\mathrm{dst}\,e)=0$. This is the corrected
+form $U\,P_0(\mathrm{src})\,P_1(\mathrm{dst})$ and its adjoint.
+
+The statement is an intertwining relation. The unitary $\mathcal U$ of the
+source, which brings the matter to a fixed product state, is not formalized;
+neither are plaquette terms, which do not involve the matter.
+
+\section{Lean declarations}
+
+\texttt{LGT.FluxMatter.gaussCharge},
+\texttt{LGT.FluxMatter.Admissible},
+\texttt{LGT.FluxMatter.fluxHamiltonian},
+\texttt{LGT.FluxMatter.hamiltonian\_comp\_embedFlux}.
+
+\end{document}

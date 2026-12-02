@@ -21,3 +21,8 @@ Notes:
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, open): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors,
   not for tensors in canonical form.
+- `zc19_hardcore_projector_order.tex` (local correction, resolved): in
+  arXiv:1905.00652 the physical hopping term `Hspinphys` and the final
+  Hamiltonian have the projector `P_0(x + e_i)` on the right of the link
+  operator; as printed the term vanishes on the physical states. The
+  formalized Hamiltonian has the projectors in the order that the hop requires.

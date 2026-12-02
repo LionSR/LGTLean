@@ -31,6 +31,13 @@ and the hopping term between projectors `P_1(x) … P_0(x + e_i)` (`Hspinphys`).
 is removed by the unitary `Π_x σ_x(x)^{G(x)}`, after which it is in a fixed product state; the
 statement here is the same reduction written as an intertwining relation, without the unitary.
 
+**Local fix (order of the projectors in `Hspinphys`):** the source prints the physical hopping
+term as `P_1(x) σ₊(x) U(x, i) σ₋(x + e_i) P_0(x + e_i)` and the final one as
+`P_1(x) U(x, i) P_0(x + e_i)`. With the projector `P_0(x + e_i)` on the right the term vanishes
+on the states that satisfy the Gauss law; the hop requires Gauss charge `1` at `x + e_i` and `0`
+at `x` before it acts. The Hamiltonian `H'` here has this order. See
+`docs/paper-gaps/zc19_hardcore_projector_order.tex`.
+
 ## Main definitions
 
 * `LGT.FluxMatter.Admissible` — configurations of fluxes whose Gauss charges are `0` or `1`.

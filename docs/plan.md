@@ -383,8 +383,9 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   now repeat the lemmas on product basis states: one definition for each object)
 - [ ] plaquette terms: a Wilson loop shifts the flux along a closed path and leaves
   `gaussCharge` unchanged
-- [ ] compare with the printed Hamiltonians of arXiv:1905.00652 (`Hspinphys`, lines 336–400);
-  `docs/sources/matter_elimination.md` section 6 reports a misplaced projector (unverified)
+- [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
+  is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
+  source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`
 
 Stage 4, started:
 
