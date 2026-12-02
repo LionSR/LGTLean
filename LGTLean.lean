@@ -6,6 +6,7 @@ import LGTLean.Examples.SU2Half
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.KogutSusskind
