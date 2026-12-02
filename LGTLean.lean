@@ -15,6 +15,7 @@ import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
+import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.JordanWigner
