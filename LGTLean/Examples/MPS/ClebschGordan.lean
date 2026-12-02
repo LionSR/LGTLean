@@ -56,6 +56,13 @@ theorem tensor_apply (C : Matrix ι (m × n) ℂ) (α : ι) (i : m) (k : n) :
   rw [Fintype.sum_prod_type]
   simp [ite_and]
 
+omit [Fintype ι] in
+/-- The tensor of the identity matrix is the tensor of matrix units, `|m⟩⟨n|`. -/
+theorem tensor_one (p : m × n) :
+    tensor (1 : Matrix (m × n) (m × n) ℂ) p = single p.1 p.2 1 := by
+  simp only [tensor, Matrix.one_apply, ite_smul, one_smul, zero_smul]
+  simp
+
 /-- A linear combination of the matrices of a tensor is the tensor of the product matrix. -/
 theorem sum_smul_tensor {κ : Type*} (M : Matrix κ ι ℂ) (C : Matrix ι (m × n) ℂ)
     (α : κ) : ∑ β, M α β • tensor C β = tensor (M * C) α := by

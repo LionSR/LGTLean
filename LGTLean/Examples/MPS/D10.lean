@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.MPS.ClebschGordan
+import LGTLean.States.GaussLaw
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -41,9 +43,11 @@ line 1234) and the example at lines 2419–2571.
 * `LGT.D10.not_global_A` — `ρ₁` is not a symmetry of `ψ¹_A`, even up to a scalar.
 * `LGT.D10.not_symmetric_B` — `ρ̄₂ ⊗ ρ₁` does not fix `ψ²_B`.
 * `LGT.D10.trace_rho₁_ne_trace_rho₂` — `ρ₁` and `ρ₂` are inequivalent.
+* `LGT.D10.local_symmetry` — the local symmetry of `ψ_{AB}`: `𝓡(g) ⊗ ρ₁(g) ⊗ 𝓛(g)` on three
+  consecutive sites fixes every coefficient of the state.
 -/
 
-open Matrix DihedralGroup Complex
+open Matrix DihedralGroup Complex Kronecker
 
 noncomputable section
 
@@ -276,6 +280,43 @@ theorem not_symmetric_B :
   have hsq : ζ ^ 2 = 1 := inv_eq_one.mp h
   have := isPrimitiveRoot_ζ.pow_eq_one_iff_dvd 2
   norm_num [hsq] at this
+
+/-! ### The local symmetry of `ψ_{AB}` -/
+
+/-- The tensor `B` on its pair index. -/
+def Bp (p : Fin 2 × Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
+  B p.1 p.2
+
+theorem Bp_eq_tensor_one (p : Fin 2 × Fin 2) :
+    Bp p = ClebschGordan.tensor (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) p := by
+  rw [ClebschGordan.tensor_one, Bp, B]
+
+theorem sum_right_Bp (g : DihedralGroup 5) (p : Fin 2 × Fin 2) :
+    ∑ p', ((1 : Matrix (Fin 2) (Fin 2) ℂ)ᵀ ⊗ₖ rho₁ g) p p' • Bp p' = Bp p * rho₁ g := by
+  simp only [Bp_eq_tensor_one]
+  rw [ClebschGordan.sum_smul_tensor, Matrix.mul_one, ClebschGordan.tensor_kronecker,
+    Matrix.one_mul, ← ClebschGordan.tensor_one]
+
+theorem sum_left_Bp (g : DihedralGroup 5) (q : Fin 2 × Fin 2) :
+    ∑ q', ((rho₂ g⁻¹)ᵀ ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) q q' • Bp q' = rho₂ g⁻¹ * Bp q := by
+  simp only [Bp_eq_tensor_one]
+  rw [ClebschGordan.sum_smul_tensor, Matrix.mul_one, ClebschGordan.tensor_kronecker,
+    Matrix.mul_one, ← ClebschGordan.tensor_one]
+
+/-- **The local symmetry of `ψ_{AB}`**: the gauge transformation at a matter site, with
+`𝓡(g) = 1 ⊗ ρ₁(g)` on the gauge field to its left, `ρ₁(g)` on the matter and
+`𝓛(g) = ρ₂(g⁻¹)ᵀ ⊗ 1` (which is `ρ̄₂(g) ⊗ 1`, `physical_B_left`) on the gauge field to its right,
+fixes every coefficient `tr(P B^p A^i B^q Q)` of the state. Source: arXiv:1708.00362,
+lines 2566–2568. -/
+theorem local_symmetry {e : Type*} [Fintype e] (g : DihedralGroup 5)
+    (P : Matrix e (Fin 2) ℂ) (Q : Matrix (Fin 2) e ℂ) (p : Fin 2 × Fin 2) (i : Fin 2)
+    (q : Fin 2 × Fin 2) :
+    ∑ q', ∑ i', ∑ p', ((rho₂ g⁻¹)ᵀ ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) q q' * rho₁ g i i' *
+        ((1 : Matrix (Fin 2) (Fin 2) ℂ)ᵀ ⊗ₖ rho₁ g) p p' * (P * Bp p' * A i' * Bp q' * Q).trace =
+      (P * Bp p * A i * Bp q * Q).trace :=
+  MPS.trace_triple_invariant Bp A Bp _ _ _ P Q
+    (by rw [← map_mul, mul_inv_cancel, map_one]) (by rw [← map_mul, mul_inv_cancel, map_one])
+    (sum_right_Bp g) (physical_A g) (sum_left_Bp g) p i q
 
 end D10
 

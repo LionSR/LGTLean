@@ -50,11 +50,6 @@ theorem tensor_add (M N : Matrix ι (r × l) ℂ) (α : ι) :
     tensor (M + N) α = tensor M α + tensor N α := by
   simp [tensor, add_smul, Finset.sum_add_distrib]
 
-theorem tensor_one (p : r × l) :
-    tensor (1 : Matrix (r × l) (r × l) ℂ) p = single p.1 p.2 1 := by
-  simp only [tensor, Matrix.one_apply, ite_smul, one_smul, zero_smul]
-  simp
-
 /-- The gauge-field tensor `B^{m,n} = |m⟩⟨n|`, between a left bond of the representation `l` and
 a right bond of the representation `r`. -/
 def B (p : l × r) : Matrix l r ℂ :=

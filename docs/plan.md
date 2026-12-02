@@ -431,9 +431,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `|+⟩^{⊗V} ⊗ Ψ_TC`, and the filtered states go to the filtered toric code
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
   the three examples of 1708.00362
-- [ ] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors as a corollary of
-  `States/GaussLaw.lean` (needs the single-index tensor equations of `D10.lean` restated on the
-  pair index)
+- [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from
+  `States/GaussLaw.lean`
 - [ ] fermionic matter (two-colour staggered fermions through a Jordan–Wigner realization):
   blocks the `SU(2)` string-breaking setup of 1505.04441, the colour-neutral basis of
   1707.06434 and the fermionic elimination of 1805.05347
