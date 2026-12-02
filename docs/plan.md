@@ -321,7 +321,7 @@ Stage 1, in order:
 
 - [ ] `Rep/Basic.lean`
 - [ ] `Realization/AbelianFlux.lean`
-- [ ] `Realization/FiniteGroup.lean`
+- [x] `Realization/FiniteGroup.lean`
 - [ ] `Rep/Intertwiner.lean`
 - [ ] `Net/FinsuppNet.lean`
 
