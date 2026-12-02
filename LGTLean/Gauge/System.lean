@@ -29,7 +29,7 @@ transformations on the incoming links and the matter transformation.
 
 * `LGT.GaugeSystem` — a gauge system on a lattice in an algebra of observables.
 * `LGT.GaugeSystem.gauge` — the gauge group acting by units of the algebra of observables.
-* `LGT.GaugeSystem.U`, `LGT.GaugeSystem.Uinv` — the link variable of a link and its inverse, as
+* `LGT.GaugeSystem.U`, `LGT.GaugeSystem.Urev` — the link variable of a link and its inverse, as
   matrices of observables.
 
 ## Main results
@@ -82,16 +82,16 @@ def U (e : E) : Matrix n n 𝒜 :=
   (S.linkEmb e).mapMatrix (S.link e).U
 
 /-- The inverse link variable of the link `e`. -/
-def Uinv (e : E) : Matrix n n 𝒜 :=
-  (S.linkEmb e).mapMatrix (S.link e).Uinv
+def Urev (e : E) : Matrix n n 𝒜 :=
+  (S.linkEmb e).mapMatrix (S.link e).Urev
 
 @[simp]
-theorem U_mul_Uinv (e : E) : S.U e * S.Uinv e = 1 := by
-  rw [U, Uinv, ← map_mul, (S.link e).U_mul_Uinv, map_one]
+theorem U_mul_Urev (e : E) (h : (S.link e).IsInvertible) : S.U e * S.Urev e = 1 := by
+  rw [U, Urev, ← map_mul, h.1, map_one]
 
 @[simp]
-theorem Uinv_mul_U (e : E) : S.Uinv e * S.U e = 1 := by
-  rw [U, Uinv, ← map_mul, (S.link e).Uinv_mul_U, map_one]
+theorem Urev_mul_U (e : E) (h : (S.link e).IsInvertible) : S.Urev e * S.U e = 1 := by
+  rw [U, Urev, ← map_mul, h.2, map_one]
 
 /-- The gauge transformation `g` on the link `e`: the left translation by the value of `g` at
 the source and the right translation by its value at the target. -/
@@ -298,10 +298,10 @@ theorem conj_gauge_U (g : V → G) (e : E) :
     mapMatrix_liftMatrix, mapMatrix_liftMatrix]
 
 /-- Under the gauge transformation `g`, `U⁻¹ ↦ D(g(dst))⁻¹ U⁻¹ D(g(src))`. -/
-theorem conj_gauge_Uinv (g : V → G) (e : E) :
-    (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.Uinv e) =
-      liftMatrix 𝒜 (D (g (Λ.dst e))⁻¹) * S.Uinv e * liftMatrix 𝒜 (D (g (Λ.src e))) := by
-  rw [Uinv, mapMatrix_conj_gauge_linkEmb, linkAct_apply, (S.link e).leftRight_Uinv, map_mul,
+theorem conj_gauge_Urev (g : V → G) (e : E) :
+    (conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.Urev e) =
+      liftMatrix 𝒜 (D (g (Λ.dst e))⁻¹) * S.Urev e * liftMatrix 𝒜 (D (g (Λ.src e))) := by
+  rw [Urev, mapMatrix_conj_gauge_linkEmb, linkAct_apply, (S.link e).leftRight_Urev, map_mul,
     map_mul, mapMatrix_liftMatrix, mapMatrix_liftMatrix]
 
 end Gauge

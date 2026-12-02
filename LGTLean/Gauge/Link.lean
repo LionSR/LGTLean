@@ -18,13 +18,16 @@ it is taken.
 
 The structure is stated in an arbitrary algebra. For a finite group it is realized on the group
 algebra, for `U(1)` on finitely supported functions of an integer flux, for `SU(2)` in the
-representation basis. No adjoint is assumed: `Uinv` is the inverse matrix, which in a
+representation basis. No adjoint is assumed: `Urev` is the inverse matrix, which in a
 `*`-realization is the matrix of adjoints.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, Section II, lines 105–110, where the
 transformations are defined by `Θᴸ_g U Θᴸ_g† = D(g⁻¹) U` and `Θᴿ_g U Θᴿ_g† = U D(g)`.
 Invertibility of the matrix `U` is the unitarity of the untruncated link variable, which the
-source uses implicitly (line 570); it fails for a truncated link space.
+source uses implicitly (line 570); it fails for a truncated link space, whose link variable keeps
+its transformation laws (lines 569–573). The structure therefore requires the transformation laws
+of the reverse link variable `Urev` and not its invertibility, which is the separate property
+`LGT.GaugeLink.IsInvertible`.
 
 ## Main definitions
 
@@ -35,9 +38,9 @@ source uses implicitly (line 570); it fails for a truncated link space.
 
 ## Main results
 
-* `LGT.GaugeLink.left_Uinv`, `LGT.GaugeLink.right_Uinv` — the transformation of the inverse
-  link variable.
-* `LGT.GaugeLink.leftRight_U`, `LGT.GaugeLink.leftRight_Uinv` — the transformation under a left
+* `LGT.GaugeLink.ofInverse` — an untruncated link: the transformation laws of the reverse link
+  variable follow when it is the inverse of the link variable.
+* `LGT.GaugeLink.leftRight_U`, `LGT.GaugeLink.leftRight_Urev` — the transformation under a left
   translation by `g` and a right translation by `h`: `U ↦ D(g⁻¹) U D(h)` (arXiv:1409.3085v2,
   line 362).
 -/
@@ -49,9 +52,15 @@ namespace LGT
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The structure of a gauge link on an algebra `A`, for the gauge group `G` and the link
-variable taken in the representation `D`: commuting left and right translations, and an
-invertible matrix `U` of operators transforming as `U ↦ D(g⁻¹) U` under the left translation by
-`g` and as `U ↦ U D(g)` under the right translation by `g`.
+variable taken in the representation `D`: commuting left and right translations, a matrix `U` of
+operators transforming as `U ↦ D(g⁻¹) U` under the left translation by `g` and as `U ↦ U D(g)`
+under the right translation by `g`, and the reverse link variable `Urev`, the variable of the link
+followed backwards, transforming as `Urev ↦ Urev D(g)` and `Urev ↦ D(g⁻¹) Urev`.
+
+For an untruncated link `Urev` is the inverse of `U` (`LGT.GaugeLink.IsInvertible`), and its
+transformation laws follow from those of `U` (`LGT.GaugeLink.ofInverse`). For a truncated link it
+is the matrix of adjoints of the truncated `U`, which is not invertible but has the same
+transformation laws: arXiv:1409.3085v2, lines 569–573.
 Source: arXiv:1409.3085v2, lines 105–110. -/
 structure GaugeLink (D : G →* Matrix n n 𝕜) (A : Type*) [Ring A] [Algebra 𝕜 A] where
   /-- The left translations `Θᴸ_g`. -/
@@ -62,20 +71,26 @@ structure GaugeLink (D : G →* Matrix n n 𝕜) (A : Type*) [Ring A] [Algebra �
   left_right_commute : ∀ g h, Commute (left g) (right h)
   /-- The link variable, a matrix of operators. -/
   U : Matrix n n A
-  /-- The inverse of the link variable; the matrix of adjoints in a `*`-realization. -/
-  Uinv : Matrix n n A
-  U_mul_Uinv : U * Uinv = 1
-  Uinv_mul_U : Uinv * U = 1
+  /-- The reverse link variable: the inverse of `U` for an untruncated link, the matrix of
+  adjoints in a `*`-realization. -/
+  Urev : Matrix n n A
   /-- `Θᴸ_g U Θᴸ_g⁻¹ = D(g⁻¹) U`. -/
   left_U : ∀ g, (conjAlgEquiv 𝕜 (left g)).mapMatrix U = liftMatrix A (D g⁻¹) * U
   /-- `Θᴿ_g U Θᴿ_g⁻¹ = U D(g)`. -/
   right_U : ∀ g, (conjAlgEquiv 𝕜 (right g)).mapMatrix U = U * liftMatrix A (D g)
+  /-- `Θᴸ_g Urev Θᴸ_g⁻¹ = Urev D(g)`. -/
+  left_Urev : ∀ g, (conjAlgEquiv 𝕜 (left g)).mapMatrix Urev = Urev * liftMatrix A (D g)
+  /-- `Θᴿ_g Urev Θᴿ_g⁻¹ = D(g⁻¹) Urev`. -/
+  right_Urev : ∀ g, (conjAlgEquiv 𝕜 (right g)).mapMatrix Urev = liftMatrix A (D g⁻¹) * Urev
 
 namespace GaugeLink
 
 variable {D : G →* Matrix n n 𝕜} {A : Type*} [Ring A] [Algebra 𝕜 A] (ℓ : GaugeLink D A)
 
-attribute [simp] U_mul_Uinv Uinv_mul_U
+/-- A gauge link is invertible, or untruncated, when the reverse link variable is the inverse of
+the link variable. -/
+def IsInvertible : Prop :=
+  ℓ.U * ℓ.Urev = 1 ∧ ℓ.Urev * ℓ.U = 1
 
 theorem liftMatrix_mul_liftMatrix_inv (g : G) :
     liftMatrix A (D g) * liftMatrix A (D g⁻¹) = 1 := by
@@ -85,31 +100,63 @@ theorem liftMatrix_inv_mul_liftMatrix (g : G) :
     liftMatrix A (D g⁻¹) * liftMatrix A (D g) = 1 := by
   rw [← map_mul, ← map_mul, inv_mul_cancel, map_one, map_one]
 
-/-- A two-sided inverse of the link variable is `Uinv`. -/
-theorem eq_Uinv_of_mul_eq_one {X : Matrix n n A} (h : ℓ.U * X = 1) : X = ℓ.Uinv := by
-  rw [← Matrix.one_mul X, ← ℓ.Uinv_mul_U, Matrix.mul_assoc, h, Matrix.mul_one]
+section OfInverse
 
-/-- `Θᴸ_g U⁻¹ Θᴸ_g⁻¹ = U⁻¹ D(g)`. -/
-theorem left_Uinv (g : G) :
-    (conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ℓ.Uinv = ℓ.Uinv * liftMatrix A (D g) := by
-  have h : liftMatrix A (D g⁻¹) * ℓ.U * (conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ℓ.Uinv = 1 := by
-    rw [← ℓ.left_U, ← map_mul, ℓ.U_mul_Uinv, map_one]
-  have h' : ℓ.U * (conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ℓ.Uinv = liftMatrix A (D g) := by
-    rw [← Matrix.one_mul (ℓ.U * _), ← liftMatrix_mul_liftMatrix_inv (A := A) (D := D) g,
-      Matrix.mul_assoc, ← Matrix.mul_assoc _ ℓ.U, h, Matrix.mul_one]
-  rw [← Matrix.one_mul ((conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ℓ.Uinv), ← ℓ.Uinv_mul_U,
+variable {left right : G →* Aˣ} {U Urev : Matrix n n A}
+
+theorem eq_rev_of_mul_eq_one (hUU' : Urev * U = 1) {X : Matrix n n A}
+    (h : U * X = 1) : X = Urev := by
+  rw [← Matrix.one_mul X, ← hUU', Matrix.mul_assoc, h, Matrix.mul_one]
+
+theorem left_rev_of_inverse (hUU : U * Urev = 1) (hUU' : Urev * U = 1)
+    (left_U : ∀ g, (conjAlgEquiv 𝕜 (left g)).mapMatrix U = liftMatrix A (D g⁻¹) * U) (g : G) :
+    (conjAlgEquiv 𝕜 (left g)).mapMatrix Urev = Urev * liftMatrix A (D g) := by
+  have h : liftMatrix A (D g⁻¹) * U * (conjAlgEquiv 𝕜 (left g)).mapMatrix Urev = 1 := by
+    rw [← left_U, ← map_mul, hUU, map_one]
+  have h' : U * (conjAlgEquiv 𝕜 (left g)).mapMatrix Urev = liftMatrix A (D g) := by
+    rw [← Matrix.one_mul (U * _), ← liftMatrix_mul_liftMatrix_inv (A := A) (D := D) g,
+      Matrix.mul_assoc, ← Matrix.mul_assoc _ U, h, Matrix.mul_one]
+  rw [← Matrix.one_mul ((conjAlgEquiv 𝕜 (left g)).mapMatrix Urev), ← hUU',
     Matrix.mul_assoc, h']
 
-/-- `Θᴿ_g U⁻¹ Θᴿ_g⁻¹ = D(g⁻¹) U⁻¹`. -/
-theorem right_Uinv (g : G) :
-    (conjAlgEquiv 𝕜 (ℓ.right g)).mapMatrix ℓ.Uinv = liftMatrix A (D g⁻¹) * ℓ.Uinv := by
-  have h : ℓ.U * (liftMatrix A (D g) * (conjAlgEquiv 𝕜 (ℓ.right g)).mapMatrix ℓ.Uinv) = 1 := by
-    rw [← Matrix.mul_assoc, ← ℓ.right_U, ← map_mul, ℓ.U_mul_Uinv, map_one]
-  calc (conjAlgEquiv 𝕜 (ℓ.right g)).mapMatrix ℓ.Uinv
+theorem right_rev_of_inverse (hUU : U * Urev = 1) (hUU' : Urev * U = 1)
+    (right_U : ∀ g, (conjAlgEquiv 𝕜 (right g)).mapMatrix U = U * liftMatrix A (D g)) (g : G) :
+    (conjAlgEquiv 𝕜 (right g)).mapMatrix Urev = liftMatrix A (D g⁻¹) * Urev := by
+  have h : U * (liftMatrix A (D g) * (conjAlgEquiv 𝕜 (right g)).mapMatrix Urev) = 1 := by
+    rw [← Matrix.mul_assoc, ← right_U, ← map_mul, hUU, map_one]
+  calc (conjAlgEquiv 𝕜 (right g)).mapMatrix Urev
       = liftMatrix A (D g⁻¹) *
-          (liftMatrix A (D g) * (conjAlgEquiv 𝕜 (ℓ.right g)).mapMatrix ℓ.Uinv) := by
+          (liftMatrix A (D g) * (conjAlgEquiv 𝕜 (right g)).mapMatrix Urev) := by
         rw [← Matrix.mul_assoc, liftMatrix_inv_mul_liftMatrix, Matrix.one_mul]
-    _ = liftMatrix A (D g⁻¹) * ℓ.Uinv := by rw [ℓ.eq_Uinv_of_mul_eq_one h]
+    _ = liftMatrix A (D g⁻¹) * Urev := by rw [eq_rev_of_mul_eq_one hUU' h]
+
+end OfInverse
+
+/-- An untruncated gauge link, from an invertible link variable: the transformation laws of the
+inverse follow from those of the link variable. -/
+def ofInverse (left right : G →* Aˣ) (left_right_commute : ∀ g h, Commute (left g) (right h))
+    (U Urev : Matrix n n A) (hUU : U * Urev = 1) (hUU' : Urev * U = 1)
+    (left_U : ∀ g, (conjAlgEquiv 𝕜 (left g)).mapMatrix U = liftMatrix A (D g⁻¹) * U)
+    (right_U : ∀ g, (conjAlgEquiv 𝕜 (right g)).mapMatrix U = U * liftMatrix A (D g)) :
+    GaugeLink D A where
+  left := left
+  right := right
+  left_right_commute := left_right_commute
+  U := U
+  Urev := Urev
+  left_U := left_U
+  right_U := right_U
+  left_Urev := left_rev_of_inverse hUU hUU' left_U
+  right_Urev := right_rev_of_inverse hUU hUU' right_U
+
+theorem isInvertible_ofInverse (left right : G →* Aˣ)
+    (left_right_commute : ∀ g h, Commute (left g) (right h)) (U Urev : Matrix n n A)
+    (hUU : U * Urev = 1) (hUU' : Urev * U = 1)
+    (left_U : ∀ g, (conjAlgEquiv 𝕜 (left g)).mapMatrix U = liftMatrix A (D g⁻¹) * U)
+    (right_U : ∀ g, (conjAlgEquiv 𝕜 (right g)).mapMatrix U = U * liftMatrix A (D g)) :
+    (ofInverse (D := D) left right left_right_commute U Urev hUU hUU' left_U
+      right_U).IsInvertible :=
+  ⟨hUU, hUU'⟩
 
 /-- The action of `G × G` on a link: the left translation by the first component and the right
 translation by the second. On an oriented link the first component is the gauge transformation
@@ -133,14 +180,14 @@ theorem leftRight_U (g h : G) :
   rw [this, ℓ.right_U, map_mul, ℓ.left_U, mapMatrix_equiv_liftMatrix]
 
 /-- Under a left translation by `g` and a right translation by `h`, `U⁻¹ ↦ D(h⁻¹) U⁻¹ D(g)`. -/
-theorem leftRight_Uinv (g h : G) :
-    (conjAlgEquiv 𝕜 (ℓ.leftRight (g, h))).mapMatrix ℓ.Uinv =
-      liftMatrix A (D h⁻¹) * ℓ.Uinv * liftMatrix A (D g) := by
-  have : (conjAlgEquiv 𝕜 (ℓ.leftRight (g, h))).mapMatrix ℓ.Uinv =
-      (conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ((conjAlgEquiv 𝕜 (ℓ.right h)).mapMatrix ℓ.Uinv) := by
+theorem leftRight_Urev (g h : G) :
+    (conjAlgEquiv 𝕜 (ℓ.leftRight (g, h))).mapMatrix ℓ.Urev =
+      liftMatrix A (D h⁻¹) * ℓ.Urev * liftMatrix A (D g) := by
+  have : (conjAlgEquiv 𝕜 (ℓ.leftRight (g, h))).mapMatrix ℓ.Urev =
+      (conjAlgEquiv 𝕜 (ℓ.left g)).mapMatrix ((conjAlgEquiv 𝕜 (ℓ.right h)).mapMatrix ℓ.Urev) := by
     ext i j
     simp [mul_assoc]
-  rw [this, ℓ.right_Uinv, map_mul, ℓ.left_Uinv, mapMatrix_equiv_liftMatrix, Matrix.mul_assoc]
+  rw [this, ℓ.right_Urev, map_mul, ℓ.left_Urev, mapMatrix_equiv_liftMatrix, Matrix.mul_assoc]
 
 /-- The operators of a link that commute with all left and right translations. An electric term
 of a Kogut–Susskind Hamiltonian is an element of this subalgebra (arXiv:1409.3085v2, `electricp`,

@@ -181,8 +181,8 @@ theorem system_U_apply (e : E) (i j : Unit) :
     (system χ u hc Λ s).U e i j = (system χ u hc Λ s).linkEmb e (raise u) :=
   rfl
 
-theorem system_Uinv_apply (e : E) (i j : Unit) :
-    (system χ u hc Λ s).Uinv e i j = (system χ u hc Λ s).linkEmb e (lower u) :=
+theorem system_Urev_apply (e : E) (i j : Unit) :
+    (system χ u hc Λ s).Urev e i j = (system χ u hc Λ s).linkEmb e (lower u) :=
   rfl
 
 /-- The Wilson line of a path shifts the flux on every link by `u` times the flow of the path
@@ -203,7 +203,7 @@ theorem wilsonLine_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (occ : V → Bo
     · simp [Lattice.Path.flow, he]
   | _, _, .backward e p, occ, l => by
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, system_Uinv_apply, Module.End.mul_apply, wilsonLine_tensorBasis p,
+      Finset.sum_singleton, system_Urev_apply, Module.End.mul_apply, wilsonLine_tensorBasis p,
       lower_tensorBasis]
     congr 1
     funext e'

@@ -163,38 +163,39 @@ theorem diagEnd_fluxChar_mul_raise (g : G) :
 representation `c = χ_u`. For `Λ = ℤ`, `u = 1` and `χ_l = c^l` this is the untruncated link of a
 `U(1)` gauge theory (`LGT.AbelianFlux.integerLink`). -/
 def gaugeLink {c : G →* 𝕜ˣ} (hc : χ (Multiplicative.ofAdd u) = c) :
-    GaugeLink (charRep c) (Module.End 𝕜 (Λ →₀ 𝕜)) where
-  left := leftUnits χ
-  right := rightUnits χ
-  left_right_commute := commute_leftUnits_rightUnits χ
-  U := Matrix.of fun _ _ ↦ raise u
-  Uinv := Matrix.of fun _ _ ↦ lower u
-  U_mul_Uinv := by
-    ext i j : 1
-    simp [Matrix.mul_apply, raise_mul_lower]
-  Uinv_mul_U := by
-    ext i j : 1
-    simp [Matrix.mul_apply, lower_mul_raise]
-  left_U g := by
-    subst hc
-    refine Matrix.ext fun i j ↦ ?_
-    have h : (liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g⁻¹) *
-        (Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜)))) i j =
-        algebraMap 𝕜 _ (fluxChar χ g⁻¹ u) * raise u := by
-      simp [Matrix.mul_apply, fluxChar]
-    rw [h]
-    change conjAlgEquiv 𝕜 (leftUnits χ g) (raise u) = _
-    exact conjAlgEquiv_eq_of_mul_eq (diagEnd_fluxChar_mul_raise χ u g⁻¹)
-  right_U g := by
-    subst hc
-    refine Matrix.ext fun i j ↦ ?_
-    have h : ((Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜))) *
-        liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g)) i j =
-        algebraMap 𝕜 _ (fluxChar χ g u) * raise u := by
-      simp [Matrix.mul_apply, fluxChar, Algebra.commutes]
-    rw [h]
-    change conjAlgEquiv 𝕜 (rightUnits χ g) (raise u) = _
-    exact conjAlgEquiv_eq_of_mul_eq (diagEnd_fluxChar_mul_raise χ u g)
+    GaugeLink (charRep c) (Module.End 𝕜 (Λ →₀ 𝕜)) :=
+  GaugeLink.ofInverse
+    (leftUnits χ)
+    (rightUnits χ)
+    (commute_leftUnits_rightUnits χ)
+    (Matrix.of fun _ _ ↦ raise u)
+    (Matrix.of fun _ _ ↦ lower u)
+    (by
+        ext i j : 1
+        simp [Matrix.mul_apply, raise_mul_lower])
+    (by
+        ext i j : 1
+        simp [Matrix.mul_apply, lower_mul_raise])
+    (fun g ↦ by
+        subst hc
+        refine Matrix.ext fun i j ↦ ?_
+        have h : (liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g⁻¹) *
+            (Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜)))) i j =
+            algebraMap 𝕜 _ (fluxChar χ g⁻¹ u) * raise u := by
+          simp [Matrix.mul_apply, fluxChar]
+        rw [h]
+        change conjAlgEquiv 𝕜 (leftUnits χ g) (raise u) = _
+        exact conjAlgEquiv_eq_of_mul_eq (diagEnd_fluxChar_mul_raise χ u g⁻¹))
+    (fun g ↦ by
+        subst hc
+        refine Matrix.ext fun i j ↦ ?_
+        have h : ((Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜))) *
+            liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g)) i j =
+            algebraMap 𝕜 _ (fluxChar χ g u) * raise u := by
+          simp [Matrix.mul_apply, fluxChar, Algebra.commutes]
+        rw [h]
+        change conjAlgEquiv 𝕜 (rightUnits χ g) (raise u) = _
+        exact conjAlgEquiv_eq_of_mul_eq (diagEnd_fluxChar_mul_raise χ u g))
 
 /-- A diagonal operator in the flux basis. The electric energy of a `U(1)` link is the diagonal
 operator of `l ↦ l²`. -/
@@ -231,8 +232,8 @@ theorem integerLink_U (c : G →* 𝕜ˣ) :
   rfl
 
 @[simp]
-theorem integerLink_Uinv (c : G →* 𝕜ˣ) :
-    (integerLink c).Uinv = Matrix.of fun _ _ ↦ lower (𝕜 := 𝕜) (1 : ℤ) :=
+theorem integerLink_Urev (c : G →* 𝕜ˣ) :
+    (integerLink c).Urev = Matrix.of fun _ _ ↦ lower (𝕜 := 𝕜) (1 : ℤ) :=
   rfl
 
 /-- The pairing of fluxes modulo `M` with the gauge group through a character `c` whose `M`-th

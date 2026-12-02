@@ -50,7 +50,7 @@ inverse link variable standing for a link followed backwards. -/
 def wilsonLine : ∀ {x y : V}, Λ.Path x y → Matrix n n 𝒜
   | _, _, .nil _ => 1
   | _, _, .forward e p => S.U e * wilsonLine p
-  | _, _, .backward e p => S.Uinv e * wilsonLine p
+  | _, _, .backward e p => S.Urev e * wilsonLine p
 
 @[simp]
 theorem wilsonLine_nil (v : V) : S.wilsonLine (.nil v : Λ.Path v v) = 1 :=
@@ -63,7 +63,7 @@ theorem wilsonLine_forward (e : E) {w : V} (p : Λ.Path (Λ.dst e) w) :
 
 @[simp]
 theorem wilsonLine_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
-    S.wilsonLine (.backward e p) = S.Uinv e * S.wilsonLine p :=
+    S.wilsonLine (.backward e p) = S.Urev e * S.wilsonLine p :=
   rfl
 
 /-- The Wilson line of a concatenation is the product of the Wilson lines. -/
@@ -110,7 +110,7 @@ theorem conj_gauge_wilsonLine (g : V → G) : ∀ {x y : V} (p : Λ.Path x y),
     rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.dst e)))),
       GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
   | _, _, .backward e p => by
-    rw [wilsonLine_backward, map_mul, conj_gauge_Uinv, conj_gauge_wilsonLine g p]
+    rw [wilsonLine_backward, map_mul, conj_gauge_Urev, conj_gauge_wilsonLine g p]
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (liftMatrix 𝒜 (D (g (Λ.src e)))),
       GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]

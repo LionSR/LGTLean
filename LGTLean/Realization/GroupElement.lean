@@ -143,40 +143,41 @@ variable (D : G →* Matrix n n 𝕜)
 /-- **The gauge link in the group-element basis** for the representation `D`: the translations
 are `|h⟩ ↦ |g h⟩` and `|h⟩ ↦ |h g⁻¹⟩`, and the link variable is diagonal with entries `D(h)`.
 Source: arXiv:1409.3085v2, lines 105–110 and `gUh`. -/
-def gaugeLink : GaugeLink D (Module.End 𝕜 (G →₀ 𝕜)) where
-  left := (leftHom 𝕜 G).toHomUnits
-  right := (rightHom 𝕜 G).toHomUnits
-  left_right_commute g h := Commute.units_of_val (leftHom_mul_rightHom g h)
-  U := Matrix.of fun m m' ↦ diagEnd fun h ↦ D h m m'
-  Uinv := Matrix.of fun m m' ↦ diagEnd fun h ↦ D h⁻¹ m m'
-  U_mul_Uinv := by
-    refine Matrix.ext fun m m' ↦ ?_
-    rw [diag_mul_diag_apply, ← diag_one (𝕜 := 𝕜) (G := G)]
-    simp [← map_mul]
-  Uinv_mul_U := by
-    refine Matrix.ext fun m m' ↦ ?_
-    rw [diag_mul_diag_apply, ← diag_one (𝕜 := 𝕜) (G := G)]
-    simp [← map_mul]
-  left_U g := by
-    refine Matrix.ext fun m m' ↦ ?_
-    rw [liftMatrix_mul_apply]
-    change conjAlgEquiv 𝕜 ((leftHom 𝕜 G).toHomUnits g) (diagEnd fun h ↦ D h m m') = _
-    refine conjAlgEquiv_eq_of_mul_eq ?_
-    change shiftEnd 𝕜 (Equiv.mulLeft g) * _ = _ * shiftEnd 𝕜 (Equiv.mulLeft g)
-    rw [shiftEnd_mul_diagEnd]
-    congr 2
-    funext h
-    simp
-  right_U g := by
-    refine Matrix.ext fun m m' ↦ ?_
-    rw [mul_liftMatrix_apply]
-    change conjAlgEquiv 𝕜 ((rightHom 𝕜 G).toHomUnits g) (diagEnd fun h ↦ D h m m') = _
-    refine conjAlgEquiv_eq_of_mul_eq ?_
-    change shiftEnd 𝕜 (Equiv.mulRight g⁻¹) * _ = _ * shiftEnd 𝕜 (Equiv.mulRight g⁻¹)
-    rw [shiftEnd_mul_diagEnd]
-    congr 2
-    funext h
-    simp
+def gaugeLink : GaugeLink D (Module.End 𝕜 (G →₀ 𝕜)) :=
+  GaugeLink.ofInverse
+    ((leftHom 𝕜 G).toHomUnits)
+    ((rightHom 𝕜 G).toHomUnits)
+    (fun g h ↦ Commute.units_of_val (leftHom_mul_rightHom g h))
+    (Matrix.of fun m m' ↦ diagEnd fun h ↦ D h m m')
+    (Matrix.of fun m m' ↦ diagEnd fun h ↦ D h⁻¹ m m')
+    (by
+        refine Matrix.ext fun m m' ↦ ?_
+        rw [diag_mul_diag_apply, ← diag_one (𝕜 := 𝕜) (G := G)]
+        simp [← map_mul])
+    (by
+        refine Matrix.ext fun m m' ↦ ?_
+        rw [diag_mul_diag_apply, ← diag_one (𝕜 := 𝕜) (G := G)]
+        simp [← map_mul])
+    (fun g ↦ by
+        refine Matrix.ext fun m m' ↦ ?_
+        rw [liftMatrix_mul_apply]
+        change conjAlgEquiv 𝕜 ((leftHom 𝕜 G).toHomUnits g) (diagEnd fun h ↦ D h m m') = _
+        refine conjAlgEquiv_eq_of_mul_eq ?_
+        change shiftEnd 𝕜 (Equiv.mulLeft g) * _ = _ * shiftEnd 𝕜 (Equiv.mulLeft g)
+        rw [shiftEnd_mul_diagEnd]
+        congr 2
+        funext h
+        simp)
+    (fun g ↦ by
+        refine Matrix.ext fun m m' ↦ ?_
+        rw [mul_liftMatrix_apply]
+        change conjAlgEquiv 𝕜 ((rightHom 𝕜 G).toHomUnits g) (diagEnd fun h ↦ D h m m') = _
+        refine conjAlgEquiv_eq_of_mul_eq ?_
+        change shiftEnd 𝕜 (Equiv.mulRight g⁻¹) * _ = _ * shiftEnd 𝕜 (Equiv.mulRight g⁻¹)
+        rw [shiftEnd_mul_diagEnd]
+        congr 2
+        funext h
+        simp)
 
 variable (𝕜) in
 /-- The electric operator of a function `c` on a finite group: `Σ_g c(g) Θᴸ_g`. For a class

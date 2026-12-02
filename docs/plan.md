@@ -73,7 +73,7 @@ Three consequences shape the code.
   (`PiTensorProduct`, which carries the universal such system).
 - **No adjoint in the structures.** On finitely supported wave functions over
   an infinite basis the algebra of all linear maps has no adjoint. The link
-  matrix `U` therefore comes with an explicit two-sided inverse `Uinv` (the
+  matrix `U` therefore comes with an explicit two-sided inverse `Urev` (the
   matrix of adjoints in a `*`-realization), and Hermiticity is a hypothesis
   where it is used, as in QICLean.
 - **Inner gauge transformations.** Left and right translations are units of
@@ -91,7 +91,7 @@ representation in which the link variable is taken).
 - `Lattice V E`: `src dst : E → V`. Multiple links and loops are allowed, so
   small tori are lattices. Plaquettes are closed `Lattice.Path`s.
 - `GaugeLink D A`: units `left right : G →* Aˣ` that commute with each other,
-  matrices `U Uinv : Matrix n n A` inverse to each other, and covariance
+  matrices `U Urev : Matrix n n A` inverse to each other, and covariance
   `left g · U · (left g)⁻¹ = D(g⁻¹) U`, `right g · U · (right g)⁻¹ = U D(g)`
   entrywise. The electric term is any element commuting with all `left g` and
   `right g`.
@@ -111,7 +111,7 @@ representation in which the link variable is taken).
   vertex `v` acts by `left (g (src e))` and `right (g (dst e))` on the link
   `e` and by `charge (g v)` on the matter at `v`.
 - `wilsonLine p : Matrix n n 𝒜` for a path `p` from `x` to `y`, the ordered
-  product of `U` and `Uinv` along it, with
+  product of `U` and `Urev` along it, with
   `gauge g · wilsonLine p · (gauge g)⁻¹ = D(g x)⁻¹ wilsonLine p D(g y)`.
 - Gauge-invariant elements, each a lemma: electric terms, mass terms, the
   trace of a Wilson loop, the hopping term `Σ ψdag_a(x) (wilsonLine p)_{ab} ψ_b(y)`.
@@ -163,7 +163,7 @@ statement cites the passage in its docstrings.
 
 - `Net/SiteAlgebras.lean`: site subalgebras, the net they generate.
 - `Gauge/Link.lean`, `Gauge/Matter.lean`: the two structures and the
-  covariance of `Uinv`.
+  covariance of `Urev`.
 - `Gauge/Lattice.lean`: lattices and paths.
 - `Gauge/System.lean`: `GaugeSystem`, the homomorphism `gauge`, conjugation of
   embedded link and matter elements.
