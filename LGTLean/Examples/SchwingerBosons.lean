@@ -38,6 +38,7 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 2056–2085 (`eq:schi
   angular momentum relations.
 * `LGT.SchwingerBosons.number_mul_Lp` — the number of bosons is conserved.
 * `LGT.SchwingerBosons.Lp_single_spin` — the spin-`ℓ` matrix elements.
+* `LGT.SchwingerBosons.casimir_single` — `L² = (N/2)(N/2 + 1)`.
 -/
 
 noncomputable section
@@ -222,6 +223,26 @@ theorem Lp_single_spin {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : �
   have h0 : (0 : ℝ) ≤ ((x.1 + 1 : ℤ) : ℝ) := by exact_mod_cast (by omega : (0 : ℤ) ≤ x.1 + 1)
   rw [sq, sq, ← Complex.ofReal_mul, ← Real.sqrt_mul h0]
   congr 2
+  push_cast
+  ring
+
+/-- The Casimir `L² = L_z² + (L₊ L₋ + L₋ L₊)/2`. -/
+def casimir : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
+  Lz * Lz + (1 / 2 : ℂ) • (Lp * Lm + Lm * Lp)
+
+/-- **`L² = (N/2)(N/2 + 1)`** on the Fock states: the Casimir is fixed by the number of bosons,
+`ℓ = N/2`. With two pairs of oscillators of equal numbers, as in the prepotential formulation of
+`SU(2)`, the left and right Casimirs agree. Source: arXiv:1503.02312v2, `eq:schinw` and
+lines 2127–2133. -/
+theorem casimir_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
+    casimir (Finsupp.single x z) =
+      Finsupp.single x (((x.1 + x.2 : ℤ) / 2 : ℂ) * ((x.1 + x.2 : ℤ) / 2 + 1) * z) := by
+  simp only [casimir, LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply]
+  rw [← Module.End.mul_apply Lp, ← Module.End.mul_apply Lm, Lp_mul_Lm_single h1 h2,
+    Lm_mul_Lp_single h1 h2]
+  simp only [Lz, fluxOperator, diagEnd_single, ← Finsupp.single_add, Finsupp.smul_single,
+    smul_eq_mul]
+  congr 1
   push_cast
   ring
 
