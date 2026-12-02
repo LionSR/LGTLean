@@ -447,6 +447,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   of 1409.3085 line 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
   (`docs/paper-gaps/zb14_truncated_trace.tex`). Explicit `SU(2)` Clebsch–Gordan coefficients
   are not formalized.
+- [x] `Reduction/ColourSinglet/`: the combinatorics of the colour-singlet basis of 1707.06434
+  without gauge links: fluxes of the reduced basis, the number of physical words
+  `4^N - Σ_k C_k 4^{N-k}`, exactness of the truncation `j_max ≥ N/4` in the sector
+  `j_0 = 0 = j_N`, and the flux changes of the hopping transitions. The reduced Hamiltonian
+  needs fermionic matter.
 - [ ] fermionic matter (two-colour staggered fermions through a Jordan–Wigner realization):
   blocks the `SU(2)` string-breaking setup of 1505.04441, the colour-neutral basis of
   1707.06434 and the fermionic elimination of 1805.05347. Design note: one site is the Fock

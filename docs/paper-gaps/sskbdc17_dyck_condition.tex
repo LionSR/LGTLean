@@ -1,0 +1,46 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Dyck Condition and the Physical Dimension of the Colour-Singlet Basis}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Sala, Shi, K\"uhn, Ba\~nuls, Demler and Cirac, arXiv:1707.06434, file
+\texttt{SU2\_nolinks.tex}, appendix on the dimension of the physical
+subspace, lines 355--370, and the main text, line 174.
+
+\section{Deviations}
+
+\begin{enumerate}
+\item Line 360 counts the paths of length $2l_{k,+}$ ``which contain at any
+  point at least as many $|1_-\rangle$ as $|1_+\rangle$''. The condition of
+  line 357 (and of line 174), which keeps the flux nonnegative, is the
+  opposite: at every point at least as many $|1_+\rangle$ as $|1_-\rangle$.
+  The count, the Catalan number $C_{l_{k,+}}$, is the same either way, so
+  only the wording is wrong.
+\item The dimension $d_{N,\mathrm{phys}}=4^N(1-\sum_{k=1}^N C_k/4^k)$
+  (\texttt{phys\_subspace}, line 368) counts the physical configurations
+  with every value of the flux $j_N$ after the last site. The sector
+  $j_0=0=j_N$ has dimension $t_N=C_{N+1}$.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.ColourSinglet.isPhysical\_zero\_iff} uses the condition that keeps
+the flux nonnegative; \texttt{LGT.ColourSinglet.card\_isPhysical} proves the
+printed dimension for all values of $j_N$, and
+\texttt{LGT.ColourSinglet.card\_isPhysical\_twiceFlux\_eq\_zero} the dimension
+$C_{N+1}$ of the sector $j_N=0$.
+
+\end{document}

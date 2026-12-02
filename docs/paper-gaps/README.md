@@ -35,3 +35,7 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
+- `sskbdc17_dyck_condition.tex` (local correction, resolved): in arXiv:1707.06434
+  the Dyck condition of line 360 is stated with the inequality reversed, and the
+  dimension `phys_subspace` (line 368) counts all values of the final flux; the
+  sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
