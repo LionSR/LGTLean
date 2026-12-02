@@ -88,7 +88,8 @@ characteristic zero, a state of the `U(1)` theory with hard-core matter that sat
 law at every vertex is the image under `W'` of a state of the gauge field alone. With
 `LGT.FluxMatter.gaussOp_comp_embedFlux`, the range of `W'` is exactly the physical subspace.
 Source: arXiv:1905.00652v2, `GaussG` and lines 328–336. -/
-theorem mem_range_embedFlux_of_gaussLaw [Finite V] [IsDomain 𝕜] [CharZero 𝕜] (ψ : StateSpace 𝕜 ℤ V E)
+theorem mem_range_embedFlux_of_gaussLaw [Finite V] [IsDomain 𝕜] [CharZero 𝕜]
+    (ψ : StateSpace 𝕜 ℤ V E)
     (hψ : ∀ v, gaussOp c Λ s v ψ = 0) : ψ ∈ LinearMap.range (embedFlux 𝕜 Λ s) := by
   set b := tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ ℤ)
   have hsupp : ∀ p ∈ (b.repr ψ).support,
