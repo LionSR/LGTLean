@@ -1,0 +1,23 @@
+name = "LGTLean"
+version = "0.1.0"
+keywords = ["math", "physics"]
+# The default target builds the whole LGTLean library.
+defaultTargets = ["LGTLean"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# TNLean is the single pin. QICLean, Mathlib and the other dependencies are
+# inherited from TNLean's manifest, so the three repositories cannot disagree
+# about a toolchain or a Mathlib revision. Move this pin together with
+# `lean-toolchain`, copied byte for byte from TNLean at the same revision.
+[[require]]
+name = "TNLean"
+git = "https://github.com/LionSR/TNLean.git"
+rev = "0901e893a16b52ba17838daf4f07108ea170841a"
+
+[[lean_lib]]
+name = "LGTLean"

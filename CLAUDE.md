@@ -1,0 +1,148 @@
+# CLAUDE.md
+
+This file provides guidance to AI coding assistants working with code in this repository.
+
+## Project Overview
+
+LGTLean is a Lean 4 formalization of lattice gauge theory in the Hamiltonian
+formulation: Kogut–Susskind models on finite lattices, Gauss laws and
+gauge-invariant subspaces, the exact reductions that eliminate the gauge field
+or the matter field, and gauge-invariant tensor network states. It depends on
+[TNLean](https://github.com/LionSR/TNLean) and, through TNLean's manifest, on
+[QICLean](https://github.com/LionSR/QICLean) and Mathlib.
+
+**Scope.** Finite lattices; gauge groups that are finite, or compact with link
+spaces in the flux or representation basis, where operators act on finitely
+supported wave functions and the untruncated theory is algebra. Truncations
+come after the untruncated statements, as compressions of them. The Euclidean
+formulation, the continuum limit and the analytic theory of the untruncated
+Hamiltonian are out of scope. See `README.md` for the staged plan and sources.
+
+## Build Commands and Mathlib Cache Policy
+
+**Canonical cache rule:** never rebuild Mathlib from source in a fresh, cloned,
+or cache-cleared worktree. Fetch and verify the prebuilt cache before any build.
+
+```bash
+lake exe cache get
+test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+lake build
+lake build LGTLean.Path.To.File
+
+# Check for sorrys/axioms in changed files
+rg -n "sorry|axiom" LGTLean/Path/To/File.lean || true
+```
+
+QICLean and TNLean have no prebuilt cache: the modules of those libraries that
+LGTLean imports are compiled on the first build. Keep the import closure of
+`Core` and `Reduction` small.
+
+## Lean Toolchain & Dependencies
+
+- **Lean** and **Mathlib**: those of TNLean at the revision pinned in
+  `lakefile.toml`. `lean-toolchain` is copied byte for byte from that revision.
+- **TNLean** is the only `require`. QICLean, Mathlib and the rest are inherited
+  from TNLean's manifest. Move the TNLean pin, `lean-toolchain` and
+  `lake-manifest.json` in one commit, after TNLean has moved.
+- Lean options are those of TNLean: `relaxedAutoImplicit = false`,
+  `pp.unicode.fun = true`, `weak.linter.mathlibStandardSet = true`,
+  `maxSynthPendingDepth = 3`.
+
+## Architecture
+
+| Layer | Modules | Content | May import |
+|-------|---------|---------|------------|
+| **Core** | `Core/` | Nets of local algebras (`ManyBody.LocalNet`) and interactions on them; link algebras, Gauss operators, the Kogut–Susskind interaction, gauge invariance | Mathlib, QICLean |
+| **Reduction** | `Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Core |
+| **Models** | `Models/` | One directory for each model | Core, Reduction |
+| **States** | `States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+
+Imports point downward. `Core` and `Reduction` do not import TNLean.
+
+Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
+
+- **A declaration lives in the lowest layer whose objects suffice to state it.**
+  A declaration that mentions no gauge theory belongs in QICLean; state it
+  here only while its interface is unsettled, and say so in the module
+  docstring together with the step that moves it.
+- **One definition for each object.** A finite-dimensional model is an instance
+  of the general definition and unfolds to it; it does not get a second
+  definition with lemmas translating between the two.
+  `ManyBody.Interaction.netEquiv` is the one temporary exception, and is
+  deleted when `ManyBody.LocalNet` moves to QICLean.
+- **Statements are as general as their layer.** The gauge group is an arbitrary
+  group and the graph an arbitrary finite graph wherever the proof allows.
+  Norms, gaps and propagation bounds are stated for the matrix net only.
+
+### Key Types and Definitions
+
+- `ManyBody.LocalNet 𝕜 V 𝒜` — a subalgebra of `𝒜` for every finite region of
+  `V`, monotone, with disjoint regions commuting
+- `𝔄.Interaction S` — terms `term i ∈ 𝔄.region (S i)`
+- `Φ.hamiltonian` — the sum of the terms
+- `Φ.termCentralizer` — the operators commuting with every term
+- `ManyBody.matrixNet X` — the supported operators of a finite system
+
+## Conventions & Style Guides
+
+Shared conventions (Mathlib style, naming, documentation, PR review, proof
+integrity, prose style) live in the `lean-conventions` skill of
+texra-ai/texra-lean-skills, installed through `.claude/settings.json`. Where
+this file is silent, TNLean's `CLAUDE.md` and `docs/` apply.
+
+- **PR titles**: `type(scope): description`, with types `feat`, `fix`,
+  `refactor`, `doc`, `style`, `ci`, `chore` and the scope a shortened module
+  path without the `LGTLean/` prefix.
+- **Naming**: definitions `camelCase`, predicates `IsPrefix`, theorems
+  underscore-separated, files `CamelCase.lean`.
+- **Proof integrity blockers**: `sorry`, `admit`, `native_decide`,
+  `unsafeCast`, `axiom`, circular reasoning.
+- **Paper references**: cite the source passage in docstrings by arXiv number
+  and equation, theorem or line range.
+- **No Lean test fixtures**: no test libraries and no per-theorem
+  `#print axioms` or `#guard_msgs` files.
+
+## Workflow
+
+### Mathlib and library scouting
+
+Before writing a proof, look for the statement in Mathlib, then in QICLean
+(`.lake/packages/qiclean/QICLean/`) and TNLean (`.lake/packages/TNLean/TNLean/`).
+Both carry a proof automation ledger in their `CLAUDE.md`. Relevant existing
+material includes the quantum double and toric code under
+`TNLean/PEPS/Examples/`, local Gauss operators of a finite group in
+`QICLean/Representation/GaussOperator.lean`, common fixed subspaces in
+`QICLean/Algebra/Module/CommonFixedSubmodule.lean`, and the Schur–Weyl modules
+under `QICLean/Representation/SchurWeyl/`.
+
+### General rules
+
+- Prefer minimal diffs.
+- Do not leave unrelated new sorrys.
+- Before changing a theorem statement, first try to complete the proof using
+  existing lemmas.
+- If a result looks wrong or suspiciously general, check the source.
+
+### Faithfulness rule
+
+**A theorem is "formalized" only when its Lean signature has no hypothesis
+absent from the cited source's statement.** A theorem with stricter hypotheses
+is a different theorem and is not presented as the source's.
+
+Two cases recur in this library.
+
+- **Truncations and finite groups in place of a compact group.** A statement
+  proved for `ℤ_N`, for a finite subgroup, or for a flux or representation
+  cutoff, where the source states it for `U(1)` or `SU(N)`, is a scope
+  restriction. It carries a `**Scope restriction (...):**` marker on the
+  module docstring or the defining declaration and a note under
+  `docs/paper-gaps/`. The source statement counts as formalized only on the
+  untruncated link space.
+- **Conventions.** Sources differ in the orientation of links, left against
+  right multiplication, the sign of the Gauss law and the staggering signs.
+  The library fixes one convention in `Core`; a source using another is
+  matched by a stated identification, not by a second definition.
+
+The markers `**Unfaithful:**`, `**Scope restriction (...):**`,
+`**Local fix (...):**` and the paper-realignment mode are those of TNLean's
+`CLAUDE.md`, with paper-gap notes kept in this repository's `docs/paper-gaps/`.

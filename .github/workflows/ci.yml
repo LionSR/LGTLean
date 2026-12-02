@@ -1,0 +1,27 @@
+name: CI
+
+# Builds the library on every pull request and on pushes to main. Mathlib comes
+# from its prebuilt cache; the imported modules of TNLean and QICLean are
+# compiled, so keep the import closure of the library small.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      - name: No sorry, admit, axiom or native_decide
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide)\b|^\s*axiom\b' LGTLean LGTLean.lean

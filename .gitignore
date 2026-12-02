@@ -1,0 +1,24 @@
+# Lake build artifacts
+/.lake/
+.lake
+
+# Local build output (LaTeX artifacts, PDFs, etc.)
+/build/
+
+# LaTeX compilation artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Editors and operating systems
+.DS_Store
+.vscode/

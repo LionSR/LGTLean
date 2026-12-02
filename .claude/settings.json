@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(lake build)",
+      "Bash(lake build:*)",
+      "Bash(lake exe cache get)",
+      "Bash(lake exe cache get:*)",
+      "Bash(lake update)",
+      "Bash(lake update:*)",
+      "Bash(lake env)",
+      "Bash(lake env:*)",
+      "Bash(leanblueprint *)",
+      "Bash(gh *)",
+      "Bash(*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "texra-lean-skills": {
+      "source": {
+        "source": "github",
+        "repo": "texra-ai/texra-lean-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "texra-lean-skills@texra-lean-skills": true
+  }
+}
