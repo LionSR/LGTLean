@@ -32,7 +32,7 @@ Line numbers refer to the sources at the versions pinned in
 | Example | Source | Content to formalize | File | Status |
 |---------|--------|----------------------|------|--------|
 | Local symmetry of a matter MPS is trivial | 1708.00362 Theorem 1 | For normal tensors | `States/LocalSymmetry.lean` | done (normal tensors) |
-| Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective | `Examples/MPS/ClebschGordan.lean` | planned |
+| Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective; orthonormal for unitary coupling | `Examples/MPS/ClebschGordan.lean` | done (any representations and invertible coupling matrix) |
 | `D₁₀` example: local symmetry without global symmetry | 1708.00362 Prop 11, lines 2419–2571 | Explicit tensors with the local symmetry, no global symmetry for `A`, no local symmetry for `B` | `Examples/MPS/D10.lean` | done |
 | `SU(2)` MPS with Gauss law | 1708.00362 lines 2590–2693 | | `Examples/MPS/SU2Gauss.lean` | planned |
 | `ℤ₂` gauge–Higgs PEPS; toric code from the product state | 1407.1025 lines 249–283 | Gauss projector, CNOT disentangler, gauged `|+⟩^{⊗V}` is the toric code, filtered states | `Examples/Z2GaugeHiggs.lean` | done (any finite graph; the PEPS form of the state is not formalized) |
