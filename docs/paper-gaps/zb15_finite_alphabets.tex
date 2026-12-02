@@ -1,0 +1,62 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauge-Invariant PEPS: Finite Virtual and Physical Alphabets}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, \emph{Building Projected Entangled Pair States with a
+Local Gauge Symmetry}, arXiv:1511.08426, source file \texttt{GIPEPS.tex}.
+The vertex tensors satisfy \texttt{eqsym1} (lines 306--311), the link tensors
+\texttt{eqsym2} (lines 403--411), and the gauge invariance
+$\hat\Theta_g(x)\lvert\psi\rangle=\lvert\psi\rangle$ of the state (\texttt{Lsym},
+lines 341--345) is verified at lines 414--432 on the square lattice. The
+virtual spaces of a compact group such as $U(1)$ or $SU(2)$ are
+infinite-dimensional unless truncated; the source allows truncations
+(lines 334 and 439) and notes that the relations stay exact.
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+arXiv:2410.18947, \texttt{eqB} (lines 447--455) and \texttt{eq:13}
+(lines 482--483), state the same conditions and remark (lines 484--486) that
+they are those of Zohar and Burrello.
+
+\section{Deviation}
+
+The formal contraction is a finite sum over virtual configurations, so the
+virtual alphabet of every link, the matter alphabet of every vertex and the
+link alphabet are finite types. For a finite gauge group this is no
+restriction. For a compact group the formal statement covers every
+truncation, with the conditions of the source imposed on the truncated
+tensors, but not the untruncated state.
+
+The formal statement is more general than the source in two respects that
+need no note: it holds on every directed multigraph (self-links and parallel
+links included), not only on the square lattice, and it requires of the
+virtual matrices only that those on the two sides of each virtual leg be
+inverse to each other, not that they form unitary representations.
+
+\section{Formal status}
+
+\texttt{LGT.PEPS.gaugeOp\_gpeps} proves gauge invariance under every gauge
+transformation from the local conditions; \texttt{LGT.PEPS.applyProduct\_gpeps}
+is its form for arbitrary operators on the sites and links.
+
+\section{Elimination plan}
+
+A statement for infinite alphabets needs states with finitely many nonzero
+coefficients and tensors with finitely many nonzero components in each
+contraction, as for the flux basis of \texttt{LGT.AbelianFlux}; it is the
+same bookkeeping over finitely supported sums.
+
+\end{document}

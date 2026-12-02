@@ -39,3 +39,12 @@ Notes:
   the Dyck condition of line 360 is stated with the inequality reversed, and the
   dimension `phys_subspace` (line 368) counts all values of the final flux; the
   sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
+- `zb15_finite_alphabets.tex` (scope restriction, open): the gauge invariance
+  of gauge-invariant projected entangled pair states (arXiv:1511.08426,
+  arXiv:2410.18947) is formalized with finite virtual, matter and link
+  alphabets, that is for finite groups or truncations of compact ones.
+- `bgmpzc24_regular_demonstration.tex` (local correction, resolved): in the
+  demonstration of arXiv:2410.18947 (line 518) the vertex representation
+  carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
+  legs are contracted with bras. With `R_g^†` on kets the map is not a
+  homomorphism for a nonabelian group.

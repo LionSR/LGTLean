@@ -1,0 +1,56 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Regular-Representation Demonstration of Gauge-Invariant PEPS: Dual Legs}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+\emph{Internal Structure of Gauge-Invariant Projected Entangled Pair States},
+arXiv:2410.18947, source file \texttt{main.tex}, Section \texttt{sec:demo},
+lines 488--526. Every virtual leg carries $\mathbb{C}[G]$ with
+$L_g\lvert h\rangle=\lvert gh\rangle$ and $R_g\lvert h\rangle=\lvert hg^{-1}\rangle$,
+the vertex tensor is a unitary $Q$, and (line 518)
+\begin{equation}
+  U(g)=Q\,(L_g\otimes L_g\otimes R_g^\dagger\otimes R_g^\dagger)\,Q^\dagger
+\end{equation}
+is called a unitary representation; with the link tensor
+$B=\sum_{g,h}\lvert gh\rangle\otimes\lvert g)(h\rvert$ (line 522), \texttt{eq:13}
+holds with $V_R=R$, $V_L=L$, and \texttt{eqB} holds.
+
+\section{Deviation}
+
+As operators on kets, $g\mapsto R_g^\dagger=R_{g^{-1}}$ is an
+anti-homomorphism, so for a nonabelian group the printed $U(g)$ is not a
+representation: $U(gh)\neq U(g)U(h)$ in general. The outgoing virtual legs of a
+vertex are contracted with the bras $(h\rvert$ of the link tensors; on the dual
+space the operator $R_g^\dagger$ is the transpose of $R_g$ acting on kets. With
+the link tensor as printed, its row index at the target of the link, the
+representation of the matter that satisfies \texttt{eq:13} is
+\begin{equation}
+  U(g)=Q\,\Bigl(\bigotimes_{\text{in}}L_g\otimes\bigotimes_{\text{out}}R_g\Bigr)\,Q^{-1},
+\end{equation}
+and then \texttt{eq:13} and \texttt{eqB} hold with $V_L=L$ and $V_R=R$ as stated.
+Unitarity of $Q$ is not needed; invertibility suffices.
+
+\section{Formal status}
+
+\texttt{LGT.PEPS.Regular.vertexRep} is the corrected representation,
+\texttt{LGT.PEPS.Regular.vertexRep\_tensor} is \texttt{eq:13},
+\texttt{LGT.PEPS.Regular.leftReg\_linkTensor} and
+\texttt{LGT.PEPS.Regular.rightReg\_linkTensor} are \texttt{eqB}, and
+\texttt{LGT.PEPS.Regular.gpeps\_invariant} is the gauge invariance, on any
+lattice and on the square torus.
+
+\end{document}
