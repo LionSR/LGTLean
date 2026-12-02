@@ -31,6 +31,8 @@ is asserted at lines 360–367 and 397.
 
 * `LGT.GaugeSystem.conj_gauge_wilsonLine` — covariance of Wilson lines.
 * `LGT.GaugeSystem.conj_gauge_wilsonLoop` — Wilson loops are gauge invariant.
+* `LGT.GaugeSystem.conj_gauge_contract` — contractions of covariant multiplets with a Wilson line
+  are gauge invariant.
 * `LGT.GaugeSystem.conj_gauge_hopping` — hopping terms are gauge invariant.
 -/
 
@@ -141,21 +143,30 @@ theorem conj_gauge_annihilation (g : V → G) (y : V) :
   simp only [annihilation, Function.comp_apply, conj_gauge_matterEmb, matterAct_apply, h,
     Matrix.mulVec, dotProduct, map_sum, map_mul, liftMatrix_apply, AlgHom.commutes]
 
-/-- **Hopping terms are gauge invariant.** Source: arXiv:1409.3085v2, lines 360–367. -/
-theorem conj_gauge_hopping (g : V → G) {x y : V} (p : Λ.Path x y) :
-    conjAlgEquiv 𝕜 (S.gauge g) (S.hopping p) = S.hopping p := by
-  have h : conjAlgEquiv 𝕜 (S.gauge g) (S.hopping p) =
-      (conjAlgEquiv 𝕜 (S.gauge g) ∘ S.creation x) ⬝ᵥ
+/-- **Contractions of covariant multiplets with a Wilson line are gauge invariant**: if the row
+`ψd` transforms as `ψd ↦ ψd D(g(x))` and the column `ψ'` as `ψ' ↦ D(g(y))⁻¹ ψ'`, then
+`ψd ⬝ W(p) ψ'` is invariant for every path `p` from `x` to `y`. -/
+theorem conj_gauge_contract (g : V → G) {x y : V} (p : Λ.Path x y) (ψd ψ' : n → 𝒜)
+    (hd : conjAlgEquiv 𝕜 (S.gauge g) ∘ ψd = ψd ᵥ* liftMatrix 𝒜 (D (g x)))
+    (h : conjAlgEquiv 𝕜 (S.gauge g) ∘ ψ' = liftMatrix 𝒜 (D (g y)⁻¹) *ᵥ ψ') :
+    conjAlgEquiv 𝕜 (S.gauge g) (ψd ⬝ᵥ (S.wilsonLine p *ᵥ ψ')) = ψd ⬝ᵥ (S.wilsonLine p *ᵥ ψ') := by
+  have h' : conjAlgEquiv 𝕜 (S.gauge g) (ψd ⬝ᵥ (S.wilsonLine p *ᵥ ψ')) =
+      (conjAlgEquiv 𝕜 (S.gauge g) ∘ ψd) ⬝ᵥ
         ((conjAlgEquiv 𝕜 (S.gauge g)).mapMatrix (S.wilsonLine p) *ᵥ
-          (conjAlgEquiv 𝕜 (S.gauge g) ∘ S.annihilation y)) := by
-    simp only [hopping, dotProduct, Matrix.mulVec, map_sum, map_mul, Function.comp_apply,
+          (conjAlgEquiv 𝕜 (S.gauge g) ∘ ψ')) := by
+    simp only [dotProduct, Matrix.mulVec, map_sum, map_mul, Function.comp_apply,
       AlgEquiv.mapMatrix_apply, Matrix.map_apply]
-  rw [h, conj_gauge_creation, conj_gauge_annihilation, conj_gauge_wilsonLine,
-    ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hopping]
+  rw [h', hd, h, conj_gauge_wilsonLine, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec]
   congr 2
   simp only [Matrix.mul_assoc]
   rw [GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.mul_one, ← Matrix.mul_assoc,
     GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul]
+
+/-- **Hopping terms are gauge invariant.** Source: arXiv:1409.3085v2, lines 360–367. -/
+theorem conj_gauge_hopping (g : V → G) {x y : V} (p : Λ.Path x y) :
+    conjAlgEquiv 𝕜 (S.gauge g) (S.hopping p) = S.hopping p :=
+  S.conj_gauge_contract g p _ _ (S.conj_gauge_creation g x) (S.conj_gauge_annihilation g y)
 
 end Gauge
 

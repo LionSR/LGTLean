@@ -17,6 +17,7 @@ import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.FluxTube
+import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareTorus
