@@ -55,6 +55,7 @@ sources are in `docs/sources/`.
 | On a ring, configurations are gauge equivalent iff their holonomies are conjugate; gauge-invariant states are the class functions of the holonomy | `LGT.Ring.exists_gaugeAct_eq_iff`, `LGT.Ring.gauge_invariant_iff` | arXiv:1409.3085, lines 397, 593–601 |
 | In the group-element basis a Wilson loop is diagonal, with the character of the holonomy as eigenvalue | `LGT.GroupElement.wilsonLoop_tensorBasis` | arXiv:1409.3085, `HB`, `discmag` |
 | The untruncated link of integer flux (`U(1)`) and the link of flux modulo `M` (`ℤ_M`) | `LGT.AbelianFlux.integerLink`, `zmodLink` | arXiv:1409.3085, line 375 |
+| Truncated links in the flux basis are gauge links (not invertible, with the transformation laws), so truncated theories are gauge invariant | `LGT.AbelianFlux.cutoffLink`, `not_isInvertible_cutoffLink` | arXiv:1409.3085, lines 569–573 |
 | A gauge system on the tensor product of any matter and link spaces | `LGT.GaugeSystem.tensor` | |
 | Elimination of the gauge field in the lattice Schwinger model on an open chain: `H ∘ W = W ∘ H_eff` | `LGT.Schwinger.hamiltonian_comp_embed`, `bccjHamiltonian_comp_embed` | arXiv:1305.3765, `eq:H` |
 | `W` is injective, and the eigenspaces of `H_eff` are the preimages of those of `H` | `LGT.Schwinger.embed_injective`, `eigenspace_effectiveHamiltonian` | |

@@ -22,6 +22,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge

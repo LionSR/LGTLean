@@ -363,9 +363,12 @@ Stage 2, remaining, in order:
   the couplings of arXiv:1305.3765 and the missing link variable in its `eq:Hspin`
 - [x] `AbelianFlux.zmodLink`: the link of flux modulo `M` from a character `c` with `c ^ M = 1`;
   `zmodLink_hamiltonian_comp_embed`
-- [ ] a flux cutoff `|l| ≤ Λ` that is not a group: the link variable is then not invertible, so
-  it is not a `GaugeLink`; needs a weaker structure (covariance without invertibility) and the
-  comparison on the Gauss-law states
+- [x] `GaugeLink` no longer requires invertibility (`IsInvertible` is a separate property,
+  `GaugeLink.ofInverse` builds untruncated links); `Realization/CutoffFlux.lean`: the truncated
+  link of any flux set `K`, a gauge link that is not invertible (1409.3085 lines 569–573)
+- [ ] the lattice Schwinger model with a flux cutoff: parametrize `Models/FluxMatter` by the link
+  (`gaugeLink` or `cutoffLink`), and prove that the elimination of the gauge field gives the same
+  effective Hamiltonian once the cutoff contains every flux the Gauss law produces
 - [x] `Realization/GroupElementGauge.lean`: the gauge group acts on product basis states by
   `g_e ↦ k(src) g_e k(dst)⁻¹`; a state is gauge invariant iff its wave function is constant on
   gauge orbits (any group, any lattice)
