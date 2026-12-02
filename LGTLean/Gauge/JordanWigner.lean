@@ -350,6 +350,31 @@ theorem conj_gauge_fermionHopping (hτ : ∀ v, τ v ∈ (S.matter v).invariants
 
 end Gauge
 
+/-- **A hop between neighbouring vertices is local**: for `x ⋖ y`, the strings of the vertices
+before `x` cancel and `ψ†_x ψ_y = (ψ†τ)_x ψ_y`. This is the form in which the hopping terms are
+written in spin language (arXiv:1505.04441, appendix `app:spin_formulation`). -/
+theorem jwCreation_mul_jwAnnihilation_of_covBy (hτ : ∀ v, τ v * τ v = 1) {x y : V} (h : x ⋖ y)
+    (a b : n) :
+    S.jwCreation τ x a * S.jwAnnihilation τ y b =
+      S.matterEmb x ((S.matter x).ψdag a * τ x) * S.matterEmb y ((S.matter y).ψ b) := by
+  have hempty : Finset.univ.filter (fun l ↦ x < l ∧ l < y) = ∅ := by
+    ext l
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,
+      not_and]
+    exact fun hxl hly ↦ (not_le.mpr hxl) (h.le_of_lt hly)
+  unfold jwCreation jwAnnihilation creation annihilation
+  rw [S.jwString_of_lt τ h.lt, hempty, jwStringOn_empty, mul_one]
+  simp only [Function.comp_apply]
+  have hc := (S.commute_jwString_matterEmb τ (le_refl x) ((S.matter x).ψdag a)).eq
+  calc S.jwString τ x * S.matterEmb x ((S.matter x).ψdag a) *
+        (S.jwString τ x * S.matterEmb x (τ x) * S.matterEmb y ((S.matter y).ψ b))
+      = S.jwString τ x * (S.matterEmb x ((S.matter x).ψdag a) * S.jwString τ x) *
+          (S.matterEmb x (τ x) * S.matterEmb y ((S.matter y).ψ b)) := by noncomm_ring
+    _ = S.jwString τ x * S.jwString τ x *
+          (S.matterEmb x ((S.matter x).ψdag a) * S.matterEmb x (τ x)) *
+          S.matterEmb y ((S.matter y).ψ b) := by rw [← hc]; noncomm_ring
+    _ = _ := by rw [S.jwString_mul_self τ hτ, one_mul, ← map_mul]
+
 end Order
 
 end GaugeSystem

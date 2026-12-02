@@ -61,6 +61,7 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.SU2Fermion
+import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hopping
