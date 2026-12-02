@@ -26,32 +26,23 @@ channels) and Mathlib.
 
 ## Layout
 
-| Directory | Content | Imports |
-|-----------|---------|---------|
-| `LGTLean/Core/` | Nets of local algebras and interactions on them; link algebras, Gauss operators, the Kogut–Susskind interaction, gauge invariance | Mathlib, QICLean |
-| `LGTLean/Reduction/` | Elimination of the gauge field, elimination of the matter field, dualities, truncations | `Core` |
-| `LGTLean/Models/` | One directory for each model | `Core`, `Reduction` |
-| `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+| Layer | Directory | Content | May import |
+|-------|-----------|---------|------------|
+| **Net** | `LGTLean/Net/` | Nets of local algebras (`ManyBody.LocalNet`), interactions on them, commuting site algebras (`ManyBody.SiteAlgebras`), the net of matrix algebras | Mathlib, QICLean |
+| **Gauge** | `LGTLean/Gauge/` | Lattices, link and matter structures, the gauge group and its action, Wilson lines, the Kogut–Susskind interaction, gauge invariance | Net |
+| **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |
+| **Realization** | `LGTLean/Realization/` | Concrete link and matter algebras: finite groups, the flux basis of an abelian group, the representation basis of `SU(2)`, spins and hard-core bosons | Rep |
+| **Reduction** | `LGTLean/Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Realization |
+| **Models** | `LGTLean/Models/` | One directory for each model | Reduction |
+| **States** | `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
 
-`Core` and `Reduction` do not import TNLean. The net of local algebras in
-`Core/LocalNet.lean` is stated over an arbitrary ambient algebra and is meant
-to move to QICLean once its interface is settled.
+Only `Net` and `States` may import QICLean and TNLean modules directly;
+nothing below `States` imports TNLean. `Net` mentions no gauge theory and is
+meant to move to QICLean once its interface is settled.
 
-Only `Core/LocalNet.lean` and `Core/MatrixNet.lean` exist so far.
-
-## Plan
-
-| Stage | Content | Main sources |
-|-------|---------|--------------|
-| 0 | Link algebras, Gauss operators, gauge invariance of the Kogut–Susskind interaction, for a general gauge group and a general graph | Zohar–Burrello, arXiv:1409.3085 |
-| 1 | One space dimension: pure gauge theory on a ring; `ℤ₂` with matter on an open chain | arXiv:1409.3085 |
-| 2 | The lattice Schwinger model with flux labels in `ℤ`; elimination of the gauge field on an open chain; `ℤ_N` and flux truncations | Bañuls–Cichy–Cirac–Jansen, arXiv:1305.3765 |
-| 3 | Elimination of matter fields | Zohar–Cirac, arXiv:1805.05347, arXiv:1905.00652 |
-| 4 | Matrix product states with a local symmetry | Kull–Molnár–Zohar–Cirac, arXiv:1708.00362 |
-| 5 | Two space dimensions with gauge group `ℤ₂`: the toric-code limit, strong coupling, duality with the transverse-field Ising model | arXiv:1409.3085 |
-| 6 | A nonabelian finite group (`D₃`) and the quantum-double limit | arXiv:1409.3085; Bender–Zohar–Farace–Cirac, arXiv:1804.02082 |
-| 7 | `SU(2)` in one space dimension in the representation basis | Bañuls–Cichy–Cirac–Jansen–Kühn, arXiv:1707.06434 |
-| 8 | Gauging of states and gauge-invariant projected entangled pair states | Haegeman et al., arXiv:1407.1025; Blanik et al., arXiv:2410.18947 |
+The architecture, the conventions, the staged plan with its sources and the
+current status are in [`docs/plan.md`](docs/plan.md). Reading notes on the
+sources are in `docs/sources/`.
 
 ## Building
 

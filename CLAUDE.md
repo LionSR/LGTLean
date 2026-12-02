@@ -16,7 +16,7 @@ spaces in the flux or representation basis, where operators act on finitely
 supported wave functions and the untruncated theory is algebra. Truncations
 come after the untruncated statements, as compressions of them. The Euclidean
 formulation, the continuum limit and the analytic theory of the untruncated
-Hamiltonian are out of scope. See `README.md` for the staged plan and sources.
+Hamiltonian are out of scope. See `docs/plan.md` for the architecture, the staged plan and its sources.
 
 ## Build Commands and Mathlib Cache Policy
 
@@ -35,7 +35,7 @@ rg -n "sorry|axiom" LGTLean/Path/To/File.lean || true
 
 QICLean and TNLean have no prebuilt cache: the modules of those libraries that
 LGTLean imports are compiled on the first build. Keep the import closure of
-`Core` and `Reduction` small.
+the layers below `States` small.
 
 ## Lean Toolchain & Dependencies
 
@@ -50,14 +50,20 @@ LGTLean imports are compiled on the first build. Keep the import closure of
 
 ## Architecture
 
-| Layer | Modules | Content | May import |
-|-------|---------|---------|------------|
-| **Core** | `Core/` | Nets of local algebras (`ManyBody.LocalNet`) and interactions on them; link algebras, Gauss operators, the Kogut–Susskind interaction, gauge invariance | Mathlib, QICLean |
-| **Reduction** | `Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Core |
-| **Models** | `Models/` | One directory for each model | Core, Reduction |
-| **States** | `States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
+| Layer | Directory | Content | May import |
+|-------|-----------|---------|------------|
+| **Net** | `LGTLean/Net/` | Nets of local algebras (`ManyBody.LocalNet`), interactions on them, commuting site algebras (`ManyBody.SiteAlgebras`), the net of matrix algebras | Mathlib, QICLean |
+| **Gauge** | `LGTLean/Gauge/` | Lattices, link and matter structures, the gauge group and its action, Wilson lines, the Kogut–Susskind interaction, gauge invariance | Net |
+| **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |
+| **Realization** | `LGTLean/Realization/` | Concrete link and matter algebras: finite groups, the flux basis of an abelian group, the representation basis of `SU(2)`, spins and hard-core bosons | Rep |
+| **Reduction** | `LGTLean/Reduction/` | Elimination of the gauge field and of the matter field, dualities, truncations | Realization |
+| **Models** | `LGTLean/Models/` | One directory for each model | Reduction |
+| **States** | `LGTLean/States/` | Gauge-invariant matrix product states and projected entangled pair states, the gauging map | all of the above, TNLean |
 
-Imports point downward. `Core` and `Reduction` do not import TNLean.
+Imports point downward. Nothing below `States` imports TNLean. The design, the
+conventions (orientation, left and right translations, Gauss law) and the
+staged plan are in `docs/plan.md`; its Status section says what is done and
+what is next, and is updated in the same commit as the work.
 
 Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
 
@@ -78,9 +84,10 @@ Rules taken over from TNLean's `docs/many_body_circuit_architecture.md`:
 
 - `ManyBody.LocalNet 𝕜 V 𝒜` — a subalgebra of `𝒜` for every finite region of
   `V`, monotone, with disjoint regions commuting
-- `𝔄.Interaction S` — terms `term i ∈ 𝔄.region (S i)`
-- `Φ.hamiltonian` — the sum of the terms
-- `Φ.termCentralizer` — the operators commuting with every term
+- `𝔄.Interaction S` — terms `term i ∈ 𝔄.region (S i)`; `Φ.hamiltonian` their
+  sum; `Φ.termCentralizer` the operators commuting with every term
+- `ManyBody.SiteAlgebras 𝕜 S 𝒜` — pairwise commuting site subalgebras;
+  `σ.toLocalNet` the net they generate
 - `ManyBody.matrixNet X` — the supported operators of a finite system
 
 ## Conventions & Style Guides
@@ -140,7 +147,7 @@ Two cases recur in this library.
   untruncated link space.
 - **Conventions.** Sources differ in the orientation of links, left against
   right multiplication, the sign of the Gauss law and the staggering signs.
-  The library fixes one convention in `Core`; a source using another is
+  The library fixes one convention (`docs/plan.md`, section 2.4); a source using another is
   matched by a stated identification, not by a second definition.
 
 The markers `**Unfaithful:**`, `**Scope restriction (...):**`,
