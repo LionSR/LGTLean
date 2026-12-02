@@ -247,6 +247,26 @@ theorem GaugeSystem.tensor_gauge_tprod [Fintype V] [Fintype E] (g : V → G) (m 
       (fun e ↦ ((link e).leftRight (g (Λ.src e), g (Λ.dst e)) : Module.End 𝕜 (ML e)))]
   simp
 
+/-- A link operator with the factor of its link as eigenvector multiplies the product state by
+the eigenvalue. -/
+theorem GaugeSystem.tensor_linkEmb_tprod_of_eq_smul (e : E) (K : Module.End 𝕜 (ML e))
+    (m : ∀ v, MM v) (l : ∀ e, ML e) {c : 𝕜} (hK : K (l e) = c • l e) :
+    (GaugeSystem.tensor Λ link matter).linkEmb e K
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      c • (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) := by
+  rw [GaugeSystem.tensor_linkEmb_tprod, hK, MultilinearMap.map_update_smul,
+    Function.update_eq_self, TensorProduct.tmul_smul]
+
+/-- A matter operator with the factor of its vertex as eigenvector multiplies the product state
+by the eigenvalue. -/
+theorem GaugeSystem.tensor_matterEmb_tprod_of_eq_smul (v : V) (K : Module.End 𝕜 (MM v))
+    (m : ∀ v, MM v) (l : ∀ e, ML e) {c : 𝕜} (hK : K (m v) = c • m v) :
+    (GaugeSystem.tensor Λ link matter).matterEmb v K
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      c • (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) := by
+  rw [GaugeSystem.tensor_matterEmb_tprod, hK, MultilinearMap.map_update_smul,
+    Function.update_eq_self, TensorProduct.smul_tmul']
+
 end ProductStates
 
 end LGT

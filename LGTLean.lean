@@ -31,6 +31,7 @@ import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.PureGauge.Ring
+import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
