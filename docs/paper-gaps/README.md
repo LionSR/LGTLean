@@ -30,3 +30,8 @@ Notes:
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of
   line 2352 has a superfluous `1/√2`.
+- `zb14_truncated_trace.tex` (false source, resolved): the trace formula
+  `Tr(U^{j†} U^j) = 2j + 1 - f_j(J_max) P_{J_max}` of arXiv:1409.3085 (line 720)
+  and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
+  sector with `J > J_max - j` loses weight. The corrected formula is
+  `LGT.RepBasis.Coupling.trace_Urev_mul_U`.

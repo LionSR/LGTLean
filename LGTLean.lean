@@ -48,6 +48,7 @@ import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
+import LGTLean.Realization.RepresentationBasis
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
