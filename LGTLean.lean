@@ -8,6 +8,7 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.GaussCharge
+import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.Schwinger.Defs

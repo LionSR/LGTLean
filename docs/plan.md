@@ -391,6 +391,8 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
 - [x] `Models/FluxMatter/GaussCharge.lean`: `gaussCharge`, its change under a change of one flux
 - [x] `Models/FluxMatter/MatterElimination.lean`: `W'`, `H'`, and
   **`LGT.FluxMatter.hamiltonian_comp_embedFlux : H ∘ W' = W' ∘ H'`**
+- [x] `Models/FluxMatter/GaussLaw.lean`: the range of `W'` is exactly the subspace on which the
+  Gauss law `G(v) = n(v)` holds at every vertex
 - [x] `Models/Schwinger` is the instance of `Models/FluxMatter` on the open chain (one
   definition for each object; the lemmas on product basis states live in `FluxMatter`)
 - [x] plaquette terms: `Lattice.Path.flow` and `div_flow_loop`; a Wilson loop shifts the fluxes

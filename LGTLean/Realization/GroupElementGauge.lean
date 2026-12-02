@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Rep.Intertwiner
+import Mathlib.Tactic.Group
 
 /-!
 # Gauge transformations in the group-element basis
@@ -29,6 +30,8 @@ with the opposite orientation.
 
 ## Main results
 
+* `LGT.GroupElement.holonomy_gaugeAct` — a gauge transformation multiplies the holonomy of a
+  path by its values at the two ends.
 * `LGT.GroupElement.gauge_tensorBasis` — a gauge transformation acts on product basis states
   through `gaugeAct`.
 * `LGT.GroupElement.gauge_invariant_iff` — **a state is gauge invariant exactly when its wave
@@ -69,6 +72,19 @@ omit [DecidableEq V] [DecidableEq E] in
 theorem gaugeAct_one (g : E → G) : gaugeAct (Λ := Λ) 1 g = g := by
   funext e
   simp [gaugeAct]
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- **Covariance of holonomies**: a gauge transformation multiplies the holonomy of a path from
+`x` to `y` by its value at `x` on the left and by the inverse of its value at `y` on the right. -/
+theorem holonomy_gaugeAct (k : V → G) (g : E → G) : ∀ {x y : V} (p : Λ.Path x y),
+    p.holonomy (gaugeAct (Λ := Λ) k g) = k x * p.holonomy g * (k y)⁻¹
+  | _, _, .nil _ => by simp [Lattice.Path.holonomy]
+  | _, _, .forward e p => by
+    simp only [Lattice.Path.holonomy, holonomy_gaugeAct k g p, gaugeAct]
+    group
+  | _, _, .backward e p => by
+    simp only [Lattice.Path.holonomy, holonomy_gaugeAct k g p, gaugeAct]
+    group
 
 /-- The action of a gauge transformation, as a permutation of the configurations of matter and
 links (the matter configuration is unchanged). -/
