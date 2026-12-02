@@ -20,7 +20,7 @@ Line numbers refer to the sources at the versions pinned in
 | `ℤ₂` pure gauge theory on the square torus | 1409.3085 `mag`, `discmag`; 1407.1025 lines 249–265 | Plaquette operators are diagonal with eigenvalue the product of the four signs; gauge invariance | `Examples/Z2Square.lean` | done |
 | `ℤ_N` gauge theory with hard-core matter on the square torus | 1409.3085 line 61, 426; 1607.08121 `ℤ₃` | Instance of the general model with plaquettes; gauge invariance | `Examples/ZNSquare.lean` | planned |
 | `U(1)` with hard-core matter on the square torus | 1905.00652 lines 82–148 | Matter elimination with plaquettes on the square lattice | `Examples/U1Square.lean` | planned |
-| Dihedral group `D₃` | 1409.3085 lines 308–309, 645–678; 1804.02082 lines 634–1098 | The two-dimensional irreducible representation; three conjugacy classes; character table; Wilson-loop eigenvalues `2, 0, -1` | `Examples/D3.lean` | planned |
+| Dihedral group `D₃` | 1409.3085 lines 308–309, 645–678; 1804.02082 lines 634–1098 | The two-dimensional irreducible representation; three conjugacy classes; character table; Wilson-loop eigenvalues `2, 0, -1` | `Examples/D3.lean` | done |
 | Truncated `U(1)` flux link | 1409.3085 lines 569–573 | Gauge invariance of the truncated theory; non-invertibility | `Realization/CutoffFlux.lean` | done |
 | `SU(2)` link truncated at `J_max = ½` | 1409.3085 lines 680–748 | The five-state link space; the `2 × 2` matrix `U^{1/2}`; transformation laws; `Tr(U†U)` formula | `Examples/SU2Half.lean` | planned (needs `SU(2)` spin-½ representation) |
 | `SU(2)` in one dimension, colour-neutral basis | 1707.06434 lines 107–470 | Reduced basis; dimension formula; reduced Hamiltonian; exactness of `j_max ≥ N/4` | `Models/SU2Chain/` | planned (Stage 7) |

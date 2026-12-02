@@ -62,6 +62,7 @@ sources are in `docs/sources/`.
 | The range of `W` is exactly the subspace on which the Gauss law holds | `LGT.Schwinger.gaussLaw_comp_embed`, `mem_range_embed_of_gaussLaw` | arXiv:1305.3765, `eq:Gaussferm` |
 | The `ℤ_M` truncation is exact for `M` large | `LGT.Schwinger.zmodHamiltonian_comp_embed` | |
 | Elimination of hard-core matter in the `U(1)` theory on any lattice, with plaquette terms: `H ∘ W' = W' ∘ H'`, and the range of `W'` is exactly the Gauss-law subspace | `LGT.FluxMatter.hamiltonian_comp_embedFlux`, `mem_range_embedFlux_of_gaussLaw` | arXiv:1905.00652, lines 299–400 |
+| Examples: `ℤ₂` on the square torus (plaquette eigenvalues `±1`); the dihedral group `D₃` (irreducible two-dimensional representation, three conjugacy classes, Wilson-loop eigenvalues `2, −1, 0`) | `LGT.Z2.plaquette_tensorBasis`, `LGT.D3.commute_rep_iff`, `LGT.D3.trace_rep` | arXiv:1409.3085, lines 645–678; `docs/examples.md` |
 | A local symmetry of a matter matrix product state fixes its tensor (normal tensors) | `LGT.MPS.twisted_eq_of_site_invariant` | arXiv:1708.00362, Theorem 1 |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged

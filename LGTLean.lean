@@ -1,3 +1,4 @@
+import LGTLean.Examples.D3
 import LGTLean.Examples.Z2Square
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.KogutSusskind
