@@ -30,6 +30,7 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
+import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
@@ -39,6 +40,7 @@ import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
+import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
