@@ -90,4 +90,17 @@ theorem repr_apply_eq_mul_of_apply_eq_smul (b : Module.Basis ι R M) (O : M →�
     · simp [hO, hji]
   simpa using congrArg (· x) h
 
+/-- The coordinates of the image of a vector under an operator that permutes a basis along `σ`
+are the coordinates of the vector, moved along `σ`. -/
+theorem repr_apply_eq_of_apply_eq_basis (b : Module.Basis ι R M) (O : M →ₗ[R] M) (σ : ι ≃ ι)
+    (hO : ∀ i, O (b i) = b (σ i)) (x : M) (i : ι) : b.repr (O x) (σ i) = b.repr x i := by
+  classical
+  have h : (Finsupp.lapply (σ i) ∘ₗ b.repr.toLinearMap ∘ₗ O) =
+      Finsupp.lapply i ∘ₗ b.repr.toLinearMap := b.ext fun j ↦ by
+    by_cases hji : j = i
+    · subst hji
+      simp [hO]
+    · simp [hO, hji, σ.injective.ne hji]
+  simpa using congrArg (· x) h
+
 end Module.Basis

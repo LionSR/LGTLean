@@ -22,6 +22,7 @@ import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
+import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Rep.Intertwiner

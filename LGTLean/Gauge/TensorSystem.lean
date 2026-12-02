@@ -125,6 +125,31 @@ theorem GaugeSystem.tensor_matterEmb_tensorBasis (v : V) (K : Module.End 𝕜 (X
   rw [LinearMap.rTensor_tmul, siteEnd_basisVec v K m x c hK, ← TensorProduct.smul_tmul']
   rfl
 
+/-- A product of operators on distinct links, each moving the basis states of its link along a
+map, moves a product basis state along these maps on the links of the product. -/
+theorem GaugeSystem.tensor_noncommProd_linkEmb_tensorBasis (K : ∀ e, Module.End 𝕜 (XL e →₀ 𝕜))
+    (T : ∀ e, XL e → XL e)
+    (hK : ∀ e x, K e (Finsupp.single x 1) = Finsupp.single (T e x) 1) (s : Finset E)
+    (comm : (s : Set E).Pairwise fun e e' ↦ Commute
+      ((GaugeSystem.tensor Λ link matter).linkEmb e (K e))
+      ((GaugeSystem.tensor Λ link matter).linkEmb e' (K e')))
+    (m : ∀ v, XM v) (l : ∀ e, XL e) :
+    s.noncommProd (fun e ↦ (GaugeSystem.tensor Λ link matter).linkEmb e (K e)) comm
+        (tensorBasis 𝕜 m l) =
+      tensorBasis 𝕜 m (fun e ↦ if e ∈ s then T e (l e) else l e) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+      GaugeSystem.tensor_linkEmb_tensorBasis Λ link matter a (K a) m _ (T a (l a)) 1
+        (by simp only [ha, ↓reduceIte]; exact hK a (l a)), one_smul]
+    congr 1
+    funext e
+    by_cases he : e = a
+    · subst he
+      simp
+    · simp [he]
+
 end Basis
 
 end LGT

@@ -366,9 +366,12 @@ Stage 2, remaining, in order:
 - [ ] a flux cutoff `|l| ≤ Λ` that is not a group: the link variable is then not invertible, so
   it is not a `GaugeLink`; needs a weaker structure (covariance without invertibility) and the
   comparison on the Gauss-law states
-- [ ] pure gauge theory on a ring with the group-element link: the action of the gauge group on
-  product basis states (`|g_e⟩ ↦ |k(src) g_e k(dst)⁻¹⟩`), and the gauge-invariant subspace as
-  the class functions of the holonomy
+- [x] `Realization/GroupElementGauge.lean`: the gauge group acts on product basis states by
+  `g_e ↦ k(src) g_e k(dst)⁻¹`; a state is gauge invariant iff its wave function is constant on
+  gauge orbits (any group, any lattice)
+- [ ] on a ring, gauge orbits are classified by the conjugacy class of the holonomy, so the
+  gauge-invariant subspace is the space of class functions of the holonomy (needs a gauge
+  fixing along a spanning path)
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 

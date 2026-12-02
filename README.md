@@ -51,6 +51,7 @@ sources are in `docs/sources/`.
 | Gauge invariance of the Kogut–Susskind Hamiltonian, for any gauge group and any lattice | `LGT.GaugeSystem.KogutSusskind.commute_gauge_hamiltonian` | arXiv:1409.3085, line 367 |
 | Covariance of Wilson lines; Wilson loops and hopping terms are gauge invariant | `LGT.GaugeSystem.conj_gauge_wilsonLine`, `conj_gauge_wilsonLoop`, `conj_gauge_hopping` | arXiv:1409.3085, lines 360–367, 397 |
 | The gauge link in the group-element basis, for any group; electric terms from class functions | `LGT.GroupElement.gaugeLink`, `electric_mem_invariants` | arXiv:1409.3085, lines 105–110, `gUh`, `electricp` |
+| In the group-element basis a gauge transformation moves basis states by `g_e ↦ k(src) g_e k(dst)⁻¹`, and a state is gauge invariant iff its wave function is constant on gauge orbits | `LGT.GroupElement.gauge_tensorBasis`, `gauge_invariant_iff` | arXiv:1409.3085, lines 362–370 |
 | In the group-element basis a Wilson loop is diagonal, with the character of the holonomy as eigenvalue | `LGT.GroupElement.wilsonLoop_tensorBasis` | arXiv:1409.3085, `HB`, `discmag` |
 | The untruncated link of integer flux (`U(1)`) and the link of flux modulo `M` (`ℤ_M`) | `LGT.AbelianFlux.integerLink`, `zmodLink` | arXiv:1409.3085, line 375 |
 | A gauge system on the tensor product of any matter and link spaces | `LGT.GaugeSystem.tensor` | |
