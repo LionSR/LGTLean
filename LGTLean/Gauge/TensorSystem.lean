@@ -25,6 +25,12 @@ with link spaces of functions on a finite group it is the finite-dimensional the
 
 * `LGT.GaugeSystem.tensor` — the gauge system of operators on the tensor product of the matter
   and link spaces.
+* `LGT.tensorBasis` — product basis states, for matter and link spaces with bases.
+
+## Main results
+
+* `LGT.GaugeSystem.tensor_linkEmb_tensorBasis`, `LGT.GaugeSystem.tensor_matterEmb_tensorBasis` —
+  the action of link and matter operators on product basis states.
 -/
 
 open scoped TensorProduct
@@ -56,5 +62,42 @@ def GaugeSystem.tensor (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End
     change LinearMap.lTensor _ (siteEnd e a) ∘ₗ LinearMap.rTensor _ (siteEnd v b) =
       LinearMap.rTensor _ (siteEnd v b) ∘ₗ LinearMap.lTensor _ (siteEnd e a)
     rw [LinearMap.lTensor_comp_rTensor, LinearMap.rTensor_comp_lTensor]
+
+section Basis
+
+variable {XL : E → Type*} {XM : V → Type*}
+
+variable (𝕜) in
+/-- The product basis state of a matter configuration `m` and a link configuration `l`. -/
+noncomputable def tensorBasis (m : ∀ v, XM v) (l : ∀ e, XL e) :
+    (⨂[𝕜] v, (XM v →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] e, (XL e →₀ 𝕜)) :=
+  basisVec 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 l
+
+variable (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End 𝕜 (XL e →₀ 𝕜)))
+  (matter : ∀ v, Matter D (Module.End 𝕜 (XM v →₀ 𝕜)))
+
+/-- A link operator sending `|l e⟩` to `c |x⟩` acts on a product basis state by changing the
+state of the link `e` to `x` and multiplying by `c`. -/
+theorem GaugeSystem.tensor_linkEmb_tensorBasis (e : E) (K : Module.End 𝕜 (XL e →₀ 𝕜))
+    (m : ∀ v, XM v) (l : ∀ e, XL e) (x : XL e) (c : 𝕜)
+    (hK : K (Finsupp.single (l e) 1) = Finsupp.single x c) :
+    (GaugeSystem.tensor Λ link matter).linkEmb e K (tensorBasis 𝕜 m l) =
+      c • tensorBasis 𝕜 m (Function.update l e x) := by
+  change LinearMap.lTensor _ (siteEnd e K) (basisVec 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 l) = _
+  rw [LinearMap.lTensor_tmul, siteEnd_basisVec e K l x c hK, TensorProduct.tmul_smul]
+  rfl
+
+/-- A matter operator sending `|m v⟩` to `c |x⟩` acts on a product basis state by changing the
+state of the vertex `v` to `x` and multiplying by `c`. -/
+theorem GaugeSystem.tensor_matterEmb_tensorBasis (v : V) (K : Module.End 𝕜 (XM v →₀ 𝕜))
+    (m : ∀ v, XM v) (l : ∀ e, XL e) (x : XM v) (c : 𝕜)
+    (hK : K (Finsupp.single (m v) 1) = Finsupp.single x c) :
+    (GaugeSystem.tensor Λ link matter).matterEmb v K (tensorBasis 𝕜 m l) =
+      c • tensorBasis 𝕜 (Function.update m v x) l := by
+  change LinearMap.rTensor _ (siteEnd v K) (basisVec 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 l) = _
+  rw [LinearMap.rTensor_tmul, siteEnd_basisVec v K m x c hK, ← TensorProduct.smul_tmul']
+  rfl
+
+end Basis
 
 end LGT

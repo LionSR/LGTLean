@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.SiteAlgebras
+import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 
 /-!
@@ -25,11 +26,13 @@ how identities between operators are checked on basis states.
 
 * `ManyBody.siteEnd` — an operator of one site as an operator of the system.
 * `ManyBody.tensorSiteAlgebras` — the system of commuting site algebras of a tensor product.
+* `ManyBody.basisVec` — product basis states of a system whose site spaces have bases.
 
 ## Main results
 
 * `ManyBody.siteEnd_tprod` — the action on product states.
 * `ManyBody.commute_siteEnd` — operators at different sites commute.
+* `ManyBody.siteEnd_basisVec` — the action on product basis states.
 -/
 
 open scoped TensorProduct
@@ -97,5 +100,31 @@ def tensorSiteAlgebras : SiteAlgebras 𝕜 S (Module.End 𝕜 (⨂[𝕜] i, M i)
   commute := by
     rintro s t h _ ⟨K, rfl⟩ _ ⟨K', rfl⟩
     exact commute_siteEnd h K K'
+
+section Basis
+
+variable {X : S → Type*}
+
+variable (𝕜) in
+/-- The product basis state of a configuration `σ`, in a system whose site spaces are the
+finitely supported functions on basis types `X s`. -/
+noncomputable def basisVec (σ : ∀ s, X s) : ⨂[𝕜] s, (X s →₀ 𝕜) :=
+  PiTensorProduct.tprod 𝕜 fun s ↦ Finsupp.single (σ s) 1
+
+/-- An operator of the site `s` that sends the basis state `|σ s⟩` to `c |x⟩` sends the product
+basis state of `σ` to `c` times the product basis state of `σ` with `x` at the site `s`. -/
+theorem siteEnd_basisVec (s : S) (K : Module.End 𝕜 (X s →₀ 𝕜)) (σ : ∀ s, X s) (x : X s)
+    (c : 𝕜) (hK : K (Finsupp.single (σ s) 1) = Finsupp.single x c) :
+    siteEnd s K (basisVec 𝕜 σ) = c • basisVec 𝕜 (Function.update σ s x) := by
+  have h1 : (Finsupp.single x c : X s →₀ 𝕜) = c • Finsupp.single x 1 := by simp
+  rw [basisVec, siteEnd_tprod, hK, h1, MultilinearMap.map_update_smul, basisVec]
+  congr 2
+  funext i
+  by_cases h : i = s
+  · subst h
+    simp
+  · simp [h]
+
+end Basis
 
 end ManyBody

@@ -26,6 +26,7 @@ the electric field by one unit: `[E, U] = U` (arXiv:1905.00652v2, lines 85–97)
 
 * `LGT.AbelianFlux.charRep` — a character as a representation on a one-dimensional space.
 * `LGT.AbelianFlux.gaugeLink` — the gauge link in the flux basis.
+* `LGT.AbelianFlux.integerLink` — the link of integer flux, for `U(1)`.
 * `LGT.AbelianFlux.fluxOperator` — a diagonal operator in the flux basis, such as the electric
   energy `l ↦ l²`.
 
@@ -157,9 +158,10 @@ theorem diagEnd_fluxChar_mul_raise (g : G) :
 
 /-- **The gauge link of an abelian group in the flux basis**: the flux `l` carries the character
 `χ_l`, the link variable raises the flux by `u` and is taken in the one-dimensional
-representation `χ_u`. For `Λ = ℤ`, `u = 1` and `χ_l(z) = z^l` this is the untruncated link of a
-`U(1)` gauge theory. -/
-def gaugeLink : GaugeLink (charRep (χ (Multiplicative.ofAdd u))) (Module.End 𝕜 (Λ →₀ 𝕜)) where
+representation `c = χ_u`. For `Λ = ℤ`, `u = 1` and `χ_l = c^l` this is the untruncated link of a
+`U(1)` gauge theory (`LGT.AbelianFlux.integerLink`). -/
+def gaugeLink {c : G →* 𝕜ˣ} (hc : χ (Multiplicative.ofAdd u) = c) :
+    GaugeLink (charRep c) (Module.End 𝕜 (Λ →₀ 𝕜)) where
   left := leftUnits χ
   right := rightUnits χ
   left_right_commute := commute_leftUnits_rightUnits χ
@@ -172,6 +174,7 @@ def gaugeLink : GaugeLink (charRep (χ (Multiplicative.ofAdd u))) (Module.End �
     ext i j : 1
     simp [Matrix.mul_apply, lower_mul_raise]
   left_U g := by
+    subst hc
     refine Matrix.ext fun i j ↦ ?_
     have h : (liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g⁻¹) *
         (Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜)))) i j =
@@ -181,6 +184,7 @@ def gaugeLink : GaugeLink (charRep (χ (Multiplicative.ofAdd u))) (Module.End �
     change conjAlgEquiv 𝕜 (leftUnits χ g) (raise u) = _
     exact conjAlgEquiv_eq_of_mul_eq (diagEnd_fluxChar_mul_raise χ u g⁻¹)
   right_U g := by
+    subst hc
     refine Matrix.ext fun i j ↦ ?_
     have h : ((Matrix.of fun _ _ ↦ raise u : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜))) *
         liftMatrix (Module.End 𝕜 (Λ →₀ 𝕜)) (charRep (χ (Multiplicative.ofAdd u)) g)) i j =
@@ -197,13 +201,37 @@ def fluxOperator (f : Λ → 𝕜) : Module.End 𝕜 (Λ →₀ 𝕜) :=
 
 /-- Every diagonal operator in the flux basis commutes with all translations: every function of
 the flux is an electric term. -/
-theorem fluxOperator_mem_invariants (f : Λ → 𝕜) :
-    fluxOperator f ∈ (gaugeLink χ u).invariants := by
+theorem fluxOperator_mem_invariants {c : G →* 𝕜ˣ} (hc : χ (Multiplicative.ofAdd u) = c)
+    (f : Λ → 𝕜) : fluxOperator f ∈ (gaugeLink χ u hc).invariants := by
   refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩
   · change diagEnd (fluxChar χ g⁻¹) * diagEnd f = diagEnd f * diagEnd (fluxChar χ g⁻¹)
     rw [diagEnd_mul, diagEnd_mul, mul_comm]
   · change diagEnd (fluxChar χ g) * diagEnd f = diagEnd f * diagEnd (fluxChar χ g)
     rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
+/-- The pairing of integer fluxes with the gauge group through a character `c`: the flux `l`
+carries the character `c^l`. -/
+def integerPairing (c : G →* 𝕜ˣ) : Multiplicative ℤ →* G →* 𝕜ˣ :=
+  zpowersHom (G →* 𝕜ˣ) c
+
+theorem integerPairing_one (c : G →* 𝕜ˣ) : integerPairing c (Multiplicative.ofAdd 1) = c := by
+  simp [integerPairing]
+
+/-- **The link of integer flux**: the untruncated link of a `U(1)` gauge theory in the flux
+basis. The flux `l ∈ ℤ` carries the character `c^l` and the link variable raises the flux by
+one. -/
+def integerLink (c : G →* 𝕜ˣ) : GaugeLink (charRep c) (Module.End 𝕜 (ℤ →₀ 𝕜)) :=
+  gaugeLink (integerPairing c) 1 (integerPairing_one c)
+
+@[simp]
+theorem integerLink_U (c : G →* 𝕜ˣ) :
+    (integerLink c).U = Matrix.of fun _ _ ↦ raise (𝕜 := 𝕜) (1 : ℤ) :=
+  rfl
+
+@[simp]
+theorem integerLink_Uinv (c : G →* 𝕜ˣ) :
+    (integerLink c).Uinv = Matrix.of fun _ _ ↦ lower (𝕜 := 𝕜) (1 : ℤ) :=
+  rfl
 
 end AbelianFlux
 
