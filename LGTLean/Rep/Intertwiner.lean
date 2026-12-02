@@ -24,6 +24,7 @@ The statements are plain linear algebra over a commutative ring and mention no g
   those of `H`.
 * `LinearMap.hasEigenvalue_of_comp_eq` — every eigenvalue of `H'` is an eigenvalue of `H`.
 * `LinearMap.range_le_of_comp_eq` — the range of `W` is invariant under `H`.
+* `Module.Basis.repr_apply_eq_mul_of_apply_eq_smul` — coordinates under a diagonal operator.
 -/
 
 namespace LinearMap
@@ -70,3 +71,23 @@ theorem hasEigenvalue_of_comp_eq (h : H ∘ₗ W = W ∘ₗ H') (hW : Function.I
   exact fun h0 ↦ hx0 (hW (h0.trans (map_zero W).symm))
 
 end LinearMap
+
+namespace Module.Basis
+
+variable {ι R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+
+/-- The coordinates of the image of a vector under an operator that is diagonal in a basis are
+the coordinates of the vector multiplied by the diagonal entries. -/
+theorem repr_apply_eq_mul_of_apply_eq_smul (b : Module.Basis ι R M) (O : M →ₗ[R] M)
+    (d : ι → R) (hO : ∀ i, O (b i) = d i • b i) (x : M) (i : ι) :
+    b.repr (O x) i = d i * b.repr x i := by
+  classical
+  have h : (Finsupp.lapply i ∘ₗ b.repr.toLinearMap ∘ₗ O) =
+      d i • (Finsupp.lapply i ∘ₗ b.repr.toLinearMap) := b.ext fun j ↦ by
+    by_cases hji : j = i
+    · subst hji
+      simp [hO]
+    · simp [hO, hji]
+  simpa using congrArg (· x) h
+
+end Module.Basis

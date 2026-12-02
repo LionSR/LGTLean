@@ -74,15 +74,29 @@ noncomputable def tensorBasis (m : ∀ v, XM v) (l : ∀ e, XL e) :
     (⨂[𝕜] v, (XM v →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] e, (XL e →₀ 𝕜)) :=
   basisVec 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 l
 
+variable (𝕜) in
+/-- The product basis states form a basis of the tensor product of the matter and link spaces,
+for finitely many vertices and links. -/
+noncomputable def tensorBasisBasis (XM : V → Type*) (XL : E → Type*) [Finite V] [Finite E] :
+    Module.Basis ((∀ v, XM v) × (∀ e, XL e)) 𝕜
+      ((⨂[𝕜] v, (XM v →₀ 𝕜)) ⊗[𝕜] (⨂[𝕜] e, (XL e →₀ 𝕜))) :=
+  (basisVecBasis 𝕜 XM).tensorProduct (basisVecBasis 𝕜 XL)
+
+omit [DecidableEq V] [DecidableEq E] in
+@[simp]
+theorem tensorBasisBasis_apply [Finite V] [Finite E] (p : (∀ v, XM v) × (∀ e, XL e)) :
+    tensorBasisBasis 𝕜 XM XL p = tensorBasis 𝕜 p.1 p.2 := by
+  rw [tensorBasisBasis, Module.Basis.tensorProduct_apply', basisVecBasis_apply,
+    basisVecBasis_apply]
+  rfl
+
 omit [DecidableEq V] [DecidableEq E] in
 /-- Product basis states of distinct configurations are linearly independent. -/
 theorem linearIndependent_tensorBasis [Finite V] [Finite E] :
     LinearIndependent 𝕜 (fun p : (∀ v, XM v) × (∀ e, XL e) ↦ tensorBasis 𝕜 p.1 p.2) := by
   have h : (fun p : (∀ v, XM v) × (∀ e, XL e) ↦ tensorBasis 𝕜 p.1 p.2) =
-      (basisVecBasis 𝕜 XM).tensorProduct (basisVecBasis 𝕜 XL) :=
-    funext fun p ↦ by
-      rw [Module.Basis.tensorProduct_apply', basisVecBasis_apply, basisVecBasis_apply]
-      rfl
+      tensorBasisBasis 𝕜 XM XL :=
+    funext fun p ↦ (tensorBasisBasis_apply p).symm
   rw [h]
   exact Module.Basis.linearIndependent _
 
