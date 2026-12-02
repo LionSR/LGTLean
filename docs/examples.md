@@ -23,8 +23,8 @@ Line numbers refer to the sources at the versions pinned in
 | Dihedral group `D₃` | 1409.3085 lines 308–309, 645–678; 1804.02082 lines 634–1098 | The two-dimensional irreducible representation; three conjugacy classes; character table; Wilson-loop eigenvalues `2, 0, -1` | `Examples/D3.lean` | done |
 | Truncated `U(1)` flux link | 1409.3085 lines 569–573 | Gauge invariance of the truncated theory; non-invertibility | `Realization/CutoffFlux.lean` | done |
 | `SU(2)` link truncated at `J_max = ½` | 1409.3085 lines 680–748 | The five-state link space; the `2 × 2` matrix `U^{1/2}`; transformation laws; `Tr(U†U)` formula | `Examples/SU2Half.lean` | done |
-| `SU(2)` in one dimension, colour-neutral basis | 1707.06434 lines 107–470 | Reduced basis; dimension formula; reduced Hamiltonian; exactness of `j_max ≥ N/4` | `Models/SU2Chain/` | planned (Stage 7) |
-| `SU(2)` string breaking setup | 1505.04441 lines 61–122 | Hamiltonian with `j ≤ ½` links; static charges | `Models/SU2Chain/` | planned (Stage 7) |
+| `SU(2)` in one dimension, colour-neutral basis | 1707.06434 lines 107–470 | Reduced basis; dimension formula; reduced Hamiltonian; exactness of `j_max ≥ N/4` | `Models/SU2Chain/` | planned (needs fermionic matter) |
+| `SU(2)` string breaking setup | 1505.04441 lines 61–122 | Hamiltonian with `j ≤ ½` links; static charges | `Models/SU2Chain/` | planned (needs fermionic matter; the link is `Examples/SU2Half.lean`) |
 | Elimination of fermionic matter (`U(N)`, `SU(2N)`, `ℤ_{2N}`) | 1805.05347 | The transformation `𝒰` and the transformed Hamiltonian | `Reduction/Fermion/` | planned (Stage 3, needs graded algebras) |
 
 ## Tensor network states

@@ -414,6 +414,31 @@ Stage 4, started:
 - [ ] the same for a tensor in canonical form, through `lem:BAAAA_CFequ`
 - [ ] Theorem 2 (pure gauge) and Theorem 3 (matter and gauge); first settle the question about
   `thm:GlobalSymmUnitary` in `docs/sources/1708.00362.md`, section 5
+- [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
+  `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
+  actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
+  law `eq:GaussLaw2`
+
+Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
+
+- [x] `Examples/Z2Square.lean`, `Examples/D3.lean`, `Examples/U1Square.lean`,
+  `Examples/ZNSquare.lean`
+- [x] `Examples/SU2Half.lean`: the `SU(2)` link truncated at `J_max = ½` (1409.3085 lines
+  680–748) is a gauge link for any representation with values of determinant one;
+  `Tr(U†U) = 2 − (3/2) P_{½}`; not invertible
+- [x] `Examples/Z2GaugeHiggs.lean`: the `ℤ₂` gauge–Higgs model of 1407.1025 on any finite graph;
+  the CNOT circuit turns the Gauss law into `σ^x_v = 1`, the gauged product state is
+  `|+⟩^{⊗V} ⊗ Ψ_TC`, and the filtered states go to the filtered toric code
+- [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
+  the three examples of 1708.00362
+- [ ] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors as a corollary of
+  `States/GaussLaw.lean` (needs the single-index tensor equations of `D10.lean` restated on the
+  pair index)
+- [ ] fermionic matter (two-colour staggered fermions through a Jordan–Wigner realization):
+  blocks the `SU(2)` string-breaking setup of 1505.04441, the colour-neutral basis of
+  1707.06434 and the fermionic elimination of 1805.05347
+- [ ] the gauge-invariant PEPS of 2410.18947 and 1511.08426, and the PEPS form of the `ℤ₂`
+  gauge–Higgs state (bond dimension 4, and 2 after the CNOT circuit)
 
 Notes for whoever continues:
 

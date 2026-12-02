@@ -64,6 +64,10 @@ sources are in `docs/sources/`.
 | Elimination of hard-core matter in the `U(1)` theory on any lattice, with plaquette terms: `H ∘ W' = W' ∘ H'`, and the range of `W'` is exactly the Gauss-law subspace | `LGT.FluxMatter.hamiltonian_comp_embedFlux`, `mem_range_embedFlux_of_gaussLaw` | arXiv:1905.00652, lines 299–400 |
 | Examples: `ℤ₂` on the square torus (plaquette eigenvalues `±1`); the dihedral group `D₃` (irreducible two-dimensional representation, three conjugacy classes, Wilson-loop eigenvalues `2, −1, 0`) | `LGT.Z2.plaquette_tensorBasis`, `LGT.D3.commute_rep_iff`, `LGT.D3.trace_rep` | arXiv:1409.3085, lines 645–678; `docs/examples.md` |
 | A local symmetry of a matter matrix product state fixes its tensor (normal tensors) | `LGT.MPS.twisted_eq_of_site_invariant` | arXiv:1708.00362, Theorem 1 |
+| The `SU(2)` link truncated at `J_max = ½` is a gauge link; `Tr(U†U) = 2 − (3/2) P_{½}`; it is not invertible | `LGT.SU2Half.su2Link`, `trace_Urev_mul_U`, `not_isInvertible_su2Link` | arXiv:1409.3085, lines 680–748 |
+| `ℤ₂` gauge–Higgs model on any finite graph: the CNOT circuit turns the Gauss law into `σ^x_v = 1`; the gauged product state is `|+⟩^{⊗V} ⊗` the toric code; the filtered states | `LGT.Z2GaugeHiggs.gaussLaw_iff`, `cnot_gaugeAverage_vacuum`, `cnot_filtered` | arXiv:1407.1025, lines 249–265 |
+| Gauge transformations at one matter site fix a matter–gauge matrix product state; the virtual Gauss law gives the lattice Gauss law | `LGT.MPS.trace_triple_invariant`, `trace_triple_gaussLaw` | arXiv:1708.00362, Definition 4, `eq:GaussLaw2` |
+| Examples of arXiv:1708.00362: the `D₁₀` local symmetry without a global one, the Clebsch–Gordan tensor (symmetric, injective, orthonormal), the `SU(2)` Gauss law | `LGT.D10.physical_A`, `not_global_A`, `not_symmetric_B`; `LGT.ClebschGordan.physical`, `span_eq_top`; `LGT.SU2Gauss.gaussLaw` | arXiv:1708.00362, lines 2339–2693 |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
 plan and what comes next are in [`docs/plan.md`](docs/plan.md).
