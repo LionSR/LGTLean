@@ -338,7 +338,11 @@ Stage 2:
 - [x] `Models/Schwinger/Flux.lean`: the flux determined by the Gauss law, and how it changes
   under a hop
 - [x] `Models/Schwinger/GaugeElimination.lean`: `W |occ⟩ = |occ⟩ ⊗ |flux(occ)⟩` and
-  **`LGT.Schwinger.hamiltonian_comp_embed : H ∘ W = W ∘ H_eff`** (arXiv:1305.3765, `eq:H`)
+  **`LGT.Schwinger.hamiltonian_comp_embed : H ∘ W = W ∘ H_eff`** (arXiv:1305.3765, `eq:H`),
+  for fluxes in an arbitrary additive group; `integerHamiltonian_comp_embed` for `U(1)`
+- [x] `Models/Schwinger/Truncation.lean`: the flux of the Gauss law is bounded, and for
+  `M > 2 · fluxBound` the `ℤ_M` theory has the effective Hamiltonian of the integer-flux theory
+  (**`LGT.Schwinger.zmodHamiltonian_comp_embed`**)
 
 Stage 2, remaining, in order:
 
@@ -352,9 +356,13 @@ Stage 2, remaining, in order:
 - [ ] match the couplings with the source: `κ = 1`, `m n = (μ/2)(1 + (-1)^n)` up to the constant
   and sign discussed in `docs/sources/gauge_field_elimination_1d.md`, section 6; record the
   outcome in a paper-gap note
-- [ ] `Reduction/FluxTruncation.lean`: links with flux in `ZMod M`, or cut off at `|l| ≤ Λ`; the
-  same `H_eff` once the cutoff exceeds the largest flux `L + 1` sites can produce. The `ZMod M`
-  link is `AbelianFlux.gaugeLink` with a pairing through an `M`-th root of unity.
+- [ ] the Gauss law in generator form on the range of `W`:
+  `(l_e − l_{e−1} − Q_n) ∘ W = 0` (arXiv:1305.3765 `eq:Gaussferm`)
+- [ ] a pairing `Multiplicative (ZMod M) →* G →* 𝕜ˣ` from a character `c` with `c ^ M = 1`, so
+  that the hypothesis of `zmodHamiltonian_comp_embed` is satisfiable (`ZMod.lift`)
+- [ ] a flux cutoff `|l| ≤ Λ` that is not a group: the link variable is then not invertible, so
+  it is not a `GaugeLink`; needs a weaker structure (covariance without invertibility) and the
+  comparison on the Gauss-law states
 - [ ] `GaugeLink.mapEquiv` and the finite-group link in the tensor system; pure gauge theory on
   a ring: the gauge-invariant subspace is the space of class functions of the holonomy
 
