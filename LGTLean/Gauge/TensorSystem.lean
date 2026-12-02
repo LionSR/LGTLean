@@ -152,4 +152,101 @@ theorem GaugeSystem.tensor_noncommProd_linkEmb_tensorBasis (K : ∀ e, Module.En
 
 end Basis
 
+section ProductStates
+
+variable (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End 𝕜 (ML e)))
+  (matter : ∀ v, Matter D (Module.End 𝕜 (MM v)))
+
+/-- A link operator acts on a product state through the factor of its link. -/
+theorem GaugeSystem.tensor_linkEmb_tprod (e : E) (K : Module.End 𝕜 (ML e)) (m : ∀ v, MM v)
+    (l : ∀ e, ML e) :
+    (GaugeSystem.tensor Λ link matter).linkEmb e K
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 (Function.update l e (K (l e))) := by
+  change LinearMap.lTensor _ (siteEnd e K) _ = _
+  rw [LinearMap.lTensor_tmul, siteEnd_tprod]
+
+/-- A matter operator acts on a product state through the factor of its vertex. -/
+theorem GaugeSystem.tensor_matterEmb_tprod (v : V) (K : Module.End 𝕜 (MM v)) (m : ∀ v, MM v)
+    (l : ∀ e, ML e) :
+    (GaugeSystem.tensor Λ link matter).matterEmb v K
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      PiTensorProduct.tprod 𝕜 (Function.update m v (K (m v))) ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l := by
+  change LinearMap.rTensor _ (siteEnd v K) _ = _
+  rw [LinearMap.rTensor_tmul, siteEnd_tprod]
+
+theorem GaugeSystem.tensor_noncommProd_linkEmb_tprod (K : ∀ e, Module.End 𝕜 (ML e))
+    (s : Finset E)
+    (comm : (s : Set E).Pairwise fun e e' ↦ Commute
+      ((GaugeSystem.tensor Λ link matter).linkEmb e (K e))
+      ((GaugeSystem.tensor Λ link matter).linkEmb e' (K e')))
+    (m : ∀ v, MM v) (l : ∀ e, ML e) :
+    s.noncommProd (fun e ↦ (GaugeSystem.tensor Λ link matter).linkEmb e (K e)) comm
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜]
+        PiTensorProduct.tprod 𝕜 (fun e ↦ if e ∈ s then K e (l e) else l e) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+      GaugeSystem.tensor_linkEmb_tprod]
+    congr 2
+    funext e
+    by_cases he : e = a
+    · subst he
+      simp [ha]
+    · simp [he]
+
+theorem GaugeSystem.tensor_noncommProd_matterEmb_tprod (K : ∀ v, Module.End 𝕜 (MM v))
+    (s : Finset V)
+    (comm : (s : Set V).Pairwise fun v v' ↦ Commute
+      ((GaugeSystem.tensor Λ link matter).matterEmb v (K v))
+      ((GaugeSystem.tensor Λ link matter).matterEmb v' (K v')))
+    (m : ∀ v, MM v) (l : ∀ e, ML e) :
+    s.noncommProd (fun v ↦ (GaugeSystem.tensor Λ link matter).matterEmb v (K v)) comm
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      PiTensorProduct.tprod 𝕜 (fun v ↦ if v ∈ s then K v (m v) else m v) ⊗ₜ[𝕜]
+        PiTensorProduct.tprod 𝕜 l := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+      GaugeSystem.tensor_matterEmb_tprod]
+    congr 2
+    funext v
+    by_cases hv : v = a
+    · subst hv
+      simp [ha]
+    · simp [hv]
+
+/-- **A gauge transformation acts on a product state factor by factor**: by the left and right
+translations on every link and by the charge on every vertex. -/
+theorem GaugeSystem.tensor_gauge_tprod [Fintype V] [Fintype E] (g : V → G) (m : ∀ v, MM v)
+    (l : ∀ e, ML e) :
+    ((GaugeSystem.tensor Λ link matter).gauge g : Module.End 𝕜 _)
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
+      PiTensorProduct.tprod 𝕜 (fun v ↦ ((matter v).charge (g v) : Module.End 𝕜 (MM v)) (m v))
+        ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜
+          (fun e ↦
+            ((link e).leftRight (g (Λ.src e), g (Λ.dst e)) : Module.End 𝕜 (ML e)) (l e)) := by
+  have hM : (GaugeSystem.tensor Λ link matter).gaugeMatter g = Finset.univ.noncommProd
+      (fun v ↦ (GaugeSystem.tensor Λ link matter).matterEmb v ((matter v).charge (g v)))
+      (fun _ _ _ _ h ↦ (GaugeSystem.tensor Λ link matter).matter_commute h _ _) :=
+    MonoidHom.noncommPiCoprod_apply
+      (hcomm := (GaugeSystem.tensor Λ link matter).matterUnitHom_pairwise) _ _
+  have hL : (GaugeSystem.tensor Λ link matter).gaugeLinks g = Finset.univ.noncommProd
+      (fun e ↦ (GaugeSystem.tensor Λ link matter).linkEmb e
+        ((link e).leftRight (g (Λ.src e), g (Λ.dst e))))
+      (fun _ _ _ _ h ↦ (GaugeSystem.tensor Λ link matter).link_commute h _ _) :=
+    MonoidHom.noncommPiCoprod_apply
+      (hcomm := (GaugeSystem.tensor Λ link matter).linkUnitHom_pairwise) _ _
+  rw [GaugeSystem.coe_gauge, Module.End.mul_apply, hM, hL]
+  erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod Λ link matter
+      (fun v ↦ ((matter v).charge (g v) : Module.End 𝕜 (MM v))),
+    GaugeSystem.tensor_noncommProd_linkEmb_tprod Λ link matter
+      (fun e ↦ ((link e).leftRight (g (Λ.src e), g (Λ.dst e)) : Module.End 𝕜 (ML e)))]
+  simp
+
+end ProductStates
+
 end LGT
