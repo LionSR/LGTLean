@@ -46,6 +46,7 @@ import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
+import LGTLean.Models.Schwinger.GaugeFixed
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation

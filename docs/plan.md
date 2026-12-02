@@ -355,8 +355,9 @@ Stage 2, remaining, in order:
   `Basis.piTensorProduct` and `Basis.tensorProduct`)
 - [x] the range of `W` is exactly the subspace on which the Gauss law holds, in generator form
   (`LGT.Schwinger.mem_range_embed_of_gaussLaw`, over a field of characteristic zero)
-- [ ] the same subspace as the vectors fixed by the gauge transformations that are trivial at
-  the last vertex (needs characters separating integers, e.g. `c` of infinite order on some `g`)
+- [x] the same subspace as the vectors fixed by the gauge transformations that are trivial at
+  the last vertex, for `c` with an element of infinite order
+  (`LGT.Schwinger.mem_range_embed_iff_gauge`, `Models/Schwinger/GaugeFixed.lean`)
 - [x] `Rep/Intertwiner.lean`: from `H ∘ W = W ∘ H_eff` with `W` injective, the eigenspaces of
   `H_eff` are the preimages of those of `H`; `eigenspace_effectiveHamiltonian`,
   `eigenspace_fluxHamiltonian`
