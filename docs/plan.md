@@ -464,8 +464,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariance (`LGT.PEPS.gaugeOp_gpeps`); the regular-representation demonstration of 2410.18947,
   the `U(1)` example of 1511.08426, and the `ℤ₂` gauge–Higgs states of 1407.1025 as PEPS of
   bond dimension 4 and the toric code of bond dimension 2 (`Examples/PEPS/`)
-- [ ] the non-abelian vertex tensors of 1511.08426 (`CGtensor`) and the link tensor `eqBten2`
-  in the representation basis; the converse (necessity) of 2410.18947, which needs injective
+- [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
+  and for finite groups the vertex tensors of `eqsym1` as group averages
+  (`Examples/PEPS/RepresentationBasis.lean`)
+- [ ] the explicit Clebsch–Gordan vertex tensor `CGtensor` of 1511.08426 (needs Clebsch–Gordan
+  coefficients of `SU(2)`), and the converse (necessity) of 2410.18947, which needs injective
   regions
 
 Notes for whoever continues:

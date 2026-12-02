@@ -96,6 +96,28 @@ def endpointAction (Yh Yt : (e : E) → Matrix (D e) (D e) ℂ) (v : V) :
   fun η η' ↦ ∏ p : IncidentEndpoint Λ.src Λ.dst v,
     if p.1.2 then Yh p.1.1 (η' p) (η p) else Yt p.1.1 (η p) (η' p)
 
+omit [Fintype V] in
+/-- Matrices on the virtual legs compose leg by leg; on the legs at the targets of the links the
+order is reversed, since they act by their transposes. -/
+theorem endpointAction_mul (Yh Yt Yh' Yt' : (e : E) → Matrix (D e) (D e) ℂ) (v : V) :
+    endpointAction Λ D Yh Yt v * endpointAction Λ D Yh' Yt' v =
+      endpointAction Λ D (fun e ↦ Yh' e * Yh e) (fun e ↦ Yt e * Yt' e) v := by
+  ext η η''
+  let F : (p : IncidentEndpoint Λ.src Λ.dst v) → D p.1.1 → ℂ := fun p x ↦
+    (if p.1.2 then Yh p.1.1 x (η p) else Yt p.1.1 (η p) x) *
+      if p.1.2 then Yh' p.1.1 (η'' p) x else Yt' p.1.1 x (η'' p)
+  calc (endpointAction Λ D Yh Yt v * endpointAction Λ D Yh' Yt' v) η η''
+      = ∑ j : LocalConfig Λ.src Λ.dst D v, ∏ p, F p (j p) := by
+        simp only [Matrix.mul_apply, endpointAction, F, ← Finset.prod_mul_distrib]
+    _ = ∏ p, ∑ x, F p x := (Fintype.prod_sum F).symm
+    _ = _ := by
+        unfold endpointAction
+        refine Finset.prod_congr rfl fun p _ ↦ ?_
+        simp only [F]
+        split_ifs
+        · simp only [Matrix.mul_apply, mul_comm]
+        · simp only [Matrix.mul_apply]
+
 /-- **Operators on the matter move into the vertex tensors.** -/
 theorem network_physicalMap (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (B : (e : E) → Matrix (D e) (D e) ℂ) (U : (v : V) → Matrix (P v) (P v) ℂ)

@@ -3,6 +3,7 @@ import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.PEPS.RegularGroup
+import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.U1
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.SU2Half
