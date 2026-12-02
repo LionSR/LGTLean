@@ -374,11 +374,13 @@ l e + s v`, a link configuration is admissible when every `gaussCharge l v` is `
 term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that raises `l e` when
 `gaussCharge` is `1` at the target and `0` at the source. Assumes no loops (`src e ≠ dst e`).
 
-- [ ] `Models/FluxMatter/Defs.lean`: the model on a general lattice (links of flux in `Λ`,
-  hard-core matter), the action of its terms on product basis states; the Schwinger model
-  becomes the instance on the open chain
-- [ ] `Models/FluxMatter/GaussCharge.lean`: `gaussCharge`, its change under a change of one flux
-- [ ] `Models/FluxMatter/MatterElimination.lean`: `W'`, `H'`, `H ∘ W' = W' ∘ H'`
+- [x] `Models/FluxMatter/Defs.lean`: the model on a general lattice (links of flux in `F`,
+  hard-core matter), the action of its terms on product basis states
+- [x] `Models/FluxMatter/GaussCharge.lean`: `gaussCharge`, its change under a change of one flux
+- [x] `Models/FluxMatter/MatterElimination.lean`: `W'`, `H'`, and
+  **`LGT.FluxMatter.hamiltonian_comp_embedFlux : H ∘ W' = W' ∘ H'`**
+- [ ] make `Models/Schwinger` the instance of `Models/FluxMatter` on the open chain (the two
+  now repeat the lemmas on product basis states: one definition for each object)
 - [ ] plaquette terms: a Wilson loop shifts the flux along a closed path and leaves
   `gaussCharge` unchanged
 - [ ] compare with the printed Hamiltonians of arXiv:1905.00652 (`Hspinphys`, lines 336–400);

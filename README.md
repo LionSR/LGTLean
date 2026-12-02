@@ -56,6 +56,7 @@ sources are in `docs/sources/`.
 | Elimination of the gauge field in the lattice Schwinger model on an open chain: `H ∘ W = W ∘ H_eff` | `LGT.Schwinger.hamiltonian_comp_embed`, `bccjHamiltonian_comp_embed` | arXiv:1305.3765, `eq:H` |
 | The Gauss law holds on the range of `W` | `LGT.Schwinger.gaussLaw_comp_embed` | arXiv:1305.3765, `eq:Gaussferm` |
 | The `ℤ_M` truncation is exact for `M` large | `LGT.Schwinger.zmodHamiltonian_comp_embed` | |
+| Elimination of hard-core matter in the `U(1)` theory on any lattice: `H ∘ W' = W' ∘ H'` | `LGT.FluxMatter.hamiltonian_comp_embedFlux` | arXiv:1905.00652, lines 299–400 |
 | A local symmetry of a matter matrix product state fixes its tensor (normal tensors) | `LGT.MPS.twisted_eq_of_site_invariant` | arXiv:1708.00362, Theorem 1 |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
