@@ -1,0 +1,40 @@
+# Examples
+
+Every worked example of the sources gets a file under `LGTLean/Examples/`
+(or, for a model with its own theory, `LGTLean/Models/`). An example file
+instantiates the general definitions with the source's group, representation,
+lattice and couplings, and proves the facts the source states about that
+example. This table is the index; its status column is updated with the work.
+
+Line numbers refer to the sources at the versions pinned in
+`scripts/fetch_papers.py`.
+
+## Hamiltonian lattice gauge theory
+
+| Example | Source | Content to formalize | File | Status |
+|---------|--------|----------------------|------|--------|
+| Lattice Schwinger model (`U(1)`, staggered matter, open chain) | 1305.3765 `eq:Hferm`, `eq:Hspin`, `eq:H`, lines 243–299 | Gauge invariance; elimination of the gauge field; Gauss-law subspace; couplings of the source | `Models/Schwinger/` | done |
+| `ℤ_N` truncation of the Schwinger model | 1305.3765 (practice), 1409.3085 line 61 | Same effective Hamiltonian for `N` large | `Models/Schwinger/Truncation.lean` | done |
+| `U(1)` with hard-core matter on any lattice | 1905.00652 lines 299–400 | Elimination of matter; Gauss-law subspace | `Models/FluxMatter/` | done |
+| Pure gauge theory on a ring | 1409.3085 lines 397, 593–601 | Gauge-invariant states are class functions of the holonomy | `Models/PureGauge/Ring.lean` | done |
+| `ℤ₂` pure gauge theory on the square torus | 1409.3085 `mag`, `discmag`; 1407.1025 lines 249–265 | Plaquette operators are diagonal with eigenvalue the product of the four signs; gauge invariance | `Examples/Z2Square.lean` | done |
+| `ℤ_N` gauge theory with hard-core matter on the square torus | 1409.3085 line 61, 426; 1607.08121 `ℤ₃` | Instance of the general model with plaquettes; gauge invariance | `Examples/ZNSquare.lean` | planned |
+| `U(1)` with hard-core matter on the square torus | 1905.00652 lines 82–148 | Matter elimination with plaquettes on the square lattice | `Examples/U1Square.lean` | planned |
+| Dihedral group `D₃` | 1409.3085 lines 308–309, 645–678; 1804.02082 lines 634–1098 | The two-dimensional irreducible representation; three conjugacy classes; character table; Wilson-loop eigenvalues `2, 0, -1` | `Examples/D3.lean` | planned |
+| Truncated `U(1)` flux link | 1409.3085 lines 569–573 | Gauge invariance of the truncated theory; non-invertibility | `Realization/CutoffFlux.lean` | done |
+| `SU(2)` link truncated at `J_max = ½` | 1409.3085 lines 680–748 | The five-state link space; the `2 × 2` matrix `U^{1/2}`; transformation laws; `Tr(U†U)` formula | `Examples/SU2Half.lean` | planned (needs `SU(2)` spin-½ representation) |
+| `SU(2)` in one dimension, colour-neutral basis | 1707.06434 lines 107–470 | Reduced basis; dimension formula; reduced Hamiltonian; exactness of `j_max ≥ N/4` | `Models/SU2Chain/` | planned (Stage 7) |
+| `SU(2)` string breaking setup | 1505.04441 lines 61–122 | Hamiltonian with `j ≤ ½` links; static charges | `Models/SU2Chain/` | planned (Stage 7) |
+| Elimination of fermionic matter (`U(N)`, `SU(2N)`, `ℤ_{2N}`) | 1805.05347 | The transformation `𝒰` and the transformed Hamiltonian | `Reduction/Fermion/` | planned (Stage 3, needs graded algebras) |
+
+## Tensor network states
+
+| Example | Source | Content to formalize | File | Status |
+|---------|--------|----------------------|------|--------|
+| Local symmetry of a matter MPS is trivial | 1708.00362 Theorem 1 | For normal tensors | `States/LocalSymmetry.lean` | done (normal tensors) |
+| Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective | `Examples/MPS/ClebschGordan.lean` | planned |
+| `D₁₀` example: local symmetry without global symmetry | 1708.00362 Prop 11, lines 2419–2571 | Explicit tensors with the local symmetry, no global symmetry for `A`, no local symmetry for `B` | `Examples/MPS/D10.lean` | planned |
+| `SU(2)` MPS with Gauss law | 1708.00362 lines 2590–2693 | | `Examples/MPS/SU2Gauss.lean` | planned |
+| `ℤ₂` gauge–Higgs PEPS; toric code from the product state | 1407.1025 lines 249–283 | Gauss projector, CNOT disentangler, gauged `|+⟩^{⊗V}` is the toric code | `Examples/Z2GaugeHiggs.lean` | planned (Stage 8) |
+| Square-lattice gauge-invariant PEPS | 2410.18947 lines 304–526 | Symmetry conditions on the tensors | `Examples/PEPS/Square.lean` | planned (Stage 8) |
+| `U(1)` and `SU(2)` gauge-invariant PEPS | 1511.08426 lines 336–765 | Construction and verification | `Examples/PEPS/` | planned (Stage 8) |

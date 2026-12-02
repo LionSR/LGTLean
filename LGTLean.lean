@@ -1,6 +1,8 @@
+import LGTLean.Examples.Z2Square
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.System
