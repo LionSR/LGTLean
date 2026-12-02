@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Link
 import LGTLean.Realization.FinsuppOperator
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The gauge link of an abelian group in the flux basis
@@ -27,6 +28,7 @@ the electric field by one unit: `[E, U] = U` (arXiv:1905.00652v2, lines 85–97)
 * `LGT.AbelianFlux.charRep` — a character as a representation on a one-dimensional space.
 * `LGT.AbelianFlux.gaugeLink` — the gauge link in the flux basis.
 * `LGT.AbelianFlux.integerLink` — the link of integer flux, for `U(1)`.
+* `LGT.AbelianFlux.zmodLink` — the link of flux modulo `M`, for `ℤ_M`.
 * `LGT.AbelianFlux.fluxOperator` — a diagonal operator in the flux basis, such as the electric
   energy `l ↦ l²`.
 
@@ -232,6 +234,26 @@ theorem integerLink_U (c : G →* 𝕜ˣ) :
 theorem integerLink_Uinv (c : G →* 𝕜ˣ) :
     (integerLink c).Uinv = Matrix.of fun _ _ ↦ lower (𝕜 := 𝕜) (1 : ℤ) :=
   rfl
+
+/-- The pairing of fluxes modulo `M` with the gauge group through a character `c` whose `M`-th
+power is trivial: the flux `l` carries the character `c^l`. -/
+def zmodPairing (M : ℕ) (c : G →* 𝕜ˣ) (hcM : c ^ M = 1) : Multiplicative (ZMod M) →* G →* 𝕜ˣ :=
+  AddMonoidHom.toMultiplicativeLeft <|
+    ZMod.lift M ⟨zmultiplesHom (Additive (G →* 𝕜ˣ)) (Additive.ofMul c), by
+      rw [zmultiplesHom_apply, natCast_zsmul, ← ofMul_pow, hcM, ofMul_one]⟩
+
+theorem zmodPairing_one (M : ℕ) (c : G →* 𝕜ˣ) (hcM : c ^ M = 1) :
+    zmodPairing M c hcM (Multiplicative.ofAdd 1) = c := by
+  have h : ((1 : ℤ) : ZMod M) = 1 := Int.cast_one
+  change Additive.toMul (ZMod.lift M _ (1 : ZMod M)) = c
+  rw [← h, ZMod.lift_coe]
+  simp
+
+/-- **The link of flux modulo `M`**: the link of a `ℤ_M` gauge theory in the flux basis, for a
+character `c` whose `M`-th power is trivial. Its link space has dimension `M`. -/
+def zmodLink (M : ℕ) (c : G →* 𝕜ˣ) (hcM : c ^ M = 1) :
+    GaugeLink (charRep c) (Module.End 𝕜 (ZMod M →₀ 𝕜)) :=
+  gaugeLink (zmodPairing M c hcM) 1 (zmodPairing_one M c hcM)
 
 end AbelianFlux
 

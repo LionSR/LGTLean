@@ -118,6 +118,17 @@ theorem zmodHamiltonian_comp_embed (M : ℕ) (hM : 2 * fluxBound bg < M)
         effectiveHamiltonian (1 : ℤ) bg x (fun l ↦ κ * (l : 𝕜) ^ 2) m := by
   rw [hamiltonian_comp_embed, effectiveHamiltonian_zmod bg M hM]
 
+/-- The exactness of the truncation for the link of flux modulo `M` built from a character whose
+`M`-th power is trivial: the hypothesis of `LGT.Schwinger.zmodHamiltonian_comp_embed` on the
+pairing is satisfied. -/
+theorem zmodLink_hamiltonian_comp_embed (M : ℕ) (hM : 2 * fluxBound bg < M) (c : G →* 𝕜ˣ)
+    (hcM : c ^ M = 1) (x κ : 𝕜) (m : Fin (L + 1) → 𝕜) :
+    hamiltonian (zmodPairing M c hcM) 1 (zmodPairing_one M c hcM) bg x
+          (fun z ↦ κ * (z.valMinAbs : 𝕜) ^ 2) m ∘ₗ embed 𝕜 (1 : ZMod M) bg =
+      embed 𝕜 (1 : ZMod M) bg ∘ₗ
+        effectiveHamiltonian (1 : ℤ) bg x (fun l ↦ κ * (l : 𝕜) ^ 2) m :=
+  zmodHamiltonian_comp_embed bg M hM _ _ x κ m
+
 end Schwinger
 
 end LGT
