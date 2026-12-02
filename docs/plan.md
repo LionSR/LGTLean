@@ -353,18 +353,25 @@ Stage 2, remaining, in order:
   the last vertex (needs characters separating integers, e.g. `c` of infinite order on some `g`)
 - [ ] `Rep/Intertwiner.lean`: from `H ∘ W = W ∘ H_eff` with `W` injective, eigenvectors and
   eigenvalues of `H_eff` are those of `H` on the range of `W`
-- [ ] match the couplings with the source: `κ = 1`, `m n = (μ/2)(1 + (-1)^n)` up to the constant
-  and sign discussed in `docs/sources/gauge_field_elimination_1d.md`, section 6; record the
-  outcome in a paper-gap note
-- [ ] the Gauss law in generator form on the range of `W`:
-  `(l_e − l_{e−1} − Q_n) ∘ W = 0` (arXiv:1305.3765 `eq:Gaussferm`)
-- [ ] a pairing `Multiplicative (ZMod M) →* G →* 𝕜ˣ` from a character `c` with `c ^ M = 1`, so
-  that the hypothesis of `zmodHamiltonian_comp_embed` is satisfiable (`ZMod.lift`)
+- [x] `Models/Schwinger/GaussLaw.lean`: the Gauss law in generator form on the range of `W`
+- [x] `Models/Schwinger/Source.lean` and `docs/paper-gaps/bccj13_schwinger_link_variable.tex`:
+  the couplings of arXiv:1305.3765 and the missing link variable in its `eq:Hspin`
+- [x] `AbelianFlux.zmodLink`: the link of flux modulo `M` from a character `c` with `c ^ M = 1`;
+  `zmodLink_hamiltonian_comp_embed`
 - [ ] a flux cutoff `|l| ≤ Λ` that is not a group: the link variable is then not invertible, so
   it is not a `GaugeLink`; needs a weaker structure (covariance without invertibility) and the
   comparison on the Gauss-law states
 - [ ] `GaugeLink.mapEquiv` and the finite-group link in the tensor system; pure gauge theory on
   a ring: the gauge-invariant subspace is the space of class functions of the holonomy
+
+Stage 4, started:
+
+- [x] `States/LocalSymmetry.lean`: `LGT.MPS.twisted_eq_of_site_invariant`, Theorem 1 of
+  arXiv:1708.00362 for normal tensors (scope restriction, note
+  `kmzc17_local_symmetry_normal.tex`)
+- [ ] the same for a tensor in canonical form, through `lem:BAAAA_CFequ`
+- [ ] Theorem 2 (pure gauge) and Theorem 3 (matter and gauge); first settle the question about
+  `thm:GlobalSymmUnitary` in `docs/sources/1708.00362.md`, section 5
 
 Notes for whoever continues:
 

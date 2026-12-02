@@ -18,3 +18,6 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
+- `kmzc17_local_symmetry_normal.tex` (scope restriction, open): Theorem
+  `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors,
+  not for tensors in canonical form.

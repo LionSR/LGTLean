@@ -1,0 +1,71 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Local Symmetry of a Matter Matrix Product Vector: Normal Tensors Only}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
+\texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
+
+Definition \texttt{def:OneDofSymm} (lines 615--620): a matrix product vector
+$\lvert\psi_A^N\rangle$ has a local symmetry with respect to $\Theta(g)$ if
+for all $N$ and all $g_1,\dots,g_N\in G$,
+$\Theta_{g_1}\otimes\dots\otimes\Theta_{g_N}\lvert\psi_A^N\rangle
+=\lvert\psi_A^N\rangle$.
+
+Theorem \texttt{thm:TrivTensorTrans} (line 757): let $A$ be a tensor in
+canonical form generating a matrix product vector with a local symmetry.
+Then $\sum_{i'}\Theta(g)_{ii'}A^{i'}=A^i$ for all $g$.
+
+The proof (lines 1643--1645) applies Lemma \texttt{lem:BAAAA\_CFequ}
+(line 1367) with $S^i=\sum_{i'}\Theta(g)_{ii'}A^{i'}$ and $T^i=A^i$: if $S$
+and $T$ have the block structure of $A$ and
+$\operatorname{tr}(S^{i_1}A^{i_2}\cdots A^{i_N})
+=\operatorname{tr}(T^{i_1}A^{i_2}\cdots A^{i_N})$ for every $N$, then $S=T$.
+Remark \texttt{rem:NotOnlyReps} (line 1648) observes that $\Theta$ may be any
+single operator.
+
+\section{Restriction}
+
+The formalized statement assumes that the words of some length $N$ in the
+matrices of $A$ span all matrices (a normal tensor, injective after blocking
+$N$ sites), instead of $A$ in canonical form, a direct sum
+$\bigoplus_{j,q}\mu_{jq}V_{jq}^{-1}A_jV_{jq}$ of normal tensors. Its
+hypothesis is the invariance of $\lvert\psi_A^{N+1}\rangle$ under $\Theta$
+acting on one site of the chain of $N+1$ sites; this follows from the
+source's definition when $\Theta(1)=1$, by taking the other group elements
+trivial, and it is the hypothesis of the source's lemma at the single length
+$N+1$.
+
+For a normal tensor the proof is the trace pairing: with
+$X=\sum_{i'}\Theta_{ii'}A^{i'}-A^i$, invariance gives
+$\operatorname{tr}(X\,A^{w})=0$ for every word $w$ of length $N$, and these
+words span all matrices, so $X=0$.
+
+\section{Elimination plan}
+
+Formalize the source's lemma for a tensor in canonical form. The additional
+input is the independence of the blocks of a basis of normal tensors
+(Proposition \texttt{prop:OrthogBNT}, line 1349), available in TNLean for
+its presentations by a basis of normal tensors, and the existence of a
+length $N$ with $\sum_q\mu_{jq}^N\neq 0$ for nonzero weights (used at line
+1437 and not proved in the source).
+
+\section{Lean declarations}
+
+\texttt{LGT.MPS.twisted\_eq\_of\_site\_invariant}.
+
+\end{document}
