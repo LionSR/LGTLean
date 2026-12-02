@@ -38,6 +38,7 @@ import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
+import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.String

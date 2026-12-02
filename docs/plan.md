@@ -375,9 +375,10 @@ Stage 2, remaining, in order:
 - [x] `Models/PureGauge/Ring.lean`: on a ring, gauge orbits are the conjugacy classes of the
   holonomy, and the gauge-invariant states are the class functions of the holonomy
   (**Stage 1 acceptance theorem**, `LGT.Ring.gauge_invariant_iff`, any group)
-- [ ] on a general connected lattice, gauge orbits are classified by the holonomies of a basis
-  of loops at a base vertex, up to simultaneous conjugation (gauge fixing along a spanning
-  tree)
+- [x] on a general connected lattice, gauge orbits are classified by the holonomies of the loops
+  at a base vertex, up to simultaneous conjugation, and the gauge-invariant states are the
+  functions of these holonomies (`Models/PureGauge/Orbits.lean`,
+  `LGT.GroupElement.exists_gaugeAct_eq_iff`, `LGT.GroupElement.gauge_invariant_iff_loops`)
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 
