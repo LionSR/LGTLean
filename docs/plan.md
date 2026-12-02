@@ -364,6 +364,26 @@ Stage 2, remaining, in order:
 - [ ] `GaugeLink.mapEquiv` and the finite-group link in the tensor system; pure gauge theory on
   a ring: the gauge-invariant subspace is the space of class functions of the holonomy
 
+Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
+
+The Gauss law `occ v − s v = (flux out of v) − (flux into v)` determines the occupations from
+the link configuration, on any lattice. With `gaussCharge l v = Σ_{src e = v} l e − Σ_{dst e = v}
+l e + s v`, a link configuration is admissible when every `gaussCharge l v` is `0` or `1`, and
+`W' |l⟩ = |occ(l)⟩ ⊗ |l⟩` with `occ(l) v = [gaussCharge l v = 1]`. The theorem is
+`H ∘ W' = W' ∘ H'` with `H'` acting on admissible link configurations alone: the same electric
+term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that raises `l e` when
+`gaussCharge` is `1` at the target and `0` at the source. Assumes no loops (`src e ≠ dst e`).
+
+- [ ] `Models/FluxMatter/Defs.lean`: the model on a general lattice (links of flux in `Λ`,
+  hard-core matter), the action of its terms on product basis states; the Schwinger model
+  becomes the instance on the open chain
+- [ ] `Models/FluxMatter/GaussCharge.lean`: `gaussCharge`, its change under a change of one flux
+- [ ] `Models/FluxMatter/MatterElimination.lean`: `W'`, `H'`, `H ∘ W' = W' ∘ H'`
+- [ ] plaquette terms: a Wilson loop shifts the flux along a closed path and leaves
+  `gaussCharge` unchanged
+- [ ] compare with the printed Hamiltonians of arXiv:1905.00652 (`Hspinphys`, lines 336–400);
+  `docs/sources/matter_elimination.md` section 6 reports a misplaced projector (unverified)
+
 Stage 4, started:
 
 - [x] `States/LocalSymmetry.lean`: `LGT.MPS.twisted_eq_of_site_invariant`, Theorem 1 of
