@@ -366,9 +366,11 @@ Stage 2, remaining, in order:
 - [x] `GaugeLink` no longer requires invertibility (`IsInvertible` is a separate property,
   `GaugeLink.ofInverse` builds untruncated links); `Realization/CutoffFlux.lean`: the truncated
   link of any flux set `K`, a gauge link that is not invertible (1409.3085 lines 569–573)
-- [ ] the lattice Schwinger model with a flux cutoff: parametrize `Models/FluxMatter` by the link
-  (`gaugeLink` or `cutoffLink`), and prove that the elimination of the gauge field gives the same
-  effective Hamiltonian once the cutoff contains every flux the Gauss law produces
+- [x] the lattice Schwinger model with a flux cutoff (`Models/Schwinger/Cutoff.lean`): the
+  truncated links of `cutoffLink`, gauge invariance, and the same effective Hamiltonian once the
+  cutoff contains every flux the Gauss law produces (`cutoffHamiltonian_comp_embed`); for integer
+  flux the cutoff `|l| ≤ fluxBound` suffices. `Models/FluxMatter` itself is still stated for the
+  untruncated link
 - [x] `Realization/GroupElementGauge.lean`: the gauge group acts on product basis states by
   `g_e ↦ k(src) g_e k(dst)⁻¹`; a state is gauge invariant iff its wave function is constant on
   gauge orbits (any group, any lattice)

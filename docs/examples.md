@@ -15,6 +15,7 @@ Line numbers refer to the sources at the versions pinned in
 |---------|--------|----------------------|------|--------|
 | Lattice Schwinger model (`U(1)`, staggered matter, open chain) | 1305.3765 `eq:Hferm`, `eq:Hspin`, `eq:H`, lines 243–299 | Gauge invariance; elimination of the gauge field; Gauss-law subspace; couplings of the source | `Models/Schwinger/` | done |
 | `ℤ_N` truncation of the Schwinger model | 1305.3765 (practice), 1409.3085 line 61 | Same effective Hamiltonian for `N` large | `Models/Schwinger/Truncation.lean` | done |
+| Flux cutoff of the Schwinger model | 1409.3085 lines 569–573 | Truncated links, gauge invariance, same effective Hamiltonian when the cutoff contains the Gauss-law fluxes | `Models/Schwinger/Cutoff.lean` | done (any flux set `K`; for integer flux `|l| ≤ fluxBound`) |
 | `U(1)` with hard-core matter on any lattice | 1905.00652 lines 299–400 | Elimination of matter; Gauss-law subspace | `Models/FluxMatter/` | done |
 | Pure gauge theory on a ring | 1409.3085 lines 397, 593–601 | Gauge-invariant states are class functions of the holonomy | `Models/PureGauge/Ring.lean` | done |
 | `ℤ₂` pure gauge theory on the square torus | 1409.3085 `mag`, `discmag`; 1407.1025 lines 249–265 | Plaquette operators are diagonal with eigenvalue the product of the four signs; gauge invariance | `Examples/Z2Square.lean` | done |
