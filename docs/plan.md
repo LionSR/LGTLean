@@ -379,8 +379,8 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
 - [x] `Models/FluxMatter/GaussCharge.lean`: `gaussCharge`, its change under a change of one flux
 - [x] `Models/FluxMatter/MatterElimination.lean`: `W'`, `H'`, and
   **`LGT.FluxMatter.hamiltonian_comp_embedFlux : H ∘ W' = W' ∘ H'`**
-- [ ] make `Models/Schwinger` the instance of `Models/FluxMatter` on the open chain (the two
-  now repeat the lemmas on product basis states: one definition for each object)
+- [x] `Models/Schwinger` is the instance of `Models/FluxMatter` on the open chain (one
+  definition for each object; the lemmas on product basis states live in `FluxMatter`)
 - [ ] plaquette terms: a Wilson loop shifts the flux along a closed path and leaves
   `gaussCharge` unchanged
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
@@ -402,7 +402,9 @@ Notes for whoever continues:
   supported functions rewrites `single x (a * b)` into a pointwise product: use `simp only` with
   `diagEnd_single`, `shiftEnd_single`, `Module.End.mul_apply`.
 - Statements about paths of a concrete lattice need the lattice to be reducible (`abbrev`) and
-  the endpoints written explicitly (`.nil (Fin.succ e)`), or `simp` does not match them.
+  the endpoints written explicitly (`.nil (Fin.succ e)`), or `simp` does not match them. `simp`
+  reduces `(chain L).src e` to `Fin.castSucc e`, so lemmas used after it must be stated in the
+  reduced form.
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 

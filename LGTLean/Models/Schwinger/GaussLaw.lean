@@ -77,11 +77,12 @@ def chargeOp (v : Fin (L + 1)) : Module.End 𝕜 (StateSpace 𝕜 ℤ L) :=
 
 theorem fluxOp_tensorBasis (e : Fin L) (occ : Fin (L + 1) → Bool) (l : Fin L → ℤ) :
     fluxOp c bg e (tensorBasis 𝕜 occ l) = (l e : 𝕜) • tensorBasis 𝕜 occ l :=
-  fluxOperator_tensorBasis _ _ _ bg e _ occ l
+  FluxMatter.fluxOperator_tensorBasis _ _ _ (chain L) bg e _ occ l
 
 theorem chargeOp_tensorBasis (v : Fin (L + 1)) (occ : Fin (L + 1) → Bool) (l : Fin L → ℤ) :
     chargeOp c bg v (tensorBasis 𝕜 occ l) = (charge bg occ v : 𝕜) • tensorBasis 𝕜 occ l := by
-  have h := system_matterEmb_tensorBasis (integerPairing c) 1 (integerPairing_one c) bg v
+  have h := FluxMatter.matterEmb_tensorBasis (integerPairing c) 1 (integerPairing_one c)
+    (chain L) bg v
     (diagEnd fun o ↦ (chargeOf (bg v) o : 𝕜)) occ l (occ v) (chargeOf (bg v) (occ v) : 𝕜)
     (by simp only [diagEnd_single, mul_one])
   rwa [Function.update_eq_self] at h
