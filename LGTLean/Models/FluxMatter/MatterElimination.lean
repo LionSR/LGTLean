@@ -21,10 +21,12 @@ Precisely, let `W'` send an admissible configuration `l` to the product basis st
 `H ∘ W' = W' ∘ H'`, where `H` is the Hamiltonian of the theory with integer flux and hard-core
 matter and
 
-`H' = Σ_e f_e(l_e) + Σ_v m_v [G(v) = 1] + Σ_e (t_e R_e [G(dst e) = 1, G(src e) = 0] + t'_e
-  R_e⁻¹ [G(src e) = 1, G(dst e) = 0])`,
+`H' = Σ_e f_e(l_e) + Σ_v m_v [G(v) = 1] + Σ_p β_p S_p + Σ_e (t_e R_e [G(dst e) = 1,
+  G(src e) = 0] + t'_e R_e⁻¹ [G(src e) = 1, G(dst e) = 0])`,
 
-with `R_e` raising the flux on `e` by one. The lattice has no loops.
+with `R_e` raising the flux on `e` by one and `S_p` shifting the fluxes along the closed path of
+the plaquette `p`, which leaves every Gauss charge unchanged. The lattice has no loops (no link
+from a vertex to itself); plaquettes are arbitrary closed paths.
 
 Source: Zohar and Cirac, arXiv:1905.00652v2, Section "hard-core bosons", lines 299–400: the
 Gauss law `G |ψ⟩ = n |ψ⟩` (`GaussG`), the mass term `M Σ (-1)^s G` on physical states (`HMM`),
@@ -141,6 +143,23 @@ abbrev AdmissibleFlux : Type _ :=
 
 variable {Λ s} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
 
+/-- Shifting an admissible configuration of fluxes along a closed path: the action of its
+Wilson loop. The Gauss charges do not change. -/
+def plaqFlux {x : V} (p : Λ.Path x x) (l : AdmissibleFlux Λ s) : AdmissibleFlux Λ s :=
+  ⟨fun e ↦ l.1 e + p.flow e • (1 : ℤ), fun v ↦ by rw [gaussCharge_add_flow]; exact l.2 v⟩
+
+/-- Shifting the fluxes along a closed path leaves the occupations of the Gauss law unchanged. -/
+@[simp]
+theorem occOf_add_flow {x : V} (p : Λ.Path x x) (l : E → ℤ) :
+    occOf Λ s (fun e ↦ l e + p.flow e • (1 : ℤ)) = occOf Λ s l := by
+  funext v
+  simp only [occOf, gaussCharge_add_flow]
+
+@[simp]
+theorem coe_plaqFlux {x : V} (p : Λ.Path x x) (l : AdmissibleFlux Λ s) :
+    (plaqFlux p l).1 = fun e ↦ l.1 e + p.flow e • (1 : ℤ) :=
+  rfl
+
 /-- Raising the flux on `e` by one, when the Gauss charge is `1` at the target of `e` and `0` at
 its source; otherwise the configuration is unchanged. -/
 def raiseFlux (e : E) (l : AdmissibleFlux Λ s) : AdmissibleFlux Λ s :=
@@ -229,27 +248,31 @@ theorem embedFlux_injective [Finite V] : Function.Injective (embedFlux 𝕜 Λ s
     (fun l : AdmissibleFlux Λ s ↦ (occOf Λ s l.1, l.1))
     (fun _ _ h ↦ Subtype.ext (congrArg Prod.snd h))
 
-variable [Fintype V]
+variable [Fintype V] {P : Type*} [Fintype P]
 
 /-- **The Hamiltonian of the gauge field alone**: the electric term, the mass term as a function
-of the Gauss charges, and the raising and lowering of the flux on every link between the
+of the Gauss charges, the plaquette terms shifting the fluxes along their loops, and the raising
+and lowering of the flux on every link between the
 configurations in which the Gauss charges allow it.
 Source: arXiv:1905.00652v2, lines 336–400 (`Hspinphys`, `HMM`). -/
-def fluxHamiltonian (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
-    Module.End 𝕜 (AdmissibleFlux Λ s →₀ 𝕜) :=
+def fluxHamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → ℤ → 𝕜)
+    (m : V → 𝕜) (t t' : E → 𝕜) : Module.End 𝕜 (AdmissibleFlux Λ s →₀ 𝕜) :=
   diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
     (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
-      (∑ e, t e • (shiftEnd 𝕜 (raiseFlux hloop e) * diagEnd (raiseAmp 𝕜 e)) +
-        ∑ e, t' e • (shiftEnd 𝕜 (lowerFlux hloop e) * diagEnd (lowerAmp 𝕜 e))))
+      (∑ p, β p • shiftEnd 𝕜 (plaqFlux (plaq p).2) +
+        (∑ e, t e • (shiftEnd 𝕜 (raiseFlux hloop e) * diagEnd (raiseAmp 𝕜 e)) +
+          ∑ e, t' e • (shiftEnd 𝕜 (lowerFlux hloop e) * diagEnd (lowerAmp 𝕜 e)))))
 
 /-- **Elimination of hard-core matter.** In the `U(1)` lattice gauge theory with integer flux and
 hard-core matter on a lattice without loops, the Hamiltonian maps the states in which the
 occupations are those determined by the Gauss law to one another, and acts on them as a
 Hamiltonian of the gauge field alone: `H ∘ W' = W' ∘ H'`.
 Source: arXiv:1905.00652v2, lines 299–400. -/
-theorem hamiltonian_comp_embedFlux (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
-    hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s f m t t' ∘ₗ embedFlux 𝕜 Λ s =
-      embedFlux 𝕜 Λ s ∘ₗ fluxHamiltonian hloop f m t t' := by
+theorem hamiltonian_comp_embedFlux (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜)
+    (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
+    hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t t' ∘ₗ
+        embedFlux 𝕜 Λ s =
+      embedFlux 𝕜 Λ s ∘ₗ fluxHamiltonian hloop plaq β f m t t' := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   have hF := fun (e : E) (occ : V → Bool) (l : E → ℤ) ↦
     hopping_forward_tensorBasis (𝕜 := 𝕜) (integerPairing c) 1 (integerPairing_one c) Λ s e
@@ -257,14 +280,15 @@ theorem hamiltonian_comp_embedFlux (f : E → ℤ → 𝕜) (m : V → 𝕜) (t 
   have hB := fun (e : E) (occ : V → Bool) (l : E → ℤ) ↦
     hopping_backward_tensorBasis (𝕜 := 𝕜) (integerPairing c) 1 (integerPairing_one c) Λ s e
       (hloop e) occ l
-  have key : hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s f m t t'
+  have key : hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t t'
         (tensorBasis 𝕜 (occOf Λ s l.1) l.1) =
-      embedFlux 𝕜 Λ s (fluxHamiltonian hloop f m t t' (Finsupp.single l 1)) := by
+      embedFlux 𝕜 Λ s (fluxHamiltonian hloop plaq β f m t t' (Finsupp.single l 1)) := by
     simp only [hamiltonian_eq, fluxHamiltonian, LinearMap.add_apply, LinearMap.sum_apply,
       LinearMap.smul_apply, Module.End.mul_apply, fluxOperator_tensorBasis, number_tensorBasis,
       hF, hB, diagEnd_single, shiftEnd_single, mul_one, map_add, map_sum, map_smul,
       embedFlux_single, Finset.sum_smul, smul_smul, hopAmp_smul_forward hloop,
-      hopAmp_smul_backward hloop, occOf, decide_eq_true_eq]
+      hopAmp_smul_backward hloop, wilsonLoop_tensorBasis, coe_plaqFlux, occOf_add_flow]
+    simp only [occOf, decide_eq_true_eq]
   have ha : (Finsupp.single l a : AdmissibleFlux Λ s →₀ 𝕜) = a • Finsupp.single l 1 := by
     simp
   rw [LinearMap.comp_apply, LinearMap.comp_apply, embedFlux_single, map_smul, key, ha, map_smul,
@@ -272,12 +296,13 @@ theorem hamiltonian_comp_embedFlux (f : E → ℤ → 𝕜) (m : V → 𝕜) (t 
 
 /-- The eigenspace of the Hamiltonian of the gauge field alone for `μ` is the preimage under
 `W'` of the eigenspace of the Hamiltonian of the gauge theory with matter. -/
-theorem eigenspace_fluxHamiltonian (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) (μ : 𝕜) :
-    Module.End.eigenspace (fluxHamiltonian hloop f m t t') μ =
+theorem eigenspace_fluxHamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜)
+    (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) (μ : 𝕜) :
+    Module.End.eigenspace (fluxHamiltonian hloop plaq β f m t t') μ =
       (Module.End.eigenspace
-        (hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s f m t t') μ).comap
+        (hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t t') μ).comap
         (embedFlux 𝕜 Λ s) :=
-  LinearMap.eigenspace_eq_comap_of_comp_eq (hamiltonian_comp_embedFlux c hloop f m t t')
+  LinearMap.eigenspace_eq_comap_of_comp_eq (hamiltonian_comp_embedFlux c hloop plaq β f m t t')
     embedFlux_injective μ
 
 end FluxMatter

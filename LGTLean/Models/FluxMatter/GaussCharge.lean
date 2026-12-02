@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattice
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Tactic.Ring
 
 /-!
@@ -27,6 +29,8 @@ Source: Zohar and Cirac, arXiv:1905.00652v2, lines 119–148 and 299–326: the 
 
 * `LGT.FluxMatter.gaussCharge_update` — changing the flux on a link by `k` changes the Gauss
   charge by `k` at its source and by `-k` at its target.
+* `LGT.FluxMatter.gaussCharge_add_flow` — shifting the fluxes along a closed path leaves the
+  Gauss charges unchanged.
 -/
 
 namespace LGT
@@ -62,6 +66,28 @@ theorem gaussCharge_update [DecidableEq E] (l : E → ℤ) (e : E) (k : ℤ) (v 
       gaussCharge Λ s l v + (if Λ.src e = v then k else 0) - if Λ.dst e = v then k else 0 := by
   simp only [gaussCharge, sum_ite_update]
   ring
+
+/-- The Gauss charge is affine in the fluxes: adding `k` adds its divergence. -/
+theorem gaussCharge_add (l k : E → ℤ) (v : V) :
+    gaussCharge Λ s (fun e ↦ l e + k e) v =
+      gaussCharge Λ s l v +
+        (∑ e, (if Λ.src e = v then k e else 0) - ∑ e, (if Λ.dst e = v then k e else 0)) := by
+  have h : ∀ (P : E → Prop) [DecidablePred P],
+      ∑ e, (if P e then l e + k e else 0) =
+        ∑ e, (if P e then l e else 0) + ∑ e, (if P e then k e else 0) := by
+    intro P _
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun e _ ↦ by split_ifs <;> simp
+  simp only [gaussCharge, h]
+  ring
+
+/-- Shifting the fluxes by the flow of a closed path leaves every Gauss charge unchanged: a
+Wilson loop commutes with the Gauss law. -/
+@[simp]
+theorem gaussCharge_add_flow [DecidableEq E] {x : V} (p : Λ.Path x x) (l : E → ℤ) (v : V) :
+    gaussCharge Λ s (fun e ↦ l e + p.flow e • (1 : ℤ)) v = gaussCharge Λ s l v := by
+  simp only [smul_eq_mul, mul_one]
+  rw [gaussCharge_add, Lattice.Path.div_flow_loop, add_zero]
 
 end FluxMatter
 

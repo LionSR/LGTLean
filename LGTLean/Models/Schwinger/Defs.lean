@@ -89,14 +89,15 @@ every link, the mass term `m n` times the number operator on every site, and the
 amplitude `x` on every link in both directions. -/
 def hamiltonian (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) :
     Module.End 𝕜 (StateSpace 𝕜 Λ L) :=
-  FluxMatter.hamiltonian χ u hc (chain L) bg (fun _ ↦ f) m (fun _ ↦ x) (fun _ ↦ x)
+  FluxMatter.hamiltonian χ u hc (chain L) bg (P := Empty) Empty.elim Empty.elim (fun _ ↦ f) m
+    (fun _ ↦ x) (fun _ ↦ x)
 
 /-- **The Hamiltonian of the lattice Schwinger model is gauge invariant.** -/
 theorem commute_gauge_hamiltonian (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜)
     (g : Fin (L + 1) → G) :
     Commute ((system χ u hc bg).gauge g : Module.End 𝕜 (StateSpace 𝕜 Λ L))
       (hamiltonian χ u hc bg x f m) :=
-  FluxMatter.commute_gauge_hamiltonian χ u hc (chain L) bg _ m _ _ g
+  FluxMatter.commute_gauge_hamiltonian χ u hc (chain L) bg _ _ _ m _ _ g
 
 /-- The Hamiltonian of the lattice Schwinger model with integer flux, the untruncated `U(1)`
 theory, with electric energy `κ l²`. Source: arXiv:1305.3765v2, `eq:Hferm`, lines 243–248. -/

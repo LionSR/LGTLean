@@ -17,7 +17,8 @@ character `χ_l`, the link variable raises the flux by `u` with `χ_u = c`, and 
 `v` has charge `1 - s v` and an empty one `-s v`, for background charges `s`.
 
 The Hamiltonian has an electric term on every link, a function of its flux; a mass term on
-every vertex; and a hopping term on every link in both directions. For integer flux this is the
+every vertex; a magnetic term for every chosen closed path (a plaquette), a multiple of its
+Wilson loop; and a hopping term on every link in both directions. For integer flux this is the
 `U(1)` theory with hard-core bosons of Zohar and Cirac, arXiv:1905.00652v2, lines 299–336
 (`Qdef`, `Gdef`, `GaussG`), on a general lattice; on the open chain it is the lattice Schwinger
 model.
@@ -37,6 +38,8 @@ This file defines the model and computes the action of its terms on product basi
 * `LGT.FluxMatter.hamiltonian_eq` — the Hamiltonian as a sum of its terms.
 * `LGT.FluxMatter.hopping_forward_tensorBasis`, `LGT.FluxMatter.hopping_backward_tensorBasis` —
   a hopping term moves a particle across a link and changes the flux on it by `u`.
+* `LGT.FluxMatter.wilsonLoop_tensorBasis` — a Wilson loop shifts the fluxes by `u` times the flow
+  of the loop.
 -/
 
 open scoped TensorProduct
@@ -172,49 +175,97 @@ theorem hopping_backward_tensorBasis (e : E) (he : Λ.src e ≠ Λ.dst e) (occ :
     Function.update_of_ne he.symm]
   rfl
 
+/-! ### Wilson lines -/
+
+theorem system_U_apply (e : E) (i j : Unit) :
+    (system χ u hc Λ s).U e i j = (system χ u hc Λ s).linkEmb e (raise u) :=
+  rfl
+
+theorem system_Uinv_apply (e : E) (i j : Unit) :
+    (system χ u hc Λ s).Uinv e i j = (system χ u hc Λ s).linkEmb e (lower u) :=
+  rfl
+
+/-- The Wilson line of a path shifts the flux on every link by `u` times the flow of the path
+through it, and leaves the matter unchanged. -/
+theorem wilsonLine_tensorBasis : ∀ {x y : V} (p : Λ.Path x y) (occ : V → Bool) (l : E → F),
+    (system χ u hc Λ s).wilsonLine p () () (tensorBasis 𝕜 occ l) =
+      tensorBasis 𝕜 occ (fun e ↦ l e + p.flow e • u)
+  | _, _, .nil _, occ, l => by
+    simp [Lattice.Path.flow]
+  | _, _, .forward e p, occ, l => by
+    rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton,
+      system_U_apply, Module.End.mul_apply, wilsonLine_tensorBasis p, raise_tensorBasis]
+    congr 1
+    funext e'
+    by_cases he : e' = e
+    · subst he
+      simp [Lattice.Path.flow, add_smul, add_assoc, add_comm u]
+    · simp [Lattice.Path.flow, he]
+  | _, _, .backward e p, occ, l => by
+    rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique,
+      Finset.sum_singleton, system_Uinv_apply, Module.End.mul_apply, wilsonLine_tensorBasis p,
+      lower_tensorBasis]
+    congr 1
+    funext e'
+    by_cases he : e' = e
+    · subst he
+      simp [Lattice.Path.flow, add_smul, sub_eq_add_neg, add_assoc, add_comm (-u)]
+    · simp [Lattice.Path.flow, he]
+
+/-- A Wilson loop shifts the flux on every link by `u` times the flow of the loop through it. -/
+theorem wilsonLoop_tensorBasis {x : V} (p : Λ.Path x x) (occ : V → Bool) (l : E → F) :
+    (system χ u hc Λ s).wilsonLoop p (tensorBasis 𝕜 occ l) =
+      tensorBasis 𝕜 occ (fun e ↦ l e + p.flow e • u) := by
+  rw [GaugeSystem.wilsonLoop, Matrix.trace, Finset.univ_unique, Finset.sum_singleton,
+    Matrix.diag_apply, wilsonLine_tensorBasis]
+
 /-! ### The Hamiltonian -/
 
-/-- The Kogut–Susskind couplings: the electric energy `f e` of the flux on the link `e`, the
-mass coefficient `m v` of the number operator at the vertex `v`, and the hopping amplitudes
-`t e` along the link `e` and `t' e` against it. There are no plaquette terms. -/
-def couplings (f : E → F → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
-    (system χ u hc Λ s).KogutSusskind Empty (E ⊕ E) where
+/-- The Kogut–Susskind couplings: the closed paths `plaq p` of the plaquette terms with their
+couplings `β p`, the electric energy `f e` of the flux on the link `e`, the mass coefficient
+`m v` of the number operator at the vertex `v`, and the hopping amplitudes `t e` along the link
+`e` and `t' e` against it. -/
+def couplings {P : Type*} (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → F → 𝕜)
+    (m : V → 𝕜) (t t' : E → 𝕜) :
+    (system χ u hc Λ s).KogutSusskind P (E ⊕ E) where
   electric e := fluxOperator (f e)
   electric_mem e := fluxOperator_mem_invariants χ u hc (f e)
   mass v := m v • HardCoreBoson.number 𝕜
   mass_mem v := Subalgebra.smul_mem _ (HardCoreBoson.number_mem_invariants c (s v)) _
-  plaquette p := p.elim
-  plaquetteCoupling p := p.elim
+  plaquette := plaq
+  plaquetteCoupling := β
   hop := Sum.elim
     (fun e ↦ ⟨Λ.src e, Λ.dst e, .forward e (.nil (Λ.dst e))⟩)
     (fun e ↦ ⟨Λ.dst e, Λ.src e, .backward e (.nil (Λ.src e))⟩)
   hopCoupling := Sum.elim t t'
 
-variable [Fintype V] [Fintype E]
+variable [Fintype V] [Fintype E] {P : Type*} [Fintype P]
 
 /-- The Hamiltonian of the model. -/
-def hamiltonian (f : E → F → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
-    Module.End 𝕜 (StateSpace 𝕜 F V E) :=
-  (couplings χ u hc Λ s f m t t').interaction.hamiltonian
+def hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → F → 𝕜) (m : V → 𝕜)
+    (t t' : E → 𝕜) : Module.End 𝕜 (StateSpace 𝕜 F V E) :=
+  (couplings χ u hc Λ s plaq β f m t t').interaction.hamiltonian
 
 /-- **The Hamiltonian is gauge invariant.** -/
-theorem commute_gauge_hamiltonian (f : E → F → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) (g : V → G) :
+theorem commute_gauge_hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜)
+    (f : E → F → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) (g : V → G) :
     Commute ((system χ u hc Λ s).gauge g : Module.End 𝕜 (StateSpace 𝕜 F V E))
-      (hamiltonian χ u hc Λ s f m t t') :=
-  (couplings χ u hc Λ s f m t t').commute_gauge_hamiltonian g
+      (hamiltonian χ u hc Λ s plaq β f m t t') :=
+  (couplings χ u hc Λ s plaq β f m t t').commute_gauge_hamiltonian g
 
 /-- The Hamiltonian as a sum of its terms. -/
-theorem hamiltonian_eq (f : E → F → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) :
-    hamiltonian χ u hc Λ s f m t t' =
+theorem hamiltonian_eq (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → F → 𝕜)
+    (m : V → 𝕜) (t t' : E → 𝕜) :
+    hamiltonian χ u hc Λ s plaq β f m t t' =
       ∑ e, (system χ u hc Λ s).linkEmb e (fluxOperator (f e)) +
         (∑ v, (system χ u hc Λ s).matterEmb v (m v • number 𝕜) +
-          (∑ e, t e • (system χ u hc Λ s).hopping
-              (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) +
-            ∑ e, t' e • (system χ u hc Λ s).hopping
-              (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)))) := by
+          (∑ p, β p • (system χ u hc Λ s).wilsonLoop (plaq p).2 +
+            (∑ e, t e • (system χ u hc Λ s).hopping
+                (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) +
+              ∑ e, t' e • (system χ u hc Λ s).hopping
+                (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))) := by
   simp only [hamiltonian, LocalNet.Interaction.hamiltonian, GaugeSystem.KogutSusskind.interaction,
-    Fintype.sum_sum_type, GaugeSystem.KogutSusskind.term, couplings, Finset.univ_eq_empty,
-    Finset.sum_empty, zero_add, Sum.elim_inl, Sum.elim_inr]
+    Fintype.sum_sum_type, GaugeSystem.KogutSusskind.term, couplings, Sum.elim_inl, Sum.elim_inr]
 
 end FluxMatter
 

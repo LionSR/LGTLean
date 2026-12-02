@@ -57,7 +57,7 @@ sources are in `docs/sources/`.
 | `W` is injective, and the eigenspaces of `H_eff` are the preimages of those of `H` | `LGT.Schwinger.embed_injective`, `eigenspace_effectiveHamiltonian` | |
 | The range of `W` is exactly the subspace on which the Gauss law holds | `LGT.Schwinger.gaussLaw_comp_embed`, `mem_range_embed_of_gaussLaw` | arXiv:1305.3765, `eq:Gaussferm` |
 | The `ℤ_M` truncation is exact for `M` large | `LGT.Schwinger.zmodHamiltonian_comp_embed` | |
-| Elimination of hard-core matter in the `U(1)` theory on any lattice: `H ∘ W' = W' ∘ H'` | `LGT.FluxMatter.hamiltonian_comp_embedFlux` | arXiv:1905.00652, lines 299–400 |
+| Elimination of hard-core matter in the `U(1)` theory on any lattice, with plaquette terms: `H ∘ W' = W' ∘ H'` | `LGT.FluxMatter.hamiltonian_comp_embedFlux` | arXiv:1905.00652, lines 299–400 |
 | A local symmetry of a matter matrix product state fixes its tensor (normal tensors) | `LGT.MPS.twisted_eq_of_site_invariant` | arXiv:1708.00362, Theorem 1 |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged

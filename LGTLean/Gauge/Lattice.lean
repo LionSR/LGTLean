@@ -3,7 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.Data.Finset.Insert
+import Mathlib.Tactic.Linarith
 
 /-!
 # Lattices of a gauge theory
@@ -20,6 +23,11 @@ the model.
 * `LGT.Lattice` — vertices and oriented links.
 * `LGT.Lattice.Path` — paths along links, in either direction.
 * `LGT.Lattice.Path.links` — the links a path uses.
+* `LGT.Lattice.Path.flow` — the signed number of times a path follows each link.
+
+## Main results
+
+* `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
 -/
 
 namespace LGT
@@ -66,6 +74,53 @@ def append : ∀ {x y z : V}, Λ.Path x y → Λ.Path y z → Λ.Path x z
   | _, _, _, nil _, q => q
   | _, _, _, forward e p, q => forward e (p.append q)
   | _, _, _, backward e p, q => backward e (p.append q)
+
+/-- The flow of a path: the number of times it follows each link forwards, minus the number of
+times it follows it backwards. -/
+def flow [DecidableEq E] : ∀ {x y : V}, Λ.Path x y → E → ℤ
+  | _, _, nil _ => 0
+  | _, _, forward e p => Pi.single e 1 + p.flow
+  | _, _, backward e p => -Pi.single e 1 + p.flow
+
+theorem sum_ite_single [DecidableEq E] [Fintype E] (P : E → Prop) [DecidablePred P] (e : E)
+    (a : ℤ) : ∑ e', (if P e' then (Pi.single e a : E → ℤ) e' else 0) = if P e then a else 0 := by
+  rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [he'])
+    (fun h ↦ absurd (Finset.mem_univ e) h)]
+  simp
+
+/-- The divergence of the flow of a path at a vertex: one at its start, minus one at its end. -/
+theorem div_flow [DecidableEq V] [DecidableEq E] [Fintype E] :
+    ∀ {x y : V} (p : Λ.Path x y) (v : V),
+      ∑ e, (if Λ.src e = v then p.flow e else 0) - ∑ e, (if Λ.dst e = v then p.flow e else 0) =
+        (if x = v then 1 else 0) - if y = v then 1 else 0
+  | _, _, nil _, v => by simp [flow]
+  | _, _, forward e p, v => by
+    have ih := div_flow p v
+    have hs : ∀ (P : E → Prop) [DecidablePred P],
+        ∑ e', (if P e' then ((Pi.single e 1 : E → ℤ) + p.flow) e' else 0) =
+          (if P e then 1 else 0) + ∑ e', (if P e' then p.flow e' else 0) := by
+      intro P _
+      rw [← sum_ite_single P e 1, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun e' _ ↦ by split_ifs <;> simp
+    simp only [flow, hs]
+    linarith
+  | _, _, backward e p, v => by
+    have ih := div_flow p v
+    have hs : ∀ (P : E → Prop) [DecidablePred P],
+        ∑ e', (if P e' then (-(Pi.single e 1 : E → ℤ) + p.flow) e' else 0) =
+          -(if P e then 1 else 0) + ∑ e', (if P e' then p.flow e' else 0) := by
+      intro P _
+      rw [← sum_ite_single P e 1, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun e' _ ↦ by split_ifs <;> simp
+    simp only [flow, hs]
+    linarith
+
+/-- The flow of a closed path has no divergence. -/
+theorem div_flow_loop [DecidableEq V] [DecidableEq E] [Fintype E] {x : V} (p : Λ.Path x x)
+    (v : V) :
+    ∑ e, (if Λ.src e = v then p.flow e else 0) - ∑ e, (if Λ.dst e = v then p.flow e else 0) =
+      0 := by
+  rw [div_flow, sub_self]
 
 end Path
 

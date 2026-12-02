@@ -383,8 +383,10 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   **`LGT.FluxMatter.hamiltonian_comp_embedFlux : H ∘ W' = W' ∘ H'`**
 - [x] `Models/Schwinger` is the instance of `Models/FluxMatter` on the open chain (one
   definition for each object; the lemmas on product basis states live in `FluxMatter`)
-- [ ] plaquette terms: a Wilson loop shifts the flux along a closed path and leaves
-  `gaussCharge` unchanged
+- [x] plaquette terms: `Lattice.Path.flow` and `div_flow_loop`; a Wilson loop shifts the fluxes
+  along its closed path (`FluxMatter.wilsonLoop_tensorBasis`) and leaves `gaussCharge`
+  unchanged; the matter elimination now covers the full Kogut–Susskind Hamiltonian with
+  plaquettes
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`

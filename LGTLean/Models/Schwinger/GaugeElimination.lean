@@ -167,7 +167,7 @@ theorem hamiltonian_comp_embed (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) →
       LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.mul_apply,
       fluxOperator_tensorBasis, number_tensorBasis, hF, hB, hopAmp_smul_fluxIn_forward,
       hopAmp_smul_fluxIn_backward, diagEnd_single, shiftEnd_single, mul_one, map_add, map_sum,
-      map_smul, embed_single, Finset.sum_smul]
+      map_smul, embed_single, Finset.sum_smul, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
     simp only [smul_smul]
   have ha : (Finsupp.single occ a : (Fin (L + 1) → Bool) →₀ 𝕜) = a • Finsupp.single occ 1 := by
     simp
