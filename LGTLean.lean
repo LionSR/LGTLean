@@ -64,6 +64,7 @@ import LGTLean.Realization.SU2Fermion
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
+import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.FermionElimination.Core
