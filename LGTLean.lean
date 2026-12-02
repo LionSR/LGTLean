@@ -13,3 +13,4 @@ import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.FiniteGroup
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.HardCoreBoson
