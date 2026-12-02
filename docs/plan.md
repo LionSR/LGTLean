@@ -329,18 +329,43 @@ Stage 1, in order:
 - [ ] `GaugeLink.mapEquiv`: transport along an algebra isomorphism, to use the finite-group link
   (`Matrix G G 𝕜`) in the tensor system
 
-Stage 2, in order:
+Stage 2:
 
-- [ ] `Realization/HardCoreBoson.lean`: `Matter (charRep c)` on `Module.End 𝕜 (Bool →₀ 𝕜)` with
-  charge `occ − s` for a background charge `s : ℤ`; gauge action `|occ⟩ ↦ c(g)^(occ − s) |occ⟩`
-- [ ] `Models/Schwinger/Defs.lean`: the open chain `V = Fin (L+1)`, `E = Fin L`,
-  `src = castSucc`, `dst = succ`; `GaugeSystem.tensor` with integer-flux links and hard-core
-  matter; the Kogut–Susskind data (electric `l²`, staggered mass, hopping on every link in both
-  directions). The boundary flux of arXiv:1305.3765 is the background charge of the first site.
-- [ ] `Reduction/OpenChain.lean`: `W |occ⟩ = |occ⟩ ⊗ |l(occ)⟩` with `l_n = Σ_{k≤n} Q_k`, and
-  `H ∘ W = W ∘ H_eff` checked on basis states with `siteEnd_tprod`
+- [x] `Realization/HardCoreBoson.lean`: `Matter (charRep c)` on `Module.End 𝕜 (Bool →₀ 𝕜)` with
+  charge `occ − s` for a background charge `s : ℤ`
+- [x] `Models/Schwinger/Defs.lean`: the open chain, `GaugeSystem.tensor` with integer-flux links
+  and hard-core matter, the Kogut–Susskind couplings; gauge invariance of the Hamiltonian
+- [x] `Models/Schwinger/Flux.lean`: the flux determined by the Gauss law, and how it changes
+  under a hop
+- [x] `Models/Schwinger/GaugeElimination.lean`: `W |occ⟩ = |occ⟩ ⊗ |flux(occ)⟩` and
+  **`LGT.Schwinger.hamiltonian_comp_embed : H ∘ W = W ∘ H_eff`** (arXiv:1305.3765, `eq:H`)
+
+Stage 2, remaining, in order:
+
+- [ ] `embed` is injective (product basis states of distinct configurations are linearly
+  independent: needs `PiTensorProduct` bases, or dual functionals built with
+  `PiTensorProduct.lift`)
 - [ ] the range of `W` is the subspace fixed by the gauge transformations that are trivial at
-  the last vertex (needs characters separating integers)
-- [ ] `Reduction/FluxTruncation.lean`
+  the last vertex (needs characters separating integers, e.g. `c` of infinite order on some `g`)
+- [ ] `Rep/Intertwiner.lean`: from `H ∘ W = W ∘ H_eff` with `W` injective, eigenvectors and
+  eigenvalues of `H_eff` are those of `H` on the range of `W`
+- [ ] match the couplings with the source: `κ = 1`, `m n = (μ/2)(1 + (-1)^n)` up to the constant
+  and sign discussed in `docs/sources/gauge_field_elimination_1d.md`, section 6; record the
+  outcome in a paper-gap note
+- [ ] `Reduction/FluxTruncation.lean`: links with flux in `ZMod M`, or cut off at `|l| ≤ Λ`; the
+  same `H_eff` once the cutoff exceeds the largest flux `L + 1` sites can produce. The `ZMod M`
+  link is `AbelianFlux.gaugeLink` with a pairing through an `M`-th root of unity.
+- [ ] `GaugeLink.mapEquiv` and the finite-group link in the tensor system; pure gauge theory on
+  a ring: the gauge-invariant subspace is the space of class functions of the holonomy
+
+Notes for whoever continues:
+
+- Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely
+  supported functions rewrites `single x (a * b)` into a pointwise product: use `simp only` with
+  `diagEnd_single`, `shiftEnd_single`, `Module.End.mul_apply`.
+- Statements about paths of a concrete lattice need the lattice to be reducible (`abbrev`) and
+  the endpoints written explicitly (`.nil (Fin.succ e)`), or `simp` does not match them.
+- `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
+  the way to compute the action of any term on a product basis state.
 
 Later stages are not started.

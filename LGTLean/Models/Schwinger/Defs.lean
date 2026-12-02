@@ -57,7 +57,7 @@ open AbelianFlux
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G]
 
 /-- The open chain of `L + 1` sites: the link `n` goes from the site `n` to the site `n + 1`. -/
-def chain (L : ℕ) : Lattice (Fin (L + 1)) (Fin L) where
+abbrev chain (L : ℕ) : Lattice (Fin (L + 1)) (Fin L) where
   src := Fin.castSucc
   dst := Fin.succ
 
@@ -88,8 +88,8 @@ def couplings (x κ : 𝕜) (m : Fin (L + 1) → 𝕜) :
   plaquette p := p.elim
   plaquetteCoupling p := p.elim
   hop := Sum.elim
-    (fun e ↦ ⟨Fin.castSucc e, Fin.succ e, .forward e (.nil _)⟩)
-    (fun e ↦ ⟨Fin.succ e, Fin.castSucc e, .backward e (.nil _)⟩)
+    (fun e ↦ ⟨Fin.castSucc e, Fin.succ e, .forward e (.nil (Fin.succ e))⟩)
+    (fun e ↦ ⟨Fin.succ e, Fin.castSucc e, .backward e (.nil (Fin.castSucc e))⟩)
   hopCoupling _ := x
 
 /-- The Hamiltonian of the lattice Schwinger model on the open chain. -/
