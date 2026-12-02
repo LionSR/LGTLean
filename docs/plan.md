@@ -308,11 +308,11 @@ Done:
 
 Stage 0, in order:
 
-- [ ] `Net/SiteAlgebras.lean`
-- [ ] `Gauge/Link.lean`
-- [ ] `Gauge/Matter.lean`
-- [ ] `Gauge/Lattice.lean`
-- [ ] `Gauge/System.lean`
+- [x] `Net/SiteAlgebras.lean`
+- [x] `Gauge/Link.lean`
+- [x] `Gauge/Matter.lean`
+- [x] `Gauge/Lattice.lean`
+- [x] `Gauge/System.lean`
 - [ ] `Gauge/WilsonLine.lean`
 - [ ] `Gauge/KogutSusskind.lean`
 
