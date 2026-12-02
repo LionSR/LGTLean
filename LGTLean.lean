@@ -57,6 +57,7 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.FermionElimination.Core
+import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
