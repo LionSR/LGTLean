@@ -346,13 +346,13 @@ Stage 2:
 
 Stage 2, remaining, in order:
 
-- [ ] `embed` is injective (product basis states of distinct configurations are linearly
-  independent: needs `PiTensorProduct` bases, or dual functionals built with
-  `PiTensorProduct.lift`)
+- [x] `embed` and `embedFlux` are injective (`linearIndependent_tensorBasis`, from
+  `Basis.piTensorProduct` and `Basis.tensorProduct`)
 - [ ] the range of `W` is the subspace fixed by the gauge transformations that are trivial at
   the last vertex (needs characters separating integers, e.g. `c` of infinite order on some `g`)
-- [ ] `Rep/Intertwiner.lean`: from `H ∘ W = W ∘ H_eff` with `W` injective, eigenvectors and
-  eigenvalues of `H_eff` are those of `H` on the range of `W`
+- [x] `Rep/Intertwiner.lean`: from `H ∘ W = W ∘ H_eff` with `W` injective, the eigenspaces of
+  `H_eff` are the preimages of those of `H`; `eigenspace_effectiveHamiltonian`,
+  `eigenspace_fluxHamiltonian`
 - [x] `Models/Schwinger/GaussLaw.lean`: the Gauss law in generator form on the range of `W`
 - [x] `Models/Schwinger/Source.lean` and `docs/paper-gaps/bccj13_schwinger_link_variable.tex`:
   the couplings of arXiv:1305.3765 and the missing link variable in its `eq:Hspin`

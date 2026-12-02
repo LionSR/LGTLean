@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
+import LGTLean.Rep.Intertwiner
 import Mathlib.Algebra.Module.BigOperators
 
 /-!
@@ -172,6 +173,23 @@ theorem hamiltonian_comp_embed (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) →
     simp
   rw [LinearMap.comp_apply, LinearMap.comp_apply, embed_single, map_smul, key, ha, map_smul,
     map_smul]
+
+/-- **The spectrum of the effective Hamiltonian is that of the gauge theory on its Gauss-law
+states**: the eigenspace of the effective Hamiltonian for `μ` is the preimage under `W` of the
+eigenspace of the Hamiltonian of the gauge theory. -/
+theorem eigenspace_effectiveHamiltonian (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) (μ : 𝕜) :
+    Module.End.eigenspace (effectiveHamiltonian u bg x f m) μ =
+      (Module.End.eigenspace (hamiltonian χ u hc bg x f m) μ).comap (embed 𝕜 u bg) :=
+  LinearMap.eigenspace_eq_comap_of_comp_eq (hamiltonian_comp_embed χ u hc bg x f m)
+    (embed_injective u bg) μ
+
+/-- Every eigenvalue of the effective Hamiltonian is an eigenvalue of the Hamiltonian of the
+gauge theory. -/
+theorem hasEigenvalue_hamiltonian_of_effective (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜)
+    {μ : 𝕜} (hμ : Module.End.HasEigenvalue (effectiveHamiltonian u bg x f m) μ) :
+    Module.End.HasEigenvalue (hamiltonian χ u hc bg x f m) μ :=
+  LinearMap.hasEigenvalue_of_comp_eq (hamiltonian_comp_embed χ u hc bg x f m)
+    (embed_injective u bg) hμ
 
 /-- **Elimination of the gauge field in the lattice Schwinger model with integer flux**: for the
 untruncated `U(1)` theory with electric energy `κ l²`, the effective Hamiltonian of the matter

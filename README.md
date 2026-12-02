@@ -54,6 +54,7 @@ sources are in `docs/sources/`.
 | The untruncated link of integer flux (`U(1)`) and the link of flux modulo `M` (`ℤ_M`) | `LGT.AbelianFlux.integerLink`, `zmodLink` | arXiv:1409.3085, line 375 |
 | A gauge system on the tensor product of any matter and link spaces | `LGT.GaugeSystem.tensor` | |
 | Elimination of the gauge field in the lattice Schwinger model on an open chain: `H ∘ W = W ∘ H_eff` | `LGT.Schwinger.hamiltonian_comp_embed`, `bccjHamiltonian_comp_embed` | arXiv:1305.3765, `eq:H` |
+| `W` is injective, and the eigenspaces of `H_eff` are the preimages of those of `H` | `LGT.Schwinger.embed_injective`, `eigenspace_effectiveHamiltonian` | |
 | The Gauss law holds on the range of `W` | `LGT.Schwinger.gaussLaw_comp_embed` | arXiv:1305.3765, `eq:Gaussferm` |
 | The `ℤ_M` truncation is exact for `M` large | `LGT.Schwinger.zmodHamiltonian_comp_embed` | |
 | Elimination of hard-core matter in the `U(1)` theory on any lattice: `H ∘ W' = W' ∘ H'` | `LGT.FluxMatter.hamiltonian_comp_embedFlux` | arXiv:1905.00652, lines 299–400 |

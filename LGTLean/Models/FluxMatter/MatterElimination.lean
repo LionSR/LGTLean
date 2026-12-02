@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.GaussCharge
+import LGTLean.Rep.Intertwiner
 
 /-!
 # Elimination of hard-core matter in a `U(1)` lattice gauge theory
@@ -268,6 +269,16 @@ theorem hamiltonian_comp_embedFlux (f : E → ℤ → 𝕜) (m : V → 𝕜) (t 
     simp
   rw [LinearMap.comp_apply, LinearMap.comp_apply, embedFlux_single, map_smul, key, ha, map_smul,
     map_smul]
+
+/-- The eigenspace of the Hamiltonian of the gauge field alone for `μ` is the preimage under
+`W'` of the eigenspace of the Hamiltonian of the gauge theory with matter. -/
+theorem eigenspace_fluxHamiltonian (f : E → ℤ → 𝕜) (m : V → 𝕜) (t t' : E → 𝕜) (μ : 𝕜) :
+    Module.End.eigenspace (fluxHamiltonian hloop f m t t') μ =
+      (Module.End.eigenspace
+        (hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s f m t t') μ).comap
+        (embedFlux 𝕜 Λ s) :=
+  LinearMap.eigenspace_eq_comap_of_comp_eq (hamiltonian_comp_embedFlux c hloop f m t t')
+    embedFlux_injective μ
 
 end FluxMatter
 
