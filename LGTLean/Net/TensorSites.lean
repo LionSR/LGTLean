@@ -1,0 +1,101 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.SiteAlgebras
+import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+
+/-!
+# Operators on a tensor product of site spaces
+
+For a family of modules `M s`, one for every site, the state space of the system is the tensor
+product `⨂ s, M s`. An operator `K` on the space of one site acts on the system as `K` at that
+site and the identity elsewhere. These embeddings are homomorphisms of algebras, operators at
+different sites commute, and the system is a system of commuting site algebras inside the
+algebra of all operators on the tensor product.
+
+The site spaces are arbitrary modules. For a finite basis this is the matrix algebra of a
+finite system; for finitely supported functions on an infinite basis it is the algebra in which
+a gauge theory with a compact gauge group is treated in the flux or representation basis. On
+product states the embedded operators act on one factor (`ManyBody.siteEnd_tprod`), which is
+how identities between operators are checked on basis states.
+
+## Main definitions
+
+* `ManyBody.siteEnd` — an operator of one site as an operator of the system.
+* `ManyBody.tensorSiteAlgebras` — the system of commuting site algebras of a tensor product.
+
+## Main results
+
+* `ManyBody.siteEnd_tprod` — the action on product states.
+* `ManyBody.commute_siteEnd` — operators at different sites commute.
+-/
+
+open scoped TensorProduct
+
+namespace ManyBody
+
+variable {𝕜 S : Type*} [CommSemiring 𝕜] [DecidableEq S] {M : S → Type*}
+  [∀ s, AddCommMonoid (M s)] [∀ s, Module 𝕜 (M s)]
+
+/-- The operator `K` of the site `s` as an operator of the system: `K` at the site `s` and the
+identity at every other site. -/
+def siteEnd (s : S) : Module.End 𝕜 (M s) →ₐ[𝕜] Module.End 𝕜 (⨂[𝕜] i, M i) :=
+  AlgHom.ofLinearMap
+    { toFun := fun K ↦ PiTensorProduct.map (Pi.mulSingle s K)
+      map_add' := fun K K' ↦
+        PiTensorProduct.map_update_add (fun i ↦ (1 : Module.End 𝕜 (M i))) s K K'
+      map_smul' := fun c K ↦
+        PiTensorProduct.map_update_smul (fun i ↦ (1 : Module.End 𝕜 (M i))) s c K }
+    (by
+      change PiTensorProduct.map (Pi.mulSingle s (1 : Module.End 𝕜 (M s))) = 1
+      rw [Pi.mulSingle_one]
+      exact PiTensorProduct.map_one)
+    (fun K K' ↦ by
+      change PiTensorProduct.map (Pi.mulSingle s (K * K')) =
+        PiTensorProduct.map (Pi.mulSingle s K) * PiTensorProduct.map (Pi.mulSingle s K')
+      rw [Pi.mulSingle_mul]
+      exact PiTensorProduct.map_mul _ _)
+
+theorem siteEnd_apply (s : S) (K : Module.End 𝕜 (M s)) :
+    siteEnd s K = PiTensorProduct.map (Pi.mulSingle s K) :=
+  rfl
+
+/-- On a product state, an operator of the site `s` acts on the factor of `s`. -/
+@[simp]
+theorem siteEnd_tprod (s : S) (K : Module.End 𝕜 (M s)) (v : ∀ i, M i) :
+    siteEnd s K (PiTensorProduct.tprod 𝕜 v) =
+      PiTensorProduct.tprod 𝕜 (Function.update v s (K (v s))) := by
+  rw [siteEnd_apply, PiTensorProduct.map_tprod]
+  congr 1
+  funext i
+  by_cases h : i = s
+  · subst h
+    simp
+  · simp [h]
+
+/-- Operators at different sites commute. -/
+theorem commute_siteEnd {s t : S} (h : s ≠ t) (K : Module.End 𝕜 (M s))
+    (K' : Module.End 𝕜 (M t)) : Commute (siteEnd s K) (siteEnd t K') := by
+  rw [siteEnd_apply, siteEnd_apply]
+  change PiTensorProduct.map _ * PiTensorProduct.map _ =
+    PiTensorProduct.map _ * PiTensorProduct.map _
+  rw [← PiTensorProduct.map_mul, ← PiTensorProduct.map_mul]
+  congr 1
+  funext i
+  by_cases hs : i = s
+  · subst hs
+    simp [Pi.mulSingle_eq_of_ne h]
+  · simp [Pi.mulSingle_eq_of_ne hs]
+
+variable (𝕜 M) in
+/-- The system of commuting site algebras of a tensor product of site spaces: the operators at
+the site `s` are the operators acting on the factor of `s`. -/
+def tensorSiteAlgebras : SiteAlgebras 𝕜 S (Module.End 𝕜 (⨂[𝕜] i, M i)) where
+  site s := (siteEnd (𝕜 := 𝕜) (M := M) s).range
+  commute := by
+    rintro s t h _ ⟨K, rfl⟩ _ ⟨K', rfl⟩
+    exact commute_siteEnd h K K'
+
+end ManyBody

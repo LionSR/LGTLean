@@ -4,10 +4,12 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.System
+import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.FiniteGroup
 import LGTLean.Realization.FinsuppOperator

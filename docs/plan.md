@@ -320,15 +320,27 @@ Stage 0 (complete; acceptance theorem
 Stage 1, in order:
 
 - [ ] `Rep/Basic.lean`
-- [ ] `Realization/AbelianFlux.lean`
+- [x] `Realization/FinsuppOperator.lean`, `Realization/AbelianFlux.lean`
 - [x] `Realization/FiniteGroup.lean`
 - [ ] `Rep/Intertwiner.lean`
-- [ ] `Net/FinsuppNet.lean`
+- [x] `Net/TensorSites.lean` (operators on a tensor product of arbitrary site modules; replaces
+  the planned `Net/FinsuppNet.lean`) and `Gauge/TensorSystem.lean` (the gauge system on
+  `(⨂ v, MM v) ⊗ (⨂ e, ML e)` for any link and matter realizations)
+- [ ] `GaugeLink.mapEquiv`: transport along an algebra isomorphism, to use the finite-group link
+  (`Matrix G G 𝕜`) in the tensor system
 
-Stage 2:
+Stage 2, in order:
 
-- [ ] `Models/Schwinger/`
-- [ ] `Reduction/OpenChain.lean`
+- [ ] `Realization/HardCoreBoson.lean`: `Matter (charRep c)` on `Module.End 𝕜 (Bool →₀ 𝕜)` with
+  charge `occ − s` for a background charge `s : ℤ`; gauge action `|occ⟩ ↦ c(g)^(occ − s) |occ⟩`
+- [ ] `Models/Schwinger/Defs.lean`: the open chain `V = Fin (L+1)`, `E = Fin L`,
+  `src = castSucc`, `dst = succ`; `GaugeSystem.tensor` with integer-flux links and hard-core
+  matter; the Kogut–Susskind data (electric `l²`, staggered mass, hopping on every link in both
+  directions). The boundary flux of arXiv:1305.3765 is the background charge of the first site.
+- [ ] `Reduction/OpenChain.lean`: `W |occ⟩ = |occ⟩ ⊗ |l(occ)⟩` with `l_n = Σ_{k≤n} Q_k`, and
+  `H ∘ W = W ∘ H_eff` checked on basis states with `siteEnd_tprod`
+- [ ] the range of `W` is the subspace fixed by the gauge transformations that are trivial at
+  the last vertex (needs characters separating integers)
 - [ ] `Reduction/FluxTruncation.lean`
 
 Later stages are not started.
