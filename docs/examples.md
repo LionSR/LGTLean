@@ -35,6 +35,6 @@ Line numbers refer to the sources at the versions pinned in
 | Clebsch–Gordan tensor | 1708.00362 `ex:Aconstr1`, line 2339 | Symmetric and injective | `Examples/MPS/ClebschGordan.lean` | planned |
 | `D₁₀` example: local symmetry without global symmetry | 1708.00362 Prop 11, lines 2419–2571 | Explicit tensors with the local symmetry, no global symmetry for `A`, no local symmetry for `B` | `Examples/MPS/D10.lean` | planned |
 | `SU(2)` MPS with Gauss law | 1708.00362 lines 2590–2693 | | `Examples/MPS/SU2Gauss.lean` | planned |
-| `ℤ₂` gauge–Higgs PEPS; toric code from the product state | 1407.1025 lines 249–283 | Gauss projector, CNOT disentangler, gauged `|+⟩^{⊗V}` is the toric code | `Examples/Z2GaugeHiggs.lean` | planned (Stage 8) |
+| `ℤ₂` gauge–Higgs PEPS; toric code from the product state | 1407.1025 lines 249–283 | Gauss projector, CNOT disentangler, gauged `|+⟩^{⊗V}` is the toric code, filtered states | `Examples/Z2GaugeHiggs.lean` | done (any finite graph; the PEPS form of the state is not formalized) |
 | Square-lattice gauge-invariant PEPS | 2410.18947 lines 304–526 | Symmetry conditions on the tensors | `Examples/PEPS/Square.lean` | planned (Stage 8) |
 | `U(1)` and `SU(2)` gauge-invariant PEPS | 1511.08426 lines 336–765 | Construction and verification | `Examples/PEPS/` | planned (Stage 8) |
