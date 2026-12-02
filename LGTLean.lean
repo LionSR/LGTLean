@@ -3,6 +3,8 @@ import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.PEPS.RegularGroup
+import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
@@ -64,4 +66,5 @@ import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
+import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance

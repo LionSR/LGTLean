@@ -60,6 +60,7 @@ truncated setting of arXiv:1511.08426 (lines 334, 439), in which the relations s
 * `LGT.PEPS.network_physicalMap`, `LGT.PEPS.gpeps_edgeMap`, `LGT.PEPS.network_endpointAction`
   — operators on the physical legs move into the tensors, and matrices on the virtual legs at the
   vertices move onto the links.
+* `LGT.PEPS.applyProduct_gpeps_eq` — operators on the sites and links move into the tensors.
 * `LGT.PEPS.applyProduct_gpeps` — sufficiency of the local conditions, for arbitrary operators.
 * `LGT.PEPS.gaugeOp_gpeps` — **gauge invariance** of the state under every gauge transformation.
 -/
@@ -158,6 +159,19 @@ theorem network_endpointAction (A : (v : V) → LocalConfig Λ.src Λ.dst D v �
   refine Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr rfl fun t _ ↦ ?_
   ring
 
+/-- **Operators on the sites and links move into the tensors**: `(⊗ U) ⊗ (⊗ W)` applied to the
+state is the state of the tensors `U A` and `W B`, with the same virtual alphabets. In particular
+local filtering does not increase the bond dimension. -/
+theorem applyProduct_gpeps_eq (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+    (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (U : (v : V) → Matrix (P v) (P v) ℂ)
+    (W : (e : E) → Matrix (K e) (K e) ℂ) :
+    applyProduct U W (gpeps Λ D A B) =
+      gpeps Λ D (fun v η s ↦ ∑ s', U v s s' * A v η s') (fun e t ↦ ∑ t', W e t t' • B e t') := by
+  funext σ τ
+  unfold applyProduct
+  simp_rw [mul_assoc, ← Finset.mul_sum, gpeps_edgeMap, network_physicalMap]
+  rfl
+
 /-- **Sufficiency of the local conditions.** Let operators `U v` on the sites and `W e` on the
 links be given. If on every link `Σ_τ' W_{ττ'} B(τ') = Xh B(τ) Xt`, and at every vertex `U`
 acting on the matter is the same as `endpointAction Yh Yt` acting on the virtual legs, where
@@ -172,11 +186,10 @@ theorem applyProduct_gpeps [∀ e, DecidableEq (D e)]
     (hA : ∀ v η s, ∑ s', U v s s' * A v η s' =
       ∑ η', endpointAction Λ D Yh Yt v η η' * A v η' s) :
     applyProduct U W (gpeps Λ D A B) = gpeps Λ D A B := by
+  rw [applyProduct_gpeps_eq]
   funext σ τ
-  unfold applyProduct
-  simp_rw [mul_assoc, ← Finset.mul_sum, gpeps_edgeMap, hB, network_physicalMap]
-  simp_rw [hA, network_endpointAction]
   unfold gpeps
+  simp_rw [hB, hA, network_endpointAction]
   congr 1
   funext e
   rw [show Yh e * (Xh e * B e (τ e) * Xt e) * Yt e =

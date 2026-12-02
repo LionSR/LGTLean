@@ -452,19 +452,21 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `4^N - Σ_k C_k 4^{N-k}`, exactness of the truncation `j_max ≥ N/4` in the sector
   `j_0 = 0 = j_N`, and the flux changes of the hopping transitions. The reduced Hamiltonian
   needs fermionic matter.
-- [ ] fermionic matter (two-colour staggered fermions through a Jordan–Wigner realization):
-  blocks the `SU(2)` string-breaking setup of 1505.04441, the colour-neutral basis of
-  1707.06434 and the fermionic elimination of 1805.05347. Design note: one site is the Fock
-  space `ℂ ⊕ ℂ² ⊕ ℂ` with `c_a (z, v, w) = (v_a, w ε_a, 0)` and charge `(z, D v, det D · w)`;
-  covariance of `c_a†` is `Dᵀ ε D = det D · ε` (as in `Examples/SU2Half.lean`). On a chain the
-  Jordan–Wigner image of `f†_{n,a} f_{n+1,b}` is `± (c†_{n,a} P_n) ⊗ c_{n+1,b}` with `P_n` the
-  parity of site `n`, but that of the conjugate term is `± (P_n c_{n,a}) ⊗ c†_{n+1,b}`: the
-  parity sits on the lower site in both directions. So a single `Matter` structure with fixed
-  `ψ`, `ψdag` and commuting site algebras does not give both hopping directions; the hopping
-  term needs the order of the chain (a parity-dressed hop), or the site algebras must be graded
-  (super-commuting), which is the cleaner route for 1805.05347
-- [ ] the gauge-invariant PEPS of 2410.18947 and 1511.08426, and the PEPS form of the `ℤ₂`
-  gauge–Higgs state (bond dimension 4, and 2 after the CNOT circuit)
+- [x] fermionic matter through Jordan–Wigner strings in the ambient algebra
+  (`Gauge/JordanWigner.lean`): global fermions `ψ_y = (Π_{l<y} τ_l) ψ^loc_y`, the canonical
+  anticommutation relations and gauge covariance of hopping in both directions; the two-colour
+  site `Realization/SU2Fermion.lean` and the `SU(2)` chain of 1505.04441
+  (`Models/SU2Chain/Defs.lean`); the fermion elimination of 1805.05347
+  (`Reduction/FermionElimination/`, `Gauge/CentralParity.lean`)
+- [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
+  on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
+  the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge
+  invariance (`LGT.PEPS.gaugeOp_gpeps`); the regular-representation demonstration of 2410.18947,
+  the `U(1)` example of 1511.08426, and the `ℤ₂` gauge–Higgs states of 1407.1025 as PEPS of
+  bond dimension 4 and the toric code of bond dimension 2 (`Examples/PEPS/`)
+- [ ] the non-abelian vertex tensors of 1511.08426 (`CGtensor`) and the link tensor `eqBten2`
+  in the representation basis; the converse (necessity) of 2410.18947, which needs injective
+  regions
 
 Notes for whoever continues:
 
