@@ -475,6 +475,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/FluxMatter/Fermionic.lean`, `Realization/HardCoreFermion.lean`) and `SU(2)` with
   `j ≤ ½` links and two-colour fermions (`Models/SU2Lattice/Defs.lean`); `Models/SU2Chain` is
   now the open-chain instance of the latter
+- [x] untruncated links of a non-abelian group: the representation basis `⊕_J V_J ⊗ V_J^*` over an
+  arbitrary, possibly infinite, set of irreducible representations, on finitely supported
+  wave functions, each block coupled to finitely many others (`Realization/RepresentationBasis.lean`,
+  now on `Π₀ J, Matrix (d J) (d J) ℂ`); electric terms `f(J)`; the fermionic lattice
+  Hamiltonian with these links on any lattice, gauge invariant
+  (`Models/SU2Lattice/RepresentationBasis.lean`). Open: the explicit Clebsch–Gordan
+  intertwiners of `SU(2)` for every `J`
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
   the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge

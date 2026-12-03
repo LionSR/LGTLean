@@ -46,6 +46,7 @@ import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
+import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
