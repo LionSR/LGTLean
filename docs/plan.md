@@ -455,8 +455,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the truncated rotation matrices `USum` for general `J_max`, for arbitrary intertwiners
   (`Realization/RepresentationBasis.lean`): every truncation is a gauge link; the trace formula
   of 1409.3085 line 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
-  (`docs/paper-gaps/zb14_truncated_trace.tex`). Explicit `SU(2)` Clebsch–Gordan coefficients
-  are not formalized.
+  (`docs/paper-gaps/zb14_truncated_trace.tex`). The explicit `SU(2)` coupling is below.
 - [x] `Reduction/ColourSinglet/`: the combinatorics of the colour-singlet basis of 1707.06434
   without gauge links: fluxes of the reduced basis, the number of physical words
   `4^N - Σ_k C_k 4^{N-k}`, exactness of the truncation `j_max ≥ N/4` in the sector
@@ -480,8 +479,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   wave functions, each block coupled to finitely many others (`Realization/RepresentationBasis.lean`,
   now on `Π₀ J, Matrix (d J) (d J) ℂ`); electric terms `f(J)`; the fermionic lattice
   Hamiltonian with these links on any lattice, gauge invariant
-  (`Models/SU2Lattice/RepresentationBasis.lean`). Open: the explicit Clebsch–Gordan
-  intertwiners of `SU(2)` for every `J`
+  (`Models/SU2Lattice/RepresentationBasis.lean`)
+- [x] the explicit `SU(2)` coupling for every spin (`Realization/SU2Irreps.lean`,
+  `Realization/SU2Coupling.lean`): spin `k/2` on homogeneous polynomials of degree `k`, the
+  Clebsch–Gordan maps as multiplication by `x_m`, `∂_m` and `ε`-contractions, their
+  intertwining relations for any group in `SL(2, ℂ)`, `U' = ε U εᵀ`, and the untruncated and
+  truncated Kogut–Susskind Hamiltonians with fermions (`Models/SU2Lattice/Untruncated.lean`).
+  Open: the normalization identifying `U` with multiplication by `D^{1/2}(g)`
+  (`docs/paper-gaps/su2_monomial_coupling.tex`)
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
   the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge

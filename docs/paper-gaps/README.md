@@ -36,6 +36,12 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
+- `su2_monomial_coupling.tex` (scope restriction, open): the explicit `SU(2)`
+  coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
+  monomial bases of the spaces of homogeneous polynomials and intertwiners
+  fixed up to one scalar per pair of blocks; gauge covariance is proved, the
+  identification with the normalized link variable of arXiv:1409.3085 and
+  arXiv:1503.02312 is not.
 - `sskbdc17_dyck_condition.tex` (local correction, resolved): in arXiv:1707.06434
   the Dyck condition of line 360 is stated with the inequality reversed, and the
   dimension `phys_subspace` (line 368) counts all values of the final flux; the

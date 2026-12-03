@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The $SU(2)$ Link in the Representation Basis: Normalization and Basis}
+\author{}
+\date{2026-12-03}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, Proposition~3 and lines 460--493;
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, \texttt{USum}, lines 2199--2251.
+In the representation basis $|J M M'\rangle$ of the link of $SU(2)$, with
+$M, M'$ orthonormal bases of the spin-$J$ representation, the link variable of
+the fundamental representation is
+\begin{equation}
+  U_{mm'}=\sum_{J,K}\sqrt{\frac{\dim J}{\dim K}}\sum_{M,M',N,N'}
+  \langle KN|JM\tfrac12 m\rangle\langle JM'\tfrac12 m'|KN'\rangle\,
+  |KNN'\rangle\langle JMM'|,
+\end{equation}
+the sum running over $K=J\pm\tfrac12$. It is the operator of multiplication by
+the matrix element $D^{1/2}_{mm'}(g)$ on functions on the group.
+
+\section{Deviation}
+
+The formalization (\texttt{LGT.SU2Irreps.coupling}) realizes spin $k/2$ on the
+homogeneous polynomials of degree $k$ in two variables, with the basis of
+monomials $x_0^{k-i}x_1^i$, and takes as intertwiners the maps
+$\Phi_m=\partial_m+(\varepsilon x)_m$ and
+$\Psi_m=x_m+\sum_j\varepsilon_{mj}\partial_j$, whose components of degrees
+$k\pm1$ are the Clebsch--Gordan maps. Two things differ from the source.
+\begin{enumerate}
+  \item The monomial basis is not orthonormal for the invariant inner product;
+  the orthonormal basis is $\binom{k}{i}^{1/2}x_0^{k-i}x_1^i$ up to a common
+  factor. The representation matrices are therefore similar, by a diagonal
+  matrix, to those of the source, not equal to them.
+  \item The intertwiners between the blocks $k$ and $k\pm1$ are unique up to a
+  scalar, but the scalars of $\Phi_m$ and $\Psi_m$ are not those of the
+  Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$.
+\end{enumerate}
+Both differences leave the intertwining relations, and hence the gauge
+covariance of the link variable and the gauge invariance of every Hamiltonian
+built from it, unchanged; this is what the library proves. They change the
+identification of $U$ with multiplication by $D^{1/2}(g)$: in the monomial
+basis with these scalars, $U$ is that operator only after a diagonal change of
+basis on every block and a rescaling of every pair of blocks.
+
+\section{Formal status}
+
+Proved: the intertwining relations of $\Phi_m$, $\Psi_m$ and their
+$\varepsilon$-contractions for every group mapped into $SL(2,\mathbb C)$
+(\texttt{LGT.SU2Irreps.phiMap\_subst}, \texttt{psiMap\_subst}); the coupling
+over all spins; the reverse link variable is $\varepsilon U\varepsilon^{T}$
+(\texttt{coupling\_Urev}); the link variable is not zero
+(\texttt{coupling\_U\_single\_zero}); gauge invariance of the untruncated and
+truncated Hamiltonians (\texttt{LGT.SU2Lattice.Untruncated}).
+
+Not formalized: the scalars and the change of basis that identify the link
+variable with the operator of the source; the unitarity relation
+$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$ of the untruncated link.
+Elimination: rescale the monomial basis by $\binom{k}{i}^{1/2}$ and the block
+$(k,k\pm1)$ of $\Phi_m$ and $\Psi_m$ by the explicit factors, and verify the
+orthogonality relations of \texttt{trace\_Urev\_mul\_U}.
+
+\end{document}

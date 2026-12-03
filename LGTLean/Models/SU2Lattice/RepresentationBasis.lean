@@ -24,8 +24,9 @@ representations `J ∈ ½ℕ` this is the untruncated theory; the truncated theo
 restrictions of the coupling (`LGT.RepBasis.Coupling.restrict`), and `LGT.SU2Lattice` is the
 five-dimensional truncation at `J ≤ ½`.
 
-The explicit Clebsch–Gordan intertwiners of `SU(2)` for every `J` are not constructed here; the
-statements hold for every coupling satisfying the intertwining relations.
+The statements hold for every coupling satisfying the intertwining relations; the explicit
+Clebsch–Gordan coupling of `SU(2)` for every `J` is `LGT.SU2Irreps.coupling`, and the theory with
+it is `LGT.SU2Lattice.Untruncated`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3 (`CGS`), lines 460–493 and 569–573;
 Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and lines 450–530

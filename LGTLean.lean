@@ -47,6 +47,7 @@ import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.RepresentationBasis
+import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
@@ -69,7 +70,9 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
+import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
