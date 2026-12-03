@@ -40,6 +40,7 @@ namespace LGT
 namespace SU2Chain
 
 open Schwinger (chain)
+open SU2Lattice (siteNumber)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {L : ℕ}

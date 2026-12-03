@@ -24,6 +24,7 @@ import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
@@ -36,6 +37,7 @@ import LGTLean.Gauge.System
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Models.FluxMatter.Defs
+import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
@@ -43,6 +45,7 @@ import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.String
+import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.Flux
@@ -63,6 +66,7 @@ import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
+import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.SU2Fermion
 import LGTLean.Realization.SpinSU2Fermion

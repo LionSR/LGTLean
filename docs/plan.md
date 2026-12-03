@@ -468,6 +468,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   site `Realization/SU2Fermion.lean` and the `SU(2)` chain of 1505.04441
   (`Models/SU2Chain/Defs.lean`); the fermion elimination of 1805.05347
   (`Reduction/FermionElimination/`, `Gauge/CentralParity.lean`)
+- [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
+  (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
+  hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
+  the ordering are local. Instances: abelian links with one fermion per vertex
+  (`Models/FluxMatter/Fermionic.lean`, `Realization/HardCoreFermion.lean`) and `SU(2)` with
+  `j ≤ ½` links and two-colour fermions (`Models/SU2Lattice/Defs.lean`); `Models/SU2Chain` is
+  now the open-chain instance of the latter
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
   the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge

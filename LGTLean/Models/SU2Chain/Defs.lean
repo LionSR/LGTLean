@@ -3,16 +3,16 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.TensorSystem
 import LGTLean.Models.Schwinger.Defs
-import LGTLean.Realization.SU2Fermion
+import LGTLean.Models.SU2Lattice.Defs
 
 /-!
 # The `SU(2)` lattice gauge theory on an open chain, links truncated at `j ≤ ½`
 
 The model of Kühn, Zohar, Cirac and Bañuls: two-colour staggered fermions on the sites of an
 open chain, and on every link the `SU(2)` link truncated to the representations `j = 0, ½`
-(five states, `LGT.SU2Half`). The Hamiltonian is
+(five states, `LGT.SU2Half`). It is the instance on the open chain of the model on an arbitrary
+lattice, `LGT.SU2Lattice`. The Hamiltonian is
 `H = ε Σ_n (ψ†_n U_n ψ_{n+1} + h.c.) + m Σ_n (-1)^n ψ†_n ψ_n + (g²/2) Σ_n J²_n`,
 with the global fermions given by Jordan–Wigner strings of the site parities
 (`LGT.GaugeSystem.jwCreation`).
@@ -61,68 +61,52 @@ open Schwinger (chain)
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   (L : ℕ)
 
+open SU2Lattice (siteNumber siteNumber_eq siteNumber_mem_invariants casimir_mem_invariants)
+
 /-- The state space: a two-colour fermion site at every vertex and a truncated link at every
 link. -/
 abbrev StateSpace : Type :=
-  (⨂[ℂ] _ : Fin (L + 1), SU2Fermion.Site) ⊗[ℂ] (⨂[ℂ] _ : Fin L, SU2Half.Space)
+  SU2Lattice.StateSpace (Fin (L + 1)) (Fin L)
 
-/-- The gauge system of the model. -/
-def system :
+/-- The gauge system of the model: that of `LGT.SU2Lattice` on the open chain. -/
+abbrev system :
     GaugeSystem (chain L) D (fun _ ↦ Module.End ℂ SU2Half.Space)
       (fun _ ↦ Module.End ℂ SU2Fermion.Site) (Module.End ℂ (StateSpace L)) :=
-  GaugeSystem.tensor (chain L) (fun _ ↦ SU2Half.gaugeLink D hD) (fun _ ↦ SU2Fermion.matter D)
+  SU2Lattice.system D hD (chain L)
 
 /-- The string elements: the parity of every site. -/
-def τ : Fin (L + 1) → Module.End ℂ SU2Fermion.Site :=
-  fun _ ↦ SU2Fermion.parity
+abbrev τ : Fin (L + 1) → Module.End ℂ SU2Fermion.Site :=
+  SU2Lattice.τ
 
-/-- The fermion number of a site, `n = n_r + n_g`: `0`, `1` and `2` on the three sectors. -/
-def siteNumber : Module.End ℂ SU2Fermion.Site where
-  toFun p := (0, p.2.1, 2 * p.2.2)
-  map_add' p q := by ext <;> simp [mul_add]
-  map_smul' z p := by ext <;> simp; ring
-
-theorem siteNumber_eq : siteNumber = ∑ a, SU2Fermion.number a := by
-  refine LinearMap.ext fun p ↦ ?_
-  refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> (try funext i) <;> (try fin_cases i) <;>
-    simp [siteNumber, SU2Fermion.number, SU2Half.ε, Fin.sum_univ_two, Matrix.mulVec, dotProduct]
-  ring
-
-theorem siteNumber_mem_invariants : siteNumber ∈ (SU2Fermion.matter D).invariants := by
-  refine (Matter.mem_invariants_iff _).mpr fun g ↦ ?_
-  refine LinearMap.ext fun p ↦ ?_
-  change SU2Fermion.secondQ (D g) (siteNumber p) = siteNumber (SU2Fermion.secondQ (D g) p)
-  ext <;> simp [siteNumber]; ring
-
-include hD in
-theorem casimir_mem_invariants : SU2Half.casimirL ∈ (SU2Half.gaugeLink D hD).invariants := by
-  refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩ <;>
-    refine LinearMap.ext fun p ↦ ?_ <;>
-    simp only [Module.End.mul_apply, SU2Half.casimirL_apply] <;>
-    ext <;> simp [SU2Half.gaugeLink]
-
-/-- The Hamiltonian of the model: hopping `ε` in both directions along every link, the staggered
-mass `m (-1)^{n+1} ψ†_n ψ_n` and the electric energy `(g²/2) J²` on every link.
+/-- The Hamiltonian of the model: hopping `ε` along every link in both directions, the staggered
+mass `m (-1)^{n+1} ψ†_n ψ_n` and the electric energy `(g²/2) J²` on every link. It is the
+Hamiltonian of `LGT.SU2Lattice` on the open chain, with no magnetic terms.
 Source: arXiv:1505.04441, `KogutSusskindHamiltonian`, lines 61–67. -/
 def hamiltonian (ε m g2 : ℂ) : Module.End ℂ (StateSpace L) :=
-  ∑ e : Fin L, ε • ((system D hD L).fermionHopping (τ L)
-      (.forward e (.nil ((chain L).dst e)) : (chain L).Path ((chain L).src e) ((chain L).dst e)) +
-    (system D hD L).fermionHopping (τ L)
-      (.backward e (.nil ((chain L).src e)) : (chain L).Path ((chain L).dst e) ((chain L).src e))) +
-  ∑ n : Fin (L + 1), (m * (-1) ^ ((n : ℕ) + 1)) • (system D hD L).matterEmb n siteNumber +
-  ∑ e : Fin L, (g2 / 2) • (system D hD L).linkEmb e SU2Half.casimirL
+  SU2Lattice.hamiltonian D hD (chain L) (P := Empty) Empty.elim Empty.elim g2
+    (fun n ↦ m * (-1) ^ ((n : ℕ) + 1)) (fun _ ↦ ε) (fun _ ↦ ε)
+
+/-- The Hamiltonian as a sum of its terms. -/
+theorem hamiltonian_eq (ε m g2 : ℂ) :
+    hamiltonian D hD L ε m g2 =
+      ∑ e : Fin L, ε • ((system D hD L).fermionHopping (τ L)
+          (.forward e (.nil ((chain L).dst e)) :
+            (chain L).Path ((chain L).src e) ((chain L).dst e)) +
+        (system D hD L).fermionHopping (τ L)
+          (.backward e (.nil ((chain L).src e)) :
+            (chain L).Path ((chain L).dst e) ((chain L).src e))) +
+      ∑ n : Fin (L + 1), (m * (-1) ^ ((n : ℕ) + 1)) • (system D hD L).matterEmb n siteNumber +
+      ∑ e : Fin L, (g2 / 2) • (system D hD L).linkEmb e SU2Half.casimirL := by
+  rw [hamiltonian, SU2Lattice.hamiltonian_eq]
+  simp only [map_smul, Finset.univ_eq_empty, Finset.sum_empty, zero_add, smul_add,
+    Finset.sum_add_distrib]
+  abel
 
 /-- **The Hamiltonian is gauge invariant.** Source: arXiv:1505.04441, lines 68–72. -/
 theorem commute_gauge_hamiltonian (ε m g2 : ℂ) (g : Fin (L + 1) → G) :
     Commute ((system D hD L).gauge g : Module.End ℂ (StateSpace L))
-      (hamiltonian D hD L ε m g2) := by
-  apply commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ)
-  have hτ : ∀ v, τ L v ∈ ((system D hD L).matter v).invariants := fun _ ↦
-    SU2Fermion.parity_mem_invariants D
-  simp only [hamiltonian, map_add, map_sum, map_smul,
-    (system D hD L).conj_gauge_fermionHopping hτ,
-    (system D hD L).conj_gauge_matterEmb_of_mem_invariants g _ (siteNumber_mem_invariants D),
-    (system D hD L).conj_gauge_linkEmb_of_mem_invariants g _ (casimir_mem_invariants D hD)]
+      (hamiltonian D hD L ε m g2) :=
+  SU2Lattice.commute_gauge_hamiltonian D hD (chain L) _ _ _ _ _ _ g
 
 /-! ### The strong-coupling vacuum -/
 
@@ -144,7 +128,7 @@ def vacuum : StateSpace L :=
 filled sites are invariant because `det D(g) = 1`. Source: arXiv:1505.04441, line 76. -/
 theorem gauge_vacuum (g : Fin (L + 1) → G) :
     ((system D hD L).gauge g : Module.End ℂ (StateSpace L)) (vacuum L) = vacuum L := by
-  rw [system, vacuum, GaugeSystem.tensor_gauge_tprod]
+  rw [system, SU2Lattice.system, vacuum, GaugeSystem.tensor_gauge_tprod]
   congr 2
   · funext n
     change SU2Fermion.secondQ (D (g n)) _ = _
