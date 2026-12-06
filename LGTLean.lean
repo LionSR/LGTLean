@@ -73,6 +73,7 @@ import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
 import LGTLean.Realization.SU2Irreps
+import LGTLean.Realization.SU2Normalization
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux

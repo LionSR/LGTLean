@@ -116,6 +116,16 @@ theorem blockOp_single_apply (nbr : ι → Finset ι) (a : ∀ J K, Matrix (d K)
   exact sum_single_apply _ (fun K ↦ a J K * X * b J K) K
 
 omit [∀ J, DecidableEq (d J)] in
+/-- The product of two block operators on one block, through the intermediate blocks `K`. -/
+theorem blockOp_mul_blockOp_single_apply (nbr : ι → Finset ι)
+    (a a' : ∀ J K, Matrix (d K) (d J) ℂ) (b b' : ∀ J K, Matrix (d J) (d K) ℂ) (J : ι)
+    (X : Matrix (d J) (d J) ℂ) (L : ι) :
+    (blockOp nbr a b * blockOp nbr a' b') (DFinsupp.single J X) L =
+      ∑ K ∈ nbr J, if L ∈ nbr K then a K L * (a' J K * X * b' J K) * b K L else 0 := by
+  rw [Module.End.mul_apply, blockOp_single, map_sum, DFinsupp.finsetSum_apply]
+  exact Finset.sum_congr rfl fun K _ ↦ blockOp_single_apply nbr a b K _ L
+
+omit [∀ J, DecidableEq (d J)] in
 theorem sum_smul_blockOp_left {n : Type*} [Fintype n] (nbr : ι → Finset ι) (z : n → ℂ)
     (a : n → ∀ J K, Matrix (d K) (d J) ℂ) (b : ∀ J K, Matrix (d J) (d K) ℂ) :
     ∑ i, z i • blockOp nbr (a i) b = blockOp nbr (fun J K ↦ ∑ i, z i • a i J K) b := by

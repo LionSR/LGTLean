@@ -39,9 +39,10 @@ Notes:
 - `su2_monomial_coupling.tex` (scope restriction, open): the explicit `SU(2)`
   coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
   monomial bases of the spaces of homogeneous polynomials and intertwiners
-  fixed up to one scalar per pair of blocks; gauge covariance is proved, the
+  fixed up to one scalar per pair of blocks; gauge covariance and, after a
+  rescaling, invertibility of the untruncated link are proved, the
   identification with the normalized link variable of arXiv:1409.3085 and
-  arXiv:1503.02312 is not.
+  arXiv:1503.02312 (orthonormal basis, `U' = U†`) is not.
 - `sskbdc17_dyck_condition.tex` (local correction, resolved): in arXiv:1707.06434
   the Dyck condition of line 360 is stated with the inequality reversed, and the
   dimension `phys_subspace` (line 368) counts all values of the final flux; the

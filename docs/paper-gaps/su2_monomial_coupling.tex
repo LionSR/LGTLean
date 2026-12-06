@@ -63,11 +63,20 @@ over all spins; the reverse link variable is $\varepsilon U\varepsilon^{T}$
 (\texttt{coupling\_U\_single\_zero}); gauge invariance of the untruncated and
 truncated Hamiltonians (\texttt{LGT.SU2Lattice.Untruncated}).
 
-Not formalized: the scalars and the change of basis that identify the link
-variable with the operator of the source; the unitarity relation
-$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$ of the untruncated link.
-Elimination: rescale the monomial basis by $\binom{k}{i}^{1/2}$ and the block
-$(k,k\pm1)$ of $\Phi_m$ and $\Psi_m$ by the explicit factors, and verify the
-orthogonality relations of \texttt{trace\_Urev\_mul\_U}.
+Proved after one rescaling, by $1/((k+1)(k+2))$ on the left factor of the
+block from $k$ to $k+1$ (\texttt{LGT.SU2Irreps.normCoupling}): the relations
+$\sum_{ab}\varepsilon_{ab}U_{am'}U_{bm''}=\varepsilon_{m'm''}$ and
+$\sum_{ab}\varepsilon_{ab}U_{m'a}U_{m''b}=\varepsilon_{m'm''}$
+(\texttt{sum\_eps\_U\_mul\_U}, \texttt{sum\_eps\_U\_mul\_U'}), and hence
+$UU'=U'U=1$ for $U'=\varepsilon U\varepsilon^{T}$
+(\texttt{normCoupling\_isInvertible}). The untruncated Hamiltonian is built
+from this link.
+
+Not formalized: the change of basis that identifies the link variable with the
+operator of the source, and with it the unitarity relation
+$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$: in the monomial basis $U'$
+is the inverse of $U$ but not its adjoint. Elimination: rescale the monomial
+basis by $\binom{k}{i}^{1/2}$ and the blocks of $\Phi_m$ and $\Psi_m$ by the
+explicit Clebsch--Gordan factors, and show that $U'$ becomes the adjoint.
 
 \end{document}

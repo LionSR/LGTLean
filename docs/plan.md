@@ -484,9 +484,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Realization/SU2Coupling.lean`): spin `k/2` on homogeneous polynomials of degree `k`, the
   Clebsch–Gordan maps as multiplication by `x_m`, `∂_m` and `ε`-contractions, their
   intertwining relations for any group in `SL(2, ℂ)`, `U' = ε U εᵀ`, and the untruncated and
-  truncated Kogut–Susskind Hamiltonians with fermions (`Models/SU2Lattice/Untruncated.lean`).
-  Open: the normalization identifying `U` with multiplication by `D^{1/2}(g)`
-  (`docs/paper-gaps/su2_monomial_coupling.tex`)
+  truncated Kogut–Susskind Hamiltonians with fermions (`Models/SU2Lattice/Untruncated.lean`)
+- [x] the untruncated `SU(2)` link is invertible (`Realization/SU2Normalization.lean`): after
+  rescaling the blocks from `k` to `k + 1` by `1/((k+1)(k+2))`, `Uᵀ ε U = U ε Uᵀ = ε`, hence
+  `U U' = U' U = 1` with `U' = ε U εᵀ`; the untruncated Hamiltonian uses this link.
+  Open: the orthonormal basis, in which `U'` is the adjoint `U†`, and the Clebsch–Gordan
+  normalization (`docs/paper-gaps/su2_monomial_coupling.tex`)
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
   the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge
