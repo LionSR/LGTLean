@@ -7,6 +7,7 @@ import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Complex.Basic
+import QICLean.Algebra.Unitary.SingletMatrix
 
 /-!
 # The irreducible representations of `SU(2)` on homogeneous polynomials
@@ -17,7 +18,13 @@ acts by the linear substitution `p(x) ↦ p(Mᵀ x)`; on degree one this is `M` 
 
 This file provides the matrices of linear maps between spaces of homogeneous polynomials in the
 monomial bases, the substitution action and the representation matrices `rep k M`, which form a
-homomorphism in `M`.
+homomorphism in `M`, and the Clebsch–Gordan maps between consecutive degrees with their
+equivariance.
+
+Nothing here mentions gauge theory, so by the layering rule of this library the file belongs in
+QICLean (under `QICLean/Representation/`); it stays here while its interface is used only by
+`LGT.SU2Irreps.coupling`, and moves to QICLean with the normalized Clebsch–Gordan coefficients
+(`docs/paper-gaps/su2_monomial_coupling.tex`), in a QICLean release followed by the TNLean pin.
 
 ## Main definitions
 
@@ -266,14 +273,15 @@ theorem pderiv_subst (A : Matrix (Fin 2) (Fin 2) ℂ) (m : Fin 2) (p : Poly) :
 
 /-! ### The Clebsch–Gordan maps of `V_k ⊗ ℂ² → V_{k ± 1}` -/
 
-/-- The antisymmetric form `ε = [[0, 1], [-1, 0]]`. -/
-def eps : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]
+/-- The antisymmetric form `ε = [[0, 1], [-1, 0]]`, the transpose of the singlet matrix
+`Matrix.singletY` of QICLean. -/
+def eps : Matrix (Fin 2) (Fin 2) ℂ := Matrix.singletYᵀ
 
 /-- `Aᵀ ε A = det A • ε`. -/
 theorem transpose_mul_eps_mul (A : Matrix (Fin 2) (Fin 2) ℂ) : Aᵀ * eps * A = A.det • eps := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [eps, Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
+    simp [eps, Matrix.singletY, Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
 
 /-- `A ε Aᵀ = det A • ε`. -/
 theorem mul_eps_mul_transpose (A : Matrix (Fin 2) (Fin 2) ℂ) : A * eps * Aᵀ = A.det • eps := by

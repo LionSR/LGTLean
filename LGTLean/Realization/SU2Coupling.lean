@@ -194,7 +194,7 @@ theorem coupling_U_single_zero (m m' : Fin 2) :
   simp only [coupling, Matrix.mul_one, Matrix.mul_apply, Matrix.transpose_apply, mat_apply,
     phiMap_apply, psiMap_apply]
   fin_cases a <;> fin_cases b <;> fin_cases m <;> fin_cases m' <;>
-    simp [mono, expo, linX, eps, pderiv_monomial, coeff_X_mul']
+    simp [mono, expo, linX, eps, Matrix.singletY, pderiv_monomial, coeff_X_mul']
 
 end SU2Irreps
 
