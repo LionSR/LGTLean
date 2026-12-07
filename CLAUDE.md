@@ -52,6 +52,7 @@ the layers below `States` small.
 
 | Layer | Directory | Content | May import |
 |-------|-----------|---------|------------|
+| **Tau Ceti copies** | `LGTLean/TauCeti/` | Files copied from Tau Ceti until LGTLean can require it (the Clebsch–Gordan coefficients of `SU(2)`); see `LGTLean/TauCeti/README.md` | Mathlib, each other |
 | **Net** | `LGTLean/Net/` | Nets of local algebras (`ManyBody.LocalNet`), interactions on them, commuting site algebras (`ManyBody.SiteAlgebras`), the net of matrix algebras | Mathlib, QICLean |
 | **Gauge** | `LGTLean/Gauge/` | Lattices, link and matter structures, the gauge group and its action, Wilson lines, the Kogut–Susskind interaction, gauge invariance | Net |
 | **Rep** | `LGTLean/Rep/` | Representations of the observable algebra, the gauge-invariant subspace, sectors, intertwiners | Gauge |

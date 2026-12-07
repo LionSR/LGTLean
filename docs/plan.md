@@ -490,6 +490,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `U U' = U' U = 1` with `U' = ε U εᵀ`; the untruncated Hamiltonian uses this link.
   Open: the orthonormal basis, in which `U'` is the adjoint `U†`, and the Clebsch–Gordan
   normalization (`docs/paper-gaps/su2_monomial_coupling.tex`)
+- [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
+  commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
+  basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when
+  LGTLean requires Tau Ceti, after the toolchain moves to Tau Ceti's
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
   the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge
