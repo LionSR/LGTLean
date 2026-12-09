@@ -486,10 +486,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   intertwining relations for any group in `SL(2, ℂ)`, `U' = ε U εᵀ`, and the untruncated and
   truncated Kogut–Susskind Hamiltonians with fermions (`Models/SU2Lattice/Untruncated.lean`)
 - [x] the untruncated `SU(2)` link is invertible (`Realization/SU2Normalization.lean`): after
-  rescaling the blocks from `k` to `k + 1` by `1/((k+1)(k+2))`, `Uᵀ ε U = U ε Uᵀ = ε`, hence
-  `U U' = U' U = 1` with `U' = ε U εᵀ`; the untruncated Hamiltonian uses this link.
-  Open: the orthonormal basis, in which `U'` is the adjoint `U†`, and the Clebsch–Gordan
-  normalization (`docs/paper-gaps/su2_monomial_coupling.tex`)
+  rescaling the left factors between `k` and `k + 1` by `1/√((k+1)(k+2))`,
+  `Uᵀ ε U = U ε Uᵀ = ε`, hence `U U' = U' U = 1` with `U' = ε U εᵀ`; the untruncated
+  Hamiltonian uses this link
+- [x] the reverse link is the adjoint, `U'_{mm'} = (U_{m'm})†`, for the Fischer inner product
+  in which `x^α/√α!` is orthonormal (`Realization/SU2Unitarity.lean`): `∂_i` is adjoint to
+  `x_i`, so `Φ_m^♯ = Ψ_m`; with invertibility this is unitarity of the untruncated link.
+  Open: `SU(2)`-invariance of the Fischer inner product and the entrywise identification with
+  the Clebsch–Gordan coefficients (`docs/paper-gaps/su2_monomial_coupling.tex`)
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when

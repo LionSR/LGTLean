@@ -8,7 +8,7 @@
 
 \title{The $SU(2)$ Link in the Representation Basis: Normalization and Basis}
 \author{}
-\date{2026-12-03}
+\date{2026-12-09}
 
 \begin{document}
 \maketitle
@@ -63,20 +63,41 @@ over all spins; the reverse link variable is $\varepsilon U\varepsilon^{T}$
 (\texttt{coupling\_U\_single\_zero}); gauge invariance of the untruncated and
 truncated Hamiltonians (\texttt{LGT.SU2Lattice.Untruncated}).
 
-Proved after one rescaling, by $1/((k+1)(k+2))$ on the left factor of the
-block from $k$ to $k+1$ (\texttt{LGT.SU2Irreps.normCoupling}): the relations
-$\sum_{ab}\varepsilon_{ab}U_{am'}U_{bm''}=\varepsilon_{m'm''}$ and
+Proved after one rescaling, by $1/\sqrt{(k+1)(k+2)}$ on both left factors
+between the blocks $k$ and $k+1$ (\texttt{LGT.SU2Irreps.normCoupling}): the
+relations $\sum_{ab}\varepsilon_{ab}U_{am'}U_{bm''}=\varepsilon_{m'm''}$ and
 $\sum_{ab}\varepsilon_{ab}U_{m'a}U_{m''b}=\varepsilon_{m'm''}$
 (\texttt{sum\_eps\_U\_mul\_U}, \texttt{sum\_eps\_U\_mul\_U'}), and hence
 $UU'=U'U=1$ for $U'=\varepsilon U\varepsilon^{T}$
-(\texttt{normCoupling\_isInvertible}). The untruncated Hamiltonian is built
-from this link.
+(\texttt{normCoupling\_isInvertible}). Invertibility fixes only the products
+of the two weights of a pair of blocks.
 
-Not formalized: the change of basis that identifies the link variable with the
-operator of the source, and with it the unitarity relation
-$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$: in the monomial basis $U'$
-is the inverse of $U$ but not its adjoint. Elimination: rescale the monomial
-basis by $\binom{k}{i}^{1/2}$ and the blocks of $\Phi_m$ and $\Psi_m$ by the
-explicit Clebsch--Gordan factors, and show that $U'$ becomes the adjoint.
+Proved for the Fischer inner product $\langle x^\alpha,x^\beta\rangle=\alpha!\,
+\delta_{\alpha\beta}$, in whose bases $x^\alpha/\sqrt{\alpha!}$ the blocks are
+written (\texttt{LGTLean/Realization/SU2Unitarity.lean}): $\partial_i$ is the adjoint of
+multiplication by $x_i$, so $\Phi_m^\sharp=\Psi_m$; the reverse link variable
+is the adjoint of the link variable,
+$\langle U'_{mm'}\Psi,\Phi\rangle=\langle\Psi,U_{m'm}\Phi\rangle$
+(\texttt{linkInnerHom\_Urev}), for the inner product
+$\sum_J\operatorname{tr}(\Psi_J^\dagger G_J^{-1}\Phi_J G_J)$ of the link space,
+which is positive definite (\texttt{blockInner\_self\_eq\_zero\_iff}). This
+fixes the ratios of the weights, hence the square roots. With invertibility
+it gives the unitarity relation
+$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$ of the untruncated link.
+
+Not formalized:
+\begin{enumerate}
+  \item that the Fischer inner product is invariant under $SU(2)$, the
+  classical fact by which the bases $x^\alpha/\sqrt{\alpha!}$ are the standard
+  bases $|jm\rangle$ up to phases. Elimination: prove
+  $\langle p,q\rangle=\frac1k\sum_i\langle\partial_ip,\partial_iq\rangle$ in
+  degree $k$ and conclude by induction with the chain rule
+  \texttt{pderiv\_subst} and $AA^\dagger=1$;
+  \item the identification of the blocks, entry by entry, with the
+  Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$, for which the
+  coefficients of Racah's formula are now available
+  (\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/},
+  \texttt{clebschGordan\_spinHalf}).
+\end{enumerate}
 
 \end{document}

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.SU2Coupling
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The normalized untruncated `SU(2)` link is invertible
@@ -18,12 +19,13 @@ untruncated link invertible are `Σ_{ab} ε_{ab} U_{am'} U_{bm''} = ε_{m'm''}` 
 `U' U = 1`.
 
 For the coupling of `LGT.SU2Irreps.coupling` these relations hold after one rescaling: the left
-factor of the block from `k` to `k + 1` is multiplied by `1 / ((k + 1)(k + 2))`
-(`LGT.SU2Irreps.weight`). The proof reduces each relation to the antisymmetrized composites of
-the intertwiners `Φ_m` and `Ψ_m` on homogeneous polynomials: by Euler's identity,
-`Σ_{ab} ε_{ab} Φ_b Φ_a` and `Σ_{ab} ε_{ab} Ψ_a Ψ_b` are the scalars `-k` and `k + 2` on the
-two sides of the block `k`, and the difference of the two orders of `∂` and multiplication by a
-linear form is the scalar `(k + 1) ε_{m'm''}`.
+factors of the blocks between `k` and `k + 1` are multiplied by `1 / √((k + 1)(k + 2))`
+(`LGT.SU2Irreps.weight`); only the product of the two weights matters here, and their symmetry makes
+the reverse link the adjoint (`LGTLean/Realization/SU2Unitarity.lean`). The proof reduces each
+relation to the antisymmetrized composites of the intertwiners `Φ_m` and `Ψ_m` on homogeneous
+polynomials: by Euler's identity, `Σ_{ab} ε_{ab} Φ_b Φ_a` and `Σ_{ab} ε_{ab} Ψ_a Ψ_b` are the
+scalars `-k` and `k + 2` on the two sides of the block `k`, and the difference of the two orders of
+`∂` and multiplication by a linear form is the scalar `(k + 1) ε_{m'm''}`.
 
 **Scope restriction (normalization and basis):** the coupling is that of
 `LGT.SU2Irreps.coupling`, in the monomial bases of the spaces of homogeneous polynomials, which
@@ -366,25 +368,38 @@ theorem mat_pderiv_linX_sub (J : ℕ) (m' m'' : Fin 2) :
 
 /-! ### The normalized coupling -/
 
-/-- The weights of the pairs of blocks: `1 / ((J + 1)(J + 2))` on the left factor from `J` to
-`J + 1`, and `1` otherwise. -/
+/-- The weight `1 / √((J + 1)(J + 2))` of the pair of blocks `J`, `J + 1`. -/
+def pairWeight (J : ℕ) : ℂ :=
+  Complex.invSqrt (((J : ℝ) + 1) * ((J : ℝ) + 2))
+
+theorem pairWeight_mul_self (J : ℕ) :
+    pairWeight J * pairWeight J = (((J : ℂ) + 1) * ((J : ℂ) + 2))⁻¹ := by
+  rw [pairWeight, Complex.invSqrt_mul_self (by positivity)]
+  push_cast; rfl
+
+/-- The weights of the pairs of blocks: `1 / √((J + 1)(J + 2))` on both factors between `J` and
+`J + 1`, and `1` otherwise. The weights are symmetric (`LGT.SU2Irreps.weight_comm`), which makes
+the reverse link variable the adjoint of the link variable (`LGT.SU2Irreps.normCoupling_Urev_eq`);
+invertibility needs only their products. -/
 def weight (J K : ℕ) : ℂ :=
-  if K = J + 1 then (((J : ℂ) + 1) * ((J : ℂ) + 2))⁻¹ else 1
+  if K = J + 1 then pairWeight J else if J = K + 1 then pairWeight K else 1
+
+theorem weight_comm (J K : ℕ) : weight J K = weight K J := by
+  unfold weight
+  split_ifs <;> first | rfl | omega
 
 theorem weight_succ_mul (J : ℕ) : weight (J + 1) J * weight J (J + 1) * ((J : ℂ) + 2) =
     ((J : ℂ) + 1)⁻¹ := by
-  have h1 : ((J : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero J
   have h2 : ((J : ℂ) + 2) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (J + 1)
-  simp only [weight, show J ≠ J + 1 + 1 by omega, ite_true, ite_false, one_mul]
-  field_simp
+  simp only [weight, show J ≠ J + 1 + 1 by omega, ite_true, ite_false, pairWeight_mul_self]
+  rw [mul_inv, mul_assoc, inv_mul_cancel₀ h2, mul_one]
 
 theorem weight_pred_mul {J : ℕ} (hJ : J ≠ 0) :
     weight (J - 1) J * weight J (J - 1) * (J : ℂ) = ((J : ℂ) + 1)⁻¹ := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hJ
   have h1 : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  have h2 : ((n : ℂ) + 2) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
   simp only [Nat.succ_sub_one, weight, ite_true, show n ≠ n + 1 + 1 by omega, ite_false,
-    mul_one, Nat.cast_succ]
+    pairWeight_mul_self, Nat.cast_succ]
   rw [show (n : ℂ) + 1 + 1 = (n : ℂ) + 2 by ring, mul_inv, mul_comm ((n : ℂ) + 1)⁻¹,
     mul_assoc, inv_mul_cancel₀ h1, mul_one]
 
@@ -392,7 +407,7 @@ variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} (hD : ∀
 
 variable (D) in
 /-- **The normalized coupling of the untruncated `SU(2)` link**: the Clebsch–Gordan coupling
-with the weight `1 / ((J + 1)(J + 2))` on the left factor from `J` to `J + 1`. -/
+with the weight `1 / √((J + 1)(J + 2))` on the left factors between `J` and `J ± 1`. -/
 def normCoupling : RepBasis.Coupling (d := fun k ↦ Fin (k + 1)) (irrep D) D :=
   (coupling D hD).restrict (fun _ _ ↦ True) weight
 
