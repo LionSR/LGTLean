@@ -423,7 +423,15 @@ Stage 4, started:
 - [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
   act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
   `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)
-- [ ] Theorem 2 (pure gauge) and Theorem 3 (matter and gauge)
+- [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`
+  (`LGT.MPS.exists_unitary_projectiveRepresentation_of_gauge_invariant`, `thm:OnlyFieldGaugeGroup`
+  and `thm:InvFieldTensor` for a normal tensor; scope restriction, note
+  `kmzc17_gauge_symmetry_normal.tex`; the proof avoids the false `thm:GlobalSymmUnitary`)
+- [x] Theorem 3 (matter and gauge), `States/MatterGaugeSymmetry.lean`
+  (`LGT.MPS.exists_unitary_projectiveRepresentation_of_matter_gauge_invariant`,
+  `thm:VirtualGroupTrans` with the source's hypotheses: `X`, `Y` unitary projective
+  representations with multipliers `γ_R` and `γ_L⁻¹`)
+- [ ] Theorem 2 for a canonical form with several blocks; Propositions 2–4 and 7–10
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss

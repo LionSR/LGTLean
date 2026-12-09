@@ -92,8 +92,10 @@ import LGTLean.Rep.Intertwiner
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
+import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PureGaugeSymmetry
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
 import LGTLean.TauCeti.Data.Nat.Choose.Basic
 import LGTLean.TauCeti.Data.Nat.Choose.Sum
