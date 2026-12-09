@@ -121,6 +121,26 @@ theorem IsLinkOp.mul_prod [DecidableEq ι] {P : ι → S} {ℓ : ι} {w : S} (h 
     · rw [ite_eq_right hx, add_zero, ← mul_assoc, ((h.commute x hx).eq).symm, mul_assoc, ih,
         mul_smul_comm, ← mul_assoc]
 
+omit [Algebra ℂ S] in
+/-- An operator on a link commutes with a product of operators `P` of other links. -/
+theorem IsLinkOp.commute_prod {P : ι → S} {ℓ : ι} {w : S} (h : IsLinkOp P ℓ w) {l : List ι}
+    (hl : ℓ ∉ l) : Commute w (l.map P).prod :=
+  Commute.list_prod_right _ _ fun x hx ↦ by
+    obtain ⟨ℓ', hℓ', rfl⟩ := List.mem_map.mp hx
+    exact (h.commute ℓ' fun e ↦ hl (e ▸ hℓ')).symm
+
+omit [Algebra ℂ S] in
+/-- An operator on a link anticommutes with a product of operators `P` in which its own link
+occurs once. -/
+theorem IsLinkOp.mul_prod_eq_neg {P : ι → S} {ℓ : ι} {w : S} (h : IsLinkOp P ℓ w)
+    {l₁ l₂ : List ι} (h₁ : ℓ ∉ l₁) (h₂ : ℓ ∉ l₂) :
+    w * ((l₁ ++ ℓ :: l₂).map P).prod = -(((l₁ ++ ℓ :: l₂).map P).prod * w) := by
+  have hw : w * P ℓ = -(P ℓ * w) := by rw [h.anticomm, neg_neg]
+  simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons]
+  rw [← mul_assoc, (h.commute_prod h₁).eq, mul_assoc, ← mul_assoc w, hw, neg_mul, mul_assoc,
+    (h.commute_prod h₂).eq]
+  noncomm_ring
+
 /-- Two factors that move through `ξ` with signs `t₁` and `t₂` move through it as their product
 with the sign `t₁ t₂`. -/
 theorem mul_mul_eq_smul {Y₁ Y₂ ξ : S} {t₁ t₂ : ℂ} (h₁ : Y₁ * ξ = t₁ • (ξ * Y₁))

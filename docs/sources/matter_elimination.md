@@ -107,6 +107,8 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
 3. A: `VUV`, `ctrans`, invariance of f f†. Proved; algebraic.
 4. A: `Urtrans` with `sgnfactors`. Sketched (A:550-551); algebraic.
 5. A: H̃ terms, `HBtr`, `mestr`. Sketched or asserted; ξ_p and ξ_M are defined only by figures.
+   Formalized from `Urtrans` on each link (`plaquette_transform`, `meson_transform`); the derived
+   ξ_p and ξ_M are the links marked in Fig. 2d, 2e (U_L carries no mark in 2e).
 6. A: Gauss-law invariance and `statphys`. Short proof; algebraic.
 7. A: local spin representation removing c (A:624-642). Computed; algebraic.
 8. A: W isometry and W†H'W=H (A:437-443). Loop-counting argument; matrix elements asserted; combinatorial.
