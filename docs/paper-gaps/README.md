@@ -62,6 +62,11 @@ Notes:
   `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and the odd orders
   of the loop method vanish exactly; the perturbative claims and the
   quantum-rotor approximation are not.
+- `kmzc17_gauge_symmetry_normal.tex` (scope restriction, open): Theorem
+  `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
+  are formalized for a normal tensor, the canonical form with one block, by a
+  proof that avoids `thm:GlobalSymmUnitary`; Theorem `thm:VirtualGroupTrans`
+  is formalized without restriction.
 - `kmzc17_global_symmetry_q_blocks.tex` (false source, open): Corollary
   `thm:GlobalSymmUnitary` of arXiv:1708.00362 claims the permutation does not
   permute the `q` blocks; `A = [1] ⊕ [-1]` with `Θ = -1` is a counterexample
