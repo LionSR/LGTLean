@@ -437,6 +437,22 @@ Stage 4, started:
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
   law `eq:GaussLaw2`
 
+Stage 5:
+
+- [x] strong coupling on any finite lattice: the gauge-invariant spectrum of `κ Σ_e (1 − X_e)`
+  is `2κ|c|` over closed fluxes `c`, the vacuum is unique, Wilson loops give flux tubes of
+  energy `2κ·length`; on the `L × L` torus the gap is `8κ` for `L ≥ 4`
+  (`Examples/Z2Square/StrongCoupling.lean`)
+- [x] the toric-code limit on the torus: the ground space is the plaquette-fixed space, the
+  spectrum is `−βL² + 4βj`, the gap `4β` is attained, and the gauge average of `|1⟩` is
+  `Z2GaugeHiggs.toricCode`, the bond-dimension-2 PEPS (`Examples/Z2Square/ToricCode.lean`)
+- [x] Wegner duality with the transverse-field Ising model on the plaquettes, for any lattice
+  with plaquettes; an isomorphism onto the gauge-invariant subspace on the open rectangle
+  (`Examples/Z2Square/Duality.lean`, `Gauge/Lattices/SquareRectangle.lean`; not in the
+  sources; scope note `z2_square_scope.tex`)
+- [ ] the four-fold ground-space degeneracy of the toric code and the duality on the torus (both
+  need the `ℤ₂` homology of the torus), and the identification with TNLean's toric code
+
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
 - [x] `Examples/Z2Square.lean`, `Examples/D3.lean`, `Examples/U1Square.lean`,

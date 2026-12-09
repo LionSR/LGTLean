@@ -21,6 +21,9 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.Duality
+import LGTLean.Examples.Z2Square.StrongCoupling
+import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
@@ -30,6 +33,7 @@ import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
