@@ -1,0 +1,110 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Local Symmetry of a Gauge Field Matrix Product Vector: Normal Tensors Only}
+\author{}
+\date{2026-12-09}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
+\texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
+
+Definition \texttt{def:BBSymm} (lines 644--653): with $\mathcal R$ and
+$\mathcal L$ projective representations of $G$ on $\mathcal H_B$ with
+multipliers $\gamma$ and $\gamma^{-1}$, the matrix product vector
+$\lvert\psi_B^N\rangle$ has a local symmetry if
+$\mathcal R(g)^{[K]}\otimes\mathcal L(g)^{[K+1]}\lvert\psi^N_B\rangle
+=\lvert\psi^N_B\rangle$ for all $N$, all neighbouring sites $K,K+1$ and all
+$g$.
+
+Lemma \texttt{thm:InvFieldTensor} (line 1665, proof at lines 1696--1834)
+treats single unitaries $\mathcal R,\mathcal L$, and Theorem
+\texttt{thm:OnlyFieldGaugeGroup} (line 848, proof at lines 1838--1892)
+representations: for $B$ in canonical form II,
+$B^i=\bigoplus_{j}\bigoplus_q\mu_{j,q}B^i_j$, the local symmetry gives
+\[
+  \sum_{i'}\mathcal R(g)_{ii'}B^{i'}=B^iX(g),\qquad
+  \sum_{i'}\mathcal L(g)_{ii'}B^{i'}=X(g)^{-1}B^i
+\]
+with $X(g)=\bigoplus_j\bigoplus_qX_j(g)$ a projective representation with
+multiplier $\gamma$.
+
+\section{Restriction}
+
+The formalized statement assumes that $B$ is normal, that is, the words of
+some length $N+1$ in the matrices of $B$ span all matrices. This is the
+canonical form with a single block, $B=\mu B_1$ with $\mu\neq 0$; the weight
+cancels from the statement. The source's theorem for several blocks is not
+formalized. Within the normal case the formal hypotheses are weaker than the
+source's: invariance is required only on the chain of $N+3$ sites with
+$\mathcal R$ on the first site and $\mathcal L$ on the second; the
+multiplier of $\mathcal L$ and unitarity are not used for the transformation
+law; unitarity of $X(g)$ uses unitarity of $\mathcal R(g)$ and
+$\sum_i B^{i\dagger}B^i=c\,\mathbb 1$ with $c\neq 0$, the trace preservation
+of canonical form II.
+
+\section{Proof in the normal case}
+
+The trace pairing against the words of length $N+1$ turns the invariance into
+$(\mathcal R\cdot B)^i(\mathcal L\cdot B)^k=B^iB^k$ for all $i,k$
+(\texttt{eq:RLB}). Choose coefficients with $\sum_\sigma c_\sigma
+B^{\sigma_0}\cdots B^{\sigma_N}=\mathbb 1$ and put
+\[
+  X=\sum_\sigma c_\sigma B^{\sigma_0}\cdots B^{\sigma_{N-1}}
+    (\mathcal R\cdot B)^{\sigma_N},\qquad
+  C=\sum_\sigma c_\sigma(\mathcal L\cdot B)^{\sigma_0}B^{\sigma_1}\cdots
+    B^{\sigma_N}.
+\]
+Then $(\mathcal R\cdot B)^iC=B^i$, $X(\mathcal L\cdot B)^k=B^k$ and
+$XC=\mathbb 1$, so $C=X^{-1}$, $\mathcal R\cdot B=BX$ and
+$\mathcal L\cdot B=X^{-1}B$. Uniqueness of $X$ (cancellation of $B$ on the
+left) gives $X(g)X(h)=\gamma(g,h)X(gh)$, as at lines 1859--1891.
+
+This route does not pass through the global symmetry of the reversed pair
+(\texttt{eq:LRB}) and Corollary \texttt{thm:GlobalSymmUnitary}, which the
+source's proof of the lemma uses and which is false as printed
+(\texttt{kmzc17\_global\_symmetry\_q\_blocks.tex}). For a normal tensor the
+permutation and the phase of that corollary do not arise.
+
+\section{Theorem 3}
+
+Theorem \texttt{thm:VirtualGroupTrans} (line 1121) assumes that $AB$ and
+$BA$ are normal tensors in canonical form II; its formalization
+(\texttt{LGT.MPS.exists\_unitary\_projectiveRepresentation\_of\_matter\_gauge\_invariant})
+has no hypothesis beyond the source's and is not restricted. It applies the
+two-site splitting above to the tensors $AB$ and $BA$, as the source's proof
+applies Theorem \texttt{thm:OnlyFieldGaugeGroup} to them (lines 2151--2225),
+and needs only that normal case.
+
+\section{Elimination plan}
+
+For $B=\bigoplus_{j,q}\mu_{j,q}B_j$ with several blocks: apply Theorem 1 in
+canonical form (\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant}) to
+the tensor $BB$, whose basis of normal tensors is $\{B_jB_j\}$, to obtain
+$(\mathcal R\cdot B_j)^i(\mathcal L\cdot B_j)^k=B_j^iB_j^k$ for each $j$; then
+the normal case gives $X_j(g)$, and $X(g)=\bigoplus_j\bigoplus_qX_j(g)$. The
+missing steps are the presentation of $BB$ by a basis of normal tensors (it
+must be checked whether the blocked tensors $B_jB_j$ stay pairwise
+inequivalent up to a phase, and blocks merged where they do not), and the
+reduction of a general canonical form to TNLean's left-canonical
+presentation recorded in \texttt{kmzc17\_local\_symmetry\_normal.tex}.
+
+\section{Lean declarations}
+
+\texttt{LGT.MPS.exists\_gl\_of\_pair\_invariant} (the lemma),
+\texttt{LGT.MPS.exists\_projective\_of\_gauge\_invariant} and
+\texttt{LGT.MPS.exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
+(the theorem), in \texttt{LGTLean/States/PureGaugeSymmetry.lean}.
+
+\end{document}
