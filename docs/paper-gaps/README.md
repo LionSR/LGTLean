@@ -71,3 +71,9 @@ Notes:
   `thm:GlobalSymmUnitary` of arXiv:1708.00362 claims the permutation does not
   permute the `q` blocks; `A = [1] ⊕ [-1]` with `Θ = -1` is a counterexample
   (`LGT.MPS.GlobalSymmCounterexample`).
+- `z2_square_scope.tex` (scope restriction, open): the strong-coupling
+  statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
+  finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
+  toric-code limit (arXiv:1407.1025, lines 249–283) on the torus without the
+  ground-space degeneracy; Wegner's duality, not in the sources, under two
+  hypotheses on the plaquettes that hold on the open rectangle.
