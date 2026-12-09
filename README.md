@@ -71,6 +71,7 @@ sources are in `docs/sources/`.
 | `ℤ₂` gauge–Higgs model on any finite graph: the CNOT circuit turns the Gauss law into `σ^x_v = 1`; the gauged product state is `|+⟩^{⊗V} ⊗` the toric code; the filtered states | `LGT.Z2GaugeHiggs.gaussLaw_iff`, `cnot_gaugeAverage_vacuum`, `cnot_filtered` | arXiv:1407.1025, lines 249–265 |
 | Gauge transformations at one matter site fix a matter–gauge matrix product state; the virtual Gauss law gives the lattice Gauss law | `LGT.MPS.trace_triple_invariant`, `trace_triple_gaussLaw` | arXiv:1708.00362, Definition 4, `eq:GaussLaw2` |
 | Examples of arXiv:1708.00362: the `D₁₀` local symmetry without a global one, the Clebsch–Gordan tensor (symmetric, injective, orthonormal), the `SU(2)` Gauss law | `LGT.D10.physical_A`, `not_global_A`, `not_symmetric_B`; `LGT.ClebschGordan.physical`, `span_eq_top`; `LGT.SU2Gauss.gaussLaw` | arXiv:1708.00362, lines 2339–2693 |
+| Gauge-invariant PEPS in the representation basis: the link tensor `eqBten2`, and the Clebsch–Gordan vertex tensor `CGtensor` for any intertwiners and weights, on any lattice | `LGT.PEPS.RepBasis.gpeps_invariant`, `gpeps_cg_invariant` | arXiv:1511.08426, `eqsym1`, `eqBten2`, `CGtensor`, Appendix A |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
 plan and what comes next are in [`docs/plan.md`](docs/plan.md).

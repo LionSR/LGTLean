@@ -4,6 +4,7 @@ import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.U1

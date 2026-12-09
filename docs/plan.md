@@ -515,9 +515,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
   and for finite groups the vertex tensors of `eqsym1` as group averages
   (`Examples/PEPS/RepresentationBasis.lean`)
-- [ ] the explicit Clebsch–Gordan vertex tensor `CGtensor` of 1511.08426 (needs Clebsch–Gordan
-  coefficients of `SU(2)`), and the converse (necessity) of 2410.18947, which needs injective
-  regions
+- [x] the Clebsch–Gordan vertex tensor `CGtensor` of 1511.08426 on any lattice, for any
+  intertwiners in place of the Clebsch–Gordan coefficients and any weights `α` of the sectors,
+  satisfies `eqsym1` and gives a gauge-invariant state
+  (`Examples/PEPS/ClebschGordanVertex.lean`, `LGT.PEPS.RepBasis.gpeps_cg_invariant`)
+- [ ] that the `SU(2)` Clebsch–Gordan coefficients of `LGTLean/TauCeti/` are intertwiners for
+  the Wigner matrices (needs the Wigner matrices), and the converse (necessity) of 2410.18947,
+  which needs injective regions
 
 Notes for whoever continues:
 

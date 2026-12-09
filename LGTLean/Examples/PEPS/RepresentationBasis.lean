@@ -22,8 +22,8 @@ sector, the representation basis, transformed by `D(g⁻¹)ᵀ` on `m` at the so
   state.
 * For a finite group, averaging any tensor over the group gives a vertex tensor satisfying
   `eqsym1`, and a tensor satisfying `eqsym1` is its own average: these are all the vertex
-  tensors. The Clebsch–Gordan tensor of the source (`CGtensor`) is one of them; its form is not
-  formalized.
+  tensors. The Clebsch–Gordan tensor of the source (`CGtensor`) is one of them, for any
+  intertwiners and weights (`LGTLean/Examples/PEPS/ClebschGordanVertex.lean`).
 
 The physical link space is here the span of all pairs `|m n⟩`; the link tensor vanishes on pairs
 in different sectors, so the state lies in the representation basis.
