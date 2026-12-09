@@ -475,6 +475,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   site `Realization/SU2Fermion.lean` and the `SU(2)` chain of 1505.04441
   (`Models/SU2Chain/Defs.lean`); the fermion elimination of 1805.05347
   (`Reduction/FermionElimination/`, `Gauge/CentralParity.lean`)
+- [x] the transformed plaquette `HBtr` and horizontal meson `mestr` of 1805.05347
+  (`Reduction/FermionElimination/Plaquette.lean`, `Meson.lean`), from `Urtrans` on each link
+  (`SignFactor.lean`, tied to the vertex conjugation by `conj_link_eq_urtrans`); the sign
+  factors `ξ_p` and `ξ_𝓜` match Fig. 2d, 2e
+- [ ] the global `𝒰` of 1805.05347 assembled from the vertex conjugations; vertical mesons and
+  general Wilson loops
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
