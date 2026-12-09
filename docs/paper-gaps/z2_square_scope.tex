@@ -1,0 +1,85 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The $\mathbb{Z}_2$ Gauge Theory in Two Space Dimensions: Scope}
+\author{}
+\date{2026-12-09}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1157: in the strong-coupling limit the vacuum carries no electric
+field (lines 1093--1097), exciting a link with $U$ raises the energy by the
+Casimir $C_2(r)$ (lines 1103--1124), and the gauge-invariant states between
+two charges are flux lines, of minimal energy along the direct line (lines
+1131--1157). The statements are made for a general gauge group ($cQED$,
+$SU(2)$) on the infinite lattice.
+
+Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025, file
+\texttt{gauge\_manualbib.tex}, lines 249--283: for $\mathsf G=\mathbb{Z}_2$ in
+$2+1$ dimensions the gauged state at zero coupling is the toric-code ground
+state $\Psi_{\mathrm{TC}}$, a projected entangled pair state of bond
+dimension two.
+
+Wegner's duality between the $\mathbb{Z}_2$ gauge theory in $2+1$ dimensions
+and the transverse-field Ising model is not stated in these sources;
+arXiv:1503.02312v2, lines 1043--1054, mentions only the self-duality of the
+$\mathbb{Z}_N$ theory in $3+1$ dimensions. The classical references are
+F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
+(1979) 659.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The strong-coupling statements are formalized for the group
+  $\mathbb{Z}_2$ only, on finite lattices: the gauge-invariant spectrum of
+  $\kappa\sum_e(1-X_e)$ is $\{2\kappa|c|\}$ over the closed fluxes $c$, the
+  vacuum is the unique ground state, and a Wilson loop that follows no link
+  twice creates a gauge-invariant state of energy $2\kappa$ times its length.
+\item The gap $8\kappa$ is proved on the $L\times L$ square torus for
+  $L\ge4$. For $L\le3$ a flux line winding around the torus has fewer than
+  four links, and the gap is smaller.
+\item The toric-code limit is described on the torus: the ground space is
+  the common fixed space of the plaquette operators, the spectrum is
+  $-\beta L^2+4\beta j$, the gap $4\beta$ is attained by a gauge-invariant
+  state, and the gauge average of the trivial configuration is
+  $\Psi_{\mathrm{TC}}$. The four-fold degeneracy of the gauge-invariant
+  ground space on the torus is not proved.
+\item The duality is proved for any finite lattice with a family of
+  plaquettes under two hypotheses: every configuration of plaquette fluxes
+  occurs, and every configuration with trivial fluxes is a pure gauge. Both
+  are proved for the open square lattice of a rectangle, whose dual is the
+  Ising model on the plaquettes with a field on each boundary plaquette. On
+  the torus neither hypothesis holds, and the sector-by-sector duality there
+  is not formalized.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.Z2.exists\_physical\_eigenvector\_iff},
+\texttt{LGT.Z2.electricHamiltonian\_eq\_zero\_iff},
+\texttt{LGT.Z2.electricHamiltonian\_wilsonLoop\_vacuum} and
+\texttt{LGT.Z2.strongCoupling\_gap} (in
+\texttt{LGTLean/Examples/Z2Square/StrongCoupling.lean});
+\texttt{LGT.Z2.toricCode\_ground\_iff}, \texttt{LGT.Z2.toricCode\_eigenvalue},
+\texttt{LGT.Z2.toricCode\_firstExcited} and
+\texttt{LGT.Z2.configBasis\_repr\_gaugeSum\_one} (in
+\texttt{ToricCode.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_dualityMap},
+\texttt{LGT.Z2.range\_dualityMap} and
+\texttt{LGT.Z2.rectangle\_exists\_physical\_eigenvector\_iff} (in
+\texttt{Duality.lean}). Elimination: the strong-coupling statements for a
+general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
+\texttt{LGTLean/Gauge/StringEnergy.lean}; the ground-space degeneracy and the
+duality on the torus need the homology of the torus with $\mathbb{Z}_2$
+coefficients, which is not formalized.
+
+\end{document}
