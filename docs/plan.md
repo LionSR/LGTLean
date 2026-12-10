@@ -450,6 +450,13 @@ Stage 5:
   with plaquettes; an isomorphism onto the gauge-invariant subspace on the open rectangle
   (`Examples/Z2Square/Duality.lean`, `Gauge/Lattices/SquareRectangle.lean`; not in the
   sources; scope note `z2_square_scope.tex`)
+- [x] the strong-coupling gap of compact QED: divergence-free integer fluxes have
+  `Σ l² ≥ Σ |l| ≥ |support|` and contain a cycle (`Gauge/DivergenceFree.lean`); a nonempty
+  bridgeless set of links of the `L × L` torus has at least four links for `L ≥ 4`
+  (`Gauge/Lattices/SquareTorusBridgeless.lean`, shared with `ℤ₂`); without charges the energies
+  of `H_E` are `g²/2 Σ_e l_e²`, the vacuum is the unique ground state, and on the torus the gap
+  is exactly `2g²`, attained by the plaquette (`Examples/StrongCouplingU1Gap.lean`; scope note
+  `zcr16_u1_strong_coupling_gap.tex`)
 - [ ] the four-fold ground-space degeneracy of the toric code and the duality on the torus (both
   need the `ℤ₂` homology of the torus), and the identification with TNLean's toric code
 

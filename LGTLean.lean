@@ -17,6 +17,7 @@ import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StrongCouplingU1
+import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
@@ -28,6 +29,7 @@ import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.JordanWigner
@@ -35,6 +37,7 @@ import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareTorus
+import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.StringEnergy
