@@ -35,11 +35,14 @@ Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and line
 ## Main definitions
 
 * `LGT.RepBasis.electric` — a function of the representation on a link.
+* `LGT.RepBasis.blockProj` — the projection onto one block.
 * `LGT.SU2Lattice.RepBasis.system`, `LGT.SU2Lattice.RepBasis.hamiltonian`.
 
 ## Main results
 
 * `LGT.RepBasis.electric_mem_invariants` — electric terms are invariant.
+* `LGT.RepBasis.electric_mul_blockOp_mul_blockProj` — a function of the representation after a
+  block operator that sends one block into one other block.
 * `LGT.SU2Lattice.RepBasis.jwAnnihilation_jwCreation` — the global fermions.
 * `LGT.SU2Lattice.RepBasis.commute_gauge_hamiltonian` — **gauge invariance**.
 -/
@@ -65,6 +68,69 @@ omit [DecidableEq ι] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 @[simp]
 theorem electric_apply (f : ι → ℂ) (Ψ : Space d) (J : ι) : electric f Ψ J = f J • Ψ J := by
   simp [electric]
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+theorem electric_single (f : ι → ℂ) (J : ι) (X : Matrix (d J) (d J) ℂ) :
+    electric f (DFinsupp.single J X) = DFinsupp.single J (f J • X) := by
+  simp [electric, DFinsupp.mapRange_single]
+
+omit [DecidableEq ι] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+theorem electric_mul_electric (f f' : ι → ℂ) :
+    electric (d := d) f * electric f' = electric (f * f') := by
+  refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
+  simp [smul_smul]
+
+omit [DecidableEq ι] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- Two functions of the representation commute. -/
+theorem commute_electric (f f' : ι → ℂ) : Commute (electric (d := d) f) (electric f') := by
+  rw [Commute, SemiconjBy, electric_mul_electric, electric_mul_electric, mul_comm]
+
+variable (d) in
+/-- The projection onto the block `J₀`, the function of the representation equal to `1` on `J₀`
+and `0` elsewhere. For the trivial representation `J₀` it projects onto the link without flux,
+the state `|0⟩` of arXiv:1503.02312v2, lines 1095–1104. -/
+def blockProj (J₀ : ι) : Module.End ℂ (Space d) :=
+  electric fun J ↦ if J = J₀ then 1 else 0
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+theorem blockProj_single (J₀ J : ι) (X : Matrix (d J) (d J) ℂ) :
+    blockProj d J₀ (DFinsupp.single J X) = if J = J₀ then DFinsupp.single J X else 0 := by
+  rw [blockProj, electric_single]
+  split_ifs <;> simp
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- A function of the representation that vanishes on `J₀` annihilates the block `J₀`. -/
+theorem electric_mul_blockProj {f : ι → ℂ} {J₀ : ι} (hf : f J₀ = 0) :
+    electric f * blockProj d J₀ = 0 := by
+  rw [blockProj, electric_mul_electric]
+  refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
+  by_cases hJ : J = J₀
+  · subst hJ
+    simp [hf]
+  · simp [hJ]
+
+omit [∀ J, DecidableEq (d J)] in
+/-- **A function of the representation after a block operator on one block.** If the block
+operator couples the block `J₀` only to the block `K₀`, then `f(J) A P_{J₀} = f(K₀) A P_{J₀}`:
+the states of the block `J₀` are sent into the block `K₀`, where `f(J)` is the scalar `f(K₀)`.
+This is `L² U |0⟩ = C₂ U |0⟩` of arXiv:1503.02312v2, lines 1106–1127, for `J₀` trivial. -/
+theorem electric_mul_blockOp_mul_blockProj (f : ι → ℂ) (nbr : ι → Finset ι)
+    (a : ∀ J K, Matrix (d K) (d J) ℂ) (b : ∀ J K, Matrix (d J) (d K) ℂ) {J₀ K₀ : ι}
+    (ha : ∀ K ∈ nbr J₀, K ≠ K₀ → a J₀ K = 0) :
+    electric f * blockOp nbr a b * blockProj d J₀ =
+      f K₀ • (blockOp nbr a b * blockProj d J₀) := by
+  refine ext_single fun J X K ↦ ?_
+  simp only [Module.End.mul_apply, LinearMap.smul_apply, DFinsupp.smul_apply, electric_apply,
+    blockProj_single]
+  by_cases hJ : J = J₀
+  · subst hJ
+    simp only [ite_true, blockOp_single_apply]
+    by_cases hK : K = K₀
+    · rw [hK]
+    · by_cases hmem : K ∈ nbr J
+      · simp [hmem, ha K hmem hK]
+      · simp [hmem]
+  · simp [hJ]
 
 variable {D : ∀ J, G →* Matrix (d J) (d J) ℂ} {n : Type*} [Fintype n] [DecidableEq n]
   {Dj : G →* Matrix n n ℂ}

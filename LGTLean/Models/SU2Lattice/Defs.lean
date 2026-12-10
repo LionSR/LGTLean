@@ -64,6 +64,33 @@ theorem siteNumber_eq : siteNumber = ∑ a, SU2Fermion.number a := by
     simp [siteNumber, SU2Fermion.number, SU2Half.ε, Fin.sum_univ_two, Matrix.mulVec, dotProduct]
   ring
 
+/-- Creating a fermion raises the fermion number by one. -/
+theorem siteNumber_mul_cdag (a : Fin 2) :
+    siteNumber * SU2Fermion.cdag a = SU2Fermion.cdag a * (siteNumber + 1) := by
+  refine LinearMap.ext fun p ↦ ?_
+  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, siteNumber,
+    SU2Fermion.cdag, LinearMap.coe_mk, AddHom.coe_mk]
+  ext <;> simp [Matrix.mulVec, dotProduct]
+  ring
+
+/-- Annihilating a fermion lowers the fermion number by one. -/
+theorem siteNumber_mul_c (a : Fin 2) :
+    siteNumber * SU2Fermion.c a = SU2Fermion.c a * (siteNumber - 1) := by
+  refine LinearMap.ext fun p ↦ ?_
+  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, siteNumber,
+    SU2Fermion.c, LinearMap.coe_mk, AddHom.coe_mk]
+  ext
+  · simp
+  · simp only [Pi.smul_apply, smul_eq_mul, Prod.snd_sub, mul_eq_mul_right_iff]
+    exact Or.inl (by ring)
+  · simp
+
+/-- The fermion number commutes with the parity. -/
+theorem commute_siteNumber_parity : Commute siteNumber SU2Fermion.parity := by
+  refine LinearMap.ext fun p ↦ ?_
+  simp only [Module.End.mul_apply, siteNumber, SU2Fermion.parity, LinearMap.coe_mk,
+    AddHom.coe_mk]
+
 theorem siteNumber_mem_invariants : siteNumber ∈ (SU2Fermion.matter D).invariants := by
   refine (Matter.mem_invariants_iff _).mpr fun g ↦ ?_
   refine LinearMap.ext fun p ↦ ?_

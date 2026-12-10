@@ -38,6 +38,7 @@ QICLean (under `QICLean/Representation/`); it stays here while its interface is 
 * `LGT.SU2Irreps.eq_sum_mono` — a homogeneous polynomial in the monomial basis.
 * `LGT.SU2Irreps.mat_comp` — matrices of composed maps multiply.
 * `LGT.SU2Irreps.rep_mul`, `LGT.SU2Irreps.rep_one` — `rep k` is multiplicative.
+* `LGT.SU2Irreps.rep_zero` — the representation of spin `0` is trivial.
 -/
 
 open MvPolynomial
@@ -196,6 +197,12 @@ theorem rep_mul (k : ℕ) (M N : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem rep_one (k : ℕ) : rep k 1 = 1 := by
   rw [rep, Matrix.transpose_one, subst_one]
   exact mat_id k
+
+/-- The representation of spin `0` is trivial. -/
+theorem rep_zero (M : Matrix (Fin 2) (Fin 2) ℂ) : rep 0 M = 1 := by
+  ext i j
+  fin_cases i; fin_cases j
+  simp [rep, mat_apply, mono, expo]
 
 /-! ### Maps preserving every degree -/
 

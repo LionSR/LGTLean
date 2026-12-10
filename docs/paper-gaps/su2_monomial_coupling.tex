@@ -85,6 +85,15 @@ fixes the ratios of the weights, hence the square roots. With invertibility
 it gives the unitarity relation
 $\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$ of the untruncated link.
 
+Proved independently of both differences: the link variable and its reverse
+send the singlet block $k=0$ into the block $k=1$ only
+(\texttt{normCoupling\_}$\varphi$\texttt{\_zero\_zero}), so the electric energy of
+$U_{mm'}|0\rangle$ is that of spin $\tfrac12$, and the strong-coupling flux
+tube and excited loop of arXiv:1503.02312v2, lines 1086--1157, have the
+energies of the source (\texttt{LGTLean/Models/SU2Lattice/FluxTube.lean}).
+These statements use only which blocks are coupled, which neither the basis
+nor the scalars change.
+
 Not formalized:
 \begin{enumerate}
   \item that the Fischer inner product is invariant under $SU(2)$, the

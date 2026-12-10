@@ -40,7 +40,7 @@ namespace LGT
 namespace SU2Chain
 
 open Schwinger (chain)
-open SU2Lattice (siteNumber)
+open SU2Lattice (siteNumber siteNumber_mul_cdag siteNumber_mul_c commute_siteNumber_parity)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {L : ℕ}
@@ -105,30 +105,6 @@ theorem casimir_mul_noFlux (g2 : ℂ) : (g2 / 2) • SU2Half.casimirL * noFlux =
 theorem commute_casimir_noFlux (g2 : ℂ) : Commute ((g2 / 2) • SU2Half.casimirL) noFlux := by
   refine LinearMap.ext fun p ↦ ?_
   simp [SU2Half.casimirL_apply, noFlux]
-
-theorem siteNumber_mul_cdag (a : Fin 2) :
-    siteNumber * SU2Fermion.cdag a = SU2Fermion.cdag a * (siteNumber + 1) := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, siteNumber,
-    SU2Fermion.cdag, LinearMap.coe_mk, AddHom.coe_mk]
-  ext <;> simp [Matrix.mulVec, dotProduct]
-  ring
-
-theorem siteNumber_mul_c (a : Fin 2) :
-    siteNumber * SU2Fermion.c a = SU2Fermion.c a * (siteNumber - 1) := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, siteNumber,
-    SU2Fermion.c, LinearMap.coe_mk, AddHom.coe_mk]
-  ext
-  · simp
-  · simp only [Pi.smul_apply, smul_eq_mul, Prod.snd_sub, mul_eq_mul_right_iff]
-    exact Or.inl (by ring)
-  · simp
-
-theorem commute_siteNumber_parity : Commute siteNumber SU2Fermion.parity := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, siteNumber, SU2Fermion.parity, LinearMap.coe_mk,
-    AddHom.coe_mk]
 
 /-- **The energy of the string.** For an odd site `n` and an odd length `l`, the string state
 `S_{nl} |φ_SC⟩` is an eigenvector of the electric and mass terms with energy

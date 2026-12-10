@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.JordanWigner
 
 /-!
@@ -40,6 +41,10 @@ have an excess of energy of `2m` … plus a flux energy proportional to the stri
 * `LGT.GaugeSystem.electric_mul_fermionHopping_mul_proj` — the electric term along the string
   operator.
 * `LGT.GaugeSystem.strongCoupling_fermionHopping` — the energy of the string state.
+* `LGT.GaugeSystem.electric_mul_wilsonLine_mul_proj_of_card`,
+  `LGT.GaugeSystem.electric_wilsonLine_of_card`, `LGT.GaugeSystem.electric_wilsonLoop_of_card` —
+  the electric term along a Wilson line or loop that follows no link twice, in either direction,
+  when the reverse link variable also raises the flux-free state to energy `c`.
 -/
 
 open Matrix
@@ -272,6 +277,30 @@ theorem fluxFree_insert {e : E} {s : Finset E} (he : e ∉ s) :
     S.fluxFree P₀ (insert e s) = S.linkEmb e (P₀ e) * S.fluxFree P₀ s :=
   Finset.noncommProd_insert_of_notMem _ _ _ _ he
 
+omit [DecidableEq E] in
+/-- **One link of a string**: if an operator `u` of the link `e` satisfies `C u P₀ = c u P₀`
+and `C P₀ = 0`, then `H_E u P₀ = u H_E P₀ + c u P₀`, the operators acting on the link `e`. -/
+theorem electric_mul_linkEmb_mul_proj (hCP₀ : ∀ e, C e * P₀ e = 0) (e : E) {u : AL e}
+    (hu : C e * u * P₀ e = c • (u * P₀ e)) :
+    S.electric C * S.linkEmb e u * S.linkEmb e (P₀ e) =
+      S.linkEmb e u * S.electric C * S.linkEmb e (P₀ e) +
+        c • (S.linkEmb e u * S.linkEmb e (P₀ e)) := by
+  classical
+  have hsplit : S.electric C = S.linkEmb e (C e) + ∑ e' ∈ Finset.univ.erase e,
+      S.linkEmb e' (C e') := by
+    rw [electric, ← Finset.add_sum_erase _ _ (Finset.mem_univ e)]
+  have hrest : (∑ e' ∈ Finset.univ.erase e, S.linkEmb e' (C e')) * S.linkEmb e u =
+      S.linkEmb e u * ∑ e' ∈ Finset.univ.erase e, S.linkEmb e' (C e') :=
+    (Commute.sum_left _ _ _ fun e' he' ↦ S.link_commute (Finset.ne_of_mem_erase he') _ _).eq
+  have hU : S.linkEmb e (C e) * S.linkEmb e u * S.linkEmb e (P₀ e) =
+      c • (S.linkEmb e u * S.linkEmb e (P₀ e)) := by
+    rw [← map_mul, ← map_mul, hu, map_smul, map_mul]
+  have hCP' : S.linkEmb e (C e) * S.linkEmb e (P₀ e) = 0 := by
+    rw [← map_mul, hCP₀, map_zero]
+  rw [hsplit, add_mul, add_mul, hU, hrest, mul_add, add_mul, mul_assoc (S.linkEmb e u)
+    (S.linkEmb e (C e)), hCP', mul_zero, zero_add, mul_assoc (S.linkEmb e u)]
+  abel
+
 /-- **The electric term along a string**: on a path following distinct links forwards,
 `H_E W(p)_{ij} Π = W(p)_{ij} H_E Π + c |p| W(p)_{ij} Π`, where `Π` projects every link of the
 path onto the flux-free state. -/
@@ -299,27 +328,61 @@ theorem electric_mul_wilsonLine_mul_proj
         S.linkEmb e (P₀ e) * S.fluxFree P₀ p.links :=
       (S.commute_linkEmb_fluxFree P₀ (P₀ e) he).symm.eq
     have hHU : S.electric C * S.U e i k * S.linkEmb e (P₀ e) =
-        S.U e i k * S.electric C * S.linkEmb e (P₀ e) + c • (S.U e i k * S.linkEmb e (P₀ e)) := by
-      have hsplit : S.electric C = S.linkEmb e (C e) + ∑ e' ∈ Finset.univ.erase e,
-          S.linkEmb e' (C e') := by
-        rw [electric, ← Finset.add_sum_erase _ _ (Finset.mem_univ e)]
-      have hrest : (∑ e' ∈ Finset.univ.erase e, S.linkEmb e' (C e')) * S.U e i k =
-          S.U e i k * ∑ e' ∈ Finset.univ.erase e, S.linkEmb e' (C e') :=
-        (Commute.sum_left _ _ _ fun e' he' ↦ S.link_commute (Finset.ne_of_mem_erase he') _ _).eq
-      have hU : S.linkEmb e (C e) * S.U e i k * S.linkEmb e (P₀ e) =
-          c • (S.U e i k * S.linkEmb e (P₀ e)) := by
-        simp only [GaugeSystem.U, AlgHom.mapMatrix_apply, Matrix.map_apply, ← map_mul, hCU,
-          map_smul]
-      have hCP' : S.linkEmb e (C e) * S.linkEmb e (P₀ e) = 0 := by
-        rw [← map_mul, hCP₀, map_zero]
-      rw [hsplit, add_mul, add_mul, hU, hrest, mul_add, add_mul, mul_assoc (S.U e i k)
-        (S.linkEmb e (C e)), hCP', mul_zero, zero_add, mul_assoc (S.U e i k)]
-      abel
+        S.U e i k * S.electric C * S.linkEmb e (P₀ e) + c • (S.U e i k * S.linkEmb e (P₀ e)) :=
+      S.electric_mul_linkEmb_mul_proj C P₀ c hCP₀ e (hCU e i k)
     rw [electric_step hHU hWP hQP (ih k j)]
     congr 2
     push_cast
     ring
   | _, _, .backward _ _, hp, _, _ => hp.elim
+
+/-- **The electric term along a Wilson line that follows no link twice**, in either direction:
+if also `C U'_{ab} P₀ = c U'_{ab} P₀` for the reverse link variable, then on a path whose links
+are distinct, `H_E W(p)_{ij} Π = W(p)_{ij} H_E Π + c |p| W(p)_{ij} Π`, where `Π` projects every
+link of the path onto the flux-free state. Source: arXiv:1503.02312v2, lines 1106–1157. -/
+theorem electric_mul_wilsonLine_mul_proj_of_card
+    (hCU : ∀ e a b, C e * (S.link e).U a b * P₀ e = c • ((S.link e).U a b * P₀ e))
+    (hCUrev : ∀ e a b, C e * (S.link e).Urev a b * P₀ e = c • ((S.link e).Urev a b * P₀ e))
+    (hCP₀ : ∀ e, C e * P₀ e = 0) :
+    ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.length → ∀ i j : n,
+      S.electric C * S.wilsonLine p i j * S.fluxFree P₀ p.links =
+        S.wilsonLine p i j * S.electric C * S.fluxFree P₀ p.links +
+          (c * p.length) • (S.wilsonLine p i j * S.fluxFree P₀ p.links)
+  | _, _, .nil _, _, i, j => by
+    simp only [wilsonLine_nil, one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
+      zero_smul, add_zero]
+    split_ifs <;> simp
+  | _, _, .forward e p, hp, i, j => by
+    obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
+    have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
+    simp only [wilsonLine_forward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+      S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have hHU : S.electric C * S.U e i k * S.linkEmb e (P₀ e) =
+        S.U e i k * S.electric C * S.linkEmb e (P₀ e) + c • (S.U e i k * S.linkEmb e (P₀ e)) :=
+      S.electric_mul_linkEmb_mul_proj C P₀ c hCP₀ e (hCU e i k)
+    rw [electric_step hHU (S.commute_linkEmb_wilsonLine (P₀ e) p he k j).symm.eq
+      (S.commute_linkEmb_fluxFree P₀ (P₀ e) he).symm.eq (ih k j)]
+    congr 2
+    push_cast
+    ring
+  | _, _, .backward e p, hp, i, j => by
+    obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
+    have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
+    simp only [wilsonLine_backward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+      S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have hHU : S.electric C * S.Urev e i k * S.linkEmb e (P₀ e) =
+        S.Urev e i k * S.electric C * S.linkEmb e (P₀ e) +
+          c • (S.Urev e i k * S.linkEmb e (P₀ e)) :=
+      S.electric_mul_linkEmb_mul_proj C P₀ c hCP₀ e (hCUrev e i k)
+    rw [electric_step hHU (S.commute_linkEmb_wilsonLine (P₀ e) p he k j).symm.eq
+      (S.commute_linkEmb_fluxFree P₀ (P₀ e) he).symm.eq (ih k j)]
+    congr 2
+    push_cast
+    ring
 
 section Hopping
 
@@ -428,6 +491,47 @@ theorem strongCoupling_fermionHopping (hNτ : ∀ v, Commute (N v) (τ v))
   abel
 
 end Vector
+
+section LoopVector
+
+variable {M : Type*} [AddCommGroup M] [Module 𝕜 M]
+  (S' : GaugeSystem Λ D AL AM (Module.End 𝕜 M)) [DecidableEq E] [Fintype E] (C P₀ : ∀ e, AL e)
+  (c : 𝕜)
+
+/-- **The energy of a flux tube.** Let `ω` be an eigenvector of the electric term `H_E` with
+energy `E₀`, without flux on the links of a path `p` that follows no link twice. Then every entry
+`W(p)_{ij} ω` of the Wilson line applied to `ω` is an eigenvector of `H_E` with energy
+`E₀ + c |p|`: every link of the tube carries the electric energy `c` of one flux quantum.
+Source: arXiv:1503.02312v2, lines 1131–1157, `E₀ |R₀⟩ = H_E |R₀⟩ = (g²/2) C₂ R |R₀⟩`. -/
+theorem electric_wilsonLine_of_card
+    (hCU : ∀ e a b, C e * (S'.link e).U a b * P₀ e = c • ((S'.link e).U a b * P₀ e))
+    (hCUrev : ∀ e a b, C e * (S'.link e).Urev a b * P₀ e = c • ((S'.link e).Urev a b * P₀ e))
+    (hCP₀ : ∀ e, C e * P₀ e = 0) {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length)
+    (i j : n) (ω : M) (E₀ : 𝕜) (hω : S'.electric C ω = E₀ • ω)
+    (hQ : S'.fluxFree P₀ p.links ω = ω) :
+    S'.electric C (S'.wilsonLine p i j ω) = (E₀ + c * p.length) • S'.wilsonLine p i j ω := by
+  have h := LinearMap.congr_fun
+    (S'.electric_mul_wilsonLine_mul_proj_of_card C P₀ c hCU hCUrev hCP₀ p hp i j) ω
+  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, hQ, hω,
+    map_smul] at h
+  rw [h, add_smul]
+
+/-- **The energy of a Wilson loop.** On a closed path that follows no link twice, the Wilson loop
+applied to an eigenvector `ω` of `H_E` without flux on the path is an eigenvector of `H_E` with
+energy `E₀ + c |p|`. Source: arXiv:1503.02312v2, lines 1106–1131 (`N` excited links cost
+`N (g²/2) C₂`). -/
+theorem electric_wilsonLoop_of_card
+    (hCU : ∀ e a b, C e * (S'.link e).U a b * P₀ e = c • ((S'.link e).U a b * P₀ e))
+    (hCUrev : ∀ e a b, C e * (S'.link e).Urev a b * P₀ e = c • ((S'.link e).Urev a b * P₀ e))
+    (hCP₀ : ∀ e, C e * P₀ e = 0) {x : V} (p : Λ.Path x x) (hp : p.links.card = p.length)
+    (ω : M) (E₀ : 𝕜) (hω : S'.electric C ω = E₀ • ω) (hQ : S'.fluxFree P₀ p.links ω = ω) :
+    S'.electric C (S'.wilsonLoop p ω) = (E₀ + c * p.length) • S'.wilsonLoop p ω := by
+  simp only [wilsonLoop, Matrix.trace, Matrix.diag, LinearMap.sum_apply, map_sum,
+    Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ ↦
+    S'.electric_wilsonLine_of_card C P₀ c hCU hCUrev hCP₀ p hp i i ω E₀ hω hQ
+
+end LoopVector
 
 end GaugeSystem
 

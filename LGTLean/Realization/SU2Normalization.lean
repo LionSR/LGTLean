@@ -47,6 +47,8 @@ in QICLean; they move there together with `LGT.SU2Irreps`.
 * `LGT.SU2Irreps.sum_eps_U_mul_U'` — `Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`.
 * `LGT.SU2Irreps.normCoupling_Urev` — the reverse link variable is `ε U εᵀ`.
 * `LGT.SU2Irreps.normCoupling_isInvertible` — `U U' = U' U = 1`.
+* `LGT.SU2Irreps.normCoupling_φ_zero_zero` — the link variable sends the singlet block into the
+  block of spin `½`.
 -/
 
 open MvPolynomial
@@ -432,6 +434,22 @@ theorem normCoupling_ψ' (m : Fin 2) (J K : ℕ) :
     (normCoupling D hD).ψ' m J K = ∑ j, eps m j • (normCoupling D hD).ψ j J K := by
   simp only [normCoupling, RepBasis.Coupling.restrict, ite_true]
   exact coupling_ψ' hD m J K
+
+/-- On constants `Φ_m = ∂_m + (εx)_m` is multiplication by a linear form. -/
+theorem mapsDeg_phiMap_zero (m : Fin 2) : MapsDeg 0 1 (phiMap m) := fun p hp ↦ by
+  rw [phiMap_apply, pderiv_eq_zero_of_isHomogeneous_zero hp, zero_add]
+  simpa using (isHomogeneous_linX eps m).mul hp
+
+/-- **The link variable does not couple the singlet block to itself**: the left factor from the
+block `0` to the block `0` vanishes, so `U_{mm'}` sends the singlet block into the block `1` of
+spin `½`. -/
+theorem normCoupling_φ_zero_zero (m : Fin 2) : (normCoupling D hD).φ m 0 0 = 0 := by
+  rw [normCoupling_φ, mat_eq_zero_of_mapsDeg (mapsDeg_phiMap_zero m) zero_ne_one,
+    Matrix.transpose_zero, smul_zero]
+
+/-- The reverse link variable does not couple the singlet block to itself either. -/
+theorem normCoupling_φ'_zero_zero (m : Fin 2) : (normCoupling D hD).φ' m 0 0 = 0 := by
+  simp [normCoupling_φ', normCoupling_φ_zero_zero]
 
 /-! ### `det U = 1` as an identity of operators -/
 

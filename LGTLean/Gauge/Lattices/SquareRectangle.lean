@@ -24,6 +24,7 @@ lines 387–390, `Tr(U₁ U₂ U₃† U₄†)`).
 ## Main results
 
 * `LGT.holonomy_rectanglePlaquette` — the holonomy of a plaquette is `g₁ g₂ g₃⁻¹ g₄⁻¹`.
+* `LGT.card_links_rectanglePlaquette` — the four links of a plaquette are distinct.
 -/
 
 namespace LGT
@@ -59,5 +60,15 @@ theorem holonomy_rectanglePlaquette {m n : ℕ} {G : Type*} [Group G]
       g (Sum.inl (p.1, p.2.castSucc)) * g (Sum.inr (p.1.succ, p.2)) *
         (g (Sum.inl (p.1, p.2.succ)))⁻¹ * (g (Sum.inr (p.1.castSucc, p.2)))⁻¹ := by
   simp [rectanglePlaquette, Lattice.Path.holonomy, mul_assoc]
+
+/-- A plaquette of the rectangle has four links. -/
+theorem length_rectanglePlaquette {m n : ℕ} (p : Fin m × Fin n) :
+    (rectanglePlaquette p).length = 4 :=
+  rfl
+
+/-- **A plaquette of the rectangle follows no link twice**: its four links are distinct. -/
+theorem card_links_rectanglePlaquette {m n : ℕ} (p : Fin m × Fin n) :
+    (rectanglePlaquette p).links.card = (rectanglePlaquette p).length := by
+  simp [rectanglePlaquette, Lattice.Path.links, Lattice.Path.length, Fin.ext_iff]
 
 end LGT
