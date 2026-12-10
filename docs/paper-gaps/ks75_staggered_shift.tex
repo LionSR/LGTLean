@@ -1,0 +1,84 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Shift Symmetry of Staggered Fermions on a Ring}
+\author{}
+\date{2026-12-10}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+The discrete chiral symmetry of staggered fermions, the translation by one
+site, is due to Kogut and Susskind, Phys.\ Rev.\ D \textbf{11}, 395 (1975),
+which is not among the local sources. The local sources use it as follows.
+
+Ba\~nuls, Cichy, Cirac and Jansen, arXiv:1305.3765v2, source file
+\texttt{MPSSchwinger.tex}: the Kogut--Susskind Hamiltonian (label
+\texttt{eq:Hferm}, lines 243--248)
+\begin{equation}
+  H=-\frac{i}{2a}\sum_n\bigl(\phi_n^\dagger e^{i\theta_n}\phi_{n+1}-\mathrm{h.c.}\bigr)
+    +m\sum_n(-1)^n\phi_n^\dagger\phi_n+\frac{ag^2}{2}\sum_n L_n^2 ,
+\end{equation}
+the Jordan--Wigner transformation
+$\phi_n=\prod_{k<n}(i\sigma^z_k)\,\sigma^-_n$ (line 269), and, for periodic
+boundary conditions, the cyclic translation $T^{(1)}$ by one site, which
+exchanges ``the fermionic and antifermionic character of sites''
+(lines 530--549). Zohar, Cirac and Reznik, arXiv:1503.02312v2,
+lines 769--792: staggered fermions, particles on the even vertices and holes
+on the odd ones.
+
+The statement formalized: on a periodic chain of even length the
+translation by one site maps the Hamiltonian of mass $m$ to that of mass $-m$,
+and is a symmetry at $m=0$.
+
+\section{The boundary sign}
+
+With the Jordan--Wigner strings taken along the order $0<1<\dots<N$ of the
+sites, the translation $\alpha$ of the site and link algebras does not map
+$\phi_x$ to $\phi_{x+1}$: $\alpha(\phi_x)=\tau_0\phi_{x+1}$ for $x<N$ and
+$\alpha(\phi_N)=P'\phi_0$, with $\tau_l$ the local parity and $P'$ the parity
+of all sites but~$0$. The boundary hopping term acquires the factor $-P$, $P$
+the total parity: the translated Hamiltonian is periodic on the sector $P=-1$
+and antiperiodic on $P=1$. The formalized fermionic translation is
+$\beta=Q\,\alpha(\cdot)\,Q$ with the involution
+$Q=\tfrac12(1+\tau_0)+\tfrac12(1-\tau_0)P'$, and it satisfies
+$\beta(\phi_x)=\phi_{x+1}$ for every site, the last one included.
+
+\section{The restriction}
+
+The translation $\alpha$ is a hypothesis of the formal statement: an algebra
+homomorphism moving the operators of every site and every link to the next,
+for a gauge system with the same matter and link structures everywhere
+(\texttt{LGT.StaggeredRing.IsTranslation}). It is not constructed for the
+tensor product realization, where it is the conjugation by the cyclic
+permutation of the tensor factors. The hopping amplitude and the electric
+term are arbitrary elements of the scalars and of the link algebra, so the
+phase $-i/(2a)$ and the factor $ag^2/2$ of \texttt{eq:Hferm} are instances;
+the backward hopping term uses the reversed link operator, which is the
+adjoint of the forward one in a unitary realization. The scalars must have
+$2$ invertible, for the projections $\tfrac12(1\pm\tau_0)$.
+
+Elimination: construct $\alpha$ on \texttt{LGT.GaugeSystem.tensor} from the
+reindexing of the tensor factors along $v\mapsto v+1$ and prove
+\texttt{IsTranslation} for it.
+
+\section{Lean declarations}
+
+\texttt{LGT.StaggeredRing.translation\_jw\_of\_ne\_last},
+\texttt{LGT.StaggeredRing.translation\_jw\_last},
+\texttt{LGT.StaggeredRing.fermionShift\_jwAnnihilation},
+\texttt{LGT.StaggeredRing.fermionShift\_jwCreation},
+\texttt{LGT.StaggeredRing.fermionShift\_fermionHopping},
+\texttt{LGT.StaggeredRing.fermionShift\_staggeredMass},
+\texttt{LGT.StaggeredRing.fermionShift\_hamiltonian},
+\texttt{LGT.StaggeredRing.fermionShift\_hamiltonian\_zero}.
+
+\end{document}
