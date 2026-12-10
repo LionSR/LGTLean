@@ -384,6 +384,16 @@ Stage 2, remaining, in order:
   at a base vertex, up to simultaneous conjugation, and the gauge-invariant states are the
   functions of these holonomies (`Models/PureGauge/Orbits.lean`,
   `LGT.GroupElement.exists_gaugeAct_eq_iff`, `LGT.GroupElement.gauge_invariant_iff_loops`)
+- [x] staggered fermions (Kogut–Susskind 1975, not in the sources): for a number operator
+  diagonal in a basis of each site, the ground space of the staggered mass in the tensor
+  realization is spanned by the Dirac sea, on any lattice (`Gauge/DiracSea.lean`), with instances
+  in `Models/{FluxMatter,Schwinger,SU2Lattice,SU2Chain}/DiracSea.lean`; the strong-coupling
+  vacuum of the `SU(2)` chain is the sea with no flux. On a ring of even length the fermionic
+  translation `β = Q α(·) Q`, with the parity twist `Q` at the boundary, sends `ψ_x ↦ ψ_{x+1}` on
+  the whole ring and `H(m) ↦ H(−m)` (`Models/StaggeredRing/Shift.lean`)
+- [ ] construct the translation of the site and link algebras for `GaugeSystem.tensor`
+  (`PiTensorProduct.reindex` along `v ↦ v + 1`), removing the hypothesis of
+  `docs/paper-gaps/ks75_staggered_shift.tex`
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 
