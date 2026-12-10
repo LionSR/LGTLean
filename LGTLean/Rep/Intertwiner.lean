@@ -25,6 +25,7 @@ The statements are plain linear algebra over a commutative ring and mention no g
 * `LinearMap.hasEigenvalue_of_comp_eq` — every eigenvalue of `H'` is an eigenvalue of `H`.
 * `LinearMap.range_le_of_comp_eq` — the range of `W` is invariant under `H`.
 * `Module.Basis.repr_apply_eq_mul_of_apply_eq_smul` — coordinates under a diagonal operator.
+* `Module.Basis.apply_eq_zero_iff_of_apply_eq_smul` — the kernel of a diagonal operator.
 -/
 
 namespace LinearMap
@@ -89,6 +90,21 @@ theorem repr_apply_eq_mul_of_apply_eq_smul (b : Module.Basis ι R M) (O : M →�
       simp [hO]
     · simp [hO, hji]
   simpa using congrArg (· x) h
+
+/-- A vector is annihilated by an operator that is diagonal in a basis exactly when each of its
+coordinates vanishes or the corresponding diagonal entry does. -/
+theorem apply_eq_zero_iff_of_apply_eq_smul [NoZeroDivisors R] (b : Module.Basis ι R M)
+    (O : M →ₗ[R] M) (d : ι → R) (hO : ∀ i, O (b i) = d i • b i) (x : M) :
+    O x = 0 ↔ ∀ i, d i = 0 ∨ b.repr x i = 0 := by
+  constructor
+  · intro h i
+    have := b.repr_apply_eq_mul_of_apply_eq_smul O d hO x i
+    rw [h, map_zero, Finsupp.zero_apply] at this
+    exact mul_eq_zero.mp this.symm
+  · intro h
+    refine b.ext_elem fun i ↦ ?_
+    rw [b.repr_apply_eq_mul_of_apply_eq_smul O d hO x i, map_zero, Finsupp.zero_apply]
+    rcases h i with h | h <;> simp [h]
 
 /-- The coordinates of the image of a vector under an operator that permutes a basis along `σ`
 are the coordinates of the vector, moved along `σ`. -/

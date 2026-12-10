@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.Z2Square
 import LGTLean.Gauge.FluxTube
+import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Rep.Basic
 
 /-!
@@ -53,6 +54,7 @@ closed flux winding around the torus is shorter than a plaquette). See
 * `LGT.Z2.electricHamiltonian_wilsonLoop_vacuum` — a Wilson loop on the vacuum is gauge invariant
   with energy `2κ` times its length, for a loop that follows no link twice.
 * `LGT.Z2.even_card_cut` — a closed flux crosses every cut an even number of times.
+* `LGT.Z2.isBridgeless_of_isClosedFlux` — the links of a closed flux form a bridgeless set.
 * `LGT.Z2.hamiltonian_eq` — the Hamiltonian of the torus is `κ Σ_e (1 - X_e) - β Σ_p W_p`.
 * `LGT.Z2.strongCoupling_spectrum`, `LGT.Z2.strongCoupling_ground_iff`,
   `LGT.Z2.strongCoupling_plaquette` — on the torus: the spectrum, the ground state and a
@@ -286,6 +288,12 @@ theorem exists_ne_cut [Finite V] {c : E → Bool} (hc : IsClosedFlux Λ c) (A : 
   obtain ⟨e', he', hne⟩ := Finset.exists_mem_ne h1 e
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he'
   exact ⟨e', hne, he'⟩
+
+omit [DecidableEq E] [Fintype V] in
+/-- **The links carrying a closed flux form a bridgeless set.** -/
+theorem isBridgeless_of_isClosedFlux [Finite V] {c : E → Bool} (hc : IsClosedFlux Λ c) :
+    Λ.IsBridgeless fun e ↦ c e :=
+  fun A _ he hA ↦ exists_ne_cut Λ hc A he hA
 
 /-- **The physical subspace is spanned by the closed electric fluxes**: a state is gauge
 invariant exactly when its coefficients on open flux configurations vanish. -/
@@ -550,18 +558,6 @@ theorem hamiltonian_eq (κ β : ℂ) :
     zero_add]
   rfl
 
-omit [NeZero L] in
-/-- For `L ≥ 2` the four links of a plaquette are distinct. -/
-theorem card_links_squarePlaquette (hL : 2 ≤ L) (v : ZMod L × ZMod L) :
-    (squarePlaquette v).links.card = (squarePlaquette v).length := by
-  have : Fact (1 < L) := ⟨hL⟩
-  simp [squarePlaquette, Lattice.Path.links, Lattice.Path.length, Finset.card_insert_of_notMem,
-    Prod.ext_iff]
-
-omit [NeZero L] in
-theorem length_squarePlaquette (v : ZMod L × ZMod L) : (squarePlaquette v).length = 4 :=
-  rfl
-
 theorem hamiltonian_zero (κ : ℂ) :
     (couplings (L := L) κ 0).interaction.hamiltonian = κ • electricHamiltonian (squareTorus L) := by
   rw [hamiltonian_eq, zero_smul]
@@ -577,116 +573,11 @@ theorem strongCoupling_spectrum (κ μ : ℂ) :
   rw [hamiltonian_zero]
   exact exists_physical_eigenvector_iff _ κ μ
 
-/-- **A flux line through a horizontal link crosses a second horizontal link**: cut the torus
-along the column to the right of the link. -/
-theorem exists_ne_horizontal (hL : 2 ≤ L) {c : (ZMod L × ZMod L) × Bool → Bool}
-    (hc : IsClosedFlux (squareTorus L) c) {v : ZMod L × ZMod L} (hv : c (v, false)) :
-    ∃ e, e ≠ (v, false) ∧ c e ∧ e.2 = false := by
-  have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨⟨w, b⟩, hne, he, hA⟩ :=
-    exists_ne_cut (squareTorus L) hc (fun w ↦ w.1 = v.1 + 1) hv (by simp)
-  refine ⟨(w, b), hne, he, ?_⟩
-  cases b
-  · rfl
-  · exact absurd Iff.rfl hA
-
-/-- **A flux line through a vertical link crosses a second vertical link**: cut the torus along
-the row above the link. -/
-theorem exists_ne_vertical (hL : 2 ≤ L) {c : (ZMod L × ZMod L) × Bool → Bool}
-    (hc : IsClosedFlux (squareTorus L) c) {v : ZMod L × ZMod L} (hv : c (v, true)) :
-    ∃ e, e ≠ (v, true) ∧ c e ∧ e.2 = true := by
-  have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨⟨w, b⟩, hne, he, hA⟩ :=
-    exists_ne_cut (squareTorus L) hc (fun w ↦ w.2 = v.2 + 1) hv (by simp)
-  refine ⟨(w, b), hne, he, ?_⟩
-  cases b
-  · exact absurd Iff.rfl hA
-  · rfl
-
-/-- A closed flux on horizontal links only runs along a whole row. -/
-theorem horizontal_succ (hL : 2 ≤ L) {c : (ZMod L × ZMod L) × Bool → Bool}
-    (hc : IsClosedFlux (squareTorus L) c) (hW : ∀ e, c e → e.2 = false)
-    {v : ZMod L × ZMod L} (hv : c (v, false)) : c ((v.1 + 1, v.2), false) := by
-  have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨⟨w, b⟩, hne, he, hA⟩ :=
-    exists_ne_cut (squareTorus L) hc (fun w ↦ w = (v.1 + 1, v.2)) hv (by simp [Prod.ext_iff])
-  obtain rfl : b = false := hW _ he
-  by_cases hw : w = (v.1 + 1, v.2)
-  · rwa [hw] at he
-  · refine absurd ?_ hne
-    have h : (w.1 + 1, w.2) = (v.1 + 1, v.2) := by
-      by_contra h
-      exact hA ⟨fun h' ↦ absurd h' hw, fun h' ↦ absurd h' h⟩
-    simp only [Prod.mk.injEq, add_left_inj] at h
-    rw [Prod.ext h.1 h.2]
-
-/-- A closed flux on vertical links only runs along a whole column. -/
-theorem vertical_succ (hL : 2 ≤ L) {c : (ZMod L × ZMod L) × Bool → Bool}
-    (hc : IsClosedFlux (squareTorus L) c) (hH : ∀ e, c e → e.2 = true)
-    {v : ZMod L × ZMod L} (hv : c (v, true)) : c ((v.1, v.2 + 1), true) := by
-  have : Fact (1 < L) := ⟨hL⟩
-  obtain ⟨⟨w, b⟩, hne, he, hA⟩ :=
-    exists_ne_cut (squareTorus L) hc (fun w ↦ w = (v.1, v.2 + 1)) hv (by simp [Prod.ext_iff])
-  obtain rfl : b = true := hH _ he
-  by_cases hw : w = (v.1, v.2 + 1)
-  · rwa [hw] at he
-  · refine absurd ?_ hne
-    have h : (w.1, w.2 + 1) = (v.1, v.2 + 1) := by
-      by_contra h
-      exact hA ⟨fun h' ↦ absurd h' hw, fun h' ↦ absurd h' h⟩
-    simp only [Prod.mk.injEq, add_left_inj] at h
-    rw [Prod.ext h.1 h.2]
-
-omit [NeZero L] in
-theorem natCast_injOn_four (hL : 4 ≤ L) (x : ZMod L) :
-    Set.InjOn (fun k : Fin 4 ↦ x + ((k : ℕ) : ZMod L)) Set.univ := by
-  intro k _ k' _ h
-  simp only [add_right_inj, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (k.2.trans_le hL),
-    Nat.mod_eq_of_lt (k'.2.trans_le hL)] at h
-  exact Fin.ext h
-
-/-- **A nonempty closed flux on the torus has at least four links** for `L ≥ 4`: a flux line
-running in both directions crosses a column cut twice and a row cut twice, and a flux line
-running in one direction only winds around the torus. -/
+/-- **A nonempty closed flux on the torus has at least four links** for `L ≥ 4`: its links
+form a bridgeless set (`LGT.four_le_card_of_isBridgeless`). -/
 theorem four_le_card_of_isClosedFlux (hL : 4 ≤ L) {c : (ZMod L × ZMod L) × Bool → Bool}
-    (hc : IsClosedFlux (squareTorus L) c) (hne : ∃ e, c e) : 4 ≤ #{e | c e} := by
-  by_cases hW : ∀ e, c e → e.2 = false
-  · obtain ⟨⟨v, b⟩, hv⟩ := hne
-    obtain rfl : b = false := hW _ hv
-    have hall : ∀ k : ℕ, c ((v.1 + k, v.2), false) := fun k ↦ by
-      induction k with
-      | zero => simpa using hv
-      | succ k ih =>
-        simpa [add_assoc] using horizontal_succ (by omega) hc hW ih
-    simpa using Finset.card_le_card_of_injOn (s := Finset.univ)
-      (fun k : Fin 4 ↦ ((v.1 + ((k : ℕ) : ZMod L), v.2), false)) (fun k _ ↦ by simp [hall])
-      fun k _ k' _ h ↦ natCast_injOn_four hL v.1 trivial trivial (by simpa using h)
-  by_cases hH : ∀ e, c e → e.2 = true
-  · obtain ⟨⟨v, b⟩, hv⟩ := hne
-    obtain rfl : b = true := hH _ hv
-    have hall : ∀ k : ℕ, c ((v.1, v.2 + k), true) := fun k ↦ by
-      induction k with
-      | zero => simpa using hv
-      | succ k ih =>
-        simpa [add_assoc] using vertical_succ (by omega) hc hH ih
-    simpa using Finset.card_le_card_of_injOn (s := Finset.univ)
-      (fun k : Fin 4 ↦ ((v.1, v.2 + ((k : ℕ) : ZMod L)), true)) (fun k _ ↦ by simp [hall])
-      fun k _ k' _ h ↦ natCast_injOn_four hL v.2 trivial trivial (by simpa using h)
-  push Not at hW hH
-  obtain ⟨⟨v, b⟩, hv, hb⟩ := hW
-  obtain ⟨⟨w, b'⟩, hw, hb'⟩ := hH
-  simp only [ne_eq, Bool.not_eq_false] at hb
-  simp only [ne_eq, Bool.not_eq_true] at hb'
-  subst hb hb'
-  obtain ⟨e₁, he₁, hc₁, h₁⟩ := exists_ne_vertical (by omega) hc hv
-  obtain ⟨e₂, he₂, hc₂, h₂⟩ := exists_ne_horizontal (by omega) hc hw
-  have hsplit := Finset.card_filter_add_card_filter_not (s := ({e | c e} : Finset _))
-    fun e ↦ e.2 = true
-  have hv2 : 1 < #{e ∈ ({e | c e} : Finset _) | e.2 = true} :=
-    Finset.one_lt_card_iff.mpr ⟨_, _, by simp [hv], by simp [hc₁, h₁], he₁.symm⟩
-  have hh2 : 1 < #{e ∈ ({e | c e} : Finset _) | ¬ e.2 = true} :=
-    Finset.one_lt_card_iff.mpr ⟨_, _, by simp [hw], by simp [hc₂, h₂], he₂.symm⟩
-  omega
+    (hc : IsClosedFlux (squareTorus L) c) (hne : ∃ e, c e) : 4 ≤ #{e | c e} :=
+  four_le_card_of_isBridgeless hL (isBridgeless_of_isClosedFlux _ hc) hne
 
 /-- **The strong-coupling vacuum is the unique ground state on the torus** for `κ ≠ 0`. Source:
 arXiv:1503.02312v2, lines 1093–1097. -/
