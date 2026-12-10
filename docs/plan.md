@@ -524,6 +524,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `x_i`, so `Φ_m^♯ = Ψ_m`; with invertibility this is unitarity of the untruncated link.
   Open: `SU(2)`-invariance of the Fischer inner product and the entrywise identification with
   the Clebsch–Gordan coefficients (`docs/paper-gaps/su2_monomial_coupling.tex`)
+- [x] strong coupling of the untruncated `SU(2)` theory (`Models/SU2Lattice/FluxTube.lean`):
+  `U` and `U'` send the singlet block into spin `½` only, so `L² U|0⟩ = ¾ U|0⟩`; on any lattice
+  the flux tube along a path following no link twice (either direction) has `H_E`-eigenvalue
+  `(g²/2)·¾·|p|`, the fermion string along a forward path the energy
+  `m_x − m_y + (g²/2)·¾·|p|`, and a Wilson loop on the vacuum is gauge invariant with energy
+  `(g²/2)·¾·|p|` (`4·(g²/2)·¾` for a plaquette). Open: nonvanishing of these states
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when
