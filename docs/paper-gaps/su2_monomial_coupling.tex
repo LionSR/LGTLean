@@ -94,19 +94,21 @@ energies of the source (\texttt{LGTLean/Models/SU2Lattice/FluxTube.lean}).
 These statements use only which blocks are coupled, which neither the basis
 nor the scalars change.
 
-Not formalized:
-\begin{enumerate}
-  \item that the Fischer inner product is invariant under $SU(2)$, the
-  classical fact by which the bases $x^\alpha/\sqrt{\alpha!}$ are the standard
-  bases $|jm\rangle$ up to phases. Elimination: prove
-  $\langle p,q\rangle=\frac1k\sum_i\langle\partial_ip,\partial_iq\rangle$ in
-  degree $k$ and conclude by induction with the chain rule
-  \texttt{pderiv\_subst} and $AA^\dagger=1$;
-  \item the identification of the blocks, entry by entry, with the
-  Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$, for which the
-  coefficients of Racah's formula are now available
-  (\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/},
-  \texttt{clebschGordan\_spinHalf}).
-\end{enumerate}
+Proved: the Fischer inner product is invariant under substitution by a
+unitary matrix, the classical fact by which the bases $x^\alpha/\sqrt{\alpha!}$
+are the standard bases $|jm\rangle$ up to phases
+(\texttt{LGTLean/Realization/SU2FischerInvariance.lean}). Substitution by $A$
+is adjoint to substitution by $A^{T}$ (\texttt{fischer\_subst}, by induction
+on the degree with the Euler identity and the chain rule); hence
+$\rho_k(M)^\dagger G_k\rho_k(M)=G_k$ for unitary $M$, and the left and right
+translations of a group represented by unitary $2\times2$ matrices preserve
+the inner product of the link space (\texttt{linkInnerHom\_leftHom},
+\texttt{linkInnerHom\_rightHom}).
+
+Not formalized: the identification of the blocks, entry by entry, with the
+Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$, for which the
+coefficients of Racah's formula are now available
+(\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/},
+\texttt{clebschGordan\_spinHalf}).
 
 \end{document}

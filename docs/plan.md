@@ -529,8 +529,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the reverse link is the adjoint, `U'_{mm'} = (U_{m'm})†`, for the Fischer inner product
   in which `x^α/√α!` is orthonormal (`Realization/SU2Unitarity.lean`): `∂_i` is adjoint to
   `x_i`, so `Φ_m^♯ = Ψ_m`; with invertibility this is unitarity of the untruncated link.
-  Open: `SU(2)`-invariance of the Fischer inner product and the entrywise identification with
-  the Clebsch–Gordan coefficients (`docs/paper-gaps/su2_monomial_coupling.tex`)
+  The Fischer inner product is `SU(2)`-invariant (`Realization/SU2FischerInvariance.lean`):
+  substitution by `A` is adjoint to substitution by `Aᵀ`, so `ρ_k(M)† G_k ρ_k(M) = G_k` for
+  unitary `M`, and the left and right translations preserve the inner product of the link space.
+  Open: the entrywise identification with the Clebsch–Gordan coefficients
+  (`docs/paper-gaps/su2_monomial_coupling.tex`)
 - [x] strong coupling of the untruncated `SU(2)` theory (`Models/SU2Lattice/FluxTube.lean`):
   `U` and `U'` send the singlet block into spin `½` only, so `L² U|0⟩ = ¾ U|0⟩`; on any lattice
   the flux tube along a path following no link twice (either direction) has `H_E`-eigenvalue
