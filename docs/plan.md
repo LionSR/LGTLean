@@ -602,8 +602,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `HBtr` at every plaquette with `ξ_p = P_a P_b ∏_{M₃} P`; strings whose outgoing link precedes
   the incoming one carry `-i^N`; extensions of the source beyond the bulk horizontal meson and
   plaquette (line 304); `zc18_bulk_sign_factors.tex` resolved
-- [ ] bridge the ℕ-indexed paths of `GeneralTerms.lean` to `LGT.Lattice.Path` and
-  `GaugeSystem.wilsonLine`; closed forms of the sign for strings turning down or running left
+- [x] Wilson loops and strings of lattice paths under the `𝒰` of 1805.05347
+  (`Reduction/FermionElimination/PathTerms.lean`, `Gauge/PathSteps.lean`): the ℕ-indexed data of
+  a `LGT.Lattice.Path` (steps, vertices, corners), `GaugeSystem.wilsonLine` as the product over
+  the steps, the transformed `wilsonLoop` and `hopping` of a gauge system in the algebra of the
+  transformation; the sign of a string through distinct vertices in any direction is
+  `(-1)^k (-i)^N (-1)^r`, with `k` the corners whose incoming link comes after the outgoing one
+- [ ] closed forms of the sign factor `ξ` for strings to the left and down in the bulk; a
+  realization joining a `GaugeSystem` with a fermion-elimination `Setup`
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of

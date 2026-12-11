@@ -48,6 +48,7 @@ import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
+import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.TensorFunctional
@@ -121,6 +122,7 @@ import LGTLean.Reduction.FermionElimination.Global
 import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.Meson
+import LGTLean.Reduction.FermionElimination.PathTerms
 import LGTLean.Reduction.FermionElimination.Plaquette
 import LGTLean.Reduction.FermionElimination.SignFactor
 import LGTLean.Reduction.FermionElimination.Statistics
