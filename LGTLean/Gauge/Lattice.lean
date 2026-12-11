@@ -23,11 +23,17 @@ the model.
 * `LGT.Lattice` — vertices and oriented links.
 * `LGT.Lattice.Path` — paths along links, in either direction.
 * `LGT.Lattice.Path.links` — the links a path uses.
+* `LGT.Lattice.Path.append` — concatenation of paths.
+* `LGT.Lattice.Path.reverse` — a path followed backwards.
 * `LGT.Lattice.Path.flow` — the signed number of times a path follows each link.
 * `LGT.Lattice.Path.holonomy` — the ordered product of group elements along a path.
 
 ## Main results
 
+* `LGT.Lattice.Path.reverse_reverse` — reversing a path twice gives the path back.
+* `LGT.Lattice.Path.holonomy_append`, `LGT.Lattice.Path.holonomy_reverse` — the holonomy of a
+  concatenation is the product of the holonomies, and that of the reversed path is the inverse.
+* `LGT.Lattice.Path.holonomy_one` — the holonomy in the trivial configuration is trivial.
 * `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
 -/
 
@@ -83,6 +89,78 @@ def holonomy {G : Type*} [Group G] (g : E → G) : ∀ {x y : V}, Λ.Path x y �
   | _, _, nil _ => 1
   | _, _, forward e p => g e * p.holonomy g
   | _, _, backward e p => (g e)⁻¹ * p.holonomy g
+
+@[simp]
+theorem append_nil : ∀ {x y : V} (p : Λ.Path x y), p.append (nil y) = p
+  | _, _, nil _ => rfl
+  | _, _, forward e p => by rw [append, append_nil p]
+  | _, _, backward e p => by rw [append, append_nil p]
+
+theorem append_assoc : ∀ {x y z w : V} (p : Λ.Path x y) (q : Λ.Path y z) (r : Λ.Path z w),
+    (p.append q).append r = p.append (q.append r)
+  | _, _, _, _, nil _, _, _ => rfl
+  | _, _, _, _, forward e p, q, r => by simp only [append, append_assoc p q r]
+  | _, _, _, _, backward e p, q, r => by simp only [append, append_assoc p q r]
+
+/-- A path followed backwards: its links in the opposite order, each in the opposite
+direction. -/
+def reverse : ∀ {x y : V}, Λ.Path x y → Λ.Path y x
+  | _, _, nil v => nil v
+  | _, _, forward e p => p.reverse.append (backward e (nil _))
+  | _, _, backward e p => p.reverse.append (forward e (nil _))
+
+@[simp]
+theorem reverse_nil (v : V) : (nil v : Λ.Path v v).reverse = nil v :=
+  rfl
+
+/-- The reverse of a concatenation is the concatenation of the reverses, in the opposite
+order. -/
+theorem reverse_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).reverse = q.reverse.append p.reverse
+  | _, _, _, nil _, q => by rw [append, reverse_nil, append_nil]
+  | _, _, _, forward e p, q => by rw [append, reverse, reverse, reverse_append p q, append_assoc]
+  | _, _, _, backward e p, q => by rw [append, reverse, reverse, reverse_append p q, append_assoc]
+
+/-- **Reversing a path twice gives the path back.** -/
+@[simp]
+theorem reverse_reverse : ∀ {x y : V} (p : Λ.Path x y), p.reverse.reverse = p
+  | _, _, nil _ => rfl
+  | _, _, forward e p => by
+    rw [reverse, reverse_append, reverse_reverse p, reverse, reverse_nil]
+    rfl
+  | _, _, backward e p => by
+    rw [reverse, reverse_append, reverse_reverse p, reverse, reverse_nil]
+    rfl
+
+section Holonomy
+
+variable {G : Type*} [Group G]
+
+/-- The holonomy of a concatenation is the product of the holonomies. -/
+theorem holonomy_append (g : E → G) : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).holonomy g = p.holonomy g * q.holonomy g
+  | _, _, _, nil _, q => by simp [append, holonomy]
+  | _, _, _, forward e p, q => by
+    simp only [append, holonomy, holonomy_append g p q, mul_assoc]
+  | _, _, _, backward e p, q => by
+    simp only [append, holonomy, holonomy_append g p q, mul_assoc]
+
+/-- **The holonomy of the reversed path is the inverse of the holonomy.** -/
+theorem holonomy_reverse (g : E → G) : ∀ {x y : V} (p : Λ.Path x y),
+    p.reverse.holonomy g = (p.holonomy g)⁻¹
+  | _, _, nil _ => by simp [reverse, holonomy]
+  | _, _, forward e p => by
+    simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
+  | _, _, backward e p => by
+    simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
+
+/-- The holonomy of every path in the trivial configuration is trivial. -/
+theorem holonomy_one : ∀ {x y : V} (q : Λ.Path x y), q.holonomy (1 : E → G) = 1
+  | _, _, nil _ => rfl
+  | _, _, forward _ q => by simp [holonomy, holonomy_one q]
+  | _, _, backward _ q => by simp [holonomy, holonomy_one q]
+
+end Holonomy
 
 /-- The flow of a path: the number of times it follows each link forwards, minus the number of
 times it follows it backwards. -/

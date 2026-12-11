@@ -22,13 +22,10 @@ constant on gauge orbits) and 593–601 (the ring); the classification of orbits
 a base vertex is the standard gauge fixing along a spanning tree and is not stated there for a
 general lattice.
 
-## Main definitions
-
-* `LGT.Lattice.Path.reverse` — a path followed backwards.
+The reversed path `LGT.Lattice.Path.reverse` and its holonomy are in `LGTLean/Gauge/Lattice.lean`.
 
 ## Main results
 
-* `LGT.Lattice.Path.holonomy_append`, `LGT.Lattice.Path.holonomy_reverse`.
 * `LGT.GroupElement.exists_gaugeAct_eq_iff` — the classification of gauge orbits.
 * `LGT.GroupElement.gauge_invariant_iff_loops` — gauge-invariant states.
 -/
@@ -37,34 +34,6 @@ open scoped TensorProduct
 open ManyBody
 
 namespace LGT
-
-namespace Lattice.Path
-
-variable {V E : Type*} {Λ : Lattice V E} {G : Type*} [Group G]
-
-/-- A path followed backwards. -/
-def reverse : ∀ {x y : V}, Λ.Path x y → Λ.Path y x
-  | _, _, .nil v => .nil v
-  | _, _, .forward e p => p.reverse.append (.backward e (.nil _))
-  | _, _, .backward e p => p.reverse.append (.forward e (.nil _))
-
-theorem holonomy_append (g : E → G) : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).holonomy g = p.holonomy g * q.holonomy g
-  | _, _, _, .nil _, q => by simp [append, holonomy]
-  | _, _, _, .forward e p, q => by
-    simp only [append, holonomy, holonomy_append g p q, mul_assoc]
-  | _, _, _, .backward e p, q => by
-    simp only [append, holonomy, holonomy_append g p q, mul_assoc]
-
-theorem holonomy_reverse (g : E → G) : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.holonomy g = (p.holonomy g)⁻¹
-  | _, _, .nil _ => by simp [reverse, holonomy]
-  | _, _, .forward e p => by
-    simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
-  | _, _, .backward e p => by
-    simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
-
-end Lattice.Path
 
 namespace GroupElement
 

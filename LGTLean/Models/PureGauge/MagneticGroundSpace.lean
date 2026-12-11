@@ -28,7 +28,8 @@ recovers the toric code (`LGTLean/Examples/Z2Square/QuantumDouble.lean`).
 The Hermitian conjugate `W_p†` is taken with respect to the group-element basis, which is
 orthonormal in the source: it is the diagonal operator with the complex conjugate eigenvalues
 (`LGT.GroupElement.toMatrix_holonomyOp_star`), the operator of `h ↦ χ_D(h⁻¹)` for a unitary
-representation (`LGT.GroupElement.star_trace_eq_trace_inv`).
+representation (`LGT.GroupElement.star_trace_eq_trace_inv`), which is the Wilson loop of the
+reversed plaquette (`LGT.GroupElement.wilsonLoop_reverse`).
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `HB` and `discmag`
 (lines 585–599), lines 600–601 (the identity is the only group element at which the character
@@ -47,6 +48,9 @@ attains `dim(j)`, so the ground state has every plaquette at the identity) and l
   — for a unitary `U`, `Re Tr U ≤ n`, with equality exactly when `U = 1`.
 * `LGT.GroupElement.injective_iff_trace_eq_card` — a unitary representation is faithful exactly
   when its character attains the dimension only at the identity.
+* `LGT.GroupElement.wilsonLoop_reverse`,
+  `LGT.GroupElement.magneticHamiltonian_eq_wilsonLoop_reverse` — for a unitary representation
+  `W_p†` is the Wilson loop of the reversed plaquette.
 * `LGT.GroupElement.magneticHamiltonian_pureBasis`,
   `LGT.GroupElement.isHermitian_toMatrix_magneticHamiltonian` — `H_B` is diagonal in the
   group-element basis, with real eigenvalues.
@@ -116,13 +120,6 @@ theorem trace_eq_card_iff_of_mem_unitaryGroup (hU : U ∈ unitaryGroup n ℂ) :
 end Matrix
 
 namespace LGT
-
-/-- The holonomy of every path in the trivial configuration is trivial. -/
-theorem Lattice.Path.holonomy_one {V E : Type*} {Λ : Lattice V E} {G : Type*} [Group G]
-    {x y : V} : ∀ q : Λ.Path x y, q.holonomy (1 : E → G) = 1
-  | .nil _ => rfl
-  | .forward _ q => by simp [Lattice.Path.holonomy, holonomy_one q]
-  | .backward _ q => by simp [Lattice.Path.holonomy, holonomy_one q]
 
 namespace GroupElement
 
@@ -245,6 +242,18 @@ theorem toMatrix_holonomyOp_star {x : V} (ℓ : Λ.Path x x) (f : G → ℂ) :
   rw [toMatrix_holonomyOp, toMatrix_holonomyOp, Matrix.diagonal_conjTranspose]
   rfl
 
+variable {D} in
+/-- **`W_p†` is the Wilson loop of the reversed plaquette**: for a unitary representation, the
+operator of the complex conjugate character, which is the Hermitian conjugate of the Wilson loop
+in the group-element basis (`LGT.GroupElement.toMatrix_holonomyOp_star`), is the Wilson loop
+around the same closed path followed backwards. In the source the Hermitian conjugate of the
+plaquette term `Tr(U₁ U₂ U₃† U₄†)` of `mag` (arXiv:1409.3085v2, lines 387–390) is the trace of
+`U₄ U₃ U₂† U₁†`, the plaquette traversed in the opposite direction. -/
+theorem wilsonLoop_reverse (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {x : V} (ℓ : Λ.Path x x) :
+    (pureSystem (𝕜 := ℂ) D Λ).wilsonLoop ℓ.reverse = holonomyOp ℓ fun h ↦ star (D h).trace := by
+  rw [wilsonLoop_eq_holonomyOp, holonomyOp_reverse]
+  simp only [star_trace_eq_trace_inv hD]
+
 /-- **The magnetic Kogut–Susskind Hamiltonian** `H_B = -β Σ_p (W_p + W_p†)` of the pure gauge
 theory with links in the group-element basis: `W_p` is the Wilson loop of `D` around the
 plaquette `p`, and its Hermitian conjugate `W_p†` in the group-element basis is the operator of
@@ -270,6 +279,15 @@ theorem magneticHamiltonian_pureBasis (p : (V → Unit) × (E → G)) :
   rw [Complex.star_def, Complex.add_conj]
   push_cast
   ring
+
+variable {D} in
+/-- **The magnetic Hamiltonian as a sum of Wilson loops**: for a unitary representation,
+`H_B = -β Σ_p (W_p + W_{p̄})`, with `p̄` the plaquette `p` traversed backwards. Source:
+arXiv:1409.3085v2, `mag` (lines 387–390). -/
+theorem magneticHamiltonian_eq_wilsonLoop_reverse (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
+    magneticHamiltonian plaq D β = -(β : ℂ) • ∑ i, ((pureSystem (𝕜 := ℂ) D Λ).wilsonLoop
+      (plaq i).2 + (pureSystem (𝕜 := ℂ) D Λ).wilsonLoop (plaq i).2.reverse) := by
+  simp only [magneticHamiltonian, wilsonLoop_reverse hD]
 
 variable [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] in
 /-- **The magnetic Hamiltonian is Hermitian**: its matrix in the group-element basis is the
