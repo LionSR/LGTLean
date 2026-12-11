@@ -67,6 +67,12 @@ Notes:
   are formalized for a normal tensor, the canonical form with one block, by a
   proof that avoids `thm:GlobalSymmUnitary`; Theorem `thm:VirtualGroupTrans`
   is formalized without restriction.
+- `kmzc17_gauge_tensor_blocks.tex` (scope restriction, open): Proposition
+  `prop:ElemBBlock` of arXiv:1708.00362 is formalized with linear equivalence
+  of representations and the contragredient `(Y⁻¹)ᵀ` for `\overline{Y}`;
+  Proposition `prop:BstructGeneral` for one normal block; of Proposition
+  `prop:HBsturct` only the steps on the span of the vectors `φ_{αβ}`, on whose
+  complement the source does not show that `𝓡` and `𝓛` commute.
 - `kmzc17_global_symmetry_q_blocks.tex` (false source, open): Corollary
   `thm:GlobalSymmUnitary` of arXiv:1708.00362 claims the permutation does not
   permute the `q` blocks; `A = [1] ⊕ [-1]` with `Θ = -1` is a counterexample

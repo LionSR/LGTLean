@@ -1,0 +1,143 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Blocks of the Gauge-Field Tensor: Equivalence, Contragredients and One Normal Block}
+\author{}
+\date{2026-12-11}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
+\texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
+
+The tensor $B$ satisfies (\texttt{eq:BRightGroupTransPre}, line 876)
+\[
+  \sum_{j}\mathcal R(g)_{ij}B^{j}=B^iX(g),\qquad
+  \sum_{j}\mathcal L(g)_{ij}B^{j}=Y(g)^{-1}B^i .
+\]
+Proposition \texttt{prop:HBsturct} (line 900, proof at lines 1896--1950)
+decomposes the physical space as $\bigoplus_k\mathcal H_{l_k}\otimes
+\mathcal H_{r_k}$. Definition \texttt{def:ElementaryBblock} (line 997) and
+Proposition \texttt{prop:ElemBBlock} (line 1003, proof at lines 1958--2001):
+for $\mathcal R=\mathbb 1\otimes D^r$, $\mathcal L=D^l\otimes\mathbb 1$ and
+$X$, $Y$, $D^r$, $D^l$ irreducible, $B^{m,n}\propto|m\rangle\langle n|$ if
+$X=D^r$ and $\overline Y=D^l$, and $B=0$ otherwise. Proposition
+\texttt{prop:BstructGeneral} (line 1017, proof at lines 2006--2044) derives,
+in the setting of Theorem \texttt{thm:OnlyFieldGaugeGroup}, three relations
+between the irreducible representations of $\mathcal R$, $\mathcal L$ and
+the blocks $X_j=\bigoplus_aX_j^a$.
+
+\section{Proposition \texttt{prop:ElemBBlock}: clarifications}
+
+\paragraph{Equality and equivalence.} The source compares representations by
+equality, after choosing one representative in each class
+(\texttt{rem:uniqueCoice}, line 583). The classes must be those of linear
+equivalence, $D^r(g)P=PX(g)$ with $P$ invertible. Under the equivalence ``in
+the sense of projective representations'' of line 465, which allows a phase
+$D^r(g)P=\mu(g)PX(g)$, the class does not determine the block: for
+$D^r=\mathbb 1$ and $X=\chi$ a nontrivial character of $G$, the two are
+projectively equivalent, but $B^{m,n}=B^{m,n}\chi(g)$ forces $B=0$. The
+formal statement gives the vanishing alternative with linear equivalence and
+the nonvanishing alternative with equality.
+
+\paragraph{Complex conjugate and contragredient.} Each column
+$(m,\alpha)\mapsto B^{m,n}_{\alpha\beta}$ intertwines the contragredient
+$Y^\vee(g)=(Y(g)^{-1})^{T}$ with $D^l$. The source writes $\overline{Y(g)}$,
+which equals $Y^\vee(g)$ for unitary $Y(g)$; its proof uses this when it
+writes the entries of $Y(h)^{-1}$ as $\overline{Y(h)_{\alpha,\hat\alpha}}$
+(line 1995). All representations of the source are unitary (line 463). The
+formal statements use $Y^\vee$ and need no unitarity; the version with
+$\overline Y$ assumes unitary $Y$.
+
+\paragraph{Proof.} The source applies Schur's lemma once, to the irreducible
+representation $D^l\otimes D^r$ of $G\times G$ with multiplier
+$\gamma^{-1}\times\gamma$. The formal proof applies Schur's lemma to each
+factor: the rows of $B$ intertwine $X$ with $D^r$, the columns intertwine
+$Y^\vee$ with $D^l$. Neither the multipliers nor the group structure of $G$
+are used, and in the case $X=D^r$, $Y^\vee=D^l$ only the irreducibility of
+$D^r$ and $D^l$ is used. The hypotheses are those of the source or weaker.
+
+\section{Proposition \texttt{prop:BstructGeneral}: one normal block}
+
+The formalized statement is for one normal tensor $B$ (a block $B_j$ of the
+source), with the transformation law \texttt{eq:BLRTGroupransformation} for
+$B$ as a hypothesis. For a normal tensor that law is the conclusion of the
+formalized Theorem \texttt{thm:OnlyFieldGaugeGroup}; for several blocks it is
+the open part of that theorem (\texttt{kmzc17\_gauge\_symmetry\_normal.tex}).
+This is the scope restriction.
+
+Within one block the following are used:
+\begin{itemize}
+\item $\mathcal R(g)=\bigoplus_k(\mathbb 1\otimes D^{r_k}(g))$ and
+  $\mathcal L(g)=\bigoplus_k(D^{l_k}(g)\otimes\mathbb 1)$ (the form assumed
+  after \texttt{rem:LLRRareTensorProducts}, line 936);
+\item $X(g)=\bigoplus_aX^a(g)$ with $X^a$ irreducible, obtained by the change
+  of virtual basis of \texttt{rem:Xfreedom} (line 962). The source notes that
+  this change may destroy canonical form II (line 970); for one block it is
+  harmless, because only normality is used and a similarity preserves it;
+\item irreducible representations have positive dimension;
+\item item 1 does not use normality; items 2 and 3 use it only to exclude a
+  zero row or column of every matrix $B^i$ (a word of $B$ must reach the
+  matrix unit on that row or column).
+\end{itemize}
+Item 2 of the source's proof (line 2040) writes $Y^a(g)$ for $X_j^a(g)$.
+Relations between representations are linear equivalences, and
+$\overline{X^a}$ is read as the contragredient, as above.
+
+\section{Proposition \texttt{prop:HBsturct}: not formalized}
+
+Formalized are the steps of the proof that the source carries out: the
+vectors $\phi_{\alpha\beta}=\sum_i\langle\alpha|B^i|\beta\rangle|i\rangle$
+span a subspace $\mathcal H$ that contains every one-site Schmidt factor
+(lines 1916--1929), $\mathcal R(g)$ and $\mathcal L(g)$ preserve
+$\mathcal H$ (lines 1902--1915), and $\mathcal L(g)\mathcal R(h)=\mathcal
+R(h)\mathcal L(g)$ on $\mathcal H$ (lines 1932--1935).
+
+The proposition itself states a decomposition of $\mathcal H_B$, while the
+proof decomposes $\mathcal H$ after replacing $\mathcal H_B$ by $\mathcal H$
+(line 1930). On a complement of $\mathcal H$ the source does not show that
+$\mathcal R$ and $\mathcal L$ commute, nor that a complement invariant under
+both exists; the conclusion is a statement about $\mathcal H$. The
+decomposition of $\mathcal H$ also needs complete reducibility of
+projective representations of $G\times G$ and the description of their
+irreducible representations as tensor products (quoted from the literature
+at lines 1947--1949); neither is formalized.
+
+\section{Elimination plan}
+
+Proposition \texttt{prop:BstructGeneral} for a tensor in canonical form II
+follows from the formal one-block statement once Theorem
+\texttt{thm:OnlyFieldGaugeGroup} is formalized for several blocks: projecting
+the transformation law to a block $j,q$ gives the hypotheses for $B_j$.
+Proposition \texttt{prop:HBsturct} is to be stated for $\mathcal H$, after a
+formalization of the irreducible projective representations of $G\times G$.
+
+\section{Lean declarations}
+
+In \texttt{LGTLean/States/GaugeTensorBlocks.lean}:
+\texttt{LGT.MPS.eq\_zero\_or\_equiv\_of\_elementaryBlock},
+\texttt{LGT.MPS.exists\_eq\_smul\_single\_of\_elementaryBlock} and
+\texttt{LGT.MPS.exists\_eq\_smul\_single\_of\_elementaryBlock\_of\_unitary}
+(Proposition \texttt{prop:ElemBBlock}); \texttt{LGT.MPS.trace\_mul\_mem\_span},
+\texttt{LGT.MPS.mulVec\_mem\_span\_of\_right},
+\texttt{LGT.MPS.mulVec\_mem\_span\_of\_left} and
+\texttt{LGT.MPS.mulVec\_comm\_of\_mem\_span} (steps of the proof of
+Proposition \texttt{prop:HBsturct}).
+
+In \texttt{LGTLean/States/GaugeTensorBlockStructure.lean}:
+\texttt{LGT.MPS.forall\_sector\_eq\_zero\_or\_exists\_equiv},
+\texttt{LGT.MPS.exists\_sector\_contragredient\_equiv} and
+\texttt{LGT.MPS.exists\_sector\_equiv} (items 1--3 of Proposition
+\texttt{prop:BstructGeneral}).
+
+\end{document}
