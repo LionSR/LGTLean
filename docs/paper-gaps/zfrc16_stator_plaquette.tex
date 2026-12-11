@@ -32,8 +32,17 @@ $S_\square=\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger
 |\widetilde{in}\rangle$ and its eigenoperator relation \texttt{eigrelplaq} are
 lines 501--531; the plaquette step
 $\mathcal U_p=\mathcal U_\square^\dagger e^{-i\widetilde H_B\tau}
-\mathcal U_\square$ is lines 536--551, and the parallel sequence over the even
-plaquettes is lines 556--603.
+\mathcal U_\square$ is lines 536--551, the product over all plaquettes and the even--odd split
+are lines 554--556, the parallel sequence over the even plaquettes
+(\texttt{U1edef}--\texttt{WBedef}) is lines 559--611, and
+$W_B=W_{Be}W_{Bo}$ with $[W_{Be},W_{Bo}]=0$ is in \texttt{EqSeq}, lines
+704--709. The $\mathbb Z_N$ operators $P,Q$ are lines 806--813, the
+$\mathbb Z_N$ stator $S_i=\mathcal U_i|\widetilde{in}\rangle
+=N^{-1/2}\sum_mQ^m\otimes|\tilde m\rangle$ with
+$\tilde QS_i=S_iQ_i^\dagger$ is lines 836--849, and the $\mathbb Z_3$
+Q-stator, its relation \texttt{Eq:Z3StatorQRelation} and the P-stator
+$S_{P,i}=\tilde V_DS_{Q,i}$ with $\tilde PS_{P,i}=S_{P,i}Q^\dagger$ are
+lines 880--924.
 
 \section{Scope restriction}
 
@@ -53,6 +62,65 @@ $\operatorname{Tr}\widetilde U^{j\dagger}$ is written as
 $\sum_h\operatorname{Tr}D(h^{-1})|h\rangle\langle h|$, which is the Hermitian
 conjugate exactly when $D$ is unitary. The identities hold on the whole link
 space, so in particular on the gauge-invariant subspace.
+
+The magnetic step over the whole lattice
+(\texttt{LGTLean/Reduction/Digital/Magnetic.lean}) is formalized for a finite
+group and an arbitrary finite family of paths in place of the plaquettes.
+The even--odd scheme is stated on the $L\times L$ torus with $L$ even, where
+the parity $x_1+x_2\bmod 2$ of a plaquette is defined; the source does not
+specify the lattice, and on a torus with $L$ odd the plaquettes admit no
+such parity. The odd plaquettes are reached by moving every control one
+plaquette in the direction $\hat 1$, which is one way of moving the controls
+``from even to odd plaquettes'' (line 556).
+
+The $\mathbb Z_N$ stators (\texttt{LGTLean/Reduction/Digital/ZNStator.lean})
+are stated for every $N$, for an arbitrary operator $Q$ on the link with
+$Q^N=1$, the relation being $\tilde QS_Q=S_QQ^{N-1}$; this is
+$\tilde QS_Q=S_QQ^\dagger$ when $Q$ is unitary. The normalization
+$1/\sqrt N$ of $|\widetilde{in}\rangle$ is an arbitrary constant $c$. The
+Fourier transform $\tilde V_D$ enters only through its defining property
+$\tilde Q=\tilde V_D^\dagger\tilde P\tilde V_D$ with $\tilde V_D$
+unitary, and the logarithmic forms \texttt{Eq:Z3StatorQUqp} and
+\texttt{Eq:Z3StatorQUpp} of the interaction are not formalized; the
+interaction is $\sum_mQ^m\otimes|\tilde m\rangle\langle\tilde m|$ of
+line 849.
+
+\section{Checked claims}
+
+\begin{enumerate}
+\item The plaquette terms $H_B(\mathbf x)$ commute (line 554): they are
+  diagonal in the group-element basis. So are the steps
+  $\mathcal U_p(\mathbf x)$ on the links and the control together, so their
+  product does not depend on the order, for any state of the control.
+\item $e^{-iH_B\tau}=\prod_{\mathbf x}\mathcal U_p(\mathbf x)$ (line 554)
+  holds exactly on $|\psi\rangle|\widetilde{in}\rangle$ with
+  $|\widetilde{in}\rangle=|e\rangle$, in any order, with one control reused
+  (it returns to $|e\rangle$ after every step) or with one control for each
+  plaquette.
+\item Every link is shared by two plaquettes (line 556): the horizontal link
+  $(\mathbf w,1)$ belongs to the plaquettes at $\mathbf w$ and
+  $\mathbf w-\hat 2$, the vertical link $(\mathbf w,2)$ to those at
+  $\mathbf w$ and $\mathbf w-\hat 1$. For $L$ even these have opposite
+  parity, so distinct plaquettes of the same parity share no link, and every
+  link lies in exactly one even and one odd plaquette.
+\item The claim that the plaquette interactions cannot be created for all
+  plaquettes at once (line 556) is a constraint of the implementation, in
+  which a link interacts with one control at a time. It is not an algebraic
+  obstruction: the interactions of one link with several controls are all
+  diagonal in the group-element basis of the link and commute, and with one
+  control per plaquette the parallel step is exact for every placement of
+  the controls, including all plaquettes at once.
+\item $\mathcal U_{1e}=\prod_{\mathbf x\text{ even}}\mathcal U_1(\mathbf x)$
+  and the analogous \texttt{U2edef}--\texttt{U4edef} hold in any order, the
+  factors acting on different controls.
+\item $W_B=W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ and
+  $[W_{Be},W_{Bo}]=0$ (\texttt{EqSeq}, lines 704--709) hold exactly, with the
+  same controls used for both steps.
+\item The relations $\tilde QS_Q=S_QQ^\dagger$ and
+  $\tilde PS_P=S_PQ^\dagger$ (lines 843, 913 and 922) and
+  $\tilde Q|\widetilde{in}\rangle=|\widetilde{in}\rangle$ (line 838) hold
+  with $Q|m\rangle=|m+1\rangle$ as at line 811.
+\end{enumerate}
 
 \section{Local corrections}
 
@@ -87,9 +155,24 @@ controlled interactions along any path translates the control by the holonomy,
 \texttt{LGT.Digital.squarePlaquette\_magnetic\_evolution} proves that the
 plaquette step is $e^{-iH_B(\mathbf x)\tau}$ exactly, without Trotter error.
 
-Not formalized: arbitrary Hilbert spaces and compact groups; the product
-$e^{-iH_B\tau}=\prod_{\mathbf x}\mathcal U_p(\mathbf x)$ over all plaquettes
-and the even--odd parallel scheme (lines 554--603), which need several
-controls at once; the gauge--matter stators and the $\mathbb Z_3$ example.
+\texttt{LGT.Digital.list\_prod\_magneticStep\_mul\_attachKet} proves
+$\prod_{\mathbf x}\mathcal U_p(\mathbf x)=e^{-iH_B\tau}$ on
+$|\psi\rangle|e\rangle$ in any order, and
+\texttt{LGT.Digital.list\_prod\_magneticStepAt\_mul\_attachKet} the same with
+one control for each plaquette.
+\texttt{LGT.Digital.parallelPlaquetteCtrl\_eq} is \texttt{Upedef} in the
+corrected order, \texttt{LGT.Digital.parallelMagneticStep\_mul\_attachKet}
+is \texttt{WBedef}, and \texttt{LGT.Digital.evenOdd\_magnetic\_evolution}
+and \texttt{LGT.Digital.oddEven\_magnetic\_evolution} prove
+$W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly.
+\texttt{LGT.Digital.isStatorEigenpair\_ctrlPow\_conjTranspose} and
+\texttt{LGT.Digital.isStatorEigenpair\_pStator} are the $\mathbb Z_N$
+Q-stator and P-stator relations.
+
+Not formalized: arbitrary Hilbert spaces and compact groups; the gauge--matter
+interactions $\mathcal U_W$ and their stator variant (lines 613--697), which
+need the fermionic matter; the logarithmic forms of the $\mathbb Z_3$
+interaction and the explicit Fourier transform $\tilde V_D$; the complete
+sequence \texttt{EqSeq} beyond $W_B$.
 
 \end{document}
