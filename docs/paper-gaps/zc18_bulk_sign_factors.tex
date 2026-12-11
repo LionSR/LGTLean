@@ -6,13 +6,13 @@
 
 \input{command}
 
-\title{Fermion Elimination: Plaquettes and Mesons Away from the Boundary}
+\title{Fermion Elimination: Plaquettes, Strings and Wilson Loops at the Boundary}
 \author{}
 \date{2026-12-11}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -25,42 +25,93 @@ $\mathcal U U_r\mathcal U^\dagger=i\xi_r(1-2f_rf_r^\dagger)c_xU_rc_y$
 $\xi_h=e^{i\pi(E_{x,2}+E_{x,3}+E_{x,4}+E_{y,4})}$ and
 $\xi_v=e^{i\pi(E_{x,3}+E_{x,4})}$ (\texttt{sgnfactors}). The transformed
 magnetic term carries $\xi_p=e^{i\pi(E_a+E_b+E_e+E_f)}$ (\texttt{HBtr},
-lines 294--301, Fig.~2d), and the transformed horizontal meson the factor
+lines 294--302, Fig.~2d), and the transformed horizontal meson the factor
 $\xi_{\mathcal M}$ of the links circled in Fig.~2e (\texttt{mestr},
-lines 303--316). The square lattice is drawn in the bulk; the source does not
-say what happens at a boundary.
+lines 303--316). Line 304 says that Wilson loops and mesons ``transform
+similarly to the plaquette and link interactions'', and line 302 refers to
+appendix B for other gauge invariant observables; appendix B treats only the
+plaquette (lines 581--615). The square lattice is drawn in the bulk; the
+source does not say what happens at a boundary, and states nothing about
+vertical strings or larger Wilson loops.
 
-\section{Deviation}
+\section{Former deviation}
 
-\begin{enumerate}
-\item The global transformation and \texttt{Urtrans} are formalized on any
-  finite lattice whose links join two different vertices, with any order of
-  the links at every vertex. At a boundary vertex the missing links are absent
-  from the order, and the sign factor is the product of the operators $P$ of
-  the links after $r$ at its two ends that exist. No restriction is made
-  here.
-\item The transformed plaquette is formalized only for plaquettes at which the
-  links $e,f$ (upper and left link at the upper left corner), $g,k$ (left and
-  lower link at the lower left corner) and $m$ (lower link at the lower right
-  corner) exist and the nine links $a,b,c,d,e,f,g,k,m$ are distinct. On an open
-  lattice this excludes the plaquettes at the lower, left and upper boundary.
-  For those, the derivation of lines 591--615 with the missing links omitted
-  gives $\xi_p$ with the missing links omitted; this is not formalized.
-\item The transformed horizontal meson is formalized only for strings at whose
-  vertices the upper and lower links exist and at whose first vertex the left
-  link exists.
-\end{enumerate}
+The transformed plaquette and horizontal meson under the assembled
+transformation were formalized only for plaquettes at which the links $e,f$
+(upper and left link at the upper left corner), $g,k$ (left and lower link at
+the lower left corner) and $m$ (lower link at the lower right corner) exist,
+and for strings at whose vertices the upper and lower links exist and at whose
+first vertex the left link exists. On an open lattice this excluded the
+plaquettes at the lower, left and upper boundary and the strings along the
+lower or upper boundary or starting at the left boundary.
+
+\section{Resolution}
+
+For an order of the links at every vertex, let $A_x(r)$ be the list of the
+links after $r$ in the order at $x$, and for the link $r$ from $x$ to $y$ let
+$\xi_r=\prod_{\ell\in A_x(r)}P_\ell\prod_{\ell\in A_y(r)}P_\ell$; this is
+\texttt{Urtrans} on any finite lattice whose links join two different
+vertices, with no restriction at the boundary, where the lists are shorter.
+
+\paragraph{Any path.} Let $v_0,\dots,v_N$ be the vertices of a path and
+$\ell_j$ the link joining $v_j$ and $v_{j+1}$, followed forwards or backwards,
+and let $W_j$ be a matrix of operators on $\ell_j$ commuting with the Majorana
+modes (the link variable or its adjoint). On the vacuum $\Omega$ of the modes
+of type II,
+\[
+\Phi\bigl(\operatorname{Tr}(W_0\cdots W_{N-1})\bigr)\Omega
+=(-1)^k(-i)^N(-1)^r\,\xi\,\operatorname{Tr}(W_0\cdots W_{N-1})\Omega
+\]
+for a closed path ($v_N=v_0$), and
+$\Phi(\psi_x^\dagger W_0\cdots W_{N-1}\psi_y)\Omega
+=(-1)^k(-i)^N(-1)^r\,\xi\,\eta_x^\dagger W_0\cdots W_{N-1}\eta_y\Omega$
+for an open one, where $\xi=\prod_j\xi_{\ell_j}$, $k$ is the number of
+occurrences of $\ell_i$ in $A(\ell_j)$ for $i<j$, and $r$ is the number of
+links followed backwards. The derivation is that of lines 591--615: the
+Majorana modes of type I cancel along the path, the factors
+$i(1-2ff^\dagger)$ give $(-i)^N$ on the vacuum, and the sign factors are
+collected on the left.
+
+\paragraph{Strings.} If the vertices of an open path are distinct, all its
+links are followed forwards and at every inner vertex the outgoing link comes
+before the incoming one in the order, then $k=N-1$ and the coefficient is
+$-i^N$, as in \texttt{mestr}. For the order $h,v,h',v'$ this holds for
+horizontal strings to the right and vertical strings upwards, at the boundary
+included.
+
+\paragraph{Plaquettes.} For the order $h,v,h',v'$ with links possibly missing
+at the boundary, the plaquette with corners $x_0,x_1,x_2,x_3$ (counterclockwise
+from the lower left) and links $a,b,c,d$ has
+$\xi_p=P_aP_b\prod_{\ell\in M_3}P_\ell$, with $M_3$ the links strictly between
+$c$ and $d$ in the order at $x_3$: $[e,f]$ in the bulk, fewer at the left and
+upper boundary. The same holds for the Hermitian conjugate. The only geometric
+input is $x_0\neq x_2$ and $x_1\neq x_3$, which holds on every square lattice.
+
+\paragraph{Bulk.} In the bulk the lists are given by the named neighbouring
+links and the general statements reduce to $\xi_p=P_aP_bP_eP_f$ and to the
+$\xi_{\mathcal M}$ of Fig.~2e; for vertical strings upwards the sign factor is
+$\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$, with the coefficient
+$-i^L$.
+
+The statements at the boundary, for vertical and general strings and for
+general Wilson loops are extensions of the source; for the plaquette and the
+horizontal meson in the bulk they agree with it.
 
 \section{Formal status}
 
-\texttt{LGT.FermionElimination.Setup.globalConj\_linkOp},
-\texttt{urtrans}, \texttt{urtrans\_hor} and \texttt{urtrans\_vert} (in
-\texttt{LGTLean/Reduction/FermionElimination/Global.lean}) carry no
-restriction. \texttt{LGT.FermionElimination.Setup.globalConj\_plaquette},
-\texttt{globalConj\_plaquette\_adjoint} and \texttt{globalConj\_meson} (in
-\texttt{GlobalTerms.lean}) carry the restriction. Elimination: state the
-plaquette and meson computations of \texttt{Plaquette.lean} and
-\texttt{Meson.lean} with lists of links after each link in place of the named
-links $d,g,k,m$ and $e,f$, so that a missing link drops out of the lists.
+In \texttt{LGTLean/Reduction/FermionElimination/GeneralTerms.lean}:
+\texttt{LGT.FermionElimination.LinkOrder.after}, \texttt{xiLinks},
+\texttt{LGT.FermionElimination.Setup.globalConj\_linkOp\_after},
+\texttt{globalConj\_wilsonLoop}, \texttt{globalConj\_string},
+\texttt{globalConj\_string\_of\_order},
+\texttt{globalConj\_plaquette\_of\_order} and
+\texttt{globalConj\_plaquette\_adjoint\_of\_order}. In
+\texttt{GlobalTerms.lean} the bulk statements
+\texttt{globalConj\_plaquette}, \texttt{globalConj\_plaquette\_adjoint} and
+\texttt{globalConj\_meson} are derived from these, and
+\texttt{globalConj\_vertMeson} gives the vertical string. No restriction
+remains. The path is given by sequences of vertices and links indexed by
+$\mathbb N$, not by \texttt{LGT.Lattice.Path} and the Wilson line of a gauge
+system; a statement for those is not formalized.
 
 \end{document}
