@@ -62,6 +62,7 @@ import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.MagneticGroundSpace
+import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.Ring

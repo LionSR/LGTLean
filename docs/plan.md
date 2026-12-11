@@ -526,8 +526,16 @@ Stage 6:
   `-2βn|P|`, attained exactly at flat configurations, and the gauge-invariant eigenspace is the
   quantum-double ground space; instances: the regular representation, `D₃` (dimension eight on
   the torus) and the sign representation of `ℤ₂` (the toric code); one `squareTorusPlaquettes`
-- [ ] higher genus; the comparison with TNLean's blocked quantum double; the vortex spectrum of
-  `H_B` (line 601); `Lattice.Path.reverse`
+- [x] the spectrum of `H_B` and its vortices (`Models/PureGauge/MagneticSpectrum.lean`): the
+  eigenvalues of `H_B`, also on the gauge-invariant subspace (eigenvectors: sums over gauge
+  orbits), are exactly the energies `-2βn|P| + Σ_p 2β(n - Re χ(C_p))` (line 601); every excited
+  plaquette costs at least `2β(n - m)`; on the torus an abelian vortex is never single, and the
+  gauge-invariant gap is `2·2β(n - max_{h≠1} Re χ(h))`, attained by a pair
+  (`LGT.QuantumDouble.physical_gap_of_comm`); a single nonabelian vortex exists in every
+  commutator class (`magneticEnergy_windingConfig`). `W_p†` is the Wilson loop of the reversed
+  plaquette (`LGT.Lattice.Path.reverse`, `LGT.GroupElement.wilsonLoop_reverse`)
+- [ ] higher genus; the comparison with TNLean's blocked quantum double; nonabelian vortices on
+  the torus: single vortices only in commutator classes, and the exact gap
 
 Stage 9:
 
