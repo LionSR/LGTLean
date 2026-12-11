@@ -82,3 +82,8 @@ Notes:
   lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of
   the plaquette excitation on the `L × L` torus for `L ≥ 4`; the pure gauge
   theory is the sector without charges of the theory with hard-core matter.
+- `zc18_bulk_sign_factors.tex` (scope restriction, open): the transformed
+  plaquette `HBtr` and horizontal meson `mestr` of arXiv:1805.05347 under the
+  assembled transformation `𝒰` are formalized for plaquettes and strings whose
+  neighbouring links all exist; `Urtrans` itself holds on any finite lattice
+  without loops and for any order of the links.
