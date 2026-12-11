@@ -107,6 +107,7 @@ import LGTLean.Realization.SU2FischerInvariance
 import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SU2Normalization
 import LGTLean.Realization.SU2Unitarity
+import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -116,6 +117,8 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Reduction.Digital.Trotter
+import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms

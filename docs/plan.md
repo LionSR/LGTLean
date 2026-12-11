@@ -564,8 +564,16 @@ Stage 9:
   `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
 - [ ] the gauge–matter interactions `𝒰_W` (lines 613–697), the full sequence `EqSeq`
-  (lines 704–709), the explicit Fourier matrix `Ṽ_D` and the `ℤ₃` example, and the error bounds
-  of arXiv:1804.02082
+  (lines 704–709), the explicit Fourier matrix `Ṽ_D` and the `ℤ₃` example
+- [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
+  QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
+  `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
+  (`ProductFormula.norm_exp_sub_symmetricTrotter_le`), lines 528–557; the electric–magnetic
+  commutator `‖[H_E, H_B]‖ ≤ 2εβ c 𝒩_links` and the first-order error of `H_E + H_B` for any
+  Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
+  `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
+- [ ] the gauge–matter commutators of arXiv:1804.02082 (Appendix, lines 1103–1145) and the
+  totals `firstordertrott`, `secondordertrott`
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -660,8 +668,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   times `√(dim J/dim K)` (`USum` of 1503.02312, Proposition 3 of 1409.3085), in the bases
   `x^α/√α!` with `|jμ⟩ ↔ x₀^{j−μ}x₁^{j+μ}/√((j−μ)!(j+μ)!)` and `m = μ + ½`, with no sign
   (`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`, `Realization/SU2ClebschGordan.lean`);
-  `su2_monomial_coupling.tex` is resolved. Not formalized: that the representation matrices in
-  these bases are the Wigner matrices
+  `su2_monomial_coupling.tex` is resolved; the representation matrices in these bases are the
+  Wigner matrices (`Realization/SU2Wigner.lean`)
 - [x] strong coupling of the untruncated `SU(2)` theory (`Models/SU2Lattice/FluxTube.lean`):
   `U` and `U'` send the singlet block into spin `½` only, so `L² U|0⟩ = ¾ U|0⟩`; on any lattice
   the flux tube along a path following no link twice (either direction) has `H_E`-eigenvalue
@@ -689,9 +697,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   intertwiners in place of the Clebsch–Gordan coefficients and any weights `α` of the sectors,
   satisfies `eqsym1` and gives a gauge-invariant state
   (`Examples/PEPS/ClebschGordanVertex.lean`, `LGT.PEPS.RepBasis.gpeps_cg_invariant`)
-- [ ] that the `SU(2)` Clebsch–Gordan coefficients of `LGTLean/TauCeti/` are intertwiners for
-  the Wigner matrices (needs the Wigner matrices), and the converse (necessity) of 2410.18947,
-  which needs injective regions
+- [x] the Wigner matrices `D^j(M)` (matrices of `p(x) ↦ p(Mᵀx)` in the bases `x^α/√α!`): a
+  representation, unitary for unitary `M`, `D^j(Mᵀ) = D^j(M)ᵀ`, `D^{1/2}(M) = M`, and
+  `D^j([[1,t],[0,1]]) = exp(t J₋)`; the Clebsch–Gordan coefficients of `LGTLean/TauCeti/`
+  intertwine `D^{j₁} ⊗ D^{j₂}` with `D^j` for every matrix of determinant one, all spins
+  (`LGT.SU2Irreps.sum_clebschGordan_mul_wigner_mul_wigner`, `Realization/SU2Wigner.lean`;
+  Bruhat generators: selection rule, reflection symmetry, raising recursion exponentiated)
+- [ ] the converse (necessity) of 2410.18947, which needs injective regions; the identification
+  of the link space with `L²(SU(2))` (Peter–Weyl)
 
 Notes for whoever continues:
 
