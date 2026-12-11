@@ -56,6 +56,9 @@ used without Hermiticity, which the identities do not need. Documented in
 * `Matrix.IsStatorEigenpair.aeval` — `p(Θ_B) S = S p(Θ_A)` for every polynomial `p`.
 * `Matrix.IsStatorEigenpair.exp` — `e^{Θ_B} S = S e^{Θ_A}`.
 * `Matrix.IsStatorEigenpair.undo` — `U⁻¹ Θ_B U (|ψ⟩ ⊗ |v⟩) = (Θ_A |ψ⟩) ⊗ |v⟩`.
+* `Matrix.list_prod_mul_attachKet` — steps that return the ancilla to `|v⟩` compose.
+* `Matrix.IsStatorEigenpair.ancilla_conj` — a change of basis of the ancilla conjugates its
+  eigenoperator (arXiv:1607.08121, lines 916–923).
 * `Matrix.IsStatorEigenpair.digital_evolution` — `U† e^{cΘ_B} U` acts on `|ψ⟩ ⊗ |v⟩` as
   `e^{cΘ_A}` on the system (arXiv:1607.08121, lines 494–499).
 -/
@@ -212,6 +215,30 @@ theorem IsStatorEigenpair.undo_mulVec [DecidableEq b] {U U' : Matrix (a × b) (a
     (U' * ((1 : Matrix a a 𝕜) ⊗ₖ B) * U) *ᵥ (fun p ↦ ψ p.1 * v p.2) =
       fun p ↦ (A *ᵥ ψ) p.1 * v p.2 := by
   rw [← attachKet_mulVec, mulVec_mulVec, h.undo hU, ← mulVec_mulVec, attachKet_mulVec]
+
+/-- **Changing the basis of the ancilla**: if `Θ_B S = S Θ_A` and `V' V = 1`, then the stator
+`(1 ⊗ V) S` pairs `Θ_A` with `V Θ_B V'`. For the Fourier transform `Ṽ_D` of the control this
+turns a Q-stator into a P-stator. Source: arXiv:1607.08121, lines 916–923. -/
+theorem IsStatorEigenpair.ancilla_conj [DecidableEq b] {V V' : Matrix b b 𝕜} (hV : V' * V = 1)
+    (h : IsStatorEigenpair S A B) :
+    IsStatorEigenpair (((1 : Matrix a a 𝕜) ⊗ₖ V) * S) A (V * B * V') := by
+  rw [IsStatorEigenpair, ← Matrix.mul_assoc, ← mul_kronecker_mul, Matrix.one_mul,
+    Matrix.mul_assoc V, Matrix.mul_assoc V, Matrix.mul_assoc B, hV, Matrix.mul_one,
+    ← Matrix.one_mul (1 : Matrix a a 𝕜), mul_kronecker_mul, Matrix.mul_assoc, h,
+    Matrix.mul_assoc, Matrix.one_mul]
+
+/-- **Steps that each preserve the ancilla compose**: if every `W i` acts on `|ψ⟩ ⊗ |v⟩` as
+`A i` on the system and returns the ancilla to `|v⟩`, then so does every product of the `W i`,
+as the product of the `A i` in the same order. This is the reuse of one ancilla for a sequence
+of digital steps. Source: arXiv:1607.08121, lines 497–499 and 554–556. -/
+theorem list_prod_mul_attachKet [DecidableEq b] {ι : Type*} {W : ι → Matrix (a × b) (a × b) 𝕜}
+    {A' : ι → Matrix a a 𝕜} {v : b → 𝕜} (h : ∀ i, W i * attachKet v = attachKet v * A' i)
+    (l : List ι) : (l.map W).prod * attachKet v = attachKet v * (l.map A').prod := by
+  induction l with
+  | nil => simp
+  | cons i l ih =>
+    rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, Matrix.mul_assoc, ih,
+      ← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
 end CommRing
 
