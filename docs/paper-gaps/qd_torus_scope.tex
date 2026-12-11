@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Quantum Double Limit of a Finite Gauge Group: Scope}
+\author{}
+\date{2026-12-11}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, file \texttt{LGT.tex}: the magnetic
+Hamiltonian \texttt{mag} (lines 387--390), its form in the group-element basis
+\texttt{HB} and \texttt{discmag} (lines 585--601),
+$H_B=-\frac{1}{2g^2}\sum_p\sum_C\chi_j(C)\Pi_{C,p}+\mathrm{h.c.}$, and lines
+603--605: for a finite group the ground state of $H_B$ in the gauge-invariant
+sector without matter is that of Kitaev's quantum double model, whose plaquette
+term is the projector $\Pi_{1,p}$ onto trivial plaquette holonomy. The regular
+character $\sum_J d_J\chi_J(g)=|G|\delta_{g,1}$ is recalled at lines 581--583.
+Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, treat the $D_3$ theory
+(lines 634--1098) and do not state a ground-space degeneracy.
+
+Neither source states the dimension of the ground space of the quantum double
+on a closed surface. The classical reference is A.~Yu.~Kitaev, Ann.~Phys.~303
+(2003) 2, Sections 4--5: the ground space is spanned by the flat connections
+up to gauge, on the torus the commuting pairs $(a,b)\in G\times G$ up to
+simultaneous conjugation.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The ground space of the quantum double in the gauge-invariant sector is
+  defined, on any finite lattice with any family of closed paths as
+  plaquettes, as the gauge-invariant states fixed by every $\Pi_{1,p}$, and
+  equivalently as the gauge-invariant eigenspace of $\sum_p\Pi_{1,p}$ at the
+  number of plaquettes. It is proved to be the space of functions on the gauge
+  orbits of flat configurations. This holds for every finite group and every
+  lattice; it is not a restriction.
+\item The identification of this space with the gauge-invariant ground space
+  of $H_B$ itself, for a representation $j$ whose character attains $\dim j$
+  only at the identity (lines 600--601), is not formalized.
+\item The dimension of the ground space is computed on the $L\times L$ square
+  torus only, for every $L\ge1$: it is the number of commuting pairs in $G$ up
+  to simultaneous conjugation, $|G|^2$ for an abelian group (four for
+  $\mathbb{Z}_2$) and eight for $D_3$. Surfaces of higher genus and other
+  lattices are not treated.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.GroupElement.mem\_quantumDoubleGroundSpace\_iff},
+\texttt{LGT.GroupElement.quantumDoubleGroundEquiv},
+\texttt{LGT.GroupElement.finrank\_quantumDoubleGroundSpace} and
+\texttt{LGT.GroupElement.quantumDoubleGroundSpace\_eq\_eigenspace} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDouble.lean});
+\texttt{LGT.QuantumDouble.flatOrbitEquiv},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDoubleTorus.lean});
+\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace} (in
+\texttt{LGTLean/Examples/D3QuantumDouble.lean}). Elimination: for a surface of
+genus $h$ the gauge orbits of flat configurations are the homomorphisms from
+the fundamental group to $G$ up to conjugation; the gauge fixing along a
+spanning tree of \texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff} reduces
+this to the holonomies of the non-tree links and the plaquette relations
+among them.
+
+\end{document}

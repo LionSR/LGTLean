@@ -506,6 +506,20 @@ Stage 5:
 - [ ] the pure-gauge argument on the checkerboard torus: dimension exactly four, and the
   trivial-flux state is the gauge average of `|1⟩`
 
+Stage 6:
+
+- [x] the quantum-double limit for any finite group (`Models/PureGauge/QuantumDouble.lean`): the
+  flatness projector `Π_{1,p}` in the class-function form `discmag` and as `1/|G|` times the
+  Wilson loop of the regular representation; the gauge-invariant ground space is the space of
+  functions on gauge orbits of flat configurations. On the `L × L` torus its dimension is the
+  number of commuting pairs up to simultaneous conjugation (`QuantumDoubleTorus.lean`): `|G|²`
+  for abelian `G`, `4` for `ℤ₂` (equal to the toric-code ground space,
+  `Examples/Z2Square/QuantumDouble.lean`), `8` for `D₃` (`Examples/D3QuantumDouble.lean`);
+  scope note `qd_torus_scope.tex`
+- [ ] the ground space of `H_B` for a representation whose character attains its dimension only
+  at the identity (1409.3085 lines 600–601); higher genus; the comparison with TNLean's blocked
+  quantum double; a single `torusPlaquettes` for the square torus
+
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
 - [x] `Examples/Z2Square.lean`, `Examples/D3.lean`, `Examples/U1Square.lean`,

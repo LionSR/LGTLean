@@ -40,9 +40,9 @@ the torus is not stated in these sources. The classical reference is A. Yu. Kita
 degeneracy is proved, not cited.
 
 **Scope restriction (torus, `ℤ₂`):** the degeneracy is proved for the group `ℤ₂` on the
-`L × L` square torus, the setting of the sources' toric-code example; the quantum double of a
-general finite group and surfaces of higher genus are not treated. See
-`docs/paper-gaps/z2_square_scope.tex`.
+`L × L` square torus, the setting of the sources' toric-code example; surfaces of higher genus
+are not treated. The quantum double of a general finite group on the torus is
+`LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`. See `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 
