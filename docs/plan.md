@@ -520,6 +520,20 @@ Stage 6:
   at the identity (1409.3085 lines 600–601); higher genus; the comparison with TNLean's blocked
   quantum double; a single `torusPlaquettes` for the square torus
 
+Stage 9:
+
+- [x] stators of 1607.08121 (lines 455–499) for finite-dimensional spaces
+  (`Reduction/Digital/Stator.lean`, moves to QICLean): the Kraus expansion and isometry, the
+  subalgebra of eigenoperator pairs, the stator relation for polynomials and exponentials, and
+  undoing the stator (`Matrix.IsStatorEigenpair.digital_evolution`)
+- [x] the group-element stator of a finite group, the controlled sequence along any path (the
+  control is translated by the holonomy, `LGT.Digital.pathCtrl_eq`), `eigrelplaq`, and the exact
+  plaquette step with no Trotter error (`LGT.Digital.squarePlaquette_magnetic_evolution`,
+  `Reduction/Digital/Plaquette.lean`); two local fixes, the operator order of `Upedef` and a typo
+  at line 601 (`zfrc16_stator_plaquette.tex`)
+- [ ] the product over plaquettes and the even–odd scheme (lines 554–603), the gauge–matter
+  stators (lines 680–930), the `ℤ₃` example, and the error bounds of arXiv:1804.02082
+
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
 - [x] `Examples/Z2Square.lean`, `Examples/D3.lean`, `Examples/U1Square.lean`,
