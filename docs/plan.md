@@ -454,8 +454,14 @@ Stage 4, started:
   (Proposition 2) only the steps on the span of the one-site vectors. Equivalence is linear, not
   projective (counterexample in `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`). The Schur
   section `Matrix.IsIrreducibleAction.*` moves to QICLean next to `MatrixFamilyAction`
-- [ ] Theorem 2 and Proposition 4 for a canonical form with several blocks; the decomposition
-  `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–10
+- [x] Theorem 2 and `thm:InvFieldTensor` for a canonical form with several blocks
+  (`States/PureGaugeSymmetryCF.lean`): `eq:RLB` separated block by block through the
+  `lem:BAAAA_CFequ` argument, each block transforms by its own projective representation `X_j`,
+  `X = ⊕_j ⊕_q X_j`, with no permutation of the blocks and without `thm:GlobalSymmUnitary`;
+  Proposition 4 for every block (`States/GaugeTensorBlockStructureCF.lean`). Restriction:
+  TNLean's left-canonical BNT presentation (`kmzc17_gauge_symmetry_normal.tex`)
+- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–10; the
+  bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
