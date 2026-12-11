@@ -540,8 +540,14 @@ Stage 9:
   plaquette step with no Trotter error (`LGT.Digital.squarePlaquette_magnetic_evolution`,
   `Reduction/Digital/Plaquette.lean`); two local fixes, the operator order of `Upedef` and a typo
   at line 601 (`zfrc16_stator_plaquette.tex`)
-- [ ] the product over plaquettes and the even–odd scheme (lines 554–603), the gauge–matter
-  stators (lines 680–930), the `ℤ₃` example, and the error bounds of arXiv:1804.02082
+- [x] the full magnetic step (`Reduction/Digital/Magnetic.lean`): the plaquette steps compose in
+  any order, with one reused control or one per plaquette, to `e^{-iH_Bτ}` exactly
+  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme on the `L × L` torus,
+  `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
+  Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
+- [ ] the gauge–matter interactions `𝒰_W` (lines 613–697), the full sequence `EqSeq`
+  (lines 704–709), the explicit Fourier matrix `Ṽ_D` and the `ℤ₃` example, and the error bounds
+  of arXiv:1804.02082
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

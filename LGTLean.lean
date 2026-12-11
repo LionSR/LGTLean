@@ -111,8 +111,10 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms
 import LGTLean.Reduction.FermionElimination.Global
