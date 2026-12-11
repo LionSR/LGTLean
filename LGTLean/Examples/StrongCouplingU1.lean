@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.FluxTube
 import LGTLean.Models.FluxMatter.Defs
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
 # Example: the strong-coupling flux tube of compact QED
@@ -22,7 +23,7 @@ pairing), this file proves:
 * `H_E` multiplies the product basis state of flux `l` by `g²/2 · Σ_e l_e²`;
 * the Wilson line of a path applied to a state of no flux gives the state whose flux is the flow
   of the path; for a path that follows no link twice it is an eigenstate of `H_E` with
-  eigenvalue `g²/2 · length`;
+  eigenvalue `g²/2 · length`, and it is nonzero, a product basis state;
 * if moreover a potential of slope at most one rises by the length of the path between its ends
   (a straight path of the square lattice, with the coordinate along it), every flux allowed by
   the Gauss law of the two charges has at least this energy: the flux tube is a ground state of
@@ -36,6 +37,8 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1086–1157 (the stro
 * `LGT.StrongCouplingU1.electric_tensorBasis` — `H_E` is diagonal in the flux basis.
 * `LGT.StrongCouplingU1.wilsonLine_vacuum` — the flux tube.
 * `LGT.StrongCouplingU1.electric_fluxTube` — `H_E |R₀⟩ = g²/2 · R |R₀⟩`.
+* `LGT.StrongCouplingU1.fluxTube_ne_zero`, `LGT.StrongCouplingU1.hasEigenvector_electric_fluxTube`
+  — the flux tube is nonzero, hence an eigenvector of `H_E`.
 * `LGT.StrongCouplingU1.fluxTube_minimal` — the flux tube minimizes the electric energy.
 -/
 
@@ -94,6 +97,31 @@ theorem electric_fluxTube (g2 : ℂ) {x y : V} (p : Λ.Path x y) (hp : p.links.c
   rw [wilsonLine_vacuum, electric_tensorBasis, p.sum_flow_sq_eq_length hp]
   push_cast
   rfl
+
+omit [DecidableEq V] [DecidableEq E] [Fintype E] in
+/-- A product basis state is nonzero. -/
+theorem basisState_ne_zero [Finite V] [Finite E] (occ : V → Bool) (l : E → ℤ) :
+    basisState occ l ≠ 0 := by
+  rw [basisState, ← tensorBasisBasis_apply (occ, l)]
+  exact (tensorBasisBasis ℂ _ _).ne_zero _
+
+omit [Fintype E] in
+/-- **The flux tube is nonzero**: it is the product basis state whose flux is the flow of the
+path. Source: arXiv:1503.02312v2, lines 1131–1137. -/
+theorem fluxTube_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x y) (occ : V → Bool) :
+    (system c Λ s).wilsonLine p () () (basisState occ 0) ≠ 0 := by
+  rw [wilsonLine_vacuum]
+  exact basisState_ne_zero occ _
+
+/-- **The flux tube is an eigenvector of `H_E`**: for a path that follows no link twice,
+`W_p |Ω⟩` is a nonzero eigenvector with eigenvalue `g²/2 · length`. Source:
+arXiv:1503.02312v2, lines 1131–1150. -/
+theorem hasEigenvector_electric_fluxTube [Finite V] (g2 : ℂ) {x y : V} (p : Λ.Path x y)
+    (hp : p.links.card = p.length) (occ : V → Bool) :
+    Module.End.HasEigenvector (electric c Λ s g2) (g2 / 2 * p.length)
+      ((system c Λ s).wilsonLine p () () (basisState occ 0)) :=
+  ⟨Module.End.mem_eigenspace_iff.mpr (electric_fluxTube c Λ s g2 p hp occ),
+    fluxTube_ne_zero c Λ s p occ⟩
 
 /-- **The flux tube minimizes the electric energy** in the sector of the two charges: if a
 potential of slope at most one rises by the length of the path between its ends, every integer

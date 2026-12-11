@@ -53,6 +53,8 @@ closed flux winding around the torus is shorter than a plaquette). See
 * `LGT.Z2.electricHamiltonian_eq_zero_iff` — for `κ ≠ 0` the vacuum is the unique ground state.
 * `LGT.Z2.electricHamiltonian_wilsonLoop_vacuum` — a Wilson loop on the vacuum is gauge invariant
   with energy `2κ` times its length, for a loop that follows no link twice.
+* `LGT.Z2.wilsonLoop_vacuum_ne_zero`, `LGT.Z2.hasEigenvector_electricHamiltonian_wilsonLoop_vacuum`
+  — the excited loop is nonzero, hence an eigenvector.
 * `LGT.Z2.even_card_cut` — a closed flux crosses every cut an even number of times.
 * `LGT.Z2.isBridgeless_of_isClosedFlux` — the links of a closed flux form a bridgeless set.
 * `LGT.Z2.hamiltonian_eq` — the Hamiltonian of the torus is `κ Σ_e (1 - X_e) - β Σ_p W_p`.
@@ -534,6 +536,23 @@ theorem electricHamiltonian_wilsonLoop_vacuum (κ : ℂ) {x : V} (q : Λ.Path x 
   refine ⟨fluxBasis_mem_physical Λ (isClosedFlux_pathFlux Λ q), ?_⟩
   rw [LinearMap.smul_apply, electricHamiltonian_fluxBasis, smul_smul, card_pathFlux Λ q hq]
   ring_nf
+
+/-- **The excited loop is nonzero**: a Wilson loop on the strong-coupling vacuum is a vector of
+the electric-flux basis. -/
+theorem wilsonLoop_vacuum_ne_zero {x : V} (q : Λ.Path x x) :
+    (latticeSystem Λ).wilsonLoop q (vacuum V E) ≠ 0 := by
+  rw [wilsonLoop_vacuum]
+  exact (fluxBasis V E).ne_zero _
+
+/-- **The Wilson loop of a closed path on the strong-coupling vacuum is an eigenvector of the
+electric Hamiltonian**, with eigenvalue `2κ` times its length when the path follows no link
+twice. Source: arXiv:1503.02312v2, lines 1117–1150. -/
+theorem hasEigenvector_electricHamiltonian_wilsonLoop_vacuum (κ : ℂ) {x : V} (q : Λ.Path x x)
+    (hq : q.links.card = q.length) :
+    Module.End.HasEigenvector (κ • electricHamiltonian Λ) (2 * κ * q.length)
+      ((latticeSystem Λ).wilsonLoop q (vacuum V E)) :=
+  ⟨Module.End.mem_eigenspace_iff.mpr (electricHamiltonian_wilsonLoop_vacuum Λ κ q hq).2,
+    wilsonLoop_vacuum_ne_zero Λ q⟩
 
 /-- The magnetic Hamiltonian `Σ_p W(p)` of a family of plaquettes, the sum of their Wilson
 loops. -/
