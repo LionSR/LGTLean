@@ -35,8 +35,8 @@ the electric energy `c = (g²/2) · 3/4` of one flux quantum. On any lattice:
   invariant when the matter state is, with eigenvalue `(g²/2) · (3/4) · |p|`; for a plaquette of
   the square lattice, `4 · (g²/2) · (3/4)`.
 
-These are eigenvalue equations: the file does not show that the string and loop states are
-nonzero.
+These are eigenvalue equations; that the string and loop states are nonzero, and hence
+eigenvectors, is shown in `LGTLean/Models/SU2Lattice/FluxTubeNonzero.lean`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1086–1157: the strong-coupling vacuum
 with `L² |0⟩ = 0`, `L² U |0⟩ = (3/4) U |0⟩` for the fundamental representation of `SU(2)`, the

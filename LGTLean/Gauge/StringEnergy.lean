@@ -76,6 +76,14 @@ theorem length_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
   | _, _, _, .forward e p, q => by simp [append, length, length_append p q]; omega
   | _, _, _, .backward e p, q => by simp [append, length, length_append p q]; omega
 
+/-- A forward-simple path follows no link twice. -/
+theorem IsForwardSimple.card_links : ∀ {x y : V} {p : Λ.Path x y}, p.IsForwardSimple →
+    p.links.card = p.length
+  | _, _, .nil _, _ => rfl
+  | _, _, .forward _ p, hp => by
+    rw [links, Finset.card_insert_of_notMem hp.1, IsForwardSimple.card_links hp.2, length]
+  | _, _, .backward _ _, hp => hp.elim
+
 /-- Extending a forward-simple path by a new link keeps it forward-simple. -/
 theorem IsForwardSimple.append_forward : ∀ {x : V} {e : E} (p : Λ.Path x (Λ.src e)),
     p.IsForwardSimple → e ∉ p.links → (p.append (.forward e (.nil _))).IsForwardSimple
