@@ -1,0 +1,95 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Stators and the Digital Plaquette Step}
+\author{}
+\date{2026-12-11}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Farace, Reznik and Cirac, \emph{Digital lattice gauge theories},
+arXiv:1607.08121, file \texttt{DigSimLong\_Final.tex}. The stator
+$S=\mathcal U_{AB}|in_B\rangle$ of two Hilbert spaces $\mathcal H_A$ and
+$\mathcal H_B$, its Kraus expansion $S=\sum_iM_i\otimes|i_B\rangle$ with
+$\sum_iM_i^\dagger M_i=1_A$, and the eigenoperator relation
+$\Theta_BS=S\Theta_A$ (\texttt{Eq:StatorRel}) are lines 455--472; the digital
+evolution $e^{-iH't}S=Se^{-iHt}$ and
+$\mathcal U^\dagger_{AB}e^{-iH't}\mathcal U_{AB}|\psi_A\rangle|in_B\rangle
+=|in_B\rangle\otimes e^{-iHt}|\psi_A\rangle$ are lines 476--499. The group
+element stator $\int dg\,|g\rangle\langle g|\otimes|g\rangle$, the controlled
+interactions $\mathcal U_i=\int dg\,|g\rangle\langle g|_i\otimes
+\tilde\Theta^\dagger_g$, the plaquette stator
+$S_\square=\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger
+|\widetilde{in}\rangle$ and its eigenoperator relation \texttt{eigrelplaq} are
+lines 501--531; the plaquette step
+$\mathcal U_p=\mathcal U_\square^\dagger e^{-i\widetilde H_B\tau}
+\mathcal U_\square$ is lines 536--551, and the parallel sequence over the even
+plaquettes is lines 556--603.
+
+\section{Scope restriction}
+
+The formalization (\texttt{LGTLean/Reduction/Digital/Stator.lean}) takes
+$\mathcal H_A$ and $\mathcal H_B$ finite-dimensional, with operators as
+matrices, so that $e^{-iH't}$ is the matrix exponential. The source allows
+arbitrary Hilbert spaces, in particular the link spaces of a compact Lie group.
+The eigenoperator relation is used without the Hermiticity of $H'$ (line 479),
+and products of pairs are pairs with the factors in the same order on both
+sides: $\Theta_B\Theta'_BS=S\Theta_A\Theta'_A$. Besides the exponential, every
+polynomial of a pair is a pair.
+
+The plaquette (\texttt{LGTLean/Reduction/Digital/Plaquette.lean}) is
+formalized for a finite group, where $\int dg$ is a sum, and for an arbitrary
+path, the plaquette being one case. The Hermitian conjugate
+$\operatorname{Tr}\widetilde U^{j\dagger}$ is written as
+$\sum_h\operatorname{Tr}D(h^{-1})|h\rangle\langle h|$, which is the Hermitian
+conjugate exactly when $D$ is unitary. The identities hold on the whole link
+space, so in particular on the gauge-invariant subspace.
+
+\section{Local corrections}
+
+\begin{enumerate}
+\item The operator $\mathcal U_{pe}=\mathcal U^\dagger_{4e}
+  \mathcal U^\dagger_{3e}\mathcal U_{2e}\mathcal U_{1e}$ of \texttt{Upedef}
+  (lines 583--585), with $\mathcal U_1$ applied first as in steps (a)--(d),
+  is the reverse of the order in $S_\square$ (line 524). With
+  $\tilde\Theta^\dagger_g|h\rangle=|gh\rangle$, it brings the control from
+  $|e\rangle$ to $|g_4^{-1}g_3^{-1}g_2g_1\rangle$, whose trace in a
+  representation differs from that of the plaquette holonomy
+  $g_1g_2g_3^{-1}g_4^{-1}$ for a nonabelian group. The source notes that the
+  order matters only for nonabelian groups. Either the interactions are applied
+  in the order of line 524, the last link first, or they translate the control
+  on the right, $|h\rangle\mapsto|hg\rangle$. The formalization uses the
+  operator $\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger$ of
+  line 524. The second equality of \texttt{Upedef}, a product of the
+  $\mathcal U_p(\mathbf x)$, should be a product of the
+  $\mathcal U_\square(\mathbf x)$.
+\item The final state (line 601) reads
+  $\mathcal U^\dagger_{pe}\widetilde V_{Be}\mathcal U^\dagger_{pe}$; the
+  rightmost factor is $\mathcal U_{pe}$.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{Matrix.IsStatorEigenpair.exp} and
+\texttt{Matrix.IsStatorEigenpair.digital\_evolution} prove lines 479--499 in
+finite dimensions. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
+controlled interactions along any path translates the control by the holonomy,
+\texttt{LGT.Digital.isStatorEigenpair\_magnetic} is \texttt{eigrelplaq}, and
+\texttt{LGT.Digital.squarePlaquette\_magnetic\_evolution} proves that the
+plaquette step is $e^{-iH_B(\mathbf x)\tau}$ exactly, without Trotter error.
+
+Not formalized: arbitrary Hilbert spaces and compact groups; the product
+$e^{-iH_B\tau}=\prod_{\mathbf x}\mathcal U_p(\mathbf x)$ over all plaquettes
+and the even--odd parallel scheme (lines 554--603), which need several
+controls at once; the gauge--matter stators and the $\mathbb Z_3$ example.
+
+\end{document}
