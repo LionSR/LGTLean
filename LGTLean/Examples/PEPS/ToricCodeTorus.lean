@@ -77,13 +77,10 @@ the square lattice of the checkerboard torus. See `docs/paper-gaps/z2_square_sco
 * `LGT.Z2.four_le_finrank_checkerboardGroundSpace` — the ground space has dimension at least
   four.
 
-## Not yet formalized
-
-The converse inclusion, that the four transported states span the ground space (dimension
-exactly four), needs the pure-gauge argument of `LGT.Z2.exists_gaugeAct_of_flat` on the
-checkerboard lattice: a flat configuration with trivial seam fluxes is a gauge transformation of
-the trivial one. With it, the transported flux state of trivial flux would also be the gauge
-average `LGT.Z2.gaugeSum` of the trivial configuration, up to normalization.
+The converse, that the four transported closures span the ground space, which therefore has
+dimension exactly four (`LGT.Z2.finrank_checkerboardGroundSpace`), is proved in
+`LGTLean/Examples/PEPS/ToricCodeTorusDimension.lean` from the pure-gauge argument on the
+checkerboard lattice.
 -/
 
 open scoped TensorProduct

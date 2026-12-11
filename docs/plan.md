@@ -503,8 +503,12 @@ Stage 5:
   lattice of the torus (`Examples/PEPS/ToricCodeTorus.lean`): bond compatibility is flatness, the
   seam fluxes are gauge invariant, and the four closures are linearly independent gauge-invariant
   ground states (`four_le_finrank_checkerboardGroundSpace`)
-- [ ] the pure-gauge argument on the checkerboard torus: dimension exactly four, and the
-  trivial-flux state is the gauge average of `|1⟩`
+- [x] the ground space of TNLean's toric code on the checkerboard torus has dimension exactly
+  four, with TNLean's four closures as a basis (`LGT.Z2.finrank_checkerboardGroundSpace`,
+  `checkerboardGroundBasis`, `Examples/PEPS/ToricCodeTorusDimension.lean`): a flat configuration
+  with trivial seam fluxes is a pure gauge, and the gauge average of `|1⟩` is twice the
+  trivial-flux state (`gaugeSum_one_eq_checkerboardState_toricCodeFluxState_one`)
+- [ ] rewrite `TorusGroundSpace.lean` on the rectangular-torus lemma `torus_exists_eq_mul_of_flat`
 
 Stage 6:
 
