@@ -634,8 +634,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the steps, the transformed `wilsonLoop` and `hopping` of a gauge system in the algebra of the
   transformation; the sign of a string through distinct vertices in any direction is
   `(-1)^k (-i)^N (-1)^r`, with `k` the corners whose incoming link comes after the outgoing one
-- [ ] closed forms of the sign factor `ξ` for strings to the left and down in the bulk; a
-  realization joining a `GaugeSystem` with a fermion-elimination `Setup`
+- [x] closed forms of the sign factor `ξ` for strings to the left and down in the bulk
+  (`Setup.globalConj_leftMeson`, `Setup.globalConj_downMeson`, `LeftDownTerms.lean`: the
+  sign factor of the reversed string, coefficient `i^L`); a realization joining a
+  `GaugeSystem` with a fermion-elimination `Setup` (`GaugeSystem.eliminationSetup`,
+  `AuxiliaryModes.lean`: Majorana modes `Γ ⊗ γ_k` in `𝒜 ⊗ Cl` with the total matter parity
+  as Klein factor), with the transformed fermionic Kogut–Susskind Hamiltonian
+  (`GaugeSystem.globalConj_fermionicHamiltonian`) and its abelian instance
+  (`FluxMatter.globalConj_fermionicHamiltonian`)
+- [ ] the order `h, v, h', v'` of the square lattice as a `LinkOrder`; nonzeroness of the
+  vacuum projection `Setup.vacuum` in the Clifford realization
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of

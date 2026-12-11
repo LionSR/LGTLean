@@ -56,6 +56,7 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
+import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
@@ -120,11 +121,13 @@ import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.ZNStator
+import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms
 import LGTLean.Reduction.FermionElimination.Global
 import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
+import LGTLean.Reduction.FermionElimination.LeftDownTerms
 import LGTLean.Reduction.FermionElimination.Meson
 import LGTLean.Reduction.FermionElimination.PathTerms
 import LGTLean.Reduction.FermionElimination.Plaquette
