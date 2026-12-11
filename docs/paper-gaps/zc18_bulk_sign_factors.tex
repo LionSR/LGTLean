@@ -106,6 +106,44 @@ $\xi_{\mathcal M}$ of Fig.~2e; for vertical strings upwards the sign factor is
 $\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$, with the coefficient
 $-i^L$.
 
+\paragraph{Strings to the left and down in the bulk.} The sign factor $\xi_\ell$ depends
+on the link only, not on the direction in which a string follows it, and the operators $P$
+commute. A string to the left from $x$ to $y$ therefore carries the sign factor
+$\xi_{\mathcal M}$ of the string to the right from $y$ to $x$: with the vertices
+$z_0=y,\dots,z_L=x$ numbered from the left,
+$\xi=\prod_{0\le j<L}P_{\mathrm{up}(j)}P_{\mathrm{left}(j)}\cdot
+P_{\mathrm{down}(0)}P_{\mathrm{down}(L)}$, the upper and left links at every vertex except
+$x$ and the lower links at the two ends. A string down from $x$ to $y$ carries the sign factor
+of the string up from $y$ to $x$, $\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$
+with $z_0=y$ the lowest vertex: the left and lower links at every vertex except $x$. Both carry
+the coefficient $i^L$, the opposite of the $-i^L$ of \texttt{mestr}. With $W=U^\dagger$ the
+string to the left is the Hermitian conjugate of the meson \texttt{mes0}.
+
+\paragraph{The gauge system and the auxiliary modes.} The source lets the transformation act
+on the physical Hilbert space together with auxiliary Majorana modes, all of which anticommute
+with each other and with the physical fermions (lines 205--220). A gauge system of the library
+has no such modes. They are adjoined in $\mathcal A\otimes\mathrm{Cl}$, with $\mathrm{Cl}$ the
+complex Clifford algebra of $\sum_k x_k^2$ on $\mathbb C^K$, $K=V\sqcup V\times E$: the
+physical observables are $a\otimes 1$ and the auxiliary modes $\Gamma\otimes\gamma_k$, with the
+Klein factor $\Gamma=\prod_v\tau_v$ the total parity of the matter. These modes anticommute with
+the global fermions $\psi_y=(\prod_{l<y}\tau_l)\psi^{\mathrm{loc}}_y$ and commute with the link
+and the even matter operators, so the anticommutation of the source is realized by an ordinary
+tensor product; this is a representation of the same relations, not a deviation in the
+statements. The operator $P_\ell$ is the left translation by an element $z$ with
+$z^2=1$ and $D(z)=-1$ (appendix A, lines 466--514). The projection onto the vacuum of the modes
+of type II is the product of the commuting projections $f_\ell f_\ell^\dagger$. The mass terms
+are required to commute with $\tau_v$, which holds for the number operator of a hard-core
+fermion. Two points remain open: that this projection is nonzero (true for the Clifford algebra
+of a nondegenerate form, not formalized), and the construction of the order $h,v,h',v'$ of the
+square lattice of the source as a link order on the rectangle of
+\texttt{LGTLean/Gauge/Lattices/SquareRectangle.lean}; the transformed Hamiltonian is proved for
+every link order.
+
+\paragraph{Scope restriction (abelian links).} The concrete instance is the abelian lattice
+gauge theory with one staggered fermion per vertex; the source treats $U(N)$ and $SU(2N)$. The
+statement for a gauge system with any group, link algebra and matter multiplet is the general
+one; only its instance in a concrete model is restricted to abelian links.
+
 The statements at the boundary, for vertical and general strings and for
 general Wilson loops are extensions of the source; for the plaquette and the
 horizontal meson in the bulk they agree with it.
@@ -136,6 +174,17 @@ direction is \texttt{LGT.FermionElimination.LinkOrder.crossings\_xiLinks\_eq\_co
 and \texttt{listCrossings\_xiLinks\_eq\_countP\_corners}, with the closed
 forms \texttt{globalConj\_string\_of\_reverse\_order},
 \texttt{globalConj\_reversedString\_of\_reverse\_order} and
-\texttt{globalConj\_hopping\_of\_injective}.
+\texttt{globalConj\_hopping\_of\_injective}. The bulk closed forms for strings to the left and
+down are \texttt{LGT.FermionElimination.Setup.globalConj\_leftMeson} and
+\texttt{globalConj\_downMeson} in
+\texttt{LGTLean/Reduction/FermionElimination/LeftDownTerms.lean}, with the sign factors
+\texttt{LGT.FermionElimination.xiMeson} and \texttt{xiVertMeson} of the reversed strings
+(\texttt{LGT.FermionElimination.LinkOrder.prod\_xiLinks\_horString},
+\texttt{prod\_xiLinks\_vertString} in \texttt{GlobalTerms.lean}).
+The realization in a gauge system is \texttt{LGT.GaugeSystem.eliminationSetup}, with the
+transformed Hamiltonian \texttt{LGT.GaugeSystem.globalConj\_fermionicHamiltonian}, in
+\texttt{LGTLean/Reduction/FermionElimination/AuxiliaryModes.lean}; its instance for the abelian
+model with staggered fermions is \texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian} in
+\texttt{LGTLean/Models/FluxMatter/FermionElimination.lean}.
 
 \end{document}
