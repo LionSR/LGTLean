@@ -446,7 +446,16 @@ Stage 4, started:
   (`LGT.MPS.exists_unitary_projectiveRepresentation_of_matter_gauge_invariant`,
   `thm:VirtualGroupTrans` with the source's hypotheses: `X`, `Y` unitary projective
   representations with multipliers `γ_R` and `γ_L⁻¹`)
-- [ ] Theorem 2 for a canonical form with several blocks; Propositions 2–4 and 7–10
+- [x] `prop:ElemBBlock` (Proposition 3): an elementary block vanishes unless `X ≅ D^r` and
+  `(Y⁻¹)ᵀ ≅ D^l`, and is then `B^{m,n} = c |m⟩⟨n|`, by Schur's lemma on each factor
+  (`States/GaugeTensorBlocks.lean`, `LGT.MPS.eq_zero_or_equiv_of_elementaryBlock`,
+  `exists_eq_smul_single_of_elementaryBlock_of_unitary`); `prop:BstructGeneral` (Proposition 4)
+  for one normal block (`States/GaugeTensorBlockStructure.lean`); of `prop:HBsturct`
+  (Proposition 2) only the steps on the span of the one-site vectors. Equivalence is linear, not
+  projective (counterexample in `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`). The Schur
+  section `Matrix.IsIrreducibleAction.*` moves to QICLean next to `MatrixFamilyAction`
+- [ ] Theorem 2 and Proposition 4 for a canonical form with several blocks; the decomposition
+  `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–10
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss

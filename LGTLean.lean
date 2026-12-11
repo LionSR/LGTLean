@@ -114,6 +114,8 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
+import LGTLean.States.GaugeTensorBlockStructure
+import LGTLean.States.GaugeTensorBlocks
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
