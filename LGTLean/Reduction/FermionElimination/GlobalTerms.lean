@@ -28,6 +28,9 @@ Source: Zohar and Cirac, arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–
 
 ## Main results
 
+* `LGT.FermionElimination.LinkOrder.prod_xiLinks_horString`,
+  `LGT.FermionElimination.LinkOrder.prod_xiLinks_vertString` — the sign factors of the links of
+  a horizontal and a vertical string in the bulk multiply to `ξ_𝓜` and to its vertical analogue.
 * `LGT.FermionElimination.Setup.globalConj_plaquette` — `HBtr` for the plaquette operator.
 * `LGT.FermionElimination.Setup.globalConj_plaquette_adjoint` — `HBtr` for its Hermitian
   conjugate.
@@ -41,6 +44,110 @@ noncomputable section
 namespace LGT
 
 namespace FermionElimination
+
+namespace LinkOrder
+
+variable {V E : Type*} {Λ : Lattice V E} (O : LinkOrder Λ)
+
+/-- **The vertices of a horizontal string in the bulk are distinct**: if the order at `z_j` is
+`hor (j + 1), up j, hor j, down j` for `j < L` and ends with `hor L, down L` at `z_L`, with the
+links `hor 0, …, hor L` distinct, then `z_0, …, z_L` are distinct. -/
+theorem horString_injective {hor up down : ℕ → E} {z : ℕ → V} {L : ℕ}
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, hor i = hor j → i = j)
+    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
+    (hlast : O.links (z L) = B ++ [hor L, down L]) :
+    ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := by
+  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
+    intro i j hij hj h
+    have hi := hlinks i (by omega)
+    rcases Nat.lt_or_ge j L with hjL | hjL
+    · rw [h, hlinks j hjL, List.cons.injEq] at hi
+      have := hdist (j + 1) hjL (i + 1) (by omega) hi.1
+      omega
+    · obtain rfl : j = L := by omega
+      rw [h, hlast] at hi
+      have := congrArg List.reverse hi
+      simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+        List.reverse_append, List.cons.injEq] at this
+      have := hdist j le_rfl i (by omega) this.2.1
+      omega
+  intro i hi j hj h
+  rcases lt_trichotomy i j with hij | rfl | hij
+  exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
+
+/-- **The vertices of a vertical string in the bulk are distinct**: if the order at `z_j` is
+`right j, ver (j + 1), left j, ver j` for `j < L` and ends with `ver L` at `z_L`, with the links
+`ver 0, …, ver L` distinct, then `z_0, …, z_L` are distinct. -/
+theorem vertString_injective {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
+    (hdist : ∀ i ≤ L, ∀ j ≤ L, ver i = ver j → i = j)
+    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
+    (hlast : O.links (z L) = B ++ [ver L]) :
+    ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := by
+  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
+    intro i j hij hj h
+    have hi := hlinks i (by omega)
+    rcases Nat.lt_or_ge j L with hjL | hjL
+    · rw [h, hlinks j hjL, List.cons.injEq, List.cons.injEq] at hi
+      have := hdist (j + 1) hjL (i + 1) (by omega) hi.2.1
+      omega
+    · obtain rfl : j = L := by omega
+      rw [h, hlast] at hi
+      have := congrArg List.getLast? hi
+      simp only [List.getLast?_cons_cons, List.getLast?_singleton, List.getLast?_append,
+        Option.some_or, Option.some.injEq] at this
+      have := hdist j le_rfl i (by omega) this
+      omega
+  intro i hi j hj h
+  rcases lt_trichotomy i j with hij | rfl | hij
+  exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
+
+variable [DecidableEq E] {S : Type*} [Ring S] {P : E → S}
+
+/-- **The sign factor of a horizontal string in the bulk is `ξ_𝓜`**: for the order
+`h, v, h', v'` along the string of `L ≥ 1` links `hor (j + 1)` from `z_j` to `z_{j+1}`, the
+product of the operators `P` over the lists `xiLinks (hor (j + 1))` is `ξ_𝓜`. Source:
+arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr` (lines 312–316) and Fig. 2e. -/
+theorem prod_xiLinks_horString (hP : IsParityFamily P) {hor up down : ℕ → E} {z : ℕ → V}
+    {L : ℕ} (hL : L ≠ 0)
+    (hz : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1))
+    (hlinks : ∀ j < L, O.links (z j) = [hor (j + 1), up j, hor j, down j]) {B : List E}
+    (hlast : O.links (z L) = B ++ [hor L, down L]) :
+    (((List.range L).flatMap fun j ↦ O.xiLinks (hor (j + 1))).map P).prod =
+      xiMeson P hor up down L := by
+  rw [prod_map_flatMap_range, ← prod_range_xiHor hP hor up down hL]
+  refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
+  have hj := List.mem_range.mp hj
+  obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [hor (j + 1), down (j + 1)] := by
+    rcases Nat.lt_or_ge (j + 1) L with h | h
+    · exact ⟨[hor (j + 1 + 1), up (j + 1)], hlinks (j + 1) h⟩
+    · obtain rfl : j + 1 = L := by omega
+      exact ⟨B, hlast⟩
+  rw [xiLinks, (hz j hj).1, (hz j hj).2, O.after_eq (B := []) (by rw [hlinks j hj]; rfl),
+    O.after_eq hy]
+  rfl
+
+/-- **The sign factor of a vertical string in the bulk**: for the order `h, v, h', v'` along the
+string of `L` links `ver (j + 1)` from `z_j` up to `z_{j+1}`, the product of the operators `P`
+over the lists `xiLinks (ver (j + 1))` is `LGT.FermionElimination.xiVertMeson`. -/
+theorem prod_xiLinks_vertString {ver right left : ℕ → E} {z : ℕ → V} {L : ℕ}
+    (hz : ∀ j < L, Λ.src (ver (j + 1)) = z j ∧ Λ.dst (ver (j + 1)) = z (j + 1))
+    (hlinks : ∀ j < L, O.links (z j) = [right j, ver (j + 1), left j, ver j]) {B : List E}
+    (hlast : O.links (z L) = B ++ [ver L]) :
+    (((List.range L).flatMap fun j ↦ O.xiLinks (ver (j + 1))).map P).prod =
+      xiVertMeson P ver left L := by
+  rw [prod_map_flatMap_range, xiVertMeson]
+  refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
+  have hj := List.mem_range.mp hj
+  obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [ver (j + 1)] := by
+    rcases Nat.lt_or_ge (j + 1) L with h | h
+    · exact ⟨[right (j + 1), ver (j + 1 + 1), left (j + 1)], by rw [hlinks (j + 1) h]; rfl⟩
+    · obtain rfl : j + 1 = L := by omega
+      exact ⟨B, hlast⟩
+  rw [xiLinks, (hz j hj).1, (hz j hj).2, O.after_eq (B := [right j]) (by rw [hlinks j hj]; rfl),
+    O.after_eq hy]
+  simp
+
+end LinkOrder
 
 namespace Setup
 
@@ -138,38 +245,8 @@ theorem globalConj_meson [DecidableEq n] {hor up down : ℕ → E} {z : ℕ → 
         ((fun m ↦ ψd m * S.c (z 0)) ⬝ᵥ (((List.range L).map fun j ↦ U (hor (j + 1))).prod *ᵥ
           fun m ↦ S.c (z L) * ψ m))) * Ω := by
   classical
-  -- the vertices of the string are distinct
-  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
-    intro i j hij hj h
-    have hi := hlinks i (by omega)
-    rcases Nat.lt_or_ge j L with hjL | hjL
-    · rw [h, hlinks j hjL, List.cons.injEq] at hi
-      have := (hdist (j + 1) hjL (i + 1) (by omega)).1 hi.1
-      omega
-    · obtain rfl : j = L := by omega
-      rw [h, hlast] at hi
-      have := congrArg List.reverse hi
-      simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
-        List.reverse_append, List.cons.injEq] at this
-      have := (hdist j le_rfl i (by omega)).1 this.2.1
-      omega
-  have hinj : ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := fun i hi j hj h ↦ by
-    rcases lt_trichotomy i j with hij | rfl | hij
-    exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
-  -- the links after `hor (j + 1)` at its two ends
-  have hξ : (((List.range L).flatMap fun j ↦ O.xiLinks (hor (j + 1))).map S.P).prod =
-      xiMeson S.P hor up down L := by
-    rw [prod_map_flatMap_range, ← prod_range_xiHor S.parity hor up down hL]
-    refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
-    have hj := List.mem_range.mp hj
-    obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [hor (j + 1), down (j + 1)] := by
-      rcases Nat.lt_or_ge (j + 1) L with h | h
-      · exact ⟨[hor (j + 1 + 1), up (j + 1)], hlinks (j + 1) h⟩
-      · obtain rfl : j + 1 = L := by omega
-        exact ⟨B, hlast⟩
-    rw [LinkOrder.xiLinks, (hz j hj).1, (hz j hj).2,
-      O.after_eq (B := []) (by rw [hlinks j hj]; rfl), O.after_eq hy]
-    rfl
+  have hinj := O.horString_injective (fun i hi j hj ↦ (hdist i hi j hj).1) hlinks hlast
+  have hξ := O.prod_xiLinks_horString S.parity hL hz hlinks hlast
   have h := S.globalConj_string_of_order (v := z) (ℓ := fun j ↦ hor (j + 1))
     (W := fun j ↦ U (hor (j + 1))) hL hz hinj
     (fun j h ↦ ⟨[], [up (j + 1)], [down (j + 1)], by rw [hlinks (j + 1) h]; rfl⟩)
@@ -204,38 +281,8 @@ theorem globalConj_vertMeson [DecidableEq n] {ver right left : ℕ → E} {z : �
         ((fun m ↦ ψd m * S.c (z 0)) ⬝ᵥ (((List.range L).map fun j ↦ U (ver (j + 1))).prod *ᵥ
           fun m ↦ S.c (z L) * ψ m))) * Ω := by
   classical
-  -- the vertices of the string are distinct
-  have hne : ∀ i j, i < j → j ≤ L → z i ≠ z j := by
-    intro i j hij hj h
-    have hi := hlinks i (by omega)
-    rcases Nat.lt_or_ge j L with hjL | hjL
-    · rw [h, hlinks j hjL, List.cons.injEq, List.cons.injEq] at hi
-      have := hdist (j + 1) hjL (i + 1) (by omega) hi.2.1
-      omega
-    · obtain rfl : j = L := by omega
-      rw [h, hlast] at hi
-      have := congrArg List.getLast? hi
-      simp only [List.getLast?_cons_cons, List.getLast?_singleton, List.getLast?_append,
-        Option.some_or, Option.some.injEq] at this
-      have := hdist j le_rfl i (by omega) this
-      omega
-  have hinj : ∀ i ≤ L, ∀ j ≤ L, z i = z j → i = j := fun i hi j hj h ↦ by
-    rcases lt_trichotomy i j with hij | rfl | hij
-    exacts [absurd h (hne i j hij hj), rfl, absurd h.symm (hne j i hij hi)]
-  -- the links after `ver (j + 1)` at its two ends
-  have hξ : (((List.range L).flatMap fun j ↦ O.xiLinks (ver (j + 1))).map S.P).prod =
-      xiVertMeson S.P ver left L := by
-    rw [prod_map_flatMap_range, xiVertMeson]
-    refine congrArg List.prod (List.map_congr_left fun j hj ↦ ?_)
-    have hj := List.mem_range.mp hj
-    obtain ⟨By, hy⟩ : ∃ By, O.links (z (j + 1)) = By ++ [ver (j + 1)] := by
-      rcases Nat.lt_or_ge (j + 1) L with h | h
-      · exact ⟨[right (j + 1), ver (j + 1 + 1), left (j + 1)], by rw [hlinks (j + 1) h]; rfl⟩
-      · obtain rfl : j + 1 = L := by omega
-        exact ⟨B, hlast⟩
-    rw [LinkOrder.xiLinks, (hz j hj).1, (hz j hj).2,
-      O.after_eq (B := [right j]) (by rw [hlinks j hj]; rfl), O.after_eq hy]
-    simp
+  have hinj := O.vertString_injective hdist hlinks hlast
+  have hξ := O.prod_xiLinks_vertString (P := S.P) hz hlinks hlast
   have h := S.globalConj_string_of_order (v := z) (ℓ := fun j ↦ ver (j + 1))
     (W := fun j ↦ U (ver (j + 1))) hL hz hinj
     (fun j h ↦ ⟨[right (j + 1)], [left (j + 1)], [], by rw [hlinks (j + 1) h]; rfl⟩)

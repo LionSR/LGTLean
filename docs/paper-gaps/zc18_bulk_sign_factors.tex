@@ -106,6 +106,19 @@ $\xi_{\mathcal M}$ of Fig.~2e; for vertical strings upwards the sign factor is
 $\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$, with the coefficient
 $-i^L$.
 
+\paragraph{Strings to the left and down in the bulk.} The sign factor $\xi_\ell$ depends
+on the link only, not on the direction in which a string follows it, and the operators $P$
+commute. A string to the left from $x$ to $y$ therefore carries the sign factor
+$\xi_{\mathcal M}$ of the string to the right from $y$ to $x$: with the vertices
+$z_0=y,\dots,z_L=x$ numbered from the left,
+$\xi=\prod_{0\le j<L}P_{\mathrm{up}(j)}P_{\mathrm{left}(j)}\cdot
+P_{\mathrm{down}(0)}P_{\mathrm{down}(L)}$, the upper and left links at every vertex except
+$x$ and the lower links at the two ends. A string down from $x$ to $y$ carries the sign factor
+of the string up from $y$ to $x$, $\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$
+with $z_0=y$ the lowest vertex: the left and lower links at every vertex except $x$. Both carry
+the coefficient $i^L$, the opposite of the $-i^L$ of \texttt{mestr}. With $W=U^\dagger$ the
+string to the left is the Hermitian conjugate of the meson \texttt{mes0}.
+
 The statements at the boundary, for vertical and general strings and for
 general Wilson loops are extensions of the source; for the plaquette and the
 horizontal meson in the bulk they agree with it.
@@ -136,6 +149,12 @@ direction is \texttt{LGT.FermionElimination.LinkOrder.crossings\_xiLinks\_eq\_co
 and \texttt{listCrossings\_xiLinks\_eq\_countP\_corners}, with the closed
 forms \texttt{globalConj\_string\_of\_reverse\_order},
 \texttt{globalConj\_reversedString\_of\_reverse\_order} and
-\texttt{globalConj\_hopping\_of\_injective}.
+\texttt{globalConj\_hopping\_of\_injective}. The bulk closed forms for strings to the left and
+down are \texttt{LGT.FermionElimination.Setup.globalConj\_leftMeson} and
+\texttt{globalConj\_downMeson} in
+\texttt{LGTLean/Reduction/FermionElimination/LeftDownTerms.lean}, with the sign factors
+\texttt{LGT.FermionElimination.xiMeson} and \texttt{xiVertMeson} of the reversed strings
+(\texttt{LGT.FermionElimination.LinkOrder.prod\_xiLinks\_horString},
+\texttt{prod\_xiLinks\_vertString} in \texttt{GlobalTerms.lean}).
 
 \end{document}
