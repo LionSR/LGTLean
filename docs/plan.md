@@ -512,8 +512,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Reduction/FermionElimination/Plaquette.lean`, `Meson.lean`), from `Urtrans` on each link
   (`SignFactor.lean`, tied to the vertex conjugation by `conj_link_eq_urtrans`); the sign
   factors `ξ_p` and `ξ_𝓜` match Fig. 2d, 2e
-- [ ] the global `𝒰` of 1805.05347 assembled from the vertex conjugations; vertical mesons and
-  general Wilson loops
+- [x] the global `𝒰 = ∏_x 𝒰_x` of 1805.05347 (`Reduction/FermionElimination/Global.lean`):
+  commuting vertex unitaries over any finite lattice without loops with ordered links, the
+  conjugation Φ as an algebra automorphism, `Urtrans` with the sign factor of the links after the
+  link at its two ends (`ξ_h`, `ξ_v` for the order `h, v, h', v'`); `HBtr` and `mestr` for this Φ
+  (`GlobalTerms.lean`; plaquettes and strings away from the boundary,
+  `docs/paper-gaps/zc18_bulk_sign_factors.tex`)
+- [ ] vertical mesons, general Wilson loops, and boundary plaquettes under the `𝒰` of 1805.05347
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of

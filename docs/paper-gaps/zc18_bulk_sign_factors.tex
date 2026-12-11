@@ -1,0 +1,66 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Fermion Elimination: Plaquettes and Mesons Away from the Boundary}
+\author{}
+\date{2026-12-11}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Cirac, arXiv:1805.05347v2, file \texttt{Fermions.tex}. The
+transformation $\mathcal U=\prod_x\mathcal U_x$,
+$\mathcal U_x=V_{x,4}V_{x,3}V_{x,2}V_{x,1}$ (\texttt{Ulocdef}, lines 222--236),
+acts on a link variable by
+$\mathcal U U_r\mathcal U^\dagger=i\xi_r(1-2f_rf_r^\dagger)c_xU_rc_y$
+(\texttt{Urtrans}, lines 244--255) with the sign factors
+$\xi_h=e^{i\pi(E_{x,2}+E_{x,3}+E_{x,4}+E_{y,4})}$ and
+$\xi_v=e^{i\pi(E_{x,3}+E_{x,4})}$ (\texttt{sgnfactors}). The transformed
+magnetic term carries $\xi_p=e^{i\pi(E_a+E_b+E_e+E_f)}$ (\texttt{HBtr},
+lines 294--301, Fig.~2d), and the transformed horizontal meson the factor
+$\xi_{\mathcal M}$ of the links circled in Fig.~2e (\texttt{mestr},
+lines 303--316). The square lattice is drawn in the bulk; the source does not
+say what happens at a boundary.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The global transformation and \texttt{Urtrans} are formalized on any
+  finite lattice whose links join two different vertices, with any order of
+  the links at every vertex. At a boundary vertex the missing links are absent
+  from the order, and the sign factor is the product of the operators $P$ of
+  the links after $r$ at its two ends that exist. No restriction is made
+  here.
+\item The transformed plaquette is formalized only for plaquettes at which the
+  links $e,f$ (upper and left link at the upper left corner), $g,k$ (left and
+  lower link at the lower left corner) and $m$ (lower link at the lower right
+  corner) exist and the nine links $a,b,c,d,e,f,g,k,m$ are distinct. On an open
+  lattice this excludes the plaquettes at the lower, left and upper boundary.
+  For those, the derivation of lines 591--615 with the missing links omitted
+  gives $\xi_p$ with the missing links omitted; this is not formalized.
+\item The transformed horizontal meson is formalized only for strings at whose
+  vertices the upper and lower links exist and at whose first vertex the left
+  link exists.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.FermionElimination.Setup.globalConj\_linkOp},
+\texttt{urtrans}, \texttt{urtrans\_hor} and \texttt{urtrans\_vert} (in
+\texttt{LGTLean/Reduction/FermionElimination/Global.lean}) carry no
+restriction. \texttt{LGT.FermionElimination.Setup.globalConj\_plaquette},
+\texttt{globalConj\_plaquette\_adjoint} and \texttt{globalConj\_meson} (in
+\texttt{GlobalTerms.lean}) carry the restriction. Elimination: state the
+plaquette and meson computations of \texttt{Plaquette.lean} and
+\texttt{Meson.lean} with lists of links after each link in place of the named
+links $d,g,k,m$ and $e,f$, so that a missing link drops out of the lists.
+
+\end{document}

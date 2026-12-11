@@ -88,3 +88,8 @@ Notes:
   and link algebras given as a hypothesis, corrected at the boundary by a
   parity twist; the translation is not constructed for the tensor product
   realization.
+- `zc18_bulk_sign_factors.tex` (scope restriction, open): the transformed
+  plaquette `HBtr` and horizontal meson `mestr` of arXiv:1805.05347 under the
+  assembled transformation `𝒰` are formalized for plaquettes and strings whose
+  neighbouring links all exist; `Urtrans` itself holds on any finite lattice
+  without loops and for any order of the links.
