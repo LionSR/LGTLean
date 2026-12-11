@@ -62,9 +62,35 @@ simultaneous conjugation.
   form of the two-dimensional representation of $D_3$, whose character is that
   of the unitary $D^{(2)}$ of the source. This item is not a restriction.
   The source's ``ground state'' is read as the eigenspace of the least
-  eigenvalue; no statement about the rest of the spectrum (the vortex
-  excitations with mass proportional to $\dim j-\chi_j(C)$, line 601) is
-  formalized.
+  eigenvalue. For a unitary $j$, $W_p^\dagger$ is also the Wilson loop of the
+  plaquette traversed backwards.
+\item The rest of the spectrum (lines 600--601) is formalized on any finite
+  lattice with any family of closed paths as plaquettes. The eigenvalues of
+  $H_B$, and also its eigenvalues on the gauge-invariant subspace, are exactly
+  the energies $-2\beta\sum_p\operatorname{Re}\chi_j(C_p)$ of the
+  configurations, with $C_p$ the class of the holonomy of $p$; the
+  gauge-invariant eigenvector of the energy of $g$ is the sum of the basis
+  states of the gauge orbit of $g$. The energy is
+  $-2\beta\dim j\,|P|+\sum_p 2\beta(\dim j-\operatorname{Re}\chi_j(C_p))$, so
+  a plaquette in the class $C$ is a vortex of energy
+  $2\beta(\dim j-\operatorname{Re}\chi_j(C))=(\dim j-\operatorname{Re}
+  \chi_j(C))/g^2$, the mass ``proportional to $\dim j-\chi_j(C)$'' of line 601;
+  the source writes $\chi_j(C)$ where, with the Hermitian conjugate, the energy
+  involves its real part. If $\operatorname{Re}\chi_j\le m\le\dim j$ off the
+  identity, every gauge-invariant eigenvalue other than $-2\beta\dim j\,|P|$
+  is at least $-2\beta\dim j\,|P|+2\beta(\dim j-m)$. Whether this bound is
+  attained depends on the lattice, and the source does not discuss it: a single
+  vortex need not exist. On the $L\times L$ torus the product of the plaquette
+  holonomies of an abelian configuration is trivial, so a configuration never
+  has exactly one excited plaquette; for an abelian group, a unitary $j$ and
+  $L\ge2$ the gap on the gauge-invariant subspace is exactly
+  $2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))$, $a$ maximizing
+  $\operatorname{Re}\chi_j$ off the identity, attained by a pair of vortices
+  $a,a^{-1}$ on the two sides of one link. For a nonabelian group a single
+  vortex exists on the torus in the class of every commutator
+  $aba^{-1}b^{-1}$. These statements on the torus are not in the source.
+  Open: whether, for a nonabelian group on the torus, a single vortex exists
+  only in the classes of commutators, and the exact gap in that case.
 \item The dimension of the ground space is computed on the $L\times L$ square
   torus only, for every $L\ge1$: it is the number of commuting pairs in $G$ up
   to simultaneous conjugation, $|G|^2$ for an abelian group (four for
@@ -90,6 +116,17 @@ simultaneous conjugation.
 and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
 \texttt{\_regularRep} (in
 \texttt{LGTLean/Models/PureGauge/MagneticGroundSpace.lean});
+\texttt{LGT.GroupElement.wilsonLoop\_reverse} (in
+\texttt{LGTLean/Models/PureGauge/MagneticGroundSpace.lean});
+\texttt{LGT.GroupElement.vortexEnergy},
+\texttt{LGT.GroupElement.magneticEnergy\_eq\_add\_sum\_vortexEnergy},
+\texttt{LGT.GroupElement.hasEigenvalue\_magneticHamiltonian\_iff},
+\texttt{LGT.GroupElement.physical\_inf\_eigenspace\_magneticHamiltonian\_ne\_bot\_iff},
+\texttt{LGT.GroupElement.le\_re\_of\_physical\_inf\_eigenspace\_ne\_bot},
+\texttt{LGT.QuantumDouble.card\_excited\_ne\_one},
+\texttt{LGT.QuantumDouble.physical\_gap\_of\_comm} and
+\texttt{LGT.QuantumDouble.magneticEnergy\_windingConfig} (in
+\texttt{LGTLean/Models/PureGauge/MagneticSpectrum.lean});
 \texttt{LGT.QuantumDouble.flatOrbitEquiv},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
@@ -101,7 +138,7 @@ and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
 \texttt{LGT.Z2.toricCodeGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
 (in \texttt{LGTLean/Examples/Z2Square/QuantumDouble.lean}). The plaquettes of the
 square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
-\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of item~3: for a
+\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of item~4: for a
 surface of genus $h$ the gauge orbits of flat configurations are the
 homomorphisms from the fundamental group to $G$ up to conjugation; the gauge
 fixing along a spanning tree of
