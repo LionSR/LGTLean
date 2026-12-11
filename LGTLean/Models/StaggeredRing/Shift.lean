@@ -50,11 +50,15 @@ algebra homomorphism with
 For `N + 1` even, `β` maps the staggered mass with sign `(-1)^n` to its negative and keeps the
 electric and hopping terms (`LGT.StaggeredRing.fermionShift_hamiltonian`).
 
-**Scope restriction (translation as a hypothesis):** the translation `α` is a hypothesis,
-`LGT.StaggeredRing.IsTranslation`: the gauge system is translation invariant (the same matter
-and link structures at every site and link) and `α` moves the operators of every site and link
-to the next. It is not constructed for the tensor product realization. The scalars must have
-`2` invertible, for the projections `½(1 ± τ_0)`. See `docs/paper-gaps/ks75_staggered_shift.tex`.
+The statements of this file take the translation `α` as an argument,
+`LGT.StaggeredRing.IsTranslation`: an algebra homomorphism moving the operators of every site
+and every link to the next, for a gauge system with the same matter multiplets and link variables
+everywhere. The gauge transformations may differ from site to site, as they do for the staggered
+background charges. For the tensor product realization, `α` is the conjugation by the cyclic
+permutation of the tensor factors, `LGT.StaggeredRing.tensorTranslation`, which satisfies the
+hypothesis (`LGT.StaggeredRing.isTranslation_tensorTranslation`). The scalars must have `2`
+invertible, for the projections `½(1 ± τ_0)`, as `ℂ` does. See
+`docs/paper-gaps/ks75_staggered_shift.tex`.
 
 Sources: Bañuls, Cichy, Cirac and Jansen, arXiv:1305.3765v2, lines 530–549 (on a staggered
 lattice with periodic boundary conditions the translation by one site exchanges the fermionic
@@ -344,14 +348,21 @@ theorem add_one_ne_zero_of_ne_last {x : Fin (N + 1)} (hx : x ≠ Fin.last N) : x
 
 variable (S : GaugeSystem (Ring.ring N) D (fun _ ↦ B) (fun _ ↦ A) 𝒜) (t : A)
 
-/-- **A translation of a gauge system on the ring**: the gauge system is translation invariant,
-with the same matter structure at every site and the same link structure on every link, and the
-algebra homomorphism `α` moves the operators of every site and every link to the next. -/
+/-- **A translation of a gauge system on the ring**: the algebra homomorphism `α` moves the
+operators of every site and every link to the next, and the matter multiplets and the link
+variables are the same at every site and on every link.
+
+The gauge transformations of the matter and of the links need not be translation invariant: the
+background charges of staggered fermions, `½(1 - (-1)^n)` in the Gauss law of arXiv:1305.3765v2,
+`eq:Gaussferm`, lines 257–260, alternate between the sites, and the translation maps them to the
+other alternation. -/
 structure IsTranslation (α : 𝒜 →ₐ[𝕜] 𝒜) : Prop where
   matterEmb : ∀ v (a : A), α (S.matterEmb v a) = S.matterEmb (v + 1) a
   linkEmb : ∀ e (b : B), α (S.linkEmb e b) = S.linkEmb (e + 1) b
-  matter_succ : ∀ v, S.matter (v + 1) = S.matter v
-  link_succ : ∀ e, S.link (e + 1) = S.link e
+  ψ_succ : ∀ v, (S.matter (v + 1)).ψ = (S.matter v).ψ
+  ψdag_succ : ∀ v, (S.matter (v + 1)).ψdag = (S.matter v).ψdag
+  U_succ : ∀ e, (S.link (e + 1)).U = (S.link e).U
+  Urev_succ : ∀ e, (S.link (e + 1)).Urev = (S.link e).Urev
 
 /-- The parity `P' = Π_{l ≠ 0} τ_l` of all the sites but `0`. -/
 def restParity : 𝒜 :=
@@ -578,27 +589,27 @@ theorem fermionShift_jwAnnihilation (x : Fin (N + 1)) (a : n) :
       S.jwAnnihilation (fun _ ↦ t) (x + 1) a := by
   have h := fermionShift_jw hα ht ((ht x).anticomm_ψ a) x
   simp only [GaugeSystem.jwAnnihilation, GaugeSystem.annihilation, Function.comp_apply,
-    hα.matter_succ]
+    hα.ψ_succ]
   exact h
 
 /-- **The fermionic translation of the creation operators**: `β(ψ†_{x,a}) = ψ†_{x+1,a}`. -/
 theorem fermionShift_jwCreation (x : Fin (N + 1)) (a : n) :
     fermionShift ht α (S.jwCreation (fun _ ↦ t) x a) = S.jwCreation (fun _ ↦ t) (x + 1) a := by
   have h := fermionShift_jw hα ht ((ht x).anticomm_ψdag a) x
-  simp only [GaugeSystem.jwCreation, GaugeSystem.creation, Function.comp_apply, hα.matter_succ]
+  simp only [GaugeSystem.jwCreation, GaugeSystem.creation, Function.comp_apply, hα.ψdag_succ]
   exact h
 
 theorem mapMatrix_fermionShift_U (e : Fin (N + 1)) :
     (fermionShift ht α).mapMatrix (S.U e) = S.U (e + 1) := by
   ext i j
   simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, GaugeSystem.U, fermionShift_linkEmb hα ht,
-    hα.link_succ]
+    hα.U_succ]
 
 theorem mapMatrix_fermionShift_Urev (e : Fin (N + 1)) :
     (fermionShift ht α).mapMatrix (S.Urev e) = S.Urev (e + 1) := by
   ext i j
   simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, GaugeSystem.Urev,
-    fermionShift_linkEmb hα ht, hα.link_succ]
+    fermionShift_linkEmb hα ht, hα.Urev_succ]
 
 /-- **The fermionic translation of a Wilson line** is the Wilson line of the translated path. -/
 theorem mapMatrix_fermionShift_wilsonLine : ∀ {x y : Fin (N + 1)} (p : (Ring.ring N).Path x y),

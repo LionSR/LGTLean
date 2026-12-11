@@ -33,6 +33,8 @@ how identities between operators are checked on basis states.
 
 * `ManyBody.siteEnd_tprod` — the action on product states.
 * `ManyBody.commute_siteEnd` — operators at different sites commute.
+* `ManyBody.conjAlgEquiv_reindex_siteEnd` — relabelling identical sites moves the operators of
+  a site to the relabelled site.
 * `ManyBody.siteEnd_basisVec` — the action on product basis states.
 -/
 
@@ -92,6 +94,25 @@ theorem commute_siteEnd {s t : S} (h : s ≠ t) (K : Module.End 𝕜 (M s))
   · subst hs
     simp [Pi.mulSingle_eq_of_ne h]
   · simp [Pi.mulSingle_eq_of_ne hs]
+
+/-- **Relabelling identical sites**: conjugation by the reindexing of the tensor factors along
+`σ`, which moves the factor of the site `s` to the site `σ s`, moves an operator of the site `s`
+to the same operator of the site `σ s`. -/
+theorem conjAlgEquiv_reindex_siteEnd {S' : Type*} [DecidableEq S'] {N : Type*} [AddCommMonoid N]
+    [Module 𝕜 N] (σ : S ≃ S') (s : S) (K : Module.End 𝕜 N) :
+    (PiTensorProduct.reindex 𝕜 (fun _ : S ↦ N) σ).conjAlgEquiv 𝕜 (siteEnd s K) =
+      siteEnd (σ s) K := by
+  refine PiTensorProduct.ext (MultilinearMap.ext fun x ↦ ?_)
+  simp only [LinearMap.compMultilinearMap_apply, LinearEquiv.conjAlgEquiv_apply,
+    LinearMap.comp_apply, LinearEquiv.coe_coe, PiTensorProduct.reindex_symm,
+    PiTensorProduct.reindex_tprod, siteEnd_tprod]
+  congr 1
+  funext j
+  by_cases h : j = σ s
+  · subst h
+    simp
+  · rw [Function.update_of_ne (by rwa [Ne, Equiv.symm_apply_eq]), Function.update_of_ne h]
+    simp
 
 variable (𝕜 M) in
 /-- The system of commuting site algebras of a tensor product of site spaces: the operators at

@@ -8,11 +8,11 @@
 
 \title{The Shift Symmetry of Staggered Fermions on a Ring}
 \author{}
-\date{2026-12-10}
+\date{2026-12-11}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -52,23 +52,47 @@ $\beta=Q\,\alpha(\cdot)\,Q$ with the involution
 $Q=\tfrac12(1+\tau_0)+\tfrac12(1-\tau_0)P'$, and it satisfies
 $\beta(\phi_x)=\phi_{x+1}$ for every site, the last one included.
 
-\section{The restriction}
+\section{The restriction and its removal}
 
-The translation $\alpha$ is a hypothesis of the formal statement: an algebra
-homomorphism moving the operators of every site and every link to the next,
-for a gauge system with the same matter and link structures everywhere
-(\texttt{LGT.StaggeredRing.IsTranslation}). It is not constructed for the
-tensor product realization, where it is the conjugation by the cyclic
-permutation of the tensor factors. The hopping amplitude and the electric
-term are arbitrary elements of the scalars and of the link algebra, so the
-phase $-i/(2a)$ and the factor $ag^2/2$ of \texttt{eq:Hferm} are instances;
-the backward hopping term uses the reversed link operator, which is the
-adjoint of the forward one in a unitary realization. The scalars must have
-$2$ invertible, for the projections $\tfrac12(1\pm\tau_0)$.
+The formal statements take the translation $\alpha$ as a hypothesis: an
+algebra homomorphism moving the operators of every site and every link to the
+next (\texttt{LGT.StaggeredRing.IsTranslation}). Until 2026-12-11 this was a
+scope restriction, since $\alpha$ was not constructed for the tensor product
+realization, and the hypothesis also required the same matter and link
+structures, gauge transformations included, at every site and on every link.
 
-Elimination: construct $\alpha$ on \texttt{LGT.GaugeSystem.tensor} from the
-reindexing of the tensor factors along $v\mapsto v+1$ and prove
-\texttt{IsTranslation} for it.
+Both points are now settled.
+\begin{itemize}
+  \item The hypothesis asks only that the matter multiplets $\psi$,
+    $\psi^\dagger$ and the link variables $U$, $U^{\mathrm{rev}}$ be the
+    same everywhere, which is all that the proofs use. The gauge
+    transformations may differ from site to site. This matters for the
+    source: the Gauss law \texttt{eq:Gaussferm} (lines 257--260) has the
+    staggered background charges $\tfrac12[1-(-1)^n]$, so the matter
+    structures of even and odd sites differ and the earlier hypothesis failed
+    for the source's model.
+  \item For the tensor product realization \texttt{LGT.GaugeSystem.tensor},
+    with the same matter space at every site and the same link space on every
+    link, $\alpha$ is the conjugation by the cyclic permutation $v\mapsto v+1$
+    of the tensor factors of the sites and of the links
+    (\texttt{LGT.StaggeredRing.tensorTranslation}). It is an algebra
+    automorphism and satisfies the hypothesis
+    (\texttt{LGT.StaggeredRing.isTranslation\_tensorTranslation}); the
+    fermionic translation built from it is an automorphism as well
+    (\texttt{LGT.StaggeredRing.tensor\_fermionShift\_bijective}).
+\end{itemize}
+The shift symmetry therefore holds for the tensor product realization
+(\texttt{LGT.StaggeredRing.tensor\_fermionShift\_hamiltonian}) and for the
+lattice Schwinger model on the ring, with hard-core fermions, the flux of an
+abelian group on the links and any background charges, the staggered ones
+included (\texttt{LGT.StaggeredRing.fluxMatter\_fermionShift\_hamiltonian}).
+
+The remaining conditions are not restrictions relative to the source. The
+scalars must have $2$ invertible, for the projections
+$\tfrac12(1\pm\tau_0)$, which holds over $\mathbb{C}$. The hopping amplitude
+and the electric term are arbitrary elements of the scalars and of the link
+algebra, and the backward hopping term uses the reversed link operator, which
+is the adjoint of the forward one in a unitary realization.
 
 \section{Lean declarations}
 
@@ -79,6 +103,13 @@ reindexing of the tensor factors along $v\mapsto v+1$ and prove
 \texttt{LGT.StaggeredRing.fermionShift\_fermionHopping},
 \texttt{LGT.StaggeredRing.fermionShift\_staggeredMass},
 \texttt{LGT.StaggeredRing.fermionShift\_hamiltonian},
-\texttt{LGT.StaggeredRing.fermionShift\_hamiltonian\_zero}.
+\texttt{LGT.StaggeredRing.fermionShift\_hamiltonian\_zero},
+\texttt{LGT.StaggeredRing.tensorTranslation},
+\texttt{LGT.StaggeredRing.isTranslation\_tensorTranslation},
+\texttt{LGT.StaggeredRing.tensor\_fermionShift\_bijective},
+\texttt{LGT.StaggeredRing.tensor\_fermionShift\_hamiltonian},
+\texttt{LGT.StaggeredRing.isTranslation\_fluxMatter},
+\texttt{LGT.StaggeredRing.fluxMatter\_fermionShift\_hamiltonian},
+\texttt{LGT.StaggeredRing.fluxMatter\_fermionShift\_hamiltonian\_zero}.
 
 \end{document}

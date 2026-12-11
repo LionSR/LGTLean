@@ -27,11 +27,15 @@ with link spaces of functions on a finite group it is the finite-dimensional the
 * `LGT.GaugeSystem.tensor` — the gauge system of operators on the tensor product of the matter
   and link spaces.
 * `LGT.tensorBasis` — product basis states, for matter and link spaces with bases.
+* `LGT.tensorRelabel` — the relabelling of identical vertices and links, by conjugation with
+  the reindexing of the tensor factors.
 
 ## Main results
 
 * `LGT.GaugeSystem.tensor_linkEmb_tensorBasis`, `LGT.GaugeSystem.tensor_matterEmb_tensorBasis` —
   the action of link and matter operators on product basis states.
+* `LGT.GaugeSystem.tensorRelabel_matterEmb`, `LGT.GaugeSystem.tensorRelabel_linkEmb` — the
+  relabelling moves the operators of a vertex or of a link to the relabelled vertex or link.
 -/
 
 open scoped TensorProduct
@@ -268,5 +272,61 @@ theorem GaugeSystem.tensor_matterEmb_tprod_of_eq_smul (v : V) (K : Module.End �
     Function.update_eq_self, TensorProduct.smul_tmul']
 
 end ProductStates
+
+section Relabel
+
+/-! ### Relabelling identical vertices and links -/
+
+/-- Conjugation by a tensor product of linear equivalences acts on an operator of the left
+factor through the conjugation by the first one. -/
+theorem _root_.TensorProduct.conjAlgEquiv_congr_rTensor {M N M' N' : Type*} [AddCommGroup M]
+    [Module 𝕜 M] [AddCommGroup N] [Module 𝕜 N] [AddCommGroup M'] [Module 𝕜 M'] [AddCommGroup N']
+    [Module 𝕜 N'] (e : M ≃ₗ[𝕜] M') (e' : N ≃ₗ[𝕜] N') (f : Module.End 𝕜 M) :
+    (TensorProduct.congr e e').conjAlgEquiv 𝕜 (f.rTensor N) =
+      (e.conjAlgEquiv 𝕜 f).rTensor N' :=
+  TensorProduct.ext' fun x y ↦ by simp [LinearEquiv.conjAlgEquiv_apply]
+
+/-- Conjugation by a tensor product of linear equivalences acts on an operator of the right
+factor through the conjugation by the second one. -/
+theorem _root_.TensorProduct.conjAlgEquiv_congr_lTensor {M N M' N' : Type*} [AddCommGroup M]
+    [Module 𝕜 M] [AddCommGroup N] [Module 𝕜 N] [AddCommGroup M'] [Module 𝕜 M'] [AddCommGroup N']
+    [Module 𝕜 N'] (e : M ≃ₗ[𝕜] M') (e' : N ≃ₗ[𝕜] N') (f : Module.End 𝕜 N) :
+    (TensorProduct.congr e e').conjAlgEquiv 𝕜 (f.lTensor M) =
+      (e'.conjAlgEquiv 𝕜 f).lTensor M' :=
+  TensorProduct.ext' fun x y ↦ by simp [LinearEquiv.conjAlgEquiv_apply]
+
+variable {M L : Type*} [AddCommGroup M] [Module 𝕜 M] [AddCommGroup L] [Module 𝕜 L]
+
+variable (𝕜 M L) in
+/-- **The relabelling of identical vertices and links**: with the same matter space `M` at
+every vertex and the same link space `L` on every link, the conjugation by the linear
+equivalence of the state space that moves the tensor factor of the vertex `v` to `σV v` and that
+of the link `e` to `σE e`. -/
+def tensorRelabel (σV : V ≃ V) (σE : E ≃ E) :
+    Module.End 𝕜 ((⨂[𝕜] _ : V, M) ⊗[𝕜] (⨂[𝕜] _ : E, L)) ≃ₐ[𝕜]
+      Module.End 𝕜 ((⨂[𝕜] _ : V, M) ⊗[𝕜] (⨂[𝕜] _ : E, L)) :=
+  (TensorProduct.congr (PiTensorProduct.reindex 𝕜 (fun _ ↦ M) σV)
+    (PiTensorProduct.reindex 𝕜 (fun _ ↦ L) σE)).conjAlgEquiv 𝕜
+
+variable (Λ : Lattice V E) (link : E → GaugeLink D (Module.End 𝕜 L))
+  (matter : V → Matter D (Module.End 𝕜 M)) (σV : V ≃ V) (σE : E ≃ E)
+
+/-- The relabelling moves the operators of the vertex `v` to the vertex `σV v`. -/
+theorem GaugeSystem.tensorRelabel_matterEmb (v : V) (K : Module.End 𝕜 M) :
+    tensorRelabel 𝕜 M L σV σE
+        ((GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) Λ link matter).matterEmb v K) =
+      (GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) Λ link matter).matterEmb (σV v) K :=
+  (TensorProduct.conjAlgEquiv_congr_rTensor _ _ _).trans
+    (congrArg (LinearMap.rTensor _) (conjAlgEquiv_reindex_siteEnd σV v K))
+
+/-- The relabelling moves the operators of the link `e` to the link `σE e`. -/
+theorem GaugeSystem.tensorRelabel_linkEmb (e : E) (K : Module.End 𝕜 L) :
+    tensorRelabel 𝕜 M L σV σE
+        ((GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) Λ link matter).linkEmb e K) =
+      (GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) Λ link matter).linkEmb (σE e) K :=
+  (TensorProduct.conjAlgEquiv_congr_lTensor _ _ _).trans
+    (congrArg (LinearMap.lTensor _) (conjAlgEquiv_reindex_siteEnd σE e K))
+
+end Relabel
 
 end LGT

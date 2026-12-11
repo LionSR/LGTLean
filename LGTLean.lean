@@ -71,6 +71,7 @@ import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
+import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
