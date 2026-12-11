@@ -61,6 +61,8 @@ source; they are proved here. See `docs/paper-gaps/qd_torus_scope.tex`.
   exactly the energies of the configurations.**
 * `LGT.GroupElement.physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff` — **so are its
   eigenvalues on the gauge-invariant subspace.**
+* `LGT.GroupElement.vortexEnergy_pos` — for a faithful unitary representation and `β > 0`, a
+  nontrivial vortex has positive energy.
 * `LGT.GroupElement.magneticEnergy_eq_of_single` — a single vortex costs its vortex energy.
 * `LGT.GroupElement.card_mul_le_magneticEnergy_add` — every excited plaquette costs at least
   `2β (n - m)`.
@@ -145,6 +147,13 @@ identity. -/
 theorem le_vortexEnergy (hβ : 0 ≤ β) {m : ℝ} (hm : ∀ h, h ≠ 1 → (D h).trace.re ≤ m) {h : G}
     (hh : h ≠ 1) : 2 * β * (Fintype.card n - m) ≤ vortexEnergy D β h :=
   mul_le_mul_of_nonneg_left (by linarith [hm h hh]) (by positivity)
+
+/-- For a faithful unitary representation and `β > 0`, a vortex whose holonomy is not trivial
+has positive energy. -/
+theorem vortexEnergy_pos (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hinj : Function.Injective D)
+    (hβ : 0 < β) {h : G} (hh : h ≠ 1) : 0 < vortexEnergy D β h :=
+  mul_pos (by positivity) (sub_pos.2 (lt_of_le_of_ne (re_trace_le_card hD h) fun he ↦
+    hh (eq_one_of_re_trace_eq_card hD ((injective_iff_trace_eq_card hD).1 hinj) he)))
 
 end Vortex
 

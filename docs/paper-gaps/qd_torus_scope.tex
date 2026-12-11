@@ -88,9 +88,28 @@ simultaneous conjugation.
   $\operatorname{Re}\chi_j$ off the identity, attained by a pair of vortices
   $a,a^{-1}$ on the two sides of one link. For a nonabelian group a single
   vortex exists on the torus in the class of every commutator
-  $aba^{-1}b^{-1}$. These statements on the torus are not in the source.
-  Open: whether, for a nonabelian group on the torus, a single vortex exists
-  only in the classes of commutators, and the exact gap in that case.
+  $aba^{-1}b^{-1}$. Conversely, if every plaquette but one is flat, the
+  holonomy of that plaquette is a conjugate of the commutator of the two
+  windings of the configuration: the relations of the flat plaquettes carry the
+  holonomy of each row up to the next, and only the excited plaquette breaks the
+  transport around the torus. So the holonomies of single vortices on the torus
+  are exactly the commutators of $G$. A configuration that is not flat is either
+  a single vortex, of holonomy a nontrivial commutator, or has at least two
+  excited plaquettes. Hence, for any finite group, a unitary $j$, $\beta\ge0$
+  and $L\ge2$, with $c$ maximizing $\operatorname{Re}\chi_j$ on the
+  nontrivial commutators and $a$ maximizing it off the identity, both
+  $-2\beta\dim j\,L^2+2\beta(\dim j-\operatorname{Re}\chi_j(c))$ (a single
+  vortex) and $-2\beta\dim j\,L^2+2\cdot2\beta(\dim j-\operatorname{Re}
+  \chi_j(a))$ (a pair) are gauge-invariant eigenvalues, and every other
+  gauge-invariant eigenvalue is at least the smaller of the two. For a faithful
+  $j$ and $\beta>0$ this minimum is positive and is exactly the gap. These
+  statements on the torus are not in the source.
+  Open: the exact gap for a representation that is not faithful. Vortices whose
+  holonomy lies in the kernel $K$ of $j$ cost nothing, so the bound above may
+  be zero; the gap is then a minimum over holonomies outside $K$, where a
+  single costly vortex may have as holonomy any product $ck$ of a commutator
+  $c$ and an element $k\in K$, accompanied by vortices in $K$. Passing to the
+  faithful representation of $G/K$ would settle it.
 \item The dimension of the ground space is computed on the $L\times L$ square
   torus only, for every $L\ge1$: it is the number of commuting pairs in $G$ up
   to simultaneous conjugation, $|G|^2$ for an abelian group (four for
@@ -124,9 +143,17 @@ and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
 \texttt{LGT.GroupElement.physical\_inf\_eigenspace\_magneticHamiltonian\_ne\_bot\_iff},
 \texttt{LGT.GroupElement.le\_re\_of\_physical\_inf\_eigenspace\_ne\_bot},
 \texttt{LGT.QuantumDouble.card\_excited\_ne\_one},
-\texttt{LGT.QuantumDouble.physical\_gap\_of\_comm} and
-\texttt{LGT.QuantumDouble.magneticEnergy\_windingConfig} (in
+\texttt{LGT.QuantumDouble.physical\_gap\_of\_comm},
+\texttt{LGT.QuantumDouble.magneticEnergy\_windingConfig} and
+\texttt{LGT.GroupElement.vortexEnergy\_pos} (in
 \texttt{LGTLean/Models/PureGauge/MagneticSpectrum.lean});
+\texttt{LGT.QuantumDouble.exists\_holonomy\_neg\_one\_eq\_conj\_commutator},
+\texttt{LGT.QuantumDouble.holonomy\_mem\_commutatorSet\_of\_single},
+\texttt{LGT.QuantumDouble.exists\_single\_iff\_mem\_commutatorSet},
+\texttt{LGT.QuantumDouble.add\_min\_le\_magneticEnergy},
+\texttt{LGT.QuantumDouble.physical\_gap} and
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap} (in
+\texttt{LGTLean/Models/PureGauge/TorusVortices.lean});
 \texttt{LGT.QuantumDouble.flatOrbitEquiv},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
