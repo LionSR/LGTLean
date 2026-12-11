@@ -52,8 +52,15 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
   the common fixed space of the plaquette operators, the spectrum is
   $-\beta L^2+4\beta j$, the gap $4\beta$ is attained by a gauge-invariant
   state, and the gauge average of the trivial configuration is
-  $\Psi_{\mathrm{TC}}$. The four-fold degeneracy of the gauge-invariant
-  ground space on the torus is not proved.
+  $\Psi_{\mathrm{TC}}$. The gauge-invariant ground space has dimension four
+  for every $L\ge1$: every flat configuration is gauge equivalent to exactly
+  one of four representatives, labelled by its holonomies around the two
+  non-contractible cycles. The degeneracy is stated in none of the sources
+  (arXiv:1409.3085v2, lines 603--605, identify the ground state with that of
+  Kitaev's quantum double; arXiv:1407.1025, line 1273, mentions the
+  degeneracy of $\mathsf G$-injective parent Hamiltonians on the torus at the
+  virtual level); the classical reference is A.~Yu.~Kitaev, Ann.~Phys.~303
+  (2003) 2. It is proved for $\mathbb{Z}_2$ on the square torus only.
 \item The duality is proved for any finite lattice with a family of
   plaquettes under two hypotheses: every configuration of plaquette fluxes
   occurs, and every configuration with trivial fluxes is a pure gauge. Both
@@ -73,13 +80,16 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
 \texttt{LGT.Z2.toricCode\_ground\_iff}, \texttt{LGT.Z2.toricCode\_eigenvalue},
 \texttt{LGT.Z2.toricCode\_firstExcited} and
 \texttt{LGT.Z2.configBasis\_repr\_gaugeSum\_one} (in
-\texttt{ToricCode.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_dualityMap},
+\texttt{ToricCode.lean}); \texttt{LGT.Z2.existsUnique\_gaugeAct\_windingConfig}
+and \texttt{LGT.Z2.finrank\_toricCodeGroundSpace} (in
+\texttt{TorusGroundSpace.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_dualityMap},
 \texttt{LGT.Z2.range\_dualityMap} and
 \texttt{LGT.Z2.rectangle\_exists\_physical\_eigenvector\_iff} (in
 \texttt{Duality.lean}). Elimination: the strong-coupling statements for a
 general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
-\texttt{LGTLean/Gauge/StringEnergy.lean}; the ground-space degeneracy and the
-duality on the torus need the homology of the torus with $\mathbb{Z}_2$
-coefficients, which is not formalized.
+\texttt{LGTLean/Gauge/StringEnergy.lean}; the homology of the torus with $\mathbb{Z}_2$
+coefficients is made concrete for the square torus in
+\texttt{TorusGroundSpace.lean}; the quantum double of a general finite group
+and surfaces of higher genus are not treated.
 
 \end{document}
