@@ -34,7 +34,8 @@ Theorem `thm:OnlyFieldGaugeGroup` (line 848, proof at lines 1838–1892).
 **Scope restriction (normal tensors):** the source states Theorem `thm:OnlyFieldGaugeGroup`
 for a tensor in canonical form II, `B = ⊕_{j,q} μ_{j,q} B_j` with several normal blocks. This
 file proves it for a normal tensor, which is the canonical form with one block (the weight of
-the block cancels from the statement). See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
+the block cancels from the statement); the canonical form with several blocks is in
+`LGTLean/States/PureGaugeSymmetryCF.lean`. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
 The lemmas on words of a block-injective family (`exists_sum_smul_mul_evalWord_eq_one` to
 `exists_gl_of_mul_eq_mul`) and on unitary mixing (`sum_conjTranspose_twist_mul_twist`) mention
@@ -46,6 +47,8 @@ pin.
 * `LGT.MPS.exists_gl_of_mul_eq_mul` — if `P^i Q^j = K^i K^j` for a block-injective `K`, then
   `P = K X` and `Q = X⁻¹ K` for an invertible `X`.
 * `LGT.MPS.exists_gl_of_pair_invariant` — Lemma `thm:InvFieldTensor` for a normal tensor.
+* `LGT.MPS.exists_projective_of_twist_mul_twist_eq` — the virtual action and its multiplier from
+  the two-site identity `eq:RLB`.
 * `LGT.MPS.exists_projective_of_gauge_invariant` — Theorem `thm:OnlyFieldGaugeGroup` for a
   normal tensor: the virtual action is a projective representation with the multiplier of `𝓡`.
 * `LGT.MPS.exists_unitary_projectiveRepresentation_of_gauge_invariant` — the same with a
@@ -244,6 +247,24 @@ theorem exists_gl_of_pair_invariant (hB : Kraus.IsNBlkInjective B (N + 1))
       ∀ i, ∑ j, L i j • B j = (↑X⁻¹ : Matrix β β ℂ) * B i :=
   exists_gl_of_mul_eq_mul hB (twist_mul_twist_eq_of_pair_invariant hB R L h)
 
+/-- **The virtual action from the two-site identity.** If `𝓡` is a projective representation with
+multiplier `γ` and `(𝓡(g) · B)^i (𝓛(g) · B)^k = B^i B^k` for a normal tensor `B` (`eq:RLB`),
+then `𝓡(g) · B = B X(g)` and `𝓛(g) · B = X(g)⁻¹ B` with `X(g) X(h) = γ(g, h) X(gh)`. Source:
+arXiv:1708.00362v2, the proof of `thm:InvFieldTensor` from `eq:RLB` (lines 1784–1832) and the
+multiplier computation in the proof of `thm:OnlyFieldGaugeGroup` (lines 1859–1891). -/
+theorem exists_projective_of_twist_mul_twist_eq {G : Type*} [Group G] (γ : G × G → ℂ)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
+    (hB : Kraus.IsNBlkInjective B (N + 1))
+    (h2 : ∀ (g : G) (i k : α), (∑ j, R g i j • B j) * (∑ l, L g k l • B l) = B i * B k) :
+    ∃ X : G → GL β ℂ, (∀ g i, ∑ j, R g i j • B j = B i * X g) ∧
+      (∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix β β ℂ) * B i) ∧
+      ∀ g h, (X g : Matrix β β ℂ) * X h = γ (g, h) • (X (g * h) : Matrix β β ℂ) := by
+  choose X hXR hXL using fun g ↦ exists_gl_of_mul_eq_mul hB (h2 g)
+  refine ⟨X, hXR, hXL, fun g h ↦ eq_of_forall_letter_mul_eq hB fun i ↦ ?_⟩
+  rw [← Matrix.mul_assoc, ← hXR, Matrix.mul_smul, ← hXR, Finset.sum_mul]
+  simp only [Matrix.smul_mul, ← hXR, sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
+    ← smul_smul, ← Finset.smul_sum]
+
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a normal tensor.** Let `𝓡` be a projective
 representation with multiplier `γ`, `𝓡(g) 𝓡(h) = γ(g, h) 𝓡(gh)`, and let `𝓡(g) ⊗ 𝓛(g)` on two
 neighbouring sites fix the matrix product vector of a normal tensor `B` for every `g`. Then
@@ -259,12 +280,9 @@ theorem exists_projective_of_gauge_invariant {G : Type*} [Group G] (γ : G × G 
         mpv B (Fin.cons i (Fin.cons k w))) :
     ∃ X : G → GL β ℂ, (∀ g i, ∑ j, R g i j • B j = B i * X g) ∧
       (∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix β β ℂ) * B i) ∧
-      ∀ g h, (X g : Matrix β β ℂ) * X h = γ (g, h) • (X (g * h) : Matrix β β ℂ) := by
-  choose X hXR hXL using fun g ↦ exists_gl_of_pair_invariant hB (R g) (L g) (hsym g)
-  refine ⟨X, hXR, hXL, fun g h ↦ eq_of_forall_letter_mul_eq hB fun i ↦ ?_⟩
-  rw [← Matrix.mul_assoc, ← hXR, Matrix.mul_smul, ← hXR, Finset.sum_mul]
-  simp only [Matrix.smul_mul, ← hXR, sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
-    ← smul_smul, ← Finset.smul_sum]
+      ∀ g h, (X g : Matrix β β ℂ) * X h = γ (g, h) • (X (g * h) : Matrix β β ℂ) :=
+  exists_projective_of_twist_mul_twist_eq γ R L hR hB fun g ↦
+    twist_mul_twist_eq_of_pair_invariant hB (R g) (L g) (hsym g)
 
 /-- **Unitarity of the virtual action.** If `Σ_i (F^i)† S F^i = c · 1` with `c ≠ 0`, `𝓡` is
 unitary and `𝓡 · F = F X`, then `X` is unitary. With `S = 1` this is the trace preservation
@@ -286,6 +304,26 @@ section Projective
 variable {α : Type*} [Fintype α] [DecidableEq α] {G : Type} [Group G] {D N : ℕ}
   {B : MPTensor α (Fin D)}
 
+/-- **The unitary virtual action from the two-site identity.** For a normal tensor `B` with
+`Σ_i (B^i)† B^i = c · 1`, `c ≠ 0`, a unitary projective representation `𝓡` with multiplier `γ`
+and `(𝓡(g) · B)^i (𝓛(g) · B)^k = B^i B^k` (`eq:RLB`), the virtual action is a unitary
+projective representation with multiplier `γ`. Source: arXiv:1708.00362v2, proof of
+`thm:OnlyFieldGaugeGroup` (lines 1838–1892). -/
+theorem exists_unitary_projectiveRepresentation_of_twist_mul_twist_eq (γ : ScalarCocycle G)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
+    (hRu : ∀ g, R g ∈ Matrix.unitaryGroup α ℂ) (hB : Kraus.IsNBlkInjective B (N + 1))
+    {c : ℂ} (hc : c ≠ 0) (hTP : ∑ i, (B i)ᴴ * B i = c • 1)
+    (h2 : ∀ (g : G) (i k : α), (∑ j, R g i j • B j) * (∑ l, L g k l • B l) = B i * B k) :
+    ∃ X : ProjectiveRepresentation (D := D) γ,
+      (∀ g i, ∑ j, R g i j • B j = B i * (X.X g : Matrix (Fin D) (Fin D) ℂ)) ∧
+      (∀ g i, ∑ j, L g i j • B j = (↑(X.X g)⁻¹ : Matrix (Fin D) (Fin D) ℂ) * B i) ∧
+      ∀ g, (X.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup (Fin D) ℂ := by
+  obtain ⟨X, hXR, hXL, hX⟩ :=
+    exists_projective_of_twist_mul_twist_eq (fun p ↦ (γ p : ℂ)) R L hR hB h2
+  have hTP' : ∑ i, (B i)ᴴ * (1 : Matrix (Fin D) (Fin D) ℂ) * B i = c • 1 := by
+    simpa only [Matrix.mul_one] using hTP
+  exact ⟨⟨X, hX⟩, hXR, hXL, fun g ↦ mem_unitaryGroup_of_twist_eq (hRu g) hc hTP' (hXR g)⟩
+
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a normal tensor, with unitarity.** For a normal
 tensor `B` with trace-preserving transfer map up to the weight `c`
 (`Σ_i (B^i)† B^i = c · 1`), a unitary projective representation `𝓡` with multiplier `γ` and
@@ -304,12 +342,9 @@ theorem exists_unitary_projectiveRepresentation_of_gauge_invariant (γ : ScalarC
     ∃ X : ProjectiveRepresentation (D := D) γ,
       (∀ g i, ∑ j, R g i j • B j = B i * (X.X g : Matrix (Fin D) (Fin D) ℂ)) ∧
       (∀ g i, ∑ j, L g i j • B j = (↑(X.X g)⁻¹ : Matrix (Fin D) (Fin D) ℂ) * B i) ∧
-      ∀ g, (X.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-  obtain ⟨X, hXR, hXL, hX⟩ :=
-    exists_projective_of_gauge_invariant (fun p ↦ (γ p : ℂ)) R L hR hB hsym
-  have hTP' : ∑ i, (B i)ᴴ * (1 : Matrix (Fin D) (Fin D) ℂ) * B i = c • 1 := by
-    simpa only [Matrix.mul_one] using hTP
-  exact ⟨⟨X, hX⟩, hXR, hXL, fun g ↦ mem_unitaryGroup_of_twist_eq (hRu g) hc hTP' (hXR g)⟩
+      ∀ g, (X.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup (Fin D) ℂ :=
+  exists_unitary_projectiveRepresentation_of_twist_mul_twist_eq γ R L hR hRu hB hc hTP fun g ↦
+    twist_mul_twist_eq_of_pair_invariant hB (R g) (L g) (hsym g)
 
 end Projective
 

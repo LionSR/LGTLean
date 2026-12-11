@@ -6,9 +6,10 @@
 
 \input{command}
 
-\title{Local Symmetry of a Gauge Field Matrix Product Vector: Normal Tensors Only}
+\title{Local Symmetry of a Gauge Field Matrix Product Vector: Normal Tensors and
+Presentations by a Basis of Normal Tensors}
 \author{}
-\date{2026-12-09}
+\date{2026-12-11}
 
 \begin{document}
 \maketitle
@@ -42,17 +43,37 @@ multiplier $\gamma$.
 
 \section{Restriction}
 
-The formalized statement assumes that $B$ is normal, that is, the words of
-some length $N+1$ in the matrices of $B$ span all matrices. This is the
-canonical form with a single block, $B=\mu B_1$ with $\mu\neq 0$; the weight
-cancels from the statement. The source's theorem for several blocks is not
-formalized. Within the normal case the formal hypotheses are weaker than the
-source's: invariance is required only on the chain of $N+3$ sites with
-$\mathcal R$ on the first site and $\mathcal L$ on the second; the
-multiplier of $\mathcal L$ and unitarity are not used for the transformation
-law; unitarity of $X(g)$ uses unitarity of $\mathcal R(g)$ and
-$\sum_i B^{i\dagger}B^i=c\,\mathbb 1$ with $c\neq 0$, the trace preservation
-of canonical form II.
+The source's theorem is formalized for a canonical form presented as in
+TNLean, \texttt{IsLeftCanonicalBNTPresentation}: $B=\bigoplus_j\bigoplus_q
+\mu_{j,q}B_j$ with nonzero weights $\mu_{j,q}$, normal basis tensors $B_j$
+with $\sum_iB_j^{i\dagger}B_j^i=\mathbb 1$, and the vectors
+$\lvert\psi^N_{B_j}\rangle$ linearly independent for all large $N$. Compared
+with the source's hypotheses (canonical form II written in a basis of normal
+tensors without the gauges $V_{j,q}$, \texttt{eq:BsBlockStructure},
+lines 840--845):
+\begin{itemize}
+\item the left-canonical condition is the trace preservation of
+  $E_{B_j}(\cdot)=\sum_iB_j^i\cdot B_j^{i\dagger}$ in canonical form II
+  (\texttt{def:CFII}, line 404); the positive fixed point is not used;
+\item the linear independence of the $\lvert\psi^N_{B_j}\rangle$ replaces
+  the uniqueness of the basis element in \texttt{def:BNT} (line 424); the
+  source obtains it from that uniqueness by the cited
+  \texttt{prop:OrthogBNT} (line 1349), and this implication is not used;
+\item nonzero weights are the library's convention for canonical forms.
+\end{itemize}
+This is the remaining scope restriction. The other hypotheses are weaker
+than the source's: invariance is required with $\mathcal R$ on the first
+site and $\mathcal L$ on the second only, for every length $n+2$; the
+multiplier of $\mathcal L$ and unitarity are not used for the
+transformation law; unitarity of $X_j(g)$ uses unitarity of $\mathcal R(g)$
+and the left-canonical condition.
+
+The normal case is also formalized on its own, with hypotheses at one
+length: $B$ normal, that is, the words of some length $N+1$ in the matrices
+of $B$ span all matrices, and invariance on the chain of $N+3$ sites. This is
+the canonical form with a single block, $B=\mu B_1$ with $\mu\neq 0$; the
+weight cancels from the statement. Here unitarity of $X(g)$ uses
+$\sum_i B^{i\dagger}B^i=c\,\mathbb 1$ with $c\neq 0$.
 
 \section{Proof in the normal case}
 
@@ -87,24 +108,67 @@ two-site splitting above to the tensors $AB$ and $BA$, as the source's proof
 applies Theorem \texttt{thm:OnlyFieldGaugeGroup} to them (lines 2151--2225),
 and needs only that normal case.
 
+\section{Several blocks}
+
+For $B=\bigoplus_j\bigoplus_q\mu_{j,q}B_j$ the two-site identity holds block
+by block,
+\[
+  (\mathcal R\cdot B_j)^i(\mathcal L\cdot B_j)^k=B_j^iB_j^k
+  \qquad\text{for all }j,i,k,
+\]
+by the separation argument of \texttt{lem:BAAAA\_CFequ} (lines 1400--1443)
+with the two sites as the marked slot: with
+$\Delta_j=c_j(n+2)\bigl((\mathcal R\cdot B_j)^i(\mathcal L\cdot B_j)^k
+-B_j^iB_j^k\bigr)$ and $c_j(N)=\sum_q\mu_{j,q}^N$, invariance at length
+$n+2$ gives $\sum_j\operatorname{tr}(\Delta_jB_j^w)=0$ for every word $w$ of
+length $n$. For large $n$ the tuples $(B_j^w)_j$ span
+$\bigoplus_jM_{D_j}$, so every $\Delta_j=0$, and for every $j$ there is a
+large $n$ with $c_j(n+2)\neq 0$ (the source uses this at line 1437 without
+proof; TNLean proves it). The normal case then gives $X_j(g)$ for every $j$,
+and $X(g)=\bigoplus_j\bigoplus_qX_j(g)$ (\texttt{eq:XStruct1}) satisfies
+$\mathcal R(g)\cdot B=BX(g)$ and $\mathcal L(g)\cdot B=X(g)^{-1}B$.
+
+The source instead applies Theorem 1 to the blocked tensor $BB$ (line 1697:
+``$BB$ is in CF if $B$ is in CF''). That needs the blocked tensors $B_jB_j$
+to be normal and pairwise inequivalent up to a phase and a gauge, which the
+source does not show. The separation above uses only the words of the
+original basis tensors and does not need it. It also
+avoids the reversed pair $\mathcal L\otimes\mathcal R$ and
+\texttt{thm:GlobalSymmUnitary}: no permutation of blocks arises, also when
+weights of one basis tensor differ by a phase, so the source's conclusion
+that the permutation is trivial (line 1761) is correct for the local
+symmetry, although the corollary it is derived from is false as printed.
+
 \section{Elimination plan}
 
-For $B=\bigoplus_{j,q}\mu_{j,q}B_j$ with several blocks: apply Theorem 1 in
-canonical form (\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant}) to
-the tensor $BB$, whose basis of normal tensors is $\{B_jB_j\}$, to obtain
-$(\mathcal R\cdot B_j)^i(\mathcal L\cdot B_j)^k=B_j^iB_j^k$ for each $j$; then
-the normal case gives $X_j(g)$, and $X(g)=\bigoplus_j\bigoplus_qX_j(g)$. The
-missing steps are the presentation of $BB$ by a basis of normal tensors (it
-must be checked whether the blocked tensors $B_jB_j$ stay pairwise
-inequivalent up to a phase, and blocks merged where they do not), and the
-reduction of a general canonical form to TNLean's left-canonical
-presentation recorded in \texttt{kmzc17\_local\_symmetry\_normal.tex}.
+Derive the eventual linear independence of the
+$\lvert\psi^N_{B_j}\rangle$ from the uniqueness in \texttt{def:BNT} (for
+normal tensors, pairwise inequivalence up to a phase and a gauge; TNLean
+proves the converse implication), and reduce a canonical
+form with gauges $V_{j,q}$ to the left-canonical presentation; the
+conclusion is covariant under both.
 
 \section{Lean declarations}
 
+Normal case, in \texttt{LGTLean/States/PureGaugeSymmetry.lean}:
 \texttt{LGT.MPS.exists\_gl\_of\_pair\_invariant} (the lemma),
 \texttt{LGT.MPS.exists\_projective\_of\_gauge\_invariant} and
 \texttt{LGT.MPS.exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
-(the theorem), in \texttt{LGTLean/States/PureGaugeSymmetry.lean}.
+(the theorem), with the forms
+\texttt{LGT.MPS.exists\_projective\_of\_twist\_mul\_twist\_eq} and
+\texttt{LGT.MPS.exists\_unitary\_projectiveRepresentation\_of\_twist\_mul\_twist\_eq}
+that start from the two-site identity.
+
+Canonical form, in \texttt{LGTLean/States/PureGaugeSymmetryCF.lean}:
+\texttt{LGT.MPS.basis\_twist\_mul\_twist\_eq\_of\_pair\_invariant} (the
+two-site identity for every block),
+\texttt{LGT.MPS.toTensor\_exists\_gl\_of\_pair\_invariant} (the lemma),
+\texttt{LGT.MPS.toTensor\_exists\_projective\_of\_gauge\_invariant} and
+\texttt{LGT.MPS.toTensor\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
+(the theorem, with $X=\bigoplus_j\bigoplus_qX_j$ written
+\texttt{LGT.MPS.copyBlockDiagonal}), and the block-by-block forms
+\texttt{LGT.MPS.basis\_exists\_gl\_of\_pair\_invariant},
+\texttt{LGT.MPS.basis\_exists\_projective\_of\_gauge\_invariant} and
+\texttt{LGT.MPS.basis\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}.
 
 \end{document}

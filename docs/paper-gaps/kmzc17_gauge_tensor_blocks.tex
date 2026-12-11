@@ -6,7 +6,8 @@
 
 \input{command}
 
-\title{Blocks of the Gauge-Field Tensor: Equivalence, Contragredients and One Normal Block}
+\title{Blocks of the Gauge-Field Tensor: Equivalence, Contragredients and the Blocks of a
+Canonical Form}
 \author{}
 \date{2026-12-11}
 
@@ -72,9 +73,8 @@ $D^r$ and $D^l$ is used. The hypotheses are those of the source or weaker.
 The formalized statement is for one normal tensor $B$ (a block $B_j$ of the
 source), with the transformation law \texttt{eq:BLRTGroupransformation} for
 $B$ as a hypothesis. For a normal tensor that law is the conclusion of the
-formalized Theorem \texttt{thm:OnlyFieldGaugeGroup}; for several blocks it is
-the open part of that theorem (\texttt{kmzc17\_gauge\_symmetry\_normal.tex}).
-This is the scope restriction.
+formalized Theorem \texttt{thm:OnlyFieldGaugeGroup}; for several blocks see
+the next section.
 
 Within one block the following are used:
 \begin{itemize}
@@ -93,6 +93,25 @@ Within one block the following are used:
 Item 2 of the source's proof (line 2040) writes $Y^a(g)$ for $X_j^a(g)$.
 Relations between representations are linear equivalences, and
 $\overline{X^a}$ is read as the contragredient, as above.
+
+\section{Proposition \texttt{prop:BstructGeneral}: canonical form}
+
+For a canonical form $B=\bigoplus_j\bigoplus_q\mu_{j,q}B_j$ in TNLean's
+left-canonical presentation (the scope restriction of
+\texttt{kmzc17\_gauge\_symmetry\_normal.tex}), items 1--3 are formalized for
+every block $B_j$ with the local symmetry of \texttt{def:BBSymm} as
+hypothesis instead of the transformation law. The decomposition
+$X_j(g)=T^{-1}\bigl(\bigoplus_aX_j^a(g)\bigr)T$ of \texttt{rem:Xfreedom} is a
+hypothesis, stated as $\mathcal R(g)\cdot B_j=B_jT^{-1}(\bigoplus_a
+X_j^a(g))T$; by the uniqueness of the virtual action of a normal block this
+fixes $X_j(g)$, and the local symmetry then gives
+$\mathcal L(g)\cdot B_j=X_j(g)^{-1}B_j$ (Theorem
+\texttt{thm:OnlyFieldGaugeGroup} for a canonical form). The block
+$TB_jT^{-1}$ is normal and satisfies the hypotheses of the one-block
+statements, which give items 1--3; item 1 is transported back to $B_j$. The
+basis change $T$ acts on one block only and may destroy canonical form II
+(line 970); only normality of the block is used. The group structure of $G$
+and unitarity are not used.
 
 \section{Proposition \texttt{prop:HBsturct}: not formalized}
 
@@ -115,12 +134,12 @@ at lines 1947--1949); neither is formalized.
 
 \section{Elimination plan}
 
-Proposition \texttt{prop:BstructGeneral} for a tensor in canonical form II
-follows from the formal one-block statement once Theorem
-\texttt{thm:OnlyFieldGaugeGroup} is formalized for several blocks: projecting
-the transformation law to a block $j,q$ gives the hypotheses for $B_j$.
-Proposition \texttt{prop:HBsturct} is to be stated for $\mathcal H$, after a
-formalization of the irreducible projective representations of $G\times G$.
+Proposition \texttt{prop:BstructGeneral} for a canonical form is formalized
+up to the presentation restriction of
+\texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
+restriction here as well. Proposition \texttt{prop:HBsturct} is to be stated
+for $\mathcal H$, after a formalization of the irreducible projective
+representations of $G\times G$.
 
 \section{Lean declarations}
 
@@ -139,5 +158,12 @@ In \texttt{LGTLean/States/GaugeTensorBlockStructure.lean}:
 \texttt{LGT.MPS.exists\_sector\_contragredient\_equiv} and
 \texttt{LGT.MPS.exists\_sector\_equiv} (items 1--3 of Proposition
 \texttt{prop:BstructGeneral}).
+
+In \texttt{LGTLean/States/GaugeTensorBlockStructureCF.lean}:
+\texttt{LGT.MPS.conj\_basis\_transformation} (the transformation law of
+$TB_jT^{-1}$), \texttt{LGT.MPS.basis\_forall\_sector\_eq\_zero\_or\_exists\_equiv},
+\texttt{LGT.MPS.basis\_exists\_sector\_contragredient\_equiv} and
+\texttt{LGT.MPS.basis\_exists\_sector\_equiv} (items 1--3 of Proposition
+\texttt{prop:BstructGeneral} for every block of a canonical form).
 
 \end{document}
