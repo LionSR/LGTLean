@@ -79,6 +79,19 @@ $-i^N$, as in \texttt{mestr}. For the order $h,v,h',v'$ this holds for
 horizontal strings to the right and vertical strings upwards, at the boundary
 included.
 
+\paragraph{Strings in any direction.} If the vertices of an open path are
+distinct, a link $\ell_i$ occurs in the list $A(\ell_j)$ of a later link only
+for $i=j-1$, at the vertex $v_j$ where the path passes from $\ell_{j-1}$ to
+$\ell_j$, and it does so exactly when the incoming link $\ell_{j-1}$ comes
+after the outgoing link $\ell_j$ in the order at $v_j$. Hence $k$ is the
+number of such corners, whatever the directions of the steps, and the
+coefficient is $(-1)^k(-i)^N(-1)^r$. For the order $h,v,h',v'$ with links
+pointing right and up, a string to the left or down follows every link
+backwards and has the incoming link first at every corner, so $k=0$, $r=N$
+and the coefficient is $i^N$. At a corner where the string turns, the sign
+changes when it arrives from the left and turns up, arrives from below and
+turns right or left, or arrives from above and turns right.
+
 \paragraph{Plaquettes.} For the order $h,v,h',v'$ with links possibly missing
 at the boundary, the plaquette with corners $x_0,x_1,x_2,x_3$ (counterclockwise
 from the lower left) and links $a,b,c,d$ has
@@ -110,8 +123,19 @@ In \texttt{LGTLean/Reduction/FermionElimination/GeneralTerms.lean}:
 \texttt{globalConj\_plaquette}, \texttt{globalConj\_plaquette\_adjoint} and
 \texttt{globalConj\_meson} are derived from these, and
 \texttt{globalConj\_vertMeson} gives the vertical string. No restriction
-remains. The path is given by sequences of vertices and links indexed by
-$\mathbb N$, not by \texttt{LGT.Lattice.Path} and the Wilson line of a gauge
-system; a statement for those is not formalized.
+remains. These statements index the path by sequences of vertices and links. In
+\texttt{LGTLean/Reduction/FermionElimination/PathTerms.lean} they are stated
+for the paths \texttt{LGT.Lattice.Path} of the lattice
+(\texttt{globalConj\_trace\_path}, \texttt{globalConj\_string\_path}) and
+for the Wilson loops and hopping terms of a gauge system whose observables lie
+in the algebra of the transformation
+(\texttt{globalConj\_wilsonLoop\_path}, \texttt{globalConj\_hopping}),
+through the steps of a path
+(\texttt{LGTLean/Gauge/PathSteps.lean}). The rule for strings in any
+direction is \texttt{LGT.FermionElimination.LinkOrder.crossings\_xiLinks\_eq\_countP}
+and \texttt{listCrossings\_xiLinks\_eq\_countP\_corners}, with the closed
+forms \texttt{globalConj\_string\_of\_reverse\_order},
+\texttt{globalConj\_reversedString\_of\_reverse\_order} and
+\texttt{globalConj\_hopping\_of\_injective}.
 
 \end{document}
