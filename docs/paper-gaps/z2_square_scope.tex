@@ -97,12 +97,14 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
   checkerboard torus $\mathbb{Z}^2/\langle(w,-w),(h,h)\rangle$, not on the
   $L\times L$ square torus: the bond constraints of the tensor are the
   flatness of the plaquettes, the seam fluxes are gauge invariant, and the
-  transported states lie in the gauge-invariant ground space, which therefore
-  has dimension at least four. That the transported states span this ground
-  space is not proved: it needs the pure-gauge argument on the checkerboard
-  torus. arXiv:1407.1025, lines 249--283, identifies the weak-coupling
-  $\mathbb{Z}_2$ gauge theory with the toric code without writing either
-  lattice.
+  transported states lie in the gauge-invariant ground space. A flat
+  configuration with trivial seam fluxes is a pure gauge, so the flat
+  configurations fall into four gauge orbits labelled by the seam fluxes;
+  the ground space has dimension four, the four transported closures are a
+  basis of it, and the gauge average of the trivial configuration is twice
+  the transported state of trivial flux. arXiv:1407.1025, lines 249--283,
+  identifies the weak-coupling $\mathbb{Z}_2$ gauge theory with the toric
+  code without writing either lattice.
 \end{enumerate}
 
 \section{Formal status}
@@ -133,13 +135,18 @@ and \texttt{LGT.Z2.finrank\_toricCodeGroundSpace} (in
 \texttt{LGT.Z2.checkerboardSeam\_gaugeAct},
 \texttt{LGT.Z2.checkerboardState\_toricCodeTorusState\_mem} and
 \texttt{LGT.Z2.four\_le\_finrank\_checkerboardGroundSpace} (in
-\texttt{LGTLean/Examples/PEPS/ToricCodeTorus.lean}).
+\texttt{LGTLean/Examples/PEPS/ToricCodeTorus.lean});
+\texttt{LGT.Z2.exists\_gaugeAct\_of\_checkerboardSeam\_eq},
+\texttt{LGT.Z2.finrank\_checkerboardGroundSpace},
+\texttt{LGT.Z2.span\_checkerboardState\_toricCodeTorusState} and
+\texttt{LGT.Z2.gaugeSum\_one\_eq\_checkerboardState\_toricCodeFluxState\_one}
+(in \texttt{ToricCodeTorusDimension.lean}).
 Elimination: the strong-coupling statements for a
 general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
 \texttt{LGTLean/Gauge/StringEnergy.lean}; the homology of the torus with $\mathbb{Z}_2$
 coefficients is made concrete for the square torus in
-\texttt{TorusGroundSpace.lean}, and remains to be made concrete for the
-checkerboard torus; the quantum double of a general finite group
+\texttt{TorusGroundSpace.lean} and for the checkerboard torus in
+\texttt{ToricCodeTorusDimension.lean}; the quantum double of a general finite group
 and surfaces of higher genus are not treated.
 
 \end{document}
