@@ -8,7 +8,7 @@
 
 \title{The $\mathbb{Z}_2$ Gauge Theory in Two Space Dimensions: Scope}
 \author{}
-\date{2026-12-09}
+\date{2026-12-11}
 
 \begin{document}
 \maketitle
@@ -66,8 +66,14 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
   occurs, and every configuration with trivial fluxes is a pure gauge. Both
   are proved for the open square lattice of a rectangle, whose dual is the
   Ising model on the plaquettes with a field on each boundary plaquette. On
-  the torus neither hypothesis holds, and the sector-by-sector duality there
-  is not formalized.
+  the torus neither hypothesis holds; there the duality is proved sector by
+  sector. For each of the four characters $\chi_s$ of the windings the map
+  $|\mu\rangle\mapsto\sum_{\Phi(g)=\mu}\chi_s(\mathrm{winding}\,g)|g\rangle$
+  intertwines the gauge Hamiltonian with an Ising Hamiltonian whose couplings
+  across the row $y=0$ or the column $x=0$ change sign, vanishes on the dual
+  states with $\prod_p\sigma^z_p=-1$ and is injective on those with
+  $\prod_p\sigma^z_p=1$; the four images together are the gauge-invariant
+  subspace. This is proved for $\mathbb{Z}_2$ on the square torus only.
 \end{enumerate}
 
 \section{Formal status}
@@ -85,7 +91,10 @@ and \texttt{LGT.Z2.finrank\_toricCodeGroundSpace} (in
 \texttt{TorusGroundSpace.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_dualityMap},
 \texttt{LGT.Z2.range\_dualityMap} and
 \texttt{LGT.Z2.rectangle\_exists\_physical\_eigenvector\_iff} (in
-\texttt{Duality.lean}). Elimination: the strong-coupling statements for a
+\texttt{Duality.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_torusDualityMap},
+\texttt{LGT.Z2.torusDualityEquiv} and
+\texttt{LGT.Z2.torus\_exists\_physical\_eigenvector\_iff} (in
+\texttt{TorusDuality.lean}). Elimination: the strong-coupling statements for a
 general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
 \texttt{LGTLean/Gauge/StringEnergy.lean}; the homology of the torus with $\mathbb{Z}_2$
 coefficients is made concrete for the square torus in

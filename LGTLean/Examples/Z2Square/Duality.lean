@@ -35,9 +35,8 @@ Here the duality is proved, not cited.
 **Scope restriction (open rectangle):** the isomorphism is proved under the two hypotheses on
 the plaquettes, verified for the open square lattice of a rectangle. On the torus the flux map
 is not onto (the product of all plaquette fluxes is `1`) and not every flat configuration is a
-pure gauge (the two holonomies around the torus), so the duality holds sector by sector; this is
-not formalized.
-See `docs/paper-gaps/z2_square_scope.tex`.
+pure gauge (the two holonomies around the torus), so the duality holds sector by sector; that is
+proved in `LGTLean/Examples/Z2Square/TorusDuality.lean`. See `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 
