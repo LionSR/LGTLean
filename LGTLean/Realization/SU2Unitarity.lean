@@ -33,11 +33,10 @@ The inner product of the link space (`LGT.SU2Irreps.linkInnerHom`) is written in
 bases, with the Gram matrices of the Fischer inner product, `⟨Y, X⟩ = tr(Y† G⁻¹ X G)` on every
 block, and is positive definite (`LGT.SU2Irreps.blockInner_self_eq_zero_iff`).
 
-**Scope restriction (invariance of the inner product):** that the Fischer inner product is
-invariant under `SU(2)`, so that the bases `x^α / √α!` are the standard bases `|j m⟩` up to
-phases, is the classical fact behind the identification and is not proved here; nor are the
-blocks identified entry by entry with the Clebsch–Gordan coefficients. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+That the Fischer inner product is invariant under `SU(2)`, so that the bases `x^α / √α!` are the
+standard bases `|j m⟩` up to phases, is proved in `LGTLean/Realization/SU2FischerInvariance.lean`,
+and the entrywise identification of the blocks with the Clebsch–Gordan coefficients in
+`LGTLean/Realization/SU2ClebschGordan.lean` (`docs/paper-gaps/su2_monomial_coupling.tex`).
 
 The lemmas on the Fischer inner product mention no gauge theory and belong in QICLean; they move
 there together with `LGT.SU2Irreps`.

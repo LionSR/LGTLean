@@ -559,8 +559,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   The Fischer inner product is `SU(2)`-invariant (`Realization/SU2FischerInvariance.lean`):
   substitution by `A` is adjoint to substitution by `Aᵀ`, so `ρ_k(M)† G_k ρ_k(M) = G_k` for
   unitary `M`, and the left and right translations preserve the inner product of the link space.
-  Open: the entrywise identification with the Clebsch–Gordan coefficients
-  (`docs/paper-gaps/su2_monomial_coupling.tex`)
+- [x] the blocks of the untruncated `SU(2)` link are, entry by entry, Clebsch–Gordan coefficients
+  times `√(dim J/dim K)` (`USum` of 1503.02312, Proposition 3 of 1409.3085), in the bases
+  `x^α/√α!` with `|jμ⟩ ↔ x₀^{j−μ}x₁^{j+μ}/√((j−μ)!(j+μ)!)` and `m = μ + ½`, with no sign
+  (`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`, `Realization/SU2ClebschGordan.lean`);
+  `su2_monomial_coupling.tex` is resolved. Not formalized: that the representation matrices in
+  these bases are the Wigner matrices
 - [x] strong coupling of the untruncated `SU(2)` theory (`Models/SU2Lattice/FluxTube.lean`):
   `U` and `U'` send the singlet block into spin `½` only, so `L² U|0⟩ = ¾ U|0⟩`; on any lattice
   the flux tube along a path following no link twice (either direction) has `H_E`-eigenvalue

@@ -25,9 +25,9 @@ represented in `SU(2)`.
 The pairing and the substitution mention no gauge theory; they move to QICLean with the next
 QICLean pin.
 
-**Scope restriction (normalization and basis):** see
-`docs/paper-gaps/su2_monomial_coupling.tex`. This file closes the first of the two items left
-open there; the entrywise identification with the Clebsch–Gordan coefficients remains open.
+This file closes the first of the two items of `docs/paper-gaps/su2_monomial_coupling.tex`; the
+entrywise identification with the Clebsch–Gordan coefficients is
+`LGTLean/Realization/SU2ClebschGordan.lean`.
 
 Source: Zohar and Burrello, arXiv:1409.3085, lines 460–493 (the untruncated link variable in the
 representation basis, whose basis states `|j m n⟩` are orthonormal); Zohar, Cirac and Reznik,

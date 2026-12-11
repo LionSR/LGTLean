@@ -88,6 +88,7 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
 import LGTLean.Realization.SU2FischerInvariance

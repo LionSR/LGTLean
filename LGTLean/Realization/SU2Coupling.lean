@@ -27,9 +27,11 @@ Clebsch–Gordan intertwiners up to one nonzero factor for every pair of blocks 
 monomial bases of the spaces of homogeneous polynomials, which are not orthonormal. The
 representation and the intertwiners are those of the sources up to these factors and this change
 of basis; every statement here and downstream concerns gauge covariance, which is insensitive to
-both. The factors of the matrix elements `D^J_{MM'}(g)` themselves, needed to identify `U` with
-the multiplication operator by the fundamental representation, are not computed. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+both. The factors and the change of basis are computed in
+`LGTLean/Realization/SU2ClebschGordan.lean`, where the rescaled blocks are the Clebsch–Gordan
+coefficients times `√(dim J / dim K)`; the matrix elements `D^J_{MM'}(g)` themselves, needed to
+identify `U` with the multiplication operator by the fundamental representation, are not
+computed. See `docs/paper-gaps/su2_monomial_coupling.tex`.
 
 ## Main definitions
 
