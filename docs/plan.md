@@ -537,9 +537,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   commuting vertex unitaries over any finite lattice without loops with ordered links, the
   conjugation Φ as an algebra automorphism, `Urtrans` with the sign factor of the links after the
   link at its two ends (`ξ_h`, `ξ_v` for the order `h, v, h', v'`); `HBtr` and `mestr` for this Φ
-  (`GlobalTerms.lean`; plaquettes and strings away from the boundary,
-  `docs/paper-gaps/zc18_bulk_sign_factors.tex`)
-- [ ] vertical mesons, general Wilson loops, and boundary plaquettes under the `𝒰` of 1805.05347
+  (`GlobalTerms.lean`, derived from the general statements of `GeneralTerms.lean`)
+- [x] vertical mesons, general Wilson loops and strings, and boundary plaquettes under the `𝒰` of
+  1805.05347 (`Reduction/FermionElimination/GeneralTerms.lean`): the sign factor is the product
+  of `P` over the links after each link of the path, with the sign `(-1)^k` of the crossings;
+  `HBtr` at every plaquette with `ξ_p = P_a P_b ∏_{M₃} P`; strings whose outgoing link precedes
+  the incoming one carry `-i^N`; extensions of the source beyond the bulk horizontal meson and
+  plaquette (line 304); `zc18_bulk_sign_factors.tex` resolved
+- [ ] bridge the ℕ-indexed paths of `GeneralTerms.lean` to `LGT.Lattice.Path` and
+  `GaugeSystem.wilsonLine`; closed forms of the sign for strings turning down or running left
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
