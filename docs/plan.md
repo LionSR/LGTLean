@@ -460,8 +460,18 @@ Stage 4, started:
   `X = ⊕_j ⊕_q X_j`, with no permutation of the blocks and without `thm:GlobalSymmUnitary`;
   Proposition 4 for every block (`States/GaugeTensorBlockStructureCF.lean`). Restriction:
   TNLean's left-canonical BNT presentation (`kmzc17_gauge_symmetry_normal.tex`)
-- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–10; the
-  bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
+- [x] Proposition 9 (`lem:WigEckClassA`) through a matrix form of the generalized Wigner–Eckart
+  theorem (`Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum`, moves to QICLean): the
+  elementary `A` blocks are exactly the combinations `Σ_J α_J` of the coefficients of any
+  decomposition of `X^∨ ⊗ Y` into irreducibles (`States/MatterTensorBlocks.lean`); Proposition 10
+  (`prop:RXLYconnectionNormal`) with separate `X`, `Y`
+  (`States/MatterGaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
+  the contragredient for `\overline{X}` (equal for unitary `X`), and the swapped normality
+  citations of the proof at l.2406–2409 (`kmzc17_gauge_tensor_blocks.tex`)
+- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–8; the
+  existence of the decomposition into irreducibles in Proposition 9 (Maschke) and the count
+  `dim Hom_G(X^∨ ⊗ Y, Θ)`; the bridge from the uniqueness in `def:BNT` to TNLean's eventual
+  linear independence
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss

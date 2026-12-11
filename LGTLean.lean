@@ -139,6 +139,8 @@ import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.MatterGaugeSymmetry
+import LGTLean.States.MatterGaugeTensorBlockStructure
+import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PureGaugeSymmetry
