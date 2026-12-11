@@ -28,6 +28,7 @@ lines 243–261 (the lattice Schwinger model with staggered fermions).
 
 * `LGT.HardCoreBoson.isCAR` — the canonical anticommutation relations of the site.
 * `LGT.HardCoreBoson.isJWString_parity` — the parity is a Jordan–Wigner string element.
+* `LGT.HardCoreBoson.commute_parity_number` — the parity commutes with the number operator.
 -/
 
 namespace LGT
@@ -61,6 +62,11 @@ theorem parity_anticomm_create : parity 𝕜 * create 𝕜 = -(create 𝕜 * par
 theorem parity_anticomm_annihilate :
     parity 𝕜 * annihilate 𝕜 = -(annihilate 𝕜 * parity 𝕜) :=
   ext_site fun o ↦ by cases o <;> simp [parity_single, Finsupp.single_neg]
+
+/-- The parity commutes with the number operator: both are diagonal. -/
+theorem commute_parity_number : Commute (parity 𝕜) (number 𝕜) := by
+  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
+  rw [diagEnd_mul, diagEnd_mul, mul_comm]
 
 /-- The parity commutes with the gauge transformations: it is diagonal like the charge. -/
 theorem parity_mem_invariants : parity 𝕜 ∈ (matter c s).invariants := by

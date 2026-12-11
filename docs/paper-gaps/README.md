@@ -82,9 +82,10 @@ Notes:
   lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of
   the plaquette excitation on the `L × L` torus for `L ≥ 4`; the pure gauge
   theory is the sector without charges of the theory with hard-core matter.
-- `ks75_staggered_shift.tex` (scope restriction, open): the shift symmetry of
-  staggered fermions on a ring of even length (Kogut–Susskind 1975, not local;
-  arXiv:1305.3765, lines 530–549) is formalized for a translation of the site
-  and link algebras given as a hypothesis, corrected at the boundary by a
-  parity twist; the translation is not constructed for the tensor product
-  realization.
+- `ks75_staggered_shift.tex` (scope restriction, resolved): the shift symmetry
+  of staggered fermions on a ring of even length (Kogut–Susskind 1975, not
+  local; arXiv:1305.3765, lines 530–549) is formalized for a translation of the
+  site and link algebras, corrected at the boundary by a parity twist; the
+  translation is constructed for the tensor product realization as the cyclic
+  permutation of the tensor factors, and the shift symmetry holds for the
+  lattice Schwinger model on the ring with the staggered background charges.
