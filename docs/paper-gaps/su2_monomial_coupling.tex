@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -51,7 +51,8 @@ covariance of the link variable and the gauge invariance of every Hamiltonian
 built from it, unchanged; this is what the library proves. They change the
 identification of $U$ with multiplication by $D^{1/2}(g)$: in the monomial
 basis with these scalars, $U$ is that operator only after a diagonal change of
-basis on every block and a rescaling of every pair of blocks.
+basis on every block and a rescaling of every pair of blocks. Both are now
+explicit, and the identification is proved (Section~\ref{sec:cg}).
 
 \section{Formal status}
 
@@ -105,10 +106,74 @@ translations of a group represented by unitary $2\times2$ matrices preserve
 the inner product of the link space (\texttt{linkInnerHom\_leftHom},
 \texttt{linkInnerHom\_rightHom}).
 
-Not formalized: the identification of the blocks, entry by entry, with the
-Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$, for which the
-coefficients of Racah's formula are now available
-(\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/},
-\texttt{clebschGordan\_spinHalf}).
+\section{The identification with the Clebsch--Gordan coefficients}
+\label{sec:cg}
+
+Proved (\texttt{LGTLean/Realization/SU2ClebschGordan.lean}): the blocks of the
+normalized link, written in the bases $x^\alpha/\sqrt{\alpha!}$, are the
+Clebsch--Gordan coefficients of Racah's formula
+(\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/}, Edmonds'
+conventions, Condon--Shortley phases), entry by entry and with no sign.
+
+\paragraph{Convention.} Spin $j=J/2$ is realized in degree $J$, and
+\[
+  |j\mu\rangle \;\longleftrightarrow\;
+  \frac{x_0^{\,j-\mu}x_1^{\,j+\mu}}{\sqrt{(j-\mu)!\,(j+\mu)!}},
+\]
+so the index $a$ of the monomial $x_0^{J-a}x_1^a$ is $j+\mu$, the index of the
+doubled-spin encoding of the coefficients. The label $m\in\{0,1\}$ of the
+fundamental representation is $\mu=m-\tfrac12$: $m=0$ is $-\tfrac12$
+(the variable $x_0$) and $m=1$ is $+\tfrac12$ (the variable $x_1$). A block
+$\Psi_J$ of the link space has the coefficients
+$\langle JMM'|\Psi\rangle=(S_J^{-1}\Psi_JS_J)_{MM'}$, $S_J=\operatorname{diag}
+\sqrt{(J-a)!\,a!}$ (\texttt{toOrthonormal}); the inner product of the link
+space is the Hilbert--Schmidt inner product of these coefficient matrices
+(\texttt{blockInner\_eq\_trace\_toOrthonormal}).
+
+\paragraph{Statements.} Here $J,K$ are spins, realized in the degrees $2J$
+and $2K$, and $\dim J=2J+1$. For all $J,K$,
+\begin{align*}
+  \psi^{m'}_{JK}[M',N'] &= \sqrt{\dim J}\;\langle JM'\,\tfrac12 m'|KN'\rangle
+  &&(\texttt{toOrthonormal\_normCoupling\_}\psi),\\
+  \varphi^{m}_{JK}[N,M] &= \frac{1}{\sqrt{\dim K}}\;\langle JM\,\tfrac12 m|KN\rangle
+  &&(\texttt{toOrthonormal\_normCoupling\_}\varphi),
+\end{align*}
+the coefficients vanishing unless $K=J\pm\tfrac12$. Hence $U_{mm'}$ sends
+$|JMM'\rangle$ to
+$\sum_{K,N,N'}\sqrt{\dim J/\dim K}\,\langle JM\tfrac12m|KN\rangle
+\langle JM'\tfrac12m'|KN'\rangle\,|KNN'\rangle$, which is \texttt{USum}
+(\texttt{toOrthonormal\_normCoupling\_U\_single}). Without the weights, both
+factors are $\sqrt{\dim J}$ times the coefficients
+(\texttt{monoNorm\_div\_mul\_mat\_psiMap}, \texttt{monoNorm\_div\_mul\_mat\_phiMap}):
+$\Phi_m$ is the Fischer adjoint of $\Psi_m$, and the weight
+$1/\sqrt{(n+1)(n+2)}$ of the pair of degrees $n,n+1$ turns $\sqrt{\dim J}$
+into $1/\sqrt{\dim K}$ on the left factor (\texttt{weight\_mul\_sqrt}).
+
+\paragraph{Hand computation.} In degree $n=2j$, with $e_a$ the normalized
+monomial of index $a=j+\mu$, the maps $\Psi_0=x_0+\partial_1$ and
+$\Psi_1=x_1-\partial_0$ act by
+\[
+  x_0e_a=\sqrt{n+1-a}\,e_a,\quad x_1e_a=\sqrt{a+1}\,e_{a+1},\quad
+  \partial_1e_a=\sqrt a\,e_{a-1},\quad -\partial_0e_a=-\sqrt{n-a}\,e_a,
+\]
+and the four coefficients of $j\otimes\tfrac12$, in the same order, are
+$\sqrt{(n+1-a)/(n+1)}$, $\sqrt{(a+1)/(n+1)}$ (to $k=j+\tfrac12$) and
+$\sqrt{a/(n+1)}$, $-\sqrt{(n-a)/(n+1)}$ (to $k=j-\tfrac12$). For $J=0$ the
+link sends $|000\rangle$ to $\tfrac{1}{\sqrt2}|\tfrac12\mu\mu'\rangle$, with
+$\mu,\mu'$ the labels of $m,m'$, the factor being $\sqrt{\dim0/\dim\tfrac12}$;
+for $J=\tfrac12$, $K=0$, the right factors are
+$\sqrt2\,\langle\tfrac12\mu\,\tfrac12\mu'|00\rangle=\pm1$ on $\mu'=-\mu$.
+
+\paragraph{The other labelling.} With $|j\mu\rangle\leftrightarrow
+x_0^{j+\mu}x_1^{j-\mu}$ and $m=0$ for $+\tfrac12$, each factor acquires the
+sign $(-1)^{j+\frac12-k}$ of the symmetry $\mu\mapsto-\mu$ of the coefficients;
+the signs cancel in the product, and \texttt{USum} holds in either labelling.
+
+\paragraph{Not formalized.} That the representation matrices in the bases
+$x^\alpha/\sqrt{\alpha!}$ are the Wigner matrices $D^j(g)$ of the standard
+bases; the statements above do not use it. With it, Proposition~3 of
+arXiv:1409.3085v2 would identify $U$ with the operator of multiplication by
+$D^{1/2}_{mm'}(g)$ on functions on the group, which needs the Peter--Weyl
+theorem and is outside the scope of the library.
 
 \end{document}
