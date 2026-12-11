@@ -25,6 +25,8 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.ToricCode
+import LGTLean.Examples.Z2Square.TorusDuality
+import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity

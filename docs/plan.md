@@ -472,8 +472,15 @@ Stage 5:
   of `H_E` are `g²/2 Σ_e l_e²`, the vacuum is the unique ground state, and on the torus the gap
   is exactly `2g²`, attained by the plaquette (`Examples/StrongCouplingU1Gap.lean`; scope note
   `zcr16_u1_strong_coupling_gap.tex`)
-- [ ] the four-fold ground-space degeneracy of the toric code and the duality on the torus (both
-  need the `ℤ₂` homology of the torus), and the identification with TNLean's toric code
+- [x] the four-fold ground-space degeneracy of the toric code on the `L × L` torus, `L ≥ 1`:
+  every flat configuration is gauge equivalent to exactly one of four, labelled by its two
+  windings (`Examples/Z2Square/TorusGroundSpace.lean`)
+- [x] Wegner duality on the torus sector by sector: for each character of the windings the
+  twisted duality map intertwines the gauge Hamiltonian with the Ising model with twisted
+  boundary conditions, vanishes off `Π_p σ^z_p = 1` and is injective on it; the four images
+  together are the gauge-invariant subspace (`Examples/Z2Square/TorusDuality.lean`; not in the
+  sources; scope note `z2_square_scope.tex`)
+- [ ] the 't Hooft loop operators and the identification with TNLean's toric code
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
