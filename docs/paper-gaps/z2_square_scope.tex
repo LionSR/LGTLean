@@ -74,6 +74,35 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
   states with $\prod_p\sigma^z_p=-1$ and is injective on those with
   $\prod_p\sigma^z_p=1$; the four images together are the gauge-invariant
   subspace. This is proved for $\mathbb{Z}_2$ on the square torus only.
+\item The loop operators of the torus are treated for $\mathbb{Z}_2$ on
+  the square torus only. The Wilson loops along the row $y$ and the column
+  $x$ and the 't~Hooft loops, the products of the flips $X_e$ over the
+  horizontal links of the column $x=0$ and over the vertical links of the
+  row $y=0$, are gauge invariant. The 't~Hooft loops commute with the
+  Hamiltonian for every $\kappa$ and $\beta$; the Wilson loops commute with
+  the magnetic term but not with the Hamiltonian when $\kappa\ne0$. On the
+  gauge-invariant ground space of the toric code the 't~Hooft loops shift
+  the windings and the Wilson loops act diagonally with the windings as
+  eigenvalues, and the ground space is irreducible under the four loops (the
+  Pauli operators of two qubits). The sector $s$ of the duality is the joint
+  eigenspace of the two 't~Hooft loops in the gauge-invariant subspace, with
+  eigenvalues $s_1,s_2$. The Wilson loops and the plaquette operator are
+  those of arXiv:1409.3085v2, \texttt{mag} (lines 387--390) and
+  \texttt{discmag} (lines 588--601); neither this source nor
+  arXiv:1407.1025 (lines 249--283) defines the 't~Hooft loops, and the
+  classical reference, Kitaev's toric code, is not among the sources.
+\item The toric-code state of TNLean (the closures of its primal tensor on
+  a $w\times h$ torus of sites, each carrying four edge spins) is identified
+  with the $\mathbb{Z}_2$ gauge theory on the square lattice of the
+  checkerboard torus $\mathbb{Z}^2/\langle(w,-w),(h,h)\rangle$, not on the
+  $L\times L$ square torus: the bond constraints of the tensor are the
+  flatness of the plaquettes, the seam fluxes are gauge invariant, and the
+  transported states lie in the gauge-invariant ground space, which therefore
+  has dimension at least four. That the transported states span this ground
+  space is not proved: it needs the pure-gauge argument on the checkerboard
+  torus. arXiv:1407.1025, lines 249--283, identifies the weak-coupling
+  $\mathbb{Z}_2$ gauge theory with the toric code without writing either
+  lattice.
 \end{enumerate}
 
 \section{Formal status}
@@ -94,11 +123,23 @@ and \texttt{LGT.Z2.finrank\_toricCodeGroundSpace} (in
 \texttt{Duality.lean}); \texttt{LGT.Z2.hamiltonian\_comp\_torusDualityMap},
 \texttt{LGT.Z2.torusDualityEquiv} and
 \texttt{LGT.Z2.torus\_exists\_physical\_eigenvector\_iff} (in
-\texttt{TorusDuality.lean}). Elimination: the strong-coupling statements for a
+\texttt{TorusDuality.lean}); \texttt{LGT.Z2.commute\_tHooftLoop\_hamiltonian},
+\texttt{LGT.Z2.not\_commute\_rowWilsonLoop\_hamiltonian},
+\texttt{LGT.Z2.tHooftLoop\_toricCodeGroundBasis},
+\texttt{LGT.Z2.rowWilsonLoop\_toricCodeGroundBasis},
+\texttt{LGT.Z2.eq\_bot\_or\_eq\_toricCodeGroundSpace} and
+\texttt{LGT.Z2.range\_torusDualityMap} (in \texttt{TorusLoops.lean});
+\texttt{LGT.Z2.isToricCodeBondCompatible\_checkerboardConfig\_iff},
+\texttt{LGT.Z2.checkerboardSeam\_gaugeAct},
+\texttt{LGT.Z2.checkerboardState\_toricCodeTorusState\_mem} and
+\texttt{LGT.Z2.four\_le\_finrank\_checkerboardGroundSpace} (in
+\texttt{LGTLean/Examples/PEPS/ToricCodeTorus.lean}).
+Elimination: the strong-coupling statements for a
 general group are the subject of \texttt{LGTLean/Gauge/FluxTube.lean} and
 \texttt{LGTLean/Gauge/StringEnergy.lean}; the homology of the torus with $\mathbb{Z}_2$
 coefficients is made concrete for the square torus in
-\texttt{TorusGroundSpace.lean}; the quantum double of a general finite group
+\texttt{TorusGroundSpace.lean}, and remains to be made concrete for the
+checkerboard torus; the quantum double of a general finite group
 and surfaces of higher genus are not treated.
 
 \end{document}
