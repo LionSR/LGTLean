@@ -46,7 +46,8 @@ equivalence. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 ## Main results
 
 * `LGT.MPS.sector_block_eq_zero_or_equiv` — the sector-block form of `eq:ElementaryBblockDef`
-  with Proposition `prop:ElemBBlock` applied.
+  with Proposition `prop:ElemBBlock` applied; `…₂` is the form with separate left and right
+  virtual representations, used for Proposition `prop:RXLYconnectionNormal`.
 * `LGT.MPS.forall_sector_eq_zero_or_exists_equiv` — item 1 of `prop:BstructGeneral`.
 * `LGT.MPS.exists_sector_contragredient_equiv` — item 2.
 * `LGT.MPS.exists_sector_equiv` — item 3.
@@ -76,20 +77,20 @@ theorem sum_blockDiagonal'_smul (M : ∀ k, Matrix (μ k) (μ k) ℂ) (B : (Σ k
 
 variable {A : Type*} [Fintype A] [DecidableEq A] {ν : A → Type*} [∀ a, Fintype (ν a)]
 
-/-- The block `(a, b)` of `M ⊕_c N_c` is the block `(a, b)` of `M` times `N_b`. -/
-theorem mul_blockDiagonal'_apply (M : Matrix (Σ c, ν c) (Σ c, ν c) ℂ)
-    (N : ∀ c, Matrix (ν c) (ν c) ℂ) (a b : A) (p : ν a) (q : ν b) :
-    (M * blockDiagonal' N) ⟨a, p⟩ ⟨b, q⟩ = ∑ q', M ⟨a, p⟩ ⟨b, q'⟩ * N b q' q := by
+/-- The column block `b` of `M ⊕_c N_c` is the column block `b` of `M` times `N_b`. -/
+theorem mul_blockDiagonal'_apply {m : Type*} (M : Matrix m (Σ c, ν c) ℂ)
+    (N : ∀ c, Matrix (ν c) (ν c) ℂ) (i : m) (b : A) (q : ν b) :
+    (M * blockDiagonal' N) i ⟨b, q⟩ = ∑ q', M i ⟨b, q'⟩ * N b q' q := by
   rw [mul_apply, Fintype.sum_sigma, Finset.sum_eq_single b]
   · simp only [blockDiagonal'_apply_eq]
   · intro c _ hc
     simp [blockDiagonal'_apply_ne N _ q hc]
   · simp
 
-/-- The block `(a, b)` of `(⊕_c N_c) M` is `N_a` times the block `(a, b)` of `M`. -/
-theorem blockDiagonal'_mul_apply (N : ∀ c, Matrix (ν c) (ν c) ℂ)
-    (M : Matrix (Σ c, ν c) (Σ c, ν c) ℂ) (a b : A) (p : ν a) (q : ν b) :
-    (blockDiagonal' N * M) ⟨a, p⟩ ⟨b, q⟩ = ∑ p', N a p p' * M ⟨a, p'⟩ ⟨b, q⟩ := by
+/-- The row block `a` of `(⊕_c N_c) M` is `N_a` times the row block `a` of `M`. -/
+theorem blockDiagonal'_mul_apply {m : Type*} (N : ∀ c, Matrix (ν c) (ν c) ℂ)
+    (M : Matrix (Σ c, ν c) m ℂ) (a : A) (p : ν a) (j : m) :
+    (blockDiagonal' N * M) ⟨a, p⟩ j = ∑ p', N a p p' * M ⟨a, p'⟩ j := by
   rw [mul_apply, Fintype.sum_sigma, Finset.sum_eq_single a]
   · simp only [blockDiagonal'_apply_eq]
   · intro c _ hc
@@ -120,6 +121,58 @@ theorem inv_eq_blockDiagonal' {g : G}
   simp only [Units.mul_inv]
   exact blockDiagonal'_one
 
+/-- **The sector blocks of `B` are elementary blocks**, for separate left and right virtual
+representations: if `𝓡(g) · B = B X(g)` and `𝓛(g) · B = Y(g)⁻¹ B` with `X = ⊕_b X^b` and
+`Y = ⊕_a Y^a`, the block of `B` in the physical sector `k`, the row block `a` and the column
+block `b` vanishes, or `X^b ≅ D^{r_k}` and `(Y^a)^∨ ≅ D^{l_k}`. Normality is not used. Source:
+arXiv:1708.00362v2, `eq:ElementaryBblockDef` (lines 976–993) and `prop:ElemBBlock` (line 1003), as
+used in item 1 of the proofs of `prop:BstructGeneral` (lines 2036–2038) and
+`prop:RXLYconnectionNormal` (lines 2404–2405). -/
+theorem sector_block_eq_zero_or_equiv₂ {G K 𝔄 𝔅 : Type*} [Fintype K] [DecidableEq K]
+    [Fintype 𝔄] [DecidableEq 𝔄] [Fintype 𝔅] [DecidableEq 𝔅] {l r : K → ℕ} {y : 𝔄 → ℕ}
+    {x : 𝔅 → ℕ} {Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ}
+    {Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ} {Ya : ∀ a, G → GL (Fin (y a)) ℂ}
+    {Xb : ∀ b, G → Matrix (Fin (x b)) (Fin (x b)) ℂ}
+    {R L : G → Matrix (Σ k, Fin (l k) × Fin (r k)) (Σ k, Fin (l k) × Fin (r k)) ℂ}
+    {X : G → Matrix (Σ b, Fin (x b)) (Σ b, Fin (x b)) ℂ} {Y : G → GL (Σ a, Fin (y a)) ℂ}
+    {B : (Σ k, Fin (l k) × Fin (r k)) → Matrix (Σ a, Fin (y a)) (Σ b, Fin (x b)) ℂ}
+    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+    (hXb : ∀ b, IsIrreducibleAction (Xb b))
+    (hYa : ∀ a, IsIrreducibleAction fun g ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+    (hX : ∀ g, X g = blockDiagonal' fun b ↦ Xb b g)
+    (hY : ∀ g, (Y g : Matrix _ _ ℂ) =
+      blockDiagonal' fun a ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
+    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i) (k : K) (a : 𝔄)
+    (b : 𝔅) :
+    (∀ (p : Fin (l k) × Fin (r k)) (μ : Fin (y a)) (ν : Fin (x b)),
+        B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ = 0) ∨
+      (∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dr k g * P = P * Xb b g) ∧
+      ∃ (P : Matrix (Fin (l k)) (Fin (y a)) ℂ) (Q : Matrix (Fin (y a)) (Fin (l k)) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Ya a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
+  set Bk : Fin (l k) × Fin (r k) → Matrix (Fin (y a)) (Fin (x b)) ℂ :=
+    fun p ↦ Matrix.of fun μ ν ↦ B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ with hBk
+  have hR' : ∀ g m n, ∑ n', Dr k g n n' • Bk (m, n') = Bk (m, n) * Xb b g := by
+    intro g m n
+    ext μ ν
+    have h := congrFun (congrFun (hR g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
+    rw [hRk, sum_blockDiagonal'_smul, sum_one_kronecker_smul, hX, mul_blockDiagonal'_apply] at h
+    simpa [hBk, Matrix.sum_apply, mul_apply] using h
+  have hL' : ∀ g m n, ∑ m', Dl k g m m' • Bk (m', n) =
+      (↑(Ya a g)⁻¹ : Matrix _ _ ℂ) * Bk (m, n) := by
+    intro g m n
+    ext μ ν
+    have h := congrFun (congrFun (hL g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
+    rw [hLk, sum_blockDiagonal'_smul, sum_kronecker_one_smul, inv_eq_blockDiagonal' (hY g),
+      blockDiagonal'_mul_apply] at h
+    simpa [hBk, Matrix.sum_apply, mul_apply] using h
+  rcases eq_zero_or_equiv_of_elementaryBlock' (hDl k) (hDr k) (hXb b) (hYa a) hR' hL' with h | h
+  · exact Or.inl fun p μ ν ↦ by simpa [hBk] using congrFun (congrFun (congrFun h p) μ) ν
+  · exact Or.inr h
+
 /-- **The sector blocks of `B` are elementary blocks** (`eq:ElementaryBblockDef`), and
 Proposition `prop:ElemBBlock` applies to each: the block of `B` in the physical sector `k` and the
 virtual block `(a, b)` vanishes, or `X^b ≅ D^{r_k}` and `(X^a)^∨ ≅ D^{l_k}`. Normality is not
@@ -141,27 +194,9 @@ theorem sector_block_eq_zero_or_equiv
         P * Q = 1 ∧ Q * P = 1 ∧
         ∀ g, Dr k g * P = P * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ)) ∧
       ∃ (P : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q : Matrix (Fin (x a)) (Fin (l k)) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
-  set Bk : Fin (l k) × Fin (r k) → Matrix (Fin (x a)) (Fin (x b)) ℂ :=
-    fun p ↦ Matrix.of fun μ ν ↦ B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ with hBk
-  have hR' : ∀ g m n, ∑ n', Dr k g n n' • Bk (m, n') =
-      Bk (m, n) * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ) := by
-    intro g m n
-    ext μ ν
-    have h := congrFun (congrFun (hR g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
-    rw [hRk, sum_blockDiagonal'_smul, sum_one_kronecker_smul, hX, mul_blockDiagonal'_apply] at h
-    simpa [hBk, Matrix.sum_apply, mul_apply] using h
-  have hL' : ∀ g m n, ∑ m', Dl k g m m' • Bk (m', n) =
-      (↑(Xa a g)⁻¹ : Matrix _ _ ℂ) * Bk (m, n) := by
-    intro g m n
-    ext μ ν
-    have h := congrFun (congrFun (hL g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
-    rw [hLk, sum_blockDiagonal'_smul, sum_kronecker_one_smul, inv_eq_blockDiagonal' (hX g),
-      blockDiagonal'_mul_apply] at h
-    simpa [hBk, Matrix.sum_apply, mul_apply] using h
-  rcases eq_zero_or_equiv_of_elementaryBlock' (hDl k) (hDr k) (hXa b) (hXa a) hR' hL' with h | h
-  · exact Or.inl fun p μ ν ↦ by simpa [hBk] using congrFun (congrFun (congrFun h p) μ) ν
-  · exact Or.inr h
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ :=
+  sector_block_eq_zero_or_equiv₂ (Xb := fun a g ↦ (Xa a g : Matrix _ _ ℂ)) hDl hDr hXa hXa hRk
+    hLk hX hX hR hL k a b
 
 /-- **Proposition `prop:BstructGeneral`, item 1.** For every physical sector `k`, either some
 virtual blocks satisfy `X^b ≅ D^{r_k}` and `(X^a)^∨ ≅ D^{l_k}`, or `B` vanishes on the sector
