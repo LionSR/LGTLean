@@ -8,7 +8,7 @@
 
 \title{The $SU(2)$ Link in the Representation Basis: Normalization and Basis}
 \author{}
-\date{2026-12-09}
+\date{2026-12-11}
 
 \begin{document}
 \maketitle
@@ -41,7 +41,8 @@ $k\pm1$ are the Clebsch--Gordan maps. Two things differ from the source.
   \item The monomial basis is not orthonormal for the invariant inner product;
   the orthonormal basis is $\binom{k}{i}^{1/2}x_0^{k-i}x_1^i$ up to a common
   factor. The representation matrices are therefore similar, by a diagonal
-  matrix, to those of the source, not equal to them.
+  matrix, to those of the source, not equal to them; the conjugates are the
+  Wigner matrices (Section~\ref{sec:wigner}).
   \item The intertwiners between the blocks $k$ and $k\pm1$ are unique up to a
   scalar, but the scalars of $\Phi_m$ and $\Psi_m$ are not those of the
   Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$.
@@ -169,11 +170,65 @@ x_0^{j+\mu}x_1^{j-\mu}$ and $m=0$ for $+\tfrac12$, each factor acquires the
 sign $(-1)^{j+\frac12-k}$ of the symmetry $\mu\mapsto-\mu$ of the coefficients;
 the signs cancel in the product, and \texttt{USum} holds in either labelling.
 
-\paragraph{Not formalized.} That the representation matrices in the bases
-$x^\alpha/\sqrt{\alpha!}$ are the Wigner matrices $D^j(g)$ of the standard
-bases; the statements above do not use it. With it, Proposition~3 of
-arXiv:1409.3085v2 would identify $U$ with the operator of multiplication by
-$D^{1/2}_{mm'}(g)$ on functions on the group, which needs the Peter--Weyl
-theorem and is outside the scope of the library.
+\section{The Wigner matrices}
+\label{sec:wigner}
+
+Proved (\texttt{LGTLean/Realization/SU2Wigner.lean}): the representation
+matrices in the bases $x^\alpha/\sqrt{\alpha!}$ are the Wigner matrices, and the
+Clebsch--Gordan coefficients of Racah's formula intertwine them.
+
+\paragraph{Definition.} For a $2\times2$ matrix $M$, the Wigner matrix
+$D^j(M)$, $j=J/2$, is the matrix of $p(x)\mapsto p(M^{T}x)$ on degree $J$ in the
+bases $e_a=x_0^{J-a}x_1^a/\sqrt{(J-a)!\,a!}$ of Section~\ref{sec:cg}:
+$D^j(M)=S_J\rho_J(M)S_J^{-1}$, $S_J=\operatorname{diag}\sqrt{(J-a)!\,a!}$
+(\texttt{wigner}). The coefficient matrix of a block transforming by
+$\rho_J(M)^{T}$ is transformed by $D^j(M)^{T}$
+(\texttt{toOrthonormal\_transpose\_rep}), so a block
+$\Psi_J\mapsto\rho_J(g^{-1})^{T}\Psi_J$ has the coefficients
+$\langle JMM'|\Psi\rangle\mapsto\sum_N D^J_{NM}(g^{-1})\langle JNM'|\Psi\rangle$,
+the left regular action on the matrix elements $D^J_{MM'}$.
+
+\paragraph{Statements.}
+\begin{itemize}
+  \item $D^j(MN)=D^j(M)D^j(N)$, $D^j(1)=1$ (\texttt{wigner\_mul},
+  \texttt{wigner\_one}); $D^j(M^{T})=D^j(M)^{T}$ (\texttt{wigner\_transpose});
+  $D^j(M)$ is unitary when $M$ is (\texttt{wigner\_mem\_unitaryGroup}), by the
+  invariance of the Fischer inner product.
+  \item $D^{1/2}(M)=M$, with no transpose and no conjugation, in the labelling
+  $0\leftrightarrow\mu=-\tfrac12$, $1\leftrightarrow\mu=+\tfrac12$
+  (\texttt{wigner\_spinHalf}); $D^0(M)=1$.
+  \item The lowering operator $J_-e_{a+1}=\sqrt{(a+1)(J-a)}\,e_a$, with the
+  positive matrix elements $\sqrt{(j+\mu)(j-\mu+1)}$ of the Condon--Shortley
+  convention, generates the upper unipotent matrices:
+  $D^j\bigl(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\bigr)=\exp(tJ_-)$
+  (\texttt{wigner\_upper\_eq\_sum}).
+  \item For every $M$ with $\det M=1$, in particular every $M\in SU(2)$,
+  \[
+    \sum_{m_1m_2}\langle j_1m_1\,j_2m_2|jm\rangle
+    D^{j_1}_{m_1m_1'}(M)D^{j_2}_{m_2m_2'}(M)
+    =\sum_{m'}D^j_{mm'}(M)\langle j_1m_1'\,j_2m_2'|jm'\rangle
+  \]
+  (\texttt{sum\_clebschGordan\_mul\_wigner\_mul\_wigner},
+  \texttt{intertwinesCG\_of\_det\_eq\_one}); for $j_2=\tfrac12$, where
+  $D^{1/2}(M)=M$, this is \texttt{sum\_clebschGordan\_one\_mul\_wigner\_mul}.
+\end{itemize}
+
+\paragraph{Proof.} The intertwining property is closed under products, and by
+the Bruhat decomposition every matrix of determinant one is a product of upper
+unipotent matrices, matrices $\operatorname{diag}(\alpha,\alpha^{-1})$ and the
+Weyl element $w=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$. For
+the diagonal matrices the property is the selection rule $m=m_1+m_2$; for $w$
+it is the symmetry $\mu\mapsto-\mu$ of the coefficients [Edmonds, (3.5.17)];
+for the unipotent matrices it is the raising recursion [Edmonds, (3.5.10)],
+which says that the coupling map intertwines the lowering operators of
+$V_{j_1}\otimes V_{j_2}$ and $V_j$, exponentiated as nilpotent operators.
+
+\paragraph{Not formalized.} Proposition~3 of arXiv:1409.3085v2 identifies
+$U_{mm'}$ with the operator of multiplication by $D^{1/2}_{mm'}(g)$ on functions
+on the group. The algebraic content is now proved: the blocks of $U$ are the
+Clebsch--Gordan coefficients (Section~\ref{sec:cg}), which intertwine the Wigner
+matrices, and $D^{1/2}(g)=g$. The identification of the link space with
+$L^2(SU(2))$ through the matrix elements $\sqrt{\dim J}\,D^J_{MM'}$ needs the
+Peter--Weyl theorem and is outside the scope of the library.
 
 \end{document}
