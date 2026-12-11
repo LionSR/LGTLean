@@ -6,8 +6,8 @@
 
 \input{command}
 
-\title{Blocks of the Gauge-Field Tensor: Equivalence, Contragredients and the Blocks of a
-Canonical Form}
+\title{Blocks of the Gauge-Field and Matter Tensors: Equivalence, Contragredients, the Blocks
+of a Canonical Form and the Wigner--Eckart Theorem}
 \author{}
 \date{2026-12-11}
 
@@ -113,6 +113,98 @@ basis change $T$ acts on one block only and may destroy canonical form II
 (line 970); only normality of the block is used. The group structure of $G$
 and unitarity are not used.
 
+\section{Proposition \texttt{lem:WigEckClassA}: elementary matter blocks}
+
+Definition \texttt{def:ElementaryAblock} (line 1191) and Proposition
+\texttt{lem:WigEckClassA} (line 1200, proof at lines 2320--2336): for
+$\Theta=D^{J_0}$, $X$ and $Y$ irreducible and
+$\sum_{i'}\Theta(g)_{ii'}A^{i'}=X(g)^{-1}A^iY(g)$
+(\texttt{eq:AGroupTrans}, line 1146),
+\[
+  A^M=\sum_{J\in\mathfrak J:\,D^J=D^{J_0}}\alpha_J\sum_{m,n}
+  \langle J,M|\bar j,m;l,n\rangle\,|m\rangle\langle n| ,
+\]
+by the generalized Wigner--Eckart theorem \texttt{thm:GenWigEck} (line 560),
+quoted from the literature.
+
+\paragraph{Misprints.} The statement (line 1203) takes $Y=D^l_{\gamma^{-1}}$.
+By Theorem \texttt{thm:VirtualGroupTrans} (line 1125) $Y$ has the multiplier
+of $X$, $\gamma$ (compare lines 579 and 1000): with the printed multiplier
+$\overline X\otimes Y$ has multiplier $\gamma^{-2}$, and $A=0$ unless
+$\gamma^2=1$, since $\Theta$ is a linear representation. The proof writes
+$D^j=D^{J_0}$ for $D^J=D^{J_0}$ (line 2333). The formal statements carry no
+multipliers, so neither misprint enters them.
+
+\paragraph{Formal statement.} Write
+$\mathcal A_{i,(\alpha,\beta)}=A^i_{\alpha\beta}$. The transformation law is
+equivalent to
+\[
+  \Theta(g)\,\mathcal A=\mathcal A\,\bigl(X^\vee(g)\otimes Y(g)\bigr),\qquad
+  X^\vee(g)=(X(g)^{-1})^{T},
+\]
+so $\mathcal A$ intertwines $X^\vee\otimes Y$ with $\Theta$. The source
+reaches the same relation for $\overline A$ by complex conjugation, which
+uses unitarity of $\Theta$ and $X$; $X^\vee=\overline X$ for unitary $X$.
+The Wigner--Eckart theorem is formalized in matrix form: let $\Theta$ be
+irreducible on $\mathbb C^d$, and let an invertible $U$ satisfy
+\[
+  U\rho(g)=\Bigl(\bigoplus_{J\in\mathfrak J_0}\Theta(g)\Bigr)\oplus
+  \Bigl(\bigoplus_{J\in\mathfrak J_1}D^J(g)\Bigr)U ,
+\]
+with each $D^J$, $J\in\mathfrak J_1$, irreducible and not equivalent to
+$\Theta$. Then $\Theta(g)T=T\rho(g)$ for all $g$ if and only if
+$T_{M,x}=\sum_{J\in\mathfrak J_0}\alpha_JU_{(M,J),x}$. For
+$\rho=X^\vee\otimes Y$ the entries $U_{(M,J),(m,n)}$ are the coefficients
+$\langle J,M|\bar j,m;l,n\rangle$ of the source; the split of the blocks
+into copies of $\Theta$ and blocks inequivalent to it is the convention
+\texttt{rem:uniqueCoice} (line 583). The proof is Schur's lemma on each
+block of $TU^{-1}$. Choices and differences from the source:
+\begin{itemize}
+\item The statement is an equivalence; the source states one direction.
+\item $U$ need only be invertible, not unitary, so any decomposition into
+  irreducible blocks may stand in place of the Clebsch--Gordan
+  coefficients (\texttt{rem:WignerEckartRecipe}, line 574, notes that these
+  are not unique).
+\item Neither the group structure nor the multipliers nor the irreducibility
+  of $X$ and $Y$ are used. The vanishing part of \texttt{thm:GenWigEck}
+  (incompatible multipliers give $A=0$) is not formalized; it is the case
+  $\mathfrak J_0=\emptyset$ when the decomposition is given.
+\item Equivalence is linear, by an invertible intertwiner, as for
+  Proposition \texttt{prop:ElemBBlock} above.
+\end{itemize}
+
+\paragraph{Open.} The existence of the decomposition $U$ (complete
+reducibility of $X^\vee\otimes Y$ for finite or compact $G$), which the
+source takes from the literature, is not formalized; the theorem holds for
+every decomposition supplied. Also open is the dimension count
+$\dim\operatorname{Hom}_G(X^\vee\otimes Y,\Theta)=|\mathfrak J_0|$, i.e.\
+uniqueness of the $\alpha_J$, which needs linear independence of the rows of
+$U$ (true, as $U$ is invertible) and is not stated.
+
+\section{Proposition \texttt{prop:RXLYconnectionNormal}}
+
+Proposition \texttt{prop:RXLYconnectionNormal} (line 1215, proof at lines
+2402--2411) is Proposition \texttt{prop:BstructGeneral} with separate
+virtual representations: $\mathcal R(g)\cdot B=BX(g)$ and
+$\mathcal L(g)\cdot B=Y(g)^{-1}B$ (\texttt{eq:BRightGroupTrans}), $B^j$ of
+size $D_2\times D_1$, $X=\bigoplus_bX^b$ on $\mathbb C^{D_1}$ and
+$Y=\bigoplus_aY^a$ on $\mathbb C^{D_2}$, and $AB$ and $BA$ normal. The
+formalization follows the one-block case: the block of $B$ in the sector
+$k$, row block $a$ and column block $b$ is an elementary block for $X^b$
+and $Y^a$. Item 1 does not use normality. Hypotheses are those of the
+source or weaker: normality only as block injectivity, transformation law
+\texttt{eq:BRightGroupTrans} as hypothesis (as in the source), relations
+between representations as linear equivalences, $\overline{Y^a}$ read as the
+contragredient, irreducible representations of positive dimension.
+
+\paragraph{Clarification.} The proof (lines 2406--2409) derives item 2 from
+normality of $AB$ and item 3 from normality of $BA$. The other way round is
+correct: a row of $B$ vanishing in every $B^j$ vanishes in every letter
+$B^jA^i$ of $BA$, and a vanishing column vanishes in every letter $A^iB^j$
+of $AB$. Normality of $AB$ alone does not exclude a zero row of $B$ (take
+$D_1=1$, $D_2=2$, $A=(1\;0)$, $B=(1\;0)^{T}$, so $AB=1$). Both are assumed
+by the source, so the statement is unaffected.
+
 \section{Proposition \texttt{prop:HBsturct}: not formalized}
 
 Formalized are the steps of the proof that the source carries out: the
@@ -140,6 +232,11 @@ up to the presentation restriction of
 restriction here as well. Proposition \texttt{prop:HBsturct} is to be stated
 for $\mathcal H$, after a formalization of the irreducible projective
 representations of $G\times G$.
+Proposition \texttt{lem:WigEckClassA} is formalized for every supplied
+decomposition of $X^\vee\otimes Y$; its existence is to follow from complete
+reducibility of representations of finite (Maschke) or compact groups.
+Proposition \texttt{prop:RXLYconnectionNormal} is formalized with the
+source's hypotheses.
 
 \section{Lean declarations}
 
@@ -165,5 +262,24 @@ $TB_jT^{-1}$), \texttt{LGT.MPS.basis\_forall\_sector\_eq\_zero\_or\_exists\_equi
 \texttt{LGT.MPS.basis\_exists\_sector\_contragredient\_equiv} and
 \texttt{LGT.MPS.basis\_exists\_sector\_equiv} (items 1--3 of Proposition
 \texttt{prop:BstructGeneral} for every block of a canonical form).
+
+In \texttt{LGTLean/States/MatterTensorBlocks.lean}:
+\texttt{Matrix.IsIrreducibleAction.intertwines\_iff\_exists\_eq\_sum} (the
+Wigner--Eckart theorem \texttt{thm:GenWigEck} in matrix form),
+\texttt{LGT.MPS.sum\_smul\_eq\_mul\_mul\_iff} (the transformation law as an
+intertwining relation),
+\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum} and
+\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum\_of\_unitary}
+(Proposition \texttt{lem:WigEckClassA}).
+
+In \texttt{LGTLean/States/GaugeTensorBlockStructure.lean}:
+\texttt{LGT.MPS.sector\_block\_eq\_zero\_or\_equiv}\textsubscript{2} (the
+sector blocks for separate left and right virtual representations).
+
+In \texttt{LGTLean/States/MatterGaugeTensorBlockStructure.lean}:
+\texttt{LGT.MPS.forall\_sector\_eq\_zero\_or\_exists\_equiv}\textsubscript{2},
+\texttt{LGT.MPS.exists\_sector\_contragredient\_equiv}\textsubscript{2} and
+\texttt{LGT.MPS.exists\_sector\_equiv}\textsubscript{2} (items 1--3 of
+Proposition \texttt{prop:RXLYconnectionNormal}).
 
 \end{document}
