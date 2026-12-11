@@ -191,7 +191,7 @@ end Classification
 section TwistedDuality
 
 /-- The plaquette fluxes of a configuration of the torus. -/
-local notation "Φ" => fluxMap (squareTorus L) (torusPlaquettes L)
+local notation "Φ" => fluxMap (squareTorus L) (squareTorusPlaquettes L)
 
 /-- **The twisted duality map of the sector `s`**:
 `|μ⟩ ↦ Σ_{g : Φ(g) = μ} χ_s(winding g) |g⟩`, defined by its coefficients. -/
@@ -210,7 +210,7 @@ theorem configBasis_repr_torusDualityMap (s : ℤˣ × ℤˣ) (x : DualSpace (ZM
 
 /-- **The untwisted sector is the duality map** `LGT.Z2.dualityMap` of the torus. -/
 theorem torusDualityMap_one :
-    torusDualityMap (L := L) 1 = dualityMap (squareTorus L) (torusPlaquettes L) :=
+    torusDualityMap (L := L) 1 = dualityMap (squareTorus L) (squareTorusPlaquettes L) :=
   LinearMap.ext fun x ↦ (configBasis _ _).ext_elem fun q ↦ by
     rw [configBasis_repr_torusDualityMap, configBasis_repr_dualityMap, sectorSign_one_left,
       Units.val_one, Int.cast_one, one_mul]
@@ -230,11 +230,11 @@ theorem wilsonLoop_comp_torusDualityMap (s : ℤˣ × ℤˣ) (p : ZMod L × ZMod
       torusDualityMap s ∘ₗ dualZ p := by
   refine LinearMap.ext fun x ↦ (configBasis _ _).ext_elem fun q ↦ ?_
   have h1 := (configBasis _ _).repr_apply_eq_mul_of_apply_eq_smul
-    ((latticeSystem (squareTorus L)).wilsonLoop (torusPlaquettes L p).2)
-    (fun q ↦ ((((torusPlaquettes L p).2.holonomy q.2 : ℤˣ) : ℤ) : ℂ))
+    ((latticeSystem (squareTorus L)).wilsonLoop (squareTorusPlaquettes L p).2)
+    (fun q ↦ ((((squareTorusPlaquettes L p).2.holonomy q.2 : ℤˣ) : ℤ) : ℂ))
     (fun q ↦ by
       rw [tensorBasisBasis_apply]
-      exact wilsonLoop_tensorBasis' _ (torusPlaquettes L p).2 q.2) (torusDualityMap s x) q
+      exact wilsonLoop_tensorBasis' _ (squareTorusPlaquettes L p).2 q.2) (torusDualityMap s x) q
   have h2 := (dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p)
     (fun μ ↦ ((μ p : ℤ) : ℂ)) (dualZ_dualBasis p) x (Φ q.2)
   rw [LinearMap.comp_apply, LinearMap.comp_apply]
@@ -263,19 +263,19 @@ the flip of the dual spins of the plaquettes that `e` bounds. -/
 theorem linkEmb_flip_comp_torusDualityMap (s : ℤˣ × ℤˣ) (e : (ZMod L × ZMod L) × Bool) :
     (latticeSystem (squareTorus L)).linkEmb e flip ∘ₗ torusDualityMap s =
       torusDualityMap s ∘ₗ
-        (((twistSign s e : ℤ) : ℂ) • dualBond (squareTorus L) (torusPlaquettes L) e) := by
+        (((twistSign s e : ℤ) : ℂ) • dualBond (squareTorus L) (squareTorusPlaquettes L) e) := by
   refine LinearMap.ext fun x ↦ (configBasis _ _).ext_elem fun q ↦ ?_
   let σ : (ZMod L × ZMod L → Unit) × ((ZMod L × ZMod L) × Bool → ℤˣ) ≃
       (ZMod L × ZMod L → Unit) × ((ZMod L × ZMod L) × Bool → ℤˣ) :=
     (Equiv.refl _).prodCongr (Equiv.mulRight (Pi.mulSingle e (-1)))
   let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
-    Equiv.mulRight (bondSign (squareTorus L) (torusPlaquettes L) e)
+    Equiv.mulRight (bondSign (squareTorus L) (squareTorusPlaquettes L) e)
   have h1 := (configBasis _ _).repr_apply_eq_of_apply_eq_basis
     ((latticeSystem (squareTorus L)).linkEmb e flip) σ (fun q ↦ by
       rw [tensorBasisBasis_apply, tensorBasisBasis_apply]
       exact linkEmb_flip_tensorBasis _ e q.2) (torusDualityMap s x) (σ.symm q)
   have h2 := (dualBasis _).repr_apply_eq_of_apply_eq_basis
-    (dualBond (squareTorus L) (torusPlaquettes L) e) τ
+    (dualBond (squareTorus L) (squareTorusPlaquettes L) e) τ
     (dualBond_dualBasis _ _ e) x (τ.symm (Φ q.2))
   rw [Equiv.apply_symm_apply] at h1 h2
   have hδ : (Pi.mulSingle e (-1) : (ZMod L × ZMod L) × Bool → ℤˣ)⁻¹ = Pi.mulSingle e (-1) := by
@@ -283,8 +283,8 @@ theorem linkEmb_flip_comp_torusDualityMap (s : ℤˣ × ℤˣ) (e : (ZMod L × Z
   have hσ : (σ.symm q).2 = q.2 * Pi.mulSingle e (-1) := by
     change q.2 * (Pi.mulSingle e (-1))⁻¹ = _
     rw [hδ]
-  have hτ : τ.symm (Φ q.2) = Φ q.2 * bondSign (squareTorus L) (torusPlaquettes L) e := by
-    change Φ q.2 * (bondSign (squareTorus L) (torusPlaquettes L) e)⁻¹ = _
+  have hτ : τ.symm (Φ q.2) = Φ q.2 * bondSign (squareTorus L) (squareTorusPlaquettes L) e := by
+    change Φ q.2 * (bondSign (squareTorus L) (squareTorusPlaquettes L) e)⁻¹ = _
     rw [bondSign_inv]
   rw [LinearMap.comp_apply, LinearMap.comp_apply, h1, configBasis_repr_torusDualityMap,
     configBasis_repr_torusDualityMap, LinearMap.smul_apply, map_smul, Finsupp.smul_apply, h2,
@@ -296,12 +296,12 @@ theorem linkEmb_flip_comp_torusDualityMap (s : ℤˣ × ℤˣ) (e : (ZMod L × Z
 `κ Σ_e (1 - ε_s(e) Π_{p ∋ e} σ^x_p) - β Σ_p σ^z_p`. -/
 def twistedDualHamiltonian (s : ℤˣ × ℤˣ) (κ β : ℂ) :
     Module.End ℂ (DualSpace (ZMod L × ZMod L)) :=
-  κ • ∑ e, (1 - ((twistSign s e : ℤ) : ℂ) • dualBond (squareTorus L) (torusPlaquettes L) e) -
+  κ • ∑ e, (1 - ((twistSign s e : ℤ) : ℂ) • dualBond (squareTorus L) (squareTorusPlaquettes L) e) -
     β • ∑ p, dualZ p
 
 theorem twistedDualHamiltonian_one (κ β : ℂ) :
     twistedDualHamiltonian (L := L) 1 κ β =
-      dualHamiltonian (squareTorus L) (torusPlaquettes L) κ β := by
+      dualHamiltonian (squareTorus L) (squareTorusPlaquettes L) κ β := by
   simp [twistedDualHamiltonian, twistSign, dualHamiltonian]
 
 /-- **Wegner duality on the torus, sector by sector**: the twisted duality map of the sector `s`
@@ -486,8 +486,8 @@ theorem twistedDualHamiltonian_mem_dualConstraint (s : ℤˣ × ℤˣ) (κ β : 
     {x : DualSpace (ZMod L × ZMod L)} (hx : x ∈ dualConstraint L) :
     twistedDualHamiltonian s κ β x ∈ dualConstraint L := by
   have h1 : Φ 1 = 1 := funext fun v ↦ by simp [fluxMap_torus, plaquetteSign]
-  have hbond : ∀ e, ∏ p, bondSign (squareTorus L) (torusPlaquettes L) e p = 1 := fun e ↦ by
-    have := fluxMap_mul_mulSingle (squareTorus L) (torusPlaquettes L) 1 e
+  have hbond : ∀ e, ∏ p, bondSign (squareTorus L) (squareTorusPlaquettes L) e p = 1 := fun e ↦ by
+    have := fluxMap_mul_mulSingle (squareTorus L) (squareTorusPlaquettes L) 1 e
     rw [one_mul, h1, one_mul] at this
     rw [← this]
     simpa only [fluxMap_torus] using prod_plaquetteSign (L := L) _
@@ -497,17 +497,19 @@ theorem twistedDualHamiltonian_mem_dualConstraint (s : ℤˣ × ℤˣ) (κ β : 
     rw [(dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p) (fun μ ↦ ((μ p : ℤ) : ℂ))
       (dualZ_dualBasis p) x μ] at hμ
     exact hx μ (right_ne_zero_of_mul hμ)
-  have hB : ∀ e, dualBond (squareTorus L) (torusPlaquettes L) e x ∈ dualConstraint L := fun e ↦ by
+  have hB : ∀ e, dualBond (squareTorus L) (squareTorusPlaquettes L) e x ∈ dualConstraint L := by
+    intro e
     rw [mem_dualConstraint_iff] at hx ⊢
     intro μ hμ
     let τ : (ZMod L × ZMod L → ℤˣ) ≃ (ZMod L × ZMod L → ℤˣ) :=
-      Equiv.mulRight (bondSign (squareTorus L) (torusPlaquettes L) e)
+      Equiv.mulRight (bondSign (squareTorus L) (squareTorusPlaquettes L) e)
     have h2 := (dualBasis _).repr_apply_eq_of_apply_eq_basis
-      (dualBond (squareTorus L) (torusPlaquettes L) e) τ (dualBond_dualBasis _ _ e) x (τ.symm μ)
+      (dualBond (squareTorus L) (squareTorusPlaquettes L) e) τ (dualBond_dualBasis _ _ e) x
+      (τ.symm μ)
     rw [Equiv.apply_symm_apply] at h2
     rw [h2] at hμ
     have := hx _ hμ
-    change ∏ p, (μ * (bondSign (squareTorus L) (torusPlaquettes L) e)⁻¹) p = 1 at this
+    change ∏ p, (μ * (bondSign (squareTorus L) (squareTorusPlaquettes L) e)⁻¹) p = 1 at this
     rwa [bondSign_inv, Pi.mul_def, prod_mul_distrib, hbond, mul_one] at this
   simp only [twistedDualHamiltonian, LinearMap.sub_apply, LinearMap.smul_apply,
     LinearMap.sum_apply, Module.End.one_apply]

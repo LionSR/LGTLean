@@ -20,6 +20,8 @@ and back along the vertical link at `v`, the orientation of 1409.3085v2, `mag` (
 
 * `LGT.squareTorus` — the square lattice on the `L × L` torus.
 * `LGT.squarePlaquette` — the plaquette at a vertex, a closed path.
+* `LGT.squareTorusPlaquettes` — the family of all plaquettes, indexed by their lower left
+  corners.
 -/
 
 namespace LGT
@@ -40,6 +42,11 @@ def squarePlaquette {L : ℕ} (v : ZMod L × ZMod L) : (squareTorus L).Path v v 
       .backward ((v.1, v.2 + 1), false) <|
         .backward (v, true) <|
           .nil v
+
+/-- The plaquettes of the square torus, as closed paths at their lower left corners. -/
+abbrev squareTorusPlaquettes (L : ℕ) :
+    ZMod L × ZMod L → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x :=
+  fun v ↦ ⟨v, squarePlaquette v⟩
 
 /-- The holonomy of a plaquette: `g₁ g₂ g₃⁻¹ g₄⁻¹`, with the links in the order of
 1409.3085v2, `mag`. -/

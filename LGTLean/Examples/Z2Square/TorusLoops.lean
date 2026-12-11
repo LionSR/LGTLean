@@ -791,8 +791,8 @@ map of the sector `s`, the 't Hooft loop `tHooftLoop L w` acts as the character
 theorem tHooftLoop_comp_torusDualityMap (w s : ℤˣ × ℤˣ) :
     tHooftLoop L w ∘ₗ torusDualityMap s = ((sectorSign s w : ℤ) : ℂ) • torusDualityMap s := by
   refine LinearMap.ext fun x ↦ (configBasis _ _).ext_elem fun q ↦ ?_
-  have hΦ : fluxMap (squareTorus L) (torusPlaquettes L) (q.2 * windingConfig w) =
-      fluxMap (squareTorus L) (torusPlaquettes L) q.2 := funext fun v ↦ by
+  have hΦ : fluxMap (squareTorus L) (squareTorusPlaquettes L) (q.2 * windingConfig w) =
+      fluxMap (squareTorus L) (squareTorusPlaquettes L) q.2 := funext fun v ↦ by
     rw [fluxMap_torus, fluxMap_torus, plaquetteSign_mul, plaquetteSign_windingConfig, mul_one]
   rw [LinearMap.comp_apply, tHooftLoop, configBasis_repr_flipOp, LinearMap.smul_apply, map_smul,
     Finsupp.smul_apply, configBasis_repr_torusDualityMap, configBasis_repr_torusDualityMap,
@@ -861,7 +861,7 @@ theorem range_torusDualityMap (s : ℤˣ × ℤˣ) :
 duality map `LGT.Z2.dualityMap` of the torus is the gauge-invariant subspace on which both
 't Hooft loops act as `1`. -/
 theorem range_dualityMap_torus :
-    LinearMap.range (dualityMap (squareTorus L) (torusPlaquettes L)) =
+    LinearMap.range (dualityMap (squareTorus L) (squareTorusPlaquettes L)) =
       (system (L := L)).physical ⊓ Module.End.eigenspace (tHooftLoop L (-1, 1)) 1 ⊓
         Module.End.eigenspace (tHooftLoop L (1, -1)) 1 := by
   rw [← torusDualityMap_one, range_torusDualityMap]

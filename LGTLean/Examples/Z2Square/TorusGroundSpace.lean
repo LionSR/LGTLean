@@ -46,7 +46,6 @@ are not treated. The quantum double of a general finite group on the torus is
 
 ## Main definitions
 
-* `LGT.Z2.torusPlaquettes` — the plaquettes of the torus as closed paths.
 * `LGT.Z2.winding` — the holonomies around the two non-contractible cycles.
 * `LGT.Z2.windingConfig` — the flat configuration with prescribed windings.
 * `LGT.Z2.toricCodeGroundSpace` — the gauge-invariant states fixed by every plaquette.
@@ -83,14 +82,9 @@ theorem units_mul_mul_eq_of_mul_eq : ∀ p q x y z w : ℤˣ, p * q = w → x * 
 
 variable {L : ℕ}
 
-/-- The plaquettes of the square torus, as closed paths at their lower left corners. -/
-abbrev torusPlaquettes (L : ℕ) :
-    ZMod L × ZMod L → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x :=
-  fun v ↦ ⟨v, squarePlaquette v⟩
-
 /-- The flux map of the torus is the family of plaquette holonomies `plaquetteSign`. -/
 theorem fluxMap_torus (g : (ZMod L × ZMod L) × Bool → ℤˣ) (v : ZMod L × ZMod L) :
-    fluxMap (squareTorus L) (torusPlaquettes L) g v = plaquetteSign g v := by
+    fluxMap (squareTorus L) (squareTorusPlaquettes L) g v = plaquetteSign g v := by
   simp only [fluxMap, holonomy_squarePlaquette, Int.units_inv_eq_self, plaquetteSign]
 
 theorem plaquetteSign_mul (g g' : (ZMod L × ZMod L) × Bool → ℤˣ) (v : ZMod L × ZMod L) :

@@ -31,10 +31,10 @@ for a finite group the ground state of the magnetic Hamiltonian in the gauge-inv
 without matter is that of Kitaev's quantum double model, whose plaquette term is the projector
 `Π_{1,p}` onto the identity. The description of the ground space by flat configurations modulo
 gauge is not stated there; it is the standard description of the ground space of the quantum
-double (A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, Section 4), proved here. Not formalized here: the
-identification of this space with the gauge-invariant ground space of the Kogut–Susskind
-magnetic term `H_B` itself, for a representation whose character attains its dimension only at
-the identity (lines 600–601); see `docs/paper-gaps/qd_torus_scope.tex`.
+double (A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, Section 4), proved here. The identification of
+this space with the gauge-invariant ground space of the Kogut–Susskind magnetic term `H_B`
+itself, for a representation whose character attains its dimension only at the identity
+(lines 600–601), is in `LGTLean/Models/PureGauge/MagneticGroundSpace.lean`.
 
 ## Main definitions
 

@@ -44,8 +44,27 @@ simultaneous conjugation.
   orbits of flat configurations. This holds for every finite group and every
   lattice; it is not a restriction.
 \item The identification of this space with the gauge-invariant ground space
-  of $H_B$ itself, for a representation $j$ whose character attains $\dim j$
-  only at the identity (lines 600--601), is not formalized.
+  of $H_B=-\beta\sum_p(W_p+W_p^\dagger)$ itself (lines 585--605) is formalized
+  on any finite lattice with any family of closed paths as plaquettes, for
+  $\beta>0$. In the group-element basis $H_B$ is diagonal with eigenvalue
+  $-2\beta\sum_p\operatorname{Re}\chi_j(g_p)$ on a configuration, and
+  $W_p^\dagger$ is taken with respect to this basis, orthonormal in the source,
+  as the diagonal operator of $\overline{\chi_j}$, which is $\chi_j(g^{-1})$ for
+  a unitary representation. For a unitary $j$ one has
+  $\operatorname{Re}\chi_j(g)\le\dim j$, with equality exactly when $j(g)=1$;
+  so the condition of lines 600--601, that $\chi_j$ attains $\dim j$ only at the
+  identity, is equivalent to faithfulness of $j$. Under it the least eigenvalue
+  of $H_B$ is $-2\beta\dim j$ times the number of plaquettes, it is attained in
+  the gauge-invariant sector, and the gauge-invariant eigenspace of this
+  eigenvalue is the ground space of the quantum double. The theorem is also
+  stated for any representation whose character has real part at most $\dim j$,
+  with equality only at the identity; this covers the integral (not unitary)
+  form of the two-dimensional representation of $D_3$, whose character is that
+  of the unitary $D^{(2)}$ of the source. This item is not a restriction.
+  The source's ``ground state'' is read as the eigenspace of the least
+  eigenvalue; no statement about the rest of the spectrum (the vortex
+  excitations with mass proportional to $\dim j-\chi_j(C)$, line 601) is
+  formalized.
 \item The dimension of the ground space is computed on the $L\times L$ square
   torus only, for every $L\ge1$: it is the number of commuting pairs in $G$ up
   to simultaneous conjugation, $|G|^2$ for an abelian group (four for
@@ -60,16 +79,33 @@ simultaneous conjugation.
 \texttt{LGT.GroupElement.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.GroupElement.quantumDoubleGroundSpace\_eq\_eigenspace} (in
 \texttt{LGTLean/Models/PureGauge/QuantumDouble.lean});
+\texttt{Matrix.re\_trace\_le\_card\_of\_mem\_unitaryGroup},
+\texttt{Matrix.re\_trace\_eq\_card\_iff\_of\_mem\_unitaryGroup},
+\texttt{LGT.GroupElement.injective\_iff\_trace\_eq\_card},
+\texttt{LGT.GroupElement.magneticHamiltonian},
+\texttt{LGT.GroupElement.magneticEnergy\_eq\_iff\_isFlat},
+\texttt{LGT.GroupElement.le\_re\_of\_hasEigenvalue\_magneticHamiltonian},
+\texttt{LGT.GroupElement.physical\_inf\_eigenspace\_magneticHamiltonian\_ne\_bot},
+\texttt{LGT.GroupElement.quantumDoubleGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
+\texttt{\_regularRep} (in
+\texttt{LGTLean/Models/PureGauge/MagneticGroundSpace.lean});
 \texttt{LGT.QuantumDouble.flatOrbitEquiv},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
 \texttt{LGTLean/Models/PureGauge/QuantumDoubleTorus.lean});
-\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace} (in
-\texttt{LGTLean/Examples/D3QuantumDouble.lean}). Elimination: for a surface of
-genus $h$ the gauge orbits of flat configurations are the homomorphisms from
-the fundamental group to $G$ up to conjugation; the gauge fixing along a
-spanning tree of \texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff} reduces
-this to the holonomies of the non-tree links and the plaquette relations
-among them.
+\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace},
+\texttt{LGT.D3.quantumDoubleGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
+\texttt{LGTLean/Examples/D3QuantumDouble.lean});
+\texttt{LGT.Z2.toricCodeGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+(in \texttt{LGTLean/Examples/Z2Square/QuantumDouble.lean}). The plaquettes of the
+square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
+\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of item~3: for a
+surface of genus $h$ the gauge orbits of flat configurations are the
+homomorphisms from the fundamental group to $G$ up to conjugation; the gauge
+fixing along a spanning tree of
+\texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff} reduces this to the
+holonomies of the non-tree links and the plaquette relations among them.
 
 \end{document}

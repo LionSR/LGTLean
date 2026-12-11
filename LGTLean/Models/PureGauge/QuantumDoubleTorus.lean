@@ -44,7 +44,6 @@ lattice. See `docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
-* `LGT.QuantumDouble.torusPlaquettes` — the plaquettes of the torus as closed paths.
 * `LGT.QuantumDouble.winding` — the holonomies around the two cycles of the torus.
 * `LGT.QuantumDouble.windingConfig` — the flat configuration of a commuting pair.
 * `LGT.QuantumDouble.CommutingPairClass` — commuting pairs up to simultaneous conjugation.
@@ -100,11 +99,6 @@ theorem natCast_add_one_ne_zero {n : ℕ} (h : n + 1 < L) : (n : ZMod L) + 1 ≠
 end ZModLemmas
 
 variable {G : Type*} [Group G] {L : ℕ}
-
-/-- The plaquettes of the square torus, as closed paths at their lower left corners. -/
-abbrev torusPlaquettes (L : ℕ) :
-    ZMod L × ZMod L → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x :=
-  fun v ↦ ⟨v, squarePlaquette v⟩
 
 /-- The ordered product of the horizontal links `(s, y)`, `s = 0, …, n - 1`, of the row at
 height `y`: the holonomy of the path of length `n` along the row from `(0, y)`. -/
@@ -166,7 +160,7 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → G) (g : (ZMod L × ZMod L) ×
 
 section Flat
 
-variable {g : (ZMod L × ZMod L) × Bool → G} (hflat : IsFlat (torusPlaquettes L) g)
+variable {g : (ZMod L × ZMod L) × Bool → G} (hflat : IsFlat (squareTorusPlaquettes L) g)
 include hflat
 
 /-- The relation of a flat plaquette: the two paths from its lower left to its upper right corner
@@ -216,7 +210,7 @@ def windingConfig (a b : G) (e : (ZMod L × ZMod L) × Bool) : G :=
 
 /-- The configuration of a commuting pair is flat. -/
 theorem isFlat_windingConfig {a b : G} (h : Commute a b) :
-    IsFlat (torusPlaquettes L) (windingConfig a b) := by
+    IsFlat (squareTorusPlaquettes L) (windingConfig a b) := by
   intro v
   simp only [holonomy_squarePlaquette, windingConfig, ite_true, Bool.false_eq_true, ite_false]
   split_ifs <;> simp [h.eq]
@@ -268,7 +262,7 @@ def treeGauge [NeZero L] (g : (ZMod L × ZMod L) × Bool → G) (v : ZMod L × Z
 /-- **Every flat configuration is gauge equivalent to the configuration of its windings**: the
 tree gauge transformation brings it to `windingConfig (winding g).1 (winding g).2`. -/
 theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
-    (hflat : IsFlat (torusPlaquettes L) g) :
+    (hflat : IsFlat (squareTorusPlaquettes L) g) :
     gaugeAct (Λ := squareTorus L) (treeGauge g) g =
       windingConfig (winding g).1 (winding g).2 := by
   funext ⟨⟨x, y⟩, d⟩
@@ -331,7 +325,7 @@ instance [Fintype G] [DecidableEq G] : Fintype (CommutingPairClass G) :=
 variable [NeZero L]
 
 /-- The class of the windings of a flat configuration. -/
-def windingClass (g : {g : (ZMod L × ZMod L) × Bool → G // IsFlat (torusPlaquettes L) g}) :
+def windingClass (g : {g : (ZMod L × ZMod L) × Bool → G // IsFlat (squareTorusPlaquettes L) g}) :
     CommutingPairClass G :=
   ⟦⟨winding g.1, commute_winding g.2⟩⟧
 
@@ -339,7 +333,7 @@ variable (G L) in
 /-- **The gauge orbits of flat configurations on the torus are the commuting pairs up to
 simultaneous conjugation.** -/
 def flatOrbitEquiv :
-    FlatOrbit G (squareTorus L) (torusPlaquettes L) ≃ CommutingPairClass G where
+    FlatOrbit G (squareTorus L) (squareTorusPlaquettes L) ≃ CommutingPairClass G where
   toFun := Quotient.lift windingClass (by
     rintro g _ ⟨k, hk⟩
     refine Quotient.sound ⟨k (0, 0), ?_, ?_⟩ <;>
@@ -369,7 +363,7 @@ square torus has dimension the number of commuting pairs in `G` up to simultaneo
 identification with the quantum double; the degeneracy itself is Kitaev, Ann. Phys. 303 (2003)
 2, and is proved here. -/
 theorem finrank_quantumDoubleGroundSpace :
-    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G (squareTorus L) (torusPlaquettes L)) =
+    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G (squareTorus L) (squareTorusPlaquettes L)) =
       Nat.card (CommutingPairClass G) := by
   rw [GroupElement.finrank_quantumDoubleGroundSpace, Nat.card_congr (flatOrbitEquiv G L)]
 
@@ -395,7 +389,7 @@ variable (A L) in
 /-- **For an abelian group the ground space of the quantum double on the torus has dimension
 `|G|²`.** -/
 theorem finrank_quantumDoubleGroundSpace_of_comm :
-    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 A (squareTorus L) (torusPlaquettes L)) =
+    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 A (squareTorus L) (squareTorusPlaquettes L)) =
       Fintype.card A ^ 2 := by
   rw [finrank_quantumDoubleGroundSpace, Nat.card_congr (commutingPairClassEquivOfComm A),
     Nat.card_eq_fintype_card, Fintype.card_prod, sq]
@@ -404,7 +398,8 @@ variable (L) in
 /-- **The toric code**: for `ℤ₂` the ground space of the quantum double on the torus has
 dimension four, as in `LGT.Z2.finrank_toricCodeGroundSpace`. -/
 theorem finrank_quantumDoubleGroundSpace_units_int :
-    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 ℤˣ (squareTorus L) (torusPlaquettes L)) = 4 := by
+    Module.finrank 𝕜
+      (quantumDoubleGroundSpace 𝕜 ℤˣ (squareTorus L) (squareTorusPlaquettes L)) = 4 := by
   rw [finrank_quantumDoubleGroundSpace_of_comm, Fintype.card_units_int]
   norm_num
 
