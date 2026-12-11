@@ -520,9 +520,14 @@ Stage 6:
   for abelian `G`, `4` for `ℤ₂` (equal to the toric-code ground space,
   `Examples/Z2Square/QuantumDouble.lean`), `8` for `D₃` (`Examples/D3QuantumDouble.lean`);
   scope note `qd_torus_scope.tex`
-- [ ] the ground space of `H_B` for a representation whose character attains its dimension only
-  at the identity (1409.3085 lines 600–601); higher genus; the comparison with TNLean's blocked
-  quantum double; a single `torusPlaquettes` for the square torus
+- [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
+  for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
+  condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is
+  `-2βn|P|`, attained exactly at flat configurations, and the gauge-invariant eigenspace is the
+  quantum-double ground space; instances: the regular representation, `D₃` (dimension eight on
+  the torus) and the sign representation of `ℤ₂` (the toric code); one `squareTorusPlaquettes`
+- [ ] higher genus; the comparison with TNLean's blocked quantum double; the vortex spectrum of
+  `H_B` (line 601); `Lattice.Path.reverse`
 
 Stage 9:
 
