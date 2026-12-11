@@ -470,13 +470,6 @@ theorem columnWilsonLoop_mul_linkEmb_flip (x : ZMod L) (e : (ZMod L × ZMod L) �
 /-! ### Wilson loops and the electric term -/
 
 omit [NeZero L] in
-theorem holonomy_one {x y : ZMod L × ZMod L} :
-    ∀ q : (squareTorus L).Path x y, q.holonomy (1 : (ZMod L × ZMod L) × Bool → ℤˣ) = 1
-  | .nil _ => rfl
-  | .forward _ q => by simp [Lattice.Path.holonomy, holonomy_one q]
-  | .backward _ q => by simp [Lattice.Path.holonomy, holonomy_one q]
-
-omit [NeZero L] in
 theorem mulSingle_mul_mulSingle_eq_one_iff (e e' : (ZMod L × ZMod L) × Bool) :
     (Pi.mulSingle e (-1) : (ZMod L × ZMod L) × Bool → ℤˣ) * Pi.mulSingle e' (-1) = 1 ↔
       e = e' := by
@@ -544,7 +537,7 @@ theorem not_commute_wilsonLoop_hamiltonian {x : ZMod L × ZMod L} (q : (squareTo
         exact wilsonLoop_tensorBasis' _ _ p.2) ψ p
   have hW1 : (latticeSystem (squareTorus L)).wilsonLoop q (configBasis _ _ (fun _ ↦ (), 1)) =
       configBasis _ _ (fun _ ↦ (), 1) := by
-    rw [tensorBasisBasis_apply, wilsonLoop_tensorBasis', holonomy_one]
+    rw [tensorBasisBasis_apply, wilsonLoop_tensorBasis', Lattice.Path.holonomy_one]
     simp
   have := congrArg (fun φ ↦ (configBasis _ _).repr φ (fun _ ↦ (), Pi.mulSingle e₀ (-1)))
     (LinearMap.congr_fun h.eq (configBasis _ _ (fun _ ↦ (), 1)))

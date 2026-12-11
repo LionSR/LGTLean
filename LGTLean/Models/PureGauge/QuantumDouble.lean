@@ -53,6 +53,7 @@ itself, for a representation whose character attains its dimension only at the i
 ## Main results
 
 * `LGT.GroupElement.holonomyOp_eq_sum_classProjector` — `Σ_C f(C) Π_{C,p}` (`discmag`).
+* `LGT.GroupElement.holonomyOp_reverse` — reversing the path inverts the holonomy.
 * `LGT.GroupElement.wilsonLoop_eq_holonomyOp` — a Wilson loop is the operator of the character.
 * `LGT.GroupElement.card_smul_flatProjector` — `|G| Π_{1,p}` is the Wilson loop in the regular
   representation.
@@ -111,6 +112,13 @@ theorem repr_holonomyOp {x : V} (ℓ : Λ.Path x x) (f : G → 𝕜) (ψ : PureS
     (pureBasis 𝕜 G V E).repr (holonomyOp ℓ f ψ) p =
       f (ℓ.holonomy p.2) * (pureBasis 𝕜 G V E).repr ψ p :=
   Module.Basis.repr_apply_eq_mul_of_apply_eq_smul _ _ _ (holonomyOp_pureBasis ℓ f) ψ p
+
+/-- The operator of a function `f` of the holonomy of the reversed path is the operator of
+`h ↦ f(h⁻¹)`. -/
+theorem holonomyOp_reverse {x : V} (ℓ : Λ.Path x x) (f : G → 𝕜) :
+    holonomyOp ℓ.reverse f = holonomyOp ℓ fun h ↦ f h⁻¹ :=
+  (pureBasis 𝕜 G V E).ext fun p ↦ by
+    rw [holonomyOp_pureBasis, holonomyOp_pureBasis, Lattice.Path.holonomy_reverse]
 
 omit [Group G] in
 variable [Finite G] in

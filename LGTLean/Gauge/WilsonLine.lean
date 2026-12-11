@@ -29,6 +29,9 @@ is asserted at lines 360–367 and 397.
 
 ## Main results
 
+* `LGT.GaugeSystem.wilsonLine_reverse_mul`, `LGT.GaugeSystem.wilsonLine_mul_wilsonLine_reverse`
+  — for untruncated links, the Wilson line of the reversed path is the inverse of the Wilson
+  line.
 * `LGT.GaugeSystem.conj_gauge_wilsonLine` — covariance of Wilson lines.
 * `LGT.GaugeSystem.conj_gauge_wilsonLoop` — Wilson loops are gauge invariant.
 * `LGT.GaugeSystem.conj_gauge_contract` — contractions of covariant multiplets with a Wilson line
@@ -76,6 +79,46 @@ theorem wilsonLine_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
     simp [Lattice.Path.append, wilsonLine_append p q, Matrix.mul_assoc]
   | _, _, _, .backward e p, q => by
     simp [Lattice.Path.append, wilsonLine_append p q, Matrix.mul_assoc]
+
+/-- The Wilson line of a path followed backwards after the link `e`: the Wilson line of the
+reversed path, then the reverse link variable of `e`. -/
+theorem wilsonLine_reverse_forward (e : E) {w : V} (p : Λ.Path (Λ.dst e) w) :
+    S.wilsonLine (Lattice.Path.forward e p).reverse = S.wilsonLine p.reverse * S.Urev e := by
+  rw [Lattice.Path.reverse, wilsonLine_append, wilsonLine_backward, wilsonLine_nil,
+    Matrix.mul_one]
+
+theorem wilsonLine_reverse_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
+    S.wilsonLine (Lattice.Path.backward e p).reverse = S.wilsonLine p.reverse * S.U e := by
+  rw [Lattice.Path.reverse, wilsonLine_append, wilsonLine_forward, wilsonLine_nil,
+    Matrix.mul_one]
+
+/-- **The Wilson line of the reversed path is a left inverse of the Wilson line**, when every
+link is untruncated. -/
+theorem wilsonLine_reverse_mul (h : ∀ e, (S.link e).IsInvertible) :
+    ∀ {x y : V} (p : Λ.Path x y), S.wilsonLine p.reverse * S.wilsonLine p = 1
+  | _, _, .nil _ => by simp
+  | _, _, .forward e p => by
+    rw [wilsonLine_reverse_forward, wilsonLine_forward, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (S.Urev e), S.Urev_mul_U e (h e), Matrix.one_mul,
+      wilsonLine_reverse_mul h p]
+  | _, _, .backward e p => by
+    rw [wilsonLine_reverse_backward, wilsonLine_backward, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (S.U e), S.U_mul_Urev e (h e), Matrix.one_mul,
+      wilsonLine_reverse_mul h p]
+
+/-- **The Wilson line of the reversed path is a right inverse of the Wilson line**, when every
+link is untruncated. -/
+theorem wilsonLine_mul_wilsonLine_reverse (h : ∀ e, (S.link e).IsInvertible) :
+    ∀ {x y : V} (p : Λ.Path x y), S.wilsonLine p * S.wilsonLine p.reverse = 1
+  | _, _, .nil _ => by simp
+  | _, _, .forward e p => by
+    rw [wilsonLine_reverse_forward, wilsonLine_forward, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (S.wilsonLine p), wilsonLine_mul_wilsonLine_reverse h p,
+      Matrix.one_mul, S.U_mul_Urev e (h e)]
+  | _, _, .backward e p => by
+    rw [wilsonLine_reverse_backward, wilsonLine_backward, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (S.wilsonLine p), wilsonLine_mul_wilsonLine_reverse h p,
+      Matrix.one_mul, S.Urev_mul_U e (h e)]
 
 /-- The Wilson loop of a closed path: the trace of its Wilson line. -/
 def wilsonLoop {x : V} (p : Λ.Path x x) : 𝒜 :=
