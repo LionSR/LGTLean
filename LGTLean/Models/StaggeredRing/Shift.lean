@@ -661,12 +661,13 @@ def backwardHop (e : Fin (N + 1)) : 𝒜 :=
 
 variable (S t) in
 /-- **The Kogut–Susskind Hamiltonian of staggered fermions on the ring**:
-`H(m) = Σ_e E_e + m Σ_v (-1)^v N_v + ε Σ_e (ψ†_e U_e ψ_{e+1} + ψ†_{e+1} U^{rev}_e ψ_e)`, with the
-electric term `E` of a link (the factor `g²/2` included) and the number operator `N` of a site
-given: arXiv:1305.3765v2, `eq:Hferm`, lines 243–248, on a periodic chain. -/
-def hamiltonian (E : B) (Nloc : A) (ε m : 𝕜) : 𝒜 :=
+`H(m) = Σ_e E_e + m Σ_v (-1)^v N_v + ε Σ_e ψ†_e U_e ψ_{e+1} + ε' Σ_e ψ†_{e+1} U^{rev}_e ψ_e`,
+with the electric term `E` of a link (the factor `g²/2` included) and the number operator `N` of a
+site given: arXiv:1305.3765v2, `eq:Hferm`, lines 243–248, on a periodic chain, where the forward
+and backward amplitudes are `ε = -i/(2a)` and `ε' = i/(2a)`. -/
+def hamiltonian (E : B) (Nloc : A) (ε ε' m : 𝕜) : 𝒜 :=
   ∑ e, S.linkEmb e E + S.staggeredMass (staggering N) (fun _ ↦ Nloc) m +
-    ε • ∑ e, (forwardHop S t e + backwardHop S t e)
+    (ε • ∑ e, forwardHop S t e + ε' • ∑ e, backwardHop S t e)
 
 section Shift
 
@@ -699,19 +700,19 @@ theorem fermionShift_staggeredMass {Nloc : A} (hNloc : Commute t Nloc) (hN : Eve
 Kogut–Susskind Hamiltonian of mass `m` to that of mass `-m`, keeping the electric and the
 hopping terms. -/
 theorem fermionShift_hamiltonian {Nloc : A} (hNloc : Commute t Nloc) (hN : Even (N + 1))
-    (E : B) (ε m : 𝕜) :
-    fermionShift ht α (hamiltonian S t E Nloc ε m) = hamiltonian S t E Nloc ε (-m) := by
+    (E : B) (ε ε' m : 𝕜) :
+    fermionShift ht α (hamiltonian S t E Nloc ε ε' m) = hamiltonian S t E Nloc ε ε' (-m) := by
   simp only [hamiltonian, map_add, map_sum, map_smul, fermionShift_linkEmb hα ht,
     fermionShift_staggeredMass hα ht hNloc hN, fermionShift_forwardHop hα ht,
     fermionShift_backwardHop hα ht]
-  rw [sum_add_one fun e ↦ S.linkEmb e E,
-    sum_add_one fun e ↦ forwardHop S t e + backwardHop S t e]
+  rw [sum_add_one fun e ↦ S.linkEmb e E, sum_add_one fun e ↦ forwardHop S t e,
+    sum_add_one fun e ↦ backwardHop S t e]
 
 /-- **The shift symmetry of massless staggered fermions**: at `m = 0` the fermionic translation
 of a ring of even length leaves the Kogut–Susskind Hamiltonian invariant. -/
 theorem fermionShift_hamiltonian_zero {Nloc : A} (hNloc : Commute t Nloc) (hN : Even (N + 1))
-    (E : B) (ε : 𝕜) :
-    fermionShift ht α (hamiltonian S t E Nloc ε 0) = hamiltonian S t E Nloc ε 0 := by
+    (E : B) (ε ε' : 𝕜) :
+    fermionShift ht α (hamiltonian S t E Nloc ε ε' 0) = hamiltonian S t E Nloc ε ε' 0 := by
   rw [fermionShift_hamiltonian hα ht hNloc hN, neg_zero]
 
 end Shift

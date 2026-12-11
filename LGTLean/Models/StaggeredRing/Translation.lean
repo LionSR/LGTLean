@@ -106,14 +106,14 @@ theorem tensor_fermionShift_hamiltonian [Invertible (2 : 𝕜)]
     (hψdag : ∀ v, (matter (v + 1)).ψdag = (matter v).ψdag)
     (hU : ∀ e, (link (e + 1)).U = (link e).U) (hUrev : ∀ e, (link (e + 1)).Urev = (link e).Urev)
     {Nloc : Module.End 𝕜 M} (hNloc : Commute t Nloc) (hN : Even (N + 1)) (E : Module.End 𝕜 L)
-    (ε m : 𝕜) :
+    (ε ε' m : 𝕜) :
     fermionShift ht (tensorTranslation 𝕜 M L N).toAlgHom
         (hamiltonian (GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) (Ring.ring N) link
-          matter) t E Nloc ε m) =
+          matter) t E Nloc ε ε' m) =
       hamiltonian (GaugeSystem.tensor (ML := fun _ ↦ L) (MM := fun _ ↦ M) (Ring.ring N) link
-        matter) t E Nloc ε (-m) :=
+        matter) t E Nloc ε ε' (-m) :=
   fermionShift_hamiltonian (isTranslation_tensorTranslation link matter hψ hψdag hU hUrev) ht
-    hNloc hN E ε m
+    hNloc hN E ε ε' m
 
 end Tensor
 
@@ -139,26 +139,27 @@ energy `f` of the flux and any background charges, among them the staggered char
 of a ring of even length maps the Kogut–Susskind Hamiltonian of mass `m` to that of mass `-m`:
 arXiv:1305.3765v2, `eq:Hferm`, lines 243–248, and lines 530–549. -/
 theorem fluxMatter_fermionShift_hamiltonian [Invertible (2 : 𝕜)] (hN : Even (N + 1)) (f : F → 𝕜)
-    (ε m : 𝕜) :
+    (ε ε' m : 𝕜) :
     fermionShift (S := FluxMatter.system χ u hc (Ring.ring N) s) (fun v ↦ isJWString_parity c (s v))
         (tensorTranslation 𝕜 (Bool →₀ 𝕜) (F →₀ 𝕜) N).toAlgHom
         (hamiltonian (FluxMatter.system χ u hc (Ring.ring N) s) (parity 𝕜) (fluxOperator f)
-          (number 𝕜) ε m) =
+          (number 𝕜) ε ε' m) =
       hamiltonian (FluxMatter.system χ u hc (Ring.ring N) s) (parity 𝕜) (fluxOperator f)
-        (number 𝕜) ε (-m) :=
-  fermionShift_hamiltonian (isTranslation_fluxMatter χ u hc s) _ commute_parity_number hN _ ε m
+        (number 𝕜) ε ε' (-m) :=
+  fermionShift_hamiltonian (isTranslation_fluxMatter χ u hc s) _ commute_parity_number hN _ ε ε' m
 
 /-- **The shift symmetry of the massless lattice Schwinger model on the ring**: at `m = 0` the
 fermionic translation of a ring of even length leaves the Hamiltonian invariant. -/
 theorem fluxMatter_fermionShift_hamiltonian_zero [Invertible (2 : 𝕜)] (hN : Even (N + 1))
-    (f : F → 𝕜) (ε : 𝕜) :
+    (f : F → 𝕜) (ε ε' : 𝕜) :
     fermionShift (S := FluxMatter.system χ u hc (Ring.ring N) s) (fun v ↦ isJWString_parity c (s v))
         (tensorTranslation 𝕜 (Bool →₀ 𝕜) (F →₀ 𝕜) N).toAlgHom
         (hamiltonian (FluxMatter.system χ u hc (Ring.ring N) s) (parity 𝕜) (fluxOperator f)
-          (number 𝕜) ε 0) =
+          (number 𝕜) ε ε' 0) =
       hamiltonian (FluxMatter.system χ u hc (Ring.ring N) s) (parity 𝕜) (fluxOperator f)
-        (number 𝕜) ε 0 :=
-  fermionShift_hamiltonian_zero (isTranslation_fluxMatter χ u hc s) _ commute_parity_number hN _ ε
+        (number 𝕜) ε ε' 0 :=
+  fermionShift_hamiltonian_zero (isTranslation_fluxMatter χ u hc s) _ commute_parity_number hN _
+    ε ε'
 
 end FluxMatter
 

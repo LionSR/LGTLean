@@ -397,8 +397,8 @@ Stage 2, remaining, in order:
   link variables everywhere, so the staggered background charges of `eq:Gaussferm` are covered;
   the shift symmetry of the Schwinger model on the ring
   (`LGT.StaggeredRing.fluxMatter_fermionShift_hamiltonian`); `ks75_staggered_shift.tex` resolved
-- [ ] the hopping of `eq:Hferm` has opposite amplitudes `∓ i/2a` for the forward and backward
-  terms, while `StaggeredRing.hamiltonian` uses one `ε` for both: allow separate amplitudes
+- [x] separate forward and backward hopping amplitudes `ε`, `ε'` in `StaggeredRing.hamiltonian`,
+  so that `eq:Hferm` with `ε = -i/(2a)`, `ε' = i/(2a)` is an instance of the shift symmetry
 
 Stage 3, design (hard-core bosons, integer flux, any lattice; arXiv:1905.00652 §"hard-core"):
 
