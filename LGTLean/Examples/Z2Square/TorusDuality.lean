@@ -29,7 +29,8 @@ linearly equivalent to four copies of the dual states with `Π_p σ^z_p = 1`, an
 gauge-invariant spectrum is the union of the spectra of the four twisted Ising models on them.
 The untwisted sector `s = 1` is the duality map `LGT.Z2.dualityMap` itself. In the gauge theory
 the sectors are the eigenspaces of the 't Hooft loops, the products of `X_e` along the dual
-cycles, which flip the windings; the 't Hooft loops are not formalized here.
+cycles, which flip the windings; see `LGT.Z2.range_torusDualityMap` in
+`LGTLean/Examples/Z2Square/TorusLoops.lean`.
 
 Wegner's duality is not stated in the sources of this library; see the module docstring of
 `LGTLean/Examples/Z2Square/Duality.lean`. ArXiv:1503.02312v2, lines 1043–1054, mentions only the
