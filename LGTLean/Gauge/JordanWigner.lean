@@ -48,6 +48,10 @@ anticommutation relations).
 * `LGT.GaugeSystem.jwAnnihilation_jwCreation`, `LGT.GaugeSystem.jwAnnihilation_anticomm`,
   `LGT.GaugeSystem.jwCreation_anticomm` — the canonical anticommutation relations.
 * `LGT.GaugeSystem.conj_gauge_fermionHopping` — fermionic hopping terms are gauge invariant.
+* `LGT.GaugeSystem.jwStringOn_univ_mul_jwCreation`,
+  `LGT.GaugeSystem.jwStringOn_univ_mul_jwAnnihilation` — the total parity `∏_v τ_v`
+  anticommutes with the global fermions; `LGT.GaugeSystem.commute_linkEmb_jwCreation`,
+  `LGT.GaugeSystem.commute_linkEmb_jwAnnihilation` — the link operators commute with them.
 -/
 
 open Matrix
@@ -298,6 +302,87 @@ theorem jwCreation_anticomm (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     simp only [jwCreation, creation, Function.comp_apply, S.jw_same τ hτ2, ← map_add,
       (hc x).ψdag_ψdag, map_zero]
   · exact S.jw_anticomm τ hτ2 hxy _ _ ((hτ x).anticomm_ψdag a) ((hτ y).anticomm_ψdag b)
+
+/-! ### The total parity
+
+The product `Γ = ∏_v τ_v` of the string elements over all vertices is the total parity of the
+matter: it commutes with the link operators and with every operator that commutes with the string
+element of its vertex, and anticommutes with the global fermions. -/
+
+omit [LinearOrder V] [Fintype V] in
+/-- A link operator commutes with every string. -/
+theorem commute_linkEmb_jwStringOn (e : E) (a : AL e) (s : Finset V) :
+    Commute (S.linkEmb e a) (S.jwStringOn τ s) :=
+  Finset.noncommProd_commute _ _ _ _ fun l _ ↦ S.link_matter_commute e l a (τ l)
+
+omit [LinearOrder V] [Fintype V] in
+/-- Any two strings commute. -/
+theorem commute_jwStringOn_jwStringOn (s t : Finset V) :
+    Commute (S.jwStringOn τ s) (S.jwStringOn τ t) :=
+  Finset.noncommProd_commute _ _ _ _ fun l _ ↦ (Finset.noncommProd_commute _ _ _ _ fun l' _ ↦ by
+    by_cases h : l = l'
+    · subst h; exact Commute.refl _
+    · exact S.matter_commute h _ _).symm
+
+omit [LinearOrder V] in
+/-- The total parity splits off the string element of a vertex: `Γ = τ_x ∏_{v ≠ x} τ_v`. -/
+theorem jwStringOn_univ_eq [DecidableEq V] (x : V) :
+    S.jwStringOn τ Finset.univ =
+      S.matterEmb x (τ x) * S.jwStringOn τ (Finset.univ.erase x) := by
+  conv_lhs => rw [← Finset.insert_erase (Finset.mem_univ x), Finset.insert_eq]
+  rw [S.jwStringOn_union τ (Finset.disjoint_singleton_left.mpr (Finset.notMem_erase x _)),
+    jwStringOn_singleton]
+
+omit [LinearOrder V] in
+/-- **The total parity anticommutes with an odd operator of a vertex**: if `A` at `x`
+anticommutes with `τ_x`, then `Γ A = -A Γ`. -/
+theorem jwStringOn_univ_mul_matterEmb {x : V} {A : AM x} (hA : τ x * A = -(A * τ x)) :
+    S.jwStringOn τ Finset.univ * S.matterEmb x A =
+      -(S.matterEmb x A * S.jwStringOn τ Finset.univ) := by
+  classical
+  have hc := S.commute_jwStringOn_matterEmb τ (Finset.notMem_erase x Finset.univ) A
+  rw [S.jwStringOn_univ_eq x, mul_assoc, hc.eq, ← mul_assoc, ← map_mul, hA, map_neg,
+    neg_mul, map_mul, mul_assoc]
+
+omit [LinearOrder V] in
+/-- The total parity commutes with an even operator of a vertex, one that commutes with
+`τ_x`. -/
+theorem commute_jwStringOn_univ_matterEmb {x : V} {A : AM x} (hA : Commute (τ x) A) :
+    Commute (S.jwStringOn τ Finset.univ) (S.matterEmb x A) := by
+  classical
+  rw [S.jwStringOn_univ_eq x]
+  exact (hA.map (S.matterEmb x)).mul_left
+    (S.commute_jwStringOn_matterEmb τ (Finset.notMem_erase x Finset.univ) A)
+
+/-- The total parity anticommutes with a global creation operator. -/
+theorem jwStringOn_univ_mul_jwCreation (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (x : V)
+    (a : n) :
+    S.jwStringOn τ Finset.univ * S.jwCreation τ x a =
+      -(S.jwCreation τ x a * S.jwStringOn τ Finset.univ) := by
+  have hJ := S.commute_jwStringOn_jwStringOn (τ := τ) Finset.univ (Finset.univ.filter (· < x))
+  simp only [jwCreation, creation, Function.comp_apply, jwString]
+  rw [← mul_assoc, hJ.eq, mul_assoc, S.jwStringOn_univ_mul_matterEmb ((hτ x).anticomm_ψdag a),
+    mul_neg, ← mul_assoc]
+
+/-- The total parity anticommutes with a global annihilation operator. -/
+theorem jwStringOn_univ_mul_jwAnnihilation (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (y : V)
+    (a : n) :
+    S.jwStringOn τ Finset.univ * S.jwAnnihilation τ y a =
+      -(S.jwAnnihilation τ y a * S.jwStringOn τ Finset.univ) := by
+  have hJ := S.commute_jwStringOn_jwStringOn (τ := τ) Finset.univ (Finset.univ.filter (· < y))
+  simp only [jwAnnihilation, annihilation, Function.comp_apply, jwString]
+  rw [← mul_assoc, hJ.eq, mul_assoc, S.jwStringOn_univ_mul_matterEmb ((hτ y).anticomm_ψ a),
+    mul_neg, ← mul_assoc]
+
+/-- A link operator commutes with the global fermions. -/
+theorem commute_linkEmb_jwCreation (e : E) (b : AL e) (x : V) (a : n) :
+    Commute (S.linkEmb e b) (S.jwCreation τ x a) :=
+  (S.commute_linkEmb_jwStringOn (τ := τ) e b _).mul_right (S.link_matter_commute e x b _)
+
+/-- A link operator commutes with the global fermions. -/
+theorem commute_linkEmb_jwAnnihilation (e : E) (b : AL e) (y : V) (a : n) :
+    Commute (S.linkEmb e b) (S.jwAnnihilation τ y a) :=
+  (S.commute_linkEmb_jwStringOn (τ := τ) e b _).mul_right (S.link_matter_commute e y b _)
 
 section Gauge
 

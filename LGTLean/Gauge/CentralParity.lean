@@ -21,7 +21,8 @@ lines 466–514.
 
 ## Main results
 
-* `LGT.GaugeLink.left_mul_U_of_eq_neg_one` — `P U_{ab} = -U_{ab} P` for `P = Θᴸ_z`.
+* `LGT.GaugeLink.left_mul_U_of_eq_neg_one`, `LGT.GaugeLink.left_mul_Urev_of_eq_neg_one` —
+  `P U_{ab} = -U_{ab} P` and `P U†_{ab} = -U†_{ab} P` for `P = Θᴸ_z`.
 * `LGT.GaugeLink.left_mul_self_of_sq_eq_one` — `P² = 1`.
 * `LGT.GaugeLink.commute_left_of_mem_center`, `LGT.GaugeLink.commute_left_right` — `P` commutes
   with all left and right transformations.
@@ -48,6 +49,17 @@ theorem left_mul_U_of_eq_neg_one {z : G} (hz : D z = -1) (a b : n) :
   calc (ℓ.left z : A) * ℓ.U a b = (ℓ.left z : A) * ℓ.U a b * ↑(ℓ.left z)⁻¹ * ℓ.left z := by
         rw [mul_assoc _ _ (ℓ.left z : A), Units.inv_mul, mul_one]
     _ = -(ℓ.U a b * ℓ.left z) := by rw [h, neg_mul]
+
+/-- **`P U† = -U† P`**: the reverse link variable also anticommutes with `P = Θᴸ_z` for an
+element `z` with `D(z) = -1`. Source: arXiv:1805.05347, `PU`, line 144. -/
+theorem left_mul_Urev_of_eq_neg_one {z : G} (hz : D z = -1) (a b : n) :
+    (ℓ.left z : A) * ℓ.Urev a b = -(ℓ.Urev a b * ℓ.left z) := by
+  have h := congrFun (congrFun (ℓ.left_Urev z) a) b
+  rw [AlgEquiv.mapMatrix_apply, Matrix.map_apply, conjAlgEquiv_apply, hz, map_neg, map_one,
+    Matrix.mul_neg, Matrix.mul_one, Matrix.neg_apply] at h
+  calc (ℓ.left z : A) * ℓ.Urev a b = (ℓ.left z : A) * ℓ.Urev a b * ↑(ℓ.left z)⁻¹ * ℓ.left z := by
+        rw [mul_assoc _ _ (ℓ.left z : A), Units.inv_mul, mul_one]
+    _ = -(ℓ.Urev a b * ℓ.left z) := by rw [h, neg_mul]
 
 /-- `P² = 1` when `z² = 1`. -/
 theorem left_mul_self_of_sq_eq_one {z : G} (hz : z * z = 1) :
