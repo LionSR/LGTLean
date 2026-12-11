@@ -489,7 +489,16 @@ Stage 5:
   boundary conditions, vanishes off `Π_p σ^z_p = 1` and is injective on it; the four images
   together are the gauge-invariant subspace (`Examples/Z2Square/TorusDuality.lean`; not in the
   sources; scope note `z2_square_scope.tex`)
-- [ ] the 't Hooft loop operators and the identification with TNLean's toric code
+- [x] the Wilson and 't Hooft loops of the `ℤ₂` torus (`Examples/Z2Square/TorusLoops.lean`): gauge
+  invariance, commutation with the Hamiltonian (the Wilson loops only at `κ = 0`), the two-qubit
+  Pauli action on the four ground states and its irreducibility, and the duality sectors as joint
+  't Hooft eigenspaces (`LGT.Z2.range_torusDualityMap`)
+- [x] TNLean's toric code (four spins per site) read as the `ℤ₂` gauge theory of the checkerboard
+  lattice of the torus (`Examples/PEPS/ToricCodeTorus.lean`): bond compatibility is flatness, the
+  seam fluxes are gauge invariant, and the four closures are linearly independent gauge-invariant
+  ground states (`four_le_finrank_checkerboardGroundSpace`)
+- [ ] the pure-gauge argument on the checkerboard torus: dimension exactly four, and the
+  trivial-flux state is the gauge average of `|1⟩`
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

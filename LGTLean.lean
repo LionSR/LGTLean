@@ -7,6 +7,7 @@ import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
+import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.U1
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
@@ -27,6 +28,7 @@ import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
+import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
