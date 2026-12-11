@@ -110,3 +110,10 @@ Notes:
   string, with the sign factor a product over the links after each link of the
   path; general Wilson loops and strings, vertical strings included, are
   extensions of the source.
+- `zfrc16_stator_plaquette.tex` (scope restriction, open): the stators of
+  arXiv:1607.08121 (lines 455–499) are formalized for finite-dimensional
+  spaces, and the digital plaquette step (lines 501–551) for a finite group
+  and any path, exactly; the operator `𝒰_pe` of `Upedef` (lines 583–585)
+  applies the controlled interactions in the order opposite to `S_□`
+  (line 524), which changes the holonomy for a nonabelian group, and the
+  final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant.
