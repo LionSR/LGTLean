@@ -637,7 +637,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux tube along a path following no link twice (either direction) has `H_E`-eigenvalue
   `(g²/2)·¾·|p|`, the fermion string along a forward path the energy
   `m_x − m_y + (g²/2)·¾·|p|`, and a Wilson loop on the vacuum is gauge invariant with energy
-  `(g²/2)·¾·|p|` (`4·(g²/2)·¾` for a plaquette). Open: nonvanishing of these states
+  `(g²/2)·¾·|p|` (`4·(g²/2)·¾` for a plaquette). These states are nonzero, hence eigenvectors
+  (`Models/SU2Lattice/FluxTubeNonzero.lean`, through product functionals on the tensor product,
+  `Gauge/TensorFunctional.lean`), and likewise the `U(1)` flux tube and the `ℤ₂` loop. Open:
+  nonvanishing of the fermion string for matter states other than even ones empty at `x` and
+  doubly occupied at `y`
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when

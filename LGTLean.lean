@@ -50,6 +50,7 @@ import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
+import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Models.FluxMatter.Defs
@@ -69,6 +70,7 @@ import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.FluxTube
+import LGTLean.Models.SU2Lattice.FluxTubeNonzero
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
