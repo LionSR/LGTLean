@@ -483,9 +483,14 @@ Stage 4, started:
   with `A_χB_χ` and `B_χA_χ` irreducible, by a block-triangular splitting
   (`LGT.MPS.exists_irreducible_pairs`, `States/ReductionToNormal.lean`; local fix: the trace
   formula with orthogonal projections of l.2231–2240 fails without semisimplicity)
-- [ ] the blocking step and rescaling of Proposition 7 (periodic decomposition of irreducible
-  maps that do not preserve the trace); Propositions 2 and 9 for compact groups; the bridge from
-  the uniqueness in `def:BNT` to TNLean's eventual linear independence
+- [x] Proposition 7 in full (`LGT.MPS.exists_normal_pairs`,
+  `States/ReductionToNormalBlocking.lean`): one blocking makes `E_{AB}^{b+1}` spectrally
+  aperiodic, which passes to the compressions of the reduction and to `E_{BA}`; irreducible and
+  spectrally aperiodic gives normal (`LGT.MPS.isNormal_of_isSpectrallyAperiodic`), and
+  `μ_χ = √r_χ` gives spectral radius one (local fixes: lengths `N ≥ 1`; the blocking `B(AB)^b`
+  in place of the repeated `ABA`, `BAB`)
+- [ ] Propositions 2 and 9 for compact groups; the bridge from the uniqueness in `def:BNT` to
+  TNLean's eventual linear independence
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss

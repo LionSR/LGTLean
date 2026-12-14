@@ -184,6 +184,7 @@ import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
+import LGTLean.States.ReductionToNormalBlocking
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
 import LGTLean.TauCeti.Data.Nat.Choose.Basic
