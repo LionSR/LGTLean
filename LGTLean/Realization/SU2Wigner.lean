@@ -85,6 +85,7 @@ coefficients of Tau Ceti (`docs/paper-gaps/su2_monomial_coupling.tex`).
   `LGT.SU2Irreps.wigner_spinHalf`.
 * `LGT.SU2Irreps.intertwinesCG_of_det_eq_one`,
   `LGT.SU2Irreps.sum_clebschGordan_mul_wigner_mul_wigner` — the intertwining property.
+* `LGT.SU2Irreps.rep_neg_one` — `-1` acts as `(-1)^{2J}` on spin `J`.
 
 ## References
 
@@ -267,6 +268,20 @@ theorem rep_diagonal (k : ℕ) (v : Fin 2 → ℂ) (a b : Fin (k + 1)) :
     simp
   · rw [ite_eq_right_iff.2 fun h' ↦ absurd (Fin.ext h'.2.symm) h,
       ite_eq_right_iff.2 fun h' ↦ absurd h' h]
+
+/-- **The central element `-1` acts as `(-1)^k` on the representation of degree `k`**, that is as
+`(-1)^{2J}` on spin `J = k/2`: `-1` on half-integer and `1` on integer spins. Source:
+arXiv:1805.05347, lines 154–169 and 497–499. -/
+theorem rep_neg_one (k : ℕ) :
+    rep k (-1) = (-1 : ℂ) ^ k • (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) := by
+  have h : (-1 : Matrix (Fin 2) (Fin 2) ℂ) = Matrix.diagonal fun _ ↦ -1 := by
+    rw [← Matrix.diagonal_one, ← Matrix.diagonal_neg]
+  ext a b
+  rw [h, rep_diagonal]
+  by_cases hab : a = b
+  · subst hab
+    simp [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt_succ a.isLt)]
+  · simp [hab]
 
 /-- The Weyl element `[[0, -1], [1, 0]]` of `SL(2, ℂ)`. -/
 def weyl : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]

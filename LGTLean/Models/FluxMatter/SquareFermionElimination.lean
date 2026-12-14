@@ -26,9 +26,10 @@ the modes of type II (which is nonzero, `LGT.FluxMatter.eliminationSetup_vacuum_
 the links missing at the boundary left out of the sign factors. In the bulk these are the
 displayed formulas of the source.
 
-**Scope restriction (abelian links):** the source treats `U(N)` and `SU(2N)`; the model here has
-abelian links with one fermion per vertex, as in `LGTLean.Models.FluxMatter.FermionElimination`.
-Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
+The model has abelian links with one fermion per vertex, as in
+`LGTLean.Models.FluxMatter.FermionElimination`; the non-abelian instance on the rectangle is
+`LGT.SU2Lattice.RepBasis.globalConj_hamiltonian_rectangle`
+(`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), the
 transformed Hamiltonian (lines 275–302) and `HBtr` (lines 294–301), Fig. 2a, 2c, 2d.

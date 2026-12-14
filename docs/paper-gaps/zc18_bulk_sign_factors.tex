@@ -161,10 +161,44 @@ links and the last vertex of a vertical string only its lower link; strings at t
 covered by the statements for any path. The Jordan--Wigner order of the vertices, which the
 source does not fix, is arbitrary.
 
-\paragraph{Scope restriction (abelian links).} The concrete instance is the abelian lattice
-gauge theory with one staggered fermion per vertex; the source treats $U(N)$ and $SU(2N)$. The
-statement for a gauge system with any group, link algebra and matter multiplet is the general
-one; only its instance in a concrete model is restricted to abelian links.
+\paragraph{The concrete models.} The source treats $U(N)$ and $SU(2N)$ in their fundamental
+representations, with $P$ the left translation by the central element $z$ represented by $-1$
+(lines 154--171 for $SU(2)$, appendix A for the general case). The statement for a gauge system
+with any group, link algebra and matter multiplet is the general one. It has two concrete
+instances: the abelian lattice gauge theory with one staggered fermion per vertex (the case
+$U(1)$, and its subgroups $\mathbb Z_{2N}$, with $z$ the element of order two), and $SU(2)$ with
+two-colour fermions in the fundamental representation, with $z=-1$. For $SU(2)$ on the
+untruncated link in the representation basis the operator $P$ is $(-1)^{2J}$ on the block of
+spin $J$, as the source says (line 169: only half-integer representations anticommute with $P$),
+and on the link truncated at $j\le\frac12$ it is $1$ on $j=0$ and $-1$ on $j=\frac12$. The
+string elements are the site parities, which commute with the fermion number, so the mass terms
+are fixed. The concrete models for $U(N)$ and $SU(2N)$ with $N\ge2$ are not built in the library;
+the general statement applies to them once they are. No restriction to abelian links remains.
+
+\paragraph{Scope restriction (truncation).} The $SU(2)$ statements are also given for the link
+truncated at $j\le\frac12$ (five states), as in the models of arXiv:1503.02312 and
+arXiv:1505.04441. The truncation is no obstruction: $P$ is a left translation and needs no
+invertibility of the link variable. These statements are scope restrictions of the untruncated
+ones, which hold for every coupling of the representation basis and in particular for the
+Clebsch--Gordan coupling, up to the normalization and basis of
+\texttt{docs/paper-gaps/su2\_monomial\_coupling.tex}.
+
+\paragraph{The torus.} On the square lattice on the $L\times L$ torus with the order right, up,
+left, down at every vertex, every vertex has its four links, so the sign factors are the bulk
+ones of the source everywhere: $\xi_h=P_{x,2}P_{x,3}P_{x,4}P_{y,4}$, $\xi_v=P_{x,3}P_{x,4}$,
+$\xi_p=P_aP_bP_eP_f$, and the coefficient of every plaquette is $1$. The order is valid for
+$L\ge2$; for $L=2$ two links join each pair of neighbouring vertices, and the statements still
+hold, since the general ones need only that every link join two different vertices and, for the
+plaquettes, $x_0\ne x_2$ and $x_1\ne x_3$. For $L=1$ the links are loops and no order exists. The
+Jordan--Wigner strings wind around the torus, but the transformed Hamiltonian is local. The source
+does not discuss periodic boundary conditions; this is an extension.
+
+\paragraph{The open chain.} The source works in two space dimensions and says that the method
+generalizes to one (line 457). On the open chain with the order right, left at every site, the
+sign factor of the link $e$ from the site $e$ to $e+1$ is $\xi_e=P_{e-1}$, and $\xi_0=1$. For the
+$SU(2)$ chain of arXiv:1505.04441 the transformed Hamiltonian has hopping
+$-i\varepsilon\,\xi_n\eta_n^\dagger U_n\eta_{n+1}+i\varepsilon\,\xi_n\eta_{n+1}^\dagger
+U_n^\dagger\eta_n$. This is an extension.
 
 The statements at the boundary, for vertical and general strings and for
 general Wilson loops are extensions of the source; for the plaquette and the
@@ -223,5 +257,31 @@ Hamiltonian on the rectangle is
 nonzero by \texttt{LGT.GaugeSystem.eliminationSetup\_vacuum\_ne\_zero} in
 \texttt{LGTLean/Reduction/FermionElimination/MajoranaVacuum.lean} and
 \texttt{LGT.FluxMatter.eliminationSetup\_vacuum\_ne\_zero}.
+
+The order on the torus is \texttt{LGT.FermionElimination.torusOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/TorusOrder.lean}, with the sign factors
+\texttt{torusOrder\_xiLinks\_hor}, \texttt{torusOrder\_xiLinks\_vert}, \texttt{torusOrder\_xiLinks},
+the plaquettes \texttt{torusOrder\_pathCoeff\_squarePlaquette},
+\texttt{LGT.FermionElimination.Setup.pathXi\_squarePlaquette},
+\texttt{globalConj\_torusPlaquette} and \texttt{globalConj\_torusPlaquette\_adjoint}; the links at
+a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareTorusLinks.lean}. The transformed
+Hamiltonian of the abelian model on the torus is
+\texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_torus} in
+\texttt{LGTLean/Models/FluxMatter/TorusFermionElimination.lean}.
+
+The $SU(2)$ instance is in \texttt{LGTLean/Models/SU2Lattice/FermionElimination.lean}: for the
+untruncated link and every coupling \texttt{LGT.SU2Lattice.RepBasis.globalConj\_hamiltonian},
+\texttt{globalConj\_hamiltonian\_rectangle}, \texttt{globalConj\_hamiltonian\_torus} and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}; for $SU(2)$ itself and $z=-1$
+(\texttt{LGT.SU2Half.su2NegOne}) \texttt{LGT.SU2Lattice.Untruncated.globalConj\_hamiltonian\_su2},
+\texttt{eliminationSetup\_vacuum\_ne\_zero\_su2} and \texttt{eliminationSetup\_P\_su2}
+($P=(-1)^{2J}$, from \texttt{LGT.SU2Irreps.rep\_neg\_one}); for the truncated link
+\texttt{LGT.SU2Lattice.globalConj\_hamiltonian}, \texttt{globalConj\_hamiltonian\_su2},
+\texttt{globalConj\_hamiltonian\_rectangle}, \texttt{globalConj\_hamiltonian\_torus} and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}, with
+\texttt{LGT.SU2Half.gaugeLink\_left\_apply\_of\_eq\_neg\_one}. The open chain is
+\texttt{LGT.Schwinger.chainOrder}, \texttt{chainOrder\_xiLinks} and
+\texttt{LGT.SU2Chain.globalConj\_hamiltonian} in
+\texttt{LGTLean/Models/SU2Chain/FermionElimination.lean}.
 
 \end{document}

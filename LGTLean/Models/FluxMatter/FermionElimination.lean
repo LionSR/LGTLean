@@ -27,10 +27,11 @@ the order `h, v, h', v'` this is the transformed Hamiltonian of the source
 `LGTLean.Models.FluxMatter.SquareFermionElimination`). The vacuum projection of the modes of
 type II is nonzero (`LGT.FluxMatter.eliminationSetup_vacuum_ne_zero`).
 
-**Scope restriction (abelian links):** the source treats `U(N)` and `SU(2N)`; the model here has
-abelian links with one fermion per vertex. The statement for any gauge system is
-`LGT.GaugeSystem.globalConj_fermionicHamiltonian`. Recorded in
-`docs/paper-gaps/zc18_bulk_sign_factors.tex`.
+The source treats `U(N)` and `SU(2N)`; this is the abelian case, `U(1)` and its subgroups
+`ℤ_{2N}`, with one fermion per vertex. The statement for any gauge system is
+`LGT.GaugeSystem.globalConj_fermionicHamiltonian`, and the non-abelian instance, `SU(2)` with
+two-colour fermions, is `LGT.SU2Lattice.RepBasis.globalConj_hamiltonian` in
+`LGTLean.Models.SU2Lattice.FermionElimination` (`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 196–220, `Urtrans` (lines 244–255), `etadef`
 (line 267) and the transformed Hamiltonian (lines 275–302); appendix A, lines 466–514.
