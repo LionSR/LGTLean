@@ -568,8 +568,18 @@ Stage 9:
   (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme on the `L × L` torus,
   `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
-- [ ] the gauge–matter interactions `𝒰_W` (lines 613–697), the full sequence `EqSeq`
-  (lines 704–709), the explicit Fourier matrix `Ṽ_D` and the `ℤ₃` example
+- [x] the gauge–matter step of 1607.08121 (lines 613–709): `𝒰_W` as the controlled gauge
+  transformation `Σ_g P_g θ_g` with `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` and `EqHGM` for Jordan–Wigner
+  fermions (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), the exact parallel step over
+  the link sets `eh, ev, oh, ov` of the even torus (`LGT.Digital.torus_gaugeMatter_evolution`),
+  its stator variant (`stator_gaugeMatter_sequence`), and `EqSeq` as the first-order product
+  formula with its Trotter bound (`Reduction/Digital/GaugeMatter`, `GaugeMatterStator`,
+  `Sequence`); the explicit `ℤ_N` Fourier transform `Ṽ_D`, the P-stator with it, and the `ℤ₃`
+  logarithms of the clock, with the sign of `Eq:Z3StatorQUqp` corrected
+  (`Reduction/Digital/ZNFourier`). Local fixes in `zfrc16_stator_plaquette.tex`
+- [ ] the `ℤ_N` gauge–matter interaction `e^{log Q ψ†ψ}` (line 852) as an instance of
+  `gaugeMatterUnit`; the `ℤ₃` gauge–matter step through the P-stator (lines ~1290–1345); the
+  magnetic and gauge–matter steps joined into all of `W(τ)` for one model
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`

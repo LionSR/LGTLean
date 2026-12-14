@@ -116,11 +116,15 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.Digital.GaugeMatter
+import LGTLean.Reduction.Digital.GaugeMatterStator
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.Plaquette
+import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterGauge
+import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.Core
