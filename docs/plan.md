@@ -670,8 +670,17 @@ Stage 9:
   the gauge–matter constant corrected to `(2d−1)/2` and `secondordertrott` with two omitted
   nested commutators added, from the appendix bounds
   (`ProductFormula.norm_exp_sub_trotter_lgt_le_of_appendix`; `bzfc18_trotter_constants.tex`)
-- [ ] the nested commutators of the Kogut–Susskind Hamiltonian itself; the source's sharper
-  constants `λ²d_U` (through `𝒰_W`) and the mass constant for several components
+- [x] the nested commutators of the Kogut–Susskind Hamiltonian itself
+  (`Reduction/Digital/TrotterNested.lean`): `‖[[Σ_A f, Σ_B f], Σ_C f]‖` bounded by the weighted
+  count of overlapping triples of local terms, with central shifts
+  (`ProductFormula.norm_lie_lie_sum_le_of_sub`, `nestedOverlapSum`); `secondordertrott` for the
+  fermionic Kogut–Susskind Hamiltonian with no commutator hypotheses
+  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le`) and, for a uniform
+  norm `ω` and degree `Δ`, `2|t|³ω³Δ² #terms/(3N²)` (`_of_degree`); the electric–magnetic
+  constant `64(d−1)` of line 1158 is reproduced, the others are cruder
+  (`bzfc18_trotter_constants.tex`)
+- [ ] the source's sharper constants `λ²d_U` (through `𝒰_W`) and the mass constant for several
+  components; the vanishing of `[H_B, H_GM]` for commuting link entries
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

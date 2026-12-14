@@ -138,4 +138,6 @@ Notes:
   omits the nested commutators `[[H_B, H_E], H_{GM}]` and
   `[[H_E, H_{GM}], H_M]`. The corrected totals are formalized from the
   appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
-  the naive constants, and the nested commutators of the Hamiltonian are open.
+  the naive constants; the nested commutators of the Hamiltonian are bounded
+  by counting overlapping triples, reproducing the electric–magnetic constant
+  of line 1158 and cruder elsewhere (scope restriction).
