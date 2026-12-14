@@ -677,7 +677,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`FluxMatter.globalConj_fermionicHamiltonian_rectangle`); the vacuum projection of the
   auxiliary modes is nonzero (`GaugeSystem.eliminationSetup_vacuum_ne_zero`, by reflections of
   the Clifford algebra; `MajoranaVacuum.lean`)
-- [ ] a link order on the torus (`L ≥ 3`); a non-abelian instance on the rectangle
+- [x] the order `h, v, h', v'` on the torus (`torusOrder`, `L ≥ 2`,
+  `Reduction/FermionElimination/TorusOrder.lean`, `Gauge/Lattices/SquareTorusLinks.lean`): bulk
+  `sgnfactors` and `HBtr` at every plaquette; the abelian model on the torus
+  (`FluxMatter.globalConj_fermionicHamiltonian_torus`)
+- [x] the non-abelian instance (`Models/SU2Lattice/FermionElimination.lean`): `SU(2)` with
+  two-colour fermions, `P` the left translation by `-1` (`(-1)^{2J}` on the representation
+  basis, `SU2Irreps.rep_neg_one`), for untruncated links with every coupling
+  (`SU2Lattice.RepBasis.globalConj_hamiltonian`, `_rectangle`, `_torus`), the Clebsch–Gordan
+  coupling (`SU2Lattice.Untruncated.globalConj_hamiltonian_su2`) and `j ≤ ½` links (scope
+  restriction); the open chain with the order right, left (`Schwinger.chainOrder`,
+  `SU2Chain.globalConj_hamiltonian`)
+- [ ] concrete `U(N)`, `SU(2N)` models for `N ≥ 2`; the `SU(2N+1)` construction with an
+  auxiliary `ℤ₂` field (1805.05347 §4); bulk meson closed forms on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of

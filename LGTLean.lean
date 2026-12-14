@@ -46,6 +46,7 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareTorus
+import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
@@ -60,6 +61,7 @@ import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.SquareFermionElimination
+import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
@@ -72,9 +74,11 @@ import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
+import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
+import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
 import LGTLean.Models.SU2Lattice.RepresentationBasis
@@ -143,6 +147,7 @@ import LGTLean.Reduction.FermionElimination.Plaquette
 import LGTLean.Reduction.FermionElimination.SignFactor
 import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
+import LGTLean.Reduction.FermionElimination.TorusOrder
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
