@@ -8,7 +8,7 @@
 
 \title{Fermion Elimination: Plaquettes, Strings and Wilson Loops at the Boundary}
 \author{}
-\date{2026-12-11}
+\date{2026-12-14}
 
 \begin{document}
 \maketitle
@@ -133,11 +133,33 @@ statements. The operator $P_\ell$ is the left translation by an element $z$ with
 $z^2=1$ and $D(z)=-1$ (appendix A, lines 466--514). The projection onto the vacuum of the modes
 of type II is the product of the commuting projections $f_\ell f_\ell^\dagger$. The mass terms
 are required to commute with $\tau_v$, which holds for the number operator of a hard-core
-fermion. Two points remain open: that this projection is nonzero (true for the Clifford algebra
-of a nondegenerate form, not formalized), and the construction of the order $h,v,h',v'$ of the
-square lattice of the source as a link order on the rectangle of
-\texttt{LGTLean/Gauge/Lattices/SquareRectangle.lean}; the transformed Hamiltonian is proved for
-every link order.
+fermion.
+
+\paragraph{The vacuum of the modes of type II is nonzero.} The source takes the existence of
+$|\Omega_{II}\rangle$ for granted (lines 205--220, 257--265). Here the projection
+$\prod_\ell f_\ell f_\ell^\dagger$ equals $1\otimes\prod_\ell p_\ell$ with
+$p_\ell=\tfrac12(1+i\gamma_{x,\ell}\gamma_{y,\ell})$, since the Klein factors square to one.
+The product of the $p_\ell$ is nonzero in the Clifford algebra: the reflection
+$\gamma_{y,\ell}\mapsto-\gamma_{y,\ell}$ fixing the other generators is an automorphism that
+sends $p_\ell$ to $1-p_\ell$ and fixes the other $p_{\ell'}$, so $p_\ell T=0$ for a product
+$T$ of the others would give $(1-p_\ell)T=0$ and $T=0$; induction and the nontriviality of the
+Clifford algebra over $\mathbb C$ conclude. No representation of the Clifford algebra is used.
+For a nontrivial algebra of observables $a\mapsto 1\otimes a$ is injective, so the vacuum
+projection is nonzero; for the abelian model the state space has a basis of product states.
+
+\paragraph{The order of the source on the square lattice.} On the rectangle of
+\texttt{LGTLean/Gauge/Lattices/SquareRectangle.lean} with links pointing right and up, the order
+at a vertex is right, up, left, down (the building blocks $V_1,\dots,V_4$ of \texttt{VVdef},
+Fig.~2a), the links missing at the boundary left out. With it, $\xi_h$ is the product of $P$
+over the upper, left and lower links at $x$ and the lower link at $y$, and $\xi_v$ over the left
+and lower links at $x$ (\texttt{sgnfactors}); at every plaquette $\xi_p=P_aP_b\prod_M P$ with
+$M$ the upper and left links at the upper left corner that exist, $[e,f]$ in the bulk, and the
+coefficient of the plaquette is $1$; the bulk mesons in the four directions have the sign
+factors and coefficients stated above. The vertices of a string in the bulk are required to have
+all four links, except that the last vertex of a horizontal string needs only its left and lower
+links and the last vertex of a vertical string only its lower link; strings at the boundary are
+covered by the statements for any path. The Jordan--Wigner order of the vertices, which the
+source does not fix, is arbitrary.
 
 \paragraph{Scope restriction (abelian links).} The concrete instance is the abelian lattice
 gauge theory with one staggered fermion per vertex; the source treats $U(N)$ and $SU(2N)$. The
@@ -186,5 +208,20 @@ transformed Hamiltonian \texttt{LGT.GaugeSystem.globalConj\_fermionicHamiltonian
 \texttt{LGTLean/Reduction/FermionElimination/AuxiliaryModes.lean}; its instance for the abelian
 model with staggered fermions is \texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian} in
 \texttt{LGTLean/Models/FluxMatter/FermionElimination.lean}.
+The order of the source on the rectangle is \texttt{LGT.FermionElimination.squareOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/SquareOrder.lean}, with the sign factors
+\texttt{squareOrder\_xiLinks\_inl}, \texttt{squareOrder\_xiLinks\_inr}, the plaquettes
+\texttt{LGT.FermionElimination.Setup.globalConj\_rectanglePlaquette},
+\texttt{globalConj\_rectanglePlaquette\_adjoint}, \texttt{globalConj\_rectanglePlaquette\_bulk},
+\texttt{pathXi\_rectanglePlaquette}, \texttt{squareOrder\_pathCoeff\_rectanglePlaquette}, and
+the strings \texttt{globalConj\_rectangleMeson}, \texttt{globalConj\_rectangleVertMeson},
+\texttt{globalConj\_rectangleLeftMeson} and \texttt{globalConj\_rectangleDownMeson}; the links
+at a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareRectangleLinks.lean}. The transformed
+Hamiltonian on the rectangle is
+\texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_rectangle} in
+\texttt{LGTLean/Models/FluxMatter/SquareFermionElimination.lean}. The vacuum projection is
+nonzero by \texttt{LGT.GaugeSystem.eliminationSetup\_vacuum\_ne\_zero} in
+\texttt{LGTLean/Reduction/FermionElimination/MajoranaVacuum.lean} and
+\texttt{LGT.FluxMatter.eliminationSetup\_vacuum\_ne\_zero}.
 
 \end{document}
