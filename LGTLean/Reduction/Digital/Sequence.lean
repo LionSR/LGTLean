@@ -227,14 +227,16 @@ def linkPart (e : (ZMod L × ZMod L) × Bool) : DigitalPart :=
   else (if e.2 then oddVertical else oddHorizontal)
 
 /-- **The classification of the terms on the torus**: electric and mass terms, the magnetic
-terms by the parity of the plaquette, and the hopping terms by the set of their link. Source:
-arXiv:1607.08121, lines 433–446 and 657–662. -/
+terms by the parity of the plaquette, and the hopping terms by the set of their link. A
+magnetic term is indexed by its plaquette `v` and an orientation `b`, so that the Hermitian
+plaquette term `λ (Tr U_□ + Tr U_□†)` of the source is the sum of the terms of the two
+orientations. Source: arXiv:1607.08121, lines 433–446 and 657–662. -/
 def torusPart :
-    ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ (ZMod L × ZMod L) ⊕
+    ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
         (((ZMod L × ZMod L) × Bool) × Bool) → DigitalPart
   | .inl _ => electric
   | .inr (.inl _) => mass
-  | .inr (.inr (.inl v)) => if plaquetteParity hL v = 0 then magneticEven else magneticOdd
+  | .inr (.inr (.inl p)) => if plaquetteParity hL p.1 = 0 then magneticEven else magneticOdd
   | .inr (.inr (.inr h)) => linkPart hL h.1
 
 theorem torusPart_inr_inr_inr (h : ((ZMod L × ZMod L) × Bool) × Bool) :
@@ -313,8 +315,8 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   [LinearOrder (ZMod L × ZMod L)] (τ : ∀ v, AM v) (electric : ∀ e, AL e)
   (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
   (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants)
-  (plaquette : ZMod L × ZMod L → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
-  (β : ZMod L × ZMod L → 𝕜) (t t' : (ZMod L × ZMod L) × Bool → 𝕜)
+  (plaquette : (ZMod L × ZMod L) × Bool → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
+  (β : (ZMod L × ZMod L) × Bool → 𝕜) (t t' : (ZMod L × ZMod L) × Bool → 𝕜)
 
 /-- **The gauge–matter part of a link set** is the sum of the gauge–matter terms of its links.
 Source: arXiv:1607.08121, lines 660–665. -/
@@ -362,9 +364,9 @@ theorem torus_gaugeMatter_evolution {G : Type*} [Group G] [Fintype G] {n : Type*
     (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e)) (electric : ∀ e, AL e)
     (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
     (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants)
-    (plaquette : ZMod L × ZMod L → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
-    (β : ZMod L × ZMod L → ℂ) (t t' : (ZMod L × ZMod L) × Bool → ℂ) (c : ℂ) {k : DigitalPart}
-    (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
+    (plaquette : (ZMod L × ZMod L) × Bool → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
+    (β : (ZMod L × ZMod L) × Bool → ℂ) (t t' : (ZMod L × ZMod L) × Bool → ℂ) (c : ℂ)
+    {k : DigitalPart} (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
     (S.parallelGaugeMatterUnit hQ (partLinks hL k) : 𝒜) *
         exp (c • ((partLinks hL k).map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum) *
         ↑(S.parallelGaugeMatterUnit hQ (partLinks hL k))⁻¹ =

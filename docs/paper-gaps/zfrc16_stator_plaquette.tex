@@ -142,13 +142,37 @@ The complete step on one model
 (\texttt{LGTLean/Reduction/Digital/FullStep.lean}) takes the observables to
 be matrices on the configurations of the links and the matter, with the
 links in the group-element basis, for a finite group on the $L\times L$ torus
-with $L$ even. The gauge system realizing Jordan--Wigner fermions on these
-matrices is a hypothesis: the library does not construct it. The magnetic
-term of a plaquette is $\beta_{\mathbf x}\operatorname{Tr}U_\square(\mathbf x)$,
-the plaquette data of the library. The source's Hermitian form
-$\lambda(\operatorname{Tr}U_\square+\operatorname{Tr}U_\square^\dagger)$ is the
-case of plaquette data listing both orientations, which the classification of
-the terms on the torus, one plaquette for each position, does not provide.
+with $L$ even, for an arbitrary gauge system on these matrices. The magnetic
+terms are indexed by a plaquette and an orientation; when the closed path of
+the second orientation has the inverse holonomy of the first, the two terms
+of a plaquette are $\beta_+\operatorname{Tr}U_\square+\beta_-\operatorname{Tr}
+U_\square^\dagger$, and one control realizes both with the control Hamiltonian
+$\beta_+\operatorname{Tr}D(h)+\beta_-\operatorname{Tr}D(h^{-1})$. For
+$\beta_\pm=\lambda$ this is the Hermitian form
+$\lambda(\operatorname{Tr}U_\square+\operatorname{Tr}U_\square^\dagger)$ of
+the source (lines 389--397) and $\widetilde H_B$ of lines 543--546.
+
+The model of the source
+(\texttt{LGTLean/Models/FiniteGroupFermion/Digital.lean}) is realized for a
+finite group $G$ and a character $c$ of $G$: the links in the group-element
+basis, one fermionic mode at every vertex with the staggered charge of
+lines 188--205 (background charge $0$ on even and $1$ on odd vertices), the
+parity of the sites as the Jordan--Wigner string, and the observables the
+matrices of the configurations in the product basis. The source takes
+fermionic spinors in an arbitrary irreducible representation $j$, with
+$\dim j$ modes at every vertex; a character, as in the $\mathbb Z_3$ example
+(lines 806--1397), is the case $\dim j=1$. The electric operator $\Pi$ is an
+arbitrary operator of a link commuting with its translations, as in the
+source. The Hermitian conjugates in $H_B$ and $H_{GM}$ are written with the
+conjugate couplings, $\bar\lambda_B$ on the reversed plaquette and
+$\bar\lambda_{GM}\psi^\dagger_yU^\dagger\psi_x$ for the hop back; that the
+first is the matrix adjoint of $\lambda_B\operatorname{Tr}U_\square$ is
+proved, that the second is the matrix adjoint of
+$\lambda_{GM}\psi^\dagger_xU\psi_y$ is not. The Trotter bound is stated with
+the bound $M=\exp(\|z/n\|\sum_k\|H_k\|)$ on the exponentials of the partial
+sums of the parts, which needs no Hermiticity and gives an error of
+order $1/n$ for fixed $z=-it$; the bound $M=1$ of anti-Hermitian exponents
+would need the Hermiticity of the parts.
 
 \section{Checked claims}
 
@@ -244,6 +268,18 @@ the terms on the torus, one plaquette for each position, does not provide.
   the controls to $|e,\dots,e\rangle$. So $n$ steps of time $t/n$ act as
   $W(t/n)^n$, whose distance to $e^{-iHt}$ is the Trotter error of
   lines 446--452.
+\item In the group-element basis the Hermitian conjugate of a Wilson loop,
+  for a unitary representation, is the Wilson loop of the reversed loop:
+  both are diagonal, with eigenvalues
+  $\overline{\operatorname{Tr}D(h)}=\operatorname{Tr}D(h^{-1})$. A character
+  of a finite group is unitary. So the eigenoperator relation
+  \texttt{eigrelplaq} with both orientations holds with one control per
+  plaquette, and the magnetic part of the source's Hamiltonian is the sum of
+  the terms of the two orientations.
+\item For the model of the source with a character of a finite group, all
+  hypotheses of the complete step hold, and $n$ digital steps of time $t/n$
+  converge to $e^{-iHt}$ on $|\psi\rangle|e,\dots,e\rangle$, with an error of
+  order $1/n$.
 \end{enumerate}
 
 \section{Local corrections}
@@ -362,11 +398,31 @@ $W(t/n)^n$, and
 \texttt{LGT.Digital.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le} bounds
 its distance to $e^{-iHt}$.
 
-Not formalized: arbitrary Hilbert spaces and compact groups; a gauge system
-of Jordan--Wigner fermions on the configuration matrices, which the complete
-step takes as a hypothesis; the Hermitian plaquette term with both
-orientations in the classification on the torus; the cancellation of the
-phases $V_{W'}$ over the lattice (appendix B); the atomic implementation
-(scattering Hamiltonians, timings).
+\texttt{LGT.GroupElement.matrixSystem} is the gauge system of a finite group
+on the configuration matrices, transported from the tensor product along
+\texttt{LGT.GaugeSystem.map}, and
+\texttt{LGT.GroupElement.matrixSystem\_linkEmb\_diagEnd} puts its links in the
+group-element basis. \texttt{LGT.Digital.plaquetteControl} is
+$\widetilde H_B$ with both orientations,
+\texttt{LGT.Digital.HasReversedPlaquettes} the condition on the plaquette
+data, and \texttt{LGT.Digital.conjTranspose\_wilsonLoop} is
+$\operatorname{Tr}U_\square^\dagger=\operatorname{Tr}U_{\bar\square}$.
+\texttt{LGT.FiniteGroupFermion.model} is the Hamiltonian of the source on the
+torus, \texttt{LGT.FiniteGroupFermion.sum\_plaquetteCoupling\_smul\_wilsonLoop}
+its magnetic part
+$\sum_{\mathbf x}(\lambda_B\operatorname{Tr}U_\square(\mathbf x)+\mathrm{h.c.})$,
+\texttt{LGT.FiniteGroupFermion.digitalStep\_mul\_attachKet} the exact
+time step,
+\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
+the error bound without hypotheses, and
+\texttt{LGT.FiniteGroupFermion.tendsto\_digitalStep\_pow\_mul\_attachKet}
+the convergence to $e^{-iHt}$.
+
+Not formalized: arbitrary Hilbert spaces and compact groups; matter in a
+representation of dimension greater than one in the model of the complete
+step; that the hop back $\bar\lambda_{GM}\psi^\dagger_yU^\dagger\psi_x$ is the
+matrix adjoint of the hop forward on the configuration matrices; the
+cancellation of the phases $V_{W'}$ over the lattice (appendix B); the atomic
+implementation (scattering Hamiltonians, timings).
 
 \end{document}
