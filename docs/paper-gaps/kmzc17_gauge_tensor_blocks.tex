@@ -216,24 +216,45 @@ of $AB$. Normality of $AB$ alone does not exclude a zero row of $B$ (take
 $D_1=1$, $D_2=2$, $A=(1\;0)$, $B=(1\;0)^{T}$, so $AB=1$). Both are assumed
 by the source, so the statement is unaffected.
 
-\section{Proposition \texttt{prop:HBsturct}: not formalized}
+\section{Proposition \texttt{prop:HBsturct}: on $\mathcal H$, for a finite group}
 
-Formalized are the steps of the proof that the source carries out: the
-vectors $\phi_{\alpha\beta}=\sum_i\langle\alpha|B^i|\beta\rangle|i\rangle$
-span a subspace $\mathcal H$ that contains every one-site Schmidt factor
-(lines 1916--1929), $\mathcal R(g)$ and $\mathcal L(g)$ preserve
-$\mathcal H$ (lines 1902--1915), and $\mathcal L(g)\mathcal R(h)=\mathcal
-R(h)\mathcal L(g)$ on $\mathcal H$ (lines 1932--1935).
+The proof (lines 1896--1950) shows that the vectors
+$\phi_{\alpha\beta}=\sum_i\langle\alpha|B^i|\beta\rangle|i\rangle$ span a
+subspace $\mathcal H$ that contains every one-site Schmidt factor (lines
+1916--1929), that $\mathcal R(g)$ and $\mathcal L(g)$ preserve $\mathcal H$
+(lines 1902--1915), and that $\mathcal L(g)\mathcal R(h)=\mathcal
+R(h)\mathcal L(g)$ on $\mathcal H$ (lines 1932--1935). It then quotes from
+the literature (lines 1940--1949) complete reducibility of projective
+representations of $G\times G$ and the description of their irreducible
+representations as tensor products. Both are formalized for a finite group:
+for commuting projective representations $\mathcal L$, $\mathcal R$ on an
+invariant subspace $W$, $W=\bigoplus_k\mathbb C^{l_k}\otimes\mathbb C^{r_k}$
+with $\mathcal L=\bigoplus_k D^{l_k}\otimes\mathbb 1$ and
+$\mathcal R=\bigoplus_k\mathbb 1\otimes D^{r_k}$, each $D^{l_k}$, $D^{r_k}$
+irreducible with the multiplier of $\mathcal L$, resp.\ $\mathcal R$.
+Complete reducibility is proved by averaging a projection over
+$\mathcal L$ and then over $\mathcal R$; the irreducible summands are
+tensor products by the multiplicity-space argument with Burnside's theorem.
+The multipliers of $\mathcal R$ and $\mathcal L$ need not be inverse to each
+other, and $X(g)$, $Y(g)^{-1}$ need not be invertible.
 
-The proposition itself states a decomposition of $\mathcal H_B$, while the
-proof decomposes $\mathcal H$ after replacing $\mathcal H_B$ by $\mathcal H$
-(line 1930). On a complement of $\mathcal H$ the source does not show that
-$\mathcal R$ and $\mathcal L$ commute, nor that a complement invariant under
-both exists; the conclusion is a statement about $\mathcal H$. The
-decomposition of $\mathcal H$ also needs complete reducibility of
-projective representations of $G\times G$ and the description of their
-irreducible representations as tensor products (quoted from the literature
-at lines 1947--1949); neither is formalized.
+\paragraph{Scope restriction (finite group).} The source allows finite or
+compact groups (line 1947). Complete reducibility is proved by averaging
+over a finite group; the compact case needs the Haar integral.
+
+\paragraph{Local fix ($\mathcal H$ in place of $\mathcal H_B$).} The
+proposition states a decomposition of the whole physical space
+$\mathcal H_B$, while the proof decomposes $\mathcal H$ after replacing
+$\mathcal H_B$ by $\mathcal H$ (line 1930). The statement for $\mathcal H_B$
+is false: outside $\mathcal H$ the two actions need not commute. Take
+$G=\mathbb Z_2$, $d=3$, bond dimension one, $B^1=1$, $B^2=B^3=0$ and
+$X=Y=1$. The transformation law \texttt{eq:BRightGroupTransPre} holds for
+$\mathcal R(1)=1\oplus\sigma_x$ and $\mathcal L(1)=1\oplus\sigma_z$, which
+anticommute on the last two coordinates, so $(g,h)\mapsto\mathcal
+L(g)\mathcal R(h)$ is not a projective representation of $G\times G$ on
+$\mathbb C^3$, and $\mathbb C^3$ has no decomposition of the stated form.
+The formal statement is for $\mathcal H$, which contains every one-site
+Schmidt factor of the state, as in the source's proof.
 
 \section{Propositions \texttt{prop:RedToNormal} and \texttt{prop:EveryNormCompInv}}
 
@@ -252,12 +273,45 @@ presentation, the scope restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}.
 
 Proposition \texttt{prop:RedToNormal} (line 1161, proof at lines 2229--2269)
-is not formalized. For one tensor, the decomposition of the blocked tensor
-$AB$ into normal components is TNLean's canonical form after blocking; the
-factorization of the components as $A_\chi B_\chi$ with $B_\chi A_\chi$ normal
-is not. The lemma in its proof (lines 2262--2268) is formalized as the
-equality of the spectral radii of $E_{AB}=E_A\circ E_B$ and
-$E_{BA}=E_B\circ E_A$, from the equality of their nonzero eigenvalues.
+is formalized up to its first step. The proof reduces $(A,B)$ to pairs
+$A_\chi^i=P_\chi A^iQ'_\chi$, $B_\chi^j=Q_\chi B^jP'_\chi$ with neither
+$A_\chi B_\chi$ nor $B_\chi A_\chi$ having a nontrivial invariant subspace
+and $\psi^N_{AB}=\sum_\chi\psi^N_{A_\chi B_\chi}$ for $N\ge1$
+(lines 2229--2258); this step is formalized, with $P_\chi P'_\chi=1$ and
+$Q_\chi Q'_\chi=1$. If $S$ is invariant under every $A^iB^j$, then
+$T=\sum_jB^jS$ satisfies $A^iT\subseteq S$ and $B^jS\subseteq T$ (and
+symmetrically for an invariant subspace of $BA$); in bases adapted to $S$,
+$T$ and complements the pair is block upper triangular, and both diagonal
+blocks are alternating pairs of smaller total bond dimension. Not formalized
+are the second step (lines 2259--2261), blocking with
+$\tilde A=ABA$, $\tilde B=BAB$ to remove the periodicity of $E_{A_\chi B_\chi}$
+and $E_{B_\chi A_\chi}$ and repeating the reduction, and the rescaling to
+spectral radius $1$; together they give the normality of $A_\chi B_\chi$
+and $B_\chi A_\chi$ and the constants $\mu_\chi$. They need the cyclic
+decomposition of an irreducible completely positive map that is not trace
+preserving, the comparison of the periods of $E_{AB}$ and $E_{BA}$, and the
+passage from primitivity to normality without trace preservation. For one
+tensor, the decomposition of the blocked tensor $AB$ into normal components is
+TNLean's canonical form after blocking; the factorization of the components
+as $A_\chi B_\chi$ with $B_\chi A_\chi$ normal is not. The lemma in the proof
+(lines 2262--2268) is formalized as the equality of the spectral radii of
+$E_{AB}=E_A\circ E_B$ and $E_{BA}=E_B\circ E_A$, from the equality of their
+nonzero eigenvalues.
+
+\paragraph{Local fix (invariant subspaces).} The proof takes the orthogonal
+projection $P_\alpha$ onto each minimal invariant subspace $S_\alpha$ of
+$AB$ and writes $\operatorname{tr}(A^{i_1}B^{j_1}\cdots A^{i_N}B^{j_N})=
+\sum_\alpha\operatorname{tr}(P_\alpha A^{i_1}B^{j_1}\cdots
+A^{i_N}B^{j_N}P_\alpha)$ (lines 2231--2240). This needs $\mathbb C^{D_1}$ to
+be the direct sum of the $S_\alpha$, which fails for a family that is not
+semisimple: for the single letter $A^1B^1=\begin{pmatrix}1&1\\0&1\end{pmatrix}$
+the only nontrivial invariant subspace is $\operatorname{span}e_1$, while
+$\operatorname{tr}((A^1B^1)^N)=2$ and
+$\operatorname{tr}(P(A^1B^1)^NP)=1$. As in the canonical form of one tensor
+that the source cites, the formal proof splits off one invariant subspace
+with a complement that need not be invariant, and the trace splits along the
+two diagonal blocks of the triangular form. The compressions are by matrices
+with $P_\chi P'_\chi=1$ in place of a partial isometry and its adjoint.
 
 \paragraph{Local fix (nonzero spectrum).} The lemma states that $E_{AB}$ and
 $E_{BA}$ have the same spectrum. The proof maps an eigenvector $X$ of $E_{AB}$
@@ -273,14 +327,16 @@ Proposition \texttt{prop:BstructGeneral} for a canonical form is formalized
 up to the presentation restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
 restriction here as well; the same holds for Proposition
-\texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is to be
-stated for $\mathcal H$, after a formalization of the irreducible projective
-representations of $G\times G$ and of complete reducibility for projective
-representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
+\texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is
+formalized on $\mathcal H$ for a finite group; the compact case needs
+complete reducibility of continuous projective representations of compact
+groups. Proposition \texttt{lem:WigEckClassA} is formalized for every
 supplied decomposition of $X^\vee\otimes Y$, and without one for finite groups;
 the compact case needs complete reducibility of continuous representations of
-compact groups. Proposition \texttt{prop:RedToNormal} needs the reduction of
-two alternating tensors to normal components. Proposition
+compact groups. Proposition \texttt{prop:RedToNormal} needs, after the
+formalized reduction to irreducible pairs, the blocking step: the periodic
+decomposition of $E_{A_\chi B_\chi}$ and $E_{B_\chi A_\chi}$ for irreducible
+maps that are not trace preserving, and normality of a primitive pair. Proposition
 \texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
 
 \section{Lean declarations}
@@ -336,6 +392,25 @@ coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary} and
 \texttt{LGT.MPS.exists\_finrank\_elementaryABlock} (Proposition
 \texttt{lem:WigEckClassA} for a finite group).
+
+In \texttt{LGTLean/States/TensorProductIrreducibles.lean}:
+\texttt{Matrix.exists\_irreducible\_basis\_of\_minimal},
+\texttt{Matrix.mul\_eq\_smul\_of\_mulVec\_eq\_sum} and
+\texttt{ProjectiveRepresentation.exists\_tensor\_decomposition} (the two
+facts quoted in the proof of Proposition \texttt{prop:HBsturct}).
+
+In \texttt{LGTLean/States/GaugeFieldSpace.lean}:
+\texttt{LGT.MPS.exists\_physicalSpace\_decomposition} (Proposition
+\texttt{prop:HBsturct} on $\mathcal H$ for a finite group).
+
+In \texttt{LGTLean/States/ReductionToNormal.lean}:
+\texttt{Kraus.evalWord\_compress\_of\_range},
+\texttt{Kraus.evalWord\_compress\_of\_ker},
+\texttt{Kraus.trace\_evalWord\_eq\_add\_of\_triangular},
+\texttt{LGT.MPS.exists\_compression} and
+\texttt{LGT.MPS.trace\_evalWord\_pair\_eq\_add} (the triangular splitting),
+\texttt{LGT.MPS.exists\_irreducible\_pairs} (the first step of the proof of
+Proposition \texttt{prop:RedToNormal}).
 
 In \texttt{LGTLean/States/NormalComponents.lean}:
 \texttt{LinearMap.hasEigenvalue\_comp\_comm},
