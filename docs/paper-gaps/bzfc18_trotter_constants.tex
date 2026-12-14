@@ -133,10 +133,57 @@ Kogut--Susskind Hamiltonian on any lattice and for any gauge group, with the
 norms of the local terms and the overlap counts as hypotheses, and
 \texttt{norm\_exp\_sub\_trotter\_fermionic\_le} assembles the first-order error.
 
-Open: the nested commutators of the second-order formula for the
-Kogut--Susskind Hamiltonian; the constant $\lambda_{GM}^2d_U$ of line 1120,
-which needs the rewriting by $\mathcal U_W$; the constant of line 1136 for
-multi-component matter; and the vanishing of $[H_B,H_{GM}]$ for link algebras
-whose entries commute.
+In \texttt{LGTLean/Reduction/Digital/TrotterNested.lean} the nested
+commutators of the second-order formula are bounded for the fermionic
+Kogut--Susskind Hamiltonian itself. The local terms are the plaquette, electric,
+mass and bond terms, and two of them meet when they share a vertex or a link;
+terms that do not meet commute. For three sums of local terms,
+\begin{equation}
+  \Bigl\|\Bigl[\Bigl[\sum_{a\in A}f_a,\sum_{b\in B}f_b\Bigr],\sum_{c\in C}f_c\Bigr]\Bigr\|
+  \le\sum_{a\in A}\ \sum_{\substack{b\in B\\ b\text{ meets }a}}\
+  \sum_{\substack{c\in C\\ c\text{ meets }a\text{ or }b}}4\,w_aw_bw_c ,
+\end{equation}
+with weights $w_a\ge\|f_a-z_a\|$ for central shifts $z_a$ (the mass terms are
+shifted by scalars), and the second-order error is at most
+$\frac{|t|^3}{12N^2}$ times the corresponding weighted count of overlapping
+triples, summed over the parts of the splitting
+(\texttt{LGT.GaugeSystem.KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le}).
+No hypothesis on commutators remains; the norms of the local terms are
+hypotheses. If every local term has norm at most $\omega$ and meets at most
+$\Delta$ local terms, the error is at most
+$\frac{2|t|^3\omega^3\Delta^2}{3N^2}\,\#\text{terms}$
+(\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_of\_degree}), the
+scaling $|t|^3\mathcal N_{\mathrm{links}}/N^2$ of \texttt{secondordertrott}.
+
+\paragraph{Constants of the nested commutators (scope restriction).} The
+count replaces the printed constants of lines 579--586 and 1157--1182 and is
+cruder for most of them. On the cubic lattice with both orientations of every
+plaquette ($\mathcal N_{\mathrm{links}}(d-1)$ plaquette terms, four links each),
+$\beta=\lambda_Bd_U$ and $\varepsilon=\lambda_E\max_j|f(j)|$:
+\begin{itemize}
+\item the triples of a plaquette and two of its electric terms give
+  $64(d-1)\lambda_B\lambda_E^2\max_j|f(j)|^2d_U\mathcal N_{\mathrm{links}}$,
+  the bound of line 1158 exactly;
+\item the triples of a plaquette, one of its electric terms and a second
+  plaquette meeting it give about $16(d-1)$ plaquettes for each pair instead
+  of the $4(d-1)$ implicit in line 1159, a factor of about four;
+\item the gauge--matter terms carry $4\lambda_{GM}^3d_U^3$ for each triple of
+  meeting bonds and $2\lambda_{GM}^2d_U^2$ for each meeting pair, where the
+  source obtains a single factor $d_U$ through the unitaries $\mathcal U_W$
+  (lines 1104--1122 and 1171);
+\item the mass terms of several fermion components carry the shifted norm
+  $Md_U/2$, an extra factor $d_U$ against lines 1136 and 1163--1166.
+\end{itemize}
+The count contains the two nested commutators that the source omits and the
+triples containing a magnetic and a gauge--matter term, which vanish in the
+source. The sharper constants of the source need the rewriting of the hopping
+terms by $\mathcal U_W$ and the exact commutators of number operators with
+fermion operators; neither is used.
+
+Open: the constant $\lambda_{GM}^2d_U$ of line 1120 and its cubic analogue in
+line 1171, which need the rewriting by $\mathcal U_W$; the constant of
+line 1136 for multi-component matter; the vanishing of $[H_B,H_{GM}]$ for link
+algebras whose entries commute; and the explicit cubic-lattice evaluation of
+the count against \texttt{secondordertrott}.
 
 \end{document}
