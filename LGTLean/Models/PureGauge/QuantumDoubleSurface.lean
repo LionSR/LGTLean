@@ -35,9 +35,12 @@ ground space on a closed surface is described by flat connections up to gauge. H
 for the one-vertex cellulation.
 
 **Scope restriction (one-vertex cellulation):** the degeneracy on a surface of genus `n` is
-computed for the minimal cellulation by the `4n`-gon only; invariance under refinement of the
-cellulation is not proved (in genus one, the one-vertex torus and the `L × L` square torus are
-compared through their common count). See `docs/paper-gaps/qd_torus_scope.tex`.
+computed here for the minimal cellulation by the `4n`-gon. On every connected lattice with a
+spanning tree it is `|Hom(π₁, G) / G|` for the fundamental group of the lattice with its
+plaquettes (`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`), and this group is unchanged
+by the subdivision of a plaquette by a diagonal and, in genus one, by the refinement to the
+`L × L` square torus; its identification with the surface group for an arbitrary cellulation of
+the surface of genus `n` is not proved. See `docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
