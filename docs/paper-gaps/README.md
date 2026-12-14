@@ -117,3 +117,13 @@ Notes:
   applies the controlled interactions in the order opposite to `S_□`
   (line 524), which changes the holonomy for a nonabelian group, and the
   final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant.
+- `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
+  bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
+  `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
+  the bound of line 1120 give `(2d - 1)/2`; line 570 has `‖H_{GM}, H_M‖` for a
+  commutator and uses commutators with the whole `H_{GM}` where the
+  first-order formula needs sums over the parts; and `secondordertrott`
+  omits the nested commutators `[[H_B, H_E], H_{GM}]` and
+  `[[H_E, H_{GM}], H_M]`. The corrected totals are formalized from the
+  appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
+  the naive constants, and the nested commutators of the Hamiltonian are open.
