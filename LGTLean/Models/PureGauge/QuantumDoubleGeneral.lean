@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.FundamentalGroup
+import LGTLean.Gauge.LinkSubdivision
+import LGTLean.Gauge.SpanningTree
 import LGTLean.Models.PureGauge.QuantumDoubleSurface
 
 /-!
@@ -33,8 +34,13 @@ conjugation (`LGT.QuantumDouble.squareTorusHomConjClassEquiv`), and the fundamen
 isomorphic to that of the one-vertex torus (`LGT.QuantumDouble.squareTorusFundamentalGroupEquiv`):
 in genus one the refinement of the cellulation from one square to `L × L` squares leaves the
 fundamental group, and hence the degeneracy, unchanged. In any genus, subdividing a plaquette by
-a diagonal leaves the fundamental group (`LGT.Lattice.FundamentalGroup.diagonalEquiv`), and hence
-the degeneracy, unchanged.
+a diagonal (`LGT.Lattice.FundamentalGroup.diagonalEquiv`) or a link by a new vertex
+(`LGT.Lattice.FundamentalGroup.subdivideEquiv`) leaves the fundamental group, and hence the
+degeneracy, unchanged.
+
+A spanning tree exists on every connected lattice (`LGT.Lattice.SpanningTree.ofReachable`), and
+the fundamental group does not depend on it (`LGT.Lattice.FundamentalGroup.treeEquiv`), so the
+degeneracy is `|Hom(π₁, G) / G|` from connectivity alone.
 
 The spanning tree of the square torus is built here from the row and column holonomies of
 `LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`; it mentions no gauge theory and moves to
@@ -68,6 +74,10 @@ lattice with plaquettes.
 * `LGT.QuantumDouble.treeFix_of_mem` — the tree-fixed configuration is trivial on the tree.
 * `LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_eq_card_homConjClass` — the dimension of
   the ground space of the quantum double on a connected lattice is `|Hom(π₁, G) / G|`.
+* `LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_eq_card_homConjClass_ofReachable` — the
+  same, from connectivity alone, with the breadth-first spanning tree.
+* `LGT.QuantumDouble.card_homConjClass_fundamentalGroup_congr` — the count does not depend on
+  the spanning tree.
 * `LGT.QuantumDouble.surfaceFundamentalGroupEquiv` — on the one-vertex surface, `π₁` is the
   surface group.
 * `LGT.QuantumDouble.squareTorusHomConjClassEquiv` — on the square torus, the classes of
@@ -78,6 +88,8 @@ lattice with plaquettes.
   degeneracy on the square torus is `|Hom(⟨a, b | [a, b]⟩, G) / G|`.
 * `LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_diagonalPlaquettes` — the degeneracy does
   not change when a plaquette is subdivided by a diagonal.
+* `LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_subdividePlaquettes` — the degeneracy does
+  not change when a link is subdivided.
 -/
 
 open LGT.GroupElement LGT.Lattice
@@ -198,6 +210,15 @@ def flatOrbitEquivHomConjClass :
     rw [treeFix, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]⟩
   right_inv := Quotient.ind fun φ ↦ congrArg _ (flatHom_homEquiv T plaq φ _)
 
+variable (G) in
+/-- **The number of classes of homomorphisms does not depend on the spanning tree**: the
+fundamental groups from two spanning trees are isomorphic
+(`LGT.Lattice.FundamentalGroup.treeEquiv`). -/
+theorem card_homConjClass_fundamentalGroup_congr (T' : Λ.SpanningTree) :
+    Nat.card (HomConjClass G (FundamentalGroup T plaq)) =
+      Nat.card (HomConjClass G (FundamentalGroup T' plaq)) :=
+  Nat.card_congr (homConjClassCongr G (FundamentalGroup.treeEquiv T T' plaq))
+
 variable (𝕜 : Type*) [CommRing 𝕜] [Nontrivial 𝕜] [Finite G] [DecidableEq G] [DecidableEq V]
   [DecidableEq E] [Fintype V] [Fintype E]
 
@@ -230,7 +251,52 @@ theorem finrank_quantumDoubleGroundSpace_diagonalPlaquettes {x y : V} (α : Λ.P
     finrank_quantumDoubleGroundSpace_eq_card_homConjClass G T _ 𝕜,
     Nat.card_congr (homConjClassCongr G (FundamentalGroup.diagonalEquiv plaq α β T))]
 
+include T in
+variable (G) in
+/-- **The degeneracy does not change when a link is subdivided**: on the lattice with a new
+vertex in the middle of the link `e₀`, which becomes `e₁ e₂` in the plaquettes, the ground space
+of the quantum double has the dimension it has on `Λ`, since the fundamental groups are
+isomorphic (`LGT.Lattice.FundamentalGroup.subdivideEquiv`). -/
+theorem finrank_quantumDoubleGroundSpace_subdividePlaquettes (e₀ : E) :
+    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G (Λ.subdivideLink e₀)
+        (subdividePlaquettes e₀ plaq)) =
+      Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G Λ plaq) := by
+  rw [finrank_quantumDoubleGroundSpace_eq_card_homConjClass G (T.subdivideLink e₀) _ 𝕜,
+    finrank_quantumDoubleGroundSpace_eq_card_homConjClass G T _ 𝕜,
+    Nat.card_congr (homConjClassCongr G (FundamentalGroup.subdivideEquiv e₀ plaq T))]
+
 end Tree
+
+/-! ### Connected lattices -/
+
+section Connected
+
+variable {G : Type*} [Group G] {V E P : Type*} {Λ : Lattice V E}
+  (plaq : P → Σ x : V, Λ.Path x x) (𝕜 : Type*) [CommRing 𝕜] [Nontrivial 𝕜] [Finite G]
+  [DecidableEq G] [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+
+variable (G) in
+/-- **The ground-space degeneracy of the quantum double on a connected lattice, from
+connectivity alone**: when every vertex is reachable by a path from a root `r`, the
+gauge-invariant ground space has dimension `|Hom(π₁, G) / G|`, for the fundamental group
+presented from the breadth-first spanning tree (`LGT.Lattice.SpanningTree.ofReachable`); by
+`LGT.QuantumDouble.card_homConjClass_fundamentalGroup_congr` any other spanning tree gives the
+same number. -/
+theorem finrank_quantumDoubleGroundSpace_eq_card_homConjClass_ofReachable {r : V}
+    (h : ∀ v, Nonempty (Λ.Path r v)) :
+    Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G Λ plaq) =
+      Nat.card (HomConjClass G (FundamentalGroup (SpanningTree.ofReachable h) plaq)) :=
+  finrank_quantumDoubleGroundSpace_eq_card_homConjClass G _ plaq 𝕜
+
+variable (G) in
+/-- On a connected lattice the degeneracy is that of some spanning tree. -/
+theorem exists_finrank_quantumDoubleGroundSpace_eq_card_homConjClass {r : V}
+    (h : ∀ v, Nonempty (Λ.Path r v)) :
+    ∃ T : Λ.SpanningTree, Module.finrank 𝕜 (quantumDoubleGroundSpace 𝕜 G Λ plaq) =
+      Nat.card (HomConjClass G (FundamentalGroup T plaq)) :=
+  ⟨_, finrank_quantumDoubleGroundSpace_eq_card_homConjClass_ofReachable G plaq 𝕜 h⟩
+
+end Connected
 
 /-! ### The one-vertex surface -/
 
