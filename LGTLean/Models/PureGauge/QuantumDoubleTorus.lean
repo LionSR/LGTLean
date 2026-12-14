@@ -38,8 +38,9 @@ connections up to gauge; on the torus they are the commuting pairs up to conjuga
 degeneracy is proved, not cited.
 
 **Scope restriction (torus):** the degeneracy is computed on the `L × L` square torus; surfaces of
-higher genus and other lattices are not treated, while the description of the ground space by
-gauge orbits of flat configurations (`LGT.GroupElement.quantumDoubleGroundEquiv`) holds on every
+higher genus are treated on their one-vertex cellulation only
+(`LGTLean/Models/PureGauge/QuantumDoubleSurface.lean`), while the description of the ground space
+by gauge orbits of flat configurations (`LGT.GroupElement.quantumDoubleGroundEquiv`) holds on every
 lattice. See `docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
