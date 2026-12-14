@@ -591,9 +591,15 @@ Stage 9:
   `Sequence`); the explicit `ℤ_N` Fourier transform `Ṽ_D`, the P-stator with it, and the `ℤ₃`
   logarithms of the clock, with the sign of `Eq:Z3StatorQUqp` corrected
   (`Reduction/Digital/ZNFourier`). Local fixes in `zfrc16_stator_plaquette.tex`
-- [ ] the `ℤ_N` gauge–matter interaction `e^{log Q ψ†ψ}` (line 852) as an instance of
-  `gaugeMatterUnit`; the `ℤ₃` gauge–matter step through the P-stator (lines ~1290–1345); the
-  magnetic and gauge–matter steps joined into all of `W(τ)` for one model
+- [x] the `ℤ_N` interaction `e^{log Q ψ†ψ} = Q^s 𝒰_W` (line 856; `ZNGaugeMatter.lean`); the
+  gauge–matter step through the P-stator, steps 1(a)–1(f), for every `N`, and
+  `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
+  circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
+  approximate `e^{−iHt}` within the Trotter bound
+  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for a matrix gauge
+  system of Jordan–Wigner fermions given as hypothesis
+- [ ] constructing that matrix gauge system; the Hermitian plaquette term with both
+  orientations on the torus; the cancellation of the `V_{W'}` phases (appendix B)
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
