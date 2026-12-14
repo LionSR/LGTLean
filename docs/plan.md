@@ -537,7 +537,11 @@ Stage 5:
   `checkerboardGroundBasis`, `Examples/PEPS/ToricCodeTorusDimension.lean`): a flat configuration
   with trivial seam fluxes is a pure gauge, and the gauge average of `|1⟩` is twice the
   trivial-flux state (`gaugeSum_one_eq_checkerboardState_toricCodeFluxState_one`)
-- [ ] rewrite `TorusGroundSpace.lean` on the rectangular-torus lemma `torus_exists_eq_mul_of_flat`
+- [x] `TorusGroundSpace.lean` rewritten on the rectangular-torus lemma: the integration
+  `LGT.Z2.torus_exists_eq_mul_of_flat` (`cyclicPrefixProd`) lives in
+  `Examples/Z2Square/TorusGroundSpace.lean` and gives both the square torus
+  (`exists_gaugeAct_of_flat`, `prod_row_eq`, `prod_column_eq`, `exists_mul_add_one_eq`) and the
+  checkerboard torus; the path gauge of the square torus is deleted
 
 Stage 6:
 
@@ -596,7 +600,10 @@ Stage 6:
   (`finrank_quantumDoubleGroundSpace_blockedTorus_eq_squareTorus`,
   `Examples/PEPS/QuantumDoubleBlockedTorus.lean`)
 - [ ] an explicit sequence of moves from a square cellulation of `Σ_n`, `n ≥ 2`, to the
-  `4n`-gon; `Lattice.Path.cast` in `Gauge/Lattice.lean` in place of the two private copies
+  `4n`-gon
+- [x] one transport of paths along endpoint equalities, `LGT.Lattice.Path.cast`
+  (`holonomy_cast`, `Gauge/Lattice.lean`), in place of `castPath`, its private copy, `pathCast`
+  and `Path.castTarget`
 
 Stage 9:
 
