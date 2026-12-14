@@ -605,8 +605,16 @@ Stage 9:
   approximate `e^{−iHt}` within the Trotter bound
   (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for a matrix gauge
   system of Jordan–Wigner fermions given as hypothesis
-- [ ] constructing that matrix gauge system; the Hermitian plaquette term with both
-  orientations on the torus; the cancellation of the `V_{W'}` phases (appendix B)
+- [x] the complete digital time step is unconditional for staggered fermions with a character
+  of a finite group on the even `L × L` torus
+  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le`,
+  `tendsto_digitalStep_pow_mul_attachKet`, `Models/FiniteGroupFermion/Digital.lean`): the gauge
+  system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
+  (`LGT.GroupElement.matrixSystem`, `Realization/GroupElementMatrix.lean`), and the magnetic term
+  carries both orientations, `λ(Tr U_□ + Tr U_□†)` with one control
+- [ ] the cancellation of the `V_{W'}` phases (appendix B); that the hop-back term is the adjoint
+  of the forward hop, Hermiticity of the parts and the bound with `M = 1`; matter in
+  representations of dimension greater than one
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
