@@ -154,16 +154,30 @@ simultaneous conjugation.
   windings around the two cycles; and on every connected lattice the
   subdivision of a plaquette $\alpha\beta$ by a diagonal link $d$ into
   $\alpha d^{-1}$ and $d\beta$ gives an isomorphic $\pi_1$ (eliminating
-  $d=\beta^{-1}$), hence the same dimension. The source states no degeneracy,
+  $d=\beta^{-1}$), hence the same dimension. Likewise the subdivision of a link
+  $e$ from $x$ to $y$ by a new vertex $m$, into $e_1$ from $x$ to $m$ and $e_2$
+  from $m$ to $y$, with $e$ replaced by $e_1e_2$ in the plaquettes, gives an
+  isomorphic $\pi_1$ ($e_2$ joins the tree, $e_1\mapsto e$, $e\mapsto e_1e_2$),
+  hence the same dimension. A spanning tree exists on every lattice whose
+  vertices are all reachable from a root by a path, the breadth-first tree
+  built from the distance to the root, and a lattice has a spanning tree only
+  if it is connected in this sense; and $\pi_1$ does not depend on the tree:
+  for two trees $T$, $T'$ the map $e\mapsto c_x\,e\,c_y^{-1}$, with $c_v$ the
+  class of the path of $T$ to $v$ in the group of $T'$, is an isomorphism, since
+  the two maps in opposite directions compose to conjugations (the change of
+  base point). So the dimension is $|\operatorname{Hom}(\pi_1,G)/G|$ on every
+  connected lattice, from connectivity alone. The source states no degeneracy,
   so none of this is a restriction of a source statement; Kitaev's description
   by flat connections up to gauge is $|\operatorname{Hom}(\pi_1,G)/G|$.
   Open: the identification of $\pi_1$ with the surface group
   $\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$ for an
   arbitrary cellulation of $\Sigma_n$, $n\ge2$, for instance a cellulation by
   squares; it reduces to the invariance of $\pi_1$ under the elementary moves
-  (subdividing a face by a diagonal, formalized; subdividing a link and its
-  inverse, not formalized) together with a sequence of moves from the given
-  cellulation to the $4n$-gon.
+  (subdividing a face by a diagonal and subdividing a link, both formalized,
+  together with their inverses, which are the same isomorphisms read
+  backwards) and an explicit sequence of moves from the given cellulation to
+  the $4n$-gon, which is not formalized; no square cellulation of $\Sigma_n$
+  for $n\ge2$ is constructed.
 \end{enumerate}
 
 \section{Formal status}
@@ -229,9 +243,21 @@ and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
 \texttt{LGT.Lattice.FundamentalGroup.homEquiv} and
 \texttt{LGT.Lattice.FundamentalGroup.diagonalEquiv} (in
 \texttt{LGTLean/Gauge/FundamentalGroup.lean});
+\texttt{LGT.Lattice.SpanningTree.ofReachable},
+\texttt{LGT.Lattice.nonempty\_spanningTree\_iff} and
+\texttt{LGT.Lattice.FundamentalGroup.treeEquiv} (in
+\texttt{LGTLean/Gauge/SpanningTree.lean});
+\texttt{LGT.Lattice.subdivideLink},
+\texttt{LGT.Lattice.subdividePlaquettes},
+\texttt{LGT.Lattice.SpanningTree.subdivideLink} and
+\texttt{LGT.Lattice.FundamentalGroup.subdivideEquiv} (in
+\texttt{LGTLean/Gauge/LinkSubdivision.lean});
 \texttt{LGT.QuantumDouble.flatOrbitEquivHomConjClass},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_eq\_card\_homConjClass},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_diagonalPlaquettes},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_subdividePlaquettes},
+\texttt{LGT.QuantumDouble.card\_homConjClass\_fundamentalGroup\_congr},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_eq\_card\_homConjClass\_ofReachable},
 \texttt{LGT.QuantumDouble.surfaceFundamentalGroupEquiv},
 \texttt{LGT.QuantumDouble.squareTorusHomConjClassEquiv},
 \texttt{LGT.QuantumDouble.squareTorusFundamentalGroupEquiv} and
@@ -252,7 +278,8 @@ square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
 items~5 and~6: the gauge orbits on every connected cellulation are identified
 with $\operatorname{Hom}(\pi_1,G)/G$ (item~6); what remains is an isomorphism
 of $\pi_1$ of an arbitrary cellulation of $\Sigma_n$ with the surface group,
-by the invariance of $\pi_1$ under the subdivision of a link and a sequence of
-elementary moves to the $4n$-gon.
+by a sequence of elementary moves to the $4n$-gon; the invariance of $\pi_1$
+under each elementary move (subdividing a face by a diagonal, subdividing a
+link) is formalized.
 
 \end{document}
