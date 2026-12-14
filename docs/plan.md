@@ -593,8 +593,15 @@ Stage 9:
   commutator `‖[H_E, H_B]‖ ≤ 2εβ c 𝒩_links` and the first-order error of `H_E + H_B` for any
   Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
   `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
-- [ ] the gauge–matter commutators of arXiv:1804.02082 (Appendix, lines 1103–1145) and the
-  totals `firstordertrott`, `secondordertrott`
+- [x] Trotter errors with fermionic matter (`Reduction/Digital/TrotterMatter.lean`): the
+  commutators `[H_GM,i, H_GM,j]`, `[H_M, H_GM,i]`, `[H_GM,i, H_E]`, `[H_B, H_GM,i]` bounded by
+  local overlap counts, and the first-order error of the fermionic Kogut–Susskind Hamiltonian
+  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le`); `firstordertrott` with
+  the gauge–matter constant corrected to `(2d−1)/2` and `secondordertrott` with two omitted
+  nested commutators added, from the appendix bounds
+  (`ProductFormula.norm_exp_sub_trotter_lgt_le_of_appendix`; `bzfc18_trotter_constants.tex`)
+- [ ] the nested commutators of the Kogut–Susskind Hamiltonian itself; the source's sharper
+  constants `λ²d_U` (through `𝒰_W`) and the mass constant for several components
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

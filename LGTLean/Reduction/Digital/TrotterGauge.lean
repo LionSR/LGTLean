@@ -29,10 +29,10 @@ lattice, the gauge group and the link algebras are arbitrary.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: the Hamiltonians `H_B`,
 `H_E` and `H_KS = H_B + H_E` (lines 152–172), the first-order bound `firstordertrott`
-(lines 564–575) and its electric–magnetic commutator (Appendix `App:error`, lines 1140–1151).
+(lines 567–573) and its electric–magnetic commutator (Appendix `App:error`, lines 1146–1152).
 
 The terms of the source involving matter (the commutators of the gauge–matter terms with each
-other, with `H_M` and with `H_E`) are not formalized here.
+other, with `H_M` and with `H_E`) are in `LGTLean.Reduction.Digital.TrotterMatter`.
 
 ## Main results
 
@@ -134,7 +134,7 @@ variable {G : Type*} [Group G] {D : G →* Matrix n n ℂ} {AL : E → Type*} {A
 and `H_B`, `‖e^{-it(H_E + H_B)} - (e^{-i H_E t/N} e^{-i H_B t/N})^N‖ ≤ t²/N ε β c 𝒩_links`.
 With `ε = λ_E max_j |f(j)|`, `β = λ_B d_U` and `c = 4(d - 1)` this is the electric–magnetic term
 `t² d_U 𝒩_links/N · 4(d - 1) λ_B λ_E max_j |f(j)|` of `firstordertrott` in arXiv:1804.02082
-(lines 564–575). -/
+(lines 567–573). -/
 theorem norm_exp_sub_trotter_electric_magnetic_le
     (hHE : (S.electric K.electric).IsHermitian)
     (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)

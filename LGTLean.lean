@@ -126,6 +126,7 @@ import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterGauge
+import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes

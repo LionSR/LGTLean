@@ -1,0 +1,142 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Trotter Error Bounds of a Digital Lattice Gauge Theory with Matter: Constants and
+Omitted Commutators}
+\author{}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{open}
+
+\section{Source}
+
+Bender, Zohar, Farace and Cirac, \emph{Digital quantum simulation of lattice
+gauge theories in three spatial dimensions}, arXiv:1804.02082, source file
+\texttt{main.tex}. The Hamiltonian is split as (label \texttt{Trott}, line 560)
+\begin{equation}
+  H_{LGT}=H_B+H_E+H_M+\sum_{i=1}^{2d}H_{GM,i},
+\end{equation}
+where the $2d$ gauge--matter parts collect the hops of one direction starting
+at even or at odd vertices (line 401). The first-order formula
+(\texttt{Firstorder}, lines 536--540) is
+$\|\mathcal U(t)-\mathcal U_N(t)\|\le\frac{t^2}{2N}\sum_{j<k}\|[H_j,H_k]\|$ and
+the second-order formula (\texttt{ZweiteOrdnung} and \texttt{Secondorder},
+lines 543--555) is
+\begin{equation}
+  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|\le\frac{t^3}{12N^2}\sum_{k=1}^{p-1}
+  \Bigl(\bigl\|[[H_k,R_k],R_k]\bigr\|+\tfrac12\bigl\|[[H_k,R_k],H_k]\bigr\|\Bigr),
+  \qquad R_k=H_{k+1}+\dots+H_p .
+\end{equation}
+The totals are \texttt{firstordertrott} (lines 567--573) and
+\texttt{secondordertrott} (lines 579--586), obtained from the commutator bounds
+of Appendix \texttt{App:error} (lines 1099--1182):
+\begin{align}
+  \|[H_{GM,i},H_{GM,j}]\|&\le\lambda_{GM}^2\tfrac{\mathcal N_{\mathrm{links}}}{d}d_U
+    &&\text{(line 1120)},\\
+  \|[H_M,H_{GM,i}]\|&\le 2M\lambda_{GM}\mathcal N_{\mathrm{links}}d_U
+    &&\text{(line 1136)},\\
+  \|[H_{GM},H_E]\|&\le\mathcal N_{\mathrm{links}}\lambda_{GM}\lambda_E\max_j|f(j)|\,2d_U
+    &&\text{(line 1143)},\\
+  \|[H_B,H_E]\|&\le\lambda_B\lambda_E\mathcal N_{\mathrm{links}}8(d-1)\max_j|f(j)|\,d_U
+    &&\text{(line 1150)},
+\end{align}
+the nested commutators of lines 1157--1166 and 1171, and the partial sums of
+lines 1176--1182.
+
+\section{Deviations}
+
+\paragraph{The constant of the gauge--matter pairs.} The first-order total
+(line 571) prints the term $\lambda_{GM}^2\frac{2d-1}{4}$ inside
+$\frac{t^2d_U\mathcal N_{\mathrm{links}}}{N}(\dots)$. There are
+$\binom{2d}{2}=d(2d-1)$ pairs $j<k$ of gauge--matter parts, and with the bound
+of line 1120 they contribute
+\begin{equation}
+  \frac{t^2}{2N}\,d(2d-1)\,\lambda_{GM}^2\frac{\mathcal N_{\mathrm{links}}}{d}d_U
+  =\frac{t^2d_U\mathcal N_{\mathrm{links}}}{N}\,\lambda_{GM}^2\frac{2d-1}{2}.
+\end{equation}
+The printed $\frac{2d-1}{4}$ is a factor two too small; the other three terms
+of line 571 follow from lines 1136, 1143 and 1150 as printed. The same factor
+enters the cubic-lattice bounds of lines 620 and 983, which print
+$\lambda_{GM}^2\frac54$ for $d=3$; with the corrected constant it is
+$\frac52$.
+
+\paragraph{Commutators with the whole gauge--matter part.} Line 570 writes
+the first-order bound with $\|[H_{GM},H_E]\|$ and with $\| H_{GM},H_M\|$; the
+second is a typographical slip for the commutator $\|[H_{GM},H_M]\|$. Since
+the gauge--matter parts are applied separately, the first-order formula has
+the terms $\sum_i\|[H_E,H_{GM,i}]\|$ and $\sum_i\|[H_M,H_{GM,i}]\|$, which may
+exceed the norms of the commutators with $H_{GM}$. The appendix bounds are
+obtained by counting local terms and so bound the sums as well, and the
+printed totals survive. Line 1136, however, states the bound
+$2M\lambda_{GM}\mathcal N_{\mathrm{links}}d_U$ for each $i$; read as printed and
+summed over the $2d$ parts it gives $2d$ times the mass term of line 571. The
+bound meant there is $2M\lambda_{GM}\frac{\mathcal N_{\mathrm{links}}}{2d}d_U$
+for each $i$, or the one of line 1136 for the sum over $i$.
+
+\paragraph{Omitted nested commutators.} For the order
+$H_B,H_E,H_M,H_{GM,1},\dots,H_{GM,2d}$ of the appendix, with $H_M$ commuting
+with $H_B$ and $H_E$ and $H_B$ commuting with every $H_{GM,i}$, the terms
+$k=1,2$ of the second-order formula are
+\begin{align}
+  [[H_B,R_1],R_1]&=[[H_B,H_E],H_E]+[[H_B,H_E],H_{GM}],\\
+  [[H_E,R_2],R_2]&=[[H_E,H_{GM}],H_{GM}]+[[H_E,H_{GM}],H_M].
+\end{align}
+The appendix (lines 1157--1166) lists the first summand of each line but not
+$[[H_B,H_E],H_{GM}]$ and $[[H_E,H_{GM}],H_M]$. Neither vanishes in general: the
+electric term of a link does not commute with the link operators of a hop
+through it, and a hop does not commute with the mass terms at its end points.
+With these two commutators bounded by $a$ and $b$, the second-order error is at
+most the right side of \texttt{secondordertrott} plus
+$\frac{|t|^3}{12N^2}(a+b)$; apart from them the arithmetic of
+\texttt{secondordertrott} is exact from the appendix bounds, $t^3$ being read
+as $|t|^3$.
+
+\paragraph{The magnetic and gauge--matter parts.} The source does not list
+$[H_B,H_{GM}]$, which vanishes when the entries of the link operators commute,
+as for a group element basis. The link algebras of the formalization are
+arbitrary, and the commutator is bounded by the number of pairs of a bond and
+a plaquette sharing a link.
+
+\paragraph{Constants of the local bounds.} Bounding each commutator by twice
+the product of the norms of two local terms times the number of overlapping
+pairs gives, with $\|\psi^\dagger_xU\psi_y+\mathrm{h.c.}\|\le\lambda_{GM}d_U$,
+the bound $2\lambda_{GM}^2d_U^2$ for each overlapping pair of bonds, against the
+$\lambda_{GM}^2d_U$ that the source obtains after rewriting the gauge--matter
+terms by the unitaries $\mathcal U_W$ (lines 1104--1122). For
+$[H_M,H_{GM,i}]$, shifting each mass term $\pm Mn_v$ by the scalar $\pm M/2$
+halves the naive bound and gives $2M\lambda_{GM}d_U$ for each bond when $n_v$
+has spectrum $\{0,1\}$, the constant of line 1136; for a number operator with
+spectrum $\{0,\dots,d_U\}$ the shifted norm is $Md_U/2$ and the bound carries an
+extra factor $d_U$.
+
+\section{Formal status}
+
+In \texttt{LGTLean/Reduction/Digital/TrotterMatter.lean}:
+\texttt{ProductFormula.norm\_exp\_sub\_trotter\_lgt\_le\_of\_appendix} is
+\texttt{firstordertrott} with the constant $\frac{2d-1}{2}$ and the sums over
+the gauge--matter parts, and
+\texttt{ProductFormula.norm\_exp\_sub\_symmetricTrotter\_lgt\_le\_of\_appendix}
+is \texttt{secondordertrott} with the two omitted nested commutators; both
+take the appendix bounds as hypotheses. The commutator bounds
+\texttt{LGT.GaugeSystem.KogutSusskind.norm\_gaugeMatter\_mul\_gaugeMatter\_sub\_le},
+\texttt{norm\_mass\_mul\_gaugeMatter\_sub\_le},
+\texttt{norm\_gaugeMatter\_mul\_electric\_sub\_le} and
+\texttt{norm\_magnetic\_mul\_gaugeMatter\_sub\_le} hold for the fermionic
+Kogut--Susskind Hamiltonian on any lattice and for any gauge group, with the
+norms of the local terms and the overlap counts as hypotheses, and
+\texttt{norm\_exp\_sub\_trotter\_fermionic\_le} assembles the first-order error.
+
+Open: the nested commutators of the second-order formula for the
+Kogut--Susskind Hamiltonian; the constant $\lambda_{GM}^2d_U$ of line 1120,
+which needs the rewriting by $\mathcal U_W$; the constant of line 1136 for
+multi-component matter; and the vanishing of $[H_B,H_{GM}]$ for link algebras
+whose entries commute.
+
+\end{document}
