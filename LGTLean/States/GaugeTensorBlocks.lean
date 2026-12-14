@@ -65,9 +65,9 @@ QICLean next to `Matrix.IsIrreducibleAction` and moves there with the next QICLe
   `LGT.MPS.mulVec_mem_span_of_left`, `LGT.MPS.mulVec_comm_of_mem_span` — the steps of the proof of
   Proposition `prop:HBsturct` (lines 1896–1950) that are proved there: only the span `ℋ` of the
   vectors `φ_{ab} = Σ_i ⟨a|B^i|b⟩ |i⟩` occurs at a gauge-field site, `𝓡` and `𝓛` preserve `ℋ`,
-  and they commute on `ℋ`. The decomposition `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` itself (complete
-  reducibility and the irreducible representations of `G × G`) is not formalized; on the
-  complement of `ℋ` the source does not show that `𝓡` and `𝓛` commute.
+  and they commute on `ℋ`. The decomposition `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` itself is
+  `LGT.MPS.exists_physicalSpace_decomposition` in `LGTLean.States.GaugeFieldSpace`; on the
+  complement of `ℋ` the two actions need not commute.
 -/
 
 open Matrix

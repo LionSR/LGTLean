@@ -28,8 +28,9 @@ adjacent sites is extended by the identity to whole pairs of sites, as in the so
 `B_χA_χ` is not used.
 
 Proposition `prop:RedToNormal` (line 1161) is not formalized: its existence statement for two
-alternating tensors, with `A_χB_χ` and `B_χA_χ` both normal, needs the reduction of the source's
-proof (lines 2229–2269) for two tensors. For one tensor, TNLean's
+alternating tensors, with `A_χB_χ` and `B_χA_χ` both normal, needs the blocking step of the
+source's proof (lines 2259–2261) after the reduction to irreducible pairs, which is
+`LGT.MPS.exists_irreducible_pairs` in `LGTLean.States.ReductionToNormal`. For one tensor, TNLean's
 `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` gives the
 decomposition of the blocked tensor `AB` into normal components `C_χ`, without the factorization
 `C_χ = A_χB_χ` and without normality of `B_χA_χ`. The lemma in the source's proof (lines
