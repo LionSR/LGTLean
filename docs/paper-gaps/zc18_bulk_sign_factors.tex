@@ -178,9 +178,13 @@ $D_J$ are irreducible and $z$ is central, Schur's lemma gives $D_J(z)=\varepsilo
 the function $\varepsilon_J$ of the representation on the link. This covers $U(N)$ and $SU(2N)$
 in their fundamental representations with $z=-1$ (lines 470--499); for $U(N)$ the scalar is
 $e^{i\pi Q}$ with $Q$ the charge of the central $U(1)$, the operator of lines 475--476. The
-fermion sites of $N$ colours with $N\ge3$ are not built in the library: there the matter
-multiplet and its string element are data of the statement, realized for two colours by the
-$SU(2)$ fermions. No restriction to abelian links remains.
+fermion site of $N$ colours (lines 66--72) is the Fock space $\Lambda(\mathbb C^N)$, the exterior
+algebra of the one-particle space, with $c^\dagger_a$ the left multiplication by $e_a$, $c_a$ the
+contraction with $e_a^*$, the parity the grade involution, and $g$ acting by the second
+quantization $\Lambda(D(g))$; it is the matter of a gauge system for every group and every
+representation $D$ on the colours, with the parity as string element, and discharges the
+hypothesis on the matter for $U(N)$, $SU(2N)$ and, through the auxiliary field below,
+$SU(2N+1)$. No restriction to abelian links remains.
 
 \paragraph{Groups without such an element (Section 4).} For a group with no element $z$
 represented by $-1$, such as $SU(2N+1)$, the source adds a qubit on every link, the link
@@ -205,9 +209,17 @@ at the boundary end outside the lattice (Fig.~3a). On a lattice of the library e
 two vertices, so $\prod_xA_x=1$ and the product of the Gauss laws \texttt{Gauss2} over all
 vertices is the total parity $\prod_xe^{i\pi n_x}=1$: the enlarged physical space contains only
 states of even total fermion parity, and $W$ annihilates the odd ones. Since $H$ conserves the
-total parity, $H'$ on the enlarged physical space is equivalent to $H$ on the even sector. The
-odd sector is reached by giving the lattice a vertex without matter, which plays the role of the
-outside of the source's boundary; this is not formalized.
+total parity, $H'$ on the enlarged physical space is equivalent to $H$ on the even sector.
+The source's open lattice is recovered by a vertex $o$ of the lattice, the \emph{outside
+vertex}, at which all the dangling links end and at which the $\mathbb Z_2$ Gauss law is not
+imposed: the $\mathbb Z_2$ transformations are then those with $s_o=1$, which are exactly the
+operators $A_x$ of the source at the vertices of its lattice. With an outside vertex there is
+no parity constraint, and $H'$ on the enlarged physical space is equivalent to $H$ on the whole
+space, both parity sectors (theorems below). The outside vertex carries matter like every vertex
+of a gauge system of the library; the statement is for any matter, in particular for the site of
+no colours, whose Fock space is $\mathbb C$. The explicit construction of the lattice
+$\Lambda$ with one vertex added and the dangling links joined to it is not built; the
+statements take the lattice with its outside vertex as given.
 
 \emph{The equivalence.} The source shows that $W:\Psi\mapsto2^{-N_v/2}\sum_Le^{i\pi n_L}
 \Psi\otimes|L\rangle$ is an isometry onto $\mathcal H'_{\rm phys}$ with $W^\dagger H'W=H$
@@ -216,9 +228,39 @@ that $H'(1\otimes\omega)=H\otimes\omega$ for every $\omega$ fixed by all $Z_\ell
 projection onto $|L=0\rangle$, and that $H'W=W(H\otimes1)$ for
 $W=\sum_s\Theta_{(1,s)}(1\otimes\omega)$, the sum over the $\mathbb Z_2$ gauge transformations, which
 for $\omega=|L=0\rangle\langle L=0|$ is $2^{N_v/2}$ times the map of the source composed with the
-projection onto the $\mathbb Z_2$-invariant states. The isometry of $W$, the loop basis, the
-topological sectors of periodic boundary conditions (line 446) and the transformed form
-$Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) are not formalized.
+projection onto the $\mathbb Z_2$-invariant states.
+
+The equivalence itself is proved at the level of operators, for $W_S=\sum_{s:\,s|_S=1}
+\Theta_{(1,s)}(1\otimes\omega)$ with $S=\emptyset$ (closed lattice) or $S=\{o\}$ (outside
+vertex), on a connected lattice and for any $\omega$ with $Z_\ell\omega=\omega Z_\ell=\omega$
+and $\omega^2=\omega$. \emph{Isometry:}
+$\bar W_\emptyset W_\emptyset=2^{N_v}(1+\Gamma)\otimes\omega$
+with $\Gamma=\prod_x\tau_x$ the total parity, so $2^{-N_v/2}W_\emptyset$ is an isometry on the
+even sector and annihilates the odd one; and $\bar W_{\{o\}}W_{\{o\}}=2^{N_v-1}\,1\otimes\omega$, an isometry on the whole space. Here
+$\bar W=(1\otimes\omega)\sum_s\Theta_s$ plays the role of $W^\dagger$: the $\Theta_{(1,s)}$ are
+unitary involutions in any $*$-representation, but the algebra of the library carries no
+adjoint, so $\dagger$ is not stated. \emph{Hamiltonian:} $\bar W_\emptyset H'W_\emptyset=
+2^{N_v}((1+\Gamma)H)\otimes\omega$ and $\bar W_{\{o\}}H'W_{\{o\}}=2^{N_v-1}H\otimes\omega$.
+\emph{Range:} $W_S$ lands in the enlarged physical space ($\Theta_{(1,s)}W_S=W_S$ for $s|_S=1$,
+and $(\prod_{\ell\in p}Z_\ell)W_S=W_S$ for every closed path $p$), and maps onto it: every
+$\Psi'$ obeying these laws satisfies $W_\emptyset(1\otimes\omega)\Psi'=2\Psi'$, respectively
+$W_{\{o\}}(1\otimes\omega)\Psi'=\Psi'$, for $\omega=|L=0\rangle\langle L=0|=\prod_\ell
+\frac12(1+Z_\ell)$. The source's proof of the range goes through the loop basis (lines
+414--431); the proof here does not: with paths $\pi_v$ from a base vertex and
+$Y_v=\prod_{\ell\in\pi_v}Z_\ell$, the dual Gauss law turns $Z_\ell$ into
+$Y_{\mathrm{src}\,\ell}Y_{\mathrm{dst}\,\ell}$ on $\Psi'$, the joint spectral projections of the
+commuting involutions $Y_v$ sum to $1$, and each is counted by the number of transformations
+$t$ with $t\,y$ constant along every link, which is $2$ on a connected lattice and $1$ with
+$t_o=1$.
+
+\emph{Scope restriction (dual Gauss law).} The law $\prod_{\ell\in p}Z_\ell=1$ is imposed on
+every closed path, not only on the plaquettes (\texttt{Gauss3}). On the open planar lattice of
+the source the plaquettes generate the closed paths, so the two agree; on the torus the law on
+all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of line 446. The
+other sectors, the loop basis, the invariance of the range of $W$ under the gauge
+transformations of $G$ (which commute with the $\Theta_{(1,s)}$ and with $1\otimes\omega$),
+and the transformed form $Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) are not
+formalized.
 
 \paragraph{Scope restriction (truncation).} The $SU(2)$ statements are also given for the link
 truncated at $j\le\frac12$ (five states), as in the models of arXiv:1503.02312 and
@@ -349,6 +391,29 @@ parity), \texttt{z2Extension\_fermionicHamiltonian\_mul\_tmul} and
 elimination is in \texttt{LGTLean/Reduction/FermionElimination/AuxiliaryZ2.lean}:
 \texttt{LGT.GaugeSystem.z2EliminationSetup}, \texttt{z2EliminationSetup\_P},
 \texttt{z2Extension\_globalConj\_fermionicHamiltonian} and
-\texttt{z2EliminationSetup\_vacuum\_ne\_zero}.
+\texttt{z2EliminationSetup\_vacuum\_ne\_zero}. The equivalence is in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Equivalence.lean}: the $\mathbb Z_2$
+transformations \texttt{LGT.GaugeSystem.z2Gauge}, the transformations trivial on a set of
+outside vertices \texttt{fixingSet}, their sum \texttt{z2Average}, the isometry
+\texttt{isometry\_z2Average} and \texttt{isometry\_z2Average\_singleton}, the range
+\texttt{z2Gauge\_mul\_z2Average\_mul\_tmul} and \texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul},
+and the Hamiltonian
+\texttt{LGT.GaugeSystem.KogutSusskind.z2Extension\_fermionicHamiltonian\_mul\_z2Average\_mul\_tmul},
+\texttt{compress\_z2Extension\_fermionicHamiltonian} and
+\texttt{compress\_z2Extension\_fermionicHamiltonian\_singleton}. The projection onto
+$|L=0\rangle$ and the range are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Loops.lean}:
+\texttt{LGT.GaugeSystem.zeroLoop}, \texttt{zeroLoop\_mul\_pauliZ}, \texttt{pauliZ\_mul\_zeroLoop},
+\texttt{zeroLoop\_mul\_self}, \texttt{z2Average\_mul\_tmul\_zeroLoop\_mul} and
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}.
+
+The fermion site of $N$ colours is \texttt{LGT.FermionFock.matter} in
+\texttt{LGTLean/Realization/FermionFock.lean}, with \texttt{LGT.FermionFock.isCAR} and
+\texttt{isJWString\_parity}. Its models with links in the representation basis are in
+\texttt{LGTLean/Models/RepBasisLattice/FockFermion.lean}:
+\texttt{LGT.RepBasisLattice.fockSystem}, \texttt{fockEliminationSetup},
+\texttt{fockEliminationSetup\_vacuum\_ne\_zero}, \texttt{globalConj\_fock\_unitary} ($U(N)$),
+\texttt{fockZ2EliminationSetup}, \texttt{fockZ2EliminationSetup\_vacuum\_ne\_zero} and
+\texttt{fockZ2\_globalConj\_fermionicHamiltonian} (any group, in particular $SU(2N+1)$).
 
 \end{document}
