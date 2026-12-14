@@ -44,6 +44,7 @@ import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareRectangle
+import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Link
@@ -58,6 +59,7 @@ import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.Fermionic
+import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
@@ -133,10 +135,12 @@ import LGTLean.Reduction.FermionElimination.Global
 import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.LeftDownTerms
+import LGTLean.Reduction.FermionElimination.MajoranaVacuum
 import LGTLean.Reduction.FermionElimination.Meson
 import LGTLean.Reduction.FermionElimination.PathTerms
 import LGTLean.Reduction.FermionElimination.Plaquette
 import LGTLean.Reduction.FermionElimination.SignFactor
+import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.GaussPenalty

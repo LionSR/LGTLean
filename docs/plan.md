@@ -663,8 +663,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   as Klein factor), with the transformed fermionic Kogut–Susskind Hamiltonian
   (`GaugeSystem.globalConj_fermionicHamiltonian`) and its abelian instance
   (`FluxMatter.globalConj_fermionicHamiltonian`)
-- [ ] the order `h, v, h', v'` of the square lattice as a `LinkOrder`; nonzeroness of the
-  vacuum projection `Setup.vacuum` in the Clifford realization
+- [x] the order `h, v, h', v'` of the source on the rectangle (`squareOrder`,
+  `Reduction/FermionElimination/SquareOrder.lean`) with `sgnfactors`, `HBtr` at every plaquette
+  (boundary included, missing links dropped) and the bulk mesons in four directions; the
+  transformed Hamiltonian of the abelian model on the rectangle
+  (`FluxMatter.globalConj_fermionicHamiltonian_rectangle`); the vacuum projection of the
+  auxiliary modes is nonzero (`GaugeSystem.eliminationSetup_vacuum_ne_zero`, by reflections of
+  the Clifford algebra; `MajoranaVacuum.lean`)
+- [ ] a link order on the torus (`L ≥ 3`); a non-abelian instance on the rectangle
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
