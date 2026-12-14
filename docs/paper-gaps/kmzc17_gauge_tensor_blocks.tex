@@ -273,30 +273,66 @@ presentation, the scope restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}.
 
 Proposition \texttt{prop:RedToNormal} (line 1161, proof at lines 2229--2269)
-is formalized up to its first step. The proof reduces $(A,B)$ to pairs
-$A_\chi^i=P_\chi A^iQ'_\chi$, $B_\chi^j=Q_\chi B^jP'_\chi$ with neither
-$A_\chi B_\chi$ nor $B_\chi A_\chi$ having a nontrivial invariant subspace
-and $\psi^N_{AB}=\sum_\chi\psi^N_{A_\chi B_\chi}$ for $N\ge1$
-(lines 2229--2258); this step is formalized, with $P_\chi P'_\chi=1$ and
-$Q_\chi Q'_\chi=1$. If $S$ is invariant under every $A^iB^j$, then
-$T=\sum_jB^jS$ satisfies $A^iT\subseteq S$ and $B^jS\subseteq T$ (and
-symmetrically for an invariant subspace of $BA$); in bases adapted to $S$,
-$T$ and complements the pair is block upper triangular, and both diagonal
-blocks are alternating pairs of smaller total bond dimension. Not formalized
-are the second step (lines 2259--2261), blocking with
-$\tilde A=ABA$, $\tilde B=BAB$ to remove the periodicity of $E_{A_\chi B_\chi}$
-and $E_{B_\chi A_\chi}$ and repeating the reduction, and the rescaling to
-spectral radius $1$; together they give the normality of $A_\chi B_\chi$
-and $B_\chi A_\chi$ and the constants $\mu_\chi$. They need the cyclic
-decomposition of an irreducible completely positive map that is not trace
-preserving, the comparison of the periods of $E_{AB}$ and $E_{BA}$, and the
-passage from primitivity to normality without trace preservation. For one
-tensor, the decomposition of the blocked tensor $AB$ into normal components is
-TNLean's canonical form after blocking; the factorization of the components
-as $A_\chi B_\chi$ with $B_\chi A_\chi$ normal is not. The lemma in the proof
-(lines 2262--2268) is formalized as the equality of the spectral radii of
-$E_{AB}=E_A\circ E_B$ and $E_{BA}=E_B\circ E_A$, from the equality of their
-nonzero eigenvalues.
+is formalized, with the two local fixes below. The first step reduces $(A,B)$
+to pairs $A_\chi^i=P_\chi A^iQ'_\chi$, $B_\chi^j=Q_\chi B^jP'_\chi$ with
+neither $A_\chi B_\chi$ nor $B_\chi A_\chi$ having a nontrivial invariant
+subspace and $\psi^N_{AB}=\sum_\chi\psi^N_{A_\chi B_\chi}$ for $N\ge1$
+(lines 2229--2258), with $P_\chi P'_\chi=1$ and $Q_\chi Q'_\chi=1$. If $S$ is
+invariant under every $A^iB^j$, then $T=\sum_jB^jS$ satisfies
+$A^iT\subseteq S$ and $B^jS\subseteq T$ (and symmetrically for an invariant
+subspace of $BA$); in bases adapted to $S$, $T$ and complements the pair is
+block upper triangular, and both diagonal blocks are alternating pairs of
+smaller total bond dimension.
+
+\paragraph{Blocking and rescaling.} The source then blocks to remove the
+periodicity of $E_{A_\chi B_\chi}$ and $E_{B_\chi A_\chi}$, repeats the
+reduction, which may split the blocked pairs again, and repeats both until
+the process stops (lines 2259--2264). The formal proof blocks once, at the
+start, by a length fixed by a spectral condition that every later step
+inherits. Call an endomorphism \emph{spectrally aperiodic} if no two distinct
+eigenvalues $\nu\ne0$ and $\mu$ satisfy $\mu^k=\nu^k$ for some $k\ge1$.
+\begin{itemize}
+\item For an endomorphism $f$ of a finite-dimensional space, $f^b$ is
+  spectrally aperiodic for $b\ge1$ a common multiple of the orders of the
+  roots of unity among the ratios of eigenvalues of $f$, since the eigenvalues
+  of $f^b$ are the $b$-th powers of those of $f$.
+\item The transfer map of the blocked pair is $E_{AB}^b$.
+\item The transfer maps of the compressions onto an invariant subspace and
+  onto the quotient have their eigenvalues among those of $E_{AB}$ (through
+  the injective, resp.\ surjective, intertwiner $X\mapsto FXF^\dagger$, resp.\
+  $X\mapsto EXE^\dagger$), so the condition passes to every pair of the
+  reduction; it passes from $E_{AB}$ to $E_{BA}$, which have the same nonzero
+  eigenvalues.
+\item An irreducible nonzero family with spectrally aperiodic transfer map is
+  normal: after a gauge and a rescaling it is a left-canonical tensor of some
+  period $m$, the peripheral eigenvalues of its transfer map are the $m$-th
+  roots of unity, so $m=1$, and a left-canonical irreducible tensor of period
+  $1$ is primitive, hence normal.
+\end{itemize}
+So the first step, run once on the blocked pair, ends at pairs with
+$A_\chi B_\chi$ and $B_\chi A_\chi$ normal, and no cyclic decomposition of a
+map that is not trace preserving is needed. The constants are
+$\mu_\chi=\sqrt{r_\chi}$, with $r_\chi>0$ the eigenvalue of $E_{A_\chi B_\chi}$
+with a positive definite eigenvector; rescaling $A_\chi$ by $\mu_\chi^{-1}$
+gives $E_{A_\chi B_\chi}$ spectral radius $1$, and $E_{B_\chi A_\chi}$ has the
+same spectral radius by the lemma of the proof. The formal statement also
+records that the rescaled $A_\chi$ and $B_\chi$ are compressions of $A$ and of
+the blocked $B$.
+
+\paragraph{Local fix (positive lengths).} The proposition states
+$\psi^N_{AB_{\times b}}=\sum_\chi\mu_\chi^N\psi^N_{A_\chi B_\chi}$ for every
+$N\in\mathbb N$. At $N=0$ the two sides are the traces of identity matrices,
+the bond dimension $D_1$ against $\sum_\chi d_\chi$, and the reduction lowers
+the bond dimension (a nilpotent pair contributes no $\chi$). The formal
+statement is for $N\ge1$.
+
+\paragraph{Local fix (blocking scheme).} The source blocks
+$\tilde A^{ijk}=A^iB^jA^k$ and $\tilde B^{lmn}=B^lA^mB^n$ (line 2259), so that
+$\tilde A\tilde B$ is a block of three copies of $AB$, and repeats. The formal
+proof keeps the physical index of $A$ in $A_\chi$ and gives $B_\chi$ the
+remaining $2b-1$ indices of a block of $AB_{\times b}$, the letters
+$B^j(AB)^w$ for words $w$ of length $b-1$; each $A_\chi B_\chi$ has the
+physical index of $AB_{\times b}$, which is what the statement requires.
 
 \paragraph{Local fix (invariant subspaces).} The proof takes the orthogonal
 projection $P_\alpha$ onto each minimal invariant subspace $S_\alpha$ of
@@ -333,10 +369,8 @@ complete reducibility of continuous projective representations of compact
 groups. Proposition \texttt{lem:WigEckClassA} is formalized for every
 supplied decomposition of $X^\vee\otimes Y$, and without one for finite groups;
 the compact case needs complete reducibility of continuous representations of
-compact groups. Proposition \texttt{prop:RedToNormal} needs, after the
-formalized reduction to irreducible pairs, the blocking step: the periodic
-decomposition of $E_{A_\chi B_\chi}$ and $E_{B_\chi A_\chi}$ for irreducible
-maps that are not trace preserving, and normality of a primitive pair. Proposition
+compact groups. Proposition \texttt{prop:RedToNormal} is formalized with the
+local fixes above, which are correct readings of the source. Proposition
 \texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
 
 \section{Lean declarations}
@@ -409,8 +443,21 @@ In \texttt{LGTLean/States/ReductionToNormal.lean}:
 \texttt{Kraus.trace\_evalWord\_eq\_add\_of\_triangular},
 \texttt{LGT.MPS.exists\_compression} and
 \texttt{LGT.MPS.trace\_evalWord\_pair\_eq\_add} (the triangular splitting),
+\texttt{LGT.MPS.exists\_pairs\_of\_reduction} and
 \texttt{LGT.MPS.exists\_irreducible\_pairs} (the first step of the proof of
 Proposition \texttt{prop:RedToNormal}).
+
+In \texttt{LGTLean/States/ReductionToNormalBlocking.lean}:
+\texttt{LGT.MPS.IsSpectrallyAperiodic},
+\texttt{LGT.MPS.exists\_isSpectrallyAperiodic\_pow},
+\texttt{LGT.MPS.hasEigenvalue\_mapLM\_of\_range},
+\texttt{LGT.MPS.hasEigenvalue\_mapLM\_of\_ker},
+\texttt{LGT.MPS.IsSpectrallyAperiodic.mapLM\_mul\_comm} and
+\texttt{LGT.MPS.isNormal\_of\_isSpectrallyAperiodic} (the blocking step),
+\texttt{LGT.MPS.exists\_normal\_pairs\_of\_isSpectrallyAperiodic},
+\texttt{LGT.MPS.blockedRight}, \texttt{LGT.MPS.mapLM\_mul\_blockedRight} and
+\texttt{LGT.MPS.exists\_normal\_pairs} (Proposition
+\texttt{prop:RedToNormal}).
 
 In \texttt{LGTLean/States/NormalComponents.lean}:
 \texttt{LinearMap.hasEigenvalue\_comp\_comm},
