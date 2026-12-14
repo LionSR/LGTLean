@@ -172,8 +172,53 @@ untruncated link in the representation basis the operator $P$ is $(-1)^{2J}$ on 
 spin $J$, as the source says (line 169: only half-integer representations anticommute with $P$),
 and on the link truncated at $j\le\frac12$ it is $1$ on $j=0$ and $-1$ on $j=\frac12$. The
 string elements are the site parities, which commute with the fermion number, so the mass terms
-are fixed. The concrete models for $U(N)$ and $SU(2N)$ with $N\ge2$ are not built in the library;
-the general statement applies to them once they are. No restriction to abelian links remains.
+are fixed. For links in the representation basis the statement holds for any group, any
+coupling of the blocks and any multiplet of fermions with a string element: when the blocks
+$D_J$ are irreducible and $z$ is central, Schur's lemma gives $D_J(z)=\varepsilon_J$, and $P$ is
+the function $\varepsilon_J$ of the representation on the link. This covers $U(N)$ and $SU(2N)$
+in their fundamental representations with $z=-1$ (lines 470--499); for $U(N)$ the scalar is
+$e^{i\pi Q}$ with $Q$ the charge of the central $U(1)$, the operator of lines 475--476. The
+fermion sites of $N$ colours with $N\ge3$ are not built in the library: there the matter
+multiplet and its string element are data of the statement, realized for two colours by the
+$SU(2)$ fermions. No restriction to abelian links remains.
+
+\paragraph{Groups without such an element (Section 4).} For a group with no element $z$
+represented by $-1$, such as $SU(2N+1)$, the source adds a qubit on every link, the link
+variables $U'_\ell=Z_\ell U_\ell$ and the Gauss laws $A_xe^{i\pi n_x}=1$, $A_x=\prod X$ over
+the links at $x$, and $\prod_{\ell\in\mathfrak p}Z_\ell=1$ at every plaquette
+(\texttt{Hhorvert2}, \texttt{Gauss2}, \texttt{Gauss3}, lines 371--404). Here the gauge group is
+$G\times\mathbb Z_2$, represented on the fermions by $D'(g,s)=sD(g)$, so that $z=(1,-1)$ has
+$D'(z)=-1$ for every group $G$ and every representation $D$; the left and right translations of
+the link $A\otimes M_2(\mathbb C)$ are $\Theta_g\otimes X^s$, and the matter transforms by
+$\Theta_g\tau^s$. The general statement then applies with $P'_\ell=X_\ell$ (line 406), and the
+transformed Hamiltonian is that of the original system with every Wilson loop and hopping term
+multiplied by $\prod_{\ell\in p}Z_\ell$ along its path. Three points differ from the source.
+
+\emph{Local fix (magnetic term).} The source keeps $H_B$ built from $U$ (line 388) and lets the
+plaquette Gauss law \texttt{Gauss3} act on the auxiliary field alone. Here the enlarged
+Hamiltonian is the Kogut--Susskind Hamiltonian of the enlarged system, built from $U'$
+throughout, so its Wilson loops are $\operatorname{Tr}W(p)\otimes\prod_{\ell\in p}Z_\ell$. The two
+agree on the states obeying \texttt{Gauss3}, which is where the source compares $H'$ with $H$.
+
+\emph{Scope restriction (closed links, parity).} On the open lattice of the source the links
+at the boundary end outside the lattice (Fig.~3a). On a lattice of the library every link joins
+two vertices, so $\prod_xA_x=1$ and the product of the Gauss laws \texttt{Gauss2} over all
+vertices is the total parity $\prod_xe^{i\pi n_x}=1$: the enlarged physical space contains only
+states of even total fermion parity, and $W$ annihilates the odd ones. Since $H$ conserves the
+total parity, $H'$ on the enlarged physical space is equivalent to $H$ on the even sector. The
+odd sector is reached by giving the lattice a vertex without matter, which plays the role of the
+outside of the source's boundary; this is not formalized.
+
+\emph{The equivalence.} The source shows that $W:\Psi\mapsto2^{-N_v/2}\sum_Le^{i\pi n_L}
+\Psi\otimes|L\rangle$ is an isometry onto $\mathcal H'_{\rm phys}$ with $W^\dagger H'W=H$
+(lines 414--444), from the loop basis of the states obeying \texttt{Gauss3}. Here it is shown
+that $H'(1\otimes\omega)=H\otimes\omega$ for every $\omega$ fixed by all $Z_\ell$, such as the
+projection onto $|L=0\rangle$, and that $H'W=W(H\otimes1)$ for
+$W=\sum_s\Theta_{(1,s)}(1\otimes\omega)$, the sum over the $\mathbb Z_2$ gauge transformations, which
+for $\omega=|L=0\rangle\langle L=0|$ is $2^{N_v/2}$ times the map of the source composed with the
+projection onto the $\mathbb Z_2$-invariant states. The isometry of $W$, the loop basis, the
+topological sectors of periodic boundary conditions (line 446) and the transformed form
+$Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) are not formalized.
 
 \paragraph{Scope restriction (truncation).} The $SU(2)$ statements are also given for the link
 truncated at $j\le\frac12$ (five states), as in the models of arXiv:1503.02312 and
@@ -283,5 +328,27 @@ untruncated link and every coupling \texttt{LGT.SU2Lattice.RepBasis.globalConj\_
 \texttt{LGT.Schwinger.chainOrder}, \texttt{chainOrder\_xiLinks} and
 \texttt{LGT.SU2Chain.globalConj\_hamiltonian} in
 \texttt{LGTLean/Models/SU2Chain/FermionElimination.lean}.
+
+The links in the representation basis for any group are in
+\texttt{LGTLean/Models/RepBasisLattice/FermionElimination.lean}: Schur's lemma
+\texttt{LGT.RepBasis.exists\_eq\_smul\_one\_of\_mem\_center}, the left translation
+\texttt{LGT.RepBasis.Coupling.left\_eq\_electric}, the transformed Hamiltonian
+\texttt{LGT.RepBasisLattice.globalConj\_fermionicHamiltonian}, the operators $P$
+\texttt{LGT.RepBasisLattice.eliminationSetup\_P},
+\texttt{exists\_eliminationSetup\_P\_eq\_electric},
+\texttt{exists\_eliminationSetup\_P\_eq\_electric\_unitary} and
+\texttt{exists\_eliminationSetup\_P\_eq\_electric\_specialUnitary}, and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}.
+
+The auxiliary $\mathbb Z_2$ gauge field is in \texttt{LGTLean/Gauge/Z2Extension.lean}:
+\texttt{LGT.z2Rep}, \texttt{LGT.GaugeLink.z2Extension}, \texttt{LGT.Matter.z2Extension},
+\texttt{LGT.GaugeSystem.z2Extension}, \texttt{LGT.GaugeSystem.KogutSusskind.z2Extension}, with
+\texttt{z2Extension\_gauge\_one\_neg\_one} (the global $\mathbb Z_2$ transformation is the total
+parity), \texttt{z2Extension\_fermionicHamiltonian\_mul\_tmul} and
+\texttt{z2Extension\_fermionicHamiltonian\_mul\_sum\_gauge} (the intertwining). Its fermion
+elimination is in \texttt{LGTLean/Reduction/FermionElimination/AuxiliaryZ2.lean}:
+\texttt{LGT.GaugeSystem.z2EliminationSetup}, \texttt{z2EliminationSetup\_P},
+\texttt{z2Extension\_globalConj\_fermionicHamiltonian} and
+\texttt{z2EliminationSetup\_vacuum\_ne\_zero}.
 
 \end{document}
