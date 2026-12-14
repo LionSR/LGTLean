@@ -144,21 +144,9 @@ theorem exists_gaugeAct_of_plaquetteSign_eq (g g' : (ZMod L × ZMod L) × Bool �
 /-- On the ring `ZMod L`, a family of signs with product `1` is a coboundary:
 `ν x = V x V (x + 1)`. -/
 theorem exists_mul_add_one_eq (ν : ZMod L → ℤˣ) (hν : ∏ x, ν x = 1) :
-    ∃ V : ZMod L → ℤˣ, ∀ x, V x * V (x + 1) = ν x := by
-  let P : ℕ → ℤˣ := fun n ↦ ∏ s ∈ range n, ν s
-  have hP : ∀ n, P (n + L) = P n := fun n ↦ by
-    simp only [P, prod_range_add, prod_range_natCast_add ν n, hν, mul_one]
-  have hmod : ∀ q r, P (r + L * q) = P r := fun q r ↦ by
-    induction q with
-    | zero => simp
-    | succ q ih => rw [Nat.mul_succ, ← add_assoc, hP, ih]
-  have hcast : ∀ a : ℕ, P (a : ZMod L).val = P a := fun a ↦ by
-    rw [ZMod.val_natCast, ← hmod (a / L) (a % L), Nat.mod_add_div]
-  refine ⟨fun x ↦ P x.val, fun x ↦ ?_⟩
-  obtain ⟨a, rfl⟩ : ∃ a : ℕ, (a : ZMod L) = x := ⟨x.val, ZMod.natCast_zmod_val x⟩
-  change P (a : ZMod L).val * P ((a : ZMod L) + 1).val = ν a
-  rw [← Nat.cast_succ, hcast, hcast]
-  simp only [P, prod_range_succ, ← mul_assoc, Int.units_mul_self, one_mul]
+    ∃ V : ZMod L → ℤˣ, ∀ x, V x * V (x + 1) = ν x :=
+  ⟨cyclicPrefixProd ν, fun x ↦ by
+    rw [cyclicPrefixProd_add_one ν hν, ← mul_assoc, Int.units_mul_self, one_mul]⟩
 
 theorem units_mul_eq_of_mul_eq : ∀ a b c d m : ℤˣ, a * b = m * (c * d) → c * b * d * a = m := by
   decide

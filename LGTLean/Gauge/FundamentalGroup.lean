@@ -38,7 +38,6 @@ interface of lattices with plaquettes is settled there.
 ## Main definitions
 
 * `LGT.Lattice.Path.word` — the word of a path in the free group on the links.
-* `LGT.Lattice.Path.castTarget` — a path transported along an equality of its endpoint.
 * `LGT.Lattice.SpanningTree` — a rooted spanning tree with its tree paths.
 * `LGT.Lattice.SpanningTree.relators` — the tree links and the words of the plaquettes.
 * `LGT.Lattice.FundamentalGroup` — the fundamental group `π₁(Λ, root)` of the lattice with
@@ -120,20 +119,10 @@ theorem holonomy_eq_lift_word {G : Type*} [Group G] (g : E → G) {x y : V} (p :
   funext e
   simp
 
-/-- A path transported along an equality of its endpoint. -/
-def castTarget {x y y' : V} (h : y = y') (p : Λ.Path x y) : Λ.Path x y' :=
-  h ▸ p
-
 @[simp]
-theorem holonomy_castTarget {G : Type*} [Group G] (g : E → G) {x y y' : V} (h : y = y')
-    (p : Λ.Path x y) : (p.castTarget h).holonomy g = p.holonomy g := by
-  subst h
-  rfl
-
-@[simp]
-theorem word_castTarget {x y y' : V} (h : y = y') (p : Λ.Path x y) :
-    (p.castTarget h).word = p.word :=
-  holonomy_castTarget _ h p
+theorem word_cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) :
+    (p.cast hx hy).word = p.word :=
+  holonomy_cast _ hx hy p
 
 end Path
 

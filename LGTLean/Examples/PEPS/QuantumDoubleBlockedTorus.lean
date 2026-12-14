@@ -149,18 +149,6 @@ abbrev blockedTorus : Lattice TE (TV × Fin 4) where
   src e := blockedSrc e.1 e.2
   dst e := blockedSrc e.1 (e.2 + 1)
 
-/-- A path transported along equalities of its endpoints. This is `LGT.Z2.castPath`, repeated to
-keep this file independent of the `ℤ₂` example. -/
-private def castPath {V E : Type*} {Λ : Lattice V E} {x x' y y' : V} (hx : x = x')
-    (hy : y = y') (p : Λ.Path x y) : Λ.Path x' y' :=
-  hx ▸ hy ▸ p
-
-private theorem holonomy_castPath {V E G : Type*} [Group G] {Λ : Lattice V E} {x x' y y' : V}
-    (hx : x = x') (hy : y = y') (p : Λ.Path x y) (g : E → G) :
-    (castPath hx hy p).holonomy g = p.holonomy g := by
-  subst hx hy
-  rfl
-
 /-- The plaquette of the site `v`: its four spins in clockwise order, from the bond above `v`. -/
 def sitePlaquette (v : TV) : (blockedTorus w h).Path (torusUpEdge v) (torusUpEdge v) :=
   .forward (Λ := blockedTorus w h) (v, 0) <| .forward (v, 1) <| .forward (v, 2) <|
@@ -171,12 +159,13 @@ def sitePlaquette (v : TV) : (blockedTorus w h).Path (torusUpEdge v) (torusUpEdg
 of `(v₁, v₂ + 1)`. -/
 def holePlaquette (v : TV) :
     (blockedTorus w h).Path (torusRightEdge (v.1, v.2 + 1)) (torusRightEdge (v.1, v.2 + 1)) :=
-  .forward ((v.1, v.2 + 1), 1) <| castPath (torusDownEdge_add_one v).symm rfl <|
-    .forward (Λ := blockedTorus w h) (v, 0) <| castPath (torusLeftEdge_add_one v) rfl <|
-      .forward (Λ := blockedTorus w h) ((v.1 + 1, v.2), 3) <|
-        castPath (torusDownEdge_add_one (v.1 + 1, v.2)) rfl <|
-          .forward (Λ := blockedTorus w h) ((v.1 + 1, v.2 + 1), 2) <|
-            castPath rfl (torusLeftEdge_add_one (v.1, v.2 + 1)) <| .nil _
+  .forward ((v.1, v.2 + 1), 1) <| Lattice.Path.cast (torusDownEdge_add_one v).symm rfl <|
+    .forward (Λ := blockedTorus w h) (v, 0) <|
+      Lattice.Path.cast (torusLeftEdge_add_one v) rfl <|
+        .forward (Λ := blockedTorus w h) ((v.1 + 1, v.2), 3) <|
+          Lattice.Path.cast (torusDownEdge_add_one (v.1 + 1, v.2)) rfl <|
+            .forward (Λ := blockedTorus w h) ((v.1 + 1, v.2 + 1), 2) <|
+              Lattice.Path.cast rfl (torusLeftEdge_add_one (v.1, v.2 + 1)) <| .nil _
 
 /-- The plaquettes of the blocked torus: `inl v` is the site `v`, `inr v` the hole whose
 lower-left site is `v`. -/
@@ -203,9 +192,9 @@ theorem holonomy_sitePlaquette (g : TV × Fin 4 → G) (v : TV) :
 /-- The holonomy of a hole plaquette is TNLean's product of the four spins around the hole. -/
 theorem holonomy_holePlaquette (g : TV × Fin 4 → G) (v : TV) :
     (holePlaquette v).holonomy g = quantumDoubleKLatticePlaquetteHolonomy (blockedConfig g) v := by
-  erw [holePlaquette, Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy,
-    holonomy_castPath, Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy,
-    holonomy_castPath, Lattice.Path.holonomy]
+  erw [holePlaquette, Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy,
+    Lattice.Path.holonomy_cast, Lattice.Path.holonomy, Lattice.Path.holonomy_cast,
+    Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy]
   simp [quantumDoubleKLatticePlaquetteHolonomy, blockedConfig, mul_assoc]
 
 /-- **Flatness is TNLean's flatness**: a configuration has trivial holonomy around every site

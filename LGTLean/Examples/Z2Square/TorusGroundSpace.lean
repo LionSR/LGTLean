@@ -19,7 +19,10 @@ are the holonomies along the row `y = 0` and along the column `x = 0`, the two n
 cycles; they are invariant under gauge transformations. A flat configuration with trivial
 windings is a pure gauge: the gauge transformation is the holonomy along the path from the
 origin up the column `x = 0` and then along a row, which closes up around the torus because the
-flatness carries the trivial winding of the row `y = 0` to every row. Consequently every flat
+flatness carries the trivial winding of the row `y = 0` to every row. This integration is
+stated once for a rectangular torus `ZMod w × ZMod h` (`LGT.Z2.torus_exists_eq_mul_of_flat`); it
+mentions no gauge theory, and also serves the checkerboard torus of
+`LGTLean/Examples/PEPS/ToricCodeTorusDimension.lean`. Consequently every flat
 configuration is gauge equivalent to exactly one of the four configurations
 `LGT.Z2.windingConfig w`, which carry the sign `w.1` on the horizontal links of the column
 `x = 0` and the sign `w.2` on the vertical links of the row `y = 0`. A gauge-invariant ground
@@ -46,6 +49,7 @@ are not treated. The quantum double of a general finite group on the torus is
 
 ## Main definitions
 
+* `LGT.Z2.cyclicPrefixProd` — the product of the values of a function on `ZMod n` before `x`.
 * `LGT.Z2.winding` — the holonomies around the two non-contractible cycles.
 * `LGT.Z2.windingConfig` — the flat configuration with prescribed windings.
 * `LGT.Z2.toricCodeGroundSpace` — the gauge-invariant states fixed by every plaquette.
@@ -54,6 +58,8 @@ are not treated. The quantum double of a general finite group on the torus is
 
 ## Main results
 
+* `LGT.Z2.torus_exists_eq_mul_of_flat` — a flat connection with trivial row and column holonomies
+  on a rectangular torus is a coboundary.
 * `LGT.Z2.winding_gaugeAct` — the windings are gauge invariant.
 * `LGT.Z2.exists_gaugeAct_of_flat` — a flat configuration with trivial windings is a pure gauge.
 * `LGT.Z2.existsUnique_gaugeAct_windingConfig` — every flat configuration is gauge equivalent to
@@ -73,12 +79,148 @@ namespace LGT
 
 namespace Z2
 
-theorem units_eq_of_mul_mul_mul_eq_one : ∀ a b c : ℤˣ, a * b * c * b = 1 → c = a := by
+/-! ### Integration on a rectangular torus -/
+
+section Integration
+
+variable {n : ℕ}
+
+/-- A function on `ZMod n` that does not change under `x ↦ x + 1` is constant. -/
+theorem apply_eq_apply_zero_of_add_one [NeZero n] {α : Type*} (f : ZMod n → α)
+    (hf : ∀ x, f (x + 1) = f x) (x : ZMod n) : f x = f 0 := by
+  rw [← ZMod.natCast_zmod_val x]
+  generalize x.val = a
+  induction a with
+  | zero => rw [Nat.cast_zero]
+  | succ a ih => rw [Nat.cast_succ, hf, ih]
+
+/-- The product `f 0 * f 1 * ⋯ * f (x - 1)` of the values of `f` before `x`, with `x` read as
+an integer between `0` and `n - 1`. -/
+def cyclicPrefixProd {M : Type*} [CommMonoid M] (f : ZMod n → M) (x : ZMod n) : M :=
+  ∏ s ∈ range x.val, f s
+
+variable {M : Type*} [CommMonoid M] (f : ZMod n → M)
+
+theorem cyclicPrefixProd_zero : cyclicPrefixProd f 0 = 1 := by
+  simp [cyclicPrefixProd]
+
+variable [NeZero n]
+
+/-- The product of `f` over `n` consecutive residues starting at `a` is the product over all of
+`ZMod n`. -/
+theorem prod_range_natCast_add (a : ℕ) :
+    ∏ s ∈ range n, f ((a + s : ℕ) : ZMod n) = ∏ x, f x := by
+  rw [← Fin.prod_univ_eq_prod_range (fun s ↦ f ((a + s : ℕ) : ZMod n))]
+  refine Fintype.prod_bijective (fun s : Fin n ↦ ((a + s : ℕ) : ZMod n))
+    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨fun s t hst ↦ ?_, by simp⟩) _ _
+    fun _ ↦ rfl
+  have : ((s : ℕ) : ZMod n) = (t : ℕ) := by
+    push_cast at hst
+    exact add_left_cancel hst
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt s.2, Nat.mod_eq_of_lt t.2] at this
+  exact Fin.ext this
+
+/-- When the product of all values of `f` is `1`, the prefix product at the residue of `a` is
+the product of the first `a` values. -/
+theorem cyclicPrefixProd_natCast (hf : ∏ s, f s = 1) (a : ℕ) :
+    cyclicPrefixProd f a = ∏ s ∈ range a, f s := by
+  have hq : ∀ b q : ℕ, ∏ s ∈ range (b + n * q), f s = ∏ s ∈ range b, f s := fun b q ↦ by
+    induction q with
+    | zero => simp
+    | succ q ih =>
+      rw [Nat.mul_succ, ← add_assoc, prod_range_add, prod_range_natCast_add, hf, mul_one, ih]
+  rw [cyclicPrefixProd, ZMod.val_natCast, ← hq (a % n) (a / n), Nat.mod_add_div]
+
+theorem cyclicPrefixProd_add_one (hf : ∏ s, f s = 1) (x : ZMod n) :
+    cyclicPrefixProd f (x + 1) = cyclicPrefixProd f x * f x := by
+  rw [← ZMod.natCast_zmod_val x, ← Nat.cast_succ, cyclicPrefixProd_natCast f hf,
+    cyclicPrefixProd_natCast f hf, prod_range_succ]
+
+end Integration
+
+section RectangleTorus
+
+variable {w h : ℕ} [NeZero w] [NeZero h]
+
+private theorem units_eq_of_mul_mul_mul_eq_one : ∀ p q r : ℤˣ, p * q * r * q = 1 → r = p := by
   decide
 
-theorem units_mul_mul_eq_of_mul_eq : ∀ p q x y z w : ℤˣ, p * q = w → x * y * z * w = 1 →
-    p * x * (q * z) = y := by
+private theorem units_eq_of_mul_mul_mul_eq_one' : ∀ p q r : ℤˣ, p * q * p * r = 1 → q = r := by
   decide
+
+private theorem units_eq_prefix : ∀ c r f : ℤˣ, f = c * r * (c * (r * f)) := by
+  decide
+
+private theorem units_eq_base : ∀ c b : ℤˣ, b = c * 1 * (c * b * 1) := by
+  decide
+
+private theorem units_eq_step : ∀ A B A' c r c' r' : ℤˣ, A * B * A' * (c * r * (c' * r')) = 1 →
+    B = c * (r * A) * (c' * (r' * A')) := by
+  decide
+
+/-- **A flat connection with trivial windings on a rectangular torus is a pure gauge.** Let
+`a (x, y)` be a sign on the horizontal link from `(x, y)` to `(x + 1, y)` and `b (x, y)` one on
+the vertical link from `(x, y)` to `(x, y + 1)` of the `w × h` torus. If the holonomy of every
+plaquette is `1`, every row has holonomy `1` and the column `x = 0` has holonomy `1`, then
+`a` and `b` are the coboundary of a function `K` on the vertices: `K` is the holonomy along
+the path up the column `x = 0` and then along a row. On the `L × L` torus this gives
+`LGT.Z2.exists_gaugeAct_of_flat`, and on the checkerboard torus
+`LGT.Z2.exists_gaugeAct_one_of_checkerboardSeam_eq_one`. -/
+theorem torus_exists_eq_mul_of_flat (a b : ZMod w × ZMod h → ℤˣ)
+    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1)
+    (hrow : ∀ y, ∏ x, a (x, y) = 1) (hcol : ∏ y, b (0, y) = 1) :
+    ∃ K : ZMod w × ZMod h → ℤˣ, ∀ x y,
+      a (x, y) = K (x, y) * K (x + 1, y) ∧ b (x, y) = K (x, y) * K (x, y + 1) := by
+  refine ⟨fun v ↦
+    cyclicPrefixProd (fun t ↦ b (0, t)) v.2 * cyclicPrefixProd (fun s ↦ a (s, v.2)) v.1,
+    fun x y ↦ ⟨?_, ?_⟩⟩
+  · dsimp only
+    rw [cyclicPrefixProd_add_one _ (hrow y)]
+    exact units_eq_prefix _ _ _
+  · dsimp only
+    rw [← ZMod.natCast_zmod_val x]
+    generalize x.val = m
+    induction m with
+    | zero =>
+      rw [Nat.cast_zero, cyclicPrefixProd_zero, cyclicPrefixProd_zero,
+        cyclicPrefixProd_add_one _ hcol]
+      exact units_eq_base _ _
+    | succ m ih =>
+      rw [Nat.cast_succ, cyclicPrefixProd_add_one _ (hrow y),
+        cyclicPrefixProd_add_one _ (hrow (y + 1))]
+      exact units_eq_step _ _ _ _ _ _ _ (ih ▸ hflat _ _)
+
+/-- In a flat connection every row has the same holonomy. -/
+theorem torus_prod_row_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
+    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (y y' : ZMod h) :
+    ∏ x, a (x, y) = ∏ x, a (x, y') := by
+  have hstep : ∀ y, ∏ x, a (x, y + 1) = ∏ x, a (x, y) := fun y ↦ by
+    have h1 : ∏ x, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
+      prod_eq_one fun x _ ↦ hflat x y
+    have h2 : ∏ x, b (x + 1, y) = ∏ x, b (x, y) :=
+      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
+    simp only [prod_mul_distrib, h2] at h1
+    exact units_eq_of_mul_mul_mul_eq_one _ _ _ h1
+  rw [apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y,
+    apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y']
+
+/-- In a flat connection every column has the same holonomy. -/
+theorem torus_prod_column_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
+    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (x x' : ZMod w) :
+    ∏ y, b (x, y) = ∏ y, b (x', y) := by
+  have hstep : ∀ x, ∏ y, b (x + 1, y) = ∏ y, b (x, y) := fun x ↦ by
+    have h1 : ∏ y, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
+      prod_eq_one fun y _ ↦ hflat x y
+    have h2 : ∏ y, a (x, y + 1) = ∏ y, a (x, y) :=
+      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
+    simp only [prod_mul_distrib, h2] at h1
+    exact units_eq_of_mul_mul_mul_eq_one' _ _ _ h1
+  rw [apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x,
+    apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x']
+
+end RectangleTorus
+
+/-! ### The square torus -/
 
 variable {L : ℕ}
 
@@ -150,130 +292,34 @@ section PureGauge
 
 variable (h : (ZMod L × ZMod L) × Bool → ℤˣ)
 
-/-- The product of `f` over `L` consecutive residues starting at `a` is the product over all of
-`ZMod L`. -/
-theorem prod_range_natCast_add {M : Type*} [CommMonoid M] (f : ZMod L → M) (a : ℕ) :
-    ∏ s ∈ range L, f ((a + s : ℕ) : ZMod L) = ∏ x, f x := by
-  rw [← Fin.prod_univ_eq_prod_range (fun s ↦ f ((a + s : ℕ) : ZMod L))]
-  refine Fintype.prod_bijective (fun s : Fin L ↦ ((a + s : ℕ) : ZMod L))
-    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨fun s t hst ↦ ?_, by simp⟩) _ _
-    fun _ ↦ rfl
-  have : ((s : ℕ) : ZMod L) = (t : ℕ) := by
-    push_cast at hst
-    exact add_left_cancel hst
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt s.2, Nat.mod_eq_of_lt t.2] at this
-  exact Fin.ext this
-
-/-- In a flat configuration every row has the same holonomy: the product of the plaquette
-holonomies along the row at height `y` is the product of the holonomies of the rows `y` and
-`y + 1`. -/
-theorem prod_row_succ (hflat : ∀ v, plaquetteSign h v = 1) (y : ZMod L) :
-    ∏ x : ZMod L, h ((x, y + 1), false) = ∏ x : ZMod L, h ((x, y), false) := by
-  have h1 : ∏ x : ZMod L, plaquetteSign h (x, y) = 1 := prod_eq_one fun x _ ↦ hflat _
-  have h2 : ∏ x : ZMod L, h ((x + 1, y), true) = ∏ x, h ((x, y), true) :=
-    Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-  simp only [plaquetteSign, prod_mul_distrib, h2] at h1
-  exact units_eq_of_mul_mul_mul_eq_one _ _ _ h1
-
+/-- In a flat configuration every row has the same holonomy. -/
 theorem prod_row_eq (hflat : ∀ v, plaquetteSign h v = 1) (y : ZMod L) :
-    ∏ x : ZMod L, h ((x, y), false) = ∏ x : ZMod L, h ((x, 0), false) := by
-  rw [← ZMod.natCast_zmod_val y]
-  generalize y.val = n
-  induction n with
-  | zero => rw [Nat.cast_zero]
-  | succ n ih => rw [Nat.cast_succ, prod_row_succ h hflat, ih]
+    ∏ x : ZMod L, h ((x, y), false) = ∏ x : ZMod L, h ((x, 0), false) :=
+  torus_prod_row_eq_of_flat (fun u ↦ h (u, false)) (fun u ↦ h (u, true))
+    (fun x y ↦ hflat (x, y)) y 0
 
-/-- The holonomy along the path from the origin up the column `x = 0` to the height `b` and then
-along the row to `a`, in natural-number coordinates. -/
-def pathGauge (a b : ℕ) : ℤˣ :=
-  (∏ t ∈ range b, h ((0, (t : ZMod L)), true)) * ∏ s ∈ range a, h (((s : ZMod L), (b : ZMod L)),
-    false)
-
-omit [NeZero L] in
-theorem pathGauge_succ_left (a b : ℕ) :
-    pathGauge h (a + 1) b = pathGauge h a b * h (((a : ZMod L), (b : ZMod L)), false) := by
-  rw [pathGauge, pathGauge, prod_range_succ, mul_assoc]
-
-theorem pathGauge_add_left (hrow : ∀ y, ∏ x : ZMod L, h ((x, y), false) = 1) (a b : ℕ) :
-    pathGauge h (a + L) b = pathGauge h a b := by
-  have := prod_range_natCast_add (fun x ↦ h ((x, (b : ZMod L)), false)) a
-  rw [hrow] at this
-  rw [pathGauge, pathGauge, prod_range_add, this, mul_one]
-
-theorem pathGauge_add_right (hcol : ∏ y : ZMod L, h ((0, y), true) = 1) (a b : ℕ) :
-    pathGauge h a (b + L) = pathGauge h a b := by
-  have := prod_range_natCast_add (fun y ↦ h ((0, y), true)) b
-  rw [hcol] at this
-  have hc : ((b + L : ℕ) : ZMod L) = b := by simp
-  rw [pathGauge, pathGauge, prod_range_add, this, mul_one, hc]
-
-theorem pathGauge_mod (hrow : ∀ y, ∏ x : ZMod L, h ((x, y), false) = 1)
-    (hcol : ∏ y : ZMod L, h ((0, y), true) = 1) (a b : ℕ) :
-    pathGauge h a b = pathGauge h (a % L) (b % L) := by
-  have ha : ∀ q r c, pathGauge h (r + L * q) c = pathGauge h r c := fun q r c ↦ by
-    induction q with
-    | zero => simp
-    | succ q ih => rw [Nat.mul_succ, ← add_assoc, pathGauge_add_left h hrow, ih]
-  have hb : ∀ q r c, pathGauge h c (r + L * q) = pathGauge h c r := fun q r c ↦ by
-    induction q with
-    | zero => simp
-    | succ q ih => rw [Nat.mul_succ, ← add_assoc, pathGauge_add_right h hcol, ih]
-  calc pathGauge h a b = pathGauge h (a % L + L * (a / L)) (b % L + L * (b / L)) := by
-        rw [Nat.mod_add_div, Nat.mod_add_div]
-    _ = pathGauge h (a % L) (b % L) := by rw [ha, hb]
-
-theorem pathGauge_eq_of_natCast_eq (hrow : ∀ y, ∏ x : ZMod L, h ((x, y), false) = 1)
-    (hcol : ∏ y : ZMod L, h ((0, y), true) = 1) {a a' b b' : ℕ}
-    (ha : (a : ZMod L) = a') (hb : (b : ZMod L) = b') : pathGauge h a b = pathGauge h a' b' := by
-  rw [ZMod.natCast_eq_natCast_iff'] at ha hb
-  rw [pathGauge_mod h hrow hcol, ha, hb, ← pathGauge_mod h hrow hcol]
-
-omit [NeZero L] in
-/-- The path gauge transformation reproduces the vertical links: by induction along the row,
-using the flatness of the plaquette between two columns. -/
-theorem pathGauge_mul_succ_right (hflat : ∀ v, plaquetteSign h v = 1) (a b : ℕ) :
-    pathGauge h a b * pathGauge h a (b + 1) = h (((a : ZMod L), (b : ZMod L)), true) := by
-  induction a with
-  | zero =>
-    simp only [pathGauge, range_zero, prod_empty, mul_one, prod_range_succ, Nat.cast_zero]
-    rw [← mul_assoc, Int.units_mul_self, one_mul]
-  | succ a ih =>
-    have hp := hflat ((a : ZMod L), (b : ZMod L))
-    simp only [plaquetteSign] at hp
-    rw [pathGauge_succ_left, pathGauge_succ_left]
-    push_cast at ih ⊢
-    exact units_mul_mul_eq_of_mul_eq _ _ _ _ _ _ ih hp
-
-/-- The path gauge transformation on the torus. -/
-def torusGauge (x : ZMod L × ZMod L) : ℤˣ :=
-  pathGauge h x.1.val x.2.val
-
-theorem torusGauge_natCast (hrow : ∀ y, ∏ x : ZMod L, h ((x, y), false) = 1)
-    (hcol : ∏ y : ZMod L, h ((0, y), true) = 1) (a b : ℕ) :
-    torusGauge h ((a : ZMod L), (b : ZMod L)) = pathGauge h a b :=
-  pathGauge_eq_of_natCast_eq h hrow hcol (ZMod.natCast_zmod_val _) (ZMod.natCast_zmod_val _)
+/-- In a flat configuration every column has the same holonomy. -/
+theorem prod_column_eq (hflat : ∀ v, plaquetteSign h v = 1) (x : ZMod L) :
+    ∏ y : ZMod L, h ((x, y), true) = ∏ y : ZMod L, h ((0, y), true) :=
+  torus_prod_column_eq_of_flat (fun u ↦ h (u, false)) (fun u ↦ h (u, true))
+    (fun x y ↦ hflat (x, y)) x 0
 
 /-- **A flat configuration with trivial windings is a pure gauge** on the torus: the gauge
 transformation is the holonomy along the path from the origin up the column `x = 0` and then
-along a row. -/
+along a row (`LGT.Z2.torus_exists_eq_mul_of_flat`). -/
 theorem exists_gaugeAct_of_flat (hflat : ∀ v, plaquetteSign h v = 1) (hw : winding h = 1) :
     ∃ k, h = GroupElement.gaugeAct (Λ := squareTorus L) k 1 := by
-  have hcol : ∏ y : ZMod L, h ((0, y), true) = 1 := congrArg Prod.snd hw
-  have hrow : ∀ y, ∏ x : ZMod L, h ((x, y), false) = 1 := fun y ↦ by
-    rw [prod_row_eq h hflat]
-    exact congrArg Prod.fst hw
-  refine ⟨torusGauge h, funext fun e ↦ ?_⟩
-  obtain ⟨⟨x, y⟩, d⟩ := e
-  obtain ⟨a, rfl⟩ : ∃ a : ℕ, (a : ZMod L) = x := ⟨x.val, ZMod.natCast_zmod_val x⟩
-  obtain ⟨b, rfl⟩ : ∃ b : ℕ, (b : ZMod L) = y := ⟨y.val, ZMod.natCast_zmod_val y⟩
+  obtain ⟨K, hK⟩ := torus_exists_eq_mul_of_flat (fun u ↦ h (u, false)) (fun u ↦ h (u, true))
+    (fun x y ↦ hflat (x, y)) (fun y ↦ (prod_row_eq h hflat y).trans (congrArg Prod.fst hw))
+    (congrArg Prod.snd hw)
+  refine ⟨K, funext fun ⟨⟨x, y⟩, d⟩ ↦ ?_⟩
   cases d
-  · change h ((a, b), false) = torusGauge h (a, b) * 1 * (torusGauge h (a + 1, b))⁻¹
-    rw [← Nat.cast_succ, torusGauge_natCast h hrow hcol, torusGauge_natCast h hrow hcol,
-      Int.units_inv_eq_self, mul_one, pathGauge_succ_left, ← mul_assoc, Int.units_mul_self,
-      one_mul]
-  · change h ((a, b), true) = torusGauge h (a, b) * 1 * (torusGauge h (a, b + 1))⁻¹
-    rw [← Nat.cast_succ, torusGauge_natCast h hrow hcol, torusGauge_natCast h hrow hcol,
-      Int.units_inv_eq_self, mul_one, pathGauge_mul_succ_right h hflat]
+  · change h ((x, y), false) = K (x, y) * 1 * (K (x + 1, y))⁻¹
+    rw [mul_one, Int.units_inv_eq_self]
+    exact (hK x y).1
+  · change h ((x, y), true) = K (x, y) * 1 * (K (x, y + 1))⁻¹
+    rw [mul_one, Int.units_inv_eq_self]
+    exact (hK x y).2
 
 end PureGauge
 

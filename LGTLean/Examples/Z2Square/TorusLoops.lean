@@ -37,8 +37,8 @@ The plaquette operator and the Wilson loops are those of arXiv:1409.3085v2, `mag
 reference, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources of this library.
 Here these statements are proved, not cited.
 
-The flip operators `LGT.Z2.flipOp` and the transported paths `LGT.Z2.pathCast` mention no
-torus; they are stated here, next to their only use, until a second model needs them.
+The flip operators `LGT.Z2.flipOp` mention no torus; they are stated here, next to their only
+use, until a second model needs them.
 
 **Scope restriction (`ℤ₂`, square torus):** the loop operators are defined and studied for the
 group `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
@@ -196,16 +196,6 @@ theorem commute_wilsonLoop_wilsonLoop [Finite V] [Finite E] {x y : V} (q : Λ.Pa
 
 end FlipOperator
 
-/-- A path transported along an equality of its endpoints. -/
-def pathCast {V E : Type*} {Λ : Lattice V E} {x y y' : V} (h : y = y') (p : Λ.Path x y) :
-    Λ.Path x y' :=
-  h ▸ p
-
-theorem holonomy_pathCast {V E G : Type*} [Group G] {Λ : Lattice V E} {x y y' : V} (h : y = y')
-    (p : Λ.Path x y) (g : E → G) : (pathCast h p).holonomy g = p.holonomy g := by
-  subst h
-  rfl
-
 section Torus
 
 variable {L : ℕ}
@@ -245,11 +235,11 @@ theorem iterate_add_one_self (x : ZMod L) : (· + 1)^[L] x = x := by
 /-- **The non-contractible loop along the row at height `y`**, from `(0, y)` once around the
 torus. -/
 def rowLoop (y : ZMod L) : (squareTorus L).Path (0, y) (0, y) :=
-  pathCast (congrArg (·, y) (iterate_add_one_self 0)) (rowWalk y L 0)
+  (rowWalk y L 0).cast rfl (congrArg (·, y) (iterate_add_one_self 0))
 
 /-- **The non-contractible loop along the column `x`**, from `(x, 0)` once around the torus. -/
 def columnLoop (x : ZMod L) : (squareTorus L).Path (x, 0) (x, 0) :=
-  pathCast (congrArg (x, ·) (iterate_add_one_self 0)) (columnWalk x L 0)
+  (columnWalk x L 0).cast rfl (congrArg (x, ·) (iterate_add_one_self 0))
 
 variable [NeZero L]
 
@@ -257,13 +247,13 @@ variable [NeZero L]
 row. -/
 theorem holonomy_rowLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L) :
     (rowLoop y).holonomy g = ∏ x, g ((x, y), false) := by
-  rw [rowLoop, holonomy_pathCast, holonomy_rowWalk]
+  rw [rowLoop, Lattice.Path.holonomy_cast, holonomy_rowWalk]
   simpa using prod_range_natCast_add (fun x ↦ g ((x, y), false)) 0
 
 /-- The holonomy of the column loop `x` is the product of the vertical links of the column. -/
 theorem holonomy_columnLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (x : ZMod L) :
     (columnLoop x).holonomy g = ∏ y, g ((x, y), true) := by
-  rw [columnLoop, holonomy_pathCast, holonomy_columnWalk]
+  rw [columnLoop, Lattice.Path.holonomy_cast, holonomy_columnWalk]
   simpa using prod_range_natCast_add (fun y ↦ g ((x, y), true)) 0
 
 /-- The windings are the holonomies of the row loop at height `0` and of the column loop `0`. -/
@@ -621,28 +611,6 @@ theorem columnWilsonLoop_mul_tHooftLoop (x : ZMod L) (w : ℤˣ × ℤˣ) :
   rw [columnWilsonLoop, tHooftLoop, wilsonLoop_mul_flipOp, holonomy_columnLoop_windingConfig]
 
 /-! ### The loops on the ground space of the toric code -/
-
-private theorem units_eq_of_mul_mul_mul_eq_one' : ∀ a b c : ℤˣ, a * b * a * c = 1 → b = c := by
-  decide
-
-/-- In a flat configuration every column has the same holonomy. -/
-theorem prod_column_succ (h : (ZMod L × ZMod L) × Bool → ℤˣ) (hflat : ∀ v, plaquetteSign h v = 1)
-    (x : ZMod L) :
-    ∏ y : ZMod L, h ((x + 1, y), true) = ∏ y : ZMod L, h ((x, y), true) := by
-  have h1 : ∏ y : ZMod L, plaquetteSign h (x, y) = 1 := prod_eq_one fun y _ ↦ hflat _
-  have h2 : ∏ y : ZMod L, h ((x, y + 1), false) = ∏ y, h ((x, y), false) :=
-    Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-  simp only [plaquetteSign, prod_mul_distrib, h2] at h1
-  exact units_eq_of_mul_mul_mul_eq_one' _ _ _ h1
-
-theorem prod_column_eq (h : (ZMod L × ZMod L) × Bool → ℤˣ) (hflat : ∀ v, plaquetteSign h v = 1)
-    (x : ZMod L) :
-    ∏ y : ZMod L, h ((x, y), true) = ∏ y : ZMod L, h ((0, y), true) := by
-  rw [← ZMod.natCast_zmod_val x]
-  generalize x.val = n
-  induction n with
-  | zero => rw [Nat.cast_zero]
-  | succ n ih => rw [Nat.cast_succ, prod_column_succ h hflat, ih]
 
 private theorem units_prod_mul_self (w : ℤˣ × ℤˣ) : w * w = 1 :=
   Prod.ext (Int.units_mul_self _) (Int.units_mul_self _)
