@@ -22,6 +22,7 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
+import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -47,6 +48,7 @@ import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusLinks
+import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.Matter
@@ -69,6 +71,7 @@ import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring

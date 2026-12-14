@@ -563,8 +563,15 @@ Stage 6:
   vortices are exactly the commutators; the gauge-invariant gap of `H_B` is the minimum of the
   least single vortex (nontrivial commutators) and twice the least vortex (a pair), exact for a
   faithful representation and `β > 0` (`LGT.QuantumDouble.physical_gap`, `isLeast_physical_gap`)
-- [ ] higher genus; the comparison with TNLean's blocked quantum double; the gap for a
-  representation that is not faithful
+- [x] the exact gauge-invariant gap of `H_B` on the torus for any unitary representation,
+  faithful or not (`isLeast_physical_gap_of_map_ne_one`,
+  `isLeast_physical_gap_of_commutatorSet_subset_ker`); the ground-space degeneracy on the closed
+  orientable surface of genus `n`, on its one-vertex `4n`-gon cellulation, is
+  `|Hom(π₁(Σ_n), G)/G|` (`finrank_quantumDoubleGroundSpace_surface_eq_card_homConjClass`,
+  `Models/PureGauge/QuantumDoubleSurface.lean`): `1` on the sphere, `|G|^{2n}` for abelian `G`
+  (`4ⁿ` for `ℤ₂`), `116` for `D₃` in genus two (`Examples/SurfaceQuantumDouble.lean`)
+- [ ] invariance of the degeneracy under refinement of the cellulation in genus `n ≥ 2`; the
+  comparison with TNLean's blocked quantum double
 
 Stage 9:
 
