@@ -52,8 +52,11 @@ hopping term becomes `(-1)^k (-i)^N (-1)^r ξ η†_x W(p) η_y` with `η = c ψ
 states it for the square lattice with the order `h, v, h', v'`, which is one choice of the link
 order here.
 
-Whether the vacuum projection is nonzero is not decided here; it is the case for the Clifford
-algebra of a nondegenerate form over `ℂ`, which is not formalized.
+The vacuum projection is nonzero for a nontrivial algebra of observables
+(`LGT.GaugeSystem.eliminationSetup_vacuum_ne_zero` in
+`LGTLean.Reduction.FermionElimination.MajoranaVacuum`). The order `h, v, h', v'` of the square
+lattice of the source is `LGT.FermionElimination.squareOrder`
+(`LGTLean.Reduction.FermionElimination.SquareOrder`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 196–220 (the auxiliary modes, "all the majorana
 operators anticommute with each other and square to the identity operator"), `Ulocdef` (lines
