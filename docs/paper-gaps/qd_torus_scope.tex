@@ -164,6 +164,28 @@ simultaneous conjugation.
   (subdividing a face by a diagonal, formalized; subdividing a link and its
   inverse, not formalized) together with a sequence of moves from the given
   cellulation to the $4n$-gon.
+\item The comparison with the quantum double of the tensor-network library
+  TNLean (the blocked model of Schuch, Cirac and P\'erez-Garc\'ia,
+  arXiv:1001.3807v3, Eq.~(7.10), lines 2861--2923) is formalized on the
+  $w\times h$ torus with $w,h\ge3$, the range of TNLean's statement
+  (TNLean's notes \texttt{scp10\_quantum\_double\_local\_hamiltonian.tex} and
+  \texttt{rmp\_peps\_examples\_small\_torus.tex}). TNLean's model puts four
+  spins in $G$ on every site of the torus; read as links, with the native bonds
+  of the torus as vertices and the spin $x_{i+1}$ of a site going from its bond
+  in position $i$ of (up, right, down, left) to the next one, they form the
+  medial lattice of the torus, a square lattice turned through $45^\circ$,
+  whose plaquettes are the sites and the holes between four sites. On this
+  lattice TNLean's coherent bond color changes are exactly the gauge
+  transformations of the group-element realization, its bond averages are the
+  vertex terms $A_e=|G|^{-1}\sum_u U_e(u)$, and its site and hole projectors
+  are the flatness projectors $\Pi_{1,p}$; so its Hamiltonian is
+  $\sum_p(1-\Pi_{1,p})+\sum_e(1-A_e)$ and its kernel is the ground space of
+  item~1. TNLean's dimension, the number of commuting pairs up to simultaneous
+  conjugation, therefore agrees with that of item~4 on the square torus, and
+  TNLean's torus closures of its $G$-injective tensor span the ground space.
+  The restriction $w,h\ge3$ is TNLean's: it keeps the torus graph simple and
+  the four bonds of a site distinct. It is not a restriction of a source
+  statement, since the source states no degeneracy.
 \end{enumerate}
 
 \section{Formal status}
@@ -241,6 +263,23 @@ and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
 \texttt{LGTLean/Models/PureGauge/QuantumDoubleTorus.lean});
+\texttt{LGT.QuantumDouble.blockedTorus},
+\texttt{LGT.QuantumDouble.blockedPlaquette},
+\texttt{LGT.QuantumDouble.blockedStateEquiv},
+\texttt{LGT.QuantumDouble.blockedConfig\_gaugeAct},
+\texttt{LGT.QuantumDouble.isFlat\_blockedPlaquette\_iff},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeBondMatrix},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeBondAverage},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeLocalProjector},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticePlaquetteProjector},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKHamiltonian},
+\texttt{LGT.QuantumDouble.map\_ker\_quantumDoubleKHamiltonian},
+\texttt{LGT.QuantumDouble.quantumDoubleGroundSpace\_blockedTorus\_eq\_span},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_blockedTorus},
+\texttt{LGT.QuantumDouble.commutingPairClassEquiv},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_blockedTorus\_eq\_squareTorus}
+and \texttt{LGT.QuantumDouble.card\_flatOrbit\_blockedTorus} (in
+\texttt{LGTLean/Examples/PEPS/QuantumDoubleBlockedTorus.lean}, item~7);
 \texttt{LGT.D3.finrank\_quantumDoubleGroundSpace},
 \texttt{LGT.D3.quantumDoubleGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
 and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
