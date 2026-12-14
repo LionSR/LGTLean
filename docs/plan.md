@@ -468,10 +468,16 @@ Stage 4, started:
   (`States/MatterGaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
   the contragredient for `\overline{X}` (equal for unitary `X`), and the swapped normality
   citations of the proof at l.2406–2409 (`kmzc17_gauge_tensor_blocks.tex`)
-- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Propositions 7–8; the
-  existence of the decomposition into irreducibles in Proposition 9 (Maschke) and the count
-  `dim Hom_G(X^∨ ⊗ Y, Θ)`; the bridge from the uniqueness in `def:BNT` to TNLean's eventual
-  linear independence
+- [x] Proposition 9 for finite groups with no decomposition as hypothesis
+  (`States/CompleteReducibility.lean`, through Maschke): the space of elementary `A` blocks has
+  dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y` (`LGT.MPS.exists_finrank_elementaryABlock`);
+  Proposition 8 (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each
+  normal component (`States/NormalComponents.lean`, left-canonical presentation), and the lemma
+  of Proposition 7 that `E_AB` and `E_BA` have equal spectral radii (local fix: the source says
+  equal spectra, l.2267, which fails at zero)
+- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Proposition 7 itself;
+  Proposition 9 for compact groups; the bridge from the uniqueness in `def:BNT` to TNLean's
+  eventual linear independence
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss

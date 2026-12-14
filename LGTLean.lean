@@ -143,6 +143,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
+import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
@@ -152,6 +153,7 @@ import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterGaugeTensorBlockStructure
 import LGTLean.States.MatterTensorBlocks
+import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PureGaugeSymmetry
