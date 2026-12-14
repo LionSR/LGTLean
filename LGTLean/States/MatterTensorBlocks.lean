@@ -31,9 +31,10 @@ The Wigner–Eckart theorem is proved here in matrix form for families indexed b
 each block of the decomposition. Neither the group structure, nor unitarity, nor the multipliers
 are used; the change of basis `U` need only be invertible, so "Clebsch–Gordan coefficients" may
 be the entries of any decomposition of `X^∨ ⊗ Y` into blocks of this form. When `𝔍₀` is empty,
-that is, when `D^{J₀}` does not occur in `X^∨ ⊗ Y`, the block vanishes. The existence of such a
-decomposition (complete reducibility of `X^∨ ⊗ Y`), which the source takes from the literature,
-is not formalized: the statements hold for every decomposition supplied.
+that is, when `D^{J₀}` does not occur in `X^∨ ⊗ Y`, the block vanishes. The statements hold
+for every decomposition supplied. Its existence (complete reducibility of `X^∨ ⊗ Y`), which the
+source takes from the literature, is proved for finite groups in
+`LGTLean.States.CompleteReducibility`, which states the proposition without it.
 
 The first section mentions no gauge theory; like the Schur section of
 `LGTLean.States.GaugeTensorBlocks`, it belongs in QICLean next to `Matrix.IsIrreducibleAction`
