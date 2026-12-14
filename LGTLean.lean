@@ -154,6 +154,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.CompleteReducibility
+import LGTLean.States.GaugeFieldSpace
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
@@ -168,6 +169,8 @@ import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
+import LGTLean.States.ReductionToNormal
+import LGTLean.States.TensorProductIrreducibles
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
 import LGTLean.TauCeti.Data.Nat.Choose.Basic
 import LGTLean.TauCeti.Data.Nat.Choose.Sum

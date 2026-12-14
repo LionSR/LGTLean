@@ -475,9 +475,17 @@ Stage 4, started:
   normal component (`States/NormalComponents.lean`, left-canonical presentation), and the lemma
   of Proposition 7 that `E_AB` and `E_BA` have equal spectral radii (local fix: the source says
   equal spectra, l.2267, which fails at zero)
-- [ ] the decomposition `H = ⊕_k H_{l_k} ⊗ H_{r_k}` of Proposition 2; Proposition 7 itself;
-  Proposition 9 for compact groups; the bridge from the uniqueness in `def:BNT` to TNLean's
-  eventual linear independence
+- [x] Proposition 2 (`prop:HBsturct`) for finite groups: `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` on the
+  span `ℋ` of the one-site vectors (`LGT.MPS.exists_physicalSpace_decomposition`,
+  `States/GaugeFieldSpace.lean`, from `States/TensorProductIrreducibles.lean`); the statement on
+  `ℋ_B` is false (counterexample in `kmzc17_gauge_tensor_blocks.tex`), and the source's proof
+  uses `ℋ`; the first step of Proposition 7, the reduction of two alternating tensors to pairs
+  with `A_χB_χ` and `B_χA_χ` irreducible, by a block-triangular splitting
+  (`LGT.MPS.exists_irreducible_pairs`, `States/ReductionToNormal.lean`; local fix: the trace
+  formula with orthogonal projections of l.2231–2240 fails without semisimplicity)
+- [ ] the blocking step and rescaling of Proposition 7 (periodic decomposition of irreducible
+  maps that do not preserve the trace); Propositions 2 and 9 for compact groups; the bridge from
+  the uniqueness in `def:BNT` to TNLean's eventual linear independence
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
