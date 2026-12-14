@@ -544,8 +544,13 @@ Stage 6:
   (`LGT.QuantumDouble.physical_gap_of_comm`); a single nonabelian vortex exists in every
   commutator class (`magneticEnergy_windingConfig`). `W_p†` is the Wilson loop of the reversed
   plaquette (`LGT.Lattice.Path.reverse`, `LGT.GroupElement.wilsonLoop_reverse`)
-- [ ] higher genus; the comparison with TNLean's blocked quantum double; nonabelian vortices on
-  the torus: single vortices only in commutator classes, and the exact gap
+- [x] vortices on the torus for any finite group (`Models/PureGauge/TorusVortices.lean`): the
+  holonomy of a single vortex is a conjugate of the commutator of the windings, so single
+  vortices are exactly the commutators; the gauge-invariant gap of `H_B` is the minimum of the
+  least single vortex (nontrivial commutators) and twice the least vortex (a pair), exact for a
+  faithful representation and `β > 0` (`LGT.QuantumDouble.physical_gap`, `isLeast_physical_gap`)
+- [ ] higher genus; the comparison with TNLean's blocked quantum double; the gap for a
+  representation that is not faithful
 
 Stage 9:
 

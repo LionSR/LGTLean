@@ -66,6 +66,7 @@ import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
+import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
