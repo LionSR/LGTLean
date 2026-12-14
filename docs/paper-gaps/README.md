@@ -116,4 +116,10 @@ Notes:
   and any path, exactly; the operator `𝒰_pe` of `Upedef` (lines 583–585)
   applies the controlled interactions in the order opposite to `S_□`
   (line 524), which changes the holonomy for a nonabelian group, and the
-  final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant.
+  final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant. The
+  gauge–matter step (lines 613–697) is formalized for a finite group, with
+  `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
+  `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
+  commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
+  interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 849 is `e^{-i (N/2π) log Q log P̃}`,
+  where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 895–906) write `+i`.

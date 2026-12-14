@@ -6,9 +6,9 @@
 
 \input{command}
 
-\title{Stators and the Digital Plaquette Step}
+\title{Stators, the Digital Plaquette Step and the Gauge--Matter Step}
 \author{}
-\date{2026-12-11}
+\date{2026-12-14}
 
 \begin{document}
 \maketitle
@@ -42,7 +42,23 @@ $\mathbb Z_N$ stator $S_i=\mathcal U_i|\widetilde{in}\rangle
 $\tilde QS_i=S_iQ_i^\dagger$ is lines 836--849, and the $\mathbb Z_3$
 Q-stator, its relation \texttt{Eq:Z3StatorQRelation} and the P-stator
 $S_{P,i}=\tilde V_DS_{Q,i}$ with $\tilde PS_{P,i}=S_{P,i}Q^\dagger$ are
-lines 880--924.
+lines 880--924, with the logarithmic forms \texttt{Eq:Z3StatorQUqp} and
+\texttt{Eq:Z3StatorQUpp} of the interaction at lines 893--906 and $V_D$,
+defined by $Q=V_D^\dagger PV_D$, at line 899.
+
+The gauge--matter step is the section ``The gauge-matter interactions'',
+lines 613--697: the interaction
+$\mathcal U_W=e^{iZ_{mn}\psi^\dagger_m\psi_n}$ with
+$Z=-i\log_{\mathrm{mat}}U$ of lines 301--317 (lines 623--627), the relation
+$\mathcal U_W\psi^\dagger_n\mathcal U_W^\dagger=\psi^\dagger_mU_{mn}$
+(lines 635--639), \texttt{EqHGM} $H_{GM}=\mathcal U_WH_t\mathcal U_W^\dagger$
+(lines 640--648), the four link sets $eh,ev,oh,ov$ (lines 660--665), the
+parallel sequence
+$\mathcal U^{eh}_W\mathcal U^{eh}_t\mathcal U^{eh\dagger}_W=W_{eh}$
+(lines 667--686), and its variant through a stator (lines 688--697). The
+local terms are lines 699--701 and the complete step
+\texttt{EqSeq} $W(\tau)=W_MW_EW_{ov}W_{oh}W_{ev}W_{eh}W_B$ is
+lines 703--709, with the Trotter formula at lines 430--452.
 
 \section{Scope restriction}
 
@@ -80,10 +96,29 @@ $\tilde QS_Q=S_QQ^\dagger$ when $Q$ is unitary. The normalization
 $1/\sqrt N$ of $|\widetilde{in}\rangle$ is an arbitrary constant $c$. The
 Fourier transform $\tilde V_D$ enters only through its defining property
 $\tilde Q=\tilde V_D^\dagger\tilde P\tilde V_D$ with $\tilde V_D$
-unitary, and the logarithmic forms \texttt{Eq:Z3StatorQUqp} and
-\texttt{Eq:Z3StatorQUpp} of the interaction are not formalized; the
-interaction is $\sum_mQ^m\otimes|\tilde m\rangle\langle\tilde m|$ of
-line 849.
+unitary; the interaction is $\sum_mQ^m\otimes|\tilde m\rangle\langle\tilde m|$
+of line 849. The explicit transform
+(\texttt{LGTLean/Reduction/Digital/ZNFourier.lean}) is the discrete Fourier
+transform $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$, for every $N$; the source
+gives $V_D$ only through $Q=V_D^\dagger PV_D$.
+
+The gauge--matter interaction
+(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is formalized for a
+finite group, whose group-element states are complete orthogonal
+idempotents $P_g$ of the link algebra with $U_{mn}=\sum_gD(g)_{mn}P_g$; the
+source also treats compact Lie groups, where $\mathcal U_W=e^{i\hat\phi^aQ^a}$
+(lines 628--633). The matter is any matter of the abstract gauge system, and
+the tunnelling terms are those of Jordan--Wigner fermions on a linearly
+ordered set of vertices. The parallel step holds for any finite set of links
+that start at distinct vertices none of which ends a link of the set. The
+stator variant (\texttt{LGTLean/Reduction/Digital/GaugeMatterStator.lean}) is
+formalized with matrices, for a finite group, with an arbitrary family of
+matter operators $\theta_g$ and an arbitrary tunnelling operator of the
+matter. The complete step
+(\texttt{LGTLean/Reduction/Digital/Sequence.lean}) is stated for eight
+arbitrary elements of a complete normed algebra, and the classification of
+the terms into the eight parts on the $L\times L$ torus with $L$ even, as for
+the plaquettes.
 
 \section{Checked claims}
 
@@ -120,6 +155,34 @@ line 849.
   $\tilde PS_P=S_PQ^\dagger$ (lines 843, 913 and 922) and
   $\tilde Q|\widetilde{in}\rangle=|\widetilde{in}\rangle$ (line 838) hold
   with $Q|m\rangle=|m+1\rangle$ as at line 811.
+\item The relation
+  $\mathcal U_W\psi^\dagger_n\mathcal U_W^\dagger=\psi^\dagger_mU_{mn}$
+  (lines 635--639), with the Hermitian conjugate
+  $\mathcal U_W\psi_m\mathcal U_W^\dagger=U^\dagger_{mn}\psi_n$, and
+  \texttt{EqHGM} hold exactly, on the whole space, for a link whose two ends
+  are distinct; with Jordan--Wigner fermions the strings commute with
+  $\mathcal U_W$.
+\item The links of each of the four sets $eh,ev,oh,ov$ start at distinct
+  vertices, and no link of a set ends where a link of the same set starts
+  (lines 660--665): the parity of the target is the opposite of that of the
+  source. So the $\mathcal U_W$ of a set commute with each other and with the
+  tunnelling and gauge--matter terms of the other links of the set, and
+  $\mathcal U^{eh}_W\mathcal U^{eh}_t\mathcal U^{eh\dagger}_W=W_{eh}$
+  (line 683) holds exactly, without Trotter error. The restrictions of
+  line 660 are the two conditions of this statement.
+\item The stator variant (lines 688--697) holds exactly:
+  $\widetilde{\mathcal U}_WS=S\mathcal U_W$ for the group-element stator,
+  and the sequence returns the control to $|\widetilde{in}\rangle$.
+\item The factors of \texttt{EqSeq} are those of the first-order product
+  formula over the eight parts in the order
+  $W_{Bo},W_{Be},W_{eh},W_{ev},W_{oh},W_{ov},W_E,W_M$, the first applied
+  first; the parts of a Kogut--Susskind Hamiltonian add up to it, and the
+  Trotter error of $W(t/n)^n$ is of order $t^2/n$ (lines 446--452).
+\item $V_D$ with $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$ is unitary with
+  $V_DQ=PV_D$, so it is a valid $V_D$ (line 899) for every $N$.
+\item $\log P=\frac{2\pi}{3\sqrt3}(P-P^\dagger)$ for $\mathbb Z_3$
+  (line 903) holds for the principal logarithm, and with it the two forms of
+  $\mathcal U'_i$ at lines 902--906 agree.
 \end{enumerate}
 
 \section{Local corrections}
@@ -143,6 +206,32 @@ line 849.
 \item The final state (line 601) reads
   $\mathcal U^\dagger_{pe}\widetilde V_{Be}\mathcal U^\dagger_{pe}$; the
   rightmost factor is $\mathcal U_{pe}$.
+\item The interaction $\mathcal U_W=e^{iZ_{mn}\psi^\dagger_m\psi_n}$
+  (lines 623--627) is replaced by the controlled gauge transformation
+  $\sum_g|g\rangle\langle g|\otimes\theta_g(\mathbf x)$ of the matter at the
+  start of the link. On the link state $|g\rangle$ the source's operator is
+  $e^{\psi^\dagger\log D(g)\psi}$, the second quantization of $D(g)$, which
+  fixes the Fock vacuum; $\theta_g$ (lines 190--200) multiplies it by
+  $\det D(g^{-1})$ on odd vertices. The two differ by a function of the link
+  alone, which commutes with $H_t$, and both satisfy the relation of
+  lines 635--639, which is all the source uses. The controlled form needs no
+  logarithm and is defined for every matter.
+\item The interaction of the $\mathbb Z_N$ stator,
+  $\mathcal U_i=\sum_mQ_i^m\otimes|\tilde m\rangle\langle\tilde m|$
+  (line 849), which gives $\tilde QS_Q=S_QQ^\dagger$, is
+  $e^{-i\frac N{2\pi}\log Q_i\log\tilde P}$: on
+  $|a\rangle|\tilde m\rangle$ in the eigenbases of $Q$ and $\tilde P$, with
+  $a,m$ the representatives of least absolute value, the exponent is
+  $i\frac N{2\pi}\cdot\frac{2\pi ia}N\cdot\frac{2\pi im}N
+  =-\frac{2\pi iam}N$. The source writes $+i$ in
+  \texttt{Eq:Z3StatorQUqp} and in both displays \texttt{Eq:Z3StatorQUpp}
+  (lines 895--906); with $+i$ the interaction is
+  $\sum_mQ_i^{-m}\otimes|\tilde m\rangle\langle\tilde m|$ and the relation
+  becomes $\tilde QS_Q=S_QQ$. The formalization keeps the sum of line 849.
+\item In the stator variant (line 695) the state $|\psi\rangle$ is missing
+  after $\mathcal U^{eh\dagger}_W$ in the second line, and the four link sets
+  are named after the parity of the vertex from which the links emanate,
+  not of the link (line 663).
 \end{enumerate}
 
 \section{Formal status}
@@ -169,10 +258,30 @@ $W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly.
 \texttt{LGT.Digital.isStatorEigenpair\_pStator} are the $\mathbb Z_N$
 Q-stator and P-stator relations.
 
-Not formalized: arbitrary Hilbert spaces and compact groups; the gauge--matter
-interactions $\mathcal U_W$ and their stator variant (lines 613--697), which
-need the fermionic matter; the logarithmic forms of the $\mathbb Z_3$
-interaction and the explicit Fourier transform $\tilde V_D$; the complete
-sequence \texttt{EqSeq} beyond $W_B$.
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} is lines 635--639,
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_hoppingTerm} is
+\texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
+one link, and \texttt{LGT.GaugeSystem.parallelGaugeMatter\_evolution} the
+parallel step of lines 667--684. \texttt{LGT.Digital.stator\_gaugeMatter\_sequence}
+is lines 688--697. \texttt{LGT.Digital.step\_digitalOrder} is
+\texttt{EqSeq}, \texttt{LGT.Digital.norm\_lie\_digitalOrder\_sub\_exp\_le}
+its Trotter bound, \texttt{LGT.GaugeSystem.KogutSusskind.sum\_partHamiltonian}
+the sum of the parts, and \texttt{LGT.Digital.torus\_gaugeMatter\_evolution}
+realizes each of $W_{eh},W_{ev},W_{oh},W_{ov}$ exactly on the torus.
+\texttt{LGT.Digital.zmodShift\_eq\_zmodFourier} is $Q=V_D^\dagger PV_D$,
+\texttt{LGT.Digital.isStatorEigenpair\_pStator\_zmodFourier} the P-stator
+relation with the explicit $\tilde V_D$,
+\texttt{LGT.Digital.zmodClock\_three\_log} line 903, and
+\texttt{LGT.Digital.exp\_log\_zmodClock\_kronecker} and
+\texttt{LGT.Digital.exp\_zmodClock\_three\_kronecker} record the sign of
+correction 4.
+
+Not formalized: arbitrary Hilbert spaces and compact groups; the
+$\mathbb Z_N$ gauge--matter interaction $e^{\log Q\,\psi^\dagger\psi}$
+(line 852) as an instance of the abstract one, and the $\mathbb Z_3$
+gauge--matter step through the P-stator of the later sections; a single
+statement joining the magnetic step, which lives on matrices, with the
+abstract gauge system, so that $W(\tau)$ is realized for one model as a
+whole.
 
 \end{document}
