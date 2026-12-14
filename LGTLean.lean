@@ -41,6 +41,7 @@ import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FluxTube
+import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
@@ -74,6 +75,7 @@ import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Models.PureGauge.QuantumDoubleGeneral
 import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.TorusVortices

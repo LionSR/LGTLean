@@ -570,8 +570,15 @@ Stage 6:
   `|Hom(π₁(Σ_n), G)/G|` (`finrank_quantumDoubleGroundSpace_surface_eq_card_homConjClass`,
   `Models/PureGauge/QuantumDoubleSurface.lean`): `1` on the sphere, `|G|^{2n}` for abelian `G`
   (`4ⁿ` for `ℤ₂`), `116` for `D₃` in genus two (`Examples/SurfaceQuantumDouble.lean`)
-- [ ] invariance of the degeneracy under refinement of the cellulation in genus `n ≥ 2`; the
-  comparison with TNLean's blocked quantum double
+- [x] the quantum-double degeneracy on every connected lattice with a spanning tree is
+  `|Hom(π₁, G)/G|` for the combinatorial fundamental group presented from the tree
+  (`LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_eq_card_homConjClass`,
+  `Gauge/FundamentalGroup.lean`, `Models/PureGauge/QuantumDoubleGeneral.lean`); the `L × L`
+  torus has `π₁ ≅ ⟨a, b | [a, b]⟩` (`squareTorusFundamentalGroupEquiv`), and subdividing a
+  plaquette by a diagonal leaves `π₁` and the degeneracy unchanged
+  (`LGT.Lattice.FundamentalGroup.diagonalEquiv`)
+- [ ] subdividing a link, and `π₁` of a square cellulation of `Σ_n` for `n ≥ 2`; existence of
+  spanning trees on finite connected lattices; the comparison with TNLean's blocked quantum double
 
 Stage 9:
 
