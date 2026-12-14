@@ -68,6 +68,10 @@ source; they are proved here. See `docs/paper-gaps/qd_torus_scope.tex`.
   `2β (n - m)`.
 * `LGT.GroupElement.le_re_of_physical_inf_eigenspace_ne_bot` — the lower bound
   `2β (n - m)` on the gap of `H_B` on the gauge-invariant subspace, on any lattice.
+* `LGT.GroupElement.vortexEnergy_pos_of_map_ne_one`,
+  `LGT.GroupElement.card_mul_le_magneticEnergy_add_of_map_ne_one`,
+  `LGT.GroupElement.exists_map_ne_one_of_physical_inf_eigenspace_ne_bot` — for a representation
+  that is not faithful, the vortices that cost energy are those with holonomy outside its kernel.
 * `LGT.QuantumDouble.prod_holonomy_squarePlaquette` — on the torus, the product of the plaquette
   holonomies of an abelian configuration is trivial.
 * `LGT.QuantumDouble.card_excited_ne_one` — for an abelian group a configuration on the torus
@@ -155,6 +159,29 @@ theorem vortexEnergy_pos (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hinj :
   mul_pos (by positivity) (sub_pos.2 (lt_of_le_of_ne (re_trace_le_card hD h) fun he ↦
     hh (eq_one_of_re_trace_eq_card hD ((injective_iff_trace_eq_card hD).1 hinj) he)))
 
+/-- A vortex whose holonomy lies in the kernel of the representation costs nothing. -/
+theorem vortexEnergy_of_map_eq_one {h : G} (hh : D h = 1) : vortexEnergy D β h = 0 := by
+  simp [vortexEnergy, hh]
+
+/-- The vortex energy depends only on the image of the holonomy under the representation. -/
+theorem vortexEnergy_eq_of_map_eq {h h' : G} (hh : D h = D h') :
+    vortexEnergy D β h = vortexEnergy D β h' := by
+  rw [vortexEnergy, vortexEnergy, hh]
+
+/-- A vortex whose holonomy lies outside the kernel of the representation costs at least
+`2β (n - m)`, if `Re χ_D ≤ m` outside the kernel. -/
+theorem le_vortexEnergy_of_map_ne_one (hβ : 0 ≤ β) {m : ℝ}
+    (hm : ∀ h, D h ≠ 1 → (D h).trace.re ≤ m) {h : G} (hh : D h ≠ 1) :
+    2 * β * (Fintype.card n - m) ≤ vortexEnergy D β h :=
+  mul_le_mul_of_nonneg_left (by linarith [hm h hh]) (by positivity)
+
+/-- For a unitary representation and `β > 0`, a vortex has positive energy exactly when its
+holonomy lies outside the kernel of the representation; no faithfulness is assumed. -/
+theorem vortexEnergy_pos_of_map_ne_one (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hβ : 0 < β)
+    {h : G} (hh : D h ≠ 1) : 0 < vortexEnergy D β h :=
+  mul_pos (by positivity) (sub_pos.2 (lt_of_le_of_ne (re_trace_le_card hD h) fun he ↦
+    hh ((Matrix.re_trace_eq_card_iff_of_mem_unitaryGroup (hD h)).1 he)))
+
 end Vortex
 
 /-! ### The energy of a configuration -/
@@ -229,6 +256,30 @@ theorem card_mul_le_magneticEnergy_add (hβ : 0 ≤ β) {m : ℝ}
   · rw [Nat.cast_one, one_mul]
     exact le_vortexEnergy hβ hm hi
   · rw [not_not.1 hi, Nat.cast_zero, zero_mul, vortexEnergy_one]
+
+/-- **Every plaquette whose holonomy lies outside the kernel of the representation costs at least
+`2β (n - m)`**, if `Re χ_D ≤ m` outside the kernel and `β ≥ 0`. Plaquettes whose holonomy lies
+in the kernel cost nothing. -/
+theorem card_mul_le_magneticEnergy_add_of_map_ne_one (hβ : 0 ≤ β) {m : ℝ}
+    (hm : ∀ h, D h ≠ 1 → (D h).trace.re ≤ m) (g : E → G) [DecidablePred fun i ↦
+      D ((plaq i).2.holonomy g) ≠ 1] :
+    ((Finset.univ.filter fun i ↦ D ((plaq i).2.holonomy g) ≠ 1).card : ℝ) *
+        (2 * β * (Fintype.card n - m)) ≤
+      magneticEnergy plaq D β g + 2 * β * Fintype.card n * Fintype.card P := by
+  rw [magneticEnergy_eq_add_sum_vortexEnergy, neg_add_cancel_comm, Finset.card_filter,
+    Nat.cast_sum, Finset.sum_mul]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  split_ifs with hi
+  · rw [Nat.cast_one, one_mul]
+    exact le_vortexEnergy_of_map_ne_one hβ hm hi
+  · rw [Nat.cast_zero, zero_mul, vortexEnergy_of_map_eq_one (not_not.1 hi)]
+
+/-- A configuration all of whose plaquette holonomies lie in the kernel of the representation has
+the energy `-2βn|P|`. -/
+theorem magneticEnergy_of_forall_map_eq_one {g : E → G}
+    (hg : ∀ i, D ((plaq i).2.holonomy g) = 1) :
+    magneticEnergy plaq D β g = -(2 * β * Fintype.card n * Fintype.card P) := by
+  simp [magneticEnergy_eq_add_sum_vortexEnergy, vortexEnergy_of_map_eq_one (hg _)]
 
 /-- A configuration that is not flat has an energy at least `-2βn|P| + 2β (n - m)`, if
 `Re χ_D ≤ m ≤ n` off the identity and `β ≥ 0`. -/
@@ -360,6 +411,22 @@ theorem le_re_of_physical_inf_eigenspace_ne_bot (hβ : 0 ≤ β) {m : ℝ}
   rw [Complex.ofReal_re]
   refine add_le_magneticEnergy_of_not_isFlat hβ hm hmn fun hg ↦ hne ?_
   rw [magneticEnergy_of_isFlat plaq D β hg]
+
+/-- **A gauge-invariant excitation has a vortex outside the kernel**: if `-2βn|P| + x` with
+`x ≠ 0` is an eigenvalue of the magnetic Hamiltonian on the gauge-invariant subspace, it is the
+energy of a configuration with a plaquette whose holonomy lies outside the kernel of the
+representation. No faithfulness is assumed. -/
+theorem exists_map_ne_one_of_physical_inf_eigenspace_ne_bot {x : ℝ} (hx : x ≠ 0)
+    (hμ : (pureSystem (𝕜 := ℂ) D Λ).physical ⊓
+      Module.End.eigenspace (magneticHamiltonian plaq D β)
+        (-(2 * β * Fintype.card n * Fintype.card P) + x : ℝ) ≠ ⊥) :
+    ∃ g : E → G, (∃ i, D ((plaq i).2.holonomy g) ≠ 1) ∧
+      magneticEnergy plaq D β g = -(2 * β * Fintype.card n * Fintype.card P) + x := by
+  obtain ⟨g, hg⟩ := (physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff plaq D β _).1 hμ
+  have hg' := (Complex.ofReal_injective hg).symm
+  refine ⟨g, not_forall.1 fun h ↦ hx ?_, hg'⟩
+  rw [magneticEnergy_of_forall_map_eq_one h] at hg'
+  linarith
 
 end Spectrum
 

@@ -32,9 +32,14 @@ energy `2β (n - Re χ_D(a))` over `a ≠ 1`. For a unitary representation, `β 
 the gap of `H_B` on the gauge-invariant subspace is therefore the minimum of the energy of a
 single vortex, minimized over the nontrivial commutators, and twice the least vortex energy,
 attained by a pair of vortices `a`, `a⁻¹` on the two sides of one link. The minimum is positive,
-and so the gap, when the representation is faithful and `β > 0`. For a representation that is not
-faithful, vortices with holonomy in its kernel cost nothing, the bound is still true but may be
-zero, and the gap is then a different minimum (see `docs/paper-gaps/qd_torus_scope.tex`).
+and so the gap, when the representation is faithful and `β > 0`.
+
+**A representation that is not faithful.** Vortices with holonomy in the kernel `K` of `D` cost
+nothing. Passing to the image of the configuration in `G / K`, the range of `D`, a configuration
+whose holonomies lie in `K` at every plaquette but one has there a holonomy on which `D` takes the
+value of a commutator. The gap is therefore the minimum of `2β (n - Re χ_D(c))` over the
+commutators `c ∉ K` and twice `2β (n - Re χ_D(a))` over `a ∉ K`; when every commutator lies in
+`K` it is the second alone.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `HB` and `discmag` (lines 585–599) and lines
 600–601 (a plaquette in the class `C` is a localized magnetic vortex of mass proportional to
@@ -61,6 +66,12 @@ gap are not stated in the source; they are proved here. See `docs/paper-gaps/qd_
   gauge-invariant eigenvalue is at least their minimum.
 * `LGT.QuantumDouble.isLeast_physical_gap` — for a faithful representation and `β > 0`, the gap
   is exactly that minimum.
+* `LGT.QuantumDouble.exists_map_holonomy_eq_of_single` — modulo a homomorphism, the holonomy of a
+  single vortex is the image of a commutator.
+* `LGT.QuantumDouble.isLeast_physical_gap_of_map_ne_one` — **the exact gap for any unitary
+  representation**, faithful or not, as a minimum over holonomies outside its kernel.
+* `LGT.QuantumDouble.isLeast_physical_gap_of_commutatorSet_subset_ker` — the exact gap when
+  every commutator lies in the kernel: twice the least vortex outside the kernel.
 -/
 
 open ManyBody
@@ -346,6 +357,150 @@ theorem isLeast_physical_gap (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     linarith
 
 end Gap
+
+/-! ### The gap for a representation that is not faithful -/
+
+section Kernel
+
+variable [NeZero L]
+
+/-- **A single vortex modulo a homomorphism**: if `φ` sends the holonomy of every plaquette other
+than `i` to `1`, it sends the holonomy around `i` to the image of a commutator. This is the torus
+constraint of `LGT.QuantumDouble.holonomy_mem_commutatorSet_of_single` for the image of the
+configuration in the range of `φ`, a quotient of `G`. -/
+theorem exists_map_holonomy_eq_of_single {H : Type*} [Group H] (φ : G →* H)
+    {g : (ZMod L × ZMod L) × Bool → G} (i : ZMod L × ZMod L)
+    (h : ∀ v, v ≠ i → φ ((squarePlaquette v).holonomy g) = 1) :
+    ∃ c ∈ commutatorSet G, φ ((squarePlaquette i).holonomy g) = φ c := by
+  have h' : ∀ v, v ≠ i → (squarePlaquette v).holonomy (φ.rangeRestrict ∘ g) = 1 := fun v hv ↦ by
+    rw [Lattice.Path.holonomy_map]
+    exact Subtype.ext (h v hv)
+  obtain ⟨x, y, hxy⟩ := mem_commutatorSet_iff.1 (holonomy_mem_commutatorSet_of_single i h')
+  obtain ⟨a, rfl⟩ := φ.rangeRestrict_surjective x
+  obtain ⟨b, rfl⟩ := φ.rangeRestrict_surjective y
+  refine ⟨⁅a, b⁆, commutator_mem_commutatorSet a b, ?_⟩
+  rw [Lattice.Path.holonomy_map, ← map_commutatorElement] at hxy
+  exact congrArg Subtype.val hxy.symm
+
+variable {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {β : ℝ}
+
+/-- **A single vortex outside the kernel**: if the holonomy of every plaquette other than `i`
+lies in the kernel of `D`, then `D` takes on the holonomy around `i` the value it takes on a
+commutator. -/
+theorem exists_map_holonomy_eq_of_single_ker {g : (ZMod L × ZMod L) × Bool → G}
+    (i : ZMod L × ZMod L) (h : ∀ v, v ≠ i → D ((squarePlaquette v).holonomy g) = 1) :
+    ∃ c ∈ commutatorSet G, D ((squarePlaquette i).holonomy g) = D c := by
+  obtain ⟨c, hc, he⟩ := exists_map_holonomy_eq_of_single D.toHomUnits i fun v hv ↦
+    Units.ext (h v hv)
+  exact ⟨c, hc, congrArg Units.val he⟩
+
+/-- **A configuration on the torus with a vortex outside the kernel of `D` costs at least the
+least single vortex or twice the least vortex**: if `Re χ_D ≤ m₁` on the commutators outside the
+kernel of `D`, `Re χ_D ≤ m₂ ≤ n` outside the kernel and `β ≥ 0`, its energy is at least
+`-2βn L² + min (2β (n - m₁)) (2 · 2β (n - m₂))`. Vortices in the kernel cost nothing; if only one
+plaquette has its holonomy outside the kernel, `D` takes there the value of a commutator
+(`LGT.QuantumDouble.exists_map_holonomy_eq_of_single_ker`). No faithfulness is assumed. -/
+theorem add_min_le_magneticEnergy_of_map_ne_one (hβ : 0 ≤ β) {m₁ m₂ : ℝ}
+    (hm₁ : ∀ h ∈ commutatorSet G, D h ≠ 1 → (D h).trace.re ≤ m₁)
+    (hm₂ : ∀ h, D h ≠ 1 → (D h).trace.re ≤ m₂) (hmn : m₂ ≤ Fintype.card n)
+    {g : (ZMod L × ZMod L) × Bool → G} (hg : ∃ v, D ((squarePlaquette v).holonomy g) ≠ 1) :
+    -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
+        min (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂))) ≤
+      magneticEnergy (squareTorusPlaquettes L) D β g := by
+  classical
+  by_cases hs : ∃ i, ∀ v, v ≠ i → D ((squarePlaquette v).holonomy g) = 1
+  · obtain ⟨i, hi⟩ := hs
+    rw [magneticEnergy_eq_add_sum_vortexEnergy, Fintype.sum_eq_single i fun v hv ↦
+      vortexEnergy_of_map_eq_one (hi v hv)]
+    have hi1 : D ((squarePlaquette i).holonomy g) ≠ 1 := by
+      obtain ⟨v, hv⟩ := hg
+      by_cases hvi : v = i
+      · exact hvi ▸ hv
+      · exact absurd (hi v hvi) hv
+    obtain ⟨c, hc, hce⟩ := exists_map_holonomy_eq_of_single_ker i hi
+    have hle := hm₁ c hc (hce ▸ hi1)
+    have : 2 * β * (Fintype.card n - m₁) ≤ vortexEnergy D β ((squarePlaquette i).holonomy g) := by
+      rw [vortexEnergy_eq_of_map_eq hce]
+      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    have := min_le_left (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
+    change _ ≤ _ + vortexEnergy D β ((squarePlaquette i).holonomy g)
+    linarith
+  · simp only [not_exists, not_forall] at hs
+    have h := card_mul_le_magneticEnergy_add_of_map_ne_one
+      (plaq := squareTorusPlaquettes L) hβ hm₂ g
+    have h' : ((Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card : ℝ) *
+        (2 * β * (Fintype.card n - m₂)) ≤ magneticEnergy (squareTorusPlaquettes L) D β g +
+          2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L) := h
+    obtain ⟨i, hi⟩ := hg
+    obtain ⟨j, hji, hj⟩ := hs i
+    have hc : (2 : ℝ) ≤
+        (Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card := by
+      have : 1 < (Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card :=
+        Finset.one_lt_card.2 ⟨j, by simpa using hj, i, by simpa using hi, hji⟩
+      exact_mod_cast this
+    have h0 : 0 ≤ 2 * β * (Fintype.card n - m₂) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
+    have := min_le_right (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
+    nlinarith
+
+variable [Finite G]
+
+/-- **The exact gap for a representation that is not faithful**, for a unitary representation,
+`β > 0` and `L ≥ 2`, with kernel `K`. Let `c` maximize `Re χ_D` on the commutators outside `K`
+and `a` maximize it outside `K`. Then the least `x ≠ 0` such that `-2βn L² + x` is an eigenvalue
+on the gauge-invariant subspace is `min (2β (n - Re χ_D(c))) (2 · 2β (n - Re χ_D(a)))`: a single
+vortex of holonomy `c`, or a pair of vortices `a`, `a⁻¹`. Vortices with holonomy in `K` cost
+nothing. For a faithful representation this is `LGT.QuantumDouble.isLeast_physical_gap`; when
+every commutator lies in `K` it is
+`LGT.QuantumDouble.isLeast_physical_gap_of_commutatorSet_subset_ker`. Not stated in
+arXiv:1409.3085v2; see `docs/paper-gaps/qd_torus_scope.tex`. -/
+theorem isLeast_physical_gap_of_map_ne_one (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hL : 1 < L) (hβ : 0 < β) {a c : G} (hc : c ∈ commutatorSet G) (hc1 : D c ≠ 1)
+    (hcmax : ∀ h ∈ commutatorSet G, D h ≠ 1 → (D h).trace.re ≤ (D c).trace.re) (ha1 : D a ≠ 1)
+    (ha : ∀ h, D h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
+    IsLeast {x : ℝ | x ≠ 0 ∧ (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
+          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) + x : ℝ) ≠ ⊥}
+      (min (vortexEnergy D β c) (2 * vortexEnergy D β a)) := by
+  have hpc := vortexEnergy_pos_of_map_ne_one hD hβ hc1
+  have hpa := vortexEnergy_pos_of_map_ne_one hD hβ ha1
+  refine ⟨?_, fun x ⟨hx, hμ⟩ ↦ ?_⟩
+  · rcases min_choice (vortexEnergy D β c) (2 * vortexEnergy D β a) with h | h <;> rw [h]
+    · exact ⟨hpc.ne', physical_inf_eigenspace_single_ne_bot β hc⟩
+    · exact ⟨by positivity, physical_inf_eigenspace_vortexPair_ne_bot hL β hD a⟩
+  · obtain ⟨g, hg, he⟩ := exists_map_ne_one_of_physical_inf_eigenspace_ne_bot hx hμ
+    have := add_min_le_magneticEnergy_of_map_ne_one hβ.le hcmax ha (re_trace_le_card hD a) hg
+    rw [he] at this
+    change _ + min (vortexEnergy D β c) (2 * vortexEnergy D β a) ≤ _ at this
+    linarith
+
+/-- **The exact gap when every commutator lies in the kernel**, for a unitary representation,
+`β > 0` and `L ≥ 2`: if `D` is trivial on the commutators of `G` (for instance if `G` or the image
+of `D` is abelian) and `a` maximizes `Re χ_D` outside the kernel, the least `x ≠ 0` such that
+`-2βn L² + x` is an eigenvalue on the gauge-invariant subspace is `2 · 2β (n - Re χ_D(a))`, a
+pair of vortices `a`, `a⁻¹`: no single vortex costs energy. Not stated in arXiv:1409.3085v2; see
+`docs/paper-gaps/qd_torus_scope.tex`. -/
+theorem isLeast_physical_gap_of_commutatorSet_subset_ker
+    (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hL : 1 < L) (hβ : 0 < β)
+    (hK : ∀ h ∈ commutatorSet G, D h = 1) {a : G} (ha1 : D a ≠ 1)
+    (ha : ∀ h, D h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
+    IsLeast {x : ℝ | x ≠ 0 ∧ (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
+          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) + x : ℝ) ≠ ⊥}
+      (2 * vortexEnergy D β a) := by
+  have hpa := vortexEnergy_pos_of_map_ne_one hD hβ ha1
+  refine ⟨⟨by positivity, physical_inf_eigenspace_vortexPair_ne_bot hL β hD a⟩,
+    fun x ⟨hx, hμ⟩ ↦ ?_⟩
+  obtain ⟨g, hg, he⟩ := exists_map_ne_one_of_physical_inf_eigenspace_ne_bot hx hμ
+  have := add_min_le_magneticEnergy_of_map_ne_one (m₁ := 2 * (D a).trace.re - Fintype.card n)
+    hβ.le (fun h hh hh1 ↦ absurd (hK h hh) hh1) ha (re_trace_le_card hD a) hg
+  rw [he] at this
+  have hmin : min (2 * β * (Fintype.card n - (2 * (D a).trace.re - Fintype.card n)))
+      (2 * (2 * β * (Fintype.card n - (D a).trace.re))) = 2 * vortexEnergy D β a := by
+    rw [show 2 * β * (Fintype.card n - (2 * (D a).trace.re - Fintype.card n)) =
+      2 * (2 * β * (Fintype.card n - (D a).trace.re)) by ring, min_self, vortexEnergy]
+  linarith
+
+end Kernel
 
 end QuantumDouble
 

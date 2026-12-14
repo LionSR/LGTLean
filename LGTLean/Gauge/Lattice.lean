@@ -34,6 +34,7 @@ the model.
 * `LGT.Lattice.Path.holonomy_append`, `LGT.Lattice.Path.holonomy_reverse` — the holonomy of a
   concatenation is the product of the holonomies, and that of the reversed path is the inverse.
 * `LGT.Lattice.Path.holonomy_one` — the holonomy in the trivial configuration is trivial.
+* `LGT.Lattice.Path.holonomy_map` — holonomies commute with group homomorphisms.
 * `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
 -/
 
@@ -159,6 +160,14 @@ theorem holonomy_one : ∀ {x y : V} (q : Λ.Path x y), q.holonomy (1 : E → G)
   | _, _, nil _ => rfl
   | _, _, forward _ q => by simp [holonomy, holonomy_one q]
   | _, _, backward _ q => by simp [holonomy, holonomy_one q]
+
+/-- The holonomy of the image of a configuration under a group homomorphism is the image of the
+holonomy. -/
+theorem holonomy_map {H : Type*} [Group H] (φ : G →* H) (g : E → G) :
+    ∀ {x y : V} (q : Λ.Path x y), q.holonomy (φ ∘ g) = φ (q.holonomy g)
+  | _, _, nil _ => by simp [holonomy]
+  | _, _, forward _ q => by simp [holonomy, holonomy_map φ g q]
+  | _, _, backward _ q => by simp [holonomy, holonomy_map φ g q]
 
 end Holonomy
 
