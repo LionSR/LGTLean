@@ -8,7 +8,7 @@
 
 \title{The Quantum Double Limit of a Finite Gauge Group: Scope}
 \author{}
-\date{2026-12-11}
+\date{2026-12-14}
 
 \begin{document}
 \maketitle
@@ -104,17 +104,43 @@ simultaneous conjugation.
   gauge-invariant eigenvalue is at least the smaller of the two. For a faithful
   $j$ and $\beta>0$ this minimum is positive and is exactly the gap. These
   statements on the torus are not in the source.
-  Open: the exact gap for a representation that is not faithful. Vortices whose
-  holonomy lies in the kernel $K$ of $j$ cost nothing, so the bound above may
-  be zero; the gap is then a minimum over holonomies outside $K$, where a
-  single costly vortex may have as holonomy any product $ck$ of a commutator
-  $c$ and an element $k\in K$, accompanied by vortices in $K$. Passing to the
-  faithful representation of $G/K$ would settle it.
+  For a representation $j$ that is not faithful, with kernel $K$, vortices
+  whose holonomy lies in $K$ cost nothing, and a configuration has an energy
+  above $-2\beta\dim j\,L^2$ exactly when some plaquette holonomy lies outside
+  $K$. If only one does, the image of the configuration in $G/K$ is a single
+  vortex, so $j$ takes on that holonomy the value it takes on a commutator of
+  $G$ (a commutator of $G/K$ lifts to one of $G$); otherwise at least two
+  plaquettes cost energy. Hence, for a unitary $j$, $\beta>0$ and $L\ge2$, with
+  $c$ maximizing $\operatorname{Re}\chi_j$ on the commutators outside $K$ and
+  $a$ maximizing it outside $K$, the gap on the gauge-invariant subspace is
+  exactly $\min\bigl(2\beta(\dim j-\operatorname{Re}\chi_j(c)),\,
+  2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))\bigr)$; when every
+  commutator lies in $K$ (for instance when the image of $j$ is abelian) it is
+  $2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))$. When $j$ is trivial there
+  is no excitation and no gap. These statements are not in the source either.
 \item The dimension of the ground space is computed on the $L\times L$ square
-  torus only, for every $L\ge1$: it is the number of commuting pairs in $G$ up
+  torus, for every $L\ge1$: it is the number of commuting pairs in $G$ up
   to simultaneous conjugation, $|G|^2$ for an abelian group (four for
-  $\mathbb{Z}_2$) and eight for $D_3$. Surfaces of higher genus and other
-  lattices are not treated.
+  $\mathbb{Z}_2$) and eight for $D_3$.
+\item On the closed orientable surface $\Sigma_n$ of genus $n$ the dimension is
+  computed for the minimal cellulation only: the $4n$-gon with its sides
+  identified in the pattern $a_1b_1a_1^{-1}b_1^{-1}\cdots a_nb_na_n^{-1}
+  b_n^{-1}$, with one vertex, $2n$ links and one plaquette. A configuration is a
+  $2n$-tuple of elements of $G$, it is flat when $\prod_i[a_i,b_i]=1$, and a
+  gauge transformation conjugates it. The dimension is the number of such
+  tuples up to simultaneous conjugation, which is
+  $|\operatorname{Hom}(\pi_1(\Sigma_n),G)/G|$ for the standard presentation
+  $\pi_1(\Sigma_n)=\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$:
+  one for the sphere, $|G|^{2n}$ for an abelian group ($4^n$ for
+  $\mathbb{Z}_2$, the toric code) and $116$ for $D_3$ in genus two (with $486$
+  homomorphisms). In genus one the one-vertex torus and the $L\times L$ square
+  torus give the same number. Open: invariance of the dimension under
+  refinement of the cellulation in genus $n\ge2$, and in particular the
+  dimension on a cellulation of $\Sigma_n$ by squares. The general reduction
+  is the gauge fixing along a spanning tree of
+  \texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff}, followed by the
+  elimination of the plaquette relations of a cellulation with more than one
+  face, which is not formalized.
 \end{enumerate}
 
 \section{Formal status}
@@ -151,9 +177,31 @@ and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
 \texttt{LGT.QuantumDouble.holonomy\_mem\_commutatorSet\_of\_single},
 \texttt{LGT.QuantumDouble.exists\_single\_iff\_mem\_commutatorSet},
 \texttt{LGT.QuantumDouble.add\_min\_le\_magneticEnergy},
-\texttt{LGT.QuantumDouble.physical\_gap} and
-\texttt{LGT.QuantumDouble.isLeast\_physical\_gap} (in
-\texttt{LGTLean/Models/PureGauge/TorusVortices.lean});
+\texttt{LGT.QuantumDouble.physical\_gap},
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap},
+\texttt{LGT.QuantumDouble.exists\_map\_holonomy\_eq\_of\_single},
+\texttt{LGT.QuantumDouble.add\_min\_le\_magneticEnergy\_of\_map\_ne\_one},
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap\_of\_map\_ne\_one} and
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap\_of\_commutatorSet\_subset\_ker}
+(in \texttt{LGTLean/Models/PureGauge/TorusVortices.lean});
+\texttt{LGT.GroupElement.vortexEnergy\_pos\_of\_map\_ne\_one},
+\texttt{LGT.GroupElement.card\_mul\_le\_magneticEnergy\_add\_of\_map\_ne\_one} and
+\texttt{LGT.GroupElement.exists\_map\_ne\_one\_of\_physical\_inf\_eigenspace\_ne\_bot}
+(in \texttt{LGTLean/Models/PureGauge/MagneticSpectrum.lean});
+\texttt{LGT.surfacePolygon} and \texttt{LGT.holonomy\_surfacePlaquette} (in
+\texttt{LGTLean/Gauge/Lattices/SurfacePolygon.lean});
+\texttt{LGT.QuantumDouble.surfaceFlatOrbitEquiv},
+\texttt{LGT.QuantumDouble.surfaceRepClassEquivHomConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_eq\_card\_homConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_zero},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_one},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_of\_comm} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_units\_int} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDoubleSurface.lean});
+\texttt{LGT.D3.card\_hom\_surfaceGroup\_two} and
+\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace\_surface\_two} (in
+\texttt{LGTLean/Examples/SurfaceQuantumDouble.lean});
 \texttt{LGT.QuantumDouble.flatOrbitEquiv},
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
 \texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
@@ -165,11 +213,12 @@ and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
 \texttt{LGT.Z2.toricCodeGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
 (in \texttt{LGTLean/Examples/Z2Square/QuantumDouble.lean}). The plaquettes of the
 square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
-\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of item~4: for a
-surface of genus $h$ the gauge orbits of flat configurations are the
-homomorphisms from the fundamental group to $G$ up to conjugation; the gauge
-fixing along a spanning tree of
-\texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff} reduces this to the
-holonomies of the non-tree links and the plaquette relations among them.
+\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of item~5: a
+proof that the dimension does not depend on the cellulation of $\Sigma_n$, for
+instance by showing that a subdivision of a face or of a link and its inverse
+induce a bijection of gauge orbits of flat configurations, or by identifying the
+gauge orbits on every connected cellulation with
+$\operatorname{Hom}(\pi_1,G)/G$ through the spanning-tree gauge fixing of
+\texttt{LGT.GroupElement.exists\_gaugeAct\_eq\_iff}.
 
 \end{document}
