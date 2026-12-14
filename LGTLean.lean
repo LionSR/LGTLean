@@ -84,6 +84,7 @@ import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.RepBasisLattice.FermionElimination
+import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
@@ -113,6 +114,7 @@ import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
+import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
@@ -166,6 +168,8 @@ import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.TorusOrder
 import LGTLean.Reduction.FermionElimination.Vertex
+import LGTLean.Reduction.FermionElimination.Z2Equivalence
+import LGTLean.Reduction.FermionElimination.Z2Loops
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic

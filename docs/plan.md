@@ -749,9 +749,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `H'W = WH`, on the even-parity sector only (the library's links have two ends); links in the
   representation basis for any group with a central `z` acting as `−1`, with `P = ε_J` by Schur,
   including `U(N)` and `SU(2N)` (`Models/RepBasisLattice/FermionElimination.lean`)
-- [ ] the isometry of `W`, the loop basis of the auxiliary space, the periodic-boundary sectors
-  and the transformed `Gauss3` law; the odd-parity sector; fermion sites with `N ≥ 3` colours;
-  bulk meson closed forms on the torus
+- [x] section 4 of 1805.05347 at the operator level: `W = Σ_s Θ_(1,s)(1⊗ω)` is an isometry (up
+  to normalization) on the even sector of a closed lattice and on the whole space when there is
+  an outside vertex where the `ℤ₂` Gauss law is not imposed (`isometry_z2Average`,
+  `isometry_z2Average_singleton`); it compresses the enlarged Hamiltonian to the original one
+  and maps onto the enlarged physical space, the dual law imposed on every closed path
+  (`Reduction/FermionElimination/Z2Equivalence.lean`, `Z2Loops.lean`); fermion sites of `N`
+  colours as the Fock space `Λ(ℂⁿ)` (`Realization/FermionFock.lean`), with `U(N)` directly and
+  any group, `SU(2N+1)` included, through the auxiliary field
+  (`Models/RepBasisLattice/FockFermion.lean`)
+- [ ] the transformed `Gauss3` law `YYZZXX = −1` (lines 407–411); the loop basis and the other
+  topological sectors on the torus; `G`-invariance of the range of `W`; the explicit lattice with
+  an outside vertex; bulk meson closed forms on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
