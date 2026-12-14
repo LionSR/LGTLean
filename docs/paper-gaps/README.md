@@ -125,6 +125,10 @@ Notes:
   commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
   interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 849 is `e^{-i (N/2π) log Q log P̃}`,
   where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 895–906) write `+i`.
+  In appendix B three of the four twist exponents are misprinted (the
+  correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
+  on the torus the flat potential is gauged away only when
+  `e^{iLθ} = e^{iLθ'} = 1`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
