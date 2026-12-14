@@ -586,8 +586,17 @@ Stage 6:
   `π₁` does not depend on the tree (`LGT.Lattice.FundamentalGroup.treeEquiv`), and subdividing a
   link leaves `π₁` and the degeneracy unchanged (`FundamentalGroup.subdivideEquiv`,
   `Gauge/LinkSubdivision.lean`)
+- [x] TNLean's blocked quantum double (four spins per site, arXiv:1001.3807v3 Eq. (7.10)) read as
+  the pure gauge theory of any finite group on the medial lattice of the `w × h` torus
+  (`w, h ≥ 3`): colour changes are gauge transformations, bond averages the vertex terms, site
+  and hole projectors the flatness projectors, so the Hamiltonians agree
+  (`LGT.QuantumDouble.conj_quantumDoubleKHamiltonian`) and TNLean's kernel is
+  `quantumDoubleGroundSpace` (`LGT.QuantumDouble.map_ker_quantumDoubleKHamiltonian`), spanned by
+  TNLean's torus closures; its dimension agrees with the square-torus count
+  (`finrank_quantumDoubleGroundSpace_blockedTorus_eq_squareTorus`,
+  `Examples/PEPS/QuantumDoubleBlockedTorus.lean`)
 - [ ] an explicit sequence of moves from a square cellulation of `Σ_n`, `n ≥ 2`, to the
-  `4n`-gon; the comparison with TNLean's blocked quantum double
+  `4n`-gon; `Lattice.Path.cast` in `Gauge/Lattice.lean` in place of the two private copies
 
 Stage 9:
 
