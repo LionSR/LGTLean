@@ -637,8 +637,17 @@ Stage 9:
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
   (`LGT.GroupElement.matrixSystem`, `Realization/GroupElementMatrix.lean`), and the magnetic term
   carries both orientations, `λ(Tr U_□ + Tr U_□†)` with one control
-- [ ] the cancellation of the `V_{W'}` phases (appendix B); that the hop-back term is the adjoint
-  of the forward hop, Hermiticity of the parts and the bound with `M = 1`; matter in
+- [x] the hop back is the adjoint of the hop forward on the configuration matrices; the parts and
+  the Hamiltonian are Hermitian for real `λ_E`, `M` and Hermitian `Π`; the Trotter bound
+  `EqSuzuki1` with factor one, `t²/(2n) Σ‖[H_j, H_k]‖`
+  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq`,
+  `Reduction/Digital/Hermitian.lean`, `Realization/GroupElementMatrixAdjoint.lean`)
+- [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
+  give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
+  `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
+  twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
+  `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
+- [ ] appendix B on the model (the charge relations of its hops, `V = Π_x u_x^{n_x}`); matter in
   representations of dimension greater than one
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's

@@ -119,6 +119,7 @@ import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementMatrix
+import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
@@ -140,7 +141,9 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
+import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.Magnetic
+import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
