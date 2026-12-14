@@ -7,9 +7,9 @@
 \input{command}
 
 \title{Blocks of the Gauge-Field and Matter Tensors: Equivalence, Contragredients, the Blocks
-of a Canonical Form and the Wigner--Eckart Theorem}
+of a Canonical Form, the Wigner--Eckart Theorem and Normal Components}
 \author{}
-\date{2026-12-11}
+\date{2026-12-14}
 
 \begin{document}
 \maketitle
@@ -173,13 +173,24 @@ block of $TU^{-1}$. Choices and differences from the source:
   Proposition \texttt{prop:ElemBBlock} above.
 \end{itemize}
 
-\paragraph{Open.} The existence of the decomposition $U$ (complete
-reducibility of $X^\vee\otimes Y$ for finite or compact $G$), which the
-source takes from the literature, is not formalized; the theorem holds for
-every decomposition supplied. Also open is the dimension count
-$\dim\operatorname{Hom}_G(X^\vee\otimes Y,\Theta)=|\mathfrak J_0|$, i.e.\
-uniqueness of the $\alpha_J$, which needs linear independence of the rows of
-$U$ (true, as $U$ is invertible) and is not stated.
+\paragraph{Existence of the decomposition for a finite group.} For a finite
+group the decomposition $U$ exists (complete reducibility, Maschke's
+theorem): for a representation $\rho$ of $G$ by complex matrices and any
+family $\Theta$ there is an invertible $U$ with
+$U\rho(g)U^{-1}=(\bigoplus_{J<k_0}\Theta(g))\oplus(\bigoplus_{J<k_1}D^J(g))$,
+each $D^J$ irreducible, of positive dimension and not equivalent to $\Theta$.
+The blocks equivalent to $\Theta$ are conjugated to $\Theta$ itself, which is
+the convention \texttt{rem:uniqueCoice}. For projective representations $X$
+and $Y$ with the same multiplier, $X^\vee\otimes Y$ is a linear
+representation, so Proposition \texttt{lem:WigEckClassA} holds for a finite
+group without the decomposition among its hypotheses. The constants
+$\alpha_J$ are unique when $d>0$ (pair the row $M$ of $T$ with the column
+$(M,J)$ of $U^{-1}$), so the solutions of \texttt{eq:AGroupTrans} form a space
+of dimension $k_0$, the multiplicity of $D^{J_0}$ in $X^\vee\otimes Y$.
+
+\paragraph{Scope restriction.} The source allows finite or compact Lie groups
+(line 446). Complete reducibility is formalized for finite groups only; for a
+compact group the decomposition remains a hypothesis.
 
 \section{Proposition \texttt{prop:RXLYconnectionNormal}}
 
@@ -224,19 +235,53 @@ projective representations of $G\times G$ and the description of their
 irreducible representations as tensor products (quoted from the literature
 at lines 1947--1949); neither is formalized.
 
+\section{Propositions \texttt{prop:RedToNormal} and \texttt{prop:EveryNormCompInv}}
+
+Proposition \texttt{prop:EveryNormCompInv} (line 1168, proof at lines
+2281--2313): if a local operator $O$ on a fixed number of adjacent sites fixes
+$\psi^N=\sum_\chi\mu_\chi^N\psi^N_{A_\chi B_\chi}$ for every $N$, it fixes
+every component. The source invokes \texttt{lem:BAAAA\_CFequ}, which is stated
+for one site, for an operator on several sites. The formal proof runs the
+separation argument of that lemma with the $k$ sites of $O$ as the marked slot:
+for every normal component $B_j$ and every word $v$ of length $k$,
+$\sum_{v'}O_{vv'}B_j^{v'}=B_j^v$, and hence $O$ fixes $\psi^N_{B_j}$ for every
+$N$. It is stated for an arbitrary physical alphabet, so for the chain of
+matter and gauge sites with letters $A_\chi^iB_\chi^j$; normality of
+$B_\chi A_\chi$ is not used. The canonical form is TNLean's left-canonical
+presentation, the scope restriction of
+\texttt{kmzc17\_gauge\_symmetry\_normal.tex}.
+
+Proposition \texttt{prop:RedToNormal} (line 1161, proof at lines 2229--2269)
+is not formalized. For one tensor, the decomposition of the blocked tensor
+$AB$ into normal components is TNLean's canonical form after blocking; the
+factorization of the components as $A_\chi B_\chi$ with $B_\chi A_\chi$ normal
+is not. The lemma in its proof (lines 2262--2268) is formalized as the
+equality of the spectral radii of $E_{AB}=E_A\circ E_B$ and
+$E_{BA}=E_B\circ E_A$, from the equality of their nonzero eigenvalues.
+
+\paragraph{Local fix (nonzero spectrum).} The lemma states that $E_{AB}$ and
+$E_{BA}$ have the same spectrum. The proof maps an eigenvector $X$ of $E_{AB}$
+to $E_B(X)$, which may vanish when the eigenvalue is $0$. The two maps act on
+spaces of dimensions $D_1^2$ and $D_2^2$, so for $D_1\neq D_2$ the eigenvalue
+$0$ occurs for at least one of them and need not occur for the other. The
+nonzero spectra agree, and so do the spectral radii, which is what the
+source uses.
+
 \section{Elimination plan}
 
 Proposition \texttt{prop:BstructGeneral} for a canonical form is formalized
 up to the presentation restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
-restriction here as well. Proposition \texttt{prop:HBsturct} is to be stated
-for $\mathcal H$, after a formalization of the irreducible projective
-representations of $G\times G$.
-Proposition \texttt{lem:WigEckClassA} is formalized for every supplied
-decomposition of $X^\vee\otimes Y$; its existence is to follow from complete
-reducibility of representations of finite (Maschke) or compact groups.
-Proposition \texttt{prop:RXLYconnectionNormal} is formalized with the
-source's hypotheses.
+restriction here as well; the same holds for Proposition
+\texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is to be
+stated for $\mathcal H$, after a formalization of the irreducible projective
+representations of $G\times G$ and of complete reducibility for projective
+representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
+supplied decomposition of $X^\vee\otimes Y$, and without one for finite groups;
+the compact case needs complete reducibility of continuous representations of
+compact groups. Proposition \texttt{prop:RedToNormal} needs the reduction of
+two alternating tensors to normal components. Proposition
+\texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
 
 \section{Lean declarations}
 
@@ -281,5 +326,24 @@ In \texttt{LGTLean/States/MatterGaugeTensorBlockStructure.lean}:
 \texttt{LGT.MPS.exists\_sector\_contragredient\_equiv}\textsubscript{2} and
 \texttt{LGT.MPS.exists\_sector\_equiv}\textsubscript{2} (items 1--3 of
 Proposition \texttt{prop:RXLYconnectionNormal}).
+
+In \texttt{LGTLean/States/CompleteReducibility.lean}:
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul} (complete reducibility for a
+finite group), \texttt{Matrix.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
+coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
+(the linear representation $X^\vee\otimes Y$),
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff},
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary} and
+\texttt{LGT.MPS.exists\_finrank\_elementaryABlock} (Proposition
+\texttt{lem:WigEckClassA} for a finite group).
+
+In \texttt{LGTLean/States/NormalComponents.lean}:
+\texttt{LinearMap.hasEigenvalue\_comp\_comm},
+\texttt{LinearMap.spectralRadius\_comp\_comm} and
+\texttt{Matrix.spectralRadius\_rectangularKrausMap\_mul\_comm} (the lemma in
+the proof of Proposition \texttt{prop:RedToNormal});
+\texttt{LGT.MPS.basis\_sum\_smul\_evalWord\_eq\_of\_local\_invariant} and
+\texttt{LGT.MPS.basis\_mpv\_eq\_of\_local\_invariant} (Proposition
+\texttt{prop:EveryNormCompInv}).
 
 \end{document}
