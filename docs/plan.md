@@ -582,8 +582,12 @@ Stage 6:
   torus has `π₁ ≅ ⟨a, b | [a, b]⟩` (`squareTorusFundamentalGroupEquiv`), and subdividing a
   plaquette by a diagonal leaves `π₁` and the degeneracy unchanged
   (`LGT.Lattice.FundamentalGroup.diagonalEquiv`)
-- [ ] subdividing a link, and `π₁` of a square cellulation of `Σ_n` for `n ≥ 2`; existence of
-  spanning trees on finite connected lattices; the comparison with TNLean's blocked quantum double
+- [x] from connectivity alone: spanning trees exist (breadth-first, `Gauge/SpanningTree.lean`),
+  `π₁` does not depend on the tree (`LGT.Lattice.FundamentalGroup.treeEquiv`), and subdividing a
+  link leaves `π₁` and the degeneracy unchanged (`FundamentalGroup.subdivideEquiv`,
+  `Gauge/LinkSubdivision.lean`)
+- [ ] an explicit sequence of moves from a square cellulation of `Σ_n`, `n ≥ 2`, to the
+  `4n`-gon; the comparison with TNLean's blocked quantum double
 
 Stage 9:
 

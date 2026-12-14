@@ -49,11 +49,13 @@ import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusLinks
-import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
+import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
+import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.PathSteps
+import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
