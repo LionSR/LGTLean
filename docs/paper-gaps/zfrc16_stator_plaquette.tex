@@ -135,8 +135,24 @@ every $N$, for an operator $Q$ of the system (the link and the matter
 together) with $Q^N=1$, and with the matter entering only through operators
 commuting with $Q$; the source states it for $\mathbb Z_3$. The phases
 $V_{W'}(\theta)$ and the tunnelling $\mathcal U_t$ are arbitrary operators of
-the system commuting with $Q$. That the phases $V_{W'}$ drop out once the
-whole lattice is considered (appendix B) is not formalized.
+the system commuting with $Q$.
+
+Appendix B, the cancellation of the phases $V_{W'}$ over the whole lattice
+(\texttt{LGTLean/Reduction/Digital/PhaseCancellation.lean}), is stated for
+elements of a complete normed algebra: the hops forward $F_k$ and back $B_k$
+of the four link sets and the numbers $N_e,N_o$ of fermions at the even and
+odd vertices enter only through the relations $N_eF_k=F_k(N_e+1)$,
+$N_eB_k=B_k(N_e-1)$ for $k=eh,ev$, the same with $N_o$ for $k=oh,ov$, and
+$[N_e,N_o]=0$. The angles are arbitrary complex numbers $w=-i\theta$,
+$w'=-i\theta'$, and $\theta\ne\theta'$ is allowed, as in the source. That
+the middle phase is global is stated on an eigenvector $Y$ of the total
+number $N=N_e+N_o$ that commutes with the even hops. That the twists can be
+gauged away is stated for an invertible $V$ with $VF_kV^{-1}=\zeta_kF_k$ and
+$VB_kV^{-1}=\zeta_k^{-1}B_k$; the existence of numbers $u_x$ with
+$\zeta_k=u_x/u_y$ on every link from $x$ to $y$ of the set $k$, which gives
+such a $V=\prod_xu_x^{n_x}$, is proved on the $L\times L$ torus. That the
+hops of the model satisfy the relations and that $\prod_xu_x^{n_x}$ is such
+a $V$ on the configuration matrices is not formalized.
 
 The complete step on one model
 (\texttt{LGTLean/Reduction/Digital/FullStep.lean}) takes the observables to
@@ -166,13 +182,20 @@ arbitrary operator of a link commuting with its translations, as in the
 source. The Hermitian conjugates in $H_B$ and $H_{GM}$ are written with the
 conjugate couplings, $\bar\lambda_B$ on the reversed plaquette and
 $\bar\lambda_{GM}\psi^\dagger_yU^\dagger\psi_x$ for the hop back; that the
-first is the matrix adjoint of $\lambda_B\operatorname{Tr}U_\square$ is
-proved, that the second is the matrix adjoint of
-$\lambda_{GM}\psi^\dagger_xU\psi_y$ is not. The Trotter bound is stated with
-the bound $M=\exp(\|z/n\|\sum_k\|H_k\|)$ on the exponentials of the partial
-sums of the parts, which needs no Hermiticity and gives an error of
-order $1/n$ for fixed $z=-it$; the bound $M=1$ of anti-Hermitian exponents
-would need the Hermiticity of the parts.
+first is the matrix adjoint of $\lambda_B\operatorname{Tr}U_\square$ and the
+second the matrix adjoint of $\lambda_{GM}\psi^\dagger_xU\psi_y$ is proved
+(\texttt{LGTLean/Reduction/Digital/Hermitian.lean}). The general Trotter bound
+is stated with the bound $M=\exp(\|z/n\|\sum_k\|H_k\|)$ on the exponentials
+of the partial sums of the parts, which needs no Hermiticity and gives an
+error of order $1/n$ for fixed $z=-it$. The bound with $M=1$,
+\texttt{EqSuzuki1} (lines 1478--1484), is proved for real $t$ when the parts
+are Hermitian, and the parts of the model are Hermitian when $\lambda_E$ and
+$M$ are real and $\Pi$ is Hermitian. The source does not state these
+hypotheses; they are implicit in its Hermitian Hamiltonian, and the
+formalization carries them on the Hermiticity statements and on the bound
+with $M=1$ only. Hermiticity of $\Pi$ enters as
+$\Pi(\delta_{g'})(g)=\overline{\Pi(\delta_g)(g')}$, the entries of $\Pi$ in
+the group-element basis.
 
 \section{Checked claims}
 
@@ -280,6 +303,27 @@ would need the Hermiticity of the parts.
   hypotheses of the complete step hold, and $n$ digital steps of time $t/n$
   converge to $e^{-iHt}$ on $|\psi\rangle|e,\dots,e\rangle$, with an error of
   order $1/n$.
+\item On the configuration matrices $\psi^\dagger_x$ is the adjoint of
+  $\psi_x$ and the parity is self-adjoint, so the hop back
+  $\psi^\dagger_yU^\dagger\psi_x$ is the adjoint of
+  $\psi^\dagger_xU\psi_y$ for a unitary representation, and each of the
+  eight parts $H_{Bo},H_{Be},H_{eh},H_{ev},H_{oh},H_{ov},H_E,H_M$ is
+  Hermitian for real $\lambda_E$ and $M$ and a Hermitian $\Pi$. For
+  Hermitian parts and $z=-it$ with $t$ real the steps are unitary and
+  \texttt{EqSuzuki1} holds with the exponential factor $1$: the error of
+  $n$ steps is at most $\frac{t^2}{2n}\sum_{j<k}\|[H_j,H_k]\|$, the
+  commutators taken in the order of \texttt{EqSeq}.
+\item The manipulation of $W'_{ev}$ (lines 1768--1774) holds:
+  $e^{-i\theta'N}e^{-i\epsilon(F+B)}e^{-i\theta N}
+  =e^{-i(\theta+\theta')N}e^{-i\epsilon(e^{i\theta}F+e^{-i\theta}B)}$ when
+  $NF=F(N+1)$ and $NB=B(N-1)$.
+\item The phase in the middle of $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ is
+  $e^{-i(2\theta+2\theta')N}$ with $N$ the total number of fermions
+  (line 1801), and it is a global phase on a state of fixed $N$ when the
+  hopping conserves $N$ (line 1803).
+\item The lattice curl $\beta$ (lines 1814--1818) of the twists vanishes on
+  every plaquette, even and odd, both for the twists printed at
+  lines 1808--1809 and for the corrected twists of correction 7.
 \end{enumerate}
 
 \section{Local corrections}
@@ -335,6 +379,36 @@ would need the Hermiticity of the parts.
   after $\mathcal U^{eh\dagger}_W$ in the second line, and the four link sets
   are named after the parity of the vertex from which the links emanate,
   not of the link (line 663).
+\item The twists of appendix B (lines 1778--1809). Moving the phases through
+  the steps gives the twists $e^{i\theta}$ on $ev$, $e^{i(2\theta+\theta')}$
+  on $eh$, $e^{-i\theta'}$ on $oh$ and $e^{-i(\theta+2\theta')}$ on $ov$. In
+  $W'_{eh}W'_{ev}$ (line 1780) the phase $e^{-i(2\theta+\theta')N_e}$ passes
+  through the $eh$ hopping before the factor $e^{-i\theta'N_e}$ on the left
+  joins it, so the $eh$ hopping acquires $e^{i(2\theta+\theta')}$, not
+  $e^{i(2\theta+2\theta')}$. On the odd side, $W'_{oh}$ (line 1787) writes the
+  phase $e^{-i(\theta+\theta')N_o}$ on the right of the hopping; moving
+  $e^{-i\theta'N_o}$ to the right multiplies the $oh$ hopping by
+  $e^{-i\theta'}$, not $e^{-i\theta}$, and the $ov$ hopping in
+  $W'_{oh}W'_{ov}$ acquires $e^{-i(\theta+2\theta')}$, not
+  $e^{-i(2\theta+2\theta')}$. The printed and the corrected twists agree only
+  for $\theta=\theta'=0$; for the case $\theta=\theta'$ of the source the
+  corrected twists are $e^{i\theta},e^{3i\theta},e^{-i\theta},e^{-3i\theta}$
+  and the printed ones $e^{i\theta},e^{4i\theta},e^{-i\theta},e^{-4i\theta}$.
+  The middle phase $e^{-i(2\theta+2\theta')N}$ is correct, and both sets of
+  twists have vanishing curl, so the conclusion of the appendix is
+  unaffected. The formalization uses the corrected twists.
+\item ``These phases \dots\ can be gauged away'' (line 1819). A potential of
+  vanishing curl is a gauge transformation $\zeta_k=u_x/u_y$ on a lattice
+  without cycles other than plaquettes, such as an open lattice. On the
+  $L\times L$ torus it is one exactly when its holonomies around the two
+  cycles are trivial. For the corrected twists, two horizontal steps
+  multiply $u$ by $e^{-2i\theta}$ and two vertical steps by
+  $e^{2i\theta'}$, so the holonomies are $e^{-iL\theta}$ and $e^{iL\theta'}$,
+  and the twists are a gauge transformation on the torus exactly when
+  $e^{iL\theta}=e^{iL\theta'}=1$. Otherwise the phases are a flat potential
+  with nontrivial holonomy, which is not removed by a gauge transformation
+  of the fermions on the torus. The source does not specify the boundary;
+  the formalization states the condition.
 \end{enumerate}
 
 \section{Formal status}
@@ -418,11 +492,36 @@ the error bound without hypotheses, and
 \texttt{LGT.FiniteGroupFermion.tendsto\_digitalStep\_pow\_mul\_attachKet}
 the convergence to $e^{-iHt}$.
 
+\texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_matterEmb} and
+\texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_linkEmb} compute the
+adjoints of the embedded operators on the configuration matrices,
+\texttt{LGT.GaugeSystem.star\_fermionHopping} is the adjoint of a hop along a
+path, and \texttt{LGT.Digital.conjTranspose\_fermionHopping\_link} is
+$(\psi^\dagger_xU\psi_y)^\dagger=\psi^\dagger_yU^\dagger\psi_x$.
+\texttt{LGT.FiniteGroupFermion.isHermitian\_parts} and
+\texttt{LGT.FiniteGroupFermion.isHermitian\_fermionicHamiltonian} prove that
+the parts and the Hamiltonian are Hermitian, and
+\texttt{LGT.Digital.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_of\_isHermitian}
+and
+\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
+are \texttt{EqSuzuki1} with the exponential factor $1$.
+
+\texttt{LGT.Digital.exp\_mul\_exp\_twist\_mul\_exp} is the manipulation of
+$W'_{ev}$, \texttt{LGT.Digital.phase\_product} the product
+$W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ with the middle phase,
+\texttt{LGT.Digital.phase\_product\_mul} that the middle phase is global,
+and \texttt{LGT.Digital.phase\_product\_mul\_eq\_conj} that the product acts
+as $VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$ up to the global phase.
+\texttt{LGT.Digital.phaseFactor\_curl} is $\beta=0$, and
+\texttt{LGT.Digital.exists\_phaseGauge\_iff} the holonomy condition of
+correction 8.
+
 Not formalized: arbitrary Hilbert spaces and compact groups; matter in a
 representation of dimension greater than one in the model of the complete
-step; that the hop back $\bar\lambda_{GM}\psi^\dagger_yU^\dagger\psi_x$ is the
-matrix adjoint of the hop forward on the configuration matrices; the
-cancellation of the phases $V_{W'}$ over the lattice (appendix B); the atomic
-implementation (scattering Hamiltonians, timings).
+step; the relations $N_eF_k=F_k(N_e+1)$, $N_eB_k=B_k(N_e-1)$ for the hops
+of the model and the operator $\prod_xu_x^{n_x}$ on the configuration
+matrices, which would make appendix B a statement about the model and not
+only about the relations; the atomic implementation (scattering
+Hamiltonians, timings).
 
 \end{document}

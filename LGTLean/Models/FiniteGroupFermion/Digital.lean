@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.MagneticGroundSpace
-import LGTLean.Realization.GroupElementMatrix
-import LGTLean.Realization.HardCoreFermion
-import LGTLean.Reduction.Digital.FullStep
+import LGTLean.Realization.GroupElementMatrixAdjoint
+import LGTLean.Reduction.Digital.Hermitian
 
 /-!
 # The digital simulation of a finite gauge group with staggered fermions on the torus
@@ -38,9 +37,20 @@ reversed plaquette (`LGT.Digital.conjTranspose_wilsonLoop`), so the magnetic ter
 orientations of a plaquette are `λ_B Tr U_□ + (λ_B Tr U_□)†`
 (`LGT.FiniteGroupFermion.sum_plaquetteCoupling_smul_wilsonLoop`).
 
+On the configuration matrices `ψ†_x` is the adjoint of `ψ_x` and the parity is self-adjoint, so
+the hop back `ψ†_y U† ψ_x` is the adjoint of the hop forward `ψ†_x U ψ_y`
+(`LGT.Digital.conjTranspose_fermionHopping_link`). For real `λ_E` and `M` and a Hermitian electric
+operator `Π`, hypotheses implicit in the source, each of the eight parts is Hermitian
+(`LGT.FiniteGroupFermion.isHermitian_parts`), and so is `H`
+(`LGT.FiniteGroupFermion.isHermitian_fermionicHamiltonian`). The steps are then unitary for real
+times, and the error of `n` steps of time `t/n` is at most `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the
+bound `EqSuzuki1` of the source with the exponential factor `1`
+(`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq`).
+
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the staggered
 fermions (lines 188–205), the group-element basis (lines 220–231), the Hamiltonian (lines
-389–425), the parts and the Trotter formula (lines 430–452), and `EqSeq` (lines 703–709).
+389–425), the parts and the Trotter formula (lines 430–452), `EqSeq` (lines 703–709) and the
+Trotter error `EqSuzuki1` (lines 1478–1484).
 
 **Scope restriction (finite groups, one-dimensional representation, even torus):** the source
 treats compact groups and fermionic spinors in an arbitrary irreducible representation `j`; here
@@ -64,6 +74,10 @@ every vertex, as in the `ℤ₃` example of the source (lines 806–1397). The l
 * `LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le` — the error bound.
 * `LGT.FiniteGroupFermion.tendsto_digitalStep_pow_mul_attachKet` — **the digital simulation
   converges to `e^{-iHt}`**.
+* `LGT.FiniteGroupFermion.isHermitian_parts` — the eight parts are Hermitian.
+* `LGT.FiniteGroupFermion.isHermitian_fermionicHamiltonian` — the Hamiltonian is Hermitian.
+* `LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq` — the Trotter error
+  `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`.
 -/
 
 open Matrix NormedSpace ProductFormula Filter Topology
@@ -293,6 +307,106 @@ theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
     _ = Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2 /
         k := by
       field_simp
+
+
+/-! ### Hermiticity and the Trotter error with `M = 1` -/
+
+section Hermitian
+
+variable (hlamE : star lamE = lamE) (hm : star m = m)
+  (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
+
+omit [LinearOrder (ZMod L × ZMod L)] in
+/-- **The parity is self-adjoint** on the configuration matrices. -/
+theorem isSelfAdjointString : IsSelfAdjointString (torusSystem c hL) fun _ ↦ parity ℂ :=
+  fun v ↦ GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
+    cases o <;> simp
+
+omit [LinearOrder (ZMod L × ZMod L)] in
+/-- **`ψ†_x` is the adjoint of `ψ_x`** on the configuration matrices. -/
+theorem isAdjointMatter : IsAdjointMatter (torusSystem c hL) := fun v _ ↦
+  GroupElement.conjTranspose_matrixSystem_matterEmb _ _ v HardCoreBoson.create_single_apply_eq_star
+
+omit [NeZero L] [LinearOrder (ZMod L × ZMod L)] in
+/-- The two orientations of a plaquette, exchanged. -/
+theorem involutive_reverseOrientation :
+    Function.Involutive fun p : (ZMod L × ZMod L) × Bool ↦ (p.1, !p.2) :=
+  fun p ↦ by simp
+
+include hlamE hm helecH in
+/-- **Every term of the Hamiltonian is sent to its adjoint** by the involution exchanging the two
+directions of every link and the two orientations of every plaquette: the hop back
+`λ̄_GM ψ†_y U† ψ_x` is the adjoint of the hop forward `λ_GM ψ†_x U ψ_y`, the reversed plaquette
+term `λ̄_B Tr U_□̄` the adjoint of `λ_B Tr U_□`, and the electric and mass terms are self-adjoint
+for real `λ_E`, `M` and a Hermitian `Π`. Source: arXiv:1607.08121, lines 389–425. -/
+theorem fermionicTerm_linkHoppingSwap
+    (i : ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
+      (((ZMod L × ZMod L) × Bool) × Bool)) :
+    (model c hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parity ℂ)
+        (KogutSusskind.linkHoppingSwap (fun p ↦ (p.1, !p.2)) i) =
+      star ((model c hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parity ℂ) i) := by
+  have hW : ∀ v, (torusSystem c hL).wilsonLoop (orientedPlaquette (v, true)).2 =
+      star ((torusSystem c hL).wilsonLoop (orientedPlaquette (v, false)).2) := fun v ↦
+    (conjTranspose_wilsonLoop (isGroupElementBasis c hL) (isLinkDiagonal c hL)
+      (charRep_mem_unitaryGroup c) _).symm
+  refine KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ (fun e ↦ ?_)
+    (fun v ↦ ?_) (fun p ↦ ?_) (fun p ↦ ?_) (fun _ ↦ rfl) (fun e ↦ ?_) i
+  · change star ((torusSystem c hL).linkEmb e (lamE • elec)) = _
+    rw [map_smul, star_smul, hlamE]
+    exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH)
+  · change star ((torusSystem c hL).matterEmb v ((m * staggeredSign hL v) • number ℂ)) = _
+    have hs : star (m * staggeredSign hL v) = m * staggeredSign hL v := by
+      rw [star_mul', hm, staggeredSign]
+      split_ifs <;> simp
+    rw [map_smul, star_smul, hs]
+    exact congrArg _ (GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
+      cases o <;> simp)
+  · rcases p with ⟨v, _ | _⟩ <;> simp
+  · rcases p with ⟨v, _ | _⟩
+    · exact hW v
+    · exact (star_star _).symm.trans (congrArg star (hW v)).symm
+  · exact conjTranspose_fermionHopping_link (isGroupElementBasis c hL) (isLinkDiagonal c hL)
+      (charRep_mem_unitaryGroup c) (isSelfAdjointString c hL) (isAdjointMatter c hL) e
+
+include hlamE hm helecH in
+/-- **The eight parts of the Hamiltonian are Hermitian**, for real `λ_E` and `M` and a Hermitian
+electric operator `Π`: each part contains, with every term, its Hermitian conjugate. Source:
+arXiv:1607.08121, lines 389–446. -/
+theorem isHermitian_parts (k : DigitalPart) :
+    (parts c hL elec helec lamE lamB lamGM m k).IsHermitian :=
+  KogutSusskind.isSelfAdjoint_partHamiltonian _ _ _
+    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (fun i ↦ by rcases i with _ | _ | _ | _ <;> rfl)
+    (fermionicTerm_linkHoppingSwap c hL elec helec lamE lamB lamGM m hlamE hm helecH) k
+
+include hlamE hm helecH in
+/-- **The Hamiltonian of the source is Hermitian**, for real `λ_E` and `M` and a Hermitian
+electric operator `Π`, with the Jordan–Wigner fermions of any ordering of the vertices. Source:
+arXiv:1607.08121, lines 389–425. -/
+theorem isHermitian_fermionicHamiltonian :
+    ((model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian
+      (fun _ ↦ parity ℂ)).IsHermitian :=
+  KogutSusskind.isSelfAdjoint_fermionicHamiltonian _ _
+    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (fermionicTerm_linkHoppingSwap c hL elec helec lamE lamB lamGM m hlamE hm helecH)
+
+include hlamE hm helecH in
+/-- **The Trotter error of the digital simulation of the source**: `n` digital time steps of time
+`t/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as `e^{-iHt} ⊗ |e, …, e⟩` up to `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the
+`H_k` the eight Hermitian parts of `H` and the commutators taken in the order of `EqSeq`. This is
+`EqSuzuki1` of the source with the exponential factor equal to `1`, the steps being unitary. Source:
+arXiv:1607.08121, lines 449–452, 703–709 and 1478–1484. -/
+theorem norm_digitalStep_pow_mul_attachKet_sub_le_sq (t : ℝ) {k : ℕ} (hk : 0 < k) :
+    ‖timeStep c hL elec helec lamE lamB lamGM m ((-Complex.I * t) / k) ^ k * controlsKet hL -
+        controlsKet hL * exp ((-Complex.I * t) •
+          (model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian (fun _ ↦ parity ℂ))‖ ≤
+      t ^ 2 / (2 * k) * commSum (parts c hL elec helec lamE lamB lamGM m) digitalOrder :=
+  Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian hL _ _
+    (isGroupElementBasis c hL) (isLinkDiagonal c hL)
+    (hasReversedPlaquettes c hL elec helec lamE lamB lamGM m) (parity_mem_invariants c hL) _ _ rfl
+    (isHermitian_parts c hL elec helec lamE lamB lamGM m hlamE hm helecH) t hk
+
+end Hermitian
 
 end FiniteGroupFermion
 
