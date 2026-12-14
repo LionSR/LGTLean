@@ -351,14 +351,14 @@ variable {L : ℕ}
 
 /-- The path up the column `x = 0` from the origin to the height `n`. -/
 def colPath : (n : ℕ) → (squareTorus L).Path (0, 0) (0, (n : ZMod L))
-  | 0 => (Path.nil _).castTarget (by simp)
-  | n + 1 => ((colPath n).append (.forward ((0, (n : ZMod L)), true) (.nil _))).castTarget
+  | 0 => (Path.nil _).cast rfl (by simp)
+  | n + 1 => ((colPath n).append (.forward ((0, (n : ZMod L)), true) (.nil _))).cast rfl
       (by simp)
 
 /-- The path along the row at height `y` from `(0, y)` to `(n, y)`. -/
 def rowPath (y : ZMod L) : (n : ℕ) → (squareTorus L).Path (0, y) ((n : ZMod L), y)
-  | 0 => (Path.nil _).castTarget (by simp)
-  | n + 1 => ((rowPath y n).append (.forward (((n : ZMod L), y), false) (.nil _))).castTarget
+  | 0 => (Path.nil _).cast rfl (by simp)
+  | n + 1 => ((rowPath y n).append (.forward (((n : ZMod L), y), false) (.nil _))).cast rfl
       (by simp)
 
 theorem holonomy_colPath {G : Type*} [Group G] (g : (ZMod L × ZMod L) × Bool → G) :
@@ -413,8 +413,8 @@ variable [NeZero L]
 /-- The tree path of the square torus: up the column `x = 0` to the height `y`, then along the
 row to `x`. -/
 def squareTorusTreePath (v : ZMod L × ZMod L) : (squareTorus L).Path (0, 0) v :=
-  (((colPath v.2.val).castTarget (by rw [ZMod.natCast_zmod_val])).append
-    (rowPath v.2 v.1.val)).castTarget (by rw [ZMod.natCast_zmod_val])
+  (((colPath v.2.val).cast rfl (by rw [ZMod.natCast_zmod_val])).append
+    (rowPath v.2 v.1.val)).cast rfl (by rw [ZMod.natCast_zmod_val])
 
 /-- The holonomy along the tree path is the tree gauge transformation of the torus,
 `LGT.QuantumDouble.treeGauge`. -/

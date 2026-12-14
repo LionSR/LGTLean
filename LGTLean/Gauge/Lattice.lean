@@ -25,6 +25,7 @@ the model.
 * `LGT.Lattice.Path.links` — the links a path uses.
 * `LGT.Lattice.Path.append` — concatenation of paths.
 * `LGT.Lattice.Path.reverse` — a path followed backwards.
+* `LGT.Lattice.Path.cast` — a path transported along equalities of its endpoints.
 * `LGT.Lattice.Path.flow` — the signed number of times a path follows each link.
 * `LGT.Lattice.Path.holonomy` — the ordered product of group elements along a path.
 
@@ -33,6 +34,7 @@ the model.
 * `LGT.Lattice.Path.reverse_reverse` — reversing a path twice gives the path back.
 * `LGT.Lattice.Path.holonomy_append`, `LGT.Lattice.Path.holonomy_reverse` — the holonomy of a
   concatenation is the product of the holonomies, and that of the reversed path is the inverse.
+* `LGT.Lattice.Path.holonomy_cast` — transporting a path does not change its holonomy.
 * `LGT.Lattice.Path.holonomy_one` — the holonomy in the trivial configuration is trivial.
 * `LGT.Lattice.Path.holonomy_map` — holonomies commute with group homomorphisms.
 * `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
@@ -133,6 +135,16 @@ theorem reverse_reverse : ∀ {x y : V} (p : Λ.Path x y), p.reverse.reverse = p
     rw [reverse, reverse_append, reverse_reverse p, reverse, reverse_nil]
     rfl
 
+/-- A path transported along equalities of its endpoints. Consecutive links of a plaquette or a
+loop often meet at vertices that are equal but not definitionally so, such as `x + 1 - 1` and
+`x` in `ZMod L`; the path is assembled with `cast` at these vertices. -/
+def cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) : Λ.Path x' y' :=
+  hx ▸ hy ▸ p
+
+@[simp]
+theorem cast_rfl_rfl {x y : V} (p : Λ.Path x y) : p.cast rfl rfl = p :=
+  rfl
+
 section Holonomy
 
 variable {G : Type*} [Group G]
@@ -154,6 +166,13 @@ theorem holonomy_reverse (g : E → G) : ∀ {x y : V} (p : Λ.Path x y),
     simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
   | _, _, backward e p => by
     simp [reverse, holonomy_append, holonomy_reverse g p, holonomy]
+
+/-- Transporting a path along equalities of its endpoints does not change its holonomy. -/
+@[simp]
+theorem holonomy_cast (g : E → G) {x x' y y' : V} (hx : x = x') (hy : y = y')
+    (p : Λ.Path x y) : (p.cast hx hy).holonomy g = p.holonomy g := by
+  subst hx hy
+  rfl
 
 /-- The holonomy of every path in the trivial configuration is trivial. -/
 theorem holonomy_one : ∀ {x y : V} (q : Λ.Path x y), q.holonomy (1 : E → G) = 1

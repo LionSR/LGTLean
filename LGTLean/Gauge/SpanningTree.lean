@@ -127,13 +127,13 @@ open Classical in
 /-- The path of the breadth-first tree from the root to a vertex: the tree path to the closer
 end of its parent link, followed by the parent link. -/
 noncomputable def treePath (v : V) : Λ.Path r v :=
-  if hv : depth h v = 0 then (Path.nil r).castTarget (eq_root_of_depth_eq_zero h hv).symm
+  if hv : depth h v = 0 then (Path.nil r).cast rfl (eq_root_of_depth_eq_zero h hv).symm
   else
     if hs : Λ.src (parentLink h v hv) = v ∧
         depth h (Λ.dst (parentLink h v hv)) < depth h v then
-      ((treePath (Λ.dst (parentLink h v hv))).append (.backward _ (.nil _))).castTarget hs.1
+      ((treePath (Λ.dst (parentLink h v hv))).append (.backward _ (.nil _))).cast rfl hs.1
     else
-      ((treePath (Λ.src (parentLink h v hv))).append (.forward _ (.nil _))).castTarget
+      ((treePath (Λ.src (parentLink h v hv))).append (.forward _ (.nil _))).cast rfl
         ((parentLink_spec h v hv).resolve_left hs).1
 termination_by depth h v
 decreasing_by
@@ -142,7 +142,7 @@ decreasing_by
 
 theorem word_treePath_of_depth_eq_zero {v : V} (hv : depth h v = 0) :
     (treePath h v).word = 1 := by
-  rw [treePath, dite_eq_left hv, Path.word_castTarget, Path.word_nil]
+  rw [treePath, dite_eq_left hv, Path.word_cast, Path.word_nil]
 
 /-- The word of a tree path is the word of the tree path to the closer end of the parent link,
 times the parent link or its inverse. -/

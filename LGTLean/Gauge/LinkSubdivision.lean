@@ -112,14 +112,14 @@ variable [DecidableEq E]
 itself for every other link. -/
 def subdivideStep (e : E) : (Λ.subdivideLink e₀).Path (some (Λ.src e)) (some (Λ.dst e)) :=
   if h : e = e₀ then
-    (((Path.nil _).castTarget (by rw [h])).append (subdivideLinkPath e₀)).castTarget (by rw [h])
+    (subdivideLinkPath e₀).cast (by rw [h]) (by rw [h])
   else Path.forward (Λ := Λ.subdivideLink e₀) (Sum.inl ⟨e, h⟩) (.nil _)
 
 theorem holonomy_subdivideStep {G : Type*} [Group G] (g : {e // e ≠ e₀} ⊕ Bool → G) (e : E) :
     (subdivideStep (Λ := Λ) e₀ e).holonomy g =
       if h : e = e₀ then g (.inr false) * g (.inr true) else g (.inl ⟨e, h⟩) := by
   unfold subdivideStep
-  split_ifs <;> simp [subdivideLinkPath, Path.holonomy_append]
+  split_ifs <;> simp [subdivideLinkPath]
 
 /-- The image of a link of `Λ` in the free group on the links of the subdivided lattice. -/
 def subdivideWord (e : E) : FreeGroup ({e // e ≠ e₀} ⊕ Bool) :=

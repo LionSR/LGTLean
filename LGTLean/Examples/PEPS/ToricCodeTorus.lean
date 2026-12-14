@@ -92,17 +92,6 @@ namespace LGT
 
 namespace Z2
 
-/-- A path transported along equalities of its endpoints. -/
-def castPath {V E : Type*} {Λ : Lattice V E} {x x' y y' : V} (hx : x = x') (hy : y = y')
-    (p : Λ.Path x y) : Λ.Path x' y' :=
-  hx ▸ hy ▸ p
-
-theorem holonomy_castPath {V E G : Type*} [Group G] {Λ : Lattice V E} {x x' y y' : V}
-    (hx : x = x') (hy : y = y') (p : Λ.Path x y) (g : E → G) :
-    (castPath hx hy p).holonomy g = p.holonomy g := by
-  subst hx hy
-  rfl
-
 section Checkerboard
 
 variable {w h : ℕ}
@@ -123,32 +112,34 @@ abbrev checkerboardTorus : Lattice (TorusVertex w h × Bool) (TorusVertex w h ×
 
 /-- The plaquette of the vertical bond above the site `v`. -/
 def upPlaquette (v : TorusVertex w h) : (checkerboardTorus w h).Path (v, false) (v, false) :=
-  .forward (v, 0) <| castPath (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
+  .forward (v, 0) <| Lattice.Path.cast (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
     .backward ((v.1, v.2 + 1), 3) <| .forward ((v.1, v.2 + 1), 2) <|
-      castPath (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
+      Lattice.Path.cast (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
         .backward (v, 1) <| .nil (v, false)
 
 /-- The plaquette of the horizontal bond to the right of the site `v`. -/
 def rightPlaquette (v : TorusVertex w h) : (checkerboardTorus w h).Path (v, false) (v, false) :=
-  .forward (v, 1) <| castPath (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
+  .forward (v, 1) <| Lattice.Path.cast (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
     .backward ((v.1 + 1, v.2), 0) <| .forward ((v.1 + 1, v.2), 3) <|
-      castPath (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
+      Lattice.Path.cast (by simp [checkerboardOffset, Prod.ext_iff]) rfl <|
         .backward (v, 2) <| .nil (v, false)
 
 theorem holonomy_upPlaquette {G : Type*} [Group G] (g : TorusVertex w h × Fin 4 → G)
     (v : TorusVertex w h) :
     (upPlaquette v).holonomy g =
       g (v, 0) * (g ((v.1, v.2 + 1), 3))⁻¹ * g ((v.1, v.2 + 1), 2) * (g (v, 1))⁻¹ := by
-  erw [upPlaquette, Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy,
-    Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy, Lattice.Path.holonomy]
+  erw [upPlaquette, Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy,
+    Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy,
+    Lattice.Path.holonomy]
   simp [mul_assoc]
 
 theorem holonomy_rightPlaquette {G : Type*} [Group G] (g : TorusVertex w h × Fin 4 → G)
     (v : TorusVertex w h) :
     (rightPlaquette v).holonomy g =
       g (v, 1) * (g ((v.1 + 1, v.2), 0))⁻¹ * g ((v.1 + 1, v.2), 3) * (g (v, 2))⁻¹ := by
-  erw [rightPlaquette, Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy,
-    Lattice.Path.holonomy, holonomy_castPath, Lattice.Path.holonomy, Lattice.Path.holonomy]
+  erw [rightPlaquette, Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy,
+    Lattice.Path.holonomy, Lattice.Path.holonomy_cast, Lattice.Path.holonomy,
+    Lattice.Path.holonomy]
   simp [mul_assoc]
 
 /-- The plaquettes of the checkerboard lattice: `(v, false)` is the plaquette of the vertical

@@ -23,10 +23,10 @@ connection on the black sublattice, the rectangular torus `ZMod w × ZMod h` wit
 signs `g ((x + 1, y), 0) g ((x, y), 1)` and the vertical signs `g ((x, y + 1), 2) g ((x, y), 1)`;
 the links `(v, 3)` are then fixed by the plaquettes. On the rectangular torus a flat connection
 whose row and column have trivial holonomy is integrated along the column `x = 0` and then along
-the rows (`LGT.Z2.torus_exists_eq_mul_of_flat`), the argument of
-`LGT.Z2.exists_gaugeAct_of_flat` for the `L × L` torus with two periods. Since the seam fluxes are
-gauge invariant, the flat configurations fall into exactly four gauge orbits, labelled by the
-seam fluxes, each of which occurs because TNLean's flux state of that flux is nonzero. A ground
+the rows (`LGT.Z2.torus_exists_eq_mul_of_flat`, which on the square torus gives
+`LGT.Z2.exists_gaugeAct_of_flat`). Since the seam fluxes are gauge invariant, the flat
+configurations fall into exactly four gauge orbits, labelled by the seam fluxes, each of which
+occurs because TNLean's flux state of that flux is nonzero. A ground
 state, which is supported on flat configurations and constant on gauge orbits
 (`LGT.Z2.mem_physical_inf_iInf_ker_iff`), is therefore a combination of the four transported
 flux states, and these are combinations of the four closures.
@@ -47,19 +47,12 @@ Here it is proved, not cited.
 the square lattice of the checkerboard torus `ℤ² / ⟨(w, -w), (h, h)⟩`. See
 `docs/paper-gaps/z2_square_scope.tex`.
 
-The integration on the rectangular torus `ZMod w × ZMod h` mentions no gauge theory; it is
-stated here while the square-torus argument of `LGTLean/Examples/Z2Square/TorusGroundSpace.lean`
-is not yet rewritten on top of it.
-
 ## Main definitions
 
-* `LGT.Z2.cyclicPrefixProd` — the product of the values of a function on `ZMod n` before `x`.
 * `LGT.Z2.checkerboardGroundBasis` — the basis of the ground space given by TNLean's closures.
 
 ## Main results
 
-* `LGT.Z2.torus_exists_eq_mul_of_flat` — a flat connection with trivial row and column holonomies
-  on a rectangular torus is a coboundary.
 * `LGT.Z2.exists_gaugeAct_one_of_checkerboardSeam_eq_one` — a flat configuration of the
   checkerboard torus with trivial seam fluxes is a pure gauge.
 * `LGT.Z2.exists_gaugeAct_of_checkerboardSeam_eq` — the seam fluxes classify the flat
@@ -80,129 +73,6 @@ noncomputable section
 namespace LGT
 
 namespace Z2
-
-/-! ### Integration on a rectangular torus -/
-
-section Integration
-
-variable {n : ℕ}
-
-/-- A function on `ZMod n` that does not change under `x ↦ x + 1` is constant. -/
-theorem apply_eq_apply_zero_of_add_one [NeZero n] {α : Type*} (f : ZMod n → α)
-    (hf : ∀ x, f (x + 1) = f x) (x : ZMod n) : f x = f 0 := by
-  rw [← ZMod.natCast_zmod_val x]
-  generalize x.val = a
-  induction a with
-  | zero => rw [Nat.cast_zero]
-  | succ a ih => rw [Nat.cast_succ, hf, ih]
-
-/-- The product `f 0 * f 1 * ⋯ * f (x - 1)` of the values of `f` before `x`, with `x` read as
-an integer between `0` and `n - 1`. -/
-def cyclicPrefixProd {M : Type*} [CommMonoid M] (f : ZMod n → M) (x : ZMod n) : M :=
-  ∏ s ∈ range x.val, f s
-
-variable {M : Type*} [CommMonoid M] (f : ZMod n → M)
-
-theorem cyclicPrefixProd_zero : cyclicPrefixProd f 0 = 1 := by
-  simp [cyclicPrefixProd]
-
-variable [NeZero n]
-
-/-- When the product of all values of `f` is `1`, the prefix product at the residue of `a` is
-the product of the first `a` values. -/
-theorem cyclicPrefixProd_natCast (hf : ∏ s, f s = 1) (a : ℕ) :
-    cyclicPrefixProd f a = ∏ s ∈ range a, f s := by
-  have hq : ∀ b q : ℕ, ∏ s ∈ range (b + n * q), f s = ∏ s ∈ range b, f s := fun b q ↦ by
-    induction q with
-    | zero => simp
-    | succ q ih =>
-      rw [Nat.mul_succ, ← add_assoc, prod_range_add, prod_range_natCast_add, hf, mul_one, ih]
-  rw [cyclicPrefixProd, ZMod.val_natCast, ← hq (a % n) (a / n), Nat.mod_add_div]
-
-theorem cyclicPrefixProd_add_one (hf : ∏ s, f s = 1) (x : ZMod n) :
-    cyclicPrefixProd f (x + 1) = cyclicPrefixProd f x * f x := by
-  rw [← ZMod.natCast_zmod_val x, ← Nat.cast_succ, cyclicPrefixProd_natCast f hf,
-    cyclicPrefixProd_natCast f hf, prod_range_succ]
-
-end Integration
-
-section RectangleTorus
-
-variable {w h : ℕ} [NeZero w] [NeZero h]
-
-private theorem units_eq_of_mul_mul_mul_eq_one' : ∀ p q r : ℤˣ, p * q * p * r = 1 → q = r := by
-  decide
-
-private theorem units_eq_prefix : ∀ c r f : ℤˣ, f = c * r * (c * (r * f)) := by
-  decide
-
-private theorem units_eq_base : ∀ c b : ℤˣ, b = c * 1 * (c * b * 1) := by
-  decide
-
-private theorem units_eq_step : ∀ A B A' c r c' r' : ℤˣ, A * B * A' * (c * r * (c' * r')) = 1 →
-    B = c * (r * A) * (c' * (r' * A')) := by
-  decide
-
-/-- **A flat connection with trivial windings on a rectangular torus is a pure gauge.** Let
-`a (x, y)` be a sign on the horizontal link from `(x, y)` to `(x + 1, y)` and `b (x, y)` one on
-the vertical link from `(x, y)` to `(x, y + 1)` of the `w × h` torus. If the holonomy of every
-plaquette is `1`, every row has holonomy `1` and the column `x = 0` has holonomy `1`, then
-`a` and `b` are the coboundary of a function `K` on the vertices: `K` is the holonomy along
-the path up the column `x = 0` and then along a row. On the `L × L` torus this is the argument
-of `LGT.Z2.exists_gaugeAct_of_flat`. -/
-theorem torus_exists_eq_mul_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1)
-    (hrow : ∀ y, ∏ x, a (x, y) = 1) (hcol : ∏ y, b (0, y) = 1) :
-    ∃ K : ZMod w × ZMod h → ℤˣ, ∀ x y,
-      a (x, y) = K (x, y) * K (x + 1, y) ∧ b (x, y) = K (x, y) * K (x, y + 1) := by
-  refine ⟨fun v ↦
-    cyclicPrefixProd (fun t ↦ b (0, t)) v.2 * cyclicPrefixProd (fun s ↦ a (s, v.2)) v.1,
-    fun x y ↦ ⟨?_, ?_⟩⟩
-  · dsimp only
-    rw [cyclicPrefixProd_add_one _ (hrow y)]
-    exact units_eq_prefix _ _ _
-  · dsimp only
-    rw [← ZMod.natCast_zmod_val x]
-    generalize x.val = m
-    induction m with
-    | zero =>
-      rw [Nat.cast_zero, cyclicPrefixProd_zero, cyclicPrefixProd_zero,
-        cyclicPrefixProd_add_one _ hcol]
-      exact units_eq_base _ _
-    | succ m ih =>
-      rw [Nat.cast_succ, cyclicPrefixProd_add_one _ (hrow y),
-        cyclicPrefixProd_add_one _ (hrow (y + 1))]
-      exact units_eq_step _ _ _ _ _ _ _ (ih ▸ hflat _ _)
-
-/-- In a flat connection every row has the same holonomy. -/
-theorem torus_prod_row_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (y y' : ZMod h) :
-    ∏ x, a (x, y) = ∏ x, a (x, y') := by
-  have hstep : ∀ y, ∏ x, a (x, y + 1) = ∏ x, a (x, y) := fun y ↦ by
-    have h1 : ∏ x, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
-      prod_eq_one fun x _ ↦ hflat x y
-    have h2 : ∏ x, b (x + 1, y) = ∏ x, b (x, y) :=
-      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-    simp only [prod_mul_distrib, h2] at h1
-    exact units_eq_of_mul_mul_mul_eq_one _ _ _ h1
-  rw [apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y,
-    apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y']
-
-/-- In a flat connection every column has the same holonomy. -/
-theorem torus_prod_column_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (x x' : ZMod w) :
-    ∏ y, b (x, y) = ∏ y, b (x', y) := by
-  have hstep : ∀ x, ∏ y, b (x + 1, y) = ∏ y, b (x, y) := fun x ↦ by
-    have h1 : ∏ y, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
-      prod_eq_one fun y _ ↦ hflat x y
-    have h2 : ∏ y, a (x, y + 1) = ∏ y, a (x, y) :=
-      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-    simp only [prod_mul_distrib, h2] at h1
-    exact units_eq_of_mul_mul_mul_eq_one' _ _ _ h1
-  rw [apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x,
-    apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x']
-
-end RectangleTorus
 
 /-! ### Pure gauges on the checkerboard torus -/
 
