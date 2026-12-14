@@ -58,6 +58,7 @@ import LGTLean.Gauge.System
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
+import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
@@ -75,6 +76,7 @@ import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring
+import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
@@ -140,6 +142,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
+import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms
 import LGTLean.Reduction.FermionElimination.Global

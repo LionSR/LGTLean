@@ -105,7 +105,7 @@ Notes:
   translation is constructed for the tensor product realization as the cyclic
   permutation of the tensor factors, and the shift symmetry holds for the
   lattice Schwinger model on the ring with the staggered background charges.
-- `zc18_bulk_sign_factors.tex` (scope restriction, resolved): the transformed
+- `zc18_bulk_sign_factors.tex` (scope restriction, open): the transformed
   plaquette `HBtr` and horizontal meson `mestr` of arXiv:1805.05347 under the
   assembled transformation `𝒰` were formalized only for plaquettes and strings
   whose neighbouring links all exist. They now hold at every plaquette and

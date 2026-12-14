@@ -709,8 +709,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   coupling (`SU2Lattice.Untruncated.globalConj_hamiltonian_su2`) and `j ≤ ½` links (scope
   restriction); the open chain with the order right, left (`Schwinger.chainOrder`,
   `SU2Chain.globalConj_hamiltonian`)
-- [ ] concrete `U(N)`, `SU(2N)` models for `N ≥ 2`; the `SU(2N+1)` construction with an
-  auxiliary `ℤ₂` field (1805.05347 §4); bulk meson closed forms on the torus
+- [x] any gauge group, e.g. `SU(2N+1)`, through the auxiliary `ℤ₂` gauge field of §4
+  (`Gauge/Z2Extension.lean`, `Reduction/FermionElimination/AuxiliaryZ2.lean`): `z = (1, −1)`,
+  `P' = X`, the transformed Hamiltonian
+  (`LGT.GaugeSystem.z2Extension_globalConj_fermionicHamiltonian`) and the intertwining
+  `H'W = WH`, on the even-parity sector only (the library's links have two ends); links in the
+  representation basis for any group with a central `z` acting as `−1`, with `P = ε_J` by Schur,
+  including `U(N)` and `SU(2N)` (`Models/RepBasisLattice/FermionElimination.lean`)
+- [ ] the isometry of `W`, the loop basis of the auxiliary space, the periodic-boundary sectors
+  and the transformed `Gauss3` law; the odd-parity sector; fermion sites with `N ≥ 3` colours;
+  bulk meson closed forms on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
