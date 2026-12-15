@@ -21,6 +21,7 @@ import LGTLean.Examples.PEPS.U1
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
+import LGTLean.Examples.PenaltyPlaquetteElectric
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
@@ -233,6 +234,7 @@ import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
 import LGTLean.Reduction.Feshbach
 import LGTLean.Reduction.FeshbachConverse
+import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound

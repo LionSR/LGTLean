@@ -97,8 +97,10 @@ Notes:
   `U₁U₂U₃†U₄†` or its inverse. With the electric energy added, the effective
   theories of atoms and rotor agree spectrally in both directions with
   multiplicity (on the window by Weyl's bound, untruncated through a tail bound).
-  Still open: a Feshbach–Schur bound with the electric term, which closes the
-  chain to the atomic Hamiltonian, and uniformity in the lattice size.
+  A Feshbach–Schur bound with a positive block-diagonal term, controlled by a
+  relative bound rather than its norm, closes the chain from the atomic
+  Hamiltonian `H_G + gΣδ² + V` to compact QED on the sector of `N` atoms, for
+  energies with `2(μ+v) ≤ λ`. Still open: uniformity in the lattice size.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form

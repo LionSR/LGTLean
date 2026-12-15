@@ -1130,9 +1130,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   agree for `g > 0` up to the tail term `4s√((λ_i+s)/(gδ²))`
   (`abs_eigenvalues_atomicEffective_sub_rotorEffective_le`), in both directions and with
   multiplicity; the gauge-free lemmas are in `Reduction/WeylPerturbation.lean` (to QICLean)
-- [ ] a Feshbach–Schur bound for `H_G + V + gΣδ²` (the electric energy is not small) to close
-  the chain from the atomic Hamiltonian to the rotor theory, and uniformity in the lattice size
-  (local norm estimates and a per-link tail bound)
+- [x] the Feshbach–Schur bound with the electric energy (`Reduction/FeshbachDiagonal.lean`,
+  `Examples/PenaltyPlaquetteElectric.lean`): for `H₀ + D + V` with `D ≥ 0` symmetric preserving
+  `K`, the low eigenvalues match those of `PDP − PVRVP` index by index with error
+  `2v³/Δ² + (2v²/Δ² + a)(μ_j + v²/Δ) + b` for `2(μ_j + v) ≤ Δ`, where `a`, `b` come from a
+  relative bound of `D` on the excitations (`abs_eigenvalues_sub_eigenvalues_add_le`, to
+  QICLean); for `gΣδ²` (a hop moves `‖δ‖` by at most `√2`), `H_G + gΣδ² + V` has the low
+  spectrum of `atomicEffective` up to `2v³/λ² + 5v²/(2λ²)(μ_j + v²/λ) + gv²/λ²`
+  (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
+  of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
+  atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
+- [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
+  bound of the electric energy and a per-link tail bound)
 
 Notes for whoever continues:
 
