@@ -57,6 +57,7 @@ import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FlowDecomposition
+import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
@@ -135,6 +136,7 @@ import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxTube
+import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Untruncated

@@ -987,6 +987,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Gauge/TensorFunctional.lean`), and likewise the `U(1)` flux tube and the `ℤ₂` loop. Open:
   nonvanishing of the fermion string for matter states other than even ones empty at `x` and
   doubly occupied at `y`
+- [x] minimality of the strong-coupling flux tube for non-abelian groups
+  (`Models/SU2Lattice/FluxTubeMinimal.lean`, `Gauge/FluxCut.lean`): `H_E` is diagonal in the
+  configurations of irreducible representations on the links; a gauge transformation by a
+  central `z` on a region containing `x` but not `y` shows that the links carrying blocks on
+  which `z` acts nontrivially meet every cut between the charges, so there are at least
+  `φ(y) − φ(x)` of them for every potential of slope at most one. Every `H_E`-eigenvalue in the
+  sector of a charge of nontrivial N-ality at `x` is at least `c·dist(x, y)`, for any group,
+  coupling and matter (`LGT.RepBasis.exists_eigenvalue_eq_and_le`); for untruncated `SU(2)` with
+  fermions (`z = −1`) the bound is `(g²/2)·¾·dist(x, y)`, attained by the string
+  `ψ†_x W(p) ψ_y |Ω_φ⟩` (`LGT.SU2Lattice.Untruncated.exists_eigenvalue_eq_and_le`; 1503.02312
+  L.1136). Not done: an expectation-value version, which needs an inner product on the
+  representation basis
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when
