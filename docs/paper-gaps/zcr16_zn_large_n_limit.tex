@@ -1,0 +1,103 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Large-$N$ Limit of the $\mathbb{Z}_N$ Gauge Theory: Scaling and Scope}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, \emph{Quantum Simulations of Lattice Gauge Theories
+using Ultracold Atoms in Optical Lattices}, arXiv:1503.02312v2, source file
+\texttt{progrep.tex}, Section ``$\mathbb{Z}_N$'', lines 815--887. Each link
+carries unitaries $P,Q$ with $P^N=Q^N=1$ and $P^\dagger QP=e^{i\delta}Q$,
+$\delta=2\pi/N$ (lines 825--834), $P|m\rangle=e^{im\delta}|m\rangle$ and
+$Q|m\rangle=|m-1\rangle$ cyclically (lines 836--851). The source then writes
+$P=e^{i\delta E}$, $Q=e^{iA}$, which ``in the $N\to\infty$ limit will
+correspond to cQED's conjugate electric field and vector potential''
+(lines 856--861), and states that
+\begin{equation}
+  H_N=-\frac{\lambda}{2}\sum_{\mathbf n,k}\bigl(P_{\mathbf n,k}+P^\dagger_{\mathbf n,k}\bigr)
+  -\frac12\sum_{p}\bigl(Q_1Q_2Q_3^\dagger Q_4^\dagger+\mathrm{h.c.}\bigr)
+\end{equation}
+(lines 864--866) ``tend[s] to the Abelian Kogut--Susskind Hamiltonian''
+\begin{equation}
+  H_{KS}=\frac{g^2}{2}\sum L^2-\frac1{g^2}\sum_p\cos(\theta_1+\theta_2-\theta_3-\theta_4)
+\end{equation}
+(\texttt{eq:abKS}, line 726) as $N\to\infty$.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{The scaling is not given.} The source specifies neither how
+  $\lambda$ depends on $N$ and $g$ nor the plaquette coupling: $H_N$ has
+  plaquette coupling $1$ where $H_{KS}$ has $1/g^2$. On a flux $m$ with
+  $|m|<N/2$, $-\frac\lambda2(P+P^\dagger)=-\lambda\cos(\delta m)$, and
+  \begin{equation}
+    \Bigl|\frac{g^2}{2}m^2-\lambda\bigl(1-\cos(\delta m)\bigr)\Bigr|
+    \le\frac{g^2\delta^2m^4}{24}\qquad\text{for }\lambda=\frac{g^2}{\delta^2},
+  \end{equation}
+  from $1-x^2/2\le\cos x\le1-x^2/2+x^4/24$. The formalization compares
+  $H_N+\lambda|E|$ with $\lambda=g^2/\delta^2$ and plaquette coupling $1/g^2$
+  to $H_{KS}$. Since $g^2H_N(\lambda/g^2,1/g^2)=H_N(\lambda,1)$, this is the
+  source's $H_N$ at $\lambda=g^4/\delta^2=g^4N^2/(4\pi^2)$, measured in units
+  of $g^2$ and shifted by the constant $\lambda|E|$.
+\item \emph{The limit is proved on a flux window only.} Let
+  $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the plaquette flows satisfy
+  $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
+  and a plaquette shift moves a state of $W_M$ onto a state of $W_M$ modulo
+  $N$ exactly when it does so on the integers, so the compressions of the two
+  plaquette terms to $W_M$ coincide. The compressions of the electric terms
+  differ by a diagonal operator of norm at most $|E|g^2\delta^2M^4/24$. By
+  Weyl's bound the sorted eigenvalues of the two compressions differ by at most
+  \begin{equation}
+    \frac{|E|\,g^2(2\pi)^2M^4}{24N^2},
+  \end{equation}
+  and converge as $N\to\infty$ for fixed $M$, $g$ and lattice. For static
+  charges with $2|E|M+|q_v|<N$ the $\mathbb{Z}_N$ Gauss law
+  $\operatorname{div}l\equiv q\pmod N$ and the $U(1)$ Gauss law
+  $\operatorname{div}l=q$ select the same states of $W_M$, so the same holds
+  on the gauge-invariant part of the window.
+\item \emph{The untruncated limit is not formalized.} A convergence of $H_N$
+  to $H_{KS}$ on the whole flux space, in the norm resolvent sense or for the
+  low spectrum, is not proved. The electric term $-\lambda\cos(\delta E)$ is
+  bounded by $\lambda$ while $\frac{g^2}2E^2$ is not, so the comparison
+  requires a bound confining the low-energy states of $H_N$ to a window
+  uniformly in $N$; the tail bound of the library
+  (\texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le\_of\_tail}) needs an
+  electric term growing off the window, which $1-\cos(\delta m)$ provides only
+  for $|m|$ small compared with $N$.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGTLean/Examples/ZNLimit.lean}:
+\texttt{LGT.ZNLimit.abs\_electric\_link\_le} (the electric term of one link),
+\texttt{LGT.ZNLimit.hamiltonianZN\_one\_eq\_smul} (the normalization of the
+source), \texttt{LGT.ZNLimit.compressAlong\_hamiltonianZN} (the two
+Hamiltonians on the window),
+\texttt{LGT.ZNLimit.abs\_eigenvalues\_compressAlong\_sub\_le} and
+\texttt{LGT.ZNLimit.tendsto\_eigenvalues\_compressAlong} (the spectra on the
+window), \texttt{LGT.ZNLimit.image\_reduce\_gaugeWindow} and
+\texttt{LGT.ZNLimit.abs\_eigenvalues\_gaugeWindow\_sub\_le} (the Gauss laws and
+the gauge-invariant window). The lattice is finite and arbitrary, the
+plaquettes are given by their integer flows; the error grows with the number
+of links and with $M^4$.
+
+Elimination: a lower bound on the electric term of $H_N$ off the window,
+$\lambda(1-\cos(\delta m))\ge\frac{2g^2}{\pi^2}m^2$ for $|m|\le N/2$ (from
+$\cos x\le1-\frac{2}{\pi^2}x^2$ on $[-\pi,\pi]$), is uniform in $N$ and
+is the natural input for a comparison of the low spectra of
+$H_N+\lambda|E|$ and of $H_{KS}$ beyond a fixed window, through a tail bound
+on both sides; such a comparison is not formalized.
+
+\end{document}
