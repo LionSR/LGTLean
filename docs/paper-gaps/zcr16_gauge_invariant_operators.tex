@@ -74,6 +74,36 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   are diagonal in the product basis with eigenvalues $\pm 1$, and a fermionic
   string is the hard-core string between the parity strings of its ends, so
   the spanning argument goes through with signs.
+\item $\mathbb Z_N$ theory with hard-core bosonic matter, gauge invariance
+  being commutation with every gauge transformation
+  $k : V \to G$, which multiplies a product basis state by
+  $\prod_v \chi_{d_v}(k_v)$ for the Gauss defect
+  $d_v = q_v - \operatorname{div}_v l \in \mathbb Z_N$ and a pairing
+  $\chi$ of $\mathbb Z_N$ with $G$. Over a domain and for an injective
+  pairing (for instance a character taking a primitive $N$-th root of
+  unity): an operator with finitely many flux transfers commutes with every
+  gauge transformation if and only if it is a linear combination of products
+  of Wilson loops, strings $\psi^\dagger_x U(p) \psi_y$, and
+  \emph{junctions} after operators diagonal in the product basis. A
+  junction is $N$ strings $p_1, \dots, p_N$ from distinct vertices
+  $x_1, \dots, x_N$ to a common vertex $j$, each started by a creation
+  operator, $\prod_i \psi^\dagger_{x_i} U(p_i)$, or the analogous product of
+  $N$ strings from $j$ each ended by an annihilation operator. The proof
+  realizes every flux transfer whose divergence is the change of the
+  occupations modulo $N$: on a connected component the changes sum to zero
+  modulo $N$, so either a vertex gaining a particle and one losing a particle
+  are joined by a string, or at least $N$ vertices change in the same
+  direction and $N$ of them are removed by a junction; a transfer with no
+  change of the occupations is a cycle, a product of Wilson loops by item 2.
+\item \emph{Counterexample to loops and strings for $\mathbb Z_N$ with
+  matter.} Products of Wilson loops and strings
+  $\psi^\dagger_x U(p) \psi_y$ after diagonal operators conserve the total
+  particle number, for any flux group. No creation junction does, over a ring
+  of characteristic zero; in particular, for $\mathbb Z_2$ and a path $p$
+  between distinct vertices $x$ and $y$, the pair string
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ commutes with every gauge
+  transformation and is not a linear combination of products of Wilson loops
+  and strings $\psi^\dagger U \psi$ after diagonal operators.
 \end{enumerate}
 
 The diagonal operators are the electric and mass terms and their functions;
@@ -85,19 +115,25 @@ the source counts them as gauge invariant without listing them among the
 \begin{enumerate}
 \item \emph{Gauge group.} Abelian groups in the flux basis: $U(1)$ with
   integer fluxes and any abelian flux group, $\mathbb Z_N$ included, for the
-  pure theory; $U(1)$ for the theory with matter. For nonabelian groups the
+  pure theory; $U(1)$ and $\mathbb Z_N$ for the theory with matter. For
+  nonabelian groups the
   statement concerns contractions of representation indices and is not
   addressed.
-\item \emph{$\mathbb Z_N$ with dynamical matter.} The source treats
-  $\mathbb Z_N$ with static charges only (lines 815--887), and there the
-  statement is proved. With dynamical matter the conclusion, read as loops
-  and strings $\psi^\dagger U \psi$, fails: the total charge is conserved only
-  modulo $N$, so $N$ strings meeting at a vertex and ending in $N$ creation
-  operators are gauge invariant and change the particle number by $N$, which
-  no product of loops and strings $\psi^\dagger U \psi$ does. For $N = 2$ the
-  operator $\psi^\dagger_x U(p) \psi^\dagger_y$ is such a string, still
-  ``bounded by two fermionic operators''; for $N \ge 3$ the junction is the
-  analogue of a baryon. This case is not formalized.
+\item \emph{$\mathbb Z_N$ with dynamical matter: an extension.} The source
+  treats $\mathbb Z_N$ with static charges only (lines 815--887, Gauss law of
+  lines 869--876), refers to other work for dynamical matter, and says
+  nothing there about the gauge-invariant operators; for static charges the
+  statement is proved (item 4). The characterization of item 7 is therefore
+  an extension, not the formalization of a source statement, and no
+  false-source claim is recorded. It shows how the remark that the
+  considerations apply ``as well to other lattice gauge theories''
+  (lines 811--812) must be read for $\mathbb Z_N$ with dynamical matter: the
+  total charge is conserved only modulo $N$, and the junctions of $N$ strings
+  join the loops and strings (item 8). For $N = 2$ the junction
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ is still ``bounded by two
+  fermionic operators''; for $N \ge 3$ it is the analogue of a baryon. The
+  characterization is proved for hard-core bosonic matter; fermionic matter
+  with the Jordan--Wigner signs is not formalized.
 \item \emph{Class of operators.} Operators with finitely many flux transfers.
   This includes every term of the Kogut--Susskind Hamiltonian, every
   polynomial in them, and every operator on a truncated (finite-dimensional)
@@ -107,7 +143,9 @@ the source counts them as gauge invariant without listing them among the
   Gauss-law operators: for $U(1)$ the generators of the gauge
   transformations, as in the source (lines 749--760); for $\mathbb Z_N$ the
   clock operators $G_{\mathbf n}$ of lines 869--876, which are the gauge
-  transformations by a generator. The group form is not stated separately.
+  transformations by a generator. The group form is stated for
+  $\mathbb Z_N$ with matter (item 7): commutation with every gauge
+  transformation, for an injective pairing.
 \item \emph{Lattice.} Finite lattices; the source works on $\mathbb Z^d$.
 \end{enumerate}
 
@@ -126,8 +164,15 @@ and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
 \texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span} (in
 \texttt{LGTLean/Models/FluxMatter/InvariantOperators.lean});
 \texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span\_fermion} (in
-\texttt{LGTLean/Models/FluxMatter/FermionicInvariantOperators.lean}).
-Open: nonabelian groups, and the junction operators of $\mathbb Z_N$ with
-dynamical matter.
+\texttt{LGTLean/Models/FluxMatter/FermionicInvariantOperators.lean});
+\texttt{LGT.FluxMatter.gauge\_tensorBasis},
+\texttt{LGT.FluxMatter.commute\_gauge\_of\_mem\_span} and
+\texttt{LGT.FluxMatter.gaussDefect\_eq\_of\_commute\_gauge} (in
+\texttt{LGTLean/Models/FluxMatter/GaugeAction.lean});
+\texttt{LGT.FluxMatter.commute\_gauge\_iff\_mem\_span\_zmodInvariantSet},
+\texttt{LGT.FluxMatter.creationJunction\_notMem\_span} and
+\texttt{LGT.FluxMatter.pairCreation\_commute\_gauge\_and\_notMem\_span} (in
+\texttt{LGTLean/Models/FluxMatter/ZNInvariantOperators.lean}).
+Open: nonabelian groups, and $\mathbb Z_N$ with fermionic matter.
 
 \end{document}
