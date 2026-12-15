@@ -141,8 +141,11 @@ import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
 import LGTLean.Realization.SU2FischerInvariance
+import LGTLean.Realization.SU2Haar
 import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SU2Normalization
+import LGTLean.Realization.SU2PeterWeyl
+import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion

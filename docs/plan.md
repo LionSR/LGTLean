@@ -959,7 +959,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`, `not_forall_exists_gaugeAction`,
   `Examples/PEPS/FarRegionCounterexample.lean`); the far-region hypotheses of
   `GaugeNecessityVertex.lean` are corrections of the source (false source, resolved)
-- [ ] the identification of the link space with `L²(SU(2))` (Peter–Weyl)
+- [x] the identification of the link space with `L²(SU(2))` (Peter–Weyl), algebraic half: `SU(2)`
+  is a compact group with normalized Haar measure (`LGT.SU2Irreps.haarSU2`); Schur's lemma for
+  the Wigner matrices on `SU(2)` (`eq_smul_one_of_forall_wigner_mul_eq`,
+  `eq_zero_of_forall_wigner_mul_eq`, `Realization/SU2Schur.lean`) and the orthogonality relations
+  `∫ D^j_{ab} conj(D^{j'}_{cd}) dμ = δ_{jj'} δ_{ac} δ_{bd} / (2j + 1)` for every left invariant
+  probability measure (`integral_wigner_mul_star_wigner`, `Realization/SU2Haar.lean`); the map
+  `|j a b⟩ ↦ √(2j + 1) D^j_{ab}` of the link space into `L²(SU(2))` preserves inner products,
+  is injective, and turns the left and right translations into `f ↦ f(h⁻¹ ·)` and `f ↦ f(· h)`
+  (`LGT.SU2Irreps.inner_linkL2`, `linkL2_injective`, `linkFunction_leftHom`,
+  `linkFunction_rightHom`, `Realization/SU2PeterWeyl.lean`; arXiv:1409.3085v2 `Fourier`,
+  arXiv:1511.08426 `FTrans`)
+- [ ] density of the range in `L²(SU(2))` (analytic half of Peter–Weyl: matrix coefficients span
+  the polynomials in `g, ḡ`, Stone–Weierstrass, density of `C(SU(2))` in `L²`)
 
 Notes for whoever continues:
 
