@@ -202,6 +202,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.BasisOfNormalTensors
+import LGTLean.States.BNTExpansion
 import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace

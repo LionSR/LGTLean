@@ -18,10 +18,10 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
-- `kmzc17_local_symmetry_normal.tex` (scope restriction, open): Theorem
+- `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
-  and for the canonical form with a left-canonical basis; the reduction of a
-  general canonical form to that gauge is not formalized.
+  and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
+  any gauge, by reduction to the left-canonical presentation.
 - `zc19_hardcore_projector_order.tex` (local correction, resolved): in
   arXiv:1905.00652 the physical hopping term `Hspinphys` and the final
   Hamiltonian have the projector `P_0(x + e_i)` on the right of the link
@@ -75,9 +75,10 @@ Notes:
   `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and the odd orders
   of the loop method vanish exactly; the perturbative claims and the
   quantum-rotor approximation are not.
-- `kmzc17_gauge_symmetry_normal.tex` (scope restriction, open): Theorem
+- `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
-  are formalized for a normal tensor, the canonical form with one block, by a
+  are formalized for a normal tensor, for the canonical form
+  `eq:BsBlockStructure`, and for `eq:BNTexpansion` with gauges `V_{j,q}`, by a
   proof that avoids `thm:GlobalSymmUnitary`; Theorem `thm:VirtualGroupTrans`
   is formalized without restriction.
 - `kmzc17_gauge_tensor_blocks.tex` (scope restriction, open): Proposition

@@ -459,7 +459,8 @@ Stage 4, started:
   `lem:BAAAA_CFequ` argument, each block transforms by its own projective representation `X_j`,
   `X = ⊕_j ⊕_q X_j`, with no permutation of the blocks and without `thm:GlobalSymmUnitary`;
   Proposition 4 for every block (`States/GaugeTensorBlockStructureCF.lean`). Restriction:
-  TNLean's left-canonical BNT presentation (`kmzc17_gauge_symmetry_normal.tex`)
+  TNLean's left-canonical BNT presentation, and the source's `eq:BNTexpansion` with gauges
+  through `States/BNTExpansion.lean` (`kmzc17_gauge_symmetry_normal.tex`, resolved)
 - [x] Proposition 9 (`lem:WigEckClassA`) through a matrix form of the generalized Wigner–Eckart
   theorem (`Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum`, moves to QICLean): the
   elementary `A` blocks are exactly the combinations `Σ_J α_J` of the coefficients of any
@@ -503,7 +504,11 @@ Stage 4, started:
   `Matrix.hasInvariantComplements_of_unitary`), `exists_mul_eq_fromBlocks_mul_of_unitary`,
   `exists_tensor_decomposition_of_unitary`, `exists_physicalSpace_decomposition_of_unitary`,
   `exists_elementaryABlock_iff_of_unitary_of_unitary`, `exists_finrank_elementaryABlock_of_unitary`
-- [ ] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
+- [x] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
+  (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
+  `exists_reduction`, `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
+  Theorems 1 and 2 and Propositions 4 (items 1–3) and 8 restated for `eq:BNTexpansion` in their
+  canonical-form files; open: unitarity of the whole `X = ⊕ V⁻¹X_jV` in the gauged Theorem 2
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
