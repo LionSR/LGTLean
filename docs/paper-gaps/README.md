@@ -75,11 +75,14 @@ Notes:
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
   lines 1749–1834) is formalized as the exact identity
   `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and, on a
-  finite-dimensional space with `‖V‖ ≤ v`, `4v ≤ λg`, by a Feshbach–Schur bound:
-  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
-  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace. The odd
-  orders of the loop method vanish exactly. The converse direction, the
-  unbounded Fock space of the proposal and the quantum-rotor approximation
+  finite-dimensional space with `‖V‖ ≤ v`, `4v ≤ λg`, by Feshbach–Schur bounds
+  in both directions with multiplicities: every eigenvalue `e` of `H_G + V`
+  with `2|e| ≤ λg` lies within `8v³/(λg)²` of an eigenvalue of
+  `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the sorted eigenvalues
+  in that window, exactly `dim K` of them, are within `2v³/(λg)²` of those of
+  the effective operator. The bosonic proposal is covered on the sector of `N`
+  atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd orders of the loop method
+  vanish exactly. A bound uniform in `N` and the quantum-rotor approximation
   are not formalized.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362

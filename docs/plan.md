@@ -1079,9 +1079,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Reduction/Feshbach.lean`, `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder`,
   `Reduction/GaussPenaltyBound.lean`); the general bound mentions no gauge theory and moves
   to QICLean
-- [ ] the converse direction of the Feshbach–Schur bound (every eigenvalue of the effective
-  Hamiltonian is near one of `H`, with multiplicities), and a sector of fixed atom number of
-  the bosonic proposal, where the hops are bounded
+- [x] the converse direction of the Feshbach–Schur bound, with multiplicities, by min–max on
+  the trial spaces `(1 - RV)W` and `W ⊕ Kᗮ` (`Reduction/FeshbachConverse.lean`,
+  `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_effectiveOn_le`: the sorted eigenvalues are
+  within `2 v³ / Δ²`, exactly `dim K` of them in `2 |e| ≤ Δ`), and the sector of `N` atoms of
+  the bosonic proposal as compressions of the Fock-space operators
+  (`Examples/PenaltyPlaquetteSector.lean`,
+  `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector` and its converse,
+  `v = |κ| (N + 1) / 2`, gap `1` for integer charges)
+- [ ] a bound uniform in the atom number (hop amplitudes of order `1 / N₀`) and the
+  quantum-rotor limit `a ≈ √N₀ e^{iθ}` of the plaquette
 
 Notes for whoever continues:
 
