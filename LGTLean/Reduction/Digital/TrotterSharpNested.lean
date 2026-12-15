@@ -79,6 +79,10 @@ Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `secondor
   `LGT.GaugeSystem.norm_lie_lie_unitaryBondTerm_le` — `λ² d_U` and `λ³ d_U`.
 * `LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond` — the
   first-order error with the constants of lines 1120, 1136 and 1143.
+* `LGT.GaugeSystem.KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le_nestedCommutatorSum`
+  — the second-order error from any local bounds on the nested commutators.
+* `LGT.GaugeSystem.KogutSusskind.norm_lie_lie_splitTerm_le_sharpNestedWeight` — the local bounds
+  of lines 1157–1171.
 * `LGT.GaugeSystem.KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested` — the
   second-order error with the constants of lines 1157–1171.
 * `LGT.Digital.isCoefficientAlgebra_linkDiagonalAlgebra`,
@@ -1126,43 +1130,27 @@ theorem norm_exp_sub_trotter_fermionic_le_unitaryBond
     (mul_le_mul_of_nonneg_right (hlam l) (Nat.cast_nonneg _))
 
 
-/-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian, with the sharp
-nested commutators of the source.** Let every bond term be a unitary bond
-`t_l ψ†_x W_l ψ_y + h.c.` with `|t_l| ≤ λ_{GM}` and coefficients in an algebra of coefficients;
-let different bonds have different end points (`hsimple`) and three pairwise meeting bonds share
-a vertex (`htri`, as on a bipartite graph; both hold for the links of the hypercubic lattice of
-the source); let the mass terms be `μ_v N_v` with `|μ_v| ≤ M` and the link entries commute.
-Then the symmetric product
-formula satisfies
-`‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) Σ_{(a,b,c)} ν(a,b,c)`, the sum over the triples of
-`ProductFormula.nestedCommutatorSum` for `TermsInteract`, with the weights `sharpNestedWeight`:
-`λ_{GM}³ d_U` for three bonds (arXiv:1804.02082, line 1171), `M λ_{GM}² d_U` and
-`2 M λ_{GM}² d_U` for a mass and two bonds (line 1163), `M² λ_{GM} d_U` for two masses and a
-bond (line 1164), and `4 ε λ_{GM}² d_U²`, `4 ε² λ_{GM} d_U` for an electric term and two bonds or
-a bond and two electric terms (lines 1160–1162). The only norm hypotheses are `‖E_e‖ ≤ ε`,
-`‖B_p‖ ≤ β`, `|μ_v| ≤ M` and `|t_l| ≤ λ_{GM}`.
-
-**Local fix (number of components):** the source's `d_U` is the number `card n` of colour
-components at a vertex, and its constants are reproduced with this `d_U`; the triples
-`[[H_E, H_{GM}], H_M]` and `[[H_B, H_E], H_{GM}]`, which the source omits, enter with
-`2 ε M λ_{GM} d_U` and `4 β ε λ_{GM} d_U`. See `docs/paper-gaps/bzfc18_trotter_constants.tex`. -/
-theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
-    (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
-    (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a)
-    (hA : S.IsCoefficientAlgebra τ A.toSubalgebra) (bond : L → UnitaryBond V n A)
-    (hbond : ∀ l, K.bondTerm τ grp l = S.unitaryBondTerm τ (bond l))
-    (hsimple : ∀ l l', (bond l).verts = (bond l').verts → l = l')
-    (htri : ∀ l l' l'', ¬Disjoint (bond l).verts (bond l').verts →
-      ¬Disjoint (bond l).verts (bond l'').verts → ¬Disjoint (bond l').verts (bond l'').verts →
-        ((bond l).verts ∩ (bond l').verts ∩ (bond l'').verts).Nonempty)
-    {μ : V → ℂ} (hmass : ∀ v, K.mass v = μ v • (S.matter v).number) (hU : S.LinkEntriesCommute)
+/-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local
+nested commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` with commuting link
+entries and Hermitian parts, and any weights `ν` bounding `‖[[f_a, f_b], f_c]‖` for the triples
+of the second-order formula (`a` in an earlier part than `b` and not in a later part than `c`,
+`a` interacting with `b`, and `c` with `a` or `b`), the symmetric product formula satisfies
+`‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) nestedCommutatorSum`. This is `Secondorder` of
+arXiv:1804.02082 (lines 543–555) for the splitting `Trott` (line 560); the weights of
+`sharpNestedWeight` give the constants of lines 1157–1171. -/
+theorem norm_exp_sub_symmetricTrotter_fermionic_le_nestedCommutatorSum
+    (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (hM : ∀ v, Commute (K.mass v) (τ v))
+    (hU : S.LinkEntriesCommute)
     (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
     (hHE : (S.electric K.electric).IsHermitian)
-    (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) {β ε M lam : ℝ}
-    (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
-    (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β)
-    (hμ : ∀ v, ‖μ v‖ ≤ M) (hlam : ∀ l, ‖(bond l).coupling‖ ≤ lam) (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+    (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian)
+    (hHG : ∀ i, (K.gaugeMatter τ grp cls i).IsHermitian)
+    {ν : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → ℝ}
+    (hν : ∀ a b c, splitGroup cls a < splitGroup cls b →
+      splitGroup cls a ≤ splitGroup cls c → K.TermsInteract grp a b →
+        (K.TermsInteract grp a c ∨ K.TermsInteract grp b c) →
+          ‖⁅⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆, K.splitTerm τ grp c⁆‖ ≤ ν a b c)
+    (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
         (exp ((-Complex.I * (t / (2 * N) : ℝ)) •
             ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) *
@@ -1178,12 +1166,7 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
                   ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))) ^ N‖ ≤
       |t| ^ 3 / (12 * N ^ 2) *
         ProductFormula.nestedCommutatorSum (splitGroup cls) (K.TermsInteract grp)
-          (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c)
-          (sharpNestedWeight β ε M lam (Fintype.card n)) := by
-  set d : ℝ := (Fintype.card n : ℝ) with hd
-  have hd0 : 0 ≤ d := Nat.cast_nonneg _
-  have hM : ∀ v, Commute (K.mass v) (τ v) := fun v ↦ by
-    rw [hmass]; exact (hτ v).commute_number.smul_left _
+          (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c) ν := by
   have hcomm : ∀ a b, ¬K.TermsInteract grp a b →
       Commute (K.splitTerm τ grp a) (K.splitTerm τ grp b) := fun a b h ↦
     K.commute_splitTerm_of_linkEntriesCommute τ grp hτ hM hU h
@@ -1193,10 +1176,6 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
     intro a b c _ h
     rw [not_or] at h
     exact ring_lie_lie_eq_zero_of_commute (hcomm a c h.1) (hcomm b c h.2)
-  have hHG : ∀ i, (K.gaugeMatter τ grp cls i).IsHermitian := fun i ↦ by
-    rw [Matrix.isHermitian_iff_isSelfAdjoint, gaugeMatter]
-    exact isSelfAdjoint_sum _ fun l _ ↦ by
-      rw [hbond]; exact isSelfAdjoint_unitaryBondTerm hstar hA _
   have hH : ∀ k, (∑ a with splitGroup cls a = k, K.splitTerm τ grp a).IsHermitian := fun k ↦ by
     rw [K.sum_filter_splitGroup τ grp cls k]
     exact Fin.cases hHB (Fin.cases hHE (Fin.cases hHM hHG)) k
@@ -1205,7 +1184,39 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
     simp only [Fintype.sum_sum_type, splitTerm, gaugeMatter]
     rw [Finset.sum_fiberwise Finset.univ cls]
     abel
-  -- the local bounds
+  have key := ProductFormula.norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum
+    (K.splitTerm τ grp) (splitGroup cls) (K.TermsInteract grp) _ hcomm hs hH hν t hN
+  rw [hsum] at key
+  simp only [K.sum_filter_splitGroup τ grp cls, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ,
+    List.prod_cons, List.reverse_cons, List.prod_append, List.prod_nil, mul_one] at key
+  simpa only [mul_assoc] using key
+
+
+omit [Fintype L] [Fintype E] [Fintype P] in
+/-- **The sharp local nested commutators of the fermionic Kogut–Susskind Hamiltonian**: for
+unitary bonds with couplings at most `λ_{GM}`, pairwise different end points and no triangles,
+masses `μ_v N_v` with `|μ_v| ≤ M`, `‖E_e‖ ≤ ε` and `‖B_p‖ ≤ β`, every triple of the
+second-order formula satisfies `‖[[f_a, f_b], f_c]‖ ≤ sharpNestedWeight β ε M λ_{GM} d_U a b c`:
+the constants of arXiv:1804.02082, lines 1157–1171. -/
+theorem norm_lie_lie_splitTerm_le_sharpNestedWeight (hτ : ∀ v, (S.matter v).IsJWString (τ v))
+    (hc : ∀ v, (S.matter v).IsCAR)
+    (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a)
+    (hA : S.IsCoefficientAlgebra τ A.toSubalgebra) (bond : L → UnitaryBond V n A)
+    (hbond : ∀ l, K.bondTerm τ grp l = S.unitaryBondTerm τ (bond l))
+    (hsimple : ∀ l l', (bond l).verts = (bond l').verts → l = l')
+    (htri : ∀ l l' l'', ¬Disjoint (bond l).verts (bond l').verts →
+      ¬Disjoint (bond l).verts (bond l'').verts → ¬Disjoint (bond l').verts (bond l'').verts →
+        ((bond l).verts ∩ (bond l').verts ∩ (bond l'').verts).Nonempty)
+    {μ : V → ℂ} (hmass : ∀ v, K.mass v = μ v • (S.matter v).number) {β ε M lam : ℝ}
+    (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
+    (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β)
+    (hμ : ∀ v, ‖μ v‖ ≤ M) (hlam : ∀ l, ‖(bond l).coupling‖ ≤ lam) (a b c : P ⊕ E ⊕ V ⊕ L)
+    (hab : splitGroup cls a < splitGroup cls b) (hac : splitGroup cls a ≤ splitGroup cls c)
+    (hr : K.TermsInteract grp a b) (hs' : K.TermsInteract grp a c ∨ K.TermsInteract grp b c) :
+    ‖⁅⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆, K.splitTerm τ grp c⁆‖ ≤
+      sharpNestedWeight β ε M lam (Fintype.card n) a b c := by
+  set d : ℝ := (Fintype.card n : ℝ) with hd
+  have hd0 : 0 ≤ d := Nat.cast_nonneg _
   have hlam0 : ∀ l, 0 ≤ lam := fun l ↦ (norm_nonneg _).trans (hlam l)
   have hM0 : ∀ v : V, 0 ≤ M := fun v ↦ (norm_nonneg _).trans (hμ v)
   have hη : ∀ l, ‖K.bondTerm τ grp l‖ ≤ lam * d := fun l ↦ by
@@ -1264,38 +1275,87 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
     have h2 := mul_le_mul h1 (hlam l'') (norm_nonneg _) (mul_nonneg (hlam0 l) (hlam0 l))
     calc _ ≤ lam * lam * lam * d := mul_le_mul_of_nonneg_right h2 hd0
       _ = lam ^ 3 * d := by ring
-  have hν : ∀ a b c, splitGroup cls a < splitGroup cls b →
-      splitGroup cls a ≤ splitGroup cls c → K.TermsInteract grp a b →
-        (K.TermsInteract grp a c ∨ K.TermsInteract grp b c) →
-          ‖⁅⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆, K.splitTerm τ grp c⁆‖ ≤
-            sharpNestedWeight β ε M lam d a b c := by
-    intro a b c hab hac hr hs'
-    rcases a with p | e | v | l <;> rcases b with p' | e' | v' | l' <;>
-      rcases c with p'' | e'' | v'' | l'' <;>
-      try first
-        | (simp only [splitGroup, Fin.lt_def, Fin.val_succ, Fin.val_zero] at hab
-           omega)
-        | (simp only [splitGroup, Fin.le_def, Fin.val_succ, Fin.val_zero] at hac
-           omega)
-        | (simp [TermsInteract, TermsMeet, splitVertices, splitLinks, isMagneticBond] at hr; done)
-        | (simp [TermsInteract, TermsMeet, splitVertices, splitLinks, isMagneticBond] at hs';
-            done)
-    · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hB p'')
-    · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hE e'')
-    · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hη l'')
-    · exact ProductFormula.norm_lie_lie_le_of_le (hE e) (hη l') (hE e'')
-    · exact kEGM e l' v''
-    · exact ProductFormula.norm_lie_lie_le_of_le (hE e) (hη l') (hη l'')
-    · exact kMGM v l' v''
-    · exact kMGG v l' l''
-    · exact kGGG l l' l'' fun h ↦ by subst h; exact lt_irrefl _ hab
-  have key := ProductFormula.norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum
-    (K.splitTerm τ grp) (splitGroup cls) (K.TermsInteract grp) _ hcomm hs hH hν t hN
-  rw [hsum] at key
-  simp only [K.sum_filter_splitGroup τ grp cls, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ,
-    List.prod_cons, List.reverse_cons, List.prod_append, List.prod_nil, mul_one] at key
-  simpa only [mul_assoc] using key
+  rcases a with p | e | v | l <;> rcases b with p' | e' | v' | l' <;>
+    rcases c with p'' | e'' | v'' | l'' <;>
+    try first
+      | (simp only [splitGroup, Fin.lt_def, Fin.val_succ, Fin.val_zero] at hab
+         omega)
+      | (simp only [splitGroup, Fin.le_def, Fin.val_succ, Fin.val_zero] at hac
+         omega)
+      | (simp [TermsInteract, TermsMeet, splitVertices, splitLinks, isMagneticBond] at hr; done)
+      | (simp [TermsInteract, TermsMeet, splitVertices, splitLinks, isMagneticBond] at hs';
+          done)
+  · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hB p'')
+  · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hE e'')
+  · exact ProductFormula.norm_lie_lie_le_of_le (hB p) (hE e') (hη l'')
+  · exact ProductFormula.norm_lie_lie_le_of_le (hE e) (hη l') (hE e'')
+  · exact kEGM e l' v''
+  · exact ProductFormula.norm_lie_lie_le_of_le (hE e) (hη l') (hη l'')
+  · exact kMGM v l' v''
+  · exact kMGG v l' l''
+  · exact kGGG l l' l'' fun h ↦ by subst h; exact lt_irrefl _ hab
 
+/-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian, with the sharp
+nested commutators of the source.** Let every bond term be a unitary bond
+`t_l ψ†_x W_l ψ_y + h.c.` with `|t_l| ≤ λ_{GM}` and coefficients in an algebra of coefficients;
+let different bonds have different end points (`hsimple`) and three pairwise meeting bonds share
+a vertex (`htri`, as on a bipartite graph; both hold for the links of the hypercubic lattice of
+the source); let the mass terms be `μ_v N_v` with `|μ_v| ≤ M` and the link entries commute.
+Then the symmetric product
+formula satisfies
+`‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) Σ_{(a,b,c)} ν(a,b,c)`, the sum over the triples of
+`ProductFormula.nestedCommutatorSum` for `TermsInteract`, with the weights `sharpNestedWeight`:
+`λ_{GM}³ d_U` for three bonds (arXiv:1804.02082, line 1171), `M λ_{GM}² d_U` and
+`2 M λ_{GM}² d_U` for a mass and two bonds (line 1163), `M² λ_{GM} d_U` for two masses and a
+bond (line 1164), and `4 ε λ_{GM}² d_U²`, `4 ε² λ_{GM} d_U` for an electric term and two bonds or
+a bond and two electric terms (lines 1160–1162). The only norm hypotheses are `‖E_e‖ ≤ ε`,
+`‖B_p‖ ≤ β`, `|μ_v| ≤ M` and `|t_l| ≤ λ_{GM}`.
+
+**Local fix (number of components):** the source's `d_U` is the number `card n` of colour
+components at a vertex, and its constants are reproduced with this `d_U`; the triples
+`[[H_E, H_{GM}], H_M]` and `[[H_B, H_E], H_{GM}]`, which the source omits, enter with
+`2 ε M λ_{GM} d_U` and `4 β ε λ_{GM} d_U`. See `docs/paper-gaps/bzfc18_trotter_constants.tex`. -/
+theorem norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested
+    (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
+    (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a)
+    (hA : S.IsCoefficientAlgebra τ A.toSubalgebra) (bond : L → UnitaryBond V n A)
+    (hbond : ∀ l, K.bondTerm τ grp l = S.unitaryBondTerm τ (bond l))
+    (hsimple : ∀ l l', (bond l).verts = (bond l').verts → l = l')
+    (htri : ∀ l l' l'', ¬Disjoint (bond l).verts (bond l').verts →
+      ¬Disjoint (bond l).verts (bond l'').verts → ¬Disjoint (bond l').verts (bond l'').verts →
+        ((bond l).verts ∩ (bond l').verts ∩ (bond l'').verts).Nonempty)
+    {μ : V → ℂ} (hmass : ∀ v, K.mass v = μ v • (S.matter v).number) (hU : S.LinkEntriesCommute)
+    (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
+    (hHE : (S.electric K.electric).IsHermitian)
+    (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) {β ε M lam : ℝ}
+    (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
+    (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β)
+    (hμ : ∀ v, ‖μ v‖ ≤ M) (hlam : ∀ l, ‖(bond l).coupling‖ ≤ lam) (t : ℝ) {N : ℕ}
+    (hN : 0 < N) :
+    ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
+        (exp ((-Complex.I * (t / (2 * N) : ℝ)) •
+            ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) *
+          exp ((-Complex.I * (t / (2 * N) : ℝ)) • S.electric K.electric) *
+            exp ((-Complex.I * (t / (2 * N) : ℝ)) • ∑ v, S.matterEmb v (K.mass v)) *
+              (List.ofFn fun i ↦
+                exp ((-Complex.I * (t / (2 * N) : ℝ)) • K.gaugeMatter τ grp cls i)).prod *
+          ((List.ofFn fun i ↦
+              exp ((-Complex.I * (t / (2 * N) : ℝ)) • K.gaugeMatter τ grp cls i)).reverse.prod *
+            exp ((-Complex.I * (t / (2 * N) : ℝ)) • ∑ v, S.matterEmb v (K.mass v)) *
+              exp ((-Complex.I * (t / (2 * N) : ℝ)) • S.electric K.electric) *
+                exp ((-Complex.I * (t / (2 * N) : ℝ)) •
+                  ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))) ^ N‖ ≤
+      |t| ^ 3 / (12 * N ^ 2) *
+        ProductFormula.nestedCommutatorSum (splitGroup cls) (K.TermsInteract grp)
+          (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c)
+          (sharpNestedWeight β ε M lam (Fintype.card n)) := by
+  refine norm_exp_sub_symmetricTrotter_fermionic_le_nestedCommutatorSum cls hτ
+    (fun v ↦ by rw [hmass]; exact (hτ v).commute_number.smul_left _) hU hHB hHE hHM
+    (fun i ↦ ?_) (fun a b c hab hac hr hs ↦ norm_lie_lie_splitTerm_le_sharpNestedWeight cls hτ hc
+      hstar hA bond hbond hsimple htri hmass hE hB hμ hlam a b c hab hac hr hs) t hN
+  rw [Matrix.isHermitian_iff_isSelfAdjoint, gaugeMatter]
+  exact isSelfAdjoint_sum _ fun l _ ↦ by
+    rw [hbond]; exact isSelfAdjoint_unitaryBondTerm hstar hA _
 end UnitaryBonds
 
 end KogutSusskind

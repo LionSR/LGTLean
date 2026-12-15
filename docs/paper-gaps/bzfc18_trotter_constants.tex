@@ -374,32 +374,80 @@ $\varepsilon=\lambda_E\max_j|f(j)|$ and $\beta=\lambda_B$.
   $\varepsilon\lambda^2$ ($2(4d-1)$, from $(2(2d-1)+1)4d_U^2$ of line 1161),
   $\varepsilon^2\lambda$ ($1$, line 1162), $M\lambda^2$ ($4d$, line 1163) and
   $M^2\lambda$ ($1$, line 1164), for every $d$.
-\item \emph{$\beta^2\varepsilon$}: $8(d-1)(8d-11)$ against the source's
-  $16(d-1)^2$, at $d=2$ $40$ against $16$. The count takes every plaquette $p'$
-  meeting $p$ or the link $e$. When the entries of the link variables commute,
+\item \emph{$\beta^2\varepsilon$}: $8(d-1)(8d-11)$ in the count of meeting terms
+  against the source's $16(d-1)^2$, at $d=2$ $40$ against $16$. The count takes every
+  plaquette $p'$ meeting $p$ or the link $e$. When the entries of the link variables commute,
   the Wilson loops commute and the Jacobi identity gives
-  $[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]$, which vanishes unless $e$ lies on
-  $p'$; the $4(d-1)$ plaquette terms through $e$ give the source's constant,
-  which is sharp.
-\item \emph{$\lambda^3$}: $\frac{(2d-1)(4d-1)}{2}$ against the source's
-  $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$, at $d=2$ $\frac{21}{2}$ against
+  $[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]$, which vanishes unless $e$ lies on $p'$; the
+  $4(d-1)$ plaquette terms through $e$ give the source's constant.
+\item \emph{$\lambda^3$}: $\frac{(2d-1)(4d-1)}{2}$ in the count of meeting terms against the
+  source's $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$, at $d=2$ $\frac{21}{2}$ against
   $\frac{17}{2}$. For bonds $l,l'$ meeting at $u$, with other end points $x$ and
   $y$, the count takes a third bond of each later class at $u$, at $x$ and at
   $y$. The commutator $[h_l,h_{l'}]$ is a tunnelling term between $x$ and $y$
   that does not act at $u$, and on a bipartite lattice a bond at $u$ other than
   $l$ and $l'$ has no end point in $\{x,y\}$, so these star triples vanish.
   Without them a pair has $2n+1$ third bonds instead of $3n$, and the total
-  is the source's $\sum_x\bigl(x^2+\frac x2\bigr)$ of line 1180, which is sharp.
+  is the source's $\sum_x\bigl(x^2+\frac x2\bigr)$ of line 1180.
 \item \emph{$\beta\varepsilon\lambda$}: $8(d-1)$, at $d=2$ $8$; the triples
   $[[H_B,H_E],H_{GM}]$, omitted by the source (section Deviations).
 \item \emph{$\varepsilon M\lambda$}: $2$ for every $d$; the triples
   $[[H_E,H_{GM}],H_M]$, omitted by the source.
 \end{itemize}
-The two excesses come from the relation of meeting terms used for the count,
-which is coarser than the nonvanishing of the nested commutators; the formal
-bound is therefore larger than the printed one in these two coefficients
-(local fix), and it contains the two omitted triples, without which the
-printed bound is not proved.
+The two excesses of the count of meeting terms come from that relation, which is coarser than
+the nonvanishing of the nested commutators; they are removed in the sharp count below.
+
+\paragraph{Sharp count without the vanishing triples.} In
+\texttt{LGTLean/Reduction/Digital/TrotterVanishing.lean} the triples of the two excesses are
+given weight zero (\texttt{KogutSusskind.IsVanishingTriple},
+\texttt{KogutSusskind.vanishingNestedWeight}): a plaquette $p$, a link $e$ and a plaquette $p'$
+with $e\notin p'$, and three bonds $l,l',l''$ with no end point of $l''$ in $l\setminus l'$ or in
+$l'\setminus l$. Both nested commutators vanish:
+$[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]=0$ since Wilson loops commute when the link entries
+commute (\texttt{LinkEntriesCommute.commute\_wilsonLoop}) and $E_e$ commutes with $B_{p'}$ for
+$e\notin p'$; and $[[h_l,h_{l'}],h_{l''}]=0$ for unitary bonds with different end points, since
+$[h_l,h_{l'}]$ is a tunnelling term between the far end points
+(\texttt{GaugeSystem.lie\_lie\_unitaryBondTerm\_eq\_zero}). The second-order error is at most
+$\frac{|t|^3}{12N^2}$ times the count with these weights
+(\texttt{KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_vanishingNested}), under
+the hypotheses of the sharp nested bound and with no further one. On a regular lattice as above
+whose links lie in $\rho$ plaquette terms each, the count is
+(\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_eq})
+\begin{multline}
+  \#P\,(64\beta\varepsilon^2+16\beta\varepsilon\lambda d_U+8\rho\beta^2\varepsilon)
+  +\#E\,(4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2
+  +2\varepsilon^2\lambda d_U)\\
+  +\#V\,q\,(2qM\lambda^2d_U+M^2\lambda d_U)
+  +\#V\,q(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U ;
+\end{multline}
+a bond with $n$ later classes now contributes $2n(2n+1)\lambda^3d_U$: $2n$ bonds $l'$ and, for
+each, the $n$ later bonds at each far end point and the bond of the class of $l$ at the far end
+point of $l'$ (\texttt{IsMatchingSplitting.card\_far}). On the periodic hypercubic lattice
+($\rho=4(d-1)$) the second-order bound becomes $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$
+times
+\begin{multline}
+  (d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda d_U
+  +16(d-1)\beta^2\varepsilon\bigr)
+  +2\varepsilon M\lambda d_U+2(4d-1)\varepsilon\lambda^2d_U^2+\varepsilon^2\lambda d_U\\
+  +4dM\lambda^2d_U+M^2\lambda d_U+(2d-1)\Bigl(\frac{4d-1}{3}+\frac12\Bigr)\lambda^3d_U ,
+\end{multline}
+every coefficient of \texttt{secondordertrott} (with $\beta=\lambda_Bd_U$) plus the two omitted
+triples. For the model of \texttt{LGTLean/Models/FiniteGroupFermion/} on the $L\times L$ torus,
+$L$ even and $L>2$, every link lies in four plaquette terms
+(\texttt{LGT.FiniteGroupFermion.card\_filter\_mem\_links\_plaquette\_model}), and
+\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_symmetricTrotter\_le\_closedForm\_sharp} in
+\texttt{TrotterClosedFormSharp.lean} states
+\begin{multline}
+  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}
+  \Bigl(32\beta\varepsilon^2+16\beta^2\varepsilon+8\beta\varepsilon\lambda
+  +14\varepsilon\lambda^2+\varepsilon^2\lambda+2\varepsilon M\lambda\\
+  +8M\lambda^2+M^2\lambda+\frac{17}{2}\lambda^3\Bigr).
+\end{multline}
+The constants $16(d-1)^2$ and $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$ of the source are thus
+the counts of the triples of the two families that are not shown to vanish; the source's
+constants are correct, and the bound differs from the printed one only by the two omitted
+triples (local fix). Whether the remaining triples can vanish for particular groups is not
+examined.
 
 \paragraph{The cubic-lattice bounds of lines 616--629.} With $d=3$, $d_U=1$ and
 $\mathcal N_{\mathrm{links}}=3(L-1)L^2$, the printed $\mathbb Z_N$ bounds are the
@@ -409,9 +457,9 @@ keeps the uncorrected $\lambda_{GM}^2\frac54$, which is $\frac52$; the
 second-order line is consistent with \texttt{secondordertrott} and so carries
 the two omitted triples and the source's sharp constants.
 
-Open: the general-$d$ formulas above are not formalized (only $d=2$); the
-sharp counts of the $\beta^2\varepsilon$ and $\lambda^3$ triples need a relation
-finer than meeting terms; and the coefficient algebra of the representation
+Open: the general-$d$ closed forms above are formalized as counts on any regular lattice with
+perfect-matching classes, and evaluated only at $d=2$ (the hypercubic lattice in $d>2$ is not
+constructed); and the coefficient algebra of the representation
 basis of a compact group, whose link entries do not commute.
 
 \end{document}
