@@ -36,6 +36,12 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
+- `zb14_finite_fourier_scope.tex` (scope restriction, open): the Fourier
+  transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
+  formalized for finite groups, with completeness of the irreducible
+  representations stated as bijectivity of the group-algebra map, and Prop. 3
+  stopping before the Clebsch–Gordan step, which as printed needs
+  multiplicity-free tensor products.
 - `su2_monomial_coupling.tex` (scope restriction, resolved): the explicit `SU(2)`
   coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
   monomial bases of the spaces of homogeneous polynomials and intertwiners

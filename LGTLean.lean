@@ -168,6 +168,7 @@ import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge

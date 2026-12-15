@@ -1123,6 +1123,20 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   equivalences and `linkL2` intertwines them with the left and right translations of the link
   (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
   arXiv:1511.08426 `FTrans`)
+- [x] the Fourier transform of a finite group (arXiv:1409.3085v2 `Fourier`, lines 93–101;
+  `Realization/FiniteFourier.lean`): the great orthogonality theorem, `Σ_J (dim J)² = |G|`, the
+  unitary Fourier matrix and the linear equivalence of the representation-basis and
+  group-element link spaces intertwining the left and right translations
+  (`LGT.FiniteFourier.fourierMatrix_mul_conjTranspose`, `sum_card_sq`, `fourierEquiv`,
+  `fourier_leftHom`, `fourier_rightHom`); a complete family of unitary irreducible
+  representations exists for every finite group (`exists_unitary_complete`, Artin–Wedderburn
+  and unitarization); Prop. 3 in the form before the Clebsch–Gordan step, the matrix elements of
+  the group-element link variable in the representation basis
+  (`fourierAdjoint_U_fourier_single`; scope restriction
+  `docs/paper-gaps/zb14_finite_fourier_scope.tex`)
+- [ ] for the finite Fourier transform: bijectivity of the group-algebra map from irreducibility
+  in Mathlib's sense; the Clebsch–Gordan form `Uj` with multiplicity labels; move the
+  orthogonality and unitarization to QICLean
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
