@@ -992,6 +992,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`, `not_forall_exists_gaugeAction`,
   `Examples/PEPS/FarRegionCounterexample.lean`); the far-region hypotheses of
   `GaugeNecessityVertex.lean` are corrections of the source (false source, resolved)
+- [x] the mirror at the source of a link: with both links reversed and the link tensors
+  transposed, the same example refutes `thm:1` at the source of a link
+  (`R_e(g) B_e = B_e V_{e^o}(g)`) and `eq:13` at a vertex whose links all leave it, when the
+  far region contains a link at that vertex
+  (`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`,
+  `not_forall_exists_gaugeAction`, `Examples/PEPS/FarRegionCounterexampleSource.lean`)
 - [x] the identification of the link space with `L²(SU(2))` (Peter–Weyl), algebraic half: `SU(2)`
   is a compact group with normalized Haar measure (`LGT.SU2Irreps.haarSU2`); Schur's lemma for
   the Wigner matrices on `SU(2)` (`eq_smul_one_of_forall_wigner_mul_eq`,

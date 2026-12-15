@@ -292,7 +292,8 @@ and the proof (lines 871–938), where the links at the source are added to `Ro`
 
 **Corrected (false-source, far region):** `Rt` contains no link at the source of `e₀`; without
 it the theorem fails by the mirror image of the counterexample to
-`exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. See
+`exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
+(`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
 theorem exists_linkTensor_mul_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
