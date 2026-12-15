@@ -539,7 +539,7 @@ Stage 5:
   trivial-flux state (`gaugeSum_one_eq_checkerboardState_toricCodeFluxState_one`)
 - [x] `TorusGroundSpace.lean` rewritten on the rectangular-torus lemma: the integration
   `LGT.Z2.torus_exists_eq_mul_of_flat` (`cyclicPrefixProd`) lives in
-  `Examples/Z2Square/TorusGroundSpace.lean` and gives both the square torus
+  `Gauge/Lattices/SquareTorusWindings.lean` and gives both the square torus
   (`exists_gaugeAct_of_flat`, `prod_row_eq`, `prod_column_eq`, `exists_mul_add_one_eq`) and the
   checkerboard torus; the path gauge of the square torus is deleted
 
@@ -823,8 +823,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   every plaquette of the rectangle and the torus (`Z2Gauss.lean`), with `𝒰 f f† 𝒰† = f f†`
   (line 259); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
   `ℤ₂` average (`Z2GaugeRange.lean`); line 404 says `X` where `Gauss3` is a product of `Z`s
-- [ ] the loop basis and the other topological sectors on the torus; the explicit lattice with
-  an outside vertex; bulk meson closed forms on the torus
+- [x] the other topological sectors (line 446): the sector of a sign configuration `c` is the
+  zero-loop sector of the twisted qubits `q_ℓ ∘ Ad X^{c_ℓ}`, so isometry, range and compression
+  hold for `zConfigProj c` with the Hamiltonian `K.twist c` (`Z2Sectors.lean`); on the torus the
+  four sectors are labelled by windings, the plaquettes and the two cycles give the law on every
+  closed path, the physical space is the sum of the four sectors (`eq_sum_torusSectors`), and
+  `H_w` flips the hopping across the two seams (`Z2TorusSectors.lean`); windings and integration
+  moved to `Gauge/Lattices/SquareTorusWindings.lean`
+- [x] the lattice with an outside vertex `Lattice.withOutside` and the open rectangle
+  `openRectangle` of Fig. 3a, connected, with the equivalence for both parities
+  (`Gauge/Lattices/OutsideVertex.lean`, `Z2OpenLattice.lean`)
+- [ ] the loop basis `A_L|L=0⟩` itself; the open-rectangle plaquettes (bulk, boundary, corner)
+  generate the closed paths of Λ⁺; bulk meson closed forms on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
