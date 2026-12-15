@@ -52,8 +52,12 @@ The argument uses only the centre, so it is the statement that flux of nontrivia
 cannot end. For a charge on which the centre acts trivially the bound fails in general: for the
 two-dimensional representation `r` of the symmetric group `S₃`, which is self-dual with
 `r ⊗ r ⊗ r` containing the trivial representation, a loop of flux `r` around a plaquette through
-`x` screens the charge at a cost independent of `dist(x, y)` (not formalized). Hence the
-hypothesis is the action of a central element, not the nontriviality of the charge alone.
+`x` screens the charge at a cost independent of `dist(x, y)`. This is formalized in
+`LGTLean/Examples/S3Screening.lean`: the screened state on a rectangle has the eigenvalue
+`8 f(r)` at every distance (`LGT.S3Screening.screenedState_rectangle`), so no linear bound holds
+(`LGT.S3Screening.not_forall_le_eigenvalue`), and the centre of `S₃` is trivial
+(`LGT.S3Screening.eq_one_of_matterEmb_charge`). Hence the hypothesis is the action of a central
+element, not the nontriviality of the charge alone.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 ("The minimal energy is obtained for the direct line") and lines 1150–1157
