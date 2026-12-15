@@ -57,6 +57,14 @@ Notes:
   carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
   legs are contracted with bras. With `R_g^†` on kets the map is not a
   homomorphism for a nonabelian group.
+- `bgmpzc24_invertible_neighbourhoods.tex` (scope restriction, open): Theorem
+  `thm:1` of arXiv:2410.18947 (necessity of `eqB`) is formalized with the
+  region at the transformed end of the link containing the other links at
+  that end, which the source's "without loss of generality" (lines 872–876)
+  assumes without the left and right injectivity it needs, and for a nonzero
+  state, which the source does not assume; uniqueness and the representation
+  property use injectivity of the link tensor on the leg. Theorem `thm:2` is
+  not formalized.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
   lines 1749–1834) is formalized as the exact identity
