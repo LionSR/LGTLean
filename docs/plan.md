@@ -498,8 +498,12 @@ Stage 4, started:
 - [x] the bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
   (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
   `isLeftCanonicalBNTPresentation_iff`)
-- [ ] the unitary, topology-free version of the compact statements (orthogonal complements);
-  reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
+- [x] the unitary, topology-free version of the compact statements, with the source's
+  hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
+  `Matrix.hasInvariantComplements_of_unitary`), `exists_mul_eq_fromBlocks_mul_of_unitary`,
+  `exists_tensor_decomposition_of_unitary`, `exists_physicalSpace_decomposition_of_unitary`,
+  `exists_elementaryABlock_iff_of_unitary_of_unitary`, `exists_finrank_elementaryABlock_of_unitary`
+- [ ] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
@@ -688,7 +692,10 @@ Stage 9:
   parts are Hermitian and the `t²/(2n)` bound holds
   (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `ColourPhaseCancellation.lean`)
-- [ ] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers
+- [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
+  hop lemmas in `Gauge/JordanWigner.lean`, `Gauge/StringEnergy.lean`,
+  `Realization/HardCoreBoson.lean`, `Realization/FermionFockBasis.lean`;
+  `Reduction/Digital/PhaseCancellation.lean` restated with them)
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
