@@ -178,6 +178,7 @@ import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
+import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
@@ -267,6 +268,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.BasisOfNormalTensors
@@ -292,6 +294,7 @@ import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.GlobalSymmetry

@@ -862,8 +862,21 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   injectivity on symmetric states (`LGT.GroupElement.gaugingMap_globalAction`,
   `gaugingMap_matterHopping`, `ungauge_gaugingMap`, `injOn_gaugingMap`; local fix
   `docs/paper-gaps/hvscv15_gauging_normalization.tex`)
-- [ ] the twirl `𝒢_Γ[O]` of 1407.1025 (lines 118–137) and its partial-trace inverse; restate
-  `Examples/Z2GaugeHiggs.lean` on the generic gauging map
+- [x] the operator twirl `𝒫_Γ` of a finite gauge group on any gauge system (`Rep/GaugeTwirl.lean`):
+  `𝒫[1] = 1`, `[𝒫_Γ[O], P_v] = 0`, idempotence (1407.1025, lines 118–137;
+  `LGT.GaugeSystem.gaugeTwirl_one`, `commute_gaussProjector_gaugeTwirl`, `gaugeTwirl_gaugeTwirl`)
+- [x] the gauged operators `𝒢_Γ[O] = 𝒫_Γ[O ⊗ |1⟩⟨1|]` for group-element links
+  (`Realization/GroupElementTwirl.lean`): the formula on matter ⊗ vacuum,
+  `G O = |G|^{|Γ|-1} 𝒢_Γ[O] G` for symmetric `O` on connected `Γ`, and the inverse
+  `J†𝒢_Γ[O]J = |G|^{1-|Γ|} O`, the partial trace read as a compression
+  (`LGT.GroupElement.gaugingMap_apply_eq_operatorGauging`, `ungauge_operatorGauging_tmul_vacuum`,
+  `injOn_operatorGauging`; local fix `hvscv15_gauging_normalization.tex`)
+- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
+  `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
+  (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
+- [ ] restate `Examples/Z2GaugeHiggs.lean` on a `ℤ₂` gauge system so that its `gaussProjector` and
+  `gaugeAverage` are the generic ones (about 300 lines over four files); restate
+  `Examples/PEPS/RegularGroup.rightReg` as `LGT.PEPS.rightRegular`
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
   the three examples of 1708.00362
 - [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from

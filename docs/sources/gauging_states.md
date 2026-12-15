@@ -107,11 +107,11 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 2. **Explicit formula `eq:gauging`** (A:113–115). Asserted. Formalized (`LGT.GroupElement.gaugingMap_eq_sum`).
 3. **G U_Λ(g)=G; the image is gauge invariant** (A:111–116). No dangling edges. Argued. Formalized (`gaugingMap_globalAction`, `gaugingMap_mem_physical`).
 4. **G†G = c·∫dg U_Λ(g)** (A:116), hence the kernel is the complement of the invariants and G is injective on symmetric states. Needs a connected graph. Asserted. Formalized with the factor `|G|^{1-|V|}` on connected lattices (`ungauge_gaugingMap`, `injOn_gaugingMap`; `hvscv15_gauging_normalization.tex`).
-5. **[𝒫_Γ[O],P_v]=0, 𝒫_Γ[1]=1** (A:125). Asserted.
-6. **𝒢_Γ[O](⊗|1⟩)=c_Γ(⊗|1⟩)⊗Avg_G(O)** and **G O = 𝒢_Γ[O] G for symmetric O** (A:129–133). Asserted. The intertwining is formalized in reduced form (`gaugingMap_apply_of_commute`, `gaugingMap_siteEnd_of_mem_invariants`); the twirl 𝒢_Γ is not.
-7. **Partial-trace inverse of 𝒢_Γ on symmetric operators** (A:133–137). Asserted.
+5. **[𝒫_Γ[O],P_v]=0, 𝒫_Γ[1]=1** (A:125). Asserted. Formalized for finite G (`gaugeTwirl_one`, `commute_gaussProjector_gaugeTwirl`, `commute_gaugeProjector_gaugeTwirl`).
+6. **𝒢_Γ[O](⊗|1⟩)=c_Γ(⊗|1⟩)⊗Avg_G(O)** and **G O = 𝒢_Γ[O] G for symmetric O** (A:129–133). Asserted. The intertwining is formalized in reduced form (`gaugingMap_apply_of_commute`, `gaugingMap_siteEnd_of_mem_invariants`); the twirl form is `operatorGauging_tmul_vacuum_of_connected` and `gaugingMap_apply_eq_operatorGauging`, with the factor |G|^{|Γ|-1} and Γ connected.
+7. **Partial-trace inverse of 𝒢_Γ on symmetric operators** (A:133–137). Asserted. Formalized as a compression (`ungauge_operatorGauging_tmul_vacuum`, `injOn_operatorGauging`).
 8. **Minimal-coupling formula for hopping terms** (A:237–241). Asserted. Formalized (`gaugingMap_matterHopping`).
-9. **Virtual V⊗R' invariance of B_v, B_e and Ψ(B)=Gψ(A)** (A:173–188), given `eq:intertwiner`. Asserted.
+9. **Virtual V⊗R' invariance of B_v, B_e and Ψ(B)=Gψ(A)** (A:173–188), given `eq:intertwiner`. Asserted. Formalized for finite G (`gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`); scope `hvscv15_gauging_normalization.tex`.
 10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched.
 11. **Gauged parent Hamiltonian identities and the plaquette form** (A:209–228). Sketched.
 12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted.
