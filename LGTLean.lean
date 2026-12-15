@@ -273,9 +273,12 @@ import LGTLean.States.GaugeFieldSpace
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
+import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.GaussLaw
+import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
+import LGTLean.States.LocalSymmetryIrrepBasis
 import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterGaugeTensorBlockStructure
 import LGTLean.States.MatterTensorBlocks

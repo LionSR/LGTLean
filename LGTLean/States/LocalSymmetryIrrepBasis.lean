@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetryCF
 
@@ -101,18 +102,6 @@ end Irreducible
 section IrrepBasis
 
 variable {G : Type*} {α β ι : Type*} [Fintype α] [Fintype ι] [DecidableEq ι] {n : ι → ℕ}
-
-/-- In a block-diagonal basis the action on the component `(j, m)` involves only the block
-`j`. -/
-theorem sum_blockDiagonal'_smul {β : Type*} (D : ∀ j, Matrix (Fin (n j)) (Fin (n j)) ℂ)
-    (F : (Σ j, Fin (n j)) → Matrix β β ℂ) (j : ι) (m : Fin (n j)) :
-    ∑ q, blockDiagonal' D ⟨j, m⟩ q • F q = ∑ m', D j m m' • F ⟨j, m'⟩ := by
-  rw [Fintype.sum_sigma, Finset.sum_eq_single j]
-  · simp only [blockDiagonal'_apply_eq]
-  · intro k _ hk
-    exact Finset.sum_eq_zero fun m' _ ↦ by
-      rw [blockDiagonal'_apply_ne _ _ _ (Ne.symm hk), zero_smul]
-  · simp
 
 /-- The tensor `Ã^q = Σ_i U_{q i} A^i` in a new basis of the physical space is fixed by any
 `M` with `U Θ = M U` when `A` is fixed by `Θ`. Source: arXiv:1708.00362v2, proof of

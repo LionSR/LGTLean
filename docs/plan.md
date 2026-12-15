@@ -438,6 +438,22 @@ Stage 4, started:
 - [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
   act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
   `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)
+- [x] Proposition `prop:Singlets` of arXiv:1708.00362 (`States/LocalSinglets.lean`,
+  `LGT.MPS.local_invariant_iff_mem_productSubmodule`): a vector with a local symmetry lies in
+  `ℋ₀^{⊗N}`, and conversely, for any monoid and any homomorphism `Θ`; `ℋ₀^{⊗N}` is the span of
+  product vectors (`QuantumCircuit.productSubmodule`), described through one-site slices
+- [x] Corollary `cor:decomposeTheta` (`States/LocalSymmetryIrrepBasis.lean`,
+  `LGT.MPS.IsBNTExpansion.irrepComponent_trivial_of_local_invariant`): in a basis with
+  `U Θ(g) = (⊕_j D^j(g)) U`, `D^j` irreducible, `Ã^{j,m} ≠ 0` only when `D^j ≡ 1`; Theorem 1
+  under Definition 1 (`copySum_twisted_eq_of_local_invariant`)
+- [x] Proposition `thm:GaugeGlobSymm` (`States/GaugingGlobalSymmetry.lean`,
+  `LGT.MPS.exists_gauging_of_twist_eq`): from `Θ·A = X⁻¹AX` with `X` projective, the matrix units
+  `B` on `ℂ^D ⊗ ℂ^D`, `R = 1 ⊗ X`, `L = (X⁻¹)ᵀ ⊗ 1`, with multipliers `γ` and `γ⁻¹`, satisfy
+  Definitions 3 and 4 at every pair of neighbouring sites of every ring of `N ≥ 2` sites; the
+  converses of Theorems 2 and 3 are `pair_invariant_of_twist_eq` and
+  `triple_invariant_of_twist_eq`
+- [ ] move `QuantumCircuit.productSubmodule` to QICLean and `LGT.MPS.mpv_comp_add`,
+  `sum_mul_mpv_update_update` to TNLean
 - [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`
   (`LGT.MPS.exists_unitary_projectiveRepresentation_of_gauge_invariant`, `thm:OnlyFieldGaugeGroup`
   and `thm:InvFieldTensor` for a normal tensor; scope restriction, note
