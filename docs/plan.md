@@ -919,8 +919,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `exists_rep_linkTensor_mul_of_gaugeOp_eq` (`States/PEPS/GaugeNecessity.lean`); scope
   restriction (the region at the transformed end contains the other links there) and nonzero
   state (`bgmpzc24_invertible_neighbourhoods.tex`)
-- [ ] `thm:1` under `def:inj-nbhd` alone (`lem:injective`: adding a left or right injective link
-  to an injective region keeps it injective), and `thm:2` / `eq:13` (`lem:union-injective`)
+- [x] `lem:injective` and `lem:union-injective` (`States/PEPS/RegionUnion.lean`); `thm:1` under
+  `def:inj-nbhd` for left and right injective links, and `thm:2` / `eq:13`
+  (`States/PEPS/GaugeNecessityVertex.lean`), with the far region containing no link at the
+  transformed end (the source's reduction to this case is false;
+  `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`)
+- [ ] `thm:1` and `thm:2` when the far region contains links at the transformed end
 - [ ] the identification of the link space with `L²(SU(2))` (Peter–Weyl)
 
 Notes for whoever continues:

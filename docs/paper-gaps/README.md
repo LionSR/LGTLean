@@ -57,14 +57,15 @@ Notes:
   carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
   legs are contracted with bras. With `R_g^†` on kets the map is not a
   homomorphism for a nonabelian group.
-- `bgmpzc24_invertible_neighbourhoods.tex` (scope restriction, open): Theorem
-  `thm:1` of arXiv:2410.18947 (necessity of `eqB`) is formalized with the
-  region at the transformed end of the link containing the other links at
-  that end, which the source's "without loss of generality" (lines 872–876)
-  assumes without the left and right injectivity it needs, and for a nonzero
-  state, which the source does not assume; uniqueness and the representation
-  property use injectivity of the link tensor on the leg. Theorem `thm:2` is
-  not formalized.
+- `bgmpzc24_invertible_neighbourhoods.tex` (scope restriction, open): Theorems
+  `thm:1` and `thm:2` of arXiv:2410.18947 (necessity of `eqB` and `eq:13`) are
+  formalized for left and right injective link tensors, which the proof and
+  the caption at lines 945–950 assume, with the far region of each link
+  containing no link at the transformed end, and for a nonzero state, which
+  the source does not assume. The source's "without loss of generality"
+  (lines 872–876) removes links from an injective region; the note gives a
+  counterexample showing this need not keep it injective. `lem:union-injective`
+  is proved for nonempty virtual alphabets, which a nonzero state has.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
   lines 1749–1834) is formalized as the exact identity

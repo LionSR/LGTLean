@@ -211,6 +211,8 @@ import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.GaugeNecessity
+import LGTLean.States.PEPS.GaugeNecessityVertex
+import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
