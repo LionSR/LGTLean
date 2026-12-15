@@ -48,6 +48,7 @@ import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.ZNClock
+import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj

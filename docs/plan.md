@@ -1204,6 +1204,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   signed realization of the hard-core case applies; fermionic `ℤ₂` counterexample
   `fermionPairCreation_commute_gauge_and_notMem_span`
 - [ ] gauge-invariant operators for nonabelian groups
+- [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
+  `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
+  compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
+  `|E| g² (2π)² M⁴/(24N²)` eigenvalue by eigenvalue, also on the gauge-invariant window, and
+  converge as `N → ∞` (`LGT.ZNLimit.abs_eigenvalues_compressAlong_sub_le`,
+  `tendsto_eigenvalues_compressAlong`; note `zcr16_zn_large_n_limit.tex`)
+- [ ] for the `ℤ_N` limit: the untruncated comparison (a tail bound with
+  `λ(1 − cos δm) ≥ (2g²/π²) m²`), and `hamiltonianKS`, `hamiltonianZN` of `Examples/ZNLimit.lean`
+  stated as the library's Kogut–Susskind Hamiltonians read on the flux bases rather than as
+  separate definitions
 
 Notes for whoever continues:
 
