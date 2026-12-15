@@ -152,6 +152,13 @@ theorem length_cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y
   subst hx hy
   rfl
 
+/-- A path transported along equalities of its endpoints has the same links. -/
+@[simp]
+theorem links_cast [DecidableEq E] {x x' y y' : V} (hx : x = x') (hy : y = y')
+    (p : Λ.Path x y) : (p.cast hx hy).links = p.links := by
+  subst hx hy
+  rfl
+
 /-- The length of a concatenation is the sum of the lengths. -/
 theorem length_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
     (p.append q).length = p.length + q.length

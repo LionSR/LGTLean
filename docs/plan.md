@@ -645,8 +645,9 @@ Stage 6:
   (`LGT.QuantumDouble.refinedSquareSurfaceFundamentalGroupEquiv`) and the degeneracy is that of
   the `4n`-gon for all `K` and `L` (`finrank_quantumDoubleGroundSpace_refinedSquareSurface`,
   `Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`); computed from the spanning tree
-- [x] `Lattice.Path.length_append` and `length_cast` in `Gauge/Lattice.lean`, in place of the
-  copy in `Gauge/StringEnergy.lean` and the private copies in `SquareSurfaceRefined.lean`
+- [x] `Lattice.Path.length_append`, `length_cast` and `links_cast` in `Gauge/Lattice.lean`, in
+  place of the copy in `Gauge/StringEnergy.lean` and the private copies in
+  `SquareSurfaceRefined.lean` and `HypercubicTorus.lean`
 - [x] one transport of paths along endpoint equalities, `LGT.Lattice.Path.cast`
   (`holonomy_cast`, `Gauge/Lattice.lean`), in place of `castPath`, its private copy, `pathCast`
   and `Path.castTarget`
@@ -792,8 +793,6 @@ Stage 9:
   (`norm_exp_sub_symmetricTrotter_le_hypercubic`): `secondordertrott` plus the two omitted
   triples; at `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`; the source's
   `𝒩_links = d(L-1)L^{d-1}` (line 587) is the open-boundary count
-- [ ] `Lattice.Path.links_cast` (now in `Gauge/Lattices/HypercubicTorus.lean`) into
-  `Gauge/Lattice.lean`
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

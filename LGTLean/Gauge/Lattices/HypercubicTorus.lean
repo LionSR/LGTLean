@@ -52,12 +52,6 @@ open Finset
 
 namespace LGT
 
-/-- A path transported along equalities of its endpoints has the same links. -/
-theorem Lattice.Path.links_cast {V E : Type*} {Λ : Lattice V E} [DecidableEq E] {x x' y y' : V}
-    (hx : x = x') (hy : y = y') (p : Λ.Path x y) : (p.cast hx hy).links = p.links := by
-  subst hx hy
-  rfl
-
 /-- **The hypercubic lattice on the torus `(ℤ_L)^d`**: the link `(x, μ)` goes from `x` to
 `x + μ̂`, `μ̂ = Pi.single μ 1`. The lattice of arXiv:1804.02082 (lines 150–188; `electricZN`,
 lines 607–613) with periodic boundary conditions. -/
