@@ -793,6 +793,15 @@ Stage 9:
   (`norm_exp_sub_symmetricTrotter_le_hypercubic`): `secondordertrott` plus the two omitted
   triples; at `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`; the source's
   `𝒩_links = d(L-1)L^{d-1}` (line 587) is the open-boundary count
+- [x] the open hypercubic lattice of line 587: the counts as inequalities for classes that are
+  matchings (`Reduction/Digital/TrotterBoundary.lean`, `IsMatchingSplittingLE`,
+  `nestedCommutatorSum_vanishingNestedWeight_le`), the lattice `{0, …, L - 1}^d` with
+  `d (L - 1) L^{d-1}` links (`Gauge/Lattices/HypercubicOpen.lean`), the model on it, and both
+  Trotter bounds with the source's `𝒩_links` and every printed coefficient, plus the omitted
+  triples, for `d ≥ 2` or `L` odd (`norm_exp_sub_trotter_le_hypercubicOpen`,
+  `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
+  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`); `d = 1` with `L` even is open, the
+  two classes differing in size
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
