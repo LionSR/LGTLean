@@ -783,8 +783,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   colours as the Fock space `Λ(ℂⁿ)` (`Realization/FermionFock.lean`), with `U(N)` directly and
   any group, `SU(2N+1)` included, through the auxiliary field
   (`Models/RepBasisLattice/FockFermion.lean`)
-- [ ] the transformed `Gauss3` law `YYZZXX = −1` (lines 407–411); the loop basis and the other
-  topological sectors on the torus; `G`-invariance of the range of `W`; the explicit lattice with
+- [x] the transformed `Gauss3` law `YYZZXX = −1` (lines 407–411), along every closed path and at
+  every plaquette of the rectangle and the torus (`Z2Gauss.lean`), with `𝒰 f f† 𝒰† = f f†`
+  (line 259); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
+  `ℤ₂` average (`Z2GaugeRange.lean`); line 404 says `X` where `Gauss3` is a product of `Z`s
+- [ ] the loop basis and the other topological sectors on the torus; the explicit lattice with
   an outside vertex; bulk meson closed forms on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
