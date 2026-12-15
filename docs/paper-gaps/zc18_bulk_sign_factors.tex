@@ -320,9 +320,33 @@ rectangle or of the torus reads $Y_aY_bZ_cZ_d\prod_{\ell\in M}X_\ell\,\mathcal U
 =-\mathcal U\Psi$, with $M$ the links of $\xi_p$ other than $a,b$ (the links $e,f$ of Fig.~2d in
 the bulk). On the rectangle of the library, which has no dangling links, the boundary and
 corner plaquettes carry the four links of the square and the factors $X_\ell$ that their order
-gives; the transformed form at the source's three- and two-link boundary and corner plaquettes
-of Fig.~3a, which needs an order of the links of the open rectangle with its dangling links, is
-not stated.
+gives. The transformed form at the source's three- and two-link boundary and corner plaquettes
+of Fig.~3a is stated on the open rectangle (paragraph ``The open rectangle'' below).
+
+\paragraph{The open rectangle.} On the open rectangle $\Lambda^+$ every vertex of the rectangle
+has four links, the dangling links in the directions where the rectangle has none, and carries
+the order $h,v,h',v'$ of the source. The source has no outside vertex, and the order of the
+dangling links there is a choice: here they are ordered counterclockwise around the rectangle
+starting at its top right corner (the links leaving the top row from right to left, the links
+entering the left column from top to bottom, the links entering the bottom row from left to
+right, the links leaving the right column from bottom to top). With it every four-link plaquette
+has the law of the source, $Y_aY_bZ_cZ_dX_eX_f\tilde\Psi=-\tilde\Psi$, the links $e,f$ being
+dangling at the upper and left boundary, and on $\tilde\Psi=\mathcal U\Psi$ the boundary and
+corner plaquettes give, with $a$ the link of the rectangle on a boundary plaquette, $l,r$,
+$t,t'$, $l,l'$, $r,r'$ its dangling links (bottom, top, left, right), $d$ and $l$ the dangling
+links entering a corner from below and from the left, $r$ and $t$ those leaving it to the right
+and upwards, and $e,f$ the links up from and into the vertex of the plaquette where they occur,
+$Y_lZ_aZ_rX_eX_f=1$ (bottom), $Y_aZ_tZ_{t'}=1$ (top), $Z_lY_aZ_{l'}=1$ (left),
+$Z_aY_rZ_{r'}X_eX_f=1$ (right), $Z_lZ_d=1$ at $(0,0)$, $Y_dY_rX_eX_f=-1$ at $(m,0)$,
+$Z_lZ_t=-1$ at $(0,n)$ and $(\prod_\ell X_\ell)Z_rZ_t=-1$ at $(m,n)$, the product over all the
+dangling links. The signs and the factors $X$ depend on the order at the outside vertex. No order
+makes all these laws local: a plaquette path through the outside vertex picks up there the
+operators $P$ of the links strictly between its two dangling links, the consecutive dangling
+links around the rectangle form a cycle, and a linear order makes all but one pair of them
+adjacent. The order chosen breaks the cycle at the top right corner, whose law follows from the
+others since the product of all the plaquette paths is trivial. The source's
+``similarly at the other ones'' (line 411) is thus formalized for this order; the forms at the
+boundary are not given in the source.
 
 \emph{Local fix (line 404).} The source says that the bulk, boundary and corner plaquettes give
 ``the product of four, three, and two $X$ operators''; the law \texttt{Gauss3} is a product of
@@ -349,8 +373,17 @@ around the torus: $-i^N\xi_{\mathcal M}$ for the strings to the right, with
 $\xi_{\mathcal M}=\prod_{0\le j<N}P_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}\cdot
 P_{\mathrm{down}\,0}P_{\mathrm{down}\,N}$ as in \texttt{mestr}, $-i^N\prod_{0\le j<N}
 P_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$ for the strings up, and $i^N$ with the same sign
-factors for the strings to the left and down. Strings that wrap around the torus are not stated.
-The source does not discuss periodic boundary conditions; this is an extension.
+factors for the strings to the left and down. The strings to the right and up of any length
+$N\ge1$, which may wrap around the torus, close or pass links several times, have the
+coefficient $-i^N(-1)^{\sum_{t<N-1}\lfloor t/L\rfloor}$ and the same sign factors: the sign
+factor of the link $j$ contains the link before its start, which is the link $i$ of the string
+for every $i<j$ with $i\equiv j-1$ modulo $L$, giving $(N-1)+\sum_{t<N-1}\lfloor t/L\rfloor$
+crossings. The extra sign is $1$ for $N\le L+1$. The Wilson loops of the $L$ links of a row or a
+column, which wind once around the torus, have the coefficient $-i^L$ (against $1$ for the
+contractible plaquettes) and the sign factors $\prod_jP_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}$,
+respectively $\prod_jP_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$. Strings to the left and down
+that wrap are not stated. The source does not discuss periodic boundary conditions; this is an
+extension.
 
 \paragraph{The open chain.} The source works in two space dimensions and says that the method
 generalizes to one (line 457). On the open chain with the order right, left at every site, the
@@ -526,7 +559,25 @@ The transformed dual Gauss law is in \texttt{LGTLean/Reduction/FermionEliminatio
 f_\ell f_\ell^\dagger$, line 259), \texttt{LGT.GaugeSystem.z2Extension\_globalConj\_zString},
 \texttt{z2Extension\_gauss3\_transformed\_iff} (any closed path),
 \texttt{z2Extension\_gauss3\_rectangle\_iff}, \texttt{z2Extension\_gauss3\_rectangle\_bulk\_iff}
-and \texttt{z2Extension\_gauss3\_torus\_iff}. The gauge transformations of $G$ are in
+and \texttt{z2Extension\_gauss3\_torus\_iff}. The order of the open rectangle is
+\texttt{LGT.FermionElimination.openOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/OpenRectangleOrder.lean}, with the order at the
+outside vertex \texttt{LGT.outsideLinks}, the coefficients
+\texttt{openOrder\_pathCoeff\_bulk}, \texttt{openOrder\_pathCoeff\_bottom} and analogues, the sign
+factors \texttt{LGT.FermionElimination.Setup.pathXi\_openBulk} and analogues, and the transformed
+laws \texttt{LGT.GaugeSystem.z2Extension\_gauss3\_openBulk\_iff},
+\texttt{z2Extension\_gauss3\_openBottom\_iff}, \texttt{z2Extension\_gauss3\_openTop\_iff},
+\texttt{z2Extension\_gauss3\_openLeft\_iff}, \texttt{z2Extension\_gauss3\_openRight\_iff},
+\texttt{z2Extension\_gauss3\_openBottomLeft\_iff},
+\texttt{z2Extension\_gauss3\_openBottomRight\_iff}, \texttt{z2Extension\_gauss3\_openTopLeft\_iff}
+and \texttt{z2Extension\_gauss3\_openTopRight\_iff}; the links at a vertex of the open rectangle
+are in \texttt{LGTLean/Gauge/Lattices/OpenRectangleLinks.lean}. The strings of any length on the
+torus are in \texttt{LGTLean/Reduction/FermionElimination/TorusWrappingMesons.lean}:
+\texttt{LGT.FermionElimination.torusOrder\_crossings\_hor},
+\texttt{torusOrder\_crossings\_vert},
+\texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapMeson},
+\texttt{globalConj\_torusWrapVertMeson}, \texttt{globalConj\_torusWilsonLoop\_hor} and
+\texttt{globalConj\_torusWilsonLoop\_vert}. The gauge transformations of $G$ are in
 \texttt{LGTLean/Reduction/FermionElimination/Z2GaugeRange.lean}:
 \texttt{LGT.GaugeSystem.z2Extension\_gauge\_one},
 \texttt{commute\_z2Extension\_gauge\_one\_z2Average},
