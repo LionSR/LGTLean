@@ -104,6 +104,19 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   $\psi^\dagger_x U(p) \psi^\dagger_y$ commutes with every gauge
   transformation and is not a linear combination of products of Wilson loops
   and strings $\psi^\dagger U \psi$ after diagonal operators.
+\item $\mathbb Z_N$ theory with fermionic matter, the global fermions of the
+  Jordan--Wigner strings for an ordering of the vertices: the statement of
+  item 7 with the fermionic strings $\psi^\dagger_x U(p) \psi_y$ and the
+  fermionic junctions $\prod_i \psi^\dagger_{x_i} U(p_i)$ and
+  $\prod_i U(p_i) \psi_{x_i}$. Every fermionic generator acts on a product
+  basis state as the corresponding hard-core generator times a sign
+  $\sigma$ with $\sigma^2 = 1$, the product of the eigenvalues of the parity
+  strings it carries, and the realization of item 7 is proved for generators
+  with such signs. The counterexample of item 8 holds for fermions as well:
+  for $\mathbb Z_2$ the fermionic pair string
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ commutes with every gauge
+  transformation and is not a linear combination of products of Wilson loops
+  and fermionic strings $\psi^\dagger U \psi$ after diagonal operators.
 \end{enumerate}
 
 The diagonal operators are the electric and mass terms and their functions;
@@ -132,8 +145,8 @@ the source counts them as gauge invariant without listing them among the
   join the loops and strings (item 8). For $N = 2$ the junction
   $\psi^\dagger_x U(p) \psi^\dagger_y$ is still ``bounded by two
   fermionic operators''; for $N \ge 3$ it is the analogue of a baryon. The
-  characterization is proved for hard-core bosonic matter; fermionic matter
-  with the Jordan--Wigner signs is not formalized.
+  characterization is proved for hard-core bosonic matter and for fermionic
+  matter with the Jordan--Wigner signs (item 9).
 \item \emph{Class of operators.} Operators with finitely many flux transfers.
   This includes every term of the Kogut--Susskind Hamiltonian, every
   polynomial in them, and every operator on a truncated (finite-dimensional)
@@ -144,7 +157,7 @@ the source counts them as gauge invariant without listing them among the
   transformations, as in the source (lines 749--760); for $\mathbb Z_N$ the
   clock operators $G_{\mathbf n}$ of lines 869--876, which are the gauge
   transformations by a generator. The group form is stated for
-  $\mathbb Z_N$ with matter (item 7): commutation with every gauge
+  $\mathbb Z_N$ with matter (items 7 and 9): commutation with every gauge
   transformation, for an injective pairing.
 \item \emph{Lattice.} Finite lattices; the source works on $\mathbb Z^d$.
 \end{enumerate}
@@ -172,7 +185,11 @@ and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
 \texttt{LGT.FluxMatter.commute\_gauge\_iff\_mem\_span\_zmodInvariantSet},
 \texttt{LGT.FluxMatter.creationJunction\_notMem\_span} and
 \texttt{LGT.FluxMatter.pairCreation\_commute\_gauge\_and\_notMem\_span} (in
-\texttt{LGTLean/Models/FluxMatter/ZNInvariantOperators.lean}).
-Open: nonabelian groups, and $\mathbb Z_N$ with fermionic matter.
+\texttt{LGTLean/Models/FluxMatter/ZNInvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gauge\_iff\_mem\_span\_fermionZModInvariantSet},
+\texttt{LGT.FluxMatter.fermionCreationJunction\_notMem\_span} and
+\texttt{LGT.FluxMatter.fermionPairCreation\_commute\_gauge\_and\_notMem\_span}
+(in \texttt{LGTLean/Models/FluxMatter/ZNFermionicInvariantOperators.lean}).
+Open: nonabelian groups.
 
 \end{document}

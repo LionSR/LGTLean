@@ -49,8 +49,9 @@ needs the junctions. Documented in `docs/paper-gaps/zcr16_gauge_invariant_operat
 
 **Scope restriction (`ℤ_N` flux basis, hard-core bosonic matter, finitely many flux transfers):**
 the characterization is proved for the `ℤ_N` theory in the flux basis on a finite lattice with
-hard-core bosonic matter, for operators with finitely many flux transfers; the fermionic matter
-with Jordan–Wigner signs and nonabelian gauge groups are not treated. Documented in
+hard-core bosonic matter, for operators with finitely many flux transfers; nonabelian gauge
+groups are not treated. Fermionic matter with Jordan–Wigner signs is treated in
+`LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators`. Documented in
 `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
 
 ## Main definitions
@@ -65,6 +66,8 @@ with Jordan–Wigner signs and nonabelian gauge groups are not treated. Document
 
 * `LGT.FluxMatter.creationJunction_tensorBasis` — a junction fills its starting vertices and
   shifts the fluxes by the sum of the flows of its paths.
+* `LGT.FluxMatter.notMem_span_closureDiagSet_of_particleNumber` — an operator changing the
+  particle number is not a combination of generators keeping it.
 * `LGT.FluxMatter.creationJunction_notMem_span`, `LGT.FluxMatter.pairCreation_notMem_span` —
   junctions are not combinations of Wilson loops and strings after diagonal operators.
 * `LGT.FluxMatter.pairCreation_commute_gauge_and_notMem_span` — **the `ℤ_2` counterexample**.
@@ -362,16 +365,67 @@ theorem isMonomialShift_particleNumber_hopping {x y : V} (hxy : x ≠ y) (p : Λ
       simp only [particleNumber, h, Finset.sum_add_distrib, Finset.sum_sub_distrib,
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, sub_self, add_zero]
 
+/-- Wilson loops and strings `ψ†_x U(p) ψ_y` keep the particle number. -/
+theorem isMonomialShift_particleNumber_of_mem_loopStringSet
+    {W : Module.End 𝕜 (StateSpace 𝕜 F V E)} (hW : W ∈ loopStringSet χ u hc Λ s) :
+    IsMonomialShift (particleNumber : (V → Bool) × (E → F) → ℤ) 0 W := by
+  rcases hW with ⟨x, p, rfl⟩ | ⟨x, y, p, hxy, rfl⟩
+  · exact isMonomialShift_particleNumber_wilsonLoop χ u hc Λ s p
+  · exact isMonomialShift_particleNumber_hopping χ u hc Λ s hxy p
+
 /-- Linear combinations of products of Wilson loops and strings `ψ†U ψ` after diagonal operators
 commute with the total particle number. -/
 theorem commute_numberTotal_of_mem_span [Finite E] {T : Module.End 𝕜 (StateSpace 𝕜 F V E)}
     (hT : T ∈ Submodule.span 𝕜 (closureDiagSet (loopStringSet χ u hc Λ s))) :
-    Commute T (numberTotal χ u hc Λ s) := by
-  refine commute_of_mem_span_closureDiagSet (fun W hW ↦ ?_) hT (fun m : ℤ ↦ (m : 𝕜))
-    (numberTotal_tensorBasis χ u hc Λ s)
-  rcases hW with ⟨x, p, rfl⟩ | ⟨x, y, p, hxy, rfl⟩
-  · exact isMonomialShift_particleNumber_wilsonLoop χ u hc Λ s p
-  · exact isMonomialShift_particleNumber_hopping χ u hc Λ s hxy p
+    Commute T (numberTotal χ u hc Λ s) :=
+  commute_of_mem_span_closureDiagSet
+    (fun _ hW ↦ isMonomialShift_particleNumber_of_mem_loopStringSet χ u hc Λ s hW) hT
+    (fun m : ℤ ↦ (m : 𝕜)) (numberTotal_tensorBasis χ u hc Λ s)
+
+omit [AddCommGroup F] [DecidableEq V] [DecidableEq E] in
+/-- **An operator changing the particle number is not a combination of generators keeping it.**
+Over a ring of characteristic zero, if the generators `S` keep the particle number and `H` sends a
+product basis state to a unit multiple of a product basis state with a different particle number,
+then `H` is not a linear combination of products of generators after diagonal operators. -/
+theorem notMem_span_closureDiagSet_of_particleNumber [Finite E] [CharZero 𝕜]
+    {S : Set (Module.End 𝕜 (StateSpace 𝕜 F V E))}
+    (hS : ∀ W ∈ S, IsMonomialShift (particleNumber : (V → Bool) × (E → F) → ℤ) 0 W)
+    {H : Module.End 𝕜 (StateSpace 𝕜 F V E)} {p q : (V → Bool) × (E → F)} {κ : 𝕜}
+    (hκ : IsUnit κ) (hH : H (tensorBasis 𝕜 p.1 p.2) = κ • tensorBasis 𝕜 q.1 q.2)
+    (hpq : particleNumber q ≠ particleNumber p) :
+    H ∉ Submodule.span 𝕜 (closureDiagSet S) := by
+  intro hT
+  have hD : ∀ r : (V → Bool) × (E → F),
+      (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ F)).constr 𝕜
+          (fun r ↦ ((particleNumber r : ℤ) : 𝕜) • tensorBasisBasis 𝕜 _ _ r)
+          (tensorBasis 𝕜 r.1 r.2) =
+        ((particleNumber r : ℤ) : 𝕜) • tensorBasis 𝕜 r.1 r.2 := fun r ↦ by
+    rw [← tensorBasisBasis_apply, Module.Basis.constr_basis]
+  have key := congrArg (fun A : Module.End 𝕜 (StateSpace 𝕜 F V E) ↦
+    (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ F)).repr
+      (A (tensorBasis 𝕜 p.1 p.2)) q)
+    (commute_of_mem_span_closureDiagSet hS hT (fun m : ℤ ↦ (m : 𝕜)) hD).eq
+  simp only [Module.End.mul_apply, hD, map_smul, hH] at key
+  rw [← tensorBasisBasis_apply q] at key
+  simp only [Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
+    mul_one] at key
+  have h0 : κ * ((particleNumber q - particleNumber p : ℤ) : 𝕜) = 0 := by
+    rw [Int.cast_sub, mul_sub, ← key, mul_comm, sub_self]
+  rw [hκ.mul_right_eq_zero, Int.cast_eq_zero, sub_eq_zero] at h0
+  exact hpq h0
+
+/-- The particle number of the state created by a creation junction from the empty state with
+zero fluxes: the number of its paths. -/
+theorem particleNumber_creationJunction {j : V} (legs : List (Σ x : V, Λ.Path x j))
+    (hnd : (legs.map Sigma.fst).Nodup) :
+    particleNumber ((fun v ↦ if v ∈ legs.map Sigma.fst then true else (fun _ : V ↦ false) v),
+      fun e ↦ (0 : E → F) e + (legs.map fun q ↦ q.2.flow e).sum • u) = legs.length := by
+  have h : ∀ v, (if (if v ∈ legs.map Sigma.fst then true else false) then (1 : ℤ) else 0) =
+      if v ∈ (legs.map Sigma.fst).toFinset then 1 else 0 := fun v ↦ by
+    by_cases hv : v ∈ legs.map Sigma.fst <;> simp [hv]
+  rw [particleNumber, Finset.sum_congr rfl fun v _ ↦ h v, Finset.sum_boole,
+    Finset.filter_mem_eq_inter, Finset.univ_inter, List.toFinset_card_of_nodup hnd,
+    List.length_map]
 
 omit [Fintype V] in
 /-- **A creation junction is not a combination of Wilson loops and strings `ψ†U ψ`.** Over a ring
@@ -383,34 +437,16 @@ theorem creationJunction_notMem_span [Finite V] [Finite E] [CharZero 𝕜] {j : 
     (legs : List (Σ x : V, Λ.Path x j)) (hnd : (legs.map Sigma.fst).Nodup) (hne : legs ≠ []) :
     creationJunction χ u hc Λ s legs ∉
       Submodule.span 𝕜 (closureDiagSet (loopStringSet χ u hc Λ s)) := by
-  classical
   have := Fintype.ofFinite V
-  intro hT
-  have hcomm := (commute_numberTotal_of_mem_span χ u hc Λ s hT).eq
-  set q₁ : (V → Bool) × (E → F) :=
-    (fun v ↦ if v ∈ legs.map Sigma.fst then true else (fun _ : V ↦ false) v,
-      fun e ↦ (0 : E → F) e + (legs.map fun q ↦ q.2.flow e).sum • u)
-  have hJ : creationJunction χ u hc Λ s legs (tensorBasis 𝕜 (fun _ ↦ false) 0) =
-      tensorBasis 𝕜 q₁.1 q₁.2 :=
-    creationJunction_tensorBasis χ u hc Λ s legs hnd (fun _ ↦ false) (fun _ _ ↦ rfl) 0
-  have hN0 : numberTotal χ u hc Λ s (tensorBasis 𝕜 (fun _ ↦ false) (0 : E → F)) = 0 := by
-    rw [numberTotal_tensorBasis χ u hc Λ s ((fun _ ↦ false), (0 : E → F))]
-    simp [particleNumber]
-  have hN1 : particleNumber q₁ = legs.length := by
-    have h : ∀ v, (if q₁.1 v then (1 : ℤ) else 0) =
-        if v ∈ (legs.map Sigma.fst).toFinset then 1 else 0 := fun v ↦ by
-      by_cases hv : v ∈ legs.map Sigma.fst <;> simp [q₁, hv]
-    rw [particleNumber, Finset.sum_congr rfl fun v _ ↦ h v, Finset.sum_boole,
-      Finset.filter_mem_eq_inter, Finset.univ_inter, List.toFinset_card_of_nodup hnd,
-      List.length_map]
-  have key := congrArg (fun A : Module.End 𝕜 (StateSpace 𝕜 F V E) ↦
-    (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ F)).repr
-      (A (tensorBasis 𝕜 (fun _ ↦ false) 0)) q₁) hcomm
-  simp only [Module.End.mul_apply, hN0, map_zero, hJ] at key
-  rw [numberTotal_tensorBasis χ u hc Λ s q₁, hN1, ← tensorBasisBasis_apply q₁, map_smul,
-    Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
-    Finsupp.zero_apply, Int.cast_natCast, eq_comm, Nat.cast_eq_zero, List.length_eq_zero_iff] at key
-  exact hne key
+  refine notMem_span_closureDiagSet_of_particleNumber
+    (fun W hW ↦ isMonomialShift_particleNumber_of_mem_loopStringSet χ u hc Λ s hW) isUnit_one
+    (p := (fun _ ↦ false, 0))
+    (q := (fun v ↦ if v ∈ legs.map Sigma.fst then true else (fun _ : V ↦ false) v,
+      fun e ↦ (0 : E → F) e + (legs.map fun q ↦ q.2.flow e).sum • u))
+    ((creationJunction_tensorBasis χ u hc Λ s legs hnd (fun _ ↦ false) (fun _ _ ↦ rfl) 0).trans
+      (one_smul 𝕜 _).symm) ?_
+  rw [particleNumber_creationJunction u Λ legs hnd]
+  simpa [particleNumber] using hne
 
 omit [Fintype V] in
 /-- **Counterexample for `ℤ_2` with dynamical matter.** For fluxes with `2 • u = 0`, such as `ℤ_2`
