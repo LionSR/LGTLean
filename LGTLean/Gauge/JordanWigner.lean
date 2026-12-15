@@ -115,6 +115,15 @@ theorem commute_jwStringOn_matterEmb {s : Finset V} {v : V} (hv : v ∉ s) (a : 
   (Finset.noncommProd_commute _ _ _ _ fun l hl ↦
     S.matter_commute (by rintro rfl; exact hv hl) _ _).symm
 
+/-- A string commutes with the operators of a vertex that commute with its string element. -/
+theorem commute_jwStringOn_matterEmb_of_commute {s : Finset V} {v : V} {a : AM v}
+    (ha : Commute (τ v) a) : Commute (S.jwStringOn τ s) (S.matterEmb v a) :=
+  (Finset.noncommProd_commute _ _ _ _ fun l _ ↦ by
+    by_cases h : l = v
+    · subst h
+      exact (ha.map (S.matterEmb l)).symm
+    · exact S.matter_commute (Ne.symm h) _ _).symm
+
 /-- Strings over disjoint sets commute. -/
 theorem commute_jwStringOn {s t : Finset V} (h : Disjoint s t) :
     Commute (S.jwStringOn τ s) (S.jwStringOn τ t) :=

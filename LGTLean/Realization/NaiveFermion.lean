@@ -175,6 +175,31 @@ theorem matter_charge (g : G) :
   rw [Units.val_zpow_eq_zpow_val, zpow_sub₀ (Units.ne_zero _), zpow_natCast, zpow_one,
     div_eq_mul_inv, mul_comm, MonoidHom.inv_apply, Units.val_inv_eq_inv_val]
 
+/-- `Q = N - 1`, with `N` the number of fermions. -/
+theorem chargeOp_eq_sub : chargeOp = diagEnd (fun s : Finset (Fin 2) ↦ (s.card : ℂ)) - 1 :=
+  Finsupp.lhom_ext fun s r ↦ by
+    simp [chargeOp, diagEnd_single, sub_mul, Finsupp.single_sub]
+
+/-- **`[Q, ψ†_a] = ψ†_a`**: a creation operator raises the charge by one. -/
+theorem isLadder_chargeOp_ψdag (a : Fin 2) : IsLadder chargeOp (1 : ℂ) ((matter χ).ψdag a) := by
+  have h := (isLadder_number_ψdag (scalarRep χ (Fin 2)) χ⁻¹ a).sub_left
+    (IsLadder.of_commute (Commute.one_left _))
+  rw [sub_zero] at h
+  rwa [chargeOp_eq_sub]
+
+/-- **`[Q, ψ_a] = -ψ_a`**: an annihilation operator lowers the charge by one. -/
+theorem isLadder_chargeOp_ψ (a : Fin 2) : IsLadder chargeOp (-1 : ℂ) ((matter χ).ψ a) := by
+  have h := (isLadder_number_ψ (scalarRep χ (Fin 2)) χ⁻¹ a).sub_left
+    (IsLadder.of_commute (Commute.one_left _))
+  rw [sub_zero] at h
+  rwa [chargeOp_eq_sub]
+
+/-- The charge commutes with the parity: both are diagonal. -/
+theorem commute_parity_chargeOp :
+    Commute (diagEnd fun s : Finset (Fin 2) ↦ (-1 : ℂ) ^ s.card) chargeOp := by
+  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
+  rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
 /-- The parity `(-1)^{N^C + N^D}` of the site is a string element for the Jordan–Wigner
 transformation. -/
 theorem parity_mem_invariants :
