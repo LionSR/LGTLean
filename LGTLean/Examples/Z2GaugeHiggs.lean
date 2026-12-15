@@ -3,11 +3,14 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattice
+import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.GroupElementGauge
+import LGTLean.Rep.GaussProjector
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.ZMod.Basic
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # Example: the `ℤ₂` gauge–Higgs model and the toric code
@@ -34,7 +37,13 @@ This file proves, on any finite graph:
   same function of the `τ^z_e`, and `F_x` any operator built from the `τ^x_e`. The filters
   `∏_e e^{β_z σ^z σ^z / 4}` and `∏_e e^{β_x τ^x_e / 4}` of the source are of this form.
 
-States are functions on configurations; the normalizations are kept explicit.
+States are functions on configurations; the normalizations are kept explicit. The model is an
+instance of the general theory: `LGT.Z2GaugeHiggs.system` is the gauge system
+`LGT.GroupElement.system` of `ℤ₂ = Multiplicative (ZMod 2)` with Higgs matter
+(`LGT.GroupElement.higgsMatter`) and group-element links, transported to the functions on
+configurations along the coordinates in the product basis. The Gauss operator, `P_v` and
+`∏_v P_v` are its gauge transformation at `v` by `-1`, its local projector
+`LGT.GaugeSystem.gaussProjector` and its projector `LGT.GaugeSystem.gaugeProjector`.
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2, lines 249–265
 (the `ℤ₂` gauge–Higgs example: `P_v`, the CNOT disentangler, the transformed Gauss law
@@ -42,6 +51,7 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
 
 ## Main definitions
 
+* `LGT.Z2GaugeHiggs.system` — the model as a gauge system.
 * `LGT.Z2GaugeHiggs.grad` — the coboundary `(∂s)_e = s_{e⁻} - s_{e⁺}` (equal to the sum in `ℤ₂`).
 * `LGT.Z2GaugeHiggs.gaussFlip`, `LGT.Z2GaugeHiggs.gaussProjector` — the Gauss operator and `P_v`.
 * `LGT.Z2GaugeHiggs.gaugeAverage` — the average over all gauge transformations, `∏_v P_v`.
@@ -50,6 +60,9 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
 
 ## Main results
 
+* `LGT.Z2GaugeHiggs.gauge_apply`, `LGT.Z2GaugeHiggs.gaussProjector_eq`,
+  `LGT.Z2GaugeHiggs.gaugeAverage_apply` — the gauge transformation `r` sends `|s, t⟩` to
+  `|s + r, t + ∂r⟩`, `P_v = (1 + G_v)/2`, and `∏_v P_v` is the average over `r`.
 * `LGT.Z2GaugeHiggs.cnot_mul_gaussFlip`, `LGT.Z2GaugeHiggs.cnot_mul_gaussProjector` — the Gauss
   law becomes `σ^x_v = 1`.
 * `LGT.Z2GaugeHiggs.gaussLaw_iff` — the gauge-invariant states are `C (|+⟩^{⊗V} ⊗ φ)`.
@@ -61,6 +74,7 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
 -/
 
 open Finset
+open scoped TensorProduct
 
 noncomputable section
 
@@ -160,6 +174,85 @@ theorem cnot_mul_diag (F : (E → ZMod 2) → ℂ) :
 
 end Circuit
 
+section System
+
+/-! ### The gauge system
+
+The model is the instance of `LGT.GroupElement.system` with gauge group
+`ℤ₂ = Multiplicative (ZMod 2)`, Higgs matter `LGT.GroupElement.higgsMatter` at every vertex and
+the sign representation for the link variable `τ^z`, transported to the functions on
+configurations along the coordinates in the product basis. Its gauge transformations, local
+projectors and projector onto the gauge-invariant subspace are the Gauss operator, `P_v` and
+`∏_v P_v` of the source. -/
+
+/-- The sign character `x ↦ (-1)^x` of `ℤ₂`. -/
+def signChar : Multiplicative (ZMod 2) →* ℂˣ where
+  toFun x := (-1) ^ x.toAdd.val
+  map_one' := by simp
+  map_mul' x y := by
+    simp only [toAdd_mul]
+    exact ZMod.neg_one_pow_val_add _ _
+
+/-- The sign representation of `ℤ₂` on a one-dimensional space, for which the link variable of a
+group-element link is `τ^z`. -/
+abbrev signRep : Multiplicative (ZMod 2) →* Matrix Unit Unit ℂ :=
+  AbelianFlux.charRep signChar
+
+variable [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+
+/-- The order of `ℤ₂` is invertible in `ℂ`. -/
+instance : Invertible (Fintype.card (Multiplicative (ZMod 2)) : ℂ) :=
+  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+
+variable (V E) in
+/-- The product basis of the matter and link qubits, indexed by the configurations. -/
+abbrev stateBasis :
+    Module.Basis (Config V E) ℂ ((⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →₀ ℂ)) ⊗[ℂ]
+      (⨂[ℂ] _ : E, (Multiplicative (ZMod 2) →₀ ℂ))) :=
+  tensorBasisBasis ℂ (fun _ : V ↦ Multiplicative (ZMod 2)) (fun _ : E ↦ Multiplicative (ZMod 2))
+
+/-- **The `ℤ₂` gauge–Higgs model as a gauge system** on the states: the gauge system
+`LGT.GroupElement.system` of Higgs matter and group-element links of `ℤ₂`, transported along the
+coordinates in the product basis. Source: arXiv:1407.1025v2, line 249 (`L_e(-1) = R_e(-1) = τ^x`
+and `U_v(-1) = σ^x` on the bases `|1⟩, |-1⟩`). -/
+def system :
+    GaugeSystem Λ signRep (fun _ : E ↦ Module.End ℂ (Multiplicative (ZMod 2) →₀ ℂ))
+      (fun _ : V ↦ Module.End ℂ (Multiplicative (ZMod 2) →₀ ℂ)) (Module.End ℂ (State V E)) :=
+  (GroupElement.system (𝕜 := ℂ) Λ fun _ ↦ GroupElement.higgsMatter signRep ()).map
+    ((stateBasis V E).equivFun.conjAlgEquiv ℂ).toAlgHom
+
+/-- **The gauge transformations on configurations**: the gauge transformation `r` adds `r` to
+the matter and its coboundary `∂r` to the links. -/
+theorem gauge_apply (r : V → ZMod 2) (ψ : State V E) (x : Config V E) :
+    ((system Λ).gauge (fun v ↦ Multiplicative.ofAdd (r v)) : Module.End ℂ (State V E)) ψ x =
+      ψ (x.1 + r, x.2 + grad Λ r) := by
+  set b := stateBasis V E
+  let σ : Config V E ≃ Config V E :=
+    { toFun p := (p.1 + r, p.2 + grad Λ r)
+      invFun p := (p.1 + r, p.2 + grad Λ r)
+      left_inv p := by simp [add_assoc, add_self]
+      right_inv p := by simp [add_assoc, add_self] }
+  have hb : ∀ p, ((GroupElement.system (𝕜 := ℂ) Λ fun _ ↦
+      GroupElement.higgsMatter signRep ()).gauge (fun v ↦ Multiplicative.ofAdd (r v)) :
+        Module.End ℂ _) (b p) = b (σ p) := fun p ↦ by
+    simp only [b, stateBasis]
+    erw [tensorBasisBasis_apply, tensorBasisBasis_apply,
+      GroupElement.gauge_tensorBasis_higgsMatter]
+    congr 1
+    · funext v
+      exact add_comm (r v) (p.1 v)
+    · funext e
+      change r (Λ.src e) + p.2 e + -r (Λ.dst e) = p.2 e + (r (Λ.src e) - r (Λ.dst e))
+      ring
+  rw [system, GaugeSystem.coe_map_gauge, AlgEquiv.coe_toAlgHom, LinearEquiv.conjAlgEquiv_apply,
+    LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+  have hx : x = σ (x.1 + r, x.2 + grad Λ r) := by
+    simp [σ, add_assoc, add_self]
+  rw [Module.Basis.equivFun_apply, hx, Module.Basis.repr_apply_eq_of_apply_eq_basis _ _ σ hb,
+    ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply, ← hx]
+
+end System
+
 section MatterFlips
 
 variable [DecidableEq V]
@@ -173,22 +266,44 @@ theorem sigmaX_apply (v : V) (ψ : State V E) (x : Config V E) :
     sigmaX v ψ x = ψ (x.1 + Pi.single v 1, x.2) :=
   rfl
 
-/-- The Gauss operator `σ^x_v ∏_{e ∋ v} τ^x_e`, the gauge transformation at `v` by `-1`. -/
-def gaussFlip (v : V) : Module.End ℂ (State V E) :=
-  LinearMap.funLeft ℂ ℂ fun x ↦ (x.1 + Pi.single v 1, x.2 + grad Λ (Pi.single v 1))
-
-@[simp]
-theorem gaussFlip_apply (v : V) (ψ : State V E) (x : Config V E) :
-    gaussFlip Λ v ψ x = ψ (x.1 + Pi.single v 1, x.2 + grad Λ (Pi.single v 1)) :=
-  rfl
-
-/-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`. Source: arXiv:1407.1025v2, line 257. -/
-def gaussProjector (v : V) : Module.End ℂ (State V E) :=
-  (1 / 2 : ℂ) • (1 + gaussFlip Λ v)
-
 /-- `P̃_v = (1 + σ^x_v)/2`. Source: arXiv:1407.1025v2, line 257. -/
 def matterProjector (v : V) : Module.End ℂ (State V E) :=
   (1 / 2 : ℂ) • (1 + sigmaX v)
+
+end MatterFlips
+
+section GaussOperators
+
+variable [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+
+/-- The Gauss operator `σ^x_v ∏_{e ∋ v} τ^x_e`, the gauge transformation at `v` by `-1`. -/
+def gaussFlip (v : V) : Module.End ℂ (State V E) :=
+  (system Λ).gauge (Pi.mulSingle v (Multiplicative.ofAdd 1))
+
+@[simp]
+theorem gaussFlip_apply (v : V) (ψ : State V E) (x : Config V E) :
+    gaussFlip Λ v ψ x = ψ (x.1 + Pi.single v 1, x.2 + grad Λ (Pi.single v 1)) := by
+  have h : Pi.mulSingle v (Multiplicative.ofAdd (1 : ZMod 2)) =
+      fun w ↦ Multiplicative.ofAdd ((Pi.single v 1 : V → ZMod 2) w) := by
+    funext w
+    by_cases hw : w = v
+    · subst hw
+      simp
+    · simp [hw]
+  rw [gaussFlip, h, gauge_apply]
+
+/-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`, the local projector `LGT.GaugeSystem.gaussProjector`
+of the gauge system. Source: arXiv:1407.1025v2, line 257. -/
+def gaussProjector (v : V) : Module.End ℂ (State V E) :=
+  (system Λ).gaussProjector v
+
+/-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`. Source: arXiv:1407.1025v2, line 257. -/
+theorem gaussProjector_eq (v : V) : gaussProjector Λ v = (1 / 2 : ℂ) • (1 + gaussFlip Λ v) := by
+  have huniv : (Finset.univ : Finset (Multiplicative (ZMod 2))) =
+      {1, Multiplicative.ofAdd 1} := by decide
+  rw [gaussProjector, GaugeSystem.gaussProjector, huniv, Finset.sum_pair (by decide),
+    Pi.mulSingle_one, map_one, Units.val_one, invOf_eq_inv, gaussFlip]
+  simp
 
 /-- **The CNOT circuit turns the Gauss operator into `σ^x_v`**: `C G_v = σ^x_v C`.
 Source: arXiv:1407.1025v2, line 257. -/
@@ -199,10 +314,10 @@ theorem cnot_mul_gaussFlip (v : V) : cnot Λ * gaussFlip Λ v = sigmaX v * cnot 
 /-- `C P_v = P̃_v C`. Source: arXiv:1407.1025v2, line 257. -/
 theorem cnot_mul_gaussProjector (v : V) :
     cnot Λ * gaussProjector Λ v = matterProjector v * cnot Λ := by
-  rw [gaussProjector, matterProjector, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
+  rw [gaussProjector_eq, matterProjector, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
     cnot_mul_gaussFlip, mul_one, one_mul]
 
-end MatterFlips
+end GaussOperators
 
 section LinkFlips
 
@@ -235,23 +350,6 @@ section Averages
 
 variable [Fintype V] [DecidableEq V]
 
-/-- The average over all gauge transformations, `∏_v P_v`: the projector onto the Gauss-law
-subspace (`gaugeAverage_eq_self_iff`). -/
-def gaugeAverage : Module.End ℂ (State V E) where
-  toFun ψ x := ((2 : ℂ) ^ Fintype.card V)⁻¹ * ∑ r, ψ (x.1 + r, x.2 + grad Λ r)
-  map_add' ψ φ := by
-    ext x
-    simp [Finset.sum_add_distrib, mul_add]
-  map_smul' r ψ := by
-    ext x
-    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-
-@[simp]
-theorem gaugeAverage_apply (ψ : State V E) (x : Config V E) :
-    gaugeAverage Λ ψ x = ((2 : ℂ) ^ Fintype.card V)⁻¹ * ∑ r, ψ (x.1 + r, x.2 + grad Λ r) :=
-  rfl
-
 /-- The average over all flips of the matter, `∏_v P̃_v`. -/
 def matterAverage : Module.End ℂ (State V E) where
   toFun ψ x := ((2 : ℂ) ^ Fintype.card V)⁻¹ * ∑ r, ψ (x.1 + r, x.2)
@@ -266,6 +364,31 @@ def matterAverage : Module.End ℂ (State V E) where
 @[simp]
 theorem matterAverage_apply (ψ : State V E) (x : Config V E) :
     matterAverage ψ x = ((2 : ℂ) ^ Fintype.card V)⁻¹ * ∑ r, ψ (x.1 + r, x.2) :=
+  rfl
+
+variable [Fintype E] [DecidableEq E]
+
+/-- The average over all gauge transformations, `∏_v P_v`: the projector
+`LGT.GaugeSystem.gaugeProjector` onto the Gauss-law subspace of the gauge system
+(`gaugeAverage_eq_self_iff`). Source: arXiv:1407.1025v2, line 257. -/
+def gaugeAverage : Module.End ℂ (State V E) :=
+  (system Λ).gaugeProjector
+
+@[simp]
+theorem gaugeAverage_apply (ψ : State V E) (x : Config V E) :
+    gaugeAverage Λ ψ x = ((2 : ℂ) ^ Fintype.card V)⁻¹ * ∑ r, ψ (x.1 + r, x.2 + grad Λ r) := by
+  rw [gaugeAverage, GaugeSystem.gaugeProjector_eq_sum, LinearMap.smul_apply, LinearMap.sum_apply,
+    Pi.smul_apply, Finset.sum_apply, smul_eq_mul, invOf_eq_inv, Fintype.card_multiplicative,
+    ZMod.card, Nat.cast_ofNat, inv_pow]
+  congr 1
+  refine Fintype.sum_equiv (Equiv.piCongrRight fun _ : V ↦ Multiplicative.toAdd) _ _ fun k ↦ ?_
+  exact gauge_apply Λ (fun v ↦ Multiplicative.toAdd (k v)) ψ x
+
+/-- `∏_v P_v` is the product of the local projectors `P_v`. Source: arXiv:1407.1025v2,
+line 257. -/
+theorem gaugeAverage_eq_noncommProd :
+    gaugeAverage Λ = Finset.univ.noncommProd (gaussProjector Λ)
+      ((system Λ).pairwise_commute_gaussProjector _) :=
   rfl
 
 /-- `C` turns the average over gauge transformations into the average over flips of the
@@ -288,10 +411,10 @@ end Averages
 
 section GaussLaw
 
-variable [Finite V] [DecidableEq V]
+variable [DecidableEq V]
 
 /-- A function invariant under adding each `Pi.single v 1` is invariant under adding anything. -/
-theorem apply_add_eq_of_forall_single {α : Type*} (φ : (V → ZMod 2) → α)
+theorem apply_add_eq_of_forall_single [Finite V] {α : Type*} (φ : (V → ZMod 2) → α)
     (h : ∀ v r, φ (r + Pi.single v 1) = φ r) (r s : V → ZMod 2) : φ (r + s) = φ r := by
   have := Fintype.ofFinite V
   have h' : ∀ v a r, φ (r + Pi.single v a) = φ r := by
@@ -309,8 +432,8 @@ theorem apply_add_eq_of_forall_single {α : Type*} (φ : (V → ZMod 2) → α)
     | insert a S ha ih => rw [Finset.sum_insert ha, ← add_assoc, add_right_comm, h', ih]
   simpa [Finset.univ_sum_single] using key Finset.univ
 
-omit [Finite V] in
-variable [Fintype V] in
+variable [Fintype V] [Fintype E] [DecidableEq E]
+
 /-- The average over gauge transformations is the projector onto the Gauss-law subspace: it
 fixes exactly the states with `G_v ψ = ψ` for every `v`. -/
 theorem gaugeAverage_eq_self_iff (ψ : State V E) :
@@ -417,6 +540,7 @@ weight one, every link in `|1⟩`. -/
 def vacuum : State V E :=
   fun x ↦ if x.2 = 0 then 1 else 0
 
+variable [DecidableEq E] in
 /-- **The gauged product state is the toric code**: `C ∏_v P_v (|+⟩^{⊗V} ⊗ |1⟩^{⊗E})` is
 `|+⟩^{⊗V} ⊗ Ψ_TC`, up to the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 259–261 at
 `β_z = β_x = 0`. -/

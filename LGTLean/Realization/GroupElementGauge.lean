@@ -27,6 +27,8 @@ with the opposite orientation.
 * `LGT.GroupElement.pureSystem` — the pure gauge theory with links in the group-element basis.
 * `LGT.GroupElement.gaugeAct` — the action of the gauge group on configurations of group
   elements.
+* `LGT.GroupElement.higgsMatter` — Higgs matter in the group-element basis, transformed by the
+  left translations.
 
 ## Main results
 
@@ -36,6 +38,8 @@ with the opposite orientation.
   through `gaugeAct`.
 * `LGT.GroupElement.gauge_invariant_iff` — **a state is gauge invariant exactly when its wave
   function is constant on gauge orbits**.
+* `LGT.GroupElement.gauge_tensorBasis_higgsMatter` — with Higgs matter, a gauge transformation
+  `k` sends the product basis state of `(m, g)` to that of `(k m, k · g)`.
 -/
 
 open scoped TensorProduct
@@ -152,6 +156,40 @@ theorem gauge_invariant_iff (ψ : (⨂[𝕜] _ : V, (Unit →₀ 𝕜)) ⊗[𝕜
       ((gaugePerm (Λ := Λ) k).apply_symm_apply q).symm
     rw [hq, hperm]
     exact (h k _).symm
+
+/-! ### Higgs matter -/
+
+/-- **Higgs matter in the group-element basis**: a copy of `ℂ[G]` at the vertex, on which the
+gauge group acts by the left translations `|h⟩ ↦ |g h⟩`, with the multiplets the column `a₀` of
+the link variable and the row `a₀` of the reverse link variable of
+`LGT.GroupElement.gaugeLink`: `ψ_a |h⟩ = D(h)_{a a₀} |h⟩` and `ψ†_a |h⟩ = D(h⁻¹)_{a₀ a} |h⟩`.
+For `G = ℤ₂` on the basis `|1⟩, |-1⟩` the transformation by `-1` is `σ^x`, and in the sign
+representation `ψ = ψ† = σ^z`. Source: arXiv:1407.1025v2, line 249 (the Higgs matter of the
+`ℤ₂` example, `U_v(-1) = σ^x` on the basis `|1⟩, |-1⟩`). -/
+def higgsMatter (a₀ : n) : Matter D (Module.End 𝕜 (G →₀ 𝕜)) where
+  charge := (gaugeLink D).left
+  ψ a := (gaugeLink D).U a a₀
+  ψdag a := (gaugeLink D).Urev a₀ a
+  charge_ψ g := funext fun a ↦ by
+    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using
+      congrFun (congrFun ((gaugeLink D).left_U g) a) a₀
+  charge_ψdag g := funext fun a ↦ by
+    simpa [Matrix.mul_apply, Matrix.vecMul, dotProduct] using
+      congrFun (congrFun ((gaugeLink D).left_Urev g) a₀) a
+
+variable (Λ) in
+/-- **A gauge transformation acts on the product basis states of Higgs matter and group-element
+links** by the left translation of the matter and by `gaugeAct` on the links. -/
+theorem gauge_tensorBasis_higgsMatter (a₀ : n) (k m : V → G) (g : E → G) :
+    ((system (𝕜 := 𝕜) Λ fun _ ↦ higgsMatter D a₀).gauge k : Module.End 𝕜 _)
+        (tensorBasis 𝕜 m g) =
+      tensorBasis 𝕜 (k * m) (gaugeAct (Λ := Λ) k g) := by
+  rw [tensorBasis, basisVec, basisVec, GaugeSystem.tensor_gauge_tprod]
+  congr 2 <;> funext
+  · exact leftHom_single _ _ _
+  · rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+    change leftHom 𝕜 G _ (rightHom 𝕜 G _ _) = _
+    simp [gaugeAct, mul_assoc]
 
 end GroupElement
 
