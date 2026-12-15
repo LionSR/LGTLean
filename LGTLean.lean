@@ -19,6 +19,7 @@ import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
+import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteSector
 import LGTLean.Examples.SU2Half
@@ -142,6 +143,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionFock

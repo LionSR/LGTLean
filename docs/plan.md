@@ -1106,9 +1106,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   lines 2367–2379; arXiv:1105.0675)
 - [ ] for the loop method: the converse with multiplicities, the error `O(v⁶/Δ⁵)` from the
   vanishing fifth-order words, and several ancillas and plaquettes
+- [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
+  `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
+  `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending
+  `U_e` to `U_e` or `U_e†`; for a sign `σ` changing along every link it conjugates the sum Gauss
+  generator to `σ(v)(div E − q)` with `q = σΔ` (`conj_stagger_sumGaussFlux`), so the
+  gauge-invariant subspaces correspond and `λΣG²` becomes `λΣ(div E − q)²`; the atomic Gauss
+  operator is the pullback of the sum generator of the excesses (`fluxPullback_sumGaussFlux`);
+  on the square lattice of the rectangle the atomic plaquette `U₁U₂†U₃U₄†` becomes `U₁U₂U₃†U₄†`
+  at even faces and its inverse at odd ones (`conj_stagger_rotorPlaquette_rectangle`,
+  `Examples/PenaltyPlaquetteCQED.lean`)
 - [ ] the rotor limit as an operator statement in both directions (needs the electric energy
-  and a tail bound on `|δ|` for low-energy states), uniformity in the lattice size, and the
-  canonical transformation `eq:cantrans` (1503.02312 line 1849)
+  and a tail bound on `|δ|` for low-energy states), and uniformity in the lattice size
 
 Notes for whoever continues:
 

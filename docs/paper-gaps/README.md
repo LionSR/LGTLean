@@ -88,9 +88,12 @@ Notes:
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
-  carried to the atomic spectrum. Still open: the operator-level rotor limit in
-  both directions (needs the electric term), uniformity in the lattice size, and
-  the canonical transformation `eq:cantrans`.
+  carried to the atomic spectrum. The canonical transformation `eq:cantrans` is
+  formalized exactly as the relabelling of the flux basis by the signs `σ(src e)`
+  of a two-colouring: the sum Gauss law becomes `σ(div E − q)`, the penalty that
+  of compact QED, and on the square lattice the atomic plaquettes become
+  `U₁U₂U₃†U₄†` or its inverse. Still open: the operator-level rotor limit in both
+  directions (needs the electric term) and uniformity in the lattice size.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form
