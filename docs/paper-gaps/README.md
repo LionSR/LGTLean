@@ -82,8 +82,10 @@ Notes:
   in that window, exactly `dim K` of them, are within `2v³/(λg)²` of those of
   the effective operator. The bosonic proposal is covered on the sector of `N`
   atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd orders of the loop method
-  vanish exactly. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
-  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  vanish exactly; a fourth-order bound (one direction, `O(v⁵/Δ⁴)`) gives, for one
+  ancilla on one plaquette, `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`; the converse,
+  `O(v⁶/Δ⁵)` and several plaquettes are open. With hop amplitudes `κ₀/N₀` the
+  bounds hold uniformly in `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
   carried to the atomic spectrum. Still open: the operator-level rotor limit in

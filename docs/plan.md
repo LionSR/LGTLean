@@ -1095,6 +1095,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   hops are the plaquettes `U₁U₂†U₃U₄†` and constants, and approximate eigenvalues of the rotor
   plaquette Hamiltonian lie within `r + O(κ₀²|κ|²δ/(λN₀)) + 2v³/λ²` of the atomic spectrum
   (`LGT.PenaltyPlaquette.exists_hasEigenvalue_of_rotor`)
+- [x] a fourth-order Feshbach–Schur bound (`Reduction/FeshbachFourth.lean`,
+  `LGT.Feshbach.exists_hasEigenvalue_fourthOrderOn`, one direction, error `32 v⁵/Δ⁴` when
+  `PVP = 0` and `PVRVRVP = 0` on `K`) and the loop method on one plaquette
+  (`Examples/LoopMethodBound.lean`): parity kills orders 1 and 3, the second order is the
+  constant `-2ε²/Δ`, and `H_eff = -2ε²/Δ + 2ε⁴/Δ³ - (ε⁴/Δ³)(U_□ + U_□†)` on the low space,
+  every eigenvalue of `H` near 0 within `1024 |ε|⁵/Δ⁴` of its spectrum (1503.02312
+  lines 2367–2379; arXiv:1105.0675)
+- [ ] for the loop method: the converse with multiplicities, the error `O(v⁶/Δ⁵)` from the
+  vanishing fifth-order words, and several ancillas and plaquettes
 - [ ] the rotor limit as an operator statement in both directions (needs the electric energy
   and a tail bound on `|δ|` for low-energy states), uniformity in the lattice size, and the
   canonical transformation `eq:cantrans` (1503.02312 line 1849)

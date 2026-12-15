@@ -1,6 +1,7 @@
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.LoopMethod
+import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
@@ -228,6 +229,7 @@ import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
 import LGTLean.Reduction.Feshbach
 import LGTLean.Reduction.FeshbachConverse
+import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
