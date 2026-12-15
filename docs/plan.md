@@ -870,8 +870,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   them only (`z2Average_mul_tmul_zeroLoop_mul_openRectangle`, `Z2OpenPlaquettes.lean`); the
   straight meson strings in the torus bulk (`globalConj_torusMeson`, `globalConj_torusVertMeson`,
   `globalConj_torusLeftMeson`, `globalConj_torusDownMeson`, `TorusMesons.lean`)
-- [ ] the transformed boundary and corner plaquettes of the open rectangle (a link order on Λ⁺);
-  meson strings that wrap around the torus
+- [x] the order of the links of the open rectangle Λ⁺ (`openOrder`: `h, v, h', v'` at the vertices
+  of the rectangle, the dangling links counterclockwise from the top right corner at the outside
+  vertex) and the transformed dual Gauss law at its bulk, boundary and corner plaquettes in Pauli
+  form (`z2Extension_gauss3_open*_iff`, `Reduction/FermionElimination/OpenRectangleOrder.lean`);
+  the law at the top right corner is nonlocal and redundant, since no order at the outside vertex
+  makes all of them local; strings to the right and up of any length on the torus, wrapping
+  included, with coefficient `−i^N (−1)^{Σ_{t<N−1} ⌊t/L⌋}`, and the Wilson loops around the
+  torus with coefficient `−i^L` (`TorusWrappingMesons.lean`)
+- [ ] wrapping strings to the left and down on the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
