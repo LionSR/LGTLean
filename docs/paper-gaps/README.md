@@ -119,6 +119,10 @@ Notes:
   window, and converge as `N → ∞`. The low-energy states of the untruncated
   theory lie in the window uniformly in `N`; spectral convergence on the whole
   flux space is not formalized.
+- `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
+  naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
+  directions, multiplying the mass by the dimension; the formalized term sums
+  over sites.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`

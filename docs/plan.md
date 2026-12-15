@@ -440,6 +440,16 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   of step A is open (`docs/paper-gaps/zc19_fermion_hardcore_representation.tex`)
 - [x] `Reduction/ScalarMatterRemoval.lean`: the unitary gauge for scalar matter (lines 264–292),
   `LGT.ScalarMatter.unitaryGauge_mul_hop_mul_inv`
+- [x] naive two-species fermions (1503.02312, lines 1937–1966): the charge `Q = N^C + N^D − 1`, the
+  particle–hole swap `d ↔ d†` mapping `Q` to `N^C − N^D`, and gauge invariance of `H_naive` on any
+  finite lattice, at the level of the group and for the generator Gauss law with spin-gauge
+  links (`Realization/NaiveFermion.lean`, `Examples/NaiveFermion.lean`,
+  `LGT.NaiveFermion.commute_gauge_hamiltonian`, `commute_gaussOp_sourceHamiltonian`; mass term
+  summed over vertices, local fix `docs/paper-gaps/zcr16_naive_mass_sum.tex`)
+- [x] staggered fermions of `N` colours for any representation (1409.3085 Props. 1–2, lines
+  165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
+  single-hole laws (`Realization/StaggeredFermion.lean`); the identity `e^{iψ†qψ} = Λ(D(g))` is
+  not formalized
 - [ ] `SU(N)` through an auxiliary `U(1)` (1905.00652, lines 752–833): the `δ(0)` normalization is
   not algebraic; it needs a group-averaging reformulation
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`

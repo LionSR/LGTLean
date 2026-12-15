@@ -10,6 +10,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
@@ -182,6 +183,7 @@ import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
@@ -197,6 +199,7 @@ import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
+import LGTLean.Realization.StaggeredFermion
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
