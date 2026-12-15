@@ -999,6 +999,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `ψ†_x W(p) ψ_y |Ω_φ⟩` (`LGT.SU2Lattice.Untruncated.exists_eigenvalue_eq_and_le`; 1503.02312
   L.1136). Not done: an expectation-value version, which needs an inner product on the
   representation basis
+- [x] the `S₃` screening counterexample (`Examples/S3Screening.lean`): static charges in the
+  two-dimensional representation of `S₃ ≅ D₃`, bound by loops of flux around two plaquettes,
+  have energy `8 f(r)` at every distance (`LGT.S3Screening.screenedState_rectangle`,
+  `not_forall_le_eigenvalue`), and the centre of `S₃` is trivial, so the centre hypothesis
+  cannot be dropped; line 1136 read for a general `r` is recorded as a false-source claim
+  (`docs/paper-gaps/zcr16_flux_tube_minimality.tex`)
+- [ ] move `gaugeAverage`, `entryFunctional`, `tensorFunctional_gaugeAverage` of
+  `Examples/S3Screening.lean` to the representation-basis layer and `Matter.static` to the
+  matter layer once a second use appears; the adjoint `SU(2)` screening
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when

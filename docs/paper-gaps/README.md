@@ -71,6 +71,12 @@ Notes:
   at lines 945–950 do), far regions with no link at the transformed end, and a
   nonzero state, which the source does not assume. `lem:union-injective` is
   proved for nonempty virtual alphabets, which a nonzero state has.
+- `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
+  energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
+  a general representation, fails: charges of `S₃` in its two-dimensional
+  representation are screened by flux loops at a cost independent of distance
+  (formalized), as are adjoint `SU(2)` charges. The corrected statement assumes a
+  central element acting nontrivially on the charge, and is proved for any group.
 - `zcr16_gauge_invariant_operators.tex` (scope restriction, open): the statement
   that gauge-invariant operators are Wilson loops and strings bounded by matter
   operators (arXiv:1503.02312, lines 807–812) is proved in the flux basis, for

@@ -59,6 +59,11 @@ two-dimensional representation `r` of the symmetric group `S₃`, which is self-
 (`LGT.S3Screening.eq_one_of_matterEmb_charge`). Hence the hypothesis is the action of a central
 element, not the nontriviality of the charge alone.
 
+**Corrected (false-source, flux-tube minimality):** line 1136 of the source, read for a general
+representation `r`, is refuted by the `S₃` counterexample; the permanent corrected statement
+assumes a central element acting nontrivially on the charge. See
+`docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
+
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 ("The minimal energy is obtained for the direct line") and lines 1150–1157
 (`E₀ = (g²/2) C₂(r) R`). The source asserts the minimality; the argument by the centre and cuts is
