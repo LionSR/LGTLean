@@ -68,6 +68,33 @@ G=\mathbb Z_2$ on two vertices and no edges, the product of two odd states is
 globally invariant but annihilated by $G$. The source's statement needs a
 connected graph.
 
+\paragraph{Gauged operators.} The same constant enters the operator gauging of
+lines 118--137. For a region $\Gamma$ the source defines
+$\mathscr P_\Gamma[O]=\int\prod_{v\in\Gamma}\mathrm dg_v\,\Theta_g O\Theta_g^\dagger$ and
+$\mathscr G_\Gamma[O]=\mathscr P_\Gamma[O\otimes\bigotimes_{e\in\Gamma}\ket1\bra1_e]$, and
+asserts $\mathscr G_\Gamma[O]\bigotimes_e\ket1_e=\bigotimes_e\ket1_e\otimes\int\mathrm
+dg\,U_\Gamma(g)OU_\Gamma(g)^\dagger$ (line 131), $GO\psi=\mathscr G_\Gamma[O]G\psi$ for
+symmetric $O$ (line 133), and $\operatorname{tr}_{(\mathrm g)}[\mathscr
+G_\Gamma[O]\bigotimes_{e\in\Gamma}\ket1\bra1_e]=O$ (lines 134--136). With the normalized
+counting measure and an orthonormal basis, applying $\Theta_g^\dagger$ to
+$\bigotimes_e\ket1_e$ and projecting the links of $\Gamma$ onto $\ket1$ keeps exactly the
+$g\colon\Gamma\to\mathsf G$ with $g_{v_{e+}}=g_{v_{e-}}$ on every link of $\Gamma$. On a
+region connected through its own links these are the constant $g$, and
+\begin{equation}
+  \mathscr G_\Gamma[O]\Bigl(\psi\otimes\bigotimes_e\ket1_e\Bigr)
+  =\lvert\mathsf G\rvert^{1-\lvert\Gamma\rvert}
+  \Bigl(\int\mathrm dg\,U_\Gamma(g)OU_\Gamma(g)^\dagger\psi\Bigr)\otimes\bigotimes_e\ket1_e .
+\end{equation}
+Hence $GO=\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}\mathscr G_\Gamma[O]G$ and
+$\operatorname{tr}_{(\mathrm g)}[\cdots]=\lvert\mathsf G\rvert^{1-\lvert\Gamma\rvert}O$ for
+symmetric $O$ supported in $\Gamma$: the source's identities hold up to the factor
+$\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}$, which is $1$ only for a single vertex. On a
+region with several components the surviving $g$ are constant on each component, and the
+average is over one group element for every component; for $O$ symmetric only under
+$U_\Gamma$ the intertwining then fails in general, so the region must be connected (the source does not
+say so). The identities $\mathscr P_\Gamma[1]=1$ and $[\mathscr P_\Gamma[O],P_v]=0$ (line 125)
+need no correction.
+
 \paragraph{Scope.} The source allows compact groups; $\ket1$ is then not a
 normalizable state of $L^2(\mathsf G)$ and the identities above are formal.
 The formalization treats finite groups whose order is invertible in the
@@ -90,7 +117,22 @@ $\lvert\mathsf G\rvert^{1-\lvert V\rvert}$ times the average of the global
 symmetry. Its consequences, the kernel of $G$ and injectivity on symmetric
 states (\texttt{LGT.GroupElement.gaugingMap\_eq\_zero\_iff},
 \texttt{LGT.GroupElement.injOn\_gaugingMap}), do not depend on the
-normalization. The adjoint $G^\dagger$ itself is not formalized: the library's
+normalization.
+
+\texttt{LGT.GaugeSystem.gaugeTwirl} (\texttt{LGTLean/Rep/GaugeTwirl.lean}) is
+$\mathscr P_\Gamma$ for a finite group on every gauge system, with
+$\mathscr P_\Gamma[1]=1$ and $[\mathscr P_\Gamma[O],P_v]=0$ as stated in the source.
+In \texttt{LGTLean/Realization/GroupElementTwirl.lean},
+\texttt{LGT.GroupElement.operatorGauging} is $\mathscr G_\Gamma$;
+\texttt{LGT.GroupElement.operatorGauging\_tmul\_vacuum} gives its action on
+$\psi\otimes\bigotimes_e\ket1_e$ on every region, and the theorems
+\texttt{operatorGauging\_tmul\_vacuum\_of\_connected},
+\texttt{gaugingMap\_apply\_eq\_operatorGauging} and
+\texttt{ungauge\_operatorGauging\_tmul\_vacuum} carry the factor
+$\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}$ and the connectedness hypothesis. The partial
+trace is formalized as the compression $J^\dagger\mathscr G_\Gamma[O]J$, to which it is equal
+because $\mathscr G_\Gamma[O]$ acts as the identity on the links outside $\Gamma$ and
+$1\otimes\ket1\bra1=JJ^\dagger$. The adjoint $G^\dagger$ itself is not formalized: the library's
 tensor products of matter and link spaces carry no inner product.
 
 \end{document}
