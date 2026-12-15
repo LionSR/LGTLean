@@ -13,9 +13,10 @@ import LGTLean.States.CompactReducibility
 /-!
 # Commuting projective representations and tensor products of irreducibles
 
-Let `L` and `R` be continuous projective representations of a compact group `G` on `ℂ^d`, for
-instance any projective representations of a finite group, with multipliers `γ'` and `γ`, and
-`W` a subspace invariant under both on which they commute. Then `(g, h) ↦ L(g) R(h)` is a
+Let `L` and `R` be unitary projective representations of a group `G` on `ℂ^d`, or continuous
+projective representations of a compact group, for instance any projective representations of a
+finite group, with multipliers `γ'` and `γ`, and `W` a subspace invariant under both on which
+they commute. Then `(g, h) ↦ L(g) R(h)` is a
 projective representation of `G × G` on `W` with multiplier `γ' × γ`, and `W` decomposes into
 tensor products of irreducibles:
 
@@ -24,6 +25,8 @@ tensor products of irreducibles:
   `R = ⊕_k 1 ⊗ D^{r_k}`, every `D^{l_k}` and `D^{r_k}` an irreducible projective representation
   with the multiplier `γ'`, resp. `γ`. `ProjectiveRepresentation.exists_tensor_decomposition` is
   the case of a finite group with the discrete topology.
+* `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`: the same for unitary `L`
+  and `R`, for any group and with no topology.
 
 These are the two facts that the proof of Proposition `prop:HBsturct` of arXiv:1708.00362v2
 (lines 1940–1949) quotes from the literature: complete reducibility of projective
@@ -31,11 +34,15 @@ representations of `G × G`, and the description of the irreducible ones as tens
 
 The proof has three steps.
 
-* **Complete reducibility** (`exists_isJointlyInvariant_compl`): a projection `P` onto a jointly
-  invariant subspace is averaged against the normalized Haar measure, first over `L`, then over
-  `R`, `∫ R(h) (∫ L(g) P L(g)⁻¹ dg) R(h)⁻¹ dh` (`Matrix.conjAverage`). The multipliers cancel in
-  each conjugation (`ProjectiveRepresentation.conj_mul`), so the average commutes with `R`, and
-  with `L` on `W`; its kernel is an invariant complement.
+* **Complete reducibility**: a jointly invariant `S ≤ V`, with `V ≤ W` jointly invariant, has a
+  jointly invariant complement in `V` (`HasRelativeComplements`). For unitary `L` and `R` the
+  orthogonal complement of `S` is invariant (`Matrix.hasInvariantComplements_of_unitary`), and
+  its intersection with `V` is a complement in `V` by the modular law. For a compact group
+  (`exists_isJointlyInvariant_compl`), a projection `P` onto `S` is averaged against the
+  normalized Haar measure, first over `L`, then over `R`, `∫ R(h) (∫ L(g) P L(g)⁻¹ dg) R(h)⁻¹ dh`
+  (`Matrix.conjAverage`). The multipliers cancel in each conjugation
+  (`ProjectiveRepresentation.conj_mul`), so the average commutes with `R`, and with `L` on `V`;
+  its kernel in `V` is an invariant complement.
 * **Irreducibles are tensor products** (`isTensorAdapted_of_minimal`): in a jointly irreducible
   `S`, pick a minimal `R`-invariant subspace `U`, on which `R` acts by an irreducible `D^r`. The
   multiplicity space is the space `ℳ` of matrices `T` with `R(h) T = T D^r(h)` and columns in
@@ -50,15 +57,18 @@ The proof has three steps.
 That the coefficient matrices `D^{l_k}`, `D^{r_k}` carry the multipliers of `L` and `R` is
 `Matrix.mul_eq_smul_of_mulVec_eq_sum`.
 
-**Scope restriction (continuous representations):** the source allows finite or compact Lie
-groups (line 446) and requires the multipliers of a compact Lie group to be continuous
-(line 456); `L` and `R` are taken continuous as maps to the invertible matrices, the standing
-hypothesis of the representation theory the source cites, automatic for a finite group. See
-`docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+The representations of the source are unitary (lines 457–463), and
+`ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` has its hypotheses, for any
+group. **Scope restriction (continuous representations):**
+`ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` takes `L` and `R`
+continuous as maps to the invertible matrices in place of unitary, for a compact group; the
+source allows finite or compact Lie groups (line 446) and requires the multipliers of a compact
+Lie group to be continuous (line 456). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation` and
 `Matrix.IsIrreducibleAction`, and moves there with the next QICLean pin, together with
-`LGTLean.States.CompactReducibility` and `LGTLean.States.CompleteReducibility`.
+`LGTLean.States.UnitaryReducibility`, `LGTLean.States.CompactReducibility` and
+`LGTLean.States.CompleteReducibility`.
 
 ## Main results
 
@@ -67,9 +77,10 @@ This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRep
 * `Matrix.mul_eq_smul_of_mulVec_eq_sum` — coefficient matrices inherit the multiplier.
 * `ProjectiveRepresentation.val_inv_mul`, `ProjectiveRepresentation.conj_mul` — inverses and
   conjugation for a projective representation.
-* `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`,
-  `ProjectiveRepresentation.exists_tensor_decomposition` — the decomposition of `W`, for a
-  compact and for a finite group.
+* `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`,
+  `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`,
+  `ProjectiveRepresentation.exists_tensor_decomposition` — the decomposition of `W`, for unitary
+  representations of any group, for a compact and for a finite group.
 -/
 
 open Matrix Module
@@ -495,6 +506,57 @@ private theorem isTensorAdapted_sup {S₁ S₂ : Submodule ℂ (ι → ℂ)} (h�
     · exact hR₁ g k m n
     · exact hR₂ g k m n
 
+/-- **Relative complements:** in every jointly invariant `V ≤ W`, every jointly invariant `S ≤ V`
+has a jointly invariant complement. -/
+private def HasRelativeComplements (W : Submodule ℂ (ι → ℂ)) : Prop :=
+  ∀ V S : Submodule ℂ (ι → ℂ), V ≤ W → IsJointlyInvariant L R V → IsJointlyInvariant L R S →
+    S ≤ V → ∃ C, IsJointlyInvariant L R C ∧ C ≤ V ∧ S ⊓ C = ⊥ ∧ S ⊔ C = V
+
+/-- If every subspace invariant under both families has a complement invariant under both, then
+relative complements exist: for `S ≤ V`, intersect the complement `C` of `S` with `V`, and
+`S ⊔ (C ⊓ V) = (S ⊔ C) ⊓ V = V` by the modular law. -/
+private theorem hasRelativeComplements_of_hasInvariantComplements
+    (h : HasInvariantComplements (Sum.elim L R)) (W : Submodule ℂ (ι → ℂ)) :
+    HasRelativeComplements L R W := by
+  intro V S _ hV hS hSV
+  obtain ⟨C, hC, hSC⟩ := h S fun
+    | .inl g => hS.1 g
+    | .inr g => hS.2 g
+  refine ⟨C ⊓ V, ⟨fun g v hv ↦ ⟨hC (.inl g) v hv.1, hV.1 g v hv.2⟩,
+    fun g v hv ↦ ⟨hC (.inr g) v hv.1, hV.2 g v hv.2⟩⟩, inf_le_right, ?_, ?_⟩
+  · rw [← inf_assoc, disjoint_iff.1 hSC.disjoint, bot_inf_eq]
+  · rw [← sup_inf_assoc_of_le C hSV, codisjoint_iff.1 hSC.codisjoint, top_inf_eq]
+
+/-- **Complete reducibility, by induction on the dimension.** If `L` and `R` commute on `W` and
+relative complements exist in `W`, every jointly invariant subspace of `W` has an adapted basis:
+it is irreducible, and then a tensor product (`isTensorAdapted_of_minimal`), or it splits as
+`S₁ ⊕ C` with `C` a jointly invariant complement of `S₁`. -/
+private theorem isTensorAdapted_of_le {W : Submodule ℂ (ι → ℂ)}
+    (hcomm : ∀ g h, ∀ v ∈ W, L g *ᵥ (R h *ᵥ v) = R h *ᵥ (L g *ᵥ v))
+    (hcompl : HasRelativeComplements L R W) (S : Submodule ℂ (ι → ℂ))
+    (hS : IsJointlyInvariant L R S) (hSW : S ≤ W) : IsTensorAdapted L R S := by
+  induction h : finrank ℂ S using Nat.strong_induction_on generalizing S with
+  | _ k ih =>
+  have hcommS : ∀ g h, ∀ v ∈ S, L g *ᵥ (R h *ᵥ v) = R h *ᵥ (L g *ᵥ v) :=
+    fun g h v hv ↦ hcomm g h v (hSW hv)
+  by_cases h0 : S = ⊥
+  · subst h0
+    refine ⟨Empty, inferInstance, Empty.elim, Empty.elim, fun k ↦ k.elim, fun k ↦ k.elim,
+      fun x ↦ isEmptyElim x, linearIndependent_empty_type, ?_, fun k ↦ k.elim, fun k ↦ k.elim,
+      fun k ↦ k.elim, fun k ↦ k.elim, fun _ k ↦ k.elim, fun _ k ↦ k.elim⟩
+    rw [Set.range_eq_empty, Submodule.span_empty]
+  by_cases hmin : ∀ S', S' ≤ S → IsJointlyInvariant L R S' → S' = ⊥ ∨ S' = S
+  · exact isTensorAdapted_of_minimal L R S hS hcommS hmin h0
+  push Not at hmin
+  obtain ⟨S₁, hle, hJ₁, hbot, hne⟩ := hmin
+  obtain ⟨C, hJC, hCS, hdisj, hsup⟩ := hcompl S S₁ hSW hS hJ₁ hle
+  have hlt₁ : finrank ℂ S₁ < k := h ▸ Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hle hne)
+  have hlt₂ : finrank ℂ C < k := h ▸ Submodule.finrank_lt_finrank_of_lt
+    (lt_of_le_of_ne hCS fun hC ↦ hbot (by rwa [hC, inf_eq_left.2 hle] at hdisj))
+  rw [← hsup]
+  exact isTensorAdapted_sup L R (ih _ hlt₁ S₁ hJ₁ (hle.trans hSW) rfl)
+    (ih _ hlt₂ C hJC (hCS.trans hSW) rfl) (disjoint_iff.2 hdisj)
+
 end TensorAdapted
 
 section Averaging
@@ -638,42 +700,6 @@ private theorem exists_isJointlyInvariant_compl (hLc : Continuous L.X) (hRc : Co
     rw [mulVec_sub, mulVec_smul, hP₂c _ (hP₂S v), smul_smul, inv_mul_cancel₀ hc, one_smul,
       sub_self]
 
-/-- **Complete reducibility, by induction on the dimension.** Every jointly invariant subspace of
-`W` has an adapted basis: it is irreducible, and then a tensor product, or it splits as `S₁ ⊕ C`
-with `C` the complement of `exists_isJointlyInvariant_compl`. -/
-private theorem isTensorAdapted_of_le (hLc : Continuous L.X) (hRc : Continuous R.X)
-    {W : Submodule ℂ (Fin d → ℂ)}
-    (hcomm : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
-      (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix _ _ ℂ) *ᵥ v))
-    (S : Submodule ℂ (Fin d → ℂ)) (hS : IsJointlyInvariant
-      (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ)) (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) S)
-    (hSW : S ≤ W) : IsTensorAdapted (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
-      (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) S := by
-  induction h : finrank ℂ S using Nat.strong_induction_on generalizing S with
-  | _ k ih =>
-  have hcommS : ∀ g h, ∀ v ∈ S, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ
-      ((R.X h : Matrix _ _ ℂ) *ᵥ v) = (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ
-      ((L.X g : Matrix _ _ ℂ) *ᵥ v) := fun g h v hv ↦ hcomm g h v (hSW hv)
-  by_cases h0 : S = ⊥
-  · subst h0
-    refine ⟨Empty, inferInstance, Empty.elim, Empty.elim, fun k ↦ k.elim, fun k ↦ k.elim,
-      fun x ↦ isEmptyElim x, linearIndependent_empty_type, ?_, fun k ↦ k.elim, fun k ↦ k.elim,
-      fun k ↦ k.elim, fun k ↦ k.elim, fun _ k ↦ k.elim, fun _ k ↦ k.elim⟩
-    rw [Set.range_eq_empty, Submodule.span_empty]
-  by_cases hmin : ∀ S', S' ≤ S → IsJointlyInvariant (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
-      (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) S' → S' = ⊥ ∨ S' = S
-  · exact isTensorAdapted_of_minimal _ _ S hS hcommS hmin h0
-  push Not at hmin
-  obtain ⟨S₁, hle, hJ₁, hbot, hne⟩ := hmin
-  obtain ⟨C, hJC, hCS, hdisj, hsup⟩ :=
-    exists_isJointlyInvariant_compl L R hLc hRc hS hcommS hJ₁ hle
-  have hlt₁ : finrank ℂ S₁ < k := h ▸ Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hle hne)
-  have hlt₂ : finrank ℂ C < k := h ▸ Submodule.finrank_lt_finrank_of_lt
-    (lt_of_le_of_ne hCS fun hC ↦ hbot (by rwa [hC, inf_eq_left.2 hle] at hdisj))
-  rw [← hsup]
-  exact isTensorAdapted_sup _ _ (ih _ hlt₁ S₁ hJ₁ (hle.trans hSW) rfl)
-    (ih _ hlt₂ C hJC (hCS.trans hSW) rfl) (disjoint_iff.2 hdisj)
-
 end CompleteReducibility
 
 section Multiplier
@@ -710,6 +736,47 @@ open Matrix
 
 variable {G : Type} [Group G] {d : ℕ} {γ γ' : ScalarCocycle G}
 
+/-- The decomposition of `W` when relative complements exist in `W`; the common step of
+`ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` and
+`ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`. -/
+private theorem exists_tensor_decomposition_of_hasRelativeComplements
+    (L : ProjectiveRepresentation (D := d) γ') (R : ProjectiveRepresentation (D := d) γ)
+    (W : Submodule ℂ (Fin d → ℂ))
+    (hLW : ∀ g, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hRW : ∀ g, ∀ v ∈ W, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hLR : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
+      (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix _ _ ℂ) *ᵥ v))
+    (hcompl : HasRelativeComplements (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
+      (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) W) :
+    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
+      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
+      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
+      LinearIndependent ℂ b ∧ Submodule.span ℂ (Set.range b) = W ∧
+      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
+      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
+      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
+      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
+      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
+      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ := by
+  obtain ⟨K, _, l, r, Dl, Dr, b, hli, hspan, hDl, hDr, hl, hr, hL, hR⟩ :=
+    isTensorAdapted_of_le _ _ hLR hcompl W ⟨hLW, hRW⟩ le_rfl
+  let e := (Fintype.equivFin K).symm
+  let f := Equiv.sigmaCongrLeft (β := fun k ↦ Fin (l k) × Fin (r k)) e
+  have hli' : ∀ k (n : Fin (r k)), LinearIndependent ℂ fun m ↦ b ⟨k, m, n⟩ := fun k n ↦
+    hli.comp _ fun m m' h ↦ by simpa using h
+  have hri' : ∀ k (m : Fin (l k)), LinearIndependent ℂ fun n ↦ b ⟨k, m, n⟩ := fun k m ↦
+    hli.comp _ fun n n' h ↦ by simpa using h
+  refine ⟨Fintype.card K, fun k ↦ l (e k), fun k ↦ r (e k), fun k ↦ Dl (e k), fun k ↦ Dr (e k),
+    b ∘ f, hli.comp f f.injective, by rw [f.surjective.range_comp, hspan], fun k ↦ hDl _,
+    fun k ↦ hDr _, fun k ↦ hl _, fun k ↦ hr _, fun k g h ↦ ?_, fun k g h ↦ ?_,
+    fun g k m n ↦ hL g (e k) m n, fun g k m n ↦ hR g (e k) m n⟩
+  · exact mul_eq_smul_of_mulVec_eq_sum (hli' (e k) ⟨0, hr _⟩) (fun g m ↦ hL g _ m _)
+      (c := fun p ↦ (γ' p : ℂ)) L.map_mul g h
+  · exact mul_eq_smul_of_mulVec_eq_sum (hri' (e k) ⟨0, hl _⟩) (fun g n ↦ hR g _ _ n)
+      (c := fun p ↦ (γ p : ℂ)) R.map_mul g h
+
 /-- **Two projective representations of a compact group commuting on a subspace: tensor
 products of irreducibles.** Let `L` and `R` be continuous projective representations of a
 compact group on `ℂ^d`, with multipliers `γ'` and `γ`, and `W` a subspace invariant under both on
@@ -742,24 +809,42 @@ theorem exists_tensor_decomposition_of_continuous [TopologicalSpace G] [IsTopolo
       (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
         ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
       ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ := by
-  obtain ⟨K, _, l, r, Dl, Dr, b, hli, hspan, hDl, hDr, hl, hr, hL, hR⟩ :=
-    isTensorAdapted_of_le L R hLc hRc hLR W ⟨hLW, hRW⟩ le_rfl
-  let e := (Fintype.equivFin K).symm
-  let f := Equiv.sigmaCongrLeft (β := fun k ↦ Fin (l k) × Fin (r k)) e
-  have hli' : ∀ k (n : Fin (r k)), LinearIndependent ℂ fun m ↦ b ⟨k, m, n⟩ := fun k n ↦
-    hli.comp _ fun m m' h ↦ by simpa using h
-  have hri' : ∀ k (m : Fin (l k)), LinearIndependent ℂ fun n ↦ b ⟨k, m, n⟩ := fun k m ↦
-    hli.comp _ fun n n' h ↦ by simpa using h
-  refine ⟨Fintype.card K, fun k ↦ l (e k), fun k ↦ r (e k), fun k ↦ Dl (e k), fun k ↦ Dr (e k),
-    b ∘ f, hli.comp f f.injective, by rw [f.surjective.range_comp, hspan], fun k ↦ hDl _,
-    fun k ↦ hDr _, fun k ↦ hl _, fun k ↦ hr _, fun k g h ↦ ?_, fun k g h ↦ ?_,
-    fun g k m n ↦ hL g (e k) m n, fun g k m n ↦ hR g (e k) m n⟩
-  · exact mul_eq_smul_of_mulVec_eq_sum (hli' (e k) ⟨0, hr _⟩) (fun g m ↦ hL g _ m _)
-      (c := fun p ↦ (γ' p : ℂ)) L.map_mul g h
-  · exact mul_eq_smul_of_mulVec_eq_sum (hri' (e k) ⟨0, hl _⟩) (fun g n ↦ hR g _ _ n)
-      (c := fun p ↦ (γ p : ℂ)) R.map_mul g h
+        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
+  exists_tensor_decomposition_of_hasRelativeComplements L R W hLW hRW hLR
+    fun _ _ hVW hV hS hSV ↦ exists_isJointlyInvariant_compl L R hLc hRc hV
+      (fun g h v hv ↦ hLR g h v (hVW hv)) hS hSV
 
+/-- **Two unitary projective representations commuting on a subspace: tensor products of
+irreducibles**, for any group and with no topology. The conclusion of
+`ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` holds for unitary `L` and
+`R`: a subspace invariant under all `L(g)` and `R(h)` has an invariant orthogonal complement
+(`Matrix.hasInvariantComplements_of_unitary`), whose intersection with `V` is a complement in
+`V`. Source: arXiv:1708.00362v2, proof of `prop:HBsturct` (lines 1940–1949); the representations
+of the source are unitary and finite dimensional (lines 457–463). -/
+theorem exists_tensor_decomposition_of_unitary (L : ProjectiveRepresentation (D := d) γ')
+    (R : ProjectiveRepresentation (D := d) γ)
+    (hLu : ∀ g, (L.X g : Matrix (Fin d) (Fin d) ℂ) ∈ unitaryGroup (Fin d) ℂ)
+    (hRu : ∀ g, (R.X g : Matrix (Fin d) (Fin d) ℂ) ∈ unitaryGroup (Fin d) ℂ)
+    (W : Submodule ℂ (Fin d → ℂ))
+    (hLW : ∀ g, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hRW : ∀ g, ∀ v ∈ W, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hLR : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
+      (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix _ _ ℂ) *ᵥ v)) :
+    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
+      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
+      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
+      LinearIndependent ℂ b ∧ Submodule.span ℂ (Set.range b) = W ∧
+      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
+      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
+      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
+      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
+      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
+      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
+  exists_tensor_decomposition_of_hasRelativeComplements L R W hLW hRW hLR
+    (hasRelativeComplements_of_hasInvariantComplements _ _ (hasInvariantComplements_of_unitary
+      fun | .inl g => hLu g | .inr g => hRu g) W)
 
 /-- **Two projective representations of a finite group commuting on a subspace: tensor products
 of irreducibles.** The case of `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`

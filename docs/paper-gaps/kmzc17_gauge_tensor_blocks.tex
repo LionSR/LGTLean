@@ -9,7 +9,7 @@
 \title{Blocks of the Gauge-Field and Matter Tensors: Equivalence, Contragredients, the Blocks
 of a Canonical Form, the Wigner--Eckart Theorem and Normal Components}
 \author{}
-\date{2026-12-14}
+\date{2026-12-15}
 
 \begin{document}
 \maketitle
@@ -173,20 +173,25 @@ block of $TU^{-1}$. Choices and differences from the source:
   Proposition \texttt{prop:ElemBBlock} above.
 \end{itemize}
 
-\paragraph{Existence of the decomposition for a compact group.} For a
-compact topological group and a continuous representation the decomposition
-$U$ exists (complete reducibility, by averaging a projection against the
-normalized Haar measure; a finite group is the case of the discrete
-topology): for such a representation $\rho$ of $G$ by complex matrices and any
-family $\Theta$ there is an invertible $U$ with
+\paragraph{Existence of the decomposition.} For a representation whose
+invariant subspaces have invariant complements the decomposition $U$ exists.
+This holds for a unitary representation of an arbitrary group, with no
+topology (the orthogonal complement of an invariant subspace is invariant,
+since a subspace invariant under a unitary $V$ is invariant under
+$V^{-1}=V^\dagger$), and for a continuous representation of a compact
+topological group (by averaging a projection against the normalized Haar
+measure; a finite group is the case of the discrete topology): for such a
+representation $\rho$ of $G$ by complex matrices and any family $\Theta$
+there is an invertible $U$ with
 $U\rho(g)U^{-1}=(\bigoplus_{J<k_0}\Theta(g))\oplus(\bigoplus_{J<k_1}D^J(g))$,
 each $D^J$ irreducible, of positive dimension and not equivalent to $\Theta$.
 The blocks equivalent to $\Theta$ are conjugated to $\Theta$ itself, which is
 the convention \texttt{rem:uniqueCoice}. For projective representations $X$
 and $Y$ with the same multiplier, $X^\vee\otimes Y$ is a linear
-representation, continuous when $X$ and $Y$ are, so Proposition
-\texttt{lem:WigEckClassA} holds for a compact group and continuous $X$, $Y$
-without the decomposition among its hypotheses. The constants
+representation, unitary when $X$ and $Y$ are, and continuous when they
+are, so Proposition \texttt{lem:WigEckClassA} holds for unitary $X$, $Y$ of an
+arbitrary group, and for a compact group and continuous $X$, $Y$, without the
+decomposition among its hypotheses. The constants
 $\alpha_J$ are unique when $d>0$ (pair the row $M$ of $T$ with the column
 $(M,J)$ of $U^{-1}$), so the solutions of \texttt{eq:AGroupTrans} form a space
 of dimension $k_0$, the multiplicity of $D^{J_0}$ in $X^\vee\otimes Y$.
@@ -194,13 +199,15 @@ of dimension $k_0$, the multiplicity of $D^{J_0}$ in $X^\vee\otimes Y$.
 \paragraph{Scope restriction (continuous representations).} The source
 allows finite or compact Lie groups (line 446) and requires continuity of the
 symmetry action only (line 456); the representations are unitary and
-finite-dimensional (line 463). The formalization asks for every compact
-topological group (not only Lie groups) and requires the virtual
-representations $X$, $Y$ to be continuous. This is not implied by the source's
-hypotheses as printed, though it holds in its applications. Unitary
-representations of an arbitrary group are completely reducible by orthogonal
-complements without any topology, so a version for unitary $X$, $Y$ without
-continuity is possible; it is not formalized.
+finite-dimensional (line 463). The version for unitary $X$, $Y$ of an
+arbitrary group, with no topology, has the source's hypotheses and is
+formalized: unitary representations are completely reducible by orthogonal
+complements. The compact versions are a second formalization with different
+hypotheses: they ask for every compact topological group (not only Lie
+groups) and require the virtual representations $X$, $Y$ to be continuous in
+place of unitary. Continuity is not implied by the source's hypotheses as
+printed, though it holds in its applications; the restriction applies to the
+compact statements only.
 
 \section{Proposition \texttt{prop:RXLYconnectionNormal}}
 
@@ -226,7 +233,7 @@ of $AB$. Normality of $AB$ alone does not exclude a zero row of $B$ (take
 $D_1=1$, $D_2=2$, $A=(1\;0)$, $B=(1\;0)^{T}$, so $AB=1$). Both are assumed
 by the source, so the statement is unaffected.
 
-\section{Proposition \texttt{prop:HBsturct}: on $\mathcal H$, for a compact group}
+\section{Proposition \texttt{prop:HBsturct}: on $\mathcal H$}
 
 The proof (lines 1896--1950) shows that the vectors
 $\phi_{\alpha\beta}=\sum_i\langle\alpha|B^i|\beta\rangle|i\rangle$ span a
@@ -236,26 +243,35 @@ subspace $\mathcal H$ that contains every one-site Schmidt factor (lines
 R(h)\mathcal L(g)$ on $\mathcal H$ (lines 1932--1935). It then quotes from
 the literature (lines 1940--1949) complete reducibility of projective
 representations of $G\times G$ and the description of their irreducible
-representations as tensor products. Both are formalized for a compact
-topological group and continuous $\mathcal L$, $\mathcal R$: for commuting projective representations $\mathcal L$, $\mathcal R$ on an
-invariant subspace $W$, $W=\bigoplus_k\mathbb C^{l_k}\otimes\mathbb C^{r_k}$
+representations as tensor products. Both are formalized for unitary
+$\mathcal L$, $\mathcal R$ of an arbitrary group, and for a compact
+topological group and continuous $\mathcal L$, $\mathcal R$: for commuting
+projective representations $\mathcal L$, $\mathcal R$ on an invariant
+subspace $W$, $W=\bigoplus_k\mathbb C^{l_k}\otimes\mathbb C^{r_k}$
 with $\mathcal L=\bigoplus_k D^{l_k}\otimes\mathbb 1$ and
 $\mathcal R=\bigoplus_k\mathbb 1\otimes D^{r_k}$, each $D^{l_k}$, $D^{r_k}$
 irreducible with the multiplier of $\mathcal L$, resp.\ $\mathcal R$.
-Complete reducibility is proved by averaging a projection against the Haar
-probability measure, over $\mathcal L$ and then over $\mathcal R$ (conjugation
-by a projective representation is an action, the multipliers cancel); a finite
-group is the case of the discrete topology; the irreducible summands are
+Complete reducibility needs, in every jointly invariant $V\le W$, a jointly
+invariant complement of every jointly invariant $S\le V$. For unitary
+$\mathcal L$, $\mathcal R$ the orthogonal complement $S^\perp$ is invariant
+under all $\mathcal L(g)$ and $\mathcal R(h)$, and $S^\perp\cap V$ is a
+complement of $S$ in $V$ by the modular law. For a compact group it is proved
+by averaging a projection against the Haar probability measure, over
+$\mathcal L$ and then over $\mathcal R$ (conjugation by a projective
+representation is an action, the multipliers cancel); a finite group is the
+case of the discrete topology; the irreducible summands are
 tensor products by the multiplicity-space argument with Burnside's theorem.
 The multipliers of $\mathcal R$ and $\mathcal L$ need not be inverse to each
 other, and $X(g)$, $Y(g)^{-1}$ need not be invertible.
 
 \paragraph{Scope restriction (continuous representations).} The source
-allows finite or compact groups (line 1947). The formalization covers every
-compact topological group, with $\mathcal L$ and $\mathcal R$ continuous; the
-source requires continuity only of the symmetry action (line 456). As above,
-the unitary case without continuity is possible by orthogonal complements and
-is not formalized.
+allows finite or compact groups (line 1947), with unitary representations
+(line 463). The version for unitary $\mathcal L$, $\mathcal R$ of an
+arbitrary group, with no topology, has the source's hypotheses and is
+formalized. The compact version covers every compact topological group, with
+$\mathcal L$ and $\mathcal R$ continuous in place of unitary; the source
+requires continuity only of the symmetry action (line 456). The restriction
+applies to the compact statements only.
 
 \paragraph{Local fix ($\mathcal H$ in place of $\mathcal H_B$).} The
 proposition states a decomposition of the whole physical space
@@ -379,12 +395,14 @@ up to the presentation restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
 restriction here as well; the same holds for Proposition
 \texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is
-formalized on $\mathcal H$ for a compact group and continuous projective
+formalized on $\mathcal H$ for unitary projective representations of an
+arbitrary group, and for a compact group and continuous projective
 representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
-supplied decomposition of $X^\vee\otimes Y$, and without one for a compact
-group and continuous $X$, $Y$. The continuity restriction is removed for
-unitary representations by complete reducibility through orthogonal
-complements. Proposition \texttt{prop:RedToNormal} is formalized with the
+supplied decomposition of $X^\vee\otimes Y$, and without one for unitary $X$,
+$Y$ of an arbitrary group and for a compact group and continuous $X$, $Y$.
+The continuity restriction is removed for unitary representations by complete
+reducibility through orthogonal complements; it remains only on the compact
+statements, which are stated beside the unitary ones. Proposition \texttt{prop:RedToNormal} is formalized with the
 local fixes above, which are correct readings of the source. Proposition
 \texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
 
@@ -433,12 +451,24 @@ In \texttt{LGTLean/States/MatterGaugeTensorBlockStructure.lean}:
 Proposition \texttt{prop:RXLYconnectionNormal}).
 
 In \texttt{LGTLean/States/CompleteReducibility.lean}:
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_continuous} (complete
-reducibility for a compact group) and its finite case
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_hasInvariantComplements}
+(the block form from invariant complements),
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_unitary} (for a unitary
+representation),
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_continuous} (for a
+compact group) and its finite case
 \texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul},
 \texttt{Matrix.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
 coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
 (the linear representation $X^\vee\otimes Y$),
+\texttt{ProjectiveRepresentation.contragredientKronecker\_mem\_unitaryGroup}
+(it is unitary when $X$ and $Y$ are),
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_hasInvariantComplements}
+and \texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_hasInvariantComplements}
+(Proposition \texttt{lem:WigEckClassA} from invariant complements),
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_unitary} and
+\texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_unitary} (Proposition
+\texttt{lem:WigEckClassA} for unitary $X$, $Y$ of an arbitrary group),
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_continuous},
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_continuous} and
 \texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_continuous} (Proposition
@@ -447,21 +477,35 @@ coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary} and
 \texttt{LGT.MPS.exists\_finrank\_elementaryABlock}.
 
+In \texttt{LGTLean/States/UnitaryReducibility.lean}:
+\texttt{Matrix.HasInvariantComplements} (invariant subspaces have invariant
+complements), \texttt{Matrix.orthogonalComplement},
+\texttt{Matrix.conjTranspose\_mulVec\_mem} and
+\texttt{Matrix.hasInvariantComplements\_of\_unitary} (complete reducibility of
+a unitary family by orthogonal complements).
+
 In \texttt{LGTLean/States/CompactReducibility.lean}:
 \texttt{Matrix.entrywiseIntegral}, \texttt{Matrix.conjAverage},
-\texttt{MeasureTheory.exists\_isProbabilityMeasure\_isMulLeftInvariant} and
-\texttt{Matrix.exists\_isCompl\_of\_continuous} (complete reducibility of a
-continuous representation of a compact group by the Haar average).
+\texttt{MeasureTheory.exists\_isProbabilityMeasure\_isMulLeftInvariant},
+\texttt{Matrix.exists\_isCompl\_of\_continuous} and
+\texttt{Matrix.hasInvariantComplements\_of\_continuous} (complete
+reducibility of a continuous representation of a compact group by the Haar
+average).
 
 In \texttt{LGTLean/States/TensorProductIrreducibles.lean}:
 \texttt{Matrix.exists\_irreducible\_basis\_of\_minimal},
 \texttt{Matrix.mul\_eq\_smul\_of\_mulVec\_eq\_sum} and
+\texttt{ProjectiveRepresentation.exists\_tensor\_decomposition\_of\_unitary}
+(for unitary representations of an arbitrary group),
 \texttt{ProjectiveRepresentation.exists\_tensor\_decomposition\_of\_continuous}
-and its finite case
+(for a compact group) and its finite case
 \texttt{ProjectiveRepresentation.exists\_tensor\_decomposition} (the two
 facts quoted in the proof of Proposition \texttt{prop:HBsturct}).
 
 In \texttt{LGTLean/States/GaugeFieldSpace.lean}:
+\texttt{LGT.MPS.exists\_physicalSpace\_decomposition\_of\_unitary}
+(Proposition \texttt{prop:HBsturct} on $\mathcal H$ for unitary
+representations of an arbitrary group),
 \texttt{LGT.MPS.exists\_physicalSpace\_decomposition\_of\_continuous}
 (Proposition \texttt{prop:HBsturct} on $\mathcal H$ for a compact group) and
 its finite case \texttt{LGT.MPS.exists\_physicalSpace\_decomposition}.
