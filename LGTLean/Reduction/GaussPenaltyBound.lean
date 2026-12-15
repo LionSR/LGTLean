@@ -26,8 +26,8 @@ Feshbach–Schur bound of `LGT.Feshbach` with the scalar resolvent `R = (λ c)�
 **Scope restriction (finite dimension, bounded perturbation):** the bound is stated on a
 finite-dimensional inner product space with `‖V‖ ≤ v`; the bosonic Fock space of
 `LGT.PenaltyPlaquette`, with unbounded hops, is covered only after restriction to a sector of
-fixed atom number, which is not formalized here. Neither is the quantum-rotor approximation
-`a ≈ √N₀ e^{iθ}`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+fixed atom number (`LGTLean.Examples.PenaltyPlaquetteSector`). The quantum-rotor approximation
+`a ≈ √N₀ e^{iθ}` is not formalized. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760: "an effective
 Hamiltonian for the ground sector has been introduced") and `fig:Generation-of-plaquette`
