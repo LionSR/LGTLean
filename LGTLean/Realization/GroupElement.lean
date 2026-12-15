@@ -79,6 +79,16 @@ theorem rightHom_single (g h : G) (a : 𝕜) :
     rightHom 𝕜 G g (Finsupp.single h a) = Finsupp.single (h * g⁻¹) a :=
   shiftEnd_single _ _ _
 
+/-- On wave functions the left translation is `ψ ↦ ψ(g⁻¹ ·)`. -/
+theorem leftHom_apply (g : G) (ψ : G →₀ 𝕜) (h : G) : leftHom 𝕜 G g ψ h = ψ (g⁻¹ * h) := by
+  conv_lhs => rw [← mul_inv_cancel_left g h]
+  exact Finsupp.mapDomain_apply_of_injective (mul_right_injective g) ψ _
+
+/-- On wave functions the right translation is `ψ ↦ ψ(· g)`. -/
+theorem rightHom_apply (g : G) (ψ : G →₀ 𝕜) (h : G) : rightHom 𝕜 G g ψ h = ψ (h * g) := by
+  conv_lhs => rw [← mul_inv_cancel_right h g]
+  exact Finsupp.mapDomain_apply_of_injective (mul_left_injective g⁻¹) ψ _
+
 theorem leftHom_mul_rightHom (g h : G) :
     leftHom 𝕜 G g * rightHom 𝕜 G h = rightHom 𝕜 G h * leftHom 𝕜 G g :=
   Finsupp.lhom_ext fun x a ↦ by simp [mul_assoc]

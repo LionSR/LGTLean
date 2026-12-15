@@ -1,0 +1,80 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Non-Abelian Fourier Transform of a Finite Group: Scope}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, file \texttt{LGT.tex}. For ``any
+finite or compact Lie group'' $G$ (lines 76--80) the link space has the
+group-element basis $|g\rangle$ and the representation basis $|jmn\rangle$,
+related by
+\[
+  \langle g|jmn\rangle=\sqrt{\frac{\dim j}{|G|}}\,D^j_{mn}(g)
+  \qquad(\texttt{Fourier}, \text{lines 93--96}),
+\]
+with $j$ running over the irreducible representations, the $D^j$ unitary. The
+normalization ``follows from the great orthogonality theorem'', and for a
+finite group $\sum_j(\dim j)^2=|G|$ (lines 97--101, citing Serre).
+Proposition~3 (lines 460--483) computes the link variable
+$\langle g|U^j_{mm'}|h\rangle=D^j_{mm'}(g)\delta_{gh}$ (\texttt{gUh}) in the
+representation basis. Its proof (lines 469--483) inserts \texttt{gUh} and
+\texttt{Fourier}, which gives, without being displayed,
+$\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
+\sum_g D^{K*}_{NN'}(g)D^j_{mm'}(g)D^J_{MM'}(g)$; the first display
+(lines 469--474) replaces $D^jD^J$ by the Clebsch--Gordan series, and
+\texttt{Uj} (lines 480--482) evaluates the sum by orthogonality.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Finite groups.} The transform is formalized for a finite group,
+  where $|G|$ and $\sum_g$ have their literal meaning. For a compact Lie group
+  the source's $|G|$ and $\sum_g$ stand for the Haar measure; this case is
+  formalized only for $\mathrm{SU}(2)$, on finitely supported wave functions
+  and with the Haar measure of mass one (the note on
+  \texttt{LGTLean/Realization/SU2PeterWeyl.lean}). The general compact group is
+  not formalized.
+\item \emph{The family of irreducible representations.} The sum over ``the
+  irreducible representations $j$'' is formalized by a finite family of
+  unitary matrix representations $D_J$ such that the map
+  $a\mapsto(\sum_g a(g)D_J(g))_J$ from functions on $G$ to
+  $\prod_J M_{\dim J}(\mathbb C)$ is bijective. By Burnside's theorem and the
+  Artin--Wedderburn theorem this holds exactly when the $D_J$ are irreducible,
+  pairwise inequivalent and every irreducible representation is equivalent to
+  one of them, which is the source's reading; this equivalence is not
+  formalized. Surjectivity alone (irreducible and pairwise inequivalent) gives
+  the great orthogonality theorem and the orthonormality of the representation
+  states; injectivity gives $\sum_J(\dim J)^2=|G|$ and the completeness. A
+  family with these properties is constructed for every finite group from the
+  Artin--Wedderburn decomposition of $\mathbb C[G]$, made unitary by
+  conjugation with the square root of $\sum_g D(g)^\dagger D(g)$.
+\item \emph{Proposition~3.} The matrix elements of $U^j_{mm'}$ in the
+  representation basis are formalized in the form that the proof starts from,
+  before its first display: the sum over the group of a product of three
+  matrix coefficients, which needs no Clebsch--Gordan coefficients. The
+  evaluation \texttt{Uj} by the Clebsch--Gordan series is not formalized: as printed it carries no
+  multiplicity label and holds only when every $J\otimes j$ is
+  multiplicity-free.
+\end{enumerate}
+
+\section{Elimination}
+
+Prove that irreducible, pairwise inequivalent and complete families in the
+sense of Mathlib's representations have a bijective group-algebra map (by the
+Jacobson density theorem, available in Mathlib, and a dimension count); state
+the Clebsch--Gordan form of Proposition~3 with multiplicity labels, as an
+expansion over orthonormal bases of the intertwiners $J\otimes j\to K$.
+
+\end{document}
