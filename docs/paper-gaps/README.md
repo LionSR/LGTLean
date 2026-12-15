@@ -72,20 +72,20 @@ Notes:
   nonzero state, which the source does not assume. `lem:union-injective` is
   proved for nonempty virtual alphabets, which a nonzero state has.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
-  effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
-  lines 1749–1834) is formalized as the exact identity
-  `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and, on a
-  finite-dimensional space with `‖V‖ ≤ v`, `4v ≤ λg`, by Feshbach–Schur bounds
-  in both directions with multiplicities: every eigenvalue `e` of `H_G + V`
-  with `2|e| ≤ λg` lies within `8v³/(λg)²` of an eigenvalue of
-  `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the sorted eigenvalues
-  in that window, exactly `dim K` of them, are within `2v³/(λg)²` of those of
-  the effective operator. The bosonic proposal is covered on the sector of `N`
-  atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd orders of the loop method
-  vanish exactly; a fourth-order bound (one direction, `O(v⁵/Δ⁴)`) gives, for one
-  ancilla on one plaquette, `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`; the converse,
-  `O(v⁶/Δ⁵)` and several plaquettes are open. With hop amplitudes `κ₀/N₀` the
-  bounds hold uniformly in `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
+  1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
+  with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
+  `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
+  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
+  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
+  sorted eigenvalues in that window, exactly `dim K` of them, are within
+  `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
+  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd
+  orders of the loop method vanish exactly; a fourth-order bound (one direction,
+  `O(v⁵/Δ⁴)`) gives, for one ancilla on one plaquette,
+  `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`; the converse, `O(v⁶/Δ⁵)` and several
+  plaquettes are open. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
+  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
   carried to the atomic spectrum. Still open: the operator-level rotor limit in

@@ -715,7 +715,8 @@ Stage 9:
   unconditional on the even `L × L` torus
   (`LGT.FiniteGroupFermion.Colour.tendsto_digitalStep_pow_mul_attachKet`); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds
-  (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
+  (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and
+  `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `ColourPhaseCancellation.lean`)
 - [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
   hop lemmas in `Gauge/JordanWigner.lean`, `Gauge/StringEnergy.lean`,
@@ -950,7 +951,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   now the open-chain instance of the latter
 - [x] untruncated links of a non-abelian group: the representation basis `⊕_J V_J ⊗ V_J^*` over an
   arbitrary, possibly infinite, set of irreducible representations, on finitely supported
-  wave functions, each block coupled to finitely many others (`Realization/RepresentationBasis.lean`,
+  wave functions, each block coupled to finitely many others
+  (`Realization/RepresentationBasis.lean`,
   now on `Π₀ J, Matrix (d J) (d J) ℂ`); electric terms `f(J)`; the fermionic lattice
   Hamiltonian with these links on any lattice, gauge invariant
   (`Models/SU2Lattice/RepresentationBasis.lean`)
