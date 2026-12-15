@@ -181,5 +181,7 @@ Notes:
   conditions. On that open lattice both bounds hold with
   `𝒩_links = d(L - 1)L^{d-1}` for `d ≥ 2` or `L` odd
   (`TrotterHypercubicOpen.lean`); `d = 1` with `L` even, where the two classes
-  differ in size, is open. The count of all meeting triples (`μ = 16d - 22`) is
+  differ in size, is closed by counting the meeting pairs as pairs: both bounds
+  hold for every `d` and `L`, in any order of the classes
+  (`TrotterHypercubicOpenUnrestricted.lean`). The count of all meeting triples (`μ = 16d - 22`) is
   evaluated only at `d = 2`.

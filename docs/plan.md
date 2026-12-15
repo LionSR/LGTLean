@@ -800,8 +800,12 @@ Stage 9:
   Trotter bounds with the source's `𝒩_links` and every printed coefficient, plus the omitted
   triples, for `d ≥ 2` or `L` odd (`norm_exp_sub_trotter_le_hypercubicOpen`,
   `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
-  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`); `d = 1` with `L` even is open, the
-  two classes differing in size
+  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`); the condition is removed by counting
+  the meeting bonds of different classes as pairs, at most `#E (q - 1)` for classes of any
+  sizes and order, each carrying at most three triples for `q ≤ 2`
+  (`Reduction/Digital/TrotterBoundaryPairs.lean`), so both bounds hold for every `d` and `L`,
+  including `d = 1` with `L` even, in any class order
+  (`TrotterHypercubicOpenUnrestricted.lean`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

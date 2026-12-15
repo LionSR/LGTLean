@@ -88,6 +88,7 @@ import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedFormSharp
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
+import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpenUnrestricted
 import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
@@ -182,6 +183,7 @@ import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterBoundary
+import LGTLean.Reduction.Digital.TrotterBoundaryPairs
 import LGTLean.Reduction.Digital.TrotterCubic
 import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.TrotterMatter
