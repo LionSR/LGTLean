@@ -258,10 +258,12 @@ commuting involutions $Y_v$ sum to $1$, and each is counted by the number of tra
 $t$ with $t\,y$ constant along every link, which is $2$ on a connected lattice and $1$ with
 $t_o=1$.
 
-\emph{Scope restriction (dual Gauss law).} The law $\prod_{\ell\in p}Z_\ell=1$ is imposed on
-every closed path, not only on the plaquettes (\texttt{Gauss3}). On the open planar lattice of
-the source the plaquettes generate the closed paths, so the two agree; on the torus the law on
-all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of line 446.
+\emph{Scope restriction (dual Gauss law).} In the general statements the law
+$\prod_{\ell\in p}Z_\ell=1$ is imposed on every closed path, not only on the plaquettes
+(\texttt{Gauss3}). On the open rectangle of the source the plaquettes generate the closed paths,
+so the two agree, and the range is also stated with the law at the plaquettes (below); on the
+torus the law on all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of
+line 446.
 
 The other sectors are formalized through a twist of the qubits: for a configuration $c$ of
 signs on the links, the embeddings $q^c_\ell=q_\ell\circ\operatorname{Ad}X^{c_\ell}$ have the
@@ -283,14 +285,29 @@ plaquettes and the two windings give it on every closed path; the states obeying
 $\mathbb Z_2$ Gauss laws and the law at the plaquettes are the sum of their components in the
 four sectors; and $H_w$ is $H$ with the hopping across the column $x=0$ multiplied by $w_1$ and
 across the row $y=0$ by $w_2$, so that only $n_h=n_v=0$ gives $H$ (the remark of line 446). On
-the torus, a closed lattice, each isometry holds on the even states. The loop basis
-$A_L|L=0\rangle$ itself (lines 414--418) is not stated: the proofs go through the joint spectral
-projections of the strings of $Z$ instead.
+the torus, a closed lattice, each isometry holds on the even states. The proofs of the range go
+through the joint spectral projections of the strings of $Z$; the loop basis of lines 414--425 is
+stated separately, on the state space $\bigotimes_\ell\mathbb C^2$ of the auxiliary field. Its
+product basis $|z\rangle$ is labelled by the configurations $z$ of signs, $Z_\ell|z\rangle=
+z_\ell|z\rangle$, and for $t:V\to\mathbb Z_2$ the operator $A_t=\prod_\ell X_\ell^{t(\mathrm{src}
+\,\ell)t(\mathrm{dst}\,\ell)}$, the product of the $A_x$ with $t_x=-1$, sends $|z\rangle$ to
+$|t(\mathrm{src})t(\mathrm{dst})z\rangle$. On a finite connected lattice, the states obeying
+$\prod_{\ell\in p}Z_\ell\,\psi=c(p)\psi$ on every closed path have the basis $A_t|c\rangle$, $t_o=1$
+at a chosen vertex $o$: these are distinct configurations, and every configuration in the sector
+is one of them, because $zc$ has trivial holonomy around every closed path and is the coboundary
+of its holonomy from $o$. With the outside vertex as $o$ the $t$ are the $2^{N_v}$ operators $A_L$
+of the source, and on the open rectangle the dimension is $2^{N_v}$ (line 425).
 
-On the open lattice $\Lambda^+$ the law is imposed on every closed path of $\Lambda^+$, which
-includes the paths through the outside vertex; that the source's bulk, boundary and corner
-plaquettes of Fig.~3a generate these closed paths is not formalized, so the range statement
-there assumes the law on every closed path, or on any generating family that is supplied.
+On the open lattice $\Lambda^+$ the law is imposed in the general statements on every closed path
+of $\Lambda^+$, which includes the paths through the outside vertex. On the open rectangle the
+source's bulk, boundary and corner plaquettes of Fig.~3a, of four, three and two links, are closed
+paths of $\Lambda^+$, the boundary and corner ones through the outside vertex, and they generate
+the closed paths: a configuration of any group with trivial holonomy around them is the coboundary
+of its holonomy along the tree of the links entering the left column and the horizontal links.
+With the outside vertex as a point at infinity the rectangle is a cell decomposition of the
+sphere, and the top right corner plaquette is the product of the others. So the range statement
+holds with the law imposed at the plaquettes only, as in the source, and the auxiliary space
+defined by the plaquettes is the one defined by all closed paths.
 
 The gauge transformations of $G$ act on
 the enlarged system as $\Theta_{(g,1)}=\Theta_g\otimes1$, commute with the $\Theta_{(1,s)}$
@@ -303,7 +320,9 @@ rectangle or of the torus reads $Y_aY_bZ_cZ_d\prod_{\ell\in M}X_\ell\,\mathcal U
 =-\mathcal U\Psi$, with $M$ the links of $\xi_p$ other than $a,b$ (the links $e,f$ of Fig.~2d in
 the bulk). On the rectangle of the library, which has no dangling links, the boundary and
 corner plaquettes carry the four links of the square and the factors $X_\ell$ that their order
-gives; the source's three- and two-link boundary plaquettes of Fig.~3a are not stated.
+gives; the transformed form at the source's three- and two-link boundary and corner plaquettes
+of Fig.~3a, which needs an order of the links of the open rectangle with its dangling links, is
+not stated.
 
 \emph{Local fix (line 404).} The source says that the bulk, boundary and corner plaquettes give
 ``the product of four, three, and two $X$ operators''; the law \texttt{Gauss3} is a product of
@@ -478,6 +497,21 @@ in \texttt{LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean}:
 \texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_withOutside},
 \texttt{isometry\_z2Average\_openRectangle} and
 \texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_openRectangle}.
+The plaquettes of the open rectangle are in
+\texttt{LGTLean/Gauge/Lattices/OpenRectanglePlaquettes.lean}: \texttt{LGT.OpenRectanglePlaquette},
+\texttt{LGT.openRectanglePlaquette}, \texttt{LGT.openRectanglePotential},
+\texttt{openRectanglePotential\_mul}, \texttt{LGT.holonomy\_eq\_one\_of\_openRectanglePlaquette}
+and \texttt{LGT.holonomy\_eq\_of\_openRectanglePlaquette}; the range with the law at the
+plaquettes is in \texttt{LGTLean/Reduction/FermionElimination/Z2OpenPlaquettes.lean}:
+\texttt{LGT.GaugeSystem.tmul\_zString\_mul\_of\_openRectanglePlaquette},
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_openRectangle} and
+\texttt{tmul\_zString\_openRectanglePlaquette\_mul\_z2Average\_mul\_tmul}. The loop basis is in
+\texttt{LGTLean/Reduction/FermionElimination/Z2LoopBasis.lean}:
+\texttt{LGT.Z2Extension.configBasis}, \texttt{vertexFlip}, \texttt{vertexFlip\_configBasis},
+\texttt{auxSpace}, \texttt{mem\_auxSpace\_iff},
+\texttt{linearIndependent\_vertexFlip\_configBasis}, \texttt{span\_vertexFlip\_configBasis},
+\texttt{loopBasis}, \texttt{finrank\_auxSpace}, \texttt{mem\_auxSpace\_openRectangle\_iff} and
+\texttt{finrank\_auxSpace\_openRectangle}.
 The transformed dual Gauss law is in \texttt{LGTLean/Reduction/FermionElimination/Z2Gauss.lean}:
 \texttt{LGT.FermionElimination.Setup.globalConj\_ffDag} ($\Phi(f_\ell f_\ell^\dagger)=
 f_\ell f_\ell^\dagger$, line 259), \texttt{LGT.GaugeSystem.z2Extension\_globalConj\_zString},
