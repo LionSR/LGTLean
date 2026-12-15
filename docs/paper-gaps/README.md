@@ -71,6 +71,12 @@ Notes:
   at lines 945–950 do), far regions with no link at the transformed end, and a
   nonzero state, which the source does not assume. `lem:union-injective` is
   proved for nonempty virtual alphabets, which a nonzero state has.
+- `zcr16_gauge_invariant_operators.tex` (scope restriction, open): the statement
+  that gauge-invariant operators are Wilson loops and strings bounded by matter
+  operators (arXiv:1503.02312, lines 807–812) is proved for `U(1)` in the flux
+  basis, without matter and with hard-core bosons, for operators with finitely
+  many flux transfers, on finite lattices; `ℤ_N`, fermions and nonabelian groups
+  are open.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`

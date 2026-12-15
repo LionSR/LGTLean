@@ -52,6 +52,7 @@ import LGTLean.Gauge.Conj
 import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
+import LGTLean.Gauge.FlowDecomposition
 import LGTLean.Gauge.FluxTube
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
@@ -102,6 +103,7 @@ import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
+import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
@@ -146,6 +148,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux

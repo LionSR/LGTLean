@@ -1142,6 +1142,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
 - [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
   bound of the electric energy and a per-link tail bound)
+- [x] gauge-invariant operators of abelian theories (1503.02312 lines 807–812): every integer
+  flux is a conformal sum of flows of closed paths and of strings between vertices of opposite
+  divergence (`Gauge/FlowDecomposition.lean`, `LGT.Lattice.exists_eq_sum_flow`); in the pure
+  `U(1)` theory the operators with finitely many flux transfers that commute with every Gauss
+  law are exactly the span of products of Wilson loops after diagonal operators
+  (`Realization/AbelianFluxInvariantOperators.lean`,
+  `LGT.AbelianFlux.commute_divergence_iff_mem_span`), and with hard-core matter strings
+  `ψ†_x U(p) ψ_y` are added (`Models/FluxMatter/InvariantOperators.lean`,
+  `LGT.FluxMatter.commute_gaussOp_iff_mem_span`)
+- [ ] gauge-invariant operators for `ℤ_N` (spanning-forest decomposition of divergence-free
+  `ℤ_N` fluxes), with fermionic strings (Jordan–Wigner), and for nonabelian groups
 
 Notes for whoever continues:
 
