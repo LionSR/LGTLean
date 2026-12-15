@@ -10,6 +10,7 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.Topology.Instances.Matrix
+import LGTLean.States.UnitaryReducibility
 
 /-!
 # Haar averages and complete reducibility for compact groups
@@ -31,14 +32,17 @@ against the Haar measure of total mass one. This file provides that average for 
   invariant probability measure, the normalized Haar measure.
 * `Matrix.exists_isCompl_of_continuous`: **complete reducibility for a compact group.** For a
   continuous representation `ρ` of a compact group by complex matrices, every invariant subspace
-  has an invariant complement: the kernel of the average of a projection onto it.
+  has an invariant complement: the kernel of the average of a projection onto it
+  (`Matrix.hasInvariantComplements_of_continuous`). For unitary matrices the orthogonal
+  complement does the same without a topology (`Matrix.hasInvariantComplements_of_unitary`).
 
 A finite group with the discrete topology is a compact group, and every representation of it is
 continuous; this is how the finite-group statements of `LGTLean.States.TensorProductIrreducibles`
 and `LGTLean.States.CompleteReducibility` are obtained from the compact ones.
 
 This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation`,
-and moves there with the next QICLean pin, together with `LGTLean.States.CompleteReducibility`.
+and moves there with the next QICLean pin, together with `LGTLean.States.UnitaryReducibility`
+and `LGTLean.States.CompleteReducibility`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446 (`G` finite or compact Lie),
 and the proofs of `prop:HBsturct` (lines 1940–1949) and `lem:WigEckClassA` (lines 2320–2336),
@@ -52,7 +56,8 @@ which quote complete reducibility from the literature.
   `Matrix.entrywiseIntegral_mulVec_eq` — the entrywise integral.
 * `Matrix.mul_conjAverage`, `Matrix.conjAverage_mulVec_mem`, `Matrix.conjAverage_mulVec_of_mem`
   — the averaged conjugation.
-* `Matrix.exists_isCompl_of_continuous` — complete reducibility for a compact group.
+* `Matrix.exists_isCompl_of_continuous`, `Matrix.hasInvariantComplements_of_continuous` —
+  complete reducibility for a compact group.
 -/
 
 open MeasureTheory Module
@@ -288,5 +293,12 @@ theorem exists_isCompl_of_continuous (ρ : G →* Matrix ι ι ℂ) (hρ : Conti
     rw [hv]
     refine Submodule.add_mem_sup (hQS v) ?_
     rw [LinearMap.mem_ker, toLin'_apply, mulVec_sub, hQ1 _ (hQS v), sub_self]
+
+/-- **Complete reducibility for a compact group**, in the form `Matrix.HasInvariantComplements`
+used by the decompositions of `LGTLean.States.CompleteReducibility`. Source: arXiv:1708.00362v2,
+line 446 (`G` finite or compact Lie). -/
+theorem hasInvariantComplements_of_continuous (ρ : G →* Matrix ι ι ℂ) (hρ : Continuous ρ) :
+    HasInvariantComplements fun g ↦ ρ g :=
+  fun S hS ↦ exists_isCompl_of_continuous ρ hρ S hS
 
 end Matrix

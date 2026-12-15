@@ -28,6 +28,7 @@ are checked on basis states.
 ## Main results
 
 * `LGT.diagEnd_mul_shiftEnd` — `f ∘ shift = shift ∘ (f ∘ σ)`.
+* `LGT.diagEnd_add_one`, `LGT.diagEnd_const_mul` — `f + 1` and `u f` as diagonal operators.
 -/
 
 noncomputable section
@@ -76,6 +77,17 @@ theorem diagEnd_mul (f g : X → 𝕜) : diagEnd f * diagEnd g = diagEnd (f * g)
 @[simp]
 theorem diagEnd_one : diagEnd (1 : X → 𝕜) = 1 :=
   (diagHom 𝕜 X).map_one
+
+/-- `f + 1` as a diagonal operator is the diagonal operator of `f` plus the identity. -/
+theorem diagEnd_add_one (f : X → 𝕜) : diagEnd (fun x ↦ f x + 1) = diagEnd f + 1 :=
+  Finsupp.lhom_ext fun x c ↦ by
+    simp [add_mul, Finsupp.single_add]
+
+/-- A scalar multiple of a function gives the scalar multiple of its diagonal operator. -/
+theorem diagEnd_const_mul (u : 𝕜) (f : X → 𝕜) : diagEnd (fun x ↦ u * f x) = u • diagEnd f :=
+  Finsupp.lhom_ext fun x c ↦ by
+    rw [LinearMap.smul_apply, diagEnd_single, diagEnd_single, Finsupp.smul_single, smul_eq_mul,
+      mul_assoc]
 
 variable (𝕜) in
 /-- The operator moving basis states along a map `σ` of the basis: `|x⟩ ↦ |σ x⟩`. -/

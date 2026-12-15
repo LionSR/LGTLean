@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FiniteGroupFermion.Colour
-import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
+import LGTLean.Reduction.Digital.PhaseCancellation
 
 /-!
 # The unphysical phases of the gauge–matter steps with fermions of `N` colours
@@ -14,11 +14,10 @@ spinors in a representation `D : G →* Matrix n n ℂ` of any dimension. The ar
 `LGTLean.Models.FiniteGroupFermion.PhaseCancellation`, with the number of fermions of a vertex
 the number `|s|` of occupied colours, `Σ_m ψ†_m ψ_m`.
 
-* **The site.** In the occupation basis the number `|s|` and `u^{|s|}` are diagonal, and moving
-  them past `ψ†_m` or `ψ_m` shifts `|s|` by `±1`: `[N, ψ†_m] = ψ†_m`, `[N, ψ_m] = -ψ_m`
-  (`LGT.FermionFock.isLadder_number_ψdag`, `LGT.FermionFock.isLadder_number_ψ`) and
-  `u^N ψ†_m = u ψ†_m u^N`, `u^N ψ_m = u⁻¹ ψ_m u^N` (`LGT.FermionFock.isPhased_powNumber_ψdag`,
-  `LGT.FermionFock.isPhased_powNumber_ψ`), for every colour `m`.
+* **The site.** In the occupation basis `[N, ψ†_m] = ψ†_m`, `[N, ψ_m] = -ψ_m`,
+  `u^N ψ†_m = u ψ†_m u^N` and `u^N ψ_m = u⁻¹ ψ_m u^N` for every colour `m`
+  (`LGT.FermionFock.isLadder_number_ψdag`, `LGT.FermionFock.isPhased_powNumber_ψdag` and their
+  companions in `LGTLean.Realization.FermionFockBasis`).
 * **The model.** The hops `F_k`, `B_k` of the four link sets, summed over the colours, satisfy
   the charge relations of appendix B with the numbers `N_e`, `N_o` of fermions at the even and
   odd vertices (`LGT.FiniteGroupFermion.Colour.isChargedHopping`), the total number commutes with
@@ -43,7 +42,6 @@ are trivial, and the group is finite. Documented in `docs/paper-gaps/zfrc16_stat
 
 ## Main definitions
 
-* `LGT.FermionFock.powNumber` — the operator `u^N` of a site of `N` colours.
 * `LGT.FiniteGroupFermion.Colour.parityNumber` — the numbers `N_e`, `N_o` of fermions.
 * `LGT.FiniteGroupFermion.Colour.forwardHop`, `LGT.FiniteGroupFermion.Colour.backwardHop`.
 * `LGT.FiniteGroupFermion.Colour.phaseGaugeUnit` — `V = Π_x u_x^{N_x}`.
@@ -64,101 +62,6 @@ noncomputable section
 
 namespace LGT
 
-/-! ### The number of fermions of a site of `N` colours -/
-
-namespace FermionFock
-
-section Diagonal
-
-variable {n : Type*}
-
-/-- `f + 1` as a diagonal operator. -/
-theorem diagEnd_add_one (f : Finset n → ℂ) : diagEnd (fun s ↦ f s + 1) = diagEnd f + 1 :=
-  Finsupp.lhom_ext fun s r ↦ by
-    simp [add_mul, Finsupp.single_add]
-
-variable (n) in
-/-- **The operator `u^N` of a site of `N` colours**, `|s⟩ ↦ u^{|s|} |s⟩`. For `u = e^{iα}` it is
-`e^{iα Σ_m ψ†_m ψ_m}`, the phase `V_{W'}` of the source. Source: arXiv:1607.08121, lines 1328
-and 1812–1819. -/
-def powNumber (u : ℂ) : Module.End ℂ (Finset n →₀ ℂ) :=
-  diagEnd fun s ↦ u ^ s.card
-
-/-- `u^N u'^N = (u u')^N`. -/
-theorem powNumber_mul_powNumber (u u' : ℂ) :
-    powNumber n u * powNumber n u' = powNumber n (u * u') := by
-  rw [powNumber, powNumber, powNumber, diagEnd_mul]
-  congr 1
-  funext s
-  rw [Pi.mul_apply, mul_pow]
-
-/-- `1^N = 1`. -/
-theorem powNumber_one : powNumber n 1 = 1 := by
-  rw [powNumber, ← diagEnd_one]
-  congr 1
-  funext s
-  rw [one_pow, Pi.one_apply]
-
-/-- `u^N` commutes with the parity: both are diagonal. -/
-theorem commute_powNumber_parity (u : ℂ) :
-    Commute (powNumber n u) (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) := by
-  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
-  rw [diagEnd_mul, diagEnd_mul, mul_comm]
-
-/-- The number of fermions commutes with the parity: both are diagonal. -/
-theorem commute_number_parity :
-    Commute (diagEnd fun s : Finset n ↦ (s.card : ℂ))
-      (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) := by
-  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
-  rw [diagEnd_mul, diagEnd_mul, mul_comm]
-
-/-- A scalar multiple of a diagonal operator. -/
-theorem diagEnd_const_mul (u : ℂ) (f : Finset n → ℂ) :
-    diagEnd (fun s ↦ u * f s) = u • diagEnd f :=
-  Finsupp.lhom_ext fun s r ↦ by
-    rw [LinearMap.smul_apply, diagEnd_single, diagEnd_single, Finsupp.smul_single, smul_eq_mul,
-      mul_assoc]
-
-end Diagonal
-
-variable {n : Type*} [Fintype n] [LinearOrder n] {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
-  (χ : G →* ℂˣ)
-
-/-- **The number of fermions rises by one under creation**: `[N, ψ†_m] = ψ†_m`, `N = Σ_m ψ†_m ψ_m`.
-Source: arXiv:1607.08121, lines 1768–1774. -/
-theorem isLadder_number_ψdag (a : n) :
-    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (1 : ℂ) ((basisMatter D χ).ψdag a) := by
-  rw [IsLadder, basisMatter_ψdag, diagEnd_mul_basisConj_cdag a
-    (g := fun t ↦ (t.card : ℂ) + 1) fun t ht ↦ by
-      rw [Finset.card_insert_of_notMem ht]; push_cast; rfl,
-    diagEnd_add_one, mul_add, mul_one, add_sub_cancel_left, one_smul]
-
-/-- The number of fermions falls by one under annihilation: `[N, ψ_m] = -ψ_m`. -/
-theorem isLadder_number_ψ (a : n) :
-    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (-1 : ℂ) ((basisMatter D χ).ψ a) := by
-  have h : diagEnd (fun s : Finset n ↦ (s.card : ℂ) - 1) - diagEnd (fun s ↦ (s.card : ℂ)) =
-      (-1 : ℂ) • 1 := Finsupp.lhom_ext fun s r ↦ by simp [sub_mul]
-  rw [IsLadder, basisMatter_ψ, diagEnd_mul_basisConj_c a (g := fun s ↦ (s.card : ℂ) - 1)
-    fun s hs ↦ by rw [← Finset.card_erase_add_one hs]; push_cast; ring, ← mul_sub, h,
-    mul_smul_comm, mul_one]
-
-/-- `u^N ψ†_m = u ψ†_m u^N`. -/
-theorem isPhased_powNumber_ψdag (u : ℂ) (a : n) :
-    IsPhased (powNumber n u) u ((basisMatter D χ).ψdag a) := by
-  rw [IsPhased, basisMatter_ψdag, powNumber, diagEnd_mul_basisConj_cdag a
-    (g := fun t ↦ u * u ^ t.card) fun t ht ↦ by rw [Finset.card_insert_of_notMem ht, pow_succ,
-      mul_comm], diagEnd_const_mul, mul_smul_comm]
-
-/-- `u^N ψ_m = u' ψ_m u^N` when `u' u = 1`. -/
-theorem isPhased_powNumber_ψ {u u' : ℂ} (huu : u' * u = 1) (a : n) :
-    IsPhased (powNumber n u) u' ((basisMatter D χ).ψ a) := by
-  rw [IsPhased, basisMatter_ψ, powNumber, diagEnd_mul_basisConj_c a
-    (g := fun s ↦ u' * u ^ s.card) fun s hs ↦ by
-      rw [← Finset.card_erase_add_one hs, pow_succ, mul_left_comm, huu, mul_one],
-    diagEnd_const_mul, mul_smul_comm]
-
-end FermionFock
-
 /-! ### Appendix B on the model -/
 
 namespace FiniteGroupFermion
@@ -169,14 +72,6 @@ open GaugeSystem Digital DigitalPart FermionFock
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
   [LinearOrder n] (D : G →* Matrix n n ℂ) {L : ℕ} [NeZero L] (hL : 2 ∣ L)
-
-private theorem zmod_two_eq_zero_or_eq_one (p : ZMod 2) : p = 0 ∨ p = 1 := by
-  revert p
-  decide
-
-private theorem zmod_two_add_one_ne (p : ZMod 2) : p + 1 ≠ p := by
-  revert p
-  decide
 
 /-- **The number of fermions at the vertices of a parity**: `N_e = Σ_{x even} ψ†_m(x) ψ_m(x)` for
 `p = 0` and `N_o = Σ_{x odd} ψ†_m(x) ψ_m(x)` for `p = 1`, summed over the colours. Source:
@@ -195,7 +90,7 @@ theorem parityNumber_add_parityNumber :
   have h1 : (Finset.univ.filter fun v ↦ plaquetteParity hL v = 1) =
       Finset.univ.filter fun v ↦ ¬plaquetteParity hL v = 0 :=
     Finset.filter_congr fun v _ ↦ by
-      rcases zmod_two_eq_zero_or_eq_one (plaquetteParity hL v) with h | h <;> simp [h]
+      rcases plaquetteParity_eq_zero_or_eq_one hL v with h | h <;> simp [h]
   rw [parityNumber, parityNumber, h1, Finset.sum_filter_add_sum_filter_not]
   have hv : ∀ v, (torusSystem D hL).matterEmb v (numberOp n) =
       Matrix.diagonal fun q : TorusConfig L G (MatterConfig L n) ↦
@@ -244,8 +139,8 @@ theorem commute_totalNumber_fermionHopping {x y : ZMod L × ZMod L}
   have h := (isLadder_parityNumber_fermionHopping D hL 0 path).add_left
     (isLadder_parityNumber_fermionHopping D hL 1 path)
   convert h using 1
-  rcases zmod_two_eq_zero_or_eq_one (plaquetteParity hL x) with hx | hx <;>
-  rcases zmod_two_eq_zero_or_eq_one (plaquetteParity hL y) with hy | hy <;>
+  rcases plaquetteParity_eq_zero_or_eq_one hL x with hx | hx <;>
+  rcases plaquetteParity_eq_zero_or_eq_one hL y with hy | hy <;>
   simp [hx, hy]
 
 variable (lamGM : ℂ)
@@ -286,8 +181,8 @@ theorem isLadder_forwardHop {k : DigitalPart} {p : ZMod 2}
   IsLadder.sum _ fun e he ↦ by
     have hp := hk e (Finset.mem_filter.mp he).2
     have hd : plaquetteParity hL ((squareTorus L).dst e) ≠ p := by
-      rw [plaquetteParity_dst, hp]
-      exact zmod_two_add_one_ne p
+      rw [← hp]
+      exact plaquetteParity_dst_ne hL e
     have hs : plaquetteParity hL ((squareTorus L).src e) = p := hp
     simpa [hs, hd] using (isLadder_parityNumber_fermionHopping D hL p
       (.forward e (.nil ((squareTorus L).dst e)))).smul lamGM
@@ -300,8 +195,8 @@ theorem isLadder_backwardHop {k : DigitalPart} {p : ZMod 2}
   IsLadder.sum _ fun e he ↦ by
     have hp := hk e (Finset.mem_filter.mp he).2
     have hd : plaquetteParity hL ((squareTorus L).dst e) ≠ p := by
-      rw [plaquetteParity_dst, hp]
-      exact zmod_two_add_one_ne p
+      rw [← hp]
+      exact plaquetteParity_dst_ne hL e
     have hs : plaquetteParity hL ((squareTorus L).src e) = p := hp
     simpa [hs, hd] using (isLadder_parityNumber_fermionHopping D hL p
       (.backward e (.nil ((squareTorus L).src e)))).smul (star lamGM)
@@ -313,18 +208,10 @@ arXiv:1607.08121, lines 1764–1797. -/
 theorem isChargedHopping :
     IsChargedHopping (parityNumber D hL 0) (parityNumber D hL 1) (forwardHop D hL lamGM)
       (backwardHop D hL lamGM) where
-  even_F k hk := by
-    simpa using (isLadder_forwardHop D hL lamGM fun _ ↦
-      plaquetteParity_eq_zero_of_linkPart hL hk).mul_eq
-  even_B k hk := by
-    simpa [sub_eq_add_neg] using (isLadder_backwardHop D hL lamGM fun _ ↦
-      plaquetteParity_eq_zero_of_linkPart hL hk).mul_eq
-  odd_F k hk := by
-    simpa using (isLadder_forwardHop D hL lamGM fun _ ↦
-      plaquetteParity_eq_one_of_linkPart hL hk).mul_eq
-  odd_B k hk := by
-    simpa [sub_eq_add_neg] using (isLadder_backwardHop D hL lamGM fun _ ↦
-      plaquetteParity_eq_one_of_linkPart hL hk).mul_eq
+  even_F _ hk := isLadder_forwardHop D hL lamGM fun _ ↦ plaquetteParity_eq_zero_of_linkPart hL hk
+  even_B _ hk := isLadder_backwardHop D hL lamGM fun _ ↦ plaquetteParity_eq_zero_of_linkPart hL hk
+  odd_F _ hk := isLadder_forwardHop D hL lamGM fun _ ↦ plaquetteParity_eq_one_of_linkPart hL hk
+  odd_B _ hk := isLadder_backwardHop D hL lamGM fun _ ↦ plaquetteParity_eq_one_of_linkPart hL hk
   commute := commute_parityNumber D hL 0 1
 
 /-- **The total number of fermions commutes with the hopping** of every link set. Source:
@@ -390,8 +277,7 @@ theorem isPhaseGauge (u : ZMod L × ZMod L → ℂ) (hu : ∀ x, u x ≠ 0) {ζ 
     (he : ∀ e, ζ (linkPart hL e) = u e.1 / u ((squareTorus L).dst e)) :
     IsPhaseGauge (phaseGaugeUnit D hL u hu) (forwardHop D hL lamGM) (backwardHop D hL lamGM)
       ζ := fun k _ ↦ by
-  refine ⟨IsPhased.conj_eq _ (IsPhased.sum _ fun e hek ↦ ?_),
-    IsPhased.conj_eq _ (IsPhased.sum _ fun e hek ↦ ?_)⟩
+  refine ⟨IsPhased.sum _ fun e hek ↦ ?_, IsPhased.sum _ fun e hek ↦ ?_⟩
   · rw [← (Finset.mem_filter.mp hek).2, he]
     exact (isPhased_phaseGaugeUnit D hL u hu _).smul _
   · rw [← (Finset.mem_filter.mp hek).2, he, inv_div]

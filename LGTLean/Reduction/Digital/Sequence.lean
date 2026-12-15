@@ -265,6 +265,14 @@ theorem plaquetteParity_dst (e : (ZMod L × ZMod L) × Bool) :
   · simp only [plaquetteParity, map_add, map_one]
     ring
 
+/-- The target of a link and its source have different parities. -/
+theorem plaquetteParity_dst_ne (e : (ZMod L × ZMod L) × Bool) :
+    plaquetteParity hL ((squareTorus L).dst e) ≠ plaquetteParity hL e.1 := by
+  rw [plaquetteParity_dst]
+  generalize plaquetteParity hL e.1 = p
+  revert p
+  decide
+
 /-- **No link of a set ends where a link of the same set starts**, so that the interaction of a
 link with the matter at its source does not touch the other end of any link of the set.
 Source: arXiv:1607.08121, lines 660–665. -/

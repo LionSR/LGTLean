@@ -16,8 +16,9 @@ representations of a group `G` on the physical space `ℂ^d`. The vectors
 (`LGT.MPS.trace_mul_mem_span`). `𝓡` and `𝓛` preserve `ℋ` and commute on it
 (`LGT.MPS.mulVec_mem_span_of_right`, `…_of_left`, `LGT.MPS.mulVec_comm_of_mem_span`), so
 `(g, h) ↦ 𝓛(g) 𝓡(h)` is a projective representation of `G × G` on `ℋ`, and
-`ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` decomposes it when `G` is
-compact and `𝓡`, `𝓛` are continuous, in particular when `G` is finite:
+`ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` decomposes it when `𝓡` and `𝓛`
+are unitary, for any group, and `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`
+when `G` is compact and `𝓡`, `𝓛` are continuous, in particular when `G` is finite:
 
 * `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}`, with `𝓛 = ⊕_k D^{l_k} ⊗ 1` and `𝓡 = ⊕_k 1 ⊗ D^{r_k}`, each `D^{l_k}`
   and `D^{r_k}` an irreducible projective representation with the multiplier of `𝓛`, resp. `𝓡`.
@@ -25,12 +26,15 @@ compact and `𝓡`, `𝓛` are continuous, in particular when `G` is finite:
 The multipliers of `𝓡` and `𝓛` need not be inverse to each other, and the matrices `X(g)` and
 `Y(g)⁻¹` (written `W(g)` here) need not be invertible or representations.
 
-The group is finite or compact, as in the source (line 1947); complete reducibility is proved by
-the Haar average (`LGTLean.States.CompactReducibility`). **Scope restriction (continuous
-representations):** `𝓡` and `𝓛` are continuous; the source requires only the multipliers of a
-compact Lie group to be continuous (line 456), and continuity of the representations is the
-standing hypothesis of the representation theory it cites. See
-`docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+The representations of the source are unitary (lines 457–463), and for unitary `𝓡` and `𝓛`
+complete reducibility holds by orthogonal complements, for any group
+(`LGTLean.States.UnitaryReducibility`): `LGT.MPS.exists_physicalSpace_decomposition_of_unitary`
+has the hypotheses of the source. For a finite or compact group, as in the source (line 1947),
+complete reducibility of continuous representations is proved by the Haar average
+(`LGTLean.States.CompactReducibility`). **Scope restriction (continuous representations):**
+`LGT.MPS.exists_physicalSpace_decomposition_of_continuous` takes `𝓡` and `𝓛` continuous in place
+of unitary; the source requires only the multipliers of a compact Lie group to be continuous
+(line 456). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 **Local fix (`ℋ` in place of `ℋ_B`):** the proposition decomposes the whole physical space
 `ℋ_B`, but its proof decomposes `ℋ` after replacing `ℋ_B` by `ℋ` (line 1930), and the statement
@@ -47,8 +51,10 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `eq:BRightGroupTrans
 
 ## Main results
 
-* `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` — Proposition `prop:HBsturct` for a
-  compact group, on the span `ℋ` of the vectors `φ_{αβ}`.
+* `LGT.MPS.exists_physicalSpace_decomposition_of_unitary` — Proposition `prop:HBsturct` for
+  unitary representations of any group, on the span `ℋ` of the vectors `φ_{αβ}`.
+* `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` — the same for continuous
+  representations of a compact group.
 * `LGT.MPS.exists_physicalSpace_decomposition` — the same for a finite group.
 -/
 
@@ -93,6 +99,38 @@ theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
       ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
         ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
   L.exists_tensor_decomposition_of_continuous R hLc hRc _
+    (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
+    (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)
+
+/-- **Proposition `prop:HBsturct` for unitary representations**, for any group and with no
+topology: the conclusion of `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` holds for
+unitary `𝓡` and `𝓛`, the representations of the source (lines 457–463), by
+`ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`, whose complements are
+orthogonal complements. Source: arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at
+lines 1896–1950) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
+theorem exists_physicalSpace_decomposition_of_unitary (R : ProjectiveRepresentation (D := d) γ)
+    (L : ProjectiveRepresentation (D := d) γ')
+    (hRu : ∀ g, (R.X g : Matrix (Fin d) (Fin d) ℂ) ∈ unitaryGroup (Fin d) ℂ)
+    (hLu : ∀ g, (L.X g : Matrix (Fin d) (Fin d) ℂ) ∈ unitaryGroup (Fin d) ℂ)
+    {B : Fin d → Matrix β₁ β₂ ℂ} {X : G → Matrix β₂ β₂ ℂ} {W : G → Matrix β₁ β₁ ℂ}
+    (hR : ∀ g i, ∑ j, (R.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = B i * X g)
+    (hL : ∀ g i, ∑ j, (L.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = W g * B i) :
+    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
+      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
+      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
+      LinearIndependent ℂ b ∧
+      Submodule.span ℂ (Set.range b) =
+        Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) ∧
+      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
+      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
+      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
+      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
+      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
+      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
+  L.exists_tensor_decomposition_of_unitary R hLu hRu _
     (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
     (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
     (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)

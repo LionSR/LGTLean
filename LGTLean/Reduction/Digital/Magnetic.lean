@@ -507,6 +507,13 @@ Source: arXiv:1607.08121, lines 437–446 and 556. -/
 def plaquetteParity (hL : 2 ∣ L) (v : ZMod L × ZMod L) : ZMod 2 :=
   ZMod.castHom hL (ZMod 2) (v.1 + v.2)
 
+/-- Every plaquette is even or odd. -/
+theorem plaquetteParity_eq_zero_or_eq_one (hL : 2 ∣ L) (v : ZMod L × ZMod L) :
+    plaquetteParity hL v = 0 ∨ plaquetteParity hL v = 1 := by
+  generalize plaquetteParity hL v = p
+  revert p
+  decide
+
 theorem plaquetteParity_add (hL : 2 ∣ L) (v w : ZMod L × ZMod L) :
     plaquetteParity hL (v + w) = plaquetteParity hL v + plaquetteParity hL w := by
   simp only [plaquetteParity, Prod.fst_add, Prod.snd_add, map_add]
