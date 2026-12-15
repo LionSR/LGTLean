@@ -1175,9 +1175,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   fermionic matter, strings `ψ†_x U(p) ψ_y` with Jordan–Wigner signs
   (`Models/FluxMatter/FermionicInvariantOperators.lean`,
   `LGT.FluxMatter.commute_gaussOp_iff_mem_span_fermion`)
-- [ ] gauge-invariant operators for nonabelian groups, and for `ℤ_N` with dynamical matter,
-  where junctions of `N` strings (`ψ†_x U(p) ψ†_y` for `ℤ_2`) are gauge invariant besides loops
-  and strings `ψ† U ψ`
+- [x] gauge-invariant operators of `ℤ_N` with dynamical hard-core matter, an extension of the
+  source (`Models/FluxMatter/ZNInvariantOperators.lean`, gauge action on product states in
+  `Models/FluxMatter/GaugeAction.lean`): an operator with finitely many flux transfers commutes
+  with every gauge transformation iff it is spanned by products of Wilson loops, strings
+  `ψ†_x U(p) ψ_y` and junctions of `N` strings after diagonal operators
+  (`LGT.FluxMatter.commute_gauge_iff_mem_span_zmodInvariantSet`); the `ℤ₂` pair string
+  `ψ†_x U(p) ψ†_y` is gauge invariant and not in the span of loops and strings
+  (`pairCreation_commute_gauge_and_notMem_span`)
+- [ ] gauge-invariant operators for nonabelian groups, and for `ℤ_N` with fermionic
+  (Jordan–Wigner) matter
 
 Notes for whoever continues:
 
