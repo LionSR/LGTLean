@@ -50,6 +50,7 @@ import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
+import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
@@ -118,6 +119,7 @@ import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
+import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits

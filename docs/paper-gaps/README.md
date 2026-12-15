@@ -92,8 +92,9 @@ Notes:
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
   `λ|E|` subtracted, the compressions to a flux window `|l_e| ≤ M` have
   eigenvalues within `|E| g² (2π)² M⁴/(24N²)`, also on the gauge-invariant
-  window, and converge as `N → ∞`. The limit on the whole flux space is not
-  formalized.
+  window, and converge as `N → ∞`. The low-energy states of the untruncated
+  theory lie in the window uniformly in `N`; spectral convergence on the whole
+  flux space is not formalized.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`

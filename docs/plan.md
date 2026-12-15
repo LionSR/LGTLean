@@ -1219,10 +1219,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `|E| g² (2π)² M⁴/(24N²)` eigenvalue by eigenvalue, also on the gauge-invariant window, and
   converge as `N → ∞` (`LGT.ZNLimit.abs_eigenvalues_compressAlong_sub_le`,
   `tendsto_eigenvalues_compressAlong`; note `zcr16_zn_large_n_limit.tex`)
-- [ ] for the `ℤ_N` limit: the untruncated comparison (a tail bound with
-  `λ(1 − cos δm) ≥ (2g²/π²) m²`), and `hamiltonianKS`, `hamiltonianZN` of `Examples/ZNLimit.lean`
-  stated as the library's Kogut–Susskind Hamiltonians read on the flux bases rather than as
-  separate definitions
+- [x] `hamiltonianZN` and `hamiltonianKS` are the library's Kogut–Susskind Hamiltonian
+  `PureFlux.hamiltonian` (`Models/PureFlux/Defs.lean`, the pure abelian flux theory as a
+  `KogutSusskind` model on `ℓ²(F^E)`) with gauge group the `N`-th roots of unity and `U(1)`,
+  plaquettes being closed paths; `Examples/ZNLimitConfinement.lean` confines the low-energy
+  states of the untruncated `ℤ_N` theory to the window `|m_e| ≤ M`, uniformly in `N`, with
+  weight `O(1/M)` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le`)
+- [ ] for the `ℤ_N` limit: convergence of the low spectrum of `H_N + λ|E|` to that of `H_KS` on
+  the whole flux space (a variational comparison for a nonnegative unbounded diagonal
+  difference, and the `U(1)` side beyond windows)
+- [ ] move `Lattice.Path.flow_append` and `flow_reverse` from `Models/PureFlux/Defs.lean` to
+  `Gauge/Lattice.lean`
 
 Notes for whoever continues:
 
