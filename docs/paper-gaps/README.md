@@ -74,9 +74,13 @@ Notes:
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
   lines 1749–1834) is formalized as the exact identity
-  `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and the odd orders
-  of the loop method vanish exactly; the perturbative claims and the
-  quantum-rotor approximation are not.
+  `-P V R V P = -(λ c)⁻¹ P V² P` with the surviving pairs, and, on a
+  finite-dimensional space with `‖V‖ ≤ v`, `4v ≤ λg`, by a Feshbach–Schur bound:
+  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
+  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace. The odd
+  orders of the loop method vanish exactly. The converse direction, the
+  unbounded Fock space of the proposal and the quantum-rotor approximation
+  are not formalized.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form

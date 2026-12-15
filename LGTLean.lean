@@ -219,7 +219,9 @@ import LGTLean.Reduction.FermionElimination.Z2OpenLattice
 import LGTLean.Reduction.FermionElimination.Z2OpenPlaquettes
 import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
+import LGTLean.Reduction.Feshbach
 import LGTLean.Reduction.GaussPenalty
+import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner

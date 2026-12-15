@@ -1060,6 +1060,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   equivalences and `linkL2` intertwines them with the left and right translations of the link
   (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
   arXiv:1511.08426 `FTrans`)
+- [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
+  eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
+  eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
+  (`Reduction/Feshbach.lean`, `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder`,
+  `Reduction/GaussPenaltyBound.lean`); the general bound mentions no gauge theory and moves
+  to QICLean
+- [ ] the converse direction of the Feshbach–Schur bound (every eigenvalue of the effective
+  Hamiltonian is near one of `H`, with multiplicities), and a sector of fixed atom number of
+  the bosonic proposal, where the hops are bounded
 
 Notes for whoever continues:
 
