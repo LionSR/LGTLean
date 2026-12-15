@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.Z2Square.Duality
+import LGTLean.Gauge.Lattices.SquareTorusWindings
 
 /-!
 # The four-fold ground-space degeneracy of the toric code on the torus
@@ -21,7 +22,8 @@ windings is a pure gauge: the gauge transformation is the holonomy along the pat
 origin up the column `x = 0` and then along a row, which closes up around the torus because the
 flatness carries the trivial winding of the row `y = 0` to every row. This integration is
 stated once for a rectangular torus `ZMod w × ZMod h` (`LGT.Z2.torus_exists_eq_mul_of_flat`); it
-mentions no gauge theory, and also serves the checkerboard torus of
+mentions no gauge theory and lives, with the windings and the cycles of the torus, in
+`LGTLean/Gauge/Lattices/SquareTorusWindings.lean`; it also serves the checkerboard torus of
 `LGTLean/Examples/PEPS/ToricCodeTorusDimension.lean`. Consequently every flat
 configuration is gauge equivalent to exactly one of the four configurations
 `LGT.Z2.windingConfig w`, which carry the sign `w.1` on the horizontal links of the column
@@ -49,17 +51,12 @@ are not treated. The quantum double of a general finite group on the torus is
 
 ## Main definitions
 
-* `LGT.Z2.cyclicPrefixProd` — the product of the values of a function on `ZMod n` before `x`.
-* `LGT.Z2.winding` — the holonomies around the two non-contractible cycles.
-* `LGT.Z2.windingConfig` — the flat configuration with prescribed windings.
 * `LGT.Z2.toricCodeGroundSpace` — the gauge-invariant states fixed by every plaquette.
 * `LGT.Z2.toricCodeGroundEquiv`, `LGT.Z2.toricCodeGroundBasis` — the ground space as the
   functions on `ℤ₂ × ℤ₂`, and its basis of four states.
 
 ## Main results
 
-* `LGT.Z2.torus_exists_eq_mul_of_flat` — a flat connection with trivial row and column holonomies
-  on a rectangular torus is a coboundary.
 * `LGT.Z2.winding_gaugeAct` — the windings are gauge invariant.
 * `LGT.Z2.exists_gaugeAct_of_flat` — a flat configuration with trivial windings is a pure gauge.
 * `LGT.Z2.existsUnique_gaugeAct_windingConfig` — every flat configuration is gauge equivalent to
@@ -78,147 +75,6 @@ noncomputable section
 namespace LGT
 
 namespace Z2
-
-/-! ### Integration on a rectangular torus -/
-
-section Integration
-
-variable {n : ℕ}
-
-/-- A function on `ZMod n` that does not change under `x ↦ x + 1` is constant. -/
-theorem apply_eq_apply_zero_of_add_one [NeZero n] {α : Type*} (f : ZMod n → α)
-    (hf : ∀ x, f (x + 1) = f x) (x : ZMod n) : f x = f 0 := by
-  rw [← ZMod.natCast_zmod_val x]
-  generalize x.val = a
-  induction a with
-  | zero => rw [Nat.cast_zero]
-  | succ a ih => rw [Nat.cast_succ, hf, ih]
-
-/-- The product `f 0 * f 1 * ⋯ * f (x - 1)` of the values of `f` before `x`, with `x` read as
-an integer between `0` and `n - 1`. -/
-def cyclicPrefixProd {M : Type*} [CommMonoid M] (f : ZMod n → M) (x : ZMod n) : M :=
-  ∏ s ∈ range x.val, f s
-
-variable {M : Type*} [CommMonoid M] (f : ZMod n → M)
-
-theorem cyclicPrefixProd_zero : cyclicPrefixProd f 0 = 1 := by
-  simp [cyclicPrefixProd]
-
-variable [NeZero n]
-
-/-- The product of `f` over `n` consecutive residues starting at `a` is the product over all of
-`ZMod n`. -/
-theorem prod_range_natCast_add (a : ℕ) :
-    ∏ s ∈ range n, f ((a + s : ℕ) : ZMod n) = ∏ x, f x := by
-  rw [← Fin.prod_univ_eq_prod_range (fun s ↦ f ((a + s : ℕ) : ZMod n))]
-  refine Fintype.prod_bijective (fun s : Fin n ↦ ((a + s : ℕ) : ZMod n))
-    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨fun s t hst ↦ ?_, by simp⟩) _ _
-    fun _ ↦ rfl
-  have : ((s : ℕ) : ZMod n) = (t : ℕ) := by
-    push_cast at hst
-    exact add_left_cancel hst
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt s.2, Nat.mod_eq_of_lt t.2] at this
-  exact Fin.ext this
-
-/-- When the product of all values of `f` is `1`, the prefix product at the residue of `a` is
-the product of the first `a` values. -/
-theorem cyclicPrefixProd_natCast (hf : ∏ s, f s = 1) (a : ℕ) :
-    cyclicPrefixProd f a = ∏ s ∈ range a, f s := by
-  have hq : ∀ b q : ℕ, ∏ s ∈ range (b + n * q), f s = ∏ s ∈ range b, f s := fun b q ↦ by
-    induction q with
-    | zero => simp
-    | succ q ih =>
-      rw [Nat.mul_succ, ← add_assoc, prod_range_add, prod_range_natCast_add, hf, mul_one, ih]
-  rw [cyclicPrefixProd, ZMod.val_natCast, ← hq (a % n) (a / n), Nat.mod_add_div]
-
-theorem cyclicPrefixProd_add_one (hf : ∏ s, f s = 1) (x : ZMod n) :
-    cyclicPrefixProd f (x + 1) = cyclicPrefixProd f x * f x := by
-  rw [← ZMod.natCast_zmod_val x, ← Nat.cast_succ, cyclicPrefixProd_natCast f hf,
-    cyclicPrefixProd_natCast f hf, prod_range_succ]
-
-end Integration
-
-section RectangleTorus
-
-variable {w h : ℕ} [NeZero w] [NeZero h]
-
-private theorem units_eq_of_mul_mul_mul_eq_one : ∀ p q r : ℤˣ, p * q * r * q = 1 → r = p := by
-  decide
-
-private theorem units_eq_of_mul_mul_mul_eq_one' : ∀ p q r : ℤˣ, p * q * p * r = 1 → q = r := by
-  decide
-
-private theorem units_eq_prefix : ∀ c r f : ℤˣ, f = c * r * (c * (r * f)) := by
-  decide
-
-private theorem units_eq_base : ∀ c b : ℤˣ, b = c * 1 * (c * b * 1) := by
-  decide
-
-private theorem units_eq_step : ∀ A B A' c r c' r' : ℤˣ, A * B * A' * (c * r * (c' * r')) = 1 →
-    B = c * (r * A) * (c' * (r' * A')) := by
-  decide
-
-/-- **A flat connection with trivial windings on a rectangular torus is a pure gauge.** Let
-`a (x, y)` be a sign on the horizontal link from `(x, y)` to `(x + 1, y)` and `b (x, y)` one on
-the vertical link from `(x, y)` to `(x, y + 1)` of the `w × h` torus. If the holonomy of every
-plaquette is `1`, every row has holonomy `1` and the column `x = 0` has holonomy `1`, then
-`a` and `b` are the coboundary of a function `K` on the vertices: `K` is the holonomy along
-the path up the column `x = 0` and then along a row. On the `L × L` torus this gives
-`LGT.Z2.exists_gaugeAct_of_flat`, and on the checkerboard torus
-`LGT.Z2.exists_gaugeAct_one_of_checkerboardSeam_eq_one`. -/
-theorem torus_exists_eq_mul_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1)
-    (hrow : ∀ y, ∏ x, a (x, y) = 1) (hcol : ∏ y, b (0, y) = 1) :
-    ∃ K : ZMod w × ZMod h → ℤˣ, ∀ x y,
-      a (x, y) = K (x, y) * K (x + 1, y) ∧ b (x, y) = K (x, y) * K (x, y + 1) := by
-  refine ⟨fun v ↦
-    cyclicPrefixProd (fun t ↦ b (0, t)) v.2 * cyclicPrefixProd (fun s ↦ a (s, v.2)) v.1,
-    fun x y ↦ ⟨?_, ?_⟩⟩
-  · dsimp only
-    rw [cyclicPrefixProd_add_one _ (hrow y)]
-    exact units_eq_prefix _ _ _
-  · dsimp only
-    rw [← ZMod.natCast_zmod_val x]
-    generalize x.val = m
-    induction m with
-    | zero =>
-      rw [Nat.cast_zero, cyclicPrefixProd_zero, cyclicPrefixProd_zero,
-        cyclicPrefixProd_add_one _ hcol]
-      exact units_eq_base _ _
-    | succ m ih =>
-      rw [Nat.cast_succ, cyclicPrefixProd_add_one _ (hrow y),
-        cyclicPrefixProd_add_one _ (hrow (y + 1))]
-      exact units_eq_step _ _ _ _ _ _ _ (ih ▸ hflat _ _)
-
-/-- In a flat connection every row has the same holonomy. -/
-theorem torus_prod_row_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (y y' : ZMod h) :
-    ∏ x, a (x, y) = ∏ x, a (x, y') := by
-  have hstep : ∀ y, ∏ x, a (x, y + 1) = ∏ x, a (x, y) := fun y ↦ by
-    have h1 : ∏ x, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
-      prod_eq_one fun x _ ↦ hflat x y
-    have h2 : ∏ x, b (x + 1, y) = ∏ x, b (x, y) :=
-      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-    simp only [prod_mul_distrib, h2] at h1
-    exact units_eq_of_mul_mul_mul_eq_one _ _ _ h1
-  rw [apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y,
-    apply_eq_apply_zero_of_add_one (fun y ↦ ∏ x, a (x, y)) hstep y']
-
-/-- In a flat connection every column has the same holonomy. -/
-theorem torus_prod_column_eq_of_flat (a b : ZMod w × ZMod h → ℤˣ)
-    (hflat : ∀ x y, a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y) = 1) (x x' : ZMod w) :
-    ∏ y, b (x, y) = ∏ y, b (x', y) := by
-  have hstep : ∀ x, ∏ y, b (x + 1, y) = ∏ y, b (x, y) := fun x ↦ by
-    have h1 : ∏ y, (a (x, y) * b (x + 1, y) * a (x, y + 1) * b (x, y)) = 1 :=
-      prod_eq_one fun y _ ↦ hflat x y
-    have h2 : ∏ y, a (x, y + 1) = ∏ y, a (x, y) :=
-      Fintype.prod_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
-    simp only [prod_mul_distrib, h2] at h1
-    exact units_eq_of_mul_mul_mul_eq_one' _ _ _ h1
-  rw [apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x,
-    apply_eq_apply_zero_of_add_one (fun x ↦ ∏ y, b (x, y)) hstep x']
-
-end RectangleTorus
 
 /-! ### The square torus -/
 
@@ -241,15 +97,6 @@ theorem plaquetteSign_gaugeAct (k : ZMod L × ZMod L → ℤˣ) (g : (ZMod L × 
 
 variable [NeZero L]
 
-/-- **The windings** of a configuration of signs: the holonomies along the row `y = 0` and along
-the column `x = 0`, the two non-contractible cycles of the torus. -/
-def winding (g : (ZMod L × ZMod L) × Bool → ℤˣ) : ℤˣ × ℤˣ :=
-  (∏ x : ZMod L, g ((x, 0), false), ∏ y : ZMod L, g ((0, y), true))
-
-theorem winding_mul (g g' : (ZMod L × ZMod L) × Bool → ℤˣ) :
-    winding (g * g') = winding g * winding g' := by
-  simp only [winding, Pi.mul_apply, prod_mul_distrib, Prod.mk_mul_mk]
-
 /-- The windings of a pure gauge are trivial: the gauge transformation cancels around each
 cycle. -/
 theorem winding_gaugeAct_one (k : ZMod L × ZMod L → ℤˣ) :
@@ -266,12 +113,6 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → ℤˣ) (g : (ZMod L × ZMod L
     winding (GroupElement.gaugeAct (Λ := squareTorus L) k g) = winding g := by
   rw [gaugeAct_eq_mul, winding_mul, winding_gaugeAct_one, one_mul]
 
-/-- The flat configuration with windings `w`: the sign `w.1` on the horizontal links of the
-column `x = 0`, the sign `w.2` on the vertical links of the row `y = 0`, and `1` elsewhere. -/
-def windingConfig (w : ℤˣ × ℤˣ) : (ZMod L × ZMod L) × Bool → ℤˣ
-  | ((x, _), false) => if x = 0 then w.1 else 1
-  | ((_, y), true) => if y = 0 then w.2 else 1
-
 omit [NeZero L] in
 theorem plaquetteSign_windingConfig (w : ℤˣ × ℤˣ) (v : ZMod L × ZMod L) :
     plaquetteSign (windingConfig w) v = 1 := by
@@ -279,14 +120,6 @@ theorem plaquetteSign_windingConfig (w : ℤˣ × ℤˣ) (v : ZMod L × ZMod L) 
   simp only [plaquetteSign, windingConfig]
   rcases Int.units_eq_one_or a with rfl | rfl <;> rcases Int.units_eq_one_or b with rfl | rfl <;>
     split_ifs <;> decide
-
-theorem winding_windingConfig (w : ℤˣ × ℤˣ) : winding (windingConfig (L := L) w) = w := by
-  simp [winding, windingConfig]
-
-omit [NeZero L] in
-theorem windingConfig_mul_self (w : ℤˣ × ℤˣ) :
-    windingConfig (L := L) w * windingConfig w = 1 :=
-  funext fun _ ↦ Int.units_mul_self _
 
 section PureGauge
 

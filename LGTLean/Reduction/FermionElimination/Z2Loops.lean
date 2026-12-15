@@ -45,7 +45,8 @@ such `t` for every `y`, and exactly one with `t_o = 1` for a given vertex `o`.
 
 Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`: the dual Gauss law is imposed on every
 closed path; on the open lattice of the source this is the law on the plaquettes, and on a torus
-it selects the sector `n_h = n_v = 0` of line 446.
+it selects the sector `n_h = n_v = 0` of line 446. The other sectors are in
+`LGTLean/Reduction/FermionElimination/Z2Sectors.lean` and `Z2TorusSectors.lean`.
 -/
 
 open scoped TensorProduct

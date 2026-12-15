@@ -59,11 +59,13 @@ Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
 * **Scope restriction (closed links, parity):** every link of a `LGT.Lattice` has two ends, so
   the product of the `ℤ₂` Gauss laws over all vertices is the total parity of the fermions, and
   the enlarged physical space sees only the states of even total parity. The source's open
-  boundary conditions have dangling links at the boundary (Fig. 3a) and no such constraint.
-* The unitary equivalence of `H` and `H'` on the physical spaces is stated as the algebraic
-  intertwining `H' W = W H`; the isometry of `W` and the loop basis of the dual Gauss law
-  (lines 414–440), and the topological sectors of periodic boundary conditions (line 446),
-  are not formalized.
+  boundary conditions have dangling links at the boundary (Fig. 3a) and no such constraint; they
+  are recovered by an outside vertex (`LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean`).
+* The unitary equivalence of `H` and `H'` on the physical spaces is stated here as the algebraic
+  intertwining `H' W = W H`. The isometry and the range of `W` (lines 414–440) are in
+  `LGTLean/Reduction/FermionElimination/Z2Equivalence.lean` and `Z2Loops.lean`, without the loop
+  basis; the topological sectors of periodic boundary conditions (line 446) are in
+  `LGTLean/Reduction/FermionElimination/Z2Sectors.lean` and `Z2TorusSectors.lean`.
 -/
 
 open Matrix
