@@ -2,6 +2,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
+import LGTLean.Examples.LoopMethodLattice
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample

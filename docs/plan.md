@@ -1104,8 +1104,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   constant `-2ε²/Δ`, and `H_eff = -2ε²/Δ + 2ε⁴/Δ³ - (ε⁴/Δ³)(U_□ + U_□†)` on the low space,
   every eigenvalue of `H` near 0 within `1024 |ε|⁵/Δ⁴` of its spectrum (1503.02312
   lines 2367–2379; arXiv:1105.0675)
+- [x] the loop method on several plaquettes (`Examples/LoopMethodLattice.lean`): one ancilla on
+  each plaquette, with commuting projections and hops; the cross terms cancel exactly at fourth
+  order, `H_eff = −2Σεᵢ²/Δ + 2Σεᵢ⁴/Δ³ − Δ⁻³Σεᵢ⁴(U_□ᵢ+U_□ᵢ†)`
+  (`LGT.LoopMethodLattice.Lattice.fourthOrderOn_eq`), with global eigenvalue bounds
+  (`Lattice.exists_hasEigenvalue_plaquette`, error `1024 (Σ|εᵢ|)⁵/Δ⁴` for `8Σ|εᵢ| ≤ Δ`)
 - [ ] for the loop method: the converse with multiplicities, the error `O(v⁶/Δ⁵)` from the
-  vanishing fifth-order words, and several ancillas and plaquettes
+  vanishing fifth-order words, bounds uniform in the size of the lattice (local norm estimates
+  in place of `‖V‖ ≤ 2Σ|εᵢ|`), and the two-species fermionic ancillas of [AngMom]
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending
