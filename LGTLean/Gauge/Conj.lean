@@ -118,6 +118,13 @@ theorem mapMatrix_equiv_liftMatrix (φ : A ≃ₐ[𝕜] B) (M : Matrix n n 𝕜)
   ext i j
   simp
 
+/-- An algebra homomorphism, applied entrywise to a row vector of operators, commutes with the
+multiplication by a matrix of scalars. -/
+theorem comp_vecMul_liftMatrix {F : Type*} [FunLike F A B] [AlgHomClass F 𝕜 A B] (φ : F)
+    (v : n → A) (M : Matrix n n 𝕜) : φ ∘ (v ᵥ* liftMatrix A M) = (φ ∘ v) ᵥ* liftMatrix B M := by
+  funext j
+  simp [Matrix.vecMul, dotProduct, map_sum, AlgHomClass.commutes]
+
 /-- The trace of a product with a matrix of scalars is cyclic. -/
 theorem trace_liftMatrix_mul_comm (M : Matrix n n 𝕜) (X : Matrix n n A) :
     (liftMatrix A M * X).trace = (X * liftMatrix A M).trace := by

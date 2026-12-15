@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.Algebra.Hom
+import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.Abel
 
@@ -37,6 +38,8 @@ their interface is unsettled, and move to QICLean together with `ManyBody.LocalN
 
 * `LGT.IsLadder.mul_eq` — the ladder relation in the form `N X = X (N + c)`.
 * `LGT.IsLadder.sum`, `LGT.IsLadder.add_left` — sums of operators and of the `N`.
+* `LGT.IsLadder.mul`, `LGT.IsLadder.map`, `LGT.IsLadder.add_left`, `LGT.IsLadder.sub_left`,
+  `LGT.IsLadder.sum_left` — products, homomorphisms and sums of the operators `N`.
 * `LGT.IsPhased.conj_eq` — the phase relation in the form `V X V⁻¹ = ζ X`.
 * `LGT.IsPhased.mul`, `LGT.IsPhased.mul_left`, `LGT.IsPhased.map` — products and homomorphisms.
 * `LGT.IsPhased.dotProduct_mulVec` — a contraction `C ⬝ (W A)` has the product phase.
@@ -95,6 +98,33 @@ theorem smul (h : IsLadder N c X) (a : 𝕜) : IsLadder N c (a • X) := by
 theorem sum {ι : Type*} (s : Finset ι) {X : ι → 𝒜} (h : ∀ i ∈ s, IsLadder N c (X i)) :
     IsLadder N c (∑ i ∈ s, X i) :=
   Finset.sum_induction _ (IsLadder N c) (fun _ _ ↦ add) zero h
+
+/-- **The shifts of a product add up**: if `X` shifts `N` by `c` and `Y` by `d`, then `X Y`
+shifts it by `c + d`. The hop `ψ†_x U ψ_y` shifts the Gauss operator of a vertex by the sum of
+the shifts of its three factors. -/
+theorem mul (hX : IsLadder N c X) (hY : IsLadder N d Y) : IsLadder N (c + d) (X * Y) := by
+  unfold IsLadder at *
+  rw [add_smul, ← smul_mul_assoc, ← mul_smul_comm, ← hX, ← hY, sub_mul, mul_sub]
+  simp only [mul_assoc]
+  abel
+
+/-- Algebra homomorphisms preserve the ladder relation. -/
+theorem map (f : 𝒜 →ₐ[𝕜] ℬ) (h : IsLadder N c X) : IsLadder (f N) c (f X) := by
+  unfold IsLadder at *
+  rw [← map_mul, ← map_mul, ← map_sub, h, map_smul]
+
+/-- The shifts of `N` and `N'` subtract to the shift of `N - N'`. -/
+theorem sub_left (h : IsLadder N c X) (h' : IsLadder N' d X) : IsLadder (N - N') (c - d) X := by
+  unfold IsLadder at *
+  rw [sub_mul, mul_sub, sub_smul, ← h, ← h']
+  abel
+
+/-- The shifts of a finite family of operators add up to the shift of their sum. -/
+theorem sum_left {ι : Type*} (s : Finset ι) {N : ι → 𝒜} {c : ι → 𝕜}
+    (h : ∀ i ∈ s, IsLadder (N i) (c i) X) : IsLadder (∑ i ∈ s, N i) (∑ i ∈ s, c i) X := by
+  unfold IsLadder at *
+  rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.sum_smul]
+  exact Finset.sum_congr rfl h
 
 /-- The shifts of `N` and `N'` add up to the shift of `N + N'`. -/
 theorem add_left (h : IsLadder N c X) (h' : IsLadder N' d X) : IsLadder (N + N') (c + d) X := by

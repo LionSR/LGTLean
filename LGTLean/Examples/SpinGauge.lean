@@ -148,6 +148,15 @@ theorem Lz_mul_U_sub : Lz * U ℓ - U ℓ * Lz = U ℓ :=
     congr 1
     ring
 
+/-- **`[L_z, U†] = -U†`**, the commutation relation `[L_z, L₋] = -L₋`. -/
+theorem Lz_mul_Urev_sub : Lz * Urev ℓ - Urev ℓ * Lz = -Urev ℓ :=
+  Finsupp.lhom_ext fun m a ↦ by
+    simp only [Lz, fluxOperator, LinearMap.sub_apply, LinearMap.neg_apply, Module.End.mul_apply,
+      lowerW_single, diagEnd_single, Int.cast_sub, Int.cast_one, ← Finsupp.single_sub,
+      ← Finsupp.single_neg]
+    congr 1
+    ring
+
 theorem up_nonneg {m : ℤ} (hm : InRange ℓ m) (hℓ : 0 < ℓ) : 0 ≤ up ℓ m := by
   obtain ⟨h1, h2⟩ := hm
   have hpos : (0 : ℝ) < ℓ * (ℓ + 1) := by positivity

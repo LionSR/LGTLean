@@ -1,0 +1,47 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Mass Term of the Naive Fermion Hamiltonian}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, \emph{Quantum Simulations of Lattice Gauge Theories
+using Ultracold Atoms in Optical Lattices}, arXiv:1503.02312v2, source file
+\texttt{progrep.tex}, naive fermions in $2+1$ dimensions, lines 1937--1966.
+Line 1962 prints
+\begin{equation}
+  H_{naive}=\frac{i\epsilon}{\sqrt{\ell(\ell+1)}}\sum_{\mathbf n,k}
+  \bigl(\psi^\dagger_{\mathbf n}\sigma_k\psi_{\mathbf n+\hat k}
+  L_{+,\mathbf n,k}-\mathrm{H.c.}\bigr)
+  +M\sum_{\mathbf n,k}\psi^\dagger_{\mathbf n}\sigma_z\psi_{\mathbf n},
+\end{equation}
+with $\alpha_{1,2}=\sigma_{x,y}$ and $\beta=\sigma_z$.
+
+\section{Deviation}
+
+The summand of the mass term does not depend on the direction $k$, so the
+printed sum over $\mathbf n$ and $k$ is $d\,M\sum_{\mathbf n}
+\psi^\dagger_{\mathbf n}\sigma_z\psi_{\mathbf n}$, twice the mass term of the
+naive discretization of the Dirac Hamiltonian in $d=2$. The intended mass term
+is $M\sum_{\mathbf n}\psi^\dagger_{\mathbf n}\sigma_z\psi_{\mathbf n}$.
+
+\section{Formal status}
+
+\texttt{LGT.NaiveFermion.hamiltonian} has a mass matrix $B_v$ at every vertex,
+and \texttt{LGT.NaiveFermion.sourceHamiltonian} takes $B_v=M\sigma_z$, summed
+over the vertices. The printed form is the case $B_v=2M\sigma_z$. Gauge
+invariance (\texttt{LGT.NaiveFermion.commute\_gauge\_hamiltonian}) holds for
+every mass matrix, so the correction changes only the value of the mass.
+
+\end{document}

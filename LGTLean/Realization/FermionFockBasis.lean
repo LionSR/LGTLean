@@ -52,6 +52,7 @@ Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
   number operator are diagonal.
 * `LGT.FermionFock.diagEnd_mul_basisConj_cdag`, `LGT.FermionFock.diagEnd_mul_basisConj_c` — a
   diagonal operator moved past `c†_a` or `c_a`.
+* `LGT.FermionFock.basisConj_secondQ_smul_one` — the second quantization of `z 1` is `z^N`.
 * `LGT.FermionFock.parity_mem_basisMatter_invariants`,
   `LGT.FermionFock.number_mem_basisMatter_invariants` — both are gauge invariant.
 * `LGT.FermionFock.isLadder_number_ψdag`, `LGT.FermionFock.isLadder_number_ψ` — `[N, ψ†_m] = ψ†_m`
@@ -402,6 +403,40 @@ theorem powNumber_one : powNumber n 1 = 1 := by
   congr 1
   funext s
   rw [one_pow, Pi.one_apply]
+
+/-- **The second quantization of a scalar is a power of the number of fermions**:
+`Λ(z 1) |s⟩ = z^{|s|} |s⟩`. -/
+theorem secondQ_smul_one_basis (z : ℂ) (s : Finset n) :
+    secondQ (z • (1 : Matrix n n ℂ)) (basis n s) = z ^ s.card • basis n s := by
+  rw [basis_eq, secondQ_apply, map_list_prod, List.map_ofFn]
+  have h : ∀ m : n → ℂ, ExteriorAlgebra.map (Matrix.toLin' (z • (1 : Matrix n n ℂ)))
+      (ExteriorAlgebra.ι ℂ m) = z • ExteriorAlgebra.ι ℂ m := fun m ↦ by
+    rw [ExteriorAlgebra.map_apply_ι, map_smul, Matrix.toLin'_one, LinearMap.smul_apply,
+      LinearMap.id_apply, map_smul]
+  have key : ∀ {k : ℕ} (F : Fin k → Fock n),
+      (List.ofFn fun i ↦ z • F i).prod = z ^ k • (List.ofFn F).prod := fun {k} F ↦ by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [List.ofFn_succ, List.prod_cons, List.ofFn_succ, List.prod_cons, ih,
+        smul_mul_smul_comm, pow_succ']
+  simp only [Function.comp_def, h]
+  rw [key]
+
+/-- In the occupation basis `Λ(z 1)` is `z^N`. -/
+theorem basisConj_secondQ_smul_one (z : ℂ) :
+    basisConj n (secondQ (z • (1 : Matrix n n ℂ))) = powNumber n z := by
+  refine Finsupp.lhom_ext fun s r ↦ ?_
+  rw [basisConj_single, powNumber, diagEnd_single, map_smul, secondQ_smul_one_basis, map_smul,
+    map_smul, Module.Basis.repr_self, Finsupp.smul_single, Finsupp.smul_single, smul_eq_mul,
+    smul_eq_mul, mul_one, mul_comm]
+
+/-- The gauge action of the site in the occupation basis: `χ(g) Λ(D(g))`. -/
+theorem basisMatter_charge (g : G) :
+    ((basisMatter D χ).charge g : Module.End ℂ (Finset n →₀ ℂ)) =
+      (χ g : ℂ) • basisConj n (secondQ (D g)) := by
+  change basisConj n (algebraMap ℂ _ (χ g : ℂ) * secondQ (D g)) = _
+  rw [map_mul, AlgEquiv.commutes, Algebra.smul_def]
 
 omit [Fintype n] [LinearOrder n] in
 /-- `u^N` commutes with the parity: both are diagonal. -/
