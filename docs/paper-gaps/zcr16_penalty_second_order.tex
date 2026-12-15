@@ -294,6 +294,39 @@ $-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$, the $k$-th lowest paired with the
 $k$-th largest $\nu$. These bounds are global: the condition and the error
 grow with the number of plaquettes.
 
+Bounds uniform in the size of the lattice follow from a decomposition of $H$.
+The plaquette Hamiltonians $h_i=\Delta(1-p_0^i)+\varepsilon_i(S_i+S_i^{-1})$
+commute pairwise and with the plaquette operators
+$T_j=S_j^4+S_j^{-4}$, and $H=\sum_ih_i$; each $h_i$ is the Hamiltonian of one
+ancilla on one plaquette, acting on the whole space. Restricting the plaquette
+$i$ to an eigenspace of $T_i$, where its plaquette operator is a scalar
+$t_i$, the single-plaquette comparison gives, for $8|\varepsilon_i|\le\Delta$
+alone, that a common eigenvector of $h_i$ and $T_i$ with eigenvalue $e_i$,
+$2|e_i|\le\Delta$, has $|e_i-(-2\varepsilon_i^2/\Delta+2\varepsilon_i^4/\Delta^3
+-\varepsilon_i^4t_i/\Delta^3)|\le2048\varepsilon_i^6/\Delta^5$, and that an
+eigenvalue outside the window is at least $\Delta-2|\varepsilon_i|$. Let
+$L_i$ be the span of the eigenvectors of $h_i$ with eigenvalue in the window
+and $L=\bigcap_iL_i$. In a subspace $W$ preserved by the projections and
+hops of the ancilla $i$, exactly $\dim(W\cap\operatorname{ran}p_0^i)$
+eigenvalues of $h_i|_W$ lie in the window, and their eigenvectors span
+$W\cap L_i$; replacing the conditions $p_0^ix=x$ by $x\in L_i$ one
+plaquette at a time gives $\dim(L\cap F_t)=\dim(K\cap F_t)$ for every
+common eigenspace $F_t$ of the $T_j$. On $K\cap F_t$ the effective
+Hamiltonian is the scalar $-2s/\Delta+2q/\Delta^3-\sum_i\varepsilon_i^4t_i/\Delta^3$,
+and every eigenvalue of $H$ on $L\cap F_t$ is within
+$2048\sum_i\varepsilon_i^6/\Delta^5$ of it. So, under $8|\varepsilon_i|\le\Delta$
+for each plaquette, the spectrum of $H$ on $L$ is, with multiplicities, that of
+$H_{\mathrm{eff}}$ on $K$ up to $2048\sum_i\varepsilon_i^6/\Delta^5$, a sum of
+one error for each plaquette; every other eigenvalue of $H$ has an excited
+ancilla $j$ and lies at least
+$\Delta-2|\varepsilon_j|+2\varepsilon_j^2/\Delta+2048\varepsilon_j^6/\Delta^5$ above
+$\sum_i(-2\varepsilon_i^2/\Delta-2048\varepsilon_i^6/\Delta^5)$, a lower bound for
+the whole spectrum. The low-energy sector is $L$, not a spectral subspace of
+$H$: its eigenvalues lie near $-2s/\Delta$ and spread over an interval of
+length of order $q/\Delta^3$, both extensive, so for many plaquettes they leave
+the window $2|e|\le\Delta$ and may overlap the eigenvalues with one excited
+ancilla.
+
 \section{Formal status}
 
 \texttt{LGT.GaussPenalty.secondOrder\_eq},
@@ -327,7 +360,22 @@ $H_{\mathrm{eff}}$, with the errors $20v^5/\Delta^4$ and $32v^6/\Delta^5$.
 and \texttt{LGT.LoopMethodLattice.Lattice.abs\_eigenvalues\_sub\_plaquette\_le},
 with \texttt{two\_mul\_abs\_eigenvalues\_le\_iff} in both namespaces, give the
 spectrum of the plaquette Hamiltonian in the window with multiplicities, to
-$O(v^6/\Delta^5)$. \texttt{LGT.Feshbach.exists\_resolvent},
+$O(v^6/\Delta^5)$.
+\texttt{LGT.LoopMethodLattice.Lattice.penalty\_add\_hopping\_eq\_sum} and
+\texttt{LGT.LoopMethodLattice.Lattice.commute\_localHam} split $H$ into
+commuting plaquette Hamiltonians;
+\texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_le\_of\_hasEigenvector}
+gives the single-plaquette bound along a common eigenvector of $h$ and $T$,
+through \texttt{LGT.LoopMethodBound.Plaquette.restrict};
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette\_of\_forall},
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_of\_hasEigenvalue\_plaquette},
+\texttt{LGT.LoopMethodLattice.Lattice.finrank\_windowSpace\_inf\_plaquette}
+and \texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_le\_of\_mem\_windowSpace}
+give the uniform bounds in both directions with multiplicities, and
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_sum\_of\_hasEigenvalue} and
+\texttt{LGT.LoopMethodLattice.Lattice.hasEigenvalue\_plaquette\_or\_le} the
+excited ancillas; \texttt{LGT.exists\_forall\_apply\_eq\_smul\_of\_commute}
+gives the common eigenvectors. \texttt{LGT.Feshbach.exists\_resolvent},
 \texttt{LGT.Feshbach.resolvent\_apply\_eq} and
 \texttt{LGT.Feshbach.starProjection\_apply\_resolvent} construct and compute
 the reduced resolvent of a symmetric $H_0$ with a gap.
@@ -428,10 +476,14 @@ per link rather than for $\sum_e\delta_e^2$. The canonical transformation
 statement proved in the variables of the atoms to those of compact QED.
 
 For the loop method, the converse with multiplicities and the error
-$O(v^6/\Delta^5)$ are proved. On several plaquettes, a bound uniform in the size of the lattice needs local
-norm estimates of the hops in place of $\|V\|\le2\sum_i|\varepsilon_i|$ (a
-linked-cluster bound), and the two fermion species of [AngMom] on the special
-vertices need their own model, of which the commuting ancillas are the
-reduction once the hops are written as even fermion bilinears.
+$O(v^6/\Delta^5)$ are proved, and on several plaquettes with commuting
+ancillas the bounds uniform in the size of the lattice are proved with
+multiplicities, the low-energy sector being the joint window space $L$ of the
+plaquette Hamiltonians. Open: the two fermion species of [AngMom] on the
+special vertices need their own model, of which the commuting ancillas are the
+reduction once the hops are written as even fermion bilinears; ancillas whose
+hops do not commute (sharing vertices or links with noncommuting link
+operators) would need a linked-cluster bound with local norm estimates of the
+hops in place of the decomposition $H=\sum_ih_i$.
 
 \end{document}
