@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.FluxTube
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Dynamics.PeriodicPts.Defs
@@ -17,7 +18,9 @@ the flux basis. In the strong-coupling limit the energy of such a flux is propor
 
 * `Σ_e l_e² ≥ Σ_e |l_e| ≥` the number of links carrying flux.
 * No cut is crossed by exactly one link carrying flux: the net flux through a cut vanishes. In
-  the language of graphs, the links carrying flux form a bridgeless subgraph.
+  the language of graphs, the links carrying flux form a bridgeless subgraph. This holds for
+  fluxes with values in any additive commutative group, such as `ZMod N` for `ℤ_N`, and the
+  predicate `LGT.Lattice.IsDivergenceFree` is stated in that generality.
 * A nonzero divergence-free flux contains a cycle: a closed path of positive length that follows
   no link twice and only links carrying flux. Following the flux from a link that carries it
   never stops, since the flux entering a vertex leaves it, and returns to a vertex already
@@ -51,11 +54,13 @@ namespace Lattice
 
 variable {V E : Type*} (Λ : Lattice V E)
 
-/-- **A divergence-free integer flux**: at every vertex the flux leaving it equals the flux
-entering it. This is the Gauss law without charges in the flux basis, arXiv:1503.02312v2,
-lines 1095–1104. -/
-def IsDivergenceFree [DecidableEq V] [Fintype E] (l : E → ℤ) : Prop :=
-  ∀ v, (∑ e, if Λ.src e = v then l e else 0) - (∑ e, if Λ.dst e = v then l e else 0) = 0
+/-- **A divergence-free flux**, with values in an additive commutative group `X`: at every
+vertex the flux leaving it equals the flux entering it. For integer fluxes this is the Gauss law
+without charges in the flux basis, arXiv:1503.02312v2, lines 1095–1104; for `X = ZMod N` it is
+the `ℤ_N` Gauss law `G_n = 1` of lines 869–876. -/
+def IsDivergenceFree [DecidableEq V] [Fintype E] {X : Type*} [AddCommGroup X] (l : E → X) :
+    Prop :=
+  ∀ v, Λ.divergence l v = 0
 
 /-- **A bridgeless set of links**: every cut, the links with exactly one end in a set `A` of
 vertices, that is crossed by one link of the set is crossed by another. This is the cut form of
@@ -87,22 +92,25 @@ theorem IsDivergenceFree.sum_mul_sub_eq_zero [Finite V] {l : E → ℤ} (hl : Λ
     (φ : V → ℤ) : ∑ e, l e * (φ (Λ.src e) - φ (Λ.dst e)) = 0 := by
   have := Fintype.ofFinite V
   rw [← sum_potential_mul_div]
-  exact Finset.sum_eq_zero fun v _ ↦ by rw [hl v, mul_zero]
+  exact Finset.sum_eq_zero fun v _ ↦ mul_eq_zero_of_right _ (hl v)
 
 /-- **The links carrying a divergence-free flux form a bridgeless set**: the net flux through a
 cut vanishes, so a cut crossed by one link carrying flux is crossed by another. -/
-theorem IsDivergenceFree.isBridgeless [Finite V] {l : E → ℤ} (hl : Λ.IsDivergenceFree l) :
-    Λ.IsBridgeless fun e ↦ l e ≠ 0 := by
+theorem IsDivergenceFree.isBridgeless [Finite V] {X : Type*} [AddCommGroup X] {l : E → X}
+    (hl : Λ.IsDivergenceFree l) : Λ.IsBridgeless fun e ↦ l e ≠ 0 := by
   classical
+  have := Fintype.ofFinite V
   intro A e he hA
   by_contra! h
-  have hsum := hl.sum_mul_sub_eq_zero fun v ↦ if A v then 1 else 0
-  rw [Finset.sum_eq_single e (fun e' _ he' ↦ ?_) (fun h ↦ absurd (Finset.mem_univ e) h)] at hsum
-  · have h1 : (if A (Λ.src e) then (1 : ℤ) else 0) - (if A (Λ.dst e) then 1 else 0) ≠ 0 := by
-      by_cases hs : A (Λ.src e) <;> by_cases hd : A (Λ.dst e) <;> simp_all
-    exact h1 ((mul_eq_zero.mp hsum).resolve_left he)
+  have hsum := sum_zsmul_divergence (Λ := Λ) l fun v ↦ if A v then 1 else 0
+  rw [Finset.sum_eq_zero fun v _ ↦ by rw [hl v, smul_zero],
+    Finset.sum_eq_single e (fun e' _ he' ↦ ?_) (fun h ↦ absurd (Finset.mem_univ e) h)] at hsum
+  · by_cases hs : A (Λ.src e) <;> by_cases hd : A (Λ.dst e) <;>
+      simp only [hs, hd, ite_true, ite_false, not_true, not_false_eq_true, iff_true, true_iff,
+        iff_self, sub_zero, zero_sub, one_smul, neg_smul] at hA hsum <;>
+      first | exact he hsum.symm | exact he (neg_eq_zero.mp hsum.symm)
   · by_cases hl' : l e' = 0
-    · rw [hl', zero_mul]
+    · rw [hl', smul_zero]
     · have hc := h e' he' hl'
       by_cases hs : A (Λ.src e') <;> by_cases hd : A (Λ.dst e') <;> simp_all
 
@@ -138,6 +146,7 @@ theorem IsDivergenceFree.exists_isFluxStep {l : E → ℤ} (hl : Λ.IsDivergence
   have hD : 0 ≤ ∑ e', if Λ.dst e' = v then l e' else 0 :=
     Finset.sum_nonneg fun e' _ ↦ by split_ifs with h1 <;> simp [hd e', h1]
   have hv := hl v
+  rw [divergence] at hv
   rcases he with ⟨-, h1, h2⟩ | ⟨-, h1, h2⟩
   · have : l e ≤ ∑ e', if Λ.dst e' = v then l e' else 0 := by
       have := Finset.single_le_sum (f := fun e' ↦ if Λ.dst e' = v then l e' else 0)
