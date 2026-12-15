@@ -6,13 +6,14 @@
 
 \input{command}
 
-\title{Local Symmetry of a Matter Matrix Product Vector: Normal Tensors Only}
+\title{Local Symmetry of a Matter Matrix Product Vector: Normal Tensors and the
+Canonical Form}
 \author{}
-\date{2026-12-02}
+\date{2026-12-15}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -38,12 +39,11 @@ $\operatorname{tr}(S^{i_1}A^{i_2}\cdots A^{i_N})
 Remark \texttt{rem:NotOnlyReps} (line 1648) observes that $\Theta$ may be any
 single operator.
 
-\section{Restriction}
+\section{Normal tensors}
 
-The formalized statement assumes that the words of some length $N$ in the
-matrices of $A$ span all matrices (a normal tensor, injective after blocking
-$N$ sites), instead of $A$ in canonical form, a direct sum
-$\bigoplus_{j,q}\mu_{jq}V_{jq}^{-1}A_jV_{jq}$ of normal tensors. Its
+The case of a normal tensor, with hypotheses at one length, is formalized on
+its own: the words of some length $N$ in the matrices of $A$ span all matrices
+(a normal tensor, injective after blocking $N$ sites). Its
 hypothesis is the invariance of $\lvert\psi_A^{N+1}\rangle$ under $\Theta$
 acting on one site of the chain of $N+1$ sites; this follows from the
 source's definition when $\Theta(1)=1$, by taking the other group elements
@@ -57,26 +57,39 @@ words span all matrices, so $X=0$.
 
 \section{Canonical form}
 
-The theorem is now also formalized for a tensor in canonical form presented by
-a basis of left-canonical normal tensors with nonzero weights
-(\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant}), through the
-lemma \texttt{lem:BAAAA\_CFequ} as proved in TNLean
+The theorem is formalized for a tensor in canonical form as in the source,
+$A=\bigoplus_j\bigoplus_q\mu_{jq}e^{i\varphi_{jq}}V_{jq}^{-1}A_jV_{jq}$ in a
+basis of normal tensors $A_j$ in any gauge (\texttt{def:BNT}, line 424, and
+\texttt{eq:BNTexpansion}, line 433; \texttt{LGT.MPS.IsBNTExpansion} in
+\texttt{LGTLean/States/BNTExpansion.lean}). The proof reduces it to TNLean's
+presentation by a basis of left-canonical normal tensors without gauges: each
+$A_j$ is gauged to a left-canonical normal tensor $A_j'=G_jA_jG_j^{-1}$
+(the trace-preserving gauge of a normal tensor), and the gauge
+$\bigoplus_j\bigoplus_qV_{jq}G_j^{-1}$ conjugates $A$ into the presentation
+with basis tensors $A'_j$ and weights $\mu_{jq}e^{i\varphi_{jq}}$, so the
+matrix product vectors agree
+(\texttt{LGT.MPS.IsBNTExpansion.exists\_presentation\_mpv\_eq}). For the
+presentation the theorem follows from the lemma \texttt{lem:BAAAA\_CFequ} as
+proved in TNLean
 (\texttt{IsLeftCanonicalBNTPresentation.markedTensor\_basis\_eq\_of\_trace\_agree}),
 which also supplies the length $N$ with $\sum_q\mu_{jq}^N\neq 0$ that the
-source uses at line 1437 without proof. The hypothesis is the invariance under
-$\Theta$ on the first site for every length.
+source uses at line 1437 without proof. The conclusion
+$\sum_{i'}\Theta_{ii'}A_j'^{i'}=A_j'^i$ is covariant under the gauges, so it
+holds for the $A_j$, for every copy and for $A$.
 
-\section{Elimination plan}
-
-The remaining restriction is the left-canonical gauge of the basis tensors and
-the absence of the gauges $V_{jq}$ of the source's block structure. Every
-canonical form is of this form after a gauge transformation of each block, and
-the conclusion is covariant under it; formalize that reduction.
+The hypothesis is the invariance under $\Theta$ on the first site for every
+length, which follows from the source's definition when $\Theta(1)=1$.
+Nonzero weights and at least one basis tensor are the library's conventions
+for canonical forms. No restriction of the source's hypotheses remains.
 
 \section{Lean declarations}
 
 \texttt{LGT.MPS.twisted\_eq\_of\_site\_invariant} (normal tensors),
-\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant} (canonical form with
-a left-canonical basis).
+\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant} (TNLean's
+presentation), \texttt{LGT.MPS.IsBNTExpansion.basis\_twisted\_eq\_of\_site\_invariant}
+and \texttt{LGT.MPS.IsBNTExpansion.copySum\_twisted\_eq\_of\_site\_invariant}
+(canonical form in a basis of normal tensors, Theorem
+\texttt{thm:TrivTensorTrans}), in
+\texttt{LGTLean/States/LocalSymmetryCF.lean}.
 
 \end{document}
