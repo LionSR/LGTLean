@@ -39,7 +39,8 @@ the same choice (lines 872–876).
 ## Main results
 
 * `LGT.PEPS.gpeps_eq_sum_prod_blocked` — the state as a contraction of blocked tensors.
-* `LGT.PEPS.blocked_singleton_inr` — the blocked tensor of one link is its link tensor.
+* `LGT.PEPS.blocked_singleton_inr`, `LGT.PEPS.blocked_singleton_inl` — the blocked tensor of one
+  link is its link tensor, and that of one vertex its vertex tensor.
 * `LGT.PEPS.blocked_transform` — operators on the sites of a region move into its blocked tensor.
 * `LGT.PEPS.IsInjectiveRegion.transform` — invertible operators keep a region injective.
 -/
@@ -118,6 +119,12 @@ def siteFactor (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
   | ⟨.inl v, h⟩, s, c => A v (fun q ↦ c ⟨q.1, Or.inr (by rw [endSite, q.2]; exact h)⟩) s
   | ⟨.inr e, h⟩, s, c => B e s (c ⟨(e, true), Or.inl h⟩) (c ⟨(e, false), Or.inl h⟩)
 
+/-- The entry of a link matrix read from one of its ends: the row index at the target (`true`)
+or the column index at the source (`false`) comes first. -/
+def linkEntry {n : Type*} : Bool → Matrix n n ℂ → n → n → ℂ
+  | true, M, a, b => M a b
+  | false, M, a, b => M b a
+
 section Blocked
 
 variable [Fintype E] [∀ e, Fintype (D e)]
@@ -166,6 +173,24 @@ theorem blocked_singleton_inr (A : (v : V) → LocalConfig Λ.src Λ.dst D v →
   rw [Fintype.sum_subsingleton _ isEmptyElim,
     Fintype.prod_subsingleton _ ⟨.inr e, Finset.mem_singleton_self _⟩]
   simp [siteFactor, glue, IsInner, endSite]
+
+/-- The blocked tensor of a single vertex is its vertex tensor, read on the labels of the
+endpoints at the vertex. -/
+theorem blocked_singleton_inl (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+    (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (v : V) (φ : RegionPhys P K {.inl v})
+    (γ : BoundaryConfig Λ D {.inl v}) :
+    blocked Λ D A B {.inl v} φ γ =
+      A v (fun q ↦ γ ⟨q.1, Or.inr (by rw [endSite, q.2]; exact Finset.mem_singleton_self _),
+          fun h ↦ by simp [IsInner] at h⟩)
+        (φ ⟨.inl v, Finset.mem_singleton_self _⟩) := by
+  have : IsEmpty {p // IsInner Λ {Sum.inl v} p} := ⟨fun p ↦ by
+    obtain ⟨p, h, -⟩ := p
+    simp at h⟩
+  unfold blocked
+  rw [Fintype.sum_subsingleton _ isEmptyElim,
+    Fintype.prod_subsingleton _ ⟨.inl v, Finset.mem_singleton_self _⟩]
+  simp only [siteFactor, glue]
+  congr 1
 
 end Blocked
 
