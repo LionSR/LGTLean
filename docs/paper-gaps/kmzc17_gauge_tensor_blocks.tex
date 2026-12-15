@@ -173,24 +173,34 @@ block of $TU^{-1}$. Choices and differences from the source:
   Proposition \texttt{prop:ElemBBlock} above.
 \end{itemize}
 
-\paragraph{Existence of the decomposition for a finite group.} For a finite
-group the decomposition $U$ exists (complete reducibility, Maschke's
-theorem): for a representation $\rho$ of $G$ by complex matrices and any
+\paragraph{Existence of the decomposition for a compact group.} For a
+compact topological group and a continuous representation the decomposition
+$U$ exists (complete reducibility, by averaging a projection against the
+normalized Haar measure; a finite group is the case of the discrete
+topology): for such a representation $\rho$ of $G$ by complex matrices and any
 family $\Theta$ there is an invertible $U$ with
 $U\rho(g)U^{-1}=(\bigoplus_{J<k_0}\Theta(g))\oplus(\bigoplus_{J<k_1}D^J(g))$,
 each $D^J$ irreducible, of positive dimension and not equivalent to $\Theta$.
 The blocks equivalent to $\Theta$ are conjugated to $\Theta$ itself, which is
 the convention \texttt{rem:uniqueCoice}. For projective representations $X$
 and $Y$ with the same multiplier, $X^\vee\otimes Y$ is a linear
-representation, so Proposition \texttt{lem:WigEckClassA} holds for a finite
-group without the decomposition among its hypotheses. The constants
+representation, continuous when $X$ and $Y$ are, so Proposition
+\texttt{lem:WigEckClassA} holds for a compact group and continuous $X$, $Y$
+without the decomposition among its hypotheses. The constants
 $\alpha_J$ are unique when $d>0$ (pair the row $M$ of $T$ with the column
 $(M,J)$ of $U^{-1}$), so the solutions of \texttt{eq:AGroupTrans} form a space
 of dimension $k_0$, the multiplicity of $D^{J_0}$ in $X^\vee\otimes Y$.
 
-\paragraph{Scope restriction.} The source allows finite or compact Lie groups
-(line 446). Complete reducibility is formalized for finite groups only; for a
-compact group the decomposition remains a hypothesis.
+\paragraph{Scope restriction (continuous representations).} The source
+allows finite or compact Lie groups (line 446) and requires continuity of the
+symmetry action only (line 456); the representations are unitary and
+finite-dimensional (line 463). The formalization asks for every compact
+topological group (not only Lie groups) and requires the virtual
+representations $X$, $Y$ to be continuous. This is not implied by the source's
+hypotheses as printed, though it holds in its applications. Unitary
+representations of an arbitrary group are completely reducible by orthogonal
+complements without any topology, so a version for unitary $X$, $Y$ without
+continuity is possible; it is not formalized.
 
 \section{Proposition \texttt{prop:RXLYconnectionNormal}}
 
@@ -216,7 +226,7 @@ of $AB$. Normality of $AB$ alone does not exclude a zero row of $B$ (take
 $D_1=1$, $D_2=2$, $A=(1\;0)$, $B=(1\;0)^{T}$, so $AB=1$). Both are assumed
 by the source, so the statement is unaffected.
 
-\section{Proposition \texttt{prop:HBsturct}: on $\mathcal H$, for a finite group}
+\section{Proposition \texttt{prop:HBsturct}: on $\mathcal H$, for a compact group}
 
 The proof (lines 1896--1950) shows that the vectors
 $\phi_{\alpha\beta}=\sum_i\langle\alpha|B^i|\beta\rangle|i\rangle$ span a
@@ -226,21 +236,26 @@ subspace $\mathcal H$ that contains every one-site Schmidt factor (lines
 R(h)\mathcal L(g)$ on $\mathcal H$ (lines 1932--1935). It then quotes from
 the literature (lines 1940--1949) complete reducibility of projective
 representations of $G\times G$ and the description of their irreducible
-representations as tensor products. Both are formalized for a finite group:
-for commuting projective representations $\mathcal L$, $\mathcal R$ on an
+representations as tensor products. Both are formalized for a compact
+topological group and continuous $\mathcal L$, $\mathcal R$: for commuting projective representations $\mathcal L$, $\mathcal R$ on an
 invariant subspace $W$, $W=\bigoplus_k\mathbb C^{l_k}\otimes\mathbb C^{r_k}$
 with $\mathcal L=\bigoplus_k D^{l_k}\otimes\mathbb 1$ and
 $\mathcal R=\bigoplus_k\mathbb 1\otimes D^{r_k}$, each $D^{l_k}$, $D^{r_k}$
 irreducible with the multiplier of $\mathcal L$, resp.\ $\mathcal R$.
-Complete reducibility is proved by averaging a projection over
-$\mathcal L$ and then over $\mathcal R$; the irreducible summands are
+Complete reducibility is proved by averaging a projection against the Haar
+probability measure, over $\mathcal L$ and then over $\mathcal R$ (conjugation
+by a projective representation is an action, the multipliers cancel); a finite
+group is the case of the discrete topology; the irreducible summands are
 tensor products by the multiplicity-space argument with Burnside's theorem.
 The multipliers of $\mathcal R$ and $\mathcal L$ need not be inverse to each
 other, and $X(g)$, $Y(g)^{-1}$ need not be invertible.
 
-\paragraph{Scope restriction (finite group).} The source allows finite or
-compact groups (line 1947). Complete reducibility is proved by averaging
-over a finite group; the compact case needs the Haar integral.
+\paragraph{Scope restriction (continuous representations).} The source
+allows finite or compact groups (line 1947). The formalization covers every
+compact topological group, with $\mathcal L$ and $\mathcal R$ continuous; the
+source requires continuity only of the symmetry action (line 456). As above,
+the unitary case without continuity is possible by orthogonal complements and
+is not formalized.
 
 \paragraph{Local fix ($\mathcal H$ in place of $\mathcal H_B$).} The
 proposition states a decomposition of the whole physical space
@@ -364,12 +379,12 @@ up to the presentation restriction of
 \texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
 restriction here as well; the same holds for Proposition
 \texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is
-formalized on $\mathcal H$ for a finite group; the compact case needs
-complete reducibility of continuous projective representations of compact
-groups. Proposition \texttt{lem:WigEckClassA} is formalized for every
-supplied decomposition of $X^\vee\otimes Y$, and without one for finite groups;
-the compact case needs complete reducibility of continuous representations of
-compact groups. Proposition \texttt{prop:RedToNormal} is formalized with the
+formalized on $\mathcal H$ for a compact group and continuous projective
+representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
+supplied decomposition of $X^\vee\otimes Y$, and without one for a compact
+group and continuous $X$, $Y$. The continuity restriction is removed for
+unitary representations by complete reducibility through orthogonal
+complements. Proposition \texttt{prop:RedToNormal} is formalized with the
 local fixes above, which are correct readings of the source. Proposition
 \texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
 
@@ -418,24 +433,38 @@ In \texttt{LGTLean/States/MatterGaugeTensorBlockStructure.lean}:
 Proposition \texttt{prop:RXLYconnectionNormal}).
 
 In \texttt{LGTLean/States/CompleteReducibility.lean}:
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul} (complete reducibility for a
-finite group), \texttt{Matrix.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_continuous} (complete
+reducibility for a compact group) and its finite case
+\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul},
+\texttt{Matrix.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
 coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
 (the linear representation $X^\vee\otimes Y$),
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_continuous},
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_continuous} and
+\texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_continuous} (Proposition
+\texttt{lem:WigEckClassA} for a compact group), with the finite cases
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff},
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary} and
-\texttt{LGT.MPS.exists\_finrank\_elementaryABlock} (Proposition
-\texttt{lem:WigEckClassA} for a finite group).
+\texttt{LGT.MPS.exists\_finrank\_elementaryABlock}.
+
+In \texttt{LGTLean/States/CompactReducibility.lean}:
+\texttt{Matrix.entrywiseIntegral}, \texttt{Matrix.conjAverage},
+\texttt{MeasureTheory.exists\_isProbabilityMeasure\_isMulLeftInvariant} and
+\texttt{Matrix.exists\_isCompl\_of\_continuous} (complete reducibility of a
+continuous representation of a compact group by the Haar average).
 
 In \texttt{LGTLean/States/TensorProductIrreducibles.lean}:
 \texttt{Matrix.exists\_irreducible\_basis\_of\_minimal},
 \texttt{Matrix.mul\_eq\_smul\_of\_mulVec\_eq\_sum} and
+\texttt{ProjectiveRepresentation.exists\_tensor\_decomposition\_of\_continuous}
+and its finite case
 \texttt{ProjectiveRepresentation.exists\_tensor\_decomposition} (the two
 facts quoted in the proof of Proposition \texttt{prop:HBsturct}).
 
 In \texttt{LGTLean/States/GaugeFieldSpace.lean}:
-\texttt{LGT.MPS.exists\_physicalSpace\_decomposition} (Proposition
-\texttt{prop:HBsturct} on $\mathcal H$ for a finite group).
+\texttt{LGT.MPS.exists\_physicalSpace\_decomposition\_of\_continuous}
+(Proposition \texttt{prop:HBsturct} on $\mathcal H$ for a compact group) and
+its finite case \texttt{LGT.MPS.exists\_physicalSpace\_decomposition}.
 
 In \texttt{LGTLean/States/ReductionToNormal.lean}:
 \texttt{Kraus.evalWord\_compress\_of\_range},

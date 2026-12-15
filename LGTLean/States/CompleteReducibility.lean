@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Basis
-import Mathlib.RepresentationTheory.Maschke
+import Mathlib.RepresentationTheory.Subrepresentation
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import LGTLean.States.MatterTensorBlocks
+import LGTLean.States.TensorProductIrreducibles
 
 /-!
 # Complete reducibility and the elementary blocks of the matter tensor
@@ -14,55 +15,63 @@ import LGTLean.States.MatterTensorBlocks
 Proposition `lem:WigEckClassA` describes an elementary block of the matter tensor through a
 decomposition of `\overline{X} ⊗ Y` into irreducible representations, whose coefficients are
 the Clebsch–Gordan coefficients. `LGT.MPS.elementaryABlock_iff_exists_eq_sum` takes such a
-decomposition `U` as a hypothesis. For a finite group the decomposition exists, by complete
-reducibility (Maschke's theorem):
+decomposition `U` as a hypothesis. For a compact group, and in particular a finite one, the
+decomposition exists by complete reducibility:
 
-* `Matrix.exists_mul_eq_fromBlocks_mul`: for a representation `ρ` of a finite group by complex
-  matrices and any family `Θ` of `d × d` matrices, there is an invertible `U` with
-  `U ρ(g) U⁻¹ = (⊕_{J < k₀} Θ(g)) ⊕ (⊕_{J < k₁} D^J(g))`, every `D^J` irreducible, of positive
-  dimension and not equivalent to `Θ`. The blocks equivalent to `Θ` are conjugated to `Θ`
-  itself, which is the convention `rem:uniqueCoice` (line 583) of one representative in each
-  class.
+* `Matrix.exists_mul_eq_fromBlocks_mul_of_continuous`: for a continuous representation `ρ` of a
+  compact group by complex matrices and any family `Θ` of `d × d` matrices, there is an
+  invertible `U` with `U ρ(g) U⁻¹ = (⊕_{J < k₀} Θ(g)) ⊕ (⊕_{J < k₁} D^J(g))`, every `D^J`
+  irreducible, of positive dimension and not equivalent to `Θ`. The blocks equivalent to `Θ` are
+  conjugated to `Θ` itself, which is the convention `rem:uniqueCoice` (line 583) of one
+  representative in each class. `Matrix.exists_mul_eq_fromBlocks_mul` is the case of a finite
+  group with the discrete topology (Maschke's theorem).
 
 The proof decomposes the space by induction on the dimension: a subrepresentation either has
 no proper nonzero subrepresentation, and is a single block, or splits as `W₁ ⊕ (W ⊓ C)` with
-`C` a complement of `W₁` given by Mathlib's Maschke theorem (`ComplementedLattice` of
-`Subrepresentation`); a basis adapted to the blocks gives `U`.
+`C` a complement of `W₁`, the kernel of a Haar-averaged projection
+(`Matrix.exists_isCompl_of_continuous`); a basis adapted to the blocks gives `U`.
 
-With it, Proposition `lem:WigEckClassA` holds for a finite group with no decomposition among
-the hypotheses (`LGT.MPS.exists_elementaryABlock_iff`): `X^∨ ⊗ Y` is a linear representation
-when `X` and `Y` are projective representations with the same multiplier
-(`ProjectiveRepresentation.contragredientKronecker`). The constants `α_J` are unique
+With it, Proposition `lem:WigEckClassA` holds for a compact group with no decomposition among
+the hypotheses (`LGT.MPS.exists_elementaryABlock_iff_of_continuous`): `X^∨ ⊗ Y` is a linear
+representation when `X` and `Y` are projective representations with the same multiplier
+(`ProjectiveRepresentation.contragredientKronecker`), continuous when they are
+(`ProjectiveRepresentation.continuous_contragredientKronecker`). The constants `α_J` are unique
 (`Matrix.eq_of_forall_sum_mul_eq`), so the solutions of `eq:AGroupTrans` form a space whose
 dimension is the multiplicity `k₀` of `D^{J₀}` in `X^∨ ⊗ Y`
-(`LGT.MPS.exists_finrank_elementaryABlock`).
+(`LGT.MPS.exists_finrank_elementaryABlock_of_continuous`). The finite-group statements are their
+cases for the discrete topology.
 
-**Scope restriction (finite group):** the source allows finite or compact Lie groups
-(line 446); complete reducibility is proved here for finite groups only. For a compact group
-the decomposition remains a hypothesis of `LGT.MPS.elementaryABlock_iff_exists_eq_sum`.
-The multiplier of `Y` is that of `X`, the **Local fix** of
-`LGTLean.States.MatterTensorBlocks` for the misprint at line 1203. See
-`docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+**Scope restriction (continuous representations):** the source allows finite or compact Lie
+groups (line 446) and requires the multipliers of a compact Lie group to be continuous
+(line 456); the representations `X` and `Y` are taken continuous here, the standing hypothesis
+of the representation theory the source cites, which is automatic for a finite group. The
+multiplier of `Y` is that of `X`, the **Local fix** of `LGTLean.States.MatterTensorBlocks` for
+the misprint at line 1203. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 The sections on complete reducibility, on the coefficients and on
 `ProjectiveRepresentation.contragredientKronecker` mention no gauge theory; they belong in
 QICLean next to `Matrix.IsIrreducibleAction` and `ProjectiveRepresentation`, and move there with
-the next QICLean pin, together with the Schur section of `LGTLean.States.GaugeTensorBlocks`.
+the next QICLean pin, together with the Schur section of `LGTLean.States.GaugeTensorBlocks` and
+`LGTLean.States.CompactReducibility`.
 
-Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `thm:GenWigEck` (line 560),
+Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446, `thm:GenWigEck` (line 560),
 `rem:uniqueCoice` (line 583), `eq:AGroupTrans` (line 1146), Definition `def:ElementaryAblock`
 (line 1191) and Proposition `lem:WigEckClassA` (line 1200, proof at lines 2320–2336).
 
 ## Main results
 
-* `Matrix.exists_mul_eq_fromBlocks_mul` — complete reducibility in the block form of the
-  Wigner–Eckart theorem.
+* `Matrix.exists_mul_eq_fromBlocks_mul_of_continuous`, `Matrix.exists_mul_eq_fromBlocks_mul` —
+  complete reducibility in the block form of the Wigner–Eckart theorem, for a compact and for a
+  finite group.
 * `Matrix.eq_of_forall_sum_mul_eq` — uniqueness of the coefficients.
 * `ProjectiveRepresentation.contragredientKronecker` — the linear representation `X^∨ ⊗ Y`.
-* `LGT.MPS.exists_elementaryABlock_iff`, `LGT.MPS.exists_elementaryABlock_iff_of_unitary` —
-  Proposition `lem:WigEckClassA` for a finite group.
-* `LGT.MPS.exists_finrank_elementaryABlock` — the dimension of the space of elementary blocks
-  is the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`.
+* `LGT.MPS.exists_elementaryABlock_iff_of_continuous`,
+  `LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_continuous` — Proposition
+  `lem:WigEckClassA` for a compact group; `LGT.MPS.exists_elementaryABlock_iff`,
+  `LGT.MPS.exists_elementaryABlock_iff_of_unitary` — the same for a finite group.
+* `LGT.MPS.exists_finrank_elementaryABlock_of_continuous`,
+  `LGT.MPS.exists_finrank_elementaryABlock` — the dimension of the space of elementary blocks is
+  the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`.
 -/
 
 open Matrix Module
@@ -298,10 +307,24 @@ private theorem isAdapted_of_forall_le (Θ : G → Matrix (Fin d) (Fin d) ℂ)
         Set.empty_union, hr, hvspan]
     · exact Nat.pos_of_ne_zero fun h ↦ h0 (Submodule.finrank_eq_zero.1 h)
 
-/-- Every subrepresentation of a finite group is the span of a family adapted to `Θ`: Maschke's
-theorem and induction on the dimension. -/
-private theorem isAdapted_subrepresentation [Finite G] (Θ : G → Matrix (Fin d) (Fin d) ℂ)
-    (ρ : G →* Matrix ι ι ℂ) (W : Subrepresentation (mulVecRepresentation ρ)) :
+/-- **Complete reducibility for a compact group, for subrepresentations:** every
+subrepresentation of a continuous representation of a compact group has a complement
+(`Matrix.exists_isCompl_of_continuous`). -/
+private theorem exists_isCompl_subrepresentation [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] {ρ : G →* Matrix ι ι ℂ} (hρ : Continuous ρ)
+    (W : Subrepresentation (mulVecRepresentation ρ)) : ∃ C, IsCompl W C := by
+  obtain ⟨C, hC, hWC⟩ := exists_isCompl_of_continuous ρ hρ W.toSubmodule
+    fun g v hv ↦ W.apply_mem_toSubmodule g hv
+  refine ⟨⟨C, fun g _ hv ↦ hC g _ hv⟩, ⟨disjoint_iff.2 (Subrepresentation.toSubmodule_injective
+    (disjoint_iff.1 hWC.disjoint)), codisjoint_iff.2 (Subrepresentation.toSubmodule_injective
+    (codisjoint_iff.1 hWC.codisjoint))⟩⟩
+
+/-- Every subrepresentation is the span of a family adapted to `Θ` when every subrepresentation
+has a complement: induction on the dimension. -/
+private theorem isAdapted_subrepresentation (Θ : G → Matrix (Fin d) (Fin d) ℂ)
+    (ρ : G →* Matrix ι ι ℂ)
+    (hcompl : ∀ W : Subrepresentation (mulVecRepresentation ρ), ∃ C, IsCompl W C)
+    (W : Subrepresentation (mulVecRepresentation ρ)) :
     IsAdapted Θ ρ W.toSubmodule := by
   induction h : finrank ℂ W.toSubmodule using Nat.strong_induction_on generalizing W with
   | _ k ih =>
@@ -309,7 +332,7 @@ private theorem isAdapted_subrepresentation [Finite G] (Θ : G → Matrix (Fin d
   · exact isAdapted_of_forall_le Θ ρ W hW
   push Not at hW
   obtain ⟨W₁, hle, hbot, hne⟩ := hW
-  obtain ⟨C, hC⟩ := exists_isCompl W₁
+  obtain ⟨C, hC⟩ := hcompl W₁
   have hle' : W₁.toSubmodule ≤ W.toSubmodule := hle
   have hdisj : W₁.toSubmodule ⊓ C.toSubmodule = ⊥ :=
     congrArg Subrepresentation.toSubmodule (disjoint_iff.1 hC.disjoint)
@@ -331,13 +354,15 @@ private theorem isAdapted_subrepresentation [Finite G] (Θ : G → Matrix (Fin d
   refine isAdapted_sup (ih _ hlt₁ W₁ rfl) (ih _ hlt₂ (W ⊓ C) rfl) (disjoint_iff.2 ?_)
   rw [Subrepresentation.toSubmodule_inf, ← inf_assoc, inf_right_comm, hdisj, bot_inf_eq]
 
-/-- **Complete reducibility, matrix form (Maschke).** Let `ρ` be a representation of a finite
-group `G` by complex matrices, and `Θ` a family of `d × d` matrices. There is an invertible
-`U` bringing `ρ` to the block form
+/-- **Complete reducibility, matrix form, for a compact group.** Let `ρ` be a continuous
+representation of a compact group `G` by complex matrices, and `Θ` a family of `d × d` matrices.
+There is an invertible `U` bringing `ρ` to the block form
 `U ρ(g) U⁻¹ = (⊕_{J < k₀} Θ(g)) ⊕ (⊕_{J < k₁} D^J(g))`, with every `D^J` irreducible, of positive
-dimension and not equivalent to `Θ`. -/
-theorem exists_mul_eq_fromBlocks_mul [Finite G] (Θ : G → Matrix (Fin d) (Fin d) ℂ)
-    (ρ : G →* Matrix ι ι ℂ) :
+dimension and not equivalent to `Θ`. Source: arXiv:1708.00362v2, `thm:GenWigEck` (line 560) and
+`rem:uniqueCoice` (line 583), for `G` finite or compact Lie (line 446). -/
+theorem exists_mul_eq_fromBlocks_mul_of_continuous [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] (Θ : G → Matrix (Fin d) (Fin d) ℂ) (ρ : G →* Matrix ι ι ℂ)
+    (hρ : Continuous ρ) :
     ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
       (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ι ℂ)
       (V : Matrix ι ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
@@ -349,7 +374,7 @@ theorem exists_mul_eq_fromBlocks_mul [Finite G] (Θ : G → Matrix (Fin d) (Fin 
         fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U := by
   classical
   obtain ⟨K₀, K₁, _, _, n, D, b, hli, hspan, hirr, hpos, hne, hb₀, hb₁⟩ :=
-    isAdapted_subrepresentation Θ ρ ⊤
+    isAdapted_subrepresentation Θ ρ (exists_isCompl_subrepresentation hρ) ⊤
   let e₀ := Fintype.equivFin K₀
   let e₁ := Fintype.equivFin K₁
   let e : (Fin d × Fin (Fintype.card K₀)) ⊕
@@ -380,6 +405,25 @@ theorem exists_mul_eq_fromBlocks_mul [Finite G] (Θ : G → Matrix (Fin d) (Fin 
     _ = bB.toMatrix (Pi.basisFun ℂ ι) * (ρ g * (Pi.basisFun ℂ ι).toMatrix bB) *
         bB.toMatrix (Pi.basisFun ℂ ι) := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hV, ← Matrix.mul_assoc, bB.toMatrix_mul_toMatrix_flip, Matrix.one_mul]
+
+/-- **Complete reducibility, matrix form (Maschke).** The case of
+`Matrix.exists_mul_eq_fromBlocks_mul_of_continuous` for a finite group with the discrete
+topology. Source: arXiv:1708.00362v2, `thm:GenWigEck` (line 560) and `rem:uniqueCoice`
+(line 583). -/
+theorem exists_mul_eq_fromBlocks_mul [Finite G] (Θ : G → Matrix (Fin d) (Fin d) ℂ)
+    (ρ : G →* Matrix ι ι ℂ) :
+    ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
+      (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ι ℂ)
+      (V : Matrix ι ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
+      (∀ J, IsIrreducibleAction (D J)) ∧ (∀ J, 0 < n J) ∧
+      (∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g) ∧
+      U * V = 1 ∧ V * U = 1 ∧
+      ∀ g, U * ρ g =
+        fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  exact exists_mul_eq_fromBlocks_mul_of_continuous Θ ρ continuous_of_discreteTopology
 
 end Maschke
 
@@ -415,33 +459,6 @@ namespace ProjectiveRepresentation
 
 variable {G : Type} [Group G] {γ : ScalarCocycle G} {D₁ D₂ : ℕ}
 
-/-- The inverse of a projective representation: `X(gh)⁻¹ = γ(g, h) X(h)⁻¹ X(g)⁻¹`. -/
-theorem val_inv_mul (X : ProjectiveRepresentation (D := D₁) γ) (g h : G) :
-    (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) =
-      (γ (g, h) : ℂ) • ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) *
-        (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)) := by
-  have h₁ : ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * (↑(X.X g)⁻¹ : Matrix _ _ ℂ)) *
-      ((X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * (X.X h : Matrix (Fin D₁) (Fin D₁) ℂ)) = 1 := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ),
-      Units.inv_mul, Matrix.one_mul, Units.inv_mul]
-  calc (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)
-      = ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * (↑(X.X g)⁻¹ : Matrix _ _ ℂ)) *
-          ((X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * (X.X h : Matrix (Fin D₁) (Fin D₁) ℂ)) *
-          ↑(X.X (g * h))⁻¹ := by
-        rw [h₁, Matrix.one_mul]
-    _ = _ := by
-        rw [X.map_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, Units.mul_inv,
-          Matrix.mul_one]
-
-/-- The identity of a projective representation is a scalar: `X(1) = γ(1, 1)`. -/
-theorem val_one (X : ProjectiveRepresentation (D := D₁) γ) :
-    (X.X 1 : Matrix (Fin D₁) (Fin D₁) ℂ) = (γ (1, 1) : ℂ) • 1 := by
-  have h := X.map_mul 1 1
-  rw [mul_one] at h
-  calc (X.X 1 : Matrix (Fin D₁) (Fin D₁) ℂ) = X.X 1 * X.X 1 * ↑(X.X 1)⁻¹ := by
-        rw [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-    _ = _ := by rw [h, Matrix.smul_mul, Units.mul_inv]
-
 /-- **The representation `X^∨ ⊗ Y`** of two projective representations with the same multiplier,
 `g ↦ (X(g)⁻¹)ᵀ ⊗ Y(g)`. The multipliers cancel, so it is a linear representation. Source:
 arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200), where `\overline{D^j_γ} ⊗ D^l_γ` is
@@ -468,28 +485,44 @@ theorem contragredientKronecker_apply (X : ProjectiveRepresentation (D := D₁) 
       (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ) :=
   rfl
 
+/-- `X^∨ ⊗ Y` is continuous when `X` and `Y` are continuous as maps to the invertible
+matrices. -/
+theorem continuous_contragredientKronecker [TopologicalSpace G]
+    {X : ProjectiveRepresentation (D := D₁) γ} {Y : ProjectiveRepresentation (D := D₂) γ}
+    (hX : Continuous X.X) (hY : Continuous Y.X) : Continuous (contragredientKronecker X Y) :=
+  continuous_matrix fun i j ↦
+    ((Units.continuous_coe_inv.comp hX).matrix_elem j.1 i.1).mul
+      ((Units.continuous_val.comp hY).matrix_elem i.2 j.2)
+
 end ProjectiveRepresentation
 
-/-! ### Proposition `lem:WigEckClassA` for a finite group -/
+/-! ### Proposition `lem:WigEckClassA` for a compact or finite group -/
 
 namespace LGT
 
 namespace MPS
 
-variable {G : Type} [Group G] [Finite G] {γ : ScalarCocycle G} {d D₁ D₂ : ℕ}
+variable {G : Type} [Group G] {γ : ScalarCocycle G} {d D₁ D₂ : ℕ}
   {Θ : G → Matrix (Fin d) (Fin d) ℂ}
 
-/-- **Proposition `lem:WigEckClassA` for a finite group.** Let `𝓒 = D^{J₀}` be irreducible and
-`X`, `Y` projective representations with the same multiplier `γ`. There is a decomposition `U`
+section Compact
+
+variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+
+/-- **Proposition `lem:WigEckClassA` for a compact group.** Let `𝓒 = D^{J₀}` be irreducible and
+`X`, `Y` continuous projective representations of a compact group with the same multiplier `γ`.
+There is a decomposition `U`
 of `X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, into `k₀` copies of `D^{J₀}` and irreducible blocks `D^J`
 not equivalent to `D^{J₀}`, and `A` satisfies `Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)`
 (`eq:AGroupTrans`) if and only if `A^M_{mn} = Σ_{J < k₀} α_J U_{(M,J),(m,n)}` for some constants
-`α_J`. The decomposition exists by complete reducibility (`Matrix.exists_mul_eq_fromBlocks_mul`),
-and the equivalence is `LGT.MPS.elementaryABlock_iff_exists_eq_sum`. Source:
-arXiv:1708.00362v2, `def:ElementaryAblock` (line 1191) and `lem:WigEckClassA` (line 1200, proof
-at lines 2320–2336), with `thm:GenWigEck` (line 560), for a finite group. -/
-theorem exists_elementaryABlock_iff (hΘ : IsIrreducibleAction Θ)
-    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ) :
+`α_J`. The decomposition exists by complete reducibility for the continuous representation
+`X^∨ ⊗ Y` (`Matrix.exists_mul_eq_fromBlocks_mul_of_continuous`), and the equivalence is
+`LGT.MPS.elementaryABlock_iff_exists_eq_sum`. Source: arXiv:1708.00362v2, `def:ElementaryAblock`
+(line 1191) and `lem:WigEckClassA` (line 1200, proof at lines 2320–2336), with `thm:GenWigEck`
+(line 560), for `G` finite or compact Lie (line 446). -/
+theorem exists_elementaryABlock_iff_of_continuous (hΘ : IsIrreducibleAction Θ)
+    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
+    (hX : Continuous X.X) (hY : Continuous Y.X) :
     ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
       (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
       (V : Matrix (Fin D₁ × Fin D₂) ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
@@ -504,16 +537,18 @@ theorem exists_elementaryABlock_iff (hΘ : IsIrreducibleAction Θ)
           (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
         ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (.inl (M, J)) (m, n) := by
   obtain ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU, hU⟩ :=
-    Matrix.exists_mul_eq_fromBlocks_mul Θ (X.contragredientKronecker Y)
+    Matrix.exists_mul_eq_fromBlocks_mul_of_continuous Θ (X.contragredientKronecker Y)
+      (X.continuous_contragredientKronecker hX hY)
   exact ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU, hU, fun _ ↦
     elementaryABlock_iff_exists_eq_sum hΘ hD hne hUV hVU hU⟩
 
-/-- **Proposition `lem:WigEckClassA` for a finite group, as printed.** For unitary `X` the
+/-- **Proposition `lem:WigEckClassA` for a compact group, as printed.** For unitary `X` the
 decomposition `U` is one of `\overline{X} ⊗ Y`, and the conclusion is that of
-`LGT.MPS.exists_elementaryABlock_iff`. Source: arXiv:1708.00362v2, `lem:WigEckClassA`
+`LGT.MPS.exists_elementaryABlock_iff_of_continuous`. Source: arXiv:1708.00362v2, `lem:WigEckClassA`
 (line 1200); the representations of the source are unitary (lines 457–463). -/
-theorem exists_elementaryABlock_iff_of_unitary (hΘ : IsIrreducibleAction Θ)
+theorem exists_elementaryABlock_iff_of_unitary_of_continuous (hΘ : IsIrreducibleAction Θ)
     (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
+    (hX : Continuous X.X) (hY : Continuous Y.X)
     (hXu : ∀ g, (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ) :
     ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
       (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
@@ -530,17 +565,18 @@ theorem exists_elementaryABlock_iff_of_unitary (hΘ : IsIrreducibleAction Θ)
           (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
         ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (.inl (M, J)) (m, n) := by
   obtain ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU, hU, hA⟩ :=
-    exists_elementaryABlock_iff hΘ X Y
+    exists_elementaryABlock_iff_of_continuous hΘ X Y hX hY
   exact ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU,
     fun g ↦ by rw [← inv_transpose_eq_map_conj (hXu g)]; exact hU g, hA⟩
 
 /-- **The multiplicity in Proposition `lem:WigEckClassA`.** In the setting of
-`LGT.MPS.exists_elementaryABlock_iff`, with `𝓒` of positive dimension, the solutions `A` of
-`eq:AGroupTrans` form a space of dimension `k₀`, the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`: the
-constants `α_J` are unique. Source: arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200), where
-the `α_J` are "arbitrary constants", one for each copy of `D^{J₀}`. -/
-theorem exists_finrank_elementaryABlock [NeZero d] (hΘ : IsIrreducibleAction Θ)
-    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ) :
+`LGT.MPS.exists_elementaryABlock_iff_of_continuous`, with `𝓒` of positive dimension, the
+solutions `A` of `eq:AGroupTrans` form a space of dimension `k₀`, the multiplicity of `D^{J₀}` in
+`X^∨ ⊗ Y`: the constants `α_J` are unique. Source: arXiv:1708.00362v2, `lem:WigEckClassA`
+(line 1200), where the `α_J` are "arbitrary constants", one for each copy of `D^{J₀}`. -/
+theorem exists_finrank_elementaryABlock_of_continuous [NeZero d] (hΘ : IsIrreducibleAction Θ)
+    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
+    (hX : Continuous X.X) (hY : Continuous Y.X) :
     ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
       (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
       (V : Matrix (Fin D₁ × Fin D₂) ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
@@ -555,7 +591,7 @@ theorem exists_finrank_elementaryABlock [NeZero d] (hΘ : IsIrreducibleAction Θ
           (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) →
         Module.finrank ℂ S = k₀ := by
   obtain ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU, hU, hA⟩ :=
-    exists_elementaryABlock_iff hΘ X Y
+    exists_elementaryABlock_iff_of_continuous hΘ X Y hX hY
   refine ⟨k₀, k₁, n, D, U, V, hD, hn, hne, hUV, hVU, hU, fun S hS ↦ ?_⟩
   let L : (Fin k₀ → ℂ) →ₗ[ℂ] (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) :=
     { toFun := fun c M ↦ Matrix.of fun m n ↦ ∑ J, c J * U (.inl (M, J)) (m, n)
@@ -577,6 +613,85 @@ theorem exists_finrank_elementaryABlock [NeZero d] (hΘ : IsIrreducibleAction Θ
     · rintro ⟨c, rfl⟩
       exact ⟨c, fun M m n ↦ rfl⟩
   rw [hSL, LinearMap.finrank_range_of_inj hL, Module.finrank_fin_fun]
+
+end Compact
+
+section Finite
+
+/-- **Proposition `lem:WigEckClassA` for a finite group**, the case of
+`LGT.MPS.exists_elementaryABlock_iff_of_continuous` for the discrete topology. Source:
+arXiv:1708.00362v2, `def:ElementaryAblock` (line 1191) and `lem:WigEckClassA` (line 1200, proof
+at lines 2320–2336). -/
+theorem exists_elementaryABlock_iff [Finite G] (hΘ : IsIrreducibleAction Θ)
+    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ) :
+    ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
+      (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
+      (V : Matrix (Fin D₁ × Fin D₂) ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
+      (∀ J, IsIrreducibleAction (D J)) ∧ (∀ J, 0 < n J) ∧
+      (∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g) ∧
+      U * V = 1 ∧ V * U = 1 ∧
+      (∀ g, U * ((↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ (Y.X g : Matrix _ _ ℂ)) =
+        fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) ∧
+      ∀ A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ,
+        (∀ g i, ∑ i', Θ g i i' • A i' =
+          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
+        ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (.inl (M, J)) (m, n) := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  exact exists_elementaryABlock_iff_of_continuous hΘ X Y continuous_of_discreteTopology
+    continuous_of_discreteTopology
+
+/-- **Proposition `lem:WigEckClassA` for a finite group, as printed**, the case of
+`LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_continuous` for the discrete topology. Source:
+arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200); the representations of the source are
+unitary (lines 457–463). -/
+theorem exists_elementaryABlock_iff_of_unitary [Finite G] (hΘ : IsIrreducibleAction Θ)
+    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
+    (hXu : ∀ g, (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ) :
+    ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
+      (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
+      (V : Matrix (Fin D₁ × Fin D₂) ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
+      (∀ J, IsIrreducibleAction (D J)) ∧ (∀ J, 0 < n J) ∧
+      (∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g) ∧
+      U * V = 1 ∧ V * U = 1 ∧
+      (∀ g, U * ((X.X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ
+          (Y.X g : Matrix _ _ ℂ)) =
+        fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) ∧
+      ∀ A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ,
+        (∀ g i, ∑ i', Θ g i i' • A i' =
+          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
+        ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (.inl (M, J)) (m, n) := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  exact exists_elementaryABlock_iff_of_unitary_of_continuous hΘ X Y continuous_of_discreteTopology
+    continuous_of_discreteTopology hXu
+
+/-- **The multiplicity in Proposition `lem:WigEckClassA` for a finite group**, the case of
+`LGT.MPS.exists_finrank_elementaryABlock_of_continuous` for the discrete topology. Source:
+arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200). -/
+theorem exists_finrank_elementaryABlock [Finite G] [NeZero d] (hΘ : IsIrreducibleAction Θ)
+    (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ) :
+    ∃ (k₀ k₁ : ℕ) (n : Fin k₁ → ℕ) (D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ)
+      (U : Matrix ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ)
+      (V : Matrix (Fin D₁ × Fin D₂) ((Fin d × Fin k₀) ⊕ (Σ J, Fin (n J))) ℂ),
+      (∀ J, IsIrreducibleAction (D J)) ∧ (∀ J, 0 < n J) ∧
+      (∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g) ∧
+      U * V = 1 ∧ V * U = 1 ∧
+      (∀ g, U * ((↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ (Y.X g : Matrix _ _ ℂ)) =
+        fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) ∧
+      ∀ S : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ),
+        (∀ A, A ∈ S ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
+          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) →
+        Module.finrank ℂ S = k₀ := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  exact exists_finrank_elementaryABlock_of_continuous hΘ X Y continuous_of_discreteTopology
+    continuous_of_discreteTopology
+
+end Finite
 
 end MPS
 

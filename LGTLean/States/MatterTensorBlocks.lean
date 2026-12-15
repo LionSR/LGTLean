@@ -33,8 +33,9 @@ are used; the change of basis `U` need only be invertible, so "Clebsch–Gordan 
 be the entries of any decomposition of `X^∨ ⊗ Y` into blocks of this form. When `𝔍₀` is empty,
 that is, when `D^{J₀}` does not occur in `X^∨ ⊗ Y`, the block vanishes. The statements hold
 for every decomposition supplied. Its existence (complete reducibility of `X^∨ ⊗ Y`), which the
-source takes from the literature, is proved for finite groups in
-`LGTLean.States.CompleteReducibility`, which states the proposition without it.
+source takes from the literature, is proved for compact groups and continuous representations
+(finite groups with the discrete topology) in `LGTLean.States.CompleteReducibility`, which states
+the proposition without it.
 
 The first section mentions no gauge theory; like the Schur section of
 `LGTLean.States.GaugeTensorBlocks`, it belongs in QICLean next to `Matrix.IsIrreducibleAction`

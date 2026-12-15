@@ -58,7 +58,13 @@ lines 840--845):
 \item the linear independence of the $\lvert\psi^N_{B_j}\rangle$ replaces
   the uniqueness of the basis element in \texttt{def:BNT} (line 424); the
   source obtains it from that uniqueness by the cited
-  \texttt{prop:OrthogBNT} (line 1349), and this implication is not used;
+  \texttt{prop:OrthogBNT} (line 1349). The two are equivalent for a sector
+  decomposition with normal basis tensors
+  (\texttt{LGT.MPS.hasBNTSectorData\_iff\_isBNT} and
+  \texttt{LGT.MPS.isLeftCanonicalBNTPresentation\_iff} in
+  \texttt{LGTLean/States/BasisOfNormalTensors.lean}), so the presentation
+  is the source's canonical form II written in a basis of normal tensors with
+  all $V_{j,q}=\mathbb 1$;
 \item nonzero weights are the library's convention for canonical forms.
 \end{itemize}
 This is the remaining scope restriction. The other hypotheses are weaker
@@ -141,12 +147,16 @@ symmetry, although the corollary it is derived from is false as printed.
 
 \section{Elimination plan}
 
-Derive the eventual linear independence of the
-$\lvert\psi^N_{B_j}\rangle$ from the uniqueness in \texttt{def:BNT} (for
-normal tensors, pairwise inequivalence up to a phase and a gauge; TNLean
-proves the converse implication), and reduce a canonical
-form with gauges $V_{j,q}$ to the left-canonical presentation; the
-conclusion is covariant under both.
+The eventual linear independence of the $\lvert\psi^N_{B_j}\rangle$ is
+derived from the uniqueness in \texttt{def:BNT}, and conversely, in
+\texttt{LGTLean/States/BasisOfNormalTensors.lean}: for normal tensors a gauge
+and nonzero scalar relating two of them is a gauge and a phase, so the
+uniqueness makes distinct basis tensors inequivalent and TNLean's
+\texttt{MPSTensor.exists\_eventually\_linearIndependent\_of\_normalTensor\_blocks\_not\_gaugePhaseEquiv}
+applies (\texttt{LGT.MPS.IsBNT.exists\_eventually\_linearIndependent},
+\texttt{LGT.MPS.isBNT\_of\_eventually\_linearIndependent}). It remains to
+reduce a canonical form with gauges $V_{j,q}$ to the left-canonical
+presentation; the conclusion is covariant under them.
 
 \section{Lean declarations}
 
