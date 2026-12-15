@@ -102,7 +102,8 @@ as $|t|^3$.
 $[H_B,H_{GM}]$, which vanishes when the entries of the link operators commute,
 as for a group element basis. The link algebras of the formalization are
 arbitrary, and the commutator is bounded by the number of pairs of a bond and
-a plaquette sharing a link.
+a plaquette sharing a link. When the entries commute the commutator vanishes
+(Formal status, sharp local constants).
 
 \paragraph{Constants of the local bounds.} Bounding each commutator by twice
 the product of the norms of two local terms times the number of overlapping
@@ -180,10 +181,74 @@ source. The sharper constants of the source need the rewriting of the hopping
 terms by $\mathcal U_W$ and the exact commutators of number operators with
 fermion operators; neither is used.
 
-Open: the constant $\lambda_{GM}^2d_U$ of line 1120 and its cubic analogue in
-line 1171, which need the rewriting by $\mathcal U_W$; the constant of
-line 1136 for multi-component matter; the vanishing of $[H_B,H_{GM}]$ for link
-algebras whose entries commute; and the explicit cubic-lattice evaluation of
-the count against \texttt{secondordertrott}.
+\paragraph{Sharp local constants.} In
+\texttt{LGTLean/Reduction/Digital/TrotterSharp.lean} the local commutators are
+computed from the algebra of the terms rather than bounded by products of norms.
+\begin{itemize}
+\item \emph{Magnetic and gauge--matter terms.} If the entries of all link
+  variables commute (\texttt{LGT.GaugeSystem.LinkEntriesCommute}), as for
+  projections onto group elements in which the link variables are diagonal
+  (\texttt{linkEntriesCommute\_of\_isGroupElementBasis}), every Wilson loop
+  commutes with every hopping term and $[H_B,H_{GM,i}]=0$
+  (\texttt{KogutSusskind.commute\_magnetic\_gaugeMatter}). The first-order
+  bound loses the term $2\eta\beta\,\#(\text{bond},\text{plaquette})$ and the
+  second-order count loses the triples with a magnetic and a bond term
+  (\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_of\_linkEntriesCommute}).
+\item \emph{Mass terms of several components.} For mass operators $\mu_vN_v$
+  with $N_v=\sum_a\psi^\dagger_{v,a}\psi_{v,a}$ and fermions satisfying the
+  canonical anticommutation relations,
+  $[N_v,\psi^\dagger_xW\psi_y]=(\delta_{vx}-\delta_{vy})\psi^\dagger_xW\psi_y$, so
+  $[H_M,H_{GM,i}]$ is exactly the sum of the bonds of the class with couplings
+  multiplied by $\mu_x-\mu_y$, and $[[H_M,H_{GM}],H_M]$ minus the sum with
+  $(\mu_x-\mu_y)^2$ (\texttt{mass\_mul\_gaugeMatter\_sub\_eq},
+  \texttt{lie\_lie\_mass\_gaugeMatter\_mass}). For the staggered mass and a
+  unitary link these have norm $2M\lambda_{GM}d_U$ and $4M^2\lambda_{GM}d_U$ per
+  bond (\texttt{norm\_dressedBond\_le}), the constants of lines 1136 (per bond,
+  as corrected above) and 1166 for any number $d_U$ of components.
+\item \emph{Gauge--matter pairs.} For coefficients in a commutative algebra
+  commuting with the fermions, the commutator of two dressed hops is the
+  one-body commutator
+  $[\psi^\dagger_xW\psi_y,\psi^\dagger_{x'}W'\psi_{y'}]=\delta_{yx'}\psi^\dagger_xWW'\psi_{y'}
+  -\delta_{y'x}\psi^\dagger_{x'}W'W\psi_y$
+  (\texttt{lie\_dressedHop\_dressedHop}); two bonds meeting at one vertex $v$
+  have as commutator the tunnelling term from $y$ to $z$ through $v$ minus its
+  adjoint, as in lines 1104--1118 (\texttt{lie\_dressedBond\_dressedBond}). In a
+  C*-algebra, for $W^\dagger W=1$ the modes $\varphi_b=\sum_a\overline{W_{ab}}\psi_{y,a}$
+  satisfy the canonical anticommutation relations,
+  $\psi^\dagger_yW\psi_z=\sum_b\varphi_b^\dagger\psi_{z,b}$, and each
+  $\varphi_b^\dagger\psi_{z,b}\mp\mathrm{h.c.}$ has norm at most one since its
+  square is $\mp(n_\varphi+n_\psi-2n_\varphi n_\psi)$, a projection. Hence a
+  tunnelling term has norm at most $d_U$, a gauge--matter term at most
+  $\lambda_{GM}d_U$ (line 1122, so $\eta=\lambda_{GM}d_U$ and the bound of
+  line 1143 follows), and the commutator of two gauge--matter terms meeting at
+  a vertex at most $\lambda_{GM}^2d_U$ (\texttt{norm\_lie\_dressedBond\_le},
+  \texttt{norm\_lie\_gaugeMatterTerm\_le}), the constant of line 1120 for each
+  meeting pair. The change of modes replaces the conjugation by
+  $\mathcal U_W$ of the source (local fix); it needs the link entries to commute
+  with one another, with their adjoints and with the fermions, the link
+  variable to be unitary and $\psi_x^\dagger$ to be the adjoint of $\psi_x$,
+  all hypotheses.
+\item The first-order error with these local commutators is
+  \texttt{KogutSusskind.norm\_exp\_sub\_trotter\_fermionic\_le\_sharp}; with
+  uniform local bounds $\kappa$ for the mass commutator of a bond and $\zeta$
+  for a meeting pair it is at most
+  $\frac{t^2}{2N}\bigl(2\varepsilon\beta\,\#(\text{link},\text{plaquette})
+  +2\eta\varepsilon\,\#(\text{bond},\text{link})+\kappa\,\#\text{bonds}
+  +\zeta\,\#(\text{meeting pairs})\bigr)$
+  (\texttt{\_sharp\_of\_le}). With $\kappa=2M\lambda_{GM}d_U$,
+  $\zeta=\lambda_{GM}^2d_U$, $\eta=\lambda_{GM}d_U$ these are the local constants
+  of lines 1120, 1136 and 1143 that \texttt{firstordertrott} sums.
+\end{itemize}
+
+Open: the cubic constant $2\lambda_{GM}^3d_U$ of line 1171 and the nested
+commutators $[[H_E,H_{GM}],H_{GM}]$ (line 1160) and $[[H_M,H_{GM}],H_{GM}]$
+(line 1165), whose exact one-body form follows from
+\texttt{lie\_dressedHop\_dressedHop} but whose $d_U$ bound is not assembled;
+the second-order total with the sharp constants; the bridge from the bonds of a
+Kogut--Susskind Hamiltonian to dressed bonds (the hypotheses $\kappa,\zeta$ of
+\texttt{\_sharp\_of\_le} discharged on the model); a commutative coefficient
+algebra for the group-element realization; and the explicit cubic-lattice
+evaluation of the counts against \texttt{firstordertrott} and
+\texttt{secondordertrott}.
 
 \end{document}
