@@ -1,0 +1,91 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauging Matrix Product Operator Symmetries: the On-Site Case}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Garre-Rubio and Kull, \emph{Gauging quantum states with non-anomalous matrix
+product operator symmetries}, arXiv:2209.07355v2, file
+\texttt{GaugingMPOsymmetries.tex}. The paper gauges a finite group $G$ acting
+on a chain through injective matrix product operators $U_g=O_{T_g}$ that form
+a representation of $G$ on a subspace, with fusion tensors and a trivial
+$3$-cocycle (lines 450--679). For such a symmetry it constructs local
+operators $\hat u_g$ (\texttt{eq:locsym}), the gauging map
+$\mathcal G\psi=\mathcal P(\psi\otimes\bigotimes_i\ket v_{[i]_r})$ and
+proves, with diagrams:
+\begin{enumerate}
+  \item for a normal subgroup $N\trianglelefteq G$ and the partial gauging map
+    $\mathcal G_N$, the operators $\hat U_g$ of \texttt{eq:defUhat} satisfy
+    $\hat U_g\hat U_h=\hat U_{gh}$ (\texttt{eq:Uhatgrouprop}) and
+    $\hat U_g\mathcal G_N=\mathcal G_NU_g$ (\texttt{eq:UhatGNprop}),
+    lines 1015--1083, with proofs at lines 1919--2094;
+  \item for a symmetric matrix product state, $\mathcal G\ket{\psi_A}=
+    \ket{\psi_{\tilde AB}}$ with $\tilde A=A\otimes 1_G$ and the gauge-field
+    tensor \texttt{Btensor} (\texttt{eq:gaugedmps}, lines 1118--1231).
+\end{enumerate}
+For an on-site symmetry $U_g=\bigotimes_iu_g$ the matrix product operator
+tensor is $u_g\otimes\ket g\bra g$, the fusion tensors are trivial, $\ket v=\ket
+e$, and $\hat u_g=R_g\otimes u_g\otimes L_g$ (lines 1085--1116): the
+construction is that of Haegeman et al., arXiv:1407.1025. The background
+section states the normal-subgroup result in this case (lines 397--407).
+
+\section{Deviation}
+
+Both results are formalized for on-site symmetries only, for a finite group.
+\begin{itemize}
+  \item The normal-subgroup statements are proved on every finite lattice,
+    with the group-element links $\mathbb C[N]$ and
+    $\hat U_g=\bigotimes_vu_v(g)\otimes\bigotimes_e(\ket n\mapsto\ket{gng^{-1}})$.
+    This is the statement of lines 397--407, and the on-site case of lines
+    1015--1083.
+  \item The gauged matrix product state is proved on the ring of $N+1$ sites
+    with periodic boundary conditions. Without any symmetry of $A$,
+    $\mathcal G\ket{\psi_A}=\ket{\psi_{\tilde AB}}$ with
+    $\tilde A^s=\lvert G\rvert^{-1}\sum_g(u_g\cdot A)^s\otimes\ket g\bra g$ and
+    $B^\tau=1\otimes\sum_{xy^{-1}=\tau}\ket x\bra y$. If
+    $u_g\cdot A=V_gAV_g^{-1}$ with invertible $V_g$ (\texttt{eq:onsym}), then
+    $\mathcal G\ket{\psi_A}=\ket{\psi_{(A\otimes1)B'}}$ with
+    $B'^\tau=\lvert G\rvert^{-1}\sum_{gh^{-1}=\tau}V_g^{-1}V_h\otimes\ket g\bra h$.
+    The source's tensor \texttt{Btensor} is written with the action tensors
+    of the operators $T_{gh^{-1}}$ and the symbols $L_{gh^{-1},h}$; for an
+    on-site symmetry these are built from the matrices $V$, and the
+    formalized $B'$ uses $V_g^{-1}V_h$ directly. Neither injectivity of $A$
+    nor the group law of $V$ is used.
+\end{itemize}
+The hypotheses of the formalized statements are those of the on-site case
+of the source or weaker; the restriction is to the class of symmetries.
+
+\section{Elimination}
+
+The general case needs matrix product operator symmetries with fusion
+tensors $W_{g,h}$, the vector $\ket v$ of \texttt{eq:vectore}, the matrices
+$Z_g$ of \texttt{eq:Zmatrix}, and the local operators $\hat u_g$ of
+\texttt{eq:locsym} on the edge spaces $\bigoplus_g\mathbb C^{\chi_g}$. Their
+group law and the commutation of neighbouring $\hat u_g$ (lines 709--842) are
+the first step; the gauging map, $\mathcal G U_g=\mathcal G$ (lines
+883--988), the normal-subgroup relations and the gauged matrix product state
+follow the on-site proofs with these operators.
+
+\section{Formal status}
+
+\texttt{LGTLean/Realization/GroupElementNormalSubgroup.lean}:
+\texttt{LGT.GroupElement.residualAction\_mul} (\texttt{eq:Uhatgrouprop}),
+\texttt{LGT.GroupElement.residualAction\_gaugingMap} (\texttt{eq:UhatGNprop}),
+\texttt{LGT.GroupElement.residualAction\_gauge\_gaugingMap} (the display after
+\texttt{eq:UhatGNprop}). \texttt{LGTLean/States/GaugedMPS.lean}:
+\texttt{LGT.MPS.gaugingMap\_mpv} and
+\texttt{LGT.MPS.gaugingMap\_mpv\_of\_intertwine} (\texttt{eq:gaugedmps}).
+
+\end{document}
