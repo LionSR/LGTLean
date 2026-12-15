@@ -32,8 +32,9 @@ term `P V R V R V P` having dropped out. The energy-dependent term `-z A φ` is 
 `-A B φ` with the second-order bound `z φ = B φ + O(v³ / Δ²)` of `LGT.Feshbach`, and the dressing
 `φ' = (1 + ½ A) φ` symmetrizes `B + C - A B` into `H_eff` up to `O(v⁶ / Δ⁵)`.
 
-When all odd orders vanish (a parity), the error is `O(v⁶ / Δ⁵)` by one more term of the series;
-that refinement is not stated.
+The converse direction, with multiplicities, and the error `O(v⁶ / Δ⁵)` when the words of order
+five vanish, are in `LGT.Feshbach` (`Reduction/FeshbachFourthConverse.lean`), by a min–max
+argument.
 
 This file states no gauge theory, and belongs in QICLean (`QICLean/Spectral/Perturbation/`). It
 is stated here while its interface is settled against its one application, the loop method of
