@@ -27,10 +27,6 @@ shifts the fluxes by `u` times its flow, and the Kogut–Susskind Hamiltonian of
 (`LGT.GaugeSystem.KogutSusskind.interaction`) is the diagonal electric energy plus the shifts of
 its plaquettes (`LGT.PureFlux.hamiltonian_eq`).
 
-The lemmas `LGT.Lattice.Path.flow_append` and `LGT.Lattice.Path.flow_reverse` mention no gauge
-theory beyond the lattice; they belong next to `LGT.Lattice.Path.flow` in `LGTLean.Gauge.Lattice`
-and move there with the next change to that file.
-
 Source: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390) and `electricp`
 (lines 403–406), with no matter; for compact QED, Zohar, Cirac and Reznik, arXiv:1503.02312v2,
 `eq:abKS` (line 726).
@@ -59,29 +55,6 @@ open ManyBody
 noncomputable section
 
 namespace LGT
-
-namespace Lattice.Path
-
-variable {V E : Type*} {Λ : Lattice V E} [DecidableEq E]
-
-/-- The flow of a concatenation is the sum of the flows. -/
-theorem flow_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).flow = p.flow + q.flow
-  | _, _, _, .nil _, q => by simp [append, flow]
-  | _, _, _, .forward e p, q => by
-    simp only [append, flow, flow_append p q, add_assoc]
-  | _, _, _, .backward e p, q => by
-    simp only [append, flow, flow_append p q, add_assoc]
-
-/-- **The flow of the reversed path is the opposite flow.** -/
-theorem flow_reverse : ∀ {x y : V} (p : Λ.Path x y), p.reverse.flow = -p.flow
-  | _, _, .nil _ => by simp [flow]
-  | _, _, .forward e p => by
-    simp only [reverse, flow_append, flow_reverse p, flow, add_zero, neg_add_rev]
-  | _, _, .backward e p => by
-    simp only [reverse, flow_append, flow_reverse p, flow, add_zero, neg_add_rev, neg_neg]
-
-end Lattice.Path
 
 namespace PureFlux
 
