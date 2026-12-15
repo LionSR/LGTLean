@@ -815,6 +815,20 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `Examples/Z2GaugeHiggs.lean`: the `ℤ₂` gauge–Higgs model of 1407.1025 on any finite graph;
   the CNOT circuit turns the Gauss law into `σ^x_v = 1`, the gauged product state is
   `|+⟩^{⊗V} ⊗ Ψ_TC`, and the filtered states go to the filtered toric code
+- [x] `Rep/GaussProjector.lean`: the local Gauss projectors `P_v` of a finite gauge group on any
+  gauge system are commuting idempotents; their product is `|G|^{-|V|} Σ_k Θ_k`, the projection
+  onto the gauge-invariant subspace, and `ψ` is gauge invariant iff `P_v ψ = ψ` at every vertex
+  (1407.1025 lines 105–109; `LGT.GaugeSystem.isProj_gaugeProjector`,
+  `mem_physical_iff_forall_gaussProjector`)
+- [x] `Realization/GroupElementGauging.lean`: the gauging map of 1407.1025 for a finite group on
+  any finite lattice with arbitrary matter: the explicit form `eq:gauging`, `G U(g) = G`,
+  `G O = 𝒢[O] G` for symmetric on-site terms and for hopping terms with the Wilson line (minimal
+  coupling, lines 237–241), and on connected lattices `J†G = |G|^{1-|V|} Π_triv`, its kernel and
+  injectivity on symmetric states (`LGT.GroupElement.gaugingMap_globalAction`,
+  `gaugingMap_matterHopping`, `ungauge_gaugingMap`, `injOn_gaugingMap`; local fix
+  `docs/paper-gaps/hvscv15_gauging_normalization.tex`)
+- [ ] the twirl `𝒢_Γ[O]` of 1407.1025 (lines 118–137) and its partial-trace inverse; restate
+  `Examples/Z2GaugeHiggs.lean` on the generic gauging map
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
   the three examples of 1708.00362
 - [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from

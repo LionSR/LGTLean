@@ -171,6 +171,7 @@ import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
+import LGTLean.Realization.GroupElementGauging
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.GroupElementWilson
@@ -260,6 +261,7 @@ import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion

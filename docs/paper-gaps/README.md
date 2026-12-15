@@ -52,6 +52,11 @@ Notes:
   of gauge-invariant projected entangled pair states (arXiv:1511.08426,
   arXiv:2410.18947) is formalized with finite virtual, matter and link
   alphabets, that is for finite groups or truncations of compact ones.
+- `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
+  `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
+  `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected
+  lattice: `ℤ₂` on two isolated vertices has a globally invariant product of
+  two odd states that the gauging map annihilates. Formalized for finite groups.
 - `bgmpzc24_regular_demonstration.tex` (local correction, resolved): in the
   demonstration of arXiv:2410.18947 (line 518) the vertex representation
   carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
