@@ -160,10 +160,11 @@ Notes:
   bonds share a vertex; the model is stated for a finite group, a character
   and the even torus with `L > 2`; the counts are evaluated on every lattice
   whose bond classes are perfect matchings, and the model's bounds are stated
-  in closed form on the even torus: against `secondordertrott` the
-  coefficients of `βε²`, `ελ²`, `ε²λ`, `Mλ²`, `M²λ` agree, those of `β²ε`
-  (40 against 16 at `d = 2`) and `λ³` (21/2 against 17/2) are larger because
-  the count includes triples whose nested commutators vanish, and the omitted
+  in closed form on the even torus. Counting all meeting triples gives the
+  coefficients 40 of `β²ε` and 21/2 of `λ³` at `d = 2`; leaving out the
+  triples whose nested commutators vanish (`[[B_p, E_e], B_p']` with `e ∉ p'`,
+  by the Jacobi identity, and third bonds avoiding the far end points of two
+  bonds) gives the source's `16(d - 1)²` and `(2d - 1)((4d - 1)/3 + 1/2)`, so
+  every coefficient of `secondordertrott` is reproduced and the omitted
   triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
-  `max|f| = 2`. The general-`d` formulas and the sharp counts of the two
-  excesses are open.
+  `max|f| = 2`. The general-`d` closed forms are evaluated only at `d = 2`.

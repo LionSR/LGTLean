@@ -757,8 +757,16 @@ Stage 9:
   five coefficients agree, those of `β²ε` and `λ³` count triples whose nested commutators vanish
   (Jacobi; star triples), and `βελ`, `εMλ` are the omitted triples; the general-`d` formulas are
   in the note, not formalized
-- [ ] the sharp counts of `β²ε` and `λ³` (triples with vanishing nested commutators), and the
-  general-`d` evaluation
+- [x] the sharp counts of `β²ε` and `λ³` (`Reduction/Digital/TrotterVanishing.lean`): weight
+  zero on the triples whose nested commutators vanish (`IsVanishingTriple`): `[[B_p, E_e], B_p']`
+  for `e ∉ p'` (Wilson loops commute, Jacobi) and three bonds whose third bond avoids the far
+  end points (`lie_lie_unitaryBondTerm_eq_zero`); the second-order error with these weights
+  (`norm_exp_sub_symmetricTrotter_fermionic_le_vanishingNested`), its count on a regular
+  lattice with `ρ` plaquette terms per link (`nestedCommutatorSum_vanishingNestedWeight_eq`),
+  and the model on the even torus (`Models/FiniteGroupFermion/TrotterClosedFormSharp.lean`):
+  `|t|³ 𝒩_links/(6N²) (32βε² + 16β²ε + 8βελ + 14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (17/2)λ³)`,
+  every coefficient of `secondordertrott` plus the two omitted triples
+- [ ] the general-`d` evaluation (the periodic hypercubic lattice for `d > 2`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
