@@ -520,9 +520,9 @@ count is then at most
   +2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)
   +2\#E\,(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U ,
 \end{multline}
-and the first-order count of meeting pairs is at most $\#E\,(q-1)$
-(\texttt{KogutSusskind.sum\_card\_meet\_lt\_le}). On a lattice of perfect matchings
-$\#V q=2\#E$ and the bound is the closed form of the previous paragraphs.
+and the first-order count of meeting pairs is at most $\#E\,(q-1)$, which holds for classes
+of any sizes (\texttt{KogutSusskind.sum\_card\_meet\_lt\_le}, below). On a lattice of perfect
+matchings $\#V q=2\#E$ and the bound is the closed form of the previous paragraphs.
 
 The open hypercubic lattice $\{0,\dots,L-1\}^d$ of line 587
 (\texttt{LGTLean/Gauge/Lattices/HypercubicOpen.lean}) has
@@ -536,11 +536,8 @@ links when $d\ge2$ or $L$ is odd (\texttt{LGT.two\_mul\_card\_hypercubicOpenLink
 a reflection in a second direction or in the direction itself exchanging the parities). With
 $q=2d$ and $\rho=4(d-1)$ every term of the bound is the term of the periodic bracket times
 $\mathcal N_{\mathrm{links}}$, the plaquette terms with $\#P\le(d-1)\mathcal N_{\mathrm{links}}$.
-In \texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubicOpen.lean},
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubicOpen} and
-\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen} state, for the
-staggered-fermion model on the open lattice with $d\ge2$ or $L$ odd, $d_U=1$ and
-$\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$, the first-order bound
+For the staggered-fermion model on the open lattice with $d\ge2$ or $L$ odd, $d_U=1$ and
+$\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$, this gives the first-order bound
 $\frac{t^2\mathcal N_{\mathrm{links}}}{N}\bigl(4(d-1)\varepsilon\beta+\lambda\varepsilon
 +M\lambda+\frac{2d-1}{2}\lambda^2\bigr)$ and the second-order bound displayed above for the
 torus: the printed bounds on the source's own lattice, with the corrected first-order constant
@@ -566,9 +563,9 @@ so for $q\le2$ the $\lambda^3$ count is at most $3\#E\,(q-1)$, which is
 $2\#E\,(q-1)\bigl(\frac{2q-1}3+\frac12\bigr)$ at $q=2$
 (\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_le\_of\_le\_two}). On the
 chain there are $L-2$ meeting pairs and at most $3(L-2)$ weighted triples. In
-\texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubicOpenUnrestricted.lean},
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubicOpen\_unrestricted} and
-\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen\_unrestricted} state the two bounds
+\texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubicOpen.lean},
+\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubicOpen} and
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen} state the two bounds
 above for every $d$ and $L$, with the classes in any order: the source's $\mathcal
 N_{\mathrm{links}}=d(L-1)L^{d-1}$ with no condition on $L$ and no condition on the order. At
 $d=1$ there are no plaquettes and the brackets are $\varepsilon\lambda+M\lambda+\lambda^2/2$ and

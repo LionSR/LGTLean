@@ -182,9 +182,7 @@ Notes:
   `secondordertrott` plus the two omitted triples; the source's
   `𝒩_links = d(L - 1)L^{d-1}` (line 587) counts the links of open boundary
   conditions. On that open lattice both bounds hold with
-  `𝒩_links = d(L - 1)L^{d-1}` for `d ≥ 2` or `L` odd
-  (`TrotterHypercubicOpen.lean`); `d = 1` with `L` even, where the two classes
-  differ in size, is closed by counting the meeting pairs as pairs: both bounds
-  hold for every `d` and `L`, in any order of the classes
-  (`TrotterHypercubicOpenUnrestricted.lean`). The count of all meeting triples (`μ = 16d - 22`) is
-  evaluated only at `d = 2`.
+  `𝒩_links = d(L - 1)L^{d-1}` for every `d` and `L`, in any order of the classes
+  (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
+  classes differ in size, the meeting pairs are counted as pairs. The count of
+  all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
