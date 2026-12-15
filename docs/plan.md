@@ -781,7 +781,19 @@ Stage 9:
   and the model on the even torus (`Models/FiniteGroupFermion/TrotterClosedFormSharp.lean`):
   `|t|³ 𝒩_links/(6N²) (32βε² + 16β²ε + 8βελ + 14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (17/2)λ³)`,
   every coefficient of `secondordertrott` plus the two omitted triples
-- [ ] the general-`d` evaluation (the periodic hypercubic lattice for `d > 2`)
+- [x] the general-`d` evaluation (`Gauge/Lattices/HypercubicTorus.lean`,
+  `Models/FiniteGroupFermion/Hypercubic.lean`, `TrotterHypercubic.lean`): the periodic
+  hypercubic lattice `(ℤ_L)^d` with both orientations of every plaquette, the staggered
+  model of a finite group on it, the `2d` classes of line 401 as perfect matchings
+  (`isMatchingSplitting_hypercubicModel`), `ρ = 4(d - 1)`, `𝒩_links = d L^d`; first order
+  `t² 𝒩_links/N (4(d-1)εβ + λε + Mλ + (2d-1)/2 λ²)` (`norm_exp_sub_trotter_le_hypercubic`),
+  second order `|t|³ 𝒩_links/(6N²) ((d-1)(32βε² + 8βελ + 16(d-1)β²ε) + 2εMλ + 2(4d-1)ελ²
+  + ε²λ + 4dMλ² + M²λ + (2d-1)((4d-1)/3 + 1/2)λ³)`
+  (`norm_exp_sub_symmetricTrotter_le_hypercubic`): `secondordertrott` plus the two omitted
+  triples; at `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`; the source's
+  `𝒩_links = d(L-1)L^{d-1}` (line 587) is the open-boundary count
+- [ ] `Lattice.Path.links_cast` (now in `Gauge/Lattices/HypercubicTorus.lean`) into
+  `Gauge/Lattice.lean`
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

@@ -49,6 +49,7 @@ import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
@@ -77,9 +78,11 @@ import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
+import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedFormSharp
+import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea

@@ -169,4 +169,10 @@ Notes:
   bonds) gives the source's `16(d - 1)²` and `(2d - 1)((4d - 1)/3 + 1/2)`, so
   every coefficient of `secondordertrott` is reproduced and the omitted
   triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
-  `max|f| = 2`. The general-`d` closed forms are evaluated only at `d = 2`.
+  `max|f| = 2`. On the periodic hypercubic lattice `(ℤ_L)^d` (`L > 2` even,
+  `𝒩_links = d L^d`) the model's first- and second-order bounds are stated in
+  closed form for every `d`, the sharp second-order one reproducing
+  `secondordertrott` plus the two omitted triples; the source's
+  `𝒩_links = d(L - 1)L^{d-1}` (line 587) counts the links of open boundary
+  conditions. The count of all meeting triples (`μ = 16d - 22`) is evaluated
+  only at `d = 2`.
