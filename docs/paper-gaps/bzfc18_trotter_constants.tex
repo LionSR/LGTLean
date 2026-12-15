@@ -490,14 +490,71 @@ lattice with open boundary conditions; on the periodic lattice, the one for whic
 the appendix hold at every link and vertex, $\mathcal N_{\mathrm{links}}=dL^d$. With open
 boundary conditions the lattice has $L^d>\mathcal N_{\mathrm{links}}/d$ vertices and
 $d(d-1)(L-1)^2L^{d-2}<(d-1)\mathcal N_{\mathrm{links}}$ plaquette terms, and links near the
-boundary lie in fewer plaquettes and meet fewer bonds; the closed forms in terms of
-$\mathcal N_{\mathrm{links}}$ are those of the periodic lattice, and the open lattice is not
-formalized.
+boundary lie in fewer plaquettes and meet fewer bonds. The bound in terms of
+$\mathcal N_{\mathrm{links}}$ nevertheless holds on the open lattice, as an inequality
+(next paragraph).
 The constants $16(d-1)^2$ and $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$ of the source are thus
 the counts of the triples of the two families that are not shown to vanish; the source's
 constants are correct, and the bound differs from the printed one only by the two omitted
 triples (local fix). Whether the remaining triples can vanish for particular groups is not
 examined.
+
+\paragraph{The open hypercubic lattice.} In
+\texttt{LGTLean/Reduction/Digital/TrotterBoundary.lean} the counts are bounded on every lattice
+whose plaquettes have four links, whose links lie in at most $\rho$ plaquette terms, whose bonds
+are the links, and whose $q$ classes are matchings: every vertex is an end point of at most one
+bond of each class (\texttt{LGT.IsMatchingSplittingLE}), with the other fields of
+\texttt{IsMatchingSplitting}. The vertex terms are counted per pair of a vertex and a bond at
+it, and $\sum_v\#\{l\ni v\}=2\#E$ on every lattice, so the mass triples contribute at most
+$2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)$ with no excess at the boundary. The $\lambda^3$
+triples and the first-order meeting pairs are counted per bond: a bond with $n$ later classes
+contributes at most $2n(2n+1)\lambda^3d_U$ and meets at most $2n$ bonds of later classes. If
+the $q$ classes have $\#E/q$ bonds each, the sums over the bonds are
+$\#E\,(q-1)\bigl(\frac{2(2q-1)}{3}+1\bigr)\lambda^3d_U$ and $\#E\,(q-1)$. The second-order
+count is then at most
+(\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_le})
+\begin{multline}
+  \#P\,(64\beta\varepsilon^2+16\beta\varepsilon\lambda d_U+8\rho\beta^2\varepsilon)
+  +\#E\,(4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2
+  +2\varepsilon^2\lambda d_U)\\
+  +2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)
+  +2\#E\,(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U ,
+\end{multline}
+and the first-order count of meeting pairs is at most $\#E\,(q-1)$
+(\texttt{KogutSusskind.sum\_card\_meet\_lt\_le}). On a lattice of perfect matchings
+$\#V q=2\#E$ and the bound is the closed form of the previous paragraphs.
+
+The open hypercubic lattice $\{0,\dots,L-1\}^d$ of line 587
+(\texttt{LGTLean/Gauge/Lattices/HypercubicOpen.lean}) has
+$\#E=\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$ links
+(\texttt{LGT.card\_hypercubicOpenLink}), every link lies in at most $4(d-1)$ plaquette terms
+(\texttt{LGT.card\_filter\_mem\_links\_hypercubicOpenPlaquette\_le}), hence
+$\#P\le(d-1)\mathcal N_{\mathrm{links}}$, and the $2d$ classes of line 401 are matchings for
+every $L$: a link is determined by its end points and the parity $\sum_ix_i \bmod 2$ colours
+the lattice, with no condition on $L$. A class has $(L-1)L^{d-1}/2=\mathcal N_{\mathrm{links}}/(2d)$
+links when $d\ge2$ or $L$ is odd (\texttt{LGT.two\_mul\_card\_hypercubicOpenLink\_dir\_parity},
+a reflection in a second direction or in the direction itself exchanging the parities). With
+$q=2d$ and $\rho=4(d-1)$ every term of the bound is the term of the periodic bracket times
+$\mathcal N_{\mathrm{links}}$, the plaquette terms with $\#P\le(d-1)\mathcal N_{\mathrm{links}}$.
+In \texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubicOpen.lean},
+\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubicOpen} and
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen} state, for the
+staggered-fermion model on the open lattice with $d\ge2$ or $L$ odd, $d_U=1$ and
+$\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$, the first-order bound
+$\frac{t^2\mathcal N_{\mathrm{links}}}{N}\bigl(4(d-1)\varepsilon\beta+\lambda\varepsilon
++M\lambda+\frac{2d-1}{2}\lambda^2\bigr)$ and the second-order bound displayed above for the
+torus: the printed bounds on the source's own lattice, with the corrected first-order constant
+and the two omitted triples. Since $\#P<(d-1)\mathcal N_{\mathrm{links}}$, the plaquette part
+of the second-order bound is not sharp on the open lattice.
+
+For $d=1$ and $L$ even the two classes have $L/2$ and $L/2-1$ links, and the per-bond count
+exceeds the per-link form. With the class of $L/2$ links first, the $\lambda^3$ count is
+$\sum_l2n_l(2n_l+1)=6\cdot\frac L2=3L$ against $3\mathcal N_{\mathrm{links}}=3(L-1)$, and the
+first-order meeting pairs number at most $L$ against $\mathcal N_{\mathrm{links}}=L-1$; with the
+other class first the counts are $3L-6$ and $L-2$, below the per-link form. The formal
+statements carry the hypothesis $d\ge2$ or $L$ odd. For $d=1$ and $L$ even the per-bond count
+gives the bound with $L$ in place of $\mathcal N_{\mathrm{links}}$ in the $\lambda^3$ term and
+the first-order $\lambda^2$ term; this is not formalized.
 
 \paragraph{The cubic-lattice bounds of lines 616--629.} With $d=3$, $d_U=1$ and
 $\mathcal N_{\mathrm{links}}=3(L-1)L^2$, the printed $\mathbb Z_N$ bounds are the
@@ -508,7 +565,7 @@ second-order line is consistent with \texttt{secondordertrott} and so carries
 the two omitted triples and the source's sharp constants.
 
 Open: the count of meeting terms (with $\mu=16d-22$) for $d>2$; the open-boundary lattice
-of line 587; and the coefficient algebra of the representation
-basis of a compact group, whose link entries do not commute.
+of line 587 for $d=1$ and $L$ even, where the two classes differ in size; and the coefficient
+algebra of the representation basis of a compact group, whose link entries do not commute.
 
 \end{document}
