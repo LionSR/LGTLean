@@ -50,7 +50,9 @@ import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.CycleDecomposition
 import LGTLean.Gauge.DiracSea
+import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FlowDecomposition
@@ -101,6 +103,7 @@ import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
+import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
