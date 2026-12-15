@@ -81,10 +81,23 @@ $\mu_{j,q}e^{i\varphi_{j,q}}$
 transformation law is covariant under it: the theorem holds with
 $X(g)=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_j(g)V_{j,q}$, a projective
 representation with the multiplier of $\mathcal R$. Each $X_j(g)$ is unitary
-when $\mathcal R(g)$ is; that $X(g)$ itself is unitary would need the copies
-$B_{j,q}$ in canonical form II, which forces $V_{j,q}$ to be proportional to a
-unitary, and is not formalized. This is a statement beyond the source's, whose
-theorem has all $V_{j,q}=\mathbb 1$.
+when $\mathcal R(g)$ is. With the copies $B_{j,q}$ in canonical form II as
+well, $\sum_iB_{j,q}^{i\dagger}B_{j,q}^i=\mathbb 1$, as \texttt{def:CFII}
+(lines 404--406) requires of every normal tensor of the expansion, $X(g)$
+itself is unitary: each block $V_{j,q}^{-1}X_j(g)V_{j,q}$ is the virtual
+action of the left-canonical copy $B_{j,q}$ under the unitary
+$\mathcal R(g)$. Moreover $(V_{j,q}^{-1})^\dagger V_{j,q}^{-1}$ is then a
+fixed point of the unital irreducible map
+$M\mapsto\sum_iB_j^{i\dagger}MB_j^i$, hence scalar, so
+$V_{j,q}^\dagger V_{j,q}=c_{j,q}\mathbb 1$ with $c_{j,q}>0$ and the gauges can
+be chosen unitary
+(\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_unitary\_of\_gauge\_invariant}
+and \texttt{exists\_unitary\_gauge\_phase} in
+\texttt{LGTLean/States/BNTExpansionUnitary.lean}). Without canonical form II
+of the copies, $X(g)$ need not be unitary: one block and one copy
+$B_{1,1}=V^{-1}B_1V$ with $V$ not proportional to a unitary give
+$X=V^{-1}X_1V$, not unitary when $X_1$ is not scalar. The source's theorem has
+all $V_{j,q}=\mathbb 1$; the gauged statements go beyond it.
 
 The other hypotheses are weaker than the source's: invariance is required
 with $\mathcal R$ on the first site and $\mathcal L$ on the second only, for
