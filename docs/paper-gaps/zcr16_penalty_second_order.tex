@@ -105,10 +105,50 @@ proposal (the scattering terms) is not part of the Hamiltonian, and the
 canonical transformation \texttt{eq:cantrans} to the ``right signs'' of compact
 QED is a relabelling that is not formalized.
 
-The same applies to the loop method (lines 2367--2379): the parity argument
-that the perturbative series of the ancilla hopping contains only even orders
-is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for a product with an odd
-number of hops; that the fourth order is the plaquette interaction is not.
+The loop method (lines 2367--2379) is treated in the same way, at fourth
+order. The parity argument that the perturbative series of the ancilla hopping
+contains only even orders is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for
+a product with an odd number of hops. The fourth order is formalized in one
+direction: with $R$ the reduced resolvent ($Rx\in K^\perp$,
+$H_0Rx=x-Px$), $\lVert V\rVert\le v$, $4v\le\Delta$, $PVP=0$ and
+$PVRVRVP=0$, every eigenvalue $e$ of $H_0+V$ with $2|e|\le\Delta$ lies
+within $32v^5/\Delta^4$ of an eigenvalue on $K$ of
+\[
+H_{\mathrm{eff}}=-PVRVP-PVRVRVRVP
++\tfrac12\bigl(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP\bigr),
+\]
+the fourth-order Schrieffer--Wolff effective Hamiltonian with vanishing first
+and third orders (Bravyi, DiVincenzo and Loss). The proof compares the
+component of an eigenvector along $K^\perp$ with the Neumann series of
+$(H_0+QVQ-z)^{-1}$ truncated after three terms, replaces the energy-dependent
+term $-zPVR^2VP$ by $PVR^2VP\cdot PVRVP$ with the second-order bound, and
+shows that the dressed vector $(1+\tfrac12PVR^2VP)P\psi$ is an approximate
+eigenvector of $H_{\mathrm{eff}}$. When all odd orders vanish, one more term
+of the series would give an error $O(v^6/\Delta^5)$; this refinement, the
+converse direction and the multiplicities are not stated.
+
+The bound is instantiated for one ancilla on one plaquette, given by its
+hypotheses: orthogonal projections $p_x$ onto the ancilla at the vertex
+$x\in\mathbb Z_4$, summing to $1$, and a unitary hop $S$ with
+$Sp_x=p_{x+1}S$ ($S=\sum_x|x+1\rangle\langle x|\otimes U_{x,x+1}$ on
+$\mathbb C^4\otimes\mathcal H_{\mathrm{links}}$), with $H_0=\Delta(1-p_0)$
+and $V=\varepsilon(S+S^{-1})$. The parity $p_0-p_1+p_2-p_3$ gives $PVP=0$ and
+$PVRVRVP=0$; the second order is the constant $-2\varepsilon^2/\Delta$, and
+on $K=\operatorname{ran}p_0$
+\[
+H_{\mathrm{eff}}=-\frac{2\varepsilon^2}{\Delta}+\frac{2\varepsilon^4}{\Delta^3}
+-\frac{\varepsilon^4}{\Delta^3}\bigl(U_\square+U_\square^\dagger\bigr),
+\qquad U_\square=S^4|_K ,
+\]
+the plaquette interaction with the coefficient $-\varepsilon^4/\Delta^3$. For
+$\varepsilon\ne0$ and $8|\varepsilon|\le\Delta$, every eigenvalue $e$ of $H$
+with $2|e|\le\Delta$ is within $1024|\varepsilon|^5/\Delta^4$ of
+$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$
+for an eigenvalue $\nu$ of $U_\square+U_\square^\dagger$ on $K$, and within
+$64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The source prints no
+coefficient; the coefficient and the constant are those of this model. The
+ancillas of the source are fermions of two species on the special vertices of
+a whole lattice; several ancillas and several plaquettes are not treated.
 
 \section{Formal status}
 
@@ -119,6 +159,15 @@ number of hops; that the fourth order is the plaquette interaction is not.
 space; \texttt{LGT.PenaltyPlaquette} instantiates them for bosons on the links
 of any lattice with the sum Gauss law. \texttt{LGT.ParityOrders} and
 \texttt{LGT.LoopMethod} give the vanishing of the odd orders.
+\texttt{LGT.Feshbach.norm\_fourthOrder\_sub\_smul\_le} and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_fourthOrderOn} give the
+fourth-order bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and reduced resolvent $R$, under $PVP=0$ and $PVRVRVP=0$.
+\texttt{LGT.LoopMethodBound.Plaquette.fourthOrderOn\_eq} identifies the
+fourth-order term of one ancilla on one plaquette with the plaquette operator,
+and \texttt{LGT.LoopMethodBound.Plaquette.exists\_hasEigenvalue\_plaquette}
+and \texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_secondOrder\_le} give the
+bounds.
 
 \texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
 \texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
@@ -166,5 +215,13 @@ the size of the lattice needs local, rather than global, norm estimates of the
 hops. The canonical transformation \texttt{eq:cantrans} is a relabelling of the
 links of a bipartite lattice that matches the atomic plaquette
 $U_1U_2^\dagger U_3U_4^\dagger$ with the library's plaquette.
+
+For the loop method, the converse of the fourth-order bound (every eigenvalue
+of $H_{\mathrm{eff}}$ close to one of $H$, with multiplicities) needs a
+variational argument with the trial vectors
+$(1-RV+RVRV)(1-\tfrac12PVR^2VP)\varphi$; the error $O(v^6/\Delta^5)$ needs
+one more term of the Neumann series and the vanishing of the fifth order; a
+lattice with several plaquettes needs the fourth-order term of several
+ancillas, a sum of plaquette operators and of terms of neighbouring ancillas.
 
 \end{document}
