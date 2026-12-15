@@ -97,8 +97,11 @@ $\overline{X^a}$ is read as the contragredient, as above.
 \section{Proposition \texttt{prop:BstructGeneral}: canonical form}
 
 For a canonical form $B=\bigoplus_j\bigoplus_q\mu_{j,q}B_j$ in TNLean's
-left-canonical presentation (the scope restriction of
-\texttt{kmzc17\_gauge\_symmetry\_normal.tex}), items 1--3 are formalized for
+left-canonical presentation (the source's \texttt{eq:BsBlockStructure}, see
+\texttt{kmzc17\_gauge\_symmetry\_normal.tex}), and for the general expansion
+\texttt{eq:BNTexpansion} with copies $e^{i\varphi_{j,q}}V_{j,q}^{-1}B_jV_{j,q}$
+of left-canonical basis tensors, reduced to the former in
+\texttt{LGTLean/States/BNTExpansion.lean}, items 1--3 are formalized for
 every block $B_j$ with the local symmetry of \texttt{def:BBSymm} as
 hypothesis instead of the transformation law. The decomposition
 $X_j(g)=T^{-1}\bigl(\bigoplus_aX_j^a(g)\bigr)T$ of \texttt{rem:Xfreedom} is a
@@ -300,8 +303,9 @@ $\sum_{v'}O_{vv'}B_j^{v'}=B_j^v$, and hence $O$ fixes $\psi^N_{B_j}$ for every
 $N$. It is stated for an arbitrary physical alphabet, so for the chain of
 matter and gauge sites with letters $A_\chi^iB_\chi^j$; normality of
 $B_\chi A_\chi$ is not used. The canonical form is TNLean's left-canonical
-presentation, the scope restriction of
-\texttt{kmzc17\_gauge\_symmetry\_normal.tex}.
+presentation, or the general expansion \texttt{eq:BNTexpansion} in a basis of
+normal tensors in any gauge, reduced to it in
+\texttt{LGTLean/States/BNTExpansion.lean}.
 
 Proposition \texttt{prop:RedToNormal} (line 1161, proof at lines 2229--2269)
 is formalized, with the two local fixes below. The first step reduces $(A,B)$
@@ -390,11 +394,11 @@ source uses.
 
 \section{Elimination plan}
 
-Proposition \texttt{prop:BstructGeneral} for a canonical form is formalized
-up to the presentation restriction of
-\texttt{kmzc17\_gauge\_symmetry\_normal.tex}, whose elimination removes the
-restriction here as well; the same holds for Proposition
-\texttt{prop:EveryNormCompInv}. Proposition \texttt{prop:HBsturct} is
+Proposition \texttt{prop:BstructGeneral} for a canonical form and
+Proposition \texttt{prop:EveryNormCompInv} are formalized for the canonical
+form of the source, \texttt{eq:BNTexpansion} with gauges $V_{j,q}$, by the
+reduction to the left-canonical presentation; no restriction remains on
+them. Proposition \texttt{prop:HBsturct} is
 formalized on $\mathcal H$ for unitary projective representations of an
 arbitrary group, and for a compact group and continuous projective
 representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
@@ -429,7 +433,9 @@ In \texttt{LGTLean/States/GaugeTensorBlockStructureCF.lean}:
 $TB_jT^{-1}$), \texttt{LGT.MPS.basis\_forall\_sector\_eq\_zero\_or\_exists\_equiv},
 \texttt{LGT.MPS.basis\_exists\_sector\_contragredient\_equiv} and
 \texttt{LGT.MPS.basis\_exists\_sector\_equiv} (items 1--3 of Proposition
-\texttt{prop:BstructGeneral} for every block of a canonical form).
+\texttt{prop:BstructGeneral} for every block of a canonical form), and the
+same four in the namespace \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion} for
+the expansion \texttt{eq:BNTexpansion} with gauges.
 
 In \texttt{LGTLean/States/MatterTensorBlocks.lean}:
 \texttt{Matrix.IsIrreducibleAction.intertwines\_iff\_exists\_eq\_sum} (the
@@ -539,6 +545,9 @@ In \texttt{LGTLean/States/NormalComponents.lean}:
 the proof of Proposition \texttt{prop:RedToNormal});
 \texttt{LGT.MPS.basis\_sum\_smul\_evalWord\_eq\_of\_local\_invariant} and
 \texttt{LGT.MPS.basis\_mpv\_eq\_of\_local\_invariant} (Proposition
-\texttt{prop:EveryNormCompInv}).
+\texttt{prop:EveryNormCompInv}), with
+\texttt{LGT.MPS.IsBNTExpansion.basis\_sum\_smul\_evalWord\_eq\_of\_local\_invariant}
+and \texttt{LGT.MPS.IsBNTExpansion.basis\_mpv\_eq\_of\_local\_invariant} for
+a canonical form in a basis of normal tensors in any gauge.
 
 \end{document}

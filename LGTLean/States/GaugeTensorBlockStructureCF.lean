@@ -34,13 +34,16 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `rem:LLRRareTensorPr
 (lines 922–937), `rem:Xfreedom` (lines 962–968) and Proposition `prop:BstructGeneral`
 (line 1017, proof at lines 2006–2044).
 
-**Scope restriction (BNT presentation):** the canonical form is TNLean's
-`IsLeftCanonicalBNTPresentation`, as for Theorem `thm:OnlyFieldGaugeGroup` in
-`LGTLean/States/PureGaugeSymmetryCF.lean`; the decomposition of `X_j` is a hypothesis, stated as
-the transformation law `𝓡(g) · B_j = B_j T⁻¹ (⊕_a X_j^a(g)) T`, which determines `X_j(g)`.
-Irreducible representations have positive dimension, and equality of representations in the
-source (`rem:uniqueCoice`) is read as equivalence. The group structure of `G` and unitarity are
-not used. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex` and
+The canonical form is TNLean's presentation `IsLeftCanonicalBNTPresentation` (the source's
+`eq:BsBlockStructure`) or, in the namespace `LGT.MPS.IsLeftCanonicalBNTExpansion`, the general
+expansion `eq:BNTexpansion` (line 433) with gauges `V_{j,q}` and phases on the copies, reduced to
+the former as for Theorem `thm:OnlyFieldGaugeGroup` in `LGTLean/States/PureGaugeSymmetryCF.lean`;
+the statements concern the basis tensors `B_j`, which the reduction leaves unchanged. The
+decomposition of `X_j` is a hypothesis, stated as the transformation law
+`𝓡(g) · B_j = B_j T⁻¹ (⊕_a X_j^a(g)) T`, which determines `X_j(g)`. Irreducible representations
+have positive dimension, and equality of representations in the source (`rem:uniqueCoice`) is
+read as equivalence. The group structure of `G` and unitarity are not used. See
+`docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex` and
 `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
 The lemmas `evalWord_conj`, `isNBlkInjective_conj` and `sum_smul_conj` mention no gauge theory;
@@ -52,6 +55,11 @@ they belong in QICLean's `Kraus` layer and move there with the next QICLean pin.
 * `LGT.MPS.basis_forall_sector_eq_zero_or_exists_equiv` — item 1 of `prop:BstructGeneral`.
 * `LGT.MPS.basis_exists_sector_contragredient_equiv` — item 2.
 * `LGT.MPS.basis_exists_sector_equiv` — item 3.
+* `LGT.MPS.IsLeftCanonicalBNTExpansion.conj_basis_transformation`,
+  `LGT.MPS.IsLeftCanonicalBNTExpansion.basis_forall_sector_eq_zero_or_exists_equiv`,
+  `LGT.MPS.IsLeftCanonicalBNTExpansion.basis_exists_sector_contragredient_equiv`,
+  `LGT.MPS.IsLeftCanonicalBNTExpansion.basis_exists_sector_equiv` — the same for a canonical form
+  with gauges.
 -/
 
 open Matrix
@@ -258,6 +266,129 @@ theorem basis_exists_sector_equiv (hCF : IsLeftCanonicalBNTPresentation P)
   obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hCF hsym hTT' hT'T hRj
   exact exists_sector_equiv (isNBlkInjective_conj hTT' hT'T (hInj j)) hx hDl hDr hXa hRk hLk hX
     hR hL b
+
+section Gauges
+
+/-! ### A canonical form with gauges
+
+The statements above for a canonical form `copySum P C = ⊕_j ⊕_q μ_{j,q} C_{j,q}` with
+`C_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` (`eq:BNTexpansion`, line 433), derived from the
+left-canonical presentation through
+`LGT.MPS.IsLeftCanonicalBNTExpansion.exists_presentation_mpv_eq`. They concern the basis
+tensors `B_j`, which are unchanged. -/
+
+variable {C : (p : Σ j, Fin (P.copies j)) →
+  MPTensor (Σ k, Fin (l k) × Fin (r k)) (Fin (P.basisDim p.1))}
+
+namespace IsLeftCanonicalBNTExpansion
+
+omit [DecidableEq K] in
+/-- **The transformation law of one block in a basis adapted to `X_j = ⊕_a X_j^a`.** Let the
+local symmetry `𝓡(g) ⊗ 𝓛(g)` fix the matrix product vectors of a canonical form with gauges,
+and let the basis tensor `B_j` satisfy `𝓡(g) · B_j = B_j T' (⊕_a X^a(g)) T` with `T T' = 1` and
+`T' T = 1`. Then `T B_j T'` transforms by `X(g) = ⊕_a X^a(g)` on the right under `𝓡(g)` and by
+`X(g)⁻¹` on the left under `𝓛(g)`. Source: arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup`
+(line 848), `rem:Xfreedom` (lines 962–968) and `eq:BNTexpansion` (line 433). -/
+theorem conj_basis_transformation (hE : IsLeftCanonicalBNTExpansion P C)
+    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
+        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
+    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
+    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
+      P.basis j i *
+        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) :
+    ∃ X : G → GL (Σ a, Fin (x a)) ℂ,
+      (∀ g, (X g : Matrix _ _ ℂ) =
+        blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) ∧
+      (∀ g i, ∑ i', R g i i' • (T * P.basis j i' * T') =
+        T * P.basis j i * T' * (X g : Matrix (Σ a, Fin (x a)) (Σ a, Fin (x a)) ℂ)) ∧
+      (∀ g i, ∑ i', L g i i' • (T * P.basis j i' * T') =
+        (↑(X g)⁻¹ : Matrix _ _ ℂ) * (T * P.basis j i * T')) := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.conj_basis_transformation (P := mulWeights P ζ hζ) hP hsym hTT' hT'T hRj
+
+/-- **Proposition `prop:BstructGeneral`, item 1, for a canonical form with gauges.** For every
+physical sector `k`, either `X_j^b ≅ D^{r_k}` and `(X_j^a)^∨ ≅ D^{l_k}` for some virtual blocks
+`a` and `b` of the block `j`, or `B_j` vanishes on the sector `k`. Source: arXiv:1708.00362v2,
+`prop:BstructGeneral` (line 1017), item 1 of the proof (lines 2036–2038). -/
+theorem basis_forall_sector_eq_zero_or_exists_equiv (hE : IsLeftCanonicalBNTExpansion P C)
+    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
+    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
+        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
+    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
+    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
+      P.basis j i *
+        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) (k : K) :
+    (∀ p : Fin (l k) × Fin (r k), P.basis j ⟨k, p⟩ = 0) ∨
+      ∃ a b, (∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+        Q * Q' = 1 ∧ Q' * Q = 1 ∧
+        ∀ g, Dr k g * Q = Q * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ)) ∧
+      ∃ (Q : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q' : Matrix (Fin (x a)) (Fin (l k)) ℂ),
+        Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.basis_forall_sector_eq_zero_or_exists_equiv (P := mulWeights P ζ hζ) hP hDl
+    hDr hXa hRk hLk hsym hTT' hT'T hRj k
+
+/-- **Proposition `prop:BstructGeneral`, item 2, for a canonical form with gauges.** Every virtual
+block `a` of the block `j` has a physical sector `k` with `(X_j^a)^∨ ≅ D^{l_k}`. Source:
+arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 2 of the proof (lines 2039–2040). -/
+theorem basis_exists_sector_contragredient_equiv (hE : IsLeftCanonicalBNTExpansion P C)
+    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
+    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
+        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
+    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
+    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
+      P.basis j i *
+        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
+    (hx : ∀ a, 0 < x a) (a : A) :
+    ∃ k, ∃ (Q : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q' : Matrix (Fin (x a)) (Fin (l k)) ℂ),
+      Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.basis_exists_sector_contragredient_equiv (P := mulWeights P ζ hζ) hP hDl hDr
+    hXa hRk hLk hsym hTT' hT'T hRj hx a
+
+/-- **Proposition `prop:BstructGeneral`, item 3, for a canonical form with gauges.** Every virtual
+block `b` of the block `j` has a physical sector `k` with `X_j^b ≅ D^{r_k}`. Source:
+arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 3 of the proof (lines 2041–2042). -/
+theorem basis_exists_sector_equiv (hE : IsLeftCanonicalBNTExpansion P C)
+    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
+    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
+        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
+    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
+    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
+      P.basis j i *
+        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
+    (hx : ∀ a, 0 < x a) (b : A) :
+    ∃ k, ∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+      Q * Q' = 1 ∧ Q' * Q = 1 ∧
+        ∀ g, Dr k g * Q = Q * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ) := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.basis_exists_sector_equiv (P := mulWeights P ζ hζ) hP hDl hDr hXa hRk hLk
+    hsym hTT' hT'T hRj hx b
+
+end IsLeftCanonicalBNTExpansion
+
+end Gauges
 
 end BlockStructure
 

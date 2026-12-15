@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.States.BNTExpansion
 import LGTLean.States.PureGaugeSymmetry
 import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 
@@ -42,22 +43,29 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `eq:BsBlockStructure
 `thm:OnlyFieldGaugeGroup` (line 848, `eq:XStruct1` at line 870, proof at lines 1838–1892) and
 Lemma `lem:BAAAA_CFequ` (line 1367, proof at lines 1400–1443).
 
-**Scope restriction (BNT presentation):** the canonical form is TNLean's presentation
-`IsLeftCanonicalBNTPresentation`. Its left-canonical condition `Σ_i (B_j^i)† B_j^i = 1` is the
-trace preservation of canonical form II, which the source assumes; the positive fixed point of
-canonical form II is not used. In place of the source's uniqueness of the basis element in
-`def:BNT` (line 424), it asks for the linear independence of the vectors `ψ^N_{B_j}` for large
-`N`, which the source obtains from that uniqueness by a cited result (`prop:OrthogBNT`,
-line 1349). The gauges `V_{j,q}` of `eq:BNTexpansion` are absent, as in the source's
-`eq:BsBlockStructure`. The weights are nonzero, the library's convention. See
-`docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
+The canonical form is taken in two ways. The theorems on `P.toTensor` take TNLean's
+presentation `IsLeftCanonicalBNTPresentation`, which is the source's `eq:BsBlockStructure`
+`B = ⊕_j ⊕_q μ_{j,q} B_j`: its eventual linear independence of the vectors `ψ^N_{B_j}` is the
+uniqueness of the basis element in `def:BNT` (line 424),
+`LGT.MPS.isLeftCanonicalBNTPresentation_iff`.
+The theorems in the namespace `LGT.MPS.IsLeftCanonicalBNTExpansion` take the general expansion
+`eq:BNTexpansion` (line 433), `A = ⊕_j ⊕_q μ_{j,q} A_{j,q}` with copies
+`A_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}`, and are derived from the former by the reduction
+`LGT.MPS.IsLeftCanonicalBNTExpansion.exists_reduction`: the gauge `⊕_j ⊕_q V_{j,q}` conjugates `A`
+into the presentation with weights `μ_{j,q} e^{iφ_{j,q}}`. The virtual matrix of `A` is then
+`X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`, a projective representation similar to the unitary
+`⊕_j ⊕_q X_j`; it is unitary when the `V_{j,q}` are, which is not shown here from canonical form
+II of the copies. In both, the basis tensors are left-canonical, `Σ_i (B_j^i)† B_j^i = 1`: the
+trace preservation of canonical form II in which `eq:BsBlockStructure` takes them; the positive
+fixed point of canonical form II is not used. The weights are nonzero and there is a basis
+tensor, the library's conventions. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
 The hypotheses are otherwise weaker than the source's: the invariance is required with `𝓡` on
 the first site and `𝓛` on the second only; the representation property and unitarity are used
 only for the multiplier and the unitarity of `X`.
 
 `copyBlockDiagonal` and its lemmas mention no gauge theory; they belong in TNLean next to
-`SectorDecomposition.toTensor`.
+`SectorDecomposition.toTensor`, with `LGT.MPS.copyDiagonal`.
 
 ## Main results
 
@@ -72,6 +80,11 @@ only for the multiplier and the unitarity of `X`.
 * `LGT.MPS.basis_exists_projective_of_gauge_invariant`,
   `LGT.MPS.basis_exists_unitary_projectiveRepresentation_of_gauge_invariant` — the block-by-block
   statements.
+* `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_gl_of_pair_invariant`,
+  `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_projective_of_gauge_invariant` and the
+  unitary form `copySum_exists_unitary_projectiveRepresentation_of_gauge_invariant` — the same
+  for a canonical form with gauges `V_{j,q}`, with `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`, and the
+  block-by-block statements in the same namespace.
 -/
 
 open Matrix
@@ -209,63 +222,39 @@ theorem basis_exists_unitary_projectiveRepresentation_of_gauge_invariant [Decida
 section Assembled
 
 /-- **The virtual matrix `⊕_j ⊕_q Y_j`** with the block structure of `P.toTensor`
-(`eq:XStruct1`): the matrix `Y_j` is repeated on every copy `q` of the basis tensor `j`. -/
+(`eq:XStruct1`): the matrix `Y_j` is repeated on every copy `q` of the basis tensor `j`, the
+matrix `copyDiagonal` of the copy matrices `Y_{j,q} = Y_j`. Source: arXiv:1708.00362v2,
+`eq:XStruct1` (line 870). -/
 noncomputable def copyBlockDiagonal (P : SectorDecomposition α)
     (Y : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) :
     Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ :=
-  reindex finSigmaFinEquiv finSigmaFinEquiv
-    (blockDiagonal' fun s ↦ (Y (P.flatIndexEquiv.symm s).1 :
-      Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ))
+  copyDiagonal P fun p ↦ Y p.1
 
 omit [Fintype α] in
 /-- `⊕_j ⊕_q Y_j` is multiplicative. -/
 theorem copyBlockDiagonal_mul
     (Y Z : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) :
-    copyBlockDiagonal P Y * copyBlockDiagonal P Z = copyBlockDiagonal P fun j ↦ Y j * Z j := by
-  rw [copyBlockDiagonal, copyBlockDiagonal, copyBlockDiagonal,
-    ← Matrix.coe_reindexLinearEquiv ℂ ℂ, Matrix.reindexLinearEquiv_mul]
-  exact congrArg _ (blockDiagonal'_mul
-    (fun s ↦ (Y (P.flatIndexEquiv.symm s).1 : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ))
-    fun s ↦ (Z (P.flatIndexEquiv.symm s).1 : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ)).symm
+    copyBlockDiagonal P Y * copyBlockDiagonal P Z = copyBlockDiagonal P fun j ↦ Y j * Z j :=
+  copyDiagonal_mul _ _
 
 omit [Fintype α] in
 /-- `⊕_j ⊕_q 1 = 1`. -/
-theorem copyBlockDiagonal_one : copyBlockDiagonal P (fun _ ↦ 1) = 1 := by
-  have h1 : (blockDiagonal' fun s ↦ (1 : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ)) = 1 :=
-    blockDiagonal'_one
-  rw [copyBlockDiagonal]
-  erw [h1]
-  rw [Matrix.reindex_apply, submatrix_one_equiv]
-
-/-- A linear combination of block-diagonal matrices is block diagonal. -/
-theorem sum_smul_blockDiagonal' {ι K : Type*} [Fintype ι] [DecidableEq K]
-    {n : K → Type*} (c : ι → ℂ)
-    (f : ι → (s : K) → Matrix (n s) (n s) ℂ) :
-    ∑ j, c j • blockDiagonal' (f j) = blockDiagonal' fun s ↦ ∑ j, c j • f j s := by
-  ext ⟨s, x⟩ ⟨t, y⟩
-  by_cases h : s = t
-  · subst h
-    simp [blockDiagonal'_apply_eq, Matrix.sum_apply]
-  · simp [blockDiagonal'_apply_ne _ _ _ h, Matrix.sum_apply]
+theorem copyBlockDiagonal_one : copyBlockDiagonal P (fun _ ↦ 1) = 1 :=
+  copyDiagonal_one
 
 omit [Fintype α] in
 /-- `⊕_j ⊕_q c Y_j = c (⊕_j ⊕_q Y_j)`. -/
 theorem copyBlockDiagonal_smul (c : ℂ)
     (Y : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) :
-    copyBlockDiagonal P (fun j ↦ c • Y j) = c • copyBlockDiagonal P Y := by
-  rw [copyBlockDiagonal, copyBlockDiagonal, ← Matrix.coe_reindexLinearEquiv ℂ ℂ,
-    ← LinearEquiv.map_smul]
-  exact congrArg _ (blockDiagonal'_smul c
-    fun s ↦ (Y (P.flatIndexEquiv.symm s).1 : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ))
+    copyBlockDiagonal P (fun j ↦ c • Y j) = c • copyBlockDiagonal P Y :=
+  copyDiagonal_smul c _
 
 omit [Fintype α] in
 /-- `(⊕_j ⊕_q Y_j)† = ⊕_j ⊕_q Y_j†`. -/
 theorem copyBlockDiagonal_conjTranspose
     (Y : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) :
-    (copyBlockDiagonal P Y)ᴴ = copyBlockDiagonal P fun j ↦ (Y j)ᴴ := by
-  rw [copyBlockDiagonal, copyBlockDiagonal, conjTranspose_reindex]
-  exact congrArg _ (blockDiagonal'_conjTranspose
-    fun s ↦ (Y (P.flatIndexEquiv.symm s).1 : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ))
+    (copyBlockDiagonal P Y)ᴴ = copyBlockDiagonal P fun j ↦ (Y j)ᴴ :=
+  copyDiagonal_conjTranspose _
 
 /-- The invertible matrix `⊕_j ⊕_q X_j` of invertible matrices `X_j`. -/
 noncomputable def copyBlockDiagonalGL (P : SectorDecomposition α)
@@ -290,42 +279,23 @@ omit [Fintype α] in
       copyBlockDiagonal P fun j ↦ (↑(X j)⁻¹ : Matrix _ _ ℂ) :=
   rfl
 
-omit [Fintype α] in
-/-- The letters of `P.toTensor` as a block-diagonal matrix over the flattened copies. -/
-theorem toTensor_eq_reindex (i : α) :
-    P.toTensor i = reindexLinearEquiv ℂ ℂ finSigmaFinEquiv finSigmaFinEquiv
-      (blockDiagonal' fun s ↦ P.flatWeight s • P.flatBasis s i) :=
-  rfl
-
 /-- **Assembling the right transformation law.** If every basis tensor satisfies
-`Σ_{i'} 𝓡_{i i'} B_j^{i'} = B_j^i Y_j`, then `Σ_{i'} 𝓡_{i i'} B^{i'} = B^i (⊕_j ⊕_q Y_j)`. -/
+`Σ_{i'} 𝓡_{i i'} B_j^{i'} = B_j^i Y_j`, then `Σ_{i'} 𝓡_{i i'} B^{i'} = B^i (⊕_j ⊕_q Y_j)`.
+Source: arXiv:1708.00362v2, `eq:XStruct1` (line 870). -/
 theorem sum_smul_toTensor_eq_mul_copyBlockDiagonal (R : Matrix α α ℂ)
     (Y : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)
     (h : ∀ j i, ∑ i', R i i' • P.basis j i' = P.basis j i * Y j) (i : α) :
-    ∑ i', R i i' • P.toTensor i' = P.toTensor i * copyBlockDiagonal P Y := by
-  simp only [toTensor_eq_reindex, copyBlockDiagonal, ← Matrix.coe_reindexLinearEquiv ℂ ℂ,
-    Matrix.reindexLinearEquiv_mul, ← LinearEquiv.map_smul, ← map_sum, sum_smul_blockDiagonal']
-  erw [← blockDiagonal'_mul]
-  congr 2
-  funext s
-  simp only [smul_comm (R i _) (P.flatWeight s), ← Finset.smul_sum]
-  exact (congrArg (P.flatWeight s • ·) (h (P.flatIndexEquiv.symm s).1 i)).trans
-    (Matrix.smul_mul _ _ _).symm
+    ∑ i', R i i' • P.toTensor i' = P.toTensor i * copyBlockDiagonal P Y :=
+  sum_smul_copySum_eq_mul_copyDiagonal (A := copyTensor P) R _ (fun p ↦ h p.1) i
 
 /-- **Assembling the left transformation law.** If every basis tensor satisfies
-`Σ_{i'} 𝓛_{i i'} B_j^{i'} = Y_j B_j^i`, then `Σ_{i'} 𝓛_{i i'} B^{i'} = (⊕_j ⊕_q Y_j) B^i`. -/
+`Σ_{i'} 𝓛_{i i'} B_j^{i'} = Y_j B_j^i`, then `Σ_{i'} 𝓛_{i i'} B^{i'} = (⊕_j ⊕_q Y_j) B^i`.
+Source: arXiv:1708.00362v2, `eq:XStruct1` (line 870). -/
 theorem sum_smul_toTensor_eq_copyBlockDiagonal_mul (L : Matrix α α ℂ)
     (Y : (j : Fin P.basisCount) → Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)
     (h : ∀ j i, ∑ i', L i i' • P.basis j i' = Y j * P.basis j i) (i : α) :
-    ∑ i', L i i' • P.toTensor i' = copyBlockDiagonal P Y * P.toTensor i := by
-  simp only [toTensor_eq_reindex, copyBlockDiagonal, ← Matrix.coe_reindexLinearEquiv ℂ ℂ,
-    Matrix.reindexLinearEquiv_mul, ← LinearEquiv.map_smul, ← map_sum, sum_smul_blockDiagonal']
-  erw [← blockDiagonal'_mul]
-  congr 2
-  funext s
-  simp only [smul_comm (L i _) (P.flatWeight s), ← Finset.smul_sum]
-  exact (congrArg (P.flatWeight s • ·) (h (P.flatIndexEquiv.symm s).1 i)).trans
-    (Matrix.mul_smul _ _ _).symm
+    ∑ i', L i i' • P.toTensor i' = copyBlockDiagonal P Y * P.toTensor i :=
+  sum_smul_copySum_eq_copyDiagonal_mul (A := copyTensor P) L _ (fun p ↦ h p.1) i
 
 end Assembled
 
@@ -440,6 +410,245 @@ theorem toTensor_exists_unitary_projectiveRepresentation_of_gauge_invariant [Dec
   simp only [hu, copyBlockDiagonal_one]
 
 end Theorem2
+
+section Gauges
+
+/-! ### A canonical form with gauges
+
+The statements above for a canonical form `copySum P A = ⊕_j ⊕_q μ_{j,q} A_{j,q}` with
+`A_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` (`eq:BNTexpansion`), derived from the left-canonical
+presentation through `LGT.MPS.IsLeftCanonicalBNTExpansion.exists_reduction`. The basis tensors
+transform as before; the virtual matrix of the canonical form is
+`⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. -/
+
+variable {A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))}
+
+namespace IsLeftCanonicalBNTExpansion
+
+/-- **The two-site identity `eq:RLB` for every block of a canonical form with gauges.** If `𝓡` on
+the first site and `𝓛` on the second fix the matrix product vector of
+`A = ⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` on the chain of `n + 2` sites for every
+`n`, then `(𝓡 · B_j)^i (𝓛 · B_j)^k = B_j^i B_j^k` for every basis tensor `B_j`. Source:
+arXiv:1708.00362v2, `eq:RLB` (line 1698) and `eq:BNTexpansion` (line 433). -/
+theorem basis_twist_mul_twist_eq_of_pair_invariant (hE : IsLeftCanonicalBNTExpansion P A)
+    (R L : Matrix α α ℂ)
+    (h : ∀ (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R i j * L k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w)))
+    (b : Fin P.basisCount) (i k : α) :
+    (∑ j, R i j • P.basis b j) * (∑ l, L k l • P.basis b l) = P.basis b i * P.basis b k := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at h
+  exact _root_.LGT.MPS.basis_twist_mul_twist_eq_of_pair_invariant hP R L h b i k
+
+/-- **Lemma `thm:InvFieldTensor` for a canonical form with gauges, block by block.** If
+`𝓡 ⊗ 𝓛` on two neighbouring sites fixes the matrix product vectors of a canonical form
+`⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}`, then every basis tensor satisfies
+`𝓡 · B_j = B_j X_j` and `𝓛 · B_j = X_j⁻¹ B_j` for an invertible `X_j`. Source:
+arXiv:1708.00362v2, `thm:InvFieldTensor` (line 1665) and `eq:BNTexpansion` (line 433). -/
+theorem basis_exists_gl_of_pair_invariant (hE : IsLeftCanonicalBNTExpansion P A)
+    (R L : Matrix α α ℂ)
+    (h : ∀ (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R i j * L k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w)))
+    (b : Fin P.basisCount) :
+    ∃ X : GL (Fin (P.basisDim b)) ℂ, (∀ i, ∑ j, R i j • P.basis b j = P.basis b i * X) ∧
+      ∀ i, ∑ j, L i j • P.basis b j = (↑X⁻¹ : Matrix _ _ ℂ) * P.basis b i := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at h
+  exact _root_.LGT.MPS.basis_exists_gl_of_pair_invariant hP R L h b
+
+/-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form with gauges, block by block.** If
+`𝓡` has multiplier `γ` and `𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites fixes the matrix product
+vectors of a canonical form `⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` for every `g`,
+then every basis tensor transforms by a projective representation `X_j` with multiplier `γ`.
+Source: arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup` (line 848) and `eq:BNTexpansion`
+(line 433). -/
+theorem basis_exists_projective_of_gauge_invariant (hE : IsLeftCanonicalBNTExpansion P A)
+    {G : Type*} [Group G] (γ : G × G → ℂ)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
+    (hsym : ∀ (g : G) (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R g i j * L g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
+    ∃ X : (b : Fin P.basisCount) → G → GL (Fin (P.basisDim b)) ℂ,
+      (∀ b g i, ∑ j, R g i j • P.basis b j = P.basis b i * X b g) ∧
+      (∀ b g i, ∑ j, L g i j • P.basis b j = (↑(X b g)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+      ∀ b g h, (X b g : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ) * X b h =
+        γ (g, h) • (X b (g * h) : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ) := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.basis_exists_projective_of_gauge_invariant hP γ R L hR hsym
+
+/-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form with gauges, block by block, with
+unitarity.** For a unitary projective representation `𝓡` with multiplier `γ`, every basis
+tensor transforms by a unitary projective representation `X_j` with multiplier `γ`. Source:
+arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup` (line 848) and `eq:BNTexpansion` (line 433). -/
+theorem basis_exists_unitary_projectiveRepresentation_of_gauge_invariant [DecidableEq α]
+    (hE : IsLeftCanonicalBNTExpansion P A) {G : Type} [Group G] (γ : ScalarCocycle G)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
+    (hRu : ∀ g, R g ∈ Matrix.unitaryGroup α ℂ)
+    (hsym : ∀ (g : G) (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R g i j * L g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
+    ∃ X : (b : Fin P.basisCount) → ProjectiveRepresentation (D := P.basisDim b) γ,
+      (∀ b g i, ∑ j, R g i j • P.basis b j = P.basis b i * ((X b).X g : Matrix _ _ ℂ)) ∧
+      (∀ b g i, ∑ j, L g i j • P.basis b j = (↑((X b).X g)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+      ∀ b g, ((X b).X g : Matrix _ _ ℂ) ∈ Matrix.unitaryGroup (Fin (P.basisDim b)) ℂ := by
+  obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at hsym
+  exact _root_.LGT.MPS.basis_exists_unitary_projectiveRepresentation_of_gauge_invariant hP γ R L
+    hR hRu hsym
+
+/-- **Lemma `thm:InvFieldTensor` for a canonical form with gauges.** If `𝓡 ⊗ 𝓛` on two
+neighbouring sites fixes the matrix product vectors of the canonical form
+`A = ⊕_j ⊕_q μ_{j,q} A_{j,q}` with `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`, then
+`𝓡 · B_j = B_j X_j`, `𝓛 · B_j = X_j⁻¹ B_j`, and `𝓡 · A = A X`, `𝓛 · A = X⁻¹ A` with
+`X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. Source: arXiv:1708.00362v2, `thm:InvFieldTensor`
+(line 1665), `eq:BLRTransformation` and `eq:BNTexpansion` (line 433). -/
+theorem copySum_exists_gl_of_pair_invariant (hE : IsLeftCanonicalBNTExpansion P A)
+    (R L : Matrix α α ℂ)
+    (h : ∀ (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R i j * L k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
+    ∃ (X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ)
+      (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
+      (ζ : (Σ j, Fin (P.copies j)) → ℂ), (∀ p, ζ p * star (ζ p) = 1) ∧
+      (∀ p i, A p i =
+        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
+      (∀ b i, ∑ j, R i j • P.basis b j = P.basis b i * X b) ∧
+      (∀ b i, ∑ j, L i j • P.basis b j = (↑(X b)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+      (∀ i, ∑ j, R i j • copySum P A j =
+        copySum P A i * copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 * V p) ∧
+      ∀ i, ∑ j, L i j • copySum P A j =
+        (↑(copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 * V p)⁻¹ : Matrix _ _ ℂ) *
+          copySum P A i := by
+  obtain ⟨V, ζ, -, hζ, hA, -⟩ := hE.exists_reduction
+  choose X hXR hXL using hE.basis_exists_gl_of_pair_invariant R L h
+  refine ⟨X, V, ζ, hζ, hA, hXR, hXL, fun i ↦ ?_, fun i ↦ ?_⟩
+  · rw [coe_copyDiagonalGL]
+    refine sum_smul_copySum_eq_mul_copyDiagonal R _ (fun p i ↦ ?_) i
+    simp only [hA, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul R _ _ (V p) (ζ p) (hXR p.1) i
+  · rw [coe_copyDiagonalGL_inv]
+    refine sum_smul_copySum_eq_copyDiagonal_mul L _ (fun p i ↦ ?_) i
+    simp only [hA, conj_inv, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul_left L _ _ (V p) (ζ p) (hXL p.1) i
+
+/-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form with gauges.** Let `𝓡` have
+multiplier `γ` and let `𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites fix the matrix product vectors of
+the canonical form `A = ⊕_j ⊕_q μ_{j,q} A_{j,q}`, `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`, for
+every `g`. Then every basis tensor transforms by a projective representation `X_j` with
+multiplier `γ`, and `𝓡(g) · A = A X(g)`, `𝓛(g) · A = X(g)⁻¹ A` with
+`X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}` (`eq:XStruct1` in the gauge of the copies), a
+projective representation with multiplier `γ`. Source: arXiv:1708.00362v2,
+`thm:OnlyFieldGaugeGroup` (line 848) and `eq:BNTexpansion` (line 433). -/
+theorem copySum_exists_projective_of_gauge_invariant (hE : IsLeftCanonicalBNTExpansion P A)
+    {G : Type*} [Group G] (γ : G × G → ℂ)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
+    (hsym : ∀ (g : G) (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R g i j * L g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
+    ∃ (X : (b : Fin P.basisCount) → G → GL (Fin (P.basisDim b)) ℂ)
+      (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
+      (ζ : (Σ j, Fin (P.copies j)) → ℂ), (∀ p, ζ p * star (ζ p) = 1) ∧
+      (∀ p i, A p i =
+        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
+      (∀ b g i, ∑ j, R g i j • P.basis b j = P.basis b i * X b g) ∧
+      (∀ b g i, ∑ j, L g i j • P.basis b j = (↑(X b g)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+      (∀ b g h, (X b g : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ) * X b h =
+        γ (g, h) • (X b (g * h) : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ)) ∧
+      (∀ g i, ∑ j, R g i j • copySum P A j =
+        copySum P A i * copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 g * V p) ∧
+      (∀ g i, ∑ j, L g i j • copySum P A j =
+        (↑(copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 g * V p)⁻¹ : Matrix _ _ ℂ) *
+          copySum P A i) ∧
+      ∀ g h,
+        (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * X p.1 g * V p) :
+          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
+          (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * X p.1 h * V p) : Matrix _ _ ℂ) =
+        γ (g, h) • (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * X p.1 (g * h) * V p) :
+          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) := by
+  obtain ⟨V, ζ, -, hζ, hA, -⟩ := hE.exists_reduction
+  obtain ⟨X, hXR, hXL, hX⟩ := hE.basis_exists_projective_of_gauge_invariant γ R L hR hsym
+  refine ⟨X, V, ζ, hζ, hA, hXR, hXL, hX, fun g i ↦ ?_, fun g i ↦ ?_, fun g h ↦ ?_⟩
+  · rw [coe_copyDiagonalGL]
+    refine sum_smul_copySum_eq_mul_copyDiagonal (R g) _ (fun p i ↦ ?_) i
+    simp only [hA, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul (R g) _ _ (V p) (ζ p) (fun i ↦ hXR p.1 g i) i
+  · rw [coe_copyDiagonalGL_inv]
+    refine sum_smul_copySum_eq_copyDiagonal_mul (L g) _ (fun p i ↦ ?_) i
+    simp only [hA, conj_inv, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul_left (L g) _ _ (V p) (ζ p) (fun i ↦ hXL p.1 g i) i
+  · rw [← Units.val_mul, copyDiagonalGL_mul, coe_copyDiagonalGL, coe_copyDiagonalGL,
+      ← copyDiagonal_smul]
+    congr 1
+    funext p
+    simp only [Units.val_mul, Matrix.mul_assoc, Units.mul_inv_cancel_left]
+    rw [← Matrix.mul_smul, ← Matrix.smul_mul, ← hX p.1 g h]
+    simp only [Matrix.mul_assoc]
+
+/-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form with gauges, with unitarity.** For
+a unitary projective representation `𝓡` with multiplier `γ` and any `𝓛` such that
+`𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites fixes the matrix product vectors of the canonical form
+`A = ⊕_j ⊕_q μ_{j,q} A_{j,q}`, `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`, every basis tensor
+transforms by a unitary projective representation `X_j` with multiplier `γ`, and
+`X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}` is a projective representation with multiplier `γ`
+with `𝓡(g) · A = A X(g)` and `𝓛(g) · A = X(g)⁻¹ A`. `X(g)` is similar to the unitary
+`⊕_j ⊕_q X_j(g)` by `⊕_j ⊕_q V_{j,q}`; it is unitary when the gauges are. Source:
+arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup` (line 848), `eq:BNTexpansion` (line 433). -/
+theorem copySum_exists_unitary_projectiveRepresentation_of_gauge_invariant [DecidableEq α]
+    (hE : IsLeftCanonicalBNTExpansion P A) {G : Type} [Group G] (γ : ScalarCocycle G)
+    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
+    (hRu : ∀ g, R g ∈ Matrix.unitaryGroup α ℂ)
+    (hsym : ∀ (g : G) (n : ℕ) (i k : α) (w : Fin n → α),
+      ∑ j, ∑ l, R g i j * L g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
+        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
+    ∃ (X : (b : Fin P.basisCount) → ProjectiveRepresentation (D := P.basisDim b) γ)
+      (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
+      (ζ : (Σ j, Fin (P.copies j)) → ℂ) (Y : ProjectiveRepresentation (D := P.totalDim) γ),
+      (∀ p, ζ p * star (ζ p) = 1) ∧
+      (∀ p i, A p i =
+        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
+      (∀ b g i, ∑ j, R g i j • P.basis b j = P.basis b i * ((X b).X g : Matrix _ _ ℂ)) ∧
+      (∀ b g i, ∑ j, L g i j • P.basis b j = (↑((X b).X g)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+      (∀ b g, ((X b).X g : Matrix _ _ ℂ) ∈ Matrix.unitaryGroup (Fin (P.basisDim b)) ℂ) ∧
+      (∀ g, Y.X g = copyDiagonalGL P fun p ↦ (V p)⁻¹ * (X p.1).X g * V p) ∧
+      (∀ g i, ∑ j, R g i j • copySum P A j = copySum P A i * (Y.X g : Matrix _ _ ℂ)) ∧
+      ∀ g i, ∑ j, L g i j • copySum P A j = (↑(Y.X g)⁻¹ : Matrix _ _ ℂ) * copySum P A i := by
+  obtain ⟨V, ζ, -, hζ, hA, -⟩ := hE.exists_reduction
+  obtain ⟨X, hXR, hXL, hXu⟩ :=
+    hE.basis_exists_unitary_projectiveRepresentation_of_gauge_invariant γ R L hR hRu hsym
+  have hmul : ∀ g h,
+      (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * (X p.1).X g * V p) :
+        Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
+        (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * (X p.1).X h * V p) : Matrix _ _ ℂ) =
+      (γ (g, h) : ℂ) • (copyDiagonalGL P (fun p ↦ (V p)⁻¹ * (X p.1).X (g * h) * V p) :
+        Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) := fun g h ↦ by
+    rw [← Units.val_mul, copyDiagonalGL_mul, coe_copyDiagonalGL, coe_copyDiagonalGL,
+      ← copyDiagonal_smul]
+    congr 1
+    funext p
+    simp only [Units.val_mul, Matrix.mul_assoc, Units.mul_inv_cancel_left]
+    rw [← Matrix.mul_smul, ← Matrix.smul_mul, ← (X p.1).map_mul g h]
+    simp only [Matrix.mul_assoc]
+  refine ⟨X, V, ζ, ⟨fun g ↦ copyDiagonalGL P fun p ↦ (V p)⁻¹ * (X p.1).X g * V p, hmul⟩, hζ, hA,
+    hXR, hXL, hXu, fun _ ↦ rfl, fun g i ↦ ?_, fun g i ↦ ?_⟩
+  · change _ = _ * (copyDiagonalGL P fun p ↦ (V p)⁻¹ * (X p.1).X g * V p :
+      Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)
+    rw [coe_copyDiagonalGL]
+    refine sum_smul_copySum_eq_mul_copyDiagonal (R g) _ (fun p i ↦ ?_) i
+    simp only [hA, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul (R g) _ _ (V p) (ζ p) (fun i ↦ hXR p.1 g i) i
+  · change _ = (↑(copyDiagonalGL P fun p ↦ (V p)⁻¹ * (X p.1).X g * V p)⁻¹ :
+      Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * _
+    rw [coe_copyDiagonalGL_inv]
+    refine sum_smul_copySum_eq_copyDiagonal_mul (L g) _ (fun p i ↦ ?_) i
+    simp only [hA, conj_inv, Units.val_mul]
+    exact sum_smul_phase_conj_eq_mul_left (L g) _ _ (V p) (ζ p) (fun i ↦ hXL p.1 g i) i
+
+end IsLeftCanonicalBNTExpansion
+
+end Gauges
 
 end MPS
 

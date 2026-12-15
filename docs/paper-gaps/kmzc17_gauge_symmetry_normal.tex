@@ -9,11 +9,11 @@
 \title{Local Symmetry of a Gauge Field Matrix Product Vector: Normal Tensors and
 Presentations by a Basis of Normal Tensors}
 \author{}
-\date{2026-12-11}
+\date{2026-12-15}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -41,38 +41,56 @@ $B^i=\bigoplus_{j}\bigoplus_q\mu_{j,q}B^i_j$, the local symmetry gives
 with $X(g)=\bigoplus_j\bigoplus_qX_j(g)$ a projective representation with
 multiplier $\gamma$.
 
-\section{Restriction}
+\section{Canonical form}
 
-The source's theorem is formalized for a canonical form presented as in
-TNLean, \texttt{IsLeftCanonicalBNTPresentation}: $B=\bigoplus_j\bigoplus_q
-\mu_{j,q}B_j$ with nonzero weights $\mu_{j,q}$, normal basis tensors $B_j$
-with $\sum_iB_j^{i\dagger}B_j^i=\mathbb 1$, and the vectors
-$\lvert\psi^N_{B_j}\rangle$ linearly independent for all large $N$. Compared
-with the source's hypotheses (canonical form II written in a basis of normal
-tensors without the gauges $V_{j,q}$, \texttt{eq:BsBlockStructure},
-lines 840--845):
+The source's theorem takes $B$ in canonical form II written in a basis of
+normal tensors without gauges, $B=\bigoplus_j\bigoplus_q\mu_{j,q}B_j$ with the
+$B_j$ in canonical form II (\texttt{eq:BsBlockStructure}, lines 840--845). It
+is formalized in two forms.
+
+The first is TNLean's presentation, \texttt{IsLeftCanonicalBNTPresentation}:
+$B=\bigoplus_j\bigoplus_q\mu_{j,q}B_j$ with nonzero weights $\mu_{j,q}$,
+normal basis tensors $B_j$ with $\sum_iB_j^{i\dagger}B_j^i=\mathbb 1$, and the
+vectors $\lvert\psi^N_{B_j}\rangle$ linearly independent for all large $N$.
+Compared with \texttt{eq:BsBlockStructure}:
 \begin{itemize}
 \item the left-canonical condition is the trace preservation of
   $E_{B_j}(\cdot)=\sum_iB_j^i\cdot B_j^{i\dagger}$ in canonical form II
   (\texttt{def:CFII}, line 404); the positive fixed point is not used;
-\item the linear independence of the $\lvert\psi^N_{B_j}\rangle$ replaces
-  the uniqueness of the basis element in \texttt{def:BNT} (line 424); the
-  source obtains it from that uniqueness by the cited
-  \texttt{prop:OrthogBNT} (line 1349). The two are equivalent for a sector
-  decomposition with normal basis tensors
-  (\texttt{LGT.MPS.hasBNTSectorData\_iff\_isBNT} and
+\item the linear independence of the $\lvert\psi^N_{B_j}\rangle$ is
+  equivalent to the uniqueness of the basis element in \texttt{def:BNT}
+  (line 424), which the source turns into it by the cited
+  \texttt{prop:OrthogBNT} (line 1349): for a sector decomposition with normal
+  basis tensors, \texttt{LGT.MPS.hasBNTSectorData\_iff\_isBNT} and
   \texttt{LGT.MPS.isLeftCanonicalBNTPresentation\_iff} in
-  \texttt{LGTLean/States/BasisOfNormalTensors.lean}), so the presentation
-  is the source's canonical form II written in a basis of normal tensors with
-  all $V_{j,q}=\mathbb 1$;
-\item nonzero weights are the library's convention for canonical forms.
+  \texttt{LGTLean/States/BasisOfNormalTensors.lean};
+\item nonzero weights and at least one basis tensor are the library's
+  conventions for canonical forms.
 \end{itemize}
-This is the remaining scope restriction. The other hypotheses are weaker
-than the source's: invariance is required with $\mathcal R$ on the first
-site and $\mathcal L$ on the second only, for every length $n+2$; the
-multiplier of $\mathcal L$ and unitarity are not used for the
-transformation law; unitarity of $X_j(g)$ uses unitarity of $\mathcal R(g)$
-and the left-canonical condition.
+So the presentation is \texttt{eq:BsBlockStructure} itself.
+
+The second is the general expansion \texttt{eq:BNTexpansion} (line 433),
+$B=\bigoplus_j\bigoplus_q\mu_{j,q}B_{j,q}$ with copies
+$B_{j,q}=e^{i\varphi_{j,q}}V_{j,q}^{-1}B_jV_{j,q}$ of left-canonical basis
+tensors (\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion} in
+\texttt{LGTLean/States/BNTExpansion.lean}; the phase of \texttt{def:BNT} is
+kept apart from the weight). The gauge $W=\bigoplus_j\bigoplus_qV_{j,q}$
+conjugates $B$ into the presentation with basis tensors $B_j$ and weights
+$\mu_{j,q}e^{i\varphi_{j,q}}$
+(\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_reduction}), and the
+transformation law is covariant under it: the theorem holds with
+$X(g)=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_j(g)V_{j,q}$, a projective
+representation with the multiplier of $\mathcal R$. Each $X_j(g)$ is unitary
+when $\mathcal R(g)$ is; that $X(g)$ itself is unitary would need the copies
+$B_{j,q}$ in canonical form II, which forces $V_{j,q}$ to be proportional to a
+unitary, and is not formalized. This is a statement beyond the source's, whose
+theorem has all $V_{j,q}=\mathbb 1$.
+
+The other hypotheses are weaker than the source's: invariance is required
+with $\mathcal R$ on the first site and $\mathcal L$ on the second only, for
+every length $n+2$; the multiplier of $\mathcal L$ and unitarity are not used
+for the transformation law; unitarity of $X_j(g)$ uses unitarity of
+$\mathcal R(g)$ and the left-canonical condition.
 
 The normal case is also formalized on its own, with hypotheses at one
 length: $B$ normal, that is, the words of some length $N+1$ in the matrices
@@ -145,7 +163,7 @@ weights of one basis tensor differ by a phase, so the source's conclusion
 that the permutation is trivial (line 1761) is correct for the local
 symmetry, although the corollary it is derived from is false as printed.
 
-\section{Elimination plan}
+\section{Resolution}
 
 The eventual linear independence of the $\lvert\psi^N_{B_j}\rangle$ is
 derived from the uniqueness in \texttt{def:BNT}, and conversely, in
@@ -154,9 +172,12 @@ and nonzero scalar relating two of them is a gauge and a phase, so the
 uniqueness makes distinct basis tensors inequivalent and TNLean's
 \texttt{MPSTensor.exists\_eventually\_linearIndependent\_of\_normalTensor\_blocks\_not\_gaugePhaseEquiv}
 applies (\texttt{LGT.MPS.IsBNT.exists\_eventually\_linearIndependent},
-\texttt{LGT.MPS.isBNT\_of\_eventually\_linearIndependent}). It remains to
-reduce a canonical form with gauges $V_{j,q}$ to the left-canonical
-presentation; the conclusion is covariant under them.
+\texttt{LGT.MPS.isBNT\_of\_eventually\_linearIndependent}). The reduction of a
+canonical form with gauges $V_{j,q}$ to the left-canonical presentation is
+formalized in \texttt{LGTLean/States/BNTExpansion.lean}, and a basis of normal
+tensors in any gauge is brought to a left-canonical one there
+(\texttt{LGT.MPS.IsBNTExpansion.exists\_leftCanonical}). No restriction of the
+source's hypotheses remains.
 
 \section{Lean declarations}
 
@@ -180,5 +201,24 @@ two-site identity for every block),
 \texttt{LGT.MPS.basis\_exists\_gl\_of\_pair\_invariant},
 \texttt{LGT.MPS.basis\_exists\_projective\_of\_gauge\_invariant} and
 \texttt{LGT.MPS.basis\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}.
+For the expansion \texttt{eq:BNTexpansion} with gauges, in the same file:
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_twist\_mul\_twist\_eq\_of\_pair\_invariant},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_gl\_of\_pair\_invariant},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_projective\_of\_gauge\_invariant},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
+(block by block), and
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_gl\_of\_pair\_invariant},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_projective\_of\_gauge\_invariant} and
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
+(the theorem, with $X=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_jV_{j,q}$).
+
+The reduction, in \texttt{LGTLean/States/BNTExpansion.lean}:
+\texttt{LGT.MPS.IsBNTExpansion}, \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion},
+\texttt{LGT.MPS.copySum\_conj},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_reduction},
+\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_presentation\_mpv\_eq},
+\texttt{LGT.MPS.IsBNTExpansion.exists\_leftCanonical},
+\texttt{LGT.MPS.IsBNTExpansion.exists\_presentation\_mpv\_eq} and
+\texttt{LGT.MPS.isLeftCanonicalBNTExpansion\_copyTensor}.
 
 \end{document}

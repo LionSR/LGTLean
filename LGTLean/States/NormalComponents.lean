@@ -36,10 +36,13 @@ and `B_χA_χ` both normal, is `LGT.MPS.exists_normal_pairs` in
 decomposition of the blocked tensor `AB` into normal components `C_χ`, without the factorization
 `C_χ = A_χB_χ` and without normality of `B_χA_χ`.
 
-**Scope restriction (BNT presentation):** the canonical form is TNLean's presentation
-`IsLeftCanonicalBNTPresentation`, as in `LGTLean.States.PureGaugeSymmetryCF`: left-canonical
-basis tensors, eventual linear independence of the `ψ^N_{B_j}`, no gauges `V_{j,q}`, nonzero
-weights. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
+The canonical form is TNLean's presentation `IsLeftCanonicalBNTPresentation` (left-canonical
+basis tensors, eventual linear independence of the `ψ^N_{B_j}`, no gauges `V_{j,q}`) or, in the
+namespace `LGT.MPS.IsBNTExpansion`, any expansion `eq:BNTexpansion` (line 433) in a basis of
+normal tensors, with gauges `V_{j,q}` and phases on the copies and basis tensors in any gauge;
+the latter is reduced to the former by `LGT.MPS.IsBNTExpansion.exists_presentation_mpv_eq`. The
+weights are nonzero and there is a basis tensor, the library's conventions. See
+`docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
 **Local fix (nonzero spectrum):** the source's lemma states that `E_{AB}` and `E_{BA}` have the
 same spectrum. Its proof shows only that they have the same nonzero eigenvalues: `E_B(X)` may
@@ -64,6 +67,9 @@ lines 2281–2313), Lemma `lem:BAAAA_CFequ` (line 1367, proof at lines 1400–14
 * `LGT.MPS.basis_sum_smul_evalWord_eq_of_local_invariant` — Proposition
   `prop:EveryNormCompInv` at the virtual level.
 * `LGT.MPS.basis_mpv_eq_of_local_invariant` — Proposition `prop:EveryNormCompInv`.
+* `LGT.MPS.IsBNTExpansion.basis_sum_smul_evalWord_eq_of_local_invariant`,
+  `LGT.MPS.IsBNTExpansion.basis_mpv_eq_of_local_invariant` — the same for a tensor in canonical
+  form written in any basis of normal tensors, with gauges.
 -/
 
 open Matrix
@@ -186,6 +192,49 @@ theorem basis_mpv_eq_of_local_invariant (hCF : IsLeftCanonicalBNTPresentation P)
   simp only [mpv_eq, coeff_eq, List.ofFn_fin_append, Kraus.evalWord_append]
   rw [← basis_sum_smul_evalWord_eq_of_local_invariant hCF O h b v]
   simp only [Finset.sum_mul, Matrix.trace_sum, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+
+namespace IsBNTExpansion
+
+variable {A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))}
+
+/-- **Proposition `prop:EveryNormCompInv` at the virtual level, for a tensor in canonical
+form.** If an operator `O` on the first `k` sites fixes the matrix product vector of
+`⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}`, written in a basis of normal tensors `B_j`,
+on the chain of `k + n` sites for every `n`, then `Σ_{v'} O_{v v'} B_j^{v'} = B_j^v` for every
+basis tensor `B_j` and every word `v` of length `k`. Source: arXiv:1708.00362v2,
+`prop:EveryNormCompInv` (line 1168) and `eq:BNTexpansion` (line 433). -/
+theorem basis_sum_smul_evalWord_eq_of_local_invariant (hE : IsBNTExpansion P A)
+    {k : ℕ} (O : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (h : ∀ (n : ℕ) (v : Fin k → α) (w : Fin n → α),
+      ∑ v', O v v' * mpv (copySum P A) (Fin.append v' w) = mpv (copySum P A) (Fin.append v w))
+    (b : Fin P.basisCount) (v : Fin k → α) :
+    ∑ v', O v v' • Kraus.evalWord (P.basis b) (List.ofFn v') =
+      Kraus.evalWord (P.basis b) (List.ofFn v) := by
+  obtain ⟨B', ζ, hζ, hG, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
+  simp only [hmpv] at h
+  have hB' := _root_.LGT.MPS.basis_sum_smul_evalWord_eq_of_local_invariant
+    (P := mulWeights (withBasis P B') ζ hζ) hP O h b v
+  obtain ⟨G, hGb⟩ := hG b
+  change ∑ v', O v v' • Kraus.evalWord (B' b) (List.ofFn v') =
+    Kraus.evalWord (B' b) (List.ofFn v) at hB'
+  simp only [evalWord_gauge G hGb] at hB'
+  exact (sum_smul_gauge_eq_gauge_iff G _ _ _).1 hB'
+
+/-- **Proposition `prop:EveryNormCompInv` for a tensor in canonical form.** In the setting of
+`LGT.MPS.IsBNTExpansion.basis_sum_smul_evalWord_eq_of_local_invariant`, `O` on the first `k`
+sites fixes the matrix product vector of every basis tensor `B_j`, for every length. Source:
+arXiv:1708.00362v2, `prop:EveryNormCompInv` (line 1168) and `eq:BNTexpansion` (line 433). -/
+theorem basis_mpv_eq_of_local_invariant (hE : IsBNTExpansion P A) {k : ℕ}
+    (O : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (h : ∀ (n : ℕ) (v : Fin k → α) (w : Fin n → α),
+      ∑ v', O v v' * mpv (copySum P A) (Fin.append v' w) = mpv (copySum P A) (Fin.append v w))
+    (b : Fin P.basisCount) {n : ℕ} (v : Fin k → α) (w : Fin n → α) :
+    ∑ v', O v v' * mpv (P.basis b) (Fin.append v' w) = mpv (P.basis b) (Fin.append v w) := by
+  simp only [mpv_eq, coeff_eq, List.ofFn_fin_append, Kraus.evalWord_append]
+  rw [← hE.basis_sum_smul_evalWord_eq_of_local_invariant O h b v]
+  simp only [Finset.sum_mul, Matrix.trace_sum, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+
+end IsBNTExpansion
 
 end MPS
 
