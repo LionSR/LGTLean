@@ -343,8 +343,14 @@ $\xi_p=P_aP_bP_eP_f$, and the coefficient of every plaquette is $1$. The order i
 $L\ge2$; for $L=2$ two links join each pair of neighbouring vertices, and the statements still
 hold, since the general ones need only that every link join two different vertices and, for the
 plaquettes, $x_0\ne x_2$ and $x_1\ne x_3$. For $L=1$ the links are loops and no order exists. The
-Jordan--Wigner strings wind around the torus, but the transformed Hamiltonian is local. The source
-does not discuss periodic boundary conditions; this is an extension.
+Jordan--Wigner strings wind around the torus, but the transformed Hamiltonian is local. The
+closed forms of the bulk hold for every straight string of $1\le N<L$ links that does not wrap
+around the torus: $-i^N\xi_{\mathcal M}$ for the strings to the right, with
+$\xi_{\mathcal M}=\prod_{0\le j<N}P_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}\cdot
+P_{\mathrm{down}\,0}P_{\mathrm{down}\,N}$ as in \texttt{mestr}, $-i^N\prod_{0\le j<N}
+P_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$ for the strings up, and $i^N$ with the same sign
+factors for the strings to the left and down. Strings that wrap around the torus are not stated.
+The source does not discuss periodic boundary conditions; this is an extension.
 
 \paragraph{The open chain.} The source works in two space dimensions and says that the method
 generalizes to one (line 457). On the open chain with the order right, left at every site, the
@@ -416,8 +422,11 @@ The order on the torus is \texttt{LGT.FermionElimination.torusOrder} in
 \texttt{torusOrder\_xiLinks\_hor}, \texttt{torusOrder\_xiLinks\_vert}, \texttt{torusOrder\_xiLinks},
 the plaquettes \texttt{torusOrder\_pathCoeff\_squarePlaquette},
 \texttt{LGT.FermionElimination.Setup.pathXi\_squarePlaquette},
-\texttt{globalConj\_torusPlaquette} and \texttt{globalConj\_torusPlaquette\_adjoint}; the links at
-a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareTorusLinks.lean}. The transformed
+\texttt{globalConj\_torusPlaquette} and \texttt{globalConj\_torusPlaquette\_adjoint}; the straight
+strings are \texttt{LGT.FermionElimination.Setup.globalConj\_torusMeson},
+\texttt{globalConj\_torusVertMeson}, \texttt{globalConj\_torusLeftMeson} and
+\texttt{globalConj\_torusDownMeson} in
+\texttt{LGTLean/Reduction/FermionElimination/TorusMesons.lean}; the links at a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareTorusLinks.lean}. The transformed
 Hamiltonian of the abelian model on the torus is
 \texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_torus} in
 \texttt{LGTLean/Models/FluxMatter/TorusFermionElimination.lean}.
