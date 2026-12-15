@@ -481,6 +481,16 @@ Stage 4, started:
   Definitions 3 and 4 at every pair of neighbouring sites of every ring of `N ≥ 2` sites; the
   converses of Theorems 2 and 3 are `pair_invariant_of_twist_eq` and
   `triple_invariant_of_twist_eq`
+- [x] Theorem 4 `thm:GlobalSymmVirtTrans` of arXiv:1708.00362 for one normal block and any group
+  (`States/GlobalSymmetry.lean`, `LGT.MPS.exists_projectiveRepresentation_of_global_invariant`),
+  with unitary `X` for a left-canonical tensor and unitary `Θ`
+- [x] Theorem 4 as stated, for a presentation by a basis of normal tensors and a preconnected group
+  with continuous unitary `Θ`: `X = ⊕_j ⊕_q X_j` with projective `X_j`, no block permutation and
+  no phases (`States/GlobalSymmetryCF.lean`,
+  `LGT.MPS.exists_projectiveRepresentation_of_global_invariant_of_connected`); the phases the
+  source drops are roots of unity, trivial for a connected group
+- [x] the corrected corollary `thm:GlobalSymmUnitary`, block by block, with the `q` blocks
+  permuted and phases kept (`LGT.MPS.exists_perm_gaugePhaseEquiv_of_rotatePhysical`)
 - [ ] move `QuantumCircuit.productSubmodule` to QICLean and `LGT.MPS.mpv_comp_add`,
   `sum_mul_mpv_update_update` to TNLean
 - [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`

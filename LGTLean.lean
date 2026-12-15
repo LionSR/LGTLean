@@ -284,6 +284,8 @@ import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
 import LGTLean.States.GaugingGlobalSymmetry
+import LGTLean.States.GlobalSymmetry
+import LGTLean.States.GlobalSymmetryCF
 import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry

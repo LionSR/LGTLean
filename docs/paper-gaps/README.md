@@ -170,10 +170,17 @@ Notes:
   statement for the whole physical space being false; of Proposition
   `prop:RedToNormal` the reduction to irreducible pairs, by a triangular form in
   place of orthogonal projections.
-- `kmzc17_global_symmetry_q_blocks.tex` (false source, open): Corollary
+- `kmzc17_global_symmetry_q_blocks.tex` (false source, resolved): Corollary
   `thm:GlobalSymmUnitary` of arXiv:1708.00362 claims the permutation does not
   permute the `q` blocks; `A = [1] ⊕ [-1]` with `Θ = -1` is a counterexample
-  (`LGT.MPS.GlobalSymmCounterexample`).
+  (`LGT.MPS.GlobalSymmCounterexample`). The corrected statement, with the `q`
+  blocks permuted and phases kept, is
+  `LGT.MPS.exists_perm_gaugePhaseEquiv_of_rotatePhysical`.
+- `kmzc17_global_symmetry_virtual.tex` (scope restriction, resolved): Theorem
+  `thm:GlobalSymmVirtTrans` of arXiv:1708.00362 is proved for one normal block
+  and any group, and as stated for a preconnected group
+  (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
+  trivial.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
