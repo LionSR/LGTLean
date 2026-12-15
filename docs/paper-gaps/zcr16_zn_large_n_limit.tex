@@ -52,8 +52,8 @@ correspond to cQED's conjugate electric field and vector potential''
   source's $H_N$ at $\lambda=g^4/\delta^2=g^4N^2/(4\pi^2)$, measured in units
   of $g^2$ and shifted by the constant $\lambda|E|$.
 \item \emph{The limit is proved on a flux window only.} Let
-  $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the plaquette flows satisfy
-  $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
+  $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the flows of the plaquettes,
+  closed paths of the lattice, satisfy $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
   and a plaquette shift moves a state of $W_M$ onto a state of $W_M$ modulo
   $N$ exactly when it does so on the integers, so the compressions of the two
   plaquette terms to $W_M$ coincide. The compressions of the electric terms
@@ -67,20 +67,52 @@ correspond to cQED's conjugate electric field and vector potential''
   $\operatorname{div}l\equiv q\pmod N$ and the $U(1)$ Gauss law
   $\operatorname{div}l=q$ select the same states of $W_M$, so the same holds
   on the gauge-invariant part of the window.
-\item \emph{The untruncated limit is not formalized.} A convergence of $H_N$
-  to $H_{KS}$ on the whole flux space, in the norm resolvent sense or for the
-  low spectrum, is not proved. The electric term $-\lambda\cos(\delta E)$ is
-  bounded by $\lambda$ while $\frac{g^2}2E^2$ is not, so the comparison
-  requires a bound confining the low-energy states of $H_N$ to a window
-  uniformly in $N$; the tail bound of the library
-  (\texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le\_of\_tail}) needs an
-  electric term growing off the window, which $1-\cos(\delta m)$ provides only
-  for $|m|$ small compared with $N$.
+\item \emph{The untruncated limit is formalized only as a confinement.}
+  The electric term $-\lambda\cos(\delta E)$ is bounded by $\lambda$ while
+  $\frac{g^2}2E^2$ is not, so a comparison on the whole flux space requires a
+  bound confining the low-energy states of $H_N$ to a window uniformly in $N$.
+  This bound is proved. Writing a flux modulo $N$ by its centred
+  representative $m$, $-N/2<m\le N/2$, one has $|\delta m|\le\pi$, and
+  $\cos x\le1-\frac{2}{\pi^2}x^2$ on $[-\pi,\pi]$ gives
+  \begin{equation}
+    \lambda\bigl(1-\cos(\delta m)\bigr)\ge\frac{2g^2}{\pi^2}m^2
+    \qquad\text{for }\lambda=\frac{g^2}{\delta^2},
+  \end{equation}
+  for every $N$. On the whole space $\ell^2(\mathbb{Z}_N^E)$, $H_N+\lambda|E|$ is
+  a nonnegative electric term, at least $\frac{2g^2}{\pi^2}(M+1)^2$ off the
+  window $W_M$ of centred representatives, plus a plaquette term of norm at
+  most $|P|/g^2$. The tail bound then gives, for every vector $x$ with
+  $\operatorname{Re}\langle x,(H_N+\lambda|E|)x\rangle\le e\|x\|^2$, and for
+  every vector in the span of the eigenvectors of eigenvalue at most $e$,
+  \begin{equation}
+    \|x-P_Mx\|\le\sqrt{\frac{e+|P|/g^2}{(2g^2/\pi^2)(M+1)^2}}\,\|x\|,
+  \end{equation}
+  with $P_M$ the projection onto the vectors supported on $W_M$: the weight
+  outside the window is $O(1/M)$, uniformly in $N$.
+
+  What remains open is the convergence of the low spectrum of
+  $H_N+\lambda|E|$ to that of $H_{KS}$ on the whole flux space. It needs, on
+  top of the confinement, a variational comparison of two operators whose
+  difference is diagonal, small on the window and unbounded off it (on
+  centred representatives the difference is at most $\pi^2/4-1$ times the
+  electric term of $H_N$), and, on the $U(1)$ side, a statement on the
+  infinite-dimensional flux space, where the library has only compressions to
+  windows.
 \end{enumerate}
 
 \section{Formal status}
 
+Both Hamiltonians are instances of the library's Kogut--Susskind Hamiltonian:
+\texttt{LGTLean/Models/PureFlux/Defs.lean} realizes the pure abelian gauge
+theory in the flux basis on $\ell^2(F^E)$, with gauge group $\mathbb{Z}_N$
+(the $N$-th roots of unity) for $H_N$ and $U(1)$ for $H_{KS}$, and computes
+\texttt{LGT.PureFlux.hamiltonian} as an electric diagonal term plus plaquette
+shifts along the flows of the plaquette loops, each loop listed with its
+reverse (\texttt{LGT.PureFlux.hamiltonian\_withReverse}).
+
 \texttt{LGTLean/Examples/ZNLimit.lean}:
+\texttt{LGT.ZNLimit.hamiltonianZN\_eq} and
+\texttt{LGT.ZNLimit.hamiltonianKS\_eq} (the two Hamiltonians as sums),
 \texttt{LGT.ZNLimit.abs\_electric\_link\_le} (the electric term of one link),
 \texttt{LGT.ZNLimit.hamiltonianZN\_one\_eq\_smul} (the normalization of the
 source), \texttt{LGT.ZNLimit.compressAlong\_hamiltonianZN} (the two
@@ -90,14 +122,21 @@ Hamiltonians on the window),
 window), \texttt{LGT.ZNLimit.image\_reduce\_gaugeWindow} and
 \texttt{LGT.ZNLimit.abs\_eigenvalues\_gaugeWindow\_sub\_le} (the Gauss laws and
 the gauge-invariant window). The lattice is finite and arbitrary, the
-plaquettes are given by their integer flows; the error grows with the number
-of links and with $M^4$.
+plaquettes are closed paths of it; the error grows with the number of links
+and with $M^4$.
 
-Elimination: a lower bound on the electric term of $H_N$ off the window,
-$\lambda(1-\cos(\delta m))\ge\frac{2g^2}{\pi^2}m^2$ for $|m|\le N/2$ (from
-$\cos x\le1-\frac{2}{\pi^2}x^2$ on $[-\pi,\pi]$), is uniform in $N$ and
-is the natural input for a comparison of the low spectra of
-$H_N+\lambda|E|$ and of $H_{KS}$ beyond a fixed window, through a tail bound
-on both sides; such a comparison is not formalized.
+\texttt{LGTLean/Examples/ZNLimitConfinement.lean}:
+\texttt{LGT.ZNLimit.le\_coupling\_mul\_one\_sub\_cos} (the lower bound on the
+electric term), \texttt{LGT.ZNLimit.norm\_sub\_starProjection\_zmodWindow\_le}
+and
+\texttt{LGT.ZNLimit.norm\_sub\_starProjection\_zmodWindow\_le\_of\_mem\_span}
+(the confinement of the low-energy states of the untruncated $\mathbb{Z}_N$
+theory, uniformly in $N$).
+
+Elimination: a variational lemma comparing the low eigenvalues of two
+Hermitian operators whose difference is a nonnegative-definite diagonal
+operator dominated by a multiple of one of them, applied with the confinement
+above on the $\mathbb{Z}_N$ side and with the corresponding confinement of
+$H_{KS}$ to growing windows on the $U(1)$ side.
 
 \end{document}
