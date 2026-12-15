@@ -64,6 +64,7 @@ potential is always a gauge transformation. Documented in
 * `LGT.Digital.phase_product_mul` — the phase in the middle is global.
 * `LGT.Digital.phase_product_mul_eq_conj` — the phases have no physical effect.
 * `LGT.Digital.phaseFactor_curl` — the lattice curl `β` of the twists vanishes.
+* `LGT.Digital.phaseFactor_linkPart_eq_div` — `u_x` removes the twists when `ζ^L = ζ'^L = 1`.
 * `LGT.Digital.exists_phaseGauge_iff` — on the torus the twists are a gauge transformation exactly
   when `ζ^L = ζ'^L = 1`.
 -/
@@ -424,6 +425,33 @@ private theorem pow_val_add_one (hζ : ζ ^ L = 1) (a : ZMod L) :
 def phaseGauge (ζ ζ' : ℂ) (x : ZMod L × ZMod L) : ℂ :=
   (ζ ^ x.1.val)⁻¹ * ζ' ^ x.2.val * if plaquetteParity hL x = 0 then 1 else (ζ * ζ')⁻¹
 
+omit [NeZero L] in
+/-- The numbers `u_x` are nonzero. Source: arXiv:1607.08121, lines 1812–1819. -/
+theorem phaseGauge_ne_zero (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (x : ZMod L × ZMod L) :
+    phaseGauge hL ζ ζ' x ≠ 0 := by
+  unfold phaseGauge
+  split_ifs <;> simp [hζ, hζ']
+
+/-- **`u_x` removes the twists**: when `ζ^L = ζ'^L = 1`, the twist of every link from `x` to `y`
+is `u_x / u_y`. Source: arXiv:1607.08121, lines 1812–1819. -/
+theorem phaseFactor_linkPart_eq_div (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (h : ζ ^ L = 1)
+    (h' : ζ' ^ L = 1) (e : (ZMod L × ZMod L) × Bool) :
+    phaseFactor ζ ζ' (linkPart hL e) =
+      phaseGauge hL ζ ζ' e.1 / phaseGauge hL ζ ζ' ((squareTorus L).dst e) := by
+  rcases e with ⟨⟨a, b⟩, _ | _⟩
+  · simp only [phaseFactor_linkPart_horizontal, phaseGauge,
+      plaquetteParity_add_one_fst, pow_val_add_one h]
+    rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
+    · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
+        zero_add, ite_true, ite_false]
+      field_simp
+  · simp only [phaseFactor_linkPart_vertical, phaseGauge,
+      plaquetteParity_add_one_snd, pow_val_add_one h']
+    rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
+    · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
+        zero_add, ite_true, ite_false]
+      field_simp
+
 /-- **On the torus the twists are a gauge transformation exactly when their holonomies are
 trivial**: there are nonzero numbers `u_x` with `ζ_k = u_x / u_y` for every link from `x` to `y`
 of the set `k` exactly when `ζ^L = ζ'^L = 1`. For `ζ = e^{iθ}`, `ζ' = e^{iθ'}` this is
@@ -474,22 +502,8 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
       rw [inv_pow, inv_eq_one, ← h2] at this
       exact this
   · rintro ⟨h, h'⟩
-    refine ⟨phaseGauge hL ζ ζ', fun x ↦ ?_, ?_⟩
-    · unfold phaseGauge
-      split_ifs <;> simp [hζ, hζ']
-    · rintro ⟨⟨a, b⟩, _ | _⟩
-      · simp only [phaseFactor_linkPart_horizontal, phaseGauge,
-          plaquetteParity_add_one_fst, pow_val_add_one h]
-        rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
-        · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
-            zero_add, ite_true, ite_false]
-          field_simp
-      · simp only [phaseFactor_linkPart_vertical, phaseGauge,
-          plaquetteParity_add_one_snd, pow_val_add_one h']
-        rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
-        · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
-            zero_add, ite_true, ite_false]
-          field_simp
+    exact ⟨phaseGauge hL ζ ζ', phaseGauge_ne_zero hL hζ hζ',
+      phaseFactor_linkPart_eq_div hL hζ hζ' h h'⟩
 
 end Torus
 
