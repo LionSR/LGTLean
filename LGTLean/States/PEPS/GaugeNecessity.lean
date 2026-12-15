@@ -70,9 +70,9 @@ Same note.
   `V_{e^o}` of `thm:1`, for link tensors injective on the leg, from
   `LGT.PEPS.exists_monoidHom_of_mul_linkTensor` and `LGT.PEPS.exists_monoidHom_of_linkTensor_mul`.
 
-The vertex relation `eq:13` (Theorem `thm:2`, lines 955–997) is not formalized here: its proof
-needs the injectivity of unions of injective regions (`lem:union-injective`, cited without proof)
-and left and right injective link tensors.
+`LGTLean.States.PEPS.GaugeNecessityVertex` derives `thm:1` for the regions of `def:inj-nbhd` and
+left and right injective link tensors from these theorems, and proves the vertex relation `eq:13`
+(Theorem `thm:2`, lines 955–997).
 -/
 
 open TNLean.Network.DependentBondNetwork
@@ -181,12 +181,6 @@ theorem isBoundary_of_isCut_parts {Rg Rs : Finset (V ⊕ E)} {e₀ : E} {bg : Bo
       exact ⟨hg.2, hs.2, by simp [endSite]⟩
 
 end Finite
-
-/-- The entry of a link matrix read from the end where a transformation acts: the row index at
-the target (`true`) or the column index at the source (`false`) comes first. -/
-def linkEntry {n : Type*} : Bool → Matrix n n ℂ → n → n → ℂ
-  | true, M, a, b => M a b
-  | false, M, a, b => M b a
 
 /-- Splitting a sum over a filter according to the value of `g`. -/
 theorem sum_filter_and_mul {Γ κ : Type*} [Fintype κ] [DecidableEq κ] (s : Finset Γ)

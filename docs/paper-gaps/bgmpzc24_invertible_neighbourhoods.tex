@@ -6,7 +6,7 @@
 
 \input{command}
 
-\title{Necessity of the Link Conditions for Gauge-Invariant PEPS:\\
+\title{Necessity of the Link and Vertex Conditions for Gauge-Invariant PEPS:\\
 Invertible Neighbourhoods and the Nonzero State}
 \author{}
 \date{2026-12-15}
@@ -38,34 +38,72 @@ barycentric graph other than $e$ adjacent to $\mathrm t(e)$, respectively
 $\mathrm o(e)$, and then applies the Fundamental Lemma
 \texttt{lem:fundamental} (lines 532--632).
 
+Theorem \texttt{thm:2} (lines 955--997) states that if every link at a vertex
+$v_0$ has invertible neighbourhoods, then
+\begin{equation}
+  U_{v_0}(g)\circ A_{v_0} = A_{v_0}\circ\Bigl(\bigotimes_{f\in E^{\mathrm o}_{v_0}}
+  V_{f^{\mathrm o}}(g)^{-1}\otimes\bigotimes_{e\in E^{\mathrm t}_{v_0}}
+  V_{e^{\mathrm t}}(g)\Bigr)
+\end{equation}
+(\texttt{eq:13}). The proof inverts the blocked tensor of the union
+$\Lambda_{v_0}$ of the far neighbourhoods $\Lambda^{\mathrm o}_e$ of the
+incoming links and $\Lambda^{\mathrm t}_f$ of the outgoing ones, injective by
+\texttt{lem:union-injective} (lines 740--746, cited without proof after
+Moln\'ar et al., Lemma 4), and then inverts the link tensors, ``which are
+assumed to be LRI''. The caption at lines 945--950 likewise says that the edge
+tensors are all assumed to be left and right injective (LRI); the statements
+of \texttt{thm:1} and \texttt{thm:2} do not list this assumption.
+
 \section{Deviation}
 
 \paragraph{The ``without loss of generality''.}
 The gauge transformation at $\mathrm t(e)$ acts on every link at $\mathrm t(e)$,
 so the proof needs all of them other than $e$ inside $\Lambda^{\mathrm t}$.
-Adding a link to an injective region keeps it injective when the link tensor
-is left or right injective (\texttt{def:lri}, lines 201--229, and
-\texttt{lem:injective}, lines 245--269), which \texttt{thm:1} does not assume.
-If such a link already lies in $\Lambda^{\mathrm o}$ it must be moved, and
-nothing in the paper gives injectivity of the smaller region (the caption at
-lines 945--950 asserts it). The formalization requires instead, at the end
-where the transformation acts, that the region contains every other link at
-that end. The region at the other end is arbitrary; neither region is
-required to be connected.
+Adding a link with an end in an injective region keeps it injective when the
+link tensor is injective on its other leg (\texttt{lem:injective}, lines
+245--269). This handles the links at $\mathrm t(e)$ outside both regions. A
+link at $\mathrm t(e)$ that lies in $\Lambda^{\mathrm o}$ has to be moved, and
+the caption at lines 945--950 asserts that this does not affect injectivity of
+$\Lambda^{\mathrm o}$ when the link tensors are LRI. That is false. Let $w$ be a
+vertex whose only link is $e'$, with $w = \mathrm t(e')$, two-dimensional
+virtual space on $e'$, one-dimensional physical space at $w$ and $A_w(x) = x_0$,
+and let $B_{e'}(0) = \mathbb 1$, $B_{e'}(1) = \bigl(\begin{smallmatrix}0&1\\1&0
+\end{smallmatrix}\bigr)$, a unital, hence LRI, link tensor. The blocked tensor
+of $\{w, e'\}$ maps the label $y$ on the source leg of $e'$ to
+$k\mapsto B_{e'}(k)_{0y}$, which is the identity of $\mathbb C^2$; the blocked
+tensor of $\{w\}$ is $x\mapsto x_0$, which is not injective. So removing a link
+from an injective region need not keep it injective, and the reduction is not
+available. The formalization requires instead that the far region contains no
+link at the transformed end other than $e$; the near region is then enlarged by
+\texttt{lem:injective}. Neither region is required to be connected.
 
 \paragraph{The nonzero state.}
 The source never assumes $\lvert\Psi\rangle\neq0$. The spanning step of the
 Fundamental Lemma needs a nonzero contraction of the rest of the network; if
 the state vanishes, every invariance hypothesis holds trivially and nothing
 constrains the link tensor. The formal statements assume the state is nonzero.
+A nonzero state has nonempty virtual alphabets, which is what
+\texttt{lem:union-injective} and the converse direction of \texttt{lem:injective}
+need: if a virtual space on a link between two regions is zero, both regions
+are injective for trivial reasons while their union is not.
 
 \paragraph{Uniqueness and the representation property.}
 The matrices $V(g)$ are unique, and hence form a representation, only when
 the link tensor is injective on the relevant leg: right injective for $L_e$ at
 the target and left injective for $R_e$ at the source, in the notation of
 \texttt{def:lri}. The statement of \texttt{thm:1} omits this hypothesis; the
-proof uses it (\texttt{lem:fundamental}, part (a)). Line 584 says
-``left-injective'' where lines 612 and 625 use right-injective.
+proof uses it (\texttt{lem:fundamental}, part (a)) and the caption at lines
+945--950 assumes it. Line 584 says ``left-injective'' where lines 612 and 625
+use right-injective.
+
+\paragraph{\texttt{lem:union-injective}.}
+The source cites the lemma without proof. The formalization proves it for
+regions that are full subgraphs of the barycentric graph, disjoint or not, with
+nonempty virtual alphabets. The proof goes through injectivity of a region
+relative to the legs it shares with another region: $R_1\cup R_2$ is injective
+when $R_1$ is injective and $R_2$ is injective for every fixed value of its
+legs at $R_1$, and each part of an injective union has this relative
+injectivity.
 
 \section{Formal status}
 
@@ -81,20 +119,39 @@ paper's $L_e$ and \texttt{Lk} its $R_e$:
     $g$, a matrix $W$ with $L_e(g)B_e = W B_e$, respectively
     $R_e(g)B_e = B_e W$, under disjoint injective regions at the two ends, the
     region at the transformed end containing the other links there, and a
-    nonzero state invariant under the transformation at that one vertex.
-  \item \texttt{LGT.PEPS.exists\_rep\_mul\_linkTensor\_of\_gaugeOp\_eq} and
-    \texttt{LGT.PEPS.exists\_rep\_linkTensor\_mul\_of\_gaugeOp\_eq} add leg
-    injectivity of $B_e$ and conclude with a representation $\rho$:
-    $L_e(g)B_e = \rho(g)^{-1}B_e$ and $R_e(g)B_e = B_e\rho(g)$.
+    nonzero state invariant under the transformation at that one vertex. The
+    \texttt{exists\_rep\_} versions add leg injectivity of $B_e$ and conclude
+    with a representation.
+\end{itemize}
+In \texttt{LGTLean/States/PEPS/RegionUnion.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.IsInjectiveRegion.union\_link\_iff\_of\_dst} and
+    \texttt{LGT.PEPS.IsInjectiveRegion.union\_link\_iff\_of\_src} are
+    \texttt{lem:injective} for an injective region in place of one injective
+    tensor; \texttt{LGT.PEPS.IsInjectiveRegion.union\_links} adds finitely many
+    LRI links.
+  \item \texttt{LGT.PEPS.IsInjectiveRegion.union} and
+    \texttt{LGT.PEPS.IsInjectiveRegion.biUnion} are
+    \texttt{lem:union-injective}, for nonempty virtual alphabets.
+\end{itemize}
+In \texttt{LGTLean/States/PEPS/GaugeNecessityVertex.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.exists\_mul\_linkTensor\_of\_gaugeOp\_eq\_of\_lri},
+    \texttt{LGT.PEPS.exists\_linkTensor\_mul\_of\_gaugeOp\_eq\_of\_lri} and their
+    \texttt{exists\_rep\_} versions are \texttt{thm:1} under
+    \texttt{def:inj-nbhd}, for LRI links at the transformed end and a far
+    region containing no link at that end other than $e$.
+  \item \texttt{LGT.PEPS.exists\_gaugeAction\_vertexTensor\_of\_gaugeOp\_eq} is
+    \texttt{thm:2}: for LRI links at $v_0$, invertible neighbourhoods of every
+    link at $v_0$ whose far regions contain no link at $v_0$, and a nonzero
+    state invariant under the gauge transformations at $v_0$, it gives the
+    representations of \texttt{thm:1} and the vertex relation \texttt{eq:13}.
 \end{itemize}
 Regions are full subgraphs of the barycentric graph, and the virtual and
 physical alphabets are finite (\texttt{zb15\_finite\_alphabets.tex}).
 
-Not formalized: \texttt{thm:1} under \texttt{def:inj-nbhd} alone with left and
-right injective link tensors (adding links to an injective region,
-\texttt{lem:injective}); and Theorem \texttt{thm:2} (lines 955--997), the vertex
-relation \texttt{eq:13}, which needs the injectivity of unions of injective
-regions (\texttt{lem:union-injective}, cited without proof) and left and right
-injective link tensors.
+Open: \texttt{thm:1} and \texttt{thm:2} when the far region of a link contains
+other links at the transformed end. Elimination: either an argument that does
+not move those links, or a counterexample to the theorem in that case.
 
 \end{document}
