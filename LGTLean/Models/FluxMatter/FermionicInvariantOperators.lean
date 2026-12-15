@@ -37,7 +37,7 @@ general gauge groups and does not restrict the operators. Documented in
 ## Main definitions
 
 * `LGT.FluxMatter.paritySign` — the eigenvalue `Π_{w ∈ S} (-1)^{n_w}` of a parity string.
-* `LGT.FluxMatter.fermionLoopStringSet` — Wilson loops and fermionic strings.
+* `LGT.FluxMatter.fermionLoopStringSet` — Wilson loops and fermionic strings, for any flux group.
 * `LGT.FluxMatter.fermionStringDiagSet` — their products after diagonal operators.
 
 ## Main results
@@ -128,6 +128,13 @@ theorem fermionHopping_tensorBasis {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) (
   congr 1
   ring
 
+/-- The Wilson loops of closed paths and the fermionic strings `ψ†_x U(p) ψ_y` along open paths
+`p` from `x` to `y`, with the global fermions of the Jordan–Wigner strings, for any flux group:
+integer flux for `U(1)`, fluxes in `ZMod N` for `ℤ_N`. -/
+def fermionLoopStringSet : Set (Module.End 𝕜 (StateSpace 𝕜 F V E)) :=
+  {W | ∃ (x : V) (p : Λ.Path x x), W = (system χ u hc Λ s).wilsonLoop p} ∪
+    {W | ∃ (x y : V) (p : Λ.Path x y), x ≠ y ∧ W = (system χ u hc Λ s).fermionHopping τ p}
+
 end Parity
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] (c : G →* 𝕜ˣ) {V E : Type*}
@@ -216,18 +223,10 @@ theorem exists_mem_closure_apply_tensorBasis_of_signed [Finite V]
       congr 2
       abel
 
-/-- The Wilson loops of closed paths and the fermionic strings `ψ†_x U(p) ψ_y` along open paths
-`p` from `x` to `y`, with the global fermions of the Jordan–Wigner strings, in the `U(1)` theory
-with fermionic matter. -/
-def fermionLoopStringSet [LinearOrder V] [Fintype V] : Set (Module.End 𝕜 (StateSpace 𝕜 ℤ V E)) :=
-  {W | ∃ (x : V) (p : Λ.Path x x),
-      W = (system (integerPairing c) 1 (integerPairing_one c) Λ s).wilsonLoop p} ∪
-    {W | ∃ (x y : V) (p : Λ.Path x y), x ≠ y ∧
-      W = (system (integerPairing c) 1 (integerPairing_one c) Λ s).fermionHopping τ p}
-
-/-- The products of Wilson loops and fermionic strings after diagonal operators. -/
+/-- The products of Wilson loops and fermionic strings after diagonal operators, in the `U(1)`
+theory with fermionic matter. -/
 def fermionStringDiagSet [LinearOrder V] [Fintype V] : Set (Module.End 𝕜 (StateSpace 𝕜 ℤ V E)) :=
-  closureDiagSet (fermionLoopStringSet c Λ s)
+  closureDiagSet (fermionLoopStringSet (integerPairing c) 1 (integerPairing_one c) Λ s)
 
 variable [LinearOrder V] [Fintype V]
 
@@ -241,7 +240,8 @@ theorem commute_jwString_gaussOp (x v : V) :
 
 /-- The generators commute with every Gauss law. -/
 theorem commute_gaussOp_of_mem_closure_fermion {W : Module.End 𝕜 (StateSpace 𝕜 ℤ V E)}
-    (hW : W ∈ Submonoid.closure (fermionLoopStringSet c Λ s)) (v : V) :
+    (hW : W ∈ Submonoid.closure
+      (fermionLoopStringSet (integerPairing c) 1 (integerPairing_one c) Λ s)) (v : V) :
     Commute W (gaussOp c Λ s v) := by
   induction hW using Submonoid.closure_induction with
   | mem W hW =>
