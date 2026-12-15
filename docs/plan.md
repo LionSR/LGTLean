@@ -1195,8 +1195,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.FluxMatter.commute_gauge_iff_mem_span_zmodInvariantSet`); the `ℤ₂` pair string
   `ψ†_x U(p) ψ†_y` is gauge invariant and not in the span of loops and strings
   (`pairCreation_commute_gauge_and_notMem_span`)
-- [ ] gauge-invariant operators for nonabelian groups, and for `ℤ_N` with fermionic
-  (Jordan–Wigner) matter
+- [x] gauge-invariant operators of `ℤ_N` with fermionic (Jordan–Wigner) matter
+  (`Models/FluxMatter/ZNFermionicInvariantOperators.lean`): Wilson loops, fermionic strings
+  `ψ†_x U(p) ψ_y` and fermionic junctions of `N` strings span the operators with finitely many
+  flux transfers commuting with every gauge transformation
+  (`LGT.FluxMatter.commute_gauge_iff_mem_span_fermionZModInvariantSet`); the fermionic
+  generators are the hard-core ones up to signs `ε(occ)`, `ε² = 1` (`IsSignedOf`), so the
+  signed realization of the hard-core case applies; fermionic `ℤ₂` counterexample
+  `fermionPairCreation_commute_gauge_and_notMem_span`
+- [ ] gauge-invariant operators for nonabelian groups
 
 Notes for whoever continues:
 

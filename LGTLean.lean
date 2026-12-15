@@ -114,6 +114,7 @@ import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
+import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum

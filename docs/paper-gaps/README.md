@@ -79,8 +79,8 @@ Notes:
   with fermions (Jordan–Wigner) for `U(1)`. For `ℤ_N` with dynamical hard-core
   matter, an extension of the source, loops and strings `ψ† U ψ` do not suffice
   (the `ℤ₂` pair string is formalized as a counterexample), and with junctions
-  of `N` strings the span is exact. Nonabelian groups and fermionic `ℤ_N` matter
-  are open.
+  of `N` strings the span is exact, likewise with fermionic (Jordan–Wigner)
+  matter. Nonabelian groups are open.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
