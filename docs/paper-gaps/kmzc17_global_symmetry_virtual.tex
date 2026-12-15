@@ -1,0 +1,102 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Global Symmetry of a Matter Matrix Product Vector: the Virtual
+Representation}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
+\texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
+
+The setting (line 612) takes a unitary representation $\Theta$ of $G$ on the
+physical space. Definition \texttt{def:OneDofGlobalSymm} (line 624): the
+matrix product vector has a global symmetry if
+$\Theta(g)^{\otimes N}\lvert\psi^N_A\rangle=\lvert\psi^N_A\rangle$ for all $N$
+and $g$. Theorem \texttt{thm:GlobalSymmVirtTrans} (lines 1246--1263, proof at
+lines 1530--1607): for $A$ in canonical form II and $G$ a connected Lie group,
+\[
+  \sum_{i'}\Theta(g)_{ii'}A^{i'}=X(g)^{-1}A^iX(g),\qquad
+  X(g)=\bigoplus_j\bigoplus_qX_j(g),
+\]
+with each $X_j$ a projective representation.
+
+The proof applies Corollary \texttt{thm:GlobalSymmUnitary} (lines
+1486--1520) to each $\Theta(g)$, which gives a permutation $\Pi(g)$ of the
+blocks, shows that $g\mapsto\Pi(g)$ is a representation
+(\texttt{lem:PiIsRep}, lines 1551--1590) and concludes from connectedness and
+smoothness (line 1588) that $\Pi(g)=1$; then $X_j(g)X_j(h)$ and $X_j(gh)$ are
+proportional by the uniqueness of the gauge of a normal tensor (lines
+1592--1604).
+
+\section{Formalization}
+
+\paragraph{One normal block, any group.}
+\texttt{LGTLean/States/GlobalSymmetry.lean} proves the theorem for a normal
+tensor $A$, the canonical form with one block, for any group and any
+representation $\Theta$, unitary or not
+(\texttt{LGT.MPS.exists\_projectiveRepresentation\_of\_global\_invariant}),
+and with unitary $X(g)$ when $A$ is left-canonical and $\Theta$ unitary
+(\texttt{\dots\_unitary\_projectiveRepresentation\_\dots}). For one block no
+permutation and no phase arise, so connectedness is not needed. This is the
+scope restriction of this note: one block in place of a canonical form.
+
+\paragraph{The canonical form, a connected group.}
+\texttt{LGTLean/States/GlobalSymmetryCF.lean} proves the source's theorem
+(\texttt{LGT.MPS.exists\_projectiveRepresentation\_of\_global\_invariant\_of\_connected})
+for $A$ presented by a basis of normal tensors,
+$A=\bigoplus_j\bigoplus_q\mu_{j,q}A_j$ (TNLean's
+\texttt{IsBNTSectorPresentation}; canonical form II is not needed), $G$ a
+preconnected topological group and $\Theta$ a continuous unitary
+representation. Continuity is part of ``representation of a Lie group''; the
+Lie structure is not used. The conclusion is stated for the tensor
+$\bigoplus_j\bigoplus_q\mu_{j,q}A_j$ of the presentation, which is $A$ in the
+source's block form without gauges (\texttt{eq:BsBlockStructure}).
+
+The proof differs from the source's in two places.
+\begin{itemize}
+\item \emph{The permutation.} The rotated tensors $\Theta(g)A_j$ form again
+  a basis of normal tensors presenting $\Theta(g)A$
+  (\texttt{isBNTSectorPresentation\_rotatePhysical}), and the fundamental
+  theorem matches them with the $A_j$ up to a permutation $\beta_g$, gauges
+  and phases (\texttt{exists\_perm\_gaugePhaseEquiv\_of\_rotatePhysical}). At a
+  length $N$ where the $\lvert\psi^N_{A_j}\rangle$ are linearly independent,
+  $\beta_g(k)=j$ exactly when $\lvert\psi^N_{\Theta(g)A_k}\rangle$ lies on
+  the line of $\lvert\psi^N_{A_j}\rangle$, a closed condition in $g$; these
+  finitely many closed sets cover $G$ and are disjoint, so each is open, and
+  $\beta_g(k)=k$ by connectedness. That $\beta$ is a homomorphism is not
+  used.
+\item \emph{The phases.} The phases $e^{i\varphi_k(g)}$ of
+  \texttt{prop:similarBNTs} (line 1450) are dropped in the source (see
+  \texttt{kmzc17\_global\_symmetry\_q\_blocks.tex}). Comparing the
+  expansions of $\Theta(g)^{\otimes N}\lvert\psi^N_A\rangle=\lvert\psi^N_A
+  \rangle$ in the linearly independent vectors gives
+  $c_k(N)e^{iN\varphi_k(g)}=c_k(N)$ with $c_k(N)=\sum_q\mu_{k,q}^N$, which is
+  nonzero at some large $N_1$; so $e^{i\varphi_k(g)}$ is an $N_1$-th root of
+  unity, constant in $g$ by the same argument, and equal to one at $g=1$.
+\end{itemize}
+The blocks $X_j$ may have different multipliers, so
+$X=\bigoplus_j\bigoplus_qX_j$ is not a projective representation itself; the
+source states the projective property block by block (line 1257). Unitarity
+of the $X_j$ is not part of the source's statement and is not proved for the
+canonical form.
+
+\section{Elimination}
+
+None needed: the source's theorem is formalized with weaker hypotheses in
+\texttt{GlobalSymmetryCF.lean}; the one-block file is a separate statement
+for an arbitrary group.
+
+\end{document}
