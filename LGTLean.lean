@@ -73,6 +73,7 @@ import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
+import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
@@ -163,6 +164,7 @@ import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterNested
 import LGTLean.Reduction.Digital.TrotterSharp
+import LGTLean.Reduction.Digital.TrotterSharpNested
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator

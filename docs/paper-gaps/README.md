@@ -151,5 +151,8 @@ Notes:
   by counting overlapping triples, reproducing the electric–magnetic constant
   of line 1158 and cruder elsewhere (scope restriction); the local constants
   of lines 1120–1143 and 1166 are reproduced through a unitary change of
-  fermion modes in place of `𝒰_W` (local fix), the cubic constant of line
-  1171 is open.
+  fermion modes in place of `𝒰_W` (local fix), and the nested constants of
+  lines 1157–1171 through unitary bonds on lattices where pairwise meeting
+  bonds share a vertex; the model is stated for a finite group, a character
+  and the even torus with `L > 2`; the cubic-lattice evaluation of the counts
+  is open.
