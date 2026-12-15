@@ -32,7 +32,8 @@ Source: Zohar and Cirac, arXiv:1905.00652v2, Section "hard-core bosons", lines 2
 Gauss law `G |ψ⟩ = n |ψ⟩` (`GaussG`), the mass term `M Σ (-1)^s G` on physical states (`HMM`),
 and the hopping term between projectors `P_1(x) … P_0(x + e_i)` (`Hspinphys`). There the matter
 is removed by the unitary `Π_x σ_x(x)^{G(x)}`, after which it is in a fixed product state; the
-statement here is the same reduction written as an intertwining relation, without the unitary.
+statement here is the same reduction written as an intertwining relation. The unitary itself is
+`LGT.FluxMatter.matterRemoval` in `LGTLean.Models.FluxMatter.MatterRemoval`.
 
 **Local fix (order of the projectors in `Hspinphys`):** the source prints the physical hopping
 term as `P_1(x) σ₊(x) U(x, i) σ₋(x + e_i) P_0(x + e_i)` and the final one as

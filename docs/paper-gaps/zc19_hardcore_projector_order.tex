@@ -103,14 +103,18 @@ $G(\mathrm{src}\,e)=1$ and $G(\mathrm{dst}\,e)=0$. This is the corrected
 form $U\,P_0(\mathrm{src})\,P_1(\mathrm{dst})$ and its adjoint.
 
 The statement is an intertwining relation. The unitary $\mathcal U$ of the
-source, which brings the matter to a fixed product state, is not formalized;
-neither are plaquette terms, which do not involve the matter.
+source, which brings the matter to a fixed product state, is formalized as a
+permutation of the product basis; with it the transformed Hamiltonian on the
+states with no particle is $H'$:
+$\mathcal U H\,\mathcal U^\dagger W_0=W_0H'$.
 
 \section{Lean declarations}
 
 \texttt{LGT.FluxMatter.gaussCharge},
 \texttt{LGT.FluxMatter.Admissible},
 \texttt{LGT.FluxMatter.fluxHamiltonian},
-\texttt{LGT.FluxMatter.hamiltonian\_comp\_embedFlux}.
+\texttt{LGT.FluxMatter.hamiltonian\_comp\_embedFlux},
+\texttt{LGT.FluxMatter.matterRemoval},
+\texttt{LGT.FluxMatter.conj\_matterRemoval\_hamiltonian\_comp\_embedEmpty}.
 
 \end{document}

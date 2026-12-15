@@ -1,0 +1,83 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Direction of the Controlled Transformations Removing the Gauge Field or the Matter}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Removing Staggered Fermionic Matter in $U(N)$ and
+$SU(N)$ Lattice Gauge Theories}, arXiv:1905.00652v2, source file
+\texttt{Fermions.tex}, lines 172--292. Conventions: $[\phi,E]=i$ and
+$U=e^{i\phi}$ raises $E$ (lines 85--97); the link $(\mathbf x,i)$ leaves
+$\mathbf x$; $D(\mathbf x)=\sum_i\bigl(E(\mathbf x,i)-E(\mathbf x-\mathbf e_i,i)\bigr)$
+and the Gauss law is $D\lvert\psi\rangle=Q\lvert\psi\rangle$ (label
+\texttt{GaussD}).
+
+\section{The deviations}
+
+\paragraph{The transformation $\mathcal W$ in $1+1$ dimensions (lines 179--190).}
+The source wants $\mathcal W\lvert\psi\rangle=\lvert 0\rangle_{\mathrm{gauge}}
+\otimes\cdots$ (label \texttt{Wtrans}) and prints
+\begin{equation}
+  \mathcal W=\exp\Bigl(i\sum_x\phi(x)\sum_{y<x}Q(y)\Bigr),\qquad
+  \mathcal W E(x)\mathcal W^\dagger=E(x)-\sum_{y<x}Q(y).
+\end{equation}
+The second identity is correct for the printed $\mathcal W$, which raises
+$E(x)$ by $\sum_{y<x}Q(y)$. But then $\mathcal W\lvert\psi\rangle$ has the
+flux $2\sum_yQ(y)$ on a physical state, not zero: the operator
+$E-\sum Q$ vanishes on $\lvert\psi\rangle$, not on
+$\mathcal W\lvert\psi\rangle$. The transformation satisfying \texttt{Wtrans}
+is $\mathcal W^\dagger$, for which $\mathcal W E\mathcal W^\dagger$ is replaced
+by $(\mathcal W^\dagger)^\dagger E\,\mathcal W^\dagger=E-\sum Q$.
+Moreover, with the link $x$ leaving $x$ and open boundaries, the Gauss law
+$E(x)-E(x-1)=Q(x)$ gives $E(x)=\sum_{y\le x}Q(y)$, not $\sum_{y<x}Q(y)$.
+
+\paragraph{The transformed Gauss law (lines 249--257).}
+From $\mathcal UD\mathcal U^\dagger=D$ and $\mathcal UQ\mathcal U^\dagger=Q+D$
+(label \texttt{Qtrans}) the source concludes
+$\mathcal U(D-Q)\mathcal U^\dagger=0$. The two identities give
+$\mathcal U(D-Q)\mathcal U^\dagger=-Q$: the transformed states satisfy
+$Q\lvert\tilde\psi\rangle=0$, which is the intended conclusion that the matter
+is removed and no constraint is left on the gauge field.
+
+\paragraph{The unitary gauge (line 285).}
+The source prints $\mathcal U\phi(\mathbf x,i)\mathcal U^\dagger
+=\phi(\mathbf x,i)+\theta(\mathbf x+\mathbf e_i)-\theta(\mathbf x+\mathbf e_i)$.
+With $\mathcal U=e^{i\sum E(\mathbf x,i)(\theta(\mathbf x+\mathbf e_i)-\theta(\mathbf x))}$
+it is $\phi(\mathbf x,i)+\theta(\mathbf x+\mathbf e_i)-\theta(\mathbf x)$, as
+needed for the conclusion on line 289.
+
+\section{What is formalized}
+
+On the product basis all three transformations are permutations of the
+configurations (\texttt{LGT.tensorPerm}), hence unitary for the $\ell^2$
+pairing. The removal of the gauge field on the open chain lowers the flux on
+the link $e$ by $\sum_{k\le e}Q_k$; it sends the Gauss-law states to zero flux,
+conjugating by its inverse gives $E_e-\sum_{k\le e}Q_k$, and on the states
+with zero flux the transformed Hamiltonian is the long-range Hamiltonian of
+the matter. The removal of the matter transforms the charge into $Q+D$, so the
+Gauss law into $-Q$. The unitary gauge turns the configuration change of
+$\Phi^\dagger(\mathbf x)U(\mathbf x,i)\Phi(\mathbf x+\mathbf e_i)$ into that of
+$U(\mathbf x,i)$ alone.
+
+\section{Lean declarations}
+
+\texttt{LGT.Schwinger.gaugeRemoval},
+\texttt{LGT.Schwinger.gaugeRemoval\_comp\_embed},
+\texttt{LGT.Schwinger.conj\_symm\_gaugeRemoval\_fluxOp},
+\texttt{LGT.Schwinger.conj\_gaugeRemoval\_hamiltonian\_comp\_embedZeroFlux},
+\texttt{LGT.conj\_controlledMatter\_charge},
+\texttt{LGT.ScalarMatter.unitaryGauge\_mul\_hop\_mul\_inv}.
+
+\end{document}
