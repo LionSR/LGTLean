@@ -516,12 +516,30 @@ as $VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$ up to the global phase.
 \texttt{LGT.Digital.exists\_phaseGauge\_iff} the holonomy condition of
 correction 8.
 
+On the model, \texttt{LGT.FiniteGroupFermion.parts\_eq\_twist} writes each
+gauge--matter part as $H_k=F_k+B_k$, the hops forward and back of the links
+of $k$, and \texttt{LGT.FiniteGroupFermion.isChargedHopping} proves
+$N_eF_k=F_k(N_e+1)$, $N_eB_k=B_k(N_e-1)$ for $k=eh,ev$, the same with $N_o$
+for $k=oh,ov$, and $[N_e,N_o]=0$, from the shift of
+$\sum_{v\in s}n_v$ by $[x\in s]-[y\in s]$ under the hop
+$\psi^\dagger_xW(p)\psi_y$ along any path
+(\texttt{LGT.GaugeSystem.isLadder\_sum\_matterEmb\_fermionHopping});
+\texttt{LGT.FiniteGroupFermion.commute\_totalNumber\_hops} is the
+conservation of $N=N_e+N_o$ by the hopping.
+\texttt{LGT.FiniteGroupFermion.phaseGaugeUnit} is $V=\prod_xu_x^{n_x}$ on
+the configuration matrices, the diagonal matrix of $\prod_xu_x$ over the
+occupied vertices (\texttt{LGT.FiniteGroupFermion.coe\_phaseGaugeUnit}), and
+\texttt{LGT.FiniteGroupFermion.isPhaseGauge} proves that it multiplies the
+hops of the links from $x$ to $y$ by $u_x/u_y$ and $u_y/u_x$.
+\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mul\_eq\_conj} and
+\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mulVec\_eq} are
+appendix B on the model: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
+of $N$ fermions $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ acts as
+$e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$.
+
 Not formalized: arbitrary Hilbert spaces and compact groups; matter in a
 representation of dimension greater than one in the model of the complete
-step; the relations $N_eF_k=F_k(N_e+1)$, $N_eB_k=B_k(N_e-1)$ for the hops
-of the model and the operator $\prod_xu_x^{n_x}$ on the configuration
-matrices, which would make appendix B a statement about the model and not
-only about the relations; the atomic implementation (scattering
-Hamiltonians, timings).
+step, and with it appendix B for such matter; the atomic implementation
+(scattering Hamiltonians, timings).
 
 \end{document}
