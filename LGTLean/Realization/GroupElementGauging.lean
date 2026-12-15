@@ -33,10 +33,11 @@ with `P = ∏_v P_v` the projector onto the gauge-invariant subspace
   Since `P` is an orthogonal projection, `J† G = J† P J = G† G`. Hence `G ψ = 0` exactly when
   `Π_triv ψ = 0`, and `G` is injective on symmetric states.
 
-The general twirl `𝒢_Γ[O] = 𝒫_Γ[O ⊗ |1⟩⟨1|]` of the source is not defined here: for the two kinds
-of terms above the gauged operator is given in the closed form the source computes for it, and
-`LGT.GroupElement.gaugingMap_apply_of_commute` reduces every further case to two properties of
-the gauged operator (gauge invariance and its action on `ψ ⊗ ⊗_e |1⟩`).
+For the two kinds of terms above the gauged operator is given in the closed form the source
+computes for it, and `LGT.GroupElement.gaugingMap_apply_of_commute` reduces every further case to
+two properties of the gauged operator (gauge invariance and its action on `ψ ⊗ ⊗_e |1⟩`). The
+general twirl `𝒢_Γ[O] = 𝒫_Γ[O ⊗ |1⟩⟨1|]` of the source is
+`LGT.GroupElement.operatorGauging` (`LGTLean/Realization/GroupElementTwirl.lean`).
 
 ## Conventions
 
