@@ -34,8 +34,9 @@ the phases `V_{W'}(θ) = e^{-iθ N_k}`, `N_k` the number of fermions at the vert
   (`LGT.Digital.exists_phaseGauge_iff`).
 
 The abstract statements are about elements of a complete normed algebra; the hops `F_k`, `B_k` and
-the numbers `N_e`, `N_o` of fermions at the even and odd vertices enter only through the relations
-`N F = F (N + 1)`, `N B = B (N - 1)`.
+the numbers `N_e`, `N_o` of fermions at the even and odd vertices enter only through the ladder
+relations `N F = F (N + 1)`, `N B = B (N - 1)` (`LGT.IsLadder`), and the gauge transformation `V`
+through the phase relations `V F = ζ F V`, `V B = ζ⁻¹ B V` (`LGT.IsPhased`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the phases
 `V_{W'}(θ)` (lines 1290–1353), the steps `W'_k` of the complete sequence (lines 1379–1451), and
@@ -128,16 +129,14 @@ variable {N F B : 𝔸}
 /-- **A phase moves through the twisted hopping**: if `N F = F (N + 1)` and `N B = B (N - 1)`,
 then `e^{wN} (ζ F + ζ⁻¹ B) = (ζ' F + ζ'⁻¹ B) e^{wN}` with `ζ' = ζ e^w`. Source:
 arXiv:1607.08121, lines 1768–1774. -/
-theorem exp_smul_mul_twist (hF : N * F = F * (N + 1)) (hB : N * B = B * (N - 1)) (w ζ : ℂ) :
+theorem exp_smul_mul_twist (hF : IsLadder N (1 : ℂ) F) (hB : IsLadder N (-1 : ℂ) B) (w ζ : ℂ) :
     exp (w • N) * twist F B ζ = twist F B (ζ * Complex.exp w) * exp (w • N) := by
-  have hF' : N * F = F * (N + (1 : ℂ) • 1) := by rw [one_smul]; exact hF
-  have hB' : N * B = B * (N + (-1 : ℂ) • 1) := by rw [neg_one_smul, ← sub_eq_add_neg]; exact hB
-  rw [twist, twist, mul_add, mul_smul_comm, mul_smul_comm, exp_smul_mul_of_mul_eq hF',
-    exp_smul_mul_of_mul_eq hB', smul_smul, smul_smul, add_mul, smul_mul_assoc, smul_mul_assoc,
+  rw [twist, twist, mul_add, mul_smul_comm, mul_smul_comm, exp_smul_mul_of_mul_eq hF.mul_eq,
+    exp_smul_mul_of_mul_eq hB.mul_eq, smul_smul, smul_smul, add_mul, smul_mul_assoc, smul_mul_assoc,
     mul_one, mul_neg_one, Complex.exp_neg, mul_inv]
 
 /-- The phase moves through the exponential of the twisted hopping. -/
-theorem exp_smul_mul_exp_twist (hF : N * F = F * (N + 1)) (hB : N * B = B * (N - 1))
+theorem exp_smul_mul_exp_twist (hF : IsLadder N (1 : ℂ) F) (hB : IsLadder N (-1 : ℂ) B)
     (w ζ z : ℂ) :
     exp (w • N) * exp (z • twist F B ζ) =
       exp (z • twist F B (ζ * Complex.exp w)) * exp (w • N) := by
@@ -150,8 +149,8 @@ theorem exp_smul_mul_exp_twist (hF : N * F = F * (N + 1)) (hB : N * B = B * (N -
 `e^{w'N} e^{z(ζF + ζ⁻¹B)} e^{wN} = e^{(w+w')N} e^{z(ζ''F + ζ''⁻¹B)}` with `ζ'' = ζ e^{-w}`. For
 `w = -iθ`, `w' = -iθ'` and `ζ = 1` this is `W'_{ev} = e^{-i(θ+θ')N} W_{ev}(e^{iθ})`. Source:
 arXiv:1607.08121, lines 1768–1774. -/
-theorem exp_mul_exp_twist_mul_exp (hF : N * F = F * (N + 1)) (hB : N * B = B * (N - 1))
-    (w w' ζ z : ℂ) :
+theorem exp_mul_exp_twist_mul_exp (hF : IsLadder N (1 : ℂ) F)
+    (hB : IsLadder N (-1 : ℂ) B) (w w' ζ z : ℂ) :
     exp (w' • N) * exp (z • twist F B ζ) * exp (w • N) =
       exp ((w + w') • N) * exp (z • twist F B (ζ * Complex.exp (-w))) := by
   have h := exp_smul_mul_exp_twist hF hB w (ζ * Complex.exp (-w)) z
@@ -189,10 +188,15 @@ variable {Ne No : 𝔸} {F B : DigitalPart → 𝔸}
 /-- The relations of the hopping of the even link sets with the number `N_e` of fermions at the
 even vertices, and of the odd link sets with the number `N_o` at the odd vertices. -/
 structure IsChargedHopping (Ne No : 𝔸) (F B : DigitalPart → 𝔸) : Prop where
-  even_F : ∀ k ∈ [evenHorizontal, evenVertical], Ne * F k = F k * (Ne + 1)
-  even_B : ∀ k ∈ [evenHorizontal, evenVertical], Ne * B k = B k * (Ne - 1)
-  odd_F : ∀ k ∈ [oddHorizontal, oddVertical], No * F k = F k * (No + 1)
-  odd_B : ∀ k ∈ [oddHorizontal, oddVertical], No * B k = B k * (No - 1)
+  /-- `N_e F_k = F_k (N_e + 1)` on the even link sets. -/
+  even_F : ∀ k ∈ [evenHorizontal, evenVertical], IsLadder Ne (1 : ℂ) (F k)
+  /-- `N_e B_k = B_k (N_e - 1)` on the even link sets. -/
+  even_B : ∀ k ∈ [evenHorizontal, evenVertical], IsLadder Ne (-1 : ℂ) (B k)
+  /-- `N_o F_k = F_k (N_o + 1)` on the odd link sets. -/
+  odd_F : ∀ k ∈ [oddHorizontal, oddVertical], IsLadder No (1 : ℂ) (F k)
+  /-- `N_o B_k = B_k (N_o - 1)` on the odd link sets. -/
+  odd_B : ∀ k ∈ [oddHorizontal, oddVertical], IsLadder No (-1 : ℂ) (B k)
+  /-- `N_e` and `N_o` commute. -/
   commute : Commute Ne No
 
 /-- **The product of the four gauge–matter steps with their phases** (appendix B):
@@ -310,17 +314,18 @@ theorem phase_product_mul (h : IsChargedHopping Ne No F B)
 lines 1812–1819. -/
 def IsPhaseGauge (V : 𝔸ˣ) (F B : DigitalPart → 𝔸) (ζ : DigitalPart → ℂ) : Prop :=
   ∀ k ∈ [oddHorizontal, oddVertical, evenHorizontal, evenVertical],
-    V * F k * ↑V⁻¹ = ζ k • F k ∧ V * B k * ↑V⁻¹ = (ζ k)⁻¹ • B k
+    IsPhased (V : 𝔸) (ζ k) (F k) ∧ IsPhased (V : 𝔸) (ζ k)⁻¹ (B k)
 
 /-- The twisted step is the untwisted step conjugated by a gauge transformation removing the
 twist. -/
 theorem twistedStep_eq_conj (V : 𝔸ˣ) {ζ : DigitalPart → ℂ} {k : DigitalPart}
-    (hF : V * F k * ↑V⁻¹ = ζ k • F k) (hB : V * B k * ↑V⁻¹ = (ζ k)⁻¹ • B k) (z : ℂ) :
+    (hF : IsPhased (V : 𝔸) (ζ k) (F k)) (hB : IsPhased (V : 𝔸) (ζ k)⁻¹ (B k)) (z : ℂ) :
     twistedStep F B z ζ k = V * twistedStep F B z (fun _ ↦ 1) k * ↑V⁻¹ := by
   let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℂ 𝔸
   rw [twistedStep, twistedStep, ← exp_units_conj]
   congr 1
-  simp only [twist, inv_one, one_smul, mul_smul_comm, smul_mul_assoc, mul_add, add_mul, hF, hB]
+  simp only [twist, inv_one, one_smul, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
+    IsPhased.conj_eq V hF, IsPhased.conj_eq V hB]
 
 /-- **The phases have no physical effect** (appendix B): if the total number of fermions
 commutes with the hopping of the even link sets and a gauge transformation `V` removes the twists,
@@ -363,8 +368,24 @@ theorem plaquetteParity_add_one_snd (a b : ZMod L) :
     plaquetteParity hL (a, b + 1) = plaquetteParity hL (a, b) + 1 :=
   plaquetteParity_dst hL ((a, b), true)
 
-private theorem zmod_two_cases (p : ZMod 2) : p = 0 ∨ p = 1 := by
-  revert p; decide
+/-- The links of the even sets start at even vertices. Source: arXiv:1607.08121, line 663. -/
+theorem plaquetteParity_eq_zero_of_linkPart {k : DigitalPart} (hk : k ∈ [evenHorizontal,
+    evenVertical]) {e : (ZMod L × ZMod L) × Bool} (h : linkPart hL e = k) :
+    plaquetteParity hL e.1 = 0 := by
+  by_contra hne
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
+  simp only [linkPart, hne, ↓reduceIte] at h
+  rcases hk with rfl | rfl <;> split_ifs at h
+
+/-- The links of the odd sets start at odd vertices. Source: arXiv:1607.08121, line 663. -/
+theorem plaquetteParity_eq_one_of_linkPart {k : DigitalPart} (hk : k ∈ [oddHorizontal,
+    oddVertical]) {e : (ZMod L × ZMod L) × Bool} (h : linkPart hL e = k) :
+    plaquetteParity hL e.1 = 1 := by
+  by_contra hne
+  have h0 := (plaquetteParity_eq_zero_or_eq_one hL e.1).resolve_right hne
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
+  simp only [linkPart, h0, ↓reduceIte] at h
+  rcases hk with rfl | rfl <;> split_ifs at h
 
 theorem phaseFactor_linkPart_horizontal (x : ZMod L × ZMod L) :
     phaseFactor ζ ζ' (linkPart hL (x, false)) =
@@ -389,7 +410,7 @@ theorem phaseFactor_curl (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (v : ZMod L × ZMod
         phaseFactor ζ ζ' (linkPart hL (v, true)) := by
   simp only [phaseFactor_linkPart_horizontal, phaseFactor_linkPart_vertical,
     plaquetteParity_add_one_fst, plaquetteParity_add_one_snd]
-  rcases zmod_two_cases (plaquetteParity hL v) with h | h <;>
+  rcases plaquetteParity_eq_zero_or_eq_one hL v with h | h <;>
   · simp only [h, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
       zero_add, ite_true, ite_false]
     field_simp
@@ -441,13 +462,13 @@ theorem phaseFactor_linkPart_eq_div (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) (h : ζ 
   rcases e with ⟨⟨a, b⟩, _ | _⟩
   · simp only [phaseFactor_linkPart_horizontal, phaseGauge,
       plaquetteParity_add_one_fst, pow_val_add_one h]
-    rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
+    rcases plaquetteParity_eq_zero_or_eq_one hL (a, b) with hp | hp <;>
     · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
         zero_add, ite_true, ite_false]
       field_simp
   · simp only [phaseFactor_linkPart_vertical, phaseGauge,
       plaquetteParity_add_one_snd, pow_val_add_one h']
-    rcases zmod_two_cases (plaquetteParity hL (a, b)) with hp | hp <;>
+    rcases plaquetteParity_eq_zero_or_eq_one hL (a, b) with hp | hp <;>
     · simp only [hp, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
         zero_add, ite_true, ite_false]
       field_simp
@@ -473,7 +494,7 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
       rw [show x.1 + 2 = x.1 + 1 + 1 by ring]
       have hx := hu (x.1 + 1, x.2)
       have hy := hu (x.1 + 1 + 1, x.2)
-      rcases zmod_two_cases (plaquetteParity hL x) with h | h <;>
+      rcases plaquetteParity_eq_zero_or_eq_one hL x with h | h <;>
       · simp only [h, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
           zero_add, ite_true, ite_false] at h1 h3
         rw [eq_div_iff hx] at h1
@@ -488,7 +509,7 @@ theorem exists_phaseGauge_iff (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 0) :
       rw [show x.2 + 2 = x.2 + 1 + 1 by ring]
       have hx := hu (x.1, x.2 + 1)
       have hy := hu (x.1, x.2 + 1 + 1)
-      rcases zmod_two_cases (plaquetteParity hL x) with h | h <;>
+      rcases plaquetteParity_eq_zero_or_eq_one hL x with h | h <;>
       · simp only [h, show (1 : ZMod 2) + 1 = 0 by decide, show (1 : ZMod 2) ≠ 0 by decide,
           zero_add, ite_true, ite_false] at h1 h3
         rw [eq_div_iff hx] at h1

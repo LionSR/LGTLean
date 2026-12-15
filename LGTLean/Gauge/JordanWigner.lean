@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.WilsonLine
+import LGTLean.Net.LadderPhase
 import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Tactic.NoncommRing
@@ -48,6 +49,10 @@ anticommutation relations).
 * `LGT.GaugeSystem.jwAnnihilation_jwCreation`, `LGT.GaugeSystem.jwAnnihilation_anticomm`,
   `LGT.GaugeSystem.jwCreation_anticomm` — the canonical anticommutation relations.
 * `LGT.GaugeSystem.conj_gauge_fermionHopping` — fermionic hopping terms are gauge invariant.
+* `LGT.GaugeSystem.isPhased_jwStringOn_matterEmb` — a product of on-site elements multiplies an
+  operator of one of its vertices by the phase of that vertex; with
+  `LGT.GaugeSystem.jwStringOn_mul_jwStringOn` and `LGT.GaugeSystem.jwStringOn_one`, the products
+  of on-site elements multiply vertexwise.
 * `LGT.GaugeSystem.jwStringOn_univ_mul_jwCreation`,
   `LGT.GaugeSystem.jwStringOn_univ_mul_jwAnnihilation` — the total parity `∏_v τ_v`
   anticommutes with the global fermions; `LGT.GaugeSystem.commute_linkEmb_jwCreation`,
@@ -129,6 +134,45 @@ theorem jwStringOn_mul_self (hτ : ∀ v, τ v * τ v = 1) (s : Finset V) :
       _ = S.matterEmb a (τ a * τ a) * (S.jwStringOn τ s * S.jwStringOn τ s) := by
           rw [hc.eq, map_mul]; noncomm_ring
       _ = 1 := by rw [hτ, map_one, ih, one_mul]
+
+/-- **A product of on-site operators multiplies an operator of a vertex by a phase**: if
+`u_x a = ζ a u_x`, then `(Π_{v ∈ s} u_v) a = ζ a (Π_{v ∈ s} u_v)` for `x ∈ s`. -/
+theorem isPhased_jwStringOn_matterEmb {s : Finset V} {x : V} (hx : x ∈ s) {a : AM x} {ζ : 𝕜}
+    (h : IsPhased (τ x) ζ a) : IsPhased (S.jwStringOn τ s) ζ (S.matterEmb x a) := by
+  classical
+  have hx' : x ∉ s.erase x := Finset.notMem_erase x s
+  rw [← Finset.insert_erase hx, Finset.insert_eq,
+    S.jwStringOn_union τ (Finset.disjoint_singleton_left.mpr hx'), jwStringOn_singleton]
+  simpa only [mul_one] using (h.map (S.matterEmb x)).mul_left
+    (IsPhased.of_commute (S.commute_jwStringOn_matterEmb τ hx' a))
+
+/-- The product of two products of on-site operators is the product of the products at each
+vertex. -/
+theorem jwStringOn_mul_jwStringOn (τ' : ∀ v, AM v) (s : Finset V) :
+    S.jwStringOn τ s * S.jwStringOn τ' s = S.jwStringOn (fun v ↦ τ v * τ' v) s := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [jwStringOn_empty]
+  | insert a s ha ih =>
+    have hd := Finset.disjoint_singleton_left.mpr ha
+    rw [Finset.insert_eq, S.jwStringOn_union τ hd, S.jwStringOn_union τ' hd,
+      S.jwStringOn_union _ hd, jwStringOn_singleton, jwStringOn_singleton, jwStringOn_singleton,
+      ← ih, map_mul]
+    have hc := S.commute_jwStringOn_matterEmb τ ha (τ' a)
+    calc S.matterEmb a (τ a) * S.jwStringOn τ s * (S.matterEmb a (τ' a) * S.jwStringOn τ' s)
+        = S.matterEmb a (τ a) * (S.jwStringOn τ s * S.matterEmb a (τ' a)) *
+            S.jwStringOn τ' s := by noncomm_ring
+      _ = S.matterEmb a (τ a) * S.matterEmb a (τ' a) *
+            (S.jwStringOn τ s * S.jwStringOn τ' s) := by rw [hc.eq]; noncomm_ring
+
+/-- The product of the units of the vertices is one. -/
+theorem jwStringOn_one (s : Finset V) : S.jwStringOn (fun _ ↦ 1) s = 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact S.jwStringOn_empty _
+  | insert a s ha ih =>
+    rw [Finset.insert_eq, S.jwStringOn_union _ (Finset.disjoint_singleton_left.mpr ha),
+      jwStringOn_singleton, ih, map_one, one_mul]
 
 section Order
 

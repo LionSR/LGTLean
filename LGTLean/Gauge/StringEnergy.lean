@@ -37,6 +37,11 @@ have an excess of energy of `2m` … plus a flux energy proportional to the stri
 ## Main results
 
 * `LGT.GaugeSystem.matterNumber_mul_fermionHopping` — the mass term.
+* `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping` — the hop shifts the number of
+  particles on a set `s` of vertices by `[x ∈ s] - [y ∈ s]` (`LGT.IsLadder`).
+* `LGT.GaugeSystem.isPhased_jwStringOn_fermionHopping` — a product `Π_v u_v` of on-site elements
+  multiplies the hop by `ζ_x ζ'_y` (`LGT.IsPhased`), the gauge transformation removing a static
+  `U(1)` potential of arXiv:1607.08121, lines 1812–1819.
 * `LGT.GaugeSystem.electric_mul_wilsonLine_mul_proj` — the electric term.
 * `LGT.GaugeSystem.electric_mul_fermionHopping_mul_proj` — the electric term along the string
   operator.
@@ -223,6 +228,53 @@ theorem matterNumber_mul_fermionHopping (hNτ : ∀ v, Commute (N v) (τ v))
     mul_sub, sub_smul, mul_smul_comm, mul_one, mul_ite, mul_zero, smul_add, smul_sub, smul_ite,
     smul_zero, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true, Finset.mul_sum]
+
+/-- **A hop shifts the number of fermions** (appendix B): if the on-site operators `ν_v` satisfy
+`[ν, ψ†] = ψ†`, `[ν, ψ] = -ψ` and commute with the string elements, the hop `ψ†_x W(p) ψ_y`
+along any path from `x` to `y` shifts `Σ_{v ∈ s} ν_v` by `[x ∈ s] - [y ∈ s]`. For the numbers of
+fermions this is `N F = F (N + 1)` and `N B = B (N - 1)` of the source. Source:
+arXiv:1607.08121, lines 1768–1797. -/
+theorem isLadder_sum_matterEmb_fermionHopping (ν : ∀ v, AM v) (hτ : ∀ v, Commute (ν v) (τ v))
+    (hψdag : ∀ v a, IsLadder (ν v) (1 : 𝕜) ((S.matter v).ψdag a))
+    (hψ : ∀ v a, IsLadder (ν v) (-1 : 𝕜) ((S.matter v).ψ a)) (s : Finset V) {x y : V}
+    (p : Λ.Path x y) :
+    IsLadder (∑ v ∈ s, S.matterEmb v (ν v))
+      ((if x ∈ s then 1 else 0) + (if y ∈ s then -1 else 0) : 𝕜) (S.fermionHopping τ p) := by
+  classical
+  have h := S.matterNumber_mul_fermionHopping τ ν hτ
+    (fun v a ↦ by simpa using (hψdag v a).mul_eq) (fun v a ↦ by
+      simpa [sub_eq_add_neg] using (hψ v a).mul_eq) (fun v ↦ if v ∈ s then 1 else 0) p
+  have hs : ∑ v, (if v ∈ s then (1 : 𝕜) else 0) • S.matterEmb v (ν v) =
+      ∑ v ∈ s, S.matterEmb v (ν v) := by
+    simp [ite_smul, Finset.sum_ite_mem]
+  rw [hs, Algebra.algebraMap_eq_smul_one, mul_add, mul_smul_comm, mul_one] at h
+  rw [IsLadder, h, add_sub_cancel_left]
+  congr 1
+  split_ifs <;> ring
+
+/-- **The product of on-site operators multiplies a hop by a phase**: if `u_v ψ† = ζ_v ψ† u_v`,
+`u_v ψ = ζ'_v ψ u_v` and `u_v` commutes with the string element, then `Π_v u_v` multiplies the
+hop `ψ†_x W(p) ψ_y` by `ζ_x ζ'_y`. For `u_v = u_v^{n_v}` this is `ζ_x ζ'_y = u_x / u_y`, the
+gauge transformation removing a static `U(1)` potential. Source: arXiv:1607.08121,
+lines 1812–1819. -/
+theorem isPhased_jwStringOn_fermionHopping (u : ∀ v, AM v) (ζ ζ' : V → 𝕜)
+    (hτ : ∀ v, Commute (u v) (τ v))
+    (hψdag : ∀ v a, IsPhased (u v) (ζ v) ((S.matter v).ψdag a))
+    (hψ : ∀ v a, IsPhased (u v) (ζ' v) ((S.matter v).ψ a)) {x y : V} (p : Λ.Path x y) :
+    IsPhased (S.jwStringOn u Finset.univ) (ζ x * ζ' y) (S.fermionHopping τ p) := by
+  have hstr : ∀ t, IsPhased (S.jwStringOn u Finset.univ) (1 : 𝕜) (S.jwStringOn τ t) := fun t ↦
+    IsPhased.of_commute (Finset.noncommProd_commute _ _ _ _ fun l _ ↦
+      (S.commute_matterEmb_jwStringOn u τ (fun v ↦ (hτ v).symm) l _).symm)
+  have hW : ∀ a b, IsPhased (S.jwStringOn u Finset.univ) (1 : 𝕜) (S.wilsonLine p a b) :=
+    fun a b ↦ IsPhased.of_commute (Finset.noncommProd_commute _ _ _ _ fun l _ ↦
+      (S.commute_matterEmb_wilsonLine l (u l) p a b).symm).symm
+  have h := IsPhased.dotProduct_mulVec
+    (fun a ↦ (hstr (Finset.univ.filter (· < x))).mul
+      (S.isPhased_jwStringOn_matterEmb u (Finset.mem_univ x) (hψdag x a))) hW
+    (fun b ↦ (hstr (Finset.univ.filter (· < y))).mul
+      (S.isPhased_jwStringOn_matterEmb u (Finset.mem_univ y) (hψ y b)))
+  simp only [one_mul] at h
+  exact h
 
 end Mass
 

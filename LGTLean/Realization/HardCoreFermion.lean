@@ -28,7 +28,8 @@ lines 243–261 (the lattice Schwinger model with staggered fermions).
 
 * `LGT.HardCoreBoson.isCAR` — the canonical anticommutation relations of the site.
 * `LGT.HardCoreBoson.isJWString_parity` — the parity is a Jordan–Wigner string element.
-* `LGT.HardCoreBoson.commute_parity_number` — the parity commutes with the number operator.
+* `LGT.HardCoreBoson.commute_parity_number`, `LGT.HardCoreBoson.commute_powNumber_parity` — the
+  parity commutes with the number operator and with `u^n`.
 -/
 
 namespace LGT
@@ -41,13 +42,6 @@ variable (𝕜) in
 /-- The parity `(-1)^n` of a two-state site. -/
 noncomputable def parity : Module.End 𝕜 (Bool →₀ 𝕜) :=
   diagEnd fun o ↦ if o then -1 else 1
-
-/-- Entrywise verification on the two basis states of a site. -/
-theorem ext_site {X Y : Module.End 𝕜 (Bool →₀ 𝕜)}
-    (h : ∀ o, X (Finsupp.single o 1) = Y (Finsupp.single o 1)) : X = Y :=
-  Finsupp.lhom_ext fun o a ↦ by
-    rw [show (Finsupp.single o a : Bool →₀ 𝕜) = a • Finsupp.single o 1 by simp, map_smul,
-      map_smul, h]
 
 theorem parity_single (o : Bool) (x : 𝕜) :
     parity 𝕜 (Finsupp.single o x) = Finsupp.single o (if o then -x else x) := by
@@ -65,6 +59,11 @@ theorem parity_anticomm_annihilate :
 
 /-- The parity commutes with the number operator: both are diagonal. -/
 theorem commute_parity_number : Commute (parity 𝕜) (number 𝕜) := by
+  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
+  rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
+/-- `u^n` commutes with the parity: both are diagonal. -/
+theorem commute_powNumber_parity (u : 𝕜) : Commute (powNumber 𝕜 u) (parity 𝕜) := by
   change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
   rw [diagEnd_mul, diagEnd_mul, mul_comm]
 

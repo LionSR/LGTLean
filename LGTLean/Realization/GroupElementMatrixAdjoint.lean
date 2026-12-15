@@ -33,6 +33,9 @@ Hamiltonian with its Hermitian conjugates (lines 389–425) and the group-elemen
 * `ManyBody.siteEnd_basisVec_eq_sum` — an operator of one site on a product basis state.
 * `LGT.GroupElement.matrixSystem_matterEmb_apply`,
   `LGT.GroupElement.matrixSystem_linkEmb_apply` — the entries of the embedded operators.
+* `LGT.GroupElement.matrixSystem_matterEmb_diagEnd`,
+  `LGT.GroupElement.matrixSystem_jwStringOn_diagEnd` — diagonal operators of the vertices, and
+  their products over a set of vertices, are diagonal matrices.
 * `LGT.GroupElement.conjTranspose_matrixSystem_matterEmb`,
   `LGT.GroupElement.conjTranspose_matrixSystem_linkEmb` — the embeddings commute with the adjoint.
 * `LGT.HardCoreBoson.create_single_apply_eq_star` — `a†` is the adjoint of `a` on a site.
@@ -167,6 +170,38 @@ theorem matrixSystem_linkEmb_apply (e : E) (K : Module.End 𝕜 (G →₀ 𝕜))
     rw [← hq] at hg
     simp at hg
   · simp
+
+/-- **An operator of a vertex diagonal in its basis is a diagonal matrix**: `diagEnd f` at the
+vertex `v` is the diagonal matrix of `(g, m) ↦ f (m v)`. -/
+theorem matrixSystem_matterEmb_diagEnd (v : V) (f : XM v → 𝕜) :
+    (matrixSystem Λ matter).matterEmb v (diagEnd f) = Matrix.diagonal fun q ↦ f (q.2 v) := by
+  ext q q'
+  rw [matrixSystem_matterEmb_apply, diagEnd_single, mul_one, Finsupp.single_apply]
+  by_cases hq : q = q'
+  · subst hq
+    simp
+  · rw [Matrix.diagonal_apply_ne _ hq]
+    split_ifs with h1 h2
+    · refine absurd (Prod.ext h1.1 (funext fun w ↦ ?_)) hq
+      by_cases hw : w = v
+      · subst hw
+        exact h2.symm
+      · exact h1.2 w hw
+    · rfl
+    · rfl
+
+/-- **A product of diagonal operators of the vertices is a diagonal matrix**: `Π_{v ∈ s} f_v`
+is the diagonal matrix of `(g, m) ↦ Π_{v ∈ s} f_v (m v)`. -/
+theorem matrixSystem_jwStringOn_diagEnd (f : ∀ v, XM v → 𝕜) (s : Finset V) :
+    (matrixSystem Λ matter).jwStringOn (fun v ↦ diagEnd (f v)) s =
+      Matrix.diagonal fun q ↦ ∏ v ∈ s, f v (q.2 v) := by
+  induction s using Finset.induction_on with
+  | empty => simp [GaugeSystem.jwStringOn_empty]
+  | insert a s ha ih =>
+    rw [Finset.insert_eq, GaugeSystem.jwStringOn_union _ _ (Finset.disjoint_singleton_left.mpr ha),
+      GaugeSystem.jwStringOn_singleton, ih, matrixSystem_matterEmb_diagEnd,
+      Matrix.diagonal_mul_diagonal, ← Finset.insert_eq]
+    simp only [Finset.prod_insert ha]
 
 variable [StarRing 𝕜]
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Matter
+import LGTLean.Net.LadderPhase
 import LGTLean.Realization.AbelianFlux
 
 /-!
@@ -25,11 +26,16 @@ further background charge at the first site.
 * `LGT.HardCoreBoson.create`, `LGT.HardCoreBoson.annihilate`, `LGT.HardCoreBoson.number` — the
   operators of a two-state site.
 * `LGT.HardCoreBoson.matter` — the matter structure with charge `o - s`.
+* `LGT.HardCoreBoson.powNumber` — the operator `u^n`, multiplying the occupied state by `u`.
 
 ## Main results
 
 * `LGT.HardCoreBoson.number_mem_invariants` — the number operator is gauge invariant, so a mass
   term is a multiple of it.
+* `LGT.HardCoreBoson.isLadder_number_create`, `LGT.HardCoreBoson.isLadder_number_annihilate` —
+  `[n, a†] = a†` and `[n, a] = -a`.
+* `LGT.HardCoreBoson.isPhased_powNumber_create`, `LGT.HardCoreBoson.isPhased_powNumber_annihilate`
+  — `u^n a† = u a† u^n` and `u^n a = u⁻¹ a u^n`.
 -/
 
 open Matrix
@@ -56,6 +62,13 @@ variable (𝕜) in
 /-- The number operator of a two-state site. -/
 def number : Module.End 𝕜 (Bool →₀ 𝕜) :=
   diagEnd fun o ↦ if o then 1 else 0
+
+/-- Entrywise verification on the two basis states of a site. -/
+theorem ext_site {X Y : Module.End 𝕜 (Bool →₀ 𝕜)}
+    (h : ∀ o, X (Finsupp.single o 1) = Y (Finsupp.single o 1)) : X = Y :=
+  Finsupp.lhom_ext fun o a ↦ by
+    rw [show (Finsupp.single o a : Bool →₀ 𝕜) = a • Finsupp.single o 1 by simp, map_smul,
+      map_smul, h]
 
 @[simp]
 theorem create_single_false (x : 𝕜) :
@@ -170,6 +183,52 @@ theorem number_mem_invariants : number 𝕜 ∈ (matter c s).invariants := by
   refine (Matter.mem_invariants_iff _).mpr fun g ↦ ?_
   change diagEnd (chargeChar c s g) * diagEnd _ = diagEnd _ * diagEnd (chargeChar c s g)
   rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
+/-! ### Ladder and phase relations of the site -/
+
+/-- **The number operator raises by one under creation**: `[n, a†] = a†`. Source:
+arXiv:1607.08121, lines 1768–1774. -/
+theorem isLadder_number_create : IsLadder (number 𝕜) (1 : 𝕜) (create 𝕜) := by
+  unfold IsLadder
+  exact ext_site fun o ↦ by cases o <;> simp
+
+/-- The number operator lowers by one under annihilation: `[n, a] = -a`. -/
+theorem isLadder_number_annihilate : IsLadder (number 𝕜) (-1 : 𝕜) (annihilate 𝕜) := by
+  unfold IsLadder
+  exact ext_site fun o ↦ by cases o <;> simp
+
+variable (𝕜) in
+/-- **The operator `u^n` of a two-state site**: `|empty⟩ ↦ |empty⟩`, `|occupied⟩ ↦ u |occupied⟩`.
+For `u = e^{iα}` it is `e^{iα ψ†ψ}`, the phase `V_{W'}` of the source. Source: arXiv:1607.08121,
+lines 1328 and 1812–1819. -/
+def powNumber (u : 𝕜) : Module.End 𝕜 (Bool →₀ 𝕜) :=
+  diagEnd fun o ↦ if o then u else 1
+
+/-- `u^n u'^n = (u u')^n`. -/
+theorem powNumber_mul_powNumber (u u' : 𝕜) :
+    powNumber 𝕜 u * powNumber 𝕜 u' = powNumber 𝕜 (u * u') := by
+  rw [powNumber, powNumber, powNumber, diagEnd_mul]
+  congr 1
+  funext o
+  cases o <;> simp
+
+/-- `1^n = 1`. -/
+theorem powNumber_one : powNumber 𝕜 1 = 1 := by
+  rw [powNumber, ← diagEnd_one]
+  congr 1
+  funext o
+  cases o <;> rfl
+
+/-- `u^n a† = u a† u^n`. -/
+theorem isPhased_powNumber_create (u : 𝕜) : IsPhased (powNumber 𝕜 u) u (create 𝕜) := by
+  unfold IsPhased
+  exact ext_site fun o ↦ by cases o <;> simp [powNumber]
+
+/-- `u^n a = u' a u^n` when `u' u = 1`. -/
+theorem isPhased_powNumber_annihilate {u u' : 𝕜} (h : u' * u = 1) :
+    IsPhased (powNumber 𝕜 u) u' (annihilate 𝕜) := by
+  unfold IsPhased
+  exact ext_site fun o ↦ by cases o <;> simp [powNumber, h]
 
 end HardCoreBoson
 

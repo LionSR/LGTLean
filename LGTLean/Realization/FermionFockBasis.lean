@@ -43,6 +43,7 @@ Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
 * `LGT.FermionFock.basisConj` — operators on `Λ(ℂⁿ)` as operators on `Finset n →₀ ℂ`.
 * `LGT.FermionFock.detChar` — the determinant of a representation, as a character.
 * `LGT.FermionFock.basisMatter` — the site of `N` colours as matter in the occupation basis.
+* `LGT.FermionFock.powNumber` — the operator `u^N` of a site of `N` colours.
 
 ## Main results
 
@@ -53,6 +54,9 @@ Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
   diagonal operator moved past `c†_a` or `c_a`.
 * `LGT.FermionFock.parity_mem_basisMatter_invariants`,
   `LGT.FermionFock.number_mem_basisMatter_invariants` — both are gauge invariant.
+* `LGT.FermionFock.isLadder_number_ψdag`, `LGT.FermionFock.isLadder_number_ψ` — `[N, ψ†_m] = ψ†_m`
+  and `[N, ψ_m] = -ψ_m`; `LGT.FermionFock.isPhased_powNumber_ψdag`,
+  `LGT.FermionFock.isPhased_powNumber_ψ` — `u^N ψ†_m = u ψ†_m u^N` and `u^N ψ_m = u⁻¹ ψ_m u^N`.
 -/
 
 open CliffordAlgebra
@@ -367,6 +371,85 @@ theorem number_mem_basisMatter_invariants :
     simp only [dotProduct, basisMatter_ψ, basisMatter_ψdag, number, map_mul]
   rw [← h]
   exact (basisMatter D χ).dotProduct_ψdag_ψ_mem_invariants
+
+
+/-! ### Ladder and phase relations of the site
+
+In the occupation basis the number `|s|` of fermions and `u^{|s|}` are diagonal, and moving them
+past `ψ†_m` or `ψ_m` shifts `|s|` by `±1`. -/
+
+variable (n) in
+omit [Fintype n] [LinearOrder n] in
+/-- **The operator `u^N` of a site of `N` colours**, `|s⟩ ↦ u^{|s|} |s⟩`. For `u = e^{iα}` it is
+`e^{iα Σ_m ψ†_m ψ_m}`, the phase `V_{W'}` of the source. Source: arXiv:1607.08121, lines 1328
+and 1812–1819. -/
+def powNumber (u : ℂ) : Module.End ℂ (Finset n →₀ ℂ) :=
+  diagEnd fun s ↦ u ^ s.card
+
+omit [Fintype n] [LinearOrder n] in
+/-- `u^N u'^N = (u u')^N`. -/
+theorem powNumber_mul_powNumber (u u' : ℂ) :
+    powNumber n u * powNumber n u' = powNumber n (u * u') := by
+  rw [powNumber, powNumber, powNumber, diagEnd_mul]
+  congr 1
+  funext s
+  rw [Pi.mul_apply, mul_pow]
+
+omit [Fintype n] [LinearOrder n] in
+/-- `1^N = 1`. -/
+theorem powNumber_one : powNumber n 1 = 1 := by
+  rw [powNumber, ← diagEnd_one]
+  congr 1
+  funext s
+  rw [one_pow, Pi.one_apply]
+
+omit [Fintype n] [LinearOrder n] in
+/-- `u^N` commutes with the parity: both are diagonal. -/
+theorem commute_powNumber_parity (u : ℂ) :
+    Commute (powNumber n u) (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) := by
+  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
+  rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
+omit [Fintype n] [LinearOrder n] in
+/-- The number of fermions commutes with the parity: both are diagonal. -/
+theorem commute_number_parity :
+    Commute (diagEnd fun s : Finset n ↦ (s.card : ℂ))
+      (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) := by
+  change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
+  rw [diagEnd_mul, diagEnd_mul, mul_comm]
+
+/-- **The number of fermions rises by one under creation**: `[N, ψ†_m] = ψ†_m`, `N = Σ_m ψ†_m ψ_m`.
+Source: arXiv:1607.08121, lines 1768–1774. -/
+theorem isLadder_number_ψdag (a : n) :
+    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (1 : ℂ) ((basisMatter D χ).ψdag a) := by
+  rw [IsLadder, basisMatter_ψdag, diagEnd_mul_basisConj_cdag a
+    (g := fun t ↦ (t.card : ℂ) + 1) fun t ht ↦ by
+      rw [Finset.card_insert_of_notMem ht]; push_cast; rfl,
+    diagEnd_add_one, mul_add, mul_one, add_sub_cancel_left, one_smul]
+
+/-- The number of fermions falls by one under annihilation: `[N, ψ_m] = -ψ_m`. -/
+theorem isLadder_number_ψ (a : n) :
+    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (-1 : ℂ) ((basisMatter D χ).ψ a) := by
+  have h : diagEnd (fun s : Finset n ↦ (s.card : ℂ) - 1) - diagEnd (fun s ↦ (s.card : ℂ)) =
+      (-1 : ℂ) • 1 := Finsupp.lhom_ext fun s r ↦ by simp [sub_mul]
+  rw [IsLadder, basisMatter_ψ, diagEnd_mul_basisConj_c a (g := fun s ↦ (s.card : ℂ) - 1)
+    fun s hs ↦ by rw [← Finset.card_erase_add_one hs]; push_cast; ring, ← mul_sub, h,
+    mul_smul_comm, mul_one]
+
+/-- `u^N ψ†_m = u ψ†_m u^N`. -/
+theorem isPhased_powNumber_ψdag (u : ℂ) (a : n) :
+    IsPhased (powNumber n u) u ((basisMatter D χ).ψdag a) := by
+  rw [IsPhased, basisMatter_ψdag, powNumber, diagEnd_mul_basisConj_cdag a
+    (g := fun t ↦ u * u ^ t.card) fun t ht ↦ by rw [Finset.card_insert_of_notMem ht, pow_succ,
+      mul_comm], diagEnd_const_mul, mul_smul_comm]
+
+/-- `u^N ψ_m = u' ψ_m u^N` when `u' u = 1`. -/
+theorem isPhased_powNumber_ψ {u u' : ℂ} (huu : u' * u = 1) (a : n) :
+    IsPhased (powNumber n u) u' ((basisMatter D χ).ψ a) := by
+  rw [IsPhased, basisMatter_ψ, powNumber, diagEnd_mul_basisConj_c a
+    (g := fun s ↦ u' * u ^ s.card) fun s hs ↦ by
+      rw [← Finset.card_erase_add_one hs, pow_succ, mul_left_comm, huu, mul_one],
+    diagEnd_const_mul, mul_smul_comm]
 
 end FermionFock
 
