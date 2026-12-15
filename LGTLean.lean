@@ -46,6 +46,7 @@ import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
@@ -180,13 +181,16 @@ import LGTLean.Reduction.FermionElimination.Plaquette
 import LGTLean.Reduction.FermionElimination.SignFactor
 import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
+import LGTLean.Reduction.FermionElimination.TorusMesons
 import LGTLean.Reduction.FermionElimination.TorusOrder
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.FermionElimination.Z2Equivalence
 import LGTLean.Reduction.FermionElimination.Z2GaugeRange
 import LGTLean.Reduction.FermionElimination.Z2Gauss
+import LGTLean.Reduction.FermionElimination.Z2LoopBasis
 import LGTLean.Reduction.FermionElimination.Z2Loops
 import LGTLean.Reduction.FermionElimination.Z2OpenLattice
+import LGTLean.Reduction.FermionElimination.Z2OpenPlaquettes
 import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
 import LGTLean.Reduction.GaussPenalty

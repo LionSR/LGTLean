@@ -842,8 +842,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the lattice with an outside vertex `Lattice.withOutside` and the open rectangle
   `openRectangle` of Fig. 3a, connected, with the equivalence for both parities
   (`Gauge/Lattices/OutsideVertex.lean`, `Z2OpenLattice.lean`)
-- [ ] the loop basis `A_L|L=0⟩` itself; the open-rectangle plaquettes (bulk, boundary, corner)
-  generate the closed paths of Λ⁺; bulk meson closed forms on the torus
+- [x] the loop basis `A_L|L=0⟩` of the auxiliary space of a sector on a finite connected lattice
+  (`LGT.Z2Extension.loopBasis`, `finrank_auxSpace`, dimension `2^((m+1)(n+1))` on the open
+  rectangle, `Z2LoopBasis.lean`); the bulk, boundary and corner plaquettes of Λ⁺ generate its
+  closed paths (`LGT.holonomy_eq_one_of_openRectanglePlaquette`,
+  `Gauge/Lattices/OpenRectanglePlaquettes.lean`), and the range theorem holds with the law on
+  them only (`z2Average_mul_tmul_zeroLoop_mul_openRectangle`, `Z2OpenPlaquettes.lean`); the
+  straight meson strings in the torus bulk (`globalConj_torusMeson`, `globalConj_torusVertMeson`,
+  `globalConj_torusLeftMeson`, `globalConj_torusDownMeson`, `TorusMesons.lean`)
+- [ ] the transformed boundary and corner plaquettes of the open rectangle (a link order on Λ⁺);
+  meson strings that wrap around the torus
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
