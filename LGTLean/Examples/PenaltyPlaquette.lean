@@ -30,7 +30,8 @@ end of `q`. Hence, by `LGT.GaussPenalty`:
 spectrum is proved in `LGT.GaussPenaltyBound` on a finite-dimensional space with a bounded
 perturbation, not on the Fock space here, whose hops are unbounded; it is instantiated on the
 sector of fixed atom number in `LGTLean.Examples.PenaltyPlaquetteSector`. The quantum-rotor
-approximation `a ≈ √N₀ e^{iθ}` is not formalized. See
+approximation `a ≈ √N₀ e^{iθ}` is proved in `LGTLean.Examples.PenaltyPlaquetteRotor` only on
+states supported near the condensate occupation. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), `eq:modgauss`

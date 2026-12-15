@@ -65,13 +65,45 @@ operators are the compressions of those on the Fock space: there
 $\lVert a_p^\dagger a_q\rVert\le(N+1)/2$ for $p\ne q$, the sum Gauss law with
 integer charges $\Delta_{\mathbf n}$ has $g=1$, and for hops of unit amplitude
 closed under reversal, $|\kappa|$ of them, and $2|\kappa|(N+1)\le\lambda$, the
-bounds above hold with $v=|\kappa|(N+1)/2$ and $c=2$. Two parts of the claim
-remain unformalized: the uniformity in $N$ (the error grows with the atom
-number, so the bound says nothing about the regime $N_0\to\infty$ of the
-condensates), and the quantum-rotor approximation
-$a\approx\sqrt{N_0}e^{i\theta}$ that turns $a_1^\dagger a_2a_3^\dagger a_4$
-into the plaquette of compact QED. General couplings of the hops are a
-straightforward extension that is not stated.
+bounds above hold with $v=|\kappa|(N+1)/2$ and $c=2$. With hop amplitudes
+$\kappa_0/N_0$ and $N+1\le CN_0$ they hold in both directions with
+$v=|\kappa_0||\kappa|C/2$, uniformly in $N_0$ (but not in the number of links,
+since $N\approx|E|N_0$ forces $C\gtrsim|E|$).
+
+The quantum-rotor approximation $a\approx\sqrt{N_0}e^{i\theta}$ (lines
+1773--1793) is formalized through the identification of the occupation $n$
+with the integer flux $\delta=n-N_0\ge-N_0$ of the flux basis, in which the
+link operator $U$ raises the flux; thus $e^{i\theta}=U^\dagger$ in the library's
+convention and $a_p^\dagger a_q\approx N_0U_pU_q^\dagger$. On a number state the
+hop and $N_0U_pU_q^\dagger$ differ only by the weight
+$\sqrt{n_q(n_p+1)}/N_0$, and $|\sqrt{xy}/N_0-1|\le(a+b)/N_0+ab/N_0^2$ for
+$|x-N_0|\le a$, $|y-N_0|\le b$. On vectors supported on occupations within
+$\delta$ of $N_0$ at every link this gives
+$\lVert(a_p^\dagger a_q/N_0-U_pU_q^\dagger)x\rVert\le\varepsilon(\delta)\lVert x\rVert$,
+$\varepsilon(\delta)=(2\delta+1)/N_0+\delta(\delta+1)/N_0^2$, and
+$\lVert(V^2-V_{\mathrm{rot}}^2)x\rVert\le\kappa_0^2|\kappa|^2
+(\varepsilon(\delta)(1+\varepsilon(\delta+1))+\varepsilon(\delta+1))\lVert x\rVert$
+for $V=(\kappa_0/N_0)\sum_ka_{p_k}^\dagger a_{q_k}$ and
+$V_{\mathrm{rot}}=\kappa_0\sum_kU_{p_k}U_{q_k}^\dagger$. Products of two rotor
+hops are the plaquettes $U_1U_2^\dagger U_3U_4^\dagger$ in the variables of the
+atoms, and a hop followed by its inverse is the identity, so
+$-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ is the compact-QED plaquette term before
+the canonical transformation \texttt{eq:cantrans}. An approximate eigenvalue
+$\mu$, with residual $r$, of $-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ whose
+approximate eigenvector is gauge invariant and supported within $\delta$ of
+$N_0$ lies within $r+O(\kappa_0^2|\kappa|^2\delta/(\lambda N_0))+2v^3/\lambda^2$ of
+an eigenvalue of $H_G+V$.
+
+What remains is a scope restriction. The rotor approximation is proved for
+vectors supported within $\delta$ of $N_0$, a sharp form of the source's
+``expectation value, as well as the uncertainty of $\delta$ much smaller than
+$N_0$''; it is not an operator-norm statement on the sector (states with few
+atoms on a link are in the sector and are far from the rotor), so the spectral
+comparison runs only from approximate eigenvectors of the rotor model supported
+near $N_0$ to the atomic spectrum, not conversely. The electric energy of the
+proposal (the scattering terms) is not part of the Hamiltonian, and the
+canonical transformation \texttt{eq:cantrans} to the ``right signs'' of compact
+QED is a relabelling that is not formalized.
 
 The same applies to the loop method (lines 2367--2379): the parity argument
 that the perturbative series of the ancilla hopping contains only even orders
@@ -105,12 +137,34 @@ give the converse with multiplicities.
 and \texttt{LGT.PenaltyPlaquette.card\_two\_mul\_abs\_eigenvalues\_le\_sector}
 instantiate both directions on the sector of $N$ atoms of the bosonic proposal.
 
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_secondOrder\_sector\_uniform}
+and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_hasEigenvalue\_secondOrder\_sector\_uniform}
+give both directions for hop amplitudes $\kappa_0/N_0$, uniformly in $N_0$.
+\texttt{LGT.PenaltyPlaquette.rotorHop} reads the flux-basis operator
+$U_pU_q^\dagger$ of \texttt{LGT.AbelianFlux} on the atoms;
+\texttt{LGT.PenaltyPlaquette.norm\_hopSector\_sub\_rotorHopSector\_le},
+\texttt{LGT.PenaltyPlaquette.norm\_sq\_sum\_hopSector\_sub\_sq\_rotor\_le} and
+\texttt{LGT.PenaltyPlaquette.norm\_effectiveOn\_sub\_rotor\_le} give the rotor
+approximation near the condensate,
+\texttt{LGT.PenaltyPlaquette.rotorHop\_mul\_rotorHop\_single} and
+\texttt{LGT.PenaltyPlaquette.rotorHop\_rotorHop\_single} identify the products of
+rotor hops with the plaquettes and the constant, and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_rotor} carries an
+approximate eigenvalue of the rotor plaquette Hamiltonian to the atomic
+spectrum (\texttt{Examples/PenaltyPlaquetteRotor.lean}).
+
 \section{Elimination plan}
 
-A bound uniform in the atom number needs the scaling of the proposal (hop
-amplitudes of order $1/N_0$, so that $a_p^\dagger a_q$ is of order one on
-states near the condensate occupation) together with a restriction to such
-states; with it, the quantum-rotor limit would turn the second-order term into
-the plaquette interaction of compact QED.
+The rotor limit as an operator statement needs a restriction that the
+dynamics respects: with the electric energy $\lambda_E\sum\delta_e^2$ of the
+proposal added, low-energy states of the effective Hamiltonian concentrate on
+small $|\delta|$, and a tail bound on $|\delta|$ for its eigenvectors (or an
+operator inequality controlling $V^2-V_{\mathrm{rot}}^2$ by $1+\sum_e\delta_e^2$)
+would give the comparison of eigenvalues in both directions. A bound uniform in
+the size of the lattice needs local, rather than global, norm estimates of the
+hops. The canonical transformation \texttt{eq:cantrans} is a relabelling of the
+links of a bipartite lattice that matches the atomic plaquette
+$U_1U_2^\dagger U_3U_4^\dagger$ with the library's plaquette.
 
 \end{document}
