@@ -5,17 +5,19 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PEPS.Gauging
 
 /-!
 # The gauge-invariant PEPS of a finite group from the regular representation
 
 The demonstration of Blanik, Garre-Rubio, Molnár, Pérez-García, Zohar and Cirac. Every virtual
 leg carries the group algebra `ℂ[G]` of a finite group, with the left and right regular
-representations `L_g|h⟩ = |gh⟩` and `R_g|h⟩ = |hg⁻¹⟩`. The vertex tensor is an invertible
-matrix `Q` from the virtual legs at the vertex to the physical space, which is a copy of the
-virtual legs, and the matter transforms by `U(g) = Q (⊗_in L_g ⊗ ⊗_out R_g) Q⁻¹`. The link
-tensor is `B = Σ_{g,h} |gh⟩ ⊗ |g)(h|`, with physical link space `ℂ[G]`. The link carries the
-right regular representation at its source and the left regular representation at its target.
+representations `L_g|h⟩ = |gh⟩` and `R_g|h⟩ = |hg⁻¹⟩` (the latter is `LGT.PEPS.rightRegular`).
+The vertex tensor is an invertible matrix `Q` from the virtual legs at the vertex to the physical
+space, which is a copy of the virtual legs, and the matter transforms by
+`U(g) = Q (⊗_in L_g ⊗ ⊗_out R_g) Q⁻¹`. The link tensor is `B = Σ_{g,h} |gh⟩ ⊗ |g)(h|`, with
+physical link space `ℂ[G]`. The link carries the right regular representation at its source and
+the left regular representation at its target.
 
 Then the vertex tensor satisfies `eq:13` with `V_L = L`, `V_R = R`, the link tensor satisfies
 `eqB`, and the state is gauge invariant.
@@ -73,18 +75,11 @@ theorem permHom_apply {X : Type*} [Fintype X] [DecidableEq X] (a : G → X → X
 def leftReg : G →* Matrix G G ℂ :=
   permHom (fun g x ↦ g * x) one_mul (fun g h x ↦ mul_assoc g h x)
 
-/-- The right regular representation `R_g|h⟩ = |hg⁻¹⟩`. -/
-def rightReg : G →* Matrix G G ℂ :=
-  permHom (fun g x ↦ x * g⁻¹) (fun x ↦ by simp) (fun g h x ↦ by simp [mul_assoc])
-
 theorem leftReg_mul_inv (g : G) : leftReg g * leftReg g⁻¹ = 1 := by
   rw [← map_mul, mul_inv_cancel, map_one]
 
 theorem leftReg_inv_mul (g : G) : leftReg g⁻¹ * leftReg g = 1 := by
   rw [← map_mul, inv_mul_cancel, map_one]
-
-theorem rightReg_mul_inv (g : G) : rightReg g * rightReg g⁻¹ = 1 := by
-  rw [← map_mul, mul_inv_cancel, map_one]
 
 /-- The link tensor `B = Σ_{g,h} |gh⟩ ⊗ |g)(h|`: at the physical link state `τ`, the matrix with
 entry `1` at `(a, b)` when `a b = τ`. The row `a` is the virtual leg at the target of the
@@ -94,10 +89,10 @@ def linkTensor (τ : G) : Matrix G G ℂ :=
 
 /-- **`eqB`, right regular representation**: `R_g B = B V_R(g)` with `V_R = R`. Source:
 arXiv:2410.18947, `eqB`, lines 447–455. -/
-theorem rightReg_linkTensor (g τ : G) :
-    ∑ τ', rightReg g τ τ' • linkTensor τ' = linkTensor τ * rightReg g := by
+theorem rightRegular_linkTensor (g τ : G) :
+    ∑ τ', rightRegular G g τ τ' • linkTensor τ' = linkTensor τ * rightRegular G g := by
   ext a b
-  simp only [rightReg, permHom_apply, linkTensor, Matrix.sum_apply, Matrix.smul_apply,
+  simp only [rightRegular_apply, linkTensor, Matrix.sum_apply, Matrix.smul_apply,
     Matrix.of_apply, Matrix.mul_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   congr 1
@@ -161,7 +156,7 @@ omit [Fintype V] [DecidableEq E] in
 /-- The action on the virtual legs at a vertex of `L_g` at the targets and `R_g⁻¹` at the
 sources is the permutation `η ↦ act g η`. -/
 theorem gaugeAction_eq (v : V) (g : G) (η η' : Cfg G Λ v) :
-    gaugeAction Λ (fun _ : E ↦ G) (fun _ ↦ leftReg) (fun _ g ↦ rightReg g⁻¹) g v η η' =
+    gaugeAction Λ (fun _ : E ↦ G) (fun _ ↦ leftReg) (fun _ g ↦ rightRegular G g⁻¹) g v η η' =
       if η' = act Λ v g η then 1 else 0 := by
   classical
   unfold gaugeAction endpointAction
@@ -173,7 +168,7 @@ theorem gaugeAction_eq (v : V) (g : G) (η η' : Cfg G Λ v) :
     with p
   by_cases hp : p.1.2
   · simp [hp, act, leftReg, permHom_apply]
-  · simp only [hp, Bool.false_eq_true, ite_false, rightReg, permHom_apply, inv_inv, act]
+  · simp only [hp, Bool.false_eq_true, ite_false, rightRegular_apply, inv_inv, act]
     congr 1
     exact propext ⟨fun h ↦ by rw [h, mul_inv_cancel_right], fun h ↦ by rw [h, inv_mul_cancel_right]⟩
 
@@ -184,8 +179,8 @@ the incoming and `R_g⁻¹` on the outgoing virtual legs. Source: arXiv:2410.189
 theorem vertexRep_tensor (v : V) (Q Qinv : Matrix (Cfg G Λ v) (Cfg G Λ v) ℂ) (hQ : Qinv * Q = 1)
     (hQ' : Q * Qinv = 1) (g : G) (η : Cfg G Λ v) (s : Cfg G Λ v) :
     ∑ s', vertexRep Λ v Q Qinv hQ hQ' g s s' * Q s' η =
-      ∑ η', gaugeAction Λ (fun _ : E ↦ G) (fun _ ↦ leftReg) (fun _ g ↦ rightReg g⁻¹) g v η η' *
-        Q s η' := by
+      ∑ η', gaugeAction Λ (fun _ : E ↦ G) (fun _ ↦ leftReg) (fun _ g ↦ rightRegular G g⁻¹) g v
+        η η' * Q s η' := by
   have h : vertexRep Λ v Q Qinv hQ hQ' g * Q = Q * legRep Λ v g := by
     change Q * legRep Λ v g * Qinv * Q = _
     rw [Matrix.mul_assoc, hQ, Matrix.mul_one]
@@ -200,14 +195,14 @@ matter transforming by `U(g)` and the link by `R_g` at its source and `L_g` at i
 state is invariant under every gauge transformation. Source: arXiv:2410.18947, lines 518–524. -/
 theorem gpeps_invariant (Q Qinv : (v : V) → Matrix (Cfg G Λ v) (Cfg G Λ v) ℂ)
     (hQ : ∀ v, Qinv v * Q v = 1) (hQ' : ∀ v, Q v * Qinv v = 1) (k : V → G) :
-    gaugeOp Λ (fun v ↦ vertexRep Λ v (Q v) (Qinv v) (hQ v) (hQ' v)) (fun _ ↦ rightReg)
+    gaugeOp Λ (fun v ↦ vertexRep Λ v (Q v) (Qinv v) (hQ v) (hQ' v)) (fun _ ↦ rightRegular G)
         (fun _ ↦ leftReg) k
         (gpeps Λ (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor)) =
       gpeps Λ (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor) :=
-  gaugeOp_gpeps Λ _ _ _ _ _ _ (Vt := fun _ ↦ rightReg) (Wt := fun _ g ↦ rightReg g⁻¹)
+  gaugeOp_gpeps Λ _ _ _ _ _ _ (Vt := fun _ ↦ rightRegular G) (Wt := fun _ g ↦ rightRegular G g⁻¹)
     (Vh := fun _ g ↦ leftReg g⁻¹) (Wh := fun _ ↦ leftReg)
-    (fun _ ↦ rightReg_mul_inv) (fun _ ↦ leftReg_mul_inv)
-    (fun _ ↦ rightReg_linkTensor) (fun _ ↦ leftReg_linkTensor)
+    (fun _ ↦ PermutationRepresentation.permOp_mul_inv_self _) (fun _ ↦ leftReg_mul_inv)
+    (fun _ ↦ rightRegular_linkTensor) (fun _ ↦ leftReg_linkTensor)
     (fun v g η s ↦ vertexRep_tensor Λ v _ _ _ _ g η s) k
 
 /-- **The square-lattice example**, on the `L × L` torus. Source: arXiv:2410.18947,
@@ -216,7 +211,7 @@ theorem squareTorus_gpeps_invariant (L : ℕ) [NeZero L]
     (Q Qinv : (v : ZMod L × ZMod L) → Matrix (Cfg G (squareTorus L) v) (Cfg G (squareTorus L) v) ℂ)
     (hQ : ∀ v, Qinv v * Q v = 1) (hQ' : ∀ v, Q v * Qinv v = 1) (k : ZMod L × ZMod L → G) :
     gaugeOp (squareTorus L) (fun v ↦ vertexRep (squareTorus L) v (Q v) (Qinv v) (hQ v) (hQ' v))
-        (fun _ ↦ rightReg) (fun _ ↦ leftReg) k
+        (fun _ ↦ rightRegular G) (fun _ ↦ leftReg) k
         (gpeps (squareTorus L) (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor)) =
       gpeps (squareTorus L) (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor) :=
   gpeps_invariant (squareTorus L) Q Qinv hQ hQ' k
