@@ -512,7 +512,10 @@ Stage 4, started:
   multiple of a unitary, so the gauges can be chosen unitary, and makes `X = ⊕ V⁻¹X_jV` unitary
   in the gauged Lemma `thm:InvFieldTensor` and Theorem 2 (`States/BNTExpansionUnitary.lean`,
   `IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant`,
-  `exists_unitary_gauge_phase`); without it `X` need not be unitary
+  `exists_unitary_gauge_phase`); without it no unitary `X` need exist: one copy `V⁻¹ B V` of
+  `B = ½(1, σˣ, σᶻ, σᶻσˣ)` with `V = diag(1, 2)` and the ℤ₂ action `X_1 = σˣ`
+  (`Examples/MPS/NonUnitaryGauge.lean`, `not_forall_exists_unitary_of_gauge_invariant`,
+  `not_forall_exists_unitary_of_pair_invariant`)
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
