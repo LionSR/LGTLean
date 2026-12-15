@@ -54,6 +54,7 @@ import LGTLean.Gauge.Lattices.OutsideVertex
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareSurface
+import LGTLean.Gauge.Lattices.SquareSurfaceRefined
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
@@ -97,6 +98,7 @@ import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
+import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion

@@ -631,7 +631,19 @@ Stage 6:
   the `4n`-gon for every `L` (`finrank_quantumDoubleGroundSpace_squareSurface`,
   `Models/PureGauge/SquareSurfaceQuantumDouble.lean`); computed from the spanning tree, not by
   a sequence of subdivisions
-- [ ] a square cellulation refined around the rings as well (subdividing the polygon sides)
+- [x] a square cellulation of `Σ_n` refined in both directions: every side of the `4n`-gon cut
+  into `K ≥ 1` links, identified with the subdivision in the opposite order on the second
+  occurrence of each side, and the polygon cut into `L` rings of `4nK` squares around `2nK`
+  central squares (`LGT.refinedSquareSurface n K L`, `4nKL + 2n(K - 1) + 2` vertices, every
+  face a quadrilateral, Euler characteristic `2 - 2n`, `Gauge/Lattices/SquareSurfaceRefined.lean`).
+  With the tree of the radial links, the spoke `0` and all side links but the last of each
+  side, a flat configuration trivial on the tree is the configuration of its values on the last
+  side links, so `π₁ ≅ ⟨a₁, b₁, …, a_n, b_n | ∏ᵢ [aᵢ, bᵢ]⟩`
+  (`LGT.QuantumDouble.refinedSquareSurfaceFundamentalGroupEquiv`) and the degeneracy is that of
+  the `4n`-gon for all `K` and `L` (`finrank_quantumDoubleGroundSpace_refinedSquareSurface`,
+  `Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`); computed from the spanning tree
+- [ ] move `Lattice.Path.length_append` from `Gauge/StringEnergy.lean` to `Gauge/Lattice.lean`
+  and drop the private copies in `SquareSurfaceRefined.lean`
 - [x] one transport of paths along endpoint equalities, `LGT.Lattice.Path.cast`
   (`holonomy_cast`, `Gauge/Lattice.lean`), in place of `castPath`, its private copy, `pathCast`
   and `Path.castTarget`
