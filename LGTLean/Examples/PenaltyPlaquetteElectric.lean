@@ -265,16 +265,6 @@ section Electric
 
 variable {Λ : Lattice V E} {κ : Type*} [Fintype κ]
 
-/-- On the sector of `N ≤ C N₀ - 1` atoms, hops of amplitude `κ₀ / N₀` have norm at most
-`|κ₀| |κ| C / 2`, uniformly in `N₀`. -/
-private theorem abs_div_mul_le' {κ₀ C : ℝ} {N N₀ : ℕ} (hN₀ : 0 < N₀)
-    (hN : (N + 1 : ℝ) ≤ C * N₀) (n : ℕ) : |κ₀ / N₀| * n * (N + 1) / 2 ≤ |κ₀| * n * C / 2 := by
-  have hN₀' : (0 : ℝ) < N₀ := by exact_mod_cast hN₀
-  rw [abs_div, Nat.abs_cast, div_mul_eq_mul_div, div_mul_eq_mul_div, div_div,
-    div_le_div_iff₀ (by positivity) two_pos]
-  have := mul_le_mul_of_nonneg_left hN (by positivity : (0 : ℝ) ≤ |κ₀| * n)
-  nlinarith
-
 omit [Fintype V] in
 /-- The electric energy `g Σ_e δ_e²` with `g ≥ 0` is positive semidefinite. -/
 theorem re_inner_smul_electricSector_nonneg (N N₀ : ℕ) {g : ℝ} (hg : 0 ≤ g)
@@ -386,7 +376,7 @@ private theorem electric_spec (d : V → ℤ) {N N₀ : ℕ} (hN₀ : 0 < N₀) 
   obtain ⟨hV, hc⟩ := electric_shifts d N (κ₀ / N₀) hpq hac hp hq
   have hG := isSymmetric_gaussSector Λ d N
   have hv' : |κ₀ / N₀| * Fintype.card κ * (N + 1) / 2 ≤ v :=
-    (abs_div_mul_le' hN₀ hN _).trans hv
+    (abs_div_mul_le hN₀ hN _).trans hv
   refine ⟨fun x hx ↦ penalty_apply_of_isGaugeInvariant _ (mem_gaugeInvariant.mp hx),
     fun x hx ↦ ?_, fun x hx ↦ smul_mem _ _ (compress_diagEnd_mem_gaugeInvariant Λ d N _ hx),
     re_inner_smul_electricSector_nonneg N N₀ hg, le_trans (by positivity) hv',

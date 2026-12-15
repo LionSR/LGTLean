@@ -402,16 +402,6 @@ theorem norm_rotorEffective_sub_atomicEffective_le (d : V → ℤ) {N N₀ : ℕ
     norm_sub_rev]
   exact norm_effectiveOn_sub_rotor_le d hN₀ hpq κ₀ hδ hl hφ
 
-/-- On the sector of `N ≤ C N₀ - 1` atoms, hops of amplitude `κ₀ / N₀` have norm at most
-`|κ₀| |κ| C / 2`, uniformly in `N₀`. -/
-private theorem abs_div_mul_le {κ₀ C : ℝ} {N N₀ : ℕ} (hN₀ : 0 < N₀) (hN : (N + 1 : ℝ) ≤ C * N₀)
-    (n : ℕ) : |κ₀ / N₀| * n * (N + 1) / 2 ≤ |κ₀| * n * C / 2 := by
-  have hN₀' : (0 : ℝ) < N₀ := by exact_mod_cast hN₀
-  rw [abs_div, Nat.abs_cast, div_mul_eq_mul_div, div_mul_eq_mul_div, div_div,
-    div_le_div_iff₀ (by positivity) two_pos]
-  have := mul_le_mul_of_nonneg_left hN (by positivity : (0 : ℝ) ≤ |κ₀| * n)
-  nlinarith
-
 omit [Fintype V] in
 /-- **Both second-order terms are bounded uniformly in `N₀`**: on the sector of `N + 1 ≤ C N₀`
 atoms, `-(2λ)⁻¹ P V² P` and `-(2λ)⁻¹ P V_rot² P` have norm at most

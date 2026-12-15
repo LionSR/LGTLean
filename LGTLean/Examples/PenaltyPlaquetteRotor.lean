@@ -312,7 +312,7 @@ theorem exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector_smul {κ : Type
 
 /-- On the sector of `N ≤ C N₀ - 1` atoms, hops of amplitude `κ₀ / N₀` have norm at most
 `|κ₀| |κ| C / 2`, uniformly in `N₀`. -/
-private theorem abs_div_mul_le {κ₀ C : ℝ} {N N₀ : ℕ} (hN₀ : 0 < N₀) (hN : (N + 1 : ℝ) ≤ C * N₀)
+theorem abs_div_mul_le {κ₀ C : ℝ} {N N₀ : ℕ} (hN₀ : 0 < N₀) (hN : (N + 1 : ℝ) ≤ C * N₀)
     (n : ℕ) : |κ₀ / N₀| * n * (N + 1) / 2 ≤ |κ₀| * n * C / 2 := by
   have hN₀' : (0 : ℝ) < N₀ := by exact_mod_cast hN₀
   rw [abs_div, Nat.abs_cast, div_mul_eq_mul_div, div_mul_eq_mul_div, div_div,
