@@ -71,12 +71,12 @@ and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675.
   `ν` of the weighted plaquette operator, by `Feshbach.exists_hasEigenvalue_fourthOrderOn` with
   `‖V‖ ≤ 2 v`.
 
-**Scope restriction (independent ancillas, global bound, one direction):** the ancillas are
-abstract and independent, one for each plaquette, rather than the two fermion species of
-[AngMom]; the bounds are global, so the condition `8 Σᵢ |εᵢ| ≤ Δ` and the error
-`1024 (Σᵢ |εᵢ|)⁵ / Δ⁴` grow with the number of plaquettes and are not uniform in the size of the
-lattice; only the direction from eigenvalues of `H₀ + V` to eigenvalues of `H_eff` is proved,
-without multiplicities; the error is `O(v⁵/Δ⁴)`, not `O(v⁶/Δ⁵)`. See
+**Scope restriction (independent ancillas, global bound):** the ancillas are abstract and
+independent, one for each plaquette, rather than the two fermion species of [AngMom]; the bounds
+are global, so the condition `8 Σᵢ |εᵢ| ≤ Δ` and the error `1024 (Σᵢ |εᵢ|)⁵ / Δ⁴` grow with the
+number of plaquettes and are not uniform in the size of the lattice. This file proves the
+direction from eigenvalues of `H₀ + V` to eigenvalues of `H_eff`; both directions, with
+multiplicities and the error `O(v⁶/Δ⁵)`, are in `LGT.LoopMethodConverse`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 -/
 

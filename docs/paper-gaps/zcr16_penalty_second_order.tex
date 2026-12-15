@@ -200,8 +200,8 @@ only for even $L$).
 The loop method (lines 2367--2379) is treated in the same way, at fourth
 order. The parity argument that the perturbative series of the ancilla hopping
 contains only even orders is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for
-a product with an odd number of hops. The fourth order is formalized in one
-direction: with $R$ the reduced resolvent ($Rx\in K^\perp$,
+a product with an odd number of hops. The fourth order is formalized in both
+directions, with multiplicities. With $R$ the reduced resolvent ($Rx\in K^\perp$,
 $H_0Rx=x-Px$), $\lVert V\rVert\le v$, $4v\le\Delta$, $PVP=0$ and
 $PVRVRVP=0$, every eigenvalue $e$ of $H_0+V$ with $2|e|\le\Delta$ lies
 within $32v^5/\Delta^4$ of an eigenvalue on $K$ of
@@ -215,9 +215,25 @@ component of an eigenvector along $K^\perp$ with the Neumann series of
 $(H_0+QVQ-z)^{-1}$ truncated after three terms, replaces the energy-dependent
 term $-zPVR^2VP$ by $PVR^2VP\cdot PVRVP$ with the second-order bound, and
 shows that the dressed vector $(1+\tfrac12PVR^2VP)P\psi$ is an approximate
-eigenvector of $H_{\mathrm{eff}}$. When all odd orders vanish, one more term
-of the series would give an error $O(v^6/\Delta^5)$; this refinement, the
-converse direction and the multiplicities are not stated.
+eigenvector of $H_{\mathrm{eff}}$. Conversely, under the same hypotheses
+exactly $\dim K$ eigenvalues of $H_0+V$ lie in the window $2|e|\le\Delta$, and,
+sorted, the $k$-th of them lies within $20v^5/\Delta^4$ of the $k$-th
+eigenvalue of $H_{\mathrm{eff}}$ on $K$. The proof is variational: for
+$\varphi\in K$ and $\theta\in K^\perp$, with $\xi=RV\varphi$ and $\zeta=RV\xi$,
+completing the square twice gives
+\[
+\langle x,(H_0+V)x\rangle=\langle\varphi,(B+C)\varphi\rangle
++\langle\theta,H_0\theta\rangle+\langle\zeta+\theta,V(\zeta+\theta)\rangle,
+\qquad x=\varphi-\xi+\zeta+\theta ,
+\]
+with $B=-PVRVP$ and $C=-PVRVRVRVP$, and the min--max principle is applied to
+the trial subspaces $(1-RV+RVRV)(1-\tfrac12PVR^2VP)W$ and
+$(1-\tfrac12PVR^2VP)W'\oplus K^\perp$, with $W$ and $W'$ spanned by
+eigenvectors of $H_{\mathrm{eff}}$. The two terms of order five in this
+estimate are $\langle\varphi,PVR^2VRVP\varphi\rangle$ and
+$\langle\varphi,PVRVRVRVRVP\varphi\rangle$; if $PVR^2VRVP=0$ and
+$PVRVRVRVRVP=0$, as when all odd orders vanish by a parity commuting with $R$,
+the error is $32v^6/\Delta^5$.
 
 The bound is instantiated for one ancilla on one plaquette, given by its
 hypotheses: orthogonal projections $p_x$ onto the ancilla at the vertex
@@ -237,7 +253,13 @@ $\varepsilon\ne0$ and $8|\varepsilon|\le\Delta$, every eigenvalue $e$ of $H$
 with $2|e|\le\Delta$ is within $1024|\varepsilon|^5/\Delta^4$ of
 $-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$
 for an eigenvalue $\nu$ of $U_\square+U_\square^\dagger$ on $K$, and within
-$64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The source prints no
+$64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The parity also gives
+$PVR^2VRVP=0$ and $PVRVRVRVRVP=0$, so the eigenvalues of $H$ in the window
+$2|e|\le\Delta$, exactly $\dim K$ of them, are with multiplicities within
+$2048\varepsilon^6/\Delta^5$ of the values
+$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$:
+sorted, the $k$-th lowest eigenvalue of $H$ is paired with the $k$-th largest
+eigenvalue $\nu$ of $U_\square+U_\square^\dagger$. The source prints no
 coefficient; the coefficient and the constant are those of this model. The
 ancillas of the source are fermions of two species on the special vertices of
 a whole lattice (the caption of \texttt{loopfig}, lines 2403--2412, deferring
@@ -264,8 +286,13 @@ $v=\sum_i|\varepsilon_i|$, $\|V\|\le2v$, and for $8v\le\Delta$ every
 eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is within $1024v^5/\Delta^4$ of
 $-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$ for an eigenvalue $\nu$ of
 $\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)$ on $K$, and
-within $64v^3/\Delta^2$ of $-2s/\Delta$. These bounds are global: the
-condition and the error grow with the number of plaquettes.
+within $64v^3/\Delta^2$ of $-2s/\Delta$. The parity of each ancilla commutes
+with $R$, and in a word of five hops some ancilla hops an odd number of times,
+so both terms of order five vanish; the eigenvalues of $H$ in the window, with
+multiplicities, are within $2048v^6/\Delta^5$ of the values
+$-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$, the $k$-th lowest paired with the
+$k$-th largest $\nu$. These bounds are global: the condition and the error
+grow with the number of plaquettes.
 
 \section{Formal status}
 
@@ -290,7 +317,17 @@ fourth-order term of one ancilla on each of several plaquettes, the sum of the
 plaquette operators with the cross terms cancelled, and
 \texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette} and
 \texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_secondOrder\_le} give the
-global bounds. \texttt{LGT.Feshbach.exists\_resolvent},
+global bounds.
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le}
+and
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le\_of\_fifth}
+give the comparison of the sorted eigenvalues in the window with those of
+$H_{\mathrm{eff}}$, with the errors $20v^5/\Delta^4$ and $32v^6/\Delta^5$.
+\texttt{LGT.LoopMethodBound.Plaquette.abs\_eigenvalues\_sub\_plaquette\_le}
+and \texttt{LGT.LoopMethodLattice.Lattice.abs\_eigenvalues\_sub\_plaquette\_le},
+with \texttt{two\_mul\_abs\_eigenvalues\_le\_iff} in both namespaces, give the
+spectrum of the plaquette Hamiltonian in the window with multiplicities, to
+$O(v^6/\Delta^5)$. \texttt{LGT.Feshbach.exists\_resolvent},
 \texttt{LGT.Feshbach.resolvent\_apply\_eq} and
 \texttt{LGT.Feshbach.starProjection\_apply\_resolvent} construct and compute
 the reduced resolvent of a symmetric $H_0$ with a gap.
@@ -390,12 +427,8 @@ per link rather than for $\sum_e\delta_e^2$. The canonical transformation
 \texttt{eq:cantrans} needs no further work: it is exact, and transports any
 statement proved in the variables of the atoms to those of compact QED.
 
-For the loop method, the converse of the fourth-order bound (every eigenvalue
-of $H_{\mathrm{eff}}$ close to one of $H$, with multiplicities) needs a
-variational argument with the trial vectors
-$(1-RV+RVRV)(1-\tfrac12PVR^2VP)\varphi$; the error $O(v^6/\Delta^5)$ needs
-one more term of the Neumann series and the vanishing of the fifth order. On
-several plaquettes, a bound uniform in the size of the lattice needs local
+For the loop method, the converse with multiplicities and the error
+$O(v^6/\Delta^5)$ are proved. On several plaquettes, a bound uniform in the size of the lattice needs local
 norm estimates of the hops in place of $\|V\|\le2\sum_i|\varepsilon_i|$ (a
 linked-cluster bound), and the two fermion species of [AngMom] on the special
 vertices need their own model, of which the commuting ancillas are the
