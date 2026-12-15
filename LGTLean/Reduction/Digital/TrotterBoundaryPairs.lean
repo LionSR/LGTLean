@@ -8,25 +8,25 @@ import LGTLean.Reduction.Digital.TrotterBoundary
 /-!
 # The counts of the Trotter bounds with classes of different sizes
 
-The bounds of `LGTLean.Reduction.Digital.TrotterBoundary` assume that the `q` bond classes have
-`#E/q` bonds each, and count the meeting pairs per bond: a bond with `n` later classes meets at
-most `2n` bonds of later classes. On the open chain `{0, …, L - 1}` with `L` even, the lattice of
-arXiv:1804.02082 (line 587) for `d = 1`, the two classes of line 401 have `L/2` and `L/2 - 1`
-links, and with the larger class first the per-bond count gives `L` meeting pairs against
-`𝒩_links = L - 1`.
+The second-order bound of `LGTLean.Reduction.Digital.TrotterBoundary` assumes that the `q` bond
+classes have `#E/q` bonds each, and counts the meeting pairs per bond: a bond with `n` later
+classes meets at most `2n` bonds of later classes. On the open chain `{0, …, L - 1}` with `L`
+even, the lattice of arXiv:1804.02082 (line 587) for `d = 1`, the two classes of line 401 have
+`L/2` and `L/2 - 1` links, and with the larger class first the per-bond count gives `L` meeting
+pairs against `𝒩_links = L - 1`.
 
 Counting the pairs themselves removes the balance hypothesis. Two meeting bonds of different
 classes form one pair whatever the order of the classes, and a bond meets at most `2(q - 1)` bonds
 of other classes, so the meeting pairs `l`, `l'` with `cls l < cls l'` number at most
 `#E (q - 1)` for any sizes of the classes
 (`LGT.IsMatchingSplittingLE.sum_card_meet_lt_le`). A pair contributes at most `2n + 1` triples of
-three bonds, `n` the number of classes after that of its first bond; for `q ≤ 2` this is at most
-`3`, and the count of the triples is at most `3 #E (q - 1)`, the per-link form
+three bonds, `n` the number of classes after that of its first bond
+(`LGT.GaugeSystem.KogutSusskind.nestedCommutatorSumAt_bond_vanishing_le_card_meet`); for `q ≤ 2`
+this is at most `3`, and the count of the triples is at most `3 #E (q - 1)`, the per-link form
 `2 #E (q - 1)((2q - 1)/3 + 1/2)` of arXiv:1804.02082, lines 1171–1180, at `q = 2`.
 
-* First order (`LGT.GaugeSystem.KogutSusskind.sum_card_meet_lt_le_of_isMatchingSplittingLE`): the
-  meeting pairs of bonds in different classes number at most `#E (q - 1)`, for classes of any
-  sizes in any order.
+* First order (`LGT.GaugeSystem.KogutSusskind.sum_card_meet_lt_le`): the meeting pairs of bonds
+  in different classes number at most `#E (q - 1)`, for classes of any sizes in any order.
 * Second order
   (`LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_le_two`): for
   at most two classes, of any sizes in any order, the bound of
@@ -46,8 +46,8 @@ Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `firstord
   classes.
 * `LGT.IsMatchingSplittingLE.sum_card_meet_lt_le` — the meeting pairs in different classes number
   at most `#E (q - 1)`.
-* `LGT.GaugeSystem.KogutSusskind.sum_card_meet_lt_le_of_isMatchingSplittingLE` — the first-order
-  count, bounded with no condition on the classes.
+* `LGT.GaugeSystem.KogutSusskind.sum_card_meet_lt_le` — the first-order count, bounded with no
+  condition on the classes.
 * `LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_le_two` — the
   second-order count, bounded for at most two classes.
 * `LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_or` — the
@@ -137,56 +137,6 @@ sum over the first term. -/
 local notation "𝒩" => ProductFormula.nestedCommutatorSumAt (splitGroup cls) (K.TermsInteract grp)
   (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c)
   (vanishingNestedWeight (fun p ↦ (K.plaquette p).2.links) (K.bondVertices grp) β ε M lam d)
-
-/-- **The triples of three bonds, per meeting pair**: for a bond of the class `k` and
-`n = #{j | k < j}` later classes, the triples `[[h_l, h_{l'}], h_{l''}]` with `l''` at a far end
-point contribute at most `2n + 1` for each bond `l'` of a later class meeting `l`
-(`IsMatchingSplittingLE.card_far_le`). arXiv:1804.02082, lines 1171–1180. -/
-theorem nestedCommutatorSumAt_bond_vanishing_le_card_meet (hlam : 0 ≤ lam) (hd : 0 ≤ d)
-    (hbl : ∀ l, K.bondLinks grp l = {l}) (hm : IsMatchingSplittingLE (K.bondVertices grp) cls)
-    (l : E) :
-    𝒩 (.inr (.inr (.inr l))) ≤
-      ((univ.filter fun l' ↦ cls l < cls l' ∧
-          ¬Disjoint (K.bondVertices grp l) (K.bondVertices grp l')).card : ℝ) *
-        (2 * ((univ.filter fun k ↦ cls l < k).card : ℝ) + 1) * lam ^ 3 * d := by
-  rw [ProductFormula.nestedCommutatorSumAt]
-  simp only [sum_filter_sum_elim]
-  simp only [Fin.lt_def, val_splitGroup, Sum.elim_inr, Sum.elim_inl, not_lt_zero,
-    termsInteract_bond_inl, and_self, filter_false, termsInteract_inl_inl, false_or, false_and,
-    sum_empty, Order.lt_one_iff, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false,
-    termsInteract_bond_link, hbl, mem_singleton, termsInteract_inl_link, add_zero,
-    Order.lt_two_iff, Nat.reduceLeDiff, termsInteract_bond_vertex, termsInteract_inl_vertex,
-    or_false, add_lt_add_iff_right, termsInteract_bond_bond, disjoint_singleton_left,
-    Decidable.not_not, termsInteract_inl_bond, zero_add, Fin.ext_iff, Nat.right_eq_add,
-    one_ne_zero, Nat.add_right_cancel_iff, termsInteract_link_inl, termsInteract_link_link,
-    termsInteract_link_vertex, termsInteract_link_bond, termsInteract_vertex_inl, or_self,
-    termsInteract_vertex_link, termsInteract_vertex_vertex, termsInteract_vertex_bond,
-    vanishingNestedWeight_bond_bond_bond]
-  simp only [← Fin.lt_def, ← Fin.ext_iff, hm.not_disjoint_or_eq_iff]
-  set ends := K.bondVertices grp
-  have key : ∀ (l' : E) (C : E → Prop) [DecidablePred C],
-      ∑ c with C c ∧ (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c)),
-        (if Disjoint (ends c) (ends l \ ends l') ∧ Disjoint (ends c) (ends l' \ ends l) then 0
-          else lam ^ 3 * d) =
-      ((univ.filter fun c ↦ C c ∧
-        ¬(Disjoint (ends c) (ends l \ ends l') ∧ Disjoint (ends c) (ends l' \ ends l))).card :
-          ℝ) * (lam ^ 3 * d) := by
-    intro l' C _
-    rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_eq_mul,
-      Finset.filter_filter]
-    congr 3
-    ext c
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, not_disjoint_or_of_not_disjoint_sdiff h.2⟩, h.2⟩⟩
-  have h0 : 0 ≤ lam ^ 3 * d := by positivity
-  set n := ((univ.filter fun k ↦ cls l < k).card : ℝ)
-  refine (Finset.sum_le_sum (g := fun _ ↦ (2 * n + 1) * (lam ^ 3 * d)) fun l' hl' ↦ ?_).trans
-    (le_of_eq ?_)
-  · obtain ⟨_, hll'⟩ := (Finset.mem_filter.mp hl').2
-    rw [key, key]
-    exact le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right (hm.card_far_le hll') h0)
-  · rw [Finset.sum_const, nsmul_eq_mul]
-    ring
 
 /-- **The weighted count of the nonvanishing nested commutators for at most two classes.**
 Let every plaquette have four links, every link lie in at most `ρ` plaquette terms, the bonds be
@@ -296,10 +246,10 @@ end Count
 classes that are matchings, the pairs of meeting bonds `l`, `l'` with `cls l < cls l'` number at
 most `#E (q - 1)`, the count of the gauge–matter commutators `[H_{GM,i}, H_{GM,j}]`, `i < j`, of
 arXiv:1804.02082, line 1120, with no condition on the sizes or the order of the classes. -/
-theorem sum_card_meet_lt_le_of_isMatchingSplittingLE {𝕜 : Type*} [CommRing 𝕜] {G : Type*}
-    [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*} {Λ : Lattice V E}
-    {D : G →* Matrix n n 𝕜} {AL : E → Type*} {AM : V → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)]
-    [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜]
+theorem sum_card_meet_lt_le {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*}
+    [Fintype n] [DecidableEq n] {V E : Type*} {Λ : Lattice V E} {D : G →* Matrix n n 𝕜}
+    {AL : E → Type*} {AM : V → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)]
+    [∀ v, Ring (AM v)] [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜]
     {S : GaugeSystem Λ D AL AM 𝒜} {P H : Type*} (K : S.KogutSusskind P H) [LinearOrder V]
     [Fintype H] (grp : H → E) [DecidableEq E] [Fintype E] {q : ℕ} (cls : E → Fin q)
     (hbl : ∀ l, K.bondLinks grp l = {l}) (hm : IsMatchingSplittingLE (K.bondVertices grp) cls) :

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
-import LGTLean.Reduction.Digital.TrotterBoundary
+import LGTLean.Reduction.Digital.TrotterBoundaryPairs
 
 /-!
 # The Trotter bounds on the open hypercubic lattice in closed form
@@ -13,10 +13,10 @@ For the model of `LGTLean.Models.FiniteGroupFermion.HypercubicOpen` on the hyper
 `{0, …, L - 1}^d` with open boundary conditions, the lattice of arXiv:1804.02082 with
 `𝒩_links = d (L - 1) L^{d-1}` links (line 587), and the `2d` gauge–matter parts of the source
 (the links of one direction starting at even or at odd vertices, line 401 and `Trott`,
-line 560, in any order), the bounds of `LGTLean.Reduction.Digital.TrotterBoundary` evaluate in
-closed form: every plaquette has four links, every link lies in at most `4(d - 1)` plaquette
-terms, so that there are at most `(d - 1) 𝒩_links` plaquette terms, the `2d` classes of links
-are matchings, and for `d ≥ 2` or `L` odd every class has `𝒩_links/(2d)` links.
+line 560, in any order), the bounds of `LGTLean.Reduction.Digital.TrotterBoundary` and
+`LGTLean.Reduction.Digital.TrotterBoundaryPairs` evaluate in closed form, for every `d` and `L`:
+every plaquette has four links, every link lies in at most `4(d - 1)` plaquette terms, so that
+there are at most `(d - 1) 𝒩_links` plaquette terms, and the `2d` classes of links are matchings.
 
 * First order (`LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubicOpen`):
   `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε + M λ_GM + (2d - 1)/2 λ_GM²)`,
@@ -32,24 +32,40 @@ are matchings, and for `d ≥ 2` or `L` odd every class has `𝒩_links/(2d)` li
 Here `ε` and `β` are the largest norms of the electric and the magnetic terms
 (`λ_E max_j |f(j)|` and `λ_B` in the source), and `M`, `λ_GM` the norms of the mass and of the
 coupling. The bracket is that of `LGTLean.Models.FiniteGroupFermion.TrotterHypercubic` on the
-torus, with `𝒩_links = d (L - 1) L^{d-1}` in place of `d L^d`. No parity of `L` is needed for the
-model; the hypothesis `2 ≤ d ∨ Odd L` makes the `2d` classes equal in size. For `d = 1` and `L`
-even the two classes have `L/2` and `L/2 - 1` links and the counts per link of the `λ³` term and
-of the first-order meeting pairs fail.
+torus, with `𝒩_links = d (L - 1) L^{d-1}` in place of `d L^d`.
+
+For `d ≥ 2` or `L` odd the `2d` classes have `𝒩_links/(2d)` links each
+(`LGT.FiniteGroupFermion.two_mul_mul_card_filter_hypercubicOpenClass`). The remaining case is
+the open chain, `d = 1` with `L` even, where the class of even sources has `L/2` links and that
+of odd sources `L/2 - 1`. Counted per bond, with the larger class first, the meeting pairs number
+at most `L` and the triples of three bonds at most `3L`, above the per-link form
+`𝒩_links = L - 1` and `3(L - 1)`. Counted as pairs, the meeting pairs of bonds in different
+classes number at most `𝒩_links (2d - 1)` for any sizes and order of the classes, and for at most
+two classes each pair carries at most three triples; on the chain there are `L - 2` pairs and at
+most `3(L - 2)` triples. At `d = 1` there are no plaquettes, and the bracket is
+`ε λ_GM + M λ_GM + λ_GM²/2` at first order and
+`2 ε M λ_GM + 6 ε λ_GM² + ε² λ_GM + 4 M λ_GM² + M² λ_GM + 3/2 λ_GM³` at second order, times
+`𝒩_links = L - 1`.
+
+The order of the classes. The sequence of the source (`sequence`, lines 520–522),
+`W_τ = W_M W_E W_{GM,3o} W_{GM,2o} W_{GM,1o} W_{GM,3e} W_{GM,2e} W_{GM,1e} W_B`, read as the
+product `∏_j e^{-iH_j t/N}` of the first-order formula (lines 531–533), places the classes of odd
+sources before those of even sources; at `d = 1`, `L` even this is the smaller class first. The
+bounds do not depend on the order, so no hypothesis on it is stated.
 
 **Local fix (constants of the nested commutators):** the second-order bound contains the
 triples `β ε λ` and `ε M λ` that the source omits, and the first-order constant of `λ_GM²` is
 twice the printed one. Documented in `docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
-**Scope restriction (finite groups, one-dimensional representation, `d ≥ 2` or `L` odd):** the
-source states the bounds for `U(1)` and `SU(2)` on a cubic lattice; here the group is finite, the
-representation a character (`d_U = 1`), and the classes are of equal size, which holds for
-`d ≥ 2` or `L` odd. Documented in `docs/paper-gaps/bzfc18_trotter_constants.tex`.
+**Scope restriction (finite groups, one-dimensional representation):** the source states the
+bounds for `U(1)` and `SU(2)` on a cubic lattice; here the group is finite and the
+representation a character (`d_U = 1`). Documented in
+`docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
 ## Main results
 
-* `LGT.FiniteGroupFermion.two_mul_mul_card_filter_hypercubicOpenClass` — every class has
-  `𝒩_links/(2d)` links.
+* `LGT.FiniteGroupFermion.two_mul_mul_card_filter_hypercubicOpenClass` — for `d ≥ 2` or `L`
+  odd, every class has `𝒩_links/(2d)` links.
 * `LGT.FiniteGroupFermion.isMatchingSplittingLE_hypercubicOpenModel` — the `2d` parts are
   matchings.
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubicOpen` — the first-order bound.
@@ -231,14 +247,16 @@ variable (hlamE : star lamE = lamE) (hm : star m = m)
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
 
 include hlamE hm helecH in
-/-- **The first-order Trotter error on the open hypercubic lattice in closed form**: on
-`{0, …, L - 1}^d` with open boundary conditions, `d ≥ 2` or `L` odd, and the `2d` gauge–matter
-parts of the source (in any order), `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β
+/-- **The first-order Trotter error on the open hypercubic lattice in closed form, for every `d`
+and `L`**: on `{0, …, L - 1}^d` with open boundary conditions and the `2d` gauge–matter parts of
+the source in any order (line 401), `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β
 + λ_GM ε + M λ_GM + (2d - 1)/2 λ_GM²)` with `𝒩_links = d (L - 1) L^{d-1}` (line 587), `ε` and
 `β` the largest norms of the electric and magnetic terms. This is `firstordertrott` of
 arXiv:1804.02082 (lines 567–573) for `d_U = 1`, with the gauge–matter constant `(2d - 1)/2` in
-place of the printed `(2d - 1)/4`. -/
-theorem norm_exp_sub_trotter_le_hypercubicOpen (hdL : 2 ≤ d ∨ Odd L)
+place of the printed `(2d - 1)/4`. For `d = 1` and `L` even the two classes have `L/2` and
+`L/2 - 1` links; the meeting pairs, `L - 2` of them, are counted as pairs
+(`KogutSusskind.sum_card_meet_lt_le`). -/
+theorem norm_exp_sub_trotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
@@ -275,7 +293,6 @@ theorem norm_exp_sub_trotter_le_hypercubicOpen (hdL : 2 ≤ d ∨ Odd L)
   have hmeet := KogutSusskind.sum_card_meet_lt_le (𝕂) Prod.fst cls
     (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)
     (by convert isMatchingSplittingLE_hypercubicOpenModel c elec helec lamE lamB lamGM m hcls)
-    (two_mul_mul_card_filter_hypercubicOpenClass hdL hcls)
   rw [Fintype.card_unit, Nat.cast_one,
     KogutSusskind.sum_card_bondLinks (𝕂) Prod.fst
       (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)] at h
@@ -297,17 +314,20 @@ theorem norm_exp_sub_trotter_le_hypercubicOpen (hdL : 2 ≤ d ∨ Odd L)
 
 include hlamE hm helecH in
 /-- **The second-order Trotter error on the open hypercubic lattice with the constants of the
-source**: on `{0, …, L - 1}^d` with open boundary conditions, `d ≥ 2` or `L` odd, and the `2d`
-gauge–matter parts of the source (in any order), `N` steps of the symmetric product formula
-differ from `e^{-iHt}` by at most `|t|³ 𝒩_links/(6N²) ((d - 1)(32 β ε² + 8 β ε λ_GM
+source, for every `d` and `L`**: on `{0, …, L - 1}^d` with open boundary conditions and the `2d`
+gauge–matter parts of the source in any order (line 401), `N` steps of the symmetric product
+formula differ from `e^{-iHt}` by at most `|t|³ 𝒩_links/(6N²) ((d - 1)(32 β ε² + 8 β ε λ_GM
 + 16 (d - 1) β² ε) + 2 ε M λ_GM + 2(4d - 1) ε λ_GM² + ε² λ_GM + 4d M λ_GM² + M² λ_GM
 + (2d - 1)((4d - 1)/3 + 1/2) λ_GM³)` with `𝒩_links = d (L - 1) L^{d-1}` (line 587). This is
 `secondordertrott` of arXiv:1804.02082 (lines 579–586) for `d_U = 1`, with all its
 coefficients: `32(d - 1)` of `β ε²` and `16(d - 1)²` of `β² ε` (lines 1159–1160),
 `2(2(2d - 1) + 1)` of `ε λ²` and `1` of `ε² λ` (lines 1161–1162), `4d` of `M λ²` and `1` of `M² λ`
 (lines 1163–1164), `(2d - 1)((4d - 1)/3 + 1/2)` of `λ³` (lines 1171–1180), plus the two triples
-`8(d - 1) β ε λ_GM` and `2 ε M λ_GM` that the source omits. -/
-theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen (hdL : 2 ≤ d ∨ Odd L)
+`8(d - 1) β ε λ_GM` and `2 ε M λ_GM` that the source omits. For `d ≤ 1` the classes are
+counted by meeting pairs, each carrying at most three triples of three bonds
+(`KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_le_two`); for `d ≥ 2` they have
+`𝒩_links/(2d)` links each. -/
+theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
@@ -362,13 +382,16 @@ theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen (hdL : 2 ≤ d ∨ Odd L
   set ε := ⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖
   have hβ : 0 ≤ β := Real.iSup_nonneg fun _ ↦ norm_nonneg _
   have hε : 0 ≤ ε := Real.iSup_nonneg fun _ ↦ norm_nonneg _
-  have hle := KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le (𝕂) Prod.fst cls hβ hε
-    (norm_nonneg m) (norm_nonneg lamGM) (Nat.cast_nonneg (Fintype.card Unit))
+  have hle := KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_or (𝕂) Prod.fst cls
+    hβ hε (norm_nonneg m) (norm_nonneg lamGM) (Nat.cast_nonneg (Fintype.card Unit))
     (card_links_plaquette_hypercubicOpenModel c elec helec lamE lamB lamGM m)
     (card_filter_mem_links_plaquette_hypercubicOpenModel_le c elec helec lamE lamB lamGM m)
     (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)
     (by convert isMatchingSplittingLE_hypercubicOpenModel c elec helec lamE lamB lamGM m hcls)
-    (two_mul_mul_card_filter_hypercubicOpenClass hdL hcls)
+    (by
+      rcases Nat.lt_or_ge d 2 with hd | hd
+      · exact Or.inr (by omega)
+      · exact Or.inl (two_mul_mul_card_filter_hypercubicOpenClass (Or.inl hd) hcls))
   rw [verts_hypercubicOpenBond_eq_bondVertices c elec helec lamE lamB lamGM m] at h
   refine h.trans ((mul_le_mul_of_nonneg_left hle (by positivity)).trans (sub_nonneg.mp ?_))
   have hP := card_plaquettes_hypercubicOpen_le (L := L) (d := d)

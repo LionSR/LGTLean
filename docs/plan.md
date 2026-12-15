@@ -798,14 +798,11 @@ Stage 9:
   `nestedCommutatorSum_vanishingNestedWeight_le`), the lattice `{0, …, L - 1}^d` with
   `d (L - 1) L^{d-1}` links (`Gauge/Lattices/HypercubicOpen.lean`), the model on it, and both
   Trotter bounds with the source's `𝒩_links` and every printed coefficient, plus the omitted
-  triples, for `d ≥ 2` or `L` odd (`norm_exp_sub_trotter_le_hypercubicOpen`,
-  `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
-  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`); the condition is removed by counting
-  the meeting bonds of different classes as pairs, at most `#E (q - 1)` for classes of any
-  sizes and order, each carrying at most three triples for `q ≤ 2`
-  (`Reduction/Digital/TrotterBoundaryPairs.lean`), so both bounds hold for every `d` and `L`,
-  including `d = 1` with `L` even, in any class order
-  (`TrotterHypercubicOpenUnrestricted.lean`)
+  triples, for every `d` and `L`, including `d = 1` with `L` even, in any class order
+  (`norm_exp_sub_trotter_le_hypercubicOpen`, `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
+  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`): the meeting bonds of different
+  classes are counted as pairs, at most `#E (q - 1)` for classes of any sizes and order, each
+  carrying at most three triples for `q ≤ 2` (`Reduction/Digital/TrotterBoundaryPairs.lean`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
