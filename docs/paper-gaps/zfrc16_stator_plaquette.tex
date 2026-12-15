@@ -197,6 +197,24 @@ with $M=1$ only. Hermiticity of $\Pi$ enters as
 $\Pi(\delta_{g'})(g)=\overline{\Pi(\delta_g)(g')}$, the entries of $\Pi$ in
 the group-element basis.
 
+Matter in a representation $D\colon G\to\mathrm{GL}_N(\mathbb C)$ of any
+dimension is realized in
+\texttt{LGTLean/Models/FiniteGroupFermion/Colour.lean}: at every vertex the
+Fock space $\Lambda(\mathbb C^N)$ of the spinor $\psi^\dagger_m$,
+$m=1,\dots,N$, written in its occupation basis of the sets of occupied
+colours (\texttt{LGTLean/Realization/FermionFockBasis.lean}), with
+$\theta_g=\Lambda(D(g))$ on the even and $\Lambda(D(g))\det D(g^{-1})$ on
+the odd vertices (lines 193--205), the parity $(-1)^{\sum_m n_m}$ as
+Jordan--Wigner string, the mass term $\sum_m\psi^\dagger_m\psi_m$ and the
+hopping $\psi^\dagger_m(x)U_{mn}\psi_n(y)$ summed over the colours. The
+representation need not be irreducible, which the source's statements do not
+use. The convergence of the digital steps needs no hypothesis on $D$; the
+Hermiticity of the parts and the bound with $M=1$ assume $D$ unitary, as the
+irreducible representations $D^j$ of the source are (it uses
+$U^\dagger_{mn}=U^*_{nm}$, line 389 onwards). In the occupation basis
+$\psi^\dagger_m$ is the conjugate transpose of $\psi_m$: the matrix entries
+are the signs $\pm1$ of the ordered exterior products.
+
 \section{Checked claims}
 
 \begin{enumerate}
@@ -537,9 +555,18 @@ appendix B on the model: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
 of $N$ fermions $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ acts as
 $e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$.
 
-Not formalized: arbitrary Hilbert spaces and compact groups; matter in a
-representation of dimension greater than one in the model of the complete
-step, and with it appendix B for such matter; the atomic implementation
-(scattering Hamiltonians, timings).
+For matter in a representation of dimension $N>1$,
+\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
+and \texttt{LGT.FiniteGroupFermion.Colour.tendsto\_digitalStep\_pow\_mul\_attachKet}
+are the complete step without hypotheses,
+\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
+the bound \texttt{EqSuzuki1} with $M=1$ for unitary $D$, and
+\texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_mulVec\_eq} appendix B,
+with $n_x$ the number $|s_x|$ of occupied colours at $x$ and
+$V=\prod_xu_x^{|s_x|}$
+(\texttt{LGTLean/Models/FiniteGroupFermion/ColourPhaseCancellation.lean}).
+
+Not formalized: arbitrary Hilbert spaces and compact groups; the atomic
+implementation (scattering Hamiltonians, timings).
 
 \end{document}
