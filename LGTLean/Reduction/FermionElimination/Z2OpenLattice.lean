@@ -41,8 +41,10 @@ and the site without colours, whose Fock space is `ℂ`, is a choice that makes 
 
 Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`. The dual Gauss law in the range
 statement is imposed on every closed path of the lattice with its outside vertex, which includes
-the boundary and corner plaquettes of Fig. 3a through the outside vertex; that the source's
-plaquettes generate these closed paths is not formalized.
+the boundary and corner plaquettes of Fig. 3a through the outside vertex. On the open rectangle
+the source's plaquettes generate these closed paths, and the range statement with the law at the
+plaquettes only is `LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_openRectangle` in
+`LGTLean/Reduction/FermionElimination/Z2OpenPlaquettes.lean`.
 -/
 
 open scoped TensorProduct
