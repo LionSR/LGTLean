@@ -381,8 +381,13 @@ for every $i<j$ with $i\equiv j-1$ modulo $L$, giving $(N-1)+\sum_{t<N-1}\lfloor
 crossings. The extra sign is $1$ for $N\le L+1$. The Wilson loops of the $L$ links of a row or a
 column, which wind once around the torus, have the coefficient $-i^L$ (against $1$ for the
 contractible plaquettes) and the sign factors $\prod_jP_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}$,
-respectively $\prod_jP_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$. Strings to the left and down
-that wrap are not stated. The source does not discuss periodic boundary conditions; this is an
+respectively $\prod_jP_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$. The strings to the left and
+down of any length $N\ge1$ follow backwards the links of the strings to the right and up between
+the same vertices and have the same sign factors, with the coefficient
+$i^N(-1)^{\sum_{t<N}\lfloor(t+1)/L\rfloor}$: the step $j$ meets the earlier step $i$ when
+$i\equiv j+1$ modulo $L$. The extra sign is $1$ for $N<L$ and $-1$ for the closed string $N=L$,
+and the Wilson loops followed to the left and down have the coefficient $-i^L$, as those followed
+to the right and up. The source does not discuss periodic boundary conditions; this is an
 extension.
 
 \paragraph{The open chain.} The source works in two space dimensions and says that the method
@@ -577,7 +582,13 @@ torus are in \texttt{LGTLean/Reduction/FermionElimination/TorusWrappingMesons.le
 \texttt{torusOrder\_crossings\_vert},
 \texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapMeson},
 \texttt{globalConj\_torusWrapVertMeson}, \texttt{globalConj\_torusWilsonLoop\_hor} and
-\texttt{globalConj\_torusWilsonLoop\_vert}. The gauge transformations of $G$ are in
+\texttt{globalConj\_torusWilsonLoop\_vert}; those to the left and down in
+\texttt{LGTLean/Reduction/FermionElimination/TorusWrappingLeftDown.lean}:
+\texttt{LGT.FermionElimination.torusOrder\_crossings\_left},
+\texttt{torusOrder\_crossings\_down},
+\texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapLeftMeson},
+\texttt{globalConj\_torusWrapDownMeson}, \texttt{globalConj\_torusWilsonLoop\_left} and
+\texttt{globalConj\_torusWilsonLoop\_down}. The gauge transformations of $G$ are in
 \texttt{LGTLean/Reduction/FermionElimination/Z2GaugeRange.lean}:
 \texttt{LGT.GaugeSystem.z2Extension\_gauge\_one},
 \texttt{commute\_z2Extension\_gauge\_one\_z2Average},
