@@ -642,8 +642,8 @@ Stage 6:
   (`LGT.QuantumDouble.refinedSquareSurfaceFundamentalGroupEquiv`) and the degeneracy is that of
   the `4n`-gon for all `K` and `L` (`finrank_quantumDoubleGroundSpace_refinedSquareSurface`,
   `Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`); computed from the spanning tree
-- [ ] move `Lattice.Path.length_append` from `Gauge/StringEnergy.lean` to `Gauge/Lattice.lean`
-  and drop the private copies in `SquareSurfaceRefined.lean`
+- [x] `Lattice.Path.length_append` and `length_cast` in `Gauge/Lattice.lean`, in place of the
+  copy in `Gauge/StringEnergy.lean` and the private copies in `SquareSurfaceRefined.lean`
 - [x] one transport of paths along endpoint equalities, `LGT.Lattice.Path.cast`
   (`holonomy_cast`, `Gauge/Lattice.lean`), in place of `castPath`, its private copy, `pathCast`
   and `Path.castTarget`

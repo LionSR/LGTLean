@@ -402,43 +402,20 @@ variable {n K L : ℕ} [NeZero n] [NeZero K]
 
 /-! ### Counting -/
 
-section Length
-
-variable {V E : Type*} {Λ : Lattice V E}
-
-/-- Transporting a path along equalities of its endpoints keeps its length. -/
-private theorem length_cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) :
-    (p.cast hx hy).length = p.length := by
-  subst hx hy
-  rfl
-
-/-- The length of a concatenation is the sum of the lengths. -/
-private theorem length_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).length = p.length + q.length
-  | _, _, _, .nil _, q => by simp [Lattice.Path.append, Lattice.Path.length]
-  | _, _, _, .forward e p, q => by
-    simp only [Lattice.Path.append, Lattice.Path.length, length_append p q]
-    omega
-  | _, _, _, .backward e p, q => by
-    simp only [Lattice.Path.append, Lattice.Path.length, length_append p q]
-    omega
-
-end Length
-
 /-- Every step along a ring, or along the boundary of the polygon, is one link. -/
 theorem length_ringStep (r x : ℕ) : (ringStep (n := n) (K := K) L r x).length = 1 := by
   unfold ringStep boundaryStep sideStep
-  split_ifs <;> simp [length_cast, Lattice.Path.length]
+  split_ifs <;> simp [Lattice.Path.length_cast, Lattice.Path.length]
 
 /-- **Every face of the refined cellulation is a quadrilateral**: its boundary path has four
 links. -/
 theorem length_plaquette (i : Face n K L) :
     (refinedSquareSurfacePlaquettes n K L i).2.length = 4 := by
   rcases i with ⟨r, q⟩ | u
-  · simp [refinedSquareSurfacePlaquettes, squarePath, Lattice.Path.length, length_append,
-      length_cast, length_ringStep]
-  · simp [refinedSquareSurfacePlaquettes, centerPath, Lattice.Path.length, length_append,
-      length_cast, length_ringStep]
+  · simp [refinedSquareSurfacePlaquettes, squarePath, Lattice.Path.length,
+      Lattice.Path.length_append, Lattice.Path.length_cast, length_ringStep]
+  · simp [refinedSquareSurfacePlaquettes, centerPath, Lattice.Path.length,
+      Lattice.Path.length_append, Lattice.Path.length_cast, length_ringStep]
 
 omit [NeZero n] [NeZero K] in
 /-- The refined cellulation has `4nKL + 2n(K - 1) + 2` vertices: the ring vertices, the side

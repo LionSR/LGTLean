@@ -145,6 +145,20 @@ def cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) : Λ.Path
 theorem cast_rfl_rfl {x y : V} (p : Λ.Path x y) : p.cast rfl rfl = p :=
   rfl
 
+/-- Transporting a path along equalities of its endpoints keeps its length. -/
+@[simp]
+theorem length_cast {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) :
+    (p.cast hx hy).length = p.length := by
+  subst hx hy
+  rfl
+
+/-- The length of a concatenation is the sum of the lengths. -/
+theorem length_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).length = p.length + q.length
+  | _, _, _, nil _, q => by simp [append, length]
+  | _, _, _, forward e p, q => by simp [append, length, length_append p q]; omega
+  | _, _, _, backward e p, q => by simp [append, length, length_append p q]; omega
+
 section Holonomy
 
 variable {G : Type*} [Group G]

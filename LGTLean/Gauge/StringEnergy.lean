@@ -74,13 +74,6 @@ theorem links_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
   | _, _, _, .backward e p, q => by
     simp [append, links, links_append p q, Finset.insert_union]
 
-omit [DecidableEq E] in
-theorem length_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).length = p.length + q.length
-  | _, _, _, .nil _, q => by simp [append, length]
-  | _, _, _, .forward e p, q => by simp [append, length, length_append p q]; omega
-  | _, _, _, .backward e p, q => by simp [append, length, length_append p q]; omega
-
 /-- A forward-simple path follows no link twice. -/
 theorem IsForwardSimple.card_links : ∀ {x y : V} {p : Λ.Path x y}, p.IsForwardSimple →
     p.links.card = p.length
