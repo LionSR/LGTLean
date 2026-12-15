@@ -195,8 +195,10 @@ import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterGaugeTensorBlockStructure
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
+import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal

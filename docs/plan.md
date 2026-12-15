@@ -872,8 +872,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   intertwine `D^{j₁} ⊗ D^{j₂}` with `D^j` for every matrix of determinant one, all spins
   (`LGT.SU2Irreps.sum_clebschGordan_mul_wigner_mul_wigner`, `Realization/SU2Wigner.lean`;
   Bruhat generators: selection rule, reflection symmetry, raising recursion exponentiated)
-- [ ] the converse (necessity) of 2410.18947, which needs injective regions; the identification
-  of the link space with `L²(SU(2))` (Peter–Weyl)
+- [x] `thm:1` of 2410.18947 (necessity of `eqB`): blocked tensors of regions of the barycentric
+  subdivision and their gluing (`States/PEPS/BlockedRegion.lean`); the Fundamental Lemma in the
+  form `LGT.PEPS.exists_linkEntry_of_gpeps_eq`; the target and source statements
+  `exists_mul_linkTensor_of_gaugeOp_eq`, `exists_linkTensor_mul_of_gaugeOp_eq`, and the
+  representations under injectivity on the leg, `exists_rep_mul_linkTensor_of_gaugeOp_eq`,
+  `exists_rep_linkTensor_mul_of_gaugeOp_eq` (`States/PEPS/GaugeNecessity.lean`); scope
+  restriction (the region at the transformed end contains the other links there) and nonzero
+  state (`bgmpzc24_invertible_neighbourhoods.tex`)
+- [ ] `thm:1` under `def:inj-nbhd` alone (`lem:injective`: adding a left or right injective link
+  to an injective region keeps it injective), and `thm:2` / `eq:13` (`lem:union-injective`)
+- [ ] the identification of the link space with `L²(SU(2))` (Peter–Weyl)
 
 Notes for whoever continues:
 
