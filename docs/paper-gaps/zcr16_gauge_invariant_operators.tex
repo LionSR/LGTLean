@@ -1,0 +1,95 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauge-Invariant Operators of Abelian Lattice Gauge Theory: Scope}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 807--812: ``the only two possibilities of contracting gauge invariant
+operators are traces of products of group elements along closed loops, or
+along open loops, bounded by two fermionic operators on the edges''. The
+statement closes the discussion of the Abelian Gauss law in the flux basis,
+$G_{\mathbf n} = \operatorname{div}_{\mathbf n} L - Q_{\mathbf n}$
+(lines 749--760), and of the gauge-invariant interactions of staggered
+fermions (lines 762--806); it is said to apply ``as well to other lattice
+gauge theories''. It is asserted, not proved, and the class of operators is
+not specified.
+
+\section{What is proved}
+
+Call the flux transfers of an operator $T$ the differences $l' - l$ of the
+fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
+\mathrm{occ}, l\rangle$ in the product basis.
+
+\begin{enumerate}
+\item Every integer flux on a finite lattice is a conformal sum of flows of
+  closed paths and of open paths running from vertices of positive divergence
+  to vertices of negative divergence; a divergence-free flux is a sum of
+  flows of closed paths (the flow decomposition of network flows).
+\item Pure $U(1)$ theory in the flux basis $(E \to \mathbb Z) \to_0 \Bbbk$,
+  over a field of characteristic zero: an operator with finitely many flux
+  transfers commutes with the Gauss law at every vertex if and only if it is
+  a linear combination of products of Wilson loops of closed paths after
+  operators diagonal in the flux basis (functions of the electric fluxes).
+\item $U(1)$ theory with hard-core bosonic matter: an operator with finitely
+  many flux transfers commutes with the Gauss law $G(v) - n(v)$ at every
+  vertex if and only if it is a linear combination of products of Wilson
+  loops and of strings $\psi^\dagger_x U(p) \psi_y$ along open paths, after
+  operators diagonal in the product basis (functions of the occupations and
+  the fluxes).
+\end{enumerate}
+
+The diagonal operators are the electric and mass terms and their functions;
+the source counts them as gauge invariant without listing them among the
+``contractions of group elements''. Their presence is not a deviation.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Gauge group.} Only $U(1)$ with integer fluxes is treated. For
+  $\mathbb Z_N$ the decomposition of a divergence-free flux into flows of
+  closed paths holds with coefficients in $\mathbb Z_N$ (the cycle space is
+  spanned by the fundamental cycles of a spanning forest), but this is not
+  formalized; for nonabelian groups the statement concerns contractions of
+  representation indices and is not addressed.
+\item \emph{Matter.} The matter is the hard-core boson of the library; the
+  source has staggered fermions, whose strings carry Jordan--Wigner signs.
+  The fermionic statement is not formalized.
+\item \emph{Class of operators.} Operators with finitely many flux transfers.
+  This includes every term of the Kogut--Susskind Hamiltonian, every
+  polynomial in them, and every operator on a truncated (finite-dimensional)
+  link space, but not every linear map of the finitely supported wave
+  functions. The source does not specify the class.
+\item \emph{Gauss law as generator.} Invariance is commutation with the
+  Gauss-law operators, the generators of the gauge transformations, as in
+  the source (lines 749--760); the group form is not stated separately.
+\item \emph{Lattice.} Finite lattices; the source works on $\mathbb Z^d$.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.Lattice.exists\_eq\_sum\_flow},
+\texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_flow} and
+\texttt{LGT.Lattice.flow\_induction} (in
+\texttt{LGTLean/Gauge/FlowDecomposition.lean});
+\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span} (in
+\texttt{LGTLean/Realization/AbelianFluxInvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span} (in
+\texttt{LGTLean/Models/FluxMatter/InvariantOperators.lean}). Elimination: the
+$\mathbb Z_N$ case by the spanning-forest decomposition of
+$\mathbb Z_N$-valued divergence-free fluxes; the fermionic case through the
+Jordan--Wigner map of the library; nonabelian groups are open.
+
+\end{document}
