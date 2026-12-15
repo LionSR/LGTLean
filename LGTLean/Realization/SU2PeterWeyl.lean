@@ -37,17 +37,13 @@ algebra.
   space becomes `f ↦ f(h⁻¹ ·)` and the right translation `Ψ_J ↦ Ψ_J D_J(h)ᵀ` becomes
   `f ↦ f(· h)`.
 
-## What remains
+## Density
 
-The analytic half of the Peter–Weyl theorem, that the range of `LGT.SU2Irreps.linkL2` is dense
-in `L²(SU(2))`, is not proved here. It needs that the matrix coefficients of the `D^j` span the
-polynomial functions in the entries of `g` and `ḡ` (every product of matrix coefficients
-decomposes by the Clebsch–Gordan series, and the conjugate of a matrix coefficient is, up to a
-sign, again one), Stone–Weierstrass on the compact group, and density of continuous functions in
-`L²`. The isometry is therefore the
-identification of the link space with a dense subspace of `L²(SU(2))` only once density is
-known; the link space of finitely supported wave functions is the subspace spanned by the matrix
-coefficients, which is what the representation-basis formulation of the sources uses.
+The analytic half of the Peter–Weyl theorem, density of the range, is
+`LGT.SU2Irreps.denseRange_linkL2` in `LGTLean/Realization/SU2PeterWeylDense.lean`. The link
+space of finitely supported wave functions is thus identified with a dense subspace of
+`L²(SU(2))`, the span of the matrix coefficients, which is what the representation-basis
+formulation of the sources uses.
 
 The constructions mention gauge theory only through the link space; the statements on matrix
 coefficients belong with `LGT.SU2Irreps` in QICLean.

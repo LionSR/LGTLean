@@ -147,6 +147,7 @@ import LGTLean.Realization.SU2Haar
 import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SU2Normalization
 import LGTLean.Realization.SU2PeterWeyl
+import LGTLean.Realization.SU2PeterWeylDense
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner

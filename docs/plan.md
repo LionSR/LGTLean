@@ -991,8 +991,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.SU2Irreps.inner_linkL2`, `linkL2_injective`, `linkFunction_leftHom`,
   `linkFunction_rightHom`, `Realization/SU2PeterWeyl.lean`; arXiv:1409.3085v2 `Fourier`,
   arXiv:1511.08426 `FTrans`)
-- [ ] density of the range in `L²(SU(2))` (analytic half of Peter–Weyl: matrix coefficients span
-  the polynomials in `g, ḡ`, Stone–Weierstrass, density of `C(SU(2))` in `L²`)
+- [x] density of the range in `L²(SU(2), μ)` for every probability measure `μ` (analytic half
+  of Peter–Weyl: products of matrix coefficients decompose by the Clebsch–Gordan series,
+  conjugates are combinations of coefficients, Stone–Weierstrass, density of `C(SU(2))` in
+  `L²`) (`LGT.SU2Irreps.coeffFun_mul`, `dense_coeffSpan`, `range_linkFunction`,
+  `denseRange_linkL2`, `orthogonal_range_linkL2`, `Realization/SU2PeterWeylDense.lean`;
+  arXiv:1409.3085v2 `Fourier`, arXiv:1511.08426 `FTrans`)
 
 Notes for whoever continues:
 
