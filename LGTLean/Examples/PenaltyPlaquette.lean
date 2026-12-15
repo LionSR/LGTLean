@@ -28,8 +28,9 @@ end of `q`. Hence, by `LGT.GaussPenalty`:
 
 **Scope restriction (second order only):** that the second-order term governs the low-energy
 spectrum is proved in `LGT.GaussPenaltyBound` on a finite-dimensional space with a bounded
-perturbation, not on the Fock space here, whose hops are unbounded; nor is the quantum-rotor
-approximation `a ≈ √N₀ e^{iθ}` formalized. See
+perturbation, not on the Fock space here, whose hops are unbounded; it is instantiated on the
+sector of fixed atom number in `LGTLean.Examples.PenaltyPlaquetteSector`. The quantum-rotor
+approximation `a ≈ √N₀ e^{iθ}` is not formalized. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), `eq:modgauss`

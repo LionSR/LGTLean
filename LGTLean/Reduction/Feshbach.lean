@@ -22,7 +22,7 @@ eigenvector of `H_eff`: `‖z φ - H_eff φ‖ ≤ v² (‖z‖ + v) / (Δ (Δ -
 `4 v ≤ Δ` and `2 |z| ≤ Δ` this gives `‖z φ - H_eff φ‖ ≤ 8 v³ / Δ² ‖φ‖`; in finite dimension,
 every eigenvalue `e` of a symmetric `H` with `2 |e| ≤ Δ` lies within `8 v³ / Δ²` of an
 eigenvalue of `H_eff` on `K`. The converse direction (every eigenvalue of `H_eff` is close to
-one of `H`, with multiplicities) is not stated.
+one of `H`, with multiplicities) is in `LGTLean.Reduction.FeshbachConverse`.
 
 The proof does not invert `H - z` on `Kᗮ`. Writing `ψ = φ + χ` with `χ ∈ Kᗮ` and
 `χ₀ = -R V φ`, the component of `H ψ = z ψ` along `Kᗮ`, paired with `η = χ - χ₀`, gives
