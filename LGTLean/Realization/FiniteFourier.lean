@@ -1,0 +1,600 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Realization.GroupElement
+import LGTLean.Realization.RepresentationBasis
+import QICLean.Representation.Permutation.IrrepLabels
+import Mathlib.Analysis.Matrix.Order
+
+/-!
+# The non-Abelian Fourier transform of a finite group
+
+For a finite group `G` the link space has two bases: the group elements `|g⟩` and the
+representation states `|J m n⟩`, one for every irreducible representation `J` and every pair of
+indices of `D_J`. They are related by the non-Abelian Fourier transform
+`⟨g | J m n⟩ = √(dim J / |G|) D^J_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`,
+lines 93–101), whose normalization "follows from the great orthogonality theorem" and which is
+square because `Σ_J (dim J)² = |G|` (lines 98–101, citing Serre).
+
+This file proves both facts and the relation of the two bases, on the link spaces of the
+library: the representation basis `LGT.RepBasis.Space` (blocks `Ψ_J` of matrices, with the
+translations `LGT.RepBasis.leftHom`, `LGT.RepBasis.rightHom`) and the group-element basis
+`G →₀ ℂ` (with `LGT.GroupElement.leftHom`, `LGT.GroupElement.rightHom` and the link variable of
+`LGT.GroupElement.gaugeLink`).
+
+## The irreducible representations
+
+The family of irreducible representations is data: a finite family `D_J` of unitary matrix
+representations such that the map `a ↦ (Σ_g a(g) D_J(g))_J` from functions on `G` to
+`Π_J M_{dim J}(ℂ)` is bijective (`LGT.FiniteFourier.groupAlgebraMap`). By the theorems of
+Burnside and Artin–Wedderburn this is the statement that the `D_J` are irreducible, pairwise
+inequivalent, and that every irreducible representation is equivalent to one of them, which is
+how the source sums over "the irreducible representations `j`"; the equivalence of the two
+formulations is not proved here. Surjectivity alone, that is irreducibility and pairwise
+inequivalence, already gives the great orthogonality theorem; injectivity is the completeness
+of the family. Such a family exists for every finite group
+(`LGT.FiniteFourier.exists_unitary_complete`): it is read off the Artin–Wedderburn isomorphism
+`IrrepLabel.wedderburnEquiv` of QICLean and made unitary by conjugation with the square root of
+`Σ_g D(g)† D(g)`.
+
+**Scope restriction (finite groups, completeness as a bijection):** the source states `Fourier`
+for any finite or compact Lie group; this file treats finite groups, with the family of
+irreducible representations given by the bijectivity of its group-algebra map, and stops
+Proposition 3 before the Clebsch–Gordan series (`Uj`, lines 480–482). Recorded in
+`docs/paper-gaps/zb14_finite_fourier_scope.tex`.
+
+The great orthogonality theorem and the unitarization mention no gauge theory and belong in
+QICLean next to `IrrepLabel`; they are stated here until the Fourier transform of a finite group
+moves there together with the Peter–Weyl material of `SU(2)`.
+
+## Main definitions
+
+* `LGT.FiniteFourier.groupAlgebraMap` — `a ↦ (Σ_g a(g) D_J(g))_J`.
+* `LGT.FiniteFourier.fourierMatrix` — the matrix `⟨g | J m n⟩ = √(dim J / |G|) D^J_{mn}(g)`.
+* `LGT.FiniteFourier.fourier` — the transform from the representation basis to the
+  group-element basis, and `LGT.FiniteFourier.fourierAdjoint` the transform back by the
+  conjugate transpose.
+* `LGT.FiniteFourier.fourierEquiv` — the transform as a linear equivalence.
+
+## Main results
+
+* `LGT.FiniteFourier.sum_twirl_eq_zero`, `LGT.FiniteFourier.sum_twirl_self` — Schur's lemma for
+  the twirl `Σ_g D_K(g) X D_J(g⁻¹)`.
+* `LGT.FiniteFourier.sum_mul_star_of_ne`, `LGT.FiniteFourier.sum_mul_star_self` — the great
+  orthogonality theorem.
+* `LGT.FiniteFourier.sum_card_sq` — `Σ_J (dim J)² = |G|`.
+* `LGT.FiniteFourier.fourierMatrix_conjTranspose_mul_self`,
+  `LGT.FiniteFourier.fourierMatrix_mul_conjTranspose` — the Fourier matrix is unitary
+  (arXiv:1409.3085v2, `Fourier`).
+* `LGT.FiniteFourier.fourier_single` — `⟨g | J m n⟩ = √(dim J / |G|) D^J_{mn}(g)`.
+* `LGT.FiniteFourier.fourier_leftHom`, `LGT.FiniteFourier.fourier_rightHom` — the transform
+  intertwines the translations of the two bases. In the representation basis the left
+  translation is `|n l⟩ ↦ Σ_m D^*_{mn}(g) |m l⟩` and the right translation
+  `|l m⟩ ↦ Σ_n D_{mn}(g) |l n⟩`, the operators of Proposition 4 (`Ltransf`, `Rtransf`,
+  lines 490–493), so the two links are the same link written in two bases.
+* `LGT.FiniteFourier.fourierAdjoint_U_fourier_single` — the link variable `U^j_{mm'}` of the
+  group-element basis (`gUh`) in the representation basis:
+  `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J dim K)/|G| Σ_g D^{K*}_{NN'}(g) D^j_{mm'}(g) D^J_{MM'}(g)`,
+  the matrix element from which the proof of Proposition 3 (lines 469–483) starts, before the
+  Clebsch–Gordan series is used.
+* `LGT.FiniteFourier.exists_unitary_complete` — every finite group has a complete family of
+  unitary irreducible representations in the above sense.
+-/
+
+open Matrix
+open scoped ComplexOrder MatrixOrder
+
+noncomputable section
+
+namespace LGT
+
+namespace FiniteFourier
+
+variable {G : Type*} [Group G] [Fintype G] {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
+  [∀ J, DecidableEq (d J)]
+
+/-! ### Schur's lemma and the great orthogonality theorem -/
+
+section Orthogonality
+
+variable (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
+
+/-- The map `a ↦ (Σ_g a(g) D_J(g))_J` of the group algebra to the product of the matrix
+algebras of the representations `D_J`. It is surjective exactly when the `D_J` are irreducible
+and pairwise inequivalent (Burnside), and bijective when moreover every irreducible
+representation occurs (Artin–Wedderburn). -/
+def groupAlgebraMap : (G → ℂ) →ₗ[ℂ] ∀ J, Matrix (d J) (d J) ℂ where
+  toFun a J := ∑ g, a g • D J g
+  map_add' a b := by
+    funext J
+    simp [add_smul, Finset.sum_add_distrib]
+  map_smul' z a := by
+    funext J
+    simp [Finset.smul_sum, smul_smul]
+
+theorem groupAlgebraMap_apply (a : G → ℂ) (J : ι) :
+    groupAlgebraMap D a J = ∑ g, a g • D J g :=
+  rfl
+
+/-- The twirl `Σ_g D_K(g) X D_J(g⁻¹)` intertwines `D_J` with `D_K`. -/
+theorem mul_sum_twirl {J K : ι} (X : Matrix (d K) (d J) ℂ) (h : G) :
+    D K h * ∑ g, D K g * X * D J g⁻¹ = (∑ g, D K g * X * D J g⁻¹) * D J h := by
+  rw [Matrix.mul_sum, Matrix.sum_mul]
+  conv_rhs => rw [← Equiv.sum_comp (Equiv.mulLeft h)]
+  refine Finset.sum_congr rfl fun g _ ↦ ?_
+  have hinv : D J (h * g)⁻¹ * D J h = D J g⁻¹ := by
+    rw [← map_mul]
+    congr 1
+    group
+  rw [Equiv.coe_mulLeft, Matrix.mul_assoc _ (D J (h * g)⁻¹), hinv, map_mul]
+  simp only [Matrix.mul_assoc]
+
+/-- An intertwiner of `D_J` with `D_K` intertwines the images of the group algebra. -/
+theorem groupAlgebraMap_mul_of_intertwine {J K : ι} {T : Matrix (d K) (d J) ℂ}
+    (hT : ∀ h, D K h * T = T * D J h) (a : G → ℂ) :
+    groupAlgebraMap D a K * T = T * groupAlgebraMap D a J := by
+  simp only [groupAlgebraMap_apply, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul,
+    Matrix.mul_smul, hT]
+
+/-- **Schur's lemma, inequivalent representations**: the twirl `Σ_g D_K(g) X D_J(g⁻¹)` vanishes
+for `J ≠ K`. -/
+theorem sum_twirl_eq_zero (hD : Function.Surjective (groupAlgebraMap D)) {J K : ι}
+    (hJK : J ≠ K) (X : Matrix (d K) (d J) ℂ) : ∑ g, D K g * X * D J g⁻¹ = 0 := by
+  classical
+  obtain ⟨a, ha⟩ := hD (Pi.single K 1)
+  have h := groupAlgebraMap_mul_of_intertwine D (mul_sum_twirl D X) a
+  rwa [ha, Pi.single_eq_same, Pi.single_eq_of_ne hJK, Matrix.one_mul, Matrix.mul_zero] at h
+
+/-- **Schur's lemma, one representation**: the twirl `Σ_g D_J(g) X D_J(g⁻¹)` is the scalar
+`|G| tr X / dim J`. -/
+theorem sum_twirl_self (hD : Function.Surjective (groupAlgebraMap D)) (J : ι)
+    (X : Matrix (d J) (d J) ℂ) :
+    ∑ g, D J g * X * D J g⁻¹ = ((Fintype.card G : ℂ) * X.trace / Fintype.card (d J)) • 1 := by
+  classical
+  rcases isEmpty_or_nonempty (d J) with hJ | hJ
+  · exact Subsingleton.elim _ _
+  have hcomm : ∀ i j, Commute (Matrix.single i j 1) (∑ g, D J g * X * D J g⁻¹) := by
+    intro i j
+    obtain ⟨a, ha⟩ := hD (Pi.single J (Matrix.single i j 1))
+    have h := groupAlgebraMap_mul_of_intertwine D (mul_sum_twirl D X) a
+    rw [ha, Pi.single_eq_same] at h
+    exact h
+  obtain ⟨c, hc⟩ := mem_range_scalar_iff_commute_single'.mpr hcomm
+  have htr : (∑ g, D J g * X * D J g⁻¹).trace = Fintype.card G * X.trace := by
+    rw [Matrix.trace_sum]
+    have hg : ∀ g, (D J g * X * D J g⁻¹).trace = X.trace := fun g ↦ by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← map_mul, inv_mul_cancel, map_one,
+        Matrix.one_mul]
+    simp [hg]
+  have hcard : (Fintype.card (d J) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have htr' : (Fintype.card (d J) : ℂ) * c = Fintype.card G * X.trace := by
+    rw [← htr, ← hc]
+    simp [Matrix.trace_diagonal]
+  rw [← hc, ← htr', mul_div_cancel_left₀ _ hcard]
+  ext i j
+  simp [Matrix.one_apply, Matrix.diagonal_apply]
+
+private theorem mul_single_one_mul_apply {l m n p : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    [DecidableEq n] (A : Matrix l m ℂ) (B : Matrix n p ℂ) (i : m) (j : n) (x : l) (y : p) :
+    (A * Matrix.single i j (1 : ℂ) * B) x y = A x i * B j y := by
+  simp only [Matrix.mul_apply, Matrix.single_apply]
+  simp [ite_and, Finset.sum_ite_eq]
+
+variable {D}
+
+omit [Fintype G] in
+/-- For a unitary representation `D(g⁻¹) = D(g)†`. -/
+theorem map_inv_eq_conjTranspose (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) (J : ι) (g : G) :
+    D J g⁻¹ = (D J g)ᴴ := by
+  have h1 : D J g⁻¹ * D J g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
+  have h2 : D J g * (D J g)ᴴ = 1 := (mem_unitaryGroup_iff.mp (hU J g))
+  calc D J g⁻¹ = D J g⁻¹ * (D J g * (D J g)ᴴ) := by rw [h2, Matrix.mul_one]
+    _ = (D J g)ᴴ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
+
+/-- **The great orthogonality theorem, inequivalent representations**:
+`Σ_g D^K_{m'n'}(g) D^J_{mn}(g)^* = 0` for `J ≠ K`. -/
+theorem sum_mul_star_of_ne (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Surjective (groupAlgebraMap D)) {J K : ι} (hJK : J ≠ K) (m n : d J)
+    (m' n' : d K) : ∑ g, D K g m' n' * star (D J g m n) = 0 := by
+  have h := congrFun₂ (sum_twirl_eq_zero D hD hJK (Matrix.single n' n (1 : ℂ))) m' m
+  simpa [Matrix.sum_apply, mul_single_one_mul_apply, map_inv_eq_conjTranspose hU] using h
+
+/-- **The great orthogonality theorem, one representation**:
+`Σ_g D^J_{m'n'}(g) D^J_{mn}(g)^* = (|G| / dim J) δ_{m'm} δ_{n'n}`. -/
+theorem sum_mul_star_self (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Surjective (groupAlgebraMap D)) (J : ι) (m n m' n' : d J) :
+    ∑ g, D J g m' n' * star (D J g m n) =
+      if m' = m ∧ n' = n then (Fintype.card G : ℂ) / Fintype.card (d J) else 0 := by
+  have h := congrFun₂ (sum_twirl_self D hD J (Matrix.single n' n (1 : ℂ))) m' m
+  simp only [Matrix.sum_apply, mul_single_one_mul_apply, map_inv_eq_conjTranspose hU,
+    conjTranspose_apply] at h
+  rw [h]
+  by_cases hn : n' = n
+  · subst hn
+    by_cases hm : m' = m
+    · subst hm
+      simp [Matrix.trace_single_eq_same]
+    · simp [hm, Matrix.trace_single_eq_same]
+  · simp [hn, Matrix.trace_single_eq_of_ne _ _ _ hn]
+
+/-- **`Σ_J (dim J)² = |G|`** for a complete family (arXiv:1409.3085v2, lines 98–101, citing
+Serre): the dimension count of the bijection `groupAlgebraMap`. -/
+theorem sum_card_sq [Fintype ι] (hD : Function.Bijective (groupAlgebraMap D)) :
+    ∑ J, Fintype.card (d J) ^ 2 = Fintype.card G := by
+  classical
+  have h := (LinearEquiv.ofBijective _ hD).finrank_eq
+  rw [Module.finrank_fintype_fun_eq_card, Module.finrank_pi_fintype] at h
+  simp only [Module.finrank_matrix, Module.finrank_self, mul_one] at h
+  rw [h]
+  simp [sq]
+
+/-- The representation states are as many as the group elements. -/
+theorem card_sigma_eq [Fintype ι] (hD : Function.Bijective (groupAlgebraMap D)) :
+    Fintype.card (Σ J, d J × d J) = Fintype.card G := by
+  rw [← sum_card_sq hD, Fintype.card_sigma]
+  simp [sq]
+
+end Orthogonality
+
+/-! ### The Fourier matrix -/
+
+section FourierMatrix
+
+omit [Group G] [∀ J, DecidableEq (d J)] in
+variable (G d) in
+/-- The normalization `√(dim J / |G|)` of the Fourier transform. -/
+def coeff (J : ι) : ℂ :=
+  ((√((Fintype.card (d J) : ℝ) / Fintype.card G) : ℝ) : ℂ)
+
+omit [Group G] [∀ J, DecidableEq (d J)] in
+@[simp]
+theorem star_coeff (J : ι) : star (coeff G d J) = coeff G d J := by
+  simp [coeff]
+
+omit [Group G] [∀ J, DecidableEq (d J)] in
+theorem coeff_mul_coeff_self (J : ι) :
+    coeff G d J * coeff G d J = (Fintype.card (d J) : ℂ) / Fintype.card G := by
+  rw [coeff, ← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
+  push_cast
+  rfl
+
+omit [Group G] [∀ J, DecidableEq (d J)] in
+/-- `√(dim J / |G|) √(dim K / |G|) = √(dim J dim K) / |G|`. -/
+theorem coeff_mul_coeff (J K : ι) :
+    coeff G d J * coeff G d K =
+      ((√((Fintype.card (d J) : ℝ) * Fintype.card (d K)) / Fintype.card G : ℝ) : ℂ) := by
+  rw [coeff, coeff, ← Complex.ofReal_mul]
+  congr 1
+  rw [Real.sqrt_div (by positivity), Real.sqrt_div (by positivity),
+    Real.sqrt_mul (by positivity), div_mul_div_comm, Real.mul_self_sqrt (by positivity)]
+
+variable (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
+
+/-- **The Fourier matrix** `⟨g | J m n⟩ = √(dim J / |G|) D^J_{mn}(g)`, arXiv:1409.3085v2,
+equation `Fourier`, lines 93–96. -/
+def fourierMatrix : Matrix G (Σ J, d J × d J) ℂ :=
+  Matrix.of fun g x ↦ coeff G d x.1 * D x.1 g x.2.1 x.2.2
+
+@[simp]
+theorem fourierMatrix_apply (g : G) (J : ι) (m n : d J) :
+    fourierMatrix D g ⟨J, (m, n)⟩ = coeff G d J * D J g m n :=
+  rfl
+
+variable {D} [DecidableEq ι]
+
+/-- **The representation states are orthonormal**: the columns of the Fourier matrix are
+orthonormal. This is the normalization of arXiv:1409.3085v2, `Fourier`, which "follows from the
+great orthogonality theorem" (lines 97–98); it needs only irreducibility and pairwise
+inequivalence. -/
+theorem fourierMatrix_conjTranspose_mul_self (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Surjective (groupAlgebraMap D)) :
+    (fourierMatrix D)ᴴ * fourierMatrix D = 1 := by
+  ext ⟨J, m, n⟩ ⟨K, m', n'⟩
+  simp only [Matrix.mul_apply, conjTranspose_apply, fourierMatrix_apply, star_mul', star_coeff]
+  have hsum : ∑ g, coeff G d J * star (D J g m n) * (coeff G d K * D K g m' n') =
+      coeff G d J * coeff G d K * ∑ g, D K g m' n' * star (D J g m n) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun g _ ↦ by ring
+  rw [hsum]
+  by_cases hJK : J = K
+  · subst hJK
+    rw [sum_mul_star_self hU hD, coeff_mul_coeff_self]
+    have hcard : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    have : Nonempty (d J) := ⟨m⟩
+    have hcardJ : (Fintype.card (d J) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    by_cases h : m' = m ∧ n' = n
+    · obtain ⟨rfl, rfl⟩ := h
+      rw [Matrix.one_apply_eq]
+      simp only [and_self, ite_true]
+      field_simp
+    · have hx : (⟨J, (m, n)⟩ : Σ J, d J × d J) ≠ ⟨J, (m', n')⟩ := by
+        intro hx
+        simp only [Sigma.mk.injEq, heq_eq_eq, Prod.mk.injEq, true_and] at hx
+        exact h ⟨hx.1.symm, hx.2.symm⟩
+      rw [Matrix.one_apply_ne hx]
+      simp [h]
+  · rw [sum_mul_star_of_ne hU hD hJK, mul_zero, Matrix.one_apply_ne]
+    intro hx
+    exact hJK (congrArg Sigma.fst hx)
+
+omit [DecidableEq ι] in
+/-- **The Fourier matrix is unitary**: its rows are orthonormal as well, by the dimension count
+`Σ_J (dim J)² = |G|`. Together with `fourierMatrix_conjTranspose_mul_self` this is the
+statement of arXiv:1409.3085v2, lines 93–101, that `|g⟩` and `|J m n⟩` are two orthonormal bases
+of the link space related by `Fourier`. -/
+theorem fourierMatrix_mul_conjTranspose [Fintype ι] [DecidableEq G]
+    (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Bijective (groupAlgebraMap D)) :
+    fourierMatrix D * (fourierMatrix D)ᴴ = 1 := by
+  classical
+  let e : (Σ J, d J × d J) ≃ G := Fintype.equivOfCardEq (card_sigma_eq hD)
+  set Φ := fourierMatrix D
+  have h1 : (Φ.submatrix (Equiv.refl G) e.symm)ᴴ * Φ.submatrix (Equiv.refl G) e.symm = 1 := by
+    rw [conjTranspose_submatrix, submatrix_mul_equiv,
+      fourierMatrix_conjTranspose_mul_self hU hD.2, submatrix_one_equiv]
+  have h2 := mul_eq_one_comm.mp h1
+  rwa [conjTranspose_submatrix, submatrix_mul_equiv, Equiv.coe_refl, submatrix_id_id] at h2
+
+end FourierMatrix
+
+/-! ### The Fourier transform of the link space -/
+
+section Link
+
+variable [Fintype ι]
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+variable (d) in
+/-- The coordinates `Ψ_J(m, n)` of a wave function in the representation basis `|J m n⟩`. -/
+def flatEquiv : RepBasis.Space d ≃ₗ[ℂ] ((Σ J, d J × d J) → ℂ) where
+  toFun Ψ x := Ψ x.1 x.2.1 x.2.2
+  invFun v := DFinsupp.equivFunOnFintype.symm fun J ↦ Matrix.of fun m n ↦ v ⟨J, (m, n)⟩
+  map_add' Ψ Φ := by
+    funext x
+    simp
+  map_smul' z Ψ := by
+    funext x
+    simp
+  left_inv Ψ := by
+    ext J m n
+    rfl
+  right_inv v := by
+    funext ⟨J, m, n⟩
+    rfl
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The block `J` of the wave function with coordinates `v`. -/
+theorem flatEquiv_symm_apply (v : (Σ J, d J × d J) → ℂ) (J : ι) :
+    (flatEquiv d).symm v J = Matrix.of fun m n ↦ v ⟨J, (m, n)⟩ :=
+  rfl
+
+variable (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
+
+/-- **The Fourier transform** from the representation basis to the group-element basis:
+`|J m n⟩ ↦ Σ_g √(dim J / |G|) D^J_{mn}(g) |g⟩`, arXiv:1409.3085v2, `Fourier`. -/
+def fourier : RepBasis.Space d →ₗ[ℂ] (G →₀ ℂ) :=
+  (Finsupp.linearEquivFunOnFinite ℂ ℂ G).symm.toLinearMap ∘ₗ (fourierMatrix D).mulVecLin ∘ₗ
+    (flatEquiv d).toLinearMap
+
+/-- The transform back, by the conjugate transpose of the Fourier matrix:
+`|g⟩ ↦ Σ_{J m n} √(dim J / |G|) D^J_{mn}(g)^* |J m n⟩`. -/
+def fourierAdjoint : (G →₀ ℂ) →ₗ[ℂ] RepBasis.Space d :=
+  (flatEquiv d).symm.toLinearMap ∘ₗ (fourierMatrix D)ᴴ.mulVecLin ∘ₗ
+    (Finsupp.linearEquivFunOnFinite ℂ ℂ G).toLinearMap
+
+private theorem trace_transpose_mul {n : Type*} [Fintype n] (X Y : Matrix n n ℂ) :
+    (Xᵀ * Y).trace = ∑ m, ∑ k, X m k * Y m k := by
+  rw [Matrix.trace, Finset.sum_comm]
+  simp [Matrix.mul_apply]
+
+/-- The Fourier transform of a wave function: `(F Ψ)(g) = Σ_J √(dim J / |G|) tr(Ψ_Jᵀ D_J(g))`. -/
+theorem fourier_apply (Ψ : RepBasis.Space d) (g : G) :
+    fourier D Ψ g = ∑ J, coeff G d J * ((Ψ J)ᵀ * D J g).trace := by
+  simp only [fourier, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    Finsupp.linearEquivFunOnFinite_symm_apply, Matrix.mulVecLin_apply, Matrix.mulVec,
+    dotProduct, Fintype.sum_sigma, Fintype.sum_prod_type, trace_transpose_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun J _ ↦ Finset.sum_congr rfl fun m _ ↦
+    Finset.sum_congr rfl fun n _ ↦ ?_
+  simp [flatEquiv]
+  ring
+
+/-- `⟨K N N'| F† f⟩ = √(dim K / |G|) Σ_g D^K_{NN'}(g)^* f(g)`. -/
+theorem fourierAdjoint_apply (f : G →₀ ℂ) (K : ι) (N N' : d K) :
+    fourierAdjoint D f K N N' = coeff G d K * ∑ g, star (D K g N N') * f g := by
+  simp only [fourierAdjoint, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    flatEquiv_symm_apply, Matrix.of_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
+    Finset.mul_sum, conjTranspose_apply, fourierMatrix_apply, star_mul', star_coeff]
+  simp [mul_assoc]
+
+/-- **The Fourier coefficients** `⟨g | J m n⟩ = √(dim J / |G|) D^J_{mn}(g)`,
+arXiv:1409.3085v2, equation `Fourier`, lines 93–96. -/
+theorem fourier_single [DecidableEq ι] (J : ι) (m n : d J) (g : G) :
+    fourier D (DFinsupp.single J (Matrix.single m n 1)) g = coeff G d J * D J g m n := by
+  rw [fourier_apply, Finset.sum_eq_single J]
+  · rw [DFinsupp.single_eq_same, trace_transpose_mul]
+    simp [Matrix.single_apply, ite_and, Finset.sum_ite_eq]
+  · intro K _ hK
+    simp [DFinsupp.single_eq_of_ne hK]
+  · simp
+
+variable {D}
+
+/-- The transform back is a right inverse: the rows of the Fourier matrix are orthonormal. -/
+theorem fourier_fourierAdjoint (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Bijective (groupAlgebraMap D)) (f : G →₀ ℂ) :
+    fourier D (fourierAdjoint D f) = f := by
+  classical
+  simp [Matrix.one_mulVec, fourier, fourierAdjoint, Matrix.mulVec_mulVec,
+    fourierMatrix_mul_conjTranspose hU hD]
+
+/-- The transform back is a left inverse: the representation states are orthonormal. -/
+theorem fourierAdjoint_fourier (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Surjective (groupAlgebraMap D)) (Ψ : RepBasis.Space d) :
+    fourierAdjoint D (fourier D Ψ) = Ψ := by
+  classical
+  simp [fourier, fourierAdjoint, Matrix.mulVec_mulVec,
+    fourierMatrix_conjTranspose_mul_self hU hD]
+
+/-- **The Fourier transform as a linear equivalence** of the link space in the representation
+basis with the link space in the group-element basis, with inverse its conjugate transpose. -/
+def fourierEquiv (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Bijective (groupAlgebraMap D)) : RepBasis.Space d ≃ₗ[ℂ] (G →₀ ℂ) :=
+  LinearEquiv.ofLinearMap (fourier D) (fourierAdjoint D)
+    (LinearMap.ext (fourier_fourierAdjoint hU hD))
+    (LinearMap.ext (fourierAdjoint_fourier hU hD.2))
+
+@[simp]
+theorem fourierEquiv_apply (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Bijective (groupAlgebraMap D)) (Ψ : RepBasis.Space d) :
+    fourierEquiv hU hD Ψ = fourier D Ψ :=
+  rfl
+
+@[simp]
+theorem fourierEquiv_symm_apply (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
+    (hD : Function.Bijective (groupAlgebraMap D)) (f : G →₀ ℂ) :
+    (fourierEquiv hU hD).symm f = fourierAdjoint D f :=
+  rfl
+
+variable (D)
+
+/-- **The Fourier transform intertwines the left translations**: the left translation
+`Ψ_J ↦ D_J(h⁻¹)ᵀ Ψ_J` of the representation basis becomes `|g⟩ ↦ |h g⟩`. -/
+theorem fourier_leftHom (h : G) (Ψ : RepBasis.Space d) :
+    fourier D (RepBasis.leftHom D h Ψ) = GroupElement.leftHom ℂ G h (fourier D Ψ) := by
+  ext g
+  rw [GroupElement.leftHom_apply, fourier_apply, fourier_apply]
+  refine Finset.sum_congr rfl fun J _ ↦ ?_
+  simp only [RepBasis.leftHom_apply, map_mul, transpose_mul, transpose_transpose,
+    Matrix.mul_assoc]
+
+/-- **The Fourier transform intertwines the right translations**: the right translation
+`Ψ_J ↦ Ψ_J D_J(h)ᵀ` of the representation basis becomes `|g⟩ ↦ |g h⁻¹⟩`. -/
+theorem fourier_rightHom (h : G) (Ψ : RepBasis.Space d) :
+    fourier D (RepBasis.rightHom D h Ψ) = GroupElement.rightHom ℂ G h (fourier D Ψ) := by
+  ext g
+  rw [GroupElement.rightHom_apply, fourier_apply, fourier_apply]
+  refine Finset.sum_congr rfl fun J _ ↦ ?_
+  congr 1
+  rw [RepBasis.rightHom_apply, transpose_mul, transpose_transpose, map_mul,
+    ← Matrix.mul_assoc, Matrix.trace_mul_cycle (Ψ J)ᵀ]
+
+/-- **The link variable in the representation basis** (arXiv:1409.3085v2, Proposition 3, the
+matrix element from which the proof starts, lines 469–474): the link variable `U^j_{mm'}` of
+the group-element basis, `⟨g| U^j_{mm'} |h⟩ = D^j_{mm'}(g) δ_{gh}` (`gUh`), has the matrix
+elements
+`⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J dim K)/|G| Σ_g D^K_{NN'}(g)^* D^j_{mm'}(g) D^J_{MM'}(g)`.
+The source then evaluates the sum by the Clebsch–Gordan series, which is not done here. -/
+theorem fourierAdjoint_U_fourier_single [DecidableEq ι] {n : Type*} [Fintype n] [DecidableEq n]
+    (Dj : G →* Matrix n n ℂ) (m m' : n) (J : ι) (M M' : d J) (K : ι) (N N' : d K) :
+    fourierAdjoint D ((GroupElement.gaugeLink Dj).U m m'
+        (fourier D (DFinsupp.single J (Matrix.single M M' 1)))) K N N' =
+      ((√((Fintype.card (d J) : ℝ) * Fintype.card (d K)) / Fintype.card G : ℝ) : ℂ) *
+        ∑ g, star (D K g N N') * Dj g m m' * D J g M M' := by
+  rw [fourierAdjoint_apply, ← coeff_mul_coeff, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun g _ ↦ ?_
+  change coeff G d K * (star (D K g N N') * diagEnd (fun h ↦ Dj h m m') _ g) = _
+  rw [diagEnd_apply, fourier_single]
+  ring
+
+end Link
+
+/-! ### Existence of a complete family of unitary irreducible representations -/
+
+section Existence
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+omit [Fintype G] in
+/-- **Unitarization**: every representation of a finite group is conjugate to a unitary one, by
+the square root of `P = Σ_g D(g)† D(g)`, which satisfies `D(g)† P D(g) = P`. -/
+theorem exists_unit_conj_mem_unitaryGroup [Finite G] (A : G →* Matrix n n ℂ) :
+    ∃ u : (Matrix n n ℂ)ˣ, ∀ g, conjAlgEquiv ℂ u (A g) ∈ unitaryGroup n ℂ := by
+  classical
+  have := Fintype.ofFinite G
+  set P : Matrix n n ℂ := ∑ g, (A g)ᴴ * A g with hP
+  have hPinv : ∀ g, (A g)ᴴ * P * A g = P := by
+    intro g
+    rw [hP, Matrix.mul_sum, Matrix.sum_mul]
+    conv_rhs => rw [← Equiv.sum_comp (Equiv.mulRight g)]
+    refine Finset.sum_congr rfl fun h _ ↦ ?_
+    simp [map_mul, conjTranspose_mul, Matrix.mul_assoc]
+  have hPpd : P.PosDef := by
+    rw [hP, ← Finset.add_sum_erase _ _ (Finset.mem_univ 1)]
+    simp only [map_one, conjTranspose_one, Matrix.one_mul]
+    exact Matrix.PosDef.one.add_posSemidef
+      (Matrix.posSemidef_sum _ fun g _ ↦ posSemidef_conjTranspose_mul_self _)
+  have hP0 : 0 ≤ P := Matrix.nonneg_iff_posSemidef.mpr hPpd.posSemidef
+  set S := CFC.sqrt P with hS
+  have hSS : S * S = P := CFC.sqrt_mul_sqrt_self P hP0
+  have hSh : Sᴴ = S := (IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg P)).star_eq
+  have hSu : IsUnit S := by
+    rw [Matrix.isUnit_iff_isUnit_det]
+    have h : IsUnit (S.det * S.det) := by
+      rw [← Matrix.det_mul, hSS, isUnit_iff_ne_zero]
+      exact hPpd.det_pos.ne'
+    exact isUnit_of_mul_isUnit_left h
+  refine ⟨hSu.unit, fun g ↦ ?_⟩
+  set T : Matrix n n ℂ := ↑hSu.unit⁻¹
+  have hu : (hSu.unit : Matrix n n ℂ) = S := hSu.unit_spec
+  have h1 : S * T = 1 := by rw [← hu]; exact hSu.unit.mul_inv
+  have h2 : Tᴴ * S = 1 := by
+    rw [← hSh, ← conjTranspose_mul, h1, conjTranspose_one]
+  rw [conjAlgEquiv_apply, hu, mem_unitaryGroup_iff', star_eq_conjTranspose]
+  calc (S * A g * T)ᴴ * (S * A g * T) = Tᴴ * ((A g)ᴴ * (Sᴴ * S) * A g) * T := by
+        simp only [conjTranspose_mul, Matrix.mul_assoc]
+    _ = Tᴴ * S * (S * T) := by
+        rw [hSh, hSS, hPinv, ← hSS]
+        simp only [Matrix.mul_assoc]
+    _ = 1 := by rw [h1, h2, Matrix.mul_one]
+
+variable (G) in
+/-- The representation of `G` on the factor `l` of the Artin–Wedderburn isomorphism
+`ℂ[G] ≃ ∏_λ M_{d_λ}(ℂ)` of QICLean (`IrrepLabel.wedderburnEquiv`). -/
+def wedderburnRep (l : IrrepLabel G) : G →* Matrix (Fin l.dim) (Fin l.dim) ℂ :=
+  (Pi.evalMonoidHom (fun l : IrrepLabel G ↦ Matrix (Fin l.dim) (Fin l.dim) ℂ) l).comp
+    ((IrrepLabel.wedderburnEquiv G).toMonoidHom.comp (MonoidAlgebra.of ℂ G))
+
+/-- The group-algebra map of the Artin–Wedderburn representations is the isomorphism
+`ℂ[G] ≃ ∏_λ M_{d_λ}(ℂ)`, hence bijective. -/
+theorem bijective_groupAlgebraMap_wedderburnRep :
+    Function.Bijective (groupAlgebraMap (wedderburnRep G)) := by
+  have h : ⇑(groupAlgebraMap (wedderburnRep G)) =
+      ⇑((MonoidAlgebra.basis G ℂ).equivFun.symm.trans
+        (IrrepLabel.wedderburnEquiv G).toLinearEquiv) := by
+    funext a
+    funext l
+    simp only [groupAlgebraMap_apply, wedderburnRep, Module.Basis.equivFun_symm_apply,
+      LinearEquiv.trans_apply, AlgEquiv.toLinearEquiv_apply, map_sum, map_smul,
+      Finset.sum_apply, Pi.smul_apply, MonoidHom.coe_comp, Function.comp_apply,
+      Pi.evalMonoidHom_apply, MonoidAlgebra.of_apply, MonoidAlgebra.basis_apply]
+    rfl
+  rw [h]
+  exact LinearEquiv.bijective _
+
+/-- **Every finite group has a complete family of unitary irreducible representations**,
+indexed by the labels `IrrepLabel G` of QICLean: unitary representations whose group-algebra
+map is bijective. They are the representations of the Artin–Wedderburn factors of `ℂ[G]`, made
+unitary by conjugation. -/
+theorem exists_unitary_complete :
+    ∃ D : ∀ l : IrrepLabel G, G →* Matrix (Fin l.dim) (Fin l.dim) ℂ,
+      (∀ l g, D l g ∈ unitaryGroup (Fin l.dim) ℂ) ∧ Function.Bijective (groupAlgebraMap D) := by
+  choose u hu using fun l ↦ exists_unit_conj_mem_unitaryGroup (G := G) (wedderburnRep G l)
+  refine ⟨fun l ↦ (conjAlgEquiv ℂ (u l)).toAlgHom.toMonoidHom.comp (wedderburnRep G l),
+    fun l g ↦ hu l g, ?_⟩
+  have h : ⇑(groupAlgebraMap fun l ↦
+      (conjAlgEquiv ℂ (u l)).toAlgHom.toMonoidHom.comp (wedderburnRep G l)) =
+      ⇑(Equiv.piCongrRight fun l ↦ (conjAlgEquiv ℂ (u l)).toEquiv) ∘
+        ⇑(groupAlgebraMap (wedderburnRep G)) := by
+    funext a
+    funext l
+    simp [groupAlgebraMap_apply, map_sum, map_smul]
+  rw [h]
+  exact (Equiv.bijective _).comp bijective_groupAlgebraMap_wedderburnRep
+
+end Existence
+
+end FiniteFourier
+
+end LGT
