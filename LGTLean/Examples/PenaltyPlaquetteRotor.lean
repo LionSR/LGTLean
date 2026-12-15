@@ -34,11 +34,11 @@ the second-order term `‖(V² - V_rot²) x‖ ≤ κ₀² |κ|² (ε(δ) (1 + �
 products of two rotor hops are the pullbacks of the four link operators, `U₁ U₂† U₃ U₄†` around
 a plaquette, and the back-and-forth products are the identity: the effective Hamiltonian
 `-(2λ)⁻¹ P V_rot² P` is the compact-QED plaquette term in the variables of the atoms (the
-"right signs" of compact QED follow from the canonical transformation `eq:cantrans`, which is
-a relabelling not formalized here). Combining the two parts, an approximate eigenvalue `μ` of
-the rotor effective Hamiltonian with an approximate eigenvector supported near `N₀` lies within
-`r + O(κ₀² |κ|² δ / (λ N₀)) + 2 v³ / λ²` of an eigenvalue of the atomic Hamiltonian
-`H_G + V`.
+"right signs" of compact QED follow from the canonical transformation `eq:cantrans`, the
+relabelling of `LGTLean.Examples.PenaltyPlaquetteCQED`). Combining the two parts, an
+approximate eigenvalue `μ` of the rotor effective Hamiltonian with an approximate eigenvector
+supported near `N₀` lies within `r + O(κ₀² |κ|² δ / (λ N₀)) + 2 v³ / λ²` of an eigenvalue of
+the atomic Hamiltonian `H_G + V`.
 
 The section `LGT.Compression` (weighted shifts) and `abs_sqrt_mul_sqrt_div_sub_one_le` state no
 gauge theory; they belong next to `LGT.FinsuppOperator`, or in QICLean, once the compression
@@ -51,7 +51,8 @@ such vectors, not an operator-norm bound on the sector, so the spectral comparis
 from approximate eigenvectors of the rotor model supported near `N₀` to the atomic spectrum.
 The constant `C` with `N + 1 ≤ C N₀` grows with the number of links, so the bound is uniform in
 `N₀` but not in the size of the lattice. The electric energy of the proposal (scattering terms)
-and the canonical transformation `eq:cantrans` are not part of the Hamiltonian here. See
+is not part of the Hamiltonian here; the canonical transformation `eq:cantrans` is the exact
+relabelling of `LGTLean.Examples.PenaltyPlaquetteCQED`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 1773–1793 (condensates of `N₀` atoms,

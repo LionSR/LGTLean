@@ -88,7 +88,19 @@ $V_{\mathrm{rot}}=\kappa_0\sum_kU_{p_k}U_{q_k}^\dagger$. Products of two rotor
 hops are the plaquettes $U_1U_2^\dagger U_3U_4^\dagger$ in the variables of the
 atoms, and a hop followed by its inverse is the identity, so
 $-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ is the compact-QED plaquette term before
-the canonical transformation \texttt{eq:cantrans}. An approximate eigenvalue
+the canonical transformation \texttt{eq:cantrans}. That transformation
+(line 1850) is formalized exactly, on every lattice with a sign $\sigma$ of the
+vertices that changes along every link: the relabelling
+$|\delta\rangle\mapsto|\sigma(\mathrm{src}\,e)\delta\rangle$ of the flux basis is
+an involution preserving the $\ell^2$ pairing, it conjugates the sum Gauss
+generator at $v$ to $\sigma(v)(\operatorname{div}E-q)_v$ with $q=\sigma\Delta$,
+so the gauge-invariant subspaces correspond and $\lambda\sum_vG_v^2$ becomes
+$\lambda\sum_v(\operatorname{div}E-q)_v^2$, it fixes $\sum_e\delta_e^2$, and it
+sends $U_e$ to $U_e$ or $U_e^\dagger$ according to $\sigma(\mathrm{src}\,e)$. On
+the square lattice of a rectangle with $\sigma=(-1)^{m+n}$, the atomic
+plaquette $U_1U_2^\dagger U_3U_4^\dagger$ becomes the plaquette
+$U_1U_2U_3^\dagger U_4^\dagger$ of compact QED at faces with even lower left
+corner and its inverse at the others; the Hermitian plaquette term is the same. An approximate eigenvalue
 $\mu$, with residual $r$, of $-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ whose
 approximate eigenvector is gauge invariant and supported within $\delta$ of
 $N_0$ lies within $r+O(\kappa_0^2|\kappa|^2\delta/(\lambda N_0))+2v^3/\lambda^2$ of
@@ -101,9 +113,10 @@ $N_0$''; it is not an operator-norm statement on the sector (states with few
 atoms on a link are in the sector and are far from the rotor), so the spectral
 comparison runs only from approximate eigenvectors of the rotor model supported
 near $N_0$ to the atomic spectrum, not conversely. The electric energy of the
-proposal (the scattering terms) is not part of the Hamiltonian, and the
-canonical transformation \texttt{eq:cantrans} to the ``right signs'' of compact
-QED is a relabelling that is not formalized.
+proposal (the scattering terms) is not part of the Hamiltonian of the
+spectral comparison; the canonical transformation \texttt{eq:cantrans} is
+formalized as an exact relabelling of the flux basis, on lattices with a proper
+two-colouring of the vertices (on the $L\times L$ torus only for even $L$).
 
 The same applies to the loop method (lines 2367--2379): the parity argument
 that the perturbative series of the ancilla hopping contains only even orders
@@ -154,6 +167,22 @@ rotor hops with the plaquettes and the constant, and
 approximate eigenvalue of the rotor plaquette Hamiltonian to the atomic
 spectrum (\texttt{Examples/PenaltyPlaquetteRotor.lean}).
 
+\texttt{LGT.AbelianFlux.stagger} is the relabelling of the flux basis by signs
+on the links (\texttt{Realization/AbelianFluxStagger.lean}), with
+\texttt{LGT.AbelianFlux.stagger\_symm}, \texttt{LGT.AbelianFlux.sum\_stagger\_mul},
+\texttt{LGT.AbelianFlux.conj\_stagger\_diagEnd\_sum\_of\_even} and
+\texttt{LGT.AbelianFlux.conj\_stagger\_raise\_single}.
+\texttt{LGT.PenaltyPlaquette.fluxPullback\_sumGaussFlux} identifies the atomic
+Gauss operator with the sum Gauss generator of the excesses;
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_sumGaussFlux},
+\texttt{LGT.PenaltyPlaquette.isGaugeInvariant\_stagger\_iff} and
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_penalty} give the Gauss law and the
+penalty of compact QED, \texttt{LGT.PenaltyPlaquette.conj\_stagger\_electric}
+the electric energy, and
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_rotorPlaquette\_rectangle} with
+\texttt{LGT.PenaltyPlaquette.raise\_flow\_rectanglePlaquette} the plaquettes on
+the square lattice (\texttt{Examples/PenaltyPlaquetteCQED.lean}).
+
 \section{Elimination plan}
 
 The rotor limit as an operator statement needs a restriction that the
@@ -163,8 +192,8 @@ small $|\delta|$, and a tail bound on $|\delta|$ for its eigenvectors (or an
 operator inequality controlling $V^2-V_{\mathrm{rot}}^2$ by $1+\sum_e\delta_e^2$)
 would give the comparison of eigenvalues in both directions. A bound uniform in
 the size of the lattice needs local, rather than global, norm estimates of the
-hops. The canonical transformation \texttt{eq:cantrans} is a relabelling of the
-links of a bipartite lattice that matches the atomic plaquette
-$U_1U_2^\dagger U_3U_4^\dagger$ with the library's plaquette.
+hops. The canonical transformation \texttt{eq:cantrans} needs no further work: it
+is exact, and transports any statement proved in the variables of the atoms
+to those of compact QED.
 
 \end{document}
