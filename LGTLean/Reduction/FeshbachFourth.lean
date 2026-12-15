@@ -583,6 +583,56 @@ theorem exists_hasEigenvalue_fourthOrderOn [FiniteDimensional ℂ E] {H₀ V R :
   have hφ : φ ≠ 0 := fun h ↦ hφ0 (congrArg Subtype.val h)
   exact exists_hasEigenvalue_abs_sub_le (isSymmetric_fourthOrderOn hH₀ hV hR h1) hφ hres
 
+/-! ### Computing with the reduced resolvent -/
+
+/-- **The reduced resolvent is determined by the gap**: if `z ∈ Kᗮ` and `H₀ z = x - P x`, then
+`R x = z`. In particular `R y = λ⁻¹ y` for an eigenvector `y ∈ Kᗮ` of `H₀` with eigenvalue
+`λ ≠ 0`. -/
+theorem resolvent_apply_eq [K.HasOrthogonalProjection] {H₀ R : E →ₗ[ℂ] E} {Δ : ℝ} (hΔ : 0 < Δ)
+    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {x z : E} (hz : z ∈ Kᗮ)
+    (hHz : H₀ z = x - K.starProjection x) : R x = z := by
+  have h := mul_norm_le_norm_apply hgap (Kᗮ.sub_mem (hR x).1 hz)
+  rw [map_sub, (hR x).2, hHz, sub_self, norm_zero] at h
+  have h0 : ‖R x - z‖ = 0 :=
+    le_antisymm (by nlinarith [norm_nonneg (R x - z)]) (norm_nonneg _)
+  exact sub_eq_zero.mp (norm_eq_zero.mp h0)
+
+/-- **The reduced resolvent exists** in finite dimension: `H₀` is injective on `Kᗮ` by the gap,
+hence invertible there. -/
+theorem exists_resolvent [FiniteDimensional ℂ E] {H₀ : E →ₗ[ℂ] E} (hH₀ : H₀.IsSymmetric)
+    (hK : ∀ x ∈ K, H₀ x = 0) {Δ : ℝ} (hΔ : 0 < Δ)
+    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) :
+    ∃ R : E →ₗ[ℂ] E, ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x := by
+  let T : Kᗮ →ₗ[ℂ] Kᗮ := H₀.restrict fun x hx ↦ apply_mem_orthogonal hH₀ hK hx
+  have hT : Function.Injective T := by
+    refine (injective_iff_map_eq_zero T).mpr fun y hy ↦ ?_
+    have h := mul_norm_le_norm_apply hgap y.2
+    have hy' : H₀ y = 0 := congrArg Subtype.val hy
+    rw [hy', norm_zero] at h
+    have h0 : ‖(y : E)‖ = 0 :=
+      le_antisymm (by nlinarith [norm_nonneg (y : E)]) (norm_nonneg _)
+    exact Subtype.ext (norm_eq_zero.mp h0)
+  let e := LinearEquiv.ofInjectiveEndo T hT
+  refine ⟨Kᗮ.subtype ∘ₗ (e.symm : Kᗮ →ₗ[ℂ] Kᗮ) ∘ₗ
+    (Kᗮ.orthogonalProjectionOnto : E →ₗ[ℂ] Kᗮ), fun x ↦ ⟨(e.symm _).2, ?_⟩⟩
+  have h := congrArg Subtype.val (e.apply_symm_apply (Kᗮ.orthogonalProjectionOnto x))
+  change H₀ (e.symm (Kᗮ.orthogonalProjectionOnto x) : E) = _
+  rw [Submodule.orthogonalProjectionOnto_orthogonal] at h ⊢
+  exact h
+
+/-- **`P V R` from `R V P`**: if `R V x = c V x` for `x ∈ K`, with `c` real, then
+`P V R y = c P V y` for every `y`, by the symmetry of `P`, `V` and `R`. -/
+theorem starProjection_apply_resolvent [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[ℂ] E}
+    (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {c : ℝ}
+    (hc : ∀ x ∈ K, R (V x) = (c : ℂ) • V x) (y : E) :
+    K.starProjection (V (R y)) = (c : ℂ) • K.starProjection (V y) := by
+  refine ext_inner_left ℂ fun w ↦ ?_
+  rw [← K.inner_starProjection_left_eq_right, ← hV, ← isSymmetric_resolvent hH₀ hR,
+    hc _ (K.starProjection_apply_mem w), inner_smul_left, inner_smul_right, Complex.conj_ofReal,
+    hV, K.inner_starProjection_left_eq_right]
+
 end Feshbach
 
 end LGT

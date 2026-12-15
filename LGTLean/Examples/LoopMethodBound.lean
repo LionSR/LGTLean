@@ -45,6 +45,9 @@ the direction "eigenvalues of `H` are close to eigenvalues of `H_eff`" is proved
 multiplicities. The source prints no coefficient; the coefficient `-ε⁴ / Δ³` and the constant
 are those of this model. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
+One ancilla on each of several plaquettes, with the cross terms between plaquettes cancelling
+at fourth order, is treated in `LGT.LoopMethodLattice`.
+
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379 (the loop method: heavy
 ancillary fermions constrained to special vertices, virtual loops along plaquettes, "fourth-order
 processes", "the perturbative series … contains only even orders") and the figure `loopfig`
@@ -201,6 +204,33 @@ theorem proj_hops_four : L.proj 0 * ((L.hop + L.hopInv) * ((1 - L.proj 0) *
     L.proj_mul_proj, L.proj_mul_proj_mul, L.hop_mul_hopInv_mul, L.hopInv_mul_hop_mul,
     L.hop_mul_hopInv, L.hopInv_mul_hop, mul_one, sub_zero, add_zero, zero_add, sub_self,
     ite_true, ite_false]
+  abel
+
+/-- **One hop**: `p₀ (S + S⁻¹) p₀ = 0`. -/
+theorem proj_hops_one : L.proj 0 * ((L.hop + L.hopInv) * L.proj 0) = 0 := by
+  simp (config := {decide := true}) only [add_mul, mul_add, L.hop_mul_proj, L.hopInv_mul_proj,
+    L.proj_mul_proj_mul, ite_false, add_zero]
+
+/-- **Two hops without the projection in between**: `p₀ (S + S⁻¹)² p₀ = 2 p₀`. -/
+theorem proj_hops_two_full : L.proj 0 * ((L.hop + L.hopInv) * ((L.hop + L.hopInv) *
+    L.proj 0)) = L.proj 0 + L.proj 0 := by
+  simp (config := {decide := true}) only [add_mul, mul_add, L.hop_mul_proj, L.hopInv_mul_proj,
+    L.hop_mul_proj_mul, L.hopInv_mul_proj_mul, L.proj_mul_proj, L.proj_mul_proj_mul,
+    L.hop_mul_hopInv, L.hopInv_mul_hop, mul_one, add_zero, zero_add, ite_true, ite_false]
+
+/-- **Four hops without the projections in between**:
+`p₀ (S + S⁻¹)⁴ p₀ = p₀ (S⁴ + S⁻⁴) + 6 p₀`: the two loops around the plaquette and the six
+closed paths that retrace their steps. -/
+theorem proj_hops_four_full : L.proj 0 * ((L.hop + L.hopInv) * ((L.hop + L.hopInv) *
+    ((L.hop + L.hopInv) * ((L.hop + L.hopInv) * L.proj 0)))) =
+      L.proj 0 * (L.hop ^ 4 + L.hopInv ^ 4) + 6 • L.proj 0 := by
+  have h4 : ∀ X : Module.End ℂ E, X ^ 4 = X * (X * (X * X)) := fun X ↦ by
+    rw [pow_succ, pow_succ, pow_succ, pow_one, mul_assoc, mul_assoc]
+  rw [h4, h4]
+  simp (config := {decide := true}) only [add_mul, mul_add, L.hop_mul_proj, L.hopInv_mul_proj,
+    L.hop_mul_proj_mul, L.hopInv_mul_proj_mul, L.proj_mul_proj, L.proj_mul_proj_mul,
+    L.hop_mul_hopInv_mul, L.hopInv_mul_hop_mul, L.hop_mul_hopInv, L.hopInv_mul_hop, mul_one,
+    add_zero, zero_add, ite_true, ite_false]
   abel
 
 /-! ### The model -/
