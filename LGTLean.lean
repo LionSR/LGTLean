@@ -2,6 +2,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
+import LGTLean.Examples.LoopMethodConverse
 import LGTLean.Examples.LoopMethodLattice
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
@@ -239,6 +240,7 @@ import LGTLean.Reduction.Feshbach
 import LGTLean.Reduction.FeshbachConverse
 import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
+import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders

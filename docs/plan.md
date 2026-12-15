@@ -1109,9 +1109,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   order, `H_eff = −2Σεᵢ²/Δ + 2Σεᵢ⁴/Δ³ − Δ⁻³Σεᵢ⁴(U_□ᵢ+U_□ᵢ†)`
   (`LGT.LoopMethodLattice.Lattice.fourthOrderOn_eq`), with global eigenvalue bounds
   (`Lattice.exists_hasEigenvalue_plaquette`, error `1024 (Σ|εᵢ|)⁵/Δ⁴` for `8Σ|εᵢ| ≤ Δ`)
-- [ ] for the loop method: the converse with multiplicities, the error `O(v⁶/Δ⁵)` from the
-  vanishing fifth-order words, bounds uniform in the size of the lattice (local norm estimates
-  in place of `‖V‖ ≤ 2Σ|εᵢ|`), and the two-species fermionic ancillas of [AngMom]
+- [x] for the loop method, the converse with multiplicities
+  (`Reduction/FeshbachFourthConverse.lean`: the sorted eigenvalues of `H₀ + V` in the window are
+  within `20 v⁵/Δ⁴` of those of `H_eff`, and within `32 v⁶/Δ⁵` when `P V R² V R V P = 0` and
+  `P V R V R V R V R V P = 0`) and its application to one plaquette and to several plaquettes
+  (`Examples/LoopMethodConverse.lean`: both order-five words vanish by parity, giving the
+  plaquette spectrum with multiplicities to `2048 (Σ|εᵢ|)⁶/Δ⁵`)
+- [ ] for the loop method: bounds uniform in the size of the lattice (local norm estimates, a
+  linked-cluster bound), and the two-species fermionic ancillas of [AngMom]
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending

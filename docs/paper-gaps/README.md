@@ -87,12 +87,13 @@ Notes:
   sorted eigenvalues in that window, exactly `dim K` of them, are within
   `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
   covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd
-  orders of the loop method vanish exactly; a fourth-order bound (one direction,
-  `O(v⁵/Δ⁴)`) gives, for one ancilla on one plaquette,
+  orders of the loop method vanish exactly; a fourth-order bound (both
+  directions with multiplicities, `O(v⁶/Δ⁵)` when the order-five words vanish,
+  which they do by parity) gives, for one ancilla on one plaquette,
   `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`, and on several plaquettes with
   independent commuting ancillas the sum of these terms (cross terms cancel),
-  with global bounds; the converse, `O(v⁶/Δ⁵)`, uniformity in the lattice size
-  and the two-species fermionic ancillas are open. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
+  with global bounds; uniformity in the lattice size and the two-species
+  fermionic ancillas are open. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
