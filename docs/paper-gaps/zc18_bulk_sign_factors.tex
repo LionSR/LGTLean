@@ -257,10 +257,22 @@ $t_o=1$.
 every closed path, not only on the plaquettes (\texttt{Gauss3}). On the open planar lattice of
 the source the plaquettes generate the closed paths, so the two agree; on the torus the law on
 all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of line 446. The
-other sectors, the loop basis, the invariance of the range of $W$ under the gauge
-transformations of $G$ (which commute with the $\Theta_{(1,s)}$ and with $1\otimes\omega$),
-and the transformed form $Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) are not
-formalized.
+other sectors and the loop basis are not formalized. The gauge transformations of $G$ act on
+the enlarged system as $\Theta_{(g,1)}=\Theta_g\otimes1$, commute with the $\Theta_{(1,s)}$
+and with $1\otimes\omega$, and so $W_S$ maps the $G$-invariant states to states obeying the
+Gauss laws (i) and (ii) of line 389 at the vertices outside $S$. The transformed form
+$Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) is proved as an equivalence: for
+$\Psi$ in the type-II vacuum of the auxiliary modes, $\prod_{\ell\in p}Z_\ell\Psi=\Psi$ if and
+only if $\Phi(\prod_{\ell\in p}Z_\ell)\,\mathcal U\Psi=\mathcal U\Psi$, which at a plaquette of the
+rectangle or of the torus reads $Y_aY_bZ_cZ_d\prod_{\ell\in M}X_\ell\,\mathcal U\Psi
+=-\mathcal U\Psi$, with $M$ the links of $\xi_p$ other than $a,b$ (the links $e,f$ of Fig.~2d in
+the bulk). On the rectangle of the library, which has no dangling links, the boundary and
+corner plaquettes carry the four links of the square and the factors $X_\ell$ that their order
+gives; the source's three- and two-link boundary plaquettes of Fig.~3a are not stated.
+
+\emph{Local fix (line 404).} The source says that the bulk, boundary and corner plaquettes give
+``the product of four, three, and two $X$ operators''; the law \texttt{Gauss3} is a product of
+$Z$ operators, and the count refers to $Z_\ell$.
 
 \paragraph{Scope restriction (truncation).} The $SU(2)$ statements are also given for the link
 truncated at $j\le\frac12$ (five states), as in the models of arXiv:1503.02312 and
@@ -405,7 +417,18 @@ $|L=0\rangle$ and the range are in
 \texttt{LGTLean/Reduction/FermionElimination/Z2Loops.lean}:
 \texttt{LGT.GaugeSystem.zeroLoop}, \texttt{zeroLoop\_mul\_pauliZ}, \texttt{pauliZ\_mul\_zeroLoop},
 \texttt{zeroLoop\_mul\_self}, \texttt{z2Average\_mul\_tmul\_zeroLoop\_mul} and
-\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}.
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}. The transformed dual Gauss law is in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Gauss.lean}:
+\texttt{LGT.FermionElimination.Setup.globalConj\_ffDag} ($\Phi(f_\ell f_\ell^\dagger)=
+f_\ell f_\ell^\dagger$, line 259), \texttt{LGT.GaugeSystem.z2Extension\_globalConj\_zString},
+\texttt{z2Extension\_gauss3\_transformed\_iff} (any closed path),
+\texttt{z2Extension\_gauss3\_rectangle\_iff}, \texttt{z2Extension\_gauss3\_rectangle\_bulk\_iff}
+and \texttt{z2Extension\_gauss3\_torus\_iff}. The gauge transformations of $G$ are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2GaugeRange.lean}:
+\texttt{LGT.GaugeSystem.z2Extension\_gauge\_one},
+\texttt{commute\_z2Extension\_gauge\_one\_z2Average},
+\texttt{z2Extension\_gauge\_one\_mul\_z2Average\_mul\_tmul} and
+\texttt{z2Extension\_gauge\_mul\_z2Average\_mul\_tmul}.
 
 The fermion site of $N$ colours is \texttt{LGT.FermionFock.matter} in
 \texttt{LGTLean/Realization/FermionFock.lean}, with \texttt{LGT.FermionFock.isCAR} and
