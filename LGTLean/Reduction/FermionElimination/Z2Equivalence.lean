@@ -67,7 +67,8 @@ Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
 * The dual Gauss law is imposed on every closed path, not only on the plaquettes; on the open
   lattice of the source the two agree, and on the torus the closed paths winding around it select
   the topological sector `n_h = n_v = 0` of line 446, the only one in which `H'` is equivalent to
-  `H`.
+  `H`; the other sectors are in `LGTLean/Reduction/FermionElimination/Z2Sectors.lean` and
+  `Z2TorusSectors.lean`.
 * The normalization `2^{-N_v/2}` of the source counts each loop pattern once; the sum over `s`
   counts each twice on a closed lattice, whence the factors here.
 -/

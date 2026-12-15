@@ -217,9 +217,14 @@ operators $A_x$ of the source at the vertices of its lattice. With an outside ve
 no parity constraint, and $H'$ on the enlarged physical space is equivalent to $H$ on the whole
 space, both parity sectors (theorems below). The outside vertex carries matter like every vertex
 of a gauge system of the library; the statement is for any matter, in particular for the site of
-no colours, whose Fock space is $\mathbb C$. The explicit construction of the lattice
-$\Lambda$ with one vertex added and the dangling links joined to it is not built; the
-statements take the lattice with its outside vertex as given.
+no colours, whose Fock space is $\mathbb C$. The lattice $\Lambda^+$ with one vertex $o$
+added and the dangling links joined to it is built for any lattice $\Lambda$ with families of
+outgoing and incoming dangling links; it is connected when $\Lambda$ is connected and has a
+dangling link, so the statements with an outside vertex apply to it, with $2^{N_v}$
+transformations $A_L$ for the $N_v$ vertices of $\Lambda$ (line 425). On the source's open
+rectangle, with dangling links leaving the right column and the top row and entering the left
+column and the bottom row, $2^{-N_v/2}W$ is an isometry on all states, of either parity, and
+$\bar WH'W=2^{N_v}H\otimes\omega$.
 
 \emph{The equivalence.} The source shows that $W:\Psi\mapsto2^{-N_v/2}\sum_Le^{i\pi n_L}
 \Psi\otimes|L\rangle$ is an isometry onto $\mathcal H'_{\rm phys}$ with $W^\dagger H'W=H$
@@ -256,8 +261,38 @@ $t_o=1$.
 \emph{Scope restriction (dual Gauss law).} The law $\prod_{\ell\in p}Z_\ell=1$ is imposed on
 every closed path, not only on the plaquettes (\texttt{Gauss3}). On the open planar lattice of
 the source the plaquettes generate the closed paths, so the two agree; on the torus the law on
-all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of line 446. The
-other sectors and the loop basis are not formalized. The gauge transformations of $G$ act on
+all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of line 446.
+
+The other sectors are formalized through a twist of the qubits: for a configuration $c$ of
+signs on the links, the embeddings $q^c_\ell=q_\ell\circ\operatorname{Ad}X^{c_\ell}$ have the
+same $X_\ell$, hence the same gauge transformations $\Theta_{(g,s)}$, and
+$q^c_\ell(Z)=c_\ell Z_\ell$, so the dual Gauss law $\prod_{\ell\in p}Z_\ell=c(p)$ of the
+sector of $c$ is the law of $|L=0\rangle$ for $q^c$, and every statement above transfers. With
+$\omega_c$ the projection onto the configuration $c$: $\bar W_SW_S$ is as above with $\omega_c$
+in place of $\omega$, $W_S$ maps onto the states obeying the $\mathbb Z_2$ Gauss laws and
+$\prod_{\ell\in p}Z_\ell=c(p)$ on every closed path $p$ (and, on a lattice, on the closed paths
+of any family generating them), and $\bar W_SH'W_S=2^{N_v}((1+\Gamma)H_c)\otimes\omega_c$,
+respectively $2^{N_v-1}H_c\otimes\omega_c$, where $H_c$ is $H$ with its plaquette and hopping
+couplings multiplied by the holonomies $c(p)$. On the $L\times L$ torus the sector
+$(n_h,n_v)$ of line 446 is labelled by its windings $w=((-1)^{n_v},(-1)^{n_h})$, the holonomies
+around the row $y=0$ and the column $x=0$; its reference configuration
+$A_{\rm hor}^{n_h}A_{\rm ver}^{n_v}|L=0\rangle$ carries $w_1$ on the horizontal links of the
+column $x=0$ and $w_2$ on the vertical links of the row $y=0$. The plaquettes and the two cycles
+determine the holonomy of a flat configuration around every closed path, so the law at the
+plaquettes and the two windings give it on every closed path; the states obeying the
+$\mathbb Z_2$ Gauss laws and the law at the plaquettes are the sum of their components in the
+four sectors; and $H_w$ is $H$ with the hopping across the column $x=0$ multiplied by $w_1$ and
+across the row $y=0$ by $w_2$, so that only $n_h=n_v=0$ gives $H$ (the remark of line 446). On
+the torus, a closed lattice, each isometry holds on the even states. The loop basis
+$A_L|L=0\rangle$ itself (lines 414--418) is not stated: the proofs go through the joint spectral
+projections of the strings of $Z$ instead.
+
+On the open lattice $\Lambda^+$ the law is imposed on every closed path of $\Lambda^+$, which
+includes the paths through the outside vertex; that the source's bulk, boundary and corner
+plaquettes of Fig.~3a generate these closed paths is not formalized, so the range statement
+there assumes the law on every closed path, or on any generating family that is supplied.
+
+The gauge transformations of $G$ act on
 the enlarged system as $\Theta_{(g,1)}=\Theta_g\otimes1$, commute with the $\Theta_{(1,s)}$
 and with $1\otimes\omega$, and so $W_S$ maps the $G$-invariant states to states obeying the
 Gauss laws (i) and (ii) of line 389 at the vertices outside $S$. The transformed form
@@ -417,8 +452,33 @@ $|L=0\rangle$ and the range are in
 \texttt{LGTLean/Reduction/FermionElimination/Z2Loops.lean}:
 \texttt{LGT.GaugeSystem.zeroLoop}, \texttt{zeroLoop\_mul\_pauliZ}, \texttt{pauliZ\_mul\_zeroLoop},
 \texttt{zeroLoop\_mul\_self}, \texttt{z2Average\_mul\_tmul\_zeroLoop\_mul} and
-\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}. The transformed dual Gauss law is in
-\texttt{LGTLean/Reduction/FermionElimination/Z2Gauss.lean}:
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}. The other sectors are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Sectors.lean}: \texttt{LGT.GaugeSystem.twistQubit},
+\texttt{zString\_twistQubit}, \texttt{z2Average\_twistQubit}, \texttt{zConfigProj},
+\texttt{isometry\_z2Average\_zConfigProj} and its \texttt{\_singleton} form,
+\texttt{z2Average\_mul\_tmul\_zConfigProj\_mul} and its \texttt{\_singleton} form,
+\texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul\_zConfigProj},
+\texttt{tmul\_zString\_mul\_of\_generates}, \texttt{LGT.GaugeSystem.KogutSusskind.twist} and
+\texttt{compress\_z2Extension\_fermionicHamiltonian\_zConfigProj} with its \texttt{\_singleton}
+form. The windings of the torus are in \texttt{LGTLean/Gauge/Lattices/SquareTorusWindings.lean}:
+\texttt{LGT.Z2.windingConfig}, \texttt{LGT.Z2.winding}, \texttt{LGT.Z2.squareTorus\_connected}
+and \texttt{LGT.Z2.holonomy\_eq\_of\_flat}; the four sectors are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2TorusSectors.lean}:
+\texttt{LGT.GaugeSystem.torusLoops}, \texttt{tmul\_zString\_mul\_of\_torusSector},
+\texttt{isometry\_z2Average\_torusSector}, \texttt{z2Average\_mul\_tmul\_zConfigProj\_mul\_torus},
+\texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul\_torusSector}, \texttt{windingProj},
+\texttt{eq\_sum\_torusSectors}, \texttt{KogutSusskind.twist\_hopCoupling\_link} and
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_torusSector}. The lattice
+with an outside vertex is in \texttt{LGTLean/Gauge/Lattices/OutsideVertex.lean}:
+\texttt{LGT.Lattice.withOutside}, \texttt{LGT.Lattice.withOutside\_connected},
+\texttt{LGT.openRectangle} and \texttt{LGT.openRectangle\_connected}; the equivalence on it is
+in \texttt{LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean}:
+\texttt{LGT.GaugeSystem.card\_fixingSet\_none}, \texttt{isometry\_z2Average\_withOutside},
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_withOutside},
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_withOutside},
+\texttt{isometry\_z2Average\_openRectangle} and
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_openRectangle}.
+The transformed dual Gauss law is in \texttt{LGTLean/Reduction/FermionElimination/Z2Gauss.lean}:
 \texttt{LGT.FermionElimination.Setup.globalConj\_ffDag} ($\Phi(f_\ell f_\ell^\dagger)=
 f_\ell f_\ell^\dagger$, line 259), \texttt{LGT.GaugeSystem.z2Extension\_globalConj\_zString},
 \texttt{z2Extension\_gauss3\_transformed\_iff} (any closed path),

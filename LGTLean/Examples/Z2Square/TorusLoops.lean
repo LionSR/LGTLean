@@ -37,8 +37,9 @@ The plaquette operator and the Wilson loops are those of arXiv:1409.3085v2, `mag
 reference, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources of this library.
 Here these statements are proved, not cited.
 
-The flip operators `LGT.Z2.flipOp` mention no torus; they are stated here, next to their only
-use, until a second model needs them.
+The cycles `LGT.Z2.rowLoop`, `LGT.Z2.columnLoop` and their holonomies are in
+`LGTLean/Gauge/Lattices/SquareTorusWindings.lean`. The flip operators `LGT.Z2.flipOp` mention no
+torus; they are stated here, next to their only use, until a second model needs them.
 
 **Scope restriction (`ℤ₂`, square torus):** the loop operators are defined and studied for the
 group `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
@@ -46,13 +47,11 @@ group `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scop
 ## Main definitions
 
 * `LGT.Z2.flipOp` — the flip operator `|g⟩ ↦ |g c⟩` of a configuration `c`.
-* `LGT.Z2.rowLoop`, `LGT.Z2.columnLoop` — the non-contractible cycles of the torus.
 * `LGT.Z2.rowWilsonLoop`, `LGT.Z2.columnWilsonLoop` — the Wilson loops along them.
 * `LGT.Z2.tHooftLoop` — the 't Hooft loops.
 
 ## Main results
 
-* `LGT.Z2.winding_eq_holonomy` — the windings are the holonomies of the two cycles.
 * `LGT.Z2.tHooftLoop_neg_one_one`, `LGT.Z2.tHooftLoop_one_neg_one` — the 't Hooft loops as
   products of the link flips `X_e`.
 * `LGT.Z2.commute_gauge_tHooftLoop`, `LGT.Z2.commute_gauge_rowWilsonLoop`,
@@ -198,68 +197,7 @@ end FlipOperator
 
 section Torus
 
-variable {L : ℕ}
-
-/-- The path along the row at height `y` that starts at `x` and follows `n` horizontal links. -/
-def rowWalk (y : ZMod L) : (n : ℕ) → (x : ZMod L) → (squareTorus L).Path (x, y) ((· + 1)^[n] x, y)
-  | 0, x => .nil (x, y)
-  | n + 1, x => .forward ((x, y), false) (rowWalk y n (x + 1))
-
-/-- The path along the column `x` that starts at height `y` and follows `n` vertical links. -/
-def columnWalk (x : ZMod L) : (n : ℕ) → (y : ZMod L) →
-    (squareTorus L).Path (x, y) (x, (· + 1)^[n] y)
-  | 0, y => .nil (x, y)
-  | n + 1, y => .forward ((x, y), true) (columnWalk x n (y + 1))
-
-theorem holonomy_rowWalk (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L) :
-    ∀ (n : ℕ) (x : ZMod L), (rowWalk y n x).holonomy g = ∏ i ∈ range n, g ((x + i, y), false)
-  | 0, x => by simp [rowWalk, Lattice.Path.holonomy]
-  | n + 1, x => by
-    change g _ * (rowWalk _ n _).holonomy g = _
-    rw [holonomy_rowWalk g y n (x + 1), prod_range_succ', mul_comm]
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, add_assoc,
-      add_comm (1 : ZMod L)]
-
-theorem holonomy_columnWalk (g : (ZMod L × ZMod L) × Bool → ℤˣ) (x : ZMod L) :
-    ∀ (n : ℕ) (y : ZMod L), (columnWalk x n y).holonomy g = ∏ i ∈ range n, g ((x, y + i), true)
-  | 0, y => by simp [columnWalk, Lattice.Path.holonomy]
-  | n + 1, y => by
-    change g _ * (columnWalk _ n _).holonomy g = _
-    rw [holonomy_columnWalk g x n (y + 1), prod_range_succ', mul_comm]
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, add_assoc,
-      add_comm (1 : ZMod L)]
-
-theorem iterate_add_one_self (x : ZMod L) : (· + 1)^[L] x = x := by
-  rw [add_right_iterate_apply, nsmul_one, ZMod.natCast_self, add_zero]
-
-/-- **The non-contractible loop along the row at height `y`**, from `(0, y)` once around the
-torus. -/
-def rowLoop (y : ZMod L) : (squareTorus L).Path (0, y) (0, y) :=
-  (rowWalk y L 0).cast rfl (congrArg (·, y) (iterate_add_one_self 0))
-
-/-- **The non-contractible loop along the column `x`**, from `(x, 0)` once around the torus. -/
-def columnLoop (x : ZMod L) : (squareTorus L).Path (x, 0) (x, 0) :=
-  (columnWalk x L 0).cast rfl (congrArg (x, ·) (iterate_add_one_self 0))
-
-variable [NeZero L]
-
-/-- The holonomy of the row loop at height `y` is the product of the horizontal links of the
-row. -/
-theorem holonomy_rowLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L) :
-    (rowLoop y).holonomy g = ∏ x, g ((x, y), false) := by
-  rw [rowLoop, Lattice.Path.holonomy_cast, holonomy_rowWalk]
-  simpa using prod_range_natCast_add (fun x ↦ g ((x, y), false)) 0
-
-/-- The holonomy of the column loop `x` is the product of the vertical links of the column. -/
-theorem holonomy_columnLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (x : ZMod L) :
-    (columnLoop x).holonomy g = ∏ y, g ((x, y), true) := by
-  rw [columnLoop, Lattice.Path.holonomy_cast, holonomy_columnWalk]
-  simpa using prod_range_natCast_add (fun y ↦ g ((x, y), true)) 0
-
-/-- The windings are the holonomies of the row loop at height `0` and of the column loop `0`. -/
-theorem winding_eq_holonomy (g : (ZMod L × ZMod L) × Bool → ℤˣ) :
-    winding g = ((rowLoop 0).holonomy g, (columnLoop 0).holonomy g) := by
-  rw [holonomy_rowLoop, holonomy_columnLoop, winding]
+variable {L : ℕ} [NeZero L]
 
 /-! ### The loop operators -/
 
