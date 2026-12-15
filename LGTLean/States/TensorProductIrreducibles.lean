@@ -5,20 +5,25 @@ Authors: LGTLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Basis
 import Mathlib.LinearAlgebra.Projection
+import Mathlib.Topology.Algebra.Constructions
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import LGTLean.States.CompactReducibility
 
 /-!
 # Commuting projective representations and tensor products of irreducibles
 
-Let `L` and `R` be projective representations of a finite group `G` on `ℂ^d`, with multipliers
-`γ'` and `γ`, and `W` a subspace invariant under both on which they commute. Then
-`(g, h) ↦ L(g) R(h)` is a projective representation of `G × G` on `W` with multiplier `γ' × γ`,
-and `W` decomposes into tensor products of irreducibles:
+Let `L` and `R` be continuous projective representations of a compact group `G` on `ℂ^d`, for
+instance any projective representations of a finite group, with multipliers `γ'` and `γ`, and
+`W` a subspace invariant under both on which they commute. Then `(g, h) ↦ L(g) R(h)` is a
+projective representation of `G × G` on `W` with multiplier `γ' × γ`, and `W` decomposes into
+tensor products of irreducibles:
 
-* `ProjectiveRepresentation.exists_tensor_decomposition`: `W = ⊕_k ℂ^{l_k} ⊗ ℂ^{r_k}`, with a
-  basis `b_{k,m,n}` on which `L = ⊕_k D^{l_k} ⊗ 1` and `R = ⊕_k 1 ⊗ D^{r_k}`, every `D^{l_k}` and
-  `D^{r_k}` an irreducible projective representation with the multiplier `γ'`, resp. `γ`.
+* `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`:
+  `W = ⊕_k ℂ^{l_k} ⊗ ℂ^{r_k}`, with a basis `b_{k,m,n}` on which `L = ⊕_k D^{l_k} ⊗ 1` and
+  `R = ⊕_k 1 ⊗ D^{r_k}`, every `D^{l_k}` and `D^{r_k}` an irreducible projective representation
+  with the multiplier `γ'`, resp. `γ`. `ProjectiveRepresentation.exists_tensor_decomposition` is
+  the case of a finite group with the discrete topology.
 
 These are the two facts that the proof of Proposition `prop:HBsturct` of arXiv:1708.00362v2
 (lines 1940–1949) quotes from the literature: complete reducibility of projective
@@ -27,9 +32,10 @@ representations of `G × G`, and the description of the irreducible ones as tens
 The proof has three steps.
 
 * **Complete reducibility** (`exists_isJointlyInvariant_compl`): a projection `P` onto a jointly
-  invariant subspace is averaged first over `L`, then over `R`,
-  `Σ_h R(h) (Σ_g L(g) P L(g)⁻¹) R(h)⁻¹`. The multipliers cancel in each conjugation, so the
-  average commutes with `R`, and with `L` on `W`; its kernel is an invariant complement.
+  invariant subspace is averaged against the normalized Haar measure, first over `L`, then over
+  `R`, `∫ R(h) (∫ L(g) P L(g)⁻¹ dg) R(h)⁻¹ dh` (`Matrix.conjAverage`). The multipliers cancel in
+  each conjugation (`ProjectiveRepresentation.conj_mul`), so the average commutes with `R`, and
+  with `L` on `W`; its kernel is an invariant complement.
 * **Irreducibles are tensor products** (`isTensorAdapted_of_minimal`): in a jointly irreducible
   `S`, pick a minimal `R`-invariant subspace `U`, on which `R` acts by an irreducible `D^r`. The
   multiplicity space is the space `ℳ` of matrices `T` with `R(h) T = T D^r(h)` and columns in
@@ -44,19 +50,90 @@ The proof has three steps.
 That the coefficient matrices `D^{l_k}`, `D^{r_k}` carry the multipliers of `L` and `R` is
 `Matrix.mul_eq_smul_of_mulVec_eq_sum`.
 
+**Scope restriction (continuous representations):** the source allows finite or compact Lie
+groups (line 446) and requires the multipliers of a compact Lie group to be continuous
+(line 456); `L` and `R` are taken continuous as maps to the invertible matrices, the standing
+hypothesis of the representation theory the source cites, automatic for a finite group. See
+`docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+
 This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation` and
 `Matrix.IsIrreducibleAction`, and moves there with the next QICLean pin, together with
-`LGTLean.States.CompleteReducibility`.
+`LGTLean.States.CompactReducibility` and `LGTLean.States.CompleteReducibility`.
 
 ## Main results
 
 * `Matrix.exists_irreducible_basis_of_minimal` — a minimal invariant subspace carries an
   irreducible family.
 * `Matrix.mul_eq_smul_of_mulVec_eq_sum` — coefficient matrices inherit the multiplier.
-* `ProjectiveRepresentation.exists_tensor_decomposition` — the decomposition of `W`.
+* `ProjectiveRepresentation.val_inv_mul`, `ProjectiveRepresentation.conj_mul` — inverses and
+  conjugation for a projective representation.
+* `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`,
+  `ProjectiveRepresentation.exists_tensor_decomposition` — the decomposition of `W`, for a
+  compact and for a finite group.
 -/
 
 open Matrix Module
+
+namespace ProjectiveRepresentation
+
+variable {G : Type} [Group G] {γ : ScalarCocycle G} {D₁ : ℕ}
+
+/-- The inverse of a projective representation: `X(gh)⁻¹ = γ(g, h) X(h)⁻¹ X(g)⁻¹`. -/
+theorem val_inv_mul (X : ProjectiveRepresentation (D := D₁) γ) (g h : G) :
+    (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) =
+      (γ (g, h) : ℂ) • ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) *
+        (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)) := by
+  have h₁ : ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * (↑(X.X g)⁻¹ : Matrix _ _ ℂ)) *
+      ((X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * (X.X h : Matrix (Fin D₁) (Fin D₁) ℂ)) = 1 := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ),
+      Units.inv_mul, Matrix.one_mul, Units.inv_mul]
+  calc (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)
+      = ((↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * (↑(X.X g)⁻¹ : Matrix _ _ ℂ)) *
+          ((X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * (X.X h : Matrix (Fin D₁) (Fin D₁) ℂ)) *
+          ↑(X.X (g * h))⁻¹ := by
+        rw [h₁, Matrix.one_mul]
+    _ = _ := by
+        rw [X.map_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, Units.mul_inv,
+          Matrix.mul_one]
+
+/-- The identity of a projective representation is a scalar: `X(1) = γ(1, 1)`. -/
+theorem val_one (X : ProjectiveRepresentation (D := D₁) γ) :
+    (X.X 1 : Matrix (Fin D₁) (Fin D₁) ℂ) = (γ (1, 1) : ℂ) • 1 := by
+  have h := X.map_mul 1 1
+  rw [mul_one] at h
+  calc (X.X 1 : Matrix (Fin D₁) (Fin D₁) ℂ) = X.X 1 * X.X 1 * ↑(X.X 1)⁻¹ := by
+        rw [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+    _ = _ := by rw [h, Matrix.smul_mul, Units.mul_inv]
+
+/-- **Conjugation by a projective representation is an action:**
+`X(gh) M X(gh)⁻¹ = X(g) (X(h) M X(h)⁻¹) X(g)⁻¹`, since the multipliers cancel. -/
+theorem conj_mul (X : ProjectiveRepresentation (D := D₁) γ) (g h : G)
+    (M : Matrix (Fin D₁) (Fin D₁) ℂ) :
+    (X.X (g * h) : Matrix (Fin D₁) (Fin D₁) ℂ) * M *
+        (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) =
+      (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * ((X.X h : Matrix (Fin D₁) (Fin D₁) ℂ) * M *
+        (↑(X.X h)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)) *
+        (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) := by
+  have hc : (γ (g, h) : ℂ) ≠ 0 := Units.ne_zero _
+  calc (X.X (g * h) : Matrix (Fin D₁) (Fin D₁) ℂ) * M * (↑(X.X (g * h))⁻¹ : Matrix _ _ ℂ) =
+      ((γ (g, h) : ℂ) • (X.X (g * h) : Matrix (Fin D₁) (Fin D₁) ℂ)) * M *
+        ((γ (g, h) : ℂ)⁻¹ • (↑(X.X (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)) := by
+        rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hc,
+          one_smul]
+    _ = _ := by
+        rw [← X.map_mul, ProjectiveRepresentation.val_inv_mul, smul_smul, inv_mul_cancel₀ hc,
+          one_smul]
+        simp only [Matrix.mul_assoc]
+
+/-- Conjugation by a continuous projective representation is continuous. -/
+theorem continuous_conj [TopologicalSpace G] (X : ProjectiveRepresentation (D := D₁) γ)
+    (hX : Continuous X.X) (M : Matrix (Fin D₁) (Fin D₁) ℂ) :
+    Continuous fun g ↦ (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) * M *
+      (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) :=
+  ((Units.continuous_val.comp hX).matrix_mul continuous_const).matrix_mul
+    (Units.continuous_coe_inv.comp hX)
+
+end ProjectiveRepresentation
 
 namespace Matrix
 
@@ -451,65 +528,21 @@ private theorem inv_mulVec_mem (X : ProjectiveRepresentation (D := d) γ)
   rw [inv_eq_smul, smul_mulVec]
   exact S.smul_mem _ (hS _ _ hv)
 
-variable [Fintype G]
-
-/-- The average `Σ_g X(g) P X(g)⁻¹` of a matrix over a projective representation. -/
-private noncomputable def average (X : ProjectiveRepresentation (D := d) γ)
-    (P : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
-  ∑ g, (X.X g : Matrix (Fin d) (Fin d) ℂ) * P * (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)
-
-/-- The average commutes with the representation: the multipliers cancel in `X(g) P X(g)⁻¹`. -/
-private theorem mul_average (X : ProjectiveRepresentation (D := d) γ)
-    (P : Matrix (Fin d) (Fin d) ℂ) (h : G) :
-    (X.X h : Matrix (Fin d) (Fin d) ℂ) * average X P = average X P * X.X h := by
-  have key : ∀ g, (X.X h : Matrix (Fin d) (Fin d) ℂ) *
-      (X.X g * P * (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) =
-      X.X (h * g) * P * (↑(X.X (h * g))⁻¹ : Matrix (Fin d) (Fin d) ℂ) * X.X h := fun g ↦ by
-    have h1 := X.map_mul h g
-    have h2 : (↑(X.X (h * g))⁻¹ : Matrix (Fin d) (Fin d) ℂ) * X.X h =
-        (γ (h, g) : ℂ) • (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) := by
-      calc (↑(X.X (h * g))⁻¹ : Matrix (Fin d) (Fin d) ℂ) * X.X h =
-          ↑(X.X (h * g))⁻¹ * (X.X h * X.X g) * (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) := by
-            simp only [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-        _ = _ := by rw [h1, Matrix.mul_smul, Units.inv_mul, Matrix.smul_mul, Matrix.one_mul]
-    rw [Matrix.mul_assoc ((X.X (h * g) : Matrix (Fin d) (Fin d) ℂ) * P), h2, Matrix.mul_smul,
-      ← Matrix.mul_assoc, ← Matrix.mul_assoc, h1, Matrix.smul_mul, Matrix.smul_mul]
-  simp only [average, Finset.mul_sum, key, ← Finset.sum_mul]
-  exact congrArg (· * _) (Equiv.sum_comp (Equiv.mulLeft h)
-    fun g ↦ (X.X g : Matrix (Fin d) (Fin d) ℂ) * P * (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ))
-
-/-- The average of a matrix with values in an invariant subspace has values in it. -/
-private theorem average_mulVec_mem (X : ProjectiveRepresentation (D := d) γ)
-    {S : Submodule ℂ (Fin d → ℂ)} (hS : ∀ g, ∀ v ∈ S, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ S)
-    {P : Matrix (Fin d) (Fin d) ℂ} (hP : ∀ v, P *ᵥ v ∈ S) (v : Fin d → ℂ) :
-    average X P *ᵥ v ∈ S := by
-  rw [average, sum_mulVec]
-  exact S.sum_mem fun g _ ↦ by rw [← mulVec_mulVec, ← mulVec_mulVec]; exact hS g _ (hP _)
-
-/-- On an invariant subspace on which `P` is `c`, the average is `|G| c`. -/
-private theorem average_mulVec_of_mem (X : ProjectiveRepresentation (D := d) γ)
-    {S : Submodule ℂ (Fin d → ℂ)} (hS : ∀ g, ∀ v ∈ S, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ S)
-    {P : Matrix (Fin d) (Fin d) ℂ} {c : ℂ} (hP : ∀ v ∈ S, P *ᵥ v = c • v) {v : Fin d → ℂ}
-    (hv : v ∈ S) : average X P *ᵥ v = ((Fintype.card G : ℂ) * c) • v := by
-  rw [average, sum_mulVec]
-  have : ∀ g, ((X.X g : Matrix (Fin d) (Fin d) ℂ) * P *
-      (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) *ᵥ v = c • v := fun g ↦ by
-    rw [← mulVec_mulVec, ← mulVec_mulVec, hP _ (inv_mulVec_mem X hS g hv), mulVec_smul,
-      mulVec_mulVec, Units.mul_inv, one_mulVec]
-  simp only [this, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
-
 end Averaging
 
 section CompleteReducibility
 
-variable {G : Type} [Group G] [Finite G] {d : ℕ} {γ γ' : ScalarCocycle G}
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  {d : ℕ} {γ γ' : ScalarCocycle G}
   (L : ProjectiveRepresentation (D := d) γ') (R : ProjectiveRepresentation (D := d) γ)
 
 /-- **Complete reducibility for two projective representations commuting on a subspace.** If
-`V` is invariant under `L` and `R`, which commute on `V`, every jointly invariant `S ≤ V` has a
-jointly invariant complement in `V`. The averaged projection `Σ_h R(h) (Σ_g L(g) P L(g)⁻¹) R(h)⁻¹`
-commutes with `R` everywhere and with `L` on `V`. -/
-private theorem exists_isJointlyInvariant_compl {V S : Submodule ℂ (Fin d → ℂ)}
+`V` is invariant under continuous projective representations `L` and `R` of a compact group,
+which commute on `V`, every jointly invariant `S ≤ V` has a jointly invariant complement in `V`.
+The Haar-averaged projection `∫ R(h) (∫ L(g) P L(g)⁻¹ dg) R(h)⁻¹ dh` commutes with `R`
+everywhere and with `L` on `V`. -/
+private theorem exists_isJointlyInvariant_compl (hLc : Continuous L.X) (hRc : Continuous R.X)
+    {V S : Submodule ℂ (Fin d → ℂ)}
     (hV : IsJointlyInvariant (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
       (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) V)
     (hcomm : ∀ g h, ∀ v ∈ V, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
@@ -518,7 +551,8 @@ private theorem exists_isJointlyInvariant_compl {V S : Submodule ℂ (Fin d → 
       (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) S) (hSV : S ≤ V) :
     ∃ C : Submodule ℂ (Fin d → ℂ), IsJointlyInvariant (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
       (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) C ∧ C ≤ V ∧ S ⊓ C = ⊥ ∧ S ⊔ C = V := by
-  have := Fintype.ofFinite G
+  borelize G
+  obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
   obtain ⟨S', hS'⟩ := exists_isCompl S
   let P : Matrix (Fin d) (Fin d) ℂ := LinearMap.toMatrix' (S.projection S' hS')
   have hP : ∀ v, P *ᵥ v ∈ S := fun v ↦ by
@@ -527,16 +561,23 @@ private theorem exists_isJointlyInvariant_compl {V S : Submodule ℂ (Fin d → 
   have hP1 : ∀ v ∈ S, P *ᵥ v = (1 : ℂ) • v := fun v hv ↦ by
     rw [LinearMap.toMatrix'_mulVec, one_smul]
     exact Submodule.projection_apply_left hS' ⟨v, hv⟩
-  let P₁ := average L P
-  let P₂ := average R P₁
-  let c : ℂ := (Fintype.card G : ℂ) * ((Fintype.card G : ℂ) * 1)
-  have hc : c ≠ 0 := by simp [c, Fintype.card_ne_zero]
-  have hP₂S : ∀ v, P₂ *ᵥ v ∈ S := average_mulVec_mem R hS.2 (average_mulVec_mem L hS.1 hP)
-  have hP₂c : ∀ v ∈ S, P₂ *ᵥ v = c • v :=
-    fun v hv ↦ average_mulVec_of_mem R hS.2 (fun w hw ↦ average_mulVec_of_mem L hS.1 hP1 hw) hv
+  let P₁ := conjAverage μ (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
+    (fun g ↦ (↑(L.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) P
+  let P₂ := conjAverage μ (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ))
+    (fun g ↦ (↑(R.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) P₁
+  let c : ℂ := 1
+  have hc : c ≠ 0 := one_ne_zero
+  have hP₁S : ∀ v, P₁ *ᵥ v ∈ S := conjAverage_mulVec_mem (L.continuous_conj hLc P) hS.1 hP
+  have hP₂S : ∀ v, P₂ *ᵥ v ∈ S := conjAverage_mulVec_mem (R.continuous_conj hRc P₁) hS.2 hP₁S
+  have hP₂c : ∀ v ∈ S, P₂ *ᵥ v = c • v := fun v hv ↦
+    conjAverage_mulVec_of_mem (R.continuous_conj hRc P₁) (fun h _ hw ↦ inv_mulVec_mem R hS.2 h hw)
+      (fun _ ↦ Units.mul_inv _) (fun w hw ↦ conjAverage_mulVec_of_mem
+        (L.continuous_conj hLc P) (fun g _ hu ↦ inv_mulVec_mem L hS.1 g hu)
+        (fun _ ↦ Units.mul_inv _) hP1 hw) hv
   have hRP₂ : ∀ h v, (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ (P₂ *ᵥ v) =
       P₂ *ᵥ ((R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) := fun h v ↦ by
-    rw [mulVec_mulVec, mulVec_mulVec, mul_average]
+    rw [mulVec_mulVec, mulVec_mulVec, mul_conjAverage (R.continuous_conj hRc P₁)
+      (fun g h ↦ R.conj_mul g h P₁) h (Units.inv_mul _)]
   have hLinv : ∀ g h, ∀ v ∈ V, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ
       ((↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) =
       (↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) :=
@@ -550,11 +591,19 @@ private theorem exists_isJointlyInvariant_compl {V S : Submodule ℂ (Fin d → 
         one_mulVec]
   have hLP₂ : ∀ g, ∀ v ∈ V, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ (P₂ *ᵥ v) =
       P₂ *ᵥ ((L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) := fun g v hv ↦ by
-    simp only [P₂, average, sum_mulVec, mulVec_sum]
-    refine Finset.sum_congr rfl fun h _ ↦ ?_
-    have hw : P₁ *ᵥ ((↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) ∈ V :=
-      hSV (average_mulVec_mem L hS.1 hP _)
-    have hP₁ : (L.X g : Matrix (Fin d) (Fin d) ℂ) * P₁ = P₁ * L.X g := mul_average L P g
+    have hcR := R.continuous_conj hRc P₁
+    simp only [P₂, conjAverage]
+    rw [mulVec_mulVec, mul_entrywiseIntegral hcR]
+    funext i
+    rw [entrywiseIntegral_mulVec_apply (continuous_const.matrix_mul hcR),
+      entrywiseIntegral_mulVec_apply hcR]
+    congr 1
+    funext h
+    rw [← mulVec_mulVec]
+    have hw : P₁ *ᵥ ((↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) ∈ V := hSV (hP₁S _)
+    have hP₁ : (L.X g : Matrix (Fin d) (Fin d) ℂ) * P₁ = P₁ * L.X g :=
+      mul_conjAverage (L.continuous_conj hLc P) (fun g h ↦ L.conj_mul g h P) g (Units.inv_mul _)
+    refine congrFun ?_ i
     calc (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ (((R.X h : Matrix (Fin d) (Fin d) ℂ) * P₁ *
           (↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) *ᵥ v) =
         (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ
@@ -592,7 +641,8 @@ private theorem exists_isJointlyInvariant_compl {V S : Submodule ℂ (Fin d → 
 /-- **Complete reducibility, by induction on the dimension.** Every jointly invariant subspace of
 `W` has an adapted basis: it is irreducible, and then a tensor product, or it splits as `S₁ ⊕ C`
 with `C` the complement of `exists_isJointlyInvariant_compl`. -/
-private theorem isTensorAdapted_of_le {W : Submodule ℂ (Fin d → ℂ)}
+private theorem isTensorAdapted_of_le (hLc : Continuous L.X) (hRc : Continuous R.X)
+    {W : Submodule ℂ (Fin d → ℂ)}
     (hcomm : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
       (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix _ _ ℂ) *ᵥ v))
     (S : Submodule ℂ (Fin d → ℂ)) (hS : IsJointlyInvariant
@@ -615,7 +665,8 @@ private theorem isTensorAdapted_of_le {W : Submodule ℂ (Fin d → ℂ)}
   · exact isTensorAdapted_of_minimal _ _ S hS hcommS hmin h0
   push Not at hmin
   obtain ⟨S₁, hle, hJ₁, hbot, hne⟩ := hmin
-  obtain ⟨C, hJC, hCS, hdisj, hsup⟩ := exists_isJointlyInvariant_compl L R hS hcommS hJ₁ hle
+  obtain ⟨C, hJC, hCS, hdisj, hsup⟩ :=
+    exists_isJointlyInvariant_compl L R hLc hRc hS hcommS hJ₁ hle
   have hlt₁ : finrank ℂ S₁ < k := h ▸ Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hle hne)
   have hlt₂ : finrank ℂ C < k := h ▸ Submodule.finrank_lt_finrank_of_lt
     (lt_of_le_of_ne hCS fun hC ↦ hbot (by rwa [hC, inf_eq_left.2 hle] at hdisj))
@@ -657,21 +708,25 @@ namespace ProjectiveRepresentation
 
 open Matrix
 
-variable {G : Type} [Group G] [Finite G] {d : ℕ} {γ γ' : ScalarCocycle G}
+variable {G : Type} [Group G] {d : ℕ} {γ γ' : ScalarCocycle G}
 
-/-- **Two projective representations commuting on a subspace: tensor products of irreducibles.**
-Let `L` and `R` be projective representations of a finite group on `ℂ^d`, with multipliers `γ'`
-and `γ`, and `W` a subspace invariant under both on which they commute. Then
-`W = ⊕_k ℂ^{l_k} ⊗ ℂ^{r_k}`: there is a basis `b_{k,m,n}` of `W` with
+/-- **Two projective representations of a compact group commuting on a subspace: tensor
+products of irreducibles.** Let `L` and `R` be continuous projective representations of a
+compact group on `ℂ^d`, with multipliers `γ'` and `γ`, and `W` a subspace invariant under both on
+which they commute. Then `W = ⊕_k ℂ^{l_k} ⊗ ℂ^{r_k}`: there is a basis `b_{k,m,n}` of `W` with
 `L(g) b_{k,m,n} = Σ_{m'} D^{l_k}(g)_{m'm} b_{k,m',n}` and
 `R(g) b_{k,m,n} = Σ_{n'} D^{r_k}(g)_{n'n} b_{k,m,n'}`, where `D^{l_k}` and `D^{r_k}` are
 irreducible projective representations with the multipliers `γ'` and `γ`. In other words
 `(g, h) ↦ L(g) R(h)` on `W` is a projective representation of `G × G` with multiplier
 `γ' × γ`, completely reducible, and its irreducible constituents are the tensor products
-`D^{l_k} ⊗ D^{r_k}`. Source: arXiv:1708.00362v2, proof of `prop:HBsturct` (lines 1940–1949),
-which quotes both facts from the literature. -/
-theorem exists_tensor_decomposition (L : ProjectiveRepresentation (D := d) γ')
-    (R : ProjectiveRepresentation (D := d) γ) (W : Submodule ℂ (Fin d → ℂ))
+`D^{l_k} ⊗ D^{r_k}`. Continuity is that of `L` and `R` as maps to the invertible matrices, the
+continuity of the source's projective representations of a compact Lie group (multipliers are
+continuous, line 456). Source: arXiv:1708.00362v2, line 446 (`G` finite or compact Lie), proof of
+`prop:HBsturct` (lines 1940–1949), which quotes both facts from the literature. -/
+theorem exists_tensor_decomposition_of_continuous [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] (L : ProjectiveRepresentation (D := d) γ')
+    (R : ProjectiveRepresentation (D := d) γ) (hLc : Continuous L.X) (hRc : Continuous R.X)
+    (W : Submodule ℂ (Fin d → ℂ))
     (hLW : ∀ g, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
     (hRW : ∀ g, ∀ v ∈ W, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
     (hLR : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
@@ -689,7 +744,7 @@ theorem exists_tensor_decomposition (L : ProjectiveRepresentation (D := d) γ')
       ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
         ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ := by
   obtain ⟨K, _, l, r, Dl, Dr, b, hli, hspan, hDl, hDr, hl, hr, hL, hR⟩ :=
-    isTensorAdapted_of_le L R hLR W ⟨hLW, hRW⟩ le_rfl
+    isTensorAdapted_of_le L R hLc hRc hLR W ⟨hLW, hRW⟩ le_rfl
   let e := (Fintype.equivFin K).symm
   let f := Equiv.sigmaCongrLeft (β := fun k ↦ Fin (l k) × Fin (r k)) e
   have hli' : ∀ k (n : Fin (r k)), LinearIndependent ℂ fun m ↦ b ⟨k, m, n⟩ := fun k n ↦
@@ -704,5 +759,33 @@ theorem exists_tensor_decomposition (L : ProjectiveRepresentation (D := d) γ')
       (c := fun p ↦ (γ' p : ℂ)) L.map_mul g h
   · exact mul_eq_smul_of_mulVec_eq_sum (hri' (e k) ⟨0, hl _⟩) (fun g n ↦ hR g _ _ n)
       (c := fun p ↦ (γ p : ℂ)) R.map_mul g h
+
+
+/-- **Two projective representations of a finite group commuting on a subspace: tensor products
+of irreducibles.** The case of `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`
+for a finite group with the discrete topology. Source: arXiv:1708.00362v2, proof of
+`prop:HBsturct` (lines 1940–1949). -/
+theorem exists_tensor_decomposition [Finite G] (L : ProjectiveRepresentation (D := d) γ')
+    (R : ProjectiveRepresentation (D := d) γ) (W : Submodule ℂ (Fin d → ℂ))
+    (hLW : ∀ g, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hRW : ∀ g, ∀ v ∈ W, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ W)
+    (hLR : ∀ g h, ∀ v ∈ W, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((R.X h : Matrix _ _ ℂ) *ᵥ v) =
+      (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ ((L.X g : Matrix _ _ ℂ) *ᵥ v)) :
+    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
+      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
+      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
+      LinearIndependent ℂ b ∧ Submodule.span ℂ (Set.range b) = W ∧
+      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
+      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
+      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
+      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
+      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
+      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
+        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ := by
+  let : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  exact exists_tensor_decomposition_of_continuous L R continuous_of_discreteTopology
+    continuous_of_discreteTopology W hLW hRW hLR
 
 end ProjectiveRepresentation
