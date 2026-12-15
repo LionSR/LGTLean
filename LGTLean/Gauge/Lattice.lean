@@ -218,6 +218,23 @@ def flow [DecidableEq E] : ∀ {x y : V}, Λ.Path x y → E → ℤ
   | _, _, forward e p => Pi.single e 1 + p.flow
   | _, _, backward e p => -Pi.single e 1 + p.flow
 
+/-- The flow of a concatenation is the sum of the flows. -/
+theorem flow_append [DecidableEq E] : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).flow = p.flow + q.flow
+  | _, _, _, .nil _, q => by simp [append, flow]
+  | _, _, _, .forward e p, q => by
+    simp only [append, flow, flow_append p q, add_assoc]
+  | _, _, _, .backward e p, q => by
+    simp only [append, flow, flow_append p q, add_assoc]
+
+/-- **The flow of the reversed path is the opposite flow.** -/
+theorem flow_reverse [DecidableEq E] : ∀ {x y : V} (p : Λ.Path x y), p.reverse.flow = -p.flow
+  | _, _, .nil _ => by simp [flow]
+  | _, _, .forward e p => by
+    simp only [reverse, flow_append, flow_reverse p, flow, add_zero, neg_add_rev]
+  | _, _, .backward e p => by
+    simp only [reverse, flow_append, flow_reverse p, flow, add_zero, neg_add_rev, neg_neg]
+
 theorem sum_ite_single [DecidableEq E] [Fintype E] (P : E → Prop) [DecidablePred P] (e : E)
     (a : ℤ) : ∑ e', (if P e' then (Pi.single e a : E → ℤ) e' else 0) = if P e then a else 0 := by
   rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [he'])

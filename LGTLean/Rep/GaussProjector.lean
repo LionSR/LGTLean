@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.SystemMap
 import LGTLean.Rep.Basic
 import Mathlib.Algebra.Group.Submonoid.Finite
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -49,6 +50,8 @@ finite group, with the normalized counting measure as Haar measure, is treated h
   subspace.
 * `LGT.GaugeSystem.mem_physical_iff_forall_gaussProjector` — a state is gauge invariant exactly
   when it satisfies the Gauss law `P_v ψ = ψ` at every vertex.
+* `LGT.GaugeSystem.map_gaussProjector`, `LGT.GaugeSystem.map_gaugeProjector` — the projectors of
+  a transported system are the images of the original ones.
 -/
 
 namespace LGT
@@ -208,6 +211,18 @@ theorem commute_gaugeProjector_of_forall {x : 𝒜} (hx : ∀ k, Commute (S.gaug
     Commute S.gaugeProjector x := by
   rw [gaugeProjector_eq_sum]
   exact (Commute.sum_left _ _ _ fun k _ ↦ hx k).smul_left _
+
+/-- The local projectors of a system transported along an algebra homomorphism are the images of
+the original ones. -/
+theorem map_gaussProjector {𝒜' : Type*} [Ring 𝒜'] [Algebra 𝕜 𝒜'] (φ : 𝒜 →ₐ[𝕜] 𝒜') (v : V) :
+    (S.map φ).gaussProjector v = φ (S.gaussProjector v) := by
+  simp only [gaussProjector, map_smul, map_sum, coe_map_gauge]
+
+/-- The projector onto the gauge-invariant subspace of a system transported along an algebra
+homomorphism is the image of the original one. -/
+theorem map_gaugeProjector {𝒜' : Type*} [Ring 𝒜'] [Algebra 𝕜 𝒜'] (φ : 𝒜 →ₐ[𝕜] 𝒜') :
+    (S.map φ).gaugeProjector = φ S.gaugeProjector := by
+  simp only [gaugeProjector_eq_sum, map_smul, map_sum, coe_map_gauge]
 
 end Algebra
 

@@ -27,6 +27,7 @@ the operator norm are available.
 * `LGT.GaugeSystem.map_U`, `LGT.GaugeSystem.map_Urev`, `LGT.GaugeSystem.map_wilsonLine` — the
   link variables and Wilson lines of the transported system are the images of the original
   ones.
+* `LGT.GaugeSystem.coe_map_gauge` — so are its gauge transformations.
 -/
 
 namespace LGT
@@ -80,6 +81,31 @@ theorem map_wilsonLine : ∀ {x y : V} (p : Λ.Path x y),
       map_wilsonLine p]
   | _, _, .backward e p => by rw [wilsonLine_backward, wilsonLine_backward, map_mul, map_Urev,
       map_wilsonLine p]
+
+section Gauge
+
+/-- The link part of a gauge transformation of the transported system is the image of that of
+the original system. -/
+theorem map_gaugeLinks [Fintype E] (g : V → G) : (S.map φ).gaugeLinks g = φ (S.gaugeLinks g) :=
+  (DFunLike.congr_fun (MonoidHom.comp_noncommPiCoprod (ϕ := S.linkUnitHom)
+    (hcomm := S.linkUnitHom_pairwise) (f := (φ : 𝒜 →* 𝒜')) (S.map φ).linkUnitHom_pairwise)
+    (MonoidHom.pi S.linkAct g)).symm
+
+/-- The matter part of a gauge transformation of the transported system is the image of that of
+the original system. -/
+theorem map_gaugeMatter [Fintype V] (g : V → G) :
+    (S.map φ).gaugeMatter g = φ (S.gaugeMatter g) :=
+  (DFunLike.congr_fun (MonoidHom.comp_noncommPiCoprod (ϕ := S.matterUnitHom)
+    (hcomm := S.matterUnitHom_pairwise) (f := (φ : 𝒜 →* 𝒜')) (S.map φ).matterUnitHom_pairwise)
+    (MonoidHom.pi S.matterAct g)).symm
+
+/-- **The gauge transformations of the transported system are the images of the original
+ones.** -/
+theorem coe_map_gauge [Fintype V] [Fintype E] (g : V → G) :
+    ((S.map φ).gauge g : 𝒜') = φ (S.gauge g) := by
+  rw [coe_gauge, coe_gauge, map_mul, map_gaugeLinks, map_gaugeMatter]
+
+end Gauge
 
 end GaugeSystem
 
