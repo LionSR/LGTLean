@@ -1030,6 +1030,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   far region contains a link at that vertex
   (`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`,
   `not_forall_exists_gaugeAction`, `Examples/PEPS/FarRegionCounterexampleSource.lean`)
+- [x] transport of gauge-invariant PEPS along lattice isomorphisms that may reverse links
+  (`Gauge/LatticeIso.lean`: `Lattice.Iso`, `Lattice.reverse`; `States/PEPS/Transport.lean`):
+  the state, gauge invariance, injective regions and both conclusions of `thm:1` pull back
+  (`gpeps_pull`, `gaugeOp_pull`, `isInjectiveRegion_pull`, `exists_linkTensor_mul_pull_iff`,
+  `exists_gaugeAction_pull_iff`); the counterexample at the source of a link is the one at the
+  target transported along the mirror of the two-vertex lattice
 - [x] the identification of the link space with `L²(SU(2))` (Peter–Weyl), algebraic half: `SU(2)`
   is a compact group with normalized Haar measure (`LGT.SU2Irreps.haarSU2`); Schur's lemma for
   the Wigner matrices on `SU(2)` (`eq_smul_one_of_forall_wigner_mul_eq`,
