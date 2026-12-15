@@ -343,7 +343,7 @@ $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
   +2\varepsilon M\lambda d_U+2(4d-1)\varepsilon\lambda^2d_U^2+\varepsilon^2\lambda d_U\\
   +4dM\lambda^2d_U+M^2\lambda d_U+\frac{(2d-1)(4d-1)}{2}\lambda^3d_U .
 \end{multline}
-Only the case $d=2$ is formalized: the hypotheses of the count are proved for
+At $d=2$ both bounds are formalized: the hypotheses of the count are proved for
 the model of \texttt{LGTLean/Models/FiniteGroupFermion/} on the $L\times L$
 torus, $L$ even and $L>2$, with the four classes of line 401 in any order
 (\texttt{LGT.FiniteGroupFermion.isMatchingSplitting\_model},
@@ -363,6 +363,29 @@ and $d_U=1$,
 \end{align}
 where $\varepsilon$ and $\beta$ are the largest norms of the electric and of the
 oriented magnetic terms, $\lambda=\|\lambda_{GM}\|$ and $M=\|m\|$.
+
+The first-order bound is formalized for every $d$. The periodic hypercubic lattice $(\mathbb
+Z_L)^d$ is \texttt{LGT.hypercubicTorus} in
+\texttt{LGTLean/Gauge/Lattices/HypercubicTorus.lean}, with the plaquette
+$(x,\mu,\nu)$ along $(x,\mu)$, $(x+\hat\mu,\nu)$, back along $(x+\hat\nu,\mu)$ and
+$(x,\nu)$ (\texttt{LGT.hypercubicPlaquette}, the plaquette of $H_B$,
+line 155); the ordered pairs $\mu\ne\nu$ give both orientations, $(x,\nu,\mu)$ being
+the reversed square. For $L>1$ a plaquette has four links and a link lies in
+$4(d-1)$ plaquette terms (\texttt{LGT.card\_filter\_mem\_links\_hypercubicPlaquette}),
+there are $d(d-1)L^d$ plaquette terms, $\mathcal N_{\mathrm{links}}=dL^d$ links and $L^d$
+vertices, each an end point of $2d$ links; for $L>2$ a link is determined by its end
+points (\texttt{LGT.eq\_of\_hypercubic\_pair\_eq}), and for even $L$ the parity
+$\sum_ix_i\bmod2$ colours the lattice. The staggered-fermion model of a finite group on it is
+\texttt{LGT.FiniteGroupFermion.hypercubicModel} in
+\texttt{LGTLean/Models/FiniteGroupFermion/Hypercubic.lean}; for $L>2$ even the $2d$ classes
+of line 401, in any order, are perfect matchings
+(\texttt{LGT.FiniteGroupFermion.isMatchingSplitting\_hypercubicModel}), and
+\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubic} in
+\texttt{TrotterHypercubic.lean} states the first-order bound of the previous paragraph,
+$\frac{t^2\mathcal N_{\mathrm{links}}}{N}(4(d-1)\varepsilon\beta+\lambda\varepsilon+M\lambda
++\frac{2d-1}{2}\lambda^2)$ with $\mathcal N_{\mathrm{links}}=dL^d$. The second-order count
+of meeting terms is evaluated only at $d=2$: the number $\mu=16d-22$ of plaquette terms
+meeting a plaquette is not formalized for general $d$; the sharp count below does not need it.
 
 \paragraph{Term-by-term comparison with \texttt{secondordertrott}.} At $d=2$
 and $d_U=1$ the bracket of lines 579--586 is
@@ -443,6 +466,33 @@ $L$ even and $L>2$, every link lies in four plaquette terms
   +14\varepsilon\lambda^2+\varepsilon^2\lambda+2\varepsilon M\lambda\\
   +8M\lambda^2+M^2\lambda+\frac{17}{2}\lambda^3\Bigr).
 \end{multline}
+For every $d$, the model on the periodic hypercubic lattice of even side $L>2$ with the $2d$
+classes of line 401 in any order satisfies the hypotheses of the count with $\rho=4(d-1)$ and
+$q=2d$, and \texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_symmetricTrotter\_le\_hypercubic}
+in \texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubic.lean} states the bound
+displayed above for general $d$ with $d_U=1$ and $\mathcal N_{\mathrm{links}}=dL^d$,
+\begin{multline}
+  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}
+  \Bigl((d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda
+  +16(d-1)\beta^2\varepsilon\bigr)+2\varepsilon M\lambda+2(4d-1)\varepsilon\lambda^2
+  +\varepsilon^2\lambda\\
+  +4dM\lambda^2+M^2\lambda+(2d-1)\Bigl(\frac{4d-1}{3}+\frac12\Bigr)\lambda^3\Bigr):
+\end{multline}
+every coefficient of \texttt{secondordertrott} with $d_U=1$, plus $8(d-1)\beta\varepsilon\lambda$
+and $2\varepsilon M\lambda$, the two omitted triples. At $d=3$ the bracket is
+$64\beta\varepsilon^2+64\beta^2\varepsilon+16\beta\varepsilon\lambda+22\varepsilon\lambda^2
++\varepsilon^2\lambda+2\varepsilon M\lambda+12M\lambda^2+M^2\lambda+\frac{125}{6}\lambda^3$,
+and the printed bound of lines 621--624 is $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
+the same bracket without $16\beta\varepsilon\lambda+2\varepsilon M\lambda$, with
+$\varepsilon=2\lambda_E$, $\beta=\lambda_B$ and $\mathcal N_{\mathrm{links}}=3(L-1)L^2$.
+The source's $\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$ (line 587) counts the links of the
+lattice with open boundary conditions; on the periodic lattice, the one for which the counts of
+the appendix hold at every link and vertex, $\mathcal N_{\mathrm{links}}=dL^d$. With open
+boundary conditions the lattice has $L^d>\mathcal N_{\mathrm{links}}/d$ vertices and
+$d(d-1)(L-1)^2L^{d-2}<(d-1)\mathcal N_{\mathrm{links}}$ plaquette terms, and links near the
+boundary lie in fewer plaquettes and meet fewer bonds; the closed forms in terms of
+$\mathcal N_{\mathrm{links}}$ are those of the periodic lattice, and the open lattice is not
+formalized.
 The constants $16(d-1)^2$ and $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$ of the source are thus
 the counts of the triples of the two families that are not shown to vanish; the source's
 constants are correct, and the bound differs from the printed one only by the two omitted
@@ -457,9 +507,8 @@ keeps the uncorrected $\lambda_{GM}^2\frac54$, which is $\frac52$; the
 second-order line is consistent with \texttt{secondordertrott} and so carries
 the two omitted triples and the source's sharp constants.
 
-Open: the general-$d$ closed forms above are formalized as counts on any regular lattice with
-perfect-matching classes, and evaluated only at $d=2$ (the hypercubic lattice in $d>2$ is not
-constructed); and the coefficient algebra of the representation
+Open: the count of meeting terms (with $\mu=16d-22$) for $d>2$; the open-boundary lattice
+of line 587; and the coefficient algebra of the representation
 basis of a compact group, whose link entries do not commute.
 
 \end{document}
