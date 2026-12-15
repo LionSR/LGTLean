@@ -654,8 +654,15 @@ Stage 9:
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
   twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
   `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [ ] appendix B on the model (the charge relations of its hops, `V = Π_x u_x^{n_x}`); matter in
-  representations of dimension greater than one
+- [x] appendix B on the model (`Models/FiniteGroupFermion/PhaseCancellation.lean`):
+  `H_k = F_k + B_k`, the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)`
+  (and with `N_o`) of the hops (`LGT.FiniteGroupFermion.isChargedHopping`, from the shift of
+  `Σ_{v∈s} n_v` by any hop, `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`),
+  `V = Π_x u_x^{n_x}` diagonal on the configurations removing the twists (`isPhaseGauge`); for
+  `e^{iLθ} = e^{iLθ'} = 1` the phased steps act on every state of `N` fermions as
+  `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phased_gaugeMatter_mulVec_eq`)
+- [ ] matter in representations of dimension greater than one (in the complete step and in
+  appendix B); `IsLadder`, `IsPhased` and the hop lemmas moved to their layers
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`

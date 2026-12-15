@@ -65,6 +65,7 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Digital
+import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
