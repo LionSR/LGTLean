@@ -193,6 +193,8 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
+import LGTLean.States.BasisOfNormalTensors
+import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace
 import LGTLean.States.GaugeTensorBlockStructure

@@ -489,8 +489,17 @@ Stage 4, started:
   spectrally aperiodic gives normal (`LGT.MPS.isNormal_of_isSpectrallyAperiodic`), and
   `μ_χ = √r_χ` gives spectral radius one (local fixes: lengths `N ≥ 1`; the blocking `B(AB)^b`
   in place of the repeated `ABA`, `BAB`)
-- [ ] Propositions 2 and 9 for compact groups; the bridge from the uniqueness in `def:BNT` to
-  TNLean's eventual linear independence
+- [x] Propositions 2 and 9 for compact groups: complete reducibility of continuous
+  representations of a compact group by the Haar average (`States/CompactReducibility.lean`,
+  `Matrix.exists_isCompl_of_continuous`), with `lem:WigEckClassA` and the decomposition of
+  `prop:HBsturct` on `ℋ` stated for compact groups and continuous representations; the
+  finite-group statements are their corollaries for the discrete topology (scope restriction:
+  continuous representations, `kmzc17_gauge_tensor_blocks.tex`)
+- [x] the bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
+  (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
+  `isLeftCanonicalBNTPresentation_iff`)
+- [ ] the unitary, topology-free version of the compact statements (orthogonal complements);
+  reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
