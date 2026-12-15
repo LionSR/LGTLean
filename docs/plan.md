@@ -947,7 +947,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`States/PEPS/GaugeNecessityVertex.lean`), with the far region containing no link at the
   transformed end (the source's reduction to this case is false;
   `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`)
-- [ ] `thm:1` and `thm:2` when the far region contains links at the transformed end
+- [x] `thm:1` and `thm:2` when the far region contains links at the transformed end: false. A
+  nonzero gauge-invariant state of the Klein four-group on two vertices joined by two links, with
+  injective link tensors and invertible neighbourhoods whose far region contains the second link
+  at the transformed end, violates the conclusions of `thm:1` and `eq:13`
+  (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`, `not_forall_exists_gaugeAction`,
+  `Examples/PEPS/FarRegionCounterexample.lean`); the far-region hypotheses of
+  `GaugeNecessityVertex.lean` are corrections of the source (false source, resolved)
 - [ ] the identification of the link space with `L²(SU(2))` (Peter–Weyl)
 
 Notes for whoever continues:

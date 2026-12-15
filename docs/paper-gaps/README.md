@@ -57,15 +57,18 @@ Notes:
   carries `R_g^†` on the outgoing legs; on kets it is `R_g`, as the outgoing
   legs are contracted with bras. With `R_g^†` on kets the map is not a
   homomorphism for a nonabelian group.
-- `bgmpzc24_invertible_neighbourhoods.tex` (scope restriction, open): Theorems
+- `bgmpzc24_invertible_neighbourhoods.tex` (false source, resolved): Theorems
   `thm:1` and `thm:2` of arXiv:2410.18947 (necessity of `eqB` and `eq:13`) are
-  formalized for left and right injective link tensors, which the proof and
-  the caption at lines 945–950 assume, with the far region of each link
-  containing no link at the transformed end, and for a nonzero state, which
-  the source does not assume. The source's "without loss of generality"
-  (lines 872–876) removes links from an injective region; the note gives a
-  counterexample showing this need not keep it injective. `lem:union-injective`
-  is proved for nonempty virtual alphabets, which a nonzero state has.
+  false when the far region of a link contains another link at the
+  transformed end: a nonzero gauge-invariant state of the Klein four-group on
+  two vertices joined by two links, with injective link tensors, violates both
+  conclusions (`Examples/PEPS/FarRegionCounterexample.lean`). The source's
+  "without loss of generality" (lines 872–876) removes such links from an
+  injective region, which need not keep it injective. The corrected statements
+  assume left and right injective link tensors (as the proof and the caption
+  at lines 945–950 do), far regions with no link at the transformed end, and a
+  nonzero state, which the source does not assume. `lem:union-injective` is
+  proved for nonempty virtual alphabets, which a nonzero state has.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312,
   lines 1749–1834) is formalized as the exact identity
