@@ -55,10 +55,11 @@ The theorems in the namespace `LGT.MPS.IsLeftCanonicalBNTExpansion` take the gen
 into the presentation with weights `μ_{j,q} e^{iφ_{j,q}}`. The virtual matrix of `A` is then
 `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`, a projective representation similar to the unitary
 `⊕_j ⊕_q X_j`; it is unitary when the `V_{j,q}` are, which is not shown here from canonical form
-II of the copies. In both, the basis tensors are left-canonical, `Σ_i (B_j^i)† B_j^i = 1`: the
-trace preservation of canonical form II in which `eq:BsBlockStructure` takes them; the positive
-fixed point of canonical form II is not used. The weights are nonzero and there is a basis
-tensor, the library's conventions. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
+II of the copies (see `LGTLean/States/BNTExpansionUnitary.lean`). In both, the basis
+tensors are left-canonical, `Σ_i (B_j^i)† B_j^i = 1`: the trace preservation of canonical
+form II in which `eq:BsBlockStructure` takes them; the positive fixed point of canonical
+form II is not used. The weights are nonzero and there is a basis tensor, the library's
+conventions. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
 The hypotheses are otherwise weaker than the source's: the invariance is required with `𝓡` on
 the first site and `𝓛` on the second only; the representation property and unitarity are used

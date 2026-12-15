@@ -148,6 +148,7 @@ import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SU2Normalization
 import LGTLean.Realization.SU2PeterWeyl
 import LGTLean.Realization.SU2PeterWeylDense
+import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
@@ -213,6 +214,7 @@ import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion
+import LGTLean.States.BNTExpansionUnitary
 import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace

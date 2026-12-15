@@ -508,7 +508,11 @@ Stage 4, started:
   (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
   `exists_reduction`, `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
   Theorems 1 and 2 and Propositions 4 (items 1–3) and 8 restated for `eq:BNTexpansion` in their
-  canonical-form files; open: unitarity of the whole `X = ⊕ V⁻¹X_jV` in the gauged Theorem 2
+  canonical-form files; canonical form II of the copies makes every `V_{j,q}` a positive
+  multiple of a unitary, so the gauges can be chosen unitary, and makes `X = ⊕ V⁻¹X_jV` unitary
+  in the gauged Lemma `thm:InvFieldTensor` and Theorem 2 (`States/BNTExpansionUnitary.lean`,
+  `IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant`,
+  `exists_unitary_gauge_phase`); without it `X` need not be unitary
 - [x] `States/GaussLaw.lean`: a gauge transformation at one matter site fixes every coefficient
   `tr(P B A B Q)` of a matter–gauge state when the tensors carry it into cancelling virtual
   actions (Definition 4 of arXiv:1708.00362), and the virtual Gauss law gives the lattice Gauss
@@ -997,6 +1001,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `L²`) (`LGT.SU2Irreps.coeffFun_mul`, `dense_coeffSpan`, `range_linkFunction`,
   `denseRange_linkL2`, `orthogonal_range_linkL2`, `Realization/SU2PeterWeylDense.lean`;
   arXiv:1409.3085v2 `Fourier`, arXiv:1511.08426 `FTrans`)
+- [x] `L²(SU(2))` as the link space (`Realization/SU2RegularRep.lean`): the Haar measure is the
+  only left invariant probability measure, hence right and inversion invariant; the normalized
+  matrix coefficients `√(2j + 1) D^j_{ab}` form a Hilbert basis (`peterWeylBasis`), the image
+  of the states `|j a b⟩`; the left and right regular representations act by linear isometry
+  equivalences and `linkL2` intertwines them with the left and right translations of the link
+  (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
+  arXiv:1511.08426 `FTrans`)
 
 Notes for whoever continues:
 
