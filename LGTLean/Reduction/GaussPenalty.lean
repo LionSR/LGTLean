@@ -30,8 +30,8 @@ law by `±1` at two vertices, so `c = 2`. Then:
   gauge-invariant component vanishes: the second-order term keeps only pairs of hops that
   restore the Gauss law, the plaquettes and the hops followed by their inverses.
 
-That this term governs the low-energy dynamics is the perturbative statement of the source and
-is not formalized.
+That this term governs the low-energy spectrum, up to `O(‖V‖³ / λ²)`, is proved on a
+finite-dimensional space in `LGT.GaussPenaltyBound`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760) and the figure
 `fig:Generation-of-plaquette` (lines 1815–1834); the review gives no formula for the second-order
