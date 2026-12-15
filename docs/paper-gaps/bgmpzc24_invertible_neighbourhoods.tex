@@ -1,0 +1,100 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Necessity of the Link Conditions for Gauge-Invariant PEPS:\\
+Invertible Neighbourhoods and the Nonzero State}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+\emph{Internal Structure of Gauge-Invariant Projected Entangled Pair States},
+arXiv:2410.18947, source file \texttt{main.tex}.
+A link $e$ has \emph{invertible neighbourhoods} (\texttt{def:inj-nbhd},
+lines 836--852) if there are disjoint subgraphs $\Lambda^{\mathrm o}$,
+$\Lambda^{\mathrm t}$ of the barycentric graph without $e$, containing
+$\mathrm o(e)$ and $\mathrm t(e)$, whose blocked tensors are injective.
+Theorem \texttt{thm:1} (lines 853--870) states that for a gauge-invariant
+PEPS and a link with invertible neighbourhoods there are representations
+$V_{e^{\mathrm t}}$, $V_{e^{\mathrm o}}$ with
+\begin{equation}
+  L_e(g)\,B_e = V_{e^{\mathrm t}}(g)^{-1} B_e,\qquad
+  R_e(g)\,B_e = B_e\, V_{e^{\mathrm o}}(g)
+\end{equation}
+on the respective virtual legs. The proof (lines 871--938) assumes ``without
+loss of generality'' (lines 872--876) that $\Lambda^{\mathrm t}$ and
+$\Lambda^{\mathrm o}$ are full, connected, and contain every vertex of the
+barycentric graph other than $e$ adjacent to $\mathrm t(e)$, respectively
+$\mathrm o(e)$, and then applies the Fundamental Lemma
+\texttt{lem:fundamental} (lines 532--632).
+
+\section{Deviation}
+
+\paragraph{The ``without loss of generality''.}
+The gauge transformation at $\mathrm t(e)$ acts on every link at $\mathrm t(e)$,
+so the proof needs all of them other than $e$ inside $\Lambda^{\mathrm t}$.
+Adding a link to an injective region keeps it injective when the link tensor
+is left or right injective (\texttt{def:lri}, lines 201--229, and
+\texttt{lem:injective}, lines 245--269), which \texttt{thm:1} does not assume.
+If such a link already lies in $\Lambda^{\mathrm o}$ it must be moved, and
+nothing in the paper gives injectivity of the smaller region (the caption at
+lines 945--950 asserts it). The formalization requires instead, at the end
+where the transformation acts, that the region contains every other link at
+that end. The region at the other end is arbitrary; neither region is
+required to be connected.
+
+\paragraph{The nonzero state.}
+The source never assumes $\lvert\Psi\rangle\neq0$. The spanning step of the
+Fundamental Lemma needs a nonzero contraction of the rest of the network; if
+the state vanishes, every invariance hypothesis holds trivially and nothing
+constrains the link tensor. The formal statements assume the state is nonzero.
+
+\paragraph{Uniqueness and the representation property.}
+The matrices $V(g)$ are unique, and hence form a representation, only when
+the link tensor is injective on the relevant leg: right injective for $L_e$ at
+the target and left injective for $R_e$ at the source, in the notation of
+\texttt{def:lri}. The statement of \texttt{thm:1} omits this hypothesis; the
+proof uses it (\texttt{lem:fundamental}, part (a)). Line 584 says
+``left-injective'' where lines 612 and 625 use right-injective.
+
+\section{Formal status}
+
+In \texttt{LGTLean/States/PEPS/GaugeNecessity.lean}, with \texttt{Rk} the
+paper's $L_e$ and \texttt{Lk} its $R_e$:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.exists\_linkEntry\_of\_gpeps\_eq} is the Fundamental
+    Lemma in the form used by \texttt{thm:1}: a change of the tensors on one
+    injective region and one link that leaves a nonzero state unchanged acts
+    on the link through one matrix on its virtual leg at that region.
+  \item \texttt{LGT.PEPS.exists\_mul\_linkTensor\_of\_gaugeOp\_eq} and
+    \texttt{LGT.PEPS.exists\_linkTensor\_mul\_of\_gaugeOp\_eq} give, for each
+    $g$, a matrix $W$ with $L_e(g)B_e = W B_e$, respectively
+    $R_e(g)B_e = B_e W$, under disjoint injective regions at the two ends, the
+    region at the transformed end containing the other links there, and a
+    nonzero state invariant under the transformation at that one vertex.
+  \item \texttt{LGT.PEPS.exists\_rep\_mul\_linkTensor\_of\_gaugeOp\_eq} and
+    \texttt{LGT.PEPS.exists\_rep\_linkTensor\_mul\_of\_gaugeOp\_eq} add leg
+    injectivity of $B_e$ and conclude with a representation $\rho$:
+    $L_e(g)B_e = \rho(g)^{-1}B_e$ and $R_e(g)B_e = B_e\rho(g)$.
+\end{itemize}
+Regions are full subgraphs of the barycentric graph, and the virtual and
+physical alphabets are finite (\texttt{zb15\_finite\_alphabets.tex}).
+
+Not formalized: \texttt{thm:1} under \texttt{def:inj-nbhd} alone with left and
+right injective link tensors (adding links to an injective region,
+\texttt{lem:injective}); and Theorem \texttt{thm:2} (lines 955--997), the vertex
+relation \texttt{eq:13}, which needs the injectivity of unions of injective
+regions (\texttt{lem:union-injective}, cited without proof) and left and right
+injective link tensors.
+
+\end{document}
