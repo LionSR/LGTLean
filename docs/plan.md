@@ -670,8 +670,16 @@ Stage 9:
   `V = Π_x u_x^{n_x}` diagonal on the configurations removing the twists (`isPhaseGauge`); for
   `e^{iLθ} = e^{iLθ'} = 1` the phased steps act on every state of `N` fermions as
   `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phased_gaugeMatter_mulVec_eq`)
-- [ ] matter in representations of dimension greater than one (in the complete step and in
-  appendix B); `IsLadder`, `IsPhased` and the hop lemmas moved to their layers
+- [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
+  in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
+  occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
+  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
+  unconditional on the even `L × L` torus
+  (`LGT.FiniteGroupFermion.Colour.tendsto_digitalStep_pow_mul_attachKet`); for unitary `D` the
+  parts are Hermitian and the `t²/(2n)` bound holds
+  (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
+  `Models/FiniteGroupFermion/Colour.lean`, `ColourPhaseCancellation.lean`)
+- [ ] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers
 - [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`

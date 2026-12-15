@@ -56,6 +56,7 @@ import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
+import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StringEnergy
@@ -65,6 +66,8 @@ import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
+import LGTLean.Models.FiniteGroupFermion.Colour
+import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FluxMatter.Defs
@@ -118,6 +121,7 @@ import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionFock
+import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
