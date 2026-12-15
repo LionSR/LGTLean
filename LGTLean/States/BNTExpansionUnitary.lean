@@ -42,7 +42,12 @@ So, with the source's hypotheses, `X` is unitary as `thm:InvFieldTensor` (line 1
 The positive diagonal fixed point of canonical form II is not used. Without the trace preservation
 of the copies the conclusion fails: for one block and one copy, `A = V⁻¹ B V` with `B` normal and
 left-canonical and `V` not proportional to a unitary is in canonical form but not in canonical
-form II, and its virtual action `V⁻¹ X_1 V` is not unitary as soon as `X_1` is not scalar.
+form II, and its virtual action `V⁻¹ X_1 V` need not be unitary when `X_1` is not scalar.
+`LGT.MPS.NonUnitaryGauge.not_forall_exists_unitary_of_gauge_invariant` and
+`LGT.MPS.NonUnitaryGauge.not_forall_exists_unitary_of_pair_invariant`
+(`LGTLean/Examples/MPS/NonUnitaryGauge.lean`) refute the two theorems below without `hA`, with
+`B = ½ (1, σˣ, σᶻ, σᶻσˣ)`, `V = diag(1, 2)` and `X_1 = σˣ`: no virtual action of the copy is
+unitary.
 
 `copyDiagonal_mem_unitaryGroup` mentions no gauge theory; it belongs in TNLean with
 `LGT.MPS.copyDiagonal`. `eq_smul_one_of_sum_conjTranspose_mul_mul_eq` belongs in QICLean, next to

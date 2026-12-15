@@ -96,7 +96,22 @@ and \texttt{exists\_unitary\_gauge\_phase} in
 \texttt{LGTLean/States/BNTExpansionUnitary.lean}). Without canonical form II
 of the copies, $X(g)$ need not be unitary: one block and one copy
 $B_{1,1}=V^{-1}B_1V$ with $V$ not proportional to a unitary give
-$X=V^{-1}X_1V$, not unitary when $X_1$ is not scalar. The source's theorem has
+$X=V^{-1}X_1V$, which need not be unitary when $X_1$ is not scalar. An explicit
+instance has physical dimension $4$, bond dimension $2$ and the group
+$\mathbb Z_2$: $B_1=\tfrac12(\mathbb 1,\sigma^x,\sigma^z,\sigma^z\sigma^x)$,
+normal and left-canonical, $V=\operatorname{diag}(1,2)$, $\mathcal R$
+exchanging the letters $0\leftrightarrow1$ and $2\leftrightarrow3$, so that
+$\mathcal R\cdot B_1=B_1\sigma^x$ and $\mathcal L\cdot B_1=\sigma^xB_1$ for
+a signed permutation $\mathcal L$. The matrix product vectors of $B_{1,1}$
+have the local symmetry, $\sum_iB_{1,1}^{i\dagger}B_{1,1}^i
+=\operatorname{diag}(5/8,5/2)\neq\mathbb 1$, and since $B_{1,1}^0=\tfrac12\mathbb 1$
+every $X'$ with $\mathcal R\cdot B_{1,1}=B_{1,1}X'$ is
+$X=V^{-1}\sigma^xV$, with $\operatorname{tr}X^\dagger X=17/4\neq2$, so no such
+$X'$ is unitary
+(\texttt{LGT.MPS.NonUnitaryGauge.not\_forall\_exists\_unitary\_of\_gauge\_invariant}
+and
+\texttt{LGT.MPS.NonUnitaryGauge.not\_forall\_exists\_unitary\_of\_pair\_invariant}
+in \texttt{LGTLean/Examples/MPS/NonUnitaryGauge.lean}). The source's theorem has
 all $V_{j,q}=\mathbb 1$; the gauged statements go beyond it.
 
 The other hypotheses are weaker than the source's: invariance is required
@@ -233,5 +248,13 @@ The reduction, in \texttt{LGTLean/States/BNTExpansion.lean}:
 \texttt{LGT.MPS.IsBNTExpansion.exists\_leftCanonical},
 \texttt{LGT.MPS.IsBNTExpansion.exists\_presentation\_mpv\_eq} and
 \texttt{LGT.MPS.isLeftCanonicalBNTExpansion\_copyTensor}.
+
+The counterexample without canonical form II of the copies, in
+\texttt{LGTLean/Examples/MPS/NonUnitaryGauge.lean}:
+\texttt{LGT.MPS.NonUnitaryGauge.isLeftCanonicalBNTExpansion},
+\texttt{LGT.MPS.NonUnitaryGauge.C\_not\_isLeftCanonical},
+\texttt{LGT.MPS.NonUnitaryGauge.not\_mem\_unitaryGroup\_of\_transform},
+\texttt{LGT.MPS.NonUnitaryGauge.not\_forall\_exists\_unitary\_of\_pair\_invariant} and
+\texttt{LGT.MPS.NonUnitaryGauge.not\_forall\_exists\_unitary\_of\_gauge\_invariant}.
 
 \end{document}
