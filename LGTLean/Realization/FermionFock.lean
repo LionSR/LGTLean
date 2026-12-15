@@ -8,6 +8,7 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.CliffordAlgebra.Conjugation
 import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # A site of fermions with `N` colours
@@ -144,6 +145,144 @@ theorem commute_parity_number (a : n) : Commute parity (number a) := by
   change parity * (cdag a * c a) = cdag a * c a * parity
   rw [← mul_assoc, parity_anticomm_cdag, neg_mul, mul_assoc, parity_anticomm_c, mul_neg, neg_neg,
     mul_assoc]
+
+/-! ### Majorana operators and the exchange of creation and annihilation -/
+
+omit [DecidableEq n] in
+/-- `c_a c_a = 0`. -/
+theorem c_mul_self (a : n) : c a * c a = 0 :=
+  LinearMap.ext fun x ↦ contractLeft_contractLeft (Q := 0) (coord a) x
+
+/-- `c†_a c†_a = 0`. -/
+theorem cdag_mul_self (a : n) : cdag a * cdag a = 0 :=
+  LinearMap.ext fun x ↦ by
+    simp [cdag_apply, ← mul_assoc]
+
+/-- `c_a c†_a + c†_a c_a = 1`. -/
+theorem c_cdag_self (a : n) : c a * cdag a + cdag a * c a = 1 := by
+  simpa using c_cdag a a
+
+/-- For distinct colours `{c_b, c†_a} = 0`. -/
+theorem c_cdag_of_ne {a b : n} (h : b ≠ a) : c b * cdag a + cdag a * c b = 0 := by
+  simpa [h] using c_cdag b a
+
+/-- The number operator is a projection: `n_a n_a = n_a`. -/
+theorem number_mul_self (a : n) : number a * number a = number a := by
+  have h : cdag a * (c a * cdag a) * c a = cdag a * c a - cdag a * cdag a * (c a * c a) := by
+    rw [← sub_eq_iff_eq_add.mpr (c_cdag_self a).symm]
+    noncomm_ring
+  rw [number, show cdag a * c a * (cdag a * c a) = cdag a * (c a * cdag a) * c a by noncomm_ring,
+    h, c_mul_self, mul_zero, sub_zero]
+
+/-- **The Majorana operator** `γ_a = c_a + c†_a` of the colour `a`. -/
+def majorana (a : n) : Module.End ℂ (Fock n) :=
+  c a + cdag a
+
+/-- `γ_a² = 1`. -/
+theorem majorana_mul_self (a : n) : majorana a * majorana a = 1 := by
+  rw [show majorana a * majorana a =
+      c a * c a + (c a * cdag a + cdag a * c a) + cdag a * cdag a by
+    rw [majorana]; noncomm_ring, c_mul_self, cdag_mul_self, c_cdag_self, zero_add, add_zero]
+
+/-- **Conjugation by `γ_a` exchanges `c_a` and `c†_a`**: `γ_a c_a γ_a = c†_a`. -/
+theorem majorana_mul_c_mul_majorana (a : n) : majorana a * c a * majorana a = cdag a := by
+  have h : majorana a * c a * majorana a =
+      cdag a * (c a * cdag a + cdag a * c a) + c a * c a * (c a + cdag a) +
+        cdag a * (c a * c a) - cdag a * cdag a * c a := by
+    rw [majorana]; noncomm_ring
+  rw [h, c_cdag_self, c_mul_self, cdag_mul_self]
+  simp
+
+/-- `γ_a c†_a γ_a = c_a`. -/
+theorem majorana_mul_cdag_mul_majorana (a : n) : majorana a * cdag a * majorana a = c a := by
+  have h : majorana a * cdag a * majorana a =
+      c a * (cdag a * c a + c a * cdag a) - c a * c a * cdag a + c a * (cdag a * cdag a) +
+        cdag a * cdag a * (c a + cdag a) := by
+    rw [majorana]; noncomm_ring
+  rw [h, add_comm (cdag a * c a), c_cdag_self, c_mul_self, cdag_mul_self]
+  simp
+
+/-- For distinct colours `γ_a` anticommutes with `c_b`. -/
+theorem majorana_anticomm_c {a b : n} (h : a ≠ b) : majorana a * c b = -(c b * majorana a) := by
+  have h1 := c_c a b
+  have h2 := c_cdag_of_ne h.symm
+  rw [majorana, eq_neg_iff_add_eq_zero, add_mul, mul_add, add_add_add_comm, h1, zero_add,
+    add_comm, h2]
+
+/-- For distinct colours `γ_a` anticommutes with `c†_b`. -/
+theorem majorana_anticomm_cdag {a b : n} (h : a ≠ b) :
+    majorana a * cdag b = -(cdag b * majorana a) := by
+  have h1 := c_cdag_of_ne h
+  have h2 := cdag_cdag a b
+  rw [majorana, eq_neg_iff_add_eq_zero, add_mul, mul_add, add_add_add_comm, h1, h2, add_zero]
+
+/-- **Conjugation by `γ_a` maps `n_a` to `1 - n_a`**. -/
+theorem majorana_mul_number_mul_majorana (a : n) :
+    majorana a * number a * majorana a = 1 - number a := by
+  have h : majorana a * number a * majorana a =
+      (majorana a * cdag a * majorana a) * (majorana a * c a * majorana a) := by
+    rw [number, show majorana a * cdag a * majorana a * (majorana a * c a * majorana a) =
+      majorana a * cdag a * (majorana a * majorana a) * c a * majorana a by noncomm_ring,
+      majorana_mul_self]
+    noncomm_ring
+  rw [h, majorana_mul_c_mul_majorana, majorana_mul_cdag_mul_majorana, number,
+    ← c_cdag_self a, add_sub_cancel_right]
+
+/-- For distinct colours `γ_a` commutes with `n_b`. -/
+theorem commute_majorana_number {a b : n} (h : a ≠ b) : Commute (majorana a) (number b) := by
+  change majorana a * (cdag b * c b) = cdag b * c b * majorana a
+  rw [← mul_assoc, majorana_anticomm_cdag h, neg_mul, mul_assoc, majorana_anticomm_c h, mul_neg,
+    neg_neg, mul_assoc]
+
+/-- The parity `1 - 2 n_a` of the colour `a`. -/
+def colourParity (a : n) : Module.End ℂ (Fock n) :=
+  1 - (2 : ℂ) • number a
+
+theorem colourParity_mul_self (a : n) : colourParity a * colourParity a = 1 := by
+  simp only [colourParity, sub_mul, mul_sub, one_mul, mul_one, smul_mul_smul_comm,
+    number_mul_self]
+  module
+
+/-- `1 - 2 n_a` anticommutes with `c_a`. -/
+theorem colourParity_anticomm_c (a : n) : colourParity a * c a = -(c a * colourParity a) := by
+  have h1 : number a * c a = 0 := by rw [number, mul_assoc, c_mul_self, mul_zero]
+  have h2 : c a * number a = c a := by
+    rw [number, ← mul_assoc, eq_sub_of_add_eq (c_cdag_self a), sub_mul, one_mul,
+      mul_assoc, c_mul_self, mul_zero, sub_zero]
+  rw [colourParity, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, h1, h2, one_mul, mul_one,
+    smul_zero, sub_zero]
+  module
+
+/-- `1 - 2 n_a` anticommutes with `c†_a`. -/
+theorem colourParity_anticomm_cdag (a : n) :
+    colourParity a * cdag a = -(cdag a * colourParity a) := by
+  have h1 : number a * cdag a = cdag a := by
+    rw [number, mul_assoc, eq_sub_of_add_eq (c_cdag_self a), mul_sub, mul_one, ← mul_assoc,
+      cdag_mul_self, zero_mul, sub_zero]
+  have h2 : cdag a * number a = 0 := by rw [number, ← mul_assoc, cdag_mul_self, zero_mul]
+  rw [colourParity, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, h1, h2, one_mul, mul_one,
+    smul_zero, sub_zero]
+  module
+
+/-- For distinct colours `n_a` commutes with `c_b`. -/
+theorem commute_number_c {a b : n} (h : a ≠ b) : Commute (number a) (c b) := by
+  have h1 : c a * c b = -(c b * c a) := eq_neg_of_add_eq_zero_left (c_c a b)
+  have h2 : cdag a * c b = -(c b * cdag a) := eq_neg_of_add_eq_zero_left
+    ((add_comm _ _).trans (c_cdag_of_ne h.symm))
+  change cdag a * c a * c b = c b * (cdag a * c a)
+  rw [mul_assoc, h1, mul_neg, ← mul_assoc, h2, neg_mul, neg_neg, mul_assoc]
+
+/-- For distinct colours `n_a` commutes with `c†_b`. -/
+theorem commute_number_cdag {a b : n} (h : a ≠ b) : Commute (number a) (cdag b) := by
+  have h1 : c a * cdag b = -(cdag b * c a) := eq_neg_of_add_eq_zero_left (c_cdag_of_ne h)
+  have h2 : cdag a * cdag b = -(cdag b * cdag a) := eq_neg_of_add_eq_zero_left (cdag_cdag a b)
+  change cdag a * c a * cdag b = cdag b * (cdag a * c a)
+  rw [mul_assoc, h1, mul_neg, ← mul_assoc, h2, neg_mul, neg_neg, mul_assoc]
+
+/-- For distinct colours `1 - 2 n_a` commutes with `γ_b`. -/
+theorem commute_colourParity_majorana {a b : n} (h : a ≠ b) :
+    Commute (colourParity a) (majorana b) :=
+  ((Commute.one_left _).sub_left (((commute_majorana_number h.symm).symm).smul_left _))
 
 end DecidableEq
 

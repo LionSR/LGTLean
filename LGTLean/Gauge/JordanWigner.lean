@@ -42,13 +42,16 @@ anticommutation relations).
 * `LGT.Matter.IsJWString`, `LGT.Matter.IsCAR` — a string element; the on-site canonical
   anticommutation relations.
 * `LGT.GaugeSystem.jwString`, `LGT.GaugeSystem.jwAnnihilation`, `LGT.GaugeSystem.jwCreation`.
-* `LGT.GaugeSystem.fermionHopping` — `ψ†_x W(p) ψ_y` for a path from `x` to `y`.
+* `LGT.GaugeSystem.fermionHopping` — `ψ†_x W(p) ψ_y` for a path from `x` to `y`;
+  `LGT.GaugeSystem.diracHopping` — `ψ†_x Γ W(p) ψ_y` with a matrix `Γ` on the multiplet index.
 
 ## Main results
 
 * `LGT.GaugeSystem.jwAnnihilation_jwCreation`, `LGT.GaugeSystem.jwAnnihilation_anticomm`,
   `LGT.GaugeSystem.jwCreation_anticomm` — the canonical anticommutation relations.
-* `LGT.GaugeSystem.conj_gauge_fermionHopping` — fermionic hopping terms are gauge invariant.
+* `LGT.GaugeSystem.conj_gauge_fermionHopping` — fermionic hopping terms are gauge invariant;
+  `LGT.GaugeSystem.conj_gauge_diracHopping` — so are those with a matrix `Γ` commuting with the
+  representation.
 * `LGT.GaugeSystem.isPhased_jwStringOn_matterEmb` — a product of on-site elements multiplies an
   operator of one of its vertices by the phase of that vertex; with
   `LGT.GaugeSystem.jwStringOn_mul_jwStringOn` and `LGT.GaugeSystem.jwStringOn_one`, the products
@@ -195,6 +198,17 @@ it is `ψ†_x U ψ_y`, and for a straight path of the chain the string operator
 `ψ†_n U_n ⋯ U_{n+l-1} ψ_{n+l}` (arXiv:1505.04441, line 80). -/
 def fermionHopping {x y : V} (p : Λ.Path x y) : 𝒜 :=
   S.jwCreation τ x ⬝ᵥ (S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
+
+/-- The fermionic hopping term `ψ†_x Γ W(p) ψ_y = Σ_{abc} ψ†_{x,a} Γ_{ab} W(p)_{bc} ψ_{y,c}` with
+a matrix of scalars `Γ` acting on the multiplet index, such as the Dirac matrices `α_k = σ_k` of
+the naive fermions of arXiv:1503.02312v2, lines 1960–1966. For `Γ = 1` it is
+`LGT.GaugeSystem.fermionHopping`. -/
+def diracHopping (Γ : Matrix n n 𝕜) {x y : V} (p : Λ.Path x y) : 𝒜 :=
+  (S.jwCreation τ x ᵥ* liftMatrix 𝒜 Γ) ⬝ᵥ (S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
+
+theorem diracHopping_one {x y : V} (p : Λ.Path x y) :
+    S.diracHopping τ 1 p = S.fermionHopping τ p := by
+  rw [diracHopping, map_one, vecMul_one, fermionHopping]
 
 theorem commute_jwString_matterEmb {x v : V} (h : x ≤ v) (a : AM v) :
     Commute (S.jwString τ x) (S.matterEmb v a) :=
@@ -476,6 +490,17 @@ theorem conj_gauge_fermionHopping (hτ : ∀ v, τ v ∈ (S.matter v).invariants
     conjAlgEquiv 𝕜 (S.gauge g) (S.fermionHopping τ p) = S.fermionHopping τ p :=
   S.conj_gauge_contract g p _ _ (S.conj_gauge_jwCreation hτ g x)
     (S.conj_gauge_jwAnnihilation hτ g y)
+
+/-- **Fermionic hopping terms with a matrix `Γ` on the multiplet index are gauge invariant**
+when `Γ` commutes with the representation, for every path: the factor `D(g_x)` of `ψ†_x` passes
+through `Γ`. For the scalar action of `U(1)` on two species every `Γ` qualifies, in particular the
+Dirac matrices `σ_k` of the naive hopping term of arXiv:1503.02312v2, lines 1960–1966. -/
+theorem conj_gauge_diracHopping (hτ : ∀ v, τ v ∈ (S.matter v).invariants)
+    {Γ : Matrix n n 𝕜} (hΓ : ∀ h, Commute Γ (D h)) (g : V → G) {x y : V} (p : Λ.Path x y) :
+    conjAlgEquiv 𝕜 (S.gauge g) (S.diracHopping τ Γ p) = S.diracHopping τ Γ p := by
+  refine S.conj_gauge_contract g p _ _ ?_ (S.conj_gauge_jwAnnihilation hτ g y)
+  rw [comp_vecMul_liftMatrix, S.conj_gauge_jwCreation hτ g x, vecMul_vecMul, vecMul_vecMul,
+    ← map_mul, ← map_mul, (hΓ (g x)).eq]
 
 end Gauge
 

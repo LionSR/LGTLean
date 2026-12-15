@@ -35,6 +35,8 @@ arXiv:1607.08121, line 404.
 
 * `LGT.Matter.map_mem_invariants`, `LGT.Matter.mem_twist_invariants`.
 * `LGT.Matter.dotProduct_ψdag_ψ_mem_invariants` — `Σ_a ψ†_a ψ_a` is gauge invariant.
+* `LGT.Matter.vecMul_liftMatrix_dotProduct_ψ_mem_invariants` — so is `Σ_{ab} ψ†_a Γ_{ab} ψ_b` for a
+  matrix `Γ` commuting with the representation.
 -/
 
 open Matrix
@@ -152,6 +154,20 @@ theorem dotProduct_ψdag_ψ_mem_invariants (m : Matter D A) : m.ψdag ⬝ᵥ m.�
     simp only [dotProduct, map_sum, map_mul, Function.comp_apply]
   rw [h1, m.charge_ψdag, m.charge_ψ, ← dotProduct_mulVec, mulVec_mulVec, ← map_mul, ← map_mul,
     mul_inv_cancel, map_one, map_one, one_mulVec]
+
+/-- **`Σ_{ab} ψ†_a Γ_{ab} ψ_b` is gauge invariant** at every matter site when the matrix `Γ`
+commutes with the representation, as the matrix `β = σ_z` of the mass term `M ψ† β ψ` of naive
+fermions does with the scalar action of `U(1)` (arXiv:1503.02312v2, lines 1960–1966). -/
+theorem vecMul_liftMatrix_dotProduct_ψ_mem_invariants (m : Matter D A) {Γ : Matrix n n 𝕜}
+    (hΓ : ∀ g, Commute Γ (D g)) : (m.ψdag ᵥ* liftMatrix A Γ) ⬝ᵥ m.ψ ∈ m.invariants := by
+  refine (mem_invariants_iff _).mpr fun g ↦ commute_of_conjAlgEquiv_apply_eq (𝕜 := 𝕜) ?_
+  have h1 : conjAlgEquiv 𝕜 (m.charge g) ((m.ψdag ᵥ* liftMatrix A Γ) ⬝ᵥ m.ψ) =
+      (conjAlgEquiv 𝕜 (m.charge g) ∘ (m.ψdag ᵥ* liftMatrix A Γ)) ⬝ᵥ
+        (conjAlgEquiv 𝕜 (m.charge g) ∘ m.ψ) := by
+    simp only [dotProduct, map_sum, map_mul, Function.comp_apply]
+  rw [h1, comp_vecMul_liftMatrix, m.charge_ψdag, m.charge_ψ, dotProduct_mulVec, vecMul_vecMul,
+    vecMul_vecMul, ← map_mul, ← map_mul, ← Matrix.mul_assoc, ← (hΓ g).eq, Matrix.mul_assoc,
+    ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
 
 end Matter
 
