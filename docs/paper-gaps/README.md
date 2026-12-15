@@ -27,6 +27,15 @@ Notes:
   Hamiltonian have the projector `P_0(x + e_i)` on the right of the link
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
+- `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
+  `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
+  physical state; its inverse removes it, and the Gauss law gives
+  `E(x) = Σ_{y≤x} Q(y)`, not `y < x`. Also the transformed Gauss law is `−Q`
+  (line 257) and the scalar phase is `θ(x+e_i) − θ(x)` (line 285).
+- `zc19_fermion_hardcore_representation.tex` (scope restriction, open): the
+  composition of the fermion removal of arXiv:1805.05347 with the matter
+  removal of arXiv:1905.00652 (lines 418–434) needs the representation of
+  `η = cψ` by spin operators after `c` is removed, which is not formalized.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

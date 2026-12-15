@@ -423,6 +423,25 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   along its closed path (`FluxMatter.wilsonLoop_tensorBasis`) and leaves `gaussCharge`
   unchanged; the matter elimination now covers the full Kogut–Susskind Hamiltonian with
   plaquettes
+- [x] `Reduction/ControlledPermutation.lean`: permutations of the product basis are unitary
+  (`LGT.tensorPairing_tensorPerm`); the general scheme of arXiv:1905.00652 (`Uxdef`, `Udef`,
+  `ucomm`, `Utrans`, `Qtrans`) as `LGT.controlledMatterPerm`, and the `1+1`-dimensional
+  gauge-field removal as `LGT.controlledLinkPerm`; the transformed Gauss law is `−Q`, not `0`
+- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 179–190),
+  **`LGT.Schwinger.gaugeRemoval_comp_embed`** (`Wtrans`), `conj_symm_gaugeRemoval_fluxOp`
+  (`𝒲†E𝒲 = E − Σ_{k≤e} Q_k`) and `conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux`; the printed
+  `𝒲` is the inverse of the one satisfying `Wtrans`, and `y < x` should be `y ≤ x` (local fix
+  `docs/paper-gaps/zc19_gauge_removal_direction.tex`)
+- [x] `Models/FluxMatter/MatterRemoval.lean`: the unitary `𝒰 = Π σ_x^{G}`,
+  **`LGT.FluxMatter.matterRemoval_comp_embedFlux`** (`Utrans`), `ztrans`, `GGG`, `n|ψ̃⟩ = 0` and
+  **`conj_matterRemoval_hamiltonian_comp_embedEmpty`** (the final Hamiltonian, lines 383–400)
+- [x] `Models/FluxMatter/SignedMatterRemoval.lean`: `U(1)` fermions, step B after step A (lines
+  418–434), with sign factors functions of the fluxes; the representation `η ↦ σ` of the output
+  of step A is open (`docs/paper-gaps/zc19_fermion_hardcore_representation.tex`)
+- [x] `Reduction/ScalarMatterRemoval.lean`: the unitary gauge for scalar matter (lines 264–292),
+  `LGT.ScalarMatter.unitaryGauge_mul_hop_mul_inv`
+- [ ] `SU(N)` through an auxiliary `U(1)` (1905.00652, lines 752–833): the `δ(0)` normalization is
+  not algebraic; it needs a group-averaging reformulation
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`

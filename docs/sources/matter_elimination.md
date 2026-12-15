@@ -98,7 +98,7 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
   - A survives irrep/flux truncation, since `PU` is preserved, and holds for finite G with central z.
   - B's U(N) step needs torus charges; for a finite group G_m is defined only modulo the torus order.
   - B's scalar case needs an infinite charge ladder (B:251).
-  - B's auxiliary U(1) step uses |φ=0⟩ and δ(0)^{N_L−N_V} (B:801-809). That is not in a finitely supported flux space and fails algebraically as written.
+  - B's auxiliary U(1) step uses |φ=0⟩ and δ(0)^{N_L−N_V} (B:801-809). That is not in a finitely supported flux space and fails algebraically as written. Confirmed non-algebraic; reported only.
 
 ## 5. Candidate theorems
 
@@ -113,19 +113,19 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
 7. A: local spin representation removing c (A:624-642). Computed; algebraic.
 8. A: W isometry and W†H'W=H (A:437-443). Loop-counting argument; matrix elements asserted; combinatorial.
 9. A: transformed plaquette constraint (A:409). Asserted.
-10. B: `Utrans` from `ucomm`, `udef0` and the Gauss law (B:219-232). Proved; algebraic.
-11. B: hard-core `ztrans`, n|ψ̃⟩=0, `spinintrans`, final H. Short proofs or asserted; algebraic.
+10. B: `Utrans` from `ucomm`, `udef0` and the Gauss law (B:219-232). Proved; algebraic. Formalized generically (`LGT.controlledMatterPerm_apply_of_gaussLaw`) and for hard-core matter (`LGT.FluxMatter.matterRemoval_comp_embedFlux`).
+11. B: hard-core `ztrans`, n|ψ̃⟩=0, `spinintrans`, final H. Short proofs or asserted; algebraic. Formalized (ztrans, GGG, n|ψ̃⟩=0, the final Hamiltonian).
 12. B: `HMM`. One-line telescoping.
 13. B: `Gmdef`, `Gm`, `UGab`. Proved; algebraic.
 14. B: U(N) transformed hopping and final H (B:652-677). Asserted ("eventually one obtains").
 15. B: SU(odd) G_N, G_μ. Derived; the transformation itself is asserted (B:745).
 16. B: SU(N)→U(N) isometry. Heuristic; not algebraic.
-17. B: 𝒲 in 1+1d, 𝒲E𝒲†=E−Σ_{y<x}Q(y) (B:185-190). Asserted.
+17. B: 𝒲 in 1+1d, 𝒲E𝒲†=E−Σ_{y<x}Q(y) (B:185-190). Asserted. Formalized (`LGT.Schwinger.gaugeRemoval`); the direction is inverted and the range should be y≤x, see `zc19_gauge_removal_direction.tex`.
 
 ## 6. Imprecisions
 
 - **B projector placement** [not in paper]: by `UGab`, U(x,i) lowers G(x+e_i), so U·P_0(x+e_i)=P_{−1}(x+e_i)·U. `Hspinphys`, `spinintrans` and the final Hamiltonians (B:336, 386, 399, 631, 673) therefore vanish on, or leave, the constrained space as printed. The consistent form is P_1(x)P_0(x+e_i)·σ_+Uσ_−, both projectors on the left. With that, I verified 𝒰T𝒰†=P_1P_0U⊗|↓⟩⟨↓|⊗|↓⟩⟨↓|.
-- **B:257:** 𝒰(D−Q)𝒰†=−Q by `Qtrans`, not 0. The transformed law is Q|ψ̃⟩=0, not "0=0".
+- **B:257:** 𝒰(D−Q)𝒰†=−Q by `Qtrans`, not 0. The transformed law is Q|ψ̃⟩=0, not "0=0". Confirmed; local fix recorded.
 - **B typos:** B:627 "=1" should be 0; B:528 R_a(x+e_i,i) should be R_a(x−e_i,i); B:285 θ(x+e_i)−θ(x+e_i); B:706 "m=1,...,m"; B:826 garbled; B:635 G(x) undefined (presumably Σ_mG_m); index i reused (B:655).
 - **B:189:** y<x against the Gauss law's y≤x; boundary convention unstated.
 - **B, SU(odd):** N silently becomes the odd rank. Λ' is not `trTT`-normalized. A's `Gauss3` constraint is not mentioned. G_N is ℤ₂-valued, so `UGab` holds only within the constrained space [not in paper].

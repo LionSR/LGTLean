@@ -115,6 +115,8 @@ import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.MatterElimination
+import LGTLean.Models.FluxMatter.MatterRemoval
+import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
@@ -151,6 +153,7 @@ import LGTLean.Models.Schwinger.DiracSea
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.GaugeFixed
+import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
@@ -199,6 +202,7 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
+import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
@@ -260,6 +264,7 @@ import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.GaussProjector
