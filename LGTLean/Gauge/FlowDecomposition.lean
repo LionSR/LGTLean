@@ -34,7 +34,6 @@ this; the flow decomposition proving it is the classical one of network flows an
 
 ## Main definitions
 
-* `LGT.Lattice.divergence` — the flux leaving a vertex minus the flux entering it.
 * `LGT.Lattice.Path.FollowsFlux` — a path following each of its links once, in the direction of
   the flux on it.
 
@@ -59,55 +58,11 @@ section Divergence
 
 variable [DecidableEq V] [Fintype E]
 
-/-- The divergence of an integer flux at a vertex: the flux leaving it minus the flux entering
-it. In the flux basis it is the electric part of the Gauss law, `div_n L` of arXiv:1503.02312v2,
-lines 749–752. -/
-def divergence (l : E → ℤ) (v : V) : ℤ :=
-  (∑ e, if Λ.src e = v then l e else 0) - ∑ e, if Λ.dst e = v then l e else 0
-
 variable {Λ}
 
 theorem isDivergenceFree_iff_divergence_eq_zero {l : E → ℤ} :
     Λ.IsDivergenceFree l ↔ ∀ v, Λ.divergence l v = 0 :=
   Iff.rfl
-
-theorem sum_ite_add (P : E → Prop) [DecidablePred P] (l k : E → ℤ) :
-    (∑ e, if P e then (l + k) e else 0) =
-      (∑ e, if P e then l e else 0) + ∑ e, if P e then k e else 0 := by
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun e _ ↦ by split_ifs <;> simp
-
-theorem sum_ite_sub (P : E → Prop) [DecidablePred P] (l k : E → ℤ) :
-    (∑ e, if P e then (l - k) e else 0) =
-      (∑ e, if P e then l e else 0) - ∑ e, if P e then k e else 0 := by
-  rw [← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun e _ ↦ by split_ifs <;> simp
-
-/-- The divergence is additive. -/
-theorem divergence_add (l k : E → ℤ) (v : V) :
-    Λ.divergence (l + k) v = Λ.divergence l v + Λ.divergence k v := by
-  simp only [divergence, sum_ite_add]
-  ring
-
-theorem divergence_sub (l k : E → ℤ) (v : V) :
-    Λ.divergence (l - k) v = Λ.divergence l v - Λ.divergence k v := by
-  simp only [divergence, sum_ite_sub]
-  ring
-
-@[simp]
-theorem divergence_zero (v : V) : Λ.divergence 0 v = 0 := by
-  simp [divergence]
-
-/-- The divergence of the flow of a path: one at its start, minus one at its end. -/
-theorem Path.divergence_flow [DecidableEq E] {x y : V} (p : Λ.Path x y) (v : V) :
-    Λ.divergence p.flow v = (if x = v then 1 else 0) - if y = v then 1 else 0 :=
-  p.div_flow v
-
-/-- The divergences of a flux sum to zero over all vertices. -/
-theorem sum_divergence [Fintype V] (l : E → ℤ) : ∑ v, Λ.divergence l v = 0 := by
-  simp only [divergence, Finset.sum_sub_distrib]
-  rw [Finset.sum_comm, Finset.sum_comm (f := fun v e ↦ if Λ.dst e = v then l e else 0)]
-  simp
 
 /-- A vertex that no flux step leaves has nonpositive divergence. -/
 theorem divergence_nonpos_of_forall_not_isFluxStep {l : E → ℤ} {v : V}

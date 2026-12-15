@@ -71,7 +71,7 @@ theorem gaussOp_tensorBasis (v : V) (occ : V → Bool) (l : E → ℤ) :
     · exact fluxOperator_tensorBasis _ _ _ Λ s e _ occ l
     · simp
   simp only [gaussOp, LinearMap.sub_apply, LinearMap.add_apply, hite, LinearMap.smul_apply,
-    Module.End.one_apply, number_tensorBasis, gaussCharge]
+    Module.End.one_apply, number_tensorBasis, gaussCharge, Lattice.divergence]
   push_cast
   split_ifs <;> module
 

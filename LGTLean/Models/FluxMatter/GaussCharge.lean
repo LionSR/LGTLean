@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Divergence
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.Algebra.Ring.Int.Defs
@@ -43,7 +43,7 @@ variable {V E : Type*} [DecidableEq V] [Fintype E] (Λ : Lattice V E) (s : V →
 minus the flux entering it, plus the background charge. The Gauss law says that it is the
 occupation of `v`. Source: arXiv:1905.00652v2, `Gdef`. -/
 def gaussCharge (l : E → ℤ) (v : V) : ℤ :=
-  ∑ e, (if Λ.src e = v then l e else 0) - ∑ e, (if Λ.dst e = v then l e else 0) + s v
+  Λ.divergence l v + s v
 
 theorem sum_ite_update [DecidableEq E] (P : E → Prop) [DecidablePred P] (l : E → ℤ) (e : E)
     (k : ℤ) :
@@ -64,7 +64,7 @@ theorem sum_ite_update [DecidableEq E] (P : E → Prop) [DecidablePred P] (l : E
 theorem gaussCharge_update [DecidableEq E] (l : E → ℤ) (e : E) (k : ℤ) (v : V) :
     gaussCharge Λ s (Function.update l e (l e + k)) v =
       gaussCharge Λ s l v + (if Λ.src e = v then k else 0) - if Λ.dst e = v then k else 0 := by
-  simp only [gaussCharge, sum_ite_update]
+  simp only [gaussCharge, Lattice.divergence, sum_ite_update]
   ring
 
 /-- The Gauss charge is affine in the fluxes: adding `k` adds its divergence. -/
@@ -78,7 +78,7 @@ theorem gaussCharge_add (l k : E → ℤ) (v : V) :
     intro P _
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun e _ ↦ by split_ifs <;> simp
-  simp only [gaussCharge, h]
+  simp only [gaussCharge, Lattice.divergence, h]
   ring
 
 /-- Shifting the fluxes by the flow of a closed path leaves every Gauss charge unchanged: a

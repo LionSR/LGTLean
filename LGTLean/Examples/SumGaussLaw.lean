@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattice
+import LGTLean.Gauge.Divergence
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -45,7 +45,7 @@ def sumGauss (δ : E → ℤ) (Δ : V → ℤ) (v : V) : ℤ :=
 
 /-- The divergence Gauss law at `v`: outgoing minus incoming flux, minus the charge. -/
 def divGauss (Eflux : E → ℤ) (q : V → ℤ) (v : V) : ℤ :=
-  (∑ e, if Λ.src e = v then Eflux e else 0) - (∑ e, if Λ.dst e = v then Eflux e else 0) - q v
+  Λ.divergence Eflux v - q v
 
 variable {Λ} {σ : V → ℤ} (hσ : ∀ v, σ v * σ v = 1) (hlink : ∀ e, σ (Λ.dst e) = -σ (Λ.src e))
 include hσ hlink
@@ -68,7 +68,7 @@ theorem sumGauss_eq (δ : E → ℤ) (Δ : V → ℤ) (v : V) :
       rw [hs]
       linear_combination (-δ e) * hσ v
     · rw [mul_zero, neg_zero]
-  simp only [sumGauss, divGauss]
+  simp only [sumGauss, divGauss, Lattice.divergence]
   rw [Finset.sum_congr rfl fun e _ ↦ hsrc e, Finset.sum_congr rfl fun e _ ↦ hdst e,
     ← Finset.mul_sum, Finset.sum_neg_distrib, ← Finset.mul_sum]
   linear_combination (Δ v) * hσ v

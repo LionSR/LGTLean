@@ -38,17 +38,42 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   closed paths and of open paths running from vertices of positive divergence
   to vertices of negative divergence; a divergence-free flux is a sum of
   flows of closed paths (the flow decomposition of network flows).
+\item For any additive commutative group $X$ (in particular $X = \mathbb Z_N$),
+  a divergence-free flux $u : E \to X$ on a finite lattice, connected or not,
+  is a sum $\sum_c x_c\,\mathrm{flow}_c$ of flows of closed paths weighted by
+  elements $x_c \in X$, each path using only links carrying $u$. The proof
+  needs no spanning forest: the links carrying a divergence-free flux form a
+  bridgeless set (the net flux through a cut vanishes in every abelian group),
+  so a link carrying flux closes, through the other such links, a closed path
+  of flow one on it, and subtracting $u_e$ times that flow removes the link.
 \item Pure $U(1)$ theory in the flux basis $(E \to \mathbb Z) \to_0 \Bbbk$,
   over a field of characteristic zero: an operator with finitely many flux
   transfers commutes with the Gauss law at every vertex if and only if it is
   a linear combination of products of Wilson loops of closed paths after
   operators diagonal in the flux basis (functions of the electric fluxes).
+\item Pure theory with any abelian flux group $X$, over a domain, with the
+  Gauss law $l \mapsto \varphi(\operatorname{div}_v l)$ for an injective
+  $\varphi : X \to \Bbbk$: the same statement, the Wilson loops raising the
+  fluxes by $a \in X$ times the flow of a closed path. For $\mathbb Z_N$ with
+  the clock Gauss law $l \mapsto \omega^{\operatorname{div}_v l}$ of a
+  primitive $N$-th root of unity $\omega$, which is the Gauss law
+  $G_{\mathbf n} = \prod_{l_+} P^\dagger_{l_+} \prod_{l_-} P_{l_-}$ of
+  lines 869--876 (with $\omega = e^{-i\delta}$), these are the powers of the
+  Wilson loops of closed paths. Static charges shift the eigenvalues of the
+  Gauss law and do not change the operators commuting with it.
 \item $U(1)$ theory with hard-core bosonic matter: an operator with finitely
   many flux transfers commutes with the Gauss law $G(v) - n(v)$ at every
   vertex if and only if it is a linear combination of products of Wilson
   loops and of strings $\psi^\dagger_x U(p) \psi_y$ along open paths, after
   operators diagonal in the product basis (functions of the occupations and
   the fluxes).
+\item $U(1)$ theory with fermionic matter, the global fermions
+  $\psi_x = (\prod_{w < x} (-1)^{n_w}) \psi^{\mathrm{loc}}_x$ of the
+  Jordan--Wigner strings for an ordering of the vertices: the same statement
+  with the fermionic strings $\psi^\dagger_x U(p) \psi_y$. The parity strings
+  are diagonal in the product basis with eigenvalues $\pm 1$, and a fermionic
+  string is the hard-core string between the parity strings of its ends, so
+  the spanning argument goes through with signs.
 \end{enumerate}
 
 The diagonal operators are the electric and mass terms and their functions;
@@ -58,23 +83,31 @@ the source counts them as gauge invariant without listing them among the
 \section{Deviation}
 
 \begin{enumerate}
-\item \emph{Gauge group.} Only $U(1)$ with integer fluxes is treated. For
-  $\mathbb Z_N$ the decomposition of a divergence-free flux into flows of
-  closed paths holds with coefficients in $\mathbb Z_N$ (the cycle space is
-  spanned by the fundamental cycles of a spanning forest), but this is not
-  formalized; for nonabelian groups the statement concerns contractions of
-  representation indices and is not addressed.
-\item \emph{Matter.} The matter is the hard-core boson of the library; the
-  source has staggered fermions, whose strings carry Jordan--Wigner signs.
-  The fermionic statement is not formalized.
+\item \emph{Gauge group.} Abelian groups in the flux basis: $U(1)$ with
+  integer fluxes and any abelian flux group, $\mathbb Z_N$ included, for the
+  pure theory; $U(1)$ for the theory with matter. For nonabelian groups the
+  statement concerns contractions of representation indices and is not
+  addressed.
+\item \emph{$\mathbb Z_N$ with dynamical matter.} The source treats
+  $\mathbb Z_N$ with static charges only (lines 815--887), and there the
+  statement is proved. With dynamical matter the conclusion, read as loops
+  and strings $\psi^\dagger U \psi$, fails: the total charge is conserved only
+  modulo $N$, so $N$ strings meeting at a vertex and ending in $N$ creation
+  operators are gauge invariant and change the particle number by $N$, which
+  no product of loops and strings $\psi^\dagger U \psi$ does. For $N = 2$ the
+  operator $\psi^\dagger_x U(p) \psi^\dagger_y$ is such a string, still
+  ``bounded by two fermionic operators''; for $N \ge 3$ the junction is the
+  analogue of a baryon. This case is not formalized.
 \item \emph{Class of operators.} Operators with finitely many flux transfers.
   This includes every term of the Kogut--Susskind Hamiltonian, every
   polynomial in them, and every operator on a truncated (finite-dimensional)
   link space, but not every linear map of the finitely supported wave
   functions. The source does not specify the class.
 \item \emph{Gauss law as generator.} Invariance is commutation with the
-  Gauss-law operators, the generators of the gauge transformations, as in
-  the source (lines 749--760); the group form is not stated separately.
+  Gauss-law operators: for $U(1)$ the generators of the gauge
+  transformations, as in the source (lines 749--760); for $\mathbb Z_N$ the
+  clock operators $G_{\mathbf n}$ of lines 869--876, which are the gauge
+  transformations by a generator. The group form is not stated separately.
 \item \emph{Lattice.} Finite lattices; the source works on $\mathbb Z^d$.
 \end{enumerate}
 
@@ -84,12 +117,17 @@ the source counts them as gauge invariant without listing them among the
 \texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_flow} and
 \texttt{LGT.Lattice.flow\_induction} (in
 \texttt{LGTLean/Gauge/FlowDecomposition.lean});
-\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span} (in
-\texttt{LGTLean/Realization/AbelianFluxInvariantOperators.lean});
+\texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_zsmul\_flow} (in
+\texttt{LGTLean/Gauge/CycleDecomposition.lean});
+\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span},
+\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span\_fluxLoopDiagSet}
+and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
+(in \texttt{LGTLean/Realization/AbelianFluxInvariantOperators.lean});
 \texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span} (in
-\texttt{LGTLean/Models/FluxMatter/InvariantOperators.lean}). Elimination: the
-$\mathbb Z_N$ case by the spanning-forest decomposition of
-$\mathbb Z_N$-valued divergence-free fluxes; the fermionic case through the
-Jordan--Wigner map of the library; nonabelian groups are open.
+\texttt{LGTLean/Models/FluxMatter/InvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span\_fermion} (in
+\texttt{LGTLean/Models/FluxMatter/FermionicInvariantOperators.lean}).
+Open: nonabelian groups, and the junction operators of $\mathbb Z_N$ with
+dynamical matter.
 
 \end{document}
