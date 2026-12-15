@@ -37,9 +37,23 @@ eigenspace $\lambda c$ of $H_G$, $PVP=0$, the second-order term
 $-PV(H_G-E_0)^{-1}VP$ equals $-(\lambda c)^{-1}PV^2P$ exactly, and of the
 products $V_kV_l$ only those with $\delta_k+\delta_l=0$ survive the projection.
 The claim that this term governs the low-energy dynamics up to higher orders
-in $1/\lambda$ (the Schrieffer--Wolff expansion) is not formalized, and
-neither is the quantum-rotor approximation $a\approx\sqrt{N_0}e^{i\theta}$
-that turns $a_1^\dagger a_2a_3^\dagger a_4$ into the plaquette of compact QED.
+in $1/\lambda$ (the Schrieffer--Wolff expansion) is formalized in one direction,
+with an explicit error: on a finite-dimensional space, for symmetric $G_{\mathbf n}$
+with $\sum_{\mathbf n}\lVert G_{\mathbf n}x\rVert^2\ge g\lVert x\rVert^2$ off the
+gauge-invariant subspace (so that $H_G\ge\lambda g$ there; $g=1$ for commuting
+$G_{\mathbf n}$ with integer eigenvalues), a symmetric $V$ with $\lVert V\rVert\le v$
+and $4v\le\lambda g$, every eigenvalue $e$ of $H_G+V$ with $2|e|\le\lambda g$
+lies within $8v^3/(\lambda g)^2$ of an eigenvalue of $-(\lambda c)^{-1}PV^2P$ on
+the gauge-invariant subspace, and $P\psi$ solves the second-order eigenvalue
+equation up to $8v^3/(\lambda g)^2\,\lVert P\psi\rVert$. The proof is the
+Feshbach--Schur argument (Bravyi, DiVincenzo and Loss, Ann.\ Phys.\ 326 (2011)
+2793, arXiv:1105.0675). Three parts of the claim remain unformalized:
+the converse direction (every eigenvalue of the effective Hamiltonian is close
+to one of $H_G+V$, with multiplicities); the bosonic Fock space of the proposal,
+where the hops are unbounded and the bound applies only after restriction to a
+sector of fixed atom number, which is not formalized; and the quantum-rotor
+approximation $a\approx\sqrt{N_0}e^{i\theta}$ that turns
+$a_1^\dagger a_2a_3^\dagger a_4$ into the plaquette of compact QED.
 
 The same applies to the loop method (lines 2367--2379): the parity argument
 that the perturbative series of the ancilla hopping contains only even orders
@@ -56,10 +70,20 @@ space; \texttt{LGT.PenaltyPlaquette} instantiates them for bosons on the links
 of any lattice with the sum Gauss law. \texttt{LGT.ParityOrders} and
 \texttt{LGT.LoopMethod} give the vanishing of the odd orders.
 
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
+\texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
+Feshbach--Schur bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and an operator inverting $H_0$ on $VK$;
+\texttt{LGT.GaussPenaltyBound.exists\_hasEigenvalue\_secondOrder} and
+\texttt{LGT.GaussPenaltyBound.norm\_smul\_sub\_secondOrder\_le} instantiate it
+for the penalty with the scalar resolvent $(\lambda c)^{-1}$.
+
 \section{Elimination plan}
 
-A formal Schrieffer--Wolff bound for a penalty with a gap $\lambda c$ would
-give the effective Hamiltonian with an error $O(\lVert V\rVert^3/\lambda^2)$
-on the low-energy subspace.
+The converse direction follows from the same Feshbach--Schur map with a
+continuity or counting argument in $E$; together with a formal restriction of
+the bosonic Fock space to a sector of fixed atom number, on which the hops are
+bounded, it would give the effective Hamiltonian of the proposal with an error
+$O(\lVert V\rVert^3/\lambda^2)$ on the low-energy subspace in both directions.
 
 \end{document}

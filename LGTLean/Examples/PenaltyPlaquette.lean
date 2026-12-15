@@ -26,9 +26,11 @@ end of `q`. Hence, by `LGT.GaussPenalty`:
   inverse; these are the terms of the second-order Hamiltonian. In the variables of the atoms the
   plaquette is `a†₁ a₂ a†₃ a₄`, with alternating signs of the phases.
 
-**Scope restriction (second order only):** the statement that the second-order term governs
-the low-energy dynamics is perturbative and is not formalized; nor is the quantum-rotor
-approximation `a ≈ √N₀ e^{iθ}`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+**Scope restriction (second order only):** that the second-order term governs the low-energy
+spectrum is proved in `LGT.GaussPenaltyBound` on a finite-dimensional space with a bounded
+perturbation, not on the Fock space here, whose hops are unbounded; nor is the quantum-rotor
+approximation `a ≈ √N₀ e^{iθ}` formalized. See
+`docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), `eq:modgauss`
 (lines 1842–1844) and the figure `fig:Generation-of-plaquette` (lines 1815–1834).
