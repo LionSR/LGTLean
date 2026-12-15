@@ -26,7 +26,7 @@ appendix of arXiv:1804.02082 from the algebra of the terms:
   `[H_M, H_{GM,i}]` is exactly the sum of the bonds with couplings multiplied by the mass
   differences `μ_x - μ_y`, and `[[H_M, H_{GM}], H_M]` the sum with the squared differences. For
   the staggered mass `±M` these are `±2M` and `4M²` times the tunnelling terms
-  (lines 1125–1136 and 1166), with no factor `d_U` from a shift of the mass terms.
+  (lines 1125–1136 and 1164), with no factor `d_U` from a shift of the mass terms.
 * **The gauge–matter constant `λ²_{GM} d_U`.** The commutator of two dressed hops
   `ψ†_x W ψ_y` with coefficients in a commutative algebra commuting with the fermions is the
   one-body commutator `δ_{y x'} ψ†_x W W' ψ_{y'} - δ_{y' x} ψ†_{x'} W' W ψ_y`
@@ -49,7 +49,7 @@ coefficient matrix, which needs only that the link entries commute with one anot
 their adjoints and with the fermions, and that the link variable is unitary; these are
 hypotheses (`IsCoefficientAlgebra`, `W† W = 1`, `ψ_x† = ψ†_x`), as are the canonical
 anticommutation relations. The nested commutators of the gauge–matter terms with three factors
-(line 1171) and with `H_E` (lines 1160–1162), and `[[H_M, H_{GM}], H_{GM}]` (line 1165), keep
+(line 1171) and with `H_E` (lines 1160–1162), and `[[H_M, H_{GM}], H_{GM}]` (line 1163), keep
 the overlap counts of `TrotterNested`. Documented in
 `docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
@@ -1061,7 +1061,7 @@ theorem mass_mul_gaugeMatter_sub_eq [Fintype L] {ι : Type*} [DecidableEq ι] (c
 /-- **The nested commutator `[[H_M, H_{GM}], H_M]`, exactly**: it is minus the sum of the bond
 terms with couplings multiplied by `(μ_x - μ_y)²`; for the staggered mass `±M` it is
 `-4M² H_{GM}`, whose norm is at most `4 λ_{GM} M² d_U` per link, the bound of
-arXiv:1804.02082, line 1166. -/
+arXiv:1804.02082, line 1164. -/
 theorem lie_lie_mass_gaugeMatter_mass [Fintype L] {ι : Type*} [Fintype ι] [DecidableEq ι]
     (cls : L → ι) (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
     {μ : V → 𝕜} (hmass : ∀ v, K.mass v = μ v • (S.matter v).number) :
@@ -1169,7 +1169,7 @@ theorem norm_mass_mul_gaugeMatter_sub_le_sum {ι : Type*} [DecidableEq ι] (cls 
 
 /-- **The sharp bound on `[[H_M, H_{GM}], H_M]`**: at most
 `Σ_l ‖Σ_{h ∈ l} (μ_{x_h} - μ_{y_h})² t_h ψ†_{x_h} W_h ψ_{y_h}‖`, which is `4 M² λ_{GM} d_U` per
-bond for the staggered mass, the constant of arXiv:1804.02082, line 1166. -/
+bond for the staggered mass, the constant of arXiv:1804.02082, line 1164. -/
 theorem norm_lie_lie_mass_gaugeMatter_mass_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (cls : L → ι) (hτ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
     {μ : V → 𝕜} (hmass : ∀ v, K.mass v = μ v • (S.matter v).number) :

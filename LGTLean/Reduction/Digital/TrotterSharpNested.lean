@@ -25,10 +25,10 @@ gauge–matter and mass terms by the constants of the appendix of arXiv:1804.020
   bonds and its adjoint, of norm at most `λ_{GM}³ d_U`. Three bonds forming a triangle would give
   a different term; on a lattice with no triangles, such as a bipartite one, every pairwise
   meeting triple has a common vertex (`UnitaryBond.inter_nonempty_of_coloring`).
-* **A mass and two bonds** (line 1165). Since `[N_v, ψ†_x W ψ_y] = (δ_{vx} - δ_{vy}) ψ†_x W ψ_y`,
+* **A mass and two bonds** (line 1163). Since `[N_v, ψ†_x W ψ_y] = (δ_{vx} - δ_{vy}) ψ†_x W ψ_y`,
   the commutator `[M_v, h_l]` is the current of the bond with coupling `μ_v (δ_{vx} - δ_{vy}) t`,
   and `[[M_v, h_l], h_{l'}]` has norm at most `M λ_{GM}² d_U`, or `2 M λ_{GM}² d_U` for `l = l'`.
-* **Two masses and a bond** (line 1166): `‖[[M_v, h_l], M_w]‖ ≤ M² λ_{GM} d_U`.
+* **Two masses and a bond** (line 1164): `‖[[M_v, h_l], M_w]‖ ≤ M² λ_{GM} d_U`.
 * **An electric term, a bond and a mass**: `[[E_e, h_l], M_v] = [E_e, [h_l, M_v]]` since electric
   and mass terms commute, of norm at most `2 ε M λ_{GM} d_U`. The source omits this triple.
 * The other triples keep `4 w_a w_b w_c` with `w = β, ε, λ_{GM} d_U` on the magnetic, electric
@@ -279,7 +279,7 @@ variable {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
 `f` and `g` are annihilation operators of two modes satisfying the canonical anticommutation
 relations in a C*-algebra, then `‖f† f - g† g‖ ≤ 1`, its square `n_f + n_g - 2 n_f n_g` being a
 projection. This is the commutator `[φ† χ, χ† φ] = n_φ - n_χ` of a tunnelling term with its
-adjoint, behind the factor `d_U` of `[[H_M, H_{GM}], H_{GM}]` in arXiv:1804.02082, line 1165. -/
+adjoint, behind the factor `d_U` of `[[H_M, H_{GM}], H_{GM}]` in arXiv:1804.02082, line 1163. -/
 theorem norm_star_mul_self_sub_star_mul_self_le_one {f g : 𝒜} (hff : f * f = 0)
     (hgg : g * g = 0) (hf : f * star f + star f * f = 1) (hg : g * star g + star g * g = 1)
     (hfg : f * g + g * f = 0) (hfg' : f * star g + star g * f = 0) :
@@ -633,7 +633,7 @@ theorem norm_dressedHop_one_sub_dressedHop_one_le (hτ : ∀ v, (S.matter v).IsJ
 `norm_lie_dressedBond_le`, for the first bond `t A - t̄ A†`,
 `‖[t A - h.c., s B + h.c.]‖ ≤ |t| |s| d_U`. The commutator of the mass term with a bond is such
 a bond (`lie_matterEmb_number_dressedBond`), and this is the constant of
-`[[H_M, H_{GM}], H_{GM}]` for each pair of meeting bonds, arXiv:1804.02082, line 1165. -/
+`[[H_M, H_{GM}], H_{GM}]` for each pair of meeting bonds, arXiv:1804.02082, line 1163. -/
 theorem norm_lie_dressedBond_neg_le (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     (hc : ∀ v, (S.matter v).IsCAR)
     (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a)
@@ -965,8 +965,8 @@ namespace KogutSusskind
 local terms `P ⊕ E ⊕ V ⊕ L` (plaquettes, links, vertices, bonds) of the splitting, for
 couplings at most `λ_{GM}`, masses at most `M` and `d_U` components:
 * `[[E_e, h_l], M_v]`: `2 ε M λ_{GM} d_U`;
-* `[[M_v, h_l], M_w]`: `M² λ_{GM} d_U` (line 1166);
-* `[[M_v, h_l], h_{l'}]`: `M λ_{GM}² d_U`, and `2 M λ_{GM}² d_U` for `l = l'` (line 1165);
+* `[[M_v, h_l], M_w]`: `M² λ_{GM} d_U` (line 1164);
+* `[[M_v, h_l], h_{l'}]`: `M λ_{GM}² d_U`, and `2 M λ_{GM}² d_U` for `l = l'` (line 1163);
 * `[[h_l, h_{l'}], h_{l''}]`: `λ_{GM}³ d_U` (line 1171);
 * any other triple: `4 w_a w_b w_c`, with `w` equal to `β`, `ε` and `λ_{GM} d_U` on the
   magnetic, electric and bond terms (lines 1157–1162). -/
@@ -1137,8 +1137,8 @@ formula satisfies
 `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) Σ_{(a,b,c)} ν(a,b,c)`, the sum over the triples of
 `ProductFormula.nestedCommutatorSum` for `TermsInteract`, with the weights `sharpNestedWeight`:
 `λ_{GM}³ d_U` for three bonds (arXiv:1804.02082, line 1171), `M λ_{GM}² d_U` and
-`2 M λ_{GM}² d_U` for a mass and two bonds (line 1165), `M² λ_{GM} d_U` for two masses and a
-bond (line 1166), and `4 ε λ_{GM}² d_U²`, `4 ε² λ_{GM} d_U` for an electric term and two bonds or
+`2 M λ_{GM}² d_U` for a mass and two bonds (line 1163), `M² λ_{GM} d_U` for two masses and a
+bond (line 1164), and `4 ε λ_{GM}² d_U²`, `4 ε² λ_{GM} d_U` for an electric term and two bonds or
 a bond and two electric terms (lines 1160–1162). The only norm hypotheses are `‖E_e‖ ≤ ε`,
 `‖B_p‖ ≤ β`, `|μ_v| ≤ M` and `|t_l| ≤ λ_{GM}`.
 

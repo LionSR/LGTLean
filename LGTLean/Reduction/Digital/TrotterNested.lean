@@ -125,7 +125,7 @@ theorem norm_lie_lie_sum_le (f : T → R) (r : T → T → Prop) [DecidableRel r
 /-- **The nested commutator of three sums of local terms, with shifted terms.** As
 `norm_lie_lie_sum_le`, with weights `‖f a - z a‖ ≤ w a` for central elements `z a`: shifting
 the terms by central elements leaves the nested commutator unchanged. For mass terms `± M n_v`
-the shift by `± M/2` halves the weights (arXiv:1804.02082, lines 1125–1138 and 1157–1166). -/
+the shift by `± M/2` halves the weights (arXiv:1804.02082, lines 1125–1138 and 1159–1164). -/
 theorem norm_lie_lie_sum_le_of_sub (f z : T → R) (hz : ∀ a x, Commute (z a) x)
     (r : T → T → Prop) [DecidableRel r] (hc : ∀ a b, ¬r a b → Commute (f a) (f b))
     {w : T → ℝ} (hw : ∀ a, ‖f a - z a‖ ≤ w a) (A B C : Finset T) :

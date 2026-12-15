@@ -248,8 +248,8 @@ include hlamE hm helecH in
 source**: `n` steps of time `t/n` of the symmetric product formula differ from `e^{-iHt}` by at
 most `|t|³/(12n²)` times the sum over the triples of interacting terms of the weights
 `sharpNestedWeight β ε ‖M‖ ‖λ_GM‖ 1`: `‖λ_GM‖³` for three links (arXiv:1804.02082,
-line 1171), `‖M‖ ‖λ_GM‖²` and `2 ‖M‖ ‖λ_GM‖²` for a mass and two links (line 1165), `‖M‖² ‖λ_GM‖`
-for two masses and a link (line 1166), and `4 w_a w_b w_c` with `w = β, ε, ‖λ_GM‖` otherwise
+line 1171), `‖M‖ ‖λ_GM‖²` and `2 ‖M‖ ‖λ_GM‖²` for a mass and two links (line 1163), `‖M‖² ‖λ_GM‖`
+for two masses and a link (line 1164), and `4 w_a w_b w_c` with `w = β, ε, ‖λ_GM‖` otherwise
 (lines 1157–1162), with `ε` and `β` the largest norms of the electric and magnetic terms. For
 real `λ_E` and `M`, a Hermitian electric operator and `L > 2`. -/
 theorem norm_exp_sub_symmetricTrotter_le_sharpNested (hL2 : 2 < L) {q : ℕ}

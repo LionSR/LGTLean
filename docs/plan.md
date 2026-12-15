@@ -732,20 +732,29 @@ Stage 9:
   one-body commutator of dressed hops (`lie_dressedHop_dressedHop`) and, in a C*-algebra with a
   unitary link and coefficients commuting with the fermions, `‖H_GM(e)‖ ≤ λ d_U`,
   `‖[H_M, h_l]‖ ≤ 2Mλ d_U` and `‖[h_l, h_l']‖ ≤ λ² d_U` for meeting bonds
-  (`norm_dressedBond_le`, `norm_lie_dressedBond_le`), the constants of lines 1120–1143 and 1166;
+  (`norm_dressedBond_le`, `norm_lie_dressedBond_le`), the constants of lines 1120–1143 and 1164;
   the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`, `_of_le`); the
   change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
 - [x] the sharp nested constants (`Reduction/Digital/TrotterSharpNested.lean`): bonds with
   unitary link matrices of commuting entries (`LGT.GaugeSystem.UnitaryBond`) have nested
   commutators with a single `d_U` (three bonds `λ³d_U`, line 1171; mass and two bonds `Mλ²d_U`,
-  line 1165; two masses and a bond `M²λd_U`, line 1166); the second-order error with these
+  line 1163; two masses and a bond `M²λd_U`, line 1164); the second-order error with these
   weights (`norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested`) and the first-order error
   with `κ = 2Mλd_U`, `ζ = λ²d_U` (lines 1120, 1136, 1143), on lattices with distinct bonds on
   distinct pairs and pairwise meeting bonds sharing a vertex; the group-element basis supplies
   the unitary bonds, and both bounds hold for the staggered-fermion model on the even torus with
   `L > 2` with no norm hypotheses (`Models/FiniteGroupFermion/TrotterSharp.lean`)
-- [ ] the cubic-lattice evaluation of the counts against `firstordertrott` and `secondordertrott`
-  (lines 1176–1182)
+- [x] the evaluation of the counts on a regular lattice (`Reduction/Digital/TrotterCubic.lean`:
+  plaquettes with four links meeting `μ` plaquette terms, bond classes that are perfect
+  matchings, `nestedCommutatorSum_sharpNestedWeight_eq`), and both bounds of the staggered-fermion
+  model in closed form on the even torus (`Models/FiniteGroupFermion/TrotterClosedForm.lean`):
+  `t² 𝒩_links/N (4εβ + λε + Mλ + (3/2)λ²)` and `|t|³ 𝒩_links/(6N²) (32βε² + 40β²ε + 8βελ +
+  14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (21/2)λ³)`, `𝒩_links = 2L²`; against `secondordertrott`
+  five coefficients agree, those of `β²ε` and `λ³` count triples whose nested commutators vanish
+  (Jacobi; star triples), and `βελ`, `εMλ` are the omitted triples; the general-`d` formulas are
+  in the note, not formalized
+- [ ] the sharp counts of `β²ε` and `λ³` (triples with vanishing nested commutators), and the
+  general-`d` evaluation
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

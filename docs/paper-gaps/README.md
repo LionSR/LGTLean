@@ -153,10 +153,17 @@ Notes:
   appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
   the naive constants; the nested commutators of the Hamiltonian are bounded
   by counting overlapping triples, reproducing the electric–magnetic constant
-  of line 1158 and cruder elsewhere (scope restriction); the local constants
-  of lines 1120–1143 and 1166 are reproduced through a unitary change of
+  of line 1159 and cruder elsewhere (scope restriction); the local constants
+  of lines 1120–1143 and 1164 are reproduced through a unitary change of
   fermion modes in place of `𝒰_W` (local fix), and the nested constants of
-  lines 1157–1171 through unitary bonds on lattices where pairwise meeting
+  lines 1159–1171 through unitary bonds on lattices where pairwise meeting
   bonds share a vertex; the model is stated for a finite group, a character
-  and the even torus with `L > 2`; the cubic-lattice evaluation of the counts
-  is open.
+  and the even torus with `L > 2`; the counts are evaluated on every lattice
+  whose bond classes are perfect matchings, and the model's bounds are stated
+  in closed form on the even torus: against `secondordertrott` the
+  coefficients of `βε²`, `ελ²`, `ε²λ`, `Mλ²`, `M²λ` agree, those of `β²ε`
+  (40 against 16 at `d = 2`) and `λ³` (21/2 against 17/2) are larger because
+  the count includes triples whose nested commutators vanish, and the omitted
+  triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
+  `max|f| = 2`. The general-`d` formulas and the sharp counts of the two
+  excesses are open.

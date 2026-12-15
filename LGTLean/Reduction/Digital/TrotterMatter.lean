@@ -37,7 +37,7 @@ printed ones of arXiv:1804.02082 in the constant `(2d - 1)/2` in place of `(2d -
 (line 571), in the sums over the gauge–matter groups of `‖[H_E, H_{GM,i}]‖` and
 `‖[H_M, H_{GM,i}]‖` in place of the commutators with the whole `H_{GM}` (lines 570, 1136 and
 1143), and in the nested commutators `[[H_B, H_E], H_{GM}]` and `[[H_E, H_{GM}], H_M]`, which the
-second-order formula contains and the source omits (lines 579–586 and 1157–1166). The
+second-order formula contains and the source omits (lines 579–586 and 1159–1164). The
 commutator `[H_B, H_{GM}]`, which vanishes in the source because link operators in the group
 element basis commute, is bounded by an overlap count. The local bounds on `[H_{GM,i}, H_{GM,j}]`
 are `2 λ_{GM}² d_U²` per overlapping pair against the `λ_{GM}² d_U` that the source obtains from
@@ -316,7 +316,7 @@ theorem norm_exp_sub_trotter_lgt_le_of_commute (HB HE HM : Matrix n n ℂ)
 `[[H_E, G], H_M]`, `[[H_M, G], G]`, `[[H_M, G], H_M]`, and `‖[[H_{GM,i}, H_{GM,j}], H_{GM,l}]‖ ≤ γ`,
 the error is at most `|t|³/(12N²) (a₁ + a₂/2 + a₃ + a₄ + a₅/2 + a₆ + a₇ + a₈/2 +
 γ Σ_{x<q} (x² + x/2))`. The terms `a₃` and `a₆` are absent from the appendix of
-arXiv:1804.02082 (lines 1157–1166). -/
+arXiv:1804.02082 (lines 1159–1164). -/
 theorem norm_exp_sub_symmetricTrotter_lgt_le_of_commute (HB HE HM : Matrix n n ℂ)
     (HG : Fin q → Matrix n n ℂ)
     (hB : HB.IsHermitian) (hE : HE.IsHermitian) (hM : HM.IsHermitian)
@@ -398,7 +398,7 @@ theorem norm_exp_sub_trotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d) (HB HE HM
   ring
 
 /-- **`secondordertrott` from the nested commutator bounds of the appendix.** With the bounds of
-arXiv:1804.02082, Appendix `App:error` (lines 1158–1165 and 1171), in the notation of
+arXiv:1804.02082, Appendix `App:error` (lines 1159–1164 and 1171), in the notation of
 `norm_exp_sub_trotter_lgt_le_of_appendix`, the second-order error is at most the right side of
 `secondordertrott` (lines 579–586), with `|t|³` in place of `t³`, plus
 `|t|³/(12N²) (a + b)`, where `a` and `b` bound `‖[[H_B, H_E], H_{GM}]‖` and
