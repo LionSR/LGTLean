@@ -21,6 +21,7 @@ import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteRotor
+import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
@@ -235,6 +236,7 @@ import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.Intertwiner
 import LGTLean.States.BasisOfNormalTensors

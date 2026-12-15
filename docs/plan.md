@@ -1116,8 +1116,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   on the square lattice of the rectangle the atomic plaquette `U₁U₂†U₃U₄†` becomes `U₁U₂U₃†U₄†`
   at even faces and its inverse at odd ones (`conj_stagger_rotorPlaquette_rectangle`,
   `Examples/PenaltyPlaquetteCQED.lean`)
-- [ ] the rotor limit as an operator statement in both directions (needs the electric energy
-  and a tail bound on `|δ|` for low-energy states), and uniformity in the lattice size
+- [x] the rotor limit as an operator statement (`Examples/PenaltyPlaquetteRotorWindow.lean`):
+  with the electric energy `g Σ_e δ_e²` added to the second-order effective Hamiltonians of the
+  atoms and of the rotor, their compressions to the gauge-invariant states with `|δ_e| ≤ δ`
+  (truncated compact QED) agree spectrally to `O(κ₀²|κ|²δ/(λN₀))` by Weyl's bound
+  (`abs_eigenvalues_compressOn_rotorEffective_sub_le`), and the untruncated effective theories
+  agree for `g > 0` up to the tail term `4s√((λ_i+s)/(gδ²))`
+  (`abs_eigenvalues_atomicEffective_sub_rotorEffective_le`), in both directions and with
+  multiplicity; the gauge-free lemmas are in `Reduction/WeylPerturbation.lean` (to QICLean)
+- [ ] a Feshbach–Schur bound for `H_G + V + gΣδ²` (the electric energy is not small) to close
+  the chain from the atomic Hamiltonian to the rotor theory, and uniformity in the lattice size
+  (local norm estimates and a per-link tail bound)
 
 Notes for whoever continues:
 

@@ -49,6 +49,8 @@ approximation is proved for vectors supported on occupations within `δ` of `N�
 a sharp version of the source's small expectation and uncertainty of `δ`; it is an estimate on
 such vectors, not an operator-norm bound on the sector, so the spectral comparison runs only
 from approximate eigenvectors of the rotor model supported near `N₀` to the atomic spectrum.
+The comparison of the effective theories in both directions, with the electric energy, is in
+`LGTLean.Examples.PenaltyPlaquetteRotorWindow`.
 The constant `C` with `N + 1 ≤ C N₀` grows with the number of links, so the bound is uniform in
 `N₀` but not in the size of the lattice. The electric energy of the proposal (scattering terms)
 is not part of the Hamiltonian here; the canonical transformation `eq:cantrans` is the exact
