@@ -198,7 +198,32 @@ for an eigenvalue $\nu$ of $U_\square+U_\square^\dagger$ on $K$, and within
 $64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The source prints no
 coefficient; the coefficient and the constant are those of this model. The
 ancillas of the source are fermions of two species on the special vertices of
-a whole lattice; several ancillas and several plaquettes are not treated.
+a whole lattice (the caption of \texttt{loopfig}, lines 2403--2412, deferring
+the arrangement to [AngMom], Phys.\ Rev.\ A 88, 023617 (2013)).
+
+Several plaquettes are treated with one ancilla on each plaquette $i\in\iota$
+of a finite family, hopping only around its own plaquette, the projections and
+hops of different ancillas commuting (as they do when the link operators of a
+shared link commute and each hop is an even fermion bilinear), with
+$H_0=\sum_i\Delta(1-p_0^i)$, $V=\sum_i\varepsilon_i(S_i+S_i^{-1})$ and
+$K=\bigcap_i\operatorname{ran}p_0^i$. With $s=\sum_i\varepsilon_i^2$ and
+$q=\sum_i\varepsilon_i^4$, the parity of each ancilla and the reduced
+resolvent give $PVRVP=(2s/\Delta)P$, $PVR^2VP=(2s/\Delta^2)P$ and
+$PVRVRVRVP=\Delta^{-3}(\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)
++4s^2-2q)P$. The disconnected products $4\Delta^{-3}\sum_{i\ne j}
+\varepsilon_i^2\varepsilon_j^2$ cancel exactly against
+$\tfrac12(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP)=(4s^2/\Delta^3)P$, and
+\[
+H_{\mathrm{eff}}=-\frac{2s}{\Delta}+\frac{2q}{\Delta^3}
+-\frac{1}{\Delta^3}\sum_i\varepsilon_i^4\bigl(U_{\square_i}+U_{\square_i}^\dagger\bigr)
+\]
+on $K$, the sum of the effective Hamiltonians of the single plaquettes. With
+$v=\sum_i|\varepsilon_i|$, $\|V\|\le2v$, and for $8v\le\Delta$ every
+eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is within $1024v^5/\Delta^4$ of
+$-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$ for an eigenvalue $\nu$ of
+$\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)$ on $K$, and
+within $64v^3/\Delta^2$ of $-2s/\Delta$. These bounds are global: the
+condition and the error grow with the number of plaquettes.
 
 \section{Formal status}
 
@@ -218,6 +243,15 @@ fourth-order term of one ancilla on one plaquette with the plaquette operator,
 and \texttt{LGT.LoopMethodBound.Plaquette.exists\_hasEigenvalue\_plaquette}
 and \texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_secondOrder\_le} give the
 bounds.
+\texttt{LGT.LoopMethodLattice.Lattice.fourthOrderOn\_eq} gives the
+fourth-order term of one ancilla on each of several plaquettes, the sum of the
+plaquette operators with the cross terms cancelled, and
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette} and
+\texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_secondOrder\_le} give the
+global bounds. \texttt{LGT.Feshbach.exists\_resolvent},
+\texttt{LGT.Feshbach.resolvent\_apply\_eq} and
+\texttt{LGT.Feshbach.starProjection\_apply\_resolvent} construct and compute
+the reduced resolvent of a symmetric $H_0$ with a gap.
 
 \texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
 \texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
@@ -302,8 +336,11 @@ For the loop method, the converse of the fourth-order bound (every eigenvalue
 of $H_{\mathrm{eff}}$ close to one of $H$, with multiplicities) needs a
 variational argument with the trial vectors
 $(1-RV+RVRV)(1-\tfrac12PVR^2VP)\varphi$; the error $O(v^6/\Delta^5)$ needs
-one more term of the Neumann series and the vanishing of the fifth order; a
-lattice with several plaquettes needs the fourth-order term of several
-ancillas, a sum of plaquette operators and of terms of neighbouring ancillas.
+one more term of the Neumann series and the vanishing of the fifth order. On
+several plaquettes, a bound uniform in the size of the lattice needs local
+norm estimates of the hops in place of $\|V\|\le2\sum_i|\varepsilon_i|$ (a
+linked-cluster bound), and the two fermion species of [AngMom] on the special
+vertices need their own model, of which the commuting ancillas are the
+reduction once the hops are written as even fermion bilinears.
 
 \end{document}
