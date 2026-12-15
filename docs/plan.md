@@ -1063,6 +1063,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   far region contains a link at that vertex
   (`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`,
   `not_forall_exists_gaugeAction`, `Examples/PEPS/FarRegionCounterexampleSource.lean`)
+- [x] global symmetry of the PEPS of arXiv:1511.08426 (lines 316–322): `eqsym1` and bond
+  invariance `eqinv` give invariance under `⊗_v Q_v(g)` (`LGT.PEPS.network_global_invariant`,
+  `network_one_global_invariant`); for the gauged state, gauge transformations compose when the
+  left and right link transformations commute, the global transformation is the product of the
+  single-vertex ones, and invariance at every vertex gives invariance under every gauge
+  transformation (`gaugeOp_gaugeOp`, `gaugeOp_const_eq_noncommProd`,
+  `gaugeOp_eq_self_of_forall_mulSingle`, `gaugeOp_const_gpeps`;
+  `States/PEPS/GlobalSymmetry.lean`)
+- [x] the corollaries of `thm:2` of arXiv:2410.18947 (lines 1011–1041): with "big enough" read as
+  invertible neighbourhoods of every link (`LGT.PEPS.HasInvertibleNeighbourhoods`), unital link
+  tensors give the intertwiner relations on all links and at all vertices at once
+  (`exists_intertwiners_of_gaugeOp_eq_of_unital`), and a local on-site symmetry acts trivially
+  on the vertex tensor (`vertexTensor_invariant_of_onsite_symmetry`)
+  (`States/PEPS/GaugeCorollaries.lean`; scope restriction `docs/paper-gaps/bgmpzc24_big_enough.tex`)
+- [ ] the step from a normal PEPS on a big enough graph to invertible neighbourhoods of every
+  link (`bgmpzc24_big_enough.tex`)
 - [x] transport of gauge-invariant PEPS along lattice isomorphisms that may reverse links
   (`Gauge/LatticeIso.lean`: `Lattice.Iso`, `Lattice.reverse`; `States/PEPS/Transport.lean`):
   the state, gauge invariance, injective regions and both conclusions of `thm:1` pull back

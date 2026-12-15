@@ -71,10 +71,10 @@ Key finding: A never invokes the Fundamental Theorem of PEPS/MPS. Its proofs use
 2. `lem:fundamental` (a), (b), with uniqueness and invertibility — proved.
 3. `thm:1`, including the homomorphism property — proved modulo the gaps in §7.
 4. `thm:2` — proved modulo the gaps.
-5. Corollary on normal A with unital B — sketch only.
-6. Corollary on local onsite symmetry ⇒ U_v A_v=A_v — proved from `thm:2`. A direct form (an injective region containing all neighbours of v but not v) is [not in paper].
+5. Corollary on normal A with unital B — sketch only. Formalized with "normal + big enough" read as invertible neighbourhoods of every link (`exists_intertwiners_of_gaugeOp_eq_of_unital`); scope restriction `bgmpzc24_big_enough.tex`.
+6. Corollary on local onsite symmetry ⇒ U_v A_v=A_v — proved from `thm:2`. A direct form (an injective region containing all neighbours of v but not v) is [not in paper]. Formalized from `thm:2` (`vertexTensor_invariant_of_onsite_symmetry`).
 7. Sufficiency on arbitrary oriented graphs: `thm:1` and `thm:2` relations for any invertible V(g) ⇒ gauge invariance. B proves the square-lattice case (L414–432); the graph version is [not in paper].
-8. Global version: B L316–322 — proved.
+8. Global version: B L316–322 — proved. Formalized (`network_global_invariant`; gauged form `gaugeOp_const_gpeps`, `gaugeOp_const_eq_noncommProd`).
 9. `eqBten2` satisfies `eqsym2` — unproved in B. A's finite-group B=Σ_{g,h}|gh⟩⊗|g)(h| with U(g)=Q(L⊗L⊗R^†⊗R^†)Q^† (A L516–524) is asserted, not proved.
 10. `CGtensor` satisfies `eqsym1` — proved in B `app:A`.
 11. `lem:union-injective` — cited only.
@@ -90,7 +90,7 @@ Key finding: A never invokes the Fundamental Theorem of PEPS/MPS. Its proofs use
 - **Nonvanishing:** `thm:1` needs T_{Λ^j}≠0 (X≠0 in the lemma); Ψ≠0 is never assumed.
 - **Dual action:** "V^{-1}(g)" on V_{f^o}^* in `thm:2` means the transpose (contragredient) action; fixed only by the diagrams.
 - **Lie groups:** continuity of V is not discussed. The V's are unique only under LRI.
-- **Corollaries:** "normal" and "big enough" are informal; unital forces V_{e^o}=V_{e^t}.
+- **Corollaries:** "normal" and "big enough" are informal; unital forces V_{e^o}=V_{e^t}. The formalization takes invertible neighbourhoods (with the far-region correction) as the definition of big enough; unital is used only through LRI.
 - **Example orientation:** caption says "left to right" (A L294–295), but Û_v (L343–347) and `eq:11` put R on the left/top edges.
 - **Demonstration:** |gh⟩ is ambiguous (group product or |g⟩|h⟩).
 - **B conventions:**

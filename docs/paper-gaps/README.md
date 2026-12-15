@@ -71,6 +71,10 @@ Notes:
   at lines 945–950 do), far regions with no link at the transformed end, and a
   nonzero state, which the source does not assume. `lem:union-injective` is
   proved for nonempty virtual alphabets, which a nonzero state has.
+- `bgmpzc24_big_enough.tex` (scope restriction, open): the corollaries of
+  `thm:2` of arXiv:2410.18947 (lines 1011–1041) are stated for invertible
+  neighbourhoods of every link in place of a normal PEPS on a big enough
+  graph, which the source does not define.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional
