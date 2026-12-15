@@ -695,8 +695,20 @@ Stage 9:
   norm `ω` and degree `Δ`, `2|t|³ω³Δ² #terms/(3N²)` (`_of_degree`); the electric–magnetic
   constant `64(d−1)` of line 1158 is reproduced, the others are cruder
   (`bzfc18_trotter_constants.tex`)
-- [ ] the source's sharper constants `λ²d_U` (through `𝒰_W`) and the mass constant for several
-  components; the vanishing of `[H_B, H_GM]` for commuting link entries
+- [x] the source's sharper local constants (`Reduction/Digital/TrotterSharp.lean`): with
+  commuting link entries (`LGT.GaugeSystem.LinkEntriesCommute`, from group-element projections)
+  `[H_B, H_{GM,i}] = 0` (`commute_magnetic_gaugeMatter`), dropped from the first-order bound and
+  from the second-order count (`TermsInteract`); the mass commutators for number operators of
+  all components exactly (`mass_mul_gaugeMatter_sub_eq`, `lie_lie_mass_gaugeMatter_mass`); the
+  one-body commutator of dressed hops (`lie_dressedHop_dressedHop`) and, in a C*-algebra with a
+  unitary link and coefficients commuting with the fermions, `‖H_GM(e)‖ ≤ λ d_U`,
+  `‖[H_M, h_l]‖ ≤ 2Mλ d_U` and `‖[h_l, h_l']‖ ≤ λ² d_U` for meeting bonds
+  (`norm_dressedBond_le`, `norm_lie_dressedBond_le`), the constants of lines 1120–1143 and 1166;
+  the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`, `_of_le`); the
+  change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
+- [ ] the cubic constant `2λ³d_U` of line 1171, `[[H_E, H_GM], H_GM]` and `[[H_M, H_GM], H_GM]`
+  with a single `d_U`, the second-order total with the sharp constants, and the hypotheses
+  `κ, ζ` discharged on the model's bonds
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

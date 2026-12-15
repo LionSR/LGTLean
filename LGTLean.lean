@@ -154,6 +154,7 @@ import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterNested
+import LGTLean.Reduction.Digital.TrotterSharp
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator

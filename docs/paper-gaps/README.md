@@ -148,4 +148,7 @@ Notes:
   appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
   the naive constants; the nested commutators of the Hamiltonian are bounded
   by counting overlapping triples, reproducing the electric–magnetic constant
-  of line 1158 and cruder elsewhere (scope restriction).
+  of line 1158 and cruder elsewhere (scope restriction); the local constants
+  of lines 1120–1143 and 1166 are reproduced through a unitary change of
+  fermion modes in place of `𝒰_W` (local fix), the cubic constant of line
+  1171 is open.
