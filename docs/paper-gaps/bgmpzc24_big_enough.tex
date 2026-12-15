@@ -1,0 +1,92 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Corollaries of \texttt{thm:2} for Gauge-Invariant PEPS:\\
+``Normal'' and ``Big Enough''}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+\emph{Internal Structure of Gauge-Invariant Projected Entangled Pair States},
+arXiv:2410.18947, source file \texttt{main.tex}.
+
+The first corollary after \texttt{thm:2} (lines 1011--1025) states: let
+$\lvert\Psi_\Gamma(A)\rangle$ be a normal PEPS on a \emph{big enough} graph
+$\Gamma$ and $B_e$ unital edge tensors such that the gPEPS
+$\lvert\Psi_\Gamma(A,B)\rangle$ is gauge invariant; then all vertex and edge
+tensors satisfy their intertwiner relations. The proof (lines 1020--1024)
+reads: ``\emph{Big enough} means that the injective regions, which can be
+constructed for each edge by the normality of the vertex tensors, do not
+overlap and form injective neighborhoods in the sense of
+\texttt{def:inj-nbhd}. Then the conditions of Theorem \texttt{thm:2} are
+satisfied for every vertex.''
+
+The second corollary (lines 1026--1041) states: a normal PEPS
+$\lvert\psi_\Gamma(A)\rangle$ with local on-site symmetry on a big enough
+graph has $U_v(g)\circ A_v = A_v$ for all $g$ and $v$. The proof views the
+PEPS as the gPEPS with $B = \mathbb 1$ and trivial edge Hilbert spaces and
+applies \texttt{thm:2}.
+
+\section{Deviation}
+
+The source defines neither a normal PEPS on a general graph nor a big enough
+graph; ``normal'' and ``big enough'' enter the proofs only through their
+consequence, invertible neighbourhoods (\texttt{def:inj-nbhd}, lines
+836--852) of every link. The formal statements take that consequence as the
+hypothesis: for every link $e$ there are disjoint injective regions
+$\Lambda^{\mathrm t}_e\ni\mathrm t(e)$ and $\Lambda^{\mathrm o}_e\ni\mathrm
+o(e)$ of the barycentric graph, not containing $e$, such that
+$\Lambda^{\mathrm o}_e$ contains no link at $\mathrm t(e)$ and
+$\Lambda^{\mathrm t}_e$ none at $\mathrm o(e)$. The last condition is the
+correction of \texttt{def:inj-nbhd} without which \texttt{thm:1} and
+\texttt{thm:2} are false (\texttt{bgmpzc24\_invertible\_neighbourhoods.tex}).
+For the second corollary only the links at the vertex $v$ in question need
+such neighbourhoods, which is what \texttt{thm:2} at $v$ uses.
+
+As in \texttt{thm:2}, the state is assumed nonzero
+(\texttt{bgmpzc24\_invertible\_neighbourhoods.tex}). Unital link tensors are
+used only through left and right injectivity (remark at lines 230--232), which
+the formalization proves from unitality.
+
+What is not formalized is the step from a normal PEPS on a big enough graph to
+these neighbourhoods: it needs a definition of normality on a general graph
+(for instance, injectivity of the blocked tensor of every region containing a
+fixed neighbourhood of each of its vertices) and of ``big enough'' (the regions
+so obtained around the two ends of each link are disjoint and the far region
+avoids the links at the near end).
+
+\paragraph{Elimination plan.} Define normality of the vertex tensors on a
+general graph as injectivity of the blocked tensors of all sufficiently large
+regions, define ``big enough'' as the existence of such regions satisfying
+the separation conditions above, and derive the invertible neighbourhoods;
+the corollaries as formalized then give the source's statements.
+
+\section{Formal status}
+
+In \texttt{LGTLean/States/PEPS/GaugeCorollaries.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.HasInvertibleNeighbourhoods} is the hypothesis on
+    every link described above.
+  \item \texttt{LGT.PEPS.exists\_intertwiners\_of\_gaugeOp\_eq} gives, for
+    left and right injective link tensors, representations on the target and
+    source legs of all links satisfying the relations of \texttt{thm:1} on
+    every link and \texttt{eq:13} at every vertex at once;
+    \texttt{LGT.PEPS.exists\_intertwiners\_of\_gaugeOp\_eq\_of\_unital} is the
+    first corollary, for unital link tensors.
+  \item \texttt{LGT.PEPS.vertexTensor\_invariant\_of\_onsite\_symmetry} is the
+    second corollary at one vertex, for the PEPS with identity bond matrices,
+    read as the gPEPS of \texttt{LGT.PEPS.trivialLinkTensor}.
+\end{itemize}
+
+\end{document}
