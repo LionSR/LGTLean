@@ -1115,8 +1115,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `P V R V R V R V R V P = 0`) and its application to one plaquette and to several plaquettes
   (`Examples/LoopMethodConverse.lean`: both order-five words vanish by parity, giving the
   plaquette spectrum with multiplicities to `2048 (Σ|εᵢ|)⁶/Δ⁵`)
-- [ ] for the loop method: bounds uniform in the size of the lattice (local norm estimates, a
-  linked-cluster bound), and the two-species fermionic ancillas of [AngMom]
+- [x] for the loop method on commuting ancillas, bounds uniform in the size of the lattice
+  (`Examples/LoopMethodUniform.lean`, `Reduction/CommonEigenvector.lean`): `H = Σᵢ hᵢ` with
+  commuting plaquette Hamiltonians; under `8|εᵢ| ≤ Δ` for each plaquette, the spectrum of `H` on
+  the joint window space `L` is, with multiplicities sector by sector of the plaquette
+  operators, that of `H_eff` on `K` up to `2048 Σᵢ εᵢ⁶/Δ⁵`, and each excited ancilla costs at
+  least `Δ − 2|εⱼ| − ℓⱼ`
+- [ ] for the loop method: the two-species fermionic ancillas of [AngMom], and ancillas with
+  non-commuting hops (a linked-cluster bound)
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending

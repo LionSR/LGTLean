@@ -94,8 +94,10 @@ Notes:
   which they do by parity) gives, for one ancilla on one plaquette,
   `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`, and on several plaquettes with
   independent commuting ancillas the sum of these terms (cross terms cancel),
-  with global bounds; uniformity in the lattice size and the two-species
-  fermionic ancillas are open. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
+  with global bounds, and with bounds uniform in the size of the lattice (error
+  per plaquette, multiplicities, gap per excited ancilla); the two-species
+  fermionic ancillas and non-commuting hops are open. With hop amplitudes
+  `κ₀/N₀` the bounds hold uniformly in
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
