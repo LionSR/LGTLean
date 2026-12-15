@@ -1084,8 +1084,20 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Examples/PenaltyPlaquetteSector.lean`,
   `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector` and its converse,
   `v = |κ| (N + 1) / 2`, gap `1` for integer charges)
-- [ ] a bound uniform in the atom number (hop amplitudes of order `1 / N₀`) and the
-  quantum-rotor limit `a ≈ √N₀ e^{iθ}` of the plaquette
+- [x] a bound uniform in the atom number: hop amplitudes `κ₀ / N₀` on the sector of
+  `N ≤ C N₀ - 1` atoms give both Feshbach–Schur directions with `v = |κ₀| |κ| C / 2`
+  (`LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector_uniform` and its converse,
+  `Examples/PenaltyPlaquetteRotor.lean`; 1503.02312 lines 1773–1793)
+- [x] the quantum-rotor limit `a ≈ √N₀ e^{iθ}` near the condensate: the excess `n - N₀` reads
+  the flux-basis link operators of `LGT.AbelianFlux` on the atoms (`fluxPullback`, `rotorHop`
+  `= U_p U_q†`); on states within `δ` of `N₀`, `‖a†_p a_q / N₀ - U_p U_q†‖ ≤ (2δ+1)/N₀ +
+  δ(δ+1)/N₀²`, the second-order term and the effective Hamiltonian follow, products of rotor
+  hops are the plaquettes `U₁U₂†U₃U₄†` and constants, and approximate eigenvalues of the rotor
+  plaquette Hamiltonian lie within `r + O(κ₀²|κ|²δ/(λN₀)) + 2v³/λ²` of the atomic spectrum
+  (`LGT.PenaltyPlaquette.exists_hasEigenvalue_of_rotor`)
+- [ ] the rotor limit as an operator statement in both directions (needs the electric energy
+  and a tail bound on `|δ|` for low-energy states), uniformity in the lattice size, and the
+  canonical transformation `eq:cantrans` (1503.02312 line 1849)
 
 Notes for whoever continues:
 

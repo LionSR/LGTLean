@@ -82,8 +82,13 @@ Notes:
   in that window, exactly `dim K` of them, are within `2v³/(λg)²` of those of
   the effective operator. The bosonic proposal is covered on the sector of `N`
   atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd orders of the loop method
-  vanish exactly. A bound uniform in `N` and the quantum-rotor approximation
-  are not formalized.
+  vanish exactly. With hop amplitudes `κ₀/N₀` the bounds hold uniformly in
+  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
+  per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
+  carried to the atomic spectrum. Still open: the operator-level rotor limit in
+  both directions (needs the electric term), uniformity in the lattice size, and
+  the canonical transformation `eq:cantrans`.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form
