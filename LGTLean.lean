@@ -48,6 +48,7 @@ import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
+import LGTLean.Gauge.Lattices.SquareSurface
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
@@ -75,15 +76,16 @@ import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
-import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
+import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
 import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
-import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.Ring
+import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
+import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.SU2Chain.Defs

@@ -599,8 +599,17 @@ Stage 6:
   TNLean's torus closures; its dimension agrees with the square-torus count
   (`finrank_quantumDoubleGroundSpace_blockedTorus_eq_squareTorus`,
   `Examples/PEPS/QuantumDoubleBlockedTorus.lean`)
-- [ ] an explicit sequence of moves from a square cellulation of `Σ_n`, `n ≥ 2`, to the
-  `4n`-gon
+- [x] a square cellulation of `Σ_n` (`n ≥ 1`) with arbitrarily many vertices: the `4n`-gon cut
+  into `L` rings of `4n` squares around `2n` central squares (`LGT.squareSurface n L`,
+  `4nL + 2` vertices, every face a quadrilateral, `Gauge/Lattices/SquareSurface.lean`). With
+  the tree of the radial links and one spoke, a flat configuration trivial on the tree is the
+  configuration of its values on the sides of the polygon, which satisfy the surface relator,
+  so `π₁ ≅ ⟨a₁, b₁, …, a_n, b_n | ∏ᵢ [aᵢ, bᵢ]⟩`
+  (`LGT.QuantumDouble.squareSurfaceFundamentalGroupEquiv`) and the degeneracy equals that of
+  the `4n`-gon for every `L` (`finrank_quantumDoubleGroundSpace_squareSurface`,
+  `Models/PureGauge/SquareSurfaceQuantumDouble.lean`); computed from the spanning tree, not by
+  a sequence of subdivisions
+- [ ] a square cellulation refined around the rings as well (subdividing the polygon sides)
 - [x] one transport of paths along endpoint equalities, `LGT.Lattice.Path.cast`
   (`holonomy_cast`, `Gauge/Lattice.lean`), in place of `castPath`, its private copy, `pathCast`
   and `Path.castTarget`
