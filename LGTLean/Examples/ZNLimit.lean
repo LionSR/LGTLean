@@ -4,10 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PenaltyPlaquetteSector
+import LGTLean.Examples.ZNClock
 import LGTLean.Gauge.Divergence
+import LGTLean.Models.PureFlux.Defs
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Reduction.WeylPerturbation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The `ℤ_N` gauge theory as `N → ∞`: compact QED on a flux window
@@ -28,9 +32,19 @@ plaquette coupling of `H_KS` is `1/g²` where the source's `H_N` has `1`; since
 `g² H_N(λ / g², 1 / g²) = H_N(λ, 1)` (`LGT.ZNLimit.hamiltonianZN_one_eq_smul`), the comparison
 is with the source's Hamiltonian at `λ = g⁴ / δ² = g⁴ N² / (4π²)`, measured in units of `g²`.
 
-*The window.* Both theories are written on their flux bases: finitely supported functions of
-the integer fluxes `l : E → ℤ` and of the fluxes modulo `N`, `E → ℤ_N`, with the plaquette `p`
-a shift by its flow `w_p` (for the square lattice, `U₁ U₂ U₃† U₄†`). Reduction modulo `N` is
+*The two Hamiltonians.* Both are the Kogut–Susskind Hamiltonian of the library,
+`LGT.GaugeSystem.KogutSusskind.interaction`, for the pure abelian theory in the flux basis
+(`LGT.PureFlux.hamiltonian`): on a finite lattice `Λ` with plaquette loops `plaq p`, listed with
+both orientations, `H_KS` (`LGT.ZNLimit.hamiltonianKS`) has integer fluxes, the gauge group `U(1)`
+and the electric energy `(g²/2) m²`, and `H_N` (`LGT.ZNLimit.hamiltonianZN`) has fluxes modulo
+`N`, the gauge group `μ_N ≅ ℤ_N` and the electric energy `-(λ/2)(e^{iδm} + e^{-iδm})`, the term
+`-(λ/2)(P_e + P_e†)` with `P_e` the clock operator `LGT.ZNClock.clock` of `ω = e^{2πi/N}`
+(`LGT.ZNLimit.linkEmb_electric_eq_clock`). On the flux bases, finitely supported functions of
+`l : E → ℤ` and of `l : E → ℤ_N`, the Wilson loop of a plaquette shifts the fluxes by the flow
+`w_p` of its loop (for the square lattice, `U₁ U₂ U₃† U₄†`), and the Hamiltonians are a diagonal
+operator plus these shifts (`LGT.ZNLimit.hamiltonianKS_eq`, `LGT.ZNLimit.hamiltonianZN_eq`).
+
+*The window.* Reduction modulo `N` is
 injective on the window `W_M = {|l_e| ≤ M}` for `2 M < N`, and identifies `W_M` with a set of
 basis states of the `ℤ_N` theory. For `|w_{p,e}| ≤ K` and `2 M + K < N`, a plaquette moves a
 state of the window to a state of the window modulo `N` exactly when it does so on the
@@ -69,9 +83,12 @@ lines 856–861, the Hamiltonian at lines 864–866, the Gauss law at lines 869�
 * `LGT.ZNLimit.reduce` — the reduction of integer fluxes modulo `N`.
 * `LGT.ZNLimit.window`, `LGT.ZNLimit.gaugeWindow` — the flux window `|l_e| ≤ M` and its
   gauge-invariant part.
-* `LGT.ZNLimit.clockAt`, `LGT.ZNLimit.clockAtStar`, `LGT.ZNLimit.hamiltonianZN` — the clock
-  operators and the `ℤ_N` Hamiltonian of the source.
-* `LGT.ZNLimit.hamiltonianKS` — the Kogut–Susskind Hamiltonian of compact QED.
+* `LGT.ZNLimit.zmodChar`, `LGT.ZNLimit.rootGen` — the gauge group `μ_N` of the `ℤ_N` theory and
+  its generator `e^{2πi/N}`.
+* `LGT.ZNLimit.hamiltonianZN` — the `ℤ_N` Hamiltonian of the source, the library's
+  Kogut–Susskind Hamiltonian `LGT.PureFlux.hamiltonian` of the `ℤ_N` theory.
+* `LGT.ZNLimit.hamiltonianKS` — the Kogut–Susskind Hamiltonian of compact QED, the library's
+  `LGT.PureFlux.hamiltonian` of the `U(1)` theory.
 * `LGT.ZNLimit.coupling` — the scaling `λ = g² / δ²`.
 
 ## Main results
@@ -80,6 +97,10 @@ lines 856–861, the Hamiltonian at lines 864–866, the Gauss law at lines 869�
   injective on `s` is the compression to the image, in the basis `s`.
 * `LGT.ZNLimit.abs_cos_sub_one_sub_sq_div_two_le`, `LGT.ZNLimit.abs_electric_link_le` — the
   electric term of one link to fourth order.
+* `LGT.ZNLimit.linkEmb_electric_eq_clock`, `LGT.ZNLimit.hamiltonianZN_eq`,
+  `LGT.ZNLimit.hamiltonianKS_eq` — the two Hamiltonians on the flux bases.
+* `LGT.ZNLimit.compressAlong_raise`, `LGT.ZNLimit.compressAlong_lower` — a shift by any integer
+  flow modulo `N`, compressed to a window, is the integer shift.
 * `LGT.ZNLimit.compressAlong_hamiltonianZN` — the two Hamiltonians on the window agree up to
   the electric error.
 * `LGT.ZNLimit.abs_eigenvalues_compressAlong_sub_le`,
@@ -349,7 +370,36 @@ theorem reduce_add_eq_iff {N M K : ℕ} (hN : 2 * M + K < N) {u c c' : E → ℤ
         exact (abs_sub _ _).trans (by linarith [abs_add_le (c e) (u e)])
     _ < N := by linarith
 
-/-! ### The two Hamiltonians -/
+/-! ### The flux window -/
+
+variable [Fintype E] [DecidableEq E]
+
+variable (E) in
+/-- **The flux window** `W_M`: the integer fluxes with `|l_e| ≤ M` on every link. -/
+def window (M : ℕ) : Finset (E → ℤ) :=
+  Fintype.piFinset fun _ ↦ Finset.Icc (-(M : ℤ)) M
+
+theorem mem_window {M : ℕ} {l : E → ℤ} : l ∈ window E M ↔ ∀ e, |l e| ≤ M := by
+  simp only [window, Fintype.mem_piFinset, Finset.mem_Icc, abs_le]
+
+/-! ### The gauge groups and the clock operators -/
+
+/-- **The gauge group of the `ℤ_N` theory**: the `N`-th roots of unity, `ℤ_N` as the subgroup
+`μ_N` of `U(1)`, with the character `μ_N → ℂˣ` given by the inclusion. -/
+def zmodChar (N : ℕ) : rootsOfUnity N ℂ →* ℂˣ :=
+  (rootsOfUnity N ℂ).subtype
+
+theorem zmodChar_pow (N : ℕ) : zmodChar N ^ N = 1 := by
+  refine MonoidHom.ext fun ζ ↦ ?_
+  rw [MonoidHom.pow_apply, MonoidHom.one_apply]
+  exact (mem_rootsOfUnity N _).mp ζ.2
+
+/-- The generator `ω = e^{2πi/N}` of the `N`-th roots of unity. -/
+noncomputable def rootGen (N : ℕ) [NeZero N] : rootsOfUnity N ℂ :=
+  ⟨Units.mk0 (Complex.exp (2 * π * Complex.I / N)) (Complex.exp_ne_zero _), by
+    rw [mem_rootsOfUnity]
+    ext
+    simpa using (Complex.isPrimitiveRoot_exp N (NeZero.ne N)).pow_eq_one⟩
 
 /-- The phase `e^{iδa}`, `δ = 2π / N`, of the clock operator on the flux `a` modulo `N`. Source:
 arXiv:1503.02312, line 838 (`P |m⟩ = e^{imδ} |m⟩`). -/
@@ -372,106 +422,166 @@ theorem cos_val_intCast {N : ℕ} [NeZero N] (m : ℤ) :
     2 * π / N * m - ((m / N : ℤ) : ℝ) * (2 * π) by field_simp]
   exact cos_sub_int_mul_two_pi _ _
 
-/-- **The clock operator `P_e`** of the link `e` on the flux basis of the `ℤ_N` theory:
-`|l⟩ ↦ e^{iδ l_e} |l⟩`, on each link the clock operator `LGT.ZNClock.clock` for
-`c(g₀) = e^{2πi/N}` (`LGT.ZNClock.clock_single`).
-Source: arXiv:1503.02312, line 838. -/
-noncomputable def clockAt (N : ℕ) (e : E) : Module.End ℂ ((E → ZMod N) →₀ ℂ) :=
-  diagEnd fun l ↦ clockPhase N (l e)
+/-- The character of the flux `a` modulo `N` at a root of unity `ζ` is `ζ ^ val a`. -/
+theorem fluxChar_zmodPairing (N : ℕ) [NeZero N] (ζ : rootsOfUnity N ℂ) (a : ZMod N) :
+    fluxChar (zmodPairing N (zmodChar N) (zmodChar_pow N)) ζ a = ((ζ : ℂˣ) : ℂ) ^ a.val := by
+  simp [fluxChar, ZNClock.zmodPairing_ofAdd, MonoidHom.pow_apply, zmodChar]
 
-/-- **The adjoint `P_e†`** of the clock operator: `|l⟩ ↦ e^{-iδ l_e} |l⟩`. -/
-noncomputable def clockAtStar (N : ℕ) (e : E) : Module.End ℂ ((E → ZMod N) →₀ ℂ) :=
-  diagEnd fun l ↦ starRingEnd ℂ (clockPhase N (l e))
+/-- **The clock operators of `LGT.ZNClock` for `ω = e^{2πi/N}`**: on the `ℤ_N` link with the
+gauge group `μ_N`, `P + P⁻¹` is the diagonal operator of `e^{iδm} + e^{-iδm}`, `P` the right
+translation by `ω`. Source: arXiv:1503.02312, line 838. -/
+theorem clock_add_clockInv (N : ℕ) [NeZero N] :
+    ZNClock.clock N (zmodChar N) (zmodChar_pow N) (rootGen N) +
+        ZNClock.clockInv N (zmodChar N) (zmodChar_pow N) (rootGen N) =
+      fluxOperator fun a ↦ clockPhase N a + starRingEnd ℂ (clockPhase N a) := by
+  have hω : (((rootGen N : rootsOfUnity N ℂ) : ℂˣ) : ℂ) = Complex.exp (2 * π * Complex.I / N) :=
+    rfl
+  refine Finsupp.lhom_ext fun a c ↦ ?_
+  simp only [ZNClock.clock, ZNClock.clockInv, LinearMap.add_apply, fluxOperator, diagEnd_single,
+    ← Finsupp.single_add, ← add_mul, fluxChar_zmodPairing, InvMemClass.coe_inv,
+    Units.val_inv_eq_inv_val, hω, ← Complex.exp_neg, ← Complex.exp_nat_mul, clockPhase,
+    ← Complex.exp_conj]
+  congr 3
+  · push_cast
+    ring_nf
+  · rw [map_mul, Complex.conj_ofReal, Complex.conj_I]
+    push_cast
+    ring_nf
 
-/-- `P_e + P_e† = 2 cos(δ E_e)`. -/
-theorem clockAt_add_clockAtStar (N : ℕ) (e : E) :
-    clockAt N e + clockAtStar N e = diagEnd fun l ↦ ((2 * cos (2 * π / N * (l e).val) : ℝ) : ℂ) :=
-  Finsupp.lhom_ext fun l a ↦ by
-    simp only [clockAt, clockAtStar, LinearMap.add_apply, diagEnd_single, ← Finsupp.single_add,
-      ← add_mul, clockPhase_add_conj]
+/-! ### The two Hamiltonians -/
 
-variable [Fintype E] [DecidableEq E] {P : Type*} [Fintype P]
+variable {V : Type*} [Fintype V] [DecidableEq V] (Λ : Lattice V E) {P : Type*} [Fintype P]
+  (plaq : P → Σ x : V, Λ.Path x x)
 
-variable (E) in
-/-- **The flux window** `W_M`: the integer fluxes with `|l_e| ≤ M` on every link. -/
-def window (M : ℕ) : Finset (E → ℤ) :=
-  Fintype.piFinset fun _ ↦ Finset.Icc (-(M : ℤ)) M
+/-- **The `ℤ_N` Hamiltonian** of Horn: the Kogut–Susskind Hamiltonian `LGT.PureFlux.hamiltonian`
+of the library for the pure `ℤ_N` theory in the flux basis `(E → ℤ_N) →₀ ℂ`, with gauge group
+`μ_N`, the electric energy `-(λ/2)(e^{iδm} + e^{-iδm})` of the flux `m` on every link (the term
+`-(λ/2)(P_e + P_e†)`, `LGT.ZNLimit.linkEmb_electric_eq_clock`), and the plaquette term
+`-(β/2)` for both orientations of every plaquette loop `plaq p` (the term
+`-(β/2)(Q_p + Q_p†)`). The source has `β = 1`; `LGT.ZNLimit.hamiltonianZN_eq` writes it on the
+flux basis. Source: arXiv:1503.02312, lines 864–866. -/
+noncomputable abbrev hamiltonianZN (N : ℕ) (lam β : ℝ) : Module.End ℂ ((E → ZMod N) →₀ ℂ) :=
+  PureFlux.hamiltonian (zmodPairing N (zmodChar N) (zmodChar_pow N)) 1
+    (zmodPairing_one N (zmodChar N) (zmodChar_pow N)) Λ (PureFlux.withReverse Λ plaq)
+    (Sum.elim (fun _ ↦ ((-(β / 2) : ℝ) : ℂ)) fun _ ↦ ((-(β / 2) : ℝ) : ℂ))
+    fun _ a ↦ ((-(lam / 2) : ℝ) : ℂ) * (clockPhase N a + starRingEnd ℂ (clockPhase N a))
 
-theorem mem_window {M : ℕ} {l : E → ℤ} : l ∈ window E M ↔ ∀ e, |l e| ≤ M := by
-  simp only [window, Fintype.mem_piFinset, Finset.mem_Icc, abs_le]
+omit [Fintype V] [Fintype E] in
+/-- **The electric term of the `ℤ_N` Hamiltonian is `-(λ/2)(P_e + P_e†)`**, with `P_e` the clock
+operator `LGT.ZNClock.clock` of the link `e` for `ω = e^{2πi/N}` and `P_e† = P_e⁻¹` its inverse.
+Source: arXiv:1503.02312, lines 838 and 864. -/
+theorem linkEmb_electric_eq_clock [Finite V] [Finite E] (N : ℕ) [NeZero N] (lam : ℝ) (e : E) :
+    (PureFlux.system (zmodPairing N (zmodChar N) (zmodChar_pow N)) 1
+        (zmodPairing_one N (zmodChar N) (zmodChar_pow N)) Λ).linkEmb e
+        (fluxOperator fun a ↦
+          ((-(lam / 2) : ℝ) : ℂ) * (clockPhase N a + starRingEnd ℂ (clockPhase N a))) =
+      ((-(lam / 2) : ℝ) : ℂ) • (PureFlux.system (zmodPairing N (zmodChar N) (zmodChar_pow N)) 1
+        (zmodPairing_one N (zmodChar N) (zmodChar_pow N)) Λ).linkEmb e
+          (ZNClock.clock N (zmodChar N) (zmodChar_pow N) (rootGen N) +
+            ZNClock.clockInv N (zmodChar N) (zmodChar_pow N) (rootGen N)) := by
+  rw [clock_add_clockInv, ← map_smul]
+  exact congrArg _ (diagEnd_const_mul _ _)
 
+/-- **The `ℤ_N` Hamiltonian on the flux basis**: the diagonal electric energy
+`-λ Σ_e cos(δ l_e)` and, for every plaquette, `-(β/2)` times the shifts of the fluxes by plus and
+minus the flow of its loop modulo `N`. -/
+theorem hamiltonianZN_eq (N : ℕ) (lam β : ℝ) :
+    hamiltonianZN Λ plaq N lam β =
+      diagEnd (fun l ↦ ((-lam * ∑ e, cos (2 * π / N * (l e).val) : ℝ) : ℂ)) +
+        ∑ p, ((-(β / 2) : ℝ) : ℂ) •
+          (raise (reduce E N (plaq p).2.flow) + lower (reduce E N (plaq p).2.flow)) := by
+  rw [hamiltonianZN, PureFlux.hamiltonian_withReverse]
+  have h : ∀ p, (fun e ↦ (plaq p).2.flow e • (1 : ZMod N)) = reduce E N (plaq p).2.flow :=
+    fun p ↦ funext fun e ↦ by simp
+  simp only [h, clockPhase_add_conj]
+  congr 2
+  funext l
+  push_cast
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun e _ ↦ by ring
 
-/-- **The `ℤ_N` Hamiltonian** of Horn on the flux basis `(E → ℤ_N) →₀ ℂ`:
-`H_N = -(λ/2) Σ_e (P_e + P_e†) - (β/2) Σ_p (Q_p + Q_p†)`, with `Q_p` lowering the flux by the
-flow `w_p` of the plaquette `p` modulo `N` (`Q₁ Q₂ Q₃† Q₄†` with `Q |m⟩ = |m - 1⟩`). The source
-has `β = 1`. Source: arXiv:1503.02312, lines 864–866. -/
-noncomputable def hamiltonianZN (N : ℕ) (w : P → E → ℤ) (lam β : ℝ) :
-    Module.End ℂ ((E → ZMod N) →₀ ℂ) :=
-  ∑ e, ((-(lam / 2) : ℝ) : ℂ) • (clockAt N e + clockAtStar N e) +
-    ∑ p, ((-(β / 2) : ℝ) : ℂ) • (lower (reduce E N (w p)) + raise (reduce E N (w p)))
+/-- **The Kogut–Susskind Hamiltonian of compact QED**: the Kogut–Susskind Hamiltonian
+`LGT.PureFlux.hamiltonian` of the library for the pure `U(1)` theory in the flux basis
+`(E → ℤ) →₀ ℂ`, with gauge group the circle, the electric energy `(g²/2) m²` of the flux `m` on
+every link and the plaquette term `-1/(2g²)` for both orientations of every plaquette loop
+`plaq p`: `H_KS = (g²/2) Σ_e L_e² - (1/g²) Σ_p cos(θ_p)` with `cos(θ_p) = (U_p + U_p†) / 2`. For
+the plaquettes of the square lattice `U_p = U₁ U₂ U₃† U₄†`
+(`LGT.PenaltyPlaquette.raise_flow_rectanglePlaquette`). `LGT.ZNLimit.hamiltonianKS_eq` writes it
+on the flux basis. Source: arXiv:1503.02312, `eq:abKS` (line 726). -/
+noncomputable abbrev hamiltonianKS (g : ℝ) : Module.End ℂ ((E → ℤ) →₀ ℂ) :=
+  PureFlux.hamiltonian (integerPairing Circle.toUnits) 1 (integerPairing_one Circle.toUnits) Λ
+    (PureFlux.withReverse Λ plaq)
+    (Sum.elim (fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ)) fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ))
+    fun _ m ↦ ((g ^ 2 / 2 : ℝ) : ℂ) * (m : ℂ) ^ 2
 
-/-- **The Kogut–Susskind Hamiltonian of compact QED** on the flux basis `(E → ℤ) →₀ ℂ`:
-`H_KS = (g²/2) Σ_e L_e² - (1/g²) Σ_p cos(θ_p)`, where `cos(θ_p) = (U_p + U_p†) / 2` and `U_p`
-raises the flux by the flow `w_p` of the plaquette `p` (for the plaquettes of the square
-lattice, `U₁ U₂ U₃† U₄†`, `LGT.PenaltyPlaquette.raise_flow_rectanglePlaquette`). Source:
-arXiv:1503.02312, `eq:abKS` (line 726). -/
-noncomputable def hamiltonianKS (w : P → E → ℤ) (g : ℝ) : Module.End ℂ ((E → ℤ) →₀ ℂ) :=
-  ((g ^ 2 / 2 : ℝ) : ℂ) • diagEnd (fun l ↦ ∑ e, ((l e : ℤ) : ℂ) ^ 2) +
-    ∑ p, ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (raise (w p) + lower (w p))
+/-- **The Kogut–Susskind Hamiltonian on the flux basis**: `(g²/2)` times the diagonal operator
+of `Σ_e l_e²` and, for every plaquette, `-1/(2g²)` times the shifts of the fluxes by plus and
+minus the flow of its loop. -/
+theorem hamiltonianKS_eq (g : ℝ) :
+    hamiltonianKS Λ plaq g =
+      ((g ^ 2 / 2 : ℝ) : ℂ) • diagEnd (fun l ↦ ∑ e, ((l e : ℤ) : ℂ) ^ 2) +
+        ∑ p, ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (raise (plaq p).2.flow + lower (plaq p).2.flow) := by
+  rw [hamiltonianKS, PureFlux.hamiltonian_withReverse, ← diagEnd_const_mul]
+  simp only [smul_eq_mul, mul_one, Finset.mul_sum]
 
 /-- **The scaling `λ = g² / δ²`**, `δ = 2π / N`, of the electric coupling of the `ℤ_N` theory
 that the source leaves unstated: with it, `-λ cos(δ m) + λ = (g²/2) m² + O(δ² m⁴)`. -/
 noncomputable def coupling (N : ℕ) (g : ℝ) : ℝ :=
   g ^ 2 / (2 * π / N) ^ 2
 
-omit [DecidableEq E] in
 /-- **The scaling of the source**: the `ℤ_N` Hamiltonian with plaquette coupling `1` is `g²`
 times the one with couplings `λ / g²` and `1 / g²`. So the identification below, with
 `λ = g² / δ²` and `β = 1 / g²`, is the source's Hamiltonian with `λ = g⁴ / δ²`, in units of
 `g²`. -/
-theorem smul_hamiltonianZN (N : ℕ) (w : P → E → ℤ) (a lam β : ℝ) :
-    (a : ℂ) • hamiltonianZN N w lam β = hamiltonianZN N w (a * lam) (a * β) := by
-  simp only [hamiltonianZN, smul_add, Finset.smul_sum, smul_smul]
-  congr 1 <;> refine Finset.sum_congr rfl fun _ _ ↦ ?_ <;> push_cast <;> module
+theorem smul_hamiltonianZN (N : ℕ) (a lam β : ℝ) :
+    (a : ℂ) • hamiltonianZN Λ plaq N lam β = hamiltonianZN Λ plaq N (a * lam) (a * β) := by
+  rw [hamiltonianZN_eq, hamiltonianZN_eq, smul_add, ← diagEnd_const_mul, Finset.smul_sum]
+  congr 1
+  · congr 1
+    funext l
+    push_cast
+    ring
+  · refine Finset.sum_congr rfl fun p _ ↦ ?_
+    rw [smul_smul]
+    congr 1
+    push_cast
+    ring
 
-omit [DecidableEq E] in
 /-- **The source's normalization**: the Hamiltonian of the source, with plaquette coupling `1`
 and `λ = g⁴ / δ²`, is `g²` times the Hamiltonian compared with `H_KS` below, with `λ = g² / δ²`
 and plaquette coupling `1 / g²`. Source: arXiv:1503.02312, lines 864–866. -/
-theorem hamiltonianZN_one_eq_smul (N : ℕ) (w : P → E → ℤ) {g : ℝ} (hg : g ≠ 0) :
-    hamiltonianZN N w (g ^ 2 * coupling N g) 1 =
-      ((g ^ 2 : ℝ) : ℂ) • hamiltonianZN N w (coupling N g) (g ^ 2)⁻¹ := by
+theorem hamiltonianZN_one_eq_smul (N : ℕ) {g : ℝ} (hg : g ≠ 0) :
+    hamiltonianZN Λ plaq N (g ^ 2 * coupling N g) 1 =
+      ((g ^ 2 : ℝ) : ℂ) • hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ := by
   rw [smul_hamiltonianZN, mul_inv_cancel₀ (pow_ne_zero 2 hg)]
 
 /-! ### Matrix elements -/
 
-omit [DecidableEq E] in
 /-- **The `ℤ_N` Hamiltonian plus the constant `λ |E|` has a Hermitian kernel**, for every `N`. -/
-theorem isHermitianKernel_hamiltonianZN (N : ℕ) (w : P → E → ℤ) (lam β c : ℝ) :
-    IsHermitianKernel (hamiltonianZN N w lam β + (c : ℂ) • 1) := by
-  refine ((IsHermitianKernel.sum _ fun e _ ↦ ?_).add (IsHermitianKernel.sum _ fun p _ ↦ ?_)).add
-    ?_
-  · rw [clockAt_add_clockAtStar]
-    exact (isHermitianKernel_diagEnd fun _ ↦ Complex.conj_ofReal _).smul _
-  · exact (isHermitianKernel_shiftEnd_add (σ := (· - reduce E N (w p)))
-      (τ := (· + reduce E N (w p))) fun y y' ↦ by rw [sub_eq_iff_eq_add]; exact eq_comm).smul _
+theorem isHermitianKernel_hamiltonianZN (N : ℕ) (lam β c : ℝ) :
+    IsHermitianKernel (hamiltonianZN Λ plaq N lam β + (c : ℂ) • 1) := by
+  rw [hamiltonianZN_eq]
+  refine (((isHermitianKernel_diagEnd fun _ ↦ Complex.conj_ofReal _).add
+    (IsHermitianKernel.sum _ fun p _ ↦ ?_)).add ?_)
+  · exact (isHermitianKernel_shiftEnd_add (σ := (· + reduce E N (plaq p).2.flow))
+      (τ := (· - reduce E N (plaq p).2.flow)) fun y y' ↦ by
+        rw [sub_eq_iff_eq_add]; exact eq_comm).smul _
   · rw [← diagEnd_one]
     exact (isHermitianKernel_diagEnd fun _ ↦ by simp).smul _
 
-omit [DecidableEq E] in
 /-- **The Kogut–Susskind Hamiltonian has a Hermitian kernel.** -/
-theorem isHermitianKernel_hamiltonianKS (w : P → E → ℤ) (g : ℝ) :
-    IsHermitianKernel (hamiltonianKS w g) := by
+theorem isHermitianKernel_hamiltonianKS (g : ℝ) :
+    IsHermitianKernel (hamiltonianKS Λ plaq g) := by
+  rw [hamiltonianKS_eq]
   refine ((isHermitianKernel_diagEnd fun _ ↦ by simp).smul _).add
     (IsHermitianKernel.sum _ fun p _ ↦ ?_)
-  exact (isHermitianKernel_shiftEnd_add (σ := (· + w p)) (τ := (· - w p)) fun y y' ↦ by
-    rw [sub_eq_iff_eq_add]; exact eq_comm).smul _
+  exact (isHermitianKernel_shiftEnd_add (σ := (· + (plaq p).2.flow))
+    (τ := (· - (plaq p).2.flow)) fun y y' ↦ by rw [sub_eq_iff_eq_add]; exact eq_comm).smul _
 
-omit [DecidableEq E] in
 /-- The compression of the Kogut–Susskind Hamiltonian to a set of fluxes is symmetric. -/
-theorem isSymmetric_compress_hamiltonianKS (w : P → E → ℤ) (g : ℝ) (s : Finset (E → ℤ)) :
-    (compress s (hamiltonianKS w g)).IsSymmetric :=
-  isSymmetric_compressAlong id (isHermitianKernel_hamiltonianKS w g)
+theorem isSymmetric_compress_hamiltonianKS (g : ℝ) (s : Finset (E → ℤ)) :
+    (compress s (hamiltonianKS Λ plaq g)).IsSymmetric :=
+  isSymmetric_compressAlong id (isHermitianKernel_hamiltonianKS Λ plaq g)
 
 /-! ### The identification on the window -/
 
@@ -484,72 +594,77 @@ omit [DecidableEq E] in
 /-- **The electric term of the `ℤ_N` theory plus `λ |E|`** is the diagonal operator
 `λ Σ_e (1 - cos(δ E_e))`. -/
 theorem electricZN_add_smul_one (N : ℕ) (lam : ℝ) :
-    ∑ e, ((-(lam / 2) : ℝ) : ℂ) • (clockAt N e + clockAtStar N e) +
+    diagEnd (fun l : E → ZMod N ↦ ((-lam * ∑ e, cos (2 * π / N * (l e).val) : ℝ) : ℂ)) +
         ((lam * Fintype.card E : ℝ) : ℂ) • (1 : Module.End ℂ ((E → ZMod N) →₀ ℂ)) =
       diagEnd fun l ↦ ((lam * ∑ e, (1 - cos (2 * π / N * (l e).val)) : ℝ) : ℂ) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [clockAt_add_clockAtStar, LinearMap.add_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, diagEnd_single, Module.End.one_apply, Finsupp.smul_single,
-    smul_eq_mul, ← Finsupp.single_finsetSum, ← Finsupp.single_add]
-  congr 1
-  have hcard : ((lam * Fintype.card E : ℝ) : ℂ) * a = ∑ _e : E, (lam : ℂ) * a := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    push_cast
-    ring
-  rw [hcard, ← Finset.sum_add_distrib]
-  push_cast
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun e _ ↦ by ring
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, diagEnd_single, Module.End.one_apply,
+    Finsupp.smul_single, smul_eq_mul, ← Finsupp.single_add, ← add_mul]
+  congr 2
+  rw [← Complex.ofReal_add, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+    nsmul_eq_mul]
+  ring_nf
 
-omit [DecidableEq E] in
 /-- **The Kogut–Susskind Hamiltonian minus the electric error** is, on the integer fluxes, the
 operator with the matrix elements of the `ℤ_N` Hamiltonian plus `λ |E|`: the plaquette terms are
 the same shifts, read on the integers, and the electric terms agree up to `electricError`. -/
-theorem hamiltonianKS_sub_diagEnd (N : ℕ) [NeZero N] (w : P → E → ℤ) (g lam : ℝ) :
-    hamiltonianKS w g - diagEnd (fun l ↦ (electricError N g lam l : ℂ)) =
+theorem hamiltonianKS_sub_diagEnd (N : ℕ) [NeZero N] (g lam : ℝ) :
+    hamiltonianKS Λ plaq g - diagEnd (fun l ↦ (electricError N g lam l : ℂ)) =
       diagEnd ((fun l ↦ ((lam * ∑ e, (1 - cos (2 * π / N * (l e).val)) : ℝ) : ℂ)) ∘
           reduce E N) +
-        ∑ p, ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (lower (w p) + raise (w p)) := by
-  rw [hamiltonianKS, add_sub_right_comm]
+        ∑ p, ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (raise (plaq p).2.flow + lower (plaq p).2.flow) := by
+  rw [hamiltonianKS_eq, add_sub_right_comm]
   congr 1
-  · refine Finsupp.lhom_ext fun l a ↦ ?_
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, diagEnd_single, Finsupp.smul_single,
-      smul_eq_mul, ← Finsupp.single_sub, Function.comp_apply, reduce_apply, cos_val_intCast]
-    congr 1
-    simp only [electricError]
-    push_cast
-    simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun e _ ↦ by ring
-  · exact Finset.sum_congr rfl fun p _ ↦ by rw [add_comm]
+  refine Finsupp.lhom_ext fun l a ↦ ?_
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, diagEnd_single, Finsupp.smul_single,
+    smul_eq_mul, ← Finsupp.single_sub, Function.comp_apply, reduce_apply, cos_val_intCast]
+  congr 1
+  simp only [electricError]
+  push_cast
+  simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun e _ ↦ by ring
 
 omit [DecidableEq E] in
+/-- **A shift on a flux window**: let `s` be a set of integer fluxes with `|l_e| ≤ M` on every
+link, let `|u_e| ≤ K` and `2 M + K < N`. The shift by `u` modulo `N`, compressed to the `ℤ_N`
+fluxes `l mod N`, `l ∈ s`, in the basis `s`, is the compression of the integer shift by `u` to
+`s`: the shift of a flux of `s` modulo `N` lands on a flux of `s` modulo `N` exactly when the
+integer shift lands on it. This holds for every integer flow `u`, the flow of a plaquette loop or
+not. -/
+theorem compressAlong_raise {N M K : ℕ} (hN : 2 * M + K < N) {u : E → ℤ}
+    (hu : ∀ e, |u e| ≤ K) {s : Finset (E → ℤ)} (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) :
+    compressAlong (reduce E N) s (raise (reduce E N u)) = compress s (raise u) :=
+  compressAlong_shiftEnd fun c hc c' hc' ↦ reduce_add_eq_iff hN hu (hs c hc) (hs c' hc')
+
+omit [DecidableEq E] in
+/-- **The opposite shift on a flux window**, as in `LGT.ZNLimit.compressAlong_raise`. -/
+theorem compressAlong_lower {N M K : ℕ} (hN : 2 * M + K < N) {u : E → ℤ}
+    (hu : ∀ e, |u e| ≤ K) {s : Finset (E → ℤ)} (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) :
+    compressAlong (reduce E N) s (lower (reduce E N u)) = compress s (lower u) :=
+  compressAlong_shiftEnd fun c hc c' hc' ↦ by
+    have h := reduce_add_eq_iff hN (u := -u)
+      (fun e ↦ by rw [Pi.neg_apply, abs_neg]; exact hu e) (hs c hc) (hs c' hc')
+    rwa [map_neg, ← sub_eq_add_neg, ← sub_eq_add_neg] at h
+
 /-- **The two Hamiltonians on a flux window**: let `s` be a set of integer fluxes with `|l_e| ≤ M`
-on every link, let the plaquette flows satisfy `|w_{p,e}| ≤ K`, and let `2 M + K < N`. The
-compression of `H_N + λ |E|` (plaquette coupling `β = 1 / g²`) to the `ℤ_N` fluxes `l mod N`,
-`l ∈ s`, written in the basis `s`, is the compression of `H_KS` to `s` minus the electric error:
-the plaquette terms agree exactly, because the shift of a flux of `s` modulo `N` lands on a flux
-of `s` modulo `N` exactly when the integer shift lands on it. -/
-theorem compressAlong_hamiltonianZN {N M K : ℕ} (hN : 2 * M + K < N) {w : P → E → ℤ}
-    (hw : ∀ p e, |w p e| ≤ K) (g lam : ℝ) {s : Finset (E → ℤ)}
+on every link, let the flows of the plaquette loops satisfy `|w_{p,e}| ≤ K`, and let
+`2 M + K < N`. The compression of `H_N + λ |E|` (plaquette coupling `β = 1 / g²`) to the `ℤ_N`
+fluxes `l mod N`, `l ∈ s`, written in the basis `s`, is the compression of `H_KS` to `s` minus the
+electric error: the plaquette terms agree exactly (`LGT.ZNLimit.compressAlong_raise`,
+`LGT.ZNLimit.compressAlong_lower`). -/
+theorem compressAlong_hamiltonianZN {N M K : ℕ} (hN : 2 * M + K < N)
+    (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) (g lam : ℝ) {s : Finset (E → ℤ)}
     (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) :
     compressAlong (reduce E N) s
-        (hamiltonianZN N w lam (g ^ 2)⁻¹ + ((lam * Fintype.card E : ℝ) : ℂ) • 1) =
-      compress s (hamiltonianKS w g) -
+        (hamiltonianZN Λ plaq N lam (g ^ 2)⁻¹ + ((lam * Fintype.card E : ℝ) : ℂ) • 1) =
+      compress s (hamiltonianKS Λ plaq g) -
         compress s (diagEnd fun l ↦ (electricError N g lam l : ℂ)) := by
   have : NeZero N := ⟨by omega⟩
   have hinj := injOn_reduce (by omega : 2 * M < N) hs
-  have hraise : ∀ p, compressAlong (reduce E N) s (raise (reduce E N (w p))) =
-      compress s (raise (w p)) := fun p ↦
-    compressAlong_shiftEnd fun c hc c' hc' ↦ reduce_add_eq_iff hN (hw p) (hs c hc) (hs c' hc')
-  have hlower : ∀ p, compressAlong (reduce E N) s (lower (reduce E N (w p))) =
-      compress s (lower (w p)) := fun p ↦
-    compressAlong_shiftEnd fun c hc c' hc' ↦ by
-      have h := reduce_add_eq_iff hN (u := -w p)
-        (fun e ↦ by rw [Pi.neg_apply, abs_neg]; exact hw p e) (hs c hc) (hs c' hc')
-      rwa [map_neg, ← sub_eq_add_neg, ← sub_eq_add_neg] at h
   rw [compress_eq_compressAlong, compress_eq_compressAlong, ← map_sub,
-    hamiltonianKS_sub_diagEnd, hamiltonianZN, add_right_comm, electricZN_add_smul_one]
-  simp only [map_add, map_sum, map_smul, compressAlong_diagEnd hinj, hraise, hlower]
+    hamiltonianKS_sub_diagEnd, hamiltonianZN_eq, add_right_comm, electricZN_add_smul_one]
+  simp only [map_add, map_sum, map_smul, compressAlong_diagEnd hinj,
+    compressAlong_raise hN (hw _) hs, compressAlong_lower hN (hw _) hs]
   rfl
 
 omit [DecidableEq E] in
@@ -576,7 +691,6 @@ theorem abs_electricError_le {N M : ℕ} (hN : N ≠ 0) (g : ℝ) {l : E → ℤ
 
 /-! ### The spectra -/
 
-omit [DecidableEq E] in
 /-- **The large-`N` limit of the `ℤ_N` theory on a flux window**: let `s` be a set of integer
 fluxes with `|l_e| ≤ M` on every link (the window `W_M`, or its gauge-invariant part
 `LGT.ZNLimit.gaugeWindow`), let the plaquette flows satisfy `|w_{p,e}| ≤ K` and `2 M + K < N`.
@@ -584,30 +698,30 @@ With `λ = g² / δ²`, `δ = 2π / N`, and the plaquette coupling `1 / g²`, so
 compression of `H_N + λ |E|` to the `ℤ_N` fluxes `s mod N` and of the compression of `H_KS` to
 `s` decreasingly: the `i`-th ones differ by at most `|E| g² (2π)² M⁴ / (24 N²)`. Source:
 arXiv:1503.02312, lines 856–866 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
-theorem abs_eigenvalues_compressAlong_sub_le {N M K : ℕ} (hN : 2 * M + K < N) {w : P → E → ℤ}
-    (hw : ∀ p e, |w p e| ≤ K) (g : ℝ) {s : Finset (E → ℤ)} (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M)
-    {n : ℕ} (hn : Module.finrank ℂ (EuclideanSpace ℂ s) = n) (i : Fin n) :
-    |(isSymmetric_compressAlong (s := s) (reduce E N) (isHermitianKernel_hamiltonianZN N w
+theorem abs_eigenvalues_compressAlong_sub_le {N M K : ℕ} (hN : 2 * M + K < N)
+    (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) (g : ℝ) {s : Finset (E → ℤ)}
+    (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) {n : ℕ} (hn : Module.finrank ℂ (EuclideanSpace ℂ s) = n)
+    (i : Fin n) :
+    |(isSymmetric_compressAlong (s := s) (reduce E N) (isHermitianKernel_hamiltonianZN Λ plaq N
           (coupling N g) (g ^ 2)⁻¹ (coupling N g * Fintype.card E))).eigenvalues hn i -
-        (isSymmetric_compress_hamiltonianKS w g s).eigenvalues hn i| ≤
+        (isSymmetric_compress_hamiltonianKS Λ plaq g s).eigenvalues hn i| ≤
       Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24 := by
   refine Perturbation.abs_eigenvalues_sub_le _ _ hn (fun x ↦ ?_) i
-  rw [compressAlong_hamiltonianZN hN hw g _ hs, sub_sub_cancel]
+  rw [compressAlong_hamiltonianZN Λ plaq hN hw g _ hs, sub_sub_cancel]
   refine norm_compress_diagEnd_le (by positivity) (fun l hl ↦ ?_) x
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact abs_electricError_le (by omega) g (hs l hl)
 
-omit [DecidableEq E] in
 /-- **The spectra converge as `N → ∞`**, for a fixed flux window: the `i`-th eigenvalue of the
 compression of `H_N + λ |E|` to the `ℤ_N` fluxes `s mod N` tends to the `i`-th eigenvalue of the
 compression of `H_KS` to `s`. Source: arXiv:1503.02312, lines 856–866. -/
-theorem tendsto_eigenvalues_compressAlong {M K : ℕ} {w : P → E → ℤ} (hw : ∀ p e, |w p e| ≤ K)
+theorem tendsto_eigenvalues_compressAlong {M K : ℕ} (hw : ∀ p e, |(plaq p).2.flow e| ≤ K)
     (g : ℝ) {s : Finset (E → ℤ)} (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) {n : ℕ}
     (hn : Module.finrank ℂ (EuclideanSpace ℂ s) = n) (i : Fin n) :
     Tendsto (fun N : ℕ ↦ (isSymmetric_compressAlong (s := s) (reduce E N)
-        (isHermitianKernel_hamiltonianZN N w (coupling N g) (g ^ 2)⁻¹
+        (isHermitianKernel_hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹
           (coupling N g * Fintype.card E))).eigenvalues hn i) atTop
-      (𝓝 ((isSymmetric_compress_hamiltonianKS w g s).eigenvalues hn i)) := by
+      (𝓝 ((isSymmetric_compress_hamiltonianKS Λ plaq g s).eigenvalues hn i)) := by
   have h0 : Tendsto (fun N : ℕ ↦ Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) atTop
       (𝓝 0) := by
     have := ((((tendsto_const_div_atTop_nhds_zero_nat (2 * π)).pow 2).const_mul
@@ -618,13 +732,11 @@ theorem tendsto_eigenvalues_compressAlong {M K : ℕ} {w : P → E → ℤ} (hw 
     (squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) ?_ h0)
   filter_upwards [eventually_gt_atTop (2 * M + K)] with N hN
   rw [Real.dist_eq]
-  exact abs_eigenvalues_compressAlong_sub_le hN hw g hs hn i
+  exact abs_eigenvalues_compressAlong_sub_le Λ plaq hN hw g hs hn i
 
 /-! ### The Gauss laws on the window -/
 
 section Gauss
-
-variable {V : Type*} [Fintype V] [DecidableEq V] (Λ : Lattice V E)
 
 omit [DecidableEq E] [Fintype V] in
 /-- **The divergence commutes with the reduction modulo `N`**: the `ℤ_N` Gauss law of a reduced
@@ -691,14 +803,15 @@ the same sorted eigenvalues up to `|E| g² (2π)² M⁴ / (24 N²)`. By
 `H_N + λ |E|` to the `ℤ_N` flux states of the window satisfying the `ℤ_N` Gauss law. Source:
 arXiv:1503.02312, lines 856–884 and line 726. -/
 theorem abs_eigenvalues_gaugeWindow_sub_le {N M K : ℕ} (hN : 2 * M + K < N)
-    {w : P → E → ℤ} (hw : ∀ p e, |w p e| ≤ K) (g : ℝ) (q : V → ℤ) {n : ℕ}
+    (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) (g : ℝ) (q : V → ℤ) {n : ℕ}
     (hn : Module.finrank ℂ (EuclideanSpace ℂ (gaugeWindow Λ q M)) = n) (i : Fin n) :
     |(isSymmetric_compressAlong (s := gaugeWindow Λ q M) (reduce E N)
-          (isHermitianKernel_hamiltonianZN N w (coupling N g) (g ^ 2)⁻¹
+          (isHermitianKernel_hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹
             (coupling N g * Fintype.card E))).eigenvalues hn i -
-        (isSymmetric_compress_hamiltonianKS w g (gaugeWindow Λ q M)).eigenvalues hn i| ≤
+        (isSymmetric_compress_hamiltonianKS Λ plaq g (gaugeWindow Λ q M)).eigenvalues hn i| ≤
       Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24 :=
-  abs_eigenvalues_compressAlong_sub_le hN hw g (fun _ hl ↦ ((mem_gaugeWindow Λ).mp hl).1) hn i
+  abs_eigenvalues_compressAlong_sub_le Λ plaq hN hw g
+    (fun _ hl ↦ ((mem_gaugeWindow Λ).mp hl).1) hn i
 
 end Gauss
 
