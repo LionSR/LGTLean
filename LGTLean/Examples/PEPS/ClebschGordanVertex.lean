@@ -39,9 +39,9 @@ The intertwining lemmas of the first section mention no gauge theory and move to
 the next QICLean pin.
 
 **Scope restriction (finite virtual and physical alphabets):** see
-`docs/paper-gaps/zb15_finite_alphabets.tex`. That the Clebsch–Gordan coefficients of `SU(2)`
-(`LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/`) are intertwiners for the Wigner
-matrices is not formalized, since the Wigner matrices are not available here.
+`docs/paper-gaps/zb15_finite_alphabets.tex`. The instance with the Clebsch–Gordan coefficients
+of `SU(2)` (`LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/`), which intertwine the
+Wigner matrices, is `LGTLean/Examples/PEPS/SU2ClebschGordanVertex.lean`.
 
 Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqsym1`
 (lines 306–311) and Appendix A (lines 790–830).
