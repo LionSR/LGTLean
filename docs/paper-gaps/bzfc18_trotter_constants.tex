@@ -9,7 +9,7 @@
 \title{The Trotter Error Bounds of a Digital Lattice Gauge Theory with Matter: Constants and
 Omitted Commutators}
 \author{}
-\date{2026-12-14}
+\date{2026-12-15}
 
 \begin{document}
 \maketitle
@@ -240,15 +240,60 @@ computed from the algebra of the terms rather than bounded by products of norms.
   of lines 1120, 1136 and 1143 that \texttt{firstordertrott} sums.
 \end{itemize}
 
-Open: the cubic constant $2\lambda_{GM}^3d_U$ of line 1171 and the nested
-commutators $[[H_E,H_{GM}],H_{GM}]$ (line 1160) and $[[H_M,H_{GM}],H_{GM}]$
-(line 1165), whose exact one-body form follows from
-\texttt{lie\_dressedHop\_dressedHop} but whose $d_U$ bound is not assembled;
-the second-order total with the sharp constants; the bridge from the bonds of a
-Kogut--Susskind Hamiltonian to dressed bonds (the hypotheses $\kappa,\zeta$ of
-\texttt{\_sharp\_of\_le} discharged on the model); a commutative coefficient
-algebra for the group-element realization; and the explicit cubic-lattice
-evaluation of the counts against \texttt{firstordertrott} and
-\texttt{secondordertrott}.
+\paragraph{Sharp nested constants.} In
+\texttt{LGTLean/Reduction/Digital/TrotterSharpNested.lean} the weights of the
+second-order count are replaced triple by triple
+(\texttt{KogutSusskind.sharpNestedWeight}) for bonds
+$t\psi^\dagger_xW\psi_y+\mathrm{h.c.}$ with $x\ne y$ and $W$ a unitary matrix with
+entries in a coefficient algebra (\texttt{LGT.GaugeSystem.UnitaryBond}).
+\begin{itemize}
+\item \emph{Three bonds} (line 1171). If three bonds meet pairwise and share a
+  vertex, the double commutator is a single tunnelling term along a path of
+  two or three bonds and its adjoint, of norm at most $\lambda_{GM}^3d_U$
+  (\texttt{norm\_lie\_lie\_unitaryBondTerm\_le}). Summed over the triples this
+  gives the per-triple constant of line 1171. Three bonds forming a triangle
+  would give a closed loop instead; this needs the hypothesis that pairwise
+  meeting bonds share a vertex, true on every bipartite lattice
+  (\texttt{UnitaryBond.inter\_nonempty\_of\_coloring}), and that distinct bonds
+  have distinct end points. Both hold on the hypercubic lattice of the source,
+  and on the periodic square lattice of side $L>2$; for $L=2$ the two links
+  between two neighbouring vertices give distinct bonds with the same end
+  points, and the theorem does not apply.
+\item \emph{A mass and two bonds} (line 1165). From
+  $[N_v,\psi^\dagger_xW\psi_y]=(\delta_{vx}-\delta_{vy})\psi^\dagger_xW\psi_y$, the
+  commutator $[M_v,h_l]$ is the current of the bond with coupling
+  $\mu_v(\delta_{vx}-\delta_{vy})t$, and $\|[[M_v,h_l],h_{l'}]\|\le M\lambda_{GM}^2d_U$
+  for $l\ne l'$, $2M\lambda_{GM}^2d_U$ for $l=l'$.
+\item \emph{Two masses and a bond} (line 1166): $M^2\lambda_{GM}d_U$.
+\item \emph{An electric term, a bond and a mass}, omitted by the source:
+  since $E_e$ and $M_v$ commute, $[[E_e,h_l],M_v]=[E_e,[h_l,M_v]]$, of norm at
+  most $2\varepsilon M\lambda_{GM}d_U$.
+\item The other triples keep $4w_aw_bw_c$ with $w=\beta,\varepsilon,\lambda_{GM}d_U$;
+  with $\eta=\lambda_{GM}d_U$ these are the constants of lines 1157--1162
+  ($[[H_E,H_{GM}],H_{GM}]$ with $4d_U^2$, $[[H_E,H_{GM}],H_E]$ with $4d_U$).
+\end{itemize}
+The second-order error is at most $\frac{|t|^3}{12N^2}$ times the count of
+overlapping triples with these weights
+(\texttt{KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_sharpNested}),
+and the first-order error at most the count of \texttt{\_sharp\_of\_le} with
+$\kappa=2M\lambda_{GM}d_U$, $\zeta=\lambda_{GM}^2d_U$ and $\eta=\lambda_{GM}d_U$
+(\texttt{norm\_exp\_sub\_trotter\_fermionic\_le\_unitaryBond}). The only norm
+hypotheses are $\|E_e\|\le\varepsilon$, $\|B_p\|\le\beta$, $|\mu_v|\le M$ and
+$|t_l|\le\lambda_{GM}$. For the group-element basis of a finite group the link
+variables are unitary matrices of diagonal operators, which form a coefficient
+algebra (\texttt{Digital.isCoefficientAlgebra\_linkDiagonalAlgebra}), and every
+gauge--matter term is a unitary bond
+(\texttt{Digital.gaugeMatterTerm\_eq\_unitaryBondTerm}). In
+\texttt{LGTLean/Models/FiniteGroupFermion/TrotterSharp.lean} both bounds are
+stated for the staggered-fermion model on the periodic square lattice of even
+side $L>2$ (\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_unitaryBond},
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_sharpNested}), with $\varepsilon$
+and $\beta$ the largest electric and magnetic terms and $d_U=1$ for one-dimensional
+characters.
+
+Open: the explicit cubic-lattice evaluation of the counts against
+\texttt{firstordertrott} and \texttt{secondordertrott}, in particular the partial
+sums of lines 1176--1182; and the coefficient algebra of the representation
+basis of a compact group, whose link entries do not commute.
 
 \end{document}
