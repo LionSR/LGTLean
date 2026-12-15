@@ -142,11 +142,53 @@ cross terms with the component off $K_\delta$. For eigenvalues at most $E$,
 $\delta\sim\sqrt{N_0}$ makes the error $O(N_0^{-1/2})$ at fixed $\lambda$, $g$,
 $E$ and lattice.
 
-What remains is a scope restriction. The operator comparison is between the
-second-order effective Hamiltonians on the gauge-invariant subspace, with the
-electric energy added to them: the Feshbach--Schur bounds are proved for
-$H_G+V$ without the electric energy, and the chain from $H_G+V+g\sum_e\delta_e^2$
-to $H_{\mathrm{rot}}$ is not closed. The window $|\delta_e|\le\delta$ is a sharp
+The chain from the atomic Hamiltonian is closed by a Feshbach--Schur bound with
+a block-diagonal term that is not small. Let $H=H_0+D+V$ with $H_0$, $K$,
+$\Delta$, $V$, $v$ and $R$ as above, and $D$ symmetric, positive semidefinite
+and mapping $K$ into $K$ (so $D$ has no matrix elements between $K$ and
+$K^\perp$, and $H_0+D\ge\Delta$ on $K^\perp$ whatever $\lVert D\rVert$). Let
+$T=PDP-PVRVP$ on $K$ and assume the relative bound
+$\langle RV\varphi,DRV\varphi\rangle\le a\langle\varphi,D\varphi\rangle+b\lVert\varphi\rVert^2$
+for $\varphi\in K$, $a,b\ge0$. Completing the square gives
+$\langle\varphi+\chi,H(\varphi+\chi)\rangle=\langle\varphi,T\varphi\rangle
++\langle\chi+RV\varphi,H_0(\chi+RV\varphi)\rangle+\langle\chi,V\chi\rangle
++\langle\chi,D\chi\rangle$ for $\chi\in K^\perp$. With both spectra sorted
+decreasingly, $\mu_j\ge-v^2/\Delta$; the trial space $(1-RV)W$ gives
+$\lambda_{n-m+j}\le\mu_j+2v^3/\Delta^2+a(\mu_j+v^2/\Delta)+b$; the trial space
+$W\oplus K^\perp$, dropping $\langle\chi,D\chi\rangle\ge0$, gives
+$\lambda_{n-m+j}\ge\mu_j-2(\mu_j+v)v^2/\Delta^2$ when $2(\mu_j+v)\le\Delta$; and
+$\lambda_i\ge\Delta-v$ for $i<n-m$. So every eigenvalue of $H$ below
+$\Delta/2-v-v^2/\Delta$ is the $(n-m+j)$-th, with $2(\mu_j+v)\le\Delta$, and
+$|\lambda_{n-m+j}-\mu_j|\le2v^3/\Delta^2+(2v^2/\Delta^2+a)(\mu_j+v^2/\Delta)+b$.
+The error depends on $D$ only through the relative bound and the energy
+$\mu_j$, not through $\lVert D\rVert$.
+
+For the electric energy $D=g\sum_e\delta_e^2$, $g\ge0$, on the sector of $N$
+atoms: it is diagonal, so it commutes with the Gauss generators, and with
+$\lVert\delta\rVert=(\sum_e\delta_e^2)^{1/2}$ a hop moves the vector $\delta$
+by $e_p-e_q$, hence $\lVert\delta\rVert$ by at most $\sqrt2$; then
+$\lVert\,\lVert\delta\rVert a_p^\dagger a_qx\rVert\le\frac{N+1}2(\lVert\,\lVert\delta\rVert x\rVert+\sqrt2\lVert x\rVert)$
+and $\langle Vx,DVx\rangle\le2v^2(\langle x,Dx\rangle+2g\lVert x\rVert^2)$,
+which gives the relative bound for $R=(2\lambda)^{-1}$ with
+$a=v^2/(2\lambda^2)$ and $b=gv^2/\lambda^2$. Here $T=H_{\mathrm{at}}$, so for
+$H=H_G+g\sum_e\delta_e^2+V$, $v=|\kappa_0||\kappa|C/2$, $4v\le\lambda$ and
+$2(\mu_j+v)\le\lambda$,
+\[
+|\lambda_{n-m+j}(H)-\lambda_j(H_{\mathrm{at}})|\le\frac{2v^3}{\lambda^2}
++\frac{5v^2}{2\lambda^2}\Bigl(\lambda_j(H_{\mathrm{at}})+\frac{v^2}{\lambda}\Bigr)
++\frac{gv^2}{\lambda^2},
+\]
+and with the comparison of the effective theories, for $g>0$ and $\delta>0$,
+$|\lambda_{n-m+j}(H)-\lambda_j(H_{\mathrm{rot}})|$ is at most this plus
+$\eta(\delta)/(2\lambda)+4s\sqrt{(\max(\lambda_j(H_{\mathrm{at}}),\lambda_j(H_{\mathrm{rot}}))+s)/(g\delta^2)}$.
+For eigenvalues at most $E$, $\delta\sim\sqrt{N_0}$ and fixed $\lambda$, $g$,
+$E$ and lattice, the error from the atomic Hamiltonian to compact QED is
+$O(v^3/\lambda^2+v^2(E+g)/\lambda^2+N_0^{-1/2})$.
+
+What remains is a scope restriction. The chain from $H_G+g\sum_e\delta_e^2+V$
+to $H_{\mathrm{rot}}$ holds on the sector of $N+1\le CN_0$ atoms, for the
+eigenvalues of $H_{\mathrm{at}}$ with $2(\mu_j+v)\le\lambda$ (energies small
+compared with the penalty). The window $|\delta_e|\le\delta$ is a sharp
 form of the source's ``expectation value, as well as the uncertainty of $\delta$
 much smaller than $N_0$''; the comparison of the untruncated effective theories
 needs $g>0$ and is useful only for eigenvalues small compared with $g\delta^2$.
@@ -303,6 +345,23 @@ tail bound) and \texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le\_of\_tail},
 hold for any symmetric operators on a finite-dimensional space
 (\texttt{Reduction/WeylPerturbation.lean}).
 
+\texttt{LGT.Feshbach.eigenvalues\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.le\_eigenvalues\_of\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.sub\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_add\_le},
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_add\_of\_hasEigenvalue} and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_add} give the
+Feshbach--Schur bound with a positive block-diagonal term, for any symmetric
+operators on a finite-dimensional space (\texttt{Reduction/FeshbachDiagonal.lean}).
+\texttt{LGT.PenaltyPlaquette.norm\_electricRoot\_smul\_sum\_hopSector\_le} is the
+relative bound of the electric energy of the excitations;
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_electric\_sub\_atomicEffective\_le},
+\texttt{LGT.PenaltyPlaquette.sub\_le\_eigenvalues\_electric} and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_atomicEffective\_of\_hasEigenvalue\_electric}
+compare $H_G+g\sum_e\delta_e^2+V$ with $H_{\mathrm{at}}$, and
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_electric\_sub\_rotorEffective\_le}
+with $H_{\mathrm{rot}}$ (\texttt{Examples/PenaltyPlaquetteElectric.lean}).
+
 \texttt{LGT.AbelianFlux.stagger} is the relabelling of the flux basis by signs
 on the links (\texttt{Realization/AbelianFluxStagger.lean}), with
 \texttt{LGT.AbelianFlux.stagger\_symm}, \texttt{LGT.AbelianFlux.sum\_stagger\_mul},
@@ -321,14 +380,13 @@ the square lattice (\texttt{Examples/PenaltyPlaquetteCQED.lean}).
 
 \section{Elimination plan}
 
-The rotor limit is proved for the effective theories; closing the chain to the
-atomic Hamiltonian needs a Feshbach--Schur bound for $H_G+V+g\sum_e\delta_e^2$,
-where the electric energy commutes with the Gauss generators and preserves the
-gauge-invariant subspace but is not small: the second-order error acquires terms
-of order $g\lVert V\rVert^2/\lambda^2$, and the comparison holds for energies
-small compared with $\lambda$. A bound uniform in the size of the
-lattice needs local, rather than global, norm estimates of the hops, and a tail
-bound per link rather than for $\sum_e\delta_e^2$. The canonical transformation
+The chain from the atomic Hamiltonian $H_G+g\sum_e\delta_e^2+V$ to the
+rotor theory is closed on the sector of $N$ atoms, for energies small compared
+with $\lambda$. A bound uniform in the size of the lattice needs local, rather
+than global, norm estimates of the hops (here $v$ grows with the number of
+hops, so the window $2(\mu_j+v)\le\lambda$ and the error degrade with the
+lattice), a relative bound of the electric energy per link, and a tail bound
+per link rather than for $\sum_e\delta_e^2$. The canonical transformation
 \texttt{eq:cantrans} needs no further work: it is exact, and transports any
 statement proved in the variables of the atoms to those of compact QED.
 
