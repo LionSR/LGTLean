@@ -993,6 +993,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   intertwiners in place of the Clebsch–Gordan coefficients and any weights `α` of the sectors,
   satisfies `eqsym1` and gives a gauge-invariant state
   (`Examples/PEPS/ClebschGordanVertex.lean`, `LGT.PEPS.RepBasis.gpeps_cg_invariant`)
+- [x] the `SU(2)` instance of `CGtensor` of 1511.08426: the Clebsch–Gordan coefficients of
+  `LGTLean/TauCeti/` intertwine the Wigner representations on sums of spins, so the tensor
+  with any weights and the sum over all intermediate spins satisfies `eqsym1`, and with
+  `eqBten2` gives a state invariant under `SU(2)` (any group into `SL(2, ℂ)`) on any lattice
+  with ordered legs and on the square torus (`Examples/PEPS/SU2ClebschGordanVertex.lean`,
+  `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus`)
 - [x] the Wigner matrices `D^j(M)` (matrices of `p(x) ↦ p(Mᵀx)` in the bases `x^α/√α!`): a
   representation, unitary for unitary `M`, `D^j(Mᵀ) = D^j(M)ᵀ`, `D^{1/2}(M) = M`, and
   `D^j([[1,t],[0,1]]) = exp(t J₋)`; the Clebsch–Gordan coefficients of `LGTLean/TauCeti/`
