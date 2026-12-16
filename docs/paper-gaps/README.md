@@ -52,7 +52,9 @@ Notes:
   `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
   finite group; the source states them for non-anomalous MPO symmetries. For
   MPO symmetries the fusion data, the local operators `û_g`, their group law and
-  commutation, and the local projectors are formalized; the gauging map is not.
+  commutation, the local projectors, the gauging map on the periodic chain and its
+  invariance `𝒢U_g = 𝒢` are formalized; the normal-subgroup relations and the
+  gauged MPS for MPO symmetries are not.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of
@@ -115,6 +117,13 @@ Notes:
   enough" as disjoint such regions at the two ends of every link; these give
   invertible neighbourhoods of every link, and both corollaries are formalized
   with the source's hypotheses.
+- `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
+  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
+  direction, for a bounded electric term commuting with the constraint: every
+  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
+  `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
+  third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
+  The converse with multiplicities and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional

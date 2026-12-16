@@ -973,11 +973,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`rightEdge_mul_leftEdge`, `commute_windowLeft_windowRight`), the local projectors idempotent
   and commuting (`localProj_mul_self`, `commute_windowLeft_windowRight_localProj`); note
   `docs/paper-gaps/gk22_onsite_scope.tex`
-- [ ] the MPO gauging map of arXiv:2209.07355 (lines 852–988): `û^{[i]}_g` placed on the
-  periodic chain, `𝒫 = Π_i 𝒫^{[i]}`, `𝒢ψ = 𝒫(ψ ⊗ |v⟩^{⊗L})` and its explicit form `eq:gaugeop`,
-  and `𝒢U_g = 𝒢` with `U_g = mpo (F.tensor g) L` (`eq:calc1`); then the normal-subgroup
-  relations (lines 1015–1083) and the gauged MPS `eq:gaugedmps` (lines 1118–1231) for MPO
-  symmetries
+- [x] the MPO gauging map of arXiv:2209.07355 on the periodic chain (lines 844–988):
+  `û^{[i]}_g = placeOp L i (localOp fd g)`, commuting for `i ≠ j`
+  (`LGT.MPOGauging.commute_placeOp_localOp`), `𝒫 = Π_i 𝒫^{[i]}` a projector
+  (`States/MPOGauging/Chain.lean`, `gaugeProj_mul_self`); `𝒢ψ = 𝒫(ψ ⊗ |v⟩^{⊗L})`
+  (`States/MPOGauging/GaugingMap.lean`, `LGT.MPOGauging.gaugingMap`), its explicit form
+  `eq:gaugeop` (`gaugingMap_apply_eq_sum`, `gaugingMap_apply`) and `𝒢 U_h = 𝒢` with
+  `U_h = mpo (F.tensor h) L` (`gaugingMap_mul_mpo`, `eq:calc1`); chains of at least two sites
+- [ ] the normal-subgroup relations (arXiv:2209.07355, lines 1015–1083) and the gauged MPS
+  `eq:gaugedmps` (lines 1118–1231) for MPO symmetries, from `gaugingMap_apply`; delete the
+  window lemmas of `LocalOperator.lean` superseded by `commute_placeOp_localOp`; move the
+  ordered-product lemmas of `Chain.lean` to QICLean
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
@@ -1400,9 +1406,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `H_eff = −4ε²/Δ + 4ε⁴/Δ³ − (2ε⁴/Δ³)(U_□ + U_□†)`, the source's coefficient and sign
   (`fourthOrderOn_eq_two`); the spectrum with multiplicities to `2048(Σ|ε_s|)⁶/Δ⁵`
   (`abs_eigenvalues_sub_loop_le`)
+- [x] the electric term of [AngMom] in the loop method (arXiv:1303.5040v3, lines 1031–1139): a
+  fourth-order bound for `H₀ + D + V` with `D` commuting with `H₀`
+  (`Reduction/FeshbachFourthDiagonal.lean`, `LGT.Feshbach.exists_hasEigenvalue_fourthOrder_add`,
+  error `32v²(v+d)³/Δ⁴ + 4cv/Δ²`, the mixed terms bounded through `‖[D, V]‖ ≤ c`), and on several
+  plaquettes with commuting ancillas the effective Hamiltonian `P H_E P` plus the plaquette term
+  (`Examples/LoopMethodElectric.lean`, `LGT.LoopMethodLattice.Lattice.exists_hasEigenvalue_electric`;
+  one direction, scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
 - [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
   sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); the electric term of [AngMom]; a Fock-space instance of `FermionPlaquette`
+  bound); for the electric term, the converse with multiplicities, the explicit mixed terms
+  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; a Fock-space instance of
+  `FermionPlaquette`
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending

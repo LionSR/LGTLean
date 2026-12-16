@@ -5,6 +5,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
+import LGTLean.Examples.LoopMethodElectric
 import LGTLean.Examples.LoopMethodFermion
 import LGTLean.Examples.LoopMethodLattice
 import LGTLean.Examples.LoopMethodUniform
@@ -296,6 +297,7 @@ import LGTLean.Reduction.FeshbachConverse
 import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
+import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
@@ -325,7 +327,9 @@ import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.LocalSymmetryIrrepBasis
+import LGTLean.States.MPOGauging.Chain
 import LGTLean.States.MPOGauging.Fusion
+import LGTLean.States.MPOGauging.GaugingMap
 import LGTLean.States.MPOGauging.LocalOperator
 import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
