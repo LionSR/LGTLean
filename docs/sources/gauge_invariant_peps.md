@@ -71,8 +71,8 @@ Key finding: A never invokes the Fundamental Theorem of PEPS/MPS. Its proofs use
 2. `lem:fundamental` (a), (b), with uniqueness and invertibility — proved.
 3. `thm:1`, including the homomorphism property — proved modulo the gaps in §7.
 4. `thm:2` — proved modulo the gaps.
-5. Corollary on normal A with unital B — sketch only. Formalized with "normal + big enough" read as invertible neighbourhoods of every link (`exists_intertwiners_of_gaugeOp_eq_of_unital`); scope restriction `bgmpzc24_big_enough.tex`.
-6. Corollary on local onsite symmetry ⇒ U_v A_v=A_v — proved from `thm:2`. A direct form (an injective region containing all neighbours of v but not v) is [not in paper]. Formalized from `thm:2` (`vertexTensor_invariant_of_onsite_symmetry`).
+5. Corollary on normal A with unital B — sketch only. Formalized with the source's hypotheses (`exists_intertwiners_of_gaugeOp_eq_of_isNormal`), normal and big enough defined by `IsNormal`/`IsBigEnough` (local fix `bgmpzc24_big_enough.tex`, resolved); the form for invertible neighbourhoods is `exists_intertwiners_of_gaugeOp_eq_of_unital`.
+6. Corollary on local onsite symmetry ⇒ U_v A_v=A_v — proved from `thm:2`. A direct form (an injective region containing all neighbours of v but not v) is [not in paper]. Formalized from `thm:2` (`vertexTensor_invariant_of_onsite_symmetry`); for a normal state on a big enough graph, `vertexTensor_invariant_of_onsite_symmetry_of_isNormal`.
 7. Sufficiency on arbitrary oriented graphs: `thm:1` and `thm:2` relations for any invertible V(g) ⇒ gauge invariance. B proves the square-lattice case (L414–432); the graph version is [not in paper].
 8. Global version: B L316–322 — proved. Formalized (`network_global_invariant`; gauged form `gaugeOp_const_gpeps`, `gaugeOp_const_eq_noncommProd`).
 9. `eqBten2` satisfies `eqsym2` — unproved in B. A's finite-group B=Σ_{g,h}|gh⟩⊗|g)(h| with U(g)=Q(L⊗L⊗R^†⊗R^†)Q^† (A L516–524) is asserted, not proved.

@@ -1207,9 +1207,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   tensors give the intertwiner relations on all links and at all vertices at once
   (`exists_intertwiners_of_gaugeOp_eq_of_unital`), and a local on-site symmetry acts trivially
   on the vertex tensor (`vertexTensor_invariant_of_onsite_symmetry`)
-  (`States/PEPS/GaugeCorollaries.lean`; scope restriction `docs/paper-gaps/bgmpzc24_big_enough.tex`)
-- [ ] the step from a normal PEPS on a big enough graph to invertible neighbourhoods of every
-  link (`bgmpzc24_big_enough.tex`)
+  (`States/PEPS/GaugeCorollaries.lean`)
+- [x] the step from a normal PEPS on a big enough graph to invertible neighbourhoods: normality
+  with respect to a family of regions (`LGT.PEPS.IsNormal`: injective blocked full subgraphs
+  `fullRegion`, in the state with trivial link tensors) and a graph big enough for it
+  (`LGT.PEPS.IsBigEnough`: disjoint members at the two ends of every link) give invertible
+  neighbourhoods for unital link tensors (`hasInvertibleNeighbourhoods_of_isNormal`, via
+  `IsInjectiveRegion.of_linkWeight`); both corollaries with the source's hypotheses
+  (`exists_intertwiners_of_gaugeOp_eq_of_isNormal`,
+  `vertexTensor_invariant_of_onsite_symmetry_of_isNormal`; local fix
+  `docs/paper-gaps/bgmpzc24_big_enough.tex`, resolved)
 - [x] transport of gauge-invariant PEPS along lattice isomorphisms that may reverse links
   (`Gauge/LatticeIso.lean`: `Lattice.Iso`, `Lattice.reverse`; `States/PEPS/Transport.lean`):
   the state, gauge invariance, injective regions and both conclusions of `thm:1` pull back
