@@ -45,7 +45,7 @@ on the middle edge, the second site and the last edge (`LGT.MPOGauging.windowRig
 
 The group is finite, as in the source (line 588), and every hypothesis is one of the source's
 (lines 452, 476–503, 612–666). The local operators are placed on a window of the chain; their
-placement on the whole chain, the projectors `𝒫^{[i]}` and the gauging map
+placement on the whole chain, the global projector `𝒫 = Π_i 𝒫^{[i]}` and the gauging map
 `𝒢ψ = 𝒫(ψ ⊗ |v⟩)` (lines 844–988) are not yet formalized
 (`docs/paper-gaps/gk22_onsite_scope.tex`).
 
@@ -56,12 +56,17 @@ Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–842.
 * `LGT.MPOGauging.EdgeIndex` — the basis of the gauge field `⊕_x ℂ^{χ_x}` of an edge.
 * `LGT.MPOGauging.leftEdge`, `LGT.MPOGauging.rightEdge` — the edge factors of `û_g`.
 * `LGT.MPOGauging.localOp` — the local operator `û_g` of `eq:locsym`.
+* `LGT.MPOGauging.windowLeft`, `LGT.MPOGauging.windowRight` — placements on a window of two sites.
+* `LGT.MPOGauging.localProj` — the local projector `𝒫^{[i]}`.
 
 ## Main results
 
 * `LGT.MPOGauging.localOp_mul` — `û_{g₁} û_{g₂} = û_{g₁ g₂}`.
 * `LGT.MPOGauging.rightEdge_mul_leftEdge` — `eq:commUsimp`.
 * `LGT.MPOGauging.commute_windowLeft_windowRight` — `eq:commU`.
+* `LGT.MPOGauging.localProj_mul_self`,
+  `LGT.MPOGauging.commute_windowLeft_windowRight_localProj` — the local projectors
+  `𝒫^{[i]} = |G|⁻¹ Σ_g û^{[i]}_g` are idempotent and neighbouring ones commute (lines 844–850).
 -/
 
 open scoped Matrix Kronecker
@@ -439,6 +444,62 @@ theorem commute_windowLeft_windowRight
   conv_lhs => enter [2, b, 2, d]; rw [Finset.sum_comm]
   conv_lhs => rw [Finset.sum_comm]
   conv_lhs => enter [2, d]; rw [Finset.sum_comm]
+
+omit [Group G] [Fintype G] [Fintype α] in
+/-- Placing on the window is additive and homogeneous: placing `c • Σ_i M_i` on the first three
+factors gives `c • Σ_i` of the placed operators. -/
+theorem windowLeft_smul_sum {ι : Type*} (c : ℂ) (t : Finset ι)
+    (M : ι → Matrix (EdgeIndex F × α × EdgeIndex F) (EdgeIndex F × α × EdgeIndex F) ℂ) :
+    windowLeft (c • ∑ i ∈ t, M i) = c • ∑ i ∈ t, windowLeft (M i) := by
+  ext p q
+  simp [windowLeft, Matrix.sum_apply, Finset.sum_mul, Finset.mul_sum, mul_assoc]
+
+omit [Group G] [Fintype G] [Fintype α] in
+/-- Placing on the window is additive and homogeneous: placing `c • Σ_i M_i` on the last three
+factors gives `c • Σ_i` of the placed operators. -/
+theorem windowRight_smul_sum {ι : Type*} (c : ℂ) (t : Finset ι)
+    (M : ι → Matrix (EdgeIndex F × α × EdgeIndex F) (EdgeIndex F × α × EdgeIndex F) ℂ) :
+    windowRight (c • ∑ i ∈ t, M i) = c • ∑ i ∈ t, windowRight (M i) := by
+  ext p q
+  simp [windowRight, Matrix.sum_apply, Finset.mul_sum, mul_left_comm]
+
+end Window
+
+/-! ### The local projectors -/
+
+/-- **The local projector** `𝒫^{[i]} = |G|⁻¹ Σ_g û^{[i]}_g` (arXiv:2209.07355, lines 844–848). -/
+noncomputable def localProj (fd : F.FusionData) :
+    Matrix (EdgeIndex F × α × EdgeIndex F) (EdgeIndex F × α × EdgeIndex F) ℂ :=
+  (Fintype.card G : ℂ)⁻¹ • ∑ g, localOp fd g
+
+/-- **The local projector is idempotent** (arXiv:2209.07355, lines 844–848): `𝒫² = 𝒫`, from the
+group law of the local operators. -/
+theorem localProj_mul_self (hfus : IsExactFusion fd) (htriv : IsTrivialAssociator fd)
+    (hinj : ∀ g, Kraus.IsInjective (F.tensor g)) : localProj fd * localProj fd = localProj fd := by
+  have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have hsum : (∑ g, localOp fd g) * ∑ h, localOp fd h =
+      (Fintype.card G : ℂ) • ∑ k, localOp fd k := by
+    simp only [Finset.sum_mul, Finset.mul_sum, localOp_mul hfus htriv hinj]
+    have hk : ∀ g, ∑ k, localOp fd (k * g) = ∑ k, localOp fd k := fun g ↦
+      Equiv.sum_comp (Equiv.mulRight g) (fun k ↦ localOp fd k)
+    simp [hk, Finset.card_univ, Nat.cast_smul_eq_nsmul]
+  rw [localProj, Matrix.smul_mul, Matrix.mul_smul, hsum, smul_smul, smul_smul]
+  congr 1
+  field_simp
+
+section Window
+
+variable [DecidableEq α]
+
+/-- **Neighbouring local projectors commute** (arXiv:2209.07355, lines 848–850): from `eq:commU`.
+-/
+theorem commute_windowLeft_windowRight_localProj
+    {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
+    (htriv : IsTrivialAssociator fd) :
+    Commute (windowLeft (localProj fd)) (windowRight (localProj fd)) := by
+  rw [localProj, windowLeft_smul_sum, windowRight_smul_sum]
+  refine (Commute.sum_left _ _ _ fun g _ ↦ ?_).smul_left _ |>.smul_right _
+  exact Commute.sum_right _ _ _ fun g' _ ↦ commute_windowLeft_windowRight hZ htriv g g'
 
 end Window
 
