@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Net.BasisInner
+import LGTLean.Realization.RepresentationBasisSpinNetwork
 
 /-!
 # The strong-coupling flux tube minimizes the expectation of the electric energy
@@ -59,11 +60,6 @@ representation is refuted by `LGTLean/Examples/S3Screening.lean` and
 `LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`; the bound only uses the representations on
 the blocks and holds for every basis of every block. See
 `docs/paper-gaps/su2_monomial_coupling.tex`.
-
-## Main definitions
-
-* `LGT.RepBasis.stateBasis` — the product basis of the state space from bases of the matter and
-  of the blocks.
 
 ## Main results
 
@@ -169,18 +165,6 @@ theorem le_expectation_electric [Fintype V] [Fintype E] {z : G} {χ : ι → ℂ
       (le_sum_of_configProj_ne_zero Λ C matter hz hc hf0 hfc hω φ hφ hΨ hx hv hr)) (hB _)
 
 /-! ### The inner product of a product basis -/
-
-variable (d MM) in
-/-- **The product basis of the state space**: the products over the vertices and links of a
-basis `bM v` of the matter at every vertex and, on every link, of the union over the blocks `J`
-of a basis `bJ J` of the block `V_J ⊗ V_J^*`. For orthonormal `bM v` and `bJ J`,
-`ManyBody.basisInner (stateBasis d MM bM bJ)` is the inner product of the state space. -/
-def stateBasis [Finite V] [Finite E] {κM : V → Type*} (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
-    {κ : ι → Type*} (bJ : ∀ J, Module.Basis (κ J) ℂ (Matrix (d J) (d J) ℂ)) :
-    Module.Basis ((∀ v, κM v) × (E → Σ J, κ J)) ℂ
-      ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)) :=
-  (Basis.piTensorProduct bM).tensorProduct
-    (Basis.piTensorProduct fun _ : E ↦ DFinsupp.basis bJ)
 
 omit [DecidableEq V] [DecidableEq E] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- **Every vector of the product basis lies in one configuration**: `P_r` fixes it if its blocks

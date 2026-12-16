@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Rep.Basic
-import LGTLean.Rep.PiKroneckerRepresentation
+import LGTLean.Rep.VertexRepresentation
 
 /-!
 # The Fourier transform on every link and the gauge action in the representation basis
@@ -33,7 +33,7 @@ indices of the link `e` it acts by
 
 that is by the contragredient `D^∨(h) = D(h⁻¹)ᵀ` of `D^{j_e}` at the source on the row index and
 by `D^{j_e}` at the target on the column index (`LGT.GroupElement.gaugeRep_linkFourier`, with the
-matrix `LGT.GroupElement.sectorGauge`). For unitary `D` the contragredient is the complex
+matrix `LGT.sectorGauge`). For unitary `D` the contragredient is the complex
 conjugate `D^*`. Accordingly, a wave function is gauge invariant exactly when, in every sector
 `j`, its coefficient array is invariant under `⊗_e D^∨(k_{s(e)}) ⊗ D(k_{t(e)})`
 (`LGT.GroupElement.linkFourier_mem_invariants_iff`).
@@ -63,8 +63,10 @@ group; this file treats finite groups, as `LGT.FiniteFourier`. Recorded in
   `x j a` to wave functions, and `LGT.GroupElement.linkFourierEquiv` the transform as a linear
   equivalence.
 * `LGT.GroupElement.gaugeRep` — the gauge group acting on wave functions, `(Θ_k f)(g) = f(k⁻¹·g)`.
-* `LGT.GroupElement.sectorGauge` — `k ↦ ⊗_e D^∨(k_{s(e)}) ⊗ D(k_{t(e)})`, the gauge action on the
-  coefficient arrays of one sector.
+
+The gauge action on the coefficient arrays of one sector, `k ↦ ⊗_e D^∨(k_{s(e)}) ⊗ D(k_{t(e)})`,
+is `LGT.sectorGauge` (`LGTLean/Rep/VertexRepresentation.lean`), shared with the representation
+basis of compact groups.
 
 ## Main results
 
@@ -146,26 +148,6 @@ end GaugeRep
 
 /-! ### The representation states of all links -/
 
-section Sector
-
-variable [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
-  [Fintype E] [DecidableEq E] (Λ : Lattice V E)
-
-/-- **The gauge action on the coefficient arrays of the sector `j`**:
-`k ↦ ⊗_e D^∨_{j_e}(k_{s(e)}) ⊗ D_{j_e}(k_{t(e)})`, the contragredient `D^∨(h) = D(h⁻¹)ᵀ` at the
-source of every link acting on the row index and `D` at the target on the column index. -/
-def sectorGauge (j : E → ι) :
-    (V → G) →* Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j e) × d (j e)) ℂ where
-  toFun k := piKronecker fun e ↦ dualHom (D (j e)) (k (Λ.src e)) ⊗ₖ D (j e) (k (Λ.dst e))
-  map_one' := by simp
-  map_mul' k k' := by simp [piKronecker_mul, Matrix.mul_kronecker_mul]
-
-theorem sectorGauge_apply (j : E → ι) (k : V → G) :
-    sectorGauge D Λ j k =
-      piKronecker fun e ↦ dualHom (D (j e)) (k (Λ.src e)) ⊗ₖ D (j e) (k (Λ.dst e)) :=
-  rfl
-
-end Sector
 
 section Fourier
 
