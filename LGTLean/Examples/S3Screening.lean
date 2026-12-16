@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.D3
+import LGTLean.Gauge.StaticCharge
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 
 /-!
@@ -32,9 +33,10 @@ charges.
 
 On the square lattice on the rectangle of `(k + 4) × (l + 2)` vertices, with the charges at the
 two lower corners and `T` the links of the two end plaquettes, the eigenvalue is `8 f(r)` while
-the horizontal coordinate, a potential of slope at most one, differs by `k + 3` between the
-charges (`LGT.S3Screening.screenedState_rectangle`). So for no `c > 0` does the conclusion of
-the flux-tube bound hold on the whole family (`LGT.S3Screening.not_forall_le_eigenvalue`). The
+the horizontal coordinate `LGT.rectangleCoordinate`, a potential of slope at most one, differs
+by `k + 3` between the charges (`LGT.S3Screening.screenedState_rectangle`). So for no `c > 0`
+does the conclusion of the flux-tube bound hold on the whole family
+(`LGT.S3Screening.not_forall_le_eigenvalue`). The
 ingredient that fails is the centre: `D₃` has trivial centre, and only the identity acts on `r`
 as a scalar (`LGT.S3Screening.center_eq_bot`, `LGT.S3Screening.eq_one_of_rep_eq_smul_one`), so
 the element `z` of the bound acts trivially on the charge, `ω = 1`
@@ -58,8 +60,11 @@ one or no links of `T` leaving it, and `1` at a charge (with the matter index `1
 that no link of `T` leaves).
 
 The generic declarations of the first section (the gauge average, the entry functional and the
-product formula, `LGT.Matter.static`) mention no specific group; they belong next to
-`LGT.RepBasis.configProj` and `LGT.Matter`, and are stated here until a second use settles them.
+product formula) mention no specific group; they belong next to `LGT.RepBasis.configProj`, and
+are stated here until a second use settles them. The static charge `LGT.Matter.static` is in
+`LGTLean/Gauge/StaticCharge.lean`, and the end plaquettes and the horizontal coordinate of the
+rectangle are in `LGTLean/Gauge/Lattices/SquareRectangle.lean`; the adjoint charges of `SU(2)`
+(`LGTLean/Examples/SU2AdjointScreening.lean`) use them too.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 and lines 1150–1157 (`E₀ = (g²/2) C₂(r) R`); the source treats `U(1)` and `SU(2)`. The group `D₃`
@@ -70,7 +75,6 @@ charges by gluons.
 ## Main definitions
 
 * `LGT.RepBasis.gaugeAverage` — the average of a state over the gauge group of a finite group.
-* `LGT.Matter.static` — a static charge in a representation `Q`.
 * `LGT.S3Screening.irrepRep` — the irreducible representations of `D₃`.
 * `LGT.S3Screening.screenedState` — the charges `r` at `x` and `y` bound by loops of flux `r`.
 
@@ -192,29 +196,6 @@ theorem tensorFunctional_gaugeAverage (μ : ∀ v, Module.Dual ℂ (MM v)) (m : 
   rw [hs, hd, mul_assoc]
 
 end RepBasis
-
-/-- **A static charge**: the matter space `ℂ^k` on which the gauge group acts by a representation
-`Q`, with vanishing multiplets, so that no matter operator moves the charge. -/
-def Matter.static {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-    (Dj : G →* Matrix n n ℂ) {k : Type*} [Fintype k] [DecidableEq k] (Q : G →* Matrix k k ℂ) :
-    Matter Dj (Module.End ℂ (k → ℂ)) where
-  charge := ((Matrix.toLinAlgEquiv' : Matrix k k ℂ ≃ₐ[ℂ] Module.End ℂ (k → ℂ)).toRingEquiv
-    |>.toMonoidHom.comp Q).toHomUnits
-  ψ := 0
-  ψdag := 0
-  charge_ψdag g := by
-    ext a
-    simp
-  charge_ψ g := by
-    ext a
-    simp
-
-/-- A static charge acts on `ℂ^k` by its representation matrix. -/
-theorem Matter.static_charge_apply {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-    (Dj : G →* Matrix n n ℂ) {k : Type*} [Fintype k] [DecidableEq k] (Q : G →* Matrix k k ℂ)
-    (g : G) (w : k → ℂ) :
-    ((Matter.static Dj Q).charge g : Module.End ℂ (k → ℂ)) w = Matrix.mulVec (Q g) w :=
-  rfl
 
 namespace S3Screening
 
@@ -475,14 +456,6 @@ theorem plaquette_deg {m n : ℕ} (p : Fin m × Fin n) (v : Fin (m + 1) × Fin (
 
 variable (k l : ℕ)
 
-/-- The plaquette at the left end of the rectangle of `(k + 4) × (l + 2)` vertices. -/
-def leftPlaquette : Fin (k + 3) × Fin (l + 1) :=
-  (0, 0)
-
-/-- The plaquette at the right end of the rectangle. -/
-def rightPlaquette : Fin (k + 3) × Fin (l + 1) :=
-  (Fin.last (k + 2), 0)
-
 /-- The charge at the lower left corner of the rectangle. -/
 def leftCharge : Fin (k + 4) × Fin (l + 2) :=
   (0, 0)
@@ -494,19 +467,13 @@ def rightCharge : Fin (k + 4) × Fin (l + 2) :=
 
 /-- The links of the two end plaquettes, carrying the two loops of flux. -/
 def loops : Finset ((Fin (k + 3) × Fin (l + 2)) ⊕ (Fin (k + 4) × Fin (l + 1))) :=
-  (rectanglePlaquette (leftPlaquette k l)).links ∪ (rectanglePlaquette (rightPlaquette k l)).links
-
-/-- The two end plaquettes share no link. -/
-theorem disjoint_plaquettes : Disjoint (rectanglePlaquette (leftPlaquette k l)).links
-    (rectanglePlaquette (rightPlaquette k l)).links := by
-  simp only [rectanglePlaquette, Lattice.Path.links, insert_empty_eq, leftPlaquette,
-    rightPlaquette, Finset.disjoint_insert_left, Finset.disjoint_insert_right,
-    Finset.disjoint_singleton, Finset.mem_insert, Finset.mem_singleton]
-  simp [Fin.ext_iff]
+  (rectanglePlaquette (rectangleLeftPlaquette k l)).links ∪
+    (rectanglePlaquette (rectangleRightPlaquette k l)).links
 
 /-- The two loops have eight links. -/
 theorem card_loops : (loops k l).card = 8 := by
-  rw [loops, Finset.card_union_of_disjoint (disjoint_plaquettes k l),
+  rw [loops, Finset.card_union_of_disjoint
+    (disjoint_rectangleLeftPlaquette_rectangleRightPlaquette k l),
     card_links_rectanglePlaquette, card_links_rectanglePlaquette]
   rfl
 
@@ -517,10 +484,11 @@ theorem deg_loops (v : Fin (k + 4) × Fin (l + 2)) :
       (if ((v.1 : ℕ) = 0 ∨ (v.1 : ℕ) = 1) ∧ ((v.2 : ℕ) = 0 ∨ (v.2 : ℕ) = 1) then 2 else 0) +
         if ((v.1 : ℕ) = k + 2 ∨ (v.1 : ℕ) = k + 3) ∧ ((v.2 : ℕ) = 0 ∨ (v.2 : ℕ) = 1) then 2
         else 0 := by
-  rw [outDeg_add_inDeg, loops, Finset.sum_union (disjoint_plaquettes k l), ← outDeg_add_inDeg,
-    ← outDeg_add_inDeg, plaquette_deg, plaquette_deg]
-  simp only [leftPlaquette, rightPlaquette, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ,
-    Fin.val_zero, Fin.val_last, zero_add]
+  rw [outDeg_add_inDeg, loops,
+    Finset.sum_union (disjoint_rectangleLeftPlaquette_rectangleRightPlaquette k l),
+    ← outDeg_add_inDeg, ← outDeg_add_inDeg, plaquette_deg, plaquette_deg]
+  simp only [rectangleLeftPlaquette, rectangleRightPlaquette, Fin.ext_iff, Fin.val_castSucc,
+    Fin.val_succ, Fin.val_zero, Fin.val_last, zero_add]
 
 /-- Every vertex lies on zero or two links of the loops. -/
 theorem deg_loops_mem (v : Fin (k + 4) × Fin (l + 2)) :
@@ -545,20 +513,10 @@ theorem deg_rightCharge :
   rw [deg_loops]
   simp [rightCharge]
 
-/-- The horizontal coordinate, a potential of slope at most one. -/
-def coordinate (v : Fin (k + 4) × Fin (l + 2)) : ℤ :=
-  v.1
-
-/-- The horizontal coordinate changes by at most one along a link. -/
-theorem abs_coordinate_sub_le (e : (Fin (k + 3) × Fin (l + 2)) ⊕ (Fin (k + 4) × Fin (l + 1))) :
-    |coordinate k l ((squareRectangle (k + 3) (l + 1)).src e) -
-      coordinate k l ((squareRectangle (k + 3) (l + 1)).dst e)| ≤ 1 := by
-  rcases e with ⟨i, b⟩ | ⟨a, j⟩ <;> simp [coordinate]
-
 /-- The charges are `k + 3` apart in the horizontal coordinate. -/
 theorem coordinate_rightCharge_sub :
-    coordinate k l (rightCharge k l) - coordinate k l (leftCharge k l) = k + 3 := by
-  simp [coordinate, rightCharge, leftCharge]
+    rectangleCoordinate (rightCharge k l) - rectangleCoordinate (leftCharge k l) = k + 3 := by
+  simp [rectangleCoordinate, rightCharge, leftCharge]
 
 /-- **Two charges in the two-dimensional representation of `S₃` at distance `k + 3` are screened
 at the energy `8 f(r)`**: on the square lattice on the rectangle of `(k + 4) × (l + 2)` vertices,
@@ -609,8 +567,8 @@ theorem not_forall_le_eigenvalue (C : RepBasis.Coupling irrepRep Dj) {f : Irrep 
         (fun _ ↦ C.gaugeLink) (matter (leftCharge k l) (rightCharge k l) Dj)).electric
           (fun _ ↦ RepBasis.electric fun J ↦ (f J : ℂ))) a Ψ →
         ∃ t : ℝ, a = t ∧
-          c * ((coordinate k l (rightCharge k l) - coordinate k l (leftCharge k l) : ℤ) : ℝ) ≤
-            t := by
+          c * ((rectangleCoordinate (rightCharge k l) - rectangleCoordinate (leftCharge k l) :
+            ℤ) : ℝ) ≤ t := by
   intro h
   obtain ⟨k, hk⟩ := exists_nat_gt (8 * f .std / c)
   obtain ⟨hinv, heig⟩ := screenedState_rectangle Dj k l C hf

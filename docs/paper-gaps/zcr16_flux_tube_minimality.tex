@@ -52,8 +52,24 @@ The counterexample is \texttt{LGT.S3Screening.screenedState\_rectangle} and
 \texttt{LGT.S3Screening.not\_forall\_le\_eigenvalue}; the centre of $S_3$ is
 trivial (\texttt{LGT.S3Screening.center\_eq\_bot},
 \texttt{eq\_one\_of\_matterEmb\_charge}), so the hypothesis of the general
-theorem cannot be met (\texttt{Examples/S3Screening.lean}). The adjoint $SU(2)$
-case is not formalized.
+theorem cannot be met (\texttt{Examples/S3Screening.lean}).
+
+The adjoint $SU(2)$ case is
+\texttt{LGT.SU2AdjointScreening.screenedState\_rectangle} and
+\texttt{LGT.SU2AdjointScreening.not\_forall\_le\_eigenvalue}
+(\texttt{Examples/SU2AdjointScreening.lean}), for any group with a representation
+$D$ of determinant one and the untruncated links. Static charges of spin one at
+$x$ and $y$ are bound by loops of flux $\frac12$ through each of them, contracted
+with the Clebsch--Gordan coefficients of $\frac12\otimes\frac12\to1$; the state
+is gauge invariant, nonzero, and an eigenvector of $H_E$ with eigenvalue
+$\frac{g^2}{2}\cdot\frac34\,(|p_x|+|p_y|)$
+(\texttt{LGT.SU2AdjointScreening.hasEigenvector\_screenedState}), which is $3g^2$
+on the rectangle at every distance $k+2$. An element acting by scalars on every
+block has $D(z)=\pm1$ and acts trivially on spin one
+(\texttt{LGT.SU2AdjointScreening.eq\_one\_of\_matterEmb\_charge}), so again the
+hypothesis of the general theorem cannot be met. As for the flux tube, the link
+variable is that of the normalized coupling
+(\texttt{docs/paper-gaps/su2\_monomial\_coupling.tex}).
 
 \section{Elimination plan}
 
