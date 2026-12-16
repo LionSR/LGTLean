@@ -70,6 +70,9 @@ Recorded in `docs/paper-gaps/zc19_auxiliary_u1_average.tex`.
 * The auxiliary gauge group is `G × U(1)`, not `U(N) = (SU(N) × U(1))/ℤ_N`; both have the same
   invariant states, and `U(N)` is the image of `G × U(1)` under the representation
   `D'(g, θ) = θ D(g)` (the quotient is ignored in the source as well, line 768).
+
+The image and the kernel of `ev` on the physical states, and the isomorphism of the physical
+spaces claimed at lines 828–833, are in `AuxiliaryU1Physical.lean`.
 -/
 
 open Matrix

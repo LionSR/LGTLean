@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Module.LinearMap.End
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.NoZeroSMulDivisors.Defs
+import Mathlib.Tactic.Abel
+
+/-!
+# Weight vectors of distinct weights are independent
+
+For a family of operators `T θ` on a vector space, a weight vector of weight `χ` is a vector `m`
+with `T θ m = χ(θ) m` for every `θ`. Weight vectors of pairwise distinct weights that sum to zero
+all vanish: the argument of Dedekind's independence of characters. Applied to the gauge
+transformations of an abelian group, it separates the components of a state by their charges.
+
+This file mentions no gauge theory; it belongs in QICLean or Mathlib. It is stated here for the
+charge sectors of the auxiliary `U(1)` field (`LGTLean/Reduction/FermionElimination/
+AuxiliaryU1Physical.lean`) and moves with the next QICLean release.
+
+## Main results
+
+* `LGT.eq_zero_of_sum_eq_zero_of_weight` — weight vectors of pairwise distinct weights summing to
+  zero vanish.
+-/
+
+namespace LGT
+
+/-- **Weight vectors of distinct weights summing to zero vanish.** If `T θ (m i) = χ i θ • m i`
+for every `θ` and the weights `χ i` are pairwise distinct on `s`, then `Σ_{i ∈ s} m i = 0` forces
+`m i = 0` for every `i ∈ s`. -/
+theorem eq_zero_of_sum_eq_zero_of_weight {K M Θ ι : Type*} [Field K] [AddCommGroup M]
+    [Module K M] (T : Θ → Module.End K M) (χ : ι → Θ → K) {s : Finset ι}
+    (hχ : Set.InjOn χ s) {m : ι → M} (hm : ∀ i θ, T θ (m i) = χ i θ • m i)
+    (hs : ∑ i ∈ s, m i = 0) : ∀ i ∈ s, m i = 0 := by
+  classical
+  induction s using Finset.induction_on generalizing m with
+  | empty => simp
+  | insert a s ha ih =>
+    have hχs : Set.InjOn χ s := hχ.mono (Finset.coe_subset.2 (Finset.subset_insert a s))
+    rw [Finset.sum_insert ha] at hs
+    have hb : ∀ b ∈ s, m b = 0 := by
+      intro b hb
+      have hne : χ a ≠ χ b := fun h ↦ ha (by
+        rw [hχ (Finset.mem_coe.2 (Finset.mem_insert_self a s))
+          (Finset.mem_coe.2 (Finset.mem_insert_of_mem hb)) h]
+        exact hb)
+      obtain ⟨θ, hθ⟩ := Function.ne_iff.1 hne
+      have hm' : ∀ i θ', T θ' ((χ i θ - χ a θ) • m i) = χ i θ' • ((χ i θ - χ a θ) • m i) := by
+        intro i θ'
+        rw [map_smul, hm, smul_comm]
+      have hs' : ∑ i ∈ s, (χ i θ - χ a θ) • m i = 0 := by
+        have h1 := congrArg (fun x ↦ T θ x - χ a θ • x) hs
+        simp only [map_add, map_sum, hm, map_zero, smul_zero, sub_zero, smul_add,
+          Finset.smul_sum] at h1
+        rw [← h1]
+        simp only [sub_smul, Finset.sum_sub_distrib]
+        abel
+      have h := ih hχs hm' hs' b hb
+      rw [← inv_smul_smul₀ (sub_ne_zero.2 (Ne.symm hθ)) (m b), h, smul_zero]
+    intro i hi
+    rcases Finset.mem_insert.1 hi with rfl | hi
+    · rwa [Finset.sum_eq_zero hb, add_zero] at hs
+    · exact hb i hi
+
+end LGT

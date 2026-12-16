@@ -7,13 +7,14 @@
 \input{command}
 
 \title{The Auxiliary $U(1)$ Field of the $SU(N)$ Elimination: Evaluation at
-$\phi=0$ in Place of the Normalized Group Average}
+$\phi=0$ in Place of the Normalized Group Average, and the Isomorphism of the
+Physical Spaces}
 \author{}
 \date{2026-12-16}
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{open}
+\gapnote{false-source}{resolved}
 
 \section{Source}
 
@@ -86,13 +87,41 @@ Three further points.
   for every physical state of the enlarged theory, so the image of
   $\mathrm{ev}$ lies in the states of total charge zero, the analogue of the
   parity restriction of the auxiliary $\mathbb Z_2$ construction.
-\item The isomorphism of the physical spaces (lines 828--833) holds on a
-  forest. On a lattice with closed paths, $\mathrm{ev}$ restricted to the
-  physical states has a kernel (states with auxiliary flux around a loop
-  whose evaluation vanishes), and the physical space of the $SU(N)$ theory of
-  total charge zero is the quotient of that of the enlarged theory by this
-  kernel. This is the algebraic form of the topological sectors that the
-  source mentions for periodic boundaries.
+\item The isomorphism of the physical spaces (lines 828--833) is false on
+  every lattice with a closed path that follows no link twice, open boundary
+  conditions included: a two-dimensional lattice with open boundaries has
+  plaquettes. Let $k$ be a flux whose divergence is the charge distribution of
+  a nonzero physical state $\psi$, and $p$ such a closed path. The state
+  \begin{equation}
+    \psi\otimes\bigl(\lvert k\rangle-\lvert k+\mathrm{flow}(p)\rangle\bigr)
+  \end{equation}
+  is physical for $U(N)$, is nonzero, and has $\mathrm{ev}=0$; it is
+  orthogonal to every state $\Psi$ of the source, whose auxiliary holonomy
+  around every closed path is trivial. The auxiliary holonomies around closed
+  paths are gauge invariant, and since $H_{U(N)}$ contains no electric term of
+  the auxiliary field they are conserved: they are local superselection
+  sectors, not topological ones. The source's map $\psi\mapsto\Psi$ is an
+  isometry onto the sector of trivial auxiliary holonomy, not onto the
+  physical space of $H_{U(N)}$.
+
+  The corrected statement: $\mathrm{ev}$ is injective on the physical states
+  if and only if the lattice is a forest (given one nonzero physical state of
+  definite charges admitting a flux), and its image contains the physical
+  states of total charge zero (point 2) that are sums of states of definite
+  charges, as soon as every vertex is joined to a root by a path. On a forest
+  this is the isomorphism of the source; on a lattice with closed paths the
+  physical states of total charge zero are the quotient of the physical states
+  of the enlarged theory by the kernel of $\mathrm{ev}$, dual to the sector of
+  trivial auxiliary holonomy.
+
+  The proofs are algebraic. A physical state is $\chi=\sum_km_k\otimes\lvert
+  k\rangle$, finitely many $k$, with $m_k$ of auxiliary charges
+  $\operatorname{div}k$, and $\mathrm{ev}\,\chi=\sum_km_k$. Components of
+  distinct charges are linearly independent, as weight vectors of distinct
+  characters of $U(1)^V$; on a forest the divergence is injective on fluxes, so
+  $\mathrm{ev}\,\chi=0$ forces $\chi=0$. Conversely, $\psi$ physical of
+  charges $q$ with $\sum_vq_v=0$ is $\mathrm{ev}(\psi\otimes\lvert k\rangle)$
+  with $k=\sum_vq_v\,\mathrm{flow}(v\to r)$, whose divergence is $q$.
 \end{enumerate}
 
 \section{What is formalized}
@@ -105,12 +134,22 @@ $\mathrm{ev}\,\Theta'_{(g,1)}=\Theta_g\,\mathrm{ev}$, the inclusion of
 $\mathrm{ev}$ of the physical states in the physical states, and the fermion
 elimination of arXiv:1805.05347 applied to the enlarged system with
 $z=(1,-1)$. For fermion Fock sites, the charge is $\theta^{n}$ with $n$ the
-number of fermions; the staggering constant of $Q_0$ (lines 777--781) is a
+number of fermions; the staggering constant of $Q_0$ (lines 508--513) is a
 static charge and is not included.
 
-Not formalized: the projection $\Pi$, the surjectivity of $\mathrm{ev}$ onto
-the physical states of total charge zero, and the description of its kernel
-on lattices with closed paths (and its injectivity on forests).
+The image and kernel of $\mathrm{ev}$ (points 2 and 3), for the same
+couplings and an arbitrary finite lattice: the necessity of total charge zero,
+the surjectivity onto the physical states of total charge zero spanned by
+states of definite charges, the injectivity on forests, the kernel element on
+a lattice with a closed path, and the characterization of forests by the
+injectivity.
+
+Not formalized: the projection $\Pi$ and the identity
+$\mathrm{ev}\circ\Pi=\mathrm{ev}$ on physical states; the decomposition of a
+physical state of total charge zero into physical states of definite charges,
+which holds for finite-dimensional matter and makes the image exactly the
+physical states of total charge zero; and the description of the whole kernel
+as the span of the states with auxiliary flux around closed paths.
 
 \section{Lean declarations}
 
@@ -124,6 +163,18 @@ on lattices with closed paths (and its injectivity on forests).
 \texttt{LGT.GaugeSystem.evalPhiZero\_comp\_fermionicHamiltonian},
 \texttt{LGT.GaugeSystem.evalPhiZero\_comp\_gauge\_inl},
 \texttt{LGT.GaugeSystem.evalPhiZero\_mem\_physical},
-\texttt{LGT.GaugeSystem.u1Extension\_globalConj\_fermionicHamiltonian}.
+\texttt{LGT.GaugeSystem.u1Extension\_globalConj\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.HasAuxCharge},
+\texttt{LGT.GaugeSystem.tmul\_basisVec\_mem\_physical},
+\texttt{LGT.GaugeSystem.auxCharges\_const\_evalPhiZero},
+\texttt{LGT.GaugeSystem.sum\_eq\_zero\_of\_hasAuxCharge},
+\texttt{LGT.GaugeSystem.exists\_mem\_physical\_evalPhiZero\_eq},
+\texttt{LGT.GaugeSystem.span\_le\_map\_evalPhiZero\_physical},
+\texttt{LGT.GaugeSystem.injOn\_evalPhiZero\_physical},
+\texttt{LGT.GaugeSystem.evalPhiZero\_cycle\_eq\_zero},
+\texttt{LGT.GaugeSystem.injOn\_evalPhiZero\_physical\_iff},
+\texttt{LGT.Lattice.IsForest},
+\texttt{LGT.Lattice.divergence\_sum\_zsmul\_flow},
+\texttt{LGT.Lattice.IsForest.divergence\_injective}.
 
 \end{document}
