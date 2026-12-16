@@ -38,6 +38,8 @@ is unsettled, and moves to QICLean together with `ManyBody.LocalNet`.
   definiteness.
 * `ManyBody.basisInner_map_left` — a `0`–`1` diagonal operator is self-adjoint.
 * `ManyBody.dfinsuppBasis_apply` — the vectors of the basis of a direct sum.
+* `ManyBody.basisInner_dfinsuppBasis` — the inner product of a direct sum is the sum of the
+  inner products of the summands.
 -/
 
 open scoped ComplexOrder
@@ -149,5 +151,23 @@ theorem dfinsuppBasis_apply {ι : Type*} [DecidableEq ι] {N : ι → Type*}
     DFinsupp.basis b k = DFinsupp.single k.1 (b k.1 k.2) := by
   rw [DFinsupp.basis, Module.Basis.coe_ofRepr]
   simp
+
+/-- **The inner product of a direct sum** for the union `DFinsupp.basis b` of bases `b i` of the
+summands is the sum over the summands of their inner products: `⟨u, v⟩ = Σ_i ⟨u_i, v_i⟩`. -/
+theorem basisInner_dfinsuppBasis {ι : Type*} [DecidableEq ι] {N : ι → Type*}
+    [∀ i, AddCommGroup (N i)] [∀ i, Module ℂ (N i)] [∀ i (x : N i), Decidable (x ≠ 0)]
+    {η : ι → Type*} (b : ∀ i, Module.Basis (η i) ℂ (N i)) (u v : Π₀ i, N i) :
+    basisInner (DFinsupp.basis b) u v = u.sum fun i x ↦ basisInner (b i) x (v i) := by
+  have hrepr : ∀ (w : Π₀ i, N i) (k : Σ i, η i),
+      (DFinsupp.basis b).repr w k = (b k.1).repr (w k.1) k.2 := fun _ _ ↦ rfl
+  rw [basisInner_eq_sum _ (s := u.support.sigma fun i ↦ ((b i).repr (u i)).support),
+    Finset.sum_sigma, DFinsupp.sum]
+  · refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [basisInner_eq_sum _ subset_rfl]
+    simp only [hrepr]
+  · intro k hk
+    rw [Finsupp.mem_support_iff, hrepr] at hk
+    rw [Finset.mem_sigma, DFinsupp.mem_support_iff, Finsupp.mem_support_iff]
+    exact ⟨fun h ↦ hk (by simp [h]), hk⟩
 
 end ManyBody

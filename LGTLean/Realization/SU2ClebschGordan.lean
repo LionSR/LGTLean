@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.BasisInner
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.SpecialValues
 
@@ -56,6 +57,8 @@ can use the Clebsch–Gordan coefficients of Tau Ceti.
 
 * `LGT.SU2Irreps.monoNorm` — the Fischer norm `√((J - a)! a!)` of the monomial `x₀^{J-a} x₁^a`.
 * `LGT.SU2Irreps.toOrthonormal` — a matrix between two degrees in the bases `x^α / √α!`.
+* `LGT.SU2Irreps.blockBasis`, `LGT.SU2Irreps.linkBasis` — the orthonormal bases `|J/2, a, b⟩`
+  of a block and of the link space: the monomial bases rescaled by the Fischer norms.
 
 ## Main results
 
@@ -63,6 +66,8 @@ can use the Clebsch–Gordan coefficients of Tau Ceti.
   are `√(dim J)` times the Clebsch–Gordan coefficients.
 * `LGT.SU2Irreps.blockInner_eq_trace_toOrthonormal` — the inner product of a block is the
   Hilbert–Schmidt inner product of its orthonormal form.
+* `LGT.SU2Irreps.linkInnerHom_eq_basisInner` — the inner product of the link space is
+  `ManyBody.basisInner` of `LGT.SU2Irreps.linkBasis`.
 * `LGT.SU2Irreps.toOrthonormal_normCoupling_ψ`, `LGT.SU2Irreps.toOrthonormal_normCoupling_φ` —
   the two factors of every block.
 * `LGT.SU2Irreps.toOrthonormal_normCoupling_U_single` — the link variable is `USum`.
@@ -379,6 +384,115 @@ theorem blockInner_eq_trace_toOrthonormal (J : ℕ) (Y X : Matrix (Fin (J + 1)) 
   simp only [star_mul', Complex.star_def, Complex.conj_ofReal]
   push_cast
   field_simp
+
+/-! ### The orthonormal basis of the link space -/
+
+/-- `LGT.SU2Irreps.toOrthonormal r c` as a linear equivalence: the change from the monomial
+bases to the orthonormal bases `x^α / √α!`. -/
+def toOrthonormalEquiv (r c : ℕ) :
+    Matrix (Fin (r + 1)) (Fin (c + 1)) ℂ ≃ₗ[ℂ] Matrix (Fin (r + 1)) (Fin (c + 1)) ℂ where
+  toFun := toOrthonormal r c
+  invFun Y := Matrix.of fun i j ↦ ((monoNorm r i / monoNorm c j : ℝ) : ℂ) * Y i j
+  map_add' A B := by
+    ext i j
+    simp [toOrthonormal_apply, mul_add]
+  map_smul' z A := by
+    ext i j
+    simp only [toOrthonormal_apply, Matrix.smul_apply, smul_eq_mul, RingHom.id_apply]
+    ring
+  left_inv A := by
+    ext i j
+    have hi : ((monoNorm r i : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos r i).ne'
+    have hj : ((monoNorm c j : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos c j).ne'
+    simp only [Matrix.of_apply, toOrthonormal_apply]
+    push_cast
+    field_simp
+  right_inv A := by
+    ext i j
+    have hi : ((monoNorm r i : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos r i).ne'
+    have hj : ((monoNorm c j : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos c j).ne'
+    simp only [Matrix.of_apply, toOrthonormal_apply]
+    push_cast
+    field_simp
+
+/-- **The orthonormal basis of a block** `V_J ⊗ V_J^*`: the states `|J/2, a, b⟩`, whose
+orthonormal form (`LGT.SU2Irreps.toOrthonormal`) is the matrix unit `E_{ab}`; in the monomial
+bases they are the rescaled matrix units `(√α! / √β!) E_{ab}` (`LGT.SU2Irreps.blockBasis_apply`).
+-/
+def blockBasis (J : ℕ) :
+    Module.Basis (Fin (J + 1) × Fin (J + 1)) ℂ (Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ) :=
+  (Matrix.stdBasis ℂ _ _).map (toOrthonormalEquiv J J).symm
+
+/-- The vectors of `LGT.SU2Irreps.blockBasis` are rescaled matrix units. -/
+theorem blockBasis_apply (J : ℕ) (a b : Fin (J + 1)) :
+    blockBasis J (a, b) = Matrix.single a b ((monoNorm J a / monoNorm J b : ℝ) : ℂ) := by
+  rw [blockBasis, Module.Basis.map_apply, Matrix.stdBasis_eq_single]
+  ext i j
+  change ((monoNorm J i / monoNorm J j : ℝ) : ℂ) * Matrix.single a b 1 i j = _
+  by_cases h : a = i ∧ b = j
+  · obtain ⟨rfl, rfl⟩ := h
+    simp
+  · simp [h]
+
+/-- The coefficients of a block in `LGT.SU2Irreps.blockBasis` are the entries of its orthonormal
+form. -/
+theorem blockBasis_repr_apply (J : ℕ) (Y : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ)
+    (k : Fin (J + 1) × Fin (J + 1)) :
+    (blockBasis J).repr Y k = toOrthonormal J J Y k.1 k.2 := by
+  rw [blockBasis, Module.Basis.map_repr, LinearEquiv.trans_apply, LinearEquiv.symm_symm]
+  change (Matrix.stdBasis ℂ _ _).repr (toOrthonormal J J Y) k = _
+  have h := congrArg (fun M : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ ↦ M k.1 k.2)
+    ((Matrix.stdBasis ℂ (Fin (J + 1)) (Fin (J + 1))).sum_repr (toOrthonormal J J Y))
+  have hb : ∀ x : Fin (J + 1) × Fin (J + 1),
+      Matrix.stdBasis ℂ (Fin (J + 1)) (Fin (J + 1)) x = Matrix.single x.1 x.2 1 :=
+    fun x ↦ Matrix.stdBasis_eq_single ℂ x.1 x.2
+  simp only [Matrix.sum_apply, Matrix.smul_apply, hb, Matrix.single_apply, smul_eq_mul, mul_ite,
+    mul_one, mul_zero] at h
+  rw [← h, Finset.sum_eq_single k (fun k' _ hk' ↦ ite_eq_right_iff.2 fun h ↦
+    (hk' (Prod.ext h.1 h.2)).elim) (by simp), ite_eq_left ⟨rfl, rfl⟩]
+
+/-- **The inner product of a block is that of its orthonormal basis**:
+`LGT.SU2Irreps.blockInner J` is `ManyBody.basisInner (blockBasis J)`. -/
+theorem basisInner_blockBasis (J : ℕ) (Y X : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ) :
+    ManyBody.basisInner (blockBasis J) Y X = blockInner J Y X := by
+  rw [ManyBody.basisInner_eq_sum _ (Finset.subset_univ _), blockInner_eq_trace_toOrthonormal,
+    Matrix.trace, Fintype.sum_prod_type]
+  simp only [blockBasis_repr_apply, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  rw [Finset.sum_comm]
+
+/-- **The orthonormal basis of the link space** `⊕_J V_J ⊗ V_J^*`: the states `|J/2, a, b⟩` of
+`LGT.SU2Irreps.blockBasis` in every block, the representation basis `|j m n⟩` of
+arXiv:1409.3085v2, lines 92–98, indexed as the Peter–Weyl basis. -/
+def linkBasis : Module.Basis (Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) ℂ
+    (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :=
+  DFinsupp.basis blockBasis
+
+theorem linkBasis_apply (k : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
+    linkBasis k = DFinsupp.single k.1
+      (Matrix.single k.2.1 k.2.2 ((monoNorm k.1 k.2.1 / monoNorm k.1 k.2.2 : ℝ) : ℂ)) := by
+  rw [linkBasis, ManyBody.dfinsuppBasis_apply, blockBasis_apply]
+
+/-- **The inner product of the link space is the one in which the representation basis is
+orthonormal**: `LGT.SU2Irreps.linkInnerHom`, the Fischer–Hilbert–Schmidt inner product
+`Σ_J tr(Ψ_J† G_J⁻¹ Φ_J G_J)` written in the monomial bases, is `ManyBody.basisInner` of the
+rescaled monomial basis `LGT.SU2Irreps.linkBasis`. -/
+theorem linkInnerHom_eq_basisInner (Ψ Φ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :
+    linkInnerHom Ψ Φ = ManyBody.basisInner linkBasis Ψ Φ := by
+  classical
+  rw [linkBasis, ManyBody.basisInner_dfinsuppBasis, linkInnerHom, DFinsupp.sumAddHom_apply]
+  simp only [basisInner_blockBasis]
+  change ∑ J ∈ Φ.support, blockInner J (Ψ J) (Φ J) = ∑ J ∈ Ψ.support, blockInner J (Ψ J) (Φ J)
+  have h1 : ∑ J ∈ Φ.support, blockInner J (Ψ J) (Φ J) =
+      ∑ J ∈ Ψ.support ∪ Φ.support, blockInner J (Ψ J) (Φ J) :=
+    Finset.sum_subset Finset.subset_union_right fun J _ hJ ↦ by
+      rw [DFinsupp.notMem_support_iff.1 hJ]
+      simp [blockInner]
+  have h2 : ∑ J ∈ Ψ.support, blockInner J (Ψ J) (Φ J) =
+      ∑ J ∈ Ψ.support ∪ Φ.support, blockInner J (Ψ J) (Φ J) :=
+    Finset.sum_subset Finset.subset_union_left fun J _ hJ ↦ by
+      rw [DFinsupp.notMem_support_iff.1 hJ]
+      simp [blockInner]
+  rw [h1, h2]
 
 /-! ### The blocks of the normalized link -/
 
