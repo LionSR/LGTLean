@@ -32,10 +32,12 @@ Notes:
   physical state; its inverse removes it, and the Gauss law gives
   `E(x) = Σ_{y≤x} Q(y)`, not `y < x`. Also the transformed Gauss law is `−Q`
   (line 257) and the scalar phase is `θ(x+e_i) − θ(x)` (line 285).
-- `zc19_fermion_hardcore_representation.tex` (scope restriction, open): the
-  composition of the fermion removal of arXiv:1805.05347 with the matter
-  removal of arXiv:1905.00652 (lines 418–434) needs the representation of
-  `η = cψ` by spin operators after `c` is removed, which is not formalized.
+- `zc19_fermion_hardcore_representation.tex` (scope restriction, resolved): the
+  representation of `η = cψ` by spins after `c` is removed (arXiv:1805.05347,
+  lines 617–645) is formalized through the intertwiner `K = Σ_S η†_S p σ⁻_S`,
+  and composes the fermion removal with the matter removal of
+  arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex, with
+  on-site strings, remains open.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

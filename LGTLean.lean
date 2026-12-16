@@ -109,6 +109,7 @@ import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
+import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.GaugeAction
@@ -237,6 +238,7 @@ import LGTLean.Reduction.FermionElimination.GeneralTerms
 import LGTLean.Reduction.FermionElimination.Global
 import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
+import LGTLean.Reduction.FermionElimination.HardCoreIntertwiner
 import LGTLean.Reduction.FermionElimination.LeftDownTerms
 import LGTLean.Reduction.FermionElimination.MajoranaVacuum
 import LGTLean.Reduction.FermionElimination.Meson
@@ -244,6 +246,7 @@ import LGTLean.Reduction.FermionElimination.OpenRectangleOrder
 import LGTLean.Reduction.FermionElimination.PathTerms
 import LGTLean.Reduction.FermionElimination.Plaquette
 import LGTLean.Reduction.FermionElimination.SignFactor
+import LGTLean.Reduction.FermionElimination.SpinRepresentation
 import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.TorusMesons

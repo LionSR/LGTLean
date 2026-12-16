@@ -436,8 +436,17 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   **`LGT.FluxMatter.matterRemoval_comp_embedFlux`** (`Utrans`), `ztrans`, `GGG`, `n|ψ̃⟩ = 0` and
   **`conj_matterRemoval_hamiltonian_comp_embedEmpty`** (the final Hamiltonian, lines 383–400)
 - [x] `Models/FluxMatter/SignedMatterRemoval.lean`: `U(1)` fermions, step B after step A (lines
-  418–434), with sign factors functions of the fluxes; the representation `η ↦ σ` of the output
-  of step A is open (`docs/paper-gaps/zc19_fermion_hardcore_representation.tex`)
+  418–434), with sign factors functions of the fluxes
+- [x] the representation of the hard-core bosons `η = cψ` by spins (arXiv:1805.05347, lines
+  617–645), one mode per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
+  `η ↔ σ⁻`, `η† ↔ σ⁺` and link operators fixed (`Reduction/FermionElimination/HardCoreIntertwiner`,
+  `SpinRepresentation.lean`, `LGT.GaugeSystem.etaRep`)
+- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 404–434): the
+  transformed fermionic Hamiltonian acts on `b ↦ K((𝒰_B⁻¹W₀b) ⊗ ω)` as the Hamiltonian of the
+  gauge field alone (`Models/FluxMatter/FermionSpinRepresentation.lean`,
+  `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`)
+- [ ] `N` modes per vertex (on-site strings `Σ_{m+1}`):
+  `docs/paper-gaps/zc19_fermion_hardcore_representation.tex`
 - [x] `Reduction/ScalarMatterRemoval.lean`: the unitary gauge for scalar matter (lines 264–292),
   `LGT.ScalarMatter.unitaryGauge_mul_hop_mul_inv`
 - [x] naive two-species fermions (1503.02312, lines 1937–1966): the charge `Q = N^C + N^D − 1`, the

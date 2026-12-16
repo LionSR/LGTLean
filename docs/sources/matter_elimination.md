@@ -110,7 +110,7 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
    Formalized from `Urtrans` on each link (`plaquette_transform`, `meson_transform`); the derived
    ξ_p and ξ_M are the links marked in Fig. 2d, 2e (U_L carries no mark in 2e).
 6. A: Gauss-law invariance and `statphys`. Short proof; algebraic.
-7. A: local spin representation removing c (A:624-642). Computed; algebraic.
+7. A: local spin representation removing c (A:624-642). Computed; algebraic. Formalized for one mode per vertex (`LGT.GaugeSystem.etaRep`, `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`); N modes per vertex is not.
 8. A: W isometry and W†H'W=H (A:437-443). Loop-counting argument; matrix elements asserted; combinatorial.
 9. A: transformed plaquette constraint (A:409). Asserted.
 10. B: `Utrans` from `ucomm`, `udef0` and the Gauss law (B:219-232). Proved; algebraic. Formalized generically (`LGT.controlledMatterPerm_apply_of_gaussLaw`) and for hard-core matter (`LGT.FluxMatter.matterRemoval_comp_embedFlux`).
