@@ -1547,8 +1547,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`exists_basis_invariantOperators_operatorSpinNetwork`); `dim = Σ_{j,j'} Π_v dim Inv_v(j,j')`
   (`finrank_invariantOperators`), the number of gauge orbits on pairs of configurations
   (`sum_prod_finrank_intertwiners_eq_card_quotient`)
-- [ ] gauge-invariant operators for compact nonabelian groups; spin networks for compact groups
-  (`SU(2)` in the representation basis); move `Submodule.exists_basis_star_dotProduct_eq_ite`
+- [x] spin networks in the representation basis, for any group and family of representations
+  and for `SU(2)` with all spins on a finite lattice without matter
+  (`Realization/RepresentationBasisSpinNetwork.lean`, `Models/SU2Lattice/SpinNetwork.lean`): a
+  gauge transformation keeps every labelling sector `j : E → ι` and acts on it by the vertex
+  representations `⊗_out V* ⊗ ⊗_in V` (`LGT.RepBasis.gauge_sectorEmb_vertex`); gauge-invariant
+  states are the finite sums of invariant tensors of the sectors (`mem_physical_iff_exists_sum`);
+  spin networks are gauge invariant and span (`physical_eq_span_spinNetwork`), and the sector
+  `j` contributes `Π_v dim Inv_v(j)` (`finrank_physical_inf_labelSector`); untruncated. The
+  invariants of a product group acting factorwise are products of invariants for any group,
+  without averaging (`Rep/PiKroneckerRepresentation.lean`); the vertex representations live in
+  `Rep/VertexRepresentation.lean`
+- [ ] gauge-invariant operators for compact nonabelian groups; an orthonormal spin-network basis
+  for `SU(2)` in the inner product of `linkBasis`; move `Submodule.exists_basis_star_dotProduct_eq_ite`
   to QICLean and `kronecker_dualHom_mulVec` to `Rep/PiKroneckerRepresentation.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
