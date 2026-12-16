@@ -14,27 +14,36 @@ The two corollaries after `thm:2` of Blanik, Garre-Rubio, Molnár, Pérez-Garcí
 * **Unital link tensors** (lines 1011–1025). For a normal state on a *big enough* graph with
   unital link tensors (`Σ_i x_i B^i = 1`, `def:lri` (i), lines 201–229), gauge invariance forces
   the intertwiner relations of `thm:1` on every link and `eq:13` at every vertex. The proof
-  (lines 1020–1024) reads "big enough" as: the injective regions given by normality form
-  invertible neighbourhoods (`def:inj-nbhd`, lines 836–852) of every link, so that `thm:2`
-  applies at every vertex. The representations of `thm:2` at the two ends of a link are chosen
-  once, so that the relations hold on all links and at all vertices at the same time.
+  (lines 1020–1024) reads "big enough" as: the injective regions given by normality do not
+  overlap and form invertible neighbourhoods (`def:inj-nbhd`, lines 836–852) of every link, so
+  that `thm:2` applies at every vertex. The representations of `thm:2` at the two ends of a link
+  are chosen once, so that the relations hold on all links and at all vertices at the same time.
 * **Local on-site symmetry** (lines 1026–1041). A normal state with a local on-site symmetry
   `U_v(g) Ψ = Ψ` on a big enough graph has `U_v(g) A_v = A_v`. As in the source's proof, the
   state is the gauge-invariant state with trivial link spaces, link tensors `B_e = 1` and trivial
   link transformations; `thm:2` then gives `eq:13` with representations that the trivial link
   tensors force to be trivial.
 
+Normality is taken with respect to a family `𝒩` of sets of vertices, the regions "in which
+blocking results in injective tensors" (Molnár, Garre-Rubio, Pérez-García, Schuch and Cirac,
+arXiv:1804.04964, Section `sec:normal`; the `2 × 2` squares of arXiv:2410.18947, line 372): the
+blocked tensor of the full subgraph on every member of `𝒩` in the state `Ψ_Γ(A)` of the vertex
+tensors is injective (`LGT.PEPS.IsNormal`). The graph is big enough for `𝒩` if the two ends of
+every link lie in disjoint members of `𝒩` (`LGT.PEPS.IsBigEnough`). The full regions of these
+members are invertible neighbourhoods of the link
+(`LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal`): unital link tensors keep them injective,
+since the functional `x` on the links turns their blocked tensors into those of `Ψ_Γ(A)`, and a
+full region contains no link at a vertex outside it, so the far region of each end contains no
+link at that end, as the corrected form of `def:inj-nbhd` requires
+(`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`).
+
 ## Deviations from the source
 
-**Scope restriction (big enough, invertible neighbourhoods in place of normality):** the source
-defines neither a normal projected entangled pair state on a general graph nor a big enough
-graph; its proof (lines 1020–1024) uses these notions only through invertible neighbourhoods of
-every link. Both corollaries are stated for the invertible neighbourhoods themselves
-(`LGT.PEPS.HasInvertibleNeighbourhoods`), with the far region of each link containing no link at
-the other end, the corrected form of `def:inj-nbhd` used by `thm:2`
-(`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`). Deriving these neighbourhoods from a
-definition of normality on a big enough graph is not formalized. See
-`docs/paper-gaps/bgmpzc24_big_enough.tex`.
+**Local fix (normal, big enough):** the source defines neither a normal projected entangled pair
+state on a general graph nor a big enough graph; its proof (lines 1020–1024) uses them through
+the injective regions that normality gives around the two ends of each link and that "big
+enough" makes disjoint. The definitions `LGT.PEPS.IsNormal` and `LGT.PEPS.IsBigEnough` above are
+the reading adopted here. See `docs/paper-gaps/bgmpzc24_big_enough.tex`.
 
 **Local fix (nonzero state):** the state is assumed nonzero, as in `thm:2`
 (`LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`); see
@@ -45,18 +54,28 @@ see `docs/paper-gaps/zb15_finite_alphabets.tex`.
 
 ## Main definitions
 
-* `LGT.PEPS.HasInvertibleNeighbourhoods` — invertible neighbourhoods of every link, the reading
-  of "big enough".
+* `LGT.PEPS.HasInvertibleNeighbourhoods` — invertible neighbourhoods of every link, with the far
+  region of each end containing no link at that end.
 * `LGT.PEPS.trivialLinkTensor` — the link tensor `B_e = 1` on a trivial link space.
+* `LGT.PEPS.fullRegion` — the full subgraph on a set of vertices.
+* `LGT.PEPS.IsNormal` — normality of the vertex tensors with respect to a family of regions.
+* `LGT.PEPS.IsBigEnough` — a graph big enough for a family of regions.
 
 ## Main results
 
 * `LGT.PEPS.isLeftInjective_of_sum_smul_eq_one`, `LGT.PEPS.isRightInjective_of_sum_smul_eq_one`
   — unital link tensors are left and right injective (remark at lines 230–232).
 * `LGT.PEPS.exists_intertwiners_of_gaugeOp_eq` — the relations of `thm:1` and `thm:2` everywhere,
-  for left and right injective link tensors.
-* `LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_unital` — the first corollary.
-* `LGT.PEPS.vertexTensor_invariant_of_onsite_symmetry` — the second corollary.
+  for invertible neighbourhoods of every link and left and right injective link tensors;
+  `LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_unital` for unital link tensors.
+* `LGT.PEPS.vertexTensor_invariant_of_onsite_symmetry` — the on-site symmetry acts trivially on a
+  vertex tensor, for invertible neighbourhoods of the links at the vertex.
+* `LGT.PEPS.IsInjectiveRegion.of_linkWeight`, `LGT.PEPS.IsNormal.isInjectiveRegion` — injective
+  regions of `Ψ_Γ(A)` stay injective for unital link tensors.
+* `LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal` — a normal state on a big enough graph has
+  invertible neighbourhoods of every link.
+* `LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_isNormal` — the first corollary.
+* `LGT.PEPS.vertexTensor_invariant_of_onsite_symmetry_of_isNormal` — the second corollary.
 -/
 
 open TNLean.Network.DependentBondNetwork
@@ -95,8 +114,9 @@ theorem isRightInjective_of_sum_smul_eq_one {κ n : Type*} [Fintype κ] [Fintype
 variable [Fintype V] [Fintype E] [∀ e, Fintype (D e)]
 
 variable (Λ D) in
-/-- **Invertible neighbourhoods of every link**, the reading of "big enough" in arXiv:2410.18947
-(proof of the corollary, lines 1020–1024): for every link `e`, disjoint injective regions
+/-- **Invertible neighbourhoods of every link**, what a normal state on a big enough graph gives in
+arXiv:2410.18947 (proof of the corollary, lines 1020–1024,
+`LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal`): for every link `e`, disjoint injective regions
 `Rt e ∋ t(e)` and `Ro e ∋ o(e)` not containing `e` (`def:inj-nbhd`, lines 836–852), where the
 far region of each end contains no link at that end: `Ro e` contains no link at `t(e)` and
 `Rt e` none at `o(e)`. The last condition is the correction of `def:inj-nbhd` that `thm:1` and
@@ -150,10 +170,7 @@ transformation at every vertex, then there are representations `ρt e` on the ta
 
 These are the relations of `LGT.PEPS.gaugeOp_gpeps`, which conversely give the invariance.
 Source: arXiv:2410.18947, `thm:2` (lines 955–997) at every vertex, as in the proof of the
-corollary at lines 1020–1024.
-
-**Scope restriction (big enough):** see the module docstring and
-`docs/paper-gaps/bgmpzc24_big_enough.tex`. -/
+corollary at lines 1020–1024. -/
 theorem exists_intertwiners_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -180,15 +197,13 @@ theorem exists_intertwiners_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
   rw [endpointAction_congr (Yh' := fun e ↦ ρt (Λ.dst e) e g) (Yt' := fun e ↦ ρo (Λ.src e) e g⁻¹)
     (fun e he ↦ by rw [he]) (fun e he ↦ by rw [he])]
 
-/-- **First corollary of `thm:2`: unital link tensors.** If every link has invertible
-neighbourhoods, the link tensors are unital (`Σ_τ x_τ B_e(τ) = 1`), and the state is nonzero and
-gauge invariant, then all link and vertex tensors satisfy their intertwiner relations, as in
-`exists_intertwiners_of_gaugeOp_eq`. Source: arXiv:2410.18947, the corollary at lines
-1011–1025.
-
-**Scope restriction (big enough):** the hypotheses "normal" and "big enough" of the source are
-replaced by the invertible neighbourhoods that its proof derives from them (lines 1020–1024);
-see the module docstring and `docs/paper-gaps/bgmpzc24_big_enough.tex`.
+/-- **The intertwiner relations everywhere, for unital link tensors.** If every link has
+invertible neighbourhoods, the link tensors are unital (`Σ_τ x_τ B_e(τ) = 1`), and the state is
+nonzero and gauge invariant, then all link and vertex tensors satisfy their intertwiner
+relations, as in `exists_intertwiners_of_gaugeOp_eq`. Source: arXiv:2410.18947, the corollary at
+lines 1011–1025, with "normal" and "big enough" replaced by the invertible neighbourhoods that its
+proof derives from them (lines 1020–1024); the corollary itself is
+`LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_isNormal`.
 
 **Local fix (nonzero state):** as in `thm:2`; see
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
@@ -238,17 +253,15 @@ theorem gaugeOp_trivialLinkTensor [∀ e, DecidableEq (D e)]
       ∑ σ', (∏ v, Q v (k v) (σ v) (σ' v)) * network Λ.src Λ.dst D A (fun _ ↦ 1) σ' := by
   simp [gaugeOp, applyProduct, gpeps_trivialLinkTensor]
 
-/-- **Second corollary of `thm:2`: a local on-site symmetry acts trivially on the vertex
-tensors.** Let `ψ(A)` be the projected entangled pair state of the vertex tensors `A` with
+/-- **A local on-site symmetry acts trivially on the vertex tensors, for invertible
+neighbourhoods.** Let `ψ(A)` be the projected entangled pair state of the vertex tensors `A` with
 identity bond matrices, nonzero and invariant under the on-site transformation `Q_{v₀}(g)` for
 every `g`. If every link at `v₀` has invertible neighbourhoods in the state of the trivial link
 tensors, as in `thm:2`, then `Q_{v₀}(g) A_{v₀} = A_{v₀}` for every `g`. Source:
 arXiv:2410.18947, the corollary at lines 1026–1041 and its proof: `ψ(A)` is the gauge-invariant
-state with `B = 1` and trivial link spaces, and `thm:2` applies.
-
-**Scope restriction (big enough):** the hypotheses "normal" and "big enough" of the source are
-replaced by the invertible neighbourhoods of the links at `v₀` that its proof uses; see the
-module docstring and `docs/paper-gaps/bgmpzc24_big_enough.tex`.
+state with `B = 1` and trivial link spaces, and `thm:2` applies. Here "normal" and "big enough"
+are replaced by the invertible neighbourhoods of the links at `v₀` that the proof uses; the
+corollary itself is `LGT.PEPS.vertexTensor_invariant_of_onsite_symmetry_of_isNormal`.
 
 **Local fix (nonzero state):** as in `thm:2`; see
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
@@ -298,6 +311,250 @@ theorem vertexTensor_invariant_of_onsite_symmetry [∀ e, DecidableEq (D e)]
   unfold gaugeAction
   rw [endpointAction_congr (Yh' := fun _ ↦ 1) (Yt' := fun _ ↦ 1) ht1 ho1, endpointAction_one]
   simp [Matrix.one_apply]
+
+/-! ### Link tensors related by a linear map -/
+
+section LinkMap
+
+variable {K' : E → Type u}
+
+/-- The weight relating the physical configurations of a region for two families of link tensors
+`B' e t' = Σ_t W_e(t', t) B_e(t)`: the identity at a vertex and `W_e` at a link. -/
+def linkWeight (W : (e : E) → K' e → K e → ℂ) :
+    (x : V ⊕ E) → SitePhys P K' x → SitePhys P K x → ℂ
+  | .inl v, s', s => (1 : Matrix (P v) (P v) ℂ) s' s
+  | .inr e, t', t => W e t' t
+
+omit [Fintype V] [∀ e, DecidableEq (K e)] in
+/-- **Link tensors related by a linear map.** If `B' e t' = Σ_t W_e(t', t) B_e(t)` at every link
+of a region, the blocked tensor of the region for `B'` is that for `B` with the weights
+`linkWeight W` applied to its physical configurations. -/
+theorem blocked_eq_sum_linkWeight (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {B' : (e : E) → K' e → Matrix (D e) (D e) ℂ}
+    (W : (e : E) → K' e → K e → ℂ) {R : Finset (V ⊕ E)}
+    (hB : ∀ e, Sum.inr e ∈ R → ∀ t', B' e t' = ∑ t, W e t' t • B e t)
+    (φ' : RegionPhys P K' R) (γ : BoundaryConfig Λ D R) :
+    blocked Λ D A B' R φ' γ =
+      ∑ φ : RegionPhys P K R, (∏ x, linkWeight W x.1 (φ' x) (φ x)) * blocked Λ D A B R φ γ := by
+  unfold blocked
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ι _ ↦ ?_
+  simp_rw [← Finset.prod_mul_distrib]
+  rw [← Fintype.prod_sum
+    (fun x s ↦ linkWeight W x.1 (φ' x) s * siteFactor Λ D A B R x s (glue γ ι))]
+  refine Finset.prod_congr rfl fun x _ ↦ ?_
+  rcases x with ⟨v | e, h⟩
+  · simp only [siteFactor, linkWeight]
+    change _ = (1 : Matrix (P v) (P v) ℂ).mulVec (A v _) _
+    rw [Matrix.one_mulVec]
+  · simp only [siteFactor, linkWeight]
+    rw [hB e h (φ' ⟨.inr e, h⟩)]
+    simp [Matrix.sum_apply]
+
+omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
+/-- **Injectivity passes back along a linear map of the link tensors.** If the region is injective
+for link tensors `B' e t' = Σ_t W_e(t', t) B_e(t)`, it is injective for `B`. -/
+theorem IsInjectiveRegion.of_linkWeight [∀ v, Finite (P v)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {B' : (e : E) → K' e → Matrix (D e) (D e) ℂ}
+    {R : Finset (V ⊕ E)} (hinj : IsInjectiveRegion Λ D A B' R) (W : (e : E) → K' e → K e → ℂ)
+    (hB : ∀ e, Sum.inr e ∈ R → ∀ t', B' e t' = ∑ t, W e t' t • B e t) :
+    IsInjectiveRegion Λ D A B R := by
+  classical
+  have : ∀ v, Fintype (P v) := fun v ↦ Fintype.ofFinite (P v)
+  intro c c' hcc
+  refine hinj (funext fun φ' ↦ ?_)
+  have hc : ∀ c : BoundaryConfig Λ D R → ℂ, ∑ γ, c γ * blocked Λ D A B' R φ' γ =
+      ∑ φ : RegionPhys P K R,
+        (∏ x, linkWeight W x.1 (φ' x) (φ x)) * ∑ γ, c γ * blocked Λ D A B R φ γ := by
+    intro c
+    simp_rw [blocked_eq_sum_linkWeight A W hB φ', Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun φ _ ↦ Finset.sum_congr rfl fun γ _ ↦ ?_
+    ring
+  simp only
+  rw [hc, hc]
+  simp_rw [fun φ ↦ congrFun hcc φ]
+
+end LinkMap
+
+/-! ### Normal vertex tensors on a big enough graph -/
+
+section Normal
+
+omit [Fintype V] [∀ e, Fintype (D e)] in
+variable (Λ) in
+/-- The **full region** of a set `S` of vertices: the vertices of `S` and the links with both ends
+in `S`, the full subgraph on `S` in the barycentric subdivision. Source: arXiv:2410.18947,
+lines 729–735 (blocking along full subgraphs). -/
+def fullRegion (S : Finset V) : Finset (V ⊕ E) :=
+  S.disjSum (Finset.univ.filter fun e ↦ Λ.src e ∈ S ∧ Λ.dst e ∈ S)
+
+omit [DecidableEq E] [Fintype V] [∀ e, Fintype (D e)] in
+@[simp]
+theorem inl_mem_fullRegion {S : Finset V} {v : V} : Sum.inl v ∈ fullRegion Λ S ↔ v ∈ S :=
+  Finset.inl_mem_disjSum
+
+omit [DecidableEq E] [Fintype V] [∀ e, Fintype (D e)] in
+@[simp]
+theorem inr_mem_fullRegion {S : Finset V} {e : E} :
+    Sum.inr e ∈ fullRegion Λ S ↔ Λ.src e ∈ S ∧ Λ.dst e ∈ S := by
+  simp [fullRegion]
+
+omit [DecidableEq E] [Fintype V] [∀ e, Fintype (D e)] in
+/-- The full regions of disjoint sets of vertices are disjoint. -/
+theorem disjoint_fullRegion {S S' : Finset V} (h : Disjoint S S') :
+    Disjoint (fullRegion Λ S) (fullRegion Λ S') := by
+  rw [Finset.disjoint_left]
+  rintro (v | e) h₁ h₂
+  · simp only [inl_mem_fullRegion] at h₁ h₂
+    exact Finset.disjoint_left.mp h h₁ h₂
+  · simp only [inr_mem_fullRegion] at h₁ h₂
+    exact Finset.disjoint_left.mp h h₁.1 h₂.1
+
+variable (Λ D) in
+/-- **Normal vertex tensors**, with respect to a family `𝒩` of sets of vertices: the projected
+entangled pair state `Ψ_Γ(A)` of the vertex tensors becomes injective after blocking each region
+of `𝒩`. The state `Ψ_Γ(A)` is read as the gauge-invariant state of the trivial link tensors
+(`LGT.PEPS.trivialLinkTensor`), as in the proof of the second corollary (arXiv:2410.18947,
+lines 1036–1038), and a region `S` as its full subgraph (`fullRegion`, lines 729–735), whose
+blocked tensor is `𝕋_S(A)` of `lem:blocking` (lines 701–728).
+
+Source: arXiv:2410.18947, line 372 ("the vertex tensors become injective after blocking
+rectangular (say `2 × 2`) regions, i.e. `A` is normal"), and Molnár, Garre-Rubio,
+Pérez-García, Schuch and Cirac, arXiv:1804.04964, Section `sec:normal` ("We call a PEPS normal,
+if blocking tensors in certain regions results in injective tensors"). The family `𝒩` is the
+family of "certain regions": the `2 × 2` squares of the square lattice, the `L × K` rectangles of
+arXiv:1804.04964, or the balls of a fixed radius of a general graph.
+
+**Local fix (normal, big enough):** arXiv:2410.18947 does not define a normal state on a
+general graph; this definition, with `LGT.PEPS.IsBigEnough`, is the reading adopted here. See
+`docs/paper-gaps/bgmpzc24_big_enough.tex`. -/
+def IsNormal [∀ e, DecidableEq (D e)] (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+    (𝒩 : Set (Finset V)) : Prop :=
+  ∀ S ∈ 𝒩, IsInjectiveRegion Λ D A (trivialLinkTensor D) (fullRegion Λ S)
+
+variable (Λ) in
+/-- A graph is **big enough** for a family `𝒩` of sets of vertices if at every link `e` there are
+two disjoint members of `𝒩`, one containing the target `t(e)` and the other the source `o(e)`.
+For normal vertex tensors with respect to `𝒩` these are "the injective regions, which can be
+constructed for each edge by the normality of the vertex tensors" and which "do not overlap"
+(arXiv:2410.18947, proof of the corollary, lines 1020–1024). Their full regions are invertible
+neighbourhoods of `e` (`def:inj-nbhd`, lines 836–852) in which the far region contains no link at
+the near end (`LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal`).
+
+**Local fix (normal, big enough):** see `LGT.PEPS.IsNormal` and
+`docs/paper-gaps/bgmpzc24_big_enough.tex`. -/
+def IsBigEnough (𝒩 : Set (Finset V)) : Prop :=
+  ∀ e : E, ∃ St ∈ 𝒩, ∃ So ∈ 𝒩, Λ.dst e ∈ St ∧ Λ.src e ∈ So ∧ Disjoint St So
+
+omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
+/-- **The regions of a normal state stay injective for unital link tensors.** If the vertex
+tensors are normal with respect to `𝒩` and the link tensors are unital, `Σ_t x_t B_e(t) = 1`,
+then the full region of every member of `𝒩` is injective in the gauge-invariant state of `A` and
+`B`: the functional `x` on the links of the region turns its blocked tensor into that of the
+trivial link tensors. Source: arXiv:2410.18947, proof of the corollary at lines 1020–1024, and
+the caption at lines 945–950. -/
+theorem IsNormal.isInjectiveRegion [∀ e, DecidableEq (D e)] [∀ v, Finite (P v)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {𝒩 : Set (Finset V)} (hN : IsNormal Λ D A 𝒩)
+    (hunital : ∀ e, ∃ x : K e → ℂ, ∑ t, x t • B e t = 1) {S : Finset V} (hS : S ∈ 𝒩) :
+    IsInjectiveRegion Λ D A B (fullRegion Λ S) :=
+  (hN S hS).of_linkWeight (fun e _ t ↦ (hunital e).choose t)
+    fun e _ _ ↦ (hunital e).choose_spec.symm
+
+omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
+/-- **A normal state on a big enough graph has invertible neighbourhoods of every link.** If the
+vertex tensors are normal with respect to `𝒩`, the graph is big enough for `𝒩`, and the link
+tensors are unital, then the full regions of the two members of `𝒩` at the ends of each link are
+invertible neighbourhoods of the link in which the far region contains no link at the near end.
+Source: arXiv:2410.18947, proof of the corollary at lines 1020–1024. -/
+theorem hasInvertibleNeighbourhoods_of_isNormal [∀ e, DecidableEq (D e)] [∀ v, Finite (P v)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {𝒩 : Set (Finset V)} (hN : IsNormal Λ D A 𝒩)
+    (hbig : IsBigEnough Λ 𝒩) (hunital : ∀ e, ∃ x : K e → ℂ, ∑ t, x t • B e t = 1) :
+    ∃ Rt Ro : E → Finset (V ⊕ E), HasInvertibleNeighbourhoods Λ D A B Rt Ro := by
+  choose St hSt So hSo ht ho hd using hbig
+  have hno : ∀ e v, v ∈ St e → v ∉ So e := fun e _ h ↦ Finset.disjoint_left.mp (hd e) h
+  refine ⟨fun e ↦ fullRegion Λ (St e), fun e ↦ fullRegion Λ (So e),
+    { disjoint := fun e ↦ disjoint_fullRegion (hd e)
+      link_notMem_dst := fun e h ↦ hno e _ (inr_mem_fullRegion.mp h).1 (ho e)
+      link_notMem_src := fun e h ↦ hno e _ (ht e) (inr_mem_fullRegion.mp h).2
+      dst_mem := fun e ↦ inl_mem_fullRegion.mpr (ht e)
+      src_mem := fun e ↦ inl_mem_fullRegion.mpr (ho e)
+      injective_dst := fun e ↦ hN.isInjectiveRegion hunital (hSt e)
+      injective_src := fun e ↦ hN.isInjectiveRegion hunital (hSo e)
+      far_src := fun e e' he' h ↦ ?_
+      far_dst := fun e e' he' h ↦ ?_ }⟩
+  · obtain ⟨h₁, h₂⟩ := inr_mem_fullRegion.mp h
+    rcases he' with he' | he'
+    · exact hno e _ (ht e) (he' ▸ h₁)
+    · exact hno e _ (ht e) (he' ▸ h₂)
+  · obtain ⟨h₁, h₂⟩ := inr_mem_fullRegion.mp h
+    rcases he' with he' | he'
+    · exact hno e _ (he' ▸ h₁) (ho e)
+    · exact hno e _ (he' ▸ h₂) (ho e)
+
+/-- **First corollary of `thm:2`.** Let the vertex tensors be normal on a big enough graph
+(with respect to the same family of regions), the link tensors unital (`Σ_τ x_τ B_e(τ) = 1`), and
+the state nonzero and gauge invariant. Then all link and vertex tensors satisfy their intertwiner
+relations: there are representations `ρt e` on the target and `ρo e` on the source legs of all
+links with `Σ_τ' Rk_e(g)_{ττ'} B_e(τ') = ρt_e(g)⁻¹ B_e(τ)` and
+`Σ_τ' Lk_e(g)_{ττ'} B_e(τ') = B_e(τ) ρo_e(g)` on every link (`thm:1`) and
+`Q_v(g) A_v = gaugeAction ρt ρo⁻¹ g A_v` at every vertex (`thm:2`, `eq:13`).
+Source: arXiv:2410.18947, the corollary at lines 1011–1025.
+
+**Local fix (normal, big enough):** the definitions `LGT.PEPS.IsNormal` and
+`LGT.PEPS.IsBigEnough`; see `docs/paper-gaps/bgmpzc24_big_enough.tex`.
+
+**Local fix (nonzero state):** as in `thm:2`; see
+`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+theorem exists_intertwiners_of_gaugeOp_eq_of_isNormal [∀ e, DecidableEq (D e)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
+    (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) {𝒩 : Set (Finset V)} (hN : IsNormal Λ D A 𝒩)
+    (hbig : IsBigEnough Λ 𝒩) (hunital : ∀ e, ∃ x : K e → ℂ, ∑ t, x t • B e t = 1)
+    (hΨ : gpeps Λ D A B ≠ 0)
+    (hinv : ∀ v g, gaugeOp Λ Q Lk Rk (Pi.mulSingle v g) (gpeps Λ D A B) = gpeps Λ D A B) :
+    ∃ ρt ρo : (e : E) → G →* Matrix (D e) (D e) ℂ,
+      (∀ e g t, ∑ t', Rk e g t t' • B e t' = ρt e g⁻¹ * B e t) ∧
+      (∀ e g t, ∑ t', Lk e g t t' • B e t' = B e t * ρo e g) ∧
+      ∀ v g η s, ∑ s', Q v g s s' * A v η s' =
+        ∑ η', gaugeAction Λ D (fun e g ↦ ρt e g) (fun e g ↦ ρo e g⁻¹) g v η η' * A v η' s :=
+  let ⟨_, _, hNb⟩ := hasInvertibleNeighbourhoods_of_isNormal hN hbig hunital
+  exists_intertwiners_of_gaugeOp_eq_of_unital Q Lk Rk hNb hunital hΨ hinv
+
+/-- **Second corollary of `thm:2`: a local on-site symmetry of a normal state acts trivially on
+the vertex tensors.** Let `ψ(A)` be the projected entangled pair state of the vertex tensors `A`,
+normal on a big enough graph (with respect to the same family of regions), nonzero and invariant
+under the on-site transformation `Q_{v₀}(g)` for every `g`. Then `Q_{v₀}(g) A_{v₀} = A_{v₀}`
+for every `g`. The source assumes the invariance at every vertex and concludes at every vertex;
+here the invariance at `v₀` gives the conclusion at `v₀`. Source: arXiv:2410.18947, the corollary
+at lines 1026–1041.
+
+**Local fix (normal, big enough):** the definitions `LGT.PEPS.IsNormal` and
+`LGT.PEPS.IsBigEnough`; see `docs/paper-gaps/bgmpzc24_big_enough.tex`.
+
+**Local fix (nonzero state):** as in `thm:2`; see
+`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+theorem vertexTensor_invariant_of_onsite_symmetry_of_isNormal [∀ e, DecidableEq (D e)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
+    {𝒩 : Set (Finset V)} (hN : IsNormal Λ D A 𝒩) (hbig : IsBigEnough Λ 𝒩) {v₀ : V}
+    (hψ : network Λ.src Λ.dst D A (fun _ ↦ 1) ≠ 0)
+    (hsym : ∀ g σ, ∑ σ', (∏ v, Q v (Pi.mulSingle v₀ g v) (σ v) (σ' v)) *
+      network Λ.src Λ.dst D A (fun _ ↦ 1) σ' = network Λ.src Λ.dst D A (fun _ ↦ 1) σ)
+    (g : G) (η : LocalConfig Λ.src Λ.dst D v₀) (s : P v₀) :
+    ∑ s', Q v₀ g s s' * A v₀ η s' = A v₀ η s := by
+  obtain ⟨Rt, Ro, h⟩ := hasInvertibleNeighbourhoods_of_isNormal (K := fun _ ↦ PUnit.{u + 1})
+    (B := trivialLinkTensor D) hN hbig fun e ↦ ⟨1, by simp [trivialLinkTensor]⟩
+  exact vertexTensor_invariant_of_onsite_symmetry Q Rt Ro (fun e _ ↦ h.disjoint e)
+    (fun e _ ↦ h.link_notMem_dst e) (fun e _ ↦ h.link_notMem_src e) (fun e _ ↦ h.dst_mem e)
+    (fun e _ ↦ h.src_mem e) (fun e _ ↦ h.injective_dst e) (fun e _ ↦ h.injective_src e)
+    (fun e he e' h' ↦ h.far_src e e' (by rwa [he])) (fun e he e' h' ↦ h.far_dst e e' (by rwa [he]))
+    hψ hsym g η s
+
+end Normal
 
 end PEPS
 
