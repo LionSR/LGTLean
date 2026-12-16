@@ -264,7 +264,7 @@ theorem zIncl_apply (x : zAlgebra q) : zIncl q 𝒜 x = (1 : 𝒜) ⊗ₜ (x : Q
 
 theorem zString_eq_prod {x y : V} (p : Λ.Path x y) :
     zString q p = ((p.linkList.map (zOf q)).prod : zAlgebra q) := by
-  rw [zString, ← Subalgebra.val_apply, map_list_prod, List.map_map]
+  rw [zString_eq_list_prod, ← Subalgebra.val_apply, map_list_prod, List.map_map]
   rfl
 
 /-- **The projection onto the configuration without loops**,

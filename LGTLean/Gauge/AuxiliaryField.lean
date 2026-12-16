@@ -3,8 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.TensorFunctional
-import LGTLean.Gauge.Z2Extension
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # An auxiliary gauge field in a one-dimensional representation
@@ -36,6 +38,8 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 * `LGT.GaugeSystem.auxExtension` — the enlarged gauge system on `𝒜 ⊗ Q`, `Q` holding the
   auxiliary link of every link through commuting embeddings.
 * `LGT.GaugeSystem.auxString` — the ordered product of `V` and `V⁻¹` along a path.
+* `LGT.GaugeSystem.auxCharges`, `LGT.GaugeSystem.auxFlux` — the action of a configuration
+  `a : V → A` on the matter, `∏_v c_v(a_v)`, and on the auxiliary links.
 * `LGT.GaugeSystem.KogutSusskind.auxExtension` — the couplings of the enlarged Hamiltonian, the
   Hamiltonian `H_{U(N)}` of arXiv:1905.00652, line 770, for `U(1)`.
 
@@ -54,6 +58,8 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 * `LGT.GaugeSystem.KogutSusskind.commute_gauge_auxExtension_fermionicHamiltonian`: gauge
   invariance under `G × A`.
 * `LGT.GaugeSystem.coe_auxExtension_gauge_inl`: the transformations `(g, 1)` are `Θ_g ⊗ 1`.
+* `LGT.GaugeSystem.coe_auxExtension_gauge_inr`: the transformations `(1, a)` are
+  `∏_v c_v(a_v) ⊗ Θ^{aux}_a`.
 
 ## Deviations from the source
 
@@ -61,8 +67,10 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
   the plaquettes included. arXiv:1905.00652 replaces "any `SU(N)` operator `U` by the extended
   `U(N)` operator `U'`" (line 770), so for `U(1)` this is the source's prescription; for `ℤ₂` it
   is the local fix recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
-* `LGT.GaugeSystem.z2Extension` is the case `A = ℤˣ`, `B = M₂(ℂ)`, `V = Z`, and its lemmas are
-  instances of those here; it is kept as it stands until its consumers are moved to this file.
+
+The `ℤ₂` field of arXiv:1805.05347 is the instance `A = ℤˣ`, `B = M₂(ℂ)`, `V = Z`
+(`LGT.GaugeSystem.z2Extension` in `LGTLean/Gauge/Z2Extension.lean`); it has no definition of
+its own.
 -/
 
 open Matrix
@@ -71,8 +79,6 @@ open scoped TensorProduct
 noncomputable section
 
 namespace LGT
-
-open Z2Extension
 
 variable {G : Type*} [Group G] {A : Type*} [Group A] {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -105,6 +111,56 @@ theorem unitRep_inv_mul_apply (χ : A →* Matrix Unit Unit ℂ) (a : A) :
   rw [← unitRep_mul_apply, inv_mul_cancel, map_one, Matrix.one_apply_eq]
 
 namespace AuxField
+
+/-! ### Matrices of tensors -/
+
+section Matrices
+
+variable {A B : Type*} [Ring A] [Algebra ℂ A] [Ring B] [Algebra ℂ B]
+
+omit [DecidableEq n] in
+theorem map_tmul_mul_map_tmul (X Y : Matrix n n A) (b c : B) :
+    X.map (· ⊗ₜ[ℂ] b) * Y.map (· ⊗ₜ[ℂ] c) = (X * Y).map (· ⊗ₜ[ℂ] (b * c)) := by
+  ext i j
+  simp [Matrix.mul_apply, Algebra.TensorProduct.tmul_mul_tmul, TensorProduct.sum_tmul]
+
+theorem map_tmul_liftMatrix_mul (M : Matrix n n ℂ) (X : Matrix n n A) (c : ℂ) (b : B) :
+    (liftMatrix A M * X).map (· ⊗ₜ[ℂ] (c • b)) =
+      liftMatrix (A ⊗[ℂ] B) (c • M) * X.map (· ⊗ₜ[ℂ] b) := by
+  ext i j
+  simp only [Matrix.map_apply, Matrix.mul_apply, liftMatrix_apply, TensorProduct.sum_tmul,
+    Matrix.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [← Algebra.smul_def, ← Algebra.smul_def, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul',
+    smul_smul]
+
+theorem map_tmul_mul_liftMatrix (M : Matrix n n ℂ) (X : Matrix n n A) (c : ℂ) (b : B) :
+    (X * liftMatrix A M).map (· ⊗ₜ[ℂ] (c • b)) =
+      X.map (· ⊗ₜ[ℂ] b) * liftMatrix (A ⊗[ℂ] B) (c • M) := by
+  ext i j
+  simp only [Matrix.map_apply, Matrix.mul_apply, liftMatrix_apply, TensorProduct.sum_tmul,
+    Matrix.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [← Algebra.commutes, ← Algebra.smul_def, ← Algebra.commutes, ← Algebra.smul_def,
+    TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul, mul_comm]
+
+theorem liftMatrix_smul_mulVec (M : Matrix n n ℂ) (v : n → A) (c : ℂ) :
+    liftMatrix A (c • M) *ᵥ v = c • (liftMatrix A M *ᵥ v) := by
+  ext i
+  simp only [Matrix.mulVec, dotProduct, liftMatrix_apply, Matrix.smul_apply, smul_eq_mul,
+    map_mul, Pi.smul_apply, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Algebra.smul_def, mul_assoc]
+
+theorem vecMul_liftMatrix_smul (M : Matrix n n ℂ) (v : n → A) (c : ℂ) :
+    v ᵥ* liftMatrix A (c • M) = c • (v ᵥ* liftMatrix A M) := by
+  ext i
+  simp only [Matrix.vecMul, dotProduct, liftMatrix_apply, Matrix.smul_apply, smul_eq_mul,
+    map_mul, Pi.smul_apply, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Algebra.smul_def, Algebra.left_comm]
+
+end Matrices
 
 /-! ### Units of a tensor product -/
 
@@ -513,6 +569,81 @@ theorem coe_auxExtension_gauge_inl [Fintype V] [Fintype E] (g : V → G) :
       (GS.gauge g : 𝒜) ⊗ₜ 1 := by
   rw [coe_gauge, coe_gauge, auxExtension_gaugeLinks_inl, auxExtension_gaugeMatter_inl,
     Algebra.TensorProduct.tmul_mul_tmul, mul_one]
+
+/-! ### The transformations of the auxiliary group -/
+
+/-- **The auxiliary charges** `∏_v c_v(a_v)` of the matter, for a configuration `a : V → A` of the
+auxiliary group: the matter part of the transformation `(1, a)` of the enlarged system, an
+element of the original algebra `𝒜`. For `U(1)` and fermions it is `∏_v θ_v^{n_v}`, the matter
+part of the abelian Gauss law (arXiv:1905.00652, lines 777–781). -/
+def auxCharges [Fintype V] : (V → A) →* 𝒜 :=
+  (MonoidHom.noncommPiCoprod GS.matterUnitHom GS.matterUnitHom_pairwise).comp
+    (MonoidHom.pi fun v ↦ (c v).charge.comp (Pi.evalMonoidHom (fun _ : V ↦ A) v))
+
+theorem auxCharges_apply [Fintype V] (a : V → A) :
+    GS.auxCharges c a =
+      MonoidHom.noncommPiCoprod GS.matterUnitHom GS.matterUnitHom_pairwise
+        (fun v ↦ (c v).charge (a v)) :=
+  rfl
+
+variable (Λ) in
+/-- **The auxiliary flux transformation** of a configuration `a : V → A`: the product over the
+links of the translation `μᴸ(a_{src e}) μᴿ(a_{dst e})` of the auxiliary link of `e`, the link part
+of the transformation `(1, a)` of the enlarged system, an element of `Q`. -/
+def auxFlux [Fintype E] : (V → A) →* Q :=
+  (MonoidHom.noncommPiCoprod (fun e ↦ ((q e : B →* Q)).comp (Units.coeHom B))
+      (fun _ _ h x y ↦ hq h x y)).comp
+    (MonoidHom.pi fun e ↦ μ.leftRight.comp
+      ((Pi.evalMonoidHom (fun _ : V ↦ A) (Λ.src e)).prod
+        (Pi.evalMonoidHom (fun _ : V ↦ A) (Λ.dst e))))
+
+theorem auxFlux_apply [Fintype E] (a : V → A) :
+    auxFlux Λ μ q hq a =
+      MonoidHom.noncommPiCoprod (fun e ↦ ((q e : B →* Q)).comp (Units.coeHom B))
+        (fun _ _ h x y ↦ hq h x y) (fun e ↦ μ.leftRight (a (Λ.src e), a (Λ.dst e))) :=
+  rfl
+
+/-- The link part of the transformation `(1, a)` of the enlarged system is the auxiliary flux
+transformation of `a`. -/
+theorem auxExtension_gaugeLinks_inr [Fintype E] (a : V → A) :
+    (GS.auxExtension μ c q hq).gaugeLinks (fun v ↦ ((1 : G), a v)) = 1 ⊗ₜ auxFlux Λ μ q hq a := by
+  change _ = Algebra.TensorProduct.includeRight (auxFlux Λ μ q hq a)
+  rw [gaugeLinks, MonoidHom.comp_apply, auxFlux_apply, MonoidHom.noncommPiCoprod_apply]
+  erw [MonoidHom.noncommPiCoprod_apply]
+  rw [Finset.map_noncommProd]
+  refine Finset.noncommProd_congr rfl (fun e _ ↦ ?_) _
+  simp only [MonoidHom.pi_apply, linkUnitHom_apply, linkAct_apply, GaugeLink.leftRight_apply,
+    Units.val_mul, MonoidHom.comp_apply, Units.coeHom_apply, MonoidHom.coe_ofClass,
+    Algebra.TensorProduct.includeRight_apply]
+  change (GS.auxExtension μ c q hq).linkEmb e
+    ((tensorUnits (GS.link e).left μ.left (1, a (Λ.src e)) : AL e ⊗[ℂ] B) *
+      tensorUnits (GS.link e).right μ.right (1, a (Λ.dst e))) = _
+  rw [coe_tensorUnits, coe_tensorUnits, map_one, Units.val_one, map_one, Units.val_one,
+    Algebra.TensorProduct.tmul_mul_tmul, mul_one, auxExtension_linkEmb_tmul, map_one, map_mul]
+
+/-- The matter part of the transformation `(1, a)` of the enlarged system is the auxiliary
+charge of `a`. -/
+theorem auxExtension_gaugeMatter_inr [Fintype V] (a : V → A) :
+    (GS.auxExtension μ c q hq).gaugeMatter (fun v ↦ ((1 : G), a v)) = GS.auxCharges c a ⊗ₜ 1 := by
+  change _ = Algebra.TensorProduct.includeLeft (S := ℂ) (GS.auxCharges c a)
+  rw [gaugeMatter, auxCharges_apply, MonoidHom.comp_apply, MonoidHom.noncommPiCoprod_apply,
+    MonoidHom.noncommPiCoprod_apply, Finset.map_noncommProd]
+  refine Finset.noncommProd_congr rfl (fun v _ ↦ ?_) _
+  simp only [MonoidHom.pi_apply, matterUnitHom_apply, matterAct_apply,
+    Algebra.TensorProduct.includeLeft_apply]
+  change (GS.auxExtension μ c q hq).matterEmb v
+    (((GS.matter v).auxExtension (c v)).charge (1, a v)) = _
+  rw [Matter.coe_auxExtension_charge, map_one, Units.val_one, one_mul, auxExtension_matterEmb]
+
+/-- **The transformations `(1, a)` of the auxiliary group**: `Θ'_{(1, a)}` is the auxiliary
+charge of the matter tensored with the auxiliary flux transformation,
+`Θ'_{(1, a)} = (∏_v c_v(a_v)) ⊗ (∏_e μᴸ(a_{src e}) μᴿ(a_{dst e}))`. Its Gauss law is that of the
+auxiliary field with the charges `c` (arXiv:1905.00652, lines 777–781). -/
+theorem coe_auxExtension_gauge_inr [Fintype V] [Fintype E] (a : V → A) :
+    ((GS.auxExtension μ c q hq).gauge (fun v ↦ ((1 : G), a v)) : 𝒜 ⊗[ℂ] Q) =
+      GS.auxCharges c a ⊗ₜ auxFlux Λ μ q hq a := by
+  rw [coe_gauge, auxExtension_gaugeLinks_inr, auxExtension_gaugeMatter_inr,
+    Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one]
 
 namespace KogutSusskind
 

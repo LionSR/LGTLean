@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.FermionicKogutSusskind
+import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.PathSteps
 import LGTLean.Net.TensorSites
 import Mathlib.Analysis.Complex.Basic
@@ -24,15 +24,25 @@ links at `x`. This file builds the enlarged system for an arbitrary group `G`, r
 and gauge system; the group is `G × ℤ₂`, with `ℤ₂` written `ℤˣ = {1, -1}`, and the element
 `z = (1, -1)` is represented by `D'(z) = -1`.
 
+The enlargement is the instance `A = ℤˣ` of the auxiliary field of
+`LGTLean/Gauge/AuxiliaryField.lean`: the auxiliary link is the qubit with the translations `X^s`
+and the link variable `V = Z`, of the sign character `s ↦ s`, and the coupling of the matter is
+`s ↦ τ^s`. The definitions here are abbreviations of the general ones, and their lemmas are
+instances of the general lemmas.
+
 ## Main definitions
 
-* `LGT.z2Rep D`: the representation `D'(g, s) = s D(g)` of `G × ℤ₂`.
+* `LGT.z2Char`, `LGT.Z2Extension.qubitLink`: the sign character of `ℤ₂` and the qubit as a link
+  of `ℤ₂` in it.
+* `LGT.Matter.IsJWString.z2Charge`: the coupling `s ↦ τ^s` of a matter site to `ℤ₂`.
+* `LGT.z2Rep D`: the representation `D'(g, s) = s D(g)` of `G × ℤ₂`, that is `LGT.auxRep D z2Char`.
 * `LGT.GaugeLink.z2Extension`: the link `A ⊗ M₂(ℂ)`, translated by `Θ_g ⊗ X^s`, with
   `U' = U ⊗ Z`.
 * `LGT.Matter.z2Extension`: the matter transformed by `Θ_g τ^s`, `τ` the parity of the site.
 * `LGT.GaugeSystem.z2Extension`: the enlarged system on `𝒜 ⊗ Q`, `Q` holding a qubit for every
   link through commuting embeddings `q e : M₂(ℂ) →ₐ Q`; `LGT.Z2Extension.qubitSite` supplies
   them on `⨂_e ℂ²`.
+* `LGT.GaugeSystem.zString`: the auxiliary string `∏_{ℓ ∈ p} Z_ℓ` of a path.
 * `LGT.GaugeSystem.KogutSusskind.z2Extension`: the couplings of the enlarged Hamiltonian `H'`.
 
 ## Main results
@@ -117,19 +127,29 @@ end Sign
 /-! ### The representation of `G × ℤ₂` -/
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- **The representation of `G × ℤ₂`** on the colours of the fermions, `D'(g, s) = s D(g)` for
-`s ∈ ℤˣ = {1, -1}`: the auxiliary gauge field couples to the fermions through the sign
-`(-1)^{n_x}` of the `ℤ₂` Gauss law (arXiv:1805.05347, `Gauss2`, lines 389–398), and the element
-`(1, -1)` is represented by `-1`. -/
-def z2Rep (D : G →* Matrix n n ℂ) : G × ℤˣ →* Matrix n n ℂ where
-  toFun x := ((x.2 : ℤ) : ℂ) • D x.1
-  map_one' := by simp
-  map_mul' x y := by
-    simp only [Prod.fst_mul, Prod.snd_mul, Units.val_mul, Int.cast_mul, map_mul]
-    rw [smul_mul_smul_comm]
+/-- **The sign character of `ℤ₂ = ℤˣ`**, `s ↦ s`, as a one-dimensional representation: the
+charge of the auxiliary link variable `Z` under the translations `X^s` of the qubit, and the
+sign `(-1)^{n_x}` through which the auxiliary field couples to the fermions in the `ℤ₂` Gauss law
+(arXiv:1805.05347, `Gauss2`, lines 389–398). -/
+def z2Char : ℤˣ →* Matrix Unit Unit ℂ where
+  toFun s := Matrix.of fun _ _ ↦ ((s : ℤ) : ℂ)
+  map_one' := by
+    ext
+    simp
+  map_mul' s t := by
+    ext
+    simp [Matrix.mul_apply]
 
 @[simp]
+theorem z2Char_apply (s : ℤˣ) (i j : Unit) : z2Char s i j = ((s : ℤ) : ℂ) :=
+  rfl
+
+/-- **The representation of `G × ℤ₂`** on the colours of the fermions, `D'(g, s) = s D(g)` for
+`s ∈ ℤˣ = {1, -1}`: the representation `LGT.auxRep D χ` of an auxiliary field for the sign
+character `χ = LGT.z2Char`. The element `(1, -1)` is represented by `-1`. -/
+abbrev z2Rep (D : G →* Matrix n n ℂ) : G × ℤˣ →* Matrix n n ℂ :=
+  auxRep D z2Char
+
 theorem z2Rep_apply (D : G →* Matrix n n ℂ) (x : G × ℤˣ) :
     z2Rep D x = ((x.2 : ℤ) : ℂ) • D x.1 :=
   rfl
@@ -190,91 +210,6 @@ theorem commute_flip (s t : ℤˣ) : Commute (flip s : Qubit) (flip t) := by
   change (flip s : Qubit) * flip t = flip t * flip s
   rw [← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul, mul_comm]
 
-/-! ### Matrices of tensors -/
-
-section Matrices
-
-variable {A B : Type*} [Ring A] [Algebra ℂ A] [Ring B] [Algebra ℂ B]
-
-omit [DecidableEq n] in
-theorem map_tmul_mul_map_tmul (X Y : Matrix n n A) (b c : B) :
-    X.map (· ⊗ₜ[ℂ] b) * Y.map (· ⊗ₜ[ℂ] c) = (X * Y).map (· ⊗ₜ[ℂ] (b * c)) := by
-  ext i j
-  simp [Matrix.mul_apply, Algebra.TensorProduct.tmul_mul_tmul, TensorProduct.sum_tmul]
-
-theorem map_tmul_liftMatrix_mul (M : Matrix n n ℂ) (X : Matrix n n A) (c : ℂ) (b : B) :
-    (liftMatrix A M * X).map (· ⊗ₜ[ℂ] (c • b)) =
-      liftMatrix (A ⊗[ℂ] B) (c • M) * X.map (· ⊗ₜ[ℂ] b) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.mul_apply, liftMatrix_apply, TensorProduct.sum_tmul,
-    Matrix.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [← Algebra.smul_def, ← Algebra.smul_def, TensorProduct.tmul_smul, ← TensorProduct.smul_tmul',
-    smul_smul]
-
-theorem map_tmul_mul_liftMatrix (M : Matrix n n ℂ) (X : Matrix n n A) (c : ℂ) (b : B) :
-    (X * liftMatrix A M).map (· ⊗ₜ[ℂ] (c • b)) =
-      X.map (· ⊗ₜ[ℂ] b) * liftMatrix (A ⊗[ℂ] B) (c • M) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.mul_apply, liftMatrix_apply, TensorProduct.sum_tmul,
-    Matrix.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [← Algebra.commutes, ← Algebra.smul_def, ← Algebra.commutes, ← Algebra.smul_def,
-    TensorProduct.tmul_smul, ← TensorProduct.smul_tmul', smul_smul, mul_comm]
-
-theorem liftMatrix_smul_mulVec (M : Matrix n n ℂ) (v : n → A) (c : ℂ) :
-    liftMatrix A (c • M) *ᵥ v = c • (liftMatrix A M *ᵥ v) := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, liftMatrix_apply, Matrix.smul_apply, smul_eq_mul,
-    map_mul, Pi.smul_apply, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Algebra.smul_def, mul_assoc]
-
-theorem vecMul_liftMatrix_smul (M : Matrix n n ℂ) (v : n → A) (c : ℂ) :
-    v ᵥ* liftMatrix A (c • M) = c • (v ᵥ* liftMatrix A M) := by
-  ext i
-  simp only [Matrix.vecMul, dotProduct, liftMatrix_apply, Matrix.smul_apply, smul_eq_mul,
-    map_mul, Pi.smul_apply, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Algebra.smul_def, Algebra.left_comm]
-
-end Matrices
-
-/-! ### The translations of the enlarged link -/
-
-section Translation
-
-variable {A : Type*} [Ring A] [Algebra ℂ A]
-
-/-- The translation `(g, s) ↦ f(g) ⊗ X^s` of the enlarged link `A ⊗ M₂(ℂ)`. -/
-def translation (f : G →* Aˣ) : G × ℤˣ →* (A ⊗[ℂ] Qubit)ˣ :=
-  MonoidHom.noncommCoprod
-    ((Units.map
-      (Algebra.TensorProduct.includeLeft : A →ₐ[ℂ] A ⊗[ℂ] Qubit).toRingHom.toMonoidHom).comp f)
-    ((Units.map
-      (Algebra.TensorProduct.includeRight : Qubit →ₐ[ℂ] A ⊗[ℂ] Qubit).toRingHom.toMonoidHom).comp
-        flip)
-    fun _ _ ↦ Commute.units_of_val (by
-      change _ * _ = _ * _
-      simp [Algebra.TensorProduct.tmul_mul_tmul])
-
-@[simp]
-theorem coe_translation (f : G →* Aˣ) (x : G × ℤˣ) :
-    (translation f x : A ⊗[ℂ] Qubit) = (f x.1 : A) ⊗ₜ (flip x.2 : Qubit) := by
-  simp [translation, Algebra.TensorProduct.tmul_mul_tmul]
-
-theorem coe_translation_inv (f : G →* Aˣ) (x : G × ℤˣ) :
-    (↑(translation f x)⁻¹ : A ⊗[ℂ] Qubit) = (↑(f x.1)⁻¹ : A) ⊗ₜ (↑(flip x.2)⁻¹ : Qubit) := by
-  rw [← map_inv, coe_translation, Prod.fst_inv, Prod.snd_inv, map_inv, map_inv]
-
-theorem conjAlgEquiv_translation_tmul (f : G →* Aˣ) (x : G × ℤˣ) (a : A) (b : Qubit) :
-    conjAlgEquiv ℂ (translation f x) (a ⊗ₜ b) =
-      conjAlgEquiv ℂ (f x.1) a ⊗ₜ conjAlgEquiv ℂ (flip x.2) b := by
-  rw [conjAlgEquiv_apply, coe_translation, coe_translation_inv,
-    Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul]
-  rfl
-
-end Translation
 
 /-! ### Qubits on the tensor product -/
 
@@ -302,9 +237,58 @@ instance [Finite E] : Nontrivial (QubitSpace E) := by
 
 end Sites
 
+/-! ### The qubit as an auxiliary link -/
+
+/-- **The qubit as a link of `ℤ₂`**: the translations `X^s` at both ends and the link variable
+`V = Z`, which `X^s` multiplies by the sign `s`. It is the auxiliary link of the `ℤ₂` field of
+arXiv:1805.05347, lines 371–388, from which `LGT.GaugeLink.auxExtension` builds the enlarged
+links `U'_ℓ = U_ℓ ⊗ Z_ℓ`. -/
+def qubitLink : GaugeLink z2Char Qubit where
+  left := flip
+  right := flip
+  left_right_commute s t := Commute.units_of_val (commute_flip s t)
+  U := Matrix.of fun _ _ ↦ pauliZ
+  Urev := Matrix.of fun _ _ ↦ pauliZ
+  left_U s := by
+    ext i j : 2
+    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply,
+      Matrix.mul_apply (m := Unit), liftMatrix_apply, z2Char_apply, Int.units_inv_eq_self,
+      Finset.univ_unique, Finset.sum_singleton, conjAlgEquiv_flip_pauliZ, Algebra.smul_def]
+  right_U s := by
+    ext i j : 2
+    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply,
+      Matrix.mul_apply (m := Unit), liftMatrix_apply, z2Char_apply, Finset.univ_unique,
+      Finset.sum_singleton, conjAlgEquiv_flip_pauliZ, Algebra.smul_def, Algebra.commutes]
+  left_Urev s := by
+    ext i j : 2
+    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply,
+      Matrix.mul_apply (m := Unit), liftMatrix_apply, z2Char_apply, Finset.univ_unique,
+      Finset.sum_singleton, conjAlgEquiv_flip_pauliZ, Algebra.smul_def, Algebra.commutes]
+  right_Urev s := by
+    ext i j : 2
+    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply,
+      Matrix.mul_apply (m := Unit), liftMatrix_apply, z2Char_apply, Int.units_inv_eq_self,
+      Finset.univ_unique, Finset.sum_singleton, conjAlgEquiv_flip_pauliZ, Algebra.smul_def]
+
+@[simp]
+theorem qubitLink_U : qubitLink.U () () = pauliZ :=
+  rfl
+
+@[simp]
+theorem qubitLink_Urev : qubitLink.Urev () () = pauliZ :=
+  rfl
+
+@[simp]
+theorem coe_qubitLink_left (s : ℤˣ) : (qubitLink.left s : Qubit) = flip s :=
+  rfl
+
+@[simp]
+theorem coe_qubitLink_right (s : ℤˣ) : (qubitLink.right s : Qubit) = flip s :=
+  rfl
+
 end Z2Extension
 
-open Z2Extension
+open Z2Extension AuxField
 
 /-! ### The enlarged link -/
 
@@ -313,72 +297,23 @@ namespace GaugeLink
 variable {D : G →* Matrix n n ℂ} {A : Type*} [Ring A] [Algebra ℂ A] (ℓ : GaugeLink D A)
 
 /-- **The enlarged link** `A ⊗ M₂(ℂ)`: the link of `ℓ` with a qubit, for the gauge group
-`G × ℤ₂`. The left and right translations by `(g, s)` are `Θᴸ_g ⊗ X^s` and `Θᴿ_g ⊗ X^s`, and the
-link variable is `U' = U ⊗ Z` (`U'_ℓ = Z_ℓ U_ℓ` of arXiv:1805.05347, lines 380–388), which
-transforms in the representation `D'(g, s) = s D(g)`. -/
-def z2Extension : GaugeLink (z2Rep D) (A ⊗[ℂ] Qubit) where
-  left := translation ℓ.left
-  right := translation ℓ.right
-  left_right_commute x y := Commute.units_of_val (by
-    rw [coe_translation, coe_translation]
-    exact (ℓ.left_right_commute x.1 y.1).units_val.tmul (commute_flip x.2 y.2))
-  U := ℓ.U.map (· ⊗ₜ pauliZ)
-  Urev := ℓ.Urev.map (· ⊗ₜ pauliZ)
-  left_U x := by
-    have h : (conjAlgEquiv ℂ (ℓ.left x.1)).mapMatrix ℓ.U = liftMatrix A (D x.1⁻¹) * ℓ.U :=
-      ℓ.left_U x.1
-    rw [z2Rep_apply, Prod.fst_inv, Prod.snd_inv, Int.units_inv_eq_self,
-      ← map_tmul_liftMatrix_mul, ← h]
-    ext i j
-    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, conjAlgEquiv_translation_tmul,
-      conjAlgEquiv_flip_pauliZ]
-  right_U x := by
-    have h : (conjAlgEquiv ℂ (ℓ.right x.1)).mapMatrix ℓ.U = ℓ.U * liftMatrix A (D x.1) :=
-      ℓ.right_U x.1
-    rw [z2Rep_apply, ← map_tmul_mul_liftMatrix, ← h]
-    ext i j
-    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, conjAlgEquiv_translation_tmul,
-      conjAlgEquiv_flip_pauliZ]
-  left_Urev x := by
-    have h : (conjAlgEquiv ℂ (ℓ.left x.1)).mapMatrix ℓ.Urev = ℓ.Urev * liftMatrix A (D x.1) :=
-      ℓ.left_Urev x.1
-    rw [z2Rep_apply, ← map_tmul_mul_liftMatrix, ← h]
-    ext i j
-    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, conjAlgEquiv_translation_tmul,
-      conjAlgEquiv_flip_pauliZ]
-  right_Urev x := by
-    have h : (conjAlgEquiv ℂ (ℓ.right x.1)).mapMatrix ℓ.Urev =
-        liftMatrix A (D x.1⁻¹) * ℓ.Urev :=
-      ℓ.right_Urev x.1
-    rw [z2Rep_apply, Prod.fst_inv, Prod.snd_inv, Int.units_inv_eq_self,
-      ← map_tmul_liftMatrix_mul, ← h]
-    ext i j
-    simp only [AlgEquiv.mapMatrix_apply, Matrix.map_apply, conjAlgEquiv_translation_tmul,
-      conjAlgEquiv_flip_pauliZ]
+`G × ℤ₂`, the instance `LGT.GaugeLink.auxExtension ℓ qubitLink`. The left and right translations
+by `(g, s)` are `Θᴸ_g ⊗ X^s` and `Θᴿ_g ⊗ X^s`, and the link variable is `U' = U ⊗ Z`
+(`U'_ℓ = Z_ℓ U_ℓ` of arXiv:1805.05347, lines 380–388), which transforms in the representation
+`D'(g, s) = s D(g)`. -/
+abbrev z2Extension : GaugeLink (z2Rep D) (A ⊗[ℂ] Qubit) :=
+  ℓ.auxExtension qubitLink
 
 /-- **`P' = X`**: the left translation by `(1, -1)` on the enlarged link is `1 ⊗ X`, the operator
 `P' = X = e^{iπE'}` of arXiv:1805.05347, line 406. -/
 theorem z2Extension_left_one_neg_one :
     (ℓ.z2Extension.left (1, -1) : A ⊗[ℂ] Qubit) = 1 ⊗ₜ pauliX := by
-  simp [z2Extension, pauliXUnit]
+  simp [auxExtension, pauliXUnit]
 
 /-- The right translation by `(1, -1)` on the enlarged link is `1 ⊗ X`. -/
 theorem z2Extension_right_one_neg_one :
     (ℓ.z2Extension.right (1, -1) : A ⊗[ℂ] Qubit) = 1 ⊗ₜ pauliX := by
-  simp [z2Extension, pauliXUnit]
-
-/-- An invariant operator of the link, tensored with the identity on the qubit, is invariant
-for `G × ℤ₂`. -/
-theorem tmul_one_mem_z2Extension_invariants {a : A} (ha : a ∈ ℓ.invariants) :
-    a ⊗ₜ (1 : Qubit) ∈ ℓ.z2Extension.invariants := by
-  obtain ⟨hl, hr⟩ := (GaugeLink.mem_invariants_iff _).1 ha
-  refine (GaugeLink.mem_invariants_iff _).2 ⟨fun x ↦ ?_, fun x ↦ ?_⟩
-  · change Commute (translation ℓ.left x : A ⊗[ℂ] Qubit) _
-    rw [coe_translation]
-    exact (hl x.1).tmul (Commute.one_right _)
-  · change Commute (translation ℓ.right x : A ⊗[ℂ] Qubit) _
-    rw [coe_translation]
-    exact (hr x.1).tmul (Commute.one_right _)
+  simp [auxExtension, pauliXUnit]
 
 end GaugeLink
 
@@ -403,29 +338,25 @@ theorem IsJWString.commute_signHom (hτ : m.IsJWString τ) {a : A} (h : Commute 
     Commute a (hτ.signHom s) :=
   LGT.commute_signHom _ h s
 
-variable (m) in
-/-- **The enlarged matter** for the gauge group `G × ℤ₂`: the transformation by `(g, s)` is
-`Θ_g τ^s`, with `τ` a string element such as the parity `e^{iπ n}` of the site. The `ℤ₂` part is
-the matter factor `e^{iπ n_x}` of the Gauss law `A_x e^{iπ n_x} = 1` (arXiv:1805.05347, `Gauss2`,
-lines 389–398). The multiplets are unchanged; they transform in `D'(g, s) = s D(g)`. -/
-def z2Extension (hτ : m.IsJWString τ) : Matter (z2Rep D) A where
-  charge := MonoidHom.noncommCoprod m.charge hτ.signHom fun g s ↦ Commute.units_of_val
+/-- **The coupling of a matter site to `ℤ₂`** through a string element `τ`, such as the parity
+`e^{iπ n}` of the site: `s ↦ τ^s`, under which the multiplets change sign. It is the matter factor
+`e^{iπ n_x}` of the Gauss law `A_x e^{iπ n_x} = 1` (arXiv:1805.05347, `Gauss2`,
+lines 389–398). -/
+def IsJWString.z2Charge (hτ : m.IsJWString τ) : m.AuxCharge z2Char where
+  charge := hτ.signHom
+  commute g s := Commute.units_of_val
     (hτ.commute_signHom ((m.mem_invariants_iff.1 hτ.mem_invariants) g) s)
-  ψ := m.ψ
-  ψdag := m.ψdag
-  charge_ψdag x := by
-    funext a
-    rw [z2Rep_apply, vecMul_liftMatrix_smul, Function.comp_apply, MonoidHom.noncommCoprod_apply,
-      conjAlgEquiv_mul, conjAlgEquiv_signHom _ (hτ.anticomm_ψdag a), map_smul,
-      ← Function.comp_apply (f := conjAlgEquiv ℂ (m.charge x.1)), m.charge_ψdag]
-    rfl
-  charge_ψ x := by
-    funext a
-    rw [z2Rep_apply, Prod.fst_inv, Prod.snd_inv, Int.units_inv_eq_self, liftMatrix_smul_mulVec,
-      Function.comp_apply, MonoidHom.noncommCoprod_apply, conjAlgEquiv_mul,
-      conjAlgEquiv_signHom _ (hτ.anticomm_ψ a), map_smul,
-      ← Function.comp_apply (f := conjAlgEquiv ℂ (m.charge x.1)), m.charge_ψ]
-    rfl
+  charge_ψdag s i := conjAlgEquiv_signHom _ (hτ.anticomm_ψdag i) s
+  charge_ψ s i := by
+    rw [Int.units_inv_eq_self]
+    exact conjAlgEquiv_signHom _ (hτ.anticomm_ψ i) s
+
+variable (m) in
+/-- **The enlarged matter** for the gauge group `G × ℤ₂`, the instance
+`LGT.Matter.auxExtension` for the coupling `s ↦ τ^s`: the transformation by `(g, s)` is
+`Θ_g τ^s`. The multiplets are unchanged; they transform in `D'(g, s) = s D(g)`. -/
+abbrev z2Extension (hτ : m.IsJWString τ) : Matter (z2Rep D) A :=
+  m.auxExtension hτ.z2Charge
 
 theorem coe_z2Extension_charge (hτ : m.IsJWString τ) (x : G × ℤˣ) :
     ((m.z2Extension hτ).charge x : A) = m.charge x.1 * hτ.signHom x.2 :=
@@ -436,19 +367,9 @@ theorem z2Extension_charge_one_neg_one (hτ : m.IsJWString τ) :
     ((m.z2Extension hτ).charge (1, -1) : A) = τ := by
   simp [coe_z2Extension_charge, IsJWString.unit]
 
-/-- An invariant operator commuting with the string element is invariant for `G × ℤ₂`. -/
-theorem mem_z2Extension_invariants (hτ : m.IsJWString τ) {a : A} (ha : a ∈ m.invariants)
-    (haτ : Commute a τ) : a ∈ (m.z2Extension hτ).invariants :=
-  (Matter.mem_invariants_iff _).2 fun x ↦ by
-    rw [coe_z2Extension_charge]
-    exact ((m.mem_invariants_iff.1 ha) x.1).mul_left (hτ.commute_signHom haτ x.2).symm
-
 /-- The string element is a string element of the enlarged matter. -/
-theorem IsJWString.z2Extension (hτ : m.IsJWString τ) : (m.z2Extension hτ).IsJWString τ where
-  mul_self := hτ.mul_self
-  mem_invariants := mem_z2Extension_invariants hτ hτ.mem_invariants (Commute.refl τ)
-  anticomm_ψ := hτ.anticomm_ψ
-  anticomm_ψdag := hτ.anticomm_ψdag
+theorem IsJWString.z2Extension (hτ : m.IsJWString τ) : (m.z2Extension hτ).IsJWString τ :=
+  hτ.auxExtension hτ.z2Charge fun s ↦ hτ.commute_signHom (Commute.refl τ) s
 
 end Matter
 
@@ -462,37 +383,16 @@ variable {V E : Type*} {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E �
   {τ : ∀ v, AM v} (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) {Q : Type*} [Ring Q]
   [Algebra ℂ Q] (q : E → Qubit →ₐ[ℂ] Q) (hq : Pairwise fun e e' ↦ ∀ a b, Commute (q e a) (q e' b))
 
-/-- **The gauge system with an auxiliary `ℤ₂` gauge field.** The observables are `𝒜 ⊗ Q`, where
-`Q` holds a qubit for every link through the commuting embeddings `q`. The gauge group is
-`G × ℤ₂`; the link `e` carries `AL e ⊗ M₂(ℂ)` with the link variable `U' = U ⊗ Z`
-(`LGT.GaugeLink.z2Extension`), and the matter at `v` transforms by `Θ_g τ_v^s`
-(`LGT.Matter.z2Extension`). The Gauss law of `(g, 1)` is that of the original system, the one of
-`(1, -1)` at `x` is `A_x e^{iπ n_x}`, with `A_x` the product of `X` over the links at `x`.
-Source: arXiv:1805.05347, lines 371–404. -/
-def z2Extension :
-    GaugeSystem Λ (z2Rep D) (fun e ↦ AL e ⊗[ℂ] Qubit) AM (𝒜 ⊗[ℂ] Q) where
-  linkEmb e := Algebra.TensorProduct.map (GS.linkEmb e) (q e)
-  matterEmb v := Algebra.TensorProduct.includeLeft.comp (GS.matterEmb v)
-  link e := (GS.link e).z2Extension
-  matter v := (GS.matter v).z2Extension (hJW v)
-  link_commute e e' h a b := by
-    induction a using TensorProduct.inductionOn with
-    | tmul x y =>
-      induction b using TensorProduct.inductionOn with
-      | tmul x' y' =>
-        simp only [Algebra.TensorProduct.map_tmul]
-        exact (GS.link_commute h x x').tmul (hq h y y')
-      | add b b' hb hb' => rw [map_add]; exact hb.add_right hb'
-    | add a a' ha ha' => rw [map_add]; exact ha.add_left ha'
-  matter_commute v v' h a b :=
-    (GS.matter_commute h a b).map (Algebra.TensorProduct.includeLeft (S := ℂ))
-  link_matter_commute e v a b := by
-    induction a using TensorProduct.inductionOn with
-    | tmul x y =>
-      simp only [Algebra.TensorProduct.map_tmul, AlgHom.comp_apply,
-        Algebra.TensorProduct.includeLeft_apply]
-      exact (GS.link_matter_commute e v x b).tmul (Commute.one_right (q e y))
-    | add a a' ha ha' => rw [map_add]; exact ha.add_left ha'
+/-- **The gauge system with an auxiliary `ℤ₂` gauge field**, the instance
+`LGT.GaugeSystem.auxExtension` for the qubit link `LGT.Z2Extension.qubitLink` and the couplings
+`s ↦ τ_v^s`. The observables are `𝒜 ⊗ Q`, where `Q` holds a qubit for every link through the
+commuting embeddings `q`. The gauge group is `G × ℤ₂`; the link `e` carries `AL e ⊗ M₂(ℂ)` with
+the link variable `U' = U ⊗ Z`, and the matter at `v` transforms by `Θ_g τ_v^s`. The Gauss law of
+`(g, 1)` is that of the original system, the one of `(1, -1)` at `x` is `A_x e^{iπ n_x}`, with
+`A_x` the product of `X` over the links at `x`. Source: arXiv:1805.05347, lines 371–404. -/
+abbrev z2Extension :
+    GaugeSystem Λ (z2Rep D) (fun e ↦ AL e ⊗[ℂ] Qubit) AM (𝒜 ⊗[ℂ] Q) :=
+  GS.auxExtension qubitLink (fun v ↦ (hJW v).z2Charge) q hq
 
 @[simp]
 theorem z2Extension_linkEmb_tmul (e : E) (a : AL e) (b : Qubit) :
@@ -506,20 +406,18 @@ theorem z2Extension_matterEmb (v : V) (a : AM v) :
 
 /-- The enlarged link variable is `U' = U ⊗ Z`. -/
 theorem z2Extension_U (e : E) :
-    (GS.z2Extension hJW q hq).U e = (GS.U e).map (· ⊗ₜ q e pauliZ) := by
-  ext i j
-  rfl
+    (GS.z2Extension hJW q hq).U e = (GS.U e).map (· ⊗ₜ q e pauliZ) :=
+  GS.auxExtension_U qubitLink _ q hq e
 
 theorem z2Extension_Urev (e : E) :
-    (GS.z2Extension hJW q hq).Urev e = (GS.Urev e).map (· ⊗ₜ q e pauliZ) := by
-  ext i j
-  rfl
+    (GS.z2Extension hJW q hq).Urev e = (GS.Urev e).map (· ⊗ₜ q e pauliZ) :=
+  GS.auxExtension_Urev qubitLink _ q hq e
 
-/-- The product of the operators `Z` of the auxiliary field along a path; for a plaquette it is
-the operator `∏_{ℓ ∈ p} Z_ℓ` of the dual Gauss law (arXiv:1805.05347, `Gauss3`,
-lines 399–403). -/
-def zString {x y : V} (p : Λ.Path x y) : Q :=
-  (p.linkList.map fun e ↦ q e pauliZ).prod
+/-- The product of the operators `Z` of the auxiliary field along a path, the auxiliary string
+`LGT.GaugeSystem.auxString` of the qubit link; for a plaquette it is the operator
+`∏_{ℓ ∈ p} Z_ℓ` of the dual Gauss law (arXiv:1805.05347, `Gauss3`, lines 399–403). -/
+abbrev zString {x y : V} (p : Λ.Path x y) : Q :=
+  auxString qubitLink q p
 
 @[simp]
 theorem zString_nil (v : V) : zString q (.nil v : Λ.Path v v) = 1 :=
@@ -527,82 +425,66 @@ theorem zString_nil (v : V) : zString q (.nil v : Λ.Path v v) = 1 :=
 
 @[simp]
 theorem zString_forward (e : E) {w : V} (p : Λ.Path (Λ.dst e) w) :
-    zString q (.forward e p) = q e pauliZ * zString q p := by
-  simp [zString]
+    zString q (.forward e p) = q e pauliZ * zString q p :=
+  rfl
 
 @[simp]
 theorem zString_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
-    zString q (.backward e p) = q e pauliZ * zString q p := by
-  simp [zString]
+    zString q (.backward e p) = q e pauliZ * zString q p :=
+  rfl
+
+/-- The string of `Z` is the product of the operators `Z_ℓ` over the links of the path: since
+`Z⁻¹ = Z`, the direction in which a link is followed does not matter. -/
+theorem zString_eq_list_prod : ∀ {x y : V} (p : Λ.Path x y),
+    zString q p = (p.linkList.map fun e ↦ q e pauliZ).prod
+  | _, _, .nil _ => rfl
+  | _, _, .forward e p => by
+    rw [zString_forward, zString_eq_list_prod p, Lattice.Path.linkList_forward, List.map_cons,
+      List.prod_cons]
+  | _, _, .backward e p => by
+    rw [zString_backward, zString_eq_list_prod p, Lattice.Path.linkList_backward, List.map_cons,
+      List.prod_cons]
 
 /-- On a state of the auxiliary field fixed by every `Z`, such as the configuration without loops,
 the string of `Z` acts as the identity. -/
 theorem zString_mul_of_forall {ω : Q} (hω : ∀ e, q e pauliZ * ω = ω) {x y : V}
-    (p : Λ.Path x y) : zString q p * ω = ω := by
-  unfold zString
-  induction p.linkList with
-  | nil => simp
-  | cons e l ih => rw [List.map_cons, List.prod_cons, mul_assoc, ih, hω]
+    (p : Λ.Path x y) : zString q p * ω = ω :=
+  auxString_mul_of_forall qubitLink q hω hω p
 
 /-- **The enlarged Wilson line** is `W'(p) = W(p) ⊗ ∏_{ℓ ∈ p} Z_ℓ`. -/
-theorem z2Extension_wilsonLine : ∀ {x y : V} (p : Λ.Path x y),
-    (GS.z2Extension hJW q hq).wilsonLine p = (GS.wilsonLine p).map (· ⊗ₜ zString q p)
-  | _, _, .nil _ => by
-    ext i j
-    by_cases h : i = j <;> simp [h, Algebra.TensorProduct.one_def]
-  | _, _, .forward e p => by
-    rw [wilsonLine_forward, wilsonLine_forward, z2Extension_wilsonLine p, z2Extension_U,
-      map_tmul_mul_map_tmul, zString_forward]
-  | _, _, .backward e p => by
-    rw [wilsonLine_backward, wilsonLine_backward, z2Extension_wilsonLine p, z2Extension_Urev,
-      map_tmul_mul_map_tmul, zString_backward]
+theorem z2Extension_wilsonLine {x y : V} (p : Λ.Path x y) :
+    (GS.z2Extension hJW q hq).wilsonLine p = (GS.wilsonLine p).map (· ⊗ₜ zString q p) :=
+  GS.auxExtension_wilsonLine qubitLink _ q hq p
 
 /-- **The enlarged Wilson loop** is `Tr W'(p) = Tr W(p) ⊗ ∏_{ℓ ∈ p} Z_ℓ`: on the states obeying
 the dual Gauss law `∏_{ℓ ∈ p} Z_ℓ = 1` of a plaquette it is the Wilson loop of the original
 system. Source: arXiv:1805.05347, lines 386–403. -/
 theorem z2Extension_wilsonLoop {x : V} (p : Λ.Path x x) :
-    (GS.z2Extension hJW q hq).wilsonLoop p = GS.wilsonLoop p ⊗ₜ zString q p := by
-  rw [wilsonLoop, wilsonLoop, z2Extension_wilsonLine, Matrix.trace, Matrix.trace,
-    TensorProduct.sum_tmul]
-  rfl
+    (GS.z2Extension hJW q hq).wilsonLoop p = GS.wilsonLoop p ⊗ₜ zString q p :=
+  GS.auxExtension_wilsonLoop qubitLink _ q hq p
 
 theorem z2Extension_jwStringOn (s : Finset V) :
-    (GS.z2Extension hJW q hq).jwStringOn τ s = GS.jwStringOn τ s ⊗ₜ 1 := by
-  change _ = Algebra.TensorProduct.includeLeft (S := ℂ) (GS.jwStringOn τ s)
-  rw [jwStringOn, jwStringOn]
-  exact (Finset.map_noncommProd s _ _ (Algebra.TensorProduct.includeLeft (S := ℂ))).symm
+    (GS.z2Extension hJW q hq).jwStringOn τ s = GS.jwStringOn τ s ⊗ₜ 1 :=
+  GS.auxExtension_jwStringOn qubitLink _ q hq τ s
 
 section Order
 
 variable [LinearOrder V] [Fintype V]
 
 theorem z2Extension_jwCreation (x : V) (a : n) :
-    (GS.z2Extension hJW q hq).jwCreation τ x a = GS.jwCreation τ x a ⊗ₜ 1 := by
-  rw [jwCreation, jwCreation, jwString, jwString, z2Extension_jwStringOn]
-  change _ * (GS.matterEmb x ((GS.matter x).ψdag a) ⊗ₜ 1) = _
-  rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
-  rfl
+    (GS.z2Extension hJW q hq).jwCreation τ x a = GS.jwCreation τ x a ⊗ₜ 1 :=
+  GS.auxExtension_jwCreation qubitLink _ q hq τ x a
 
 theorem z2Extension_jwAnnihilation (y : V) (a : n) :
-    (GS.z2Extension hJW q hq).jwAnnihilation τ y a = GS.jwAnnihilation τ y a ⊗ₜ 1 := by
-  rw [jwAnnihilation, jwAnnihilation, jwString, jwString, z2Extension_jwStringOn]
-  change _ * (GS.matterEmb y ((GS.matter y).ψ a) ⊗ₜ 1) = _
-  rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
-  rfl
+    (GS.z2Extension hJW q hq).jwAnnihilation τ y a = GS.jwAnnihilation τ y a ⊗ₜ 1 :=
+  GS.auxExtension_jwAnnihilation qubitLink _ q hq τ y a
 
 /-- **The enlarged hopping term** is `ψ†_x W'(p) ψ_y = ψ†_x W(p) ψ_y ⊗ ∏_{ℓ ∈ p} Z_ℓ`: for a
 single link the term `ψ†_x U'_ℓ ψ_y` of `H'_hor`, `H'_vert` (arXiv:1805.05347,
 `Hhorvert2`, lines 380–387). -/
 theorem z2Extension_fermionHopping {x y : V} (p : Λ.Path x y) :
-    (GS.z2Extension hJW q hq).fermionHopping τ p = GS.fermionHopping τ p ⊗ₜ zString q p := by
-  have hc : (GS.z2Extension hJW q hq).jwCreation τ x = fun a ↦ GS.jwCreation τ x a ⊗ₜ 1 :=
-    funext (GS.z2Extension_jwCreation hJW q hq x)
-  have ha : (GS.z2Extension hJW q hq).jwAnnihilation τ y =
-      fun a ↦ GS.jwAnnihilation τ y a ⊗ₜ 1 :=
-    funext (GS.z2Extension_jwAnnihilation hJW q hq y)
-  rw [fermionHopping, fermionHopping, hc, ha, z2Extension_wilsonLine]
-  simp only [dotProduct, Matrix.mulVec, Matrix.map_apply, Algebra.TensorProduct.tmul_mul_tmul,
-    Finset.mul_sum, TensorProduct.sum_tmul, one_mul, mul_one]
+    (GS.z2Extension hJW q hq).fermionHopping τ p = GS.fermionHopping τ p ⊗ₜ zString q p :=
+  GS.auxExtension_fermionHopping qubitLink _ q hq τ p
 
 end Order
 
@@ -637,20 +519,15 @@ namespace KogutSusskind
 
 variable {GS} {P H : Type*} (K : GS.KogutSusskind P H)
 
-/-- **The couplings of the enlarged Hamiltonian** `H' = H_M + H_E + H'_B + H'_hor + H'_vert`:
-the electric terms `E_e ⊗ 1`, the mass terms, and the magnetic and hopping terms along the same
-paths with the same couplings, now built from the link variables `U' = U ⊗ Z`. The mass terms
-must commute with the string elements. Source: arXiv:1805.05347, `Hhorvert2`, lines 380–388. -/
-def z2Extension (hmass : ∀ v, Commute (τ v) (K.mass v)) :
-    (GS.z2Extension hJW q hq).KogutSusskind P H where
-  electric e := K.electric e ⊗ₜ 1
-  electric_mem e := (GS.link e).tmul_one_mem_z2Extension_invariants (K.electric_mem e)
-  mass := K.mass
-  mass_mem v := Matter.mem_z2Extension_invariants (hJW v) (K.mass_mem v) (hmass v).symm
-  plaquette := K.plaquette
-  plaquetteCoupling := K.plaquetteCoupling
-  hop := K.hop
-  hopCoupling := K.hopCoupling
+/-- **The couplings of the enlarged Hamiltonian** `H' = H_M + H_E + H'_B + H'_hor + H'_vert`, the
+instance `LGT.GaugeSystem.KogutSusskind.auxExtension` for the qubit link: the electric terms
+`E_e ⊗ 1`, the mass terms, and the magnetic and hopping terms along the same paths with the same
+couplings, now built from the link variables `U' = U ⊗ Z`. The mass terms must commute with the
+string elements. Source: arXiv:1805.05347, `Hhorvert2`, lines 380–388. -/
+abbrev z2Extension (hmass : ∀ v, Commute (τ v) (K.mass v)) :
+    (GS.z2Extension hJW q hq).KogutSusskind P H :=
+  K.auxExtension qubitLink (fun v ↦ (hJW v).z2Charge) q hq
+    fun v s ↦ (hJW v).commute_signHom (hmass v).symm s
 
 variable [LinearOrder V] [Fintype V] [Fintype E] [Fintype P] [Fintype H]
   (hmass : ∀ v, Commute (τ v) (K.mass v))
@@ -664,10 +541,8 @@ theorem z2Extension_fermionicHamiltonian :
         (∑ p, K.plaquetteCoupling p •
             (GS.wilsonLoop (K.plaquette p).2 ⊗ₜ zString q (K.plaquette p).2) +
           ∑ h, K.hopCoupling h •
-            (GS.fermionHopping τ (K.hop h).2.2 ⊗ₜ zString q (K.hop h).2.2))) := by
-  rw [fermionicHamiltonian_eq]
-  simp only [KogutSusskind.z2Extension, z2Extension_linkEmb_tmul, map_one,
-    z2Extension_matterEmb, z2Extension_wilsonLoop, z2Extension_fermionHopping]
+            (GS.fermionHopping τ (K.hop h).2.2 ⊗ₜ zString q (K.hop h).2.2))) :=
+  K.auxExtension_fermionicHamiltonian qubitLink _ q hq τ _
 
 /-- **On the configuration without loops the enlarged Hamiltonian is the original one**: for
 every `ω` fixed by all `Z_ℓ`, such as the projection onto `|L = 0⟩`, `H' (1 ⊗ ω) = H ⊗ ω`. This
@@ -675,11 +550,8 @@ is the step `⟨L = 0| H' = H ⟨L = 0|` of the equivalence of `H'` and `H` on t
 spaces. Source: arXiv:1805.05347, lines 414–444. -/
 theorem z2Extension_fermionicHamiltonian_mul_tmul {ω : Q} (hω : ∀ e, q e pauliZ * ω = ω) :
     (K.z2Extension hJW q hq hmass).fermionicHamiltonian τ * (1 ⊗ₜ ω) =
-      K.fermionicHamiltonian τ ⊗ₜ ω := by
-  rw [K.z2Extension_fermionicHamiltonian hJW q hq hmass, K.fermionicHamiltonian_eq]
-  simp only [add_mul, Finset.sum_mul, Algebra.TensorProduct.tmul_mul_tmul,
-    mul_one, one_mul, zString_mul_of_forall q hω, TensorProduct.add_tmul, TensorProduct.sum_tmul,
-    TensorProduct.smul_tmul']
+      K.fermionicHamiltonian τ ⊗ₜ ω :=
+  K.auxExtension_fermionicHamiltonian_mul_tmul qubitLink _ q hq τ _ hω hω
 
 /-- **Gauge invariance of the enlarged Hamiltonian** under `G × ℤ₂`: the Gauss laws of the
 original group and the `ℤ₂` Gauss laws `A_x e^{iπ n_x}` of arXiv:1805.05347, `Gauss2`
@@ -689,6 +561,7 @@ theorem commute_gauge_z2Extension_fermionicHamiltonian (g : V → G × ℤˣ) :
       ((K.z2Extension hJW q hq hmass).fermionicHamiltonian τ) :=
   (K.z2Extension hJW q hq hmass).commute_gauge_fermionicHamiltonian τ
     (fun v ↦ (hJW v).z2Extension.mem_invariants) g
+
 
 /-- **`H' W = W H`.** For every gauge transformation `g` of `G × ℤ₂` and every `ω` fixed by all
 `Z_ℓ`, `H' Θ_g (1 ⊗ ω) = Θ_g (1 ⊗ ω) (H ⊗ 1)`. Averaging over the `ℤ₂` part of the gauge group

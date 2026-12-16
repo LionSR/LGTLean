@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.FermionFock
+import LGTLean.Gauge.Forest
 import Mathlib.Analysis.Complex.Circle
 
 /-!
@@ -37,6 +38,8 @@ configuration `φ = 0` is stated through this functional, or through the rank-on
 * `LGT.AuxiliaryU1.phiZeroOp` — the operator `|{l = 0}⟩⟨{φ = 0}|` of the auxiliary field.
 * `LGT.AuxiliaryU1.fockCharge` — the coupling `θ ↦ Λ(θ 1) = θ^{n}` of a fermion site of
   `N` colours to the auxiliary `U(1)`.
+* `LGT.AuxiliaryU1.chargeChar` — the character `a ↦ ∏_v a_v^{q_v}` of the auxiliary gauge
+  group of charges `q : V → ℤ`.
 
 ## Main results
 
@@ -44,6 +47,10 @@ configuration `φ = 0` is stated through this functional, or through the rank-on
   `⟨φ = 0| e^{±iφ} = ⟨φ = 0|`.
 * `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_U`, `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_Urev` —
   the operator `|{l = 0}⟩⟨{φ = 0}|` absorbs `e^{±iφ_ℓ}` on every link.
+* `LGT.AuxiliaryU1.chargeChar_injective` — distinct charges have distinct characters.
+* `LGT.AuxiliaryU1.auxFlux_basisVec` — the auxiliary gauge transformation `a` multiplies the flux
+  state `|k⟩` by `(∏_v a_v^{div_v k})⁻¹`: the flux basis diagonalizes it, with the charges the
+  divergence of the flux.
 -/
 
 open Matrix
@@ -199,7 +206,7 @@ variable {n} {G : Type*} [Group G] (Dj : G →* Matrix n n ℂ)
 
 /-- **The coupling of a fermion site of `N` colours to the auxiliary `U(1)`**: `θ` acts by the
 second quantization `Λ(θ 1) = θ^{n}`, `n` the number of fermions of the site, the charge `Q_0`
-of the `U(1)` part of `U(N)` (arXiv:1905.00652, lines 777–781, without the staggering constant,
+of the `U(1)` part of `U(N)` (arXiv:1905.00652, lines 508–513, without the staggering constant,
 which is a static charge). -/
 def fockCharge : (FermionFock.matter Dj).AuxCharge circleRep where
   charge := (FermionFock.matter (scalarRep n)).charge
@@ -235,6 +242,108 @@ theorem commute_parity_fockCharge (θ : Circle) :
   FermionFock.commute_parity_secondQ _
 
 end Fock
+
+end AuxiliaryU1
+
+/-! ### Products of operators acting as scalars -/
+
+/-- A product of commuting operators each of which multiplies a vector `x` by a scalar multiplies
+`x` by the product of the scalars. -/
+theorem noncommProd_apply_eq_smul {ι N : Type*} [AddCommGroup N] [Module ℂ N] (s : Finset ι)
+    (f : ι → Module.End ℂ N) (comm) (x : N) (c : ι → ℂ) (h : ∀ i ∈ s, f i x = c i • x) :
+    s.noncommProd f comm x = (∏ i ∈ s, c i) • x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply,
+      ih (comm.mono (Finset.coe_subset.2 (Finset.subset_insert a s)))
+        fun i hi ↦ h i (Finset.mem_insert_of_mem hi),
+      map_smul, h a (Finset.mem_insert_self a s), smul_smul, Finset.prod_insert ha, mul_comm]
+
+namespace AuxiliaryU1
+
+/-! ### Charges and fluxes of the auxiliary field on a lattice -/
+
+section Lattice
+
+variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+
+/-- **The character of a charge distribution** `q : V → ℤ` of the auxiliary `U(1)`:
+`a ↦ ∏_v a_v^{q_v}` on the configurations `a : V → U(1)` of the auxiliary gauge group. -/
+def chargeChar (q : V → ℤ) (a : V → Circle) : Circle :=
+  ∏ v, a v ^ q v
+
+theorem chargeChar_mulSingle (q : V → ℤ) (v : V) (θ : Circle) :
+    chargeChar q (Pi.mulSingle v θ) = θ ^ q v := by
+  rw [chargeChar, Finset.prod_eq_single v (fun u _ hu ↦ by simp [hu]) (by simp)]
+  simp
+
+omit [DecidableEq V] in
+theorem chargeChar_const (q : V → ℤ) (θ : Circle) :
+    chargeChar q (fun _ ↦ θ) = θ ^ ∑ v, q v := by
+  classical
+  rw [chargeChar]
+  induction (Finset.univ : Finset V) using Finset.induction_on with
+  | empty => simp
+  | insert v s hv ih => rw [Finset.prod_insert hv, Finset.sum_insert hv, ih, zpow_add]
+
+/-- Every nonzero integer power is nontrivial on `U(1)`: `θ = e^{iπ/n}` has `θ^n = -1`. -/
+theorem exists_zpow_ne_one {n : ℤ} (hn : n ≠ 0) : ∃ θ : Circle, θ ^ n ≠ 1 := by
+  refine ⟨Circle.exp (Real.pi / n), ?_⟩
+  rw [← Circle.exp_intCast_mul, mul_div_cancel₀ _ (Int.cast_ne_zero.2 hn)]
+  exact Circle.exp_pi_ne_one
+
+omit [DecidableEq V] in
+/-- **Distinct charge distributions have distinct characters.** -/
+theorem chargeChar_injective : Function.Injective (chargeChar (V := V)) := by
+  classical
+  intro q q' h
+  by_contra hne
+  obtain ⟨v, hv⟩ := Function.ne_iff.1 hne
+  obtain ⟨θ, hθ⟩ := exists_zpow_ne_one (sub_ne_zero.2 hv)
+  have h' := congrFun h (Pi.mulSingle v θ)
+  rw [chargeChar_mulSingle, chargeChar_mulSingle] at h'
+  exact hθ (by rw [zpow_sub, h', mul_inv_cancel])
+
+/-- The translations `μᴸ(x) μᴿ(y)` of the auxiliary link multiply the flux state `|l⟩` by
+`(y / x)^l`. -/
+theorem link_leftRight_single (x y : Circle) (l : ℤ) :
+    (link.leftRight (x, y) : Module.End ℂ (ℤ →₀ ℂ)) (Finsupp.single l 1) =
+      Finsupp.single l (((y / x) ^ l : Circle) : ℂ) := by
+  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  change diagEnd (AbelianFlux.fluxChar _ x⁻¹)
+    (diagEnd (AbelianFlux.fluxChar _ y) (Finsupp.single l 1)) = _
+  simp [diagEnd_single, AbelianFlux.fluxChar, AbelianFlux.integerPairing,
+    div_eq_mul_inv, mul_zpow, mul_comm]
+
+variable (Λ : Lattice V E)
+
+/-- **The auxiliary flux transformation on a flux basis state**: the transformation `(1, a)`
+multiplies `|k⟩` by `∏_e (a_{dst e} / a_{src e})^{k_e} = (∏_v a_v^{div_v k})⁻¹`, the electric
+part of the Gauss law of the auxiliary field. -/
+theorem auxFlux_basisVec (a : V → Circle) (k : E → ℤ) :
+    GaugeSystem.auxFlux Λ link (fluxSite E) (fluxSite_commute E) a (ManyBody.basisVec ℂ k) =
+      (((chargeChar (Λ.divergence k) a)⁻¹ : Circle) : ℂ) • ManyBody.basisVec ℂ k := by
+  rw [GaugeSystem.auxFlux_apply]
+  erw [MonoidHom.noncommPiCoprod_apply]
+  rw [noncommProd_apply_eq_smul _ _ _ _
+    (fun e ↦ (((a (Λ.dst e) / a (Λ.src e)) ^ k e : Circle) : ℂ)) fun e _ ↦ by
+      simp only [MonoidHom.comp_apply, Units.coeHom_apply, MonoidHom.coe_ofClass]
+      rw [ManyBody.siteEnd_basisVec e _ k (k e) _ (link_leftRight_single _ _ _),
+        Function.update_eq_self]]
+  have h := congrArg Additive.toMul
+    (Lattice.sum_divergence_zsmul (Λ := Λ) k fun v ↦ Additive.ofMul (a v))
+  simp only [toMul_sum, toMul_zsmul, toMul_sub, toMul_ofMul] at h
+  have key : ∏ e, (a (Λ.dst e) / a (Λ.src e)) ^ k e = (chargeChar (Λ.divergence k) a)⁻¹ := by
+    rw [chargeChar, h, ← Finset.prod_inv_distrib]
+    refine Finset.prod_congr rfl fun e _ ↦ ?_
+    rw [← inv_zpow, inv_div]
+  rw [← key]
+  exact congrArg (· • ManyBody.basisVec ℂ k)
+    (map_prod Circle.coeHom (fun e ↦ (a (Λ.dst e) / a (Λ.src e)) ^ k e) Finset.univ).symm
+
+end Lattice
 
 end AuxiliaryU1
 
