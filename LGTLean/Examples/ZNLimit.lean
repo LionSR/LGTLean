@@ -58,14 +58,12 @@ of the window, where for `2 |E| M + |q_v| < N` the `ℤ_N` Gauss law `div l ≡ 
 `U(1)` Gauss law `div l = q` select the same states
 (`LGT.ZNLimit.image_reduce_gaugeWindow`, `LGT.ZNLimit.abs_eigenvalues_gaugeWindow_sub_le`).
 
-**Scope restriction (flux window, finite lattice):** the convergence is proved for the
+**Scope restriction (flux window, finite lattice):** this file proves the convergence for the
 compressions of both Hamiltonians to a fixed flux window `|l_e| ≤ M`, on a finite lattice,
-with the error growing with the number of links and with `M⁴`. The untruncated statement, a
-convergence of the `ℤ_N` theories to compact QED on the whole flux space (in the norm
-resolvent sense, or of the low spectrum), is not formalized: the electric term
-`-λ cos(δ E)` of the `ℤ_N` theory is bounded while `(g²/2) E²` is not, and no bound confining
-the low-energy states to a window uniformly in `N` is proved. See
-`docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+with the error growing with the number of links and with `M⁴`. The convergence of the low
+spectrum on the whole flux space, where the electric term `-λ cos(δ E)` of the `ℤ_N` theory is
+bounded while `(g²/2) E²` is not, is `LGTLean.Examples.ZNLimitSpectrum`, from the confinement of
+`LGTLean.Examples.ZNLimitConfinement`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the compression `LGT.Compression.compressAlong` along a map of
 basis sets, Hermitian kernels, the bound on a compressed diagonal operator) states no gauge

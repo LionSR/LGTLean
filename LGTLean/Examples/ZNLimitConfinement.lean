@@ -37,13 +37,11 @@ constant independent of `N`. The same holds for the span of the eigenvectors of 
 most `e` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le_of_mem_span`).
 
 **Scope restriction (confinement only, finite lattice):** the file proves the confinement of the
-low-energy states of the untruncated `ℤ_N` theory, uniformly in `N`. It does not prove the
-convergence of the low spectrum of `H_N + λ |E|` to that of `H_KS`: comparing the two needs, on
-top of the confinement, a variational comparison of operators whose difference is a nonnegative
-diagonal operator, small on the window but unbounded (the electric error, at most
-`π²/4 - 1` times the `ℤ_N` electric term on centred representatives), and, on the `U(1)` side, a
-statement on the infinite-dimensional flux space, where only compressions to growing windows
-are available. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+low-energy states of the untruncated `ℤ_N` theory, uniformly in `N`. The convergence of the low
+spectrum of `H_N + λ |E|` to the min–max values of `H_KS` on the finitely supported wave
+functions, which combines this confinement with the window comparison through a variational
+argument, is `LGTLean.Examples.ZNLimitSpectrum`. See
+`docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`) and line 726 (`eq:abKS`).
