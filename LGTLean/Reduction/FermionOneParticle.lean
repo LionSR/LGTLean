@@ -43,6 +43,7 @@ of fermions with hopping terms `ψ†_n U ψ_{n + k}`), and arXiv:1503.02312, li
 ## Main definitions
 
 * `LGT.CARFamily` — fermionic modes on an inner product space.
+* `LGT.CARFamily.reindex` — the modes along an injective relabelling.
 * `LGT.CARFamily.number`, `LGT.CARFamily.count` — `n_a = c†_a c_a` and `N_m = Σ_x n_{m x}`.
 
 ## Main results
@@ -129,6 +130,17 @@ theorem commute_cdag_mul_c_cdag (a : ι) {b d : ι} (hb : b ≠ d) :
   simp only [hb, ↓reduceIte]
   rw [zero_sub, mul_neg, ← mul_assoc, F.cdag_mul_cdag]
   noncomm_ring
+
+/-- **Fermionic modes along an injective relabelling**: the modes `c_{e a}` of a family indexed
+by `ι`, for an injective map `e : κ → ι`, again satisfy the canonical anticommutation
+relations. -/
+def reindex {κ : Type*} [DecidableEq κ] (e : κ → ι) (he : Function.Injective e) :
+    CARFamily κ 𝓗 where
+  c a := F.c (e a)
+  cdag a := F.cdag (e a)
+  inner_c a := F.inner_c (e a)
+  c_c a b := F.c_c (e a) (e b)
+  c_cdag a b := by simp only [F.c_cdag, he.eq_iff]
 
 /-! ### Occupations -/
 
