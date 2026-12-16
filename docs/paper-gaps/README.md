@@ -149,7 +149,9 @@ Notes:
   directions with multiplicities, `O(v⁶/Δ⁵)` when the order-five words vanish,
   which they do by parity) gives, for one ancilla on one plaquette,
   `H_eff = const − (ε⁴/Δ³)(U_□ + U_□†)`, and on several plaquettes with
-  independent commuting ancillas the sum of these terms (cross terms cancel),
+  independent commuting ancillas the sum of these terms (cross terms cancel); the
+  two fermionic ancilla species of arXiv:1303.5040 on one plaquette give the
+  source's `−(2ε⁴/Δ³)(U_□ + U_□†)` with no ordering sign,
   with global bounds, and with bounds uniform in the size of the lattice (error
   per plaquette, multiplicities, gap per excited ancilla); the two-species
   fermionic ancillas and non-commuting hops are open. With hop amplitudes

@@ -1313,8 +1313,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the joint window space `L` is, with multiplicities sector by sector of the plaquette
   operators, that of `H_eff` on `K` up to `2048 Σᵢ εᵢ⁶/Δ⁵`, and each excited ancilla costs at
   least `Δ − 2|εⱼ| − ℓⱼ`
-- [ ] for the loop method: the two-species fermionic ancillas of [AngMom], and ancillas with
-  non-commuting hops (a linked-cluster bound)
+- [x] for the loop method, the two fermionic ancilla species of [AngMom] (arXiv:1303.5040v3,
+  lines 1031–1139) on one plaquette (`Reduction/FermionOneParticle.lean`,
+  `Examples/LoopMethodFermion.lean`): modes with the canonical anticommutation relations, one
+  fermion per species; on that sector `c_z c†_y c_x u = δ_zy c_x u`, so the hops act as
+  one-particle hops and the species form a commuting-ancilla `Lattice`
+  (`LGT.LoopMethodFermion.FermionPlaquette.toLattice`) with no ordering sign;
+  `H_eff = −4ε²/Δ + 4ε⁴/Δ³ − (2ε⁴/Δ³)(U_□ + U_□†)`, the source's coefficient and sign
+  (`fourthOrderOn_eq_two`); the spectrum with multiplicities to `2048(Σ|ε_s|)⁶/Δ⁵`
+  (`abs_eigenvalues_sub_loop_le`)
+- [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
+  sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
+  bound); the electric term of [AngMom]; a Fock-space instance of `FermionPlaquette`
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending

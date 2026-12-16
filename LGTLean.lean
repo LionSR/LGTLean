@@ -4,6 +4,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
+import LGTLean.Examples.LoopMethodFermion
 import LGTLean.Examples.LoopMethodLattice
 import LGTLean.Examples.LoopMethodUniform
 import LGTLean.Examples.MPS.ClebschGordan
@@ -272,6 +273,7 @@ import LGTLean.Reduction.FermionElimination.Z2OpenLattice
 import LGTLean.Reduction.FermionElimination.Z2OpenPlaquettes
 import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
+import LGTLean.Reduction.FermionOneParticle
 import LGTLean.Reduction.Feshbach
 import LGTLean.Reduction.FeshbachConverse
 import LGTLean.Reduction.FeshbachDiagonal
