@@ -39,11 +39,13 @@ This file proves:
   `LGT.GroupElement.pureSystem` (`LGT.GroupElement.finrank_physical_pureSystem_eq_sum_prod`).
 
 The proof uses that the gauge group `Π_v G` acts vertex by vertex: in the sector `j`, after
-regrouping the indices of all links by their vertices (`LGT.GroupElement.vertexEquiv`), the gauge
-action on coefficient arrays is the Kronecker product over the vertices of the representations
-`LGT.GroupElement.vertexRep` (`LGT.GroupElement.sectorGauge_eq_submatrix`). The invariants of
-such a product are spanned by products of invariants, with dimension the product of dimensions
-(`Matrix.invariants_piKroneckerHom_eq_span`, `Matrix.finrank_invariants_piKroneckerHom`).
+regrouping the indices of all links by their vertices (`LGT.vertexEquiv`), the gauge action on
+coefficient arrays is the Kronecker product over the vertices of the representations
+`LGT.vertexRep` (`LGT.sectorGauge_eq_submatrix`). The invariants of such a product are spanned by
+products of invariants, with dimension the product of dimensions
+(`LGT.invariants_sectorGauge_eq_span`, `LGT.finrank_invariants_sectorGauge`). The link ends, the
+vertex representations and the intertwiners are defined for any group in
+`LGTLean/Rep/VertexRepresentation.lean`.
 
 ## Conventions
 
@@ -66,16 +68,13 @@ arXiv:1503.02312v2, lines 490–512, describe the decomposition of the Hilbert s
 the Gauss law, of which the gauge-invariant subspace is the sector of trivial charges.
 
 **Scope restriction (finite groups):** spin networks are defined for compact groups, with a sum
-over infinitely many labellings; this file treats finite groups, as
-`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`.
+over infinitely many labellings; this file treats finite groups in the group-element basis, as
+`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`. Spin networks
+in the representation basis, for any group and in particular `SU(2)` with all spins, are in
+`LGTLean/Realization/RepresentationBasisSpinNetwork.lean`.
 
 ## Main definitions
 
-* `LGT.GroupElement.Leg` — the link ends at a vertex, `LGT.GroupElement.VertexIdx` the
-  multi-indices of a tensor at the vertex.
-* `LGT.GroupElement.vertexRep` — the representation `⊗_{out} D^∨ ⊗ ⊗_{in} D` at a vertex.
-* `LGT.GroupElement.intertwiners` — its invariant vectors, `Inv_v(j)`.
-* `LGT.GroupElement.vertexEquiv` — the regrouping of the indices of all links by vertices.
 * `LGT.GroupElement.spinNetwork` — the spin-network state of a labelling and a family of vertex
   tensors.
 * `LGT.GroupElement.spinNetworkBasis` — the orthonormal basis of spin-network states.
@@ -93,120 +92,8 @@ open FiniteFourier
 
 variable {G : Type*} [Group G] {ι : Type*} {d : ι → Type*} {V E : Type*} (Λ : Lattice V E)
 
-/-! ### Link ends and vertex tensors -/
-
-/-- **The link ends at a vertex** `v`: the links with source `v` (outgoing) and the links with
-target `v` (incoming). A loop at `v` has both ends at `v`. -/
-abbrev Leg (v : V) : Type _ :=
-  {e // Λ.src e = v} ⊕ {e // Λ.dst e = v}
-
-/-- The link of a link end. -/
-def legLink {v : V} : Leg Λ v → E :=
-  Sum.elim Subtype.val Subtype.val
-
-/-- **The multi-indices of a tensor at a vertex**: one index of `D_{j_e}` for every link end. -/
-abbrev VertexIdx (d : ι → Type*) (j : E → ι) (v : V) : Type _ :=
-  ∀ x : Leg Λ v, d (j (legLink Λ x))
-
-/-- **Regrouping the indices of all links by vertices**: the row index `m_e` of the link `e`
-goes to its source and the column index `n_e` to its target. -/
-def vertexEquiv (j : E → ι) : (∀ e, d (j e) × d (j e)) ≃ ∀ v, VertexIdx Λ d j v where
-  toFun a v
-    | .inl e => (a e.1).1
-    | .inr e => (a e.1).2
-  invFun b e := (b (Λ.src e) (.inl ⟨e, rfl⟩), b (Λ.dst e) (.inr ⟨e, rfl⟩))
-  left_inv a := rfl
-  right_inv b := by
-    funext v x
-    rcases x with ⟨e, rfl⟩ | ⟨e, rfl⟩ <;> rfl
-
-theorem vertexEquiv_inl (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.src e = v}) : vertexEquiv Λ j a v (.inl e) = (a e.1).1 :=
-  rfl
-
-theorem vertexEquiv_inr (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.dst e = v}) : vertexEquiv Λ j a v (.inr e) = (a e.1).2 :=
-  rfl
-
 variable [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
-
-/-- The representation at a link end: the contragredient `D^∨_{j_e}` at an outgoing link and
-`D_{j_e}` at an incoming link. -/
-def legRep (j : E → ι) {v : V} :
-    ∀ x : Leg Λ v, G →* Matrix (d (j (legLink Λ x))) (d (j (legLink Λ x))) ℂ
-  | .inl e => dualHom (D (j e.1))
-  | .inr e => D (j e.1)
-
-variable [Fintype E] [DecidableEq E] [DecidableEq V]
-
-/-- **The representation at a vertex**, `h ↦ ⊗_{e out} D^∨_{j_e}(h) ⊗ ⊗_{e in} D_{j_e}(h)` on the
-tensors at `v`. -/
-def vertexRep (j : E → ι) (v : V) : G →* Matrix (VertexIdx Λ d j v) (VertexIdx Λ d j v) ℂ :=
-  (piKroneckerHom (legRep Λ D j)).comp (Pi.constMonoidHom (Leg Λ v) G)
-
-theorem vertexRep_apply (j : E → ι) (v : V) (h : G) :
-    vertexRep Λ D j v h = piKronecker fun x ↦ legRep Λ D j x h :=
-  rfl
-
-/-- **The intertwiners at a vertex**: the invariant tensors `Inv_v(j)` of
-`⊗_{e out} V_{j_e}^* ⊗ ⊗_{e in} V_{j_e}`. -/
-def intertwiners (j : E → ι) (v : V) : Submodule ℂ (VertexIdx Λ d j v → ℂ) :=
-  (mulVecRepresentation (vertexRep Λ D j v)).invariants
-
-/-! ### The gauge action vertex by vertex -/
-
-omit [DecidableEq E] in
-/-- A product over the links of terms depending on the link and on its source, regrouped by the
-vertices. -/
-theorem prod_prod_fiber {M : Type*} [CommMonoid M] [Fintype V] (s : E → V) (f : E → V → M) :
-    ∏ v, ∏ e : {e // s e = v}, f e.1 v = ∏ e, f e (s e) := by
-  rw [← Fintype.prod_fiberwise s fun e ↦ f e (s e)]
-  exact Finset.prod_congr rfl fun v _ ↦ Finset.prod_congr rfl fun e _ ↦ by rw [e.2]
-
-variable [Fintype V]
-
-/-- **The gauge action on a sector is the product of the vertex representations**: after
-regrouping the indices by vertices, `sectorGauge j k = ⊗_v vertexRep_v(k_v)`. -/
-theorem sectorGauge_eq_submatrix (j : E → ι) (k : V → G) :
-    sectorGauge D Λ j k =
-      (piKroneckerHom (fun v ↦ vertexRep Λ D j v) k).submatrix (vertexEquiv Λ j)
-        (vertexEquiv Λ j) := by
-  ext a a'
-  simp only [sectorGauge_apply, piKronecker_apply, kroneckerMap_apply, submatrix_apply,
-    piKroneckerHom_apply, vertexRep_apply, Finset.prod_mul_distrib]
-  rw [← prod_prod_fiber Λ.src fun e w ↦ dualHom (D (j e)) (k w) (a e).1 (a' e).1,
-    ← prod_prod_fiber Λ.dst fun e w ↦ D (j e) (k w) (a e).2 (a' e).2, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun v _ ↦ ?_
-  rw [Fintype.prod_sum_type]
-  rfl
-
-/-- **Coefficient arrays invariant in a sector are the invariant tensors of the product of the
-vertex representations**, read through the regrouping of indices. -/
-theorem invariants_sectorGauge_eq_map (j : E → ι) :
-    (mulVecRepresentation (sectorGauge D Λ j)).invariants =
-      (mulVecRepresentation (piKroneckerHom fun v ↦ vertexRep Λ D j v)).invariants.map
-        (LinearEquiv.funCongrLeft ℂ ℂ (vertexEquiv Λ (d := d) j) : _ →ₗ[ℂ] _) := by
-  ext c
-  rw [Submodule.mem_map_equiv, LinearEquiv.funCongrLeft_symm, LinearEquiv.funCongrLeft_apply]
-  obtain ⟨C, rfl⟩ : ∃ C, c = C ∘ vertexEquiv Λ j := ⟨c ∘ (vertexEquiv Λ j).symm, by
-    funext a
-    simp⟩
-  have hC : LinearMap.funLeft ℂ ℂ (vertexEquiv Λ j).symm (C ∘ vertexEquiv Λ j) = C := by
-    funext b
-    simp [LinearMap.funLeft_apply]
-  rw [hC]
-  refine forall_congr' fun k ↦ ?_
-  rw [mulVecRepresentation_apply, mulVecRepresentation_apply, sectorGauge_eq_submatrix,
-    submatrix_mulVec_equiv, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
-  exact (vertexEquiv Λ j).surjective.injective_comp_right.eq_iff
-
-/-- The coefficient array `a ↦ Π_v T_v(a|_v)` of a product of intertwiners is invariant. -/
-theorem prod_mem_invariants_sectorGauge (j : E → ι) {T : ∀ v, VertexIdx Λ d j v → ℂ}
-    (hT : ∀ v, T v ∈ intertwiners Λ D j v) :
-    (fun a ↦ ∏ v, T v (vertexEquiv Λ j a v)) ∈
-      (mulVecRepresentation (sectorGauge D Λ j)).invariants := by
-  rw [invariants_sectorGauge_eq_map]
-  exact ⟨_, prod_mem_invariants_piKroneckerHom _ hT, rfl⟩
+  [Fintype E] [DecidableEq E] [DecidableEq V] [Fintype V]
 
 /-! ### Spin-network states -/
 
@@ -270,12 +157,11 @@ theorem invariants_gaugeRep_eq_span_spinNetwork (hU : ∀ J g, D J g ∈ unitary
     rw [← Finset.univ_sum_single x, map_sum]
     refine Submodule.sum_mem _ fun j _ ↦ ?_
     have hj := hf j
-    rw [invariants_sectorGauge_eq_map, invariants_piKroneckerHom_eq_span, Submodule.map_span]
-      at hj
+    rw [invariants_sectorGauge_eq_span] at hj
     have h := Submodule.apply_mem_span_image_of_mem_span
       ((linkFourier D).comp (LinearMap.single ℂ _ j)) hj
     refine Submodule.span_mono ?_ h
-    rintro _ ⟨_, ⟨C, ⟨T, hT, rfl⟩, rfl⟩, rfl⟩
+    rintro _ ⟨_, ⟨T, hT, rfl⟩, rfl⟩
     exact ⟨j, T, hT, rfl⟩
   · rintro _ ⟨j, T, hT, rfl⟩
     exact spinNetwork_mem_invariants Λ D j hT
@@ -364,9 +250,7 @@ theorem finrank_invariants_gaugeRep (hU : ∀ J g, D J g ∈ unitaryGroup (d J) 
       ∑ j : E → ι, ∏ v, Module.finrank ℂ (intertwiners Λ D j v) := by
   rw [(invariantsEquiv Λ hU hD).finrank_eq, Module.finrank_pi_fintype]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [invariants_sectorGauge_eq_map, LinearEquiv.finrank_map_eq,
-    finrank_invariants_piKroneckerHom]
-  rfl
+  exact finrank_invariants_sectorGauge Λ D j
 
 omit [DecidableEq ι] in
 /-- **The dimension of the physical subspace of the pure gauge theory** of a finite group in the
