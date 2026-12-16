@@ -45,6 +45,7 @@ The statements mention no gauge theory. They live in this layer only until they 
 
 ## Main results
 
+* `Matrix.kronecker_dualHom_mulVec` — `S ⊗ D^∨(h)` acts on a matrix `M` as `M ↦ S M D(h⁻¹)`.
 * `Matrix.prod_mem_invariants_piKroneckerHom` — a product of invariant vectors is invariant.
 * `Matrix.slice_mem_invariants` — the slices of an invariant vector are invariant.
 * `Matrix.invariants_piKroneckerHom_eq_span` — the invariants are spanned by such products, for
@@ -57,7 +58,7 @@ The statements mention no gauge theory. They live in this layer only until they 
   matrix representation of a finite group is the average of its trace.
 -/
 
-open scoped Matrix
+open scoped Matrix Kronecker
 
 noncomputable section
 
@@ -79,6 +80,18 @@ def dualHom (D : G →* Matrix n n R) : G →* Matrix n n R where
 @[simp]
 theorem dualHom_apply (D : G →* Matrix n n R) (g : G) : dualHom D g = (D g⁻¹)ᵀ :=
   rfl
+
+/-- **The action of `S ⊗ D^∨` on a matrix written as a vector**:
+`(S ⊗ D^∨(h)) vec(M) = vec(S M D(h⁻¹))`, the contragredient acting on the column index. -/
+theorem kronecker_dualHom_mulVec {m : Type*} [Fintype m] (S : Matrix m m R)
+    (D : G →* Matrix n n R) (h : G) (M : Matrix m n R) :
+    (S ⊗ₖ dualHom D h) *ᵥ (fun p : m × n ↦ M p.1 p.2) = fun p ↦ (S * M * D h⁻¹) p.1 p.2 := by
+  funext p
+  simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, dualHom_apply,
+    transpose_apply, Matrix.mul_apply, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b' _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+  ring
 
 end Dual
 
