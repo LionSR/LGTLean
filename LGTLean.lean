@@ -288,6 +288,7 @@ import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
+import LGTLean.Rep.MatrixRepresentation
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary

@@ -1271,9 +1271,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   orthonormal basis of the intertwiners `J ⊗ j → K`
   (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed when `K` occurs
   once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
-- [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean;
-  move `LGT.RepBasis.matrixRepresentation` down to the realization layer and merge it with
-  `mulVecRepresentation` of `States/CompleteReducibility.lean`
+- [x] one definition of the representation `v ↦ D(g) v` of a matrix representation:
+  `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
+  `LGT.RepBasis.matrixRepresentation`, the copy in `States/CompleteReducibility.lean` and the
+  local notation of `Realization/FiniteFourier.lean`
+- [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
+  together with `Matrix.mulVecRepresentation`; derive `LGT.RepBasis.exists_eq_smul_one_of_mem_center`
+  from `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
