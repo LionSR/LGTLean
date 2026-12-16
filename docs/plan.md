@@ -492,11 +492,22 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   and has the kernel element `ψ ⊗ (|k⟩ − |k + flow p⟩)` on a closed path, so injectivity holds iff
   the lattice is a forest (`injOn_evalPhiZero_physical_iff`); the isomorphism of
   arXiv:1905.00652, lines 828–833, is false on lattices with loops (false-source, resolved)
-- [ ] for the auxiliary `U(1)`: the twirl as the weight-zero projection and `ev ∘ Π = ev`; the
-  decomposition of physical states into definite charges (`ev` onto all physical states of total
-  charge zero); the kernel as the span of the loop-flux differences; move `divergence_sum`,
-  `divergence_zsmul` of `Gauge/Forest.lean` to `Gauge/Divergence.lean` and derive
-  `IsForest.eq_zero_of_isDivergenceFree` from `IsDivergenceFree.eq_zero_of_flow_eq_zero`
+- [x] for the auxiliary `U(1)` (`Reduction/FermionElimination/AuxiliaryU1Twirl.lean`): the twirl
+  `Π(Σ_k m_k ⊗ |k⟩) = Σ_k P_{div k} m_k ⊗ |k⟩` is the projection onto the weight-zero subspace of
+  the transformations `(1, a)` (`LGT.GaugeSystem.auxTwirl_eq_self_iff`, `range_auxTwirl`,
+  `auxTwirl_eq_zero_of_mem_sector`), commutes with the gauge transformations of `G × U(1)` and
+  with `H_{U(N)}` (`commute_auxTwirl_gauge`, `commute_auxTwirl_fermionicHamiltonian`), maps
+  `G`-invariant states to physical states, and `ev ∘ Π = ev` on physical states
+  (`evalPhiZero_auxTwirl`); when the states are sums of states of definite charges, `ev` maps the
+  physical states onto all physical states of total charge zero
+  (`mem_map_evalPhiZero_physical_iff`); on any lattice the physical states in the kernel of `ev`
+  are spanned by the loop-flux differences `ψ ⊗ (|k⟩ − |k + flow p⟩)`
+  (`physical_inf_ker_evalPhiZero`); `divergence_sum`, `divergence_zsmul` moved to
+  `Gauge/Divergence.lean`, and `IsForest.eq_zero_of_isDivergenceFree` derived through
+  `IsForest.flow_eq_zero`, for fluxes in any abelian group
+- [ ] for the auxiliary `U(1)`: the hypothesis that the states are sums of states of definite
+  auxiliary charges, proved for the fermion Fock sites; the quotient isomorphism (physical states
+  modulo loop-flux differences ≃ physical states of total charge zero) as a linear equivalence
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`
