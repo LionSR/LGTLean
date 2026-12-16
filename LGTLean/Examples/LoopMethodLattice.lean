@@ -22,12 +22,13 @@ H₀ = Σᵢ Δ (1 - p₀ⁱ),    V = Σᵢ εᵢ (Sᵢ + Sᵢ⁻¹),    K = ⋂
 The source does not write the ancillas out. The caption of the figure `loopfig` (lines
 2403–2412) speaks of heavy ancillary fermions of two types, constrained energetically to occupy
 certain vertices, whose virtual loops around a plaquette produce the plaquette term; the details
-are deferred to [AngMom] (Zohar, Cirac and Reznik, Phys. Rev. A 88, 023617 (2013)), which is not
-among the local sources. Here every plaquette carries one ancilla that hops only around its own
-plaquette, and the ancillas of different plaquettes are independent: the structure `Lattice`
-assumes that their projections and hops commute. This holds when the link operators of a shared
-link are commuting multiplication operators and the hop of each ancilla is an even fermion
-bilinear.
+are deferred to [AngMom] (Zohar, Cirac and Reznik, Phys. Rev. A 88, 023617 (2013),
+arXiv:1303.5040v3, lines 1031–1139). Here every plaquette carries one ancilla that hops only
+around its own plaquette, and the ancillas of different plaquettes are independent: the
+structure `Lattice` assumes that their projections and hops commute. This holds when the link
+operators of a shared link are commuting multiplication operators and the hop of each ancilla is
+an even fermion bilinear; the two fermion species of [AngMom] on one plaquette are such a `Lattice`
+(`LGT.LoopMethodFermion.FermionPlaquette.toLattice`).
 
 ## The effective Hamiltonian
 

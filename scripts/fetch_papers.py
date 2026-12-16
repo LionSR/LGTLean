@@ -27,6 +27,7 @@ from pathlib import Path
 
 # arXiv identifier -> pinned version.
 PAPERS: dict[str, int] = {
+    "1303.5040": 3,
     "1305.3765": 2,
     "1407.1025": 2,
     "1409.3085": 2,
