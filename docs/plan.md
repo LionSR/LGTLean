@@ -929,8 +929,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [ ] the MPO gauging of arXiv:2209.07355 (lines 450–988): an MPO group representation with
   fusion tensors, the non-anomalous data `|v⟩`, `Z_g`, the local operators `û_g` and their group
   law and commutation, then `𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢U_g = 𝒢` (estimated 1500 lines)
-- [ ] identify the `ℤ₂` gauged vacuum with `GroupElement.gaugingMap`; replace `permHom` and
-  `leftReg` of `Examples/PEPS/RegularGroup.lean` by QICLean's `permOp`
+- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
+  `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
+  `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
+- [x] `Examples/PEPS/RegularGroup.lean` uses QICLean's `permOp`: `LGT.PEPS.leftRegular` beside
+  `rightRegular` in `States/PEPS/Gauging.lean`, and `legRep = permOp (actHom Λ v)`
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
   the three examples of 1708.00362
 - [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from

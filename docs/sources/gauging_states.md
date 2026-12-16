@@ -114,7 +114,7 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 9. **Virtual V⊗R' invariance of B_v, B_e and Ψ(B)=Gψ(A)** (A:173–188), given `eq:intertwiner`. Asserted. Formalized for finite G (`gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`); scope `hvscv15_gauging_normalization.tex`.
 10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched.
 11. **Gauged parent Hamiltonian identities and the plaquette form** (A:209–228). Sketched.
-12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted.
+12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted. Formalized (`Examples/Z2GaugeHiggs.lean`); the gauged state is the generic gauging map (`LGT.Z2GaugeHiggs.gaugeAverage_vacuum_eq_gaugingMap`, `cnot_gaugingMap_plus`).
 13. **B: û group law and neighbour commutation under ω≡1 plus |v⟩, Z_g** (B:709–842). Pictorial proof.
 14. **B: 𝒢U_g=𝒢 and compatibility `compgau`** (B:883–1008, App. A). Proved pictorially, three-site case only.
 15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for on-site symmetries of a finite group (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`); the MPO case is open (`gk22_onsite_scope.tex`).
