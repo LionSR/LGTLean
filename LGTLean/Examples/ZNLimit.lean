@@ -63,7 +63,8 @@ compressions of both Hamiltonians to a fixed flux window `|l_e| ≤ M`, on a fin
 with the error growing with the number of links and with `M⁴`. The convergence of the low
 spectrum on the whole flux space, where the electric term `-λ cos(δ E)` of the `ℤ_N` theory is
 bounded while `(g²/2) E²` is not, is `LGTLean.Examples.ZNLimitSpectrum`, from the confinement of
-`LGTLean.Examples.ZNLimitConfinement`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+`LGTLean.Examples.ZNLimitConfinement`, and on the Gauss law sectors of the whole flux space
+`LGTLean.Examples.ZNLimitGauss`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the compression `LGT.Compression.compressAlong` along a map of
 basis sets, Hermitian kernels, the bound on a compressed diagonal operator) states no gauge
@@ -104,8 +105,9 @@ lines 856–861, the Hamiltonian at lines 864–866, the Gauss law at lines 869�
 * `LGT.ZNLimit.abs_eigenvalues_compressAlong_sub_le`,
   `LGT.ZNLimit.tendsto_eigenvalues_compressAlong` — the spectra on the window, with the
   explicit error and the limit.
-* `LGT.ZNLimit.image_reduce_gaugeWindow`, `LGT.ZNLimit.abs_eigenvalues_gaugeWindow_sub_le` —
-  the Gauss laws agree on the window, and the spectra on its gauge-invariant part.
+* `LGT.ZNLimit.divergence_eq_of_reduce`, `LGT.ZNLimit.image_reduce_gaugeWindow`,
+  `LGT.ZNLimit.abs_eigenvalues_gaugeWindow_sub_le` — the Gauss laws agree on the window, and the
+  spectra on its gauge-invariant part.
 -/
 
 namespace LGT
@@ -760,6 +762,18 @@ theorem abs_divergence_le {M : ℕ} {l : E → ℤ} (hl : ∀ e, |l e| ≤ M) (v
   have h2 := h fun e ↦ Λ.dst e = v
   exact (abs_sub _ _).trans (by linarith)
 
+omit [DecidableEq E] [Fintype V] in
+/-- **The `ℤ_N` Gauss law of a reduced flux is the `U(1)` Gauss law** at a vertex `v`, for a flux
+with `|l_e| ≤ M` on every link and `2 |E| M + |q_v| < N`: then `div l ≡ q_v (mod N)` forces
+`div l = q_v`. -/
+theorem divergence_eq_of_reduce {N M : ℕ} {l : E → ℤ} (hl : ∀ e, |l e| ≤ M) {v : V} {q : ℤ}
+    (hq : (2 * Fintype.card E * M : ℤ) + |q| < N)
+    (h : Λ.divergence (reduce E N l) v = (q : ZMod N)) : Λ.divergence l v = q := by
+  rw [divergence_reduce] at h
+  refine (intCast_eq_intCast_iff_of_abs_sub_lt ?_).mp h
+  have h1 := abs_divergence_le Λ hl v
+  linarith [abs_sub (Λ.divergence l v) q]
+
 /-- **The gauge-invariant flux window**: the integer fluxes with `|l_e| ≤ M` on every link that
 satisfy the Gauss law `div l = q` of compact QED with static charges `q`, the basis states of the
 gauge-invariant subspace within the window. Source: arXiv:1503.02312, lines 749–758. -/
@@ -786,13 +800,7 @@ theorem image_reduce_gaugeWindow {N M : ℕ} (q : V → ℤ)
   · rintro ⟨c, ⟨hc, hdiv⟩, rfl⟩
     exact ⟨⟨c, hc, rfl⟩, fun v ↦ by rw [divergence_reduce, hdiv]⟩
   · rintro ⟨⟨c, hc, rfl⟩, hdiv⟩
-    refine ⟨c, ⟨hc, fun v ↦ ?_⟩, rfl⟩
-    have h := hdiv v
-    rw [divergence_reduce] at h
-    refine (intCast_eq_intCast_iff_of_abs_sub_lt ?_).mp h
-    have h1 := abs_divergence_le Λ (mem_window.mp hc) v
-    have h2 := hq v
-    linarith [abs_sub (Λ.divergence c v) (q v)]
+    exact ⟨c, ⟨hc, fun v ↦ divergence_eq_of_reduce Λ (mem_window.mp hc) (hq v) (hdiv v)⟩, rfl⟩
 
 /-- **The large-`N` limit on the gauge-invariant window**: the compressions of `H_N + λ |E|`
 (`λ = g² / δ²`, plaquette coupling `1 / g²`) and of `H_KS` to the gauge-invariant window have
