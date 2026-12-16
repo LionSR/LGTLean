@@ -20,15 +20,21 @@ into the convergence of the low spectrum on the whole flux space.
 integer fluxes and is unbounded. Its low spectrum is described variationally: the `k`-th
 min–max value (`LGT.Compression.minMaxValue`, counting from the ground energy `k = 0`) is the
 infimum over `(k + 1)`-dimensional spaces of finitely supported wave functions of the largest
-Rayleigh quotient `Re ⟨x, H x⟩ / ‖x‖²` on the space. On a finite basis it is the `k`-th smallest
-eigenvalue (`LGT.Compression.minMaxValue_eq_eigenvalues`, Courant–Fischer), so for the `ℤ_N`
-theory it is the `k`-th eigenvalue of `H_N + λ |E|` on `ℓ²(E → ℤ_N)`.
+Rayleigh quotient `Re ⟨x, H x⟩ / ‖x‖²` on the space. It is defined relative to a set of basis
+states, the space being of wave functions supported on it: the whole basis `Set.univ` here, the
+fluxes of a Gauss law sector in `LGTLean.Examples.ZNLimitGauss`. On a finite set of basis states
+it is the `k`-th smallest eigenvalue of the compression
+(`LGT.Compression.minMaxValue_eq_eigenvalues`, Courant–Fischer), so for the `ℤ_N` theory it is
+the `k`-th eigenvalue of `H_N + λ |E|` on `ℓ²(E → ℤ_N)`.
 
 *The theorem.* For every `k`, the `k`-th eigenvalue of `H_N + λ |E|` on the whole flux space
 tends to the `k`-th min–max value of `H_KS` as `N → ∞`
 (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`,
 `LGT.ZNLimit.eventually_abs_eigenvalues_sub_minMaxValue_lt`). The proof compares Rayleigh
-bounds in both directions (`LGT.Compression.tendsto_sInf_of_approx`).
+bounds in both directions (`LGT.Compression.tendsto_sInf_of_approx`), for any sets of basis
+states of the two theories compatible with reduction modulo `N`
+(`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`); the whole spaces are one
+instance, the Gauss law sectors of `LGTLean.Examples.ZNLimitGauss` another.
 
 * *Upper bound.* A trial space of `H_KS` lies in a window `|l_e| ≤ M`; reduction modulo `N`
   carries it isometrically into `ℓ²(E → ℤ_N)` for `2 M + K < N`, and changes its energies by at
@@ -53,8 +59,7 @@ min–max value of `H_KS` over the finitely supported wave functions, with the s
 `λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these
 min–max values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact
 resolvent) is the analytic theory of the untruncated Hamiltonian, outside the library's scope;
-the convergence of eigenvectors, of the resolvents, and of the spectra on the gauge-invariant
-sectors of the whole flux space are not formalized. See
+the convergence of eigenvectors and of the resolvents are not formalized. See
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the embedding along a map of basis sets, min–max values on
@@ -69,18 +74,23 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 8
 ## Main definitions
 
 * `LGT.Compression.embedAlong`, `LGT.Compression.restrictAlong` — the embedding of `ℓ²(s)` into
-  `ℓ²(Y)` along a map of basis sets, and its adjoint.
+  `ℓ²(t)` along a map of basis sets, and its adjoint.
 * `LGT.Compression.minMaxBounds`, `LGT.Compression.minMaxValue` — the Rayleigh bounds at level
-  `k` and the `k`-th min–max value of an operator on finitely supported wave functions.
+  `k` and the `k`-th min–max value of an operator on the finitely supported wave functions
+  supported on a set of basis states.
 
 ## Main results
 
 * `LGT.Compression.inner_embedAlong_compress`, `LGT.Compression.norm_embedAlong` — the embedding
   intertwines the compressions, and is an isometry along an injective map.
-* `LGT.Compression.minMaxValue_eq_eigenvalues` — Courant–Fischer on a finite basis.
+* `LGT.Compression.exists_of_mem_minMaxBounds`,
+  `LGT.Compression.minMaxValue_eq_eigenvalues` — trial spaces on a finite set containing the
+  sector, and Courant–Fischer on a finite set of basis states.
 * `LGT.Compression.tendsto_sInf_of_approx` — convergence of infima from two-sided approximation.
 * `LGT.ZNLimit.exists_mem_minMaxBounds_hamiltonianZN`,
   `LGT.ZNLimit.mem_minMaxBounds_hamiltonianKS` — the comparison of Rayleigh bounds.
+* `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible` — the convergence on compatible
+  sets of basis states.
 * `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`,
   `LGT.ZNLimit.eventually_abs_eigenvalues_sub_minMaxValue_lt` — **the low spectrum of the
   untruncated `ℤ_N` theory converges to that of compact QED**.
@@ -94,39 +104,37 @@ open scoped InnerProductSpace
 
 section Embed
 
-variable {X Y : Type*} [DecidableEq X] [Fintype Y] [DecidableEq Y]
+variable {X Y : Type*} [DecidableEq X] [DecidableEq Y]
 
-/-- **The embedding along a map of basis sets**: for `ι : X → Y` with `Y` finite and a finite set
-`s` of `X`, the operator `ℓ²(s) → ℓ²(Y)` sending the basis vector `|c⟩` to `|ι c⟩`. When `ι` is
-injective on `s` it is an isometry (`LGT.Compression.norm_embedAlong`), and it intertwines the
-compression along `ι` with the compression to the whole space
-(`LGT.Compression.inner_embedAlong_compress`). -/
-noncomputable def embedAlong (ι : X → Y) (s : Finset X) :
-    EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ (Finset.univ : Finset Y) :=
-  Matrix.toEuclideanLin (Matrix.of fun (y : (Finset.univ : Finset Y)) (c : s) ↦
-    if ι c = y then (1 : ℂ) else 0)
+/-- **The embedding along a map of basis sets**: for `ι : X → Y` and finite sets `s` of `X` and
+`t` of `Y`, the operator `ℓ²(s) → ℓ²(t)` sending the basis vector `|c⟩` to `|ι c⟩`. When `ι`
+maps `s` into `t` and is injective on `s` it is an isometry (`LGT.Compression.norm_embedAlong`),
+and when `ι` maps `s` into `t` it intertwines the compression along `ι` with the compression to
+`t` (`LGT.Compression.inner_embedAlong_compress`). -/
+noncomputable def embedAlong (ι : X → Y) (s : Finset X) (t : Finset Y) :
+    EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ t :=
+  Matrix.toEuclideanLin (Matrix.of fun (y : t) (c : s) ↦ if ι c = y then (1 : ℂ) else 0)
 
 /-- **The restriction along a map of basis sets**, the adjoint of
-`LGT.Compression.embedAlong`: `(Φ z)(c) = z(ι c)`. -/
-noncomputable def restrictAlong (ι : X → Y) (s : Finset X) :
-    EuclideanSpace ℂ (Finset.univ : Finset Y) →ₗ[ℂ] EuclideanSpace ℂ s :=
-  Matrix.toEuclideanLin (Matrix.of fun (c : s) (y : (Finset.univ : Finset Y)) ↦
-    if ι c = y then (1 : ℂ) else 0)
+`LGT.Compression.embedAlong`: `(Φ z)(c) = z(ι c)` when `ι` maps `s` into `t`. -/
+noncomputable def restrictAlong (ι : X → Y) (s : Finset X) (t : Finset Y) :
+    EuclideanSpace ℂ t →ₗ[ℂ] EuclideanSpace ℂ s :=
+  Matrix.toEuclideanLin (Matrix.of fun (c : s) (y : t) ↦ if ι c = y then (1 : ℂ) else 0)
 
 /-- The coordinates of an embedded vector. -/
-theorem embedAlong_apply (ι : X → Y) (s : Finset X) (x : EuclideanSpace ℂ s)
-    (y : (Finset.univ : Finset Y)) :
-    embedAlong ι s x y = ∑ c : s, if ι c = y then x c else 0 := by
+theorem embedAlong_apply (ι : X → Y) (s : Finset X) (t : Finset Y) (x : EuclideanSpace ℂ s)
+    (y : t) : embedAlong ι s t x y = ∑ c : s, if ι c = y then x c else 0 := by
   simp [embedAlong, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
+
+variable {ι : X → Y} {s : Finset X} {t : Finset Y}
 
 omit [DecidableEq X] in
 /-- The coordinates of a restricted vector. -/
-theorem restrictAlong_apply (ι : X → Y) (s : Finset X)
-    (z : EuclideanSpace ℂ (Finset.univ : Finset Y)) (c : s) :
-    restrictAlong ι s z c = z ⟨ι c, Finset.mem_univ _⟩ := by
+theorem restrictAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (z : EuclideanSpace ℂ t) (c : s) :
+    restrictAlong ι s t z c = z ⟨ι c, hst c c.2⟩ := by
   simp only [restrictAlong, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
     ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single ⟨ι c, Finset.mem_univ _⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
   · simp
   · intro y _ hy
     rw [ite_eq_right]
@@ -134,49 +142,47 @@ theorem restrictAlong_apply (ι : X → Y) (s : Finset X)
   · simp
 
 /-- The inner product with an embedded vector. -/
-theorem inner_embedAlong (ι : X → Y) (s : Finset X) (x : EuclideanSpace ℂ s)
-    (z : EuclideanSpace ℂ (Finset.univ : Finset Y)) :
-    ⟪embedAlong ι s x, z⟫_ℂ = ⟪x, restrictAlong ι s z⟫_ℂ := by
-  simp only [PiLp.inner_apply, embedAlong_apply, restrictAlong_apply, RCLike.inner_apply,
+theorem inner_embedAlong (hst : ∀ c ∈ s, ι c ∈ t) (x : EuclideanSpace ℂ s)
+    (z : EuclideanSpace ℂ t) : ⟪embedAlong ι s t x, z⟫_ℂ = ⟪x, restrictAlong ι s t z⟫_ℂ := by
+  simp only [PiLp.inner_apply, embedAlong_apply, restrictAlong_apply hst, RCLike.inner_apply,
     map_sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Finset.sum_eq_single ⟨ι c, Finset.mem_univ _⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
   · simp
   · intro y _ hy
     rw [ite_eq_right (fun h ↦ hy (Subtype.ext h.symm)), map_zero, mul_zero]
   · simp
 
-/-- The compression to the whole space applied to an embedded vector. -/
-theorem compress_univ_embedAlong_apply (ι : X → Y) (s : Finset X) (T : Module.End ℂ (Y →₀ ℂ))
-    (x : EuclideanSpace ℂ s) (y : (Finset.univ : Finset Y)) :
-    compress Finset.univ T (embedAlong ι s x) y =
-      ∑ c : s, T (Finsupp.single (ι c) 1) y * x c := by
+/-- The compression to `t` applied to an embedded vector. -/
+theorem compress_embedAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (T : Module.End ℂ (Y →₀ ℂ))
+    (x : EuclideanSpace ℂ s) (y : t) :
+    compress t T (embedAlong ι s t x) y = ∑ c : s, T (Finsupp.single (ι c) 1) y * x c := by
   simp only [compress_apply, embedAlong_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Finset.sum_eq_single ⟨ι c, Finset.mem_univ _⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
   · simp
   · intro y' _ hy
     rw [ite_eq_right (fun h ↦ hy (Subtype.ext h.symm)), mul_zero]
   · simp
 
-/-- **The embedding intertwines the compressions**: the quadratic form of the compression to the
-whole space at an embedded vector is that of the compression along `ι`. No injectivity is
-needed. -/
-theorem inner_embedAlong_compress (ι : X → Y) (s : Finset X) (T : Module.End ℂ (Y →₀ ℂ))
+/-- **The embedding intertwines the compressions**: when `ι` maps `s` into `t`, the quadratic
+form of the compression to `t` at an embedded vector is that of the compression along `ι`. No
+injectivity is needed. -/
+theorem inner_embedAlong_compress (hst : ∀ c ∈ s, ι c ∈ t) (T : Module.End ℂ (Y →₀ ℂ))
     (x : EuclideanSpace ℂ s) :
-    ⟪embedAlong ι s x, compress Finset.univ T (embedAlong ι s x)⟫_ℂ =
+    ⟪embedAlong ι s t x, compress t T (embedAlong ι s t x)⟫_ℂ =
       ⟪x, compressAlong ι s T x⟫_ℂ := by
-  rw [inner_embedAlong]
-  simp only [PiLp.inner_apply, restrictAlong_apply, compress_univ_embedAlong_apply,
+  rw [inner_embedAlong hst]
+  simp only [PiLp.inner_apply, restrictAlong_apply hst, compress_embedAlong_apply hst,
     compressAlong_apply]
 
-/-- `Φ (J x) = x` when `ι` is injective on `s`. -/
-theorem restrictAlong_embedAlong {ι : X → Y} {s : Finset X} (hι : Set.InjOn ι s)
-    (x : EuclideanSpace ℂ s) : restrictAlong ι s (embedAlong ι s x) = x := by
+/-- `Φ (J x) = x` when `ι` maps `s` into `t` and is injective on `s`. -/
+theorem restrictAlong_embedAlong (hst : ∀ c ∈ s, ι c ∈ t) (hι : Set.InjOn ι s)
+    (x : EuclideanSpace ℂ s) : restrictAlong ι s t (embedAlong ι s t x) = x := by
   ext c
-  rw [restrictAlong_apply, embedAlong_apply, Finset.sum_eq_single c]
+  rw [restrictAlong_apply hst, embedAlong_apply, Finset.sum_eq_single c]
   · simp
   · intro c' _ hc'
     rw [ite_eq_right]
@@ -184,27 +190,28 @@ theorem restrictAlong_embedAlong {ι : X → Y} {s : Finset X} (hι : Set.InjOn 
   · simp
 
 /-- **The embedding along a map injective on `s` is an isometry.** -/
-theorem norm_embedAlong {ι : X → Y} {s : Finset X} (hι : Set.InjOn ι s)
-    (x : EuclideanSpace ℂ s) : ‖embedAlong ι s x‖ = ‖x‖ := by
-  have h' : ‖embedAlong ι s x‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ), inner_embedAlong,
-      restrictAlong_embedAlong hι]
+theorem norm_embedAlong (hst : ∀ c ∈ s, ι c ∈ t) (hι : Set.InjOn ι s)
+    (x : EuclideanSpace ℂ s) : ‖embedAlong ι s t x‖ = ‖x‖ := by
+  have h' : ‖embedAlong ι s t x‖ ^ 2 = ‖x‖ ^ 2 := by
+    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ), inner_embedAlong hst,
+      restrictAlong_embedAlong hst hι]
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h'
 
 /-- The embedding along a map injective on `s` is injective. -/
-theorem embedAlong_injective {ι : X → Y} {s : Finset X} (hι : Set.InjOn ι s) :
-    Function.Injective (embedAlong ι s) :=
-  fun x y h ↦ by rw [← restrictAlong_embedAlong hι x, h, restrictAlong_embedAlong hι]
+theorem embedAlong_injective (hst : ∀ c ∈ s, ι c ∈ t) (hι : Set.InjOn ι s) :
+    Function.Injective (embedAlong ι s t) :=
+  fun x y h ↦ by rw [← restrictAlong_embedAlong hst hι x, h, restrictAlong_embedAlong hst hι]
 
-/-- **`J (Φ z)` is the coordinate projection of `z` onto `ι(s)`** when `ι` is injective on `s`. -/
-theorem embedAlong_restrictAlong_apply {ι : X → Y} {s : Finset X} (hι : Set.InjOn ι s)
-    (z : EuclideanSpace ℂ (Finset.univ : Finset Y)) (y : (Finset.univ : Finset Y)) :
-    embedAlong ι s (restrictAlong ι s z) y = if (y : Y) ∈ s.image ι then z y else 0 := by
+/-- **`J (Φ z)` is the coordinate projection of `z` onto `ι(s)`** when `ι` maps `s` into `t` and
+is injective on `s`. -/
+theorem embedAlong_restrictAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (hι : Set.InjOn ι s)
+    (z : EuclideanSpace ℂ t) (y : t) :
+    embedAlong ι s t (restrictAlong ι s t z) y = if (y : Y) ∈ s.image ι then z y else 0 := by
   rw [embedAlong_apply]
   split_ifs with hy
   · obtain ⟨c, hc, hcy⟩ := Finset.mem_image.mp hy
     rw [Finset.sum_eq_single ⟨c, hc⟩]
-    · rw [ite_eq_left hcy, restrictAlong_apply]
+    · rw [ite_eq_left hcy, restrictAlong_apply hst]
       exact congrArg _ (Subtype.ext hcy)
     · intro c' _ hc'
       rw [ite_eq_right]
@@ -236,87 +243,91 @@ section MinMax
 
 variable {X : Type*} [DecidableEq X]
 
-/-- **The Rayleigh bounds at level `k`** of an operator `T` on the finitely supported wave
-functions `X →₀ ℂ`: the reals `e` for which some `(k + 1)`-dimensional space of finitely supported
-wave functions carries `Re ⟨x, T x⟩ ≤ e ‖x‖²`. A finite-dimensional space of finitely supported
-wave functions lies in the span of the basis states of a finite set `s`, and the quadratic form
-of `T` there is that of its compression to `ℓ²(s)`; the space is therefore given as a subspace
-of `ℓ²(s)`. -/
-def minMaxBounds (T : Module.End ℂ (X →₀ ℂ)) (k : ℕ) : Set ℝ :=
-  {e | ∃ (s : Finset X) (V : Submodule ℂ (EuclideanSpace ℂ s)),
+/-- **The Rayleigh bounds at level `k` on a set of basis states** `S` (a sector, such as the
+fluxes satisfying a Gauss law, or the whole basis `Set.univ`) of an operator `T` on the finitely
+supported wave functions `X →₀ ℂ`: the reals `e` for which some `(k + 1)`-dimensional space of
+finitely supported wave functions supported on `S` carries `Re ⟨x, T x⟩ ≤ e ‖x‖²`. A
+finite-dimensional space of finitely supported wave functions supported on `S` lies in the span
+of the basis states of a finite set `s ⊆ S`, and the quadratic form of `T` there is that of its
+compression to `ℓ²(s)`; the space is therefore given as a subspace of `ℓ²(s)`. -/
+def minMaxBounds (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) : Set ℝ :=
+  {e | ∃ (s : Finset X) (V : Submodule ℂ (EuclideanSpace ℂ s)), ↑s ⊆ S ∧
     Module.finrank ℂ V = k + 1 ∧ ∀ x ∈ V, RCLike.re ⟪x, compress s T x⟫_ℂ ≤ e * ‖x‖ ^ 2}
 
-/-- **The `k`-th min–max value of an operator on finitely supported wave functions** (counting
-from `k = 0`, the ground energy): the infimum over `(k + 1)`-dimensional spaces of finitely
-supported wave functions of the largest Rayleigh quotient `Re ⟨x, T x⟩ / ‖x‖²` on the space, the
-Courant–Fischer value `μ_k(T)`. For a finite basis it is the `k`-th smallest eigenvalue
-(`LGT.Compression.minMaxValue_eq_eigenvalues`). For an unbounded Hamiltonian such as `H_KS` on
-`ℓ²(ℤ^E)`, it is the `k`-th min–max value of the closure of `T` from the finitely supported
-wave functions, its `k`-th eigenvalue below the essential spectrum when there is one; this
-statement is not formalized, the min–max value being the library's definition of the low
-spectrum. -/
-noncomputable def minMaxValue (T : Module.End ℂ (X →₀ ℂ)) (k : ℕ) : ℝ :=
-  sInf (minMaxBounds T k)
+/-- **The `k`-th min–max value of an operator on the finitely supported wave functions supported
+on a set of basis states `S`** (counting from `k = 0`, the ground energy): the infimum over
+`(k + 1)`-dimensional spaces of finitely supported wave functions supported on `S` of the largest
+Rayleigh quotient `Re ⟨x, T x⟩ / ‖x‖²` on the space, the Courant–Fischer value `μ_k(T)` of `T` on
+the sector `S`; `S = Set.univ` is the whole space. For a finite set `S` it is the `k`-th smallest
+eigenvalue of the compression of `T` to `S` (`LGT.Compression.minMaxValue_eq_eigenvalues`). For
+an unbounded Hamiltonian such as `H_KS` on `ℓ²(ℤ^E)`, it is the `k`-th min–max value of the
+closure of `T` from the finitely supported wave functions, its `k`-th eigenvalue below the
+essential spectrum when there is one; this statement is not formalized, the min–max value being
+the library's definition of the low spectrum. When `S` has at most `k` elements there is no
+Rayleigh bound and the value is `sInf ∅ = 0`. -/
+noncomputable def minMaxValue (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) : ℝ :=
+  sInf (minMaxBounds T S k)
 
-/-- A Rayleigh bound at level `k` needs at least `k + 1` basis states. -/
-theorem exists_card_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {k : ℕ} {e : ℝ}
-    (he : e ∈ minMaxBounds T k) : ∃ s : Finset X, k + 1 ≤ s.card := by
-  obtain ⟨s, V, hV, -⟩ := he
-  refine ⟨s, ?_⟩
+/-- A Rayleigh bound at level `k` needs at least `k + 1` basis states of the sector. -/
+theorem exists_card_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {S : Set X} {k : ℕ} {e : ℝ}
+    (he : e ∈ minMaxBounds T S k) : ∃ s : Finset X, ↑s ⊆ S ∧ k + 1 ≤ s.card := by
+  obtain ⟨s, V, hsS, hV, -⟩ := he
+  refine ⟨s, hsS, ?_⟩
   have h := Submodule.finrank_le V
   rw [finrank_euclideanSpace, Fintype.card_coe] at h
   omega
 
-/-- **There are Rayleigh bounds at level `k`** as soon as there are `k + 1` basis states. -/
-theorem minMaxBounds_nonempty (T : Module.End ℂ (X →₀ ℂ)) {k : ℕ} {s : Finset X}
-    (hs : k + 1 ≤ s.card) : (minMaxBounds T k).Nonempty := by
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq hs
+/-- **There are Rayleigh bounds at level `k`** as soon as the sector has `k + 1` basis states. -/
+theorem minMaxBounds_nonempty (T : Module.End ℂ (X →₀ ℂ)) {S : Set X} {k : ℕ} {s : Finset X}
+    (hsS : ↑s ⊆ S) (hs : k + 1 ≤ s.card) : (minMaxBounds T S k).Nonempty := by
+  obtain ⟨t, hts, ht⟩ := Finset.exists_subset_card_eq hs
   set A := LinearMap.toContinuousLinearMap (compress t T)
-  refine ⟨‖A‖, t, ⊤, ?_, fun x _ ↦ ?_⟩
+  refine ⟨‖A‖, t, ⊤, (Finset.coe_subset.mpr hts).trans hsS, ?_, fun x _ ↦ ?_⟩
   · rw [finrank_top, finrank_euclideanSpace, Fintype.card_coe, ht]
   · calc RCLike.re ⟪x, compress t T x⟫_ℂ ≤ ‖⟪x, compress t T x⟫_ℂ‖ := RCLike.re_le_norm _
       _ ≤ ‖x‖ * ‖A x‖ := norm_inner_le_norm _ _
       _ ≤ ‖x‖ * (‖A‖ * ‖x‖) := mul_le_mul_of_nonneg_left (A.le_opNorm x) (norm_nonneg _)
       _ = ‖A‖ * ‖x‖ ^ 2 := by ring
 
-section Finite
-
-variable [Fintype X]
-
-/-- **On a finite basis, a Rayleigh bound is realized on the whole space** `ℓ²(X)`. -/
-theorem exists_univ_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {k : ℕ} {e : ℝ}
-    (he : e ∈ minMaxBounds T k) :
-    ∃ W : Submodule ℂ (EuclideanSpace ℂ (Finset.univ : Finset X)),
-      Module.finrank ℂ W = k + 1 ∧
-        ∀ x ∈ W, RCLike.re ⟪x, compress Finset.univ T x⟫_ℂ ≤ e * ‖x‖ ^ 2 := by
-  obtain ⟨s, V, hV, hb⟩ := he
+/-- **A Rayleigh bound is realized on any finite set containing the sector**: if `S ⊆ t`, a
+Rayleigh bound at level `k` on `S` is carried by a `(k + 1)`-dimensional subspace of `ℓ²(t)`
+whose vectors vanish off `S`. -/
+theorem exists_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {S : Set X} {k : ℕ} {e : ℝ}
+    (t : Finset X) (hSt : S ⊆ t) (he : e ∈ minMaxBounds T S k) :
+    ∃ W : Submodule ℂ (EuclideanSpace ℂ t), Module.finrank ℂ W = k + 1 ∧
+      (∀ x ∈ W, ∀ c : t, (c : X) ∉ S → x c = 0) ∧
+        ∀ x ∈ W, RCLike.re ⟪x, compress t T x⟫_ℂ ≤ e * ‖x‖ ^ 2 := by
+  obtain ⟨s, V, hsS, hV, hb⟩ := he
+  have hst : ∀ c ∈ s, id c ∈ t := fun c hc ↦ hSt (hsS hc)
   have hinj : Set.InjOn (id : X → X) s := Set.injOn_id _
-  refine ⟨V.map (embedAlong id s), ?_, ?_⟩
+  refine ⟨V.map (embedAlong id s t), ?_, ?_, ?_⟩
   · rw [← hV]
-    exact (Submodule.equivMapOfInjective _ (embedAlong_injective hinj) V).finrank_eq.symm
+    exact (Submodule.equivMapOfInjective _ (embedAlong_injective hst hinj) V).finrank_eq.symm
+  · rintro _ ⟨x, -, rfl⟩ c hc
+    rw [embedAlong_apply]
+    refine Finset.sum_eq_zero fun c' _ ↦ ite_eq_right_iff.mpr fun h ↦ absurd ?_ hc
+    rw [← h]
+    exact hsS c'.2
   · rintro _ ⟨x, hx, rfl⟩
-    rw [inner_embedAlong_compress, norm_embedAlong hinj, ← compress_eq_compressAlong]
+    rw [inner_embedAlong_compress hst, norm_embedAlong hst hinj, ← compress_eq_compressAlong]
     exact hb x hx
 
-/-- **Courant–Fischer on a finite basis**: if the compression of `T` to the whole space `ℓ²(X)`
-is symmetric, of dimension `n`, its `k`-th min–max value is its `k`-th smallest eigenvalue, the
-eigenvalue of index `n - 1 - k` in the decreasing order. -/
-theorem minMaxValue_eq_eigenvalues {T : Module.End ℂ (X →₀ ℂ)}
-    (hT : (compressAlong id (Finset.univ : Finset X) T).IsSymmetric) {n : ℕ}
-    (hn : Module.finrank ℂ (EuclideanSpace ℂ (Finset.univ : Finset X)) = n) {k : ℕ}
-    (hk : k < n) :
-    minMaxValue T k = hT.eigenvalues hn ⟨n - 1 - k, by omega⟩ := by
+/-- **Courant–Fischer on a finite set of basis states**: if the compression of `T` to a finite
+set `t` is symmetric, of dimension `n`, the `k`-th min–max value of `T` on `t` is its `k`-th
+smallest eigenvalue, the eigenvalue of index `n - 1 - k` in the decreasing order. -/
+theorem minMaxValue_eq_eigenvalues {T : Module.End ℂ (X →₀ ℂ)} {t : Finset X}
+    (hT : (compressAlong id t T).IsSymmetric) {n : ℕ}
+    (hn : Module.finrank ℂ (EuclideanSpace ℂ t) = n) {k : ℕ} (hk : k < n) :
+    minMaxValue T t k = hT.eigenvalues hn ⟨n - 1 - k, by omega⟩ := by
   set i : Fin n := ⟨n - 1 - k, by omega⟩
-  have hlow : ∀ e ∈ minMaxBounds T k, hT.eigenvalues hn i ≤ e := fun e he ↦ by
-    obtain ⟨W, hW, hb⟩ := exists_univ_of_mem_minMaxBounds he
+  have hlow : ∀ e ∈ minMaxBounds T t k, hT.eigenvalues hn i ≤ e := fun e he ↦ by
+    obtain ⟨W, hW, -, hb⟩ := exists_of_mem_minMaxBounds t subset_rfl he
     exact hT.eigenvalue_le_of_trial_subspace hn W e hb i (by rw [hW]; simp only [i]; omega)
-  have hmem : hT.eigenvalues hn i ∈ minMaxBounds T k :=
-    ⟨Finset.univ, Submodule.span ℂ (hT.eigenvectorBasis hn '' Set.Ici i),
+  have hmem : hT.eigenvalues hn i ∈ minMaxBounds T t k :=
+    ⟨t, Submodule.span ℂ (hT.eigenvectorBasis hn '' Set.Ici i), subset_rfl,
       by rw [Feshbach.finrank_span_eigenvectorBasis_Ici]; simp only [i]; omega,
       fun x hx ↦ Feshbach.re_inner_apply_le_of_mem_span_Ici hT hn i hx⟩
   exact le_antisymm (csInf_le ⟨_, hlow⟩ hmem) (le_csInf ⟨_, hmem⟩ hlow)
-
-end Finite
 
 open Filter Topology in
 /-- **Convergence of infima from two-sided approximation of the bounds**: let `T N` be sets of
@@ -415,15 +426,33 @@ theorem zmodWindowProj_apply {N M : ℕ} [NeZero N]
   rw [zmodWindowProj, compress_diagEnd_apply]
   split_ifs <;> simp
 
-/-- **Restricting to the integer window and embedding back is the projection onto the window**
-of centred representatives, for `2 M < N`. -/
+/-- **Restricting to a part of the integer window and embedding back is the projection onto the
+window** of centred representatives, on vectors supported on a set `S'` of fluxes modulo `N`:
+let `2 M < N`, let `s` be a set of integer fluxes in the window `|l_e| ≤ M` containing every
+flux of the window whose reduction lies in `S'`, and let `x` vanish off `S'`. Then restricting
+`x` to the reductions of `s` and embedding back is the projection of `x` onto the window
+`|m_e| ≤ M`. For `s` the whole window and `S'` everything, no condition remains. -/
 theorem embedAlong_restrictAlong_window {N M : ℕ} [NeZero N] (hM : 2 * M < N)
-    (x : EuclideanSpace ℂ (Finset.univ : Finset (E → ZMod N))) :
-    embedAlong (reduce E N) (window E M) (restrictAlong (reduce E N) (window E M) x) =
+    {S' : Set (E → ZMod N)} {s : Finset (E → ℤ)} (hsw : ∀ l ∈ s, l ∈ window E M)
+    (hs : ∀ l ∈ window E M, reduce E N l ∈ S' → l ∈ s)
+    {x : EuclideanSpace ℂ (Finset.univ : Finset (E → ZMod N))}
+    (hx : ∀ c : (Finset.univ : Finset (E → ZMod N)), (c : E → ZMod N) ∉ S' → x c = 0) :
+    embedAlong (reduce E N) s Finset.univ (restrictAlong (reduce E N) s Finset.univ x) =
       zmodWindowProj N M x := by
-  have hinj := injOn_reduce (s := window E M) hM fun l hl ↦ mem_window.mp hl
+  have hinj := injOn_reduce (s := s) hM fun l hl ↦ mem_window.mp (hsw l hl)
   ext c
-  rw [embedAlong_restrictAlong_apply hinj, image_reduce_window hM, zmodWindowProj_apply]
+  rw [embedAlong_restrictAlong_apply (fun _ _ ↦ Finset.mem_univ _) hinj, zmodWindowProj_apply,
+    ← image_reduce_window (E := E) hM]
+  by_cases h1 : (c : E → ZMod N) ∈ s.image (reduce E N)
+  · rw [ite_eq_left h1, ite_eq_left (Finset.image_subset_image (fun l hl ↦ hsw l hl) h1)]
+  · rw [ite_eq_right h1]
+    split_ifs with h2
+    · obtain ⟨l, hl, hlc⟩ := Finset.mem_image.mp h2
+      by_cases hc : (c : E → ZMod N) ∈ S'
+      · rw [← hlc] at hc
+        exact absurd (Finset.mem_image.mpr ⟨l, hs l hl hc, hlc⟩) h1
+      · rw [hx c hc]
+    · rfl
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (Λ : Lattice V E) {P : Type*} [Fintype P]
   (plaq : P → Σ x : V, Λ.Path x x)
@@ -469,12 +498,14 @@ theorem neg_le_re_inner_hamiltonianZN {N : ℕ} [NeZero N] (g : ℝ)
   rw [abs_le] at h1
   nlinarith
 
-/-- **The min–max levels of the `ℤ_N` theory are at least `-|P| / g²`**, uniformly in `N`. -/
-theorem neg_le_of_mem_minMaxBounds {N : ℕ} [NeZero N] (g : ℝ) {k : ℕ} {e : ℝ}
-    (he : e ∈ minMaxBounds (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
-      ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) k) :
+/-- **The min–max levels of the `ℤ_N` theory are at least `-|P| / g²`**, on every set of basis
+states and uniformly in `N`. -/
+theorem neg_le_of_mem_minMaxBounds {N : ℕ} [NeZero N] (g : ℝ) {S' : Set (E → ZMod N)} {k : ℕ}
+    {e : ℝ} (he : e ∈ minMaxBounds (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
+      ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) S' k) :
     -(Fintype.card P * (g ^ 2)⁻¹) ≤ e := by
-  obtain ⟨W, hW, hb⟩ := exists_univ_of_mem_minMaxBounds he
+  obtain ⟨W, hW, -, hb⟩ := exists_of_mem_minMaxBounds Finset.univ
+    (fun _ _ ↦ Finset.mem_coe.mpr (Finset.mem_univ _)) he
   have hne : W ≠ ⊥ := fun h ↦ by rw [h, finrank_bot] at hW; omega
   obtain ⟨x, hxW, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hpos : 0 < ‖x‖ ^ 2 := by positivity
@@ -482,18 +513,22 @@ theorem neg_le_of_mem_minMaxBounds {N : ℕ} [NeZero N] (g : ℝ) {k : ℕ} {e :
   nlinarith
 
 
-/-- **A Rayleigh bound of `H_KS` is one of `H_N + λ |E|` up to the electric error**: if `e` is a
-Rayleigh bound of `H_KS` at level `k`, realized on the integer fluxes with `|l_e| ≤ M`, then for
-every `N > 2 M + K`, `K` a bound on the plaquette flows, `e + |E| g² (2π/N)² M⁴ / 24` is a
-Rayleigh bound of `H_N + λ |E|` at level `k`. The trial space is carried by reduction modulo `N`
+/-- **A Rayleigh bound of `H_KS` is one of `H_N + λ |E|` up to the electric error**: let sets `S`
+of integer fluxes and `S' N` of fluxes modulo `N` be such that reduction modulo `N` maps `S` into
+`S' N` (the whole spaces, or the Gauss law sectors). If `e` is a Rayleigh bound of `H_KS` on `S`
+at level `k`, realized on integer fluxes with `|l_e| ≤ M`, then for every `N > 2 M + K`, `K` a
+bound on the plaquette flows, `e + |E| g² (2π/N)² M⁴ / 24` is a Rayleigh bound of `H_N + λ |E|`
+on `S' N` at level `k`. The trial space is carried by reduction modulo `N`
 (`LGT.ZNLimit.compressAlong_hamiltonianZN`). -/
 theorem exists_mem_minMaxBounds_hamiltonianZN {K : ℕ} (hw : ∀ p e, |(plaq p).2.flow e| ≤ K)
-    (g : ℝ) {k : ℕ} {e : ℝ} (he : e ∈ minMaxBounds (hamiltonianKS Λ plaq g) k) :
+    (g : ℝ) {S : Set (E → ℤ)} {S' : ∀ N : ℕ, Set (E → ZMod N)}
+    (hSS : ∀ N, ∀ l ∈ S, reduce E N l ∈ S' N) {k : ℕ} {e : ℝ}
+    (he : e ∈ minMaxBounds (hamiltonianKS Λ plaq g) S k) :
     ∃ M : ℕ, ∀ N : ℕ, 2 * M + K < N →
       e + Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24 ∈
         minMaxBounds (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
-          ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) k := by
-  obtain ⟨s, W, hW, hb⟩ := he
+          ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) (S' N) k := by
+  obtain ⟨s, W, hsS, hW, hb⟩ := he
   refine ⟨s.sup fun l ↦ Finset.univ.sup fun e ↦ (l e).natAbs, fun N hN ↦ ?_⟩
   set M := s.sup fun l ↦ Finset.univ.sup fun e ↦ (l e).natAbs
   have : NeZero N := ⟨by omega⟩
@@ -502,11 +537,17 @@ theorem exists_mem_minMaxBounds_hamiltonianZN {K : ℕ} (hw : ∀ p e, |(plaq p)
     exact_mod_cast (Finset.le_sup (f := fun e ↦ (l e).natAbs) (Finset.mem_univ e)).trans
       (Finset.le_sup (f := fun l ↦ Finset.univ.sup fun e ↦ (l e).natAbs) hl)
   have hinj := injOn_reduce (s := s) (by omega : 2 * M < N) hs
-  refine ⟨Finset.univ, W.map (embedAlong (reduce E N) s), ?_, ?_⟩
+  have hst : ∀ c ∈ s, reduce E N c ∈ s.image (reduce E N) :=
+    fun c hc ↦ Finset.mem_image_of_mem _ hc
+  refine ⟨s.image (reduce E N), W.map (embedAlong (reduce E N) s (s.image (reduce E N))),
+    fun c hc ↦ ?_, ?_, ?_⟩
+  · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hc)
+    exact hSS N l (hsS hl)
   · rw [← hW]
-    exact (Submodule.equivMapOfInjective _ (embedAlong_injective hinj) W).finrank_eq.symm
+    exact (Submodule.equivMapOfInjective _ (embedAlong_injective hst hinj) W).finrank_eq.symm
   rintro _ ⟨x, hx, rfl⟩
-  rw [inner_embedAlong_compress, norm_embedAlong hinj, compressAlong_hamiltonianZN Λ plaq hN hw g
+  rw [inner_embedAlong_compress hst, norm_embedAlong hst hinj,
+    compressAlong_hamiltonianZN Λ plaq hN hw g
     (coupling N g) hs, LinearMap.sub_apply, inner_sub_right, map_sub]
   have hD := norm_compress_diagEnd_le (s := s)
     (f := fun l ↦ (electricError N g (coupling N g) l : ℂ))
@@ -628,36 +669,47 @@ theorem re_inner_zmodWindowProj_le {N : ℕ} [NeZero N] (M : ℕ) {g : ℝ} (hg 
 
 
 /-- **A Rayleigh bound of `H_N + λ |E|` is one of `H_KS` up to the confinement and electric
-errors**: let `e ≤ c` be a Rayleigh bound of `H_N + λ |E|` at level `k`, on the whole flux space
-`ℓ²(E → ℤ_N)`, let `τ = √((c + |P| / g²) / ((2 g² / π²) (M + 1)²)) ≤ 1/2`, and let
-`2 M + K < N`, `K` a bound on the plaquette flows. Then
-`e + 8 (|e| + |P| / g²) τ + |E| g² (2π/N)² M⁴ / 24` is a Rayleigh bound of `H_KS` at level `k`:
-the trial space, projected onto the window `|m_e| ≤ M` (`LGT.ZNLimit.re_inner_zmodWindowProj_le`)
-and lifted to the integer fluxes, keeps its dimension, and on the window the two Hamiltonians
-differ by the electric error (`LGT.ZNLimit.compressAlong_hamiltonianZN`). -/
+errors**: let `S` be a set of integer fluxes and `S'` one of fluxes modulo `N` such that every
+flux of the window `|l_e| ≤ M` whose reduction lies in `S'` lies in `S` (the whole spaces, or the
+Gauss law sectors for large `N`). Let `e ≤ c` be a Rayleigh bound of `H_N + λ |E|` on `S'` at
+level `k`, let `τ = √((c + |P| / g²) / ((2 g² / π²) (M + 1)²)) ≤ 1/2`, and let `2 M + K < N`,
+`K` a bound on the plaquette flows. Then `e + 8 (|e| + |P| / g²) τ + |E| g² (2π/N)² M⁴ / 24` is a
+Rayleigh bound of `H_KS` on `S` at level `k`: the trial space, projected onto the window
+`|m_e| ≤ M` (`LGT.ZNLimit.re_inner_zmodWindowProj_le`) and lifted to the integer fluxes of `S`,
+keeps its dimension, and on the window the two Hamiltonians differ by the electric error
+(`LGT.ZNLimit.compressAlong_hamiltonianZN`). -/
 theorem mem_minMaxBounds_hamiltonianKS {N M K : ℕ} [NeZero N] (hN : 2 * M + K < N)
-    (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) {g : ℝ} (hg : g ≠ 0) {k : ℕ} {e c : ℝ} (hec : e ≤ c)
+    (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) {g : ℝ} (hg : g ≠ 0) {S : Set (E → ℤ)}
+    {S' : Set (E → ZMod N)} (hS : ∀ l ∈ window E M, reduce E N l ∈ S' → l ∈ S) {k : ℕ}
+    {e c : ℝ} (hec : e ≤ c)
     (hτ : √((c + Fintype.card P * (g ^ 2)⁻¹) /
       (1 * (2 * g ^ 2 / π ^ 2 * ((M : ℝ) + 1) ^ 2))) ≤ 1 / 2)
     (he : e ∈ minMaxBounds (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
-      ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) k) :
+      ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) S' k) :
     e + 8 * (|e| + Fintype.card P * (g ^ 2)⁻¹) *
         √((c + Fintype.card P * (g ^ 2)⁻¹) / (1 * (2 * g ^ 2 / π ^ 2 * ((M : ℝ) + 1) ^ 2))) +
       Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24 ∈
-        minMaxBounds (hamiltonianKS Λ plaq g) k := by
-  obtain ⟨W, hW, hb⟩ := exists_univ_of_mem_minMaxBounds he
+        minMaxBounds (hamiltonianKS Λ plaq g) S k := by
+  classical
+  obtain ⟨W, hW, hsupp, hb⟩ := exists_of_mem_minMaxBounds Finset.univ
+    (fun _ _ ↦ Finset.mem_coe.mpr (Finset.mem_univ _)) he
   have hM : 2 * M < N := by omega
-  have hs : ∀ l ∈ window E M, ∀ e, |l e| ≤ M := fun l hl ↦ mem_window.mp hl
-  have hinj := injOn_reduce (s := window E M) hM hs
-  set Φ := restrictAlong (reduce E N) (window E M)
-  have hJΦ : ∀ x, embedAlong (reduce E N) (window E M) (Φ x) = zmodWindowProj N M x :=
-    embedAlong_restrictAlong_window hM
-  refine ⟨window E M, W.map Φ, ?_, ?_⟩
+  set s := (window E M).filter (· ∈ S)
+  have hsw : ∀ l ∈ s, l ∈ window E M := fun l hl ↦ (Finset.mem_filter.mp hl).1
+  have hs : ∀ l ∈ s, ∀ e, |l e| ≤ M := fun l hl ↦ mem_window.mp (hsw l hl)
+  have hinj := injOn_reduce (s := s) hM hs
+  have hst : ∀ c ∈ s, reduce E N c ∈ (Finset.univ : Finset (E → ZMod N)) :=
+    fun _ _ ↦ Finset.mem_univ _
+  set Φ := restrictAlong (reduce E N) s Finset.univ
+  have hJΦ : ∀ x ∈ W, embedAlong (reduce E N) s Finset.univ (Φ x) = zmodWindowProj N M x :=
+    fun x hx ↦ embedAlong_restrictAlong_window hM hsw
+      (fun l hl h ↦ Finset.mem_filter.mpr ⟨hl, hS l hl h⟩) (hsupp x hx)
+  refine ⟨s, W.map Φ, fun l hl ↦ (Finset.mem_filter.mp (Finset.mem_coe.mp hl)).2, ?_, ?_⟩
   · have hinjW : Function.Injective (Φ.domRestrict W) := by
       refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
       have h0 : zmodWindowProj N M (x : EuclideanSpace ℂ (Finset.univ : Finset (E → ZMod N))) =
           0 := by
-        rw [← hJΦ, show Φ x = 0 from hx, map_zero]
+        rw [← hJΦ x x.2, show Φ x = 0 from hx, map_zero]
       have h2 := (re_inner_zmodWindowProj_le Λ plaq M hg hec hτ (hb x x.2)).1
       rw [h0, norm_zero, mul_zero] at h2
       exact Subtype.ext (norm_le_zero_iff.mp h2)
@@ -665,26 +717,26 @@ theorem mem_minMaxBounds_hamiltonianKS {N M K : ℕ} [NeZero N] (hN : 2 * M + K 
     exact LinearMap.finrank_range_of_inj hinjW
   rintro _ ⟨x, hx, rfl⟩
   have hK := (re_inner_zmodWindowProj_le Λ plaq M hg hec hτ (hb x hx)).2
-  have hnorm : ‖Φ x‖ = ‖zmodWindowProj N M x‖ := by rw [← hJΦ, norm_embedAlong hinj]
-  have hform := inner_embedAlong_compress (reduce E N) (window E M)
+  have hnorm : ‖Φ x‖ = ‖zmodWindowProj N M x‖ := by rw [← hJΦ x hx, norm_embedAlong hst hinj]
+  have hform := inner_embedAlong_compress hst
     (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
       ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) (Φ x)
-  rw [hJΦ, compressAlong_hamiltonianZN Λ plaq hN hw g (coupling N g) hs, LinearMap.sub_apply,
+  rw [hJΦ x hx, compressAlong_hamiltonianZN Λ plaq hN hw g (coupling N g) hs, LinearMap.sub_apply,
     inner_sub_right] at hform
   have hre := congrArg RCLike.re hform
   rw [map_sub] at hre
-  have hD := norm_compress_diagEnd_le (s := window E M)
+  have hD := norm_compress_diagEnd_le (s := s)
     (f := fun l ↦ (electricError N g (coupling N g) l : ℂ))
     (η := Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) (by positivity) (fun l hl ↦ by
       rw [Complex.norm_real, Real.norm_eq_abs]
       exact abs_electricError_le (N := N) (by omega) g (hs l hl)) (Φ x)
-  have h1 := RCLike.abs_re_le_norm (⟪Φ x, compress (window E M) (diagEnd fun l ↦
+  have h1 := RCLike.abs_re_le_norm (⟪Φ x, compress s (diagEnd fun l ↦
     (electricError N g (coupling N g) l : ℂ)) (Φ x)⟫_ℂ)
   have h2 := norm_inner_le_norm (𝕜 := ℂ) (Φ x)
-    (compress (window E M) (diagEnd fun l ↦ (electricError N g (coupling N g) l : ℂ)) (Φ x))
+    (compress s (diagEnd fun l ↦ (electricError N g (coupling N g) l : ℂ)) (Φ x))
   have h3 := mul_le_mul_of_nonneg_left hD (norm_nonneg (Φ x))
   rw [abs_le] at h1
-  have hlow : RCLike.re ⟪Φ x, compress (window E M) (diagEnd fun l ↦
+  have hlow : RCLike.re ⟪Φ x, compress s (diagEnd fun l ↦
         (electricError N g (coupling N g) l : ℂ)) (Φ x)⟫_ℂ ≤
       Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24 * ‖Φ x‖ ^ 2 := by
     linarith
@@ -692,17 +744,23 @@ theorem mem_minMaxBounds_hamiltonianKS {N M K : ℕ} [NeZero N] (hN : 2 * M + K 
   linarith
 
 
-/-- **The large-`N` limit of the low spectrum of the untruncated `ℤ_N` theory**: on a finite
-lattice with plaquette loops `plaq p`, with `λ = g² / δ²`, `δ = 2π / N`, and plaquette coupling
-`1 / g²`, the `k`-th min–max value of `H_N + λ |E|` on the whole flux space `ℓ²(E → ℤ_N)`, its
-`k`-th smallest eigenvalue (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as `N → ∞` to
-the `k`-th min–max value of the Kogut–Susskind Hamiltonian `H_KS` of compact QED over the
-finitely supported wave functions of the integer fluxes, for every `k`. Source:
-arXiv:1503.02312, lines 856–866 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
-theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
+/-- **The large-`N` limit of the low spectrum on compatible sets of basis states**: let `S` be a
+set of integer fluxes and `S' N` sets of fluxes modulo `N` such that reduction modulo `N` maps
+`S` into `S' N`, and such that for every window `|l_e| ≤ M`, for all large `N`, a flux of the
+window whose reduction lies in `S' N` lies in `S`; and let `S' N` have eventually at most `k`
+states when `S` has at most `k`. Then, with `λ = g² / δ²`, `δ = 2π / N`, and plaquette coupling
+`1 / g²`, the `k`-th min–max value of `H_N + λ |E|` on `S' N` tends to the `k`-th min–max value
+of `H_KS` on `S` as `N → ∞`. The whole spaces (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`)
+and the Gauss law sectors are instances. Source: arXiv:1503.02312, lines 856–866. -/
+theorem tendsto_minMaxValue_hamiltonianZN_of_compatible {g : ℝ} (hg : g ≠ 0) (k : ℕ)
+    {S : Set (E → ℤ)} {S' : ∀ N : ℕ, Set (E → ZMod N)} (hSS : ∀ N, ∀ l ∈ S, reduce E N l ∈ S' N)
+    (hS : ∀ M : ℕ, ∀ᶠ N in atTop, ∀ l ∈ window E M, reduce E N l ∈ S' N → l ∈ S)
+    (hempty : minMaxBounds (hamiltonianKS Λ plaq g) S k = ∅ → ∀ᶠ N in atTop,
+      minMaxBounds (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
+        ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) (S' N) k = ∅) :
     Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
-        ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) k) atTop
-      (𝓝 (minMaxValue (hamiltonianKS Λ plaq g) k)) := by
+        ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) (S' N) k) atTop
+      (𝓝 (minMaxValue (hamiltonianKS Λ plaq g) S k)) := by
   obtain ⟨K, hw⟩ : ∃ K : ℕ, ∀ p e, |(plaq p).2.flow e| ≤ K :=
     ⟨∑ p, ∑ e, ((plaq p).2.flow e).natAbs, fun p e ↦ by
       rw [Int.abs_eq_natAbs]
@@ -722,7 +780,7 @@ theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
     have : NeZero N := ⟨hN.ne'⟩
     exact neg_le_of_mem_minMaxBounds Λ plaq g he
   · intro e he ε hε
-    obtain ⟨M, hM⟩ := exists_mem_minMaxBounds_hamiltonianZN Λ plaq hw g he
+    obtain ⟨M, hM⟩ := exists_mem_minMaxBounds_hamiltonianZN Λ plaq hw g hSS he
     filter_upwards [eventually_gt_atTop (2 * M + K), (tendsto_order.1 (hη M)).2 ε hε]
       with N hN hηN
     exact ⟨_, hM N hN, by linarith⟩
@@ -748,10 +806,10 @@ theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
     obtain ⟨M, hM1, hM2⟩ := ((tendsto_order.1 hτ).2 (1 / 2) (by norm_num)).and
       ((tendsto_order.1 hτ).2 δ hδ0) |>.exists
     filter_upwards [eventually_gt_atTop (2 * M + K), (tendsto_order.1 (hη M)).2 (ε / 2)
-      (by linarith)] with N hN hηN e he hec
+      (by linarith), hS M] with N hN hηN hSN e he hec
     have : NeZero N := ⟨by omega⟩
     have hlowe := neg_le_of_mem_minMaxBounds Λ plaq g he
-    refine ⟨_, mem_minMaxBounds_hamiltonianKS Λ plaq hN hw hg hec hM1.le he, ?_⟩
+    refine ⟨_, mem_minMaxBounds_hamiltonianKS Λ plaq hN hw hg hSN hec hM1.le he, ?_⟩
     have habs : |e| + (Fintype.card P : ℝ) * (g ^ 2)⁻¹ ≤ B := by
       have : |e| ≤ (Fintype.card P : ℝ) * (g ^ 2)⁻¹ + |c| := by
         rw [abs_le]
@@ -766,21 +824,37 @@ theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
       have := mul_le_mul habs hM2.le hτ0 hB0
       nlinarith
     nlinarith
-  · intro hS
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    have : NeZero N := ⟨hN.ne'⟩
-    refine Set.eq_empty_iff_forall_notMem.mpr fun e he ↦ ?_
-    obtain ⟨s, hs⟩ := exists_card_of_mem_minMaxBounds he
-    have hlift : Function.Injective fun (l : E → ZMod N) (e : E) ↦ ((l e).val : ℤ) :=
-      fun l l' h ↦ funext fun e ↦ by
-        have h' := congrFun h e
-        simp only at h'
-        exact ZMod.val_injective N (by exact_mod_cast h')
-    have hne := minMaxBounds_nonempty (hamiltonianKS Λ plaq g)
-      (s := s.image fun (l : E → ZMod N) (e : E) ↦ ((l e).val : ℤ))
-      (by rwa [Finset.card_image_of_injective _ hlift])
-    rw [hS] at hne
-    exact Set.not_nonempty_empty hne
+  · exact hempty
+
+
+/-- **The large-`N` limit of the low spectrum of the untruncated `ℤ_N` theory**: on a finite
+lattice with plaquette loops `plaq p`, with `λ = g² / δ²`, `δ = 2π / N`, and plaquette coupling
+`1 / g²`, the `k`-th min–max value of `H_N + λ |E|` on the whole flux space `ℓ²(E → ℤ_N)`, its
+`k`-th smallest eigenvalue (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as `N → ∞` to
+the `k`-th min–max value of the Kogut–Susskind Hamiltonian `H_KS` of compact QED over the
+finitely supported wave functions of the integer fluxes, for every `k`. Source:
+arXiv:1503.02312, lines 856–866 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
+theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
+    Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
+        ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) Set.univ k) atTop
+      (𝓝 (minMaxValue (hamiltonianKS Λ plaq g) Set.univ k)) := by
+  refine tendsto_minMaxValue_hamiltonianZN_of_compatible Λ plaq hg k (S' := fun _ ↦ Set.univ)
+    (fun _ _ _ ↦ Set.mem_univ _) (fun _ ↦ Eventually.of_forall fun _ _ _ _ ↦ Set.mem_univ _)
+    fun hS ↦ ?_
+  filter_upwards [eventually_gt_atTop 0] with N hN
+  have : NeZero N := ⟨hN.ne'⟩
+  refine Set.eq_empty_iff_forall_notMem.mpr fun e he ↦ ?_
+  obtain ⟨s, -, hs⟩ := exists_card_of_mem_minMaxBounds he
+  have hlift : Function.Injective fun (l : E → ZMod N) (e : E) ↦ ((l e).val : ℤ) :=
+    fun l l' h ↦ funext fun e ↦ by
+      have h' := congrFun h e
+      simp only at h'
+      exact ZMod.val_injective N (by exact_mod_cast h')
+  have hne := minMaxBounds_nonempty (hamiltonianKS Λ plaq g) (S := Set.univ)
+    (s := s.image fun (l : E → ZMod N) (e : E) ↦ ((l e).val : ℤ)) (Set.subset_univ _)
+    (by rwa [Finset.card_image_of_injective _ hlift])
+  rw [hS] at hne
+  exact Set.not_nonempty_empty hne
 
 
 /-- **The large-`N` limit, eigenvalue by eigenvalue**: for every `k` and `ε > 0`, for all large
@@ -795,10 +869,14 @@ theorem eventually_abs_eigenvalues_sub_minMaxValue_lt {g : ℝ} (hg : g ≠ 0) (
       |(isSymmetric_compressAlong (s := Finset.univ) id
           (isHermitianKernel_hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹
             (coupling N g * Fintype.card E))).eigenvalues hn ⟨n - 1 - k, by omega⟩ -
-        minMaxValue (hamiltonianKS Λ plaq g) k| < ε := by
+        minMaxValue (hamiltonianKS Λ plaq g) Set.univ k| < ε := by
   filter_upwards [(tendsto_minMaxValue_hamiltonianZN Λ plaq hg k).eventually
     (Metric.ball_mem_nhds _ hε)] with N hN _ n hn hk
-  rw [← minMaxValue_eq_eigenvalues _ hn hk, ← Real.dist_eq]
+  have h := minMaxValue_eq_eigenvalues (isSymmetric_compressAlong (s := Finset.univ) id
+    (isHermitianKernel_hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹
+      (coupling N g * Fintype.card E))) hn hk
+  rw [Finset.coe_univ] at h
+  rw [← h, ← Real.dist_eq]
   exact hN
 
 end ZNLimit
