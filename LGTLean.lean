@@ -149,6 +149,7 @@ import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxTube
+import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
 import LGTLean.Models.SU2Lattice.RepresentationBasis
@@ -165,6 +166,7 @@ import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
+import LGTLean.Net.BasisInner
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixNet

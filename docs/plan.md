@@ -1121,8 +1121,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   coupling and matter (`LGT.RepBasis.exists_eigenvalue_eq_and_le`); for untruncated `SU(2)` with
   fermions (`z = −1`) the bound is `(g²/2)·¾·dist(x, y)`, attained by the string
   `ψ†_x W(p) ψ_y |Ω_φ⟩` (`LGT.SU2Lattice.Untruncated.exists_eigenvalue_eq_and_le`; 1503.02312
-  L.1136). Not done: an expectation-value version, which needs an inner product on the
-  representation basis
+  L.1136). The expectation-value version (`Models/SU2Lattice/FluxTubeExpectation.lean`): every
+  configuration occurring in a state of the sector costs at least `c (φ(y) − φ(x))`
+  (`LGT.RepBasis.le_sum_of_configProj_ne_zero`), hence `⟨Ψ, H_E Ψ⟩ ≥ c (φ(y) − φ(x)) ⟨Ψ, Ψ⟩`
+  for every positive form in which the configuration projections are self-adjoint
+  (`LGT.RepBasis.le_expectation_electric`), in particular the inner product in which a
+  product of bases of the matter and of the blocks is orthonormal (`ManyBody.basisInner`,
+  `Net/BasisInner.lean`; `LGT.RepBasis.le_basisInner_electric`); for untruncated `SU(2)` the
+  bound `(g²/2)·¾·(φ(y) − φ(x))⟨Ψ, Ψ⟩` (`LGT.SU2Lattice.Untruncated.le_basisInner_electric`)
+  is attained by the string (`basisInner_electric_fermionHopping_vacuum`)
+- [ ] relate `LGT.SU2Irreps.linkInnerHom` to `ManyBody.basisInner` of the rescaled monomial
+  basis on one link, and move `ManyBody.basisInner` to QICLean with `ManyBody.LocalNet`
 - [x] the `S₃` screening counterexample (`Examples/S3Screening.lean`): static charges in the
   two-dimensional representation of `S₃ ≅ D₃`, bound by loops of flux around two plaquettes,
   have energy `8 f(r)` at every distance (`LGT.S3Screening.screenedState_rectangle`,
