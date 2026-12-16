@@ -60,6 +60,8 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 * `LGT.GaugeSystem.coe_auxExtension_gauge_inl`: the transformations `(g, 1)` are `Θ_g ⊗ 1`.
 * `LGT.GaugeSystem.coe_auxExtension_gauge_inr`: the transformations `(1, a)` are
   `∏_v c_v(a_v) ⊗ Θ^{aux}_a`.
+* `LGT.GaugeSystem.commute_gauge_auxCharges`: the transformations of `G` commute with the
+  auxiliary charges.
 
 ## Deviations from the source
 
@@ -585,6 +587,24 @@ theorem auxCharges_apply [Fintype V] (a : V → A) :
       MonoidHom.noncommPiCoprod GS.matterUnitHom GS.matterUnitHom_pairwise
         (fun v ↦ (c v).charge (a v)) :=
   rfl
+
+/-- **The gauge transformations of `G` commute with the auxiliary charges**: `c_v(a)` commutes
+with the transformations of the site `v`, and the operators of distinct vertices and of the links
+commute with those of `v`. -/
+theorem commute_gauge_auxCharges [Fintype V] [Fintype E] (g : V → G) (a : V → A) :
+    Commute (GS.gauge g : 𝒜) (GS.auxCharges c a) := by
+  rw [coe_gauge, auxCharges_apply, MonoidHom.noncommPiCoprod_apply]
+  refine Commute.mul_left ?_ ?_
+  · exact Finset.noncommProd_commute _ _ _ _ fun v _ ↦
+      (GS.commute_matterEmb_gaugeLinks g v _).symm
+  · rw [gaugeMatter, MonoidHom.comp_apply, MonoidHom.noncommPiCoprod_apply]
+    refine (Finset.noncommProd_commute _ _ _ _ fun v _ ↦ ?_).symm
+    refine (Finset.noncommProd_commute _ _ _ _ fun w _ ↦ ?_).symm
+    simp only [MonoidHom.pi_apply, matterUnitHom_apply, matterAct_apply]
+    by_cases h : w = v
+    · subst h
+      exact ((c w).commute (g w) (a w)).units_val.map (GS.matterEmb w)
+    · exact GS.matter_commute (Ne.symm h) _ _
 
 variable (Λ) in
 /-- **The auxiliary flux transformation** of a configuration `a : V → A`: the product over the

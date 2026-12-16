@@ -40,6 +40,8 @@ Hence `ev` identifies the physical states of the enlarged theory with the physic
 total charge zero of the original theory exactly when the lattice is a forest; on a lattice with
 closed paths, the physical states of total charge zero are the quotient of the enlarged physical
 states by the kernel of `ev`, which consists of the auxiliary fluxes around closed paths.
+The twirl over the auxiliary `U(1)`, the whole image and the whole kernel are in
+`AuxiliaryU1Twirl.lean`.
 
 ## Main definitions
 
@@ -53,7 +55,7 @@ states by the kernel of `ev`, which consists of the auxiliary fluxes around clos
   charges `div k`.
 * `LGT.GaugeSystem.auxCharges_const_evalPhiZero` — **necessity of total charge zero**:
   `∏_v c_v(θ) ev χ = ev χ` for physical `χ`; `LGT.GaugeSystem.sum_eq_zero_of_hasAuxCharge` for
-  a state of definite charges.
+  a state of definite charges, from `LGT.GaugeSystem.sum_eq_zero_of_hasAuxCharge_of_const`.
 * `LGT.GaugeSystem.exists_mem_physical_evalPhiZero_eq`,
   `LGT.GaugeSystem.span_le_map_evalPhiZero_physical` — **surjectivity of `ev`** onto the physical
   states of total charge zero spanned by states of definite charges.
@@ -166,19 +168,26 @@ theorem auxCharges_const_evalPhiZero {χ : M ⊗[ℂ] FluxSpace E}
   rw [← h, ← Module.End.one_eq_id, ← hflux, ← coe_auxExtension_gauge_inr, ← coe_map_gauge,
     ((GS.u1ExtensionRep c).mem_physical_iff χ).1 hχ]
 
+omit [DecidableEq V] [Fintype E] [DecidableEq E] in
+/-- **A nonzero state of definite charges invariant under the global auxiliary charge has total
+charge zero**: `∏_v c_v(θ)` multiplies it by `θ^{Σ_v q_v}`. -/
+theorem sum_eq_zero_of_hasAuxCharge_of_const {q : V → ℤ} {ψ : M} (hq : GS.HasAuxCharge c q ψ)
+    (hψ : ψ ≠ 0) (h : ∀ θ : Circle, (GS.auxCharges c (fun _ ↦ θ) : Module.End ℂ M) ψ = ψ) :
+    ∑ v, q v = 0 := by
+  by_contra hs
+  obtain ⟨θ, hθ⟩ := exists_zpow_ne_one hs
+  have h1 := h θ
+  rw [hq, chargeChar_const] at h1
+  have h2 : (((θ ^ ∑ v, q v : Circle) : ℂ) - 1) • ψ = 0 := by
+    rw [sub_smul, one_smul, h1, sub_self]
+  exact hθ (Circle.ext (by simpa [sub_eq_zero] using (smul_eq_zero.1 h2).resolve_right hψ))
+
 omit [DecidableEq V] in
 /-- **A state of definite charges in the image has total charge zero.** -/
 theorem sum_eq_zero_of_hasAuxCharge {q : V → ℤ} {χ : M ⊗[ℂ] FluxSpace E}
     (hχ : χ ∈ (GS.u1ExtensionRep c).physical) (hq : GS.HasAuxCharge c q (evalPhiZero E M χ))
-    (hne : evalPhiZero E M χ ≠ 0) : ∑ v, q v = 0 := by
-  classical
-  by_contra h
-  obtain ⟨θ, hθ⟩ := exists_zpow_ne_one h
-  have h1 := GS.auxCharges_const_evalPhiZero c hχ θ
-  rw [hq, chargeChar_const] at h1
-  have h2 : (((θ ^ ∑ v, q v : Circle) : ℂ) - 1) • evalPhiZero E M χ = 0 := by
-    rw [sub_smul, one_smul, h1, sub_self]
-  exact hθ (Circle.ext (by simpa [sub_eq_zero] using (smul_eq_zero.1 h2).resolve_right hne))
+    (hne : evalPhiZero E M χ ≠ 0) : ∑ v, q v = 0 :=
+  GS.sum_eq_zero_of_hasAuxCharge_of_const c hq hne (GS.auxCharges_const_evalPhiZero c hχ)
 
 omit [DecidableEq V] in
 /-- **Surjectivity onto a state of definite charges of total charge zero.** On a lattice with a

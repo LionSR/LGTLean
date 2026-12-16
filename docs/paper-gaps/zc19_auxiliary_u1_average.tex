@@ -144,12 +144,33 @@ states of definite charges, the injectivity on forests, the kernel element on
 a lattice with a closed path, and the characterization of forests by the
 injectivity.
 
-Not formalized: the projection $\Pi$ and the identity
-$\mathrm{ev}\circ\Pi=\mathrm{ev}$ on physical states; the decomposition of a
-physical state of total charge zero into physical states of definite charges,
-which holds for finite-dimensional matter and makes the image exactly the
-physical states of total charge zero; and the description of the whole kernel
-as the span of the states with auxiliary flux around closed paths.
+The twirl, the decomposition into definite charges and the whole kernel. When
+the states of the original theory are sums of states of definite auxiliary
+charges (true for the source's fermions, whose charge $\theta^{n}$ is diagonal
+in the occupation number basis, and stated as a hypothesis because the
+library's gauge systems act on an arbitrary module): the projections $P_q$
+onto the states of charges $q$; the twirl
+$\Pi\bigl(\sum_km_k\otimes\lvert k\rangle\bigr)=\sum_kP_{\operatorname{div}k}
+m_k\otimes\lvert k\rangle$, which is the projection onto the states invariant
+under every auxiliary transformation $(1,a)$, annihilates the states of
+nonzero auxiliary weight, commutes with every operator commuting with the
+auxiliary transformations (in particular with the gauge transformations of
+$G\times U(1)$ and with $H_{U(N)}$), maps the states invariant under $G$ to
+physical states, and satisfies $\mathrm{ev}\circ\Pi=\mathrm{ev}$ on physical
+states; and the image of $\mathrm{ev}$ on the physical states is exactly the
+space of physical states of total charge zero, on a lattice in which every
+vertex is joined to a root. Without any hypothesis on the matter: a state is
+physical exactly when its components $m_k$ are physical with charges
+$\operatorname{div}k$, and the physical states in the kernel of
+$\mathrm{ev}$ are spanned by the loop-flux differences
+$\psi\otimes(\lvert k\rangle-\lvert k+\mathrm{flow}(p)\rangle)$, $p$ a closed
+path. The components of a physical state in the kernel cancel within each
+charge, and two fluxes of the same divergence differ by a sum of integer
+multiples of flows of closed paths.
+
+Not formalized: the hypothesis that the states are sums of states of definite
+auxiliary charges, derived for a concrete system of fermion Fock sites; the
+quotient isomorphism stated as a linear equivalence.
 
 \section{Lean declarations}
 
@@ -175,6 +196,22 @@ as the span of the states with auxiliary flux around closed paths.
 \texttt{LGT.GaugeSystem.injOn\_evalPhiZero\_physical\_iff},
 \texttt{LGT.Lattice.IsForest},
 \texttt{LGT.Lattice.divergence\_sum\_zsmul\_flow},
-\texttt{LGT.Lattice.IsForest.divergence\_injective}.
+\texttt{LGT.Lattice.IsForest.divergence\_injective},
+\texttt{LGT.GaugeSystem.commute\_gauge\_auxCharges},
+\texttt{LGT.GaugeSystem.auxChargeSpace},
+\texttt{LGT.GaugeSystem.iSupIndep\_auxChargeSpace},
+\texttt{LGT.GaugeSystem.auxChargeProj},
+\texttt{LGT.GaugeSystem.auxTwirl},
+\texttt{LGT.GaugeSystem.auxTwirl\_eq\_self\_iff},
+\texttt{LGT.GaugeSystem.range\_auxTwirl},
+\texttt{LGT.GaugeSystem.auxTwirl\_eq\_zero\_of\_mem\_sector},
+\texttt{LGT.GaugeSystem.commute\_auxTwirl},
+\texttt{LGT.GaugeSystem.commute\_auxTwirl\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.auxTwirl\_mem\_physical},
+\texttt{LGT.GaugeSystem.evalPhiZero\_auxTwirl},
+\texttt{LGT.GaugeSystem.mem\_map\_evalPhiZero\_physical\_iff},
+\texttt{LGT.GaugeSystem.mem\_physical\_iff\_coeffs},
+\texttt{LGT.GaugeSystem.loopFluxDifferences},
+\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero}.
 
 \end{document}

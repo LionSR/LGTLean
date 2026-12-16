@@ -39,8 +39,9 @@ configuration `φ = 0` is stated through this functional, or through the rank-on
 * `LGT.AuxiliaryU1.phiZeroOp` — the operator `|{l = 0}⟩⟨{φ = 0}|` of the auxiliary field.
 * `LGT.AuxiliaryU1.fockCharge` — the coupling `θ ↦ Λ(θ 1) = θ^{n}` of a fermion site of
   `N` colours to the auxiliary `U(1)`.
-* `LGT.AuxiliaryU1.chargeChar` — the character `a ↦ ∏_v a_v^{q_v}` of the auxiliary gauge
-  group of charges `q : V → ℤ`.
+* `LGT.AuxiliaryU1.chargeChar`, `LGT.AuxiliaryU1.chargeCharUnits` — the character
+  `a ↦ ∏_v a_v^{q_v}` of the auxiliary gauge group of charges `q : V → ℤ`, and the same as a
+  homomorphism to `ℂˣ`.
 
 ## Main results
 
@@ -274,6 +275,39 @@ theorem chargeChar_const (q : V → ℤ) (θ : Circle) :
   induction (Finset.univ : Finset V) using Finset.induction_on with
   | empty => simp
   | insert v s hv ih => rw [Finset.prod_insert hv, Finset.sum_insert hv, ih, zpow_add]
+
+omit [DecidableEq V] in
+theorem chargeChar_add (q r : V → ℤ) (a : V → Circle) :
+    chargeChar (q + r) a = chargeChar q a * chargeChar r a := by
+  simp only [chargeChar, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
+
+omit [DecidableEq V] in
+@[simp]
+theorem chargeChar_zero (a : V → Circle) : chargeChar 0 a = 1 := by
+  simp [chargeChar]
+
+omit [DecidableEq V] in
+/-- **The character of a charge distribution** as a homomorphism from the auxiliary gauge group
+`U(1)^V` to the units of `ℂ`, `a ↦ ∏_v a_v^{q_v}`. -/
+def chargeCharUnits (q : V → ℤ) : (V → Circle) →* ℂˣ where
+  toFun a := Circle.toUnits (chargeChar q a)
+  map_one' := by simp [chargeChar]
+  map_mul' a b := by
+    change Circle.toUnits _ = Circle.toUnits _ * Circle.toUnits _
+    rw [← map_mul]
+    congr 1
+    simp only [chargeChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+omit [DecidableEq V] in
+@[simp]
+theorem coe_chargeCharUnits (q : V → ℤ) (a : V → Circle) :
+    ((chargeCharUnits q a : ℂˣ) : ℂ) = chargeChar q a :=
+  rfl
+
+omit [DecidableEq V] in
+@[simp]
+theorem chargeCharUnits_zero : chargeCharUnits (0 : V → ℤ) = 1 :=
+  MonoidHom.ext fun a ↦ Units.ext (by simp)
 
 /-- Every nonzero integer power is nontrivial on `U(1)`: `θ = e^{iπ/n}` has `θ^n = -1`. -/
 theorem exists_zpow_ne_one {n : ℤ} (hn : n ≠ 0) : ∃ θ : Circle, θ ^ n ≠ 1 := by
