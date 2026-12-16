@@ -119,6 +119,10 @@ Notes:
   enough" as disjoint such regions at the two ends of every link; these give
   invertible neighbourhoods of every link, and both corollaries are formalized
   with the source's hypotheses.
+- `zcr13_loop_fermion_fock.tex` (scope restriction, open): the fermionic loop
+  method of arXiv:1303.5040v3 is realized on the Fock space of the ancillas with
+  finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
+  limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
   arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
   direction, for a bounded electric term commuting with the constraint: every

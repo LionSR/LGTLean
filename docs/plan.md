@@ -1425,8 +1425,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
   sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
   bound); for the electric term, the converse with multiplicities, the explicit mixed terms
-  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; a Fock-space instance of
-  `FermionPlaquette`
+  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
+  method with infinite-dimensional (`U(1)`) link spaces
+- [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,
+  lines 1042–1139; `Reduction/FermionFockCAR.lean`, `Examples/LoopMethodFermionFock.lean`): the
+  orthonormal occupation basis of `Λ(ℂⁿ)` gives fermionic modes `c_a ⊗ 1` on `ℓ²(2ⁿ × κ)`
+  (`LGT.FermionFock.hilbertCAR`), and with unitary commuting link matrices `1 ⊗ W_x` a
+  `FermionPlaquette` (`LGT.LoopMethodFermion.fockPlaquette`); the low-energy space is
+  `|S₀⟩ ⊗ ℂ^κ` with `U_□ + U_□†` acting as `W_□ + W_□†` (`lowEquiv_conj`), so for `ψ`, `χ` and
+  `16|ε| ≤ Δ` the low-energy spectrum of `H`, with multiplicities, is that of
+  `−4ε²/Δ + 4ε⁴/Δ³ − (2ε⁴/Δ³)(W_□ + W_□†)` up to `131072 ε⁶/Δ⁵`
+  (`abs_eigenvalues_fockPlaquette_two_sub_le`); scope restriction to finite-dimensional link
+  spaces (`docs/paper-gaps/zcr13_loop_fermion_fock.tex`)
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending
