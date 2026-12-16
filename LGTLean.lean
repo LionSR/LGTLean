@@ -161,6 +161,7 @@ import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.Untruncated
@@ -215,6 +216,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.Realization.RepresentationBasisGenerators
 import LGTLean.Realization.SU2ClebschGordan
@@ -316,6 +318,7 @@ import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
+import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.VertexRepresentation

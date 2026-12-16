@@ -1588,9 +1588,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariants of a product group acting factorwise are products of invariants for any group,
   without averaging (`Rep/PiKroneckerRepresentation.lean`); the vertex representations live in
   `Rep/VertexRepresentation.lean`
-- [ ] gauge-invariant operators for compact nonabelian groups; an orthonormal spin-network basis
-  for `SU(2)` in the inner product of `linkBasis`; move `Submodule.exists_basis_star_dotProduct_eq_ite`
-  to QICLean and `kronecker_dualHom_mulVec` to `Rep/PiKroneckerRepresentation.lean`
+- [x] gauge-invariant operators in the representation basis, for any group and family of
+  representations and for `SU(2)` with all spins, untruncated
+  (`Realization/RepresentationBasisOperatorSpinNetwork.lean`,
+  `Models/SU2Lattice/OperatorSpinNetwork.lean`; blocks between two sectors in
+  `Rep/KetBraSector.lean`, shared with the finite-group case): every linear operator `O`
+  commutes with the gauge transformations iff every block `⟨j,a|O|j',a'⟩` intertwines the sector
+  actions (`LGT.RepBasis.commute_gauge_iff_block`), iff every block regrouped by vertices is
+  invariant under `vertexRep(j) ⊗ vertexRep(j')^∨` (`commute_gauge_iff_vertexRep`); the invariant
+  operators with finitely many nonzero blocks are spanned by operator spin networks
+  (`invariantOperators_eq_span_operatorSpinNetwork`; scope restriction,
+  `zcr16_gauge_invariant_operators.tex` item 14), and every invariant operator is so block by
+  block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
+  `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
+- [ ] an orthonormal spin-network basis for `SU(2)` in the inner product of `linkBasis`; move
+  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean; gauge-invariant operators of
+  compact groups with matter
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
