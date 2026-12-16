@@ -158,6 +158,37 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   configurations whose holonomy around the path is $s$ or $s r^2$ is gauge
   invariant and not a linear combination of products of Wilson loops of the
   two-dimensional representation.
+\item \emph{Finite group with matter in the group-element basis.} For any
+  finite group $G$, any finite lattice and finite-dimensional matter at the
+  vertices with gauge actions $u_v$ on bases indexed by $X_v$, write an
+  operator as $O = \sum c(q, q')\, |q\rangle\langle q'|$ over the
+  configurations $q = (g, m)$ of group elements on the links and matter
+  basis states at the vertices. The gauge transformation $\Theta_k$ has the
+  entry $\prod_v \langle m_v | u_v(k_v) | m'_v\rangle$ at $(q, q')$ when
+  $g = k \cdot g'$ and $0$ otherwise. When $|G|$ is invertible the
+  gauge-invariant operators are the linear combinations of the twirls of the
+  product operators $|q\rangle\langle q'| = \bigotimes_e |g_e\rangle\langle
+  g'_e| \otimes \bigotimes_v |m_v\rangle\langle m'_v|$; this is the case of
+  the matrix units of the statement, valid for any gauge system and any
+  spanning family of operators, that an operator is gauge invariant if and
+  only if it lies in the span of the twirls of the family. Over a field in
+  which $|G|$ is invertible the dimension of the space of gauge-invariant
+  operators times $|G|^{|V|}$ is $\sum_k |\mathrm{Fix}(k)|^2 \prod_v
+  \chi_v(k_v) \chi_v(k_v^{-1})$, $\chi_v$ the character of $u_v$. When the
+  charges permute the basis states ($u_v(h)|x\rangle = |h x\rangle$ for an
+  action of $G$ on $X_v$, as for Higgs matter and for no matter), $\Theta_k$
+  is the permutation matrix of $q \mapsto k \cdot q = (k \cdot g, (k_v
+  m_v)_v)$: an operator is gauge invariant if and only if $c(k \cdot q, k
+  \cdot q') = c(q, q')$, the twirl of $|q\rangle\langle q'|$ is
+  $|G|^{-|V|} \sum_k |k \cdot q\rangle\langle k \cdot q'|$, and over a
+  nontrivial ring the dimension is the number of orbits on pairs of
+  configurations, which times $|G|^{|V|}$ is $\sum_k (|\mathrm{Fix}(k)|
+  \prod_v |\mathrm{Fix}_v(k_v)|)^2$. The pure theory of item 10 is the case
+  of one matter state at every vertex. With Higgs matter ($X_v = G$, left
+  translations), the diagonal operator $c(m_x^{-1}\, \mathrm{hol}_p(g)\,
+  m_y)$ of a path $p$ from $x$ to $y$ is gauge invariant for every function
+  $c$ on $G$: the string bounded by matter of the source, written in the
+  group-element basis.
 \end{enumerate}
 
 In the flux basis the diagonal operators are the electric and mass terms
@@ -192,8 +223,8 @@ formalized.
   integer fluxes and any abelian flux group, $\mathbb Z_N$ included, for the
   pure theory; $U(1)$ and $\mathbb Z_N$ for the theory with matter. Finite
   groups, abelian or not, in the group-element basis for the pure theory
-  (items 10 and 11); compact nonabelian groups such as $SU(N)$ are not
-  addressed.
+  (items 10 and 11) and with finite-dimensional matter (item 12); compact
+  nonabelian groups such as $SU(N)$ are not addressed.
 \item \emph{Nonabelian groups: a false-source reading.} Read with the group
   elements in one representation, as the source suggests (lines 661--670),
   the statement that gauge invariance allows only traces of products of
@@ -274,7 +305,23 @@ and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
 \texttt{LGT.D4.exists\_commute\_gauge\_diagonal\_notMem\_adjoin} and
 \texttt{LGT.D4.loop\_commute\_gauge\_diagonal\_notMem\_adjoin} (in
 \texttt{LGTLean/Examples/D4WilsonLoops.lean}).
-Open: nonabelian groups with matter; compact nonabelian groups; the
+Item 12: \texttt{LGT.GaugeSystem.commute\_gauge\_iff\_mem\_span\_gaugeTwirl}
+(in \texttt{LGTLean/Rep/GaugeTwirl.lean});
+\texttt{Matrix.finrank\_centralizer\_mul\_card},
+\texttt{Matrix.finrank\_centralizer\_toPerm} and
+\texttt{Matrix.finrank\_centralizer\_toPerm\_mul} (in
+\texttt{LGTLean/Net/MatrixCommutant.lean});
+\texttt{LGT.GroupElement.matrixSystem\_gauge\_apply},
+\texttt{LGT.GroupElement.trace\_matrixSystem\_gauge},
+\texttt{LGT.GroupElement.commute\_gauge\_iff\_mem\_span},
+\texttt{LGT.GroupElement.finrank\_centralizer\_gauge\_mul\_card},
+\texttt{LGT.GroupElement.gaugeTwirl\_single},
+\texttt{LGT.GroupElement.finrank\_centralizer\_pureGauge\_mul} and
+\texttt{LGT.GroupElement.commute\_gauge\_diagonal\_higgsString} (in
+\texttt{LGTLean/Realization/GroupElementInvariantOperators.lean}); the
+theorems of item 10 are stated there for matter whose charges permute the
+basis states.
+Open: compact nonabelian groups; the
 spin-network form of the spanning family; Wilson loops of all
 representations for a group with a class-preserving outer automorphism.
 

@@ -47,6 +47,10 @@ finite group, with the normalized counting measure as Haar measure, is treated h
   `LGT.GaugeSystem.commute_gaugeProjector_gaugeTwirl` — `[𝒫_Γ[O], P_v] = 0` and `[𝒫_Γ[O], P] = 0`.
 * `LGT.GaugeSystem.gaugeTwirl_eq_self`, `LGT.GaugeSystem.gaugeTwirl_gaugeTwirl` — the twirl fixes
   gauge-invariant observables and is idempotent.
+* `LGT.GaugeSystem.commute_gauge_iff_mem_span_gaugeTwirl` — **the gauge-invariant observables are
+  spanned by the twirls over all the vertices of any spanning family**; with the matrix units of
+  a product basis this describes the gauge-invariant operators of a finite group with matter
+  (`LGTLean/Realization/GroupElementInvariantOperators.lean`).
 -/
 
 namespace LGT
@@ -169,6 +173,36 @@ theorem commute_gauge_gaugeTwirl_univ (O : 𝒜) (k : V → G) :
   S.commute_gauge_gaugeTwirl (fun k' hk' ↦ by
     rw [show k' = 1 from funext fun v ↦ hk' v (Finset.mem_univ v), map_one, Units.val_one]
     exact Commute.one_left O) k
+
+/-- **An observable is gauge invariant exactly when the twirl over all the vertices fixes it.** -/
+theorem commute_gauge_iff_gaugeTwirl_univ_eq (O : 𝒜) :
+    (∀ k : V → G, Commute (S.gauge k : 𝒜) O) ↔ S.gaugeTwirl Finset.univ O = O := by
+  refine ⟨fun hO ↦ S.gaugeTwirl_eq_self fun _ ↦ hO _, fun h k ↦ ?_⟩
+  rw [← h]
+  exact S.commute_gauge_gaugeTwirl_univ O k
+
+/-- **The gauge-invariant observables are spanned by the twirls of a spanning family**: if the
+observables `b i` span `𝒜`, an observable commutes with every gauge transformation exactly when
+it is a linear combination of the twirls `𝒫[b i]` over all the vertices. -/
+theorem commute_gauge_iff_mem_span_gaugeTwirl {ι : Type*} {b : ι → 𝒜}
+    (hb : Submodule.span 𝕜 (Set.range b) = ⊤) (O : 𝒜) :
+    (∀ k : V → G, Commute (S.gauge k : 𝒜) O) ↔
+      O ∈ Submodule.span 𝕜 (Set.range fun i ↦ S.gaugeTwirl Finset.univ (b i)) := by
+  constructor
+  · intro hO
+    have h : S.gaugeTwirl Finset.univ O ∈
+        (Submodule.span 𝕜 (Set.range b)).map (S.gaugeTwirl Finset.univ) :=
+      Submodule.mem_map_of_mem (hb ▸ Submodule.mem_top)
+    rwa [Submodule.map_span, ← Set.range_comp,
+      (S.commute_gauge_iff_gaugeTwirl_univ_eq O).mp hO] at h
+  · intro hO k
+    induction hO using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨i, rfl⟩ := hx
+      exact S.commute_gauge_gaugeTwirl_univ _ k
+    | zero => exact Commute.zero_right _
+    | add x y _ _ hx hy => exact hx.add_right hy
+    | smul a x _ hx => exact hx.smul_right a
 
 /-- **The twirl is idempotent** on observables commuting with the transformations that are the
 identity on `s`. -/
