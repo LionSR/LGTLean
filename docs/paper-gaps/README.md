@@ -48,7 +48,9 @@ Notes:
 - `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
   relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
   `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
-  finite group; the source states them for non-anomalous MPO symmetries.
+  finite group; the source states them for non-anomalous MPO symmetries. For
+  MPO symmetries the fusion data, the local operators `û_g`, their group law and
+  commutation, and the local projectors are formalized; the gauging map is not.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

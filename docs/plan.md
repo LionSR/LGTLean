@@ -944,9 +944,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `eq:gaugedmps`, lines 1085–1231), as the ring instance of `gaugingMap_peps`
   (`States/GaugedMPS.lean`, `LGT.MPS.gaugingMap_mpv_of_intertwine`; scope restriction
   `docs/paper-gaps/gk22_onsite_scope.tex`)
-- [ ] the MPO gauging of arXiv:2209.07355 (lines 450–988): an MPO group representation with
-  fusion tensors, the non-anomalous data `|v⟩`, `Z_g`, the local operators `û_g` and their group
-  law and commutation, then `𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢U_g = 𝒢` (estimated 1500 lines)
+- [x] the non-anomalous MPO symmetries of arXiv:2209.07355 on TNLean's fusion data
+  (`States/MPOGauging/Fusion.lean`, lines 447–679): exact fusion (`eq:fusiontensors`), the
+  trivial associator (`3cocytriv`, giving `ω = 1`: `LGT.MPOGauging.omega_eq_one`), `|v⟩`
+  (`eq:vectore`), `Z_g` (`eq:Zmatrix`); the fusion trees of `W` coincide (`leftW_eq_rightW`,
+  from injectivity)
+- [x] the local operators `û_g` of `eq:locsym` on `⊕_x ℂ^{χ_x} ⊗ ℂ^d ⊗ ⊕_x ℂ^{χ_x}`
+  (`States/MPOGauging/LocalOperator.lean`, lines 682–850): `û_{g₁}û_{g₂} = û_{g₁g₂}`
+  (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp` and `eq:commU` on a window
+  (`rightEdge_mul_leftEdge`, `commute_windowLeft_windowRight`), the local projectors idempotent
+  and commuting (`localProj_mul_self`, `commute_windowLeft_windowRight_localProj`); note
+  `docs/paper-gaps/gk22_onsite_scope.tex`
+- [ ] the MPO gauging map of arXiv:2209.07355 (lines 852–988): `û^{[i]}_g` placed on the
+  periodic chain, `𝒫 = Π_i 𝒫^{[i]}`, `𝒢ψ = 𝒫(ψ ⊗ |v⟩^{⊗L})` and its explicit form `eq:gaugeop`,
+  and `𝒢U_g = 𝒢` with `U_g = mpo (F.tensor g) L` (`eq:calc1`); then the normal-subgroup
+  relations (lines 1015–1083) and the gauged MPS `eq:gaugedmps` (lines 1118–1231) for MPO
+  symmetries
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
