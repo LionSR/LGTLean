@@ -969,9 +969,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   from injectivity)
 - [x] the local operators `û_g` of `eq:locsym` on `⊕_x ℂ^{χ_x} ⊗ ℂ^d ⊗ ⊕_x ℂ^{χ_x}`
   (`States/MPOGauging/LocalOperator.lean`, lines 682–850): `û_{g₁}û_{g₂} = û_{g₁g₂}`
-  (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp` and `eq:commU` on a window
-  (`rightEdge_mul_leftEdge`, `commute_windowLeft_windowRight`), the local projectors idempotent
-  and commuting (`localProj_mul_self`, `commute_windowLeft_windowRight_localProj`); note
+  (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp`
+  (`rightEdge_mul_leftEdge`), the local projector idempotent and absorbing `û_g`
+  (`localProj_mul_self`, `localOp_mul_localProj`); note
   `docs/paper-gaps/gk22_onsite_scope.tex`
 - [x] the MPO gauging map of arXiv:2209.07355 on the periodic chain (lines 844–988):
   `û^{[i]}_g = placeOp L i (localOp fd g)`, commuting for `i ≠ j`
@@ -980,10 +980,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`States/MPOGauging/GaugingMap.lean`, `LGT.MPOGauging.gaugingMap`), its explicit form
   `eq:gaugeop` (`gaugingMap_apply_eq_sum`, `gaugingMap_apply`) and `𝒢 U_h = 𝒢` with
   `U_h = mpo (F.tensor h) L` (`gaugingMap_mul_mpo`, `eq:calc1`); chains of at least two sites
-- [ ] the normal-subgroup relations (arXiv:2209.07355, lines 1015–1083) and the gauged MPS
-  `eq:gaugedmps` (lines 1118–1231) for MPO symmetries, from `gaugingMap_apply`; delete the
-  window lemmas of `LocalOperator.lean` superseded by `commute_placeOp_localOp`; move the
-  ordered-product lemmas of `Chain.lean` to QICLean
+- [x] the gauged MPS of an MPO-symmetric MPS, `𝒢ψ_A = ψ_{(A ⊗ 1)B}` with
+  `B^y = |G|⁻¹ 𝕍(E_y ⊗ 1)𝕎`, from exact action tensors (arXiv:2209.07355, `eq:gaugedmps`, lines
+  1118–1231), and the form `Btensor` from `eq:Ldef` (`States/MPOGauging/GaugedMPS.lean`,
+  `LGT.MPOGauging.gaugingMap_mulVec_mpv`, `gaugedBond_apply`; local fix `L` against `L⁻¹` in
+  `docs/paper-gaps/gk22_onsite_scope.tex`)
+- [x] gauging a subgroup of an MPO symmetry (lines 1015–1083): the source's hypotheses restrict
+  along any homomorphism (`States/MPOGauging/Subgroup.lean`, `isExactFusion_comap`,
+  `isUnitVector_comap`, `isZMatrix_comap`), `𝒢_N U_n = 𝒢_N` and `û^{[i]}_n 𝒢_N = 𝒢_N`
+  (`gaugingMap_subtype_mul_mpo`, `placeOp_localOp_mul_gaugingMap_subtype`), and
+  `û^{[i]}_g 𝒢 = 𝒢` (`placeOp_localOp_mul_gaugingMap`); the window lemmas are deleted
+- [ ] the operators `Û_g` of `eq:defUhat` for MPO symmetries and `eq:Uhatgrouprop`,
+  `eq:UhatGNprop` (lines 1015–1083, appendix 1919–2094); move the ordered-product lemmas of
+  `Chain.lean` to QICLean; identify an exact `eq:Ldef` scalar with TNLean's `lSymbol`
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)

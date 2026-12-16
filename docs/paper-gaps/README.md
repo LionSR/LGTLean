@@ -53,8 +53,10 @@ Notes:
   finite group; the source states them for non-anomalous MPO symmetries. For
   MPO symmetries the fusion data, the local operators `û_g`, their group law and
   commutation, the local projectors, the gauging map on the periodic chain and its
-  invariance `𝒢U_g = 𝒢` are formalized; the normal-subgroup relations and the
-  gauged MPS for MPO symmetries are not.
+  invariance `𝒢U_g = 𝒢`, the gauged MPS `eq:gaugedmps` with `Btensor` (local
+  fix: `eq:Ldef` as printed gives `L`, not `L⁻¹`) and the gauging of a subgroup
+  are formalized; the operators `Û_g` and the relations `eq:Uhatgrouprop`,
+  `eq:UhatGNprop` for MPO symmetries are not.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

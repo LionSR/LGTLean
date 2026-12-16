@@ -84,7 +84,7 @@ Extraction from A = /home/user/lgtlean/Papers/1407.1025/gauge_manualbib.tex and 
 - **Operators**: Γ[O]=S∘ℰ_Λ[O] (B:994–1001); compatibility `compgau` (B:1004–1008), proved in App. A for a three-site operator only (B:1654–1916).
 - **Ungauging holds only up to proportionality** (B:1010–1012).
 - **Normal subgroup N** (B:1015–1083): Û_gÛ_h=Û_{gh} (`eq:Uhatgrouprop`) and Û_g𝒢_N=𝒢_NU_g (`eq:UhatGNprop`), leaving a G/N symmetry; proofs at B:1919–2094.
-- **Reductions and examples**: on-site case gives û_g=R_g⊗u_g⊗L_g (B:1085–1116); MPS case 𝒢ψ_A=ψ_{ÃB}, Ã=A⊗1_G (`eq:gaugedmps`, `Btensor`, B:1118–1231); quantum-double boundary MPO example (B:1233–1414).
+- **Reductions and examples**: on-site case gives û_g=R_g⊗u_g⊗L_g (B:1085–1116); MPS case 𝒢ψ_A=ψ_{ÃB}, Ã=A⊗1_G (`eq:gaugedmps`, `Btensor`, B:1118–1231; for MPO symmetries `LGT.MPOGauging.gaugingMap_mulVec_mpv`, `gaugedBond_apply`, with `L` in place of the printed `L⁻¹`); quantum-double boundary MPO example (B:1233–1414).
 - **Anomalous case** (B:1417–1465, 1633–1634) — an observation, not a no-go theorem:
   - with non-trivial ω, the û_g of `eq:locsym` "no longer satisfy the group product relations";
   - the alternative ǔ_g (`symop`, from `rawrels`) does satisfy ǔ_gǔ_h=ǔ_{gh}, but on a shared edge "we cannot ensure that ǔ^{[i]}_g and ǔ^{[i+1]}_h commute" (B:1459);
