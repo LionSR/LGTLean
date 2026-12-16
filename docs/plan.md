@@ -1464,9 +1464,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   plaquettes being closed paths; `Examples/ZNLimitConfinement.lean` confines the low-energy
   states of the untruncated `ℤ_N` theory to the window `|m_e| ≤ M`, uniformly in `N`, with
   weight `O(1/M)` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le`)
-- [ ] for the `ℤ_N` limit: convergence of the low spectrum of `H_N + λ|E|` to that of `H_KS` on
-  the whole flux space (a variational comparison for a nonnegative unbounded diagonal
-  difference, and the `U(1)` side beyond windows)
+- [x] for the `ℤ_N` limit, convergence of the low spectrum on the whole flux space
+  (1503.02312 lines 856–866, `Examples/ZNLimitSpectrum.lean`): with `λ = g²/δ²`, the `k`-th
+  eigenvalue of `H_N + λ|E|` on `ℓ²(E → ℤ_N)` tends to the `k`-th min–max value of `H_KS` over
+  finitely supported wave functions (`LGT.Compression.minMaxValue`, Courant–Fischer
+  `minMaxValue_eq_eigenvalues`), for every `k`, by comparing trial spaces in both directions
+  (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`, `eventually_abs_eigenvalues_sub_minMaxValue_lt`)
+- [ ] for the `ℤ_N` limit: the same convergence on the gauge-invariant sectors of the whole flux
+  space; the identification of `μ_k(H_KS)` with the spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:
