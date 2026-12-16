@@ -1,0 +1,77 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Loop Method with Fermionic Ancillas on the Fock Space}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, Phys.\ Rev.\ A 88, 023617 (2013), arXiv:1303.5040v3,
+source file \texttt{Gauge.tex}, lines 1031--1139. Two species $\psi,\chi$ of
+fermions hop with $H_{int}=\epsilon\sum(\psi^\dagger_{\mathbf n}U_{\mathbf n,k}
+\psi_{\mathbf n+\hat k}+\chi^\dagger_{\mathbf n}U_{\mathbf n,k}\chi_{\mathbf
+n+\hat k}+h.c.)$ on link operators assumed unitary, ``$N_0\to\infty$''
+(lines 1042--1046), and are held at their rest vertices by the constraint $H_C$
+of strength $\lambda$ (lines 1048--1052). In the ground sector $\mathcal M_0$ of
+$H_C$ (lines 1067--1069) the fourth order gives $H_B=-\frac{2\epsilon^4}
+{\lambda^3}\sum(U_\square+U_\square^\dagger)=-\frac{4\epsilon^4}{\lambda^3}
+\sum\cos\phi_\square$ (lines 1124--1131). The link Hilbert space is that of
+compact QED, on which $U=e^{i\phi}$ is unitary; the source realizes it with
+Schwinger bosons and takes the idealized limit.
+
+\section{Deviation}
+
+The formal statement treats one plaquette. The Hilbert space is
+$\ell^2(2^n)\otimes\mathbb C^\kappa$: the fermionic Fock space $\Lambda(\mathbb
+C^n)$ of $n$ modes, with its occupation basis orthonormal, tensored with a
+\emph{finite-dimensional} space $\mathbb C^\kappa$ of the gauge field on the four
+links. The link operators are $1\otimes W_x$ for unitary, pairwise commuting
+matrices $W_x$ on $\mathbb C^\kappa$, for instance the shift and clock operators
+of a $\mathbb Z_N$ gauge field. The modes of $\psi$ and $\chi$ are eight of the
+$n$ modes. With these data the canonical anticommutation relations, the
+adjointness of $c$ and $c^\dagger$, and the commutation of links and fermions are
+theorems, not hypotheses.
+
+On the sector of one fermion of each species, the low-energy space contains
+$|S_0\rangle\otimes v$, with $S_0$ the two rest vertices occupied and $v$ any
+state of the gauge field; when the $n$ modes are exactly the eight modes of
+$\psi$ and $\chi$, it equals $|S_0\rangle\otimes\mathbb C^\kappa$, and
+$U_\square+U_\square^\dagger$ acts there as $W_\square+W_\square^\dagger$,
+$W_\square=W_0W_1W_2W_3$. For $16|\epsilon|\le\lambda$ the low-energy
+eigenvalues of $H_C+H_{int}$ (shifted so that $\mathcal M_0$ has energy $0$)
+are, with multiplicities, those of
+$-\frac{4\epsilon^2}{\lambda}+\frac{4\epsilon^4}{\lambda^3}
+-\frac{2\epsilon^4}{\lambda^3}(W_\square+W_\square^\dagger)$ up to
+$131072\,\epsilon^6/\lambda^5$.
+
+The restriction is the finite dimension of $\mathbb C^\kappa$: the bounds use a
+finite-dimensional space (sorted eigenvalues, finite rank). The source's link
+space for $U(1)$ is infinite-dimensional, with unitary link operators only in the
+idealization $N_0\to\infty$. The other restrictions, one plaquette and no
+electric term, are recorded in \texttt{zcr16\_penalty\_second\_order.tex} and
+\texttt{zcr13\_loop\_electric\_term.tex}.
+
+\section{Elimination plan}
+
+The fourth-order identity $P V R V R V R V P$ on $\mathcal M_0$ is algebraic and
+holds on any Hilbert space: the plaquette term is $W_\square+W_\square^\dagger$
+on $|S_0\rangle\otimes\mathcal H_{\mathrm{link}}$ for every unitary
+commuting family. The spectral bounds on an infinite-dimensional link space
+need the Feshbach--Schur bounds for operators with a gap on a separable Hilbert
+space, or a decomposition of $\mathcal H_{\mathrm{link}}$ into the joint
+spectral subspaces of the commuting unitaries $W_x$, on each of which the
+finite-dimensional statement applies; for $U(1)$ in the group-element basis
+the $W_x$ are multiplication operators and the decomposition is a direct
+integral over the angles $\phi$.
+
+\end{document}
