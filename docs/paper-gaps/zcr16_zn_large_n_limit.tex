@@ -8,7 +8,7 @@
 
 \title{The Large-$N$ Limit of the $\mathbb{Z}_N$ Gauge Theory: Scaling and Scope}
 \author{}
-\date{2026-12-15}
+\date{2026-12-16}
 
 \begin{document}
 \maketitle
@@ -67,13 +67,14 @@ correspond to cQED's conjugate electric field and vector potential''
   $\operatorname{div}l\equiv q\pmod N$ and the $U(1)$ Gauss law
   $\operatorname{div}l=q$ select the same states of $W_M$, so the same holds
   on the gauge-invariant part of the window.
-\item \emph{The untruncated limit is formalized only as a confinement.}
+\item \emph{The untruncated limit is formalized as the convergence of the low
+  spectrum, the $U(1)$ side through min--max values.}
   The electric term $-\lambda\cos(\delta E)$ is bounded by $\lambda$ while
   $\frac{g^2}2E^2$ is not, so a comparison on the whole flux space requires a
   bound confining the low-energy states of $H_N$ to a window uniformly in $N$.
-  This bound is proved. Writing a flux modulo $N$ by its centred
-  representative $m$, $-N/2<m\le N/2$, one has $|\delta m|\le\pi$, and
-  $\cos x\le1-\frac{2}{\pi^2}x^2$ on $[-\pi,\pi]$ gives
+  Writing a flux modulo $N$ by its centred representative $m$, $-N/2<m\le N/2$,
+  one has $|\delta m|\le\pi$, and $\cos x\le1-\frac{2}{\pi^2}x^2$ on
+  $[-\pi,\pi]$ gives
   \begin{equation}
     \lambda\bigl(1-\cos(\delta m)\bigr)\ge\frac{2g^2}{\pi^2}m^2
     \qquad\text{for }\lambda=\frac{g^2}{\delta^2},
@@ -82,22 +83,49 @@ correspond to cQED's conjugate electric field and vector potential''
   a nonnegative electric term, at least $\frac{2g^2}{\pi^2}(M+1)^2$ off the
   window $W_M$ of centred representatives, plus a plaquette term of norm at
   most $|P|/g^2$. The tail bound then gives, for every vector $x$ with
-  $\operatorname{Re}\langle x,(H_N+\lambda|E|)x\rangle\le e\|x\|^2$, and for
-  every vector in the span of the eigenvectors of eigenvalue at most $e$,
+  $\operatorname{Re}\langle x,(H_N+\lambda|E|)x\rangle\le c\|x\|^2$,
   \begin{equation}
-    \|x-P_Mx\|\le\sqrt{\frac{e+|P|/g^2}{(2g^2/\pi^2)(M+1)^2}}\,\|x\|,
+    \|x-P_Mx\|\le\tau_M\|x\|,\qquad
+    \tau_M=\sqrt{\frac{c+|P|/g^2}{(2g^2/\pi^2)(M+1)^2}},
   \end{equation}
   with $P_M$ the projection onto the vectors supported on $W_M$: the weight
   outside the window is $O(1/M)$, uniformly in $N$.
 
-  What remains open is the convergence of the low spectrum of
-  $H_N+\lambda|E|$ to that of $H_{KS}$ on the whole flux space. It needs, on
-  top of the confinement, a variational comparison of two operators whose
-  difference is diagonal, small on the window and unbounded off it (on
-  centred representatives the difference is at most $\pi^2/4-1$ times the
-  electric term of $H_N$), and, on the $U(1)$ side, a statement on the
-  infinite-dimensional flux space, where the library has only compressions to
-  windows.
+  The Hamiltonian $H_{KS}$ acts on the finitely supported wave functions of the
+  integer fluxes. Its low spectrum is described by the min--max values
+  \begin{equation}
+    \mu_k(H_{KS})=\inf_{\dim F=k+1}\ \sup_{0\ne x\in F}
+      \frac{\operatorname{Re}\langle x,H_{KS}x\rangle}{\|x\|^2},
+  \end{equation}
+  the infimum over $(k+1)$-dimensional spaces $F$ of finitely supported wave
+  functions. On a finite basis this is the $k$-th smallest eigenvalue
+  (Courant--Fischer), so for the $\mathbb{Z}_N$ theory $\mu_k(H_N+\lambda|E|)$
+  is the $k$-th eigenvalue on $\ell^2(\mathbb{Z}_N^E)$. The formalization proves
+  \begin{equation}
+    \mu_k(H_N+\lambda|E|)\longrightarrow\mu_k(H_{KS})\qquad(N\to\infty)
+  \end{equation}
+  for every $k$, by comparing trial spaces in both directions. A trial space of
+  $H_{KS}$ lies in some window $|l_e|\le M$; reduction modulo $N$ carries it
+  isometrically into $\ell^2(\mathbb{Z}_N^E)$ for $2M+K<N$ and changes its
+  energies by at most $|E|g^2\delta^2M^4/24$, so
+  $\limsup_N\mu_k(H_N+\lambda|E|)\le\mu_k(H_{KS})$. Conversely, a trial space
+  of $H_N+\lambda|E|$ with energies at most $e\le c$ keeps its dimension under
+  $P_M$ once $\tau_M\le\frac12$, since then $\|x\|\le2\|P_Mx\|$; under $P_M$ the
+  electric term, nonnegative and diagonal, only decreases and the plaquette
+  term changes by at most $2(|P|/g^2)\tau_M\|x\|^2$, so the projected space has
+  energies at most $e+8(|e|+|P|/g^2)\tau_M$, and lifted to the integer window it
+  is a trial space of $H_{KS}$ up to $|E|g^2\delta^2M^4/24$. Taking $M$ large
+  first and then $N$ gives $\liminf_N\mu_k(H_N+\lambda|E|)\ge\mu_k(H_{KS})$. No
+  bound on the difference of the electric terms off the window, where it is
+  unbounded, is needed.
+
+  What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
+  of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
+  functions (which has compact resolvent) belongs to the analytic theory of
+  the untruncated Hamiltonian and is outside the library's scope. The
+  convergence of eigenvectors and of resolvents, and the convergence of the
+  spectra on the gauge-invariant sectors of the whole flux space (on windows
+  it is proved), are not formalized.
 \end{enumerate}
 
 \section{Formal status}
@@ -133,10 +161,21 @@ and
 (the confinement of the low-energy states of the untruncated $\mathbb{Z}_N$
 theory, uniformly in $N$).
 
-Elimination: a variational lemma comparing the low eigenvalues of two
-Hermitian operators whose difference is a nonnegative-definite diagonal
-operator dominated by a multiple of one of them, applied with the confinement
-above on the $\mathbb{Z}_N$ side and with the corresponding confinement of
-$H_{KS}$ to growing windows on the $U(1)$ side.
+\texttt{LGTLean/Examples/ZNLimitSpectrum.lean}:
+\texttt{LGT.Compression.minMaxValue} (the min--max values over finitely
+supported wave functions), \texttt{LGT.Compression.minMaxValue\_eq\_eigenvalues}
+(Courant--Fischer on a finite basis),
+\texttt{LGT.ZNLimit.exists\_mem\_minMaxBounds\_hamiltonianZN} and
+\texttt{LGT.ZNLimit.mem\_minMaxBounds\_hamiltonianKS} (the comparison of trial
+spaces), \texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN} and
+\texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_sub\_minMaxValue\_lt} (the
+convergence of the low spectrum on the whole flux space).
+
+Elimination: the scaling of item~1 is a permanent reading of the source. For
+item~3, the spectral statement is proved; what remains is the same comparison
+on the gauge-invariant sectors of the whole flux space (the confinement and
+both trial-space maps preserve the Gauss law once $2|E|M+|q_v|<N$), and, beyond
+the library's scope, the identification of $\mu_k(H_{KS})$ with the spectrum of
+the self-adjoint closure.
 
 \end{document}
