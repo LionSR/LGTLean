@@ -48,6 +48,7 @@ Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–708 and 774–850.
 * `LGT.MPOGauging.placeOp_localOp_mul` — `û^{[i]}_{g₁} û^{[i]}_{g₂} = û^{[i]}_{g₁g₂}`.
 * `LGT.MPOGauging.commute_placeOp_localOp` — `û^{[i]}_g` and `û^{[j]}_{g'}` commute for `i ≠ j`.
 * `LGT.MPOGauging.gaugeProj_mul_self` — `𝒫² = 𝒫`.
+* `LGT.MPOGauging.placeOp_localOp_mul_gaugeProj` — `û^{[i]}_g 𝒫 = 𝒫`.
 -/
 
 open scoped Matrix Kronecker
@@ -118,6 +119,21 @@ theorem isIdempotentElem_list_prod_ofFn {n : ℕ} (f : Fin n → M)
     refine Commute.list_prod_right _ _ fun x hx ↦ ?_
     obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
     exact hc _ _ (Fin.succ_ne_zero i).symm
+
+/-- An element that commutes with every factor of an ordered product but one, and is absorbed by
+that one, is absorbed by the product. -/
+theorem mul_list_prod_ofFn_of_mul_eq {n : ℕ} (f : Fin n → M) (x : M) (p : Fin n)
+    (hc : ∀ i, i ≠ p → Commute x (f i)) (hx : x * f p = f p) :
+    x * (List.ofFn f).prod = (List.ofFn f).prod := by
+  induction n with
+  | zero => exact p.elim0
+  | succ n ih =>
+    rw [List.ofFn_succ, List.prod_cons]
+    cases p using Fin.cases with
+    | zero => rw [← mul_assoc, hx]
+    | succ p =>
+      rw [← mul_assoc, (hc 0 (Fin.succ_ne_zero p).symm).eq, mul_assoc,
+        ih (fun i ↦ f i.succ) p (fun i hi ↦ hc _ fun h ↦ hi (Fin.succ_injective _ h)) hx]
 
 end OrderedProduct
 
@@ -325,6 +341,20 @@ theorem commute_placeOp_localProj (hL : 1 < L)
 noncomputable def gaugeProj (fd : F.FusionData) (L : ℕ) [NeZero L] :
     Matrix (Fin L → α × EdgeIndex F) (Fin L → α × EdgeIndex F) ℂ :=
   (List.ofFn fun i : Fin L ↦ placeOp L i (localProj fd)).prod
+
+/-- **The projector is invariant under the local operators** (arXiv:2209.07355, lines
+844–857): `û^{[i]}_g 𝒫 = 𝒫`, since `û^{[i]}_g` commutes with `𝒫^{[j]}` for `j ≠ i` and is
+absorbed by `𝒫^{[i]}`. -/
+theorem placeOp_localOp_mul_gaugeProj (hL : 1 < L) (hfus : IsExactFusion fd)
+    (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
+    {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
+    (i : Fin L) (g : G) :
+    placeOp L i (localOp fd g) * gaugeProj fd L = gaugeProj fd L := by
+  refine mul_list_prod_ofFn_of_mul_eq _ _ i (fun j hj ↦ ?_) ?_
+  · simp only [localProj, map_smul, map_sum]
+    exact (Commute.sum_right _ _ _ fun g' _ ↦
+      commute_placeOp_localOp hL hZ htriv (Ne.symm hj) g g').smul_right _
+  · rw [placeOp_mul hL, localOp_mul_localProj hfus htriv hinj]
 
 /-- **`𝒫` is a projector** (arXiv:2209.07355, lines 844–850): `𝒫² = 𝒫`, since the local
 projectors are idempotent and commute. -/
