@@ -907,6 +907,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
   and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
   `Examples/PEPS/RegularGroup.lean` uses `LGT.PEPS.rightRegular`
+- [x] gauging a normal subgroup of a finite group (arXiv:2209.07355, lines 397–407 and 1015–1083,
+  on-site case): `Û_g Û_h = Û_{gh}`, `Û_g 𝒢_N = 𝒢_N U_g`, and the residual `G/N` symmetry on
+  gauged states (`Realization/GroupElementNormalSubgroup.lean`,
+  `LGT.GroupElement.residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`)
+- [x] the gauged MPS of an on-site symmetric MPS on the ring, `𝒢ψ_A = ψ_{ÃB}`, in general and in
+  the source's form `Ã = A ⊗ 1` with `B' = |G|⁻¹ Σ V_g⁻¹V_h ⊗ |g⟩⟨h|` (arXiv:2209.07355,
+  `eq:gaugedmps`, lines 1085–1231), as the ring instance of `gaugingMap_peps`
+  (`States/GaugedMPS.lean`, `LGT.MPS.gaugingMap_mpv_of_intertwine`; scope restriction
+  `docs/paper-gaps/gk22_onsite_scope.tex`)
+- [ ] the MPO gauging of arXiv:2209.07355 (lines 450–988): an MPO group representation with
+  fusion tensors, the non-anomalous data `|v⟩`, `Z_g`, the local operators `û_g` and their group
+  law and commutation, then `𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢U_g = 𝒢` (estimated 1500 lines)
 - [ ] identify the `ℤ₂` gauged vacuum with `GroupElement.gaugingMap`; replace `permHom` and
   `leftReg` of `Examples/PEPS/RegularGroup.lean` by QICLean's `permOp`
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:

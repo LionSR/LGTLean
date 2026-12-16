@@ -117,8 +117,8 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted.
 13. **B: û group law and neighbour commutation under ω≡1 plus |v⟩, Z_g** (B:709–842). Pictorial proof.
 14. **B: 𝒢U_g=𝒢 and compatibility `compgau`** (B:883–1008, App. A). Proved pictorially, three-site case only.
-15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix.
-16. **B: on-site reduction and gauged-MPS tensor** (B:1085–1231). Proved pictorially.
+15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for on-site symmetries of a finite group (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`); the MPO case is open (`gk22_onsite_scope.tex`).
+16. **B: on-site reduction and gauged-MPS tensor** (B:1085–1231). Proved pictorially. Formalized on the ring for on-site symmetries (`LGT.MPS.gaugingMap_mpv`, `gaugingMap_mpv_of_intertwine`), with `V_g⁻¹V_h` in place of the action tensors and L-symbols.
 
 ## 7. Imprecisions and likely gaps
 - **Normalization of G†G** (A:116). [not in paper] With an orthonormal |g⟩ and normalized counting measure, G†G=|G|^{1−|V|}Π_triv on a connected graph. With delta-normalized |g⟩ the factor is |G|^{|E|−|V|+1}, exact only on trees. The same constant affects A:129–137 and "G†Gψ=ψ" (A:118). B concedes only "∝" (B:1011).

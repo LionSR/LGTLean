@@ -38,6 +38,10 @@ Notes:
   and composes the fermion removal with the matter removal of
   arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex, with
   on-site strings, remains open.
+- `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
+  relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
+  `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
+  finite group; the source states them for non-anomalous MPO symmetries.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

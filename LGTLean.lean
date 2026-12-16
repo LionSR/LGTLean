@@ -180,6 +180,7 @@ import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
+import LGTLean.Realization.GroupElementNormalSubgroup
 import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
@@ -286,10 +287,11 @@ import LGTLean.States.GaugeFieldSpace
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
+import LGTLean.States.GaugedMPS
 import LGTLean.States.GaugingGlobalSymmetry
+import LGTLean.States.GaussLaw
 import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
-import LGTLean.States.GaussLaw
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
