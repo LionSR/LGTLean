@@ -38,9 +38,9 @@ transformed fermionic Hamiltonian acts on the image of the injective map
 `b ↦ K((𝒰_B⁻¹ W₀ b) ⊗ ω)` as the Hamiltonian of the gauge field alone, with the sign factors
 inserted, acts on `b`.
 
-**Scope restriction (one mode per vertex):** the representation is constructed for one
-fermionic mode per vertex, the abelian case of the source; see
-`docs/paper-gaps/zc19_fermion_hardcore_representation.tex`.
+The model has one fermionic mode per vertex, the staggered `U(1)` case of arXiv:1905.00652, so
+the on-site strings of the representation are empty and `σ^±_x` are the operators of the
+two-state sites.
 
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 275–302 and 617–645; arXiv:1905.00652v2,
 lines 404–434 (staggered fermionic matter) and lines 383–400 (the hard-core case).
@@ -48,7 +48,6 @@ lines 404–434 (staggered fermionic matter) and lines 383–400 (the hard-core 
 ## Main definitions
 
 * `LGT.FluxMatter.etaRep` — the representation of the spins by the hard-core bosons `η`.
-* `LGT.FluxMatter.signOp` — the product of the operators `P` over a list of links.
 
 ## Main results
 
@@ -96,25 +95,6 @@ theorem number_eq_create_mul_annihilate : number ℂ = create ℂ * annihilate �
 
 variable (z : G)
 
-/-- **The sign operator of a list of links**: the product of the operators `P_ℓ`, the left
-translations by `z`, over the links of the list. For the list `xiLinks e` it is the sign factor
-`ξ_e` of `Urtrans`. Source: arXiv:1805.05347, `sgnfactors` (lines 244–255). -/
-def signOp (ls : List E) : Module.End ℂ (StateSpace ℂ F V E) :=
-  (ls.map fun ℓ ↦ (system χ u hc Λ s).linkEmb ℓ (((system χ u hc Λ s).link ℓ).left z)).prod
-
-omit [Fintype V] [Fintype E] in
-theorem commute_signOp_matterEmb (ls : List E) (v : V) (b : Module.End ℂ (Bool →₀ ℂ)) :
-    Commute (signOp χ u hc Λ s z ls) ((system χ u hc Λ s).matterEmb v b) :=
-  Commute.list_prod_left _ _ fun _ hx ↦ by
-    obtain ⟨ℓ, _, rfl⟩ := List.mem_map.1 hx
-    exact (system χ u hc Λ s).link_matter_commute ℓ v _ b
-
-theorem physEmb_signOp (O : LinkOrder Λ) (hz : z * z = 1) (ls : List E) :
-    physEmb _ V E (signOp χ u hc Λ s z ls) =
-      (ls.map (eliminationSetup χ u hc Λ s O hz).P).prod := by
-  rw [signOp, map_list_prod, List.map_map]
-  rfl
-
 variable {Λ} in
 omit [Fintype V] [Fintype E] in
 theorem commute_wilsonLoop_matterEmb {x : V} (p : Λ.Path x x) (v : V)
@@ -143,12 +123,12 @@ theorem globalConj_fermionicHamiltonian_mul_etaRep (O : LinkOrder Λ) (hcz : c z
         ((∑ e, (system χ u hc Λ s).linkEmb e (fluxOperator (f e)) +
           (∑ v, (system χ u hc Λ s).matterEmb v (m v • number ℂ) +
             (∑ p, (β p * O.pathCoeff (plaq p).2) •
-                (signOp χ u hc Λ s z ((plaq p).2.linkList.flatMap O.xiLinks) *
+                ((system χ u hc Λ s).signOp z ((plaq p).2.linkList.flatMap O.xiLinks) *
                   (system χ u hc Λ s).wilsonLoop (plaq p).2) +
-              (∑ e, (t e * -Complex.I) • (signOp χ u hc Λ s z (O.xiLinks e) *
+              (∑ e, (t e * -Complex.I) • ((system χ u hc Λ s).signOp z (O.xiLinks e) *
                   (system χ u hc Λ s).hopping
                     (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))) +
-                ∑ e, (t' e * Complex.I) • (signOp χ u hc Λ s z (O.xiLinks e) *
+                ∑ e, (t' e * Complex.I) • ((system χ u hc Λ s).signOp z (O.xiLinks e) *
                   (system χ u hc Λ s).hopping
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) * a) := by
   have hD : charRep c z = -1 := by
@@ -178,27 +158,27 @@ theorem globalConj_fermionicHamiltonian_mul_etaRep (O : LinkOrder Λ) (hcz : c z
   · refine Finset.sum_congr rfl fun v _ ↦ ?_
     rw [number_eq_create_mul_annihilate, map_mul]
     congr 1
-    exact (system χ u hc Λ s).physEmb_number_mul_etaRep hJW hCAR v a
+    exact (system χ u hc Λ s).physEmb_number_mul_etaRep hJW hCAR v () a
   congr 1
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
     congr 1
-    rw [Setup.pathXi, ← physEmb_signOp χ u hc Λ s z O hz, ← map_mul, mul_assoc]
+    rw [(system χ u hc Λ s).pathXi_eq_physEmb_signOp z _ hz, ← map_mul, mul_assoc]
     exact (system χ u hc Λ s).physEmb_mul_etaRep hJW hCAR (fun v B ↦
-      (commute_signOp_matterEmb χ u hc Λ s z _ v B).mul_left
+      ((system χ u hc Λ s).commute_signOp_matterEmb z _ v B).mul_left
         (commute_wilsonLoop_matterEmb χ u hc s _ v B)) a
   congr 1
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
     congr 1
-    rw [← physEmb_signOp χ u hc Λ s z O hz, mul_assoc,
+    rw [← (system χ u hc Λ s).physEmb_signOp z _ hz, mul_assoc,
       GaugeSystem.etaHopping_mul_etaRep, mul_assoc]
     exact (system χ u hc Λ s).physEmb_mul_etaRep hJW hCAR (fun v B ↦
-      commute_signOp_matterEmb χ u hc Λ s z _ v B) _
+      (system χ u hc Λ s).commute_signOp_matterEmb z _ v B) _
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
     congr 1
-    rw [← physEmb_signOp χ u hc Λ s z O hz, mul_assoc,
+    rw [← (system χ u hc Λ s).physEmb_signOp z _ hz, mul_assoc,
       GaugeSystem.etaHopping_mul_etaRep, mul_assoc]
     exact (system χ u hc Λ s).physEmb_mul_etaRep hJW hCAR (fun v B ↦
-      commute_signOp_matterEmb χ u hc Λ s z _ v B) _
+      (system χ u hc Λ s).commute_signOp_matterEmb z _ v B) _
 
 end General
 
@@ -218,16 +198,16 @@ operators `P_ℓ` over a list of links is the diagonal operator `Π_ℓ (-1)^{l_
 arXiv:1805.05347, `sgnfactors` (lines 244–255); arXiv:1905.00652v2, lines 432–434 ("functions
 of the electric field"). -/
 theorem signOp_eq_fluxDiag (hcz : c z = -1) (ls : List E) :
-    signOp (integerPairing c) 1 (integerPairing_one c) Λ s z ls =
+    (system (integerPairing c) 1 (integerPairing_one c) Λ s).signOp z ls =
       fluxDiag ℂ V fun l ↦ (ls.map fun ℓ ↦ (-1 : ℂ) ^ l ℓ).prod := by
   induction ls with
   | nil =>
     refine eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ ?_
-    simp [signOp]
+    simp [GaugeSystem.signOp]
   | cons x ls ih =>
     refine eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ ?_
-    rw [signOp, List.map_cons, List.prod_cons, ← signOp, Module.End.mul_apply, ih,
-      tensorDiag_tensorBasis, map_smul,
+    rw [GaugeSystem.signOp, List.map_cons, List.prod_cons, ← GaugeSystem.signOp,
+      Module.End.mul_apply, ih, tensorDiag_tensorBasis, map_smul,
       linkEmb_tensorBasis _ _ _ Λ s x _ m l (l x) ((-1 : ℂ) ^ l x) (by
         change diagEnd (fluxChar (integerPairing c) z⁻¹) _ = _
         rw [diagEnd_single, mul_one, fluxChar_integerPairing_inv c hcz]),
