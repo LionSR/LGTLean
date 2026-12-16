@@ -438,15 +438,20 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
 - [x] `Models/FluxMatter/SignedMatterRemoval.lean`: `U(1)` fermions, step B after step A (lines
   418–434), with sign factors functions of the fluxes
 - [x] the representation of the hard-core bosons `η = cψ` by spins (arXiv:1805.05347, lines
-  617–645), one mode per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
+  617–645), any number of modes per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
   `η ↔ σ⁻`, `η† ↔ σ⁺` and link operators fixed (`Reduction/FermionElimination/HardCoreIntertwiner`,
   `SpinRepresentation.lean`, `LGT.GaugeSystem.etaRep`)
 - [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 404–434): the
   transformed fermionic Hamiltonian acts on `b ↦ K((𝒰_B⁻¹W₀b) ⊗ ω)` as the Hamiltonian of the
   gauge field alone (`Models/FluxMatter/FermionSpinRepresentation.lean`,
   `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`)
-- [ ] `N` modes per vertex (on-site strings `Σ_{m+1}`):
-  `docs/paper-gaps/zc19_fermion_hardcore_representation.tex`
+- [x] `N` modes per vertex: local fermion families and the on-site Jordan–Wigner strings
+  `Σ_{m+1}` (`Reduction/FermionElimination/LocalFermion.lean`,
+  `LGT.FermionElimination.IsLocalFermion.isHardCore_jw`, `IsLocalFermion.intertwiner_mul_a`);
+  `η_{x,m}` acts as `Σ_{x,m+1}σ⁻_{x,m}` (`LGT.GaugeSystem.etaAnn_mul_etaRep_eq_str_mul_jwAnn`);
+  the transformed Hamiltonian acts on the image of `etaRep` as the spin Hamiltonian
+  (`LGT.GaugeSystem.globalConj_fermionicHamiltonian_mul_etaRep_eq`); `W̃`
+  (`LGT.FermionElimination.wTilde_mul_eta_of_string`)
 - [x] `Reduction/ScalarMatterRemoval.lean`: the unitary gauge for scalar matter (lines 264–292),
   `LGT.ScalarMatter.unitaryGauge_mul_hop_mul_inv`
 - [x] naive two-species fermions (1503.02312, lines 1937–1966): the charge `Q = N^C + N^D − 1`, the
@@ -1124,9 +1129,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `not_forall_le_eigenvalue`), and the centre of `S₃` is trivial, so the centre hypothesis
   cannot be dropped; line 1136 read for a general `r` is recorded as a false-source claim
   (`docs/paper-gaps/zcr16_flux_tube_minimality.tex`)
+- [x] the adjoint `SU(2)` screening (`Examples/SU2AdjointScreening.lean`): two static charges
+  of spin one at distance `k + 2`, bound by loops of flux `½` around two plaquettes, give a
+  gauge-invariant eigenvector of `H_E` with energy `3 g²` at every distance
+  (`LGT.SU2AdjointScreening.screenedState_rectangle`, `not_forall_le_eigenvalue`); the failing
+  hypothesis is the centre acting on the charge (`eq_one_of_matterEmb_charge`); static charges
+  moved to the matter layer (`Gauge/StaticCharge.lean`, `LGT.Matter.static`), the rectangle
+  plaquettes to `Gauge/Lattices/SquareRectangle.lean`, and the Wilson-line product lemma
+  `LGT.tensorFunctional_wilsonLine_mul_prod` to `Gauge/TensorFunctional.lean`
 - [ ] move `gaugeAverage`, `entryFunctional`, `tensorFunctional_gaugeAverage` of
-  `Examples/S3Screening.lean` to the representation-basis layer and `Matter.static` to the
-  matter layer once a second use appears; the adjoint `SU(2)` screening
+  `Examples/S3Screening.lean` to the representation-basis layer once a second use appears
 - [x] the Clebsch–Gordan coefficients of `SU(2)` copied from Tau Ceti (`LGTLean/TauCeti/`,
   commit `c1b405a`): Racah's formula, both orthogonality relations, the orthonormal coupled
   basis, the spin-½ special values, the symmetries, 3j and 6j symbols. The copy is deleted when

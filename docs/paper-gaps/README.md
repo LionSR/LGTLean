@@ -36,8 +36,9 @@ Notes:
   representation of `η = cψ` by spins after `c` is removed (arXiv:1805.05347,
   lines 617–645) is formalized through the intertwiner `K = Σ_S η†_S p σ⁻_S`,
   and composes the fermion removal with the matter removal of
-  arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex, with
-  on-site strings, remains open.
+  arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
+  formalized through local fermion families and the on-site Jordan–Wigner strings
+  (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
 - `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
   relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
   `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
@@ -105,7 +106,7 @@ Notes:
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional
   representation are screened by flux loops at a cost independent of distance
-  (formalized), as are adjoint `SU(2)` charges. The corrected statement assumes a
+  (formalized), as are adjoint `SU(2)` charges (formalized). The corrected statement assumes a
   central element acting nontrivially on the charge, and is proved for any group.
 - `zcr16_gauge_invariant_operators.tex` (scope restriction, open): the statement
   that gauge-invariant operators are Wilson loops and strings bounded by matter

@@ -30,6 +30,7 @@ import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
 import LGTLean.Examples.S3Screening
+import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
@@ -89,6 +90,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.SpanningTree
+import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
@@ -246,6 +248,7 @@ import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.HardCoreIntertwiner
 import LGTLean.Reduction.FermionElimination.LeftDownTerms
+import LGTLean.Reduction.FermionElimination.LocalFermion
 import LGTLean.Reduction.FermionElimination.MajoranaVacuum
 import LGTLean.Reduction.FermionElimination.Meson
 import LGTLean.Reduction.FermionElimination.OpenRectangleOrder
