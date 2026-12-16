@@ -46,35 +46,60 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
   and with the Haar measure of mass one (the note on
   \texttt{LGTLean/Realization/SU2PeterWeyl.lean}). The general compact group is
   not formalized.
-\item \emph{The family of irreducible representations.} The sum over ``the
-  irreducible representations $j$'' is formalized by a finite family of
-  unitary matrix representations $D_J$ such that the map
+\item \emph{The family of irreducible representations} (resolved). The sum
+  over ``the irreducible representations $j$'' is formalized by a finite family
+  of unitary matrix representations $D_J$ such that the map
   $a\mapsto(\sum_g a(g)D_J(g))_J$ from functions on $G$ to
-  $\prod_J M_{\dim J}(\mathbb C)$ is bijective. By Burnside's theorem and the
-  Artin--Wedderburn theorem this holds exactly when the $D_J$ are irreducible,
-  pairwise inequivalent and every irreducible representation is equivalent to
-  one of them, which is the source's reading; this equivalence is not
-  formalized. Surjectivity alone (irreducible and pairwise inequivalent) gives
-  the great orthogonality theorem and the orthonormality of the representation
-  states; injectivity gives $\sum_J(\dim J)^2=|G|$ and the completeness. A
-  family with these properties is constructed for every finite group from the
-  Artin--Wedderburn decomposition of $\mathbb C[G]$, made unitary by
-  conjugation with the square root of $\sum_g D(g)^\dagger D(g)$.
-\item \emph{Proposition~3.} The matrix elements of $U^j_{mm'}$ in the
-  representation basis are formalized in the form that the proof starts from,
-  before its first display: the sum over the group of a product of three
-  matrix coefficients, which needs no Clebsch--Gordan coefficients. The
-  evaluation \texttt{Uj} by the Clebsch--Gordan series is not formalized: as printed it carries no
-  multiplicity label and holds only when every $J\otimes j$ is
-  multiplicity-free.
+  $\prod_J M_{\dim J}(\mathbb C)$ is bijective. This is the source's reading:
+  for nonzero $D_J$ the map is bijective exactly when the representations $D_J$
+  on $\mathbb C^{\dim J}$ are irreducible, pairwise inequivalent, and every
+  irreducible representation of $G$ on a complex vector space of finite
+  dimension is equivalent to one of them. Surjectivity is
+  Burnside's theorem for the family: by Schur's lemma, matrices commuting with an
+  irreducible $D_J$ are scalars and intertwiners of inequivalent ones vanish, so
+  the matrix coefficients satisfy the orthogonality relations, which give the
+  preimage $a(g)=\sum_J\frac{\dim J}{|G|}\operatorname{tr}(X_JD_J(g^{-1}))$ of
+  $(X_J)_J$. Injectivity follows from $\sum_J(\dim J)^2\le|G|$ (surjectivity)
+  and $\sum_J(\dim J)^2\ge|G|$, since the Artin--Wedderburn representations of
+  $\mathbb C[G]$ are irreducible, pairwise inequivalent, of total dimension
+  count $|G|$, and each is equivalent to a different $D_J$; completeness may also
+  be given as $\sum_J(\dim J)^2=|G|$. Conversely, a bijective map makes every
+  nonzero $D_J$ irreducible, any two of them inequivalent, and every irreducible
+  representation equivalent to one of them, since otherwise its matrix
+  coefficients would lie in the kernel. The results of
+  \texttt{LGTLean/Realization/FiniteFourier.lean} therefore hold under the
+  source's hypotheses. Surjectivity alone gives the great orthogonality theorem
+  and the orthonormality of the representation states; injectivity gives
+  $\sum_J(\dim J)^2=|G|$ and the completeness. A family with these properties
+  is constructed for every finite group from the Artin--Wedderburn decomposition
+  of $\mathbb C[G]$, made unitary by conjugation with the square root of
+  $\sum_g D(g)^\dagger D(g)$.
+\item \emph{Proposition~3} (resolved, with a multiplicity label). The matrix
+  elements of $U^j_{mm'}$ in the representation basis are formalized first in
+  the form that the proof starts from, before its first display: the sum over
+  the group of a product of three matrix coefficients, which needs no
+  Clebsch--Gordan coefficients. The evaluation \texttt{Uj} as printed carries
+  no multiplicity label and holds only when $K$ occurs in $J\otimes j$ at most
+  once. It is formalized with the label: if the Clebsch--Gordan coefficients
+  $\langle KN\alpha|JMjm\rangle=C_\alpha(N,(M,m))$ form a basis of the
+  intertwiners $D^K(g)C=C(D^J(g)\otimes D^j(g))$, orthonormal in the
+  normalization
+  $\sum_{NMm}\overline{C_\alpha(N,(M,m))}C_\beta(N,(M,m))=\dim K\,\delta_{\alpha\beta}$
+  of isometric embeddings of $K$ into $J\otimes j$, then
+  \[
+    \langle KNN'|U^j_{mm'}|JMM'\rangle
+    =\sqrt{\frac{\dim J}{\dim K}}\sum_\alpha
+    \langle JMjm|KN\alpha\rangle\langle KN'\alpha|JM'jm'\rangle .
+  \]
+  The proof is the source's: the twirl
+  $X\mapsto\sum_gD^K(g)X(D^J\otimes D^j)(g^{-1})$ of a matrix unit is $|G|$
+  times the orthogonal projection onto the intertwiners, expanded in the basis
+  $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed.
 \end{enumerate}
 
 \section{Elimination}
 
-Prove that irreducible, pairwise inequivalent and complete families in the
-sense of Mathlib's representations have a bijective group-algebra map (by the
-Jacobson density theorem, available in Mathlib, and a dimension count); state
-the Clebsch--Gordan form of Proposition~3 with multiplicity labels, as an
-expansion over orthonormal bases of the intertwiners $J\otimes j\to K$.
+Items~2 and~3 are resolved. Item~1 remains: the general compact group, with
+$|G|$ and $\sum_g$ read as the Haar measure.
 
 \end{document}
