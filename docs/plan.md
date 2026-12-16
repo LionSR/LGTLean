@@ -1531,9 +1531,25 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   orthogonal and `⟨Ψ_{j,T}|Ψ_{j,T'}⟩ = Π_v ⟨T_v|T'_v⟩`, so orthonormal intertwiner bases give an
   orthonormal basis (`spinNetworkBasis`); `dim = Σ_j Π_v dim Inv_v(j)`
   (`finrank_physical_pureSystem_eq_sum_prod`)
-- [ ] gauge-invariant operators for compact nonabelian groups; the spin-network form of the
-  twirl span for operators; spin networks for compact groups (`SU(2)` in the representation
-  basis); existence of orthonormal intertwiner bases as input to `spinNetworkBasis`
+- [x] orthonormal intertwiner bases exist (Gram–Schmidt in `EuclideanSpace`,
+  `Net/OrthonormalCoordinateBasis.lean`, `Submodule.exists_basis_star_dotProduct_eq_ite`), so the
+  gauge-invariant subspace of a finite group has an orthonormal basis of spin-network states
+  (`Realization/GroupElementIntertwinerBasis.lean`, `LGT.GroupElement.intertwinerBasis`,
+  `exists_basis_invariants_spinNetwork`)
+- [x] the spin-network form of the twirl span for operators of a finite group
+  (`Realization/GroupElementOperatorSpinNetwork.lean`; `LGT.Lattice.sum` in
+  `Gauge/LatticeSum.lean`): an operator is a wave function of the ket and the reversed bra on
+  `Λ.sum Λ.reverse` (`operatorEquiv`); its blocks `⟨j,a|O|j',a'⟩` intertwine the sector actions,
+  `S_j(k) M = M S_{j'}(k)` (`mem_invariantOperators_iff_repBlock`), vertex by vertex
+  `vertexRep(j) ⊗ vertexRep(j')^∨` (`mem_invariantOperators_iff_vertexRep`); operator spin
+  networks `Σ (Π_v T_v) |j,a⟩⟨j',a'|` span (`invariantOperators_eq_span_operatorSpinNetwork`) and
+  give a Hilbert–Schmidt orthonormal basis
+  (`exists_basis_invariantOperators_operatorSpinNetwork`); `dim = Σ_{j,j'} Π_v dim Inv_v(j,j')`
+  (`finrank_invariantOperators`), the number of gauge orbits on pairs of configurations
+  (`sum_prod_finrank_intertwiners_eq_card_quotient`)
+- [ ] gauge-invariant operators for compact nonabelian groups; spin networks for compact groups
+  (`SU(2)` in the representation basis); move `Submodule.exists_basis_star_dotProduct_eq_ite`
+  to QICLean and `kronecker_dualHom_mulVec` to `Rep/PiKroneckerRepresentation.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to

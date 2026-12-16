@@ -77,6 +77,7 @@ import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
+import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
@@ -177,6 +178,7 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
+import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
@@ -196,9 +198,11 @@ import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
+import LGTLean.Realization.GroupElementIntertwinerBasis
 import LGTLean.Realization.GroupElementInvariantOperators
 import LGTLean.Realization.GroupElementLinkFourier
 import LGTLean.Realization.GroupElementLoopAutomorphism
+import LGTLean.Realization.GroupElementOperatorSpinNetwork
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.GroupElementNormalSubgroup
