@@ -144,8 +144,8 @@ Notes:
   window, and converge as `N → ∞`. The low-energy states of the untruncated
   theory lie in the window uniformly in `N`, and on the whole flux space the
   `k`-th eigenvalue converges to the `k`-th min–max value of `H_KS` over finitely
-  supported wave functions. Open: the gauge-invariant sectors of the whole flux
-  space; identifying the min–max values with the spectrum of the closure is out
+  supported wave functions. The same holds on the Gauss law sectors when the
+  `U(1)` sector has more than `k` states. Open: dropping that hypothesis; identifying the min–max values with the spectrum of the closure is out
   of scope.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and

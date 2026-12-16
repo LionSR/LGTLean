@@ -1509,8 +1509,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   finitely supported wave functions (`LGT.Compression.minMaxValue`, Courant–Fischer
   `minMaxValue_eq_eigenvalues`), for every `k`, by comparing trial spaces in both directions
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`, `eventually_abs_eigenvalues_sub_minMaxValue_lt`)
-- [ ] for the `ℤ_N` limit: the same convergence on the gauge-invariant sectors of the whole flux
-  space; the identification of `μ_k(H_KS)` with the spectrum of the closure stays out of scope
+- [x] for the `ℤ_N` limit, convergence of the low spectrum on the Gauss law sectors of the whole
+  flux space (1503.02312 lines 856–866 and 871–884, `Examples/ZNLimitGauss.lean`): min–max
+  values relative to a set of basis states (`LGT.Compression.minMaxValue T S k`, Courant–Fischer
+  on any finite set), the trial-space comparison for sets compatible with reduction modulo `N`
+  (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and the `k`-th eigenvalue of
+  `H_N + λ|E|` on `div l ≡ q (mod N)` tends to the `k`-th min–max value of `H_KS` on `div l = q`
+  when that sector has more than `k` states, in particular for every `k` when it is nonempty and
+  a plaquette has nonzero flow (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
+  `_gauss_of_mem`, `eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`)
+- [ ] for the `ℤ_N` limit on sectors: drop the hypothesis that the `U(1)` sector has more than `k`
+  states (for large `N` a `ℤ_N` sector has no more states than the `U(1)` one, by total
+  unimodularity of the incidence matrix); the identification of `μ_k(H_KS)` with the spectrum of
+  the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:

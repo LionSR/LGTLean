@@ -56,6 +56,7 @@ import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
+import LGTLean.Examples.ZNLimitGauss
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField
