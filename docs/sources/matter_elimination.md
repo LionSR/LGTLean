@@ -98,7 +98,7 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
   - A survives irrep/flux truncation, since `PU` is preserved, and holds for finite G with central z.
   - B's U(N) step needs torus charges; for a finite group G_m is defined only modulo the torus order.
   - B's scalar case needs an infinite charge ladder (B:251).
-  - B's auxiliary U(1) step uses |φ=0⟩ and δ(0)^{N_L−N_V} (B:801-809). That is not in a finitely supported flux space and fails algebraically as written. Confirmed non-algebraic; reported only.
+  - B's auxiliary U(1) step uses |φ=0⟩ and δ(0)^{N_L−N_V} (B:801-809). That is not in a finitely supported flux space and fails algebraically as written. Confirmed non-algebraic; its dual (`⟨{φ=0}|` on finitely supported flux wave functions) is algebraic and formalized (`Reduction/FermionElimination/AuxiliaryU1.lean`).
 
 ## 5. Candidate theorems
 
@@ -119,7 +119,7 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
 13. B: `Gmdef`, `Gm`, `UGab`. Proved; algebraic.
 14. B: U(N) transformed hopping and final H (B:652-677). Asserted ("eventually one obtains").
 15. B: SU(odd) G_N, G_μ. Derived; the transformation itself is asserted (B:745).
-16. B: SU(N)→U(N) isometry. Heuristic; not algebraic.
+16. B: SU(N)→U(N) isometry. Heuristic; not algebraic as printed. Formalized in dual form: `LGT.GaugeSystem.evalPhiZero_comp_fermionicHamiltonian`, `evalPhiZero_comp_gauge_inl`, `evalPhiZero_mem_physical`, `u1Extension_globalConj_fermionicHamiltonian`; the normalized isometry ψ ↦ Ψ is replaced by the evaluation at φ = 0 (Local fix, `zc19_auxiliary_u1_average.tex`). The isomorphism of physical spaces needs total charge zero and holds on forests; not yet formalized.
 17. B: 𝒲 in 1+1d, 𝒲E𝒲†=E−Σ_{y<x}Q(y) (B:185-190). Asserted. Formalized (`LGT.Schwinger.gaugeRemoval`); the direction is inverted and the range should be y≤x, see `zc19_gauge_removal_direction.tex`.
 
 ## 6. Imprecisions

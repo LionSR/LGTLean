@@ -464,8 +464,21 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
   single-hole laws (`Realization/StaggeredFermion.lean`); the identity `e^{iψ†qψ} = Λ(D(g))` is
   not formalized
-- [ ] `SU(N)` through an auxiliary `U(1)` (1905.00652, lines 752–833): the `δ(0)` normalization is
-  not algebraic; it needs a group-averaging reformulation
+- [x] an auxiliary gauge field of a group `A` in a one-dimensional representation
+  (`Gauge/AuxiliaryField.lean`): the enlarged link `U' = U ⊗ V`, the matter coupling
+  `Matter.AuxCharge`, the enlarged system and Kogut–Susskind Hamiltonian, `(1⊗ω)H' = H⊗ω` for
+  `ω` absorbing `V`, and gauge invariance under `G × A`; the auxiliary `U(1)` in the flux basis
+  with the functional `⟨{φ=0}|` on finitely supported states (`Realization/AuxiliaryU1.lean`)
+- [x] `SU(N)` through an auxiliary `U(1)` (1905.00652, lines 752–833) in the dual, `δ`-free form
+  (`Reduction/FermionElimination/AuxiliaryU1.lean`): the evaluation `ev` at `φ = 0` satisfies
+  `ev H_{U(N)} = H_{SU(N)} ev` (`LGT.GaugeSystem.evalPhiZero_comp_fermionicHamiltonian`),
+  `ev Θ'_{(g,1)} = Θ_g ev`, maps physical states to physical states
+  (`evalPhiZero_mem_physical`), and the enlarged system has the fermion elimination with
+  `z = (1,-1)` (`u1Extension_globalConj_fermionicHamiltonian`); local fix
+  `docs/paper-gaps/zc19_auxiliary_u1_average.tex`
+- [ ] for the auxiliary `U(1)`: the twirl as the weight-zero projection; `ev` onto the physical
+  states of total charge zero; its kernel on lattices with loops and injectivity on forests;
+  `z2Extension` as the instance `A = ℤˣ` of `auxExtension` (one definition)
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`

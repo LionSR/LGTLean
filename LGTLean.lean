@@ -58,6 +58,7 @@ import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Examples.ZNSquare
+import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.CycleDecomposition
@@ -178,6 +179,7 @@ import LGTLean.Net.TensorSites
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
+import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionFock
@@ -247,6 +249,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
+import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms
