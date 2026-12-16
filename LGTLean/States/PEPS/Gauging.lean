@@ -61,6 +61,7 @@ condition (`eq:intertwiner`, lines 152–154), the gauged tensors `B_v`, `B_e` a
 * `LGT.PEPS.copyProdTensor` — a copy of one label to all virtual legs, tensored with a tensor on
   the remaining alphabets.
 * `LGT.PEPS.rightRegular` — the right regular representation `R'(g)|h⟩ = |h g⁻¹⟩`.
+* `LGT.PEPS.leftRegular` — the left regular representation `L(g)|h⟩ = |g h⟩`.
 * `LGT.PEPS.linkCopy`, `LGT.PEPS.gaugedLink` — the link tensor `B_e`.
 * `LGT.PEPS.gaugedVertex` — the vertex tensor `B_v`.
 
@@ -156,6 +157,16 @@ theorem rightRegular_apply (g x y : G) : rightRegular G g x y = if x = y * g⁻�
 theorem rightRegular_apply' (g x y : G) : rightRegular G g x y = if y = x * g then 1 else 0 := by
   rw [rightRegular_apply]
   exact if_congr (eq_mul_inv_iff_mul_eq.trans eq_comm) rfl rfl
+
+variable (G) in
+/-- The left regular representation `L(g)|h⟩ = |g h⟩` of `G` on `ℂ[G]`, as permutation matrices.
+Source: arXiv:2410.18947, line 516 (`L_g`). -/
+abbrev leftRegular : G →* Matrix G G ℂ :=
+  PermutationRepresentation.permOp (MulAction.toPermHom G G)
+
+theorem leftRegular_apply (g x y : G) : leftRegular G g x y = if x = g * y then 1 else 0 := by
+  rw [PermutationRepresentation.permOp_apply_apply]
+  simp [eq_comm]
 
 omit [Fintype G] in
 /-- The link part `C(τ) = Σ_{x,y} [τ = y x⁻¹] |x)(y|` of the gauged link tensor: the row `x` is

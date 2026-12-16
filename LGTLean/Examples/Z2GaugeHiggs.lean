@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.GroupElementGauge
-import LGTLean.Rep.GaussProjector
+import LGTLean.Realization.GroupElementGauging
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Analysis.Complex.Basic
@@ -43,11 +42,15 @@ instance of the general theory: `LGT.Z2GaugeHiggs.system` is the gauge system
 (`LGT.GroupElement.higgsMatter`) and group-element links, transported to the functions on
 configurations along the coordinates in the product basis. The Gauss operator, `P_v` and
 `∏_v P_v` are its gauge transformation at `v` by `-1`, its local projector
-`LGT.GaugeSystem.gaussProjector` and its projector `LGT.GaugeSystem.gaugeProjector`.
+`LGT.GaugeSystem.gaussProjector` and its projector `LGT.GaugeSystem.gaugeProjector`, and the
+gauged state `∏_v P_v (φ ⊗ |1⟩^{⊗E})` of a matter state `φ` is the gauging map
+`LGT.GroupElement.gaugingMap` of `φ`, read in the same coordinates.
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2, lines 249–265
-(the `ℤ₂` gauge–Higgs example: `P_v`, the CNOT disentangler, the transformed Gauss law
-`P̃_v = (1 + σ^x_v)/2`, and `Ψ̃_{β_z, β_x} = ∏_e e^{β_x τ^x_e/4} e^{β_z τ^z_e/4} Ψ_TC ⊗ |+⟩^{⊗V}`).
+(the `ℤ₂` gauge–Higgs example: `P_v`, the gauging `|Ψ_{β_z, 0}⟩ = G |ψ_{β_z}⟩`, the CNOT
+disentangler, the transformed Gauss law `P̃_v = (1 + σ^x_v)/2`, and
+`Ψ̃_{β_z, β_x} = ∏_e e^{β_x τ^x_e/4} e^{β_z τ^z_e/4} Ψ_TC ⊗ |+⟩^{⊗V}`); the gauging map
+`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`, lines 111–113.
 
 ## Main definitions
 
@@ -57,6 +60,7 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
 * `LGT.Z2GaugeHiggs.gaugeAverage` — the average over all gauge transformations, `∏_v P_v`.
 * `LGT.Z2GaugeHiggs.cnot` — the CNOT circuit.
 * `LGT.Z2GaugeHiggs.toricCode` — the toric code state `Σ_s |∂s⟩`.
+* `LGT.Z2GaugeHiggs.matterBasis` — the product basis of the matter qubits.
 
 ## Main results
 
@@ -67,6 +71,11 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
   law becomes `σ^x_v = 1`.
 * `LGT.Z2GaugeHiggs.gaussLaw_iff` — the gauge-invariant states are `C (|+⟩^{⊗V} ⊗ φ)`.
 * `LGT.Z2GaugeHiggs.cnot_gaugeAverage_vacuum` — the gauged product state is the toric code.
+* `LGT.Z2GaugeHiggs.equivFun_gaugingMap`, `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap` — the
+  gauging map of `ℤ₂` with Higgs matter is the average over gauge transformations of
+  `φ ⊗ |1⟩^{⊗E}`.
+* `LGT.Z2GaugeHiggs.gaugeAverage_vacuum_eq_gaugingMap`, `LGT.Z2GaugeHiggs.cnot_gaugingMap_plus` —
+  the gauged product state is `G |+⟩^{⊗V}`, and `C G |+⟩^{⊗V}` is the toric code.
 * `LGT.Z2GaugeHiggs.cnot_filtered` — the filtered states of the source.
 * `LGT.Z2GaugeHiggs.toricCode_add_grad`,
   `LGT.Z2GaugeHiggs.sum_flow_mul_eq_zero_of_toricCode_ne_zero` — the star and loop operators
@@ -554,6 +563,98 @@ theorem cnot_gaugeAverage_vacuum (x : Config V E) :
   exact if_congr ((eq_add_iff _ _ _).trans (by rw [add_comm])) rfl rfl
 
 end ToricCode
+
+section Gauging
+
+/-! ### The gauging map
+
+The gauged states of the example are those of the gauging map `LGT.GroupElement.gaugingMap` of
+`ℤ₂` with Higgs matter, `G φ = P (φ ⊗ ⊗_e |1⟩_e)`, read in the coordinates of the product
+basis. -/
+
+open ManyBody
+
+variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+
+variable (V) in
+/-- The product basis of the matter qubits, indexed by the matter configurations. -/
+abbrev matterBasis :
+    Module.Basis (V → ZMod 2) ℂ (⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →₀ ℂ)) :=
+  basisVecBasis ℂ fun _ : V ↦ Multiplicative (ZMod 2)
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- The coordinates of `φ ⊗ ⊗_e |1⟩_e`: those of `φ` on the configurations with every link in
+`|1⟩`, and zero elsewhere. -/
+theorem stateBasis_equivFun_tmul_vacuum (φ : ⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →₀ ℂ))
+    (x : Config V E) :
+    (stateBasis V E).equivFun (φ ⊗ₜ basisVec ℂ (1 : E → Multiplicative (ZMod 2))) x =
+      if x.2 = 0 then (matterBasis V).equivFun φ x.1 else 0 := by
+  classical
+  obtain ⟨s, t⟩ := x
+  refine (Module.Basis.tensorProduct_repr_tmul_apply
+    (basisVecBasis ℂ fun _ : V ↦ Multiplicative (ZMod 2))
+    (basisVecBasis ℂ fun _ : E ↦ Multiplicative (ZMod 2)) φ _ s t).trans ?_
+  rw [← basisVecBasis_apply, Module.Basis.repr_self]
+  erw [Finsupp.single_apply]
+  by_cases ht : t = 0
+  · subst ht
+    exact (congrArg (· • _) (ite_eq_left rfl)).trans
+      ((one_smul ℂ _).trans (ite_eq_left rfl).symm)
+  · exact (congrArg (· • _) (ite_eq_right fun h ↦ ht h.symm)).trans
+      ((zero_smul ℂ _).trans (ite_eq_right ht).symm)
+
+/-- **The gauging map of the example**: the gauging map of `ℤ₂` with Higgs matter sends a matter
+state `φ` to the average over gauge transformations of `φ ⊗ |1⟩^{⊗E}`, in the coordinates of the
+product basis. Source: arXiv:1407.1025v2, lines 111–113 (`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`) and
+line 257 (`|Ψ_{β_z, 0}⟩ = G |ψ_{β_z}⟩`). -/
+theorem equivFun_gaugingMap (φ : ⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →₀ ℂ)) :
+    (stateBasis V E).equivFun
+        (GroupElement.gaugingMap (fun _ ↦ GroupElement.higgsMatter signRep ()) Λ φ) =
+      gaugeAverage Λ (fun x ↦ if x.2 = 0 then (matterBasis V).equivFun φ x.1 else 0) := by
+  have h : (fun x : Config V E ↦ if x.2 = 0 then (matterBasis V).equivFun φ x.1 else 0) =
+      (stateBasis V E).equivFun (φ ⊗ₜ basisVec ℂ (1 : E → Multiplicative (ZMod 2))) :=
+    funext fun x ↦ (stateBasis_equivFun_tmul_vacuum φ x).symm
+  rw [h, GroupElement.gaugingMap_apply, gaugeAverage, system, GaugeSystem.map_gaugeProjector,
+    AlgEquiv.coe_toAlgHom, LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    LinearEquiv.symm_apply_apply]
+
+/-- **The example's gauging of a matter state is the gauging map**: for a matter wave function
+`χ`, the average over gauge transformations of `χ ⊗ |1⟩^{⊗E}` is the gauging map of the matter
+state with coordinates `χ`. Source: arXiv:1407.1025v2, lines 111–113 and 257. -/
+theorem gaugeAverage_eq_gaugingMap (χ : (V → ZMod 2) → ℂ) :
+    gaugeAverage Λ (fun x ↦ if x.2 = 0 then χ x.1 else (0 : ℂ)) =
+      (stateBasis V E).equivFun (GroupElement.gaugingMap
+        (fun _ ↦ GroupElement.higgsMatter signRep ()) Λ ((matterBasis V).equivFun.symm χ)) := by
+  rw [equivFun_gaugingMap, LinearEquiv.apply_symm_apply]
+
+/-- **The gauged product state is the gauging map of `|+⟩^{⊗V}`**: `∏_v P_v (|+⟩^{⊗V} ⊗
+|1⟩^{⊗E}) = G |+⟩^{⊗V}`, with `|+⟩^{⊗V} = Σ_s |s⟩` unnormalized. Source: arXiv:1407.1025v2,
+lines 251–257 at `β_z = 0`. -/
+theorem gaugeAverage_vacuum_eq_gaugingMap :
+    gaugeAverage Λ (vacuum V E) =
+      (stateBasis V E).equivFun (GroupElement.gaugingMap
+        (fun _ ↦ GroupElement.higgsMatter signRep ()) Λ
+        (∑ s : V → Multiplicative (ZMod 2), basisVec ℂ s)) := by
+  have h : (∑ s : V → Multiplicative (ZMod 2), basisVec ℂ s) =
+      (matterBasis V).equivFun.symm 1 := by
+    rw [Module.Basis.equivFun_symm_apply]
+    exact Finset.sum_congr rfl fun s _ ↦ by
+      rw [← basisVecBasis_apply]
+      exact (one_smul ℂ _).symm
+  rw [h, ← gaugeAverage_eq_gaugingMap]
+  rfl
+
+/-- **The gauging map of `|+⟩^{⊗V}` is the toric code**: `C G |+⟩^{⊗V} = |+⟩^{⊗V} ⊗ Ψ_TC`, up to
+the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 257–261 at `β_z = β_x = 0`. -/
+theorem cnot_gaugingMap_plus (x : Config V E) :
+    cnot Λ ((stateBasis V E).equivFun (GroupElement.gaugingMap
+        (fun _ ↦ GroupElement.higgsMatter signRep ()) Λ
+        (∑ s : V → Multiplicative (ZMod 2), basisVec ℂ s))) x =
+      ((2 : ℂ) ^ Fintype.card V)⁻¹ * toricCode Λ x.2 := by
+  rw [← gaugeAverage_vacuum_eq_gaugingMap, cnot_gaugeAverage_vacuum]
+
+end Gauging
 
 section Filtered
 
