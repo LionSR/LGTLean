@@ -27,7 +27,7 @@ preserves inner products and has dense range. This file completes the identifica
   `g ↦ √(K + 1) D^{K/2}_{ab}(g)`, indexed by `Σ K, Fin (K + 1) × Fin (K + 1)`, form a Hilbert
   basis of `L²(SU(2))`: they are orthonormal by Schur orthogonality and their span is dense. The
   basis vector `⟨K, a, b⟩` is the image of the orthonormal state `|K/2, a, b⟩` of the link space
-  (`LGT.SU2Irreps.linkL2_linkState`), so `HilbertBasis.repr` identifies `L²(SU(2))` with
+  (`LGT.SU2Irreps.linkL2_linkBasis`), so `HilbertBasis.repr` identifies `L²(SU(2))` with
   `ℓ²(Σ K, Fin (K + 1) × Fin (K + 1))`, the completion of the link space.
 * **The left and right regular representations** `LGT.SU2Irreps.leftRegular`,
   `LGT.SU2Irreps.rightRegular` of `SU(2)` on `L²(SU(2))`, `(λ_h f)(g) = f(h⁻¹ g)` and
@@ -39,9 +39,9 @@ preserves inner products and has dense range. This file completes the identifica
   statements of `LGT.SU2Irreps.linkFunction_leftHom` and `LGT.SU2Irreps.linkFunction_rightHom`
   in `L²`.
 
-Everything except the intertwining statements and `LGT.SU2Irreps.linkState` mentions no gauge
-theory: the invariance of the Haar measure, the regular representations and the Peter–Weyl basis
-belong in Mathlib or QICLean and move to QICLean with `LGT.SU2Irreps`.
+Everything except the intertwining statements and `LGT.SU2Irreps.linkL2_linkBasis` mentions no
+gauge theory: the invariance of the Haar measure, the regular representations and the Peter–Weyl
+basis belong in Mathlib or QICLean and move to QICLean with `LGT.SU2Irreps`.
 
 ## Main definitions
 
@@ -49,13 +49,13 @@ belong in Mathlib or QICLean and move to QICLean with `LGT.SU2Irreps`.
 * `LGT.SU2Irreps.matrixCoeffL2` — the normalized matrix coefficient `√(K + 1) D^{K/2}_{ab}`.
 * `LGT.SU2Irreps.peterWeylBasis` — the Hilbert basis of the normalized matrix coefficients.
 * `LGT.SU2Irreps.leftRegular`, `LGT.SU2Irreps.rightRegular` — the regular representations.
-* `LGT.SU2Irreps.linkState` — the orthonormal state `|K/2, a, b⟩` of the link space.
 
 ## Main results
 
 * `LGT.SU2Irreps.eq_haarSU2` — uniqueness of the Haar probability measure.
 * `LGT.SU2Irreps.orthonormal_matrixCoeffL2`, `LGT.SU2Irreps.coe_peterWeylBasis`.
-* `LGT.SU2Irreps.linkL2_linkState` — the link state `|K/2, a, b⟩` goes to the basis vector.
+* `LGT.SU2Irreps.linkL2_linkBasis` — the orthonormal basis `|K/2, a, b⟩` of the link space
+  (`LGT.SU2Irreps.linkBasis`) goes to the Peter–Weyl basis.
 * `LGT.SU2Irreps.linkL2_leftHom`, `LGT.SU2Irreps.linkL2_rightHom` — intertwining.
 
 ## References
@@ -364,20 +364,15 @@ def peterWeylBasis : HilbertBasis (Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) ℂ L
 theorem coe_peterWeylBasis : ⇑peterWeylBasis = matrixCoeffL2 :=
   HilbertBasis.coe_mkOfOrthogonalEqBot _ _
 
-/-- **The representation state** `|K/2, a, b⟩` of the link space: the block of spin `K / 2`
-with the single coefficient `⟨K/2, a, b | Ψ⟩ = 1` in the orthonormal coordinates
-`LGT.SU2Irreps.toOrthonormal` (the monomial basis rescaled by `monoNorm`), the state `|j m n⟩`
-of arXiv:1409.3085v2, lines 92–98. -/
-def linkState (K : ℕ) (a b : Fin (K + 1)) : RepBasis.Space fun k : ℕ ↦ Fin (k + 1) :=
-  DFinsupp.single K (Matrix.single a b ((monoNorm K a / monoNorm K b : ℝ) : ℂ))
-
 /-- **The representation state `|j a b⟩` goes to the Peter–Weyl basis vector**
-`√(2j + 1) D^j_{ab}`: the non-Abelian Fourier transform `⟨g | j a b⟩ = √(2j + 1) D^j_{ab}(g)`
-of arXiv:1409.3085v2, equation `Fourier` (lines 92–98), and arXiv:1511.08426, equation `FTrans`
-(lines 188–193). -/
-theorem linkL2_linkState (K : ℕ) (a b : Fin (K + 1)) :
-    linkL2 haarSU2 (linkState K a b) = peterWeylBasis ⟨K, a, b⟩ := by
-  rw [coe_peterWeylBasis, linkL2_apply, matrixCoeffL2, linkState, linkFunction_single]
+`√(2j + 1) D^j_{ab}`: the vector `⟨K, a, b⟩` of the orthonormal basis `LGT.SU2Irreps.linkBasis`
+of the link space, the state `|K/2, a, b⟩` of arXiv:1409.3085v2, lines 92–98, has the Fourier
+transform `⟨g | j a b⟩ = √(2j + 1) D^j_{ab}(g)` of arXiv:1409.3085v2, equation `Fourier`
+(lines 92–98), and arXiv:1511.08426, equation `FTrans` (lines 188–193). -/
+theorem linkL2_linkBasis (k : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
+    linkL2 haarSU2 (linkBasis k) = peterWeylBasis k := by
+  obtain ⟨K, a, b⟩ := k
+  rw [coe_peterWeylBasis, linkL2_apply, matrixCoeffL2, linkBasis_apply, linkFunction_single]
   congr 1
   ext g
   have ha : ((monoNorm K a : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos K a).ne'

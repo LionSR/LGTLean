@@ -129,7 +129,12 @@ $\Psi_J$ of the link space has the coefficients
 $\langle JMM'|\Psi\rangle=(S_J^{-1}\Psi_JS_J)_{MM'}$, $S_J=\operatorname{diag}
 \sqrt{(J-a)!\,a!}$ (\texttt{toOrthonormal}); the inner product of the link
 space is the Hilbert--Schmidt inner product of these coefficient matrices
-(\texttt{blockInner\_eq\_trace\_toOrthonormal}).
+(\texttt{blockInner\_eq\_trace\_toOrthonormal}). Equivalently, the states
+$|Jab\rangle=\bigl(\sqrt{(J-a)!\,a!}/\sqrt{(J-b)!\,b!}\bigr)E_{ab}$, the
+rescaled monomial matrix units, whose coefficient matrices are the matrix
+units, form a basis of the link space (\texttt{linkBasis}),
+and the inner product of the link space is the one in which this basis is
+orthonormal (\texttt{linkInnerHom\_eq\_basisInner}).
 
 \paragraph{Statements.} Here $J,K$ are spins, realized in the degrees $2J$
 and $2K$, and $\dim J=2J+1$. For all $J,K$,
