@@ -135,7 +135,8 @@ Notes:
   `D₄` (formalized counterexample to the statement read for nonabelian groups),
   nor do those of all representations for the holomorph of `ℤ_8`, which has a
   class-preserving outer automorphism (formalized). Open: compact nonabelian
-  groups and the spin-network form.
+  groups and the spin-network form of the operators (the spin-network basis of
+  the states is formalized for finite groups).
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant

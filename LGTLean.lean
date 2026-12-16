@@ -193,10 +193,12 @@ import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
 import LGTLean.Realization.GroupElementInvariantOperators
+import LGTLean.Realization.GroupElementLinkFourier
 import LGTLean.Realization.GroupElementLoopAutomorphism
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.GroupElementNormalSubgroup
+import LGTLean.Realization.GroupElementSpinNetwork
 import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
@@ -300,6 +302,7 @@ import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
 import LGTLean.Rep.MatrixRepresentation
+import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary

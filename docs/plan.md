@@ -1489,8 +1489,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `exists_commute_gauge_diagonal_notMem_adjoin_wilsonLoop`); for the holomorph of `ℤ_8` (order
   32) with `(a,s,t) ↦ (a+4t,s,t)`, on one vertex with two loops
   (`Examples/ClassPreservingWilsonLoops.lean`, `LGT.Hol8.twoLoop_commute_gauge_diagonal_notMem_adjoin`)
+- [x] the Fourier transform on every link of the pure theory of a finite group and the gauge
+  action in the representation basis (1409.3085 lines 93–101, 356–370;
+  `Realization/GroupElementLinkFourier.lean`): the states `|j, a⟩ = ⊗_e |j_e m_e n_e⟩` are an
+  orthonormal basis (`LGT.GroupElement.linkFourierEquiv`), and `Θ_k` preserves the labelling,
+  acting by `D^∨(k_{s(e)}) ⊗ D(k_{t(e)})` on each link (`gaugeRep_linkFourier`); the physical
+  subspace of `pureSystem` is the invariant wave functions (`map_waveFunction_physical`)
+- [x] spin-network states of a finite group (`Realization/GroupElementSpinNetwork.lean`;
+  invariants of Kronecker products for a product group in `Rep/PiKroneckerRepresentation.lean`,
+  to QICLean): spin networks are gauge invariant (`spinNetwork_mem_invariants`) and span the
+  gauge-invariant subspace (`invariants_gaugeRep_eq_span_spinNetwork`); different labellings are
+  orthogonal and `⟨Ψ_{j,T}|Ψ_{j,T'}⟩ = Π_v ⟨T_v|T'_v⟩`, so orthonormal intertwiner bases give an
+  orthonormal basis (`spinNetworkBasis`); `dim = Σ_j Π_v dim Inv_v(j)`
+  (`finrank_physical_pureSystem_eq_sum_prod`)
 - [ ] gauge-invariant operators for compact nonabelian groups; the spin-network form of the
-  twirl span
+  twirl span for operators; spin networks for compact groups (`SU(2)` in the representation
+  basis); existence of orthonormal intertwiner bases as input to `spinNetworkBasis`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to

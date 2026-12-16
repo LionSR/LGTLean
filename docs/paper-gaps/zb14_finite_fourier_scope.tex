@@ -97,6 +97,13 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
   $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed.
 \end{enumerate}
 
+The extension of \texttt{Fourier} to all links, the gauge action in the
+representation basis, and the spin-network basis of the gauge-invariant subspace
+(not displayed in the source; cf.\ arXiv:1407.1025 line 171 and Baez,
+gr-qc/9411007) are formalized for finite groups only
+(\texttt{GroupElementLinkFourier.lean}, \texttt{GroupElementSpinNetwork.lean}); for
+a compact group the sum over labellings is infinite.
+
 \section{Elimination}
 
 Items~2 and~3 are resolved. Item~1 remains: the general compact group, with
