@@ -309,6 +309,91 @@ theorem tensorFunctional_wilsonLine (g : ∀ v, Module.Dual 𝕜 (MM v)) (m : �
     simp only [Function.update_self, LinearMap.coe_comp, Function.comp_apply, Matrix.of_apply]
     ring
 
+/-! ### Wilson lines on disjoint paths -/
+
+/-- The span of the product states with the matter factors `m` that agree with `l` on every link
+outside `s`: the states reached from the product state `m, l` by operators of the links of `s`. -/
+def tprodSpanOn (m : ∀ v, MM v) (l : ∀ e, ML e) (s : Finset E) :
+    Submodule 𝕜 ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] e, ML e)) :=
+  Submodule.span 𝕜 {z | ∃ l' : ∀ e, ML e, (∀ e ∉ s, l' e = l e) ∧
+    z = PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l'}
+
+omit [Fintype V] [Fintype E] in
+/-- An operator of a link of `s` preserves the span of the product states agreeing with `l`
+outside `s`. -/
+theorem linkEmb_mem_tprodSpanOn (m : ∀ v, MM v) (l : ∀ e, ML e) {s : Finset E} {e : E}
+    (he : e ∈ s) (K : Module.End 𝕜 (ML e)) {z : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] e, ML e)}
+    (hz : z ∈ tprodSpanOn m l s) :
+    (GaugeSystem.tensor Λ link matter).linkEmb e K z ∈ tprodSpanOn m l s := by
+  have hle : tprodSpanOn m l s ≤ (tprodSpanOn m l s).comap
+      ((GaugeSystem.tensor Λ link matter).linkEmb e K : Module.End 𝕜 _) := by
+    refine Submodule.span_le.mpr fun z hz ↦ ?_
+    obtain ⟨l', hl', rfl⟩ := hz
+    refine Submodule.subset_span ⟨Function.update l' e (K (l' e)), fun e' he' ↦ ?_, ?_⟩
+    · have hne : e' ≠ e := by rintro rfl; exact he' he
+      rw [Function.update_of_ne hne, hl' e' he']
+    · exact GaugeSystem.tensor_linkEmb_tprod Λ link matter e K m l'
+  exact hle hz
+
+omit [Fintype V] [Fintype E] in
+/-- **A Wilson line moves a product state only on its links**: `W(p)_{ij}` applied to the product
+state `m, l` lies in the span of the product states agreeing with `l` outside any set `s`
+containing the links of `p`. -/
+theorem wilsonLine_mem_tprodSpanOn (m : ∀ v, MM v) (l : ∀ e, ML e) :
+    ∀ {x y : V} (p : Λ.Path x y) (s : Finset E), p.links ⊆ s → ∀ i j : n,
+      (GaugeSystem.tensor Λ link matter).wilsonLine p i j
+        (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) ∈ tprodSpanOn m l s
+  | _, _, .nil _, s, _, i, j => by
+    rw [wilsonLine_nil, Matrix.one_apply]
+    split_ifs
+    · exact Submodule.subset_span ⟨l, fun _ _ ↦ rfl, rfl⟩
+    · exact Submodule.zero_mem _
+  | _, _, .forward e p, s, hs, i, j => by
+    have he : e ∈ s := hs (Finset.mem_insert_self _ _)
+    have hp : p.links ⊆ s := (Finset.subset_insert _ _).trans hs
+    rw [wilsonLine_forward, Matrix.mul_apply, LinearMap.sum_apply]
+    exact Submodule.sum_mem _ fun k _ ↦
+      linkEmb_mem_tprodSpanOn Λ link matter m l he _ (wilsonLine_mem_tprodSpanOn m l p s hp k j)
+  | _, _, .backward e p, s, hs, i, j => by
+    have he : e ∈ s := hs (Finset.mem_insert_self _ _)
+    have hp : p.links ⊆ s := (Finset.subset_insert _ _).trans hs
+    rw [wilsonLine_backward, Matrix.mul_apply, LinearMap.sum_apply]
+    exact Submodule.sum_mem _ fun k _ ↦
+      linkEmb_mem_tprodSpanOn Λ link matter m l he _ (wilsonLine_mem_tprodSpanOn m l p s hp k j)
+
+/-- **A Wilson line on a state moved only off its path.** Let `p` follow no link twice and avoid
+the set `s`. On a state `z` agreeing with the product state `m, l` outside `s`, the product
+functional of `W(p)_{ij} z`, times the values `f_e(l_e)` on the links of `p`, is the transport
+`T_{ij}` of `tensorFunctional_wilsonLine` times the product functional of `z`. With
+`z = W(q)_{ab} |m, l⟩` for a path `q` disjoint from `p` this evaluates the product of two Wilson
+lines on a product state. -/
+theorem tensorFunctional_wilsonLine_mul_prod (g : ∀ v, Module.Dual 𝕜 (MM v)) (m : ∀ v, MM v)
+    (l : ∀ e, ML e) {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length) {s : Finset E}
+    (hps : Disjoint p.links s) (f : ∀ e, Module.Dual 𝕜 (ML e)) (i j : n)
+    {z : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] e, ML e)} (hz : z ∈ tprodSpanOn m l s) :
+    tensorFunctional g f ((GaugeSystem.tensor Λ link matter).wilsonLine p i j z) *
+        ∏ e ∈ p.links, f e (l e) =
+      p.transport (fun e ↦ Matrix.of fun a b ↦ f e ((link e).U a b (l e)))
+          (fun e ↦ Matrix.of fun a b ↦ f e ((link e).Urev a b (l e))) i j *
+        tensorFunctional g f z := by
+  induction hz using Submodule.span_induction with
+  | mem z hz =>
+    obtain ⟨l', hl', rfl⟩ := hz
+    have hl : ∀ e ∈ p.links, l' e = l e := fun e he ↦
+      hl' e (Finset.disjoint_left.mp hps he)
+    rw [tensorFunctional_wilsonLine Λ link matter g m l' p hp f i j, tensorFunctional_tprod,
+      Lattice.Path.transport_congr p
+        (N := fun e ↦ Matrix.of fun a b ↦ f e ((link e).U a b (l e)))
+        (N' := fun e ↦ Matrix.of fun a b ↦ f e ((link e).Urev a b (l e))) fun e he ↦ by
+          simp only [hl e he, and_self],
+      ← Finset.prod_compl_mul_prod p.links fun e ↦ f e (l' e),
+      Finset.prod_congr rfl fun e he ↦ congrArg (f e) (hl e he)]
+    ring
+  | zero => simp
+  | add z z' _ _ hz hz' => rw [map_add, map_add, map_add, add_mul, hz, hz', mul_add]
+  | smul c z _ hz => rw [map_smul, map_smul, map_smul, smul_eq_mul, smul_eq_mul, mul_assoc, hz,
+      mul_left_comm]
+
 end GaugeSystem
 
 end LGT

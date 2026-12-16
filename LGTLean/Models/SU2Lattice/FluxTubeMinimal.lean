@@ -60,8 +60,9 @@ two-dimensional representation `r` of the symmetric group `S₃`, which is self-
 element, not the nontriviality of the charge alone.
 
 **Corrected (false-source, flux-tube minimality):** line 1136 of the source, read for a general
-representation `r`, is refuted by the `S₃` counterexample; the permanent corrected statement
-assumes a central element acting nontrivially on the charge. See
+representation `r`, is refuted by the `S₃` counterexample and by adjoint charges of `SU(2)`
+(`LGTLean/Examples/SU2AdjointScreening.lean`); the permanent corrected statement assumes a central
+element acting nontrivially on the charge. See
 `docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
