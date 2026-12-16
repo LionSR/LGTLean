@@ -1215,6 +1215,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   equivalences and `linkL2` intertwines them with the left and right translations of the link
   (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
   arXiv:1511.08426 `FTrans`)
+- [x] `Realization/RepresentationBasisGenerators.lean`: left and right generators on the
+  representation-basis link for any block generators: commutation relations, the Casimir
+  `Σ L_a² = Σ R_a² = Σ_J c_J Π_J`, and `[L, U] = −τU`, `[R, U] = Uτ` from the infinitesimal
+  covariance of a coupling, kept by every truncation (`IsGenCovariant.restrict`); `electric`
+  and `blockProj` moved here from `Models/SU2Lattice/RepresentationBasis.lean`
+- [x] `Realization/SU2Generators.lean`: `Lgen`, `Rgen` of 1409.3085 (lines 535–553) on the `SU(2)`
+  link for every cutoff `N = 2J_max ∈ ℕ∞`: the `su(2)` algebra, `L² = R² = Σ_{j≤J_max} j(j+1)Π_j`
+  (line 416), and the `generators` relations with `U`, which hold exactly for every truncation,
+  as asserted at lines 569–573 (`LGT.SU2Irreps.leftGen_mul_sub`, `sum_leftGen_mul_self`,
+  `leftGen_comm_U_restrict`); the derivative of `rep k (1 + sA)` is not formalized
 - [x] the Fourier transform of a finite group (arXiv:1409.3085v2 `Fourier`, lines 93–101;
   `Realization/FiniteFourier.lean`): the great orthogonality theorem, `Σ_J (dim J)² = |G|`, the
   unitary Fourier matrix and the linear equivalence of the representation-basis and
