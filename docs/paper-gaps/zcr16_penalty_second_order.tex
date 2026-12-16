@@ -264,6 +264,16 @@ coefficient; the coefficient and the constant are those of this model. The
 ancillas of the source are fermions of two species on the special vertices of
 a whole lattice (the caption of \texttt{loopfig}, lines 2403--2412, deferring
 the arrangement to [AngMom], Phys.\ Rev.\ A 88, 023617 (2013)).
+[AngMom] (arXiv:1303.5040v3, \texttt{Gauge.tex}, lines 1031--1139) has two
+species $\psi$, $\chi$ with the same hopping
+$\epsilon(\psi^\dagger_{\mathbf n}U_{\mathbf n,k}\psi_{\mathbf n+\hat k}+\mathrm{h.c.})$
+on unitary links and the constraint
+$H_C=-\lambda\sum_{\mathbf n}(F_\psi n_\psi+F_\chi n_\chi)$, $\psi$ preferring
+the vertices with both coordinates even and $\chi$ those with both odd, so
+that each plaquette has one rest vertex of each species at opposite corners;
+each orientation of each plaquette is obtained once from $\psi$ and once from
+$\chi$, giving $H_B=-(2\epsilon^4/\lambda^3)\sum(U_\square+U_\square^\dagger)$
+(lines 1124--1131).
 
 Several plaquettes are treated with one ancilla on each plaquette $i\in\iota$
 of a finite family, hopping only around its own plaquette, the projections and
@@ -380,6 +390,37 @@ gives the common eigenvectors. \texttt{LGT.Feshbach.exists\_resolvent},
 \texttt{LGT.Feshbach.starProjection\_apply\_resolvent} construct and compute
 the reduced resolvent of a symmetric $H_0$ with a gap.
 
+The two fermion species of [AngMom] on one plaquette are
+\texttt{LGT.LoopMethodFermion.FermionPlaquette}: modes $c_{(s,x)}$ of species
+$s$ at the vertices $x\in\mathbb Z_4$ with the canonical anticommutation
+relations on a Hilbert space, unitary commuting link operators commuting with
+the modes, and a rest vertex for each species. On the sector of one fermion of
+each species (\texttt{FermionPlaquette.sector}) the occupations and the hops
+$S_s=\sum_xU_{x,x+1}c^\dagger_{(s,x+1)}c_{(s,x)}$ satisfy the hypotheses of
+one ancilla per species (\texttt{FermionPlaquette.plaq},
+\texttt{FermionPlaquette.toLattice}), by
+\texttt{LGT.CARFamily.c\_cdag\_c\_apply\_of\_count}
+(\texttt{Reduction/FermionOneParticle.lean}): on that sector
+$c_zc^\dagger_yc_xu=\delta_{zy}c_xu$. The hops are even bilinears, so the
+hops of different species commute and the loop
+$c^\dagger_rc_{r+3}c^\dagger_{r+3}c_{r+2}c^\dagger_{r+2}c_{r+1}c^\dagger_{r+1}c_r$
+acts as $n_r$: the fermionic ordering contributes no sign, and $S_s^4$ is the
+loop of link operators for each species
+(\texttt{FermionPlaquette.hop\_pow\_four\_apply},
+\texttt{FermionPlaquette.plaquetteOp\_apply}).
+\texttt{FermionPlaquette.fourthOrderOn\_eq} gives
+$H_{\mathrm{eff}}=-2\sum_s\varepsilon_s^2/\Delta+2\sum_s\varepsilon_s^4/\Delta^3
+-(\sum_s\varepsilon_s^4/\Delta^3)(U_\square+U_\square^\dagger)$, and
+\texttt{FermionPlaquette.fourthOrderOn\_eq\_two} for $\psi$, $\chi$ with
+one coupling the coefficient $-2\varepsilon^4/\Delta^3$ of [AngMom], with the
+same sign. \texttt{FermionPlaquette.abs\_eigenvalues\_sub\_loop\_le} gives
+both directions with multiplicities, to
+$2048(\sum_s|\varepsilon_s|)^6/\Delta^5$ ($131072\varepsilon^6/\Delta^5$ for
+two species). The penalty $\Delta\sum_s(1-n_{(s,\mathrm{rest}\,s)})$ is the
+constraint $H_C$ of [AngMom] on one plaquette shifted by the constant
+$\lambda$ per species; the electric term $H_E$ of [AngMom]'s $H_1$, with its
+third-order and renormalization terms, is not included.
+
 \texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
 \texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
 Feshbach--Schur bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
@@ -479,11 +520,14 @@ For the loop method, the converse with multiplicities and the error
 $O(v^6/\Delta^5)$ are proved, and on several plaquettes with commuting
 ancillas the bounds uniform in the size of the lattice are proved with
 multiplicities, the low-energy sector being the joint window space $L$ of the
-plaquette Hamiltonians. Open: the two fermion species of [AngMom] on the
-special vertices need their own model, of which the commuting ancillas are the
-reduction once the hops are written as even fermion bilinears; ancillas whose
-hops do not commute (sharing vertices or links with noncommuting link
-operators) would need a linked-cluster bound with local norm estimates of the
-hops in place of the decomposition $H=\sum_ih_i$.
+plaquette Hamiltonians. The two fermion species of [AngMom] on one plaquette
+are reduced to the commuting ancillas, with the source's coefficient and sign.
+Open: the fermions of one species on a whole lattice, where neighbouring
+fermions of the same species share the vertices they hop to (their hops do not
+commute, and Pauli blocking enters at fourth order), and ancillas whose hops do
+not commute for other reasons (noncommuting link operators on a shared link),
+need a linked-cluster bound with local norm estimates of the hops in place of
+the decomposition $H=\sum_ih_i$; the electric term $H_E$ of [AngMom] is not
+included.
 
 \end{document}
