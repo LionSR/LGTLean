@@ -49,10 +49,14 @@ injectivity is the completeness of the family. Such a family exists for every fi
 `IrrepLabel.wedderburnEquiv` of QICLean and made unitary by conjugation with the square root of
 `Σ_g D(g)† D(g)`.
 
-**Scope restriction (finite groups, Proposition 3 before the Clebsch–Gordan series):** the
-source states `Fourier` for any finite or compact Lie group; this file treats finite groups, and
-stops Proposition 3 before the Clebsch–Gordan series (`Uj`, lines 480–482). Recorded in
-`docs/paper-gaps/zb14_finite_fourier_scope.tex`.
+**Scope restriction (finite groups):** the source states `Fourier` for any finite or compact Lie
+group; this file treats finite groups. **Local fix (multiplicity labels):** the evaluation `Uj`
+of Proposition 3 (lines 480–482) is printed without a multiplicity label and holds as printed
+only when `K` occurs in `J ⊗ j` at most once; it is formalized with the sum over an orthonormal
+basis of the intertwiners of `J ⊗ j` with `K`
+(`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed in the
+multiplicity-free case (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_mul`). Both are
+recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`.
 
 The great orthogonality theorem, Burnside's theorem for a family, and the unitarization mention
 no gauge theory and belong in QICLean next to `IrrepLabel`; they are stated here until the
@@ -94,12 +98,15 @@ Fourier transform of a finite group moves there together with the Peter–Weyl m
   `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J dim K)/|G| Σ_g D^{K*}_{NN'}(g) D^j_{mm'}(g) D^J_{MM'}(g)`,
   the matrix element from which the proof of Proposition 3 (lines 469–483) starts, before the
   Clebsch–Gordan series is used.
+* `LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum` — Proposition 3 (`Uj`) with
+  multiplicity labels:
+  `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J / dim K) Σ_α ⟨J M j m | K N α⟩ ⟨K N' α | J M' j m'⟩`.
 * `LGT.FiniteFourier.exists_unitary_complete` — every finite group has a complete family of
   unitary irreducible representations in the above sense.
 -/
 
 open Matrix
-open scoped ComplexOrder MatrixOrder
+open scoped ComplexOrder MatrixOrder Kronecker
 
 noncomputable section
 
@@ -133,17 +140,19 @@ theorem groupAlgebraMap_apply (a : G → ℂ) (J : ι) :
     groupAlgebraMap D a J = ∑ g, a g • D J g :=
   rfl
 
-/-- The twirl `Σ_g D_K(g) X D_J(g⁻¹)` intertwines `D_J` with `D_K`. -/
-theorem mul_sum_twirl {J K : ι} (X : Matrix (d K) (d J) ℂ) (h : G) :
-    D K h * ∑ g, D K g * X * D J g⁻¹ = (∑ g, D K g * X * D J g⁻¹) * D J h := by
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The twirl `Σ_g B(g) X A(g⁻¹)` intertwines `A` with `B`. -/
+theorem mul_sum_twirl {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    (A : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ) (X : Matrix n m ℂ) (h : G) :
+    B h * ∑ g, B g * X * A g⁻¹ = (∑ g, B g * X * A g⁻¹) * A h := by
   rw [Matrix.mul_sum, Matrix.sum_mul]
   conv_rhs => rw [← Equiv.sum_comp (Equiv.mulLeft h)]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
-  have hinv : D J (h * g)⁻¹ * D J h = D J g⁻¹ := by
+  have hinv : A (h * g)⁻¹ * A h = A g⁻¹ := by
     rw [← map_mul]
     congr 1
     group
-  rw [Equiv.coe_mulLeft, Matrix.mul_assoc _ (D J (h * g)⁻¹), hinv, map_mul]
+  rw [Equiv.coe_mulLeft, Matrix.mul_assoc _ (A (h * g)⁻¹), hinv, map_mul]
   simp only [Matrix.mul_assoc]
 
 /-- An intertwiner of `D_J` with `D_K` intertwines the images of the group algebra. -/
@@ -179,7 +188,7 @@ does. -/
 theorem sum_twirl_eq_zero_of_forall_intertwine {J K : ι}
     (hJK : ∀ T : Matrix (d K) (d J) ℂ, (∀ h, D K h * T = T * D J h) → T = 0)
     (X : Matrix (d K) (d J) ℂ) : ∑ g, D K g * X * D J g⁻¹ = 0 :=
-  hJK _ (mul_sum_twirl D X)
+  hJK _ (mul_sum_twirl (D J) (D K) X)
 
 /-- The twirl `Σ_g D_J(g) X D_J(g⁻¹)` is the scalar `|G| tr X / dim J` when every matrix
 commuting with `D_J` is a scalar. -/
@@ -190,7 +199,7 @@ theorem sum_twirl_self_of_forall_commute {J : ι}
     ∑ g, D J g * X * D J g⁻¹ = ((Fintype.card G : ℂ) * X.trace / Fintype.card (d J)) • 1 := by
   rcases isEmpty_or_nonempty (d J) with hJ' | hJ'
   · exact Subsingleton.elim _ _
-  obtain ⟨c, hc⟩ := hJ _ (mul_sum_twirl D X)
+  obtain ⟨c, hc⟩ := hJ _ (mul_sum_twirl (D J) (D J) X)
   have htr : (∑ g, D J g * X * D J g⁻¹).trace = Fintype.card G * X.trace := by
     rw [Matrix.trace_sum]
     have hg : ∀ g, (D J g * X * D J g⁻¹).trace = X.trace := fun g ↦ by
@@ -615,7 +624,8 @@ matrix element from which the proof starts, lines 469–474): the link variable 
 the group-element basis, `⟨g| U^j_{mm'} |h⟩ = D^j_{mm'}(g) δ_{gh}` (`gUh`), has the matrix
 elements
 `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J dim K)/|G| Σ_g D^K_{NN'}(g)^* D^j_{mm'}(g) D^J_{MM'}(g)`.
-The source then evaluates the sum by the Clebsch–Gordan series, which is not done here. -/
+The source then evaluates the sum by the Clebsch–Gordan series:
+`fourierAdjoint_U_fourier_single_eq_sum`. -/
 theorem fourierAdjoint_U_fourier_single [DecidableEq ι] {n : Type*} [Fintype n] [DecidableEq n]
     (Dj : G →* Matrix n n ℂ) (m m' : n) (J : ι) (M M' : d J) (K : ι) (N N' : d K) :
     fourierAdjoint D ((GroupElement.gaugeLink Dj).U m m'
@@ -627,6 +637,135 @@ theorem fourierAdjoint_U_fourier_single [DecidableEq ι] {n : Type*} [Fintype n]
   change coeff G d K * (star (D K g N N') * diagEnd (fun h ↦ Dj h m m') _ g) = _
   rw [diagEnd_apply, fourier_single]
   ring
+
+/-- **The link variable in the representation basis with Clebsch–Gordan coefficients**
+(arXiv:1409.3085v2, Proposition 3, equation `Uj`, lines 480–482, with multiplicity labels):
+let `C_α`, `α` the multiplicity label, be the Clebsch–Gordan coefficients
+`⟨K N α | J M j m⟩ = C_α(N, (M, m))` of `K` in `J ⊗ j`, that is, a basis of the intertwiners
+`D_K(g) C = C (D_J(g) ⊗ D^j(g))`, orthonormal in the normalization
+`Σ_{N M m} ⟨J M j m | K N α⟩ ⟨K N β | J M j m⟩ = dim K δ_{αβ}` of an isometric embedding of `K`
+into `J ⊗ j`. Then
+`⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J / dim K) Σ_α ⟨J M j m | K N α⟩ ⟨K N' α | J M' j m'⟩`.
+The source writes `Uj` without the label `α`, which is correct when `K` occurs in `J ⊗ j` at most
+once. The proof is the source's: the twirl of a matrix unit is the orthogonal projection onto
+the intertwiners, expanded in the basis `C_α`. -/
+theorem fourierAdjoint_U_fourier_single_eq_sum [DecidableEq ι]
+    (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) {n : Type*} [Fintype n] [DecidableEq n]
+    (Dj : G →* Matrix n n ℂ) (hUj : ∀ g, Dj g ∈ unitaryGroup n ℂ) (J K : ι) {α : Type*}
+    [Fintype α] [DecidableEq α] (C : α → Matrix (d K) (d J × n) ℂ)
+    (hC : ∀ a g, D K g * C a = C a * (D J g ⊗ₖ Dj g))
+    (hCorth : ∀ a b, ((C a)ᴴ * C b).trace = if a = b then (Fintype.card (d K) : ℂ) else 0)
+    (hCspan : ∀ T : Matrix (d K) (d J × n) ℂ, (∀ g, D K g * T = T * (D J g ⊗ₖ Dj g)) →
+      T ∈ Submodule.span ℂ (Set.range C))
+    (m m' : n) (M M' : d J) (N N' : d K) :
+    fourierAdjoint D ((GroupElement.gaugeLink Dj).U m m'
+        (fourier D (DFinsupp.single J (Matrix.single M M' 1)))) K N N' =
+      ((√((Fintype.card (d J) : ℝ) / Fintype.card (d K)) : ℝ) : ℂ) *
+        ∑ a, star (C a N (M, m)) * C a N' (M', m') := by
+  classical
+  -- the representation `J ⊗ j`
+  let E : G →* Matrix (d J × n) (d J × n) ℂ :=
+    { toFun := fun g ↦ D J g ⊗ₖ Dj g
+      map_one' := by simp
+      map_mul' := fun g h ↦ by simp [Matrix.mul_kronecker_mul] }
+  have hE : ∀ g, E g = D J g ⊗ₖ Dj g := fun _ ↦ rfl
+  have hinvj : ∀ g, Dj g⁻¹ = (Dj g)ᴴ :=
+    map_inv_eq_conjTranspose (D := fun _ : Unit ↦ Dj) (fun _ ↦ hUj) ()
+  have hEinv : ∀ g, E g⁻¹ = (E g)ᴴ := fun g ↦ by
+    rw [hE, hE, map_inv_eq_conjTranspose hU, hinvj, Matrix.conjTranspose_kronecker]
+  have hCE : ∀ a g, D K g * C a = C a * E g := hC
+  have hC' : ∀ a g, (C a)ᴴ = E g⁻¹ * (C a)ᴴ * D K g := fun a g ↦ by
+    have h1 : D K g⁻¹ * C a * E g = C a := by
+      rw [hCE, Matrix.mul_assoc, ← map_mul, inv_mul_cancel, map_one, Matrix.mul_one]
+    conv_lhs => rw [← h1]
+    rw [conjTranspose_mul, conjTranspose_mul, ← hEinv, map_inv_eq_conjTranspose hU,
+      conjTranspose_conjTranspose, Matrix.mul_assoc]
+  -- the twirl of the matrix unit `X`
+  set X : Matrix (d K) (d J × n) ℂ := Matrix.single N' (M', m') 1
+  set P := ∑ g, D K g * X * E g⁻¹ with hP
+  have hPint : ∀ g, D K g * P = P * (D J g ⊗ₖ Dj g) := mul_sum_twirl E (D K) X
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hCspan P hPint)
+  have htr : ∀ b, ((C b)ᴴ * P).trace = Fintype.card G * star (C b N' (M', m')) := by
+    intro b
+    have hX : ((C b)ᴴ * X).trace = star (C b N' (M', m')) := by
+      simp only [X, Matrix.trace, Matrix.mul_apply, Matrix.single_apply, Matrix.diag_apply,
+        conjTranspose_apply, mul_ite, mul_one, mul_zero]
+      rw [Finset.sum_eq_single (M', m') (fun i _ hi ↦ Finset.sum_eq_zero fun j _ ↦
+        ite_eq_right fun h ↦ hi h.2.symm) (by simp)]
+      rw [Finset.sum_eq_single N' (fun j _ hj ↦ ite_eq_right fun h ↦ hj h.1.symm) (by simp)]
+      simp
+    rw [← hX, hP, Matrix.mul_sum, Matrix.trace_sum]
+    have hg : ∀ g, ((C b)ᴴ * (D K g * X * E g⁻¹)).trace = ((C b)ᴴ * X).trace := fun g ↦ by
+      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
+        ← Matrix.mul_assoc, ← hC']
+    simp [hg]
+  have hcard : (Fintype.card (d K) : ℂ) ≠ 0 := by
+    have : Nonempty (d K) := ⟨N⟩
+    exact Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hc' : ∀ b, c b = Fintype.card G * star (C b N' (M', m')) / Fintype.card (d K) := by
+    intro b
+    have h := htr b
+    rw [← hc, Matrix.mul_sum, Matrix.trace_sum] at h
+    simp only [Matrix.mul_smul, Matrix.trace_smul, hCorth, smul_eq_mul, mul_ite, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h
+    rw [← h]
+    field_simp
+  -- the entry `(N, (M, m))` of the twirl
+  have hentry : ∑ g, star (D K g N N') * (D J g M M' * Dj g m m') =
+      ∑ a, Fintype.card G * C a N' (M', m') / Fintype.card (d K) * star (C a N (M, m)) := by
+    have h := congrFun₂ hc N (M, m)
+    rw [hP, Matrix.sum_apply, Matrix.sum_apply] at h
+    simp only [X, mul_single_one_mul_apply, hEinv, conjTranspose_apply, hE,
+      Matrix.kronecker_apply, Matrix.smul_apply, smul_eq_mul, hc'] at h
+    have h' := congrArg star h
+    simp only [star_sum, star_mul', star_star, star_div₀, star_natCast] at h'
+    rw [← h']
+  rw [fourierAdjoint_U_fourier_single]
+  have hsum : ∑ g, star (D K g N N') * Dj g m m' * D J g M M' =
+      ∑ g, star (D K g N N') * (D J g M M' * Dj g m m') :=
+    Finset.sum_congr rfl fun g _ ↦ by ring
+  rw [hsum, hentry, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hdK : (0 : ℝ) < Fintype.card (d K) := by
+    have : Nonempty (d K) := ⟨N⟩
+    exact Nat.cast_pos.mpr Fintype.card_pos
+  have hsq : ((√((Fintype.card (d J) : ℝ) * Fintype.card (d K)) / Fintype.card G : ℝ) : ℂ) *
+      (Fintype.card G / Fintype.card (d K)) =
+      ((√((Fintype.card (d J) : ℝ) / Fintype.card (d K)) : ℝ) : ℂ) := by
+    rw [Real.sqrt_div' _ hdK.le, Real.sqrt_mul' _ hdK.le]
+    have ht : (√(Fintype.card (d K) : ℝ)) ≠ 0 := (Real.sqrt_pos.mpr hdK).ne'
+    have ht2 : ((√(Fintype.card (d K) : ℝ) : ℝ) : ℂ) ^ 2 = (Fintype.card (d K) : ℂ) := by
+      rw [← Complex.ofReal_pow, Real.sq_sqrt hdK.le]
+      push_cast
+      rfl
+    rw [← ht2]
+    push_cast
+    have ht' : ((√(Fintype.card (d K) : ℝ) : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht
+    field_simp
+  rw [← hsq]
+  ring
+
+/-- **Proposition 3 of arXiv:1409.3085v2 as printed** (`Uj`, lines 480–482), for `K` occurring
+in `J ⊗ j` once: if the Clebsch–Gordan coefficients `⟨K N | J M j m⟩ = C(N, (M, m))` span the
+intertwiners of `J ⊗ j` with `K`, normalized by `Σ_{N M m} |⟨K N | J M j m⟩|² = dim K`, then
+`⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J / dim K) ⟨J M j m | K N⟩ ⟨K N' | J M' j m'⟩`. -/
+theorem fourierAdjoint_U_fourier_single_eq_mul [DecidableEq ι]
+    (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) {n : Type*} [Fintype n] [DecidableEq n]
+    (Dj : G →* Matrix n n ℂ) (hUj : ∀ g, Dj g ∈ unitaryGroup n ℂ) (J K : ι)
+    (C : Matrix (d K) (d J × n) ℂ) (hC : ∀ g, D K g * C = C * (D J g ⊗ₖ Dj g))
+    (hCorth : (Cᴴ * C).trace = Fintype.card (d K))
+    (hCspan : ∀ T : Matrix (d K) (d J × n) ℂ, (∀ g, D K g * T = T * (D J g ⊗ₖ Dj g)) →
+      T ∈ ℂ ∙ C)
+    (m m' : n) (M M' : d J) (N N' : d K) :
+    fourierAdjoint D ((GroupElement.gaugeLink Dj).U m m'
+        (fourier D (DFinsupp.single J (Matrix.single M M' 1)))) K N N' =
+      ((√((Fintype.card (d J) : ℝ) / Fintype.card (d K)) : ℝ) : ℂ) *
+        (star (C N (M, m)) * C N' (M', m')) := by
+  rw [fourierAdjoint_U_fourier_single_eq_sum D hU Dj hUj J K (fun _ : Unit ↦ C)
+    (fun _ ↦ hC) (fun _ _ ↦ by simpa using hCorth)
+    (fun T hT ↦ by simpa [Set.range_const] using hCspan T hT)]
+  simp
 
 end Link
 
