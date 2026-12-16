@@ -27,12 +27,14 @@ Notes:
   Hamiltonian have the projector `P_0(x + e_i)` on the right of the link
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
-- `zc19_auxiliary_u1_average.tex` (local correction, open): the `δ(0)`-normalized
+- `zc19_auxiliary_u1_average.tex` (false-source, resolved): the `δ(0)`-normalized
   group average of arXiv:1905.00652 (lines 782–812) is replaced by its dual, the
-  evaluation at `φ = 0` on finitely supported flux wave functions, which
+  evaluation `ev` at `φ = 0` on finitely supported flux wave functions, which
   intertwines the Hamiltonians and gauge actions. The source's step needs total
-  charge zero, and on lattices with loops the evaluation has a kernel on the
-  physical states, so the claimed isomorphism holds on forests or as a quotient.
+  charge zero (local fix). The claimed isomorphism of physical spaces (lines
+  828–833) is false on lattices with a closed path, open boundaries included:
+  `ev` is injective on the physical states iff the lattice is a forest
+  (formalized, with the kernel element on a closed path).
 - `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
   `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
   physical state; its inverse removes it, and the Gauss law gives

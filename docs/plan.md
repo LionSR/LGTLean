@@ -480,9 +480,23 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   (`evalPhiZero_mem_physical`), and the enlarged system has the fermion elimination with
   `z = (1,-1)` (`u1Extension_globalConj_fermionicHamiltonian`); local fix
   `docs/paper-gaps/zc19_auxiliary_u1_average.tex`
-- [ ] for the auxiliary `U(1)`: the twirl as the weight-zero projection; `ev` onto the physical
-  states of total charge zero; its kernel on lattices with loops and injectivity on forests;
-  `z2Extension` as the instance `A = ℤˣ` of `auxExtension` (one definition)
+- [x] the auxiliary `ℤ₂` field is the instance `A = ℤˣ` of `auxExtension`:
+  `GaugeSystem.z2Extension`, `zString` and `KogutSusskind.z2Extension` are abbreviations of
+  `auxExtension qubitLink`, `auxString qubitLink`, `KogutSusskind.auxExtension`
+  (`Gauge/Z2Extension.lean`)
+- [x] the image and kernel of `ev` for the auxiliary `U(1)`
+  (`Reduction/FermionElimination/AuxiliaryU1Physical.lean`, `Gauge/Forest.lean`): `ev` of a
+  physical state has total charge zero (`LGT.GaugeSystem.auxCharges_const_evalPhiZero`); a
+  physical state of definite charges `q` with `Σq = 0` is `ev(ψ ⊗ |Σ_v q_v • flow(v → root)⟩)`
+  (`exists_mem_physical_evalPhiZero_eq`); `ev` is injective on the physical states of a forest
+  and has the kernel element `ψ ⊗ (|k⟩ − |k + flow p⟩)` on a closed path, so injectivity holds iff
+  the lattice is a forest (`injOn_evalPhiZero_physical_iff`); the isomorphism of
+  arXiv:1905.00652, lines 828–833, is false on lattices with loops (false-source, resolved)
+- [ ] for the auxiliary `U(1)`: the twirl as the weight-zero projection and `ev ∘ Π = ev`; the
+  decomposition of physical states into definite charges (`ev` onto all physical states of total
+  charge zero); the kernel as the span of the loop-flux differences; move `divergence_sum`,
+  `divergence_zsmul` of `Gauge/Forest.lean` to `Gauge/Divergence.lean` and derive
+  `IsForest.eq_zero_of_isDivergenceFree` from `IsDivergenceFree.eq_zero_of_flow_eq_zero`
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`

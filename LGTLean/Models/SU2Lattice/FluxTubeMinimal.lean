@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.FluxCut
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Net.WeightVectors
 import LGTLean.Realization.SU2Wigner
 
 /-!
@@ -119,21 +120,6 @@ theorem tensor_ext_tprod {𝕜 : Type*} [CommSemiring 𝕜] {V E : Type*} {MM : 
       simp only [← TensorProduct.smul_tmul', TensorProduct.tmul_smul, map_smul, h]
     | add b b' hb hb' => rw [TensorProduct.tmul_add, map_add, map_add, hb, hb']
   | add a a' ha ha' => rw [TensorProduct.add_tmul, map_add, map_add, ha, ha']
-
-/-- A product of operators each having `Ψ` as an eigenvector has `Ψ` as an eigenvector, with the
-product of the eigenvalues. -/
-theorem noncommProd_apply_eq_smul {M κ : Type*} [AddCommGroup M] [Module ℂ M] (s : Finset κ)
-    (a : κ → Module.End ℂ M) (comm : (s : Set κ).Pairwise (Function.onFun Commute a))
-    (Ψ : M) (c : κ → ℂ) (h : ∀ i ∈ s, a i Ψ = c i • Ψ) :
-    s.noncommProd a comm Ψ = (∏ i ∈ s, c i) • Ψ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ hi, Module.End.mul_apply,
-      ih (comm.mono (Finset.coe_subset.mpr (Finset.subset_insert _ _)))
-        (fun j hj ↦ h j (Finset.mem_insert_of_mem hj)), map_smul,
-      h i (Finset.mem_insert_self i s), smul_smul, Finset.prod_insert hi, mul_comm]
 
 namespace RepBasis
 

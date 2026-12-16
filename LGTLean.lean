@@ -70,6 +70,7 @@ import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FlowDecomposition
 import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxTube
+import LGTLean.Gauge.Forest
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
@@ -178,6 +179,7 @@ import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
+import LGTLean.Net.WeightVectors
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
@@ -255,6 +257,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
+import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
 import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
 import LGTLean.Reduction.FermionElimination.Core
 import LGTLean.Reduction.FermionElimination.GeneralTerms

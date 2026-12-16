@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Basic.Complex.Basic
+import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.NoZeroSMulDivisors.Defs
@@ -25,6 +27,8 @@ AuxiliaryU1Physical.lean`) and moves with the next QICLean release.
 
 * `LGT.eq_zero_of_sum_eq_zero_of_weight` — weight vectors of pairwise distinct weights summing to
   zero vanish.
+* `LGT.noncommProd_apply_eq_smul` — a product of commuting operators with a common eigenvector
+  multiplies it by the product of the eigenvalues.
 -/
 
 namespace LGT
@@ -65,5 +69,19 @@ theorem eq_zero_of_sum_eq_zero_of_weight {K M Θ ι : Type*} [Field K] [AddCommG
     rcases Finset.mem_insert.1 hi with rfl | hi
     · rwa [Finset.sum_eq_zero hb, add_zero] at hs
     · exact hb i hi
+
+/-- A product of commuting operators each of which multiplies a vector `x` by a scalar multiplies
+`x` by the product of the scalars. -/
+theorem noncommProd_apply_eq_smul {ι N : Type*} [AddCommGroup N] [Module ℂ N] (s : Finset ι)
+    (f : ι → Module.End ℂ N) (comm) (x : N) (c : ι → ℂ) (h : ∀ i ∈ s, f i x = c i • x) :
+    s.noncommProd f comm x = (∏ i ∈ s, c i) • x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply,
+      ih (comm.mono (Finset.coe_subset.2 (Finset.subset_insert a s)))
+        fun i hi ↦ h i (Finset.mem_insert_of_mem hi),
+      map_smul, h a (Finset.mem_insert_self a s), smul_smul, Finset.prod_insert ha, mul_comm]
 
 end LGT

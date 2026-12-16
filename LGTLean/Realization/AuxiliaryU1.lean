@@ -7,6 +7,7 @@ import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.FermionFock
 import LGTLean.Gauge.Forest
+import LGTLean.Net.WeightVectors
 import Mathlib.Analysis.Complex.Circle
 
 /-!
@@ -246,20 +247,6 @@ end Fock
 end AuxiliaryU1
 
 /-! ### Products of operators acting as scalars -/
-
-/-- A product of commuting operators each of which multiplies a vector `x` by a scalar multiplies
-`x` by the product of the scalars. -/
-theorem noncommProd_apply_eq_smul {ι N : Type*} [AddCommGroup N] [Module ℂ N] (s : Finset ι)
-    (f : ι → Module.End ℂ N) (comm) (x : N) (c : ι → ℂ) (h : ∀ i ∈ s, f i x = c i • x) :
-    s.noncommProd f comm x = (∏ i ∈ s, c i) • x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply,
-      ih (comm.mono (Finset.coe_subset.2 (Finset.subset_insert a s)))
-        fun i hi ↦ h i (Finset.mem_insert_of_mem hi),
-      map_smul, h a (Finset.mem_insert_self a s), smul_smul, Finset.prod_insert ha, mul_comm]
 
 namespace AuxiliaryU1
 
