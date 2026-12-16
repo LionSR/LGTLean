@@ -213,6 +213,32 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   Wilson loops, in any family of representations, over any nontrivial
   commutative ring. Groups with a class-preserving outer automorphism have
   order at least $32$ (Wall, 1947).
+\item \emph{Any group in the representation basis, $SU(2)$ with all spins.}
+  For any group $G$ and any family of matrix representations $D_J$, with
+  the link space $\bigoplus_J V_J \otimes V_J^*$ in the representation basis
+  on finitely supported wave functions and no matter, a linear operator $O$
+  has a block $M_{jj'} = (\langle j, a | O | j', a' \rangle)$ for every pair
+  of labellings $j, j' : E \to \iota$ of the links. For every linear
+  operator, $O$ commutes with every gauge transformation $k$ if and only if
+  $S_j(k) M_{jj'} = M_{jj'} S_{j'}(k)$ for all $j, j'$, with $S_j(k) =
+  \bigotimes_e D^\vee_{j_e}(k_{s(e)}) \otimes D_{j_e}(k_{t(e)})$ the action on
+  the sector of $j$; equivalently every block, its indices regrouped by
+  vertices, is invariant under $\bigotimes_v \mathrm{vertexRep}_v(j) \otimes
+  \mathrm{vertexRep}_v(j')^\vee$, with $\mathrm{vertexRep}_v(j) =
+  \bigotimes_{e\ \mathrm{out}} D^\vee_{j_e} \otimes \bigotimes_{e\ \mathrm{in}}
+  D_{j_e}$. The intertwining blocks are spanned by the block spin networks
+  $\prod_v T_v$ of intertwiners $T_v$ from $\mathrm{vertexRep}_v(j')$ to
+  $\mathrm{vertexRep}_v(j)$, and have dimension $\prod_v \dim
+  \mathrm{Inv}_v(j, j')$. The operators with finitely many nonzero blocks
+  that commute with every gauge transformation are the finite linear
+  combinations of the operator spin networks $\sum_{a, a'} (\prod_v T_v)\,
+  |j, a\rangle\langle j', a'|$; for an arbitrary linear operator, the operator
+  of each block is such a combination for its pair of labellings. No
+  averaging over the group is used: the block is read as a state of the
+  lattice with a ket copy of every link and a reversed bra copy, whose
+  sector invariants are those of a product group acting factorwise. The
+  statements are instantiated for $SU(2)$ (any group mapped into
+  $SL(2, \mathbb C)$) with all spins, untruncated.
 \end{enumerate}
 
 In the flux basis the diagonal operators are the electric and mass terms
@@ -237,7 +263,9 @@ conjugate words $w$ but are not simultaneously conjugate (item 13). The spanning
 family valid for every finite group is that of item 10: the twirls of the
 product operators, equivalently the indicators of gauge orbits, whose
 expansion in matrix elements of irreducible representations is the
-spin-network basis. This last statement is not formalized.
+spin-network basis. The spin-network form of this spanning family is
+formalized for finite groups in the group-element basis and, by item 14,
+for any group in the representation basis.
 
 \section{Deviation}
 
@@ -246,8 +274,11 @@ spin-network basis. This last statement is not formalized.
   integer fluxes and any abelian flux group, $\mathbb Z_N$ included, for the
   pure theory; $U(1)$ and $\mathbb Z_N$ for the theory with matter. Finite
   groups, abelian or not, in the group-element basis for the pure theory
-  (items 10, 11 and 13) and with finite-dimensional matter (item 12); compact
-  nonabelian groups such as $SU(N)$ are not addressed.
+  (items 10, 11 and 13) and with finite-dimensional matter (item 12); any
+  group, compact nonabelian groups such as $SU(2)$ included, in the
+  representation basis for the pure theory (item 14), where the spanning
+  family is that of operator spin networks, not of Wilson loops; compact
+  groups with matter are not addressed.
 \item \emph{Nonabelian groups: a false-source reading.} Read with the group
   elements in one representation, as the source suggests (lines 661--670),
   the statement that gauge invariance allows only traces of products of
@@ -280,7 +311,16 @@ spin-network basis. This last statement is not formalized.
   This includes every term of the Kogut--Susskind Hamiltonian, every
   polynomial in them, and every operator on a truncated (finite-dimensional)
   link space, but not every linear map of the finitely supported wave
-  functions. The source does not specify the class.
+  functions. For a nonabelian group in the representation basis (item 14)
+  there are no flux transfers, and the spanning statement is proved for the
+  operators with finitely many nonzero blocks between labelling sectors, the
+  finite combinations of the operators $|j, a\rangle\langle j', a'|$. This
+  class contains every operator on a truncated link space but not the
+  Kogut--Susskind Hamiltonian, whose electric and magnetic terms have
+  nonzero blocks for infinitely many pairs of labellings; for such
+  operators the block characterization holds, and the operator is a
+  combination of operator spin networks block by block, a formal infinite
+  sum. The source does not specify the class.
 \item \emph{Gauss law as generator.} Invariance is commutation with the
   Gauss-law operators: for $U(1)$ the generators of the gauge
   transformations, as in the source (lines 749--760); for $\mathbb Z_N$ the
@@ -363,7 +403,24 @@ Item 12: \texttt{LGT.GaugeSystem.commute\_gauge\_iff\_mem\_span\_gaugeTwirl}
 \texttt{LGTLean/Realization/GroupElementInvariantOperators.lean}); the
 theorems of item 10 are stated there for matter whose charges permute the
 basis states.
-Open: compact nonabelian groups; the
-spin-network form of the spanning family.
+Item 14: \texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
+\texttt{LGT.mem\_blockIntertwiners\_iff},
+\texttt{LGT.mem\_blockIntertwiners\_iff\_vertexRep},
+\texttt{LGT.vertexRep\_sum\_reverse}, \texttt{LGT.intertwiners\_sum\_reverse},
+\texttt{LGT.blockIntertwiners\_eq\_span} and
+\texttt{LGT.finrank\_blockIntertwiners} (in
+\texttt{LGTLean/Rep/KetBraSector.lean});
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_block},
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_mem\_blockIntertwiners},
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_vertexRep},
+\texttt{LGT.RepBasis.eq\_sum\_sectorOp},
+\texttt{LGT.RepBasis.operatorSpinNetwork\_mem\_invariantOperators},
+\texttt{LGT.RepBasis.invariantOperators\_eq\_span\_operatorSpinNetwork} and
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_sectorOp\_mem\_span} (in
+\texttt{LGTLean/Realization/RepresentationBasisOperatorSpinNetwork.lean});
+their instances for $SU(2)$ in
+\texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}.
+Open: compact nonabelian groups with matter; Wilson loops and strings as
+generators for $SU(N)$ (the question of item 11 for a compact group).
 
 \end{document}

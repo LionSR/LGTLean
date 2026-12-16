@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.LatticeSum
+import LGTLean.Rep.KetBraSector
 import LGTLean.Realization.GroupElementIntertwinerBasis
 import LGTLean.Realization.GroupElementInvariantOperators
 
@@ -30,12 +30,12 @@ Hilbert–Schmidt inner product `tr(O† O')` is the inner product of these wave
 **The representation basis on both sides.** A labelling of `Λ.sum Λ.reverse` is a pair `(j, j')`
 of labellings of the ket and the bra, and the representation state of `Λ.sum Λ.reverse` of
 indices `b` is the ket-bra `|j, a⟩⟨j', a'|`, the indices `(m, n)` of the reversed copy of a link
-being the indices `(n, m)` of the bra (`LGT.GroupElement.ketBraIdxEquiv`,
+being the indices `(n, m)` of the bra (`LGT.ketBraIdxEquiv`,
 `LGT.GroupElement.fourierProd_ketBra`, from `D(h⁻¹)_{mn} = conj D(h)_{nm}`). The coefficients of
 the wave function of `O` are the matrix elements `⟨j, a| O |j', a'⟩`, the block `M_{j j'}` of `O`
 (`LGT.GroupElement.repBlock`). The sector action of `Λ.sum Λ.reverse` for `(j, j')` is
-`S_j(k) ⊗ S_{j'}^∨(k)`, with `S = LGT.GroupElement.sectorGauge` and `^∨` the contragredient
-(`LGT.GroupElement.sectorGauge_sum_reverse`): the conjugation acts on the ket labels by the sector
+`S_j(k) ⊗ S_{j'}^∨(k)`, with `S = LGT.sectorGauge` and `^∨` the contragredient
+(`LGT.sectorGauge_sum_reverse`): the conjugation acts on the ket labels by the sector
 action of `j` and on the bra labels by the dual of that of `j'`. Vertex by vertex, the
 representation at `v` is `⊗_{e out} D^∨_{j_e} ⊗ ⊗_{e in} D_{j_e} ⊗ ⊗_{e out} D_{j'_e} ⊗
 ⊗_{e in} D^∨_{j'_e}`, the vertex representation of `j` times the contragredient of that of `j'`.
@@ -85,7 +85,6 @@ Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`.
 * `LGT.GroupElement.invariantOperators` — the gauge-invariant operators.
 * `LGT.GroupElement.ketBraConfigEquiv`, `LGT.GroupElement.operatorEquiv` — operators as wave
   functions of the ket and the reversed bra.
-* `LGT.GroupElement.ketBraIdxEquiv` — the indices of the ket and of the reversed bra.
 * `LGT.GroupElement.repBlock` — the block `⟨j, a| O |j', a'⟩` of an operator in the representation
   basis.
 * `LGT.GroupElement.operatorSpinNetwork` — the operator spin network of a pair of labellings and
@@ -238,24 +237,6 @@ section Fourier
 variable {G : Type*} [Group G] [Fintype G] {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
   [∀ J, DecidableEq (d J)] {V E : Type*} [Fintype E] [DecidableEq E] (Λ : Lattice V E)
 
-variable (d) in
-/-- **The indices of the ket and the bra**: a pair of indices `b_x` of `D_{J_x}` on every link `x`
-of `Λ.sum Λ.reverse`, for the labelling `J = (j, j')`, is the index `a_e = b_e` of the ket
-representation state `|j, a⟩` and the index `a'_e = (n, m)` of the bra `⟨j', a'|` when
-`b_ē = (m, n)` on the reversed copy `ē` of `e`: reversing the link exchanges its row and column
-indices. -/
-def ketBraIdxEquiv (j j' : E → ι) :
-    (∀ x : E ⊕ E, d (Sum.elim j j' x) × d (Sum.elim j j' x)) ≃
-      (∀ e, d (j e) × d (j e)) × (∀ e, d (j' e) × d (j' e)) where
-  toFun b := (fun e ↦ b (.inl e), fun e ↦ (b (.inr e)).swap)
-  invFun p
-    | .inl e => p.1 e
-    | .inr e => (p.2 e).swap
-  left_inv b := by
-    funext x
-    cases x <;> rfl
-  right_inv p := rfl
-
 variable {D : ∀ J, G →* Matrix (d J) (d J) ℂ}
 
 omit [DecidableEq E] in
@@ -300,41 +281,6 @@ def repBlock (O : Matrix (E → G) (E → G) ℂ) (j j' : E → ι) :
     Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ :=
   Matrix.of fun a a' ↦ star (fourierProd D j a) ⬝ᵥ (O *ᵥ fourierProd D j' a')
 
-omit [Fintype G] in
-variable (D) in
-/-- **The vertex action on the ket and the reversed bra is the sector action on the ket times the
-contragredient of the sector action on the bra**: for the labelling `(j, j')` of
-`Λ.sum Λ.reverse`, `sectorGauge` is `S_j(k) ⊗ S_{j'}^∨(k)` with `S = sectorGauge` of `Λ`, read
-through the ket and bra indices (`LGT.GroupElement.ketBraIdxEquiv`). Accordingly, at every vertex
-the representation `LGT.GroupElement.vertexRep` of `Λ.sum Λ.reverse` is
-`⊗_{e out} D^∨_{j_e} ⊗ ⊗_{e in} D_{j_e} ⊗ ⊗_{e out} D_{j'_e} ⊗ ⊗_{e in} D^∨_{j'_e}`, the vertex
-representation of `j` times the contragredient of that of `j'`. -/
-theorem sectorGauge_sum_reverse (j j' : E → ι) (k : V → G) :
-    sectorGauge D (Λ.sum Λ.reverse) (Sum.elim j j') k =
-      (sectorGauge D Λ j k ⊗ₖ dualHom (sectorGauge D Λ j') k).submatrix (ketBraIdxEquiv d j j')
-        (ketBraIdxEquiv d j j') := by
-  ext b b'
-  simp only [sectorGauge_apply, piKronecker_apply, kroneckerMap_apply, submatrix_apply,
-    dualHom_apply, transpose_apply, Fintype.prod_sum_type, Pi.inv_apply]
-  congr 1
-  refine Finset.prod_congr rfl fun e _ ↦ ?_
-  rw [inv_inv]
-  exact mul_comm (G := ℂ) _ _
-
-omit [Fintype G] [DecidableEq E] in
-/-- **The action of `S ⊗ R^∨` on a matrix written as a vector**:
-`(S ⊗ R^∨(h)) vec(M) = vec(S M R(h⁻¹))`, the contragredient acting on the column index. -/
-theorem kronecker_dualHom_mulVec {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (S : Matrix m m ℂ) (R : G →* Matrix n n ℂ) (h : G) (M : Matrix m n ℂ) :
-    (S ⊗ₖ dualHom R h) *ᵥ (fun p : m × n ↦ M p.1 p.2) =
-      fun p ↦ (S * M * R h⁻¹) p.1 p.2 := by
-  funext p
-  simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply, dualHom_apply,
-    transpose_apply, Matrix.mul_apply, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b' _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-  ring
-
 variable [Fintype ι] [DecidableEq ι]
 
 omit [DecidableEq ι] in
@@ -364,7 +310,7 @@ omit [Fintype ι] [DecidableEq ι] in
 gauge invariant exactly when, for every pair of labellings `(j, j')`, its block
 `⟨j, a| O |j', a'⟩`, as a tensor of the ket and the reversed bra, is invariant under the sector
 action of `Λ.sum Λ.reverse`, which is `S_j ⊗ S_{j'}^∨`
-(`LGT.GroupElement.sectorGauge_sum_reverse`). -/
+(`LGT.sectorGauge_sum_reverse`). -/
 theorem mem_invariantOperators_iff_sectorGauge [Finite ι]
     (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     (hD : Function.Bijective (groupAlgebraMap D)) (O : Matrix (E → G) (E → G) ℂ) :
@@ -383,7 +329,7 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- **Gauge-invariant operators intertwine the sector actions**: `O` is gauge invariant exactly
 when every block `M_{j j'} = (⟨j, a| O |j', a'⟩)` of `O` in the representation basis satisfies
 `S_j(k) M_{j j'} = M_{j j'} S_{j'}(k)` for every gauge transformation `k`, with
-`S = LGT.GroupElement.sectorGauge`: the conjugation `Θ_k O Θ_k⁻¹` acts on the ket labels by
+`S = LGT.sectorGauge`: the conjugation `Θ_k O Θ_k⁻¹` acts on the ket labels by
 `S_j(k)` and on the bra labels by the contragredient of `S_{j'}(k)`. -/
 theorem mem_invariantOperators_iff_repBlock [Finite ι]
     (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
@@ -391,37 +337,7 @@ theorem mem_invariantOperators_iff_repBlock [Finite ι]
     O ∈ invariantOperators Λ ↔ ∀ (j j' : E → ι) (k : V → G),
       sectorGauge D Λ j k * repBlock D O j j' = repBlock D O j j' * sectorGauge D Λ j' k := by
   rw [mem_invariantOperators_iff_sectorGauge Λ hU hD]
-  refine forall₂_congr fun j j' ↦ ?_
-  set M := repBlock D O j j'
-  have hvec : ∀ k : V → G, mulVecRepresentation (sectorGauge D (Λ.sum Λ.reverse) (Sum.elim j j')) k
-        (fun b ↦ M (ketBraIdxEquiv d j j' b).1 (ketBraIdxEquiv d j j' b).2) =
-      (fun p ↦ (sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹) p.1 p.2) ∘
-        ketBraIdxEquiv d j j' := fun k ↦ by
-    rw [mulVecRepresentation_apply, sectorGauge_sum_reverse, submatrix_mulVec_equiv,
-      ← kronecker_dualHom_mulVec]
-    congr 2
-  have hM : ∀ k : V → G, sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹ = M ↔
-      sectorGauge D Λ j k * M = M * sectorGauge D Λ j' k := fun k ↦ by
-    constructor
-    · intro h
-      calc sectorGauge D Λ j k * M
-          = sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹ * sectorGauge D Λ j' k := by
-            rw [Matrix.mul_assoc (sectorGauge D Λ j k * M), ← map_mul, inv_mul_cancel, map_one,
-              Matrix.mul_one]
-        _ = M * sectorGauge D Λ j' k := by rw [h]
-    · intro h
-      rw [h, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
-  simp only [Representation.mem_invariants, hvec]
-  refine forall_congr' fun k ↦ ?_
-  rw [← hM]
-  change _ ∘ _ = (fun p ↦ M p.1 p.2) ∘ ketBraIdxEquiv d j j' ↔ _
-  rw [(ketBraIdxEquiv d j j').surjective.injective_comp_right.eq_iff]
-  constructor
-  · intro h
-    ext a a'
-    exact congrFun h (a, a')
-  · intro h
-    rw [h]
+  exact forall₂_congr fun j j' ↦ (mem_blockIntertwiners_iff Λ D (repBlock D O j j')).symm
 
 variable [DecidableEq V] [Fintype V]
 
@@ -429,8 +345,8 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- **Gauge invariance of an operator in the representation basis, vertex by vertex**: `O` is
 gauge invariant exactly when, for every pair of labellings `(j, j')`, its block
 `⟨j, a| O |j', a'⟩`, with the indices of the ket and the reversed bra regrouped by vertices
-(`LGT.GroupElement.vertexEquiv` of `Λ.sum Λ.reverse`), is invariant under the product over the
-vertices of the doubled vertex representations `LGT.GroupElement.vertexRep` of `Λ.sum Λ.reverse`
+(`LGT.vertexEquiv` of `Λ.sum Λ.reverse`), is invariant under the product over the
+vertices of the doubled vertex representations `LGT.vertexRep` of `Λ.sum Λ.reverse`
 for the labelling `(j, j')`, the representation `⊗_{e out} D^∨_{j_e} ⊗ ⊗_{e in} D_{j_e}` of the
 ket times its analogue `⊗_{e out} D_{j'_e} ⊗ ⊗_{e in} D^∨_{j'_e}` for the bra. -/
 theorem mem_invariantOperators_iff_vertexRep [Finite ι]
@@ -463,7 +379,7 @@ omit [DecidableEq V] in
 /-- **An operator spin network in the representation basis**: the operator
 `Σ_{a, a'} (Π_v T_v(c_v)) |j, a⟩⟨j', a'|`, the tensor at `v` evaluated on the indices `c_v` of
 the ket and the bra at `v`, the indices of the link ends of the ket and of the reversed bra at
-`v` (`LGT.GroupElement.vertexEquiv`, `LGT.GroupElement.ketBraIdxEquiv`). -/
+`v` (`LGT.vertexEquiv`, `LGT.ketBraIdxEquiv`). -/
 theorem operatorSpinNetwork_eq_sum (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) (j j' : E → ι)
     (T : ∀ v, VertexIdx (Λ.sum Λ.reverse) d (Sum.elim j j') v → ℂ) :
     operatorSpinNetwork Λ D j j' T =
