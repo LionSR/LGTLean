@@ -1,3 +1,4 @@
+import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
@@ -184,6 +185,7 @@ import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
+import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
 import LGTLean.Realization.GroupElementInvariantOperators
