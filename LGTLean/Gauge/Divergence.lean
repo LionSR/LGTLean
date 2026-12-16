@@ -26,6 +26,7 @@ in the Abelian Gauss law) and lines 869–876 (the `ℤ_N` Gauss law).
 ## Main results
 
 * `LGT.Lattice.divergence_add`, `LGT.Lattice.divergence_sub` — the divergence is additive.
+* `LGT.Lattice.divergence_sum`, `LGT.Lattice.divergence_zsmul` — the divergence is linear.
 * `LGT.Lattice.divergence_zsmul_right` — the divergence of `e ↦ k e • a` is `div k • a`.
 * `LGT.Lattice.Path.divergence_flow` — the divergence of the flow of a path is one at its start
   and minus one at its end.
@@ -76,6 +77,19 @@ theorem divergence_sub (l k : E → X) (v : V) :
 @[simp]
 theorem divergence_zero (v : V) : Λ.divergence (0 : E → X) v = 0 := by
   simp [divergence]
+
+/-- The divergence of a finite sum of fluxes is the sum of the divergences. -/
+theorem divergence_sum {ι : Type*} (s : Finset ι) (l : ι → E → X) (v : V) :
+    Λ.divergence (∑ i ∈ s, l i) v = ∑ i ∈ s, Λ.divergence (l i) v := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih => rw [Finset.sum_insert hi, divergence_add, ih, Finset.sum_insert hi]
+
+/-- The divergence commutes with integer multiples. -/
+theorem divergence_zsmul (n : ℤ) (l : E → X) (v : V) :
+    Λ.divergence (n • l) v = n • Λ.divergence l v := by
+  simp only [divergence, smul_sub, Finset.smul_sum, smul_ite, smul_zero, Pi.smul_apply]
 
 /-- The divergence of the flux `e ↦ k e • a`, an integer flux times a fixed element of `X`. -/
 theorem divergence_zsmul_right (k : E → ℤ) (a : X) (v : V) :

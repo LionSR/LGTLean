@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.DivergenceFree
+import LGTLean.Gauge.PrescribedDivergence
 
 /-!
 # Fluxes with prescribed divergence, and forests
@@ -33,13 +33,14 @@ interface of lattices is settled there.
 
 ## Main results
 
-* `LGT.Lattice.divergence_sum`, `LGT.Lattice.divergence_zsmul` — the divergence is linear.
-* `LGT.Lattice.sum_divergence_zsmul` — `Σ_v div_v k • a_v = Σ_e k_e • (a_{src e} - a_{dst e})`.
+* `LGT.Lattice.sum_divergence_zsmul` — summation by parts,
+  `Σ_v div_v k • a_v = Σ_e k_e • (a_{src e} - a_{dst e})`.
 * `LGT.Lattice.divergence_sum_zsmul_flow` — **a charge distribution of total charge zero is the
   divergence of `Σ_v q_v • flow(path v → root)`**.
+* `LGT.Lattice.IsForest.flow_eq_zero` — on a forest every closed path has zero flow.
 * `LGT.Lattice.IsForest.eq_zero_of_isDivergenceFree`, `LGT.Lattice.IsForest.divergence_injective`
-  — on a forest, a divergence-free integer flux vanishes, and a flux is determined by its
-  divergence.
+  — on a forest, a divergence-free flux with values in any abelian group vanishes, and a flux is
+  determined by its divergence.
 * `LGT.Lattice.Path.flow_ne_zero` — a closed path of positive length that follows no link twice
   has a nonzero flow.
 -/
@@ -50,19 +51,6 @@ namespace Lattice
 
 variable {V E : Type*} {Λ : Lattice V E} [DecidableEq V] [Fintype E] {X : Type*}
   [AddCommGroup X]
-
-/-- The divergence of a finite sum of fluxes is the sum of the divergences. -/
-theorem divergence_sum {ι : Type*} (s : Finset ι) (l : ι → E → X) (v : V) :
-    Λ.divergence (∑ i ∈ s, l i) v = ∑ i ∈ s, Λ.divergence (l i) v := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, divergence_add, ih, Finset.sum_insert hi]
-
-/-- The divergence commutes with integer multiples. -/
-theorem divergence_zsmul (n : ℤ) (l : E → X) (v : V) :
-    Λ.divergence (n • l) v = n • Λ.divergence l v := by
-  simp only [divergence, smul_sub, Finset.smul_sum, smul_ite, smul_zero, Pi.smul_apply]
 
 /-- **Summation by parts against a function of the vertices**:
 `Σ_v div_v k • a_v = Σ_e k_e • (a_{src e} - a_{dst e})` for an integer flux `k`. -/
@@ -92,18 +80,27 @@ has length zero. -/
 def IsForest [DecidableEq E] : Prop :=
   ∀ (x : V) (p : Λ.Path x x), p.links.card = p.length → p.length = 0
 
-/-- **On a forest a divergence-free integer flux vanishes**: a nonzero one would contain a
-cycle. -/
-theorem IsForest.eq_zero_of_isDivergenceFree [DecidableEq E] [Finite V] (hΛ : Λ.IsForest)
-    {l : E → ℤ} (hl : Λ.IsDivergenceFree l) : l = 0 := by
+omit [DecidableEq V] [Fintype E] in
+/-- **On a forest every closed path has zero flow**: the flow of a closed path is a
+divergence-free integer flux, and a nonzero one would contain a cycle. -/
+theorem IsForest.flow_eq_zero [DecidableEq E] [Finite V] [Finite E] (hΛ : Λ.IsForest) (x : V)
+    (c : Λ.Path x x) : c.flow = 0 := by
+  classical
+  have := Fintype.ofFinite E
   by_contra h
-  obtain ⟨x, p, hpos, hcard, -⟩ :=
-    hl.exists_closed_path (Function.ne_iff.1 h)
-  exact hpos.ne' (hΛ x p hcard)
+  obtain ⟨y, p, hpos, hcard, -⟩ :=
+    c.isDivergenceFree_flow.exists_closed_path (Function.ne_iff.1 h)
+  exact hpos.ne' (hΛ y p hcard)
 
-/-- **On a forest an integer flux is determined by its divergence.** -/
+/-- **On a forest a divergence-free flux vanishes**, with values in any abelian group: every
+closed path has zero flow (`LGT.Lattice.IsDivergenceFree.eq_zero_of_flow_eq_zero`). -/
+theorem IsForest.eq_zero_of_isDivergenceFree [DecidableEq E] [Finite V] (hΛ : Λ.IsForest)
+    {l : E → X} (hl : Λ.IsDivergenceFree l) : l = 0 :=
+  hl.eq_zero_of_flow_eq_zero hΛ.flow_eq_zero
+
+/-- **On a forest a flux is determined by its divergence.** -/
 theorem IsForest.divergence_injective [DecidableEq E] [Finite V] (hΛ : Λ.IsForest) :
-    Function.Injective fun (k : E → ℤ) ↦ Λ.divergence k := by
+    Function.Injective fun (k : E → X) ↦ Λ.divergence k := by
   intro k k' h
   have h' : Λ.IsDivergenceFree (k - k') := fun v ↦ by
     rw [divergence_sub, sub_eq_zero]
