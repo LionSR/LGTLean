@@ -894,9 +894,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
-- [ ] restate `Examples/Z2GaugeHiggs.lean` on a `ℤ₂` gauge system so that its `gaussProjector` and
-  `gaugeAverage` are the generic ones (about 300 lines over four files); restate
-  `Examples/PEPS/RegularGroup.rightReg` as `LGT.PEPS.rightRegular`
+- [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
+  matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
+  and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
+  `Examples/PEPS/RegularGroup.lean` uses `LGT.PEPS.rightRegular`
+- [ ] identify the `ℤ₂` gauged vacuum with `GroupElement.gaugingMap`; replace `permHom` and
+  `leftReg` of `Examples/PEPS/RegularGroup.lean` by QICLean's `permOp`
 - [x] `Examples/MPS/D10.lean`, `Examples/MPS/ClebschGordan.lean`, `Examples/MPS/SU2Gauss.lean`:
   the three examples of 1708.00362
 - [x] the local symmetry of `ψ_{AB}` for the `D₁₀` tensors (`LGT.D10.local_symmetry`), from
@@ -1340,8 +1343,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [ ] for the `ℤ_N` limit: convergence of the low spectrum of `H_N + λ|E|` to that of `H_KS` on
   the whole flux space (a variational comparison for a nonnegative unbounded diagonal
   difference, and the `U(1)` side beyond windows)
-- [ ] move `Lattice.Path.flow_append` and `flow_reverse` from `Models/PureFlux/Defs.lean` to
-  `Gauge/Lattice.lean`
+- [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:
 
