@@ -1,5 +1,6 @@
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
+import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
@@ -178,6 +179,8 @@ import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Realization.GroupElementGauging
+import LGTLean.Realization.GroupElementInvariantOperators
+import LGTLean.Realization.GroupElementLoopAutomorphism
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.GroupElementNormalSubgroup

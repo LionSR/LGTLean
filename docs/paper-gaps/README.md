@@ -116,7 +116,12 @@ Notes:
   matter, an extension of the source, loops and strings `ψ† U ψ` do not suffice
   (the `ℤ₂` pair string is formalized as a counterexample), and with junctions
   of `N` strings the span is exact, likewise with fermionic (Jordan–Wigner)
-  matter. Nonabelian groups are open.
+  matter. For finite groups in the group-element basis the gauge-invariant
+  operators are spanned by twirls of product operators, with dimension the
+  number of orbits on pairs; Wilson loops of one representation do not span for
+  `D₄` (formalized counterexample to the statement read for nonabelian groups).
+  Open: nonabelian matter, compact nonabelian groups, all representations for a
+  group with a class-preserving outer automorphism.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant

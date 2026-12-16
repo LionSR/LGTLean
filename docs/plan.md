@@ -1348,7 +1348,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   generators are the hard-core ones up to signs `ε(occ)`, `ε² = 1` (`IsSignedOf`), so the
   signed realization of the hard-core case applies; fermionic `ℤ₂` counterexample
   `fermionPairCreation_commute_gauge_and_notMem_span`
-- [ ] gauge-invariant operators for nonabelian groups
+- [x] gauge-invariant operators of the pure theory of a finite group in the group-element basis:
+  invariance of the coefficients under the simultaneous gauge action, span by the twirls of the
+  product operators, dimension the number of orbits on pairs of configurations, and Burnside's
+  count (`Realization/GroupElementInvariantOperators.lean`,
+  `LGT.GroupElement.commute_gauge_iff_mem_span`, `finrank_centralizer_gauge_mul`)
+- [x] Wilson loops of one representation do not span for a nonabelian group: they are invariant
+  under automorphisms preserving its character, and for `D₄` in its faithful two-dimensional
+  representation a gauge-invariant diagonal operator lies outside the algebra they generate
+  (1503.02312 lines 661–670, 807–812; `Realization/GroupElementLoopAutomorphism.lean`,
+  `Examples/D4WilsonLoops.lean`)
+- [ ] gauge-invariant operators for nonabelian groups with matter, and for compact nonabelian
+  groups; Wilson loops in all representations for a group with a class-preserving outer
+  automorphism (order 32 at least); the spin-network form of the twirl span
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
