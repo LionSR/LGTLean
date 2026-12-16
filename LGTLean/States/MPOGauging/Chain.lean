@@ -31,7 +31,8 @@ identity behind `eq:commU`), and all other factors act on different tensor facto
 projector `𝒫 = Π_i 𝒫^{[i]}` (line 850) is therefore a projector.
 
 On a chain of one site the edges `[0]_l` and `[0]_r` coincide and `û_g` is not defined; the
-statements assume `1 < L`, a reading of the source's chain, which is taken long.
+statements assume `1 < L`, the source's reading of a chain and not an added hypothesis
+(`docs/paper-gaps/gk22_onsite_scope.tex`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–708 and 774–850.
 

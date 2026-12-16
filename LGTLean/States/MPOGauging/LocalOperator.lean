@@ -44,9 +44,10 @@ first edge, the first site and the middle edge (`LGT.MPOGauging.windowLeft`) and
 on the middle edge, the second site and the last edge (`LGT.MPOGauging.windowRight`).
 
 The group is finite, as in the source (line 588), and every hypothesis is one of the source's
-(lines 452, 476–503, 612–666). The local operators are placed on a window of the chain; their
-placement on the whole chain, the global projector `𝒫 = Π_i 𝒫^{[i]}` and the gauging map
-`𝒢ψ = 𝒫(ψ ⊗ |v⟩)` (lines 844–988) are not yet formalized
+(lines 452, 476–503, 612–666). The local operators are placed on a window of the chain here;
+their placement on the periodic chain and the global projector `𝒫 = Π_i 𝒫^{[i]}` are in
+`LGTLean/States/MPOGauging/Chain.lean`, the gauging map `𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢 U_g = 𝒢`
+(lines 852–988) in `LGTLean/States/MPOGauging/GaugingMap.lean`
 (`docs/paper-gaps/gk22_onsite_scope.tex`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–842.
