@@ -131,22 +131,28 @@ correspond to cQED's conjugate electric field and vector potential''
   \begin{equation}
     \mu_k(H_N+\lambda|E|;S^N_q)\longrightarrow\mu_k(H_{KS};S_q)\qquad(N\to\infty)
   \end{equation}
-  for every $k$ such that $S_q$ has more than $k$ elements, in particular for
-  every $k$ when $S_q$ is nonempty and some plaquette loop has nonzero flow,
-  since then $S_q$ is infinite. The hypothesis on the size of $S_q$ is a scope
-  restriction: when $S_q$ has at most $k$ elements, $\mu_k(H_{KS};S_q)$ is an
-  infimum over no trial spaces, and the statement needs that $S^N_q$ then has
-  at most $k$ elements for large $N$. This holds because the incidence matrix
-  of a graph is totally unimodular (an integer flux with prescribed divergence
-  exists as soon as one modulo $N$ does for large $N$, and a graph without
-  integer cycles has none modulo $N$), and is not formalized.
+  for every $k$. When $S_q$ has more than $k$ elements this is the comparison
+  of trial spaces above. When $S_q$ has at most $k$ elements,
+  $\mu_k(H_{KS};S_q)$ is an infimum over no trial spaces, set to $0$, and the statement holds because $S^N_q$ then has at most as many
+  elements as $S_q$ for large $N$, so that $\mu_k(H_N+\lambda|E|;S^N_q)=0$ as
+  well. This is the case of total unimodularity of the incidence matrix needed
+  here, proved from the graph directly. The divergences of a flux sum to zero
+  over every connected component, in $\mathbb{Z}$ and in $\mathbb{Z}_N$;
+  conversely an integer charge distribution summing to zero over every
+  component is the divergence of an integer flux (a path from a vertex of
+  nonzero charge to one of opposite charge in its component lowers
+  $\sum_v|q_v|$ by two). Hence, for $\sum_v|q_v|<N$, $S^N_q\ne\emptyset$
+  implies $S_q\ne\emptyset$. If $S_q$ is finite and nonempty, no closed path
+  has nonzero flow, since otherwise adding multiples of its flow to an element
+  of $S_q$ makes $S_q$ infinite; a divergence-free flux with values in
+  $\mathbb{Z}_N$ is a sum of flows of closed paths weighted by elements of
+  $\mathbb{Z}_N$, hence zero, and $S^N_q$ has at most one element.
 
   What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
   of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
   functions (which has compact resolvent) belongs to the analytic theory of
   the untruncated Hamiltonian and is outside the library's scope. The
-  convergence of eigenvectors and of resolvents is not formalized, nor the
-  sector statement for sectors with at most $k$ integer flux states.
+  convergence of eigenvectors and of resolvents is not formalized.
 \end{enumerate}
 
 \section{Formal status}
@@ -199,18 +205,28 @@ convergence on any sets of basis states compatible with reduction modulo $N$).
 \texttt{LGT.ZNLimit.eventually\_divergence\_eq\_of\_reduce} (the two Gauss
 laws agree on a window for large $N$),
 \texttt{LGT.ZNLimit.infinite\_divergence\_eq\_of\_mem} (a nonempty sector of a
-lattice with a plaquette of nonzero flow is infinite),
-\texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_gauss},
-\texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_gauss\_of\_mem} and
+lattice with a closed path of nonzero flow is infinite),
+\texttt{LGT.ZNLimit.eventually\_encard\_le} (for large $N$ a $\mathbb{Z}_N$
+sector has no more states than a finite $U(1)$ sector),
+\texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_gauss} and
 \texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_gauss\_sub\_minMaxValue\_lt}
-(the convergence of the low spectrum on the Gauss law sectors).
+(the convergence of the low spectrum on every Gauss law sector, for every $k$).
+
+\texttt{LGTLean/Gauge/PrescribedDivergence.lean}:
+\texttt{LGT.Lattice.sum\_divergence\_reachable} (the divergences sum to zero
+over a component),
+\texttt{LGT.Lattice.exists\_divergence\_eq\_of\_sum\_reachable} (a charge
+distribution neutral on every component is a divergence),
+\texttt{LGT.Lattice.exists\_divergence\_eq\_of\_zmod} (for
+$\sum_v|q_v|<N$ the $U(1)$ Gauss law is solvable when the $\mathbb{Z}_N$ one
+is) and
+\texttt{LGT.Lattice.IsDivergenceFree.eq\_zero\_of\_flow\_eq\_zero} (without
+closed paths of nonzero flow, divergence-free fluxes vanish).
 
 Elimination: the scaling of item~1 is a permanent reading of the source. For
-item~3, the spectral statement is proved on the whole flux space and on the
-Gauss law sectors with more than $k$ integer flux states; what remains is to
-drop that hypothesis, by formalizing that for large $N$ a $\mathbb{Z}_N$
-sector has no more states than the $U(1)$ sector (total unimodularity of the
-incidence matrix), and, beyond the library's scope, the identification of
-$\mu_k(H_{KS})$ with the spectrum of the self-adjoint closure.
+item~3, the spectral statement is proved on the whole flux space and on every
+Gauss law sector, for every $k$; what remains, beyond the library's scope, is
+the identification of $\mu_k(H_{KS})$ with the spectrum of the self-adjoint
+closure.
 
 \end{document}
