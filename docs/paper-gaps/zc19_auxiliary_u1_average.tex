@@ -1,0 +1,129 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Auxiliary $U(1)$ Field of the $SU(N)$ Elimination: Evaluation at
+$\phi=0$ in Place of the Normalized Group Average}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{open}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Removing Staggered Fermionic Matter in $U(N)$ and
+$SU(N)$ Lattice Gauge Theories}, arXiv:1905.00652v2, source file
+\texttt{Fermions.tex}, lines 752--833.
+
+To eliminate the fermions of an $SU(N)$ theory, whose center does not contain
+$-1$ for odd $N$, the source embeds it into a $U(N)$ theory. Every link gets
+an auxiliary $U(1)$ field with variable $e^{i\phi}$, the link variables become
+$U'=Ue^{i\phi}$, and $H_{U(N)}$ is $H_{SU(N)}$ with $U$ replaced by $U'$ and no
+new dynamics (line 770). Then $\langle\{\phi=0\}|H_{U(N)}|\{\phi=0\}\rangle
+=H_{SU(N)}$ (lines 770--776). A physical state $\psi$ of the $SU(N)$ theory is
+sent to
+\begin{equation}
+  \lvert\Psi\rangle=\mathcal N^{-1/2}\int\mathcal D\alpha\,
+  e^{-i\sqrt{2N}\sum_{\mathbf x}(D_0(\mathbf x)-Q_0(\mathbf x))\alpha(\mathbf x)}
+  \lvert\psi\rangle\otimes\lvert\{\phi=0\}\rangle
+\end{equation}
+(label \texttt{Psi}, lines 782--790), with
+$\mathcal N=\delta(0)^{\mathcal N_L-\mathcal N_V}(2\pi)^{\mathcal N_V}$
+(lines 795--812). The source then shows that inner products and the matrix
+elements of the Hamiltonians are preserved (lines 814--826), and concludes that
+the physical Hilbert spaces are isomorphic for open boundary conditions
+(lines 828--833).
+
+\section{The deviation}
+
+In the flux basis of the auxiliary field, where the link space is the space of
+finitely supported wave functions of an integer flux $l$, the configuration
+$\lvert\phi=0\rangle=\sum_l\lvert l\rangle$ is not a vector, and the factor
+$\delta(0)^{\mathcal N_L-\mathcal N_V}$ is infinite as soon as the lattice has
+more links than a spanning tree. The map $\psi\mapsto\Psi$ is therefore not an
+algebraic statement on the untruncated link space.
+
+What is algebraic is its dual. The functional $\langle\phi=0\rvert$, which sums
+the coefficients of a finitely supported wave function, is well defined, and so
+is the evaluation
+\begin{equation}
+  \mathrm{ev}:\mathcal H\otimes\mathcal F\to\mathcal H,\qquad
+  m\otimes\chi\mapsto\langle\{\phi=0\}\vert\chi\rangle\,m .
+\end{equation}
+Formally $\langle\Psi\vert\chi\rangle\propto\langle\psi\vert\,
+\mathrm{ev}(\Pi\chi)\rangle$, with $\Pi$ the average over the auxiliary $U(1)$
+gauge transformations: on finitely supported wave functions, the projection
+onto the components without auxiliary charge. On physical states
+$\mathrm{ev}\circ\Pi=\mathrm{ev}$. The content of lines 770--826 then becomes
+\begin{equation}
+  \mathrm{ev}\circ H_{U(N)}=H_{SU(N)}\circ\mathrm{ev},\qquad
+  \mathrm{ev}\circ\Theta'_{(g,1)}=\Theta_g\circ\mathrm{ev},
+\end{equation}
+on every state, with no normalization; in particular $\mathrm{ev}$ maps
+physical states of the enlarged theory to physical states of the original one.
+
+Three further points.
+
+\begin{enumerate}
+\item The enlarged gauge group is formalized as $G\times U(1)$ acting through
+  $D'(g,\theta)=\theta D(g)$, whose image is $U(N)$ for $G=SU(N)$. The kernel
+  $\mathbb Z_N$ acts trivially, so the invariant states are those of $U(N)$;
+  the source passes over the quotient as well (line 768). The fermion
+  elimination uses the central element $(1,-1)$, represented by $-1$ on the
+  fermions.
+\item The source's norm computation uses
+  $\langle\psi\vert e^{i\sqrt{2N}Q_{\mathrm{tot}}\alpha_0}\vert\psi\rangle
+  =\langle\psi\vert\psi\rangle$ (lines 806--810). Conservation of the particle
+  number does not give this: it requires the total charge
+  $Q_{\mathrm{tot}}$ of $\psi$ to vanish. On a lattice without external
+  links, the auxiliary Gauss law summed over all vertices forces it to vanish
+  for every physical state of the enlarged theory, so the image of
+  $\mathrm{ev}$ lies in the states of total charge zero, the analogue of the
+  parity restriction of the auxiliary $\mathbb Z_2$ construction.
+\item The isomorphism of the physical spaces (lines 828--833) holds on a
+  forest. On a lattice with closed paths, $\mathrm{ev}$ restricted to the
+  physical states has a kernel (states with auxiliary flux around a loop
+  whose evaluation vanishes), and the physical space of the $SU(N)$ theory of
+  total charge zero is the quotient of that of the enlarged theory by this
+  kernel. This is the algebraic form of the topological sectors that the
+  source mentions for periodic boundaries.
+\end{enumerate}
+
+\section{What is formalized}
+
+For an arbitrary group $G$, an arbitrary finite lattice and matter coupled to
+the auxiliary $U(1)$ by a charge with $c(\theta)\psi^\dagger c(\theta)^{-1}
+=\theta\psi^\dagger$: the enlarged system, the enlarged Kogut--Susskind
+Hamiltonian, the identities $\mathrm{ev}\,H_{U(N)}=H_{SU(N)}\,\mathrm{ev}$ and
+$\mathrm{ev}\,\Theta'_{(g,1)}=\Theta_g\,\mathrm{ev}$, the inclusion of
+$\mathrm{ev}$ of the physical states in the physical states, and the fermion
+elimination of arXiv:1805.05347 applied to the enlarged system with
+$z=(1,-1)$. For fermion Fock sites, the charge is $\theta^{n}$ with $n$ the
+number of fermions; the staggering constant of $Q_0$ (lines 777--781) is a
+static charge and is not included.
+
+Not formalized: the projection $\Pi$, the surjectivity of $\mathrm{ev}$ onto
+the physical states of total charge zero, and the description of its kernel
+on lattices with closed paths (and its injectivity on forests).
+
+\section{Lean declarations}
+
+\texttt{LGT.GaugeSystem.auxExtension},
+\texttt{LGT.GaugeSystem.KogutSusskind.auxExtension\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.KogutSusskind.tmul\_mul\_auxExtension\_fermionicHamiltonian},
+\texttt{LGT.AuxiliaryU1.phiZeroAll},
+\texttt{LGT.AuxiliaryU1.fockCharge},
+\texttt{LGT.GaugeSystem.u1Extension},
+\texttt{LGT.GaugeSystem.evalPhiZero},
+\texttt{LGT.GaugeSystem.evalPhiZero\_comp\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.evalPhiZero\_comp\_gauge\_inl},
+\texttt{LGT.GaugeSystem.evalPhiZero\_mem\_physical},
+\texttt{LGT.GaugeSystem.u1Extension\_globalConj\_fermionicHamiltonian}.
+
+\end{document}
