@@ -153,11 +153,13 @@ theorem z2Gauge_mul_tmul_pauliZ (s : V → ℤˣ) (e : E) :
   have hl : (GS.z2Extension hJW q hq).linkEmb e (1 ⊗ₜ pauliZ) = 1 ⊗ₜ q e pauliZ := by
     rw [z2Extension_linkEmb_tmul, map_one]
   rw [hl, linkAct_apply, GaugeLink.leftRight_apply, conjAlgEquiv_mul] at h
-  change _ = (GS.z2Extension hJW q hq).linkEmb e (conjAlgEquiv ℂ (translation (GS.link e).left
-    ((1 : G), s (Λ.src e))) (conjAlgEquiv ℂ (translation (GS.link e).right
-      ((1 : G), s (Λ.dst e))) (1 ⊗ₜ pauliZ))) at h
-  rw [conjAlgEquiv_translation_tmul, conjAlgEquiv_flip_pauliZ, map_one, TensorProduct.tmul_smul,
-    map_smul, conjAlgEquiv_translation_tmul, conjAlgEquiv_flip_pauliZ, map_one,
+  change _ = (GS.z2Extension hJW q hq).linkEmb e (conjAlgEquiv ℂ
+    (AuxField.tensorUnits (GS.link e).left flip ((1 : G), s (Λ.src e)))
+    (conjAlgEquiv ℂ (AuxField.tensorUnits (GS.link e).right flip ((1 : G), s (Λ.dst e)))
+      (1 ⊗ₜ pauliZ))) at h
+  rw [AuxField.conjAlgEquiv_tensorUnits_tmul, conjAlgEquiv_flip_pauliZ, map_one,
+    TensorProduct.tmul_smul, map_smul, AuxField.conjAlgEquiv_tensorUnits_tmul,
+    conjAlgEquiv_flip_pauliZ, map_one,
     TensorProduct.tmul_smul, map_smul, map_smul, z2Extension_linkEmb_tmul, map_one,
     smul_smul] at h
   rw [coe_z2Gauge, mul_eq_conjAlgEquiv_mul, h, smul_mul_assoc]

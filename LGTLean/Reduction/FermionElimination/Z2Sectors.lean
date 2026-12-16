@@ -170,10 +170,12 @@ theorem z2Extension_twistQubit_linkEmb_leftRight (c : E → ℤˣ) (e : E) (x y 
         ((GS.link e).z2Extension.leftRight (x, y) : AL e ⊗[ℂ] Qubit) := by
   rw [GaugeLink.leftRight_apply, Units.val_mul]
   change (GS.z2Extension hJW (twistQubit q c) _).linkEmb e
-      ((translation (GS.link e).left x : AL e ⊗[ℂ] Qubit) * translation (GS.link e).right y) =
+      ((AuxField.tensorUnits (GS.link e).left flip x : AL e ⊗[ℂ] Qubit) *
+        AuxField.tensorUnits (GS.link e).right flip y) =
     (GS.z2Extension hJW q hq).linkEmb e
-      ((translation (GS.link e).left x : AL e ⊗[ℂ] Qubit) * translation (GS.link e).right y)
-  rw [coe_translation, coe_translation, Algebra.TensorProduct.tmul_mul_tmul,
+      ((AuxField.tensorUnits (GS.link e).left flip x : AL e ⊗[ℂ] Qubit) *
+        AuxField.tensorUnits (GS.link e).right flip y)
+  rw [AuxField.coe_tensorUnits, AuxField.coe_tensorUnits, Algebra.TensorProduct.tmul_mul_tmul,
     z2Extension_linkEmb_tmul, z2Extension_linkEmb_tmul]
   simp only [map_mul, twistQubit_flip]
 

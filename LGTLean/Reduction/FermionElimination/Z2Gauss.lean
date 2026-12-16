@@ -294,7 +294,7 @@ theorem physEmb_tmul_zString {x y : V} (p : Λ.Path x y) :
   have h := map_list_prod ((physEmb (𝒜 ⊗[ℂ] Q) V E).comp
     (Algebra.TensorProduct.includeRight : Q →ₐ[ℂ] 𝒜 ⊗[ℂ] Q))
     (p.linkList.map fun e ↦ q e pauliZ)
-  simpa [zString, List.map_map, Function.comp_def] using h
+  simpa [zString_eq_list_prod, List.map_map, Function.comp_def] using h
 
 /-- **The transformed string of `Z` along a closed path**: on the vacuum `Ω` of the modes of
 type II, `𝒰 (∏_{ℓ ∈ p} Z_ℓ) 𝒰† Ω = c_p ξ_p (∏_{ℓ ∈ p} Z_ℓ) Ω`, with the coefficient `c_p` and the

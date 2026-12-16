@@ -170,8 +170,8 @@ theorem z2Extension_globalConj_fermionicHamiltonian (O : LinkOrder Λ)
   rw [(GS.z2Extension hJW q hq).globalConj_fermionicHamiltonian τ (1, -1) (z2Rep_one_neg_one D)
     (fun v ↦ (hJW v).z2Extension) (K.z2Extension hJW q hq hmass) hmass
     (Setup.ffDag_mul_vacuum _)]
-  simp only [KogutSusskind.z2Extension, z2Extension_linkEmb_tmul, map_one,
-    z2Extension_matterEmb, z2Extension_wilsonLoop, z2Extension_etaHopping,
+  simp only [KogutSusskind.z2Extension, KogutSusskind.auxExtension, z2Extension_linkEmb_tmul,
+    map_one, z2Extension_matterEmb, z2Extension_wilsonLoop, z2Extension_etaHopping,
     physEmb_tmul_eq_auxLift_mul, mul_one, one_mul]
 
 omit [LinearOrder V] in

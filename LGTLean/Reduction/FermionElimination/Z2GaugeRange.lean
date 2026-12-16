@@ -49,46 +49,13 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   [Algebra ℂ Q] (q : E → Qubit →ₐ[ℂ] Q) (hq : Pairwise fun e e' ↦ ∀ a b, Commute (q e a) (q e' b))
   [Fintype V] [Fintype E]
 
-omit [Fintype V] in
-/-- The link part of the transformation `(g, 1)` of the enlarged system is that of `g`,
-tensored with the identity on the qubits. -/
-theorem z2Extension_gaugeLinks_one (g : V → G) :
-    (GS.z2Extension hJW q hq).gaugeLinks (fun v ↦ (g v, (1 : ℤˣ))) = GS.gaugeLinks g ⊗ₜ 1 := by
-  change _ = Algebra.TensorProduct.includeLeft (S := ℂ) (GS.gaugeLinks g)
-  rw [gaugeLinks, gaugeLinks, MonoidHom.comp_apply, MonoidHom.comp_apply,
-    MonoidHom.noncommPiCoprod_apply, MonoidHom.noncommPiCoprod_apply, Finset.map_noncommProd]
-  refine Finset.noncommProd_congr rfl (fun e _ ↦ ?_) _
-  simp only [MonoidHom.pi_apply, linkUnitHom_apply, linkAct_apply, GaugeLink.leftRight_apply,
-    Units.val_mul, Algebra.TensorProduct.includeLeft_apply]
-  change (GS.z2Extension hJW q hq).linkEmb e
-    ((translation (GS.link e).left (g (Λ.src e), 1) : AL e ⊗[ℂ] Qubit) *
-      translation (GS.link e).right (g (Λ.dst e), 1)) = _
-  rw [coe_translation, coe_translation, map_one, Units.val_one,
-    Algebra.TensorProduct.tmul_mul_tmul, mul_one, z2Extension_linkEmb_tmul, map_one]
-
-omit [Fintype E] in
-/-- The matter part of the transformation `(g, 1)` of the enlarged system is that of `g`,
-tensored with the identity on the qubits. -/
-theorem z2Extension_gaugeMatter_one (g : V → G) :
-    (GS.z2Extension hJW q hq).gaugeMatter (fun v ↦ (g v, (1 : ℤˣ))) = GS.gaugeMatter g ⊗ₜ 1 := by
-  change _ = Algebra.TensorProduct.includeLeft (S := ℂ) (GS.gaugeMatter g)
-  rw [gaugeMatter, gaugeMatter, MonoidHom.comp_apply, MonoidHom.comp_apply,
-    MonoidHom.noncommPiCoprod_apply, MonoidHom.noncommPiCoprod_apply, Finset.map_noncommProd]
-  refine Finset.noncommProd_congr rfl (fun v _ ↦ ?_) _
-  simp only [MonoidHom.pi_apply, matterUnitHom_apply, matterAct_apply,
-    Algebra.TensorProduct.includeLeft_apply]
-  change (GS.z2Extension hJW q hq).matterEmb v
-    (((GS.matter v).z2Extension (hJW v)).charge (g v, 1)) = _
-  rw [Matter.coe_z2Extension_charge, map_one, Units.val_one, mul_one, z2Extension_matterEmb]
-
 /-- **The gauge transformations of `G` in the enlarged system**: the transformation by `(g, 1)`
 is `Θ_g ⊗ 1`; its Gauss law is that of the original system (arXiv:1805.05347, line 389, Gauss law
 (i)). -/
 theorem z2Extension_gauge_one (g : V → G) :
     ((GS.z2Extension hJW q hq).gauge (fun v ↦ (g v, (1 : ℤˣ))) : 𝒜 ⊗[ℂ] Q) =
-      (GS.gauge g : 𝒜) ⊗ₜ 1 := by
-  rw [coe_gauge, coe_gauge, z2Extension_gaugeLinks_one, z2Extension_gaugeMatter_one,
-    Algebra.TensorProduct.tmul_mul_tmul, mul_one]
+      (GS.gauge g : 𝒜) ⊗ₜ 1 :=
+  GS.coe_auxExtension_gauge_inl qubitLink _ q hq g
 
 /-- The gauge transformations of `G` commute with those of `ℤ₂`: `(g, 1)` and `(1, s)` commute in
 `G × ℤ₂`. -/
