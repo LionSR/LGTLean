@@ -1529,13 +1529,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   on any finite set), the trial-space comparison for sets compatible with reduction modulo `N`
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and the `k`-th eigenvalue of
   `H_N + λ|E|` on `div l ≡ q (mod N)` tends to the `k`-th min–max value of `H_KS` on `div l = q`
-  when that sector has more than `k` states, in particular for every `k` when it is nonempty and
-  a plaquette has nonzero flow (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
-  `_gauss_of_mem`, `eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`)
-- [ ] for the `ℤ_N` limit on sectors: drop the hypothesis that the `U(1)` sector has more than `k`
-  states (for large `N` a `ℤ_N` sector has no more states than the `U(1)` one, by total
-  unimodularity of the incidence matrix); the identification of `μ_k(H_KS)` with the spectrum of
-  the closure stays out of scope
+  for every `k` and `q` (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
+  `eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`): for large `N` a `ℤ_N` sector has no
+  more states than a finite `U(1)` sector (`LGT.ZNLimit.eventually_encard_le`,
+  `Gauge/PrescribedDivergence.lean`), since an integer charge distribution neutral on every
+  component is a divergence (`LGT.Lattice.exists_divergence_eq_of_sum_reachable`), the `U(1)`
+  Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
+  and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
+  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
+  spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:

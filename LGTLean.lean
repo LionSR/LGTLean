@@ -94,6 +94,7 @@ import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
+import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
