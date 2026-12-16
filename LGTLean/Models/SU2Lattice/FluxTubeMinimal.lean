@@ -84,6 +84,8 @@ representations on the blocks and is insensitive to the coupling. See
 
 * `LGT.RepBasis.configProj_eq_zero_of_cut` — a configuration whose boundary links of some cut
   separating the charges are all neutral under `z` does not occur in a state of the sector.
+* `LGT.RepBasis.le_sum_of_configProj_ne_zero` — every configuration occurring in a state of the
+  sector has energy at least `c (φ(y) - φ(x))`.
 * `LGT.RepBasis.exists_eigenvalue_eq_and_le` — **every eigenvalue of `H_E` in the sector is at
   least `c (φ(y) - φ(x))`**, for any group and matter.
 * `LGT.SU2Lattice.Untruncated.exists_eigenvalue_eq_and_le` — for untruncated `SU(2)` with
@@ -465,6 +467,45 @@ theorem configProj_eq_zero_of_cut [Fintype V] [Fintype E] {z : G} {χ : ι → �
     rw [sub_smul, one_smul, ← h1, sub_self]
   exact (smul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hω)
 
+/-- **Every configuration occurring in the sector of two charges costs at least
+`c (φ(y) - φ(x))`.** Let `z` act on every block `J` as a scalar `χ J`, and let the electric energy
+`f` be nonnegative and at least `c ≥ 0` on every block on which `z` acts nontrivially. Let `Ψ` be
+gauge invariant, with `z` acting at `x` by `ω ≠ 1` and trivially at every vertex other than `x`
+and `y`. Then every configuration `r` with `P_r Ψ ≠ 0` has energy `Σ_e f(r e)` at least
+`c (φ(y) - φ(x))` for every potential `φ` of slope at most one: the links carrying blocks charged
+under `z` meet every cut separating `x` from `y`. Source: arXiv:1503.02312v2, lines 1131–1157. -/
+theorem le_sum_of_configProj_ne_zero [Fintype V] [Fintype E] {z : G} {χ : ι → ℂ}
+    (hz : ∀ J, D J z = χ J • 1) {f : ι → ℝ} {c : ℝ} (hc : 0 ≤ c) (hf0 : ∀ J, 0 ≤ f J)
+    (hfc : ∀ J, χ J ≠ 1 → c ≤ f J) {x y : V} {ω : ℂ} (hω : ω ≠ 1) (φ : V → ℤ)
+    (hφ : ∀ e, |φ (Λ.src e) - φ (Λ.dst e)| ≤ 1)
+    {Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)}
+    (hΨ : ∀ g, ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).gauge g :
+      Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d))) Ψ = Ψ)
+    (hx : (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb x
+      ((matter x).charge z) Ψ = ω • Ψ)
+    (hv : ∀ v, v ≠ x → v ≠ y → (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb v
+      ((matter v).charge z) Ψ = Ψ)
+    {r : E → ι} (hr : configProj d MM r Ψ ≠ 0) :
+    c * ((φ y - φ x : ℤ) : ℝ) ≤ ∑ e, f (r e) := by
+  classical
+  -- the links carrying flux charged under `z` meet every cut
+  set T := Finset.univ.filter fun e ↦ χ (r e) ≠ 1
+  have hcut : ∀ A : Set V, x ∈ A → y ∉ A → ∃ e ∈ T, (Λ.src e ∈ A ↔ Λ.dst e ∉ A) := by
+    intro A hxA hyA
+    by_contra h
+    simp only [not_exists, not_and] at h
+    refine hr (configProj_eq_zero_of_cut Λ C matter hz hω hΨ hx hv r A hxA hyA fun e he ↦ ?_)
+    by_contra hχ
+    exact h e (Finset.mem_filter.mpr ⟨Finset.mem_univ e, hχ⟩) he
+  have hcard := Lattice.sub_le_card_of_forall_cut Λ T φ hφ hcut
+  calc c * ((φ y - φ x : ℤ) : ℝ) ≤ c * T.card :=
+        mul_le_mul_of_nonneg_left (by exact_mod_cast hcard) hc
+    _ = T.card • c := by rw [nsmul_eq_mul, mul_comm]
+    _ ≤ ∑ e ∈ T, f (r e) := Finset.card_nsmul_le_sum _ _ _ fun e he ↦
+        hfc _ (Finset.mem_filter.mp he).2
+    _ ≤ ∑ e, f (r e) := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        fun e _ _ ↦ hf0 _
+
 /-- **The flux tube minimizes the electric energy between two charges.** Let `z` act on every
 block `J` as a scalar `χ J`, and let the electric energy `f` be nonnegative and at least `c ≥ 0` on
 every block on which `z` acts nontrivially. Let `Ψ` be a gauge-invariant eigenvector of
@@ -500,24 +541,8 @@ theorem exists_eigenvalue_eq_and_le [Fintype V] [Fintype E] {z : G} {χ : ι →
     have h2 : (a - ∑ e, (f (r e) : ℂ)) • configProj d MM r Ψ = 0 := by
       rw [sub_smul, ← h1, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hr)
-  -- the links carrying flux charged under `z` meet every cut
-  set T := Finset.univ.filter fun e ↦ χ (r e) ≠ 1
-  have hcut : ∀ A : Set V, x ∈ A → y ∉ A → ∃ e ∈ T, (Λ.src e ∈ A ↔ Λ.dst e ∉ A) := by
-    intro A hxA hyA
-    by_contra h
-    simp only [not_exists, not_and] at h
-    refine hr (configProj_eq_zero_of_cut Λ C matter hz hω hΨ hx hv r A hxA hyA fun e he ↦ ?_)
-    by_contra hχ
-    exact h e (Finset.mem_filter.mpr ⟨Finset.mem_univ e, hχ⟩) he
-  have hcard := Lattice.sub_le_card_of_forall_cut Λ T φ hφ hcut
-  refine ⟨∑ e, f (r e), by rw [heq]; push_cast; rfl, ?_⟩
-  calc c * ((φ y - φ x : ℤ) : ℝ) ≤ c * T.card :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast hcard) hc
-    _ = T.card • c := by rw [nsmul_eq_mul, mul_comm]
-    _ ≤ ∑ e ∈ T, f (r e) := Finset.card_nsmul_le_sum _ _ _ fun e he ↦
-        hfc _ (Finset.mem_filter.mp he).2
-    _ ≤ ∑ e, f (r e) := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-        fun e _ _ ↦ hf0 _
+  exact ⟨∑ e, f (r e), by rw [heq]; push_cast; rfl,
+    le_sum_of_configProj_ne_zero Λ C matter hz hc hf0 hfc hω φ hφ hΨ hx hv hr⟩
 
 end RepBasis
 
