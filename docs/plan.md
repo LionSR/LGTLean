@@ -1130,8 +1130,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Net/BasisInner.lean`; `LGT.RepBasis.le_basisInner_electric`); for untruncated `SU(2)` the
   bound `(g²/2)·¾·(φ(y) − φ(x))⟨Ψ, Ψ⟩` (`LGT.SU2Lattice.Untruncated.le_basisInner_electric`)
   is attained by the string (`basisInner_electric_fermionHopping_vacuum`)
-- [ ] relate `LGT.SU2Irreps.linkInnerHom` to `ManyBody.basisInner` of the rescaled monomial
-  basis on one link, and move `ManyBody.basisInner` to QICLean with `ManyBody.LocalNet`
+- [x] the link inner product is `ManyBody.basisInner` of the rescaled monomial basis
+  (`LGT.SU2Irreps.linkInnerHom_eq_basisInner`, `LGT.SU2Irreps.linkBasis` in
+  `Realization/SU2ClebschGordan.lean`, via `ManyBody.basisInner_dfinsuppBasis`); `linkBasis`
+  replaces `linkState`, and `linkL2_linkBasis` sends it to the Peter–Weyl basis
+- [ ] move `ManyBody.basisInner` to QICLean with `ManyBody.LocalNet`
 - [x] the `S₃` screening counterexample (`Examples/S3Screening.lean`): static charges in the
   two-dimensional representation of `S₃ ≅ D₃`, bound by loops of flux around two plaquettes,
   have energy `8 f(r)` at every distance (`LGT.S3Screening.screenedState_rectangle`,
@@ -1291,9 +1294,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
   `LGT.RepBasis.matrixRepresentation`, the copy in `States/CompleteReducibility.lean` and the
   local notation of `Realization/FiniteFourier.lean`
+- [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
+  `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
-  together with `Matrix.mulVecRepresentation`; derive `LGT.RepBasis.exists_eq_smul_one_of_mem_center`
-  from `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`
+  together with `Matrix.mulVecRepresentation`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
