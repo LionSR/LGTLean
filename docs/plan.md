@@ -1427,15 +1427,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariance of the coefficients under the simultaneous gauge action, span by the twirls of the
   product operators, dimension the number of orbits on pairs of configurations, and Burnside's
   count (`Realization/GroupElementInvariantOperators.lean`,
-  `LGT.GroupElement.commute_gauge_iff_mem_span`, `finrank_centralizer_gauge_mul`)
+  `LGT.GroupElement.commute_gauge_iff_mem_span`, `finrank_centralizer_pureGauge_mul`)
 - [x] Wilson loops of one representation do not span for a nonabelian group: they are invariant
   under automorphisms preserving its character, and for `D₄` in its faithful two-dimensional
   representation a gauge-invariant diagonal operator lies outside the algebra they generate
   (1503.02312 lines 661–670, 807–812; `Realization/GroupElementLoopAutomorphism.lean`,
   `Examples/D4WilsonLoops.lean`)
-- [ ] gauge-invariant operators for nonabelian groups with matter, and for compact nonabelian
-  groups; Wilson loops in all representations for a group with a class-preserving outer
-  automorphism (order 32 at least); the spin-network form of the twirl span
+- [x] gauge-invariant operators of a finite group with matter in the group-element basis
+  (1503.02312 lines 807–812): for any finite-dimensional matter with gauge actions `u_v`, they
+  are spanned by the twirls of the product operators `|g⟩⟨g'| ⊗ ⊗_v |m_v⟩⟨m'_v|`, an instance of
+  the twirl span for any gauge system and spanning family
+  (`LGT.GaugeSystem.commute_gauge_iff_mem_span_gaugeTwirl`, `Rep/GaugeTwirl.lean`); over a field
+  their dimension times `|G|^{|V|}` is `Σ_k |Fix k|² ∏_v χ_v(k_v) χ_v(k_v⁻¹)`
+  (`Matrix.finrank_centralizer_mul_card`, `Net/MatrixCommutant.lean`;
+  `LGT.GroupElement.commute_gauge_iff_mem_span`, `finrank_centralizer_gauge_mul_card`); for
+  charges permuting the basis states (Higgs matter, no matter) the twirl of a product operator is
+  its orbit average (`gaugeTwirl_single`) and the dimension the number of orbits on pairs
+  (`finrank_centralizer_gauge_mul`); strings `c(m_x⁻¹ hol_p(g) m_y)` bounded by Higgs matter are
+  gauge invariant for every `c` (`commute_gauge_diagonal_higgsString`)
+- [ ] gauge-invariant operators for compact nonabelian groups; Wilson loops in all
+  representations for a group with a class-preserving outer automorphism (order 32 at least);
+  the spin-network form of the twirl span
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
