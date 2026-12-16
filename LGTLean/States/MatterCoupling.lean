@@ -7,6 +7,7 @@ import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.MPDO.Vertical.RepresentativeGroupedMarkedLemmaL
 import LGTLean.States.CompleteReducibility
+import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 
@@ -114,18 +115,6 @@ theorem evalWord_eq_prod_map [Fintype β] [DecidableEq β] (K : ι → Matrix β
 theorem trace_evalWord_append_comm (K : ι → Matrix β β ℂ) (u v : List ι) :
     (Kraus.evalWord K (u ++ v)).trace = (Kraus.evalWord K (v ++ u)).trace := by
   rw [Kraus.evalWord_append, Kraus.evalWord_append, Matrix.trace_mul_comm]
-
-/-- Conjugating every letter by `X` and `X' = X⁻¹` conjugates the evaluation of a word. -/
-theorem evalWord_conj {X X' : Matrix β β ℂ} (hXX' : X * X' = 1) (hX'X : X' * X = 1)
-    (K : ι → Matrix β β ℂ) (w : List ι) :
-    Kraus.evalWord (fun i ↦ X * K i * X') w = X * Kraus.evalWord K w * X' := by
-  induction w with
-  | nil => simp [hXX']
-  | cons i w ih =>
-    rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih]
-    calc X * K i * X' * (X * Kraus.evalWord K w * X') =
-        X * K i * (X' * X) * Kraus.evalWord K w * X' := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hX'X, Matrix.mul_one, Matrix.mul_assoc X]
 
 /-- **Eliminating a tensor that spans the identity.** If `Σ_b c_b B^b = 1`, the trace of an
 ordered product `U_0 ⋯ U_{N-1}` is the sum over `b_0, …, b_{N-1}` of

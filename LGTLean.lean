@@ -301,6 +301,7 @@ import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.LocalSymmetryIrrepBasis
+import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterGaugeTensorBlockStructure
 import LGTLean.States.MatterTensorBlocks

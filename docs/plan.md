@@ -500,6 +500,16 @@ Stage 4, started:
   source drops are roots of unity, trivial for a connected group
 - [x] the corrected corollary `thm:GlobalSymmUnitary`, block by block, with the `q` blocks
   permuted and phases kept (`LGT.MPS.exists_perm_gaugePhaseEquiv_of_rotatePhysical`)
+- [x] Proposition `prop:invGauge1`: a matter tensor (matrix units) and a unitary representation
+  `Θ = X^∨ ⊗ X` coupling to any gauge-field MPS with a local symmetry; `Θ(g)` is trivial exactly
+  when `X(g)` is scalar (`States/MatterCoupling.lean`,
+  `LGT.MPS.exists_matter_coupling_of_gauge_invariant`)
+- [x] Proposition `prop:InverseGaugeNES`: global symmetry of `ψ_A` when `1 ∈ span B`
+  (`LGT.MPS.isOnSiteSymmetric_of_matter_gauge_invariant`), and `Θ(g)·A = X(g)⁻¹ A X(g)` with the
+  same `X` when `A` is in canonical form with the block structure of `B`
+  (`exists_projectiveRepresentation_withBlocksTensor_twist_eq`)
+- [ ] move the word and trace lemmas of `States/MatterCoupling.lean` (`mpv_conj`,
+  `trace_prod_ofFn_eq_sum`, `markedTensor_conj`) to TNLean
 - [ ] move `QuantumCircuit.productSubmodule` to QICLean and `LGT.MPS.mpv_comp_add`,
   `sum_mul_mpv_update_update` to TNLean
 - [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`
