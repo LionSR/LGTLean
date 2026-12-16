@@ -153,8 +153,8 @@ Notes:
   two fermionic ancilla species of arXiv:1303.5040 on one plaquette give the
   source's `−(2ε⁴/Δ³)(U_□ + U_□†)` with no ordering sign,
   with global bounds, and with bounds uniform in the size of the lattice (error
-  per plaquette, multiplicities, gap per excited ancilla); the two-species
-  fermionic ancillas and non-commuting hops are open. With hop amplitudes
+  per plaquette, multiplicities, gap per excited ancilla); one species on a
+  whole lattice and non-commuting hops are open. With hop amplitudes
   `κ₀/N₀` the bounds hold uniformly in
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
