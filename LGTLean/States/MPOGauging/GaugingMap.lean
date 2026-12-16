@@ -60,6 +60,7 @@ Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 852–988.
 * `LGT.MPOGauging.gaugeProj_eq_sum` — `𝒫` expanded over the local terms.
 * `LGT.MPOGauging.gaugingMap_apply_eq_sum`, `LGT.MPOGauging.gaugingMap_apply` — `eq:gaugeop`.
 * `LGT.MPOGauging.gaugingMap_mul_mpo` — `𝒢 U_h = 𝒢` (`MPOgaugedinv`).
+* `LGT.MPOGauging.placeOp_localOp_mul_gaugingMap` — `û^{[i]}_g 𝒢 = 𝒢`.
 -/
 
 open scoped Matrix Kronecker
@@ -412,6 +413,15 @@ theorem gaugingMap_mul_mpo (hL : 1 < L) (hfus : IsExactFusion fd)
   simp only [hfac]
   rw [trace_list_prod_ofFn_mul_comm]
   simp only [Matrix.mul_assoc, fusionV_mul_edgeTensor_mul_fusionW htriv]
+
+/-- **The gauged states are invariant under the local operators** (arXiv:2209.07355, lines
+852–857): `û^{[i]}_g 𝒢 = 𝒢`, since `û^{[i]}_g 𝒫 = 𝒫`. -/
+theorem placeOp_localOp_mul_gaugingMap (hL : 1 < L) (hfus : IsExactFusion fd)
+    (htriv : IsTrivialAssociator fd) (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
+    {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
+    (v : Fin (F.bondDim 1) → ℂ) (i : Fin L) (g : G) :
+    placeOp L i (localOp fd g) * gaugingMap fd v L = gaugingMap fd v L := by
+  rw [gaugingMap, ← Matrix.mul_assoc, placeOp_localOp_mul_gaugeProj hL hfus htriv hinj hZ]
 
 end MPOGauging
 
