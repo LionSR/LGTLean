@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.CycleDecomposition
+import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Models.FluxMatter.GaugeAction
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
@@ -476,20 +476,6 @@ section Combinatorics
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype E] (Λ : Lattice V E)
 
-omit [DecidableEq E] in
-open scoped Classical in
-/-- **The divergences of a flux sum to zero over the vertices reachable from a vertex**: links
-leaving that set would have to end outside it. -/
-theorem sum_divergence_reachable [Fintype V] {X : Type*} [AddCommGroup X] (l : E → X) (v : V) :
-    ∑ w ∈ Finset.univ.filter (fun w ↦ Nonempty (Λ.Path v w)), Λ.divergence l w = 0 := by
-  have hlink : ∀ e, Nonempty (Λ.Path v (Λ.src e)) ↔ Nonempty (Λ.Path v (Λ.dst e)) := fun e ↦
-    ⟨fun ⟨p⟩ ↦ ⟨p.append (.forward e (.nil _))⟩, fun ⟨p⟩ ↦ ⟨p.append (.backward e (.nil _))⟩⟩
-  have h := Lattice.sum_zsmul_divergence (Λ := Λ) l
-    (fun w ↦ if Nonempty (Λ.Path v w) then 1 else 0)
-  simp only [hlink, sub_self, zero_smul, Finset.sum_const_zero, ite_smul, one_smul] at h
-  rw [Finset.sum_filter]
-  exact h
-
 omit [DecidableEq V] [DecidableEq E] [Fintype E] in
 /-- A list of vertices, each carrying an element of a nonempty type, lifts to a list of pairs. -/
 theorem exists_list_sigma {P : V → Type*} (L : List V) (h : ∀ w ∈ L, Nonempty (P w)) :
@@ -561,7 +547,7 @@ theorem exists_string_or_junction [Finite V] {N : ℕ} [NeZero N] (a : V → ℤ
   have := Fintype.ofFinite V
   set C := Finset.univ.filter fun w ↦ Nonempty (Λ.Path v w)
   have hsum : ∑ w ∈ C, ((a w : ℤ) : ZMod N) = 0 := by
-    rw [← sum_divergence_reachable Λ u v]
+    rw [← Λ.sum_divergence_reachable u v]
     exact Finset.sum_congr rfl fun w _ ↦ (ha w).symm
   by_cases hp : ∃ w ∈ C, a w = -a v
   · obtain ⟨w, hwC, hw⟩ := hp

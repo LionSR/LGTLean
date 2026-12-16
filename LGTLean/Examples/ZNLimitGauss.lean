@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.ZNLimitSpectrum
+import LGTLean.Gauge.PrescribedDivergence
 
 /-!
 # The `ℤ_N` gauge theory as `N → ∞`: convergence of the low spectrum on the Gauss law sectors
@@ -32,23 +33,24 @@ confinement of `LGTLean.Examples.ZNLimitConfinement` controls uniformly in `N`, 
 any sets of basis states compatible in these two ways
 (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and applies.
 
-*The theorem.* For every `k` below the number of flux states of the `U(1)` sector, the `k`-th
-eigenvalue of `H_N + λ |E|` on the `ℤ_N` sector of charges `q mod N` tends to the `k`-th min–max
-value of `H_KS` on the `U(1)` sector of charges `q`
-(`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
-`LGT.ZNLimit.eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`). When the `U(1)` sector
-contains a flux and some plaquette loop has nonzero flow, the sector is infinite and the
-statement holds for every `k` (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss_of_mem`).
+*Small sectors.* When the `U(1)` sector has at most `k` flux states, its `k`-th min–max value is
+the infimum `0` over no trial spaces, and so is that of the `ℤ_N` sector for large `N`, which then
+has no more states (`LGT.ZNLimit.eventually_encard_le`). If the `U(1)` sector is empty, the charge
+of some component of the lattice is nonzero, hence nonzero modulo `N` once `Σ_v |q_v| < N`, and the
+`ℤ_N` sector is empty (`LGT.Lattice.exists_divergence_eq_of_zmod`). If it is finite and nonempty,
+every closed path has zero flow (`LGT.ZNLimit.infinite_divergence_eq_of_mem`), so a
+divergence-free `ℤ_N` flux is zero (`LGT.Lattice.IsDivergenceFree.eq_zero_of_flow_eq_zero`) and
+the `ℤ_N` sector has at most one state.
 
-**Scope restriction (low spectrum as min–max values, finite lattice, sectors with more than `k`
-states):** as in `LGTLean.Examples.ZNLimitSpectrum`, "tends to" is formalized as the convergence
-of eigenvalues to min–max values over finitely supported wave functions, on a finite lattice, with
-the scaling `λ = g² / δ²` and plaquette coupling `1 / g²`. On a sector the statement assumes that
-the `U(1)` sector has more than `k` flux states, so that its `k`-th min–max value is a genuine
-level rather than the value `0` given to an infimum over no trial spaces. Dropping this hypothesis
-needs that a `ℤ_N` sector has, for large `N`, no more states than the `U(1)` sector (true since
-the incidence matrix of a graph is totally unimodular), which is not formalized. See
-`docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+*The theorem.* For every `k`, the `k`-th eigenvalue of `H_N + λ |E|` on the `ℤ_N` sector of
+charges `q mod N` tends to the `k`-th min–max value of `H_KS` on the `U(1)` sector of charges `q`
+(`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
+`LGT.ZNLimit.eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`).
+
+**Scope restriction (low spectrum as min–max values, finite lattice):** as in
+`LGTLean.Examples.ZNLimitSpectrum`, "tends to" is formalized as the convergence of eigenvalues to
+min–max values over finitely supported wave functions, on a finite lattice, with the scaling
+`λ = g² / δ²` and plaquette coupling `1 / g²`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`), line 726 (`eq:abKS`), lines 746–758 (the Gauss law of compact
@@ -60,8 +62,9 @@ QED with static charges) and lines 871–884 (the `ℤ_N` Gauss law with static 
   a flux window.
 * `LGT.ZNLimit.infinite_divergence_eq_of_mem` — a nonempty `U(1)` sector of a lattice with a
   closed path of nonzero flow is infinite.
+* `LGT.ZNLimit.eventually_encard_le` — for large `N`, a `ℤ_N` sector has no more states than a
+  finite `U(1)` sector.
 * `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
-  `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss_of_mem`,
   `LGT.ZNLimit.eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt` — **the low spectrum of the
   untruncated `ℤ_N` theory on a Gauss law sector converges to that of compact QED on the
   corresponding sector**.
@@ -105,15 +108,47 @@ theorem infinite_divergence_eq_of_mem {q : V → ℤ} {l₀ : E → ℤ}
   · rw [Lattice.divergence_add, Lattice.divergence_zsmul_right, Lattice.Path.divergence_flow_loop,
       zero_smul, add_zero, hl₀]
 
+omit [DecidableEq E] [Fintype V] in
+/-- **For large `N`, a `ℤ_N` Gauss law sector has no more states than a finite `U(1)` one**: if
+the `U(1)` sector `div l = q` is finite, then for all large `N` the `ℤ_N` sector
+`div l ≡ q (mod N)` has at most as many flux states. If the `U(1)` sector is empty, so is the
+`ℤ_N` one once `Σ_v |q_v| < N` (`LGT.Lattice.exists_divergence_eq_of_zmod`); if it contains a
+flux, every closed path has zero flow (`LGT.ZNLimit.infinite_divergence_eq_of_mem`), and the
+`ℤ_N` sector has at most one state (`LGT.Lattice.IsDivergenceFree.eq_zero_of_flow_eq_zero`).
+Source: arXiv:1503.02312, lines 746–758 and 871–884. -/
+theorem eventually_encard_le [Finite V] (q : V → ℤ)
+    (hS : {l : E → ℤ | ∀ v, Λ.divergence l v = q v}.Finite) :
+    ∀ᶠ N in atTop, {l : E → ZMod N | ∀ v, Λ.divergence l v = (q v : ZMod N)}.encard ≤
+      {l : E → ℤ | ∀ v, Λ.divergence l v = q v}.encard := by
+  classical
+  have := Fintype.ofFinite V
+  rcases Set.eq_empty_or_nonempty {l : E → ℤ | ∀ v, Λ.divergence l v = q v} with h0 | ⟨l₀, hl₀⟩
+  · filter_upwards [(tendsto_natCast_atTop_atTop (R := ℤ)).eventually_gt_atTop (∑ v, |q v|)]
+      with N hN
+    rw [h0, Set.encard_empty, nonpos_iff_eq_zero, Set.encard_eq_zero]
+    refine Set.eq_empty_of_forall_notMem fun u hu ↦ ?_
+    obtain ⟨l, hl⟩ := Λ.exists_divergence_eq_of_zmod hN (Set.mem_ofPred.mp hu)
+    exact (Set.eq_empty_iff_forall_notMem.mp h0) l (Set.mem_ofPred.mpr hl)
+  · have hflow : ∀ (x : V) (c : Λ.Path x x), c.flow = 0 := fun x c ↦ by
+      by_contra hc
+      exact infinite_divergence_eq_of_mem Λ (Set.mem_ofPred.mp hl₀) c hc hS
+    refine Eventually.of_forall fun N ↦ ?_
+    refine (Set.encard_le_one_iff.mpr fun u u' hu hu' ↦ ?_).trans
+      (Set.one_le_encard_iff_nonempty.mpr ⟨l₀, hl₀⟩)
+    have h : Λ.IsDivergenceFree (u - u') := fun v ↦ by
+      rw [Lattice.divergence_sub, Set.mem_ofPred.mp hu v, Set.mem_ofPred.mp hu' v, sub_self]
+    exact sub_eq_zero.mp (h.eq_zero_of_flow_eq_zero hflow)
+
 /-- **The large-`N` limit of the low spectrum on a Gauss law sector**: on a finite lattice with
 plaquette loops `plaq p` and static charges `q`, with `λ = g² / δ²`, `δ = 2π / N`, and plaquette
-coupling `1 / g²`, let the `U(1)` sector `{l | div l = q}` have more than `k` flux states. Then
-the `k`-th min–max value of `H_N + λ |E|` on the `ℤ_N` sector `{l | div l ≡ q (mod N)}`, its
-`k`-th smallest eigenvalue there (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as
-`N → ∞` to the `k`-th min–max value of `H_KS` over the finitely supported wave functions of the
-`U(1)` sector. Source: arXiv:1503.02312, lines 856–866, line 726, lines 746–758 and 871–884. -/
-theorem tendsto_minMaxValue_hamiltonianZN_gauss {g : ℝ} (hg : g ≠ 0) (q : V → ℤ) {k : ℕ}
-    (hk : (k : ℕ∞) < {l : E → ℤ | ∀ v, Λ.divergence l v = q v}.encard) :
+coupling `1 / g²`, for every `k` the `k`-th min–max value of `H_N + λ |E|` on the `ℤ_N` sector
+`{l | div l ≡ q (mod N)}`, its `k`-th smallest eigenvalue there when the sector has more than `k`
+states (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as `N → ∞` to the `k`-th min–max
+value of `H_KS` over the finitely supported wave functions of the `U(1)` sector `{l | div l = q}`.
+When the `U(1)` sector has at most `k` states, both values are eventually the infimum `0` over no
+trial spaces (`LGT.ZNLimit.eventually_encard_le`). Source: arXiv:1503.02312, lines 856–866,
+line 726, lines 746–758 and 871–884. -/
+theorem tendsto_minMaxValue_hamiltonianZN_gauss {g : ℝ} (hg : g ≠ 0) (q : V → ℤ) (k : ℕ) :
     Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
         ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1)
           {l : E → ZMod N | ∀ v, Λ.divergence l v = (q v : ZMod N)} k) atTop
@@ -122,41 +157,29 @@ theorem tendsto_minMaxValue_hamiltonianZN_gauss {g : ℝ} (hg : g ≠ 0) (q : V 
     (S' := fun N ↦ {l : E → ZMod N | ∀ v, Λ.divergence l v = (q v : ZMod N)})
     (fun N l hl ↦ Set.mem_ofPred.mpr fun v ↦ by rw [divergence_reduce, Set.mem_ofPred.mp hl v])
     (eventually_divergence_eq_of_reduce Λ q) fun hS ↦ ?_
-  exfalso
-  obtain ⟨t, hts, htc⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hk)
-  obtain ⟨s, rfl⟩ := (Set.finite_of_encard_eq_coe (k := k + 1)
-    (by rw [htc, Nat.cast_succ])).exists_finset_coe
-  rw [Set.encard_coe_eq_coe_finsetCard] at htc
-  have hcard : s.card = k + 1 := by exact_mod_cast htc
-  have hne := minMaxBounds_nonempty (hamiltonianKS Λ plaq g) hts hcard.ge
-  rw [hS] at hne
-  exact Set.not_nonempty_empty hne
+  have hk : {l : E → ℤ | ∀ v, Λ.divergence l v = q v}.encard ≤ k := not_lt.mp fun hk ↦ by
+    obtain ⟨t, hts, htc⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hk)
+    obtain ⟨s, rfl⟩ := (Set.finite_of_encard_eq_coe (k := k + 1)
+      (by rw [htc, Nat.cast_succ])).exists_finset_coe
+    rw [Set.encard_coe_eq_coe_finsetCard] at htc
+    have hcard : s.card = k + 1 := by exact_mod_cast htc
+    have hne := minMaxBounds_nonempty (hamiltonianKS Λ plaq g) hts hcard.ge
+    rw [hS] at hne
+    exact Set.not_nonempty_empty hne
+  filter_upwards [eventually_encard_le Λ q (Set.finite_of_encard_le_coe hk)] with N hN
+  refine Set.eq_empty_of_forall_notMem fun e he ↦ ?_
+  obtain ⟨s, hsS, hs⟩ := exists_card_of_mem_minMaxBounds he
+  have h := (Set.encard_le_encard hsS).trans (hN.trans hk)
+  rw [Set.encard_coe_eq_coe_finsetCard, Nat.cast_le] at h
+  omega
 
-/-- **The large-`N` limit on a Gauss law sector, for every level**: if the `U(1)` sector of
-charges `q` contains a flux `l₀` and some plaquette loop has nonzero flow, the sector is infinite
-(`LGT.ZNLimit.infinite_divergence_eq_of_mem`), and for every `k` the `k`-th eigenvalue of
-`H_N + λ |E|` on the `ℤ_N` sector of charges `q mod N` tends to the `k`-th min–max value of
+/-- **The large-`N` limit on a Gauss law sector, eigenvalue by eigenvalue**: for every `k` and
+every `ε > 0`, for all large `N` the `k`-th smallest eigenvalue of the compression of
+`H_N + λ |E|` to the `ℤ_N` sector `div l ≡ q (mod N)` (the index `n - 1 - k` in the decreasing
+order), when the sector has more than `k` states, lies within `ε` of the `k`-th min–max value of
 `H_KS` on the `U(1)` sector. Source: arXiv:1503.02312, lines 856–866 and 871–884. -/
-theorem tendsto_minMaxValue_hamiltonianZN_gauss_of_mem {g : ℝ} (hg : g ≠ 0) {q : V → ℤ}
-    {l₀ : E → ℤ} (hl₀ : ∀ v, Λ.divergence l₀ v = q v) {p : P} (hp : (plaq p).2.flow ≠ 0)
-    (k : ℕ) :
-    Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
-        ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1)
-          {l : E → ZMod N | ∀ v, Λ.divergence l v = (q v : ZMod N)} k) atTop
-      (𝓝 (minMaxValue (hamiltonianKS Λ plaq g) {l : E → ℤ | ∀ v, Λ.divergence l v = q v} k)) :=
-  tendsto_minMaxValue_hamiltonianZN_gauss Λ plaq hg q (by
-    rw [(infinite_divergence_eq_of_mem Λ hl₀ (plaq p).2 hp).encard_eq]
-    exact ENat.natCast_lt_top k)
-
-/-- **The large-`N` limit on a Gauss law sector, eigenvalue by eigenvalue**: if the `U(1)` sector
-of charges `q` has more than `k` flux states, then for every `ε > 0`, for all large `N` the
-`k`-th smallest eigenvalue of the compression of `H_N + λ |E|` to the `ℤ_N` sector
-`div l ≡ q (mod N)` (the index `n - 1 - k` in the decreasing order) lies within `ε` of the
-`k`-th min–max value of `H_KS` on the `U(1)` sector. Source: arXiv:1503.02312, lines 856–866
-and 871–884. -/
 theorem eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt {g : ℝ} (hg : g ≠ 0) (q : V → ℤ)
-    {k : ℕ} (hk : (k : ℕ∞) < {l : E → ℤ | ∀ v, Λ.divergence l v = q v}.encard) {ε : ℝ}
-    (hε : 0 < ε) :
+    {k : ℕ} {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ [NeZero N] (n : ℕ)
       (hn : Module.finrank ℂ (EuclideanSpace ℂ (Finset.univ.filter fun l : E → ZMod N ↦
         ∀ v, Λ.divergence l v = (q v : ZMod N))) = n) (hkn : k < n),
@@ -166,7 +189,7 @@ theorem eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt {g : ℝ} (hg : g �
             (coupling N g * Fintype.card E))).eigenvalues hn ⟨n - 1 - k, by omega⟩ -
         minMaxValue (hamiltonianKS Λ plaq g) {l : E → ℤ | ∀ v, Λ.divergence l v = q v} k| <
         ε := by
-  filter_upwards [(tendsto_minMaxValue_hamiltonianZN_gauss Λ plaq hg q hk).eventually
+  filter_upwards [(tendsto_minMaxValue_hamiltonianZN_gauss Λ plaq hg q k).eventually
     (Metric.ball_mem_nhds _ hε)] with N hN _ n hn hkn
   have h := minMaxValue_eq_eigenvalues (isSymmetric_compressAlong
     (s := Finset.univ.filter fun l : E → ZMod N ↦ ∀ v, Λ.divergence l v = (q v : ZMod N)) id
