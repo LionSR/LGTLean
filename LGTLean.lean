@@ -182,6 +182,7 @@ import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CutoffFlux
+import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FiniteFourier

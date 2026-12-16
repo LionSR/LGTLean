@@ -462,8 +462,12 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   summed over vertices, local fix `docs/paper-gaps/zcr16_naive_mass_sum.tex`)
 - [x] staggered fermions of `N` colours for any representation (1409.3085 Props. 1–2, lines
   165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
-  single-hole laws (`Realization/StaggeredFermion.lean`); the identity `e^{iψ†qψ} = Λ(D(g))` is
-  not formalized
+  single-hole laws (`Realization/StaggeredFermion.lean`); the one-body operator
+  `ψ†qψ = Σ q_{ab} ψ†_a ψ_b` with `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`, and `e^{ψ†qψ} = Λ(e^q)` in the
+  matrices of any basis of the Fock space, so `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N` whenever
+  `D(g) = e^{iq}` (`Realization/FermionBilinear.lean`,
+  `LGT.FermionFock.toMatrixAlgEquiv_secondQ_exp`, `toMatrixAlgEquiv_staggeredMatter_charge`);
+  `LGT.FermionFock.exp_mul_eq_of_mul_eq` moves to QICLean
 - [x] an auxiliary gauge field of a group `A` in a one-dimensional representation
   (`Gauge/AuxiliaryField.lean`): the enlarged link `U' = U ⊗ V`, the matter coupling
   `Matter.AuxCharge`, the enlarged system and Kogut–Susskind Hamiltonian, `(1⊗ω)H' = H⊗ω` for
