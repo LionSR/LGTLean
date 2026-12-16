@@ -4,10 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FermionElimination
-import LGTLean.Rep.MatrixRepresentation
-import Mathlib.Analysis.Complex.Polynomial.Basic
+import LGTLean.Realization.FiniteFourier
 import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.RepresentationTheory.Irreducible
 
 /-!
 # Elimination of the fermions with links in the representation basis
@@ -68,20 +66,16 @@ section Schur
 variable {G : Type*} [Group G] {k : Type*} [Fintype k] [DecidableEq k]
 
 /-- **Schur's lemma for a central element**: a central element of `G` acts on an irreducible
-representation as a scalar. This is why the element `z` of arXiv:1805.05347, lines 471–473, acts
+representation as a scalar, by Schur's lemma
+`LGT.FiniteFourier.mem_range_scalar_of_isIrreducible` applied to `ρ z`, which commutes with every
+`ρ h`. This is why the element `z` of arXiv:1805.05347, lines 471–473, acts
 on every block of the link as a sign. -/
 theorem exists_eq_smul_one_of_mem_center (ρ : G →* Matrix k k ℂ)
     [(mulVecRepresentation ρ).IsIrreducible] {z : G} (hz : z ∈ Subgroup.center G) :
     ∃ c : ℂ, ρ z = c • 1 := by
-  obtain ⟨c, hc⟩ :=
-    (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
-      (ρ := Matrix.mulVecRepresentation ρ)).2
-      (Representation.IntertwiningMap.centralMul (mulVecRepresentation ρ) z hz)
-  refine ⟨c, Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)⟩
-  have h := congrArg (fun f ↦ f v) hc
-  simp only [Representation.IntertwiningMap.algebraMap_apply] at h
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
-  exact h.symm
+  obtain ⟨c, hc⟩ := FiniteFourier.mem_range_scalar_of_isIrreducible ρ (X := ρ z) fun h ↦ by
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz h]
+  exact ⟨c, by rw [← hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]⟩
 
 end Schur
 
