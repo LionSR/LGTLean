@@ -54,10 +54,10 @@ Notes:
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, open): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
-  formalized for finite groups, with completeness of the irreducible
-  representations stated as bijectivity of the group-algebra map, and Prop. 3
-  stopping before the Clebsch–Gordan step, which as printed needs
-  multiplicity-free tensor products.
+  formalized for finite groups under the source's notion of a complete family of
+  irreducible representations (equivalent to bijectivity of the group-algebra
+  map), and Prop. 3 with multiplicity labels (as printed it needs
+  multiplicity-free tensor products, a local fix). The compact case is open.
 - `su2_monomial_coupling.tex` (scope restriction, resolved): the explicit `SU(2)`
   coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
   monomial bases of the spaces of homogeneous polynomials and intertwiners

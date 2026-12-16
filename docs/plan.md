@@ -1261,9 +1261,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the group-element link variable in the representation basis
   (`fourierAdjoint_U_fourier_single`; scope restriction
   `docs/paper-gaps/zb14_finite_fourier_scope.tex`)
-- [ ] for the finite Fourier transform: bijectivity of the group-algebra map from irreducibility
-  in Mathlib's sense; the Clebsch–Gordan form `Uj` with multiplicity labels; move the
-  orthogonality and unitarization to QICLean
+- [x] complete families of irreducible representations of a finite group: `groupAlgebraMap` is
+  bijective iff the `D_J` are irreducible, pairwise inequivalent and complete in the sense of
+  Mathlib's `Representation.IsIrreducible` and `Representation.Equiv`
+  (`LGT.FiniteFourier.bijective_groupAlgebraMap_iff`), so the Fourier results of
+  arXiv:1409.3085, lines 93–101, hold under the source's hypotheses; Burnside's theorem for the
+  family (`surjective_groupAlgebraMap_of_isIrreducible`)
+- [x] Proposition 3 of arXiv:1409.3085 (`Uj`, lines 480–482) with multiplicity labels, over an
+  orthonormal basis of the intertwiners `J ⊗ j → K`
+  (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed when `K` occurs
+  once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
+- [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean;
+  move `LGT.RepBasis.matrixRepresentation` down to the realization layer and merge it with
+  `mulVecRepresentation` of `States/CompleteReducibility.lean`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
