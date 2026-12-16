@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FermionElimination
+import LGTLean.Rep.MatrixRepresentation
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.RepresentationTheory.Irreducible
@@ -29,8 +30,6 @@ the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_e
 
 ## Main definitions
 
-* `LGT.RepBasis.matrixRepresentation` — the representation of `G` on `ℂ^k` of a homomorphism
-  into the matrices, for the irreducibility of the blocks.
 * `LGT.RepBasisLattice.system` — the gauge system with links in the representation basis and the
   matter `m` at every vertex.
 * `LGT.RepBasisLattice.eliminationSetup` — its fermion elimination.
@@ -56,6 +55,7 @@ arXiv:1805.05347, lines 196–220 and 275–302 and appendix A, lines 466–514.
 -/
 
 open scoped TensorProduct
+open Matrix (mulVecRepresentation)
 
 noncomputable section
 
@@ -67,21 +67,16 @@ section Schur
 
 variable {G : Type*} [Group G] {k : Type*} [Fintype k] [DecidableEq k]
 
-/-- The representation of `G` on `ℂ^k` of a homomorphism into the `k × k` matrices. -/
-abbrev matrixRepresentation (ρ : G →* Matrix k k ℂ) : Representation ℂ G (k → ℂ) :=
-  (Matrix.toLinAlgEquiv' : Matrix k k ℂ ≃ₐ[ℂ] Module.End ℂ (k → ℂ)).toRingEquiv.toMonoidHom.comp
-    ρ
-
 /-- **Schur's lemma for a central element**: a central element of `G` acts on an irreducible
 representation as a scalar. This is why the element `z` of arXiv:1805.05347, lines 471–473, acts
 on every block of the link as a sign. -/
 theorem exists_eq_smul_one_of_mem_center (ρ : G →* Matrix k k ℂ)
-    [(matrixRepresentation ρ).IsIrreducible] {z : G} (hz : z ∈ Subgroup.center G) :
+    [(mulVecRepresentation ρ).IsIrreducible] {z : G} (hz : z ∈ Subgroup.center G) :
     ∃ c : ℂ, ρ z = c • 1 := by
   obtain ⟨c, hc⟩ :=
     (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
-      (ρ := matrixRepresentation ρ)).2
-      (Representation.IntertwiningMap.centralMul (matrixRepresentation ρ) z hz)
+      (ρ := Matrix.mulVecRepresentation ρ)).2
+      (Representation.IntertwiningMap.centralMul (mulVecRepresentation ρ) z hz)
   refine ⟨c, Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)⟩
   have h := congrArg (fun f ↦ f v) hc
   simp only [Representation.IntertwiningMap.algebraMap_apply] at h
@@ -108,7 +103,7 @@ theorem Coupling.left_eq_electric (C : Coupling DJ Dj) {z : G} (hz : z * z = 1) 
 
 /-- For irreducible blocks and a central element `z` of order two, the left translation by `z` is
 the function of the representation given by the scalars `D_J(z) = ε_J` of Schur's lemma. -/
-theorem Coupling.exists_left_eq_electric [∀ J, (matrixRepresentation (DJ J)).IsIrreducible]
+theorem Coupling.exists_left_eq_electric [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible]
     (C : Coupling DJ Dj) {z : G} (hzc : z ∈ Subgroup.center G) (hz : z * z = 1) :
     ∃ ε : ι → ℂ, (∀ J, DJ J z = ε J • 1) ∧
       (C.gaugeLink.left z : Module.End ℂ (Space d)) = electric ε := by
@@ -162,7 +157,7 @@ theorem eliminationSetup_P (O : LinkOrder Λ) {z : G} (hz : z * z = 1) {ε : ι 
 /-- **`P_ℓ` for a central element and irreducible blocks**: `P_ℓ` is the function `ε_J` of the
 representation on the link, with `D_J(z) = ε_J` the scalar of Schur's lemma. Source:
 arXiv:1805.05347, lines 471–499. -/
-theorem exists_eliminationSetup_P_eq_electric [∀ J, (matrixRepresentation (DJ J)).IsIrreducible]
+theorem exists_eliminationSetup_P_eq_electric [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible]
     (O : LinkOrder Λ) {z : G} (hzc : z ∈ Subgroup.center G) (hz : z * z = 1) :
     ∃ ε : ι → ℂ, (∀ J, DJ J z = ε J • 1) ∧ ∀ ℓ, (eliminationSetup C m hτ Λ O hz).P ℓ =
       physEmb _ V E ((system C m Λ).linkEmb ℓ (electric ε)) := by
@@ -260,7 +255,7 @@ With `LGT.RepBasisLattice.unitaryRep_neg_one`, `LGT.RepBasisLattice.globalConj_f
 applies. Source: arXiv:1805.05347, lines 471–476. -/
 theorem exists_eliminationSetup_P_eq_electric_unitary
     {DJ : ∀ J, Matrix.unitaryGroup n ℂ →* Matrix (d J) (d J) ℂ}
-    [∀ J, (matrixRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (unitaryRep n))
+    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (unitaryRep n))
     (m : Matter (unitaryRep n) (Module.End ℂ MM)) (hτ : m.IsJWString τ) (O : LinkOrder Λ) :
     ∃ ε : ι → ℂ, (∀ J, DJ J (-1) = ε J • 1) ∧
       ∀ ℓ, (eliminationSetup C m hτ Λ O neg_one_mul_neg_one_unitaryGroup).P ℓ =
@@ -275,7 +270,7 @@ link. With `LGT.RepBasisLattice.specialUnitaryRep_specialUnitaryNegOne`,
 lines 477–499. -/
 theorem exists_eliminationSetup_P_eq_electric_specialUnitary (h : Even (Fintype.card n))
     {DJ : ∀ J, Matrix.specialUnitaryGroup n ℂ →* Matrix (d J) (d J) ℂ}
-    [∀ J, (matrixRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (specialUnitaryRep n))
+    [∀ J, (mulVecRepresentation (DJ J)).IsIrreducible] (C : Coupling DJ (specialUnitaryRep n))
     (m : Matter (specialUnitaryRep n) (Module.End ℂ MM)) (hτ : m.IsJWString τ)
     (O : LinkOrder Λ) :
     ∃ ε : ι → ℂ, (∀ J, DJ J (specialUnitaryNegOne h) = ε J • 1) ∧

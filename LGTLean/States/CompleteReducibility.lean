@@ -8,6 +8,7 @@ import Mathlib.RepresentationTheory.Subrepresentation
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.TensorProductIrreducibles
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # Complete reducibility and the elementary blocks of the matter tensor
@@ -208,17 +209,6 @@ end Adapted
 section Maschke
 
 variable {G ι : Type*} [Group G] [Fintype ι] [DecidableEq ι] {d : ℕ}
-
-/-- The representation of `G` on `ι → ℂ` by the matrices `ρ g`. -/
-noncomputable def mulVecRepresentation (ρ : G →* Matrix ι ι ℂ) :
-    Representation ℂ G (ι → ℂ) where
-  toFun g := toLin' (ρ g)
-  map_one' := by simp [Module.End.one_eq_id]
-  map_mul' g h := by simp [toLin'_mul, Module.End.mul_eq_comp]
-
-/-- `mulVecRepresentation ρ g` acts by `v ↦ ρ(g) v`. -/
-theorem mulVecRepresentation_apply (ρ : G →* Matrix ι ι ℂ) (g : G) (v : ι → ℂ) :
-    mulVecRepresentation ρ g v = ρ g *ᵥ v := rfl
 
 /-- **The base case:** a subrepresentation with no proper nonzero subrepresentation is a copy of
 `Θ` or an irreducible block inequivalent to `Θ`. -/

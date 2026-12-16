@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Rep.MatrixRepresentation
 import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
 import QICLean.Representation.Permutation.IrrepLabels
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -34,18 +35,18 @@ representations, and the results are stated under the bijectivity of the map
 `a ↦ (Σ_g a(g) D_J(g))_J` from functions on `G` to `Π_J M_{dim J}(ℂ)`
 (`LGT.FiniteFourier.groupAlgebraMap`). This is the source's reading of "the irreducible
 representations `j`" (`LGT.FiniteFourier.bijective_groupAlgebraMap_iff`): for nonzero `D_J` the
-map is bijective exactly when the representations `v ↦ D_J(g) v` of `G` on `ℂ^{dim J}` are
-irreducible (`Representation.IsIrreducible`), pairwise inequivalent (no `Representation.Equiv`
-between them), and every irreducible representation of `G` on a complex vector space of finite
-dimension is equivalent to one of them. Surjectivity is Burnside's theorem for the family,
-proved from Schur's lemma by the orthogonality of matrix coefficients
-(`LGT.FiniteFourier.surjective_groupAlgebraMap_of_isIrreducible`); injectivity is the dimension
-count against the Artin–Wedderburn representations, and completeness may equally be given as
-`Σ_J (dim J)² = |G|`. Every theorem below therefore holds under the source's hypotheses, through
-`(bijective_groupAlgebraMap_iff D).2 ⟨hirr, hineq, hcomp⟩`. Surjectivity alone, that is
-irreducibility and pairwise inequivalence, already gives the great orthogonality theorem;
-injectivity is the completeness of the family. Such a family exists for every finite group
-(`LGT.FiniteFourier.exists_unitary_complete`): it is read off the Artin–Wedderburn isomorphism
+map is bijective exactly when the representations `v ↦ D_J(g) v` of `G` on `ℂ^{dim J}`
+(`Matrix.mulVecRepresentation`) are irreducible (`Representation.IsIrreducible`), pairwise
+inequivalent (no `Representation.Equiv` between them), and every irreducible representation of
+`G` on a complex vector space of finite dimension is equivalent to one of them. Surjectivity is
+Burnside's theorem for the family, proved from Schur's lemma by the orthogonality of matrix
+coefficients (`LGT.FiniteFourier.surjective_groupAlgebraMap_of_isIrreducible`); injectivity is
+the dimension count against the Artin–Wedderburn representations, and completeness may equally
+be given as `Σ_J (dim J)² = |G|`. Every theorem below therefore holds under the source's
+hypotheses, through `(bijective_groupAlgebraMap_iff D).2 ⟨hirr, hineq, hcomp⟩`. Surjectivity
+alone, that is irreducibility and pairwise inequivalence, already gives the great orthogonality
+theorem; injectivity is the completeness of the family. Such a family exists for every finite
+group (`LGT.FiniteFourier.exists_unitary_complete`): it is read off the Artin–Wedderburn isomorphism
 `IrrepLabel.wedderburnEquiv` of QICLean and made unitary by conjugation with the square root of
 `Σ_g D(g)† D(g)`.
 
@@ -868,24 +869,14 @@ end Existence
 
 section Irreducible
 
-/-- The representation `g ↦ (v ↦ D(g) v)` of `G` on `ℂ^n` given by a matrix representation `D`
-(the same term as `LGT.RepBasis.matrixRepresentation`, which lives in a higher layer). -/
-local notation "matRep " D:max =>
-  MonoidHom.comp (RingEquiv.toMonoidHom (AlgEquiv.toRingEquiv (Matrix.toLinAlgEquiv' (R := ℂ)))) D
-
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-
-omit [Fintype G] in
-private theorem matRep_apply_apply (A : G →* Matrix n n ℂ) (g : G) (v : n → ℂ) :
-    (matRep A) g v = A g *ᵥ v :=
-  Matrix.toLinAlgEquiv'_apply _ _
 
 omit [Fintype G] in
 /-- The intertwining map `v ↦ T v` of matrix representations given by a matrix `T` with
 `B(h) T = T A(h)`. -/
 private def intertwiningMapOfMatrix (A : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
     (T : Matrix n m ℂ) (hT : ∀ h, B h * T = T * A h) :
-    Representation.IntertwiningMap (matRep A) (matRep B) where
+    (mulVecRepresentation A).IntertwiningMap (mulVecRepresentation B) where
   toLinearMap := Matrix.toLin' T
   isIntertwining' h := LinearMap.ext fun v ↦ by
     simp [Matrix.mulVec_mulVec, hT]
@@ -894,13 +885,14 @@ omit [Fintype G] in
 /-- **Schur's lemma**: every matrix commuting with an irreducible matrix representation over `ℂ`
 is a scalar. -/
 theorem mem_range_scalar_of_isIrreducible (A : G →* Matrix n n ℂ)
-    [Representation.IsIrreducible (matRep A)] {X : Matrix n n ℂ}
+    [(mulVecRepresentation A).IsIrreducible] {X : Matrix n n ℂ}
     (hX : ∀ h, A h * X = X * A h) : X ∈ Set.range (scalar n) := by
   obtain ⟨c, hc⟩ :=
     (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
-      (ρ := matRep A)).2 (intertwiningMapOfMatrix A A X hX)
+      (ρ := mulVecRepresentation A)).2 (intertwiningMapOfMatrix A A X hX)
   refine ⟨c, Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)⟩
-  have h := congrArg (fun f : Representation.IntertwiningMap (matRep A) (matRep A) ↦ f v) hc
+  have h := congrArg
+    (fun f : (mulVecRepresentation A).IntertwiningMap (mulVecRepresentation A) ↦ f v) hc
   simp only [Representation.IntertwiningMap.algebraMap_apply] at h
   simp only [intertwiningMapOfMatrix] at h
   simp only [Matrix.toLin'_apply, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
@@ -911,8 +903,8 @@ omit [Fintype G] in
 /-- **Schur's lemma**: every intertwiner `B(h) T = T A(h)` of inequivalent irreducible matrix
 representations vanishes. -/
 theorem eq_zero_of_isEmpty_equiv (A : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
-    [Representation.IsIrreducible (matRep A)] [Representation.IsIrreducible (matRep B)]
-    [IsEmpty (Representation.Equiv (matRep A) (matRep B))] {T : Matrix n m ℂ}
+    [(mulVecRepresentation A).IsIrreducible] [(mulVecRepresentation B).IsIrreducible]
+    [IsEmpty ((mulVecRepresentation A).Equiv (mulVecRepresentation B))] {T : Matrix n m ℂ}
     (hT : ∀ h, B h * T = T * A h) : T = 0 := by
   have h := congrArg Representation.IntertwiningMap.toLinearMap
     (Subsingleton.elim (intertwiningMapOfMatrix A B T hT) 0)
@@ -925,8 +917,9 @@ variable (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
 pairwise inequivalent representations `D_J` the map `a ↦ (Σ_g a(g) D_J(g))_J` is onto
 `Π_J M_{dim J}(ℂ)`. -/
 theorem surjective_groupAlgebraMap_of_isIrreducible [Finite ι]
-    (hirr : ∀ J, Representation.IsIrreducible (matRep (D J)))
-    (hineq : Pairwise fun J K ↦ IsEmpty (Representation.Equiv (matRep (D J)) (matRep (D K)))) :
+    (hirr : ∀ J, (mulVecRepresentation (D J)).IsIrreducible)
+    (hineq : Pairwise fun J K ↦
+      IsEmpty ((mulVecRepresentation (D J)).Equiv (mulVecRepresentation (D K)))) :
     Function.Surjective (groupAlgebraMap D) :=
   surjective_groupAlgebraMap_of_forall D
     (fun J _ hX ↦ haveI := hirr J; mem_range_scalar_of_isIrreducible (D J) hX)
@@ -936,9 +929,10 @@ theorem surjective_groupAlgebraMap_of_isIrreducible [Finite ι]
 /-- Every nonzero `D_J` of a family with surjective `groupAlgebraMap` is irreducible: a
 subrepresentation is invariant under every matrix, hence `0` or everything. -/
 theorem isIrreducible_of_surjective (hD : Function.Surjective (groupAlgebraMap D)) (J : ι)
-    [Nonempty (d J)] : Representation.IsIrreducible (matRep (D J)) := by
+    [Nonempty (d J)] : (mulVecRepresentation (D J)).IsIrreducible := by
   classical
-  have hinv : ∀ (W : Subrepresentation (matRep (D J))) (M : Matrix (d J) (d J) ℂ) (v : d J → ℂ),
+  have hinv : ∀ (W : Subrepresentation (mulVecRepresentation (D J)))
+      (M : Matrix (d J) (d J) ℂ) (v : d J → ℂ),
       v ∈ W.toSubmodule → M *ᵥ v ∈ W.toSubmodule := by
     intro W M v hv
     obtain ⟨a, ha⟩ := hD (Pi.single J M)
@@ -950,7 +944,7 @@ theorem isIrreducible_of_surjective (hD : Function.Surjective (groupAlgebraMap D
     rw [Matrix.smul_mulVec]
     refine Submodule.smul_mem _ _ ?_
     have h := W.apply_mem_toSubmodule g hv
-    rwa [matRep_apply_apply] at h
+    rwa [mulVecRepresentation_apply] at h
   refine { exists_pair_ne := ⟨⊥, ⊤, fun h ↦ ?_⟩, eq_bot_or_eq_top := fun W ↦ ?_ }
   · have h' := congrArg Subrepresentation.toSubmodule h
     exact bot_ne_top h'
@@ -968,7 +962,7 @@ theorem isIrreducible_of_surjective (hD : Function.Surjective (groupAlgebraMap D
 inequivalent. -/
 theorem isEmpty_equiv_of_surjective (hD : Function.Surjective (groupAlgebraMap D)) {J K : ι}
     (hJK : J ≠ K) [Nonempty (d J)] :
-    IsEmpty (Representation.Equiv (matRep (D J)) (matRep (D K))) := by
+    IsEmpty ((mulVecRepresentation (D J)).Equiv (mulVecRepresentation (D K))) := by
   refine ⟨fun φ ↦ ?_⟩
   set T : Matrix (d K) (d J) ℂ := LinearMap.toMatrix' φ.toLinearMap
   have hφ : ∀ w, T *ᵥ w = φ w := fun w ↦ by
@@ -976,8 +970,8 @@ theorem isEmpty_equiv_of_surjective (hD : Function.Surjective (groupAlgebraMap D
     rfl
   have hT : ∀ h, D K h * T = T * D J h := fun h ↦ by
     refine Matrix.ext_iff_mulVec.2 fun v ↦ ?_
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hφ, hφ, ← matRep_apply_apply,
-      ← matRep_apply_apply]
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hφ, hφ, ← mulVecRepresentation_apply,
+      ← mulVecRepresentation_apply]
     exact (Representation.IntertwiningMap.isIntertwining _ _ φ.toIntertwiningMap h v).symm
   have hT0 := eq_zero_of_intertwine D hD hJK hT
   obtain ⟨j⟩ := ‹Nonempty (d J)›
@@ -993,17 +987,17 @@ the twirls `Σ_g σ(g) L D_J(g⁻¹)` vanish by Schur's lemma, so the matrix coe
 theorem exists_equiv_of_bijective (hD : Function.Bijective (groupAlgebraMap D))
     [∀ J, Nonempty (d J)] {V : Type*} [AddCommGroup V] [Module ℂ V]
     (σ : Representation ℂ G V) [Representation.IsIrreducible σ] :
-    ∃ J, Nonempty (Representation.Equiv σ (matRep (D J))) := by
+    ∃ J, Nonempty (Representation.Equiv σ (mulVecRepresentation (D J))) := by
   classical
   by_contra hcon
   have htw : ∀ (J : ι) (n m : d J) (w : V), ∑ g, D J g⁻¹ n m • σ g w = 0 := by
     intro J n m w
     have := isIrreducible_of_surjective D hD.2 J
-    have : IsEmpty (Representation.Equiv (matRep (D J)) σ) :=
+    have : IsEmpty ((mulVecRepresentation (D J)).Equiv σ) :=
       ⟨fun φ ↦ hcon ⟨J, ⟨φ.symm⟩⟩⟩
     let L : (d J → ℂ) →ₗ[ℂ] V := (LinearMap.proj n).smulRight w
-    let f : Representation.IntertwiningMap (matRep (D J)) σ :=
-      { toLinearMap := ∑ g, σ g ∘ₗ L ∘ₗ (matRep (D J)) g⁻¹
+    let f : (mulVecRepresentation (D J)).IntertwiningMap σ :=
+      { toLinearMap := ∑ g, σ g ∘ₗ L ∘ₗ (mulVecRepresentation (D J)) g⁻¹
         isIntertwining' := fun h ↦ by
           refine LinearMap.ext fun v ↦ ?_
           simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
@@ -1012,7 +1006,7 @@ theorem exists_equiv_of_bijective (hD : Function.Bijective (groupAlgebraMap D))
           simp only [Equiv.coe_mulLeft, map_mul, _root_.mul_inv_rev, Module.End.mul_apply,
             Representation.inv_self_apply] }
     have hf : f = 0 := Subsingleton.elim _ _
-    have h := congrArg (fun f : Representation.IntertwiningMap (matRep (D J)) σ ↦
+    have h := congrArg (fun f : (mulVecRepresentation (D J)).IntertwiningMap σ ↦
       f.toLinearMap (Pi.single m 1)) hf
     simp only [Representation.IntertwiningMap.zero_toLinearMap, LinearMap.zero_apply] at h
     rw [← h]
@@ -1044,12 +1038,12 @@ different `D_J`. -/
 private theorem card_le_sum_card_sq [Fintype ι]
     (hcomp : ∀ (V : Type) [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
       (σ : Representation ℂ G V), Representation.IsIrreducible σ →
-        ∃ J, Nonempty (Representation.Equiv σ (matRep (D J)))) :
+        ∃ J, Nonempty (Representation.Equiv σ (mulVecRepresentation (D J)))) :
     Fintype.card G ≤ ∑ J, Fintype.card (d J) ^ 2 := by
   classical
   have hW := bijective_groupAlgebraMap_wedderburnRep (G := G)
   have hJ : ∀ l : IrrepLabel G, ∃ J, Nonempty (Representation.Equiv
-      (matRep (wedderburnRep G l)) (matRep (D J))) := fun l ↦
+      (mulVecRepresentation (wedderburnRep G l)) (mulVecRepresentation (D J))) := fun l ↦
     hcomp _ _ (isIrreducible_of_surjective (wedderburnRep G) hW.2 l)
   choose J e using hJ
   have hinj : Function.Injective J := by
@@ -1075,11 +1069,12 @@ dimension count). This is the reading of "the irreducible representations `j`" o
 arXiv:1409.3085v2, lines 93–101; completeness is asked of the irreducible representations on
 complex vector spaces of finite dimension. -/
 theorem bijective_groupAlgebraMap_of_isIrreducible [Finite ι]
-    (hirr : ∀ J, Representation.IsIrreducible (matRep (D J)))
-    (hineq : Pairwise fun J K ↦ IsEmpty (Representation.Equiv (matRep (D J)) (matRep (D K))))
+    (hirr : ∀ J, (mulVecRepresentation (D J)).IsIrreducible)
+    (hineq : Pairwise fun J K ↦
+      IsEmpty ((mulVecRepresentation (D J)).Equiv (mulVecRepresentation (D K))))
     (hcomp : ∀ (V : Type) [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
       (σ : Representation ℂ G V), Representation.IsIrreducible σ →
-        ∃ J, Nonempty (Representation.Equiv σ (matRep (D J)))) :
+        ∃ J, Nonempty (Representation.Equiv σ (mulVecRepresentation (D J)))) :
     Function.Bijective (groupAlgebraMap D) := by
   have := Fintype.ofFinite ι
   have hD := surjective_groupAlgebraMap_of_isIrreducible D hirr hineq
@@ -1090,8 +1085,9 @@ theorem bijective_groupAlgebraMap_of_isIrreducible [Finite ι]
 bijective `groupAlgebraMap`**, the completeness criterion quoted from Serre in
 arXiv:1409.3085v2, lines 98–101. -/
 theorem bijective_groupAlgebraMap_of_isIrreducible_of_sum_card_sq [Fintype ι]
-    (hirr : ∀ J, Representation.IsIrreducible (matRep (D J)))
-    (hineq : Pairwise fun J K ↦ IsEmpty (Representation.Equiv (matRep (D J)) (matRep (D K))))
+    (hirr : ∀ J, (mulVecRepresentation (D J)).IsIrreducible)
+    (hineq : Pairwise fun J K ↦
+      IsEmpty ((mulVecRepresentation (D J)).Equiv (mulVecRepresentation (D K))))
     (hcard : ∑ J, Fintype.card (d J) ^ 2 = Fintype.card G) :
     Function.Bijective (groupAlgebraMap D) :=
   bijective_groupAlgebraMap_of_sum_card_sq D
@@ -1104,11 +1100,12 @@ representation of `G` on a complex vector space of finite dimension is equivalen
 them. -/
 theorem bijective_groupAlgebraMap_iff [Finite ι] [∀ J, Nonempty (d J)] :
     Function.Bijective (groupAlgebraMap D) ↔
-      (∀ J, Representation.IsIrreducible (matRep (D J))) ∧
-      (Pairwise fun J K ↦ IsEmpty (Representation.Equiv (matRep (D J)) (matRep (D K)))) ∧
+      (∀ J, (mulVecRepresentation (D J)).IsIrreducible) ∧
+      (Pairwise fun J K ↦
+        IsEmpty ((mulVecRepresentation (D J)).Equiv (mulVecRepresentation (D K)))) ∧
       ∀ (V : Type) [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
         (σ : Representation ℂ G V), Representation.IsIrreducible σ →
-          ∃ J, Nonempty (Representation.Equiv σ (matRep (D J))) := by
+          ∃ J, Nonempty (Representation.Equiv σ (mulVecRepresentation (D J))) := by
   refine ⟨fun hD ↦ ⟨fun J ↦ isIrreducible_of_surjective D hD.2 J,
     fun J K hJK ↦ isEmpty_equiv_of_surjective D hD.2 hJK,
     fun V _ _ _ σ hσ ↦ exists_equiv_of_bijective D hD σ⟩, fun ⟨hirr, hineq, hcomp⟩ ↦
