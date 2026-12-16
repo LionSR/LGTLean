@@ -15,6 +15,10 @@ Two operations on the structure of a matter site.
   isomorphism `End(H) ≃ End(H')` induced by a basis of a finite-dimensional space `H`, this
   writes a matter site in a basis, as the configuration matrices of
   `LGT.GroupElement.matrixSystem` require.
+* **Restriction.** A group homomorphism `f : H → G` restricts a matter site for `G` to one for
+  `H`, with the gauge action `θ_{f(h)}` and the representation `D ∘ f`
+  (`LGT.Matter.comap`). For the inclusion of a subgroup this is the matter of a theory in which
+  only the subgroup is gauged (arXiv:2209.07355v2, lines 397–407).
 * **Twist by a character.** Multiplying the gauge action by a character `χ` of the gauge group,
   `θ_g ↦ χ(g) θ_g`, changes no conjugation, so the multiplets transform as before
   (`LGT.Matter.twist`). The staggered fermions of arXiv:1607.08121 carry such a twist,
@@ -29,6 +33,7 @@ arXiv:1607.08121, line 404.
 ## Main definitions
 
 * `LGT.Matter.map` — a matter site transported along an algebra homomorphism.
+* `LGT.Matter.comap` — a matter site restricted along a group homomorphism.
 * `LGT.Matter.twist` — the gauge action multiplied by a character.
 
 ## Main results
@@ -96,6 +101,26 @@ theorem map_charge (φ : A →ₐ[𝕜] B) (m : Matter D A) (g : G) :
 theorem map_mem_invariants (φ : A →ₐ[𝕜] B) (m : Matter D A) {a : A} (ha : a ∈ m.invariants) :
     φ a ∈ (m.map φ).invariants :=
   (mem_invariants_iff _).mpr fun g ↦ ((mem_invariants_iff _).mp ha g).map φ
+
+/-! ### Restriction along a group homomorphism -/
+
+/-- **A matter site restricted along a group homomorphism** `f : H →* G`: the gauge action is
+`θ_{f(h)}`, and the multiplets transform in the representation `D ∘ f`. For the inclusion of a
+subgroup `N` this is the matter of the theory in which only `N` is gauged.
+Source: arXiv:2209.07355v2, lines 397–407. -/
+def comap {H : Type*} [Group H] (f : H →* G) (m : Matter D A) : Matter (D.comp f) A where
+  charge := m.charge.comp f
+  ψ := m.ψ
+  ψdag := m.ψdag
+  charge_ψdag h := m.charge_ψdag (f h)
+  charge_ψ h := by
+    change conjAlgEquiv 𝕜 (m.charge (f h)) ∘ m.ψ = liftMatrix A (D (f h⁻¹)) *ᵥ m.ψ
+    rw [map_inv]
+    exact m.charge_ψ (f h)
+
+theorem comap_charge {H : Type*} [Group H] (f : H →* G) (m : Matter D A) (h : H) :
+    (m.comap f).charge h = m.charge (f h) :=
+  rfl
 
 /-! ### Twist by a character -/
 
