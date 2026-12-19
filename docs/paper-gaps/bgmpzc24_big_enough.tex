@@ -1,0 +1,130 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Corollaries of \texttt{thm:2} for Gauge-Invariant PEPS:\\
+``Normal'' and ``Big Enough''}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+\emph{Internal Structure of Gauge-Invariant Projected Entangled Pair States},
+arXiv:2410.18947, source file \texttt{main.tex}.
+
+The first corollary after \texttt{thm:2} (lines 1011--1025) states: let
+$\lvert\Psi_\Gamma(A)\rangle$ be a normal PEPS on a \emph{big enough} graph
+$\Gamma$ and $B_e$ unital edge tensors such that the gPEPS
+$\lvert\Psi_\Gamma(A,B)\rangle$ is gauge invariant; then all vertex and edge
+tensors satisfy their intertwiner relations. The proof (lines 1020--1024)
+reads: ``\emph{Big enough} means that the injective regions, which can be
+constructed for each edge by the normality of the vertex tensors, do not
+overlap and form injective neighborhoods in the sense of
+\texttt{def:inj-nbhd}. Then the conditions of Theorem \texttt{thm:2} are
+satisfied for every vertex.''
+
+The second corollary (lines 1026--1041) states: a normal PEPS
+$\lvert\psi_\Gamma(A)\rangle$ with local on-site symmetry on a big enough
+graph has $U_v(g)\circ A_v = A_v$ for all $g$ and $v$. The proof views the
+PEPS as the gPEPS with $B = \mathbb 1$ and trivial edge Hilbert spaces and
+applies \texttt{thm:2}.
+
+\section{Deviation}
+
+The source defines neither a normal PEPS on a general graph nor a big enough
+graph; ``normal'' and ``big enough'' enter the proofs only through their
+consequence, invertible neighbourhoods (\texttt{def:inj-nbhd}, lines
+836--852) of every link. The formalization supplies the two definitions the
+proof leaves implicit, and derives the neighbourhoods from them. This is
+recorded as a \textbf{Local fix (normal, big enough)}.
+
+\paragraph{Normal.} The source's only description of normality is the square
+lattice example (line 372): ``the vertex tensors become injective after
+blocking rectangular (say $2\times2$) regions, i.e.\ $A$ is normal''; the
+cited Moln\'ar, Garre-Rubio, P\'erez-Garc\'ia, Schuch and Cirac
+(arXiv:1804.04964, Section \texttt{sec:normal}) calls a PEPS normal ``if
+blocking tensors in certain regions results in injective tensors''. The
+definition adopted here is relative to a family $\mathcal N$ of finite sets of
+vertices of $\Gamma$, the ``certain regions'': the vertex tensors $A$ are
+\emph{normal with respect to $\mathcal N$} if for every $S\in\mathcal N$ the
+blocked tensor $\mathbb T_{\Gamma_S}(A)$ of the full subgraph $\Gamma_S$ on
+$S$ (\texttt{lem:blocking}, lines 701--735) is injective. Here
+$\lvert\Psi_\Gamma(A)\rangle$ is read, as in the proof of the second
+corollary (lines 1036--1038), as the gPEPS with trivial edge spaces and
+$B_e=\mathbb 1$, and $\Gamma_S$ as the set of sites of the barycentric graph
+consisting of $S$ and the edges with both ends in $S$. The $2\times2$ squares
+of the square lattice, the $L\times K$ rectangles of arXiv:1804.04964 and the
+balls of a fixed radius of a general graph are instances of $\mathcal N$.
+
+\paragraph{Big enough.} The proof (lines 1020--1024) says that ``the injective
+regions, which can be constructed for each edge by the normality of the vertex
+tensors, do not overlap''. The definition adopted here: $\Gamma$ is \emph{big
+enough for $\mathcal N$} if for every edge $e$ there are disjoint
+$S^{\mathrm t}_e, S^{\mathrm o}_e\in\mathcal N$ with $\mathrm t(e)\in
+S^{\mathrm t}_e$ and $\mathrm o(e)\in S^{\mathrm o}_e$. It is a property of the
+graph and the family of regions only.
+
+\paragraph{Derivation.} Let $A$ be normal with respect to $\mathcal N$ on a
+graph big enough for $\mathcal N$, and let the edge tensors be unital,
+$\sum_\tau x_\tau B_e(\tau)=\mathbb 1$. Put $\Lambda^{\mathrm t}_e=\Gamma_{S^{\mathrm
+t}_e}$ and $\Lambda^{\mathrm o}_e=\Gamma_{S^{\mathrm o}_e}$. Then:
+\begin{itemize}
+  \item The regions are injective for $(A,B)$: applying the functional $x$ on
+    the physical legs of the edges inside the region turns its blocked tensor
+    for $(A,B)$ into that for $(A,\mathbb 1)$, which is injective, so a vector
+    in the kernel of the first is in the kernel of the second.
+  \item They are disjoint, since full subgraphs on disjoint vertex sets are.
+  \item A full subgraph contains an edge only together with both its ends. As
+    $\mathrm o(e)\in S^{\mathrm o}_e$ lies outside $S^{\mathrm t}_e$, the
+    region $\Lambda^{\mathrm t}_e$ contains neither $e$ nor any edge at
+    $\mathrm o(e)$; symmetrically $\Lambda^{\mathrm o}_e$ contains neither $e$
+    nor any edge at $\mathrm t(e)$. These are the far-region conditions of the
+    corrected \texttt{def:inj-nbhd} (\texttt{bgmpzc24\_invertible\_neighbourhoods.tex}).
+\end{itemize}
+So every edge has invertible neighbourhoods, and \texttt{thm:2} applies at
+every vertex, as the source's proof says.
+
+Both definitions are readings of what the source leaves implicit, not
+additional hypotheses: the source's own example (line 372) is normal with
+respect to the $2\times2$ squares, and its proof uses nothing beyond the
+existence of the disjoint injective regions. The note is therefore resolved.
+
+As in \texttt{thm:2}, the state is assumed nonzero
+(\texttt{bgmpzc24\_invertible\_neighbourhoods.tex}). Unital link tensors are
+used through left and right injectivity (remark at lines 230--232) and through
+the derivation above.
+
+\section{Formal status}
+
+In \texttt{LGTLean/States/PEPS/GaugeCorollaries.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.fullRegion}, \texttt{LGT.PEPS.IsNormal} and
+    \texttt{LGT.PEPS.IsBigEnough} are the definitions above.
+  \item \texttt{LGT.PEPS.IsInjectiveRegion.of\_linkWeight} and
+    \texttt{LGT.PEPS.IsNormal.isInjectiveRegion}: injective regions of
+    $\lvert\Psi_\Gamma(A)\rangle$ stay injective for unital link tensors.
+  \item \texttt{LGT.PEPS.hasInvertibleNeighbourhoods\_of\_isNormal}: a normal
+    state on a big enough graph with unital link tensors has invertible
+    neighbourhoods of every link
+    (\texttt{LGT.PEPS.HasInvertibleNeighbourhoods}).
+  \item \texttt{LGT.PEPS.exists\_intertwiners\_of\_gaugeOp\_eq\_of\_isNormal}
+    is the first corollary, and
+    \texttt{LGT.PEPS.vertexTensor\_invariant\_of\_onsite\_symmetry\_of\_isNormal}
+    the second, at one vertex from the invariance at that vertex.
+  \item The forms with invertible neighbourhoods as hypothesis remain:
+    \texttt{LGT.PEPS.exists\_intertwiners\_of\_gaugeOp\_eq},
+    \texttt{LGT.PEPS.exists\_intertwiners\_of\_gaugeOp\_eq\_of\_unital} and
+    \texttt{LGT.PEPS.vertexTensor\_invariant\_of\_onsite\_symmetry} (which
+    needs the neighbourhoods only of the links at the vertex).
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,63 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Trace of the Truncated Link Variable for $j \geq 1$}
+\author{}
+\date{2026-12-02}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar and Burrello, \emph{Formulation of lattice gauge theories for quantum
+simulations}, arXiv:1409.3085v2, file \texttt{LGT.tex}, equation
+\texttt{trace} (line 720), repeated in Zohar, Cirac and Reznik,
+arXiv:1503.02312v2, file \texttt{progrep.tex}, line 2248:
+\begin{equation}
+  \operatorname{tr}\bigl(U^{j\dagger}U^j\bigr)
+  =\operatorname{tr}\bigl(U^jU^{j\dagger}\bigr)
+  =2j+1-f_j(J_{\max})P_{J_{\max}},
+\end{equation}
+for the link variable of $SU(2)$ in the representation $j$, truncated to the
+representations $J\le J_{\max}$, with $P_J$ the projector onto the sector
+$J$. For $j=\tfrac12$ the first source gives $f_{1/2}(J)=(2J+2)/(2J+1)$; the
+function $f_j$ is not given for other $j$.
+
+\section{Deviation}
+
+The truncated link variable is
+$U^j_{mm'}=\sum_{J,K\le J_{\max}}\sqrt{\dim J/\dim K}\,
+u^j_{mm'}(J,K)$ (\texttt{USum}). With the orthogonality of the
+Clebsch--Gordan coefficients, $\sum_{m,N}|\langle KN|JMjm\rangle|^2
+=\dim K/\dim J$, the operator $\sum_{mm'}U^{j\dagger}_{mm'}U^j_{mm'}$ acts on
+the sector $J$ as the number
+\begin{equation}
+  \sum_{K\in J\otimes j,\ K\le J_{\max}}\frac{2K+1}{2J+1},
+\end{equation}
+which is $2j+1$ when no $K\in\{|J-j|,\dots,J+j\}$ exceeds $J_{\max}$, that is
+when $J\le J_{\max}-j$. Every sector with $J_{\max}-j<J\le J_{\max}$ loses
+weight. For $j=\tfrac12$ only $J=J_{\max}$ does, which is the printed formula.
+For $j\ge1$ the printed formula is false: for $j=1$ and $J_{\max}=1$, the
+sector $J=\tfrac12$ keeps only $K=\tfrac12$ and gives $1$, not $3$, although
+$P_{J_{\max}}$ vanishes on it.
+
+\section{Formal status}
+
+\texttt{LGT.RepBasis.Coupling.trace\_Urev\_mul\_U} proves the corrected
+statement for any coupling whose intertwiners satisfy the orthogonality
+relations: on the block $J$ the trace is $\sum_K r_{JK}r'_{JK}$, the sum
+running over the blocks kept by the truncation; with the Clebsch--Gordan
+weights $r_{JK}r'_{JK}=\dim K/\dim J$. The library uses the printed formula
+only for $j=\tfrac12$, where it holds
+(\texttt{LGT.SU2Half.trace\_Urev\_mul\_U}). Explicit $SU(2)$
+Clebsch--Gordan coefficients are not formalized, so the counterexample above
+is recorded here rather than as a Lean declaration.
+
+\end{document}

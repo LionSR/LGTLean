@@ -1,0 +1,572 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Stators, the Digital Plaquette Step and the Gauge--Matter Step}
+\author{}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Farace, Reznik and Cirac, \emph{Digital lattice gauge theories},
+arXiv:1607.08121, file \texttt{DigSimLong\_Final.tex}. The stator
+$S=\mathcal U_{AB}|in_B\rangle$ of two Hilbert spaces $\mathcal H_A$ and
+$\mathcal H_B$, its Kraus expansion $S=\sum_iM_i\otimes|i_B\rangle$ with
+$\sum_iM_i^\dagger M_i=1_A$, and the eigenoperator relation
+$\Theta_BS=S\Theta_A$ (\texttt{Eq:StatorRel}) are lines 455--472; the digital
+evolution $e^{-iH't}S=Se^{-iHt}$ and
+$\mathcal U^\dagger_{AB}e^{-iH't}\mathcal U_{AB}|\psi_A\rangle|in_B\rangle
+=|in_B\rangle\otimes e^{-iHt}|\psi_A\rangle$ are lines 476--499. The group
+element stator $\int dg\,|g\rangle\langle g|\otimes|g\rangle$, the controlled
+interactions $\mathcal U_i=\int dg\,|g\rangle\langle g|_i\otimes
+\tilde\Theta^\dagger_g$, the plaquette stator
+$S_\square=\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger
+|\widetilde{in}\rangle$ and its eigenoperator relation \texttt{eigrelplaq} are
+lines 501--531; the plaquette step
+$\mathcal U_p=\mathcal U_\square^\dagger e^{-i\widetilde H_B\tau}
+\mathcal U_\square$ is lines 536--551, the product over all plaquettes and the even--odd split
+are lines 554--556, the parallel sequence over the even plaquettes
+(\texttt{U1edef}--\texttt{WBedef}) is lines 559--611, and
+$W_B=W_{Be}W_{Bo}$ with $[W_{Be},W_{Bo}]=0$ is in \texttt{EqSeq}, lines
+704--709. The $\mathbb Z_N$ operators $P,Q$ are lines 806--813, the
+$\mathbb Z_N$ stator $S_i=\mathcal U_i|\widetilde{in}\rangle
+=N^{-1/2}\sum_mQ^m\otimes|\tilde m\rangle$ with
+$\tilde QS_i=S_iQ_i^\dagger$ is lines 836--849, and the $\mathbb Z_3$
+Q-stator, its relation \texttt{Eq:Z3StatorQRelation} and the P-stator
+$S_{P,i}=\tilde V_DS_{Q,i}$ with $\tilde PS_{P,i}=S_{P,i}Q^\dagger$ are
+lines 880--924, with the logarithmic forms \texttt{Eq:Z3StatorQUqp} and
+\texttt{Eq:Z3StatorQUpp} of the interaction at lines 893--906 and $V_D$,
+defined by $Q=V_D^\dagger PV_D$, at line 899.
+
+The gauge--matter step is the section ``The gauge-matter interactions'',
+lines 613--697: the interaction
+$\mathcal U_W=e^{iZ_{mn}\psi^\dagger_m\psi_n}$ with
+$Z=-i\log_{\mathrm{mat}}U$ of lines 301--317 (lines 623--627), the relation
+$\mathcal U_W\psi^\dagger_n\mathcal U_W^\dagger=\psi^\dagger_mU_{mn}$
+(lines 635--639), \texttt{EqHGM} $H_{GM}=\mathcal U_WH_t\mathcal U_W^\dagger$
+(lines 640--648), the four link sets $eh,ev,oh,ov$ (lines 660--665), the
+parallel sequence
+$\mathcal U^{eh}_W\mathcal U^{eh}_t\mathcal U^{eh\dagger}_W=W_{eh}$
+(lines 667--686), and its variant through a stator (lines 688--697). The
+local terms are lines 699--701 and the complete step
+\texttt{EqSeq} $W(\tau)=W_MW_EW_{ov}W_{oh}W_{ev}W_{eh}W_B$ is
+lines 703--709, with the Trotter formula at lines 430--452.
+
+The $\mathbb Z_N$ gauge--matter interaction $e^{\log Q\,\psi^\dagger\psi}$
+is line 856. For $\mathbb Z_3$, the Hamiltonian $H_D$ with
+$V_D=e^{-iH_D\pi/(2\sqrt3)}$ (\texttt{Eq:Z3VD}) is lines 1263--1274, and the
+gauge--matter step through the P-stator, with
+$\widetilde{\mathcal U}^\dagger_W=e^{\psi^\dagger\psi\log\widetilde P}$
+(\texttt{Eq:Z3AuxiliaryFermionInteraction}), $V_{W'}(\theta)$, the flip
+$\widetilde V_F$ and the sequence on the P-stator, is lines 1290--1353;
+steps 1(a)--1(f) of the complete sequence are lines 1379--1397.
+
+\section{Scope restriction}
+
+The formalization (\texttt{LGTLean/Reduction/Digital/Stator.lean}) takes
+$\mathcal H_A$ and $\mathcal H_B$ finite-dimensional, with operators as
+matrices, so that $e^{-iH't}$ is the matrix exponential. The source allows
+arbitrary Hilbert spaces, in particular the link spaces of a compact Lie group.
+The eigenoperator relation is used without the Hermiticity of $H'$ (line 479),
+and products of pairs are pairs with the factors in the same order on both
+sides: $\Theta_B\Theta'_BS=S\Theta_A\Theta'_A$. Besides the exponential, every
+polynomial of a pair is a pair.
+
+The plaquette (\texttt{LGTLean/Reduction/Digital/Plaquette.lean}) is
+formalized for a finite group, where $\int dg$ is a sum, and for an arbitrary
+path, the plaquette being one case. The Hermitian conjugate
+$\operatorname{Tr}\widetilde U^{j\dagger}$ is written as
+$\sum_h\operatorname{Tr}D(h^{-1})|h\rangle\langle h|$, which is the Hermitian
+conjugate exactly when $D$ is unitary. The identities hold on the whole link
+space, so in particular on the gauge-invariant subspace.
+
+The magnetic step over the whole lattice
+(\texttt{LGTLean/Reduction/Digital/Magnetic.lean}) is formalized for a finite
+group and an arbitrary finite family of paths in place of the plaquettes.
+The even--odd scheme is stated on the $L\times L$ torus with $L$ even, where
+the parity $x_1+x_2\bmod 2$ of a plaquette is defined; the source does not
+specify the lattice, and on a torus with $L$ odd the plaquettes admit no
+such parity. The odd plaquettes are reached by moving every control one
+plaquette in the direction $\hat 1$, which is one way of moving the controls
+``from even to odd plaquettes'' (line 556).
+
+The $\mathbb Z_N$ stators (\texttt{LGTLean/Reduction/Digital/ZNStator.lean})
+are stated for every $N$, for an arbitrary operator $Q$ on the link with
+$Q^N=1$, the relation being $\tilde QS_Q=S_QQ^{N-1}$; this is
+$\tilde QS_Q=S_QQ^\dagger$ when $Q$ is unitary. The normalization
+$1/\sqrt N$ of $|\widetilde{in}\rangle$ is an arbitrary constant $c$. The
+Fourier transform $\tilde V_D$ enters only through its defining property
+$\tilde Q=\tilde V_D^\dagger\tilde P\tilde V_D$ with $\tilde V_D$
+unitary; the interaction is $\sum_mQ^m\otimes|\tilde m\rangle\langle\tilde m|$
+of line 849. The explicit transform
+(\texttt{LGTLean/Reduction/Digital/ZNFourier.lean}) is the discrete Fourier
+transform $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$, for every $N$; the source
+gives $V_D$ only through $Q=V_D^\dagger PV_D$.
+
+The gauge--matter interaction
+(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is formalized for a
+finite group, whose group-element states are complete orthogonal
+idempotents $P_g$ of the link algebra with $U_{mn}=\sum_gD(g)_{mn}P_g$; the
+source also treats compact Lie groups, where $\mathcal U_W=e^{i\hat\phi^aQ^a}$
+(lines 628--633). The matter is any matter of the abstract gauge system, and
+the tunnelling terms are those of Jordan--Wigner fermions on a linearly
+ordered set of vertices. The parallel step holds for any finite set of links
+that start at distinct vertices none of which ends a link of the set. The
+stator variant (\texttt{LGTLean/Reduction/Digital/GaugeMatterStator.lean}) is
+formalized with matrices, for a finite group, with an arbitrary family of
+matter operators $\theta_g$ and an arbitrary tunnelling operator of the
+matter. The complete step
+(\texttt{LGTLean/Reduction/Digital/Sequence.lean}) is stated for eight
+arbitrary elements of a complete normed algebra, and the classification of
+the terms into the eight parts on the $L\times L$ torus with $L$ even, as for
+the plaquettes.
+
+The gauge--matter step through the P-stator
+(\texttt{LGTLean/Reduction/Digital/ZNGaugeMatterStator.lean}) is stated for
+every $N$, for an operator $Q$ of the system (the link and the matter
+together) with $Q^N=1$, and with the matter entering only through operators
+commuting with $Q$; the source states it for $\mathbb Z_3$. The phases
+$V_{W'}(\theta)$ and the tunnelling $\mathcal U_t$ are arbitrary operators of
+the system commuting with $Q$.
+
+Appendix B, the cancellation of the phases $V_{W'}$ over the whole lattice
+(\texttt{LGTLean/Reduction/Digital/PhaseCancellation.lean}), is stated for
+elements of a complete normed algebra: the hops forward $F_k$ and back $B_k$
+of the four link sets and the numbers $N_e,N_o$ of fermions at the even and
+odd vertices enter only through the relations $N_eF_k=F_k(N_e+1)$,
+$N_eB_k=B_k(N_e-1)$ for $k=eh,ev$, the same with $N_o$ for $k=oh,ov$, and
+$[N_e,N_o]=0$. The angles are arbitrary complex numbers $w=-i\theta$,
+$w'=-i\theta'$, and $\theta\ne\theta'$ is allowed, as in the source. That
+the middle phase is global is stated on an eigenvector $Y$ of the total
+number $N=N_e+N_o$ that commutes with the even hops. That the twists can be
+gauged away is stated for an invertible $V$ with $VF_kV^{-1}=\zeta_kF_k$ and
+$VB_kV^{-1}=\zeta_k^{-1}B_k$; the existence of numbers $u_x$ with
+$\zeta_k=u_x/u_y$ on every link from $x$ to $y$ of the set $k$, which gives
+such a $V=\prod_xu_x^{n_x}$, is proved on the $L\times L$ torus. That the
+hops of the model satisfy the relations and that $\prod_xu_x^{n_x}$ is such
+a $V$ on the configuration matrices is not formalized.
+
+The complete step on one model
+(\texttt{LGTLean/Reduction/Digital/FullStep.lean}) takes the observables to
+be matrices on the configurations of the links and the matter, with the
+links in the group-element basis, for a finite group on the $L\times L$ torus
+with $L$ even, for an arbitrary gauge system on these matrices. The magnetic
+terms are indexed by a plaquette and an orientation; when the closed path of
+the second orientation has the inverse holonomy of the first, the two terms
+of a plaquette are $\beta_+\operatorname{Tr}U_\square+\beta_-\operatorname{Tr}
+U_\square^\dagger$, and one control realizes both with the control Hamiltonian
+$\beta_+\operatorname{Tr}D(h)+\beta_-\operatorname{Tr}D(h^{-1})$. For
+$\beta_\pm=\lambda$ this is the Hermitian form
+$\lambda(\operatorname{Tr}U_\square+\operatorname{Tr}U_\square^\dagger)$ of
+the source (lines 389--397) and $\widetilde H_B$ of lines 543--546.
+
+The model of the source
+(\texttt{LGTLean/Models/FiniteGroupFermion/Digital.lean}) is realized for a
+finite group $G$ and a character $c$ of $G$: the links in the group-element
+basis, one fermionic mode at every vertex with the staggered charge of
+lines 188--205 (background charge $0$ on even and $1$ on odd vertices), the
+parity of the sites as the Jordan--Wigner string, and the observables the
+matrices of the configurations in the product basis. The source takes
+fermionic spinors in an arbitrary irreducible representation $j$, with
+$\dim j$ modes at every vertex; a character, as in the $\mathbb Z_3$ example
+(lines 806--1397), is the case $\dim j=1$. The electric operator $\Pi$ is an
+arbitrary operator of a link commuting with its translations, as in the
+source. The Hermitian conjugates in $H_B$ and $H_{GM}$ are written with the
+conjugate couplings, $\bar\lambda_B$ on the reversed plaquette and
+$\bar\lambda_{GM}\psi^\dagger_yU^\dagger\psi_x$ for the hop back; that the
+first is the matrix adjoint of $\lambda_B\operatorname{Tr}U_\square$ and the
+second the matrix adjoint of $\lambda_{GM}\psi^\dagger_xU\psi_y$ is proved
+(\texttt{LGTLean/Reduction/Digital/Hermitian.lean}). The general Trotter bound
+is stated with the bound $M=\exp(\|z/n\|\sum_k\|H_k\|)$ on the exponentials
+of the partial sums of the parts, which needs no Hermiticity and gives an
+error of order $1/n$ for fixed $z=-it$. The bound with $M=1$,
+\texttt{EqSuzuki1} (lines 1478--1484), is proved for real $t$ when the parts
+are Hermitian, and the parts of the model are Hermitian when $\lambda_E$ and
+$M$ are real and $\Pi$ is Hermitian. The source does not state these
+hypotheses; they are implicit in its Hermitian Hamiltonian, and the
+formalization carries them on the Hermiticity statements and on the bound
+with $M=1$ only. Hermiticity of $\Pi$ enters as
+$\Pi(\delta_{g'})(g)=\overline{\Pi(\delta_g)(g')}$, the entries of $\Pi$ in
+the group-element basis.
+
+Matter in a representation $D\colon G\to\mathrm{GL}_N(\mathbb C)$ of any
+dimension is realized in
+\texttt{LGTLean/Models/FiniteGroupFermion/Colour.lean}: at every vertex the
+Fock space $\Lambda(\mathbb C^N)$ of the spinor $\psi^\dagger_m$,
+$m=1,\dots,N$, written in its occupation basis of the sets of occupied
+colours (\texttt{LGTLean/Realization/FermionFockBasis.lean}), with
+$\theta_g=\Lambda(D(g))$ on the even and $\Lambda(D(g))\det D(g^{-1})$ on
+the odd vertices (lines 193--205), the parity $(-1)^{\sum_m n_m}$ as
+Jordan--Wigner string, the mass term $\sum_m\psi^\dagger_m\psi_m$ and the
+hopping $\psi^\dagger_m(x)U_{mn}\psi_n(y)$ summed over the colours. The
+representation need not be irreducible, which the source's statements do not
+use. The convergence of the digital steps needs no hypothesis on $D$; the
+Hermiticity of the parts and the bound with $M=1$ assume $D$ unitary, as the
+irreducible representations $D^j$ of the source are (it uses
+$U^\dagger_{mn}=U^*_{nm}$, line 389 onwards). In the occupation basis
+$\psi^\dagger_m$ is the conjugate transpose of $\psi_m$: the matrix entries
+are the signs $\pm1$ of the ordered exterior products.
+
+\section{Checked claims}
+
+\begin{enumerate}
+\item The plaquette terms $H_B(\mathbf x)$ commute (line 554): they are
+  diagonal in the group-element basis. So are the steps
+  $\mathcal U_p(\mathbf x)$ on the links and the control together, so their
+  product does not depend on the order, for any state of the control.
+\item $e^{-iH_B\tau}=\prod_{\mathbf x}\mathcal U_p(\mathbf x)$ (line 554)
+  holds exactly on $|\psi\rangle|\widetilde{in}\rangle$ with
+  $|\widetilde{in}\rangle=|e\rangle$, in any order, with one control reused
+  (it returns to $|e\rangle$ after every step) or with one control for each
+  plaquette.
+\item Every link is shared by two plaquettes (line 556): the horizontal link
+  $(\mathbf w,1)$ belongs to the plaquettes at $\mathbf w$ and
+  $\mathbf w-\hat 2$, the vertical link $(\mathbf w,2)$ to those at
+  $\mathbf w$ and $\mathbf w-\hat 1$. For $L$ even these have opposite
+  parity, so distinct plaquettes of the same parity share no link, and every
+  link lies in exactly one even and one odd plaquette.
+\item The claim that the plaquette interactions cannot be created for all
+  plaquettes at once (line 556) is a constraint of the implementation, in
+  which a link interacts with one control at a time. It is not an algebraic
+  obstruction: the interactions of one link with several controls are all
+  diagonal in the group-element basis of the link and commute, and with one
+  control per plaquette the parallel step is exact for every placement of
+  the controls, including all plaquettes at once.
+\item $\mathcal U_{1e}=\prod_{\mathbf x\text{ even}}\mathcal U_1(\mathbf x)$
+  and the analogous \texttt{U2edef}--\texttt{U4edef} hold in any order, the
+  factors acting on different controls.
+\item $W_B=W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ and
+  $[W_{Be},W_{Bo}]=0$ (\texttt{EqSeq}, lines 704--709) hold exactly, with the
+  same controls used for both steps.
+\item The relations $\tilde QS_Q=S_QQ^\dagger$ and
+  $\tilde PS_P=S_PQ^\dagger$ (lines 843, 913 and 922) and
+  $\tilde Q|\widetilde{in}\rangle=|\widetilde{in}\rangle$ (line 838) hold
+  with $Q|m\rangle=|m+1\rangle$ as at line 811.
+\item The relation
+  $\mathcal U_W\psi^\dagger_n\mathcal U_W^\dagger=\psi^\dagger_mU_{mn}$
+  (lines 635--639), with the Hermitian conjugate
+  $\mathcal U_W\psi_m\mathcal U_W^\dagger=U^\dagger_{mn}\psi_n$, and
+  \texttt{EqHGM} hold exactly, on the whole space, for a link whose two ends
+  are distinct; with Jordan--Wigner fermions the strings commute with
+  $\mathcal U_W$.
+\item The links of each of the four sets $eh,ev,oh,ov$ start at distinct
+  vertices, and no link of a set ends where a link of the same set starts
+  (lines 660--665): the parity of the target is the opposite of that of the
+  source. So the $\mathcal U_W$ of a set commute with each other and with the
+  tunnelling and gauge--matter terms of the other links of the set, and
+  $\mathcal U^{eh}_W\mathcal U^{eh}_t\mathcal U^{eh\dagger}_W=W_{eh}$
+  (line 683) holds exactly, without Trotter error. The restrictions of
+  line 660 are the two conditions of this statement.
+\item The stator variant (lines 688--697) holds exactly:
+  $\widetilde{\mathcal U}_WS=S\mathcal U_W$ for the group-element stator,
+  and the sequence returns the control to $|\widetilde{in}\rangle$.
+\item The factors of \texttt{EqSeq} are those of the first-order product
+  formula over the eight parts in the order
+  $W_{Bo},W_{Be},W_{eh},W_{ev},W_{oh},W_{ov},W_E,W_M$, the first applied
+  first; the parts of a Kogut--Susskind Hamiltonian add up to it, and the
+  Trotter error of $W(t/n)^n$ is of order $t^2/n$ (lines 446--452).
+\item $V_D$ with $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$ is unitary with
+  $V_DQ=PV_D$, so it is a valid $V_D$ (line 899) for every $N$.
+\item $\log P=\frac{2\pi}{3\sqrt3}(P-P^\dagger)$ for $\mathbb Z_3$
+  (line 903) holds for the principal logarithm, and with it the two forms of
+  $\mathcal U'_i$ at lines 902--906 agree.
+\item The P-stator is diagonal in the eigenbasis of $\widetilde P$:
+  $S_P=\sum_k\Pi_k\otimes|\tilde k\rangle$ with the spectral projections
+  $\Pi_k=N^{-1}\sum_me^{2\pi ikm/N}Q^m$ of $Q$, complete orthogonal
+  idempotents with $\Pi_kQ=e^{-2\pi ik/N}\Pi_k$. So every operator
+  $\sum_kF_k\otimes|\tilde k\rangle\langle\tilde k|$ with $F_k$ commuting
+  with $Q$ acts on the P-stator as $\sum_k\Pi_kF_k$ on the system.
+\item $\widetilde{\mathcal U}^\dagger_W=e^{\psi^\dagger\psi\log\widetilde P}$
+  (line 1323) acts on the P-stator as
+  $\sum_k\Pi_k(1+(e^{2\pi ik/N}-1)\psi^\dagger\psi)
+  =e^{\log Q^\dagger\,\psi^\dagger\psi}=\mathcal U^\dagger_W$, the
+  inverse of the interaction of line 856, and
+  $\widetilde V_F\widetilde{\mathcal U}^\dagger_W\widetilde V_F^\dagger
+  =\widetilde{\mathcal U}_W$ (line 1338) for the flip
+  $|\tilde k\rangle\mapsto|-\tilde k\rangle$. The sequence of
+  lines 1346--1349 holds exactly on the P-stator, and steps 1(a)--1(f),
+  creating the P-stator, the sequence and undoing it, act on
+  $|\psi\rangle|\widetilde{in}\rangle$ as
+  $V_{W'}\mathcal U_W\mathcal U_t\mathcal U^\dagger_WV_{W'}$ on the system and
+  return the control to $|\widetilde{in}\rangle$.
+\item $H_D$ of \texttt{Eq:Z3VD}, in the basis $a_0,a_1,a_{-1}$ of the levels
+  $0,1,2=-1$ of $\mathbb Z_3$, is $-\sqrt3P_1-2\sqrt3P_2$ for two orthogonal
+  projections of rank one, and $e^{-iH_D\pi/(2\sqrt3)}=1+(i-1)P_1-2P_2$ is
+  exactly the Fourier transform $(V_D)_{km}=3^{-1/2}e^{2\pi ikm/3}$, which
+  satisfies $Q=V_D^\dagger PV_D$ (line 899).
+\item The eight digital circuits of one time step, the two magnetic steps
+  with one control in each even plaquette and the four gauge--matter steps,
+  electric and mass evolutions on the system, act on
+  $|\psi\rangle|e,\dots,e\rangle$ as $W(\tau)$ of \texttt{EqSeq} and return
+  the controls to $|e,\dots,e\rangle$. So $n$ steps of time $t/n$ act as
+  $W(t/n)^n$, whose distance to $e^{-iHt}$ is the Trotter error of
+  lines 446--452.
+\item In the group-element basis the Hermitian conjugate of a Wilson loop,
+  for a unitary representation, is the Wilson loop of the reversed loop:
+  both are diagonal, with eigenvalues
+  $\overline{\operatorname{Tr}D(h)}=\operatorname{Tr}D(h^{-1})$. A character
+  of a finite group is unitary. So the eigenoperator relation
+  \texttt{eigrelplaq} with both orientations holds with one control per
+  plaquette, and the magnetic part of the source's Hamiltonian is the sum of
+  the terms of the two orientations.
+\item For the model of the source with a character of a finite group, all
+  hypotheses of the complete step hold, and $n$ digital steps of time $t/n$
+  converge to $e^{-iHt}$ on $|\psi\rangle|e,\dots,e\rangle$, with an error of
+  order $1/n$.
+\item On the configuration matrices $\psi^\dagger_x$ is the adjoint of
+  $\psi_x$ and the parity is self-adjoint, so the hop back
+  $\psi^\dagger_yU^\dagger\psi_x$ is the adjoint of
+  $\psi^\dagger_xU\psi_y$ for a unitary representation, and each of the
+  eight parts $H_{Bo},H_{Be},H_{eh},H_{ev},H_{oh},H_{ov},H_E,H_M$ is
+  Hermitian for real $\lambda_E$ and $M$ and a Hermitian $\Pi$. For
+  Hermitian parts and $z=-it$ with $t$ real the steps are unitary and
+  \texttt{EqSuzuki1} holds with the exponential factor $1$: the error of
+  $n$ steps is at most $\frac{t^2}{2n}\sum_{j<k}\|[H_j,H_k]\|$, the
+  commutators taken in the order of \texttt{EqSeq}.
+\item The manipulation of $W'_{ev}$ (lines 1768--1774) holds:
+  $e^{-i\theta'N}e^{-i\epsilon(F+B)}e^{-i\theta N}
+  =e^{-i(\theta+\theta')N}e^{-i\epsilon(e^{i\theta}F+e^{-i\theta}B)}$ when
+  $NF=F(N+1)$ and $NB=B(N-1)$.
+\item The phase in the middle of $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ is
+  $e^{-i(2\theta+2\theta')N}$ with $N$ the total number of fermions
+  (line 1801), and it is a global phase on a state of fixed $N$ when the
+  hopping conserves $N$ (line 1803).
+\item The lattice curl $\beta$ (lines 1814--1818) of the twists vanishes on
+  every plaquette, even and odd, both for the twists printed at
+  lines 1808--1809 and for the corrected twists of correction 7.
+\end{enumerate}
+
+\section{Local corrections}
+
+\begin{enumerate}
+\item The operator $\mathcal U_{pe}=\mathcal U^\dagger_{4e}
+  \mathcal U^\dagger_{3e}\mathcal U_{2e}\mathcal U_{1e}$ of \texttt{Upedef}
+  (lines 583--585), with $\mathcal U_1$ applied first as in steps (a)--(d),
+  is the reverse of the order in $S_\square$ (line 524). With
+  $\tilde\Theta^\dagger_g|h\rangle=|gh\rangle$, it brings the control from
+  $|e\rangle$ to $|g_4^{-1}g_3^{-1}g_2g_1\rangle$, whose trace in a
+  representation differs from that of the plaquette holonomy
+  $g_1g_2g_3^{-1}g_4^{-1}$ for a nonabelian group. The source notes that the
+  order matters only for nonabelian groups. Either the interactions are applied
+  in the order of line 524, the last link first, or they translate the control
+  on the right, $|h\rangle\mapsto|hg\rangle$. The formalization uses the
+  operator $\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger$ of
+  line 524. The second equality of \texttt{Upedef}, a product of the
+  $\mathcal U_p(\mathbf x)$, should be a product of the
+  $\mathcal U_\square(\mathbf x)$.
+\item The final state (line 601) reads
+  $\mathcal U^\dagger_{pe}\widetilde V_{Be}\mathcal U^\dagger_{pe}$; the
+  rightmost factor is $\mathcal U_{pe}$.
+\item The interaction $\mathcal U_W=e^{iZ_{mn}\psi^\dagger_m\psi_n}$
+  (lines 623--627) is replaced by the controlled gauge transformation
+  $\sum_g|g\rangle\langle g|\otimes\theta_g(\mathbf x)$ of the matter at the
+  start of the link. On the link state $|g\rangle$ the source's operator is
+  $e^{\psi^\dagger\log D(g)\psi}$, the second quantization of $D(g)$, which
+  fixes the Fock vacuum; $\theta_g$ (lines 190--200) multiplies it by
+  $\det D(g^{-1})$ on odd vertices. The two differ by a function of the link
+  alone, which commutes with $H_t$, and both satisfy the relation of
+  lines 635--639, which is all the source uses. The controlled form needs no
+  logarithm and is defined for every matter.
+\item The interaction of the $\mathbb Z_N$ stator,
+  $\mathcal U_i=\sum_mQ_i^m\otimes|\tilde m\rangle\langle\tilde m|$
+  (line 849), which gives $\tilde QS_Q=S_QQ^\dagger$, is
+  $e^{-i\frac N{2\pi}\log Q_i\log\tilde P}$: on
+  $|a\rangle|\tilde m\rangle$ in the eigenbases of $Q$ and $\tilde P$, with
+  $a,m$ the representatives of least absolute value, the exponent is
+  $i\frac N{2\pi}\cdot\frac{2\pi ia}N\cdot\frac{2\pi im}N
+  =-\frac{2\pi iam}N$. The source writes $+i$ in
+  \texttt{Eq:Z3StatorQUqp} and in both displays \texttt{Eq:Z3StatorQUpp}
+  (lines 895--906); with $+i$ the interaction is
+  $\sum_mQ_i^{-m}\otimes|\tilde m\rangle\langle\tilde m|$ and the relation
+  becomes $\tilde QS_Q=S_QQ$. The formalization keeps the sum of line 849.
+\item For $\mathbb Z_N$ the interaction of line 856 and the controlled form
+  differ as in correction 3: with $\theta_g=c(g)^{\psi^\dagger\psi-s}$, $s=0$
+  on even and $s=1$ on odd vertices (lines 190--200 and 815--823),
+  $e^{\log Q\,\psi^\dagger\psi}=Q^s\mathcal U_W$. The factor $Q^s$ is a
+  function of the link and commutes with $H_t$ and $H_{GM}$, so both give
+  \texttt{EqHGM}.
+\item In the stator variant (line 695) the state $|\psi\rangle$ is missing
+  after $\mathcal U^{eh\dagger}_W$ in the second line, and the four link sets
+  are named after the parity of the vertex from which the links emanate,
+  not of the link (line 663).
+\item The twists of appendix B (lines 1778--1809). Moving the phases through
+  the steps gives the twists $e^{i\theta}$ on $ev$, $e^{i(2\theta+\theta')}$
+  on $eh$, $e^{-i\theta'}$ on $oh$ and $e^{-i(\theta+2\theta')}$ on $ov$. In
+  $W'_{eh}W'_{ev}$ (line 1780) the phase $e^{-i(2\theta+\theta')N_e}$ passes
+  through the $eh$ hopping before the factor $e^{-i\theta'N_e}$ on the left
+  joins it, so the $eh$ hopping acquires $e^{i(2\theta+\theta')}$, not
+  $e^{i(2\theta+2\theta')}$. On the odd side, $W'_{oh}$ (line 1787) writes the
+  phase $e^{-i(\theta+\theta')N_o}$ on the right of the hopping; moving
+  $e^{-i\theta'N_o}$ to the right multiplies the $oh$ hopping by
+  $e^{-i\theta'}$, not $e^{-i\theta}$, and the $ov$ hopping in
+  $W'_{oh}W'_{ov}$ acquires $e^{-i(\theta+2\theta')}$, not
+  $e^{-i(2\theta+2\theta')}$. The printed and the corrected twists agree only
+  for $\theta=\theta'=0$; for the case $\theta=\theta'$ of the source the
+  corrected twists are $e^{i\theta},e^{3i\theta},e^{-i\theta},e^{-3i\theta}$
+  and the printed ones $e^{i\theta},e^{4i\theta},e^{-i\theta},e^{-4i\theta}$.
+  The middle phase $e^{-i(2\theta+2\theta')N}$ is correct, and both sets of
+  twists have vanishing curl, so the conclusion of the appendix is
+  unaffected. The formalization uses the corrected twists.
+\item ``These phases \dots\ can be gauged away'' (line 1819). A potential of
+  vanishing curl is a gauge transformation $\zeta_k=u_x/u_y$ on a lattice
+  without cycles other than plaquettes, such as an open lattice. On the
+  $L\times L$ torus it is one exactly when its holonomies around the two
+  cycles are trivial. For the corrected twists, two horizontal steps
+  multiply $u$ by $e^{-2i\theta}$ and two vertical steps by
+  $e^{2i\theta'}$, so the holonomies are $e^{-iL\theta}$ and $e^{iL\theta'}$,
+  and the twists are a gauge transformation on the torus exactly when
+  $e^{iL\theta}=e^{iL\theta'}=1$. Otherwise the phases are a flat potential
+  with nontrivial holonomy, which is not removed by a gauge transformation
+  of the fermions on the torus. The source does not specify the boundary;
+  the formalization states the condition.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{Matrix.IsStatorEigenpair.exp} and
+\texttt{Matrix.IsStatorEigenpair.digital\_evolution} prove lines 479--499 in
+finite dimensions. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
+controlled interactions along any path translates the control by the holonomy,
+\texttt{LGT.Digital.isStatorEigenpair\_magnetic} is \texttt{eigrelplaq}, and
+\texttt{LGT.Digital.squarePlaquette\_magnetic\_evolution} proves that the
+plaquette step is $e^{-iH_B(\mathbf x)\tau}$ exactly, without Trotter error.
+
+\texttt{LGT.Digital.list\_prod\_magneticStep\_mul\_attachKet} proves
+$\prod_{\mathbf x}\mathcal U_p(\mathbf x)=e^{-iH_B\tau}$ on
+$|\psi\rangle|e\rangle$ in any order, and
+\texttt{LGT.Digital.list\_prod\_magneticStepAt\_mul\_attachKet} the same with
+one control for each plaquette.
+\texttt{LGT.Digital.parallelPlaquetteCtrl\_eq} is \texttt{Upedef} in the
+corrected order, \texttt{LGT.Digital.parallelMagneticStep\_mul\_attachKet}
+is \texttt{WBedef}, and \texttt{LGT.Digital.evenOdd\_magnetic\_evolution}
+and \texttt{LGT.Digital.oddEven\_magnetic\_evolution} prove
+$W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly.
+\texttt{LGT.Digital.isStatorEigenpair\_ctrlPow\_conjTranspose} and
+\texttt{LGT.Digital.isStatorEigenpair\_pStator} are the $\mathbb Z_N$
+Q-stator and P-stator relations.
+
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} is lines 635--639,
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_hoppingTerm} is
+\texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
+one link, and \texttt{LGT.GaugeSystem.parallelGaugeMatter\_evolution} the
+parallel step of lines 667--684. \texttt{LGT.Digital.stator\_gaugeMatter\_sequence}
+is lines 688--697. \texttt{LGT.Digital.step\_digitalOrder} is
+\texttt{EqSeq}, \texttt{LGT.Digital.norm\_lie\_digitalOrder\_sub\_exp\_le}
+its Trotter bound, \texttt{LGT.GaugeSystem.KogutSusskind.sum\_partHamiltonian}
+the sum of the parts, and \texttt{LGT.Digital.torus\_gaugeMatter\_evolution}
+realizes each of $W_{eh},W_{ev},W_{oh},W_{ov}$ exactly on the torus.
+\texttt{LGT.Digital.zmodShift\_eq\_zmodFourier} is $Q=V_D^\dagger PV_D$,
+\texttt{LGT.Digital.isStatorEigenpair\_pStator\_zmodFourier} the P-stator
+relation with the explicit $\tilde V_D$,
+\texttt{LGT.Digital.zmodClock\_three\_log} line 903, and
+\texttt{LGT.Digital.exp\_log\_zmodClock\_kronecker} and
+\texttt{LGT.Digital.exp\_zmodClock\_three\_kronecker} record the sign of
+correction 4.
+
+\texttt{LGT.GaugeSystem.exp\_logU\_mul\_eq\_U\_pow\_mul} is
+$e^{\log Q\,\psi^\dagger\psi}=Q^s\mathcal U_W$ (line 856, correction 5),
+and \texttt{LGT.GaugeSystem.exp\_logLink\_mul\_matterEmb\_mul\_hoppingTerm}
+\texttt{EqHGM} for the source's interaction.
+\texttt{LGT.Digital.pStator\_eq\_ketSum} is
+$S_P=\sum_k\Pi_k\otimes|\tilde k\rangle$,
+\texttt{LGT.Digital.exp\_kronecker\_log\_zmodClock} line 1323,
+\texttt{LGT.Digital.exp\_log\_zmodProj\_mul} the operator it induces on
+the system, \texttt{LGT.Digital.flip\_ctrlSum} line 1338,
+\texttt{LGT.Digital.pStator\_gaugeMatter\_sequence} lines 1346--1349 and
+\texttt{LGT.Digital.pStator\_gaugeMatter\_step} steps 1(a)--1(f).
+\texttt{LGT.Digital.exp\_fourierHamiltonian} is
+$V_D=e^{-iH_D\pi/(2\sqrt3)}$. \texttt{LGT.Digital.digitalStep\_mul\_attachKet}
+realizes $W(\tau)$ for one model,
+\texttt{LGT.Digital.digitalStep\_pow\_mul\_attachKet} realizes
+$W(t/n)^n$, and
+\texttt{LGT.Digital.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le} bounds
+its distance to $e^{-iHt}$.
+
+\texttt{LGT.GroupElement.matrixSystem} is the gauge system of a finite group
+on the configuration matrices, transported from the tensor product along
+\texttt{LGT.GaugeSystem.map}, and
+\texttt{LGT.GroupElement.matrixSystem\_linkEmb\_diagEnd} puts its links in the
+group-element basis. \texttt{LGT.Digital.plaquetteControl} is
+$\widetilde H_B$ with both orientations,
+\texttt{LGT.Digital.HasReversedPlaquettes} the condition on the plaquette
+data, and \texttt{LGT.Digital.conjTranspose\_wilsonLoop} is
+$\operatorname{Tr}U_\square^\dagger=\operatorname{Tr}U_{\bar\square}$.
+\texttt{LGT.FiniteGroupFermion.model} is the Hamiltonian of the source on the
+torus, \texttt{LGT.FiniteGroupFermion.sum\_plaquetteCoupling\_smul\_wilsonLoop}
+its magnetic part
+$\sum_{\mathbf x}(\lambda_B\operatorname{Tr}U_\square(\mathbf x)+\mathrm{h.c.})$,
+\texttt{LGT.FiniteGroupFermion.digitalStep\_mul\_attachKet} the exact
+time step,
+\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
+the error bound without hypotheses, and
+\texttt{LGT.FiniteGroupFermion.tendsto\_digitalStep\_pow\_mul\_attachKet}
+the convergence to $e^{-iHt}$.
+
+\texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_matterEmb} and
+\texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_linkEmb} compute the
+adjoints of the embedded operators on the configuration matrices,
+\texttt{LGT.GaugeSystem.star\_fermionHopping} is the adjoint of a hop along a
+path, and \texttt{LGT.Digital.conjTranspose\_fermionHopping\_link} is
+$(\psi^\dagger_xU\psi_y)^\dagger=\psi^\dagger_yU^\dagger\psi_x$.
+\texttt{LGT.FiniteGroupFermion.isHermitian\_parts} and
+\texttt{LGT.FiniteGroupFermion.isHermitian\_fermionicHamiltonian} prove that
+the parts and the Hamiltonian are Hermitian, and
+\texttt{LGT.Digital.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_of\_isHermitian}
+and
+\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
+are \texttt{EqSuzuki1} with the exponential factor $1$.
+
+\texttt{LGT.Digital.exp\_mul\_exp\_twist\_mul\_exp} is the manipulation of
+$W'_{ev}$, \texttt{LGT.Digital.phase\_product} the product
+$W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ with the middle phase,
+\texttt{LGT.Digital.phase\_product\_mul} that the middle phase is global,
+and \texttt{LGT.Digital.phase\_product\_mul\_eq\_conj} that the product acts
+as $VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$ up to the global phase.
+\texttt{LGT.Digital.phaseFactor\_curl} is $\beta=0$, and
+\texttt{LGT.Digital.exists\_phaseGauge\_iff} the holonomy condition of
+correction 8.
+
+On the model, \texttt{LGT.FiniteGroupFermion.parts\_eq\_twist} writes each
+gauge--matter part as $H_k=F_k+B_k$, the hops forward and back of the links
+of $k$, and \texttt{LGT.FiniteGroupFermion.isChargedHopping} proves
+$N_eF_k=F_k(N_e+1)$, $N_eB_k=B_k(N_e-1)$ for $k=eh,ev$, the same with $N_o$
+for $k=oh,ov$, and $[N_e,N_o]=0$, from the shift of
+$\sum_{v\in s}n_v$ by $[x\in s]-[y\in s]$ under the hop
+$\psi^\dagger_xW(p)\psi_y$ along any path
+(\texttt{LGT.GaugeSystem.isLadder\_sum\_matterEmb\_fermionHopping});
+\texttt{LGT.FiniteGroupFermion.commute\_totalNumber\_hops} is the
+conservation of $N=N_e+N_o$ by the hopping.
+\texttt{LGT.FiniteGroupFermion.phaseGaugeUnit} is $V=\prod_xu_x^{n_x}$ on
+the configuration matrices, the diagonal matrix of $\prod_xu_x$ over the
+occupied vertices (\texttt{LGT.FiniteGroupFermion.coe\_phaseGaugeUnit}), and
+\texttt{LGT.FiniteGroupFermion.isPhaseGauge} proves that it multiplies the
+hops of the links from $x$ to $y$ by $u_x/u_y$ and $u_y/u_x$.
+\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mul\_eq\_conj} and
+\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mulVec\_eq} are
+appendix B on the model: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
+of $N$ fermions $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ acts as
+$e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$.
+
+For matter in a representation of dimension $N>1$,
+\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
+and \texttt{LGT.FiniteGroupFermion.Colour.tendsto\_digitalStep\_pow\_mul\_attachKet}
+are the complete step without hypotheses,
+\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
+the bound \texttt{EqSuzuki1} with $M=1$ for unitary $D$, and
+\texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_mulVec\_eq} appendix B,
+with $n_x$ the number $|s_x|$ of occupied colours at $x$ and
+$V=\prod_xu_x^{|s_x|}$
+(\texttt{LGTLean/Models/FiniteGroupFermion/ColourPhaseCancellation.lean}).
+
+Not formalized: arbitrary Hilbert spaces and compact groups; the atomic
+implementation (scattering Hamiltonians, timings).
+
+\end{document}

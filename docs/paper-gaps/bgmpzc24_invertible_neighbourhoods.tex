@@ -1,0 +1,242 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Necessity of the Link and Vertex Conditions for Gauge-Invariant PEPS:\\
+Invertible Neighbourhoods and the Nonzero State}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Blanik, Garre-Rubio, Moln\'ar, P\'erez-Garc\'ia, Zohar and Cirac,
+\emph{Internal Structure of Gauge-Invariant Projected Entangled Pair States},
+arXiv:2410.18947, source file \texttt{main.tex}.
+A link $e$ has \emph{invertible neighbourhoods} (\texttt{def:inj-nbhd},
+lines 836--852) if there are disjoint subgraphs $\Lambda^{\mathrm o}$,
+$\Lambda^{\mathrm t}$ of the barycentric graph without $e$, containing
+$\mathrm o(e)$ and $\mathrm t(e)$, whose blocked tensors are injective.
+Theorem \texttt{thm:1} (lines 853--870) states that for a gauge-invariant
+PEPS and a link with invertible neighbourhoods there are representations
+$V_{e^{\mathrm t}}$, $V_{e^{\mathrm o}}$ with
+\begin{equation}
+  L_e(g)\,B_e = V_{e^{\mathrm t}}(g)^{-1} B_e,\qquad
+  R_e(g)\,B_e = B_e\, V_{e^{\mathrm o}}(g)
+\end{equation}
+on the respective virtual legs. The proof (lines 871--938) assumes ``without
+loss of generality'' (lines 872--876) that $\Lambda^{\mathrm t}$ and
+$\Lambda^{\mathrm o}$ are full, connected, and contain every vertex of the
+barycentric graph other than $e$ adjacent to $\mathrm t(e)$, respectively
+$\mathrm o(e)$, and then applies the Fundamental Lemma
+\texttt{lem:fundamental} (lines 532--632).
+
+Theorem \texttt{thm:2} (lines 955--997) states that if every link at a vertex
+$v_0$ has invertible neighbourhoods, then
+\begin{equation}
+  U_{v_0}(g)\circ A_{v_0} = A_{v_0}\circ\Bigl(\bigotimes_{f\in E^{\mathrm o}_{v_0}}
+  V_{f^{\mathrm o}}(g)^{-1}\otimes\bigotimes_{e\in E^{\mathrm t}_{v_0}}
+  V_{e^{\mathrm t}}(g)\Bigr)
+\end{equation}
+(\texttt{eq:13}). The proof inverts the blocked tensor of the union
+$\Lambda_{v_0}$ of the far neighbourhoods $\Lambda^{\mathrm o}_e$ of the
+incoming links and $\Lambda^{\mathrm t}_f$ of the outgoing ones, injective by
+\texttt{lem:union-injective} (lines 740--746, cited without proof after
+Moln\'ar et al., Lemma 4), and then inverts the link tensors, ``which are
+assumed to be LRI''. The caption at lines 945--950 likewise says that the edge
+tensors are all assumed to be left and right injective (LRI); the statements
+of \texttt{thm:1} and \texttt{thm:2} do not list this assumption.
+
+\section{Deviation}
+
+\paragraph{The ``without loss of generality''.}
+The gauge transformation at $\mathrm t(e)$ acts on every link at $\mathrm t(e)$,
+so the proof needs all of them other than $e$ inside $\Lambda^{\mathrm t}$.
+Adding a link with an end in an injective region keeps it injective when the
+link tensor is injective on its other leg (\texttt{lem:injective}, lines
+245--269). This handles the links at $\mathrm t(e)$ outside both regions. A
+link at $\mathrm t(e)$ that lies in $\Lambda^{\mathrm o}$ has to be moved, and
+the caption at lines 945--950 asserts that this does not affect injectivity of
+$\Lambda^{\mathrm o}$ when the link tensors are LRI. That is false. Let $w$ be a
+vertex whose only link is $e'$, with $w = \mathrm t(e')$, two-dimensional
+virtual space on $e'$, one-dimensional physical space at $w$ and $A_w(x) = x_0$,
+and let $B_{e'}(0) = \mathbb 1$, $B_{e'}(1) = \bigl(\begin{smallmatrix}0&1\\1&0
+\end{smallmatrix}\bigr)$, a unital, hence LRI, link tensor. The blocked tensor
+of $\{w, e'\}$ maps the label $y$ on the source leg of $e'$ to
+$k\mapsto B_{e'}(k)_{0y}$, which is the identity of $\mathbb C^2$; the blocked
+tensor of $\{w\}$ is $x\mapsto x_0$, which is not injective. So removing a link
+from an injective region need not keep it injective, and the reduction is not
+available. The formalization requires instead that the far region contains no
+link at the transformed end other than $e$; the near region is then enlarged by
+\texttt{lem:injective}. Neither region is required to be connected. The next
+paragraph shows that without this requirement \texttt{thm:1} and
+\texttt{thm:2} are false, so the requirement is a correction of the source, not
+a restriction of its scope.
+
+\paragraph{A far region with a link at the transformed end.}
+Take two vertices $u$, $v$ and two links $e_0$, $f$, both from $u$ to $v$.
+Every virtual space is $\mathbb C^2$ and every physical space, at a vertex or
+a link, is $\mathbb C^2\otimes\mathbb C^2$. The gauge group is the Klein
+four-group $G=\mathbb Z_2\times\mathbb Z_2$, and
+$\sigma(a,b)=X^aZ^b$ is a projective representation of it on $\mathbb C^2$ by
+real orthogonal matrices. Let
+\begin{itemize}
+  \item $B_e(i,j)=|i\rangle\langle j|$ for both links, an injective, hence
+    LRI, link tensor;
+  \item $A_v(\eta,s)=[s=(\eta_{e_0},\eta_f)]$, recording the two labels at $v$;
+  \item $A_u(\eta,s)=[s=(0,0)]\,[\eta_{e_0}=\eta_f]$;
+  \item $U_v(g)=\sigma(g)\otimes\sigma(g)$, $L_e(g)=\sigma(g)\otimes\sigma(g)$
+    on both links (the transformation at the target), and $U_u$, $R_e$
+    trivial.
+\end{itemize}
+Then $\sum_{k'}L_e(g)_{kk'}B_e(k')=\sigma(g)^{\mathsf T}B_e(k)\sigma(g)$; the
+factor $\sigma(g)$ on the target legs cancels against $U_v(g)$ by the form of
+$A_v$, and the factor $\sigma(g)^{\mathsf T}$ on the two source legs is
+absorbed by $A_u$, since $\sigma(g)^{\mathsf T}\sigma(g)=\mathbb 1$. So the
+state
+\begin{equation}
+  \Psi(s_u,s_v,k_{e_0},k_f)=[s_u=(0,0)]\,[s_v=(k_{e_0,1},k_{f,1})]\,
+  [k_{e_0,2}=k_{f,2}]
+\end{equation}
+is nonzero and invariant under every gauge transformation. The link $e_0$ has
+invertible neighbourhoods $\Lambda^{\mathrm t}=\{v\}$, whose blocked tensor
+is $A_v$, and $\Lambda^{\mathrm o}=\{u,f\}$, whose blocked tensor sends the
+labels $(i,j)$ on the target leg of $f$ and the source leg of $e_0$ to
+$[s_u=(0,0)]\,[k_f=(i,j)]$, which is injective although $A_u$ alone is not.
+The far region $\Lambda^{\mathrm o}$ contains the link $f$ at
+$v=\mathrm t(e_0)$.
+
+For $g=(1,0)$, $L_{e_0}(g)B_{e_0}(0,0)=X|0\rangle\langle0|X=|1\rangle\langle1|$,
+which is not $W|0\rangle\langle0|$ for any $W$; so the conclusion of
+\texttt{thm:1} fails. The relation \texttt{eq:13} at $v$ reads
+$\sigma(g)\otimes\sigma(g)=V_{e_0^{\mathrm t}}(g)\otimes V_{f^{\mathrm t}}(g)$
+on the labels for representations $V$ of $G$. It forces
+$V_{e_0^{\mathrm t}}(1,0)\propto X$ and $V_{e_0^{\mathrm t}}(0,1)\propto Z$,
+which anticommute while $G$ is abelian; so \texttt{eq:13} fails for every
+choice of representations, and \texttt{thm:2} fails with it. The mechanism is
+that $\Psi$ correlates the two links through $u$: the transformation of $f$
+at $v$ acts physically inside the far region, and the gauge transformation
+of $e_0$ at $v$ is compensated on its leg at $u$, not at $v$. Restricted to
+the subgroup generated by $(1,0)$ the example already refutes \texttt{thm:1}
+for $\mathbb Z_2$. For \texttt{eq:13} the projective representation $\sigma$
+must not lift to a linear one, which needs a group that is not cyclic; the
+Klein four-group is the smallest.
+
+\paragraph{The nonzero state.}
+The source never assumes $\lvert\Psi\rangle\neq0$. The spanning step of the
+Fundamental Lemma needs a nonzero contraction of the rest of the network; if
+the state vanishes, every invariance hypothesis holds trivially and nothing
+constrains the link tensor. The formal statements assume the state is nonzero.
+A nonzero state has nonempty virtual alphabets, which is what
+\texttt{lem:union-injective} and the converse direction of \texttt{lem:injective}
+need: if a virtual space on a link between two regions is zero, both regions
+are injective for trivial reasons while their union is not.
+
+\paragraph{Uniqueness and the representation property.}
+The matrices $V(g)$ are unique, and hence form a representation, only when
+the link tensor is injective on the relevant leg: right injective for $L_e$ at
+the target and left injective for $R_e$ at the source, in the notation of
+\texttt{def:lri}. The statement of \texttt{thm:1} omits this hypothesis; the
+proof uses it (\texttt{lem:fundamental}, part (a)) and the caption at lines
+945--950 assumes it. Line 584 says ``left-injective'' where lines 612 and 625
+use right-injective.
+
+\paragraph{\texttt{lem:union-injective}.}
+The source cites the lemma without proof. The formalization proves it for
+regions that are full subgraphs of the barycentric graph, disjoint or not, with
+nonempty virtual alphabets. The proof goes through injectivity of a region
+relative to the legs it shares with another region: $R_1\cup R_2$ is injective
+when $R_1$ is injective and $R_2$ is injective for every fixed value of its
+legs at $R_1$, and each part of an injective union has this relative
+injectivity.
+
+\section{Formal status}
+
+In \texttt{LGTLean/States/PEPS/GaugeNecessity.lean}, with \texttt{Rk} the
+paper's $L_e$ and \texttt{Lk} its $R_e$:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.exists\_linkEntry\_of\_gpeps\_eq} is the Fundamental
+    Lemma in the form used by \texttt{thm:1}: a change of the tensors on one
+    injective region and one link that leaves a nonzero state unchanged acts
+    on the link through one matrix on its virtual leg at that region.
+  \item \texttt{LGT.PEPS.exists\_mul\_linkTensor\_of\_gaugeOp\_eq} and
+    \texttt{LGT.PEPS.exists\_linkTensor\_mul\_of\_gaugeOp\_eq} give, for each
+    $g$, a matrix $W$ with $L_e(g)B_e = W B_e$, respectively
+    $R_e(g)B_e = B_e W$, under disjoint injective regions at the two ends, the
+    region at the transformed end containing the other links there, and a
+    nonzero state invariant under the transformation at that one vertex. The
+    \texttt{exists\_rep\_} versions add leg injectivity of $B_e$ and conclude
+    with a representation.
+\end{itemize}
+In \texttt{LGTLean/States/PEPS/RegionUnion.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.IsInjectiveRegion.union\_link\_iff\_of\_dst} and
+    \texttt{LGT.PEPS.IsInjectiveRegion.union\_link\_iff\_of\_src} are
+    \texttt{lem:injective} for an injective region in place of one injective
+    tensor; \texttt{LGT.PEPS.IsInjectiveRegion.union\_links} adds finitely many
+    LRI links.
+  \item \texttt{LGT.PEPS.IsInjectiveRegion.union} and
+    \texttt{LGT.PEPS.IsInjectiveRegion.biUnion} are
+    \texttt{lem:union-injective}, for nonempty virtual alphabets.
+\end{itemize}
+In \texttt{LGTLean/States/PEPS/GaugeNecessityVertex.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.exists\_mul\_linkTensor\_of\_gaugeOp\_eq\_of\_lri},
+    \texttt{LGT.PEPS.exists\_linkTensor\_mul\_of\_gaugeOp\_eq\_of\_lri} and their
+    \texttt{exists\_rep\_} versions are \texttt{thm:1} under
+    \texttt{def:inj-nbhd}, for LRI links at the transformed end and a far
+    region containing no link at that end other than $e$.
+  \item \texttt{LGT.PEPS.exists\_gaugeAction\_vertexTensor\_of\_gaugeOp\_eq} is
+    \texttt{thm:2}: for LRI links at $v_0$, invertible neighbourhoods of every
+    link at $v_0$ whose far regions contain no link at $v_0$, and a nonzero
+    state invariant under the gauge transformations at $v_0$, it gives the
+    representations of \texttt{thm:1} and the vertex relation \texttt{eq:13}.
+\end{itemize}
+Regions are full subgraphs of the barycentric graph, and the virtual and
+physical alphabets are finite (\texttt{zb15\_finite\_alphabets.tex}).
+
+In \texttt{LGTLean/Examples/PEPS/FarRegionCounterexample.lean}, the example
+above:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.FarRegion.gauge\_invariant},
+    \texttt{LGT.PEPS.FarRegion.gpeps\_ne\_zero},
+    \texttt{LGT.PEPS.FarRegion.isInjectiveRegion\_near} and
+    \texttt{LGT.PEPS.FarRegion.isInjectiveRegion\_far} verify the hypotheses;
+  \item \texttt{LGT.PEPS.FarRegion.not\_forall\_exists\_mul\_linkTensor}
+    refutes \texttt{thm:1} without the far-region hypothesis, and
+    \texttt{LGT.PEPS.FarRegion.not\_forall\_exists\_gaugeAction} refutes
+    \texttt{eq:13}, the conclusion of \texttt{thm:2}, without it.
+\end{itemize}
+The version of \texttt{thm:1} at the source of a link fails by the mirror image
+of the example: reverse both links, exchange the names of the two vertices and
+transpose the link tensors. On the same two vertices and links, the vertex
+tensors exchange their roles, the matter at $u$ and every link at its source
+transform by $\sigma(g)\otimes\sigma(g)$, and the far region of $e_0$ is
+$\Lambda^{\mathrm t}=\{v,f\}$, which contains the link $f$ at
+$u=\mathrm o(e_0)$. In
+\texttt{LGTLean/Examples/PEPS/FarRegionCounterexampleSource.lean}:
+\begin{itemize}
+  \item \texttt{LGT.PEPS.FarRegion.Source.gauge\_invariant},
+    \texttt{LGT.PEPS.FarRegion.Source.gpeps\_ne\_zero},
+    \texttt{LGT.PEPS.FarRegion.Source.isInjectiveRegion\_near} and
+    \texttt{LGT.PEPS.FarRegion.Source.isInjectiveRegion\_far} verify the
+    hypotheses;
+  \item \texttt{LGT.PEPS.FarRegion.Source.not\_forall\_exists\_linkTensor\_mul}
+    refutes \texttt{thm:1} at the source of a link,
+    $R_e(g)B_e=B_eV_{e^{\mathrm o}}(g)$, without the far-region hypothesis, and
+    \texttt{LGT.PEPS.FarRegion.Source.not\_forall\_exists\_gaugeAction}
+    refutes \texttt{eq:13} at a vertex whose links all leave it; through the
+    contragredient representations $g\mapsto V(g^{-1})^{\mathsf T}$ this
+    reduces to the failure at the target.
+\end{itemize}
+The theorems of \texttt{GaugeNecessityVertex.lean}, with the far-region
+hypothesis, are the corrected statements.
+
+\end{document}

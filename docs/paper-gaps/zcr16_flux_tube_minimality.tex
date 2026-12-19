@@ -1,0 +1,79 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Minimality of the Strong-Coupling Flux Tube: Charges the Centre Does Not See}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, source file \texttt{progrep.tex},
+lines 1095--1157. In the strong-coupling limit $H_E=\frac{g^2}{2}\sum\mathbf L^2$,
+with static charges in a representation $r$ at $\mathbf n$ and
+$\mathbf n+R\hat x$, ``the eigenstates of $H_E$ in this charge configuration will
+contain a flux line of $U|0\rangle$ states, ranging between the charges. The
+minimal energy is obtained for the direct line'' (lines 1133--1136), with energy
+$\frac{g^2}{2}C_2(r)R$ (lines 1150--1157). The representation $r$ and the gauge
+group are general in that passage.
+
+\section{Deviation}
+
+Read for a general group and representation, the claim is false. A charge on
+which no central element acts nontrivially (trivial $N$-ality) can be screened
+locally: for $S_3\cong D_3$ and its two-dimensional representation $r$, which
+satisfies $r\otimes r\otimes r\ni\mathbf 1$, a loop of $r$-flux around a
+plaquette through each charge gives a nonzero gauge-invariant eigenvector of
+$H_E$ whose energy is $8f(r)$ at every distance between the charges. The same
+happens for $SU(2)$ charges in the adjoint representation. The claim holds when
+a central element acts nontrivially on the charge, which covers the fundamental
+charges of $U(1)$, $SU(N)$ and $\mathbb Z_N$ that the source has in mind.
+
+\section{Formal status}
+
+\texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_le} proves the bound
+$c\,(\varphi(y)-\varphi(x))$ for every potential $\varphi$ of slope at most one,
+for any group, coupling and matter, when a central element acts nontrivially on
+the charge at $x$ and trivially away from $x,y$;
+\texttt{LGT.SU2Lattice.Untruncated.exists\_eigenvalue\_eq\_and\_le} gives
+$\frac{g^2}{2}\cdot\frac34\cdot\mathrm{dist}(x,y)$ for $SU(2)$, attained by the
+string (\texttt{Models/SU2Lattice/FluxTubeMinimal.lean}). The $U(1)$ case is in
+\texttt{Examples/StrongCouplingU1.lean}.
+
+The counterexample is \texttt{LGT.S3Screening.screenedState\_rectangle} and
+\texttt{LGT.S3Screening.not\_forall\_le\_eigenvalue}; the centre of $S_3$ is
+trivial (\texttt{LGT.S3Screening.center\_eq\_bot},
+\texttt{eq\_one\_of\_matterEmb\_charge}), so the hypothesis of the general
+theorem cannot be met (\texttt{Examples/S3Screening.lean}).
+
+The adjoint $SU(2)$ case is
+\texttt{LGT.SU2AdjointScreening.screenedState\_rectangle} and
+\texttt{LGT.SU2AdjointScreening.not\_forall\_le\_eigenvalue}
+(\texttt{Examples/SU2AdjointScreening.lean}), for any group with a representation
+$D$ of determinant one and the untruncated links. Static charges of spin one at
+$x$ and $y$ are bound by loops of flux $\frac12$ through each of them, contracted
+with the Clebsch--Gordan coefficients of $\frac12\otimes\frac12\to1$; the state
+is gauge invariant, nonzero, and an eigenvector of $H_E$ with eigenvalue
+$\frac{g^2}{2}\cdot\frac34\,(|p_x|+|p_y|)$
+(\texttt{LGT.SU2AdjointScreening.hasEigenvector\_screenedState}), which is $3g^2$
+on the rectangle at every distance $k+2$. An element acting by scalars on every
+block has $D(z)=\pm1$ and acts trivially on spin one
+(\texttt{LGT.SU2AdjointScreening.eq\_one\_of\_matterEmb\_charge}), so again the
+hypothesis of the general theorem cannot be met. As for the flux tube, the link
+variable is that of the normalized coupling
+(\texttt{docs/paper-gaps/su2\_monomial\_coupling.tex}).
+
+\section{Elimination plan}
+
+None needed: the corrected statement, with the centre hypothesis, is the
+permanent one.
+
+\end{document}

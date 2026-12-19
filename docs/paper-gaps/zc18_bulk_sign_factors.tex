@@ -1,0 +1,607 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Fermion Elimination: Plaquettes, Strings and Wilson Loops at the Boundary}
+\author{}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Cirac, arXiv:1805.05347v2, file \texttt{Fermions.tex}. The
+transformation $\mathcal U=\prod_x\mathcal U_x$,
+$\mathcal U_x=V_{x,4}V_{x,3}V_{x,2}V_{x,1}$ (\texttt{Ulocdef}, lines 222--236),
+acts on a link variable by
+$\mathcal U U_r\mathcal U^\dagger=i\xi_r(1-2f_rf_r^\dagger)c_xU_rc_y$
+(\texttt{Urtrans}, lines 244--255) with the sign factors
+$\xi_h=e^{i\pi(E_{x,2}+E_{x,3}+E_{x,4}+E_{y,4})}$ and
+$\xi_v=e^{i\pi(E_{x,3}+E_{x,4})}$ (\texttt{sgnfactors}). The transformed
+magnetic term carries $\xi_p=e^{i\pi(E_a+E_b+E_e+E_f)}$ (\texttt{HBtr},
+lines 294--302, Fig.~2d), and the transformed horizontal meson the factor
+$\xi_{\mathcal M}$ of the links circled in Fig.~2e (\texttt{mestr},
+lines 303--316). Line 304 says that Wilson loops and mesons ``transform
+similarly to the plaquette and link interactions'', and line 302 refers to
+appendix B for other gauge invariant observables; appendix B treats only the
+plaquette (lines 581--615). The square lattice is drawn in the bulk; the
+source does not say what happens at a boundary, and states nothing about
+vertical strings or larger Wilson loops.
+
+\section{Former deviation}
+
+The transformed plaquette and horizontal meson under the assembled
+transformation were formalized only for plaquettes at which the links $e,f$
+(upper and left link at the upper left corner), $g,k$ (left and lower link at
+the lower left corner) and $m$ (lower link at the lower right corner) exist,
+and for strings at whose vertices the upper and lower links exist and at whose
+first vertex the left link exists. On an open lattice this excluded the
+plaquettes at the lower, left and upper boundary and the strings along the
+lower or upper boundary or starting at the left boundary.
+
+\section{Resolution}
+
+For an order of the links at every vertex, let $A_x(r)$ be the list of the
+links after $r$ in the order at $x$, and for the link $r$ from $x$ to $y$ let
+$\xi_r=\prod_{\ell\in A_x(r)}P_\ell\prod_{\ell\in A_y(r)}P_\ell$; this is
+\texttt{Urtrans} on any finite lattice whose links join two different
+vertices, with no restriction at the boundary, where the lists are shorter.
+
+\paragraph{Any path.} Let $v_0,\dots,v_N$ be the vertices of a path and
+$\ell_j$ the link joining $v_j$ and $v_{j+1}$, followed forwards or backwards,
+and let $W_j$ be a matrix of operators on $\ell_j$ commuting with the Majorana
+modes (the link variable or its adjoint). On the vacuum $\Omega$ of the modes
+of type II,
+\[
+\Phi\bigl(\operatorname{Tr}(W_0\cdots W_{N-1})\bigr)\Omega
+=(-1)^k(-i)^N(-1)^r\,\xi\,\operatorname{Tr}(W_0\cdots W_{N-1})\Omega
+\]
+for a closed path ($v_N=v_0$), and
+$\Phi(\psi_x^\dagger W_0\cdots W_{N-1}\psi_y)\Omega
+=(-1)^k(-i)^N(-1)^r\,\xi\,\eta_x^\dagger W_0\cdots W_{N-1}\eta_y\Omega$
+for an open one, where $\xi=\prod_j\xi_{\ell_j}$, $k$ is the number of
+occurrences of $\ell_i$ in $A(\ell_j)$ for $i<j$, and $r$ is the number of
+links followed backwards. The derivation is that of lines 591--615: the
+Majorana modes of type I cancel along the path, the factors
+$i(1-2ff^\dagger)$ give $(-i)^N$ on the vacuum, and the sign factors are
+collected on the left.
+
+\paragraph{Strings.} If the vertices of an open path are distinct, all its
+links are followed forwards and at every inner vertex the outgoing link comes
+before the incoming one in the order, then $k=N-1$ and the coefficient is
+$-i^N$, as in \texttt{mestr}. For the order $h,v,h',v'$ this holds for
+horizontal strings to the right and vertical strings upwards, at the boundary
+included.
+
+\paragraph{Strings in any direction.} If the vertices of an open path are
+distinct, a link $\ell_i$ occurs in the list $A(\ell_j)$ of a later link only
+for $i=j-1$, at the vertex $v_j$ where the path passes from $\ell_{j-1}$ to
+$\ell_j$, and it does so exactly when the incoming link $\ell_{j-1}$ comes
+after the outgoing link $\ell_j$ in the order at $v_j$. Hence $k$ is the
+number of such corners, whatever the directions of the steps, and the
+coefficient is $(-1)^k(-i)^N(-1)^r$. For the order $h,v,h',v'$ with links
+pointing right and up, a string to the left or down follows every link
+backwards and has the incoming link first at every corner, so $k=0$, $r=N$
+and the coefficient is $i^N$. At a corner where the string turns, the sign
+changes when it arrives from the left and turns up, arrives from below and
+turns right or left, or arrives from above and turns right.
+
+\paragraph{Plaquettes.} For the order $h,v,h',v'$ with links possibly missing
+at the boundary, the plaquette with corners $x_0,x_1,x_2,x_3$ (counterclockwise
+from the lower left) and links $a,b,c,d$ has
+$\xi_p=P_aP_b\prod_{\ell\in M_3}P_\ell$, with $M_3$ the links strictly between
+$c$ and $d$ in the order at $x_3$: $[e,f]$ in the bulk, fewer at the left and
+upper boundary. The same holds for the Hermitian conjugate. The only geometric
+input is $x_0\neq x_2$ and $x_1\neq x_3$, which holds on every square lattice.
+
+\paragraph{Bulk.} In the bulk the lists are given by the named neighbouring
+links and the general statements reduce to $\xi_p=P_aP_bP_eP_f$ and to the
+$\xi_{\mathcal M}$ of Fig.~2e; for vertical strings upwards the sign factor is
+$\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$, with the coefficient
+$-i^L$.
+
+\paragraph{Strings to the left and down in the bulk.} The sign factor $\xi_\ell$ depends
+on the link only, not on the direction in which a string follows it, and the operators $P$
+commute. A string to the left from $x$ to $y$ therefore carries the sign factor
+$\xi_{\mathcal M}$ of the string to the right from $y$ to $x$: with the vertices
+$z_0=y,\dots,z_L=x$ numbered from the left,
+$\xi=\prod_{0\le j<L}P_{\mathrm{up}(j)}P_{\mathrm{left}(j)}\cdot
+P_{\mathrm{down}(0)}P_{\mathrm{down}(L)}$, the upper and left links at every vertex except
+$x$ and the lower links at the two ends. A string down from $x$ to $y$ carries the sign factor
+of the string up from $y$ to $x$, $\prod_{0\le j<L}P_{\mathrm{left}(j)}P_{\mathrm{ver}(j)}$
+with $z_0=y$ the lowest vertex: the left and lower links at every vertex except $x$. Both carry
+the coefficient $i^L$, the opposite of the $-i^L$ of \texttt{mestr}. With $W=U^\dagger$ the
+string to the left is the Hermitian conjugate of the meson \texttt{mes0}.
+
+\paragraph{The gauge system and the auxiliary modes.} The source lets the transformation act
+on the physical Hilbert space together with auxiliary Majorana modes, all of which anticommute
+with each other and with the physical fermions (lines 205--220). A gauge system of the library
+has no such modes. They are adjoined in $\mathcal A\otimes\mathrm{Cl}$, with $\mathrm{Cl}$ the
+complex Clifford algebra of $\sum_k x_k^2$ on $\mathbb C^K$, $K=V\sqcup V\times E$: the
+physical observables are $a\otimes 1$ and the auxiliary modes $\Gamma\otimes\gamma_k$, with the
+Klein factor $\Gamma=\prod_v\tau_v$ the total parity of the matter. These modes anticommute with
+the global fermions $\psi_y=(\prod_{l<y}\tau_l)\psi^{\mathrm{loc}}_y$ and commute with the link
+and the even matter operators, so the anticommutation of the source is realized by an ordinary
+tensor product; this is a representation of the same relations, not a deviation in the
+statements. The operator $P_\ell$ is the left translation by an element $z$ with
+$z^2=1$ and $D(z)=-1$ (appendix A, lines 466--514). The projection onto the vacuum of the modes
+of type II is the product of the commuting projections $f_\ell f_\ell^\dagger$. The mass terms
+are required to commute with $\tau_v$, which holds for the number operator of a hard-core
+fermion.
+
+\paragraph{The vacuum of the modes of type II is nonzero.} The source takes the existence of
+$|\Omega_{II}\rangle$ for granted (lines 205--220, 257--265). Here the projection
+$\prod_\ell f_\ell f_\ell^\dagger$ equals $1\otimes\prod_\ell p_\ell$ with
+$p_\ell=\tfrac12(1+i\gamma_{x,\ell}\gamma_{y,\ell})$, since the Klein factors square to one.
+The product of the $p_\ell$ is nonzero in the Clifford algebra: the reflection
+$\gamma_{y,\ell}\mapsto-\gamma_{y,\ell}$ fixing the other generators is an automorphism that
+sends $p_\ell$ to $1-p_\ell$ and fixes the other $p_{\ell'}$, so $p_\ell T=0$ for a product
+$T$ of the others would give $(1-p_\ell)T=0$ and $T=0$; induction and the nontriviality of the
+Clifford algebra over $\mathbb C$ conclude. No representation of the Clifford algebra is used.
+For a nontrivial algebra of observables $a\mapsto 1\otimes a$ is injective, so the vacuum
+projection is nonzero; for the abelian model the state space has a basis of product states.
+
+\paragraph{The order of the source on the square lattice.} On the rectangle of
+\texttt{LGTLean/Gauge/Lattices/SquareRectangle.lean} with links pointing right and up, the order
+at a vertex is right, up, left, down (the building blocks $V_1,\dots,V_4$ of \texttt{VVdef},
+Fig.~2a), the links missing at the boundary left out. With it, $\xi_h$ is the product of $P$
+over the upper, left and lower links at $x$ and the lower link at $y$, and $\xi_v$ over the left
+and lower links at $x$ (\texttt{sgnfactors}); at every plaquette $\xi_p=P_aP_b\prod_M P$ with
+$M$ the upper and left links at the upper left corner that exist, $[e,f]$ in the bulk, and the
+coefficient of the plaquette is $1$; the bulk mesons in the four directions have the sign
+factors and coefficients stated above. The vertices of a string in the bulk are required to have
+all four links, except that the last vertex of a horizontal string needs only its left and lower
+links and the last vertex of a vertical string only its lower link; strings at the boundary are
+covered by the statements for any path. The Jordan--Wigner order of the vertices, which the
+source does not fix, is arbitrary.
+
+\paragraph{The concrete models.} The source treats $U(N)$ and $SU(2N)$ in their fundamental
+representations, with $P$ the left translation by the central element $z$ represented by $-1$
+(lines 154--171 for $SU(2)$, appendix A for the general case). The statement for a gauge system
+with any group, link algebra and matter multiplet is the general one. It has two concrete
+instances: the abelian lattice gauge theory with one staggered fermion per vertex (the case
+$U(1)$, and its subgroups $\mathbb Z_{2N}$, with $z$ the element of order two), and $SU(2)$ with
+two-colour fermions in the fundamental representation, with $z=-1$. For $SU(2)$ on the
+untruncated link in the representation basis the operator $P$ is $(-1)^{2J}$ on the block of
+spin $J$, as the source says (line 169: only half-integer representations anticommute with $P$),
+and on the link truncated at $j\le\frac12$ it is $1$ on $j=0$ and $-1$ on $j=\frac12$. The
+string elements are the site parities, which commute with the fermion number, so the mass terms
+are fixed. For links in the representation basis the statement holds for any group, any
+coupling of the blocks and any multiplet of fermions with a string element: when the blocks
+$D_J$ are irreducible and $z$ is central, Schur's lemma gives $D_J(z)=\varepsilon_J$, and $P$ is
+the function $\varepsilon_J$ of the representation on the link. This covers $U(N)$ and $SU(2N)$
+in their fundamental representations with $z=-1$ (lines 470--499); for $U(N)$ the scalar is
+$e^{i\pi Q}$ with $Q$ the charge of the central $U(1)$, the operator of lines 475--476. The
+fermion site of $N$ colours (lines 66--72) is the Fock space $\Lambda(\mathbb C^N)$, the exterior
+algebra of the one-particle space, with $c^\dagger_a$ the left multiplication by $e_a$, $c_a$ the
+contraction with $e_a^*$, the parity the grade involution, and $g$ acting by the second
+quantization $\Lambda(D(g))$; it is the matter of a gauge system for every group and every
+representation $D$ on the colours, with the parity as string element, and discharges the
+hypothesis on the matter for $U(N)$, $SU(2N)$ and, through the auxiliary field below,
+$SU(2N+1)$. No restriction to abelian links remains.
+
+\paragraph{Groups without such an element (Section 4).} For a group with no element $z$
+represented by $-1$, such as $SU(2N+1)$, the source adds a qubit on every link, the link
+variables $U'_\ell=Z_\ell U_\ell$ and the Gauss laws $A_xe^{i\pi n_x}=1$, $A_x=\prod X$ over
+the links at $x$, and $\prod_{\ell\in\mathfrak p}Z_\ell=1$ at every plaquette
+(\texttt{Hhorvert2}, \texttt{Gauss2}, \texttt{Gauss3}, lines 371--404). Here the gauge group is
+$G\times\mathbb Z_2$, represented on the fermions by $D'(g,s)=sD(g)$, so that $z=(1,-1)$ has
+$D'(z)=-1$ for every group $G$ and every representation $D$; the left and right translations of
+the link $A\otimes M_2(\mathbb C)$ are $\Theta_g\otimes X^s$, and the matter transforms by
+$\Theta_g\tau^s$. The general statement then applies with $P'_\ell=X_\ell$ (line 406), and the
+transformed Hamiltonian is that of the original system with every Wilson loop and hopping term
+multiplied by $\prod_{\ell\in p}Z_\ell$ along its path. Three points differ from the source.
+
+\emph{Local fix (magnetic term).} The source keeps $H_B$ built from $U$ (line 388) and lets the
+plaquette Gauss law \texttt{Gauss3} act on the auxiliary field alone. Here the enlarged
+Hamiltonian is the Kogut--Susskind Hamiltonian of the enlarged system, built from $U'$
+throughout, so its Wilson loops are $\operatorname{Tr}W(p)\otimes\prod_{\ell\in p}Z_\ell$. The two
+agree on the states obeying \texttt{Gauss3}, which is where the source compares $H'$ with $H$.
+
+\emph{Scope restriction (closed links, parity).} On the open lattice of the source the links
+at the boundary end outside the lattice (Fig.~3a). On a lattice of the library every link joins
+two vertices, so $\prod_xA_x=1$ and the product of the Gauss laws \texttt{Gauss2} over all
+vertices is the total parity $\prod_xe^{i\pi n_x}=1$: the enlarged physical space contains only
+states of even total fermion parity, and $W$ annihilates the odd ones. Since $H$ conserves the
+total parity, $H'$ on the enlarged physical space is equivalent to $H$ on the even sector.
+The source's open lattice is recovered by a vertex $o$ of the lattice, the \emph{outside
+vertex}, at which all the dangling links end and at which the $\mathbb Z_2$ Gauss law is not
+imposed: the $\mathbb Z_2$ transformations are then those with $s_o=1$, which are exactly the
+operators $A_x$ of the source at the vertices of its lattice. With an outside vertex there is
+no parity constraint, and $H'$ on the enlarged physical space is equivalent to $H$ on the whole
+space, both parity sectors (theorems below). The outside vertex carries matter like every vertex
+of a gauge system of the library; the statement is for any matter, in particular for the site of
+no colours, whose Fock space is $\mathbb C$. The lattice $\Lambda^+$ with one vertex $o$
+added and the dangling links joined to it is built for any lattice $\Lambda$ with families of
+outgoing and incoming dangling links; it is connected when $\Lambda$ is connected and has a
+dangling link, so the statements with an outside vertex apply to it, with $2^{N_v}$
+transformations $A_L$ for the $N_v$ vertices of $\Lambda$ (line 425). On the source's open
+rectangle, with dangling links leaving the right column and the top row and entering the left
+column and the bottom row, $2^{-N_v/2}W$ is an isometry on all states, of either parity, and
+$\bar WH'W=2^{N_v}H\otimes\omega$.
+
+\emph{The equivalence.} The source shows that $W:\Psi\mapsto2^{-N_v/2}\sum_Le^{i\pi n_L}
+\Psi\otimes|L\rangle$ is an isometry onto $\mathcal H'_{\rm phys}$ with $W^\dagger H'W=H$
+(lines 414--444), from the loop basis of the states obeying \texttt{Gauss3}. Here it is shown
+that $H'(1\otimes\omega)=H\otimes\omega$ for every $\omega$ fixed by all $Z_\ell$, such as the
+projection onto $|L=0\rangle$, and that $H'W=W(H\otimes1)$ for
+$W=\sum_s\Theta_{(1,s)}(1\otimes\omega)$, the sum over the $\mathbb Z_2$ gauge transformations, which
+for $\omega=|L=0\rangle\langle L=0|$ is $2^{N_v/2}$ times the map of the source composed with the
+projection onto the $\mathbb Z_2$-invariant states.
+
+The equivalence itself is proved at the level of operators, for $W_S=\sum_{s:\,s|_S=1}
+\Theta_{(1,s)}(1\otimes\omega)$ with $S=\emptyset$ (closed lattice) or $S=\{o\}$ (outside
+vertex), on a connected lattice and for any $\omega$ with $Z_\ell\omega=\omega Z_\ell=\omega$
+and $\omega^2=\omega$. \emph{Isometry:}
+$\bar W_\emptyset W_\emptyset=2^{N_v}(1+\Gamma)\otimes\omega$
+with $\Gamma=\prod_x\tau_x$ the total parity, so $2^{-N_v/2}W_\emptyset$ is an isometry on the
+even sector and annihilates the odd one; and $\bar W_{\{o\}}W_{\{o\}}=2^{N_v-1}\,1\otimes\omega$, an isometry on the whole space. Here
+$\bar W=(1\otimes\omega)\sum_s\Theta_s$ plays the role of $W^\dagger$: the $\Theta_{(1,s)}$ are
+unitary involutions in any $*$-representation, but the algebra of the library carries no
+adjoint, so $\dagger$ is not stated. \emph{Hamiltonian:} $\bar W_\emptyset H'W_\emptyset=
+2^{N_v}((1+\Gamma)H)\otimes\omega$ and $\bar W_{\{o\}}H'W_{\{o\}}=2^{N_v-1}H\otimes\omega$.
+\emph{Range:} $W_S$ lands in the enlarged physical space ($\Theta_{(1,s)}W_S=W_S$ for $s|_S=1$,
+and $(\prod_{\ell\in p}Z_\ell)W_S=W_S$ for every closed path $p$), and maps onto it: every
+$\Psi'$ obeying these laws satisfies $W_\emptyset(1\otimes\omega)\Psi'=2\Psi'$, respectively
+$W_{\{o\}}(1\otimes\omega)\Psi'=\Psi'$, for $\omega=|L=0\rangle\langle L=0|=\prod_\ell
+\frac12(1+Z_\ell)$. The source's proof of the range goes through the loop basis (lines
+414--431); the proof here does not: with paths $\pi_v$ from a base vertex and
+$Y_v=\prod_{\ell\in\pi_v}Z_\ell$, the dual Gauss law turns $Z_\ell$ into
+$Y_{\mathrm{src}\,\ell}Y_{\mathrm{dst}\,\ell}$ on $\Psi'$, the joint spectral projections of the
+commuting involutions $Y_v$ sum to $1$, and each is counted by the number of transformations
+$t$ with $t\,y$ constant along every link, which is $2$ on a connected lattice and $1$ with
+$t_o=1$.
+
+\emph{Scope restriction (dual Gauss law).} In the general statements the law
+$\prod_{\ell\in p}Z_\ell=1$ is imposed on every closed path, not only on the plaquettes
+(\texttt{Gauss3}). On the open rectangle of the source the plaquettes generate the closed paths,
+so the two agree, and the range is also stated with the law at the plaquettes (below); on the
+torus the law on all closed paths selects the sector $n_h=n_v=0$ of the topological sectors of
+line 446.
+
+The other sectors are formalized through a twist of the qubits: for a configuration $c$ of
+signs on the links, the embeddings $q^c_\ell=q_\ell\circ\operatorname{Ad}X^{c_\ell}$ have the
+same $X_\ell$, hence the same gauge transformations $\Theta_{(g,s)}$, and
+$q^c_\ell(Z)=c_\ell Z_\ell$, so the dual Gauss law $\prod_{\ell\in p}Z_\ell=c(p)$ of the
+sector of $c$ is the law of $|L=0\rangle$ for $q^c$, and every statement above transfers. With
+$\omega_c$ the projection onto the configuration $c$: $\bar W_SW_S$ is as above with $\omega_c$
+in place of $\omega$, $W_S$ maps onto the states obeying the $\mathbb Z_2$ Gauss laws and
+$\prod_{\ell\in p}Z_\ell=c(p)$ on every closed path $p$ (and, on a lattice, on the closed paths
+of any family generating them), and $\bar W_SH'W_S=2^{N_v}((1+\Gamma)H_c)\otimes\omega_c$,
+respectively $2^{N_v-1}H_c\otimes\omega_c$, where $H_c$ is $H$ with its plaquette and hopping
+couplings multiplied by the holonomies $c(p)$. On the $L\times L$ torus the sector
+$(n_h,n_v)$ of line 446 is labelled by its windings $w=((-1)^{n_v},(-1)^{n_h})$, the holonomies
+around the row $y=0$ and the column $x=0$; its reference configuration
+$A_{\rm hor}^{n_h}A_{\rm ver}^{n_v}|L=0\rangle$ carries $w_1$ on the horizontal links of the
+column $x=0$ and $w_2$ on the vertical links of the row $y=0$. The plaquettes and the two cycles
+determine the holonomy of a flat configuration around every closed path, so the law at the
+plaquettes and the two windings give it on every closed path; the states obeying the
+$\mathbb Z_2$ Gauss laws and the law at the plaquettes are the sum of their components in the
+four sectors; and $H_w$ is $H$ with the hopping across the column $x=0$ multiplied by $w_1$ and
+across the row $y=0$ by $w_2$, so that only $n_h=n_v=0$ gives $H$ (the remark of line 446). On
+the torus, a closed lattice, each isometry holds on the even states. The proofs of the range go
+through the joint spectral projections of the strings of $Z$; the loop basis of lines 414--425 is
+stated separately, on the state space $\bigotimes_\ell\mathbb C^2$ of the auxiliary field. Its
+product basis $|z\rangle$ is labelled by the configurations $z$ of signs, $Z_\ell|z\rangle=
+z_\ell|z\rangle$, and for $t:V\to\mathbb Z_2$ the operator $A_t=\prod_\ell X_\ell^{t(\mathrm{src}
+\,\ell)t(\mathrm{dst}\,\ell)}$, the product of the $A_x$ with $t_x=-1$, sends $|z\rangle$ to
+$|t(\mathrm{src})t(\mathrm{dst})z\rangle$. On a finite connected lattice, the states obeying
+$\prod_{\ell\in p}Z_\ell\,\psi=c(p)\psi$ on every closed path have the basis $A_t|c\rangle$, $t_o=1$
+at a chosen vertex $o$: these are distinct configurations, and every configuration in the sector
+is one of them, because $zc$ has trivial holonomy around every closed path and is the coboundary
+of its holonomy from $o$. With the outside vertex as $o$ the $t$ are the $2^{N_v}$ operators $A_L$
+of the source, and on the open rectangle the dimension is $2^{N_v}$ (line 425).
+
+On the open lattice $\Lambda^+$ the law is imposed in the general statements on every closed path
+of $\Lambda^+$, which includes the paths through the outside vertex. On the open rectangle the
+source's bulk, boundary and corner plaquettes of Fig.~3a, of four, three and two links, are closed
+paths of $\Lambda^+$, the boundary and corner ones through the outside vertex, and they generate
+the closed paths: a configuration of any group with trivial holonomy around them is the coboundary
+of its holonomy along the tree of the links entering the left column and the horizontal links.
+With the outside vertex as a point at infinity the rectangle is a cell decomposition of the
+sphere, and the top right corner plaquette is the product of the others. So the range statement
+holds with the law imposed at the plaquettes only, as in the source, and the auxiliary space
+defined by the plaquettes is the one defined by all closed paths.
+
+The gauge transformations of $G$ act on
+the enlarged system as $\Theta_{(g,1)}=\Theta_g\otimes1$, commute with the $\Theta_{(1,s)}$
+and with $1\otimes\omega$, and so $W_S$ maps the $G$-invariant states to states obeying the
+Gauss laws (i) and (ii) of line 389 at the vertices outside $S$. The transformed form
+$Y_aY_bZ_cZ_dX_eX_f=-1$ of \texttt{Gauss3} (lines 407--411) is proved as an equivalence: for
+$\Psi$ in the type-II vacuum of the auxiliary modes, $\prod_{\ell\in p}Z_\ell\Psi=\Psi$ if and
+only if $\Phi(\prod_{\ell\in p}Z_\ell)\,\mathcal U\Psi=\mathcal U\Psi$, which at a plaquette of the
+rectangle or of the torus reads $Y_aY_bZ_cZ_d\prod_{\ell\in M}X_\ell\,\mathcal U\Psi
+=-\mathcal U\Psi$, with $M$ the links of $\xi_p$ other than $a,b$ (the links $e,f$ of Fig.~2d in
+the bulk). On the rectangle of the library, which has no dangling links, the boundary and
+corner plaquettes carry the four links of the square and the factors $X_\ell$ that their order
+gives. The transformed form at the source's three- and two-link boundary and corner plaquettes
+of Fig.~3a is stated on the open rectangle (paragraph ``The open rectangle'' below).
+
+\paragraph{The open rectangle.} On the open rectangle $\Lambda^+$ every vertex of the rectangle
+has four links, the dangling links in the directions where the rectangle has none, and carries
+the order $h,v,h',v'$ of the source. The source has no outside vertex, and the order of the
+dangling links there is a choice: here they are ordered counterclockwise around the rectangle
+starting at its top right corner (the links leaving the top row from right to left, the links
+entering the left column from top to bottom, the links entering the bottom row from left to
+right, the links leaving the right column from bottom to top). With it every four-link plaquette
+has the law of the source, $Y_aY_bZ_cZ_dX_eX_f\tilde\Psi=-\tilde\Psi$, the links $e,f$ being
+dangling at the upper and left boundary, and on $\tilde\Psi=\mathcal U\Psi$ the boundary and
+corner plaquettes give, with $a$ the link of the rectangle on a boundary plaquette, $l,r$,
+$t,t'$, $l,l'$, $r,r'$ its dangling links (bottom, top, left, right), $d$ and $l$ the dangling
+links entering a corner from below and from the left, $r$ and $t$ those leaving it to the right
+and upwards, and $e,f$ the links up from and into the vertex of the plaquette where they occur,
+$Y_lZ_aZ_rX_eX_f=1$ (bottom), $Y_aZ_tZ_{t'}=1$ (top), $Z_lY_aZ_{l'}=1$ (left),
+$Z_aY_rZ_{r'}X_eX_f=1$ (right), $Z_lZ_d=1$ at $(0,0)$, $Y_dY_rX_eX_f=-1$ at $(m,0)$,
+$Z_lZ_t=-1$ at $(0,n)$ and $(\prod_\ell X_\ell)Z_rZ_t=-1$ at $(m,n)$, the product over all the
+dangling links. The signs and the factors $X$ depend on the order at the outside vertex. No order
+makes all these laws local: a plaquette path through the outside vertex picks up there the
+operators $P$ of the links strictly between its two dangling links, the consecutive dangling
+links around the rectangle form a cycle, and a linear order makes all but one pair of them
+adjacent. The order chosen breaks the cycle at the top right corner, whose law follows from the
+others since the product of all the plaquette paths is trivial. The source's
+``similarly at the other ones'' (line 411) is thus formalized for this order; the forms at the
+boundary are not given in the source.
+
+\emph{Local fix (line 404).} The source says that the bulk, boundary and corner plaquettes give
+``the product of four, three, and two $X$ operators''; the law \texttt{Gauss3} is a product of
+$Z$ operators, and the count refers to $Z_\ell$.
+
+\paragraph{Scope restriction (truncation).} The $SU(2)$ statements are also given for the link
+truncated at $j\le\frac12$ (five states), as in the models of arXiv:1503.02312 and
+arXiv:1505.04441. The truncation is no obstruction: $P$ is a left translation and needs no
+invertibility of the link variable. These statements are scope restrictions of the untruncated
+ones, which hold for every coupling of the representation basis and in particular for the
+Clebsch--Gordan coupling, up to the normalization and basis of
+\texttt{docs/paper-gaps/su2\_monomial\_coupling.tex}.
+
+\paragraph{The torus.} On the square lattice on the $L\times L$ torus with the order right, up,
+left, down at every vertex, every vertex has its four links, so the sign factors are the bulk
+ones of the source everywhere: $\xi_h=P_{x,2}P_{x,3}P_{x,4}P_{y,4}$, $\xi_v=P_{x,3}P_{x,4}$,
+$\xi_p=P_aP_bP_eP_f$, and the coefficient of every plaquette is $1$. The order is valid for
+$L\ge2$; for $L=2$ two links join each pair of neighbouring vertices, and the statements still
+hold, since the general ones need only that every link join two different vertices and, for the
+plaquettes, $x_0\ne x_2$ and $x_1\ne x_3$. For $L=1$ the links are loops and no order exists. The
+Jordan--Wigner strings wind around the torus, but the transformed Hamiltonian is local. The
+closed forms of the bulk hold for every straight string of $1\le N<L$ links that does not wrap
+around the torus: $-i^N\xi_{\mathcal M}$ for the strings to the right, with
+$\xi_{\mathcal M}=\prod_{0\le j<N}P_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}\cdot
+P_{\mathrm{down}\,0}P_{\mathrm{down}\,N}$ as in \texttt{mestr}, $-i^N\prod_{0\le j<N}
+P_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$ for the strings up, and $i^N$ with the same sign
+factors for the strings to the left and down. The strings to the right and up of any length
+$N\ge1$, which may wrap around the torus, close or pass links several times, have the
+coefficient $-i^N(-1)^{\sum_{t<N-1}\lfloor t/L\rfloor}$ and the same sign factors: the sign
+factor of the link $j$ contains the link before its start, which is the link $i$ of the string
+for every $i<j$ with $i\equiv j-1$ modulo $L$, giving $(N-1)+\sum_{t<N-1}\lfloor t/L\rfloor$
+crossings. The extra sign is $1$ for $N\le L+1$. The Wilson loops of the $L$ links of a row or a
+column, which wind once around the torus, have the coefficient $-i^L$ (against $1$ for the
+contractible plaquettes) and the sign factors $\prod_jP_{\mathrm{up}\,j}P_{\mathrm{hor}\,j}$,
+respectively $\prod_jP_{\mathrm{left}\,j}P_{\mathrm{ver}\,j}$. The strings to the left and
+down of any length $N\ge1$ follow backwards the links of the strings to the right and up between
+the same vertices and have the same sign factors, with the coefficient
+$i^N(-1)^{\sum_{t<N}\lfloor(t+1)/L\rfloor}$: the step $j$ meets the earlier step $i$ when
+$i\equiv j+1$ modulo $L$. The extra sign is $1$ for $N<L$ and $-1$ for the closed string $N=L$,
+and the Wilson loops followed to the left and down have the coefficient $-i^L$, as those followed
+to the right and up. The source does not discuss periodic boundary conditions; this is an
+extension.
+
+\paragraph{The open chain.} The source works in two space dimensions and says that the method
+generalizes to one (line 457). On the open chain with the order right, left at every site, the
+sign factor of the link $e$ from the site $e$ to $e+1$ is $\xi_e=P_{e-1}$, and $\xi_0=1$. For the
+$SU(2)$ chain of arXiv:1505.04441 the transformed Hamiltonian has hopping
+$-i\varepsilon\,\xi_n\eta_n^\dagger U_n\eta_{n+1}+i\varepsilon\,\xi_n\eta_{n+1}^\dagger
+U_n^\dagger\eta_n$. This is an extension.
+
+The statements at the boundary, for vertical and general strings and for
+general Wilson loops are extensions of the source; for the plaquette and the
+horizontal meson in the bulk they agree with it.
+
+\section{Formal status}
+
+In \texttt{LGTLean/Reduction/FermionElimination/GeneralTerms.lean}:
+\texttt{LGT.FermionElimination.LinkOrder.after}, \texttt{xiLinks},
+\texttt{LGT.FermionElimination.Setup.globalConj\_linkOp\_after},
+\texttt{globalConj\_wilsonLoop}, \texttt{globalConj\_string},
+\texttt{globalConj\_string\_of\_order},
+\texttt{globalConj\_plaquette\_of\_order} and
+\texttt{globalConj\_plaquette\_adjoint\_of\_order}. In
+\texttt{GlobalTerms.lean} the bulk statements
+\texttt{globalConj\_plaquette}, \texttt{globalConj\_plaquette\_adjoint} and
+\texttt{globalConj\_meson} are derived from these, and
+\texttt{globalConj\_vertMeson} gives the vertical string. No restriction
+remains. These statements index the path by sequences of vertices and links. In
+\texttt{LGTLean/Reduction/FermionElimination/PathTerms.lean} they are stated
+for the paths \texttt{LGT.Lattice.Path} of the lattice
+(\texttt{globalConj\_trace\_path}, \texttt{globalConj\_string\_path}) and
+for the Wilson loops and hopping terms of a gauge system whose observables lie
+in the algebra of the transformation
+(\texttt{globalConj\_wilsonLoop\_path}, \texttt{globalConj\_hopping}),
+through the steps of a path
+(\texttt{LGTLean/Gauge/PathSteps.lean}). The rule for strings in any
+direction is \texttt{LGT.FermionElimination.LinkOrder.crossings\_xiLinks\_eq\_countP}
+and \texttt{listCrossings\_xiLinks\_eq\_countP\_corners}, with the closed
+forms \texttt{globalConj\_string\_of\_reverse\_order},
+\texttt{globalConj\_reversedString\_of\_reverse\_order} and
+\texttt{globalConj\_hopping\_of\_injective}. The bulk closed forms for strings to the left and
+down are \texttt{LGT.FermionElimination.Setup.globalConj\_leftMeson} and
+\texttt{globalConj\_downMeson} in
+\texttt{LGTLean/Reduction/FermionElimination/LeftDownTerms.lean}, with the sign factors
+\texttt{LGT.FermionElimination.xiMeson} and \texttt{xiVertMeson} of the reversed strings
+(\texttt{LGT.FermionElimination.LinkOrder.prod\_xiLinks\_horString},
+\texttt{prod\_xiLinks\_vertString} in \texttt{GlobalTerms.lean}).
+The realization in a gauge system is \texttt{LGT.GaugeSystem.eliminationSetup}, with the
+transformed Hamiltonian \texttt{LGT.GaugeSystem.globalConj\_fermionicHamiltonian}, in
+\texttt{LGTLean/Reduction/FermionElimination/AuxiliaryModes.lean}; its instance for the abelian
+model with staggered fermions is \texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian} in
+\texttt{LGTLean/Models/FluxMatter/FermionElimination.lean}.
+The order of the source on the rectangle is \texttt{LGT.FermionElimination.squareOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/SquareOrder.lean}, with the sign factors
+\texttt{squareOrder\_xiLinks\_inl}, \texttt{squareOrder\_xiLinks\_inr}, the plaquettes
+\texttt{LGT.FermionElimination.Setup.globalConj\_rectanglePlaquette},
+\texttt{globalConj\_rectanglePlaquette\_adjoint}, \texttt{globalConj\_rectanglePlaquette\_bulk},
+\texttt{pathXi\_rectanglePlaquette}, \texttt{squareOrder\_pathCoeff\_rectanglePlaquette}, and
+the strings \texttt{globalConj\_rectangleMeson}, \texttt{globalConj\_rectangleVertMeson},
+\texttt{globalConj\_rectangleLeftMeson} and \texttt{globalConj\_rectangleDownMeson}; the links
+at a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareRectangleLinks.lean}. The transformed
+Hamiltonian on the rectangle is
+\texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_rectangle} in
+\texttt{LGTLean/Models/FluxMatter/SquareFermionElimination.lean}. The vacuum projection is
+nonzero by \texttt{LGT.GaugeSystem.eliminationSetup\_vacuum\_ne\_zero} in
+\texttt{LGTLean/Reduction/FermionElimination/MajoranaVacuum.lean} and
+\texttt{LGT.FluxMatter.eliminationSetup\_vacuum\_ne\_zero}.
+
+The order on the torus is \texttt{LGT.FermionElimination.torusOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/TorusOrder.lean}, with the sign factors
+\texttt{torusOrder\_xiLinks\_hor}, \texttt{torusOrder\_xiLinks\_vert}, \texttt{torusOrder\_xiLinks},
+the plaquettes \texttt{torusOrder\_pathCoeff\_squarePlaquette},
+\texttt{LGT.FermionElimination.Setup.pathXi\_squarePlaquette},
+\texttt{globalConj\_torusPlaquette} and \texttt{globalConj\_torusPlaquette\_adjoint}; the straight
+strings are \texttt{LGT.FermionElimination.Setup.globalConj\_torusMeson},
+\texttt{globalConj\_torusVertMeson}, \texttt{globalConj\_torusLeftMeson} and
+\texttt{globalConj\_torusDownMeson} in
+\texttt{LGTLean/Reduction/FermionElimination/TorusMesons.lean}; the links at a vertex are in \texttt{LGTLean/Gauge/Lattices/SquareTorusLinks.lean}. The transformed
+Hamiltonian of the abelian model on the torus is
+\texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_torus} in
+\texttt{LGTLean/Models/FluxMatter/TorusFermionElimination.lean}.
+
+The $SU(2)$ instance is in \texttt{LGTLean/Models/SU2Lattice/FermionElimination.lean}: for the
+untruncated link and every coupling \texttt{LGT.SU2Lattice.RepBasis.globalConj\_hamiltonian},
+\texttt{globalConj\_hamiltonian\_rectangle}, \texttt{globalConj\_hamiltonian\_torus} and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}; for $SU(2)$ itself and $z=-1$
+(\texttt{LGT.SU2Half.su2NegOne}) \texttt{LGT.SU2Lattice.Untruncated.globalConj\_hamiltonian\_su2},
+\texttt{eliminationSetup\_vacuum\_ne\_zero\_su2} and \texttt{eliminationSetup\_P\_su2}
+($P=(-1)^{2J}$, from \texttt{LGT.SU2Irreps.rep\_neg\_one}); for the truncated link
+\texttt{LGT.SU2Lattice.globalConj\_hamiltonian}, \texttt{globalConj\_hamiltonian\_su2},
+\texttt{globalConj\_hamiltonian\_rectangle}, \texttt{globalConj\_hamiltonian\_torus} and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}, with
+\texttt{LGT.SU2Half.gaugeLink\_left\_apply\_of\_eq\_neg\_one}. The open chain is
+\texttt{LGT.Schwinger.chainOrder}, \texttt{chainOrder\_xiLinks} and
+\texttt{LGT.SU2Chain.globalConj\_hamiltonian} in
+\texttt{LGTLean/Models/SU2Chain/FermionElimination.lean}.
+
+The links in the representation basis for any group are in
+\texttt{LGTLean/Models/RepBasisLattice/FermionElimination.lean}: Schur's lemma
+\texttt{LGT.RepBasis.exists\_eq\_smul\_one\_of\_mem\_center}, the left translation
+\texttt{LGT.RepBasis.Coupling.left\_eq\_electric}, the transformed Hamiltonian
+\texttt{LGT.RepBasisLattice.globalConj\_fermionicHamiltonian}, the operators $P$
+\texttt{LGT.RepBasisLattice.eliminationSetup\_P},
+\texttt{exists\_eliminationSetup\_P\_eq\_electric},
+\texttt{exists\_eliminationSetup\_P\_eq\_electric\_unitary} and
+\texttt{exists\_eliminationSetup\_P\_eq\_electric\_specialUnitary}, and
+\texttt{eliminationSetup\_vacuum\_ne\_zero}.
+
+The auxiliary $\mathbb Z_2$ gauge field is in \texttt{LGTLean/Gauge/Z2Extension.lean}:
+\texttt{LGT.z2Rep}, \texttt{LGT.GaugeLink.z2Extension}, \texttt{LGT.Matter.z2Extension},
+\texttt{LGT.GaugeSystem.z2Extension}, \texttt{LGT.GaugeSystem.KogutSusskind.z2Extension}, with
+\texttt{z2Extension\_gauge\_one\_neg\_one} (the global $\mathbb Z_2$ transformation is the total
+parity), \texttt{z2Extension\_fermionicHamiltonian\_mul\_tmul} and
+\texttt{z2Extension\_fermionicHamiltonian\_mul\_sum\_gauge} (the intertwining). Its fermion
+elimination is in \texttt{LGTLean/Reduction/FermionElimination/AuxiliaryZ2.lean}:
+\texttt{LGT.GaugeSystem.z2EliminationSetup}, \texttt{z2EliminationSetup\_P},
+\texttt{z2Extension\_globalConj\_fermionicHamiltonian} and
+\texttt{z2EliminationSetup\_vacuum\_ne\_zero}. The equivalence is in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Equivalence.lean}: the $\mathbb Z_2$
+transformations \texttt{LGT.GaugeSystem.z2Gauge}, the transformations trivial on a set of
+outside vertices \texttt{fixingSet}, their sum \texttt{z2Average}, the isometry
+\texttt{isometry\_z2Average} and \texttt{isometry\_z2Average\_singleton}, the range
+\texttt{z2Gauge\_mul\_z2Average\_mul\_tmul} and \texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul},
+and the Hamiltonian
+\texttt{LGT.GaugeSystem.KogutSusskind.z2Extension\_fermionicHamiltonian\_mul\_z2Average\_mul\_tmul},
+\texttt{compress\_z2Extension\_fermionicHamiltonian} and
+\texttt{compress\_z2Extension\_fermionicHamiltonian\_singleton}. The projection onto
+$|L=0\rangle$ and the range are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Loops.lean}:
+\texttt{LGT.GaugeSystem.zeroLoop}, \texttt{zeroLoop\_mul\_pauliZ}, \texttt{pauliZ\_mul\_zeroLoop},
+\texttt{zeroLoop\_mul\_self}, \texttt{z2Average\_mul\_tmul\_zeroLoop\_mul} and
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_singleton}. The other sectors are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2Sectors.lean}: \texttt{LGT.GaugeSystem.twistQubit},
+\texttt{zString\_twistQubit}, \texttt{z2Average\_twistQubit}, \texttt{zConfigProj},
+\texttt{isometry\_z2Average\_zConfigProj} and its \texttt{\_singleton} form,
+\texttt{z2Average\_mul\_tmul\_zConfigProj\_mul} and its \texttt{\_singleton} form,
+\texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul\_zConfigProj},
+\texttt{tmul\_zString\_mul\_of\_generates}, \texttt{LGT.GaugeSystem.KogutSusskind.twist} and
+\texttt{compress\_z2Extension\_fermionicHamiltonian\_zConfigProj} with its \texttt{\_singleton}
+form. The windings of the torus are in \texttt{LGTLean/Gauge/Lattices/SquareTorusWindings.lean}:
+\texttt{LGT.Z2.windingConfig}, \texttt{LGT.Z2.winding}, \texttt{LGT.Z2.squareTorus\_connected}
+and \texttt{LGT.Z2.holonomy\_eq\_of\_flat}; the four sectors are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2TorusSectors.lean}:
+\texttt{LGT.GaugeSystem.torusLoops}, \texttt{tmul\_zString\_mul\_of\_torusSector},
+\texttt{isometry\_z2Average\_torusSector}, \texttt{z2Average\_mul\_tmul\_zConfigProj\_mul\_torus},
+\texttt{tmul\_zString\_mul\_z2Average\_mul\_tmul\_torusSector}, \texttt{windingProj},
+\texttt{eq\_sum\_torusSectors}, \texttt{KogutSusskind.twist\_hopCoupling\_link} and
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_torusSector}. The lattice
+with an outside vertex is in \texttt{LGTLean/Gauge/Lattices/OutsideVertex.lean}:
+\texttt{LGT.Lattice.withOutside}, \texttt{LGT.Lattice.withOutside\_connected},
+\texttt{LGT.openRectangle} and \texttt{LGT.openRectangle\_connected}; the equivalence on it is
+in \texttt{LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean}:
+\texttt{LGT.GaugeSystem.card\_fixingSet\_none}, \texttt{isometry\_z2Average\_withOutside},
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_withOutside},
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_withOutside},
+\texttt{isometry\_z2Average\_openRectangle} and
+\texttt{KogutSusskind.compress\_z2Extension\_fermionicHamiltonian\_openRectangle}.
+The plaquettes of the open rectangle are in
+\texttt{LGTLean/Gauge/Lattices/OpenRectanglePlaquettes.lean}: \texttt{LGT.OpenRectanglePlaquette},
+\texttt{LGT.openRectanglePlaquette}, \texttt{LGT.openRectanglePotential},
+\texttt{openRectanglePotential\_mul}, \texttt{LGT.holonomy\_eq\_one\_of\_openRectanglePlaquette}
+and \texttt{LGT.holonomy\_eq\_of\_openRectanglePlaquette}; the range with the law at the
+plaquettes is in \texttt{LGTLean/Reduction/FermionElimination/Z2OpenPlaquettes.lean}:
+\texttt{LGT.GaugeSystem.tmul\_zString\_mul\_of\_openRectanglePlaquette},
+\texttt{z2Average\_mul\_tmul\_zeroLoop\_mul\_openRectangle} and
+\texttt{tmul\_zString\_openRectanglePlaquette\_mul\_z2Average\_mul\_tmul}. The loop basis is in
+\texttt{LGTLean/Reduction/FermionElimination/Z2LoopBasis.lean}:
+\texttt{LGT.Z2Extension.configBasis}, \texttt{vertexFlip}, \texttt{vertexFlip\_configBasis},
+\texttt{auxSpace}, \texttt{mem\_auxSpace\_iff},
+\texttt{linearIndependent\_vertexFlip\_configBasis}, \texttt{span\_vertexFlip\_configBasis},
+\texttt{loopBasis}, \texttt{finrank\_auxSpace}, \texttt{mem\_auxSpace\_openRectangle\_iff} and
+\texttt{finrank\_auxSpace\_openRectangle}.
+The transformed dual Gauss law is in \texttt{LGTLean/Reduction/FermionElimination/Z2Gauss.lean}:
+\texttt{LGT.FermionElimination.Setup.globalConj\_ffDag} ($\Phi(f_\ell f_\ell^\dagger)=
+f_\ell f_\ell^\dagger$, line 259), \texttt{LGT.GaugeSystem.z2Extension\_globalConj\_zString},
+\texttt{z2Extension\_gauss3\_transformed\_iff} (any closed path),
+\texttt{z2Extension\_gauss3\_rectangle\_iff}, \texttt{z2Extension\_gauss3\_rectangle\_bulk\_iff}
+and \texttt{z2Extension\_gauss3\_torus\_iff}. The order of the open rectangle is
+\texttt{LGT.FermionElimination.openOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/OpenRectangleOrder.lean}, with the order at the
+outside vertex \texttt{LGT.outsideLinks}, the coefficients
+\texttt{openOrder\_pathCoeff\_bulk}, \texttt{openOrder\_pathCoeff\_bottom} and analogues, the sign
+factors \texttt{LGT.FermionElimination.Setup.pathXi\_openBulk} and analogues, and the transformed
+laws \texttt{LGT.GaugeSystem.z2Extension\_gauss3\_openBulk\_iff},
+\texttt{z2Extension\_gauss3\_openBottom\_iff}, \texttt{z2Extension\_gauss3\_openTop\_iff},
+\texttt{z2Extension\_gauss3\_openLeft\_iff}, \texttt{z2Extension\_gauss3\_openRight\_iff},
+\texttt{z2Extension\_gauss3\_openBottomLeft\_iff},
+\texttt{z2Extension\_gauss3\_openBottomRight\_iff}, \texttt{z2Extension\_gauss3\_openTopLeft\_iff}
+and \texttt{z2Extension\_gauss3\_openTopRight\_iff}; the links at a vertex of the open rectangle
+are in \texttt{LGTLean/Gauge/Lattices/OpenRectangleLinks.lean}. The strings of any length on the
+torus are in \texttt{LGTLean/Reduction/FermionElimination/TorusWrappingMesons.lean}:
+\texttt{LGT.FermionElimination.torusOrder\_crossings\_hor},
+\texttt{torusOrder\_crossings\_vert},
+\texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapMeson},
+\texttt{globalConj\_torusWrapVertMeson}, \texttt{globalConj\_torusWilsonLoop\_hor} and
+\texttt{globalConj\_torusWilsonLoop\_vert}; those to the left and down in
+\texttt{LGTLean/Reduction/FermionElimination/TorusWrappingLeftDown.lean}:
+\texttt{LGT.FermionElimination.torusOrder\_crossings\_left},
+\texttt{torusOrder\_crossings\_down},
+\texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapLeftMeson},
+\texttt{globalConj\_torusWrapDownMeson}, \texttt{globalConj\_torusWilsonLoop\_left} and
+\texttt{globalConj\_torusWilsonLoop\_down}. The gauge transformations of $G$ are in
+\texttt{LGTLean/Reduction/FermionElimination/Z2GaugeRange.lean}:
+\texttt{LGT.GaugeSystem.z2Extension\_gauge\_one},
+\texttt{commute\_z2Extension\_gauge\_one\_z2Average},
+\texttt{z2Extension\_gauge\_one\_mul\_z2Average\_mul\_tmul} and
+\texttt{z2Extension\_gauge\_mul\_z2Average\_mul\_tmul}.
+
+The fermion site of $N$ colours is \texttt{LGT.FermionFock.matter} in
+\texttt{LGTLean/Realization/FermionFock.lean}, with \texttt{LGT.FermionFock.isCAR} and
+\texttt{isJWString\_parity}. Its models with links in the representation basis are in
+\texttt{LGTLean/Models/RepBasisLattice/FockFermion.lean}:
+\texttt{LGT.RepBasisLattice.fockSystem}, \texttt{fockEliminationSetup},
+\texttt{fockEliminationSetup\_vacuum\_ne\_zero}, \texttt{globalConj\_fock\_unitary} ($U(N)$),
+\texttt{fockZ2EliminationSetup}, \texttt{fockZ2EliminationSetup\_vacuum\_ne\_zero} and
+\texttt{fockZ2\_globalConj\_fermionicHamiltonian} (any group, in particular $SU(2N+1)$).
+
+\end{document}

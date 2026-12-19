@@ -1,0 +1,232 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Large-$N$ Limit of the $\mathbb{Z}_N$ Gauge Theory: Scaling and Scope}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, \emph{Quantum Simulations of Lattice Gauge Theories
+using Ultracold Atoms in Optical Lattices}, arXiv:1503.02312v2, source file
+\texttt{progrep.tex}, Section ``$\mathbb{Z}_N$'', lines 815--887. Each link
+carries unitaries $P,Q$ with $P^N=Q^N=1$ and $P^\dagger QP=e^{i\delta}Q$,
+$\delta=2\pi/N$ (lines 825--834), $P|m\rangle=e^{im\delta}|m\rangle$ and
+$Q|m\rangle=|m-1\rangle$ cyclically (lines 836--851). The source then writes
+$P=e^{i\delta E}$, $Q=e^{iA}$, which ``in the $N\to\infty$ limit will
+correspond to cQED's conjugate electric field and vector potential''
+(lines 856--861), and states that
+\begin{equation}
+  H_N=-\frac{\lambda}{2}\sum_{\mathbf n,k}\bigl(P_{\mathbf n,k}+P^\dagger_{\mathbf n,k}\bigr)
+  -\frac12\sum_{p}\bigl(Q_1Q_2Q_3^\dagger Q_4^\dagger+\mathrm{h.c.}\bigr)
+\end{equation}
+(lines 864--866) ``tend[s] to the Abelian Kogut--Susskind Hamiltonian''
+\begin{equation}
+  H_{KS}=\frac{g^2}{2}\sum L^2-\frac1{g^2}\sum_p\cos(\theta_1+\theta_2-\theta_3-\theta_4)
+\end{equation}
+(\texttt{eq:abKS}, line 726) as $N\to\infty$.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{The scaling is not given.} The source specifies neither how
+  $\lambda$ depends on $N$ and $g$ nor the plaquette coupling: $H_N$ has
+  plaquette coupling $1$ where $H_{KS}$ has $1/g^2$. On a flux $m$ with
+  $|m|<N/2$, $-\frac\lambda2(P+P^\dagger)=-\lambda\cos(\delta m)$, and
+  \begin{equation}
+    \Bigl|\frac{g^2}{2}m^2-\lambda\bigl(1-\cos(\delta m)\bigr)\Bigr|
+    \le\frac{g^2\delta^2m^4}{24}\qquad\text{for }\lambda=\frac{g^2}{\delta^2},
+  \end{equation}
+  from $1-x^2/2\le\cos x\le1-x^2/2+x^4/24$. The formalization compares
+  $H_N+\lambda|E|$ with $\lambda=g^2/\delta^2$ and plaquette coupling $1/g^2$
+  to $H_{KS}$. Since $g^2H_N(\lambda/g^2,1/g^2)=H_N(\lambda,1)$, this is the
+  source's $H_N$ at $\lambda=g^4/\delta^2=g^4N^2/(4\pi^2)$, measured in units
+  of $g^2$ and shifted by the constant $\lambda|E|$.
+\item \emph{The limit is proved on a flux window only.} Let
+  $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the flows of the plaquettes,
+  closed paths of the lattice, satisfy $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
+  and a plaquette shift moves a state of $W_M$ onto a state of $W_M$ modulo
+  $N$ exactly when it does so on the integers, so the compressions of the two
+  plaquette terms to $W_M$ coincide. The compressions of the electric terms
+  differ by a diagonal operator of norm at most $|E|g^2\delta^2M^4/24$. By
+  Weyl's bound the sorted eigenvalues of the two compressions differ by at most
+  \begin{equation}
+    \frac{|E|\,g^2(2\pi)^2M^4}{24N^2},
+  \end{equation}
+  and converge as $N\to\infty$ for fixed $M$, $g$ and lattice. For static
+  charges with $2|E|M+|q_v|<N$ the $\mathbb{Z}_N$ Gauss law
+  $\operatorname{div}l\equiv q\pmod N$ and the $U(1)$ Gauss law
+  $\operatorname{div}l=q$ select the same states of $W_M$, so the same holds
+  on the gauge-invariant part of the window.
+\item \emph{The untruncated limit is formalized as the convergence of the low
+  spectrum, the $U(1)$ side through min--max values.}
+  The electric term $-\lambda\cos(\delta E)$ is bounded by $\lambda$ while
+  $\frac{g^2}2E^2$ is not, so a comparison on the whole flux space requires a
+  bound confining the low-energy states of $H_N$ to a window uniformly in $N$.
+  Writing a flux modulo $N$ by its centred representative $m$, $-N/2<m\le N/2$,
+  one has $|\delta m|\le\pi$, and $\cos x\le1-\frac{2}{\pi^2}x^2$ on
+  $[-\pi,\pi]$ gives
+  \begin{equation}
+    \lambda\bigl(1-\cos(\delta m)\bigr)\ge\frac{2g^2}{\pi^2}m^2
+    \qquad\text{for }\lambda=\frac{g^2}{\delta^2},
+  \end{equation}
+  for every $N$. On the whole space $\ell^2(\mathbb{Z}_N^E)$, $H_N+\lambda|E|$ is
+  a nonnegative electric term, at least $\frac{2g^2}{\pi^2}(M+1)^2$ off the
+  window $W_M$ of centred representatives, plus a plaquette term of norm at
+  most $|P|/g^2$. The tail bound then gives, for every vector $x$ with
+  $\operatorname{Re}\langle x,(H_N+\lambda|E|)x\rangle\le c\|x\|^2$,
+  \begin{equation}
+    \|x-P_Mx\|\le\tau_M\|x\|,\qquad
+    \tau_M=\sqrt{\frac{c+|P|/g^2}{(2g^2/\pi^2)(M+1)^2}},
+  \end{equation}
+  with $P_M$ the projection onto the vectors supported on $W_M$: the weight
+  outside the window is $O(1/M)$, uniformly in $N$.
+
+  The Hamiltonian $H_{KS}$ acts on the finitely supported wave functions of the
+  integer fluxes. Its low spectrum is described by the min--max values
+  \begin{equation}
+    \mu_k(H_{KS})=\inf_{\dim F=k+1}\ \sup_{0\ne x\in F}
+      \frac{\operatorname{Re}\langle x,H_{KS}x\rangle}{\|x\|^2},
+  \end{equation}
+  the infimum over $(k+1)$-dimensional spaces $F$ of finitely supported wave
+  functions. On a finite basis this is the $k$-th smallest eigenvalue
+  (Courant--Fischer), so for the $\mathbb{Z}_N$ theory $\mu_k(H_N+\lambda|E|)$
+  is the $k$-th eigenvalue on $\ell^2(\mathbb{Z}_N^E)$. The formalization proves
+  \begin{equation}
+    \mu_k(H_N+\lambda|E|)\longrightarrow\mu_k(H_{KS})\qquad(N\to\infty)
+  \end{equation}
+  for every $k$, by comparing trial spaces in both directions. A trial space of
+  $H_{KS}$ lies in some window $|l_e|\le M$; reduction modulo $N$ carries it
+  isometrically into $\ell^2(\mathbb{Z}_N^E)$ for $2M+K<N$ and changes its
+  energies by at most $|E|g^2\delta^2M^4/24$, so
+  $\limsup_N\mu_k(H_N+\lambda|E|)\le\mu_k(H_{KS})$. Conversely, a trial space
+  of $H_N+\lambda|E|$ with energies at most $e\le c$ keeps its dimension under
+  $P_M$ once $\tau_M\le\frac12$, since then $\|x\|\le2\|P_Mx\|$; under $P_M$ the
+  electric term, nonnegative and diagonal, only decreases and the plaquette
+  term changes by at most $2(|P|/g^2)\tau_M\|x\|^2$, so the projected space has
+  energies at most $e+8(|e|+|P|/g^2)\tau_M$, and lifted to the integer window it
+  is a trial space of $H_{KS}$ up to $|E|g^2\delta^2M^4/24$. Taking $M$ large
+  first and then $N$ gives $\liminf_N\mu_k(H_N+\lambda|E|)\ge\mu_k(H_{KS})$. No
+  bound on the difference of the electric terms off the window, where it is
+  unbounded, is needed.
+
+  The same holds on the gauge-invariant sectors of the whole flux space. With
+  static charges $q$, let $S_q=\{l:\operatorname{div}l=q\}$ and
+  $S^N_q=\{l:\operatorname{div}l\equiv q\pmod N\}$, and let $\mu_k(H;S)$ be
+  the min--max value over the finitely supported wave functions supported on
+  $S$. Reduction modulo $N$ maps $S_q$ into $S^N_q$, so the upper bound carries
+  over; on $W_M$ the divergence is at most $2|E|M$ in absolute value, so for
+  $2|E|M+|q_v|<N$ a flux of $W_M$ whose reduction lies in $S^N_q$ lies in
+  $S_q$, and the projection onto the window of centred representatives of a
+  trial space supported on $S^N_q$ lifts to $S_q$. Hence
+  \begin{equation}
+    \mu_k(H_N+\lambda|E|;S^N_q)\longrightarrow\mu_k(H_{KS};S_q)\qquad(N\to\infty)
+  \end{equation}
+  for every $k$. When $S_q$ has more than $k$ elements this is the comparison
+  of trial spaces above. When $S_q$ has at most $k$ elements,
+  $\mu_k(H_{KS};S_q)$ is an infimum over no trial spaces, set to $0$, and the statement holds because $S^N_q$ then has at most as many
+  elements as $S_q$ for large $N$, so that $\mu_k(H_N+\lambda|E|;S^N_q)=0$ as
+  well. This is the case of total unimodularity of the incidence matrix needed
+  here, proved from the graph directly. The divergences of a flux sum to zero
+  over every connected component, in $\mathbb{Z}$ and in $\mathbb{Z}_N$;
+  conversely an integer charge distribution summing to zero over every
+  component is the divergence of an integer flux (a path from a vertex of
+  nonzero charge to one of opposite charge in its component lowers
+  $\sum_v|q_v|$ by two). Hence, for $\sum_v|q_v|<N$, $S^N_q\ne\emptyset$
+  implies $S_q\ne\emptyset$. If $S_q$ is finite and nonempty, no closed path
+  has nonzero flow, since otherwise adding multiples of its flow to an element
+  of $S_q$ makes $S_q$ infinite; a divergence-free flux with values in
+  $\mathbb{Z}_N$ is a sum of flows of closed paths weighted by elements of
+  $\mathbb{Z}_N$, hence zero, and $S^N_q$ has at most one element.
+
+  What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
+  of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
+  functions (which has compact resolvent) belongs to the analytic theory of
+  the untruncated Hamiltonian and is outside the library's scope. The
+  convergence of eigenvectors and of resolvents is not formalized.
+\end{enumerate}
+
+\section{Formal status}
+
+Both Hamiltonians are instances of the library's Kogut--Susskind Hamiltonian:
+\texttt{LGTLean/Models/PureFlux/Defs.lean} realizes the pure abelian gauge
+theory in the flux basis on $\ell^2(F^E)$, with gauge group $\mathbb{Z}_N$
+(the $N$-th roots of unity) for $H_N$ and $U(1)$ for $H_{KS}$, and computes
+\texttt{LGT.PureFlux.hamiltonian} as an electric diagonal term plus plaquette
+shifts along the flows of the plaquette loops, each loop listed with its
+reverse (\texttt{LGT.PureFlux.hamiltonian\_withReverse}).
+
+\texttt{LGTLean/Examples/ZNLimit.lean}:
+\texttt{LGT.ZNLimit.hamiltonianZN\_eq} and
+\texttt{LGT.ZNLimit.hamiltonianKS\_eq} (the two Hamiltonians as sums),
+\texttt{LGT.ZNLimit.abs\_electric\_link\_le} (the electric term of one link),
+\texttt{LGT.ZNLimit.hamiltonianZN\_one\_eq\_smul} (the normalization of the
+source), \texttt{LGT.ZNLimit.compressAlong\_hamiltonianZN} (the two
+Hamiltonians on the window),
+\texttt{LGT.ZNLimit.abs\_eigenvalues\_compressAlong\_sub\_le} and
+\texttt{LGT.ZNLimit.tendsto\_eigenvalues\_compressAlong} (the spectra on the
+window), \texttt{LGT.ZNLimit.image\_reduce\_gaugeWindow} and
+\texttt{LGT.ZNLimit.abs\_eigenvalues\_gaugeWindow\_sub\_le} (the Gauss laws and
+the gauge-invariant window). The lattice is finite and arbitrary, the
+plaquettes are closed paths of it; the error grows with the number of links
+and with $M^4$.
+
+\texttt{LGTLean/Examples/ZNLimitConfinement.lean}:
+\texttt{LGT.ZNLimit.le\_coupling\_mul\_one\_sub\_cos} (the lower bound on the
+electric term), \texttt{LGT.ZNLimit.norm\_sub\_starProjection\_zmodWindow\_le}
+and
+\texttt{LGT.ZNLimit.norm\_sub\_starProjection\_zmodWindow\_le\_of\_mem\_span}
+(the confinement of the low-energy states of the untruncated $\mathbb{Z}_N$
+theory, uniformly in $N$).
+
+\texttt{LGTLean/Examples/ZNLimitSpectrum.lean}:
+\texttt{LGT.Compression.minMaxValue} (the min--max values over finitely
+supported wave functions supported on a set of basis states),
+\texttt{LGT.Compression.minMaxValue\_eq\_eigenvalues}
+(Courant--Fischer on a finite set of basis states),
+\texttt{LGT.ZNLimit.exists\_mem\_minMaxBounds\_hamiltonianZN} and
+\texttt{LGT.ZNLimit.mem\_minMaxBounds\_hamiltonianKS} (the comparison of trial
+spaces), \texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN} and
+\texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_sub\_minMaxValue\_lt} (the
+convergence of the low spectrum on the whole flux space), and
+\texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_of\_compatible} (the
+convergence on any sets of basis states compatible with reduction modulo $N$).
+
+\texttt{LGTLean/Examples/ZNLimitGauss.lean}:
+\texttt{LGT.ZNLimit.eventually\_divergence\_eq\_of\_reduce} (the two Gauss
+laws agree on a window for large $N$),
+\texttt{LGT.ZNLimit.infinite\_divergence\_eq\_of\_mem} (a nonempty sector of a
+lattice with a closed path of nonzero flow is infinite),
+\texttt{LGT.ZNLimit.eventually\_encard\_le} (for large $N$ a $\mathbb{Z}_N$
+sector has no more states than a finite $U(1)$ sector),
+\texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_gauss} and
+\texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_gauss\_sub\_minMaxValue\_lt}
+(the convergence of the low spectrum on every Gauss law sector, for every $k$).
+
+\texttt{LGTLean/Gauge/PrescribedDivergence.lean}:
+\texttt{LGT.Lattice.sum\_divergence\_reachable} (the divergences sum to zero
+over a component),
+\texttt{LGT.Lattice.exists\_divergence\_eq\_of\_sum\_reachable} (a charge
+distribution neutral on every component is a divergence),
+\texttt{LGT.Lattice.exists\_divergence\_eq\_of\_zmod} (for
+$\sum_v|q_v|<N$ the $U(1)$ Gauss law is solvable when the $\mathbb{Z}_N$ one
+is) and
+\texttt{LGT.Lattice.IsDivergenceFree.eq\_zero\_of\_flow\_eq\_zero} (without
+closed paths of nonzero flow, divergence-free fluxes vanish).
+
+Elimination: the scaling of item~1 is a permanent reading of the source. For
+item~3, the spectral statement is proved on the whole flux space and on every
+Gauss law sector, for every $k$; what remains, beyond the library's scope, is
+the identification of $\mu_k(H_{KS})$ with the spectrum of the self-adjoint
+closure.
+
+\end{document}

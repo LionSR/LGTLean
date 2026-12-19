@@ -1,0 +1,534 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Effective Gauge Invariance from a Gauss-Law Penalty: the Second-Order Term}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, source file \texttt{progrep.tex}.
+The penalty $H_G=\lambda\sum_{\mathbf n}G_{\mathbf n}^2$ (\texttt{eq:HG},
+lines 1749--1760) makes transitions out of the gauge-invariant sector
+energetically forbidden, and ``an effective Hamiltonian for the ground sector
+has been introduced''. In the proposal for compact QED with link condensates
+(lines 1815--1834 and the figure \texttt{fig:Generation-of-plaquette}),
+second-order processes of two hops close a plaquette, or give a constant when
+a hop is followed by its inverse. The sum Gauss law of the experiment is
+\texttt{eq:modgauss} (line 1842). No formula for the second-order term is
+printed.
+
+\section{Deviation}
+
+The formal statements are the exact algebra behind the second order: if every
+term $V_k$ shifts the Gauss generators by numbers with
+$\sum_{\mathbf n}\delta_{k,\mathbf n}^2=c$ ($c=2$ for a hop between
+neighbouring links), then $V$ maps the gauge-invariant sector into the
+eigenspace $\lambda c$ of $H_G$, $PVP=0$, the second-order term
+$-PV(H_G-E_0)^{-1}VP$ equals $-(\lambda c)^{-1}PV^2P$ exactly, and of the
+products $V_kV_l$ only those with $\delta_k+\delta_l=0$ survive the projection.
+The claim that this term governs the low-energy spectrum up to higher orders
+in $1/\lambda$ (the Schrieffer--Wolff expansion) is formalized in both directions,
+with multiplicities and explicit errors: on a finite-dimensional space, for symmetric $G_{\mathbf n}$
+with $\sum_{\mathbf n}\lVert G_{\mathbf n}x\rVert^2\ge g\lVert x\rVert^2$ off the
+gauge-invariant subspace (so that $H_G\ge\lambda g$ there; $g=1$ for commuting
+$G_{\mathbf n}$ with integer eigenvalues), a symmetric $V$ with $\lVert V\rVert\le v$
+and $4v\le\lambda g$, every eigenvalue $e$ of $H_G+V$ with $2|e|\le\lambda g$
+lies within $8v^3/(\lambda g)^2$ of an eigenvalue of $-(\lambda c)^{-1}PV^2P$ on
+the gauge-invariant subspace, and $P\psi$ solves the second-order eigenvalue
+equation up to $8v^3/(\lambda g)^2\,\lVert P\psi\rVert$. The proof is the
+Feshbach--Schur argument (Bravyi, DiVincenzo and Loss, Ann.\ Phys.\ 326 (2011)
+2793, arXiv:1105.0675). Conversely, with $H_0\ge\Delta$ on $K^\perp$,
+$K=\ker H_0$ of dimension $m$ in a space of dimension $n$ and both spectra
+sorted decreasingly, the $(n-m+j)$-th eigenvalue of $H_0+V$ is within
+$2v^3/\Delta^2$ of the $j$-th eigenvalue of $-PVRVP$ on $K$, the other $n-m$
+eigenvalues of $H_0+V$ are at least $\Delta-v$, so exactly $m$ eigenvalues,
+counted with multiplicity, lie in $[-\Delta/2,\Delta/2]$, and every eigenvalue
+of the effective Hamiltonian is within $2v^3/\Delta^2$ of one of them. The proof
+is variational (Courant--Fischer): completing the square gives
+$\langle\varphi+\chi,H(\varphi+\chi)\rangle=\langle\varphi,H_{\mathrm{eff}}\varphi\rangle
++\langle\chi+RV\varphi,H_0(\chi+RV\varphi)\rangle+\langle\chi,V\chi\rangle$
+for $\varphi\in K$; the trial space $(1-RV)W$, $W\subseteq K$, bounds the
+eigenvalues of $H$ from above and $W\oplus K^\perp$ from below.
+
+The bosonic proposal is covered on the sector of $N$ atoms, where the
+operators are the compressions of those on the Fock space: there
+$\lVert a_p^\dagger a_q\rVert\le(N+1)/2$ for $p\ne q$, the sum Gauss law with
+integer charges $\Delta_{\mathbf n}$ has $g=1$, and for hops of unit amplitude
+closed under reversal, $|\kappa|$ of them, and $2|\kappa|(N+1)\le\lambda$, the
+bounds above hold with $v=|\kappa|(N+1)/2$ and $c=2$. With hop amplitudes
+$\kappa_0/N_0$ and $N+1\le CN_0$ they hold in both directions with
+$v=|\kappa_0||\kappa|C/2$, uniformly in $N_0$ (but not in the number of links,
+since $N\approx|E|N_0$ forces $C\gtrsim|E|$).
+
+The quantum-rotor approximation $a\approx\sqrt{N_0}e^{i\theta}$ (lines
+1773--1793) is formalized through the identification of the occupation $n$
+with the integer flux $\delta=n-N_0\ge-N_0$ of the flux basis, in which the
+link operator $U$ raises the flux; thus $e^{i\theta}=U^\dagger$ in the library's
+convention and $a_p^\dagger a_q\approx N_0U_pU_q^\dagger$. On a number state the
+hop and $N_0U_pU_q^\dagger$ differ only by the weight
+$\sqrt{n_q(n_p+1)}/N_0$, and $|\sqrt{xy}/N_0-1|\le(a+b)/N_0+ab/N_0^2$ for
+$|x-N_0|\le a$, $|y-N_0|\le b$. On vectors supported on occupations within
+$\delta$ of $N_0$ at every link this gives
+$\lVert(a_p^\dagger a_q/N_0-U_pU_q^\dagger)x\rVert\le\varepsilon(\delta)\lVert x\rVert$,
+$\varepsilon(\delta)=(2\delta+1)/N_0+\delta(\delta+1)/N_0^2$, and
+$\lVert(V^2-V_{\mathrm{rot}}^2)x\rVert\le\kappa_0^2|\kappa|^2
+(\varepsilon(\delta)(1+\varepsilon(\delta+1))+\varepsilon(\delta+1))\lVert x\rVert$
+for $V=(\kappa_0/N_0)\sum_ka_{p_k}^\dagger a_{q_k}$ and
+$V_{\mathrm{rot}}=\kappa_0\sum_kU_{p_k}U_{q_k}^\dagger$. Products of two rotor
+hops are the plaquettes $U_1U_2^\dagger U_3U_4^\dagger$ in the variables of the
+atoms, and a hop followed by its inverse is the identity, so
+$-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ is the compact-QED plaquette term before
+the canonical transformation \texttt{eq:cantrans}. That transformation
+(line 1850) is formalized exactly, on every lattice with a sign $\sigma$ of the
+vertices that changes along every link: the relabelling
+$|\delta\rangle\mapsto|\sigma(\mathrm{src}\,e)\delta\rangle$ of the flux basis is
+an involution preserving the $\ell^2$ pairing, it conjugates the sum Gauss
+generator at $v$ to $\sigma(v)(\operatorname{div}E-q)_v$ with $q=\sigma\Delta$,
+so the gauge-invariant subspaces correspond and $\lambda\sum_vG_v^2$ becomes
+$\lambda\sum_v(\operatorname{div}E-q)_v^2$, it fixes $\sum_e\delta_e^2$, and it
+sends $U_e$ to $U_e$ or $U_e^\dagger$ according to $\sigma(\mathrm{src}\,e)$. On
+the square lattice of a rectangle with $\sigma=(-1)^{m+n}$, the atomic
+plaquette $U_1U_2^\dagger U_3U_4^\dagger$ becomes the plaquette
+$U_1U_2U_3^\dagger U_4^\dagger$ of compact QED at faces with even lower left
+corner and its inverse at the others; the Hermitian plaquette term is the same. An approximate eigenvalue
+$\mu$, with residual $r$, of $-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P$ whose
+approximate eigenvector is gauge invariant and supported within $\delta$ of
+$N_0$ lies within $r+O(\kappa_0^2|\kappa|^2\delta/(\lambda N_0))+2v^3/\lambda^2$ of
+an eigenvalue of $H_G+V$.
+
+The comparison is also an operator statement, in both directions. Let
+$K_\delta$ be the gauge-invariant vectors of the sector supported within
+$\delta$ of $N_0$; it is the range on the gauge-invariant subspace of the
+coordinate projection onto those occupations, which is diagonal and so commutes
+with the Gauss generators. Add the electric energy $g\sum_e\delta_e^2$ of the
+proposal (local scattering, lines 1809--1811; in the flux variables it is
+$\sum_eE_e^2$) to both effective Hamiltonians,
+$H_{\mathrm{at}}=-(2\lambda)^{-1}PV^2P+g\sum_e\delta_e^2$ and
+$H_{\mathrm{rot}}=-(2\lambda)^{-1}PV_{\mathrm{rot}}^2P+g\sum_e\delta_e^2$ on the
+gauge-invariant subspace. The compressions of $H_{\mathrm{at}}$ and
+$H_{\mathrm{rot}}$ to $K_\delta$ differ in operator norm by at most
+$\eta(\delta)/(2\lambda)$,
+$\eta(\delta)=\kappa_0^2|\kappa|^2(\varepsilon(\delta)(1+\varepsilon(\delta+1))+\varepsilon(\delta+1))$,
+so by Weyl's bound their eigenvalues, sorted decreasingly, agree index by index
+to $\eta(\delta)/(2\lambda)=O(\kappa_0^2|\kappa|^2\delta/(\lambda N_0))$, for every
+$g$; the compression of $H_{\mathrm{rot}}$ is compact QED with the electric field
+truncated to $|\delta_e|\le\delta$, a compression of the untruncated rotor
+theory. Without compression, $\sum_e\delta_e^2\ge\delta^2$ off $K_\delta$, and on
+the sector of $N+1\le CN_0$ atoms both second-order terms have norm at most
+$s=\kappa_0^2|\kappa|^2(C^2+4)/(8\lambda)$; a vector in the span of the
+eigenvectors of $H_{\mathrm{at}}$ with eigenvalues at most $e$ is therefore within
+$\sqrt{(e+s)/(g\delta^2)}$ of $K_\delta$, relative to its norm, and for $g>0$,
+$\delta>0$,
+\[
+|\lambda_i(H_{\mathrm{at}})-\lambda_i(H_{\mathrm{rot}})|\le
+\frac{\eta(\delta)}{2\lambda}
++4s\sqrt{\frac{\max(\lambda_i(H_{\mathrm{at}}),\lambda_i(H_{\mathrm{rot}}))+s}{g\delta^2}} ,
+\]
+the low spectra of the two effective theories agreeing in both directions with
+multiplicity. The proof is variational: on the span of the eigenvectors of one
+operator with eigenvalues at most $\lambda_i$, of dimension $n-i$, the
+quadratic form of the difference is bounded by its size on $K_\delta$ plus the
+cross terms with the component off $K_\delta$. For eigenvalues at most $E$,
+$\delta\sim\sqrt{N_0}$ makes the error $O(N_0^{-1/2})$ at fixed $\lambda$, $g$,
+$E$ and lattice.
+
+The chain from the atomic Hamiltonian is closed by a Feshbach--Schur bound with
+a block-diagonal term that is not small. Let $H=H_0+D+V$ with $H_0$, $K$,
+$\Delta$, $V$, $v$ and $R$ as above, and $D$ symmetric, positive semidefinite
+and mapping $K$ into $K$ (so $D$ has no matrix elements between $K$ and
+$K^\perp$, and $H_0+D\ge\Delta$ on $K^\perp$ whatever $\lVert D\rVert$). Let
+$T=PDP-PVRVP$ on $K$ and assume the relative bound
+$\langle RV\varphi,DRV\varphi\rangle\le a\langle\varphi,D\varphi\rangle+b\lVert\varphi\rVert^2$
+for $\varphi\in K$, $a,b\ge0$. Completing the square gives
+$\langle\varphi+\chi,H(\varphi+\chi)\rangle=\langle\varphi,T\varphi\rangle
++\langle\chi+RV\varphi,H_0(\chi+RV\varphi)\rangle+\langle\chi,V\chi\rangle
++\langle\chi,D\chi\rangle$ for $\chi\in K^\perp$. With both spectra sorted
+decreasingly, $\mu_j\ge-v^2/\Delta$; the trial space $(1-RV)W$ gives
+$\lambda_{n-m+j}\le\mu_j+2v^3/\Delta^2+a(\mu_j+v^2/\Delta)+b$; the trial space
+$W\oplus K^\perp$, dropping $\langle\chi,D\chi\rangle\ge0$, gives
+$\lambda_{n-m+j}\ge\mu_j-2(\mu_j+v)v^2/\Delta^2$ when $2(\mu_j+v)\le\Delta$; and
+$\lambda_i\ge\Delta-v$ for $i<n-m$. So every eigenvalue of $H$ below
+$\Delta/2-v-v^2/\Delta$ is the $(n-m+j)$-th, with $2(\mu_j+v)\le\Delta$, and
+$|\lambda_{n-m+j}-\mu_j|\le2v^3/\Delta^2+(2v^2/\Delta^2+a)(\mu_j+v^2/\Delta)+b$.
+The error depends on $D$ only through the relative bound and the energy
+$\mu_j$, not through $\lVert D\rVert$.
+
+For the electric energy $D=g\sum_e\delta_e^2$, $g\ge0$, on the sector of $N$
+atoms: it is diagonal, so it commutes with the Gauss generators, and with
+$\lVert\delta\rVert=(\sum_e\delta_e^2)^{1/2}$ a hop moves the vector $\delta$
+by $e_p-e_q$, hence $\lVert\delta\rVert$ by at most $\sqrt2$; then
+$\lVert\,\lVert\delta\rVert a_p^\dagger a_qx\rVert\le\frac{N+1}2(\lVert\,\lVert\delta\rVert x\rVert+\sqrt2\lVert x\rVert)$
+and $\langle Vx,DVx\rangle\le2v^2(\langle x,Dx\rangle+2g\lVert x\rVert^2)$,
+which gives the relative bound for $R=(2\lambda)^{-1}$ with
+$a=v^2/(2\lambda^2)$ and $b=gv^2/\lambda^2$. Here $T=H_{\mathrm{at}}$, so for
+$H=H_G+g\sum_e\delta_e^2+V$, $v=|\kappa_0||\kappa|C/2$, $4v\le\lambda$ and
+$2(\mu_j+v)\le\lambda$,
+\[
+|\lambda_{n-m+j}(H)-\lambda_j(H_{\mathrm{at}})|\le\frac{2v^3}{\lambda^2}
++\frac{5v^2}{2\lambda^2}\Bigl(\lambda_j(H_{\mathrm{at}})+\frac{v^2}{\lambda}\Bigr)
++\frac{gv^2}{\lambda^2},
+\]
+and with the comparison of the effective theories, for $g>0$ and $\delta>0$,
+$|\lambda_{n-m+j}(H)-\lambda_j(H_{\mathrm{rot}})|$ is at most this plus
+$\eta(\delta)/(2\lambda)+4s\sqrt{(\max(\lambda_j(H_{\mathrm{at}}),\lambda_j(H_{\mathrm{rot}}))+s)/(g\delta^2)}$.
+For eigenvalues at most $E$, $\delta\sim\sqrt{N_0}$ and fixed $\lambda$, $g$,
+$E$ and lattice, the error from the atomic Hamiltonian to compact QED is
+$O(v^3/\lambda^2+v^2(E+g)/\lambda^2+N_0^{-1/2})$.
+
+What remains is a scope restriction. The chain from $H_G+g\sum_e\delta_e^2+V$
+to $H_{\mathrm{rot}}$ holds on the sector of $N+1\le CN_0$ atoms, for the
+eigenvalues of $H_{\mathrm{at}}$ with $2(\mu_j+v)\le\lambda$ (energies small
+compared with the penalty). The window $|\delta_e|\le\delta$ is a sharp
+form of the source's ``expectation value, as well as the uncertainty of $\delta$
+much smaller than $N_0$''; the comparison of the untruncated effective theories
+needs $g>0$ and is useful only for eigenvalues small compared with $g\delta^2$.
+The constants grow with the number of links. The canonical transformation
+\texttt{eq:cantrans} is formalized as an exact relabelling of the flux basis, on
+lattices with a proper two-colouring of the vertices (on the $L\times L$ torus
+only for even $L$).
+
+The loop method (lines 2367--2379) is treated in the same way, at fourth
+order. The parity argument that the perturbative series of the ancilla hopping
+contains only even orders is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for
+a product with an odd number of hops. The fourth order is formalized in both
+directions, with multiplicities. With $R$ the reduced resolvent ($Rx\in K^\perp$,
+$H_0Rx=x-Px$), $\lVert V\rVert\le v$, $4v\le\Delta$, $PVP=0$ and
+$PVRVRVP=0$, every eigenvalue $e$ of $H_0+V$ with $2|e|\le\Delta$ lies
+within $32v^5/\Delta^4$ of an eigenvalue on $K$ of
+\[
+H_{\mathrm{eff}}=-PVRVP-PVRVRVRVP
++\tfrac12\bigl(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP\bigr),
+\]
+the fourth-order Schrieffer--Wolff effective Hamiltonian with vanishing first
+and third orders (Bravyi, DiVincenzo and Loss). The proof compares the
+component of an eigenvector along $K^\perp$ with the Neumann series of
+$(H_0+QVQ-z)^{-1}$ truncated after three terms, replaces the energy-dependent
+term $-zPVR^2VP$ by $PVR^2VP\cdot PVRVP$ with the second-order bound, and
+shows that the dressed vector $(1+\tfrac12PVR^2VP)P\psi$ is an approximate
+eigenvector of $H_{\mathrm{eff}}$. Conversely, under the same hypotheses
+exactly $\dim K$ eigenvalues of $H_0+V$ lie in the window $2|e|\le\Delta$, and,
+sorted, the $k$-th of them lies within $20v^5/\Delta^4$ of the $k$-th
+eigenvalue of $H_{\mathrm{eff}}$ on $K$. The proof is variational: for
+$\varphi\in K$ and $\theta\in K^\perp$, with $\xi=RV\varphi$ and $\zeta=RV\xi$,
+completing the square twice gives
+\[
+\langle x,(H_0+V)x\rangle=\langle\varphi,(B+C)\varphi\rangle
++\langle\theta,H_0\theta\rangle+\langle\zeta+\theta,V(\zeta+\theta)\rangle,
+\qquad x=\varphi-\xi+\zeta+\theta ,
+\]
+with $B=-PVRVP$ and $C=-PVRVRVRVP$, and the min--max principle is applied to
+the trial subspaces $(1-RV+RVRV)(1-\tfrac12PVR^2VP)W$ and
+$(1-\tfrac12PVR^2VP)W'\oplus K^\perp$, with $W$ and $W'$ spanned by
+eigenvectors of $H_{\mathrm{eff}}$. The two terms of order five in this
+estimate are $\langle\varphi,PVR^2VRVP\varphi\rangle$ and
+$\langle\varphi,PVRVRVRVRVP\varphi\rangle$; if $PVR^2VRVP=0$ and
+$PVRVRVRVRVP=0$, as when all odd orders vanish by a parity commuting with $R$,
+the error is $32v^6/\Delta^5$.
+
+The bound is instantiated for one ancilla on one plaquette, given by its
+hypotheses: orthogonal projections $p_x$ onto the ancilla at the vertex
+$x\in\mathbb Z_4$, summing to $1$, and a unitary hop $S$ with
+$Sp_x=p_{x+1}S$ ($S=\sum_x|x+1\rangle\langle x|\otimes U_{x,x+1}$ on
+$\mathbb C^4\otimes\mathcal H_{\mathrm{links}}$), with $H_0=\Delta(1-p_0)$
+and $V=\varepsilon(S+S^{-1})$. The parity $p_0-p_1+p_2-p_3$ gives $PVP=0$ and
+$PVRVRVP=0$; the second order is the constant $-2\varepsilon^2/\Delta$, and
+on $K=\operatorname{ran}p_0$
+\[
+H_{\mathrm{eff}}=-\frac{2\varepsilon^2}{\Delta}+\frac{2\varepsilon^4}{\Delta^3}
+-\frac{\varepsilon^4}{\Delta^3}\bigl(U_\square+U_\square^\dagger\bigr),
+\qquad U_\square=S^4|_K ,
+\]
+the plaquette interaction with the coefficient $-\varepsilon^4/\Delta^3$. For
+$\varepsilon\ne0$ and $8|\varepsilon|\le\Delta$, every eigenvalue $e$ of $H$
+with $2|e|\le\Delta$ is within $1024|\varepsilon|^5/\Delta^4$ of
+$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$
+for an eigenvalue $\nu$ of $U_\square+U_\square^\dagger$ on $K$, and within
+$64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The parity also gives
+$PVR^2VRVP=0$ and $PVRVRVRVRVP=0$, so the eigenvalues of $H$ in the window
+$2|e|\le\Delta$, exactly $\dim K$ of them, are with multiplicities within
+$2048\varepsilon^6/\Delta^5$ of the values
+$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$:
+sorted, the $k$-th lowest eigenvalue of $H$ is paired with the $k$-th largest
+eigenvalue $\nu$ of $U_\square+U_\square^\dagger$. The source prints no
+coefficient; the coefficient and the constant are those of this model. The
+ancillas of the source are fermions of two species on the special vertices of
+a whole lattice (the caption of \texttt{loopfig}, lines 2403--2412, deferring
+the arrangement to [AngMom], Phys.\ Rev.\ A 88, 023617 (2013)).
+[AngMom] (arXiv:1303.5040v3, \texttt{Gauge.tex}, lines 1031--1139) has two
+species $\psi$, $\chi$ with the same hopping
+$\epsilon(\psi^\dagger_{\mathbf n}U_{\mathbf n,k}\psi_{\mathbf n+\hat k}+\mathrm{h.c.})$
+on unitary links and the constraint
+$H_C=-\lambda\sum_{\mathbf n}(F_\psi n_\psi+F_\chi n_\chi)$, $\psi$ preferring
+the vertices with both coordinates even and $\chi$ those with both odd, so
+that each plaquette has one rest vertex of each species at opposite corners;
+each orientation of each plaquette is obtained once from $\psi$ and once from
+$\chi$, giving $H_B=-(2\epsilon^4/\lambda^3)\sum(U_\square+U_\square^\dagger)$
+(lines 1124--1131).
+
+Several plaquettes are treated with one ancilla on each plaquette $i\in\iota$
+of a finite family, hopping only around its own plaquette, the projections and
+hops of different ancillas commuting (as they do when the link operators of a
+shared link commute and each hop is an even fermion bilinear), with
+$H_0=\sum_i\Delta(1-p_0^i)$, $V=\sum_i\varepsilon_i(S_i+S_i^{-1})$ and
+$K=\bigcap_i\operatorname{ran}p_0^i$. With $s=\sum_i\varepsilon_i^2$ and
+$q=\sum_i\varepsilon_i^4$, the parity of each ancilla and the reduced
+resolvent give $PVRVP=(2s/\Delta)P$, $PVR^2VP=(2s/\Delta^2)P$ and
+$PVRVRVRVP=\Delta^{-3}(\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)
++4s^2-2q)P$. The disconnected products $4\Delta^{-3}\sum_{i\ne j}
+\varepsilon_i^2\varepsilon_j^2$ cancel exactly against
+$\tfrac12(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP)=(4s^2/\Delta^3)P$, and
+\[
+H_{\mathrm{eff}}=-\frac{2s}{\Delta}+\frac{2q}{\Delta^3}
+-\frac{1}{\Delta^3}\sum_i\varepsilon_i^4\bigl(U_{\square_i}+U_{\square_i}^\dagger\bigr)
+\]
+on $K$, the sum of the effective Hamiltonians of the single plaquettes. With
+$v=\sum_i|\varepsilon_i|$, $\|V\|\le2v$, and for $8v\le\Delta$ every
+eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is within $1024v^5/\Delta^4$ of
+$-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$ for an eigenvalue $\nu$ of
+$\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)$ on $K$, and
+within $64v^3/\Delta^2$ of $-2s/\Delta$. The parity of each ancilla commutes
+with $R$, and in a word of five hops some ancilla hops an odd number of times,
+so both terms of order five vanish; the eigenvalues of $H$ in the window, with
+multiplicities, are within $2048v^6/\Delta^5$ of the values
+$-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$, the $k$-th lowest paired with the
+$k$-th largest $\nu$. These bounds are global: the condition and the error
+grow with the number of plaquettes.
+
+Bounds uniform in the size of the lattice follow from a decomposition of $H$.
+The plaquette Hamiltonians $h_i=\Delta(1-p_0^i)+\varepsilon_i(S_i+S_i^{-1})$
+commute pairwise and with the plaquette operators
+$T_j=S_j^4+S_j^{-4}$, and $H=\sum_ih_i$; each $h_i$ is the Hamiltonian of one
+ancilla on one plaquette, acting on the whole space. Restricting the plaquette
+$i$ to an eigenspace of $T_i$, where its plaquette operator is a scalar
+$t_i$, the single-plaquette comparison gives, for $8|\varepsilon_i|\le\Delta$
+alone, that a common eigenvector of $h_i$ and $T_i$ with eigenvalue $e_i$,
+$2|e_i|\le\Delta$, has $|e_i-(-2\varepsilon_i^2/\Delta+2\varepsilon_i^4/\Delta^3
+-\varepsilon_i^4t_i/\Delta^3)|\le2048\varepsilon_i^6/\Delta^5$, and that an
+eigenvalue outside the window is at least $\Delta-2|\varepsilon_i|$. Let
+$L_i$ be the span of the eigenvectors of $h_i$ with eigenvalue in the window
+and $L=\bigcap_iL_i$. In a subspace $W$ preserved by the projections and
+hops of the ancilla $i$, exactly $\dim(W\cap\operatorname{ran}p_0^i)$
+eigenvalues of $h_i|_W$ lie in the window, and their eigenvectors span
+$W\cap L_i$; replacing the conditions $p_0^ix=x$ by $x\in L_i$ one
+plaquette at a time gives $\dim(L\cap F_t)=\dim(K\cap F_t)$ for every
+common eigenspace $F_t$ of the $T_j$. On $K\cap F_t$ the effective
+Hamiltonian is the scalar $-2s/\Delta+2q/\Delta^3-\sum_i\varepsilon_i^4t_i/\Delta^3$,
+and every eigenvalue of $H$ on $L\cap F_t$ is within
+$2048\sum_i\varepsilon_i^6/\Delta^5$ of it. So, under $8|\varepsilon_i|\le\Delta$
+for each plaquette, the spectrum of $H$ on $L$ is, with multiplicities, that of
+$H_{\mathrm{eff}}$ on $K$ up to $2048\sum_i\varepsilon_i^6/\Delta^5$, a sum of
+one error for each plaquette; every other eigenvalue of $H$ has an excited
+ancilla $j$ and lies at least
+$\Delta-2|\varepsilon_j|+2\varepsilon_j^2/\Delta+2048\varepsilon_j^6/\Delta^5$ above
+$\sum_i(-2\varepsilon_i^2/\Delta-2048\varepsilon_i^6/\Delta^5)$, a lower bound for
+the whole spectrum. The low-energy sector is $L$, not a spectral subspace of
+$H$: its eigenvalues lie near $-2s/\Delta$ and spread over an interval of
+length of order $q/\Delta^3$, both extensive, so for many plaquettes they leave
+the window $2|e|\le\Delta$ and may overlap the eigenvalues with one excited
+ancilla.
+
+\section{Formal status}
+
+\texttt{LGT.GaussPenalty.secondOrder\_eq},
+\texttt{LGT.GaussPenalty.proj\_apply\_eq\_zero},
+\texttt{LGT.GaussPenalty.isGaugeInvariant\_mul} and
+\texttt{LGT.GaussPenalty.proj\_mul\_apply\_eq\_zero} hold for any vector
+space; \texttt{LGT.PenaltyPlaquette} instantiates them for bosons on the links
+of any lattice with the sum Gauss law. \texttt{LGT.ParityOrders} and
+\texttt{LGT.LoopMethod} give the vanishing of the odd orders.
+\texttt{LGT.Feshbach.norm\_fourthOrder\_sub\_smul\_le} and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_fourthOrderOn} give the
+fourth-order bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and reduced resolvent $R$, under $PVP=0$ and $PVRVRVP=0$.
+\texttt{LGT.LoopMethodBound.Plaquette.fourthOrderOn\_eq} identifies the
+fourth-order term of one ancilla on one plaquette with the plaquette operator,
+and \texttt{LGT.LoopMethodBound.Plaquette.exists\_hasEigenvalue\_plaquette}
+and \texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_secondOrder\_le} give the
+bounds.
+\texttt{LGT.LoopMethodLattice.Lattice.fourthOrderOn\_eq} gives the
+fourth-order term of one ancilla on each of several plaquettes, the sum of the
+plaquette operators with the cross terms cancelled, and
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette} and
+\texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_secondOrder\_le} give the
+global bounds.
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le}
+and
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le\_of\_fifth}
+give the comparison of the sorted eigenvalues in the window with those of
+$H_{\mathrm{eff}}$, with the errors $20v^5/\Delta^4$ and $32v^6/\Delta^5$.
+\texttt{LGT.LoopMethodBound.Plaquette.abs\_eigenvalues\_sub\_plaquette\_le}
+and \texttt{LGT.LoopMethodLattice.Lattice.abs\_eigenvalues\_sub\_plaquette\_le},
+with \texttt{two\_mul\_abs\_eigenvalues\_le\_iff} in both namespaces, give the
+spectrum of the plaquette Hamiltonian in the window with multiplicities, to
+$O(v^6/\Delta^5)$.
+\texttt{LGT.LoopMethodLattice.Lattice.penalty\_add\_hopping\_eq\_sum} and
+\texttt{LGT.LoopMethodLattice.Lattice.commute\_localHam} split $H$ into
+commuting plaquette Hamiltonians;
+\texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_le\_of\_hasEigenvector}
+gives the single-plaquette bound along a common eigenvector of $h$ and $T$,
+through \texttt{LGT.LoopMethodBound.Plaquette.restrict};
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette\_of\_forall},
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_of\_hasEigenvalue\_plaquette},
+\texttt{LGT.LoopMethodLattice.Lattice.finrank\_windowSpace\_inf\_plaquette}
+and \texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_le\_of\_mem\_windowSpace}
+give the uniform bounds in both directions with multiplicities, and
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_sum\_of\_hasEigenvalue} and
+\texttt{LGT.LoopMethodLattice.Lattice.hasEigenvalue\_plaquette\_or\_le} the
+excited ancillas; \texttt{LGT.exists\_forall\_apply\_eq\_smul\_of\_commute}
+gives the common eigenvectors. \texttt{LGT.Feshbach.exists\_resolvent},
+\texttt{LGT.Feshbach.resolvent\_apply\_eq} and
+\texttt{LGT.Feshbach.starProjection\_apply\_resolvent} construct and compute
+the reduced resolvent of a symmetric $H_0$ with a gap.
+
+The two fermion species of [AngMom] on one plaquette are
+\texttt{LGT.LoopMethodFermion.FermionPlaquette}: modes $c_{(s,x)}$ of species
+$s$ at the vertices $x\in\mathbb Z_4$ with the canonical anticommutation
+relations on a Hilbert space, unitary commuting link operators commuting with
+the modes, and a rest vertex for each species. On the sector of one fermion of
+each species (\texttt{FermionPlaquette.sector}) the occupations and the hops
+$S_s=\sum_xU_{x,x+1}c^\dagger_{(s,x+1)}c_{(s,x)}$ satisfy the hypotheses of
+one ancilla per species (\texttt{FermionPlaquette.plaq},
+\texttt{FermionPlaquette.toLattice}), by
+\texttt{LGT.CARFamily.c\_cdag\_c\_apply\_of\_count}
+(\texttt{Reduction/FermionOneParticle.lean}): on that sector
+$c_zc^\dagger_yc_xu=\delta_{zy}c_xu$. The hops are even bilinears, so the
+hops of different species commute and the loop
+$c^\dagger_rc_{r+3}c^\dagger_{r+3}c_{r+2}c^\dagger_{r+2}c_{r+1}c^\dagger_{r+1}c_r$
+acts as $n_r$: the fermionic ordering contributes no sign, and $S_s^4$ is the
+loop of link operators for each species
+(\texttt{FermionPlaquette.hop\_pow\_four\_apply},
+\texttt{FermionPlaquette.plaquetteOp\_apply}).
+\texttt{FermionPlaquette.fourthOrderOn\_eq} gives
+$H_{\mathrm{eff}}=-2\sum_s\varepsilon_s^2/\Delta+2\sum_s\varepsilon_s^4/\Delta^3
+-(\sum_s\varepsilon_s^4/\Delta^3)(U_\square+U_\square^\dagger)$, and
+\texttt{FermionPlaquette.fourthOrderOn\_eq\_two} for $\psi$, $\chi$ with
+one coupling the coefficient $-2\varepsilon^4/\Delta^3$ of [AngMom], with the
+same sign. \texttt{FermionPlaquette.abs\_eigenvalues\_sub\_loop\_le} gives
+both directions with multiplicities, to
+$2048(\sum_s|\varepsilon_s|)^6/\Delta^5$ ($131072\varepsilon^6/\Delta^5$ for
+two species). The penalty $\Delta\sum_s(1-n_{(s,\mathrm{rest}\,s)})$ is the
+constraint $H_C$ of [AngMom] on one plaquette shifted by the constant
+$\lambda$ per species; the electric term $H_E$ of [AngMom]'s $H_1$, with its
+third-order and renormalization terms, is not included.
+
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
+\texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
+Feshbach--Schur bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and an operator inverting $H_0$ on $VK$;
+\texttt{LGT.GaussPenaltyBound.exists\_hasEigenvalue\_secondOrder} and
+\texttt{LGT.GaussPenaltyBound.norm\_smul\_sub\_secondOrder\_le} instantiate it
+for the penalty with the scalar resolvent $(\lambda c)^{-1}$.
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_effectiveOn\_le},
+\texttt{LGT.Feshbach.sub\_le\_eigenvalues},
+\texttt{LGT.Feshbach.card\_two\_mul\_abs\_eigenvalues\_le} and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_effectiveOn}
+give the converse with multiplicities.
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_secondOrder\_sector},
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_hasEigenvalue\_secondOrder\_sector}
+and \texttt{LGT.PenaltyPlaquette.card\_two\_mul\_abs\_eigenvalues\_le\_sector}
+instantiate both directions on the sector of $N$ atoms of the bosonic proposal.
+
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_secondOrder\_sector\_uniform}
+and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_hasEigenvalue\_secondOrder\_sector\_uniform}
+give both directions for hop amplitudes $\kappa_0/N_0$, uniformly in $N_0$.
+\texttt{LGT.PenaltyPlaquette.rotorHop} reads the flux-basis operator
+$U_pU_q^\dagger$ of \texttt{LGT.AbelianFlux} on the atoms;
+\texttt{LGT.PenaltyPlaquette.norm\_hopSector\_sub\_rotorHopSector\_le},
+\texttt{LGT.PenaltyPlaquette.norm\_sq\_sum\_hopSector\_sub\_sq\_rotor\_le} and
+\texttt{LGT.PenaltyPlaquette.norm\_effectiveOn\_sub\_rotor\_le} give the rotor
+approximation near the condensate,
+\texttt{LGT.PenaltyPlaquette.rotorHop\_mul\_rotorHop\_single} and
+\texttt{LGT.PenaltyPlaquette.rotorHop\_rotorHop\_single} identify the products of
+rotor hops with the plaquettes and the constant, and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_rotor} carries an
+approximate eigenvalue of the rotor plaquette Hamiltonian to the atomic
+spectrum (\texttt{Examples/PenaltyPlaquetteRotor.lean}).
+
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_compressOn\_rotorEffective\_sub\_le}
+compares the compressions of the atomic and rotor effective Hamiltonians with
+the electric energy to the window, and
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_atomicEffective\_sub\_rotorEffective\_le}
+the untruncated effective theories, both with multiplicity and in both directions
+(\texttt{Examples/PenaltyPlaquetteRotorWindow.lean}), with
+\texttt{LGT.PenaltyPlaquette.fluxPullback\_electricEnergy} identifying the
+electric energy of the atoms with $\sum_eE_e^2$ and
+\texttt{LGT.PenaltyPlaquette.sq\_mul\_norm\_sub\_starProjection\_nearGauge\_le}
+the bound $\sum_e\delta_e^2\ge\delta^2$ off the window. The spectral lemmas,
+\texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le} (Weyl's bound),
+\texttt{LGT.Perturbation.norm\_sub\_starProjection\_le\_of\_re\_inner\_le} (the
+tail bound) and \texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le\_of\_tail},
+hold for any symmetric operators on a finite-dimensional space
+(\texttt{Reduction/WeylPerturbation.lean}).
+
+\texttt{LGT.Feshbach.eigenvalues\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.le\_eigenvalues\_of\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.sub\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_add\_le},
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_add\_of\_hasEigenvalue} and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_add} give the
+Feshbach--Schur bound with a positive block-diagonal term, for any symmetric
+operators on a finite-dimensional space (\texttt{Reduction/FeshbachDiagonal.lean}).
+\texttt{LGT.PenaltyPlaquette.norm\_electricRoot\_smul\_sum\_hopSector\_le} is the
+relative bound of the electric energy of the excitations;
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_electric\_sub\_atomicEffective\_le},
+\texttt{LGT.PenaltyPlaquette.sub\_le\_eigenvalues\_electric} and
+\texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_atomicEffective\_of\_hasEigenvalue\_electric}
+compare $H_G+g\sum_e\delta_e^2+V$ with $H_{\mathrm{at}}$, and
+\texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_electric\_sub\_rotorEffective\_le}
+with $H_{\mathrm{rot}}$ (\texttt{Examples/PenaltyPlaquetteElectric.lean}).
+
+\texttt{LGT.AbelianFlux.stagger} is the relabelling of the flux basis by signs
+on the links (\texttt{Realization/AbelianFluxStagger.lean}), with
+\texttt{LGT.AbelianFlux.stagger\_symm}, \texttt{LGT.AbelianFlux.sum\_stagger\_mul},
+\texttt{LGT.AbelianFlux.conj\_stagger\_diagEnd\_sum\_of\_even} and
+\texttt{LGT.AbelianFlux.conj\_stagger\_raise\_single}.
+\texttt{LGT.PenaltyPlaquette.fluxPullback\_sumGaussFlux} identifies the atomic
+Gauss operator with the sum Gauss generator of the excesses;
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_sumGaussFlux},
+\texttt{LGT.PenaltyPlaquette.isGaugeInvariant\_stagger\_iff} and
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_penalty} give the Gauss law and the
+penalty of compact QED, \texttt{LGT.PenaltyPlaquette.conj\_stagger\_electric}
+the electric energy, and
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_rotorPlaquette\_rectangle} with
+\texttt{LGT.PenaltyPlaquette.raise\_flow\_rectanglePlaquette} the plaquettes on
+the square lattice (\texttt{Examples/PenaltyPlaquetteCQED.lean}).
+
+\section{Elimination plan}
+
+The chain from the atomic Hamiltonian $H_G+g\sum_e\delta_e^2+V$ to the
+rotor theory is closed on the sector of $N$ atoms, for energies small compared
+with $\lambda$. A bound uniform in the size of the lattice needs local, rather
+than global, norm estimates of the hops (here $v$ grows with the number of
+hops, so the window $2(\mu_j+v)\le\lambda$ and the error degrade with the
+lattice), a relative bound of the electric energy per link, and a tail bound
+per link rather than for $\sum_e\delta_e^2$. The canonical transformation
+\texttt{eq:cantrans} needs no further work: it is exact, and transports any
+statement proved in the variables of the atoms to those of compact QED.
+
+For the loop method, the converse with multiplicities and the error
+$O(v^6/\Delta^5)$ are proved, and on several plaquettes with commuting
+ancillas the bounds uniform in the size of the lattice are proved with
+multiplicities, the low-energy sector being the joint window space $L$ of the
+plaquette Hamiltonians. The two fermion species of [AngMom] on one plaquette
+are reduced to the commuting ancillas, with the source's coefficient and sign.
+Open: the fermions of one species on a whole lattice, where neighbouring
+fermions of the same species share the vertices they hop to (their hops do not
+commute, and Pauli blocking enters at fourth order), and ancillas whose hops do
+not commute for other reasons (noncommuting link operators on a shared link),
+need a linked-cluster bound with local norm estimates of the hops in place of
+the decomposition $H=\sum_ih_i$; the electric term $H_E$ of [AngMom] is
+included to first order, with the mixed terms bounded rather than derived and in
+one direction only (\texttt{zcr13\_loop\_electric\_term.tex}).
+
+\end{document}

@@ -1,0 +1,95 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Local Symmetry of a Matter Matrix Product Vector: Normal Tensors and the
+Canonical Form}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{Source}
+
+Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
+States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
+\texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
+
+Definition \texttt{def:OneDofSymm} (lines 615--620): a matrix product vector
+$\lvert\psi_A^N\rangle$ has a local symmetry with respect to $\Theta(g)$ if
+for all $N$ and all $g_1,\dots,g_N\in G$,
+$\Theta_{g_1}\otimes\dots\otimes\Theta_{g_N}\lvert\psi_A^N\rangle
+=\lvert\psi_A^N\rangle$.
+
+Theorem \texttt{thm:TrivTensorTrans} (line 757): let $A$ be a tensor in
+canonical form generating a matrix product vector with a local symmetry.
+Then $\sum_{i'}\Theta(g)_{ii'}A^{i'}=A^i$ for all $g$.
+
+The proof (lines 1643--1645) applies Lemma \texttt{lem:BAAAA\_CFequ}
+(line 1367) with $S^i=\sum_{i'}\Theta(g)_{ii'}A^{i'}$ and $T^i=A^i$: if $S$
+and $T$ have the block structure of $A$ and
+$\operatorname{tr}(S^{i_1}A^{i_2}\cdots A^{i_N})
+=\operatorname{tr}(T^{i_1}A^{i_2}\cdots A^{i_N})$ for every $N$, then $S=T$.
+Remark \texttt{rem:NotOnlyReps} (line 1648) observes that $\Theta$ may be any
+single operator.
+
+\section{Normal tensors}
+
+The case of a normal tensor, with hypotheses at one length, is formalized on
+its own: the words of some length $N$ in the matrices of $A$ span all matrices
+(a normal tensor, injective after blocking $N$ sites). Its
+hypothesis is the invariance of $\lvert\psi_A^{N+1}\rangle$ under $\Theta$
+acting on one site of the chain of $N+1$ sites; this follows from the
+source's definition when $\Theta(1)=1$, by taking the other group elements
+trivial, and it is the hypothesis of the source's lemma at the single length
+$N+1$.
+
+For a normal tensor the proof is the trace pairing: with
+$X=\sum_{i'}\Theta_{ii'}A^{i'}-A^i$, invariance gives
+$\operatorname{tr}(X\,A^{w})=0$ for every word $w$ of length $N$, and these
+words span all matrices, so $X=0$.
+
+\section{Canonical form}
+
+The theorem is formalized for a tensor in canonical form as in the source,
+$A=\bigoplus_j\bigoplus_q\mu_{jq}e^{i\varphi_{jq}}V_{jq}^{-1}A_jV_{jq}$ in a
+basis of normal tensors $A_j$ in any gauge (\texttt{def:BNT}, line 424, and
+\texttt{eq:BNTexpansion}, line 433; \texttt{LGT.MPS.IsBNTExpansion} in
+\texttt{LGTLean/States/BNTExpansion.lean}). The proof reduces it to TNLean's
+presentation by a basis of left-canonical normal tensors without gauges: each
+$A_j$ is gauged to a left-canonical normal tensor $A_j'=G_jA_jG_j^{-1}$
+(the trace-preserving gauge of a normal tensor), and the gauge
+$\bigoplus_j\bigoplus_qV_{jq}G_j^{-1}$ conjugates $A$ into the presentation
+with basis tensors $A'_j$ and weights $\mu_{jq}e^{i\varphi_{jq}}$, so the
+matrix product vectors agree
+(\texttt{LGT.MPS.IsBNTExpansion.exists\_presentation\_mpv\_eq}). For the
+presentation the theorem follows from the lemma \texttt{lem:BAAAA\_CFequ} as
+proved in TNLean
+(\texttt{IsLeftCanonicalBNTPresentation.markedTensor\_basis\_eq\_of\_trace\_agree}),
+which also supplies the length $N$ with $\sum_q\mu_{jq}^N\neq 0$ that the
+source uses at line 1437 without proof. The conclusion
+$\sum_{i'}\Theta_{ii'}A_j'^{i'}=A_j'^i$ is covariant under the gauges, so it
+holds for the $A_j$, for every copy and for $A$.
+
+The hypothesis is the invariance under $\Theta$ on the first site for every
+length, which follows from the source's definition when $\Theta(1)=1$.
+Nonzero weights and at least one basis tensor are the library's conventions
+for canonical forms. No restriction of the source's hypotheses remains.
+
+\section{Lean declarations}
+
+\texttt{LGT.MPS.twisted\_eq\_of\_site\_invariant} (normal tensors),
+\texttt{LGT.MPS.basis\_twisted\_eq\_of\_site\_invariant} (TNLean's
+presentation), \texttt{LGT.MPS.IsBNTExpansion.basis\_twisted\_eq\_of\_site\_invariant}
+and \texttt{LGT.MPS.IsBNTExpansion.copySum\_twisted\_eq\_of\_site\_invariant}
+(canonical form in a basis of normal tensors, Theorem
+\texttt{thm:TrivTensorTrans}), in
+\texttt{LGTLean/States/LocalSymmetryCF.lean}.
+
+\end{document}

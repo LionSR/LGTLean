@@ -1,0 +1,324 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Quantum Double Limit of a Finite Gauge Group: Scope}
+\author{}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, file \texttt{LGT.tex}: the magnetic
+Hamiltonian \texttt{mag} (lines 387--390), its form in the group-element basis
+\texttt{HB} and \texttt{discmag} (lines 585--601),
+$H_B=-\frac{1}{2g^2}\sum_p\sum_C\chi_j(C)\Pi_{C,p}+\mathrm{h.c.}$, and lines
+603--605: for a finite group the ground state of $H_B$ in the gauge-invariant
+sector without matter is that of Kitaev's quantum double model, whose plaquette
+term is the projector $\Pi_{1,p}$ onto trivial plaquette holonomy. The regular
+character $\sum_J d_J\chi_J(g)=|G|\delta_{g,1}$ is recalled at lines 581--583.
+Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, treat the $D_3$ theory
+(lines 634--1098) and do not state a ground-space degeneracy.
+
+Neither source states the dimension of the ground space of the quantum double
+on a closed surface. The classical reference is A.~Yu.~Kitaev, Ann.~Phys.~303
+(2003) 2, Sections 4--5: the ground space is spanned by the flat connections
+up to gauge, on the torus the commuting pairs $(a,b)\in G\times G$ up to
+simultaneous conjugation.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The ground space of the quantum double in the gauge-invariant sector is
+  defined, on any finite lattice with any family of closed paths as
+  plaquettes, as the gauge-invariant states fixed by every $\Pi_{1,p}$, and
+  equivalently as the gauge-invariant eigenspace of $\sum_p\Pi_{1,p}$ at the
+  number of plaquettes. It is proved to be the space of functions on the gauge
+  orbits of flat configurations. This holds for every finite group and every
+  lattice; it is not a restriction.
+\item The identification of this space with the gauge-invariant ground space
+  of $H_B=-\beta\sum_p(W_p+W_p^\dagger)$ itself (lines 585--605) is formalized
+  on any finite lattice with any family of closed paths as plaquettes, for
+  $\beta>0$. In the group-element basis $H_B$ is diagonal with eigenvalue
+  $-2\beta\sum_p\operatorname{Re}\chi_j(g_p)$ on a configuration, and
+  $W_p^\dagger$ is taken with respect to this basis, orthonormal in the source,
+  as the diagonal operator of $\overline{\chi_j}$, which is $\chi_j(g^{-1})$ for
+  a unitary representation. For a unitary $j$ one has
+  $\operatorname{Re}\chi_j(g)\le\dim j$, with equality exactly when $j(g)=1$;
+  so the condition of lines 600--601, that $\chi_j$ attains $\dim j$ only at the
+  identity, is equivalent to faithfulness of $j$. Under it the least eigenvalue
+  of $H_B$ is $-2\beta\dim j$ times the number of plaquettes, it is attained in
+  the gauge-invariant sector, and the gauge-invariant eigenspace of this
+  eigenvalue is the ground space of the quantum double. The theorem is also
+  stated for any representation whose character has real part at most $\dim j$,
+  with equality only at the identity; this covers the integral (not unitary)
+  form of the two-dimensional representation of $D_3$, whose character is that
+  of the unitary $D^{(2)}$ of the source. This item is not a restriction.
+  The source's ``ground state'' is read as the eigenspace of the least
+  eigenvalue. For a unitary $j$, $W_p^\dagger$ is also the Wilson loop of the
+  plaquette traversed backwards.
+\item The rest of the spectrum (lines 600--601) is formalized on any finite
+  lattice with any family of closed paths as plaquettes. The eigenvalues of
+  $H_B$, and also its eigenvalues on the gauge-invariant subspace, are exactly
+  the energies $-2\beta\sum_p\operatorname{Re}\chi_j(C_p)$ of the
+  configurations, with $C_p$ the class of the holonomy of $p$; the
+  gauge-invariant eigenvector of the energy of $g$ is the sum of the basis
+  states of the gauge orbit of $g$. The energy is
+  $-2\beta\dim j\,|P|+\sum_p 2\beta(\dim j-\operatorname{Re}\chi_j(C_p))$, so
+  a plaquette in the class $C$ is a vortex of energy
+  $2\beta(\dim j-\operatorname{Re}\chi_j(C))=(\dim j-\operatorname{Re}
+  \chi_j(C))/g^2$, the mass ``proportional to $\dim j-\chi_j(C)$'' of line 601;
+  the source writes $\chi_j(C)$ where, with the Hermitian conjugate, the energy
+  involves its real part. If $\operatorname{Re}\chi_j\le m\le\dim j$ off the
+  identity, every gauge-invariant eigenvalue other than $-2\beta\dim j\,|P|$
+  is at least $-2\beta\dim j\,|P|+2\beta(\dim j-m)$. Whether this bound is
+  attained depends on the lattice, and the source does not discuss it: a single
+  vortex need not exist. On the $L\times L$ torus the product of the plaquette
+  holonomies of an abelian configuration is trivial, so a configuration never
+  has exactly one excited plaquette; for an abelian group, a unitary $j$ and
+  $L\ge2$ the gap on the gauge-invariant subspace is exactly
+  $2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))$, $a$ maximizing
+  $\operatorname{Re}\chi_j$ off the identity, attained by a pair of vortices
+  $a,a^{-1}$ on the two sides of one link. For a nonabelian group a single
+  vortex exists on the torus in the class of every commutator
+  $aba^{-1}b^{-1}$. Conversely, if every plaquette but one is flat, the
+  holonomy of that plaquette is a conjugate of the commutator of the two
+  windings of the configuration: the relations of the flat plaquettes carry the
+  holonomy of each row up to the next, and only the excited plaquette breaks the
+  transport around the torus. So the holonomies of single vortices on the torus
+  are exactly the commutators of $G$. A configuration that is not flat is either
+  a single vortex, of holonomy a nontrivial commutator, or has at least two
+  excited plaquettes. Hence, for any finite group, a unitary $j$, $\beta\ge0$
+  and $L\ge2$, with $c$ maximizing $\operatorname{Re}\chi_j$ on the
+  nontrivial commutators and $a$ maximizing it off the identity, both
+  $-2\beta\dim j\,L^2+2\beta(\dim j-\operatorname{Re}\chi_j(c))$ (a single
+  vortex) and $-2\beta\dim j\,L^2+2\cdot2\beta(\dim j-\operatorname{Re}
+  \chi_j(a))$ (a pair) are gauge-invariant eigenvalues, and every other
+  gauge-invariant eigenvalue is at least the smaller of the two. For a faithful
+  $j$ and $\beta>0$ this minimum is positive and is exactly the gap. These
+  statements on the torus are not in the source.
+  For a representation $j$ that is not faithful, with kernel $K$, vortices
+  whose holonomy lies in $K$ cost nothing, and a configuration has an energy
+  above $-2\beta\dim j\,L^2$ exactly when some plaquette holonomy lies outside
+  $K$. If only one does, the image of the configuration in $G/K$ is a single
+  vortex, so $j$ takes on that holonomy the value it takes on a commutator of
+  $G$ (a commutator of $G/K$ lifts to one of $G$); otherwise at least two
+  plaquettes cost energy. Hence, for a unitary $j$, $\beta>0$ and $L\ge2$, with
+  $c$ maximizing $\operatorname{Re}\chi_j$ on the commutators outside $K$ and
+  $a$ maximizing it outside $K$, the gap on the gauge-invariant subspace is
+  exactly $\min\bigl(2\beta(\dim j-\operatorname{Re}\chi_j(c)),\,
+  2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))\bigr)$; when every
+  commutator lies in $K$ (for instance when the image of $j$ is abelian) it is
+  $2\cdot2\beta(\dim j-\operatorname{Re}\chi_j(a))$. When $j$ is trivial there
+  is no excitation and no gap. These statements are not in the source either.
+\item The dimension of the ground space is computed on the $L\times L$ square
+  torus, for every $L\ge1$: it is the number of commuting pairs in $G$ up
+  to simultaneous conjugation, $|G|^2$ for an abelian group (four for
+  $\mathbb{Z}_2$) and eight for $D_3$.
+\item On the closed orientable surface $\Sigma_n$ of genus $n$ the dimension is
+  computed for the minimal cellulation only: the $4n$-gon with its sides
+  identified in the pattern $a_1b_1a_1^{-1}b_1^{-1}\cdots a_nb_na_n^{-1}
+  b_n^{-1}$, with one vertex, $2n$ links and one plaquette. A configuration is a
+  $2n$-tuple of elements of $G$, it is flat when $\prod_i[a_i,b_i]=1$, and a
+  gauge transformation conjugates it. The dimension is the number of such
+  tuples up to simultaneous conjugation, which is
+  $|\operatorname{Hom}(\pi_1(\Sigma_n),G)/G|$ for the standard presentation
+  $\pi_1(\Sigma_n)=\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$:
+  one for the sphere, $|G|^{2n}$ for an abelian group ($4^n$ for
+  $\mathbb{Z}_2$, the toric code) and $116$ for $D_3$ in genus two (with $486$
+  homomorphisms). In genus one the one-vertex torus and the $L\times L$ square
+  torus give the same number.
+\item On every connected lattice with any family of closed paths as
+  plaquettes the dimension is $|\operatorname{Hom}(\pi_1,G)/G|$, where
+  $\pi_1$ is the combinatorial fundamental group of the two-dimensional
+  complex with the plaquettes as faces, presented from a rooted spanning tree
+  $T$: one generator for each link, and as relators the links of $T$ and the
+  boundary words of the plaquettes. The spanning tree is data: a root, a set of
+  tree links, and a path from the root to every vertex whose word lies in the
+  subgroup generated by the tree links and is compatible with every tree link.
+  The proof is the gauge fixing along $T$: the gauge transformation equal at
+  each vertex to the holonomy along its tree path makes a configuration trivial
+  on $T$, a flat configuration trivial on $T$ is a homomorphism from $\pi_1$,
+  and a gauge transformation conjugates the result by its value at the root.
+  The one-vertex surface (empty tree, $\pi_1$ the surface group) and the
+  $L\times L$ square torus (tree of the column $x=0$ and the rows) are
+  instances. On the square torus $\pi_1$ is isomorphic to
+  $\langle a,b\mid[a,b]\rangle$, the group of the one-vertex torus, by the
+  windings around the two cycles; and on every connected lattice the
+  subdivision of a plaquette $\alpha\beta$ by a diagonal link $d$ into
+  $\alpha d^{-1}$ and $d\beta$ gives an isomorphic $\pi_1$ (eliminating
+  $d=\beta^{-1}$), hence the same dimension. Likewise the subdivision of a link
+  $e$ from $x$ to $y$ by a new vertex $m$, into $e_1$ from $x$ to $m$ and $e_2$
+  from $m$ to $y$, with $e$ replaced by $e_1e_2$ in the plaquettes, gives an
+  isomorphic $\pi_1$ ($e_2$ joins the tree, $e_1\mapsto e$, $e\mapsto e_1e_2$),
+  hence the same dimension. A spanning tree exists on every lattice whose
+  vertices are all reachable from a root by a path, the breadth-first tree
+  built from the distance to the root, and a lattice has a spanning tree only
+  if it is connected in this sense; and $\pi_1$ does not depend on the tree:
+  for two trees $T$, $T'$ the map $e\mapsto c_x\,e\,c_y^{-1}$, with $c_v$ the
+  class of the path of $T$ to $v$ in the group of $T'$, is an isomorphism, since
+  the two maps in opposite directions compose to conjugations (the change of
+  base point). So the dimension is $|\operatorname{Hom}(\pi_1,G)/G|$ on every
+  connected lattice, from connectivity alone. The source states no degeneracy,
+  so none of this is a restriction of a source statement; Kitaev's description
+  by flat connections up to gauge is $|\operatorname{Hom}(\pi_1,G)/G|$.
+  Open: the identification of $\pi_1$ with the surface group
+  $\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$ for an
+  arbitrary cellulation of $\Sigma_n$, $n\ge2$, for instance a cellulation by
+  squares; it reduces to the invariance of $\pi_1$ under the elementary moves
+  (subdividing a face by a diagonal and subdividing a link, both formalized,
+  together with their inverses, which are the same isomorphisms read
+  backwards) and an explicit sequence of moves from the given cellulation to
+  the $4n$-gon, which is not formalized; no square cellulation of $\Sigma_n$
+  for $n\ge2$ is constructed.
+\item The comparison with the quantum double of the tensor-network library
+  TNLean (the blocked model of Schuch, Cirac and P\'erez-Garc\'ia,
+  arXiv:1001.3807v3, Eq.~(7.10), lines 2861--2923) is formalized on the
+  $w\times h$ torus with $w,h\ge3$, the range of TNLean's statement
+  (TNLean's notes \texttt{scp10\_quantum\_double\_local\_hamiltonian.tex} and
+  \texttt{rmp\_peps\_examples\_small\_torus.tex}). TNLean's model puts four
+  spins in $G$ on every site of the torus; read as links, with the native bonds
+  of the torus as vertices and the spin $x_{i+1}$ of a site going from its bond
+  in position $i$ of (up, right, down, left) to the next one, they form the
+  medial lattice of the torus, a square lattice turned through $45^\circ$,
+  whose plaquettes are the sites and the holes between four sites. On this
+  lattice TNLean's coherent bond color changes are exactly the gauge
+  transformations of the group-element realization, its bond averages are the
+  vertex terms $A_e=|G|^{-1}\sum_u U_e(u)$, and its site and hole projectors
+  are the flatness projectors $\Pi_{1,p}$; so its Hamiltonian is
+  $\sum_p(1-\Pi_{1,p})+\sum_e(1-A_e)$ and its kernel is the ground space of
+  item~1. TNLean's dimension, the number of commuting pairs up to simultaneous
+  conjugation, therefore agrees with that of item~4 on the square torus, and
+  TNLean's torus closures of its $G$-injective tensor span the ground space.
+  The restriction $w,h\ge3$ is TNLean's: it keeps the torus graph simple and
+  the four bonds of a site distinct. It is not a restriction of a source
+  statement, since the source states no degeneracy.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.GroupElement.mem\_quantumDoubleGroundSpace\_iff},
+\texttt{LGT.GroupElement.quantumDoubleGroundEquiv},
+\texttt{LGT.GroupElement.finrank\_quantumDoubleGroundSpace} and
+\texttt{LGT.GroupElement.quantumDoubleGroundSpace\_eq\_eigenspace} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDouble.lean});
+\texttt{Matrix.re\_trace\_le\_card\_of\_mem\_unitaryGroup},
+\texttt{Matrix.re\_trace\_eq\_card\_iff\_of\_mem\_unitaryGroup},
+\texttt{LGT.GroupElement.injective\_iff\_trace\_eq\_card},
+\texttt{LGT.GroupElement.magneticHamiltonian},
+\texttt{LGT.GroupElement.magneticEnergy\_eq\_iff\_isFlat},
+\texttt{LGT.GroupElement.le\_re\_of\_hasEigenvalue\_magneticHamiltonian},
+\texttt{LGT.GroupElement.physical\_inf\_eigenspace\_magneticHamiltonian\_ne\_bot},
+\texttt{LGT.GroupElement.quantumDoubleGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+and its variants \texttt{\_of\_re\_trace}, \texttt{\_of\_injective} and
+\texttt{\_regularRep} (in
+\texttt{LGTLean/Models/PureGauge/MagneticGroundSpace.lean});
+\texttt{LGT.GroupElement.wilsonLoop\_reverse} (in
+\texttt{LGTLean/Models/PureGauge/MagneticGroundSpace.lean});
+\texttt{LGT.GroupElement.vortexEnergy},
+\texttt{LGT.GroupElement.magneticEnergy\_eq\_add\_sum\_vortexEnergy},
+\texttt{LGT.GroupElement.hasEigenvalue\_magneticHamiltonian\_iff},
+\texttt{LGT.GroupElement.physical\_inf\_eigenspace\_magneticHamiltonian\_ne\_bot\_iff},
+\texttt{LGT.GroupElement.le\_re\_of\_physical\_inf\_eigenspace\_ne\_bot},
+\texttt{LGT.QuantumDouble.card\_excited\_ne\_one},
+\texttt{LGT.QuantumDouble.physical\_gap\_of\_comm},
+\texttt{LGT.QuantumDouble.magneticEnergy\_windingConfig} and
+\texttt{LGT.GroupElement.vortexEnergy\_pos} (in
+\texttt{LGTLean/Models/PureGauge/MagneticSpectrum.lean});
+\texttt{LGT.QuantumDouble.exists\_holonomy\_neg\_one\_eq\_conj\_commutator},
+\texttt{LGT.QuantumDouble.holonomy\_mem\_commutatorSet\_of\_single},
+\texttt{LGT.QuantumDouble.exists\_single\_iff\_mem\_commutatorSet},
+\texttt{LGT.QuantumDouble.add\_min\_le\_magneticEnergy},
+\texttt{LGT.QuantumDouble.physical\_gap},
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap},
+\texttt{LGT.QuantumDouble.exists\_map\_holonomy\_eq\_of\_single},
+\texttt{LGT.QuantumDouble.add\_min\_le\_magneticEnergy\_of\_map\_ne\_one},
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap\_of\_map\_ne\_one} and
+\texttt{LGT.QuantumDouble.isLeast\_physical\_gap\_of\_commutatorSet\_subset\_ker}
+(in \texttt{LGTLean/Models/PureGauge/TorusVortices.lean});
+\texttt{LGT.GroupElement.vortexEnergy\_pos\_of\_map\_ne\_one},
+\texttt{LGT.GroupElement.card\_mul\_le\_magneticEnergy\_add\_of\_map\_ne\_one} and
+\texttt{LGT.GroupElement.exists\_map\_ne\_one\_of\_physical\_inf\_eigenspace\_ne\_bot}
+(in \texttt{LGTLean/Models/PureGauge/MagneticSpectrum.lean});
+\texttt{LGT.surfacePolygon} and \texttt{LGT.holonomy\_surfacePlaquette} (in
+\texttt{LGTLean/Gauge/Lattices/SurfacePolygon.lean});
+\texttt{LGT.QuantumDouble.surfaceFlatOrbitEquiv},
+\texttt{LGT.QuantumDouble.surfaceRepClassEquivHomConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_eq\_card\_homConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_zero},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_one},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_of\_comm} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_surface\_units\_int} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDoubleSurface.lean});
+\texttt{LGT.D3.card\_hom\_surfaceGroup\_two} and
+\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace\_surface\_two} (in
+\texttt{LGTLean/Examples/SurfaceQuantumDouble.lean});
+\texttt{LGT.Lattice.FundamentalGroup},
+\texttt{LGT.Lattice.FundamentalGroup.homEquiv} and
+\texttt{LGT.Lattice.FundamentalGroup.diagonalEquiv} (in
+\texttt{LGTLean/Gauge/FundamentalGroup.lean});
+\texttt{LGT.Lattice.SpanningTree.ofReachable},
+\texttt{LGT.Lattice.nonempty\_spanningTree\_iff} and
+\texttt{LGT.Lattice.FundamentalGroup.treeEquiv} (in
+\texttt{LGTLean/Gauge/SpanningTree.lean});
+\texttt{LGT.Lattice.subdivideLink},
+\texttt{LGT.Lattice.subdividePlaquettes},
+\texttt{LGT.Lattice.SpanningTree.subdivideLink} and
+\texttt{LGT.Lattice.FundamentalGroup.subdivideEquiv} (in
+\texttt{LGTLean/Gauge/LinkSubdivision.lean});
+\texttt{LGT.QuantumDouble.flatOrbitEquivHomConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_eq\_card\_homConjClass},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_diagonalPlaquettes},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_subdividePlaquettes},
+\texttt{LGT.QuantumDouble.card\_homConjClass\_fundamentalGroup\_congr},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_eq\_card\_homConjClass\_ofReachable},
+\texttt{LGT.QuantumDouble.surfaceFundamentalGroupEquiv},
+\texttt{LGT.QuantumDouble.squareTorusHomConjClassEquiv},
+\texttt{LGT.QuantumDouble.squareTorusFundamentalGroupEquiv} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_squareTorus\_eq\_card\_homConjClass}
+(in \texttt{LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean});
+\texttt{LGT.QuantumDouble.flatOrbitEquiv},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_of\_comm} (in
+\texttt{LGTLean/Models/PureGauge/QuantumDoubleTorus.lean});
+\texttt{LGT.QuantumDouble.blockedTorus},
+\texttt{LGT.QuantumDouble.blockedPlaquette},
+\texttt{LGT.QuantumDouble.blockedStateEquiv},
+\texttt{LGT.QuantumDouble.blockedConfig\_gaugeAct},
+\texttt{LGT.QuantumDouble.isFlat\_blockedPlaquette\_iff},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeBondMatrix},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeBondAverage},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticeLocalProjector},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKLatticePlaquetteProjector},
+\texttt{LGT.QuantumDouble.conj\_quantumDoubleKHamiltonian},
+\texttt{LGT.QuantumDouble.map\_ker\_quantumDoubleKHamiltonian},
+\texttt{LGT.QuantumDouble.quantumDoubleGroundSpace\_blockedTorus\_eq\_span},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_blockedTorus},
+\texttt{LGT.QuantumDouble.commutingPairClassEquiv},
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_blockedTorus\_eq\_squareTorus}
+and \texttt{LGT.QuantumDouble.card\_flatOrbit\_blockedTorus} (in
+\texttt{LGTLean/Examples/PEPS/QuantumDoubleBlockedTorus.lean}, item~7);
+\texttt{LGT.D3.finrank\_quantumDoubleGroundSpace},
+\texttt{LGT.D3.quantumDoubleGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
+\texttt{LGTLean/Examples/D3QuantumDouble.lean});
+\texttt{LGT.Z2.toricCodeGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
+(in \texttt{LGTLean/Examples/Z2Square/QuantumDouble.lean}). The plaquettes of the
+square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
+\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of
+items~5 and~6: the gauge orbits on every connected cellulation are identified
+with $\operatorname{Hom}(\pi_1,G)/G$ (item~6); what remains is an isomorphism
+of $\pi_1$ of an arbitrary cellulation of $\Sigma_n$ with the surface group,
+by a sequence of elementary moves to the $4n$-gon; the invariance of $\pi_1$
+under each elementary move (subdividing a face by a diagonal, subdividing a
+link) is formalized.
+
+\end{document}

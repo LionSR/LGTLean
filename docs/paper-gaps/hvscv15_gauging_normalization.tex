@@ -1,0 +1,138 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Gauging Map of a Finite Group: Normalization, Connectedness and Scope}
+\author{}
+\date{2026-12-15}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, \emph{Gauging quantum
+states: from global to local symmetries in many-body systems},
+arXiv:1407.1025v2, file \texttt{gauge\_manualbib.tex}. A gauge group
+$\mathsf G$, ``finite or compact'', acts on the matter by
+$U_\Lambda(g)=\bigotimes_v U_v(g)$ (lines 100--101); every edge carries
+$\mathbb C[\mathsf G]$ with the basis $\{\ket g\}$ (line 101). The local
+projectors are $P_v=\int\mathrm dg_v\,U_v(g_v)\bigotimes_{e\in E_v^+}R_e(g_v)
+\bigotimes_{e'\in E_v^-}L_{e'}(g_v)$ and $P=\prod_vP_v$ (lines 105--109). The
+gauging map is $G\ket\psi=P\ket\psi\bigotimes_e\ket1_e$ (line 111), and the
+source asserts (line 116)
+\begin{equation}
+  G^\dagger G=\int\mathrm dg\,U_\Lambda(g),
+\end{equation}
+``the projector onto the trivial representation of the global symmetry
+group''. Line 118 uses $G^\dagger G\ket\psi=\ket\psi$ for symmetric $\psi$,
+and line 143 the same identity in the form of the ungauging (project every
+link onto $\ket1$).
+
+\section{Deviation}
+
+\paragraph{Normalization.} The source fixes neither the normalization of the
+measure nor that of the states $\ket g$. Take the normalized counting measure
+and an orthonormal basis $\{\ket g\}$, and write $J\psi=\psi\otimes\bigotimes_e
+\ket1_e$. Then $P$ is an orthogonal projection, $G=PJ$, and
+\begin{equation}
+  G^\dagger G\,\psi=J^\dagger PJ\,\psi
+  =\lvert\mathsf G\rvert^{-\lvert V\rvert}
+  \sum_{k\colon V\to\mathsf G}J^\dagger\Bigl(\bigotimes_vU_v(k_v)\psi\otimes
+  \bigotimes_e\ket{k_{v_{e-}}k_{v_{e+}}^{-1}}\Bigr)
+  =\lvert\mathsf G\rvert^{-\lvert V\rvert}
+  \sum_{\substack{k\colon V\to\mathsf G\\ k_{v_{e-}}=k_{v_{e+}}\ \forall e}}
+  \bigotimes_vU_v(k_v)\psi .
+\end{equation}
+On a connected graph the constraint forces $k$ to be constant, and
+\begin{equation}
+  G^\dagger G=\lvert\mathsf G\rvert^{1-\lvert V\rvert}
+  \int\mathrm dg\,U_\Lambda(g).
+\end{equation}
+The source's identity holds only up to this factor, which is $1$ only for a
+single vertex. With a delta-normalized basis, $\braket{g|h}=\lvert\mathsf
+G\rvert\delta_{gh}$, the factor becomes $\lvert\mathsf
+G\rvert^{\lvert E\rvert-\lvert V\rvert+1}$, which is $1$ only on trees.
+
+\paragraph{Connectedness.} On a graph with $c$ connected components the
+constraint allows every $k$ constant on components, and $G^\dagger G$ is
+$\lvert\mathsf G\rvert^{c-\lvert V\rvert}$ times the product of the averages of
+the symmetry over the components. For $c>1$ this is not proportional to the
+projection onto the invariants of the global symmetry: for $\mathsf
+G=\mathbb Z_2$ on two vertices and no edges, the product of two odd states is
+globally invariant but annihilated by $G$. The source's statement needs a
+connected graph.
+
+\paragraph{Gauged operators.} The same constant enters the operator gauging of
+lines 118--137. For a region $\Gamma$ the source defines
+$\mathscr P_\Gamma[O]=\int\prod_{v\in\Gamma}\mathrm dg_v\,\Theta_g O\Theta_g^\dagger$ and
+$\mathscr G_\Gamma[O]=\mathscr P_\Gamma[O\otimes\bigotimes_{e\in\Gamma}\ket1\bra1_e]$, and
+asserts $\mathscr G_\Gamma[O]\bigotimes_e\ket1_e=\bigotimes_e\ket1_e\otimes\int\mathrm
+dg\,U_\Gamma(g)OU_\Gamma(g)^\dagger$ (line 131), $GO\psi=\mathscr G_\Gamma[O]G\psi$ for
+symmetric $O$ (line 133), and $\operatorname{tr}_{(\mathrm g)}[\mathscr
+G_\Gamma[O]\bigotimes_{e\in\Gamma}\ket1\bra1_e]=O$ (lines 134--136). With the normalized
+counting measure and an orthonormal basis, applying $\Theta_g^\dagger$ to
+$\bigotimes_e\ket1_e$ and projecting the links of $\Gamma$ onto $\ket1$ keeps exactly the
+$g\colon\Gamma\to\mathsf G$ with $g_{v_{e+}}=g_{v_{e-}}$ on every link of $\Gamma$. On a
+region connected through its own links these are the constant $g$, and
+\begin{equation}
+  \mathscr G_\Gamma[O]\Bigl(\psi\otimes\bigotimes_e\ket1_e\Bigr)
+  =\lvert\mathsf G\rvert^{1-\lvert\Gamma\rvert}
+  \Bigl(\int\mathrm dg\,U_\Gamma(g)OU_\Gamma(g)^\dagger\psi\Bigr)\otimes\bigotimes_e\ket1_e .
+\end{equation}
+Hence $GO=\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}\mathscr G_\Gamma[O]G$ and
+$\operatorname{tr}_{(\mathrm g)}[\cdots]=\lvert\mathsf G\rvert^{1-\lvert\Gamma\rvert}O$ for
+symmetric $O$ supported in $\Gamma$: the source's identities hold up to the factor
+$\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}$, which is $1$ only for a single vertex. On a
+region with several components the surviving $g$ are constant on each component, and the
+average is over one group element for every component; for $O$ symmetric only under
+$U_\Gamma$ the intertwining then fails in general, so the region must be connected (the source does not
+say so). The identities $\mathscr P_\Gamma[1]=1$ and $[\mathscr P_\Gamma[O],P_v]=0$ (line 125)
+need no correction.
+
+\paragraph{Scope.} The source allows compact groups; $\ket1$ is then not a
+normalizable state of $L^2(\mathsf G)$ and the identities above are formal.
+The formalization treats finite groups whose order is invertible in the
+scalars, with the normalized counting measure.
+
+\section{Formal status}
+
+\texttt{LGT.GaugeSystem.gaussProjector} and
+\texttt{LGT.GaugeSystem.gaugeProjector}
+(\texttt{LGTLean/Rep/GaussProjector.lean}) are the projectors of lines
+105--109 for a finite group, on every lattice. In
+\texttt{LGTLean/Realization/GroupElementGauging.lean},
+\texttt{LGT.GroupElement.ungauge} is $J^\dagger$ written without an inner
+product (the coordinate of the link configuration $1$), and
+\texttt{LGT.GroupElement.ungauge\_gaugingMap} proves, for a connected lattice
+with at least one vertex,
+$J^\dagger G\psi=\lvert\mathsf G\rvert^{-\lvert V\rvert}\sum_gU_\Lambda(g)\psi$;
+\texttt{LGT.GroupElement.ungauge\_comp\_gaugingMap} states it as
+$\lvert\mathsf G\rvert^{1-\lvert V\rvert}$ times the average of the global
+symmetry. Its consequences, the kernel of $G$ and injectivity on symmetric
+states (\texttt{LGT.GroupElement.gaugingMap\_eq\_zero\_iff},
+\texttt{LGT.GroupElement.injOn\_gaugingMap}), do not depend on the
+normalization.
+
+\texttt{LGT.GaugeSystem.gaugeTwirl} (\texttt{LGTLean/Rep/GaugeTwirl.lean}) is
+$\mathscr P_\Gamma$ for a finite group on every gauge system, with
+$\mathscr P_\Gamma[1]=1$ and $[\mathscr P_\Gamma[O],P_v]=0$ as stated in the source.
+In \texttt{LGTLean/Realization/GroupElementTwirl.lean},
+\texttt{LGT.GroupElement.operatorGauging} is $\mathscr G_\Gamma$;
+\texttt{LGT.GroupElement.operatorGauging\_tmul\_vacuum} gives its action on
+$\psi\otimes\bigotimes_e\ket1_e$ on every region, and the theorems
+\texttt{operatorGauging\_tmul\_vacuum\_of\_connected},
+\texttt{gaugingMap\_apply\_eq\_operatorGauging} and
+\texttt{ungauge\_operatorGauging\_tmul\_vacuum} carry the factor
+$\lvert\mathsf G\rvert^{\lvert\Gamma\rvert-1}$ and the connectedness hypothesis. The partial
+trace is formalized as the compression $J^\dagger\mathscr G_\Gamma[O]J$, to which it is equal
+because $\mathscr G_\Gamma[O]$ acts as the identity on the links outside $\Gamma$ and
+$1\otimes\ket1\bra1=JJ^\dagger$. The adjoint $G^\dagger$ itself is not formalized: the library's
+tensor products of matter and link spaces carry no inner product.
+
+\end{document}

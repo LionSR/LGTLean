@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Strong-Coupling Gap of Compact QED: Scope}
+\author{}
+\date{2026-12-10}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1132. In the strong-coupling limit the Kogut--Susskind
+Hamiltonian is treated as $H_0 = H_E$ (lines 1078--1081). The no-charge
+vacuum carries no electric field, $\mathbf{L}^2|0\rangle = 0$ on every link
+(lines 1095--1104). Exciting a link with $U$ raises the energy by the Casimir,
+$L^2U|0\rangle = U|0\rangle$ for compact QED (lines 1116--1119), and a state
+with $N$ singly excited links has energy $\frac{Ng^2}{2}C_2(r)$
+(lines 1131--1132). The source disregards the matter (footnote at
+lines 1141--1142). The lightest gauge-invariant excitation without charges, the
+plaquette $W_p|\Omega\rangle$ of energy $4\cdot\frac{g^2}{2} = 2g^2$, is the
+strong-coupling glueball of Kogut and Susskind, Phys.~Rev.~D~11 (1975) 395;
+that paper is not available locally, and the statement is checked against
+the review only. The statements are made on the infinite lattice
+$\mathbb{Z}^d$.
+
+\section{Identification}
+
+The pure gauge theory of the source is formalized as the sector without
+charges of compact QED with integer flux and hard-core matter, without
+background charges: the states satisfying the Gauss law
+$G(v) = n(v)$ with $n(v) = 0$ at every vertex. On it the Gauss law reads
+$\operatorname{div} E = 0$. This is an identification, not a restriction.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The spectrum of $H_E$ on the sector without charges,
+  $\{\frac{g^2}{2}\sum_e l_e^2\}$ over the divergence-free integer fluxes
+  $l$, and the uniqueness of the vacuum as ground state for $g^2 \ne 0$ are
+  proved on every finite lattice.
+\item The gap $2g^2$ is proved on the $L\times L$ square torus for $L\ge4$.
+  For $L\le3$ a flux line winding around the torus has $L < 4$ links, and
+  the gap is $\frac{g^2}{2}L$. On the infinite lattice of the source the
+  bound $\sum_e l_e^2 \ge 4$ for a nonzero divergence-free flux of finite
+  support holds by the same argument (the links carrying flux form a
+  nonempty bridgeless set, which on the square lattice has at least four
+  links), but the infinite lattice is not formalized.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.StrongCouplingU1.exists\_eigenvector\_iff},
+\texttt{LGT.StrongCouplingU1.electric\_eq\_zero\_iff},
+\texttt{LGT.StrongCouplingU1.electric\_wilsonLoop\_vacuum},
+\texttt{LGT.StrongCouplingU1.strongCoupling\_plaquette},
+\texttt{LGT.StrongCouplingU1.strongCoupling\_gap} and
+\texttt{LGT.StrongCouplingU1.isLeast\_strongCoupling\_gap} (in
+\texttt{LGTLean/Examples/StrongCouplingU1Gap.lean}); the combinatorial
+bounds \texttt{LGT.Lattice.IsDivergenceFree.isBridgeless},
+\texttt{LGT.Lattice.IsDivergenceFree.exists\_closed\_path} (in
+\texttt{LGTLean/Gauge/DivergenceFree.lean}) and
+\texttt{LGT.four\_le\_sum\_sq\_of\_isDivergenceFree} (in
+\texttt{LGTLean/Gauge/Lattices/SquareTorusBridgeless.lean}). Elimination:
+the infinite lattice is outside the scope of the library (finite lattices);
+the restriction to $L\ge4$ is sharp.
+
+\end{document}

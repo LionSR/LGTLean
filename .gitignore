@@ -22,3 +22,6 @@
 # Editors and operating systems
 .DS_Store
 .vscode/
+
+# Paper sources are fetched locally and not redistributed (see Papers/NOTICE.md)
+/Papers/*/

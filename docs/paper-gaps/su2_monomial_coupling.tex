@@ -1,0 +1,239 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The $SU(2)$ Link in the Representation Basis: Normalization and Basis}
+\author{}
+\date{2026-12-11}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, Proposition~3 and lines 460--493;
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, \texttt{USum}, lines 2199--2251.
+In the representation basis $|J M M'\rangle$ of the link of $SU(2)$, with
+$M, M'$ orthonormal bases of the spin-$J$ representation, the link variable of
+the fundamental representation is
+\begin{equation}
+  U_{mm'}=\sum_{J,K}\sqrt{\frac{\dim J}{\dim K}}\sum_{M,M',N,N'}
+  \langle KN|JM\tfrac12 m\rangle\langle JM'\tfrac12 m'|KN'\rangle\,
+  |KNN'\rangle\langle JMM'|,
+\end{equation}
+the sum running over $K=J\pm\tfrac12$. It is the operator of multiplication by
+the matrix element $D^{1/2}_{mm'}(g)$ on functions on the group.
+
+\section{Deviation}
+
+The formalization (\texttt{LGT.SU2Irreps.coupling}) realizes spin $k/2$ on the
+homogeneous polynomials of degree $k$ in two variables, with the basis of
+monomials $x_0^{k-i}x_1^i$, and takes as intertwiners the maps
+$\Phi_m=\partial_m+(\varepsilon x)_m$ and
+$\Psi_m=x_m+\sum_j\varepsilon_{mj}\partial_j$, whose components of degrees
+$k\pm1$ are the Clebsch--Gordan maps. Two things differ from the source.
+\begin{enumerate}
+  \item The monomial basis is not orthonormal for the invariant inner product;
+  the orthonormal basis is $\binom{k}{i}^{1/2}x_0^{k-i}x_1^i$ up to a common
+  factor. The representation matrices are therefore similar, by a diagonal
+  matrix, to those of the source, not equal to them; the conjugates are the
+  Wigner matrices (Section~\ref{sec:wigner}).
+  \item The intertwiners between the blocks $k$ and $k\pm1$ are unique up to a
+  scalar, but the scalars of $\Phi_m$ and $\Psi_m$ are not those of the
+  Clebsch--Gordan coefficients times $\sqrt{\dim J/\dim K}$.
+\end{enumerate}
+Both differences leave the intertwining relations, and hence the gauge
+covariance of the link variable and the gauge invariance of every Hamiltonian
+built from it, unchanged; this is what the library proves. They change the
+identification of $U$ with multiplication by $D^{1/2}(g)$: in the monomial
+basis with these scalars, $U$ is that operator only after a diagonal change of
+basis on every block and a rescaling of every pair of blocks. Both are now
+explicit, and the identification is proved (Section~\ref{sec:cg}).
+
+\section{Formal status}
+
+Proved: the intertwining relations of $\Phi_m$, $\Psi_m$ and their
+$\varepsilon$-contractions for every group mapped into $SL(2,\mathbb C)$
+(\texttt{LGT.SU2Irreps.phiMap\_subst}, \texttt{psiMap\_subst}); the coupling
+over all spins; the reverse link variable is $\varepsilon U\varepsilon^{T}$
+(\texttt{coupling\_Urev}); the link variable is not zero
+(\texttt{coupling\_U\_single\_zero}); gauge invariance of the untruncated and
+truncated Hamiltonians (\texttt{LGT.SU2Lattice.Untruncated}).
+
+Proved after one rescaling, by $1/\sqrt{(k+1)(k+2)}$ on both left factors
+between the blocks $k$ and $k+1$ (\texttt{LGT.SU2Irreps.normCoupling}): the
+relations $\sum_{ab}\varepsilon_{ab}U_{am'}U_{bm''}=\varepsilon_{m'm''}$ and
+$\sum_{ab}\varepsilon_{ab}U_{m'a}U_{m''b}=\varepsilon_{m'm''}$
+(\texttt{sum\_eps\_U\_mul\_U}, \texttt{sum\_eps\_U\_mul\_U'}), and hence
+$UU'=U'U=1$ for $U'=\varepsilon U\varepsilon^{T}$
+(\texttt{normCoupling\_isInvertible}). Invertibility fixes only the products
+of the two weights of a pair of blocks.
+
+Proved for the Fischer inner product $\langle x^\alpha,x^\beta\rangle=\alpha!\,
+\delta_{\alpha\beta}$, in whose bases $x^\alpha/\sqrt{\alpha!}$ the blocks are
+written (\texttt{LGTLean/Realization/SU2Unitarity.lean}): $\partial_i$ is the adjoint of
+multiplication by $x_i$, so $\Phi_m^\sharp=\Psi_m$; the reverse link variable
+is the adjoint of the link variable,
+$\langle U'_{mm'}\Psi,\Phi\rangle=\langle\Psi,U_{m'm}\Phi\rangle$
+(\texttt{linkInnerHom\_Urev}), for the inner product
+$\sum_J\operatorname{tr}(\Psi_J^\dagger G_J^{-1}\Phi_J G_J)$ of the link space,
+which is positive definite (\texttt{blockInner\_self\_eq\_zero\_iff}). This
+fixes the ratios of the weights, hence the square roots. With invertibility
+it gives the unitarity relation
+$\sum_{m}U^\dagger_{m'm}U_{mm''}=\delta_{m'm''}$ of the untruncated link.
+
+Proved independently of both differences: the link variable and its reverse
+send the singlet block $k=0$ into the block $k=1$ only
+(\texttt{normCoupling\_}$\varphi$\texttt{\_zero\_zero}), so the electric energy of
+$U_{mm'}|0\rangle$ is that of spin $\tfrac12$, and the strong-coupling flux
+tube and excited loop of arXiv:1503.02312v2, lines 1086--1157, have the
+energies of the source (\texttt{LGTLean/Models/SU2Lattice/FluxTube.lean}).
+These statements use only which blocks are coupled, which neither the basis
+nor the scalars change.
+
+Proved: the Fischer inner product is invariant under substitution by a
+unitary matrix, the classical fact by which the bases $x^\alpha/\sqrt{\alpha!}$
+are the standard bases $|jm\rangle$ up to phases
+(\texttt{LGTLean/Realization/SU2FischerInvariance.lean}). Substitution by $A$
+is adjoint to substitution by $A^{T}$ (\texttt{fischer\_subst}, by induction
+on the degree with the Euler identity and the chain rule); hence
+$\rho_k(M)^\dagger G_k\rho_k(M)=G_k$ for unitary $M$, and the left and right
+translations of a group represented by unitary $2\times2$ matrices preserve
+the inner product of the link space (\texttt{linkInnerHom\_leftHom},
+\texttt{linkInnerHom\_rightHom}).
+
+\section{The identification with the Clebsch--Gordan coefficients}
+\label{sec:cg}
+
+Proved (\texttt{LGTLean/Realization/SU2ClebschGordan.lean}): the blocks of the
+normalized link, written in the bases $x^\alpha/\sqrt{\alpha!}$, are the
+Clebsch--Gordan coefficients of Racah's formula
+(\texttt{LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/}, Edmonds'
+conventions, Condon--Shortley phases), entry by entry and with no sign.
+
+\paragraph{Convention.} Spin $j=J/2$ is realized in degree $J$, and
+\[
+  |j\mu\rangle \;\longleftrightarrow\;
+  \frac{x_0^{\,j-\mu}x_1^{\,j+\mu}}{\sqrt{(j-\mu)!\,(j+\mu)!}},
+\]
+so the index $a$ of the monomial $x_0^{J-a}x_1^a$ is $j+\mu$, the index of the
+doubled-spin encoding of the coefficients. The label $m\in\{0,1\}$ of the
+fundamental representation is $\mu=m-\tfrac12$: $m=0$ is $-\tfrac12$
+(the variable $x_0$) and $m=1$ is $+\tfrac12$ (the variable $x_1$). A block
+$\Psi_J$ of the link space has the coefficients
+$\langle JMM'|\Psi\rangle=(S_J^{-1}\Psi_JS_J)_{MM'}$, $S_J=\operatorname{diag}
+\sqrt{(J-a)!\,a!}$ (\texttt{toOrthonormal}); the inner product of the link
+space is the Hilbert--Schmidt inner product of these coefficient matrices
+(\texttt{blockInner\_eq\_trace\_toOrthonormal}). Equivalently, the states
+$|Jab\rangle=\bigl(\sqrt{(J-a)!\,a!}/\sqrt{(J-b)!\,b!}\bigr)E_{ab}$, the
+rescaled monomial matrix units, whose coefficient matrices are the matrix
+units, form a basis of the link space (\texttt{linkBasis}),
+and the inner product of the link space is the one in which this basis is
+orthonormal (\texttt{linkInnerHom\_eq\_basisInner}).
+
+\paragraph{Statements.} Here $J,K$ are spins, realized in the degrees $2J$
+and $2K$, and $\dim J=2J+1$. For all $J,K$,
+\begin{align*}
+  \psi^{m'}_{JK}[M',N'] &= \sqrt{\dim J}\;\langle JM'\,\tfrac12 m'|KN'\rangle
+  &&(\texttt{toOrthonormal\_normCoupling\_}\psi),\\
+  \varphi^{m}_{JK}[N,M] &= \frac{1}{\sqrt{\dim K}}\;\langle JM\,\tfrac12 m|KN\rangle
+  &&(\texttt{toOrthonormal\_normCoupling\_}\varphi),
+\end{align*}
+the coefficients vanishing unless $K=J\pm\tfrac12$. Hence $U_{mm'}$ sends
+$|JMM'\rangle$ to
+$\sum_{K,N,N'}\sqrt{\dim J/\dim K}\,\langle JM\tfrac12m|KN\rangle
+\langle JM'\tfrac12m'|KN'\rangle\,|KNN'\rangle$, which is \texttt{USum}
+(\texttt{toOrthonormal\_normCoupling\_U\_single}). Without the weights, both
+factors are $\sqrt{\dim J}$ times the coefficients
+(\texttt{monoNorm\_div\_mul\_mat\_psiMap}, \texttt{monoNorm\_div\_mul\_mat\_phiMap}):
+$\Phi_m$ is the Fischer adjoint of $\Psi_m$, and the weight
+$1/\sqrt{(n+1)(n+2)}$ of the pair of degrees $n,n+1$ turns $\sqrt{\dim J}$
+into $1/\sqrt{\dim K}$ on the left factor (\texttt{weight\_mul\_sqrt}).
+
+\paragraph{Hand computation.} In degree $n=2j$, with $e_a$ the normalized
+monomial of index $a=j+\mu$, the maps $\Psi_0=x_0+\partial_1$ and
+$\Psi_1=x_1-\partial_0$ act by
+\[
+  x_0e_a=\sqrt{n+1-a}\,e_a,\quad x_1e_a=\sqrt{a+1}\,e_{a+1},\quad
+  \partial_1e_a=\sqrt a\,e_{a-1},\quad -\partial_0e_a=-\sqrt{n-a}\,e_a,
+\]
+and the four coefficients of $j\otimes\tfrac12$, in the same order, are
+$\sqrt{(n+1-a)/(n+1)}$, $\sqrt{(a+1)/(n+1)}$ (to $k=j+\tfrac12$) and
+$\sqrt{a/(n+1)}$, $-\sqrt{(n-a)/(n+1)}$ (to $k=j-\tfrac12$). For $J=0$ the
+link sends $|000\rangle$ to $\tfrac{1}{\sqrt2}|\tfrac12\mu\mu'\rangle$, with
+$\mu,\mu'$ the labels of $m,m'$, the factor being $\sqrt{\dim0/\dim\tfrac12}$;
+for $J=\tfrac12$, $K=0$, the right factors are
+$\sqrt2\,\langle\tfrac12\mu\,\tfrac12\mu'|00\rangle=\pm1$ on $\mu'=-\mu$.
+
+\paragraph{The other labelling.} With $|j\mu\rangle\leftrightarrow
+x_0^{j+\mu}x_1^{j-\mu}$ and $m=0$ for $+\tfrac12$, each factor acquires the
+sign $(-1)^{j+\frac12-k}$ of the symmetry $\mu\mapsto-\mu$ of the coefficients;
+the signs cancel in the product, and \texttt{USum} holds in either labelling.
+
+\section{The Wigner matrices}
+\label{sec:wigner}
+
+Proved (\texttt{LGTLean/Realization/SU2Wigner.lean}): the representation
+matrices in the bases $x^\alpha/\sqrt{\alpha!}$ are the Wigner matrices, and the
+Clebsch--Gordan coefficients of Racah's formula intertwine them.
+
+\paragraph{Definition.} For a $2\times2$ matrix $M$, the Wigner matrix
+$D^j(M)$, $j=J/2$, is the matrix of $p(x)\mapsto p(M^{T}x)$ on degree $J$ in the
+bases $e_a=x_0^{J-a}x_1^a/\sqrt{(J-a)!\,a!}$ of Section~\ref{sec:cg}:
+$D^j(M)=S_J\rho_J(M)S_J^{-1}$, $S_J=\operatorname{diag}\sqrt{(J-a)!\,a!}$
+(\texttt{wigner}). The coefficient matrix of a block transforming by
+$\rho_J(M)^{T}$ is transformed by $D^j(M)^{T}$
+(\texttt{toOrthonormal\_transpose\_rep}), so a block
+$\Psi_J\mapsto\rho_J(g^{-1})^{T}\Psi_J$ has the coefficients
+$\langle JMM'|\Psi\rangle\mapsto\sum_N D^J_{NM}(g^{-1})\langle JNM'|\Psi\rangle$,
+the left regular action on the matrix elements $D^J_{MM'}$.
+
+\paragraph{Statements.}
+\begin{itemize}
+  \item $D^j(MN)=D^j(M)D^j(N)$, $D^j(1)=1$ (\texttt{wigner\_mul},
+  \texttt{wigner\_one}); $D^j(M^{T})=D^j(M)^{T}$ (\texttt{wigner\_transpose});
+  $D^j(M)$ is unitary when $M$ is (\texttt{wigner\_mem\_unitaryGroup}), by the
+  invariance of the Fischer inner product.
+  \item $D^{1/2}(M)=M$, with no transpose and no conjugation, in the labelling
+  $0\leftrightarrow\mu=-\tfrac12$, $1\leftrightarrow\mu=+\tfrac12$
+  (\texttt{wigner\_spinHalf}); $D^0(M)=1$.
+  \item The lowering operator $J_-e_{a+1}=\sqrt{(a+1)(J-a)}\,e_a$, with the
+  positive matrix elements $\sqrt{(j+\mu)(j-\mu+1)}$ of the Condon--Shortley
+  convention, generates the upper unipotent matrices:
+  $D^j\bigl(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\bigr)=\exp(tJ_-)$
+  (\texttt{wigner\_upper\_eq\_sum}).
+  \item For every $M$ with $\det M=1$, in particular every $M\in SU(2)$,
+  \[
+    \sum_{m_1m_2}\langle j_1m_1\,j_2m_2|jm\rangle
+    D^{j_1}_{m_1m_1'}(M)D^{j_2}_{m_2m_2'}(M)
+    =\sum_{m'}D^j_{mm'}(M)\langle j_1m_1'\,j_2m_2'|jm'\rangle
+  \]
+  (\texttt{sum\_clebschGordan\_mul\_wigner\_mul\_wigner},
+  \texttt{intertwinesCG\_of\_det\_eq\_one}); for $j_2=\tfrac12$, where
+  $D^{1/2}(M)=M$, this is \texttt{sum\_clebschGordan\_one\_mul\_wigner\_mul}.
+\end{itemize}
+
+\paragraph{Proof.} The intertwining property is closed under products, and by
+the Bruhat decomposition every matrix of determinant one is a product of upper
+unipotent matrices, matrices $\operatorname{diag}(\alpha,\alpha^{-1})$ and the
+Weyl element $w=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$. For
+the diagonal matrices the property is the selection rule $m=m_1+m_2$; for $w$
+it is the symmetry $\mu\mapsto-\mu$ of the coefficients [Edmonds, (3.5.17)];
+for the unipotent matrices it is the raising recursion [Edmonds, (3.5.10)],
+which says that the coupling map intertwines the lowering operators of
+$V_{j_1}\otimes V_{j_2}$ and $V_j$, exponentiated as nilpotent operators.
+
+\paragraph{Not formalized.} Proposition~3 of arXiv:1409.3085v2 identifies
+$U_{mm'}$ with the operator of multiplication by $D^{1/2}_{mm'}(g)$ on functions
+on the group. The algebraic content is now proved: the blocks of $U$ are the
+Clebsch--Gordan coefficients (Section~\ref{sec:cg}), which intertwine the Wigner
+matrices, and $D^{1/2}(g)=g$. The identification of the link space with
+$L^2(SU(2))$ through the matrix elements $\sqrt{\dim J}\,D^J_{MM'}$ needs the
+Peter--Weyl theorem and is outside the scope of the library.
+
+\end{document}

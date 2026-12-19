@@ -1,0 +1,426 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauge-Invariant Operators of Lattice Gauge Theory: Scope}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 807--812: ``the only two possibilities of contracting gauge invariant
+operators are traces of products of group elements along closed loops, or
+along open loops, bounded by two fermionic operators on the edges''. The
+statement closes the discussion of the Abelian Gauss law in the flux basis,
+$G_{\mathbf n} = \operatorname{div}_{\mathbf n} L - Q_{\mathbf n}$
+(lines 749--760), and of the gauge-invariant interactions of staggered
+fermions (lines 762--806); it is said to apply ``as well to other lattice
+gauge theories''. It is asserted, not proved, and the class of operators is
+not specified.
+
+For nonabelian groups the source says, of the self-interaction of the gauge
+field, that ``gauge invariance forces us to consider only group traces of
+products of group elements along close paths'', ``with the group elements
+usually in the fundamental representation'' (lines 661--670).
+
+\section{What is proved}
+
+Call the flux transfers of an operator $T$ the differences $l' - l$ of the
+fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
+\mathrm{occ}, l\rangle$ in the product basis.
+
+\begin{enumerate}
+\item Every integer flux on a finite lattice is a conformal sum of flows of
+  closed paths and of open paths running from vertices of positive divergence
+  to vertices of negative divergence; a divergence-free flux is a sum of
+  flows of closed paths (the flow decomposition of network flows).
+\item For any additive commutative group $X$ (in particular $X = \mathbb Z_N$),
+  a divergence-free flux $u : E \to X$ on a finite lattice, connected or not,
+  is a sum $\sum_c x_c\,\mathrm{flow}_c$ of flows of closed paths weighted by
+  elements $x_c \in X$, each path using only links carrying $u$. The proof
+  needs no spanning forest: the links carrying a divergence-free flux form a
+  bridgeless set (the net flux through a cut vanishes in every abelian group),
+  so a link carrying flux closes, through the other such links, a closed path
+  of flow one on it, and subtracting $u_e$ times that flow removes the link.
+\item Pure $U(1)$ theory in the flux basis $(E \to \mathbb Z) \to_0 \Bbbk$,
+  over a field of characteristic zero: an operator with finitely many flux
+  transfers commutes with the Gauss law at every vertex if and only if it is
+  a linear combination of products of Wilson loops of closed paths after
+  operators diagonal in the flux basis (functions of the electric fluxes).
+\item Pure theory with any abelian flux group $X$, over a domain, with the
+  Gauss law $l \mapsto \varphi(\operatorname{div}_v l)$ for an injective
+  $\varphi : X \to \Bbbk$: the same statement, the Wilson loops raising the
+  fluxes by $a \in X$ times the flow of a closed path. For $\mathbb Z_N$ with
+  the clock Gauss law $l \mapsto \omega^{\operatorname{div}_v l}$ of a
+  primitive $N$-th root of unity $\omega$, which is the Gauss law
+  $G_{\mathbf n} = \prod_{l_+} P^\dagger_{l_+} \prod_{l_-} P_{l_-}$ of
+  lines 869--876 (with $\omega = e^{-i\delta}$), these are the powers of the
+  Wilson loops of closed paths. Static charges shift the eigenvalues of the
+  Gauss law and do not change the operators commuting with it.
+\item $U(1)$ theory with hard-core bosonic matter: an operator with finitely
+  many flux transfers commutes with the Gauss law $G(v) - n(v)$ at every
+  vertex if and only if it is a linear combination of products of Wilson
+  loops and of strings $\psi^\dagger_x U(p) \psi_y$ along open paths, after
+  operators diagonal in the product basis (functions of the occupations and
+  the fluxes).
+\item $U(1)$ theory with fermionic matter, the global fermions
+  $\psi_x = (\prod_{w < x} (-1)^{n_w}) \psi^{\mathrm{loc}}_x$ of the
+  Jordan--Wigner strings for an ordering of the vertices: the same statement
+  with the fermionic strings $\psi^\dagger_x U(p) \psi_y$. The parity strings
+  are diagonal in the product basis with eigenvalues $\pm 1$, and a fermionic
+  string is the hard-core string between the parity strings of its ends, so
+  the spanning argument goes through with signs.
+\item $\mathbb Z_N$ theory with hard-core bosonic matter, gauge invariance
+  being commutation with every gauge transformation
+  $k : V \to G$, which multiplies a product basis state by
+  $\prod_v \chi_{d_v}(k_v)$ for the Gauss defect
+  $d_v = q_v - \operatorname{div}_v l \in \mathbb Z_N$ and a pairing
+  $\chi$ of $\mathbb Z_N$ with $G$. Over a domain and for an injective
+  pairing (for instance a character taking a primitive $N$-th root of
+  unity): an operator with finitely many flux transfers commutes with every
+  gauge transformation if and only if it is a linear combination of products
+  of Wilson loops, strings $\psi^\dagger_x U(p) \psi_y$, and
+  \emph{junctions} after operators diagonal in the product basis. A
+  junction is $N$ strings $p_1, \dots, p_N$ from distinct vertices
+  $x_1, \dots, x_N$ to a common vertex $j$, each started by a creation
+  operator, $\prod_i \psi^\dagger_{x_i} U(p_i)$, or the analogous product of
+  $N$ strings from $j$ each ended by an annihilation operator. The proof
+  realizes every flux transfer whose divergence is the change of the
+  occupations modulo $N$: on a connected component the changes sum to zero
+  modulo $N$, so either a vertex gaining a particle and one losing a particle
+  are joined by a string, or at least $N$ vertices change in the same
+  direction and $N$ of them are removed by a junction; a transfer with no
+  change of the occupations is a cycle, a product of Wilson loops by item 2.
+\item \emph{Counterexample to loops and strings for $\mathbb Z_N$ with
+  matter.} Products of Wilson loops and strings
+  $\psi^\dagger_x U(p) \psi_y$ after diagonal operators conserve the total
+  particle number, for any flux group. No creation junction does, over a ring
+  of characteristic zero; in particular, for $\mathbb Z_2$ and a path $p$
+  between distinct vertices $x$ and $y$, the pair string
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ commutes with every gauge
+  transformation and is not a linear combination of products of Wilson loops
+  and strings $\psi^\dagger U \psi$ after diagonal operators.
+\item $\mathbb Z_N$ theory with fermionic matter, the global fermions of the
+  Jordan--Wigner strings for an ordering of the vertices: the statement of
+  item 7 with the fermionic strings $\psi^\dagger_x U(p) \psi_y$ and the
+  fermionic junctions $\prod_i \psi^\dagger_{x_i} U(p_i)$ and
+  $\prod_i U(p_i) \psi_{x_i}$. Every fermionic generator acts on a product
+  basis state as the corresponding hard-core generator times a sign
+  $\sigma$ with $\sigma^2 = 1$, the product of the eigenvalues of the parity
+  strings it carries, and the realization of item 7 is proved for generators
+  with such signs. The counterexample of item 8 holds for fermions as well:
+  for $\mathbb Z_2$ the fermionic pair string
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ commutes with every gauge
+  transformation and is not a linear combination of products of Wilson loops
+  and fermionic strings $\psi^\dagger U \psi$ after diagonal operators.
+\item \emph{Pure theory of a finite group in the group-element basis.} For
+  any finite group $G$ (abelian or not) and any finite lattice, write an
+  operator as $O = \sum_{q, q'} c(q, q')\, |q\rangle\langle q'|$ over the
+  configurations $q : E \to G$. It commutes with the gauge transformation
+  $k : V \to G$ if and only if $c(k \cdot q, k \cdot q') = c(q, q')$, with
+  $(k \cdot q)_e = k_{s(e)}\, q_e\, k_{t(e)}^{-1}$; a diagonal operator, a
+  function $f$ of the configuration, is gauge invariant if and only if $f$ is
+  constant on gauge orbits. When $|G|$ is invertible, the gauge-invariant
+  operators are the linear combinations of the twirls
+  $\mathcal P[|q\rangle\langle q'|] = |G|^{-|V|} \sum_k \Theta_k
+  |q\rangle\langle q'| \Theta_k^{-1}$ of the product operators. Over a
+  nontrivial ring their dimension is the number of orbits of $G^V$ on pairs of
+  configurations, and this number times $|G|^{|V|}$ is
+  $\sum_k |\mathrm{Fix}(k)|^2$ (Burnside's lemma).
+\item \emph{Counterexample to loops of one representation for a nonabelian
+  group.} In the same setting, the Wilson loop of a closed path $p$ in a
+  representation $D$ multiplies $|q\rangle$ by
+  $\operatorname{tr} D(\mathrm{hol}_p
+  q)$. If an automorphism $\alpha$ of $G$ preserves the character of $D$, then
+  every element of the algebra generated by the Wilson loops of $D$ (linear
+  combinations of products of loops) has equal coefficients at $(q, q')$ and
+  at $(\alpha \circ q, \alpha \circ q')$. The diagonal operator of a class
+  function $c$ of the holonomy of a closed path, $c(\mathrm{hol}_p q)$, is
+  gauge invariant; taking $c$ the indicator of the conjugacy class of a
+  holonomy $h = \mathrm{hol}_p g_0$ with $\alpha(h)$ not conjugate to $h$,
+  it is not in that algebra. For the dihedral group $D_4$ of order $8$, its
+  faithful two-dimensional representation ($r \mapsto$ rotation by $\pi/2$,
+  $s \mapsto \operatorname{diag}(1, -1)$, character $2, -2, 0$ at $1$, $r^2$
+  and the other elements), and the automorphism $r^i \mapsto r^i$,
+  $s r^i \mapsto s r^{i+1}$, which preserves the character and exchanges the
+  two classes of reflections $\{s, s r^2\}$ and $\{s r, s r^3\}$: on every
+  finite lattice with a closed path whose holonomy can be $s$, for instance a
+  single vertex with one link from it to itself, the projection onto the
+  configurations whose holonomy around the path is $s$ or $s r^2$ is gauge
+  invariant and not a linear combination of products of Wilson loops of the
+  two-dimensional representation.
+\item \emph{Finite group with matter in the group-element basis.} For any
+  finite group $G$, any finite lattice and finite-dimensional matter at the
+  vertices with gauge actions $u_v$ on bases indexed by $X_v$, write an
+  operator as $O = \sum c(q, q')\, |q\rangle\langle q'|$ over the
+  configurations $q = (g, m)$ of group elements on the links and matter
+  basis states at the vertices. The gauge transformation $\Theta_k$ has the
+  entry $\prod_v \langle m_v | u_v(k_v) | m'_v\rangle$ at $(q, q')$ when
+  $g = k \cdot g'$ and $0$ otherwise. When $|G|$ is invertible the
+  gauge-invariant operators are the linear combinations of the twirls of the
+  product operators $|q\rangle\langle q'| = \bigotimes_e |g_e\rangle\langle
+  g'_e| \otimes \bigotimes_v |m_v\rangle\langle m'_v|$; this is the case of
+  the matrix units of the statement, valid for any gauge system and any
+  spanning family of operators, that an operator is gauge invariant if and
+  only if it lies in the span of the twirls of the family. Over a field in
+  which $|G|$ is invertible the dimension of the space of gauge-invariant
+  operators times $|G|^{|V|}$ is $\sum_k |\mathrm{Fix}(k)|^2 \prod_v
+  \chi_v(k_v) \chi_v(k_v^{-1})$, $\chi_v$ the character of $u_v$. When the
+  charges permute the basis states ($u_v(h)|x\rangle = |h x\rangle$ for an
+  action of $G$ on $X_v$, as for Higgs matter and for no matter), $\Theta_k$
+  is the permutation matrix of $q \mapsto k \cdot q = (k \cdot g, (k_v
+  m_v)_v)$: an operator is gauge invariant if and only if $c(k \cdot q, k
+  \cdot q') = c(q, q')$, the twirl of $|q\rangle\langle q'|$ is
+  $|G|^{-|V|} \sum_k |k \cdot q\rangle\langle k \cdot q'|$, and over a
+  nontrivial ring the dimension is the number of orbits on pairs of
+  configurations, which times $|G|^{|V|}$ is $\sum_k (|\mathrm{Fix}(k)|
+  \prod_v |\mathrm{Fix}_v(k_v)|)^2$. The pure theory of item 10 is the case
+  of one matter state at every vertex. With Higgs matter ($X_v = G$, left
+  translations), the diagonal operator $c(m_x^{-1}\, \mathrm{hol}_p(g)\,
+  m_y)$ of a path $p$ from $x$ to $y$ is gauge invariant for every function
+  $c$ on $G$: the string bounded by matter of the source, written in the
+  group-element basis.
+\item \emph{Counterexample to loops of all representations.} In the setting
+  of item 10, the Wilson loops of every representation $D$, over any
+  commutative ring, lie in the algebra generated by the diagonal operators
+  $c(\mathrm{hol}_p q)$ of the class functions $c$ of the holonomies of
+  closed paths; over $\mathbb C$ this is the algebra generated by the Wilson
+  loops of all irreducible representations. If an automorphism $\alpha$ of $G$
+  maps every element into its own conjugacy class, every class function is
+  $\alpha$-invariant, and so is every element of that algebra, in the sense of
+  item 11. Given closed paths $p_1, \dots, p_b$ at one vertex and a
+  configuration $g_0$ whose holonomies $h_i$ are not simultaneously conjugate
+  to the $\alpha(h_i)$ (for instance, $\alpha$ not inner and the $h_i$
+  generating $G$), the indicator of the configurations whose holonomies around
+  the $p_i$ are simultaneously conjugate to the $h_i$ is gauge invariant and
+  not in that algebra. For the holomorph of $\mathbb Z_8$, of order $32$, the
+  affine maps $b \mapsto a + u b$ written as triples $(a, s, t)$ for the unit
+  $u = (-1)^s 5^t$, the automorphism $(a, s, t) \mapsto (a + 4t, s, t)$ is
+  class-preserving and not inner: no element conjugates both $z = (0, 0, 1)$
+  and $y = (0, 1, 0)$ to their images $(4, 0, 1)$ and $y$. On the lattice of
+  one vertex with two links from it to itself, the indicator of the
+  configurations whose two holonomies are simultaneously conjugate to
+  $(z, y)$ is gauge invariant and not a linear combination of products of
+  Wilson loops, in any family of representations, over any nontrivial
+  commutative ring. Groups with a class-preserving outer automorphism have
+  order at least $32$ (Wall, 1947).
+\item \emph{Any group in the representation basis, $SU(2)$ with all spins.}
+  For any group $G$ and any family of matrix representations $D_J$, with
+  the link space $\bigoplus_J V_J \otimes V_J^*$ in the representation basis
+  on finitely supported wave functions and no matter, a linear operator $O$
+  has a block $M_{jj'} = (\langle j, a | O | j', a' \rangle)$ for every pair
+  of labellings $j, j' : E \to \iota$ of the links. For every linear
+  operator, $O$ commutes with every gauge transformation $k$ if and only if
+  $S_j(k) M_{jj'} = M_{jj'} S_{j'}(k)$ for all $j, j'$, with $S_j(k) =
+  \bigotimes_e D^\vee_{j_e}(k_{s(e)}) \otimes D_{j_e}(k_{t(e)})$ the action on
+  the sector of $j$; equivalently every block, its indices regrouped by
+  vertices, is invariant under $\bigotimes_v \mathrm{vertexRep}_v(j) \otimes
+  \mathrm{vertexRep}_v(j')^\vee$, with $\mathrm{vertexRep}_v(j) =
+  \bigotimes_{e\ \mathrm{out}} D^\vee_{j_e} \otimes \bigotimes_{e\ \mathrm{in}}
+  D_{j_e}$. The intertwining blocks are spanned by the block spin networks
+  $\prod_v T_v$ of intertwiners $T_v$ from $\mathrm{vertexRep}_v(j')$ to
+  $\mathrm{vertexRep}_v(j)$, and have dimension $\prod_v \dim
+  \mathrm{Inv}_v(j, j')$. The operators with finitely many nonzero blocks
+  that commute with every gauge transformation are the finite linear
+  combinations of the operator spin networks $\sum_{a, a'} (\prod_v T_v)\,
+  |j, a\rangle\langle j', a'|$; for an arbitrary linear operator, the operator
+  of each block is such a combination for its pair of labellings. No
+  averaging over the group is used: the block is read as a state of the
+  lattice with a ket copy of every link and a reversed bra copy, whose
+  sector invariants are those of a product group acting factorwise. The
+  statements are instantiated for $SU(2)$ (any group mapped into
+  $SL(2, \mathbb C)$) with all spins, untruncated.
+\end{enumerate}
+
+In the flux basis the diagonal operators are the electric and mass terms
+and their functions; the source counts them as gauge invariant without
+listing them among the ``contractions of group elements''. Their presence is not a deviation.
+
+\paragraph{What is true for nonabelian groups.} The gauge-invariant
+operators diagonal in the group-element basis are the functions of the
+configuration constant on gauge orbits; on a connected lattice these are the
+functions of the holonomies $h_1, \dots, h_b$ of a basis of the loops at a
+vertex, up to simultaneous conjugation. Traces of Wilson loops in one
+representation $D$ determine at most the values $\operatorname{tr}
+D(w(h_1, \dots, h_b))$ on words $w$, and fail to separate orbits whenever an
+automorphism preserving $\operatorname{tr} D$ but not the orbit exists
+(item 11). Wilson loops in all irreducible representations determine the
+conjugacy class of every word $w(h_1, \dots, h_b)$; with one independent
+loop ($b = 1$) they span the gauge-invariant functions over $\mathbb C$,
+since the characters span the class functions. For $b \ge 2$ they still
+fail for groups with a class-preserving outer automorphism $\beta$ (these
+exist): if $h_1, \dots, h_b$ generate $G$, the tuples $(h_i)$ and $(\beta(h_i))$ have
+conjugate words $w$ but are not simultaneously conjugate (item 13). The spanning
+family valid for every finite group is that of item 10: the twirls of the
+product operators, equivalently the indicators of gauge orbits, whose
+expansion in matrix elements of irreducible representations is the
+spin-network basis. The spin-network form of this spanning family is
+formalized for finite groups in the group-element basis and, by item 14,
+for any group in the representation basis.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Gauge group.} Abelian groups in the flux basis: $U(1)$ with
+  integer fluxes and any abelian flux group, $\mathbb Z_N$ included, for the
+  pure theory; $U(1)$ and $\mathbb Z_N$ for the theory with matter. Finite
+  groups, abelian or not, in the group-element basis for the pure theory
+  (items 10, 11 and 13) and with finite-dimensional matter (item 12); any
+  group, compact nonabelian groups such as $SU(2)$ included, in the
+  representation basis for the pure theory (item 14), where the spanning
+  family is that of operator spin networks, not of Wilson loops; compact
+  groups with matter are not addressed.
+\item \emph{Nonabelian groups: a false-source reading.} Read with the group
+  elements in one representation, as the source suggests (lines 661--670),
+  the statement that gauge invariance allows only traces of products of
+  group elements along closed paths fails for the pure theory of the finite
+  group $D_4$ in its faithful two-dimensional representation (item 11),
+  already for the operators diagonal in the group-element basis. The faithful
+  replacement is the twirl characterization of item 10. Read with the group
+  elements in all representations, it fails as well, for every finite group
+  with a class-preserving outer automorphism and in particular for the
+  holomorph of $\mathbb Z_8$, of order $32$, on the lattice of one vertex with
+  two loops (item 13). The failure is shown
+  for a finite group; for $SU(N)$ in the fundamental representation the
+  question is not addressed here.
+\item \emph{$\mathbb Z_N$ with dynamical matter: an extension.} The source
+  treats $\mathbb Z_N$ with static charges only (lines 815--887, Gauss law of
+  lines 869--876), refers to other work for dynamical matter, and says
+  nothing there about the gauge-invariant operators; for static charges the
+  statement is proved (item 4). The characterization of item 7 is therefore
+  an extension, not the formalization of a source statement, and no
+  false-source claim is recorded. It shows how the remark that the
+  considerations apply ``as well to other lattice gauge theories''
+  (lines 811--812) must be read for $\mathbb Z_N$ with dynamical matter: the
+  total charge is conserved only modulo $N$, and the junctions of $N$ strings
+  join the loops and strings (item 8). For $N = 2$ the junction
+  $\psi^\dagger_x U(p) \psi^\dagger_y$ is still ``bounded by two
+  fermionic operators''; for $N \ge 3$ it is the analogue of a baryon. The
+  characterization is proved for hard-core bosonic matter and for fermionic
+  matter with the Jordan--Wigner signs (item 9).
+\item \emph{Class of operators.} Operators with finitely many flux transfers.
+  This includes every term of the Kogut--Susskind Hamiltonian, every
+  polynomial in them, and every operator on a truncated (finite-dimensional)
+  link space, but not every linear map of the finitely supported wave
+  functions. For a nonabelian group in the representation basis (item 14)
+  there are no flux transfers, and the spanning statement is proved for the
+  operators with finitely many nonzero blocks between labelling sectors, the
+  finite combinations of the operators $|j, a\rangle\langle j', a'|$. This
+  class contains every operator on a truncated link space but not the
+  Kogut--Susskind Hamiltonian, whose electric and magnetic terms have
+  nonzero blocks for infinitely many pairs of labellings; for such
+  operators the block characterization holds, and the operator is a
+  combination of operator spin networks block by block, a formal infinite
+  sum. The source does not specify the class.
+\item \emph{Gauss law as generator.} Invariance is commutation with the
+  Gauss-law operators: for $U(1)$ the generators of the gauge
+  transformations, as in the source (lines 749--760); for $\mathbb Z_N$ the
+  clock operators $G_{\mathbf n}$ of lines 869--876, which are the gauge
+  transformations by a generator. The group form is stated for
+  $\mathbb Z_N$ with matter (items 7 and 9): commutation with every gauge
+  transformation, for an injective pairing.
+\item \emph{Lattice.} Finite lattices; the source works on $\mathbb Z^d$.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.Lattice.exists\_eq\_sum\_flow},
+\texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_flow} and
+\texttt{LGT.Lattice.flow\_induction} (in
+\texttt{LGTLean/Gauge/FlowDecomposition.lean});
+\texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_zsmul\_flow} (in
+\texttt{LGTLean/Gauge/CycleDecomposition.lean});
+\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span},
+\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span\_fluxLoopDiagSet}
+and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
+(in \texttt{LGTLean/Realization/AbelianFluxInvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span} (in
+\texttt{LGTLean/Models/FluxMatter/InvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gaussOp\_iff\_mem\_span\_fermion} (in
+\texttt{LGTLean/Models/FluxMatter/FermionicInvariantOperators.lean});
+\texttt{LGT.FluxMatter.gauge\_tensorBasis},
+\texttt{LGT.FluxMatter.commute\_gauge\_of\_mem\_span} and
+\texttt{LGT.FluxMatter.gaussDefect\_eq\_of\_commute\_gauge} (in
+\texttt{LGTLean/Models/FluxMatter/GaugeAction.lean});
+\texttt{LGT.FluxMatter.commute\_gauge\_iff\_mem\_span\_zmodInvariantSet},
+\texttt{LGT.FluxMatter.creationJunction\_notMem\_span} and
+\texttt{LGT.FluxMatter.pairCreation\_commute\_gauge\_and\_notMem\_span} (in
+\texttt{LGTLean/Models/FluxMatter/ZNInvariantOperators.lean});
+\texttt{LGT.FluxMatter.commute\_gauge\_iff\_mem\_span\_fermionZModInvariantSet},
+\texttt{LGT.FluxMatter.fermionCreationJunction\_notMem\_span} and
+\texttt{LGT.FluxMatter.fermionPairCreation\_commute\_gauge\_and\_notMem\_span}
+(in \texttt{LGTLean/Models/FluxMatter/ZNFermionicInvariantOperators.lean}).
+\texttt{LGT.GroupElement.commute\_gauge\_iff},
+\texttt{LGT.GroupElement.commute\_gauge\_diagonal\_iff},
+\texttt{LGT.GroupElement.commute\_gauge\_iff\_mem\_span},
+\texttt{LGT.GroupElement.finrank\_centralizer\_gauge} and
+\texttt{LGT.GroupElement.finrank\_centralizer\_gauge\_mul} (in
+\texttt{LGTLean/Realization/GroupElementInvariantOperators.lean});
+\texttt{LGT.GroupElement.pureMatrixSystem\_wilsonLoop},
+\texttt{LGT.GroupElement.apply\_linkAutConfig\_of\_mem\_adjoin} and
+\texttt{LGT.GroupElement.exists\_commute\_gauge\_diagonal\_notMem\_adjoin} (in
+\texttt{LGTLean/Realization/GroupElementLoopAutomorphism.lean});
+\texttt{LGT.D4.exists\_commute\_gauge\_diagonal\_notMem\_adjoin} and
+\texttt{LGT.D4.loop\_commute\_gauge\_diagonal\_notMem\_adjoin} (in
+\texttt{LGTLean/Examples/D4WilsonLoops.lean}).
+Item 13: \texttt{LGT.GroupElement.apply\_linkAutConfig\_of\_mem\_adjoin\_diagonal}
+(in \texttt{LGTLean/Realization/GroupElementLoopAutomorphism.lean});
+\texttt{LGT.GroupElement.holonomyClassAlgebra},
+\texttt{LGT.GroupElement.wilsonLoop\_mem\_holonomyClassAlgebra},
+\texttt{LGT.GroupElement.adjoin\_wilsonLoop\_le\_holonomyClassAlgebra},
+\texttt{LGT.GroupElement.apply\_linkAutConfig\_of\_mem\_holonomyClassAlgebra},
+\texttt{LGT.GroupElement.exists\_commute\_gauge\_diagonal\_notMem\_holonomyClassAlgebra},
+\texttt{LGT.GroupElement.exists\_commute\_gauge\_diagonal\_notMem\_holonomyClassAlgebra\_of\_closure}
+and
+\texttt{LGT.GroupElement.exists\_commute\_gauge\_diagonal\_notMem\_adjoin\_wilsonLoop}
+(in \texttt{LGTLean/Realization/GroupElementClassPreserving.lean});
+\texttt{LGT.Hol8.isConj\_classAut}, \texttt{LGT.Hol8.classAut\_ne\_conj},
+\texttt{LGT.Hol8.twoLoop\_commute\_gauge\_diagonal\_notMem\_holonomyClassAlgebra}
+and \texttt{LGT.Hol8.twoLoop\_commute\_gauge\_diagonal\_notMem\_adjoin} (in
+\texttt{LGTLean/Examples/ClassPreservingWilsonLoops.lean}).
+Item 12: \texttt{LGT.GaugeSystem.commute\_gauge\_iff\_mem\_span\_gaugeTwirl}
+(in \texttt{LGTLean/Rep/GaugeTwirl.lean});
+\texttt{Matrix.finrank\_centralizer\_mul\_card},
+\texttt{Matrix.finrank\_centralizer\_toPerm} and
+\texttt{Matrix.finrank\_centralizer\_toPerm\_mul} (in
+\texttt{LGTLean/Net/MatrixCommutant.lean});
+\texttt{LGT.GroupElement.matrixSystem\_gauge\_apply},
+\texttt{LGT.GroupElement.trace\_matrixSystem\_gauge},
+\texttt{LGT.GroupElement.commute\_gauge\_iff\_mem\_span},
+\texttt{LGT.GroupElement.finrank\_centralizer\_gauge\_mul\_card},
+\texttt{LGT.GroupElement.gaugeTwirl\_single},
+\texttt{LGT.GroupElement.finrank\_centralizer\_pureGauge\_mul} and
+\texttt{LGT.GroupElement.commute\_gauge\_diagonal\_higgsString} (in
+\texttt{LGTLean/Realization/GroupElementInvariantOperators.lean}); the
+theorems of item 10 are stated there for matter whose charges permute the
+basis states.
+Item 14: \texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
+\texttt{LGT.mem\_blockIntertwiners\_iff},
+\texttt{LGT.mem\_blockIntertwiners\_iff\_vertexRep},
+\texttt{LGT.vertexRep\_sum\_reverse}, \texttt{LGT.intertwiners\_sum\_reverse},
+\texttt{LGT.blockIntertwiners\_eq\_span} and
+\texttt{LGT.finrank\_blockIntertwiners} (in
+\texttt{LGTLean/Rep/KetBraSector.lean});
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_block},
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_mem\_blockIntertwiners},
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_vertexRep},
+\texttt{LGT.RepBasis.eq\_sum\_sectorOp},
+\texttt{LGT.RepBasis.operatorSpinNetwork\_mem\_invariantOperators},
+\texttt{LGT.RepBasis.invariantOperators\_eq\_span\_operatorSpinNetwork} and
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_sectorOp\_mem\_span} (in
+\texttt{LGTLean/Realization/RepresentationBasisOperatorSpinNetwork.lean});
+their instances for $SU(2)$ in
+\texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}.
+Open: compact nonabelian groups with matter; Wilson loops and strings as
+generators for $SU(N)$ (the question of item 11 for a compact group).
+
+\end{document}

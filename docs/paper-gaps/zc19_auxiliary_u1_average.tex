@@ -1,0 +1,217 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Auxiliary $U(1)$ Field of the $SU(N)$ Elimination: Evaluation at
+$\phi=0$ in Place of the Normalized Group Average, and the Isomorphism of the
+Physical Spaces}
+\author{}
+\date{2026-12-16}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Removing Staggered Fermionic Matter in $U(N)$ and
+$SU(N)$ Lattice Gauge Theories}, arXiv:1905.00652v2, source file
+\texttt{Fermions.tex}, lines 752--833.
+
+To eliminate the fermions of an $SU(N)$ theory, whose center does not contain
+$-1$ for odd $N$, the source embeds it into a $U(N)$ theory. Every link gets
+an auxiliary $U(1)$ field with variable $e^{i\phi}$, the link variables become
+$U'=Ue^{i\phi}$, and $H_{U(N)}$ is $H_{SU(N)}$ with $U$ replaced by $U'$ and no
+new dynamics (line 770). Then $\langle\{\phi=0\}|H_{U(N)}|\{\phi=0\}\rangle
+=H_{SU(N)}$ (lines 770--776). A physical state $\psi$ of the $SU(N)$ theory is
+sent to
+\begin{equation}
+  \lvert\Psi\rangle=\mathcal N^{-1/2}\int\mathcal D\alpha\,
+  e^{-i\sqrt{2N}\sum_{\mathbf x}(D_0(\mathbf x)-Q_0(\mathbf x))\alpha(\mathbf x)}
+  \lvert\psi\rangle\otimes\lvert\{\phi=0\}\rangle
+\end{equation}
+(label \texttt{Psi}, lines 782--790), with
+$\mathcal N=\delta(0)^{\mathcal N_L-\mathcal N_V}(2\pi)^{\mathcal N_V}$
+(lines 795--812). The source then shows that inner products and the matrix
+elements of the Hamiltonians are preserved (lines 814--826), and concludes that
+the physical Hilbert spaces are isomorphic for open boundary conditions
+(lines 828--833).
+
+\section{The deviation}
+
+In the flux basis of the auxiliary field, where the link space is the space of
+finitely supported wave functions of an integer flux $l$, the configuration
+$\lvert\phi=0\rangle=\sum_l\lvert l\rangle$ is not a vector, and the factor
+$\delta(0)^{\mathcal N_L-\mathcal N_V}$ is infinite as soon as the lattice has
+more links than a spanning tree. The map $\psi\mapsto\Psi$ is therefore not an
+algebraic statement on the untruncated link space.
+
+What is algebraic is its dual. The functional $\langle\phi=0\rvert$, which sums
+the coefficients of a finitely supported wave function, is well defined, and so
+is the evaluation
+\begin{equation}
+  \mathrm{ev}:\mathcal H\otimes\mathcal F\to\mathcal H,\qquad
+  m\otimes\chi\mapsto\langle\{\phi=0\}\vert\chi\rangle\,m .
+\end{equation}
+Formally $\langle\Psi\vert\chi\rangle\propto\langle\psi\vert\,
+\mathrm{ev}(\Pi\chi)\rangle$, with $\Pi$ the average over the auxiliary $U(1)$
+gauge transformations: on finitely supported wave functions, the projection
+onto the components without auxiliary charge. On physical states
+$\mathrm{ev}\circ\Pi=\mathrm{ev}$. The content of lines 770--826 then becomes
+\begin{equation}
+  \mathrm{ev}\circ H_{U(N)}=H_{SU(N)}\circ\mathrm{ev},\qquad
+  \mathrm{ev}\circ\Theta'_{(g,1)}=\Theta_g\circ\mathrm{ev},
+\end{equation}
+on every state, with no normalization; in particular $\mathrm{ev}$ maps
+physical states of the enlarged theory to physical states of the original one.
+
+Three further points.
+
+\begin{enumerate}
+\item The enlarged gauge group is formalized as $G\times U(1)$ acting through
+  $D'(g,\theta)=\theta D(g)$, whose image is $U(N)$ for $G=SU(N)$. The kernel
+  $\mathbb Z_N$ acts trivially, so the invariant states are those of $U(N)$;
+  the source passes over the quotient as well (line 768). The fermion
+  elimination uses the central element $(1,-1)$, represented by $-1$ on the
+  fermions.
+\item The source's norm computation uses
+  $\langle\psi\vert e^{i\sqrt{2N}Q_{\mathrm{tot}}\alpha_0}\vert\psi\rangle
+  =\langle\psi\vert\psi\rangle$ (lines 806--810). Conservation of the particle
+  number does not give this: it requires the total charge
+  $Q_{\mathrm{tot}}$ of $\psi$ to vanish. On a lattice without external
+  links, the auxiliary Gauss law summed over all vertices forces it to vanish
+  for every physical state of the enlarged theory, so the image of
+  $\mathrm{ev}$ lies in the states of total charge zero, the analogue of the
+  parity restriction of the auxiliary $\mathbb Z_2$ construction.
+\item The isomorphism of the physical spaces (lines 828--833) is false on
+  every lattice with a closed path that follows no link twice, open boundary
+  conditions included: a two-dimensional lattice with open boundaries has
+  plaquettes. Let $k$ be a flux whose divergence is the charge distribution of
+  a nonzero physical state $\psi$, and $p$ such a closed path. The state
+  \begin{equation}
+    \psi\otimes\bigl(\lvert k\rangle-\lvert k+\mathrm{flow}(p)\rangle\bigr)
+  \end{equation}
+  is physical for $U(N)$, is nonzero, and has $\mathrm{ev}=0$; it is
+  orthogonal to every state $\Psi$ of the source, whose auxiliary holonomy
+  around every closed path is trivial. The auxiliary holonomies around closed
+  paths are gauge invariant, and since $H_{U(N)}$ contains no electric term of
+  the auxiliary field they are conserved: they are local superselection
+  sectors, not topological ones. The source's map $\psi\mapsto\Psi$ is an
+  isometry onto the sector of trivial auxiliary holonomy, not onto the
+  physical space of $H_{U(N)}$.
+
+  The corrected statement: $\mathrm{ev}$ is injective on the physical states
+  if and only if the lattice is a forest (given one nonzero physical state of
+  definite charges admitting a flux), and its image contains the physical
+  states of total charge zero (point 2) that are sums of states of definite
+  charges, as soon as every vertex is joined to a root by a path. On a forest
+  this is the isomorphism of the source; on a lattice with closed paths the
+  physical states of total charge zero are the quotient of the physical states
+  of the enlarged theory by the kernel of $\mathrm{ev}$, dual to the sector of
+  trivial auxiliary holonomy.
+
+  The proofs are algebraic. A physical state is $\chi=\sum_km_k\otimes\lvert
+  k\rangle$, finitely many $k$, with $m_k$ of auxiliary charges
+  $\operatorname{div}k$, and $\mathrm{ev}\,\chi=\sum_km_k$. Components of
+  distinct charges are linearly independent, as weight vectors of distinct
+  characters of $U(1)^V$; on a forest the divergence is injective on fluxes, so
+  $\mathrm{ev}\,\chi=0$ forces $\chi=0$. Conversely, $\psi$ physical of
+  charges $q$ with $\sum_vq_v=0$ is $\mathrm{ev}(\psi\otimes\lvert k\rangle)$
+  with $k=\sum_vq_v\,\mathrm{flow}(v\to r)$, whose divergence is $q$.
+\end{enumerate}
+
+\section{What is formalized}
+
+For an arbitrary group $G$, an arbitrary finite lattice and matter coupled to
+the auxiliary $U(1)$ by a charge with $c(\theta)\psi^\dagger c(\theta)^{-1}
+=\theta\psi^\dagger$: the enlarged system, the enlarged Kogut--Susskind
+Hamiltonian, the identities $\mathrm{ev}\,H_{U(N)}=H_{SU(N)}\,\mathrm{ev}$ and
+$\mathrm{ev}\,\Theta'_{(g,1)}=\Theta_g\,\mathrm{ev}$, the inclusion of
+$\mathrm{ev}$ of the physical states in the physical states, and the fermion
+elimination of arXiv:1805.05347 applied to the enlarged system with
+$z=(1,-1)$. For fermion Fock sites, the charge is $\theta^{n}$ with $n$ the
+number of fermions; the staggering constant of $Q_0$ (lines 508--513) is a
+static charge and is not included.
+
+The image and kernel of $\mathrm{ev}$ (points 2 and 3), for the same
+couplings and an arbitrary finite lattice: the necessity of total charge zero,
+the surjectivity onto the physical states of total charge zero spanned by
+states of definite charges, the injectivity on forests, the kernel element on
+a lattice with a closed path, and the characterization of forests by the
+injectivity.
+
+The twirl, the decomposition into definite charges and the whole kernel. When
+the states of the original theory are sums of states of definite auxiliary
+charges (true for the source's fermions, whose charge $\theta^{n}$ is diagonal
+in the occupation number basis, and stated as a hypothesis because the
+library's gauge systems act on an arbitrary module): the projections $P_q$
+onto the states of charges $q$; the twirl
+$\Pi\bigl(\sum_km_k\otimes\lvert k\rangle\bigr)=\sum_kP_{\operatorname{div}k}
+m_k\otimes\lvert k\rangle$, which is the projection onto the states invariant
+under every auxiliary transformation $(1,a)$, annihilates the states of
+nonzero auxiliary weight, commutes with every operator commuting with the
+auxiliary transformations (in particular with the gauge transformations of
+$G\times U(1)$ and with $H_{U(N)}$), maps the states invariant under $G$ to
+physical states, and satisfies $\mathrm{ev}\circ\Pi=\mathrm{ev}$ on physical
+states; and the image of $\mathrm{ev}$ on the physical states is exactly the
+space of physical states of total charge zero, on a lattice in which every
+vertex is joined to a root. Without any hypothesis on the matter: a state is
+physical exactly when its components $m_k$ are physical with charges
+$\operatorname{div}k$, and the physical states in the kernel of
+$\mathrm{ev}$ are spanned by the loop-flux differences
+$\psi\otimes(\lvert k\rangle-\lvert k+\mathrm{flow}(p)\rangle)$, $p$ a closed
+path. The components of a physical state in the kernel cancel within each
+charge, and two fluxes of the same divergence differ by a sum of integer
+multiples of flows of closed paths.
+
+Not formalized: the hypothesis that the states are sums of states of definite
+auxiliary charges, derived for a concrete system of fermion Fock sites; the
+quotient isomorphism stated as a linear equivalence.
+
+\section{Lean declarations}
+
+\texttt{LGT.GaugeSystem.auxExtension},
+\texttt{LGT.GaugeSystem.KogutSusskind.auxExtension\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.KogutSusskind.tmul\_mul\_auxExtension\_fermionicHamiltonian},
+\texttt{LGT.AuxiliaryU1.phiZeroAll},
+\texttt{LGT.AuxiliaryU1.fockCharge},
+\texttt{LGT.GaugeSystem.u1Extension},
+\texttt{LGT.GaugeSystem.evalPhiZero},
+\texttt{LGT.GaugeSystem.evalPhiZero\_comp\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.evalPhiZero\_comp\_gauge\_inl},
+\texttt{LGT.GaugeSystem.evalPhiZero\_mem\_physical},
+\texttt{LGT.GaugeSystem.u1Extension\_globalConj\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.HasAuxCharge},
+\texttt{LGT.GaugeSystem.tmul\_basisVec\_mem\_physical},
+\texttt{LGT.GaugeSystem.auxCharges\_const\_evalPhiZero},
+\texttt{LGT.GaugeSystem.sum\_eq\_zero\_of\_hasAuxCharge},
+\texttt{LGT.GaugeSystem.exists\_mem\_physical\_evalPhiZero\_eq},
+\texttt{LGT.GaugeSystem.span\_le\_map\_evalPhiZero\_physical},
+\texttt{LGT.GaugeSystem.injOn\_evalPhiZero\_physical},
+\texttt{LGT.GaugeSystem.evalPhiZero\_cycle\_eq\_zero},
+\texttt{LGT.GaugeSystem.injOn\_evalPhiZero\_physical\_iff},
+\texttt{LGT.Lattice.IsForest},
+\texttt{LGT.Lattice.divergence\_sum\_zsmul\_flow},
+\texttt{LGT.Lattice.IsForest.divergence\_injective},
+\texttt{LGT.GaugeSystem.commute\_gauge\_auxCharges},
+\texttt{LGT.GaugeSystem.auxChargeSpace},
+\texttt{LGT.GaugeSystem.iSupIndep\_auxChargeSpace},
+\texttt{LGT.GaugeSystem.auxChargeProj},
+\texttt{LGT.GaugeSystem.auxTwirl},
+\texttt{LGT.GaugeSystem.auxTwirl\_eq\_self\_iff},
+\texttt{LGT.GaugeSystem.range\_auxTwirl},
+\texttt{LGT.GaugeSystem.auxTwirl\_eq\_zero\_of\_mem\_sector},
+\texttt{LGT.GaugeSystem.commute\_auxTwirl},
+\texttt{LGT.GaugeSystem.commute\_auxTwirl\_fermionicHamiltonian},
+\texttt{LGT.GaugeSystem.auxTwirl\_mem\_physical},
+\texttt{LGT.GaugeSystem.evalPhiZero\_auxTwirl},
+\texttt{LGT.GaugeSystem.mem\_map\_evalPhiZero\_physical\_iff},
+\texttt{LGT.GaugeSystem.mem\_physical\_iff\_coeffs},
+\texttt{LGT.GaugeSystem.loopFluxDifferences},
+\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero}.
+
+\end{document}
