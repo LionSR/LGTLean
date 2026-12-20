@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "LGTLean: Hamiltonian Lattice Gauge Theory and Gauge-Invariant Tensor-Network States in Lean 4"
+message: "If you use LGTLean in your research or formalization, please cite this repository."
+type: software
+version: "0.1.0"
+date-released: "2026-12-20"
+authors:
+  - family-names: Lu
+    given-names: Sirui
+    affiliation: "Max-Planck-Institut für Quantenoptik and Munich Center for Quantum Science and Technology"
+repository-code: "https://github.com/LionSR/LGTLean"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - lattice gauge theory
+  - Kogut-Susskind Hamiltonian
+  - tensor networks
+  - PEPS
+  - formal verification
+references:
+  - type: software
+    title: "TNLean: Tensor-Network Theory and Many-Body Area Laws in Lean 4"
+    authors:
+      - family-names: Lu
+        given-names: Sirui
+      - family-names: Tjoa
+        given-names: Erickson
+      - family-names: Cirac
+        given-names: "J. Ignacio"
+    repository-code: "https://github.com/LionSR/TNLean"
+  - type: software
+    title: "QICLean: Quantum Information and Channels in Lean 4"
+    authors:
+      - family-names: Lu
+        given-names: Sirui
+      - family-names: Tjoa
+        given-names: Erickson
+      - family-names: Cirac
+        given-names: "J. Ignacio"
+    repository-code: "https://github.com/LionSR/QICLean"
