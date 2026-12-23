@@ -367,7 +367,8 @@ theorem commute_gaugedOp_even
 variables are `Ū = (U⁻¹)ᵀ`: if the virtual Gauss transformation
 `Θ^r†_g Θ^u†_g Θ̃^l_g Θ̃^d_g Θ̃^p_g` fixes the fiducial state, then
 `Θ̃^s_g Θ̃^t_g Θ̃^l_g Θ̃^d_g Θ̃^p_g` commutes with `A^G`. The matter transformation is
-`Θ̃^p_g`, not its inverse. Source: arXiv:1607.08115, `gauging1` (lines 886–900) and lines 933–944. -/
+`Θ̃^p_g`, not its inverse. Source: arXiv:1607.08115, `gauging1` (lines 886–900) and
+lines 933–944. -/
 theorem commute_gaugedOp_odd
     (hU : ∀ e i k j l, Commute ((S.link e).Urev i k) ((S.link e).Urev j l))
     (hs : ∀ x, Λ.src (out x) = v) (hd : ∀ x, Λ.dst (out x) ≠ v)
