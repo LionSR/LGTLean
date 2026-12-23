@@ -24,6 +24,9 @@ sets of excited links that occur in a gauge-invariant state:
   `N`-ality there are at least as many excited links as a shortest path has
   (`LGT.YangMills.le_card_excitedLinks`).
 
+The sets of links on which a gauge-invariant state can have all its electric energy are those of
+`LGT.YangMills.IsFluxSupport`; the excited links of a product state are such a set.
+
 The proofs decompose a state according to its set of excited links. This decomposition commutes with
 the Gauss-law generators and with the gauge transformations, because they commute with the electric
 energy of every link.
@@ -261,6 +264,21 @@ theorem linkEnds_excitedLinks_ne_one [Finite V] [DecidableEq ι] (hT : IsColourB
     refine Finset.sum_eq_zero fun a _ ↦ ?_
     rw [map_mul, Module.End.mul_apply, hGa, map_zero]
 
+/-- **The excited links of the pure theory contain a cycle**: a state annihilated by the Gauss-law
+generators without charges involves only product basis states without excited links or with at least
+as many as a shortest cycle of the lattice has. -/
+theorem excitedLinks_eq_empty_or_girth_le_of_gauss [Finite V] [DecidableEq ι]
+    (hT : IsColourBasis T) (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k)
+    (hev0 : ∀ k, ev k = 0 → ∃ c, b k = algebraMap ℂ (Space D) c)
+    {Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hΨ : ∀ v a, gauss Λ matter 0 v (T a) Ψ = 0) {p : (∀ v, κM v) × (E → κ)}
+    (hp : (productBasis bM fun _ : E ↦ b).repr Ψ p ≠ 0) :
+    excitedLinks E ev p.2 = ∅ ∨ Λ.girth ≤ (excitedLinks E ev p.2).card := by
+  rcases Finset.eq_empty_or_nonempty (excitedLinks E ev p.2) with h | h
+  · exact Or.inl h
+  · exact Or.inr (Lattice.IsLeafless.girth_le_card (fun v ↦
+      linkEnds_excitedLinks_ne_one Λ matter bM hT hev hev0 (Q := 0) rfl (hΨ v) hp) h)
+
 /-! ### Charges of nontrivial `N`-ality -/
 
 /-- A translation of a link by a central element on both sides, or on a constant function, is
@@ -360,6 +378,62 @@ theorem le_card_excitedLinks [Fintype V] [DecidableEq ι] (hT : IsColourBasis T)
   · rw [Finset.prod_eq_single x (fun v hvA hvx ↦ hv v hvx fun h ↦ hyA (by simpa [h] using hvA))
       fun h ↦ absurd (Set.mem_toFinset.2 hxA) h]
     exact hx
+
+/-! ### The links that carry flux -/
+
+omit [Fintype E] in
+/-- **A set of links supports the flux of a gauge-invariant state**: some nonzero gauge-invariant
+state has no electric energy on the links outside `A`. The least number of links of such a set is a
+property of the lattice and of the matter at its vertices. -/
+def IsFluxSupport [Fintype V] [Finite E] (T : ι → lieAlgebra D) (A : Finset E) : Prop :=
+  ∃ Ψ ∈ (system Λ matter).physical, Ψ ≠ 0 ∧
+    ∀ e ∉ A, (system Λ matter).linkEmb e (casimir T) Ψ = 0
+
+/-- The excited links of every product basis state in a gauge-invariant state support the flux of a
+gauge-invariant state. -/
+theorem isFluxSupport_excitedLinks [Fintype V] [DecidableEq ι] (hT : IsColourBasis T)
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k)
+    (hev0 : ∀ k, ev k = 0 → ∃ c, b k = algebraMap ℂ (Space D) c)
+    {Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)} (hΨ : Ψ ∈ (system Λ matter).physical)
+    {p : (∀ v, κM v) × (E → κ)} (hp : (productBasis bM fun _ : E ↦ b).repr Ψ p ≠ 0) :
+    IsFluxSupport Λ matter T (excitedLinks E ev p.2) := by
+  refine ⟨diagProj (productBasis bM fun _ : E ↦ b)
+    (fun q ↦ excitedLinks E ev q.2 = excitedLinks E ev p.2) Ψ, ?_, fun h ↦ ?_, fun e he ↦
+      linkEmb_diagProj_eq_zero Λ matter bM hev0 (casimir_algebraMap T) he Ψ⟩
+  · refine ((system Λ matter).mem_physical_iff _).2 fun g ↦ ?_
+    rw [← Module.End.mul_apply, (commute_diagProj_excitedLinks Λ matter bM hev
+      (commute_gauge_linkEmb_casimir Λ matter hT g) _).eq, Module.End.mul_apply,
+      ((system Λ matter).mem_physical_iff Ψ).1 hΨ g]
+  · have h1 := repr_diagProj (productBasis bM fun _ : E ↦ b)
+      (fun q ↦ excitedLinks E ev q.2 = excitedLinks E ev p.2) Ψ p
+    rw [h, ite_eq_left rfl, map_zero] at h1
+    exact hp h1.symm
+
+/-- **The flux between two charges of nontrivial `N`-ality needs the links of a path**: if the
+central element `z` acts on the matter of `x` by a number other than one and trivially on the matter
+of the vertices other than `x` and `y`, and every path from `x` to `y` has at least `R` links, every
+set of links that supports the flux of a gauge-invariant state has at least `R` links. -/
+theorem IsFluxSupport.le_card_of_center [Fintype V] [DecidableEq ι] {A : Finset E}
+    (h : IsFluxSupport Λ matter T A) (hT : IsColourBasis T)
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k)
+    (hev0 : ∀ k, ev k = 0 → ∃ c, b k = algebraMap ℂ (Space D) c) {z : G}
+    (hz : z ∈ Subgroup.center G) {χ : V → ℂ}
+    (hχ : ∀ v (m : MM v), ((matter v).charge z : Module.End ℂ (MM v)) m = χ v • m) {x y : V}
+    (hx : χ x ≠ 1) (hv : ∀ v, v ≠ x → v ≠ y → χ v = 1) {R : ℕ}
+    (hR : ∀ p : Λ.Path x y, R ≤ p.length) : R ≤ A.card := by
+  obtain ⟨Ψ, hΨ, hne, hA⟩ := h
+  let bM := fun v ↦ Module.Free.chooseBasis ℂ (MM v)
+  obtain ⟨p, hp⟩ : ∃ p, (productBasis bM fun _ : E ↦ b).repr Ψ p ≠ 0 := by
+    by_contra! h0
+    exact hne ((productBasis bM fun _ : E ↦ b).repr.injective
+      (by rw [map_zero]; exact Finsupp.ext h0))
+  refine (le_card_excitedLinks Λ matter bM hT hev hev0 hz hχ hx hv hΨ hR hp).trans
+    (Finset.card_le_card fun e he ↦ ?_)
+  by_contra heA
+  have h1 := repr_apply_of_eigenbasis (productBasis bM fun _ : E ↦ b)
+    (linkEmb_casimir_productBasis Λ matter bM hev e) Ψ p
+  rw [hA e heA, map_zero, Finsupp.zero_apply, eq_comm, mul_eq_zero] at h1
+  exact h1.elim (fun h ↦ mem_excitedLinks.1 he (by exact_mod_cast h)) hp
 
 end YangMills
 

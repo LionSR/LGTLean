@@ -209,12 +209,9 @@ theorem excitedLinks_eq_empty_or_girth_le [Fintype V] (hT : IsColourBasis T) {κ
     (hΨ : Ψ ∈ (system Λ (noMatter V (specialUnitaryHom n))).physical)
     {p : (V → Unit) × (E → κ)}
     (hp : (productBasis (noMatterBasis V) fun _ : E ↦ b).repr Ψ p ≠ 0) :
-    excitedLinks E ev p.2 = ∅ ∨ Λ.girth ≤ (excitedLinks E ev p.2).card := by
-  rcases Finset.eq_empty_or_nonempty (excitedLinks E ev p.2) with h | h
-  · exact Or.inl h
-  · refine Or.inr (Lattice.IsLeafless.girth_le_card (fun v ↦ ?_) h)
-    exact linkEnds_excitedLinks_ne_one Λ (noMatter V (specialUnitaryHom n)) (noMatterBasis V) hT hev
-      hev0 (Q := 0) rfl (fun a ↦ (mem_physical_iff_gauss_specialUnitary Λ hT Ψ).1 hΨ v a) hp
+    excitedLinks E ev p.2 = ∅ ∨ Λ.girth ≤ (excitedLinks E ev p.2).card :=
+  excitedLinks_eq_empty_or_girth_le_of_gauss Λ (noMatter V (specialUnitaryHom n))
+    (noMatterBasis V) hT hev hev0 ((mem_physical_iff_gauss_specialUnitary Λ hT Ψ).1 hΨ) hp
 
 /-- **The excited energies of the pure `SU(N)` theory at strong coupling**: every eigenvalue of
 `H_E` with a gauge-invariant eigenvector is real, and is zero or at least `(g²/2) (N² - 1)/(2N)`

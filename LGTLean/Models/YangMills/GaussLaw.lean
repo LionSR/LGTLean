@@ -220,6 +220,18 @@ theorem isFlowGenerator_gauge (h : IsOneParameter D T γ) (hT : T ∈ lieAlgebra
   simp only [hcomm]
   exact key
 
+/-- **A gauge-invariant state satisfies the Gauss law** for the generator of every one-parameter
+group that also generates the transformations of the matter. -/
+theorem gauss_eq_zero_of_mem_physical (h : IsOneParameter D T γ) (hT : T ∈ lieAlgebra D)
+    (hQ : ∀ v, IsFlowGenerator (fun t ↦ ((matter v).charge (γ t) : Module.End ℂ (MM v)))
+      (Complex.I • Q v ⟨T, hT⟩)) {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hψ : ψ ∈ (system Λ matter).physical) (v : V) : gauss Λ matter Q v ⟨T, hT⟩ ψ = 0 := by
+  have hone : ((system Λ matter).gauge (Pi.mulSingle v (γ 0))).val = 1 := by
+    rw [h.map_zero, Pi.mulSingle_one, map_one, Units.val_one]
+  simpa [Complex.I_ne_zero] using
+    ((isFlowGenerator_gauge Λ matter h hT hQ v).forall_apply_eq_iff hone ψ).1 fun _ ↦
+      ((system Λ matter).mem_physical_iff ψ).1 hψ _
+
 /-- **The Gauss law**: if every element of the group lies on a one-parameter group, a state is
 invariant under all gauge transformations if and only if it is annihilated by the Gauss-law
 generators `𝒢_v(T)` of all vertices and of all Hermitian generators `T` of one-parameter
@@ -243,7 +255,8 @@ theorem mem_physical_iff_gauss (hD : IsExponential D)
   rw [GaugeSystem.mem_physical_iff]
   constructor
   · rintro hψ v T hT ⟨γ, h⟩
-    exact (hflow T γ hT h v).1 fun t ↦ hψ _
+    exact gauss_eq_zero_of_mem_physical Λ matter h T.2 (hQ T.1 γ T.2 hT h)
+      ((system Λ matter).mem_physical_iff ψ |>.2 hψ) v
   · intro hψ g
     have hsingle : ∀ v (a : G),
         ((system Λ matter).gauge (Pi.mulSingle v a) : Module.End ℂ _) ψ = ψ := fun v a ↦ by

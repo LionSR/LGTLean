@@ -188,7 +188,8 @@ theorem exists_eigenvectors_of_mem_minMaxBoundsOn [∀ v, Finite (κM v)]
     (basisInner_gaugeHamiltonian hD N plaq g2 β matter bM)
     hWL hW hN hb
   exact ⟨N, ManyBody.exists_eigenvectors_of_mem_minMaxBoundsOn
-    (isAdjointPair_lTensor_mulVecLin (Basis.piTensorProduct bM) ((isLoopFamily_normCoupling hD N).isHermitian plaq g2 β))
+    (isAdjointPair_lTensor_mulVecLin (Basis.piTensorProduct bM)
+      ((isLoopFamily_normCoupling hD N).isHermitian plaq g2 β))
     (fun Φ ↦ hL N Φ) h⟩
 
 variable {plaq g2 β matter bM} {k : ℕ}
