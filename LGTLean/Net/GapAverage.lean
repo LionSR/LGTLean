@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.GapKernel
 import LGTLean.Net.PeriodicAverage
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Solving `[S, N] = 𝒟(X) - X` for a generator with a spectral gap
@@ -70,10 +71,12 @@ theorem HasGap.finite (h : HasGap N Δ) (hΔ : 0 < Δ) : (spectrum ℝ N).Finite
       h x x.property y y.property fun e ↦ hxy (Subtype.ext e)
   exact hK.finite ⟨hd⟩
 
-/-- **The spectral resolution**: `1 = Σ_μ P_μ` with `N P_μ = P_μ N = μ P_μ`, a finite sum. -/
+/-- **The spectral resolution**: `1 = Σ_μ P_μ` with `N P_μ = P_μ N = μ P_μ`, a finite sum, and
+everything that commutes with `N` commutes with the `P_μ`. -/
 theorem HasGap.exists_resolution (h : HasGap N Δ) (hΔ : 0 < Δ) (hN : IsSelfAdjoint N) :
     ∃ (s : Finset ℝ) (P : ℝ → A), (∀ μ ∈ s, μ ∈ spectrum ℝ N) ∧ ∑ μ ∈ s, P μ = 1 ∧
-      (∀ μ, N * P μ = (μ : ℂ) • P μ) ∧ ∀ μ, P μ * N = (μ : ℂ) • P μ := by
+      (∀ μ, N * P μ = (μ : ℂ) • P μ) ∧ (∀ μ, P μ * N = (μ : ℂ) • P μ) ∧
+      ∀ μ Y, Commute Y N → Commute Y (P μ) := by
   classical
   have hfin := h.finite hΔ
   have hc : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ N) := fun f ↦ hfin.continuousOn f
@@ -82,7 +85,7 @@ theorem HasGap.exists_resolution (h : HasGap N Δ) (hΔ : 0 < Δ) (hN : IsSelfAd
     funext x
     by_cases hx : x = μ <;> simp [hp, hx]
   refine ⟨hfin.toFinset, fun μ ↦ cfc (p μ) N, fun μ hμ ↦ hfin.mem_toFinset.mp hμ, ?_,
-    fun μ ↦ ?_, fun μ ↦ ?_⟩
+    fun μ ↦ ?_, fun μ ↦ ?_, fun μ Y hY ↦ (hY.symm.cfc_real _).symm⟩
   · rw [← cfc_sum (fun μ ↦ p μ) N hfin.toFinset fun μ _ ↦ hc _, ← cfc_const_one ℝ N hN]
     refine cfc_congr fun x hx ↦ ?_
     simp [hp, hfin.mem_toFinset.mpr hx, Finset.sum_apply]
@@ -97,7 +100,8 @@ theorem HasGap.exists_resolution (h : HasGap N Δ) (hΔ : 0 < Δ) (hN : IsSelfAd
     rw [cfc_id' ℝ N hN, h2, cfc_const_mul μ (p μ) N (hc _)] at h1
     rw [← h1, Complex.coe_smul]
 
-private theorem exp_mul_of_mul_eq {a P : A} {z : ℂ} (h : a * P = z • P) :
+/-- `e^a P = e^z P` if `a P = z P`. -/
+theorem exp_mul_of_mul_eq {a P : A} {z : ℂ} (h : a * P = z • P) :
     exp a * P = Complex.exp z • P := by
   have h1 : ∀ m : ℕ, a ^ m * P = z ^ m • P := fun m ↦ by
     induction m with
@@ -109,7 +113,8 @@ private theorem exp_mul_of_mul_eq {a P : A} {z : ℂ} (h : a * P = z • P) :
   refine h2.unique (h3.congr_fun fun m ↦ ?_)
   rw [expSeries_apply_eq, expSeries_apply_eq, smul_mul_assoc, h1, smul_assoc]
 
-private theorem mul_exp_of_mul_eq {a P : A} {z : ℂ} (h : P * a = z • P) :
+/-- `P e^a = e^z P` if `P a = z P`. -/
+theorem mul_exp_of_mul_eq {a P : A} {z : ℂ} (h : P * a = z • P) :
     P * exp a = Complex.exp z • P := by
   have h1 : ∀ m : ℕ, P * a ^ m = z ^ m • P := fun m ↦ by
     induction m with
@@ -318,7 +323,7 @@ theorem average_of_commute {X : A} (hX : Commute X N) : average hN hΔ X = X := 
 /-- **`𝒟(X)` commutes with `N`** if `N` has the gap `Δ`. -/
 theorem commute_average_self (hgap : HasGap N Δ) : Commute N (average hN hΔ X) := by
   have hL : 0 < Δ / 2 := by positivity
-  obtain ⟨s, P, hs, h1, hl, hr⟩ := hgap.exists_resolution hΔ hN
+  obtain ⟨s, P, hs, h1, hl, hr, -⟩ := hgap.exists_resolution hΔ hN
   set D := average hN hΔ X with hD
   -- the matrix elements of `𝒟(X)`
   have hcorner : ∀ μ ∈ s, ∀ ν ∈ s, μ ≠ ν → P μ * D * P ν = 0 := by
