@@ -620,7 +620,7 @@ Stage 4, started:
   splits into copies of `D^{J₀}` and irreducibles not equivalent to it
   (`Matrix.exists_isotypicDecomposition`, `States/CompleteReducibility.lean`), and the space of
   elementary `A` blocks has dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`
-  (`LGT.MPS.finrank_elementaryABlock`, `States/MatterTensorBlocks.lean`); Proposition 8
+  (`LGT.MPS.finrank_elementaryABlocks`, `States/MatterTensorBlocks.lean`); Proposition 8
   (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each normal component
   (`States/NormalComponents.lean`), and the lemma of Proposition 7 that `E_AB` and `E_BA` have equal
   spectral radii (local fix: the source says equal spectra, l.2267, which fails at zero)
@@ -649,7 +649,7 @@ Stage 4, started:
   hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
   `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
   `exists_physicalSpace_decomposition_of_unitary`,
-  `exists_elementaryABlock_iff_of_unitary_of_unitary`
+  `hasClebschGordanForm_of_unitary`
 - [x] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
   (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
   `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
@@ -1272,7 +1272,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   finitely many nonzero entries and the operators have finite rows, so that all sums are finite;
   the finite statements are instances. States with finitely many nonzero coefficients are vectors
   of `GaugeSystem.tensor`, physical exactly when their coefficients are invariant
-  (`States/PEPS/StateVector.lean`, `LGT.PEPS.toState_mem_physical_iff`); `eqBten2` with infinitely
+  (`States/PEPS/StateVector.lean`, `LGT.PEPS.basisState_mem_physical_iff`); `eqBten2` with infinitely
   many sectors (`LGT.PEPS.RepBasis.gpeps_rowInvariant`); the `U(1)` state with all integer fluxes
   and charges, invariant for arbitrary weights and a nonzero physical vector for link weights of
   finite support (`Examples/PEPS/U1Untruncated.lean`, `LGT.PEPS.U1.integerVector_mem_physical`)
@@ -1331,15 +1331,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   nonzero gauge-invariant state of the Klein four-group on two vertices joined by two links, with
   injective link tensors and invertible neighbourhoods whose far region contains the second link
   at the transformed end, violates the conclusions of `thm:1` and `eq:13`
-  (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`, `not_forall_exists_gaugeAction`,
-  `Examples/PEPS/FarRegionCounterexample.lean`); the far-region hypotheses of
+  (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`, `not_forall_exists_gaugeAction`,
+  `Examples/PEPS/FarRegionCounterexample.lean`), at either end of a link and for every orientation
+  of the two links, by transport along a lattice isomorphism; the far-region hypotheses of
   `GaugeNecessityVertex.lean` are corrections of the source (false source, resolved)
-- [x] the mirror at the source of a link: with both links reversed and the link tensors
-  transposed, the same example refutes `thm:1` at the source of a link
-  (`R_e(g) B_e = B_e V_{e^o}(g)`) and `eq:13` at a vertex whose links all leave it, when the
-  far region contains a link at that vertex
-  (`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`,
-  `not_forall_exists_gaugeAction`, `Examples/PEPS/FarRegionCounterexampleSource.lean`)
 - [x] global symmetry of the PEPS of arXiv:1511.08426 (lines 316–322): `eqsym1` and bond
   invariance `eqinv` give invariance under `⊗_v Q_v(g)` (`LGT.PEPS.network_global_invariant`,
   `network_one_global_invariant`); for the gauged state, gauge transformations compose when the
@@ -1367,8 +1362,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Gauge/LatticeIso.lean`: `Lattice.Iso`, `Lattice.reverse`; `States/PEPS/Transport.lean`):
   the state, gauge invariance, injective regions and both conclusions of `thm:1` pull back
   (`gpeps_pull`, `gaugeOp_pull`, `isInjectiveRegion_pull`, `exists_linkTensor_mul_pull_iff`,
-  `exists_gaugeAction_pull_iff`); the counterexample at the source of a link is the one at the
-  target transported along the mirror of the two-vertex lattice
+  `exists_gaugeAction_pull_iff`); the counterexample to `thm:1` is stated at both ends of a
+  link and for every orientation of the two links through this transport
 - [x] the identification of the link space with `L²(SU(2))` (Peter–Weyl), algebraic half: `SU(2)`
   is a compact group with normalized Haar measure (`LGT.SU2Irreps.haarSU2`); Schur's lemma for
   the Wigner matrices on `SU(2)` (`eq_smul_one_of_forall_wigner_mul_eq`,
@@ -1454,7 +1449,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   supported wave functions (`inner_latticeL2`, `denseRange_latticeL2`, `latticeL2_gauge`), the
   gauge-invariant functions as the closure of the algebraic invariants
   (`topologicalClosure_map_physical`, `Realization/CompactLatticeL2.lean`), and the spin networks
-  as a Hilbert basis of them (`spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
+  as a Hilbert basis of them (Baez, gr-qc/9411007, Lemma `lem2.5` and lines 311–320;
+  `spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
   `Realization/CompactSpinNetwork.lean`; `SU(2)`: `Models/SU2Lattice/SpinNetworkL2.lean`)
 - [ ] `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by
   `D^{1/2}_{mm'}`; spin networks with matter on `L²(G^E)`

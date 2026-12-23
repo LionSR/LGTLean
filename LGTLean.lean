@@ -18,7 +18,6 @@ import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
-import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
 import LGTLean.Examples.PEPS.FermionicGaugedVertex
 import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
 import LGTLean.Examples.PEPS.FermionicSU2Vertex
@@ -540,8 +539,8 @@ import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
+import LGTLean.States.WordProducts
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
-import LGTLean.TauCeti.Data.Nat.Choose.Basic
 import LGTLean.TauCeti.Data.Nat.Choose.Sum
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Basic
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Coupling
