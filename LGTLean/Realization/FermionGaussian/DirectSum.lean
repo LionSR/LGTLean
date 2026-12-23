@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.FermionGaussian.GaussianNorm
 import LGTLean.Realization.FermionGaussian.GaussianState
 import LGTLean.Realization.FermionGaussian.Product
 import Mathlib.Data.Matrix.Block
@@ -15,7 +16,8 @@ import Mathlib.Data.Matrix.Block
   functions `⟨X_A X_B†⟩`, `X = (c†, c)`, is `[[A† N A, -A† N], [-N A, N]]`.
 * **Direct sums** (`LGT.FermionFock.covMajorana_gaussianState_blockDiagonal`). If the modes are
   divided into sets and `T` is block diagonal, the covariance matrix of the pairing state is the
-  direct sum of those of the blocks.
+  direct sum of those of the blocks, and its norm squared is the product of theirs
+  (`LGT.FermionFock.fockInner_gaussianState_blockDiagonal`).
 * **Changes of modes** (`LGT.FermionFock.covMajorana_secondQ`). A unitary change of modes `U` acts
   on the Majorana covariance matrix by the orthogonal matrix `O(U) = [[Re U, Im U], [-Im U, Re U]]`.
 
@@ -243,6 +245,42 @@ theorem covMajorana_gaussianState_blockDiagonal [Finite β] (σ : (Σ x, m x) �
   congr 1
   funext x
   rw [h1]
+  rfl
+
+/-- The determinant of a block-diagonal matrix is the product of those of the blocks. -/
+private theorem det_blockDiagonal'_eq_prod
+    (M : ∀ x, Matrix (m x) (m x) ℂ) : (blockDiagonal' M).det = ∏ x, (M x).det := by
+  let : LinearOrder β := LinearOrder.lift' (Fintype.equivFin β) (Fintype.equivFin β).injective
+  have h : BlockTriangular (blockDiagonal' M) Sigma.fst := fun ⟨i, i'⟩ ⟨j, j'⟩ h ↦
+    blockDiagonal'_apply_ne _ _ _ fun h' ↦ ne_of_lt h h'.symm
+  rw [show (blockDiagonal' M).det = _ from by convert h.det_fintype]
+  refine Finset.prod_congr rfl fun x _ ↦ ?_
+  rw [← det_submatrix_equiv_self (Equiv.sigmaSubtype x).symm]
+  congr 1
+  ext i j
+  exact blockDiagonal'_apply_eq M x i j
+
+/-- **The norm squared of a pairing state without pairs between different sets of modes** is the
+product of those of the sets. -/
+theorem fockInner_gaussianState_blockDiagonal (σ : (Σ x, m x) ≃ n)
+    (T : ∀ x, Matrix (m x) (m x) ℂ) :
+    fockInner n (gaussianState ((blockDiagonal' T).submatrix σ.symm σ.symm))
+        (gaussianState ((blockDiagonal' T).submatrix σ.symm σ.symm)) =
+      ∏ x, fockInner (m x) (gaussianState (T x)) (gaussianState (T x)) := by
+  have hsq : ∀ z w : ℂ, 0 ≤ z → 0 ≤ w → z ^ 2 = w ^ 2 → z = w := fun z w hz hw h ↦ by
+    rw [eq_ofReal_sqrt_re_sq hz, h, ← eq_ofReal_sqrt_re_sq hw]
+  refine hsq _ _ (fockInner_self_nonneg _)
+    (Finset.prod_nonneg fun x _ ↦ fockInner_self_nonneg _) ?_
+  rw [fockInner_gaussianState_sq, ← Finset.prod_pow]
+  simp only [fockInner_gaussianState_sq]
+  have hsub : ∀ X Y : Matrix (Σ x, m x) (Σ x, m x) ℂ, X.submatrix σ.symm σ.symm -
+      Y.submatrix σ.symm σ.symm = (X - Y).submatrix σ.symm σ.symm := fun _ _ ↦ rfl
+  have hadd : ∀ X Y : Matrix (Σ x, m x) (Σ x, m x) ℂ, X.submatrix σ.symm σ.symm +
+      Y.submatrix σ.symm σ.symm = (X + Y).submatrix σ.symm σ.symm := fun _ _ ↦ rfl
+  rw [transpose_submatrix, hsub, blockDiagonal'_transpose, ← blockDiagonal'_sub,
+    conjTranspose_submatrix, submatrix_mul_equiv, blockDiagonal'_conjTranspose,
+    ← blockDiagonal'_mul, ← submatrix_one_equiv σ.symm, hadd, det_submatrix_equiv_self,
+    ← blockDiagonal'_one, ← blockDiagonal'_add, det_blockDiagonal'_eq_prod]
   rfl
 
 end DirectSum
