@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Realization.HypercubicWindings
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -71,34 +72,6 @@ noncomputable section
 namespace LGT
 
 namespace QuantumDouble
-
-section ZModLemmas
-
-variable {L : ℕ} [NeZero L]
-
-theorem val_add_one_of_ne_zero {x : ZMod L} (h : x + 1 ≠ 0) : (x + 1).val = x.val + 1 := by
-  have hc : ((x.val + 1 : ℕ) : ZMod L) = x + 1 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-  have hlt : x.val + 1 < L := by
-    refine lt_of_le_of_ne (ZMod.val_lt x) fun hL ↦ h ?_
-    rw [← hc, hL, ZMod.natCast_self]
-  rw [← hc, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
-
-theorem val_add_one_of_eq_zero {x : ZMod L} (h : x + 1 = 0) : x.val + 1 = L := by
-  have hc : ((x.val + 1 : ℕ) : ZMod L) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val, h]
-  have hd := Nat.le_of_dvd (Nat.succ_pos _) ((ZMod.natCast_eq_zero_iff _ _).mp hc)
-  have := ZMod.val_lt x
-  omega
-
-omit [NeZero L] in
-theorem natCast_add_one_ne_zero {n : ℕ} (h : n + 1 < L) : (n : ZMod L) + 1 ≠ 0 := by
-  rw [← Nat.cast_succ, Ne, ZMod.natCast_eq_zero_iff]
-  exact fun hd ↦ absurd (Nat.le_of_dvd (Nat.succ_pos _) hd) (by omega)
-
-end ZModLemmas
 
 variable {G : Type*} [Group G] {L : ℕ}
 

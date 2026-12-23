@@ -752,7 +752,7 @@ Stage 6:
 - [x] the same ground space on the hypercubic torus `(ℤ_L)^d` for every `d` and `L ≥ 1`
   (`Models/PureGauge/QuantumDoubleHypercubic.lean`): gauge orbits of flat configurations are the
   commuting `d`-tuples up to conjugation, `Hom(ℤ^d, G)/G`, from the action of `ℕ^d` by transport
-  along the links; times `|G|` this is the number of commuting `(d + 1)`-tuples (Burnside);
+  along the links (`Realization/HypercubicWindings.lean`); times `|G|` this is the number of commuting `(d + 1)`-tuples (Burnside);
   `|G|^d` for abelian `G`, so `8` for the three-dimensional toric code, and `21` for `D₃` on the
   cubic torus, also for the magnetic Hamiltonian of its two-dimensional representation
   (`Examples/D3QuantumDoubleCubic.lean`)
@@ -1183,6 +1183,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   closed path, the physical space is the sum of the four sectors (`eq_sum_torusSectors`), and
   `H_w` flips the hopping across the two seams (`Z2TorusSectors.lean`); windings and integration
   moved to `Gauge/Lattices/SquareTorusWindings.lean`
+- [x] the fermion elimination of 1805.05347 in every dimension (announced without formulas at line
+  457), on the hypercubic torus `(ℤ_L)^d`, `L ≥ 2`, in particular `d = 3`: with the outgoing links
+  in the order of the directions and then the incoming ones (`hypercubicOrder`), every plaquette
+  has the coefficient `1` and `ξ_p = P_a P_b ∏_M P`, with `M` the links between those of the
+  plaquette at each corner, and straight strings the coefficient `-i^N` (`HypercubicOrder.lean`);
+  the transformed Hamiltonian of any gauge system, directly for `D(z) = -1` and with the auxiliary
+  `ℤ₂` field for any group, and the dual law `Y_a Y_b Z_c Z_d ∏_M X = -1` in every plane
+  (`HypercubicHamiltonian.lean`); the `2^d` topological sectors, eight for `d = 3`, with periodic
+  or antiperiodic hopping in each direction (`Z2HypercubicSectors.lean`); untruncated links in the
+  representation basis with fermions of `N` colours, `SU(3)` included
+  (`Models/RepBasisLattice/HypercubicFermionElimination.lean`)
 - [x] the lattice with an outside vertex `Lattice.withOutside` and the open rectangle
   `openRectangle` of Fig. 3a, connected, with the equivalence for both parities
   (`Gauge/Lattices/OutsideVertex.lean`, `Z2OpenLattice.lean`)
