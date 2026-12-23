@@ -1,0 +1,94 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Digital Implementation of a $D_3$ Lattice Gauge Theory: the Plaquette Isometry and the
+Electric Term}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Bender, Zohar, Farace and Cirac, \emph{Digital quantum simulation of lattice
+gauge theories in three spatial dimensions}, arXiv:1804.02082, source file
+\texttt{main.tex}, lines 634--1000 and the appendix on $D_N$ (lines
+1034--1098). A group element is $g=(p,m)=R^pS^m$, with
+$(p,m)(r,n)=(p+(-1)^mr,\,m+n)$, and a link or a control consists of a
+three-level atom and a two-level atom in the states $|p\rangle\otimes|m\rangle$.
+
+\section{Deviations}
+
+\paragraph{The plaquette isometry (false).} The interaction of link $i$ with the
+control is required to be $\mathcal U_i=\sum_g|g\rangle\langle g|_i\otimes\Theta_g$,
+where $\Theta_g|\tilde h\rangle=|\widetilde{gh}\rangle$. Line 752 replaces it by
+\begin{equation}
+  \mathcal U_i=\sum_{p,m}|p,m\rangle\langle p,m|_i\otimes\widetilde Q_3^{\,p}\,\widetilde Q_2^{\,m},
+\end{equation}
+which has the same action on $|\tilde e\rangle=|\tilde0,\tilde0\rangle$. The two differ on the
+other states, since $\Theta_{p,m}|\tilde r,\tilde n\rangle=|p+(-1)^mr,\,m+n\rangle$. In the
+plaquette sequence (\texttt{groupimplement} and the display after it, lines 778--787) only the
+first interaction acts on $|\tilde e\rangle$, and the product
+$\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger$ of the printed operators gives
+\begin{equation}
+  |p_1+p_2-p_3-p_4,\;m_1+m_2-m_3-m_4\rangle ,
+\end{equation}
+the product in $\mathbb Z_3\times\mathbb Z_2$, instead of $|g_1g_2g_3^{-1}g_4^{-1}\rangle$. The
+statement of line 788, that the sequence gives the state which maps plaquette interactions to local
+operations on the control, therefore fails. For $g_1=g_3=S$ and $g_2=g_4=R$ the holonomy is
+$SRS^{-1}R^{-1}=R^{-2}=R$, of trace $-1$ in the two-dimensional representation, while the printed
+sequence gives $|\tilde0,\tilde0\rangle$, of trace $2$.
+
+\emph{Correction.} For every link,
+\begin{equation}
+  \sum_g|g\rangle\langle g|\otimes\Theta_g=
+  \widetilde Q_3^{\,\hat p}\;\widetilde F^{\,\hat m}\;\widetilde Q_2^{\,\hat m},
+  \qquad \widetilde F|\tilde r\rangle=|{-\tilde r}\rangle .
+\end{equation}
+The additional factor $\widetilde F^{\,\hat m}$ couples the two-level atom of the link to the
+three-level atom of the control, so that each link needs three interactions of two atoms in place of
+two; it exchanges $\tilde m_F=\pm1$ when the link is a reflection. With these operators the
+sequence is the one of the general algorithm and gives the holonomy. The interactions of one link
+no longer commute, and the inverse has them in the opposite order. The gauge--matter step (lines
+850--930) uses the interaction of a single link with a control in $|\tilde e\rangle$, where the
+printed form is correct.
+
+\paragraph{The electric term (misprints).}
+\begin{enumerate}
+\item \texttt{Trace2} (line 1068) sums the two-dimensional representations over
+$k=1,\dots,N-1$. Since $D^{N-k}$ is equivalent to $D^k$, the sum over the irreducible
+representations is $k=1,\dots,\frac{N-1}2$. With that range the final form \texttt{ElDN}
+(line 660) is correct.
+\item Line 952 writes the $\mathbb Z_3$ energy $1-P_3-P_3^\dagger$ as
+$\sum_{m_F}(1+|m_F|)a^\dagger_{m_F}a_{m_F}=2-N_0$. Its values are $-1$ at $m_F=0$ and $2$ at
+$m_F=\pm1$, so it is $2-3N_0$. The term is local, and only its coefficients change.
+\item The local operation $\mathcal V_2$ (line 968) is printed as
+$e^{i\lambda_Ef_r\tau N_{1/2}/2}$; the next display uses $e^{i\lambda_Ef_r\tau N_0/2}$, which is
+the correct one. The exponents of line 974 omit a factor $\tau$ in one place.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGTLean/Examples/DihedralDigital.lean} proves, in the namespace
+\texttt{LGT.DihedralDigital}: the corrected decomposition for every $N$
+(\texttt{ctrlMul\_eq\_mul\_mul}); the action of the printed sequence on $|\tilde e\rangle$
+(\texttt{shiftGate\_plaquette}) and the counterexample (\texttt{exists\_trace\_plaquette\_ne}); the
+evolution of the control under the magnetic term (\texttt{exp\_magneticControl}); the two factors
+$\mathcal U_{W,p}$ and $\mathcal U_{W,m}$ of the rotation of the fermions
+(\texttt{map\_secondQ\_rotation}, \texttt{map\_secondQ\_reflection},
+\texttt{map\_secondQ\_reflection\_exp}); the electric operator for every odd $N$
+(\texttt{electric\_eq}) and its interaction of two atoms (\texttt{exp\_electric}). The general
+algorithm with the exact interaction $\sum_g|g\rangle\langle g|\otimes\Theta_g$ holds for every
+finite group and is in \texttt{LGTLean/Reduction/Digital/HypercubicStep.lean}.
+
+The scattering processes of ultracold atoms that realize the interactions, with their phases
+$e^{i\theta\psi^\dagger\psi}$, are not formalized.
+
+\end{document}

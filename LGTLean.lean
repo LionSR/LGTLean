@@ -3,6 +3,7 @@ import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
@@ -249,6 +250,7 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.ControlledGaugeMatter
+import LGTLean.Reduction.Digital.FockExp
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator

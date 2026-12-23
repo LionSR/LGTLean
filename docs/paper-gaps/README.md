@@ -279,6 +279,12 @@ Notes:
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
+- `bzfc18_d3_implementation.tex` (false source, resolved): the plaquette
+  isometry of `D_3` in arXiv:1804.02082 (lines 777–789) adds the group
+  elements of the links in `ℤ_3 × ℤ_2` instead of multiplying them in `D_3`;
+  a flip of the control's rotation controlled by the link's reflection
+  repairs it. Three misprints of the electric term (lines 952, 968, 1071)
+  are corrected.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

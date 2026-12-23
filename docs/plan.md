@@ -997,6 +997,11 @@ Stage 9:
   for `N` digital steps (`norm_sequence_pow_mul_attachKet_sub_le`,
   `norm_trott_pow_mul_attachKet_sub_le`, `norm_symmetricTrott_pow_mul_attachKet_sub_le`); the
   first-order bound holds for every order of the parts (`Reduction/Digital/TrotterAnyOrder.lean`)
+- [x] the implementation of `D_N` lattice gauge theory from interactions of two atoms (lines
+  634–1098, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
+  inversion of the control's rotation that the source omits; without it a plaquette is measured in
+  `ℤ_3 × ℤ_2` (`shiftGate_plaquette`, `exists_trace_plaquette_ne`); the magnetic, gauge–matter and
+  electric terms (`docs/paper-gaps/bzfc18_d3_implementation.tex`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
