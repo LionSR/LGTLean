@@ -191,6 +191,30 @@ theorem abs_gapCoeff_le (m : ℕ) : |gapCoeff m| ≤ (m.factorial : ℝ)⁻¹ :=
 
 theorem gapCoeff_zero : gapCoeff 0 = 0 := by simp [gapCoeff]
 
+/-! ### The term on the empty region -/
+
+section Empty
+
+variable [CompleteSpace A]
+
+/-- The effective Hamiltonian keeps the term of `𝒟(H)` on the empty region. -/
+theorem diagPot_empty (n : ℕ) : C.diagPot lam H n ∅ = C.diag (H ∅) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have h : C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) ∅ = 0 := by
+      rw [newTerms, Pi.add_apply, Pi.sub_apply, conjPot_empty, sub_self,
+        adSeries_empty abs_gapCoeff_le, gapCoeff_zero, zero_smul, add_zero]
+    rw [diagPot_succ, Pi.add_apply, ih, h, map_zero, add_zero]
+
+/-- The transformation does not change the term on the empty region. -/
+theorem conjRotation_empty (n : ℕ) : C.conjRotation lam H Φ n ∅ = Φ ∅ := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [conjRotation, conjPot_empty, ih]
+
+end Empty
+
 /-! ### Locality -/
 
 section Local

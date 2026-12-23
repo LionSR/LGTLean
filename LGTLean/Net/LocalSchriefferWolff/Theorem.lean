@@ -379,6 +379,20 @@ theorem localNorm_conjRotation_sub_le_scale (Φ : Finset V → A) :
 
 end Scale
 
+/-- `2^{-⌊x⌋} ≤ 2 e^{-x ln 2}`. -/
+theorem half_pow_floor_le (x : ℝ) :
+    ((1 : ℝ) / 2) ^ ⌊x⌋₊ ≤ 2 * Real.exp (-(Real.log 2 * x)) := by
+  have h3 := Nat.lt_floor_add_one x
+  have h4 : ((1 : ℝ) / 2) ^ ⌊x⌋₊ = Real.exp (-(Real.log 2 * ⌊x⌋₊)) := by
+    rw [Real.exp_neg, mul_comm, Real.exp_natCast_mul, Real.exp_log two_pos, one_div, inv_pow]
+  have h5 : (2 : ℝ) = Real.exp (Real.log 2) := (Real.exp_log two_pos).symm
+  rw [h4]
+  conv_rhs => rw [h5, ← Real.exp_add]
+  rw [Real.exp_log two_pos]
+  gcongr
+  have h6 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  nlinarith
+
 /-- **The remainder for the best number of steps** `n = ⌊λ / λ₀⌋`: for `λ ≥ λ₀ > 0`,
 `‖V̂‖_{κ'} ≤ 2 e^{-(ln 2) λ / λ₀} ‖V‖_{κ₀}`, exponentially small in `λ`. In arXiv:1509.05386,
 line 789, the exponent carries in addition the factor `(1 + ln (ν / ν₀))⁻³`. -/
@@ -393,19 +407,8 @@ theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [Comple
   have h1 : 1 ≤ lam / C.scale H κ₀ κ' := (one_le_div h0).mpr hlam
   have hn : 0 < ⌊lam / C.scale H κ₀ κ'⌋₊ := Nat.floor_pos.mpr h1
   have h2 := Nat.floor_le (zero_le_one.trans h1)
-  have h3 := Nat.lt_floor_add_one (lam / C.scale H κ₀ κ')
-  refine (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn ((le_div_iff₀ h0).mp h2)).trans
-    (mul_le_mul_of_nonneg_right ?_ (localNorm_nonneg _ _))
-  have h4 : ((1 : ℝ) / 2) ^ ⌊lam / C.scale H κ₀ κ'⌋₊ =
-      Real.exp (-(Real.log 2 * ⌊lam / C.scale H κ₀ κ'⌋₊)) := by
-    rw [Real.exp_neg, mul_comm, Real.exp_natCast_mul, Real.exp_log two_pos, one_div, inv_pow]
-  have h5 : (2 : ℝ) = Real.exp (Real.log 2) := (Real.exp_log two_pos).symm
-  rw [h4]
-  conv_rhs => rw [h5, ← Real.exp_add]
-  rw [Real.exp_log two_pos]
-  gcongr
-  have h6 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  nlinarith
+  exact (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn ((le_div_iff₀ h0).mp h2)).trans
+    (mul_le_mul_of_nonneg_right (half_pow_floor_le _) (localNorm_nonneg _ _))
 
 end LocalSplitting
 
