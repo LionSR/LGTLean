@@ -23,8 +23,9 @@ other outside the concentric ball of radius larger by `Δ` (`ManyBody.exists_isG
 particular for the part of the spectrum in any interval
 (`ManyBody.exists_isGapInverse_of_ordConnected`). For two parts in general position the best
 constant is not `1 / Δ` (`Matrix.InterlacedSylvester.counterexample` in QICLean is a
-counterexample). If `H₀` generates a periodic evolution, the constant `π / (2 Δ)` is that of
-`LGT.PeriodicAverage`.
+counterexample) but `π / (2 Δ)`; `ManyBody.exists_isGapInverse_of_hasSpectralGap`, in
+`LGTLean.Net.SchriefferWolff.GeneralGapInverse`, gives `12 / (π Δ)`. If `H₀` generates a periodic
+evolution, `π / (2 Δ)` is the constant of `LGT.PeriodicAverage`.
 
 The proof solves `(H₀ - c) Y - Y (H₀ - c) = p₀ X (1 - p₀)` by the geometric series
 `Y = -Σ_n ((H₀ - c) p₀)ⁿ p₀ X gⁿ⁺¹`, with `g` the inverse of `H₀ - c` on `1 - p₀`.

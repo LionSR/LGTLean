@@ -28,7 +28,8 @@ The coefficients are given in closed form up to the order five.
 For the part of the spectrum in an interval, or more generally if one part lies in a ball and the
 other outside a larger concentric ball, `ManyBody.exists_isGapInverse` provides `L` with
 `κ = 1 / Δ`: the condition is then `‖ε V‖ ≤ Δ / 5` and the error after the second order is at
-most `(125 / 8) ‖ε V‖³ / Δ²`.
+most `(125 / 8) ‖ε V‖³ / Δ²`. For two parts in general position
+`ManyBody.exists_isGapInverse_of_hasSpectralGap` provides `L` with `κ = 12 / (π Δ)`.
 
 The file states no gauge theory and belongs in QICLean.
 
