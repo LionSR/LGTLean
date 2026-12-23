@@ -23,8 +23,8 @@ law of the experiment with integer charges `Δ_n`); then `H_G ≥ λ g` on `Kᗮ
 second-order comparison of `LGT.Feshbach` with the scalar resolvent `R = (λ c)⁻¹`; the gap and the
 resolvent are all it takes from the penalty.
 
-**Scope restriction (finite dimension, bounded perturbation):** the eigenvalue bounds are stated
-on a finite-dimensional inner product space with `‖V‖ ≤ v`; the bosonic Fock space of
+**Scope restriction (bounded perturbation):** the perturbation has `‖V‖ ≤ v`, and the eigenvalues,
+as opposed to the min–max levels, are those of a finite-dimensional space; the bosonic Fock space of
 `LGT.PenaltyPlaquette`, with unbounded hops, is covered only after restriction to a sector of
 fixed atom number (`LGTLean.Examples.PenaltyPlaquetteSector`); the quantum-rotor approximation
 `a ≈ √N₀ e^{iθ}` is proved on states near the condensate occupation
@@ -46,6 +46,8 @@ Hamiltonian for the ground sector has been introduced") and `fig:Generation-of-p
   `λ g` and the scalar resolvent.
 * `LGT.GaussPenaltyBound.norm_smul_sub_secondOrder_le` — the gauge-invariant component of an
   eigenvector solves the second-order equation up to `4 v³ / (λ g)²`, in any dimension.
+* `LGT.GaussPenaltyBound.abs_level_sub_level_secondOrder_le` — the min–max levels of `H` below
+  the dimension of `K` are within `2 v³ / (λ g)²` of those of `-(λ c)⁻¹ P V² P`, in any dimension.
 * `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder` and its converse — the eigenvalues of
   `H` near `0` and those of `-(λ c)⁻¹ P V² P` are within `2 v³ / (λ g)²` of each other.
 * `LGT.GaussPenaltyBound.card_window` — the window holds `dim K` eigenvalues.
@@ -152,8 +154,23 @@ theorem norm_smul_sub_secondOrder_le [(gaugeInvariant G).HasOrthogonalProjection
   rwa [effective_smul_one_apply, Submodule.starProjection_eq_self_iff.mpr
     ((gaugeInvariant G).starProjection_apply_mem ψ), sub_neg_eq_add] at hres
 
-variable [FiniteDimensional ℂ M] (hVs : (∑ k, V k).IsSymmetric)
+variable (hVs : (∑ k, V k).IsSymmetric)
 include hVs
+
+/-- **The low spectrum of `H_G + V` in every dimension**: the min–max levels of `H_G + V` below
+the dimension of the gauge-invariant subspace `K` are those of `-(λ c)⁻¹ P V² P` on `K` up to
+`2 v³ / (λ g)²`. Neither the Hilbert space nor `K` is assumed finite-dimensional. -/
+theorem abs_level_sub_level_secondOrder_le [(gaugeInvariant G).HasOrthogonalProjection] {k : ℕ}
+    (hk : ∃ W : Submodule ℂ (gaugeInvariant G), k < Module.finrank ℂ W) :
+    |level (penalty G (l : ℂ) + ∑ k, V k) k -
+        level (effectiveOn (gaugeInvariant G) (∑ k, V k) (((l * c : ℝ) : ℂ)⁻¹ • 1)) k| ≤
+      2 * v ^ 3 / (l * g) ^ 2 :=
+  abs_level_sub_level_effectiveOn_le (isSymmetric_penalty hG l)
+    (fun _ hx ↦ penalty_apply_of_isGaugeInvariant _ (mem_gaugeInvariant.mp hx)) (mul_pos hl hg)
+    (gap_penalty hG hl.le hint) hVs hv0 hv hv4
+    (resolvent_spec hG (mul_ne_zero hl.ne' hc0) hV hc) hk
+
+variable [FiniteDimensional ℂ M]
 
 /-- **The eigenvalues of `H_G + V` near the gauge-invariant sector are those of the
 second-order effective Hamiltonian `-(λ c)⁻¹ P V² P` up to `O(‖V‖³ / λ²)`**: on a
