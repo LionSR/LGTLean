@@ -12,7 +12,7 @@ import LGTLean.Models.SU2Lattice.FluxTruncation
 The truncated Kogut–Susskind Hamiltonian of the library,
 `LGT.SU2Lattice.Untruncated.truncatedHamiltonian`, keeps the spins `j ≤ N/2` in the link variables.
 This file bounds the difference of its time evolution from that of the untruncated theory with
-fermions, on any finite lattice: with `4 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for every link, a state of
+fermions, on any finite lattice: with `2 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for every link, a state of
 spins `2 j_e ≤ k` and the cutoff `2 j ≤ k + r`, by at most
 `(√|E| (χ|T|)^{r+1}/(r+1)! + |E| (χ|T|)^{r+2}/(r+2)!) ‖x‖`
 (`LGT.SU2Lattice.Untruncated.evolution_truncatedHamiltonian`).
@@ -114,11 +114,11 @@ theorem existsUnique_isGeneratedBy_truncated :
 
 /-- **The truncated `SU(2)` lattice gauge theory approximates the untruncated one.** Let `U` be the
 unitary group of the Kogut–Susskind Hamiltonian with fermions and all spins, and `U'` that of the
-Hamiltonian truncated at `2 j ≤ k + r`. If `4 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for every link and `x`
+Hamiltonian truncated at `2 j ≤ k + r`. If `2 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for every link and `x`
 has `2 j_e ≤ k` on every link, then for all times `T`
 `‖U(T) x - U'(T) x‖ ≤ (√|E| (χ|T|)^{r+1} / (r+1)! + |E| (χ|T|)^{r+2} / (r+2)!) ‖x‖`. -/
-theorem evolution_truncatedHamiltonian {χ : ℝ} (hχ0 : 0 ≤ χ)
-    (hχ : ∀ e, 4 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ) {k r : ℕ}
+theorem evolution_truncatedHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {χ : ℝ} (hχ0 : 0 ≤ χ)
+    (hχ : ∀ e, 2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ) {k r : ℕ}
     {U U' : UnitaryFlow ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
     (hU : IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t))
     (hU' : IsGeneratedBy (configBasis V E) U'
@@ -130,7 +130,8 @@ theorem evolution_truncatedHamiltonian {χ : ℝ} (hχ0 : 0 ≤ χ)
   rw [hermitianHamiltonian_eq] at hU
   rw [hermitianTruncatedHamiltonian_eq] at hU'
   exact (isUnitary D hD Λ).truncation_links (isFluxHeight D hD Λ) (isCutoffOf hD Λ (k + r)) plaq β
-    (linkPath Λ) t hplaq (fun _ ↦ List.nodup_singleton _) (diagTerm_configBasis D hD Λ g2 m) hU hU'
+    (linkPath Λ) t hplaq (fun _ ↦ List.nodup_singleton _) hloop (diagTerm_configBasis D hD Λ g2 m)
+    hU hU'
     hχ0 (fun e ↦ (fluxConstant_eq Λ plaq β t e).trans_le (hχ e)) hx T
 
 end Untruncated
