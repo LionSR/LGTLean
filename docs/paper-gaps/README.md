@@ -162,6 +162,12 @@ Notes:
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
   with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
+- `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
+  bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
+  (a path of three levels has leakage `0.422` against the bound `0.354`), and
+  `thm:truncate_ham` is false at `Λ̃ = Λ₀`. A single Dyson expansion gives
+  explicit bounds at all times; for `r = 0`, the case of gauge theories, the
+  printed statement is correct.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
