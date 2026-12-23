@@ -505,9 +505,22 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   (`physical_inf_ker_evalPhiZero`); `divergence_sum`, `divergence_zsmul` moved to
   `Gauge/Divergence.lean`, and `IsForest.eq_zero_of_isDivergenceFree` derived through
   `IsForest.flow_eq_zero`, for fluxes in any abelian group
-- [ ] for the auxiliary `U(1)`: the hypothesis that the states are sums of states of definite
-  auxiliary charges, proved for the fermion Fock sites; the quotient isomorphism (physical states
-  modulo loop-flux differences ≃ physical states of total charge zero) as a linear equivalence
+- [x] for the auxiliary `U(1)` with fermion Fock sites
+  (`Reduction/FermionElimination/AuxiliaryU1Fock.lean`): on a tensor product of sites spanned by
+  eigenvectors of their couplings, every state is a sum of states of definite auxiliary charges
+  (`LGT.GaugeSystem.iSup_auxChargeSpace_tensor_eq_top`); on Fock sites the products `v₁∧⋯∧v_k`
+  are such eigenvectors (`LGT.AuxiliaryU1.span_fockCharge_eq_top`), so the image of `ev`, the
+  twirl and the quotient isomorphism hold with no hypothesis on the matter
+  (`mem_map_evalPhiZero_physical_iff_tensor_fock`, `range_auxTwirl_tensor_fock`,
+  `tensorFockQuotEquiv`)
+- [x] the quotient isomorphism (`Reduction/FermionElimination/AuxiliaryU1Twirl.lean`): physical
+  states modulo the loop-flux differences are isomorphic to the image of `ev` on any lattice
+  (`LGT.GaugeSystem.evalPhiZeroQuotEquiv`) and, when every vertex is joined to a root, to the
+  physical states of total charge zero (`evalPhiZeroQuotEquivChargeZero`), the corrected form of
+  arXiv:1905.00652, lines 828–833; on a tree `ev` itself is an isomorphism
+  (`evalPhiZeroEquivOfIsForest`)
+- [ ] the staggering constant of `Q_0` (arXiv:1905.00652, lines 508–513) as a static charge in the
+  auxiliary Gauss law; the `RepBasisLattice.fockSystem` instance of the Fock corollaries
 - [x] compared with the printed Hamiltonians of arXiv:1905.00652: the projector `P_0(x + e_i)`
   is on the wrong side in `Hspinphys` and in the final Hamiltonian (verified against the
   source's conventions); `docs/paper-gaps/zc19_hardcore_projector_order.tex`

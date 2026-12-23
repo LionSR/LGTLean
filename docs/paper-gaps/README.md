@@ -34,7 +34,9 @@ Notes:
   charge zero (local fix). The claimed isomorphism of physical spaces (lines
   828–833) is false on lattices with a closed path, open boundaries included:
   `ev` is injective on the physical states iff the lattice is a forest
-  (formalized, with the kernel element on a closed path).
+  (formalized, with the kernel element on a closed path). The corrected form, for
+  the fermion Fock sites of the source: physical states modulo the loop-flux
+  differences are isomorphic to the physical states of total charge zero.
 - `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
   `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
   physical state; its inverse removes it, and the Gauss law gives

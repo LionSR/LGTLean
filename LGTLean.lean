@@ -267,6 +267,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
+import LGTLean.Reduction.FermionElimination.AuxiliaryU1Fock
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Twirl
 import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
