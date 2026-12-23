@@ -16,7 +16,7 @@ The second order of `LGTLean.Net.SchriefferWolff.Perturbation` stated without th
 
 with error at most `(125 / 8) ‖V‖³ / Δ²` for `5 ‖V‖ ≤ Δ` when one part of the spectrum lies in a
 ball and the other outside the concentric ball of radius larger by `Δ`, and at most
-`2250 ‖V‖³ / (π Δ)²` for `60 ‖V‖ ≤ π Δ` for two parts in general position at distance `Δ`.
+`(125 π² / 32) ‖V‖³ / Δ²` for `5 π ‖V‖ ≤ 2 Δ` for two parts in general position at distance `Δ`.
 
 The file states no gauge theory and belongs in QICLean.
 
@@ -68,24 +68,25 @@ theorem norm_effective_sub_le_of_isBallSeparated (hΔ : 0 < Δ) (hH : IsSelfAdjo
     ring
 
 /-- **The second-order effective Hamiltonian for any separated part of the spectrum.** The parts
-may interlace: only the distance `Δ` between them is used, and `60 ‖V‖ ≤ π Δ`. Source:
+may interlace: only the distance `Δ` between them is used, and `5 π ‖V‖ ≤ 2 Δ`. Source:
 arXiv:1105.0675, `Heff` and `H1`, lines 981 and 1003, for an interval. -/
 theorem norm_effective_sub_le_of_hasSpectralGap (hΔ : 0 < Δ) (hH : IsSelfAdjoint H₀)
-    (hV : IsSelfAdjoint V) (hs : HasSpectralGap H₀ s Δ) (hv : 60 * ‖V‖ ≤ Real.pi * Δ)
+    (hV : IsSelfAdjoint V) (hs : HasSpectralGap H₀ s Δ) (hv : 5 * Real.pi * ‖V‖ ≤ 2 * Δ)
     (hS : IsOffDiag (spectralProj s H₀) S₁) (hS' : ⁅H₀, S₁⁆ = offDiag (spectralProj s H₀) V) :
     ‖DirectRotation.effective (spectralProj s H₀) (spectralProj (nearSpectrum H₀ s (Δ / 2))
           (H₀ + V)) (H₀ + V) -
         (spectralProj s H₀ * H₀ + spectralProj s H₀ * V * spectralProj s H₀ +
           (1 / 2 : ℂ) • (spectralProj s H₀ * ⁅S₁, offDiag (spectralProj s H₀) V⁆ *
-            spectralProj s H₀))‖ ≤ 2250 * ‖V‖ ^ 3 / (Real.pi * Δ) ^ 2 := by
+            spectralProj s H₀))‖ ≤ 125 * Real.pi ^ 2 / 32 * ‖V‖ ^ 3 / Δ ^ 2 := by
   obtain ⟨L, hL⟩ := exists_isGapInverse_of_hasSpectralGap hΔ hH hs
-  have hπΔ : 0 < Real.pi * Δ := by positivity
+  have hΔ2 : 0 < 2 * Δ := by positivity
   refine (norm_effective_sub_le_aux hΔ hH hV hs hL ?_ ?_ hS hS').trans_eq ?_
-  · rw [inv_eq_one_div, div_le_div_iff₀ hΔ hπΔ, one_mul]
-    exact mul_le_mul_of_nonneg_right (by linarith [Real.pi_le_four]) hΔ.le
-  · rw [show 5 * (12 / (Real.pi * Δ)) * ‖V‖ = 60 * ‖V‖ / (Real.pi * Δ) by ring, div_le_one hπΔ]
+  · rw [inv_eq_one_div, div_le_div_iff₀ hΔ hΔ2, one_mul]
+    exact mul_le_mul_of_nonneg_right Real.two_le_pi hΔ.le
+  · rw [show 5 * (Real.pi / (2 * Δ)) * ‖V‖ = 5 * Real.pi * ‖V‖ / (2 * Δ) by ring, div_le_one hΔ2]
     exact hv
   · rw [div_pow]
+    field_simp
     ring
 
 end SchriefferWolff
