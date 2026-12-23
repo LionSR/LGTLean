@@ -45,6 +45,10 @@ representative functions of $SU(N)$, without truncation.
   eigenvalue of $H_E$ on the gauge-invariant states is at least
   $\frac{g^2}{2}C_F\operatorname{dist}(x,y)$. For a quark at $x$ and an antiquark
   at $y$ this is the least eigenvalue.
+\item With the magnetic term, at every coupling $g^2>0$ and for every path $p$
+  from $x$ to $y$ that follows no link twice, the infima of the energy over the
+  gauge-invariant states satisfy
+  $E(x,y)\le E_0+\frac{g^2}{2}C_F|p|$. The source has no such statement.
 \end{enumerate}
 
 \section{Deviation}
@@ -56,12 +60,15 @@ representative functions of $SU(N)$, without truncation.
   plaquette, and the gap is smaller.
 \item The gap and the lower bound on the static energy are those of $H_E$ alone,
   the limit $g^2\to\infty$ at a fixed lattice spacing. They say nothing about
-  the continuum limit $g^2\to0$.
+  the continuum limit $g^2\to0$. A lower bound with the magnetic term is proved
+  only for $SU(2)$
+  (\texttt{docs/paper-gaps/zcr16\_su2\_mass\_gap\_confinement.tex}).
 \item The states are finite linear combinations of products of representative
   functions, a dense subspace of $L^2(SU(N)^E)$. That their eigenvalues are the
   spectrum of the self-adjoint closure of $H_E$ is not formalized. The
   inequalities for the quadratic form extend to its closure by continuity, but
-  this is not formalized either.
+  this is not formalized either. The energies $E_0$ and $E(x,y)$ of item~4 are
+  infima over this dense subspace.
 \item For $U(N)$ the sharp bound for one link is not proved.
 \end{enumerate}
 
@@ -89,6 +96,17 @@ excited links on the boundary of the region and multiplies it by the charge
 $\ne1$. Hence the excited links meet every cut between $x$ and $y$, and there are
 at least $\operatorname{dist}(x,y)$ of them.
 
+\section{Proof of the upper bound}
+
+For a gauge-invariant state $\psi$ without charges let
+$\Phi=\sum_{ij}|i\rangle_x|j\rangle_yW(p)_{ij}\psi$. This state is gauge invariant
+and $\|\Phi\|^2=N\|\psi\|^2$. The Wilson loops commute with $W(p)$. For a link of $p$
+the Leibniz rule gives
+$\sum_{ij}\langle W_{ij}\psi,\mathbf{E}_e^2W_{ij}\psi\rangle
+=N\langle\psi,(\mathbf{E}_e^2+C_F)\psi\rangle$; the cross term contains
+$\operatorname{tr}(U^{-1}T_aU)=\operatorname{tr}T_a=0$. Hence the energy of $\Phi$
+exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
+
 \section{Formal status}
 
 \texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_specialUnitary} and
@@ -98,7 +116,9 @@ at least $\operatorname{dist}(x,y)$ of them.
 (in \texttt{LGTLean/Models/YangMills/StrongCouplingGap.lean}),
 \texttt{LGT.YangMills.exists\_eigenvalue\_eq\_and\_le\_static} and
 \texttt{LGT.YangMills.isLeast\_electric\_quarkPair} (in
-\texttt{LGTLean/Models/YangMills/StaticCharges.lean}). Elimination: the infinite
+\texttt{LGTLean/Models/YangMills/StaticCharges.lean}) and
+\texttt{LGT.YangMills.groundEnergy\_quarkPair\_le} (in
+\texttt{LGTLean/Models/YangMills/StringTensionUpper.lean}). Elimination: the infinite
 lattice is outside the scope of the library; item~3 of the deviations needs the
 theory of the self-adjoint closure.
 

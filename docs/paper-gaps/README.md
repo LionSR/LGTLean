@@ -344,4 +344,5 @@ Notes:
   `SU(N)` at strong coupling and the energy of static charges
   (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices for the
   electric Hamiltonian alone, on the untruncated link space, as
-  `(g²/2)(N² - 1)/(2N)` times the girth and the distance.
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance; with the magnetic term
+  only the upper bound on the static potential is proved.

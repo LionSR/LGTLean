@@ -20,7 +20,8 @@ truncation of the link spaces, and for every path `p` from `x` to `y` that follo
 `(g²/2) (N² - 1)/(2N)`**, its value at strong coupling
 (`LGTLean/Models/YangMills/StaticCharges.lean`), in units of the lattice spacing.
 
-*Proof.* For a gauge-invariant state `ψ` of the pure theory take `Φ = Σ_{ij} |i⟩_x |j⟩_y W(p)_{ij} ψ`.
+*Proof.* For a gauge-invariant state `ψ` of the pure theory take
+`Φ = Σ_{ij} |i⟩_x |j⟩_y W(p)_{ij} ψ`.
 The magnetic term commutes with the Wilson line. In the electric energy of a link of `p` the
 cross term `Σ_a tr(U⁻¹ T_a U) ⟨ψ, E_a ψ⟩` vanishes because `tr T_a = 0`. So there is an identity,
 
@@ -137,8 +138,8 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
 
 include hD hU
 
-/-- **The energy of the string state on any background, at every coupling**: for traceless generators
-with `Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no link twice, the string
+/-- **The energy of the string state on any background, at every coupling**: for traceless
+generators with `Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no link twice, the string
 state `Φ` on the state `ψ` of the pure theory satisfies
 `⟨Φ, H Φ⟩ = N (⟨ψ, H ψ⟩ + (g²/2) C |p| ⟨ψ, ψ⟩)`, and `⟨Φ, Φ⟩ = N ⟨ψ, ψ⟩`
 (`LGT.YangMills.latticeInner_pairState`). -/
@@ -157,10 +158,11 @@ theorem latticeInner_pairState_staticHamiltonian {C : ℂ}
   obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
     hU (fun a ↦ a.elim) fun a ↦ a.elim
   have h1 := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
-  rw [h1, h1, h1, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-    Module.End.one_apply, ← Nat.cast_smul_eq_nsmul ℂ, map_smul, map_add, map_smul, smul_eq_mul,
+  rw [h1, h1, h1, ← Nat.cast_smul_eq_nsmul ℂ, LinearMap.smul_apply, LinearMap.add_apply,
+    LinearMap.smul_apply, Module.End.one_apply, map_smul, map_add, map_smul, smul_eq_mul,
     smul_eq_mul]
 
+omit [DecidableEq E] in
 /-- The scalar product of a nonzero state with itself is positive. -/
 theorem re_latticeInner_self_pos {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
     [∀ v, Module ℂ (MM v)] {κM : V → Type*} [∀ v, Fintype (κM v)]
@@ -247,16 +249,14 @@ theorem neg_mul_le_latticeInner_staticHamiltonian (hT : ∀ a, (T a).1.IsHermiti
     hU (fun a ↦ a.elim) fun a ↦ a.elim
   have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
   have hc : (-(1 / (2 * (g2 : ℂ)))) = ((-(1 / (2 * g2)) : ℝ) : ℂ) := by push_cast; ring
-  rw [staticHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, hI ψ (_ + _),
-    map_add, map_smul, map_sum, hc, smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul,
-    Complex.re_sum, ← hI]
-  simp only [hI ψ (LinearMap.add _ _ _)] at hW
-  simp only [← hI]
+  simp only [hI] at hE hW ⊢
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hW
+  rw [staticHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+    map_add, map_smul, map_sum, hc, smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul,
+    Complex.re_sum]
   have h1 := mul_le_mul_of_nonneg_left hW (show 0 ≤ 1 / (2 * g2) by positivity)
-  have h2 : 1 / (2 * g2) * (Fintype.card P * (2 * Fintype.card n * (latticeInner bM μ ψ ψ).re)) =
-      Fintype.card n / g2 * Fintype.card P * (latticeInner bM μ ψ ψ).re := by
-    field_simp
+  have h2 : ∀ r : ℝ, 1 / (2 * g2) * (Fintype.card P * (2 * Fintype.card n * r)) =
+      Fintype.card n / g2 * Fintype.card P * r := fun r ↦ by field_simp
   rw [h2] at h1
   linarith
 
