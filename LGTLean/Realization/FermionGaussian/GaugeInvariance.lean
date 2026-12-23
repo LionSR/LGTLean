@@ -160,22 +160,6 @@ section Basis
 
 variable {n : Type*} [Fintype n] [LinearOrder n]
 
-/-- `Λ(diag d) |t⟩ = ∏_{a ∈ t} d_a |t⟩`. -/
-theorem secondQ_diagonal_basis (d : n → ℂ) (t : Finset n) :
-    secondQ (diagonal d) (basis n t) = (∏ a ∈ t, d a) • basis n t := by
-  induction t using Finset.induction_on with
-  | empty => rw [basis_empty, secondQ_one_apply, Finset.prod_empty, one_smul]
-  | insert a t ha ih =>
-    have h : basis n (insert a t) = insertSign a t • cdag a (basis n t) := by
-      rw [cdag_basis_of_notMem ha, smul_smul, insertSign_mul_self ha, one_smul]
-    have h1 : secondQ (diagonal d) (cdag a (basis n t)) =
-        d a • cdag a (secondQ (diagonal d) (basis n t)) := by
-      rw [secondQ_cdag_apply, Finset.sum_eq_single a, diagonal_apply_eq]
-      · intro b _ hb
-        rw [diagonal_apply_ne _ hb, zero_smul]
-      · exact fun h ↦ absurd (Finset.mem_univ a) h
-    rw [h, map_smul, h1, ih, map_smul, Finset.prod_insert ha, smul_smul (d a), smul_comm]
-
 /-- `G |t⟩ = (Σ_{a ∈ t} w_a) |t⟩`. -/
 theorem chargeOp_basis (w : n → ℂ) (t : Finset n) :
     chargeOp w (basis n t) = (∑ a ∈ t, w a) • basis n t := by
