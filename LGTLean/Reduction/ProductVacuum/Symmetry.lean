@@ -257,8 +257,8 @@ variable (o) in
 /-- **A symmetric dressing** of the vacuum of a matrix `H` by an invertible matrix `S` that
 commutes with the matrices of a set `𝒲`: the state `ψ = S |o⟩` has component one on the vacuum and
 is an eigenvector of `H` with a simple eigenvalue `E₀`; and an eigenvector `φ` with another
-eigenvalue `λ` satisfies `Re λ ≥ Re E₀ + δ n` as soon as the configurations of `S⁻¹ φ`, other than the
-vacuum, have at least `n` excited sites. -/
+eigenvalue `λ` satisfies `Re λ ≥ Re E₀ + δ n` as soon as the configurations of `S⁻¹ φ`, other than
+the vacuum, have at least `n` excited sites. -/
 structure IsSymmetricDressing (H : Matrix (Config X) (Config X) ℂ) (δ : ℝ)
     (𝒲 : Set (Matrix (Config X) (Config X) ℂ)) (S : (Matrix (Config X) (Config X) ℂ)ˣ) (E₀ : ℂ) :
     Prop where
@@ -345,8 +345,8 @@ theorem IsWeakPerturbation.mulVec_step (h : IsWeakPerturbation o ε Φ Δ v k d)
 /-- **The symmetric dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be
 a weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `𝒲` be a set of product matrices `⊗_e w_e` that
 fix the vacuum, commute with the energies `ε_e` and with `Σ_p V_p`. There is a dressing of the
-vacuum that commutes with all of them, with `δ = Δ - 2 e v d`. The bounds are uniform in the number of
-sites, of states of a site, and of terms, and no commutation among the symmetries is assumed. -/
+vacuum that commutes with all of them, with `δ = Δ - 2 e v d`. The bounds are uniform in the number
+of sites, of states of a site, and of terms, and no commutation among the symmetries is assumed. -/
 theorem IsWeakPerturbation.exists_isSymmetricDressing (h : IsWeakPerturbation o ε Φ Δ v k d)
     (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
     (hε : ∀ w ∈ 𝒲, ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
