@@ -321,4 +321,5 @@ Notes:
 - `zcr16_strong_coupling_string_tension.tex` (scope restriction, open): the string tension of
   arXiv:1503.02312 (lines 1075–1157) is computed at order zero in the magnetic
   term; the formal lower bound holds at small nonzero magnetic coupling, on
-  finite lattices, uniformly in the volume and in the flux cutoff.
+  finite lattices, uniformly in the volume and in the flux cutoff, and without a
+  cutoff; the upper bound `g²/2` holds at every coupling.

@@ -41,6 +41,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StrongCouplingU1
@@ -87,6 +88,7 @@ import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
@@ -106,6 +108,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PrescribedDivergence
+import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy

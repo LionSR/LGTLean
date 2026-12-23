@@ -1690,7 +1690,15 @@ Stage 10, started:
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
   `hypercubic_untruncated`)
-- [ ] an upper bound of the string tension of `U(1)`
+- [x] the upper bound of the static potential, at every coupling and on any finite lattice: for
+  charges `div w` the ground energy of the sector is at most `E₀ + (g²/2) Σ_e w_e²`, by shifting a
+  trial state or its charge conjugate (`Examples/StringTensionUpper.lean`,
+  `LGT.StrongCoupling.minMaxValue_fluxSector_divergence_le`; `ℤ_N` in
+  `minMaxValue_pairCharge_hamiltonianZN_le`); with the lower bound, the potential per link of unit
+  charges lies in `[g²/2 − 2e d/g², g²/2]` at strong coupling (`string_tension_bounds`,
+  `hypercubic_string_tension`)
+- [ ] a lower bound of the potential that grows with the charge, and the limit of the potential per
+  link at large distance
 - [ ] the untruncated `SU(N)` theory on representative functions
 
 Notes for whoever continues:
