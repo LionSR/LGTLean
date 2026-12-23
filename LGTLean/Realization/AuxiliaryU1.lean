@@ -9,6 +9,7 @@ import LGTLean.Realization.FermionFock
 import LGTLean.Gauge.Forest
 import LGTLean.Net.WeightVectors
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 
 /-!
 # The auxiliary `U(1)` gauge field in the flux basis
@@ -49,6 +50,8 @@ configuration `φ = 0` is stated through this functional, or through the rank-on
   `⟨φ = 0| e^{±iφ} = ⟨φ = 0|`.
 * `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_U`, `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_Urev` —
   the operator `|{l = 0}⟩⟨{φ = 0}|` absorbs `e^{±iφ_ℓ}` on every link.
+* `LGT.AuxiliaryU1.span_fockCharge_eq_top` — the Fock space of a site is spanned by states of
+  definite auxiliary charge, the products of one-particle vectors.
 * `LGT.AuxiliaryU1.chargeChar_injective` — distinct charges have distinct characters.
 * `LGT.AuxiliaryU1.auxFlux_basisVec` — the auxiliary gauge transformation `a` multiplies the flux
   state `|k⟩` by `(∏_v a_v^{div_v k})⁻¹`: the flux basis diagonalizes it, with the charges the
@@ -237,6 +240,31 @@ def fockCharge : (FermionFock.matter Dj).AuxCharge circleRep where
     rw [Finset.sum_eq_single i (fun b _ hb ↦ by simp [Ne.symm hb]) (by simp)]
     simp
     rfl
+
+/-- **A product of `k` one-particle vectors has auxiliary charge `k`**:
+`Λ(θ 1) (v₁ ∧ ⋯ ∧ v_k) = θ^k v₁ ∧ ⋯ ∧ v_k`. -/
+theorem fockCharge_ιMulti (θ : Circle) {k : ℕ} (x : Fin k → n → ℂ) :
+    ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n))
+        (ExteriorAlgebra.ιMulti ℂ k x) = (θ : ℂ) ^ k • ExteriorAlgebra.ιMulti ℂ k x := by
+  change FermionFock.secondQ (scalarRep n θ) (ExteriorAlgebra.ιMulti ℂ k x) = _
+  have hx : Matrix.toLin' (scalarRep n θ) ∘ x = fun i ↦ (θ : ℂ) • x i := by
+    funext i
+    ext j
+    simp [scalarRep_apply, Matrix.mulVec_diagonal]
+  rw [FermionFock.secondQ_apply, ExteriorAlgebra.map_apply_ιMulti, hx,
+    AlternatingMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+/-- **The Fock space is spanned by states of definite auxiliary charge**: the coupling
+`θ ↦ θ^{n}` is diagonalizable, with the products of one-particle vectors as eigenvectors. This
+is the property of the source's fermions used in arXiv:1905.00652, lines 806–810. -/
+theorem span_fockCharge_eq_top :
+    Submodule.span ℂ {x : FermionFock.Fock n | ∃ k : ℤ, ∀ θ : Circle,
+      ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) x =
+        ((θ ^ k : Circle) : ℂ) • x} = ⊤ := by
+  refine eq_top_iff.2 ((ExteriorAlgebra.ιMulti_span (R := ℂ) (M := n → ℂ)).symm.le.trans
+    (Submodule.span_mono ?_))
+  rintro _ ⟨⟨k, x⟩, rfl⟩
+  exact ⟨k, fun θ ↦ by rw [fockCharge_ιMulti, zpow_natCast, Circle.coe_pow]⟩
 
 /-- The parity of a fermion site commutes with its coupling to the auxiliary `U(1)`. -/
 theorem commute_parity_fockCharge (θ : Circle) :
