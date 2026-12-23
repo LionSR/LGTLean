@@ -109,9 +109,8 @@ Notes:
   false when the far region of a link contains another link at the
   transformed end: a nonzero gauge-invariant state of the Klein four-group on
   two vertices joined by two links, with injective link tensors, violates both
-  conclusions, at the target of a link and, by the mirror image, at its source
-  (`Examples/PEPS/FarRegionCounterexample.lean`,
-  `Examples/PEPS/FarRegionCounterexampleSource.lean`). The source's
+  conclusions, at the target of a link and, with the links reversed, at its
+  source (`Examples/PEPS/FarRegionCounterexample.lean`). The source's
   "without loss of generality" (lines 872–876) removes such links from an
   injective region, which need not keep it injective. The corrected statements
   assume left and right injective link tensors (as the proof and the caption
