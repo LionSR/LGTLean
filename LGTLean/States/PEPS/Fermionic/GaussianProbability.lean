@@ -131,7 +131,7 @@ theorem covMajorana_vertexState :
   covMajorana_gaussianState_blockDiagonal _ T
 
 /-- **The covariance matrix `Γ_in` of the bonds is the direct sum of those of the links.** Source:
-arXiv:1710.11013, lines 462–464. -/
+arXiv:1710.11013, lines 465–466. -/
 theorem covMajorana_bondState :
     (covMajorana (bondState B)).submatrix (sigmaModes (linkEquiv r s))
         (sigmaModes (linkEquiv r s)) =
