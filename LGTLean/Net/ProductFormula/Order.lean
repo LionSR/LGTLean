@@ -25,8 +25,8 @@ Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912
 `order.tex`, line 13 (the conditions on the derivatives) and line 76 (rules for order
 conditions); `theory.tex`, lines 58–85 (the three types of error) and 105–125 (the equivalent order
 conditions); `prelim.tex`, lines 134–151 (order `2k` of `𝒮_{2k}`, which the source quotes from
-Suzuki). The source assumes infinitely differentiable operator-valued functions; the functions
-here are analytic, and the order of vanishing is Mathlib's `analyticOrderAt`.
+Suzuki). The conditions are proved for curves with `p + 1` continuous derivatives at `0`, where the
+source assumes infinitely many.
 
 ## Main definitions
 
@@ -34,7 +34,8 @@ here are analytic, and the order of vanishing is Mathlib's `analyticOrderAt`.
 
 ## Main results
 
-* `ProductFormula.isBigO_pow_iff`, `ProductFormula.isBigO_pow_iff_iteratedDeriv`.
+* `ProductFormula.isBigO_pow_iff_iteratedDeriv`, `ProductFormula.isBigO_pow_succ_iff_deriv` — the
+  conditions on the derivatives.
 * `ProductFormula.isOrder_tfae` — the equivalent order conditions.
 * `ProductFormula.isOrder_one_iff` — order `1` is `∑ X = H`.
 * `ProductFormula.expGrowth_sum` — growth of `e^{t ∑ X}`.
@@ -47,51 +48,113 @@ open scoped Topology
 
 namespace ProductFormula
 
-/-! ### Orders of vanishing of analytic curves -/
+/-! ### Orders of vanishing of curves -/
 
-section Analytic
+section Vanishing
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E}
 
-/-- An analytic curve is `O(t^n)` exactly when it vanishes to order `n` at `0`. -/
-theorem isBigO_pow_iff (hf : AnalyticAt ℝ f 0) (n : ℕ) :
-    f =O[𝓝 0] (fun t : ℝ ↦ t ^ n) ↔ (n : ℕ∞) ≤ analyticOrderAt f 0 := by
-  constructor
-  · intro h
-    by_contra hlt
-    rw [not_le] at hlt
-    have htop : analyticOrderAt f 0 ≠ ⊤ := hlt.ne_top
-    have hm : analyticOrderNatAt f 0 < n := by
-      rw [← Nat.cast_analyticOrderNatAt htop] at hlt
-      exact_mod_cast hlt
-    have h1 := (hf.isTheta_pow_sub htop).symm.isBigO.trans h
-    simp only [sub_zero] at h1
-    have h2 := h1.trans_isLittleO (isLittleO_pow_pow (𝕜 := ℝ) hm)
-    refine isLittleO_irrefl ?_ h2
-    have h3 : ∃ᶠ t : ℝ in 𝓝 0, t ≠ 0 :=
-      (frequently_iff_neBot.mpr (inferInstanceAs (𝓝[{0}ᶜ] (0 : ℝ)).NeBot))
-    exact h3.mono fun t ht ↦ pow_ne_zero _ ht
-  · intro h
-    obtain ⟨g, hg, hfg⟩ := (natCast_le_analyticOrderAt hf).mp h
-    have h1 : (fun t : ℝ ↦ t ^ n • g t) =O[𝓝 0] fun t : ℝ ↦ t ^ n • (1 : ℝ) :=
-      (isBigO_refl _ _).smul (hg.continuousAt.isBigO_one ℝ)
-    simp only [smul_eq_mul, mul_one] at h1
-    exact h1.congr' (hfg.mono fun t ht ↦ by simp [ht]) .rfl
+/-- A curve that is differentiable near `0`, vanishes at `0` and has derivative `O(t^n)` is
+`O(t^{n+1})`, by the mean value inequality. -/
+private theorem isBigO_pow_succ_of_deriv {n : ℕ} (hf : ∀ᶠ t in 𝓝 (0 : ℝ), DifferentiableAt ℝ f t)
+    (h0 : f 0 = 0) (h : deriv f =O[𝓝 0] fun t : ℝ ↦ t ^ n) :
+    f =O[𝓝 0] fun t : ℝ ↦ t ^ (n + 1) := by
+  obtain ⟨C, hC0, hC⟩ := h.exists_nonneg
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp (hf.and hC.bound)
+  refine IsBigO.of_bound C ?_
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ] with t ht
+  rw [mem_ball_zero_iff] at ht
+  have hs : ∀ u ∈ Metric.closedBall (0 : ℝ) |t|, u ∈ Metric.ball (0 : ℝ) δ := fun u hu ↦
+    Metric.closedBall_subset_ball ht hu
+  have h1 := (convex_closedBall (0 : ℝ) |t|).norm_image_sub_le_of_norm_deriv_le (f := f)
+    (C := C * |t| ^ n) (fun u hu ↦ (hball u (hs u hu)).1) (fun u hu ↦ ?_)
+    (Metric.mem_closedBall_self (abs_nonneg t)) (y := t) (by simp)
+  · rwa [h0, sub_zero, sub_zero, mul_assoc, Real.norm_eq_abs, ← pow_succ, ← Real.norm_eq_abs,
+      ← norm_pow] at h1
+  · refine (hball u (hs u hu)).2.trans (mul_le_mul_of_nonneg_left ?_ hC0)
+    rw [norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg u) (mem_closedBall_zero_iff.mp hu) n
+
+/-- A curve with `n + 1` continuous derivatives has a derivative with `n` of them. -/
+private theorem contDiffAt_deriv {n : ℕ} (hf : ContDiffAt ℝ (n + 1 : ℕ) f 0) :
+    ContDiffAt ℝ n (deriv f) 0 :=
+  (hf.fderiv_right (m := n) (by push_cast; exact le_rfl)).clm_apply contDiffAt_const
+
+private theorem isBigO_pow_of_iteratedDeriv {n : ℕ} (hf : ContDiffAt ℝ n f 0)
+    (h : ∀ i < n, iteratedDeriv i f 0 = 0) : f =O[𝓝 0] fun t : ℝ ↦ t ^ n := by
+  induction n generalizing f with
+  | zero => simpa using hf.continuousAt.isBigO_one ℝ
+  | succ n ih =>
+    refine isBigO_pow_succ_of_deriv ?_ (by simpa using h 0 n.succ_pos)
+      (ih (contDiffAt_deriv hf) fun i hi ↦ ?_)
+    · exact (hf.eventually (by simp)).mono fun t ht ↦ ht.differentiableAt (by simp)
+    · rw [← iteratedDeriv_succ']
+      exact h (i + 1) (by omega)
+
+/-- The derivatives at `0` of a polynomial of degree less than `n`. -/
+private theorem iteratedDeriv_sum_pow_smul {n : ℕ} (c : ℕ → E) {i : ℕ} (hi : i < n) :
+    iteratedDeriv i (fun t : ℝ ↦ ∑ j ∈ Finset.range n, t ^ j • c j) 0 =
+      (i.factorial : ℝ) • c i := by
+  simp (disch := fun_prop) only [iteratedDeriv_fun_sum, iteratedDeriv_smul_const,
+    iteratedDeriv_fun_pow_zero]
+  simp [ite_smul, Finset.sum_ite_eq_of_mem _ _ _ (Finset.mem_range.mpr hi)]
+
+/-- A polynomial of degree less than `n` that is `O(t^n)` vanishes. -/
+theorem eq_zero_of_sum_pow_smul_isBigO {n : ℕ} {c : ℕ → E}
+    (h : (fun t : ℝ ↦ ∑ i ∈ Finset.range n, t ^ i • c i) =O[𝓝 0] fun t : ℝ ↦ t ^ n) :
+    ∀ i < n, c i = 0 := by
+  replace h := h.mono (nhdsWithin_le_nhds (s := {0}ᶜ))
+  induction n generalizing c with
+  | zero => simp
+  | succ n ih =>
+    have h0 : c 0 = 0 := by
+      have h1 := h.trans_tendsto (((continuous_pow (n + 1)).tendsto' (0 : ℝ) 0 (by simp)).mono_left
+        nhdsWithin_le_nhds)
+      have h2 : Continuous fun t : ℝ ↦ ∑ i ∈ Finset.range (n + 1), t ^ i • c i := by fun_prop
+      have h3 := tendsto_nhds_unique ((h2.tendsto 0).mono_left nhdsWithin_le_nhds) h1
+      simpa [Finset.sum_range_succ'] using h3
+    have h1 : (fun t : ℝ ↦ ∑ i ∈ Finset.range n, t ^ i • c (i + 1)) =O[𝓝[≠] 0]
+        fun t : ℝ ↦ t ^ n := by
+      refine ((isBigO_refl (fun t : ℝ ↦ t⁻¹) (𝓝[≠] 0)).smul h).congr' ?_ ?_ <;>
+        filter_upwards [self_mem_nhdsWithin] with t ht
+      · rw [Finset.sum_range_succ', h0, smul_zero, add_zero, Finset.smul_sum]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [smul_smul, pow_succ', inv_mul_cancel_left₀ ht]
+      · rw [smul_eq_mul, pow_succ', inv_mul_cancel_left₀ ht]
+    rintro (- | i) hi
+    · exact h0
+    · exact ih h1 i (by omega)
+
+/-- **The order condition for derivatives** (arXiv:1912.08854, `order.tex`, `lem:order_cond_deriv`,
+line 13): a curve with `n` continuous derivatives is `O(t^n)` exactly when its derivatives of order
+less than `n` vanish at `0`. -/
+theorem isBigO_pow_iff_iteratedDeriv {n : ℕ} (hf : ContDiffAt ℝ n f 0) :
+    f =O[𝓝 0] (fun t : ℝ ↦ t ^ n) ↔ ∀ i < n, iteratedDeriv i f 0 = 0 := by
+  refine ⟨fun h ↦ ?_, isBigO_pow_of_iteratedDeriv hf⟩
+  set c : ℕ → E := fun i ↦ (i.factorial : ℝ)⁻¹ • iteratedDeriv i f 0 with hc
+  have hP : ContDiffAt ℝ n (fun t : ℝ ↦ ∑ j ∈ Finset.range n, t ^ j • c j) 0 := by fun_prop
+  have h1 : (fun t : ℝ ↦ f t - ∑ j ∈ Finset.range n, t ^ j • c j) =O[𝓝 0] fun t : ℝ ↦ t ^ n :=
+    isBigO_pow_of_iteratedDeriv (hf.sub hP) fun i hi ↦ by
+      rw [iteratedDeriv_fun_sub (hf.of_le (by exact_mod_cast hi.le))
+        (hP.of_le (by exact_mod_cast hi.le)), iteratedDeriv_sum_pow_smul c hi, hc,
+        smul_inv_smul₀ (by exact_mod_cast i.factorial_ne_zero), sub_self]
+  intro i hi
+  have h2 := eq_zero_of_sum_pow_smul_isBigO ((h.sub h1).congr_left fun t ↦ sub_sub_cancel _ _) i hi
+  exact (smul_eq_zero_iff_right (by positivity)).mp h2
+
+/-- **The differentiation rule** (arXiv:1912.08854, `order.tex`, `prop:order_cond_rule`, line 76): a
+curve with `n + 1` continuous derivatives that vanishes at `0` is `O(t^{n+1})` exactly when its
+derivative is `O(t^n)`. -/
+theorem isBigO_pow_succ_iff_deriv {n : ℕ} (hf : ContDiffAt ℝ (n + 1 : ℕ) f 0) (h0 : f 0 = 0) :
+    f =O[𝓝 0] (fun t : ℝ ↦ t ^ (n + 1)) ↔ deriv f =O[𝓝 0] fun t : ℝ ↦ t ^ n := by
+  rw [isBigO_pow_iff_iteratedDeriv hf, isBigO_pow_iff_iteratedDeriv (contDiffAt_deriv hf)]
+  simp only [← iteratedDeriv_succ']
+  refine ⟨fun h i hi ↦ h (i + 1) (by omega), fun h i hi ↦ ?_⟩
+  rcases i with - | i
+  · simpa using h0
+  · exact h i (by omega)
 
 variable [CompleteSpace E]
-
-/-- **The order condition for derivatives** (arXiv:1912.08854, `order.tex`, line 13): an analytic
-curve is `O(t^n)` exactly when its derivatives of order less than `n` vanish at `0`. -/
-theorem isBigO_pow_iff_iteratedDeriv (hf : AnalyticAt ℝ f 0) (n : ℕ) :
-    f =O[𝓝 0] (fun t : ℝ ↦ t ^ n) ↔ ∀ i < n, iteratedDeriv i f 0 = 0 :=
-  (isBigO_pow_iff hf n).trans (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hf)
-
-/-- A curve that vanishes at `0` is `O(t^{n+1})` exactly when its derivative is `O(t^n)`. -/
-theorem isBigO_pow_succ_iff_deriv (hf : AnalyticAt ℝ f 0) (h0 : f 0 = 0) (n : ℕ) :
-    f =O[𝓝 0] (fun t : ℝ ↦ t ^ (n + 1)) ↔ deriv f =O[𝓝 0] fun t : ℝ ↦ t ^ n := by
-  rw [isBigO_pow_iff hf, isBigO_pow_iff hf.deriv, analyticOrderAt_deriv_ge_iff hf h0]
-  push_cast
-  rfl
 
 /-- An analytic curve is `O(t^n)` exactly when it is `t^n` times an analytic curve. -/
 theorem isBigO_pow_iff_exists (hf : AnalyticAt ℝ f 0) (n : ℕ) :
@@ -102,7 +165,7 @@ theorem isBigO_pow_iff_exists (hf : AnalyticAt ℝ f 0) (n : ℕ) :
     obtain ⟨g, hg, hfg⟩ := hf.exists_eq_sum_add_pow_mul n
     refine ⟨g, hg, fun t ↦ ?_⟩
     rw [hfg, Finset.sum_eq_zero fun i hi ↦ by
-      rw [(isBigO_pow_iff_iteratedDeriv hf n).mp h i (Finset.mem_range.mp hi), smul_zero],
+      rw [(isBigO_pow_iff_iteratedDeriv hf.contDiffAt).mp h i (Finset.mem_range.mp hi), smul_zero],
       zero_add]
   · rintro ⟨g, hg, hfg⟩
     have h1 : (fun t : ℝ ↦ t ^ n • g t) =O[𝓝 0] fun t : ℝ ↦ t ^ n • (1 : ℝ) :=
@@ -110,20 +173,7 @@ theorem isBigO_pow_iff_exists (hf : AnalyticAt ℝ f 0) (n : ℕ) :
     simp only [smul_eq_mul, mul_one] at h1
     exact h1.congr_left fun t ↦ (hfg t).symm
 
-/-- A polynomial of degree less than `n` that is `O(t^n)` vanishes. -/
-theorem eq_zero_of_sum_pow_smul_isBigO {n : ℕ} {c : ℕ → E}
-    (h : (fun t : ℝ ↦ ∑ i ∈ Finset.range n, t ^ i • c i) =O[𝓝 0] fun t : ℝ ↦ t ^ n) :
-    ∀ i < n, c i = 0 := by
-  intro i hi
-  have ha : AnalyticAt ℝ (fun t : ℝ ↦ ∑ i ∈ Finset.range n, t ^ i • c i) 0 :=
-    Finset.analyticAt_fun_sum _ fun i _ ↦ by fun_prop
-  have h1 := (isBigO_pow_iff_iteratedDeriv ha n).mp h i hi
-  simp (disch := fun_prop) only [iteratedDeriv_fun_sum, iteratedDeriv_smul_const,
-    iteratedDeriv_fun_pow_zero] at h1
-  simpa [ite_smul, Finset.sum_ite_eq_of_mem _ _ _ (Finset.mem_range.mpr hi),
-    Nat.factorial_ne_zero] using h1
-
-end Analytic
+end Vanishing
 
 /-! ### The equivalent order conditions -/
 
@@ -170,14 +220,14 @@ private theorem analyticAt_exp_neg_smul (X : 𝔸) :
   simpa only [neg_smul, smul_neg] using analyticAt_exp_smul (-X) 0
 
 /-- **The equivalent order conditions** (arXiv:1912.08854, `theory.tex`, lines 105–125). Let `S` be
-an analytic curve with `S(0) = 1` and with continuous inverse `R`. With the additive,
+a curve with `p + 1` continuous derivatives at `0`, with `S(0) = 1` and with inverse `R` continuous
+at `0`. With the additive,
 exponentiated and multiplicative errors
 `𝒯 = S⁻¹ (S' - H S)`, `ℰ = (S' - H S) S⁻¹`, `ℳ = e^{-tH} S - 1` the following are equivalent:
 `S = e^{tH} + O(t^{p+1})`; `𝒯 = O(t^p)`; `ℰ = O(t^p)`; `ℳ = O(t^{p+1})`; the derivatives of
 `S - e^{tH}` of order at most `p` vanish at `0`; and `S' - H S = O(t^p)`. -/
-theorem isOrder_tfae {S R : ℝ → 𝔸} (hS : AnalyticAt ℝ S 0) (h0 : S 0 = 1)
-    (hR : ContinuousAt R 0) (hSR : ∀ t, S t * R t = 1) (hRS : ∀ t, R t * S t = 1) (H : 𝔸)
-    (p : ℕ) :
+theorem isOrder_tfae {S R : ℝ → 𝔸} {p : ℕ} (hS : ContDiffAt ℝ (p + 1 : ℕ) S 0) (h0 : S 0 = 1)
+    (hR : ContinuousAt R 0) (hSR : ∀ t, S t * R t = 1) (hRS : ∀ t, R t * S t = 1) (H : 𝔸) :
     List.TFAE [IsOrder S H p,
       (fun t ↦ R t * (deriv S t - H * S t)) =O[𝓝 0] fun t : ℝ ↦ t ^ p,
       (fun t ↦ (deriv S t - H * S t) * R t) =O[𝓝 0] fun t : ℝ ↦ t ^ p,
@@ -191,19 +241,19 @@ theorem isOrder_tfae {S R : ℝ → 𝔸} (hS : AnalyticAt ℝ S 0) (h0 : S 0 = 
     simp only [mul_sub, exp_neg_smul_mul_exp_smul]
   tfae_have 4 ↔ 6 := by
     rw [isBigO_pow_succ_iff_deriv
-      (((analyticAt_exp_neg_smul H).fun_mul hS).fun_sub analyticAt_const) (by simp [h0]),
+      (((analyticAt_exp_neg_smul H).contDiffAt.mul hS).sub contDiffAt_const) (by simp [h0]),
       ← isBigO_mul_left_iff (f := fun t ↦ deriv S t - H * S t) hn
         (continuousAt_exp_smul H) fun t ↦ exp_smul_mul_exp_neg_smul H t]
-    refine isBigO_congr (hS.eventually_analyticAt.mono fun t ht ↦ ?_) .rfl
+    refine isBigO_congr ((hS.eventually (by simp)).mono fun t ht ↦ ?_) .rfl
     have hd : HasDerivAt (fun u : ℝ ↦ exp ((-u) • H)) (-(exp ((-t) • H) * H)) t := by
       have h := (hasDerivAt_exp_smul_const (𝕂 := ℝ) H (-t)).scomp t (hasDerivAt_neg t)
       rwa [neg_one_smul] at h
-    rw [((hd.fun_mul ht.differentiableAt.hasDerivAt).sub_const 1).deriv]
+    rw [((hd.fun_mul (ht.differentiableAt (by simp)).hasDerivAt).sub_const 1).deriv]
     noncomm_ring
   tfae_have 2 ↔ 6 := isBigO_mul_left_iff hR hS.continuousAt hSR
   tfae_have 3 ↔ 6 := isBigO_mul_right_iff hR hS.continuousAt hRS
   tfae_have 1 ↔ 5 := by
-    rw [IsOrder, isBigO_pow_iff_iteratedDeriv (hS.fun_sub (analyticAt_exp_smul H 0))]
+    rw [IsOrder, isBigO_pow_iff_iteratedDeriv (hS.sub (analyticAt_exp_smul H 0).contDiffAt)]
     simp only [Nat.lt_succ_iff]
   tfae_finish
 
@@ -231,7 +281,7 @@ theorem isOrder_one_iff (r : List 𝔸) (H : 𝔸) : IsOrder (expProd r) H 1 ↔
     have h := (hasDerivAt_expProd r 0).sub (hasDerivAt_exp_smul_const (𝕂 := ℝ) H 0)
     rwa [expProdDeriv_zero, zero_smul, exp_zero, one_mul] at h
   rw [IsOrder, isBigO_pow_iff_iteratedDeriv ((analyticAt_expProd r 0).fun_sub
-    (analyticAt_exp_smul H 0)), ← sub_eq_zero (a := r.sum), ← hd.deriv]
+    (analyticAt_exp_smul H 0)).contDiffAt, ← sub_eq_zero (a := r.sum), ← hd.deriv]
   refine ⟨fun h ↦ by simpa using h 1 (by norm_num), fun h i hi ↦ ?_⟩
   interval_cases i
   · simp [expProd_zero]
@@ -366,7 +416,7 @@ private theorem isOrder_succ_of_eq {S g : ℝ → 𝔸} {H : 𝔸} {p : ℕ} (hS
     (hg : AnalyticAt ℝ g 0) (h0 : g 0 = 0)
     (hSg : ∀ t, S t = exp (t • H) + t ^ (p + 1) • g t) : IsOrder S H (p + 1) := by
   obtain ⟨g', hg', hgg'⟩ := (isBigO_pow_iff_exists hg 1).mp
-    ((isBigO_pow_iff_iteratedDeriv hg 1).mpr fun i hi ↦ by
+    ((isBigO_pow_iff_iteratedDeriv (n := 1) hg.contDiffAt).mpr fun i hi ↦ by
       obtain rfl : i = 0 := by omega
       simpa using h0)
   refine (isOrder_iff_exists hS H (p + 1)).mpr ⟨g', hg', fun t ↦ ?_⟩

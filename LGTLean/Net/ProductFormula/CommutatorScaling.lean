@@ -34,6 +34,10 @@ Two points differ from the source.
 * Only the error operator `𝒮' 𝒮⁻¹ - H` is used, one family of conjugations. The constant
   `Υ^{p+1}/(p+1)` for `|a_j| ≤ 1` is half the one obtained in the source (`rep.tex`).
 
+**Scope restriction (integral form of the remainder):** the remainder of the expansion of a
+conjugation is bounded, as in `thm:comm_exp_conj`, but the source's formula for it as a sum of
+integrals is not stated. Documented in `docs/paper-gaps/cstwz19_commutator_expansion.tex`.
+
 These statements mention no gauge theory and belong in QICLean.
 
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
@@ -53,6 +57,7 @@ Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912
 * `ProductFormula.isOrder_iff_genCoeff` — order `p` as algebraic equations.
 * `ProductFormula.norm_expProd_sub_exp_le` — the error in terms of `alphaComm`.
 * `ProductFormula.norm_productFormula_sub_exp_le` — Trotter error with commutator scaling.
+* `ProductFormula.norm_exp_neg_mul_productFormula_sub_one_le` — the multiplicative error.
 * `ProductFormula.norm_productFormula_pow_sub_exp_le` — the error of `N` steps.
 * `ProductFormula.norm_productFormula_pow_sub_exp_le_of_trotterNumber` — the Trotter number.
 -/
@@ -366,8 +371,8 @@ theorem isOrder_iff_genCoeff (h1 : ‖(1 : 𝔸)‖ ≤ 1) (r : List 𝔸) (H : 
   have hcrev : ContinuousAt (fun t ↦ expProd r.reverse (-t)) 0 :=
     ContinuousAt.comp (g := expProd r.reverse) (analyticAt_expProd _ _).continuousAt
       continuous_neg.continuousAt
-  have h16 := (isOrder_tfae (analyticAt_expProd r 0) (expProd_zero r) hcrev
-    (expProd_mul_reverse_neg r) hrev H p).out 1 6
+  have h16 := (isOrder_tfae (p := p) (analyticAt_expProd r 0).contDiffAt (expProd_zero r) hcrev
+    (expProd_mul_reverse_neg r) hrev H).out 1 6
   rw [h16]
   simp only [(hasDerivAt_expProd r _).deriv]
   -- the polynomial `(∑_{n<p} t^n G_n) - H`
@@ -689,6 +694,27 @@ theorem norm_productFormula_sub_exp_le (t : ℝ) :
   rw [Nat.factorial_succ]
   push_cast
   field_simp
+
+/-- **The multiplicative error** `ℳ(t) = e^{-tH} 𝒮(t) - 1` (arXiv:1912.08854, `theory.tex`,
+`thm:trotter_error_comm_scaling`): the bound of `norm_productFormula_sub_exp_le` with one more
+factor `e^{|t| ∑_k c_k ω_k}`, the same bound for contractive exponentials. -/
+theorem norm_exp_neg_mul_productFormula_sub_one_le (t : ℝ) :
+    ‖exp ((-t) • H) * productFormula A l t - 1‖ ≤
+      c ^ (p + 1) / (p + 1) * |t| ^ (p + 1) * commutatorSum A p *
+        Real.exp (2 * |t| * ∑ k, weight l k * ω k) := by
+  have hsum : (exponents A l).sum = H := (isOrder_one_iff _ H).mp (hS.mono hp)
+  rcases isEmpty_or_nonempty κ with hκ | ⟨⟨k⟩⟩
+  · obtain rfl : l = [] := List.eq_nil_iff_forall_not_mem.mpr fun x _ ↦ hκ.elim x.2
+    rw [← hsum]
+    simp [commutatorSum_eq]
+  have hb : ‖exp ((-t) • H)‖ ≤ Real.exp (|t| * ∑ k, weight l k * ω k) := by
+    rw [← sum_map_abs_mul_eq, ← hsum, ← abs_neg]
+    exact expGrowth_sum (hA k).norm_one_le (expGrowth_exponents hA l) _
+  rw [← exp_neg_smul_mul_exp_smul H t, ← mul_sub]
+  refine (norm_mul_le _ _).trans ((mul_le_mul hb (norm_productFormula_sub_exp_le hA hl hp hS t)
+    (norm_nonneg _) (Real.exp_pos _).le).trans_eq ?_)
+  rw [mul_assoc 2, two_mul, Real.exp_add]
+  ring
 
 /-- **The error of `N` steps of a formula of order `p`**: the error at time `t` divided by `N^p`
 (arXiv:1912.08854, `theory.tex`, `cor:trotter_number_comm_scaling`, line 283). -/
