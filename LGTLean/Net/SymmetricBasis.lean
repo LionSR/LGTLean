@@ -28,6 +28,7 @@ This file mentions no gauge theory and belongs in QICLean, with `LGTLean/Net/Bas
 * `ManyBody.exists_orthonormal_eigenbasis`.
 * `ManyBody.eq_basisInner` — a sesquilinear form for which `b` is orthonormal is
   `ManyBody.basisInner b`.
+* `ManyBody.basisInner_apply_of_eigenbasis` — `⟨u, T u⟩ = Σ_k λ_k |u_k|²`.
 -/
 
 open Module
@@ -42,6 +43,40 @@ theorem eq_basisInner {κ : Type*} [DecidableEq κ] [AddCommGroup M] [Module ℂ
     (b : Module.Basis κ ℂ M) {B : M →ₗ⋆[ℂ] M →ₗ[ℂ] ℂ}
     (hB : ∀ i j, B (b i) (b j) = if i = j then 1 else 0) : B = basisInner b :=
   b.ext fun i ↦ b.ext fun j ↦ by rw [hB, basisInner_basis]
+
+/-- The coefficients of `T u` in a basis of eigenvectors of `T`. -/
+theorem repr_apply_of_eigenbasis {κ : Type*} [AddCommGroup M] [Module ℂ M]
+    (b : Module.Basis κ ℂ M) {T : Module.End ℂ M} {ev : κ → ℝ}
+    (hT : ∀ k, T (b k) = (ev k : ℂ) • b k) (u : M) (k : κ) :
+    b.repr (T u) k = ev k * b.repr u k := by
+  classical
+  have h : Finsupp.lapply k ∘ₗ b.repr.toLinearMap ∘ₗ T =
+      (ev k : ℂ) • (Finsupp.lapply k ∘ₗ b.repr.toLinearMap : M →ₗ[ℂ] ℂ) := by
+    refine b.ext fun j ↦ ?_
+    change b.repr (T (b j)) k = (ev k : ℂ) * b.repr (b j) k
+    rw [hT, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self]
+    by_cases hj : j = k
+    · rw [hj]
+    · rw [Finsupp.single_eq_of_ne' hj, mul_zero, mul_zero]
+  exact LinearMap.congr_fun h u
+
+/-- **The quadratic form of an operator in an eigenbasis**: `⟨u, T u⟩ = Σ_k λ_k |u_k|²`. -/
+theorem basisInner_apply_of_eigenbasis {κ : Type*} [AddCommGroup M] [Module ℂ M]
+    (b : Module.Basis κ ℂ M) {T : Module.End ℂ M} {ev : κ → ℝ}
+    (hT : ∀ k, T (b k) = (ev k : ℂ) • b k) (u : M) :
+    basisInner b u (T u) = ((∑ k ∈ (b.repr u).support, ev k * ‖b.repr u k‖ ^ 2 : ℝ) : ℂ) := by
+  rw [basisInner_eq_sum b subset_rfl]
+  push_cast
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [repr_apply_of_eigenbasis b hT, ← Complex.conj_mul', starRingEnd_apply]
+  ring
+
+/-- The square of the norm of `u` is the sum of the `|u_k|²`. -/
+theorem basisInner_self_eq_sum {κ : Type*} [AddCommGroup M] [Module ℂ M]
+    (b : Module.Basis κ ℂ M) (u : M) :
+    basisInner b u u = ((∑ k ∈ (b.repr u).support, ‖b.repr u k‖ ^ 2 : ℝ) : ℂ) := by
+  have h := basisInner_apply_of_eigenbasis b (T := 1) (ev := 1) (by simp) u
+  simpa using h
 
 variable [NormedAddCommGroup M] [InnerProductSpace ℂ M]
 
