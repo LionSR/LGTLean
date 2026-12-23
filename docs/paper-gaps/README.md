@@ -240,6 +240,11 @@ Notes:
   and any group, and as stated for a preconnected group
   (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
   trivial.
+- `ibc22_z2_spin_hamiltonian.tex` (local correction, resolved): the spin
+  Hamiltonian of arXiv:2206.08909, lines 248–251, prints the magnetic term as
+  `-2λ_B Σ YYXXZZ`; with the phases of the source it is `+2λ_B Σ YYXXZZ`. The
+  equivalence with the fermionic theory is proved for the corrected sign,
+  with the additive constant that the source drops.
 - `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
   fermionic states of arXiv:1710.11013 and the probability density of the
   gauge field are formalized for a finite group on a finite lattice; the

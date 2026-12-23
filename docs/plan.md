@@ -1812,8 +1812,13 @@ aside):
   `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
   `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
   fermions in three dimensions on `claude/elegant-planck-i5o5xg`
-- [ ] the `ℤ₂` theory with fermions on the torus as a spin Hamiltonian of the links alone
-  (2206.08909, lines 118–256), from the elimination of matter in stage 3
+- [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
+  isometry from the links onto the gauge-invariant states, `H W = W H'`
+  (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
+  `Net/CubeCocycle.lean` and `Net/BasisInner.lean` belong in QICLean
+- [x] the `ℤ₂` theory with staggered fermions on the `M × N` torus as an explicit spin Hamiltonian
+  of the links (2206.08909, lines 118–256), with the sign of the magnetic term corrected
+  (`Examples/Z2Square/FermionSpinHamiltonian.lean`)
 
 Notes for whoever continues:
 

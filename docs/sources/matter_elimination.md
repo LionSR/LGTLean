@@ -122,6 +122,8 @@ Both files read in full, with Read only. A = `/home/user/lgtlean/Papers/1805.053
 16. B: SU(N)→U(N) isometry. Heuristic; not algebraic as printed. Formalized in dual form: `LGT.GaugeSystem.evalPhiZero_comp_fermionicHamiltonian`, `evalPhiZero_comp_gauge_inl`, `evalPhiZero_mem_physical`, `u1Extension_globalConj_fermionicHamiltonian`; the normalized isometry ψ ↦ Ψ is replaced by the evaluation at φ = 0 (Local fix, `zc19_auxiliary_u1_average.tex`). The isomorphism of physical spaces needs total charge zero and holds exactly on forests (`LGT.GaugeSystem.injOn_evalPhiZero_physical_iff`, `exists_mem_physical_evalPhiZero_eq`, `Reduction/FermionElimination/AuxiliaryU1Physical.lean`); lines 828–833 are false on lattices with loops (false-source).
 17. B: 𝒲 in 1+1d, 𝒲E𝒲†=E−Σ_{y<x}Q(y) (B:185-190). Asserted. Formalized (`LGT.Schwinger.gaugeRemoval`); the direction is inverted and the range should be y≤x, see `zc19_gauge_removal_direction.tex`.
 
+For `ℤ₂` (item 8) the eliminated form is proved with an explicit isometry from the links: `LGT.FluxMatter.fermionicHamiltonian_comp_z2Embed`, `LGT.FluxMatter.mem_range_z2Embed_iff`. The torus of arXiv:2206.08909 (`main.tex`, L.118-256) is `LGT.Z2Fermion.exists_spin_equivalence`; imprecisions there: the sign of the magnetic term (L.250), $\Pi_0$ for $\Pi_{-1}$ (L.237), dropped additive constants.
+
 ## 6. Imprecisions
 
 - **B projector placement** [not in paper]: by `UGab`, U(x,i) lowers G(x+e_i), so U·P_0(x+e_i)=P_{−1}(x+e_i)·U. `Hspinphys`, `spinintrans` and the final Hamiltonians (B:336, 386, 399, 631, 673) therefore vanish on, or leave, the constrained space as printed. The consistent form is P_1(x)P_0(x+e_i)·σ_+Uσ_−, both projectors on the left. With that, I verified 𝒰T𝒰†=P_1P_0U⊗|↓⟩⟨↓|⊗|↓⟩⟨↓|.

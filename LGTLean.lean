@@ -65,6 +65,7 @@ import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
+import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
@@ -96,6 +97,7 @@ import LGTLean.Gauge.Lattices.OpenBridgeless
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
+import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.SquareRectangle
 import LGTLean.Gauge.Lattices.SquareRectangleLinks
 import LGTLean.Gauge.Lattices.SquareSurface
@@ -150,6 +152,8 @@ import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
+import LGTLean.Models.FluxMatter.Z2FermionElimination
+import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
@@ -206,6 +210,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
+import LGTLean.Net.CubeCocycle
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
@@ -352,6 +357,8 @@ import LGTLean.Reduction.FermionElimination.Z2OpenLattice
 import LGTLean.Reduction.FermionElimination.Z2OpenPlaquettes
 import LGTLean.Reduction.FermionElimination.Z2Sectors
 import LGTLean.Reduction.FermionElimination.Z2TorusSectors
+import LGTLean.Reduction.FermionElimination.RectangularTorusOrder
+import LGTLean.Reduction.FermionElimination.Z2Phase
 import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
 import LGTLean.Reduction.Feshbach

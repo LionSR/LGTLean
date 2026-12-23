@@ -32,7 +32,7 @@ What port.py does not do:
 7. "This command contains N lines of code": put `set_option linter.longDeclaration false in` before
    the docstring.
 8. An unused `all_goals`; `ring` that reports "Try this: ring_nf".
-9. An `Unknown identifier` from QICLean or TNLean that is not above was renamed or removed there:
+9. Any other `Unknown identifier` from QICLean or TNLean: the name was changed there; search the new sources.
 10. Matrix.rank is now a cardinal rank: instead of unfolding it (`rw [Matrix.rank]`), rewrite with
     `← Matrix.finrank_range_mulVecLin`.
 11. Finset.inf_eq_inter is a syntactic equality: delete it from the rw list.
