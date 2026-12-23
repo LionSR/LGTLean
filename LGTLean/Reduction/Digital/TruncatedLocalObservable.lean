@@ -28,7 +28,8 @@ changes by at most one between terms with a common link or vertex, for example t
 steps. An observable is on `X` if the terms that do not meet `X` are away from it; bounded functions
 of the flux of a link of `X` or of the occupation of a vertex of `X`, loop and hopping terms on
 links and vertices of `X`, and their linear combinations are examples
-(`ManyBody.ChargeTerms.isAwayFrom_diagonal`, `ManyBody.ChargeTerms.isAwayFrom_term`).
+(`LGT.GaugeSystem.IsUnitary.isAwayFrom_charge`, `LGT.GaugeSystem.IsUnitary.isAwayFrom_fluxTerms`,
+`ManyBody.IsAwayFrom.add`, `ManyBody.IsAwayFrom.smul`).
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 where a bound that respects locality is an open question.
@@ -86,6 +87,28 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   (hU : IsGeneratedBy b U (∑ i, D₀ i + ∑ a, fluxTerms S τ plaq β hop t a))
   (hU' : IsGeneratedBy b U' (∑ i, D₀ i + ∑ a, fluxTerms S' τ plaq β hop t a))
 include h hf hqE hqV hplaq hhop hne hc hD hχ0 hχ hs hB hd hdX hO hU hU'
+
+omit hc hχ0 hχ hs hB hd hdX hO hU hU' [Fintype E] in
+/-- **Observables of the flux and of the occupation**: a bounded function of the flux of a link of
+`X` or of the occupation of a vertex of `X` is on `X`. -/
+theorem isAwayFrom_charge {i : E ⊕ V} (hi : i ∈ X) {A : Module.End ℂ M} {w : ℤ → ℝ} {C : ℝ}
+    (hA : ∀ k, A (b k) = (w (Sum.elim qE qV i k) : ℂ) • b k) (hC : IsL2Bounded b A C) {a : P ⊕ H}
+    (ha : Disjoint (termSites plaq hop a) X) :
+    IsAwayFrom b (fluxTerms S τ plaq β hop t) (Sum.elim qE qV)
+      (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
+      (extendL2 b A) a :=
+  (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_diagonal hA hC
+    fun h1 ↦ Finset.disjoint_left.1 ha (Finset.mem_filter.1 h1).2 hi
+
+omit hc hχ0 hχ hs hB hd hdX hO hU hU' [Fintype E] in
+/-- **Loop and hopping terms as observables**: a term on links and vertices of `X` is on `X`. -/
+theorem isAwayFrom_fluxTerms {a a' : P ⊕ H} (ha' : termSites plaq hop a' ⊆ X)
+    (ha : Disjoint (termSites plaq hop a) X) :
+    IsAwayFrom b (fluxTerms S τ plaq β hop t) (Sum.elim qE qV)
+      (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
+      (extendL2 b (fluxTerms S τ plaq β hop t a')) a :=
+  (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_term
+    (not_not.2 (ha.mono_right ha'))
 
 /-- **The truncation error of a local observable in lattice gauge theory, independent of the size of
 the lattice.** Let `U` be the unitary group of the Hamiltonian with all values of the flux and `U'`
