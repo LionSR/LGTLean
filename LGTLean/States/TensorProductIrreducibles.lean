@@ -266,49 +266,6 @@ section Averaging
 
 variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 
-/-- **Averaging a projection over a compact group.** Let `P` be a projection onto a subspace `S`
-invariant under a continuous projective representation `X`, and `S ≤ V` with `V` invariant. The
-Haar average `Q = ∫ X(g) P X(g)⁻¹ dg` is a projection onto `S` that commutes with `X`, and it
-commutes on `V` with every matrix that preserves `V` and commutes on `V` with `X` and `P`. -/
-private theorem exists_averaged_projection (X : ProjectiveRepresentation (D := d) γ)
-    (hX : Continuous X.X) {S V : Submodule ℂ (Fin d → ℂ)}
-    (hS : ∀ g, ∀ v ∈ S, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ S)
-    (hV : ∀ g, ∀ v ∈ V, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v ∈ V) (hSV : S ≤ V)
-    {P : Matrix (Fin d) (Fin d) ℂ} (hP : ∀ v, P *ᵥ v ∈ S) (hP1 : ∀ v ∈ S, P *ᵥ v = v) :
-    ∃ Q : Matrix (Fin d) (Fin d) ℂ, (∀ v, Q *ᵥ v ∈ S) ∧ (∀ v ∈ S, Q *ᵥ v = v) ∧
-      (∀ g v, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ (Q *ᵥ v) =
-        Q *ᵥ ((X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v)) ∧
-      ∀ A : Matrix (Fin d) (Fin d) ℂ, (∀ v ∈ V, A *ᵥ v ∈ V) →
-        (∀ g, ∀ v ∈ V, A *ᵥ ((X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) =
-          (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ (A *ᵥ v)) →
-        (∀ v ∈ V, A *ᵥ (P *ᵥ v) = P *ᵥ (A *ᵥ v)) → ∀ v ∈ V, A *ᵥ (Q *ᵥ v) = Q *ᵥ (A *ᵥ v) := by
-  borelize G
-  obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
-  have hc := X.continuous_conj hX P
-  refine ⟨conjAverage μ (fun g ↦ (X.X g : Matrix (Fin d) (Fin d) ℂ))
-    (fun g ↦ (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) P, conjAverage_mulVec_mem hc hS hP,
-    fun v hv ↦ ?_, fun g v ↦ ?_, fun A hA hAX hAP v hv ↦ ?_⟩
-  · rw [conjAverage_mulVec_of_mem hc (fun g _ ↦ X.inv_mulVec_mem hS g) (fun _ ↦ Units.mul_inv _)
-      (c := 1) (fun v hv ↦ by rw [hP1 v hv, one_smul]) hv, one_smul]
-  · rw [mulVec_mulVec, mulVec_mulVec,
-      mul_conjAverage hc (fun g h ↦ X.conj_mul g h P) g (Units.inv_mul _)]
-  · have hAX' : ∀ g, A *ᵥ ((↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ v) =
-        (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ (A *ᵥ v) := fun g ↦ by
-      have h1 : ∀ w, (X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ
-          ((↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ w) = w := fun w ↦ by
-        rw [mulVec_mulVec, Units.mul_inv, one_mulVec]
-      have h2 : ∀ w, (↑(X.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ
-          ((X.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ w) = w := fun w ↦ by
-        rw [mulVec_mulVec, Units.inv_mul, one_mulVec]
-      rw [← h2 (A *ᵥ _), ← hAX g _ (X.inv_mulVec_mem hV g hv), h1]
-    funext i
-    rw [conjAverage, mulVec_mulVec, mul_entrywiseIntegral hc,
-      entrywiseIntegral_mulVec_apply (continuous_const.matrix_mul hc),
-      entrywiseIntegral_mulVec_apply hc]
-    refine congrArg _ (funext fun g ↦ congrFun ?_ i)
-    simp only [← mulVec_mulVec]
-    rw [hAX g _ (hSV (hP _)), hAP _ (X.inv_mulVec_mem hV g hv), hAX' g]
-
 /-- **Complete reducibility for two projective representations commuting on a subspace.** If `W`
 is invariant under continuous projective representations `L` and `R` of a compact group, which
 commute on `W`, every jointly invariant `S ≤ W` has a jointly invariant complement in `W`: the
@@ -325,13 +282,18 @@ private theorem hasComplementsIn_of_continuous {L : ProjectiveRepresentation (D 
       fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) W := by
   intro S hSW hS
   obtain ⟨S', hS'⟩ := exists_isCompl S
-  obtain ⟨P, hP, hP1, hLP, -⟩ := exists_averaged_projection L hLc (fun g ↦ hS (.inl g)) hLW hSW
+  obtain ⟨P, hP, hP1, hLP, -⟩ := exists_averaged_projection (L.continuous_conj hLc _)
+    (L.conj_mul · · _) (fun _ ↦ Units.mul_inv _) (fun g ↦ hS (.inl g))
+    (fun g _ ↦ L.inv_mulVec_mem (fun g ↦ hS (.inl g)) g) (fun g _ ↦ L.inv_mulVec_mem hLW g) hSW
     (P := LinearMap.toMatrix' (S.projection S' hS'))
     (fun v ↦ by rw [LinearMap.toMatrix'_mulVec]; exact Submodule.projection_apply_mem hS' v)
     fun v hv ↦ by
       rw [LinearMap.toMatrix'_mulVec]; exact Submodule.projection_apply_left hS' ⟨v, hv⟩
   obtain ⟨Q, hQ, hQ1, hRQ, hQA⟩ :=
-    exists_averaged_projection R hRc (fun g ↦ hS (.inr g)) hRW hSW hP hP1
+    exists_averaged_projection (R.continuous_conj hRc _) (R.conj_mul · · _)
+      (fun _ ↦ Units.mul_inv _) (fun g ↦ hS (.inr g))
+      (fun g _ ↦ R.inv_mulVec_mem (fun g ↦ hS (.inr g)) g) (fun g _ ↦ R.inv_mulVec_mem hRW g)
+      hSW hP hP1
   refine ⟨W ⊓ LinearMap.ker Q.mulVecLin, inf_le_left, ?_, ?_, ?_⟩
   · rintro (g | g) v ⟨hvW, hv⟩
     · refine ⟨hLW g v hvW, ?_⟩

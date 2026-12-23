@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Kraus.Blocking
+import LGTLean.Rep.MatrixRepresentation
 import LGTLean.States.GaugeTensorBlocks
 import TNLean.MPS.Tensor.Defs
 
@@ -180,13 +181,6 @@ theorem conjTranspose_mul_self_eq_one [Fintype p] [DecidableEq p] {F : ι → Ma
     rw [this, hF, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
   rw [hsum] at h
   exact smul_right_injective _ hc h
-
-omit [DecidableEq ι] [Fintype m] in
-/-- Acting with `M'` and then with `M` on the physical index is acting with `M M'`. -/
-theorem sum_smul_sum_smul (F : ι → Matrix m p ℂ) (M M' : Matrix ι ι ℂ) (i : ι) :
-    ∑ j, M i j • ∑ l, M' j l • F l = ∑ l, (M * M') i l • F l := by
-  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
 
 omit [DecidableEq ι] in
 /-- A product operator on the physical indices of a two-letter product acts on each letter. -/

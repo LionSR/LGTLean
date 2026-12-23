@@ -27,6 +27,7 @@ Fourier transform (`docs/plan.md`, Status).
 ## Main results
 
 * `Matrix.mulVecRepresentation_apply` — `mulVecRepresentation D g v = D g *ᵥ v`.
+* `Matrix.sum_smul_sum_smul` — the same action on families of vectors of any module composes.
 -/
 
 namespace Matrix
@@ -43,5 +44,13 @@ noncomputable def mulVecRepresentation (D : G →* Matrix n n R) : Representatio
 theorem mulVecRepresentation_apply (D : G →* Matrix n n R) (g : G) (v : n → R) :
     mulVecRepresentation D g v = D g *ᵥ v :=
   rfl
+
+/-- Two matrix-weighted sums compose to the sum weighted by the product matrix: acting with `C`
+and then with `B` on a family `F` of vectors is acting with `B C`. -/
+theorem sum_smul_sum_smul {R M l m n : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    [Fintype m] [Fintype n] (B : Matrix l m R) (C : Matrix m n R) (F : n → M) (i : l) :
+    ∑ j, B i j • ∑ k, C j k • F k = ∑ k, (B * C) i k • F k := by
+  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
+  exact Finset.sum_comm
 
 end Matrix
