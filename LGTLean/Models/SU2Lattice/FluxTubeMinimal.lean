@@ -85,6 +85,8 @@ representations on the blocks and is insensitive to the coupling. See
 
 * `LGT.RepBasis.configProj_eq_zero_of_cut` — a configuration whose boundary links of some cut
   separating the charges are all neutral under `z` does not occur in a state of the sector.
+* `LGT.RepBasis.exists_mem_cut_of_configProj_ne_zero` — the links of an occurring configuration
+  that are charged under `z` meet every cut separating the charges.
 * `LGT.RepBasis.le_sum_of_configProj_ne_zero` — every configuration occurring in a state of the
   sector has energy at least `c (φ(y) - φ(x))`.
 * `LGT.RepBasis.exists_eigenvalue_eq_and_le` — **every eigenvalue of `H_E` in the sector is at
@@ -453,6 +455,29 @@ theorem configProj_eq_zero_of_cut [Fintype V] [Fintype E] {z : G} {χ : ι → �
     rw [sub_smul, one_smul, ← h1, sub_self]
   exact (smul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hω)
 
+/-- **The charged links meet every cut between the charges.** In a configuration `r` that occurs in
+a gauge-invariant state on which `z` acts at `x` by `ω ≠ 1` and trivially at every vertex other
+than `x` and `y`, the boundary of every set `A` of vertices with `x ∈ A`, `y ∉ A` contains a link
+whose block carries a nontrivial charge under `z`. This is a statement on the set of links alone,
+with no energies. Source: arXiv:1503.02312v2, lines 1131–1137. -/
+theorem exists_mem_cut_of_configProj_ne_zero [Fintype V] [Fintype E] {z : G} {χ : ι → ℂ}
+    (hz : ∀ J, D J z = χ J • 1) {x y : V} {ω : ℂ} (hω : ω ≠ 1)
+    {Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)}
+    (hΨ : ∀ g, ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).gauge g :
+      Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d))) Ψ = Ψ)
+    (hx : (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb x
+      ((matter x).charge z) Ψ = ω • Ψ)
+    (hv : ∀ v, v ≠ x → v ≠ y → (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb v
+      ((matter v).charge z) Ψ = Ψ)
+    {r : E → ι} (hr : configProj d MM r Ψ ≠ 0) (A : Set V) (hxA : x ∈ A) (hyA : y ∉ A) :
+    ∃ e, χ (r e) ≠ 1 ∧ (Λ.src e ∈ A ↔ Λ.dst e ∉ A) := by
+  by_contra! h
+  refine hr (configProj_eq_zero_of_cut Λ C matter hz hω hΨ hx hv r A hxA hyA fun e he ↦ ?_)
+  by_contra hχ
+  rcases h e hχ with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact he.mp h1 h2
+  · exact h1 (he.mpr h2)
+
 /-- **Every configuration occurring in the sector of two charges costs at least
 `c (φ(y) - φ(x))`.** Let `z` act on every block `J` as a scalar `χ J`, and let the electric energy
 `f` be nonnegative and at least `c ≥ 0` on every block on which `z` acts nontrivially. Let `Ψ` be
@@ -478,11 +503,9 @@ theorem le_sum_of_configProj_ne_zero [Fintype V] [Fintype E] {z : G} {χ : ι �
   set T := Finset.univ.filter fun e ↦ χ (r e) ≠ 1
   have hcut : ∀ A : Set V, x ∈ A → y ∉ A → ∃ e ∈ T, (Λ.src e ∈ A ↔ Λ.dst e ∉ A) := by
     intro A hxA hyA
-    by_contra h
-    simp only [not_exists, not_and] at h
-    refine hr (configProj_eq_zero_of_cut Λ C matter hz hω hΨ hx hv r A hxA hyA fun e he ↦ ?_)
-    by_contra hχ
-    exact h e (Finset.mem_filter.mpr ⟨Finset.mem_univ e, hχ⟩) he
+    obtain ⟨e, he, h⟩ :=
+      exists_mem_cut_of_configProj_ne_zero Λ C matter hz hω hΨ hx hv hr A hxA hyA
+    exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ e, he⟩, h⟩
   have hcard := Lattice.sub_le_card_of_forall_cut Λ T φ hφ hcut
   calc c * ((φ y - φ x : ℤ) : ℝ) ≤ c * T.card :=
         mul_le_mul_of_nonneg_left (by exact_mod_cast hcard) hc
