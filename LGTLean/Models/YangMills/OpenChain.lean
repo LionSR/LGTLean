@@ -160,17 +160,16 @@ def neighbourHops : Fin L ⊕ Fin L → Σ x y : Fin (L + 1), (chain L).Path x y
   | .inr e => ⟨_, _, .backward (Λ := chain L) e (.nil _)⟩
 
 variable (t) in
-/-- **The Hamiltonian of the fermions alone**:
-`-(g²/4) Σ_{n,m} |n - m| Q_n · Q_m + Σ_n m_n ψ†_n ψ_n + Σ_n (ε_n ψ†_n ψ_{n+1} + ε'_n ψ†_{n+1} ψ_n)`. -/
+/-- **The Hamiltonian of the fermions alone**: `-(g²/4) Σ_{n,m} |n - m| Q_n · Q_m`, the masses
+`Σ_n m_n ψ†_n ψ_n` and the hopping terms `Σ_n (ε_n ψ†_n ψ_{n+1} + ε'_n ψ†_{n+1} ψ_n)`. -/
 def coulombHamiltonian (g2 : ℂ) (m : Fin (L + 1) → ℂ) (ε : Fin L ⊕ Fin L → ℂ) :
     Module.End ℂ (⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock n) :=
+  let ψdag := (matterSystem (fermions (Fin (L + 1)) D)).jwCreation (fun _ ↦ FermionFock.parity)
+  let ψ := (matterSystem (fermions (Fin (L + 1)) D)).jwAnnihilation (fun _ ↦ FermionFock.parity);
   -(g2 / 4) • ∑ v : Fin (L + 1), ∑ w : Fin (L + 1), (((v : ℤ) - w).natAbs : ℂ) •
       ∑ a, siteEnd v (colourCharge _ D v (t a)) * siteEnd w (colourCharge _ D w (t a)) +
     ∑ v, m v • siteEnd v (FermionFock.oneBody 1) +
-    ∑ e, (ε (.inl e) • ((matterSystem (fermions (Fin (L + 1)) D)).jwCreation (fun _ ↦ FermionFock.parity) e.castSucc ⬝ᵥ
-          (matterSystem (fermions (Fin (L + 1)) D)).jwAnnihilation (fun _ ↦ FermionFock.parity) e.succ) +
-        ε (.inr e) • ((matterSystem (fermions (Fin (L + 1)) D)).jwCreation (fun _ ↦ FermionFock.parity) e.succ ⬝ᵥ
-          (matterSystem (fermions (Fin (L + 1)) D)).jwAnnihilation (fun _ ↦ FermionFock.parity) e.castSucc))
+    ∑ e, (ε (.inl e) • (ψdag e.castSucc ⬝ᵥ ψ e.succ) + ε (.inr e) • (ψdag e.succ ⬝ᵥ ψ e.castSucc))
 
 /-- **The gauge field of the open chain is eliminated**: on the gauge-invariant states
 `Θ⁻¹(χ ⊗ 1)`, with `χ` a state of the fermions without total charge

@@ -18,7 +18,7 @@ verifies both, algebraically, for
 
 * the fermions with the colours of `D`: `ρ(g) = Λ(D(g))` on the Fock space, with the colour charge
   `Q(X) = ψ† X ψ` (`LGT.FermionFock.isCharge_chargeHom`);
-* a static charge in the representation `D`: `Q(X) = X` (`LGT.RepFunctions.isCharge_toLin'`);
+* a static charge in the representation `D`: `Q(X) = X` (`LGT.RepFunctions.isCharge_algHom`);
 * a site without matter, `Q = 0` (`LGT.RepFunctions.isCharge_one`);
 * the tensor product of two representations: `Q ⊗ 1 + 1 ⊗ Q'`
   (`LGT.RepFunctions.IsCharge.tensor`), for a site with dynamical and with static charges.
@@ -66,25 +66,24 @@ theorem IsCharge.of_exists [Module.Finite 𝕜 M] {ρ : G →* Module.End 𝕜 M
 theorem isCharge_one : IsCharge (D := D) (1 : G →* Module.End 𝕜 M) 0 :=
   fun m ↦ ⟨m ⊗ₜ[𝕜] 1, fun g ↦ by simp, fun X g ↦ by simp [leftGen_one]⟩
 
-/-- **The defining representation has the charge `Q(X) = X`.** -/
-theorem isCharge_toLin' :
-    IsCharge ((Matrix.toLinAlgEquiv' : Matrix n n 𝕜 ≃ₐ[𝕜] _).toRingEquiv.toMonoidHom.comp D)
-      ((Matrix.toLin' : Matrix n n 𝕜 ≃ₗ[𝕜] _).toLinearMap ∘ₗ
-        (lieAlgebra D).toSubmodule.subtype) := by
-  have hφ : ∀ (φ : Module.Dual 𝕜 (n → 𝕜)) (w : n → 𝕜), φ w = ∑ a, w a * φ (Pi.single a 1) :=
-    fun φ w ↦ by
-      conv_lhs => rw [pi_eq_sum_univ' w]
-      simp
-  refine .of_exists fun w φ ↦ ⟨∑ a, ∑ b, (φ (Pi.single a 1) * w b) • coeff D a b, fun g ↦ ?_,
-    fun X g ↦ ?_⟩
-  · refine Eq.trans ?_ (hφ φ (D g *ᵥ w)).symm
-    simp only [sum_apply, smul_apply, coeff_apply, mulVec, dotProduct, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
-  · refine Eq.trans ?_ (congrArg Neg.neg (hφ φ (X.1 *ᵥ (D g *ᵥ w))).symm)
-    rw [mulVec_mulVec]
-    simp only [map_sum, map_smul, sum_apply, smul_apply, leftGen_coeff_apply, mulVec, dotProduct,
-      Finset.sum_mul, ← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
+/-- **A static charge has the charge `Q(X) = X`**: here the matrices act through a homomorphism `s`,
+for instance on `𝕜^n` by multiplication. -/
+theorem isCharge_algHom (s : Matrix n n 𝕜 →ₐ[𝕜] Module.End 𝕜 M) :
+    IsCharge ((s : Matrix n n 𝕜 →* Module.End 𝕜 M).comp D)
+      (s.toLinearMap ∘ₗ (lieAlgebra D).toSubmodule.subtype) := by
+  have h : ∀ (A : Matrix n n 𝕜) (m : M), s A m = ∑ a, ∑ b, A a b • s (Matrix.single a b 1) m :=
+    fun A m ↦ by
+      conv_lhs => rw [Matrix.matrix_eq_sum_single A]
+      simp only [map_sum, LinearMap.sum_apply]
+      refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [← LinearMap.smul_apply, ← map_smul, Matrix.smul_single, smul_eq_mul, mul_one]
+  refine fun m ↦ ⟨∑ a, ∑ b, s (Matrix.single a b 1) m ⊗ₜ[𝕜] coeff D a b, fun g ↦ ?_, fun X g ↦ ?_⟩
+  · simp only [map_sum, siteValue_tmul, coeff_apply]
+    exact (h (D g) m).symm
+  · have h1 : s X.1 (s (D g) m) = s (X.1 * D g) m := by rw [map_mul, Module.End.mul_apply]
+    simp only [map_sum, LinearMap.lTensor_tmul, siteValue_tmul, leftGen_coeff_apply, neg_smul,
+      Finset.sum_neg_distrib]
+    exact congrArg Neg.neg ((h (X.1 * D g) m).symm.trans h1.symm)
 
 /-- **The charge of a tensor product of representations** is `Q ⊗ 1 + 1 ⊗ Q'`. -/
 theorem IsCharge.tensor {ρ : G →* Module.End 𝕜 M} {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M}

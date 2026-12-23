@@ -45,7 +45,8 @@ Source: arXiv:1805.05190v2, Section "Decoupling the static charges", lines 347�
   `V₂ P₂ V₂⁻¹ = -σ₂^z`.
 * `LGT.TwoSpins.commute_decoupling_σ₁`, `LGT.TwoSpins.decoupling_mul_σ₂` — `σ₁^x` and `σ₂^z` are
   conserved in the new frame.
-* `LGT.TwoSpins.conj_decoupling_hamiltonian` — the Hamiltonian in the new frame.
+* `LGT.TwoSpins.conj_decoupling_hamiltonian` — the Hamiltonian in the new frame is
+  `LGT.TwoSpins.decoupledForm`.
 -/
 
 open Matrix Complex SpinCover
@@ -269,6 +270,12 @@ theorem commute_parity_σ₁ (a : Fin 3) (b : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem commute_parity_σ₂ (a : Fin 3) (b : Matrix (Fin 2) (Fin 2) ℂ) :
     Commute (S.parity a) (S.σ₂ b) :=
   (S.commute_N_σ₂ b).mul_left (S.commute_rest_σ₂ _ b)
+
+/-- An invariant operator that does not act on the spins commutes with `P_a`. -/
+theorem commute_parity {B : A} (hN : Commute S.N B) (hU : ∀ g, Commute (S.U g) B)
+    (h₁ : ∀ a, Commute (S.σ₁ a) B) (h₂ : ∀ a, Commute (S.σ₂ a) B) (a : Fin 3) :
+    Commute (S.parity a) B :=
+  hN.mul_left (((h₁ _).mul_left (h₂ _)).mul_left (hU _))
 
 theorem U_fullTurn_mul_self : S.U fullTurn * S.U fullTurn = 1 := by
   rw [← map_mul, fullTurn_mul_self, map_one]
@@ -660,6 +667,30 @@ theorem J₂_ne {b : Fin 3} (h : 0 ≠ b) : SemiconjBy S.J₂ (q b) (-q b) :=
 theorem J₂_zero : SemiconjBy S.J₂ (q 0) (q 0) :=
   S.semiconjBy_J₂ (hq.parity_same _) (hq.commute_σ₂ _ _)
 
+omit hq in
+/-- A combination of vectors is a vector. -/
+theorem sum_smul {ι : Type*} [Fintype ι] {q : ι → Fin 3 → A} (hq : ∀ i, S.IsVector (q i)) (k : ℂ)
+    (f : ι → ℂ) : S.IsVector fun a ↦ k • ∑ i, f i • q i a where
+  commute_σ₁ a b := (Commute.sum_right _ _ _ fun i _ ↦
+    ((hq i).commute_σ₁ a b).smul_right _).smul_right _
+  commute_σ₂ a b := (Commute.sum_right _ _ _ fun i _ ↦
+    ((hq i).commute_σ₂ a b).smul_right _).smul_right _
+  parity_same a := (Commute.sum_right _ _ _ fun i _ ↦
+    Commute.smul_right ((hq i).parity_same a) _).smul_right _
+  parity_ne a b h := by
+    simp only [SemiconjBy, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul, neg_mul,
+      ((hq _).parity_ne a b h).eq, smul_neg, Finset.sum_neg_distrib]
+
+/-- The scalar product of two vectors is invariant under the rotations `P_a`. -/
+theorem commute_parity_dot {q' : Fin 3 → A} (hq' : S.IsVector q') (a : Fin 3) :
+    Commute (S.parity a) (∑ b, q b * q' b) :=
+  Commute.sum_right _ _ _ fun b _ ↦ by
+    by_cases h : a = b
+    · subst h
+      exact (hq.parity_same a).mul_right (hq'.parity_same a)
+    · have := (hq.parity_ne a b h).mul_right (hq'.parity_ne a b h)
+      rwa [neg_mul_neg] at this
+
 /-- The coupling of the first spin to a vector in the new frame. -/
 theorem conj_coupling₁ :
     conjAlgEquiv ℂ S.decoupling (∑ a, S.σ₁ (pauli a) * q a) * S.even =
@@ -756,29 +787,37 @@ theorem conj_coupling :
         S.J₂_mul_even_parity, mul_assoc]
   rw [Fin.sum_univ_three, map_add, map_add, add_mul, add_mul, h0, h1, h2, add_mul, add_mul]
 
-/-- **The Hamiltonian in the new frame**: `K` contains the terms without the spins, `q₁` and `q₂`
-are the vectors to which the spins couple, and `v` is the coupling of the two spins. On the states
-with `U(-1) = 1` the spins enter `V₂ V₁ H V₁⁻¹ V₂⁻¹` through the commuting `σ₁^x` and `σ₂^z` alone.
+/-- **The final form of the Hamiltonian**. Here `K` contains the terms without the spins, `q₁` and
+`q₂` are the vectors to which the spins couple, and `v` is the coupling of the two spins. The spins
+enter through the commuting operators `σ₁^x` and `σ₂^z` alone:
+`K + (σ₁^x q₁^x - i σ₂^z P_z q₁^y + σ₁^x σ₂^z P_z q₁^z) + (-σ₂^z P_x q₂^x - i P_x q₂^y + σ₂^z q₂^z)
++ v (-σ₁^x σ₂^z P_x + σ₂^z P_x P_z + σ₁^x P_z)`.
 Source: arXiv:1805.05190v2, `HSU2dec`, lines 413–421, with `K` the hopping, the mass and
 `(g²/2) Σ Q V Q`, with `q_j^a = (g²/2) Σ_m V_{n_j,m} Q_m^a`, `v = (g²/4) V_{n₁,n₂}`, and
 `i^𝒩 P_y = P_x P_z` (line 429). -/
+def decoupledForm (K : A) (q₁ q₂ : Fin 3 → A) (v : ℂ) : A :=
+  K + (S.σ₁ (pauli 0) * q₁ 0 - I • (S.σ₂ (pauli 2) * S.parity 2 * q₁ 1) +
+      S.σ₁ (pauli 0) * (S.σ₂ (pauli 2) * S.parity 2 * q₁ 2)) +
+    (-(S.σ₂ (pauli 2) * (S.parity 0 * q₂ 0)) - I • (S.parity 0 * q₂ 1) +
+      S.σ₂ (pauli 2) * q₂ 2) +
+    v • (-(S.σ₁ (pauli 0) * (S.σ₂ (pauli 2) * S.parity 0)) +
+      S.σ₂ (pauli 2) * (S.parity 0 * S.parity 2) + S.σ₁ (pauli 0) * S.parity 2)
+
+/-- **The Hamiltonian in the new frame**: on the states with `U(-1) = 1`,
+`V₂ V₁ (K + σ₁ · q₁ + σ₂ · q₂ + v σ₁ · σ₂) V₁⁻¹ V₂⁻¹` is the operator
+`LGT.TwoSpins.decoupledForm`. Source: arXiv:1805.05190v2, `HSU2dec`, lines 413–421. -/
 theorem conj_decoupling_hamiltonian {K : A} {q₁ q₂ : Fin 3 → A} (hK₁ : ∀ a, Commute (S.σ₁ a) K)
     (hK₂ : ∀ a, Commute (S.σ₂ a) K) (hK : ∀ a, Commute (S.parity a) K) (hq₁ : S.IsVector q₁)
     (hq₂ : S.IsVector q₂) (v : ℂ) :
     conjAlgEquiv ℂ S.decoupling (K + ∑ a, S.σ₁ (pauli a) * q₁ a + ∑ a, S.σ₂ (pauli a) * q₂ a +
         v • ∑ a, S.σ₁ (pauli a) * S.σ₂ (pauli a)) * S.even =
-      (K + (S.σ₁ (pauli 0) * q₁ 0 - I • (S.σ₂ (pauli 2) * S.parity 2 * q₁ 1) +
-          S.σ₁ (pauli 0) * (S.σ₂ (pauli 2) * S.parity 2 * q₁ 2)) +
-        (-(S.σ₂ (pauli 2) * (S.parity 0 * q₂ 0)) - I • (S.parity 0 * q₂ 1) +
-          S.σ₂ (pauli 2) * q₂ 2) +
-        v • (-(S.σ₁ (pauli 0) * (S.σ₂ (pauli 2) * S.parity 0)) +
-          S.σ₂ (pauli 2) * (S.parity 0 * S.parity 2) + S.σ₁ (pauli 0) * S.parity 2)) * S.even := by
+      S.decoupledForm K q₁ q₂ v * S.even := by
   have h : conjAlgEquiv ℂ S.decoupling K = K := by
     rw [conj_decoupling, V₁, conj_halfTurn_of_commute _
       (S.semiconjBy_J₁ (hK 2) (hK₂ _) (hK₁ _)), V₂,
       conj_halfTurn_of_commute _ (S.semiconjBy_J₂ (hK 0) (hK₂ _))]
   rw [map_add, map_add, map_add, map_smul, add_mul, add_mul, add_mul, smul_mul_assoc, h,
-    hq₁.conj_coupling₁, hq₂.conj_coupling₂, conj_coupling]
+    hq₁.conj_coupling₁, hq₂.conj_coupling₂, conj_coupling, decoupledForm]
   simp only [add_mul, smul_mul_assoc]
 
 end TwoSpins

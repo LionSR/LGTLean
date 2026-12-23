@@ -251,6 +251,22 @@ theorem fermionicHamiltonian_removal_symm_constant (hT : ∀ e, e ∈ T.links) (
   rw [← embed_constant, fermionicHamiltonian_embed T hρ hQ ht hK hτ, ← embed_constant,
     reducedHamiltonian_constant T hT]
 
+include hQ ht hK hτ hρ in
+/-- The Hamiltonian of the matter on a tree is invariant under the constant gauge
+transformations. -/
+theorem commute_gauge_treeHamiltonian (hT : ∀ e, e ∈ T.links) (g : G) :
+    Commute ((matterSystem matter).gauge fun _ ↦ g : Module.End 𝕜 (⨂[𝕜] v, MM v))
+      (treeHamiltonian T K τ Q c t) := by
+  refine LinearMap.ext fun m ↦ ?_
+  have h := LinearMap.congr_fun (K.commute_gauge_fermionicHamiltonian τ hτ fun _ ↦ g).eq
+    ((removal T hρ).symm (constant m))
+  rw [Module.End.mul_apply, Module.End.mul_apply, gauge_removal_symm_constant,
+    fermionicHamiltonian_removal_symm_constant T hρ hQ ht hK hτ hT,
+    fermionicHamiltonian_removal_symm_constant T hρ hQ ht hK hτ hT,
+    gauge_removal_symm_constant] at h
+  have h1 := congrArg (value 1) ((removal T hρ).symm.injective h)
+  rwa [value_constant, value_constant] at h1
+
 end Hamiltonian
 
 end YangMills
