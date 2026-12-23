@@ -43,7 +43,7 @@ This file mentions no gauge theory; it belongs in QICLean. The method is that of
 -/
 
 open ManyBody
-open scoped Matrix
+open scoped ENNReal Matrix
 
 noncomputable section
 
@@ -321,10 +321,10 @@ variable {ι : Type*} [Fintype ι] {S : ι → Finset E}
   {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
 
 /-- **The cluster equation preserves the functions fixed by a symmetry.** -/
-theorem IsWeakPerturbation.mulVec_step (h : IsWeakPerturbation o ε Φ Δ v k d)
-    (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
+theorem mulVec_clusterStep (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
     (hΦ : Commute (Matrix.piKronecker w) Φ.hamiltonian) {T : Config X → ℂ}
-    (hT : Matrix.piKronecker w *ᵥ T = T) : Matrix.piKronecker w *ᵥ h.step T = h.step T := by
+    (hT : Matrix.piKronecker w *ᵥ T = T) :
+    Matrix.piKronecker w *ᵥ clusterStep o ε Φ T = clusterStep o ε Φ T := by
   set W := Matrix.piKronecker w with hW
   have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian)) (ofMatrix W) :=
     commute_conjExp (commute_ofMatrix_piKronecker_creation hw hT).symm (by
@@ -341,12 +341,12 @@ theorem IsWeakPerturbation.mulVec_step (h : IsWeakPerturbation o ε Φ Δ v k d)
   funext x
   have h2 := congrArg (fun f : L1 (Config X) ↦ f x) h1
   simp only [ofMatrix_apply] at h2
-  rw [step, h2, Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct, ← Finset.sum_neg_distrib,
-    Finset.sum_div]
+  rw [clusterStep, h2, Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct,
+    ← Finset.sum_neg_distrib, Finset.sum_div]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   by_cases hxy : W x y = 0
   · simp [hxy]
-  · rw [step, hE x y hxy]
+  · rw [clusterStep, hE x y hxy]
     ring
 
 /-- **The symmetric dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be
@@ -354,7 +354,8 @@ a weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `𝒲` be a set of produc
 fix the vacuum, commute with the energies `ε_e` and with `Σ_p V_p`. There is a dressing of the
 vacuum that commutes with all of them, with `δ = Δ - 2 e v d`. The bounds are uniform in the number
 of sites, of states of a site, and of terms, and no commutation among the symmetries is assumed. -/
-theorem IsWeakPerturbation.exists_isSymmetricDressing (h : IsWeakPerturbation o ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.exists_isSymmetricDressing {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
     (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
     (hε : ∀ w ∈ 𝒲, ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
     (hΦ : ∀ w ∈ 𝒲, Commute (Matrix.piKronecker w) Φ.hamiltonian) :
@@ -366,7 +367,7 @@ theorem IsWeakPerturbation.exists_isSymmetricDressing (h : IsWeakPerturbation o 
       add_mem' := fun h1 h2 w hw ↦ by rw [Matrix.mulVec_add, h1 w hw, h2 w hw]
       zero_mem' := fun _ _ ↦ Matrix.mulVec_zero _
       smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
-    fun T hT w hw ↦ h.mulVec_step (h𝒲 w hw) (hε w hw) (hΦ w hw) (hT w hw)
+    fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw) (hε w hw) (hΦ w hw) (hT w hw)
   set C := creation o T
   let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
     ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
@@ -384,6 +385,17 @@ theorem IsWeakPerturbation.exists_isSymmetricDressing (h : IsWeakPerturbation o 
   · change (toMatrix _ *ᵥ φ) x ≠ 0
     rw [toMatrix_mulVec]
     exact hxs
+
+/-- **The symmetric dressing for bounded column sums**: the case `p = 1` of
+`LGT.ProductVacuum.IsWeakPerturbationIn.exists_isSymmetricDressing`. -/
+theorem IsWeakPerturbation.exists_isSymmetricDressing (h : IsWeakPerturbation o ε Φ Δ v k d)
+    (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
+    (hε : ∀ w ∈ 𝒲, ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
+    (hΦ : ∀ w ∈ 𝒲, Commute (Matrix.piKronecker w) Φ.hamiltonian) :
+    ∃ S E₀, IsSymmetricDressing o
+      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+      (Δ - 2 * Real.exp 1 * v * d) (Matrix.piKronecker '' 𝒲) S E₀ :=
+  h.isWeakPerturbationIn.exists_isSymmetricDressing 𝒲 h𝒲 hε hΦ
 
 end ProductVacuum
 
