@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.PureFlux.Leakage
+import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.TrotterLocal
 import Mathlib.Algebra.Order.Chebyshev
@@ -12,17 +12,17 @@ import Mathlib.Algebra.Order.Chebyshev
 # Trotter errors of the untruncated `U(1)` theory
 
 For the pure `U(1)` theory on a finite lattice of any kind, with all integer fluxes,
-`H = κ ∑_e l_e² + ∑_p (β_p W_p + h.c.)`, this file bounds the error of the product formulas over the
-electric and the magnetic energy (`LGT.PureFlux.norm_lieStep_iterate_sub_le`,
-`LGT.PureFlux.norm_strangStep_iterate_sub_le`). Compact QED is the case `κ = g² / 2`,
-`β_p = -1 / (2 g²)`, with `L = 4` links around a plaquette.
+`H = (g²/2) ∑_e l_e² + ∑_p (β_p W_p + h.c.)`, this file bounds the error of the product formulas
+over the electric and the magnetic energy (`LGT.PureFlux.norm_lieStep_iterate_sub_le`,
+`LGT.PureFlux.norm_strangStep_iterate_sub_le`). Compact QED is the case `β_p = -1 / (2 g²)`, with
+`L = 4` links around a plaquette.
 
 The electric energy `H_E` is unbounded, and every bound in terms of `‖H_E‖` diverges with a cutoff
 of the fluxes. The bounds here have no cutoff: they are for a state `ψ` of finitely many flux
 configurations, in terms of `‖ψ‖` and `‖H_E ψ‖`. The nested commutators are computed on the flux
 basis. A shift by `w` with entries in `{-1, 0, 1}` on at most `L` links changes the energy `ω` by at
-most `2 κ L + ω`, with a square of at most `2 κ² L² + 8 κ L ω`, and commuting with a second shift
-leaves the constant `2 κ ∑_e w_e w'_e`. Hence `[H_E, H_B]` and `[H_E, [H_E, H_B]]` are bounded
+most `g² L + ω`, with a square of at most `g⁴ L² / 2 + 4 g² L ω`, and commuting with a second shift
+leaves the constant `g² ∑_e w_e w'_e`. Hence `[H_E, H_B]` and `[H_E, [H_E, H_B]]` are bounded
 relative to `H_E`, and `[H_B, [H_E, H_B]]` is bounded.
 
 The general statements are in `LGTLean/Net/ProductFormula/Unbounded.lean`.
@@ -122,16 +122,14 @@ end Shift
 
 section Commutators
 
-variable {E Q : Type*} [Fintype E] [Fintype Q] (κ : ℝ) (γ : Q → ℂ) (W : Q → E → ℤ)
+variable {E Q : Type*} [Fintype E] [Fintype Q] (g2 : ℝ) (γ : Q → ℂ) (W : Q → E → ℤ)
 
-/-- The electric energy `κ ∑_e l_e²` of integer fluxes. -/
-def electricEnergy (l : E → ℤ) : ℝ := ∑ e, κ * (l e : ℝ) ^ 2
-
-/-- The change `κ ∑_e (2 l_e w_e + w_e²)` of the electric energy if the fluxes are raised by `w`. -/
-def energyChange (w l : E → ℤ) : ℝ := ∑ e, κ * (2 * l e * w e + (w e : ℝ) ^ 2)
+/-- The change `(g²/2) ∑_e (2 l_e w_e + w_e²)` of the electric energy if the fluxes are raised by
+`w`. -/
+def energyChange (w l : E → ℤ) : ℝ := ∑ e, g2 / 2 * (2 * l e * w e + (w e : ℝ) ^ 2)
 
 theorem electricEnergy_add_sub (w l : E → ℤ) :
-    electricEnergy κ (l + w) - electricEnergy κ l = energyChange κ w l := by
+    electricEnergy g2 (l + w) - electricEnergy g2 l = energyChange g2 w l := by
   rw [electricEnergy, electricEnergy, energyChange, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [Pi.add_apply]
@@ -139,7 +137,7 @@ theorem electricEnergy_add_sub (w l : E → ℤ) :
   ring
 
 theorem energyChange_sub (w v l : E → ℤ) :
-    energyChange κ v l - energyChange κ v (l + w) = -(2 * κ * ∑ e, (w e : ℝ) * v e) := by
+    energyChange g2 v l - energyChange g2 v (l + w) = -(g2 * ∑ e, (w e : ℝ) * v e) := by
   rw [energyChange, energyChange, ← Finset.sum_sub_distrib, Finset.mul_sum,
     ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
@@ -147,16 +145,16 @@ theorem energyChange_sub (w v l : E → ℤ) :
   push_cast
   ring
 
-variable {κ} {L : ℕ}
+variable {g2} {L : ℕ}
 
 /-- A shift by at most one on at most `L` links changes the electric energy `ω` by at most
-`2 κ L + ω`, and the square of the change is at most `2 κ² L² + 8 κ L ω`. -/
-theorem abs_energyChange_le (hκ : 0 ≤ κ) {w : E → ℤ} (hw : ∀ e, |w e| ≤ 1)
+`g² L + ω`, and the square of the change is at most `g⁴ L² / 2 + 4 g² L ω`. -/
+theorem abs_energyChange_le (hg : 0 ≤ g2) {w : E → ℤ} (hw : ∀ e, |w e| ≤ 1)
     (hL : (Finset.univ.filter fun e ↦ w e ≠ 0).card ≤ L) (l : E → ℤ) :
-    |energyChange κ w l| ≤ 2 * κ * L + 1 * electricEnergy κ l ∧
-      energyChange κ w l ^ 2 ≤ 2 * κ ^ 2 * L ^ 2 + 8 * κ * L * electricEnergy κ l := by
+    |energyChange g2 w l| ≤ g2 * L + 1 * electricEnergy g2 l ∧
+      energyChange g2 w l ^ 2 ≤ g2 ^ 2 / 2 * L ^ 2 + 4 * g2 * L * electricEnergy g2 l := by
   set s := Finset.univ.filter fun e ↦ w e ≠ 0
-  have h1 : energyChange κ w l = ∑ e ∈ s, κ * (2 * l e * w e + (w e : ℝ) ^ 2) := by
+  have h1 : energyChange g2 w l = ∑ e ∈ s, g2 / 2 * (2 * l e * w e + (w e : ℝ) ^ 2) := by
     refine (Finset.sum_filter_of_ne fun e _ h ↦ ?_).symm
     exact fun h0 ↦ h (by simp [h0])
   have hw' : ∀ e, |(w e : ℝ)| ≤ 1 := fun e ↦ by exact_mod_cast hw e
@@ -167,30 +165,30 @@ theorem abs_energyChange_le (hκ : 0 ≤ κ) {w : E → ℤ} (hw : ∀ e, |w e| 
       exact mul_le_of_le_one_right (by positivity) (hw' e)
     · rw [abs_pow]
       exact pow_le_one₀ (abs_nonneg _) (hw' e)
-  have h3 : ∑ e ∈ s, κ * (l e : ℝ) ^ 2 ≤ electricEnergy κ l :=
+  have h3 : ∑ e ∈ s, g2 / 2 * (l e : ℝ) ^ 2 ≤ electricEnergy g2 l :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ by positivity
   constructor
   · rw [h1]
-    calc _ ≤ ∑ e ∈ s, κ * (2 + (l e : ℝ) ^ 2) := by
+    calc _ ≤ ∑ e ∈ s, g2 / 2 * (2 + (l e : ℝ) ^ 2) := by
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ ↦ ?_)
-          rw [abs_mul, abs_of_nonneg hκ]
-          refine mul_le_mul_of_nonneg_left ((h2 e).trans ?_) hκ
+          rw [abs_mul, abs_of_nonneg (div_nonneg hg zero_le_two)]
+          refine mul_le_mul_of_nonneg_left ((h2 e).trans ?_) (div_nonneg hg zero_le_two)
           nlinarith [sq_nonneg (|(l e : ℝ)| - 1), sq_abs (l e : ℝ)]
-      _ = 2 * κ * s.card + ∑ e ∈ s, κ * (l e : ℝ) ^ 2 := by
+      _ = g2 * s.card + ∑ e ∈ s, g2 / 2 * (l e : ℝ) ^ 2 := by
           simp only [mul_add, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
           ring
       _ ≤ _ := by rw [one_mul]; gcongr
   · rw [h1]
-    calc _ ≤ (s.card : ℝ) * ∑ e ∈ s, (κ * (2 * l e * w e + (w e : ℝ) ^ 2)) ^ 2 :=
+    calc _ ≤ (s.card : ℝ) * ∑ e ∈ s, (g2 / 2 * (2 * l e * w e + (w e : ℝ) ^ 2)) ^ 2 :=
           sq_sum_le_card_mul_sum_sq
-      _ ≤ L * ∑ e ∈ s, κ ^ 2 * (2 + 8 * (l e : ℝ) ^ 2) := by
+      _ ≤ L * ∑ e ∈ s, (g2 / 2) ^ 2 * (2 + 8 * (l e : ℝ) ^ 2) := by
           refine mul_le_mul hL' (Finset.sum_le_sum fun e _ ↦ ?_)
             (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
           rw [mul_pow, ← sq_abs (2 * (l e : ℝ) * w e + (w e : ℝ) ^ 2)]
-          refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg κ)
+          refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg (g2 / 2))
           have h4 := pow_le_pow_left₀ (abs_nonneg _) (h2 e) 2
           nlinarith [sq_nonneg (2 * |(l e : ℝ)| - 1), sq_abs (l e : ℝ)]
-      _ = 2 * κ ^ 2 * (L * s.card) + 8 * κ * L * ∑ e ∈ s, κ * (l e : ℝ) ^ 2 := by
+      _ = g2 ^ 2 / 2 * (L * s.card) + 4 * g2 * L * ∑ e ∈ s, g2 / 2 * (l e : ℝ) ^ 2 := by
           simp only [mul_add, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
             Finset.mul_sum]
           congr 1
@@ -201,8 +199,8 @@ theorem abs_energyChange_le (hκ : 0 ≤ κ) {w : E → ℤ} (hw : ∀ e, |w e| 
           gcongr
 
 /-- The electric energy as an operator. -/
-def electricEnd (κ : ℝ) : Module.End ℂ ((E → ℤ) →₀ ℂ) :=
-  diagEnd fun l ↦ (electricEnergy κ l : ℂ)
+def electricEnd (g2 : ℝ) : Module.End ℂ ((E → ℤ) →₀ ℂ) :=
+  diagEnd fun l ↦ (electricEnergy g2 l : ℂ)
 
 /-- A sum of shifts of the fluxes. -/
 def shiftSum : Module.End ℂ ((E → ℤ) →₀ ℂ) := ∑ q, γ q • raise (W q)
@@ -211,8 +209,8 @@ theorem ring_lie_smul {R : Type*} [Ring R] [Algebra ℂ R] (a : ℂ) (x y : R) :
     ⁅x, a • y⁆ = a • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, mul_smul_comm, smul_mul_assoc, smul_sub]
 
-theorem lie_electricEnd_shiftSum (κ : ℝ) : ⁅electricEnd (E := E) κ, shiftSum γ W⁆ =
-    ∑ q, γ q • (raise (W q) * diagEnd fun l ↦ (energyChange κ (W q) l : ℂ)) := by
+theorem lie_electricEnd_shiftSum (g2 : ℝ) : ⁅electricEnd (E := E) g2, shiftSum γ W⁆ =
+    ∑ q, γ q • (raise (W q) * diagEnd fun l ↦ (energyChange g2 (W q) l : ℂ)) := by
   have h1 : ∀ w : E → ℤ, (raise w : Module.End ℂ ((E → ℤ) →₀ ℂ)) = raise w * diagEnd fun _ ↦ 1 :=
     fun w ↦ Finsupp.lhom_ext fun x c ↦ by simp [mul_apply_eq_comp]
   rw [shiftSum, ProductFormula.lie_finset_sum]
@@ -226,9 +224,9 @@ theorem lie_electricEnd_shiftSum (κ : ℝ) : ⁅electricEnd (E := E) κ, shiftS
   push_cast
   ring
 
-theorem lie_electricEnd_lie (κ : ℝ) :
-    ⁅electricEnd (E := E) κ, ⁅electricEnd (E := E) κ, shiftSum γ W⁆⁆ =
-    ∑ q, γ q • (raise (W q) * diagEnd fun l ↦ ((energyChange κ (W q) l ^ 2 : ℝ) : ℂ)) := by
+theorem lie_electricEnd_lie (g2 : ℝ) :
+    ⁅electricEnd (E := E) g2, ⁅electricEnd (E := E) g2, shiftSum γ W⁆⁆ =
+    ∑ q, γ q • (raise (W q) * diagEnd fun l ↦ ((energyChange g2 (W q) l ^ 2 : ℝ) : ℂ)) := by
   rw [lie_electricEnd_shiftSum, ProductFormula.lie_finset_sum]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   rw [ring_lie_smul, electricEnd, lie_diagEnd_raise_mul]
@@ -238,9 +236,9 @@ theorem lie_electricEnd_lie (κ : ℝ) :
   push_cast
   ring
 
-theorem lie_shiftSum_lie (κ : ℝ) : ⁅shiftSum γ W, ⁅electricEnd (E := E) κ, shiftSum γ W⁆⁆ =
+theorem lie_shiftSum_lie (g2 : ℝ) : ⁅shiftSum γ W, ⁅electricEnd (E := E) g2, shiftSum γ W⁆⁆ =
     ∑ q, ∑ q', (γ q * γ q') • (raise (W q + W q') * diagEnd fun _ ↦
-      ((-(2 * κ * ∑ e, (W q e : ℝ) * W q' e) : ℝ) : ℂ)) := by
+      ((-(g2 * ∑ e, (W q e : ℝ) * W q' e) : ℝ) : ℂ)) := by
   rw [lie_electricEnd_shiftSum]
   conv_lhs => rw [shiftSum]
   rw [ProductFormula.finset_sum_lie]
@@ -250,7 +248,7 @@ theorem lie_shiftSum_lie (κ : ℝ) : ⁅shiftSum γ W, ⁅electricEnd (E := E) 
   rw [ring_lie_smul, ProductFormula.ring_smul_lie, lie_raise_raise_mul, smul_smul, mul_comm]
   congr 3
   funext l
-  rw [← energyChange_sub κ (W q) (W q') l]
+  rw [← energyChange_sub g2 (W q) (W q') l]
   push_cast
   ring
 
@@ -266,16 +264,16 @@ theorem isL2Bounded_shiftSum : IsL2Bounded (fluxBasis ℤ E) (shiftSum γ W) (�
 variable {γ W}
 
 /-- A sum of shifts after diagonal operators, bounded relative to the electric energy. -/
-theorem norm_sum_shift_le {κ a₁ a₂ : ℝ} (h₁ : 0 ≤ a₁) (h₂ : 0 ≤ a₂) {h : Q → (E → ℤ) → ℝ}
-    (hh : ∀ q l, |h q l| ≤ a₁ + a₂ * electricEnergy κ l) (φ : (E → ℤ) →₀ ℂ) :
+theorem norm_sum_shift_le {g2 a₁ a₂ : ℝ} (h₁ : 0 ≤ a₁) (h₂ : 0 ≤ a₂) {h : Q → (E → ℤ) → ℝ}
+    (hh : ∀ q l, |h q l| ≤ a₁ + a₂ * electricEnergy g2 l) (φ : (E → ℤ) →₀ ℂ) :
     ‖toL2 (fluxBasis ℤ E)
         ((∑ q, γ q • (raise (𝕜 := ℂ) (W q) * diagEnd fun l ↦ (h q l : ℂ))) φ)‖ ≤
       a₁ * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) φ‖ +
-        a₂ * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd κ φ)‖ := by
+        a₂ * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd g2 φ)‖ := by
   rw [LinearMap.sum_apply, map_sum]
   refine (norm_sum_le _ _).trans ?_
   calc _ ≤ ∑ q, ‖γ q‖ * (a₁ * ‖toL2 (fluxBasis ℤ E) φ‖ +
-        a₂ * ‖toL2 (fluxBasis ℤ E) (electricEnd κ φ)‖) := Finset.sum_le_sum fun q _ ↦ by
+        a₂ * ‖toL2 (fluxBasis ℤ E) (electricEnd g2 φ)‖) := Finset.sum_le_sum fun q _ ↦ by
           rw [LinearMap.smul_apply, map_smul, norm_smul]
           refine mul_le_mul_of_nonneg_left (norm_toL2_raise_mul_diagEnd_le _ h₁ h₂ (fun l ↦ ?_) φ)
             (norm_nonneg _)
@@ -285,43 +283,43 @@ theorem norm_sum_shift_le {κ a₁ a₂ : ℝ} (h₁ : 0 ≤ a₁) (h₂ : 0 ≤
       rw [← Finset.sum_mul]
       ring
 
-variable (hκ : 0 ≤ κ) (hW : ∀ q e, |W q e| ≤ 1)
+variable (hg : 0 ≤ g2) (hW : ∀ q e, |W q e| ≤ 1)
   (hL : ∀ q, (Finset.univ.filter fun e ↦ W q e ≠ 0).card ≤ L)
 
-include hκ hW hL
+include hg hW hL
 
-/-- `‖[D, B] φ‖ ≤ Γ (2 κ L ‖φ‖ + ‖D φ‖)`. -/
+/-- `‖[D, B] φ‖ ≤ Γ (g² L ‖φ‖ + ‖D φ‖)`. -/
 theorem norm_lie_electricEnd_le (φ : (E → ℤ) →₀ ℂ) :
-    ‖toL2 (fluxBasis ℤ E) (⁅electricEnd (E := E) κ, shiftSum γ W⁆ φ)‖ ≤
-      2 * κ * L * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) φ‖ +
-        1 * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd κ φ)‖ := by
+    ‖toL2 (fluxBasis ℤ E) (⁅electricEnd (E := E) g2, shiftSum γ W⁆ φ)‖ ≤
+      g2 * L * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) φ‖ +
+        1 * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd g2 φ)‖ := by
   rw [lie_electricEnd_shiftSum]
   exact norm_sum_shift_le (by positivity) zero_le_one
-    (fun q l ↦ (abs_energyChange_le hκ (hW q) (hL q) l).1) φ
+    (fun q l ↦ (abs_energyChange_le hg (hW q) (hL q) l).1) φ
 
-/-- `‖[D, [D, B]] φ‖ ≤ Γ (2 κ² L² ‖φ‖ + 8 κ L ‖D φ‖)`. -/
+/-- `‖[D, [D, B]] φ‖ ≤ Γ (g⁴ L² ‖φ‖ / 2 + 4 g² L ‖D φ‖)`. -/
 theorem norm_lie_electricEnd_lie_le (φ : (E → ℤ) →₀ ℂ) :
-    ‖toL2 (fluxBasis ℤ E) (⁅electricEnd (E := E) κ, ⁅electricEnd (E := E) κ, shiftSum γ W⁆⁆ φ)‖ ≤
-      2 * κ ^ 2 * L ^ 2 * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) φ‖ +
-        8 * κ * L * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd κ φ)‖ := by
+    ‖toL2 (fluxBasis ℤ E) (⁅electricEnd (E := E) g2, ⁅electricEnd (E := E) g2, shiftSum γ W⁆⁆ φ)‖ ≤
+      g2 ^ 2 / 2 * L ^ 2 * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) φ‖ +
+        4 * g2 * L * (∑ q, ‖γ q‖) * ‖toL2 (fluxBasis ℤ E) (electricEnd g2 φ)‖ := by
   rw [lie_electricEnd_lie]
   refine norm_sum_shift_le (by positivity) (by positivity) (fun q l ↦ ?_) φ
   rw [abs_of_nonneg (sq_nonneg _)]
-  exact (abs_energyChange_le hκ (hW q) (hL q) l).2
+  exact (abs_energyChange_le hg (hW q) (hL q) l).2
 
 omit hW hL in
-/-- `‖[B, [D, B]]‖ ≤ 2 κ ∑_{q q'} |γ_q| |γ_q'| |w_q · w_q'|`. -/
+/-- `‖[B, [D, B]]‖ ≤ g² ∑_{q q'} |γ_q| |γ_q'| |w_q · w_q'|`. -/
 theorem isL2Bounded_lie_shiftSum_lie :
-    IsL2Bounded (fluxBasis ℤ E) ⁅shiftSum γ W, ⁅electricEnd (E := E) κ, shiftSum γ W⁆⁆
-      (2 * κ * ∑ q, ∑ q', ‖γ q‖ * ‖γ q'‖ * |∑ e, (W q e : ℝ) * W q' e|) := by
+    IsL2Bounded (fluxBasis ℤ E) ⁅shiftSum γ W, ⁅electricEnd (E := E) g2, shiftSum γ W⁆⁆
+      (g2 * ∑ q, ∑ q', ‖γ q‖ * ‖γ q'‖ * |∑ e, (W q e : ℝ) * W q' e|) := by
   rw [lie_shiftSum_lie, Finset.mul_sum]
   refine IsL2Bounded.sum _ fun q _ ↦ ?_
   rw [Finset.mul_sum]
   refine IsL2Bounded.sum _ fun q' _ ↦ fun φ ↦ ?_
   rw [LinearMap.smul_apply, map_smul, norm_smul, norm_mul]
   have h := norm_toL2_raise_mul_diagEnd_le (W q + W q') (ω := fun _ ↦ 0)
-    (h := fun _ ↦ ((-(2 * κ * ∑ e, (W q e : ℝ) * W q' e) : ℝ) : ℂ))
-    (a₁ := 2 * κ * |∑ e, (W q e : ℝ) * W q' e|) (a₂ := 0) (by positivity) le_rfl (fun _ ↦ by
+    (h := fun _ ↦ ((-(g2 * ∑ e, (W q e : ℝ) * W q' e) : ℝ) : ℂ))
+    (a₁ := g2 * |∑ e, (W q e : ℝ) * W q' e|) (a₂ := 0) (by positivity) le_rfl (fun _ ↦ by
       rw [Complex.norm_real, norm_neg, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity),
         zero_mul, add_zero]) φ
   rw [zero_mul, add_zero] at h
@@ -390,16 +388,16 @@ theorem card_flow_withReverse_le [Fintype E] {L : ℕ}
 variable (Λ plaq)
 
 variable {G : Type*} [Group G] (χ : Multiplicative ℤ →* G →* ℂˣ) {c : G →* ℂˣ}
-  (hc : χ (Multiplicative.ofAdd 1) = c) [DecidableEq V] [Fintype V] [Fintype E] (κ : ℝ)
+  (hc : χ (Multiplicative.ofAdd 1) = c) [DecidableEq V] [Fintype V] [Fintype E] (g2 : ℝ)
 
 theorem hermitianHamiltonian_eq_add :
-    hermitianHamiltonian χ 1 hc Λ plaq β (fun _ l ↦ κ * (l : ℝ) ^ 2) =
-      electricEnd κ + magneticEnd Λ plaq β :=
+    hermitianHamiltonian χ 1 hc Λ plaq β (fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2) =
+      electricEnd g2 + magneticEnd Λ plaq β :=
   hermitianHamiltonian_eq χ 1 hc Λ plaq β _
 
 omit [DecidableEq E] in
-theorem electricEnd_basis (l : E → ℤ) : electricEnd κ (fluxBasis ℤ E l) =
-    (electricEnergy κ l : ℂ) • fluxBasis ℤ E l := by
+theorem electricEnd_basis (l : E → ℤ) : electricEnd g2 (fluxBasis ℤ E l) =
+    (electricEnergy g2 l : ℂ) • fluxBasis ℤ E l := by
   simp [electricEnd]
 
 omit [DecidableEq E] [Fintype E] in
@@ -407,60 +405,60 @@ theorem sum_norm_withReverse :
     ∑ q, ‖Sum.elim β (fun p ↦ star (β p)) q‖ = 2 * ∑ p, ‖β p‖ := by
   simp [Fintype.sum_sum_type, two_mul]
 
-variable {κ} {U : UnitaryFlow ℓ²(E → ℤ, ℂ)}
+variable {g2} {U : UnitaryFlow ℓ²(E → ℤ, ℂ)}
   (hU : IsGeneratedBy (fluxBasis ℤ E) U
-    (hermitianHamiltonian χ 1 hc Λ plaq β fun _ l ↦ κ * (l : ℝ) ^ 2)) (hκ : 0 ≤ κ)
+    (hermitianHamiltonian χ 1 hc Λ plaq β fun _ l ↦ g2 / 2 * (l : ℝ) ^ 2)) (hg : 0 ≤ g2)
   (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {L : ℕ}
   (hL : ∀ p, (Finset.univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ L)
 
-include hU hκ hflow hL
+include hU hg hflow hL
 
 /-- **The first-order Trotter error of the untruncated `U(1)` theory.** Let
-`H = κ ∑_e l_e² + ∑_p (β_p W_p + h.c.)` on integer fluxes, with loops of at most `L` links, and let
-`Γ = 2 ∑_p |β_p|`. For a state `ψ` of finitely many flux configurations, with electric energy
-operator `H_E = κ ∑_e l_e²`, the error of `N` steps `e^{-itH_E/N} e^{-itH_B/N}` is at most
-`Γ (2 κ L ‖ψ‖ + ‖H_E ψ‖ + 2 Γ ‖ψ‖) t² / (2 N)`. No cutoff of the fluxes appears. -/
+`H = (g²/2) ∑_e l_e² + ∑_p (β_p W_p + h.c.)` on integer fluxes, with loops of at most `L` links, and
+let `Γ = 2 ∑_p |β_p|`. For a state `ψ` of finitely many flux configurations, with electric energy
+operator `H_E = (g²/2) ∑_e l_e²`, the error of `N` steps `e^{-itH_E/N} e^{-itH_B/N}` is at most
+`Γ (g² L ‖ψ‖ + ‖H_E ψ‖ + 2 Γ ‖ψ‖) t² / (2 N)`. No cutoff of the fluxes appears. -/
 theorem norm_lieStep_iterate_sub_le (ψ : (E → ℤ) →₀ ℂ) (t : ℝ) {N : ℕ} (hN : 0 < N) :
-    ‖(fun y ↦ diagonalFlow (electricEnergy κ) (t / N)
+    ‖(fun y ↦ diagonalFlow (electricEnergy g2) (t / N)
         (magneticFlow Λ plaq β (t / N) y))^[N] (toL2 (fluxBasis ℤ E) ψ) -
         U t (toL2 (fluxBasis ℤ E) ψ)‖ ≤
-      (2 * ∑ p, ‖β p‖) * (2 * κ * L * ‖toL2 (fluxBasis ℤ E) ψ‖ +
-        ‖toL2 (fluxBasis ℤ E) (electricEnd κ ψ)‖ +
+      (2 * ∑ p, ‖β p‖) * (g2 * L * ‖toL2 (fluxBasis ℤ E) ψ‖ +
+        ‖toL2 (fluxBasis ℤ E) (electricEnd g2 ψ)‖ +
         2 * (2 * ∑ p, ‖β p‖) * ‖toL2 (fluxBasis ℤ E) ψ‖) / 2 * (|t| ^ 2 / N) := by
   rw [hermitianHamiltonian_eq_add] at hU
-  have h1 := fun φ ↦ norm_lie_electricEnd_le (γ := Sum.elim β fun p ↦ star (β p)) hκ
+  have h1 := fun φ ↦ norm_lie_electricEnd_le (γ := Sum.elim β fun p ↦ star (β p)) hg
     (abs_flow_withReverse_le hflow) (card_flow_withReverse_le hL) φ
   rw [← magneticEnd_eq, sum_norm_withReverse] at h1
-  refine (hU.norm_lieStep_iterate_sub_le (electricEnd_basis κ) (by positivity)
+  refine (hU.norm_lieStep_iterate_sub_le (electricEnd_basis g2) (by positivity)
     (isL2Bounded_magneticEnd Λ plaq β) (isSymmetric_magneticEnd Λ plaq β) (by positivity)
     (by positivity) h1 ψ t hN).trans_eq ?_
   ring
 
 /-- **The second-order Trotter error of the untruncated `U(1)` theory.** In the notation of
 `LGT.PureFlux.norm_lieStep_iterate_sub_le`, and with
-`d = 8 κ ∑_{p p'} |β_p| |β_p'| |∑_e w_p(e) w_p'(e)|`, where `w_p(e) ∈ {-1, 0, 1}` is the flow of the
-loop `p` through the link `e`, the error of `N` steps `e^{-itH_E/2N} e^{-itH_B/N} e^{-itH_E/2N}` is
-at most `(d ‖ψ‖ / 12 + Γ (2 κ² L² ‖ψ‖ + 8 κ L (‖H_E ψ‖ + 2 Γ ‖ψ‖)) / 24) |t|³ / N²`. Only loops with
-a common link contribute to `d`. -/
+`d = 4 g² ∑_{p p'} |β_p| |β_p'| |∑_e w_p(e) w_p'(e)|`, where `w_p(e) ∈ {-1, 0, 1}` is the flow of
+the loop `p` through the link `e`, the error of `N` steps `e^{-itH_E/2N} e^{-itH_B/N} e^{-itH_E/2N}`
+is at most `(d ‖ψ‖ / 12 + Γ (g⁴ L² ‖ψ‖ / 2 + 4 g² L (‖H_E ψ‖ + 2 Γ ‖ψ‖)) / 24) |t|³ / N²`. Only
+loops with a common link contribute to `d`. -/
 theorem norm_strangStep_iterate_sub_le (ψ : (E → ℤ) →₀ ℂ) (t : ℝ) {N : ℕ} (hN : 0 < N) :
-    ‖(fun y ↦ diagonalFlow (electricEnergy κ) (t / N / 2) (magneticFlow Λ plaq β (t / N)
-          (diagonalFlow (electricEnergy κ) (t / N / 2) y)))^[N] (toL2 (fluxBasis ℤ E) ψ) -
+    ‖(fun y ↦ diagonalFlow (electricEnergy g2) (t / N / 2) (magneticFlow Λ plaq β (t / N)
+          (diagonalFlow (electricEnergy g2) (t / N / 2) y)))^[N] (toL2 (fluxBasis ℤ E) ψ) -
         U t (toL2 (fluxBasis ℤ E) ψ)‖ ≤
-      (8 * κ * (∑ p, ∑ p', ‖β p‖ * ‖β p'‖ *
+      (4 * g2 * (∑ p, ∑ p', ‖β p‖ * ‖β p'‖ *
           |∑ e, ((plaq p).2.flow e : ℝ) * (plaq p').2.flow e|) * ‖toL2 (fluxBasis ℤ E) ψ‖ / 12 +
-        (2 * ∑ p, ‖β p‖) * (2 * κ ^ 2 * L ^ 2 * ‖toL2 (fluxBasis ℤ E) ψ‖ +
-          8 * κ * L * (‖toL2 (fluxBasis ℤ E) (electricEnd κ ψ)‖ +
+        (2 * ∑ p, ‖β p‖) * (g2 ^ 2 / 2 * L ^ 2 * ‖toL2 (fluxBasis ℤ E) ψ‖ +
+          4 * g2 * L * (‖toL2 (fluxBasis ℤ E) (electricEnd g2 ψ)‖ +
             2 * (2 * ∑ p, ‖β p‖) * ‖toL2 (fluxBasis ℤ E) ψ‖)) / 24) * (|t| ^ 3 / N ^ 2) := by
   rw [hermitianHamiltonian_eq_add] at hU
-  have h1 := fun φ ↦ norm_lie_electricEnd_le (γ := Sum.elim β fun p ↦ star (β p)) hκ
+  have h1 := fun φ ↦ norm_lie_electricEnd_le (γ := Sum.elim β fun p ↦ star (β p)) hg
     (abs_flow_withReverse_le hflow) (card_flow_withReverse_le hL) φ
-  have h3 := fun φ ↦ norm_lie_electricEnd_lie_le (γ := Sum.elim β fun p ↦ star (β p)) hκ
+  have h3 := fun φ ↦ norm_lie_electricEnd_lie_le (γ := Sum.elim β fun p ↦ star (β p)) hg
     (abs_flow_withReverse_le hflow) (card_flow_withReverse_le hL) φ
   have h2 := isL2Bounded_lie_shiftSum_lie (γ := Sum.elim β fun p ↦ star (β p))
-    (W := fun q ↦ (withReverse Λ plaq q).2.flow) hκ
+    (W := fun q ↦ (withReverse Λ plaq q).2.flow) hg
   rw [← magneticEnd_eq, sum_norm_withReverse] at h1 h3
   rw [← magneticEnd_eq] at h2
-  refine (hU.norm_strangStep_iterate_sub_le (electricEnd_basis κ) (by positivity)
+  refine (hU.norm_strangStep_iterate_sub_le (electricEnd_basis g2) (by positivity)
     (isL2Bounded_magneticEnd Λ plaq β) (isSymmetric_magneticEnd Λ plaq β) ⟨_, _, h1⟩ h2
     (by positivity) h3 ψ t hN).trans_eq ?_
   have h4 : ∑ q, ∑ q', ‖Sum.elim β (fun p ↦ star (β p)) q‖ *
