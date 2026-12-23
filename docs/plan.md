@@ -346,6 +346,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    `claude/ecstatic-ride-4bh4nh`: the vertex states, their Gauss law and the Gaussian states. After the contraction of
    the bonds: the lattice Gauss law with the corrected signs, and the coefficient of the plaquette in
    `zwbc16_plaquette_expansion.tex`.
+   When that branch is merged: `Realization/FermionPairing.lean` and `Realization/FermionFockInner.lean` exist in both
+   branches. Keep the versions of `claude/ecstatic-ride-4bh4nh`, which hold for arbitrary modes and pairing matrices
+   (`secondQ_gaussianState_eq_iff`, `secondQ_phase_gaussianState_iff`, `fockInner_eq_basisInner`), derive the block
+   form `M W Nᵀ = W` from them, and adapt `Examples/PEPS/{VirtualGaussLaw, ElectricKernel, OddVertexGaussLaw,
+   LeftRightSinglets, MassTermAverage, TwoPointFunction}.lean`.
 5. **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model
    with `F` flavours and the spin Hamiltonian `spin_hamiltonian_raw`.
 6. **`ℤ₂` with fermions as a spin model** (in progress on `claude/ecstatic-ride-4bh4nh`). arXiv:2206.08909v2: the simplified hopping and
