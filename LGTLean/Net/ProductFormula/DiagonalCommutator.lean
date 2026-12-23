@@ -76,6 +76,42 @@ theorem IsMultiplication.lie_apply {D : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
   push_cast
   ring
 
+/-- The bounded extension of a diagonal operator is a multiplication operator. -/
+theorem isMultiplication_extendL2 {D : Module.End ℂ M} {ω : κ → ℝ} {C : ℝ}
+    (hD : ∀ k, D (b k) = (ω k : ℂ) • b k) (hC : IsL2Bounded b D C) :
+    IsMultiplication (extendL2 b D) ω := by
+  classical
+  intro x j
+  refine congrFun ((denseRange_toL2 b).equalizer (g := fun x : ℓ²(κ, ℂ) ↦ extendL2 b D x j)
+    (h := fun x : ℓ²(κ, ℂ) ↦ (ω j : ℂ) * x j) ?_ ?_ (funext fun y ↦ ?_)) x
+  · exact (lp.lipschitzWith_one_eval 2 j).continuous.comp (ContinuousLinearMap.continuous _)
+  · exact continuous_const.mul (lp.lipschitzWith_one_eval 2 j).continuous
+  · change extendL2 b _ (toL2 b y) j = _ * toL2 b y j
+    rw [extendL2_toL2 hC, toL2_apply, toL2_apply]
+    induction b.mem_span y using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨k, rfl⟩ := hy
+      rw [hD, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_apply]
+      by_cases hkj : k = j
+      · rw [hkj]
+      · rw [ite_eq_right hkj, mul_zero, mul_zero]
+    | zero => simp
+    | add y z _ _ hy hz => simp only [map_add, Finsupp.add_apply, hy, hz, mul_add]
+    | smul a y _ hy => simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, hy]; ring
+
+/-- A bounded operator whose matrix elements connect only configurations with equal values of `ω`
+commutes with the multiplication by `ω`. -/
+theorem IsMultiplication.commute_of_apply_ne_zero {D X : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω : κ → ℝ}
+    (h : IsMultiplication D ω) (hX : ∀ k j, X (toL2 b (b k)) j ≠ 0 → ω j = ω k) :
+    Commute D X := by
+  have h1 : ⁅D, X⁆ = 0 := ext_matrixElement b fun j k ↦ by
+    rw [h.lie_apply]
+    by_cases hj : X (toL2 b (b k)) j = 0
+    · rw [hj, mul_zero]; rfl
+    · rw [hX k j hj, sub_self, Complex.ofReal_zero, zero_mul]; rfl
+  rw [Ring.lie_def, sub_eq_zero] at h1
+  exact h1
+
 /-- Multiplication operators commute. -/
 theorem IsMultiplication.commute {D D' : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω ω' : κ → ℝ}
     (h : IsMultiplication D ω) (h' : IsMultiplication D' ω') : Commute D D' :=

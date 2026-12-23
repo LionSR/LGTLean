@@ -132,7 +132,7 @@ theorem height_eq (h : ChargeTerms b D T c ω q F r f s rel) {i : ι} {a : τ} (
     ((h.height i).le_of_notMem a ha j k (h.repr_ne_zero_symm hj))
 
 /-- The terms are truncated where they change a height, and preserve the window. -/
-private theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω q F r f s rel)
+theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω q F r f s rel)
     {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (t : Finset τ) {k j : κ}
     (hk : ∀ i, f i k ≤ L)
     (hj : b.repr ((∑ a ∈ t, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
@@ -229,29 +229,7 @@ theorem isMultiplication_windowTerm (i : I) {B : ℝ} (hB0 : 0 ≤ B)
     split_ifs with hk
     · exact hB k hk
     · simpa using hB0
-  intro x j
-  change extendL2 b _ x j = _
-  refine congrFun ((denseRange_toL2 b).equalizer
-    (g := fun x : ℓ²(κ, ℂ) ↦ extendL2 b (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * D i *
-      cutoffEnd b fun j ↦ ∀ i, f i j ≤ L) x j)
-    (h := fun x : ℓ²(κ, ℂ) ↦ ((if ∀ i, f i j ≤ L then ω i j else 0 : ℝ) : ℂ) * x j)
-    ?_ ?_ (funext fun y ↦ ?_)) x
-  · exact (lp.lipschitzWith_one_eval 2 j).continuous.comp (ContinuousLinearMap.continuous _)
-  · exact continuous_const.mul (lp.lipschitzWith_one_eval 2 j).continuous
-  · change extendL2 b _ (toL2 b y) j = _ * toL2 b y j
-    rw [extendL2_toL2 hbd, toL2_apply, toL2_apply]
-    generalize cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * D i *
-      cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) = A at hE
-    induction b.mem_span y using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨k, rfl⟩ := hy
-      rw [hE, map_smul, Finsupp.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_apply]
-      by_cases hkj : k = j
-      · rw [hkj]
-      · rw [ite_eq_right hkj, mul_zero, mul_zero]
-    | zero => simp
-    | add y z _ _ hy hz => simp only [map_add, Finsupp.add_apply, hy, hz, mul_add]
-    | smul a y _ hy => simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, hy]; ring
+  exact isMultiplication_extendL2 hE hbd
 
 theorem windowTerm_inl_apply (a : τ) (j k : κ) :
     windowTerm b D T f L (.inl a) (toL2 b (b k)) j =
