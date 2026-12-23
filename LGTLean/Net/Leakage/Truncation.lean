@@ -297,6 +297,45 @@ theorem IsEvolution.norm_sub_perturb_le_rpow {ι : Type*} [Fintype ι]
   rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hε0]
   ring
 
+/-- **The truncated evolution depends only on the cutoff subspace.** If two unperturbed evolutions
+agree on a closed subspace `K` that they preserve, and `T` preserves `K`, the perturbed evolutions
+agree on `K`. -/
+theorem perturb_apply_eq_of_eqOn {V V' : UnitaryFlow E} {K : Submodule ℂ E}
+    [K.HasOrthogonalProjection] (hK : V.Preserves K) (hVV' : ∀ t, ∀ x ∈ K, V' t x = V t x)
+    {T : E →L[ℂ] E} (hT : (T : E →ₗ[ℂ] E).IsSymmetric) (hTK : ∀ x ∈ K, T x ∈ K) {x : E}
+    (hx : x ∈ K) (t : ℝ) : V'.perturb T hT t x = V.perturb T hT t x := by
+  have hK' : V'.Preserves K := fun t x hx ↦ by rw [hVV' t x hx]; exact hK t x hx
+  set U := V.perturb T hT with hU
+  set U' := V'.perturb T hT with hU'
+  have hUK : U.Preserves K := hK.perturb hT hTK
+  have hUK' : U'.Preserves K := hK'.perturb hT hTK
+  set d : ℝ → E := fun s ↦ V (-s) (U s x) - V' (-s) (U' s x) with hd
+  have hder : ∀ s, HasDerivAt d (V.interaction (T : E →ₗ[ℂ] E) s (d s)) s := fun s ↦ by
+    have h1 := (V.hasDerivAt_perturb hT x s).sub (V'.hasDerivAt_perturb hT x s)
+    have hα : V' (-s) (U' s x) ∈ K := hK' _ _ (hUK' _ _ hx)
+    have h2 : V'.interaction (T : E →ₗ[ℂ] E) s (V' (-s) (U' s x)) =
+        V.interaction (T : E →ₗ[ℂ] E) s (V' (-s) (U' s x)) := by
+      rw [interaction_apply, interaction_apply, hVV' s _ hα]
+      congr 1
+      exact hVV' _ _ (hTK _ (hK s _ hα))
+    rw [h2, ← map_sub] at h1
+    exact h1
+  have hskew : ∀ s y, ⟪V.interaction (T : E →ₗ[ℂ] E) s y, y⟫_ℂ =
+      -⟪y, V.interaction (T : E →ₗ[ℂ] E) s y⟫_ℂ := fun s y ↦ by
+    have h1 : ⟪T (V s y), V s y⟫_ℂ = ⟪V s y, T (V s y)⟫_ℂ := hT _ _
+    rw [interaction_apply, inner_smul_left, inner_smul_right, V.inner_apply_left, neg_neg,
+      ContinuousLinearMap.coe_coe, h1, V.inner_apply_left s y]
+    simp
+  have hconst : ∀ s, HasDerivAt (fun s ↦ ⟪d s, d s⟫_ℂ) 0 s := fun s ↦ by
+    have := (hder s).inner (𝕜 := ℂ) (hder s)
+    rwa [hskew, add_neg_cancel] at this
+  have h0 : ⟪d t, d t⟫_ℂ = ⟪d 0, d 0⟫_ℂ :=
+    is_const_of_deriv_eq_zero (fun s ↦ (hconst s).differentiableAt)
+      (fun s ↦ (hconst s).deriv) t 0
+  have hd0 : d 0 = 0 := by simp [hd]
+  rw [hd0, inner_zero_left, inner_self_eq_zero, hd, sub_eq_zero, hVV' _ _ (hUK' _ _ hx)] at h0
+  exact ((V (-t)).injective h0).symm
+
 end Truncation
 
 /-! ### Bounded `W` -/
