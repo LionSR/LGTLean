@@ -1,0 +1,90 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Vacuum Amplitude in the BCS Form of the Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. The physical state is written in momentum space as a
+product over the pairs $\pm k$ of the factors
+\begin{equation}
+  \bigl(\alpha(k)+\beta(k)\psi_k^\dagger\psi_{-k}^\dagger\bigr)|\Omega\rangle
+\end{equation}
+(\texttt{BCSnormd}, \texttt{BCSnnormd}, lines 943--967), with the pairing
+function (\texttt{BCSfuncs0}, lines 971--981)
+\begin{equation}
+  g(k)=\frac{\beta(k)}{\alpha(k)}=\frac{1-R(k)}{P(k)+iI(k)} .
+\end{equation}
+Statement \texttt{th:BCScoeff} gives $\alpha$ and $\beta$ as polynomials in
+$y$, $z$ and trigonometric functions of $k$. After Statement
+\texttt{th:unpaired} the source says that $\alpha(k)\geq0$ for all values of $y$
+and $z$, with
+$\alpha(0,0)=(1-(y+z)^2)^2(1-(y-z)^2)^2$ and $\alpha(\pi,0)=(1-y^2+z^2)^4$. The
+parameters $y,z$ are complex (line 654).
+
+\section{Deviation}
+
+\emph{The pairing function needs $\alpha(k)\neq0$.} The vacuum amplitude of the
+state is, up to a sign, the product of $\alpha(k)$ over the pairs and of
+$\tilde\alpha(k_0)$, $\tilde\alpha(k_0)^2=\alpha(k_0)$, over the unpaired momenta.
+If $\alpha(k)=0$ for a pair and $\beta(k)\neq0$, the pair is occupied, $R(k)=-1$,
+$P(k)=I(k)=0$, and $g(k)$ does not exist. The product form with $\alpha$ and
+$\beta$ is still correct. If $\alpha(k_0)=0$ for an unpaired momentum that occurs
+on the lattice, the state is zero, for example for $y^2-z^2=1$ on an even torus.
+
+The first case occurs. For $z=\tfrac12$ the equation $\alpha(\pi/2,0)=0$ has the
+root $y\approx0.13601+0.89308\,i$. There
+$\beta(\pi/2,0)\approx t^2(-0.3152+1.0151\,i)$ and $\alpha(k_0)\neq0$ at the four
+unpaired momenta. This example is numerical and not formalized.
+
+\emph{The sign of $\alpha$.} The statement $\alpha(k)\geq0$ can hold only for
+real $y$ and $z$. For complex parameters $\alpha(k)$ is in general not real, and it
+has zeros at the momenta of pairs, as above. Likewise
+$\tilde\alpha(k_0)=\sqrt{\alpha(k_0)}$ (\texttt{th:unpaired}) is a choice of the
+square root and not always the nonnegative one: $\tilde\alpha(k_0)$ is a
+polynomial in $y,z$ with the value $1$ at $y=z=0$, hence
+$\tilde\alpha(0,0)=(1-(y+z)^2)(1-(y-z)^2)$, which is negative for
+$y=z=1$. The sign is an overall factor of the state.
+
+\emph{Check of the printed formulas.} On the $2\times2$ and $4\times4$ tori, for
+four choices of $(y,z)$, the square of the vacuum amplitude,
+$\det(1+\sigma^\dagger d)$, agrees with $\prod_k\alpha(k)$ to ten decimal places.
+On the $4\times4$ torus, for three choices of $(y,z)$, one of them complex, and
+$t=1$, the product $\alpha(k)g(k)$ agrees with the printed $\beta(k)$ to six
+decimal places at five momenta. These formulas are not formalized.
+
+\section{Formal status}
+
+For a finite abelian group of translations, one physical mode and any number of
+virtual modes at a site:
+\begin{itemize}
+\item \texttt{LGT.FermionFock.exists\_contract\_eq\_smul\_bcsState} is the
+  product form with $(\alpha(k),\beta(k))\neq0$ for every nonzero contraction of
+  translation-invariant pairing states, with empty unpaired momenta and without
+  a hypothesis on the vacuum amplitude.
+\item \texttt{LGT.FermionFock.fockInner\_one\_contract\_sq\_momentum} is the
+  square of the vacuum amplitude,
+  $\prod_k\det(1+\sigma(k)^\dagger d(k))$.
+\item \texttt{LGT.FermionFock.contract\_eq\_smul\_bcsState} and
+  \texttt{LGT.FermionFock.symbol\_pairingOut} are the form with the pairing
+  function, under the hypothesis that these determinants do not vanish, with
+  $g(-k)=a(k)+b(k)(1+\sigma(k)^\dagger d(k))^{-1}\sigma(k)^\dagger
+  b(-k)^{\mathsf T}$.
+\item \texttt{LGT.FermionFock.covMomentum\_smul\_bcsState} is the relation of
+  $P,R,I$ to $\alpha,\beta$.
+\end{itemize}
+
+\end{document}
