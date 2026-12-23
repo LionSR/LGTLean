@@ -355,6 +355,17 @@ theorem IsCharge.isRegularRep {ρ : G →* Module.End 𝕜 M}
     {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M} (h : IsCharge ρ Q) : IsRegularRep D ρ :=
   fun m ↦ (h m).imp fun _ hx ↦ hx.1
 
+/-- The derivative of a function of one link with values in a module. -/
+theorem hasLinkDeriv_siteValue (e : E) (X : lieAlgebra D) (x : M ⊗[𝕜] Space D) :
+    HasLinkDeriv e X (fun u : E → G ↦ siteValue (u e) x)
+      fun u ↦ siteValue (u e) ((leftGen D X).lTensor M x) := by
+  induction x with
+  | add x y hx hy =>
+    exact (hx.add hy).congr (fun u ↦ (map_add _ _ _).symm) fun u ↦ by rw [map_add, map_add]
+  | tmul m f =>
+    exact ((hasLinkDeriv_apply e e X f).map (LinearMap.toSpanSingleton 𝕜 M m)).congr
+      (fun u ↦ by simp) fun u ↦ by simp
+
 /-- The derivative of a function of the transport `g_v` with values in a module. -/
 theorem hasLinkDeriv_siteValue_transport (e : E) (X : lieAlgebra D) (v : V)
     (x : M ⊗[𝕜] Space D) :

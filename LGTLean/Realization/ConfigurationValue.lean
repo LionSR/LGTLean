@@ -428,6 +428,55 @@ theorem matrix {κ : Type*} [Finite κ] {F F' : (E → G) → Matrix κ κ 𝕜}
   · exact (Matrix.matrix_eq_sum_single (F u)).symm
   · exact (Matrix.matrix_eq_sum_single (F' u)).symm
 
+/-- The derivative of a product of numerical functions. -/
+theorem prod {ι : Type*} [DecidableEq ι] (s : Finset ι) {F F' : ι → (E → G) → 𝕜}
+    (h : ∀ i ∈ s, HasLinkDeriv e X (F i) (F' i)) :
+    HasLinkDeriv e X (fun u ↦ ∏ i ∈ s, F i u)
+      fun u ↦ ∑ i ∈ s, F' i u * ∏ j ∈ s.erase i, F j u := by
+  induction s using Finset.induction_on with
+  | empty => simpa using const e X (1 : 𝕜)
+  | insert a s ha ih =>
+    refine ((h a (Finset.mem_insert_self _ _)).mul
+      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))).congr
+        (fun u ↦ by rw [Finset.prod_insert ha]) fun u ↦ ?_
+    rw [Finset.sum_insert ha, Finset.erase_insert ha, add_comm, Finset.mul_sum]
+    refine congrArg _ (Finset.sum_congr rfl fun i hi ↦ ?_)
+    have hai : a ≠ i := fun h ↦ ha (h ▸ hi)
+    rw [Finset.erase_insert_of_ne hai, Finset.prod_insert fun h ↦ ha (Finset.mem_of_mem_erase h)]
+    ring
+
+/-- **The chain rule** for the pullback of a function along a map `κ` of configurations: when the
+derivative of `f(κ_c(u))` is `(A_c(u) f)(κ_c(u))` for every representative function `f` and every
+link `c`, the derivative of the pullback of `x` is that of `Σ_c A_c(u) x`, with `A_c` acting on the
+link `c`. -/
+theorem pullback {C : Type*} [Fintype C] [DecidableEq C] {κ : (E → G) → C → G}
+    {A : C → (E → G) → Module.End 𝕜 (Space D)}
+    (hκ : ∀ c (f : Space D), HasLinkDeriv e X (fun u ↦ f.1 (κ u c))
+      fun u ↦ (A c u f).1 (κ u c)) (x : N ⊗[𝕜] (⨂[𝕜] _ : C, Space D)) :
+    HasLinkDeriv e X (fun u ↦ value (κ u) x)
+      fun u ↦ value (κ u) (∑ c, (ManyBody.siteEnd c (A c u)).lTensor N x) := by
+  induction x with
+  | add x y hx hy =>
+    exact (hx.add hy).congr (fun u ↦ (map_add _ _ _).symm) fun u ↦ by
+      simp only [map_add, Finset.sum_add_distrib]
+  | tmul m l =>
+    induction l using PiTensorProduct.induction_on with
+    | smul_tprod r f =>
+      refine ((prod Finset.univ fun c _ ↦ hκ c (f c)).map
+        (LinearMap.toSpanSingleton 𝕜 N (r • m))).congr (fun u ↦ ?_) fun u ↦ ?_
+      · simp [value_tmul, smul_smul, mul_comm]
+      · rw [LinearMap.toSpanSingleton_apply, Finset.sum_smul, map_sum]
+        refine Finset.sum_congr rfl fun c _ ↦ ?_
+        rw [LinearMap.lTensor_tmul, map_smul, siteEnd_tprod, TensorProduct.tmul_smul, map_smul,
+          value_tmul_tprod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ c), Function.update_self,
+          smul_comm r]
+        congr 2
+        exact Finset.prod_congr rfl fun c' hc' ↦ by
+          rw [Function.update_of_ne (Finset.ne_of_mem_erase hc')]
+    | add l l' hl hl' =>
+      exact (hl.add hl').congr (fun u ↦ by rw [TensorProduct.tmul_add, map_add]) fun u ↦ by
+        simp only [TensorProduct.tmul_add, map_add, Finset.sum_add_distrib]
+
 /-- A function with a derivative along every link is regular. For a set of links without elements
 every function is constant. -/
 theorem isRegular {F : (E → G) → N} {X : lieAlgebra D} {F' : E → (E → G) → N}

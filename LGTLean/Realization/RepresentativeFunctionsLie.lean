@@ -319,6 +319,17 @@ def leftGenₗ : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 (Space D) where
 theorem leftGenₗ_apply (X : lieAlgebra D) : leftGenₗ D X = leftGen D X :=
   rfl
 
+variable (D) in
+/-- The right electric field as a linear map of the matrix. -/
+def rightGenₗ : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 (Space D) where
+  toFun := rightGen D
+  map_add' := rightGen_add
+  map_smul' := rightGen_smul
+
+@[simp]
+theorem rightGenₗ_apply (X : lieAlgebra D) : rightGenₗ D X = rightGen D X :=
+  rfl
+
 /-! ### Commutation relations -/
 
 /-- **`[E^L_X, E^L_Y] = E^L_{[X,Y]}`**: with `[T_a, T_b] = i f_{abc} T_c` this is

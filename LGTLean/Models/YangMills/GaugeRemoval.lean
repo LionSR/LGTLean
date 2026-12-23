@@ -92,6 +92,12 @@ theorem value_linkEmb (u : E → G) (e : E) {K : Module.End 𝕜 (Space D)} {c :
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, smul_eq_mul] at h'
   simp [h', mul_smul]
 
+/-- An operator of the matter acts on the values. -/
+theorem value_matterEmb (u : E → G) (v : V) (K : Module.End 𝕜 (MM v))
+    (ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :
+    value u ((system Λ matter).matterEmb v K ψ) = siteEnd v K (value u ψ) :=
+  value_rTensor u (siteEnd v K) ψ
+
 /-- **The Wilson line multiplies by the parallel transport.** -/
 theorem value_wilsonLine (u : E → G) : ∀ {x y : V} (p : Λ.Path x y) (i j : n)
     (ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D)),
