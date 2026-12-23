@@ -1663,6 +1663,32 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
+Stage 10, started:
+
+- [x] the gap of a weakly perturbed product vacuum (`Reduction/ProductVacuum/`, no gauge theory, to
+  QICLean): for one-site energies with gap `Δ` and terms on at most `k` sites, at most `d` at a
+  site, with column sums at most `v` and `2e v d (k + 1) ≤ Δ`, a unique ground state, and every
+  other energy at least `E₀ + (Δ − 2e v d) n` when its charge forces `n` excited sites; no
+  constant depends on the number of sites or on the dimension of a site
+  (`LGT.ProductVacuum.IsWeakPerturbation.exists_isDressedVacuum`)
+- [x] mass gap and linear confinement of the abelian theories at nonzero magnetic coupling, uniform
+  in the volume: `U(1)` with flux cutoff `M`, uniformly in `M`, and `ℤ_N` without truncation, on
+  any finite lattice (`LGT.StrongCoupling.exists_isConfiningVacuum_hamiltonianKS`,
+  `exists_isConfiningVacuum_hamiltonianZN`) and on the hypercubic torus of any dimension
+  (`hypercubic_hamiltonianKS`, `hypercubic_hamiltonianZN`: gap `4δ`, string tension `δ`)
+- [x] the strong-coupling gap of pure `SU(2)` with all spins, `H_E` alone: `(g²/2)(3/4)` times the
+  girth, so `(3/2) g²` on the square torus, the hypercubic tori (`L ≥ 4`) and the open hypercubic
+  lattices of dimension `d ≥ 2`, attained by the plaquette
+  (`LGT.SU2Lattice.Untruncated.isLeast_strongCoupling_gap_girth` and its corollaries); for any
+  group in the representation basis, the lower bound `LGT.RepBasis.exists_eigenvalue_eq_and_girth_le`
+- [x] the inputs for `SU(2)` at nonzero magnetic coupling: column sums of a plaquette at most
+  `625/16` for every spin cutoff (`Models/SU2Lattice/LinkBound.lean`), and at least `dist(x, y)`
+  excited links between static charges of half-integer spin (`Models/SU2Lattice/ChargeSupport.lean`)
+- [ ] mass gap and linear confinement of `SU(2)` at nonzero magnetic coupling, uniform in the
+  volume and in the spin cutoff (a symmetry under product matrices in place of an abelian charge)
+- [ ] the untruncated `U(1)` theory at nonzero magnetic coupling
+- [ ] the untruncated `SU(N)` theory on representative functions
+
 Notes for whoever continues:
 
 - Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely
@@ -1674,5 +1700,3 @@ Notes for whoever continues:
   reduced form.
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
-
-Later stages are not started.

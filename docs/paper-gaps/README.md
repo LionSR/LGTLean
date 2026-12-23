@@ -314,3 +314,11 @@ Notes:
   (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
   classes differ in size, the meeting pairs are counted as pairs. The count of
   all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+- `zcr16_su2_strong_coupling_gap.tex` (scope restriction, open): the gap of
+  pure `SU(2)` at strong coupling (arXiv:1503.02312, lines 1075–1137) is proved
+  on finite lattices for the electric Hamiltonian alone, as `(g²/2)(3/4)` times
+  the girth.
+- `zcr16_strong_coupling_string_tension.tex` (scope restriction, open): the string tension of
+  arXiv:1503.02312 (lines 1075–1157) is computed at order zero in the magnetic
+  term; the formal lower bound holds at small nonzero magnetic coupling, on
+  finite lattices, uniformly in the volume and in the flux cutoff.
