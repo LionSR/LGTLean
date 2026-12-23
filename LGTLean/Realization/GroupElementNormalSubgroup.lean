@@ -164,7 +164,7 @@ local notation "𝒢_N" => gaugingMap (fun v ↦ Matter.comap (Subgroup.subtype 
 /-- **The residual symmetry intertwines the partial gauging map with the global symmetry**,
 `Û_g 𝒢_N = 𝒢_N U_g`, on every finite lattice.
 Source: arXiv:2209.07355v2, lines 397–401 and `eq:UhatGNprop`, lines 1077–1079 (proof at
-lines 1919–2094), with the **Scope restriction (on-site symmetry)** of the module docstring. -/
+lines 1919–2094), with the on-site symmetry of the module docstring. -/
 theorem residualAction_gaugingMap (g : G) (φ : ⨂[𝕜] v, MM v) :
     residualAction N E matter g (𝒢_N φ) = 𝒢_N (globalAction matter g φ) := by
   rw [gaugingMap_eq_sum, gaugingMap_eq_sum, map_smul, map_sum]

@@ -55,7 +55,9 @@ one, or its charge conjugate, with its flux shifted by $w$.
 \section{Deviation}
 
 \begin{enumerate}
-\item Only the abelian theories are treated, not $SU(N)$.
+\item Only the abelian theories are treated here. For $SU(2)$ see
+  \texttt{zcr16\_su2\_mass\_gap\_confinement.tex}; $SU(N)$ with $N\ge3$ is not
+  treated.
 \item For compact QED with a flux cutoff these are statements on the
   eigenvalues. The constants do not depend on $M$, and without the cutoff the
   same bounds hold for the min--max values over finitely supported wave
@@ -96,7 +98,7 @@ two-sided ones \texttt{LGT.StrongCoupling.string\_tension\_bounds} and
 \texttt{LGT.StrongCoupling.hypercubic\_string\_tension} (in
 \texttt{LGTLean/Examples/StringTensionUpper.lean}). Elimination: item~2 by the
 self-adjointness of the closure and its min--max principle; item~1 needs
-the representation basis of $SU(N)$ links with a cutoff; items~3 and~4 are
+$SU(N)$ links with a cutoff, $N\ge3$; items~3 and~4 are
 outside the scope of the library.
 
 \end{document}

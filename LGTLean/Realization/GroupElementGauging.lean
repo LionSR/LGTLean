@@ -52,7 +52,7 @@ links. The two agree after relabelling `|h⟩ ↦ |h⁻¹⟩` on every link, whi
 **Scope restriction (finite gauge group):** the source allows a finite or compact group; only
 finite groups are treated, with the normalized counting measure as Haar measure. Recorded in
 `docs/paper-gaps/hvscv15_gauging_normalization.tex`, together with the normalization and
-connectedness of `G†G`, which carry their own **Local fix** marker at
+connectedness of `G†G`, which carry their own marker at
 `LGT.GroupElement.ungauge_gaugingMap`.
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2: the gauging map

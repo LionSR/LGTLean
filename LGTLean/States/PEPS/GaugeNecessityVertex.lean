@@ -349,7 +349,7 @@ Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836�
 (lines 456–459), with the left and right injective (LRI) link tensors of the proof (lines
 945–950).
 
-**Corrected (false-source, far region):** as in `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
+The far region is that of `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -374,7 +374,7 @@ neighbourhoods and left and right injective link tensors at the source:
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
 (lines 456–459), with the left and right injective link tensors of the proof (lines 945–950).
 
-**Corrected (false-source, far region):** as in `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
+The far region is that of `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)

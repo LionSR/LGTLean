@@ -7,6 +7,11 @@ the current formal boundary. The format and the markers that cite these notes
 are those of TNLean (`docs/paper-gaps/README.md` and the faithfulness rule of
 its `CLAUDE.md`).
 
+`python3 scripts/check_paper_gaps.py` checks the protocol, and runs in CI: every
+note carries one verdict, is listed below with that verdict and is cited by a
+Lean file; every marker in a docstring stands beside the path of its note. A
+sentence that only refers to a marker elsewhere is written without bold type.
+
 A note is required in particular whenever a statement that the source makes
 for a compact gauge group is formalized only for a finite group or for a
 truncated link space.
@@ -66,6 +71,10 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
+- `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
+  arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
+  for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
+  exact or the bounds are uniform in it. Open: the spin-gauge model at large `ℓ`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, open): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups under the source's notion of a complete family of
@@ -327,3 +336,7 @@ Notes:
   theory with fermions the factor `det(g⁻¹)` of the odd vertices
   (arXiv:1409.3085v2, `theta`, lines 167–175) is not included in the gauge
   transformations; it is trivial for `SU(N)`.
+- `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
+  and the linear confinement of `SU(2)` with the magnetic term are proved on
+  finite lattices at strong coupling, with a spin cutoff on which the constants
+  do not depend; the source argues at order zero in the magnetic term.

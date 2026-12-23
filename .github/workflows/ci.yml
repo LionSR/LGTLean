@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Paper-gap notes and markers
+        run: python3 scripts/check_paper_gaps.py
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true

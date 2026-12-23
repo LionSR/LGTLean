@@ -43,6 +43,8 @@ it belongs in QICLean.
 ## Main definitions
 
 * `LGT.ProductVacuum.IsDressedVacuum` — the conclusions above for a matrix `H`.
+* `LGT.ProductVacuum.IsDressing` — the same before a charge is chosen, in terms of the operator
+  `e^T`; for nonabelian symmetries see `LGTLean/Reduction/ProductVacuum/Symmetry.lean`.
 
 ## Main results
 
@@ -198,6 +200,25 @@ end IsDressedVacuum
 
 /-! ### The dressed vacuum of a weak perturbation -/
 
+/-- **A dressing** of the vacuum of a matrix `H` by the invertible operator `S = e^{a†(T)}`: the
+state `S |o⟩` is an eigenvector of `H` with a simple eigenvalue `E₀`, and an eigenvector `φ` with
+another eigenvalue `λ` satisfies `Re λ ≥ Re E₀ + δ n` as soon as the configurations of `S⁻¹ φ`,
+other than the vacuum, have at least `n` excited sites. -/
+structure IsDressing (H : Matrix (Config X) (Config X) ℂ) (δ : ℝ) (T : Config X → ℂ) (E₀ : ℂ) :
+    Prop where
+  /-- The dressing does not change the component on the vacuum. -/
+  apply_vacuum : ∀ f : L1 (Config X), NormedSpace.exp (creation o T) f o = f o
+  /-- The dressed vacuum is an eigenvector. -/
+  mulVec_eq : H *ᵥ WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)) =
+    E₀ • WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))
+  /-- Its eigenvalue is simple. -/
+  eq_smul : ∀ φ : Config X → ℂ, H *ᵥ φ = E₀ • φ →
+    φ = φ o • WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))
+  /-- The other eigenvalues, by the excitations of the undressed eigenvector. -/
+  gap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
+    (∀ x, NormedSpace.exp (-creation o T) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o →
+      n ≤ (excited o x).card) → E₀.re + δ * n ≤ lam.re
+
 variable {ι : Type*} [Fintype ι] {S : ι → Finset E} {o}
   {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
 
@@ -293,22 +314,15 @@ theorem gap_sub_pos (h : IsWeakPerturbation o ε Φ Δ v k d) :
   have h2 : Δ * (k / (k + 1)) = Δ - Δ / (k + 1) := by field_simp; ring
   linarith
 
-/-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
-weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `q` be a charge that is additive over disjoint
-excitations and preserved by the terms. Then `H` has a simple eigenvalue `E₀` with a neutral
-eigenvector of component one on the vacuum, and every other eigenvalue has real part at least
-`Re E₀ + (Δ - 2 e v d) n`, `n` the least number of excited sites of the configurations, other than
-the vacuum, of the charge of its eigenvector. The bounds are uniform in the number of sites, of
-states of a site, and of terms.
-
-The gap is at least `Δ k / (k + 1)` (`LGT.ProductVacuum.IsWeakPerturbation.gap_sub_pos`). -/
-theorem exists_isDressedVacuum (h : IsWeakPerturbation o ε Φ Δ v k d) {q : Config X → Q}
-    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) :
-    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
-      (Δ - 2 * Real.exp 1 * v * d) q E₀ ψ := by
+/-- **The dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a weak
+perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace preserved by the cluster equation.
+There is `T` in `L` such that `e^T` dresses the vacuum of `H`, with `δ = Δ - 2 e v d`. -/
+theorem exists_isDressing (h : IsWeakPerturbation o ε Φ Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, h.step T ∈ L) :
+    ∃ T ∈ L, ∃ E₀, IsDressing o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+      (Δ - 2 * Real.exp 1 * v * d) T E₀ := by
   classical
-  obtain ⟨T, hT0, hTq, hT, heq⟩ := h.exists_cluster_solution hq hΦ
+  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hL
   set C := creation o T with hC
   set E₀ := conjExp C (ofMatrix Φ.hamiltonian) (ket o) o with hE₀
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian with hH
@@ -412,10 +426,10 @@ theorem exists_isDressedVacuum (h : IsWeakPerturbation o ε Φ Δ v k d) {q : Co
       rw [← sub_mul] at h5
       exact (mul_pos (h2 x hx hfx) (norm_pos_iff.mpr hfx)).ne' h5
   -- The bound on the other eigenvalues.
-  have hgap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ →
+  have hgap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
       (∀ x, NormedSpace.exp (-C) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o → n ≤ (excited o x).card) →
-      lam ≠ E₀ → E₀.re + (Δ - 2 * Real.exp 1 * v * d) * n ≤ lam.re := by
-    intro n lam φ hφ hHφ hn hne
+      E₀.re + (Δ - 2 * Real.exp 1 * v * d) * n ≤ lam.re := by
+    intro n lam φ hφ hHφ hne hn
     by_contra! hlt
     set f := NormedSpace.exp (-C) (WithLp.toLp 1 φ) with hf
     have h1 := hmain n lam f (hund lam φ hHφ) hn (Or.inl hlt)
@@ -426,26 +440,49 @@ theorem exists_isDressedVacuum (h : IsWeakPerturbation o ε Φ Δ v k d) {q : Co
     have h3 := hund lam φ hHφ
     rw [← hf, h1, map_smul, hKvac, smul_comm, ← h1] at h3
     exact hne (smul_left_injective ℂ h2 h3).symm
-  refine ⟨E₀, WithLp.ofLp (NormedSpace.exp C (ket o)), ?_, ?_, fun x hx ↦ ?_, fun φ hφ ↦ ?_,
-    fun lam φ hφ hHφ hne ↦ ?_, fun c n hn lam φ hφ hHφ hc hne ↦ ?_⟩
+  refine ⟨T, hTL, E₀, hcoef, ?_, fun φ hφ ↦ ?_, hgap⟩
   · have h1 : ofMatrix H (NormedSpace.exp C (ket o)) = E₀ • NormedSpace.exp C (ket o) := by
       rw [← mul_apply_eq_comp, ← hKe, mul_apply_eq_comp, hKvac, map_smul]
     funext x
     rw [← ofMatrix_apply, h1]
     rfl
-  · rw [hcoef, ket_apply, ite_eq_left rfl]
-  · have h1 := (commute_creation_charge o hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
-    have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) h1.eq
-    simpa [mul_apply_eq_comp, charge_vacuum o hq, hx] using h2
   · have h1 := hmain 0 E₀ _ (hund E₀ φ hφ) (fun _ _ _ ↦ Nat.zero_le _) (Or.inr rfl)
     have h2 := hredress (WithLp.toLp 1 φ)
     have h3 : NormedSpace.exp (-C) (WithLp.toLp 1 φ) o = φ o := by
       rw [← hcoef, hredress]
     rw [h1, h3, map_smul] at h2
     exact (congrArg WithLp.ofLp h2).symm
-  · have h1 := hgap 1 lam φ hφ hHφ (fun x _ hx ↦ one_le_card_excited o hx) hne
+
+/-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
+weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `q` be a charge that is additive over disjoint
+excitations and preserved by the terms. Then `H` has a simple eigenvalue `E₀` with a neutral
+eigenvector of component one on the vacuum, and every other eigenvalue has real part at least
+`Re E₀ + (Δ - 2 e v d) n`, `n` the least number of excited sites of the configurations, other than
+the vacuum, of the charge of its eigenvector. The bounds are uniform in the number of sites, of
+states of a site, and of terms.
+
+The gap is at least `Δ k / (k + 1)` (`LGT.ProductVacuum.IsWeakPerturbation.gap_sub_pos`). -/
+theorem exists_isDressedVacuum (h : IsWeakPerturbation o ε Φ Δ v k d) {q : Config X → Q}
+    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
+    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) :
+    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+      (Δ - 2 * Real.exp 1 * v * d) q E₀ ψ := by
+  classical
+  obtain ⟨T, hTq, E₀, hT⟩ := h.exists_isDressing
+    { carrier := {T | ∀ x, q x ≠ 0 → T x = 0}
+      add_mem' := fun h1 h2 x hx ↦ by simp [h1 x hx, h2 x hx]
+      zero_mem' := fun _ _ ↦ rfl
+      smul_mem' := fun c T h1 x hx ↦ by simp [h1 x hx] }
+    fun T hT ↦ h.step_eq_zero_of_charge hq hΦ hT
+  refine ⟨E₀, WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)), hT.mulVec_eq, ?_,
+    fun x hx ↦ ?_, hT.eq_smul, fun lam φ hφ hHφ hne ↦ ?_, fun c n hn lam φ hφ hHφ hc hne ↦ ?_⟩
+  · rw [hT.apply_vacuum, ket_apply, ite_eq_left rfl]
+  · have h1 := (commute_creation_charge o hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
+    have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) h1.eq
+    simpa [mul_apply_eq_comp, charge_vacuum o hq, hx] using h2
+  · have h1 := hT.gap 1 lam φ hφ hHφ hne fun x _ hx ↦ one_le_card_excited o hx
     simpa using h1
-  · refine hgap n lam φ hφ hHφ (fun x hx hxo ↦ hn x ?_ hxo) hne
+  · refine hT.gap n lam φ hφ hHφ hne fun x hx hxo ↦ hn x ?_ hxo
     by_contra hqx
     refine hx ?_
     have h1 := (commute_creation_charge o hq hTq
