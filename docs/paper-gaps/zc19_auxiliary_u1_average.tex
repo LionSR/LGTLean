@@ -10,7 +10,7 @@
 $\phi=0$ in Place of the Normalized Group Average, and the Isomorphism of the
 Physical Spaces}
 \author{}
-\date{2026-12-16}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -147,8 +147,8 @@ injectivity.
 The twirl, the decomposition into definite charges and the whole kernel. When
 the states of the original theory are sums of states of definite auxiliary
 charges (true for the source's fermions, whose charge $\theta^{n}$ is diagonal
-in the occupation number basis, and stated as a hypothesis because the
-library's gauge systems act on an arbitrary module): the projections $P_q$
+in the occupation number basis, as proved below, and stated as a hypothesis in
+general because the library's gauge systems act on an arbitrary module): the projections $P_q$
 onto the states of charges $q$; the twirl
 $\Pi\bigl(\sum_km_k\otimes\lvert k\rangle\bigr)=\sum_kP_{\operatorname{div}k}
 m_k\otimes\lvert k\rangle$, which is the projection onto the states invariant
@@ -168,9 +168,28 @@ path. The components of a physical state in the kernel cancel within each
 charge, and two fluxes of the same divergence differ by a sum of integer
 multiples of flows of closed paths.
 
-Not formalized: the hypothesis that the states are sums of states of definite
-auxiliary charges, derived for a concrete system of fermion Fock sites; the
-quotient isomorphism stated as a linear equivalence.
+The quotient isomorphism, the corrected form of lines 828--833. On any finite
+lattice and for any coupling, $[\chi]\mapsto\mathrm{ev}\,\chi$ is a linear
+equivalence from the physical states of the enlarged theory modulo the span of
+the loop-flux differences onto the image of $\mathrm{ev}$; when the states are
+sums of states of definite charges and every vertex is joined to a root, onto
+the physical states of total charge zero. On a tree the span is zero and
+$\mathrm{ev}$ itself is a linear equivalence from the physical states of the
+enlarged theory onto the physical states of total charge zero, the isomorphism
+of the source.
+
+The hypothesis on the matter, for the source's system. On the tensor product of
+matter and link spaces, if the eigenvectors of the coupling of every site span
+the site, every state is a sum of states of definite auxiliary charges: products
+of eigenvectors have definite charges and span. For a fermion Fock site
+$\Lambda(\mathbb C^N)$ the products $v_1\wedge\dots\wedge v_k$ of
+one-particle vectors are eigenvectors of $\theta^{n}$ with eigenvalue
+$\theta^k$ and span the exterior algebra. So for fermion Fock sites at every
+vertex and arbitrary link spaces the image of $\mathrm{ev}$, the twirl and the
+quotient isomorphism hold with no hypothesis on the matter.
+
+Not formalized: the staggering constant of $Q_0$, which shifts the condition of
+total charge zero by a fixed static charge.
 
 \section{Lean declarations}
 
@@ -212,6 +231,22 @@ quotient isomorphism stated as a linear equivalence.
 \texttt{LGT.GaugeSystem.mem\_map\_evalPhiZero\_physical\_iff},
 \texttt{LGT.GaugeSystem.mem\_physical\_iff\_coeffs},
 \texttt{LGT.GaugeSystem.loopFluxDifferences},
-\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero}.
+\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero},
+\texttt{LGT.GaugeSystem.physicalChargeZero},
+\texttt{LGT.GaugeSystem.map\_evalPhiZero\_physical},
+\texttt{LGT.GaugeSystem.evalPhiZeroQuotEquiv},
+\texttt{LGT.GaugeSystem.evalPhiZeroQuotEquivChargeZero},
+\texttt{LGT.GaugeSystem.evalPhiZeroEquivOfIsForest},
+\texttt{LGT.GaugeSystem.tensor\_auxCharges\_tmul},
+\texttt{LGT.AuxiliaryU1.fockCharge\_}$\iota$\texttt{Multi},
+\texttt{LGT.AuxiliaryU1.span\_fockCharge\_eq\_top},
+\texttt{LGT.GaugeSystem.iSup\_auxChargeSpace\_tensor\_eq\_top},
+\texttt{LGT.GaugeSystem.iSup\_auxChargeSpace\_tensor\_fock\_eq\_top},
+\texttt{LGT.GaugeSystem.mem\_map\_evalPhiZero\_physical\_iff\_tensor\_fock},
+\texttt{LGT.GaugeSystem.map\_evalPhiZero\_physical\_tensor\_fock},
+\texttt{LGT.GaugeSystem.range\_auxTwirl\_tensor\_fock},
+\texttt{LGT.GaugeSystem.evalPhiZero\_auxTwirl\_tensor\_fock},
+\texttt{LGT.GaugeSystem.tensorFockQuotEquiv},
+\texttt{LGT.GaugeSystem.tensorFockEquivOfIsForest}.
 
 \end{document}

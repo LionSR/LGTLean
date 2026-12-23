@@ -62,6 +62,8 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
   `∏_v c_v(a_v) ⊗ Θ^{aux}_a`.
 * `LGT.GaugeSystem.commute_gauge_auxCharges`: the transformations of `G` commute with the
   auxiliary charges.
+* `LGT.GaugeSystem.tensor_auxCharges_tmul`: on the tensor product of matter and link spaces the
+  auxiliary charges act on a product of matter states factor by factor.
 
 ## Deviations from the source
 
@@ -605,6 +607,38 @@ theorem commute_gauge_auxCharges [Fintype V] [Fintype E] (g : V → G) (a : V �
     · subst h
       exact ((c w).commute (g w) (a w)).units_val.map (GS.matterEmb w)
     · exact GS.matter_commute (Ne.symm h) _ _
+
+section Tensor
+
+variable {ML : E → Type*} {MM : V → Type*} [∀ e, AddCommGroup (ML e)] [∀ e, Module ℂ (ML e)]
+  [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)] [DecidableEq V] [DecidableEq E]
+  (link : ∀ e, GaugeLink D (Module.End ℂ (ML e))) (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
+
+variable (Λ) in
+/-- **The auxiliary charges on the tensor product of matter and link spaces** act on a product
+of matter states factor by factor, `∏_v c_v(a_v) (⊗_v m_v ⊗ y) = ⊗_v c_v(a_v) m_v ⊗ y`, and
+leave the link factor `y` unchanged. -/
+theorem tensor_auxCharges_tmul [Fintype V] (c : ∀ v, (matter v).AuxCharge χ) (a : V → A)
+    (m : ∀ v, MM v) (y : ⨂[ℂ] e, ML e) :
+    ((GaugeSystem.tensor Λ link matter).auxCharges c a)
+        (PiTensorProduct.tprod ℂ m ⊗ₜ[ℂ] y) =
+      PiTensorProduct.tprod ℂ (fun v ↦ ((c v).charge (a v) : Module.End ℂ (MM v)) (m v)) ⊗ₜ[ℂ]
+        y := by
+  have h : (GaugeSystem.tensor Λ link matter).auxCharges c a = Finset.univ.noncommProd
+      (fun v ↦ (GaugeSystem.tensor Λ link matter).matterEmb v
+        ((c v).charge (a v) : Module.End ℂ (MM v)))
+      (fun _ _ _ _ h ↦ (GaugeSystem.tensor Λ link matter).matter_commute h _ _) :=
+    MonoidHom.noncommPiCoprod_apply
+      (hcomm := (GaugeSystem.tensor Λ link matter).matterUnitHom_pairwise) _ _
+  induction y using PiTensorProduct.induction_on with
+  | smul_tprod r l =>
+    rw [TensorProduct.tmul_smul, map_smul, h]
+    erw [tensor_noncommProd_matterEmb_tprod Λ link matter
+      (fun v ↦ ((c v).charge (a v) : Module.End ℂ (MM v)))]
+    simp
+  | add x y hx hy => rw [TensorProduct.tmul_add, map_add, hx, hy, TensorProduct.tmul_add]
+
+end Tensor
 
 variable (Λ) in
 /-- **The auxiliary flux transformation** of a configuration `a : V → A`: the product over the
