@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.GapAverage
 import LGTLean.Net.LocalNet
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
@@ -28,8 +29,9 @@ Two facts on the size of such coefficients, for charges with values in an interv
   (`two_pow_card_le_of_compliant`).
 * **Separation on bounded regions is not**: with a colouring `χ` that is injective on the region,
   `c_v = m^{χ(v)}` separates (`separates_pow`). For the regions with at most `R` elements
-  that are connected in a graph of bounded degree the number of colours, and therefore the
-  coefficients, do not depend on the number of charges.
+  that are connected in a graph whose balls of radius `R - 1` have at most `N` elements, `N` colours
+  suffice, so that `max c_v ≤ m^{N - 1}` does not depend on the number of charges
+  (`exists_separates`).
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -344,6 +346,21 @@ theorem separates_pow {A : Type*} [CStarAlgebra A] {G : V → A}
   have h3 := hd v hv
   rw [h2, Int.cast_zero] at h3
   linarith
+
+/-- **Separating coefficients of bounded size.** Let the values of all charges lie in an interval of
+length less than `m`, and let every ball of radius `R - 1` of the graph `Γ` have at most `N` sites.
+There are integer coefficients between `1` and `m^{N - 1}` that separate the values of the charges
+on every connected set with at most `R` sites. -/
+theorem exists_separates [Fintype V] {A : Type*} [CStarAlgebra A] {G : V → A}
+    (hint : ∀ v, HasIntegerSpectrum (G v)) {m : ℤ} (hm1 : 1 ≤ m)
+    (hm : ∀ u, ∀ μ ∈ spectrum ℝ (G u), ∀ ν ∈ spectrum ℝ (G u), |μ - ν| < m)
+    (Γ : SimpleGraph V) {R N : ℕ} (hN : ∀ x, #(ManyBody.graphBall Γ x (R - 1)) ≤ N) :
+    ∃ c : V → ℤ, (∀ v, 1 ≤ c v ∧ c v ≤ m ^ (N - 1)) ∧
+      ∀ Z v, ManyBody.IsConnectedIn Γ Z → v ∈ Z → #Z ≤ R →
+        Separates G (fun u ↦ (c u : ℝ)) Z v := by
+  obtain ⟨χ, h1, h2⟩ := ManyBody.exists_coloring_injOn Γ hN
+  exact ⟨fun u ↦ m ^ χ u, fun v ↦ ⟨one_le_pow₀ hm1, pow_le_pow_right₀ hm1 (Nat.le_sub_one_of_lt
+    (h1 v))⟩, fun Z v hZ hv hR ↦ separates_pow hint (h2 Z hZ hR) (fun u _ ↦ hm u) hv⟩
 
 /-- **Separation of all charges at once needs exponentially large coefficients**: if
 `Σ_v c_v g_v = 0` with `g_v ∈ {-1, 0, 1}` holds only for `g = 0`, then `2^L ≤ L M + 1`, where `L`

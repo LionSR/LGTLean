@@ -92,12 +92,21 @@ $\lambda$.
 In \texttt{LGTLean/Net/CommutingCharges.lean}:
 \texttt{LGT.two\_pow\_card\_le\_of\_compliant} is \eqref{eq:pigeon},
 \texttt{LGT.commute\_of\_separates} the consequence of \eqref{eq:local}, and
-\texttt{LGT.separates\_pow} the coefficients $m^{\chi(u)}$. In
+\texttt{LGT.separates\_pow} the coefficients $m^{\chi(u)}$.
+\texttt{LGT.exists\_separates} bounds them: if the balls of radius $R-1$ of the
+graph have at most $N$ vertices, $N$ colours suffice and
+$1\le c_v\le m^{N-1}$. The colouring is
+\texttt{ManyBody.exists\_coloring\_injOn} in
+\texttt{LGTLean/Net/ConnectedColouring.lean}; for a graph of degree at most $g$
+one has $N=(g+1)^{R-1}$. In
 \texttt{LGTLean/Reduction/GaussPenaltyConservation.lean}:
 \texttt{LGT.IsGaussFamily.linear\_protection},
 \texttt{LGT.IsGaussFamily.linear\_protection\_of\_coloring},
 \texttt{LGT.IsGaussFamily.linear\_violation\_le} and
-\texttt{LGT.IsGaussFamily.penalty\_violation\_le}. The bound on the number of
-colours is not formalized.
+\texttt{LGT.IsGaussFamily.penalty\_violation\_le}. In
+\texttt{LGTLean/Reduction/GaussPenaltyColouring.lean} the protection time is
+given as a function of the largest coefficient $c_{\max}=m^{N-1}$: on a graph of
+degree at most $g$ it is at least $(10J)^{-1}e^{\kappa'}N^{\kappa'/\ln(g+1)}$, with
+$J$ the strength of the Hamiltonian at a vertex.
 
 \end{document}
