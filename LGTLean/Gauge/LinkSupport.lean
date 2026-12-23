@@ -205,6 +205,39 @@ theorem exists_initial : ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.lengt
       refine ⟨.backward e q, Finset.insert_subset_insert _ hq, ?_⟩
       rw [links, length, Finset.card_insert_of_notMem fun h ↦ he (hq h), hq']
 
+omit [DecidableEq V] in
+/-- Two vertices joined by a path are joined by a path without repeated links, stated from `y` to
+`x` for the induction. -/
+private theorem exists_card_links_eq_aux : ∀ {x y : V} (_ : Λ.Path x y),
+    ∃ q : Λ.Path y x, q.links.card = q.length
+  | _, _, nil v => ⟨.nil v, rfl⟩
+  | _, _, forward e p => by
+    classical
+    obtain ⟨q, hq⟩ := exists_card_links_eq_aux p
+    by_cases h : Λ.src e ∈ q.vertices
+    · obtain ⟨q', -, h'⟩ := q.exists_initial hq h
+      exact ⟨q', h'⟩
+    · have he : e ∉ q.links := fun he ↦ h (q.mem_vertices_of_joins he (.inl ⟨rfl, rfl⟩))
+      refine ⟨q.append (.backward e (.nil _)), ?_⟩
+      rw [links_append, length_append, links, links, length, length, Finset.union_insert,
+        Finset.union_empty, Finset.card_insert_of_notMem he, hq]
+  | _, _, backward e p => by
+    classical
+    obtain ⟨q, hq⟩ := exists_card_links_eq_aux p
+    by_cases h : Λ.dst e ∈ q.vertices
+    · obtain ⟨q', -, h'⟩ := q.exists_initial hq h
+      exact ⟨q', h'⟩
+    · have he : e ∉ q.links := fun he ↦ h (q.mem_vertices_of_joins he (.inr ⟨rfl, rfl⟩))
+      refine ⟨q.append (.forward e (.nil _)), ?_⟩
+      rw [links_append, length_append, links, links, length, length, Finset.union_insert,
+        Finset.union_empty, Finset.card_insert_of_notMem he, hq]
+
+omit [DecidableEq V] in
+/-- **Two vertices joined by a path are joined by a path that follows no link twice.** -/
+theorem exists_card_links_eq {x y : V} (p : Λ.Path x y) :
+    ∃ q : Λ.Path x y, q.links.card = q.length :=
+  exists_card_links_eq_aux p.reverse
+
 /-- **The degrees of a path without repeated links**: every vertex has an even number of link
 ends on the path, plus one for each of the two ends of the path at that vertex. -/
 theorem linkEnds_links_mod_two : ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.length →

@@ -1765,7 +1765,12 @@ Stage 10, started:
   Hamiltonians in any basis (`SiteHamiltonian.lean`, `LGT.ProductVacuum.exists_dressed_product`)
 - [ ] the gap and confinement of `SU(N)` at strong coupling: cutoffs of the link space stable under
   translations, the bound `2|β|N` of the compressed plaquette term, and the limit of the cutoff
-- [ ] the same for `SU(2)` with all spins (min–max values, `N → ∞`)
+- [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
+  supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
+  the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
+  charges of half-integer spin at `x`, `y` is at least `E₀ + δ·dist(x, y)`
+  (`LGT.SU2Lattice.Untruncated.hypercubic_untruncated`, `hypercubic_untruncated_kogutSusskind`)
+- [ ] the completion and the self-adjoint operator whose spectrum these min–max values describe
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,

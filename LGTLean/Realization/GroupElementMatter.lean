@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.BasisInner
-import LGTLean.Realization.GroupElementGauge
+import LGTLean.Realization.GroupElementGauging
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.LinearAlgebra.DirectSum.Finsupp
 
@@ -187,10 +187,6 @@ def configurationPerm (k : V → G) : Equiv.Perm (E → G) where
 
 variable (matter : ∀ v, Matter D (Module.End 𝕜 (MM v)))
 
-/-- The action `θ_k = ⊗_v θ_{k(v)}` of a gauge transformation on the matter. -/
-def matterGauge (k : V → G) : Module.End 𝕜 (⨂[𝕜] v, MM v) :=
-  PiTensorProduct.map fun v ↦ ((matter v).charge (k v) : Module.End 𝕜 (MM v))
-
 omit [Group G] [DecidableEq V] [DecidableEq E] in
 /-- An operator that acts on product states by a permutation of the configurations and an operator
 of the matter acts so on every state. -/
@@ -220,7 +216,7 @@ theorem gauge_tprod_basisVec (k : V → G) (m : ∀ v, MM v) (g : E → G) :
         Module.End 𝕜 _) (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] basisVec 𝕜 g) =
       matterGauge matter k (PiTensorProduct.tprod 𝕜 m) ⊗ₜ[𝕜]
         basisVec 𝕜 (configurationPerm Λ k g) := by
-  rw [basisVec, basisVec, GaugeSystem.tensor_gauge_tprod, matterGauge, PiTensorProduct.map_tprod]
+  rw [basisVec, basisVec, GaugeSystem.tensor_gauge_tprod, matterGauge_tprod]
   congr 2
   funext e
   rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]

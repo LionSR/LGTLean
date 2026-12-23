@@ -18,7 +18,7 @@ states `|j m n⟩` on the links. On these states the operators of the pure gauge
 matrices on `ℂ^Ω`:
 
 * the Wilson loop of `p` by `LGT.SU2Lattice.Untruncated.truncatedLoop`, whose adjoint is the matrix
-  of the reversed loop (`LGT.SU2Lattice.Untruncated.conjTranspose_truncatedLoop`);
+  of the reversed loop (`LGT.SU2Lattice.Untruncated.conjTranspose_loopMatrix`);
 * the electric energy by a diagonal matrix;
 * a gauge transformation by a product over the links of matrices that preserve the spin
   (`LGT.SU2Lattice.Untruncated.gaugeMatrix`), tensored with its action on the matter. These
@@ -145,6 +145,41 @@ theorem trace_linkLine_configState (N : ℕ) {x : V} (p : Λ.Path x x)
   rw [TensorProduct.tmul_sum]
   simp only [TensorProduct.tmul_smul]
   exact h
+
+/-- **The compression of a Wilson loop on the links alone** to the truncated configurations, for any
+coupling of the links. -/
+theorem configCoord_trace_linkLine
+    (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) {x : V}
+    (p : Λ.Path x x) (f : Config (fun _ : E ↦ TruncatedLabel N) → ℂ) :
+    configCoord (fun _ : E ↦ linkBasis) (fun _ ↦ TruncatedLabel.toLabel)
+        ((linkLine (fun _ ↦ C.gaugeLink) p).trace (configState E N f)) =
+      loopMatrix D Λ C N p *ᵥ f := by
+  have h : configCoord (fun _ : E ↦ linkBasis) (fun _ ↦ TruncatedLabel.toLabel) ∘ₗ
+      (linkLine (fun _ ↦ C.gaugeLink) p).trace ∘ₗ configState E N =
+        (loopMatrix D Λ C N p).mulVecLin := by
+    refine LinearMap.pi_ext' fun y ↦ LinearMap.ext_ring (funext fun z ↦ ?_)
+    simp only [LinearMap.comp_apply, LinearMap.single_apply, Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_single_one, Matrix.col_apply, configState, configEmb_single, loopMatrix,
+      Matrix.of_apply, RepBasis.pureSystem, GaugeSystem.tensor_wilsonLoop, pureBasis,
+      productBasis_apply, LinearMap.lTensor_tmul, configCoord_apply, productBasis]
+    refine Eq.symm ((repr_matterComponent _ _ _ _ _).trans ?_)
+    rw [matterComponent_tmul, ← Basis.piTensorProduct_apply]
+    simp [truncatedIndex]
+  exact LinearMap.congr_fun h f
+
+/-- **The compression of a Wilson loop** to the truncated states, for any coupling of the links and
+any matter. -/
+theorem configCoord_wilsonLoop_lTensor_configState
+    (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) {x : V}
+    (p : Λ.Path x x) (Φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)) :
+    (configCoord (fun _ : E ↦ linkBasis) fun _ ↦ TruncatedLabel.toLabel).lTensor (⨂[ℂ] v, MM v)
+        ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).wilsonLoop p
+          ((configState E N).lTensor (⨂[ℂ] v, MM v) Φ)) =
+      (loopMatrix D Λ C N p).mulVecLin.lTensor (⨂[ℂ] v, MM v) Φ := by
+  rw [GaugeSystem.tensor_wilsonLoop, ← LinearMap.comp_apply, ← LinearMap.comp_apply,
+    ← LinearMap.lTensor_comp, ← LinearMap.lTensor_comp]
+  congr 2
+  exact LinearMap.ext fun f ↦ configCoord_trace_linkLine D Λ C N p f
 
 /-- **A Wilson loop acts on the truncated states by its matrix**, for any matter. -/
 theorem wilsonLoop_lTensor_configState (N : ℕ) {x : V} (p : Λ.Path x x)
@@ -296,35 +331,46 @@ theorem fixesVacuum_gaugeMatrix (N : ℕ) (g : V → G) :
 
 variable [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
-/-- **The matrices of the Wilson loops are gauge invariant.** -/
-theorem commute_gaugeMatrix_truncatedLoop (N : ℕ) (g : V → G) {x : V} (p : Λ.Path x x) :
-    Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (truncatedLoop D hD Λ N p) :=
-  commute_piKronecker_of_trace_linkLine _ (leftRight_linkBasis D hD Λ N)
-    (configState_injective N) p (trace_linkLine_configState D hD Λ N p) g
+/-- **The matrices of the Wilson loops are gauge invariant**, for any coupling of the links. -/
+theorem commute_gaugeMatrix_loopMatrix
+    (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) (g : V → G) {x : V}
+    (p : Λ.Path x x) :
+    Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (loopMatrix D Λ C N p) :=
+  commute_piKronecker_of_configCoord (fun _ ↦ C.gaugeLink) (fun _ ↦ linkBasis)
+    (fun _ ↦ TruncatedLabel.toLabel_injective) g (leftRight_linkBasis D hD Λ N g)
+    (fun _ _ hk b ↦ repr_leftRight_linkBasis_of_ne D C _ _ fun h ↦
+      hk (TruncatedLabel.exists_toLabel_eq_iff.mpr
+        (h ▸ TruncatedLabel.exists_toLabel_eq_iff.mp ⟨b, rfl⟩)))
+    p (configCoord_trace_linkLine D Λ C N p)
 
 /-! ### Hermiticity -/
+
+/-- The reverse of the link variable is its adjoint: `U'_{mm'} = (U_{m'm})†`. -/
+theorem isAdjointPair_normCoupling_U (m m' : Fin 2) :
+    IsAdjointPair linkBasis ((normCoupling D hD).U m m') ((normCoupling D hD).Urev m' m) :=
+  IsAdjointPair.symm fun Ψ Φ ↦ by
+    rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner, linkInnerHom_Urev]
 
 /-- The reverse of the truncated link variable is its adjoint: `U'_{mm'} = (U_{m'm})†`. -/
 theorem isAdjointPair_truncatedCoupling_U (N : ℕ) (m m' : Fin 2) :
     IsAdjointPair linkBasis ((truncatedCoupling D hD N).U m m')
       ((truncatedCoupling D hD N).Urev m' m) := by
-  have h : IsAdjointPair linkBasis ((normCoupling D hD).U m m')
-      ((normCoupling D hD).Urev m' m) := IsAdjointPair.symm fun Ψ Φ ↦ by
-    rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner, linkInnerHom_Urev]
+  have h := isAdjointPair_normCoupling_U D hD m m'
   rw [isAdjointPair_iff] at h ⊢
   intro k r
   rw [repr_truncatedCoupling_U, repr_truncatedCoupling_Urev, apply_ite star, star_zero, h]
   exact if_congr and_comm rfl rfl
 
-/-- **The matrix of the Wilson loop of the reversed path is the adjoint matrix.** -/
-theorem conjTranspose_truncatedLoop (N : ℕ) {x : V} (p : Λ.Path x x) :
-    (truncatedLoop D hD Λ N p)ᴴ = truncatedLoop D hD Λ N p.reverse := by
+/-- **The matrix of the Wilson loop of the reversed path is the adjoint matrix**, if the reverse
+link variables are the adjoints of the link variables. -/
+theorem conjTranspose_loopMatrix
+    {C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D}
+    (hC : ∀ m m', IsAdjointPair linkBasis (C.U m m') (C.Urev m' m)) (N : ℕ) {x : V}
+    (p : Λ.Path x x) : (loopMatrix D Λ C N p)ᴴ = loopMatrix D Λ C N p.reverse := by
   have h := isAdjointPair_iff.mp (GaugeSystem.isAdjointPair_wilsonLoop (Λ := Λ)
     (bM := fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) (bL := fun _ : E ↦ linkBasis)
-    (link := fun _ ↦ (truncatedCoupling D hD N).gaugeLink)
-    (matter := fun _ ↦ Matter.trivial D _)
-    (fun _ a b ↦ isAdjointPair_truncatedCoupling_U D hD N a b)
-    (fun _ a b ↦ (isAdjointPair_truncatedCoupling_U D hD N b a).symm) p)
+    (link := fun _ ↦ C.gaugeLink) (matter := fun _ ↦ Matter.trivial D _)
+    (fun _ a b ↦ hC a b) (fun _ a b ↦ (hC b a).symm) p)
   ext z y
   exact h (truncatedIndex V z) (truncatedIndex V y)
 

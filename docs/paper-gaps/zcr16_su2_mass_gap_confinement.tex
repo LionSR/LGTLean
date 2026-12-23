@@ -31,7 +31,8 @@ $\frac38 g^2$. The source states no theorem at nonzero magnetic coupling.
 \section{What is proved}
 
 The magnetic term is kept, with a real coupling $\beta$ in place of
-$-\frac1{2g^2}$, and the spins on the links are cut off at $j_e\le\frac N2$.
+$-\frac1{2g^2}$. The first statement is for the spins on the links cut off at
+$j_e\le\frac N2$, the second for all spins.
 Let every plaquette have at least one and at most $k$ links and every link lie in
 at most $d$ plaquettes. If
 \[
@@ -39,7 +40,7 @@ at most $d$ plaquettes. If
   \delta = \tfrac38 g^2 - 4\mathrm{e}\,|\beta|\left(\tfrac52\right)^k d
     \ge \tfrac38 g^2\,\tfrac{k}{k+1},
 \]
-then the ground state is unique and gauge invariant, with energy $E_0$; every
+then with the cutoff the ground state is unique and gauge invariant, with energy $E_0$; every
 other energy with a gauge-invariant eigenstate is at least
 $E_0+\delta\operatorname{girth}(\Lambda)$; and with static charges of
 half-integer spin at $x$ and $y$ and of integer spin elsewhere every energy is
@@ -49,12 +50,33 @@ $\delta=\frac38g^2-\frac{625}{2}\mathrm{e}|\beta|(n-1)$. For
 $\beta=-\frac{1}{2g^2}$ the condition is $g^4\ge\frac{6250}{3}\mathrm{e}(n-1)$. No
 constant depends on the size of the lattice or on $N$.
 
+With all spins $H$ acts on the finitely supported wave functions, the finite
+linear combinations of the basis states $|jmn\rangle$. For a subspace $L$ let
+\[
+  \mu_k(L) = \inf_{\substack{W\subseteq L\\ \dim W=k+1}}\;
+    \sup_{0\ne\Psi\in W}\frac{\langle\Psi,H\Psi\rangle}{\langle\Psi,\Psi\rangle},
+\]
+and let $E_0=\mu_0$ on all states. The quadratic form is bounded below by
+$-2|\beta|(\frac52)^k|P|$, with $|P|$ the number of plaquettes. Under the same
+condition and with the same $\delta$,
+\[
+  \mu_0(\text{gauge invariant}) = E_0,\qquad
+  \mu_1(\text{gauge invariant}) \ge E_0+\delta\operatorname{girth}(\Lambda),\qquad
+  \mu_0(\text{charges at }x,y) \ge E_0+\delta\operatorname{dist}(x,y),
+\]
+the second if the lattice has a cycle, and the last if there is a nonzero
+gauge-invariant state with the given charges. For the charges $\frac12$ at two
+vertices joined by a path there is one, the string along the path.
+
 \section{Deviation}
 
 \begin{enumerate}
-\item The spins on the links are cut off. The constants do not depend on the
-  cutoff $N$, but the limit $N\to\infty$ is not taken, and no statement is made
-  about the Hamiltonian with all spins.
+\item With all spins the statements are about the min--max values of the
+  quadratic form on the finitely supported wave functions. The Hilbert space
+  completion and the self-adjoint operator defined by the form are not
+  formalized, so the existence of a ground state in the completion and the
+  identification of the min--max values with the spectrum of that operator are
+  not stated.
 \item The lattice is finite, as everywhere in the library. The constants do not
   depend on its size; the infinite lattice of the source is not formalized.
 \item The lattice spacing is fixed and the coupling is larger than an explicit
@@ -86,8 +108,27 @@ excited links in every configuration of $S^{-1}\Psi$: by the girth without
 charges, and by $\operatorname{dist}(x,y)$ with half-integer charges at $x$ and
 $y$, since the element $-1$ acts on the links by $(-1)^{2j_e}$.
 
+With all spins, the vectors of a finite-dimensional trial space have spins at
+most $\frac N2$ for some $N$. On them the form is that of a finite matrix, in
+which every Wilson loop is replaced by its compression to the configurations
+with $j_e\le\frac N2$. The compressions have the same support, column sums, gauge
+invariance and hermiticity as the Wilson loops of the cut off link variables, so
+the argument applies to the matrix with the same constants. Its vacuum energy is
+a Rayleigh quotient of $H$ on a gauge-invariant state, hence at least $E_0$.
+
 \section{Formal status}
 
+With all spins:
+\texttt{LGT.SU2Lattice.Untruncated.minMaxValueOn\_physical\_zero\_eq},
+\texttt{LGT.SU2Lattice.Untruncated.add\_girth\_le\_minMaxValueOn},
+\texttt{LGT.SU2Lattice.Untruncated.add\_dist\_le\_minMaxValueOn\_static},
+\texttt{LGT.SU2Lattice.Untruncated.hypercubic\_untruncated} and
+\texttt{LGT.SU2Lattice.Untruncated.hypercubic\_untruncated\_kogutSusskind} (in
+\texttt{LGTLean/Models/SU2Lattice/UntruncatedGap.lean}), and
+\texttt{LGT.SU2Lattice.Untruncated.physical\_staticSystem\_pair\_ne\_bot} (in
+\texttt{LGTLean/Models/SU2Lattice/StaticString.lean}).
+
+With the cutoff:
 \texttt{LGT.SU2Lattice.Untruncated.exists\_isGappedVacuum} (in
 \texttt{LGTLean/Models/SU2Lattice/MassGap.lean}),
 \texttt{LGT.SU2Lattice.Untruncated.massGap\_and\_linearConfinement},
@@ -95,9 +136,10 @@ $y$, since the element $-1$ acts on the links by $(-1)^{2j_e}$.
 and \texttt{LGT.SU2Lattice.Untruncated.strongCoupling\_kogutSusskind} (in
 \texttt{LGTLean/Models/SU2Lattice/Confinement.lean}), from
 \texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isSymmetricDressing} (in
-\texttt{LGTLean/Reduction/ProductVacuum/Symmetry.lean}). Elimination: item~1 by
-the convergence of the low eigenvalues of the cut off Hamiltonians as
-$N\to\infty$, on the completion of the link space; items~2 and~3 are outside the
-scope of the library.
+\texttt{LGTLean/Reduction/ProductVacuum/Symmetry.lean}).
+
+Elimination: item~1 needs the completion of the link space and the Friedrichs
+extension of the form, which the library does not have; items~2 and~3 are
+outside the scope of the library.
 
 \end{document}

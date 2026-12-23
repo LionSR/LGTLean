@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.ZNLimitConfinement
+import LGTLean.Net.MinMaxValue
 
 /-!
 # The `ℤ_N` gauge theory as `N → ∞`: convergence of the low spectrum on the whole flux space
@@ -83,6 +84,8 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 8
 
 * `LGT.Compression.inner_embedAlong_compress`, `LGT.Compression.norm_embedAlong` — the embedding
   intertwines the compressions, and is an isometry along an injective map.
+* `LGT.Compression.minMaxValue_eq_minMaxValueOn` — these are the min–max values on the span of the
+  basis states, in the sense of `ManyBody.minMaxValueOn`.
 * `LGT.Compression.exists_of_mem_minMaxBounds`,
   `LGT.Compression.minMaxValue_eq_eigenvalues` — trial spaces on a finite set containing the
   sector, and Courant–Fischer on a finite set of basis states.
@@ -267,6 +270,75 @@ the library's definition of the low spectrum. When `S` has at most `k` elements 
 Rayleigh bound and the value is `sInf ∅ = 0`. -/
 noncomputable def minMaxValue (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) : ℝ :=
   sInf (minMaxBounds T S k)
+
+omit [DecidableEq X] in
+/-- The inner product of `X →₀ ℂ` against an embedded vector of `ℓ²(s)`. -/
+theorem basisInner_embed {s : Finset X} (x : EuclideanSpace ℂ s) (v : X →₀ ℂ) :
+    ManyBody.basisInner Finsupp.basisSingleOne (embed s x) v = ∑ c : s, star (x c) * v c := by
+  have hs : (Finsupp.basisSingleOne.repr (embed s x)).support ⊆ s := fun m hm ↦ by
+    by_contra h
+    exact Finsupp.mem_support_iff.mp hm (embed_apply_of_notMem s x h)
+  rw [ManyBody.basisInner_eq_sum _ hs, ← Finset.sum_coe_sort]
+  exact Finset.sum_congr rfl fun c _ ↦ congrArg (star · * v c) (embed_apply_coe s x c)
+
+/-- **The Rayleigh bounds on a set of basis states are those on the subspace it spans**, the wave
+functions supported on `S`: `minMaxBounds` is the special case of `ManyBody.minMaxBoundsOn` for a
+subspace spanned by basis states. -/
+theorem minMaxBounds_eq_minMaxBoundsOn (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) :
+    minMaxBounds T S k =
+      ManyBody.minMaxBoundsOn Finsupp.basisSingleOne T (Finsupp.supported ℂ ℂ S) k := by
+  have hform : ∀ (s : Finset X) (x : EuclideanSpace ℂ s),
+      ManyBody.basisInner Finsupp.basisSingleOne (embed s x) (T (embed s x)) =
+        ⟪x, compress s T x⟫_ℂ := fun s x ↦ by
+    rw [basisInner_embed, PiLp.inner_apply]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [RCLike.inner_apply, mul_comm, compress_apply, apply_embed, Finsupp.finsetSum_apply]
+    refine congrArg₂ _ (Finset.sum_congr rfl fun c' _ ↦ ?_) rfl
+    rw [Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  have hnorm : ∀ (s : Finset X) (x : EuclideanSpace ℂ s),
+      (ManyBody.basisInner Finsupp.basisSingleOne (embed s x) (embed s x)).re = ‖x‖ ^ 2 :=
+    fun s x ↦ by
+      rw [basisInner_embed, ← inner_self_eq_norm_sq (𝕜 := ℂ), PiLp.inner_apply]
+      refine congrArg Complex.re (Finset.sum_congr rfl fun c _ ↦ ?_)
+      rw [RCLike.inner_apply, mul_comm, embed_apply_coe]
+      rfl
+  ext e
+  constructor
+  · rintro ⟨s, V, hsS, hV, hb⟩
+    refine ⟨V.map (embed s), ?_, ?_, ?_⟩
+    · rintro _ ⟨x, -, rfl⟩
+      refine (Finsupp.mem_supported (M := ℂ) ℂ _).mpr fun m hm ↦ hsS ?_
+      by_contra h
+      exact Finsupp.mem_support_iff.mp hm (embed_apply_of_notMem s x h)
+    · rw [← hV]
+      exact (Submodule.equivMapOfInjective _ (embed_injective s) V).finrank_eq.symm
+    · rintro _ ⟨x, hx, rfl⟩
+      rw [hform, hnorm]
+      exact hb x hx
+  · rintro ⟨W, hWS, hW, hb⟩
+    classical
+    have : Module.Finite ℂ W := Module.finite_of_finrank_pos (by omega)
+    obtain ⟨t, ht⟩ := ManyBody.exists_support_repr_subset Finsupp.basisSingleOne W
+    set s := t.filter (· ∈ S)
+    have hWs : W ≤ LinearMap.range (embed s) := fun v hv ↦ by
+      refine ⟨WithLp.toLp 2 fun c ↦ v c, Finsupp.ext fun m ↦ ?_⟩
+      by_cases hm : m ∈ s
+      · exact embed_apply_coe s _ ⟨m, hm⟩
+      · rw [embed_apply_of_notMem s _ hm]
+        by_contra h
+        have h1 : m ∈ v.support := Finsupp.mem_support_iff.mpr (Ne.symm h)
+        exact hm (Finset.mem_filter.mpr ⟨ht v hv h1, hWS hv h1⟩)
+    refine ⟨s, W.comap (embed s), fun c hc ↦ (Finset.mem_filter.mp hc).2, ?_, fun x hx ↦ ?_⟩
+    · have h := (Submodule.equivMapOfInjective _ (embed_injective s) (W.comap (embed s))).finrank_eq
+      rwa [Submodule.map_comap_eq_of_le hWs, hW] at h
+    · have h := hb _ hx
+      rwa [hform, hnorm] at h
+
+/-- The min–max values on a set of basis states are those on the subspace it spans. -/
+theorem minMaxValue_eq_minMaxValueOn (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) :
+    minMaxValue T S k =
+      ManyBody.minMaxValueOn Finsupp.basisSingleOne T (Finsupp.supported ℂ ℂ S) k :=
+  congrArg sInf (minMaxBounds_eq_minMaxBoundsOn T S k)
 
 /-- A Rayleigh bound at level `k` needs at least `k + 1` basis states of the sector. -/
 theorem exists_card_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {S : Set X} {k : ℕ} {e : ℝ}
