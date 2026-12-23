@@ -31,7 +31,7 @@ The hypotheses are weaker than the source's: `G` is any monoid, `Θ` any homomor
 matrices, and `U` any matrix with `U Θ(g) = (⊕_j D^j(g)) U` and every `D^j` irreducible; it need
 be neither unitary nor invertible (the source's basis is orthonormal, `G` finite or compact Lie
 with unitary representations, lines 446 and 463). The existence of such a `U`, invertible, is
-`Matrix.exists_mul_eq_fromBlocks_mul` and its variants in `LGTLean.States.CompleteReducibility`.
+`Matrix.exists_isotypicDecomposition` in `LGTLean.States.CompleteReducibility`.
 The canonical form is that of `LGTLean.States.BNTExpansion`, with nonzero weights and at least
 one basis tensor (the library's conventions; `docs/paper-gaps/kmzc17_local_symmetry_normal.tex`).
 

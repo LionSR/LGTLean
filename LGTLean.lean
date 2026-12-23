@@ -340,6 +340,7 @@ import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.GaussLaw
 import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
+import LGTLean.States.InvariantDecomposition
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryIrrepBasis
