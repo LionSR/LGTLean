@@ -182,9 +182,12 @@ import LGTLean.Models.SU2Lattice.MassGap
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
+import LGTLean.Models.SU2Lattice.StaticString
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.TruncatedMatrix
 import LGTLean.Models.SU2Lattice.Untruncated
+import LGTLean.Models.SU2Lattice.UntruncatedGap
+import LGTLean.Models.SU2Lattice.VacuumDressing
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
@@ -201,12 +204,14 @@ import LGTLean.Models.YangMills.Defs
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.SpecialUnitary
+import LGTLean.Net.AdjointPair
 import LGTLean.Net.BasisInner
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.MinMaxValue
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.SiteAlgebras
@@ -234,6 +239,7 @@ import LGTLean.Realization.GroupElementLinkFourier
 import LGTLean.Realization.GroupElementLoopAutomorphism
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
+import LGTLean.Realization.GroupElementMatter
 import LGTLean.Realization.GroupElementNormalSubgroup
 import LGTLean.Realization.GroupElementOperatorSpinNetwork
 import LGTLean.Realization.GroupElementSpinNetwork

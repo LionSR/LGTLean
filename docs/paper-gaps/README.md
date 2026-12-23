@@ -335,8 +335,9 @@ Notes:
   cutoff; the upper bound `g²/2` holds at every coupling.
 - `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
   and the linear confinement of `SU(2)` with the magnetic term are proved on
-  finite lattices at strong coupling, with a spin cutoff on which the constants
-  do not depend; the source argues at order zero in the magnetic term.
+  finite lattices at strong coupling, for the eigenvalues with a spin cutoff and,
+  with the same constants, for the min–max values with all spins; the source
+  argues at order zero in the magnetic term.
 - `sskbdc18_static_charge_singlet.tex` (false-source, resolved): arXiv:1805.05190v2
   says that on the Dirac sea the variational state with `s₁ = s₂ = -1` is the
   singlet of the two static charges. This holds for an even number of occupied
