@@ -99,8 +99,10 @@ theorem sum_bilin_eq [DecidableEq κ] {M : Type*} [AddCommGroup M] [Module 𝕜 
         have h := congrArg (B (T a)) (hT'.eq_sum (T a))
         simpa only [map_sum, map_smul] using h.symm
 
+omit [Fintype ι] in
 /-- Conjugating the generators by a group element gives normalized generators. -/
-theorem Ad (hT : IsColourBasis T) (g : G) : IsColourBasis fun a ↦ RepFunctions.Ad D g (T a) where
+theorem Ad [Finite ι] (hT : IsColourBasis T) (g : G) :
+    IsColourBasis fun a ↦ RepFunctions.Ad D g (T a) where
   trace_mul a b := by
     have h : D g⁻¹ * D g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
     have : D g * (T a).1 * D g⁻¹ * (D g * (T b).1 * D g⁻¹) =
@@ -110,6 +112,7 @@ theorem Ad (hT : IsColourBasis T) (g : G) : IsColourBasis fun a ↦ RepFunctions
     rw [coe_Ad, coe_Ad, this, Matrix.trace_mul_comm, ← Matrix.mul_assoc, h, Matrix.one_mul,
       hT.trace_mul]
   span_eq := by
+    have := Fintype.ofFinite ι
     refine eq_top_iff.2 fun X _ ↦ ?_
     have hX : X = RepFunctions.Ad D g (RepFunctions.Ad D g⁻¹ X) := Subtype.ext <| by
       have h : D g * D g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
@@ -134,8 +137,8 @@ every matrix lies in the Lie algebra. -/
 theorem fierz_of_top (hT : IsColourBasis T) (hD : ∀ X, X ∈ lieAlgebra D) (i j k l : n) :
     2 * ∑ a, (T a).1 i j * (T a).1 k l = if i = l ∧ j = k then 1 else 0 := by
   have h := congrFun (congrFun (hT.sum_trace_smul (hD (Matrix.single j i 1))) k) l
-  simp only [Matrix.trace_single_mul, one_mul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mul_assoc,
-    ← Finset.mul_sum] at h
+  simp only [Matrix.trace_single_mul, one_mul, Matrix.sum_apply, Matrix.smul_apply,
+    smul_eq_mul, mul_assoc, ← Finset.mul_sum] at h
   rw [h, Matrix.single_apply]
   simp only [and_comm]
 
