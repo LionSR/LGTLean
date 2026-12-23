@@ -1699,7 +1699,22 @@ Stage 10, started:
   `hypercubic_string_tension`)
 - [ ] a lower bound of the potential that grows with the charge, and the limit of the potential per
   link at large distance
-- [ ] the untruncated `SU(N)` theory on representative functions
+- [x] the untruncated Kogut–Susskind theory of any matrix group on representative functions, with
+  `SU(N)` and `U(N)` explicit (`Realization/RepresentativeFunctions*.lean`,
+  `Realization/UnitaryLink*.lean`, `Models/YangMills/`): the electric generators and the Casimir,
+  `(N² − 1)/(2N)` and `N/2` on the defining representation; the Hamiltonian `eq:KS_Ham` and its
+  gauge invariance (`LGT.YangMills.hamiltonian_eq`, `commute_gauge_hamiltonian`); the
+  gauge-invariant states as the common kernel of the Gauss-law generators
+  (`mem_physical_iff_gauss_specialUnitary`, with fermions
+  `mem_physical_fermions_iff_gauss_specialUnitary`); the electric energy of a flux string,
+  `(g²/2)(N² − 1)/(2N)` per link (`electric_wilsonLine_vacuum_specialUnitary`)
+- [x] one `SU(N)` or `U(N)` link in the Haar inner product: symmetric generators and the constant
+  function as the unique state without electric energy (`casimir_eq_zero_iff_specialUnitary`)
+- [ ] the inner product of the `SU(N)` theory on the lattice, a lower bound `N/4` of the nonzero
+  Casimir values, and the strong-coupling gap of pure `SU(N)` on gauge-invariant states
+- [ ] mass gap and linear confinement of `SU(N)` at nonzero magnetic coupling, uniform in the volume
+- [ ] the `N = 2` case identified with the `SU(2)` theory of the representation basis; move
+  `Net/OperatorFlow.lean` to QICLean
 
 Notes for whoever continues:
 
