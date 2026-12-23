@@ -237,6 +237,16 @@ Notes:
   and any group, and as stated for a preconnected group
   (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
   trivial.
+- `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
+  fermionic states of arXiv:1710.11013 and the probability density of the
+  gauge field are formalized for a finite group on a finite lattice; the
+  source treats compact groups with the Haar measure as well. The covariance
+  of the states in a background field holds for every group.
+- `zc17_translink_left_right.tex` (local correction, resolved): the source says
+  that the invariance of the link operators under right transformations implies
+  the invariance under left ones (line 136). This needs `D(G)` closed under
+  transposition; a counterexample is formalized, and the formal definition asks
+  on each link for the condition that is used there.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge

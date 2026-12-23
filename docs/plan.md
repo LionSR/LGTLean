@@ -1772,9 +1772,19 @@ aside):
 - [ ] fermionic projected entangled pair states with a gauge symmetry: the vertex states
   `exp(Σ T_ij a†_i b†_j)|Ω⟩` and when they satisfy the Gauss law (1507.08837, `th:gauss`,
   `lemma:local`; 1607.08115, Statement 1; 1511.08426, lines 576–765)
-- [ ] the gauged fermionic state `Σ_U |U⟩ ⊗ |ψ(U)⟩` of a finite group, its gauge invariance, and
-  Wilson loops as averages over the probability density `⟨ψ(U)|ψ(U)⟩ / Z` (1710.11013, `psibig`,
-  `transver`, `translink`, lines 60–250)
+- [x] states of matter and gauge field as families of matter states in background fields,
+  `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
+  loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
+  (`Gauge/MatterFactor.lean`, `Realization/BackgroundExpansion.lean`; 1710.11013, `psibig`,
+  `eigst`, appendices `appc`, `appe`)
+- [x] gauged fermionic PEPS with arbitrary even invariant vertex and link operators: covariance of
+  `ψ(𝒢)` for every group, gauge invariance of the gauged state of a finite group, the global
+  symmetry of the ungauged state, the staggered representations
+  (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
+  `translink`, `gaugedstate`, `psiG`)
+- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance, once the pairing operators are merged; `configProb_gaugeAct` for
+  unitary representations, from `Λ(U)` unitary; compact groups with the Haar integral
 - [ ] fermionic Gaussian states: the inner product of the Fock space, covariance matrices, norms
   and overlaps as determinants (1710.11013, lines 418–524; 1507.08837, from line 1876)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the

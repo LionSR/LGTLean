@@ -107,6 +107,7 @@ import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkMatter
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
+import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PrescribedDivergence
@@ -207,6 +208,7 @@ import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
+import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CompactConvolution
 import LGTLean.Realization.CompactFourier
@@ -220,6 +222,7 @@ import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionFockModes
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement
@@ -391,6 +394,10 @@ import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CopyTensor
+import LGTLean.States.PEPS.Fermionic.BondProjector
+import LGTLean.States.PEPS.Fermionic.Defs
+import LGTLean.States.PEPS.Fermionic.Gauged
+import LGTLean.States.PEPS.Fermionic.Staggered
 import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
