@@ -1,0 +1,91 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Long-Time Leakage Bound for a Sublinear Rate, and Truncation at the Initial Cutoff}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, source file
+\texttt{main\_quantum.tex}. For $H=H_W+H_R$ with $[H_R,\Pi_\lambda]=0$,
+$\Pi_\lambda H_W\Pi_\mu=0$ for $|\lambda-\mu|>1$ and
+$\|H_W\Pi_{[-\Lambda,\Lambda]}\|\le\chi(\Lambda+1)^r$, $0\le r<1$
+(\texttt{eq:conditions\_ham\_general}, lines 600--610), theorem
+\texttt{thm:long\_time\_bound} (lines 825--833) states
+\[
+\bigl\|\overline\Pi_{[-\Lambda(t),\Lambda(t)]}e^{-itH}\Pi_{[-\Lambda_0,\Lambda_0]}\bigr\|
+\le \frac{J}{2^{\Delta-1}(\Delta!)^{1-r}},\qquad
+\Lambda(t)=\Lambda_0+J(\Delta-1),
+\]
+\[
+J=\Bigl\lceil\tfrac{1}{\Delta-1}\Bigl(\bigl(\Lambda_0^{1-r}+2\chi|t|(1-r)(\Delta-1)\bigr)^{1/(1-r)}
+-\Lambda_0\Bigr)\Bigr\rceil .
+\]
+Theorem \texttt{thm:truncate\_ham} (lines 954--971) states, for the truncated Hamiltonian
+$\widetilde H=\Pi^{\rm all}_{[-\widetilde\Lambda,\widetilde\Lambda]}H
+\Pi^{\rm all}_{[-\widetilde\Lambda,\widetilde\Lambda]}$ and all
+$\widetilde\Lambda\ge\Lambda_0\ge0$,
+$\|(e^{-it\widetilde H}-e^{-itH})\Pi^{\rm all}_{[-\Lambda_0,\Lambda_0]}\|
+\le\sqrt{\mathcal N}\,\mathcal A(\widetilde\Lambda)\,\mathrm{poly}\cdot\exp(-\Omega(\cdot))$ with
+$\mathcal A(\widetilde\Lambda)=\|[H,\widetilde H]\|$.
+
+\section{The long-time bound for $r>0$}
+
+Take $r=1/2$, $\chi=1$, $\Lambda_0=0$, $\Delta=2$, $t=1$. Then $J=1$, $\Lambda(1)=1$ and the claimed
+bound is $1/(2\sqrt2)\approx0.354$. On $\mathbb C^3$ let $\Pi_\lambda=|\lambda\rangle\langle\lambda|$
+for $\lambda=0,1,2$, $H_R=0$, and
+$H_W|0\rangle=|1\rangle$, $H_W|1\rangle=|0\rangle+|2\rangle$, $H_W|2\rangle=|1\rangle$. The
+hypotheses hold: $\|H_W\Pi_0\|=1$ and $\|H_W\|=\sqrt2\le\sqrt{\Lambda+1}$ for $\Lambda\ge1$. But
+\[
+\langle2|e^{-iH}|0\rangle=\tfrac12(\cos\sqrt2-1)\approx-0.422 .
+\]
+
+The gap is in \texttt{eq:Tj\_lower\_bound} (lines 853--862). With
+$T_j=T_{j-1}+1/(2\chi(\Lambda_{j-1}+1)^r)$ the integral comparison gives
+\[
+T_J\ge\frac{1}{2\chi(\Delta-1)}\int_{\Lambda_1}^{\Lambda_{J+1}}\frac{dw}{w^r},
+\]
+not the same integral over $[\Lambda_0,\Lambda_J]$, which is larger. For $J=1$, $\Lambda_0=0$,
+$\Delta=2$ the printed inequality reads $1/(2\chi)\ge1/(2\chi(1-r))$. For $r=0$ it is an equality,
+and the theorem is correct. The asymptotic statement \texttt{thm:long\_time\_bound2} is not affected.
+
+\section{Formal statement}
+
+A single Dyson expansion is valid at all times and replaces the subdivision of the time interval.
+With $M=m+1$ the least number of steps out of $\Pi_{[0,k+m]}$, the leakage is at most
+$\sum_{n\ge M}\frac{(\chi|t|)^n}{n!}\bigl(\frac{(k+n)!}{k!}\bigr)^r$, hence at most $2e^{-M}$
+whenever $e^2\chi|t|\le(k+M)^{1-r}-k^{1-r}$, and at most $(\chi|t|)^M/M!$ for all $t$ when $r=0$.
+The formal statements are
+\path{ManyBody.UnitaryFlow.IsEvolution.norm_sub_starProjection_le_tsum},
+\path{ManyBody.UnitaryFlow.IsEvolution.leakage_long_time} and
+\path{ManyBody.UnitaryFlow.IsEvolution.norm_sub_starProjection_le_pow}; the counterexample is
+\path{ManyBody.Leakage.Counterexample.bound_lt_norm_exp_path}.
+
+\section{Truncation at $\widetilde\Lambda=\Lambda_0$}
+
+The proof of \texttt{thm:truncate\_ham} uses $\widetilde\Lambda\ge\Lambda_0+1$ (line 1044), while the
+statement allows $\widetilde\Lambda=\Lambda_0$, and there it is false: for the path above with
+$\widetilde\Lambda=\Lambda_0=0$ one has $\widetilde H=0$, so $\mathcal A(0)=0$ and the right-hand side
+vanishes, while $e^{-itH}|0\rangle\ne|0\rangle$. The formal bound contains no commutator
+$\mathcal A$: for $r=0$ and $\mathcal N$ commuting gradings with the same $\chi$ it reads
+\[
+\bigl\|(e^{-it\widetilde H}-e^{-itH})\Pi^{\rm all}_{[-\Lambda_0,\Lambda_0]}\bigr\|
+\le\sqrt{\mathcal N}\,\frac{(\chi|t|)^{M}}{M!}+\mathcal N\,\frac{(\chi|t|)^{M+1}}{(M+1)!},
+\qquad M=\widetilde\Lambda-\Lambda_0+1,
+\]
+and holds for all $\widetilde\Lambda\ge\Lambda_0$. The factor $\sqrt{\mathcal N}$ of the source is the
+one of the union bound for the leakage (\texttt{lem:union\_bound}); the source's
+$\mathcal A(\widetilde\Lambda)$ is itself extensive, so its bound also grows faster than
+$\sqrt{\mathcal N}$.
+
+\end{document}
