@@ -28,7 +28,7 @@ first bound at order one, and the constant `1/3` in place of `1/12` and `1/24` a
 The first bound is QICLean's `ProductFormula.norm_lie_sub_exp_le` with the constant `1` for all
 exponentials, restated here with the product and the sum over pairs written as in the source. The
 hypothesis on the exponentials of the partial sums that it needs follows from that on the summands
-(`ProductFormula.norm_exp_smul_sum_le`). QICLean bounds the second-order formula only by
+(`ProductFormula.expGrowth_sum`). QICLean bounds the second-order formula only by
 first-order commutators times the total norm; the nested-commutator bound is proved here.
 
 One symmetric step for two elements is bounded by differentiating
@@ -382,7 +382,7 @@ include hA
 private theorem norm_exp_ofReal_smul_gen_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (l : List κ) (u : ℝ) :
     ‖exp ((u : ℂ) • gen A l)‖ ≤ 1 := by
   rw [Complex.coe_smul]
-  exact norm_exp_smul_gen_le_one hA h1 l u
+  simpa using expGrowth_gen (fun k ↦ expGrowth_zero_iff.mpr (hA k)) h1 l u
 
 /-- **First-order error, for contractive exponentials.** If `e^{uA_k}` is a contraction for every
 `k` and every real `u`, then `‖lie A order t m - e^{t ∑ A_k}‖ ≤ t²/(2m) ∑_{i<j} ‖[A_i, A_j]‖`. -/
@@ -415,10 +415,10 @@ theorem norm_strang_sub_exp_le_nested (order : List κ) (t : ℝ) {m : ℕ} (hm 
   have hr : (t : ℂ) / m = ((t / m : ℝ) : ℂ) := by push_cast; ring
   have hstep : ‖symmStep A (a :: l) ((t / m : ℝ) : ℂ)‖ ≤ 1 := by
     rw [← productFormula_strangList]
-    refine (norm_expProd_le h1 (fun _ ↦ 0) (fun X hX u ↦ ?_) _).trans_eq (by simp)
-    obtain ⟨x, -, rfl⟩ := List.mem_map.mp hX
-    rw [smul_smul, mul_zero, Real.exp_zero]
-    exact hA _ _
+    have h := norm_expProd_le h1 (expGrowth_exponents (fun k ↦ expGrowth_zero_iff.mpr (hA k))
+      (strangList (a :: l))) (t / m)
+    simpa only [mul_zero, List.map_const', List.sum_replicate, smul_zero, Real.exp_zero,
+      productFormula] using h
   have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr hm
   have h := ProductFormula.norm_pow_sub_pow_le hstep
     (norm_exp_ofReal_smul_gen_le hA h1 (a :: l) (t / m)) m

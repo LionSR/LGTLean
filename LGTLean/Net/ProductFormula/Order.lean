@@ -37,7 +37,7 @@ here are analytic, and the order of vanishing is Mathlib's `analyticOrderAt`.
 * `ProductFormula.isBigO_pow_iff`, `ProductFormula.isBigO_pow_iff_iteratedDeriv`.
 * `ProductFormula.isOrder_tfae` — the equivalent order conditions.
 * `ProductFormula.isOrder_one_iff` — order `1` is `∑ X = H`.
-* `ProductFormula.norm_exp_smul_sum_le` — growth of `e^{t ∑ X}`.
+* `ProductFormula.expGrowth_sum` — growth of `e^{t ∑ X}`.
 * `ProductFormula.IsOrder.succ_of_symmetric` — symmetric curves gain an order.
 * `ProductFormula.isOrder_suzukiList` — `𝒮_{2k+2}` has order `2k + 2`.
 -/
@@ -207,6 +207,16 @@ theorem isOrder_tfae {S R : ℝ → 𝔸} (hS : AnalyticAt ℝ S 0) (h0 : S 0 = 
     simp only [Nat.lt_succ_iff]
   tfae_finish
 
+omit [CompleteSpace 𝔸] in
+/-- A curve of order `p` has every lower order. -/
+theorem IsOrder.mono {S : ℝ → 𝔸} {H : 𝔸} {p q : ℕ} (h : IsOrder S H p) (hq : q ≤ p) :
+    IsOrder S H q := by
+  refine h.trans (IsBigO.of_bound 1 ?_)
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) one_pos] with t ht
+  rw [mem_ball_zero_iff] at ht
+  rw [one_mul, norm_pow, norm_pow]
+  exact pow_le_pow_of_le_one (norm_nonneg _) ht.le (Nat.succ_le_succ hq)
+
 /-- A curve of order `p` is `e^{tH}` plus `t^{p+1}` times an analytic curve. -/
 theorem isOrder_iff_exists {S : ℝ → 𝔸} (hS : AnalyticAt ℝ S 0) (H : 𝔸) (p : ℕ) :
     IsOrder S H p ↔
@@ -230,20 +240,39 @@ theorem isOrder_one_iff (r : List 𝔸) (H : 𝔸) : IsOrder (expProd r) H 1 ↔
 /-! ### Growth -/
 
 omit [CompleteSpace 𝔸] in
+/-- `‖e^{uX}‖ ≤ e^{|u| ω}` for every real `u`. For `ω = 0` the exponentials of the real multiples of
+`X` are contractions, as for a skew-adjoint element of a C*-algebra. -/
+def ExpGrowth (X : 𝔸) (ω : ℝ) : Prop :=
+  ∀ u : ℝ, ‖exp (u • X)‖ ≤ Real.exp (|u| * ω)
+
+omit [CompleteSpace 𝔸] in
+theorem expGrowth_zero_iff {X : 𝔸} : ExpGrowth X 0 ↔ ∀ u : ℝ, ‖exp (u • X)‖ ≤ 1 := by
+  simp [ExpGrowth]
+
+omit [CompleteSpace 𝔸] in
+theorem ExpGrowth.norm_one_le {X : 𝔸} {ω : ℝ} (h : ExpGrowth X ω) : ‖(1 : 𝔸)‖ ≤ 1 := by
+  simpa using h 0
+
+omit [CompleteSpace 𝔸] in
+theorem ExpGrowth.smul {X : 𝔸} {ω : ℝ} (h : ExpGrowth X ω) (a : ℝ) :
+    ExpGrowth (a • X) (|a| * ω) := fun u ↦ by
+  rw [smul_smul, ← mul_assoc, ← abs_mul]
+  exact h _
+
+omit [CompleteSpace 𝔸] in
 /-- `‖∏_{X ∈ r} e^{tX}‖ ≤ e^{|t| ∑ ω_X}` if `‖e^{uX}‖ ≤ e^{|u| ω_X}` for the factors. -/
-theorem norm_expProd_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (w : 𝔸 → ℝ) {r : List 𝔸}
-    (hr : ∀ X ∈ r, ∀ u : ℝ, ‖exp (u • X)‖ ≤ Real.exp (|u| * w X)) (t : ℝ) :
-    ‖expProd r t‖ ≤ Real.exp (|t| * (r.map w).sum) := by
-  induction r with
+theorem norm_expProd_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸} {ws : List ℝ}
+    (hr : List.Forall₂ ExpGrowth r ws) (t : ℝ) : ‖expProd r t‖ ≤ Real.exp (|t| * ws.sum) := by
+  induction hr with
   | nil => simpa using h1
-  | cons X r ih =>
-    rw [expProd_cons, List.map_cons, List.sum_cons, mul_add, add_comm, Real.exp_add]
-    exact (norm_mul_le _ _).trans (mul_le_mul (ih fun Y hY ↦ hr Y (List.mem_cons_of_mem _ hY))
-      (hr X List.mem_cons_self t) (norm_nonneg _) (Real.exp_pos _).le)
+  | cons hX _ ih =>
+    rw [expProd_cons, List.sum_cons, mul_add, add_comm, Real.exp_add]
+    exact (norm_mul_le _ _).trans
+      (mul_le_mul ih (hX t) (norm_nonneg _) (Real.exp_pos _).le)
 
 /-- `‖e^{tX}‖ ≤ e^{|t| ‖X‖}` in a normed algebra with `‖1‖ ≤ 1`. -/
-theorem norm_exp_smul_le_exp_norm (h1 : ‖(1 : 𝔸)‖ ≤ 1) (X : 𝔸) (t : ℝ) :
-    ‖exp (t • X)‖ ≤ Real.exp (|t| * ‖X‖) := by
+theorem expGrowth_norm (h1 : ‖(1 : 𝔸)‖ ≤ 1) (X : 𝔸) : ExpGrowth X ‖X‖ := by
+  intro t
   have h : ∀ n : ℕ, ‖((n.factorial : ℝ)⁻¹) • (t • X) ^ n‖ ≤
       ((n.factorial : ℝ)⁻¹) • (|t| * ‖X‖) ^ n := fun n ↦ by
     rw [norm_smul, norm_inv, Real.norm_natCast, smul_eq_mul]
@@ -260,11 +289,11 @@ theorem norm_exp_smul_le_exp_norm (h1 : ‖(1 : 𝔸)‖ ≤ 1) (X : 𝔸) (t : 
 real `u`, then `‖e^{t ∑ X}‖ ≤ e^{|t| ∑ ω_X}`. In particular the exponentials of the real multiples
 of a sum are contractions when those of the summands are. The proof is the Lie product formula
 `e^{t ∑ X} = lim_n (∏ e^{tX/n})^n`. -/
-theorem norm_exp_smul_sum_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (w : 𝔸 → ℝ) {r : List 𝔸}
-    (hr : ∀ X ∈ r, ∀ u : ℝ, ‖exp (u • X)‖ ≤ Real.exp (|u| * w X)) (t : ℝ) :
-    ‖exp (t • r.sum)‖ ≤ Real.exp (|t| * (r.map w).sum) := by
+theorem expGrowth_sum (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸} {ws : List ℝ}
+    (hr : List.Forall₂ ExpGrowth r ws) : ExpGrowth r.sum ws.sum := by
+  intro t
   set H := r.sum with hH
-  set L := (r.map w).sum
+  set L := ws.sum
   set L' := max L ‖H‖
   obtain ⟨C, hC⟩ := ((isOrder_one_iff r H).mpr rfl).bound
   have ht : Tendsto (fun n : ℕ ↦ t / n) atTop (𝓝 0) := tendsto_const_div_atTop_nhds_zero_nat t
@@ -273,9 +302,9 @@ theorem norm_exp_smul_sum_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (w : 𝔸 → ℝ) {r
     filter_upwards [ht.eventually hC, eventually_gt_atTop 0] with n hn hn0
     have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn0
     set M := Real.exp (|t / n| * L') with hM
-    have hS : ‖expProd r (t / n)‖ ≤ M := (norm_expProd_le h1 w hr _).trans
+    have hS : ‖expProd r (t / n)‖ ≤ M := (norm_expProd_le h1 hr _).trans
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (le_max_left _ _) (abs_nonneg _)))
-    have hE : ‖exp ((t / n) • H)‖ ≤ M := (norm_exp_smul_le_exp_norm h1 _ _).trans
+    have hE : ‖exp ((t / n) • H)‖ ≤ M := (expGrowth_norm h1 _ _).trans
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (le_max_right _ _) (abs_nonneg _)))
     have hpow : exp ((t / n) • H) ^ n = exp (t • H) := by
       let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
@@ -306,18 +335,24 @@ theorem norm_exp_smul_sum_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (w : 𝔸 → ℝ) {r
   refine le_of_tendsto hlim.norm (eventually_gt_atTop 0 |>.mono fun n hn ↦ ?_)
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   refine (norm_pow_le' _ hn).trans ((pow_le_pow_left₀ (norm_nonneg _)
-    (norm_expProd_le h1 w hr _) n).trans_eq ?_)
+    (norm_expProd_le h1 hr _) n).trans_eq ?_)
   rw [← Real.exp_natCast_mul, abs_div, Nat.abs_cast, ← mul_assoc, mul_div_cancel₀ _ hn'.ne']
 
-/-- The exponentials of the real multiples of a sum of elements are contractions when those of the
-summands are. -/
-theorem norm_exp_smul_gen_le_one {κ : Type*} {A : κ → 𝔸}
-    (hA : ∀ (k : κ) (u : ℝ), ‖exp (u • A k)‖ ≤ 1) (h1 : ‖(1 : 𝔸)‖ ≤ 1) (l : List κ) (t : ℝ) :
-    ‖exp (t • gen A l)‖ ≤ 1 := by
-  have h := norm_exp_smul_sum_le h1 (fun _ ↦ 0) (r := l.map A) (fun X hX u ↦ by
-    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hX
-    simpa using hA k u) t
-  simpa [gen, Function.comp_def] using h
+/-- Growth of the exponential of a sum over a family. For `ω = 0`: the exponentials of the real
+multiples of a sum are contractions when those of the summands are. -/
+theorem expGrowth_gen {κ : Type*} {A : κ → 𝔸} {ω : κ → ℝ} (hA : ∀ k, ExpGrowth (A k) (ω k))
+    (h1 : ‖(1 : 𝔸)‖ ≤ 1) (l : List κ) : ExpGrowth (gen A l) (l.map ω).sum :=
+  expGrowth_sum h1 (List.forall₂_map_left_iff.mpr (List.forall₂_map_right_iff.mpr
+    (List.forall₂_same.mpr fun k _ ↦ hA k)))
+
+omit [CompleteSpace 𝔸] in
+/-- The growth of the factors of a product formula. -/
+theorem expGrowth_exponents {κ : Type*} {A : κ → 𝔸} {ω : κ → ℝ}
+    (hA : ∀ k, ExpGrowth (A k) (ω k)) (l : List (ℝ × κ)) :
+    List.Forall₂ ExpGrowth (exponents A l) (l.map fun x ↦ |x.1| * ω x.2) := by
+  induction l with
+  | nil => exact .nil
+  | cons x l ih => exact .cons ((hA x.2).smul x.1) ih
 
 /-! ### Raising the order -/
 
