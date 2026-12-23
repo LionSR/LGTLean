@@ -28,8 +28,14 @@ sector, the representation basis, transformed by `D(g⁻¹)ᵀ` on `m` at the so
 The physical link space is here the span of all pairs `|m n⟩`; the link tensor vanishes on pairs
 in different sectors, so the state lies in the representation basis.
 
-**Scope restriction (finite virtual and physical alphabets):** see
-`docs/paper-gaps/zb15_finite_alphabets.tex`.
+The set of labels `X` may be infinite in `LGT.PEPS.RepBasis.gpeps_rowInvariant`, as when the
+virtual legs and the links carry all irreducible representations of a compact group: each sector is
+finite, so `D(g)` is row finite, and the link tensor has one nonzero entry for every state of
+the link.
+
+**Scope restriction (finite virtual and physical alphabets):** for the average over a finite group
+(`LGT.PEPS.RepBasis.twirl`) and `LGT.PEPS.RepBasis.gpeps_invariant`, `X` and the matter alphabets
+are finite; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
 
 Source: Zohar and Burrello, arXiv:1511.08426, lines 306–311 (`eqsym1`), 372–384 (the
 transformations of the link), 403–411 (`eqsym2`) and 434–437 (`eqBten2`, "straightforward").
@@ -41,8 +47,10 @@ transformations of the link), 403–411 (`eqsym2`) and 434–437 (`eqBten2`, "st
 
 ## Main results
 
-* `LGT.PEPS.RepBasis.leftHom_linkTensor`, `LGT.PEPS.RepBasis.rightHom_linkTensor` — `eqsym2`.
-* `LGT.PEPS.RepBasis.gpeps_invariant` — gauge invariance from `eqsym1`.
+* `LGT.PEPS.RepBasis.leftMatrix_linkTensor`, `LGT.PEPS.RepBasis.rightMatrix_linkTensor` — `eqsym2`.
+* `LGT.PEPS.RepBasis.gpeps_rowInvariant` — gauge invariance from `eqsym1`, for infinitely many
+  sectors.
+* `LGT.PEPS.RepBasis.gpeps_invariant` — the same for a finite set of labels.
 * `LGT.PEPS.RepBasis.twirl_sym`, `LGT.PEPS.RepBasis.twirl_eq_self` — the averaged tensors are
   exactly those satisfying `eqsym1`.
 * `LGT.PEPS.RepBasis.gpeps_twirl_invariant` — the averaged tensors give gauge-invariant
@@ -60,22 +68,38 @@ namespace RepBasis
 
 open TNLean.Network.DependentBondNetwork
 
-variable {G : Type*} [Group G] {X ι : Type*} [Fintype X] [DecidableEq X] [DecidableEq ι]
-  (j : X → ι) (D : G →* Matrix X X ℂ)
+variable {G : Type*} [Group G] {X ι : Type*} [DecidableEq X] [DecidableEq ι] (j : X → ι)
+
+/-- The matrix `D(g⁻¹)ᵀ` on the first state of a pair, for matrices `D(g)` on a set of labels of any
+size: the transformation of a link at its source. -/
+def leftMatrix (D : G → Matrix X X ℂ) (g : G) : Matrix (X × X) (X × X) ℂ :=
+  (D g⁻¹)ᵀ ⊗ₖ 1
+
+/-- The matrix `D(g)` on the second state of a pair, for matrices `D(g)` on a set of labels of any
+size: the transformation of a link at its target. -/
+def rightMatrix (D : G → Matrix X X ℂ) (g : G) : Matrix (X × X) (X × X) ℂ :=
+  1 ⊗ₖ D g
+
+section Reps
+
+variable [Fintype X] (D : G →* Matrix X X ℂ)
 
 /-- The transformation of a link at its source, `D(g⁻¹)ᵀ` on the first state of the pair. -/
 def leftHom : G →* Matrix (X × X) (X × X) ℂ where
-  toFun g := (D g⁻¹)ᵀ ⊗ₖ 1
-  map_one' := by simp
+  toFun := leftMatrix D
+  map_one' := by simp [leftMatrix]
   map_mul' g h := by
-    rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, ← Matrix.transpose_mul, ← map_mul,
-      mul_inv_rev]
+    rw [leftMatrix, leftMatrix, leftMatrix, ← Matrix.mul_kronecker_mul, Matrix.mul_one,
+      ← Matrix.transpose_mul, ← map_mul, mul_inv_rev]
 
 /-- The transformation of a link at its target, `D(g)` on the second state of the pair. -/
 def rightHom : G →* Matrix (X × X) (X × X) ℂ where
-  toFun g := 1 ⊗ₖ D g
-  map_one' := by simp
-  map_mul' g h := by rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, map_mul]
+  toFun := rightMatrix D
+  map_one' := by simp [rightMatrix]
+  map_mul' g h := by
+    rw [rightMatrix, rightMatrix, rightMatrix, ← Matrix.mul_kronecker_mul, Matrix.mul_one, map_mul]
+
+end Reps
 
 /-- The link tensor `B^{m n} = β^{j} |n)(m|` of `eqBten2`, zero on pairs in different sectors;
 the row is the virtual leg at the target of the link. Source: arXiv:1511.08426, `eqBten2`,
@@ -83,53 +107,130 @@ lines 434–437. -/
 def linkTensor (β : ι → ℂ) (τ : X × X) : Matrix X X ℂ :=
   Matrix.of fun a b ↦ if a = τ.2 ∧ b = τ.1 ∧ j τ.1 = j τ.2 then β (j τ.1) else 0
 
-variable {j D}
+/-! ### The link conditions -/
+
+section Link
+
+variable {j} {D : G → Matrix X X ℂ}
+
+omit [Group G] [DecidableEq X] [DecidableEq ι] in
+/-- Matrices that do not mix sectors are row finite when every sector is finite. -/
+theorem rowFinite_of_preserves (hj : ∀ i, (j ⁻¹' {i}).Finite)
+    (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (g : G) : RowFinite (D g) := fun x ↦
+  (hj (j x)).subset fun y hy ↦ (hD g x y hy).symm
+
+omit [Group G] [DecidableEq X] [DecidableEq ι] in
+/-- Matrices that do not mix sectors are column finite when every sector is finite. -/
+theorem rowFinite_transpose_of_preserves (hj : ∀ i, (j ⁻¹' {i}).Finite)
+    (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (g : G) : RowFinite (D g)ᵀ := fun x ↦
+  (hj (j x)).subset fun y hy ↦ hD g y x hy
 
 omit [DecidableEq ι] in
-theorem sum_leftHom_smul (M : X × X → Matrix X X ℂ) (g : G) (τ : X × X) :
-    ∑ τ', leftHom D g τ τ' • M τ' = ∑ m, D g⁻¹ m τ.1 • M (m, τ.2) := by
-  simp only [leftHom, MonoidHom.coe_mk, OneHom.coe_mk, kroneckerMap_apply, transpose_apply,
-    one_apply, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_smul, zero_smul,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+theorem rowFinite_leftMatrix (h : ∀ g, RowFinite (D g)ᵀ) (g : G) :
+    RowFinite (leftMatrix D g) := fun τ ↦
+  ((h g⁻¹ τ.1).prod (Set.finite_singleton τ.2)).subset fun τ' hτ ↦ by
+    simp only [leftMatrix, kroneckerMap_apply, one_apply, Function.mem_support, mul_ite, mul_one,
+      mul_zero, ne_eq, ite_eq_right_iff, Classical.not_imp] at hτ
+    exact ⟨hτ.2, hτ.1.symm⟩
 
-omit [DecidableEq ι] in
-theorem sum_rightHom_smul (M : X × X → Matrix X X ℂ) (g : G) (τ : X × X) :
-    ∑ τ', rightHom D g τ τ' • M τ' = ∑ n, D g τ.2 n • M (τ.1, n) := by
-  simp only [rightHom, MonoidHom.coe_mk, OneHom.coe_mk, kroneckerMap_apply, one_apply,
-    Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, ite_smul, zero_smul,
-    Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+omit [Group G] [DecidableEq ι] in
+theorem rowFinite_rightMatrix (h : ∀ g, RowFinite (D g)) (g : G) :
+    RowFinite (rightMatrix D g) := fun τ ↦
+  ((Set.finite_singleton τ.1).prod (h g τ.2)).subset fun τ' hτ ↦ by
+    simp only [rightMatrix, kroneckerMap_apply, one_apply, Function.mem_support, ite_mul, one_mul,
+      zero_mul, ne_eq, ite_eq_right_iff, Classical.not_imp] at hτ
+    exact ⟨hτ.1.symm, hτ.2⟩
 
-/-- **`eqsym2` at the source**: `Θ̃^{L†}_g B = B D(g⁻¹)ᵀ`. Source: arXiv:1511.08426, `eqsym2`. -/
-theorem leftHom_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : ι → ℂ) (g : G)
-    (τ : X × X) :
-    ∑ τ', leftHom D g τ τ' • linkTensor j β τ' = linkTensor j β τ * (D g⁻¹)ᵀ := by
-  rw [sum_leftHom_smul]
-  ext a b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply, mul_apply,
-    transpose_apply, mul_ite, mul_zero, ite_mul, zero_mul]
-  rw [Finset.sum_eq_single b (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp),
-    Finset.sum_eq_single τ.1 (fun c _ hc ↦ by simp [hc]) (by simp)]
-  by_cases hz : D g⁻¹ b τ.1 = 0
-  · simp [hz]
-  · simp only [true_and, hD _ _ _ hz]
-    split_ifs <;> ring
+/-- The link tensor has at most one nonzero entry for every state of the link. -/
+theorem finite_linkTensor (β : ι → ℂ) (τ : X × X) :
+    {p : X × X | linkTensor j β τ p.1 p.2 ≠ 0}.Finite :=
+  (Set.finite_singleton (τ.2, τ.1)).subset fun p hp ↦ by
+    simp only [linkTensor, of_apply, Set.mem_ofPred_eq, ne_eq, ite_eq_right_iff,
+      Classical.not_imp] at hp
+    exact Prod.ext hp.1.1 hp.1.2.1
 
-/-- **`eqsym2` at the target**: `Θ^R_g B = D(g)ᵀ B`. Source: arXiv:1511.08426, `eqsym2`. -/
-theorem rightHom_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : ι → ℂ) (g : G)
-    (τ : X × X) :
-    ∑ τ', rightHom D g τ τ' • linkTensor j β τ' = (D g)ᵀ * linkTensor j β τ := by
-  rw [sum_rightHom_smul]
-  ext a b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply, mul_apply,
-    transpose_apply, mul_ite, mul_zero]
-  rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp),
-    Finset.sum_eq_single τ.2 (fun c _ hc ↦ by simp [hc]) (by simp)]
-  by_cases hz : D g τ.2 a = 0
-  · simp [hz]
-  · simp only [true_and, ← hD _ _ _ hz]
+/-- **`eqsym2` at the source**, for a set of labels of any size: `Θ̃^{L†}_g B = B D(g⁻¹)ᵀ`. Source:
+arXiv:1511.08426, `eqsym2`. -/
+theorem leftMatrix_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : ι → ℂ) (g : G)
+    (τ : X × X) (a b : X) :
+    ∑ᶠ τ', leftMatrix D g τ τ' * linkTensor j β τ' a b =
+      finMul (linkTensor j β τ) (D g⁻¹)ᵀ a b := by
+  rw [finsum_eq_single _ (b, a) fun τ' hτ ↦ ?_, finMul, finsum_eq_single _ τ.1 fun c hc ↦ ?_]
+  · simp only [leftMatrix, linkTensor, kroneckerMap_apply, transpose_apply, one_apply, of_apply]
+    by_cases hz : D g⁻¹ b τ.1 = 0
+    · simp [hz]
+    · simp only [true_and, hD _ _ _ hz, eq_comm (a := a)]
+      split_ifs <;> simp_all [mul_comm]
+  · simp [linkTensor, hc]
+  · have : ¬ (a = τ'.2 ∧ b = τ'.1 ∧ j τ'.1 = j τ'.2) := fun h ↦
+      hτ (Prod.ext h.2.1.symm h.1.symm)
+    simp [linkTensor, this]
 
-variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-  (Λ : Lattice V E) {P : V → Type*} [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)]
+omit [Group G] in
+/-- **`eqsym2` at the target**, for a set of labels of any size: `Θ^R_g B = D(g)ᵀ B`. Source:
+arXiv:1511.08426, `eqsym2`. -/
+theorem rightMatrix_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : ι → ℂ) (g : G)
+    (τ : X × X) (a b : X) :
+    ∑ᶠ τ', rightMatrix D g τ τ' * linkTensor j β τ' a b =
+      finMul (D g)ᵀ (linkTensor j β τ) a b := by
+  rw [finsum_eq_single _ (b, a) fun τ' hτ ↦ ?_, finMul, finsum_eq_single _ τ.2 fun c hc ↦ ?_]
+  · simp only [rightMatrix, linkTensor, kroneckerMap_apply, transpose_apply, one_apply, of_apply]
+    by_cases hz : D g τ.2 a = 0
+    · simp [hz]
+    · by_cases hb : τ.1 = b
+      · subst hb
+        simp [← hD _ _ _ hz]
+      · simp [hb, Ne.symm hb]
+  · simp [linkTensor, hc]
+  · have : ¬ (a = τ'.2 ∧ b = τ'.1 ∧ j τ'.1 = j τ'.2) := fun h ↦
+      hτ (Prod.ext h.2.1.symm h.1.symm)
+    simp [linkTensor, this]
+
+end Link
+
+/-! ### Gauge invariance -/
+
+section RowGauge
+
+variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] (Λ : Lattice V E) {P : V → Type*}
+  {j}
+
+/-- **Gauge invariance without truncation**: with the link tensors of `eqBten2`, every vertex
+tensor satisfying the virtual Gauss law `eqsym1` gives a gauge-invariant state. The virtual legs
+and the links carry a set of labels `X` of any size, such as the matrix elements of all
+irreducible representations of a compact group, divided into finite sectors that the matrices
+`D(g)` do not mix; the matter carries row-finite matrices. No condition is placed on the weights
+`β`. Source: arXiv:1511.08426, lines 403–437. -/
+theorem gpeps_rowInvariant (hj : ∀ i, (j ⁻¹' {i}).Finite) {D : G → Matrix X X ℂ}
+    (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (hinv : ∀ g, finMul (D g) (D g⁻¹) = 1)
+    (A : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P v → ℂ)
+    {Q : (v : V) → G → Matrix (P v) (P v) ℂ} (hQ : ∀ v g, RowFinite (Q v g))
+    (hA : ∀ v g η s, ∑ᶠ s', Q v g s s' * A v η s' =
+      ∑ᶠ η', gaugeAction Λ (fun _ : E ↦ X) (fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ (D g)ᵀ) g v η η' *
+        A v η' s)
+    (β : E → ι → ℂ) (k : V → G) :
+    rowGaugeOp Λ Q (fun _ ↦ leftMatrix D) (fun _ ↦ rightMatrix D) k
+        (gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e)) =
+      gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e) := by
+  have hr := rowFinite_of_preserves hj hD
+  have hc := rowFinite_transpose_of_preserves hj hD
+  have hinv' : ∀ g, finMul (D g⁻¹)ᵀ (D g)ᵀ = 1 := fun g ↦ by
+    rw [← Matrix.transpose_one, ← hinv g]
+    ext x y
+    exact finsum_congr fun z ↦ mul_comm _ _
+  exact rowGaugeOp_gpeps Λ _ A (fun e ↦ finite_linkTensor (β e)) hQ
+    (fun _ ↦ rowFinite_leftMatrix hc) (fun _ ↦ rowFinite_rightMatrix hr)
+    (Vt := fun _ g ↦ (D g⁻¹)ᵀ) (Wt := fun _ g ↦ (D g)ᵀ) (Vh := fun _ g ↦ (D g)ᵀ)
+    (Wh := fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ hc g⁻¹) (fun _ g ↦ hc g) (fun _ g ↦ hr g)
+    (fun _ g ↦ hr g⁻¹) (fun _ g ↦ hinv' g) (fun _ g ↦ hinv' g)
+    (fun e g τ a b ↦ leftMatrix_linkTensor hD (β e) g τ a b)
+    (fun e g τ a b ↦ rightMatrix_linkTensor hD (β e) g τ a b) hA k
+
+end RowGauge
+
+variable [Fintype X] {j} {D : G →* Matrix X X ℂ} {V E : Type*} [Fintype V] [Fintype E]
+  [DecidableEq V] [DecidableEq E] (Λ : Lattice V E) {P : V → Type*} [∀ v, Fintype (P v)]
+  [∀ v, DecidableEq (P v)]
 
 variable (D) in
 /-- The action of a gauge transformation on the virtual legs at a vertex: `D(g⁻¹)ᵀ` at the
@@ -138,8 +239,8 @@ abbrev legAction (g : G) (v : V) :=
   gaugeAction Λ (fun _ : E ↦ X) (fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ (D g)ᵀ) g v
 
 /-- **Gauge invariance**: with the link tensors of `eqBten2`, every vertex tensor satisfying the
-virtual Gauss law `eqsym1` gives a gauge-invariant state. Source: arXiv:1511.08426,
-lines 403–437. -/
+virtual Gauss law `eqsym1` gives a gauge-invariant state; for finite sets of labels. Source:
+arXiv:1511.08426, lines 403–437. -/
 theorem gpeps_invariant (hD : ∀ g x y, D g x y ≠ 0 → j x = j y)
     (A : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P v → ℂ)
     (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -148,12 +249,9 @@ theorem gpeps_invariant (hD : ∀ g x y, D g x y ≠ 0 → j x = j y)
     gaugeOp Λ Q (fun _ ↦ leftHom D) (fun _ ↦ rightHom D) k
         (gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e)) =
       gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e) := by
-  have hinv : ∀ g : G, (D g⁻¹)ᵀ * (D g)ᵀ = 1 := fun g ↦ by
-    rw [← Matrix.transpose_mul, ← map_mul, mul_inv_cancel, map_one, Matrix.transpose_one]
-  exact gaugeOp_gpeps Λ _ _ _ _ _ _ (Vt := fun _ g ↦ (D g⁻¹)ᵀ) (Wt := fun _ g ↦ (D g)ᵀ)
-    (Vh := fun _ g ↦ (D g)ᵀ) (Wh := fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ hinv g) (fun _ g ↦ hinv g)
-    (fun e g τ ↦ leftHom_linkTensor hD (β e) g τ) (fun e g τ ↦ rightHom_linkTensor hD (β e) g τ)
-    hA k
+  refine gpeps_rowInvariant Λ (fun _ ↦ Set.toFinite _) hD (fun g ↦ ?_) A (fun _ _ ↦ .of_finite _)
+    (fun v g η s ↦ by simpa only [finsum_eq_sum_of_fintype] using hA v g η s) β k
+  rw [finMul_eq_mul, ← map_mul, mul_inv_cancel, map_one]
 
 /-! ### Vertex tensors of a finite group -/
 

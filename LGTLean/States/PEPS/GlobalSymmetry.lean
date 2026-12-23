@@ -102,14 +102,15 @@ theorem network_one_global_invariant [∀ e, DecidableEq (D e)]
 
 /-! ### Composition of gauge transformations -/
 
-omit [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
+omit [DecidableEq V] [DecidableEq E] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
 /-- **Products of operators on the sites and links compose** factor by factor. -/
 theorem applyProduct_applyProduct (U U' : (v : V) → Matrix (P v) (P v) ℂ)
     (W W' : (e : E) → Matrix (K e) (K e) ℂ) (Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ) :
     applyProduct U W (applyProduct U' W' Ψ) =
       applyProduct (fun v ↦ U v * U' v) (fun e ↦ W e * W' e) Ψ := by
+  classical
   funext σ τ
-  simp only [applyProduct, Matrix.mul_apply]
+  simp only [applyProduct_apply, Matrix.mul_apply]
   simp_rw [Fintype.prod_sum, Finset.mul_sum, Finset.sum_mul]
   conv_rhs => enter [2, a, 2, b]; rw [Finset.sum_comm]
   conv_rhs => enter [2, a]; rw [Finset.sum_comm]
@@ -133,20 +134,24 @@ private theorem prod_one_apply {ι : Type*} [Fintype ι] {X : ι → Type*} [∀
     simp only [h, ↓reduceIte]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
 
+omit [DecidableEq V] [DecidableEq E] [∀ v, Fintype (P v)] [∀ e, Fintype (K e)] in
 /-- The product of identity operators acts as the identity. -/
 theorem applyProduct_one (Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ) :
     applyProduct (fun _ ↦ 1) (fun _ ↦ 1) Ψ = Ψ := by
   funext σ τ
-  simp only [applyProduct, prod_one_apply, ite_mul, one_mul, zero_mul]
+  simp only [applyProduct, prod_one_apply]
+  rw [finsum_eq_single _ σ fun σ' h ↦ by simp [Ne.symm h],
+    finsum_eq_single _ τ fun τ' h ↦ by simp [Ne.symm h]]
   simp
 
+omit [DecidableEq V] [DecidableEq E] in
 /-- **Gauge transformations compose** when on every link the left and right transformations
 commute, as in arXiv:2410.18947, lines 332–333: `gaugeOp k ∘ gaugeOp k' = gaugeOp (k * k')`. -/
 theorem gaugeOp_gaugeOp (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) (hcomm : ∀ e g h, Commute (Lk e g) (Rk e h))
     (k k' : V → G) (Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ) :
     gaugeOp Λ Q Lk Rk k (gaugeOp Λ Q Lk Rk k' Ψ) = gaugeOp Λ Q Lk Rk (k * k') Ψ := by
-  unfold gaugeOp
+  simp only [gaugeOp_eq_applyProduct]
   rw [applyProduct_applyProduct]
   congr 1
   · funext v
@@ -156,23 +161,24 @@ theorem gaugeOp_gaugeOp (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Rk e _), ← (hcomm e _ _).eq]
     simp only [Matrix.mul_assoc]
 
+omit [DecidableEq V] [DecidableEq E] in
 /-- The trivial gauge transformation acts as the identity. -/
 theorem gaugeOp_one (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) (Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ) :
     gaugeOp Λ Q Lk Rk 1 Ψ = Ψ := by
-  unfold gaugeOp
-  simp only [Pi.one_apply, map_one, Matrix.one_mul]
+  simp only [gaugeOp_eq_applyProduct, Pi.one_apply, map_one, Matrix.one_mul]
   exact applyProduct_one Ψ
 
 /-- Gauge transformations as a homomorphism from the gauge group `V → G` to the maps of the
 coefficients, when the left and right transformations on every link commute. -/
-private def gaugeOpHom (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
+private noncomputable def gaugeOpHom (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) (hcomm : ∀ e g h, Commute (Lk e g) (Rk e h)) :
     (V → G) →* Function.End (((v : V) → P v) → ((e : E) → K e) → ℂ) where
   toFun k := gaugeOp Λ Q Lk Rk k
   map_one' := funext fun Ψ ↦ gaugeOp_one Λ Q Lk Rk Ψ
   map_mul' k k' := funext fun Ψ ↦ (gaugeOp_gaugeOp Λ Q Lk Rk hcomm k k' Ψ).symm
 
+omit [DecidableEq E] in
 /-- Gauge transformations at different vertices commute, as maps of the coefficients. -/
 theorem commute_gaugeOp_mulSingle (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) (hcomm : ∀ e g h, Commute (Lk e g) (Rk e h))
@@ -181,6 +187,7 @@ theorem commute_gaugeOp_mulSingle (Q : (v : V) → G →* Matrix (P v) (P v) ℂ
       (gaugeOp Λ Q Lk Rk (Pi.mulSingle v (k v))) (gaugeOp Λ Q Lk Rk (Pi.mulSingle w (k w))) :=
   (Pi.mulSingle_apply_commute k v w).map (gaugeOpHom Λ Q Lk Rk hcomm)
 
+omit [DecidableEq E] in
 /-- **Every gauge transformation is the product of its transformations at the single vertices**,
 `gaugeOp k = ∏_v gaugeOp (k_v at v)`, composed in any order, when on every link the left and
 right transformations commute (arXiv:2410.18947, lines 332–333). -/
@@ -196,6 +203,7 @@ theorem gaugeOp_eq_noncommProd (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
   rw [Finset.noncommProd_mulSingle] at h
   exact h
 
+omit [DecidableEq E] in
 /-- **The global transformation is the product of the transformations at the single vertices**:
 `gaugeOp (fun _ ↦ g) = ∏_v gaugeOp (g at v)`, when on every link the left and right
 transformations commute. With `Q_v` the matter transformation, this relates the global symmetry
@@ -210,6 +218,7 @@ theorem gaugeOp_const_eq_noncommProd (Q : (v : V) → G →* Matrix (P v) (P v) 
       fun v _ w _ _ ↦ commute_gaugeOp_mulSingle Λ Q Lk Rk hcomm (fun _ ↦ g) v w :=
   gaugeOp_eq_noncommProd Λ Q Lk Rk hcomm (fun _ ↦ g)
 
+omit [DecidableEq E] in
 /-- **Invariance at every vertex gives invariance under every gauge transformation**, when on
 every link the left and right transformations commute. -/
 theorem gaugeOp_eq_self_of_forall_mulSingle (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
