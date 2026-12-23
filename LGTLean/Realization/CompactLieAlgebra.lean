@@ -1,0 +1,245 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Realization.UnitaryLinkHaar
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.UrysohnsLemma
+
+/-!
+# The Lie algebra of a compact matrix group
+
+The Lie algebra of the values of a representation `D` is defined algebraically, by derivations of
+the representative functions (`LGT.RepFunctions.lieAlgebra`). For a continuous unitary
+representation of a compact group it has the properties that the lattice gauge theories need, with
+no further hypothesis on the group:
+
+* it is closed under the adjoint (`LGT.RepFunctions.conjTranspose_mem_lieAlgebra`), so it has
+  Hermitian generators with `tr(T_a T_b) = δ_{ab}/2` (`LGT.RepFunctions.exists_isColourBasis`);
+* **every Hermitian element `T` generates a one-parameter group**: `exp(itT)` is a value of `D` for
+  every real `t` (`LGT.RepFunctions.exists_isOneParameter`).
+
+The second statement is a part of Tannaka's theorem. Let `F` be a polynomial in the entries of a
+unitary matrix and their conjugates. The integral `∫ F(e^{-itT} D(g)) dg` does not depend on `t`,
+because its derivative is the integral of an electric field. If `e^{itT}` were not in the compact
+group `D(G)`, the cosets `D(G)` and `e^{-itT} D(G)` would be disjoint, and by the theorem of
+Stone and Weierstrass some `F` would be close to `0` on the first and close to `1` on the second.
+
+## Main results
+
+* `LGT.RepFunctions.exists_isColourBasis`
+* `LGT.RepFunctions.exists_isOneParameter`
+-/
+
+open Matrix ManyBody MeasureTheory NormedSpace
+
+noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+namespace LGT
+
+namespace RepFunctions
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
+
+/-! ### Hermitian generators -/
+
+section Conj
+
+variable (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+
+theorem conj_sum {ι : Type*} (s : Finset ι) (f : ι → Space D) :
+    conj hU (∑ i ∈ s, f i) = ∑ i ∈ s, conj hU (f i) :=
+  map_sum (⟨⟨conj hU, ext fun g ↦ by simp⟩, conj_add hU⟩ : Space D →+ Space D) f s
+
+theorem conj_neg (f : Space D) : conj hU (-f) = -conj hU f :=
+  ext fun g ↦ by simp
+
+include hU in
+/-- **The Lie algebra of a unitary representation is closed under the adjoint**: the derivation of
+`Xᴴ` is `f ↦ -conj (δ (conj f))`. -/
+theorem conjTranspose_mem_lieAlgebra {X : Matrix n n ℂ} (hX : X ∈ lieAlgebra D) :
+    Xᴴ ∈ lieAlgebra D := by
+  obtain ⟨δ, hδ⟩ := hX
+  refine ⟨Derivation.mk'
+    { toFun := fun f ↦ -conj hU (δ (conj hU f))
+      map_add' := fun f f' ↦ by rw [conj_add, map_add, conj_add, neg_add]
+      map_smul' := fun r f ↦ by
+        rw [conj_smul, Derivation.map_smul, conj_smul, star_star, RingHom.id_apply, smul_neg] }
+    fun f f' ↦ ?_, fun a b ↦ ?_, fun a b ↦ ?_⟩
+  · have hc : ∀ f, conj hU (conj hU f) = f := fun f ↦ ext fun g ↦ by simp
+    change -conj hU (δ (conj hU (f * f'))) =
+      f • -conj hU (δ (conj hU f')) + f' • -conj hU (δ (conj hU f))
+    rw [conj_mul, Derivation.leibniz, conj_add, smul_eq_mul, smul_eq_mul, conj_mul, conj_mul, hc,
+      hc, neg_add, smul_eq_mul, smul_eq_mul, mul_neg, mul_neg]
+  · change -conj hU (δ (conj hU (coeff D a b))) = _
+    rw [conj_coeff, hδ.coeffInv, conj_sum]
+    simp only [conj_smul, conj_coeffInv, conjTranspose_apply]
+  · change -conj hU (δ (conj hU (coeffInv D a b))) = _
+    rw [conj_coeffInv, hδ.coeff, conj_neg, neg_neg, conj_sum]
+    simp only [conj_smul, conj_coeff, conjTranspose_apply]
+
+include hU in
+/-- **A group of unitary matrices has normalized Hermitian generators**, `tr(T_a T_b) = δ_{ab}/2`,
+spanning its Lie algebra. -/
+theorem exists_isColourBasis : ∃ (m : ℕ) (T : Fin m → lieAlgebra D),
+    (∀ a, (T a).1.IsHermitian) ∧ IsColourBasis T :=
+  exists_isColourBasis_of_conjTranspose_mem fun _ ↦ conjTranspose_mem_lieAlgebra hU
+
+/-- Complex conjugation maps differentiable curves of finite rank to such curves. -/
+theorem _root_.ManyBody.HasCurveDeriv.repFunctions_conj {u u' : ℝ → Space D}
+    (h : HasCurveDeriv u u') :
+    HasCurveDeriv (fun t ↦ conj hU (u t)) fun t ↦ conj hU (u' t) := by
+  obtain ⟨κ, _, c, c', m, hc, hu, hu'⟩ := h
+  refine ⟨κ, inferInstance, fun k t ↦ star (c k t), fun k t ↦ star (c' k t),
+    fun k ↦ conj hU (m k), fun k t ↦ (hc k t).star, fun t ↦ ?_, fun t ↦ ?_⟩
+  · simp only [hu, conj_sum, conj_smul]
+  · simp only [hu', conj_sum, conj_smul]
+
+end Conj
+
+/-! ### One-parameter groups -/
+
+/-- `exp(isT)` is unitary for a Hermitian `T`. -/
+theorem exp_mem_unitaryGroup {T : Matrix n n ℂ} (hT : T.IsHermitian) (t : ℝ) :
+    exp ((t * Complex.I : ℂ) • T) ∈ unitaryGroup n ℂ := by
+  obtain ⟨γ, hγ⟩ := exists_isOneParameter_unitary hT
+  rw [← hγ.apply t]
+  exact (γ t).2
+
+/-- The continuous functions on the unitary group whose translates by `exp(-itT)`, restricted to
+the group `G`, are a curve of representative functions generated by the electric field. They
+contain the polynomials in the matrix entries and their conjugates. -/
+private def flowFunctions (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (T : lieAlgebra D)
+    (hT : T.1.IsHermitian) : StarSubalgebra ℂ C(unitaryGroup n ℂ, ℂ) where
+  carrier := {F | ∃ φ : ℝ → Space D, (∀ t g, (φ t).1 g =
+      F (⟨_, exp_mem_unitaryGroup hT (-t)⟩ * ⟨D g, hU g⟩)) ∧
+    HasCurveDeriv φ fun t ↦ Complex.I • leftGen D T (φ t)}
+  mul_mem' := by
+    rintro F F' ⟨φ, h, hd⟩ ⟨φ', h', hd'⟩
+    refine ⟨fun t ↦ φ t * φ' t, fun t g ↦ by rw [mul_apply, h, h']; rfl, ?_⟩
+    have h1 : ∀ t, Complex.I • leftGen D T (φ t * φ' t) =
+        Complex.I • leftGen D T (φ t) * φ' t + φ t * (Complex.I • leftGen D T (φ' t)) := fun t ↦ by
+      rw [leftGen_mul, smul_add, add_comm, smul_mul_assoc, mul_smul_comm, mul_comm (φ' t)]
+    simp only [h1]
+    exact hd.map₂ hd' (LinearMap.mul ℂ (Space D))
+  add_mem' := by
+    rintro F F' ⟨φ, h, hd⟩ ⟨φ', h', hd'⟩
+    refine ⟨fun t ↦ φ t + φ' t, fun t g ↦ by rw [add_apply, h, h']; rfl, ?_⟩
+    simpa only [map_add, smul_add] using hd.add hd'
+  algebraMap_mem' r := ⟨fun _ ↦ algebraMap ℂ _ r, fun t g ↦ rfl, by
+    simpa using HasCurveDeriv.const (algebraMap ℂ (Space D) r)⟩
+  star_mem' := by
+    rintro F ⟨φ, h, hd⟩
+    refine ⟨fun t ↦ conj hU (φ t), fun t g ↦ by rw [conj_apply, h]; rfl, ?_⟩
+    convert hd.repFunctions_conj hU using 1
+    funext t
+    rw [leftGen_conj hU hT, conj_smul]
+    simp
+
+variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
+
+/-- **The Hermitian elements of the Lie algebra of a compact group generate one-parameter groups**:
+if `T` is Hermitian and belongs to the Lie algebra of the values of a continuous unitary
+representation `D`, then `exp(itT)` is a value of `D` for every real `t`. -/
+theorem exists_isOneParameter (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    {T : Matrix n n ℂ} (hTD : T ∈ lieAlgebra D) (hT : T.IsHermitian) :
+    ∃ γ, IsOneParameter D T γ := by
+  let _ : MeasurableSpace G := borel _
+  have : BorelSpace G := ⟨rfl⟩
+  let μ : Measure G := Measure.haarMeasure ⊤
+  have : IsProbabilityMeasure μ := ⟨Measure.haarMeasure_self⟩
+  suffices h : ∀ t : ℝ, ∃ g, D g = exp ((t * Complex.I : ℂ) • T) by
+    choose γ hγ using h
+    refine ⟨fun t ↦ if t = 0 then 1 else γ t, by simp, fun t ↦ ?_⟩
+    by_cases ht : t = 0
+    · simp [ht]
+    · simp [ht, hγ]
+  intro t
+  by_contra! hne
+  let e : ℝ → unitaryGroup n ℂ := fun t ↦ ⟨_, exp_mem_unitaryGroup hT (-t)⟩
+  let d : G → unitaryGroup n ℂ := fun g ↦ ⟨D g, hU g⟩
+  have hd : Continuous d := hD.subtype_mk _
+  have he : ∀ s : ℝ, exp ((s * Complex.I : ℂ) • T) * (e s).1 = 1 := fun s ↦ by
+    change exp ((s * Complex.I : ℂ) • T) * exp (((-s : ℝ) * Complex.I : ℂ) • T) = 1
+    rw [← Matrix.exp_add_of_commute _ _ (((Commute.refl T).smul_right _).smul_left _), ← add_smul]
+    simp
+  have he0 : e 0 = 1 := Subtype.ext (by simp [e])
+  -- a function that separates the two cosets
+  obtain ⟨f, hf0, hf1, -⟩ := exists_continuous_zero_one_of_isClosed
+    (isCompact_range hd).isClosed (isCompact_range (continuous_const.mul hd : Continuous fun g ↦
+      e t * d g)).isClosed (Set.disjoint_left.2 (by
+        rintro _ ⟨g, rfl⟩ ⟨h, hh⟩
+        refine hne (h * g⁻¹) ?_
+        have h1 : (e t).1 * D h = D g := congrArg Subtype.val hh
+        rw [map_mul, ← Matrix.one_mul (D h), ← he t, Matrix.mul_assoc _ (e t).1, h1,
+          Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]))
+  have hA := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints
+    (flowFunctions hU ⟨T, hTD⟩ hT) (by
+      intro x y hxy
+      obtain ⟨a, b, hab⟩ : ∃ a b, x.1 a b ≠ y.1 a b := by
+        by_contra! h
+        exact hxy (Subtype.ext (Matrix.ext h))
+      refine ⟨_, ⟨⟨fun x ↦ x.1 a b, continuous_subtype_val.matrix_elem a b⟩, ?_, rfl⟩, hab⟩
+      refine ⟨fun t ↦ ∑ c, exp (((-t : ℝ) * Complex.I : ℂ) • T) a c • coeff D c b, fun t g ↦ ?_, ?_⟩
+      · rw [sum_smul_apply]
+        rfl
+      · have key := HasCurveDeriv.sum Finset.univ fun c _ ↦
+          HasCurveDeriv.smul_const (hasDerivAt_exp_apply (-T) a c) (coeff D c b)
+        have h1 : ∀ t : ℝ, ((-t : ℝ) * Complex.I : ℂ) • T = (t * Complex.I : ℂ) • -T := fun t ↦ by
+          push_cast
+          module
+        simp only [h1]
+        convert key using 1
+        funext t
+        simp only [map_sum, map_smul, leftGen_coeff, Finset.smul_sum, smul_neg, smul_smul,
+          Matrix.mul_apply, Finset.sum_smul, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul,
+          mul_neg, neg_smul, Finset.sum_neg_distrib]
+        rw [Finset.sum_comm]
+        refine congrArg _ (Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun c' _ ↦ ?_)
+        congr 1
+        ring)
+  have hfA : (⟨fun x ↦ (f x : ℂ), Complex.continuous_ofReal.comp f.continuous⟩ :
+      C(unitaryGroup n ℂ, ℂ)) ∈ (flowFunctions hU ⟨T, hTD⟩ hT).topologicalClosure :=
+    hA ▸ StarSubalgebra.mem_top
+  obtain ⟨F, ⟨φ, hφ, hφd⟩, hF⟩ := Metric.mem_closure_iff.1 hfA (1 / 4) (by norm_num)
+  have hF' : ∀ x, ‖F x - f x‖ ≤ 1 / 4 := fun x ↦ by
+    rw [← dist_eq_norm, dist_comm]
+    exact (ContinuousMap.dist_apply_le_dist x).trans hF.le
+  -- the integral does not depend on the time
+  have hint : integral μ hD (φ t) = integral μ hD (φ 0) := by
+    have h1 := hφd.map (integral μ hD)
+    simp only [map_smul, integral_leftGen μ hD, smul_zero] at h1
+    exact h1.eq_of_deriv_eq_zero t 0
+  have h0 : ‖integral μ hD (φ 0)‖ ≤ 1 / 4 := by
+    refine (norm_integral_le_of_norm_le_const (C := 1 / 4) (.of_forall fun g ↦ ?_)).trans
+      (by simp)
+    have h2 := hF' (d g)
+    rw [hf0 ⟨g, rfl⟩, Pi.zero_apply, Complex.ofReal_zero, sub_zero] at h2
+    rw [hφ]
+    change ‖F (e 0 * d g)‖ ≤ _
+    rwa [he0, one_mul]
+  have h1 : ‖integral μ hD (φ t) - 1‖ ≤ 1 / 4 := by
+    have h2 : integral μ hD (φ t) - 1 = ∫ g, ((φ t).1 g - 1) ∂μ := by
+      rw [integral_sub (integrable μ hD _) (integrable_const _)]
+      simp [integral_apply]
+    rw [h2]
+    refine (norm_integral_le_of_norm_le_const (C := 1 / 4) (.of_forall fun g ↦ ?_)).trans
+      (by simp)
+    have h3 := hF' (e t * d g)
+    rw [show f (e t * d g) = 1 from hf1 ⟨g, rfl⟩, Complex.ofReal_one] at h3
+    rw [hφ]
+    exact h3
+  rw [hint] at h1
+  have h2 := norm_sub_le (integral μ hD (φ 0)) (integral μ hD (φ 0) - 1)
+  rw [sub_sub_cancel, norm_one] at h2
+  linarith
+
+end RepFunctions
+
+end LGT
+
+end

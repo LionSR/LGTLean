@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.RepresentativeFunctionsSpectrum
+import LGTLean.Realization.LinkGap
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.UnitaryLinkHaar
 
@@ -113,20 +113,23 @@ theorem isUnits_tracelessUnit :
     rw [leftGen_lie, h]
     simp only [← leftGenₗ_apply]
     rw [map_sub, apply_ite (leftGenₗ _), apply_ite (leftGenₗ _), map_zero]
-  trace := by
-    have h : ∑ i : n, tracelessUnit i i = 0 := by
-      refine Subtype.ext ((map_sum (lieAlgebra (specialUnitaryHom n)).toSubmodule.subtype
-        _ _).trans ?_)
-      change ∑ i : n, (Matrix.single i i (1 : ℂ) -
-        (if i = i then (Fintype.card n : ℂ)⁻¹ else 0) • 1) = 0
-      rcases isEmpty_or_nonempty n with hn | hn
-      · simp
-      · simp only [↓reduceIte, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-          ← Matrix.diagonal_one (n := n), ← Matrix.sum_single_eq_diagonal]
-        rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, mul_inv_cancel₀
-          (Nat.cast_ne_zero.2 Fintype.card_ne_zero), one_smul, sub_self]
-    simp only [← leftGenₗ_apply]
-    rw [← map_sum, h, map_zero]
+
+/-- The left electric fields of the diagonal traceless matrix units add up to zero. -/
+theorem sum_leftGen_tracelessUnit :
+    ∑ i : n, leftGen (specialUnitaryHom n) (tracelessUnit i i) = 0 := by
+  have h : ∑ i : n, tracelessUnit i i = 0 := by
+    refine Subtype.ext ((map_sum (lieAlgebra (specialUnitaryHom n)).toSubmodule.subtype
+      _ _).trans ?_)
+    change ∑ i : n, (Matrix.single i i (1 : ℂ) -
+      (if i = i then (Fintype.card n : ℂ)⁻¹ else 0) • 1) = 0
+    rcases isEmpty_or_nonempty n with hn | hn
+    · simp
+    · simp only [↓reduceIte, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+        ← Matrix.diagonal_one (n := n), ← Matrix.sum_single_eq_diagonal]
+      rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, mul_inv_cancel₀
+        (Nat.cast_ne_zero.2 Fintype.card_ne_zero), one_smul, sub_self]
+  simp only [← leftGenₗ_apply]
+  rw [← map_sum, h, map_zero]
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)}
 
@@ -135,53 +138,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (spec
 theorem casimir_eq_units (hT : IsColourBasis T) (f : Space (specialUnitaryHom n)) :
     casimir T f = (1 / 2 : ℂ) • ∑ i, ∑ j, leftGen _ (tracelessUnit i j)
       (leftGen _ (tracelessUnit j i) f) := by
-  have hexp : ∀ i j : n, tracelessUnit i j = ∑ a, (2 * (T a).1 j i) • T a := fun i j ↦ by
-    refine (hT.eq_sum _).trans (Finset.sum_congr rfl fun a _ ↦ ?_)
-    have h0 : (T a).1.trace = 0 := (mem_lieAlgebra_specialUnitary _).1 (T a).2
-    congr 2
-    rw [tracelessUnit, sub_mul, trace_sub, smul_mul_assoc, trace_smul, one_mul, h0, smul_zero,
-      sub_zero, Matrix.trace_single_mul]
-    exact one_mul _
-  have hE : ∀ (i j : n) f, leftGen (specialUnitaryHom n) (tracelessUnit i j) f =
-      ∑ a, (2 * (T a).1 j i) • leftGen _ (T a) f := fun i j f ↦ by
-    rw [hexp, ← leftGenₗ_apply, map_sum, LinearMap.sum_apply]
-    simp
-  have hterm : ∀ i j : n, leftGen _ (tracelessUnit i j) (leftGen _ (tracelessUnit j i) f) =
-      ∑ a, ∑ b, (4 * ((T a).1 j i * (T b).1 i j)) • leftGen _ (T a) (leftGen _ (T b) f) :=
-    fun i j ↦ by
-      rw [hE]
-      refine Finset.sum_congr rfl fun a _ ↦ ?_
-      rw [hE, map_sum, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun b _ ↦ ?_
-      rw [map_smul, smul_smul]
-      congr 1
-      ring
-  have hswap : ∑ i, ∑ j, leftGen _ (tracelessUnit i j) (leftGen _ (tracelessUnit j i) f) =
-      ∑ a, ∑ b, (4 * ((T a).1 * (T b).1).trace) • leftGen _ (T a) (leftGen _ (T b) f) := by
-    simp only [hterm, Matrix.trace, Matrix.diag, Matrix.mul_apply, Finset.mul_sum, Finset.sum_smul]
-    rw [Finset.sum_comm]
-    simp only [Finset.sum_comm (s := (Finset.univ : Finset n)) (t := (Finset.univ : Finset ι))]
-  rw [hswap, casimir_apply]
-  simp [hT.trace_mul, Finset.smul_sum, smul_smul]
-  norm_num
+  refine hT.casimir_eq_units (fun i j a ↦ ?_) f
+  have h0 : (T a).1.trace = 0 := (mem_lieAlgebra_specialUnitary _).1 (T a).2
+  rw [tracelessUnit, sub_mul, trace_sub, smul_mul_assoc, trace_smul, one_mul, h0, smul_zero,
+    sub_zero, Matrix.trace_single_mul]
+  exact one_mul _
 
 /-- **The gap of the electric energy of an `SU(N)` link**: an eigenvalue of `E²` is real, and zero
 or at least `C_F = (N² - 1)/(2N)`. The value `C_F` is attained by the matrix entries `U_{ab}`. -/
 theorem casimir_eigenvalue_specialUnitary (hT : IsColourBasis T)
     {f : Space (specialUnitaryHom n)} (hf : f ≠ 0) {c : ℂ} (hc : casimir T f = c • f) :
     c = 0 ∨ ∃ t : ℝ, c = t ∧ fundamentalCasimir n ≤ t := by
-  obtain ⟨W, hW, hfW, hWi⟩ := exists_finiteDimensional_leftGen f
-  let p := W ⊓ Module.End.eigenspace (casimir T) c
-  have hp : FiniteDimensional ℂ p := Submodule.finiteDimensional_of_le inf_le_left
-  refine isUnits_tracelessUnit.eigenvalue_eq_zero_or_le (p := p) ?_ ?_ ?_
-  · exact (Submodule.ne_bot_iff _).2 ⟨f, ⟨hfW, Module.End.mem_eigenspace_iff.2 hc⟩, hf⟩
-  · rintro i j g ⟨hgW, hg⟩
-    refine ⟨hWi _ _ hgW, Module.End.mem_eigenspace_iff.2 ?_⟩
-    rw [← Module.End.mul_apply, (commute_casimir_leftGen hT _).eq, Module.End.mul_apply,
-      Module.End.mem_eigenspace_iff.1 hg, map_smul]
-  · rintro g ⟨-, hg⟩
-    rw [← casimir_eq_units hT]
-    exact Module.End.mem_eigenspace_iff.1 hg
+  obtain ⟨p, hp, hp0, hinv, hpc⟩ := exists_invariant_of_casimir_eq hT hf hc
+  refine isUnits_tracelessUnit.eigenvalue_eq_zero_or_le sum_leftGen_tracelessUnit hp0
+    (fun i j ↦ hinv _) fun g hg ↦ ?_
+  rw [← casimir_eq_units hT]
+  exact hpc g hg
 
 /-- **The least nonzero eigenvalue of the electric energy of an `SU(N)` link**, `N ≥ 2`, is
 `C_F = (N² - 1)/(2N)`. Source: arXiv:1503.02312v2, lines 1106–1127. -/
@@ -199,6 +171,44 @@ theorem isLeast_casimir_eigenvalue_specialUnitary [Nontrivial n] (hT : IsColourB
     rcases casimir_eigenvalue_specialUnitary hT hf h with h | ⟨t', h, ht'⟩
     · exact absurd (by exact_mod_cast h) ht
     · rwa [Complex.ofReal_inj.1 h]
+
+/-- **The gap of the electric energy of an `SU(N)` link**, `N ≥ 2`, is `C_F = (N² - 1)/(2N)`. -/
+theorem hasLinkGap_specialUnitary [Nontrivial n] (hT : IsColourBasis T) :
+    HasLinkGap T (fundamentalCasimir n) :=
+  .of_eigenvalue fundamentalCasimir_pos (fun f hf ↦ by
+    obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
+    rw [casimir_eq_casimir hT' hT] at hf
+    exact (casimir_eq_zero_iff_specialUnitary hT' hTh f).1 hf) fun f hf t h ↦ by
+      rcases casimir_eigenvalue_specialUnitary hT hf h with h0 | ⟨t', ht', h'⟩
+      · exact Or.inl (by exact_mod_cast h0)
+      · exact Or.inr (by rwa [Complex.ofReal_inj.1 ht'])
+
+/-- The Casimir number `Σ_a T_a T_a` of the defining representation of `SU(N)` is `C_F`. -/
+theorem IsColourBasis.sum_mul_self_eq_fundamentalCasimir [Nonempty n] (hT : IsColourBasis T) :
+    ∑ a, (T a).1 * (T a).1 = ((fundamentalCasimir n : ℝ) : ℂ) • (1 : Matrix n n ℂ) := by
+  rw [hT.sum_mul_self_specialUnitary]
+  simp [fundamentalCasimir]
+
+/-- For every `N` the `SU(N)` link has a gap that is at least `C_F`; for `N ≤ 1`, where `C_F` is
+zero, only the constants are functions on the group. -/
+theorem exists_hasLinkGap_specialUnitary (hT : IsColourBasis T) :
+    ∃ c, fundamentalCasimir n ≤ c ∧ HasLinkGap T c := by
+  rcases subsingleton_or_nontrivial n with hn | hn
+  · have hN : (Fintype.card n : ℝ) ≤ 1 := by
+      exact_mod_cast Fintype.card_le_one_iff_subsingleton.2 hn
+    refine ⟨1, ?_, zero_lt_one, fun f _ _ ↦ Or.inl ⟨f.1 1, ext fun g ↦ ?_⟩⟩
+    · have h1 : (Fintype.card n : ℝ) ^ 2 ≤ 1 := pow_le_one₀ (Nat.cast_nonneg _) hN
+      exact (div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)).trans zero_le_one
+    · have hg : g = 1 := Subtype.ext (by
+        ext i j
+        have h1 := (mem_specialUnitaryGroup_iff.1 g.2).2
+        have : Unique n := ⟨⟨i⟩, fun _ ↦ Subsingleton.elim _ _⟩
+        rw [det_unique] at h1
+        rw [Subsingleton.elim i default, Subsingleton.elim j default, h1]
+        simp)
+      rw [hg]
+      rfl
+  · exact ⟨_, le_rfl, hasLinkGap_specialUnitary hT⟩
 
 /-! ### The eigenbasis and the Poincaré inequality -/
 
@@ -234,8 +244,7 @@ theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T) :
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   rw [← casimir_eq_casimir hT hT']
   obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)
+    specialUnitaryHom_mem_unitaryGroup hTh
   exact ⟨κ, b, ev, hb, hev, eigenvalue_eigenbasis_specialUnitary hT' hev⟩
 
 /-- **The Poincaré inequality on `SU(N)` with the sharp constant**: for the normalized Haar measure
@@ -248,44 +257,7 @@ theorem fundamentalCasimir_mul_le [IsProbabilityMeasure μ] (hT : IsColourBasis 
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   rw [← casimir_eq_casimir hT hT']
   obtain ⟨κ, b, ev, hb, hev, hev0, hgap⟩ := exists_eigenbasis_specialUnitary μ hT'
-  set I := haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup with hI
-  have hsym : ∀ f f', I (casimir T' f) f' = I f (casimir T' f') := haarInner_casimir_comm μ _ _ hTh
-    fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)
-  set c := ∫ h, f.1 h ∂μ with hc
-  set g : Space (specialUnitaryHom n) := f - algebraMap ℂ _ c with hg
-  have hCg : casimir T' g = casimir T' f := by rw [hg, map_sub, casimir_algebraMap, sub_zero]
-  have h1 : I f (casimir T' f) = I g (casimir T' g) := by
-    have hf : f = g + algebraMap ℂ _ c := by rw [hg, sub_add_cancel]
-    have h0 : I (algebraMap ℂ _ c) (casimir T' g) = 0 := by
-      rw [← hsym, casimir_algebraMap, hb, map_zero, LinearMap.zero_apply]
-    rw [← hCg]
-    conv_lhs => rw [hf]
-    rw [hb, map_add, LinearMap.add_apply, ← hb, ← hb, h0, add_zero]
-  have h2 : ((∫ x, ‖f.1 x - c‖ ^ 2 ∂μ : ℝ) : ℂ) = I g g := by
-    rw [hI, haarInner_self]
-    rfl
-  -- the coefficients of `g` on the constants vanish
-  have h3 : ∀ k, ev k = 0 → b.repr g k = 0 := fun k hk ↦ by
-    classical
-    obtain ⟨r, hr⟩ := (hev0 k).1 hk
-    have h4 : b.repr g k = I (b k) g := by
-      rw [hb, basisInner_apply, b.repr_self, Finsupp.sum_single_index (by simp)]
-      simp
-    have h5 : ∫ x, g.1 x ∂μ = 0 := by
-      have h6 := integral_sub (integrable μ continuous_specialUnitaryHom f)
-        (integrable_const (μ := μ) c)
-      rw [integral_const, probReal_univ, one_smul, ← hc, sub_self] at h6
-      exact h6
-    rw [h4, hr, hI, haarInner_eq]
-    refine (integral_const_mul (star r) g.1).trans ?_
-    rw [h5, mul_zero]
-  have h4 : (∫ x, ‖f.1 x - c‖ ^ 2 ∂μ : ℝ) = ∑ k ∈ (b.repr g).support, ‖b.repr g k‖ ^ 2 := by
-    rw [hb, basisInner_self_eq_sum] at h2
-    exact_mod_cast h2
-  rw [h1, h4, hb, basisInner_apply_of_eigenbasis b hev, Complex.ofReal_re, Finset.mul_sum]
-  refine Finset.sum_le_sum fun k hk ↦ mul_le_mul_of_nonneg_right ?_ (by positivity)
-  exact (hgap k).resolve_left fun h ↦ Finsupp.mem_support_iff.1 hk (h3 k h)
+  exact mul_integral_le_of_eigenbasis μ _ _ hTh hb hev (fun k ↦ (hev0 k).1) hgap f
 
 end RepFunctions
 

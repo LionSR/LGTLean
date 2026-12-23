@@ -84,8 +84,7 @@ theorem haarInner_casimir_specialUnitary [MeasurableSpace (specialUnitaryGroup n
     haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f (casimir T f) =
       ∑ a, haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
         (leftGen _ (T a) f) (leftGen _ (T a) f) :=
-  haarInner_casimir μ _ _ hT (fun a ↦ exists_isOneParameter_specialUnitary (hT a)
-    ((mem_lieAlgebra_specialUnitary _).1 (T a).2)) f
+  haarInner_casimir μ _ _ hT f
 
 /-- **The unique electric ground state of an `SU(N)` link**: `E² f = 0` if and only if `f` is
 constant. -/
@@ -95,9 +94,7 @@ theorem casimir_eq_zero_iff_specialUnitary [DecidableEq ι] (hTb : IsColourBasis
   let _ : MeasurableSpace (specialUnitaryGroup n ℂ) := borel _
   have : BorelSpace (specialUnitaryGroup n ℂ) := ⟨rfl⟩
   exact casimir_eq_zero_iff (Measure.haarMeasure ⊤) continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup isExponential_specialUnitary hTb hT
-    (fun a ↦ exists_isOneParameter_specialUnitary (hT a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T a).2)) f
+    specialUnitaryHom_mem_unitaryGroup isExponential_specialUnitary hTb hT f
 
 end SpecialUnitary
 
@@ -111,7 +108,7 @@ theorem haarInner_casimir_unitary (μ : Measure (unitaryGroup n ℂ)) [IsFiniteM
     haarInner μ continuous_unitaryHom unitaryHom_mem_unitaryGroup f (casimir T f) =
       ∑ a, haarInner μ continuous_unitaryHom unitaryHom_mem_unitaryGroup
         (leftGen _ (T a) f) (leftGen _ (T a) f) :=
-  haarInner_casimir μ _ _ hT (fun a ↦ exists_isOneParameter_unitary (hT a)) f
+  haarInner_casimir μ _ _ hT f
 
 /-- **The unique electric ground state of a `U(N)` link**: `E² f = 0` if and only if `f` is
 constant. -/
@@ -119,7 +116,7 @@ theorem casimir_eq_zero_iff_unitary [DecidableEq ι] (hTb : IsColourBasis T)
     (hT : ∀ a, (T a).1.IsHermitian) (f : Space (unitaryHom n)) :
     casimir T f = 0 ↔ ∃ c, f = algebraMap ℂ _ c :=
   casimir_eq_zero_iff (unitaryHaar n) continuous_unitaryHom unitaryHom_mem_unitaryGroup
-    isExponential_unitary hTb hT (fun a ↦ exists_isOneParameter_unitary (hT a)) f
+    isExponential_unitary hTb hT f
 
 end Unitary
 

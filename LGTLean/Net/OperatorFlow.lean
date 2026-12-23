@@ -125,13 +125,14 @@ theorem map₂ {v v' : ℝ → N} (h : HasCurveDeriv u u') (h' : HasCurveDeriv v
     ← Finset.sum_add_distrib]
   exact sum _ fun k _ ↦ smul (hc k) (h'.map (B (m k)))
 
-/-- A scalar curve of finite rank is differentiable. -/
-theorem hasDerivAt {f f' : ℝ → ℂ} (h : HasCurveDeriv f f') (t : ℝ) :
+/-- A curve of finite rank in a normed space is differentiable. -/
+theorem hasDerivAt {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {f f' : ℝ → F}
+    (h : HasCurveDeriv f f') (t : ℝ) :
     HasDerivAt f (f' t) t := by
   obtain ⟨κ, _, c, c', m, hc, hu, hu'⟩ := h
-  have : f = fun t ↦ ∑ k, c k t * m k := funext fun t ↦ by simpa using hu t
+  have : f = fun t ↦ ∑ k, c k t • m k := funext hu
   rw [this, hu']
-  exact HasDerivAt.fun_sum fun k _ ↦ by simpa using (hc k t).mul_const (m k)
+  exact HasDerivAt.fun_sum fun k _ ↦ (hc k t).smul_const (m k)
 
 /-- **The derivative of a curve is unique.** -/
 theorem unique (h : HasCurveDeriv u u') (h' : HasCurveDeriv u v') : u' = v' := by

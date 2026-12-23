@@ -360,6 +360,36 @@ theorem casimir_mul_linkUrev_mul_vacuumProj {C : 𝕜} (hC : ∑ e, (T e).1 * (T
     casimir_coeffInv_of_eq_smul hC]
   rw [smul_comm]
 
+/-- **The electric energy in terms of matrix units**: if elements `u_{ij}` of the Lie algebra have
+the traces `tr(u_{ij} T_a) = (T_a)_{ji}` of the matrix units with the generators, then
+`Σ_a E_a² = ½ Σ_{ij} E_{u_{ij}} E_{u_{ji}}`. For `U(N)` they are the matrix units, for `SU(N)` the
+matrix units without their trace. -/
+theorem IsColourBasis.casimir_eq_units (hT : IsColourBasis T) {u : n → n → lieAlgebra D}
+    (hu : ∀ i j a, ((u i j).1 * (T a).1).trace = (T a).1 j i) (f : Space D) :
+    casimir T f = (1 / 2 : 𝕜) • ∑ i, ∑ j, leftGen _ (u i j) (leftGen _ (u j i) f) := by
+  have hE : ∀ (i j : n) f, leftGen D (u i j) f =
+      ∑ a, (2 * (T a).1 j i) • leftGen _ (T a) f := fun i j f ↦ by
+    rw [hT.eq_sum (u i j), ← leftGenₗ_apply, map_sum, LinearMap.sum_apply]
+    simp [hu]
+  have hterm : ∀ i j : n, leftGen _ (u i j) (leftGen _ (u j i) f) =
+      ∑ a, ∑ b, (4 * ((T a).1 j i * (T b).1 i j)) • leftGen _ (T a) (leftGen _ (T b) f) :=
+    fun i j ↦ by
+      rw [hE]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      rw [hE, map_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [map_smul, smul_smul]
+      congr 1
+      ring
+  have hswap : ∑ i, ∑ j, leftGen _ (u i j) (leftGen _ (u j i) f) =
+      ∑ a, ∑ b, (4 * ((T a).1 * (T b).1).trace) • leftGen _ (T a) (leftGen _ (T b) f) := by
+    simp only [hterm, Matrix.trace, Matrix.diag, Matrix.mul_apply, Finset.mul_sum, Finset.sum_smul]
+    rw [Finset.sum_comm]
+    simp only [Finset.sum_comm (s := (Finset.univ : Finset n)) (t := (Finset.univ : Finset ι))]
+  rw [hswap, casimir_apply]
+  simp [hT.trace_mul, Finset.smul_sum, smul_smul]
+  norm_num
+
 end RepFunctions
 
 end LGT

@@ -29,10 +29,11 @@ which the operators of the Kogut–Susskind Hamiltonian have the properties of q
 
 ## Proof of symmetry
 
-The integral of `Θᴸ_{γ(t)} f` does not depend on `t`, and its derivative is `i ∫ E_T f`; hence
-`∫ E_T f = 0`. Apply this to `conj f · f'` with the Leibniz rule and
-`E_T (conj f) = -conj (E_T f)`. Only finitely many functions of the group occur, so that no
-exchange of limits and integrals is needed.
+`∫ E_X f dμ = 0` for every `X` in the Lie algebra (`LGT.RepFunctions.integral_leftGen`): `E_X`
+commutes with the right translations, so the integral is the value of `E_X` on the average of the
+right translates of `f`, a constant function. Apply this to `conj f · f'` with the Leibniz rule and
+`E_T (conj f) = -conj (E_T f)`. No one-parameter group enters, and only finitely many functions of
+the group occur.
 
 ## Main definitions
 
@@ -143,21 +144,44 @@ theorem integral_rightHom [μ.IsMulRightInvariant] (hD : Continuous D) (g : G) (
     integral μ hD (rightHom D g f) = integral μ hD f :=
   integral_mul_right_eq_self f.1 g
 
-/-- **The integral of an electric field vanishes**: `∫ E_T f dμ = 0`. -/
-theorem integral_leftGen [μ.IsMulLeftInvariant] (hD : Continuous D) {T : lieAlgebra D} {γ : ℝ → G}
-    (h : IsOneParameter D T.1 γ) (f : Space D) : integral μ hD (leftGen D T f) = 0 := by
-  have h1 := (h.isFlowGenerator_leftHom T.2 f).map (integral μ hD)
-  simp only [integral_leftHom] at h1
-  have h2 := congrFun (h1.unique (HasCurveDeriv.const _)) 0
-  simpa using h2
+/-- **The integral of an electric field vanishes**: `∫ E_X f dμ = 0`. The integral of `E_X f` is
+the value at the identity of `E_X` applied to the average of the right translates of `f`, which is
+constant. -/
+theorem integral_leftGen [μ.IsMulLeftInvariant] (hD : Continuous D) (X : lieAlgebra D)
+    (f : Space D) : integral μ hD (leftGen D X f) = 0 := by
+  obtain ⟨κ, _, u, v, h⟩ := exists_apply_mul_eq f
+  have h1 : ∀ g, rightHom D g f = ∑ k, (v k).1 g • u k := fun g ↦ ext fun x ↦ by
+    rw [rightHom_apply, rightTranslate_apply, h, sum_smul_apply]
+    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  have h2 : ∀ g, (leftGen D X f).1 g = ∑ k, (leftGen D X (u k)).1 1 * (v k).1 g := fun g ↦ by
+    have h3 := congrArg (fun f : Space D ↦ f.1 1)
+      (LinearMap.congr_fun (commute_leftGen_rightHom X g).eq f)
+    simp only [Module.End.mul_apply, h1, map_sum, map_smul, rightHom_apply] at h3
+    rw [rightTranslate_apply, one_mul, sum_smul_apply] at h3
+    rw [← h3]
+    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  have h4 : ∑ k, (∫ g, (v k).1 g ∂μ) • u k = algebraMap ℂ (Space D) (∫ g, f.1 g ∂μ) := by
+    refine ext fun x ↦ ?_
+    rw [sum_smul_apply]
+    change _ = ∫ g, f.1 g ∂μ
+    rw [← integral_mul_left_eq_self f.1 x]
+    simp only [h]
+    rw [integral_finsetSum _ fun k _ ↦ (integrable μ hD (v k)).const_mul _]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [integral_const_mul, mul_comm]
+  have h5 := congrArg (fun f : Space D ↦ (leftGen D X f).1 1) h4
+  simp only [map_sum, map_smul, leftGen_algebraMap, sum_smul_apply] at h5
+  rw [integral_apply]
+  simp only [h2]
+  rw [integral_finsetSum _ fun k _ ↦ (integrable μ hD (v k)).const_mul _]
+  refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) h5
+  rw [integral_const_mul, mul_comm]
 
-theorem integral_rightGen [μ.IsMulRightInvariant] (hD : Continuous D) {T : lieAlgebra D}
-    {γ : ℝ → G} (h : IsOneParameter D T.1 γ) (f : Space D) :
-    integral μ hD (rightGen D T f) = 0 := by
-  have h1 := (h.isFlowGenerator_rightHom T.2 f).map (integral μ hD)
-  simp only [integral_rightHom] at h1
-  have h2 := congrFun (h1.unique (HasCurveDeriv.const _)) 0
-  simpa using h2
+theorem integral_rightGen [μ.IsMulRightInvariant] (hD : Continuous D) (X : lieAlgebra D)
+    (f : Space D) : integral μ hD (rightGen D X f) = 0 := by
+  have h := integral_leftGen μ.inv hD X (inversion D f)
+  rw [integral_apply, Measure.inv_def, integral_map measurable_inv.aemeasurable
+    (continuous hD _).aestronglyMeasurable] at h
+  exact h
 
 /-! ### The inner product -/
 
@@ -241,19 +265,19 @@ theorem haarInner_linkU (a b : n) (f f' : Space D) :
 
 /-- **The left electric field of a Hermitian generator is symmetric**, `⟨E_T f, f'⟩ = ⟨f, E_T f'⟩`.
 Source: the Hermitian operators `L_a` of arXiv:1409.3085v2, lines 111–129. -/
-theorem haarInner_leftGen [μ.IsMulLeftInvariant] {T : lieAlgebra D} {γ : ℝ → G}
-    (hT : T.1.IsHermitian) (h : IsOneParameter D T.1 γ) (f f' : Space D) :
+theorem haarInner_leftGen [μ.IsMulLeftInvariant] {T : lieAlgebra D}
+    (hT : T.1.IsHermitian) (f f' : Space D) :
     haarInner μ hD hU (leftGen D T f) f' = haarInner μ hD hU f (leftGen D T f') := by
-  have h1 := integral_leftGen μ hD h (conj hU f * f')
+  have h1 := integral_leftGen μ hD T (conj hU f * f')
   rw [leftGen_mul, leftGen_conj hU hT, map_add, mul_neg, map_neg, ← sub_eq_add_neg,
     sub_eq_zero, mul_comm f'] at h1
   exact h1.symm
 
 /-- **The right electric field of a Hermitian generator is symmetric.** -/
-theorem haarInner_rightGen [μ.IsMulRightInvariant] {T : lieAlgebra D} {γ : ℝ → G}
-    (hT : T.1.IsHermitian) (h : IsOneParameter D T.1 γ) (f f' : Space D) :
+theorem haarInner_rightGen [μ.IsMulRightInvariant] {T : lieAlgebra D}
+    (hT : T.1.IsHermitian) (f f' : Space D) :
     haarInner μ hD hU (rightGen D T f) f' = haarInner μ hD hU f (rightGen D T f') := by
-  have h1 := integral_rightGen μ hD h (conj hU f * f')
+  have h1 := integral_rightGen μ hD T (conj hU f * f')
   rw [rightGen_mul, rightGen_conj hU hT, map_add, mul_neg, map_neg, ← sub_eq_add_neg,
     sub_eq_zero, mul_comm f'] at h1
   exact h1.symm
@@ -261,20 +285,17 @@ theorem haarInner_rightGen [μ.IsMulRightInvariant] {T : lieAlgebra D} {γ : ℝ
 /-- **The electric energy is a sum of squares**: `⟨f, E² f⟩ = Σ_a ⟨E_a f, E_a f⟩` for Hermitian
 generators. -/
 theorem haarInner_casimir [μ.IsMulLeftInvariant] {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D}
-    (hT : ∀ a, (T a).1.IsHermitian) (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) (f : Space D) :
+    (hT : ∀ a, (T a).1.IsHermitian) (f : Space D) :
     haarInner μ hD hU f (casimir T f) =
       ∑ a, haarInner μ hD hU (leftGen D (T a) f) (leftGen D (T a) f) := by
   rw [casimir, LinearMap.sum_apply, haarInner_sum_right]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  obtain ⟨γ, hγ⟩ := h a
-  exact (haarInner_leftGen μ hD hU (hT a) hγ f _).symm
+  exact Finset.sum_congr rfl fun a _ ↦ (haarInner_leftGen μ hD hU (hT a) f _).symm
 
 /-- **The electric energy is positive.** -/
 theorem haarInner_casimir_nonneg [μ.IsMulLeftInvariant] {ι : Type*} [Fintype ι]
-    {T : ι → lieAlgebra D} (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) (f : Space D) :
+    {T : ι → lieAlgebra D} (hT : ∀ a, (T a).1.IsHermitian) (f : Space D) :
     0 ≤ (haarInner μ hD hU f (casimir T f)).re := by
-  rw [haarInner_casimir μ hD hU hT h, Complex.re_sum]
+  rw [haarInner_casimir μ hD hU hT, Complex.re_sum]
   exact Finset.sum_nonneg fun a _ ↦ haarInner_self_nonneg μ hD hU _
 
 include μ hD hU in
@@ -282,12 +303,12 @@ include μ hD hU in
 the group is an exponential, `E² f = 0` if and only if `f` is constant. -/
 theorem casimir_eq_zero_iff [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hexp : IsExponential D)
     {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D} (hTb : IsColourBasis T)
-    (hT : ∀ a, (T a).1.IsHermitian) (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) (f : Space D) :
+    (hT : ∀ a, (T a).1.IsHermitian) (f : Space D) :
     casimir T f = 0 ↔ ∃ c, f = algebraMap ℂ (Space D) c := by
   constructor
   · intro hf
     have h1 : ∑ a, (haarInner μ hD hU (leftGen D (T a) f) (leftGen D (T a) f)).re = 0 := by
-      rw [← Complex.re_sum, ← haarInner_casimir μ hD hU hT h, hf]
+      rw [← Complex.re_sum, ← haarInner_casimir μ hD hU hT, hf]
       simp [haarInner]
     have h2 : ∀ a, leftGen D (T a) f = 0 := fun a ↦ by
       have h3 := (Finset.sum_eq_zero_iff_of_nonneg
