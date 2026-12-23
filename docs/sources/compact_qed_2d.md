@@ -71,6 +71,8 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 ### 2.1 Suspected
 
+**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error for `g = 1` (`bezc20_theta_modular.tex`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5–A9 are undecided.
+
 **A1. `bezc20_torus_poisson_prefactor.tex`, `\gapnote{local-correction}{open}`.** Lines 632–634 and 653–657. (n)
 - Printed: for `Q : P → ℝ` with `Σ Q = 0`, the solution of `−Δφ = Q` is `φ(x) = (1/L) Σ_y Q(y) Σ_{k≠0} [k·(x−y)]/D(k)`; the same prefactor in the solution of `−Δε = rot E`, `rot E(x) = E_2(x+e_1) − E_2(x) − E_1(x+e_2) + E_1(x)`.
 - Proposed: `1/L²` in both.

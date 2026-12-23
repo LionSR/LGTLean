@@ -355,3 +355,16 @@ Notes:
   electric Hamiltonian alone, on the untruncated link space, as
   `(g²/2)(N² - 1)/(2N)` times the girth and the distance; with the magnetic term
   only the upper bound on the static potential is proved.
+- `bezc20_coulomb_energy.tex` (local correction, resolved): in the appendix of
+  arXiv:2006.10038v2 the Fourier solution of the Poisson equation on the `L × L`
+  torus has the prefactor `1/L²`, not `1/L`, and the Coulomb energy has the sum
+  of the squares of the Coulomb field, not of the field, which is zero. The
+  corrected statements are formalized for all static charges and windings, and
+  the printed ones are refuted.
+- `bezc20_plaquette_constraint.tex` (local correction, resolved): the global
+  constraint `∏_p U_p ψ = ψ` of arXiv:2006.10038v2 has only the solution zero
+  among the square-summable functions of the plaquette variables. The wave
+  functions are taken on the heights modulo constants, where it is an identity.
+- `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
+  of the theta function in arXiv:2006.10038v2 has the factor
+  `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.

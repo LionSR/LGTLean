@@ -206,6 +206,23 @@ theorem pairing_zsmul (m : ℤ) (g : G) :
   rw [ofAdd_zsmul, map_zpow, hc, MonoidHom.zpow_apply]
 
 omit [DecidableEq E] in
+/-- The product over the vertices of the phases of minus the divergence of the fluxes, as a product
+over the links of the left and right translations. -/
+theorem prod_pairing_neg_divergence [Fintype V] (k : V → G) (l : E → F) :
+    ∏ v, χ (Multiplicative.ofAdd (-Λ.divergence l v)) (k v) =
+      ∏ e, ((χ (Multiplicative.ofAdd (l e)) (k (Λ.src e)))⁻¹ *
+        χ (Multiplicative.ofAdd (l e)) (k (Λ.dst e))) := by
+  simp only [sub_eq_add_neg, pairing_add,
+    Finset.prod_mul_distrib, Lattice.divergence, neg_add, neg_neg, pairing_sum, pairing_neg]
+  simp only [Finset.prod_inv_distrib]
+  rw [Finset.prod_comm, Finset.prod_comm (f := fun v e ↦ χ _ (k v))]
+  have h : ∀ (w : E → V) (e : E), ∏ v, χ (Multiplicative.ofAdd (if w e = v then l e else 0)) (k v) =
+      χ (Multiplicative.ofAdd (l e)) (k (w e)) := fun w e ↦ by
+    rw [Finset.prod_eq_single (w e) (fun v _ hv ↦ by simp [Ne.symm hv]) (by simp)]
+    simp
+  simp only [h]
+
+omit [DecidableEq E] in
 include hc in
 /-- The product of the phases of the Gauss defects over the vertices, as a product over the
 vertices of the matter phases and over the links of the left and right translations. -/
@@ -214,16 +231,8 @@ theorem prod_pairing_gaussDefect [Fintype V] (k : V → G) (occ : V → Bool) (l
       (∏ v, c (k v) ^ chargeOf (s v) (occ v)) *
         ∏ e, ((χ (Multiplicative.ofAdd (l e)) (k (Λ.src e)))⁻¹ *
           χ (Multiplicative.ofAdd (l e)) (k (Λ.dst e))) := by
-  simp only [gaussDefect, sub_eq_add_neg, pairing_add, pairing_zsmul χ u hc,
-    Finset.prod_mul_distrib, Lattice.divergence, neg_add, neg_neg, pairing_sum, pairing_neg]
-  congr 1
-  simp only [Finset.prod_inv_distrib]
-  rw [Finset.prod_comm, Finset.prod_comm (f := fun v e ↦ χ _ (k v))]
-  have h : ∀ (w : E → V) (e : E), ∏ v, χ (Multiplicative.ofAdd (if w e = v then l e else 0)) (k v) =
-      χ (Multiplicative.ofAdd (l e)) (k (w e)) := fun w e ↦ by
-    rw [Finset.prod_eq_single (w e) (fun v _ hv ↦ by simp [Ne.symm hv]) (by simp)]
-    simp
-  simp only [h]
+  rw [← prod_pairing_neg_divergence, ← Finset.prod_mul_distrib]
+  simp only [gaussDefect, sub_eq_add_neg, pairing_add, pairing_zsmul χ u hc]
 
 /-- **A gauge transformation multiplies a product basis state by the phases of its Gauss
 defects**: `k |occ, l⟩ = Π_v χ_{d_v}(k_v) |occ, l⟩` with `d_v` the Gauss defect of `v`. -/

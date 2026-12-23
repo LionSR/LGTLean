@@ -314,24 +314,25 @@ A suspected error of a source becomes a paper-gap note when a Lean proof has dec
 `docs/paper-gaps/sskbdc18_static_charge_singlet.tex`. Only statements that can be proved are targets; variational energies, phase
 diagrams from simulations and experimental proposals are not. In order of priority:
 
-1. **String breaking at every coupling.** For the abelian Higgs Hamiltonian of arXiv:1702.05492v3,
-   `eq:my_Hamiltonian`, the energy with static charges `q` at `x` and `-q` at `y` is at most `E(0) + q²/R²`,
-   on every finite lattice and at every distance. The source describes the breaking and states no
-   bound; the proof is in `docs/sources/gaussian_states_and_higgs.md`, by the method of
-   `Examples/StringTensionUpper.lean`. It is the counterpart of the confinement theorems of Stage 10.
+1. [x] **String breaking at every coupling.** For the abelian Higgs Hamiltonian of arXiv:1702.05492v3,
+   `eq:my_Hamiltonian`, the energy with static charges `q_v` is at most `E(0) + Σ_v q_v²/(2R²)`, so `q²/R²` for a pair, on
+   every finite lattice, at every coupling and distance (`Models/AbelianHiggs/Defs.lean`,
+   `Examples/HiggsStringBreaking.lean`, `LGT.HiggsStringBreaking.minMaxValue_pairCharge_le`). The source describes the breaking
+   and states no bound. It is the counterpart of the confinement theorems of Stage 10.
 2. **Elimination of a nonabelian gauge field in 1+1 dimensions.** arXiv:1805.05190v2, appendix
    `app:Elim`: on an open chain, rotating the matter at `n` by `U_1 ⋯ U_{n-1}` (`tranf`) removes the
    links from the hopping terms, and the electric energy becomes the Coulomb energy of the charges
    (`HQT`, `He`). For `SU(N)` with untruncated links, from `Models/YangMills/Fermions.lean`; the library has
    the abelian case (`Models/Schwinger/GaugeRemoval.lean`). Then the decoupling of two static charges of
    `SU(2)`, `HSU2dec`.
-3. **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: on the
-   torus, the solution of the Gauss law by a height function on the plaquettes, two winding
-   numbers and a Coulomb field, and the Hamiltonian `Hamiltonianref`. First step: a divergence-free
+3. [x] **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: a divergence-free
    flux on the torus with values in any additive group is a height function on the plaquettes and two
-   winding numbers, unique up to a constant. Suspected errors, to be decided by Lean: the prefactor
-   `1/L` in the solution of the Poisson equation, `E_i^L` without a square in the Coulomb energy, and the
-   constraint `∏_p U_p = 1` on functions on `ℤ^P`.
+   winding numbers, unique up to a constant (`Gauge/Lattices/SquareTorusHeight.lean`); the plaquette Hamiltonian is that
+   of Kogut and Susskind for all static charges and winding sectors (`Examples/CompactQEDTorus.lean`). Refuted as
+   printed and corrected: the prefactor `1/L`, the missing square in the Coulomb energy
+   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function for `g = 1`
+   (`bezc20_theta_modular.tex`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
+   Open: the suspected errors A5–A9 of the notes, in the variational part.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the

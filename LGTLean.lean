@@ -1,7 +1,9 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
@@ -50,6 +52,7 @@ import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -100,7 +103,9 @@ import LGTLean.Gauge.Lattices.SquareSurface
 import LGTLean.Gauge.Lattices.SquareSurfaceRefined
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
+import LGTLean.Gauge.Lattices.SquareTorusHeight
 import LGTLean.Gauge.Lattices.SquareTorusLinks
+import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
@@ -122,6 +127,7 @@ import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Gauge.WilsonColumnSum
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
+import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
@@ -281,6 +287,7 @@ import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
+import LGTLean.Realization.ScalarMatter
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinSU2Fermion
