@@ -233,6 +233,27 @@ private theorem dressing_estimates (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetri
       linarith
     nlinarith
 
+/-- **The dressing changes the norm by little**: for `ψ ∈ K` and `φ = ψ - ½ A ψ`, with
+`w = v r`, `‖R‖ ≤ r` and `4 w ≤ 1`, `‖φ‖² ≤ 9/8 ‖ψ‖²`. -/
+theorem norm_sq_dressing_le (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {v r w : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r)
+    (hw4 : 4 * w ≤ 1) {ψ φ : E} (hψ : ψ ∈ K)
+    (hφ : φ = ψ - (2⁻¹ : ℂ) • admixture K V R ψ) : ‖φ‖ ^ 2 ≤ 9 / 8 * ‖ψ‖ ^ 2 :=
+  (dressing_estimates hH₀ hV hR hv0 hv hr hRb hw hw4 hψ hφ).1
+
+/-- **The dressing turns `B + C` into `H_eff`**: for `ψ ∈ K` and `φ = ψ - ½ A ψ`, with
+`w = v r`, `‖R‖ ≤ r` and `4 w ≤ 1`, the quadratic form of `B + C` at `φ` is that of `H_eff` at
+`ψ` up to `2 v w⁵ ‖ψ‖²`. Bravyi–DiVincenzo–Loss, arXiv:1105.0675 (fourth order). -/
+theorem abs_re_inner_dressing_sub_le (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {v r w : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r)
+    (hw4 : 4 * w ≤ 1) {ψ φ : E} (hψ : ψ ∈ K)
+    (hφ : φ = ψ - (2⁻¹ : ℂ) • admixture K V R ψ) :
+    |RCLike.re ⟪φ, effective K V R φ + connectedFourth K V R φ⟫_ℂ -
+        RCLike.re ⟪ψ, fourthOrder K V R ψ⟫_ℂ| ≤ 2 * v * w ^ 5 * ‖ψ‖ ^ 2 :=
+  (dressing_estimates hH₀ hV hR hv0 hv hr hRb hw hw4 hψ hφ).2.1
+
 /-- `‖H_eff x‖ ≤ v w (1 + 2 w²) ‖x‖` with `w = v r`, `‖R‖ ≤ r`. -/
 theorem norm_fourthOrder_apply_le {v r : ℝ} (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖)
     (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (x : E) :
