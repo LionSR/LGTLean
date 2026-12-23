@@ -180,6 +180,25 @@ theorem comp_gaussEmbed (hK : Lifts b σ K T)
     Finsupp.linearCombination_apply]
   exact Finsupp.sum_congr fun s' hs' ↦ by rw [hσ s s' (Finsupp.mem_support_iff.mp hs')]
 
+section Intertwine
+
+variable {W : (S →₀ 𝕜) →ₗ[𝕜] H} {K' : Module.End 𝕜 H} {T' : Module.End 𝕜 (S →₀ 𝕜)}
+
+omit [AddCommGroup Λ] in
+theorem intertwine_add (h : K ∘ₗ W = W ∘ₗ T) (h' : K' ∘ₗ W = W ∘ₗ T') :
+    (K + K') ∘ₗ W = W ∘ₗ (T + T') := by
+  rw [LinearMap.add_comp, LinearMap.comp_add, h, h']
+
+omit [AddCommGroup Λ] in
+theorem intertwine_sum {ι : Type*} (J : Finset ι) {K : ι → Module.End 𝕜 H}
+    {T : ι → Module.End 𝕜 (S →₀ 𝕜)} (h : ∀ i ∈ J, K i ∘ₗ W = W ∘ₗ T i) :
+    (∑ i ∈ J, K i) ∘ₗ W = W ∘ₗ ∑ i ∈ J, T i := by
+  refine LinearMap.ext fun ψ ↦ ?_
+  simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
+  exact Finset.sum_congr rfl fun i hi ↦ LinearMap.congr_fun (h i hi) ψ
+
+end Intertwine
+
 /-- An operator that changes neither the charges nor the fluxes. -/
 theorem comp_gaussEmbed_of_neutral (hK : Lifts b id K T) (hT : Transports Q 0 T) :
     K ∘ₗ gaussEmbed b Q u = gaussEmbed b Q u ∘ₗ T :=
