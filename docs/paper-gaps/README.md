@@ -186,6 +186,10 @@ Notes:
 - `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
   line 789, the perturbed interval must have its margins around the eigenvalues
   in `I₀`, not around `I₀`.
+- `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
+  equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
+  case needs the roles exchanged; the proposition holds, with
+  `1 - ‖pq - p₀q₀‖² ≥ (1 - ‖p - p₀‖²)(1 - ‖q - q₀‖²)`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times

@@ -1778,7 +1778,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
   at every order with error `(5/8) ‖V‖ (5 κ ‖V‖)^N` for `5 κ ‖V‖ ≤ 1`, closed forms to order five;
-  `κ = 1/Δ` for a part in an interval or a ball, `κ = 12/(π Δ)` in general position
+  `κ = 1/Δ` for a part in an interval or a ball, `κ = π/(2 Δ)` in general position
   (`Net/SchriefferWolff/`)
 - [x] comparison with the Feshbach–Schur operator: the same second order, difference at most
   `(125/8) ‖V‖³/Δ²`; Gauss-law penalties, and the plaquette proposal on the sector of `N` atoms
@@ -1802,8 +1802,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
 - [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
   links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
-- [ ] one kernel for the commutator equation in general position (`Net/GapKernel.lean` has the
-  better constant `2√3/Δ`; the optimal one is `π/(2 Δ)`), and an unbounded `H₀`
+- [x] one kernel for the commutator equation in general position, with the optimal constant
+  `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
+  transformation of an unbounded self-adjoint `H₀` with a bounded perturbation
+  (`Net/SchriefferWolff/ClosedDerivation.lean`, `UnboundedOperator.lean`)
+- [x] the strong-coupling expansion of the untruncated `U(1)` theory to second order with error
+  bounds, on any finite lattice: every level of the electric energy, and the vacuum energy without
+  matter, with staggered fermions and with hard-core bosons
+  (`Net/SchriefferWolff/DiagonalOperator.lean`, `Models/PureFlux/StrongCoupling.lean`,
+  `Models/FluxMatter/StrongCoupling.lean`); the bounds contain the sum of all couplings
+- [ ] the same uniformly in the volume, and an inverse of the commutator with an unbounded `H₀` in
+  general position
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms

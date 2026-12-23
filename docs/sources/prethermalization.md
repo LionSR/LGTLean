@@ -9,7 +9,7 @@ operator belongs to a region if it commutes with the Gauss laws outside (`LGT.ga
 
 | Source | Lean | Remarks |
 |---|---|---|
-| 1509.05386 lines 1247–1271, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.gap` | also for a spectrum with a gap, constant `2√3/Δ` |
+| 1509.05386 lines 1247–1271, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.gap` | also for a spectrum with a gap, constant `2√3/Δ`; `.ofGap` has the optimal `π/(2Δ)` |
 | `lem: main`, line 993 | `ManyBody.Potential.localNorm_conjPot_sub_le` | without the factor `1/κ'` |
 | `thm: mainstatic`, line 795 | `ManyBody.CommutatorSolution.exists_unitary`, `.localNorm_offDiagPot_le_exp` | explicit constants; no logarithm in the exponent |
 | `thm: conservation d`, line 823 | `ManyBody.CommutatorSolution.norm_flow_dressed_charge_sub_le`, `.norm_flow_dressed_effective_sub_le`, `.norm_flow_charge_sub_le` | |

@@ -157,6 +157,7 @@ import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
+import LGTLean.Models.FluxMatter.StrongCoupling
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
@@ -164,6 +165,7 @@ import LGTLean.Models.FluxMatter.Z2FermionElimination
 import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.Leakage
+import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -254,16 +256,19 @@ import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Blocks
+import LGTLean.Net.SchriefferWolff.ClosedDerivation
 import LGTLean.Net.SchriefferWolff.Coefficients
+import LGTLean.Net.SchriefferWolff.DiagonalOperator
 import LGTLean.Net.SchriefferWolff.DirectRotation
+import LGTLean.Net.SchriefferWolff.DirectRotationProduct
 import LGTLean.Net.SchriefferWolff.EffectiveHamiltonian
 import LGTLean.Net.SchriefferWolff.GapInverse
-import LGTLean.Net.SchriefferWolff.GapKernel
 import LGTLean.Net.SchriefferWolff.GeneralGapInverse
 import LGTLean.Net.SchriefferWolff.Perturbation
 import LGTLean.Net.SchriefferWolff.SecondOrder
 import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection
+import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal

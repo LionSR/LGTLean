@@ -245,7 +245,9 @@ theorem effectiveCoeff_two_apply {κ : ℝ} {L : (E →L[ℂ] E) →L[ℂ] (E �
     rwa [star_mul, hp.isSelfAdjoint.star_eq, hH.star_eq, zero_smul, star_zero] at h
   have hc : Commute K.starProjection H₀ := by
     rw [Commute, SemiconjBy, hz', hz, zero_smul]
-  rw [SchriefferWolff.effectiveCoeff_two_eq_neg_mul hp.isIdempotentElem hL hc hz]
+  rw [SchriefferWolff.effectiveCoeff_two_eq_neg_mul hp.isIdempotentElem
+    (isClosedDerivation_inner H₀) hL (mem_graph_innerDerivation.mpr (by
+      rw [Ring.lie_def, hc.eq, sub_self])) (SchriefferWolff.isScalarOn_inner hc hz)]
   -- `L V` and `R V` agree on `K`
   set y := K.starProjection x with hy
   have hyK : y ∈ K := K.starProjection_apply_mem x

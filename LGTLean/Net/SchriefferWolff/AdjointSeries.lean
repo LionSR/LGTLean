@@ -7,18 +7,13 @@ import LGTLean.Net.SchriefferWolff.Coefficients
 import Mathlib.Analysis.Normed.Operator.Mul
 
 /-!
-# Power series in a commutator, and the block-diagonalizing equation
+# Power series in a commutator
 
 For an element `S` of a complex Banach algebra let `ad S = [S, ·]`. This file proves
-`e^{ad S} X = e^S X e^{-S}` and the identity behind the Schrieffer–Wolff transformation: if
-`‖S‖ ≤ 1 / 2` and
-
-`[S, D] = -(ad S) coth (ad S) (W)`,
-
-then `e^S (D + W) e^{-S} = D + tanh (ad S / 2) (W)` (`ManyBody.exp_conj_eq_of_lie_eq`). In the
-application `D` is the block-diagonal part of a perturbed Hamiltonian, `W` its block-off-diagonal
-part, and `S` is block-off-diagonal. The right-hand side is then block-diagonal, since
-`tanh (x / 2)` is odd.
+`e^{ad S} X = e^S X e^{-S}` and the absolute convergence of the power series of
+`LGTLean.Net.SchriefferWolff.Coefficients` at `ad S` for `‖S‖ ≤ 1 / 2`, where the powers of `ad S`
+are contractions. The equation behind the Schrieffer–Wolff transformation is in
+`LGTLean.Net.SchriefferWolff.ClosedDerivation`.
 
 The file states no gauge theory and belongs in QICLean.
 
@@ -34,7 +29,8 @@ series only.
 ## Main results
 
 * `ManyBody.exp_adMap_apply` — `e^{ad S} X = e^S X e^{-S}`.
-* `ManyBody.exp_conj_eq_of_lie_eq` — the block-diagonalizing equation.
+* `ManyBody.hasSum_evalSeries_adMap`, `ManyBody.norm_evalSeries_adMap_le` — a power series at
+  `ad S`.
 -/
 
 open PowerSeries Finset
@@ -62,15 +58,6 @@ theorem isAbsSummable_sinhSeries : IsAbsSummable sinhSeries := by
   refine summable_inv_factorial.of_nonneg_of_le (fun _ ↦ abs_nonneg _) fun n ↦ ?_
   rw [sinhSeries, coeff_mk]
   split_ifs <;> simp
-
-theorem isAbsSummable_sinhcSeries : IsAbsSummable sinhcSeries := by
-  refine summable_inv_factorial.of_nonneg_of_le (fun _ ↦ abs_nonneg _) fun n ↦ ?_
-  rw [sinhcSeries, coeff_mk]
-  split_ifs
-  · rw [abs_of_nonneg (by positivity)]
-    gcongr
-    omega
-  · simp
 
 private theorem isAbsSummable_of_eq_zero {f : ℝ⟦X⟧} (h : ∀ n, 1 < n → coeff n f = 0) :
     IsAbsSummable f :=
@@ -195,65 +182,5 @@ theorem norm_evalSeries_adMap_le {S : A} (h : ‖S‖ ≤ 1 / 2) {f : ℝ⟦X⟧
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
   gcongr
   exact norm_adMap_pow_apply_le h n Y
-
-/-- **The block-diagonalizing equation.** If `[S, D] = -(ad S) coth (ad S) (W)` and
-`‖S‖ ≤ 1 / 2`, then `e^S (D + W) e^{-S} = D + tanh (ad S / 2) (W)`. Source: arXiv:1105.0675,
-`offH3` (line 913) and `Heff` (line 981). -/
-theorem exp_conj_eq_of_lie_eq {S D W : A} (hS : ‖S‖ ≤ 1 / 2)
-    (h : ⁅S, D⁆ = -evalSeries cothSeries (adMap S) W) :
-    NormedSpace.exp S * (D + W) * NormedSpace.exp (-S) =
-      D + evalSeries tanhSeries (adMap S) W := by
-  have hT := norm_adMap_pow_le hS
-  set T := adMap S
-  have e1 : evalSeries (exp ℝ) T = evalSeries coshSeries T + evalSeries sinhSeries T := by
-    rw [← evalSeries_add hT isAbsSummable_coshSeries isAbsSummable_sinhSeries,
-      coshSeries_add_sinhSeries]
-  have e2 : evalSeries sinhSeries T = evalSeries sinhcSeries T * T := by
-    rw [← X_mul_sinhcSeries, mul_comm,
-      evalSeries_mul hT isAbsSummable_sinhcSeries isAbsSummable_X, evalSeries_X]
-  have e3 : evalSeries sinhcSeries T * evalSeries cothSeries T = evalSeries coshSeries T := by
-    rw [← evalSeries_mul hT isAbsSummable_sinhcSeries isAbsSummable_cothSeries,
-      sinhcSeries_mul_cothSeries]
-  have e4 : evalSeries tanhSeries T * evalSeries sinhSeries T + 1 = evalSeries coshSeries T := by
-    have h1 : coshSeries = tanhSeries * sinhSeries + 1 := by
-      rw [tanhSeries_mul_sinhSeries, sub_add_cancel]
-    have h2 : IsAbsSummable (tanhSeries * sinhSeries) := by
-      have h3 : tanhSeries * sinhSeries = coshSeries + -1 := by
-        rw [tanhSeries_mul_sinhSeries, sub_eq_add_neg]
-      rw [h3]
-      refine (isAbsSummable_coshSeries.add isAbsSummable_one).of_nonneg_of_le
-        (fun _ ↦ abs_nonneg _) fun n ↦ ?_
-      rw [map_add, map_neg, ← abs_neg (coeff n 1)]
-      exact abs_add_le _ _
-    conv_rhs => rw [h1]
-    rw [evalSeries_add hT h2 isAbsSummable_one, evalSeries_one,
-      evalSeries_mul hT isAbsSummable_tanhSeries isAbsSummable_sinhSeries]
-  have e5 : evalSeries tanhSeries T * evalSeries coshSeries T + evalSeries tanhSeries T =
-      evalSeries sinhSeries T := by
-    have h1 : sinhSeries = tanhSeries * coshSeries + tanhSeries := by
-      rw [tanhSeries_mul_coshSeries, sub_add_cancel]
-    have h2 : IsAbsSummable (tanhSeries * coshSeries) := by
-      have h3 : tanhSeries * coshSeries = sinhSeries + -tanhSeries := by
-        rw [tanhSeries_mul_coshSeries, sub_eq_add_neg]
-      rw [h3]
-      refine (isAbsSummable_sinhSeries.add isAbsSummable_tanhSeries).of_nonneg_of_le
-        (fun _ ↦ abs_nonneg _) fun n ↦ ?_
-      rw [map_add, map_neg, ← abs_neg (coeff n tanhSeries)]
-      exact abs_add_le _ _
-    conv_rhs => rw [h1]
-    rw [evalSeries_add hT h2 isAbsSummable_tanhSeries,
-      evalSeries_mul hT isAbsSummable_tanhSeries isAbsSummable_coshSeries]
-  rw [← exp_adMap_apply, ← evalSeries_exp, e1]
-  have hD : T D = -evalSeries cothSeries T W := h
-  have h1 : evalSeries sinhSeries T D = -evalSeries coshSeries T W := by
-    rw [e2, mul_apply_eq_comp, hD, map_neg, ← e3,
-      mul_apply_eq_comp]
-  have h2 : evalSeries coshSeries T D =
-      D - (evalSeries sinhSeries T W - evalSeries tanhSeries T W) := by
-    rw [← e4, add_apply, mul_apply_eq_comp, h1, map_neg, ← e5, add_apply,
-      mul_apply_eq_comp, one_apply_eq_self]
-    abel
-  rw [map_add, add_apply, add_apply, h1, h2]
-  abel
 
 end ManyBody
