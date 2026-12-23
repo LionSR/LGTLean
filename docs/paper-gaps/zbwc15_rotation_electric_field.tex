@@ -1,0 +1,76 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Rotation of the Electric Field in the Gauged Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. The operators $\Sigma^{s}(\mathbf x)$ and
+$\Sigma^{t}(\mathbf x)$ are the electric fields of the links from $\mathbf x$
+to $\mathbf x+\hat{\mathbf e}_1$ and to $\mathbf x+\hat{\mathbf e}_2$, and
+$\Sigma^{\bar s}(\mathbf x)=\Sigma^{s}(\mathbf x-\hat{\mathbf e}_1)$. For the
+counterclockwise rotation $\Lambda$ the rule \texttt{bosrot} (lines
+1328--1332) is
+\begin{equation}
+  U_p\Sigma^{s}_{(\pm)}(\mathbf x)U_p^\dagger=\Sigma^{t}_{(\pm)}(\Lambda\mathbf x),
+  \qquad
+  U_p\Sigma^{t}_{(\pm)}(\mathbf x)U_p^\dagger
+    =\Sigma^{\bar s}_{(\pm)}(\Lambda\mathbf x) ,
+\end{equation}
+and the Statement of line 1472 says that the gauged state is invariant under
+$U_p$.
+
+\section{Deviation}
+
+The rotation carries the link from $\mathbf x$ to
+$\mathbf x+\hat{\mathbf e}_2$ to the link from $\Lambda\mathbf x$ to
+$\Lambda\mathbf x-\hat{\mathbf e}_1$, whose orientation on the lattice is the
+opposite one. The electric field of this link therefore changes its sign:
+\begin{equation}
+  U_p\Sigma^{t}(\mathbf x)U_p^\dagger=-\Sigma^{\bar s}(\Lambda\mathbf x),
+  \qquad
+  U_p\Sigma^{t}_{\pm}(\mathbf x)U_p^\dagger=\Sigma^{\bar s}_{\mp}(\Lambda\mathbf x).
+\end{equation}
+This agrees with the rule \texttt{virtrot} for the virtual fermions (lines
+465--477), which exchanges $l_\pm$ with $u_\mp$ and hence the virtual field
+$E_u$ with $-E_l$.
+
+With the printed rule the Statement is false. The printed operation carries the
+Gauss law
+$\Sigma^{s}+\Sigma^{t}-\Sigma^{\bar s}-\Sigma^{\bar t}-Q=0$ at $\mathbf x$ to
+$\Sigma^{t}+\Sigma^{\bar s}-\Sigma^{\bar t}-\Sigma^{s}-Q=0$ at
+$\Lambda\mathbf x$. An invariant state that satisfies the Gauss law satisfies
+both, and so $\Sigma^{s}(\mathbf x)=\Sigma^{s}(\mathbf x-\hat{\mathbf e}_1)$: the
+horizontal electric field is constant along every row. The state with
+$T=T(t,0,0)$, $t\neq0$, has a component with fermions at $\mathbf x$ and
+$\mathbf x+\hat{\mathbf e}_1$ only, and flux on the link between them only. Its
+amplitude is a nonzero multiple of $t^2$, since the only fiducial terms that
+contribute are $T_{0j}\,\psi^\dagger b_j^\dagger$ at the two vertices for the leg
+on this link. In this component the horizontal field is not constant along the
+row.
+
+\section{Formal status}
+
+\texttt{LGT.CompactGroup.configOp\_mul\_linkShiftOp} and
+\texttt{LGT.CompactGroup.configOp\_mul\_linkFun} give the action of an
+isomorphism of lattices on the left and right translations and on the functions
+of a link, with the sides exchanged and the argument inverted where the
+orientation is reversed; for $U(1)$ this is the corrected rule.
+\texttt{LGT.FermionicPEPS.StaggeredU1.rotation\_gaugedState} is the Statement of
+line 1472 with the corrected rule. The counterexample to the printed rule is not
+formalized.
+
+\end{document}

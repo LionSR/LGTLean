@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.States.PEPS.Fermionic.GaugedCompact
-import LGTLean.States.PEPS.Fermionic.GaussianAbelian
+import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
 import Mathlib.MeasureTheory.Group.Circle
 
 /-!
@@ -13,8 +13,8 @@ import Mathlib.MeasureTheory.Group.Circle
 On an arbitrary finite lattice let every mode carry an integer charge, so that the mode `i` has the
 phase `z ^ q_i` under `z ∈ U(1)`. A Gaussian state has the symmetry as soon as the matrices of the
 vertices and of the links pair only modes of opposite charges
-(`LGT.FermionicPEPS.GaugedU1.gaussian`). The gauged state is a gauge-invariant vector of `L²(U(1)^E; Λ)`, and for the normalized Haar
-measure
+(`LGT.FermionicPEPS.GaugedU1.gaussian`). The gauged state is a gauge-invariant vector of
+`L²(U(1)^E; Λ)`, and for the normalized Haar measure
 
 `⟨W_k(C)⟩ = ∫ D𝒢 hol_C(𝒢)^k p(𝒢)`, `p(𝒢) = w(𝒢) / ∫ D𝒢' w(𝒢')`,
 `w(𝒢) = √det((1 - Γ_in(𝒢) M_D)/2)`
@@ -151,6 +151,38 @@ theorem density_eq {T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s 
         ∫ g', overlapWeight Λ T B (fun e ↦ chargeRep (q e)) g' ∂Measure.pi fun _ : E ↦ haar := by
   unfold gaussian
   exact density_gaussian haar (fun e g ↦ chargeRep_mem_unitaryGroup (q e) g) g
+
+/-- **Permutations of the modes with phases as symmetries of Gaussian states with symmetry
+`U(1)`**, over an isomorphism of lattices and a homomorphism `α` of `U(1)`, such as the identity
+or the charge conjugation. Source: arXiv:1507.08837, lines 204–214, 460–532 and 612–640. -/
+theorem isSymmetry_gaussian {Λ' : Lattice V E} {φ : Λ.Iso Λ'} {α : Circle →* Circle}
+    {p₂ : ∀ x, n x → ℤ} {q₂ : ∀ e, r e → ℤ} {q₂' : ∀ e, s e → ℤ} {π : Equiv.Perm (Mode n r s)}
+    {η : Mode n r s → ℂ} (hη : ∀ i, star (η i) * η i = 1)
+    (hv : ∀ i, modeVertex Λ' (π i) = φ.vertex (modeVertex Λ i))
+    (he : ∀ i, modeEnd (π i) = (modeEnd i).map φ.endMap)
+    (hπ : ∀ e i z, α z ^ modeCharge p₂ q₂ q₂' (π (Sum.inr (Sum.inl ⟨e, i⟩))) = z ^ q e i)
+    {T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ}
+    {T' : ∀ x, Matrix (VertexMode n r s Λ' x) (VertexMode n r s Λ' x) ℂ}
+    {B B' : ∀ e, Matrix (r e ⊕ s e) (r e ⊕ s e) ℂ}
+    (hT : ∀ x i j, T x i j ≠ 0 → modeCharge p q q' i.val + modeCharge p q q' j.val = 0)
+    (hB : ∀ e i j, B e i j ≠ 0 → Sum.elim (q e) (q' e) i + Sum.elim (q e) (q' e) j = 0)
+    (hT' : ∀ x i j, T' x i j ≠ 0 → modeCharge p₂ q₂ q₂' i.val + modeCharge p₂ q₂ q₂' j.val = 0)
+    (hB' : ∀ e i j, B' e i j ≠ 0 → Sum.elim (q₂ e) (q₂' e) i + Sum.elim (q₂ e) (q₂' e) j = 0)
+    (hTT : ∀ x (i j : VertexMode n r s Λ x) (i' j' : VertexMode n r s Λ' (φ.vertex x)),
+      i'.val = π i.val → j'.val = π j.val →
+      T' _ i' j' - T' _ j' i' = η i.val * η j.val * (T x i j - T x j i))
+    (hBB : ∀ e i j i' j', linkIncl (φ.link e) i' = π (linkIncl e i) →
+      linkIncl (φ.link e) j' = π (linkIncl e j) →
+      B' _ i' j' - B' _ j' i' = η (linkIncl e i) * η (linkIncl e j) * (B e i j - B e j i)) :
+    IsSymmetry φ α (gaussian T B hT hB) (gaussian T' B' hT' hB') (monomial π η) (fun _ ↦ 1)
+      fun _ ↦ 1 := by
+  unfold gaussian
+  refine isSymmetry_gaussian_monomial hη hv he (fun e i z ↦ ?_) _ _ _ _ hTT hBB
+  have hc : ∀ i z, modeChar (fun x i ↦ zpowGroupHom (p₂ x i)) (fun e i ↦ zpowGroupHom (q₂ e i))
+      (fun e i ↦ zpowGroupHom (q₂' e i)) i z = z ^ modeCharge p₂ q₂ q₂' i := by
+    rintro (i | i | i) z <;> rfl
+  rw [hc]
+  exact hπ e i z
 
 end GaugedU1
 
