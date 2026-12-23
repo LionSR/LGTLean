@@ -274,6 +274,21 @@ connectedness hypotheses must be supplied), arXiv:2410.18947 (self-contained
 proofs; the theorems need left and right injectivity of the link tensors,
 which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
+### Stage 9b. Error bounds for quantum simulation, in general form
+
+The errors of a quantum simulation of a lattice gauge theory have four origins. For each the
+library proves a theorem about an arbitrary system, with explicit constants and as few
+hypotheses as the argument uses, and obtains the gauge theory by verifying them. The general
+theorems mention no gauge theory; they are stated here until their interface is settled, and
+belong in QICLean.
+
+| Error | General theorem | Instance |
+|---|---|---|
+| energy penalty, at low energy | the Schrieffer–Wolff transformation for any projection of `H₀` separated by a gap, at every order (1105.0675, `sec:SW`) | effective plaquette Hamiltonians |
+| energy penalty, at all energies and long times | local Schrieffer–Wolff at every order for `λ Σ_x N_x + H` on any net of local algebras; for the best order an error quasi-exponentially small in `λ` and conservation of `Σ_x N_x` for times as long (1509.05386, `thm: mainstatic`, `thm: conservation d`) | the violation of the Gauss law under `λ Σ_v G_v²` or `λ Σ_v c_v G_v` (2007.00668) |
+| product formula | order `p` with nested commutators (1912.08854), in any Banach algebra where the exponentials are contractions | electric, magnetic and matter terms on any lattice (1804.02082) |
+| truncation of the link space | leakage and truncation of the Hamiltonian for `H = H_W + H_R`, `H_W` changing a quantum number by at most one (2110.06942) | `U(1)` flux, `SU(2)` spin, bosonic matter |
+
 ### Stage 9. Digital simulation (optional)
 
 Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
