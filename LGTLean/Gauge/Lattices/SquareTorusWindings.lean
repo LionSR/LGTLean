@@ -32,7 +32,8 @@ auxiliary `ℤ₂` gauge field of arXiv:1805.05347, line 446
 
 ## Main definitions
 
-* `LGT.Z2.cyclicPrefixProd` — the product of the values of a function on `ZMod n` before `x`.
+* `LGT.Z2.cyclicPrefixProd`, `LGT.Z2.cyclicPrefixSum` — the product, or the sum, of the values of a
+  function on `ZMod n` before `x`.
 * `LGT.Z2.rowLoop`, `LGT.Z2.columnLoop` — the non-contractible cycles of the torus.
 * `LGT.Z2.winding` — the holonomies around the two non-contractible cycles.
 * `LGT.Z2.windingConfig` — the flat configuration with prescribed windings.
@@ -103,12 +104,15 @@ theorem apply_eq_apply_zero_of_add_one [NeZero n] {α : Type*} (f : ZMod n → �
 
 /-- The product `f 0 * f 1 * ⋯ * f (x - 1)` of the values of `f` before `x`, with `x` read as
 an integer between `0` and `n - 1`. -/
+@[to_additive cyclicPrefixSum /-- The sum `f 0 + f 1 + ⋯ + f (x - 1)` of the values of `f` before
+`x`, with `x` read as an integer between `0` and `n - 1`. -/]
 def cyclicPrefixProd {M : Type*} [CommMonoid M] (f : ZMod n → M) (x : ZMod n) : M :=
   ∏ s ∈ range x.val, f s
 
 variable {M : Type*} [CommMonoid M] (f : ZMod n → M)
 
 /-- The empty prefix product is `1`. -/
+@[to_additive cyclicPrefixSum_zero /-- The empty prefix sum is `0`. -/]
 theorem cyclicPrefixProd_zero : cyclicPrefixProd f 0 = 1 := by
   simp [cyclicPrefixProd]
 
@@ -116,6 +120,8 @@ variable [NeZero n]
 
 /-- The product of `f` over `n` consecutive residues starting at `a` is the product over all of
 `ZMod n`. -/
+@[to_additive /-- The sum of `f` over `n` consecutive residues starting at `a` is the sum over all
+of `ZMod n`. -/]
 theorem prod_range_natCast_add (a : ℕ) :
     ∏ s ∈ range n, f ((a + s : ℕ) : ZMod n) = ∏ x, f x := by
   rw [← Fin.prod_univ_eq_prod_range (fun s ↦ f ((a + s : ℕ) : ZMod n))]
@@ -130,6 +136,8 @@ theorem prod_range_natCast_add (a : ℕ) :
 
 /-- When the product of all values of `f` is `1`, the prefix product at the residue of `a` is
 the product of the first `a` values. -/
+@[to_additive cyclicPrefixSum_natCast /-- When the sum of all values of `f` is `0`, the prefix sum
+at the residue of `a` is the sum of the first `a` values. -/]
 theorem cyclicPrefixProd_natCast (hf : ∏ s, f s = 1) (a : ℕ) :
     cyclicPrefixProd f a = ∏ s ∈ range a, f s := by
   have hq : ∀ b q : ℕ, ∏ s ∈ range (b + n * q), f s = ∏ s ∈ range b, f s := fun b q ↦ by
@@ -140,6 +148,8 @@ theorem cyclicPrefixProd_natCast (hf : ∏ s, f s = 1) (a : ℕ) :
   rw [cyclicPrefixProd, ZMod.val_natCast, ← hq (a % n) (a / n), Nat.mod_add_div]
 
 /-- A step of the prefix product around a cycle whose total product is `1`. -/
+@[to_additive cyclicPrefixSum_add_one /-- A step of the prefix sum around a cycle whose total sum
+is `0`. -/]
 theorem cyclicPrefixProd_add_one (hf : ∏ s, f s = 1) (x : ZMod n) :
     cyclicPrefixProd f (x + 1) = cyclicPrefixProd f x * f x := by
   rw [← ZMod.natCast_zmod_val x, ← Nat.cast_succ, cyclicPrefixProd_natCast f hf,
@@ -245,7 +255,8 @@ def columnWalk (x : ZMod L) : (n : ℕ) → (y : ZMod L) →
   | n + 1, y => .forward ((x, y), true) (columnWalk x n (y + 1))
 
 /-- The holonomy of a horizontal walk is the product over its links. -/
-theorem holonomy_rowWalk (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L) :
+theorem holonomy_rowWalk {A : Type*} [CommGroup A]
+    (g : (ZMod L × ZMod L) × Bool → A) (y : ZMod L) :
     ∀ (n : ℕ) (x : ZMod L), (rowWalk y n x).holonomy g = ∏ i ∈ range n, g ((x + i, y), false)
   | 0, x => by simp [rowWalk, Lattice.Path.holonomy]
   | n + 1, x => by
@@ -255,7 +266,8 @@ theorem holonomy_rowWalk (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L)
       add_comm (1 : ZMod L)]
 
 /-- The holonomy of a vertical walk is the product over its links. -/
-theorem holonomy_columnWalk (g : (ZMod L × ZMod L) × Bool → ℤˣ) (x : ZMod L) :
+theorem holonomy_columnWalk {A : Type*} [CommGroup A]
+    (g : (ZMod L × ZMod L) × Bool → A) (x : ZMod L) :
     ∀ (n : ℕ) (y : ZMod L), (columnWalk x n y).holonomy g = ∏ i ∈ range n, g ((x, y + i), true)
   | 0, y => by simp [columnWalk, Lattice.Path.holonomy]
   | n + 1, y => by
@@ -297,13 +309,15 @@ theorem winding_mul (g g' : (ZMod L × ZMod L) × Bool → ℤˣ) :
 
 /-- The holonomy of the row loop at height `y` is the product of the horizontal links of the
 row. -/
-theorem holonomy_rowLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (y : ZMod L) :
+theorem holonomy_rowLoop {A : Type*} [CommGroup A]
+    (g : (ZMod L × ZMod L) × Bool → A) (y : ZMod L) :
     (rowLoop y).holonomy g = ∏ x, g ((x, y), false) := by
   rw [rowLoop, Lattice.Path.holonomy_cast, holonomy_rowWalk]
   simpa using prod_range_natCast_add (fun x ↦ g ((x, y), false)) 0
 
 /-- The holonomy of the column loop `x` is the product of the vertical links of the column. -/
-theorem holonomy_columnLoop (g : (ZMod L × ZMod L) × Bool → ℤˣ) (x : ZMod L) :
+theorem holonomy_columnLoop {A : Type*} [CommGroup A]
+    (g : (ZMod L × ZMod L) × Bool → A) (x : ZMod L) :
     (columnLoop x).holonomy g = ∏ y, g ((x, y), true) := by
   rw [columnLoop, Lattice.Path.holonomy_cast, holonomy_columnWalk]
   simpa using prod_range_natCast_add (fun y ↦ g ((x, y), true)) 0

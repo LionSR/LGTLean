@@ -1,0 +1,117 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Coulomb Field and the Coulomb Energy on the Torus}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file \texttt{main.tex},
+appendix \texttt{appformulation}, split the electric field of compact QED on the
+$L\times L$ torus into the gradient of a potential $\phi$, the curl of a height
+function and a constant. For static charges $Q$ of total zero the potential
+solves
+\begin{align}
+    -\Delta\phi=Q,\qquad
+    \Delta f(x)=\sum_{i=1}^{2}\bigl(f(x+e_i)+f(x-e_i)-2f(x)\bigr).
+    \label{eq:bezc20_ce_poisson}
+\end{align}
+With $D(k)=4-2\cos(2\pi k_1/L)-2\cos(2\pi k_2/L)$ and
+\begin{align}
+    S(x)=\sum_yQ(y)\sum_{k\neq0}\frac{e^{2\pi ik\cdot(x-y)/L}}{D(k)},
+    \label{eq:bezc20_ce_sum}
+\end{align}
+the source prints (lines 632--634)
+\begin{align}
+    \phi=\tfrac1L\,S,
+    \label{eq:bezc20_ce_printed_solution}
+\end{align}
+and the same prefactor for the field $\epsilon$ on the plaquettes (lines
+653--657). For two opposite charges at distance $d$ on one row it prints the
+Coulomb energy (line 697)
+\begin{align}
+    E_C=\frac{g^2}{2}\Bigl(\frac{d^2}{L^2}+\sum_{x,i}E^L_i(x)\Bigr),
+    \qquad E^L_i(x)=-(\phi(x+e_i)-\phi(x)).
+    \label{eq:bezc20_ce_printed_energy}
+\end{align}
+
+\section{Corrected statement}
+
+\paragraph{The prefactor.}
+Each character is an eigenfunction of $-\Delta$ with eigenvalue $D(k)$, and
+$\sum_ke^{2\pi ik\cdot x/L}=L^2\delta_{x,0}$. Hence, for every $Q$,
+\begin{align}
+    -\Delta S=L^2Q-\sum_yQ(y).
+    \label{eq:bezc20_ce_laplacian}
+\end{align}
+For $Q\neq0$ of total zero, $cS$ solves~(\ref{eq:bezc20_ce_poisson}) if and only
+if $c=1/L^2$. The printed~(\ref{eq:bezc20_ce_printed_solution}) solves
+$-\Delta\phi=LQ$ instead. For $L=2$ and unit charges $Q=\delta_{(0,0)}-\delta_{(1,0)}$
+it gives $-\Delta\phi(0,0)=2$, and the charge there is $1$. One factor $1/L$ is
+contained in the unitary Fourier transform of $Q$ that the source uses
+elsewhere.
+
+\paragraph{The energy.}
+Let $T$ be any integer flux, $m$ its mean over the links of either direction,
+$-\Delta\phi=\operatorname{div}T$ and $-\Delta\epsilon=\operatorname{rot}T$. For
+every height function $n$ on the plaquettes,
+\begin{align}
+    \sum_{x,i}(T+\operatorname{curl}n)_i(x)^2
+     & =L^2(m_1^2+m_2^2)+\sum_{x,i}E^L_i(x)^2 \notag\\
+     & \quad+\sum_p\sum_{i=1}^{2}
+    (n_p-n_{p-e_i}+\epsilon_p-\epsilon_{p-e_i})^2 .
+    \label{eq:bezc20_ce_pythagoras}
+\end{align}
+For the straight string between the two charges $m=(d/L^2,0)$, so that
+\begin{align}
+    E_C=\frac{g^2}{2}\Bigl(\frac{d^2}{L^2}+\sum_{x,i}E^L_i(x)^2\Bigr).
+    \label{eq:bezc20_ce_energy}
+\end{align}
+The sum of $E^L_i(x)$ over the torus, printed
+in~(\ref{eq:bezc20_ce_printed_energy}), is zero for every $\phi$, while the sum
+of the squares is positive whenever $Q\neq0$. For $L=2$, $d=1$ and the charges
+above, $\phi$ takes the values $\pm\frac3{16}$ and $\pm\frac1{16}$; the sum of the
+squares is $\sum_x\phi(x)Q(x)=\frac38$, and the printed energy $\frac{g^2}{2}\cdot\frac14$
+should be $\frac{g^2}{2}\cdot\frac58$.\footnote{Formal declarations, in
+\path{LGTLean/Gauge/Lattices/SquareTorusPoisson.lean}:
+\leanid{LGT.SquareTorus.neg_laplacian_fourierSum},
+\leanid{LGT.SquareTorus.neg_laplacian_smul_fourierSum_iff},
+\leanid{LGT.SquareTorus.not_forall_neg_laplacian_printed},
+\leanid{LGT.SquareTorus.sum_sq_add_curl},
+\leanid{LGT.SquareTorus.sum_coulombField} and
+\leanid{LGT.SquareTorus.sum_sq_coulombField_pos}; and in
+\path{LGTLean/Examples/CompactQEDTorus.lean}:
+\leanid{LGT.CompactQED.coulombEnergy_string}. The numbers for $L=2$ are computed
+by hand and are not formalized.}
+
+\section{Consequences}
+
+The Hamiltonian in the plaquette variables, \texttt{Hamiltonianref} of the
+source, holds with the corrected $\phi$, $\epsilon$ and $E_C$, for all static
+charges and in all winding sectors. With the printed energy the static potential
+would lose its Coulomb part.
+
+\section{Verdict}
+
+The prefactor in~(\ref{eq:bezc20_ce_printed_solution}) must be $1/L^2$ and the
+Coulomb field in~(\ref{eq:bezc20_ce_printed_energy}) must be squared. Both
+corrected statements are formalized, and both printed ones are refuted.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}
