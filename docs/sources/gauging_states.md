@@ -117,7 +117,7 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted. Formalized (`Examples/Z2GaugeHiggs.lean`); the gauged state is the generic gauging map (`LGT.Z2GaugeHiggs.gaugeAverage_vacuum_eq_gaugingMap`, `cnot_gaugingMap_plus`).
 13. **B: û group law and neighbour commutation under ω≡1 plus |v⟩, Z_g** (B:709–842). Pictorial proof.
 14. **B: 𝒢U_g=𝒢 and compatibility `compgau`** (B:883–1008, App. A). Proved pictorially, three-site case only.
-15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for MPO symmetries (`States/MPOGauging/ResidualSymmetry.lean`) and for on-site symmetries of a finite group on any lattice (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`); the MPO case is open (`gk22_onsite_scope.tex`).
+15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for MPO symmetries (`States/MPOGauging/ResidualSymmetry.lean`) and for on-site symmetries of a finite group on any lattice (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`) (`gk22_onsite_scope.tex`).
 16. **B: on-site reduction and gauged-MPS tensor** (B:1085–1231). Proved pictorially. Formalized on the ring for on-site symmetries (`LGT.MPS.gaugingMap_mpv`, `gaugingMap_mpv_of_intertwine`), with `V_g⁻¹V_h` in place of the action tensors and L-symbols.
 
 ## 7. Imprecisions and likely gaps
