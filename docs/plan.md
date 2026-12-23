@@ -620,7 +620,7 @@ Stage 4, started:
   splits into copies of `D^{J₀}` and irreducibles not equivalent to it
   (`Matrix.exists_isotypicDecomposition`, `States/CompleteReducibility.lean`), and the space of
   elementary `A` blocks has dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`
-  (`LGT.MPS.finrank_elementaryABlock`, `States/MatterTensorBlocks.lean`); Proposition 8
+  (`LGT.MPS.finrank_elementaryABlocks`, `States/MatterTensorBlocks.lean`); Proposition 8
   (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each normal component
   (`States/NormalComponents.lean`), and the lemma of Proposition 7 that `E_AB` and `E_BA` have equal
   spectral radii (local fix: the source says equal spectra, l.2267, which fails at zero)
@@ -649,7 +649,7 @@ Stage 4, started:
   hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
   `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
   `exists_physicalSpace_decomposition_of_unitary`,
-  `exists_elementaryABlock_iff_of_unitary_of_unitary`
+  `hasClebschGordanForm_of_unitary`
 - [x] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
   (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
   `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);

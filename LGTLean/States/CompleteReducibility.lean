@@ -12,7 +12,7 @@ import LGTLean.States.TensorProductIrreducibles
 
 Proposition `lem:WigEckClassA` describes an elementary block of the matter tensor through a
 decomposition of `\overline{X} ⊗ Y` into irreducible representations, whose coefficients are
-the Clebsch–Gordan coefficients. `LGT.MPS.elementaryABlock_iff_exists_eq_sum` takes such a
+the Clebsch–Gordan coefficients. `LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum` takes such a
 decomposition (`Matrix.IsotypicDecomposition`) as a hypothesis. It exists by complete
 reducibility (`Matrix.exists_isotypicDecomposition`): for a family `ρ` of matrices whose
 invariant subspaces have invariant complements (`Matrix.HasInvariantComplements`) and any family
@@ -25,15 +25,15 @@ and for a continuous representation of a compact group, such as a finite group w
 topology (`Matrix.hasInvariantComplements_of_continuous`).
 
 With it, Proposition `lem:WigEckClassA` holds with no decomposition among the hypotheses
-(`LGT.MPS.exists_elementaryABlock_iff_of_hasInvariantComplements`): `X^∨ ⊗ Y` is a linear
+(`LGT.MPS.hasClebschGordanForm_of_hasInvariantComplements`): `X^∨ ⊗ Y` is a linear
 representation when `X` and `Y` are projective representations with the same multiplier
 (`ProjectiveRepresentation.contragredientKronecker`), unitary when they are and continuous when
 they are.
 
 The representations of the source are unitary (lines 457–463), and
-`LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_unitary` has its hypotheses, for any group.
+`LGT.MPS.hasClebschGordanForm_of_unitary` has its hypotheses, for any group.
 **Scope restriction (continuous representations):**
-`LGT.MPS.exists_elementaryABlock_iff_of_continuous` takes `X` and `Y` continuous for a compact
+`LGT.MPS.hasClebschGordanForm_of_continuous` takes `X` and `Y` continuous for a compact
 group, in place of unitary; the source allows finite or compact Lie groups (line 446) and
 requires the multipliers of a compact Lie group to be continuous (line 456). The multiplier of
 `Y` is that of `X`, the **Local fix** of `LGTLean.States.MatterTensorBlocks` for the misprint at
@@ -53,10 +53,10 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446, `thm:GenWi
 * `Matrix.exists_isotypicDecomposition` — complete reducibility in the block form of the
   Wigner–Eckart theorem, from invariant complements.
 * `ProjectiveRepresentation.contragredientKronecker` — the linear representation `X^∨ ⊗ Y`.
-* `LGT.MPS.exists_elementaryABlock_iff_of_hasInvariantComplements` — Proposition
+* `LGT.MPS.hasClebschGordanForm_of_hasInvariantComplements` — Proposition
   `lem:WigEckClassA` from complete reducibility of `X^∨ ⊗ Y`, with the dimension of the space of
-  elementary blocks; `LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_unitary` — for unitary
-  `X` and `Y`; `LGT.MPS.exists_elementaryABlock_iff_of_continuous` — for a compact group.
+  elementary blocks; `LGT.MPS.hasClebschGordanForm_of_unitary` — for unitary
+  `X` and `Y`; `LGT.MPS.hasClebschGordanForm_of_continuous` — for a compact group.
 -/
 
 open Matrix Module
@@ -250,84 +250,51 @@ variable {G : Type} [Group G] {γ : ScalarCocycle G} {d D₁ D₂ : ℕ}
 
 /-- **Proposition `lem:WigEckClassA` from complete reducibility.** Let `𝓒 = D^{J₀}` be
 irreducible and `X`, `Y` projective representations with the same multiplier `γ` such that every
-subspace invariant under `X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, has an invariant complement. There is a
-decomposition `U` of `X^∨ ⊗ Y` into `k₀` copies of `D^{J₀}` and irreducible blocks `D^J` of
-positive dimension not equivalent to `D^{J₀}`, and `A` satisfies
-`Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)` (`eq:AGroupTrans`) if and only if
-`A^M_{mn} = Σ_{J < k₀} α_J U_{(M,J),(m,n)}` for some constants `α_J`. When `𝓒` has positive
-dimension the `α_J` are unique, and the solutions `A` form a space whose dimension is the
-multiplicity `k₀` of `D^{J₀}` in `X^∨ ⊗ Y`. Source: arXiv:1708.00362v2, `def:ElementaryAblock`
+subspace invariant under `X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, has an invariant complement. Then
+`X^∨ ⊗ Y` decomposes into copies of `D^{J₀}` and irreducible blocks not equivalent to it, and the
+solutions of `eq:AGroupTrans` are the combinations of the Clebsch–Gordan coefficients
+(`LGT.MPS.HasClebschGordanForm`). Source: arXiv:1708.00362v2, `def:ElementaryAblock`
 (line 1191) and `lem:WigEckClassA` (line 1200, proof at lines 2320–2336), with `thm:GenWigEck`
 (line 560). -/
-theorem exists_elementaryABlock_iff_of_hasInvariantComplements (hΘ : IsIrreducibleAction Θ)
+theorem hasClebschGordanForm_of_hasInvariantComplements (hΘ : IsIrreducibleAction Θ)
     (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
     (h : HasInvariantComplements fun g ↦ X.contragredientKronecker Y g) :
-    ∃ (k₀ k₁ : ℕ) (E : IsotypicDecomposition Θ (fun g ↦ (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ
-        ⊗ₖ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ)) (Fin k₀) (Fin k₁)), (∀ J, 0 < E.n J) ∧
-      (∀ A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ,
-        (∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
-        ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (.inl (M, J)) (m, n)) ∧
-      (d ≠ 0 → ∀ S : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ),
-        (∀ A, A ∈ S ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) →
-        finrank ℂ S = k₀) := by
+    HasClebschGordanForm Θ X.X (fun g ↦ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ))
+      fun g ↦ X.contragredientKronecker Y g := by
   obtain ⟨k₀, k₁, E, hE⟩ := exists_isotypicDecomposition Θ h
-  refine ⟨k₀, k₁, E, hE, fun _ ↦ elementaryABlock_iff_exists_eq_sum hΘ E, fun hd S hS ↦ ?_⟩
+  refine ⟨k₀, k₁, E, hE, fun _ ↦ mem_elementaryABlocks_iff_exists_eq_sum hΘ E, fun hd ↦ ?_⟩
   have : NeZero d := ⟨hd⟩
-  rw [finrank_elementaryABlock hΘ E hS, Fintype.card_fin]
+  rw [finrank_elementaryABlocks hΘ E, Fintype.card_fin]
 
 /-- **Proposition `lem:WigEckClassA` for unitary representations, as printed**, for any group
 and with no topology. For unitary `X` and `Y` the representation `X^∨ ⊗ Y` is
-`\overline{X} ⊗ Y` and unitary, so its invariant subspaces have invariant orthogonal complements;
-the conclusion is that of `LGT.MPS.exists_elementaryABlock_iff_of_hasInvariantComplements`.
+`\overline{X} ⊗ Y` and unitary, so its invariant subspaces have invariant orthogonal complements.
 Source: arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200); the representations of the source are
 unitary and finite dimensional (lines 457–463). -/
-theorem exists_elementaryABlock_iff_of_unitary_of_unitary (hΘ : IsIrreducibleAction Θ)
+theorem hasClebschGordanForm_of_unitary (hΘ : IsIrreducibleAction Θ)
     (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
     (hXu : ∀ g, (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)
     (hYu : ∀ g, (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ) ∈ unitaryGroup (Fin D₂) ℂ) :
-    ∃ (k₀ k₁ : ℕ) (E : IsotypicDecomposition Θ (fun g ↦
-        (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ)
-        ⊗ₖ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ)) (Fin k₀) (Fin k₁)), (∀ J, 0 < E.n J) ∧
-      (∀ A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ,
-        (∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
-        ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (.inl (M, J)) (m, n)) ∧
-      (d ≠ 0 → ∀ S : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ),
-        (∀ A, A ∈ S ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) →
-        finrank ℂ S = k₀) := by
-  have hX : (fun g ↦ (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ
-      (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ)) = fun g ↦
-        (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ) :=
-    funext fun g ↦ by rw [inv_transpose_eq_map_conj (hXu g)]
-  rw [hX]
-  exact exists_elementaryABlock_iff_of_hasInvariantComplements hΘ X Y
-    (hasInvariantComplements_of_unitary
+    HasClebschGordanForm Θ X.X (fun g ↦ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ)) fun g ↦
+      (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ
+        (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ) := by
+  simpa only [ProjectiveRepresentation.contragredientKronecker_apply,
+    inv_transpose_eq_map_conj (hXu _)] using
+    hasClebschGordanForm_of_hasInvariantComplements hΘ X Y (hasInvariantComplements_of_unitary
       (ProjectiveRepresentation.contragredientKronecker_mem_unitaryGroup hXu hYu))
 
 /-- **Proposition `lem:WigEckClassA` for a compact group**, with `X` and `Y` continuous:
 the representation `X^∨ ⊗ Y` is continuous, so its invariant subspaces have invariant
-complements (`Matrix.hasInvariantComplements_of_continuous`), and the conclusion is that of
-`LGT.MPS.exists_elementaryABlock_iff_of_hasInvariantComplements`. A finite group is the case of
+complements (`Matrix.hasInvariantComplements_of_continuous`). A finite group is the case of
 the discrete topology. Source: arXiv:1708.00362v2, `def:ElementaryAblock` (line 1191) and
 `lem:WigEckClassA` (line 1200), for `G` finite or compact Lie (line 446). -/
-theorem exists_elementaryABlock_iff_of_continuous [TopologicalSpace G] [IsTopologicalGroup G]
+theorem hasClebschGordanForm_of_continuous [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] (hΘ : IsIrreducibleAction Θ)
     (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
     (hX : Continuous X.X) (hY : Continuous Y.X) :
-    ∃ (k₀ k₁ : ℕ) (E : IsotypicDecomposition Θ (fun g ↦ (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ
-        ⊗ₖ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ)) (Fin k₀) (Fin k₁)), (∀ J, 0 < E.n J) ∧
-      (∀ A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ,
-        (∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) ↔
-        ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (.inl (M, J)) (m, n)) ∧
-      (d ≠ 0 → ∀ S : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ),
-        (∀ A, A ∈ S ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
-          (↑(X.X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (Y.X g : Matrix _ _ ℂ)) →
-        finrank ℂ S = k₀) :=
-  exists_elementaryABlock_iff_of_hasInvariantComplements hΘ X Y
+    HasClebschGordanForm Θ X.X (fun g ↦ (Y.X g : Matrix (Fin D₂) (Fin D₂) ℂ))
+      fun g ↦ X.contragredientKronecker Y g :=
+  hasClebschGordanForm_of_hasInvariantComplements hΘ X Y
     (hasInvariantComplements_of_continuous _ (X.continuous_contragredientKronecker hX hY))
 
 end MPS
