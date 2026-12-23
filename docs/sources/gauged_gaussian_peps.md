@@ -248,3 +248,12 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | E15 | proved as printed for `SU(N)`, with the missing reason; fails for a subgroup of `U(2)` | `Examples/PEPS/LeftRightSinglets.lean` | `zwbc16_left_right_singlets.tex` |
 | E11 (i) | the two printed corrections are the same state for `SU(2)`, and the printed expansion contradicts the printed value `z⁴/2` | `Examples/PEPS/PlaquetteExpansion.lean` | `zwbc16_plaquette_expansion.tex` |
 | E11 (ii) | not done: the coefficient `z⁴/4` needs the contraction of the bonds | | |
+| P1' | proved for every size: `Λ(M)e_S = Σ_{\|T\|=\|S\|} det(M_{T,S}) e_T`, and every linear functional of `Λ(D(g))` is a combination of minors of `D(g)` | `Realization/FermionFockMinors.lean`: `secondQ_basis`, `secondQ_mem_span_minors` | none needed |
+| P1 | proved: for `D(g)` of size two and determinant one the span of `1` and `D_{ab}` | the same file: `secondQ_mem_span_coeff` | none needed |
+| E12 | dropped: the continuum limit is not a formal statement in the source; that the printed operator is not Hermitian says nothing about it | | |
+| E13 | dropped: an index in an asymptotic formula, not used in this library | | |
+| E14 | dropped: misprinted matrix entries, visible from the lines around them and not used in this library | | |
+| E17 | dropped: "subgroup of dimension 5" is a slip of wording. The gauge invariance for a subgroup is an instance of P6 | | |
+| E18 | dropped: an interpretation without a proposition | | |
+| 6.4 | dropped, no notes: typographical slips without mathematical consequence. The first factor in Z 816 is corrected in the note of E10, and U 335 is covered by E16 | | |
+| P9, P10, Gaussian states | not done here: another branch formalizes the fermionic vertex states, their Gauss law, the contraction of the bonds and the covariance matrices | | |

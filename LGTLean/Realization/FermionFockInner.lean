@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.BasisInner
+import LGTLean.Net.AdjointPair
 import LGTLean.Realization.FermionFockBasis
 
 /-!
@@ -23,7 +23,7 @@ Source: the occupation basis of fermions with colours, arXiv:1607.08121, lines 1
 
 ## Main results
 
-* `ManyBody.star_basisInner` — the inner product is Hermitian.
+* `ManyBody.basisInner_basis_right` — `⟨u, b_i⟩` is the conjugate of a coefficient of `u`.
 * `LGT.FermionFock.inner_cdag`, `LGT.FermionFock.inner_c` — `c†_a` and `c_a` are adjoint.
 * `LGT.FermionFock.inner_one_one`, `LGT.FermionFock.c_one` — the vacuum.
 * `LGT.FermionFock.c_cdag_apply`, `LGT.FermionFock.cdag_cdag_apply`,
@@ -38,20 +38,6 @@ noncomputable section
 namespace ManyBody
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M]
-
-/-- `⟨b_i, v⟩` is the coefficient of `v` at `i`. -/
-theorem basisInner_basis_left (b : Module.Basis κ ℂ M) (i : κ) (v : M) :
-    basisInner b (b i) v = b.repr v i := by
-  rw [basisInner_apply, b.repr_self, Finsupp.sum_single_index (by simp), star_one, one_mul]
-
-/-- The inner product is Hermitian: `⟨u, v⟩* = ⟨v, u⟩`. -/
-theorem star_basisInner (b : Module.Basis κ ℂ M) (u v : M) :
-    star (basisInner b u v) = basisInner b v u := by
-  classical
-  rw [basisInner_eq_sum b (s := (b.repr u).support ∪ (b.repr v).support) Finset.subset_union_left,
-    basisInner_eq_sum b (s := (b.repr u).support ∪ (b.repr v).support) Finset.subset_union_right,
-    star_sum]
-  exact Finset.sum_congr rfl fun k _ ↦ by rw [star_mul', star_star, mul_comm]
 
 /-- `⟨u, b_i⟩` is the conjugate of the coefficient of `u` at `i`. -/
 theorem basisInner_basis_right (b : Module.Basis κ ℂ M) (u : M) (i : κ) :
