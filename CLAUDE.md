@@ -14,9 +14,13 @@ or the matter field, and gauge-invariant tensor network states. It depends on
 **Scope.** Finite lattices; gauge groups that are finite, or compact with link
 spaces in the flux or representation basis, where operators act on finitely
 supported wave functions and the untruncated theory is algebra. Truncations
-come after the untruncated statements, as compressions of them. The Euclidean
-formulation, the continuum limit and the analytic theory of the untruncated
-Hamiltonian are out of scope. See `docs/plan.md` for the architecture, the staged plan and its sources.
+come after the untruncated statements, as compressions of them. Since 2026-12-23
+the scope also includes the analytic theory of the untruncated Hamiltonian on `L²`
+of the gauge group, infinite volume, the Euclidean formulation and the continuum
+limit (Stages 10–14). See `docs/plan.md` for the architecture, the staged plan and
+its sources, and `docs/mass_gap.md` for the gap theorems. The mass gap of the
+four-dimensional continuum theory is open: never present a conditional or
+strong-coupling statement as a proof of it.
 
 ## Build Commands and Mathlib Cache Policy
 

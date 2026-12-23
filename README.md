@@ -19,10 +19,11 @@ channels) and Mathlib.
   supported wave functions, so the untruncated Hamiltonian, the Gauss law and
   the reductions are statements of algebra. Truncations are treated afterwards,
   as compressions of the untruncated model.
-- **Out of scope.** The Euclidean (path-integral) formulation, the continuum
-  limit, and the analytic theory of the untruncated Hamiltonian (essential
-  self-adjointness, spectra on `L²` of the gauge group). Statements about gaps
-  and propagation are made for finite-dimensional models only.
+- **Planned.** Gaps uniform in the volume, the analytic theory of the
+  untruncated Hamiltonian on `L²` of the gauge group, infinite volume, the
+  Euclidean formulation and the continuum limit. Nothing here is formalized yet;
+  the target theorems are in [`docs/mass_gap.md`](docs/mass_gap.md). The mass
+  gap of the four-dimensional continuum theory is open and is not claimed.
 
 ## Layout
 

@@ -27,8 +27,19 @@ representation basis, where operators act on finitely supported wave
 functions; no analysis is needed for them. Truncations are compressions of an
 untruncated representation, compared with it by a theorem.
 
-Out of scope: the Euclidean formulation, the continuum limit, and the analytic
-theory of the untruncated Hamiltonian on `L²` of the gauge group.
+Since 2026-12-23 the goal includes a fourth level:
+
+4. an **analytic statement on `L²` of the gauge group or for the lattice
+   measure**: the untruncated Kogut–Susskind Hamiltonian as a self-adjoint
+   operator, infinite volume, the Euclidean formulation with its transfer
+   matrix, and the continuum limit.
+
+Level 4 is Stages 10–14. It comes after the algebraic statements, which it does
+not replace, and is ordered so that every stage ends with a theorem without
+unproved hypotheses that other work can cite. The target theorems, the proof
+sketches and the literature are in [`mass_gap.md`](mass_gap.md). None of these
+stages claims the mass gap of the four-dimensional continuum theory, which is
+open.
 
 ## 2. Architecture
 
@@ -278,6 +289,42 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
 Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
+
+### Stage 10. A gapped nonabelian model in two space dimensions at every coupling
+
+The heat-bath Hamiltonian `Σ_e (1 − E_e)` of the two-dimensional Wilson weight:
+frustration free, gauge invariant, with a gap uniform in the volume for every
+finite gauge group and every `β`. Finite-dimensional, so it uses the matrix
+layers and QICLean's two-projection gap criterion as they are. Compact gauge groups
+follow after Stage 12. Sketch: `mass_gap.md`, section 2.
+
+### Stage 11. The strong-coupling gap of the Kogut–Susskind Hamiltonian
+
+A gap theorem in QICLean, without gauge theory, for a sum of gapped single-site terms with a
+product ground state perturbed by small bounded terms of finite range, uniform in the volume
+and in the local dimensions; then the Kogut–Susskind Hamiltonian with its
+magnetic term for finite groups, truncated `U(1)` and truncated `SU(2)`, with
+constants independent of the volume and of the truncation. Sketch:
+`mass_gap.md`, section 3.
+
+### Stage 12. The untruncated Hamiltonian on `L²` and infinite volume
+
+Peter–Weyl identification of the finitely supported link space with a dense
+subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
+spectrum as the limit of the truncated spectra; the gap of Stage 11 without
+truncation; the infinite-volume ground state.
+
+### Stage 13. The Euclidean formulation
+
+The Wilson measure on a finite lattice for a compact group; reflection
+positivity; the transfer matrix and its gap; the finite-size criterion by
+doubling; the Kogut–Susskind Hamiltonian as the anisotropic limit.
+
+### Stage 14. The continuum limit
+
+First two space-time dimensions, where the heat-kernel action is invariant under
+subdivision. In higher dimensions only reductions: theorems whose open
+hypothesis is one explicit statement, displayed as a hypothesis and never as an axiom.
 
 ## 4. Existing material to reuse
 
@@ -1636,7 +1683,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
-  spectrum of the closure stays out of scope
+  spectrum of the closure belongs to Stage 12
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:
@@ -1651,4 +1698,5 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Later stages are not started.
+Stages 10–14 (`mass_gap.md`) are not started; Stage 10 is next. Its first step is the
+two-region estimate of `mass_gap.md`, section 2.2.
