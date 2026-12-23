@@ -109,7 +109,6 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Colour
-import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
@@ -250,6 +249,7 @@ import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.LinkEntries
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
+import LGTLean.Reduction.Digital.PhaseCancellationTorus
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
