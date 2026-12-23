@@ -234,6 +234,24 @@ def virtualGauge (x : V) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
   modeAct (Pi.mulSingle x (Dm x g), fun e ↦ if Λ.src e = x then Dout e g else 1,
     fun e ↦ if Λ.dst e = x then Din e g else 1)
 
+theorem virtualGauge_mul_virtualGauge (x : V) (g h : G) :
+    virtualGauge Λ Dm Dout Din x g * virtualGauge Λ Dm Dout Din x h =
+      virtualGauge Λ Dm Dout Din x (g * h) := by
+  rw [virtualGauge, virtualGauge, virtualGauge, ← map_mul]
+  congr 1
+  refine Prod.ext ?_ (Prod.ext (funext fun e ↦ ?_) (funext fun e ↦ ?_))
+  · exact (Pi.mulSingle_mul x _ _).symm.trans (by rw [map_mul])
+  · by_cases h : Λ.src e = x <;> simp [h]
+  · by_cases h : Λ.dst e = x <;> simp [h]
+
+theorem virtualGauge_one (x : V) : virtualGauge Λ Dm Dout Din x 1 = 1 := by
+  rw [virtualGauge, ← map_one modeAct]
+  congr 1
+  refine Prod.ext ?_ (Prod.ext (funext fun e ↦ ?_) (funext fun e ↦ ?_))
+  · simp
+  · by_cases h : Λ.src e = x <;> simp [h]
+  · by_cases h : Λ.dst e = x <;> simp [h]
+
 /-- **The transformation of the virtual modes at both ends of the link `e`** by the same group
 element. Source: arXiv:1710.11013, `translink`, lines 134–140. -/
 def linkAct (e : E) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
