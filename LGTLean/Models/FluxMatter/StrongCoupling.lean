@@ -34,8 +34,8 @@ for a fixed finite lattice.
 
 *Source.* The strong-coupling limit with staggered matter: Banks, Susskind and Kogut, Phys. Rev. D
 13 (1976) 1043, for the Schwinger model; Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines
-1077–1104, describe the expansion without dynamical matter. The error bounds are not in the sources; the method is
-that of Bravyi, DiVincenzo and Loss, arXiv:1105.0675.
+1077–1104, describe the expansion without dynamical matter. The error bounds are not in the
+sources; the method is that of Bravyi, DiVincenzo and Loss, arXiv:1105.0675.
 -/
 
 open scoped lp
