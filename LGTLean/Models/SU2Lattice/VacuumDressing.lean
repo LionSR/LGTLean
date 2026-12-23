@@ -26,7 +26,8 @@ commutes with the gauge transformations. The Gauss law then applies to `S⁻¹ �
 gauge-invariant eigenvector `Ψ`, and gives, with `δ = (3/8) g² - 4 e |β| (5/2)^k d`:
 
 * without charges, an energy is `E₀` or at least `E₀ + δ·girth(Λ)`;
-* with static charges of half-integer spin at `x` and `y`, an energy is at least `E₀ + δ·dist(x, y)`.
+* with static charges of half-integer spin at `x` and `y`, an energy is at least
+  `E₀ + δ·dist(x, y)`.
 
 The statements are about vectors of `M ⊗ ℂ^Ω`, with `M` the space of the charges and `Ω` the set of
 configurations. The bounds with the magnetic term are ours, by the expansion of
@@ -80,6 +81,19 @@ structure IsLoopFamily (A : ∀ x, Λ.Path x x → ConfigMatrix E N) : Prop wher
   conjTranspose_eq : ∀ {x} (p : Λ.Path x x), (A x p)ᴴ = A x p.reverse
   commute : ∀ (g : V → G) {x} (p : Λ.Path x x),
     Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (A x p)
+
+/-- **The matrices of the Wilson loops of a coupling form a loop family**, if the link variables
+have column sums at most `5/4` and the reverse link variables are their adjoints. -/
+theorem isLoopFamily_loopMatrix [DecidableEq V] [Fintype V]
+    {C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D}
+    (hU : ∀ m m', IsColumnBounded linkBasis (C.U m m') (5 / 4))
+    (hUrev : ∀ m m', IsColumnBounded linkBasis (C.Urev m m') (5 / 4))
+    (hC : ∀ m m', IsAdjointPair linkBasis (C.U m m') (C.Urev m' m)) :
+    IsLoopFamily D hD Λ N fun _ p ↦ loopMatrix D Λ C N p where
+  mem := loopMatrix_mem_supportedOperators D Λ C N
+  sum_norm_le := sum_norm_loopMatrix_le D Λ hU hUrev N
+  conjTranspose_eq := conjTranspose_loopMatrix D Λ hC N
+  commute g _ p := commute_gaugeMatrix_loopMatrix D hD Λ C N g p
 
 /-- The electric energy of the states of a link. -/
 abbrev linkEnergy (g2 : ℝ) (_ : E) (a : TruncatedLabel N) : ℝ :=
@@ -433,6 +447,7 @@ theorem dressed_mem_physical
   rw [TensorProduct.map_tmul, h1, Matrix.mulVecLin_apply, hS.mulVec_dressed ⟨_, ⟨g, rfl⟩, rfl⟩
     (fixesVacuum_gaugeMatrix D hD Λ N g).piKronecker_mulVec_vacuum]
 
+omit [DecidableEq V] in
 /-- **The ground state of the pure theory is unique.** -/
 theorem exists_eq_smul
     {Φ : (⨂[ℂ] _ : V, (Unit →₀ ℂ)) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}

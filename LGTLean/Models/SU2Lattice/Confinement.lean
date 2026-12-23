@@ -34,7 +34,7 @@ lines 1106–1157. The bounds with the magnetic term are ours.
 
 ## Main results
 
-* `LGT.SU2Lattice.Untruncated.linear_confinement_of_isSymmetricDressing` — the energies with two
+* `LGT.SU2Lattice.Untruncated.linear_confinement_of_isGaugeDressing` — the energies with two
   static charges, from the dressing of the vacuum.
 * `LGT.SU2Lattice.Untruncated.massGap_and_linearConfinement` — the mass gap and linear confinement
   on any finite lattice.
@@ -69,10 +69,12 @@ abbrev staticTruncatedStates (E : Type*) [Fintype E] [DecidableEq E] (q : V → 
     Submodule ℂ (StaticSpace E q) :=
   truncatedStates E (fun v ↦ Fin (q v + 1) → ℂ) N
 
-/-- The Hamiltonian of the theory with static charges of spin `q_v/2`. The charges do not enter
-the Hamiltonian, only the Gauss law. -/
-abbrev staticHamiltonian (q : V → ℕ) : Module.End ℂ (StaticSpace E q) :=
-  gaugeHamiltonian D hD Λ N plaq g2 β fun v ↦ Matter.static D (irrep D (q v))
+variable {D} in
+/-- The Hamiltonian of the theory with static charges of spin `q_v/2`, for a coupling of the links.
+The charges do not enter the Hamiltonian, only the Gauss law. -/
+abbrev staticHamiltonian (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D)
+    (q : V → ℕ) : Module.End ℂ (StaticSpace E q) :=
+  gaugeHamiltonian C Λ plaq g2 β fun v ↦ Matter.static D (irrep D (q v))
 
 /-- **Linear confinement** above the energy `E₀`: every energy of the gauge-invariant states with a
 static charge of half-integer spin at `x` and charges of integer spin at the vertices other than
@@ -83,11 +85,11 @@ def IsLinearlyConfining (δ E₀ : ℝ) : Prop :=
     ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) →
       ∀ Ψ ∈ staticTruncatedStates E q N,
         Ψ ∈ (staticSystem D (truncatedCoupling D hD N) Λ q).physical → Ψ ≠ 0 → ∀ lam : ℂ,
-          staticHamiltonian D hD Λ N plaq g2 β q Ψ = lam • Ψ →
+          staticHamiltonian Λ plaq g2 β (truncatedCoupling D hD N) q Ψ = lam • Ψ →
             ∃ t : ℝ, lam = t ∧ E₀ + δ * R ≤ t
 
 variable {D hD Λ N plaq g2 β} {δ E₀ : ℝ}
-  {S : (Matrix (Config fun _ : E ↦ TruncatedLabel N) (Config fun _ : E ↦ TruncatedLabel N) ℂ)ˣ}
+  {S : (ConfigMatrix E N)ˣ}
 
 /-- The image of `D` contains `-1` when it contains `SU(2)`. -/
 theorem exists_eq_neg_one (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ, ∃ g, D g = M) :
@@ -98,27 +100,16 @@ theorem exists_eq_neg_one (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) �
 
 /-- **The energies with two static charges, from the dressing of the vacuum.** Every configuration
 of the undressed state has at least `dist(x, y)` excited links by the Gauss law. -/
-theorem linear_confinement_of_isSymmetricDressing (hδ : 0 ≤ δ)
+theorem linear_confinement_of_isGaugeDressing (hδ : 0 ≤ δ)
     (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ, ∃ g, D g = M)
-    (hS : ProductVacuum.IsSymmetricDressing (zeroFlux E N) (hamiltonianMatrix D hD Λ N plaq g2 β)
-      δ (Matrix.piKronecker '' Set.range (gaugeMatrix D hD Λ N)) S E₀) :
+    (hS : IsGaugeDressing D hD Λ N (hamiltonianMatrix D hD Λ N plaq g2 β) δ S E₀) :
     IsLinearlyConfining D hD Λ N plaq g2 β δ E₀ := by
   intro q x y hx hv R hR Ψ hΨ hphys hne lam h
   obtain ⟨z, hz⟩ := exists_eq_neg_one hSU
-  let bM := fun v ↦ Pi.basisFun ℂ (Fin (q v + 1))
-  obtain ⟨t, rfl, ht⟩ := exists_eq_ofReal_of_mem_truncatedStates hS bM hΨ hne h
-  refine ⟨t, rfl, ?_⟩
-  rcases Nat.eq_zero_or_pos R with rfl | hR0
-  · rw [Nat.cast_zero, mul_zero, add_zero]
-    rcases ht with rfl | ht
-    · exact le_rfl
-    · linarith
-  · obtain ⟨φ, hφ, hφH, Ψ', hΨ', m, hrepr⟩ := exists_undressed hS bM hΨ hphys hne h
-    have key := hS.le_of_forall_le hR0 hφ hφH fun k hk ↦ by
-      rw [hrepr] at hk
-      rw [excited_zeroFlux]
-      exact le_card_excitedLinks_static D _ Λ hz hx hv hΨ' hR bM hk
-    rwa [Complex.ofReal_re, Complex.ofReal_re] at key
+  obtain ⟨t, rfl, -⟩ := exists_eq_ofReal_of_mem_truncatedStates hS hΨ hne h
+  obtain ⟨Φ, rfl⟩ := hΨ
+  exact ⟨t, rfl, hS.dist_le _ hδ hz hx hv hR hphys (fun h0 ↦ hne (by rw [h0, map_zero]))
+    (mulVecLin_lTensor_eq h)⟩
 
 variable (D hD Λ N plaq) {k d : ℕ}
 
@@ -142,9 +133,10 @@ theorem massGap_and_linearConfinement
     (hstrong : 4 * Real.exp 1 * |β| * (5 / 2) ^ k * d * (k + 1) ≤ g2 / 2 * (3 / 4)) :
     ∃ E₀ Ω, IsGappedVacuum D hD Λ N plaq g2 β (linkGap g2 β k d) E₀ Ω ∧
       IsLinearlyConfining D hD Λ N plaq g2 β (linkGap g2 β k d) E₀ := by
-  obtain ⟨S, E₀, hS⟩ := exists_isSymmetricDressing D hD Λ N plaq hg h0 hk hk1 hd hstrong
-  exact ⟨E₀, _, isGappedVacuum_of_isSymmetricDressing hSU hS,
-    linear_confinement_of_isSymmetricDressing
+  obtain ⟨S, E₀, hS⟩ := (isLoopFamily_truncatedLoop D hD Λ N).exists_isGaugeDressing hg h0 hk hk1 hd
+    hstrong
+  exact ⟨E₀, _, isGappedVacuum_of_isGaugeDressing hSU hS,
+    linear_confinement_of_isGaugeDressing
       ((by positivity : 0 ≤ g2 / 2 * (3 / 4) * ((k : ℝ) / (k + 1))).trans (le_linkGap hstrong))
       hSU hS⟩
 
@@ -180,19 +172,19 @@ theorem hypercubic_massGap_and_linearConfinement (hL : 4 ≤ L) (hn : 2 ≤ n)
     4 / 5 * (3 / 8 * g2) ≤ δ ∧ ∃ E₀ : ℝ,
       (∃ Ω ∈ pureTruncatedStates (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n) N,
         Ω ≠ 0 ∧ Ω ∈ (RepBasis.pureSystem (truncatedCoupling D hD N) Λ).physical ∧
-        pureHamiltonian D hD Λ N plaq g2 β Ω = (E₀ : ℂ) • Ω ∧
+        pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ω = (E₀ : ℂ) • Ω ∧
         ∀ Ψ ∈ pureTruncatedStates (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n) N,
-          pureHamiltonian D hD Λ N plaq g2 β Ψ = (E₀ : ℂ) • Ψ → ∃ c : ℂ, Ψ = c • Ω) ∧
+          pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ψ = (E₀ : ℂ) • Ψ → ∃ c : ℂ, Ψ = c • Ω) ∧
       (∀ Ψ ∈ pureTruncatedStates (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n) N,
         Ψ ∈ (RepBasis.pureSystem (truncatedCoupling D hD N) Λ).physical → Ψ ≠ 0 → ∀ lam : ℂ,
-          pureHamiltonian D hD Λ N plaq g2 β Ψ = lam • Ψ →
+          pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ψ = lam • Ψ →
             ∃ t : ℝ, lam = t ∧ (t = E₀ ∨ E₀ + 4 * δ ≤ t)) ∧
       ∀ (q : (Fin n → ZMod L) → ℕ) (x y : Fin n → ZMod L), Odd (q x) →
         (∀ v, v ≠ x → v ≠ y → Even (q v)) →
         ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) →
           ∀ Ψ ∈ staticTruncatedStates ((Fin n → ZMod L) × Fin n) q N,
             Ψ ∈ (staticSystem D (truncatedCoupling D hD N) Λ q).physical → Ψ ≠ 0 → ∀ lam : ℂ,
-              staticHamiltonian D hD Λ N plaq g2 β q Ψ = lam • Ψ →
+              staticHamiltonian Λ plaq g2 β (truncatedCoupling D hD N) q Ψ = lam • Ψ →
                 ∃ t : ℝ, lam = t ∧ E₀ + δ * R ≤ t := by
   intro Λ plaq δ
   have : Fact (1 < L) := ⟨by omega⟩

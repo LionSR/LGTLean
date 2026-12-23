@@ -435,19 +435,31 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Finite V] [Finite E] {Λ
   {matter : ∀ v, Matter D (Module.End ℂ (MM v))} {κM : V → Type*}
   (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
 
+/-- **The column sums of an `SU(2)` Wilson loop**, for a coupling of the links whose link variables
+have column sums at most `5/4`, and any matter: at most `(5/2)^k` for a closed path of `k ≥ 1`
+links, on every lattice. -/
+theorem isColumnBounded_wilsonLoop
+    {C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D}
+    (hU : ∀ m m', IsColumnBounded linkBasis (C.U m m') (5 / 4))
+    (hUrev : ∀ m m', IsColumnBounded linkBasis (C.Urev m m') (5 / 4))
+    {x : V} (p : Λ.Path x x) (h0 : p.length ≠ 0) :
+    IsColumnBounded (productBasis bM fun _ : E ↦ linkBasis)
+      ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).wilsonLoop p) ((5 / 2) ^ p.length) := by
+  have h := GaugeSystem.isColumnBounded_wilsonLoop (matter := matter) (bM := bM)
+    (bL := fun _ : E ↦ linkBasis) (link := fun _ ↦ C.gaugeLink)
+    (by norm_num : (0 : ℝ) ≤ 5 / 4) (fun _ ↦ hU) (fun _ ↦ hUrev) p h0
+  refine h.mono (le_of_eq ?_)
+  rw [Fintype.card_fin]
+  norm_num
+
 /-- **The column sums of an `SU(2)` Wilson loop**, with all spins on the links and any matter: at
 most `(5/2)^k` for a closed path of `k ≥ 1` links, on every lattice. -/
 theorem isColumnBounded_wilsonLoop_normCoupling {x : V} (p : Λ.Path x x) (h0 : p.length ≠ 0) :
     IsColumnBounded (productBasis bM fun _ : E ↦ linkBasis)
       ((GaugeSystem.tensor Λ (fun _ ↦ (normCoupling D hD).gaugeLink) matter).wilsonLoop p)
-      ((5 / 2) ^ p.length) := by
-  have h := GaugeSystem.isColumnBounded_wilsonLoop (matter := matter) (bM := bM)
-    (bL := fun _ : E ↦ linkBasis) (link := fun _ ↦ (normCoupling D hD).gaugeLink)
-    (by norm_num : (0 : ℝ) ≤ 5 / 4) (fun _ a b ↦ isColumnBounded_normCoupling_U hD a b)
-    (fun _ a b ↦ isColumnBounded_normCoupling_Urev hD a b) p h0
-  refine h.mono (le_of_eq ?_)
-  rw [Fintype.card_fin]
-  norm_num
+      ((5 / 2) ^ p.length) :=
+  isColumnBounded_wilsonLoop D bM (isColumnBounded_normCoupling_U hD)
+    (isColumnBounded_normCoupling_Urev hD) p h0
 
 /-- **The column sums of a truncated `SU(2)` Wilson loop**: at most `(5/2)^k` for a closed path of
 `k ≥ 1` links, on every lattice and for every cutoff. -/
@@ -455,15 +467,9 @@ theorem isColumnBounded_wilsonLoop_truncatedCoupling (N : ℕ) {x : V} (p : Λ.P
     (h0 : p.length ≠ 0) :
     IsColumnBounded (productBasis bM fun _ : E ↦ linkBasis)
       ((GaugeSystem.tensor Λ (fun _ ↦ (truncatedCoupling D hD N).gaugeLink) matter).wilsonLoop p)
-      ((5 / 2) ^ p.length) := by
-  have h := GaugeSystem.isColumnBounded_wilsonLoop (matter := matter) (bM := bM)
-    (bL := fun _ : E ↦ linkBasis) (link := fun _ ↦ (truncatedCoupling D hD N).gaugeLink)
-    (by norm_num : (0 : ℝ) ≤ 5 / 4)
-    (fun _ a b ↦ isColumnBounded_truncatedCoupling_U D hD N a b)
-    (fun _ a b ↦ isColumnBounded_truncatedCoupling_Urev D hD N a b) p h0
-  refine h.mono (le_of_eq ?_)
-  rw [Fintype.card_fin]
-  norm_num
+      ((5 / 2) ^ p.length) :=
+  isColumnBounded_wilsonLoop D bM (isColumnBounded_truncatedCoupling_U D hD N)
+    (isColumnBounded_truncatedCoupling_Urev D hD N) p h0
 
 end Matter
 
@@ -522,25 +528,45 @@ theorem electric_pureBasis (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k +
   refine GaugeSystem.tensor_linkEmb_tprod_of_eq_smul Λ _ _ e _ _ _ ?_
   rw [linkBasis_apply, RepBasis.electric_single, DFinsupp.single_smul]
 
-/-- **The matrix of a truncated Wilson loop** on the finitely many configurations with
-`j_e ≤ N/2` on every link, in the orthonormal basis. -/
-def truncatedLoop (N : ℕ) {x : V} (p : Λ.Path x x) :
+/-- **The matrix of a Wilson loop on the finitely many configurations with `j_e ≤ N/2`** on every
+link, in the orthonormal basis, for any coupling of the links. For the coupling cut off at spin
+`N/2` the Wilson loop preserves these configurations
+(`LGT.SU2Lattice.Untruncated.wilsonLoop_pureBasis_truncatedIndex`); for the coupling with all spins
+this is the compression of the Wilson loop to them. -/
+def loopMatrix (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) {x : V}
+    (p : Λ.Path x x) :
     Matrix (Config fun _ : E ↦ TruncatedLabel N) (Config fun _ : E ↦ TruncatedLabel N) ℂ :=
   Matrix.of fun z y ↦ (pureBasis V E).repr
-    ((RepBasis.pureSystem (truncatedCoupling D hD N) Λ).wilsonLoop p
-      (pureBasis V E (truncatedIndex V y))) (truncatedIndex V z)
+    ((RepBasis.pureSystem C Λ).wilsonLoop p (pureBasis V E (truncatedIndex V y)))
+      (truncatedIndex V z)
+
+/-- **The matrix of a truncated Wilson loop** on the configurations with `j_e ≤ N/2`. -/
+abbrev truncatedLoop (N : ℕ) {x : V} (p : Λ.Path x x) :
+    Matrix (Config fun _ : E ↦ TruncatedLabel N) (Config fun _ : E ↦ TruncatedLabel N) ℂ :=
+  loopMatrix D Λ (truncatedCoupling D hD N) N p
+
+/-- **The column sums of the matrix of a Wilson loop are at most `(5/2)^k`**, for a closed path of
+`k ≥ 1` links, independently of the lattice and of the cutoff. -/
+theorem sum_norm_loopMatrix_le
+    {C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D}
+    (hU : ∀ m m', IsColumnBounded linkBasis (C.U m m') (5 / 4))
+    (hUrev : ∀ m m', IsColumnBounded linkBasis (C.Urev m m') (5 / 4)) (N : ℕ)
+    {x : V} (p : Λ.Path x x) (h0 : p.length ≠ 0) (y : Config fun _ : E ↦ TruncatedLabel N) :
+    ∑ z, ‖loopMatrix D Λ C N p z y‖ ≤ (5 / 2) ^ p.length := by
+  have h := (isColumnBounded_wilsonLoop D (Λ := Λ) (matter := fun _ ↦ Matter.trivial D _)
+    (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) hU hUrev p
+    h0).sum_norm_repr_le (truncatedIndex V y)
+    (Finset.univ.map ⟨truncatedIndex V (N := N), truncatedIndex_injective⟩)
+  rw [Finset.sum_map] at h
+  exact h
 
 /-- **The column sums of the truncated Wilson loop are at most `(5/2)^k`**, for a closed path of
 `k ≥ 1` links, independently of the lattice and of the cutoff. -/
 theorem sum_norm_truncatedLoop_le (N : ℕ) {x : V} (p : Λ.Path x x) (h0 : p.length ≠ 0)
     (y : Config fun _ : E ↦ TruncatedLabel N) :
-    ∑ z, ‖truncatedLoop D hD Λ N p z y‖ ≤ (5 / 2) ^ p.length := by
-  have h := (isColumnBounded_wilsonLoop_truncatedCoupling D hD (Λ := Λ)
-    (matter := fun _ ↦ Matter.trivial D _) (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) N p
-    h0).sum_norm_repr_le (truncatedIndex V y)
-    (Finset.univ.map ⟨truncatedIndex V (N := N), truncatedIndex_injective⟩)
-  rw [Finset.sum_map] at h
-  exact h
+    ∑ z, ‖truncatedLoop D hD Λ N p z y‖ ≤ (5 / 2) ^ p.length :=
+  sum_norm_loopMatrix_le D Λ (isColumnBounded_truncatedCoupling_U D hD N)
+    (isColumnBounded_truncatedCoupling_Urev D hD N) N p h0 y
 
 /-- **The truncated Wilson loop of a plaquette has column sums at most `625/16`**, on every
 lattice and for every cutoff. -/
@@ -551,10 +577,12 @@ theorem sum_norm_truncatedLoop_plaquette_le (N : ℕ) {x : V} (p : Λ.Path x x) 
   rw [h4]
   norm_num
 
-/-- **The truncated Wilson loop acts on the links of its path only**: its matrix is supported on
+/-- **The matrix of a Wilson loop acts on the links of its path only**: it is supported on
 them. -/
-theorem truncatedLoop_mem_supportedOperators (N : ℕ) {x : V} (p : Λ.Path x x) :
-    truncatedLoop D hD Λ N p ∈ supportedOperators (fun _ : E ↦ TruncatedLabel N) p.links := by
+theorem loopMatrix_mem_supportedOperators
+    (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) (N : ℕ) {x : V}
+    (p : Λ.Path x x) :
+    loopMatrix D Λ C N p ∈ supportedOperators (fun _ : E ↦ TruncatedLabel N) p.links := by
   rw [mem_supportedOperators_iff]
   constructor
   · rintro z y ⟨e, he, hne⟩
