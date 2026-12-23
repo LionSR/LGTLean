@@ -25,7 +25,8 @@ This file mentions no gauge theory and belongs in QICLean, with `LGTLean/Net/Bas
 
 * `ManyBody.exists_orthonormal_basis` — the Gram–Schmidt basis.
 * `ManyBody.iSup_eigenspace_eq_top` — a locally finite symmetric operator is diagonalizable.
-* `ManyBody.exists_orthonormal_eigenbasis`.
+* `ManyBody.exists_orthonormal_eigenbasis`, and
+  `ManyBody.exists_orthonormal_eigenbasis_adapted` for a basis adapted to an invariant subspace.
 * `ManyBody.eq_basisInner` — a sesquilinear form for which `b` is orthonormal is
   `ManyBody.basisInner b`.
 * `ManyBody.basisInner_apply_of_eigenbasis` — `⟨u, T u⟩ = Σ_k λ_k |u_k|²`.
@@ -143,5 +144,61 @@ theorem exists_orthonormal_eigenbasis (h : Module.rank ℂ M ≤ Cardinal.aleph0
     (hT.conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.2 (hev k), hb.ne_zero k⟩))
   rw [hre, hev]
+
+/-- **An orthonormal eigenbasis adapted to a finite-dimensional invariant subspace** `F`: finitely
+many of its vectors span `F`. -/
+theorem exists_orthonormal_eigenbasis_adapted (h : Module.rank ℂ M ≤ Cardinal.aleph0)
+    (hT : T.IsSymmetric)
+    (hfin : ∀ f, ∃ W : Submodule ℂ M, FiniteDimensional ℂ W ∧ f ∈ W ∧ ∀ g ∈ W, T g ∈ W)
+    (F : Submodule ℂ M) [FiniteDimensional ℂ F] (hF : ∀ g ∈ F, T g ∈ F) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ M) (ev : κ → ℝ) (s : Finset κ), Orthonormal ℂ b ∧
+      (∀ k, T (b k) = (ev k : ℂ) • b k) ∧ Submodule.span ℂ (b '' s) = F := by
+  classical
+  have hF' : ∀ g ∈ Fᗮ, T g ∈ Fᗮ := fun g hg ↦ (Submodule.mem_orthogonal _ _).2 fun u hu ↦ by
+    rw [← hT u g]
+    exact (Submodule.mem_orthogonal _ _).1 hg _ (hF u hu)
+  obtain ⟨κ, c, ev, hc, hev⟩ := exists_orthonormal_eigenbasis (T := T.restrict hF)
+    ((Submodule.rank_le F).trans h) (hT.restrict_invariant hF)
+    fun f ↦ ⟨⊤, inferInstance, Submodule.mem_top, fun _ _ ↦ Submodule.mem_top⟩
+  obtain ⟨κ', c', ev', hc', hev'⟩ := exists_orthonormal_eigenbasis (T := T.restrict hF')
+    ((Submodule.rank_le Fᗮ).trans h) (hT.restrict_invariant hF') fun f ↦ by
+      obtain ⟨W, hW, hf, hi⟩ := hfin f
+      refine ⟨(W ⊔ F).comap Fᗮ.subtype, ?_, Submodule.mem_sup_left hf, fun g hg ↦ ?_⟩
+      · exact Module.Finite.of_injective
+          ((Fᗮ.subtype.domRestrict _).codRestrict (W ⊔ F) fun x ↦ x.2)
+          fun x y hxy ↦ Subtype.ext (Subtype.ext
+            (congrArg (fun z : ↥(W ⊔ F) ↦ (z : M)) hxy :))
+      · obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.1 hg
+        change T g ∈ W ⊔ F
+        have huv' : u + v = (g : M) := huv
+        rw [← huv', map_add]
+        exact Submodule.add_mem_sup (hi u hu) (hF v hv)
+  have : Finite κ := c.finite_index_of_rank_lt_aleph0 (Module.rank_lt_aleph0 ℂ F)
+  have := Fintype.ofFinite κ
+  let e := Submodule.prodEquivOfIsCompl F Fᗮ F.isCompl_orthogonal
+  let b := (c.prod c').map e
+  have hl : ∀ k, b (Sum.inl k) = c k := fun k ↦ by simp [b, e]
+  have hr : ∀ k, b (Sum.inr k) = c' k := fun k ↦ by simp [b, e]
+  refine ⟨κ ⊕ κ', b, Sum.elim ev ev', Finset.univ.map Function.Embedding.inl, ?_, ?_, ?_⟩
+  · rw [orthonormal_iff_ite]
+    rintro (k | k) (l | l)
+    · rw [hl, hl]
+      simpa using orthonormal_iff_ite.1 hc k l
+    · rw [hl, hr]
+      simpa using (Submodule.mem_orthogonal _ _).1 (c' l).2 _ (c k).2
+    · rw [hl, hr]
+      simpa using (Submodule.mem_orthogonal' _ _).1 (c' k).2 _ (c l).2
+    · rw [hr, hr]
+      simpa using orthonormal_iff_ite.1 hc' k l
+  · rintro (k | k)
+    · rw [hl]
+      exact congrArg Subtype.val (hev k)
+    · rw [hr]
+      exact congrArg Subtype.val (hev' k)
+  · have h1 : b '' (Finset.univ.map Function.Embedding.inl : Finset (κ ⊕ κ')) =
+        F.subtype '' Set.range c := by
+      ext x
+      simp [hl]
+    rw [h1, Submodule.span_image, c.span_eq, Submodule.map_top, Submodule.range_subtype]
 
 end ManyBody

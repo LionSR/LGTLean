@@ -202,6 +202,21 @@ theorem isLeast_casimir_eigenvalue_specialUnitary [Nontrivial n] (hT : IsColourB
 
 /-! ### The eigenbasis and the Poincaré inequality -/
 
+/-- The eigenvalues of `E²` in an eigenbasis of the representative functions of `SU(N)`: they vanish
+exactly for the constant functions and are otherwise at least `C_F`. -/
+theorem eigenvalue_eigenbasis_specialUnitary (hT : IsColourBasis T) {κ : Type*}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom n))} {ev : κ → ℝ}
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) :
+    (∀ k, ev k = 0 ↔ ∃ c, b k = algebraMap ℂ _ c) ∧
+      ∀ k, ev k = 0 ∨ fundamentalCasimir n ≤ ev k := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
+  refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
+  · rw [← casimir_eq_zero_iff_specialUnitary hT' hTh, casimir_eq_casimir hT hT', hev]
+    simp [b.ne_zero k]
+  · rcases casimir_eigenvalue_specialUnitary hT (b.ne_zero k) (hev k) with h | ⟨t, h, ht⟩
+    · exact Or.inl (by exact_mod_cast h)
+    · exact Or.inr (by rwa [Complex.ofReal_inj.1 h])
+
 variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
   (μ : Measure (specialUnitaryGroup n ℂ)) [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
   [μ.IsOpenPosMeasure]
@@ -221,12 +236,7 @@ theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T) :
   obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
     specialUnitaryHom_mem_unitaryGroup hTh fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
       ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)
-  refine ⟨κ, b, ev, hb, hev, fun k ↦ ?_, fun k ↦ ?_⟩
-  · rw [← casimir_eq_zero_iff_specialUnitary hT' hTh, hev]
-    simp [b.ne_zero k]
-  · rcases casimir_eigenvalue_specialUnitary hT' (b.ne_zero k) (hev k) with h | ⟨t, h, ht⟩
-    · exact Or.inl (by exact_mod_cast h)
-    · exact Or.inr (by rwa [Complex.ofReal_inj.1 h])
+  exact ⟨κ, b, ev, hb, hev, eigenvalue_eigenbasis_specialUnitary hT' hev⟩
 
 /-- **The Poincaré inequality on `SU(N)` with the sharp constant**: for the normalized Haar measure
 and a representative function `f`, `⟨f, E² f⟩ ≥ C_F ‖f - ∫ f‖²`. -/
