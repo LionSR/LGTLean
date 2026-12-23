@@ -26,7 +26,9 @@ sector, the representation basis, transformed by `D(g⁻¹)ᵀ` on `m` at the so
   intertwiners and weights (`LGTLean/Examples/PEPS/ClebschGordanVertex.lean`).
 
 The physical link space is here the span of all pairs `|m n⟩`; the link tensor vanishes on pairs
-in different sectors, so the state lies in the representation basis.
+in different sectors, so the state lies in the representation basis. In
+`LGT.PEPS.RepBasis.gpeps_rowInvariant_of_sectorPairs` the link carries only the pairs in the same
+sector.
 
 The set of labels `X` may be infinite in `LGT.PEPS.RepBasis.gpeps_rowInvariant`, as when the
 virtual legs and the links carry all irreducible representations of a compact group: each sector is
@@ -48,8 +50,10 @@ transformations of the link), 403–411 (`eqsym2`) and 434–437 (`eqBten2`, "st
 ## Main results
 
 * `LGT.PEPS.RepBasis.leftMatrix_linkTensor`, `LGT.PEPS.RepBasis.rightMatrix_linkTensor` — `eqsym2`.
+* `LGT.PEPS.RepBasis.gpeps_linkTensor_apply` — the coefficients of the state.
 * `LGT.PEPS.RepBasis.gpeps_rowInvariant` — gauge invariance from `eqsym1`, for infinitely many
-  sectors.
+  sectors; `LGT.PEPS.RepBasis.gpeps_rowInvariant_of_sectorPairs` when the states of a link are
+  only the pairs in the same sector.
 * `LGT.PEPS.RepBasis.gpeps_invariant` — the same for a finite set of labels.
 * `LGT.PEPS.RepBasis.twirl_sym`, `LGT.PEPS.RepBasis.twirl_eq_self` — the averaged tensors are
   exactly those satisfying `eqsym1`.
@@ -188,6 +192,42 @@ theorem rightMatrix_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β
 
 end Link
 
+/-! ### The coefficients of the state -/
+
+section Coefficients
+
+variable {V E : Type*} (Λ : Lattice V E) {P : V → Type*}
+
+/-- The labels that a configuration `|m_e n_e⟩` of the links puts on the virtual legs at a vertex:
+`n_e` on the leg at the target of `e` and `m_e` on that at its source, by `eqBten2`. -/
+def pairConfig (τ : E → X × X) (v : V) : LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v :=
+  fun q ↦ if q.1.2 then (τ q.1.1).2 else (τ q.1.1).1
+
+variable [Fintype V] [Fintype E] {j}
+
+/-- **The coefficients of the state** for the link tensor `eqBten2`: every link copies its state to
+its virtual legs, so the contraction has one term, the product of the weights of the links and of
+the entries of the vertex tensors. Source: arXiv:1511.08426, lines 382–390 and 434–437. -/
+theorem gpeps_linkTensor_apply
+    (A : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P v → ℂ) (β : E → ι → ℂ)
+    (σ : (v : V) → P v) {τ : E → X × X} (hτ : ∀ e, j (τ e).1 = j (τ e).2) :
+    gpeps Λ (fun _ ↦ X) A (fun e ↦ linkTensor j (β e)) σ τ =
+      (∏ e, β e (j (τ e).1)) * ∏ v, A v (pairConfig Λ τ v) (σ v) := by
+  unfold gpeps contraction bondProd
+  rw [finsum_eq_single _ (fun q ↦ if q.2 then (τ q.1).2 else (τ q.1).1)]
+  · congr 1
+    exact Finset.prod_congr rfl fun e _ ↦ by simp [linkTensor, hτ e]
+  · intro b hb
+    obtain ⟨⟨e, c⟩, hc⟩ := Function.ne_iff.mp hb
+    rw [Finset.prod_eq_zero (Finset.mem_univ e), zero_mul]
+    simp only [linkTensor, of_apply, ite_eq_right_iff]
+    rintro ⟨h1, h2, -⟩
+    cases c
+    · exact absurd h2 hc
+    · exact absurd h1 hc
+
+end Coefficients
+
 /-! ### Gauge invariance -/
 
 section RowGauge
@@ -195,12 +235,54 @@ section RowGauge
 variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] (Λ : Lattice V E) {P : V → Type*}
   {j}
 
-/-- **Gauge invariance without truncation**: with the link tensors of `eqBten2`, every vertex
-tensor satisfying the virtual Gauss law `eqsym1` gives a gauge-invariant state. The virtual legs
-and the links carry a set of labels `X` of any size, such as the matrix elements of all
-irreducible representations of a compact group, divided into finite sectors that the matrices
-`D(g)` do not mix; the matter carries row-finite matrices. No condition is placed on the weights
-`β`. Source: arXiv:1511.08426, lines 403–437. -/
+/-- **Gauge invariance without truncation, on the pairs of a link in one sector.** The states of a
+link are labelled by a set `K` with an injective map `p` to the pairs `|m n⟩`, whose image contains
+all pairs of states in the same sector, as for the link space `⊕_J V_J ⊗ V_J^*` in the
+representation basis. With the link tensors of `eqBten2`, every vertex tensor satisfying the virtual
+Gauss law `eqsym1` gives a gauge-invariant state. The virtual legs carry a set of labels `X` of any
+size, such as the matrix elements of all irreducible representations of a compact group, divided
+into finite sectors that the matrices `D(g)` do not mix; the matter carries row-finite matrices. No
+condition is placed on the weights `β`. Source: arXiv:1511.08426, lines 403–437. -/
+theorem gpeps_rowInvariant_of_sectorPairs {K : Type*} {p : K → X × X}
+    (hp : Function.Injective p) (hpj : ∀ x y, j x = j y → (x, y) ∈ Set.range p)
+    (hj : ∀ i, (j ⁻¹' {i}).Finite) {D : G → Matrix X X ℂ}
+    (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (hinv : ∀ g, finMul (D g) (D g⁻¹) = 1)
+    (A : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P v → ℂ)
+    {Q : (v : V) → G → Matrix (P v) (P v) ℂ} (hQ : ∀ v g, RowFinite (Q v g))
+    (hA : ∀ v g η s, ∑ᶠ s', Q v g s s' * A v η s' =
+      ∑ᶠ η', gaugeAction Λ (fun _ : E ↦ X) (fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ (D g)ᵀ) g v η η' *
+        A v η' s)
+    (β : E → ι → ℂ) (k : V → G) :
+    rowGaugeOp Λ Q (fun _ g ↦ (leftMatrix D g).submatrix p p)
+        (fun _ g ↦ (rightMatrix D g).submatrix p p) k
+        (gpeps Λ (fun _ ↦ X) A fun e t ↦ linkTensor j (β e) (p t)) =
+      gpeps Λ (fun _ ↦ X) A fun e t ↦ linkTensor j (β e) (p t) := by
+  have hr := rowFinite_of_preserves hj hD
+  have hc := rowFinite_transpose_of_preserves hj hD
+  have hinv' : ∀ g, finMul (D g⁻¹)ᵀ (D g)ᵀ = 1 := fun g ↦ by
+    rw [← Matrix.transpose_one, ← hinv g]
+    ext x y
+    exact finsum_congr fun z ↦ mul_comm _ _
+  -- the link tensor vanishes on the pairs that are not states of the link
+  have hsum : ∀ (e : E) (M : Matrix (X × X) (X × X) ℂ) (t : K) (a b : X),
+      ∑ᶠ t', M.submatrix p p t t' * linkTensor j (β e) (p t') a b =
+        ∑ᶠ τ', M (p t) τ' * linkTensor j (β e) τ' a b := fun e M t a b ↦
+    finsum_comp_injective hp (fun τ' ↦ M (p t) τ' * linkTensor j (β e) τ' a b) fun τ' hτ ↦ by
+      have h := right_ne_zero_of_mul hτ
+      simp only [linkTensor, of_apply, ne_eq, ite_eq_right_iff, Classical.not_imp] at h
+      exact hpj τ'.1 τ'.2 h.1.2.2
+  exact rowGaugeOp_gpeps Λ _ A (fun e t ↦ finite_linkTensor (β e) (p t)) hQ
+    (fun _ g t ↦ (rowFinite_leftMatrix hc g (p t)).preimage hp.injOn)
+    (fun _ g t ↦ (rowFinite_rightMatrix hr g (p t)).preimage hp.injOn)
+    (Vt := fun _ g ↦ (D g⁻¹)ᵀ) (Wt := fun _ g ↦ (D g)ᵀ) (Vh := fun _ g ↦ (D g)ᵀ)
+    (Wh := fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ hc g⁻¹) (fun _ g ↦ hc g) (fun _ g ↦ hr g)
+    (fun _ g ↦ hr g⁻¹) (fun _ g ↦ hinv' g) (fun _ g ↦ hinv' g)
+    (fun e g t a b ↦ (hsum e _ t a b).trans (leftMatrix_linkTensor hD (β e) g (p t) a b))
+    (fun e g t a b ↦ (hsum e _ t a b).trans (rightMatrix_linkTensor hD (β e) g (p t) a b)) hA k
+
+/-- **Gauge invariance without truncation**, with all pairs `|m n⟩` as states of a link: the case
+of `LGT.PEPS.RepBasis.gpeps_rowInvariant_of_sectorPairs` in which `K` is `X × X`. Source:
+arXiv:1511.08426, lines 403–437. -/
 theorem gpeps_rowInvariant (hj : ∀ i, (j ⁻¹' {i}).Finite) {D : G → Matrix X X ℂ}
     (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (hinv : ∀ g, finMul (D g) (D g⁻¹) = 1)
     (A : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P v → ℂ)
@@ -211,20 +293,9 @@ theorem gpeps_rowInvariant (hj : ∀ i, (j ⁻¹' {i}).Finite) {D : G → Matrix
     (β : E → ι → ℂ) (k : V → G) :
     rowGaugeOp Λ Q (fun _ ↦ leftMatrix D) (fun _ ↦ rightMatrix D) k
         (gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e)) =
-      gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e) := by
-  have hr := rowFinite_of_preserves hj hD
-  have hc := rowFinite_transpose_of_preserves hj hD
-  have hinv' : ∀ g, finMul (D g⁻¹)ᵀ (D g)ᵀ = 1 := fun g ↦ by
-    rw [← Matrix.transpose_one, ← hinv g]
-    ext x y
-    exact finsum_congr fun z ↦ mul_comm _ _
-  exact rowGaugeOp_gpeps Λ _ A (fun e ↦ finite_linkTensor (β e)) hQ
-    (fun _ ↦ rowFinite_leftMatrix hc) (fun _ ↦ rowFinite_rightMatrix hr)
-    (Vt := fun _ g ↦ (D g⁻¹)ᵀ) (Wt := fun _ g ↦ (D g)ᵀ) (Vh := fun _ g ↦ (D g)ᵀ)
-    (Wh := fun _ g ↦ (D g⁻¹)ᵀ) (fun _ g ↦ hc g⁻¹) (fun _ g ↦ hc g) (fun _ g ↦ hr g)
-    (fun _ g ↦ hr g⁻¹) (fun _ g ↦ hinv' g) (fun _ g ↦ hinv' g)
-    (fun e g τ a b ↦ leftMatrix_linkTensor hD (β e) g τ a b)
-    (fun e g τ a b ↦ rightMatrix_linkTensor hD (β e) g τ a b) hA k
+      gpeps Λ (fun _ ↦ X) A fun e ↦ linkTensor j (β e) :=
+  gpeps_rowInvariant_of_sectorPairs Λ (p := id) Function.injective_id (fun _ _ _ ↦ ⟨_, rfl⟩) hj hD
+    hinv A hQ hA β k
 
 end RowGauge
 

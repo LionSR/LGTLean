@@ -76,8 +76,9 @@ are still those of the untruncated theory. If all weights of the $U(1)$
 example (lines 336--337 and 443--444) are nonzero and the lattice has a link,
 infinitely many coefficients are nonzero, and the state is a vector of the
 Hilbert space only if it is normalizable, a question that the source does not
-discuss. This is a restriction of the formal statement about vectors and of
-no other.
+discuss. The same holds for the $SU(2)$ state built from \texttt{CGtensor}, if
+for infinitely many $j$ the weights do not vanish with $j$ on all links. This
+is a restriction of the formal statement about vectors and of no other.
 
 The formal statement is more general than the source in two respects that
 need no note: it holds on every directed multigraph (self-links and parallel
@@ -111,21 +112,48 @@ state with finitely supported $\beta$ is a nonzero physical vector
 infinitely many nonzero coefficients
 (\texttt{LGT.PEPS.U1.infinite\_support\_integerState}).
 
+The $SU(2)$ tensors \texttt{CGtensor} (lines 325--331) are defined for
+families of spins of any size on the legs and on the matter, such as all
+spins, with the sum over all intermediate spins $j_1,j_2$
+(\texttt{LGT.PEPS.SU2CG.cgTensor}). The sum is finite by the triangle rule,
+$j_1\le j_l+j_d$ and $j_2\le j_r+j_u$, which is proved
+(\texttt{LGT.PEPS.SU2CG.finite\_support\_cgTerm}). A gauge transformation
+preserves the spins of a configuration of the legs, so \texttt{eqsym1} for
+all spins (\texttt{LGT.PEPS.SU2CG.cgTensor\_rowSym}) follows from its proof
+for finitely many. Hence the state is gauge invariant for arbitrary weights
+$\alpha$ and $\beta$
+(\texttt{LGT.PEPS.SU2CG.gpeps\_cgTensor\_rowInvariant}, and
+\texttt{LGT.PEPS.SU2CG.spinState\_invariant} on the link states
+$\lvert jmn\rangle$); the statements with finitely many spins are instances.
+For $\beta$ of finite support the state is a vector of the physical subspace
+of the untruncated $SU(2)$ gauge system
+(\texttt{LGT.PEPS.SU2CG.spinVector\_mem\_physical}), with two-colour
+fermions, without matter, or with a matter site carrying all spins. It is
+nonzero if for one spin $j$ the weights with $j$ on all links, the largest
+intermediate spins and spin zero of the matter do not vanish
+(\texttt{LGT.PEPS.SU2CG.spinVector\_ne\_zero}); if this holds for
+infinitely many $j$ and the lattice has a link, infinitely many coefficients
+are nonzero (\texttt{LGT.PEPS.SU2CG.infinite\_support\_spinState}).
+
+As \texttt{CGtensor} has four virtual legs, these statements are for lattices
+with two incoming and two outgoing links at every vertex, such as the square
+lattice with periodic boundary conditions. The source neglects
+boundaries (line 255). For other lattices
+\texttt{LGT.PEPS.RepBasis.gpeps\_rowInvariant} applies to any vertex tensors
+satisfying \texttt{eqsym1}.
+
 The following remain for finite index sets: the converse, that a
 gauge-invariant state has tensors satisfying the local conditions
 (arXiv:2410.18947, whose virtual and physical spaces are finite-dimensional);
-the vertex tensors obtained by averaging over a finite group; and the
-Clebsch--Gordan vertex tensors \texttt{CGtensor} (lines 325--331), whose legs
-carry finitely many irreducible representations.
+and the vertex tensors obtained by averaging over a finite group. For an
+infinite compact group the average is an integral, which is not formalized.
 
 \section{Elimination plan}
 
-The Clebsch--Gordan vertex tensors on infinitely many irreducible
-representations are an instance of
-\texttt{LGT.PEPS.RepBasis.gpeps\_rowInvariant} once their intertwining
-property is stated with finite-support sums: for fixed labels of the virtual
-legs only finitely many matter and intermediate states contribute. Normalizable
-states with infinitely many nonzero coefficients need the Hilbert space of
+The examples of the source for $U(1)$ and $SU(2)$ are formalized without
+truncation, up to the states with infinitely many nonzero coefficients, which
+have gauge-invariant coefficients but no vector. The note stays open for them.
+Normalizable states with infinitely many nonzero coefficients need the Hilbert space of
 square-summable functions of the configurations, with the gauge
 transformations as unitary operators on it; the invariance of the
 coefficients, already proved, then gives the invariance of the vector.
