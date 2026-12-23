@@ -896,7 +896,8 @@ Stage 9:
   Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
   `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
 - [x] Trotter errors of a sum of local terms, with no gauge theory (`Net/Trotter.lean`,
-  `Net/TrotterLocal.lean`): the terms are grouped into Hermitian parts and commute unless a
+  `Net/TrotterLocal.lean`): the terms are grouped into parts whose
+  exponentials are contractions, in any complete normed algebra, and commute unless a
   relation holds; first and second order for free bounds on the commutators of related terms
   (`ProductFormula.norm_exp_sub_trotter_le_of_local`,
   `norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum`) and for a uniform bound and degree
@@ -938,6 +939,24 @@ Stage 9:
   `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
   and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
   `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
+- [x] product formulas of any order (arXiv:1912.08854), in any complete normed algebra and with no
+  gauge theory (`Net/ProductFormula/`, moves to QICLean): formulas with arbitrary real
+  coefficients, the stages of the source and Suzuki's `𝒮_{2k}` (`Basic.lean`); the equivalent order
+  conditions for curves with `p + 1` continuous derivatives (`isOrder_tfae`) and the order `2k` of
+  `𝒮_{2k}` (`isOrder_suzukiList`, `Order.lean`); the expansion of a conjugation of exponentials
+  (`norm_conj_sub_sum_le`) and `‖𝒮(t/N)^N - e^{tH}‖ ≤ c^{p+1}/(p+1) |t|^{p+1}/N^p α̃_comm
+  e^{|t| ∑ c_k ω_k}` for `‖e^{uA_k}‖ ≤ e^{|u| ω_k}` (`norm_productFormula_pow_sub_exp_le`,
+  `CommutatorScaling.lean`; `cstwz19_commutator_expansion.tex`); for terms that commute unless
+  related, `α̃_comm ≤ p! (2g)^p ∑_a ‖h_a‖` (`commutatorSum_le_of_local`, `LocalTerms.lean`)
+- [x] the Kogut–Susskind Hamiltonian at any order `p` on any lattice
+  (`KogutSusskind.norm_productFormula_fermionic_le`,
+  `norm_productFormula_fermionic_le_of_supports`), extensive on a lattice in `d` dimensions with
+  the `2d` matchings of links (`norm_productFormula_fermionic_le_lattice`), for every `𝒮_{2k}`
+  (`norm_suzuki_fermionic_le_lattice`) and for `𝒮₄`
+  (`norm_suzukiFour_fermionic_le_unitaryBond`, `Reduction/Digital/TrotterAnyOrder.lean`); on
+  `(ℤ_L)^d` the error of `N` steps of `𝒮₄` is at most
+  `(24/5)(7/3)^5 |t|^5/N^4 (2(4d+2)J)^4 J (d²+d+1) L^d`
+  (`LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

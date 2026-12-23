@@ -1,0 +1,63 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Trotter Error with Commutator Scaling: the Remainder and the Constants}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Childs, Su, Tran, Wiebe and Zhu, \emph{A Theory of Trotter Error},
+arXiv:1912.08854, file \texttt{theory.tex}. Theorem \texttt{thm:comm\_exp\_conj}
+(line 221) expands
+\[
+  e^{\tau A_s}\cdots e^{\tau A_1}Be^{-\tau A_1}\cdots e^{-\tau A_s}
+  =C_0+C_1\tau+\cdots+C_{p-1}\tau^{p-1}+\mathcal C(\tau),
+\]
+gives $\mathcal C(\tau)$ as a sum of integrals of conjugated nested
+commutators, and bounds its norm by
+$\alpha_{\mathrm{comm}}(A_s,\dots,A_1,B)\,\frac{|\tau|^p}{p!}\,
+e^{2|\tau|\sum_k\|A_k\|}$, without the exponential factor for anti-Hermitian
+$A_k$.
+
+\section{Deviation}
+
+\texttt{LGTLean/Net/ProductFormula/CommutatorScaling.lean} proves the expansion
+with the explicit coefficients
+$C_n=\sum_{q_1+\cdots+q_s=n}\mathrm{ad}_{A_s}^{q_s}\cdots
+\mathrm{ad}_{A_1}^{q_1}(B)/(q_1!\cdots q_s!)$ and both norm bounds
+(\texttt{ProductFormula.norm\_conj\_sub\_sum\_le}). The formula for
+$\mathcal C(\tau)$ as a sum of integrals is not stated: $\mathcal C(\tau)$ is
+the difference of the two sides. The norm bounds are all that the later theorems
+of the source use for the scaling with commutators.
+
+\section{Consequences}
+
+None for Theorem \texttt{thm:trotter\_error\_comm\_scaling} (lines 268--282) and
+Corollary \texttt{cor:trotter\_number\_comm\_scaling} (line 283), which are
+proved for the additive and the multiplicative error with an explicit constant.
+For a formula of order $p\ge1$ in which the coefficients of each $H_\gamma$ have
+absolute values with sum at most $c$, the additive error is at most
+\[
+  \frac{c^{p+1}}{p+1}\,|t|^{p+1}\,\widetilde\alpha_{\mathrm{comm}}\,
+  e^{|t|\,c\sum_\gamma\|H_\gamma\|},
+\]
+without the exponential for anti-Hermitian $H_\gamma$; $c\le\Upsilon$ for
+$\Upsilon$ stages and coefficients of absolute value at most one. The source
+states the bounds as $O(\cdot)$ with $e^{2t\Upsilon\sum_\gamma\|H_\gamma\|}$.
+
+\section{Elimination}
+
+State the integral formula, by Duhamel's formula for one factor and induction
+on $s$, when an application needs the operator $\mathcal C(\tau)$ itself.
+
+\end{document}

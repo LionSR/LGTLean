@@ -323,6 +323,11 @@ Notes:
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
+- `cstwz19_commutator_expansion.tex` (scope restriction, open): the commutator
+  expansion `thm:comm_exp_conj` of arXiv:1912.08854 is formalized with its
+  coefficients and both norm bounds on the remainder; the remainder as a sum of
+  integrals is not stated. Trotter error with commutator scaling is proved with
+  the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

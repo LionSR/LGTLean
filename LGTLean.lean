@@ -225,6 +225,10 @@ import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.PeriodicAverage
+import LGTLean.Net.ProductFormula.Basic
+import LGTLean.Net.ProductFormula.CommutatorScaling
+import LGTLean.Net.ProductFormula.LocalTerms
+import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Blocks
 import LGTLean.Net.SchriefferWolff.Coefficients
@@ -339,6 +343,7 @@ import LGTLean.Reduction.Digital.PhaseCancellationTorus
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Reduction.Digital.TrotterAnyOrder
 import LGTLean.Reduction.Digital.TrotterCount
 import LGTLean.Reduction.Digital.TrotterFermionic
 import LGTLean.Reduction.Digital.TrotterGauge

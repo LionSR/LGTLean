@@ -304,6 +304,27 @@ theorem star_dressedHop (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwC
   exact ((hA.commute_jwCreation _ (hs a b) y b).mul_right
     (hA.commute_jwAnnihilation _ (hs a b) x a)).eq.symm
 
+omit [StarModule ℂ 𝒜] in
+/-- **The norm of the number operator of a vertex** is at most the number `d_U = #n` of
+components: each `ψ†_a ψ_a` is a projection. The mass term `M (-1)^x N(x)` of arXiv:1804.02082
+(line 1131) therefore has norm at most `|M| d_U`. -/
+theorem norm_matterEmb_number_le (hτ : ∀ v, (S.matter v).IsJWString (τ v))
+    (hc : ∀ v, (S.matter v).IsCAR)
+    (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a) (v : V) :
+    ‖S.matterEmb v (S.matter v).number‖ ≤ Fintype.card n := by
+  have hp : ∀ a, IsStarProjection (S.jwCreation τ v a * S.jwAnnihilation τ v a) := fun a ↦ by
+    have h1 := S.jwAnnihilation_jwCreation hτ hc v v a a
+    simp only [and_self, ite_true] at h1
+    have h2 : S.jwAnnihilation τ v a * S.jwAnnihilation τ v a = 0 := by
+      have h := S.jwAnnihilation_anticomm hτ hc v v a a
+      rwa [← two_smul ℂ, smul_eq_zero_iff_right two_ne_zero] at h
+    refine ⟨?_, by rw [← hstar]; exact IsSelfAdjoint.star_mul_self _⟩
+    rw [IsIdempotentElem, mul_assoc, ← mul_assoc (S.jwAnnihilation τ v a), eq_sub_of_add_eq h1,
+      sub_mul, one_mul, mul_assoc _ _ (S.jwAnnihilation τ v a), h2, mul_zero, sub_zero]
+  rw [matterEmb_number_eq_dressedHop hτ, dressedHop, Matrix.one_mulVec, dotProduct]
+  refine (norm_sum_le_of_le _ fun a _ ↦ (hp a).norm_le).trans_eq ?_
+  simp
+
 /-- **The norm of a dressed bond**: for fermions with `ψ_x† = ψ†_x` satisfying the canonical
 anticommutation relations in a C*-algebra and a matrix `W` with `W† W = 1` and entries in a
 commutative star algebra of coefficients, `‖t ψ†_x W ψ_y ± t̄ ψ†_y W† ψ_x‖ ≤ |t| d_U` for `x ≠ y`,

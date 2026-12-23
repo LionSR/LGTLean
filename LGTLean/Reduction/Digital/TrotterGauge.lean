@@ -15,7 +15,7 @@ electric term `h_E(e)` of a link commutes with the magnetic term of every plaque
 contain `e`, since their supports are disjoint. Counting the remaining pairs,
 `‖[H_E, H_B]‖ ≤ 2 ε β ∑_e #{p : e ∈ p}`, where `‖h_E(e)‖ ≤ ε`, every magnetic term has norm at
 most `β` and `#{p : e ∈ p}` is the number of plaquettes containing the link `e`. If every link
-lies in at most `c` plaquettes this is at most `2 ε β c 𝒩_links`, and for matrices the
+lies in at most `c` plaquettes this is at most `2 ε β c 𝒩_links`, and the
 first-order Trotter error of `H_KS = H_E + H_B` is at most `t²/N ε β c 𝒩_links`.
 
 On the cubic lattice in `d` dimensions with both orientations of every plaquette listed, as the
@@ -43,7 +43,6 @@ other, with `H_M` and with `H_E`) are in `LGTLean.Reduction.Digital.TrotterMatte
 -/
 
 open Matrix NormedSpace ManyBody
-open scoped Matrix.Norms.L2Operator
 
 namespace LGT
 
@@ -105,21 +104,24 @@ theorem norm_lie_electric_magnetic_le {ε β : ℝ}
 
 end Normed
 
-section Matrix
+section Trotter
 
 variable {G : Type*} [Group G] {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
   [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
-  [Fintype E] [Fintype P] {m : Type*} [Fintype m] [DecidableEq m]
-  {S : GaugeSystem Λ D AL AM (Matrix m m ℂ)} (K : S.KogutSusskind P H)
+  [Fintype E] [Fintype P] {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜] [CompleteSpace 𝒜]
+  {S : GaugeSystem Λ D AL AM 𝒜} (K : S.KogutSusskind P H)
 
-/-- **The first-order Trotter error of `H_KS = H_E + H_B`.** For matrices with Hermitian `H_E`
-and `H_B`, `‖e^{-it(H_E + H_B)} - (e^{-i H_E t/N} e^{-i H_B t/N})^N‖ ≤ t²/N ε β c 𝒩_links`.
-With `ε = λ_E max_j |f(j)|`, `β = λ_B d_U` and `c = 4(d - 1)` this is the electric–magnetic term
-`t² d_U 𝒩_links/N · 4(d - 1) λ_B λ_E max_j |f(j)|` of `firstordertrott` in arXiv:1804.02082
-(lines 567–573). -/
+/-- **The first-order Trotter error of `H_KS = H_E + H_B`.** In a complete normed algebra in which
+the exponentials `e^{-iuH_E}` and `e^{-iuH_B}` are contractions (self-adjoint `H_E` and `H_B` in a
+C*-algebra, for instance),
+`‖e^{-it(H_E + H_B)} - (e^{-i H_E t/N} e^{-i H_B t/N})^N‖ ≤ t²/N ε β c 𝒩_links`. With
+`ε = λ_E max_j |f(j)|`, `β = λ_B d_U` and `c = 4(d - 1)` this is the electric–magnetic term
+`t² d_U 𝒩_links/N · 4(d - 1) λ_B λ_E max_j |f(j)|` of `firstordertrott` in arXiv:1804.02082 (lines
+567–573). -/
 theorem norm_exp_sub_trotter_electric_magnetic_le
-    (hHE : (S.electric K.electric).IsHermitian)
-    (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
+    (hHE : ∀ u : ℝ, ‖exp ((-Complex.I * u) • S.electric K.electric)‖ ≤ 1)
+    (hHB : ∀ u : ℝ, ‖exp ((-Complex.I * u) •
+      ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2)‖ ≤ 1)
     {ε β : ℝ} (hβ : 0 ≤ β) (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
     (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β) {c : ℕ}
     (hc : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card ≤ c) (t : ℝ)
@@ -150,7 +152,7 @@ theorem norm_exp_sub_trotter_electric_magnetic_le
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         field_simp
 
-end Matrix
+end Trotter
 
 end KogutSusskind
 

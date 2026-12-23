@@ -8,10 +8,11 @@ import LGTLean.Net.Trotter
 /-!
 # Trotter errors of a sum of local terms
 
-Let `H = ∑_a f a` be a sum of terms grouped into Hermitian parts `H_k = ∑_{grp a = k} f a`, and
-let `f a` and `f b` commute unless `r a b`; for local terms, `r a b` says that they share a
-vertex or a link. The commutators of the parts in the bounds `Firstorder` and `Secondorder` of
-arXiv:1804.02082 then expand into the commutators of the related terms, and
+Let `H = ∑_a f a` be a sum of elements of a complete normed algebra, grouped into parts
+`H_k = ∑_{grp a = k} f a` whose exponentials `e^{-iuH_k}` are contractions (self-adjoint parts in a
+C*-algebra, for instance), and let `f a` and `f b` commute unless `r a b`; for local terms, `r a b`
+says that they share a vertex or a link. The commutators of the parts in the bounds `Firstorder` and
+`Secondorder` of arXiv:1804.02082 then expand into the commutators of the related terms, and
 
 * `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{grp a < grp b, r a b} ν a b` if `‖[f a, f b]‖ ≤ ν a b`;
 * `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) nestedCommutatorSum` if `‖[[f a, f b], f c]‖ ≤ ν a b c`.
@@ -36,8 +37,7 @@ Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `Firstord
 * `ProductFormula.nestedCommutatorSum_le_of_degree` — a uniform bound and degree.
 -/
 
-open Matrix NormedSpace
-open scoped Matrix.Norms.L2Operator
+open NormedSpace
 
 namespace ProductFormula
 
@@ -222,16 +222,16 @@ end Count
 
 section Local
 
-variable {n : Type*} [Fintype n] [DecidableEq n] {T : Type*} [Fintype T] {p : ℕ}
-  (f : T → Matrix n n ℂ) (grp : T → Fin p) (r : T → T → Prop) [DecidableRel r]
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] {T : Type*} [Fintype T]
+  {p : ℕ} (f : T → 𝔸) (grp : T → Fin p) (r : T → T → Prop) [DecidableRel r]
   (hc : ∀ a b, ¬r a b → Commute (f a) (f b))
-  (hH : ∀ k, (∑ a with grp a = k, f a).IsHermitian)
+  (hH : ∀ (k : Fin p) (u : ℝ), ‖exp ((-Complex.I * u) • ∑ a with grp a = k, f a)‖ ≤ 1)
 include hc hH
 
-/-- **The first-order Trotter error of a sum of local terms.** Let the terms `f a` be grouped
-into Hermitian parts `H_k = ∑_{grp a = k} f a` and let `f a` and `f b` commute unless `r a b`.
-If `‖[f a, f b]‖ ≤ ν a b` whenever `a` lies in an earlier part than `b`, then
-`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_a ∑_{b > a, r a b} ν a b`. This is `Firstorder` of
+/-- **The first-order Trotter error of a sum of local terms.** Let the terms `f a` be grouped into
+parts `H_k = ∑_{grp a = k} f a` with contractive exponentials `e^{-iuH_k}` and let `f a` and `f b`
+commute unless `r a b`. If `‖[f a, f b]‖ ≤ ν a b` whenever `a` lies in an earlier part than `b`,
+then `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_a ∑_{b > a, r a b} ν a b`. This is `Firstorder` of
 arXiv:1804.02082 (lines 532–541), with every commutator replaced by the sum of the local ones. -/
 theorem norm_exp_sub_trotter_le_of_local {ν : T → T → ℝ}
     (hν : ∀ a b, grp a < grp b → r a b → ‖⁅f a, f b⁆‖ ≤ ν a b) (t : ℝ) {N : ℕ} (hN : 0 < N) :
@@ -260,7 +260,8 @@ theorem norm_exp_sub_trotter_le_of_local {ν : T → T → ℝ}
         simp only [Finset.filter_filter, Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- **The second-order Trotter error of a sum of local terms.** Let the terms `f a` be grouped
-into Hermitian parts `H_k = ∑_{grp a = k} f a` and let `f a` and `f b` commute unless `r a b`. If
+into parts `H_k = ∑_{grp a = k} f a` with contractive exponentials `e^{-iuH_k}` and let `f a` and
+`f b` commute unless `r a b`. If
 `‖[[f a, f b], f c]‖ ≤ ν a b c` whenever `a` lies in an earlier part than `b` and not in a later
 part than `c`, then `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) nestedCommutatorSum`. This is
 `Secondorder` of arXiv:1804.02082 (lines 543–555), with every nested commutator replaced by the
