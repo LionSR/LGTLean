@@ -38,7 +38,7 @@ finite subgroup or a truncation. Sources: Zohar and Burrello, arXiv:1409.3085v2,
 representation basis `Fourier` (lines 93–101) and the gauge transformation `gaugetr` with the
 physical states (lines 356–370); Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 490–512 and
 2199–2251; Haegeman et al., arXiv:1407.1025v2, line 171 (spin networks, citing Baez,
-arXiv:gr-qc/9411007).
+arXiv:gr-qc/9411007, `main.tex`, lines 305–320).
 
 ## Main results
 

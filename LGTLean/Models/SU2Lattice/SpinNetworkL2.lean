@@ -21,8 +21,8 @@ bases, the corresponding statement is `LGT.SU2Lattice.exists_basis_physical_spin
 (`LGTLean/Models/SU2Lattice/OrthonormalSpinNetwork.lean`).
 
 Source: arXiv:1409.3085v2 (Zohar, Burrello), lines 76–110, for the two bases of the link space and
-the group actions, and lines 680–697 for `SU(2)`. The spin-network basis is not stated as a theorem
-in the local sources.
+the group actions, and lines 680–697 for `SU(2)`. The spin-network basis is Baez,
+arXiv:gr-qc/9411007, `main.tex`, lines 305–320, for a compact Lie group.
 -/
 
 open Matrix MeasureTheory Module

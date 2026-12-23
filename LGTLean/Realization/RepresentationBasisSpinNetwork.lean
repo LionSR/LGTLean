@@ -60,7 +60,9 @@ the physical states `Θ_{g,n} |phys⟩ = |phys⟩` (lines 356–370). Zohar, Cir
 arXiv:1503.02312v2, lines 490–512, describe the decomposition into sectors of the Gauss law, and
 lines 2199–2251 the representation basis of `SU(2)`. Haegeman et al., arXiv:1407.1025v2, line
 171, relate the projector onto the gauge-invariant subspace to spin networks (citing Baez,
-arXiv:gr-qc/9411007). The spin-network basis is not stated as a theorem in the local sources.
+arXiv:gr-qc/9411007, Lemma `lem2.5`, `main.tex`, lines 305–320: for a compact Lie group the
+spin-network states span the gauge-invariant functions). Here the wave functions are finitely
+supported in the representation basis, for any group and family of representations.
 
 ## Main definitions
 

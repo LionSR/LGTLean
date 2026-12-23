@@ -1766,6 +1766,26 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
+Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
+aside):
+
+- [ ] fermionic projected entangled pair states with a gauge symmetry: the vertex states
+  `exp(Σ T_ij a†_i b†_j)|Ω⟩` and when they satisfy the Gauss law (1507.08837, `th:gauss`,
+  `lemma:local`; 1607.08115, Statement 1; 1511.08426, lines 576–765)
+- [ ] the gauged fermionic state `Σ_U |U⟩ ⊗ |ψ(U)⟩` of a finite group, its gauge invariance, and
+  Wilson loops as averages over the probability density `⟨ψ(U)|ψ(U)⟩ / Z` (1710.11013, `psibig`,
+  `transver`, `translink`, lines 60–250)
+- [ ] fermionic Gaussian states: the inner product of the Fock space, covariance matrices, norms
+  and overlaps as determinants (1710.11013, lines 418–524; 1507.08837, from line 1876)
+- [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
+  globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
+  `th:BCScoeff`, `th:unpaired`, lines 991–1035)
+- [ ] the unitary `Θ` that decouples the gauge field on an open chain, for any compact group with
+  electric energy (1805.05190, lines 597–690), and the transformations `V₁`, `V₂` that decouple two
+  static `SU(2)` charges (lines 347–498)
+- [ ] the `ℤ₂` theory with fermions on the torus as a spin Hamiltonian of the links alone
+  (2206.08909, lines 118–256), from the elimination of matter in stage 3
+
 Notes for whoever continues:
 
 - Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely

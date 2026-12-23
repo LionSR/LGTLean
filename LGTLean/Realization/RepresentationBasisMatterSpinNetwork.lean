@@ -72,7 +72,8 @@ matter with the physical states `Θ_{g,n} |phys⟩ = |phys⟩` (lines 356–370)
 Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 807–812: the gauge-invariant operators are
 said to be the traces of products of group elements along closed loops and along open loops
 bounded by matter. Haegeman et al., arXiv:1407.1025v2, line 171, relate the projector onto the
-gauge-invariant subspace to spin networks (citing Baez, arXiv:gr-qc/9411007). Spin networks with
+gauge-invariant subspace to spin networks (citing Baez, arXiv:gr-qc/9411007,
+who treats the pure gauge theory, `main.tex`, lines 305–320). Spin networks with
 matter and their operator form are not stated in the local sources.
 
 **Scope restriction (operators with finitely many nonzero blocks; finite-dimensional matter):**

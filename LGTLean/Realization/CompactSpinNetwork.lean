@@ -45,9 +45,17 @@ theorem.
 
 The representation basis on one link is arXiv:1409.3085v2 (Zohar, Burrello), `Fourier`, lines
 76–101; the left and right actions are lines 103–110 and the gauge transformation with the physical
-states lines 356–370. The spin-network basis is not stated as a theorem in the local sources;
-Haegeman et al., arXiv:1407.1025v2, line 171, relate the projector onto the gauge-invariant
-subspace to spin networks, citing Baez, arXiv:gr-qc/9411007.
+states lines 356–370.
+
+The theorem is Baez, arXiv:gr-qc/9411007, Lemma `lem2.5` and the paragraph after it (`main.tex`,
+lines 305–320): for a compact Lie group and a finite directed graph, `L²(𝒜/𝒢)` is
+`⊕_ρ ⊗_v Inv(v, ρ)`, and the states `Ψ_{ρ,ι}` with `ι_v` in an orthonormal basis of `Inv(v, ρ)`
+form an orthonormal basis. Here the group is any compact topological group, the bundle is
+trivialized, and `L²(𝒜/𝒢)` is the space of gauge-invariant functions in `L²(G^E)`, as in the source
+(lines 231–234). The source puts `ρ_e` at the source of the edge and `ρ_e^*` at its target; here
+the row index of `D^{j_e}`, which transforms in the dual, is at the source. Haegeman et al.,
+arXiv:1407.1025v2, line 171, relate the projector onto the gauge-invariant subspace to spin
+networks.
 
 ## Main definitions
 

@@ -52,8 +52,10 @@ Zohar and Burrello, arXiv:1409.3085v2: the representation basis `Fourier`, ortho
 great orthogonality theorem (lines 93–101), the left and right actions on the link (lines
 105–110), and the gauge transformation `gaugetr` with the physical states (lines 356–370).
 Haegeman et al., arXiv:1407.1025v2, line 171, relate the projector onto the gauge-invariant
-subspace to spin networks (citing Baez, arXiv:gr-qc/9411007). The orthonormal spin-network basis
-is not stated as a theorem in the local sources.
+subspace to spin networks (citing Baez, arXiv:gr-qc/9411007). The orthonormal basis is stated by
+Baez for the gauge-invariant functions in `L²` of a compact Lie group (`main.tex`, lines 305–320,
+Lemma `lem2.5` and the paragraph after it); here the wave functions are finitely supported in the
+representation basis.
 
 ## Main definitions
 

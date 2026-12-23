@@ -63,8 +63,8 @@ left and right actions on the link (lines 105–110) and the gauge transformatio
 the physical states (lines 356–370). Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 490–512,
 describe the decomposition into sectors of the Gauss law. Haegeman et al., arXiv:1407.1025v2,
 line 171, relate the projector onto the gauge-invariant subspace to spin networks (citing Baez,
-arXiv:gr-qc/9411007). The vertex-by-vertex form of the gauge action on a sector is not displayed
-in the sources.
+arXiv:gr-qc/9411007). The vertex-by-vertex form of the gauge action on a sector is Lemma `lem2` of
+Baez (`main.tex`, lines 277–289), stated there for a compact Lie group.
 
 ## Main definitions
 
