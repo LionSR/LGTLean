@@ -8,26 +8,29 @@ import LGTLean.Realization.FermionFockModes
 import LGTLean.Realization.FermionPairing
 
 /-!
-# Pairing operators on some of the modes, their adjoints and the bond projectors
+# Pairing operators of some of the modes, their adjoints and the bond projectors
 
-Let `a : ι → n` and `b : κ → n` pick out some of the modes `n`, and let
-`V = exp(Σ_{ij} T_{ij} c†_{a(i)} c†_{b(j)})`. This file computes
+Let `a : ι → n` pick out some of the modes `n`, let `T` be a matrix of these modes, and let
+`V = exp(Σ_{ij} T_{ij} c†_{a(i)} c†_{a(j)})`. Let `M` be a change of the modes `a`, that is, a
+matrix that is the identity off these modes, with block `N`. This file computes
 
-* which changes of modes commute with `V`: if `M` acts on the modes `a` by `N` and on the modes
-  `b` by `N'`, then `Λ(M)` commutes with `V` if and only if `N T N'ᵀ = T`, for disjoint sets of
-  modes (`LGT.FermionFock.commute_secondQ_exp_pairingOf_iff`), and if and only if
-  `N (T - Tᵀ) Nᵀ = T - Tᵀ` for `a = b`
-  (`LGT.FermionFock.commute_secondQ_exp_pairingOf_self_iff`);
-* the adjoint `V† = exp(Σ_{ij} T̄_{ij} c_{b(j)} c_{a(i)})` for the inner product of the Fock space
+* `Λ(M)` commutes with `V` if and only if `N (T - Tᵀ) Nᵀ = T - Tᵀ`
+  (`LGT.FermionFock.commute_secondQ_exp_pairingOf_iff`);
+* the adjoint `V† = exp(Σ_{ij} T̄_{ij} c_{a(j)} c_{a(i)})` for the inner product of the Fock space
   (`LGT.FermionFock.fockInner_exp_pairingOf_left`);
-* which changes of modes the bond projector `ω = V Ω V†` absorbs, with `Ω` the projector onto the
-  states whose modes in a set `S` are empty: `ω Λ(M) = ω` if and only if `N† T N̄' = T`
-  (`LGT.FermionFock.bond_mul_secondQ_iff`), and `Λ(M) ω = ω Λ(M)` if and only if `N T N'ᵀ = T` and
-  `N† T N̄' = T` (`LGT.FermionFock.commute_secondQ_bond_iff`). For unitary `N`, `N'` the two
-  conditions are the same.
+* the projector `ω = V Ω V†` onto the state `V |Ω⟩` of the modes `a`, with `Ω` the projector onto
+  the states with these modes empty: `ω Λ(M) = ω` if and only if `N† (T - Tᵀ) N̄ = T - Tᵀ`
+  (`LGT.FermionFock.bond_mul_secondQ_iff`), and `Λ(M) ω = ω Λ(M)` if and only if in addition
+  `N (T - Tᵀ) Nᵀ = T - Tᵀ` (`LGT.FermionFock.commute_secondQ_bond_iff`). For unitary `N` either
+  condition for all matrices of a group implies the other;
+* the product of such projectors for disjoint sets of modes is the projector of the union
+  (`LGT.FermionFock.noncommProd_bond`).
+
+The changes of modes are arbitrary matrices, not assumed unitary or invertible. This file mentions
+no gauge theory; it belongs in QICLean with the Fock space.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, `transver` and `translink`, lines 118–140;
-Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 156–166.
+Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 122–178.
 
 ## Main definitions
 
@@ -46,78 +49,62 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {ι κ : Type*} [Fintype ι] [F
 
 /-! ### Changes of modes commuting with a pairing operator -/
 
-section Commute
+omit [Fintype n] in
+theorem IsOneOn.conjTranspose {M : Matrix n n ℂ} {S : Set n} (hM : IsOneOn M S) :
+    IsOneOn Mᴴ S := fun i hi j ↦ by
+  have := hM i hi j
+  constructor
+  · rw [conjTranspose_apply, this.2, Matrix.one_apply, Matrix.one_apply]
+    simp [apply_ite star, eq_comm]
+  · rw [conjTranspose_apply, this.1, Matrix.one_apply, Matrix.one_apply]
+    simp [apply_ite star, eq_comm]
 
-variable {a : ι → n} {b : κ → n}
+/-- A matrix that is the identity off the modes `a` maps them among themselves by its block. -/
+theorem mul_submatrix_one_of_isOneOn {a : ι → n} (ha : Function.Injective a) {M : Matrix n n ℂ}
+    (hM : IsOneOn M (Set.range a)ᶜ) :
+    M * (1 : Matrix n n ℂ).submatrix id a =
+      (1 : Matrix n n ℂ).submatrix id a * M.submatrix a a := by
+  classical
+  ext i p
+  have h1 : (M * (1 : Matrix n n ℂ).submatrix id a) i p = M i (a p) := by
+    simp [Matrix.mul_apply, Matrix.one_apply]
+  rw [h1, Matrix.mul_apply]
+  by_cases hi : i ∈ Set.range a
+  · obtain ⟨q, rfl⟩ := hi
+    rw [Finset.sum_eq_single q]
+    · change _ = (1 : Matrix n n ℂ) (a q) (a q) * _
+      rw [Matrix.one_apply_eq, one_mul, submatrix_apply]
+    · intro q' _ hq
+      simp [ha.eq_iff, Ne.symm hq]
+    · simp
+  · rw [(hM i hi (a p)).1, Matrix.one_apply_ne fun h ↦ hi ⟨p, h.symm⟩, Finset.sum_eq_zero]
+    intro q _
+    simp [show i ≠ a q from fun h ↦ hi ⟨q, h.symm⟩]
 
-/-- **A change of modes on a pairing operator of some of the modes.** -/
-theorem secondQ_mul_exp_pairingOf {M : Matrix n n ℂ} {N : Matrix ι ι ℂ} {N' : Matrix κ κ ℂ}
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (hN' : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (T : Matrix ι κ ℂ) :
-    secondQ M * IsNilpotent.exp (pairingOf a b T) =
-      IsNilpotent.exp (pairingOf a b (N * T * N'ᵀ)) * secondQ M := by
-  rw [exp_pairingOf, exp_pairingOf, secondQ_mul_gaussianOp]
-  congr 2
-  calc M * ((1 : Matrix n n ℂ).submatrix id a * T * ((1 : Matrix n n ℂ).submatrix id b)ᵀ) * Mᵀ
-      = (M * (1 : Matrix n n ℂ).submatrix id a) * T *
-          (M * (1 : Matrix n n ℂ).submatrix id b)ᵀ := by
-        rw [transpose_mul]; simp only [Matrix.mul_assoc]
-    _ = _ := by rw [hN, hN', transpose_mul]; simp only [Matrix.mul_assoc]
-
-/-- The transformation of the state created by a pairing operator. -/
-theorem secondQ_exp_pairingOf_one {M : Matrix n n ℂ} {N : Matrix ι ι ℂ} {N' : Matrix κ κ ℂ}
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (hN' : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (T : Matrix ι κ ℂ) :
-    secondQ M (IsNilpotent.exp (pairingOf a b T) 1) =
-      IsNilpotent.exp (pairingOf a b (N * T * N'ᵀ)) 1 := by
-  rw [← mul_apply_eq_comp, secondQ_mul_exp_pairingOf hN hN', mul_apply_eq_comp, secondQ_vacuum]
-
-/-- **The changes of modes fixing the pairing state of two disjoint sets of modes.** -/
-theorem secondQ_exp_pairingOf_one_eq_iff (hab : Function.Injective (Sum.elim a b))
-    {M : Matrix n n ℂ} {N : Matrix ι ι ℂ} {N' : Matrix κ κ ℂ}
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (hN' : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (T : Matrix ι κ ℂ) :
-    secondQ M (IsNilpotent.exp (pairingOf a b T) 1) = IsNilpotent.exp (pairingOf a b T) 1 ↔
-      N * T * N'ᵀ = T := by
-  rw [secondQ_exp_pairingOf_one hN hN']
-  exact (exp_pairingOf_one_injective hab).eq_iff
-
-/-- **The changes of modes commuting with a pairing operator of two disjoint sets of modes.**
-Source: arXiv:1710.11013, lines 131–140. -/
-theorem commute_secondQ_exp_pairingOf_iff (hab : Function.Injective (Sum.elim a b))
-    {M : Matrix n n ℂ} {N : Matrix ι ι ℂ} {N' : Matrix κ κ ℂ}
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (hN' : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (T : Matrix ι κ ℂ) :
-    Commute (secondQ M) (IsNilpotent.exp (pairingOf a b T)) ↔ N * T * N'ᵀ = T := by
-  refine ⟨fun h ↦ (secondQ_exp_pairingOf_one_eq_iff hab hN hN' T).mp ?_, fun h ↦ ?_⟩
-  · rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp, secondQ_vacuum]
-  · rw [Commute, SemiconjBy, secondQ_mul_exp_pairingOf hN hN', h]
-
-/-- **The changes of modes commuting with a pairing operator of one set of modes**: the condition
-constrains the antisymmetric part of the matrix only. Source: arXiv:1710.11013, `transver`,
-lines 122–128. -/
-theorem commute_secondQ_exp_pairingOf_self_iff (ha : Function.Injective a)
-    {M : Matrix n n ℂ} {N : Matrix ι ι ℂ}
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (T : Matrix ι ι ℂ) :
-    Commute (secondQ M) (IsNilpotent.exp (pairingOf a a T)) ↔ N * (T - Tᵀ) * Nᵀ = T - Tᵀ := by
+/-- **The changes of modes fixing the pairing state of some of the modes**: the condition
+constrains the antisymmetric part of the matrix only. -/
+theorem secondQ_exp_pairingOf_one_eq_iff {a : ι → n} (ha : Function.Injective a)
+    {M : Matrix n n ℂ} (hM : IsOneOn M (Set.range a)ᶜ) (T : Matrix ι ι ℂ) :
+    secondQ M (IsNilpotent.exp (pairingOf a a T) 1) = IsNilpotent.exp (pairingOf a a T) 1 ↔
+      M.submatrix a a * (T - Tᵀ) * (M.submatrix a a)ᵀ = T - Tᵀ := by
   classical
   set P := (1 : Matrix n n ℂ).submatrix id a with hP
+  set N := M.submatrix a a
   have hPP : Pᵀ * P = 1 := by
     ext i j
     simp [P, Matrix.mul_apply, Matrix.one_apply, ha.eq_iff]
   have hA : P * T * Pᵀ - (P * T * Pᵀ)ᵀ = P * (T - Tᵀ) * Pᵀ := by
     simp only [transpose_mul, transpose_transpose, Matrix.mul_sub, Matrix.sub_mul,
       Matrix.mul_assoc]
-  have hM : M * (P * (T - Tᵀ) * Pᵀ) * Mᵀ = P * (N * (T - Tᵀ) * Nᵀ) * Pᵀ := by
+  have hM' : M * (P * (T - Tᵀ) * Pᵀ) * Mᵀ = P * (N * (T - Tᵀ) * Nᵀ) * Pᵀ := by
     calc M * (P * (T - Tᵀ) * Pᵀ) * Mᵀ = (M * P) * (T - Tᵀ) * (M * P)ᵀ := by
           rw [transpose_mul]; simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hN, transpose_mul]; simp only [Matrix.mul_assoc]
-  rw [exp_pairingOf, commute_secondQ_gaussianOp_iff, secondQ_gaussianState_eq_iff, ← hP, hA, hM]
+      _ = _ := by
+          rw [hP, mul_submatrix_one_of_isOneOn ha hM, transpose_mul]
+          simp only [N, Matrix.mul_assoc]
+  rw [exp_pairingOf, ← hP]
+  refine (secondQ_gaussianState_eq_iff M _).trans ?_
+  rw [hA, hM']
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
   have h' := congrArg (fun X ↦ Pᵀ * X * P) h
   have key : ∀ X : Matrix ι ι ℂ, Pᵀ * (P * X * Pᵀ) * P = X := fun X ↦ by
@@ -125,7 +112,23 @@ theorem commute_secondQ_exp_pairingOf_self_iff (ha : Function.Injective a)
       _ = X := by rw [hPP, Matrix.one_mul, Matrix.mul_one]
   simpa only [key] using h'
 
-end Commute
+/-- A change of modes commutes with a pairing operator if and only if it fixes the pairing
+state. -/
+theorem commute_secondQ_exp_pairingOf_iff_apply_one (a : ι → n) (b : κ → n) (M : Matrix n n ℂ)
+    (T : Matrix ι κ ℂ) :
+    Commute (secondQ M) (IsNilpotent.exp (pairingOf a b T)) ↔
+      secondQ M (IsNilpotent.exp (pairingOf a b T) 1) = IsNilpotent.exp (pairingOf a b T) 1 := by
+  rw [exp_pairingOf]
+  exact commute_secondQ_gaussianOp_iff M _
+
+/-- **The changes of modes commuting with a pairing operator of some of the modes.** Source:
+arXiv:1710.11013, `transver`, lines 122–128. -/
+theorem commute_secondQ_exp_pairingOf_iff {a : ι → n} (ha : Function.Injective a)
+    {M : Matrix n n ℂ} (hM : IsOneOn M (Set.range a)ᶜ) (T : Matrix ι ι ℂ) :
+    Commute (secondQ M) (IsNilpotent.exp (pairingOf a a T)) ↔
+      M.submatrix a a * (T - Tᵀ) * (M.submatrix a a)ᵀ = T - Tᵀ :=
+  (commute_secondQ_exp_pairingOf_iff_apply_one a a M T).trans
+    (secondQ_exp_pairingOf_one_eq_iff ha hM T)
 
 omit [Fintype n] in
 /-- A pairing operator of modes of `S` is an even operator of the modes of `S`. -/
@@ -135,6 +138,15 @@ theorem pairingOf_mem_evenModeAlgebra {S : Set n} {a : ι → n} {b : κ → n} 
   exact Subalgebra.sum_mem _ fun i _ ↦ Subalgebra.sum_mem _ fun j _ ↦ Subalgebra.smul_mem _
     (mul_mem_evenModeAlgebra (cdag_mem_modeAlgebra (ha i)) (cdag_mem_modeAlgebra (hb j))
       (parity_anticomm_cdag _) (parity_anticomm_cdag _)) _
+
+omit [Fintype n] in
+/-- The exponential of an even operator of `S` is an even operator of `S`. -/
+theorem exp_mem_evenModeAlgebra {S : Set n} {q : Module.End ℂ (Fock n)}
+    (hq : q ∈ evenModeAlgebra S) : IsNilpotent.exp q ∈ evenModeAlgebra S := by
+  rw [IsNilpotent.exp]
+  refine Subalgebra.sum_mem _ fun i _ ↦ ?_
+  rw [← Rat.cast_smul_eq_qsmul ℂ]
+  exact Subalgebra.smul_mem _ (pow_mem hq i) _
 
 /-- A pairing operator that creates fermions of `S` leaves no component with `S` empty. -/
 theorem emptyProj_mul_pairingOf {S : Set n} {a : ι → n} (ha : ∀ i, a i ∈ S) (b : κ → n)
@@ -258,49 +270,30 @@ theorem bond_one (S : Set n) (a : ι → n) (b : κ → n) (B : Matrix ι κ ℂ
       IsNilpotent.exp (pairingOf a b B) 1 := by
   rw [mul_apply_eq_comp, mul_apply_eq_comp, exp_pairingOfAdj_one, emptyProj_vacuum]
 
-variable (hab : Function.Injective (Sum.elim a b)) {M : Matrix n n ℂ} {N : Matrix ι ι ℂ}
-  {N' : Matrix κ κ ℂ}
-
-include hab
-
-/-- **`Λ(M) ω = ω` if and only if `N B N'ᵀ = B`**, for a matrix `M` that acts on the modes `a` by
-`N`, on the modes `b` by `N'` and trivially off `S`. -/
-theorem secondQ_mul_bond_iff (hM : IsOneOn M Sᶜ)
-    (hN : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (hN' : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (B : Matrix ι κ ℂ) :
+/-- **`Λ(M) ω = ω` if and only if `Λ(M)` fixes the bond state.** -/
+theorem secondQ_mul_bond_iff_apply_one {M : Matrix n n ℂ} (hM : IsOneOn M Sᶜ) (a : ι → n)
+    (b : κ → n) (B : Matrix ι κ ℂ) :
     secondQ M * (IsNilpotent.exp (pairingOf a b B) * emptyProj S *
         IsNilpotent.exp (pairingOfAdj a b B)) =
       IsNilpotent.exp (pairingOf a b B) * emptyProj S * IsNilpotent.exp (pairingOfAdj a b B) ↔
-      N * B * N'ᵀ = B := by
-  refine ⟨fun h ↦ (secondQ_exp_pairingOf_one_eq_iff hab hN hN' B).mp ?_, fun h ↦ ?_⟩
+      secondQ M (IsNilpotent.exp (pairingOf a b B) 1) = IsNilpotent.exp (pairingOf a b B) 1 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have h1 := LinearMap.congr_fun h 1
     rwa [mul_apply_eq_comp, bond_one] at h1
-  · have h1 := ((commute_secondQ_exp_pairingOf_iff hab hN hN' B).mpr h).eq
+  · have h1 := ((commute_secondQ_exp_pairingOf_iff_apply_one a b M B).mpr h).eq
     rw [← mul_assoc, ← mul_assoc, h1, mul_assoc _ (secondQ M), secondQ_mul_emptyProj hM]
 
-/-- **`ω Λ(M) = ω` if and only if `N† B N̄' = B`.** This is the condition on the bond matrix under
-which the bond projector absorbs a transformation of its modes. Source: arXiv:1710.11013,
-`translink`, lines 134–140. -/
-theorem bond_mul_secondQ_iff (hM : IsOneOn M Sᶜ)
-    (hN : Mᴴ * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * Nᴴ)
-    (hN' : Mᴴ * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N'ᴴ)
-    (B : Matrix ι κ ℂ) :
+/-- **`ω Λ(M) = ω` if and only if `Λ(M†)` fixes the bond state.** -/
+theorem bond_mul_secondQ_iff_apply_one {M : Matrix n n ℂ} (hM : IsOneOn M Sᶜ) (a : ι → n)
+    (b : κ → n) (B : Matrix ι κ ℂ) :
     IsNilpotent.exp (pairingOf a b B) * emptyProj S * IsNilpotent.exp (pairingOfAdj a b B) *
         secondQ M =
       IsNilpotent.exp (pairingOf a b B) * emptyProj S * IsNilpotent.exp (pairingOfAdj a b B) ↔
-      Nᴴ * B * N'.map star = B := by
-  have hM' : IsOneOn Mᴴ Sᶜ := fun i hi j ↦ by
-    have := hM i hi j
-    constructor
-    · rw [conjTranspose_apply, this.2, Matrix.one_apply, Matrix.one_apply]
-      simp [apply_ite star, eq_comm]
-    · rw [conjTranspose_apply, this.1, Matrix.one_apply, Matrix.one_apply]
-      simp [apply_ite star, eq_comm]
-  rw [show N'.map star = N'ᴴᵀ from rfl, ← secondQ_mul_bond_iff hab hM' hN hN' B]
+      secondQ Mᴴ (IsNilpotent.exp (pairingOf a b B) 1) = IsNilpotent.exp (pairingOf a b B) 1 := by
+  rw [← secondQ_mul_bond_iff_apply_one hM.conjTranspose a b B]
+  have hadj := fockInner_bond_left S a b B
   set ω := IsNilpotent.exp (pairingOf a b B) * emptyProj S *
-    IsNilpotent.exp (pairingOfAdj a b B) with hω
-  have hadj : ∀ u v, fockInner n (ω u) v = fockInner n u (ω v) := fockInner_bond_left S a b B
+    IsNilpotent.exp (pairingOfAdj a b B)
   constructor
   · intro h
     refine LinearMap.ext fun v ↦ ext_fockInner fun u ↦ ?_
@@ -310,31 +303,104 @@ theorem bond_mul_secondQ_iff (hM : IsOneOn M Sᶜ)
     rw [mul_apply_eq_comp, ← hadj, ← conjTranspose_conjTranspose M, ← fockInner_secondQ_left,
       ← mul_apply_eq_comp, h, hadj]
 
-/-- **The bond projector commutes with a transformation of its modes if and only if it is fixed by
-it from the left and from the right**: `Λ(M) ω = ω Λ(M)` if and only if `N B N'ᵀ = B` and
-`N† B N̄' = B`. For unitary `N`, `N'` the second condition is that for `N⁻¹`, `N'⁻¹` and follows
-from the first. Source: arXiv:1710.11013, `translink`, lines 134–140. -/
-theorem commute_secondQ_bond_iff (hM : IsOneOn M Sᶜ)
-    (h₁ : M * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * N)
-    (h₂ : M * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N')
-    (h₃ : Mᴴ * (1 : Matrix n n ℂ).submatrix id a = (1 : Matrix n n ℂ).submatrix id a * Nᴴ)
-    (h₄ : Mᴴ * (1 : Matrix n n ℂ).submatrix id b = (1 : Matrix n n ℂ).submatrix id b * N'ᴴ)
-    (B : Matrix ι κ ℂ) :
-    Commute (secondQ M) (IsNilpotent.exp (pairingOf a b B) * emptyProj S *
-        IsNilpotent.exp (pairingOfAdj a b B)) ↔
-      N * B * N'ᵀ = B ∧ Nᴴ * B * N'.map star = B := by
+/-- **`ω Λ(M) = ω` if and only if `N† (B - Bᵀ) N̄ = B - Bᵀ`**, with `N` the block of `M` of the
+modes of the bond. This is the condition under which the bond projector absorbs a transformation
+of its modes. Source: arXiv:1710.11013, `translink`, lines 134–140. -/
+theorem bond_mul_secondQ_iff (ha : Function.Injective a) {M : Matrix n n ℂ}
+    (hM : IsOneOn M (Set.range a)ᶜ) (B : Matrix ι ι ℂ) :
+    IsNilpotent.exp (pairingOf a a B) * emptyProj (Set.range a) *
+        IsNilpotent.exp (pairingOfAdj a a B) * secondQ M =
+      IsNilpotent.exp (pairingOf a a B) * emptyProj (Set.range a) *
+        IsNilpotent.exp (pairingOfAdj a a B) ↔
+      (M.submatrix a a)ᴴ * (B - Bᵀ) * (M.submatrix a a).map star = B - Bᵀ :=
+  (bond_mul_secondQ_iff_apply_one hM a a B).trans
+    (secondQ_exp_pairingOf_one_eq_iff ha hM.conjTranspose B)
+
+/-- **The bond projector commutes with a transformation of its modes if and only if the
+transformation and its adjoint fix the bond state**: `Λ(M) ω = ω Λ(M)` if and only if
+`N (B - Bᵀ) Nᵀ = B - Bᵀ` and `N† (B - Bᵀ) N̄ = B - Bᵀ`. For unitary `N` the second condition is
+that for `N⁻¹` and follows from the first. Source: arXiv:1710.11013, `translink`,
+lines 134–140. -/
+theorem commute_secondQ_bond_iff (ha : Function.Injective a) {M : Matrix n n ℂ}
+    (hM : IsOneOn M (Set.range a)ᶜ) (B : Matrix ι ι ℂ) :
+    Commute (secondQ M) (IsNilpotent.exp (pairingOf a a B) * emptyProj (Set.range a) *
+        IsNilpotent.exp (pairingOfAdj a a B)) ↔
+      M.submatrix a a * (B - Bᵀ) * (M.submatrix a a)ᵀ = B - Bᵀ ∧
+        (M.submatrix a a)ᴴ * (B - Bᵀ) * (M.submatrix a a).map star = B - Bᵀ := by
+  rw [← bond_mul_secondQ_iff ha hM, ← secondQ_exp_pairingOf_one_eq_iff ha hM]
   constructor
   · intro h
     have h1 := LinearMap.congr_fun h.eq 1
     rw [mul_apply_eq_comp, bond_one, mul_apply_eq_comp, secondQ_vacuum, bond_one] at h1
-    have h2 := (secondQ_exp_pairingOf_one_eq_iff hab h₁ h₂ B).mp h1
-    refine ⟨h2, (bond_mul_secondQ_iff hab hM h₃ h₄ B).mp ?_⟩
-    rw [← h.eq, (secondQ_mul_bond_iff hab hM h₁ h₂ B).mpr h2]
+    refine ⟨h1, ?_⟩
+    rw [← h.eq, (secondQ_mul_bond_iff_apply_one hM a a B).mpr h1]
   · rintro ⟨h1, h2⟩
-    rw [Commute, SemiconjBy, (secondQ_mul_bond_iff hab hM h₁ h₂ B).mpr h1,
-      (bond_mul_secondQ_iff hab hM h₃ h₄ B).mpr h2]
+    rw [Commute, SemiconjBy, (secondQ_mul_bond_iff_apply_one hM a a B).mpr h1, h2]
 
 end Bond
+
+/-! ### Products over disjoint sets of modes -/
+
+/-- **The product of pairing operators** is the pairing operator of the sum of the matrices. -/
+theorem noncommProd_gaussianOp {β : Type*} (t : Finset β) (T : β → Matrix n n ℂ)
+    (comm : (t : Set β).Pairwise fun x y ↦ Commute (gaussianOp (T x)) (gaussianOp (T y))) :
+    t.noncommProd (fun x ↦ gaussianOp (T x)) comm = gaussianOp (∑ x ∈ t, T x) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => rw [Finset.noncommProd_empty, Finset.sum_empty, gaussianOp_zero]
+  | insert x t hx ih =>
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ hx, Finset.sum_insert hx, gaussianOp_add, ih]
+
+/-- **The product of the bond projectors of disjoint sets of modes** `S e` is the bond projector
+of their union: `∏_e e^{q_e} Ω_{S_e} e^{q'_e} = e^{Σ q_e} Ω_{⋃ S_e} e^{Σ q'_e}` for even nilpotent
+operators `q_e`, `q'_e` of the modes of `S e`. -/
+theorem noncommProd_bond {β : Type*} (t : Finset β) {S : β → Set n}
+    (hS : Pairwise fun e e' ↦ Disjoint (S e) (S e')) {q q' : β → Module.End ℂ (Fock n)}
+    (hq : ∀ e, q e ∈ evenModeAlgebra (S e)) (hq' : ∀ e, q' e ∈ evenModeAlgebra (S e))
+    (hn : ∀ e, IsNilpotent (q e)) (hn' : ∀ e, IsNilpotent (q' e))
+    (comm : (t : Set β).Pairwise fun e e' ↦
+      Commute (IsNilpotent.exp (q e) * emptyProj (S e) * IsNilpotent.exp (q' e))
+        (IsNilpotent.exp (q e') * emptyProj (S e') * IsNilpotent.exp (q' e'))) :
+    IsNilpotent (∑ e ∈ t, q e) ∧ IsNilpotent (∑ e ∈ t, q' e) ∧
+    t.noncommProd (fun e ↦ IsNilpotent.exp (q e) * emptyProj (S e) * IsNilpotent.exp (q' e))
+        comm =
+      IsNilpotent.exp (∑ e ∈ t, q e) * emptyProj (⋃ e ∈ t, S e) *
+        IsNilpotent.exp (∑ e ∈ t, q' e) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty =>
+    have h : emptyProj (∅ : Set n) = 1 := by
+      rw [emptyProj, offDiag, Set.compl_empty, Set.indicator_univ, diagonal_one', secondQ_one]
+    simp [h]
+  | insert x t hx ih =>
+    obtain ⟨h1, h2, h3⟩ := ih (comm.mono (by simp))
+    have hU : Disjoint (S x) (⋃ e ∈ t, S e) := by
+      simp only [Set.disjoint_iUnion_right]
+      exact fun e he ↦ hS fun h ↦ hx (h ▸ he)
+    have hsub : ∀ {p : β → Module.End ℂ (Fock n)}, (∀ e, p e ∈ evenModeAlgebra (S e)) →
+        ∑ e ∈ t, p e ∈ evenModeAlgebra (⋃ e ∈ t, S e) := fun hp ↦
+      Subalgebra.sum_mem _ fun e he ↦
+        evenModeAlgebra_mono (Set.subset_biUnion_of_mem (u := S) he) (hp e)
+    have hc : ∀ {y z : Module.End ℂ (Fock n)}, y ∈ evenModeAlgebra (S x) →
+        z ∈ evenModeAlgebra (⋃ e ∈ t, S e) → Commute y z := fun hy hz ↦
+      commute_of_mem_evenModeAlgebra hU hy (mem_evenModeAlgebra_iff.mp hz).1
+    have c1 := hc (hq x) (hsub hq)
+    have c2 := hc (hq' x) (hsub hq')
+    refine ⟨?_, ?_, ?_⟩
+    · rw [Finset.sum_insert hx]
+      exact c1.isNilpotent_add (hn x) h1
+    · rw [Finset.sum_insert hx]
+      exact c2.isNilpotent_add (hn' x) h2
+    · rw [Finset.noncommProd_insert_of_notMem _ _ _ _ hx, h3, Finset.sum_insert hx,
+        Finset.sum_insert hx, IsNilpotent.exp_add_of_commute c1 (hn x) h1,
+        IsNilpotent.exp_add_of_commute c2 (hn' x) h2, Finset.set_biUnion_insert,
+        ← emptyProj_mul_emptyProj]
+      have e1 := hc (hq' x) (exp_mem_evenModeAlgebra (hsub hq))
+      have e1' := hc (exp_mem_evenModeAlgebra (hq' x)) (exp_mem_evenModeAlgebra (hsub hq))
+      have e2 := hc (exp_mem_evenModeAlgebra (hq' x)) (emptyProj_mem_evenModeAlgebra _)
+      have e3 := hc (emptyProj_mem_evenModeAlgebra _) (exp_mem_evenModeAlgebra (hsub hq))
+      simp only [mul_assoc]
+      rw [e1'.left_comm, e2.left_comm, e3.left_comm]
 
 end FermionFock
 

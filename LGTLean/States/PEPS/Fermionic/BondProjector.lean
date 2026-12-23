@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.FermionGaussian.PairingAdjoint
 import LGTLean.States.PEPS.Fermionic.Defs
-import Mathlib.RingTheory.Nilpotent.Exp
 
 /-!
 # Bond projectors of fermionic projected entangled pair states
@@ -60,15 +60,6 @@ theorem emptyProj_mul_exp {S : Set n} {q : Module.End ℂ (Fock n)} (hq : IsNilp
   · simp
   · intro i _
     rw [mul_smul_comm, pow_succ', ← mul_assoc, h, zero_mul, smul_zero]
-
-omit [Fintype n] in
-/-- The exponential of an even operator of `S` is an even operator of `S`. -/
-theorem exp_mem_evenModeAlgebra {S : Set n} {q : Module.End ℂ (Fock n)}
-    (hq : q ∈ evenModeAlgebra S) : IsNilpotent.exp q ∈ evenModeAlgebra S := by
-  rw [IsNilpotent.exp]
-  refine Subalgebra.sum_mem _ fun i _ ↦ ?_
-  rw [← Rat.cast_smul_eq_qsmul ℂ]
-  exact Subalgebra.smul_mem _ (pow_mem hq i) _
 
 /-- An operator `ω = V Ω W` with `Ω V Ω = Ω` that commutes with an operator `R` fixing the empty
 state, `Ω R = R Ω = Ω`, absorbs `R`. -/
