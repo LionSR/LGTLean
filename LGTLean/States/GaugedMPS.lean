@@ -253,7 +253,7 @@ theorem gaugingMap_mpv [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β 
     hQ]
   refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun τ _ ↦ ?_
   congr 1
-  rw [PEPS.gpeps, gaugedVertex_ringVertex, network_ringVertex, mpv_eq_trace_prod]
+  rw [PEPS.gpeps_eq_network, gaugedVertex_ringVertex, network_ringVertex, mpv_eq_trace_prod]
   simp only [← gaugedBond_eq_transpose]
 
 /-! ### The symmetric case -/

@@ -632,7 +632,7 @@ theorem exists_linkEntry_of_gaugeOp_eq {A : (v : V) → LocalConfig Λ.src Λ.ds
     simp [hk v hv, Matrix.one_apply]
   · funext t
     simp [(hkl e he heg).1, (hkl e he heg).2, Matrix.one_apply]
-  · rw [← applyProduct_gpeps_eq]
+  · rw [← applyProduct_gpeps_eq, ← gaugeOp_eq_applyProduct]
     exact hinv
 
 /-- **`thm:1` at the target of a link.** Let `Rt` and `Ro` be disjoint injective regions

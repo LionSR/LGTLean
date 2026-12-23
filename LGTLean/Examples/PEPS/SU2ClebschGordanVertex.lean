@@ -455,6 +455,7 @@ def fundamentalRep : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
 
 variable [Fintype V]
 
+omit [DecidableEq V] [DecidableEq E] in
 include hρ in
 /-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS**: the vertex tensors of the source,
 with any weights `α`, and the link tensors `B^{m n} = β^j |n)(m|` of `eqBten2` give a state
@@ -468,10 +469,12 @@ theorem gpeps_cgTensor_invariant (α : V → ι → ι → ι → ι → ιP →
         (gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
-        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
-  RepBasis.gpeps_invariant Λ (fun g x y h ↦ preservesLabels_spinRep g x y h) _ _
+        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) := by
+  classical
+  exact RepBasis.gpeps_invariant Λ (fun g x y h ↦ preservesLabels_spinRep g x y h) _ _
     (fun v g η p ↦ cgTensor_sym o s sP hρ α v g η p) β k
 
+omit [DecidableEq V] [DecidableEq E] in
 /-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS for `SU(2)`**: the gauge group is
 `SU(2)` itself, acting by the Wigner matrices `D^j(g)` on the legs, the matter and both ends of
 the links. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A, `eqBten2`

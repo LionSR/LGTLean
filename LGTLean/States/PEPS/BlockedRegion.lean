@@ -329,7 +329,8 @@ theorem gpeps_eq_sum_prod_blocked (hR : ∀ x, ∃! i, x ∈ R i)
     funext p
     unfold glue restrictCut
     split_ifs <;> rfl
-  unfold gpeps network bondWeight
+  refine (gpeps_eq_network Λ D A B _ _).trans ?_
+  unfold network bondWeight
   simp only [blocked, Fintype.prod_sum]
   rw [← Fintype.sum_prod_type']
   refine Fintype.sum_equiv (cutInnerEquiv Λ D R hR) _ _ fun β ↦ ?_
