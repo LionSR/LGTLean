@@ -1449,7 +1449,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   supported wave functions (`inner_latticeL2`, `denseRange_latticeL2`, `latticeL2_gauge`), the
   gauge-invariant functions as the closure of the algebraic invariants
   (`topologicalClosure_map_physical`, `Realization/CompactLatticeL2.lean`), and the spin networks
-  as a Hilbert basis of them (`spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
+  as a Hilbert basis of them (Baez, gr-qc/9411007, Lemma `lem2.5` and lines 311–320;
+  `spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
   `Realization/CompactSpinNetwork.lean`; `SU(2)`: `Models/SU2Lattice/SpinNetworkL2.lean`)
 - [ ] `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by
   `D^{1/2}_{mm'}`; spin networks with matter on `L²(G^E)`
