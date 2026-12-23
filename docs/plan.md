@@ -1827,9 +1827,11 @@ aside):
   symmetry of the ungauged state, the staggered representations
   (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
   `translink`, `gaugedstate`, `psiG`)
-- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
-  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
-  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance (`States/PEPS/Fermionic/Gaussian.lean`), with necessary and sufficient
+  invariance conditions on `T - Tᵀ` and `B`, for any finite graph and any representations; phases
+  on the modes (`GaussianAbelian.lean`)
+- [ ] gauged fermionic PEPS for compact groups, with the Haar integral
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -1839,8 +1841,12 @@ aside):
 - [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
   `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
   `zc17_gaussian_map_sign.tex`)
-- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
-  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
+- [x] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant
+  (`States/PEPS/Fermionic/GaussianProbability.lean`; 1710.11013, `normcalc`, `nrmtrace`,
+  `overlap`), with the constant of the norm, the output covariance matrix and the pure gauge case;
+  gauge invariance of `p(𝒢)` (`Gauged.lean`); the `ℤ₃` illustration of `appf`
+  (`Examples/PEPS/GaussianZ3.lean`)
+- [ ] the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)

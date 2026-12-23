@@ -25,6 +25,7 @@ import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
 import LGTLean.Examples.PEPS.FermionicSU2Vertex
 import LGTLean.Examples.PEPS.FermionicU1Rotation
 import LGTLean.Examples.PEPS.FermionicU1Vertex
+import LGTLean.Examples.PEPS.GaussianZ3
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
@@ -265,14 +266,17 @@ import LGTLean.Realization.FermionFockInner
 import LGTLean.Realization.FermionFockModes
 import LGTLean.Realization.FermionFockProduct
 import LGTLean.Realization.FermionGaussian.Bogoliubov
+import LGTLean.Realization.FermionGaussian.BondContraction
 import LGTLean.Realization.FermionGaussian.Classification
 import LGTLean.Realization.FermionGaussian.Contraction
 import LGTLean.Realization.FermionGaussian.Covariance
+import LGTLean.Realization.FermionGaussian.DirectSum
 import LGTLean.Realization.FermionGaussian.GaugeInvariance
 import LGTLean.Realization.FermionGaussian.Gaussian
 import LGTLean.Realization.FermionGaussian.GaussianNorm
 import LGTLean.Realization.FermionGaussian.GaussianState
 import LGTLean.Realization.FermionGaussian.Overlap
+import LGTLean.Realization.FermionGaussian.PairingAdjoint
 import LGTLean.Realization.FermionGaussian.PairingOverlap
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionNeutral
@@ -459,6 +463,9 @@ import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.Fermionic.BondProjector
 import LGTLean.States.PEPS.Fermionic.Defs
 import LGTLean.States.PEPS.Fermionic.Gauged
+import LGTLean.States.PEPS.Fermionic.Gaussian
+import LGTLean.States.PEPS.Fermionic.GaussianAbelian
+import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.Staggered
 import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GaugeCorollaries
