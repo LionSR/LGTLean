@@ -352,6 +352,7 @@ import LGTLean.States.MPOGauging.Fusion
 import LGTLean.States.MPOGauging.GaugedMPS
 import LGTLean.States.MPOGauging.GaugingMap
 import LGTLean.States.MPOGauging.LocalOperator
+import LGTLean.States.MPOGauging.ResidualSymmetry
 import LGTLean.States.MPOGauging.Subgroup
 import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry

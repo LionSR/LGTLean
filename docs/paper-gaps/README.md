@@ -49,16 +49,12 @@ Notes:
   arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
   formalized through local fermion families and the on-site Jordan–Wigner strings
   (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
-- `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
-  relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
-  `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
-  finite group; the source states them for non-anomalous MPO symmetries. For
-  MPO symmetries the fusion data, the local operators `û_g`, their group law and
-  commutation, the local projectors, the gauging map on the periodic chain and its
-  invariance `𝒢U_g = 𝒢`, the gauged MPS `eq:gaugedmps` with `Btensor` (local
-  fix: `eq:Ldef` as printed gives `L`, not `L⁻¹`) and the gauging of a subgroup
-  are formalized; the operators `Û_g` and the relations `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` for MPO symmetries are not.
+- `gk22_onsite_scope.tex` (local correction, resolved): the gauging map of
+  arXiv:2209.07355, the gauged MPS `eq:gaugedmps`, the gauging of a normal
+  subgroup and the operators `Û_g` with `eq:Uhatgrouprop` and `eq:UhatGNprop`
+  were first formalized for on-site symmetries and now hold for the
+  non-anomalous MPO symmetries of the source. Local fix: with `eq:Ldef` as
+  printed, `Btensor` carries `L`, not `L⁻¹`.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of

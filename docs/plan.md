@@ -1014,9 +1014,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `isUnitVector_comap`, `isZMatrix_comap`), `𝒢_N U_n = 𝒢_N` and `û^{[i]}_n 𝒢_N = 𝒢_N`
   (`gaugingMap_subtype_mul_mpo`, `placeOp_localOp_mul_gaugingMap_subtype`), and
   `û^{[i]}_g 𝒢 = 𝒢` (`placeOp_localOp_mul_gaugingMap`); the window lemmas are deleted
-- [ ] the operators `Û_g` of `eq:defUhat` for MPO symmetries and `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` (lines 1015–1083, appendix 1919–2094); move the ordered-product lemmas of
-  `Chain.lean` to QICLean; identify an exact `eq:Ldef` scalar with TNLean's `lSymbol`
+- [x] the operators `Û_g` of `eq:defUhat` for MPO symmetries (lines 1015–1083, appendix
+  1919–2094; `States/MPOGauging/ResidualSymmetry.lean`): `LGT.MPOGauging.uhat` with the edge
+  operator `uhatEdge`, `Û_g Û_h = Û_{gh}` (`uhat_mul`, `eq:Uhatgrouprop`), `Û_g 𝒢_N = 𝒢_N U_g`
+  (`uhat_mul_gaugingMap`, `eq:UhatGNprop`) and the residual `G/N` symmetry
+  (`uhat_mul_localOp_mul_gaugingMap`), under the source's hypotheses
+- [ ] move the ordered-product lemmas of `States/MPOGauging/Chain.lean` to QICLean; identify an
+  exact `eq:Ldef` scalar with TNLean's `lSymbol`
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
