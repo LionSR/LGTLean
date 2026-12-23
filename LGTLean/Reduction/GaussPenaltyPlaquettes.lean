@@ -447,7 +447,8 @@ theorem starProjection_sq_apply [(gaugeInvariant G).HasOrthogonalProjection]
   have t1 : ∀ e, termShift Λ vert (.inr (.inl e)) = ends Λ e := fun _ ↦ rfl
   have t2 : ∀ e, termShift Λ vert (.inr (.inr e)) = -ends Λ e := fun _ ↦ rfl
   simp only [t1, t2, hP, hP', hQ, hQ', hU, hD, hE, hE', termShift_inl_add_inl_eq_zero_iff h,
-    ite_false, Finset.sum_const_zero, add_zero, zero_add, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_false, Finset.sum_const_zero, add_zero, zero_add, Finset.sum_ite_eq, Finset.sum_ite_eq',
+    Finset.mem_univ,
     ite_true]
   have hk : ∀ k : S × Fin 4, terms up down link Ω A B (.inl k)
         (terms up down link Ω A B (.inl (k.1, k.2 + 2)) φ) =
