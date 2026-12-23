@@ -1,0 +1,122 @@
+# The LGTLean mission. Once the repository is submitted, Delphi reads this file every day and shows it at
+# https://delphi.science/missions/lgtlean.
+# Format: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+id: lgtlean
+title: Hamiltonian lattice gauge theory in Lean
+kind: formalization
+summary: >-
+  Prove the theorems of Hamiltonian lattice gauge theory in Lean 4, one paper at a time: Kogut-Susskind models, Gauss
+  laws, elimination of gauge and matter fields, quantum simulation proposals, and gauge-invariant tensor networks.
+  Each proof adds lemmas that the next ones use. The library then serves to check simulation experiments and to prove
+  gaps. This is a draft list. No expert outside the project has reviewed it.
+skill: AGENTS.md
+queue_url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
+protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+
+reading:
+  - paper: arxiv/1503.02312
+    title: "Zohar, Cirac and Reznik: Quantum simulations of lattice gauge theories using ultracold atoms in optical lattices"
+    covers: A review of Kogut-Susskind Hamiltonians, strong coupling, and proposals with cold atoms. Read this first.
+  - paper: arxiv/1409.3085
+    title: "Zohar and Burrello: A formulation of lattice gauge theories for quantum simulations"
+    covers: Links and gauge transformations for finite and compact groups, and truncations. The library follows it closely.
+  - paper: arxiv/1407.1025
+    title: "Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete: Gauging quantum states"
+    covers: The map from states with a global symmetry to states with a local one.
+  - paper: arxiv/1708.00362
+    title: "Kull, Molnár, Zohar and Cirac: Classification of matrix product states with a local (gauge) symmetry"
+    covers: How a local symmetry acts on the virtual level of a tensor network.
+
+tasks:
+  # Theorems to prove, with what the library already has.
+  - id: lgt-compact-peps
+    title: Gauge-invariant PEPS for compact groups, without truncation
+    kind: formal
+    paper: arxiv/1511.08426
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb15_finite_alphabets.tex
+    summary: >-
+      The library proves that the local conditions on the tensors make the state gauge invariant, for finite virtual and
+      physical spaces. Extend it to infinite ones, with finite sums in each contraction.
+      Done when: the theorem covers U(1) with all integer fluxes.
+    why: The paper builds these states for compact groups such as U(1) and SU(2).
+    adds: Contractions of tensor networks over infinite index sets with finite support.
+  - id: lgt-compact-fourier
+    title: The representation basis of any compact group
+    kind: formal
+    paper: arxiv/1409.3085
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb14_finite_fourier_scope.tex
+    summary: >-
+      Prove that the group-element and representation bases of a link are related by a unitary transform. The library has
+      this for finite groups, and the Peter-Weyl theorem for SU(2).
+      Done when: the theorem holds for every compact group, with the Haar measure.
+    why: It joins the two descriptions of a link that the papers use, for SU(3) as well.
+    adds: The Peter-Weyl theorem for compact groups.
+  - id: lgt-loop-lattice
+    title: Plaquettes from fermions that move around loops, on a whole lattice
+    kind: formal
+    paper: arxiv/1303.5040
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/LoopMethodFermion.lean
+    summary: >-
+      The library derives the effective plaquette term for one plaquette with two fermion species. On a lattice,
+      neighbouring plaquettes share the fermions.
+      Done when: the fourth-order effective Hamiltonian and an error bound hold on a square lattice of any size.
+    why: This is how the proposal makes magnetic interactions in two dimensions from two-body processes.
+    adds: Fourth-order perturbation theory for hops that do not commute.
+  - id: lgt-penalty-uniform
+    title: Gauge invariance from an energy penalty, at any lattice size
+    kind: formal
+    paper: arxiv/1503.02312
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zcr16_penalty_second_order.tex
+    summary: >-
+      The library bounds the error of the second-order effective Hamiltonian, but the bound uses the norm of the whole
+      perturbation and gets worse with the size of the lattice.
+      Done when: the error per site is bounded by local norms, with constants that do not depend on the size.
+    why: Experiments with atoms rely on such a penalty and grow in size.
+    adds: Local perturbation theory for a sum of penalties.
+  - id: lgt-strong-coupling-gap
+    title: The gap at strong coupling, with the plaquette term
+    kind: formal
+    paper: arxiv/math-ph/0412040
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCoupling.lean
+    summary: >-
+      The library has the exact gap of the electric term alone. Use the method of this paper to keep a gap when a small
+      plaquette term is added. Start with Z2 on the square lattice.
+      Done when: Lean proves a gap for an explicit range of couplings, at every size.
+    why: A gap at every size, in a gauge theory with electric and magnetic terms.
+    adds: Stability of the gap of a product ground state, with explicit constants.
+
+  # Experiments to match with theory.
+  - id: lgt-trapped-ions
+    title: Pair creation in the Schwinger model with trapped ions
+    kind: experimental
+    paper: arxiv/1605.04570
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Models/Schwinger/GaugeElimination.lean
+    summary: >-
+      The experiment eliminates the gauge field and runs a spin model with long-range interactions. The library proves this
+      elimination on an open chain. Match the two Hamiltonians and bound the Trotter error of the pulse sequence.
+      Done when: the proved bound is compared with the measured particle density.
+    why: The first digital quantum simulation of a lattice gauge theory.
+    adds: The Hamiltonian and gate sequence of a real experiment.
+  - id: lgt-gauss-law-71-sites
+    title: Gauss's law in a 71-site Bose-Hubbard simulator
+    kind: experimental
+    paper: arxiv/2003.08945
+    uses: [lgt-penalty-uniform]
+    summary: >-
+      The experiment measures how far Gauss's law is violated in a chain of atoms. Write its Bose-Hubbard Hamiltonian in the
+      library and bound the violation.
+      Done when: a proved bound at the parameters of the paper is compared with the measured violation.
+    why: It tests whether proved bounds say something at the size of a real device.
+    adds: The Bose-Hubbard chain with its effective U(1) gauge theory.
+
+  # Open problem.
+  - id: lgt-z2-gap-range
+    title: How far the gap of the two-dimensional Z2 theory can be proved
+    kind: open problem
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/Duality.lean
+    uses: [lgt-strong-coupling-gap]
+    summary: >-
+      The library proves that this theory is dual to the transverse-field Ising model, whose transition is found numerically
+      at a ratio of field to coupling of about 3.04.
+      Done when: Lean proves a gap at every size for a larger range of this ratio than before.
+    why: Perturbation theory proves a gap only far from the transition. A finite computation may reach further.

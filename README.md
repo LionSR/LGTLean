@@ -11,6 +11,12 @@ states and projected entangled pair states) and, through it, on
 [QICLean](https://github.com/LionSR/QICLean) (many-body systems, Hamiltonians,
 channels) and Mathlib.
 
+## Take part
+
+Anyone can add a proof, with or without AI. [mission.yaml](mission.yaml) lists
+what to read first, the theorems to prove next, experiments to compare with, and
+an open problem. Agents start with [AGENTS.md](AGENTS.md).
+
 ## Scope
 
 - **In scope.** Finite lattices. Gauge groups that are finite, or compact with
