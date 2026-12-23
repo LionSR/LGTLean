@@ -32,7 +32,8 @@ against `4 · g²/2 = 2 g²` at order zero.
 at a fixed lattice spacing and at a coupling `g` larger than an explicit constant. They say
 nothing about the continuum limit of a theory, which is approached at weak coupling; compact QED in
 three space dimensions is known to leave the confining phase there. Compact QED is treated with a
-flux cutoff, with bounds uniform in it. See
+flux cutoff, with bounds uniform in it; `LGTLean/Examples/StrongCouplingUntruncated.lean` removes
+the cutoff. See
 `docs/paper-gaps/zcr16_strong_coupling_string_tension.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1075–1157: the strong-coupling limit,

@@ -47,8 +47,11 @@ $\frac{1}{g^2}$ by $|\beta|$.
 
 \begin{enumerate}
 \item Only the abelian theories are treated, not $SU(N)$.
-\item Compact QED carries a flux cutoff $M$. The constants do not depend on
-  $M$, but the limit $M\to\infty$ is not taken.
+\item For compact QED with a flux cutoff these are statements on the
+  eigenvalues. The constants do not depend on $M$, and without the cutoff the
+  same bounds hold for the min--max values over finitely supported wave
+  functions. That these are the spectrum of the self-adjoint closure of the
+  Hamiltonian is not formalized.
 \item The lattice is finite. The constants do not depend on its size, but the
   infinite lattice of the source is not formalized.
 \item The lattice spacing is fixed and the coupling is larger than an explicit
@@ -64,11 +67,14 @@ $\frac{1}{g^2}$ by $|\beta|$.
 \texttt{LGT.StrongCoupling.exists\_isConfiningVacuum\_hamiltonianZN},
 \texttt{LGT.StrongCoupling.hypercubic\_hamiltonianKS} and
 \texttt{LGT.StrongCoupling.hypercubic\_hamiltonianZN} (in
-\texttt{LGTLean/Examples/StrongCouplingConfinement.lean}), from
+\texttt{LGTLean/Examples/StrongCouplingConfinement.lean}) and, without the
+cutoff, \texttt{LGT.StrongCoupling.mass\_gap\_hamiltonianKS},
+\texttt{LGT.StrongCoupling.linear\_confinement\_hamiltonianKS} and
+\texttt{LGT.StrongCoupling.hypercubic\_untruncated} (in
+\texttt{LGTLean/Examples/StrongCouplingUntruncated.lean}), from
 \texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isDressedVacuum} (in
 \texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). Elimination: item~2 by the
-convergence of the low eigenvalues of the cut off Hamiltonians as $M\to\infty$,
-as in \texttt{LGTLean/Examples/ZNLimitSpectrum.lean}; item~1 needs
+self-adjointness of the closure and its min--max principle; item~1 needs
 the representation basis of $SU(N)$ links with a cutoff; items~3 and~4 are
 outside the scope of the library.
 
