@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.States.GaugeTensorBlockStructure
 import LGTLean.States.LocalSinglets
-import LGTLean.States.LocalSymmetryCF
+import LGTLean.States.LocalSymmetry
 
 /-!
 # A matter tensor with a local symmetry has only trivial components
@@ -32,7 +32,7 @@ matrices, and `U` any matrix with `U Θ(g) = (⊕_j D^j(g)) U` and every `D^j` i
 be neither unitary nor invertible (the source's basis is orthonormal, `G` finite or compact Lie
 with unitary representations, lines 446 and 463). The existence of such a `U`, invertible, is
 `Matrix.exists_mul_eq_fromBlocks_mul` and its variants in `LGTLean.States.CompleteReducibility`.
-The canonical form is that of `LGTLean.States.LocalSymmetryCF`, with nonzero weights and at least
+The canonical form is that of `LGTLean.States.BNTExpansion`, with nonzero weights and at least
 one basis tensor (the library's conventions; `docs/paper-gaps/kmzc17_local_symmetry_normal.tex`).
 
 Source: arXiv:1708.00362v2, Corollary `cor:decomposeTheta` (line 774, proof at lines 1656–1660),

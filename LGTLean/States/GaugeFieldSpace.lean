@@ -14,7 +14,8 @@ Let `B` be a gauge-field tensor with `Σ_j 𝓡(g)_{ij} B^j = B^i X(g)` and
 representations of a group `G` on the physical space `ℂ^d`. The vectors
 `φ_{αβ} = Σ_i ⟨α|B^i|β⟩ |i⟩` span the subspace `ℋ` that occurs at a gauge-field site
 (`LGT.MPS.trace_mul_mem_span`). `𝓡` and `𝓛` preserve `ℋ` and commute on it
-(`LGT.MPS.mulVec_mem_span_of_right`, `…_of_left`, `LGT.MPS.mulVec_comm_of_mem_span`), so
+(`LGT.MPS.mulVec_mem_physicalSubspace_of_right`,
+`…_of_left`, `LGT.MPS.mulVec_comm_of_mem_physicalSubspace`), so
 `(g, h) ↦ 𝓛(g) 𝓡(h)` is a projective representation of `G × G` on `ℋ`, and
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` decomposes it when `𝓡` and `𝓛`
 are unitary, for any group, and `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`
@@ -99,9 +100,9 @@ theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
       ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
         ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
   L.exists_tensor_decomposition_of_continuous R hLc hRc _
-    (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
-    (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
-    (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_left (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_right (hR g) hv)
+    (fun g h _ hv ↦ mulVec_comm_of_mem_physicalSubspace (hR h) (hL g) hv)
 
 /-- **Proposition `prop:HBsturct` for unitary representations**, for any group and with no
 topology: the conclusion of `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` holds for
@@ -131,9 +132,9 @@ theorem exists_physicalSpace_decomposition_of_unitary (R : ProjectiveRepresentat
       ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
         ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
   L.exists_tensor_decomposition_of_unitary R hLu hRu _
-    (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
-    (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
-    (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_left (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_right (hR g) hv)
+    (fun g h _ hv ↦ mulVec_comm_of_mem_physicalSubspace (hR h) (hL g) hv)
 
 /-- **Proposition `prop:HBsturct` for a finite group**, the case of
 `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` for the discrete topology. Source:

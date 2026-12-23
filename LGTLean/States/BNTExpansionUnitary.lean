@@ -22,9 +22,9 @@ In `eq:BsBlockStructure` (lines 840–845) the source writes this tensor with al
 
 `LGTLean/States/BNTExpansion.lean` reduces the expansion to TNLean's left-canonical presentation
 by the block-diagonal gauge `⊕_j ⊕_q V_{j,q}`, and `LGTLean/States/PureGaugeSymmetryCF.lean`
-derives Theorem 2 for it with the virtual action `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`: there only the
-basis tensors are left-canonical, the gauges are arbitrary, and `X` is only similar to the unitary
-`⊕_j ⊕_q X_j`. This file adds the trace preservation of canonical form II for the copies
+derives Theorem 2 from it with the virtual action `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`: there only
+the basis tensors are left-canonical, the gauges are arbitrary, and `X` is only similar to the
+unitary `⊕_j ⊕_q X_j`. This file adds the trace preservation of canonical form II for the copies
 `A_{j,q}` and proves:
 
 * the gauges are unitary up to a positive scalar: if `B` is normal and left-canonical and
@@ -49,9 +49,8 @@ form II, and its virtual action `V⁻¹ X_1 V` need not be unitary when `X_1` is
 `B = ½ (1, σˣ, σᶻ, σᶻσˣ)`, `V = diag(1, 2)` and `X_1 = σˣ`: no virtual action of the copy is
 unitary.
 
-`copyDiagonal_mem_unitaryGroup` mentions no gauge theory; it belongs in TNLean with
-`LGT.MPS.copyDiagonal`. `eq_smul_one_of_sum_conjTranspose_mul_mul_eq` belongs in QICLean, next to
-`SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
+`eq_smul_one_of_sum_conjTranspose_mul_mul_eq` mentions no gauge theory; it belongs in QICLean,
+next to `SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
 (lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 433), `eq:BsBlockStructure`
@@ -68,10 +67,10 @@ Lemma `thm:InvFieldTensor` (lines 1665–1693).
   gauges `V_{j,q}` of `eq:BNTexpansion` can be chosen unitary.
 * `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_pair_invariant` — Lemma
   `thm:InvFieldTensor` for a canonical form II with gauges, with `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`
-  unitary and the `V_{j,q}` unitary.
+  unitary.
 * `LGT.MPS.IsLeftCanonicalBNTExpansion.copySum_exists_unitary_of_gauge_invariant` —
   Theorem `thm:OnlyFieldGaugeGroup` for a canonical form II with gauges: `X(g)` a unitary
-  projective representation, with unitary gauges.
+  projective representation.
 -/
 
 open Matrix MPTensor MPSTensor
@@ -188,51 +187,27 @@ theorem exists_unitary_conj_eq_of_conjTranspose_mul_self_eq_smul_one (V : GL (Fi
 
 end Gauge
 
-section CopyDiagonal
-
-variable {α : Type*} {P : SectorDecomposition α}
-
-/-- **`⊕_j ⊕_q Y_{j,q}` is unitary when every `Y_{j,q}` is.** Source: arXiv:1708.00362v2,
-`eq:XStruct1` (line 870) in the gauge of `eq:BNTexpansion` (line 433). -/
-theorem copyDiagonal_mem_unitaryGroup
-    (Y : (p : Σ j, Fin (P.copies j)) → Matrix (Fin (P.basisDim p.1)) (Fin (P.basisDim p.1)) ℂ)
-    (hY : ∀ p, Y p ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ) :
-    copyDiagonal P Y ∈ unitaryGroup (Fin P.totalDim) ℂ := by
-  rw [mem_unitaryGroup_iff', star_eq_conjTranspose, copyDiagonal_conjTranspose, copyDiagonal_mul]
-  have hu : ∀ p, (Y p)ᴴ * Y p = 1 := fun p ↦ by
-    simpa only [star_eq_conjTranspose] using mem_unitaryGroup_iff'.mp (hY p)
-  simp only [hu, copyDiagonal_one]
-
-end CopyDiagonal
-
 section Expansion
 
 variable {α : Type*} [Fintype α] {P : SectorDecomposition α}
   {A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))}
+  {V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ}
+  {ζ : (Σ j, Fin (P.copies j)) → ℂ}
 
 /-- **The virtual action of a canonical form II with gauges is unitary, copy by copy.** If every
 copy `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` is left-canonical (`def:CFII`), `𝓡` is unitary and
-`𝓡 · B_j = B_j X_j`, then `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` is unitary: each block is the virtual
-action of the left-canonical copy `A_{j,q}`. No unitarity of `X_j` or of `V_{j,q}` is used.
-Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `eq:BNTexpansion` (line 433) and
+`B_j` transforms by `X_j`, then `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` is unitary: each block is the
+virtual action of the left-canonical copy `A_{j,q}`. No unitarity of `X_j` or of `V_{j,q}` is
+used. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `eq:BNTexpansion` (line 433) and
 `eq:XStruct1` (line 870). -/
-theorem copyDiagonal_conj_mem_unitaryGroup [DecidableEq α]
-    (hA : ∀ p, IsLeftCanonical (A p)) {R : Matrix α α ℂ} (hRu : R ∈ unitaryGroup α ℂ)
-    (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-    (ζ : (Σ j, Fin (P.copies j)) → ℂ)
-    (hAeq : ∀ p i, A p i =
-      ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ)))
-    (X : (b : Fin P.basisCount) → Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ)
-    (hX : ∀ b i, ∑ j, R i j • P.basis b j = P.basis b i * X b) :
-    copyDiagonal P (fun p ↦ (↑(V p)⁻¹ : Matrix _ _ ℂ) * X p.1 * (V p : Matrix _ _ ℂ)) ∈
-      unitaryGroup (Fin P.totalDim) ℂ := by
-  refine copyDiagonal_mem_unitaryGroup _ fun p ↦ ?_
-  have hTP : ∑ i, (A p i)ᴴ * (1 : Matrix _ _ ℂ) * A p i = (1 : ℂ) • 1 := by
-    have h : ∑ i, (A p i)ᴴ * A p i = 1 := hA p
-    simpa only [Matrix.mul_one, one_smul] using h
-  refine mem_unitaryGroup_of_twist_eq hRu one_ne_zero hTP fun i ↦ ?_
-  simp only [hAeq p]
-  exact sum_smul_phase_conj_eq_mul R _ _ (V p) (ζ p) (hX p.1) i
+theorem IsCopyGauge.copyVirtual_mem_unitaryGroup [DecidableEq α] (hV : IsCopyGauge P A V ζ)
+    (hA : ∀ p, IsLeftCanonical (A p)) {R L : Matrix α α ℂ} (hRu : R ∈ unitaryGroup α ℂ)
+    {X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ}
+    (hX : ∀ b, TransformsBy R L (P.basis b) (X b) (X b)) :
+    (copyVirtual P V X : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) ∈
+      unitaryGroup (Fin P.totalDim) ℂ :=
+  copyDiagonal_mem_unitaryGroup _ fun p ↦
+    ((hX p.1).phase_conj (V p) (ζ p) (hV.eq p)).mem_unitaryGroup (hA p) hRu
 
 namespace IsLeftCanonicalBNTExpansion
 
@@ -243,15 +218,11 @@ left-canonical, as canonical form II requires of every normal tensor of the expa
 arXiv:1708.00362v2, `def:CFII` (lines 404–406), `def:BNT` (line 424) and `eq:BNTexpansion`
 (line 433). -/
 theorem gauge_conjTranspose_mul_self_eq_smul_one (hE : IsLeftCanonicalBNTExpansion P A)
-    (hA : ∀ p, IsLeftCanonical (A p))
-    (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-    (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p * star (ζ p) = 1)
-    (hAeq : ∀ p i, A p i =
-      ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) (p) :
+    (hA : ∀ p, IsLeftCanonical (A p)) (hV : IsCopyGauge P A V ζ) (p) :
     ∃ c : ℝ, 0 < c ∧ (V p : Matrix (Fin (P.basisDim p.1)) (Fin (P.basisDim p.1)) ℂ)ᴴ * V p =
       (c : ℂ) • 1 :=
   exists_conjTranspose_mul_self_eq_smul_one_of_isLeftCanonical (hE.isBNT.basis_normal p.1)
-    (hE.basis_left_canonical p.1) (hA p) (V p) (ζ p) (hζ p) (hAeq p)
+    (hE.basis_left_canonical p.1) (hA p) (V p) (ζ p) (hV.phase p) (hV.eq p)
 
 /-- **In canonical form II the gauges of `eq:BNTexpansion` can be chosen unitary.** If the copies
 of a canonical form written in a left-canonical basis of normal tensors are left-canonical, every
@@ -261,119 +232,63 @@ tensor is then unitary. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406)
 (line 424) and `eq:BNTexpansion` (line 433). -/
 theorem exists_unitary_gauge_phase (hE : IsLeftCanonicalBNTExpansion P A)
     (hA : ∀ p, IsLeftCanonical (A p)) :
-    ∃ (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-      (ζ : (Σ j, Fin (P.copies j)) → ℂ),
-      (∀ p, (V p : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ) ∧
-      (∀ p, ζ p * star (ζ p) = 1) ∧
-      ∀ p i, A p i =
-        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ)) := by
-  obtain ⟨V, ζ, hζ, hAeq⟩ := hE.exists_gauge_phase
-  choose c hc hV using hE.gauge_conjTranspose_mul_self_eq_smul_one hA V ζ hζ hAeq
+    ∃ V ζ, IsCopyGauge P A V ζ ∧
+      ∀ p, (V p : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ := by
+  obtain ⟨V, ζ, hV⟩ := hE.exists_gauge_phase
+  choose c hc hVc using hE.gauge_conjTranspose_mul_self_eq_smul_one hA hV
   choose U hU hUV using fun p ↦
-    exists_unitary_conj_eq_of_conjTranspose_mul_self_eq_smul_one (V p) (hc p) (hV p)
-  exact ⟨U, ζ, hU, hζ, fun p i ↦ by rw [hUV, hAeq]⟩
+    exists_unitary_conj_eq_of_conjTranspose_mul_self_eq_smul_one (V p) (hc p) (hVc p)
+  exact ⟨U, ζ, ⟨hV.phase, fun p i ↦ by rw [hUV, hV.eq]⟩, hU⟩
 
 /-- **Lemma `thm:InvFieldTensor` for a canonical form II with gauges, with unitarity.** Let the
 canonical form `A = ⊕_j ⊕_q μ_{j,q} A_{j,q}`, `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`, have
 left-canonical basis tensors and left-canonical copies (`def:CFII`), and let `𝓡 ⊗ 𝓛` on two
-neighbouring sites fix its matrix product vectors, with `𝓡` unitary. Then the gauges can be
-chosen unitary, `𝓡 · B_j = B_j X_j` and `𝓛 · B_j = X_j⁻¹ B_j` with `X_j` unitary, and
-`𝓡 · A = A X`, `𝓛 · A = X⁻¹ A` with `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` unitary. Source:
+neighbouring sites fix its matrix product vectors, with `𝓡` unitary. Then `B_j` transforms by a
+unitary `X_j` and `A` by the unitary `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. This holds for every
+choice of the gauges, and they can be chosen unitary (`exists_unitary_gauge_phase`). Source:
 arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1693, "`X` is a unitary matrix with the
 same block structure as `B^i`"), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 433). -/
 theorem copySum_exists_unitary_of_pair_invariant [DecidableEq α]
     (hE : IsLeftCanonicalBNTExpansion P A) (hA : ∀ p, IsLeftCanonical (A p))
-    (R L : Matrix α α ℂ) (hRu : R ∈ unitaryGroup α ℂ)
-    (h : ∀ (n : ℕ) (i k : α) (w : Fin n → α),
-      ∑ j, ∑ l, R i j * L k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
-        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
-    ∃ (X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ)
-      (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-      (ζ : (Σ j, Fin (P.copies j)) → ℂ),
-      (∀ p, (V p : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ) ∧
-      (∀ p, ζ p * star (ζ p) = 1) ∧
-      (∀ p i, A p i =
-        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
-      (∀ b i, ∑ j, R i j • P.basis b j = P.basis b i * X b) ∧
-      (∀ b i, ∑ j, L i j • P.basis b j = (↑(X b)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+    (hV : IsCopyGauge P A V ζ) {R L : Matrix α α ℂ} (hRu : R ∈ unitaryGroup α ℂ)
+    (h : ∀ n, PairInvariant R L (copySum P A) n) :
+    ∃ X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ,
+      (∀ b, TransformsBy R L (P.basis b) (X b) (X b)) ∧
       (∀ b, (X b : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim b)) ℂ) ∧
-      (∀ i, ∑ j, R i j • copySum P A j =
-        copySum P A i * copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 * V p) ∧
-      (∀ i, ∑ j, L i j • copySum P A j =
-        (↑(copyDiagonalGL P fun p ↦ (V p)⁻¹ * X p.1 * V p)⁻¹ : Matrix _ _ ℂ) *
-          copySum P A i) ∧
-      copyDiagonal P (fun p ↦ (↑(V p)⁻¹ : Matrix _ _ ℂ) * (X p.1 : Matrix _ _ ℂ) *
-        (V p : Matrix _ _ ℂ)) ∈ unitaryGroup (Fin P.totalDim) ℂ := by
-  obtain ⟨V, ζ, hVu, hζ, hAeq⟩ := hE.exists_unitary_gauge_phase hA
-  choose X hXR hXL using hE.basis_exists_gl_of_pair_invariant R L h
-  have hXu : ∀ b, (X b : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim b)) ℂ := fun b ↦ by
-    have hTP : ∑ i, (P.basis b i)ᴴ * (1 : Matrix _ _ ℂ) * P.basis b i = (1 : ℂ) • 1 := by
-      have h : ∑ i, (P.basis b i)ᴴ * P.basis b i = 1 := hE.basis_left_canonical b
-      simpa only [Matrix.mul_one, one_smul] using h
-    exact mem_unitaryGroup_of_twist_eq hRu one_ne_zero hTP (hXR b)
-  refine ⟨X, V, ζ, hVu, hζ, hAeq, hXR, hXL, hXu, fun i ↦ ?_, fun i ↦ ?_, ?_⟩
-  · rw [coe_copyDiagonalGL]
-    refine sum_smul_copySum_eq_mul_copyDiagonal R _ (fun p i ↦ ?_) i
-    simp only [hAeq, Units.val_mul]
-    exact sum_smul_phase_conj_eq_mul R _ _ (V p) (ζ p) (hXR p.1) i
-  · rw [coe_copyDiagonalGL_inv]
-    refine sum_smul_copySum_eq_copyDiagonal_mul L _ (fun p i ↦ ?_) i
-    simp only [hAeq, conj_inv, Units.val_mul]
-    exact sum_smul_phase_conj_eq_mul_left L _ _ (V p) (ζ p) (hXL p.1) i
-  · have key := copyDiagonal_conj_mem_unitaryGroup (P := P) (A := A)
-      (X := fun b ↦ (X b : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ)) hA hRu V ζ hAeq hXR
-    exact key
+      TransformsBy R L (copySum P A) (copyVirtual P V X) (copyVirtual P V X) ∧
+      (copyVirtual P V X : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) ∈
+        unitaryGroup (Fin P.totalDim) ℂ := by
+  obtain ⟨X, hX, hXA⟩ := hE.copySum_exists_gl_of_pair_invariant hV h
+  exact ⟨X, hX, fun b ↦ (hX b).mem_unitaryGroup (hE.basis_left_canonical b) hRu, hXA,
+    hV.copyVirtual_mem_unitaryGroup hA hRu hX⟩
 
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form II with gauges, with unitarity.**
 Let the canonical form `A = ⊕_j ⊕_q μ_{j,q} A_{j,q}`, `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`,
 have left-canonical basis tensors and left-canonical copies (`def:CFII`), let `𝓡` be a unitary
 projective representation with multiplier `γ`, and let `𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites
-fix its matrix product vectors for every `g`. Then the gauges can be chosen unitary, every basis
-tensor transforms by a unitary projective representation `X_j` with multiplier `γ`, and
-`X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}` is a unitary projective representation with multiplier
-`γ` with `𝓡(g) · A = A X(g)` and `𝓛(g) · A = X(g)⁻¹ A`. Source: arXiv:1708.00362v2,
+fix its matrix product vectors for every `g`. Then every basis tensor transforms by a unitary
+projective representation `X_j` with multiplier `γ`, and `A` by the unitary projective
+representation `X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}`. This holds for every choice of the gauges,
+and they can be chosen unitary (`exists_unitary_gauge_phase`). Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup` (line 848, `eq:XStruct1` at line 870; the projective representations
 are unitary, lines 457–463), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 433). -/
 theorem copySum_exists_unitary_of_gauge_invariant [DecidableEq α]
     (hE : IsLeftCanonicalBNTExpansion P A) (hA : ∀ p, IsLeftCanonical (A p))
-    {G : Type} [Group G] (γ : ScalarCocycle G)
-    (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
+    (hV : IsCopyGauge P A V ζ) {G : Type} [Group G] (γ : ScalarCocycle G)
+    {R L : G → Matrix α α ℂ} (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
     (hRu : ∀ g, R g ∈ unitaryGroup α ℂ)
-    (hsym : ∀ (g : G) (n : ℕ) (i k : α) (w : Fin n → α),
-      ∑ j, ∑ l, R g i j * L g k l * mpv (copySum P A) (Fin.cons j (Fin.cons l w)) =
-        mpv (copySum P A) (Fin.cons i (Fin.cons k w))) :
-    ∃ (X : (b : Fin P.basisCount) → ProjectiveRepresentation (D := P.basisDim b) γ)
-      (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-      (ζ : (Σ j, Fin (P.copies j)) → ℂ) (Y : ProjectiveRepresentation (D := P.totalDim) γ),
-      (∀ p, (V p : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ) ∧
-      (∀ p, ζ p * star (ζ p) = 1) ∧
-      (∀ p i, A p i =
-        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
-      (∀ b g i, ∑ j, R g i j • P.basis b j = P.basis b i * ((X b).X g : Matrix _ _ ℂ)) ∧
-      (∀ b g i, ∑ j, L g i j • P.basis b j = (↑((X b).X g)⁻¹ : Matrix _ _ ℂ) * P.basis b i) ∧
+    (hsym : ∀ g n, PairInvariant (R g) (L g) (copySum P A) n) :
+    ∃ X : (b : Fin P.basisCount) → ProjectiveRepresentation (D := P.basisDim b) γ,
+      (∀ b g, TransformsBy (R g) (L g) (P.basis b) ((X b).X g) ((X b).X g)) ∧
       (∀ b g, ((X b).X g : Matrix _ _ ℂ) ∈ unitaryGroup (Fin (P.basisDim b)) ℂ) ∧
-      (∀ g, Y.X g = copyDiagonalGL P fun p ↦ (V p)⁻¹ * (X p.1).X g * V p) ∧
-      (∀ g i, ∑ j, R g i j • copySum P A j = copySum P A i * (Y.X g : Matrix _ _ ℂ)) ∧
-      (∀ g i, ∑ j, L g i j • copySum P A j = (↑(Y.X g)⁻¹ : Matrix _ _ ℂ) * copySum P A i) ∧
-      ∀ g, (Y.X g : Matrix _ _ ℂ) ∈ unitaryGroup (Fin P.totalDim) ℂ := by
-  obtain ⟨X, V, ζ, Y, hζ, hAeq, hXR, hXL, hXu, hY, hYR, hYL⟩ :=
-    hE.copySum_exists_unitary_projectiveRepresentation_of_gauge_invariant γ R L hR hRu hsym
-  choose c hc hV using hE.gauge_conjTranspose_mul_self_eq_smul_one hA V ζ hζ hAeq
-  choose U hU hUV using fun p ↦
-    exists_unitary_conj_eq_of_conjTranspose_mul_self_eq_smul_one (V p) (hc p) (hV p)
-  have hconj : ∀ g, (fun p ↦ (U p)⁻¹ * (X p.1).X g * U p) =
-      fun p ↦ (V p)⁻¹ * (X p.1).X g * V p := fun g ↦ funext fun p ↦ Units.ext (by
-    simp only [Units.val_mul]
-    exact hUV p _)
-  have hYu : ∀ g, (Y.X g : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) ∈
-      unitaryGroup (Fin P.totalDim) ℂ := fun g ↦ by
-    have key := copyDiagonal_conj_mem_unitaryGroup (P := P) (A := A)
-      (X := fun b ↦ ((X b).X g : Matrix (Fin (P.basisDim b)) (Fin (P.basisDim b)) ℂ)) hA (hRu g)
-      V ζ hAeq fun b i ↦ hXR b g i
-    rw [hY g, coe_copyDiagonalGL]
-    simpa only [Units.val_mul] using key
-  refine ⟨X, U, ζ, Y, hU, hζ, fun p i ↦ by rw [hUV, hAeq], hXR, hXL, hXu,
-    fun g ↦ by rw [hconj, hY], hYR, hYL, hYu⟩
+      (∀ g, TransformsBy (R g) (L g) (copySum P A) ((copyRepresentation P V X).X g)
+        ((copyRepresentation P V X).X g)) ∧
+      ∀ g, ((copyRepresentation P V X).X g : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) ∈
+        unitaryGroup (Fin P.totalDim) ℂ := by
+  obtain ⟨X, hX, hXu, hXA⟩ :=
+    hE.copySum_exists_unitary_projectiveRepresentation_of_gauge_invariant hV γ hR hRu hsym
+  exact ⟨X, hX, hXu, hXA, fun g ↦
+    hV.copyVirtual_mem_unitaryGroup hA (hRu g) (X := fun b ↦ (X b).X g) fun b ↦ hX b g⟩
 
 end IsLeftCanonicalBNTExpansion
 

@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.States.NormalComponents
 import LGTLean.States.ReductionToNormal
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import QICLean.Kraus.Wielandt.KrausRectangularComposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Tensor.Words.ScaledNormality
@@ -53,9 +53,14 @@ of `AB_{×b}`, the letters of `B (AB)^{b - 1}`. Each `A_χB_χ` has the physical
 `AB_{×b}`. In `LGT.MPS.exists_normal_pairs` the blocking length is written
 `b + 1`. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
-The sections on spectral aperiodicity and on the Kraus maps of compressions, and
-`LGT.MPS.isNormal_of_isSpectrallyAperiodic`, mention no gauge theory; they belong in QICLean and
-TNLean and move with the next pins.
+**Local fix (nonzero spectrum):** the source says that `E_{AB}` and `E_{BA}` have the same spectrum.
+For `D₁ ≠ D₂` one of them can have the eigenvalue `0` where the other has not; the nonzero
+eigenvalues and the spectral radius agree (`LinearMap.hasEigenvalue_comp_comm`,
+`LinearMap.spectralRadius_comp_comm`). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+
+The sections on the spectra of `fg` and `gf`, on spectral aperiodicity and on the Kraus maps of
+compressions, and `LGT.MPS.isNormal_of_isSpectrallyAperiodic`, mention no gauge theory; they
+belong in QICLean and TNLean and move with the next pins.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:RedToNormal`
 (line 1161, proof at lines 2229–2269); normality and primitivity, `def:NormalTensor` and
@@ -63,6 +68,9 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:Re
 
 ## Main results
 
+* `LinearMap.hasEigenvalue_comp_comm`, `LinearMap.spectralRadius_comp_comm`,
+  `Kraus.spectralRadius_mapLM_mul_comm` — `fg` and `gf`, and so `E_{AB}` and `E_{BA}`, have the
+  same nonzero eigenvalues and spectral radius.
 * `LGT.MPS.exists_isSpectrallyAperiodic_pow` — a power of an endomorphism without
   root-of-unity ratios of distinct eigenvalues.
 * `LGT.MPS.isNormal_of_isSpectrallyAperiodic` — irreducible and spectrally aperiodic implies
@@ -72,7 +80,65 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:Re
 -/
 
 open Matrix
-open scoped ComplexOrder
+open scoped ComplexOrder NNReal ENNReal
+
+/-! ### The nonzero spectra of `fg` and `gf` -/
+
+namespace LinearMap
+
+variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+
+/-- **A nonzero eigenvalue of `f ∘ g` is an eigenvalue of `g ∘ f`.** For an eigenvector `x` of
+`f ∘ g` with eigenvalue `μ ≠ 0`, `g x` is nonzero and an eigenvector of `g ∘ f`. Source:
+arXiv:1708.00362v2, the lemma in the proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem hasEigenvalue_comp_swap (f : V →ₗ[K] W) (g : W →ₗ[K] V) {μ : K} (hμ : μ ≠ 0)
+    (h : Module.End.HasEigenvalue (f ∘ₗ g) μ) : Module.End.HasEigenvalue (g ∘ₗ f) μ := by
+  obtain ⟨x, hx⟩ := h.exists_hasEigenvector
+  have hfx : f (g x) = μ • x := hx.apply_eq_smul
+  have hgx : g x ≠ 0 := fun h0 ↦ hx.2 (by
+    rw [h0, map_zero, eq_comm, smul_eq_zero] at hfx
+    exact hfx.resolve_left hμ)
+  refine Module.End.hasEigenvalue_of_hasEigenvector (x := g x)
+    ⟨Module.End.mem_eigenspace_iff.2 ?_, hgx⟩
+  rw [comp_apply, hfx, map_smul]
+
+/-- `f ∘ g` and `g ∘ f` have the same nonzero eigenvalues. -/
+theorem hasEigenvalue_comp_comm (f : V →ₗ[K] W) (g : W →ₗ[K] V) {μ : K} (hμ : μ ≠ 0) :
+    Module.End.HasEigenvalue (f ∘ₗ g) μ ↔ Module.End.HasEigenvalue (g ∘ₗ f) μ :=
+  ⟨hasEigenvalue_comp_swap f g hμ, hasEigenvalue_comp_swap g f hμ⟩
+
+private theorem spectralRadius_comp_le {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    (f : V →ₗ[ℂ] W) (g : W →ₗ[ℂ] V) :
+    spectralRadius ℂ (f ∘ₗ g) ≤ spectralRadius ℂ (g ∘ₗ f) := by
+  refine iSup₂_le fun k hk ↦ ?_
+  by_cases hk0 : k = 0
+  · simp [hk0]
+  rw [mem_quasispectrum_iff, ← Module.End.hasEigenvalue_iff_mem_spectrum] at hk
+  exact le_iSup₂ (f := fun k (_ : k ∈ quasispectrum ℂ (g ∘ₗ f)) ↦ (‖k‖₊ : ℝ≥0∞)) k
+    (spectrum_subset_quasispectrum ℂ _ (Module.End.hasEigenvalue_iff_mem_spectrum.1
+      (hasEigenvalue_comp_swap f g hk0 (hk.resolve_left hk0))))
+
+/-- **`f ∘ g` and `g ∘ f` have the same spectral radius** on finite-dimensional complex spaces:
+their spectra differ at most in the eigenvalue `0`. Source: arXiv:1708.00362v2, the lemma in the
+proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem spectralRadius_comp_comm {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    (f : V →ₗ[ℂ] W) (g : W →ₗ[ℂ] V) :
+    spectralRadius ℂ (f ∘ₗ g) = spectralRadius ℂ (g ∘ₗ f) :=
+  le_antisymm (spectralRadius_comp_le f g) (spectralRadius_comp_le g f)
+
+end LinearMap
+
+/-- **The transfer maps of `AB` and `BA` have the same spectral radius.** With
+`E_{AB}(X) = Σ_{i,j} A^iB^j X (A^iB^j)†`, `E_{AB} = E_A ∘ E_B` and `E_{BA} = E_B ∘ E_A`. Source:
+arXiv:1708.00362v2, the lemma in the proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem Kraus.spectralRadius_mapLM_mul_comm {α κ β₁ β₂ : Type*} [Fintype α]
+    [Fintype κ] [Fintype β₁] [Fintype β₂] (A : α → Matrix β₁ β₂ ℂ) (B : κ → Matrix β₂ β₁ ℂ) :
+    spectralRadius ℂ (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2) =
+      spectralRadius ℂ (Kraus.mapLM fun q : κ × α ↦ B q.1 * A q.2) := by
+  rw [← Kraus.mapLM_comp, ← Kraus.mapLM_comp]
+  exact LinearMap.spectralRadius_comp_comm _ _
 
 namespace LGT.MPS
 
