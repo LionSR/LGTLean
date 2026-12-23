@@ -7,8 +7,7 @@ kind: formalization
 summary: >-
   Prove the theorems of Hamiltonian lattice gauge theory in Lean 4, one paper at a time: Kogut-Susskind models, Gauss
   laws, elimination of gauge and matter fields, quantum simulation proposals, and gauge-invariant tensor networks.
-  Each proof adds lemmas that the next ones use. The library then serves to check simulation experiments and to prove
-  gaps. This is a draft list. No expert outside the project has reviewed it.
+  Each proof adds lemmas that the next ones use. This is a draft list. No expert outside the project has reviewed it.
 skill: AGENTS.md
 queue_url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
 protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
@@ -51,41 +50,17 @@ tasks:
       Done when: the error per site is bounded by local norms, with constants that do not depend on the size.
     why: Experiments with atoms rely on such a penalty and grow in size.
     adds: Local perturbation theory for a sum of penalties.
-  - id: lgt-finite-group-gap
-    title: The gap at strong coupling for every finite gauge group
+  - id: lgt-gaussian-peps
+    title: Fermionic Gaussian PEPS with a local gauge symmetry
     kind: formal
-    paper: arxiv/math-ph/0412040
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCouplingGap.lean
+    paper: arxiv/1710.11013
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
     summary: >-
-      The library proves a gap at every size for the Z2 theory with a plaquette coupling up to 2/5 of the electric one.
-      Extend it to any finite group, where the electric term is a sum over representations.
-      Done when: Lean proves a gap for an explicit range of couplings, at every size, for every finite group.
-    why: It covers the groups used to approximate SU(2) and SU(3) in quantum simulations.
-    adds: Stability of the gap of a product ground state, for sites of any finite dimension.
-
-  # Experiments to match with theory.
-  - id: lgt-trapped-ions
-    title: Pair creation in the Schwinger model with trapped ions
-    kind: experimental
-    paper: arxiv/1605.04570
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Models/Schwinger/GaugeElimination.lean
-    summary: >-
-      The experiment eliminates the gauge field and runs a spin model with long-range interactions. The library proves this
-      elimination on an open chain. Match the two Hamiltonians and bound the Trotter error of the pulse sequence.
-      Done when: the proved bound is compared with the measured particle density.
-    why: The first digital quantum simulation of a lattice gauge theory.
-    adds: The Hamiltonian and gate sequence of a real experiment.
-  - id: lgt-gauss-law-71-sites
-    title: Gauss's law in a 71-site Bose-Hubbard simulator
-    kind: experimental
-    paper: arxiv/2003.08945
-    uses: [lgt-penalty-uniform]
-    summary: >-
-      The experiment measures how far Gauss's law is violated in a chain of atoms. Write its Bose-Hubbard Hamiltonian in the
-      library and bound the violation.
-      Done when: a proved bound at the parameters of the paper is compared with the measured violation.
-    why: It tests whether proved bounds say something at the size of a real device.
-    adds: The Bose-Hubbard chain with its effective U(1) gauge theory.
+      Zohar and Cirac write a gauged fermionic PEPS as a sum over gauge fields of Gaussian states of the matter. Wilson loops
+      then become averages over a probability distribution.
+      Done when: Lean proves the gauge invariance, this expansion and the formula for the norm, for any finite gauge group.
+    why: It is the basis of variational Monte Carlo without a sign problem for gauge theories with fermions.
+    adds: Gaussian fermionic states and their overlaps.
 
   # Open problem.
   - id: lgt-z2-gap-range

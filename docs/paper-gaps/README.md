@@ -64,6 +64,8 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
+- `zb14_strong_coupling_gap_finite.tex` (scope restriction, open): the gap at strong coupling is
+  proved for finite gauge groups; the source states the Hamiltonian for finite and compact groups.
 - `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups and, with the Haar measure, for every compact

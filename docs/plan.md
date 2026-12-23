@@ -666,11 +666,19 @@ Stage 5:
   least `8(κ − |β|)` on the `L × L` torus for every `L ≥ 4` and on every open rectangle; on the
   open hypercubic lattice at least `8(κ − (d−1)|β|)` for `(d−1)|β| ≤ (2/5)κ`; on the torus of any
   size at least `2(κ − 4|β|)` for `|β| ≤ κ/10` (`Examples/Z2Square/StrongCouplingGap.lean`,
-  `Gauge/Lattices/OpenBridgeless.lean`). The general theorem on independent spins in a transverse
-  field with a small diagonal term, by the method of Kirkwood and Thomas, is
-  `Reduction/FieldGap.lean` with `Reduction/SignFourier.lean`; both to QICLean
-- [ ] the same for other finite gauge groups and for `U(1)`; the periodic hypercubic lattice; a
-  larger range of `β/κ` (the transition is found numerically near `3.04`)
+  `Gauge/Lattices/OpenBridgeless.lean`); a special case of the next item
+- [x] the same for every finite gauge group `G`, every electric term `Σ_j E(j) Π_j` with
+  `E(trivial) = 0` and `E(j) ≥ γ > 0`, and a unitary `D` of dimension `d`: with
+  `C = Σ_{h≠1} |c(h)|` for the class function `c` of the electric term and
+  `2(γ+8C)|β|d³ ≤ γ²`, a unique gauge-invariant ground state and a gap at least
+  `4(γ − 8C|β|d³/γ)` on the torus for `L ≥ 4` and on every open rectangle; on the open hypercubic
+  lattice with `(D₀−1)|β|` for `|β|`; on any lattice for real class functions of the holonomies
+  (`Models/PureGauge/StrongCouplingGap.lean`, `ElectricEnergies.lean`, `LoopNorm.lean`,
+  `Gauge/Leafless.lean`). The general theorem on `G^E`, by the method of Kirkwood and Thomas, is
+  `Reduction/ProductGroundGap.lean` with `SiteResolution.lean` and `GroupFourierNorm.lean`; all
+  three to QICLean
+- [ ] the same for `U(1)` and compact groups; the periodic hypercubic lattice; a larger range of
+  `β/κ` (for `ℤ₂` the transition is found numerically near `3.04`)
 - [x] the toric-code limit on the torus: the ground space is the plaquette-fixed space, the
   spectrum is `−βL² + 4βj`, the gap `4β` is attained, and the gauge average of `|1⟩` is
   `Z2GaugeHiggs.toricCode`, the bond-dimension-2 PEPS (`Examples/Z2Square/ToricCode.lean`)
