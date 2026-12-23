@@ -186,7 +186,10 @@ Notes:
   an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
   sorted eigenvalues in that window, exactly `dim K` of them, are within
   `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
-  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd
+  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. A local
+  Schrieffer–Wolff rotation gives an error per hop that does not depend on the
+  lattice; the ground energies are then equal at every size for a `ℤ_m` Gauss
+  law, and for bosons only an upper bound is proved at every size. The odd
   orders of the loop method vanish exactly; a fourth-order bound (both
   directions with multiplicities, `O(v⁶/Δ⁵)` when the order-five words vanish,
   which they do by parity) gives, for one ancilla on one plaquette,
@@ -237,6 +240,21 @@ Notes:
   and any group, and as stated for a preconnected group
   (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
   trivial.
+- `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
+  fermionic states of arXiv:1710.11013 and the probability density of the
+  gauge field are formalized for a finite group on a finite lattice; the
+  source treats compact groups with the Haar measure as well. The covariance
+  of the states in a background field holds for every group.
+- `zc17_gaussian_map_sign.tex` (local correction, resolved): the output covariance
+  matrix of the Gaussian map in arXiv:1710.11013 (lines 465–471) and
+  arXiv:1507.08837 (`eq:Gaussian_map`) has `M_D + Γ_in`, not `M_D - Γ_in`, for
+  the covariance matrices as defined there; the overlap formula of the first
+  source agrees with the corrected sign.
+- `zc17_translink_left_right.tex` (local correction, resolved): the source says
+  that the invariance of the link operators under right transformations implies
+  the invariance under left ones (line 136). This needs `D(G)` closed under
+  transposition; a counterexample is formalized, and the formal definition asks
+  on each link for the condition that is used there.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge

@@ -1571,8 +1571,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
   of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
   atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
-- [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
-  bound of the electric energy and a per-link tail bound)
+- [x] the Gauss-law penalty to second order with an error per hop (1503.02312, lines 1749–1834):
+  a local Schrieffer–Wolff rotation gives `H_G + V ≅ H_G + T` up to `300 |κ| z² J³ / λ²`, with `T`
+  commuting with `H_G` and equal to `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace; sorted
+  eigenvalues agree, and the ground energy per hop is bounded above by the effective one
+  (`Reduction/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
+  `Reduction/GaussPenaltyUniform.lean`, bosons with at most `M` atoms per link in
+  `Examples/PenaltyPlaquetteUniform.lean`); the first four files belong in QICLean
+- [x] equality of the ground energies at every size for a `ℤ_m` Gauss law
+  (`Examples/PenaltyPlaquetteZN.lean`)
+- [ ] gauge invariance of the ground state of `H_G + T` at every size for bosonic hops and the
+  penalty `G_n²`; the electric energy in the rotation (a per-link relative bound and tail bound)
 - [x] gauge-invariant operators of abelian theories (1503.02312 lines 807–812): every integer
   flux is a conformal sum of flows of closed paths and of strings between vertices of opposite
   divergence (`Gauge/FlowDecomposition.lean`, `LGT.Lattice.exists_eq_sum_flow`); in the pure
@@ -1772,17 +1781,37 @@ aside):
 - [ ] fermionic projected entangled pair states with a gauge symmetry: the vertex states
   `exp(Σ T_ij a†_i b†_j)|Ω⟩` and when they satisfy the Gauss law (1507.08837, `th:gauss`,
   `lemma:local`; 1607.08115, Statement 1; 1511.08426, lines 576–765)
-- [ ] the gauged fermionic state `Σ_U |U⟩ ⊗ |ψ(U)⟩` of a finite group, its gauge invariance, and
-  Wilson loops as averages over the probability density `⟨ψ(U)|ψ(U)⟩ / Z` (1710.11013, `psibig`,
-  `transver`, `translink`, lines 60–250)
-- [ ] fermionic Gaussian states: the inner product of the Fock space, covariance matrices, norms
-  and overlaps as determinants (1710.11013, lines 418–524; 1507.08837, from line 1876)
+- [x] states of matter and gauge field as families of matter states in background fields,
+  `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
+  loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
+  (`Gauge/MatterFactor.lean`, `Realization/BackgroundExpansion.lean`; 1710.11013, `psibig`,
+  `eigst`, appendices `appc`, `appe`)
+- [x] gauged fermionic PEPS with arbitrary even invariant vertex and link operators: covariance of
+  `ψ(𝒢)` for every group, gauge invariance of the gauged state of a finite group, the global
+  symmetry of the ungauged state, the staggered representations
+  (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
+  `translink`, `gaugedstate`, `psiG`)
+- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
+  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
+  `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
+  product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
+  to scalars correspond to real antisymmetric `Γ` with `Γ² = -1`; the four Statements on `U(1)`
+  invariance; `⟨ψ_S, ψ_T⟩ = det(1 + S†T)` for pairing states, `‖ψ_A‖² = det(1 + A†A)^{1/2}`; the
+  overlap `det((1 - ΓΓ')/2)^{1/2}`
+- [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
+  `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
+  `zc17_gaussian_map_sign.tex`)
+- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
+  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)
-- [ ] the unitary `Θ` that decouples the gauge field on an open chain, for any compact group with
-  electric energy (1805.05190, lines 597–690), and the transformations `V₁`, `V₂` that decouple two
-  static `SU(2)` charges (lines 347–498)
+- the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
+  `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
+  `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
+  fermions in three dimensions on `claude/elegant-planck-i5o5xg`
 - [ ] the `ℤ₂` theory with fermions on the torus as a spin Hamiltonian of the links alone
   (2206.08909, lines 118–256), from the elimination of matter in stage 3
 
