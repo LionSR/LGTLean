@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Rep.SectorBasis
 import LGTLean.Rep.VertexRepresentation
 
 /-!
@@ -38,17 +37,14 @@ intertwiners** `Inv_v(j)` at `v` (`LGT.matterIntertwiners`). Hence:
   (`LGT.repIntertwiners_matterSectorGauge_eq_span`), and their dimension is
   `Π_v dim Inv_v(j, j')` (`LGT.finrank_repIntertwiners_matterSectorGauge`).
 
-Both rest on two statements for any representations of a product group that become Kronecker
-products over the vertices after a regrouping of indices: the invariants are spanned by products
-of invariants of the factors (`Matrix.invariants_eq_span_of_eq_submatrix`), and so are the
-intertwiners of two such representations, read as invariants of `S ⊗ S'^∨`
-(`Matrix.repIntertwiners_eq_span_of_eq_submatrix`). Nothing here assumes the group finite or the
-representations unitary or irreducible; no averaging over the group is used. These two statements
-mention no gauge theory and belong with `Matrix.invariants_piKroneckerHom_eq_span` in QICLean.
+Both rest on the statements of `LGTLean/Rep/PiKroneckerRepresentation.lean` for representations
+of a product group that become Kronecker products over the vertices after a regrouping of indices
+(`Matrix.invariants_eq_span_of_eq_submatrix`, `Matrix.repIntertwiners_eq_span_of_eq_submatrix`).
+Nothing here assumes the group finite or the representations unitary or irreducible.
 
-The pure theory is the case of one matter state at every vertex with the trivial charge; the
-pure statements (`LGTLean/Rep/VertexRepresentation.lean`, `LGTLean/Rep/KetBraSector.lean`) are
-stated on the coefficient arrays of the links alone and are kept as they are.
+The pure theory is the case of one matter state at every vertex with the trivial charge; its
+statements on the coefficient arrays of the links alone are those of
+`LGTLean/Rep/VertexRepresentation.lean`.
 
 ## Conventions
 
@@ -69,8 +65,6 @@ the sources.
 
 ## Main definitions
 
-* `Matrix.kroneckerHom` — the Kronecker product `h ↦ R(h) ⊗ R'(h)` of two representations.
-* `LGT.pairEquiv` — the pairing of two regroupings of indices by vertices.
 * `LGT.matterSectorGauge` — the gauge action on the coefficient arrays of a sector with matter.
 * `LGT.matterVertexEquiv`, `LGT.matterVertexRep`, `LGT.matterIntertwiners` — the regrouping by
   vertices, the representation `Q_v ⊗ vertexRep_v` at a vertex and its invariants.
@@ -83,174 +77,6 @@ open Matrix
 open scoped Kronecker
 
 noncomputable section
-
-namespace LGT
-
-variable {V : Type*} {X Y : V → Type*}
-
-/-- **The pairing of two regroupings of indices by vertices**: from `φ : ι ≃ Π_v X_v` and
-`φ' : ι' ≃ Π_v Y_v`, the regrouping `(a, a') ↦ (v ↦ (φ a v, φ' a' v))`. -/
-def pairEquiv {ι ι' : Type*} (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v) :
-    ι × ι' ≃ ∀ v, X v × Y v :=
-  (φ.prodCongr φ').trans (Equiv.arrowProdEquivProdArrow V X Y).symm
-
-theorem pairEquiv_apply {ι ι' : Type*} (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v) (p : ι × ι')
-    (v : V) : pairEquiv φ φ' p v = (φ p.1 v, φ' p.2 v) :=
-  rfl
-
-end LGT
-
-namespace Matrix
-
-variable {G : Type*} [Group G]
-
-section Kronecker
-
-variable {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
-
-/-- **The Kronecker product of two matrix representations**, `h ↦ R(h) ⊗ R'(h)`. -/
-def kroneckerHom (R : G →* Matrix X X ℂ) (R' : G →* Matrix Y Y ℂ) :
-    G →* Matrix (X × Y) (X × Y) ℂ where
-  toFun h := R h ⊗ₖ R' h
-  map_one' := by simp
-  map_mul' h h' := by rw [map_mul, map_mul, mul_kronecker_mul]
-
-@[simp]
-theorem kroneckerHom_apply (R : G →* Matrix X X ℂ) (R' : G →* Matrix Y Y ℂ) (h : G) :
-    kroneckerHom R R' h = R h ⊗ₖ R' h :=
-  rfl
-
-/-- **Intertwiners are the invariants of `S ⊗ S'^∨`**: `S(h) M = M S'(h)` for every `h` exactly
-when the matrix `M`, read as a vector of its row and column indices, is invariant under
-`S ⊗ S'^∨`. -/
-theorem mem_repIntertwiners_iff (S : G →* Matrix X X ℂ) (S' : G →* Matrix Y Y ℂ)
-    (M : Matrix X Y ℂ) :
-    M ∈ repIntertwiners S S' ↔
-      (fun p : X × Y ↦ M p.1 p.2) ∈
-        (mulVecRepresentation (kroneckerHom S (dualHom S'))).invariants := by
-  simp only [Representation.mem_invariants, mulVecRepresentation_apply, kroneckerHom_apply,
-    kronecker_dualHom_mulVec, mem_repIntertwiners]
-  refine forall_congr' fun h ↦ ⟨fun hM ↦ ?_, fun hM ↦ ?_⟩
-  · rw [hM, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
-  · have hM' : S h * M * S' h⁻¹ = M := by
-      ext a a'
-      exact congrFun hM (a, a')
-    calc S h * M = S h * M * S' h⁻¹ * S' h := by
-          rw [Matrix.mul_assoc _ (S' h⁻¹), ← map_mul, inv_mul_cancel, map_one, Matrix.mul_one]
-      _ = M * S' h := by rw [hM']
-
-/-- The intertwiners of `S` and `S'` are the matrices of the invariant vectors of `S ⊗ S'^∨`. -/
-theorem repIntertwiners_eq_map (S : G →* Matrix X X ℂ) (S' : G →* Matrix Y Y ℂ) :
-    repIntertwiners S S' =
-      (mulVecRepresentation (kroneckerHom S (dualHom S'))).invariants.map
-        ((LinearEquiv.curry ℂ ℂ X Y).trans (Matrix.ofLinearEquiv ℂ) : _ →ₗ[ℂ] _) := by
-  ext M
-  rw [Submodule.mem_map_equiv, mem_repIntertwiners_iff]
-  rfl
-
-end Kronecker
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X Y : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)] {ι ι' : Type*}
-  [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
-  {S : (V → G) →* Matrix ι ι ℂ} {S' : (V → G) →* Matrix ι' ι' ℂ}
-  {R : ∀ v, G →* Matrix (X v) (X v) ℂ} {R' : ∀ v, G →* Matrix (Y v) (Y v) ℂ}
-
-/-- **A representation of the product group that is a Kronecker product after regrouping**:
-its invariants are those of the Kronecker product, read through the regrouping. -/
-theorem invariants_eq_comap_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) :
-    (mulVecRepresentation S).invariants =
-      (mulVecRepresentation (piKroneckerHom R)).invariants.comap
-        (LinearEquiv.funCongrLeft ℂ ℂ φ.symm : _ →ₗ[ℂ] _) := by
-  ext c
-  simp only [Submodule.mem_comap, Representation.mem_invariants, mulVecRepresentation_apply,
-    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, hS, submatrix_mulVec_equiv]
-  refine forall_congr' fun k ↦ ?_
-  change (piKroneckerHom R k *ᵥ (c ∘ φ.symm)) ∘ φ = c ↔ _
-  rw [← Equiv.eq_comp_symm]
-  rfl
-
-/-- **The invariants of a representation of the product group that is a Kronecker product after
-regrouping are spanned by products of invariants of the factors**, `a ↦ Π_v T_v(φ a v)`. -/
-theorem invariants_eq_span_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) :
-    (mulVecRepresentation S).invariants =
-      Submodule.span ℂ {c | ∃ T : ∀ v, X v → ℂ,
-        (∀ v, T v ∈ (mulVecRepresentation (R v)).invariants) ∧ c = fun a ↦ ∏ v, T v (φ a v)} := by
-  rw [invariants_eq_comap_of_eq_submatrix φ hS, invariants_piKroneckerHom_eq_span,
-    Submodule.comap_equiv_eq_map_symm, Submodule.map_span]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨T, hT, rfl⟩
-  · rintro ⟨T, hT, rfl⟩
-    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-
-/-- **The dimension of the invariants of a representation of the product group that is a
-Kronecker product after regrouping** is the product of the dimensions of the invariants of the
-factors. -/
-theorem finrank_invariants_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) :
-    Module.finrank ℂ (mulVecRepresentation S).invariants =
-      ∏ v, Module.finrank ℂ (mulVecRepresentation (R v)).invariants := by
-  rw [invariants_eq_comap_of_eq_submatrix φ hS, Submodule.comap_equiv_eq_map_symm,
-    LinearEquiv.finrank_map_eq, finrank_invariants_piKroneckerHom]
-
-/-- **The contragredient of a Kronecker product after regrouping** is the Kronecker product of the
-contragredients, after the same regrouping. -/
-theorem dualHom_eq_submatrix (φ : ι ≃ ∀ v, X v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) (k : V → G) :
-    dualHom S k = (piKroneckerHom (fun v ↦ dualHom (R v)) k).submatrix φ φ := by
-  ext a a'
-  simp [hS, transpose_apply]
-
-/-- **The Kronecker product of two Kronecker products after regrouping** is the Kronecker product
-over the vertices of the Kronecker products of the factors, after the paired regrouping
-`LGT.pairEquiv`. -/
-theorem kroneckerHom_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
-    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') (k : V → G) :
-    kroneckerHom S S' k =
-      (piKroneckerHom (fun v ↦ kroneckerHom (R v) (R' v)) k).submatrix (LGT.pairEquiv φ φ')
-        (LGT.pairEquiv φ φ') := by
-  ext p q
-  simp [hS, hS', kroneckerMap_apply, LGT.pairEquiv_apply, Finset.prod_mul_distrib]
-
-/-- **The intertwiners of two representations of the product group that are Kronecker products
-after regrouping are spanned by products of intertwiners of the factors**: the matrices
-`M(a, a') = Π_v T_v(φ a v, φ' a' v)` with `T_v` invariant under `R_v ⊗ R'^∨_v`. -/
-theorem repIntertwiners_eq_span_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
-    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') :
-    repIntertwiners S S' =
-      Submodule.span ℂ {M | ∃ T : ∀ v, X v × Y v → ℂ,
-        (∀ v, T v ∈ (mulVecRepresentation (kroneckerHom (R v) (dualHom (R' v)))).invariants) ∧
-          M = Matrix.of fun a a' ↦ ∏ v, T v (φ a v, φ' a' v)} := by
-  rw [repIntertwiners_eq_map, invariants_eq_span_of_eq_submatrix (LGT.pairEquiv φ φ')
-    (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS')), Submodule.map_span]
-  congr 1
-  ext M
-  constructor
-  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨T, hT, rfl⟩
-  · rintro ⟨T, hT, rfl⟩
-    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-
-/-- **The dimension of the intertwiners of two Kronecker products after regrouping** is the
-product over the vertices of the dimensions of the intertwiners of the factors. -/
-theorem finrank_repIntertwiners_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
-    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
-    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') :
-    Module.finrank ℂ (repIntertwiners S S') =
-      ∏ v, Module.finrank ℂ
-        (mulVecRepresentation (kroneckerHom (R v) (dualHom (R' v)))).invariants := by
-  rw [repIntertwiners_eq_map, LinearEquiv.finrank_map_eq,
-    finrank_invariants_of_eq_submatrix (LGT.pairEquiv φ φ')
-      (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS'))]
-
-end Matrix
 
 namespace LGT
 

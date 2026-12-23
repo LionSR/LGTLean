@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.BasisInner
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.Rep.VertexRescaling
@@ -90,21 +91,22 @@ omit [DecidableEq ι] [DecidableEq V] [DecidableEq E] in
 matrix units `(w_J(m) / w_J(n)) E_{mn}`, then the product basis `LGT.RepBasis.stateBasis` at the
 labelling `j` and the indices `a_e = (m_e, n_e)` is `Π_e w_{j_e}(m_e) / w_{j_e}(n_e)` times the
 state `|j, a⟩`. -/
-theorem stateBasis_symm_labelEquiv
+theorem stateBasis_symm_matterLabelEquiv
     (hb : ∀ J m n, bJ J (m, n) = Matrix.single m n (w J m / w J n))
     (j : E → ι) (a : ∀ e, d (j e) × d (j e)) :
     stateBasis d (fun _ : V ↦ Unit →₀ ℂ) (fun _ ↦ Finsupp.basisSingleOne) bJ
-        (((Equiv.uniqueProd _ _).trans (labelEquiv d E)).symm ⟨j, a⟩) =
+        (((matterLabelEquiv d E).trans
+          (Equiv.sigmaCongrRight fun _ ↦ Equiv.uniqueProd _ _)).symm ⟨j, a⟩) =
       (∏ e, w (j e) (a e).1 / w (j e) (a e).2) • labelBasis d V E ⟨j, a⟩ := by
   classical
   have hl : ∀ e, DFinsupp.basis bJ ⟨j e, a e⟩ =
       (w (j e) (a e).1 / w (j e) (a e).2) • unitBasis d ⟨j e, a e⟩ := fun e ↦ by
     rw [dfinsuppBasis_apply, hb, unitBasis_apply, ← DFinsupp.single_smul, Matrix.smul_single,
       smul_eq_mul, mul_one]
-  rw [labelBasis_apply]
-  change (basisVecBasis ℂ fun _ : V ↦ Unit).tensorProduct
+  rw [labelBasis_apply, matterLabelBasis_apply]
+  change (Basis.piTensorProduct fun _ : V ↦ Finsupp.basisSingleOne).tensorProduct
     (Basis.piTensorProduct fun _ : E ↦ DFinsupp.basis bJ) (default, fun e ↦ ⟨j e, a e⟩) = _
-  rw [Module.Basis.tensorProduct_apply', basisVecBasis_apply, Basis.piTensorProduct_apply]
+  rw [Module.Basis.tensorProduct_apply', Basis.piTensorProduct_apply, Basis.piTensorProduct_apply]
   simp only [hl]
   rw [MultilinearMap.map_smul_univ, TensorProduct.tmul_smul]
 
@@ -117,8 +119,9 @@ theorem labelBasis_eq_smul_stateBasis (hw : ∀ J a, w J a ≠ 0)
     (j : E → ι) (a : ∀ e, d (j e) × d (j e)) :
     labelBasis d V E ⟨j, a⟩ = (∏ v, vertexWeight Λ w j v (vertexEquiv Λ j a v)) •
       stateBasis d (fun _ : V ↦ Unit →₀ ℂ) (fun _ ↦ Finsupp.basisSingleOne) bJ
-        (((Equiv.uniqueProd _ _).trans (labelEquiv d E)).symm ⟨j, a⟩) := by
-  rw [stateBasis_symm_labelEquiv hb, smul_smul, prod_vertexWeight, ← Finset.prod_mul_distrib,
+        (((matterLabelEquiv d E).trans
+          (Equiv.sigmaCongrRight fun _ ↦ Equiv.uniqueProd _ _)).symm ⟨j, a⟩) := by
+  rw [stateBasis_symm_matterLabelEquiv hb, smul_smul, prod_vertexWeight, ← Finset.prod_mul_distrib,
     Finset.prod_eq_one fun e _ ↦ ?_, one_smul]
   have h1 := hw (j e) (a e).1
   have h2 := hw (j e) (a e).2
@@ -135,11 +138,12 @@ theorem basisInner_sectorEmb (hw : ∀ J a, w J a ≠ 0)
     (hb : ∀ J m n, bJ J (m, n) = Matrix.single m n (w J m / w J n))
     (j j' : E → ι) (c : (∀ e, d (j e) × d (j e)) → ℂ) (c' : (∀ e, d (j' e) × d (j' e)) → ℂ) :
     basisInner (stateBasis d (fun _ : V ↦ Unit →₀ ℂ) (fun _ ↦ Finsupp.basisSingleOne) bJ)
-        (sectorEmb d V E j c) (sectorEmb d V E j' c') =
+        (SectorBasis.sectorEmb (labelBasis d V E) j c)
+        (SectorBasis.sectorEmb (labelBasis d V E) j' c') =
       ∑ a, ∑ a', star (c a * ∏ v, vertexWeight Λ w j v (vertexEquiv Λ j a v)) *
         (c' a' * ∏ v, vertexWeight Λ w j' v (vertexEquiv Λ j' a' v)) *
           if (⟨j, a⟩ : Σ j : E → ι, ∀ e, d (j e) × d (j e)) = ⟨j', a'⟩ then 1 else 0 := by
-  simp only [sectorEmb_apply, labelBasis_eq_smul_stateBasis Λ hw hb, smul_smul, map_sum,
+  simp only [SectorBasis.sectorEmb_apply, labelBasis_eq_smul_stateBasis Λ hw hb, smul_smul, map_sum,
     LinearMap.sum_apply, map_smulₛₗ, LinearMap.smul_apply, basisInner_basis,
     EmbeddingLike.apply_eq_iff_eq, smul_eq_mul, starRingEnd_apply, RingHom.id_apply,
     Finset.mul_sum]
@@ -269,7 +273,7 @@ variable {D} {n : Type*} [Fintype n] [DecidableEq n] {Dj : G →* Matrix n n ℂ
 
 /-- **The orthonormal spin-network states span the gauge-invariant subspace.** In every sector
 they are `Π_v dim Inv_v(j)` linearly independent gauge-invariant states, as many as the dimension
-of the gauge-invariant states of the sector (`LGT.RepBasis.finrank_physical_inf_labelSector`),
+of the gauge-invariant states of the sector (`LGT.RepBasis.finrank_physical_inf_sector`),
 and every gauge-invariant state is a finite sum of gauge-invariant states of sectors. -/
 theorem span_orthonormalSpinNetwork (hw : ∀ J a, w J a ≠ 0)
     (hb : ∀ J m n, bJ J (m, n) = Matrix.single m n (w J m / w J n)) :
@@ -277,30 +281,33 @@ theorem span_orthonormalSpinNetwork (hw : ∀ J a, w J a ≠ 0)
   refine le_antisymm (Submodule.span_le.2 ?_) ?_
   · rintro _ ⟨p, rfl⟩
     exact spinNetwork_mem_physical C Λ p.1 fun v ↦ (orthonormalIntertwinerBasis Λ D hw p.1 v _).2
-  have hsec : ∀ j, (pureSystem C Λ).physical ⊓ labelSector d V E j ≤
+  have hsec : ∀ j, (pureSystem C Λ).physical ⊓ SectorBasis.sector (labelBasis d V E) j ≤
       Submodule.span ℂ (Set.range (orthonormalSpinNetwork Λ D hw)) := by
     intro j
     let g : (∀ v, Fin (finrank ℂ (intertwiners Λ D j v))) → PureSpace d V E :=
       fun i ↦ orthonormalSpinNetwork Λ D hw ⟨j, i⟩
     have hg : LinearIndependent ℂ g := (linearIndependent_orthonormalSpinNetwork Λ D hw hb).comp
       _ fun i i' h ↦ eq_of_heq (Sigma.mk.inj_iff.1 h).2
-    have hle : Submodule.span ℂ (Set.range g) ≤ (pureSystem C Λ).physical ⊓ labelSector d V E j :=
+    have hle : Submodule.span ℂ (Set.range g) ≤
+        (pureSystem C Λ).physical ⊓ SectorBasis.sector (labelBasis d V E) j :=
       Submodule.span_le.2 <| by
         rintro _ ⟨i, rfl⟩
         exact ⟨spinNetwork_mem_physical C Λ j fun v ↦ (orthonormalIntertwinerBasis Λ D hw j v _).2,
           LinearMap.mem_range_self _ _⟩
-    have : FiniteDimensional ℂ (labelSector d V E j) := LinearMap.finiteDimensional_range _
-    have : FiniteDimensional ℂ ((pureSystem C Λ).physical ⊓ labelSector d V E j :
-        Submodule ℂ (PureSpace d V E)) := Submodule.finiteDimensional_of_le inf_le_right
+    have : FiniteDimensional ℂ (SectorBasis.sector (labelBasis d V E) j) :=
+      LinearMap.finiteDimensional_range _
+    have : FiniteDimensional ℂ ((pureSystem C Λ).physical ⊓
+        SectorBasis.sector (labelBasis d V E) j : Submodule ℂ (PureSpace d V E)) :=
+      Submodule.finiteDimensional_of_le inf_le_right
     have heq := Submodule.eq_of_le_of_finrank_eq hle (by
-      rw [finrank_span_eq_card hg, Fintype.card_pi, finrank_physical_inf_labelSector C Λ j]
+      rw [finrank_span_eq_card hg, Fintype.card_pi, finrank_physical_inf_sector C Λ j]
       simp)
     rw [← heq]
     exact Submodule.span_mono fun _ ⟨i, hi⟩ ↦ ⟨⟨j, i⟩, hi⟩
   intro Ψ hΨ
-  rw [eq_sum_sectorEmb Ψ]
+  rw [SectorBasis.eq_sum_sectorEmb (labelBasis d V E) Ψ]
   refine Submodule.sum_mem _ fun j _ ↦ hsec j ?_
-  rw [physical_inf_labelSector C Λ j]
+  rw [SectorBasis.inf_sector_eq_map (gauge_labelBasis C Λ) (GaugeSystem.mem_physical_iff _)]
   exact Submodule.mem_map_of_mem ((mem_physical_iff C Λ Ψ).1 hΨ j)
 
 /-- **The orthonormal spin-network basis of the gauge-invariant subspace**: the states

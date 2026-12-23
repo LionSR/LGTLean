@@ -45,6 +45,7 @@ namespace LGT
 namespace SU2Chain
 
 open DiracSea SU2Lattice
+open SU2Fermion (siteBasis)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   (L : ℕ)

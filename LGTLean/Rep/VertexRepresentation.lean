@@ -27,10 +27,19 @@ Kronecker product over the vertices of the representations
 (`LGT.sectorGauge_eq_submatrix`). The invariant tensors of `vertexRep_v` are the
 **intertwiners** `Inv_v(j)` at `v` (`LGT.intertwiners`). Since the invariants of a Kronecker
 product of representations of a product group acting factorwise are spanned by products of
-invariants, for any group (`Matrix.invariants_piKroneckerHom_eq_span`), the invariant arrays of
+invariants, for any group (`Matrix.invariants_eq_span_of_eq_submatrix`), the invariant arrays of
 the sector are spanned by the products `a ↦ Π_v T_v(a|_v)` of intertwiners
 (`LGT.invariants_sectorGauge_eq_span`), and their dimension is `Π_v dim Inv_v(j)`
 (`LGT.finrank_invariants_sectorGauge`). These arrays are the spin-network states of the sector.
+
+An operator maps the sector of a labelling `j'` (the bra) into the sector of `j` (the ket) by a
+**block**, a matrix `M` with rows indexed by the indices of `j` and columns by those of `j'`. The
+blocks intertwining the sector actions, `S_j(k) M = M S_{j'}(k)` for every `k` with
+`S = LGT.sectorGauge`, are spanned in the same way by the **block spin networks**
+`M(a, a') = Π_v T_v(a|_v, a'|_v)` with `T_v` in the invariants `Inv_v(j, j')` of
+`vertexRep_v(j) ⊗ vertexRep_v(j')^∨` (`LGT.ketBraIntertwiners`, `LGT.blockSpinNetwork`,
+`LGT.repIntertwiners_sectorGauge_eq_span`), and their dimension is `Π_v dim Inv_v(j, j')`
+(`LGT.finrank_repIntertwiners_sectorGauge`).
 
 Nothing here assumes the group finite, the representations unitary or irreducible, or the family
 of representations complete: the statements serve the finite groups in the group-element basis
@@ -66,6 +75,8 @@ in the sources.
 * `LGT.vertexEquiv` — the regrouping of the indices of all links by vertices.
 * `LGT.vertexRep` — the representation `⊗_{out} D^∨ ⊗ ⊗_{in} D` at a vertex.
 * `LGT.intertwiners` — its invariant vectors, `Inv_v(j)`.
+* `LGT.ketBraIntertwiners` — the invariants `Inv_v(j, j')` of `vertexRep_v(j) ⊗ vertexRep_v(j')^∨`.
+* `LGT.blockSpinNetwork` — the block `Π_v T_v` of tensors at the vertices.
 
 ## Main results
 
@@ -74,6 +85,8 @@ in the sources.
 * `LGT.invariants_sectorGauge_eq_span` — the invariant arrays of a sector are spanned by products
   of intertwiners.
 * `LGT.finrank_invariants_sectorGauge` — their dimension is `Π_v dim Inv_v(j)`.
+* `LGT.repIntertwiners_sectorGauge_eq_span`, `LGT.finrank_repIntertwiners_sectorGauge` — the same
+  for the blocks intertwining the actions on two sectors.
 -/
 
 open Matrix
@@ -197,56 +210,65 @@ theorem sectorGauge_eq_submatrix (j : E → ι) (k : V → G) :
   rw [Fintype.prod_sum_type]
   rfl
 
-/-- **Coefficient arrays invariant in a sector are the invariant tensors of the product of the
-vertex representations**, read through the regrouping of indices. -/
-theorem invariants_sectorGauge_eq_map (j : E → ι) :
+/-- **The invariant arrays of a sector are spanned by the products of intertwiners**
+`a ↦ Π_v T_v(a|_v)`, for any group and any family of representations. -/
+theorem invariants_sectorGauge_eq_span (j : E → ι) :
     (mulVecRepresentation (sectorGauge D Λ j)).invariants =
-      (mulVecRepresentation (piKroneckerHom fun v ↦ vertexRep Λ D j v)).invariants.map
-        (LinearEquiv.funCongrLeft ℂ ℂ (vertexEquiv Λ (d := d) j) : _ →ₗ[ℂ] _) := by
-  ext c
-  rw [Submodule.mem_map_equiv, LinearEquiv.funCongrLeft_symm, LinearEquiv.funCongrLeft_apply]
-  obtain ⟨C, rfl⟩ : ∃ C, c = C ∘ vertexEquiv Λ j := ⟨c ∘ (vertexEquiv Λ j).symm, by
-    funext a
-    simp⟩
-  have hC : LinearMap.funLeft ℂ ℂ (vertexEquiv Λ j).symm (C ∘ vertexEquiv Λ j) = C := by
-    funext b
-    simp [LinearMap.funLeft_apply]
-  rw [hC]
-  refine forall_congr' fun k ↦ ?_
-  rw [mulVecRepresentation_apply, mulVecRepresentation_apply, sectorGauge_eq_submatrix,
-    submatrix_mulVec_equiv, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
-  exact (vertexEquiv Λ j).surjective.injective_comp_right.eq_iff
+      Submodule.span ℂ {c | ∃ T : ∀ v, VertexIdx Λ d j v → ℂ,
+        (∀ v, T v ∈ intertwiners Λ D j v) ∧ c = fun a ↦ ∏ v, T v (vertexEquiv Λ j a v)} :=
+  invariants_eq_span_of_eq_submatrix _ (sectorGauge_eq_submatrix Λ D j)
 
 /-- The coefficient array `a ↦ Π_v T_v(a|_v)` of a product of intertwiners is invariant. -/
 theorem prod_mem_invariants_sectorGauge (j : E → ι) {T : ∀ v, VertexIdx Λ d j v → ℂ}
     (hT : ∀ v, T v ∈ intertwiners Λ D j v) :
     (fun a ↦ ∏ v, T v (vertexEquiv Λ j a v)) ∈
       (mulVecRepresentation (sectorGauge D Λ j)).invariants := by
-  rw [invariants_sectorGauge_eq_map]
-  exact ⟨_, prod_mem_invariants_piKroneckerHom _ hT, rfl⟩
-
-/-- **The invariant arrays of a sector are spanned by the products of intertwiners**
-`a ↦ Π_v T_v(a|_v)`, for any group and any family of representations. -/
-theorem invariants_sectorGauge_eq_span (j : E → ι) :
-    (mulVecRepresentation (sectorGauge D Λ j)).invariants =
-      Submodule.span ℂ {c | ∃ T : ∀ v, VertexIdx Λ d j v → ℂ,
-        (∀ v, T v ∈ intertwiners Λ D j v) ∧ c = fun a ↦ ∏ v, T v (vertexEquiv Λ j a v)} := by
-  rw [invariants_sectorGauge_eq_map, invariants_piKroneckerHom_eq_span, Submodule.map_span]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨T, hT, rfl⟩
-  · rintro ⟨T, hT, rfl⟩
-    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+  rw [invariants_sectorGauge_eq_span]
+  exact Submodule.subset_span ⟨T, hT, rfl⟩
 
 /-- **The dimension of the invariant arrays of a sector** is `Π_v dim Inv_v(j)`, the product over
 the vertices of the numbers of independent intertwiners, for any group. -/
 theorem finrank_invariants_sectorGauge (j : E → ι) :
     Module.finrank ℂ (mulVecRepresentation (sectorGauge D Λ j)).invariants =
-      ∏ v, Module.finrank ℂ (intertwiners Λ D j v) := by
-  rw [invariants_sectorGauge_eq_map, LinearEquiv.finrank_map_eq,
-    finrank_invariants_piKroneckerHom]
-  rfl
+      ∏ v, Module.finrank ℂ (intertwiners Λ D j v) :=
+  finrank_invariants_of_eq_submatrix _ (sectorGauge_eq_submatrix Λ D j)
+
+/-! ### Blocks between two sectors -/
+
+omit [Fintype V] in
+/-- **The intertwiners of the ket and the bra at a vertex**: the invariant tensors `Inv_v(j, j')`
+of `vertexRep_v(j) ⊗ vertexRep_v(j')^∨`, the intertwiners from the vertex representation of `j'` to
+that of `j`. -/
+def ketBraIntertwiners (j j' : E → ι) (v : V) :
+    Submodule ℂ (VertexIdx Λ d j v × VertexIdx Λ d j' v → ℂ) :=
+  (mulVecRepresentation (kroneckerHom (vertexRep Λ D j v)
+    (dualHom (vertexRep Λ D j' v)))).invariants
+
+omit [Fintype E] [DecidableEq E] [DecidableEq V] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+variable (d) in
+/-- **The block spin network** of a pair of labellings `(j, j')` and a family `T` of tensors at the
+vertices, each a function of the indices at `v` of the ket and of the bra: the block
+`M(a, a') = Π_v T_v(a|_v, a'|_v)`. -/
+def blockSpinNetwork (j j' : E → ι) (T : ∀ v, VertexIdx Λ d j v × VertexIdx Λ d j' v → ℂ) :
+    Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ :=
+  Matrix.of fun a a' ↦ ∏ v, T v (vertexEquiv Λ j a v, vertexEquiv Λ j' a' v)
+
+/-- **The intertwining blocks are spanned by the block spin networks** of intertwiners of
+`vertexRep_v(j) ⊗ vertexRep_v(j')^∨` at the vertices, for any group and any family of
+representations. -/
+theorem repIntertwiners_sectorGauge_eq_span (j j' : E → ι) :
+    repIntertwiners (sectorGauge D Λ j) (sectorGauge D Λ j') =
+      Submodule.span ℂ {M | ∃ T : ∀ v, VertexIdx Λ d j v × VertexIdx Λ d j' v → ℂ,
+        (∀ v, T v ∈ ketBraIntertwiners Λ D j j' v) ∧ M = blockSpinNetwork d Λ j j' T} :=
+  repIntertwiners_eq_span_of_eq_submatrix _ _ (sectorGauge_eq_submatrix Λ D j)
+    (sectorGauge_eq_submatrix Λ D j')
+
+/-- **The dimension of the intertwining blocks** is `Π_v dim Inv_v(j, j')`, the product over the
+vertices of the dimensions of the invariants of `vertexRep_v(j) ⊗ vertexRep_v(j')^∨`. -/
+theorem finrank_repIntertwiners_sectorGauge (j j' : E → ι) :
+    Module.finrank ℂ (repIntertwiners (sectorGauge D Λ j) (sectorGauge D Λ j')) =
+      ∏ v, Module.finrank ℂ (ketBraIntertwiners Λ D j j' v) :=
+  finrank_repIntertwiners_of_eq_submatrix _ _ (sectorGauge_eq_submatrix Λ D j)
+    (sectorGauge_eq_submatrix Λ D j')
 
 end LGT

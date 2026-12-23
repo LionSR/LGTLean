@@ -234,9 +234,10 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   combinations of the operator spin networks $\sum_{a, a'} (\prod_v T_v)\,
   |j, a\rangle\langle j', a'|$; for an arbitrary linear operator, the operator
   of each block is such a combination for its pair of labellings. No
-  averaging over the group is used: the block is read as a state of the
-  lattice with a ket copy of every link and a reversed bra copy, whose
-  sector invariants are those of a product group acting factorwise. The
+  averaging over the group is used: an intertwining block, read as a vector
+  of its row and column indices, is an invariant of $S_j \otimes
+  S_{j'}^\vee$, and the invariants of a product group acting factorwise are
+  spanned by products of invariants. The
   statements are instantiated for $SU(2)$ (any group mapped into
   $SL(2, \mathbb C)$) with all spins, untruncated.
 \item \emph{Any group in the representation basis with finite-dimensional
@@ -431,17 +432,20 @@ Item 12: \texttt{LGT.GaugeSystem.commute\_gauge\_iff\_mem\_span\_gaugeTwirl}
 \texttt{LGTLean/Realization/GroupElementInvariantOperators.lean}); the
 theorems of item 10 are stated there for matter whose charges permute the
 basis states.
-Item 14: \texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
-\texttt{LGT.mem\_blockIntertwiners\_iff},
-\texttt{LGT.mem\_blockIntertwiners\_iff\_vertexRep},
-\texttt{LGT.vertexRep\_sum\_reverse}, \texttt{LGT.intertwiners\_sum\_reverse},
-\texttt{LGT.blockIntertwiners\_eq\_span} and
-\texttt{LGT.finrank\_blockIntertwiners} (in
+Item 14: \texttt{LGT.ketBraIntertwiners},
+\texttt{LGT.repIntertwiners\_sectorGauge\_eq\_span} and
+\texttt{LGT.finrank\_repIntertwiners\_sectorGauge} (in
+\texttt{LGTLean/Rep/VertexRepresentation.lean});
+\texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
+\texttt{LGT.mem\_repIntertwiners\_sectorGauge\_iff},
+\texttt{LGT.vertexRep\_sum\_reverse} and
+\texttt{LGT.intertwiners\_sum\_reverse} (in
 \texttt{LGTLean/Rep/KetBraSector.lean});
-\texttt{LGT.RepBasis.commute\_gauge\_iff\_block},
-\texttt{LGT.RepBasis.commute\_gauge\_iff\_mem\_blockIntertwiners},
+\texttt{LGT.SectorBasis.IsSectorAction.commute\_iff\_block} and
+\texttt{LGT.SectorBasis.eq\_sum\_sectorOp} (in
+\texttt{LGTLean/Rep/SectorBasis.lean});
+\texttt{LGT.RepBasis.commute\_gauge\_iff\_mem\_repIntertwiners},
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_vertexRep},
-\texttt{LGT.RepBasis.eq\_sum\_sectorOp},
 \texttt{LGT.RepBasis.operatorSpinNetwork\_mem\_invariantOperators},
 \texttt{LGT.RepBasis.invariantOperators\_eq\_span\_operatorSpinNetwork} and
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_sectorOp\_mem\_span} (in
@@ -455,7 +459,8 @@ Item 15: \texttt{LGT.SectorBasis.forall\_apply\_eq\_self\_iff},
 \texttt{LGT.SectorBasis.invariantOperators\_eq\_span} and
 \texttt{LGT.SectorBasis.commute\_iff\_sectorOp\_mem\_span} (in
 \texttt{LGTLean/Rep/SectorBasis.lean});
-\texttt{Matrix.repIntertwiners\_eq\_span\_of\_eq\_submatrix},
+\texttt{Matrix.repIntertwiners\_eq\_span\_of\_eq\_submatrix} (in
+\texttt{LGTLean/Rep/PiKroneckerRepresentation.lean});
 \texttt{LGT.matterSectorGauge\_eq\_submatrix},
 \texttt{LGT.invariants\_matterSectorGauge\_eq\_span},
 \texttt{LGT.repIntertwiners\_matterSectorGauge\_eq\_span} and
@@ -468,9 +473,9 @@ Item 15: \texttt{LGT.SectorBasis.forall\_apply\_eq\_self\_iff},
 \texttt{LGT.RepBasis.matterInvariantOperators\_eq\_span} and
 \texttt{LGT.RepBasis.commute\_matterSystem\_gauge\_iff\_sectorOp\_mem\_span}
 (in \texttt{LGTLean/Realization/RepresentationBasisMatterSpinNetwork.lean});
-their instances for $SU(2)$ with fermions, and
-\texttt{LGT.SU2Fermion.chargeMatrix\_siteBasis}, in
-\texttt{LGTLean/Models/SU2Lattice/MatterSpinNetwork.lean}.
+\texttt{LGT.SU2Fermion.chargeMatrix\_siteBasis} (in
+\texttt{LGTLean/Realization/SU2Fermion.lean}); their instances for $SU(2)$
+with fermions in \texttt{LGTLean/Models/SU2Lattice/MatterSpinNetwork.lean}.
 Open: Wilson loops and strings as generators for $SU(N)$ (the question of
 item 11 for a compact group); infinite-dimensional matter.
 
