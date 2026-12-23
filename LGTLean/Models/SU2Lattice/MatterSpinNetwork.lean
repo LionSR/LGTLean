@@ -16,7 +16,7 @@ representation basis `⊕_{k ∈ ℕ} V_{k/2} ⊗ V_{k/2}^*` over all spins `k/2
 wave functions, the link variable being the normalized Clebsch–Gordan coupling
 (`LGT.SU2Irreps.normCoupling`). It is the system `LGT.SU2Lattice.RepBasis.system` of the
 untruncated Kogut–Susskind Hamiltonian with fermions (`LGT.SU2Lattice.RepBasis.hamiltonian`), and
-the instance of `LGT.RepBasis.matterSystem` for the fermion site `LGT.SU2Fermion.matter`, so the
+the instance of `LGT.RepBasis.matterSystem` for the fermion site `LGT.FermionFock.matter`, so the
 results of `LGTLean/Realization/RepresentationBasisMatterSpinNetwork.lean` apply.
 
 The fermion site `ℂ ⊕ ℂ² ⊕ ℂ` has the basis `LGT.SU2Fermion.siteBasis` (the empty state, the
@@ -77,7 +77,7 @@ links by doubled spins and every family of intertwiners of
 theorem matterSpinNetwork_mem_physical (j : E → ℕ)
     {T : ∀ v, (Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j v → ℂ}
     (hT : ∀ v, T v ∈ matterIntertwiners (SU2Irreps.irrep D)
-      (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) :
+      (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) :
     matterSpinNetwork _ E Λ (fun _ ↦ SU2Fermion.siteBasis) j T ∈
       (system D (SU2Irreps.normCoupling D hD) Λ).physical :=
   LGT.RepBasis.matterSpinNetwork_mem_physical _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D) j hT
@@ -89,7 +89,7 @@ theorem physical_eq_span_matterSpinNetwork :
       Submodule.span ℂ {Ψ | ∃ (j : E → ℕ)
         (T : ∀ v, (Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j v → ℂ),
         (∀ v, T v ∈ matterIntertwiners (SU2Irreps.irrep D)
-          (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) ∧
+          (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) ∧
           Ψ = matterSpinNetwork _ E Λ (fun _ ↦ SU2Fermion.siteBasis) j T} :=
   physical_matterSystem_eq_span _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D)
 
@@ -101,7 +101,7 @@ theorem finrank_physical_inf_sector (j : E → ℕ) :
         SectorBasis.sector (matterLabelBasis _ E fun _ ↦ SU2Fermion.siteBasis) j :
           Submodule ℂ _) =
       ∏ v, Module.finrank ℂ (matterIntertwiners (SU2Irreps.irrep D)
-        (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) :=
+        (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j v) :=
   finrank_physical_matterSystem_inf_sector _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D) j
 
 /-- **An operator of the untruncated `SU(2)` theory with fermions commutes with every gauge
@@ -114,21 +114,21 @@ theorem commute_gauge_iff (O : Module.End ℂ (StateSpace (fun k : ℕ ↦ Fin (
         SectorBasis.block (matterLabelBasis _ E fun _ ↦ SU2Fermion.siteBasis) j j' O ∈
         repIntertwiners
           (matterSectorGauge (SU2Irreps.irrep D)
-            (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j)
+            (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j)
           (matterSectorGauge (SU2Irreps.irrep D)
-            (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j') :=
+            (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j') :=
   commute_matterSystem_gauge_iff _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D) O
 
 /-- **Operator spin networks with fermions span the gauge-invariant operators of the untruncated
 `SU(2)` theory with fermions with finitely many nonzero blocks.** -/
 theorem matterInvariantOperators_eq_span :
-    matterInvariantOperators (SU2Irreps.normCoupling D hD) Λ (fun _ ↦ SU2Fermion.matter D)
+    matterInvariantOperators (SU2Irreps.normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
         (fun _ ↦ SU2Fermion.siteBasis) =
       Submodule.span ℂ {O | ∃ (j j' : E → ℕ)
         (T : ∀ v, ((Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j v) ×
           ((Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j' v) → ℂ),
         (∀ v, T v ∈ matterKetBraIntertwiners (SU2Irreps.irrep D)
-          (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j j' v) ∧
+          (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j j' v) ∧
           O = matterOperatorSpinNetwork _ E Λ (fun _ ↦ SU2Fermion.siteBasis) j j' T} :=
   LGT.RepBasis.matterInvariantOperators_eq_span _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D)
 
@@ -146,7 +146,7 @@ theorem commute_gauge_iff_sectorOp_mem_span
               ((Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j v) ×
                 ((Unit ⊕ Fin 2 ⊕ Unit) × VertexIdx Λ (fun k ↦ Fin (k + 1)) j' v) → ℂ,
             (∀ v, T v ∈ matterKetBraIntertwiners (SU2Irreps.irrep D)
-              (fun _ ↦ (SU2Fermion.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j j' v) ∧
+              (fun _ ↦ (FermionFock.matter D).chargeMatrix SU2Fermion.siteBasis) Λ j j' v) ∧
               O' = matterOperatorSpinNetwork _ E Λ (fun _ ↦ SU2Fermion.siteBasis) j j' T} :=
   commute_matterSystem_gauge_iff_sectorOp_mem_span _ Λ (fun _ ↦ SU2Fermion.charge_siteBasis D) O
 

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.FluxCut
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
 import LGTLean.Net.WeightVectors
+import LGTLean.Realization.FermionPairing
 import LGTLean.Realization.SU2Wigner
 
 /-!
@@ -537,15 +538,10 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps
+open SU2Fermion (siteBasis)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
-
-/-- The second quantization of the central element `-1` is the fermion parity `(-1)^{n_v}`: the
-matter at a vertex carries the charge of the centre through its parity. -/
-theorem secondQ_neg_one : SU2Fermion.secondQ (-1) = SU2Fermion.parity := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp [SU2Fermion.secondQ_apply, Matrix.det_neg, Matrix.neg_mulVec]
 
 /-- The electric energy `(g²/2) j (j + 1)` of a real coupling is real. -/
 theorem casimir_ofReal (g2 : ℝ) :
@@ -566,19 +562,19 @@ theorem exists_eigenvalue_eq_and_le [Fintype V] [Fintype E] {z : G} (hz : D z = 
     {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
     (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
       Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
-    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity Ψ = -Ψ)
+    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity Ψ = -Ψ)
     (hv : ∀ v, v ≠ x → v ≠ y →
-      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = Ψ)
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity Ψ = Ψ)
     {a : ℂ} (ha : Module.End.HasEigenvector ((RepBasis.system D (normCoupling D hD) Λ).electric
       (fun _ ↦ LGT.RepBasis.electric (casimir g2))) a Ψ) :
     ∃ t : ℝ, a = t ∧ g2 / 2 * (3 / 4) * ((φ y - φ x : ℤ) : ℝ) ≤ t := by
   rw [casimir_ofReal] at ha
-  have hpar : ((SU2Fermion.matter D).charge z : Module.End ℂ SU2Fermion.Site) =
-      SU2Fermion.parity := by
-    change SU2Fermion.secondQ (D z) = _
-    rw [hz, secondQ_neg_one]
+  have hpar : ((FermionFock.matter D).charge z : Module.End ℂ SU2Fermion.Site) =
+      FermionFock.parity := by
+    change FermionFock.secondQ (D z) = _
+    rw [hz, FermionFock.secondQ_neg_one]
   refine LGT.RepBasis.exists_eigenvalue_eq_and_le Λ (normCoupling D hD)
-    (fun _ ↦ SU2Fermion.matter D) (z := z) (χ := fun k ↦ (-1 : ℂ) ^ k)
+    (fun _ ↦ FermionFock.matter D) (z := z) (χ := fun k ↦ (-1 : ℂ) ^ k)
     (f := fun k : ℕ ↦ g2 / 2 * ((k : ℝ) / 2 * ((k : ℝ) / 2 + 1)))
     (fun k ↦ by rw [irrep_apply, hz, rep_neg_one]) (by positivity) (fun k ↦ by positivity)
     (fun k hk ↦ ?_) (ω := -1) (by norm_num) φ hφ hΨ (by rw [hpar, neg_one_smul]; exact hx)
@@ -593,32 +589,34 @@ variable [Fintype V] [Fintype E]
 
 include hD in
 /-- An even matter state is invariant under every gauge transformation of determinant one. -/
-theorem secondQ_of_parity {p : SU2Fermion.Site} (hp : SU2Fermion.parity p = p) (g : G) :
-    SU2Fermion.secondQ (D g) p = p := by
-  have h2 : p.2.1 = 0 := by
-    have h := congrArg (fun q : SU2Fermion.Site ↦ q.2.1) hp
-    simp only [SU2Fermion.parity_apply] at h
-    funext i
-    have hi := congrFun h i
-    simp only [Pi.neg_apply] at hi
-    simp only [Pi.zero_apply]
-    linear_combination (-1 / 2 : ℂ) * hi
-  refine Prod.ext rfl (Prod.ext ?_ ?_)
-  · simp [h2]
-  · simp [hD]
+theorem secondQ_of_parity {p : SU2Fermion.Site} (hp : FermionFock.parity p = p) (g : G) :
+    FermionFock.secondQ (D g) p = p := by
+  have h2 (a : Fin 2) : siteBasis.repr p (.inr (.inl a)) = 0 := by
+    have h : (siteBasis.coord (.inr (.inl a))).comp FermionFock.parity =
+        -siteBasis.coord (.inr (.inl a)) := by
+      refine siteBasis.ext fun x ↦ ?_
+      rcases x with _ | x | _ <;> simp
+    have h' := LinearMap.congr_fun h p
+    rw [LinearMap.comp_apply, hp, LinearMap.neg_apply] at h'
+    exact self_eq_neg.mp h'
+  have hs := siteBasis.sum_repr p
+  simp only [Fintype.sum_sum_type, h2, zero_smul, Finset.sum_const_zero, zero_add] at hs
+  rw [← hs]
+  simp only [map_add, map_sum, map_smul, SU2Fermion.secondQ_siteBasis_empty,
+    SU2Fermion.secondQ_siteBasis_pair, hD, one_smul]
 
 variable [LinearOrder V]
 
 /-- **The string is gauge invariant** when the matter state is even at every vertex. -/
 theorem gauge_fermionHopping_vacuum {φ : V → SU2Fermion.Site}
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (g : V → G) {x y : V} (p : Λ.Path x y) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (g : V → G) {x y : V} (p : Λ.Path x y) :
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) =
       (RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) := by
   set S := RepBasis.system D (normCoupling D hD) Λ
   set u := S.gauge g
-  have h := S.conj_gauge_fermionHopping (τ := τ) (fun _ ↦ SU2Fermion.parity_mem_invariants D) g p
+  have h := S.conj_gauge_fermionHopping (τ := τ) (fun _ ↦ FermionFock.parity_mem_invariants D) g p
   rw [conjAlgEquiv_apply] at h
   calc (u : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         (S.fermionHopping τ p (vacuum φ))
@@ -632,34 +630,34 @@ omit [Fintype E] in
 /-- **The parity of the string at a vertex**: for an even matter state, the fermion parity at `w`
 multiplies `ψ†_x W(p) ψ_y |Ω_φ⟩` by `-1` once for each of `x`, `y` equal to `w`. -/
 theorem matterEmb_parity_fermionHopping_vacuum {φ : V → SU2Fermion.Site}
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (w : V) {x y : V} (p : Λ.Path x y) :
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb w SU2Fermion.parity
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (w : V) {x y : V} (p : Λ.Path x y) :
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb w FermionFock.parity
         ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) =
       ((if x = w then -1 else 1) * (if y = w then -1 else 1) : ℂ) •
         (RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) := by
   set S := RepBasis.system D (normCoupling D hD) Λ
-  set u : V → Module.End ℂ SU2Fermion.Site := fun v ↦ if v = w then SU2Fermion.parity else 1
+  set u : V → Module.End ℂ SU2Fermion.Site := fun v ↦ if v = w then FermionFock.parity else 1
   set ζ : V → ℂ := fun v ↦ if v = w then -1 else 1
   have hphase : ∀ v (A : Module.End ℂ SU2Fermion.Site),
-      SU2Fermion.parity * A = -(A * SU2Fermion.parity) → IsPhased (u v) (ζ v) A := by
+      FermionFock.parity * A = -(A * FermionFock.parity) → IsPhased (u v) (ζ v) A := by
     intro v A hA
     by_cases hv : v = w
     · simp [IsPhased, u, ζ, hv, hA]
     · simp [IsPhased, u, ζ, hv]
   have h := S.isPhased_jwStringOn_fermionHopping τ u ζ ζ
     (fun v ↦ by by_cases hv : v = w <;> simp [u, hv])
-    (fun v a ↦ hphase v _ (SU2Fermion.parity_anticomm_cdag a))
-    (fun v a ↦ hphase v _ (SU2Fermion.parity_anticomm_c a)) p
-  have hΓ : S.jwStringOn u Finset.univ = S.matterEmb w SU2Fermion.parity := by
+    (fun v a ↦ hphase v _ (FermionFock.parity_anticomm_cdag a))
+    (fun v a ↦ hphase v _ (FermionFock.parity_anticomm_c a)) p
+  have hΓ : S.jwStringOn u Finset.univ = S.matterEmb w FermionFock.parity := by
     have h1 : S.jwStringOn u (Finset.univ.erase w) = 1 := by
       unfold GaugeSystem.jwStringOn
       refine (Finset.noncommProd_eq_pow_card _ _ _ 1 fun v hv ↦ ?_).trans (one_pow _)
       simp only [u, Finset.ne_of_mem_erase hv, ↓reduceIte, map_one]
     rw [S.jwStringOn_univ_eq (τ := u) w, h1, mul_one]
     simp [u]
-  have hvac : S.matterEmb w SU2Fermion.parity (vacuum φ) = vacuum φ := by
+  have hvac : S.matterEmb w FermionFock.parity (vacuum φ) = vacuum φ := by
     have := GaugeSystem.tensor_matterEmb_tprod_of_eq_smul Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ SU2Fermion.matter D) w SU2Fermion.parity φ (fun _ : E ↦ linkVacuum) (c := 1)
+      (fun _ ↦ FermionFock.matter D) w FermionFock.parity φ (fun _ : E ↦ linkVacuum) (c := 1)
       (by rw [hpar, one_smul])
     rwa [one_smul] at this
   rw [← mul_apply_eq_comp, ← hΓ, h, LinearMap.smul_apply, mul_apply_eq_comp, hΓ, hvac]
@@ -672,19 +670,19 @@ occupied at `y`, `hasEigenvector_strongCoupling_fermionHopping_vacuum` with `m =
 eigenvalue `(g²/2) · (3/4) · |p|` equals the bound for a path of length `φ(y) - φ(x)`. Source:
 arXiv:1503.02312v2, footnote lines 1141–1145 and lines 1150–1157. -/
 theorem fermionHopping_vacuum_charges {φ : V → SU2Fermion.Site}
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
     (∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) =
       (RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) ∧
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity
         ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) =
       -(RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) ∧
-    (RepBasis.system D (normCoupling D hD) Λ).matterEmb y SU2Fermion.parity
+    (RepBasis.system D (normCoupling D hD) Λ).matterEmb y FermionFock.parity
         ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) =
       -(RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) ∧
     ∀ v, v ≠ x → v ≠ y → (RepBasis.system D (normCoupling D hD) Λ).matterEmb v
-        SU2Fermion.parity ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p
+        FermionFock.parity ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p
           (vacuum φ)) =
       (RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) := by
   refine ⟨fun g ↦ gauge_fermionHopping_vacuum D hD Λ hpar g p, ?_, ?_, fun v hvx hvy ↦ ?_⟩
@@ -705,7 +703,8 @@ arXiv:1503.02312v2, lines 1131–1157. -/
 theorem hasEigenvector_electric_fermionHopping_vacuum (g2 : ℂ) {x y : V} (p : Λ.Path x y)
     (hp : p.IsForwardSimple) (hxy : x ≠ y) {φ : V → SU2Fermion.Site} {k : V → ℂ}
     (hk : ∀ v, siteNumber (φ v) = k v • φ v) (hφ : ∀ v, φ v ≠ 0)
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (hx : (φ x).1 ≠ 0) (hy : (φ y).2.2 ≠ 0) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (hx : siteBasis.repr (φ x) (.inl ()) ≠ 0)
+    (hy : siteBasis.repr (φ y) (.inr (.inr ())) ≠ 0) :
     Module.End.HasEigenvector ((RepBasis.system D (normCoupling D hD) Λ).electric
         (fun _ ↦ LGT.RepBasis.electric (casimir g2))) (g2 / 2 * (3 / 4) * p.length)
       ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ)) := by

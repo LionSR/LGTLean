@@ -48,7 +48,7 @@ the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_e
   type II is nonzero.
 
 The fermion sites of `N` colours are not built in the library; the matter `m` is a hypothesis
-here, realized for two colours by `LGT.SU2Fermion.matter`. Source: Zohar and Cirac,
+here, realized by `LGT.FermionFock.matter`. Source: Zohar and Cirac,
 arXiv:1805.05347, lines 196–220 and 275–302 and appendix A, lines 466–514.
 -/
 
