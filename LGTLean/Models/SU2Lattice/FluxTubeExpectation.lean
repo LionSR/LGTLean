@@ -145,14 +145,14 @@ theorem le_expectation_electric [Fintype V] [Fintype E] {z : G} {χ : ι → ℂ
     rw [← LinearMap.sum_apply, sum_configProj, hF]
   -- `⟨Ψ, P_r Ψ⟩ = ⟨P_r Ψ, P_r Ψ⟩`
   have hq : ∀ r, B Ψ (configProj d MM r Ψ) = B (configProj d MM r Ψ) (configProj d MM r Ψ) :=
-    fun r ↦ by rw [hBP, ← Module.End.mul_apply, configProj_mul_self]
+    fun r ↦ by rw [hBP, ← mul_apply_eq_comp, configProj_mul_self]
   have hBΨ : B Ψ Ψ = ∑ r ∈ R, B (configProj d MM r Ψ) (configProj d MM r Ψ) := by
     rw [← Finset.sum_congr rfl fun r _ ↦ hq r, ← map_sum, ← hsum]
   have hHΨ : S.electric (fun _ ↦ electric fun J ↦ (f J : ℂ)) Ψ =
       ∑ r ∈ R, ((∑ e, f (r e) : ℝ) : ℂ) • configProj d MM r Ψ := by
     rw [congrArg (S.electric (fun _ ↦ electric fun J ↦ (f J : ℂ))) hsum, map_sum]
     refine Finset.sum_congr rfl fun r _ ↦ ?_
-    rw [← Module.End.mul_apply, (electric_mul_configProj Λ C matter _ r).1,
+    rw [← mul_apply_eq_comp, (electric_mul_configProj Λ C matter _ r).1,
       LinearMap.smul_apply]
     push_cast
     rfl

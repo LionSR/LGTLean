@@ -376,8 +376,10 @@ together with a fixed matter state at every vertex. -/
 def fixedConfigEquiv (k : V → G) :
     {q : (E → G) × ∀ v, XM v // gaugeConfig (Λ := Λ) k q = q} ≃
       {g : E → G // gaugeAct (Λ := Λ) k g = g} × ∀ v, MulAction.fixedBy (XM v) (k v) where
-  toFun q := (⟨q.1.1, congrArg Prod.fst q.2⟩, fun v ↦ ⟨q.1.2 v, congrFun (congrArg Prod.snd q.2) v⟩)
-  invFun p := ⟨(p.1.1, fun v ↦ (p.2 v).1), Prod.ext p.1.2 (funext fun v ↦ (p.2 v).2)⟩
+  toFun q := (⟨q.val.1, congrArg Prod.fst q.property⟩, fun v ↦ ⟨q.val.2 v,
+    congrFun (congrArg Prod.snd q.property) v⟩)
+  invFun p := ⟨(p.1.val, fun v ↦ (p.2 v).val),
+    Prod.ext p.1.property (funext fun v ↦ (p.2 v).property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

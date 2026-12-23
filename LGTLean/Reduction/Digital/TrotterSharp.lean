@@ -275,16 +275,16 @@ theorem commute_wilsonLine_apply_of_forall {Z : 𝒜} (hU : ∀ e a b, Commute Z
     (hUr : ∀ e a b, Commute Z (S.Urev e a b)) :
     ∀ {x y : V} (p : Λ.Path x y) (i j : n), Commute Z (S.wilsonLine p i j)
   | _, _, .nil _, i, j => by
-    rw [wilsonLine_nil, one_apply]
+    rw [wilsonLine_nil, Matrix.one_apply]
     split
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e p, i, j => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (hU e i c).mul_right (commute_wilsonLine_apply_of_forall hU hUr p c j)
   | _, _, .backward e p, i, j => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (hUr e i c).mul_right (commute_wilsonLine_apply_of_forall hU hUr p c j)
 
@@ -481,7 +481,7 @@ structure IsCoefficientAlgebra (A : Subalgebra 𝕜 𝒜) : Prop where
 omit [Fintype V] [LinearOrder V] [DecidableEq n] in
 theorem mul_apply_mem {A : Subalgebra 𝕜 𝒜} {W W' : Matrix n n 𝒜} (hW : ∀ a b, W a b ∈ A)
     (hW' : ∀ a b, W' a b ∈ A) (a b : n) : (W * W') a b ∈ A := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   exact sum_mem fun c _ ↦ mul_mem (hW a c) (hW' c b)
 
 variable {S τ}
@@ -496,7 +496,7 @@ theorem sum_mul_ite_anticomm_eq {A : Subalgebra 𝕜 𝒜} (hA : S.IsCoefficient
     simp only [true_and, ite_true]
     rw [S.dressedHop_eq_sum τ fun a b ↦ hA.commute_jwCreation _ (mul_apply_mem hW hW' a b) x a]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
-    simp only [mul_apply, Finset.sum_mul]
+    simp only [Matrix.mul_apply, Finset.sum_mul]
     conv_rhs => rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ ↦ ?_
     rw [Finset.sum_comm]
@@ -782,7 +782,7 @@ theorem norm_star_dotProduct_mulVec_sub_star_le {A : StarSubalgebra ℂ 𝒜}
         (fun a a' ↦ hAψ _ (hW a' b) a) (fun a a' ↦ (hAψ _ (hW a b) a').star_star)]
       simp only [hψψs, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       have := congrFun (congrFun hWu b) b
-      simpa only [mul_apply, conjTranspose_apply, one_apply_eq] using this
+      simpa only [Matrix.mul_apply, conjTranspose_apply, one_apply_eq] using this
     · simpa only [ite_true] using hχχs b b
     · rw [hφ]
       dsimp only

@@ -60,7 +60,7 @@ theorem mem_sector_one_iff (ψ : M) :
 theorem mapsTo_sector_of_commute {H : Module.End 𝕜 M}
     (hH : ∀ γ, Commute (T γ : Module.End 𝕜 M) H) (ρ : Γ →* 𝕜ˣ) {ψ : M}
     (hψ : ψ ∈ sector T ρ) : H ψ ∈ sector T ρ := fun γ ↦ by
-  rw [← Module.End.mul_apply, (hH γ).eq, Module.End.mul_apply, hψ γ, map_smul]
+  rw [← mul_apply_eq_comp, (hH γ).eq, mul_apply_eq_comp, hψ γ, map_smul]
 
 /-- **Distinct sectors intersect trivially.** -/
 theorem sector_inf_sector_eq_bot [IsDomain 𝕜] [Module.IsTorsionFree 𝕜 M] {ρ ρ' : Γ →* 𝕜ˣ}

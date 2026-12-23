@@ -133,7 +133,7 @@ theorem inv {A : ι → GL (Fin D) ℂ}
   have hu' : (↑(A i)⁻¹ : Matrix (Fin D) (Fin D) ℂ) *ᵥ (u : Fin D → ℂ) = v :=
     congrArg Subtype.val hu
   rw [← hu', mulVec_mulVec, Units.mul_inv, one_mulVec]
-  exact u.2
+  exact u.property
 
 /-- **The contragredient of an irreducible family is irreducible:** the family
 `i ↦ (A(i)⁻¹)ᵀ`. -/
@@ -156,12 +156,12 @@ theorem eq_zero_or_exists_inverse {A : ι → Matrix (Fin D) (Fin D) ℂ}
   right
   have hker : IsInvariantSubmodule A (LinearMap.ker (toLin' T)) := by
     intro i v hv
-    rw [LinearMap.mem_ker, toLin'_apply] at hv ⊢
+    rw [LinearMap.mem_ker, toLin'_apply', mulVecLin_apply] at hv ⊢
     rw [mulVec_mulVec, ← hT i, ← mulVec_mulVec, hv, mulVec_zero]
   have hran : IsInvariantSubmodule C (LinearMap.range (toLin' T)) := by
     rintro i _ ⟨v, rfl⟩
     refine ⟨A i *ᵥ v, ?_⟩
-    simp only [toLin'_apply, mulVec_mulVec, hT i]
+    simp only [toLin'_apply', mulVecLin_apply, mulVec_mulVec, hT i]
   have hinj : LinearMap.ker (toLin' T) = ⊥ := (hA _ hker).resolve_right fun h ↦
     hT0 (toLin'.map_eq_zero_iff.1 (LinearMap.ker_eq_top.1 h))
   have hsurj : LinearMap.range (toLin' T) = ⊤ := (hC _ hran).resolve_left fun h ↦
@@ -169,11 +169,11 @@ theorem eq_zero_or_exists_inverse {A : ι → Matrix (Fin D) (Fin D) ℂ}
   let e := LinearEquiv.ofBijective (toLin' T)
     ⟨LinearMap.ker_eq_bot.1 hinj, LinearMap.range_eq_top.1 hsurj⟩
   refine ⟨LinearMap.toMatrix' (e.symm : (Fin D' → ℂ) →ₗ[ℂ] (Fin D → ℂ)), ?_, ?_⟩
-  · apply toLin'.injective
-    rw [toLin'_mul, toLin'_toMatrix', toLin'_one]
+  · apply mulVecLin_injective
+    rw [mulVecLin_mul, LinearMap.mulVecLin_toMatrix', mulVecLin_one]
     exact LinearMap.ext fun v ↦ e.apply_symm_apply v
-  · apply toLin'.injective
-    rw [toLin'_mul, toLin'_toMatrix', toLin'_one]
+  · apply mulVecLin_injective
+    rw [mulVecLin_mul, LinearMap.mulVecLin_toMatrix', mulVecLin_one]
     exact LinearMap.ext fun v ↦ e.symm_apply_apply v
 
 /-- **Schur's lemma, second assertion.** A matrix commuting with every member of an irreducible
@@ -196,7 +196,7 @@ theorem exists_eq_smul_one {A : ι → Matrix (Fin D) (Fin D) ℂ} (hA : IsIrred
   · exfalso
     have h1 : (T - c • 1) *ᵥ v = 0 := by
       have := hv.apply_eq_smul
-      rw [toLin'_apply] at this
+      rw [toLin'_apply', mulVecLin_apply] at this
       rw [sub_mulVec, this, smul_mulVec, one_mulVec, sub_self]
     refine hv.2 ?_
     calc v = (S * (T - c • 1)) *ᵥ v := by rw [hST, one_mulVec]
@@ -220,7 +220,7 @@ variable {μ ν E : Type*} [Fintype μ] [Fintype ν] [AddCommMonoid E] [Module �
 theorem sum_one_kronecker_smul [DecidableEq μ] (M : Matrix ν ν ℂ) (B : μ × ν → E) (i : μ × ν) :
     ∑ j, ((1 : Matrix μ μ ℂ) ⊗ₖ M) i j • B j = ∑ n, M i.2 n • B (i.1, n) := by
   rw [Fintype.sum_prod_type]
-  simp [kroneckerMap_apply, one_apply, ite_smul]
+  simp [kroneckerMap_apply, Matrix.one_apply, ite_smul]
 
 /-- **`𝓛 = D^l ⊗ 1` on the physical index.** Acting with `M ⊗ 1` on the components
 `B^{(m,n)}` acts with `M` on `m`. Source: arXiv:1708.00362v2, `rem:BdoubleIndex`
@@ -228,7 +228,7 @@ theorem sum_one_kronecker_smul [DecidableEq μ] (M : Matrix ν ν ℂ) (B : μ �
 theorem sum_kronecker_one_smul [DecidableEq ν] (M : Matrix μ μ ℂ) (B : μ × ν → E) (i : μ × ν) :
     ∑ j, (M ⊗ₖ (1 : Matrix ν ν ℂ)) i j • B j = ∑ m, M i.1 m • B (m, i.2) := by
   rw [Fintype.sum_prod_type]
-  simp [kroneckerMap_apply, one_apply, ite_smul]
+  simp [kroneckerMap_apply, Matrix.one_apply, ite_smul]
 
 end Kronecker
 
@@ -247,8 +247,8 @@ theorem row_intertwines {X : G → Matrix (Fin D₂) (Fin D₂) ℂ}
     Dr g * Matrix.of (fun n β ↦ B (m, n) α β) = Matrix.of (fun n β ↦ B (m, n) α β) * X g := by
   ext n β
   have h := congrFun (congrFun (hR g m n) α) β
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mul_apply] at h
-  simpa [mul_apply] using h
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
+  simpa [Matrix.mul_apply] using h
 
 /-- **The columns of an elementary block are intertwiners.** If
 `Σ_{m'} D^l(g)_{mm'} B^{(m',n)} = W(g) B^{(m,n)}`, then for every `n` and every column `β` the
@@ -262,8 +262,8 @@ theorem column_intertwines {W : G → Matrix (Fin D₁) (Fin D₁) ℂ}
       Matrix.of (fun m α ↦ B (m, n) α β) * (W g)ᵀ := by
   ext m α
   have h := congrFun (congrFun (hL g m n) α) β
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mul_apply] at h
-  simp only [mul_apply, of_apply, transpose_apply, h]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
+  simp only [Matrix.mul_apply, of_apply, transpose_apply, h]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
 /-- **Proposition `prop:ElemBBlock`, the vanishing alternative, in components.** Let
@@ -352,9 +352,9 @@ theorem exists_eq_smul_single_of_elementaryBlock' (hDl : IsIrreducibleAction Dl)
   choose d hd using fun n β ↦ hDl.exists_eq_smul_one fun g ↦ by
     rw [column_intertwines hL n β g, hYl]
   have hc' : ∀ m α n β, B (m, n) α β = if n = β then c m α else 0 := fun m α n β ↦ by
-    simpa [one_apply] using congrFun (congrFun (hc m α) n) β
+    simpa [Matrix.one_apply] using congrFun (congrFun (hc m α) n) β
   have hd' : ∀ n β m α, B (m, n) α β = if m = α then d n β else 0 := fun n β m α ↦ by
-    simpa [one_apply] using congrFun (congrFun (hd n β) m) α
+    simpa [Matrix.one_apply] using congrFun (congrFun (hd n β) m) α
   rcases isEmpty_or_nonempty (Fin l × Fin r) with h | ⟨⟨m₀, n₀⟩⟩
   · exact ⟨0, fun m n ↦ (h.false (m, n)).elim⟩
   have hdiag : ∀ m, c m m = c m₀ m₀ := fun m ↦ by
@@ -429,7 +429,7 @@ theorem trace_mul_mem_span [Fintype β₁] [Fintype β₂] (W : Matrix β₂ β�
       Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) := by
   have h : (fun i ↦ (B i * W).trace) = ∑ p : β₁ × β₂, W p.2 p.1 • fun i ↦ B i p.1 p.2 := by
     funext i
-    simp only [trace, diag, mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [trace, diag, Matrix.mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     rw [Fintype.sum_prod_type]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   rw [h]
@@ -443,7 +443,7 @@ theorem mulVec_bondVector_of_right [Fintype α] [Fintype β₂] {R : Matrix α �
     R *ᵥ (fun i ↦ B i a b) = ∑ c, X c b • fun i ↦ B i a c := by
   funext i
   have h := congrFun (congrFun (hR i) a) b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mul_apply] at h
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
   simp only [mulVec, dotProduct, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
@@ -455,7 +455,7 @@ theorem mulVec_bondVector_of_left [Fintype α] [Fintype β₁] {L : Matrix α α
     L *ᵥ (fun i ↦ B i a b) = ∑ c, W a c • fun i ↦ B i c b := by
   funext i
   have h := congrFun (congrFun (hL i) a) b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, mul_apply] at h
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
   simp only [mulVec, dotProduct, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- **`𝓡` and `𝓛` preserve the physical subspace** `ℋ = span {φ_{ab}}`. Source:

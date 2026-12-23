@@ -139,7 +139,7 @@ theorem sum_diagonal_mul_diagonal (F F' : (E → G) × M → Matrix n n ℂ) (a 
   ext q q'
   by_cases h : q = q'
   · subst h
-    simp [Matrix.sum_apply, mul_apply]
+    simp [Matrix.sum_apply, Matrix.mul_apply]
   · simp [Matrix.sum_apply, h]
 
 include hQ hdiag in
@@ -152,14 +152,14 @@ theorem wilsonLine_eq_diagonal :
     by_cases h : a = b
     · subst h
       simp [Lattice.Path.holonomy, diagonal_one]
-    · simp [one_apply, h, Lattice.Path.holonomy]
+    · simp [h, Lattice.Path.holonomy]
   | _, _, .forward e p, a, b => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     simp only [U_apply_eq_diagonal hQ hdiag, wilsonLine_eq_diagonal p]
     rw [sum_diagonal_mul_diagonal (fun q ↦ D (q.1 e)) (fun q ↦ D (p.holonomy q.1))]
     simp [Lattice.Path.holonomy]
   | _, _, .backward e p, a, b => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     simp only [Urev_apply_eq_diagonal hQ hdiag, wilsonLine_eq_diagonal p]
     rw [sum_diagonal_mul_diagonal (fun q ↦ D (q.1 e)⁻¹) (fun q ↦ D (p.holonomy q.1))]
     simp [Lattice.Path.holonomy]
@@ -253,7 +253,7 @@ orientations. Source: arXiv:1607.08121, lines 437–446. -/
 theorem partHamiltonian_magneticEven :
     K.partHamiltonian sgn (torusPart hL) magneticEven =
       ∑ j : EvenPlaquette hL, ∑ b : Bool,
-        K.plaquetteCoupling (j.1, b) • S.wilsonLoop (K.plaquette (j.1, b)).2 := by
+        K.plaquetteCoupling (j.val, b) • S.wilsonLoop (K.plaquette (j.val, b)).2 := by
   rw [partHamiltonian_torusPart_magnetic hL sgn K (Or.inl rfl), Finset.sum_filter,
     Fintype.sum_prod_type]
   calc _ = ∑ v, if plaquetteParity hL v = 0 then
@@ -268,8 +268,8 @@ one plaquette to the right, in both orientations. Source: arXiv:1607.08121, line
 and 611. -/
 theorem partHamiltonian_magneticOdd :
     K.partHamiltonian sgn (torusPart hL) magneticOdd =
-      ∑ j : EvenPlaquette hL, ∑ b : Bool, K.plaquetteCoupling (j.1 + (1, 0), b) •
-        S.wilsonLoop (K.plaquette (j.1 + (1, 0), b)).2 := by
+      ∑ j : EvenPlaquette hL, ∑ b : Bool, K.plaquetteCoupling (j.val + (1, 0), b) •
+        S.wilsonLoop (K.plaquette (j.val + (1, 0), b)).2 := by
   rw [partHamiltonian_torusPart_magnetic hL sgn K (Or.inr rfl), Finset.sum_filter,
     Fintype.sum_prod_type]
   calc _ = ∑ v, if ¬plaquetteParity hL v = 0 then
@@ -305,29 +305,29 @@ is the control Hamiltonian of each even plaquette at its holonomy. -/
 theorem partHamiltonian_magneticEven_eq_diagonal :
     K.partHamiltonian sgn (torusPart hL) magneticEven =
       diagonal fun q ↦ ∑ j : EvenPlaquette hL,
-        plaquetteControl D K j.1 ((K.plaquette (j.1, false)).2.holonomy q.1) := by
+        plaquetteControl D K j.val ((K.plaquette (j.val, false)).2.holonomy q.1) := by
   rw [partHamiltonian_magneticEven]
   simp only [Fintype.sum_bool, wilsonLoop_eq_diagonal hQ hdiag, ← diagonal_smul, diagonal_add]
   rw [← diagonal_finsetSum]
   congr 1
   funext q
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev j.1 q.1]
+  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev j.val q.1]
   ring
 
 include hQ hdiag hrev in
 /-- In the group-element basis the odd magnetic part is diagonal. -/
 theorem partHamiltonian_magneticOdd_eq_diagonal :
     K.partHamiltonian sgn (torusPart hL) magneticOdd =
-      diagonal fun q ↦ ∑ j : EvenPlaquette hL, plaquetteControl D K (j.1 + (1, 0))
-        ((K.plaquette (j.1 + (1, 0), false)).2.holonomy q.1) := by
+      diagonal fun q ↦ ∑ j : EvenPlaquette hL, plaquetteControl D K (j.val + (1, 0))
+        ((K.plaquette (j.val + (1, 0), false)).2.holonomy q.1) := by
   rw [partHamiltonian_magneticOdd]
   simp only [Fintype.sum_bool, wilsonLoop_eq_diagonal hQ hdiag, ← diagonal_smul, diagonal_add]
   rw [← diagonal_finsetSum]
   congr 1
   funext q
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev (j.1 + (1, 0)) q.1]
+  simp only [Pi.smul_apply, smul_eq_mul, plaquetteControl, hrev (j.val + (1, 0)) q.1]
   ring
 
 /-! ### The digital circuits and the time step -/
@@ -339,8 +339,8 @@ Source: arXiv:1607.08121, lines 536–608. -/
 def magneticEvenStep (s : ℂ) :
     Matrix (TorusConfig L G M × (EvenPlaquette hL → G))
       (TorusConfig L G M × (EvenPlaquette hL → G)) ℂ :=
-  plaquetteStep (fun j q ↦ (K.plaquette (j.1, false)).2.holonomy q.1)
-    (fun j ↦ plaquetteControl D K j.1) s
+  plaquetteStep (fun j q ↦ (K.plaquette (j.val, false)).2.holonomy q.1)
+    (fun j ↦ plaquetteControl D K j.val) s
 
 variable (D) in
 /-- **The magnetic step of the odd plaquettes**, `W_{Bo}`: the controls moved one plaquette to
@@ -348,8 +348,8 @@ the right. Source: arXiv:1607.08121, lines 554–611. -/
 def magneticOddStep (s : ℂ) :
     Matrix (TorusConfig L G M × (EvenPlaquette hL → G))
       (TorusConfig L G M × (EvenPlaquette hL → G)) ℂ :=
-  plaquetteStep (fun j q ↦ (K.plaquette (j.1 + (1, 0), false)).2.holonomy q.1)
-    (fun j ↦ plaquetteControl D K (j.1 + (1, 0))) s
+  plaquetteStep (fun j q ↦ (K.plaquette (j.val + (1, 0), false)).2.holonomy q.1)
+    (fun j ↦ plaquetteControl D K (j.val + (1, 0))) s
 
 /-- **The gauge–matter step of a link set** `k`: `𝒰^k_W e^{s Σ_{e ∈ k} H_t(e)} 𝒰^{k†}_W`, the
 free tunnelling conjugated by the gauge–matter interactions of the links of `k`.

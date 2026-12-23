@@ -88,12 +88,12 @@ plaquette `Tr U(x, μ) U(x + μ̂, ν) U†(x + ν̂, μ) U†(x, ν)` of arXiv:
 and `(x, ν, μ)` the same square traversed backwards. -/
 def hypercubicOpenOrientedPlaquette (p : HypercubicOpenPlaquetteIndex L d) :
     Σ x : Fin d → Fin L, (hypercubicOpen L d).Path x x :=
-  ⟨p.1.1, hypercubicOpenPlaquette p⟩
+  ⟨p.val.1, hypercubicOpenPlaquette p⟩
 
 /-- The coupling of an oriented plaquette: `λ_B` for `μ < ν` and `λ̄_B` for `μ > ν`, so that the
 two orientations give `λ_B Tr U_□ + h.c.` of arXiv:1804.02082, `H_B` (line 155). -/
 def hypercubicOpenCoupling (lamB : ℂ) (p : HypercubicOpenPlaquetteIndex L d) : ℂ :=
-  if p.1.2.1.1 < p.1.2.1.2 then lamB else star lamB
+  if p.val.2.val.1 < p.val.2.val.2 then lamB else star lamB
 
 /-- The couplings of the two orientations are conjugate. -/
 theorem hypercubicOpenCoupling_swap (lamB : ℂ) (p : HypercubicOpenPlaquetteIndex L d) :

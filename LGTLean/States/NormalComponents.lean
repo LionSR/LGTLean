@@ -31,7 +31,7 @@ Proposition `prop:RedToNormal` (line 1161), the existence of pairs `A_χ`, `B_χ
 and `B_χA_χ` both normal, is `LGT.MPS.exists_normal_pairs` in
 `LGTLean.States.ReductionToNormalBlocking`; it uses the lemma in the source's proof (lines
 2262–2268), that `E_{AB}` and `E_{BA}` have the same spectral radius
-(`Matrix.spectralRadius_rectangularKrausMap_mul_comm`). For one tensor, TNLean's
+(`Kraus.spectralRadius_mapLM_mul_comm`). For one tensor, TNLean's
 `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` gives the
 decomposition of the blocked tensor `AB` into normal components `C_χ`, without the factorization
 `C_χ = A_χB_χ` and without normality of `B_χA_χ`.
@@ -50,8 +50,8 @@ vanish when the eigenvalue is `0`, and `E_{AB}` and `E_{BA}` act on spaces of di
 dimension `D₁²` and `D₂²`, so the eigenvalue `0` may occur for one only. The spectral radii agree,
 which is what the source uses. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
-The section on `f ∘ g` and `g ∘ f` and `Matrix.spectralRadius_rectangularKrausMap_mul_comm`
-mention no gauge theory; they belong in QICLean next to `Matrix.rectangularKrausMap_comp`, and
+The section on `f ∘ g` and `g ∘ f` and `Kraus.spectralRadius_mapLM_mul_comm`
+mention no gauge theory; they belong in QICLean next to `Kraus.mapLM_comp`, and
 `LGT.MPS.basis_sum_smul_evalWord_eq_of_local_invariant` belongs in TNLean next to
 `MPSTensor.IsLeftCanonicalBNTPresentation`; they move with the next pins.
 
@@ -62,7 +62,7 @@ lines 2281–2313), Lemma `lem:BAAAA_CFequ` (line 1367, proof at lines 1400–14
 ## Main results
 
 * `LinearMap.hasEigenvalue_comp_comm`, `LinearMap.spectralRadius_comp_comm`,
-  `Matrix.spectralRadius_rectangularKrausMap_mul_comm` — the lemma in the proof of
+  `Kraus.spectralRadius_mapLM_mul_comm` — the lemma in the proof of
   `prop:RedToNormal`.
 * `LGT.MPS.basis_sum_smul_evalWord_eq_of_local_invariant` — Proposition
   `prop:EveryNormCompInv` at the virtual level.
@@ -126,11 +126,11 @@ end LinearMap
 /-- **The transfer maps of `AB` and `BA` have the same spectral radius.** With
 `E_{AB}(X) = Σ_{i,j} A^iB^j X (A^iB^j)†`, `E_{AB} = E_A ∘ E_B` and `E_{BA} = E_B ∘ E_A`. Source:
 arXiv:1708.00362v2, the lemma in the proof of `prop:RedToNormal` (lines 2262–2268). -/
-theorem Matrix.spectralRadius_rectangularKrausMap_mul_comm {α κ β₁ β₂ : Type*} [Fintype α]
+theorem Kraus.spectralRadius_mapLM_mul_comm {α κ β₁ β₂ : Type*} [Fintype α]
     [Fintype κ] [Fintype β₁] [Fintype β₂] (A : α → Matrix β₁ β₂ ℂ) (B : κ → Matrix β₂ β₁ ℂ) :
-    spectralRadius ℂ (rectangularKrausMap fun q : α × κ ↦ A q.1 * B q.2) =
-      spectralRadius ℂ (rectangularKrausMap fun q : κ × α ↦ B q.1 * A q.2) := by
-  rw [← rectangularKrausMap_comp, ← rectangularKrausMap_comp]
+    spectralRadius ℂ (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2) =
+      spectralRadius ℂ (Kraus.mapLM fun q : κ × α ↦ B q.1 * A q.2) := by
+  rw [← Kraus.mapLM_comp, ← Kraus.mapLM_comp]
   exact LinearMap.spectralRadius_comp_comm _ _
 
 namespace LGT

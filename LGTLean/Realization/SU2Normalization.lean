@@ -507,7 +507,7 @@ theorem sum_eps_U_mul_U (m' m'' : Fin 2) :
   refine RepBasis.ext_single fun J X L ↦ ?_
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, DFinsupp.finsetSum_apply,
     DFinsupp.smul_apply, RepBasis.Coupling.U, RepBasis.blockOp_mul_blockOp_single_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [sum_sum_smul_sum_ite]
   have hre : ∀ K, ∑ a, ∑ b, eps a b • ((normCoupling D hD).φ a K L *
       ((normCoupling D hD).φ b J K * X * (normCoupling D hD).ψ m'' J K) *
@@ -543,7 +543,7 @@ theorem sum_eps_U_mul_U' (m' m'' : Fin 2) :
   refine RepBasis.ext_single fun J X L ↦ ?_
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, DFinsupp.finsetSum_apply,
     DFinsupp.smul_apply, RepBasis.Coupling.U, RepBasis.blockOp_mul_blockOp_single_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [sum_sum_smul_sum_ite]
   have hre : ∀ K, ∑ a, ∑ b, eps a b • ((normCoupling D hD).φ m' K L *
       ((normCoupling D hD).φ m'' J K * X * (normCoupling D hD).ψ b J K) *

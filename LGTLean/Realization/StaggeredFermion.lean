@@ -108,7 +108,8 @@ theorem secondQ_basis_univ (M : Matrix n n ℂ) :
     secondQ M (basis n Finset.univ) = M.det • basis n Finset.univ := by
   conv_lhs => rw [basis_univ_eq_ιMulti]
   rw [secondQ_apply, ExteriorAlgebra.map_apply_ιMulti, ιMulti_eq_det_smul,
-    Module.Basis.det_comp, Module.Basis.det_self, mul_one, LinearMap.det_toLin']
+    Module.Basis.det_comp, Module.Basis.det_self, mul_one, Matrix.toLin'_apply',
+    Matrix.det_mulVecLin]
 
 /-! ### The staggered site -/
 
@@ -151,8 +152,8 @@ arXiv:1409.3085v2, lines 284–292. -/
 theorem staggeredMatter_charge_cdag_one (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (cdag a 1) =
       (D g⁻¹).det ^ N • ∑ b, D g b a • cdag b 1 := by
-  rw [staggeredMatter_charge, LinearMap.smul_apply, ← Module.End.mul_apply, secondQ_mul_cdag,
-    Module.End.mul_apply, secondQ_apply, map_one, LinearMap.sum_apply]
+  rw [staggeredMatter_charge, LinearMap.smul_apply, ← mul_apply_eq_comp, secondQ_mul_cdag,
+    mul_apply_eq_comp, secondQ_apply, map_one, LinearMap.sum_apply]
   simp only [LinearMap.smul_apply]
 
 /-- **A single hole** `|a'⟩ = ψ_a |n⟩` goes to `Σ_b D_{ab}(g⁻¹) det(D(g)) det(D(g⁻¹))^N |b'⟩`.
@@ -160,9 +161,9 @@ Source: arXiv:1409.3085v2, lines 293–298 (the first line of the display). -/
 theorem staggeredMatter_charge_c_basis_univ (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (c a (basis n Finset.univ)) =
       ((D g).det * (D g⁻¹).det ^ N) • ∑ b, D g⁻¹ a b • c b (basis n Finset.univ) := by
-  rw [staggeredMatter_charge, LinearMap.smul_apply, ← Module.End.mul_apply,
+  rw [staggeredMatter_charge, LinearMap.smul_apply, ← mul_apply_eq_comp,
     secondQ_mul_c (N := D g⁻¹) (by rw [← map_mul, inv_mul_cancel, map_one]),
-    Module.End.mul_apply, secondQ_basis_univ, map_smul, smul_smul, LinearMap.sum_apply,
+    mul_apply_eq_comp, secondQ_basis_univ, map_smul, smul_smul, LinearMap.sum_apply,
     mul_comm ((D g⁻¹).det ^ N)]
   simp only [LinearMap.smul_apply]
 

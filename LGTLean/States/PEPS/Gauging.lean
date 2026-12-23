@@ -129,8 +129,8 @@ theorem network_copyProd (a : (v : V) → X → LocalConfig Λ.src Λ.dst D v �
       funext p
       exact h _ ⟨p, rfl⟩
     · rintro rfl v p
-      change r (endpointVertex Λ.src Λ.dst p.1) = r v
-      rw [p.2]
+      change r (endpointVertex Λ.src Λ.dst p.val) = r v
+      rw [p.property]
   simp_rw [key, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   refine Finset.sum_congr rfl fun β _ ↦ ?_
   simp only [bondWeight, Matrix.kroneckerMap_apply, Finset.prod_mul_distrib]
@@ -306,7 +306,7 @@ theorem gaugeAction_rightRegular (g : G) (v : V)
     simp
   rw [h]
   refine Finset.prod_congr rfl fun p _ ↦ ?_
-  by_cases hp : p.1.2 = true
+  by_cases hp : p.val.2 = true
   · simp only [hp, ite_true, rightRegular_apply]
   · simp only [hp, Bool.false_eq_true, ite_false, rightRegular_apply, inv_inv]
     congr 1

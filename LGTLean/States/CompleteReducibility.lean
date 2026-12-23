@@ -182,9 +182,9 @@ private theorem span_range_sum_smul {κ κ' V : Type*} [Fintype κ] [Fintype κ'
       rw [Finset.sum_comm]
       simp_rw [← Finset.sum_smul]
       have h : ∀ ν, ∑ M, P M μ * Q ν M = (1 : Matrix κ κ ℂ) ν μ := fun ν ↦ by
-        rw [← hQP, mul_apply]
+        rw [← hQP, Matrix.mul_apply]
         exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-      simp [h, one_apply]
+      simp [h, Matrix.one_apply]
     rw [this]
     exact Submodule.sum_mem _ fun M _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨M, rfl⟩)
 
@@ -195,7 +195,7 @@ private theorem mulVec_sum_smul {κ κ' : Type*} [Fintype κ] [Fintype κ'] {R :
     R *ᵥ ∑ μ, Q μ M • v μ = ∑ N, Θ N M • ∑ μ, Q μ N • v μ := by
   have h : ∀ ν, ∑ μ, Q μ M * D ν μ = ∑ N, Θ N M * Q ν N := fun ν ↦ by
     have := congrFun (congrFun hDQ ν) M
-    simp only [mul_apply] at this
+    simp only [Matrix.mul_apply] at this
     simp only [mul_comm (Q _ M), mul_comm (Θ _ M), this]
   calc R *ᵥ ∑ μ, Q μ M • v μ = ∑ ν, (∑ μ, Q μ M * D ν μ) • v ν := by
         simp only [mulVec_sum, mulVec_smul, hv, Finset.smul_sum, smul_smul, Finset.sum_smul]
@@ -252,7 +252,7 @@ private theorem isAdapted_of_forall_le (Θ : G → Matrix (Fin d) (Fin d) ℂ)
           have : bW.equivFun.symm (D g *ᵥ s) = W.toRepresentation g (bW.equivFun.symm s) :=
             bW.equivFun.injective (by rw [hDmul, LinearEquiv.apply_symm_apply,
               LinearEquiv.apply_symm_apply])
-          simp only [LinearEquiv.coe_coe, Submodule.subtype_apply, this]
+          simp only [LinearEquiv.coe_toLinearMap, Submodule.subtype_apply, this]
           rfl }
     have hmem : ∀ x, x ∈ S' ↔ ∃ s ∈ S, (bW.equivFun.symm s : ι → ℂ) = x := fun x ↦ by
       change x ∈ (S.map _).map _ ↔ _
@@ -263,7 +263,7 @@ private theorem isAdapted_of_forall_le (Θ : G → Matrix (Fin d) (Fin d) ℂ)
         exact ⟨_, ⟨s, hs, rfl⟩, rfl⟩
     have hle : S' ≤ W := fun x hx ↦ by
       obtain ⟨s, -, rfl⟩ := (hmem x).1 hx
-      exact (bW.equivFun.symm s).2
+      exact (bW.equivFun.symm s).property
     rcases hW S' hle with h | h
     · refine Or.inl ((Submodule.eq_bot_iff S).2 fun s hs ↦ ?_)
       have hx : (bW.equivFun.symm s : ι → ℂ) ∈ S' := (hmem _).2 ⟨s, hs, rfl⟩
@@ -274,7 +274,7 @@ private theorem isAdapted_of_forall_le (Θ : G → Matrix (Fin d) (Fin d) ℂ)
     · refine Or.inr (eq_top_iff.2 fun s _ ↦ ?_)
       have hx : (bW.equivFun.symm s : ι → ℂ) ∈ S' := by
         rw [h]
-        exact (bW.equivFun.symm s).2
+        exact (bW.equivFun.symm s).property
       obtain ⟨t, ht, hts⟩ := (hmem _).1 hx
       rwa [← bW.equivFun.symm.injective (Subtype.ext hts)]
   by_cases hP : ∃ (P : Matrix (Fin d) (Fin m) ℂ) (Q : Matrix (Fin m) (Fin d) ℂ),
@@ -397,11 +397,11 @@ theorem exists_mul_eq_fromBlocks_mul_of_hasInvariantComplements
       fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D (e₁.symm J) g) := by
     ext x (⟨M, J⟩ | ⟨J, μ⟩)
     · have := congrFun (hb₀ g M (e₀.symm J)) x
-      simp [bB, e, mul_apply, Basis.toMatrix_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
-        blockDiagonal_apply, mulVec, dotProduct, Finset.sum_apply] at this ⊢
+      simp [bB, e, Matrix.mul_apply, Basis.toMatrix_apply, Fintype.sum_sum_type,
+        Fintype.sum_prod_type, blockDiagonal_apply, mulVec, dotProduct, Finset.sum_apply] at this ⊢
       simp only [this, mul_comm]
     · have := congrFun (hb₁ g (e₁.symm J) μ) x
-      simp [bB, e, mul_apply, Basis.toMatrix_apply, Fintype.sum_sum_type, Fintype.sum_sigma,
+      simp [bB, e, Matrix.mul_apply, Basis.toMatrix_apply, Fintype.sum_sum_type, Fintype.sum_sigma,
         blockDiagonal'_apply, mulVec, dotProduct, Finset.sum_apply] at this ⊢
       simp only [this, mul_comm]
   calc bB.toMatrix (Pi.basisFun ℂ ι) * ρ g = bB.toMatrix (Pi.basisFun ℂ ι) * ρ g *
@@ -490,7 +490,7 @@ theorem eq_of_forall_sum_mul_eq [NeZero d] {U : Matrix ((Fin d × 𝔍₀) ⊕ �
       ∑ x, (∑ J, c J * U (.inl (0, J)) x) * V x (.inl (0, J₀)) = c J₀ := fun c ↦ by
     simp_rw [Finset.sum_mul, mul_assoc]
     rw [Finset.sum_comm]
-    simp_rw [← Finset.mul_sum, ← mul_apply, hUV, one_apply]
+    simp_rw [← Finset.mul_sum, ← Matrix.mul_apply, hUV, Matrix.one_apply]
     simp
   rw [← key c, ← key c']
   simp only [h]

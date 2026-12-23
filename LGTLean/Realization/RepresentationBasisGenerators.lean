@@ -135,7 +135,7 @@ theorem electric_mul_blockOp_mul_blockProj (f : ι → ℂ) (nbr : ι → Finset
     electric f * blockOp nbr a b * blockProj d J₀ =
       f K₀ • (blockOp nbr a b * blockProj d J₀) := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, DFinsupp.smul_apply, electric_apply,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, DFinsupp.smul_apply, electric_apply,
     blockProj_single]
   by_cases hJ : J = J₀
   · subst hJ
@@ -198,7 +198,7 @@ omit [DecidableEq ι] in
 theorem leftGen_mul_sub (t s : ∀ J, Matrix (d J) (d J) ℂ) :
     leftGen t * leftGen s - leftGen s * leftGen t = leftGen fun J ↦ t J * s J - s J * t J := by
   refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, leftGen_apply,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, leftGen_apply,
     Matrix.transpose_sub, Matrix.transpose_mul]
   simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.sub_mul, ← Matrix.mul_assoc]
   abel
@@ -209,7 +209,7 @@ omit [DecidableEq ι] in
 theorem rightGen_mul_sub (t s : ∀ J, Matrix (d J) (d J) ℂ) :
     rightGen t * rightGen s - rightGen s * rightGen t = rightGen fun J ↦ t J * s J - s J * t J := by
   refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, rightGen_apply,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, rightGen_apply,
     Matrix.transpose_sub, Matrix.transpose_mul, Matrix.mul_sub, Matrix.mul_assoc]
 
 omit [DecidableEq ι] in
@@ -245,7 +245,7 @@ theorem sum_leftGen_mul_self {κ : Type*} [Fintype κ] (t : κ → ∀ J, Matrix
   have h' : ∑ a, (t a J)ᵀ * (t a J)ᵀ = c J • 1 := by
     rw [← Matrix.transpose_one, ← Matrix.transpose_smul, ← h J, Matrix.transpose_sum]
     simp [Matrix.transpose_mul]
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, DFinsupp.finsetSum_apply, leftGen_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, DFinsupp.finsetSum_apply, leftGen_apply,
     electric_apply, Matrix.neg_mul, Matrix.mul_neg, neg_neg, ← Matrix.mul_assoc, ← Matrix.sum_mul,
     h', Matrix.smul_mul, Matrix.one_mul]
 
@@ -259,7 +259,7 @@ theorem sum_rightGen_mul_self {κ : Type*} [Fintype κ] (t : κ → ∀ J, Matri
   have h' : ∑ a, (t a J)ᵀ * (t a J)ᵀ = c J • 1 := by
     rw [← Matrix.transpose_one, ← Matrix.transpose_smul, ← h J, Matrix.transpose_sum]
     simp [Matrix.transpose_mul]
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, DFinsupp.finsetSum_apply, rightGen_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, DFinsupp.finsetSum_apply, rightGen_apply,
     electric_apply, Matrix.mul_assoc, ← Matrix.mul_sum, h', Matrix.mul_smul, Matrix.mul_one]
 
 /-! ### The generators and the link variable -/
@@ -270,7 +270,7 @@ theorem leftGen_mul_blockOp_sub (t : ∀ J, Matrix (d J) (d J) ℂ) (nbr : ι �
     (h : ∀ J K, (t K)ᵀ * a J K - a J K * (t J)ᵀ = a' J K) :
     leftGen t * blockOp nbr a b - blockOp nbr a b * leftGen t = -blockOp nbr a' b := by
   refine ext_single fun J X K ↦ ?_
-  simp only [LinearMap.sub_apply, LinearMap.neg_apply, Module.End.mul_apply, DFinsupp.sub_apply,
+  simp only [LinearMap.sub_apply, LinearMap.neg_apply, mul_apply_eq_comp, DFinsupp.sub_apply,
     DFinsupp.neg_apply, leftGen_single, leftGen_apply, blockOp_single_apply]
   split_ifs
   · rw [← h]
@@ -284,7 +284,7 @@ theorem rightGen_mul_blockOp_sub (t : ∀ J, Matrix (d J) (d J) ℂ) (nbr : ι �
     (h : ∀ J K, b J K * (t K)ᵀ - (t J)ᵀ * b J K = b' J K) :
     rightGen t * blockOp nbr a b - blockOp nbr a b * rightGen t = blockOp nbr a b' := by
   refine ext_single fun J X K ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, rightGen_single,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, rightGen_single,
     rightGen_apply, blockOp_single_apply]
   split_ifs
   · rw [← h]

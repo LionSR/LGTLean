@@ -49,7 +49,7 @@ def conjAlgEquiv (u : Aˣ) : A ≃ₐ[𝕜] A where
   right_inv a := by simp [mul_assoc]
   map_mul' a b := by simp [mul_assoc]
   map_add' a b := by simp [mul_add, add_mul]
-  commutes' r := by simp [← Algebra.commutes r (u : A), mul_assoc]
+  map_smul' r a := by simp
 
 variable {𝕜}
 

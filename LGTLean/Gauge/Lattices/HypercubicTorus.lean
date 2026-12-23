@@ -117,13 +117,13 @@ are the `4(d - 1)` plaquette terms through a link of arXiv:1804.02082, line 1150
 theorem card_filter_mem_links_hypercubicPlaquette [NeZero L] [Fact (1 < L)]
     (e : (Fin d → ZMod L) × Fin d) :
     (univ.filter fun p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} ↦
-      e ∈ (hypercubicPlaquette p.1 p.2.1.1 p.2.1.2).links).card = 4 * (d - 1) := by
+      e ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links).card = 4 * (d - 1) := by
   obtain ⟨y, κ⟩ := e
   have hs := single_one_ne_zero (L := L) (d := d)
   set f : {ν : Fin d // ν ≠ κ} × Bool × Bool →
       (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} := fun a ↦
-    (cond a.2.2 y (y - Pi.single a.1.1 1),
-      cond a.2.1 ⟨(κ, a.1.1), Ne.symm a.1.2⟩ ⟨(a.1.1, κ), a.1.2⟩) with hf
+    (cond a.2.2 y (y - Pi.single a.1.val 1),
+      cond a.2.1 ⟨(κ, a.1.val), Ne.symm a.1.property⟩ ⟨(a.1.val, κ), a.1.property⟩) with hf
   have hinj : Function.Injective f := by
     rintro ⟨⟨ν, hν⟩, a, b⟩ ⟨⟨ν', hν'⟩, a', b'⟩ h
     revert h
@@ -131,7 +131,7 @@ theorem card_filter_mem_links_hypercubicPlaquette [NeZero L] [Fact (1 < L)]
       simp only [hf, Bool.cond_true, Bool.cond_false, Prod.mk.injEq, Subtype.mk.injEq] <;>
       intro h <;> clear hf <;> simp_all [eq_comm (a := y)]
   have himage : (univ.filter fun p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} ↦
-      (y, κ) ∈ (hypercubicPlaquette p.1 p.2.1.1 p.2.1.2).links) = univ.image f := by
+      (y, κ) ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links) = univ.image f := by
     ext ⟨x, ⟨⟨μ, ν⟩, hμν⟩⟩
     simp only [mem_filter, mem_univ, true_and, links_hypercubicPlaquette, mem_insert,
       mem_singleton, Prod.mk.injEq, mem_image]

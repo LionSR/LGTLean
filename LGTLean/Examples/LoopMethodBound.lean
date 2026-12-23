@@ -112,7 +112,7 @@ theorem proj_mul_self (x : ZMod 4) : L.proj x * L.proj x = L.proj x := by
   simp
 
 theorem proj_proj_apply (x : ZMod 4) (u : E) : L.proj x (L.proj x u) = L.proj x u := by
-  rw [← Module.End.mul_apply, L.proj_mul_self]
+  rw [← mul_apply_eq_comp, L.proj_mul_self]
 
 theorem commute_proj (x y : ZMod 4) : Commute (L.proj x) (L.proj y) := by
   unfold Commute SemiconjBy
@@ -281,14 +281,14 @@ theorem isSymmetric_penalty (Δ : ℝ) : (L.penalty Δ).IsSymmetric :=
   (LinearMap.IsSymmetric.one.sub (L.isSymmetric_proj 0)).smul (by simp)
 
 theorem penalty_apply_of_mem (Δ : ℝ) {u : E} (hu : u ∈ L.lowSpace) : L.penalty Δ u = 0 := by
-  rw [penalty, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  rw [penalty, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     L.mem_lowSpace.mp hu, sub_self, smul_zero]
 
 /-- **The gap of the penalty**: `H₀ = Δ` on `Kᗮ`. -/
 theorem gap_penalty [L.lowSpace.HasOrthogonalProjection] (Δ : ℝ) :
     ∀ u ∈ L.lowSpaceᗮ, Δ * ‖u‖ ^ 2 ≤ RCLike.re ⟪u, L.penalty Δ u⟫_ℂ := by
   intro u hu
-  rw [penalty, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  rw [penalty, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     L.proj_apply_of_mem_orthogonal hu, sub_zero, inner_smul_right, inner_self_eq_norm_sq_to_K]
   apply le_of_eq
   simp only [RCLike.re_to_complex, Complex.re_ofReal_mul, mul_eq_mul_left_iff]
@@ -305,13 +305,13 @@ theorem isSymmetric_hopping (ε : ℝ) : (L.hopping ε).IsSymmetric := by
 
 theorem norm_hop_apply (u : E) : ‖L.hop u‖ = ‖u‖ := by
   have h : ⟪L.hop u, L.hop u⟫_ℂ = ⟪u, u⟫_ℂ := by
-    rw [L.inner_hop, ← Module.End.mul_apply, L.hopInv_mul_hop, Module.End.one_apply]
+    rw [L.inner_hop, ← mul_apply_eq_comp, L.hopInv_mul_hop, one_apply_eq_self]
   rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h
   have h' : ‖L.hop u‖ ^ 2 = ‖u‖ ^ 2 := by exact_mod_cast h
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp h'
 
 theorem norm_hopInv_apply (u : E) : ‖L.hopInv u‖ = ‖u‖ := by
-  rw [← L.norm_hop_apply, ← Module.End.mul_apply, L.hop_mul_hopInv, Module.End.one_apply]
+  rw [← L.norm_hop_apply, ← mul_apply_eq_comp, L.hop_mul_hopInv, one_apply_eq_self]
 
 /-- `‖V u‖ ≤ 2 |ε| ‖u‖`. -/
 theorem norm_hopping_apply_le (ε : ℝ) (u : E) : ‖L.hopping ε u‖ ≤ 2 * |ε| * ‖u‖ := by
@@ -331,7 +331,7 @@ theorem resolvent_spec [L.lowSpace.HasOrthogonalProjection] {Δ : ℝ} (hΔ : Δ
   · rw [hR]
     refine Submodule.smul_mem _ _ ((Submodule.mem_orthogonal _ _).mpr fun w hw ↦ ?_)
     rw [← L.mem_lowSpace.mp hw, L.isSymmetric_proj 0, hq, inner_zero_right]
-  · rw [hR, penalty, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply, map_smul,
+  · rw [hR, penalty, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self, map_smul,
       hq, smul_zero, sub_zero, smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hΔ),
       one_smul, L.starProjection_lowSpace]
 
@@ -401,8 +401,8 @@ theorem proj_mul_proj_eq_zero {X : Module.End ℂ E} (hX : AntiCommute L.parity 
 theorem firstOrder_eq_zero [L.lowSpace.HasOrthogonalProjection] (ε : ℝ) :
     ∀ u ∈ L.lowSpace, L.lowSpace.starProjection (L.hopping ε u) = 0 := by
   intro u hu
-  rw [L.starProjection_lowSpace, ← L.mem_lowSpace.mp hu, ← Module.End.mul_apply,
-    ← Module.End.mul_apply, L.proj_mul_proj_eq_zero (L.antiCommute_hopping ε),
+  rw [L.starProjection_lowSpace, ← L.mem_lowSpace.mp hu, ← mul_apply_eq_comp,
+    ← mul_apply_eq_comp, L.proj_mul_proj_eq_zero (L.antiCommute_hopping ε),
     LinearMap.zero_apply]
 
 /-- Third order: `P V R V R V P = 0`. -/
@@ -416,7 +416,7 @@ theorem thirdOrder_eq_zero [L.lowSpace.HasOrthogonalProjection] (Δ ε : ℝ) :
       L.hopping ε) :=
     AntiCommute.commute_mul ((hV.mul_commute hR).mul hV |>.mul_right hR) hV
   have h := congrArg (fun X : Module.End ℂ E ↦ X u) (L.proj_mul_proj_eq_zero hX)
-  simp only [Module.End.mul_apply, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
   rw [L.starProjection_lowSpace, h]
 
 /-! ### The effective Hamiltonian -/
@@ -473,7 +473,7 @@ arXiv:1503.02312, lines 2367–2379 (the plaquette interactions). -/
 noncomputable def plaquette : L.lowSpace →ₗ[ℂ] L.lowSpace :=
   (L.hop ^ 4 + L.hopInv ^ 4).restrict fun u hu ↦ by
     rw [mem_lowSpace] at hu ⊢
-    rw [← Module.End.mul_apply, ← plaquetteOp_mul_proj, Module.End.mul_apply, hu]
+    rw [← mul_apply_eq_comp, ← plaquetteOp_mul_proj, mul_apply_eq_comp, hu]
 
 /-- **On the low-energy space, `H_eff = c - (ε⁴ / Δ³) (U_□ + U_□†)`** with
 `c = -2 ε² / Δ + 2 ε⁴ / Δ³`. Source: arXiv:1503.02312, lines 2367–2379. -/
@@ -486,8 +486,8 @@ theorem fourthOrderOn_eq (Δ ε : ℝ) :
   have hP := L.mem_lowSpace.mp (L.plaquette φ).property
   change fourthOrder L.lowSpace (L.hopping ε) (L.resolvent Δ) φ = _
   rw [L.fourthOrder_eq]
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.mul_apply, hφ,
-    Submodule.coe_sub, Submodule.coe_smul, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, mul_apply_eq_comp, hφ,
+    Submodule.coe_sub, Submodule.coe_smul, one_apply_eq_self]
   congr 2
 
 /-! ### The bounds -/
@@ -548,7 +548,7 @@ theorem exists_hasEigenvalue_plaquette {Δ ε : ℝ} (hΔ : 0 < Δ) (hε : ε �
   refine ⟨(c - μ) / b, hasEigenvalue_of_hasEigenvector ⟨mem_eigenspace_iff.mpr ?_, hx.2⟩, ?_⟩
   · have h : ((b : ℝ) : ℂ) • L.plaquette x = ((c : ℝ) : ℂ) • x - (μ : ℂ) • x := by
       rw [← hxe]
-      simp only [c, b, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+      simp only [c, b, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
       push_cast
       abel
     have hb' : ((b : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hb

@@ -94,7 +94,7 @@ theorem gaugeSum_mem_physical (ψ : StateSpace V E) :
     gaugeSum Λ ψ ∈ (latticeSystem Λ).physical := by
   rw [GaugeSystem.mem_physical_iff]
   intro k
-  simp only [gaugeSum, LinearMap.sum_apply, map_sum, ← Module.End.mul_apply, ← Units.val_mul,
+  simp only [gaugeSum, LinearMap.sum_apply, map_sum, ← mul_apply_eq_comp, ← Units.val_mul,
     ← map_mul]
   exact Fintype.sum_equiv (Equiv.mulLeft k) _ _ fun _ ↦ rfl
 
@@ -318,8 +318,8 @@ theorem hamiltonian_gaugeSum (κ β : ℂ) (ψ : StateSpace (ZMod L × ZMod L) (
     {μ : ℂ} (h : (couplings (L := L) κ β).interaction.hamiltonian ψ = μ • ψ) :
     (couplings (L := L) κ β).interaction.hamiltonian (gaugeSum (squareTorus L) ψ) =
       μ • gaugeSum (squareTorus L) ψ := by
-  rw [← Module.End.mul_apply, ← (commute_gaugeSum (squareTorus L)
-    fun k ↦ (couplings (L := L) κ β).commute_gauge_hamiltonian k).eq, Module.End.mul_apply, h,
+  rw [← mul_apply_eq_comp, ← (commute_gaugeSum (squareTorus L)
+    fun k ↦ (couplings (L := L) κ β).commute_gauge_hamiltonian k).eq, mul_apply_eq_comp, h,
     map_smul]
 
 /-- **The toric-code ground state**: the gauge average `Ψ_TC = Σ_k k · |1⟩` of the configuration

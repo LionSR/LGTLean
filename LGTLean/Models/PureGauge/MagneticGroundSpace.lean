@@ -371,7 +371,7 @@ theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_of_re_trace (hβ : 0
   rw [quantumDoubleGroundSpace_eq ℂ plaq D]
   ext ψ
   simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     mem_eigenspace_magneticHamiltonian_iff, Complex.ofReal_inj,
     magneticEnergy_eq_iff_isFlat plaq β hβ hle hone, IsFlat]
   exact and_congr_right fun _ ↦ ⟨fun h p hp i ↦ h i p hp, fun h i p hp ↦ h p hp i⟩

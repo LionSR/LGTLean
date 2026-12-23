@@ -78,7 +78,7 @@ theorem anticommute_hop {x y : V} (hxy : odd x ≠ odd y) :
     AntiCommute (parity odd) (cr x * an y) := by
   unfold AntiCommute
   refine Finsupp.lhom_ext fun n z ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.neg_apply, parity, an_single, cr_single,
+  simp only [mul_apply_eq_comp, LinearMap.neg_apply, parity, an_single, cr_single,
     diagEnd_single, ← Finsupp.single_neg]
   by_cases h : n y = 0
   · simp [h, sq_zero]

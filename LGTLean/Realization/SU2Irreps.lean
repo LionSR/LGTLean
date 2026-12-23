@@ -100,8 +100,8 @@ theorem coeff_mono (k l : ℕ) (i : Fin (k + 1)) (i' : Fin (l + 1)) :
 theorem eq_sum_mono {k : ℕ} {p : Poly} (hp : p.IsHomogeneous k) :
     p = ∑ i, p.coeff (expo k i) • mono k i := by
   ext t
-  simp only [coeff_sum, coeff_smul, mono, coeff_monomial, smul_eq_mul, mul_ite, mul_one,
-    mul_zero]
+  simp only [coeff_sum, AddMonoidAlgebra.coeff_smul_apply, mono, coeff_monomial, smul_eq_mul,
+    mul_ite, mul_one, mul_zero]
   by_cases ht : t.degree = k
   · rw [Finset.sum_eq_single ⟨t 1, by rw [degree_eq] at ht; omega⟩, expo_of_degree ht]
     · simp
@@ -133,7 +133,7 @@ theorem mat_comp {k l r : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k l 
   rw [mat_apply, LinearMap.comp_apply, eq_sum_mono (hL _ (isHomogeneous_mono k i)), map_sum,
     coeff_sum, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun i' _ ↦ ?_
-  rw [map_smul, coeff_smul, smul_eq_mul, mat_apply, mat_apply, mul_comm]
+  rw [map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mat_apply, mat_apply, mul_comm]
 
 theorem mat_add (l k : ℕ) (L L' : Poly →ₗ[ℂ] Poly) :
     mat l k (L + L') = mat l k L + mat l k L' := by
@@ -228,8 +228,8 @@ theorem mat_comp_left {k r : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL' : ∀ s, M
     eq_sum_mono (homogeneousComponent_isHomogeneous r (L (mono k i))), map_sum, coeff_sum,
     Matrix.mul_apply]
   refine Finset.sum_congr rfl fun i' _ ↦ ?_
-  simp only [map_smul, coeff_smul, smul_eq_mul, coeff_homogeneousComponent, degree_expo,
-    ↓reduceIte, mat_apply, mul_comm]
+  simp only [map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_homogeneousComponent,
+    degree_expo, ↓reduceIte, mat_apply, mul_comm]
 
 theorem mapsDeg_subst (A : Matrix (Fin 2) (Fin 2) ℂ) (s : ℕ) :
     MapsDeg s s (subst A).toLinearMap :=

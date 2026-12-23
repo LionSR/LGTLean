@@ -354,7 +354,7 @@ theorem jwAnnihilation_vacuum {φ : V → SU2Fermion.Site}
     (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (y : V) (b : Fin 2) :
     (RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation τ y b (vacuum φ) =
       vacuum (Function.update φ y (SU2Fermion.c b (φ y))) := by
-  rw [GaugeSystem.jwAnnihilation, Module.End.mul_apply, GaugeSystem.annihilation,
+  rw [GaugeSystem.jwAnnihilation, mul_apply_eq_comp, GaugeSystem.annihilation,
     Function.comp_apply, vacuum, vacuum, RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
     GaugeSystem.jwString, GaugeSystem.jwStringOn]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod]
@@ -376,7 +376,7 @@ theorem tensorFunctional_jwCreation (g : V → Module.Dual ℂ SU2Fermion.Site)
     tensorFunctional g f ((RepBasis.system D (normCoupling D hD) Λ).jwCreation τ x a z) =
       tensorFunctional (Function.update (fun v ↦ if v < x then (g v).comp SU2Fermion.parity
         else g v) x ((g x).comp (SU2Fermion.cdag a))) f z := by
-  rw [GaugeSystem.jwCreation, Module.End.mul_apply, GaugeSystem.creation, Function.comp_apply,
+  rw [GaugeSystem.jwCreation, mul_apply_eq_comp, GaugeSystem.creation, Function.comp_apply,
     GaugeSystem.jwString, RepBasis.system, GaugeSystem.tensorFunctional_jwStringOn,
     GaugeSystem.tensorFunctional_matterEmb]
   congr 2
@@ -405,7 +405,7 @@ theorem fermionHopping_vacuum_ne_zero [Finite E] {x y : V} (p : Λ.Path x y)
   intro h
   have h' := congrArg (tensorFunctional g (fun _ : E ↦ linkFunctional 1)) h
   simp only [GaugeSystem.fermionHopping, dotProduct, Matrix.mulVec, LinearMap.sum_apply,
-    Module.End.mul_apply, map_sum, map_zero, tensorFunctional_jwCreation,
+    mul_apply_eq_comp, map_sum, map_zero, tensorFunctional_jwCreation,
     jwAnnihilation_vacuum D hD Λ hpar, tensorFunctional_wilsonLine_vacuum D hD Λ _ _ p hp,
     Matrix.one_apply, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h'
   rw [Fin.sum_univ_two, Fintype.prod_eq_mul_prod_compl x, Fintype.prod_eq_mul_prod_compl x]

@@ -219,7 +219,7 @@ theorem gauge_matterLabelBasis
         ∑ p', (dualHom (D (j e)) (k (Λ.src e)) ⊗ₖ D (j e) (k (Λ.dst e))) p' (a e) •
           unitBasis d ⟨j e, p'⟩ := by
     intro e
-    rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     exact leftHom_rightHom_unitBasis D _ _ _ _
   simp only [hlink, hQ]
   rw [MultilinearMap.map_sum, MultilinearMap.map_sum, TensorProduct.sum_tmul,
@@ -231,6 +231,7 @@ theorem gauge_matterLabelBasis
     TensorProduct.tmul_smul, smul_smul, matterLabelBasis_apply, matterSectorGauge_apply,
     kroneckerMap_apply, piKroneckerHom_apply, piKronecker_apply, sectorGauge_apply,
     piKronecker_apply]
+  simp only [RingHom.id_apply]
 
 /-! ### Gauge-invariant states -/
 

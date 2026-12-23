@@ -113,9 +113,9 @@ theorem surfaceRelator_conjTuple (k : G) (x : Fin n → G × G) :
 variable (G n) in
 /-- Simultaneous conjugation of the `2n`-tuples whose relator is trivial. -/
 def surfaceConjSetoid : Setoid {x : Fin n → G × G // surfaceRelator x = 1} where
-  r x y := ∃ k : G, conjTuple k x.1 = y.1
+  r x y := ∃ k : G, conjTuple k x.val = y.val
   iseqv :=
-    { refl x := ⟨1, conjTuple_one x.1⟩
+    { refl x := ⟨1, conjTuple_one x.val⟩
       symm := by
         rintro x y ⟨k, hk⟩
         exact ⟨k⁻¹, by rw [← hk, conjTuple_conjTuple, inv_mul_cancel, conjTuple_one]⟩
@@ -135,7 +135,7 @@ abbrev SurfaceRepClass : Type _ :=
 whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (SurfaceRepClass G n) :=
   @Quotient.fintype _ _ (surfaceConjSetoid G n) fun x y ↦
-    inferInstanceAs (Decidable (∃ k : G, conjTuple k x.1 = y.1))
+    inferInstanceAs (Decidable (∃ k : G, conjTuple k x.val = y.val))
 
 end Tuples
 
@@ -187,20 +187,20 @@ with `∏ᵢ ⁅aᵢ, bᵢ⁆ = 1` up to simultaneous conjugation.** -/
 def surfaceFlatOrbitEquiv :
     FlatOrbit G (surfacePolygon n) (surfacePlaquettes n) ≃ SurfaceRepClass G n where
   toFun := Quotient.lift
-    (fun g ↦ ⟦⟨toTuple g.1, (isFlat_surfacePlaquettes_iff g.1).1 g.2⟩⟧) (by
+    (fun g ↦ ⟦⟨toTuple g.val, (isFlat_surfacePlaquettes_iff g.val).1 g.property⟩⟧) (by
       rintro g g' ⟨k, hk⟩
       exact Quotient.sound ⟨k (), by rw [← toTuple_gaugeAct, hk]⟩)
   invFun := Quotient.lift
-    (fun x ↦ ⟦⟨ofTuple x.1,
-      (isFlat_surfacePlaquettes_iff _).2 (by rw [toTuple_ofTuple]; exact x.2)⟩⟧)
+    (fun x ↦ ⟦⟨ofTuple x.val,
+      (isFlat_surfacePlaquettes_iff _).2 (by rw [toTuple_ofTuple]; exact x.property)⟩⟧)
     (by
       rintro x y ⟨k, hk⟩
       refine Quotient.sound ⟨fun _ ↦ k, ?_⟩
-      change gaugeAct _ (ofTuple x.1) = ofTuple y.1
+      change gaugeAct _ (ofTuple x.val) = ofTuple y.val
       rw [gaugeAct_ofTuple, hk])
   left_inv := by
     refine Quotient.ind fun g ↦ Quotient.sound ⟨1, ?_⟩
-    change gaugeAct 1 (ofTuple (toTuple g.1)) = g.1
+    change gaugeAct 1 (ofTuple (toTuple g.val)) = g.val
     rw [gaugeAct_one, ofTuple_toTuple]
   right_inv := Quotient.ind fun _ ↦ rfl
 
@@ -274,9 +274,9 @@ the surface of genus `n`**: a homomorphism is determined by the images of the ge
 satisfy the relator. -/
 def surfaceTupleEquivHom :
     {x : Fin n → G × G // surfaceRelator x = 1} ≃ (SurfaceGroup n →* G) where
-  toFun x := PresentedGroup.toGroup (f := ofTuple x.1) fun r hr ↦ by
+  toFun x := PresentedGroup.toGroup (f := ofTuple x.val) fun r hr ↦ by
     rw [Set.mem_singleton_iff.1 hr, lift_surfaceWord, toTuple_ofTuple]
-    exact x.2
+    exact x.property
   invFun φ := ⟨toTuple fun e ↦ φ (PresentedGroup.of e), surfaceRelator_toTuple_comp_of φ⟩
   left_inv x := Subtype.ext (funext fun i ↦ by simp [toTuple, ofTuple])
   right_inv φ := PresentedGroup.ext fun ⟨i, b⟩ ↦ by
@@ -383,7 +383,7 @@ variable (A n) in
 /-- For an abelian group every tuple has trivial relator and conjugation is trivial: the classes
 of tuples are the tuples. -/
 def surfaceRepClassEquivOfComm : SurfaceRepClass A n ≃ (Fin n → A × A) where
-  toFun := Quotient.lift (fun x ↦ x.1) (by
+  toFun := Quotient.lift (fun x ↦ x.val) (by
     rintro x y ⟨k, hk⟩
     rw [← hk]
     funext i

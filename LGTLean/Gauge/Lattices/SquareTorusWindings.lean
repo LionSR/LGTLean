@@ -125,7 +125,7 @@ theorem prod_range_natCast_add (a : ℕ) :
   have : ((s : ℕ) : ZMod n) = (t : ℕ) := by
     push_cast at hst
     exact add_left_cancel hst
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt s.2, Nat.mod_eq_of_lt t.2] at this
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt s.isLt, Nat.mod_eq_of_lt t.isLt] at this
   exact Fin.ext this
 
 /-- When the product of all values of `f` is `1`, the prefix product at the residue of `a` is

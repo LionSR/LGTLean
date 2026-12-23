@@ -98,7 +98,7 @@ theorem sum_clebschGordan_mul_clebschGordan_fin (J₁ J₂ : ℕ) (a₁ c₁ : F
         (clebschGordan J₁ J₂ K a₁ a₂ i : ℂ) * clebschGordan J₁ J₂ K c₁ c₂ i =
       if a₁ = c₁ ∧ a₂ = c₂ then 1 else 0 := by
   have h := sum_clebschGordan_mul_clebschGordan_right (i₁' := c₁) (i₂' := c₂)
-    (Nat.lt_succ_iff.1 a₁.2) (Nat.lt_succ_iff.1 a₂.2)
+    (Nat.lt_succ_iff.1 a₁.isLt) (Nat.lt_succ_iff.1 a₂.isLt)
   have h' := congrArg (fun x : ℝ ↦ (x : ℂ)) h
   simp only [Complex.ofReal_sum, Complex.ofReal_mul, Fin.val_inj,
     apply_ite (fun x : ℝ ↦ (x : ℂ)), Complex.ofReal_one, Complex.ofReal_zero] at h'
@@ -118,9 +118,9 @@ theorem coeffFun_mul (J₁ J₂ : ℕ) (a₁ a₁' : Fin (J₁ + 1)) (a₂ a₂'
         ((clebschGordan J₁ J₂ K a₁ a₂ b : ℂ) * clebschGordan J₁ J₂ K a₁' a₂' b') •
           coeffFun K b b' := by
   ext g
-  simp only [ContinuousMap.mul_apply, coeffFun_apply, ContinuousMap.coe_sum, Finset.sum_apply,
-    ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
-  have hg : (g : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := g.2.2
+  simp only [mul_apply, coeffFun_apply, FunLike.coe_sum, Finset.sum_apply,
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+  have hg : (g : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := g.property.2
   calc wigner J₁ g a₁ a₁' * wigner J₂ g a₂ a₂'
       = ∑ c₁ : Fin (J₁ + 1), ∑ c₂ : Fin (J₂ + 1), (if a₁ = c₁ ∧ a₂ = c₂ then 1 else 0) *
           (wigner J₁ g c₁ a₁' * wigner J₂ g c₂ a₂') := by
@@ -193,8 +193,8 @@ theorem mul_weyl_mul_transpose_mul_weyl_transpose {M : Matrix (Fin 2) (Fin 2) �
 complex conjugate of a matrix coefficient is a fixed combination of matrix coefficients. -/
 theorem conjTranspose_wigner_coe (k : ℕ) (g : SU2) :
     (wigner k g)ᴴ = wigner k weyl * (wigner k g)ᵀ * wigner k weylᵀ := by
-  have hg : (g : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := g.2.2
-  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.2.1)
+  have hg : (g : Matrix (Fin 2) (Fin 2) ℂ).det = 1 := g.property.2
+  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.property.1)
   calc (wigner k g)ᴴ
       = (wigner k g)ᴴ * (wigner k g * wigner k (weyl * (g : Matrix _ _ ℂ)ᵀ * weylᵀ)) := by
         rw [← wigner_mul, mul_weyl_mul_transpose_mul_weyl_transpose hg, wigner_one,
@@ -210,8 +210,8 @@ theorem star_coeffFun (K : ℕ) (a b : Fin (K + 1)) :
   ext g
   have h := congrFun (congrFun (conjTranspose_wigner_coe K g) b) a
   simp only [conjTranspose_apply, Matrix.mul_apply, transpose_apply] at h
-  simp only [ContinuousMap.star_apply, coeffFun_apply, h, ContinuousMap.coe_sum,
-    Finset.sum_apply, ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+  simp only [ContinuousMap.star_apply, coeffFun_apply, h, FunLike.coe_sum,
+    Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
@@ -272,8 +272,8 @@ theorem blockFunction_eq_sum (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) �
     blockFunction J X = ∑ p : Fin (J + 1) × Fin (J + 1),
       (sqrtDim J * toOrthonormal J J X p.1 p.2) • coeffFun J p.1 p.2 := by
   ext g
-  simp only [blockFunction_apply_eq_sum, ContinuousMap.coe_sum, Finset.sum_apply,
-    ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, coeffFun_apply]
+  simp only [blockFunction_apply_eq_sum, FunLike.coe_sum, Finset.sum_apply,
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, coeffFun_apply]
 
 /-- Every matrix coefficient is the function of a wave function on the link supported on one
 block: `D^j_{ab} = W(|j a b⟩) / √(2j + 1)`. -/

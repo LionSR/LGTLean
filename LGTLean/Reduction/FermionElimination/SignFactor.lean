@@ -231,7 +231,7 @@ theorem isLinkOp_scalar {ι : Type*} {P : ι → R} {ℓ : ι} {M : Matrix n n R
     (h : ∀ i j, IsLinkOp P ℓ (M i j)) : IsLinkOp (fun ℓ ↦ scalar n (P ℓ)) ℓ M where
   anticomm := by
     ext i j
-    rw [scalar_mul_apply, neg_apply, mul_scalar_apply, (h i j).anticomm]
+    rw [scalar_mul_apply, Matrix.neg_apply, mul_scalar_apply, (h i j).anticomm]
   commute ℓ' hℓ' := commute_scalar_of_forall fun i j ↦ (h i j).commute ℓ' hℓ'
 
 theorem trace_scalar_mul_mul_scalar (a b : R) (M : Matrix n n R) :

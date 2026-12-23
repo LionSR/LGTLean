@@ -51,7 +51,7 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 /-- The virtual configuration at a vertex given by a configuration of the links: both virtual
 legs of a link carry its flux. -/
 def linkConfig (τ : E → F) (v : V) : LocalConfig Λ.src Λ.dst (fun _ : E ↦ F) v :=
-  fun p ↦ τ p.1.1
+  fun p ↦ τ p.val.1
 
 omit [DecidableEq V] [∀ v, Fintype (P v)] in
 /-- **The coefficients of a state with diagonal link tensors** `B_e(l) = β_e(l) |l)(l|`: the
@@ -80,7 +80,7 @@ variable {C : V → Type*} [∀ v, Fintype (C v)] [∀ v, DecidableEq (C v)] (f 
 /-- The divergence of a virtual configuration at a vertex: the outgoing minus the incoming
 fluxes. -/
 def div (v : V) (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ F) v) : ℤ :=
-  ∑ p, if p.1.2 then -f (η p) else f (η p)
+  ∑ p, if p.val.2 then -f (η p) else f (η p)
 
 /-- The vertex tensor `A^q_η = α^q_η δ_{div η, q}`. Source: arXiv:1511.08426, lines 336–337. -/
 def vertexTensor (α : (v : V) → LocalConfig Λ.src Λ.dst (fun _ : E ↦ F) v → C v → ℂ) (v : V)

@@ -195,7 +195,7 @@ theorem physical_B_right (g : DihedralGroup 5) (m n : Fin 2) :
     ∑ k, rho₁ g n k • B m k = B m n * rho₁ g := by
   ext a b
   fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-    simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply]
+    simp [B, Matrix.mul_apply, Matrix.single_apply]
 
 /-- **`eq:ex2B`, left**: `ρ̄₂(g)` on the first physical index of `B` is `ρ₂(g)⁻¹` on its left
 virtual leg, `Σ_k conj(ρ₂(g)_{mk}) B^{kn} = ρ₂(g)⁻¹ B^{mn}`. Source: arXiv:1708.00362,
@@ -218,12 +218,12 @@ theorem physical_B_left (g : DihedralGroup 5) (m n : Fin 2) :
     simp only [inv_r, rho₂, dihedralRep_r]
     ext a b
     fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-      simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply, hconj]
+      simp [B, Matrix.mul_apply, Matrix.single_apply, hconj]
   | sr k =>
     simp only [inv_sr, rho₂, dihedralRep_sr]
     ext a b
     fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-      simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply, hconj]
+      simp [B, Matrix.mul_apply, Matrix.single_apply, hconj]
 
 /-! ### No global symmetry -/
 

@@ -114,7 +114,7 @@ theorem IsSignedOf.mul {W₁ W₂ H₁ H₂ : Module.End 𝕜 (StateSpace 𝕜 F
   obtain ⟨κ, q, hq, -⟩ := hH₂ p
   obtain ⟨σ₁, hσ₁, h₁q⟩ := h₁ q
   refine ⟨σ₁ * σ₂, by rw [mul_mul_mul_comm, hσ₁, hσ₂, one_mul], ?_⟩
-  rw [Module.End.mul_apply, Module.End.mul_apply, h₂p, hq, map_smul, map_smul, map_smul, h₁q,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h₂p, hq, map_smul, map_smul, map_smul, h₁q,
     smul_smul, smul_smul, smul_smul]
   congr 1
   ring
@@ -157,7 +157,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {F : Type*} [AddCo
 theorem isSignedOf_jwString (x : V) :
     IsSignedOf ((system χ u hc Λ s).jwString (τ (𝕜 := 𝕜)) x) 1 := fun p ↦
   ⟨paritySign 𝕜 (Finset.univ.filter (· < x)) p.1, paritySign_mul_self _ _,
-    by rw [GaugeSystem.jwString, jwStringOn_tensorBasis, Module.End.one_apply]⟩
+    by rw [GaugeSystem.jwString, jwStringOn_tensorBasis, one_apply_eq_self]⟩
 
 /-- An operator after a parity string is the operator up to signs. -/
 theorem isSignedOf_jwString_mul {M : Type*} [AddCommGroup M] {Q : (V → Bool) × (E → F) → M}

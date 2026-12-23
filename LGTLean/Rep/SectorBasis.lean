@@ -326,10 +326,10 @@ theorem IsSectorAction.commute_iff_block (hθ : IsSectorAction b θ S) (O : Modu
   classical
   have hl : ∀ j j' (c : α j' → ℂ),
       coeff b j ((θ * O) (sectorEmb b j' c)) = (S j * block b j j' O) *ᵥ c := fun j j' c ↦ by
-    rw [Module.End.mul_apply, hθ.coeff_apply, coeff_apply_sectorEmb, mulVec_mulVec]
+    rw [mul_apply_eq_comp, hθ.coeff_apply, coeff_apply_sectorEmb, mulVec_mulVec]
   have hr : ∀ j j' (c : α j' → ℂ),
       coeff b j ((O * θ) (sectorEmb b j' c)) = (block b j j' O * S j') *ᵥ c := fun j j' c ↦ by
-    rw [Module.End.mul_apply, hθ.apply_sectorEmb, coeff_apply_sectorEmb, mulVec_mulVec]
+    rw [mul_apply_eq_comp, hθ.apply_sectorEmb, coeff_apply_sectorEmb, mulVec_mulVec]
   constructor
   · intro h j j'
     refine mulVec_injective (funext fun c ↦ ?_)

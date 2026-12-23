@@ -156,7 +156,7 @@ theorem electric_U_linkVacuum (g2 : ℂ) (a b : Fin 2) :
     LGT.RepBasis.electric (casimir g2) ((normCoupling D hD).U a b linkVacuum) =
       (g2 / 2 * (3 / 4)) • (normCoupling D hD).U a b linkVacuum := by
   have h := LinearMap.congr_fun (electric_mul_U_mul_blockProj D hD g2 a b) linkVacuum
-  simpa only [Module.End.mul_apply, LinearMap.smul_apply, blockProj_linkVacuum] using h
+  simpa only [mul_apply_eq_comp, LinearMap.smul_apply, blockProj_linkVacuum] using h
 
 /-! ### The lattice -/
 
@@ -265,9 +265,9 @@ theorem gauge_wilsonLoop_vacuum {φ : V → SU2Fermion.Site}
   calc (u : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         (S.wilsonLoop p (vacuum φ))
       = (↑u * S.wilsonLoop p * ↑u⁻¹ * ↑u) (vacuum φ) := by
-        rw [Units.inv_mul_cancel_right, Module.End.mul_apply]
+        rw [Units.inv_mul_cancel_right, mul_apply_eq_comp]
     _ = S.wilsonLoop p (vacuum φ) := by
-        rw [h, Module.End.mul_apply, gauge_vacuum D hD Λ hφ g]
+        rw [h, mul_apply_eq_comp, gauge_vacuum D hD Λ hφ g]
 
 /-- **The excited plaquette of the square lattice.** On the square lattice of a rectangle, the
 Wilson loop of a plaquette applied to the state without flux is an eigenvector of the electric

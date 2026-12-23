@@ -261,8 +261,8 @@ theorem rep_diagonal (k : ℕ) (v : Fin 2 → ℂ) (a b : Fin (k + 1)) :
     subst_transpose_X_one]
   simp only [Matrix.diagonal_apply_eq, ne_eq, zero_ne_one, not_false_eq_true,
     Matrix.diagonal_apply_ne, one_ne_zero, zero_smul, add_zero, zero_add, smul_pow,
-    smul_mul_smul_comm, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one,
-    mul_zero]
+    smul_mul_smul_comm, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul,
+    mul_ite, mul_one, mul_zero]
   by_cases h : a = b
   · subst h
     simp
@@ -301,7 +301,8 @@ theorem rep_weyl (k : ℕ) (a b : Fin (k + 1)) :
       ((-1 : ℂ) ^ (b : ℕ)) • (X 0 ^ (b : ℕ) * X 1 ^ (k - b) : Poly) := by
     rw [smul_eq_C_mul, map_pow, map_neg, map_one]
     ring
-  rw [h, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  rw [h, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one,
+    mul_zero]
   refine if_congr ?_ rfl rfl
   rw [Fin.ext_iff, Fin.val_rev]
   omega
@@ -322,7 +323,8 @@ theorem rep_upper (k : ℕ) (t : ℂ) (a b : Fin (k + 1)) :
     simp only [map_mul, map_pow, map_natCast, mul_pow, pow_add]
     ring
   rw [add_pow, Finset.mul_sum, coeff_sum]
-  simp only [hterm, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [hterm, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite,
+    mul_one, mul_zero]
   have hb := b.isLt
   have ha := a.isLt
   rw [Finset.sum_congr rfl fun m hm ↦ (show (if k - b + m = k - a ∧ (b : ℕ) - m = a then
@@ -631,7 +633,7 @@ theorem mulLeftLinearMap_pow_apply {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, mulLeftLinearMap_apply, pow_succ',
+    rw [pow_succ', mul_apply_eq_comp, ih, mulLeftLinearMap_apply, pow_succ',
       Matrix.mul_assoc]
 
 theorem mulRightLinearMap_pow_apply {m n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) (k : ℕ)
@@ -639,7 +641,7 @@ theorem mulRightLinearMap_pow_apply {m n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ)
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, mulRightLinearMap_apply, pow_succ,
+    rw [pow_succ', mul_apply_eq_comp, ih, mulRightLinearMap_apply, pow_succ,
       Matrix.mul_assoc]
 
 theorem toLin'_pow_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (k : ℕ) (v : Fin n → ℂ) :
@@ -647,8 +649,8 @@ theorem toLin'_pow_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (k : ℕ) (v
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, pow_succ']
 
 /-- The coupling map `v ↦ Σ_b v_b C_b`, which sends the basis vector `e_b` of `V_j` to the
 coupled vector of index `b` in `V_{j₁} ⊗ V_{j₂}`, written as a matrix. -/
@@ -672,8 +674,8 @@ theorem pairLowering_comp_cgCoupling (J₁ J₂ K : ℕ) :
   simp only [LinearMap.comp_apply, cgCoupling_apply, pairLowering, LinearMap.add_apply,
     mulLeftLinearMap_apply, mulRightLinearMap_apply, Matrix.mul_sum,
     Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, ← Finset.sum_add_distrib, ← smul_add,
-    transpose_lowering_mul_cgMatrix_add, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-    Matrix.transpose_apply, Finset.sum_smul, mul_smul]
+    transpose_lowering_mul_cgMatrix_add, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.sum_smul, mul_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   simp only [smul_comm (lowering K _ _) (v b), ← Finset.smul_sum]
@@ -711,7 +713,7 @@ theorem intertwinesCG_upper (J₁ J₂ K : ℕ) (t : ℂ) : IntertwinesCG J₁ J
   have key := Module.End.commute_exp_left_of_commute hf' (hcomm.isNilpotent_add hℓ' hr') hsemi
   have h := LinearMap.congr_fun key (Pi.single b 1)
   rw [IsNilpotent.exp_add_of_commute hcomm hℓ' hr', LinearMap.comp_apply,
-    LinearMap.comp_apply, Module.End.mul_apply, exp_smul_apply_eq_sum ℓ hℓ,
+    LinearMap.comp_apply, mul_apply_eq_comp, exp_smul_apply_eq_sum ℓ hℓ,
     exp_smul_apply_eq_sum r hr, exp_smul_apply_eq_sum f hf] at h
   simp only [ℓ, r, f, mulLeftLinearMap_pow_apply, mulRightLinearMap_pow_apply, toLin'_pow_apply,
     cgCoupling_apply, Pi.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',

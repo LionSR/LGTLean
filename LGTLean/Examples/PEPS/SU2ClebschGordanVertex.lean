@@ -219,7 +219,7 @@ product: `(D(g) ⊗ D(g)) C = C D(g)`. Source: arXiv:1511.08426, Appendix A (lin
 theorem spinRep_kronecker_mul_cgPair (g : G) :
     (spinRep ρ s₁ g ⊗ₖ spinRep ρ s₂ g) * cgPair s₁ s₂ t = cgPair s₁ s₂ t * spinRep ρ t g := by
   ext x ⟨k, b⟩
-  rw [mul_apply, mul_apply, sum_kronecker_spinRep_mul, sum_mul_spinRep]
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_kronecker_spinRep_mul, sum_mul_spinRep]
   simp only [cgPair, of_apply]
   exact sum_wigner_mul_wigner_mul_clebschGordan _ _ _ (hρ g) _ _ _
 
@@ -229,7 +229,7 @@ onto the coupled one: `D(g) Cᵀ = Cᵀ (D(g) ⊗ D(g))`. Source: arXiv:1511.084
 theorem spinRep_mul_transpose_cgPair (g : G) :
     spinRep ρ t g * (cgPair s₁ s₂ t)ᵀ = (cgPair s₁ s₂ t)ᵀ * (spinRep ρ s₁ g ⊗ₖ spinRep ρ s₂ g) := by
   ext ⟨k, b⟩ x
-  rw [mul_apply, mul_apply, sum_spinRep_mul, sum_mul_kronecker_spinRep]
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_spinRep_mul, sum_mul_kronecker_spinRep]
   simp only [cgPair, transpose_apply, of_apply]
   exact (sum_clebschGordan_mul_wigner_mul_wigner _ _ _ (hρ g) _ _ _).symm
 
@@ -314,10 +314,10 @@ the sources,
 theorem vertexTensor_apply (α : V → ι → ι → ι → ι → ιP → κ₁ → κ₂ → ℂ) (v : V)
     (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) :
     vertexTensor o s sP t₁ t₂ α v η p =
-      let l := η (o.inLeg v 0).1
-      let d := η (o.inLeg v 1).1
-      let r := η (o.outLeg v 0).1
-      let u := η (o.outLeg v 1).1
+      let l := η (o.inLeg v 0).val
+      let d := η (o.inLeg v 1).val
+      let r := η (o.outLeg v 0).val
+      let u := η (o.outLeg v 1).val
       ∑ k₁, ∑ k₂, α v l.1 r.1 u.1 d.1 p.1 k₁ k₂ *
         ∑ m₁ : Fin (t₁ k₁ + 1), ∑ m₂ : Fin (t₂ k₂ + 1),
           (clebschGordan (s l.1) (s d.1) (t₁ k₁) l.2 d.2 m₁ *
@@ -365,10 +365,10 @@ intermediate spins `j₁ = J₁ / 2`, `j₂ = J₂ / 2`:
 (`cgTensor_eq_vertexTensor`). Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
 def cgTensor (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V)
     (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) : ℂ :=
-  let l := η (o.inLeg v 0).1
-  let d := η (o.inLeg v 1).1
-  let r := η (o.outLeg v 0).1
-  let u := η (o.outLeg v 1).1
+  let l := η (o.inLeg v 0).val
+  let d := η (o.inLeg v 1).val
+  let r := η (o.outLeg v 0).val
+  let u := η (o.outLeg v 1).val
   ∑ᶠ (J₁ : ℕ) (J₂ : ℕ), α v l.1 r.1 u.1 d.1 p.1 J₁ J₂ *
     ∑ m₁ : Fin (J₁ + 1), ∑ m₂ : Fin (J₂ + 1),
       (clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 m₁ * clebschGordan J₁ (sP p.1) J₂ m₁ p.2 m₂ *
@@ -393,10 +393,10 @@ theorem cgTensor_eq_vertexTensor {N : ℕ} (hN : ∀ i, 2 * s i < N)
   funext η p
   rw [vertexTensor_apply]
   simp only [cgTensor]
-  set l := η (o.inLeg v 0).1
-  set d := η (o.inLeg v 1).1
-  set r := η (o.outLeg v 0).1
-  set u := η (o.outLeg v 1).1
+  set l := η (o.inLeg v 0).val
+  set d := η (o.inLeg v 1).val
+  set r := η (o.outLeg v 0).val
+  set u := η (o.outLeg v 1).val
   have hl := hN l.1
   have hd := hN d.1
   have hr := hN r.1
@@ -485,7 +485,7 @@ theorem gpeps_cgTensor_invariant_SU2 (α : V → ι → ι → ι → ι → ιP
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
         fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
-  gpeps_cgTensor_invariant o s sP (fun g ↦ g.2.2) α β k
+  gpeps_cgTensor_invariant o s sP (fun g ↦ g.property.2) α β k
 
 end Vertex
 
@@ -503,7 +503,7 @@ arXiv:1511.08426, lines 248–254 and 351. -/
 def squareInLeg (v : ZMod L × ZMod L) : Fin 2 ≃ RepBasis.InLeg (squareTorus L) v where
   toFun a := if a = 0 then ⟨⟨(((v.1 - 1, v.2), false), true), by simp [endpointVertex]⟩, rfl⟩
     else ⟨⟨(((v.1, v.2 - 1), true), true), by simp [endpointVertex]⟩, rfl⟩
-  invFun p := if p.1.1.1.2 then 1 else 0
+  invFun p := if p.val.val.1.2 then 1 else 0
   left_inv a := by fin_cases a <;> rfl
   right_inv := by
     rintro ⟨⟨⟨⟨x, b⟩, c⟩, hp⟩, hc⟩
@@ -523,7 +523,7 @@ horizontal and `u` on the vertical link from `v`. Source: arXiv:1511.08426, line
 def squareOutLeg (v : ZMod L × ZMod L) : Fin 2 ≃ RepBasis.OutLeg (squareTorus L) v where
   toFun a := if a = 0 then ⟨⟨((v, false), false), by simp [endpointVertex]⟩, by simp⟩
     else ⟨⟨((v, true), false), by simp [endpointVertex]⟩, by simp⟩
-  invFun p := if p.1.1.1.2 then 1 else 0
+  invFun p := if p.val.val.1.2 then 1 else 0
   left_inv a := by fin_cases a <;> rfl
   right_inv := by
     rintro ⟨⟨⟨⟨x, b⟩, c⟩, hp⟩, hc⟩

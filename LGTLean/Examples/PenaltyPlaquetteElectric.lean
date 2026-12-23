@@ -98,7 +98,7 @@ theorem norm_compress_diagEnd_le {f : X → ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : 
     rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
     refine Finset.sum_le_sum fun c _ ↦ ?_
     rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2)
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hf c c.property) 2)
       (sq_nonneg _)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hle
 
@@ -127,7 +127,7 @@ omit [Fintype E] in
 theorem diagEnd_mul_hop_comp (f : (E → ℕ) → ℂ) (p q : E) :
     diagEnd f * (cr p * an q) = cr p * an q * diagEnd fun n ↦ f (n - Boson.e q + Boson.e p) :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, an_single, cr_single, diagEnd_single]
+    simp only [mul_apply_eq_comp, an_single, cr_single, diagEnd_single]
     congr 1
     ring
 
@@ -206,7 +206,7 @@ theorem electricRoot_hopSector (N N₀ : ℕ) (p q : E) (x : EuclideanSpace ℂ 
     (preserves_diagEnd fun n ↦ ((‖excessVec N₀ (n - Boson.e q + Boson.e p)‖ : ℝ) : ℂ))
   rw [diagEnd_mul_hop_comp] at h1
   have h := LinearMap.congr_fun (h1.symm.trans h2) x
-  rw [Module.End.mul_apply, Module.End.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   exact h
 
 /-- The shifted root differs from the root by at most `√2` in norm. -/
@@ -293,7 +293,7 @@ theorem re_inner_resolvent_electric_le (N N₀ : ℕ) {p q : κ → E} (hpq : �
     rw [LinearMap.smul_apply, inner_smul_right, RCLike.re_to_complex, Complex.re_ofReal_mul,
       ← RCLike.re_to_complex, re_inner_electricSector_eq]
   have hR : ((((l * 2 : ℝ) : ℂ)⁻¹ • 1 : Module.End ℂ _) y) = (((l * 2)⁻¹ : ℝ) : ℂ) • y := by
-    rw [LinearMap.smul_apply, Module.End.one_apply, Complex.ofReal_inv]
+    rw [LinearMap.smul_apply, one_apply_eq_self, Complex.ofReal_inv]
   rw [hR, hre, hre, map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (by positivity)]
   have hy := (norm_electricRoot_smul_sum_hopSector_le N N₀ (κ₀ / N₀) hpq φ).trans

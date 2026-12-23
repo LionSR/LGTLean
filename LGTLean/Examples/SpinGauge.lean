@@ -143,7 +143,7 @@ theorem fluxOperator_mem_invariants (f : ℤ → ℂ) :
 /-- **`[L_z, U] = U`**, the commutation relation `[L_z, L₊] = L₊`. -/
 theorem Lz_mul_U_sub : Lz * U ℓ - U ℓ * Lz = U ℓ :=
   Finsupp.lhom_ext fun m a ↦ by
-    simp only [Lz, fluxOperator, LinearMap.sub_apply, Module.End.mul_apply, raiseW_single,
+    simp only [Lz, fluxOperator, LinearMap.sub_apply, mul_apply_eq_comp, raiseW_single,
       diagEnd_single, Int.cast_add, Int.cast_one, ← Finsupp.single_sub]
     congr 1
     ring
@@ -151,7 +151,7 @@ theorem Lz_mul_U_sub : Lz * U ℓ - U ℓ * Lz = U ℓ :=
 /-- **`[L_z, U†] = -U†`**, the commutation relation `[L_z, L₋] = -L₋`. -/
 theorem Lz_mul_Urev_sub : Lz * Urev ℓ - Urev ℓ * Lz = -Urev ℓ :=
   Finsupp.lhom_ext fun m a ↦ by
-    simp only [Lz, fluxOperator, LinearMap.sub_apply, LinearMap.neg_apply, Module.End.mul_apply,
+    simp only [Lz, fluxOperator, LinearMap.sub_apply, LinearMap.neg_apply, mul_apply_eq_comp,
       lowerW_single, diagEnd_single, Int.cast_sub, Int.cast_one, ← Finsupp.single_sub,
       ← Finsupp.single_neg]
     congr 1
@@ -181,7 +181,7 @@ theorem sqrt_mul_sqrt_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
 /-- `U U† |m⟩ = (1 - m(m-1)/(ℓ(ℓ+1))) |m⟩` for `|m| ≤ ℓ`. -/
 theorem U_mul_Urev_single (hℓ : 0 < ℓ) {m : ℤ} (hm : InRange ℓ m) (a : ℂ) :
     (U ℓ * Urev ℓ) (Finsupp.single m a) = Finsupp.single m ((up ℓ (m - 1) : ℂ) * a) := by
-  rw [Module.End.mul_apply, Urev_single ℓ hm]
+  rw [mul_apply_eq_comp, Urev_single ℓ hm]
   by_cases hm' : InRange ℓ (m - 1)
   · rw [U_single ℓ hm', sub_add_cancel, ← mul_assoc,
       sqrt_mul_sqrt_of_nonneg (up_pred_nonneg ℓ hm hℓ)]
@@ -201,7 +201,7 @@ theorem U_mul_Urev_single (hℓ : 0 < ℓ) {m : ℤ} (hm : InRange ℓ m) (a : �
 /-- `U† U |m⟩ = (1 - m(m+1)/(ℓ(ℓ+1))) |m⟩` for `|m| ≤ ℓ`. -/
 theorem Urev_mul_U_single (hℓ : 0 < ℓ) {m : ℤ} (hm : InRange ℓ m) (a : ℂ) :
     (Urev ℓ * U ℓ) (Finsupp.single m a) = Finsupp.single m ((up ℓ m : ℂ) * a) := by
-  rw [Module.End.mul_apply, U_single ℓ hm]
+  rw [mul_apply_eq_comp, U_single ℓ hm]
   by_cases hm' : InRange ℓ (m + 1)
   · rw [Urev_single ℓ hm', add_sub_cancel_right, ← mul_assoc,
       sqrt_mul_sqrt_of_nonneg (up_nonneg ℓ hm hℓ)]

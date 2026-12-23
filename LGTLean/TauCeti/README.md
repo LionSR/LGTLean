@@ -8,10 +8,10 @@ and a source notice that lists the changes.
 
 ## Why a copy
 
-Tau Ceti builds on Lean `v4.37.0-rc1` and pins its own Mathlib. LGTLean inherits
-Lean `v4.36.0-rc1` and Mathlib from TNLean, and Lake allows one Mathlib per
-dependency tree. LGTLean can therefore not `require` Tau Ceti until QICLean and
-TNLean have moved to the Mathlib revision that Tau Ceti pins.
+Tau Ceti builds on Lean `v4.37.0-rc1` at that commit and pins its own Mathlib. LGTLean
+inherits Lean `v4.37.0-rc2` and Mathlib from TNLean, and Lake allows one Mathlib per
+dependency tree. LGTLean can therefore not `require` Tau Ceti until both pin the same
+Mathlib revision.
 
 ## What is copied
 

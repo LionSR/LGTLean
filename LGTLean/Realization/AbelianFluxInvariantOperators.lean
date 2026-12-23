@@ -87,7 +87,7 @@ variable {𝕜 X : Type*} [CommRing 𝕜] [AddCommGroup X]
 @[simp]
 theorem raise_zero : raise (𝕜 := 𝕜) (0 : X) = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [raise_single, add_zero, Module.End.one_apply]
+    simp only [raise_single, add_zero, one_apply_eq_self]
 
 omit [AddCommGroup X] in
 @[simp]
@@ -104,7 +104,7 @@ theorem apply_single_apply_eq_zero_of_commute [NoZeroDivisors 𝕜] {T : Module.
   have h1 := congrArg (fun A : Module.End 𝕜 (X →₀ 𝕜) ↦ A (Finsupp.single x 1) y) h.eq
   have h2 : T (Finsupp.single x (f x)) = f x • T (Finsupp.single x 1) := by
     rw [← map_smul, Finsupp.smul_single_one]
-  simp only [Module.End.mul_apply, diagEnd_single, mul_one, diagEnd_apply, h2,
+  simp only [mul_apply_eq_comp, diagEnd_single, mul_one, diagEnd_apply, h2,
     Finsupp.smul_apply, smul_eq_mul] at h1
   have h3 : (f x - f y) * T (Finsupp.single x 1) y = 0 := by
     rw [sub_mul, h1, sub_self]
@@ -118,7 +118,7 @@ theorem eq_sum_raise_mul_diagEnd (T : Module.End 𝕜 (X →₀ 𝕜)) (U : Fins
     T = ∑ u ∈ U, raise u * diagEnd fun x ↦ T (Finsupp.single x 1) (x + u) := by
   refine Finsupp.lhom_ext' fun x ↦ LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sum_apply,
-    Module.End.mul_apply, diagEnd_single, mul_one, raise_single]
+    mul_apply_eq_comp, diagEnd_single, mul_one, raise_single]
   ext y
   rw [Finset.sum_apply']
   symm
@@ -137,7 +137,7 @@ theorem eq_sum_raise_mul_diagEnd (T : Module.End 𝕜 (X →₀ 𝕜)) (U : Fins
 theorem commute_raise_diagEnd {u : X} {f : X → 𝕜} (hf : ∀ x, f (x + u) = f x) :
     Commute (raise (𝕜 := 𝕜) u) (diagEnd f) :=
   Finsupp.lhom_ext fun x c ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, raise_single, hf]
+    simp only [mul_apply_eq_comp, diagEnd_single, raise_single, hf]
 
 omit [AddCommGroup X] in
 theorem commute_diagEnd_diagEnd (f g : X → 𝕜) : Commute (diagEnd f) (diagEnd g) := by

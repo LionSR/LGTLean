@@ -169,7 +169,7 @@ theorem residualAction_gaugingMap (g : G) (φ : ⨂[𝕜] v, MM v) :
     residualAction N E matter g (𝒢_N φ) = 𝒢_N (globalAction matter g φ) := by
   rw [gaugingMap_eq_sum, gaugingMap_eq_sum, map_smul, map_sum]
   congr 1
-  simp only [residualAction_tmul, linkConj_basisVec, matterGauge_comap, ← Module.End.mul_apply,
+  simp only [residualAction_tmul, linkConj_basisVec, matterGauge_comap, ← mul_apply_eq_comp,
     globalAction_mul_matterGauge]
   let c : (V → N) ≃ (V → N) := Equiv.piCongrRight fun _ ↦ (MulAut.conjNormal g).toEquiv
   refine Fintype.sum_equiv c _ _ fun k ↦ ?_
@@ -201,7 +201,7 @@ theorem gaugingMap_globalAction_eq_of_mem {g g' : G} (hg : g⁻¹ * g' ∈ N) (�
     𝒢_N (globalAction matter g' φ) = 𝒢_N (globalAction matter g φ) := by
   have hm : g' * g⁻¹ ∈ N := by
     simpa [mul_assoc] using ‹N.Normal›.conj_mem _ hg g
-  rw [← inv_mul_cancel_right g' g, map_mul, Module.End.mul_apply,
+  rw [← inv_mul_cancel_right g' g, map_mul, mul_apply_eq_comp,
     gaugingMap_globalAction_of_mem N matter Λ hm]
 
 /-- The gauge system with the links `ℂ[N]` and the restricted matter. -/

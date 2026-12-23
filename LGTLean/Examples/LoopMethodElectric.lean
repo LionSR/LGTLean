@@ -102,7 +102,7 @@ theorem apply_mem_lowSpace_of_commute (hDp : ∀ i, Commute D ((M.plaq i).proj 0
     (hu : u ∈ M.lowSpace) : D u ∈ M.lowSpace := by
   refine M.mem_lowSpace.mpr fun i ↦ ?_
   change ((M.plaq i).proj 0 * D) u = D u
-  rw [← (hDp i).eq, Module.End.mul_apply, M.mem_lowSpace.mp hu i]
+  rw [← (hDp i).eq, mul_apply_eq_comp, M.mem_lowSpace.mp hu i]
 
 /-- **The electric term on the low-energy space**, `P D P`, for an operator `D` commuting with
 the projections of the ancillas. Source: arXiv:1303.5040v3, line 1080 (the first order
@@ -118,7 +118,7 @@ theorem penalty_apply_of_commute [Fintype ι] (hDp : ∀ i, Commute D ((M.plaq i
     (Δ : ℝ) (u : E) : D (M.penalty Δ u) = M.penalty Δ (D u) := by
   simp only [penalty_apply, map_sum, map_smul, map_sub]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← Module.End.mul_apply D ((M.plaq i).proj 0), (hDp i).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp D ((M.plaq i).proj 0), (hDp i).eq, mul_apply_eq_comp]
 
 /-- **The loop method with the electric term.** Let `D` be symmetric and commute with the
 projections of the ancillas, with `‖D x‖ ≤ d ‖x‖`, `‖D V x - V D x‖ ≤ c ‖x‖` and
@@ -164,7 +164,7 @@ theorem exists_hasEigenvalue_electric [Fintype ι] [FiniteDimensional ℂ E] {Δ
   have hxe := mem_eigenspace_iff.mp hx.1
   rw [hT, LinearMap.add_apply, M.fourthOrderOn_eq hΔ hR, ← hcC] at hxe
   refine ⟨μ - c₀, hasEigenvalue_of_hasEigenvector ⟨mem_eigenspace_iff.mpr ?_, hx.2⟩, ?_⟩
-  · simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hxe ⊢
+  · simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hxe ⊢
     push_cast
     rw [sub_smul, ← hxe]
     abel

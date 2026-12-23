@@ -110,8 +110,8 @@ theorem vertical_succ (hL : 2 ≤ L) (hc : (squareTorus L).IsBridgeless c)
 theorem natCast_injOn_four (hL : 4 ≤ L) (x : ZMod L) :
     Set.InjOn (fun k : Fin 4 ↦ x + ((k : ℕ) : ZMod L)) Set.univ := by
   intro k _ k' _ h
-  simp only [add_right_inj, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (k.2.trans_le hL),
-    Nat.mod_eq_of_lt (k'.2.trans_le hL)] at h
+  simp only [add_right_inj, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (k.isLt.trans_le hL),
+    Nat.mod_eq_of_lt (k'.isLt.trans_le hL)] at h
   exact Fin.ext h
 
 /-- **A nonempty bridgeless set of links of the torus has at least four links** for `L ≥ 4`: if

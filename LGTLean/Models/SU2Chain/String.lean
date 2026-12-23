@@ -91,7 +91,7 @@ theorem casimir_mul_U_mul_noFlux (g2 : ℂ) (a b : Fin 2) :
     (g2 / 2) • SU2Half.casimirL * SU2Half.U a b * noFlux =
       (3 / 8 * g2) • (SU2Half.U a b * noFlux) := by
   refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, SU2Half.casimirL_apply, noFlux,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, SU2Half.casimirL_apply, noFlux,
     LinearMap.coe_mk, AddHom.coe_mk, SU2Half.U_apply]
   ext i j
   · simp

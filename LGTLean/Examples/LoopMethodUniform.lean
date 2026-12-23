@@ -136,7 +136,7 @@ variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 /-- `A (B x) = B (A x)` for commuting operators. -/
 private theorem comm_apply {A B : Module.End ℂ E} (h : Commute A B) (x : E) :
     A (B x) = B (A x) := by
-  rw [← Module.End.mul_apply, h.eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
 /-- The span of a subfamily of an orthonormal basis has the dimension of the subfamily (the
 private `finrank_span_image` of `LGT.FeshbachConverse`). -/
@@ -182,12 +182,12 @@ theorem commute_proj_plaquetteOp (x : ZMod 4) :
 theorem norm_hop_pow_apply (k : ℕ) (u : E) : ‖(L.hop ^ k) u‖ = ‖u‖ := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, L.norm_hop_apply, ih]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, L.norm_hop_apply, ih]
 
 theorem norm_hopInv_pow_apply (k : ℕ) (u : E) : ‖(L.hopInv ^ k) u‖ = ‖u‖ := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, L.norm_hopInv_apply, ih]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, L.norm_hopInv_apply, ih]
 
 /-- An eigenvalue `t` of `U_□ + U_□†` satisfies `|t| ≤ 2`. -/
 theorem abs_le_two_of_plaquetteOp {t : ℝ} {ψ : E} (hψ0 : ψ ≠ 0)
@@ -256,7 +256,7 @@ def restrict : Plaquette W where
   proj_mul_proj x y := by
     ext u
     have h := congrArg (fun X : Module.End ℂ E ↦ X u) (L.proj_mul_proj x y)
-    split_ifs at h ⊢ <;> simpa [Module.End.mul_apply] using h
+    split_ifs at h ⊢ <;> simpa [mul_apply_eq_comp] using h
   sum_proj := by
     ext u
     have h := congrArg (fun X : Module.End ℂ E ↦ X u) L.sum_proj
@@ -265,15 +265,15 @@ def restrict : Plaquette W where
   hop_mul_hopInv := by
     ext u
     have h := congrArg (fun X : Module.End ℂ E ↦ X u) L.hop_mul_hopInv
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   hopInv_mul_hop := by
     ext u
     have h := congrArg (fun X : Module.End ℂ E ↦ X u) L.hopInv_mul_hop
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   hop_mul_proj x := by
     ext u
     have h := congrArg (fun X : Module.End ℂ E ↦ X u) (L.hop_mul_proj x)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
 
 /-- The Hamiltonian of the restricted plaquette is the restriction of the Hamiltonian. -/
 theorem coe_restrict_apply (Δ ε : ℝ) (u : W) :
@@ -382,7 +382,7 @@ theorem proj_apply_ne_zero {Δ ε e : ℝ} (hΔ : 0 < Δ) (h8 : 8 * |ε| ≤ Δ)
   intro h0
   have hV : L.hopping ε ψ = ((e - Δ : ℝ) : ℂ) • ψ := by
     rw [LinearMap.add_apply, penalty, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, h0, sub_zero] at hψ
+      one_apply_eq_self, h0, sub_zero] at hψ
     rw [Complex.ofReal_sub, sub_smul, ← hψ, add_sub_cancel_left]
   have h1 := L.norm_hopping_apply_le ε ψ
   rw [hV, norm_smul, Complex.norm_real, Real.norm_eq_abs] at h1

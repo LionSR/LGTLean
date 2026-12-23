@@ -290,7 +290,7 @@ theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
   refine (norm_digitalStep_pow_mul_attachKet_sub_le c hL elec helec lamE lamB lamGM m z hk).trans ?_
   have hexp : Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) ≤
       Real.exp (11 * (‖z‖ * normSum A digitalOrder)) := by
-    rw [← Real.exp_nat_mul, Real.exp_le_exp, norm_div, Complex.norm_natCast]
+    rw [← Real.exp_natCast_mul, Real.exp_le_exp, norm_div, Complex.norm_natCast]
     have h83 : ((8 * k + 3 : ℕ) : ℝ) * (‖z‖ / k * normSum A digitalOrder) =
         (8 + 3 / k) * (‖z‖ * normSum A digitalOrder) := by
       field_simp

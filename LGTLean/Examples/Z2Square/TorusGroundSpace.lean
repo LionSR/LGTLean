@@ -191,7 +191,7 @@ theorem mem_toricCodeGroundSpace_iff'
     ψ ∈ toricCodeGroundSpace L ↔ ψ ∈ (system (L := L)).physical ∧
       ∀ v, (system (L := L)).wilsonLoop (squarePlaquette v) ψ = ψ := by
   simp only [toricCodeGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 /-- **The ground space of the toric-code limit is the gauge-invariant eigenspace of the ground
 energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 600–603. -/
@@ -265,7 +265,7 @@ def toricCodeGroundEquiv : toricCodeGroundSpace L ≃ₗ[ℂ] (ℤˣ × ℤˣ �
     simp
   invFun f := ⟨(configBasis _ _).equivFun.symm (groundCoeff f), equivFun_symm_groundCoeff_mem f⟩
   left_inv ψ := by
-    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.1).mp ψ.2
+    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.val).mp ψ.property
     refine Subtype.ext ((configBasis _ _).ext_elem fun p ↦ ?_)
     simp only [configBasis_repr_equivFun_symm, groundCoeff]
     split_ifs with h

@@ -181,7 +181,7 @@ theorem phiZeroOp_apply (x : FluxSpace E) :
 theorem phiZeroOp_mul_fluxSite [DecidableEq E] {e : E} {K : Module.End ℂ (ℤ →₀ ℂ)}
     (hK : phiZero ∘ₗ K = phiZero) : phiZeroOp E * fluxSite E e K = phiZeroOp E := by
   refine LinearMap.ext fun x ↦ ?_
-  rw [Module.End.mul_apply, phiZeroOp_apply, phiZeroOp_apply, ← LinearMap.comp_apply,
+  rw [mul_apply_eq_comp, phiZeroOp_apply, phiZeroOp_apply, ← LinearMap.comp_apply,
     phiZeroAll_comp_fluxSite E hK]
 
 /-- `|{l = 0}⟩⟨{φ = 0}| e^{iφ_ℓ} = |{l = 0}⟩⟨{φ = 0}|`. -/
@@ -360,7 +360,7 @@ theorem chargeChar_injective : Function.Injective (chargeChar (V := V)) := by
 theorem link_leftRight_single (x y : Circle) (l : ℤ) :
     (link.leftRight (x, y) : Module.End ℂ (ℤ →₀ ℂ)) (Finsupp.single l 1) =
       Finsupp.single l (((y / x) ^ l : Circle) : ℂ) := by
-  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
   change diagEnd (AbelianFlux.fluxChar _ x⁻¹)
     (diagEnd (AbelianFlux.fluxChar _ y) (Finsupp.single l 1)) = _
   simp [diagEnd_single, AbelianFlux.fluxChar, AbelianFlux.integerPairing,

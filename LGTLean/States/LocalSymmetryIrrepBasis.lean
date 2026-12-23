@@ -111,11 +111,11 @@ theorem sum_smul_basisChange_eq {κ : Type*} [Fintype κ] {Θ : Matrix α α ℂ
     (hT : ∀ i, ∑ j, Θ i j • T j = T i) (p : κ) :
     ∑ q, M p q • ∑ i, U q i • T i = ∑ i, U p i • T i := by
   calc ∑ q, M p q • ∑ i, U q i • T i = ∑ i, (M * U) p i • T i := by
-        simp only [Finset.smul_sum, smul_smul, mul_apply, Finset.sum_smul]
+        simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
         exact Finset.sum_comm
     _ = ∑ i', U p i' • ∑ i, Θ i' i • T i := by
         rw [← hU]
-        simp only [mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
+        simp only [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
         exact Finset.sum_comm
     _ = _ := by simp only [hT]
 

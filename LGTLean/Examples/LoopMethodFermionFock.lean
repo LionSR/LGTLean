@@ -316,11 +316,11 @@ theorem eq_occupied_of_mem_lowSpace (he : Function.Surjective e)
   set w : EuclideanSpace ℂ (Finset n × κ) :=
     ((u : (fockPlaquette e rest hW hWW).sector) : EuclideanSpace ℂ (Finset n × κ))
   have hl : ∀ s, (hilbertCAR n κ).number (e (s, rest s)) w = w :=
-    (FermionPlaquette.mem_lowSpace _).mp u.2
+    (FermionPlaquette.mem_lowSpace _).mp u.property
   have hc : ∀ s, ∑ x, (hilbertCAR n κ).number (e (s, x)) w = w := fun s ↦
     ((CARFamily.count_apply _ _ _).symm.trans
       ((fockPlaquette e rest hW hWW).count_apply_of_mem
-        (u : (fockPlaquette e rest hW hWW).sector).2 s))
+        (u : (fockPlaquette e rest hW hWW).sector).property s))
   ext ⟨S, k⟩
   rw [occupied_apply]
   by_cases hS : S = restSet e rest

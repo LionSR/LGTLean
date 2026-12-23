@@ -108,16 +108,16 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
 theorem commute_matterEmb_wilsonLine (v : V) (b : AM v) :
     ∀ {x y : V} (p : Λ.Path x y) (i j : n), Commute (S.matterEmb v b) (S.wilsonLine p i j)
   | _, _, .nil _, i, j => by
-    simp only [wilsonLine_nil, one_apply]
+    simp only [wilsonLine_nil, Matrix.one_apply]
     split_ifs
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e p, i, j => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       ((S.link_matter_commute e v _ b).symm).mul_right (commute_matterEmb_wilsonLine v b p k j)
   | _, _, .backward e p, i, j => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       ((S.link_matter_commute e v _ b).symm).mul_right (commute_matterEmb_wilsonLine v b p k j)
 
@@ -126,18 +126,18 @@ theorem commute_linkEmb_wilsonLine [DecidableEq E] {e : E} (a : AL e) :
     ∀ {x y : V} (p : Λ.Path x y), e ∉ p.links → ∀ i j : n,
       Commute (S.linkEmb e a) (S.wilsonLine p i j)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply]
+    simp only [wilsonLine_nil, Matrix.one_apply]
     split_ifs
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e' p, h, i, j => by
     simp only [Lattice.Path.links, Finset.mem_insert, not_or] at h
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       (S.link_commute h.1 _ _).mul_right (commute_linkEmb_wilsonLine a p h.2 k j)
   | _, _, .backward e' p, h, i, j => by
     simp only [Lattice.Path.links, Finset.mem_insert, not_or] at h
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       (S.link_commute h.1 _ _).mul_right (commute_linkEmb_wilsonLine a p h.2 k j)
 
@@ -365,13 +365,13 @@ theorem electric_mul_wilsonLine_mul_proj
         S.wilsonLine p i j * S.electric C * S.fluxFree P₀ p.links +
           (c * p.length) • (S.wilsonLine p i j * S.fluxFree P₀ p.links)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
+    simp only [wilsonLine_nil, Matrix.one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
       zero_smul, add_zero]
     split_ifs <;> simp
   | _, _, .forward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := hp
     have ih := electric_mul_wilsonLine_mul_proj hCU hCP₀ hCP p hp
-    simp only [wilsonLine_forward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_forward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -402,13 +402,13 @@ theorem electric_mul_wilsonLine_mul_proj_of_card
         S.wilsonLine p i j * S.electric C * S.fluxFree P₀ p.links +
           (c * p.length) • (S.wilsonLine p i j * S.fluxFree P₀ p.links)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
+    simp only [wilsonLine_nil, Matrix.one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
       zero_smul, add_zero]
     split_ifs <;> simp
   | _, _, .forward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
     have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
-    simp only [wilsonLine_forward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_forward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -423,7 +423,7 @@ theorem electric_mul_wilsonLine_mul_proj_of_card
   | _, _, .backward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
     have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
-    simp only [wilsonLine_backward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_backward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -535,7 +535,7 @@ theorem strongCoupling_fermionHopping (hNτ : ∀ v, Commute (N v) (τ v))
   have hm := LinearMap.congr_fun (S'.matterNumber_mul_fermionHopping τ N hNτ hN₁ hN₂ m p) ω
   have he := LinearMap.congr_fun
     (S'.electric_mul_fermionHopping_mul_proj C P₀ c τ hCU hCP₀ hCP p hp) ω
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, hQ,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, hQ,
     Module.algebraMap_end_apply] at hm he
   have h0 : S'.fermionHopping τ p ((∑ v, m v • S'.matterEmb v (N v)) ω) +
       S'.fermionHopping τ p (S'.electric C ω) = E₀ • S'.fermionHopping τ p ω := by
@@ -565,7 +565,7 @@ theorem electric_wilsonLine_of_card
     S'.electric C (S'.wilsonLine p i j ω) = (E₀ + c * p.length) • S'.wilsonLine p i j ω := by
   have h := LinearMap.congr_fun
     (S'.electric_mul_wilsonLine_mul_proj_of_card C P₀ c hCU hCUrev hCP₀ p hp i j) ω
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, hQ, hω,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, hQ, hω,
     map_smul] at h
   rw [h, add_smul]
 

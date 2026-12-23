@@ -488,17 +488,17 @@ theorem commute_gaugeMatterUnit_wilsonLine (x : V) :
     ∀ {y z : V} (p : Λ.Path y z) (a b : n),
       Commute (S.gaugeMatterUnit hP x : 𝒜) (S.wilsonLine p a b)
   | _, _, .nil _, a, b => by
-    rw [wilsonLine_nil, one_apply]
+    rw [wilsonLine_nil, Matrix.one_apply]
     split
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e' p, a, b => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (S.commute_gaugeMatterUnit_U hP x e' a c).mul_right
         (commute_gaugeMatterUnit_wilsonLine x p c b)
   | _, _, .backward e' p, a, b => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (S.commute_gaugeMatterUnit_Urev hP x e' a c).mul_right
         (commute_gaugeMatterUnit_wilsonLine x p c b)

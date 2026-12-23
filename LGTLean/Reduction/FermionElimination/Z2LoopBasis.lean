@@ -132,7 +132,7 @@ theorem qubitSite_tprod (e : E) (a : Qubit) (v : E → Fin 2 → ℂ) :
 theorem qubitSite_pauliZ_configBasis (e : E) (z : E → ℤˣ) :
     qubitSite E e pauliZ (configBasis E z) = sgn (z e) • configBasis E z := by
   rw [configBasis_apply, qubitSite_tprod, pauliZ_mulVec_qubitBasis,
-    MultilinearMap.map_update_smul, Function.update_eq_self]
+    MultilinearMap.map_update_smul, RingHom.id_apply, Function.update_eq_self]
 
 /-- `X_ℓ^s |z⟩ = |z'⟩` with `z'_ℓ = s z_ℓ` and `z'` equal to `z` at the other links
 (arXiv:1805.05347, lines 376–379). -/
@@ -156,10 +156,10 @@ theorem zString_qubitSite_configBasis (z : E → ℤˣ) :
         sgn (p.holonomy z) • configBasis E z
   | _, _, .nil _ => by simp [sgn]
   | _, _, .forward e p => by
-    rw [zString_forward, Module.End.mul_apply, zString_qubitSite_configBasis z p, map_smul,
+    rw [zString_forward, mul_apply_eq_comp, zString_qubitSite_configBasis z p, map_smul,
       qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_forward, sgn_mul, mul_comm]
   | _, _, .backward e p => by
-    rw [zString_backward, Module.End.mul_apply, zString_qubitSite_configBasis z p, map_smul,
+    rw [zString_backward, mul_apply_eq_comp, zString_qubitSite_configBasis z p, map_smul,
       qubitSite_pauliZ_configBasis, smul_smul, Lattice.Path.holonomy_backward, sgn_mul, sgn_inv,
       mul_comm]
 
@@ -180,7 +180,7 @@ theorem vertexFlip_configBasis (t : V → ℤˣ) (z : E → ℤˣ) :
     vertexFlip Λ t (configBasis E z) =
       configBasis E ((fun e ↦ t (Λ.src e) * t (Λ.dst e)) * z) := by
   rw [configBasis_apply, configBasis_apply, vertexFlip, PiTensorProduct.map_tprod]
-  simp only [Matrix.toLin'_apply, flip_mulVec_qubitBasis, Pi.mul_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, flip_mulVec_qubitBasis, Pi.mul_apply]
 
 /-! ### The sector of a configuration -/
 
@@ -275,10 +275,10 @@ omit [DecidableEq E] in
 theorem linearIndependent_vertexFlip_configBasis (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) (c : E → ℤˣ) :
     LinearIndependent ℂ fun t : {t : V → ℤˣ // t o = 1} ↦
-      vertexFlip Λ t.1 (configBasis E c) := by
+      vertexFlip Λ t.val (configBasis E c) := by
   simp only [vertexFlip_configBasis]
   refine (configBasis E).linearIndependent.comp _ fun t t' htt ↦ Subtype.ext ?_
-  refine eq_of_coboundary_eq hconn o (t.2.trans t'.2.symm) fun e ↦ ?_
+  refine eq_of_coboundary_eq hconn o (t.property.trans t'.property.symm) fun e ↦ ?_
   exact congrFun (mul_right_cancel htt) e
 
 /-- **The states `A_t |c⟩` with `t_o = 1` span the sector `c`** on a connected lattice: every
@@ -287,10 +287,10 @@ configuration `z` with the holonomies of `c` is `A_t |c⟩`, for `t` the holonom
 theorem span_vertexFlip_configBasis (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V)
     (c : E → ℤˣ) :
     Submodule.span ℂ (Set.range fun t : {t : V → ℤˣ // t o = 1} ↦
-      vertexFlip Λ t.1 (configBasis E c)) = auxSpace Λ c := by
+      vertexFlip Λ t.val (configBasis E c)) = auxSpace Λ c := by
   refine le_antisymm (Submodule.span_le.2 ?_) fun ψ hψ ↦ ?_
   · rintro _ ⟨t, rfl⟩
-    exact vertexFlip_configBasis_mem_auxSpace c t.1
+    exact vertexFlip_configBasis_mem_auxSpace c t.val
   rw [← (configBasis E).sum_repr ψ]
   refine Submodule.sum_mem _ fun z _ ↦ ?_
   by_cases hz : (configBasis E).repr ψ z = 0
@@ -320,7 +320,7 @@ def loopBasis (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V) (c : E → �
 
 theorem loopBasis_apply (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V) (c : E → ℤˣ)
     (t : {t : V → ℤˣ // t o = 1}) :
-    (loopBasis hconn o c t : QubitSpace E) = vertexFlip Λ t.1 (configBasis E c) := by
+    (loopBasis hconn o c t : QubitSpace E) = vertexFlip Λ t.val (configBasis E c) := by
   simp [loopBasis, Module.Basis.span_apply]
 
 omit [Fintype E] in

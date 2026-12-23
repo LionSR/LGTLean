@@ -194,7 +194,7 @@ omit [Fintype n] in
 /-- `c_a c†_a = 1 - c†_a c_a`. -/
 theorem c_cdag_self_apply (a : n) (x : Fock n) : c a (cdag a x) = x - cdag a (c a x) := by
   have h := LinearMap.congr_fun (c_cdag a a) x
-  simp only [LinearMap.add_apply, Module.End.mul_apply, ite_true, Module.End.one_apply] at h
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, ite_true, one_apply_eq_self] at h
   rw [eq_sub_iff_add_eq, h]
 
 /-- `c_a |s⟩ = ε_{a,s∖{a}} |s ∖ {a}⟩` for `a ∈ s`. -/
@@ -209,7 +209,7 @@ theorem c_basis_of_mem {a : n} {s : Finset n} (ha : a ∈ s) :
 /-- The number operator `n_a` of a colour is diagonal: `1` on the sets containing `a`. -/
 theorem number_basis (a : n) (s : Finset n) :
     number a (basis n s) = if a ∈ s then basis n s else 0 := by
-  rw [number, Module.End.mul_apply]
+  rw [number, mul_apply_eq_comp]
   split_ifs with ha
   · rw [c_basis_of_mem ha, map_smul, cdag_basis_of_notMem (Finset.notMem_erase a s), smul_smul,
       insertSign_mul_self (Finset.notMem_erase a s), one_smul, Finset.insert_erase ha]
@@ -303,7 +303,7 @@ theorem diagEnd_mul_basisConj_cdag (a : n) {f g : Finset n → ℂ}
     (h : ∀ t, a ∉ t → f (insert a t) = g t) :
     diagEnd f * basisConj n (cdag a) = basisConj n (cdag a) * diagEnd g :=
   Finsupp.lhom_ext fun t r ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, basisConj_cdag_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, basisConj_cdag_single]
     split_ifs with ha
     · rw [map_zero]
     · rw [diagEnd_single, h t ha, mul_left_comm]
@@ -314,7 +314,7 @@ theorem diagEnd_mul_basisConj_c (a : n) {f g : Finset n → ℂ}
     (h : ∀ s, a ∈ s → f (s.erase a) = g s) :
     diagEnd f * basisConj n (c a) = basisConj n (c a) * diagEnd g :=
   Finsupp.lhom_ext fun s r ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, basisConj_c_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, basisConj_c_single]
     split_ifs with ha
     · rw [diagEnd_single, h s ha, mul_left_comm]
     · rw [map_zero]
@@ -411,8 +411,8 @@ theorem secondQ_smul_one_basis (z : ℂ) (s : Finset n) :
   rw [basis_eq, secondQ_apply, map_list_prod, List.map_ofFn]
   have h : ∀ m : n → ℂ, ExteriorAlgebra.map (Matrix.toLin' (z • (1 : Matrix n n ℂ)))
       (ExteriorAlgebra.ι ℂ m) = z • ExteriorAlgebra.ι ℂ m := fun m ↦ by
-    rw [ExteriorAlgebra.map_apply_ι, map_smul, Matrix.toLin'_one, LinearMap.smul_apply,
-      LinearMap.id_apply, map_smul]
+    rw [ExteriorAlgebra.map_apply_ι, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one,
+      LinearMap.smul_apply, LinearMap.id_apply, map_smul]
   have key : ∀ {k : ℕ} (F : Fin k → Fock n),
       (List.ofFn fun i ↦ z • F i).prod = z ^ k • (List.ofFn F).prod := fun {k} F ↦ by
     induction k with

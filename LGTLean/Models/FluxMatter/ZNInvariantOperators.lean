@@ -141,13 +141,13 @@ theorem creationLeg_tensorBasis {x j : V} (p : Λ.Path x j) (occ : V → Bool) (
     creationLeg χ u hc Λ s p (tensorBasis 𝕜 occ l) =
       (if occ x then 0 else 1 : 𝕜) •
         tensorBasis 𝕜 (Function.update occ x true) (fun e ↦ l e + p.flow e • u) := by
-  rw [creationLeg, Module.End.mul_apply, wilsonLine_tensorBasis, create_tensorBasis]
+  rw [creationLeg, mul_apply_eq_comp, wilsonLine_tensorBasis, create_tensorBasis]
 
 theorem annihilationLeg_tensorBasis {j x : V} (p : Λ.Path j x) (occ : V → Bool) (l : E → F) :
     annihilationLeg χ u hc Λ s p (tensorBasis 𝕜 occ l) =
       (if occ x then 1 else 0 : 𝕜) •
         tensorBasis 𝕜 (Function.update occ x false) (fun e ↦ l e + p.flow e • u) := by
-  rw [annihilationLeg, Module.End.mul_apply, annihilate_tensorBasis, map_smul,
+  rw [annihilationLeg, mul_apply_eq_comp, annihilate_tensorBasis, map_smul,
     wilsonLine_tensorBasis]
 
 /-- **The action of a creation junction**: on a state empty at the distinct starts `x_i` of its
@@ -163,7 +163,7 @@ theorem creationJunction_tensorBasis {j : V} (legs : List (Σ x : V, Λ.Path x j
   | nil => simp [creationJunction]
   | cons q legs ih =>
     rw [List.map_cons, List.nodup_cons] at hnd
-    rw [creationJunction, List.map_cons, List.prod_cons, Module.End.mul_apply]
+    rw [creationJunction, List.map_cons, List.prod_cons, mul_apply_eq_comp]
     erw [ih hnd.2 fun q' h ↦ hocc q' (List.mem_cons_of_mem _ h)]
     have hq : (if q.1 ∈ legs.map Sigma.fst then true else occ q.1) = false := by
       simp [hnd.1, hocc q List.mem_cons_self]
@@ -193,7 +193,7 @@ theorem annihilationJunction_tensorBasis {j : V} (legs : List (Σ x : V, Λ.Path
   | nil => simp [annihilationJunction]
   | cons q legs ih =>
     rw [List.map_cons, List.nodup_cons] at hnd
-    rw [annihilationJunction, List.map_cons, List.prod_cons, Module.End.mul_apply]
+    rw [annihilationJunction, List.map_cons, List.prod_cons, mul_apply_eq_comp]
     erw [ih hnd.2 fun q' h ↦ hocc q' (List.mem_cons_of_mem _ h)]
     have hq : (if q.1 ∈ legs.map Sigma.fst then false else occ q.1) = true := by
       simp [hnd.1, hocc q List.mem_cons_self]
@@ -405,7 +405,7 @@ theorem notMem_span_closureDiagSet_of_particleNumber [Finite E] [CharZero 𝕜]
     (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ F)).repr
       (A (tensorBasis 𝕜 p.1 p.2)) q)
     (commute_of_mem_span_closureDiagSet hS hT (fun m : ℤ ↦ (m : 𝕜)) hD).eq
-  simp only [Module.End.mul_apply, hD, map_smul, hH] at key
+  simp only [mul_apply_eq_comp, hD, map_smul, hH] at key
   rw [← tensorBasisBasis_apply q] at key
   simp only [Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
     mul_one] at key
@@ -635,7 +635,7 @@ theorem exists_mem_closure_apply_tensorBasis_loops [NeZero N]
       | zero => intro occ l; simp
       | succ k ihk =>
         intro occ l
-        rw [pow_succ, Module.End.mul_apply, hL, wilsonLoop_tensorBasis]
+        rw [pow_succ, mul_apply_eq_comp, hL, wilsonLoop_tensorBasis]
         erw [ihk]
         congr 1
         rw [succ_nsmul]
@@ -646,7 +646,7 @@ theorem exists_mem_closure_apply_tensorBasis_loops [NeZero N]
       (Submonoid.pow_mem _ (Submonoid.subset_closure hLS) _), fun occ l ↦ ?_⟩
     have hc2 : (c.2.val • fun e ↦ c.1.2.flow e • (1 : ZMod N)) = fun e ↦ c.1.2.flow e • c.2 :=
       funext fun e ↦ by simp [nsmul_eq_mul, zsmul_eq_mul, mul_comm]
-    rw [Module.End.mul_apply, hpow, hWs, hc2, List.map_cons, List.sum_cons, add_assoc]
+    rw [mul_apply_eq_comp, hpow, hWs, hc2, List.map_cons, List.sum_cons, add_assoc]
 
 omit [DecidableEq V] [DecidableEq E] [Fintype E] in
 /-- One step of the realization: a product `G` of generators moves the state toward the target
@@ -667,7 +667,7 @@ theorem realize_mul {F : Type*} [AddCommGroup F] {a a' : V → ℤ} {u uG u' : E
   obtain ⟨σ, occm, hσ, hGs, hm⟩ := hG occ occ' l h
   obtain ⟨ε, hε, hWs⟩ := hW' occm occ' (l + uG) hm
   refine ⟨σ * ε, by rw [mul_mul_mul_comm, hσ, hε, one_mul], ?_⟩
-  rw [Module.End.mul_apply, hGs, map_smul, hWs, smul_smul, add_assoc, hu]
+  rw [mul_apply_eq_comp, hGs, map_smul, hWs, smul_smul, add_assoc, hu]
 
 /-- **A flux transfer whose divergence is the change of the charges modulo `N` is made, up to a
 sign, by Wilson loops, strings and junctions of `N` strings.** Suppose the generators `S` contain

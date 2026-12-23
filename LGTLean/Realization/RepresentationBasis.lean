@@ -122,7 +122,7 @@ theorem blockOp_mul_blockOp_single_apply (nbr : ι → Finset ι)
     (X : Matrix (d J) (d J) ℂ) (L : ι) :
     (blockOp nbr a b * blockOp nbr a' b') (DFinsupp.single J X) L =
       ∑ K ∈ nbr J, if L ∈ nbr K then a K L * (a' J K * X * b' J K) * b K L else 0 := by
-  rw [Module.End.mul_apply, blockOp_single, map_sum, DFinsupp.finsetSum_apply]
+  rw [mul_apply_eq_comp, blockOp_single, map_sum, DFinsupp.finsetSum_apply]
   exact Finset.sum_congr rfl fun K _ ↦ blockOp_single_apply nbr a b K _ L
 
 omit [∀ J, DecidableEq (d J)] in
@@ -189,7 +189,7 @@ theorem leftHom_mul_blockOp (g : G) (nbr : ι → Finset ι) {a a' : ∀ J K, Ma
     (h : ∀ J K, (D K g⁻¹)ᵀ * a J K = a' J K * (D J g⁻¹)ᵀ) :
     leftHom D g * blockOp nbr a b = blockOp nbr a' b * leftHom D g := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, leftHom_single, leftHom_apply, blockOp_single_apply]
+  simp only [mul_apply_eq_comp, leftHom_single, leftHom_apply, blockOp_single_apply]
   split_ifs
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h, Matrix.mul_assoc (a' J K)]
   · simp
@@ -199,7 +199,7 @@ theorem rightHom_mul_blockOp (g : G) (nbr : ι → Finset ι) (a : ∀ J K, Matr
     {b b' : ∀ J K, Matrix (d J) (d K) ℂ} (h : ∀ J K, b J K * (D K g)ᵀ = (D J g)ᵀ * b' J K) :
     rightHom D g * blockOp nbr a b = blockOp nbr a b' * rightHom D g := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, rightHom_single, rightHom_apply, blockOp_single_apply]
+  simp only [mul_apply_eq_comp, rightHom_single, rightHom_apply, blockOp_single_apply]
   split_ifs
   · rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
   · simp
@@ -335,7 +335,7 @@ theorem trace_Urev_mul_U (C : Coupling D Dj)
       ∑ K ∈ C.nbr J, if J'' ∈ C.nbr K then (C.φ m' J'' K)ᴴ * (C.φ m' J K * X * C.ψ m J K) *
         (C.ψ m J'' K)ᴴ else 0 := by
     intro m m'
-    rw [Module.End.mul_apply, U, blockOp_single, Urev, map_sum, DFinsupp.finsetSum_apply]
+    rw [mul_apply_eq_comp, U, blockOp_single, Urev, map_sum, DFinsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun K _ ↦ ?_
     rw [blockOp_single_apply, hφ', hψ']
   simp only [LinearMap.sum_apply, DFinsupp.finsetSum_apply, hterm]

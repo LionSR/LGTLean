@@ -150,7 +150,7 @@ theorem endpointAction_congr {Yh Yt Yh' Yt' : (e : E) → Matrix (D e) (D e) ℂ
     endpointAction Λ D Yh Yt v = endpointAction Λ D Yh' Yt' v := by
   funext η η'
   refine Finset.prod_congr rfl fun p _ ↦ ?_
-  have hp := p.2
+  have hp := p.property
   unfold endpointVertex at hp
   split_ifs at hp ⊢
   · rw [hh _ hp]
@@ -335,14 +335,14 @@ theorem blocked_eq_sum_linkWeight (A : (v : V) → LocalConfig Λ.src Λ.dst D v
     (hB : ∀ e, Sum.inr e ∈ R → ∀ t', B' e t' = ∑ t, W e t' t • B e t)
     (φ' : RegionPhys P K' R) (γ : BoundaryConfig Λ D R) :
     blocked Λ D A B' R φ' γ =
-      ∑ φ : RegionPhys P K R, (∏ x, linkWeight W x.1 (φ' x) (φ x)) * blocked Λ D A B R φ γ := by
+      ∑ φ : RegionPhys P K R, (∏ x, linkWeight W x.val (φ' x) (φ x)) * blocked Λ D A B R φ γ := by
   unfold blocked
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ι _ ↦ ?_
   simp_rw [← Finset.prod_mul_distrib]
   rw [← Fintype.prod_sum
-    (fun x s ↦ linkWeight W x.1 (φ' x) s * siteFactor Λ D A B R x s (glue γ ι))]
+    (fun x s ↦ linkWeight W x.val (φ' x) s * siteFactor Λ D A B R x s (glue γ ι))]
   refine Finset.prod_congr rfl fun x _ ↦ ?_
   rcases x with ⟨v | e, h⟩
   · simp only [siteFactor, linkWeight]
@@ -367,7 +367,7 @@ theorem IsInjectiveRegion.of_linkWeight [∀ v, Finite (P v)]
   refine hinj (funext fun φ' ↦ ?_)
   have hc : ∀ c : BoundaryConfig Λ D R → ℂ, ∑ γ, c γ * blocked Λ D A B' R φ' γ =
       ∑ φ : RegionPhys P K R,
-        (∏ x, linkWeight W x.1 (φ' x) (φ x)) * ∑ γ, c γ * blocked Λ D A B R φ γ := by
+        (∏ x, linkWeight W x.val (φ' x) (φ x)) * ∑ γ, c γ * blocked Λ D A B R φ γ := by
     intro c
     simp_rw [blocked_eq_sum_linkWeight A W hB φ', Finset.mul_sum]
     rw [Finset.sum_comm]

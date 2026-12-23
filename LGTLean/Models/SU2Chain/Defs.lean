@@ -134,7 +134,7 @@ theorem gauge_vacuum (g : Fin (L + 1) → G) :
     change SU2Fermion.secondQ (D (g n)) _ = _
     split_ifs <;> ext <;> simp [full, empty, hD]
   · funext e
-    simp only [GaugeLink.leftRight_apply, Units.val_mul]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change SU2Half.leftHom D _ (SU2Half.rightHom D _ SU2Half.vacuum) = SU2Half.vacuum
     ext <;> simp [SU2Half.vacuum]
 

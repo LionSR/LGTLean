@@ -88,11 +88,11 @@ def num (i : ι) : Module.End ℂ (Fock ι) :=
 
 theorem cr_single (i : ι) (n : ι → ℕ) (z : ℂ) :
     cr i (Finsupp.single n z) = Finsupp.single (n + e i) (sq (n i + 1) * z) := by
-  simp only [cr, Module.End.mul_apply, diagEnd_single, shiftEnd_single]
+  simp only [cr, mul_apply_eq_comp, diagEnd_single, shiftEnd_single]
 
 theorem an_single (i : ι) (n : ι → ℕ) (z : ℂ) :
     an i (Finsupp.single n z) = Finsupp.single (n - e i) (sq (n i) * z) := by
-  simp only [an, Module.End.mul_apply, diagEnd_single, shiftEnd_single]
+  simp only [an, mul_apply_eq_comp, diagEnd_single, shiftEnd_single]
 
 theorem sub_e_add_e {i : ι} {n : ι → ℕ} (h : n i ≠ 0) : n - e i + e i = n := by
   funext j
@@ -115,7 +115,7 @@ theorem add_e_apply_of_ne {i j : ι} (h : j ≠ i) (n : ι → ℕ) : (n + e i) 
 /-- `a†_i a_i = n_i`. -/
 theorem cr_mul_an (i : ι) : cr i * an i = num i :=
   Finsupp.lhom_ext fun n z ↦ by
-    rw [Module.End.mul_apply, an_single, cr_single, num, diagEnd_single]
+    rw [mul_apply_eq_comp, an_single, cr_single, num, diagEnd_single]
     by_cases h : n i = 0
     · simp [h]
     · rw [sub_e_add_e h]
@@ -126,7 +126,7 @@ theorem cr_mul_an (i : ι) : cr i * an i = num i :=
 /-- `a_i a†_i = n_i + 1`. -/
 theorem an_mul_cr (i : ι) : an i * cr i = diagEnd fun n ↦ (n i : ℂ) + 1 :=
   Finsupp.lhom_ext fun n z ↦ by
-    rw [Module.End.mul_apply, cr_single, an_single, diagEnd_single, add_e_sub_e]
+    rw [mul_apply_eq_comp, cr_single, an_single, diagEnd_single, add_e_sub_e]
     congr 1
     simp only [Pi.add_apply, e_self]
     rw [← mul_assoc, sq_mul_sq]
@@ -136,7 +136,7 @@ theorem an_mul_cr (i : ι) : an i * cr i = diagEnd fun n ↦ (n i : ℂ) + 1 :=
 /-- `a_j a†_i = a†_i a_j` for `i ≠ j`. -/
 theorem an_mul_cr_of_ne {i j : ι} (h : i ≠ j) : an j * cr i = cr i * an j :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, cr_single, an_single]
+    simp only [mul_apply_eq_comp, cr_single, an_single]
     by_cases hn : n j = 0
     · have : (n + e i) j = 0 := by rw [add_e_apply_of_ne (Ne.symm h)]; exact hn
       simp [hn, this]
@@ -159,7 +159,7 @@ theorem cr_mul_cr (i j : ι) : cr i * cr j = cr j * cr i := by
   by_cases h : i = j
   · rw [h]
   refine Finsupp.lhom_ext fun n z ↦ ?_
-  simp only [Module.End.mul_apply, cr_single]
+  simp only [mul_apply_eq_comp, cr_single]
   rw [add_e_apply_of_ne h, add_e_apply_of_ne (Ne.symm h), add_right_comm]
   congr 1
   ring
@@ -169,7 +169,7 @@ theorem an_mul_an (i j : ι) : an i * an j = an j * an i := by
   by_cases h : i = j
   · rw [h]
   refine Finsupp.lhom_ext fun n z ↦ ?_
-  simp only [Module.End.mul_apply, an_single]
+  simp only [mul_apply_eq_comp, an_single]
   have hl : n - e j - e i = n - e i - e j := by
     funext k
     simp only [Pi.sub_apply]
@@ -182,7 +182,7 @@ theorem an_mul_an (i j : ι) : an i * an j = an j * an i := by
 theorem diagEnd_mul_cr (f : (ι → ℕ) → ℂ) (i : ι) :
     diagEnd f * cr i = cr i * diagEnd (fun n ↦ f (n + e i)) :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, cr_single, diagEnd_single]
+    simp only [mul_apply_eq_comp, cr_single, diagEnd_single]
     congr 1
     ring
 
@@ -190,7 +190,7 @@ theorem diagEnd_mul_cr (f : (ι → ℕ) → ℂ) (i : ι) :
 theorem diagEnd_mul_an (f : (ι → ℕ) → ℂ) (i : ι) :
     diagEnd f * an i = an i * diagEnd (fun n ↦ f (n - e i)) :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, an_single, diagEnd_single]
+    simp only [mul_apply_eq_comp, an_single, diagEnd_single]
     congr 1
     ring
 
@@ -233,7 +233,7 @@ theorem diagEnd_mul_crAn (f : (ι → ℕ) → ℂ) (p q : ι)
     (hf : ∀ n : ι → ℕ, n q ≠ 0 → f (n - e q + e p) = f n) :
     diagEnd f * (cr p * an q) = cr p * an q * diagEnd f :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, an_single, cr_single, diagEnd_single]
+    simp only [mul_apply_eq_comp, an_single, cr_single, diagEnd_single]
     by_cases h : n q = 0
     · simp [h]
     · rw [hf n h]

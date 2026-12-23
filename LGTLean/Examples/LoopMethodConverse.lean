@@ -89,7 +89,7 @@ private theorem exists_odd_count [DecidableEq ι] {l : List ι} (h : Odd l.lengt
   push Not at hc
   have : Even l.length := by
     rw [← List.sum_toFinset_count_eq_length]
-    exact Finset.even_sum _ fun a _ ↦ Nat.not_odd_iff_even.mp (hc a)
+    exact Finset.even_sum _ fun a _ ↦ hc a
   exact (Nat.not_even_iff_odd.mpr h) this
 
 namespace LoopMethodBound
@@ -103,8 +103,8 @@ theorem inner_hop_pow (k : ℕ) (u w : E) :
     ⟪(L.hop ^ k) u, w⟫_ℂ = ⟪u, (L.hopInv ^ k) w⟫_ℂ := by
   induction k generalizing u with
   | zero => simp
-  | succ k ih => rw [pow_succ, pow_succ', Module.End.mul_apply, ih, L.inner_hop,
-      Module.End.mul_apply]
+  | succ k ih => rw [pow_succ, pow_succ', mul_apply_eq_comp, ih, L.inner_hop,
+      mul_apply_eq_comp]
 
 /-- `U_□ + U_□† = S⁴ + S⁻⁴` is symmetric. -/
 theorem isSymmetric_plaquetteOp : (L.hop ^ 4 + L.hopInv ^ 4).IsSymmetric := by
@@ -137,7 +137,7 @@ theorem thirdOrder_resolvent_eq_zero (Δ ε : ℝ) :
       L.resolvent Δ * L.hopping ε) :=
     AntiCommute.commute_mul (((hV.mul_commute hR).mul_commute hR).mul hV |>.mul_right hR) hV
   have h := congrArg (fun X : Module.End ℂ E ↦ X u) (L.proj_mul_proj_eq_zero hX)
-  simp only [Module.End.mul_apply, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
   rw [L.starProjection_lowSpace, h]
 
 /-- The fifth order vanishes: `P V R V R V R V R V P = 0`, by the parity. Source:
@@ -156,7 +156,7 @@ theorem fifthOrder_eq_zero (Δ ε : ℝ) :
       L.hopping ε * L.resolvent Δ * L.hopping ε * L.resolvent Δ * L.hopping ε) :=
     AntiCommute.commute_mul ((h3.mul_commute hR).mul hV |>.mul_right hR) hV
   have h := congrArg (fun X : Module.End ℂ E ↦ X u) (L.proj_mul_proj_eq_zero hX)
-  simp only [Module.End.mul_apply, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, L.mem_lowSpace.mp hu] at h
   rw [L.starProjection_lowSpace, h]
 
 variable [FiniteDimensional ℂ E]
@@ -260,7 +260,7 @@ theorem parity_resolvent (a : ι) (x : E) :
     (M.plaq a).parity (R x) = R ((M.plaq a).parity x) := by
   refine (resolvent_apply_eq hΔ (M.gap_penalty hΔ.le) hR
     (M.parity_mem_orthogonal a (hR x).1) ?_).symm
-  rw [← Module.End.mul_apply, ← (M.commute_parity_penalty a Δ).eq, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← (M.commute_parity_penalty a Δ).eq, mul_apply_eq_comp,
     (hR x).2, map_sub, M.parity_apply_of_mem (Submodule.starProjection_apply_mem _ _) a,
     M.starProjection_parity]
 

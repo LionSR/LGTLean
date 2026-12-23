@@ -169,9 +169,8 @@ theorem secondQ_mul_cdag (M : Matrix (Fin 2) (Fin 2) ℂ) (a : Fin 2) :
   · funext i
     fin_cases i <;> fin_cases a <;>
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply]
-      
   · have := hε' p.2.1
-    simp only [Module.End.mul_apply, cdag_apply, secondQ_apply, LinearMap.sum_apply,
+    simp only [mul_apply_eq_comp, cdag_apply, secondQ_apply, LinearMap.sum_apply,
       LinearMap.smul_apply, Prod.snd_sum, Prod.smul_snd, smul_eq_mul]
     rw [this]
     fin_cases a <;>
@@ -194,7 +193,7 @@ theorem secondQ_mul_c {M N : Matrix (Fin 2) (Fin 2) ℂ} (h : N * M = 1) (a : Fi
       mul_comm, hdet, one_smul]
   refine LinearMap.ext fun p ↦ ?_
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · simp only [Module.End.mul_apply, c_apply, secondQ_apply, LinearMap.sum_apply,
+  · simp only [mul_apply_eq_comp, c_apply, secondQ_apply, LinearMap.sum_apply,
       LinearMap.smul_apply, Prod.fst_sum, Prod.smul_fst, smul_eq_mul]
     rw [show ∑ x, N a x * (M *ᵥ p.2.1) x = (N *ᵥ (M *ᵥ p.2.1)) a from rfl,
       Matrix.mulVec_mulVec, h, Matrix.one_mulVec]
@@ -202,7 +201,7 @@ theorem secondQ_mul_c {M N : Matrix (Fin 2) (Fin 2) ℂ} (h : N * M = 1) (a : Fi
     have := congrFun (congrFun key i) a
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two] at this
-    simp only [Module.End.mul_apply, c_apply, secondQ_apply, Fin.sum_univ_two,
+    simp only [mul_apply_eq_comp, c_apply, secondQ_apply, Fin.sum_univ_two,
       LinearMap.add_apply, LinearMap.smul_apply, Prod.snd_add, Prod.smul_snd, Prod.fst_add,
       Prod.smul_fst, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct]

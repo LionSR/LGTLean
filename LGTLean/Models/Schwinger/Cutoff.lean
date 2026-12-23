@@ -201,7 +201,7 @@ theorem cutoffHamiltonian_comp_embed (hK : ∀ occ e, fluxIn u bg occ e ∈ K) (
   congr 1
   rw [cutoffHamiltonian_eq, hamiltonian, FluxMatter.hamiltonian_eq]
   simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
-    Module.End.mul_apply, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
+    mul_apply_eq_comp, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
   change _ + (_ + (∑ e, x • (system χ u hc bg).matterEmb (Fin.castSucc e) (create 𝕜)
         ((system χ u hc bg).linkEmb e (raiseIn u K)
           ((system χ u hc bg).matterEmb (Fin.succ e) (annihilate 𝕜) _)) +
@@ -221,7 +221,7 @@ theorem cutoffHamiltonian_comp_embed (hK : ∀ occ e, fluxIn u bg occ e ∈ K) (
         ((FluxMatter.system χ u hc (chain L) bg).linkEmb e (lower u) *
           (FluxMatter.system χ u hc (chain L) bg).matterEmb e.castSucc (annihilate 𝕜)) :=
     fun e ↦ FluxMatter.hopping_backward χ u hc (chain L) bg e
-  simp only [hF, hB, Module.End.mul_apply]
+  simp only [hF, hB, mul_apply_eq_comp]
   rfl
 
 /-- **The integer flux cutoff `|l| ≤ fluxBound` suffices**: for the `U(1)` theory with links

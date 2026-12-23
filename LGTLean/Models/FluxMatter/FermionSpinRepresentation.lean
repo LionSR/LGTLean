@@ -207,7 +207,7 @@ theorem signOp_eq_fluxDiag (hcz : c z = -1) (ls : List E) :
   | cons x ls ih =>
     refine eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ ?_
     rw [GaugeSystem.signOp, List.map_cons, List.prod_cons, ← GaugeSystem.signOp,
-      Module.End.mul_apply, ih, tensorDiag_tensorBasis, map_smul,
+      mul_apply_eq_comp, ih, tensorDiag_tensorBasis, map_smul,
       linkEmb_tensorBasis _ _ _ Λ s x _ m l (l x) ((-1 : ℂ) ^ l x) (by
         change diagEnd (fluxChar (integerPairing c) z⁻¹) _ = _
         rw [diagEnd_single, mul_one, fluxChar_integerPairing_inv c hcz]),
@@ -257,19 +257,20 @@ theorem globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval
           ((matterRemoval ℂ Λ s).symm.toLinearMap ∘ₗ embedEmpty ℂ Λ s ∘ₗ b) =
       etaRep (integerPairing c) 1 (integerPairing_one c) Λ s O
         ((matterRemoval ℂ Λ s).symm.toLinearMap ∘ₗ embedEmpty ℂ Λ s ∘ₗ
-          ((diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
-            (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
+          ((diagEnd (fun l ↦ ∑ e, f e (l.val e)) +
+            (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.val v = 1 then 1 else 0) +
               (∑ p, (β p * O.pathCoeff (plaq p).2) •
                   (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                      (((plaq p).2.linkList.flatMap O.xiLinks).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                      (((plaq p).2.linkList.flatMap O.xiLinks).map
+                        fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                     shiftEnd ℂ (plaqFlux (plaq p).2)) +
                 (∑ e, (t e * -Complex.I) •
                     (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                       (shiftEnd ℂ (raiseFlux hloop e) * diagEnd (raiseAmp ℂ e))) +
                   ∑ e, (t' e * Complex.I) •
                     (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                       (shiftEnd ℂ (lowerFlux hloop e) * diagEnd (lowerAmp ℂ e))))))) ∘ₗ b)) := by
   rw [globalConj_fermionicHamiltonian_mul_etaRep _ _ _ Λ s z O hcz hz]
   congr 1

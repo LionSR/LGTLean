@@ -308,7 +308,7 @@ theorem sq_mul_norm_sub_starProjection_nearGauge_le (d : V → ℤ) (N N₀ : �
   classical
   set y := windowSector E N N₀ δ (x : EuclideanSpace ℂ (sector E N))
   have hyK : y ∈ gaugeInvariant (gaussSector Λ d N) :=
-    compress_diagEnd_mem_gaugeInvariant Λ d N _ x.2
+    compress_diagEnd_mem_gaugeInvariant Λ d N _ x.property
   have hyU : (⟨y, hyK⟩ : gaugeInvariant (gaussSector Λ d N)) ∈ nearGauge Λ d N N₀ δ :=
     windowSector_mem_nearSubspace N N₀ δ _
   have hmin : ‖x - (nearGauge Λ d N N₀ δ).starProjection x‖ ≤
@@ -473,7 +473,7 @@ theorem abs_eigenvalues_compressOn_rotorEffective_sub_le (d : V → ℤ) {N N₀
         (rotorError N₀ δ * (1 + rotorError N₀ (δ + 1)) + rotorError N₀ (δ + 1)) / (2 * l) :=
 by
   refine abs_eigenvalues_sub_le _ _ hn (fun y ↦ ?_) i
-  have h := norm_rotorEffective_sub_atomicEffective_le Λ d hN₀ hpq κ₀ hl g hδ y.2
+  have h := norm_rotorEffective_sub_atomicEffective_le Λ d hN₀ hpq κ₀ hl g hδ y.property
   rw [norm_coe] at h
   exact (norm_compressOn_sub_le (atomicEffective Λ d N N₀ p q κ₀ l g)
     (rotorEffective Λ d N N₀ p q κ₀ l g) y).trans h

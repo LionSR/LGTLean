@@ -299,7 +299,7 @@ section CommutingPairs
 variable (G) in
 /-- Simultaneous conjugation of commuting pairs of group elements. -/
 def conjSetoid : Setoid {p : G × G // Commute p.1 p.2} where
-  r p q := ∃ h : G, q.1.1 = h * p.1.1 * h⁻¹ ∧ q.1.2 = h * p.1.2 * h⁻¹
+  r p q := ∃ h : G, q.val.1 = h * p.val.1 * h⁻¹ ∧ q.val.2 = h * p.val.2 * h⁻¹
   iseqv :=
     { refl p := ⟨1, by simp, by simp⟩
       symm := by
@@ -322,14 +322,14 @@ instance decidablePredCommute [DecidableEq G] : DecidablePred fun p : G × G ↦
 whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (CommutingPairClass G) :=
   @Quotient.fintype _ _ (conjSetoid G) fun p q ↦
-    inferInstanceAs (Decidable (∃ h : G, q.1.1 = h * p.1.1 * h⁻¹ ∧ q.1.2 = h * p.1.2 * h⁻¹))
+    inferInstanceAs (Decidable (∃ h : G, q.val.1 = h * p.val.1 * h⁻¹ ∧ q.val.2 = h * p.val.2 * h⁻¹))
 
 variable [NeZero L]
 
 /-- The class of the windings of a flat configuration. -/
 def windingClass (g : {g : (ZMod L × ZMod L) × Bool → G // IsFlat (squareTorusPlaquettes L) g}) :
     CommutingPairClass G :=
-  ⟦⟨winding g.1, commute_winding g.2⟩⟧
+  ⟦⟨winding g.val, commute_winding g.property⟩⟧
 
 variable (G L) in
 /-- **The gauge orbits of flat configurations on the torus are the commuting pairs up to
@@ -340,16 +340,17 @@ def flatOrbitEquiv :
     rintro g _ ⟨k, hk⟩
     refine Quotient.sound ⟨k (0, 0), ?_, ?_⟩ <;>
       simp only [← hk, winding_gaugeAct])
-  invFun := Quotient.lift (fun p ↦ ⟦⟨windingConfig p.1.1 p.1.2, isFlat_windingConfig p.2⟩⟧) (by
+  invFun := Quotient.lift (fun p ↦ ⟦⟨windingConfig p.val.1 p.val.2,
+    isFlat_windingConfig p.property⟩⟧) (by
     rintro p q ⟨h, h1, h2⟩
     refine Quotient.sound ⟨fun _ ↦ h, ?_⟩
-    change gaugeAct (fun _ ↦ h) (windingConfig p.1.1 p.1.2) = windingConfig q.1.1 q.1.2
+    change gaugeAct (fun _ ↦ h) (windingConfig p.val.1 p.val.2) = windingConfig q.val.1 q.val.2
     rw [gaugeAct_const_windingConfig, h1, h2])
   left_inv := by
     refine Quotient.ind fun g ↦ ?_
-    refine Quotient.sound ⟨(treeGauge g.1)⁻¹, ?_⟩
-    change gaugeAct _ (windingConfig (winding g.1).1 (winding g.1).2) = g.1
-    rw [← gaugeAct_treeGauge g.2, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]
+    refine Quotient.sound ⟨(treeGauge g.val)⁻¹, ?_⟩
+    change gaugeAct _ (windingConfig (winding g.val).1 (winding g.val).2) = g.val
+    rw [← gaugeAct_treeGauge g.property, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]
   right_inv := by
     refine Quotient.ind fun p ↦ ?_
     change windingClass _ = _
@@ -378,7 +379,7 @@ variable {A : Type*} [CommGroup A]
 variable (A) in
 /-- For an abelian group, conjugation is trivial and the commuting-pair classes are the pairs. -/
 def commutingPairClassEquivOfComm : CommutingPairClass A ≃ A × A where
-  toFun := Quotient.lift (fun p ↦ p.1) (by
+  toFun := Quotient.lift (fun p ↦ p.val) (by
     rintro p q ⟨h, h1, h2⟩
     ext <;> simp [h1, h2])
   invFun p := ⟦⟨p, Commute.all _ _⟩⟧

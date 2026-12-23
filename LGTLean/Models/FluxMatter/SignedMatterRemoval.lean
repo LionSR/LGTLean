@@ -70,7 +70,7 @@ abbrev fluxDiag (ξ : (E → ℤ) → 𝕜) : Module.End 𝕜 (StateSpace 𝕜 �
 omit [DecidableEq E] in
 /-- **A function of the fluxes acts on the Gauss-law states by its value.** -/
 theorem fluxDiag_comp_embedFlux (ξ : (E → ℤ) → 𝕜) :
-    fluxDiag 𝕜 V ξ ∘ₗ embedFlux 𝕜 Λ s = embedFlux 𝕜 Λ s ∘ₗ diagEnd fun l ↦ ξ l.1 := by
+    fluxDiag 𝕜 V ξ ∘ₗ embedFlux 𝕜 Λ s = embedFlux 𝕜 Λ s ∘ₗ diagEnd fun l ↦ ξ l.val := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, embedFlux_single, map_smul,
     tensorDiag_tensorBasis, smul_smul, diagEnd_single, embedFlux_single, mul_comm]
@@ -89,9 +89,9 @@ omit [Fintype V] in
 theorem hopping_forward_embed (e : E) (l : AdmissibleFlux Λ s) :
     (system (integerPairing c) 1 (integerPairing_one c) Λ s).hopping
         (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))
-        (tensorBasis 𝕜 (occOf Λ s l.1) l.1) =
+        (tensorBasis 𝕜 (occOf Λ s l.val) l.val) =
       raiseAmp 𝕜 e l •
-        tensorBasis 𝕜 (occOf Λ s (raiseFlux hloop e l).1) (raiseFlux hloop e l).1 := by
+        tensorBasis 𝕜 (occOf Λ s (raiseFlux hloop e l).val) (raiseFlux hloop e l).val := by
   rw [hopping_forward_tensorBasis _ _ _ _ _ e (hloop e), hopAmp_smul_forward hloop]
 
 omit [Fintype V] in
@@ -99,9 +99,9 @@ omit [Fintype V] in
 theorem hopping_backward_embed (e : E) (l : AdmissibleFlux Λ s) :
     (system (integerPairing c) 1 (integerPairing_one c) Λ s).hopping
         (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))
-        (tensorBasis 𝕜 (occOf Λ s l.1) l.1) =
+        (tensorBasis 𝕜 (occOf Λ s l.val) l.val) =
       lowerAmp 𝕜 e l •
-        tensorBasis 𝕜 (occOf Λ s (lowerFlux hloop e l).1) (lowerFlux hloop e l).1 := by
+        tensorBasis 𝕜 (occOf Λ s (lowerFlux hloop e l).val) (lowerFlux hloop e l).val := by
   rw [hopping_backward_tensorBasis _ _ _ _ _ e (hloop e), hopAmp_smul_backward hloop]
 
 variable {P : Type*} [Fintype P]
@@ -130,16 +130,16 @@ theorem signedHamiltonian_comp_embedFlux (plaq : P → Σ x : V, Λ.Path x x) (�
                   (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) ∘ₗ
         embedFlux 𝕜 Λ s =
       embedFlux 𝕜 Λ s ∘ₗ
-        (diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
-          (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
-            (∑ p, β p • (diagEnd (fun l ↦ ξp p l.1) * shiftEnd 𝕜 (plaqFlux (plaq p).2)) +
-              (∑ e, t e • (diagEnd (fun l ↦ ξ e l.1) *
+        (diagEnd (fun l ↦ ∑ e, f e (l.val e)) +
+          (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.val v = 1 then 1 else 0) +
+            (∑ p, β p • (diagEnd (fun l ↦ ξp p l.val) * shiftEnd 𝕜 (plaqFlux (plaq p).2)) +
+              (∑ e, t e • (diagEnd (fun l ↦ ξ e l.val) *
                   (shiftEnd 𝕜 (raiseFlux hloop e) * diagEnd (raiseAmp 𝕜 e))) +
-                ∑ e, t' e • (diagEnd (fun l ↦ ξ e l.1) *
+                ∑ e, t' e • (diagEnd (fun l ↦ ξ e l.val) *
                   (shiftEnd 𝕜 (lowerFlux hloop e) * diagEnd (lowerAmp 𝕜 e))))))) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
   simp only [LinearMap.comp_apply, embedFlux_single, map_smul, LinearMap.add_apply,
-    LinearMap.sum_apply, LinearMap.smul_apply, Module.End.mul_apply, fluxOperator_tensorBasis,
+    LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp, fluxOperator_tensorBasis,
     number_tensorBasis, hopping_forward_embed c Λ s hloop, hopping_backward_embed c Λ s hloop,
     wilsonLoop_tensorBasis, tensorDiag_tensorBasis, diagEnd_single, shiftEnd_single, map_add,
     map_sum, embedFlux_single, smul_smul, coe_plaqFlux, occOf_add_flow]
@@ -169,18 +169,18 @@ theorem conj_matterRemoval_signedHamiltonian_comp_embedEmpty (plaq : P → Σ x 
                   (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) ∘ₗ
         embedEmpty 𝕜 Λ s =
       embedEmpty 𝕜 Λ s ∘ₗ
-        (diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
-          (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
-            (∑ p, β p • (diagEnd (fun l ↦ ξp p l.1) * shiftEnd 𝕜 (plaqFlux (plaq p).2)) +
-              (∑ e, t e • (diagEnd (fun l ↦ ξ e l.1) *
+        (diagEnd (fun l ↦ ∑ e, f e (l.val e)) +
+          (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.val v = 1 then 1 else 0) +
+            (∑ p, β p • (diagEnd (fun l ↦ ξp p l.val) * shiftEnd 𝕜 (plaqFlux (plaq p).2)) +
+              (∑ e, t e • (diagEnd (fun l ↦ ξ e l.val) *
                   (shiftEnd 𝕜 (raiseFlux hloop e) * diagEnd (raiseAmp 𝕜 e))) +
-                ∑ e, t' e • (diagEnd (fun l ↦ ξ e l.1) *
+                ∑ e, t' e • (diagEnd (fun l ↦ ξ e l.val) *
                   (shiftEnd 𝕜 (lowerFlux hloop e) * diagEnd (lowerAmp 𝕜 e))))))) := by
   rw [← matterRemoval_comp_embedFlux]
   refine LinearMap.ext fun φ ↦ ?_
   have h := LinearMap.congr_fun
     (signedHamiltonian_comp_embedFlux c Λ s hloop plaq β ξp ξ f m t t') φ
-  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] at h ⊢
   rw [h]
 

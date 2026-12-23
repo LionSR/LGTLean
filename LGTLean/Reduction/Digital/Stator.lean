@@ -97,13 +97,14 @@ theorem attachKet_mulVec (v : b → 𝕜) (ψ : a → 𝕜) :
 theorem kronecker_one_mul_attachKet [DecidableEq b] (A : Matrix a a 𝕜) (v : b → 𝕜) :
     (A ⊗ₖ (1 : Matrix b b 𝕜)) * attachKet v = attachKet v * A := by
   ext ⟨i, j⟩ k
-  simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, one_apply, mul_comm]
+  simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, Matrix.one_apply, mul_comm]
 
 /-- An operator on the ancilla acts on the attached state. -/
 theorem one_kronecker_mul_attachKet (B : Matrix b b 𝕜) (v : b → 𝕜) :
     ((1 : Matrix a a 𝕜) ⊗ₖ B) * attachKet v = attachKet (B *ᵥ v) := by
   ext ⟨i, j⟩ k
-  simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, one_apply, mulVec, dotProduct]
+  simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, Matrix.one_apply, mulVec,
+    dotProduct]
 
 /-- **The stator** `S = U |v⟩` of a unitary `U` on the system and the ancilla and an initial
 state `v` of the ancilla: the matrix of `|ψ⟩ ↦ U (|ψ⟩ ⊗ |v⟩)`.
@@ -132,7 +133,7 @@ theorem statorKraus_apply (S : Matrix (a × b) a 𝕜) (j : b) (i k : a) :
 theorem sum_attachKet_single_mul_statorKraus [DecidableEq b] (S : Matrix (a × b) a 𝕜) :
     ∑ j, attachKet (Pi.single j (1 : 𝕜)) * statorKraus S j = S := by
   ext ⟨i, j⟩ k
-  simp [sum_apply, mul_apply, attachKet_apply, Pi.single_apply, statorKraus_apply]
+  simp [Matrix.sum_apply, Matrix.mul_apply, attachKet_apply, Pi.single_apply, statorKraus_apply]
 
 /-! ### Eigenoperator pairs -/
 
@@ -253,14 +254,14 @@ theorem conjTranspose_attachKet_mul_attachKet [DecidableEq a] (v : b → 𝕜) :
   ext i k
   by_cases hik : i = k
   · subst hik
-    simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct]
-  · simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct, hik, Ne.symm hik]
+    simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct]
+  · simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct, hik, Ne.symm hik]
 
 /-- The Kraus operators of `S` compose to `S† S`. -/
 theorem sum_conjTranspose_statorKraus_mul (S : Matrix (a × b) a 𝕜) :
     ∑ j, (statorKraus S j)ᴴ * statorKraus S j = Sᴴ * S := by
   ext i k
-  simp only [sum_apply, mul_apply, conjTranspose_apply, statorKraus_apply,
+  simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, statorKraus_apply,
     Fintype.sum_prod_type]
   exact Finset.sum_comm
 

@@ -94,7 +94,7 @@ acting by its transpose, and `Yt e` on every leg at the source of `e`. -/
 def endpointAction (Yh Yt : (e : E) → Matrix (D e) (D e) ℂ) (v : V) :
     Matrix (LocalConfig Λ.src Λ.dst D v) (LocalConfig Λ.src Λ.dst D v) ℂ :=
   fun η η' ↦ ∏ p : IncidentEndpoint Λ.src Λ.dst v,
-    if p.1.2 then Yh p.1.1 (η' p) (η p) else Yt p.1.1 (η p) (η' p)
+    if p.val.2 then Yh p.val.1 (η' p) (η p) else Yt p.val.1 (η p) (η' p)
 
 omit [Fintype V] in
 /-- Matrices on the virtual legs compose leg by leg; on the legs at the targets of the links the
@@ -103,9 +103,9 @@ theorem endpointAction_mul (Yh Yt Yh' Yt' : (e : E) → Matrix (D e) (D e) ℂ) 
     endpointAction Λ D Yh Yt v * endpointAction Λ D Yh' Yt' v =
       endpointAction Λ D (fun e ↦ Yh' e * Yh e) (fun e ↦ Yt e * Yt' e) v := by
   ext η η''
-  let F : (p : IncidentEndpoint Λ.src Λ.dst v) → D p.1.1 → ℂ := fun p x ↦
-    (if p.1.2 then Yh p.1.1 x (η p) else Yt p.1.1 (η p) x) *
-      if p.1.2 then Yh' p.1.1 (η'' p) x else Yt' p.1.1 x (η'' p)
+  let F : (p : IncidentEndpoint Λ.src Λ.dst v) → D p.val.1 → ℂ := fun p x ↦
+    (if p.val.2 then Yh p.val.1 x (η p) else Yt p.val.1 (η p) x) *
+      if p.val.2 then Yh' p.val.1 (η'' p) x else Yt' p.val.1 x (η'' p)
   calc (endpointAction Λ D Yh Yt v * endpointAction Λ D Yh' Yt' v) η η''
       = ∑ j : LocalConfig Λ.src Λ.dst D v, ∏ p, F p (j p) := by
         simp only [Matrix.mul_apply, endpointAction, F, ← Finset.prod_mul_distrib]
@@ -244,7 +244,7 @@ theorem endpointAction_gauge (Wh Wt : (e : E) → G → Matrix (D e) (D e) ℂ) 
       gaugeAction Λ D Wh Wt (k v) v := by
   funext η η'
   refine Finset.prod_congr rfl fun p _ ↦ ?_
-  have hp := p.2
+  have hp := p.property
   unfold endpointVertex at hp
   split_ifs at hp ⊢ <;> simp only [hp]
 

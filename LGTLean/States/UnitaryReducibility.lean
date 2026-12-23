@@ -100,7 +100,7 @@ theorem conjTranspose_mulVec_mem [DecidableEq ι] {U : Matrix ι ι ℂ} (hU : U
   obtain ⟨x, hx⟩ := (LinearMap.injective_iff_surjective.mp hf) ⟨w, hw⟩
   have hx' : U *ᵥ (x : ι → ℂ) = w := congrArg Subtype.val hx
   rw [← hx', mulVec_mulVec, hUU, one_mulVec]
-  exact x.2
+  exact x.property
 
 /-- **Complete reducibility of a unitary family.** For any family of unitary matrices, every
 subspace `S` invariant under all of them has an invariant complement, its orthogonal complement:

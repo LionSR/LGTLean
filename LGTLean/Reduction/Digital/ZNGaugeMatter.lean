@@ -135,7 +135,7 @@ theorem charge_eq (c : G →* 𝕜ˣ) (s : ℤ) (g : G) :
   cases o
   · simp [diagEnd_single, chargeChar, chargeOf]
   · simp only [diagEnd_single, chargeChar, chargeOf, ite_true, LinearMap.smul_apply,
-      LinearMap.add_apply, Module.End.one_apply, number_single, Finsupp.smul_single,
+      LinearMap.add_apply, one_apply_eq_self, number_single, Finsupp.smul_single,
       smul_eq_mul, mul_one, ← Finsupp.single_add]
     congr 1
     rw [sub_eq_add_neg, zpow_add, zpow_one, Units.val_mul, mul_comm]

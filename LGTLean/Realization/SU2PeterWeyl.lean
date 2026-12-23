@@ -106,7 +106,7 @@ theorem toOrthonormal_smul (J : ℕ) (z : ℂ) (X : Matrix (Fin (J + 1)) (Fin (J
 theorem trace_transpose_mul {n : ℕ} (Y Z : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
     (Yᵀ * Z).trace = ∑ p : Fin (n + 1) × Fin (n + 1), Y p.1 p.2 * Z p.1 p.2 := by
   rw [Matrix.trace]
-  simp only [diag_apply, mul_apply, transpose_apply]
+  simp only [diag_apply, Matrix.mul_apply, transpose_apply]
   rw [Finset.sum_comm]
   exact (Fintype.sum_prod_type' fun a b ↦ Y a b * Z a b).symm
 
@@ -117,14 +117,14 @@ non-Abelian Fourier transform `⟨g | j a b⟩ = √(dim j) D^j_{ab}(g)` of arXi
 def blockFunction (J : ℕ) : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ →ₗ[ℂ] C(SU2, ℂ) where
   toFun X := ⟨fun g ↦ sqrtDim J * ((toOrthonormal J J X)ᵀ * wigner J g).trace,
     continuous_const.mul ((continuous_const.matrix_mul
-      ((continuous_wigner J).comp continuous_subtype_val)).matrix_trace)⟩
+      ((continuous_wigner J).comp continuous_subtypeVal)).matrix_trace)⟩
   map_add' X Y := by
     ext g
     simp [toOrthonormal_add, transpose_add, Matrix.add_mul, trace_add, mul_add]
   map_smul' z X := by
     ext g
     simp only [toOrthonormal_smul, transpose_smul, Matrix.smul_mul, trace_smul,
-      ContinuousMap.coe_mk, RingHom.id_apply, ContinuousMap.smul_apply, smul_eq_mul]
+      ContinuousMap.coe_mk, RingHom.id_apply, smul_apply, smul_eq_mul]
     ring
 
 /-- The function of a block, by definition. -/
@@ -173,7 +173,7 @@ theorem continuous_wigner_coe_apply_prod (J : ℕ) (p : Fin (J + 1) × Fin (J + 
 theorem trace_conjTranspose_mul {n : ℕ} (Y Z : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
     (Yᴴ * Z).trace = ∑ p : Fin (n + 1) × Fin (n + 1), star (Y p.1 p.2) * Z p.1 p.2 := by
   rw [Matrix.trace]
-  simp only [diag_apply, mul_apply, conjTranspose_apply]
+  simp only [diag_apply, Matrix.mul_apply, conjTranspose_apply]
   rw [Finset.sum_comm]
   exact (Fintype.sum_prod_type' fun a b ↦ star (Y a b) * Z a b).symm
 
@@ -316,8 +316,8 @@ theorem linkFunction_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin 
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>
-    rw [map_add, map_add, ContinuousMap.add_apply, ih, RepBasis.leftHom_single,
-      linkFunction_single, blockFunction_transpose_rep_mul, map_add, ContinuousMap.add_apply,
+    rw [map_add, map_add, add_apply, ih, RepBasis.leftHom_single,
+      linkFunction_single, blockFunction_transpose_rep_mul, map_add, add_apply,
       linkFunction_single]
 
 /-- **The right translations of the link space are the right regular representation**:
@@ -329,8 +329,8 @@ theorem linkFunction_rightHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>
-    rw [map_add, map_add, ContinuousMap.add_apply, ih, RepBasis.rightHom_single,
-      linkFunction_single, blockFunction_mul_transpose_rep, map_add, ContinuousMap.add_apply,
+    rw [map_add, map_add, add_apply, ih, RepBasis.rightHom_single,
+      linkFunction_single, blockFunction_mul_transpose_rep, map_add, add_apply,
       linkFunction_single]
 
 end SU2Irreps

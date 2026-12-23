@@ -62,7 +62,7 @@ theorem siteEnd_basisVec_eq_sum (s : S) [Fintype (X s)] (K : Module.End 𝕜 (X 
     simp only [Finsupp.smul_single, smul_eq_mul, mul_one]
   rw [basisVec, siteEnd_tprod, hK, MultilinearMap.map_update_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [MultilinearMap.map_update_smul, basisVec]
+  rw [MultilinearMap.map_update_smul, RingHom.id_apply, basisVec]
   congr 2
   funext i
   by_cases h : i = s

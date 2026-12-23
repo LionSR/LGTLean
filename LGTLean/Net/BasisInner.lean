@@ -120,7 +120,7 @@ theorem repr_map_apply_of_basis (b : Module.Basis κ ℂ M) {p : κ → Prop} [D
   have h : (Finsupp.lapply k ∘ₗ b.repr.toLinearMap ∘ₗ P : M →ₗ[ℂ] ℂ) =
       if p k then Finsupp.lapply k ∘ₗ b.repr.toLinearMap else 0 := by
     refine b.ext fun j ↦ ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_coe]
+    simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_toLinearMap]
     by_cases hj : p j <;> by_cases hk : p k <;> by_cases hjk : j = k <;>
       simp_all
   have := LinearMap.congr_fun h u

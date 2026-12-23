@@ -122,7 +122,7 @@ theorem u1ExtensionRep_gauge_inl_tmul (g : V → G) (m : M) (x : FluxSpace E) :
         Module.End ℂ (M ⊗[ℂ] FluxSpace E)) (m ⊗ₜ x) = (GS.gauge g : Module.End ℂ M) m ⊗ₜ x := by
   classical
   rw [coe_map_gauge, coe_auxExtension_gauge_inl, tensorRep, Module.endTensorEndAlgHom_apply,
-    TensorProduct.AlgebraTensorModule.map_tmul, Module.End.one_apply]
+    TensorProduct.AlgebraTensorModule.map_tmul, one_apply_eq_self]
 
 omit [DecidableEq V] in
 /-- A gauge transformation of `G × U(1)` is the product of one of `G` and one of `U(1)`. -/
@@ -143,7 +143,7 @@ theorem tmul_basisVec_mem_physical {ψ : M} (hψ : ψ ∈ GS.physical) {k : E �
     (hk : GS.HasAuxCharge c (Λ.divergence k) ψ) :
     ψ ⊗ₜ ManyBody.basisVec ℂ k ∈ (GS.u1ExtensionRep c).physical := by
   refine ((GS.u1ExtensionRep c).mem_physical_iff _).2 fun g ↦ ?_
-  rw [u1ExtensionRep_gauge_eq_mul, Module.End.mul_apply,
+  rw [u1ExtensionRep_gauge_eq_mul, mul_apply_eq_comp,
     u1ExtensionRep_gauge_inr_tmul_basisVec, hk, TensorProduct.smul_tmul', smul_smul,
     ← Circle.coe_mul, inv_mul_cancel, Circle.coe_one, one_smul, u1ExtensionRep_gauge_inl_tmul,
     (GS.mem_physical_iff ψ).1 hψ]
@@ -164,7 +164,7 @@ theorem auxCharges_const_evalPhiZero {χ : M ⊗[ℂ] FluxSpace E}
   have hflux : auxFlux Λ AuxiliaryU1.link (fluxSite E) (fluxSite_commute E) (fun _ ↦ θ) = 1 :=
     (ManyBody.basisVecBasis ℂ fun _ : E ↦ ℤ).ext fun k ↦ by
       rw [ManyBody.basisVecBasis_apply, auxFlux_basisVec, chargeChar_const,
-        Lattice.sum_divergence, zpow_zero, inv_one, Circle.coe_one, one_smul, Module.End.one_apply]
+        Lattice.sum_divergence, zpow_zero, inv_one, Circle.coe_one, one_smul, one_apply_eq_self]
   rw [← h, ← Module.End.one_eq_id, ← hflux, ← coe_auxExtension_gauge_inr, ← coe_map_gauge,
     ((GS.u1ExtensionRep c).mem_physical_iff χ).1 hχ]
 

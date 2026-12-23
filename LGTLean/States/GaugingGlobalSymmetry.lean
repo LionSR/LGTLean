@@ -181,7 +181,7 @@ theorem single_invariant_of_twist_eq {B : MPTensor ι β} {R L : Matrix ι ι �
     (hL : ∀ i, ∑ j, L i j • B j = X' * B i) (σ : Fin 1 → ι) :
     ∑ j, (R * L) (σ 0) j * mpv B (Function.update σ 0 j) = mpv B σ := by
   have hRL : ∑ j, (R * L) (σ 0) j • B j = X' * B (σ 0) * X := by
-    simp only [mul_apply, Finset.sum_smul, ← smul_smul]
+    simp only [Matrix.mul_apply, Finset.sum_smul, ← smul_smul]
     rw [Finset.sum_comm]
     simp only [← Finset.smul_sum, hL, ← Matrix.mul_smul, ← Matrix.mul_sum, hR, Matrix.mul_assoc]
   have h := congrArg Matrix.trace hRL
@@ -238,7 +238,7 @@ theorem single_triple_invariant_of_twist_eq {R L : Matrix κ κ ℂ} {Θ : Matri
       mpv (fun q : α × κ ↦ A q.1 * B q.2) (Function.update σ 0 (i, j)) =
       mpv (fun q : α × κ ↦ A q.1 * B q.2) σ := by
   have hRL : ∑ j, (R * L) (σ 0).2 j • B j = Y' * B (σ 0).2 * X := by
-    simp only [mul_apply, Finset.sum_smul, ← smul_smul]
+    simp only [Matrix.mul_apply, Finset.sum_smul, ← smul_smul]
     rw [Finset.sum_comm]
     simp only [← Finset.smul_sum, hL, ← Matrix.mul_smul, ← Matrix.mul_sum, hR, Matrix.mul_assoc]
   have h : ((∑ i, Θ (σ 0).1 i • A i) * ∑ j, (R * L) (σ 0).2 j • B j).trace =

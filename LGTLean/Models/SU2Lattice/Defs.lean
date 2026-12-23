@@ -68,7 +68,7 @@ theorem siteNumber_eq : siteNumber = ∑ a, SU2Fermion.number a := by
 theorem siteNumber_mul_cdag (a : Fin 2) :
     siteNumber * SU2Fermion.cdag a = SU2Fermion.cdag a * (siteNumber + 1) := by
   refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, siteNumber,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, siteNumber,
     SU2Fermion.cdag, LinearMap.coe_mk, AddHom.coe_mk]
   ext <;> simp [Matrix.mulVec, dotProduct]
   ring
@@ -77,7 +77,7 @@ theorem siteNumber_mul_cdag (a : Fin 2) :
 theorem siteNumber_mul_c (a : Fin 2) :
     siteNumber * SU2Fermion.c a = SU2Fermion.c a * (siteNumber - 1) := by
   refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, siteNumber,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, siteNumber,
     SU2Fermion.c, LinearMap.coe_mk, AddHom.coe_mk]
   ext
   · simp
@@ -88,7 +88,7 @@ theorem siteNumber_mul_c (a : Fin 2) :
 /-- The fermion number commutes with the parity. -/
 theorem commute_siteNumber_parity : Commute siteNumber SU2Fermion.parity := by
   refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, siteNumber, SU2Fermion.parity, LinearMap.coe_mk,
+  simp only [mul_apply_eq_comp, siteNumber, SU2Fermion.parity, LinearMap.coe_mk,
     AddHom.coe_mk]
 
 theorem siteNumber_mem_invariants : siteNumber ∈ (SU2Fermion.matter D).invariants := by
@@ -101,7 +101,7 @@ include hD in
 theorem casimir_mem_invariants : SU2Half.casimirL ∈ (SU2Half.gaugeLink D hD).invariants := by
   refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩ <;>
     refine LinearMap.ext fun p ↦ ?_ <;>
-    simp only [Module.End.mul_apply, SU2Half.casimirL_apply] <;>
+    simp only [mul_apply_eq_comp, SU2Half.casimirL_apply] <;>
     ext <;> simp [SU2Half.gaugeLink]
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)

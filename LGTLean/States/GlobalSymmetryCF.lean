@@ -88,7 +88,7 @@ theorem linearIndependent_mpv_rotatePhysical {ι : Type*} {Dk : ι → ℕ}
     {N : ℕ} (hB : LinearIndependent ℂ fun k ↦ (mpv (B k) : (Fin N → α) → ℂ)) :
     LinearIndependent ℂ fun k ↦ (mpv (rotatePhysical U (B k)) : (Fin N → α) → ℂ) := by
   have hU' : Uᴴ * U = 1 := mem_unitaryGroup_iff'.mp hU
-  refine LinearIndependent.of_comp (Matrix.toLin' (blockKron N Uᴴ)) ?_
+  refine LinearIndependent.of_comp (Matrix.toLin' (piKronecker fun _ : Fin N ↦ Uᴴ)) ?_
   convert hB using 1
   funext k
   rw [Function.comp_apply, ← mpv_rotatePhysical_eq_toLin', rotatePhysical_rotatePhysical, hU',
@@ -189,9 +189,11 @@ theorem exists_perm_gaugePhaseEquiv_of_rotatePhysical {A : MPSTensor d D}
       (∀ k, P.copies (β k) = P.copies k) ∧
       ∃ ζ : Fin P.basisCount → ℂ, (∀ k, ‖ζ k‖ = 1) ∧
         ∀ k, ∃ τ : Fin (P.copies k) ≃ Fin (P.copies (β k)),
-          ∀ q, P.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ q) :=
-  ft_sector_data_of_isBNTSectorPresentation hP (isBNTSectorPresentation_rotatePhysical hP hU)
-    hsym
+          ∀ q, P.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ q) := by
+  obtain ⟨β, hDim, τ, ζ, Y, hζ, hY, hw⟩ := ft_sector_data_of_isBNTSectorPresentation hP
+    (isBNTSectorPresentation_rotatePhysical hP hU) hsym
+  exact ⟨β, fun k ↦ ⟨hDim k, Y k, ζ k, norm_ne_zero_iff.1 (by simp [hζ k]), hY k⟩,
+    fun k ↦ (Fin.equiv_iff_eq.1 ⟨τ k⟩).symm, ζ, hζ, fun k ↦ ⟨τ k, hw k⟩⟩
 
 end Presentation
 
@@ -275,7 +277,7 @@ theorem gaugePhaseEquiv_rotatePhysical_basis_of_connected {A : MPSTensor d D}
     simp only [S, Set.mem_preimage, map_one, rotatePhysical_one]
     exact Submodule.mem_span_singleton_self _
   have hβ : β g k = k := (hmem g k).mp (forall_mem_of_isClosed_cover S
-    (fun j ↦ (Submodule.closed_of_finiteDimensional _).preimage
+    (fun j ↦ (Submodule.isClosed_of_finiteDimensional _).preimage
       (continuous_mpv_rotatePhysical hΘc _))
     (fun g ↦ ⟨β g k, (hmem g _).mpr rfl⟩)
     (fun j j' g hj hj' ↦ ((hmem g j).mp hj).symm.trans ((hmem g j').mp hj')) hS1 g)

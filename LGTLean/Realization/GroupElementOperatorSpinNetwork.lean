@@ -422,7 +422,7 @@ theorem invariantOperators_eq_span_operatorSpinNetwork
     rw [invariants_gaugeRep_eq_span_spinNetwork _ hU hD] at h
     have h' := Submodule.apply_mem_span_image_of_mem_span
       (operatorEquiv (G := G) (E := E)).symm.toLinearMap h
-    rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h'
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h'
     refine Submodule.span_mono ?_ h'
     rintro _ ⟨_, ⟨J, T, hT, rfl⟩, rfl⟩
     obtain ⟨⟨j, j'⟩, rfl⟩ := (Equiv.sumArrowEquivProdArrow E E ι).symm.surjective J
@@ -490,7 +490,7 @@ theorem exists_basis_invariantOperators_operatorSpinNetwork
       LinearEquiv.apply_symm_apply, star_orthonormalSpinNetworkBasis_dotProduct]
     exact if_congr σ.injective.eq_iff rfl rfl
   · refine ⟨fun v ↦ intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v),
-      fun v ↦ (intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v)).2, ?_⟩
+      fun v ↦ (intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v)).property, ?_⟩
     rw [hb, orthonormalSpinNetworkBasis_apply]
     rfl
 

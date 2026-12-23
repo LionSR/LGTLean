@@ -181,8 +181,8 @@ theorem flatHom_of (g : E → G) (hg : IsFlat plaq g) (e : E) :
 /-- The flat configuration of a homomorphism from the fundamental group gives back the
 homomorphism: it is trivial on the tree, so the tree gauge transformation is trivial. -/
 theorem flatHom_homEquiv (φ : FundamentalGroup T plaq →* G)
-    (hφ : IsFlat plaq (FundamentalGroup.homEquiv T plaq φ).1) :
-    flatHom T plaq (FundamentalGroup.homEquiv T plaq φ).1 hφ = φ := by
+    (hφ : IsFlat plaq (FundamentalGroup.homEquiv T plaq φ).val) :
+    flatHom T plaq (FundamentalGroup.homEquiv T plaq φ).val hφ = φ := by
   refine PresentedGroup.ext fun e ↦ ?_
   rw [flatHom_of, treeFix_apply, FundamentalGroup.homEquiv_coe,
     FundamentalGroup.holonomy_comp_of, FundamentalGroup.holonomy_comp_of,
@@ -195,17 +195,19 @@ its fundamental group up to conjugation**, `Hom(π₁, G) / G`: a flat configura
 tree-fixed configuration, and a homomorphism to its values on the links. -/
 def flatOrbitEquivHomConjClass :
     FlatOrbit G Λ plaq ≃ HomConjClass G (FundamentalGroup T plaq) where
-  toFun := Quotient.lift (fun g ↦ ⟦flatHom T plaq g.1 g.2⟧) (by
+  toFun := Quotient.lift (fun g ↦ ⟦flatHom T plaq g.val g.property⟧) (by
     rintro g g' ⟨k, hk⟩
     refine Quotient.sound ⟨k T.root, PresentedGroup.ext fun e ↦ ?_⟩
     simp [← hk, treeFix_gaugeAct])
   invFun := Quotient.lift
-    (fun φ ↦ ⟦⟨(FundamentalGroup.homEquiv T plaq φ).1, (FundamentalGroup.homEquiv T plaq φ).2.2⟩⟧)
+    (fun φ ↦ ⟦⟨(FundamentalGroup.homEquiv T plaq φ).val,
+      (FundamentalGroup.homEquiv T plaq φ).property.2⟩⟧)
     (by
       rintro φ _ ⟨k, rfl⟩
       exact Quotient.sound ⟨fun _ ↦ k, funext fun e ↦ by simp [gaugeAct]⟩)
-  left_inv := Quotient.ind fun g ↦ Quotient.sound ⟨(treeGaugeOf T g.1)⁻¹, by
-    change gaugeAct _ (FundamentalGroup.homEquiv T plaq (flatHom T plaq g.1 g.2)).1 = g.1
+  left_inv := Quotient.ind fun g ↦ Quotient.sound ⟨(treeGaugeOf T g.val)⁻¹, by
+    change gaugeAct _ (FundamentalGroup.homEquiv T plaq (flatHom T plaq g.val g.property)).val =
+      g.val
     simp only [flatHom, Equiv.apply_symm_apply]
     rw [treeFix, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]⟩
   right_inv := Quotient.ind fun φ ↦ congrArg _ (flatHom_homEquiv T plaq φ _)
@@ -473,7 +475,7 @@ def squareTorusGens (e : (ZMod L × ZMod L) × Bool) :
   PresentedGroup.of e
 
 theorem isFlat_squareTorusGens : IsFlat (squareTorusPlaquettes L) (squareTorusGens (L := L)) :=
-  (FundamentalGroup.homEquiv _ _ (MonoidHom.id _)).2.2
+  (FundamentalGroup.homEquiv _ _ (MonoidHom.id _)).property.2
 
 theorem treeGauge_squareTorusGens : treeGauge (squareTorusGens (L := L)) = 1 := by
   funext v

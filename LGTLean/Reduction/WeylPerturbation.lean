@@ -76,8 +76,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {K : Submo
 theorem isSymmetric_effectiveOn_smul_one (hV : V.IsSymmetric) {a : ℂ}
     (ha : starRingEnd ℂ a = a) : (effectiveOn K V (a • 1)).IsSymmetric := by
   intro x y
-  have hx : K.starProjection (x : E) = x := starProjection_eq_self_iff.mpr x.2
-  have hy : K.starProjection (y : E) = y := starProjection_eq_self_iff.mpr y.2
+  have hx : K.starProjection (x : E) = x := starProjection_eq_self_iff.mpr x.property
+  have hy : K.starProjection (y : E) = y := starProjection_eq_self_iff.mpr y.property
   rw [coe_inner, coe_inner, coe_effectiveOn_apply, coe_effectiveOn_apply,
     effective_smul_one_apply, effective_smul_one_apply, hx, hy, inner_neg_left,
     inner_neg_right, inner_smul_left, inner_smul_right, ha,
@@ -87,7 +87,7 @@ theorem isSymmetric_effectiveOn_smul_one (hV : V.IsSymmetric) {a : ℂ}
 /-- **The norm of `-a P V² P`** on `K` is at most `‖a‖ v²` when `‖V x‖ ≤ v ‖x‖`. -/
 theorem norm_effectiveOn_smul_one_le {v : ℝ} (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖)
     (a : ℂ) (φ : K) : ‖effectiveOn K V (a • 1) φ‖ ≤ ‖a‖ * v ^ 2 * ‖φ‖ := by
-  have hφ : K.starProjection (φ : E) = φ := starProjection_eq_self_iff.mpr φ.2
+  have hφ : K.starProjection (φ : E) = φ := starProjection_eq_self_iff.mpr φ.property
   rw [← norm_coe, coe_effectiveOn_apply, effective_smul_one_apply, hφ, norm_neg, norm_smul,
     ← norm_coe φ]
   calc ‖a‖ * ‖K.starProjection (V (V φ))‖ ≤ ‖a‖ * (v * (v * ‖(φ : E)‖)) :=
@@ -119,8 +119,8 @@ theorem coe_compressOn_apply (T : F →ₗ[ℂ] F) (y : U) :
 theorem isSymmetric_compressOn {T : F →ₗ[ℂ] F} (hT : T.IsSymmetric) :
     (compressOn U T).IsSymmetric := by
   intro x y
-  have hx : U.starProjection (x : F) = x := starProjection_eq_self_iff.mpr x.2
-  have hy : U.starProjection (y : F) = y := starProjection_eq_self_iff.mpr y.2
+  have hx : U.starProjection (x : F) = x := starProjection_eq_self_iff.mpr x.property
+  have hy : U.starProjection (y : F) = y := starProjection_eq_self_iff.mpr y.property
   rw [coe_inner, coe_inner, coe_compressOn_apply, coe_compressOn_apply,
     U.inner_starProjection_left_eq_right, hy, hT, ← U.inner_starProjection_left_eq_right, hx]
 

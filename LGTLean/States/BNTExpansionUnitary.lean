@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.States.PureGaugeSymmetryCF
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Canonical form II fixes the gauges up to unitaries, and the virtual action is unitary
@@ -51,7 +51,7 @@ unitary.
 
 `copyDiagonal_mem_unitaryGroup` mentions no gauge theory; it belongs in TNLean with
 `LGT.MPS.copyDiagonal`. `eq_smul_one_of_sum_conjTranspose_mul_mul_eq` belongs in QICLean, next to
-`Kraus.fixed_eq_scalar_of_irreducible_unital`.
+`SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
 (lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 433), `eq:BsBlockStructure`
@@ -95,9 +95,10 @@ theorem eq_smul_one_of_sum_conjTranspose_mul_mul_eq {B : MPTensor α (Fin D)}
     (hB : IsNormalTensor B) (hLC : IsLeftCanonical B) {M : Matrix (Fin D) (Fin D) ℂ}
     (hM : ∑ i, (B i)ᴴ * M * B i = M) : ∃ c : ℂ, M = c • 1 := by
   have : NeZero D := ⟨hB.bondDim_ne_zero⟩
-  refine Kraus.fixed_eq_scalar_of_irreducible_unital (fun i ↦ (B i)ᴴ) ?_ ?_ M ?_
+  refine SchwarzMap.fixed_eq_scalar_of_irreducible_unital (Kraus.mapLM fun i ↦ (B i)ᴴ)
+    (Kraus.isPositiveMap_mapLM _) ?_ ?_ ?_
   · have h : ∑ i, (B i)ᴴ * B i = 1 := hLC
-    simpa only [KadisonSchwarz.isUnitalKraus_iff, conjTranspose_conjTranspose] using h
+    simpa only [Kraus.mapLM_apply, Kraus.map, conjTranspose_conjTranspose, Matrix.mul_one] using h
   · exact Kraus.isIrreducibleMap_mapLM_conjTranspose B
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.no_invariant_proj)
   · simpa only [Kraus.mapLM_apply, Kraus.map, conjTranspose_conjTranspose] using hM

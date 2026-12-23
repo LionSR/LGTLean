@@ -136,7 +136,7 @@ abbrev pair : Fin 2 → Type := fun _ ↦ Fin 2 × Fin 2
 at `1`, the matter records the two labels. -/
 def vtx (v : Fin 2) (η : LocalConfig lat.src lat.dst bond v) (s : pair v) : ℂ :=
   if v = 0 then (if s = (0, 0) ∧ ∀ p q, η p = η q then 1 else 0)
-  else if ∀ p, η p = (if p.1.1 = 0 then s.1 else s.2) then 1 else 0
+  else if ∀ p, η p = (if p.val.1 = 0 then s.1 else s.2) then 1 else 0
 
 /-- The link tensors: the matrix units `B(i, j) = |i⟩⟨j|`. -/
 def lnk (e : Fin 2) (k : pair e) : Matrix (bond e) (bond e) ℂ := single k.1 k.2 1
@@ -158,12 +158,12 @@ def ept (v e : Fin 2) : IncidentEndpoint lat.src lat.dst v :=
   ⟨(e, decide (v = 1)), by fin_cases v <;> rfl⟩
 
 @[simp]
-theorem ept_val (v e : Fin 2) : (ept v e).1.1 = e := rfl
+theorem ept_val (v e : Fin 2) : (ept v e).val.1 = e := rfl
 
 @[simp]
-theorem ept_coe (v e : Fin 2) : (ept v e).1 = (e, decide (v = 1)) := rfl
+theorem ept_coe (v e : Fin 2) : (ept v e).val = (e, decide (v = 1)) := rfl
 
-theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.1.1 = p := by
+theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.val.1 = p := by
   rcases p with ⟨⟨e, b⟩, h⟩
   refine Subtype.ext (Prod.ext rfl ?_)
   simp only [endpointVertex, lat] at h
@@ -172,7 +172,7 @@ theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.1
 /-- The ends at a vertex are indexed by the links. -/
 def eptEquiv (v : Fin 2) : Fin 2 ≃ IncidentEndpoint lat.src lat.dst v where
   toFun := ept v
-  invFun p := p.1.1
+  invFun p := p.val.1
   left_inv _ := rfl
   right_inv := ept_fst
 
@@ -183,13 +183,13 @@ theorem prod_incident (v : Fin 2) (F : IncidentEndpoint lat.src lat.dst v → �
 
 /-- The local configuration at a vertex with labels `x.1` on link `0` and `x.2` on link `1`. -/
 def cfgEquiv (v : Fin 2) : Fin 2 × Fin 2 ≃ LocalConfig lat.src lat.dst bond v where
-  toFun x p := if p.1.1 = 0 then x.1 else x.2
+  toFun x p := if p.val.1 = 0 then x.1 else x.2
   invFun η := (η (ept v 0), η (ept v 1))
   left_inv x := by simp [ept]
   right_inv η := by
     funext p
     rw [← ept_fst p]
-    generalize p.1.1 = e
+    generalize p.val.1 = e
     fin_cases e <;> simp [ept]
 
 theorem cfgEquiv_ept (v : Fin 2) (x : Fin 2 × Fin 2) (e : Fin 2) :
@@ -233,7 +233,7 @@ theorem sum_smul_lnk (e : Fin 2) (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
   rw [Matrix.sum_apply, Finset.sum_eq_single (x, y)]
   · simp [lnk]
   · intro τ' _ h
-    simp only [lnk, smul_apply, smul_eq_mul]
+    simp only [lnk, Matrix.smul_apply, smul_eq_mul]
     rw [single_apply_of_ne _ _ _ _ _ fun h' ↦ h (Prod.ext h'.1 h'.2), mul_zero]
   · simp
 
@@ -325,8 +325,8 @@ theorem prod_pair_subtype {α : Type*} [DecidableEq α] {a b : α} (hab : a ≠ 
     (g : {x // x ∈ ({a, b} : Finset α)} → ℂ) :
     ∏ x, g x = g ⟨a, by simp⟩ * g ⟨b, by simp⟩ := by
   let g' : α → ℂ := fun x ↦ if h : x ∈ ({a, b} : Finset α) then g ⟨x, h⟩ else 1
-  calc ∏ x, g x = ∏ x : {x // x ∈ ({a, b} : Finset α)}, g' x.1 :=
-        Finset.prod_congr rfl fun x _ ↦ by simp only [g', dite_eq_left x.2]
+  calc ∏ x, g x = ∏ x : {x // x ∈ ({a, b} : Finset α)}, g' x.val :=
+        Finset.prod_congr rfl fun x _ ↦ by simp only [g', dite_eq_left x.property]
     _ = ∏ x ∈ ({a, b} : Finset α), g' x := Finset.prod_coe_sort _ _
     _ = _ := by rw [Finset.prod_pair hab]; simp [g']
 
@@ -375,8 +375,8 @@ theorem isInjectiveRegion_near : IsInjectiveRegion lat bond vtx lnk nearRegion :
     | ⟨.inr _, _⟩ => (0, 0)) fun γ₀ γ ↦ ?_
   rw [blocked_singleton_inl]
   obtain ⟨x, hx⟩ := (cfgEquiv 1).surjective
-    (fun q : IncidentEndpoint lat.src lat.dst 1 ↦ γ ⟨q.1, Or.inr (by
-      rw [endSite, q.2]; exact Finset.mem_singleton_self _), fun h ↦ by simp [IsInner] at h⟩)
+    (fun q : IncidentEndpoint lat.src lat.dst 1 ↦ γ ⟨q.val, Or.inr (by
+      rw [endSite, q.property]; exact Finset.mem_singleton_self _), fun h ↦ by simp [IsInner] at h⟩)
   rw [← hx, vtx_one]
   have h0 := congrFun hx (ept 1 0)
   have h1 := congrFun hx (ept 1 1)
@@ -431,8 +431,8 @@ theorem boundary_far_ext {f : Fin 2} {γ γ' : BoundaryConfig lat bond (farRegio
   exacts [ht, hs]
 
 theorem touches_far_vertex (f : Fin 2) (q : IncidentEndpoint lat.src lat.dst 0) :
-    Touches lat (farRegion f) q.1 :=
-  Or.inr (by rw [endSite, q.2]; exact mem_far_src f)
+    Touches lat (farRegion f) q.val :=
+  Or.inr (by rw [endSite, q.property]; exact mem_far_src f)
 
 theorem touches_far_link (f : Fin 2) (b : Bool) : Touches lat (farRegion f) (f, b) :=
   Or.inl (mem_far_link f)
@@ -440,7 +440,7 @@ theorem touches_far_link (f : Fin 2) (b : Bool) : Touches lat (farRegion f) (f, 
 theorem siteFactor_far_src (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     (c : TouchConfig lat bond (farRegion f)) :
     siteFactor lat bond vtx lnk (farRegion f) ⟨.inl 0, mem_far_src f⟩ (φ ⟨.inl 0, mem_far_src f⟩)
-      c = vtx 0 (fun q ↦ c ⟨q.1, touches_far_vertex f q⟩) (farMatter φ) := rfl
+      c = vtx 0 (fun q ↦ c ⟨q.val, touches_far_vertex f q⟩) (farMatter φ) := rfl
 
 theorem siteFactor_far_link (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     (c : TouchConfig lat bond (farRegion f)) :
@@ -481,9 +481,9 @@ theorem blocked_far (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     rw [prod_pair_subtype (by simp)]
     erw [siteFactor_far_src, siteFactor_far_link]
     rw [vtx_zero_of f]
-    rw [glue_of_isInner γ (ι y) (ept 0 f).1 ((isInner_far_iff f _).2 rfl),
-      glue_of_isBoundary γ (ι y) (ept 0 (f + 1)).1
-        (isBoundary_far_src f : IsBoundary lat (farRegion f) (ept 0 (f + 1)).1),
+    rw [glue_of_isInner γ (ι y) (ept 0 f).val ((isInner_far_iff f _).2 rfl),
+      glue_of_isBoundary γ (ι y) (ept 0 (f + 1)).val
+        (isBoundary_far_src f : IsBoundary lat (farRegion f) (ept 0 (f + 1)).val),
       glue_of_isBoundary γ (ι y) (f, true) (isBoundary_far_dst f),
       glue_of_isInner γ (ι y) (f, false) ((isInner_far_iff f _).2 rfl)]
     change (if _ ∧ y = γs then (1 : ℂ) else 0) * single _ _ 1 γt y = _

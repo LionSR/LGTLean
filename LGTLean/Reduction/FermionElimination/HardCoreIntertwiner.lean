@@ -318,7 +318,7 @@ theorem intertwiner_mul_self (hp : ∀ i, a i * p = 0) (hpp : p * p = p) :
   rw [intertwiner, Finset.sum_mul, Finset.sum_eq_single ∅]
   · simp [hpp]
   · intro S _ hS
-    rw [mul_assoc, ha.annProd_mul_eq_zero hp (Finset.nonempty_iff_ne_empty.2 hS), mul_zero]
+    rw [mul_assoc, ha.annProd_mul_eq_zero hp ((Finset.ne_empty_iff_nonempty.1 hS)), mul_zero]
   · exact fun h ↦ (h (Finset.empty_mem_powerset _)).elim
 
 /-- **The representation is faithful**: for a family `(a, a†)` with empty state

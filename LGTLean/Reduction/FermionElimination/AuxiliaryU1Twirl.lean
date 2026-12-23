@@ -327,7 +327,7 @@ omit [DecidableEq E] in
 /-- The coefficients of `Π χ`: `P_{div k} m_k`. -/
 theorem coeffs_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) (k : E → ℤ) :
     coeffs (GS.auxTwirl c hW χ) k = GS.auxChargeProj c hW (Λ.divergence k) (coeffs χ k) := by
-  simp only [auxTwirl, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [auxTwirl, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearEquiv.apply_symm_apply, Finsupp.lsum_apply, Finsupp.sum, Finsupp.finsetSum_apply,
     Finsupp.lsingle_apply, Finsupp.single_apply, Finset.sum_ite_eq', Finsupp.mem_support_iff]
   split_ifs with h
@@ -444,8 +444,8 @@ theorem auxTwirl_mem_physical {χ : M ⊗[ℂ] FluxSpace E}
   have h1 : ((GS.u1ExtensionRep c).gauge (fun v ↦ ((1 : G), (x v).2)) :
       Module.End ℂ (M ⊗[ℂ] FluxSpace E)) (GS.auxTwirl c hW χ) = GS.auxTwirl c hW χ :=
     (mem_sector_one_iff _ _).1 (GS.auxTwirl_mem_sector_one c hW χ) fun v ↦ (x v).2
-  rw [u1ExtensionRep_gauge_eq_mul, Module.End.mul_apply, h1, ← Module.End.mul_apply,
-    ← (GS.commute_auxTwirl_gauge c hW _).eq, Module.End.mul_apply, hχ]
+  rw [u1ExtensionRep_gauge_eq_mul, mul_apply_eq_comp, h1, ← mul_apply_eq_comp,
+    ← (GS.commute_auxTwirl_gauge c hW _).eq, mul_apply_eq_comp, hχ]
 
 /-- **`ev ∘ Π = ev` on the physical states** of the enlarged theory, which have weight zero. -/
 theorem evalPhiZero_auxTwirl {χ : M ⊗[ℂ] FluxSpace E}
@@ -466,7 +466,7 @@ theorem coeffs_tensorRep_tmul_one (X : Module.End ℂ M) (χ : M ⊗[ℂ] FluxSp
   | tmul m y =>
     rw [tensorRep, Module.endTensorEndAlgHom_apply, TensorProduct.AlgebraTensorModule.map_tmul,
       TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply,
-      TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, Module.End.one_apply, map_smul]
+      TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, one_apply_eq_self, map_smul]
   | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
 
 /-- **A state of the enlarged theory is physical exactly when its components are**: `Σ_k m_k ⊗ |k⟩`
@@ -643,7 +643,7 @@ theorem ker_domRestrict_evalPhiZero :
         (GS.u1ExtensionRep c).physical.subtype := by
   ext χ
   rw [LinearMap.mem_ker, Submodule.mem_comap, ← GS.physical_inf_ker_evalPhiZero c]
-  simp [χ.2]
+  simp [χ.property]
 
 /-- **The physical states modulo the loop-flux differences are the image of `ev`**, on any
 finite lattice and for any coupling: the linear equivalence induced by `ev`, the first
@@ -688,7 +688,7 @@ def evalPhiZeroEquivOfIsForest (hΛ : Λ.IsForest) (hW : ⨆ q, GS.auxChargeSpac
     (p : ∀ v, Λ.Path v r) :
     (GS.u1ExtensionRep c).physical ≃ₗ[ℂ] GS.physicalChargeZero c :=
   (LinearEquiv.ofInjective _ fun χ χ' h ↦ Subtype.ext
-    (GS.injOn_evalPhiZero_physical c hΛ χ.2 χ'.2 h)).trans
+    (GS.injOn_evalPhiZero_physical c hΛ χ.property χ'.property h)).trans
     ((LinearEquiv.ofEq _ _ (LinearMap.range_domRestrict _ _)).trans
       (LinearEquiv.ofEq _ _ (GS.map_evalPhiZero_physical c hW p)))
 

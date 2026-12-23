@@ -125,7 +125,8 @@ theorem leftHom_rightHom_unitBasis (a b : G) (J : ι) (p : d J × d J) :
   rw [unitBasis_apply, rightHom_single, leftHom_single, single_eq_sum_unitBasis]
   refine Finset.sum_congr rfl fun p' _ ↦ ?_
   congr 1
-  simp only [mul_apply, Matrix.single_apply, kroneckerMap_apply, dualHom_apply, transpose_apply]
+  simp only [Matrix.mul_apply, Matrix.single_apply, kroneckerMap_apply, dualHom_apply,
+    transpose_apply]
   simp [Finset.sum_ite_eq, ite_and]
 
 /-! ### The pure gauge theory -/
@@ -210,7 +211,7 @@ theorem gauge_labelBasis (k : V → G) (j : E → ι) (a : ∀ e, d (j e) × d (
         ∑ p', (dualHom (D (j e)) (k (Λ.src e)) ⊗ₖ D (j e) (k (Λ.dst e))) p' (a e) •
           unitBasis d ⟨j e, p'⟩ := by
     intro e
-    rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     exact leftHom_rightHom_unitBasis D _ _ _ _
   simp only [hlink, Matter.trivial]
   rw [MultilinearMap.map_sum, TensorProduct.tmul_sum]

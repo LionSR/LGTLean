@@ -237,7 +237,7 @@ theorem tensorFunctional_jwStringOn (τ : ∀ v, Module.End 𝕜 (MM v)) (s : Fi
   | empty => simp [jwStringOn_empty]
   | insert a s ha ih =>
     rw [Finset.insert_eq, jwStringOn_union _ _ (Finset.disjoint_singleton_left.mpr ha),
-      jwStringOn_singleton, Module.End.mul_apply, tensorFunctional_matterEmb, ih]
+      jwStringOn_singleton, mul_apply_eq_comp, tensorFunctional_matterEmb, ih]
     congr 2
     funext v
     by_cases hv : v = a
@@ -275,7 +275,7 @@ theorem tensorFunctional_wilsonLine (g : ∀ v, Module.Dual 𝕜 (MM v)) (m : �
     have hcompl : (insert e p.links)ᶜ = p.linksᶜ.erase e := Finset.compl_insert
     have hmem : e ∈ p.linksᶜ := Finset.mem_compl.mpr he
     simp only [wilsonLine_forward, Matrix.mul_apply, LinearMap.sum_apply, map_sum,
-      Module.End.mul_apply, Lattice.Path.transport_forward, Lattice.Path.links, hcompl,
+      mul_apply_eq_comp, Lattice.Path.transport_forward, Lattice.Path.links, hcompl,
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     change tensorFunctional g f ((GaugeSystem.tensor Λ link matter).linkEmb e
@@ -294,7 +294,7 @@ theorem tensorFunctional_wilsonLine (g : ∀ v, Module.Dual 𝕜 (MM v)) (m : �
     have hcompl : (insert e p.links)ᶜ = p.linksᶜ.erase e := Finset.compl_insert
     have hmem : e ∈ p.linksᶜ := Finset.mem_compl.mpr he
     simp only [wilsonLine_backward, Matrix.mul_apply, LinearMap.sum_apply, map_sum,
-      Module.End.mul_apply, Lattice.Path.transport_backward, Lattice.Path.links, hcompl,
+      mul_apply_eq_comp, Lattice.Path.transport_backward, Lattice.Path.links, hcompl,
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     change tensorFunctional g f ((GaugeSystem.tensor Λ link matter).linkEmb e

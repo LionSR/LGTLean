@@ -88,13 +88,13 @@ theorem ctrlMul_apply (c : X → G) (p q : X × G) :
 
 theorem ctrlMul_one : ctrlMul 𝕜 (1 : X → G) = 1 := by
   ext ⟨x, h⟩ ⟨y, k⟩
-  simp [ctrlMul_apply, one_apply, Prod.ext_iff]
+  simp [ctrlMul_apply, Matrix.one_apply, Prod.ext_iff]
 
 variable [Fintype G] [Fintype X]
 
 theorem ctrlMul_mul (c c' : X → G) : ctrlMul 𝕜 c * ctrlMul 𝕜 c' = ctrlMul 𝕜 (c * c') := by
   ext ⟨x, h⟩ ⟨y, k⟩
-  simp only [mul_apply, ctrlMul_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul,
+  simp only [Matrix.mul_apply, ctrlMul_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul,
     Pi.mul_apply]
   by_cases hxy : x = y
   · subst hxy
@@ -114,8 +114,8 @@ theorem stator_ctrlMul (c : X → G) :
     stator (ctrlMul 𝕜 c) (Pi.single (1 : G) (1 : 𝕜)) =
       of fun p x ↦ if p.1 = x ∧ p.2 = c x then 1 else 0 := by
   ext ⟨y, k⟩ x
-  simp only [stator, mul_apply, ctrlMul_apply, attachKet_apply, Fintype.sum_prod_type, of_apply,
-    ite_mul, one_mul, zero_mul]
+  simp only [stator, Matrix.mul_apply, ctrlMul_apply, attachKet_apply, Fintype.sum_prod_type,
+    of_apply, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_eq_single x (fun z _ hz ↦ by simp [hz]) (by simp)]
   rw [Finset.sum_eq_single 1 (fun l _ hl ↦ by simp [hl]) (by simp)]
   simp
@@ -128,7 +128,7 @@ theorem isStatorEigenpair_ctrlMul (c : X → G) (f : G → 𝕜) :
       (diagonal f) := by
   rw [IsStatorEigenpair, stator_ctrlMul]
   ext ⟨y, k⟩ x
-  simp only [mul_apply, kroneckerMap_apply, one_apply, diagonal_apply, of_apply,
+  simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, diagonal_apply, of_apply,
     Fintype.sum_prod_type]
   rw [Finset.sum_eq_single y (fun z _ hz ↦ by simp [Ne.symm hz]) (by simp)]
   rw [Finset.sum_eq_single k (fun l _ hl ↦ by simp [Ne.symm hl]) (by simp)]

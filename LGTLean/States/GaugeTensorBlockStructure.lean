@@ -81,7 +81,7 @@ variable {A : Type*} [Fintype A] [DecidableEq A] {ν : A → Type*} [∀ a, Fint
 theorem mul_blockDiagonal'_apply {m : Type*} (M : Matrix m (Σ c, ν c) ℂ)
     (N : ∀ c, Matrix (ν c) (ν c) ℂ) (i : m) (b : A) (q : ν b) :
     (M * blockDiagonal' N) i ⟨b, q⟩ = ∑ q', M i ⟨b, q'⟩ * N b q' q := by
-  rw [mul_apply, Fintype.sum_sigma, Finset.sum_eq_single b]
+  rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single b]
   · simp only [blockDiagonal'_apply_eq]
   · intro c _ hc
     simp [blockDiagonal'_apply_ne N _ q hc]
@@ -91,7 +91,7 @@ theorem mul_blockDiagonal'_apply {m : Type*} (M : Matrix m (Σ c, ν c) ℂ)
 theorem blockDiagonal'_mul_apply {m : Type*} (N : ∀ c, Matrix (ν c) (ν c) ℂ)
     (M : Matrix (Σ c, ν c) m ℂ) (a : A) (p : ν a) (j : m) :
     (blockDiagonal' N * M) ⟨a, p⟩ j = ∑ p', N a p p' * M ⟨a, p'⟩ j := by
-  rw [mul_apply, Fintype.sum_sigma, Finset.sum_eq_single a]
+  rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single a]
   · simp only [blockDiagonal'_apply_eq]
   · intro c _ hc
     simp [blockDiagonal'_apply_ne N p _ (Ne.symm hc)]
@@ -160,7 +160,7 @@ theorem sector_block_eq_zero_or_equiv₂ {G K 𝔄 𝔅 : Type*} [Fintype K] [De
     ext μ ν
     have h := congrFun (congrFun (hR g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
     rw [hRk, sum_blockDiagonal'_smul, sum_one_kronecker_smul, hX, mul_blockDiagonal'_apply] at h
-    simpa [hBk, Matrix.sum_apply, mul_apply] using h
+    simpa [hBk, Matrix.sum_apply, Matrix.mul_apply] using h
   have hL' : ∀ g m n, ∑ m', Dl k g m m' • Bk (m', n) =
       (↑(Ya a g)⁻¹ : Matrix _ _ ℂ) * Bk (m, n) := by
     intro g m n
@@ -168,7 +168,7 @@ theorem sector_block_eq_zero_or_equiv₂ {G K 𝔄 𝔅 : Type*} [Fintype K] [De
     have h := congrFun (congrFun (hL g ⟨k, (m, n)⟩) ⟨a, μ⟩) ⟨b, ν⟩
     rw [hLk, sum_blockDiagonal'_smul, sum_kronecker_one_smul, inv_eq_blockDiagonal' (hY g),
       blockDiagonal'_mul_apply] at h
-    simpa [hBk, Matrix.sum_apply, mul_apply] using h
+    simpa [hBk, Matrix.sum_apply, Matrix.mul_apply] using h
   rcases eq_zero_or_equiv_of_elementaryBlock' (hDl k) (hDr k) (hXb b) (hYa a) hR' hL' with h | h
   · exact Or.inl fun p μ ν ↦ by simpa [hBk] using congrFun (congrFun (congrFun h p) μ) ν
   · exact Or.inr h

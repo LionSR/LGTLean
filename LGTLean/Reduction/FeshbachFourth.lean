@@ -239,6 +239,7 @@ private theorem apply_eta_eq [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[�
   simp only [map_add, map_sub, hHξ, hHτ₁, hHτ₂]
   linear_combination (norm := module) hψ
 
+set_option linter.longDeclaration false in
 /-- **Fourth-order Feshbach–Schur bound for an eigenvector.** Let `K = ker H₀` with `H₀`
 symmetric and `H₀ ≥ Δ > 0` on `Kᗮ`, let `‖V x‖ ≤ v ‖x‖` with `4 v ≤ Δ`, let `R` be the reduced
 resolvent (`R x ∈ Kᗮ`, `H₀ R x = x - P x`), and let the first and third orders vanish,
@@ -608,7 +609,7 @@ theorem exists_resolvent [FiniteDimensional ℂ E] {H₀ : E →ₗ[ℂ] E} (hH�
   let T : Kᗮ →ₗ[ℂ] Kᗮ := H₀.restrict fun x hx ↦ apply_mem_orthogonal hH₀ hK hx
   have hT : Function.Injective T := by
     refine (injective_iff_map_eq_zero T).mpr fun y hy ↦ ?_
-    have h := mul_norm_le_norm_apply hgap y.2
+    have h := mul_norm_le_norm_apply hgap y.property
     have hy' : H₀ y = 0 := congrArg Subtype.val hy
     rw [hy', norm_zero] at h
     have h0 : ‖(y : E)‖ = 0 :=
@@ -616,7 +617,7 @@ theorem exists_resolvent [FiniteDimensional ℂ E] {H₀ : E →ₗ[ℂ] E} (hH�
     exact Subtype.ext (norm_eq_zero.mp h0)
   let e := LinearEquiv.ofInjectiveEndo T hT
   refine ⟨Kᗮ.subtype ∘ₗ (e.symm : Kᗮ →ₗ[ℂ] Kᗮ) ∘ₗ
-    (Kᗮ.orthogonalProjectionOnto : E →ₗ[ℂ] Kᗮ), fun x ↦ ⟨(e.symm _).2, ?_⟩⟩
+    (Kᗮ.orthogonalProjectionOnto : E →ₗ[ℂ] Kᗮ), fun x ↦ ⟨(e.symm _).property, ?_⟩⟩
   have h := congrArg Subtype.val (e.apply_symm_apply (Kᗮ.orthogonalProjectionOnto x))
   change H₀ (e.symm (Kᗮ.orthogonalProjectionOnto x) : E) = _
   rw [Submodule.orthogonalProjectionOnto_orthogonal] at h ⊢

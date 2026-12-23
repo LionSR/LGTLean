@@ -163,7 +163,7 @@ theorem commute_gauge_map_vacuumProj [DecidableEq G] {s : Finset V}
   refine TensorProduct.ext' fun φ χ ↦ ?_
   induction χ using PiTensorProduct.induction_on with
   | smul_tprod r l =>
-    simp only [TensorProduct.tmul_smul, map_smul, Module.End.mul_apply, TensorProduct.map_tmul,
+    simp only [TensorProduct.tmul_smul, map_smul, mul_apply_eq_comp, TensorProduct.map_tmul,
       vacuumProj, PiTensorProduct.map_tprod, gauge_tmul_tprod]
     congr 2
     · exact congrArg (· φ) (hO k hk).eq
@@ -210,7 +210,7 @@ theorem operatorGauging_tmul_vacuum (s : Finset V) (O : Module.End 𝕜 (⨂[�
   congr 1
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   set K := GaugeSystem.extendGauge G s k
-  rw [conjAlgEquiv_apply, Module.End.mul_apply, Module.End.mul_apply, ← map_inv,
+  rw [conjAlgEquiv_apply, mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv,
     gauge_tmul_vacuum, TensorProduct.map_tmul, vacuumProj_basisVec]
   have hiff : (∀ e ∈ internalLinks Λ s, gaugeAct (Λ := Λ) K⁻¹ 1 e = 1) ↔
       ∀ e ∈ internalLinks Λ s, K (Λ.src e) = K (Λ.dst e) := by
@@ -267,10 +267,10 @@ theorem operatorGauging_tmul_vacuum_of_connected {s : Finset V} (hne : s.Nonempt
     · intro hk
       obtain ⟨x₀, hx₀⟩ := hne
       refine ⟨k ⟨x₀, hx₀⟩, funext fun i ↦ ?_⟩
-      obtain ⟨p, hp⟩ := hs x₀ hx₀ i i.2
+      obtain ⟨p, hp⟩ := hs x₀ hx₀ i i.property
       have := eq_of_path_of_internal Λ (K := GaugeSystem.extendGauge G s k) hk p hp
       rw [GaugeSystem.extendGauge_apply_of_mem _ hx₀,
-        GaugeSystem.extendGauge_apply_of_mem _ i.2] at this
+        GaugeSystem.extendGauge_apply_of_mem _ i.property] at this
       exact this
     · rintro ⟨g, rfl⟩ e he
       obtain ⟨hsrc, hdst⟩ := (mem_internalLinks Λ).mp he
@@ -295,9 +295,9 @@ theorem operatorGauging_tmul_vacuum_of_commute {s : Finset V} (hne : s.Nonempty)
   rw [operatorGauging_tmul_vacuum_of_connected matter Λ hne hs]
   have hterm : ∀ g : G, regionAction matter s g (O (regionAction matter s g⁻¹ φ)) = O φ := by
     intro g
-    rw [← Module.End.mul_apply, (hsym g).eq, Module.End.mul_apply,
-      ← Module.End.mul_apply (regionAction matter s g), ← map_mul, mul_inv_cancel, map_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, (hsym g).eq, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (regionAction matter s g), ← map_mul, mul_inv_cancel, map_one,
+      one_apply_eq_self]
   simp only [hterm, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul]
   obtain ⟨m, hm⟩ : ∃ m, s.card = m + 1 := ⟨_, (Nat.sub_add_cancel hne.card_pos).symm⟩
   rw [hm, Nat.add_sub_cancel, pow_succ, mul_assoc, invOf_mul_self, mul_one]

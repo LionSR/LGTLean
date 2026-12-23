@@ -118,7 +118,7 @@ theorem leftRight_single (a b h : G) (c : 𝕜) :
       Finsupp.single (a * h * b⁻¹) c := by
   have hl : ((gaugeLink D).left a : Module.End 𝕜 (G →₀ 𝕜)) = leftHom 𝕜 G a := rfl
   have hr : ((gaugeLink D).right b : Module.End 𝕜 (G →₀ 𝕜)) = rightHom 𝕜 G b := rfl
-  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply, hl, hr, rightHom_single,
+  rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp, hl, hr, rightHom_single,
     leftHom_single, mul_assoc]
 
 /-- On a connected lattice, the links of `gaugeAct k 1` all carry the identity exactly when `k`
@@ -161,7 +161,8 @@ theorem linkEmb_diagEnd_tmul_vacuum (e : E) (f : G → 𝕜) (φ : ⨂[𝕜] v, 
   have hu : Function.update (fun s : E ↦ Finsupp.single ((1 : E → G) s) (1 : 𝕜)) e
       (Finsupp.single 1 1) = fun s ↦ Finsupp.single ((1 : E → G) s) 1 :=
     Function.update_eq_self_iff.mpr rfl
-  rw [Pi.one_apply, h, MultilinearMap.map_update_smul, TensorProduct.tmul_smul, hu]
+  rw [Pi.one_apply, h, MultilinearMap.map_update_smul, RingHom.id_apply,
+    TensorProduct.tmul_smul, hu]
 
 omit [Fintype V] [Fintype E] in
 /-- A matter operator acts on `φ ⊗ χ` through the matter factor. -/
@@ -205,7 +206,7 @@ theorem wilsonLine_tmul_vacuum (φ : ⨂[𝕜] v, MM v) : ∀ {x y : V} (p : Λ.
     · simp [Matrix.one_apply_ne h]
   | _, _, .forward e p, a, b => by
     rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, LinearMap.sum_apply]
-    simp only [Module.End.mul_apply, wilsonLine_tmul_vacuum φ p, map_smul]
+    simp only [mul_apply_eq_comp, wilsonLine_tmul_vacuum φ p, map_smul]
     simp only [GaugeSystem.U, AlgHom.mapMatrix_apply, Matrix.map_apply]
     change ∑ c, (1 : Matrix n n 𝕜) c b •
       (𝒮).linkEmb e (diagEnd fun h ↦ D h a c) (φ ⊗ₜ basisVec 𝕜 (1 : E → G)) = _
@@ -214,7 +215,7 @@ theorem wilsonLine_tmul_vacuum (φ : ⨂[𝕜] v, MM v) : ∀ {x y : V} (p : Λ.
     simp [Matrix.one_apply, eq_comm]
   | _, _, .backward e p, a, b => by
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, LinearMap.sum_apply]
-    simp only [Module.End.mul_apply, wilsonLine_tmul_vacuum φ p, map_smul]
+    simp only [mul_apply_eq_comp, wilsonLine_tmul_vacuum φ p, map_smul]
     simp only [GaugeSystem.Urev, AlgHom.mapMatrix_apply, Matrix.map_apply]
     change ∑ c, (1 : Matrix n n 𝕜) c b •
       (𝒮).linkEmb e (diagEnd fun h ↦ D h⁻¹ a c) (φ ⊗ₜ basisVec 𝕜 (1 : E → G)) = _
@@ -261,7 +262,7 @@ theorem gaugingMap_globalAction (g : G) (φ : ⨂[𝕜] v, MM v) :
   have h : gaugeAct (Λ := Λ) (fun _ : V ↦ g) 1 = 1 := by
     funext e
     simp [gaugeAct]
-  rw [gaugingMap_apply, globalAction_apply, ← h, ← gauge_tmul_vacuum, ← Module.End.mul_apply,
+  rw [gaugingMap_apply, globalAction_apply, ← h, ← gauge_tmul_vacuum, ← mul_apply_eq_comp,
     GaugeSystem.gaugeProjector_mul_gauge]
   rfl
 
@@ -273,7 +274,7 @@ theorem gaugingMap_apply_of_commute {O : Module.End 𝕜 (⨂[𝕜] v, MM v)}
     (hO : ∀ φ, X (φ ⊗ₜ basisVec 𝕜 (1 : E → G)) = O φ ⊗ₜ basisVec 𝕜 (1 : E → G))
     (φ : ⨂[𝕜] v, MM v) :
     gaugingMap matter Λ (O φ) = X (gaugingMap matter Λ φ) := by
-  rw [gaugingMap_apply, gaugingMap_apply, ← hO, ← Module.End.mul_apply,
+  rw [gaugingMap_apply, gaugingMap_apply, ← hO, ← mul_apply_eq_comp,
     ((𝒮).commute_gaugeProjector_of_forall hX).eq]
   rfl
 
@@ -299,7 +300,7 @@ theorem gaugingMap_matterHopping {x y : V} (p : Λ.Path x y) (φ : ⨂[𝕜] v, 
   refine gaugingMap_apply_of_commute matter Λ
     (fun k ↦ commute_of_conjAlgEquiv_apply_eq ((𝒮).conj_gauge_hopping k p)) (fun φ ↦ ?_) φ
   simp only [GaugeSystem.hopping, dotProduct, Matrix.mulVec, Finset.mul_sum,
-    LinearMap.sum_apply, Module.End.mul_apply, GaugeSystem.annihilation,
+    LinearMap.sum_apply, mul_apply_eq_comp, GaugeSystem.annihilation,
     GaugeSystem.creation, Function.comp_apply, matterEmb_tmul, wilsonLine_tmul_vacuum,
     map_smul, matterHopping]
   simp [Matrix.one_apply, ite_smul, TensorProduct.sum_tmul]
@@ -320,7 +321,7 @@ omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype G]
 theorem ungauge_tmul_basisVec [DecidableEq G] (φ : ⨂[𝕜] v, MM v) (l : E → G) :
     ungauge (MM := MM) (φ ⊗ₜ basisVec 𝕜 l) = if l = 1 then φ else 0 := by
   rw [ungauge, LinearMap.comp_apply, LinearMap.lTensor_tmul, ← basisVecBasis_apply,
-    Module.Basis.coord_apply, Module.Basis.repr_self, LinearEquiv.coe_coe,
+    Module.Basis.coord_apply, Module.Basis.repr_self, LinearEquiv.coe_toLinearMap,
     TensorProduct.rid_tmul]
   by_cases h : l = 1
   · simp [h]

@@ -152,7 +152,7 @@ theorem trace_Urev_mul_U (p : Space) :
       ∑ a, ∑ b, M b a • single b a (1 : ℂ) = M := fun M ↦ by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_two]
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, U_apply, Urev_apply]
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, U_apply, Urev_apply]
   refine Prod.ext ?_ ?_
   · simp only [single_apply_same, Fin.sum_univ_two, Fin.isValue, Prod.mk_add_mk]
     rw [← mul_assoc, c_mul_c]
@@ -220,14 +220,14 @@ theorem sum_smul_single_left (N : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2) (w :
     ∑ k, N a k • single k b w = Nᵀ * single a b w := by
   ext i j
   fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.single_apply]
+    simp [Matrix.mul_apply, Matrix.single_apply]
 
 omit [Group G] in
 theorem sum_smul_single_right (N : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin 2) (w : ℂ) :
     ∑ k, N k b • single a k w = single a b w * Nᵀ := by
   ext i j
   fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.single_apply, mul_comm]
+    simp [Matrix.mul_apply, Matrix.single_apply, mul_comm]
 
 omit [Group G] in
 theorem liftMatrix_mul_apply_apply (N : Matrix (Fin 2) (Fin 2) ℂ)
@@ -302,7 +302,7 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     ext a b : 1
     rw [AlgEquiv.mapMatrix_apply, Matrix.map_apply]
     refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) (LinearMap.ext fun p ↦ ?_)
-    simp only [Module.End.mul_apply, liftMatrix_mul_apply_apply, MonoidHom.coe_toHomUnits,
+    simp only [mul_apply_eq_comp, liftMatrix_mul_apply_apply, MonoidHom.coe_toHomUnits,
       Matrix.of_apply, U_apply, leftHom_apply]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul, sum_mul_mul_left]
@@ -314,7 +314,7 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     ext a b : 1
     rw [AlgEquiv.mapMatrix_apply, Matrix.map_apply]
     refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) (LinearMap.ext fun p ↦ ?_)
-    simp only [Module.End.mul_apply, mul_liftMatrix_apply_apply, MonoidHom.coe_toHomUnits,
+    simp only [mul_apply_eq_comp, mul_liftMatrix_apply_apply, MonoidHom.coe_toHomUnits,
       Matrix.of_apply, U_apply, rightHom_apply]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul, sum_mul_mul_right]
@@ -327,7 +327,7 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     ext a b : 1
     rw [AlgEquiv.mapMatrix_apply, Matrix.map_apply]
     refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) (LinearMap.ext fun p ↦ ?_)
-    simp only [Module.End.mul_apply, mul_liftMatrix_apply_apply, MonoidHom.coe_toHomUnits,
+    simp only [mul_apply_eq_comp, mul_liftMatrix_apply_apply, MonoidHom.coe_toHomUnits,
       Matrix.of_apply, Urev_apply, leftHom_apply]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul]
@@ -347,7 +347,7 @@ def gaugeLink : GaugeLink D (Module.End ℂ Space) where
     ext a b : 1
     rw [AlgEquiv.mapMatrix_apply, Matrix.map_apply]
     refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) (LinearMap.ext fun p ↦ ?_)
-    simp only [Module.End.mul_apply, liftMatrix_mul_apply_apply, MonoidHom.coe_toHomUnits,
+    simp only [mul_apply_eq_comp, liftMatrix_mul_apply_apply, MonoidHom.coe_toHomUnits,
       Matrix.of_apply, Urev_apply, rightHom_apply]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_sum, Prod.smul_fst, smul_eq_mul]
@@ -382,7 +382,7 @@ def su2Rep : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix (Fin 2) (Fin 2) 
   (Matrix.specialUnitaryGroup (Fin 2) ℂ).subtype
 
 theorem det_su2Rep (g : Matrix.specialUnitaryGroup (Fin 2) ℂ) : (su2Rep g).det = 1 :=
-  (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
+  (Matrix.mem_specialUnitaryGroup_iff.mp g.property).2
 
 /-- The `SU(2)` link truncated at `J_max = ½`, the example of arXiv:1409.3085v2, lines 725–739. -/
 def su2Link : GaugeLink su2Rep (Module.End ℂ Space) :=

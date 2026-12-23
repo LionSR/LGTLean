@@ -155,7 +155,7 @@ theorem exists_mulVec_mem_and_fix {n : Type*} [Fintype n] (W : Submodule ℂ (n 
   obtain ⟨g, hg⟩ := W.subtype.exists_leftInverse_of_injective (Submodule.ker_subtype W)
   refine ⟨LinearMap.toMatrix' (W.subtype ∘ₗ g), fun u ↦ ?_, fun w hw ↦ ?_⟩
   · rw [LinearMap.toMatrix'_mulVec]
-    exact (g u).2
+    exact (g u).property
   · rw [LinearMap.toMatrix'_mulVec, LinearMap.comp_apply]
     exact congrArg Subtype.val (LinearMap.congr_fun hg ⟨w, hw⟩)
 
@@ -203,7 +203,7 @@ theorem finrank_invariants_mulVecRepresentation (D : G →* Matrix m m ℂ) :
   rw [← card_inv_mul_sum_char_eq_finrank, Fintype.card_eq_nat_card]
   congr 1
   refine Finset.sum_congr rfl fun g _ ↦ ?_
-  exact Matrix.trace_toLin'_eq (D g)
+  exact Matrix.trace_mulVecLin_eq (D g)
 
 end Representation
 
@@ -289,7 +289,7 @@ theorem finrank_invariants_piKroneckerHom (R : ∀ v, G →* Matrix (X v) (X v) 
       exact Submodule.sum_mem _ fun σ _ ↦
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨σ, rfl⟩)
     · rintro _ ⟨σ, rfl⟩
-      exact prod_mem_invariants_piKroneckerHom R fun v ↦ (b v (σ v)).2
+      exact prod_mem_invariants_piKroneckerHom R fun v ↦ (b v (σ v)).property
   rw [hspan, finrank_span_eq_card hli, Fintype.card_pi]
   simp
 

@@ -65,11 +65,11 @@ def lowerW (w : Λ → 𝕜) : Module.End 𝕜 (Λ →₀ 𝕜) :=
 
 theorem raiseW_single (w : Λ → 𝕜) (l : Λ) (a : 𝕜) :
     raiseW u w (Finsupp.single l a) = Finsupp.single (l + u) (w l * a) := by
-  simp only [raiseW, Module.End.mul_apply, diagEnd_single, raise_single]
+  simp only [raiseW, mul_apply_eq_comp, diagEnd_single, raise_single]
 
 theorem lowerW_single (w : Λ → 𝕜) (l : Λ) (a : 𝕜) :
     lowerW u w (Finsupp.single l a) = Finsupp.single (l - u) (w l * a) := by
-  simp only [lowerW, Module.End.mul_apply, diagEnd_single, lower_single]
+  simp only [lowerW, mul_apply_eq_comp, diagEnd_single, lower_single]
 
 /-- Moving a character through a weighted raising operator multiplies it by its value on `u`,
 as for the unweighted one. -/
@@ -77,7 +77,7 @@ theorem diagEnd_fluxChar_mul_raiseW (w : Λ → 𝕜) (g : G) :
     diagEnd (fluxChar χ g) * raiseW u w =
       algebraMap 𝕜 _ (fluxChar χ g u) * raiseW u w * diagEnd (fluxChar χ g) :=
   Finsupp.lhom_ext fun l a ↦ by
-    simp only [Module.End.mul_apply, raiseW_single, diagEnd_single, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, raiseW_single, diagEnd_single, Module.algebraMap_end_apply,
       Finsupp.smul_single, smul_eq_mul, fluxChar_add]
     congr 1
     ring
@@ -88,7 +88,7 @@ theorem diagEnd_fluxChar_mul_lowerW (w : Λ → 𝕜) (g : G) :
     diagEnd (fluxChar χ g) * lowerW u w =
       algebraMap 𝕜 _ (fluxChar χ g⁻¹ u) * lowerW u w * diagEnd (fluxChar χ g) :=
   Finsupp.lhom_ext fun l a ↦ by
-    simp only [Module.End.mul_apply, lowerW_single, diagEnd_single, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, lowerW_single, diagEnd_single, Module.algebraMap_end_apply,
       Finsupp.smul_single, smul_eq_mul]
     congr 1
     have h : fluxChar χ g l = fluxChar χ g (l - u) * fluxChar χ g u := by
@@ -209,9 +209,9 @@ theorem not_isInvertible_cutoffLink [Nontrivial 𝕜] {l : Λ} (hl : l + u ∉ K
   have h1 := congrArg (fun M : Matrix Unit Unit (Module.End 𝕜 (Λ →₀ 𝕜)) ↦
     M () () (Finsupp.single l 1)) h
   simp only [cutoffLink, weightedLink, Matrix.mul_apply, Finset.univ_unique,
-    Finset.sum_singleton, Matrix.of_apply, Module.End.mul_apply, raiseW_single, hl, and_false,
+    Finset.sum_singleton, Matrix.of_apply, mul_apply_eq_comp, raiseW_single, hl, and_false,
     ↓reduceIte, zero_mul, Finsupp.single_zero, map_zero, Matrix.one_apply_eq,
-    Module.End.one_apply] at h1
+    one_apply_eq_self] at h1
   exact Finsupp.single_ne_zero.mpr one_ne_zero h1.symm
 
 end AbelianFlux

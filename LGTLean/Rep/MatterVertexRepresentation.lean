@@ -165,7 +165,7 @@ theorem invariants_eq_comap_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
         (LinearEquiv.funCongrLeft ℂ ℂ φ.symm : _ →ₗ[ℂ] _) := by
   ext c
   simp only [Submodule.mem_comap, Representation.mem_invariants, mulVecRepresentation_apply,
-    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, hS, submatrix_mulVec_equiv]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply, hS, submatrix_mulVec_equiv]
   refine forall_congr' fun k ↦ ?_
   change (piKroneckerHom R k *ᵥ (c ∘ φ.symm)) ∘ φ = c ↔ _
   rw [← Equiv.eq_comp_symm]

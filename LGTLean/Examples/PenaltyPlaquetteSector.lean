@@ -153,7 +153,7 @@ theorem Preserves.mul {Y Z : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y)
     Preserves s (Y * Z) := by
   classical
   intro c hc m hm
-  rw [Module.End.mul_apply, ← embed_single s ⟨c, hc⟩, ← embed_compress hZ,
+  rw [mul_apply_eq_comp, ← embed_single s ⟨c, hc⟩, ← embed_compress hZ,
     ← embed_compress hY, embed_apply_of_notMem s _ hm]
 
 /-- The compression is multiplicative on operators preserving `s`. -/
@@ -161,7 +161,7 @@ theorem compress_mul {Y Z : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y) 
     compress s (Y * Z) = compress s Y * compress s Z := by
   ext1 x
   apply embed_injective s
-  rw [embed_compress (hY.mul hZ), Module.End.mul_apply, Module.End.mul_apply,
+  rw [embed_compress (hY.mul hZ), mul_apply_eq_comp, mul_apply_eq_comp,
     embed_compress hY, embed_compress hZ]
 
 /-- **Adjoint compressions**: if `⟨c'| Z |c⟩ = conj ⟨c| Y |c'⟩` on `s`, then the compressions
@@ -252,8 +252,8 @@ theorem shifts_compress {ι : Type*} {G : ι → Module.End ℂ (X →₀ ℂ)}
   ext1 x
   apply embed_injective s
   have := LinearMap.congr_fun (h n) (embed s x)
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-    Module.End.one_apply] at this ⊢
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+    one_apply_eq_self] at this ⊢
   rw [embed_compress (hG n), embed_compress hY, this, embed_compress hY, map_add (embed s),
     map_smul (embed s), embed_compress (hG n)]
 
@@ -292,7 +292,7 @@ theorem sum_sub_e_add_e {n : E → ℕ} {q : E} (hn : n q ≠ 0) (p : E) :
 /-- A hop preserves the sector of `N` atoms. -/
 theorem preserves_hop (N : ℕ) (p q : E) : Preserves (sector E N) (cr p * an q) := by
   intro c hc m hm
-  rw [Module.End.mul_apply, an_single, cr_single, Finsupp.single_apply]
+  rw [mul_apply_eq_comp, an_single, cr_single, Finsupp.single_apply]
   refine ite_eq_right_iff.mpr fun h ↦ ?_
   by_cases hq : c q = 0
   · rw [hq, Boson.sq_zero, zero_mul, mul_zero]
@@ -309,7 +309,7 @@ theorem hop_apply_single_eq_conj (p q : E) (c c' : E → ℕ) :
     (cr q * an p) (Finsupp.single c 1) c' =
       starRingEnd ℂ ((cr p * an q) (Finsupp.single c' 1) c) := by
   classical
-  simp only [Module.End.mul_apply, an_single, cr_single, Finsupp.single_apply, mul_one]
+  simp only [mul_apply_eq_comp, an_single, cr_single, Finsupp.single_apply, mul_one]
   by_cases hcp : c p = 0
   · rw [hcp, Boson.sq_zero, mul_zero, ite_self, eq_comm, map_eq_zero, ite_eq_right_iff]
     intro h
@@ -345,7 +345,7 @@ omit [Fintype E] in
 theorem hop_mul_hop {p q : E} (hpq : p ≠ q) :
     cr q * an p * (cr p * an q) = diagEnd fun n ↦ (n q : ℂ) * (n p + 1) :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, an_single, cr_single, diagEnd_single]
+    simp only [mul_apply_eq_comp, an_single, cr_single, diagEnd_single]
     by_cases hn : n q = 0
     · simp [hn]
     rw [add_e_sub_e, sub_e_add_e hn, Pi.add_apply, e_self, sub_e_apply_of_ne hpq,
@@ -374,7 +374,7 @@ theorem norm_compress_hop_le (N : ℕ) {p q : E} (hpq : p ≠ q)
     (fun c c' ↦ hop_apply_single_eq_conj p q c c')
   have hsq : ‖compress (sector E N) (cr p * an q) x‖ ^ 2 =
       ∑ c : sector E N, ((c : E → ℕ) q * ((c : E → ℕ) p + 1) : ℝ) * ‖x c‖ ^ 2 := by
-    rw [@norm_sq_eq_re_inner ℂ, hadj, ← Module.End.mul_apply,
+    rw [@norm_sq_eq_re_inner ℂ, hadj, ← mul_apply_eq_comp,
       ← compress_mul (preserves_hop N q p) (preserves_hop N p q), hop_mul_hop hpq,
       PiLp.inner_apply, map_sum]
     refine Finset.sum_congr rfl fun c _ ↦ ?_

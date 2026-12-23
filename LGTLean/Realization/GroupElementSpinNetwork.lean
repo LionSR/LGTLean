@@ -216,12 +216,12 @@ def invariantsEquiv (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     (gaugeRep (G := G) Λ).invariants ≃ₗ[ℂ]
       ∀ j : E → ι, (mulVecRepresentation (sectorGauge D Λ j)).invariants where
   toFun f j := ⟨(linkFourierEquiv hU hD).symm f j, by
-    have h := f.2
-    rw [← (linkFourierEquiv hU hD).apply_symm_apply f.1, linkFourierEquiv_apply,
+    have h := f.property
+    rw [← (linkFourierEquiv hU hD).apply_symm_apply f.val, linkFourierEquiv_apply,
       linkFourier_mem_invariants_iff Λ hU hD.2] at h
     exact h j⟩
   invFun x := ⟨linkFourier D fun j ↦ x j,
-    (linkFourier_mem_invariants_iff Λ hU hD.2 _).mpr fun j ↦ (x j).2⟩
+    (linkFourier_mem_invariants_iff Λ hU hD.2 _).mpr fun j ↦ (x j).property⟩
   map_add' f f' := by
     funext j
     ext1
@@ -232,7 +232,7 @@ def invariantsEquiv (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     simp
   left_inv f := by
     ext1
-    exact (linkFourierEquiv hU hD).apply_symm_apply f.1
+    exact (linkFourierEquiv hU hD).apply_symm_apply f.val
   right_inv x := by
     funext j
     ext1
@@ -310,7 +310,7 @@ def spinNetworkBasis (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     Module.Basis (Σ j : E → ι, ∀ v, κ j v) ℂ (gaugeRep (G := G) Λ).invariants :=
   basisOfLinearIndependentOfCardEqFinrank'
     (fun p ↦ ⟨spinNetwork Λ D p.1 fun v ↦ b p.1 v (p.2 v),
-      spinNetwork_mem_invariants Λ D p.1 fun v ↦ (b p.1 v (p.2 v)).2⟩)
+      spinNetwork_mem_invariants Λ D p.1 fun v ↦ (b p.1 v (p.2 v)).property⟩)
     (LinearIndependent.of_comp (Submodule.subtype _)
       (linearIndependent_of_star_dotProduct
         (star_spinNetwork_dotProduct_eq_ite Λ hU hD.2 (fun j v i ↦ (b j v i : _)) hb)))

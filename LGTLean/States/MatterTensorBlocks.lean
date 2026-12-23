@@ -118,7 +118,7 @@ theorem intertwines_iff_exists_eq_sum {Θ : G → Matrix (Fin d) (Fin d) ℂ}
       refine hΘ.exists_eq_smul_one fun g ↦ ?_
       ext M M'
       have h := congrFun (congrFun (hblock g) M) (Sum.inl (M', J))
-      simpa [mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
+      simpa [Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
         eq_comm] using h
     have h₁ : ∀ J, Matrix.of (fun M μ ↦ S M (Sum.inr ⟨J, μ⟩)) = 0 := by
       intro J
@@ -127,29 +127,30 @@ theorem intertwines_iff_exists_eq_sum {Θ : G → Matrix (Fin d) (Fin d) ℂ}
       all_goals
         ext M μ
         have h := congrFun (congrFun (hblock g) M) (Sum.inr ⟨J, μ⟩)
-        simpa [mul_apply, Fintype.sum_sum_type, Fintype.sum_sigma, blockDiagonal'_apply] using h
+        simpa [Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_sigma,
+          blockDiagonal'_apply] using h
     choose c hc using h₀
     refine ⟨c, fun M x ↦ ?_⟩
     have hTS : T = S * U := by rw [hS, Matrix.mul_assoc, hVU, Matrix.mul_one]
     have hc' : ∀ M M' J, S M (Sum.inl (M', J)) = if M = M' then c J else 0 := fun M M' J ↦ by
-      simpa [one_apply] using congrFun (congrFun (hc J) M) M'
+      simpa [Matrix.one_apply] using congrFun (congrFun (hc J) M) M'
     have h₁' : ∀ J μ, S M (Sum.inr ⟨J, μ⟩) = 0 := fun J μ ↦ by
       simpa using congrFun (congrFun (h₁ J) M) μ
-    rw [hTS, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sigma]
+    rw [hTS, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sigma]
     simp [hc', h₁']
   · rintro ⟨c, hc⟩ g
     let E : Matrix (Fin d) ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ :=
       Matrix.of fun M y ↦ Sum.elim (fun p ↦ if M = p.1 then c p.2 else 0) (fun _ ↦ 0) y
     have hTE : T = E * U := by
       ext M x
-      rw [hc, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
+      rw [hc, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
       simp [E]
     have hE : E * fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) =
         Θ g * E := by
       ext M (⟨M', J⟩ | ⟨J, μ⟩)
-      · simp [E, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
+      · simp [E, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
           mul_comm]
-      · simp [E, mul_apply, Fintype.sum_sum_type]
+      · simp [E, Matrix.mul_apply, Fintype.sum_sum_type]
     rw [hTE, ← Matrix.mul_assoc, Matrix.mul_assoc E U, hU, ← Matrix.mul_assoc E, hE]
 
 end Matrix.IsIrreducibleAction
@@ -178,11 +179,11 @@ theorem sum_smul_eq_mul_mul_iff {Θ : Matrix α α ℂ} {W : Matrix β₁ β₁ 
         Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2) * (Wᵀ ⊗ₖ Y) := by
   have h₁ : ∀ i a b, (Θ * Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2)) i (a, b) =
       (∑ i', Θ i i' • A i') a b := fun i a b ↦ by
-    simp [mul_apply, Matrix.sum_apply]
+    simp [Matrix.mul_apply, Matrix.sum_apply]
   have h₂ : ∀ i a b, (Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2) * (Wᵀ ⊗ₖ Y)) i (a, b) =
       (W * A i * Y) a b := fun i a b ↦ by
-    simp only [mul_apply, Fintype.sum_prod_type, of_apply, kroneckerMap_apply, transpose_apply,
-      Finset.sum_mul]
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, of_apply, kroneckerMap_apply,
+      transpose_apply, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   constructor

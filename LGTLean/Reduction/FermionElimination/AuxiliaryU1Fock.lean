@@ -84,7 +84,7 @@ theorem iSup_auxChargeSpace_tensor_eq_top (matter : ∀ v, Matter D (Module.End 
       PiTensorProduct.tprod ℂ (fun v ↦ (j v : MM v)) ⊗ₜ[ℂ] y ∈
         ⨆ q, (GaugeSystem.tensor Λ link matter).auxChargeSpace c q := by
     intro j y
-    choose k hk using fun v ↦ (j v).2
+    choose k hk using fun v ↦ (j v).property
     refine Submodule.mem_iSup_of_mem k ((mem_auxChargeSpace_iff _ _).2 fun a ↦ ?_)
     rw [tensor_auxCharges_tmul]
     simp_rw [hk]

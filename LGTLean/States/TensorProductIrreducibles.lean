@@ -156,7 +156,7 @@ variable {κ ι : Type*} [Fintype ι]
 private theorem col_mul {μ : Type*} (M : Matrix ι ι ℂ) (T : Matrix ι μ ℂ) (n : μ) :
     (fun i ↦ (M * T) i n) = M *ᵥ fun i ↦ T i n := by
   ext i
-  simp [mul_apply, mulVec, dotProduct]
+  simp [Matrix.mul_apply, mulVec, dotProduct]
 
 /-- **A minimal invariant subspace carries an irreducible family.** If `U` is invariant under the
 matrices `T x` and contains no invariant subspace other than `0` and `U`, a basis `u` of `U`
@@ -207,7 +207,7 @@ theorem exists_irreducible_basis_of_minimal (T : κ → Matrix ι ι ℂ) (U : S
     rfl
   have hle : S' ≤ U := fun x hx ↦ by
     obtain ⟨s, -, rfl⟩ := (hmem x).1 hx
-    exact (bU.equivFun.symm s).2
+    exact (bU.equivFun.symm s).property
   rcases hmin S' hle hinv with h | h
   · refine Or.inl ((Submodule.eq_bot_iff S).2 fun s hs ↦ ?_)
     have hx : (bU.equivFun.symm s : ι → ℂ) ∈ S' := (hmem _).2 ⟨s, hs, rfl⟩
@@ -216,7 +216,7 @@ theorem exists_irreducible_basis_of_minimal (T : κ → Matrix ι ι ℂ) (U : S
   · refine Or.inr (eq_top_iff.2 fun s _ ↦ ?_)
     have hx : (bU.equivFun.symm s : ι → ℂ) ∈ S' := by
       rw [h]
-      exact (bU.equivFun.symm s).2
+      exact (bU.equivFun.symm s).property
     obtain ⟨t, ht, hts⟩ := (hmem _).1 hx
     rwa [← bU.equivFun.symm.injective (Subtype.ext hts)]
 
@@ -242,6 +242,7 @@ private def IsTensorAdapted (S : Submodule ℂ (ι → ℂ)) : Prop :=
     (∀ g k m n, L g *ᵥ b ⟨k, m, n⟩ = ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
     (∀ g k m n, R g *ᵥ b ⟨k, m, n⟩ = ∑ n', Dr k g n' n • b ⟨k, m, n'⟩)
 
+set_option linter.longDeclaration false in
 /-- **An irreducible representation of `G × G` is a tensor product.** Let `S` be invariant under
 two families `L` and `R` that commute on `S`, with no invariant subspace other than `0` and `S`.
 Then `S ≅ ℂ^l ⊗ ℂ^r` with `L = D^l ⊗ 1` and `R = 1 ⊗ D^r`, both irreducible. For a minimal
@@ -291,7 +292,7 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
     · rw [col_mul]
       exact hS.1 g _ (hT.2 n)
   let Lmap : G → ℳ →ₗ[ℂ] ℳ := fun g ↦
-    { toFun := fun T ↦ ⟨L g * (T : Matrix ι (Fin r) ℂ), hLℳ g T T.2⟩
+    { toFun := fun T ↦ ⟨L g * (T : Matrix ι (Fin r) ℂ), hLℳ g T T.property⟩
       map_add' := fun T T' ↦ Subtype.ext (Matrix.mul_add _ _ _)
       map_smul' := fun c T ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
   let bM : Basis (Fin (finrank ℂ ℳ)) ℂ ℳ := Module.finBasis ℂ ℳ
@@ -313,9 +314,9 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
     simp [b, Matrix.sum_apply, Finset.sum_apply]
   have hRb : ∀ h j n, R h *ᵥ b (j, n) = ∑ n', Dr h n' n • b (j, n') := fun h j n ↦ by
     rw [show b (j, n) = fun x ↦ (bM j : Matrix ι (Fin r) ℂ) x n from rfl, ← col_mul,
-      (bM j).2.1 h]
+      (bM j).property.1 h]
     ext x
-    simp [b, mul_apply, Finset.sum_apply, mul_comm]
+    simp [b, Matrix.mul_apply, Finset.sum_apply, mul_comm]
   -- Linear independence of the columns, by Burnside's theorem for `D^r`.
   have hburn : algSpan Dr = ⊤ := by
     have : NeZero r := ⟨hr.ne'⟩
@@ -330,7 +331,7 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
       algebraMap_mem' := fun c ↦ ⟨algebraMap ℂ _ c, fun j ↦ by
         simp [Algebra.algebraMap_eq_smul_one]⟩ }
   have hle : algSpan Dr ≤ 𝒮 :=
-    Algebra.adjoin_le (by rintro _ ⟨h, rfl⟩; exact ⟨R h, fun j ↦ (bM j).2.1 h⟩)
+    Algebra.adjoin_le (by rintro _ ⟨h, rfl⟩; exact ⟨R h, fun j ↦ (bM j).property.1 h⟩)
   have hall : ∀ P, ∃ Q : Matrix ι ι ℂ, ∀ j,
       Q * (bM j : Matrix ι (Fin r) ℂ) = (bM j : Matrix ι (Fin r) ℂ) * P :=
     fun P ↦ hle (hburn ▸ Algebra.mem_top : P ∈ algSpan Dr)
@@ -346,9 +347,9 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
         split_ifs with hn
         · subst hn
           ext x
-          simp [b, mul_apply, single_apply]
+          simp [b, Matrix.mul_apply, single_apply]
         · ext x
-          simp [mul_apply, Ne.symm hn]
+          simp [Matrix.mul_apply, Ne.symm hn]
       calc ∑ j, a (j, n₁) • b (j, n₀) = Q *ᵥ ∑ p, a p • b p := by
             simp only [mulVec_sum, mulVec_smul, hQb, Fintype.sum_prod_type, smul_ite, smul_zero,
               Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -365,7 +366,7 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
     ext i n
     have := congrFun (hRu h n) i
     simp only [mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
-    simp only [T₀, mul_apply, of_apply, this]
+    simp only [T₀, Matrix.mul_apply, of_apply, this]
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   have hT₀sum := congrArg Subtype.val (bM.sum_repr ⟨T₀, hT₀⟩)
   rw [Submodule.coe_sum] at hT₀sum
@@ -380,7 +381,7 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
     exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
   have hspanS : Submodule.span ℂ (Set.range b) = S := by
     have hle : Submodule.span ℂ (Set.range b) ≤ S :=
-      Submodule.span_le.2 (by rintro _ ⟨p, rfl⟩; exact (bM p.1).2.2 p.2)
+      Submodule.span_le.2 (by rintro _ ⟨p, rfl⟩; exact (bM p.1).property.2 p.2)
     have hinv : IsJointlyInvariant L R (Submodule.span ℂ (Set.range b)) := by
       constructor
       · intro g v hv
@@ -426,7 +427,7 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
     have hinv : IsJointlyInvariant L R (LinearMap.range Φ) := by
       constructor
       · rintro g _ ⟨f, rfl⟩
-        refine ⟨fun n ↦ ⟨Dl g *ᵥ (f n : Fin (finrank ℂ ℳ) → ℂ), hK g _ (f n).2⟩, ?_⟩
+        refine ⟨fun n ↦ ⟨Dl g *ᵥ (f n : Fin (finrank ℂ ℳ) → ℂ), hK g _ (f n).property⟩, ?_⟩
         simp only [hΦ, mulVec_sum, mulVec_smul, hLb, Finset.smul_sum, smul_smul]
         refine Finset.sum_congr rfl fun n _ ↦ ?_
         rw [Finset.sum_comm]
@@ -715,13 +716,13 @@ theorem mul_eq_smul_of_mulVec_eq_sum {T : G → Matrix ι ι ℂ} {D : G → Mat
     D g * D h = c (g, h) • D (g * h) := by
   ext ν μ
   have e1 : T g *ᵥ (T h *ᵥ v μ) = ∑ ν, (D g * D h) ν μ • v ν := by
-    simp only [hT, mulVec_sum, mulVec_smul, Finset.smul_sum, smul_smul, mul_apply,
+    simp only [hT, mulVec_sum, mulVec_smul, Finset.smul_sum, smul_smul, Matrix.mul_apply,
       Finset.sum_smul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]
   have e2 : T g *ᵥ (T h *ᵥ v μ) = ∑ ν, (c (g, h) • D (g * h)) ν μ • v ν := by
     rw [mulVec_mulVec, hmul, smul_mulVec, hT, Finset.smul_sum]
-    simp only [smul_apply, smul_eq_mul, smul_smul]
+    simp only [Matrix.smul_apply, smul_eq_mul, smul_smul]
   have := Fintype.linearIndependent_iff.1 hv (fun ν ↦ (D g * D h) ν μ - (c (g, h) • D (g * h)) ν μ)
     (by simp only [sub_smul, Finset.sum_sub_distrib, ← e1, ← e2, sub_self]) ν
   exact sub_eq_zero.1 this

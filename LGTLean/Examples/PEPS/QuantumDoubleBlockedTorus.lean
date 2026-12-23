@@ -370,7 +370,7 @@ theorem quantumDoubleGroundSpace_blockedTorus_eq_span :
     quantumDoubleGroundSpace ℂ G (blockedTorus w h) blockedPlaquette =
       Submodule.span ℂ (Set.range fun p : {p : G × G // Commute p.1 p.2} ↦
         blockedStateEquiv w h G (torusGClosure (width := w) (height := h)
-          (rightRegularMatrix G) (quantumDoubleKTensor G) p.1.1 p.1.2)) := by
+          (rightRegularMatrix G) (quantumDoubleKTensor G) p.val.1 p.val.2)) := by
   rw [← map_ker_quantumDoubleKHamiltonian, ker_quantumDoubleKHamiltonian_eq_span_commutingClosure,
     Submodule.map_span, ← Set.range_comp]
   rfl
@@ -400,24 +400,24 @@ classes `LGT.QuantumDouble.CommutingPairClass G` of commuting pairs, and the com
 `TNLean.PEPS.CommutingPairConjugacyClass G` of pairs. -/
 def commutingPairClassEquiv : CommutingPairClass G ≃ CommutingPairConjugacyClass G where
   toFun := Quotient.lift
-    (fun p ↦ ⟨pairConjugacyClass G p.1,
-      (PairConjugacyClass.isCommuting_pairConjugacyClass p.1).mpr p.2⟩) (by
+    (fun p ↦ ⟨pairConjugacyClass G p.val,
+      (PairConjugacyClass.isCommuting_pairConjugacyClass p.val).mpr p.property⟩) (by
     rintro p q ⟨x, h₁, h₂⟩
-    exact Subtype.ext ((pairConjugacyClass_eq_iff q.1 p.1).mpr ⟨x, h₁, h₂⟩).symm)
-  invFun C := ⟦⟨C.1.out, by
-    have h := C.2
-    rwa [← Quotient.out_eq C.1] at h⟩⟧
+    exact Subtype.ext ((pairConjugacyClass_eq_iff q.val p.val).mpr ⟨x, h₁, h₂⟩).symm)
+  invFun C := ⟦⟨C.val.out, by
+    have h := C.property
+    rwa [← Quotient.out_eq C.val] at h⟩⟧
   left_inv := Quotient.ind fun p ↦ by
-    obtain ⟨x, h₁, h₂⟩ := (pairConjugacyClass_eq_iff (pairConjugacyClass G p.1).out p.1).mp
+    obtain ⟨x, h₁, h₂⟩ := (pairConjugacyClass_eq_iff (pairConjugacyClass G p.val).out p.val).mp
       (Quotient.out_eq _)
     refine Quotient.sound ⟨x⁻¹, ?_, ?_⟩
-    · change p.1.1 = x⁻¹ * (pairConjugacyClass G p.1).out.1 * x⁻¹⁻¹
+    · change p.val.1 = x⁻¹ * (pairConjugacyClass G p.val).out.1 * x⁻¹⁻¹
       rw [h₁]
       group
-    · change p.1.2 = x⁻¹ * (pairConjugacyClass G p.1).out.2 * x⁻¹⁻¹
+    · change p.val.2 = x⁻¹ * (pairConjugacyClass G p.val).out.2 * x⁻¹⁻¹
       rw [h₂]
       group
-  right_inv C := Subtype.ext (Quotient.out_eq C.1)
+  right_inv C := Subtype.ext (Quotient.out_eq C.val)
 
 end CommutingPairs
 

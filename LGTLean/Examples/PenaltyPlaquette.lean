@@ -75,8 +75,8 @@ theorem diagEnd_mul_hop (f : (E → ℕ) → ℂ) (p q : E) (d : ℂ)
     (hf : ∀ n : E → ℕ, n q ≠ 0 → f (n - e q + e p) = f n + d) :
     diagEnd f * (cr p * an q) = cr p * an q * (diagEnd f + d • 1) :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, an_single, cr_single, diagEnd_single,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self, an_single, cr_single, diagEnd_single,
       Finsupp.smul_single, smul_eq_mul, ← Finsupp.single_add]
     by_cases h : n q = 0
     · simp [h, sq_zero]

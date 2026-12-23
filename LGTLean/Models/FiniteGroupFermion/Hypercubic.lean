@@ -92,11 +92,11 @@ abbrev HypercubicPlaquetteIndex : Type :=
 `(x, ν, μ)` the same square traversed backwards. -/
 def hypercubicOrientedPlaquette (p : HypercubicPlaquetteIndex L d) :
     Σ x : Fin d → ZMod L, (hypercubicTorus L d).Path x x :=
-  ⟨p.1, hypercubicPlaquette p.1 p.2.1.1 p.2.1.2⟩
+  ⟨p.1, hypercubicPlaquette p.1 p.2.val.1 p.2.val.2⟩
 
 /-- The reversal of the orientation of a plaquette, exchanging its two directions. -/
 def hypercubicPlaquetteSwap (p : HypercubicPlaquetteIndex L d) : HypercubicPlaquetteIndex L d :=
-  (p.1, ⟨p.2.1.swap, p.2.2.symm⟩)
+  (p.1, ⟨p.2.val.swap, p.2.property.symm⟩)
 
 /-- The reversal of the orientation is an involution. -/
 theorem involutive_hypercubicPlaquetteSwap :
@@ -105,7 +105,7 @@ theorem involutive_hypercubicPlaquetteSwap :
 /-- The coupling of an oriented plaquette: `λ_B` for `μ < ν` and `λ̄_B` for `μ > ν`, so that the
 two orientations give `λ_B Tr U_□ + h.c.` of arXiv:1804.02082, `H_B` (line 155). -/
 def hypercubicCoupling (lamB : ℂ) (p : HypercubicPlaquetteIndex L d) : ℂ :=
-  if p.2.1.1 < p.2.1.2 then lamB else star lamB
+  if p.2.val.1 < p.2.val.2 then lamB else star lamB
 
 /-- The couplings of the two orientations are conjugate. -/
 theorem hypercubicCoupling_swap (lamB : ℂ) (p : HypercubicPlaquetteIndex L d) :

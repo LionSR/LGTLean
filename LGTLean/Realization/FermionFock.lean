@@ -121,14 +121,14 @@ theorem cdag_apply (a : n) (x : Fock n) :
 /-- `{c_a, c†_b} = δ_{ab}`. Source: arXiv:1805.05347, line 68. -/
 theorem c_cdag (a b : n) : c a * cdag b + cdag b * c a = if a = b then 1 else 0 := by
   refine LinearMap.ext fun x ↦ ?_
-  simp only [LinearMap.add_apply, Module.End.mul_apply, cdag_apply, c_ι_mul,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, cdag_apply, c_ι_mul,
     sub_add_cancel, Pi.single_apply]
   split_ifs with h <;> simp
 
 /-- `{c†_a, c†_b} = 0`. -/
 theorem cdag_cdag (a b : n) : cdag a * cdag b + cdag b * cdag a = 0 := by
   refine LinearMap.ext fun x ↦ ?_
-  simp only [LinearMap.add_apply, Module.End.mul_apply, cdag_apply, ← mul_assoc, ← add_mul,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, cdag_apply, ← mul_assoc, ← add_mul,
     ExteriorAlgebra.ι_add_mul_swap, zero_mul, LinearMap.zero_apply]
 
 theorem parity_anticomm_cdag (a : n) : parity * cdag a = -(cdag a * parity) := by
@@ -297,11 +297,12 @@ theorem secondQ_apply (M : Matrix n n ℂ) (x : Fock n) :
   rfl
 
 theorem secondQ_mul (M N : Matrix n n ℂ) : secondQ (M * N) = secondQ M * secondQ N := by
-  rw [secondQ, secondQ, secondQ, Matrix.toLin'_mul, ← ExteriorAlgebra.map_comp_map]
+  rw [secondQ, secondQ, secondQ, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+    ← ExteriorAlgebra.map_comp_map]
   rfl
 
 theorem secondQ_one : secondQ (1 : Matrix n n ℂ) = 1 := by
-  rw [secondQ, Matrix.toLin'_one, ExteriorAlgebra.map_id]
+  rw [secondQ, Matrix.toLin'_apply', Matrix.mulVecLin_one, ExteriorAlgebra.map_id]
   rfl
 
 /-- The second quantization of a representation. -/
@@ -329,7 +330,7 @@ theorem secondQ_mul_cdag (M : Matrix n n ℂ) (a : n) :
   have hv : Matrix.toLin' M (Pi.single a 1) = ∑ b, M b a • Pi.single b 1 := by
     ext i
     simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-  simp only [Module.End.mul_apply, cdag_apply, secondQ_apply, map_mul,
+  simp only [mul_apply_eq_comp, cdag_apply, secondQ_apply, map_mul,
     ExteriorAlgebra.map_apply_ι, hv, map_sum, map_smul, LinearMap.sum_apply,
     LinearMap.smul_apply, Finset.sum_mul, smul_mul_assoc]
 
@@ -340,7 +341,8 @@ theorem map_contractLeft {M N : Matrix n n ℂ} (h : N * M = 1) (d : Module.Dual
     ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) d x) =
       contractLeft (Q := 0) (d ∘ₗ Matrix.toLin' N) (ExteriorAlgebra.map (Matrix.toLin' M) x) := by
   have hNM : ∀ m, Matrix.toLin' N (Matrix.toLin' M m) = m := fun m ↦ by
-    rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, h, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← LinearMap.comp_apply, ← Matrix.mulVecLin_mul,
+      h, Matrix.mulVecLin_one, LinearMap.id_apply]
   induction x using CliffordAlgebra.left_induction with
   | algebraMap r => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
@@ -359,7 +361,7 @@ theorem secondQ_mul_c {M N : Matrix n n ℂ} (h : N * M = 1) (a : n) :
   refine LinearMap.ext fun x ↦ ?_
   change ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) (coord a) x) = _
   rw [map_contractLeft h, hd, map_sum]
-  simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.mul_apply]
+  simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp]
   rfl
 
 /-! ### The site as matter -/

@@ -158,10 +158,10 @@ theorem commute_linkInv_number (x : ZMod 4) (a : σ × ZMod 4) :
   (P.commute_linkInv_cdag x a).mul_right (P.commute_linkInv_c x a)
 
 theorem linkInv_link_apply (x : ZMod 4) (u : 𝓗) : P.linkInv x (P.link x u) = u := by
-  rw [← Module.End.mul_apply, P.linkInv_mul_link, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, P.linkInv_mul_link, one_apply_eq_self]
 
 theorem link_linkInv_apply (x : ZMod 4) (u : 𝓗) : P.link x (P.linkInv x u) = u := by
-  rw [← Module.End.mul_apply, P.link_mul_linkInv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, P.link_mul_linkInv, one_apply_eq_self]
 
 /-- The loop of link operators once around the plaquette, `U_{01} U_{12} U_{23} U_{30}` (the link
 operators commute). With the orientation of the source, where the hop from `n + k̂` to `n`
@@ -234,14 +234,14 @@ def sector : Submodule ℂ 𝓗 :=
 
 theorem mem_sector {u : 𝓗} : u ∈ P.sector ↔ ∀ s, P.count s u = u := by
   simp only [sector, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 /-- An operator commuting with the number of every species preserves the sector. -/
 theorem mapsTo_sector {f : Module.End ℂ 𝓗} (hf : ∀ s, Commute (P.count s) f) {u : 𝓗}
     (hu : u ∈ P.sector) : f u ∈ P.sector := by
   rw [mem_sector] at hu ⊢
   intro s
-  rw [← Module.End.mul_apply, (hf s).eq, Module.End.mul_apply, hu s]
+  rw [← mul_apply_eq_comp, (hf s).eq, mul_apply_eq_comp, hu s]
 
 theorem commute_count_link (s : σ) (x : ZMod 4) : Commute (P.count s) (P.link x) :=
   (Commute.sum_left _ _ _ fun _ _ ↦ (P.commute_link_number x _).symm)
@@ -367,7 +367,7 @@ theorem sum_number_apply : ∑ x, P.car.number (s, x) u = u :=
 theorem hop_hopInv_apply : P.hop s (P.hopInv s u) = u := by
   rw [hopInv_apply, map_sum]
   refine (Finset.sum_congr rfl fun x _ ↦ ?_ : _ = ∑ x, P.car.number (s, x + 1) u).trans ?_
-  · rw [← Module.End.mul_apply, ← (P.commute_linkInv_hop x s).eq, Module.End.mul_apply,
+  · rw [← mul_apply_eq_comp, ← (P.commute_linkInv_hop x s).eq, mul_apply_eq_comp,
       P.hop_cdag_c_apply hu, P.linkInv_link_apply]
     rfl
   · exact (Equiv.sum_comp (Equiv.addRight (1 : ZMod 4)) (fun x ↦ P.car.number (s, x) u)).trans
@@ -378,7 +378,7 @@ theorem hopInv_hop_apply : P.hopInv s (P.hop s u) = u := by
   rw [hop_apply, map_sum]
   conv_rhs => rw [← P.sum_number_apply hu]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [← Module.End.mul_apply, ← (P.commute_link_hopInv x s).eq, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← (P.commute_link_hopInv x s).eq, mul_apply_eq_comp,
     P.hopInv_cdag_c_apply hu, add_sub_cancel_right, P.link_linkInv_apply]
   rfl
 
@@ -387,7 +387,7 @@ theorem hop_number_apply (x : ZMod 4) :
     P.hop s (P.car.number (s, x) u) = P.car.number (s, x + 1) (P.hop s u) := by
   have hl : ∀ y w, P.car.number (s, x + 1) (P.link y w) =
       P.link y (P.car.number (s, x + 1) w) := fun y w ↦ by
-    rw [← Module.End.mul_apply, ← (P.commute_link_number _ _).eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← (P.commute_link_number _ _).eq, mul_apply_eq_comp]
   rw [CARFamily.number_apply, P.hop_cdag_c_apply hu, hop_apply, map_sum,
     Finset.sum_eq_single x]
   · rw [hl, P.car.number_cdag_c_apply_of_count (injective_mk s) hu]
@@ -406,12 +406,12 @@ arXiv:1303.5040v3, lines 1124–1127. -/
 theorem hop_pow_four_apply {r : ZMod 4} (hr : P.car.number (s, r) u = u) :
     P.hop s (P.hop s (P.hop s (P.hop s u))) = P.loop u := by
   have hl : ∀ y w, P.hop s (P.link y w) = P.link y (P.hop s w) := fun y w ↦ by
-    rw [← Module.End.mul_apply, ← (P.commute_link_hop y s).eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← (P.commute_link_hop y s).eq, mul_apply_eq_comp]
   have h4 : r + 1 + 1 + 1 + 1 = r := by
     rw [add_assoc, add_assoc, add_assoc, show (1 : ZMod 4) + (1 + (1 + 1)) = 0 from rfl, add_zero]
   rw [← P.loopFrom_eq r, loopFrom]
   conv_lhs => rw [← hr, CARFamily.number_apply]
-  simp only [P.hop_cdag_c_apply hu, hl, h4, Module.End.mul_apply]
+  simp only [P.hop_cdag_c_apply hu, hl, h4, mul_apply_eq_comp]
   rw [← CARFamily.number_apply, hr]
 
 end Sector
@@ -429,8 +429,8 @@ theorem coe_res_apply {f : Module.End ℂ 𝓗} (hf : ∀ t, Commute (P.count t)
 theorem commute_res {f g : Module.End ℂ 𝓗} {hf : ∀ t, Commute (P.count t) f}
     {hg : ∀ t, Commute (P.count t) g} (h : Commute f g) : Commute (P.res f hf) (P.res g hg) := by
   refine LinearMap.ext fun u ↦ Subtype.ext ?_
-  simp only [Module.End.mul_apply, coe_res_apply]
-  rw [← Module.End.mul_apply, h.eq, Module.End.mul_apply]
+  simp only [mul_apply_eq_comp, coe_res_apply]
+  rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
 theorem count_apply_of_mem {u : 𝓗} (hu : u ∈ P.sector) (s : σ) : P.count s u = u :=
   P.mem_sector.mp hu s
@@ -456,7 +456,7 @@ def plaq (s : σ) : Plaquette P.sector where
   isSymmetric_proj x := (P.car.isSymmetric_number _).restrict_invariant _
   proj_mul_proj x y := by
     refine LinearMap.ext fun u ↦ Subtype.ext ?_
-    simp only [Module.End.mul_apply, coe_res_apply]
+    simp only [mul_apply_eq_comp, coe_res_apply]
     rw [P.car.number_number_apply_of_count (injective_mk s)
       (P.count_apply_of_mem u.property s)]
     by_cases h : x = y
@@ -466,7 +466,7 @@ def plaq (s : σ) : Plaquette P.sector where
   sum_proj := by
     refine LinearMap.ext fun u ↦ Subtype.ext ?_
     simp only [LinearMap.coe_sum, Finset.sum_apply, Submodule.coe_sum, coe_res_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     exact (Equiv.sum_comp (Equiv.addRight (P.rest s)) (fun x ↦ P.car.number (s, x) u)).trans
       (P.sum_number_apply (P.count_apply_of_mem u.property s))
   inner_hop u w := by
@@ -474,15 +474,15 @@ def plaq (s : σ) : Plaquette P.sector where
     exact P.inner_hop s u w
   hop_mul_hopInv := by
     refine LinearMap.ext fun u ↦ Subtype.ext ?_
-    simp only [Module.End.mul_apply, coe_res_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp, coe_res_apply, one_apply_eq_self]
     exact P.hop_hopInv_apply (P.count_apply_of_mem u.property s)
   hopInv_mul_hop := by
     refine LinearMap.ext fun u ↦ Subtype.ext ?_
-    simp only [Module.End.mul_apply, coe_res_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp, coe_res_apply, one_apply_eq_self]
     exact P.hopInv_hop_apply (P.count_apply_of_mem u.property s)
   hop_mul_proj x := by
     refine LinearMap.ext fun u ↦ Subtype.ext ?_
-    simp only [Module.End.mul_apply, coe_res_apply]
+    simp only [mul_apply_eq_comp, coe_res_apply]
     rw [P.hop_number_apply (P.count_apply_of_mem u.property s), add_right_comm]
 
 /-! ### Several species on one plaquette -/
@@ -535,8 +535,8 @@ theorem loopSum_apply_mem {u : P.sector} (hu : u ∈ P.toLattice.lowSpace) :
   rw [mem_lowSpace] at hu ⊢
   intro s
   change P.car.number _ ((P.loop + P.loopInv) u) = (P.loop + P.loopInv) u
-  rw [← Module.End.mul_apply, ← ((P.commute_loop_number _).add_left
-    (P.commute_loopInv_number _)).eq, Module.End.mul_apply, hu s]
+  rw [← mul_apply_eq_comp, ← ((P.commute_loop_number _).add_left
+    (P.commute_loopInv_number _)).eq, mul_apply_eq_comp, hu s]
 
 /-- `U_□ + U_□†` on the low-energy space. -/
 def loopOn : P.toLattice.lowSpace →ₗ[ℂ] P.toLattice.lowSpace :=
@@ -553,13 +553,13 @@ theorem plaquetteOp_apply {u : P.sector} (hu : u ∈ P.toLattice.lowSpace) (s : 
       (P.commute_count_loop) w := by
     intro w hw
     refine Subtype.ext ?_
-    simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply]
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp]
     exact P.hop_pow_four_apply (P.count_apply_of_mem w.property s) (hn s w hw)
   have hinv : P.res P.loopInv P.commute_count_loopInv u ∈ P.toLattice.lowSpace := by
     rw [mem_lowSpace] at hu ⊢
     intro t
     change P.car.number _ (P.loopInv u) = P.loopInv u
-    rw [← Module.End.mul_apply, ← (P.commute_loopInv_number _).eq, Module.End.mul_apply, hu t]
+    rw [← mul_apply_eq_comp, ← (P.commute_loopInv_number _).eq, mul_apply_eq_comp, hu t]
   have hpow : L.hopInv ^ 4 * L.hop ^ 4 = 1 := pow_mul_pow_eq_one 4 L.hopInv_mul_hop
   have h4' : (L.hopInv ^ 4) u = P.res P.loopInv P.commute_count_loopInv u := by
     have e := h4 _ hinv
@@ -567,11 +567,11 @@ theorem plaquetteOp_apply {u : P.sector} (hu : u ∈ P.toLattice.lowSpace) (s : 
         u := by
       refine Subtype.ext ?_
       simp only [coe_res_apply]
-      rw [← Module.End.mul_apply, P.loop_mul_loopInv, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, P.loop_mul_loopInv, one_apply_eq_self]
     calc (L.hopInv ^ 4) u =
           (L.hopInv ^ 4) ((L.hop ^ 4) (P.res P.loopInv P.commute_count_loopInv u)) := by
             rw [e, e']
-      _ = _ := by rw [← Module.End.mul_apply, hpow, Module.End.one_apply]
+      _ = _ := by rw [← mul_apply_eq_comp, hpow, one_apply_eq_self]
   change (L.hop ^ 4 + L.hopInv ^ 4) u = _
   rw [LinearMap.add_apply, h4 u hu, h4']
   rfl
@@ -606,7 +606,7 @@ theorem coe_hopping_apply [Fintype σ] (ε : σ → ℝ) (u : P.sector) :
 theorem isSymmetric_loopOn : P.loopOn.IsSymmetric := by
   have h : (P.loop + P.loopInv).IsSymmetric := fun u w ↦ by
     have h1 : ∀ u w, ⟪P.loop u, w⟫_ℂ = ⟪u, P.loopInv w⟫_ℂ := fun u w ↦ by
-      simp only [loop, loopInv, Module.End.mul_apply, P.inner_link]
+      simp only [loop, loopInv, mul_apply_eq_comp, P.inner_link]
     have h2 : ∀ u w, ⟪P.loopInv u, w⟫_ℂ = ⟪u, P.loop w⟫_ℂ := fun u w ↦ by
       rw [← inner_conj_symm, ← h1, inner_conj_symm]
     rw [LinearMap.add_apply, LinearMap.add_apply, inner_add_left, inner_add_right, h1, h2,

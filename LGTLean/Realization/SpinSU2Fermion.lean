@@ -82,9 +82,9 @@ noncomputable def charge (α : Fin 3) : Matrix Idx Idx ℂ :=
 macro "site_ext" : tactic =>
   `(tactic| (ext ⟨i, j⟩ ⟨k, l⟩ <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
     fin_cases l <;>
-    simp [ψr, ψg, ψ, τ, σp, σm, σz, pauli, charge, kroneckerMap_apply, mul_apply,
+    simp [ψr, ψg, ψ, τ, σp, σm, σz, pauli, charge, kroneckerMap_apply, Matrix.mul_apply,
       Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three, conjTranspose_apply,
-      Matrix.smul_apply, Matrix.neg_apply, one_apply] <;> (try ring_nf) <;>
+      Matrix.smul_apply, Matrix.neg_apply, Matrix.one_apply] <;> (try ring_nf) <;>
     (try simp [Complex.I_sq, Complex.conj_I]) <;> (try norm_num)))
 
 /-- **Canonical anticommutation relations**, `{ψ_a, ψ_b} = 0`. -/

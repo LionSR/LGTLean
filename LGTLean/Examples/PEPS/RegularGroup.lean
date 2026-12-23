@@ -98,7 +98,7 @@ abbrev Cfg (v : V) := LocalConfig Λ.src Λ.dst (fun _ : E ↦ G) v
 legs at the targets of links (incoming) and right multiplication by the inverse on the legs at
 their sources (outgoing). -/
 def act (v : V) (g : G) (η : Cfg G Λ v) : Cfg G Λ v :=
-  fun p ↦ if p.1.2 then g * η p else η p * g⁻¹
+  fun p ↦ if p.val.2 then g * η p else η p * g⁻¹
 
 omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
 theorem act_one (v : V) (η : Cfg G Λ v) : act Λ v 1 η = η := by
@@ -109,7 +109,7 @@ omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq V] [Decida
 theorem act_mul (v : V) (g h : G) (η : Cfg G Λ v) :
     act Λ v (g * h) η = act Λ v g (act Λ v h η) := by
   funext p
-  by_cases hp : p.1.2 <;> simp [act, hp, mul_assoc]
+  by_cases hp : p.val.2 <;> simp [act, hp, mul_assoc]
 
 /-- The action of `G` on the virtual configurations at a vertex, as permutations. -/
 def actHom (v : V) : G →* Equiv.Perm (Cfg G Λ v) where
@@ -156,7 +156,7 @@ theorem gaugeAction_eq (v : V) (g : G) (η η' : Cfg G Λ v) :
   rw [h]
   convert Finset.prod_boole (s := Finset.univ) (p := fun p ↦ η' p = act Λ v g η p) using 2
     with p
-  by_cases hp : p.1.2
+  by_cases hp : p.val.2
   · simp [hp, act, leftRegular_apply]
   · simp only [hp, Bool.false_eq_true, ite_false, rightRegular_apply, inv_inv, act]
     congr 1

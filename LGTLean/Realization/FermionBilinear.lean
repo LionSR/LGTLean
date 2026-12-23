@@ -125,9 +125,9 @@ theorem eq_secondQ_of_mul_cdag {E : Module.End ℂ (Fock n)} {M : Matrix n n ℂ
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | ι_mul x m hx =>
     change E (ExteriorAlgebra.ι ℂ m * x) = secondQ M (ExteriorAlgebra.ι ℂ m * x)
-    simp only [ι_mul_eq_sum_cdag, map_sum, map_smul, ← Module.End.mul_apply, h,
+    simp only [ι_mul_eq_sum_cdag, map_sum, map_smul, ← mul_apply_eq_comp, h,
       secondQ_mul_cdag]
-    simp only [Module.End.mul_apply, hx]
+    simp only [mul_apply_eq_comp, hx]
 
 /-! ### The exponential -/
 
@@ -176,14 +176,14 @@ theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
       Algebra.linearMap ℂ (Fock n) ∘ₗ (ExteriorAlgebra.algebraMapInv : Fock n →ₐ[ℂ] ℂ).toLinearMap
     have hP : oneBody q * P = 0 := by
       refine LinearMap.ext fun x ↦ ?_
-      simp only [P, Module.End.mul_apply, LinearMap.comp_apply, Algebra.linearMap_apply,
+      simp only [P, mul_apply_eq_comp, LinearMap.comp_apply, Algebra.linearMap_apply,
         Algebra.algebraMap_eq_smul_one, map_smul, oneBody_apply_one, smul_zero,
         LinearMap.zero_apply]
     have hτ : τ P * 0 = τ (oneBody q) * τ P := by rw [mul_zero, ← map_mul, hP, map_zero]
     have h := Matrix.mul_exp_eq_exp_mul_of_mul_eq (τ P) 0 (τ (oneBody q)) hτ
     rw [exp_zero, mul_one] at h
     have h' := congrArg (fun K ↦ τ.symm K 1) h
-    simp only [map_mul, AlgEquiv.symm_apply_apply, Module.End.mul_apply] at h'
+    simp only [map_mul, AlgEquiv.symm_apply_apply, mul_apply_eq_comp] at h'
     have hP1 : P 1 = 1 := by simp [P]
     rw [hP1] at h'
     exact h'.symm

@@ -153,11 +153,11 @@ theorem commute_gauge_iff_block (k : V → G) (O : Module.End ℂ (PureSpace d V
   have hl : ∀ (j j' : E → ι) (c : (∀ e, d (j' e) × d (j' e)) → ℂ),
       coeff d V E j ((Θ * O) (sectorEmb d V E j' c)) =
         (sectorGauge D Λ j k * block d V E j j' O) *ᵥ c := fun j j' c ↦ by
-    rw [Module.End.mul_apply, coeff_gauge, coeff_apply_sectorEmb, mulVec_mulVec]
+    rw [mul_apply_eq_comp, coeff_gauge, coeff_apply_sectorEmb, mulVec_mulVec]
   have hr : ∀ (j j' : E → ι) (c : (∀ e, d (j' e) × d (j' e)) → ℂ),
       coeff d V E j ((O * Θ) (sectorEmb d V E j' c)) =
         (block d V E j j' O * sectorGauge D Λ j' k) *ᵥ c := fun j j' c ↦ by
-    rw [Module.End.mul_apply, gauge_sectorEmb, coeff_apply_sectorEmb, mulVec_mulVec]
+    rw [mul_apply_eq_comp, gauge_sectorEmb, coeff_apply_sectorEmb, mulVec_mulVec]
   constructor
   · intro h j j'
     refine mulVec_injective (funext fun c ↦ ?_)

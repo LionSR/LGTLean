@@ -244,7 +244,7 @@ theorem card_far_le {l l' : E} (hll' : ¬Disjoint (ends l) (ends l')) :
 
 /-- A bond meets itself. arXiv:1804.02082, line 1161. -/
 theorem not_disjoint_self (l : E) : ¬Disjoint (ends l) (ends l) := by
-  rw [Finset.disjoint_self_iff_empty, ← ne_eq, ← Finset.nonempty_iff_ne_empty, ← Finset.card_pos,
+  rw [Finset.disjoint_self_iff_empty, ← ne_eq, Finset.ne_empty_iff_nonempty, ← Finset.card_pos,
     h.card_ends]
   norm_num
 

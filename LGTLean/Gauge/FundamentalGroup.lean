@@ -208,28 +208,28 @@ def homEquiv :
   toFun φ := ⟨fun e ↦ φ (PresentedGroup.of e),
     fun e he ↦ by simp only [of_eq_one T plaq he, map_one],
     fun i ↦ by rw [holonomy_comp_of, mk_word_plaquette, map_one]⟩
-  invFun g := PresentedGroup.toGroup (f := g.1) fun r hr ↦ by
+  invFun g := PresentedGroup.toGroup (f := g.val) fun r hr ↦ by
     rcases hr with ⟨e, he, rfl⟩ | ⟨i, rfl⟩
     · rw [FreeGroup.lift_apply_of]
-      exact g.2.1 e he
+      exact g.property.1 e he
     · rw [← Path.holonomy_eq_lift_word]
-      exact g.2.2 i
+      exact g.property.2 i
   left_inv φ := PresentedGroup.ext fun e ↦ by simp
   right_inv g := Subtype.ext (funext fun e ↦ by simp)
 
 theorem homEquiv_coe (φ : FundamentalGroup T plaq →* G) :
-    (homEquiv T plaq φ).1 = fun e ↦ φ (PresentedGroup.of e) :=
+    (homEquiv T plaq φ).val = fun e ↦ φ (PresentedGroup.of e) :=
   rfl
 
 @[simp]
 theorem homEquiv_apply_coe (φ : FundamentalGroup T plaq →* G) (e : E) :
-    (homEquiv T plaq φ).1 e = φ (PresentedGroup.of e) :=
+    (homEquiv T plaq φ).val e = φ (PresentedGroup.of e) :=
   rfl
 
 @[simp]
 theorem homEquiv_symm_apply_of
     (g : {g : E → G // (∀ e ∈ T.links, g e = 1) ∧ ∀ i, (plaq i).2.holonomy g = 1}) (e : E) :
-    (homEquiv T plaq).symm g (PresentedGroup.of e) = g.1 e := by
+    (homEquiv T plaq).symm g (PresentedGroup.of e) = g.val e := by
   simp [homEquiv]
 
 end FundamentalGroup

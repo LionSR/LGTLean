@@ -99,15 +99,15 @@ The factor `𝒩_links/(2d)` of lines 1120 and 1171. -/
 theorem two_mul_mul_card_filter_hypercubicOpenClass (hdL : 2 ≤ d ∨ Odd L)
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
-      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1)
+      e.val.2 = e'.val.2 ∧ hypercubicOpenParity e.val.1 = hypercubicOpenParity e'.val.1)
     (k : Fin (2 * d)) :
     2 * d * (univ.filter fun l ↦ cls l = k).card = Fintype.card (HypercubicOpenLink L d) := by
   have hle : ∀ k, 2 * (univ.filter fun l ↦ cls l = k).card ≤ (L - 1) * L ^ (d - 1) := by
     intro k
     by_cases h : ∃ l, cls l = k
     · obtain ⟨l₀, rfl⟩ := h
-      rw [← two_mul_card_hypercubicOpenLink_dir_parity hdL l₀.1.2
-        (hypercubicOpenParity l₀.1.1)]
+      rw [← two_mul_card_hypercubicOpenLink_dir_parity hdL l₀.val.2
+        (hypercubicOpenParity l₀.val.1)]
       refine le_of_eq (congrArg _ (congrArg _ (Finset.filter_congr fun l _ ↦ hcls l l₀)))
     · simp only [not_exists] at h
       rw [Finset.filter_false_of_mem fun l _ ↦ h l]
@@ -220,7 +220,7 @@ bonds share an end point. -/
 theorem isMatchingSplittingLE_hypercubicOpenModel
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
-      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) :
+      e.val.2 = e'.val.2 ∧ hypercubicOpenParity e.val.1 = hypercubicOpenParity e'.val.1) :
     IsMatchingSplittingLE ((𝕂).bondVertices Prod.fst) cls where
   card_ends l := by
     rw [bondVertices_hypercubicOpenModel]
@@ -259,7 +259,7 @@ place of the printed `(2d - 1)/4`. For `d = 1` and `L` even the two classes have
 theorem norm_exp_sub_trotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
-      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
+      e.val.2 = e'.val.2 ∧ hypercubicOpenParity e.val.1 = hypercubicOpenParity e'.val.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
         (NormedSpace.exp ((-Complex.I * (t / N : ℝ)) •
@@ -330,7 +330,7 @@ counted by meeting pairs, each carrying at most three triples of three bonds
 theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
-      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
+      e.val.2 = e'.val.2 ∧ hypercubicOpenParity e.val.1 = hypercubicOpenParity e'.val.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
         (NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •

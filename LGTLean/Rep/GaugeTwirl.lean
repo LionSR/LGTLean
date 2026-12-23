@@ -73,7 +73,7 @@ theorem extendGauge_apply_of_mem {s : Finset V} (k : s → G) {v : V} (hv : v �
 
 theorem extendGauge_apply_of_notMem {s : Finset V} (k : s → G) {v : V} (hv : v ∉ s) :
     extendGauge G s k v = 1 :=
-  Function.extend_apply' _ _ _ fun ⟨a, ha⟩ ↦ hv (ha ▸ a.2)
+  Function.extend_apply' _ _ _ fun ⟨a, ha⟩ ↦ hv (ha ▸ a.property)
 
 variable [Fintype V] [Fintype E] {𝒜 : Type*} [Ring 𝒜] [Algebra 𝕜 𝒜]
   (S : GaugeSystem Λ D AL AM 𝒜)

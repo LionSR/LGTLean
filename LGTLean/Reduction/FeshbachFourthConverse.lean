@@ -520,7 +520,7 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
   set D : K →ₗ[ℂ] E := K.subtype - (2⁻¹ : ℂ) • (admixture K V R ∘ₗ K.subtype) with hD
   have hDapp : ∀ ψ : K, D ψ = (ψ : E) - (2⁻¹ : ℂ) • admixture K V R ψ := fun _ ↦ rfl
   have hDK : ∀ ψ : K, D ψ ∈ K := fun ψ ↦
-    K.sub_mem ψ.2 (K.smul_mem _ (admixture_apply_mem V R ψ))
+    K.sub_mem ψ.property (K.smul_mem _ (admixture_apply_mem V R ψ))
   have hDinj : Function.Injective D := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro ψ hψ
@@ -559,7 +559,7 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
     refine sub_le_iff_le_add'.mpr ((hH₀.add hV).eigenvalue_le_of_trial_subspace hn (W.map L)
       (μ + ε) ?_ i (by rw [hdim]; omega))
     rintro _ ⟨ψ, hψW, rfl⟩
-    have hup := upper_pointwise hH₀ hK hV hR h1 h3 hv0 hv hr hRb hw hw4 hε₃0 hε₅0 h3' h5' ψ.2
+    have hup := upper_pointwise hH₀ hK hV hR h1 h3 hv0 hv hr hRb hw hw4 hε₃0 hε₅0 h3' h5' ψ.property
       (hDapp ψ) hl
     have hWψ := re_inner_apply_le_of_mem_span_Ici hT hm j hψW
     rw [coe_inner, ← norm_coe] at hWψ
@@ -598,7 +598,7 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
     have hθ : χ + R (V (D ψ)) - R (V (R (V (D ψ)))) ∈ Kᗮ :=
       sub_mem (add_mem hχ (hR _).1) (hR _).1
     have hlo := lower_pointwise hH₀ hK hV hR h1 h3 hΔ hgap hrΔ hv0 hv hv4 hr hRb hw hw4 hε₃0
-      hε₅0 h3' h5' ψ.2 (hDapp ψ) hθ hl
+      hε₅0 h3' h5' ψ.property (hDapp ψ) hθ hl
     rw [show D ψ - R (V (D ψ)) + R (V (R (V (D ψ)))) +
       (χ + R (V (D ψ)) - R (V (R (V (D ψ))))) = D ψ + χ by abel] at hlo
     have hWψ := le_re_inner_apply_of_mem_span_Iic hT hm j hψW
@@ -732,7 +732,7 @@ theorem eigenvalues_eq_sub_mul_eigenvalues_rev {F : Type*} [NormedAddCommGroup F
   have hform : ∀ x, RCLike.re ⟪x, S x⟫_ℂ = c * ‖x‖ ^ 2 - b * RCLike.re ⟪x, T x⟫_ℂ := by
     intro x
     rw [hST, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-      Module.End.one_apply, inner_sub_right, inner_smul_right, inner_smul_right,
+      one_apply_eq_self, inner_sub_right, inner_smul_right, inner_smul_right,
       inner_self_eq_norm_sq_to_K, map_sub]
     simp only [RCLike.re_to_complex, Complex.re_ofReal_mul]
     norm_cast

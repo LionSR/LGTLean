@@ -187,7 +187,7 @@ theorem gauge_tensorBasis_higgsMatter (a₀ : n) (k m : V → G) (g : E → G) :
   rw [tensorBasis, basisVec, basisVec, GaugeSystem.tensor_gauge_tprod]
   congr 2 <;> funext
   · exact leftHom_single _ _ _
-  · rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  · rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change leftHom 𝕜 G _ (rightHom 𝕜 G _ _) = _
     simp [gaugeAct, mul_assoc]
 

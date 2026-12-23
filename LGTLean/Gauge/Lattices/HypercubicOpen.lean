@@ -125,13 +125,13 @@ variable (L d) in
 goes from `x` to `x + μ̂`. The lattice of arXiv:1804.02082 (lines 150–188), with
 `𝒩_links = d (L - 1) L^{d-1}` links (line 587). -/
 abbrev hypercubicOpen : Lattice (Fin d → Fin L) (HypercubicOpenLink L d) where
-  src e := e.1.1
-  dst e := hypercubicOpenStep e.1.1 e.1.2 e.2
+  src e := e.val.1
+  dst e := hypercubicOpenStep e.val.1 e.val.2 e.property
 
 /-- A link of the open hypercubic lattice joins two different vertices. -/
 theorem hypercubicOpen_src_ne_dst (e : HypercubicOpenLink L d) :
     (hypercubicOpen L d).src e ≠ (hypercubicOpen L d).dst e := fun h ↦ by
-  have := congrArg (fun y ↦ ((y e.1.2 : Fin L) : ℕ)) h
+  have := congrArg (fun y ↦ ((y e.val.2 : Fin L) : ℕ)) h
   simp at this
 
 /-! ### Parity -/
@@ -206,8 +206,8 @@ different parities. The classes of arXiv:1804.02082, line 401, meet every vertex
 theorem eq_of_hypercubicOpenParity_eq {v : Fin d → Fin L} {l l' : HypercubicOpenLink L d}
     (hl : (hypercubicOpen L d).src l = v ∨ (hypercubicOpen L d).dst l = v)
     (hl' : (hypercubicOpen L d).src l' = v ∨ (hypercubicOpen L d).dst l' = v)
-    (hdir : l.1.2 = l'.1.2)
-    (hpar : hypercubicOpenParity l.1.1 = hypercubicOpenParity l'.1.1) : l = l' := by
+    (hdir : l.val.2 = l'.val.2)
+    (hpar : hypercubicOpenParity l.val.1 = hypercubicOpenParity l'.val.1) : l = l' := by
   obtain ⟨⟨x, μ⟩, hx⟩ := l
   obtain ⟨⟨x', μ'⟩, hx'⟩ := l'
   dsimp only at hdir hl hl' hpar
@@ -231,46 +231,46 @@ with `x_μ, x_ν < L - 1`, the plaquettes `k < l` of arXiv:1804.02082, `H_B` (li
 orientations. -/
 abbrev HypercubicOpenPlaquetteIndex : Type :=
   {p : (Fin d → Fin L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} //
-    (p.1 p.2.1.1 : ℕ) + 1 < L ∧ (p.1 p.2.1.2 : ℕ) + 1 < L}
+    (p.1 p.2.val.1 : ℕ) + 1 < L ∧ (p.1 p.2.val.2 : ℕ) + 1 < L}
 
 /-- A plaquette is determined by its vertex and its two directions. -/
 theorem HypercubicOpenPlaquetteIndex.ext {p p' : HypercubicOpenPlaquetteIndex L d}
-    (hx : p.1.1 = p'.1.1) (hμ : p.1.2.1.1 = p'.1.2.1.1) (hν : p.1.2.1.2 = p'.1.2.1.2) :
-    p = p' :=
+    (hx : p.val.1 = p'.val.1) (hμ : p.val.2.val.1 = p'.val.2.val.1)
+    (hν : p.val.2.val.2 = p'.val.2.val.2) : p = p' :=
   Subtype.ext (Prod.ext hx (Subtype.ext (Prod.ext hμ hν)))
 
 /-- The first link `(x, μ)` of a plaquette. -/
 abbrev HypercubicOpenPlaquetteIndex.link₁ (p : HypercubicOpenPlaquetteIndex L d) :
     HypercubicOpenLink L d :=
-  ⟨(p.1.1, p.1.2.1.1), p.2.1⟩
+  ⟨(p.val.1, p.val.2.val.1), p.property.1⟩
 
 /-- The second link `(x + μ̂, ν)` of a plaquette. -/
 abbrev HypercubicOpenPlaquetteIndex.link₂ (p : HypercubicOpenPlaquetteIndex L d) :
     HypercubicOpenLink L d :=
-  ⟨(hypercubicOpenStep p.1.1 p.1.2.1.1 p.2.1, p.1.2.1.2), by
-    dsimp only; rw [hypercubicOpenStep_of_ne _ _ (Ne.symm p.1.2.2)]; exact p.2.2⟩
+  ⟨(hypercubicOpenStep p.val.1 p.val.2.val.1 p.property.1, p.val.2.val.2), by
+    dsimp only; rw [hypercubicOpenStep_of_ne _ _ (Ne.symm p.val.2.property)]; exact p.property.2⟩
 
 /-- The third link `(x + ν̂, μ)` of a plaquette, followed backwards. -/
 abbrev HypercubicOpenPlaquetteIndex.link₃ (p : HypercubicOpenPlaquetteIndex L d) :
     HypercubicOpenLink L d :=
-  ⟨(hypercubicOpenStep p.1.1 p.1.2.1.2 p.2.2, p.1.2.1.1), by
-    dsimp only; rw [hypercubicOpenStep_of_ne _ _ p.1.2.2]; exact p.2.1⟩
+  ⟨(hypercubicOpenStep p.val.1 p.val.2.val.2 p.property.2, p.val.2.val.1), by
+    dsimp only; rw [hypercubicOpenStep_of_ne _ _ p.val.2.property]; exact p.property.1⟩
 
 /-- The fourth link `(x, ν)` of a plaquette, followed backwards. -/
 abbrev HypercubicOpenPlaquetteIndex.link₄ (p : HypercubicOpenPlaquetteIndex L d) :
     HypercubicOpenLink L d :=
-  ⟨(p.1.1, p.1.2.1.2), p.2.2⟩
+  ⟨(p.val.1, p.val.2.val.2), p.property.2⟩
 
 /-- **The plaquette `(x, μ, ν)`**: along `(x, μ)` and `(x + μ̂, ν)`, back along `(x + ν̂, μ)` and
 `(x, ν)`, the plaquette `Tr U(x, k) U(x + k, l) U†(x + l, k) U†(x, l)` of arXiv:1804.02082, `H_B`
 (line 155). -/
 def hypercubicOpenPlaquette (p : HypercubicOpenPlaquetteIndex L d) :
-    (hypercubicOpen L d).Path p.1.1 p.1.1 :=
+    (hypercubicOpen L d).Path p.val.1 p.val.1 :=
   .forward p.link₁ <|
     .forward p.link₂ <|
       (Lattice.Path.backward (Λ := hypercubicOpen L d) p.link₃ <|
-        .backward p.link₄ <| .nil p.1.1).cast
-        (hypercubicOpenStep_comm _ p.1.2.2 _ _ _ _).symm rfl
+        .backward p.link₄ <| .nil p.val.1).cast
+        (hypercubicOpenStep_comm _ p.val.2.property _ _ _ _).symm rfl
 
 /-- The holonomy of a plaquette: `g(x, μ) g(x + μ̂, ν) g(x + ν̂, μ)⁻¹ g(x, ν)⁻¹`, as in
 arXiv:1804.02082, `H_B` (line 155). -/
@@ -283,7 +283,7 @@ theorem holonomy_hypercubicOpenPlaquette {G : Type*} [Group G] (g : HypercubicOp
 /-- The reversal of the orientation of a plaquette, exchanging its two directions. -/
 def hypercubicOpenPlaquetteSwap (p : HypercubicOpenPlaquetteIndex L d) :
     HypercubicOpenPlaquetteIndex L d :=
-  ⟨(p.1.1, ⟨p.1.2.1.swap, p.1.2.2.symm⟩), p.2.2, p.2.1⟩
+  ⟨(p.val.1, ⟨p.val.2.val.swap, p.val.2.property.symm⟩), p.property.2, p.property.1⟩
 
 /-- The reversal of the orientation is an involution. -/
 theorem involutive_hypercubicOpenPlaquetteSwap :
@@ -313,7 +313,7 @@ theorem hypercubicOpenStep_ne (x : Fin d → Fin L) (μ : Fin d) (h : (x μ : �
 /-- **A plaquette has four links.** -/
 theorem card_links_hypercubicOpenPlaquette (p : HypercubicOpenPlaquetteIndex L d) :
     (hypercubicOpenPlaquette p).links.card = 4 := by
-  have h := p.1.2.2
+  have h := p.val.2.property
   have hs := hypercubicOpenStep_ne (L := L) (d := d)
   rw [links_hypercubicOpenPlaquette]
   repeat rw [Finset.card_insert_of_notMem (by
@@ -347,47 +347,47 @@ theorem card_filter_mem_links_hypercubicOpenPlaquette_le (e : HypercubicOpenLink
     simp only [mem_union, mem_filter, mem_univ, true_and, A₁, A₂, A₃, A₄]
     rcases hp with h | h | h | h <;> simp [h]
   have hval : ∀ {l : HypercubicOpenLink L d},
-      l = ⟨(y, κ), hy⟩ → l.1.1 = y ∧ l.1.2 = κ := fun h ↦ by subst h; exact ⟨rfl, rfl⟩
-  have h₁ : A₁.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.1.2.1.2) κ
+      l = ⟨(y, κ), hy⟩ → l.val.1 = y ∧ l.val.2 = κ := fun h ↦ by subst h; exact ⟨rfl, rfl⟩
+  have h₁ : A₁.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.val.2.val.2) κ
     (fun p hp ↦ by
       obtain ⟨-, rfl⟩ := hval (mem_filter.mp hp).2
-      exact (p.1.2.2).symm)
+      exact (p.val.2.property).symm)
     fun p hp p' hp' h ↦ by
       obtain ⟨hx, hμ⟩ := hval (mem_filter.mp hp).2
       obtain ⟨hx', hμ'⟩ := hval (mem_filter.mp hp').2
       exact HypercubicOpenPlaquetteIndex.ext (hx.trans hx'.symm) (hμ.trans hμ'.symm) h
-  have h₂ : A₂.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.1.2.1.1) κ
+  have h₂ : A₂.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.val.2.val.1) κ
     (fun p hp ↦ by
       obtain ⟨-, rfl⟩ := hval (mem_filter.mp hp).2
-      exact p.1.2.2)
+      exact p.val.2.property)
     fun p hp p' hp' h ↦ by
       obtain ⟨hx, hν⟩ := hval (mem_filter.mp hp).2
       obtain ⟨hx', hν'⟩ := hval (mem_filter.mp hp').2
-      have hμ : p.1.2.1.1 = p'.1.2.1.1 := h
+      have hμ : p.val.2.val.1 = p'.val.2.val.1 := h
       refine HypercubicOpenPlaquetteIndex.ext ?_ hμ (hν.trans hν'.symm)
       obtain ⟨⟨x, ⟨⟨μ, ν⟩, _⟩⟩, _⟩ := p
       obtain ⟨⟨x', ⟨⟨μ', ν'⟩, _⟩⟩, _⟩ := p'
       dsimp only at hμ hx hx' ⊢
       subst hμ
       exact hypercubicOpenStep_injective (hx.trans hx'.symm)
-  have h₃ : A₃.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.1.2.1.2) κ
+  have h₃ : A₃.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.val.2.val.2) κ
     (fun p hp ↦ by
       obtain ⟨-, rfl⟩ := hval (mem_filter.mp hp).2
-      exact (p.1.2.2).symm)
+      exact (p.val.2.property).symm)
     fun p hp p' hp' h ↦ by
       obtain ⟨hx, hμ⟩ := hval (mem_filter.mp hp).2
       obtain ⟨hx', hμ'⟩ := hval (mem_filter.mp hp').2
-      have hν : p.1.2.1.2 = p'.1.2.1.2 := h
+      have hν : p.val.2.val.2 = p'.val.2.val.2 := h
       refine HypercubicOpenPlaquetteIndex.ext ?_ (hμ.trans hμ'.symm) hν
       obtain ⟨⟨x, ⟨⟨μ, ν⟩, _⟩⟩, _⟩ := p
       obtain ⟨⟨x', ⟨⟨μ', ν'⟩, _⟩⟩, _⟩ := p'
       dsimp only at hν hx hx' ⊢
       subst hν
       exact hypercubicOpenStep_injective (hx.trans hx'.symm)
-  have h₄ : A₄.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.1.2.1.1) κ
+  have h₄ : A₄.card ≤ d - 1 := card_le_sub_one_of_injOn (fun p ↦ p.val.2.val.1) κ
     (fun p hp ↦ by
       obtain ⟨-, rfl⟩ := hval (mem_filter.mp hp).2
-      exact p.1.2.2)
+      exact p.val.2.property)
     fun p hp p' hp' h ↦ by
       obtain ⟨hx, hν⟩ := hval (mem_filter.mp hp).2
       obtain ⟨hx', hν'⟩ := hval (mem_filter.mp hp').2
@@ -447,14 +447,14 @@ theorem card_hypercubicOpenLink :
 their sources. arXiv:1804.02082, line 401. -/
 theorem card_hypercubicOpenLink_dir_parity (μ : Fin d) (π : ZMod 2) :
     (univ.filter fun l : HypercubicOpenLink L d ↦
-      l.1.2 = μ ∧ hypercubicOpenParity l.1.1 = π).card =
+      l.val.2 = μ ∧ hypercubicOpenParity l.val.1 = π).card =
       (univ.filter fun x : Fin d → Fin L ↦
         (x μ : ℕ) + 1 < L ∧ hypercubicOpenParity x = π).card := by
-  refine Finset.card_bij (fun l _ ↦ l.1.1) (fun l hl ↦ ?_) (fun l hl l' hl' h ↦ ?_)
+  refine Finset.card_bij (fun l _ ↦ l.val.1) (fun l hl ↦ ?_) (fun l hl l' hl' h ↦ ?_)
     (fun x hx ↦ ?_)
   · obtain ⟨hμ, hπ⟩ := (mem_filter.mp hl).2
     simp only [mem_filter, mem_univ, true_and]
-    exact ⟨hμ ▸ l.2, hπ⟩
+    exact ⟨hμ ▸ l.property, hπ⟩
   · obtain ⟨hμ, -⟩ := (mem_filter.mp hl).2
     obtain ⟨hμ', -⟩ := (mem_filter.mp hl').2
     exact Subtype.ext (Prod.ext h (hμ.trans hμ'.symm))
@@ -546,7 +546,7 @@ theorem two_mul_card_filter_parity (hdL : 2 ≤ d ∨ Odd L) (μ : Fin d) (π : 
         have hLe : Even L := Nat.not_odd_iff_even.mp hLo
         exact card_filter_parity_eq_of_reflect ν (c := L - 1) (by omega)
           (by obtain ⟨k, hk⟩ := hLe; exact ⟨k - 1, by omega⟩) s
-          (fun x _ ↦ by have := (x ν).2; omega)
+          (fun x _ ↦ by have := (x ν).isLt; omega)
           (fun x hx ↦ mem_filter.mpr ⟨mem_univ _, by
             simp only [hypercubicOpenReflect, Function.update_of_ne hν.symm]
             exact (mem_filter.mp hx).2⟩) π
@@ -571,7 +571,7 @@ the `2d` classes of arXiv:1804.02082 (line 401) has `𝒩_links/(2d)` links. -/
 theorem two_mul_card_hypercubicOpenLink_dir_parity (hdL : 2 ≤ d ∨ Odd L) (μ : Fin d)
     (π : ZMod 2) :
     2 * (univ.filter fun l : HypercubicOpenLink L d ↦
-      l.1.2 = μ ∧ hypercubicOpenParity l.1.1 = π).card = (L - 1) * L ^ (d - 1) := by
+      l.val.2 = μ ∧ hypercubicOpenParity l.val.1 = π).card = (L - 1) * L ^ (d - 1) := by
   rw [card_hypercubicOpenLink_dir_parity, two_mul_card_filter_parity hdL]
 
 end LGT

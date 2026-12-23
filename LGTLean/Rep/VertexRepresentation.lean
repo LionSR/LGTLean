@@ -129,8 +129,8 @@ abbrev VertexIdx (d : ι → Type*) (j : E → ι) (v : V) : Type _ :=
 goes to its source and the column index `n_e` to its target. -/
 def vertexEquiv (j : E → ι) : (∀ e, d (j e) × d (j e)) ≃ ∀ v, VertexIdx Λ d j v where
   toFun a v
-    | .inl e => (a e.1).1
-    | .inr e => (a e.1).2
+    | .inl e => (a e.val).1
+    | .inr e => (a e.val).2
   invFun b e := (b (Λ.src e) (.inl ⟨e, rfl⟩), b (Λ.dst e) (.inr ⟨e, rfl⟩))
   left_inv a := rfl
   right_inv b := by
@@ -138,11 +138,11 @@ def vertexEquiv (j : E → ι) : (∀ e, d (j e) × d (j e)) ≃ ∀ v, VertexId
     rcases x with ⟨e, rfl⟩ | ⟨e, rfl⟩ <;> rfl
 
 theorem vertexEquiv_inl (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.src e = v}) : vertexEquiv Λ j a v (.inl e) = (a e.1).1 :=
+    (e : {e // Λ.src e = v}) : vertexEquiv Λ j a v (.inl e) = (a e.val).1 :=
   rfl
 
 theorem vertexEquiv_inr (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.dst e = v}) : vertexEquiv Λ j a v (.inr e) = (a e.1).2 :=
+    (e : {e // Λ.dst e = v}) : vertexEquiv Λ j a v (.inr e) = (a e.val).2 :=
   rfl
 
 variable [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
@@ -151,8 +151,8 @@ variable [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] (D : ∀ J, G →* Ma
 `D_{j_e}` at an incoming link. -/
 def legRep (j : E → ι) {v : V} :
     ∀ x : Leg Λ v, G →* Matrix (d (j (legLink Λ x))) (d (j (legLink Λ x))) ℂ
-  | .inl e => dualHom (D (j e.1))
-  | .inr e => D (j e.1)
+  | .inl e => dualHom (D (j e.val))
+  | .inr e => D (j e.val)
 
 variable [Fintype E] [DecidableEq E] [DecidableEq V]
 
@@ -176,9 +176,9 @@ omit [DecidableEq E] in
 /-- A product over the links of terms depending on the link and on its source, regrouped by the
 vertices. -/
 theorem prod_prod_fiber {M : Type*} [CommMonoid M] [Fintype V] (s : E → V) (f : E → V → M) :
-    ∏ v, ∏ e : {e // s e = v}, f e.1 v = ∏ e, f e (s e) := by
+    ∏ v, ∏ e : {e // s e = v}, f e.val v = ∏ e, f e (s e) := by
   rw [← Fintype.prod_fiberwise s fun e ↦ f e (s e)]
-  exact Finset.prod_congr rfl fun v _ ↦ Finset.prod_congr rfl fun e _ ↦ by rw [e.2]
+  exact Finset.prod_congr rfl fun v _ ↦ Finset.prod_congr rfl fun e _ ↦ by rw [e.property]
 
 variable [Fintype V]
 

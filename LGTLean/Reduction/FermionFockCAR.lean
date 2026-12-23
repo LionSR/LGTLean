@@ -152,7 +152,7 @@ theorem oneKron_apply_apply (W : Matrix κ κ ℂ) (u : EuclideanSpace ℂ (m ×
     Finset.sum_eq_single p.1]
   · simp
   · intro i _ hi
-    simp [one_apply, Ne.symm hi]
+    simp [Ne.symm hi]
   · simp
 
 /-- **The occupation `n_a` is diagonal in the occupation basis**: `1` on the sets containing

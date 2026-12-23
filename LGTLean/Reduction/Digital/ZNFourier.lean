@@ -101,8 +101,8 @@ theorem conj_invSqrt (x : ℝ) : conj (Complex.invSqrt x) = Complex.invSqrt x :=
 /-- **The Fourier transform is unitary**: `V_D† V_D = 1`. -/
 theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N = 1 := by
   ext m m'
-  simp only [mul_apply, conjTranspose_apply, zmodFourier, of_apply, star_mul', RCLike.star_def,
-    conj_invSqrt, conj_stdAddChar]
+  simp only [Matrix.mul_apply, conjTranspose_apply, zmodFourier, of_apply, star_mul',
+    RCLike.star_def, conj_invSqrt, conj_stdAddChar]
   have h : ∀ k : ZMod N, Complex.invSqrt N * stdAddChar (-(k * m)) *
       (Complex.invSqrt N * stdAddChar (k * m')) =
       Complex.invSqrt N * Complex.invSqrt N * stdAddChar (k * (m' - m)) := fun k ↦ by
@@ -110,7 +110,7 @@ theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N 
     ring
   simp_rw [h]
   rw [← Finset.mul_sum, AddChar.sum_mulShift _ (isPrimitive_stdAddChar N),
-    Complex.invSqrt_mul_self N.cast_nonneg, one_apply, ZMod.card]
+    Complex.invSqrt_mul_self N.cast_nonneg, Matrix.one_apply, ZMod.card]
   by_cases hm : m = m'
   · simp [hm, NeZero.ne N]
   · rw [ite_eq_right (sub_ne_zero.mpr (Ne.symm hm)), ite_eq_right hm, Nat.cast_zero, mul_zero]
@@ -122,7 +122,7 @@ theorem zmodFourier_mul_self_conjTranspose : zmodFourier N * (zmodFourier N)ᴴ 
 theorem zmodFourier_mul_zmodShift :
     zmodFourier N * zmodShift ℂ N = zmodClock N * zmodFourier N := by
   ext k m'
-  rw [mul_apply, zmodClock, diagonal_mul, Finset.sum_eq_single (m' + 1)]
+  rw [Matrix.mul_apply, zmodClock, diagonal_mul, Finset.sum_eq_single (m' + 1)]
   · simp only [zmodFourier, zmodShift, of_apply, ite_true, mul_one, mul_add,
       AddChar.map_add_eq_mul]
     ring

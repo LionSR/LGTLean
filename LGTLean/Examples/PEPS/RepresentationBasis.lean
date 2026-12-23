@@ -89,13 +89,13 @@ omit [DecidableEq ι] in
 theorem sum_leftHom_smul (M : X × X → Matrix X X ℂ) (g : G) (τ : X × X) :
     ∑ τ', leftHom D g τ τ' • M τ' = ∑ m, D g⁻¹ m τ.1 • M (m, τ.2) := by
   simp only [leftHom, MonoidHom.coe_mk, OneHom.coe_mk, kroneckerMap_apply, transpose_apply,
-    one_apply, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_smul, zero_smul,
+    Matrix.one_apply, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_smul, zero_smul,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 omit [DecidableEq ι] in
 theorem sum_rightHom_smul (M : X × X → Matrix X X ℂ) (g : G) (τ : X × X) :
     ∑ τ', rightHom D g τ τ' • M τ' = ∑ n, D g τ.2 n • M (τ.1, n) := by
-  simp only [rightHom, MonoidHom.coe_mk, OneHom.coe_mk, kroneckerMap_apply, one_apply,
+  simp only [rightHom, MonoidHom.coe_mk, OneHom.coe_mk, kroneckerMap_apply, Matrix.one_apply,
     Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, ite_smul, zero_smul,
     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
@@ -105,8 +105,8 @@ theorem leftHom_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : �
     ∑ τ', leftHom D g τ τ' • linkTensor j β τ' = linkTensor j β τ * (D g⁻¹)ᵀ := by
   rw [sum_leftHom_smul]
   ext a b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply, mul_apply,
-    transpose_apply, mul_ite, mul_zero, ite_mul, zero_mul]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply,
+    Matrix.mul_apply, transpose_apply, mul_ite, mul_zero, ite_mul, zero_mul]
   rw [Finset.sum_eq_single b (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp),
     Finset.sum_eq_single τ.1 (fun c _ hc ↦ by simp [hc]) (by simp)]
   by_cases hz : D g⁻¹ b τ.1 = 0
@@ -120,8 +120,8 @@ theorem rightHom_linkTensor (hD : ∀ g x y, D g x y ≠ 0 → j x = j y) (β : 
     ∑ τ', rightHom D g τ τ' • linkTensor j β τ' = (D g)ᵀ * linkTensor j β τ := by
   rw [sum_rightHom_smul]
   ext a b
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply, mul_apply,
-    transpose_apply, mul_ite, mul_zero]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, linkTensor, of_apply,
+    Matrix.mul_apply, transpose_apply, mul_ite, mul_zero]
   rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp),
     Finset.sum_eq_single τ.2 (fun c _ hc ↦ by simp [hc]) (by simp)]
   by_cases hz : D g τ.2 a = 0

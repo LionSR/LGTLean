@@ -72,7 +72,7 @@ namespace SU2Irreps
 instance instIsTopologicalGroupSU2 : IsTopologicalGroup SU2 where
   continuous_inv := by
     refine Continuous.subtype_mk ?_ _
-    exact continuous_star.comp continuous_subtype_val
+    exact continuous_star.comp continuous_subtypeVal
 
 /-- **`SU(2)` is compact**: a closed set of matrices with entries of modulus at most one. -/
 instance instCompactSpaceSU2 : CompactSpace SU2 := by
@@ -126,8 +126,8 @@ theorem continuous_coeff_subst (q : Poly) :
     simp
   | mul_X p n hp =>
     intro s
-    simp only [map_mul, subst_X, Finset.mul_sum, mul_smul_comm, coeff_sum, coeff_smul,
-      coeff_mul_X', smul_eq_mul]
+    simp only [map_mul, subst_X, Finset.mul_sum, mul_smul_comm, coeff_sum,
+      AddMonoidAlgebra.coeff_smul_apply, coeff_mul_X', smul_eq_mul]
     refine continuous_finsetSum _ fun j _ ↦ ?_
     refine (continuous_id.matrix_elem n j).mul ?_
     split_ifs
@@ -153,7 +153,7 @@ theorem wigner_coe_mul (k : ℕ) (g h : SU2) :
 
 /-- On `SU(2)` the Wigner matrices are unitary: `D^j(g⁻¹) = D^j(g)†`. -/
 theorem wigner_coe_inv (k : ℕ) (g : SU2) : wigner k ↑g⁻¹ = (wigner k g)ᴴ := by
-  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.2.1)
+  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.property.1)
   calc wigner k ↑g⁻¹ = ((wigner k g)ᴴ * wigner k g) * wigner k ↑g⁻¹ := by
         rw [hU, Matrix.one_mul]
     _ = (wigner k g)ᴴ := by
@@ -172,12 +172,12 @@ theorem wignerHom_apply (k : ℕ) (g : SU2) : wignerHom k g = wigner k g :=
 
 /-- The Wigner representations of `SU(2)` are continuous. -/
 theorem continuous_wignerHom (k : ℕ) : Continuous (wignerHom k) :=
-  (continuous_wigner k).comp continuous_subtype_val
+  (continuous_wigner k).comp continuous_subtypeVal
 
 /-- The matrix coefficients `g ↦ D^j_{ab}(g)` are continuous functions on `SU(2)`. -/
 theorem continuous_wigner_coe_apply (k : ℕ) (a b : Fin (k + 1)) :
     Continuous fun g : SU2 ↦ wigner k g a b :=
-  (continuous_wigner_apply k a b).comp continuous_subtype_val
+  (continuous_wigner_apply k a b).comp continuous_subtypeVal
 
 /-! ### Schur orthogonality -/
 
@@ -207,7 +207,7 @@ invariance of `μ` and unitarity of the Wigner matrices. -/
 theorem wigner_mul_orthoMatrix (J K : ℕ) (b : Fin (J + 1)) (d : Fin (K + 1)) (h : SU2) :
     wigner J h * orthoMatrix μ J K b d = orthoMatrix μ J K b d * wigner K h := by
   ext a c
-  simp only [mul_apply, orthoMatrix, of_apply]
+  simp only [Matrix.mul_apply, orthoMatrix, of_apply]
   calc ∑ e, wigner J h a e * ∫ g, wigner J g e b * star (wigner K g c d) ∂μ
       = ∑ e, ∫ g, wigner J h a e * (wigner J g e b * star (wigner K g c d)) ∂μ :=
         Finset.sum_congr rfl fun e _ ↦ (integral_const_mul _ _).symm
@@ -217,7 +217,7 @@ theorem wigner_mul_orthoMatrix (J K : ℕ) (b : Fin (J + 1)) (d : Fin (K + 1)) (
     _ = ∫ g, wigner J ↑(h * g) a b * star (wigner K g c d) ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
         dsimp only
-        rw [wigner_coe_mul, mul_apply, Finset.sum_mul]
+        rw [wigner_coe_mul, Matrix.mul_apply, Finset.sum_mul]
         exact Finset.sum_congr rfl fun e _ ↦ by ring
     _ = ∫ g, wigner J g a b * star (wigner K ↑(h⁻¹ * g) c d) ∂μ := by
         rw [← integral_mul_left_eq_self (fun g : SU2 ↦ wigner J g a b *
@@ -226,7 +226,7 @@ theorem wigner_mul_orthoMatrix (J K : ℕ) (b : Fin (J + 1)) (d : Fin (K + 1)) (
     _ = ∫ g, ∑ e, wigner J g a b * star (wigner K g e d) * wigner K h e c ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
         dsimp only
-        rw [wigner_coe_mul, wigner_coe_inv, mul_apply]
+        rw [wigner_coe_mul, wigner_coe_inv, Matrix.mul_apply]
         simp only [conjTranspose_apply, star_sum, star_mul', star_star, Finset.mul_sum]
         exact Finset.sum_congr rfl fun e _ ↦ by ring
     _ = ∑ e, ∫ g, wigner J g a b * star (wigner K g e d) * wigner K h e c ∂μ :=
@@ -251,9 +251,9 @@ theorem sum_orthoMatrix_self (k : ℕ) (b d : Fin (k + 1)) :
   rw [← integral_finsetSum _ fun x _ ↦ integrable_wigner_mul_star_wigner k k x b x d]
   have hpt : ∀ g : SU2, ∑ x, wigner k g x b * star (wigner k g x d) =
       if b = d then 1 else 0 := fun g ↦ by
-    have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.2.1)
+    have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.property.1)
     have := congrFun (congrFun hU d) b
-    simp only [mul_apply, conjTranspose_apply, one_apply] at this
+    simp only [Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply] at this
     rw [Finset.sum_congr rfl fun x _ ↦ mul_comm _ _]
     exact this.trans (if_congr eq_comm rfl rfl)
   simp only [hpt]
@@ -270,7 +270,7 @@ theorem integral_wigner_mul_star_wigner (k : ℕ) (a b c d : Fin (k + 1)) :
   have hentry : ∀ x y, orthoMatrix μ k k b d x y =
       if x = y then orthoMatrix μ k k b d 0 0 else 0 := fun x y ↦ by
     conv_lhs => rw [h]
-    simp [one_apply]
+    simp [Matrix.one_apply]
   have hsum : ∑ x, orthoMatrix μ k k b d x x = ((k : ℂ) + 1) * orthoMatrix μ k k b d 0 0 := by
     rw [Finset.sum_congr rfl fun x _ ↦ (hentry x x).trans
       (ite_eq_left_of_eq_true _ _ (eq_self x)), Finset.sum_const,

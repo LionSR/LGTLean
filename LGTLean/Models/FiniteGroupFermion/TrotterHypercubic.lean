@@ -138,7 +138,7 @@ local notation "𝕊" => hypercubicSystem (d := d) c hL
 omit [LinearOrder (Fin d → ZMod L)] in
 /-- The links of a plaquette term of the model are those of its square. -/
 theorem links_plaquette_hypercubicModel (p : HypercubicPlaquetteIndex L d) :
-    ((𝕂).plaquette p).2.links = (hypercubicPlaquette p.1 p.2.1.1 p.2.1.2).links :=
+    ((𝕂).plaquette p).2.links = (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links :=
   rfl
 
 omit [LinearOrder (Fin d → ZMod L)] in
@@ -163,7 +163,7 @@ omit [LinearOrder (Fin d → ZMod L)] in
 theorem card_links_plaquette_hypercubicModel (p : HypercubicPlaquetteIndex L d) :
     ((𝕂).plaquette p).2.links.card = 4 := by
   rw [links_plaquette_hypercubicModel]
-  exact card_links_hypercubicPlaquette _ p.2.2
+  exact card_links_hypercubicPlaquette _ p.2.property
 
 omit [LinearOrder (Fin d → ZMod L)] in
 /-- **Every link of the model lies in `4(d - 1)` plaquette terms**, for `L > 1`: the

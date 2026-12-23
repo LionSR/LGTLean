@@ -441,7 +441,7 @@ theorem fluxPullback_mul_apply (N₀ : ℕ) (Y Z : Module.End ℂ ((E → ℤ) �
     (h : ((Z (Finsupp.mapDomain (excess N₀) ψ)).support : Set (E → ℤ)) ⊆
       Set.range (excess N₀)) :
     fluxPullback N₀ Y (fluxPullback N₀ Z ψ) = fluxPullback N₀ (Y * Z) ψ := by
-  rw [fluxPullback_apply, fluxPullback_apply, fluxPullback_apply, Module.End.mul_apply,
+  rw [fluxPullback_apply, fluxPullback_apply, fluxPullback_apply, mul_apply_eq_comp,
     Finsupp.mapDomain_comapDomain _ (excess_injective N₀) _ h]
 
 /-- **The hop of the quantum rotor** `U_p U_q†`: the link operator of the flux basis raising
@@ -461,7 +461,7 @@ theorem rotorHop_single (N₀ : ℕ) {p q : E} (hpq : p ≠ q) (n : E → ℕ) (
   classical
   ext m
   rw [rotorHop, fluxPullback_apply, Finsupp.comapDomain_apply, Finsupp.mapDomain_single,
-    Module.End.mul_apply, AbelianFlux.lower_single, AbelianFlux.raise_single,
+    mul_apply_eq_comp, AbelianFlux.lower_single, AbelianFlux.raise_single,
     Finsupp.single_apply, Finsupp.single_apply]
   by_cases hq : n q = 0
   · simp only [hq, ↓reduceIte, ite_self]
@@ -499,7 +499,7 @@ theorem rotorHop_mul_rotorHop_single (N₀ : ℕ) {p q p' q' : E} (hpq' : p' ≠
           (AbelianFlux.raise (Pi.single p' 1) * AbelianFlux.lower (Pi.single q' 1)))
         (Finsupp.single n z) := by
   refine fluxPullback_mul_apply N₀ _ _ ?_
-  rw [Finsupp.mapDomain_single, Module.End.mul_apply, AbelianFlux.lower_single,
+  rw [Finsupp.mapDomain_single, mul_apply_eq_comp, AbelianFlux.lower_single,
     AbelianFlux.raise_single, ← excess_hop N₀ hpq' hn]
   intro l hl
   rw [Finset.mem_singleton.mp (Finsupp.support_single_subset (Finset.mem_coe.mp hl))]
@@ -614,7 +614,7 @@ omit [Fintype E] in
 theorem hop_single_one {p q : E} (hpq : p ≠ q) (n : E → ℕ) :
     (cr p * an q) (Finsupp.single n 1) =
       Finsupp.single (n - Boson.e q + Boson.e p) (Boson.sq (n q) * Boson.sq (n p + 1)) := by
-  rw [Module.End.mul_apply, an_single, cr_single, sub_e_apply_of_ne hpq, mul_one, mul_comm]
+  rw [mul_apply_eq_comp, an_single, cr_single, sub_e_apply_of_ne hpq, mul_one, mul_comm]
 
 omit [Fintype E] in
 /-- A hop is injective on the occupations with `n_q ≠ 0`. -/
@@ -867,7 +867,7 @@ theorem norm_effectiveOn_sub_rotor_le (d : V → ℤ) {N N₀ : ℕ} (hN₀ : 0 
   set a : ℂ := ((l * 2 : ℝ) : ℂ)⁻¹
   have hP : (gaugeInvariant (gaussSector Λ d N)).starProjection
       (φ : EuclideanSpace ℂ (sector E N)) = φ :=
-    Submodule.starProjection_eq_self_iff.mpr φ.2
+    Submodule.starProjection_eq_self_iff.mpr φ.property
   have heq : ((Feshbach.effectiveOn (gaugeInvariant (gaussSector Λ d N)) A (a • 1) φ -
       Feshbach.effectiveOn (gaugeInvariant (gaussSector Λ d N)) B (a • 1) φ :
         gaugeInvariant (gaussSector Λ d N)) : EuclideanSpace ℂ (sector E N)) =

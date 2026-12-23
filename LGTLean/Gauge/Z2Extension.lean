@@ -204,7 +204,7 @@ abbrev flip : ℤˣ →* Qubitˣ :=
 /-- `X^s Z X^{-s} = s Z`. -/
 theorem conjAlgEquiv_flip_pauliZ (s : ℤˣ) :
     conjAlgEquiv ℂ (flip s) pauliZ = ((s : ℤ) : ℂ) • pauliZ :=
-  conjAlgEquiv_signHom _ pauliX_mul_pauliZ s
+  conjAlgEquiv_signHom pauliXUnit_mul_self pauliX_mul_pauliZ s
 
 theorem commute_flip (s t : ℤˣ) : Commute (flip s : Qubit) (flip t) := by
   change (flip s : Qubit) * flip t = flip t * flip s

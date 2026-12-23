@@ -164,7 +164,7 @@ theorem hamiltonian_comp_embed (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) →
   have key : hamiltonian χ u hc bg x f m (tensorBasis 𝕜 occ (fluxIn u bg occ)) =
       embed 𝕜 u bg (effectiveHamiltonian u bg x f m (Finsupp.single occ 1)) := by
     simp only [hamiltonian, FluxMatter.hamiltonian_eq, effectiveHamiltonian, hopEff,
-      LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.mul_apply,
+      LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp,
       fluxOperator_tensorBasis, number_tensorBasis, hF, hB, hopAmp_smul_fluxIn_forward,
       hopAmp_smul_fluxIn_backward, diagEnd_single, shiftEnd_single, mul_one, map_add, map_sum,
       map_smul, embed_single, Finset.sum_smul, Finset.univ_eq_empty, Finset.sum_empty, zero_add]

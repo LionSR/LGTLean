@@ -163,7 +163,7 @@ theorem effective_apply [K.HasOrthogonalProjection] (V R : E →ₗ[ℂ] E) (x :
 /-- With the scalar resolvent `R = a • 1`, `H_eff = -a P V² P`. -/
 theorem effective_smul_one_apply [K.HasOrthogonalProjection] (V : E →ₗ[ℂ] E) (a : ℂ) (x : E) :
     effective K V (a • 1) x = -(a • K.starProjection (V (V (K.starProjection x)))) := by
-  rw [effective_apply, LinearMap.smul_apply, Module.End.one_apply, map_smul, map_smul]
+  rw [effective_apply, LinearMap.smul_apply, one_apply_eq_self, map_smul, map_smul]
 
 /-- `H_eff` takes values in `K`. -/
 theorem effective_apply_mem [K.HasOrthogonalProjection] (V R : E →ₗ[ℂ] E) (x : E) :

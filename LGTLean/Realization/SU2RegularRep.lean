@@ -88,7 +88,7 @@ theorem eq_haarSU2 (ν : Measure SU2) [IsProbabilityMeasure ν] [ν.IsMulLeftInv
     ν = haarSU2 := by
   have h := Measure.isMulLeftInvariant_eq_smul ν haarSU2
   have hu := congrArg (fun m : Measure SU2 ↦ m Set.univ) h
-  simp only [measure_univ, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
+  simp only [measure_univ, smul_apply, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
   rw [h, ENNReal.coe_eq_one.1 hu.symm, one_smul]
 
 /-- **The Haar measure of `SU(2)` is right invariant**: its image under `g ↦ g h` is a left
@@ -294,7 +294,7 @@ theorem inner_matrixCoeffL2 (x y : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
   obtain ⟨K, a, b⟩ := x
   obtain ⟨L, c, d⟩ := y
   rw [matrixCoeffL2, matrixCoeffL2, ContinuousMap.inner_toLp]
-  simp only [ContinuousMap.smul_apply, coeffFun_apply, smul_eq_mul, map_mul]
+  simp only [smul_apply, coeffFun_apply, smul_eq_mul, map_mul]
   have hfun : ∀ g : SU2, sqrtDim L * wigner L g c d *
       ((starRingEnd ℂ) (sqrtDim K) * (starRingEnd ℂ) (wigner K g a b)) =
       (star (sqrtDim K) * sqrtDim L) * (wigner L g c d * star (wigner K g a b)) :=
@@ -378,7 +378,7 @@ theorem linkL2_linkBasis (k : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
   have ha : ((monoNorm K a : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos K a).ne'
   have hb : ((monoNorm K b : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (monoNorm_pos K b).ne'
   rw [blockFunction_apply_eq_sum, Finset.sum_eq_single (a, b)]
-  · simp only [toOrthonormal_apply, Matrix.single_apply_same, ContinuousMap.smul_apply,
+  · simp only [toOrthonormal_apply, Matrix.single_apply_same, smul_apply,
       coeffFun_apply, smul_eq_mul, Complex.ofReal_div]
     field_simp
   · rintro ⟨c, d⟩ _ hcd

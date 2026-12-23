@@ -77,7 +77,7 @@ variable [Fintype ι]
 theorem isSymmetric_penalty (hG : ∀ n, (G n).IsSymmetric) (l : ℝ) :
     (penalty G (l : ℂ)).IsSymmetric := by
   intro x y
-  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, Module.End.mul_apply,
+  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, mul_apply_eq_comp,
     inner_smul_left, inner_smul_right, sum_inner, inner_sum, Complex.conj_ofReal, hG _ _]
 
 /-- `⟨x, H_G x⟩ = λ Σ_n ‖G_n x‖²`. -/
@@ -87,7 +87,7 @@ theorem re_inner_penalty (hG : ∀ n, (G n).IsSymmetric) (l : ℝ) (x : M) :
     rw [← hG n x (G n x), inner_self_eq_norm_sq_to_K]
     push_cast
     rfl
-  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, Module.End.mul_apply,
+  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, mul_apply_eq_comp,
     inner_smul_right, inner_sum, h, ← Complex.ofReal_sum, ← Complex.ofReal_mul]
   rfl
 
@@ -114,7 +114,7 @@ theorem resolvent_spec {κ : Type*} [Fintype κ] (hG : ∀ n, (G n).IsSymmetric)
   have hlc' : ((l * c : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlc
   have hpen := penalty_apply_sum (l : ℂ) (c : ℂ) hV hc (mem_gaugeInvariant.mp hx)
   rw [← Complex.ofReal_mul] at hpen
-  simp only [LinearMap.smul_apply, Module.End.one_apply, map_smul, hpen, smul_smul,
+  simp only [LinearMap.smul_apply, one_apply_eq_self, map_smul, hpen, smul_smul,
     inv_mul_cancel₀ hlc', one_smul, and_true]
   refine Submodule.smul_mem _ _ ?_
   rw [Submodule.mem_orthogonal]

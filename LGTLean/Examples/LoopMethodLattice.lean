@@ -172,24 +172,24 @@ theorem commute_plaquetteOp_proj (i j : ι) :
 /-- `p₀ʲ Wᵢ u = Wᵢ p₀ʲ u` for `i ≠ j`. -/
 theorem proj_hops {i j : ι} (h : i ≠ j) (u : E) :
     (M.plaq j).proj 0 (M.hops i u) = M.hops i ((M.plaq j).proj 0 u) := by
-  rw [← Module.End.mul_apply, ← (M.commute_hops_proj h 0).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← (M.commute_hops_proj h 0).eq, mul_apply_eq_comp]
 
 /-- `Wᵢ Wⱼ u = Wⱼ Wᵢ u` for `i ≠ j`. -/
 theorem hops_hops_comm {i j : ι} (h : i ≠ j) (u : E) :
     M.hops i (M.hops j u) = M.hops j (M.hops i u) := by
-  rw [← Module.End.mul_apply, (M.commute_hops_hops h).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, (M.commute_hops_hops h).eq, mul_apply_eq_comp]
 
 /-- One hop leaves the vertex `0`: `p₀ⁱ Wᵢ u = 0` if `p₀ⁱ u = u`. -/
 theorem proj_hops_self_of {i : ι} {u : E} (hu : (M.plaq i).proj 0 u = u) :
     (M.plaq i).proj 0 (M.hops i u) = 0 := by
   have h := congrArg (fun X : Module.End ℂ E ↦ X u) (M.plaq i).proj_hops_one
-  simpa only [hops, Module.End.mul_apply, hu, LinearMap.zero_apply] using h
+  simpa only [hops, mul_apply_eq_comp, hu, LinearMap.zero_apply] using h
 
 /-- Two hops return to the vertex `0` in two ways: `p₀ⁱ Wᵢ² u = 2 u` if `p₀ⁱ u = u`. -/
 theorem proj_hops_hops_self_of {i : ι} {u : E} (hu : (M.plaq i).proj 0 u = u) :
     (M.plaq i).proj 0 (M.hops i (M.hops i u)) = (2 : ℂ) • u := by
   have h := congrArg (fun X : Module.End ℂ E ↦ X u) (M.plaq i).proj_hops_two_full
-  simp only [Module.End.mul_apply, hu, LinearMap.add_apply] at h
+  simp only [mul_apply_eq_comp, hu, LinearMap.add_apply] at h
   rw [two_smul]
   exact h
 
@@ -206,7 +206,7 @@ theorem plaquetteOp_apply_mem (i : ι) {u : E} (hu : u ∈ M.lowSpace) :
     M.plaquetteOp i u ∈ M.lowSpace := by
   rw [mem_lowSpace] at hu ⊢
   intro j
-  rw [← Module.End.mul_apply, ← (M.commute_plaquetteOp_proj i j).eq, Module.End.mul_apply, hu]
+  rw [← mul_apply_eq_comp, ← (M.commute_plaquetteOp_proj i j).eq, mul_apply_eq_comp, hu]
 
 /-! ### The parity of each ancilla -/
 
@@ -226,10 +226,10 @@ theorem parity_hops [DecidableEq ι] (a i : ι) (u : E) :
     have hW : (M.plaq i).parity * M.hops i = -(M.hops i * (M.plaq i).parity) := by
       rw [hops, mul_add, add_mul, (M.plaq i).parity_mul_hop, (M.plaq i).parity_mul_hopInv,
         neg_add]
-    rw [ite_eq_left rfl, neg_one_smul, ← Module.End.mul_apply, hW, LinearMap.neg_apply,
-      Module.End.mul_apply]
-  · rw [ite_eq_right h, one_smul, ← Module.End.mul_apply, (M.commute_parity_hops h).eq,
-      Module.End.mul_apply]
+    rw [ite_eq_left rfl, neg_one_smul, ← mul_apply_eq_comp, hW, LinearMap.neg_apply,
+      mul_apply_eq_comp]
+  · rw [ite_eq_right h, one_smul, ← mul_apply_eq_comp, (M.commute_parity_hops h).eq,
+      mul_apply_eq_comp]
 
 /-- The word `W_{l₁} ⋯ W_{lₙ} u` of hops. -/
 def word (l : List ι) (u : E) : E :=
@@ -251,7 +251,7 @@ theorem parity_word [DecidableEq ι] (a : ι) (l : List ι) (u : E) :
 theorem parity_apply_of_mem {u : E} (hu : u ∈ M.lowSpace) (a : ι) :
     (M.plaq a).parity u = u := by
   have h := M.mem_lowSpace.mp hu a
-  rw [← h, ← Module.End.mul_apply, (M.plaq a).parity_mul_proj]
+  rw [← h, ← mul_apply_eq_comp, (M.plaq a).parity_mul_proj]
 
 /-! ### The projection onto the low-energy space -/
 
@@ -274,7 +274,7 @@ theorem starProjection_of_mem {u : E} (hu : u ∈ M.lowSpace) :
 /-- `P Πₐ = P`. -/
 theorem starProjection_parity (a : ι) (y : E) :
     M.lowSpace.starProjection ((M.plaq a).parity y) = M.lowSpace.starProjection y := by
-  rw [← M.starProjection_proj a, ← Module.End.mul_apply, (M.plaq a).proj_mul_parity,
+  rw [← M.starProjection_proj a, ← mul_apply_eq_comp, (M.plaq a).proj_mul_parity,
     M.starProjection_proj]
 
 /-- **The odd orders vanish ancilla by ancilla**: a word of hops in which the ancilla of some
@@ -334,7 +334,7 @@ theorem starProjection_hops_four_self (i : ι) :
   have h : (M.plaq i).proj 0 (M.hops i (M.hops i (M.hops i (M.hops i u)))) =
       (M.plaq i).proj 0 (M.plaquetteOp i u) + 6 • u := by
     have h' := congrArg (fun X : Module.End ℂ E ↦ X u) (M.plaq i).proj_hops_four_full
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply] at h'
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply] at h'
     rw [M.mem_lowSpace.mp hu i] at h'
     exact h'
   rw [← M.starProjection_proj i, h, map_add, M.starProjection_proj, map_nsmul,
@@ -520,15 +520,15 @@ theorem norm_sq_le_sum (F : Finset ι) (x : E)
       rcases Finset.mem_insert.mp hi with rfl | hi
       · exact (M.plaq i).proj_proj_apply 0 k
       · have hne : i ≠ a := fun h ↦ ha (h ▸ hi)
-        rw [← Module.End.mul_apply, (M.commute_proj i a hne 0 0).eq, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, (M.commute_proj i a hne 0 0).eq, mul_apply_eq_comp,
           hk i hi]
     have h1 := ih _ hy
     have h2 : ∀ i ∈ F, ‖(M.plaq a).proj 0 x - (M.plaq i).proj 0 ((M.plaq a).proj 0 x)‖ ^ 2 ≤
         ‖x - (M.plaq i).proj 0 x‖ ^ 2 := by
       intro i hi
       have hne : i ≠ a := fun h ↦ ha (h ▸ hi)
-      rw [← Module.End.mul_apply ((M.plaq i).proj 0), (M.commute_proj i a hne 0 0).eq,
-        Module.End.mul_apply, ← map_sub]
+      rw [← mul_apply_eq_comp ((M.plaq i).proj 0), (M.commute_proj i a hne 0 0).eq,
+        mul_apply_eq_comp, ← map_sub]
       exact pow_le_pow_left₀ (norm_nonneg _) (M.norm_proj_apply_le a _) 2
     have h3 := M.norm_sq_eq_proj a x
     linarith [Finset.sum_le_sum h2]
@@ -916,7 +916,7 @@ theorem exists_hasEigenvalue_plaquette {Δ : ℝ} (hΔ : 0 < Δ) (ε : ι → �
   rw [M.fourthOrderOn_eq hΔ hR, ← hcC] at hxe
   refine ⟨Δ ^ 3 * (c - μ), hasEigenvalue_of_hasEigenvector ⟨mem_eigenspace_iff.mpr ?_, hx.2⟩, ?_⟩
   · have h : ((Δ : ℂ) ^ 3)⁻¹ • M.plaquette ε x = ((c : ℂ) - μ) • x := by
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hxe
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hxe
       rw [sub_smul, ← hxe]
       abel
     calc M.plaquette ε x = ((Δ : ℂ) ^ 3) • (((Δ : ℂ) ^ 3)⁻¹ • M.plaquette ε x) :=

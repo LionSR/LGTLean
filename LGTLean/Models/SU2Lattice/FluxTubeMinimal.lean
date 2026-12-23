@@ -199,7 +199,7 @@ theorem leftRight_blockProj (C : Coupling D Dj) {z : G} {J : ι} {χ : ℂ} (hz 
       · rw [hz1 h]; simp
     · simp
   refine DFinsupp.ext fun K ↦ ?_
-  simp only [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply, Coupling.gaugeLink,
+  simp only [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp, Coupling.gaugeLink,
     MonoidHom.coe_toHomUnits, leftHom_apply, rightHom_apply, blockProj_apply]
   split_ifs with h
   · subst h
@@ -257,7 +257,7 @@ theorem projTensor_apply_of_subset {F F' : Finset ι} (h : F ⊆ F')
     funext J
     simp only [Pi.mul_apply]
     split_ifs <;> simp_all [Finset.subset_iff]
-  rw [← hΨ, ← Module.End.mul_apply, hmul]
+  rw [← hΨ, ← mul_apply_eq_comp, hmul]
 
 omit [DecidableEq V] [DecidableEq E] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- **Every state involves finitely many blocks**: it is fixed by the projection onto the
@@ -316,7 +316,7 @@ theorem commute_linkEmb_configProj (r : E → ι) (e : E) {K : Module.End ℂ (S
     Commute ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e K)
       (configProj d MM r) := by
   refine tensor_ext_tprod fun m l ↦ ?_
-  simp only [Module.End.mul_apply, configProj_tprod, GaugeSystem.tensor_linkEmb_tprod]
+  simp only [mul_apply_eq_comp, configProj_tprod, GaugeSystem.tensor_linkEmb_tprod]
   congr 2
   funext e'
   by_cases h : e' = e
@@ -332,7 +332,7 @@ theorem linkEmb_mul_configProj (r : E → ι) (e : E) {K : Module.End ℂ (Space
     (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e K * configProj d MM r =
       c • configProj d MM r := by
   refine tensor_ext_tprod fun m l ↦ ?_
-  rw [Module.End.mul_apply, configProj_tprod, GaugeSystem.tensor_linkEmb_tprod,
+  rw [mul_apply_eq_comp, configProj_tprod, GaugeSystem.tensor_linkEmb_tprod,
     LinearMap.smul_apply, configProj_tprod, ← TensorProduct.tmul_smul]
   congr 1
   have h : K (blockProj d (r e) (l e)) = c • blockProj d (r e) (l e) :=
@@ -346,7 +346,7 @@ theorem commute_matterEmb_configProj (r : E → ι) (v : V) (K : Module.End ℂ 
     Commute ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb v K)
       (configProj d MM r) := by
   refine tensor_ext_tprod fun m l ↦ ?_
-  simp only [Module.End.mul_apply, configProj_tprod, GaugeSystem.tensor_matterEmb_tprod]
+  simp only [mul_apply_eq_comp, configProj_tprod, GaugeSystem.tensor_matterEmb_tprod]
 
 /-- **The configuration projections are gauge invariant.** -/
 theorem commute_gauge_configProj [Fintype V] [Fintype E] (r : E → ι) (g : V → G) :
@@ -354,7 +354,7 @@ theorem commute_gauge_configProj [Fintype V] [Fintype E] (r : E → ι) (g : V �
         Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)))
       (configProj d MM r) := by
   refine tensor_ext_tprod fun m l ↦ ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, configProj_tprod,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, configProj_tprod,
     GaugeSystem.tensor_gauge_tprod, GaugeSystem.tensor_gauge_tprod, configProj_tprod]
   congr 2
   funext e
@@ -392,7 +392,7 @@ theorem gauge_region_mul_configProj [Fintype V] [Fintype E] {z : G} {χ : ι →
         (fun _ _ _ _ h ↦ (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matter_commute h _ _)
       := by
   refine tensor_ext_tprod fun m l ↦ ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, configProj_tprod,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, configProj_tprod,
     GaugeSystem.tensor_gauge_tprod]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod Λ _ matter
     (fun v ↦ ((matter v).charge (if v ∈ A then z else 1) : Module.End ℂ (MM v)))]
@@ -445,10 +445,10 @@ theorem configProj_eq_zero_of_cut [Fintype V] [Fintype E] {z : G} {χ : ι → �
       (fun v ↦ if v ∈ A then z else 1) :
       Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d))) (configProj d MM r Ψ) =
       configProj d MM r Ψ := by
-    rw [← Module.End.mul_apply, (commute_gauge_configProj Λ C matter r _).eq,
-      Module.End.mul_apply, hΨ]
+    rw [← mul_apply_eq_comp, (commute_gauge_configProj Λ C matter r _).eq,
+      mul_apply_eq_comp, hΨ]
   have h1 := LinearMap.congr_fun (gauge_region_mul_configProj Λ C matter hz A r hA) Ψ
-  rw [Module.End.mul_apply, Module.End.mul_apply, hg, hM, map_smul] at h1
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, hM, map_smul] at h1
   have h2 : (ω - 1) • configProj d MM r Ψ = 0 := by
     rw [sub_smul, one_smul, ← h1, sub_self]
   exact (smul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hω)
@@ -523,7 +523,7 @@ theorem exists_eigenvalue_eq_and_le [Fintype V] [Fintype E] {z : G} {χ : ι →
     have h1 : configProj d MM r (S.electric (fun _ ↦ electric fun J ↦ (f J : ℂ)) Ψ) =
         a • configProj d MM r Ψ := by
       rw [Module.End.mem_eigenspace_iff.mp ha.1, map_smul]
-    rw [← Module.End.mul_apply, ← hcomm.eq, hHP, LinearMap.smul_apply] at h1
+    rw [← mul_apply_eq_comp, ← hcomm.eq, hHP, LinearMap.smul_apply] at h1
     have h2 : (a - ∑ e, (f (r e) : ℂ)) • configProj d MM r Ψ = 0 := by
       rw [sub_smul, ← h1, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hr)
@@ -623,9 +623,9 @@ theorem gauge_fermionHopping_vacuum {φ : V → SU2Fermion.Site}
   calc (u : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         (S.fermionHopping τ p (vacuum φ))
       = (↑u * S.fermionHopping τ p * ↑u⁻¹ * ↑u) (vacuum φ) := by
-        rw [Units.inv_mul_cancel_right, Module.End.mul_apply]
+        rw [Units.inv_mul_cancel_right, mul_apply_eq_comp]
     _ = S.fermionHopping τ p (vacuum φ) := by
-        rw [h, Module.End.mul_apply,
+        rw [h, mul_apply_eq_comp,
           gauge_vacuum D hD Λ (fun v g ↦ secondQ_of_parity D hD (hpar v) g) g]
 
 omit [Fintype E] in
@@ -662,7 +662,7 @@ theorem matterEmb_parity_fermionHopping_vacuum {φ : V → SU2Fermion.Site}
       (fun _ ↦ SU2Fermion.matter D) w SU2Fermion.parity φ (fun _ : E ↦ linkVacuum) (c := 1)
       (by rw [hpar, one_smul])
     rwa [one_smul] at this
-  rw [← Module.End.mul_apply, ← hΓ, h, LinearMap.smul_apply, Module.End.mul_apply, hΓ, hvac]
+  rw [← mul_apply_eq_comp, ← hΓ, h, LinearMap.smul_apply, mul_apply_eq_comp, hΓ, hvac]
 
 /-- **The string attains the bound.** For `x ≠ y` and a matter state even at every vertex, the
 string `ψ†_x W(p) ψ_y |Ω_φ⟩` is gauge invariant, odd at `x` and `y`, and even elsewhere: it lies

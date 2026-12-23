@@ -281,18 +281,18 @@ theorem exists_isCompl_of_continuous (ρ : G →* Matrix ι ι ℂ) (hρ : Conti
   have hcomm : ∀ g, ρ g * Q = Q * ρ g := fun g ↦
     mul_conjAverage hc hmul g (by rw [← map_mul, inv_mul_cancel, map_one])
   refine ⟨LinearMap.ker (toLin' Q), fun g v hv ↦ ?_, ⟨?_, ?_⟩⟩
-  · rw [LinearMap.mem_ker, toLin'_apply] at hv ⊢
+  · rw [LinearMap.mem_ker, toLin'_apply', mulVecLin_apply] at hv ⊢
     rw [mulVec_mulVec, ← hcomm g, ← mulVec_mulVec, hv, mulVec_zero]
   · rw [Submodule.disjoint_def]
     intro v hvS hvC
-    rw [LinearMap.mem_ker, toLin'_apply] at hvC
+    rw [LinearMap.mem_ker, toLin'_apply', mulVecLin_apply] at hvC
     rw [← hQ1 v hvS, hvC]
   · rw [codisjoint_iff_le_sup]
     intro v _
     have hv : v = Q *ᵥ v + (v - Q *ᵥ v) := by abel
     rw [hv]
     refine Submodule.add_mem_sup (hQS v) ?_
-    rw [LinearMap.mem_ker, toLin'_apply, mulVec_sub, hQ1 _ (hQS v), sub_self]
+    rw [LinearMap.mem_ker, toLin'_apply', mulVecLin_apply, mulVec_sub, hQ1 _ (hQS v), sub_self]
 
 /-- **Complete reducibility for a compact group**, in the form `Matrix.HasInvariantComplements`
 used by the decompositions of `LGTLean.States.CompleteReducibility`. Source: arXiv:1708.00362v2,

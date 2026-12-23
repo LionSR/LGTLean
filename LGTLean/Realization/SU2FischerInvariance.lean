@@ -77,11 +77,11 @@ def fischer : Poly →ₗ[ℂ] Poly →ₗ[ℂ] ℂ :=
       simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, add_mul])
     (fun c p q ↦ by
       rw [sum_support_eq _ _ (support_smul (a := c) (f := p)), smul_eq_mul, Finset.mul_sum]
-      simp only [coeff_smul, smul_eq_mul, mul_assoc])
+      simp only [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mul_assoc])
     (fun p q q' ↦ by
       simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, mul_add, Finset.sum_add_distrib])
     (fun c p q ↦ by
-      simp only [coeff_smul, smul_eq_mul, Finset.mul_sum]
+      simp only [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ by ring)
 
 theorem fischer_apply (p q : Poly) :

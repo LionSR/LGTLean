@@ -1467,10 +1467,10 @@ theorem conjTranspose_U_mul_U (e : E) : (S.U e)ᴴ * S.U e = 1 := by
   by_cases hq : q = q'
   · subst hq
     have h := hU (q.1 e) a c
-    simp only [Matrix.mul_apply, star_apply] at h
-    simp only [↓reduceIte, Pi.star_apply, h, one_apply]
+    simp only [Matrix.mul_apply, Matrix.star_apply] at h
+    simp only [↓reduceIte, Pi.star_apply, h, Matrix.one_apply]
     split_ifs <;> simp
-  · simp only [hq, ↓reduceIte, Finset.sum_const_zero, one_apply]
+  · simp only [hq, ↓reduceIte, Finset.sum_const_zero, Matrix.one_apply]
     split_ifs <;> simp [hq]
 
 /-- `U_e U_e† = 1` in the group-element basis, for a unitary representation. -/
@@ -1484,10 +1484,10 @@ theorem U_mul_conjTranspose_U (e : E) : S.U e * (S.U e)ᴴ = 1 := by
   by_cases hq : q = q'
   · subst hq
     have h := hU (q.1 e) a c
-    simp only [Matrix.mul_apply, star_apply] at h
-    simp only [↓reduceIte, Pi.star_apply, h, one_apply]
+    simp only [Matrix.mul_apply, Matrix.star_apply] at h
+    simp only [↓reduceIte, Pi.star_apply, h, Matrix.one_apply]
     split_ifs <;> simp
-  · simp only [hq, ↓reduceIte, Finset.sum_const_zero, one_apply]
+  · simp only [hq, ↓reduceIte, Finset.sum_const_zero, Matrix.one_apply]
     split_ifs <;> simp [hq]
 
 /-- `U_e† = U_e^{rev}` in the group-element basis, for a unitary representation. -/

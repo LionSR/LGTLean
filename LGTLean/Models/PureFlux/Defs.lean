@@ -150,7 +150,7 @@ theorem linkEmb_lower (e : E) :
 theorem raise_mul_raise {X : Type*} [AddCommGroup X] (w w' : X) :
     raise (𝕜 := 𝕜) w * raise w' = raise (w' + w) :=
   Finsupp.lhom_ext fun l a ↦ by
-    simp only [Module.End.mul_apply, raise_single, add_assoc]
+    simp only [mul_apply_eq_comp, raise_single, add_assoc]
 
 /-- Raising by `-w` is lowering by `w`. -/
 theorem raise_neg {X : Type*} [AddCommGroup X] (w : X) :
@@ -162,7 +162,7 @@ theorem raise_neg {X : Type*} [AddCommGroup X] (w : X) :
 theorem wilsonLine_eq : ∀ {x y : V} (p : Λ.Path x y),
     (system χ u hc Λ).wilsonLine p () () = raise fun e ↦ p.flow e • u
   | _, _, .nil _ => Finsupp.lhom_ext fun l a ↦ by
-    simp only [GaugeSystem.wilsonLine_nil, Matrix.one_apply_eq, Module.End.one_apply,
+    simp only [GaugeSystem.wilsonLine_nil, Matrix.one_apply_eq, one_apply_eq_self,
       raise_single, Lattice.Path.flow, Pi.zero_apply, zero_smul]
     congr 1
     funext e

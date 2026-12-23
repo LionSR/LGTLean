@@ -273,7 +273,7 @@ theorem expBound_neg_I_mul_one {N κ : Type*} [Fintype N] [DecidableEq N]
   rw [gen_smul, smul_smul] at h
   convert h using 4
   push_cast
-  ring
+  ring_nf
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
   [DecidableEq n] {D : G →* Matrix n n ℂ} {M : Type*} [Fintype M] [DecidableEq M]

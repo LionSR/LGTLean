@@ -157,7 +157,7 @@ theorem compressAlong_diagEnd {ι : X → Y} (hι : Set.InjOn ι s) (f : Y → �
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [diagEnd_single, mul_one, Finsupp.single_apply, Function.comp_apply,
-    hι.eq_iff c.2 c'.2]
+    hι.eq_iff c.property c'.property]
 
 /-- **A shift compressed along `ι`** is the compression of a shift `σ` when `σ'` moves the basis
 states of `ι(s)` as `σ` moves those of `s`: `σ' (ι c) = ι c' ↔ σ c = c'` for `c, c' ∈ s`. -/
@@ -169,7 +169,7 @@ theorem compressAlong_shiftEnd {ι : X → Y} {σ' : Y → Y} {σ : X → X}
   ext c'
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  simp only [shiftEnd_single, Finsupp.single_apply, h c c.2 c' c'.2]
+  simp only [shiftEnd_single, Finsupp.single_apply, h c c.property c' c'.property]
 
 /-- An operator has a **Hermitian kernel** when its matrix elements satisfy
 `⟨y'| T |y⟩ = conj ⟨y| T |y'⟩`. -/
@@ -229,8 +229,8 @@ theorem isSymmetric_compressAlong (ι : X → Y) {T : Module.End ℂ (Y →₀ �
 /-- The bijection of `s` onto its image under a map injective on `s`. -/
 noncomputable def imageEquiv [DecidableEq Y] {ι : X → Y} (hι : Set.InjOn ι s) :
     s ≃ s.image ι :=
-  Equiv.ofBijective (fun c ↦ ⟨ι c, Finset.mem_image_of_mem ι c.2⟩)
-    ⟨fun a b h ↦ Subtype.ext (hι a.2 b.2 (congrArg Subtype.val h)), fun ⟨y, hy⟩ ↦ by
+  Equiv.ofBijective (fun c ↦ ⟨ι c, Finset.mem_image_of_mem ι c.property⟩)
+    ⟨fun a b h ↦ Subtype.ext (hι a.property b.property (congrArg Subtype.val h)), fun ⟨y, hy⟩ ↦ by
       obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hy
       exact ⟨⟨c, hc⟩, rfl⟩⟩
 
@@ -263,7 +263,7 @@ theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf
     refine Finset.sum_le_sum fun c _ ↦ ?_
     rw [compress_diagEnd_apply, norm_mul, mul_pow]
     exact mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2) (sq_nonneg _)
+      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.property) 2) (sq_nonneg _)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h2
 
 end Compression
@@ -392,7 +392,7 @@ def zmodChar (N : ℕ) : rootsOfUnity N ℂ →* ℂˣ :=
 theorem zmodChar_pow (N : ℕ) : zmodChar N ^ N = 1 := by
   refine MonoidHom.ext fun ζ ↦ ?_
   rw [MonoidHom.pow_apply, MonoidHom.one_apply]
-  exact (mem_rootsOfUnity N _).mp ζ.2
+  exact (mem_rootsOfUnity N _).mp ζ.property
 
 /-- The generator `ω = e^{2πi/N}` of the `N`-th roots of unity. -/
 noncomputable def rootGen (N : ℕ) [NeZero N] : rootsOfUnity N ℂ :=
@@ -439,7 +439,7 @@ theorem clock_add_clockInv (N : ℕ) [NeZero N] :
   refine Finsupp.lhom_ext fun a c ↦ ?_
   simp only [ZNClock.clock, ZNClock.clockInv, LinearMap.add_apply, fluxOperator, diagEnd_single,
     ← Finsupp.single_add, ← add_mul, fluxChar_zmodPairing, InvMemClass.coe_inv,
-    Units.val_inv_eq_inv_val, hω, ← Complex.exp_neg, ← Complex.exp_nat_mul, clockPhase,
+    Units.val_inv_eq_inv_val, hω, ← Complex.exp_neg, ← Complex.exp_natCast_mul, clockPhase,
     ← Complex.exp_conj]
   congr 3
   · push_cast
@@ -598,7 +598,7 @@ theorem electricZN_add_smul_one (N : ℕ) (lam : ℝ) :
         ((lam * Fintype.card E : ℝ) : ℂ) • (1 : Module.End ℂ ((E → ZMod N) →₀ ℂ)) =
       diagEnd fun l ↦ ((lam * ∑ e, (1 - cos (2 * π / N * (l e).val)) : ℝ) : ℂ) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, diagEnd_single, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, diagEnd_single, one_apply_eq_self,
     Finsupp.smul_single, smul_eq_mul, ← Finsupp.single_add, ← add_mul]
   congr 2
   rw [← Complex.ofReal_add, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,

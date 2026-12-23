@@ -231,8 +231,8 @@ theorem pStator_eq_ketSum (Q : Matrix b b ℂ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   congr 1
   ext i j
-  rw [statorKraus_apply, mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single i
-    (fun i' _ hi' ↦ Finset.sum_eq_zero fun m _ ↦ by simp [one_apply, Ne.symm hi']) (by simp)]
+  rw [statorKraus_apply, Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single i
+    (fun i' _ hi' ↦ Finset.sum_eq_zero fun m _ ↦ by simp [Ne.symm hi']) (by simp)]
   simp only [kroneckerMap_apply, one_apply_eq, one_mul, stator_ctrlPow_apply, zmodProj,
     Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, zmodFourier, of_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
@@ -340,7 +340,7 @@ def zmodFlip : Matrix (ZMod N) (ZMod N) ℂ :=
 
 theorem zmodFlip_mul_apply (A : Matrix (ZMod N) (ZMod N) ℂ) (i j : ZMod N) :
     (zmodFlip * A : Matrix (ZMod N) (ZMod N) ℂ) i j = A (-i) j := by
-  rw [mul_apply, Finset.sum_eq_single (-i)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (-i)]
   · simp [zmodFlip]
   · intro x _ hx
     have : ¬i = -x := fun h ↦ hx (by rw [h, neg_neg])
@@ -349,7 +349,7 @@ theorem zmodFlip_mul_apply (A : Matrix (ZMod N) (ZMod N) ℂ) (i j : ZMod N) :
 
 theorem mul_zmodFlip_apply (A : Matrix (ZMod N) (ZMod N) ℂ) (i j : ZMod N) :
     (A * zmodFlip : Matrix (ZMod N) (ZMod N) ℂ) i j = A i (-j) := by
-  rw [mul_apply, Finset.sum_eq_single (-j)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (-j)]
   · simp [zmodFlip]
   · intro x _ hx
     simp [zmodFlip, hx]
@@ -367,7 +367,7 @@ theorem zmodFlip_mul_diagonal_single_mul_zmodFlip (k : ZMod N) :
 
 theorem zmodFlip_mul_self : (zmodFlip : Matrix (ZMod N) (ZMod N) ℂ) * zmodFlip = 1 := by
   ext i j
-  rw [zmodFlip_mul_apply, one_apply]
+  rw [zmodFlip_mul_apply, Matrix.one_apply]
   simp [zmodFlip, neg_eq_iff_eq_neg]
 
 omit [NeZero N] in
@@ -536,13 +536,13 @@ theorem conjTranspose_ctrlPow_mul_self {Q : Matrix b b ℂ} (hU : Qᴴ * Q = 1) 
       rw [pow_succ, conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (Q ^ j), ih,
         Matrix.one_mul, hU]
   ext ⟨i, m⟩ ⟨j, m'⟩
-  simp only [mul_apply, conjTranspose_apply, ctrlPow, of_apply, Fintype.sum_prod_type, one_apply,
-    Prod.mk.injEq]
+  simp only [Matrix.mul_apply, conjTranspose_apply, ctrlPow, of_apply, Fintype.sum_prod_type,
+    Matrix.one_apply, Prod.mk.injEq]
   rw [Finset.sum_comm, Finset.sum_eq_single m]
   · by_cases hm : m = m'
     · subst hm
       have := congrFun (congrFun (hk m.val) i) j
-      simp only [mul_apply, conjTranspose_apply, one_apply, RCLike.star_def] at this
+      simp only [Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply, RCLike.star_def] at this
       simpa using this
     · simp [hm]
   · intro k _ hk
@@ -644,29 +644,30 @@ theorem zmodFourierFin_eq :
   ext i j
   rw [zmodFourierFin_apply]
   fin_cases i <;> fin_cases j <;>
-    simp [fourierProjOne, fourierProjTwo, one_apply, Complex.invSqrt, stdAddChar_three_one,
+    simp [fourierProjOne, fourierProjTwo, Complex.invSqrt, stdAddChar_three_one,
       stdAddChar_three_two] <;>
     field_simp <;> ring_nf <;> simp [ofReal_sqrt_three_sq] <;> ring
 
 theorem fourierProjOne_mul_self : fourierProjOne * fourierProjOne = fourierProjOne := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierProjOne, mul_apply, Fin.sum_univ_three] <;> norm_num
+  fin_cases i <;> fin_cases j <;>
+    simp [fourierProjOne, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
 
 theorem fourierProjTwo_mul_self : fourierProjTwo * fourierProjTwo = fourierProjTwo := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierProjTwo, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [fourierProjTwo, Matrix.mul_apply, Fin.sum_univ_three] <;>
     ring_nf <;>
     simp [ofReal_sqrt_three_sq] <;> ring
 
 theorem fourierProjOne_mul_fourierProjTwo : fourierProjOne * fourierProjTwo = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [fourierProjOne, fourierProjTwo, mul_apply, Fin.sum_univ_three] <;> ring_nf
+    simp [fourierProjOne, fourierProjTwo, Matrix.mul_apply, Fin.sum_univ_three] <;> ring_nf
 
 theorem fourierProjTwo_mul_fourierProjOne : fourierProjTwo * fourierProjOne = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [fourierProjOne, fourierProjTwo, mul_apply, Fin.sum_univ_three] <;> ring_nf
+    simp [fourierProjOne, fourierProjTwo, Matrix.mul_apply, Fin.sum_univ_three] <;> ring_nf
 
 theorem exp_fourierHamiltonianFin :
     exp ((-Complex.I * (Real.pi / (2 * √3) : ℝ)) • fourierHamiltonianFin) =

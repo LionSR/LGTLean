@@ -89,13 +89,13 @@ theorem mul_of_labelFamily [Fintype m] [Fintype n] {L L' : Type*} {ℓ : m → L
       Matrix.of (fun x y ↦ T (ℓ x) (ℓ' y) x y) * S := by
   ext x y
   have h1 : (R * Matrix.of fun x y ↦ T (ℓ x) (ℓ' y) x y) x y = (R * T (ℓ x) (ℓ' y)) x y := by
-    simp only [mul_apply, of_apply]
+    simp only [Matrix.mul_apply, of_apply]
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases h : R x z = 0
     · simp [h]
     · rw [hR x z h]
   have h2 : ((Matrix.of fun x y ↦ T (ℓ x) (ℓ' y) x y) * S) x y = (T (ℓ x) (ℓ' y) * S) x y := by
-    simp only [mul_apply, of_apply]
+    simp only [Matrix.mul_apply, of_apply]
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases h : S z y = 0
     · simp [h]
@@ -156,7 +156,7 @@ theorem cgMatrix_eq (ℓI : I → LI) (ℓP : P → LP) (ℓ₁ : K₁ → L₁)
     cgMatrix ℓI ℓP ℓ₁ ℓ₂ ℓO α C₁ C₂ C₃ = Matrix.of fun x y ↦
       ((C₁ ⊗ₖ (1 : Matrix P P ℂ)) * cgMiddle ℓP ℓ₁ ℓ₂ α (ℓI x.1) (ℓO y) C₂ * C₃) x y := by
   ext x y
-  simp only [cgMatrix, cgMiddle, of_apply, mul_apply, kroneckerMap_apply, one_apply,
+  simp only [cgMatrix, cgMiddle, of_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
     Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -197,14 +197,14 @@ omit [Fintype I] [Fintype O] in
 theorem kronecker_one_mul_apply {I' : Type*} [Fintype I'] (A : Matrix I I' ℂ)
     (N : Matrix (I' × P) O ℂ) (i : I) (s : P) (y : O) :
     ((A ⊗ₖ (1 : Matrix P P ℂ)) * N) (i, s) y = ∑ a, A i a * N (a, s) y := by
-  simp only [mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type, mul_ite, mul_one,
-    mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type,
+    mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 omit [Fintype O] [DecidableEq P] in
 theorem one_kronecker_mul_apply [DecidableEq I] (B : Matrix P P ℂ) (N : Matrix (I × P) O ℂ)
     (i : I) (s : P) (y : O) :
     (((1 : Matrix I I ℂ) ⊗ₖ B) * N) (i, s) y = ∑ s', B s s' * N (i, s') y := by
-  simp [mul_apply, kroneckerMap_apply, one_apply, Fintype.sum_prod_type, ite_mul,
+  simp [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type, ite_mul,
     Finset.sum_ite_irrel]
 
 end Contraction
@@ -220,33 +220,33 @@ open TNLean.Network.DependentBondNetwork
 
 /-- The legs at a vertex that sit at the targets of their links (`l` and `d` on the square
 lattice). -/
-abbrev InLeg (v : V) := {p : IncidentEndpoint Λ.src Λ.dst v // p.1.2 = true}
+abbrev InLeg (v : V) := {p : IncidentEndpoint Λ.src Λ.dst v // p.val.2 = true}
 
 /-- The legs at a vertex that sit at the sources of their links (`r` and `u` on the square
 lattice). -/
-abbrev OutLeg (v : V) := {p : IncidentEndpoint Λ.src Λ.dst v // ¬p.1.2 = true}
+abbrev OutLeg (v : V) := {p : IncidentEndpoint Λ.src Λ.dst v // ¬p.val.2 = true}
 
 /-- The vertex tensor `A(η, s) = M_{(η_in, s), η_out}` of a matrix from the legs at the sources
 to the legs at the targets and the matter. -/
 def ofSplit {P : Type*} (v : V) (M : Matrix ((InLeg Λ v → X) × P) (OutLeg Λ v → X) ℂ) :
     LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v → P → ℂ :=
-  fun η s ↦ M ((fun p ↦ η p.1), s) (fun p ↦ η p.1)
+  fun η s ↦ M ((fun p ↦ η p.val), s) (fun p ↦ η p.val)
 
 omit [DecidableEq ι] [DecidableEq E] in
 /-- The action on the virtual legs splits into `D(g⁻¹)` on the legs at the targets and
 `D(g)ᵀ` on the legs at the sources. -/
 theorem legAction_eq_split (g : G) (v : V) (η η' : LocalConfig Λ.src Λ.dst (fun _ : E ↦ X) v) :
     legAction D Λ g v η η' =
-      Matrix.piKronecker (fun _ : InLeg Λ v ↦ D g⁻¹) (fun p ↦ η p.1) (fun p ↦ η' p.1) *
-        Matrix.piKronecker (fun _ : OutLeg Λ v ↦ D g) (fun p ↦ η' p.1) (fun p ↦ η p.1) := by
+      Matrix.piKronecker (fun _ : InLeg Λ v ↦ D g⁻¹) (fun p ↦ η p.val) (fun p ↦ η' p.val) *
+        Matrix.piKronecker (fun _ : OutLeg Λ v ↦ D g) (fun p ↦ η' p.val) (fun p ↦ η p.val) := by
   simp only [legAction, gaugeAction, endpointAction, piKronecker_apply]
   rw [← Fintype.prod_subtype_mul_prod_subtype (fun p : IncidentEndpoint Λ.src Λ.dst v ↦
-    p.1.2 = true)]
+    p.val.2 = true)]
   congr 1
   · refine Finset.prod_congr rfl fun p _ ↦ ?_
-    simp [p.2]
+    simp [p.property]
   · refine Finset.prod_congr rfl fun p _ ↦ ?_
-    simp [p.2]
+    simp [p.property]
 
 omit [DecidableEq ι] in
 /-- **A vertex tensor whose matrix is an intertwiner satisfies the virtual Gauss law**
@@ -262,10 +262,10 @@ theorem ofSplit_sym {P : Type*} [Fintype P] [DecidableEq P] (Q : G →* Matrix P
       ∑ η', legAction D Λ g v η η' * ofSplit Λ v M η' s := by
   let PI := fun h : G ↦ Matrix.piKronecker (fun _ : InLeg Λ v ↦ D h)
   let PO := fun h : G ↦ Matrix.piKronecker (fun _ : OutLeg Λ v ↦ D h)
-  let e := Equiv.piEquivPiSubtypeProd (fun p : IncidentEndpoint Λ.src Λ.dst v ↦ p.1.2 = true)
+  let e := Equiv.piEquivPiSubtypeProd (fun p : IncidentEndpoint Λ.src Λ.dst v ↦ p.val.2 = true)
     (fun _ ↦ X)
-  let ηi : InLeg Λ v → X := fun p ↦ η p.1
-  let ηo : OutLeg Λ v → X := fun p ↦ η p.1
+  let ηi : InLeg Λ v → X := fun p ↦ η p.val
+  let ηo : OutLeg Λ v → X := fun p ↦ η p.val
   have hsplit : ∑ η', legAction D Λ g v η η' * ofSplit Λ v M η' s =
       ∑ a, ∑ b, PI g⁻¹ ηi a * PO g b ηo * M (a, s) b := by
     rw [← Fintype.sum_prod_type']
@@ -287,7 +287,7 @@ theorem ofSplit_sym {P : Type*} [Fintype P] [DecidableEq P] (Q : G →* Matrix P
     _ = _ := by
         rw [hsplit]
         refine Finset.sum_congr rfl fun a _ ↦ ?_
-        rw [mul_apply, Finset.mul_sum]
+        rw [Matrix.mul_apply, Finset.mul_sum]
         refine Finset.sum_congr rfl fun b _ ↦ ?_
         ring
 

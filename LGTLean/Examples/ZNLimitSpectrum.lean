@@ -131,10 +131,10 @@ variable {ι : X → Y} {s : Finset X} {t : Finset Y}
 omit [DecidableEq X] in
 /-- The coordinates of a restricted vector. -/
 theorem restrictAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (z : EuclideanSpace ℂ t) (c : s) :
-    restrictAlong ι s t z c = z ⟨ι c, hst c c.2⟩ := by
+    restrictAlong ι s t z c = z ⟨ι c, hst c c.property⟩ := by
   simp only [restrictAlong, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
     ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.property⟩]
   · simp
   · intro y _ hy
     rw [ite_eq_right]
@@ -148,7 +148,7 @@ theorem inner_embedAlong (hst : ∀ c ∈ s, ι c ∈ t) (x : EuclideanSpace ℂ
     map_sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.property⟩]
   · simp
   · intro y _ hy
     rw [ite_eq_right (fun h ↦ hy (Subtype.ext h.symm)), map_zero, mul_zero]
@@ -161,7 +161,7 @@ theorem compress_embedAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (T : Module.En
   simp only [compress_apply, embedAlong_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Finset.sum_eq_single ⟨ι c, hst c c.2⟩]
+  rw [Finset.sum_eq_single ⟨ι c, hst c c.property⟩]
   · simp
   · intro y' _ hy
     rw [ite_eq_right (fun h ↦ hy (Subtype.ext h.symm)), mul_zero]
@@ -186,7 +186,7 @@ theorem restrictAlong_embedAlong (hst : ∀ c ∈ s, ι c ∈ t) (hι : Set.InjO
   · simp
   · intro c' _ hc'
     rw [ite_eq_right]
-    exact fun h ↦ hc' (Subtype.ext (hι c'.2 c.2 h))
+    exact fun h ↦ hc' (Subtype.ext (hι c'.property c.property h))
   · simp
 
 /-- **The embedding along a map injective on `s` is an isometry.** -/
@@ -216,11 +216,11 @@ theorem embedAlong_restrictAlong_apply (hst : ∀ c ∈ s, ι c ∈ t) (hι : Se
     · intro c' _ hc'
       rw [ite_eq_right]
       intro h
-      exact hc' (Subtype.ext (hι c'.2 hc (h.trans hcy.symm)))
+      exact hc' (Subtype.ext (hι c'.property hc (h.trans hcy.symm)))
     · simp
   · refine Finset.sum_eq_zero fun c _ ↦ ?_
     rw [ite_eq_right]
-    exact fun h ↦ hy (Finset.mem_image.mpr ⟨c, c.2, h⟩)
+    exact fun h ↦ hy (Finset.mem_image.mpr ⟨c, c.property, h⟩)
 
 end Embed
 
@@ -307,7 +307,7 @@ theorem exists_of_mem_minMaxBounds {T : Module.End ℂ (X →₀ ℂ)} {S : Set 
     rw [embedAlong_apply]
     refine Finset.sum_eq_zero fun c' _ ↦ ite_eq_right_iff.mpr fun h ↦ absurd ?_ hc
     rw [← h]
-    exact hsS c'.2
+    exact hsS c'.property
   · rintro _ ⟨x, hx, rfl⟩
     rw [inner_embedAlong_compress hst, norm_embedAlong hst hinj, ← compress_eq_compressAlong]
     exact hb x hx
@@ -709,8 +709,8 @@ theorem mem_minMaxBounds_hamiltonianKS {N M K : ℕ} [NeZero N] (hN : 2 * M + K 
       refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
       have h0 : zmodWindowProj N M (x : EuclideanSpace ℂ (Finset.univ : Finset (E → ZMod N))) =
           0 := by
-        rw [← hJΦ x x.2, show Φ x = 0 from hx, map_zero]
-      have h2 := (re_inner_zmodWindowProj_le Λ plaq M hg hec hτ (hb x x.2)).1
+        rw [← hJΦ x x.property, show Φ x = 0 from hx, map_zero]
+      have h2 := (re_inner_zmodWindowProj_le Λ plaq M hg hec hτ (hb x x.property)).1
       rw [h0, norm_zero, mul_zero] at h2
       exact Subtype.ext (norm_le_zero_iff.mp h2)
     rw [← hW, ← LinearMap.range_domRestrict]

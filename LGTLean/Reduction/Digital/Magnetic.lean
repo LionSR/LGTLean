@@ -646,8 +646,8 @@ omit [Fintype G] in
 right. Source: arXiv:1607.08121, lines 437–446. -/
 theorem sum_magneticTerm_even_add_odd (hL : 2 ∣ L) [CommRing 𝕜] (D : G →* Matrix n n 𝕜)
     (lam : 𝕜) :
-    ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette j.1) +
-        ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette (j.1 + (1, 0))) =
+    ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette j.val) +
+        ∑ j : EvenPlaquette hL, magneticTerm D lam (squarePlaquette (j.val + (1, 0))) =
       magneticHamiltonian D lam squarePlaquette := by
   rw [magneticHamiltonian, ← Fintype.sum_subtype_add_sum_subtype
     (fun v ↦ plaquetteParity hL v = 0)]
@@ -673,7 +673,7 @@ Source: arXiv:1607.08121, lines 554–611 and 704–709. -/
 theorem evenOdd_magnetic_evolution (hL : 2 ∣ L) (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
     parallelMagneticStep D lam τ squarePlaquette (Subtype.val : EvenPlaquette hL → _) *
         parallelMagneticStep D lam τ squarePlaquette
-          (fun j : EvenPlaquette hL ↦ j.1 + (1, 0)) *
+          (fun j : EvenPlaquette hL ↦ j.val + (1, 0)) *
         attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) =
       attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
         exp ((-Complex.I * τ) • magneticHamiltonian D lam squarePlaquette) := by
@@ -684,7 +684,7 @@ theorem evenOdd_magnetic_evolution (hL : 2 ∣ L) (D : G →* Matrix n n ℂ) (l
 one, as in the description of the scheme. Source: arXiv:1607.08121, lines 556–611. -/
 theorem oddEven_magnetic_evolution (hL : 2 ∣ L) (D : G →* Matrix n n ℂ) (lam τ : ℂ) :
     parallelMagneticStep D lam τ squarePlaquette
-          (fun j : EvenPlaquette hL ↦ j.1 + (1, 0)) *
+          (fun j : EvenPlaquette hL ↦ j.val + (1, 0)) *
         parallelMagneticStep D lam τ squarePlaquette (Subtype.val : EvenPlaquette hL → _) *
         attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) =
       attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *

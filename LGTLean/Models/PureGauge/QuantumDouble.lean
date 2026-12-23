@@ -168,7 +168,7 @@ theorem flatProjector_eq_classProjector {x : V} (ℓ : Λ.Path x x) :
 theorem flatProjector_mul_self {x : V} (ℓ : Λ.Path x x) :
     flatProjector (𝕜 := 𝕜) (G := G) ℓ * flatProjector ℓ = flatProjector ℓ := by
   refine (pureBasis 𝕜 G V E).ext fun p ↦ ?_
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [flatProjector, holonomyOp_pureBasis, map_smul, smul_smul]
   split_ifs <;> simp
 
@@ -310,7 +310,7 @@ theorem mem_quantumDoubleGroundSpace_iff (ψ : PureState 𝕜 G V E) :
         ∀ (k : V → G) p, (pureBasis 𝕜 G V E).repr ψ (p.1, gaugeAct (Λ := Λ) k p.2) =
           (pureBasis 𝕜 G V E).repr ψ p := by
   simp only [quantumDoubleGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     GaugeSystem.mem_physical_iff, gauge_invariant_iff]
   rw [and_comm]
   refine and_congr_left' ⟨fun h p hp i ↦ h i p hp, fun h i p hp ↦ h p hp i⟩
@@ -345,7 +345,7 @@ gauge orbits of flat configurations**: a ground state is determined by its coeff
 representative of every orbit. -/
 def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[𝕜] (FlatOrbit G Λ plaq → 𝕜)
     where
-  toFun ψ o := (pureBasis 𝕜 G V E).repr ψ (fun _ ↦ (), o.out.1)
+  toFun ψ o := (pureBasis 𝕜 G V E).repr ψ (fun _ ↦ (), o.out.val)
   map_add' _ _ := by
     ext
     simp
@@ -356,13 +356,13 @@ def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[�
     equivFun_symm_groundCoeff_mem 𝕜 plaq f⟩
   left_inv ψ := by
     classical
-    obtain ⟨hflat, hgauge⟩ := (mem_quantumDoubleGroundSpace_iff 𝕜 plaq ψ.1).mp ψ.2
+    obtain ⟨hflat, hgauge⟩ := (mem_quantumDoubleGroundSpace_iff 𝕜 plaq ψ.val).mp ψ.property
     refine Subtype.ext ((pureBasis 𝕜 G V E).ext_elem fun p ↦ ?_)
     simp only [pureBasis_repr_equivFun_symm, groundCoeff]
     split_ifs with h
     · obtain ⟨m, g⟩ := p
       obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-      obtain ⟨k, hk⟩ : (gaugeSetoid Λ).r (Quotient.out (⟦⟨g, h⟩⟧ : FlatOrbit G Λ plaq)).1 g :=
+      obtain ⟨k, hk⟩ : (gaugeSetoid Λ).r (Quotient.out (⟦⟨g, h⟩⟧ : FlatOrbit G Λ plaq)).val g :=
         Quotient.mk_out (s := (gaugeSetoid (G := G) Λ).comap Subtype.val) ⟨g, h⟩
       dsimp only
       refine (hgauge k (fun _ ↦ (), _)).symm.trans ?_
@@ -374,7 +374,7 @@ def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[�
     funext o
     change (pureBasis 𝕜 G V E).repr ((pureBasis 𝕜 G V E).equivFun.symm
       (groundCoeff 𝕜 plaq f)) _ = _
-    simp only [pureBasis_repr_equivFun_symm, groundCoeff, o.out.2, dite_true]
+    simp only [pureBasis_repr_equivFun_symm, groundCoeff, o.out.property, dite_true]
     exact congrArg f (Quotient.out_eq o)
 
 variable (G Λ) in
@@ -399,7 +399,7 @@ theorem quantumDoubleGroundSpace_eq_eigenspace [Fintype P] [IsDomain 𝕜] [Char
   classical
   ext ψ
   simp only [quantumDoubleGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     Module.End.mem_eigenspace_iff]
   refine and_congr_right fun _ ↦ ?_
   rw [← (pureBasis 𝕜 G V E).repr.injective.eq_iff, Finsupp.ext_iff]

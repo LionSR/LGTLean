@@ -226,11 +226,11 @@ variable (d) in
 def vertexKetBraEquiv (j j' : E → ι) (v : V) :
     VertexIdx (Λ.sum Λ.reverse) d (Sum.elim j j') v ≃ VertexIdx Λ d j v × VertexIdx Λ d j' v where
   toFun c := (fun
-      | .inl e => c (.inl ⟨.inl e.1, e.2⟩)
-      | .inr e => c (.inr ⟨.inl e.1, e.2⟩),
+      | .inl e => c (.inl ⟨.inl e.val, e.property⟩)
+      | .inr e => c (.inr ⟨.inl e.val, e.property⟩),
     fun
-      | .inl e => c (.inr ⟨.inr e.1, e.2⟩)
-      | .inr e => c (.inl ⟨.inr e.1, e.2⟩))
+      | .inl e => c (.inr ⟨.inr e.val, e.property⟩)
+      | .inr e => c (.inl ⟨.inr e.val, e.property⟩))
   invFun p
     | .inl ⟨.inl e, h⟩ => p.1 (.inl ⟨e, h⟩)
     | .inr ⟨.inl e, h⟩ => p.1 (.inr ⟨e, h⟩)
@@ -253,10 +253,10 @@ def legKetBraEquiv (v : V) : Leg (Λ.sum Λ.reverse) v ≃ Leg Λ v ⊕ Leg Λ v
     | .inl ⟨.inr e, h⟩ => .inr (.inr ⟨e, h⟩)
     | .inr ⟨.inr e, h⟩ => .inr (.inl ⟨e, h⟩)
   invFun
-    | .inl (.inl e) => .inl ⟨.inl e.1, e.2⟩
-    | .inl (.inr e) => .inr ⟨.inl e.1, e.2⟩
-    | .inr (.inr e) => .inl ⟨.inr e.1, e.2⟩
-    | .inr (.inl e) => .inr ⟨.inr e.1, e.2⟩
+    | .inl (.inl e) => .inl ⟨.inl e.val, e.property⟩
+    | .inl (.inr e) => .inr ⟨.inl e.val, e.property⟩
+    | .inr (.inr e) => .inl ⟨.inr e.val, e.property⟩
+    | .inr (.inl e) => .inr ⟨.inr e.val, e.property⟩
   left_inv x := by rcases x with ⟨e | e, h⟩ | ⟨e | e, h⟩ <;> rfl
   right_inv y := by rcases y with (⟨e, h⟩ | ⟨e, h⟩) | (⟨e, h⟩ | ⟨e, h⟩) <;> rfl
 
@@ -306,7 +306,7 @@ theorem intertwiners_sum_reverse (j j' : E → ι) (v : V) :
         (LinearEquiv.funCongrLeft ℂ ℂ (vertexKetBraEquiv d Λ j j' v).symm : _ →ₗ[ℂ] _) := by
   ext T
   simp only [intertwiners, Submodule.mem_comap, Representation.mem_invariants,
-    mulVecRepresentation_apply, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
+    mulVecRepresentation_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply,
     vertexRep_sum_reverse, vertexKetBraRep_apply]
   refine forall_congr' fun h ↦ ?_
   rw [submatrix_mulVec_equiv]

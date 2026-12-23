@@ -172,7 +172,7 @@ theorem configBasis_repr_dualityMap (x : DualSpace P) (q : (V → Unit) × (E �
   have h : Finsupp.lapply q ∘ₗ (configBasis V E).repr.toLinearMap ∘ₗ dualityMap Λ plaq =
       Finsupp.lapply (fluxMap Λ plaq q.2) ∘ₗ (dualBasis P).repr.toLinearMap :=
     (dualBasis P).ext fun μ ↦ by
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, dualityMap,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, dualityMap,
         Module.Basis.constr_basis, map_sum, Finsupp.lapply_apply, Module.Basis.repr_self]
       have hr : ∀ g, (configBasis V E).repr (tensorBasis ℂ (fun _ ↦ ()) g) q =
           if q.2 = g then 1 else 0 := fun g ↦ by
@@ -300,7 +300,7 @@ theorem hamiltonian_comp_dualityMap [Finite V] (κ β : ℂ) :
   simp only [LinearMap.comp_apply] at h1 h2
   simp only [electricHamiltonian, magneticHamiltonian, dualHamiltonian, electric_eq, map_sub,
     map_one, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.sum_apply, Module.End.one_apply, map_sum, map_smul, h1, h2]
+    LinearMap.sum_apply, one_apply_eq_self, map_sum, map_smul, h1, h2]
 
 omit [DecidableEq V] [DecidableEq E] [DecidableEq P] [Fintype V] [Fintype E] [Fintype P] in
 theorem gaugeAct_eq_mul (k : V → ℤˣ) (g : E → ℤˣ) :

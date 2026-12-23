@@ -92,7 +92,7 @@ theorem sq_zero : sq 0 = 0 := by
 theorem Lp_eq : Lp = adag * b :=
   Finsupp.lhom_ext fun x z ↦ by
     obtain ⟨p, q⟩ := x
-    simp only [Lp, adag, b, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus]
+    simp only [Lp, adag, b, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus]
     have hx : ((p, q) : ℤ × ℤ) + (1, -1) = (p, q) - (0, 1) + (1, 0) := by
       ext <;> simp; ring
     rw [hx]
@@ -139,7 +139,7 @@ def number : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
 /-- **`[L_z, L₊] = L₊`.** -/
 theorem Lz_mul_Lp_sub : Lz * Lp - Lp * Lz = Lp :=
   Finsupp.lhom_ext fun x z ↦ by
-    simp only [Lz, Lp, fluxOperator, LinearMap.sub_apply, Module.End.mul_apply, raiseW_single,
+    simp only [Lz, Lp, fluxOperator, LinearMap.sub_apply, mul_apply_eq_comp, raiseW_single,
       diagEnd_single, ← Finsupp.single_sub, Prod.fst_add, Prod.snd_add]
     congr 1
     push_cast
@@ -149,7 +149,7 @@ theorem Lz_mul_Lp_sub : Lz * Lp - Lp * Lz = Lp :=
 arXiv:1503.02312v2, lines 2071–2073. -/
 theorem number_mul_Lp : number * Lp = Lp * number :=
   Finsupp.lhom_ext fun x z ↦ by
-    simp only [number, Lp, fluxOperator, Module.End.mul_apply, raiseW_single, diagEnd_single,
+    simp only [number, Lp, fluxOperator, mul_apply_eq_comp, raiseW_single, diagEnd_single,
       Prod.fst_add, Prod.snd_add]
     congr 1
     push_cast
@@ -163,7 +163,7 @@ theorem sq_mul_sq {n : ℤ} (hn : 0 ≤ n) : sq n * sq n = n := by
 /-- `L₊ L₋ |n_a, n_b⟩ = n_a (n_b + 1) |n_a, n_b⟩` on the Fock states. -/
 theorem Lp_mul_Lm_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     (Lp * Lm) (Finsupp.single x z) = Finsupp.single x ((x.1 * (x.2 + 1) : ℤ) * z) := by
-  simp only [Lp, Lm, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus, wMinus,
+  simp only [Lp, Lm, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus, wMinus,
     sub_add_cancel, h1, h2, and_self, ite_true]
   by_cases h0 : x.1 = 0
   · simp [h0, sq_zero]
@@ -184,7 +184,7 @@ theorem Lp_mul_Lm_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z :
 /-- `L₋ L₊ |n_a, n_b⟩ = (n_a + 1) n_b |n_a, n_b⟩` on the Fock states. -/
 theorem Lm_mul_Lp_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     (Lm * Lp) (Finsupp.single x z) = Finsupp.single x (((x.1 + 1) * x.2 : ℤ) * z) := by
-  simp only [Lp, Lm, Module.End.mul_apply, raiseW_single, lowerW_single, wPlus, wMinus,
+  simp only [Lp, Lm, mul_apply_eq_comp, raiseW_single, lowerW_single, wPlus, wMinus,
     add_sub_cancel_right, h1, h2, and_self, ite_true]
   by_cases h0 : x.2 = 0
   · simp [h0, sq_zero]
@@ -237,8 +237,8 @@ lines 2127–2133. -/
 theorem casimir_single {x : ℤ × ℤ} (h1 : 0 ≤ x.1) (h2 : 0 ≤ x.2) (z : ℂ) :
     casimir (Finsupp.single x z) =
       Finsupp.single x (((x.1 + x.2 : ℤ) / 2 : ℂ) * ((x.1 + x.2 : ℤ) / 2 + 1) * z) := by
-  simp only [casimir, LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply]
-  rw [← Module.End.mul_apply Lp, ← Module.End.mul_apply Lm, Lp_mul_Lm_single h1 h2,
+  simp only [casimir, LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp]
+  rw [← mul_apply_eq_comp Lp, ← mul_apply_eq_comp Lm, Lp_mul_Lm_single h1 h2,
     Lm_mul_Lp_single h1 h2]
   simp only [Lz, fluxOperator, diagEnd_single, ← Finsupp.single_add, Finsupp.smul_single,
     smul_eq_mul]
