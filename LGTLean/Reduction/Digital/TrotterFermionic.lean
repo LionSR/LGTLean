@@ -66,9 +66,9 @@ namespace KogutSusskind
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
   {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
   [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
-  {m : Type*} [Fintype m] [DecidableEq m] {S : GaugeSystem Λ D AL AM (Matrix m m ℂ)}
+  {𝒜 : Type*} [CStarAlgebra 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
   {P H : Type*} [LinearOrder V] [Fintype V] {L : Type*} [DecidableEq L]
-  {A : StarSubalgebra ℂ (Matrix m m ℂ)} [Fintype H]
+  {A : StarSubalgebra ℂ 𝒜} [Fintype H]
 
 /-- **The bonds of a Kogut–Susskind Hamiltonian are unitary bonds.** The fermions satisfy the
 canonical anticommutation relations with `ψ_{x a}† = ψ†_{x a}`; the algebra `A` is an algebra of
@@ -173,14 +173,15 @@ theorem commute_splitTerm [DecidableEq E] {a b : P ⊕ E ⊕ V ⊕ L}
     simp only [splitTerm, hb.bondTerm_eq]
     exact (lie_unitaryBond_eq_zero hb.isJWString hb.isCAR hb.isCoefficientAlgebra h).1
 
-/-- The parts of the splitting are Hermitian, the gauge–matter parts because unitary bonds are. -/
-theorem isHermitian_fermionicParts [Fintype P] [Fintype E] [Fintype L] {q : ℕ} (cls : L → Fin q)
-    (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
-    (hHE : (S.electric K.electric).IsHermitian)
-    (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) (k : Fin (q + 3)) :
-    (K.fermionicParts τ grp cls k).IsHermitian :=
-  forall_splitParts (Q := Matrix.IsHermitian) hHB hHE hHM (fun i ↦ by
-    rw [Matrix.isHermitian_iff_isSelfAdjoint, gaugeMatter]
+/-- The parts of the splitting are self-adjoint, the gauge–matter parts because unitary bonds
+are. -/
+theorem isSelfAdjoint_fermionicParts [Fintype P] [Fintype E] [Fintype L] {q : ℕ} (cls : L → Fin q)
+    (hHB : IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))
+    (hHE : IsSelfAdjoint (S.electric K.electric))
+    (hHM : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v))) (k : Fin (q + 3)) :
+    IsSelfAdjoint (K.fermionicParts τ grp cls k) :=
+  forall_splitParts (Q := IsSelfAdjoint) hHB hHE hHM (fun i ↦ by
+    rw [gaugeMatter]
     exact isSelfAdjoint_sum _ fun l _ ↦ by
       rw [hb.bondTerm_eq]
       exact isSelfAdjoint_unitaryBondTerm hb.star_jwAnnihilation hb.isCoefficientAlgebra _) k
@@ -327,8 +328,9 @@ theorem norm_lie_lie_splitTerm_le {q : ℕ} (cls : L → Fin q) [DecidableEq E]
 end HasUnitaryBonds
 
 variable [Fintype P] [Fintype E] [Fintype L] [DecidableEq E]
-  (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
-  (hHE : (S.electric K.electric).IsHermitian) (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian)
+  (hHB : IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))
+  (hHE : IsSelfAdjoint (S.electric K.electric))
+  (hHM : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v)))
   {β ε M lam : ℝ} (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
   (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β)
   (hμ : ∀ v, ‖μ v‖ ≤ M) (hlam : ∀ l, ‖(bond l).coupling‖ ≤ lam)
@@ -350,7 +352,7 @@ theorem norm_exp_sub_trotter_fermionic_le_unitaryBond {q : ℕ} (cls : L → Fin
           lam ^ 2 * Fintype.card n * ∑ l, ((Finset.univ.filter fun l' ↦ cls l < cls l' ∧
             ¬Disjoint (bond l).verts (bond l').verts).card : ℝ)) := by
   refine (K.norm_exp_sub_trotter_fermionic_le τ grp cls _ (fun _ _ ↦ hb.commute_splitTerm)
-    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isHermitian_fermionicParts cls hHB hHE hHM k))
+    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isSelfAdjoint_fermionicParts cls hHB hHE hHM k))
     (hb.norm_lie_splitTerm_le hE hB hμ hlam cls) t hN).trans_eq ?_
   have h2 : ∀ l, (bond l).verts.card = 2 := fun l ↦ Finset.card_pair (bond l).src_ne_dst
   rw [sum_commutatorWeight]
@@ -378,7 +380,7 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_unitaryBond {q : ℕ} (cls : 
           (fun l ↦ (bond l).verts))
         (nestedWeight (fun l ↦ (bond l).verts) β ε M lam (Fintype.card n)) :=
   K.norm_exp_sub_symmetricTrotter_fermionic_le τ grp cls _ (fun _ _ ↦ hb.commute_splitTerm)
-    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isHermitian_fermionicParts cls hHB hHE hHM k))
+    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isSelfAdjoint_fermionicParts cls hHB hHE hHM k))
     (hb.norm_lie_lie_splitTerm_le hE hB hμ hlam cls htri) t hN
 
 end Bonds
@@ -387,7 +389,8 @@ end Bonds
 
 section TermNorm
 
-variable (K : S.KogutSusskind P H)
+variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
+  (K : S.KogutSusskind P H)
 
 omit [LinearOrder V] [Fintype V] [Fintype H] in
 /-- **The largest norm `ε` of an electric term**, `λ_E max_j |f(j)|` in arXiv:1804.02082,
@@ -474,8 +477,9 @@ section Lattice
 variable [Fintype P] [Fintype E] [DecidableEq E] {K : S.KogutSusskind P H} {τ : ∀ v, AM v}
   {grp : H → E} {bond : E → UnitaryBond V n A} {μ : V → ℂ}
   (hb : K.HasUnitaryBonds τ grp bond μ)
-  (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
-  (hHE : (S.electric K.electric).IsHermitian) (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian)
+  (hHB : IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))
+  (hHE : IsSelfAdjoint (S.electric K.electric))
+  (hHM : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v)))
   {β ε M lam : ℝ} (hβ : 0 ≤ β) (hε : 0 ≤ ε) (hM : 0 ≤ M) (hlam0 : 0 ≤ lam)
   (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
   (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β)
