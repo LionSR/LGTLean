@@ -65,7 +65,7 @@ statements of `LGTLean/Reduction/FermionElimination/Z2Sectors.lean`.
 Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`. The source states that `H'` and `H`
 are equivalent in the sector `n_h = n_v = 0` only; here the Hamiltonian of every sector is
 identified. On the closed torus the isometry holds on the states of even total parity
-(**Scope restriction (closed links, parity)** of the note; the torus has no outside vertex).
+(the scope restriction of the note; the torus has no outside vertex).
 -/
 
 open scoped TensorProduct
