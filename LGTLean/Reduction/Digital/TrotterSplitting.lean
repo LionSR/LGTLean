@@ -10,10 +10,11 @@ import LGTLean.Net.TrotterLocal
 
 The digital simulation of a lattice gauge theory with fermionic matter splits the Hamiltonian as
 `H_LGT = H_B + H_E + H_M + Σ_i H_{GM,i}`, the gauge–matter part divided into classes of hops that
-are applied together. This file contains the product-formula arithmetic, for any Hermitian
-matrices `H_B, H_E, H_M` and `H_{GM,1}, …, H_{GM,q}` with `H_M` commuting with `H_B` and `H_E`
-and `H_B` with every `H_{GM,i}`: the totals `firstordertrott` and `secondordertrott` obtained by
-substituting the commutator bounds of the appendix, with `q = 2d`.
+are applied together. This file contains the product-formula arithmetic, for any elements
+`H_B, H_E, H_M` and `H_{GM,1}, …, H_{GM,q}` of a complete normed algebra whose exponentials
+`e^{-iuH}` are contractions (self-adjoint elements of a C*-algebra, for instance), with `H_M`
+commuting with `H_B` and `H_E` and `H_B` with every `H_{GM,i}`: the totals `firstordertrott` and
+`secondordertrott` obtained by substituting the commutator bounds of the appendix, with `q = 2d`.
 
 **Local fix (firstordertrott and secondordertrott):** the formalized totals differ from the
 printed ones of arXiv:1804.02082 in the constant `(2d - 1)/2` in place of `(2d - 1)/4`
@@ -40,8 +41,7 @@ Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: the split
   the two omitted nested commutators.
 -/
 
-open Matrix NormedSpace
-open scoped Matrix.Norms.L2Operator
+open NormedSpace
 
 namespace ProductFormula
 
@@ -122,8 +122,8 @@ theorem sum_splitParts {A : Type*} [AddCommMonoid A] (HB HE HM : A) (HG : Fin q 
     ∑ k, splitParts HB HE HM HG k = HB + HE + HM + ∑ i, HG i := by
   simp only [splitParts, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, add_assoc]
 
-variable {n : Type*} [Fintype n] [DecidableEq n] (HB HE HM : Matrix n n ℂ)
-  (HG : Fin q → Matrix n n ℂ)
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] (HB HE HM : 𝔸)
+  (HG : Fin q → 𝔸)
 
 /-- **The first-order formula of the splitting**, its factors written out. arXiv:1804.02082,
 lines 532–534 and 560. -/
@@ -152,11 +152,13 @@ theorem symmetricTrotter_splitParts (t : ℝ) (N : ℕ) :
 
 variable {HB HE HM HG}
 
-omit [Fintype n] [DecidableEq n] in
-/-- The parts are Hermitian when each of them is. -/
-theorem isHermitian_splitParts (hB : HB.IsHermitian) (hE : HE.IsHermitian) (hM : HM.IsHermitian)
-    (hG : ∀ i, (HG i).IsHermitian) (k : Fin (q + 3)) : (splitParts HB HE HM HG k).IsHermitian :=
+omit [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] in
+/-- The parts have a property when each of them has. -/
+theorem forall_splitParts {Q : 𝔸 → Prop} (hB : Q HB) (hE : Q HE) (hM : Q HM) (hG : ∀ i, Q (HG i))
+    (k : Fin (q + 3)) : Q (splitParts HB HE HM HG k) :=
   Fin.cases hB (Fin.cases hE (Fin.cases hM hG)) k
+
+variable [CompleteSpace 𝔸]
 
 /-! ### The totals of the source -/
 
@@ -173,10 +175,10 @@ line 1120 give `(2d - 1)/2`. The bounds on `[H_E, H_{GM}]` and `[H_M, H_{GM}]` a
 the sums over the groups, which the first-order formula needs; the bound of line 1136 holds for
 each group with `𝒩_links/(2d)` in place of `𝒩_links`. Documented in
 `docs/paper-gaps/bzfc18_trotter_constants.tex`. -/
-theorem norm_exp_sub_trotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d) (HB HE HM : Matrix n n ℂ)
-    (HG : Fin (2 * d) → Matrix n n ℂ)
-    (hB : HB.IsHermitian) (hE : HE.IsHermitian) (hM : HM.IsHermitian)
-    (hG : ∀ i, (HG i).IsHermitian) (hBM : Commute HB HM) (hEM : Commute HE HM)
+theorem norm_exp_sub_trotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d) (HB HE HM : 𝔸)
+    (HG : Fin (2 * d) → 𝔸)
+    (hH : ∀ k (u : ℝ), ‖exp ((-Complex.I * u) • splitParts HB HE HM HG k)‖ ≤ 1)
+    (hBM : Commute HB HM) (hEM : Commute HE HM)
     (hBG : ∀ i, Commute HB (HG i)) {lB lE lGM m F dU Nl : ℝ}
     (h₁ : ‖⁅HB, HE⁆‖ ≤ lB * lE * Nl * (8 * (d - 1)) * F * dU)
     (h₂ : ∑ i, ‖⁅HE, HG i⁆‖ ≤ Nl * lGM * lE * F * 2 * dU)
@@ -185,7 +187,7 @@ theorem norm_exp_sub_trotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d) (HB HE HM
     ‖exp ((-Complex.I * t) • (HB + HE + HM + ∑ i, HG i)) - trotter (splitParts HB HE HM HG) t N‖ ≤
       t ^ 2 * dU * Nl / N * (lB * lE * (4 * (d - 1)) * F + lGM * lE * F + m * lGM +
         lGM ^ 2 * ((2 * d - 1) / 2)) := by
-  have h := norm_exp_sub_trotter_le _ (isHermitian_splitParts hB hE hM hG) t hN
+  have h := norm_exp_sub_trotter_le _ hH t hN
   rw [sum_splitParts] at h
   simp only [splitParts, Fin.cons_zero, Fin.cons_succ, Fin.sum_univ_succ, sum_filter_zero_lt,
     sum_filter_succ_lt, ← Ring.lie_def, hBM.lie_eq, hEM.lie_eq, fun i ↦ (hBG i).lie_eq,
@@ -210,9 +212,9 @@ order `H_B, H_E, H_M, H_{GM,i}` and are missing from the source; the arithmetic 
 `secondordertrott` is otherwise exact. Documented in
 `docs/paper-gaps/bzfc18_trotter_constants.tex`. -/
 theorem norm_exp_sub_symmetricTrotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d)
-    (HB HE HM : Matrix n n ℂ) (HG : Fin (2 * d) → Matrix n n ℂ)
-    (hB : HB.IsHermitian) (hE : HE.IsHermitian) (hM : HM.IsHermitian)
-    (hG : ∀ i, (HG i).IsHermitian) (hBM : Commute HB HM) (hEM : Commute HE HM)
+    (HB HE HM : 𝔸) (HG : Fin (2 * d) → 𝔸)
+    (hH : ∀ k (u : ℝ), ‖exp ((-Complex.I * u) • splitParts HB HE HM HG k)‖ ≤ 1)
+    (hBM : Commute HB HM) (hEM : Commute HE HM)
     (hBG : ∀ i, Commute HB (HG i)) {lB lE lGM m F dU Nl a b : ℝ}
     (h₁ : ‖⁅⁅HB, HE⁆, HE⁆‖ ≤ lE ^ 2 * lB * F ^ 2 * Nl * (64 * (d - 1)) * dU)
     (h₂ : ‖⁅⁅HB, HE⁆, HB⁆‖ ≤ lE * lB ^ 2 * F * Nl * (64 * (d - 1) ^ 2) * dU ^ 2)
@@ -232,7 +234,7 @@ theorem norm_exp_sub_symmetricTrotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d)
             lGM * lE * F * (2 * lGM * dU * (2 * (2 * d - 1) + 1) + lE * F) +
             lGM * m * (4 * d * lGM + m) + lGM ^ 3 * (2 * d - 1) * ((4 * d - 1) / 3 + 1 / 2)) +
         |t| ^ 3 / (12 * N ^ 2) * (a + b) := by
-  have h := norm_exp_sub_symmetricTrotter_le _ (isHermitian_splitParts hB hE hM hG) t hN
+  have h := norm_exp_sub_symmetricTrotter_le _ hH t hN
   rw [sum_splitParts] at h
   simp only [splitParts, Fin.cons_zero, Fin.cons_succ, Fin.sum_univ_succ, sum_filter_zero_lt,
     sum_filter_succ_lt, ← Ring.lie_def] at h
@@ -241,7 +243,7 @@ theorem norm_exp_sub_symmetricTrotter_lgt_le_of_appendix {d : ℕ} (hd : 0 < d)
   have hMC : Commute HM ⁅HB, HE⁆ := by
     rw [Ring.lie_def]
     exact (hBM.symm.mul_right hEM.symm).sub_right (hEM.symm.mul_right hBM.symm)
-  have hadd : ∀ x y z : Matrix n n ℂ, ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆ := fun x y z ↦ by
+  have hadd : ∀ x y z : 𝔸, ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆ := fun x y z ↦ by
     simp only [Ring.lie_def]; noncomm_ring
   simp only [hadd, hBM.lie_eq, hBG'.lie_eq, hMC.symm.lie_eq, hEM.lie_eq, add_zero, zero_add] at h
   have k₁ := (norm_add_le (⁅⁅HB, HE⁆, HE⁆) (⁅⁅HB, HE⁆, G⁆)).trans (add_le_add h₁ h₃)

@@ -3,23 +3,33 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import QICLean.Analysis.Exponential.HermitianProductFormula
+import LGTLean.Net.ProductFormula.Order
+import QICLean.Analysis.Exponential.HermitianUnitaryPath
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Trotter error bounds
 
-For Hermitian matrices `H_1, …, H_p` with sum `H`, the first-order product formula
+For elements `H_1, …, H_p` of a complete normed `ℂ`-algebra with sum `H`, the first-order
+product formula
 `𝒰_N(t) = (∏_j e^{-i H_j t/N})^N` and the second-order formula
 `𝒰_{2,N}(t) = (e^{-i H_1 t/2N} ⋯ e^{-i H_{p-1} t/2N} e^{-i H_p t/N} e^{-i H_{p-1} t/2N} ⋯
-e^{-i H_1 t/2N})^N` approximate `𝒰(t) = e^{-itH}` in operator norm:
+e^{-i H_1 t/2N})^N` approximate `𝒰(t) = e^{-itH}`. If every `e^{-iuH_j}`, `u` real, is a
+contraction, for instance for self-adjoint elements of a C*-algebra, then
 
 * `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{j<k} ‖[H_j, H_k]‖` (`Firstorder`);
 * `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) ∑_k (‖[[H_k, R_k], R_k]‖ + ½ ‖[[H_k, R_k], H_k]‖)`,
   `R_k = H_{k+1} + ⋯ + H_p` (`Secondorder`).
 
-The first bound is QICLean's `ProductFormula.norm_lieEvolution_sub_le`, restated here with the
-product and the sum over pairs written as in the source. QICLean bounds the second-order formula
-only by first-order commutators times the total norm; the nested-commutator bound is proved here.
+These are the sharp constants. The bounds of any order in
+`LGTLean.Net.ProductFormula.CommutatorScaling` sum over all words of indices and give twice the
+first bound at order one, and the constant `1/3` in place of `1/12` and `1/24` at order two.
+
+The first bound is QICLean's `ProductFormula.norm_lie_sub_exp_le` with the constant `1` for all
+exponentials, restated here with the product and the sum over pairs written as in the source. The
+hypothesis on the exponentials of the partial sums that it needs follows from that on the summands
+(`ProductFormula.norm_exp_smul_sum_le`). QICLean bounds the second-order formula only by
+first-order commutators times the total norm; the nested-commutator bound is proved here.
 
 One symmetric step for two elements is bounded by differentiating
 `Φ(s) = e^{(1-s)(2h+y)} e^{sh} e^{sy} e^{sh}`: its derivative is
@@ -29,10 +39,10 @@ One symmetric step for two elements is bounded by differentiating
 `‖γ(s)‖ ≤ s²/2 (‖[h, C]‖ + ‖[y, C]‖)` when all exponentials are contractions, and
 `‖e^h e^y e^h - e^{2h + y}‖ ≤ (‖[h, C]‖ + ‖[y, C]‖)/6`. With `h = -iτH_k/2` and
 `y = -iτR_k` this is `τ³/12 (‖[[H_k, R_k], R_k]‖ + ½ ‖[[H_k, R_k], H_k]‖)`; the symmetric
-formula peels off one `H_k` at a time, and `N` steps of unitaries add up.
+formula peels off one `H_k` at a time, and the errors of `N` steps add up.
 
 These statements mention no gauge theory and move to QICLean, next to
-`QICLean/Analysis/Exponential/HermitianProductFormula.lean`, once their interface is settled.
+`QICLean/Analysis/Exponential/ProductFormula.lean`, once their interface is settled.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, section "Error bounds
 for Trotterized time evolutions in lattice gauge theory": the first-order formula and its
@@ -54,14 +64,13 @@ the statement here carries `|t|³` and holds for every real `t`.
 * `ProductFormula.norm_exp_mul_exp_mul_exp_sub_exp_le_nested` — one symmetric step for two
   elements, in nested commutators.
 * `ProductFormula.norm_symmStep_sub_exp_le_nested` — one symmetric step for a family.
-* `ProductFormula.norm_strangEvolution_sub_le_nested` — the second-order formula for Hermitian
-  matrices, in nested commutators.
+* `ProductFormula.norm_strang_sub_exp_le_nested` — the second-order formula for contractive
+  exponentials, in nested commutators.
 * `ProductFormula.norm_exp_sub_trotter_le` — `Firstorder`, as stated in the source.
 * `ProductFormula.norm_exp_sub_symmetricTrotter_le` — `Secondorder`, as stated in the source.
 -/
 
-open NormedSpace Set Matrix SpectralFilter
-open scoped Matrix.Norms.L2Operator
+open NormedSpace Set
 
 namespace ProductFormula
 
@@ -70,16 +79,6 @@ namespace ProductFormula
 section Nested
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸]
-
-/-- `e^{ux} e^{-ux} = 1`. -/
-theorem exp_smul_mul_exp_neg_smul (x : 𝔸) (u : ℝ) : exp (u • x) * exp ((-u) • x) = 1 := by
-  let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℂ 𝔸
-  rw [← exp_add_of_commute (((Commute.refl x).smul_left u).smul_right (-u)), ← add_smul,
-    add_neg_cancel, zero_smul, exp_zero]
-
-/-- `e^{-ux} e^{ux} = 1`. -/
-theorem exp_neg_smul_mul_exp_smul (x : 𝔸) (u : ℝ) : exp ((-u) • x) * exp (u • x) = 1 := by
-  simpa only [neg_neg] using exp_smul_mul_exp_neg_smul x (-u)
 
 private theorem hasDerivAt_exp_neg_smul' (x : 𝔸) (u : ℝ) :
     HasDerivAt (fun u : ℝ ↦ exp ((-u) • x)) (-(x * exp ((-u) • x))) u := by
@@ -371,61 +370,66 @@ theorem norm_symmStep_sub_exp_le_nested
 
 end Family
 
-/-! ### Hermitian matrices -/
+/-! ### Contractive exponentials -/
 
-section Hermitian
+section Contractive
 
-variable {n κ : Type*} [Fintype n] [DecidableEq n] {H : κ → Matrix n n ℂ}
+variable {𝔸 κ : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] {A : κ → 𝔸}
+  (hA : ∀ (k : κ) (u : ℝ), ‖exp (u • A k)‖ ≤ 1)
+include hA
 
-/-- `e^{-isG}` is the unitary path of `G` at `-s`. -/
-theorem exp_neg_I_mul_smul (G : Matrix n n ℂ) (s : ℝ) :
-    exp ((-Complex.I * s) • G) = hermitianUnitaryPath G (-s) := by
-  rw [hermitianUnitaryPath, ← Complex.coe_smul, smul_smul]
-  congr 2
-  push_cast
+/-- If every `e^{uA_k}` is a contraction, so is every `e^{u ∑_{k ∈ l} A_k}`. -/
+private theorem norm_exp_ofReal_smul_gen_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (l : List κ) (u : ℝ) :
+    ‖exp ((u : ℂ) • gen A l)‖ ≤ 1 := by
+  rw [Complex.coe_smul]
+  exact norm_exp_smul_gen_le_one hA h1 l u
+
+/-- **First-order error, for contractive exponentials.** If `e^{uA_k}` is a contraction for every
+`k` and every real `u`, then `‖lie A order t m - e^{t ∑ A_k}‖ ≤ t²/(2m) ∑_{i<j} ‖[A_i, A_j]‖`. -/
+theorem norm_lie_sub_exp_le_of_contractive (order : List κ) (t : ℝ) {m : ℕ} (hm : 0 < m) :
+    ‖lie A order t m - exp ((t : ℂ) • gen A order)‖ ≤ t ^ 2 / (2 * m) * commSum A order := by
+  rcases order with - | ⟨a, l⟩
+  · simp [lie]
+  have h1 : ‖(1 : 𝔸)‖ ≤ 1 := by simpa using hA a 0
+  have hM : ExpBound A (a :: l) ((t : ℂ) / m) 1 := fun l' _ s _ ↦ by
+    have e : s • (((t : ℂ) / m) • gen A l') = ((s * (t / m) : ℝ) : ℂ) • gen A l' := by
+      rw [← Complex.coe_smul s, smul_smul]
+      push_cast
+      rfl
+    rw [e]
+    exact norm_exp_ofReal_smul_gen_le hA h1 l' _
+  refine (norm_lie_sub_exp_le A hm hM le_rfl).trans_eq ?_
+  rw [one_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
   ring
 
-private theorem norm_exp_ofReal_smul_gen_le (hH : ∀ k, (H k).IsHermitian) (l : List κ) (u : ℝ) :
-    ‖exp ((u : ℂ) • gen (fun k ↦ Complex.I • H k) l)‖ ≤ 1 := by
-  rw [gen_smul, Complex.coe_smul]
-  exact CStarRing.norm_le_one_of_mem_unitary
-    (hermitianUnitaryPath_mem_unitary (isHermitian_gen hH l) u)
-
-/-- **Second-order error, in nested commutators.** For Hermitian `H_k`,
-`‖strangEvolution H order t m - e^{-itH}‖ ≤ |t|³/(12m²) ∑_k (‖[[H_k, R_k], R_k]‖ +
-½ ‖[[H_k, R_k], H_k]‖)`, `H = ∑_{k ∈ order} H_k` and `R_k` the sum after the position `k`. -/
-theorem norm_strangEvolution_sub_le_nested (hH : ∀ k, (H k).IsHermitian) (order : List κ)
-    (t : ℝ) {m : ℕ} (hm : 0 < m) :
-    ‖strangEvolution H order t m - hermitianUnitaryPath (gen H order) (-t)‖ ≤
-      |t| ^ 3 / (12 * m ^ 2) * nestedSum H order := by
-  set A : κ → Matrix n n ℂ := fun k ↦ Complex.I • H k with hA
-  have hr : ((-t : ℝ) : ℂ) / m = ((-t / m : ℝ) : ℂ) := by push_cast; ring
-  have hstep : ‖symmStep A order ((-t / m : ℝ) : ℂ)‖ ≤ 1 := by
-    have h2 : ((-t / m : ℝ) : ℂ) / 2 = ((-t / m / 2 : ℝ) : ℂ) := by push_cast; ring
-    rw [symmStep, h2]
-    exact CStarRing.norm_le_one_of_mem_unitary
-      (mul_mem (step_smul_I_mem_unitary hH _ _) (step_smul_I_mem_unitary hH _ _))
-  have hexp : hermitianUnitaryPath (gen H order) (-t) =
-      exp (((-t / m : ℝ) : ℂ) • gen A order) ^ m := by
-    rw [← hr, exp_smul_div_pow hm.ne', hA, gen_smul, Complex.coe_smul]
-    rfl
-  have h := ProductFormula.norm_pow_sub_pow_le hstep
-    (norm_exp_ofReal_smul_gen_le hH order (-t / m)) m
-  rw [strangEvolution, strang, hr, hexp]
-  refine h.trans ?_
-  have h1 := norm_symmStep_sub_exp_le_nested (norm_exp_ofReal_smul_gen_le hH) (-t / m) order
-  simp only [nestedSum_smul, Complex.norm_I, one_pow, one_mul] at h1
+/-- **Second-order error, in nested commutators, for contractive exponentials.** If `e^{uA_k}` is
+a contraction for every `k` and every real `u`, then
+`‖strang A order t m - e^{t ∑ A_k}‖ ≤ |t|³/(12m²) ∑_k (‖[[A_k, R_k], R_k]‖ +
+½ ‖[[A_k, R_k], A_k]‖)`, `R_k` the sum after the position `k`. -/
+theorem norm_strang_sub_exp_le_nested (order : List κ) (t : ℝ) {m : ℕ} (hm : 0 < m) :
+    ‖strang A order t m - exp ((t : ℂ) • gen A order)‖ ≤
+      |t| ^ 3 / (12 * m ^ 2) * nestedSum A order := by
+  rcases order with - | ⟨a, l⟩
+  · simp [strang, symmStep]
+  have h1 : ‖(1 : 𝔸)‖ ≤ 1 := by simpa using hA a 0
+  have hr : (t : ℂ) / m = ((t / m : ℝ) : ℂ) := by push_cast; ring
+  have hstep : ‖symmStep A (a :: l) ((t / m : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [← productFormula_strangList]
+    refine (norm_expProd_le h1 (fun _ ↦ 0) (fun X hX u ↦ ?_) _).trans_eq (by simp)
+    obtain ⟨x, -, rfl⟩ := List.mem_map.mp hX
+    rw [smul_smul, mul_zero, Real.exp_zero]
+    exact hA _ _
   have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr hm
-  calc (m : ℝ) * 1 ^ (m - 1) * ‖symmStep A order ((-t / m : ℝ) : ℂ) -
-        exp (((-t / m : ℝ) : ℂ) • gen A order)‖
-      ≤ m * (|-t / m| ^ 3 / 12 * nestedSum H order) := by
-        rw [one_pow, mul_one]
-        exact mul_le_mul_of_nonneg_left h1 hm'.le
-    _ = |t| ^ 3 / (12 * m ^ 2) * nestedSum H order := by
-        rw [abs_div, abs_neg, Nat.abs_cast]
-        field_simp
+  have h := ProductFormula.norm_pow_sub_pow_le hstep
+    (norm_exp_ofReal_smul_gen_le hA h1 (a :: l) (t / m)) m
+  rw [← hr, exp_smul_div_pow hm.ne', hr, one_pow, mul_one] at h
+  rw [strang, hr]
+  refine h.trans ((mul_le_mul_of_nonneg_left (norm_symmStep_sub_exp_le_nested
+    (norm_exp_ofReal_smul_gen_le hA h1) (t / m) (a :: l)) hm'.le).trans_eq ?_)
+  rw [abs_div, Nat.abs_cast]
+  field_simp
 
-end Hermitian
+end Contractive
 
 /-! ### Commutators of sums -/
 
@@ -460,24 +464,62 @@ noncomputable def symmetricTrotter (t : ℝ) (N : ℕ) : 𝔸 :=
   ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
     (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N
 
+private theorem smul_neg_I_smul (s : ℝ) (x : 𝔸) :
+    s • ((-Complex.I) • x) = (-Complex.I * s) • x := by
+  rw [← Complex.coe_smul, smul_smul, mul_comm]
+
+/-- `𝒰_N(t)` is the `N`-th power of `𝒮₁(t/N)` for the generators `-i H_j`. -/
+theorem trotter_eq_productFormula {p : ℕ} (H : Fin p → 𝔸) (t : ℝ) (N : ℕ) :
+    trotter H t N =
+      productFormula (fun j ↦ (-Complex.I) • H j) (lieList (List.finRange p).reverse) (t / N) ^
+        N := by
+  rw [trotter, productFormula_eq_prod, lieList, List.map_map, List.map_reverse,
+    List.reverse_reverse, List.ofFn_eq_map]
+  simp only [Function.comp_def, mul_one, smul_neg_I_smul]
+
+/-- `𝒰_{2,N}(t)` is the `N`-th power of `𝒮₂(t/N)` for the generators `-i H_j`. -/
+theorem symmetricTrotter_eq_productFormula {p : ℕ} (H : Fin p → 𝔸) (t : ℝ) (N : ℕ) :
+    symmetricTrotter H t N =
+      productFormula (fun j ↦ (-Complex.I) • H j) (strangList (List.finRange p)) (t / N) ^ N := by
+  have h2 : t / (2 * N) = t / N * (1 / 2) := by ring
+  rw [symmetricTrotter, productFormula_eq_prod, strangList, List.ofFn_eq_map, h2]
+  simp only [List.map_append, List.map_map, List.map_reverse, List.reverse_append,
+    List.reverse_reverse, List.prod_append, Function.comp_def, smul_neg_I_smul]
+
 end Formula
 
 /-! ### The bounds of arXiv:1804.02082 -/
 
 section Source
 
-variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} (H : Fin p → Matrix n n ℂ)
+variable {𝔸 : Type*}
 
-/-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 532–541). For
-Hermitian `H_1, …, H_p` with sum `H` and `𝒰(t) = e^{-itH}`,
-`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{j<k} ‖[H_j, H_k]‖`. -/
-theorem norm_exp_sub_trotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+/-- For a self-adjoint element `H` of a C*-algebra and real `u`, `e^{-iuH}` is a contraction (it is
+unitary). -/
+theorem norm_exp_neg_I_smul_le_one [CStarAlgebra 𝔸] {H : 𝔸} (hH : IsSelfAdjoint H) (u : ℝ) :
+    ‖exp ((-Complex.I * u) • H)‖ ≤ 1 := by
+  let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℂ 𝔸
+  refine CStarRing.norm_le_one_of_mem_unitary (exp_mem_unitary_of_mem_skewAdjoint ?_)
+  rw [skewAdjoint.mem_iff, star_smul, hH.star_eq, ← neg_smul]
+  simp
+
+variable [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] {p : ℕ} (H : Fin p → 𝔸)
+  (hH : ∀ (j : Fin p) (u : ℝ), ‖exp ((-Complex.I * u) • H j)‖ ≤ 1)
+include hH
+
+/-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 532–541). For elements
+`H_1, …, H_p` of a complete normed algebra whose exponentials `e^{-iuH_j}` are contractions, such
+as the self-adjoint elements of a C*-algebra (`ProductFormula.norm_exp_neg_I_smul_le_one`), with
+sum `H` and `𝒰(t) = e^{-itH}`, `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{j<k} ‖[H_j, H_k]‖`. -/
+theorem norm_exp_sub_trotter_le (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • ∑ j, H j) - trotter H t N‖ ≤
       t ^ 2 / (2 * N) * ∑ j, ∑ k with j < k, ‖H j * H k - H k * H j‖ := by
-  have h := norm_lieEvolution_sub_le hH (List.ofFn Fin.rev) t hN
-  have hprod : lieEvolution H (List.ofFn Fin.rev) t N = trotter H t N := by
-    rw [trotter, lieEvolution_eq, List.map_ofFn, reverse_ofFn]
-    simp only [Function.comp_def, Fin.rev_rev, exp_neg_I_mul_smul, neg_div]
+  have h := norm_lie_sub_exp_le_of_contractive (A := fun j ↦ (-Complex.I) • H j)
+    (fun k u ↦ by rw [smul_neg_I_smul]; exact hH k u) (List.ofFn Fin.rev) t hN
+  have hprod : lie (fun j ↦ (-Complex.I) • H j) (List.ofFn Fin.rev) t N = trotter H t N := by
+    rw [trotter, lie, step, List.map_ofFn, reverse_ofFn, ← Complex.ofReal_natCast,
+      ← Complex.ofReal_div]
+    simp only [Function.comp_def, Fin.rev_rev, Complex.coe_smul, smul_neg_I_smul]
   have hgen : gen H (List.ofFn Fin.rev) = ∑ j, H j := by
     rw [gen, List.map_ofFn, List.sum_ofFn]
     exact Fintype.sum_equiv Fin.revPerm _ _ fun _ ↦ rfl
@@ -489,37 +531,32 @@ theorem norm_exp_sub_trotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : �
     refine Fintype.sum_equiv Fin.revPerm _ _ fun k ↦
       Fintype.sum_equiv Fin.revPerm _ _ fun j ↦ ?_
     simp only [Fin.revPerm_apply, Fin.rev_lt_rev, norm_sub_rev (H j.rev * _)]
-  rw [hprod, hgen, hcomm, norm_sub_rev, ← exp_neg_I_mul_smul] at h
-  exact h
+  rwa [hprod, gen_smul, hgen, commSum_smul, hcomm, norm_sub_rev, Complex.coe_smul,
+    smul_neg_I_smul, norm_neg, Complex.norm_I, one_pow, one_mul] at h
 
 /-- **Second-order Trotter error** (arXiv:1804.02082, `ZweiteOrdnung` and `Secondorder`,
-lines 543–557). For Hermitian `H_1, …, H_p` with sum `H`,
+lines 543–557). For elements `H_1, …, H_p` of a complete normed algebra whose exponentials
+`e^{-iuH_j}` are contractions, with sum `H`,
 `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) ∑_k (‖[[H_k, R_k], R_k]‖ + ½ ‖[[H_k, R_k], H_k]‖)` with
 `R_k = H_{k+1} + ⋯ + H_p`. The term `k = p` of the sum vanishes; the source sums to `p - 1`. -/
-theorem norm_exp_sub_symmetricTrotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+theorem norm_exp_sub_symmetricTrotter_le (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • ∑ j, H j) - symmetricTrotter H t N‖ ≤
       |t| ^ 3 / (12 * N ^ 2) * ∑ k, (‖(H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k) *
         ∑ j with k < j, H j - (∑ j with k < j, H j) * (H k * ∑ j with k < j, H j -
           (∑ j with k < j, H j) * H k)‖ +
         ‖(H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k) * H k -
           H k * (H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k)‖ / 2) := by
-  have h := norm_strangEvolution_sub_le_nested hH (List.ofFn id) t hN
-  have hfac : ∀ j, exp ((((-t : ℝ) : ℂ) / N / 2) • (Complex.I • H j)) =
-      exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j) := fun j ↦ by
-    rw [smul_smul]
-    congr 2
-    push_cast
-    ring
-  have hprod : strangEvolution H (List.ofFn id) t N = symmetricTrotter H t N := by
-    rw [symmetricTrotter, strangEvolution, strang, symmStep, step, step, List.map_reverse,
-      List.reverse_reverse, List.map_ofFn]
-    simp only [Function.comp_def, id, hfac]
+  have h := norm_strang_sub_exp_le_nested (A := fun j ↦ (-Complex.I) • H j)
+    (fun k u ↦ by rw [smul_neg_I_smul]; exact hH k u) (List.ofFn id) t hN
+  have hprod : strang (fun j ↦ (-Complex.I) • H j) (List.ofFn id) t N =
+      symmetricTrotter H t N := by
+    rw [symmetricTrotter_eq_productFormula, strang, ← Complex.ofReal_natCast,
+      ← Complex.ofReal_div, productFormula_strangList, List.ofFn_id]
   have hgen : gen H (List.ofFn id) = ∑ j, H j := by
     rw [gen, List.map_ofFn, List.sum_ofFn]
     rfl
-  rw [hprod, hgen, nestedSum_ofFn, norm_sub_rev, ← exp_neg_I_mul_smul] at h
-  exact h
+  rwa [hprod, gen_smul, hgen, nestedSum_smul, nestedSum_ofFn, norm_sub_rev, Complex.coe_smul,
+    smul_neg_I_smul, norm_neg, Complex.norm_I, one_pow, one_mul] at h
 
 end Source
 
