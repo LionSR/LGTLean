@@ -334,9 +334,12 @@ diagrams from simulations and experimental proposals are not. In order of priori
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
    gauge invariance of the states, which needs fermionic contractions; the evaluation method of
    arXiv:1710.11013v2, used in arXiv:2008.00882v2, builds on them.
+   In progress: the vertex states, their Gauss law and the Gaussian states on
+   `claude/ecstatic-ride-4bh4nh`; the exact truncation `j ≤ 1/2`, the criterion of gauge invariance with
+   matter and the suspected errors of the four papers on this branch.
 5. **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model
    with `F` flavours and the spin Hamiltonian `spin_hamiltonian_raw`.
-6. **`ℤ₂` with fermions as a spin model.** arXiv:2206.08909v2: the simplified hopping and
+6. **`ℤ₂` with fermions as a spin model** (in progress on `claude/ecstatic-ride-4bh4nh`). arXiv:2206.08909v2: the simplified hopping and
    magnetic terms on the Gauss-law states, after `Reduction/FermionElimination/`. The digital scheme of
    arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
 7. **Gauging of matrix product unitary symmetries.** arXiv:2502.20257v2 is formalized in TNLean, with
