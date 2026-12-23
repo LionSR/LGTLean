@@ -58,6 +58,17 @@ theorem mul_norm_le_norm_apply {H₀ : E →ₗ[ℂ] E} {Δ : ℝ}
       _ ≤ RCLike.re ⟪x, H₀ x⟫_ℂ := hgap x hx
       _ ≤ ‖x‖ * ‖H₀ x‖ := (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
 
+/-- **An operator which commutes with `h` preserves the kernel `K` of `h`**, if `h ≥ g > 0` on
+`Kᗮ`. -/
+theorem apply_mem_of_commute [K.HasOrthogonalProjection] {h D : E →ₗ[ℂ] E} {g : ℝ}
+    (hK : ∀ x ∈ K, h x = 0) (hg : 0 < g) (hgap : ∀ x ∈ Kᗮ, g * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, h x⟫_ℂ)
+    (hDh : ∀ x, D (h x) = h (D x)) {x : E} (hx : x ∈ K) : D x ∈ K := by
+  have h1 := mul_norm_le_norm_apply hgap (K.sub_starProjection_mem_orthogonal (D x))
+  rw [map_sub, ← hDh, hK x hx, map_zero, hK _ (K.starProjection_apply_mem _), sub_zero,
+    norm_zero] at h1
+  rw [sub_eq_zero.mp (norm_le_zero_iff.mp (nonpos_of_mul_nonpos_right h1 hg))]
+  exact K.starProjection_apply_mem _
+
 /-- Pythagoras' theorem for `K` and `Kᗮ`. -/
 theorem norm_add_sq_of_mem_orthogonal {φ θ : E} (hφ : φ ∈ K) (hθ : θ ∈ Kᗮ) :
     ‖φ + θ‖ ^ 2 = ‖φ‖ ^ 2 + ‖θ‖ ^ 2 := by
