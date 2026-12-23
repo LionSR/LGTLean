@@ -65,6 +65,10 @@ abbrev sign : ℤˣ →* Matrix Unit Unit ℂ :=
 theorem sign_apply (u : ℤˣ) (i j : Unit) : sign u i j = ((u : ℤ) : ℂ) :=
   rfl
 
+/-- The character of the sign representation is the sign. -/
+theorem trace_sign (u : ℤˣ) : (sign u).trace = ((u : ℤ) : ℂ) := by
+  simp [Matrix.trace, signChar]
+
 variable {L : ℕ} [NeZero L]
 
 /-- The pure `ℤ₂` gauge theory on the `L × L` square torus, links in the group-element
