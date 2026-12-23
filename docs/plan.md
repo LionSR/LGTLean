@@ -319,12 +319,18 @@ diagrams from simulations and experimental proposals are not. In order of priori
    every finite lattice, at every coupling and distance (`Models/AbelianHiggs/Defs.lean`,
    `Examples/HiggsStringBreaking.lean`, `LGT.HiggsStringBreaking.minMaxValue_pairCharge_le`). The source describes the breaking
    and states no bound. It is the counterpart of the confinement theorems of Stage 10.
-2. **Elimination of a nonabelian gauge field in 1+1 dimensions.** arXiv:1805.05190v2, appendix
-   `app:Elim`: on an open chain, rotating the matter at `n` by `U_1 ⋯ U_{n-1}` (`tranf`) removes the
-   links from the hopping terms, and the electric energy becomes the Coulomb energy of the charges
-   (`HQT`, `He`). For `SU(N)` with untruncated links, from `Models/YangMills/Fermions.lean`; the library has
-   the abelian case (`Models/Schwinger/GaugeRemoval.lean`). Then the decoupling of two static charges of
-   `SU(2)`, `HSU2dec`.
+2. [x] **Elimination of a nonabelian gauge field.** arXiv:1805.05190v2, appendix `app:Elim`, extended from the open
+   chain to a connected lattice with a spanning tree, for any group and any matter whose matrix elements are
+   representative functions: the gauge-invariant states are those of the matter and of the links outside the tree
+   that are invariant under constant transformations, and the Hamiltonian is explicit
+   (`Models/YangMills/{GaugeRemoval,GaugeReduction,GaugeElectric,ReducedHamiltonian}.lean`,
+   `LGT.YangMills.physicalEquiv`, `fermionicHamiltonian_embed`). On a tree only the matter remains, with a Coulomb
+   energy proportional to the distance in the tree (`treeElectric_apply_eq_coulomb`); the source's chain with
+   fermions of any matrix group with normalized generators is `Models/YangMills/OpenChain.lean`. Two static charges of
+   `SU(2)` are decoupled on every tree, `HSU2dec` (`Realization/SpinDecoupling.lean`,
+   `Models/YangMills/{DecoupledCharges,StaticFermions}.lean`); `σ₂^z` is conserved on the states with an even number of
+   fermions, which contain all states without total charge. Open: unitarity of `Θ`, `V₁`, `V₂` for
+   `LGT.YangMills.latticeInner`.
 3. [x] **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: a divergence-free
    flux on the torus with values in any additive group is a height function on the plaquettes and two
    winding numbers, unique up to a constant (`Gauge/Lattices/SquareTorusHeight.lean`); the plaquette Hamiltonian is that
