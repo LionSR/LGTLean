@@ -233,3 +233,4 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | P6 | proved, both directions, for each gauge transformation, any group, any lattice and any matter | `Realization/GroupElementMatter.lean`: `gauge_eq_self_iff_matterComponent`, `Configuration.gauge_eq_self_iff` | none needed |
 | P7 (matter operators) | proved: `⟨1 ⊗ T⟩ = Σ_G p(G)⟨T⟩_{ψ(G)}` | the same file: `Configuration.expectation_onMatter` | none needed |
 | E1 | refuted. On a ring of two vertices with `ℤ₂`, `⟨n⟩_{ψ(G)}` is `0` or `8/5` and `⟨n⟩_Ψ = 4/3` | `Examples/PEPS/MassTermAverage.lean` | `zc17_mass_term_average.tex` |
+| E7 | refuted: `⟨ψ†_aψ_b⟩ = iℛ_{ba} + ½δ_{ab}`; the printed identity holds exactly when `⟨ψ†_aψ_b⟩ = ¼δ_{ab}` | `Examples/PEPS/TwoPointFunction.lean` | `zc17_two_point_sign.tex` |

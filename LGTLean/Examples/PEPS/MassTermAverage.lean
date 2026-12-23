@@ -219,7 +219,8 @@ theorem matterState_gaugeAct (t u : ℂ) (k g : Fin 2 → ℤˣ) :
   have e : 1 - u ^ 2 * sgn (GroupElement.gaugeAct (Λ := ring) k g 0) *
       sgn (GroupElement.gaugeAct (Λ := ring) k g 1) = 1 - u ^ 2 * sgn (g 0) * sgn (g 1) := by
     rw [h0, h1]
-    linear_combination (-(u ^ 2 * sgn (g 0) * sgn (g 1)) * sgn (k 1) * sgn (k 1)) * sgn_mul_self (k 0) -
+    linear_combination (-(u ^ 2 * sgn (g 0) * sgn (g 1)) * sgn (k 1) * sgn (k 1)) * sgn_mul_self
+      (k 0) -
       (u ^ 2 * sgn (g 0) * sgn (g 1)) * sgn_mul_self (k 1)
   have e' : t ^ 2 * (sgn (GroupElement.gaugeAct (Λ := ring) k g 1) -
       sgn (GroupElement.gaugeAct (Λ := ring) k g 0)) =

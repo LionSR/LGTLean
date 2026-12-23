@@ -347,3 +347,6 @@ Notes:
   is an average with the weight `p(G)`, since the state of the fermions depends on
   the configuration. A gauge-invariant state of the construction on a ring of two
   vertices is the counterexample.
+- `zc17_two_point_sign.tex` (local-correction, resolved): arXiv:1710.11013 prints
+  `⟨ψ†_a ψ_b⟩ = -i ℛ_{ba}` for the covariance matrix `ℛ`; the identity is
+  `⟨ψ†_a ψ_b⟩ = i ℛ_{ba} + ½ δ_{ab}`, and the estimator of the mesons changes sign.
