@@ -1755,6 +1755,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
+- [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
+  part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
+  generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
+  at every order with error `(5/8) ‖V‖ (5 κ ‖V‖)^N` for `5 κ ‖V‖ ≤ 1`, closed forms to order five;
+  `κ = 1/Δ` for a part in an interval or a ball, `κ = 12/(π Δ)` in general position
+  (`Net/SchriefferWolff/`)
+- [x] comparison with the Feshbach–Schur operator: the same second order, difference at most
+  `(125/8) ‖V‖³/Δ²`; Gauss-law penalties, and the plaquette proposal on the sector of `N` atoms
+  (`Reduction/DirectRotationFeshbach.lean`, `Examples/PenaltyPlaquetteRotation.lean`)
+- [ ] one kernel for the commutator equation in general position (`Net/GapKernel.lean` has the
+  better constant `2√3/Δ`; the optimal one is `π/(2 Δ)`), and an unbounded `H₀`
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms

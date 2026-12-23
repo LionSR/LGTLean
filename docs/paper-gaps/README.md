@@ -177,6 +177,9 @@ Notes:
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
+- `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
+  line 789, the perturbed interval must have its margins around the eigenvalues
+  in `I₀`, not around `I₀`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times

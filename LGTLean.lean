@@ -42,6 +42,7 @@ import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
+import LGTLean.Examples.PenaltyPlaquetteRotation
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
@@ -224,6 +225,18 @@ import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.PeriodicAverage
+import LGTLean.Net.SchriefferWolff.AdjointSeries
+import LGTLean.Net.SchriefferWolff.Blocks
+import LGTLean.Net.SchriefferWolff.Coefficients
+import LGTLean.Net.SchriefferWolff.DirectRotation
+import LGTLean.Net.SchriefferWolff.EffectiveHamiltonian
+import LGTLean.Net.SchriefferWolff.GapInverse
+import LGTLean.Net.SchriefferWolff.GapKernel
+import LGTLean.Net.SchriefferWolff.GeneralGapInverse
+import LGTLean.Net.SchriefferWolff.Perturbation
+import LGTLean.Net.SchriefferWolff.SecondOrder
+import LGTLean.Net.SchriefferWolff.Series
+import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Realization.AbelianFlux
@@ -336,6 +349,7 @@ import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
+import LGTLean.Reduction.DirectRotationFeshbach
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Fock
