@@ -1248,6 +1248,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariance (`LGT.PEPS.gaugeOp_gpeps`); the regular-representation demonstration of 2410.18947,
   the `U(1)` example of 1511.08426, and the `ℤ₂` gauge–Higgs states of 1407.1025 as PEPS of
   bond dimension 4 and the toric code of bond dimension 2 (`Examples/PEPS/`)
+- [x] gauge-invariant PEPS on infinite index sets (`States/PEPS/GaugeInvariance.lean`,
+  `LGT.PEPS.rowGaugeOp_gpeps`): the local conditions give gauge invariance when every `B_e(t)` has
+  finitely many nonzero entries and the operators have finite rows, so that all sums are finite;
+  the finite statements are instances. States with finitely many nonzero coefficients are vectors
+  of `GaugeSystem.tensor`, physical exactly when their coefficients are invariant
+  (`States/PEPS/StateVector.lean`, `LGT.PEPS.toState_mem_physical_iff`); `eqBten2` with infinitely
+  many sectors (`LGT.PEPS.RepBasis.gpeps_rowInvariant`); the `U(1)` state with all integer fluxes
+  and charges, invariant for arbitrary weights and a nonzero physical vector for link weights of
+  finite support (`Examples/PEPS/U1Untruncated.lean`, `LGT.PEPS.U1.integerVector_mem_physical`)
+- [ ] the Clebsch–Gordan vertex tensors of `SU(2)` with all spins on the legs; normalizable PEPS
+  with infinitely many nonzero coefficients, in an `ℓ²` space; move
+  `States/PEPS/FinsumMatrix.lean` to QICLean
 - [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
   and for finite groups the vertex tensors of `eqsym1` as group averages
   (`Examples/PEPS/RepresentationBasis.lean`)

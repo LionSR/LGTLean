@@ -29,17 +29,17 @@ reading:
 
 tasks:
   # Theorems to prove, with what the library already has.
-  - id: lgt-compact-peps
-    title: Gauge-invariant PEPS for compact groups, without truncation
+  - id: lgt-su2-peps-all-spins
+    title: Clebsch-Gordan PEPS for SU(2) with all spins
     kind: formal
     paper: arxiv/1511.08426
     url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb15_finite_alphabets.tex
     summary: >-
-      The library proves that the local conditions on the tensors make the state gauge invariant, for finite virtual and
-      physical spaces. Extend it to infinite ones, with finite sums in each contraction.
-      Done when: the theorem covers U(1) with all integer fluxes.
-    why: The paper builds these states for compact groups such as U(1) and SU(2).
-    adds: Contractions of tensor networks over infinite index sets with finite support.
+      The library proves gauge invariance of these states without truncation for U(1). For SU(2) the vertex tensors carry
+      finitely many spins on each leg. Extend them to all spins.
+      Done when: LGT.PEPS.RepBasis.gpeps_rowInvariant is applied to the SU(2) tensors with every spin on the links.
+    why: The paper builds these states for SU(2) as well as U(1).
+    adds: Clebsch-Gordan tensors over the infinite set of spins.
   - id: lgt-compact-fourier
     title: The representation basis of any compact group
     kind: formal

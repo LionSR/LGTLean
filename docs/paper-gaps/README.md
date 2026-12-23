@@ -84,8 +84,11 @@ Notes:
   sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
 - `zb15_finite_alphabets.tex` (scope restriction, open): the gauge invariance
   of gauge-invariant projected entangled pair states (arXiv:1511.08426,
-  arXiv:2410.18947) is formalized with finite virtual, matter and link
-  alphabets, that is for finite groups or truncations of compact ones.
+  arXiv:2410.18947) is formalized for infinite physical and virtual index sets
+  when every sum is finite, which holds for the link tensors of the source and
+  covers `U(1)` with all integer fluxes. As vectors, only states with finitely
+  many nonzero coefficients are treated, and the Clebsch–Gordan vertex tensors
+  carry finitely many spins on each leg.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected

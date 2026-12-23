@@ -27,6 +27,7 @@ import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.U1Untruncated
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
@@ -95,6 +96,7 @@ import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
+import LGTLean.Gauge.LinkMatter
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
@@ -364,6 +366,7 @@ import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CopyTensor
+import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.Gauging
@@ -371,6 +374,7 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
+import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
