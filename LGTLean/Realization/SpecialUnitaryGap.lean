@@ -209,42 +209,45 @@ variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnita
 /-- **The spectrum of the electric energy of an `SU(N)` link**: an algebraic basis of
 representative functions, orthonormal in `L²(SU(N))`, of eigenfunctions of `E²`; the eigenvalue
 vanishes exactly for the constant functions and is otherwise at least `C_F`. -/
-theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T)
-    (hTh : ∀ a, (T a).1.IsHermitian) :
+theorem exists_eigenbasis_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ),
       (∀ f f', haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f f' =
         basisInner b f f') ∧
       (∀ k, casimir T (b k) = (ev k : ℂ) • b k) ∧
       (∀ k, ev k = 0 ↔ ∃ c, b k = algebraMap ℂ _ c) ∧
       ∀ k, ev k = 0 ∨ fundamentalCasimir n ≤ ev k := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
+  rw [← casimir_eq_casimir hT hT']
   obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ continuous_specialUnitaryHom
     specialUnitaryHom_mem_unitaryGroup hTh fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T a).2)
+      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)
   refine ⟨κ, b, ev, hb, hev, fun k ↦ ?_, fun k ↦ ?_⟩
-  · rw [← casimir_eq_zero_iff_specialUnitary hT hTh, hev]
+  · rw [← casimir_eq_zero_iff_specialUnitary hT' hTh, hev]
     simp [b.ne_zero k]
-  · rcases casimir_eigenvalue_specialUnitary hT (b.ne_zero k) (hev k) with h | ⟨t, h, ht⟩
+  · rcases casimir_eigenvalue_specialUnitary hT' (b.ne_zero k) (hev k) with h | ⟨t, h, ht⟩
     · exact Or.inl (by exact_mod_cast h)
     · exact Or.inr (by rwa [Complex.ofReal_inj.1 h])
 
 /-- **The Poincaré inequality on `SU(N)` with the sharp constant**: for the normalized Haar measure
 and a representative function `f`, `⟨f, E² f⟩ ≥ C_F ‖f - ∫ f‖²`. -/
 theorem fundamentalCasimir_mul_le [IsProbabilityMeasure μ] (hT : IsColourBasis T)
-    (hTh : ∀ a, (T a).1.IsHermitian) (f : Space (specialUnitaryHom n)) :
+    (f : Space (specialUnitaryHom n)) :
     fundamentalCasimir n * ∫ g, ‖f.1 g - ∫ h, f.1 h ∂μ‖ ^ 2 ∂μ ≤
       (haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup f
         (casimir T f)).re := by
-  obtain ⟨κ, b, ev, hb, hev, hev0, hgap⟩ := exists_eigenbasis_specialUnitary μ hT hTh
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
+  rw [← casimir_eq_casimir hT hT']
+  obtain ⟨κ, b, ev, hb, hev, hev0, hgap⟩ := exists_eigenbasis_specialUnitary μ hT'
   set I := haarInner μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup with hI
-  have hsym : ∀ f f', I (casimir T f) f' = I f (casimir T f') := haarInner_casimir_comm μ _ _ hTh
+  have hsym : ∀ f f', I (casimir T' f) f' = I f (casimir T' f') := haarInner_casimir_comm μ _ _ hTh
     fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T a).2)
+      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)
   set c := ∫ h, f.1 h ∂μ with hc
   set g : Space (specialUnitaryHom n) := f - algebraMap ℂ _ c with hg
-  have hCg : casimir T g = casimir T f := by rw [hg, map_sub, casimir_algebraMap, sub_zero]
-  have h1 : I f (casimir T f) = I g (casimir T g) := by
+  have hCg : casimir T' g = casimir T' f := by rw [hg, map_sub, casimir_algebraMap, sub_zero]
+  have h1 : I f (casimir T' f) = I g (casimir T' g) := by
     have hf : f = g + algebraMap ℂ _ c := by rw [hg, sub_add_cancel]
-    have h0 : I (algebraMap ℂ _ c) (casimir T g) = 0 := by
+    have h0 : I (algebraMap ℂ _ c) (casimir T' g) = 0 := by
       rw [← hsym, casimir_algebraMap, hb, map_zero, LinearMap.zero_apply]
     rw [← hCg]
     conv_lhs => rw [hf]

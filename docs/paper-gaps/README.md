@@ -340,3 +340,8 @@ Notes:
   and the linear confinement of `SU(2)` with the magnetic term are proved on
   finite lattices at strong coupling, with a spin cutoff on which the constants
   do not depend; the source argues at order zero in the magnetic term.
+- `zcr16_sun_strong_coupling_gap.tex` (scope restriction, open): the gap of pure
+  `SU(N)` at strong coupling and the energy of static charges
+  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices for the
+  electric Hamiltonian alone, on the untruncated link space, as
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance.

@@ -275,6 +275,26 @@ theorem isAdjointPair_electric [Finite V] [μ.IsMulLeftInvariant] (hT : ∀ a, (
         ← hb, ← hb, haarInner_casimir_comm μ hD hU hT h, starRingEnd_apply, h2]
   exact .sum _ fun e _ ↦ GaugeSystem.isAdjointPair_linkEmb h1
 
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [Fintype V] [∀ v, Fintype (κM v)] in
+/-- **The electric Hamiltonian is diagonal in the product basis** of an eigenbasis of the links,
+`H_E = (g²/2) Σ_e λ_{y e}`. -/
+theorem electric_productBasis [Finite V] {ev : κ → ℝ}
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (g2 : ℝ) (p : (∀ v, κM v) × (E → κ)) :
+    (system Λ matter).electric (fun _ ↦ ((g2 : ℂ) / 2) • casimir T)
+        (productBasis bM (fun _ ↦ b) p) =
+      ((g2 / 2 * ∑ e, ev (p.2 e) : ℝ) : ℂ) • productBasis bM (fun _ ↦ b) p := by
+  rw [GaugeSystem.electric, LinearMap.sum_apply]
+  have h1 : ∀ e, (system Λ matter).linkEmb e (((g2 : ℂ) / 2) • casimir T)
+      (productBasis bM (fun _ ↦ b) p) =
+      ((g2 : ℂ) / 2 * ev (p.2 e)) • productBasis bM (fun _ ↦ b) p := fun e ↦ by
+    rw [productBasis_apply]
+    exact GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
+      (by rw [LinearMap.smul_apply, hev, smul_smul])
+  rw [Finset.sum_congr rfl fun e _ ↦ h1 e, ← Finset.sum_smul, ← Finset.mul_sum]
+  push_cast
+  rfl
+
 include hD hU in
 /-- **The electric energy is nonnegative**, for Hermitian generators and `g² ≥ 0`:
 `⟨ψ, H_E ψ⟩ ≥ 0`. -/
@@ -289,20 +309,10 @@ theorem latticeInner_electric_nonneg [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasur
     classical
     rw [hb, hev, map_smul, basisInner_basis] at h1
     simpa using h1
-  rw [latticeInner_eq_basisInner bM μ hD hU hb, basisInner_apply_of_eigenbasis
-    (ev := fun k ↦ g2 / 2 * ∑ e, ev (k.2 e)) _ fun k ↦ ?_]
-  · exact Complex.zero_le_real.2 (Finset.sum_nonneg fun k _ ↦ mul_nonneg
-      (mul_nonneg (by linarith) (Finset.sum_nonneg fun e _ ↦ hev0 _)) (by positivity))
-  · rw [GaugeSystem.electric, LinearMap.sum_apply]
-    have h1 : ∀ e, (system Λ matter).linkEmb e (((g2 : ℂ) / 2) • casimir T)
-        (productBasis bM (fun _ ↦ b) k) =
-        ((g2 : ℂ) / 2 * ev (k.2 e)) • productBasis bM (fun _ ↦ b) k := fun e ↦ by
-      rw [productBasis_apply]
-      exact GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
-        (by rw [LinearMap.smul_apply, hev, smul_smul])
-    rw [Finset.sum_congr rfl fun e _ ↦ h1 e, ← Finset.sum_smul, ← Finset.mul_sum]
-    push_cast
-    rfl
+  rw [latticeInner_eq_basisInner bM μ hD hU hb,
+    basisInner_apply_of_eigenbasis _ (electric_productBasis bM Λ matter hev g2)]
+  exact Complex.zero_le_real.2 (Finset.sum_nonneg fun k _ ↦ mul_nonneg
+    (mul_nonneg (by linarith) (Finset.sum_nonneg fun e _ ↦ hev0 _)) (by positivity))
 
 variable (V) in
 /-- The orthonormal basis of the one-dimensional matter spaces of the pure theory. -/
