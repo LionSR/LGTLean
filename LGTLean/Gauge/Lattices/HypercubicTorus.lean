@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattice
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -86,6 +87,15 @@ theorem holonomy_hypercubicPlaquette_swap {G : Type*} [Group G]
     (g : (Fin d → ZMod L) × Fin d → G) (x : Fin d → ZMod L) (μ ν : Fin d) :
     (hypercubicPlaquette x ν μ).holonomy g = ((hypercubicPlaquette x μ ν).holonomy g)⁻¹ := by
   simp only [holonomy_hypercubicPlaquette, mul_inv_rev, inv_inv, mul_assoc]
+
+/-- The flow of a plaquette: one on `(x, μ)` and `(x + μ̂, ν)`, minus one on `(x + ν̂, μ)` and
+`(x, ν)`. -/
+theorem flow_hypercubicPlaquette (x : Fin d → ZMod L) (μ ν : Fin d) :
+    (hypercubicPlaquette x μ ν).flow =
+      Pi.single (x, μ) 1 + Pi.single (x + Pi.single μ 1, ν) 1 -
+        Pi.single (x + Pi.single ν 1, μ) 1 - Pi.single (x, ν) 1 := by
+  simp only [hypercubicPlaquette, Lattice.Path.flow, Lattice.Path.flow_cast]
+  abel
 
 /-- The links of a plaquette. arXiv:1804.02082, `H_B` (line 155). -/
 theorem links_hypercubicPlaquette (x : Fin d → ZMod L) (μ ν : Fin d) :

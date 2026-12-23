@@ -1,4 +1,5 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
@@ -43,6 +44,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
@@ -97,6 +99,7 @@ import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
+import LGTLean.Gauge.LinkPhase
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
@@ -323,6 +326,7 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders

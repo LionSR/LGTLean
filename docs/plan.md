@@ -720,6 +720,17 @@ Stage 5:
   boundary conditions, vanishes off `Π_p σ^z_p = 1` and is injective on it; the four images
   together are the gauge-invariant subspace (`Examples/Z2Square/TorusDuality.lean`; not in the
   sources; scope note `z2_square_scope.tex`)
+- [x] the phases of staggered fermions on the hypercubic torus of any dimension: the dispersion
+  relations with and without phases, the impossibility of producing the phases by a transformation
+  of the fermions for `d ≥ 2` (against 1303.5040, lines 1614–1616), and their equivalence with the
+  opposite sign of the plaquette terms (`Examples/StaggeredPhases.lean`), for any lattice and
+  gauge group in `Gauge/LinkPhase.lean`; note `zcr13_staggered_phases.tex`
+- [x] the self-duality of the `ℤ_N` theory in `3 + 1` dimensions, which 1503.02312 (lines
+  1046–1050) and 1303.5040 state without proof: electric–magnetic duality for any incidence matrix
+  of links and plaquettes over `ℤ_N` (`Reduction/FluxDuality.lean`), and on the periodic cubic
+  lattice the exchange of the couplings, of electric flux and of 't Hooft's twist, with the
+  gauge-invariant space the direct sum of the `N³` electric flux sectors
+  (`Examples/CubicSelfDuality.lean`; scope note `zcr16_zn_self_duality.tex`)
 - [x] the Wilson and 't Hooft loops of the `ℤ₂` torus (`Examples/Z2Square/TorusLoops.lean`): gauge
   invariance, commutation with the Hamiltonian (the Wilson loops only at `κ = 0`), the two-qubit
   Pauli action on the four ground states and its irreducibility, and the duality sectors as joint

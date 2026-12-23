@@ -26,10 +26,11 @@ square lattice of a rectangle, whose dual is the `m × n` Ising model with field
 plaquettes: an inner link is the coupling `σ^x σ^x` of the two plaquettes it separates.
 
 Wegner's duality is not stated in the sources of this library. ArXiv:1503.02312v2, lines
-1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only. The
-classical references are F. J. Wegner, *Duality in generalized Ising models and phase
-transitions without local order parameters*, J. Math. Phys. 12 (1971) 2259, and J. B. Kogut,
-*An introduction to lattice gauge theory and spin systems*, Rev. Mod. Phys. 51 (1979) 659.
+1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only, which is
+proved in `LGTLean/Examples/CubicSelfDuality.lean`. The classical references are F. J. Wegner,
+*Duality in generalized Ising models and phase transitions without local order parameters*,
+J. Math. Phys. 12 (1971) 2259, and J. B. Kogut, *An introduction to lattice gauge theory and spin
+systems*, Rev. Mod. Phys. 51 (1979) 659.
 Here the duality is proved, not cited.
 
 **Scope restriction (open rectangle):** the isomorphism is proved under the two hypotheses on

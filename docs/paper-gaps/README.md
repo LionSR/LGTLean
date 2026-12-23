@@ -166,6 +166,20 @@ Notes:
   supported wave functions. The same holds on every Gauss law sector, for every
   `k`. Identifying the min–max values with the spectrum of the closure is out of
   scope.
+- `zcr13_staggered_phases.tex` (false-source, resolved): the statement of
+  arXiv:1303.5040 (lines 1614–1616) that the phases of the hopping terms needed
+  for the Dirac equation can be achieved by canonical transformations of the
+  fermions holds in one space dimension and is false in two or more: the
+  hopping operators with and without phases are not similar. With a gauge field
+  the phases are equivalent to the opposite sign of the plaquette terms.
+- `zcr16_zn_self_duality.tex` (scope restriction, open): arXiv:1503.02312
+  (lines 1046–1050) and arXiv:1303.5040 (lines 1622–1624) derive the phases of
+  the `ℤ_N` theory in `3 + 1` dimensions from its self-duality, stated without
+  proof. The self-duality is proved exactly on the periodic cubic lattice
+  `(ℤ_L)^3`, for the gauge-invariant states without electric flux around the
+  torus, and with 't Hooft's twists for every electric flux. The phase
+  transition and the value `N_c ≈ 6` are not formalized; self-duality alone
+  does not imply them.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
