@@ -171,6 +171,39 @@ theorem tmul_mul_exp_dressedPairingOf {M N : Matrix n n ℂ} {θ : ℬ} {W W' : 
   simp only [Finset.mul_sum, Finset.sum_mul _ _ (secondQ M ⊗ₜ[ℂ] θ), mul_smul_comm, h1,
     smul_mul_assoc]
 
+/-! ### Commuting link operators -/
+
+/-- The dressed creation operators anticommute when the entries of `W` commute with one another. -/
+theorem dressedCdag_mul_dressedCdag {W : Matrix n n ℬ} (hW : ∀ k i l j, Commute (W k i) (W l j))
+    (i j : n) : dressedCdag W i * dressedCdag W j = -(dressedCdag W j * dressedCdag W i) := by
+  simp only [dressedCdag, Finset.sum_mul, Finset.mul_sum, Algebra.TensorProduct.tmul_mul_tmul]
+  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [(hW l i k j).eq, eq_neg_of_add_eq_zero_left (cdag_cdag l k), TensorProduct.neg_tmul]
+
+/-- When the entries of `W` commute, the dressed pairing operator depends on `T - Tᵀ` only. -/
+theorem dressedPairingOf_id_congr {W : Matrix n n ℬ} (hW : ∀ k i l j, Commute (W k i) (W l j))
+    {T S : Matrix n n ℂ} (h : T - Tᵀ = S - Sᵀ) :
+    dressedPairingOf id id W T = dressedPairingOf id id W S := by
+  have hX : ∀ i j, T i j - S i j = T j i - S j i := fun i j ↦ by
+    have := congrFun (congrFun h i) j
+    simp only [Matrix.sub_apply, Matrix.transpose_apply] at this
+    linear_combination this
+  have h1 : dressedPairingOf id id W T - dressedPairingOf id id W S =
+      ∑ i, ∑ j, (T i j - S i j) • (dressedCdag W i * dressedCdag W j) := by
+    simp only [dressedPairingOf, id, sub_smul, Finset.sum_sub_distrib]
+  have h2 : ∑ i, ∑ j, (T i j - S i j) • (dressedCdag W i * dressedCdag W j) =
+      -∑ i, ∑ j, (T i j - S i j) • (dressedCdag W i * dressedCdag W j) := by
+    conv_lhs => rw [Finset.sum_comm]
+    simp only [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [dressedCdag_mul_dressedCdag hW j i, smul_neg, hX j i]
+  have h3 := add_eq_zero_iff_eq_neg.mpr h2
+  rw [← two_smul ℂ, smul_eq_zero_iff_right two_ne_zero, ← h1] at h3
+  exact sub_eq_zero.mp h3
+
 /-! ### The dressed state -/
 
 section State

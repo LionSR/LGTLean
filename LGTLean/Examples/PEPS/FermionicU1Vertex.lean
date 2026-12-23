@@ -260,8 +260,8 @@ variable (wp wm : O → (O → ℤ) → ℂ)
 
 /-- **The replacement of the virtual creation operators**: the factor on the links that multiplies
 the creation operator of a mode, `α_±† ↦ Σ_±^α α_±†` on an outgoing leg and one on the other modes.
-The raising and lowering operators carry arbitrary weights `wp`, `wm`. Source: arXiv:1507.08837, `reps`
-(lines 1445–1458). -/
+The raising and lowering operators carry arbitrary weights `wp`, `wm`. Source: arXiv:1507.08837,
+`reps` (lines 1445–1458). -/
 def linkFactor : Mode O I → LinkAlg O
   | .psi => 1
   | .out o σ => if σ = 1 then AbelianFlux.raiseW (Pi.single o 1) (wp o)
