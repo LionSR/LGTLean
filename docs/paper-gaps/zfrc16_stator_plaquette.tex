@@ -534,26 +534,32 @@ as $VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$ up to the global phase.
 \texttt{LGT.Digital.exists\_phaseGauge\_iff} the holonomy condition of
 correction 8.
 
-On the model, \texttt{LGT.FiniteGroupFermion.parts\_eq\_twist} writes each
+In \texttt{LGTLean/Reduction/Digital/PhaseCancellationTorus.lean} these
+hypotheses are proved on the torus for every fermion system with a number
+operator $N_x$ and its powers $u^{N_x}$ at each site
+(\texttt{LGT.Digital.FermionNumber}).
+\texttt{FermionNumber.partHamiltonian\_eq\_twist} writes each
 gauge--matter part as $H_k=F_k+B_k$, the hops forward and back of the links
-of $k$, and \texttt{LGT.FiniteGroupFermion.isChargedHopping} proves
+of $k$, and \texttt{FermionNumber.isChargedHopping} proves
 $N_eF_k=F_k(N_e+1)$, $N_eB_k=B_k(N_e-1)$ for $k=eh,ev$, the same with $N_o$
 for $k=oh,ov$, and $[N_e,N_o]=0$, from the shift of
-$\sum_{v\in s}n_v$ by $[x\in s]-[y\in s]$ under the hop
+$\sum_{v\in s}N_v$ by $[x\in s]-[y\in s]$ under the hop
 $\psi^\dagger_xW(p)\psi_y$ along any path
 (\texttt{LGT.GaugeSystem.isLadder\_sum\_matterEmb\_fermionHopping});
-\texttt{LGT.FiniteGroupFermion.commute\_totalNumber\_hops} is the
+\texttt{FermionNumber.commute\_totalNumber\_fermionHopping} is the
 conservation of $N=N_e+N_o$ by the hopping.
-\texttt{LGT.FiniteGroupFermion.phaseGaugeUnit} is $V=\prod_xu_x^{n_x}$ on
-the configuration matrices, the diagonal matrix of $\prod_xu_x$ over the
-occupied vertices (\texttt{LGT.FiniteGroupFermion.coe\_phaseGaugeUnit}), and
-\texttt{LGT.FiniteGroupFermion.isPhaseGauge} proves that it multiplies the
+\texttt{FermionNumber.phaseGaugeUnit} is $V=\prod_xu_x^{N_x}$, and
+\texttt{FermionNumber.isPhaseGauge} proves that it multiplies the
 hops of the links from $x$ to $y$ by $u_x/u_y$ and $u_y/u_x$.
-\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mul\_eq\_conj} and
-\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mulVec\_eq} are
-appendix B on the model: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
+\texttt{FermionNumber.phasedGaugeMatterProduct\_mul\_eq\_conj} and
+\texttt{FermionNumber.phasedGaugeMatterProduct\_mulVec\_eq} are
+appendix B: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
 of $N$ fermions $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ acts as
-$e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$.
+$e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$. For the model
+with one mode at every vertex
+\texttt{LGT.FiniteGroupFermion.phased\_gaugeMatter\_mulVec\_eq} is this
+statement with $V$ the diagonal matrix of $\prod_xu_x$ over the occupied
+vertices (\texttt{LGTLean/Models/FiniteGroupFermion/PhaseCancellation.lean}).
 
 For matter in a representation of dimension $N>1$,
 \texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
@@ -564,7 +570,7 @@ the bound \texttt{EqSuzuki1} with $M=1$ for unitary $D$, and
 \texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_mulVec\_eq} appendix B,
 with $n_x$ the number $|s_x|$ of occupied colours at $x$ and
 $V=\prod_xu_x^{|s_x|}$
-(\texttt{LGTLean/Models/FiniteGroupFermion/ColourPhaseCancellation.lean}).
+(\texttt{LGTLean/Models/FiniteGroupFermion/PhaseCancellation.lean}).
 
 Not formalized: arbitrary Hilbert spaces and compact groups; the atomic
 implementation (scattering Hamiltonians, timings).

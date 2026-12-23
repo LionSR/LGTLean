@@ -868,13 +868,15 @@ Stage 9:
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
   twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
   `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [x] appendix B on the model (`Models/FiniteGroupFermion/PhaseCancellation.lean`):
-  `H_k = F_k + B_k`, the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)`
-  (and with `N_o`) of the hops (`LGT.FiniteGroupFermion.isChargedHopping`, from the shift of
-  `Σ_{v∈s} n_v` by any hop, `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`),
-  `V = Π_x u_x^{n_x}` diagonal on the configurations removing the twists (`isPhaseGauge`); for
-  `e^{iLθ} = e^{iLθ'} = 1` the phased steps act on every state of `N` fermions as
-  `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phased_gaugeMatter_mulVec_eq`)
+- [x] appendix B on the torus (`Reduction/Digital/PhaseCancellationTorus.lean`) for every fermion
+  system with a number operator at each site (`LGT.Digital.FermionNumber`): `H_k = F_k + B_k`,
+  the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)` (and with `N_o`)
+  (`isChargedHopping`, from `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`), and
+  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); for `e^{iLθ} = e^{iLθ'} = 1` the
+  phased steps act on every state of `N` fermions as
+  `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phasedGaugeMatterProduct_mulVec_eq`); the
+  models with one mode and with `N` colours are instances, `V` diagonal on the configurations
+  (`phased_gaugeMatter_mulVec_eq`, `Models/FiniteGroupFermion/PhaseCancellation.lean`)
 - [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
@@ -884,93 +886,61 @@ Stage 9:
   parts are Hermitian and the `t²/(2n)` bound holds
   (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
-  `Models/FiniteGroupFermion/Colour.lean`, `ColourPhaseCancellation.lean`)
+  `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
 - [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
   hop lemmas in `Gauge/JordanWigner.lean`, `Gauge/StringEnergy.lean`,
   `Realization/HardCoreBoson.lean`, `Realization/FermionFockBasis.lean`;
   `Reduction/Digital/PhaseCancellation.lean` restated with them)
-- [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
+- [x] the Trotter error bounds of arXiv:1804.02082 (`Net/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
   (`ProductFormula.norm_exp_sub_symmetricTrotter_le`), lines 528–557; the electric–magnetic
   commutator `‖[H_E, H_B]‖ ≤ 2εβ c 𝒩_links` and the first-order error of `H_E + H_B` for any
   Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
   `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
-- [x] Trotter errors with fermionic matter (`Reduction/Digital/TrotterMatter.lean`): the
-  commutators `[H_GM,i, H_GM,j]`, `[H_M, H_GM,i]`, `[H_GM,i, H_E]`, `[H_B, H_GM,i]` bounded by
-  local overlap counts, and the first-order error of the fermionic Kogut–Susskind Hamiltonian
-  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le`); `firstordertrott` with
-  the gauge–matter constant corrected to `(2d−1)/2` and `secondordertrott` with two omitted
-  nested commutators added, from the appendix bounds
-  (`ProductFormula.norm_exp_sub_trotter_lgt_le_of_appendix`; `bzfc18_trotter_constants.tex`)
-- [x] the nested commutators of the Kogut–Susskind Hamiltonian itself
-  (`Reduction/Digital/TrotterNested.lean`): `‖[[Σ_A f, Σ_B f], Σ_C f]‖` bounded by the weighted
-  count of overlapping triples of local terms, with central shifts
-  (`ProductFormula.norm_lie_lie_sum_le_of_sub`, `nestedOverlapSum`); `secondordertrott` for the
-  fermionic Kogut–Susskind Hamiltonian with no commutator hypotheses
-  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le`) and, for a uniform
-  norm `ω` and degree `Δ`, `2|t|³ω³Δ² #terms/(3N²)` (`_of_degree`); the electric–magnetic
-  constant `64(d−1)` of line 1158 is reproduced, the others are cruder
-  (`bzfc18_trotter_constants.tex`)
-- [x] the source's sharper local constants (`Reduction/Digital/TrotterSharp.lean`): with
-  commuting link entries (`LGT.GaugeSystem.LinkEntriesCommute`, from group-element projections)
-  `[H_B, H_{GM,i}] = 0` (`commute_magnetic_gaugeMatter`), dropped from the first-order bound and
-  from the second-order count (`TermsInteract`); the mass commutators for number operators of
-  all components exactly (`mass_mul_gaugeMatter_sub_eq`, `lie_lie_mass_gaugeMatter_mass`); the
-  one-body commutator of dressed hops (`lie_dressedHop_dressedHop`) and, in a C*-algebra with a
-  unitary link and coefficients commuting with the fermions, `‖H_GM(e)‖ ≤ λ d_U`,
-  `‖[H_M, h_l]‖ ≤ 2Mλ d_U` and `‖[h_l, h_l']‖ ≤ λ² d_U` for meeting bonds
-  (`norm_dressedBond_le`, `norm_lie_dressedBond_le`), the constants of lines 1120–1143 and 1164;
-  the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`, `_of_le`); the
-  change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
-- [x] the sharp nested constants (`Reduction/Digital/TrotterSharpNested.lean`): bonds with
-  unitary link matrices of commuting entries (`LGT.GaugeSystem.UnitaryBond`) have nested
-  commutators with a single `d_U` (three bonds `λ³d_U`, line 1171; mass and two bonds `Mλ²d_U`,
-  line 1163; two masses and a bond `M²λd_U`, line 1164); the second-order error with these
-  weights (`norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested`) and the first-order error
-  with `κ = 2Mλd_U`, `ζ = λ²d_U` (lines 1120, 1136, 1143), on lattices with distinct bonds on
-  distinct pairs and pairwise meeting bonds sharing a vertex; the group-element basis supplies
-  the unitary bonds, and both bounds hold for the staggered-fermion model on the even torus with
-  `L > 2` with no norm hypotheses (`Models/FiniteGroupFermion/TrotterSharp.lean`)
-- [x] the evaluation of the counts on a regular lattice (`Reduction/Digital/TrotterCubic.lean`:
-  plaquettes with four links meeting `μ` plaquette terms, bond classes that are perfect
-  matchings, `nestedCommutatorSum_sharpNestedWeight_eq`), and both bounds of the staggered-fermion
-  model in closed form on the even torus (`Models/FiniteGroupFermion/TrotterClosedForm.lean`):
-  `t² 𝒩_links/N (4εβ + λε + Mλ + (3/2)λ²)` and `|t|³ 𝒩_links/(6N²) (32βε² + 40β²ε + 8βελ +
-  14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (21/2)λ³)`, `𝒩_links = 2L²`; against `secondordertrott`
-  five coefficients agree, those of `β²ε` and `λ³` count triples whose nested commutators vanish
-  (Jacobi; star triples), and `βελ`, `εMλ` are the omitted triples; the general-`d` formulas are
-  in the note, not formalized
-- [x] the sharp counts of `β²ε` and `λ³` (`Reduction/Digital/TrotterVanishing.lean`): weight
-  zero on the triples whose nested commutators vanish (`IsVanishingTriple`): `[[B_p, E_e], B_p']`
-  for `e ∉ p'` (Wilson loops commute, Jacobi) and three bonds whose third bond avoids the far
-  end points (`lie_lie_unitaryBondTerm_eq_zero`); the second-order error with these weights
-  (`norm_exp_sub_symmetricTrotter_fermionic_le_vanishingNested`), its count on a regular
-  lattice with `ρ` plaquette terms per link (`nestedCommutatorSum_vanishingNestedWeight_eq`),
-  and the model on the even torus (`Models/FiniteGroupFermion/TrotterClosedFormSharp.lean`):
-  `|t|³ 𝒩_links/(6N²) (32βε² + 16β²ε + 8βελ + 14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (17/2)λ³)`,
-  every coefficient of `secondordertrott` plus the two omitted triples
-- [x] the general-`d` evaluation (`Gauge/Lattices/HypercubicTorus.lean`,
-  `Models/FiniteGroupFermion/Hypercubic.lean`, `TrotterHypercubic.lean`): the periodic
-  hypercubic lattice `(ℤ_L)^d` with both orientations of every plaquette, the staggered
-  model of a finite group on it, the `2d` classes of line 401 as perfect matchings
-  (`isMatchingSplitting_hypercubicModel`), `ρ = 4(d - 1)`, `𝒩_links = d L^d`; first order
-  `t² 𝒩_links/N (4(d-1)εβ + λε + Mλ + (2d-1)/2 λ²)` (`norm_exp_sub_trotter_le_hypercubic`),
-  second order `|t|³ 𝒩_links/(6N²) ((d-1)(32βε² + 8βελ + 16(d-1)β²ε) + 2εMλ + 2(4d-1)ελ²
-  + ε²λ + 4dMλ² + M²λ + (2d-1)((4d-1)/3 + 1/2)λ³)`
-  (`norm_exp_sub_symmetricTrotter_le_hypercubic`): `secondordertrott` plus the two omitted
-  triples; at `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`; the source's
-  `𝒩_links = d(L-1)L^{d-1}` (line 587) is the open-boundary count
-- [x] the open hypercubic lattice of line 587: the counts as inequalities for classes that are
-  matchings (`Reduction/Digital/TrotterBoundary.lean`, `IsMatchingSplittingLE`,
-  `nestedCommutatorSum_vanishingNestedWeight_le`), the lattice `{0, …, L - 1}^d` with
-  `d (L - 1) L^{d-1}` links (`Gauge/Lattices/HypercubicOpen.lean`), the model on it, and both
-  Trotter bounds with the source's `𝒩_links` and every printed coefficient, plus the omitted
-  triples, for every `d` and `L`, including `d = 1` with `L` even, in any class order
-  (`norm_exp_sub_trotter_le_hypercubicOpen`, `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
-  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`): the meeting bonds of different
-  classes are counted as pairs, at most `#E (q - 1)` for classes of any sizes and order, each
-  carrying at most three triples for `q ≤ 2` (`Reduction/Digital/TrotterBoundaryPairs.lean`)
+- [x] Trotter errors of a sum of local terms, with no gauge theory (`Net/Trotter.lean`,
+  `Net/TrotterLocal.lean`): the terms are grouped into Hermitian parts and commute unless a
+  relation holds; first and second order for free bounds on the commutators of related terms
+  (`ProductFormula.norm_exp_sub_trotter_le_of_local`,
+  `norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum`) and for a uniform bound and degree
+  (`nestedCommutatorSum_le_of_degree`); `firstordertrott` with the gauge–matter constant
+  corrected to `(2d−1)/2` and `secondordertrott` with two omitted nested commutators added, from
+  the appendix bounds (`norm_exp_sub_trotter_lgt_le_of_appendix`,
+  `Reduction/Digital/TrotterSplitting.lean`; `bzfc18_trotter_constants.tex`)
+- [x] both errors for the fermionic Kogut–Susskind Hamiltonian of any gauge group on any lattice,
+  with free local bounds (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le`, `Reduction/Digital/TrotterMatter.lean`)
+- [x] the source's local and nested constants: bonds with unitary link matrices of commuting
+  entries (`LGT.GaugeSystem.UnitaryBond`, `Reduction/Digital/UnitaryBond.lean`) are closed under
+  commutators, so every nested commutator of bonds and mass terms has a single `d_U` (lines
+  1120–1143 and 1161–1171), and the triples with vanishing nested commutators have weight zero;
+  the change of modes of `Net/FermionModes.lean` replaces `𝒰_W` (local fix); both errors with
+  these constants for the Hamiltonian with unitary bonds
+  (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le_unitaryBond`,
+  `Reduction/Digital/TrotterFermionic.lean`)
+- [x] the counts on every lattice whose `q` classes of links are matchings, perfect or not, of
+  any sizes for `q ≤ 2` (`ProductFormula.nestedCommutatorSum_nestedWeight_le`,
+  `Reduction/Digital/TrotterCount.lean`), and with them `firstordertrott` and
+  `secondordertrott` for any `d_U`, any gauge group with links in the group-element basis and any
+  lattice with square plaquettes, `2d` matchings and at most `4(d−1)` plaquette terms at a link
+  (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_closedForm`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le_closedForm`): first order
+  `t² 𝒩_links/N (4(d-1)εβ + λε d_U + Mλ d_U + (2d-1)/2 λ² d_U)`, second order
+  `|t|³ 𝒩_links/(6N²) ((d-1)(32βε² + 8βελ d_U + 16(d-1)β²ε) + 2εMλ d_U + 2(4d-1)ελ² d_U²
+  + ε²λ d_U + 4dMλ² d_U + M²λ d_U + (2d-1)((4d-1)/3 + 1/2)λ³ d_U)`: every coefficient of the
+  source plus the two omitted triples
+- [x] the staggered-fermion model of a finite group on any bipartite lattice
+  (`Models/FiniteGroupFermion/Lattice.lean`, `latticeModel`) and one theorem of each order for it
+  (`norm_exp_sub_trotter_le_lattice`, `norm_exp_sub_symmetricTrotter_le_lattice`,
+  `TrotterClosedForm.lean`), with three instances: the even torus with `L > 2`
+  (`norm_exp_sub_trotter_le_closedForm`, `norm_exp_sub_symmetricTrotter_le_closedForm`,
+  `𝒩_links = 2L²`); the periodic hypercubic lattice `(ℤ_L)^d`, `L > 2` even, `𝒩_links = d L^d`
+  (`norm_exp_sub_trotter_le_hypercubic`, `norm_exp_sub_symmetricTrotter_le_hypercubic`; at
+  `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`); and the open lattice
+  `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
+  and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
+  `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

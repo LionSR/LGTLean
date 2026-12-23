@@ -320,30 +320,15 @@ Notes:
   first-order formula needs sums over the parts; and `secondordertrott`
   omits the nested commutators `[[H_B, H_E], H_{GM}]` and
   `[[H_E, H_{GM}], H_M]`. The corrected totals are formalized from the
-  appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
-  the naive constants; the nested commutators of the Hamiltonian are bounded
-  by counting overlapping triples, reproducing the electric–magnetic constant
-  of line 1159 and cruder elsewhere (scope restriction); the local constants
-  of lines 1120–1143 and 1164 are reproduced through a unitary change of
-  fermion modes in place of `𝒰_W` (local fix), and the nested constants of
-  lines 1159–1171 through unitary bonds on lattices where pairwise meeting
-  bonds share a vertex; the model is stated for a finite group, a character
-  and the even torus with `L > 2`; the counts are evaluated on every lattice
-  whose bond classes are perfect matchings, and the model's bounds are stated
-  in closed form on the even torus. Counting all meeting triples gives the
-  coefficients 40 of `β²ε` and 21/2 of `λ³` at `d = 2`; leaving out the
-  triples whose nested commutators vanish (`[[B_p, E_e], B_p']` with `e ∉ p'`,
-  by the Jacobi identity, and third bonds avoiding the far end points of two
-  bonds) gives the source's `16(d - 1)²` and `(2d - 1)((4d - 1)/3 + 1/2)`, so
-  every coefficient of `secondordertrott` is reproduced and the omitted
-  triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
-  `max|f| = 2`. On the periodic hypercubic lattice `(ℤ_L)^d` (`L > 2` even,
-  `𝒩_links = d L^d`) the model's first- and second-order bounds are stated in
-  closed form for every `d`, the sharp second-order one reproducing
-  `secondordertrott` plus the two omitted triples; the source's
-  `𝒩_links = d(L - 1)L^{d-1}` (line 587) counts the links of open boundary
-  conditions. On that open lattice both bounds hold with
-  `𝒩_links = d(L - 1)L^{d-1}` for every `d` and `L`, in any order of the classes
-  (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
-  classes differ in size, the meeting pairs are counted as pairs. The count of
-  all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+  appendix bounds. For the Kogut–Susskind Hamiltonian with links in the
+  group-element basis both bounds are proved with every constant of lines
+  1120–1180, for any `d_U` and every lattice with square plaquettes whose `2d`
+  classes of links are matchings; a unitary change of fermion modes replaces
+  `𝒰_W` (local fix), and the triples with vanishing nested commutators
+  (`[[B_p, E_e], B_p']` with `e ∉ p'`, by the Jacobi identity, and third bonds
+  avoiding the far end points of two bonds) carry weight zero. The omitted
+  triples add `8(d - 1)βελ` and `2εMλ`. The staggered model of a finite group
+  has the bounds on the even torus with `L > 2`, on `(ℤ_L)^d` with `L > 2`
+  even and `𝒩_links = d L^d`, and on the open lattice with the source's
+  `𝒩_links = d(L - 1)L^{d-1}` (line 587) for every `d` and `L`, in any order of
+  the classes. The printed `d = 3` bounds take `max|f| = 2`.
