@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Models.FiniteGroupFermion.Digital
-import LGTLean.Reduction.Digital.TrotterFermionic
+import LGTLean.Reduction.Digital.TrotterAnyOrder
 
 /-!
 # The Trotter bounds of a finite gauge group with staggered fermions in closed form
@@ -50,6 +50,7 @@ character (`d_U = 1`). Documented in `docs/paper-gaps/bzfc18_trotter_constants.t
 
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_lattice`,
   `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_lattice` — the bounds on a lattice.
+* `LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_lattice` — the fourth-order formula.
 * `LGT.FiniteGroupFermion.isMatchingSplitting_torus` — the four parts of the torus are matchings.
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_closedForm`,
   `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_closedForm` — the bounds on the torus.
@@ -176,6 +177,36 @@ theorem norm_exp_sub_symmetricTrotter_le_lattice
     (𝕂).norm_electric_le (𝕂).norm_magnetic_le (norm_mul_staggeredSign_le π m) (fun _ ↦ le_rfl)
     (KogutSusskind.bondLinks_linkHopping _ _ _ _ _ _ _ _) hlinks hdeg hcls hq t hN
   simpa only [Fintype.card_unit, Nat.cast_one, mul_one, one_pow] using h
+
+/-- **The fourth-order Trotter error on a bipartite lattice with square plaquettes**: under the
+hypotheses of `norm_exp_sub_trotter_le_lattice`, and for `J` at least the norms `ε` and `β` of the
+electric and magnetic terms, `|M|` and `|λ_GM|`, `N` steps of Suzuki's formula `𝒮₄` over the parts
+in any order differ from `e^{-iHt}` by at most
+`(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J ((d + 1) 𝒩_links + #V)`. The formula and the scaling
+with nested commutators are those of arXiv:1912.08854, `theory.tex`, lines 268–291. -/
+theorem norm_suzukiFour_sub_exp_le_lattice {J : ℝ} (hJE : (𝕂).electricNorm ≤ J)
+    (hJB : (𝕂).magneticNorm ≤ J) (hJM : ‖m‖ ≤ J) (hJGM : ‖lamGM‖ ≤ J)
+    {order : List (Fin (2 * d + 3))} (horder : order.Perm univ.toList) (t : ℝ) {N : ℕ}
+    (hN : 0 < N) :
+    ‖productFormula
+          (fun k ↦ (-Complex.I) • (𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls k)
+          (suzukiList order 1) (t / N) ^ N -
+        NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ))‖ ≤
+      24 / 5 * (7 / 3) ^ 5 * (|t| ^ 5 / N ^ 4) * (2 * ((4 * d + 2) * J)) ^ 4 *
+        (J * ((d + 1) * Fintype.card E + Fintype.card V)) := by
+  have hloop : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by simpa [h] using hcls.card_ends e
+  have hinj : Function.Injective (𝔼) := by convert hcls.ends_injective
+  replace hcls : @IsMatchingSplitting V E LinearOrder.toDecidableEq _ _ (𝔼) cls := by
+    convert hcls
+  have hterm := fermionicTerm_latticeModel_swap c Λ π helec lamGM hρ hlamE hm helecH
+  exact KogutSusskind.norm_suzukiFour_fermionic_le_unitaryBond (K := 𝕂)
+    (hasUnitaryBonds_latticeModel c Λ π helec lamGM hloop hinj)
+    (KogutSusskind.isSelfAdjoint_magnetic _ hterm hρ.involutive)
+    (KogutSusskind.isSelfAdjoint_electric _ hterm) (KogutSusskind.isSelfAdjoint_mass _ hterm)
+    (fun e ↦ ((𝕂).norm_electric_le e).trans hJE) (fun p ↦ ((𝕂).norm_magnetic_le p).trans hJB)
+    (fun v ↦ by simpa using (norm_mul_staggeredSign_le π m v).trans hJM)
+    (fun _ ↦ by simpa [linkBond] using hJGM)
+    (KogutSusskind.bondLinks_linkHopping _ _ _ _ _ _ _ _) hlinks hdeg hcls horder t hN
 
 end Lattice
 

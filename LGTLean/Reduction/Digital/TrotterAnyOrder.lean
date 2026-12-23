@@ -249,8 +249,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   {grp : H → E} {bond : E → UnitaryBond V n A} {μ : V → ℂ}
 
 /-- **The formula `𝒮₄` for unitary bonds**: for the model of arXiv:1804.02082 (lines 395–401) on a
-lattice in `d` dimensions, with electric, magnetic and mass terms of norm at most `J` and
-`|t_l| d_U ≤ J` for the couplings `t_l`, `N` steps of `𝒮₄` over the parts
+lattice in `d` dimensions, with electric and magnetic terms of norm at most `J` and
+`|μ_v| d_U ≤ J`, `|t_l| d_U ≤ J` for the masses and the couplings, `N` steps of `𝒮₄` over the parts
 `H_B, H_E, H_M, H_{GM,1}, …, H_{GM,2d}` in any order have error at most
 `(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J ((d + 1) #E + #V)`. -/
 theorem norm_suzukiFour_fermionic_le_unitaryBond (hb : K.HasUnitaryBonds τ grp bond μ)
@@ -259,7 +259,7 @@ theorem norm_suzukiFour_fermionic_le_unitaryBond (hb : K.HasUnitaryBonds τ grp 
     (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) {J : ℝ}
     (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ J)
     (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ J)
-    (hM : ∀ v, ‖S.matterEmb v (K.mass v)‖ ≤ J)
+    (hμ : ∀ v, ‖μ v‖ * Fintype.card n ≤ J)
     (hlam : ∀ l, ‖(bond l).coupling‖ * Fintype.card n ≤ J)
     (hbl : ∀ e, K.bondLinks grp e = {e}) (hlinks : ∀ p, (K.plaquette p).2.links.card = 4) {d : ℕ}
     (hdeg : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card ≤ 4 * (d - 1))
@@ -277,7 +277,10 @@ theorem norm_suzukiFour_fermionic_le_unitaryBond (hb : K.HasUnitaryBonds τ grp 
   rcases a with p | e | v | l
   · exact hB p
   · exact hE e
-  · exact hM v
+  · change ‖S.matterEmb v (K.mass v)‖ ≤ J
+    rw [hb.mass_eq, map_smul, norm_smul]
+    exact (mul_le_mul_of_nonneg_left (norm_matterEmb_number_le hb.isJWString hb.isCAR
+      hb.star_jwAnnihilation v) (norm_nonneg _)).trans (hμ v)
   · change ‖K.bondTerm τ grp l‖ ≤ J
     rw [hb.bondTerm_eq]
     exact (norm_unitaryBondTerm_le hb.isJWString hb.isCAR hb.star_jwAnnihilation
