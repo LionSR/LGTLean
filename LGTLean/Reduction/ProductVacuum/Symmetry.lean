@@ -10,11 +10,11 @@ import QICLean.Algebra.Kronecker.PiKronecker
 # Symmetries of a weakly perturbed product vacuum
 
 Let `H = Σ_e ε_e + Σ_p V_p` be a weak perturbation of a product vacuum
-(`LGT.ProductVacuum.IsWeakPerturbationIn`), and let `S = e^T` be the operator that dresses its vacuum,
-`S |o⟩ = ψ`. Let `W = ⊗_e w_e` be a product matrix that fixes the vacuum state of every site and
-maps the excited states of a site to excited states. Then `W` is an endomorphism of the algebra of
-excitations, `W a†(T) = a†(W T) W`, so if `W` commutes with `H` the cluster equation can be solved
-among the functions `T` fixed by `W`, and then `W` commutes with `S`.
+(`LGT.ProductVacuum.IsWeakPerturbationIn`), and let `S = e^T` be the operator that dresses its
+vacuum, `S |o⟩ = ψ`. Let `W = ⊗_e w_e` be a product matrix that fixes the vacuum state of every site
+and maps the excited states of a site to excited states. Then `W` is an endomorphism of the algebra
+of excitations, `W a†(T) = a†(W T) W`, so if `W` commutes with `H` the cluster equation can be
+solved among the functions `T` fixed by `W`, and then `W` commutes with `S`.
 
 So `S` can be chosen to commute with an arbitrary, in particular a nonabelian, group of such
 symmetries. If an eigenvector `φ` of `H` belongs to a sector of the symmetry, `S⁻¹ φ` belongs to
