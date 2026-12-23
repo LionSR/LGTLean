@@ -77,8 +77,8 @@ tensors (\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion} in
 kept apart from the weight). The gauge $W=\bigoplus_j\bigoplus_qV_{j,q}$
 conjugates $B$ into the presentation with basis tensors $B_j$ and weights
 $\mu_{j,q}e^{i\varphi_{j,q}}$
-(\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_reduction}), and the
-transformation law is covariant under it: the theorem holds with
+(\texttt{LGT.MPS.copySum\_conj}), and the transformation law is covariant
+under it: the theorem holds with
 $X(g)=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_j(g)V_{j,q}$, a projective
 representation with the multiplier of $\mathcal R$. Each $X_j(g)$ is unitary
 when $\mathcal R(g)$ is. With the copies $B_{j,q}$ in canonical form II as
@@ -218,32 +218,21 @@ Normal case, in \texttt{LGTLean/States/PureGaugeSymmetry.lean}:
 \texttt{LGT.MPS.exists\_unitary\_projectiveRepresentation\_of\_twist\_mul\_twist\_eq}
 that start from the two-site identity.
 
-Canonical form, in \texttt{LGTLean/States/PureGaugeSymmetryCF.lean}:
-\texttt{LGT.MPS.basis\_twist\_mul\_twist\_eq\_of\_pair\_invariant} (the
-two-site identity for every block),
-\texttt{LGT.MPS.toTensor\_exists\_gl\_of\_pair\_invariant} (the lemma),
-\texttt{LGT.MPS.toTensor\_exists\_projective\_of\_gauge\_invariant} and
-\texttt{LGT.MPS.toTensor\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
-(the theorem, with $X=\bigoplus_j\bigoplus_qX_j$ written
-\texttt{LGT.MPS.copyBlockDiagonal}), and the block-by-block forms
-\texttt{LGT.MPS.basis\_exists\_gl\_of\_pair\_invariant},
-\texttt{LGT.MPS.basis\_exists\_projective\_of\_gauge\_invariant} and
-\texttt{LGT.MPS.basis\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}.
-For the expansion \texttt{eq:BNTexpansion} with gauges, in the same file:
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_twist\_mul\_twist\_eq\_of\_pair\_invariant},
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_gl\_of\_pair\_invariant},
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_projective\_of\_gauge\_invariant},
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.basis\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
-(block by block), and
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_gl\_of\_pair\_invariant},
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_projective\_of\_gauge\_invariant} and
+Canonical form, the expansion \texttt{eq:BNTexpansion} with gauges, in
+\texttt{LGTLean/States/PureGaugeSymmetryCF.lean}:
+\texttt{LGT.MPS.IsBNTExpansion.basis\_twist\_mul\_twist\_eq\_of\_pair\_invariant}
+(the two-site identity for every block),
+\texttt{LGT.MPS.IsBNTExpansion.copySum\_exists\_gl\_of\_pair\_invariant} (the lemma),
+\texttt{LGT.MPS.IsBNTExpansion.copySum\_exists\_projective\_of\_gauge\_invariant} and
 \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.copySum\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}
-(the theorem, with $X=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_jV_{j,q}$).
+(the theorem, with the $X_j$ of every block and
+$X=\bigoplus_j\bigoplus_qV_{j,q}^{-1}X_jV_{j,q}$, written
+\texttt{LGT.MPS.copyVirtual}), and the case without gauges
+\texttt{LGT.MPS.toTensor\_exists\_unitary\_projectiveRepresentation\_of\_gauge\_invariant}.
 
 The reduction, in \texttt{LGTLean/States/BNTExpansion.lean}:
 \texttt{LGT.MPS.IsBNTExpansion}, \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion},
 \texttt{LGT.MPS.copySum\_conj},
-\texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_reduction},
 \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion.exists\_presentation\_mpv\_eq},
 \texttt{LGT.MPS.IsBNTExpansion.exists\_leftCanonical},
 \texttt{LGT.MPS.IsBNTExpansion.exists\_presentation\_mpv\_eq} and

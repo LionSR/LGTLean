@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.PeriodicAverage
+import LGTLean.Net.PeriodicAverage
+import LGTLean.Net.TrotterLocal
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -448,13 +449,6 @@ theorem norm_generator_le {N X : A} (hN : IsSelfAdjoint N) {lam : ℝ} (hl : 0 <
     _ = π / (2 * lam) * x := by
         field_simp
 
-theorem norm_lie_le_two_mul {x y : A} {a b : ℝ} (hx : ‖x‖ ≤ a) (hy : ‖y‖ ≤ b) :
-    ‖⁅x, y⁆‖ ≤ 2 * a * b := by
-  rw [Ring.lie_def]
-  refine (norm_mul_sub_mul_le x y).trans ?_
-  have := mul_le_mul hx hy (norm_nonneg _) ((norm_nonneg x).trans hx)
-  linarith
-
 namespace LocalTerms
 
 variable {h : ι → A} {V : κ → A} {Y : κ → Finset ι} {nb : κ → Finset κ} {z : ℕ} {J : ℝ}
@@ -501,21 +495,16 @@ theorem norm_lie_sum_le {α β : Type*} (s : Finset α) (t : Finset β) {a : α 
     (hax : ∀ i ∈ s, ‖a i‖ ≤ x) (hby : ∀ j ∈ t, ‖b j‖ ≤ y) {m : ℕ}
     (hm : ∀ i ∈ s, (t.filter fun j ↦ Adjacent nb (F i) (F' j)).card ≤ m) :
     ‖⁅∑ i ∈ s, a i, ∑ j ∈ t, b j⁆‖ ≤ s.card * m * (2 * x * y) := by
-  rw [Ring.lie_def]
-  refine (norm_sum_mul_sum_sub_le s t a b (fun i j ↦ Adjacent nb (F i) (F' j))
+  refine (ProductFormula.norm_lie_sum_le a b (fun i j ↦ Adjacent nb (F i) (F' j)) s t
     fun i hi j hj hij ↦ L.commute (ha i hi) (hb j hj) hij).trans ?_
-  calc ∑ i ∈ s, ∑ j ∈ t with Adjacent nb (F i) (F' j), 2 * ‖a i‖ * ‖b j‖
+  calc ∑ i ∈ s, ∑ j ∈ t with Adjacent nb (F i) (F' j), ‖⁅a i, b j⁆‖
       ≤ ∑ i ∈ s, (m : ℝ) * (2 * x * y) := by
         refine Finset.sum_le_sum fun i hi ↦ ?_
-        calc _ ≤ ∑ j ∈ t with Adjacent nb (F i) (F' j), 2 * x * y := by
-              refine Finset.sum_le_sum fun j hj ↦ ?_
-              have h1 := hax i hi
-              have h2 := hby j (Finset.mem_filter.mp hj).1
-              gcongr
-          _ ≤ _ := by
-              rw [Finset.sum_const, nsmul_eq_mul]
-              gcongr
-              exact hm i hi
+        refine (Finset.sum_le_card_nsmul _ _ (2 * x * y) fun j hj ↦
+          norm_lie_le_of_le (hax i hi) (hby j (Finset.mem_filter.mp hj).1)).trans ?_
+        rw [nsmul_eq_mul]
+        gcongr
+        exact hm i hi
     _ = _ := by
         rw [Finset.sum_const, nsmul_eq_mul]
         ring
@@ -618,7 +607,7 @@ theorem norm_pairTerm_le {lam : ℝ} (hl : 0 < lam) (p : κ × κ) :
     have := norm_average_le (V p.2) hN
     linarith [L.norm_le p.2]
   rw [pairTerm, norm_smul, Real.norm_of_nonneg (by norm_num)]
-  have h3 := norm_lie_le_two_mul h1 h2
+  have h3 := norm_lie_le_of_le h1 h2
   linarith
 
 omit [DecidableEq κ] in
@@ -688,7 +677,7 @@ theorem norm_rotation_sub_le {lam : ℝ} (hl : 0 < lam) :
       (F := fun p ↦ {p.1, p.2}) (F' := fun k ↦ {k})
       (fun p _ ↦ ((hSl p.1).mono (by simp)).lie ((hXl p.2).mono (by simp)))
       (fun k _ ↦ hSl k) (x := 2 * s * x) (by positivity) hs0
-      (fun p _ ↦ norm_lie_le_two_mul (hSn p.1) (hXn p.2)) (fun k _ ↦ hSn k)
+      (fun p _ ↦ norm_lie_le_of_le (hSn p.1) (hXn p.2)) (fun k _ ↦ hSn k)
       (fun p _ ↦ L.card_adjacent_single_le p)
     refine h1.trans ?_
     push_cast
