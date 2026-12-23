@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Realization.GroupElementUnitary
 import LGTLean.Reduction.Digital.TermNorms
-import LGTLean.Reduction.GaussPenaltyColouring
+import LGTLean.Reduction.GaussPenaltyLinkHopping
 import LGTLean.Rep.GaussProjectorNet
 
 /-!
@@ -36,8 +36,8 @@ Here `λ₁ = 60 π e^{-κ'} J(κ₀) / (κ₀ - κ')`, and the strength of the 
 ```
 J(κ) = g e^{2 κ} (ε + 2 t d_U) + e^κ μ + p e^{s κ} β d_U + b e^{r κ} δ
 ```
-(`couplingStrength`) if at most `g` links end at a vertex, at most `p` plaquettes with at most `s`
-vertices pass through it, and it lies in at most `b` of the sets `T_j`, which have at most `r`
+(`LGT.couplingStrength`) if at most `g` links end at a vertex, at most `p` plaquettes with at most
+`s` vertices pass through it, and it lies in at most `b` of the sets `T_j`, which have at most `r`
 vertices, and `ε`, `μ`, `β`, `t`, `δ` bound `‖Π_e‖`, `‖M_v‖`, `|β_p|`, `|t_e|` and `‖W_j‖`.
 
 Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254, for the
@@ -50,7 +50,6 @@ arXiv:1607.08121, lines 389–425, and arXiv:1804.02082, lines 150–188.
 * `LGT.FiniteGroupFermion.IsFermionSystem` — a finite group with fermions on configuration matrices.
 * `LGT.FiniteGroupFermion.IsFermionSystem.net` — the net over the vertices with the Gauss laws
   `1 - P_v` localized at the vertices.
-* `LGT.FiniteGroupFermion.couplingStrength` — `J(κ)`.
 
 ## Main results
 
@@ -94,17 +93,6 @@ structure IsFermionSystem (S : GaugeSystem Λ D AL AM (Matrix ((E → G) × M) (
   isCAR : ∀ v, (S.matter v).IsCAR
   isSelfAdjointString : IsSelfAdjointString S τ
   isAdjointMatter : IsAdjointMatter S
-
-/-- **The strength of the Hamiltonian at a vertex**,
-`J(κ) = g e^{2 κ} (ε + 2 t d_U) + e^κ μ + p e^{s κ} β d_U + b e^{r κ} δ`. -/
-def couplingStrength (g p s b r dU : ℕ) (ε μ β t δ κ : ℝ) : ℝ :=
-  g * (Real.exp (κ * 2) * (ε + 2 * (t * dU))) + Real.exp κ * μ +
-    p * (Real.exp (κ * s) * (β * dU)) + b * (Real.exp (κ * r) * δ)
-
-theorem couplingStrength_nonneg (g p s b r dU : ℕ) (ε μ β t δ : ℝ≥0) (κ : ℝ) :
-    0 ≤ couplingStrength g p s b r dU ε μ β t δ κ := by
-  unfold couplingStrength
-  positivity
 
 variable [LinearOrder V] [Fintype V] {τ : ∀ v, AM v} {Q : ∀ e, G → AL e}
 
@@ -166,14 +154,6 @@ variable {elec : ∀ e, AL e} {helec : ∀ e, elec e ∈ (S.link e).invariants} 
 local notation "𝕂" =>
   KogutSusskind.linkHopping S elec helec mass hmass plaq β t fun e ↦ star (t e)
 
-omit [Fintype P] [Fintype V] in
-/-- The vertices of a hop along a link are the ends of the link. -/
-theorem vertices_hop_linkHopping (i : E × Bool) :
-    ((𝕂).hop i).2.2.vertices = Λ.linkEnds i.1 := by
-  obtain ⟨e, _ | _⟩ := i
-  · rfl
-  · exact pair_comm _ _
-
 section Bounds
 
 variable {J : Type*} [Fintype J] {T : J → Finset V}
@@ -190,66 +170,20 @@ include hS hloop hg hp hsz hb hr hε hμ hβ ht hδ in
 /-- **The numbers and the strengths of the terms** of the Hamiltonian, from the degree of the
 lattice and the couplings: a hopping term has two vertices and norm at most `t₀ d_U`, and a
 magnetic term norm at most `β₀ d_U`. -/
-def termBounds : (𝕂).TermBounds ((𝕂).fermionicTerm τ) T W where
-  degree := g
-  plaquettes := p
-  plaquetteSize := s
-  hops := g * 2
-  hopSize := 2
-  breaking := b
-  breakingSize := r
-  electricStrength := ε
-  massStrength := μ
-  magneticStrength := β₀ * Fintype.card n
-  hopStrength := t₀ * Fintype.card n
-  breakingStrength := δ
-  card_links := hg
-  card_plaquettes := hp
-  card_plaquette := hsz
-  card_hops x := by
-    have h1 : ({i | x ∈ ((𝕂).hop i).2.2.vertices} : Finset (E × Bool)) =
-        ({e | x ∈ Λ.linkEnds e} : Finset E) ×ˢ (univ : Finset Bool) := by
-      ext i
-      simp only [mem_filter, mem_univ, true_and, mem_product, and_true]
-      rw [vertices_hop_linkHopping]
-    rw [h1, card_product, card_univ, Fintype.card_bool]
-    exact Nat.mul_le_mul_right _ (hg x)
-  card_hop i := by
-    rw [vertices_hop_linkHopping]
-    exact Λ.card_linkEnds_le _
-  card_breaking := hb
-  card_support := hr
-  norm_electric := hε
-  norm_mass := hμ
-  norm_magnetic q := by
-    change ‖β q • S.wilsonLoop (plaq q).2‖ ≤ _
-    rw [norm_smul]
-    push_cast
-    exact mul_le_mul (hβ q) (norm_wilsonLoop_le hS.isGroupElementBasis hS.isLinkDiagonal
-      hS.mem_unitaryGroup _) (norm_nonneg _) β₀.coe_nonneg
-  norm_hop i := by
-    obtain ⟨e, _ | _⟩ := i
-    · change ‖t e • S.fermionHopping τ _‖ ≤ _
-      rw [norm_smul]
-      push_cast
-      exact mul_le_mul (ht e) (norm_fermionHopping_forward_le hS.isGroupElementBasis
-        hS.isLinkDiagonal hS.mem_unitaryGroup hS.isJWString hS.isCAR hS.isSelfAdjointString
-        hS.isAdjointMatter (hloop e)) (norm_nonneg _) t₀.coe_nonneg
-    · change ‖star (t e) • S.fermionHopping τ _‖ ≤ _
-      rw [norm_smul, norm_star]
-      push_cast
-      exact mul_le_mul (ht e) (norm_fermionHopping_backward_le hS.isGroupElementBasis
-        hS.isLinkDiagonal hS.mem_unitaryGroup hS.isJWString hS.isCAR hS.isSelfAdjointString
-        hS.isAdjointMatter (hloop e)) (norm_nonneg _) t₀.coe_nonneg
-  norm_breaking := hδ
+def termBounds : (𝕂).TermBounds ((𝕂).fermionicTerm τ) T W :=
+  KogutSusskind.linkHoppingTermBounds τ elec helec mass hmass plaq β t (fun e ↦ star (t e)) T W hg
+    hp hsz hb hr hε hμ hβ ht (fun e ↦ (norm_star _).trans_le (ht e)) hδ
+    (fun _ ↦ norm_wilsonLoop_le hS.isGroupElementBasis hS.isLinkDiagonal hS.mem_unitaryGroup _)
+    (fun e ↦ norm_fermionHopping_forward_le hS.isGroupElementBasis hS.isLinkDiagonal
+      hS.mem_unitaryGroup hS.isJWString hS.isCAR hS.isSelfAdjointString hS.isAdjointMatter
+      (hloop e))
+    fun e ↦ norm_fermionHopping_backward_le hS.isGroupElementBasis hS.isLinkDiagonal
+      hS.mem_unitaryGroup hS.isJWString hS.isCAR hS.isSelfAdjointString hS.isAdjointMatter (hloop e)
 
 theorem strength_termBounds (κ : ℝ) :
     (termBounds elec helec mass hmass plaq β t T W hS hloop hg hp hsz hb hr hε hμ hβ ht
-      hδ).strength κ = couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ := by
-  rw [KogutSusskind.TermBounds.strength, couplingStrength]
-  simp only [termBounds]
-  push_cast
-  ring
+      hδ).strength κ = couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ :=
+  KogutSusskind.strength_linkHoppingTermBounds _ _ _ _ _ _ _ _ _ _ _ _ _ _ κ
 
 end Bounds
 
@@ -285,15 +219,8 @@ include hS hel hma hρ hρv in
 theorem star_gather_linkHopping :
     star (gather (𝕂).vertexSupport ((𝕂).fermionicTerm τ)) =
       gather (𝕂).vertexSupport ((𝕂).fermionicTerm τ) :=
-  star_gather (KogutSusskind.linkHoppingSwap_involutive hρ.involutive).toPerm
-    (by
-      rintro (e | v | q | i)
-      · rfl
-      · rfl
-      · exact hρv q
-      · change ((𝕂).hop _).2.2.vertices = ((𝕂).hop _).2.2.vertices
-        rw [vertices_hop_linkHopping, vertices_hop_linkHopping])
-    fun i ↦ fermionicTerm_linkHopping_swap hS hel hma hρ i
+  KogutSusskind.star_gather_linkHopping hρ.involutive hρv
+    (fermionicTerm_linkHopping_swap hS hel hma hρ)
 
 variable [Invertible (Fintype.card G : ℂ)] (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {J : Type*} [Fintype J]
   {T : J → Finset V} {W : J → Matrix ((E → G) × M) ((E → G) × M) ℂ}
@@ -364,7 +291,7 @@ theorem exists_linear_protection (hWT : ∀ j, W j ∈ hS.net.region (T j)) (Γ 
       · exact isConnectedIn_singleton Γ v
       · exact hΓp q
       · change IsConnectedIn Γ ((𝕂).hop i).2.2.vertices
-        rw [vertices_hop_linkHopping]
+        rw [KogutSusskind.vertices_hop_linkHopping]
         exact isConnectedIn_pair (hΓl i.1)) hΓT hR hN
   refine ⟨c, hc, fun {κ₀ κ' lam} hl hκ' hκ hlam v x ↦ ?_⟩
   simp only [strength_termBounds] at h1
@@ -400,7 +327,7 @@ theorem exists_linear_protection_of_degree (hWT : ∀ j, W j ∈ hS.net.region (
     (fun v ↦ (isIdempotentElem_gaussLaw v).hasIntegerSpectrum) one_le_two abs_sub_lt_two
     (star_gather_linkHopping hS hel hma hρ hρv) hW
     ((𝕂).fermionicTerm_mem_vertexNet hS.isJWString hτm hS.isGaussLaw) hWT hz
-    (by simpa [KogutSusskind.TermBounds.neighbours, termBounds] using hB) hN
+    ((KogutSusskind.neighbours_linkHoppingTermBounds _ _ _ _ _ _ _ _ _ _ _ _ _ _).trans_le hB) hN
   refine ⟨c, hc, fun {κ₀ κ' lam} hl hκ' hκ hlam v x ↦ ?_⟩
   simp only [strength_termBounds] at h1
   have hJ : 0 ≤ couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ₀ :=
