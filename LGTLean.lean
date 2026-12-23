@@ -212,6 +212,9 @@ import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.FermionModes
+import LGTLean.Net.Trotter
+import LGTLean.Net.TrotterLocal
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
@@ -298,7 +301,6 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.DressedHop
-import LGTLean.Reduction.Digital.FermionModes
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.SiteResolution
@@ -313,11 +315,9 @@ import LGTLean.Reduction.Digital.PhaseCancellationTorus
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
-import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterCount
 import LGTLean.Reduction.Digital.TrotterFermionic
 import LGTLean.Reduction.Digital.TrotterGauge
-import LGTLean.Reduction.Digital.TrotterLocal
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterSplitting
 import LGTLean.Reduction.Digital.UnitaryBond

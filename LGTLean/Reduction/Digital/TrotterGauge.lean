@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.StringEnergy
-import LGTLean.Reduction.Digital.TrotterLocal
+import LGTLean.Net.TrotterLocal
 
 /-!
 # The Trotter error of the electric and magnetic Hamiltonians
@@ -97,7 +97,7 @@ theorem norm_lie_electric_magnetic_le {ε β : ℝ}
     ‖⁅S.electric K.electric, ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2⁆‖ ≤
       2 * ε * β * ∑ e, ((Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card : ℝ) := by
   refine (ProductFormula.norm_lie_sum_le _ _ (fun e p ↦ e ∈ (K.plaquette p).2.links)
-    (fun e p h ↦ K.commute_electric_magnetic h) _ _).trans ?_
+    _ _ fun e _ p _ h ↦ K.commute_electric_magnetic h).trans ?_
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun e _ ↦ (Finset.sum_le_card_nsmul _ _ _ fun p _ ↦
     ProductFormula.norm_lie_le_of_le (hE e) (hB p)).trans_eq ?_

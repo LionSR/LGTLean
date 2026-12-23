@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.Digital.Trotter
+import LGTLean.Net.Trotter
 
 /-!
 # Trotter errors of a sum of local terms
@@ -20,7 +20,7 @@ The bounds `ν` are free: `2 w_a w_b` and `4 w_a w_b w_c` with `w_a = ‖f a‖`
 overlapping terms, the constants of Appendix `App:error` of the source the sharp ones.
 
 These statements mention no gauge theory and move to QICLean with
-`LGTLean.Reduction.Digital.Trotter`.
+`LGTLean.Net.Trotter`.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `Firstorder` and
 `Secondorder` (lines 532–557) and the counts of Appendix `App:error` (lines 1099–1182).
@@ -115,16 +115,16 @@ section Sums
 
 variable {R : Type*} [NormedRing R] {T T' : Type*}
 
-/-- **The commutator of two sums of local terms**: if `f a` and `g b` commute unless `r a b`,
-then `‖[∑_A f, ∑_B g]‖ ≤ ∑_{a ∈ A} ∑_{b ∈ B, r a b} ‖[f a, g b]‖`. -/
+/-- **The commutator of two sums of local terms**: if `f a` and `g b`, `a ∈ A`, `b ∈ B`, commute
+unless `r a b`, then `‖[∑_A f, ∑_B g]‖ ≤ ∑_{a ∈ A} ∑_{b ∈ B, r a b} ‖[f a, g b]‖`. -/
 theorem norm_lie_sum_le (f : T → R) (g : T' → R) (r : T → T' → Prop)
-    [∀ a b, Decidable (r a b)] (hc : ∀ a b, ¬r a b → Commute (f a) (g b)) (A : Finset T)
-    (B : Finset T') :
+    [∀ a b, Decidable (r a b)] (A : Finset T) (B : Finset T')
+    (hc : ∀ a ∈ A, ∀ b ∈ B, ¬r a b → Commute (f a) (g b)) :
     ‖⁅∑ a ∈ A, f a, ∑ b ∈ B, g b⁆‖ ≤ ∑ a ∈ A, ∑ b ∈ B with r a b, ‖⁅f a, g b⁆‖ := by
   rw [finset_sum_lie]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ ↦ ?_)
-  rw [lie_finset_sum, ← Finset.sum_filter_of_ne fun b _ hb ↦
-    not_not.mp fun h ↦ hb (hc a b h).lie_eq]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a ha ↦ ?_)
+  rw [lie_finset_sum, ← Finset.sum_filter_of_ne fun b hb' hb ↦
+    not_not.mp fun h ↦ hb (hc a ha b hb' h).lie_eq]
   exact norm_sum_le _ _
 
 variable (f : T → R) (r : T → T → Prop) [DecidableRel r]
@@ -245,7 +245,8 @@ theorem norm_exp_sub_trotter_le_of_local {ν : T → T → ℝ}
   calc _ ≤ ∑ k with j < k, ∑ a with grp a = j, ∑ b with grp b = k ∧ r a b, ν a b := by
         refine Finset.sum_le_sum fun k hk ↦ ?_
         rw [← Ring.lie_def]
-        refine (norm_lie_sum_le f f r hc _ _).trans (Finset.sum_le_sum fun a ha ↦ ?_)
+        refine (norm_lie_sum_le f f r _ _ fun a _ b _ ↦ hc a b).trans
+          (Finset.sum_le_sum fun a ha ↦ ?_)
         rw [Finset.filter_filter]
         refine Finset.sum_le_sum fun b hb ↦ hν a b ?_ (Finset.mem_filter.mp hb).2.2
         rw [(Finset.mem_filter.mp ha).2, (Finset.mem_filter.mp hb).2.1]

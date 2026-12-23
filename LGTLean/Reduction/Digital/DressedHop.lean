@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.Digital.FermionModes
+import LGTLean.Net.FermionModes
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.TrotterMatter
 
