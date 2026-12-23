@@ -198,6 +198,12 @@ import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
+import LGTLean.Realization.CompactConvolution
+import LGTLean.Realization.CompactFourier
+import LGTLean.Realization.CompactLinkVariable
+import LGTLean.Realization.CompactPeterWeyl
+import LGTLean.Realization.CompactRegularRep
+import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
@@ -328,6 +334,7 @@ import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.SignFourier
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.EntrywiseIntegral
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner

@@ -1363,7 +1363,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   arXiv:1409.3085v2 `Fourier`, arXiv:1511.08426 `FTrans`)
 - [x] `L²(SU(2))` as the link space (`Realization/SU2RegularRep.lean`): the Haar measure is the
   only left invariant probability measure, hence right and inversion invariant; the normalized
-  matrix coefficients `√(2j + 1) D^j_{ab}` form a Hilbert basis (`peterWeylBasis`), the image
+  matrix coefficients `√(2j + 1) D^j_{ab}` form a Hilbert basis (`wignerFamily.peterWeylBasis haarSU2`), the image
   of the states `|j a b⟩`; the left and right regular representations act by linear isometry
   equivalences and `linkL2` intertwines them with the left and right translations of the link
   (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
@@ -1406,7 +1406,23 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
-  together with `Matrix.mulVecRepresentation`
+  together with `Matrix.mulVecRepresentation` and the compact files below
+- [x] the Fourier transform of a compact group (arXiv:1409.3085v2 `Fourier`, lines 93–110): for
+  every compact topological group with its Haar measure of mass one, great orthogonality
+  (`Realization/CompactSchur.lean`), the Peter–Weyl theorem by compact self-adjoint convolution
+  operators (`LGT.CompactGroup.IrrepFamily.orthogonal_coeffSpanL2`,
+  `Realization/CompactPeterWeyl.lean`), the existence of a complete family of unitary
+  irreducible representations (`dualFamily`), the Hilbert basis `√(dim j) D^j_{mn}` of `L²(G)` and
+  the unitary map from the Hilbert sum of the blocks, which intertwines the left and right
+  translations (`IrrepFamily.peterWeylBasis`, `fourier`, `linkL2_leftHom`, `linkL2_rightHom`,
+  `Realization/CompactFourier.lean`)
+- [x] the gauge link of a compact group on `L²(G)`, with `U_{mm'}` the multiplication by `D_{mm'}`,
+  and Proposition 3 of arXiv:1409.3085 with multiplicity labels (`LGT.CompactGroup.gaugeLink`,
+  `IrrepFamily.inner_U_repState_eq_sum`, `Realization/CompactLinkVariable.lean`)
+- [x] the spins are exactly the irreducible representations of `SU(2)`
+  (`LGT.SU2Irreps.wignerFamily`, `Realization/SU2RegularRep.lean`)
+- [ ] the representation and spin-network bases on `L²(G^E)`, all links, for a compact group;
+  `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by `D^{1/2}_{mm'}`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension

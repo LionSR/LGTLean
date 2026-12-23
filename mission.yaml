@@ -40,17 +40,17 @@ tasks:
       Done when: LGT.PEPS.RepBasis.gpeps_rowInvariant is applied to the SU(2) tensors with every spin on the links.
     why: The paper builds these states for SU(2) as well as U(1).
     adds: Clebsch-Gordan tensors over the infinite set of spins.
-  - id: lgt-compact-fourier
-    title: The representation basis of any compact group
+  - id: lgt-spin-networks-l2
+    title: Spin networks as functions of the link variables, for any compact group
     kind: formal
     paper: arxiv/1409.3085
-    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb14_finite_fourier_scope.tex
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Realization/CompactFourier.lean
     summary: >-
-      Prove that the group-element and representation bases of a link are related by a unitary transform. The library has
-      this for finite groups, and the Peter-Weyl theorem for SU(2).
-      Done when: the theorem holds for every compact group, with the Haar measure.
-    why: It joins the two descriptions of a link that the papers use, for SU(3) as well.
-    adds: The Peter-Weyl theorem for compact groups.
+      The library proves the Peter-Weyl theorem for one link and every compact group, and spin-network bases in the
+      representation basis. Join the two on a finite lattice.
+      Done when: the spin networks form a Hilbert basis of the gauge-invariant functions in L2 of all links.
+    why: It gives the gauge-invariant states as functions of the link variables, for SU(3) as well.
+    adds: The Fourier transform on many links, with its gauge action.
   - id: lgt-loop-lattice
     title: Plaquettes from fermions that move around loops, on a whole lattice
     kind: formal
