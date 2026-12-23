@@ -116,6 +116,15 @@ Source: arXiv:1503.02312v2, lines 1095–1104. -/
 def pureVacuum : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D) :=
   vacuum E D fun _ ↦ 1
 
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
+/-- The vacuum does not vanish. -/
+theorem pureVacuum_ne_zero [Finite V] [Finite E] : pureVacuum D V E ≠ 0 := fun h ↦ by
+  have := Fintype.ofFinite V
+  have := Fintype.ofFinite E
+  have h1 := congrArg (evalConfig (fun _ ↦ LinearMap.id) fun _ ↦ (1 : G)) h
+  rw [pureVacuum, evalConfig_vacuum, map_zero] at h1
+  simp at h1
+
 /-- **The vacuum is gauge invariant.** -/
 theorem pureVacuum_mem_physical : pureVacuum D V E ∈ (system Λ (noMatter V D)).physical := by
   refine ((system Λ (noMatter V D)).mem_physical_iff _).2 fun g ↦ ?_
