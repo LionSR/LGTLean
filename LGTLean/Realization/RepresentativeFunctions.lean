@@ -272,6 +272,49 @@ theorem sum_coeffInv_mul_coeff (a b : n) :
     rw [Matrix.mul_apply, Matrix.one_apply] at h
     split_ifs at h ⊢ <;> simpa using h
 
+/-- Representative functions depend on `g` through `D g` only. -/
+theorem apply_eq_of_map_eq {g h : G} (hgh : D g = D h) (f : Space D) : f.1 g = f.1 h := by
+  have hinv : D g⁻¹ = D h⁻¹ := left_inv_eq_right_inv (a := D g) (by rw [← map_mul]; simp)
+    (by rw [hgh, ← map_mul]; simp)
+  induction f using induction with
+  | coeff a b => rw [coeff_apply, coeff_apply, hgh]
+  | coeffInv a b => rw [coeffInv_apply, coeffInv_apply, hinv]
+  | algebraMap r => rfl
+  | add f f' hf hf' => rw [add_apply, add_apply, hf, hf']
+  | mul f f' hf hf' => rw [mul_apply, mul_apply, hf, hf']
+
+/-- **Representative functions of a product**: `f(x y) = Σ_k u_k(x) v_k(y)`, a finite sum with
+representative functions `u_k` and `v_k`. -/
+theorem exists_apply_mul_eq (f : Space D) : ∃ (κ : Type) (_ : Fintype κ) (u v : κ → Space D),
+    ∀ x y, f.1 (x * y) = ∑ k, (u k).1 x * (v k).1 y := by
+  induction f using induction with
+  | coeff a b =>
+    let e := (Fintype.equivFin n).symm
+    exact ⟨_, inferInstance, fun c ↦ coeff D a (e c), fun c ↦ coeff D (e c) b, fun x y ↦ by
+      simp only [coeff_apply, map_mul, Matrix.mul_apply]
+      exact (e.sum_comp fun c ↦ D x a c * D y c b).symm⟩
+  | coeffInv a b =>
+    let e := (Fintype.equivFin n).symm
+    exact ⟨_, inferInstance, fun c ↦ coeffInv D (e c) b, fun c ↦ coeffInv D a (e c), fun x y ↦ by
+      simp only [coeffInv_apply, _root_.mul_inv_rev, map_mul, Matrix.mul_apply,
+        mul_comm (D x⁻¹ _ b)]
+      exact (e.sum_comp fun c ↦ D y⁻¹ a c * D x⁻¹ c b).symm⟩
+  | algebraMap r =>
+    exact ⟨Unit, inferInstance, fun _ ↦ algebraMap 𝕜 _ r, fun _ ↦ 1, fun x y ↦ by simp⟩
+  | add f f' hf hf' =>
+    obtain ⟨κ, _, u, v, h⟩ := hf
+    obtain ⟨κ', _, u', v', h'⟩ := hf'
+    exact ⟨κ ⊕ κ', inferInstance, Sum.elim u u', Sum.elim v v', fun x y ↦ by
+      simp [add_apply, h, h']⟩
+  | mul f f' hf hf' =>
+    obtain ⟨κ, _, u, v, h⟩ := hf
+    obtain ⟨κ', _, u', v', h'⟩ := hf'
+    refine ⟨κ × κ', inferInstance, fun p ↦ u p.1 * u' p.2, fun p ↦ v p.1 * v' p.2, fun x y ↦ ?_⟩
+    rw [mul_apply, h, h', Finset.sum_mul_sum, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+    rw [mul_apply, mul_apply]
+    ring
+
 /-! ### The gauge link -/
 
 variable (D) in

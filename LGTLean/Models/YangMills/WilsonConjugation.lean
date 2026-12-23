@@ -16,17 +16,18 @@ the sum `Σ_{ij} W(p̄)_{ji} X W(p)_{ij}`, the trace of the matrix product `W(p�
 * `N X` if `X` commutes with the link variables of `p`
   (`LGT.GaugeSystem.trace_reverse_mul_diagonal_mul_of_commute`), in particular for every Wilson loop
   (`LGT.YangMills.trace_reverse_mul_wilsonLoop_mul`);
-* `N (E_e² + C)` if `X = E_e²` is the electric energy of a link of `p`, `Σ_a T_a T_a = C` and the
-  generators are traceless (`LGT.YangMills.trace_reverse_mul_casimir_mul`).
+* `N (E_e² + C) ± 2 E_{tr,e}` if `X = E_e²` is the electric energy of a link of `p` and
+  `Σ_a T_a T_a = C` (`LGT.YangMills.exists_trace_reverse_mul_casimir_mul`), where
+  `E_{tr} = Σ_a tr(T_a) E_a` (`LGT.RepFunctions.traceField`) vanishes for traceless generators.
 
 For one link this is the Leibniz rule
-`E² (U ψ) = U E² ψ + 2 Σ_a (E_a U) (E_a ψ) + (E² U) ψ`. The last term is `C U ψ`, and the cross term
-`Σ_a tr(U⁻¹ T_a U) E_a ψ` vanishes because the trace of `T_a` does. It is not zero for the generator
-of the centre of `U(N)`.
+`E² (U ψ) = U E² ψ + 2 Σ_a (E_a U) (E_a ψ) + (E² U) ψ`. The last term is `C U ψ`, and the
+cross term is `-2 Σ_a tr(U⁻¹ T_a U) E_a ψ = -2 Σ_a tr(T_a) E_a ψ`. It vanishes for `SU(N)`;
+for `U(N)` it is the electric field of the centre `U(1)`.
 
 These are identities of operators; nothing is assumed on the coupling. They give the energy of the
-string `W(p)_{ij} ψ` on any background `ψ`, and an upper bound on the string tension of `SU(N)` at
-every coupling (`LGTLean/Models/YangMills/StringTensionUpper.lean`).
+string `W(p)_{ij} ψ` on any background `ψ`, and an upper bound on the string tension at every
+coupling (`LGTLean/Models/YangMills/StringTensionUpper.lean`).
 
 Source of the operators: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 590–631 and `eq:KS_Ham`,
 line 699.
@@ -133,25 +134,36 @@ theorem casimir_mul_apply (T : ι → lieAlgebra D) (u f : Space D) :
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun a _ ↦ by ring
 
-/-- **One link**: `Σ_{ai} (U⁻¹)_{ai} E² U_{ia} = N (E² + C)` for traceless generators with
+/-- **The electric field of the trace**, `E_{tr} = Σ_a tr(T_a) E_a`: the component of the electric
+field along the centre `u(1)` of the Lie algebra. It vanishes for traceless generators. -/
+def traceField (T : ι → lieAlgebra D) : Module.End 𝕜 (Space D) :=
+  ∑ a, (T a).1.trace • leftGen D (T a)
+
+theorem traceField_apply (T : ι → lieAlgebra D) (f : Space D) :
+    traceField T f = ∑ a, (T a).1.trace • leftGen D (T a) f := by
+  simp [traceField, LinearMap.sum_apply]
+
+theorem traceField_eq_zero (htr : ∀ a, (T a).1.trace = 0) : traceField T = 0 := by
+  simp [traceField, htr]
+
+/-- **One link**: `Σ_{ai} (U⁻¹)_{ai} E² U_{ia} = N (E² + C) - 2 E_{tr}` for generators with
 `Σ_a T_a T_a = C`. -/
-theorem trace_linkUrev_mul_casimir_mul_linkU {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1)
-    (htr : ∀ a, (T a).1.trace = 0) :
+theorem trace_linkUrev_mul_casimir_mul_linkU {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1) :
     (linkUrev D * (Matrix.diagonal fun _ ↦ casimir T) * linkU D).trace =
-      Fintype.card n • (casimir T + C • 1) := by
+      Fintype.card n • (casimir T + C • 1) + (-2 : ℤ) • traceField T := by
   refine LinearMap.ext fun f ↦ ?_
   have h1 : ∑ a, ∑ i, coeffInv D a i * coeff D i a = algebraMap 𝕜 (Space D) (Fintype.card n) := by
     refine ext fun g ↦ ?_
     simp only [sum_apply, mul_apply, coeffInv_apply, coeff_apply, ← Matrix.mul_apply, ← map_mul,
       inv_mul_cancel, map_one, Matrix.one_apply_eq]
     simp
-  have h2 : ∀ c, ∑ a, ∑ i, coeffInv D a i * leftGen D (T c) (coeff D i a) = 0 := fun c ↦ by
+  have h2 : ∀ c, ∑ a, ∑ i, coeffInv D a i * leftGen D (T c) (coeff D i a) =
+      algebraMap 𝕜 (Space D) (-(T c).1.trace) := fun c ↦ by
     refine ext fun g ↦ ?_
     simp only [sum_apply, mul_apply, coeffInv_apply, leftGen_coeff_apply, mul_neg,
       Finset.sum_neg_distrib, ← Matrix.mul_apply]
-    change -(D g⁻¹ * ((T c).1 * D g)).trace = 0
-    rw [Matrix.trace_mul_comm, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one,
-      htr, neg_zero]
+    change -(D g⁻¹ * ((T c).1 * D g)).trace = -(T c).1.trace
+    rw [Matrix.trace_mul_comm, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply (M := linkUrev D * _),
     Matrix.mul_diagonal, LinearMap.sum_apply, Module.End.mul_apply, linkU_apply, linkUrev_apply,
     casimir_mul_apply, casimir_coeff_of_eq_smul hC, mul_add, Finset.sum_add_distrib]
@@ -160,7 +172,7 @@ theorem trace_linkUrev_mul_casimir_mul_linkU {C : 𝕜} (hC : ∑ a, (T a).1 * (
     simp only [← mul_assoc, ← Finset.sum_mul, h1]
     rw [← Algebra.smul_def, Nat.cast_smul_eq_nsmul]
   have h4 : ∑ a, ∑ i, coeffInv D a i *
-      (2 * ∑ c, leftGen D (T c) (coeff D i a) * leftGen D (T c) f) = 0 := by
+      (2 * ∑ c, leftGen D (T c) (coeff D i a) * leftGen D (T c) f) = (-2 : ℤ) • traceField T f := by
     have h5 : ∀ a i, coeffInv D a i *
         (2 * ∑ c, leftGen D (T c) (coeff D i a) * leftGen D (T c) f) =
         ∑ c, (coeffInv D a i * leftGen D (T c) (coeff D i a)) * (2 * leftGen D (T c) f) :=
@@ -169,33 +181,37 @@ theorem trace_linkUrev_mul_casimir_mul_linkU {C : 𝕜} (hC : ∑ a, (T a).1 * (
         exact Finset.sum_congr rfl fun c _ ↦ by ring
     simp only [h5]
     rw [Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm, Finset.sum_comm]
-    simp only [← Finset.sum_mul, h2, zero_mul, Finset.sum_const_zero]
+    simp only [← Finset.sum_mul, h2, traceField_apply, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [← Algebra.smul_def, zsmul_eq_mul, Algebra.smul_def, Algebra.smul_def, map_neg]
+    push_cast
+    ring
   have h6 : ∑ a, ∑ i, coeffInv D a i * (C • coeff D i a * f) = Fintype.card n • C • f := by
     have h7 : ∀ a i, coeffInv D a i * (C • coeff D i a * f) =
         (coeffInv D a i * coeff D i a) * (C • f) := fun a i ↦ by
       rw [smul_mul_assoc, mul_smul_comm, mul_smul_comm, mul_assoc]
     simp only [h7, ← Finset.sum_mul, h1]
     rw [← Algebra.smul_def, Nat.cast_smul_eq_nsmul]
-  rw [h3, h4, h6, add_zero, ← nsmul_add]
+  rw [h3, h4, h6, add_right_comm, ← nsmul_add]
   rfl
 
-/-- **One link, backwards**: `Σ_{ai} U_{ai} E² (U⁻¹)_{ia} = N (E² + C)` for traceless generators
+/-- **One link, backwards**: `Σ_{ai} U_{ai} E² (U⁻¹)_{ia} = N (E² + C) + 2 E_{tr}` for generators
 with `Σ_a T_a T_a = C`. -/
-theorem trace_linkU_mul_casimir_mul_linkUrev {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1)
-    (htr : ∀ a, (T a).1.trace = 0) :
+theorem trace_linkU_mul_casimir_mul_linkUrev {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1) :
     (linkU D * (Matrix.diagonal fun _ ↦ casimir T) * linkUrev D).trace =
-      Fintype.card n • (casimir T + C • 1) := by
+      Fintype.card n • (casimir T + C • 1) + (2 : ℤ) • traceField T := by
   refine LinearMap.ext fun f ↦ ?_
   have h1 : ∑ a, ∑ i, coeff D a i * coeffInv D i a = algebraMap 𝕜 (Space D) (Fintype.card n) := by
     refine ext fun g ↦ ?_
     simp only [sum_apply, mul_apply, coeffInv_apply, coeff_apply, ← Matrix.mul_apply, ← map_mul,
       mul_inv_cancel, map_one, Matrix.one_apply_eq]
     simp
-  have h2 : ∀ c, ∑ a, ∑ i, coeff D a i * leftGen D (T c) (coeffInv D i a) = 0 := fun c ↦ by
+  have h2 : ∀ c, ∑ a, ∑ i, coeff D a i * leftGen D (T c) (coeffInv D i a) =
+      algebraMap 𝕜 (Space D) (T c).1.trace := fun c ↦ by
     refine ext fun g ↦ ?_
     simp only [sum_apply, mul_apply, coeff_apply, leftGen_coeffInv_apply, ← Matrix.mul_apply]
-    change (D g * (D g⁻¹ * (T c).1)).trace = 0
-    rw [← Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.one_mul, htr]
+    change (D g * (D g⁻¹ * (T c).1)).trace = (T c).1.trace
+    rw [← Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.one_mul]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply (M := linkU D * _),
     Matrix.mul_diagonal, LinearMap.sum_apply, Module.End.mul_apply, linkU_apply, linkUrev_apply,
     casimir_mul_apply, casimir_coeffInv_of_eq_smul hC, mul_add, Finset.sum_add_distrib]
@@ -204,7 +220,8 @@ theorem trace_linkU_mul_casimir_mul_linkUrev {C : 𝕜} (hC : ∑ a, (T a).1 * (
     simp only [← mul_assoc, ← Finset.sum_mul, h1]
     rw [← Algebra.smul_def, Nat.cast_smul_eq_nsmul]
   have h4 : ∑ a, ∑ i, coeff D a i *
-      (2 * ∑ c, leftGen D (T c) (coeffInv D i a) * leftGen D (T c) f) = 0 := by
+      (2 * ∑ c, leftGen D (T c) (coeffInv D i a) * leftGen D (T c) f) =
+        (2 : ℤ) • traceField T f := by
     have h5 : ∀ a i, coeff D a i *
         (2 * ∑ c, leftGen D (T c) (coeffInv D i a) * leftGen D (T c) f) =
         ∑ c, (coeff D a i * leftGen D (T c) (coeffInv D i a)) * (2 * leftGen D (T c) f) :=
@@ -213,14 +230,18 @@ theorem trace_linkU_mul_casimir_mul_linkUrev {C : 𝕜} (hC : ∑ a, (T a).1 * (
         exact Finset.sum_congr rfl fun c _ ↦ by ring
     simp only [h5]
     rw [Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm, Finset.sum_comm]
-    simp only [← Finset.sum_mul, h2, zero_mul, Finset.sum_const_zero]
+    simp only [← Finset.sum_mul, h2, traceField_apply, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [← Algebra.smul_def, zsmul_eq_mul, Algebra.smul_def, Algebra.smul_def]
+    push_cast
+    ring
   have h6 : ∑ a, ∑ i, coeff D a i * (C • coeffInv D i a * f) = Fintype.card n • C • f := by
     have h7 : ∀ a i, coeff D a i * (C • coeffInv D i a * f) =
         (coeff D a i * coeffInv D i a) * (C • f) := fun a i ↦ by
       rw [smul_mul_assoc, mul_smul_comm, mul_smul_comm, mul_assoc]
     simp only [h7, ← Finset.sum_mul, h1]
     rw [← Algebra.smul_def, Nat.cast_smul_eq_nsmul]
-  rw [h3, h4, h6, add_zero, ← nsmul_add]
+  rw [h3, h4, h6, add_right_comm, ← nsmul_add]
   rfl
 
 theorem commute_linkU_linkU (a b c d : n) : Commute (linkU D a b) (linkU D c d) :=
@@ -296,13 +317,13 @@ theorem trace_reverse_mul_linkEmb_mul_of_notMem {x y : V} (p : Λ.Path x y) {e :
         (system Λ matter).link_commute (fun h : e = e' ↦ he (h ▸ he')) _ _⟩
 
 /-- The step of the induction at the link itself: `u` is the link variable or its inverse. -/
-theorem trace_reverse_mul_link_mul {C : 𝕜} {e : E} {y z : V} (q : Λ.Path y z) (he : e ∉ q.links)
-    {u' u : Matrix n n (Module.End 𝕜 (Space D))} {K : Module.End 𝕜 (Space D)}
-    (h : (u' * (Matrix.diagonal fun _ ↦ K) * u).trace = Fintype.card n • (K + C • 1)) :
+theorem trace_reverse_mul_link_mul {e : E} {y z : V} (q : Λ.Path y z) (he : e ∉ q.links)
+    {u' u : Matrix n n (Module.End 𝕜 (Space D))} {K K' : Module.End 𝕜 (Space D)}
+    (h : (u' * (Matrix.diagonal fun _ ↦ K) * u).trace = K') :
     ((system Λ matter).wilsonLine q.reverse * u'.map ((system Λ matter).linkEmb e) *
       (Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e K) *
       (u.map ((system Λ matter).linkEmb e) * (system Λ matter).wilsonLine q)).trace =
-      Fintype.card n • ((system Λ matter).linkEmb e K + C • 1) := by
+      (system Λ matter).linkEmb e K' := by
   have hM : u'.map ((system Λ matter).linkEmb e) *
       (Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e K) *
       u.map ((system Λ matter).linkEmb e) =
@@ -322,53 +343,77 @@ theorem trace_reverse_mul_link_mul {C : 𝕜} {e : E} {y z : V} (q : Λ.Path y z
       (fun i j k l ↦ commute_wilsonLine_wilsonLine Λ matter _ _ i j k l)
       ((system Λ matter).wilsonLine_mul_wilsonLine_reverse (fun _ ↦ gaugeLink_isInvertible D) q),
     ← AddMonoidHom.map_trace, h]
-  refine (map_nsmul ((system Λ matter).linkEmb e) _ _).trans ?_
-  rw [map_add, map_smul, map_one]
 
 /-- **The electric energy of a link of the string**:
-`Σ_{ij} W(p̄)_{ji} E_e² W(p)_{ij} = N (E_e² + C)` for a link `e` of a path `p` that follows no link
-twice, for traceless generators with `Σ_a T_a T_a = C`. -/
-theorem trace_reverse_mul_casimir_mul {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1)
-    (htr : ∀ a, (T a).1.trace = 0) {e : E} : ∀ {x y : V} (p : Λ.Path x y),
-      p.links.card = p.length → e ∈ p.links →
-      ((system Λ matter).wilsonLine p.reverse *
+`Σ_{ij} W(p̄)_{ji} E_e² W(p)_{ij} = N (E_e² + C) + s E_{tr,e}` for a link `e` of a path `p` that
+follows no link twice and generators with `Σ_a T_a T_a = C`. The number `s` is `-2` or `2`, for a
+link followed forwards or backwards. -/
+theorem exists_trace_reverse_mul_casimir_mul {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1) {e : E} :
+    ∀ {x y : V} (p : Λ.Path x y), p.links.card = p.length → e ∈ p.links →
+      ∃ s : ℤ, ((system Λ matter).wilsonLine p.reverse *
         (Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e (casimir T)) *
         (system Λ matter).wilsonLine p).trace =
-        Fintype.card n • ((system Λ matter).linkEmb e (casimir T) + C • 1)
+        (system Λ matter).linkEmb e
+          (Fintype.card n • (casimir T + C • 1) + s • traceField T)
   | _, _, .nil _, _, he => absurd he (Finset.notMem_empty e)
   | _, _, .forward e' q, hp, he => by
     obtain ⟨he', hq⟩ := q.notMem_links_of_card e' hp
     rw [GaugeSystem.wilsonLine_reverse_forward, GaugeSystem.wilsonLine_forward]
     by_cases hee : e = e'
     · subst hee
-      exact trace_reverse_mul_link_mul Λ matter q he'
-        (trace_linkUrev_mul_casimir_mul_linkU hC htr)
+      exact ⟨-2, trace_reverse_mul_link_mul Λ matter q he'
+        (trace_linkUrev_mul_casimir_mul_linkU hC)⟩
     · rw [trace_mul_diagonal_mul_of_commute
         ((system Λ matter).Urev_mul_U e' (gaugeLink_isInvertible D))
         fun i j ↦ (system Λ matter).link_commute hee _ _]
-      exact trace_reverse_mul_casimir_mul hC htr q hq ((Finset.mem_insert.1 he).resolve_left hee)
+      exact exists_trace_reverse_mul_casimir_mul hC q hq ((Finset.mem_insert.1 he).resolve_left hee)
   | _, _, .backward e' q, hp, he => by
     obtain ⟨he', hq⟩ := q.notMem_links_of_card e' hp
     rw [GaugeSystem.wilsonLine_reverse_backward, GaugeSystem.wilsonLine_backward]
     by_cases hee : e = e'
     · subst hee
-      exact trace_reverse_mul_link_mul Λ matter q he'
-        (trace_linkU_mul_casimir_mul_linkUrev hC htr)
+      exact ⟨2, trace_reverse_mul_link_mul Λ matter q he'
+        (trace_linkU_mul_casimir_mul_linkUrev hC)⟩
     · rw [trace_mul_diagonal_mul_of_commute
         ((system Λ matter).U_mul_Urev e' (gaugeLink_isInvertible D))
         fun i j ↦ (system Λ matter).link_commute hee _ _]
-      exact trace_reverse_mul_casimir_mul hC htr q hq ((Finset.mem_insert.1 he).resolve_left hee)
+      exact exists_trace_reverse_mul_casimir_mul hC q hq ((Finset.mem_insert.1 he).resolve_left hee)
 
-/-- **The electric energy conjugated by a string**: for a path `p` that follows no link twice,
-`Σ_{ij} W(p̄)_{ji} H_E W(p)_{ij} = N (H_E + k C |p|)` with `H_E = k Σ_e E_e²`. -/
-theorem trace_reverse_mul_electric_mul [Fintype E] {C : 𝕜}
-    (hC : ∑ a, (T a).1 * (T a).1 = C • 1) (htr : ∀ a, (T a).1.trace = 0) (k : 𝕜) {x y : V}
-    (p : Λ.Path x y) (hp : p.links.card = p.length) :
+/-- The electric energy of any link, on the path or not, conjugated by a string. -/
+theorem exists_trace_reverse_mul_smul_casimir_mul {C : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C • 1)
+    {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length) (e : E) : ∃ s : ℤ, ∀ k : 𝕜,
+    ((system Λ matter).wilsonLine p.reverse *
+      (k • Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e (casimir T)) *
+      (system Λ matter).wilsonLine p).trace = Fintype.card n •
+        ((system Λ matter).linkEmb e (k • casimir T) +
+          if e ∈ p.links then (k * C) • 1 else 0) +
+        (k * s) • (system Λ matter).linkEmb e (traceField T) := by
+  by_cases he : e ∈ p.links
+  · obtain ⟨s, hs⟩ := exists_trace_reverse_mul_casimir_mul Λ matter hC p hp he
+    refine ⟨s, fun k ↦ ?_⟩
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, map_smul, ite_eq_left he, hs, map_add,
+      map_nsmul, map_zsmul, map_add, map_smul, map_one, smul_add k, smul_comm k (Fintype.card n),
+      smul_add k, smul_smul k C, mul_smul k (s : 𝕜), Int.cast_smul_eq_zsmul]
+  · refine ⟨0, fun k ↦ ?_⟩
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, map_smul, ite_eq_right he,
+      trace_reverse_mul_linkEmb_mul_of_notMem Λ matter p he, add_zero, smul_comm, Int.cast_zero,
+      mul_zero, zero_smul, add_zero]
+
+/-- **The electric energy conjugated by a string**: for a path `p` that follows no link twice and
+generators with `Σ_a T_a T_a = C`,
+`Σ_{ij} W(p̄)_{ji} H_E W(p)_{ij} = N (H_E + k C |p|) + k Σ_e s_e E_{tr,e}` with `H_E = k Σ_e E_e²`
+and integers `s_e`. The last sum vanishes for traceless generators. -/
+theorem exists_trace_reverse_mul_electric_mul [Fintype E] {C : 𝕜}
+    (hC : ∑ a, (T a).1 * (T a).1 = C • 1) {x y : V} (p : Λ.Path x y)
+    (hp : p.links.card = p.length) : ∃ s : E → ℤ, ∀ k : 𝕜,
     ((system Λ matter).wilsonLine p.reverse *
       (Matrix.diagonal fun _ ↦ (system Λ matter).electric fun _ ↦ k • casimir T) *
       (system Λ matter).wilsonLine p).trace =
       Fintype.card n • ((system Λ matter).electric (fun _ ↦ k • casimir T) +
-        (k * C * p.length) • 1) := by
+        (k * C * p.length) • 1) +
+      ∑ e, (k * s e) • (system Λ matter).linkEmb e (traceField T) := by
+  choose s hs using exists_trace_reverse_mul_smul_casimir_mul Λ matter hC p hp
+  refine ⟨s, fun k ↦ ?_⟩
   have h1 : (Matrix.diagonal fun _ : n ↦ (system Λ matter).electric fun _ ↦ k • casimir T) =
       ∑ e, k • Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e (casimir T) := by
     ext1 i j
@@ -377,19 +422,13 @@ theorem trace_reverse_mul_electric_mul [Fintype E] {C : 𝕜}
     · subst h
       simp only [Matrix.smul_apply, Matrix.diagonal_apply_eq, GaugeSystem.electric, map_smul]
     · simp [Matrix.diagonal_apply_ne _ h]
-  have h2 : ∀ e, ((system Λ matter).wilsonLine p.reverse *
-      (k • Matrix.diagonal fun _ ↦ (system Λ matter).linkEmb e (casimir T)) *
-      (system Λ matter).wilsonLine p).trace = Fintype.card n •
-        ((system Λ matter).linkEmb e (k • casimir T) +
-          if e ∈ p.links then (k * C) • 1 else 0) := fun e ↦ by
-    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, map_smul]
-    split_ifs with he
-    · rw [trace_reverse_mul_casimir_mul Λ matter hC htr p hp he, smul_comm, smul_add, smul_smul]
-    · rw [trace_reverse_mul_linkEmb_mul_of_notMem Λ matter p he, add_zero, smul_comm]
-  rw [h1, Matrix.mul_sum, Matrix.sum_mul, Matrix.trace_sum, Finset.sum_congr rfl fun e _ ↦ h2 e,
-    Finset.sum_nsmul, Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.univ_inter,
-    Finset.sum_const, hp, ← Nat.cast_smul_eq_nsmul 𝕜 p.length, smul_smul, mul_comm (p.length : 𝕜)]
-  rfl
+  have h3 : (system Λ matter).electric (fun _ ↦ k • casimir T) =
+      ∑ e, (system Λ matter).linkEmb e (k • casimir T) := rfl
+  rw [h1, h3, Matrix.mul_sum, Matrix.sum_mul, Matrix.trace_sum,
+    Finset.sum_congr rfl fun e _ ↦ hs e k,
+    Finset.sum_add_distrib, Finset.sum_nsmul, Finset.sum_add_distrib, Finset.sum_ite_mem,
+    Finset.univ_inter, Finset.sum_const, hp, ← Nat.cast_smul_eq_nsmul 𝕜 p.length, smul_smul,
+    mul_comm (p.length : 𝕜)]
 
 end YangMills
 

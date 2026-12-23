@@ -247,8 +247,8 @@ structure IsAdaptedBasis (T : ι → lieAlgebra D) (F : Submodule ℂ (Space D))
 
 /-- **Every cutoff has an adapted eigenbasis of the electric energy.** -/
 theorem exists_isAdaptedBasis [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
-    {T : ι → lieAlgebra D} (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) {F : Submodule ℂ (Space D)} (hF : IsCutoff F) :
+    {T : ι → lieAlgebra D} (hT : ∀ a, (T a).1.IsHermitian) {F : Submodule ℂ (Space D)}
+    (hF : IsCutoff F) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (s : Finset κ),
       IsAdaptedBasis μ hD hU T F b ev s := by
   classical
@@ -257,7 +257,7 @@ theorem exists_isAdaptedBasis [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
   let _ : InnerProductSpace ℂ (Space D) := InnerProductSpace.ofCore core.toCore
   have := hF.finite
   obtain ⟨κ, b, ev, s, hb, hev, hs⟩ := exists_orthonormal_eigenbasis_adapted (T := casimir T)
-    (rank_space_le D) (fun f f' ↦ haarInner_casimir_comm μ hD hU hT h f f') (fun f ↦ by
+    (rank_space_le D) (haarInner_casimir_comm μ hD hU hT) (fun f ↦ by
       obtain ⟨W, hW, hf⟩ := exists_isCutoff_mem f
       exact ⟨W, hW.finite, hf, fun g hg ↦ hW.casimir_mem T hg⟩) F fun g hg ↦ hF.casimir_mem T hg
   refine ⟨κ, b, ev, s, fun f f' ↦ ?_, hev, hs⟩

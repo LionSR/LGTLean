@@ -309,25 +309,57 @@ def tangentHom {G : Type*} [Group G] {D : G →* Matrix n n ℂ}
       · simp
       · simp [mul_comm]
 
+/-- The electric field of the determinant at the identity. -/
+private theorem leftGen_det_one {G : Type*} [Group G] {D : G →* Matrix n n ℂ} (X : lieAlgebra D) :
+    (leftGen D X (Matrix.of (coeff D)).det).1 1 = -X.1.trace := by
+  have h2 : (tangentHom (leftDer D X)).mapMatrix (Matrix.of (coeff D)) =
+      1 + (DualNumber.eps : DualNumber ℂ) • (-X.1).map TrivSqZeroExt.inl := by
+    ext a b
+    · simp [tangentHom, Matrix.one_apply, apply_ite]
+    · simp [tangentHom, (isLeftGen_leftDer X).coeff, Matrix.one_apply, apply_ite]
+  have h1 := (tangentHom (leftDer D X)).map_det (Matrix.of (coeff D))
+  rw [h2, det_one_add_smul] at h1
+  have h3 := congrArg TrivSqZeroExt.snd h1
+  simpa [pow_two, Matrix.trace, TrivSqZeroExt.fst_sum, tangentHom, leftGen_apply] using h3
+
+/-- **The determinant is an eigenfunction of the electric fields**: `E_X det = -tr(X) det`. -/
+theorem leftGen_det {G : Type*} [Group G] {D : G →* Matrix n n ℂ} (X : lieAlgebra D) :
+    leftGen D X (Matrix.of (coeff D)).det = -X.1.trace • (Matrix.of (coeff D)).det := by
+  have hdet : ∀ g, ((Matrix.of (coeff D)).det : Space D).1 g = (D g).det := fun g ↦
+    (eval (D := D) g).map_det (Matrix.of (coeff D))
+  refine ext fun g ↦ ?_
+  have h1 : rightHom D g (Matrix.of (coeff D)).det = (D g).det • (Matrix.of (coeff D)).det :=
+    ext fun x ↦ by
+      rw [rightHom_apply, rightTranslate_apply, hdet, map_mul, det_mul, mul_comm, ← hdet x]
+      rfl
+  have h2 := congrArg (fun f : Space D ↦ f.1 1)
+    (LinearMap.congr_fun (commute_leftGen_rightHom X g).eq (Matrix.of (coeff D)).det)
+  simp only [Module.End.mul_apply, h1, map_smul] at h2
+  rw [rightHom_apply, rightTranslate_apply, one_mul] at h2
+  rw [← h2]
+  refine (congrArg ((D g).det * ·) (leftGen_det_one X)).trans ?_
+  rw [mul_comm, ← hdet g]
+  rfl
+
+/-- `E² det = (Σ_a (tr T_a)²) det`. -/
+theorem casimir_det {G : Type*} [Group G] {D : G →* Matrix n n ℂ} {ι : Type*} [Fintype ι]
+    (T : ι → lieAlgebra D) :
+    casimir T (Matrix.of (coeff D)).det =
+      (∑ a, (T a).1.trace ^ 2) • (Matrix.of (coeff D)).det := by
+  rw [casimir_apply, Finset.sum_smul]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [leftGen_det, map_smul, leftGen_det, smul_smul]
+  congr 1
+  ring
+
 /-- The Lie algebra of a group of matrices of determinant one consists of traceless matrices. -/
 theorem trace_eq_zero_of_mem_lieAlgebra {G : Type*} [Group G] {D : G →* Matrix n n ℂ}
     (hD : ∀ g, (D g).det = 1) {X : Matrix n n ℂ} (hX : X ∈ lieAlgebra D) : X.trace = 0 := by
-  obtain ⟨δ, hδ⟩ := hX
-  have hdet : (Matrix.of (coeff D)).det = 1 := ext fun g ↦ by
-    have := (eval (D := D) g).map_det (Matrix.of (coeff D))
-    rw [eval_apply] at this
-    rw [this]
-    exact hD g
-  have h1 := congrArg (tangentHom δ) hdet
-  rw [AlgHom.map_det, map_one] at h1
-  have h2 : (tangentHom δ).mapMatrix (Matrix.of (coeff D)) =
-      1 + (DualNumber.eps : DualNumber ℂ) • (-X).map TrivSqZeroExt.inl := by
-    ext a b
-    · simp [tangentHom, Matrix.one_apply, apply_ite]
-    · simp [tangentHom, hδ.coeff, Matrix.one_apply, apply_ite]
-  rw [h2, det_one_add_smul] at h1
-  have h3 := congrArg TrivSqZeroExt.snd h1
-  simpa [pow_two, Matrix.trace, TrivSqZeroExt.fst_sum] using h3
+  have hdet : (Matrix.of (coeff D)).det = 1 := ext fun g ↦
+    ((eval (D := D) g).map_det (Matrix.of (coeff D))).trans (hD g)
+  have h := leftGen_det_one ⟨X, hX⟩
+  rw [hdet, leftGen_one] at h
+  simpa using h.symm
 
 /-- **The complexified Lie algebra of `SU(N)`** consists of the traceless matrices, `sl_N(ℂ)`. -/
 theorem mem_lieAlgebra_specialUnitary (X : Matrix n n ℂ) :
