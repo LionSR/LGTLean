@@ -250,6 +250,9 @@ Notes:
   gauge field are formalized for a finite group on a finite lattice; the
   source treats compact groups with the Haar measure as well. The covariance
   of the states in a background field holds for every group.
+- `zbwc15_gaussian_vacuum.tex` (local correction, resolved): in Statement
+  `th:gauss` of arXiv:1507.08837 the Gaussian state must have a nonzero vacuum
+  amplitude; without it a Gaussian state such as `b†b†|Ω⟩` can carry charge.
 - `zc17_gaussian_map_sign.tex` (local correction, resolved): the output covariance
   matrix of the Gaussian map in arXiv:1710.11013 (lines 465–471) and
   arXiv:1507.08837 (`eq:Gaussian_map`) has `M_D + Γ_in`, not `M_D - Γ_in`, for

@@ -1,0 +1,63 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The General Gaussian Fiducial State of the Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. Line 129 says that the most general fiducial state, which
+is Gaussian, takes the form
+\begin{equation}
+  |F\rangle=\exp\Bigl(\sum_{ij}\hat T_{ij}\alpha_i^\dagger\alpha_j^\dagger\Bigr)
+  |\Omega\rangle .
+\end{equation}
+Statement \texttt{th:gauss} (lines 301--337) says that the most general gauge
+invariant Gaussian fiducial state without static charges is
+$\exp(\sum_{ij}T_{ij}a_i^\dagger b_j^\dagger)|\Omega\rangle$ for negative
+modes $a_i$ and positive modes $b_j$, and its proof concludes that a state
+of the first form that is an eigenstate of $G_0$ has the eigenvalue $q=0$.
+
+\section{Deviation}
+
+The states of the first form are the even Gaussian states with nonzero vacuum
+amplitude, since $\langle\Omega|F\rangle=1$. The state
+$a_1^\dagger b_1^\dagger|\Omega\rangle$ is Gaussian and satisfies
+$G_0|F\rangle=0$, but has vanishing vacuum amplitude; it is a limit of
+normalized states of the form of the Statement and not one of them. The state
+$b_1^\dagger b_2^\dagger|\Omega\rangle$ is Gaussian and satisfies
+$G_0|F\rangle=2|F\rangle$, so for Gaussian states without vacuum amplitude the
+conclusion $q=0$ fails as well. The Statement is correct for states of the form
+of line 129, which is how line 299 of the source poses the question.
+
+A second remark concerns the matrix $\hat T$, which the source does not assume
+antisymmetric. The operator depends only on $\hat T-\hat T^{\mathsf T}$, so the
+conclusion of the proof that $\hat T_{ij}$ vanishes unless $\alpha_i^\dagger$
+and $\alpha_j^\dagger$ create opposite charges holds for
+$\hat T-\hat T^{\mathsf T}$.
+
+\section{Formal status}
+
+\texttt{LGT.FermionicPEPS.U1.gauss\_fiducial\_iff} is the Statement with its
+converse, for states of the form of line 129, with $q=0$ as a conclusion and
+the uniqueness of $T$.
+\texttt{LGT.FermionicPEPS.U1.cdag\_cdag\_ne\_gaussianState} and
+\texttt{LGT.FermionicPEPS.U1.gauss\_cdag\_cdag} are the two examples. The
+states of every charge, Gaussian or not, are described by
+\texttt{LGT.FermionicPEPS.U1.gauss\_eq\_smul\_iff\_exists}. That
+$a_1^\dagger b_1^\dagger|\Omega\rangle$ is a limit of states of the form of the
+Statement is not formalized.
+
+\end{document}

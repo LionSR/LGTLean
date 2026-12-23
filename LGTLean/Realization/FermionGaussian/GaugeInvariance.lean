@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.FermionGaussian.Gaussian
-import LGTLean.Realization.FermionPairing
+import LGTLean.Realization.FermionNeutral
 
 /-!
 # Gauge invariance of a Gaussian state in terms of its covariance matrix
@@ -159,13 +159,6 @@ theorem covDirac_phase_eq_iff (s : n → ℤ) {v : Fock n} (hv : v ≠ 0) :
 section Basis
 
 variable {n : Type*} [Fintype n] [LinearOrder n]
-
-/-- `G |t⟩ = (Σ_{a ∈ t} w_a) |t⟩`. -/
-private theorem chargeOp_basis (w : n → ℂ) (t : Finset n) :
-    chargeOp w (basis n t) = (∑ a ∈ t, w a) • basis n t := by
-  rw [chargeOp, LinearMap.sum_apply]
-  simp only [LinearMap.smul_apply, number_basis, smul_ite, smul_zero]
-  rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.sum_smul]
 
 /-- `e^{iφG} |t⟩ = e^{iφ Σ_{a ∈ t} s_a} |t⟩`. -/
 theorem phase_basis (s : n → ℤ) (φ : ℝ) (t : Finset n) :

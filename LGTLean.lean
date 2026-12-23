@@ -20,6 +20,11 @@ import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
+import LGTLean.Examples.PEPS.FermionicGaugedVertex
+import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
+import LGTLean.Examples.PEPS.FermionicSU2Vertex
+import LGTLean.Examples.PEPS.FermionicU1Rotation
+import LGTLean.Examples.PEPS.FermionicU1Vertex
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
@@ -243,7 +248,9 @@ import LGTLean.Realization.FermionGaussian.GaussianState
 import LGTLean.Realization.FermionGaussian.Overlap
 import LGTLean.Realization.FermionGaussian.PairingOverlap
 import LGTLean.Realization.FermionGaussian.Product
+import LGTLean.Realization.FermionNeutral
 import LGTLean.Realization.FermionPairing
+import LGTLean.Realization.FermionPairingGauged
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.GroupElement

@@ -1778,9 +1778,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
 
-- [ ] fermionic projected entangled pair states with a gauge symmetry: the vertex states
-  `exp(Σ T_ij a†_i b†_j)|Ω⟩` and when they satisfy the Gauss law (1507.08837, `th:gauss`,
-  `lemma:local`; 1607.08115, Statement 1; 1511.08426, lines 576–765)
+- [x] pairing states `exp(Σ T_ij c†_i c†_j)|Ω⟩`: `T ↦ D T Dᵀ` under a change of modes, and the
+  groups that fix them (`Realization/FermionPairing.lean`); the same with link operators
+  (`Realization/FermionPairingGauged.lean`)
+- [x] vertex states of the fermionic `U(1)` PEPS: Statement `th:gauss` of 1507.08837 with its
+  converse, `lemma:local` (I–III) after `reps`, `AFermU1` of 1511.08426
+  (`Examples/PEPS/FermionicU1Vertex.lean`); the rotation-invariant ones, `rotinvt`, `lemma:rot`,
+  `sqrtphase`, `Tmatrix` (`Examples/PEPS/FermionicU1Rotation.lean`)
+- [x] vertex states of the fermionic `SU(2)` PEPS of 1607.08115: Statement 1, the Schur form of
+  `T`, the gauged Gauss law at even and odd vertices for any group
+  (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
+  with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
+- [ ] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
+  lattice (Statements at lines 1472 and 1496)
 - [x] states of matter and gauge field as families of matter states in background fields,
   `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
   loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
