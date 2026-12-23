@@ -25,7 +25,7 @@ and the evolved vector does not stay there. The evolution is therefore described
 of `B` on the union. No domain of a closure, no self-adjointness and no differentiability of `ψ`
 enters. A bounded weak solution is unique, and equal to the Dyson series, as soon as the bounds
 of `B†` grow slowly enough that `(∏_{j<N} c' (m + j)) |t|ᴺ / N! → 0`
-(`ManyBody.Leakage.IsWeakSolution.eq_tsum`); this holds for `c' n = o(n)`
+(`ManyBody.Leakage.IsWeakSolution.hasSum_dysonTerm`); this holds for `c' n = o(n)`
 (`ManyBody.Leakage.summable_stepBound`), in particular for `c' n = χ (n + 1)^r`, `r < 1`.
 
 *Leakage.* The first `m + 1` Dyson terms lie in `F m`, so the part of `ψ t` outside `F m` is at
