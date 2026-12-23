@@ -1445,10 +1445,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   error `32v²(v+d)³/Δ⁴ + 4cv/Δ²`, the mixed terms bounded through `‖[D, V]‖ ≤ c`), and on several
   plaquettes with commuting ancillas the effective Hamiltonian `P H_E P` plus the plaquette term
   (`Examples/LoopMethodElectric.lean`, `LGT.LoopMethodLattice.Lattice.exists_hasEigenvalue_electric`;
-  one direction, scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
+  scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
+- [x] the converse with multiplicities for the loop method with the electric term
+  (`Reduction/FeshbachFourthDiagonalConverse.lean`, `Examples/LoopMethodElectricConverse.lean`):
+  exactly the lowest `dim K` eigenvalues of `H₀ + D + V` lie in the window `2|e| ≤ Δ`, and,
+  sorted, they are within `512v⁶/Δ⁵ + 32dv⁴/Δ⁴ + 64cv/Δ²` of those of `P D P + H_eff`
+  (`LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_fourthOrder_add_le`, to QICLean;
+  `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`)
 - [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
   sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); for the electric term, the converse with multiplicities, the explicit mixed terms
+  bound); for the electric term, the explicit mixed terms
   (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
   method with infinite-dimensional (`U(1)`) link spaces
 - [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,

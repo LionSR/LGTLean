@@ -6,6 +6,7 @@ import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
 import LGTLean.Examples.LoopMethodElectric
+import LGTLean.Examples.LoopMethodElectricConverse
 import LGTLean.Examples.LoopMethodFermion
 import LGTLean.Examples.LoopMethodFermionFock
 import LGTLean.Examples.LoopMethodLattice
@@ -312,6 +313,7 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FeshbachFourthDiagonalConverse
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders

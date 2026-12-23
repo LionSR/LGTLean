@@ -126,12 +126,12 @@ Notes:
   finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
   limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
-  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
-  direction, for a bounded electric term commuting with the constraint: every
-  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
+  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized for a
+  bounded electric term commuting with the constraint: the eigenvalues of
+  `H₀ + H_E + V` in the low window are close, with multiplicities, to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
-  The converse with multiplicities and an unbounded `H_E` are open.
+  The explicit mixed terms and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional
