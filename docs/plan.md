@@ -339,8 +339,14 @@ diagrams from simulations and experimental proposals are not. In order of priori
 6. **`ℤ₂` with fermions as a spin model.** arXiv:2206.08909v2: the simplified hopping and
    magnetic terms on the Gauss-law states, after `Reduction/FermionElimination/`. The digital scheme of
    arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
-7. **Gauging of matrix product unitary symmetries.** arXiv:2502.20257v2: symmetry defects, block
-   independence and the gauged state, after `States/MPOGauging/`.
+7. **Gauging of matrix product unitary symmetries.** arXiv:2502.20257v2 is formalized in TNLean, with
+   its paper-gap notes `fbc25_*` there and in QICLean: the Gauss projectors, their commutation and the
+   class in `H³` (`TNLean/MPS/MPDO/GaussProjectorCommutation.lean`), the gauge-invariant subspace
+   (`GaugeInvariantSubspace.lean`), the gauged state (`ConcreteDefectGaugingCovariance.lean`), and the
+   examples. The files stay there: they rest on TNLean's matrix product operators and serve its
+   examples, and `States` may import them. What is left for LGTLean is the identification, for on-site
+   symmetries, with the Gauss law of `Gauge/` and with `States/MPOGauging/`. TNLean leaves the derivation of
+   the associator from the fusion tensors (Appendix `app:associativity`) to QCALean.
 
 Not targets, judging by title and abstract: arXiv:1310.4118, 1412.0596, 1505.00279, 1511.00794,
 1611.01458, 1611.04791, 2104.08170 (Schwinger model, numerical), 2007.11630, 2304.05916 (numerical, two
