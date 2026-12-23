@@ -11,26 +11,32 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 /-!
 # Solving `[S, N] = 𝒟(X) - X` for a generator with a spectral gap
 
-Let `N` be a self-adjoint element of a C*-algebra, any two different points of whose spectrum are at
-a distance at least `Δ > 0` (`HasGap`); the spectrum need not lie in `Δ ℤ`. With the
-probability density `w` of `LGT.GapKernel` for the gap `Δ` and `τ_t(X) = e^{itN} X e^{-itN}`,
+Let `N` be a self-adjoint element of a C*-algebra, `τ_t(X) = e^{itN} X e^{-itN}` its evolution and
+`G` the kernel of `LGT.GapKernel`. For `Δ > 0` the average
 ```
-𝒟(X) = ∫ w(ξ) τ_{2πξ}(X) dξ,        𝒮(X) = -i ∫ w(ξ) (∫₀^{2πξ} τ_s(X) ds) dξ
+𝒮(X) = -i ∫ G(Δ t) τ_t(X) dt
 ```
-satisfy `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`, `‖𝒟(X)‖ ≤ ‖X‖` and
-`‖𝒮(X)‖ ≤ (2 √3 / Δ) ‖X‖`. The first identity and the bounds hold for every self-adjoint `N`;
-the gap is used only for `[N, 𝒟(X)] = 0`. For a generator with integer spectrum
-`LGT.PeriodicAverage` gives the smaller constant `π / 2` in place of `2 √3`.
+has norm at most `(π / (2 Δ)) ‖X‖` and divides the matrix elements of `X` between two points
+`μ, ν` of the spectrum at a distance at least `Δ` by `μ - ν`. If any two different points of the
+spectrum are at such a distance (`HasGap`; the spectrum need not lie in `Δ ℤ`), then
+```
+𝒟(X) = X + [𝒮(X), N]
+```
+is the part of `X` commuting with `N`, and `‖𝒟(X)‖ ≤ ‖X‖`. The constant `π / (2 Δ)` is that of
+`LGT.PeriodicAverage` for a generator with spectrum in `Δ ℤ`. For a spectrum in two parts, each of
+them arbitrary, the same average inverts the commutator on the block-off-diagonal elements
+(`LGTLean.Net.SchriefferWolff.GeneralGapInverse`).
 
-Both maps are averages of the evolution and therefore preserve every closed subalgebra that
-contains `X` and the local part of the generator (`average_mem`, `primitive_mem`).
+Both maps preserve every closed subalgebra that contains `X` and the local part of the generator
+(`average_mem`, `primitive_mem`).
 
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: the commutator equation of perturbation theory, arXiv:1105.0675, lines 1799–1895, and
 arXiv:1509.05386, lines 1247–1271, where the spectrum is integer. The use of an integrable
-function for a gap follows Hastings and Wen, arXiv:cond-mat/0503554; compare Bhatia, *Matrix
-Analysis*, section VII.2.
+function for a gap follows Hastings and Wen, arXiv:cond-mat/0503554; the constant is that of
+Bhatia, Davis and McIntosh, Linear Algebra Appl. 52 (1983) 45, see Bhatia, *Matrix Analysis*,
+section VII.2.
 
 ## Main definitions
 
@@ -170,183 +176,137 @@ private theorem integral_mem_of_isClosed {B : Type*} [NormedRing B]
 
 section Average
 
-variable {N : A} {Δ : ℝ} (hΔ : 0 < Δ)
+variable {N : A} {Δ : ℝ}
 
-/-- The integral `∫₀^t τ_s(X) ds`. -/
-noncomputable def timeIntegral (N : A) (t : ℝ) (X : A) : A := ∫ s in (0 : ℝ)..t, flow N s X
+theorem integrable_kernel_smul_flow (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (X : A) :
+    Integrable fun t : ℝ ↦ kernel (Δ * t) • flow N t X := by
+  refine ((integrable_kernel_mul hΔ).norm.mul_const ‖X‖).mono'
+    ((integrable_kernel_mul hΔ).aestronglyMeasurable.smul
+      (continuous_flow N X).aestronglyMeasurable) (Filter.Eventually.of_forall fun t ↦ ?_)
+  rw [norm_smul]
+  exact mul_le_mul_of_nonneg_left (norm_flow_le X t hN) (norm_nonneg _)
 
-theorem timeIntegral_add (N : A) (t : ℝ) (X Y : A) :
-    timeIntegral N t (X + Y) = timeIntegral N t X + timeIntegral N t Y := by
-  simp only [timeIntegral, flow_add]
-  exact intervalIntegral.integral_add ((continuous_flow N X).intervalIntegrable _ _)
-    ((continuous_flow N Y).intervalIntegrable _ _)
-
-theorem timeIntegral_smul (N : A) (t : ℝ) (c : ℂ) (X : A) :
-    timeIntegral N t (c • X) = c • timeIntegral N t X := by
-  simp only [timeIntegral, flow_smul, intervalIntegral.integral_smul]
-
-theorem continuous_timeIntegral (N X : A) : Continuous fun t ↦ timeIntegral N t X :=
-  intervalIntegral.continuous_primitive
-    (fun a b ↦ (continuous_flow N X).intervalIntegrable a b) 0
-
-theorem norm_timeIntegral_le (hN : IsSelfAdjoint N) (t : ℝ) (X : A) :
-    ‖timeIntegral N t X‖ ≤ |t| * ‖X‖ := by
-  have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t)
-    (f := fun s ↦ flow N s X) (C := ‖X‖) fun s _ ↦ norm_flow_le X s hN
-  rwa [sub_zero, mul_comm] at h
-
-/-- `[i N, ∫₀^t τ_s(X) ds] = τ_t(X) - X`. -/
-theorem lie_timeIntegral (N X : A) (t : ℝ) :
-    ⁅Complex.I • N, timeIntegral N t X⁆ = flow N t X - X := by
-  have hd : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ flow N s X)
-      (adCLM (Complex.I • N) (flow N s X)) s := hasDerivAt_flow N X
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t) (fun s _ ↦ hd s)
-    (((adCLM (Complex.I • N)).continuous.comp (continuous_flow N X)).intervalIntegrable _ _)
-  rw [(adCLM (Complex.I • N)).intervalIntegral_comp_comm
-    ((continuous_flow N X).intervalIntegrable _ _), flow_zero] at h
-  exact h
-
-include hΔ
-
-theorem integrable_weight_smul_flow (hN : IsSelfAdjoint N) (X : A) :
-    Integrable fun ξ : ℝ ↦ weight (Δ / 2) ξ • flow N (2 * π * ξ) X := by
-  have hL : 0 < Δ / 2 := by positivity
-  refine ((integrable_weight hL).mul_const ‖X‖).mono' (Continuous.aestronglyMeasurable
-    ((continuous_weight _).smul ((continuous_flow N X).comp (continuous_const.mul continuous_id))))
-    (Filter.Eventually.of_forall fun ξ ↦ ?_)
-  rw [norm_smul, Real.norm_of_nonneg (weight_nonneg hL ξ)]
-  exact mul_le_mul_of_nonneg_left (norm_flow_le X _ hN) (weight_nonneg hL ξ)
-
-theorem norm_weight_smul_timeIntegral_le (hN : IsSelfAdjoint N) (X : A) (ξ : ℝ) :
-    ‖weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X‖ ≤
-      2 * π * |ξ| * weight (Δ / 2) ξ * ‖X‖ := by
-  have hL : 0 < Δ / 2 := by positivity
-  have h1 : |2 * π * ξ| = 2 * π * |ξ| := by
-    rw [abs_mul, abs_of_pos (by positivity)]
-  rw [norm_smul, Real.norm_of_nonneg (weight_nonneg hL ξ)]
-  calc _ ≤ weight (Δ / 2) ξ * (|2 * π * ξ| * ‖X‖) :=
-        mul_le_mul_of_nonneg_left (norm_timeIntegral_le hN _ X) (weight_nonneg hL ξ)
-    _ = _ := by rw [h1]; ring
-
-theorem integrable_weight_smul_timeIntegral (hN : IsSelfAdjoint N) (X : A) :
-    Integrable fun ξ : ℝ ↦ weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X :=
-  ((integral_abs_mul_weight_le (L := Δ / 2) (by positivity)).1.mul_const ‖X‖).mono'
-    (Continuous.aestronglyMeasurable ((continuous_weight _).smul
-      ((continuous_timeIntegral N X).comp (continuous_const.mul continuous_id))))
-    (Filter.Eventually.of_forall (norm_weight_smul_timeIntegral_le hΔ hN X))
-
-omit hΔ in
-/-- **The part of `X` commuting with `N`**: `𝒟(X) = ∫ w(ξ) τ_{2πξ}(X) dξ`. -/
-noncomputable def average (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) : A →ₗ[ℂ] A where
-  toFun X := ∫ ξ : ℝ, weight (Δ / 2) ξ • flow N (2 * π * ξ) X
+/-- **The solution of the commutator equation**: `𝒮(X) = -i ∫ G(Δ t) τ_t(X) dt`. -/
+noncomputable def primitive (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) : A →ₗ[ℂ] A where
+  toFun X := (-Complex.I) • ∫ t : ℝ, kernel (Δ * t) • flow N t X
   map_add' X Y := by
     simp only [flow_add, smul_add]
-    exact integral_add (integrable_weight_smul_flow hΔ hN X) (integrable_weight_smul_flow hΔ hN Y)
+    rw [integral_add (integrable_kernel_smul_flow hN hΔ X) (integrable_kernel_smul_flow hN hΔ Y),
+      smul_add]
   map_smul' c X := by
     simp only [flow_smul, RingHom.id_apply, smul_comm _ c, integral_smul]
 
-omit hΔ in
-/-- **The solution of the commutator equation**:
-`𝒮(X) = -i ∫ w(ξ) (∫₀^{2πξ} τ_s(X) ds) dξ`. -/
-noncomputable def primitive (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) : A →ₗ[ℂ] A where
-  toFun X := (-Complex.I) • ∫ ξ : ℝ, weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X
+/-- **The part of `X` commuting with `N`**: `𝒟(X) = X + [𝒮(X), N]`, for `N` with the gap `Δ`. -/
+noncomputable def average (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) : A →ₗ[ℂ] A where
+  toFun X := X + ⁅primitive hN hΔ X, N⁆
   map_add' X Y := by
-    simp only [timeIntegral_add, smul_add]
-    rw [integral_add (integrable_weight_smul_timeIntegral hΔ hN X)
-      (integrable_weight_smul_timeIntegral hΔ hN Y), smul_add]
+    simp only [map_add, Ring.lie_def]
+    noncomm_ring
   map_smul' c X := by
-    simp only [timeIntegral_smul, RingHom.id_apply, smul_comm _ c, integral_smul]
+    simp only [map_smul, smul_lie', smul_add, RingHom.id_apply]
 
-omit hΔ
 variable (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (X : A)
 
-theorem average_apply :
-    average hN hΔ X = ∫ ξ : ℝ, weight (Δ / 2) ξ • flow N (2 * π * ξ) X := rfl
+theorem primitive_apply :
+    primitive hN hΔ X = (-Complex.I) • ∫ t : ℝ, kernel (Δ * t) • flow N t X := rfl
 
-theorem primitive_apply : primitive hN hΔ X =
-    (-Complex.I) • ∫ ξ : ℝ, weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X := rfl
+theorem average_apply : average hN hΔ X = X + ⁅primitive hN hΔ X, N⁆ := rfl
 
-/-- **The commutator equation**: `[𝒮(X), N] = 𝒟(X) - X`, for every self-adjoint `N`. -/
-theorem lie_primitive : ⁅primitive hN hΔ X, N⁆ = average hN hΔ X - X := by
-  have hL : 0 < Δ / 2 := by positivity
-  have h1 := (adCLM (Complex.I • N)).integral_comp_comm
-    (integrable_weight_smul_timeIntegral hΔ hN X)
-  have h2 : ∀ ξ : ℝ, adCLM (Complex.I • N) (weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X) =
-      weight (Δ / 2) ξ • flow N (2 * π * ξ) X - weight (Δ / 2) ξ • X := fun ξ ↦ by
-    rw [map_smul, adCLM_apply, lie_timeIntegral, smul_sub]
-  simp only [h2] at h1
-  rw [integral_sub (integrable_weight_smul_flow hΔ hN X) ((integrable_weight hL).smul_const X),
-    integral_smul_const, integral_weight hL, one_smul, adCLM_apply, smul_lie'] at h1
-  rw [average_apply, h1, primitive_apply, smul_lie', neg_smul, ← smul_neg]
-  congr 1
-  rw [Ring.lie_def, Ring.lie_def, neg_sub]
+/-- **The commutator equation**: `[𝒮(X), N] = 𝒟(X) - X`. -/
+theorem lie_primitive : ⁅primitive hN hΔ X, N⁆ = average hN hΔ X - X :=
+  (add_sub_cancel_left _ _).symm
 
-theorem norm_average_le : ‖average hN hΔ X‖ ≤ ‖X‖ := by
-  have hL : 0 < Δ / 2 := by positivity
-  rw [average_apply]
-  refine (norm_integral_le_of_norm_le ((integrable_weight hL).mul_const ‖X‖)
-    (Filter.Eventually.of_forall fun ξ ↦ ?_)).trans_eq ?_
-  · rw [norm_smul, Real.norm_of_nonneg (weight_nonneg hL ξ)]
-    exact mul_le_mul_of_nonneg_left (norm_flow_le X _ hN) (weight_nonneg hL ξ)
-  · rw [integral_mul_const, integral_weight hL, one_mul]
-
-/-- **The bound of the solution**: `‖𝒮(X)‖ ≤ (2 √3 / Δ) ‖X‖`. -/
-theorem norm_primitive_le : ‖primitive hN hΔ X‖ ≤ 2 * √3 / Δ * ‖X‖ := by
-  obtain ⟨h1, h2⟩ := integral_abs_mul_weight_le (L := Δ / 2) (by positivity)
-  rw [primitive_apply, norm_smul, norm_neg, Complex.norm_I, one_mul]
-  refine (norm_integral_le_of_norm_le (h1.mul_const ‖X‖) (Filter.Eventually.of_forall
-    (norm_weight_smul_timeIntegral_le hΔ hN X))).trans ?_
-  rw [integral_mul_const]
-  refine mul_le_mul_of_nonneg_right (h2.trans_eq ?_) (norm_nonneg X)
-  field_simp
-
-theorem star_average : star (average hN hΔ X) = average hN hΔ (star X) := by
-  rw [average_apply, average_apply, ← starL'_apply (R := ℝ),
-    ← ContinuousLinearEquiv.integral_comp_comm]
-  simp only [starL'_apply, star_smul, star_flow _ _ hN, star_trivial]
+/-- **The bound of the solution**: `‖𝒮(X)‖ ≤ (π / (2 Δ)) ‖X‖`. -/
+theorem norm_primitive_le : ‖primitive hN hΔ X‖ ≤ π / (2 * Δ) * ‖X‖ := by
+  rw [primitive_apply, norm_smul, norm_neg, Complex.norm_I, one_mul, ← integral_abs_kernel_mul hΔ,
+    ← integral_mul_const]
+  refine norm_integral_le_of_norm_le ((integrable_kernel_mul hΔ).norm.mul_const ‖X‖)
+    (Filter.Eventually.of_forall fun t ↦ ?_)
+  rw [norm_smul]
+  exact mul_le_mul_of_nonneg_left (norm_flow_le X t hN) (norm_nonneg _)
 
 theorem star_primitive : star (primitive hN hΔ X) = -primitive hN hΔ (star X) := by
-  have h : star (∫ ξ : ℝ, weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) X) =
-      ∫ ξ : ℝ, weight (Δ / 2) ξ • timeIntegral N (2 * π * ξ) (star X) := by
+  have h : star (∫ t : ℝ, kernel (Δ * t) • flow N t X) =
+      ∫ t : ℝ, kernel (Δ * t) • flow N t (star X) := by
     rw [← starL'_apply (R := ℝ), ← ContinuousLinearEquiv.integral_comp_comm]
-    simp only [starL'_apply, star_smul, star_trivial, timeIntegral, star_integral,
-      star_flow _ _ hN]
+    simp only [starL'_apply, star_smul, star_trivial, star_flow _ _ hN]
   rw [primitive_apply, primitive_apply, star_smul, h]
   simp
 
+theorem star_average : star (average hN hΔ X) = average hN hΔ (star X) := by
+  have h := star_primitive hN hΔ X
+  rw [average_apply, average_apply, star_add, Ring.lie_def, Ring.lie_def, star_sub, star_mul,
+    star_mul, hN.star_eq, h]
+  noncomm_ring
+
+/-- Elements commuting with `N` are pulled out of `𝒮` on the left. -/
+theorem primitive_mul_left {P : A} (hP : Commute P N) :
+    primitive hN hΔ (P * X) = P * primitive hN hΔ X := by
+  have h := (ContinuousLinearMap.mul ℝ A P).integral_comp_comm
+    (integrable_kernel_smul_flow hN hΔ X)
+  simp only [ContinuousLinearMap.mul_apply', mul_smul_comm, ← flow_mul_left N X _ hP] at h
+  rw [primitive_apply, h, primitive_apply, mul_smul_comm]
+
+/-- Elements commuting with `N` are pulled out of `𝒮` on the right. -/
+theorem primitive_mul_right {P : A} (hP : Commute P N) :
+    primitive hN hΔ (X * P) = primitive hN hΔ X * P := by
+  have h := ((ContinuousLinearMap.mul ℝ A).flip P).integral_comp_comm
+    (integrable_kernel_smul_flow hN hΔ X)
+  simp only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.mul_apply', smul_mul_assoc,
+    ← flow_mul_right N X _ hP] at h
+  rw [primitive_apply, h, primitive_apply, smul_mul_assoc]
+
+/-- `𝒮` commutes with the commutator with `N`. -/
+theorem primitive_lie : primitive hN hΔ ⁅N, X⁆ = ⁅N, primitive hN hΔ X⁆ := by
+  rw [Ring.lie_def, Ring.lie_def, map_sub, primitive_mul_left hN hΔ X (Commute.refl N),
+    primitive_mul_right hN hΔ X (Commute.refl N)]
+
 /-- An element commuting with `N` is its own diagonal part. -/
 theorem average_of_commute {X : A} (hX : Commute X N) : average hN hΔ X = X := by
-  have hL : 0 < Δ / 2 := by positivity
-  simp only [average_apply, flow_of_commute N X _ hX]
-  rw [integral_smul_const, integral_weight hL, one_smul]
+  have h : Commute (primitive hN hΔ X) N := by
+    have h1 := primitive_lie hN hΔ X
+    rw [hX.symm.lie_eq, map_zero] at h1
+    exact (sub_eq_zero.mp h1.symm).symm
+  rw [average_apply, h.lie_eq, add_zero]
+
+/-- **The matrix elements of `𝒮`** between two eigenvalues at a distance at least `Δ` are those
+of `X` divided by the difference of the eigenvalues. -/
+theorem primitive_corner {P Q : A} {μ ν : ℝ} (hPl : N * P = (μ : ℂ) • P)
+    (hPr : P * N = (μ : ℂ) • P) (hQl : N * Q = (ν : ℂ) • Q) (hQr : Q * N = (ν : ℂ) • Q)
+    (h : Δ ≤ |μ - ν|) :
+    ((μ : ℂ) - ν) • (P * primitive hN hΔ X * Q) = P * X * Q := by
+  have h0 : ((μ : ℂ) - ν) ≠ 0 := by
+    rw [← Complex.ofReal_sub]
+    exact Complex.ofReal_ne_zero.mpr (abs_pos.mp (hΔ.trans_le h))
+  rw [← primitive_mul_left hN hΔ X (hPr.trans hPl.symm),
+    ← primitive_mul_right hN hΔ _ (hQr.trans hQl.symm), primitive_apply]
+  have e : ∀ t : ℝ, kernel (Δ * t) • flow N t (P * X * Q) =
+      ((kernel (Δ * t) : ℂ) * Complex.exp (t * (μ - ν : ℝ) * Complex.I)) • (P * X * Q) :=
+    fun t ↦ by
+      rw [flow_corner hPl hQr, ← Complex.coe_smul, smul_smul, Complex.ofReal_mul]
+  simp only [e]
+  rw [integral_smul_const, integral_kernel_mul_mul_exp hΔ h, smul_smul, smul_smul]
+  convert one_smul ℂ _
+  push_cast
+  field_simp
+  rw [Complex.I_sq, neg_neg]
 
 /-- **`𝒟(X)` commutes with `N`** if `N` has the gap `Δ`. -/
 theorem commute_average_self (hgap : HasGap N Δ) : Commute N (average hN hΔ X) := by
-  have hL : 0 < Δ / 2 := by positivity
   obtain ⟨s, P, hs, h1, hl, hr, -⟩ := hgap.exists_resolution hΔ hN
   set D := average hN hΔ X with hD
   -- the matrix elements of `𝒟(X)`
   have hcorner : ∀ μ ∈ s, ∀ ν ∈ s, μ ≠ ν → P μ * D * P ν = 0 := by
     intro μ hμ ν hν hne
-    have e1 : P μ * D * P ν = ∫ ξ : ℝ, weight (Δ / 2) ξ • flow N (2 * π * ξ) (P μ * X * P ν) := by
-      set T : A →L[ℝ] A := ((ContinuousLinearMap.mul ℝ A).flip (P ν)).comp
-        (ContinuousLinearMap.mul ℝ A (P μ))
-      have h2 := T.integral_comp_comm (integrable_weight_smul_flow hΔ hN X)
-      have h3 : ∀ Y, T Y = P μ * Y * P ν := fun Y ↦ rfl
-      rw [hD, average_apply, ← h3, ← h2]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
-      simp only [h3]
-      have hPl : Commute (P μ) N := (hr μ).trans (hl μ).symm
-      have hPr : Commute (P ν) N := (hr ν).trans (hl ν).symm
-      rw [flow_mul_right N _ _ hPr, flow_mul_left N _ _ hPl, mul_smul_comm, smul_mul_assoc]
-    have e2 : ∀ ξ : ℝ, weight (Δ / 2) ξ • flow N (2 * π * ξ) (P μ * X * P ν) =
-        ((weight (Δ / 2) ξ : ℂ) * Complex.exp ((2 * π * ξ * (μ - ν) : ℝ) * Complex.I)) •
-          (P μ * X * P ν) := fun ξ ↦ by
-      rw [flow_corner (hl μ) (hr ν), ← Complex.coe_smul, smul_smul]
-    simp only [e2] at e1
-    rw [e1, integral_smul_const, integral_weight_mul_exp_eq_zero hL, zero_smul]
-    have := hgap μ (hs μ hμ) ν (hs ν hν) hne
-    linarith
+    have h2 := primitive_corner hN hΔ X (hl μ) (hr μ) (hl ν) (hr ν)
+      (hgap μ (hs μ hμ) ν (hs ν hν) hne)
+    have h3 : P μ * D * P ν = P μ * X * P ν + (P μ * primitive hN hΔ X * (N * P ν) -
+        P μ * N * primitive hN hΔ X * P ν) := by
+      rw [hD, average_apply, Ring.lie_def]
+      noncomm_ring
+    rw [h3, hl, hr, ← h2]
+    simp only [mul_smul_comm, smul_mul_assoc, sub_smul]
+    abel
   have hsum : ∀ Y : A, Y = ∑ μ ∈ s, ∑ ν ∈ s, P μ * Y * P ν := fun Y ↦ by
     simp only [← Finset.mul_sum, ← Finset.sum_mul, h1, one_mul, mul_one]
   have hN' : N * D - D * N = 0 := by
@@ -362,34 +322,87 @@ theorem commute_average_self (hgap : HasGap N Δ) : Commute N (average hN hΔ X)
     · rw [hcorner μ hμ ν hν hne, smul_zero]
   exact sub_eq_zero.mp hN'
 
+/-- **`‖𝒟(X)‖ ≤ ‖X‖`** if `N` has the gap `Δ`: `𝒟(X)` is the limit of the averages of the
+evolution of `X` over long times, `∫₀^T (τ_t(X) - 𝒟(X)) dt = -i (τ_T(𝒮(X)) - 𝒮(X))`. -/
+theorem norm_average_le (hgap : HasGap N Δ) : ‖average hN hΔ X‖ ≤ ‖X‖ := by
+  set D := average hN hΔ X with hD
+  set S := primitive hN hΔ X with hS
+  have hc : Commute D N := (commute_average_self hN hΔ X hgap).symm
+  have hd : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ flow N t S) (Complex.I • (flow N t X - D)) t :=
+    fun t ↦ by
+      refine (hasDerivAt_flow N S t).congr_deriv ?_
+      have h1 : N * S - S * N = X - D := by
+        rw [hD, average_apply, Ring.lie_def]
+        abel
+      rw [smul_lie', Ring.lie_def, ← flow_mul_left N S t (Commute.refl N),
+        ← flow_mul_right N S t (Commute.refl N)]
+      congr 1
+      have h2 : flow N t (N * S - S * N) = flow N t (N * S) - flow N t (S * N) := by
+        simp only [flow, mul_sub, sub_mul]
+      have h3 : flow N t (X - D) = flow N t X - flow N t D := by
+        simp only [flow, mul_sub, sub_mul]
+      rw [← h2, h1, h3, flow_of_commute N D t hc]
+  have hi : ∀ T : ℝ, IntervalIntegrable (fun t : ℝ ↦ flow N t X) volume 0 T := fun T ↦
+    (continuous_flow N X).intervalIntegrable _ _
+  have hT : ∀ T : ℝ, 0 < T → T * ‖D‖ ≤ T * ‖X‖ + 2 * ‖S‖ := fun T hT ↦ by
+    have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := T)
+      (fun t _ ↦ hd t) (Continuous.intervalIntegrable
+        (((continuous_flow N X).sub continuous_const).const_smul _) _ _)
+    rw [intervalIntegral.integral_smul, intervalIntegral.integral_sub (hi T)
+      intervalIntegrable_const, intervalIntegral.integral_const, sub_zero, flow_zero] at h1
+    have h2 : T • D = (∫ t in (0 : ℝ)..T, flow N t X) + Complex.I • (flow N T S - S) := by
+      rw [← h1, smul_smul, Complex.I_mul_I, neg_one_smul]
+      abel
+    have h3 := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := T)
+      (f := fun t ↦ flow N t X) (C := ‖X‖) fun t _ ↦ norm_flow_le X t hN
+    have h4 : ‖T • D‖ = T * ‖D‖ := by rw [norm_smul, Real.norm_of_nonneg hT.le]
+    rw [sub_zero, abs_of_pos hT] at h3
+    rw [← h4, h2]
+    refine (norm_add_le _ _).trans (add_le_add (h3.trans_eq (mul_comm _ _)) ?_)
+    rw [norm_smul, Complex.norm_I, one_mul]
+    exact (norm_sub_le _ _).trans (by linarith [norm_flow_le S T hN])
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  have h1 := hT ((2 * ‖S‖ + 1) / ε) (by positivity)
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add' _ _ _ hε.ne',
+    div_le_div_iff_of_pos_right hε] at h1
+  have h2 := norm_nonneg S
+  nlinarith
+
 /-! ### Locality -/
 
 variable {X}
-
-/-- **Locality of `𝒟`**: if `N - M` commutes with `X` and `M`, every closed subalgebra containing
-`M` and `X` contains `𝒟(X)`. -/
-theorem average_mem {S : Subalgebra ℂ A} (hS : IsClosed (S : Set A)) {M : A} (hM : M ∈ S)
-    (hX : X ∈ S) (hMN : Commute M (N - M)) (hXN : Commute X (N - M)) :
-    average hN hΔ X ∈ S := by
-  refine integral_mem_of_isClosed hS (integrable_weight_smul_flow hΔ hN X) fun ξ ↦ ?_
-  have h := flow_generator_add (2 * π * ξ) hMN hXN
-  rw [add_sub_cancel] at h
-  rw [h, ← Complex.coe_smul]
-  exact S.smul_mem (flow_mem _ hS hM hX) _
 
 /-- **Locality of `𝒮`**: if `N - M` commutes with `X` and `M`, every closed subalgebra containing
 `M` and `X` contains `𝒮(X)`. -/
 theorem primitive_mem {S : Subalgebra ℂ A} (hS : IsClosed (S : Set A)) {M : A} (hM : M ∈ S)
     (hX : X ∈ S) (hMN : Commute M (N - M)) (hXN : Commute X (N - M)) :
     primitive hN hΔ X ∈ S := by
-  refine S.smul_mem (integral_mem_of_isClosed hS (integrable_weight_smul_timeIntegral hΔ hN X)
-    fun ξ ↦ ?_) _
-  rw [← Complex.coe_smul]
-  refine S.smul_mem (integral_mem hS (continuous_flow N X) (fun s ↦ ?_) _ _) _
-  have h := flow_generator_add s hMN hXN
+  refine S.smul_mem (integral_mem_of_isClosed hS (integrable_kernel_smul_flow hN hΔ X)
+    fun t ↦ ?_) _
+  have h := flow_generator_add t hMN hXN
   rw [add_sub_cancel] at h
-  rw [h]
-  exact flow_mem _ hS hM hX
+  rw [h, ← Complex.coe_smul]
+  exact S.smul_mem (flow_mem _ hS hM hX) _
+
+/-- **Locality of `𝒟`**: if `N - M` commutes with `X` and `M`, every closed subalgebra containing
+`M` and `X` contains `𝒟(X)`. -/
+theorem average_mem {S : Subalgebra ℂ A} (hS : IsClosed (S : Set A)) {M : A} (hM : M ∈ S)
+    (hX : X ∈ S) (hMN : Commute M (N - M)) (hXN : Commute X (N - M)) :
+    average hN hΔ X ∈ S := by
+  have h1 := primitive_mem hN hΔ hS hM hX hMN hXN
+  -- `𝒮(X)` commutes with `N - M`
+  have h2 : Commute (primitive hN hΔ X) (N - M) := by
+    have h3 := primitive_mem hN hΔ (S := Subalgebra.centralizer ℂ {N - M})
+      (Set.isClosed_centralizer _) (M := M)
+      (fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy]; exact hMN.symm)
+      (fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy]; exact hXN.symm) hMN hXN
+    exact (h3 (N - M) rfl).symm
+  have h3 : average hN hΔ X = X + (primitive hN hΔ X * M - M * primitive hN hΔ X) := by
+    have h4 := sub_eq_zero.mpr h2.eq
+    rw [average_apply, Ring.lie_def, ← sub_eq_zero, ← h4]
+    noncomm_ring
+  rw [h3]
+  exact S.add_mem hX (S.sub_mem (S.mul_mem h1 hM) (S.mul_mem hM h1))
 
 end Average
 

@@ -24,11 +24,11 @@ The second-order coefficient of the Schrieffer–Wolff expansion is `-P V R V P`
 
 `‖H_SW - (P V P - P V R V P)‖ ≤ (125 / 8) ‖V‖³ / Δ²`,
 
-for any dimension (`LGT.DirectRotationFeshbach.norm_effective_sub_le`). In `LGT.Feshbach` the
-two sides are compared through eigenvectors, where the energy dependence of the Schur complement
-is estimated. Here the comparison is between operators, and the eigenvalues, with their
-multiplicities, follow from the unitary equivalence. The specialization to a Gauss-law penalty
-is `LGT.DirectRotationFeshbach.norm_effective_add_secondOrder_le`.
+for any dimension (`LGT.DirectRotationFeshbach.norm_effective_sub_le`). In
+`LGTLean.Net.Feshbach.SecondOrder` the two sides are compared through quadratic forms, level by
+level. Here the comparison is between operators, and the eigenvalues, with their multiplicities,
+follow from the unitary equivalence. The specialization to a Gauss-law penalty is
+`LGT.DirectRotationFeshbach.norm_effective_add_secondOrder_le`.
 
 The first two sections state no gauge theory and belong in QICLean, with `LGT.Feshbach`.
 
@@ -245,7 +245,9 @@ theorem effectiveCoeff_two_apply {κ : ℝ} {L : (E →L[ℂ] E) →L[ℂ] (E �
     rwa [star_mul, hp.isSelfAdjoint.star_eq, hH.star_eq, zero_smul, star_zero] at h
   have hc : Commute K.starProjection H₀ := by
     rw [Commute, SemiconjBy, hz', hz, zero_smul]
-  rw [SchriefferWolff.effectiveCoeff_two_eq_neg_mul hp.isIdempotentElem hL hc hz]
+  rw [SchriefferWolff.effectiveCoeff_two_eq_neg_mul hp.isIdempotentElem
+    (isClosedDerivation_inner H₀) hL (mem_graph_innerDerivation.mpr (by
+      rw [Ring.lie_def, hc.eq, sub_self])) (SchriefferWolff.isScalarOn_inner hc hz)]
   -- `L V` and `R V` agree on `K`
   set y := K.starProjection x with hy
   have hyK : y ∈ K := K.starProjection_apply_mem x

@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.SchriefferWolff.AdjointSeries
+import LGTLean.Net.GapAverage
 import LGTLean.Net.SchriefferWolff.GapInverse
-import LGTLean.Net.SchriefferWolff.GapKernel
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Topology.PartitionOfUnity
@@ -16,107 +15,46 @@ import Mathlib.Topology.PartitionOfUnity
 Let `H₀` be a self-adjoint element of a C*-algebra whose spectrum splits into two parts at
 distance at least `Δ`, in any relative position; the parts may interlace. The commutator
 `[H₀, ·]` is then invertible on the block-off-diagonal elements, with an inverse of norm at most
-`12 / (π Δ) < 4 / Δ` (`ManyBody.exists_isGapInverse_of_hasSpectralGap`). With
+`π / (2 Δ)` (`ManyBody.exists_isGapInverse_of_hasSpectralGap`). With
 `LGTLean.Net.SchriefferWolff.Perturbation` this gives the Schrieffer–Wolff expansion for the
 spectral projection of any separated part of the spectrum.
 
-The best constant for parts in general position is `π / (2 Δ)` (Bhatia, Davis and McIntosh), and
-it is not reached here. When one part lies in a ball and the other outside the concentric ball of
-radius larger by `Δ`, `ManyBody.exists_isGapInverse` gives `1 / Δ`.
+The constant is that of Bhatia, Davis and McIntosh; it is the best one for parts in general
+position (McEachin, Proc. Amer. Math. Soc. 115 (1992) 161), which is not proved here.
+When one part lies in a ball and the other outside the concentric ball of radius larger by `Δ`,
+`ManyBody.exists_isGapInverse` gives `1 / Δ`.
 
-With `τ_t(X) = exp(i t H₀) X exp(-i t H₀)` and the kernel `φ = ManyBody.gapKernel`, the inverse is
-`L X = (3 i / 2) ∫ φ(t) ∫_0^{4 π t / Δ} τ_s(𝒪(X)) ds dt`. The commutator with `H₀` turns the inner
-integral into `-i (τ_{4 π t / Δ} - 1)`, and the average `∫ φ(t) τ_{4 π t / Δ}(Y) dt` vanishes for
-block-off-diagonal `Y` since the Fourier transform of `φ` vanishes on the energy differences. In
-an infinite-dimensional algebra the last step replaces `exp(-i t H₀)` on one part of the spectrum
-by finite sums `Σ_j exp(-i t y_j) u_j(H₀)` from a partition of unity.
+The inverse is `X ↦ 𝒮(𝒪(X))` with `𝒮(Y) = -i ∫ G(Δ t) τ_t(Y) dt` the average
+`LGT.GapAverage.primitive` of the evolution `τ_t(Y) = exp(i t H₀) Y exp(-i t H₀)`. The spectrum
+of `H₀` may be infinite. For `Y = p Y (1 - p)` the factor `exp(-i t H₀) (1 - p)` is approximated by
+finite sums `Σ_j exp(-i t y_j) u_j(H₀)` from a partition of unity; for each term the integral is a
+function of `H₀` on the left of `Y`, computed by the Fourier transform of `G`.
 
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `L0inv` (line 931), for the operator; Bhatia, Davis and McIntosh, Linear
-Algebra Appl. 52 (1983) 45, for the method.
+Algebra Appl. 52 (1983) 45, for the kernel and the constant.
 
 ## Main results
 
+* `ManyBody.HasSpectralGap.lie_primitive` — `[𝒮(Y), H₀] = -Y` for block-off-diagonal `Y`.
 * `ManyBody.exists_isGapInverse_of_hasSpectralGap` — the inverse and its norm.
+* `ManyBody.exists_isGapInverse_periodicAverage` — the average over a period is an inverse, for
+  a generator with integer spectrum.
 -/
 
-open MeasureTheory Set Real
+open MeasureTheory Set Real Filter Topology
+
+open LGT.PeriodicAverage (flow flow_mul_left flow_mul_right norm_flow_le continuous_flow)
+
+open LGT.GapKernel LGT.GapAverage
 
 namespace ManyBody
 
-/-! ### The averaged primitive of a bounded one-parameter group -/
-
-section Group
-
-variable {B : Type*} [NormedRing B] [NormedAlgebra ℂ B] [CompleteSpace B]
-
-private theorem exists_averaged_primitive {a : B} (ha : ∀ s : ℝ, ‖NormedSpace.exp (s • a)‖ ≤ 1)
-    {l : ℝ} (hl : 0 ≤ l) :
-    ∃ K : B, ‖K‖ ≤ l * (2 / π ^ 2) ∧ Commute a K ∧
-      K * a = (∫ t, gapKernel t • NormedSpace.exp ((l * t) • a)) - (2 / 3 : ℂ) • 1 := by
-  set S : ℝ → B := fun T ↦ ∫ s in (0 : ℝ)..T, NormedSpace.exp (s • a) with hS
-  have hd : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • a))
-      (NormedSpace.exp (s • a) * a) s := fun s ↦ hasDerivAt_exp_smul_const a s
-  have hc : Continuous fun s : ℝ ↦ NormedSpace.exp (s • a) :=
-    continuous_iff_continuousAt.mpr fun s ↦ (hd s).continuousAt
-  have hSc : Continuous S := intervalIntegral.continuous_primitive
-    (fun x y ↦ hc.intervalIntegrable x y) 0
-  have hSa : ∀ T, S T * a = NormedSpace.exp (T • a) - 1 := fun T ↦ by
-    have h1 : S T * a = ∫ s in (0 : ℝ)..T, NormedSpace.exp (s • a) * a :=
-      ((ContinuousLinearMap.mul ℂ B).flip a |>.intervalIntegral_comp_comm
-        (hc.intervalIntegrable 0 T)).symm
-    rw [h1, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-      ((hc.mul continuous_const).intervalIntegrable _ _), zero_smul, NormedSpace.exp_zero]
-  have haS : ∀ T, a * S T = S T * a := fun T ↦ by
-    have h1 : a * S T = ∫ s in (0 : ℝ)..T, a * NormedSpace.exp (s • a) :=
-      ((ContinuousLinearMap.mul ℂ B) a |>.intervalIntegral_comp_comm
-        (hc.intervalIntegrable 0 T)).symm
-    rw [h1, hSa, intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun s _ ↦ hasDerivAt_exp_smul_const' a s)
-      ((continuous_const.mul hc).intervalIntegrable _ _), zero_smul, NormedSpace.exp_zero]
-  have hSn : ∀ T, ‖S T‖ ≤ |T| := fun T ↦ by
-    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := T)
-      (f := fun s : ℝ ↦ NormedSpace.exp (s • a)) (C := 1) fun s _ ↦ ha s
-    simpa using this
-  have hbound : ∀ t, ‖gapKernel t • S (l * t)‖ ≤ l * (|t| * ‖gapKernel t‖) := fun t ↦ by
-    rw [norm_smul]
-    refine (mul_le_mul_of_nonneg_left (hSn _) (norm_nonneg _)).trans_eq ?_
-    rw [abs_mul, abs_of_nonneg hl]
-    ring
-  have hcl : Continuous fun t : ℝ ↦ l * t := by fun_prop
-  have hint : Integrable fun t ↦ gapKernel t • S (l * t) :=
-    (integrable_abs_mul_norm_gapKernel.const_mul l).mono'
-      (continuous_gapKernel.smul (hSc.comp hcl)).aestronglyMeasurable (.of_forall hbound)
-  have hint2 : Integrable fun t ↦ gapKernel t • NormedSpace.exp ((l * t) • a) := by
-    refine integrable_gapKernel.norm.mono'
-      (continuous_gapKernel.smul (hc.comp hcl)).aestronglyMeasurable (.of_forall fun t ↦ ?_)
-    rw [norm_smul]
-    exact mul_le_of_le_one_right (norm_nonneg _) (ha _)
-  refine ⟨∫ t, gapKernel t • S (l * t), ?_, ?_, ?_⟩
-  · refine (norm_integral_le_of_norm_le (integrable_abs_mul_norm_gapKernel.const_mul l)
-      (.of_forall hbound)).trans ?_
-    rw [integral_const_mul]
-    exact mul_le_mul_of_nonneg_left integral_abs_mul_norm_gapKernel_le hl
-  · have h1 : a * (∫ t, gapKernel t • S (l * t)) = ∫ t, a * (gapKernel t • S (l * t)) :=
-      ((ContinuousLinearMap.mul ℂ B) a |>.integral_comp_comm hint).symm
-    have h2 : (∫ t, gapKernel t • S (l * t)) * a = ∫ t, (gapKernel t • S (l * t)) * a :=
-      ((ContinuousLinearMap.mul ℂ B).flip a |>.integral_comp_comm hint).symm
-    rw [Commute, SemiconjBy, h1, h2]
-    simp_rw [mul_smul_comm, smul_mul_assoc, haS]
-  · have h1 : (∫ t, gapKernel t • S (l * t)) * a = ∫ t, (gapKernel t • S (l * t)) * a :=
-      ((ContinuousLinearMap.mul ℂ B).flip a |>.integral_comp_comm hint).symm
-    rw [h1]
-    simp_rw [smul_mul_assoc, hSa, smul_sub]
-    rw [integral_sub hint2 (integrable_gapKernel.smul_const _), integral_smul_const,
-      integral_gapKernel]
-
-end Group
-
-/-! ### The average of the evolution across the gap -/
-
 variable {A : Type*} [CStarAlgebra A] {H : A} {s : Set ℝ} {Δ : ℝ}
+
+/-! ### The evolution as a function of the generator -/
 
 /-- `exp (i r H)` as a function of `H`. -/
 private noncomputable def phase (H : A) (r : ℝ) : A :=
@@ -161,16 +99,109 @@ private theorem continuousOn_ind (hH : IsSelfAdjoint H) (h : HasSpectralGap H s 
   obtain ⟨x, hx, rfl⟩ := exists_real hH hz
   simpa using hx
 
-/-- For a point `y` of the spectrum outside `s`, the average of the evolution relative to the
-energy `y` vanishes on the spectral subspace of `s`. -/
-private theorem spectralProj_mul_average (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ)
+private theorem continuous_phase (hH : IsSelfAdjoint H) : Continuous fun r : ℝ ↦ phase H r := by
+  let _ := NormedAlgebra.restrictScalars ℚ ℂ A
+  simp_rw [phase_eq hH]
+  exact NormedSpace.exp_continuous.comp (by fun_prop)
+
+private theorem flow_eq_phase (hH : IsSelfAdjoint H) (t : ℝ) (X : A) :
+    flow H t X = phase H t * X * phase H (-t) := by
+  rw [phase_eq hH, phase_eq hH, flow]
+  simp only [← Complex.coe_smul, smul_smul]
+
+/-- The scalar transform of the kernel at the energy `y`. -/
+private noncomputable def transform (Δ y : ℝ) (z : ℂ) : ℂ :=
+  ∫ t : ℝ, kernel (Δ * t) * Complex.exp (t * Complex.I * (z - y))
+
+private theorem continuous_phase_sub (y : ℝ) : Continuous (Function.uncurry fun (t : ℝ) (z : ℂ) ↦
+    Complex.exp (t * Complex.I * (z - y))) := by
+  unfold Function.uncurry
+  fun_prop
+
+private theorem norm_integrand (hH : IsSelfAdjoint H) (Δ y t : ℝ) {z : ℂ}
+    (hz : z ∈ spectrum ℂ H) :
+    ‖(kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))‖ ≤ ‖kernel (Δ * t)‖ := by
+  obtain ⟨x, -, rfl⟩ := exists_real hH hz
+  rw [norm_mul, show (t : ℂ) * Complex.I * (x - y) = ((t * (x - y) : ℝ) : ℂ) * Complex.I by
+    push_cast; ring, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real]
+
+private theorem continuousOn_transform (hH : IsSelfAdjoint H) (hΔ : 0 < Δ) (y : ℝ) :
+    ContinuousOn (transform Δ y) (spectrum ℂ H) := by
+  have hK := integrable_kernel_mul hΔ
+  have hKm : AEStronglyMeasurable (fun t ↦ (kernel (Δ * t) : ℂ)) volume :=
+    hK.ofReal.aestronglyMeasurable
+  have hg := continuous_phase_sub y
+  exact continuousOn_of_dominated (bound := fun t ↦ ‖kernel (Δ * t)‖)
+    (fun z _ ↦ hKm.mul (hg.comp (Continuous.prodMk_left z)).aestronglyMeasurable)
+    (fun z hz ↦ .of_forall fun t ↦ norm_integrand hH Δ y t hz) hK.norm
+    (.of_forall fun t ↦
+      (continuous_const.mul (hg.comp (Continuous.prodMk_right t))).continuousOn)
+
+private theorem integrable_mkD (hH : IsSelfAdjoint H) (hΔ : 0 < Δ) (y : ℝ) :
+    Integrable fun t : ℝ ↦ ContinuousMap.mkD ((spectrum ℂ H).domRestrict fun z : ℂ ↦
+      (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) 0 := by
+  have hK := integrable_kernel_mul hΔ
+  have hKm : AEStronglyMeasurable (fun t ↦ (kernel (Δ * t) : ℂ)) volume :=
+    hK.ofReal.aestronglyMeasurable
+  have hg := continuous_phase_sub y
+  have hgc : ∀ t : ℝ, Continuous fun z : ℂ ↦ Complex.exp (t * Complex.I * (z - y)) := fun t ↦
+    Complex.continuous_exp.comp (continuous_const.mul (continuous_id.sub continuous_const))
+  have hfc : ∀ t : ℝ, Continuous fun z : ℂ ↦
+      (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y)) := fun t ↦
+    continuous_const.mul (hgc t)
+  refine ⟨?_, ContinuousMap.hasFiniteIntegral_mkD_restrict_of_bound (fun (t : ℝ) (z : ℂ) ↦
+    (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) 0
+    (.of_forall fun t ↦ (hfc t).continuousOn) (fun t ↦ ‖kernel (Δ * t)‖)
+    hK.norm.hasFiniteIntegral (.of_forall fun t z hz ↦ norm_integrand hH Δ y t hz)⟩
+  have h3 : AEStronglyMeasurable (fun t : ℝ ↦ ContinuousMap.mkD ((spectrum ℂ H).domRestrict
+      fun z : ℂ ↦ Complex.exp (t * Complex.I * (z - y))) 0) volume :=
+    ContinuousMap.aeStronglyMeasurable_mkD_restrict_of_uncurry
+      (fun (t : ℝ) (z : ℂ) ↦ Complex.exp (t * Complex.I * (z - y))) 0 hg.continuousOn
+  have h4 : ∀ t : ℝ, ContinuousMap.mkD ((spectrum ℂ H).domRestrict fun z : ℂ ↦
+      (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) 0 =
+      (kernel (Δ * t) : ℂ) • ContinuousMap.mkD ((spectrum ℂ H).domRestrict
+        fun z : ℂ ↦ Complex.exp (t * Complex.I * (z - y))) 0 := fun t ↦ by
+    ext z
+    rw [smul_apply, ContinuousMap.mkD_apply_of_continuousOn (hgc t).continuousOn,
+      ContinuousMap.mkD_apply_of_continuousOn (hfc t).continuousOn, smul_eq_mul]
+  simp_rw [h4]
+  exact hKm.smul h3
+
+private theorem cfc_transform (hH : IsSelfAdjoint H) (hΔ : 0 < Δ) (y : ℝ) :
+    cfc (transform Δ y) H = ∫ t : ℝ, cfc (fun z : ℂ ↦
+      (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) H :=
+  cfc_integral' (fun (t : ℝ) (z : ℂ) ↦
+    (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) H
+    (.of_forall fun t ↦ (continuous_const.mul
+      ((continuous_phase_sub y).comp (Continuous.prodMk_right t))).continuousOn)
+    (integrable_mkD hH hΔ y) hH.isStarNormal
+
+private theorem transform_eq (hΔ : 0 < Δ) {x y : ℝ} (h : Δ ≤ |x - y|) :
+    ((x : ℂ) - y) * transform Δ y x = Complex.I := by
+  have h3 : transform Δ y x = Complex.I / ((x - y : ℝ) : ℂ) := by
+    rw [← integral_kernel_mul_mul_exp hΔ h, transform]
+    refine integral_congr_ae (.of_forall fun t ↦ ?_)
+    simp only
+    congr 2
+    push_cast
+    ring
+  have h4 : ((x : ℂ) - y) ≠ 0 := by
+    rw [← Complex.ofReal_sub]
+    exact Complex.ofReal_ne_zero.mpr (abs_pos.mp (hΔ.trans_le h))
+  rw [h3]
+  push_cast
+  field_simp
+
+/-- For a point `y` of the spectrum outside `s`, the transform of the evolution at the energy `y`
+is `i (H - y)⁻¹` on the spectral subspace of `s`. -/
+private theorem spectralProj_mul_transform (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ)
     (hΔ : 0 < Δ) {y : ℝ} (hy : y ∈ spectrum ℝ H \ s) :
-    spectralProj s H * ∫ t, (gapKernel t * Complex.exp (-(4 * π / Δ * t * y : ℝ) * Complex.I)) •
-      phase H (4 * π / Δ * t) = 0 := by
+    spectralProj s H * ((H - (y : ℂ) • 1) *
+      ∫ t : ℝ, (kernel (Δ * t) * Complex.exp ((-t * y : ℝ) * Complex.I)) • phase H t) =
+      Complex.I • spectralProj s H := by
   have := hH.isStarNormal
-  have h1 : ∀ t : ℝ, (gapKernel t * Complex.exp (-(4 * π / Δ * t * y : ℝ) * Complex.I)) •
-      phase H (4 * π / Δ * t) = cfc (fun z : ℂ ↦
-        gapKernel t * Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (z - y))) H := by
+  have h1 : ∀ t : ℝ, (kernel (Δ * t) * Complex.exp ((-t * y : ℝ) * Complex.I)) • phase H t =
+      cfc (fun z : ℂ ↦ (kernel (Δ * t) : ℂ) * Complex.exp (t * Complex.I * (z - y))) H := by
     intro t
     rw [phase, ← cfc_smul _ _ H (continuousOn_phase _ _)]
     refine cfc_congr fun z _ ↦ ?_
@@ -179,59 +210,33 @@ private theorem spectralProj_mul_average (hH : IsSelfAdjoint H) (h : HasSpectral
     congr 2
     push_cast
     ring
+  have hHy : H - (y : ℂ) • 1 = cfc (fun z : ℂ ↦ z - y) H := by
+    rw [cfc_sub (fun z : ℂ ↦ z) (fun _ ↦ (y : ℂ)) H, cfc_id' ℂ H, cfc_const _ H,
+      Algebra.algebraMap_eq_smul_one]
+  have hc1 : ContinuousOn (fun z : ℂ ↦ z - y) (spectrum ℂ H) :=
+    (continuous_id.sub continuous_const).continuousOn
+  have hci := continuousOn_ind hH h hΔ
+  have hψc := continuousOn_transform hH hΔ y
   simp_rw [h1]
-  have hcont : Continuous (Function.uncurry fun (t : ℝ) (z : ℂ) ↦
-      gapKernel t * Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (z - y))) := by
-    have := continuous_gapKernel
-    unfold Function.uncurry
-    fun_prop
-  have hnorm : ∀ t : ℝ, ∀ z ∈ spectrum ℂ H,
-      ‖gapKernel t * Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (z - y))‖ ≤
-        ‖gapKernel t‖ := by
-    intro t z hz
-    obtain ⟨x, -, rfl⟩ := exists_real hH hz
-    rw [norm_mul, show ((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (x - y) =
-      ((4 * π / Δ * t * (x - y) : ℝ) : ℂ) * Complex.I by push_cast; ring,
-      Complex.norm_exp_ofReal_mul_I, mul_one]
-  set ψ : ℂ → ℂ := fun z ↦ ∫ t : ℝ,
-    gapKernel t * Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (z - y)) with hψ
-  have hψc : ContinuousOn ψ (spectrum ℂ H) :=
-    continuousOn_of_dominated (bound := fun t ↦ ‖gapKernel t‖)
-      (fun z _ ↦ (hcont.comp (Continuous.prodMk_left z)).aestronglyMeasurable)
-      (fun z hz ↦ .of_forall fun t ↦ hnorm t z hz) integrable_gapKernel.norm
-      (.of_forall fun t ↦ (hcont.comp (Continuous.prodMk_right t)).continuousOn)
-  have hψH : cfc ψ H = ∫ t : ℝ, cfc (fun z : ℂ ↦
-      gapKernel t * Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * (z - y))) H :=
-    cfc_integral _ (fun t ↦ ‖gapKernel t‖) H hcont.continuousOn
-      (.of_forall fun t ↦ hnorm t) integrable_gapKernel.norm.hasFiniteIntegral
-  have hzero : cfc (fun z ↦ ind s z * ψ z) H = 0 := by
-    rw [← cfc_zero (R := ℂ) H]
-    refine cfc_congr fun z hz ↦ ?_
-    obtain ⟨x, hx, rfl⟩ := exists_real hH hz
-    by_cases hxs : x ∈ s
-    · have h2 : 2 ≤ |2 / Δ * (x - y)| := by
-        rw [abs_mul, abs_of_pos (by positivity : 0 < 2 / Δ), div_mul_eq_mul_div, le_div_iff₀ hΔ]
-        exact mul_le_mul_of_nonneg_left (h x ⟨hx, hxs⟩ y hy) zero_le_two
-      have h3 := integral_gapKernel_mul_exp h2
-      have h4 : ∫ t : ℝ, gapKernel t *
-          Complex.exp (((4 * π / Δ * t : ℝ) : ℂ) * Complex.I * ((x : ℂ) - y)) = 0 := by
-        rw [← h3]
-        refine integral_congr_ae (.of_forall fun t ↦ ?_)
-        simp only
-        congr 2
-        push_cast
-        ring
-      exact mul_eq_zero_of_right _ h4
-    · simp [ind, hxs]
-  rw [← hψH, spectralProj_eq_ind hH, ← cfc_mul _ _ H (continuousOn_ind hH h hΔ) hψc, hzero]
+  rw [← cfc_transform hH hΔ y, spectralProj_eq_ind hH, hHy,
+    ← cfc_mul (fun z : ℂ ↦ z - y) (transform Δ y) H hc1 hψc,
+    ← cfc_mul (ind s) (fun z : ℂ ↦ (z - y) * transform Δ y z) H hci
+      (hc1.mul hψc), ← cfc_smul _ _ H hci]
+  refine cfc_congr fun z hz ↦ ?_
+  obtain ⟨x, hx, rfl⟩ := exists_real hH hz
+  by_cases hxs : x ∈ s
+  · rw [transform_eq hΔ (h x ⟨hx, hxs⟩ y hy), smul_eq_mul, mul_comm]
+  · simp [ind, hxs]
 
-/-- On the spectral subspace of `s`, the evolution is approximated by a finite sum of phases, up
-to an error `|r| δ`. -/
-private theorem exists_phase_approx (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ)
+/-- A partition of the spectral projection of `s` into functions `cfc w_j H` localized near points
+`y_j` of the spectrum: a sum `Σ_j c_j(H) w_j(H)` is bounded by the values of the `c_j` within `δ`
+of the `y_j`. -/
+private theorem exists_partition (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ)
     (hΔ : 0 < Δ) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ (n : ℕ) (y : Fin n → ℝ) (G : Fin n → A), (∀ j, y j ∈ spectrum ℝ H ∩ s) ∧
-      ∀ r : ℝ, ‖phase H r * spectralProj s H -
-        ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) • G j‖ ≤ |r| * δ := by
+    ∃ (n : ℕ) (y : Fin n → ℝ) (w : Fin n → ℂ → ℂ), (∀ j, y j ∈ spectrum ℝ H ∩ s) ∧
+      (∀ j, ContinuousOn (w j) (spectrum ℂ H)) ∧ ∑ j, cfc (w j) H = spectralProj s H ∧
+      ∀ (c : Fin n → ℂ → ℂ) (C : ℝ), 0 ≤ C → (∀ j, Continuous (c j)) →
+        (∀ j, ∀ x : ℝ, |x - y j| < δ → ‖c j x‖ ≤ C) → ‖∑ j, cfc (c j) H * cfc (w j) H‖ ≤ C := by
   have := hH.isStarNormal
   have hcl : IsCompact (spectrum ℝ H ∩ s) := by
     have hcpt : IsCompact (spectrum ℝ H) := spectrum.isCompact (𝕜 := ℝ) H
@@ -250,310 +255,343 @@ private theorem exists_phase_approx (hH : IsSelfAdjoint H) (h : HasSpectralGap H
     (s := fun j ↦ Metric.ball (y j) δ) (fun _ ↦ Metric.isOpen_ball) hcl (fun x hx ↦ by
       obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp (hTc hx)
       exact mem_iUnion.mpr ⟨T.equivFin ⟨c, hc⟩, by simpa [hy] using hxc⟩)
-  have hcu : ∀ j, ContinuousOn (fun z : ℂ ↦ ind s z * (u j z.re : ℝ)) (spectrum ℂ H) := fun j ↦
+  set w : Fin n → ℂ → ℂ := fun j z ↦ ind s z * (u j z.re : ℝ) with hw
+  have hcu : ∀ j, ContinuousOn (w j) (spectrum ℂ H) := fun j ↦
     (continuousOn_ind hH h hΔ).mul (Continuous.continuousOn (by fun_prop))
-  refine ⟨n, y, fun j ↦ cfc (fun z : ℂ ↦ ind s z * (u j z.re : ℝ)) H,
-    fun j ↦ hTs _ (T.equivFin.symm j).property, fun r ↦ ?_⟩
-  have h1 : phase H r * spectralProj s H -
-      ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) •
-        cfc (fun z : ℂ ↦ ind s z * (u j z.re : ℝ)) H =
-      cfc (fun z : ℂ ↦ Complex.exp (r * Complex.I * z) * ind s z -
-        ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) * (ind s z * (u j z.re : ℝ))) H := by
-    have h2 : ∀ j, ContinuousOn (fun z : ℂ ↦ Complex.exp ((r * y j : ℝ) * Complex.I) *
-        (ind s z * (u j z.re : ℝ))) (spectrum ℂ H) := fun j ↦ continuousOn_const.mul (hcu j)
-    have h3 := cfc_sub (fun z : ℂ ↦ Complex.exp (r * Complex.I * z) * ind s z)
-      (fun z : ℂ ↦ ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) * (ind s z * (u j z.re : ℝ))) H
-      ((continuousOn_phase r _).mul (continuousOn_ind hH h hΔ))
-      (continuousOn_finsetSum _ fun j _ ↦ h2 j)
-    have h4 := cfc_sum (fun (j : Fin n) (z : ℂ) ↦ Complex.exp ((r * y j : ℝ) * Complex.I) *
-      (ind s z * (u j z.re : ℝ))) H Finset.univ (fun j _ ↦ h2 j)
-    have h5 : (∑ j : Fin n, fun z : ℂ ↦ Complex.exp ((r * y j : ℝ) * Complex.I) *
-        (ind s z * (u j z.re : ℝ))) = fun z : ℂ ↦ ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) *
-          (ind s z * (u j z.re : ℝ)) := by
-      ext z
-      rw [Finset.sum_apply]
-    rw [h5] at h4
-    rw [h3, h4, cfc_mul _ _ H (continuousOn_phase r _) (continuousOn_ind hH h hΔ),
-      ← spectralProj_eq_ind hH]
-    congr 1
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [cfc_const_mul _ _ H (hcu j)]
-  rw [h1]
-  refine norm_cfc_le (by positivity) fun z hz ↦ ?_
-  obtain ⟨x, hx, rfl⟩ := exists_real hH hz
-  by_cases hxs : x ∈ s
-  · have hind : ind s x = 1 := by simp [ind, hxs]
-    have hsum : ∑ j, ((u j x : ℝ) : ℂ) = 1 := by
-      have := hu2 ⟨hx, hxs⟩
-      simp only [Finset.sum_apply, Pi.one_apply] at this
-      exact_mod_cast this
-    have h2 : Complex.exp (r * Complex.I * x) * ind s x -
-        ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) * (ind s x * (u j (x : ℂ).re : ℝ)) =
-        ∑ j, ((u j x : ℝ) : ℂ) * (Complex.exp ((r * x : ℝ) * Complex.I) -
-          Complex.exp ((r * y j : ℝ) * Complex.I)) := by
-      simp_rw [mul_sub]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hsum, hind, one_mul, mul_one]
-      congr 1
-      · congr 1
-        push_cast
-        ring
-      · exact Finset.sum_congr rfl fun j _ ↦ by rw [one_mul, Complex.ofReal_re, mul_comm]
-    rw [h2]
-    have h3 : ∀ j, ‖((u j x : ℝ) : ℂ) * (Complex.exp ((r * x : ℝ) * Complex.I) -
-        Complex.exp ((r * y j : ℝ) * Complex.I))‖ ≤ u j x * (|r| * δ) := by
-      intro j
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hu3 j x).1]
-      by_cases h0 : u j x = 0
-      · simp [h0]
-      · have h4 : x ∈ Metric.ball (y j) δ := hu1 j (subset_tsupport _ h0)
-        refine mul_le_mul_of_nonneg_left ?_ (hu3 j x).1
-        have h5 : Complex.exp ((r * x : ℝ) * Complex.I) - Complex.exp ((r * y j : ℝ) * Complex.I) =
-            Complex.exp ((r * y j : ℝ) * Complex.I) *
-              (Complex.exp (Complex.I * (r * (x - y j) : ℝ)) - 1) := by
-          rw [mul_sub, ← Complex.exp_add, mul_one]
-          congr 2
-          push_cast
-          ring
-        rw [h5, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
-        refine (Real.norm_exp_I_mul_ofReal_sub_one_le).trans ?_
-        rw [Real.norm_eq_abs, abs_mul]
-        exact mul_le_mul_of_nonneg_left (Metric.mem_ball.mp h4).le (abs_nonneg r)
-    refine (norm_sum_le_of_le _ fun j _ ↦ h3 j).trans_eq ?_
-    rw [← Finset.sum_mul]
-    have h4 : ∑ j, u j x = 1 := by exact_mod_cast hsum
-    rw [h4, one_mul]
-  · have hind : ind s x = 0 := by simp [ind, hxs]
-    simp only [hind, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, norm_zero]
-    positivity
+  have hsum : ∀ x ∈ spectrum ℝ H ∩ s, ∑ j, u j x = 1 := fun x hx ↦ by
+    have := hu2 hx
+    simpa only [Finset.sum_apply, Pi.one_apply] using this
+  have hfs : ∀ g : Fin n → ℂ → ℂ, (∑ j, g j) = fun z ↦ ∑ j, g j z := fun g ↦ by
+    funext z
+    rw [Finset.sum_apply]
+  refine ⟨n, y, w, fun j ↦ hTs _ (T.equivFin.symm j).property, hcu, ?_, fun c C hC hc hcC ↦ ?_⟩
+  · rw [← cfc_sum w H Finset.univ fun j _ ↦ hcu j, spectralProj_eq_ind hH, hfs]
+    refine cfc_congr fun z hz ↦ ?_
+    obtain ⟨x, hx, rfl⟩ := exists_real hH hz
+    by_cases hxs : x ∈ s
+    · simp only [hw]
+      rw [← Finset.mul_sum, ← Complex.ofReal_sum, Complex.ofReal_re, hsum x ⟨hx, hxs⟩,
+        Complex.ofReal_one, mul_one]
+    · simp [hw, ind, hxs]
+  · have h1 : ∑ j, cfc (c j) H * cfc (w j) H = cfc (fun z ↦ ∑ j, c j z * w j z) H := by
+      rw [← hfs fun j z ↦ c j z * w j z, cfc_sum (fun j z ↦ c j z * w j z) H Finset.univ
+        fun j _ ↦ (hc j).continuousOn.mul (hcu j)]
+      exact Finset.sum_congr rfl fun j _ ↦ (cfc_mul _ _ H (hc j).continuousOn (hcu j)).symm
+    rw [h1]
+    refine norm_cfc_le hC fun z hz ↦ ?_
+    obtain ⟨x, hx, rfl⟩ := exists_real hH hz
+    by_cases hxs : x ∈ s
+    · have h3 : ∀ j, ‖c j x * w j x‖ ≤ C * u j x := by
+        intro j
+        have h4 : w j x = (u j x : ℝ) := by simp [hw, ind, hxs]
+        rw [h4, norm_mul, Complex.norm_real, Real.norm_of_nonneg (hu3 j x).1]
+        by_cases h0 : u j x = 0
+        · simp [h0]
+        · exact mul_le_mul_of_nonneg_right
+            (hcC j x (Metric.mem_ball.mp (hu1 j (subset_tsupport _ h0)))) (hu3 j x).1
+      refine (norm_sum_le_of_le _ fun j _ ↦ h3 j).trans_eq ?_
+      rw [← Finset.mul_sum, hsum x ⟨hx, hxs⟩, mul_one]
+    · have h3 : ∀ j, w j x = 0 := fun j ↦ by simp [hw, ind, hxs]
+      simp only [h3, mul_zero, Finset.sum_const_zero, norm_zero]
+      exact hC
 
-private theorem continuous_phase (hH : IsSelfAdjoint H) : Continuous fun r : ℝ ↦ phase H r := by
-  let _ := NormedAlgebra.restrictScalars ℚ ℂ A
-  simp_rw [phase_eq hH]
-  exact NormedSpace.exp_continuous.comp (by fun_prop)
+private theorem norm_exp_sub_exp_le (r x y : ℝ) :
+    ‖Complex.exp (r * Complex.I * x) - Complex.exp (r * Complex.I * y)‖ ≤ |r| * |x - y| := by
+  have h5 : Complex.exp (r * Complex.I * x) - Complex.exp (r * Complex.I * y) =
+      Complex.exp ((r * y : ℝ) * Complex.I) *
+        (Complex.exp (Complex.I * (r * (x - y) : ℝ)) - 1) := by
+    rw [mul_sub, ← Complex.exp_add, mul_one]
+    congr 2 <;> (push_cast; ring)
+  rw [h5, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, ← abs_mul]
+  exact Real.norm_exp_I_mul_ofReal_sub_one_le
 
-private theorem average_term (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ) (hΔ : 0 < Δ)
-    (Y : A) {y : ℝ} (hy : y ∈ spectrum ℝ H ∩ sᶜ) (G : A) :
-    Integrable (fun t ↦ gapKernel t • (spectralProj s H * phase H (4 * π / Δ * t) * Y *
-      Complex.exp ((-(4 * π / Δ * t) * y : ℝ) * Complex.I) • G)) ∧
-      ∫ t, gapKernel t • (spectralProj s H * phase H (4 * π / Δ * t) * Y *
-        Complex.exp ((-(4 * π / Δ * t) * y : ℝ) * Complex.I) • G) = 0 := by
-  have h1 : ∀ t, gapKernel t • (spectralProj s H * phase H (4 * π / Δ * t) * Y *
-      Complex.exp ((-(4 * π / Δ * t) * y : ℝ) * Complex.I) • G) =
-      spectralProj s H * ((gapKernel t * Complex.exp (-(4 * π / Δ * t * y : ℝ) * Complex.I)) •
-        phase H (4 * π / Δ * t)) * (Y * G) := by
-    intro t
-    have h2 : ((-(4 * π / Δ * t) * y : ℝ) : ℂ) = -((4 * π / Δ * t * y : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [h2, mul_smul_comm, smul_smul, mul_smul_comm, smul_mul_assoc, ← mul_assoc]
-  simp_rw [h1]
-  have h2 : Integrable fun t : ℝ ↦ (gapKernel t *
-      Complex.exp (-(4 * π / Δ * t * y : ℝ) * Complex.I)) • phase H (4 * π / Δ * t) := by
-    refine integrable_gapKernel.norm.mono' ?_ (.of_forall fun t ↦ ?_)
-    · have h3 : Continuous fun t : ℝ ↦ phase H (4 * π / Δ * t) :=
-        (continuous_phase hH).comp (by fun_prop)
-      exact ((continuous_gapKernel.mul (by fun_prop)).smul h3).aestronglyMeasurable
-    · rw [norm_smul, norm_mul, ← Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I, mul_one]
-      exact mul_le_of_le_one_right (norm_nonneg _) (norm_phase_le hH _)
-  set F : A →L[ℂ] A := ContinuousLinearMap.mulLeftRight ℂ A (spectralProj s H) (Y * G)
-  have h3 := F.integral_comp_comm h2
-  have h4 : F (∫ t, (gapKernel t * Complex.exp (-(4 * π / Δ * t * y : ℝ) * Complex.I)) •
-      phase H (4 * π / Δ * t)) = 0 := by
-    rw [ContinuousLinearMap.mulLeftRight_apply,
-      spectralProj_mul_average hH h hΔ ⟨hy.1, hy.2⟩, zero_mul]
-  exact ⟨F.integrable_comp h2, h3.trans h4⟩
-
-/-- The average of the evolution of `Y` has no matrix elements from `sᶜ` to `s`. -/
-private theorem average_corner (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ) (hΔ : 0 < Δ)
-    (Y : A) :
-    ∫ t, gapKernel t • (spectralProj s H * phase H (4 * π / Δ * t) * Y *
-      (phase H (-(4 * π / Δ * t)) * spectralProj sᶜ H)) = 0 := by
+/-- On the spectral subspace of `s`, the evolution is approximated by finite sums of phases with
+coefficients that are almost eigenvectors of `H`. -/
+private theorem exists_phase_approx (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ)
+    (hΔ : 0 < Δ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (n : ℕ) (y : Fin n → ℝ) (G : Fin n → A), (∀ j, y j ∈ spectrum ℝ H ∩ s) ∧
+      (∀ j, Commute H (G j)) ∧ ∑ j, G j = spectralProj s H ∧
+      (∀ r : ℝ, ‖phase H r * spectralProj s H -
+        ∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) • G j‖ ≤ |r| * δ) ∧
+      (∀ r : ℝ, ‖∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) • G j‖ ≤ 1) ∧
+      ∀ r : ℝ, ‖∑ j, Complex.exp ((r * y j : ℝ) * Complex.I) •
+        ((H - (y j : ℂ) • 1) * G j)‖ ≤ δ := by
   have := hH.isStarNormal
-  set l := 4 * π / Δ with hl
-  have hl0 : 0 < l := by positivity
-  have hp := isStarProjection_spectralProj h hΔ
-  have hpc := continuous_phase hH
-  have hEn : ∀ t, ‖spectralProj s H * phase H (l * t)‖ ≤ 1 := fun t ↦
-    (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) hp.norm_le).trans
-      (norm_phase_le hH _))
-  refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun ε hε ↦ ?_)
-  rw [zero_add]
-  set M := ∫ t, |t| * ‖gapKernel t‖ with hM
-  have hM0 : 0 ≤ M := integral_nonneg fun t ↦ mul_nonneg (abs_nonneg t) (norm_nonneg _)
-  set δ := ε / (‖Y‖ * l * M + 1) with hδ
-  have hden : 0 < ‖Y‖ * l * M + 1 := by positivity
-  obtain ⟨n, y, G, hy, hG⟩ := exists_phase_approx hH h.compl hΔ (div_pos hε hden : 0 < δ)
-  -- the approximants average to zero
-  have hterm := fun j ↦ average_term hH h hΔ Y (hy j) (G j)
-  rw [← hl] at hterm
-  set W : ℝ → A := fun t ↦ gapKernel t • (spectralProj s H * phase H (l * t) * Y *
-    (phase H (-(l * t)) * spectralProj sᶜ H))
-  set W' : ℝ → A := fun t ↦ ∑ j, gapKernel t • (spectralProj s H * phase H (l * t) * Y *
-    Complex.exp ((-(l * t) * y j : ℝ) * Complex.I) • G j)
-  have hW' : ∫ t, W' t = 0 := by
-    rw [integral_finsetSum _ fun j _ ↦ (hterm j).1]
-    exact Finset.sum_eq_zero fun j _ ↦ (hterm j).2
-  have hW'i : Integrable W' := integrable_finsetSum _ fun j _ ↦ (hterm j).1
-  have hbound : ∀ t, ‖W t - W' t‖ ≤ ‖Y‖ * l * δ * (|t| * ‖gapKernel t‖) := by
-    intro t
-    have h1 : W t - W' t = gapKernel t • (spectralProj s H * phase H (l * t) * Y *
-        (phase H (-(l * t)) * spectralProj sᶜ H -
-          ∑ j, Complex.exp ((-(l * t) * y j : ℝ) * Complex.I) • G j)) := by
-      rw [mul_sub, smul_sub, Finset.mul_sum, Finset.smul_sum]
-    rw [h1, norm_smul]
-    have h2 := hG (-(l * t))
-    rw [abs_neg, abs_mul, abs_of_pos hl0] at h2
-    have h3 : ‖spectralProj s H * phase H (l * t) * Y‖ ≤ ‖Y‖ :=
-      (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) (hEn t))
-    calc _ ≤ ‖gapKernel t‖ * (‖Y‖ * (l * |t| * δ)) := by
-          refine mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans ?_) (norm_nonneg _)
-          exact mul_le_mul h3 h2 (norm_nonneg _) (norm_nonneg _)
-      _ = _ := by ring
-  have hWc : Continuous W := by
-    have h3 : Continuous fun t : ℝ ↦ phase H (l * t) := hpc.comp (by fun_prop)
-    have h4 : Continuous fun t : ℝ ↦ phase H (-(l * t)) := hpc.comp (by fun_prop)
-    exact continuous_gapKernel.smul (((continuous_const.mul h3).mul continuous_const).mul
-      (h4.mul continuous_const))
-  have hdi : Integrable fun t ↦ W t - W' t :=
-    (integrable_abs_mul_norm_gapKernel.const_mul (‖Y‖ * l * δ)).mono'
-      (hWc.aestronglyMeasurable.sub hW'i.aestronglyMeasurable) (.of_forall hbound)
-  have hWi : Integrable W := (hdi.add hW'i).congr (.of_forall fun t ↦ sub_add_cancel _ _)
-  have h1 : ∫ t, W t = ∫ t, (W t - W' t) := by rw [integral_sub hWi hW'i, hW', sub_zero]
-  rw [h1]
-  refine (norm_integral_le_of_norm_le
-    (integrable_abs_mul_norm_gapKernel.const_mul (‖Y‖ * l * δ)) (.of_forall hbound)).trans ?_
-  rw [integral_const_mul, ← hM, hδ]
-  have h2 : ‖Y‖ * l * (ε / (‖Y‖ * l * M + 1)) * M = ε * (‖Y‖ * l * M / (‖Y‖ * l * M + 1)) := by
+  obtain ⟨n, y, w, hy, hw, hsum, hb⟩ := exists_partition hH h hΔ hδ
+  have he : ∀ r x : ℝ, ((r * x : ℝ) : ℂ) * Complex.I = r * Complex.I * x := fun r x ↦ by
+    push_cast
     ring
-  rw [h2]
-  exact mul_le_of_le_one_right hε.le ((div_le_one hden).mpr (by linarith))
+  have hcst : ∀ (c : ℂ), c • (1 : A) = cfc (fun _ : ℂ ↦ c) H := fun c ↦ by
+    rw [cfc_const _ H, Algebra.algebraMap_eq_smul_one]
+  have hsub : ∀ c : ℂ → ℂ, Continuous c → ∀ a : ℂ,
+      cfc c H - a • 1 = cfc (fun z ↦ c z - a) H := fun c hc a ↦ by
+    rw [hcst, cfc_sub c (fun _ ↦ a) H hc.continuousOn continuousOn_const]
+  refine ⟨n, y, fun j ↦ cfc (w j) H, hy,
+    fun j ↦ by simpa only [cfc_id' ℂ H] using cfc_commute_cfc (fun z : ℂ ↦ z) (w j) H, hsum,
+    fun r ↦ ?_, fun r ↦ ?_, fun r ↦ ?_⟩
+  · have h1 := hb (fun j z ↦ Complex.exp (r * Complex.I * z) - Complex.exp (r * Complex.I * y j))
+      (|r| * δ) (by positivity) (fun j ↦ by fun_prop) fun j x hx ↦
+        (norm_exp_sub_exp_le r x (y j)).trans (mul_le_mul_of_nonneg_left hx.le (abs_nonneg r))
+    convert h1 using 2
+    rw [← hsum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← hsub _ (by fun_prop), sub_mul, smul_one_mul, phase, he]
+  · have h1 := hb (fun j _ ↦ Complex.exp (r * Complex.I * y j)) 1 zero_le_one
+      (fun j ↦ continuous_const) fun j x _ ↦ by rw [← he, Complex.norm_exp_ofReal_mul_I]
+    convert h1 using 2
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← hcst, smul_one_mul, he]
+  · have h1 := hb (fun j z ↦ Complex.exp (r * Complex.I * y j) • (z - y j)) δ hδ.le
+      (fun j ↦ by fun_prop) fun j x hx ↦ by
+        rw [norm_smul, ← he, Complex.norm_exp_ofReal_mul_I, one_mul, ← Complex.ofReal_sub,
+          Complex.norm_real]
+        exact hx.le
+    convert h1 using 2
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [cfc_smul _ (fun z : ℂ ↦ z - y j) H, ← hsub (fun z ↦ z) continuous_id, cfc_id' ℂ H, he,
+      smul_mul_assoc]
+
+/-! ### The commutator equation -/
+
+/-- The equation for one corner, with a finite sum in place of the evolution on the right. -/
+private theorem lie_corner_approx (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ) (hΔ : 0 < Δ)
+    {Y : A} (hY : spectralProj s H * Y = Y) (hY' : Y * spectralProj sᶜ H = Y) {δ : ℝ}
+    (hδ : 0 < δ) :
+    ∃ Φ : ℝ → A, Continuous Φ ∧ (∀ t, ‖Φ t‖ ≤ 1) ∧
+      (∀ t, ‖phase H (-t) * spectralProj sᶜ H - Φ t‖ ≤ |t| * δ) ∧
+      ‖⁅H, ∫ t, kernel (Δ * t) • (phase H t * Y * Φ t)⁆ - Complex.I • Y‖ ≤
+        π / (2 * Δ) * (‖Y‖ * δ) := by
+  obtain ⟨n, y, G, hy, hGc, hG, h1, h2, h3⟩ := exists_phase_approx hH h.compl hΔ hδ
+  have hpc := continuous_phase hH
+  have hK := integrable_kernel_mul hΔ
+  set Φ : ℝ → A := fun t ↦ ∑ j, Complex.exp ((-t * y j : ℝ) * Complex.I) • G j with hΦ
+  have hΦc : Continuous Φ := continuous_finsetSum _ fun j _ ↦
+    Continuous.smul (by fun_prop) continuous_const
+  have hcom : ∀ t, Commute H (phase H t) := fun t ↦ by
+    rw [phase_eq hH]
+    let _ := NormedAlgebra.restrictScalars ℚ ℂ A
+    exact ((Commute.refl H).smul_right _).exp_right
+  refine ⟨Φ, hΦc, fun t ↦ h2 (-t), fun t ↦ (h1 (-t)).trans_eq (by rw [abs_neg]), ?_⟩
+  -- integrability of bounded continuous functions times the kernel
+  have hint : ∀ (Z : ℝ → A) (C : ℝ), Continuous Z → (∀ t, ‖Z t‖ ≤ C) →
+      Integrable fun t ↦ kernel (Δ * t) • Z t := fun Z C hZ hC ↦
+    (hK.norm.mul_const C).mono' (hK.aestronglyMeasurable.smul hZ.aestronglyMeasurable)
+      (.of_forall fun t ↦ by
+        rw [norm_smul]
+        exact mul_le_mul_of_nonneg_left (hC t) (norm_nonneg _))
+  have hEY : ∀ t, ‖phase H t * Y‖ ≤ ‖Y‖ := fun t ↦
+    (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) (norm_phase_le hH t))
+  have hEYc : Continuous fun t ↦ phase H t * Y := hpc.mul continuous_const
+  set Ψ : ℝ → A := fun t ↦ ∑ j, Complex.exp ((-t * y j : ℝ) * Complex.I) •
+    ((H - (y j : ℂ) • 1) * G j) with hΨ
+  have hΨc : Continuous Ψ := continuous_finsetSum _ fun j _ ↦
+    Continuous.smul (by fun_prop) continuous_const
+  have hi1 : Integrable fun t ↦ kernel (Δ * t) • (phase H t * Y * Φ t) :=
+    hint _ ‖Y‖ (hEYc.mul hΦc) fun t ↦ (norm_mul_le _ _).trans
+      ((mul_le_mul (hEY t) (h2 (-t)) (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one _))
+  have hb2 : ∀ t, ‖phase H t * Y * Ψ t‖ ≤ ‖Y‖ * δ := fun t ↦ (norm_mul_le _ _).trans
+    (mul_le_mul (hEY t) (h3 (-t)) (norm_nonneg _) (norm_nonneg _))
+  have hi2 : Integrable fun t ↦ kernel (Δ * t) • (phase H t * Y * Ψ t) :=
+    hint _ _ (hEYc.mul hΨc) hb2
+  -- the first terms of the commutator, one for every `j`
+  have hterm : ∀ j, Integrable (fun t ↦ kernel (Δ * t) •
+      ((H - (y j : ℂ) • 1) * (phase H t * Y * Complex.exp ((-t * y j : ℝ) * Complex.I) • G j))) ∧
+      ∫ t, kernel (Δ * t) • ((H - (y j : ℂ) • 1) *
+        (phase H t * Y * Complex.exp ((-t * y j : ℝ) * Complex.I) • G j)) =
+        Complex.I • (Y * G j) := fun j ↦ by
+    have hR : Integrable fun t : ℝ ↦
+        (kernel (Δ * t) * Complex.exp ((-t * y j : ℝ) * Complex.I)) • phase H t := by
+      have := hint (fun t ↦ Complex.exp ((-t * y j : ℝ) * Complex.I) • phase H t) 1
+        (Continuous.smul (by fun_prop) hpc) fun t ↦ by
+          rw [norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
+          exact norm_phase_le hH t
+      refine this.congr (.of_forall fun t ↦ ?_)
+      simp only
+      rw [← Complex.coe_smul, smul_smul]
+    set F : A →L[ℂ] A :=
+      ContinuousLinearMap.mulLeftRight ℂ A (H - (y j : ℂ) • 1) (Y * G j)
+    have e : ∀ t : ℝ, kernel (Δ * t) • ((H - (y j : ℂ) • 1) *
+        (phase H t * Y * Complex.exp ((-t * y j : ℝ) * Complex.I) • G j)) =
+        F ((kernel (Δ * t) * Complex.exp ((-t * y j : ℝ) * Complex.I)) • phase H t) := fun t ↦ by
+      rw [ContinuousLinearMap.mulLeftRight_apply, ← Complex.coe_smul, mul_smul_comm, mul_smul_comm,
+        smul_smul, mul_smul_comm, smul_mul_assoc]
+      simp only [mul_assoc]
+    simp_rw [e]
+    refine ⟨F.integrable_comp hR, ?_⟩
+    rw [F.integral_comp_comm hR, ContinuousLinearMap.mulLeftRight_apply]
+    -- `H - y` and the integral commute with the projection
+    set R := ∫ t : ℝ, (kernel (Δ * t) * Complex.exp ((-t * y j : ℝ) * Complex.I)) • phase H t
+      with hRdef
+    have h4 := spectralProj_mul_transform hH h hΔ ⟨(hy j).1, (hy j).2⟩
+    rw [← hRdef] at h4
+    have hpp : ∀ t, Commute (spectralProj s H) (phase H t) := fun t ↦ by
+      rw [spectralProj_eq_ind hH]
+      exact cfc_commute_cfc _ _ H
+    have h5 : Commute (spectralProj s H) R := by
+      have h6 := (LGT.PeriodicAverage.adCLM (spectralProj s H)).integral_comp_comm hR
+      simp only [LGT.PeriodicAverage.adCLM_apply, ((hpp _).smul_right _).lie_eq,
+        integral_zero] at h6
+      exact sub_eq_zero.mp h6.symm
+    have h7 : Commute (spectralProj s H) (H - (y j : ℂ) • 1) :=
+      (commute_spectralProj s H).sub_right ((Commute.one_right _).smul_right _)
+    calc (H - (y j : ℂ) • 1) * R * (Y * G j)
+        = (H - (y j : ℂ) • 1) * R * (spectralProj s H * Y * G j) := by rw [hY]
+      _ = ((H - (y j : ℂ) • 1) * R * spectralProj s H) * (Y * G j) := by noncomm_ring
+      _ = Complex.I • (Y * G j) := by
+          rw [← (h7.mul_right h5).eq, h4, smul_mul_assoc, ← mul_assoc, hY]
+  have hlie : ⁅H, ∫ t, kernel (Δ * t) • (phase H t * Y * Φ t)⁆ =
+      Complex.I • Y - ∫ t, kernel (Δ * t) • (phase H t * Y * Ψ t) := by
+    have h4 := (LGT.PeriodicAverage.adCLM H).integral_comp_comm hi1
+    rw [← LGT.PeriodicAverage.adCLM_apply, ← h4]
+    have h5 : ∀ t, LGT.PeriodicAverage.adCLM H (kernel (Δ * t) • (phase H t * Y * Φ t)) =
+        (∑ j, kernel (Δ * t) • ((H - (y j : ℂ) • 1) *
+          (phase H t * Y * Complex.exp ((-t * y j : ℝ) * Complex.I) • G j))) -
+        kernel (Δ * t) • (phase H t * Y * Ψ t) := fun t ↦ by
+      rw [map_smul, LGT.PeriodicAverage.adCLM_apply, Ring.lie_def, ← Finset.smul_sum, ← smul_sub]
+      congr 1
+      have h6 : phase H t * Y * Φ t * H = ∑ j, phase H t * Y *
+          Complex.exp ((-t * y j : ℝ) * Complex.I) • (H * G j) := by
+        rw [mul_assoc, hΦ, Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ ↦ by rw [smul_mul_assoc, (hGc j).eq]
+      have h7 : H * (phase H t * Y * Φ t) = ∑ j, H * (phase H t * Y *
+          Complex.exp ((-t * y j : ℝ) * Complex.I) • G j) := by
+        rw [hΦ, Finset.mul_sum, Finset.mul_sum]
+      rw [h6, h7, hΨ, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp only [sub_mul, smul_sub, mul_sub, smul_one_mul, mul_smul_comm]
+      abel
+    simp_rw [h5]
+    rw [integral_sub (integrable_finsetSum _ fun j _ ↦ (hterm j).1) hi2,
+      integral_finsetSum _ fun j _ ↦ (hterm j).1]
+    simp_rw [(hterm _).2]
+    rw [← Finset.smul_sum, ← Finset.mul_sum, hG, hY']
+  rw [hlie, sub_sub_cancel_left, norm_neg, ← integral_abs_kernel_mul hΔ, ← integral_mul_const]
+  refine norm_integral_le_of_norm_le (hK.norm.mul_const _) (.of_forall fun t ↦ ?_)
+  rw [norm_smul]
+  exact mul_le_mul_of_nonneg_left (hb2 t) (norm_nonneg _)
+
+/-- The equation for one corner. -/
+private theorem lie_corner (hH : IsSelfAdjoint H) (h : HasSpectralGap H s Δ) (hΔ : 0 < Δ)
+    {Y : A} (hY : spectralProj s H * Y = Y) (hY' : Y * spectralProj sᶜ H = Y) :
+    ⁅H, ∫ t, kernel (Δ * t) • flow H t Y⁆ = Complex.I • Y := by
+  have hK := integrable_kernel_mul hΔ
+  have hδ : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
+  choose Φ hΦc hΦ1 hΦ hΦl using fun n : ℕ ↦ lie_corner_approx hH h hΔ hY hY' (hδ n)
+  have hfl : ∀ t, flow H t Y = phase H t * Y * (phase H (-t) * spectralProj sᶜ H) := fun t ↦ by
+    have h1 : Commute (spectralProj sᶜ H) (phase H (-t)) := by
+      rw [spectralProj_eq_ind hH]
+      exact cfc_commute_cfc _ _ H
+    rw [flow_eq_phase hH, ← h1.eq]
+    nth_rw 1 [← hY']
+    noncomm_ring
+  have hEY : ∀ t, ‖phase H t * Y‖ ≤ ‖Y‖ := fun t ↦
+    (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) (norm_phase_le hH t))
+  have hlim : Tendsto (fun n ↦ ∫ t, kernel (Δ * t) • (phase H t * Y * Φ n t)) atTop
+      (𝓝 (∫ t, kernel (Δ * t) • flow H t Y)) := by
+    refine tendsto_integral_of_dominated_convergence (fun t ↦ ‖kernel (Δ * t)‖ * ‖Y‖)
+      (fun n ↦ hK.aestronglyMeasurable.smul
+        (((continuous_phase hH).mul continuous_const).mul (hΦc n)).aestronglyMeasurable)
+      (hK.norm.mul_const _) (fun n ↦ .of_forall fun t ↦ ?_) (.of_forall fun t ↦ ?_)
+    · rw [norm_smul]
+      refine mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans ?_) (norm_nonneg _)
+      exact (mul_le_mul (hEY t) (hΦ1 n t) (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one _)
+    · rw [hfl]
+      refine (tendsto_const_nhds.mul ?_).const_smul _
+      rw [tendsto_iff_norm_sub_tendsto_zero]
+      refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
+        (by simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul |t|)
+      rw [norm_sub_rev, inv_eq_one_div]
+      exact hΦ n t
+  have h1 := ((LGT.PeriodicAverage.adCLM H).continuous.tendsto _).comp hlim
+  have h2 : Tendsto (fun n ↦ ⁅H, ∫ t, kernel (Δ * t) • (phase H t * Y * Φ n t)⁆) atTop
+      (𝓝 (Complex.I • Y)) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) hΦl ?_
+    simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul ‖Y‖).const_mul (π / (2 * Δ))
+  exact tendsto_nhds_unique h1 h2
+
+/-- **The commutator equation across a gap**: for a block-off-diagonal element `Y`, the average
+`𝒮(Y)` of its evolution solves `[𝒮(Y), H] = -Y`. -/
+theorem HasSpectralGap.lie_primitive (h : HasSpectralGap H s Δ) (hH : IsSelfAdjoint H)
+    (hΔ : 0 < Δ) {Y : A} (hY : IsOffDiag (spectralProj s H) Y) : ⁅primitive hH hΔ Y, H⁆ = -Y := by
+  have hp := (isStarProjection_spectralProj h hΔ).isIdempotentElem
+  have hq : spectralProj sᶜ H = 1 - spectralProj s H := spectralProj_compl hH h hΔ
+  have hlie : ∀ Z : A, ⁅H, ∫ t, kernel (Δ * t) • flow H t Z⁆ = Complex.I • Z →
+      ⁅primitive hH hΔ Z, H⁆ = -Z := fun Z hZ ↦ by
+    rw [primitive_apply, LGT.PeriodicAverage.smul_lie', ← neg_neg ⁅_, H⁆, Ring.lie_def, neg_sub,
+      ← Ring.lie_def, hZ, smul_neg, neg_smul, neg_neg, smul_smul, Complex.I_mul_I, neg_one_smul]
+  have h1 := hlie _ (lie_corner hH h hΔ (Y := spectralProj s H * Y)
+    (by rw [← mul_assoc, hp.eq]) (by rw [hq, mul_assoc, ← hY.mul_left_eq, ← mul_assoc, hp.eq]))
+  have h2 := hlie _ (lie_corner hH h.compl hΔ (Y := (1 - spectralProj s H) * Y)
+    (by rw [hq, ← mul_assoc, hp.one_sub.eq])
+    (by rw [compl_compl, mul_assoc, hY.mul_right_eq, ← mul_assoc, hp.one_sub.eq]))
+  have h3 : Y = spectralProj s H * Y + (1 - spectralProj s H) * Y := by noncomm_ring
+  rw [h3, map_add, neg_add, ← h1, ← h2]
+  simp only [Ring.lie_def]
+  noncomm_ring
 
 /-! ### Existence -/
+
+/-- A solution of the commutator equation on the block-off-diagonal elements that respects the
+blocks gives the inverse of the commutator. -/
+theorem exists_isGapInverse_of_solution {p H : A} {κ : ℝ} (hp : IsStarProjection p)
+    (hpc : Commute p H) (hκ : 0 ≤ κ) (S : A →ₗ[ℂ] A) (hS : ∀ X, ‖S X‖ ≤ κ * ‖X‖)
+    (hl : ∀ X P, Commute P H → S (P * X) = P * S X)
+    (hr : ∀ X P, Commute P H → S (X * P) = S X * P)
+    (hlie : ∀ Y, IsOffDiag p Y → ⁅S Y, H⁆ = -Y) :
+    ∃ L : A →L[ℂ] A, IsGapInverse p H κ L ∧ ∀ X, L X = S (offDiag p X) := by
+  set O : A →L[ℂ] A := ContinuousLinearMap.mulLeftRight ℂ A p (1 - p) +
+    ContinuousLinearMap.mulLeftRight ℂ A (1 - p) p
+  have hoff := isOffDiag_offDiag (p := p) hp.isIdempotentElem
+  have hneg : ∀ Y, ⁅H, S Y⁆ = -⁅S Y, H⁆ := fun Y ↦ by rw [Ring.lie_def, Ring.lie_def, neg_sub]
+  have hSoff : ∀ Y, IsOffDiag p Y → IsOffDiag p (S Y) := fun Y hY ↦ by
+    have h1 := congrArg S hY
+    rwa [map_add, hl _ _ hpc, hr _ _ hpc] at h1
+  refine ⟨(S.mkContinuous κ hS).comp O, ⟨fun X ↦ hSoff _ (hoff X), fun X ↦ ?_,
+    fun {Y Z} hY h ↦ ?_, fun X ↦ ?_⟩, fun X ↦ rfl⟩
+  · refine mem_graph_innerDerivation.mpr ?_
+    change ⁅H, S (offDiag p X)⁆ = _
+    rw [hneg, hlie _ (hoff X), neg_neg]
+  · rw [← mem_graph_innerDerivation.mp h]
+    change S (offDiag p ⁅H, Y⁆) = Y
+    rw [(hY.lie_left hpc).offDiag_eq hp.isIdempotentElem, Ring.lie_def, map_sub,
+      hl _ _ (Commute.refl H), hr _ _ (Commute.refl H), ← Ring.lie_def, hneg, hlie Y hY, neg_neg]
+  · exact (hS _).trans (mul_le_mul_of_nonneg_left (norm_offDiag_le hp X) hκ)
 
 /-- **The inverse of the commutator across a gap, for parts of the spectrum in general position.**
 If the points of the spectrum of the self-adjoint element `H₀` in `s` have distance at least `Δ`
 from the others, then `[H₀, ·]` has on the block-off-diagonal elements an inverse of norm at most
-`12 / (π Δ)`. The optimal constant is `π / (2 Δ)`. Source: arXiv:1105.0675, `L0inv`, line 931,
-which states no bound. -/
+`π / (2 Δ)`. Source: arXiv:1105.0675, `L0inv`, line 931, which states no bound; the constant is
+that of Bhatia, Davis and McIntosh. -/
 theorem exists_isGapInverse_of_hasSpectralGap {H₀ : A} (hΔ : 0 < Δ) (hH : IsSelfAdjoint H₀)
     (h : HasSpectralGap H₀ s Δ) :
-    ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s H₀) H₀ (12 / (π * Δ)) L := by
-  set p := spectralProj s H₀ with hpdef
-  have hp : IsStarProjection p := isStarProjection_spectralProj h hΔ
-  have hpc : Commute p H₀ := commute_spectralProj s H₀
-  set l := 4 * π / Δ with hl
-  have hl0 : 0 < l := by positivity
-  set a : A →L[ℂ] A := Complex.I • adMap H₀
-  have hexp : ∀ (r : ℝ) (Y : A), NormedSpace.exp (r • a) Y = phase H₀ r * Y * phase H₀ (-r) := by
-    intro r Y
-    have h1 : r • a = adMap (((r : ℂ) * Complex.I) • H₀) := by
-      ext Z
-      change r • (Complex.I • ⁅H₀, Z⁆) = ⁅((r : ℂ) * Complex.I) • H₀, Z⁆
-      rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, ← smul_sub, mul_smul,
-        Complex.coe_smul]
-    rw [h1, exp_adMap_apply, phase_eq hH, phase_eq hH, Complex.ofReal_neg, neg_mul, neg_smul]
-  have hnorm : ∀ r : ℝ, ‖NormedSpace.exp (r • a)‖ ≤ 1 := fun r ↦
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun Y ↦ by
-      rw [hexp, one_mul]
-      refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-        (norm_phase_le hH _)).trans ((norm_mul_le _ _).trans ?_))
-      exact mul_le_of_le_one_left (norm_nonneg _) (norm_phase_le hH _)
-  obtain ⟨K, hKn, hKc, hK⟩ := exists_averaged_primitive hnorm hl0.le
-  have hint : Integrable fun t : ℝ ↦ gapKernel t • NormedSpace.exp ((l * t) • a) := by
-    have hc : Continuous fun r : ℝ ↦ NormedSpace.exp (r • a) :=
-      continuous_iff_continuousAt.mpr fun r ↦ (hasDerivAt_exp_smul_const a r).continuousAt
-    refine integrable_gapKernel.norm.mono' (continuous_gapKernel.smul
-      (hc.comp (by fun_prop : Continuous fun t : ℝ ↦ l * t))).aestronglyMeasurable
-      (.of_forall fun t ↦ ?_)
-    rw [norm_smul]
-    exact mul_le_of_le_one_right (norm_nonneg _) (hnorm _)
-  -- the average vanishes on block-off-diagonal elements
-  have hav : ∀ Y, IsOffDiag p Y →
-      (∫ t, gapKernel t • NormedSpace.exp ((l * t) • a)) Y = 0 := by
-    intro Y hY
-    have hph : ∀ r, Commute p (phase H₀ r) := fun r ↦ by
-      rw [hpdef, spectralProj_eq_ind hH]
-      exact cfc_commute_cfc _ _ H₀
-    have h1 : spectralProj sᶜ H₀ = 1 - p := spectralProj_compl hH h hΔ
-    have hq : ∀ r, Commute (1 - p) (phase H₀ r) := fun r ↦ (Commute.one_left _).sub_left (hph r)
-    have h2 : ∀ (r : ℝ) (e f : A), (∀ r, Commute e (phase H₀ r)) → (∀ r, Commute f (phase H₀ r)) →
-        e * phase H₀ r * Y * (phase H₀ (-r) * f) = phase H₀ r * (e * Y * f) * phase H₀ (-r) := by
-      intro r e f he hf
-      rw [(he r).eq, ← (hf (-r)).eq]
-      noncomm_ring
-    have h3 := average_corner hH h hΔ Y
-    have h4 := average_corner hH h.compl hΔ Y
-    rw [compl_compl, h1] at h4
-    rw [h1] at h3
-    simp_rw [← hpdef, ← hl, h2 _ p (1 - p) hph hq, ← hexp] at h3
-    simp_rw [← hpdef, ← hl, h2 _ (1 - p) p hq hph, ← hexp] at h4
-    have h5 : ∀ Z, (∫ t, gapKernel t • NormedSpace.exp ((l * t) • a)) Z =
-        ∫ t, gapKernel t • NormedSpace.exp ((l * t) • a) Z :=
-      fun Z ↦ ContinuousLinearMap.integral_apply hint Z
-    rw [← hY.offDiag_eq hp.isIdempotentElem, offDiag, map_add, h5, h5, h3, h4, add_zero]
-  -- the projection onto the block-off-diagonal elements
-  set O : A →L[ℂ] A := ContinuousLinearMap.mulLeftRight ℂ A p (1 - p) +
-    ContinuousLinearMap.mulLeftRight ℂ A (1 - p) p
-  have hoff := isOffDiag_offDiag (p := p) hp.isIdempotentElem
-  have hax : ∀ Y, a Y = Complex.I • ⁅H₀, Y⁆ := fun _ ↦ rfl
-  -- `K a = -(2 / 3)` on block-off-diagonal elements
-  have hKa : ∀ Y, IsOffDiag p Y → K (a Y) = -((2 / 3 : ℂ) • Y) := fun Y hY ↦ by
-    have h1 := congrArg (fun T : A →L[ℂ] A ↦ T Y) hK
-    change K (a Y) = (∫ t, gapKernel t • NormedSpace.exp ((l * t) • a)) Y - (2 / 3 : ℂ) • Y at h1
-    rw [h1, hav Y hY, zero_sub]
-  have haK : ∀ Y, a (K Y) = K (a Y) := fun Y ↦ congrArg (fun T : A →L[ℂ] A ↦ T Y) hKc
-  set c : ℂ := -(3 / 2) * Complex.I with hcdef
-  have hLx : ∀ X, (c • O.comp (K.comp O)) X = c • offDiag p (K (offDiag p X)) := fun _ ↦ rfl
-  refine ⟨c • O.comp (K.comp O), fun X ↦ ?_, fun X ↦ ?_, fun Y hY ↦ ?_, fun X ↦ ?_⟩
-  · rw [hLx]
-    exact (hoff _).smul c
-  · have h1 : ∀ Z, ⁅H₀, offDiag p Z⁆ = offDiag p ⁅H₀, Z⁆ := fun Z ↦ by
-      have h2 : ⁅H₀, Z⁆ = ⁅H₀, diag p Z⁆ + ⁅H₀, offDiag p Z⁆ := by
-        nth_rw 1 [← diag_add_offDiag p Z]
-        simp only [Ring.lie_def, mul_add, add_mul]
-        abel
-      have h3 : Commute p ⁅H₀, diag p Z⁆ := by
-        have h4 := commute_diag hp.isIdempotentElem Z
-        rw [Ring.lie_def]
-        exact (hpc.mul_right h4).sub_right (h4.mul_right hpc)
-      rw [h2, offDiag_add, offDiag_eq_zero hp.isIdempotentElem h3, zero_add,
-        ((hoff Z).lie_left hpc).offDiag_eq hp.isIdempotentElem]
-    have h2 : ⁅H₀, K (offDiag p X)⁆ = ((2 / 3 : ℂ) * Complex.I) • offDiag p X := by
-      have h3 := haK (offDiag p X)
-      rw [hKa _ (hoff X), hax] at h3
-      have h4 := congrArg ((-Complex.I) • ·) h3
-      simp only [smul_smul, smul_neg] at h4
-      rw [neg_mul, Complex.I_mul_I, neg_neg, one_smul] at h4
-      rw [h4, ← neg_smul]
-      congr 1
-      ring
-    have h5 : offDiag p (((2 / 3 : ℂ) * Complex.I) • offDiag p X) =
-        ((2 / 3 : ℂ) * Complex.I) • offDiag p X :=
-      ((hoff X).smul _).offDiag_eq hp.isIdempotentElem
-    rw [hLx, Ring.lie_def, mul_smul_comm, smul_mul_assoc, ← smul_sub, ← Ring.lie_def, h1, h2, h5,
-      smul_smul, hcdef, mul_mul_mul_comm, Complex.I_mul_I]
-    norm_num
-  · have h1 : ⁅H₀, Y⁆ = (-Complex.I) • a Y := by
-      rw [hax, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul]
-    have h2 : K ⁅H₀, Y⁆ = ((2 / 3 : ℂ) * Complex.I) • Y := by
-      rw [h1, map_smul, hKa Y hY, smul_neg, smul_smul, ← neg_smul]
-      congr 1
-      ring
-    rw [hLx, (hY.lie_left hpc).offDiag_eq hp.isIdempotentElem, h2,
-      (hY.smul _).offDiag_eq hp.isIdempotentElem, smul_smul, hcdef, mul_mul_mul_comm,
-      Complex.I_mul_I]
-    norm_num
-  · have hc : ‖c‖ = 3 / 2 := by
-      rw [hcdef, norm_mul, Complex.norm_I, mul_one, norm_neg]
-      norm_num
-    have h1 : ‖offDiag p (K (offDiag p X))‖ ≤ l * (2 / π ^ 2) * ‖X‖ :=
-      (norm_offDiag_le hp _).trans ((K.le_opNorm _).trans
-        (mul_le_mul hKn (norm_offDiag_le hp X) (norm_nonneg _) (by positivity)))
-    rw [hLx, norm_smul, hc]
-    refine (mul_le_mul_of_nonneg_left h1 (by norm_num)).trans_eq ?_
-    rw [hl]
-    have := Real.pi_ne_zero
-    field_simp
-    ring
+    ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s H₀) H₀ (π / (2 * Δ)) L := by
+  obtain ⟨L, hL, -⟩ := exists_isGapInverse_of_solution (isStarProjection_spectralProj h hΔ)
+    (commute_spectralProj s H₀) (by positivity) (primitive hH hΔ) (norm_primitive_le hH hΔ)
+    (fun X _ hP ↦ primitive_mul_left hH hΔ X hP) (fun X _ hP ↦ primitive_mul_right hH hΔ X hP)
+    fun _ hY ↦ h.lie_primitive hH hΔ hY
+  exact ⟨L, hL⟩
+
+/-- **A generator of a periodic evolution**: if `exp (2 π i N) = 1`, the average over a period of
+`LGT.PeriodicAverage` inverts the commutator on the block-off-diagonal elements, for every
+separated part of the spectrum. -/
+theorem exists_isGapInverse_periodicAverage {N : A} (hN : IsSelfAdjoint N)
+    (hper : NormedSpace.exp ((2 * π) • (Complex.I • N)) = 1) (h : HasSpectralGap N s Δ)
+    (hΔ : 0 < Δ) :
+    ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s N) N (π / 2) L ∧
+      ∀ X, L X = LGT.PeriodicAverage.primitive N (offDiag (spectralProj s N) X) := by
+  have hp := isStarProjection_spectralProj h hΔ
+  have hpc := commute_spectralProj s N
+  refine exists_isGapInverse_of_solution hp hpc (by positivity) (LGT.PeriodicAverage.primitive N)
+    (fun X ↦ LGT.PeriodicAverage.norm_primitive_le X hN)
+    (fun X _ hP ↦ LGT.PeriodicAverage.primitive_mul_left X hP)
+    (fun X _ hP ↦ LGT.PeriodicAverage.primitive_mul_right X hP) fun Y hY ↦ ?_
+  have h1 : IsOffDiag (spectralProj s N) (LGT.PeriodicAverage.average N Y) := by
+    have h2 := congrArg (LGT.PeriodicAverage.average N) hY
+    rwa [map_add, LGT.PeriodicAverage.average_mul_left _ hpc,
+      LGT.PeriodicAverage.average_mul_right _ hpc] at h2
+  have h2 : Commute (spectralProj s N) (LGT.PeriodicAverage.average N Y) :=
+    (LGT.PeriodicAverage.commute_average_self Y hper).cfc_real _
+  rw [LGT.PeriodicAverage.lie_primitive Y hper, h1.eq_zero hp.isIdempotentElem h2, zero_sub]
 
 end ManyBody

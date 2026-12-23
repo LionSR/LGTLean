@@ -24,7 +24,7 @@ argument does not depend on the statistics.
 
 **Scope restriction (parity only):** this file proves only the vanishing of the odd orders. That
 the fourth-order term is the plaquette interaction, with an error bound, is proved for one ancilla
-on one plaquette in `LGTLean.Examples.LoopMethodBound`. See
+on each plaquette in `LGTLean.Examples.LoopMethodSpectrum`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379.
