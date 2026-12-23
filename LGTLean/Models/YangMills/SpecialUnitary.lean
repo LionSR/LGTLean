@@ -56,7 +56,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 section Strings
 
-variable [Fintype ι] [DecidableEq V] {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+variable [Fintype ι] [DecidableEq V] {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
+  [∀ v, Module ℂ (MM v)]
 
 /-- **The string tension of `SU(N)` at strong coupling**: a flux string along a path `p` that
 follows no link twice has the electric energy `(g²/2) (N² - 1)/(2N) |p|`.
@@ -166,7 +167,7 @@ theorem mem_physical_iff_gauss_unitary [DecidableEq V] {T : ι → lieAlgebra (u
 
 variable [LinearOrder V]
 
-omit [Fintype V] in
+omit [Fintype V] [LinearOrder V] in
 theorem isFlowGenerator_colourCharge {T : Matrix n n ℂ} {γ : ℝ → G} (hT : T ∈ lieAlgebra D)
     (h : IsOneParameter D T γ) (v : V) :
     IsFlowGenerator
