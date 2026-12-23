@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.GaussGenerator
 import LGTLean.Realization.RepresentativeFunctions
 import Mathlib.Algebra.Lie.Subalgebra
 import Mathlib.Algebra.Lie.OfAssociative
@@ -417,6 +418,28 @@ theorem rightGen_mul_linkUrev_sub (X : lieAlgebra D) (a b : n) :
     rightGen_coeffInv, add_sub_cancel_left, LinearMap.neg_apply, LinearMap.sum_apply,
     LinearMap.smul_apply, mul_comm f]
   exact (neg_mul _ _).trans (by simp only [Finset.sum_mul, smul_mul_assoc])
+
+/-- **The electric fields of the link of representative functions**: `E^L_X` and `E^R_X` satisfy
+the commutation relations `[L, U] = -X U` and `[R, U] = U X` that enter the Gauss law
+(`LGT.GaugeSystem.gauss`). -/
+theorem isGenerator_gaugeLink (X : lieAlgebra D) :
+    (gaugeLink D).IsGenerator X.1 (leftGen D X) (rightGen D X) where
+  left_U := by
+    refine Matrix.ext fun a b ↦ ?_
+    refine (leftGen_mul_linkU_sub X a b).trans ?_
+    simp [Matrix.mul_apply, liftMatrix_apply, Algebra.algebraMap_eq_smul_one]
+  right_U := by
+    refine Matrix.ext fun a b ↦ ?_
+    refine (rightGen_mul_linkU_sub X a b).trans ?_
+    simp [Matrix.mul_apply, liftMatrix_apply, Algebra.algebraMap_eq_smul_one]
+  left_Urev := by
+    refine Matrix.ext fun a b ↦ ?_
+    refine (leftGen_mul_linkUrev_sub X a b).trans ?_
+    simp [Matrix.mul_apply, liftMatrix_apply, Algebra.algebraMap_eq_smul_one]
+  right_Urev := by
+    refine Matrix.ext fun a b ↦ ?_
+    refine (rightGen_mul_linkUrev_sub X a b).trans ?_
+    simp [Matrix.mul_apply, liftMatrix_apply, Algebra.algebraMap_eq_smul_one]
 
 /-! ### The adjoint action -/
 

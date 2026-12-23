@@ -446,8 +446,8 @@ theorem IsColourBasis.sum_mul_self_unitary {ι : Type*} [Fintype ι] [DecidableE
 /-- **The quadratic Casimir of the defining representation of `SU(N)`** is
 `C_F = (N² - 1)/(2N)`: `3/4` for `SU(2)` and `4/3` for `SU(3)`.
 Source: arXiv:1503.02312v2, lines 1106–1122. -/
-theorem IsColourBasis.sum_mul_self_specialUnitary [Nonempty n] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) :
+theorem IsColourBasis.sum_mul_self_specialUnitary [Nonempty n] {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) :
     ∑ a, (T a).1 * (T a).1 =
       (((Fintype.card n : ℂ) ^ 2 - 1) / (2 * Fintype.card n)) • (1 : Matrix n n ℂ) :=
   hT.sum_mul_self_of_trace mem_lieAlgebra_specialUnitary
