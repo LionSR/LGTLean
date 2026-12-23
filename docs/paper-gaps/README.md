@@ -49,16 +49,12 @@ Notes:
   arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
   formalized through local fermion families and the on-site Jordan–Wigner strings
   (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
-- `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
-  relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
-  `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
-  finite group; the source states them for non-anomalous MPO symmetries. For
-  MPO symmetries the fusion data, the local operators `û_g`, their group law and
-  commutation, the local projectors, the gauging map on the periodic chain and its
-  invariance `𝒢U_g = 𝒢`, the gauged MPS `eq:gaugedmps` with `Btensor` (local
-  fix: `eq:Ldef` as printed gives `L`, not `L⁻¹`) and the gauging of a subgroup
-  are formalized; the operators `Û_g` and the relations `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` for MPO symmetries are not.
+- `gk22_onsite_scope.tex` (local correction, resolved): the gauging map of
+  arXiv:2209.07355, the gauged MPS `eq:gaugedmps`, the gauging of a normal
+  subgroup and the operators `Û_g` with `eq:Uhatgrouprop` and `eq:UhatGNprop`
+  were first formalized for on-site symmetries and now hold for the
+  non-anomalous MPO symmetries of the source. Local fix: with `eq:Ldef` as
+  printed, `Btensor` carries `L`, not `L⁻¹`.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of
@@ -68,12 +64,16 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
-- `zb14_finite_fourier_scope.tex` (scope restriction, open): the Fourier
+- `zb14_strong_coupling_gap_finite.tex` (scope restriction, open): the gap at strong coupling is
+  proved for finite gauge groups; the source states the Hamiltonian for finite and compact groups.
+- `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
-  formalized for finite groups under the source's notion of a complete family of
-  irreducible representations (equivalent to bijectivity of the group-algebra
-  map), and Prop. 3 with multiplicity labels (as printed it needs
-  multiplicity-free tensor products, a local fix). The compact case is open.
+  formalized for finite groups and, with the Haar measure, for every compact
+  group, under the source's notion of a complete family of irreducible
+  representations; Prop. 3 with multiplicity labels (as printed it needs
+  multiplicity-free tensor products, a local fix). The transform on all
+  links and the spin-network Hilbert basis of the gauge-invariant functions in
+  `L²(G^E)` hold for every compact group.
 - `su2_monomial_coupling.tex` (scope restriction, resolved): the explicit `SU(2)`
   coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
   monomial bases of the spaces of homogeneous polynomials and intertwiners
@@ -88,8 +88,12 @@ Notes:
   sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
 - `zb15_finite_alphabets.tex` (scope restriction, open): the gauge invariance
   of gauge-invariant projected entangled pair states (arXiv:1511.08426,
-  arXiv:2410.18947) is formalized with finite virtual, matter and link
-  alphabets, that is for finite groups or truncations of compact ones.
+  arXiv:2410.18947) is formalized for infinite physical and virtual index sets
+  when every sum is finite, which holds for the link tensors of the source and
+  covers `U(1)` with all integer fluxes and `SU(2)` with all spins. As vectors,
+  the states with square-summable coefficients are treated, a hypothesis the
+  source does not state, with criteria on the weights for `U(1)` and `SU(2)`;
+  the converse theorems and the group averages are for finite index sets.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected
@@ -126,12 +130,12 @@ Notes:
   finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
   limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
-  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
-  direction, for a bounded electric term commuting with the constraint: every
-  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
+  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized for a
+  bounded electric term commuting with the constraint: the eigenvalues of
+  `H₀ + H_E + V` in the low window are close, with multiplicities, to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
-  The converse with multiplicities and an unbounded `H_E` are open.
+  The explicit mixed terms and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional

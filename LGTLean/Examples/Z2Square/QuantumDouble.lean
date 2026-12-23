@@ -48,10 +48,6 @@ theorem quantumDoubleGroundSpace_eq_toricCodeGroundSpace :
   simp only [GroupElement.IsFlat, ← fluxMap_torus]
   rfl
 
-/-- The character of the sign representation is the sign. -/
-theorem trace_sign (u : ℤˣ) : (sign u).trace = ((u : ℤ) : ℂ) := by
-  simp [Matrix.trace, signChar]
-
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `ℤ₂`** in the sign
 representation, for `β > 0`, is the ground space of the toric code: the gauge-invariant
 eigenspace of `-β Σ_p (W_p + W_p†)` at its least eigenvalue `-2βL²`. Source: arXiv:1409.3085v2,

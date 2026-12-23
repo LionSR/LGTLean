@@ -8,7 +8,7 @@
 
 \title{The Loop Method with the Electric Term}
 \author{}
-\date{2026-12-16}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -64,13 +64,23 @@ used. Applied to the commuting ancillas of the loop method on several plaquettes
 $-2\sum_i\epsilon_i^2/\Delta+2\sum_i\epsilon_i^4/\Delta^3$ is the effective
 Hamiltonian. From the norms alone $c\le2dv$.
 
+The converse holds with multiplicities, when moreover the two words of fifth order
+$PVR^2VRVP$ and $PVRVRVRVRVP$ vanish on $K$ (as they do for the ancillas, by the
+parity of each ancilla). With $n$ the dimension of the space, $m=\dim K$ and both spectra
+sorted decreasingly, the $(n-m+j)$-th eigenvalue of $H$ lies within
+$512v^6/\Delta^5+32dv^4/\Delta^4+64cv/\Delta^2$ of the $j$-th eigenvalue of
+$PDP+H_{\mathrm{eff}}$, and exactly the lowest $m$ eigenvalues of $H$ lie in the
+window $2|e|\le\Delta$. The proof is the variational argument of the case $D=0$
+with $D-\lambda$ in place of $D$ at the comparison level $\lambda$; the coupling
+of the free vector in $K^\perp$ to $(D-\lambda)RV\varphi$ is bounded by the energy
+of the trial vector above $\lambda$ in the effective spectrum.
+
 The restrictions: $D$ is bounded with $4(v+d)\le\Delta$, so the link spaces are
 finite (a finite group such as $\mathbb Z_N$, or a truncation of $U(1)$), while
 the source has $U(1)$ with unitary link operators and an unbounded $H_E$; the
 mixed terms $\delta H_E$ and $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}E$
 are bounded, not derived; the ancillas are abstract and independent, with bounds
-global in the lattice; only the direction from eigenvalues of $H$ to eigenvalues
-of the effective Hamiltonian is proved, without multiplicities.
+global in the lattice.
 
 In the regime of the Kogut--Susskind Hamiltonian, where the electric and the
 plaquette terms are of the same size, $d\sim v^4/\Delta^3$, and $c\le2dv$ makes
@@ -85,9 +95,7 @@ The mixed terms can be computed in the same framework: the third-order mixed ter
 $\frac12P(VR^2[D,V]+[V,D]R^2V)P$ and the fourth-order terms with one or two
 factors $D$ are explicit, and for the commuting ancillas they reduce to the
 $UH_EU^\dagger$ terms of the source, with the divergence term constant on the
-gauge-invariant subspace by the Gauss law. The converse with multiplicities
-follows the variational argument of the case $D=0$, with $D$ added to both sides.
-The unbounded electric term needs a relative bound of $[H_E,H_{int}]$ by
+gauge-invariant subspace by the Gauss law. The unbounded electric term needs a relative bound of $[H_E,H_{int}]$ by
 $H_E$ on the sector of bounded electric energy, in place of $\lVert D\rVert$.
 
 \end{document}

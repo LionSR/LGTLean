@@ -36,6 +36,8 @@ is unsettled, and moves to QICLean together with `ManyBody.LocalNet`.
 * `ManyBody.basisInner_basis` — the basis is orthonormal.
 * `ManyBody.basisInner_self_nonneg`, `ManyBody.basisInner_self_eq_zero_iff` — positive
   definiteness.
+* `ManyBody.linearIndependent_of_basisInner_eq_ite` — an orthonormal family is linearly
+  independent.
 * `ManyBody.basisInner_map_left` — a `0`–`1` diagonal operator is self-adjoint.
 * `ManyBody.dfinsuppBasis_apply` — the vectors of the basis of a direct sum.
 * `ManyBody.basisInner_dfinsuppBasis` — the inner product of a direct sum is the sum of the
@@ -110,6 +112,17 @@ theorem basisInner_self_eq_zero_iff (b : Module.Basis κ ℂ M) {u : M} :
   by_cases hk : k ∈ (b.repr u).support
   · exact (mul_eq_zero.mp (h k hk)).elim star_eq_zero.mp id
   · simpa using hk
+
+/-- **An orthonormal family is linearly independent**: a family `f` with
+`basisInner b (f i) (f i') = δ_{i i'}`. -/
+theorem linearIndependent_of_basisInner_eq_ite {η : Type*} [DecidableEq η]
+    (b : Module.Basis κ ℂ M) {f : η → M}
+    (hf : ∀ i i', basisInner b (f i) (f i') = if i = i' then 1 else 0) :
+    LinearIndependent ℂ f := by
+  rw [linearIndependent_iff']
+  intro s c hs i hi
+  have h := congrArg (basisInner b (f i)) hs
+  simpa [map_sum, hf, hi] using h
 
 /-- The coefficients of `P u` for an operator `P` that is diagonal in `b` with entries `0`
 and `1`. -/

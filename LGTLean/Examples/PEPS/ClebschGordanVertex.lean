@@ -41,7 +41,9 @@ the next QICLean pin.
 **Scope restriction (finite virtual and physical alphabets):** see
 `docs/paper-gaps/zb15_finite_alphabets.tex`. The instance with the Clebsch–Gordan coefficients
 of `SU(2)` (`LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/`), which intertwine the
-Wigner matrices, is `LGTLean/Examples/PEPS/SU2ClebschGordanVertex.lean`.
+Wigner matrices, is `LGTLean/Examples/PEPS/SU2ClebschGordanVertex.lean`; there the finite statement
+is applied to the finitely many spins of a configuration of the legs, which gives `eqsym1` for all
+spins.
 
 Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqsym1`
 (lines 306–311) and Appendix A (lines 790–830).

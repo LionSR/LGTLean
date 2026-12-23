@@ -502,11 +502,10 @@ theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
       ∑ s', Q v (k v) s s' * A v η' s'
   have hA' : gpeps Λ D A' B = gpeps Λ D A B := by
     have h := hinv g
-    rw [gaugeOp, applyProduct_gpeps_eq, ← hk] at h
+    rw [gaugeOp_eq_applyProduct, applyProduct_gpeps_eq, ← hk] at h
     rw [← h]
     funext σ τ
-    unfold gpeps
-    simp only [hB]
+    simp only [gpeps_eq_network, hB]
     exact (network_endpointAction Λ D (fun v η s ↦ ∑ s', Q v (k v) s s' * A v η s')
       (fun e ↦ B e (τ e)) (fun e ↦ ρt e (k (Λ.dst e))⁻¹) (fun e ↦ ρo e (k (Λ.src e))) σ)
   have hAk : ∀ v, A' v = fun η s ↦ ∑ η', gaugeAction Λ D (fun e g ↦ ρt e g⁻¹)

@@ -300,21 +300,22 @@ end Links
 
 section State
 
-variable [Fintype V] [Fintype E] [Fintype V'] [Fintype E'] [DecidableEq E] [DecidableEq E']
-  [∀ e', Fintype (D' e')]
+variable [Fintype V] [Fintype E] [Fintype V'] [Fintype E']
 
 /-- **The state pulls back**: the coefficients of the pulled-back state are those of the state on
-`Λ'` at the transported configurations (arXiv:2410.18947, `eq:27`, lines 755–805). -/
+`Λ'` at the transported configurations, for physical and virtual index sets of any size
+(arXiv:2410.18947, `eq:27`, lines 755–805). -/
 theorem gpeps_pull (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D' v' → P' v' → ℂ)
     (B' : (e' : E') → K' e' → Matrix (D' e') (D' e') ℂ) (σ : (v : V) → P' (Φ.vertex v))
     (τ : (e : E) → K' (Φ.link e)) :
     gpeps Λ (fun e ↦ D' (Φ.link e)) (Φ.pullVertexTensor A') (Φ.pullLinkTensor B') σ τ =
       gpeps Λ' D' A' B' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ) := by
   classical
-  unfold gpeps network
-  refine Fintype.sum_equiv (Φ.endpointConfigEquiv D') _ _ fun β ↦ ?_
+  unfold gpeps contraction
+  rw [← finsum_comp_equiv (Φ.endpointConfigEquiv D')]
+  refine finsum_congr fun β ↦ ?_
   congr 1
-  · unfold bondWeight
+  · unfold bondProd
     refine Fintype.prod_equiv Φ.link _ _ fun e ↦ ?_
     dsimp only
     rw [linkConfigEquiv, Equiv.piCongrLeft_apply_apply, endpointConfigEquiv_apply,
@@ -345,8 +346,6 @@ theorem gpeps_pull_ne_zero_iff (A' : (v' : V') → LocalConfig Λ'.src Λ'.dst D
     rw [gpeps_pull, h]
     rfl
 
-variable [DecidableEq V] [DecidableEq V'] [∀ v', Fintype (P' v')] [∀ e', Fintype (K' e')]
-
 /-- Operators on the sites and links pulled back act on the pulled-back coefficients as the
 operators act on the coefficients (arXiv:2410.18947, the operators `Û_v` of lines 812–828). -/
 theorem applyProduct_pull (U' : (v' : V') → Matrix (P' v') (P' v') ℂ)
@@ -356,15 +355,18 @@ theorem applyProduct_pull (U' : (v' : V') → Matrix (P' v') (P' v') ℂ)
         (fun σ τ ↦ Ψ' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ)) σ τ =
       applyProduct U' W' Ψ' (Φ.vertexConfigEquiv P' σ) (Φ.linkConfigEquiv K' τ) := by
   unfold applyProduct
-  refine Fintype.sum_equiv (Φ.vertexConfigEquiv P') _ _ fun σ₁ ↦
-    Fintype.sum_equiv (Φ.linkConfigEquiv K') _ _ fun τ₁ ↦ ?_
+  rw [← finsum_comp_equiv (Φ.vertexConfigEquiv P')]
+  refine finsum_congr fun σ₁ ↦ ?_
+  rw [← finsum_comp_equiv (Φ.linkConfigEquiv K')]
+  refine finsum_congr fun τ₁ ↦ ?_
   congr 2
   · exact Fintype.prod_equiv Φ.vertex _ _ fun v ↦ by
       simp only [vertexConfigEquiv, Equiv.piCongrLeft_apply_apply]
   · exact Fintype.prod_equiv Φ.link _ _ fun e ↦ by
       simp only [linkConfigEquiv, Equiv.piCongrLeft_apply_apply]
 
-variable [∀ v', DecidableEq (P' v')] [∀ e', DecidableEq (K' e')]
+variable [∀ v', Fintype (P' v')] [∀ e', Fintype (K' e')] [∀ v', DecidableEq (P' v')]
+  [∀ e', DecidableEq (K' e')]
 
 /-- **Gauge invariance pulls back.** If the state on `Λ'` is invariant under the gauge
 transformation by `k'`, the pulled-back state is invariant under the pulled-back transformation by
@@ -392,8 +394,8 @@ theorem gaugeOp_pull {G : Type*} [Group G]
     · simp [pullSrcRep, pullDstRep, hr, Φ.src_link, Φ.dst_link]
     · simp only [pullSrcRep, pullDstRep, hr, Φ.src_link, Φ.dst_link, ↓reduceIte]
       exact (hcomm e hr _ _).eq.symm
+  rw [gaugeOp_eq_applyProduct] at hinv ⊢
   funext σ τ
-  unfold gaugeOp
   simp only [hW]
   rw [hΨ]
   refine (Φ.applyProduct_pull (fun v' ↦ Q' v' (k' v'))

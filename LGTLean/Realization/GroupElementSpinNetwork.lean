@@ -59,9 +59,10 @@ contragredient is the complex conjugate representation.
 
 ## Sources
 
-The spin-network basis is not stated as a theorem in the local sources. Haegeman et al.,
+The spin-network basis is stated by Baez, arXiv:gr-qc/9411007, `main.tex`, lines 305–320 (Lemma
+`lem2.5` and the paragraph after it), for a compact Lie group. Haegeman et al.,
 arXiv:1407.1025v2, line 171, relate the tensor-network form of the projector onto the
-gauge-invariant subspace to spin networks (citing Baez, arXiv:gr-qc/9411007); the representation
+gauge-invariant subspace to spin networks (citing Baez); the representation
 basis and the gauge transformation are those of Zohar and Burrello, arXiv:1409.3085v2,
 `Fourier` (lines 93–101) and `gaugetr` (lines 356–370); Zohar, Cirac and Reznik,
 arXiv:1503.02312v2, lines 490–512, describe the decomposition of the Hilbert space into sectors of
@@ -69,8 +70,10 @@ the Gauss law, of which the gauge-invariant subspace is the sector of trivial ch
 
 **Scope restriction (finite groups):** spin networks are defined for compact groups, with a sum
 over infinitely many labellings; this file treats finite groups in the group-element basis, as
-`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`. Spin networks
-in the representation basis, for any group and in particular `SU(2)` with all spins, are in
+`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`; for every compact
+group they form a Hilbert basis of the gauge-invariant functions in `L²(G^E)`
+(`LGTLean/Realization/CompactSpinNetwork.lean`). Spin networks in the representation basis, for
+any group and in particular `SU(2)` with all spins, are in
 `LGTLean/Realization/RepresentationBasisSpinNetwork.lean`.
 
 ## Main definitions

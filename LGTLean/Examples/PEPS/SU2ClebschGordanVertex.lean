@@ -34,31 +34,41 @@ The legs are ordered as in the source: the two legs at the targets of their link
 `d`, coupled in this order, and the two at the sources are `r` and `u`
 (`LGT.PEPS.SU2CG.LegOrder`). On the square lattice of the source, links point right and up.
 
-**Scope restriction (finite virtual and physical alphabets):** each virtual leg and the matter at
-each vertex carry finitely many spins (`ι`, `ιP` finite), as the finite bond dimension `D` and
-physical dimension `d` of the source (line 254) require; see
-`docs/paper-gaps/zb15_finite_alphabets.tex`. The intermediate spins `j₁`, `j₂` are not truncated
-(`LGT.PEPS.SU2CG.cgTensor`).
+Nothing is truncated: the legs, the links and the matter carry families `s : ι → ℕ` and
+`sP : ιP → ℕ` of spins of any size, such as all spins (`ι = ℕ`, `s J = J`). By the triangle rule
+only finitely many intermediate spins `j₁`, `j₂` contribute to an entry of the tensor
+(`LGT.PEPS.SU2CG.finite_support_cgTerm`), and the gauge transformations preserve the finitely many
+spins of a configuration of the legs, so `eqsym1` for all spins follows from its proof for finite
+families. The state is given by its coefficients, of which infinitely many may be nonzero; the
+vectors are in `LGTLean/Examples/PEPS/SU2Untruncated.lean`. The theorems for finite families, with
+the bond dimension of the source (line 254), are the instances in which the matrices are finite.
 
 Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqsym1`
 (lines 306–311), Appendix A (lines 788–866), `eqBten2` (lines 434–437).
 
 ## Main definitions
 
-* `LGT.PEPS.SU2CG.spinRep` — `g ↦ ⊕_i D^{s i}(ρ g)` on `SpinBasis s`.
+* `LGT.PEPS.SU2CG.spinMatrix` — the matrix `⊕_i D^{s i}(ρ g)` on `SpinBasis s`, for any family of
+  spins; `LGT.PEPS.SU2CG.spinRep` is the representation for a finite family.
 * `LGT.PEPS.SU2CG.cgPair` — the matrix `⟨j₁ m₁ j₂ m₂ | j m⟩` on sums of spins.
 * `LGT.PEPS.SU2CG.vertexTensor` — `CGtensor` with any finite families of intermediate spins.
-* `LGT.PEPS.SU2CG.cgTensor` — `CGtensor` with the sum over all intermediate spins.
+* `LGT.PEPS.SU2CG.cgTensor` — `CGtensor` with the sum over all intermediate spins, for any
+  families of spins on the legs and the matter; `LGT.PEPS.SU2CG.cgTerm` is its summand.
 
 ## Main results
 
 * `LGT.PEPS.SU2CG.spinRep_kronecker_mul_cgPair`, `LGT.PEPS.SU2CG.spinRep_mul_transpose_cgPair` —
   the Clebsch–Gordan matrices are intertwiners.
 * `LGT.PEPS.SU2CG.vertexTensor_apply` — the explicit formula of `CGtensor`.
-* `LGT.PEPS.SU2CG.cgTensor_eq_vertexTensor` — the sum over all intermediate spins is finite.
-* `LGT.PEPS.SU2CG.vertexTensor_sym`, `LGT.PEPS.SU2CG.cgTensor_sym` — `eqsym1`.
+* `LGT.PEPS.SU2CG.finite_support_cgTerm`, `LGT.PEPS.SU2CG.cgTensor_eq_sum` — the sum over all
+  intermediate spins is finite, by the triangle rule.
+* `LGT.PEPS.SU2CG.cgTensor_of_lowestWeight` — the entries at lowest weight are the weights `α`.
+* `LGT.PEPS.SU2CG.cgTensor_rowSym` — `eqsym1` for any families of spins, such as all spins;
+  `LGT.PEPS.SU2CG.vertexTensor_sym`, `LGT.PEPS.SU2CG.cgTensor_sym` for finite families.
+* `LGT.PEPS.SU2CG.gpeps_cgTensor_rowInvariant` — **gauge invariance of the state** without
+  truncation, for arbitrary weights.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant`, `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_SU2` —
-  gauge invariance of the state, for any group mapped into `SL(2, ℂ)` and for `SU(2)`.
+  the case of finitely many spins, for any group mapped into `SL(2, ℂ)` and for `SU(2)`.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus` — the same on the square lattice of the
   source (`LGT.PEPS.SU2CG.squareLegOrder`), with periodic boundary conditions.
 -/
@@ -87,59 +97,120 @@ Source: arXiv:1511.08426, the states `|j m⟩` of lines 279–281, with copies o
 abbrev SpinBasis {ι : Type*} (s : ι → ℕ) : Type _ :=
   Σ i : ι, Fin (s i + 1)
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ι → ℕ)
+section AnySet
 
-/-- The representation `g ↦ ⊕_i D^{s i}(ρ g)` on `SpinBasis s`, by the Wigner matrices.
-Source: arXiv:1511.08426, the Wigner matrices `D^j(g)` of lines 282–285. -/
-def spinRep : G →* Matrix (SpinBasis s) (SpinBasis s) ℂ where
-  toFun g := blockDiagonal' fun i ↦ wigner (s i) (ρ g)
-  map_one' := by
-    simp_rw [map_one, wigner_one]
-    exact blockDiagonal'_one
-  map_mul' g h := by
-    simp_rw [map_mul, wigner_mul]
-    exact blockDiagonal'_mul _ _
+variable {ι : Type*} [DecidableEq ι] (s : ι → ℕ)
+
+/-- The matrix `⊕_i D^{s i}(ρ g)` on `SpinBasis s`, by the Wigner matrices, for a set of labels of
+any size, such as all spins. Source: arXiv:1511.08426, the Wigner matrices `D^j(g)` of lines
+282–285. -/
+def spinMatrix (g : G) : Matrix (SpinBasis s) (SpinBasis s) ℂ :=
+  blockDiagonal' fun i ↦ wigner (s i) (ρ g)
 
 variable {ρ s}
 
-/-- The entries of `spinRep` within one sector are those of the Wigner matrix `D^j(g)`.
+/-- The entries of `spinMatrix` within one sector are those of the Wigner matrix `D^j(g)`.
 Source: arXiv:1511.08426, lines 282–285. -/
-theorem spinRep_apply_same (g : G) (i : ι) (a b : Fin (s i + 1)) :
-    spinRep ρ s g ⟨i, a⟩ ⟨i, b⟩ = wigner (s i) (ρ g) a b :=
+theorem spinMatrix_apply_same (g : G) (i : ι) (a b : Fin (s i + 1)) :
+    spinMatrix ρ s g ⟨i, a⟩ ⟨i, b⟩ = wigner (s i) (ρ g) a b :=
   blockDiagonal'_apply_eq (fun i ↦ wigner (s i) (ρ g)) _ _ _
 
-/-- `spinRep` does not mix sectors: a group element acts within each representation `j`.
+/-- `spinMatrix` does not mix sectors: a group element acts within each representation `j`.
 Source: arXiv:1511.08426, lines 279–285. -/
-theorem spinRep_apply_ne (g : G) {i i' : ι} (a : Fin (s i + 1)) (b : Fin (s i' + 1))
-    (h : i ≠ i') : spinRep ρ s g ⟨i, a⟩ ⟨i', b⟩ = 0 :=
+theorem spinMatrix_apply_ne (g : G) {i i' : ι} (a : Fin (s i + 1)) (b : Fin (s i' + 1))
+    (h : i ≠ i') : spinMatrix ρ s g ⟨i, a⟩ ⟨i', b⟩ = 0 :=
   blockDiagonal'_apply_ne (fun i ↦ wigner (s i) (ρ g)) _ _ h
+
+/-- `spinMatrix` does not mix sectors, in the form of `RepBasis.PreservesLabels`. Source:
+arXiv:1511.08426, lines 279–285. -/
+theorem preservesLabels_spinMatrix (g : G) :
+    RepBasis.PreservesLabels Sigma.fst (spinMatrix ρ s g) := by
+  rintro ⟨i, a⟩ ⟨i', b⟩ h
+  by_contra h'
+  exact h (spinMatrix_apply_ne g a b h')
+
+omit [DecidableEq ι] in
+/-- Every sector of `SpinBasis s` is finite: it is the basis of one irreducible representation. -/
+theorem finite_sector (i : ι) : (Sigma.fst ⁻¹' {i} : Set (SpinBasis s)).Finite :=
+  (Set.finite_range (Sigma.mk i)).subset fun x hx ↦ by
+    obtain ⟨i', a⟩ := x
+    obtain rfl : i' = i := hx
+    exact ⟨a, rfl⟩
+
+/-- A row of `spinMatrix` contracted with a vector: only the sector of the row contributes, as in
+the sums over `m'` of arXiv:1511.08426, Appendix A (lines 801–809). -/
+theorem finsum_spinMatrix_mul (g : G) (i : ι) (a : Fin (s i + 1)) (f : SpinBasis s → ℂ) :
+    ∑ᶠ y, spinMatrix ρ s g ⟨i, a⟩ y * f y = ∑ b, wigner (s i) (ρ g) a b * f ⟨i, b⟩ := by
+  rw [← finsum_comp_injective (sigma_mk_injective (i := i)), finsum_eq_sum_of_fintype]
+  · simp only [spinMatrix_apply_same]
+  · rintro ⟨i', b⟩ h
+    obtain rfl : i = i' := preservesLabels_spinMatrix g _ _ (left_ne_zero_of_mul h)
+    exact ⟨b, rfl⟩
+
+/-- **The matrices `spinMatrix` form a representation**, for any set of labels. -/
+theorem finMul_spinMatrix (g h : G) :
+    finMul (spinMatrix ρ s g) (spinMatrix ρ s h) = spinMatrix ρ s (g * h) := by
+  ext ⟨i, a⟩ ⟨i', b⟩
+  rw [finMul, finsum_spinMatrix_mul]
+  by_cases hi : i = i'
+  · subst hi
+    simp only [spinMatrix_apply_same]
+    rw [map_mul, wigner_mul, Matrix.mul_apply]
+  · simp [spinMatrix_apply_ne _ _ _ hi]
+
+theorem spinMatrix_one : spinMatrix ρ s 1 = 1 := by
+  simp_rw [spinMatrix, map_one, wigner_one]
+  exact blockDiagonal'_one
+
+/-- The matrices of a sum of representations restrict to those of a subfamily. -/
+theorem spinMatrix_sigmaMap {ι' : Type*} [DecidableEq ι'] {f : ι' → ι} (hf : f.Injective) (g : G)
+    (x y : SpinBasis (s ∘ f)) :
+    spinMatrix ρ s g (Sigma.map f (fun _ ↦ id) x) (Sigma.map f (fun _ ↦ id) y) =
+      spinMatrix ρ (s ∘ f) g x y := by
+  obtain ⟨i, a⟩ := x
+  obtain ⟨i', b⟩ := y
+  by_cases h : i = i'
+  · subst h
+    exact (spinMatrix_apply_same g (f i) a b).trans
+      (spinMatrix_apply_same (s := s ∘ f) g i a b).symm
+  · exact (spinMatrix_apply_ne g _ _ (hf.ne h)).trans
+      (spinMatrix_apply_ne (s := s ∘ f) g _ _ h).symm
+
+end AnySet
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ι → ℕ)
+
+/-- The representation `g ↦ ⊕_i D^{s i}(ρ g)` on `SpinBasis s`, for finitely many labels.
+Source: arXiv:1511.08426, the Wigner matrices `D^j(g)` of lines 282–285. -/
+def spinRep : G →* Matrix (SpinBasis s) (SpinBasis s) ℂ where
+  toFun := spinMatrix ρ s
+  map_one' := spinMatrix_one
+  map_mul' g h := by rw [← finMul_spinMatrix, finMul_eq_mul]
+
+variable {ρ s}
 
 /-- `spinRep` does not mix sectors, in the form of `RepBasis.PreservesLabels`. Source:
 arXiv:1511.08426, lines 279–285. -/
 theorem preservesLabels_spinRep (g : G) :
-    RepBasis.PreservesLabels Sigma.fst (spinRep ρ s g) := by
-  rintro ⟨i, a⟩ ⟨i', b⟩ h
-  by_contra h'
-  exact h (spinRep_apply_ne g a b h')
+    RepBasis.PreservesLabels Sigma.fst (spinRep ρ s g) :=
+  preservesLabels_spinMatrix g
 
 /-- A row of `spinRep` contracted with a vector: only the sector of the row contributes, as in
 the sums over `m'` of arXiv:1511.08426, Appendix A (lines 801–809). -/
 theorem sum_spinRep_mul (g : G) (i : ι) (a : Fin (s i + 1)) (f : SpinBasis s → ℂ) :
     ∑ y, spinRep ρ s g ⟨i, a⟩ y * f y = ∑ b, wigner (s i) (ρ g) a b * f ⟨i, b⟩ := by
-  rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-  · simp only [spinRep_apply_same]
-  · intro i' _ hi'
-    exact Finset.sum_eq_zero fun b _ ↦ by rw [spinRep_apply_ne g a b (Ne.symm hi'), zero_mul]
-  · simp
+  rw [← finsum_spinMatrix_mul, finsum_eq_sum_of_fintype]
+  rfl
 
 /-- A column of `spinRep` contracted with a vector: only the sector of the column
 contributes, as in the sums over `m'` of arXiv:1511.08426, Appendix A (lines 801–809). -/
 theorem sum_mul_spinRep (g : G) (i : ι) (a : Fin (s i + 1)) (f : SpinBasis s → ℂ) :
     ∑ y, f y * spinRep ρ s g y ⟨i, a⟩ = ∑ b, f ⟨i, b⟩ * wigner (s i) (ρ g) b a := by
   rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-  · simp only [spinRep_apply_same]
+  · exact Finset.sum_congr rfl fun b _ ↦ congrArg (f ⟨i, b⟩ * ·) (spinMatrix_apply_same g i b a)
   · intro i' _ hi'
-    exact Finset.sum_eq_zero fun b _ ↦ by rw [spinRep_apply_ne g b a hi', mul_zero]
+    exact Finset.sum_eq_zero fun b _ ↦
+      mul_eq_zero_of_right _ (spinMatrix_apply_ne (ρ := ρ) g b a hi')
   · simp
 
 end Rep
@@ -356,23 +427,9 @@ theorem vertexTensor_sym (α : V → ι → ι → ι → ι → ιP → κ₁ �
       ← spinRep_mul_transpose_cgPair hρ g]
     rfl
 
-/-! ### The sum over all intermediate spins -/
+end Vertex
 
-/-- **The `SU(2)` Clebsch–Gordan vertex tensor of the source**, with the sum over all
-intermediate spins `j₁ = J₁ / 2`, `j₂ = J₂ / 2`:
-`A^{j_p m_p}_{l r u d} = Σ_{J₁ J₂} α^{p J₁ J₂}_{l r u d} Σ_{m₁ m₂} ⟨j_l m_l j_d m_d | j₁ m₁⟩
-⟨j₁ m₁ j_p m_p | j₂ m₂⟩ ⟨j₂ m₂ | j_r m_r j_u m_u⟩`. Only finitely many terms are nonzero
-(`cgTensor_eq_vertexTensor`). Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
-def cgTensor (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V)
-    (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) : ℂ :=
-  let l := η (o.inLeg v 0).val
-  let d := η (o.inLeg v 1).val
-  let r := η (o.outLeg v 0).val
-  let u := η (o.outLeg v 1).val
-  ∑ᶠ (J₁ : ℕ) (J₂ : ℕ), α v l.1 r.1 u.1 d.1 p.1 J₁ J₂ *
-    ∑ m₁ : Fin (J₁ + 1), ∑ m₂ : Fin (J₂ + 1),
-      (clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 m₁ * clebschGordan J₁ (sP p.1) J₂ m₁ p.2 m₂ *
-        clebschGordan (s r.1) (s u.1) J₂ r.2 u.2 m₂ : ℂ)
+/-! ### The vertex tensor of the source, for all spins -/
 
 /-- The Clebsch–Gordan coefficients vanish above the sum of the two spins (the triangle rule),
 so the sum over `j₁ j₂` of arXiv:1511.08426, `CGtensor` (lines 325–331) is finite. -/
@@ -381,70 +438,301 @@ theorem clebschGordan_eq_zero_of_lt {d₁ d₂ d : ℕ} (h : d₁ + d₂ < d) (i
   refine clebschGordan_eq_zero_of_not_isTriad (fun ⟨k, hk⟩ ↦ ?_) i₁ i₂ i
   omega
 
-omit [Fintype E] [DecidableEq V] [DecidableEq E] [Fintype ι] [DecidableEq ι] [Fintype ιP]
-  [DecidableEq ιP] in
-/-- **The sum over all intermediate spins is finite**: when every virtual spin is less than
-`N / 2`, the vertex tensor of the source is that with the intermediate spins `J < N`. Source:
-arXiv:1511.08426, `CGtensor`, lines 325–331. -/
-theorem cgTensor_eq_vertexTensor {N : ℕ} (hN : ∀ i, 2 * s i < N)
-    (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V) :
+section AllSpins
+
+open TNLean.Network.DependentBondNetwork
+
+variable {V E : Type*} {Λ : Lattice V E} (o : LegOrder Λ) {ι : Type*} (s : ι → ℕ) {ιP : Type*}
+  (sP : ιP → ℕ)
+
+/-- The term of `CGtensor` with the intermediate spins `j₁ = J₁ / 2`, `j₂ = J₂ / 2`:
+`α^{p J₁ J₂}_{l r u d} Σ_{m₁ m₂} ⟨j_l m_l j_d m_d | j₁ m₁⟩ ⟨j₁ m₁ j_p m_p | j₂ m₂⟩
+⟨j₂ m₂ | j_r m_r j_u m_u⟩`. Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
+def cgTerm (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V)
+    (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) (J₁ J₂ : ℕ) : ℂ :=
+  let l := η (o.inLeg v 0).val
+  let d := η (o.inLeg v 1).val
+  let r := η (o.outLeg v 0).val
+  let u := η (o.outLeg v 1).val
+  α v l.1 r.1 u.1 d.1 p.1 J₁ J₂ *
+    ∑ m₁ : Fin (J₁ + 1), ∑ m₂ : Fin (J₂ + 1),
+      (clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 m₁ * clebschGordan J₁ (sP p.1) J₂ m₁ p.2 m₂ *
+        clebschGordan (s r.1) (s u.1) J₂ r.2 u.2 m₂ : ℂ)
+
+/-- **The `SU(2)` Clebsch–Gordan vertex tensor of the source**, with the sum over all
+intermediate spins `j₁ = J₁ / 2`, `j₂ = J₂ / 2`:
+`A^{j_p m_p}_{l r u d} = Σ_{J₁ J₂} α^{p J₁ J₂}_{l r u d} Σ_{m₁ m₂} ⟨j_l m_l j_d m_d | j₁ m₁⟩
+⟨j₁ m₁ j_p m_p | j₂ m₂⟩ ⟨j₂ m₂ | j_r m_r j_u m_u⟩`. The legs and the matter carry families of
+spins of any size, such as all spins. Only finitely many terms are nonzero
+(`finite_support_cgTerm`). Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
+def cgTensor (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V)
+    (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) : ℂ :=
+  ∑ᶠ (J₁ : ℕ) (J₂ : ℕ), cgTerm o s sP α v η p J₁ J₂
+
+variable (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V)
+
+section Triangle
+
+variable {o s sP α v} {η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v}
+  {p : SpinBasis sP} {J₁ J₂ : ℕ}
+
+/-- **The triangle rule at the first coupling**: `j₁ ≤ j_l + j_d`. -/
+theorem le_of_cgTerm_ne_zero_left (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) :
+    J₁ ≤ s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 := by
+  by_contra! hJ
+  refine h ?_
+  simp [cgTerm, clebschGordan_eq_zero_of_lt hJ]
+
+/-- **The triangle rule at the last coupling**: `j₂ ≤ j_r + j_u`. -/
+theorem le_of_cgTerm_ne_zero_right (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) :
+    J₂ ≤ s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1 := by
+  by_contra! hJ
+  refine h ?_
+  simp [cgTerm, clebschGordan_eq_zero_of_lt hJ]
+
+/-- **The triangle rule at the coupling with the matter**: `j_p ≤ j₁ + j₂`. -/
+theorem le_of_cgTerm_ne_zero_matter (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) :
+    sP p.1 ≤ J₁ + J₂ := by
+  by_contra! hJ
+  refine h ?_
+  have h0 : ∀ i₁ i₂ i, clebschGordan J₁ (sP p.1) J₂ i₁ i₂ i = 0 :=
+    clebschGordan_eq_zero_of_not_isTriad fun hT ↦ by
+      have := (isTriad_iff.mp hT).2.2.1
+      omega
+  simp [cgTerm, h0]
+
+variable (o s sP α v η p) in
+/-- **Finitely many intermediate spins contribute** to every entry of the vertex tensor, by the
+triangle rule. Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
+theorem finite_support_cgTerm :
+    {J : ℕ × ℕ | cgTerm o s sP α v η p J.1 J.2 ≠ 0}.Finite :=
+  ((Set.finite_Iic _).prod (Set.finite_Iic _)).subset fun _ hJ ↦
+    ⟨le_of_cgTerm_ne_zero_left hJ, le_of_cgTerm_ne_zero_right hJ⟩
+
+/-- **The sum over all intermediate spins is finite**: for every configuration of the legs it is
+the sum over the doubled spins `J < N`, for `N` above the sums of the spins of `l`, `d` and of `r`,
+`u`. Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
+theorem cgTensor_eq_sum {N : ℕ}
+    (hin : s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 < N)
+    (hout : s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1 < N) :
+    cgTensor o s sP α v η p = ∑ J₁ : Fin N, ∑ J₂ : Fin N, cgTerm o s sP α v η p J₁ J₂ := by
+  have h2 : ∀ J₁, ∑ᶠ J₂, cgTerm o s sP α v η p J₁ J₂ =
+      ∑ J₂ : Fin N, cgTerm o s sP α v η p J₁ J₂ := fun J₁ ↦ by
+    rw [finsum_eq_sum_of_support_subset _ (s := Finset.range N), Finset.sum_range]
+    exact fun J₂ hJ ↦ by simpa using (le_of_cgTerm_ne_zero_right hJ).trans_lt hout
+  simp_rw [cgTensor, h2]
+  rw [finsum_eq_sum_of_support_subset _ (s := Finset.range N), Finset.sum_range]
+  intro J₁ hJ
+  obtain ⟨J₂, -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero hJ
+  simpa using (le_of_cgTerm_ne_zero_left h).trans_lt hin
+
+/-- **The triangle rule for the matter**: an entry of the vertex tensor vanishes unless the spin of
+the matter is at most the sum of the spins of the four legs. -/
+theorem le_of_cgTensor_ne_zero (h : cgTensor o s sP α v η p ≠ 0) :
+    sP p.1 ≤ s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 +
+      (s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1) := by
+  obtain ⟨J₁, J₂, h2⟩ : ∃ J₁ J₂, cgTerm o s sP α v η p J₁ J₂ ≠ 0 := by
+    by_contra! h0
+    exact h (by simp [cgTensor, h0])
+  exact (le_of_cgTerm_ne_zero_matter h2).trans
+    (add_le_add (le_of_cgTerm_ne_zero_left h2) (le_of_cgTerm_ne_zero_right h2))
+
+variable (o s α v η) in
+/-- **The vertex tensor takes finitely supported values** on the matter, when the matter carries
+every spin finitely often. The spins of the matter may be unbounded. -/
+theorem finite_support_cgTensor (hsP : ∀ N, {i | sP i ≤ N}.Finite) :
+    (Function.support (cgTensor o s sP α v η)).Finite := by
+  refine ((hsP _).biUnion fun i _ ↦ finite_sector (s := sP) i).subset fun p hp ↦
+    Set.mem_biUnion (x := p.1) (le_of_cgTensor_ne_zero hp) rfl
+
+/-- **The vertex tensor at lowest weight**: if the four legs and the matter are in their states
+`m = -j` and `j_l + j_d + j_p = j_r + j_u`, one pair of intermediate spins contributes,
+`j₁ = j_l + j_d` and `j₂ = j_r + j_u`, with the Clebsch–Gordan coefficients equal to one, and the
+entry is the weight. It includes the case of spin zero on the legs and the matter. -/
+theorem cgTensor_of_lowestWeight (hη : ∀ q, ((η q).2 : ℕ) = 0) (hp : (p.2 : ℕ) = 0)
+    (hJ : s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 + sP p.1 =
+      s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1) :
+    cgTensor o s sP α v η p =
+      α v (η (o.inLeg v 0).val).1 (η (o.outLeg v 0).val).1 (η (o.outLeg v 1).val).1
+        (η (o.inLeg v 1).val).1 p.1 (s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1)
+        (s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1) := by
+  have hlow : ∀ {d₁ d₂ d i : ℕ}, clebschGordan d₁ d₂ d 0 0 i ≠ 0 → d = d₁ + d₂ ∧ i = 0 :=
+    fun h ↦ by
+      have := clebschGordan_support h
+      omega
+  have hone : ∀ d₁ d₂ : ℕ, clebschGordan d₁ d₂ (d₁ + d₂) 0 0 0 = 1 := fun d₁ d₂ ↦ by
+    have h := clebschGordan_stretched (Nat.zero_le d₁) (Nat.zero_le d₂)
+    rw [add_zero] at h
+    rw [h]
+    simp only [Nat.sub_zero, Nat.factorial_zero, mul_one]
+    rw [mul_comm (d₁.factorial * d₂.factorial), ← mul_assoc, div_self (by positivity),
+      Real.sqrt_one]
+  -- the only intermediate state that contributes
+  have hz : ∀ (J₁ J₂ : ℕ) (m₁ : Fin (J₁ + 1)) (m₂ : Fin (J₂ + 1)),
+      (clebschGordan (s (η (o.inLeg v 0).val).1) (s (η (o.inLeg v 1).val).1) J₁ 0 0 m₁ *
+        clebschGordan J₁ (sP p.1) J₂ m₁ 0 m₂ *
+        clebschGordan (s (η (o.outLeg v 0).val).1) (s (η (o.outLeg v 1).val).1) J₂ 0 0 m₂ : ℂ) ≠ 0 →
+      (J₁ = s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 ∧ (m₁ : ℕ) = 0) ∧
+        J₂ = s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1 ∧ (m₂ : ℕ) = 0 :=
+    fun J₁ J₂ m₁ m₂ h ↦
+      ⟨hlow (Complex.ofReal_ne_zero.mp (left_ne_zero_of_mul (left_ne_zero_of_mul h))),
+        hlow (Complex.ofReal_ne_zero.mp (right_ne_zero_of_mul h))⟩
+  have hzero : ∀ J₁ J₂, ¬(J₁ = s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 ∧
+      J₂ = s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1) →
+      cgTerm o s sP α v η p J₁ J₂ = 0 := fun J₁ J₂ h ↦ by
+    refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun m₁ _ ↦ Finset.sum_eq_zero fun m₂ _ ↦ ?_)
+    rw [hη, hη, hη, hη, hp]
+    by_contra h'
+    exact h ⟨(hz J₁ J₂ m₁ m₂ h').1.1, (hz J₁ J₂ m₁ m₂ h').2.1⟩
+  rw [cgTensor, finsum_eq_single _ (s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1)
+    fun J₁ h ↦ by simp [hzero J₁ _ fun h' ↦ h h'.1],
+    finsum_eq_single _ (s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1)
+    fun J₂ h ↦ hzero _ J₂ fun h' ↦ h h'.2]
+  simp only [cgTerm, hη, hp]
+  rw [Finset.sum_eq_single 0, Finset.sum_eq_single 0]
+  · rw [← hJ]
+    simp only [Fin.val_zero, hone]
+    rw [hJ, hone]
+    simp
+  · intro m₂ _ h
+    by_contra h'
+    exact h (Fin.ext (hz _ _ _ m₂ h').2.2)
+  · simp
+  · intro m₁ _ h
+    refine Finset.sum_eq_zero fun m₂ _ ↦ ?_
+    by_contra h'
+    exact h (Fin.ext (hz _ _ m₁ m₂ h').1.2)
+  · simp
+
+end Triangle
+
+/-- **With the intermediate spins `J < N`** the vertex tensor of the source is `vertexTensor`, when
+every virtual spin is less than `N / 2`. Source: arXiv:1511.08426, `CGtensor`, lines 325–331. -/
+theorem cgTensor_eq_vertexTensor {N : ℕ} (hN : ∀ i, 2 * s i < N) :
     cgTensor o s sP α v = vertexTensor o s sP (fun J : Fin N ↦ (J : ℕ)) (fun J : Fin N ↦ (J : ℕ))
       (fun v a b c e p J₁ J₂ ↦ α v a b c e p J₁ J₂) v := by
   funext η p
-  rw [vertexTensor_apply]
-  simp only [cgTensor]
-  set l := η (o.inLeg v 0).val
-  set d := η (o.inLeg v 1).val
-  set r := η (o.outLeg v 0).val
-  set u := η (o.outLeg v 1).val
-  have hl := hN l.1
-  have hd := hN d.1
-  have hr := hN r.1
-  have hu := hN u.1
-  have hin : ∀ J₁ : ℕ, (∑ᶠ J₂ : ℕ, α v l.1 r.1 u.1 d.1 p.1 J₁ J₂ *
-      ∑ m₁ : Fin (J₁ + 1), ∑ m₂ : Fin (J₂ + 1),
-        (clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 m₁ * clebschGordan J₁ (sP p.1) J₂ m₁ p.2 m₂ *
-          clebschGordan (s r.1) (s u.1) J₂ r.2 u.2 m₂ : ℂ)) =
-      ∑ J₂ : Fin N, α v l.1 r.1 u.1 d.1 p.1 J₁ J₂ *
-        ∑ m₁ : Fin (J₁ + 1), ∑ m₂ : Fin ((J₂ : ℕ) + 1),
-          (clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 m₁ *
-            clebschGordan J₁ (sP p.1) J₂ m₁ p.2 m₂ *
-            clebschGordan (s r.1) (s u.1) J₂ r.2 u.2 m₂ : ℂ) := by
-    intro J₁
-    rw [finsum_eq_sum_of_support_subset _ (s := Finset.range N), Finset.sum_range]
-    intro J₂ hJ₂
-    by_contra hJ
-    simp only [Finset.coe_range, Set.mem_Iio, not_lt] at hJ
-    refine hJ₂ ?_
-    have h0 : clebschGordan (s r.1) (s u.1) J₂ r.2 u.2 = fun _ ↦ 0 :=
-      funext (clebschGordan_eq_zero_of_lt (by omega) _ _)
-    simp [h0]
-  simp_rw [hin]
-  rw [finsum_eq_sum_of_support_subset _ (s := Finset.range N), Finset.sum_range]
-  intro J₁ hJ₁
-  by_contra hJ
-  simp only [Finset.coe_range, Set.mem_Iio, not_lt] at hJ
-  refine hJ₁ ?_
-  have h0 : clebschGordan (s l.1) (s d.1) J₁ l.2 d.2 = fun _ ↦ 0 :=
-    funext (clebschGordan_eq_zero_of_lt (by omega) _ _)
-  simp [h0]
+  have h := fun q ↦ hN (η q).1
+  rw [vertexTensor_apply, cgTensor_eq_sum (N := N)]
+  · rfl
+  · have := h (o.inLeg v 0).val
+    have := h (o.inLeg v 1).val
+    omega
+  · have := h (o.outLeg v 0).val
+    have := h (o.outLeg v 1).val
+    omega
+
+variable [Fintype E] [DecidableEq V] [DecidableEq ι] [DecidableEq ιP]
+  {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ} (hρ : ∀ g, (ρ g).det = 1)
+include hρ
+
+/-- **The vertex tensor of the source satisfies the virtual Gauss law** `eqsym1`, for any weights
+and any families of spins on the legs and on the matter, such as all spins:
+`Θ^p_g |A⟩ = Θ^{l†}_g Θ̃^r_g Θ̃^u_g Θ^{d†}_g |A⟩`. Both sides are finite sums. The spins of a fixed
+configuration of the legs are finitely many, and `vertexTensor_sym` applies to them. Source:
+arXiv:1511.08426, `CGtensor` (lines 325–331) and `eqsym1` (lines 306–311), Appendix A (lines
+788–866). -/
+theorem cgTensor_rowSym (g : G) (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v)
+    (p : SpinBasis sP) :
+    ∑ᶠ p', spinMatrix ρ sP g p p' * cgTensor o s sP α v η p' =
+      ∑ᶠ η', gaugeAction Λ (fun _ : E ↦ SpinBasis s) (fun _ g ↦ (spinMatrix ρ s g⁻¹)ᵀ)
+        (fun _ g ↦ (spinMatrix ρ s g)ᵀ) g v η η' * cgTensor o s sP α v η' p := by
+  classical
+  -- the representations on the legs in the configuration `η`
+  let T := Set.range fun q ↦ (η q).1
+  let f : T → ι := Subtype.val
+  have hf : f.Injective := Subtype.val_injective
+  have : Fintype T := Fintype.ofFinite _
+  let emb : SpinBasis (s ∘ f) → SpinBasis s := Sigma.map f fun _ ↦ id
+  have hemb : emb.Injective := hf.sigma_map fun _ ↦ Function.injective_id
+  have hrange : ∀ η' : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v,
+      (∀ q, (η' q).1 = (η q).1) → ∃ ξ : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis (s ∘ f)) v,
+        (fun q ↦ emb (ξ q)) = η' := fun η' h ↦
+    ⟨fun q ↦ ⟨⟨(η' q).1, q, (h q).symm⟩, (η' q).2⟩, rfl⟩
+  obtain ⟨ξ, hξ⟩ := hrange η fun _ ↦ rfl
+  -- the finite statement
+  let N := 2 * ∑ i : T, s i + 1
+  have hN : ∀ i : T, 2 * (s ∘ f) i < N := fun i ↦ by
+    have := Finset.single_le_sum (f := fun i : T ↦ s i) (fun i _ ↦ Nat.zero_le _)
+      (Finset.mem_univ i)
+    simp only [Function.comp_apply, N, f]
+    omega
+  let α' : V → T → T → T → T → Unit → ℕ → ℕ → ℂ := fun v a b c e _ J₁ J₂ ↦
+    α v a b c e p.1 J₁ J₂
+  have hfin := vertexTensor_sym o (s ∘ f) (fun _ : Unit ↦ sP p.1) (fun J : Fin N ↦ (J : ℕ))
+    (fun J : Fin N ↦ (J : ℕ)) hρ (fun v a b c e p J₁ J₂ ↦ α' v a b c e p J₁ J₂) v g ξ ⟨(), p.2⟩
+  rw [← cgTensor_eq_vertexTensor o (s ∘ f) (fun _ : Unit ↦ sP p.1) α' v hN, sum_spinRep_mul] at hfin
+  have hL : ∑ᶠ p', spinMatrix ρ sP g p p' * cgTensor o s sP α v η p' =
+      ∑ b, wigner (sP p.1) (ρ g) p.2 b * cgTensor o s sP α v η ⟨p.1, b⟩ :=
+    finsum_spinMatrix_mul g p.1 p.2 _
+  rw [hL, ← finsum_comp_injective (f := fun (ξ' : LocalConfig Λ.src Λ.dst
+    (fun _ : E ↦ SpinBasis (s ∘ f)) v) q ↦ emb (ξ' q)) (fun a b h ↦ funext fun q ↦
+      hemb (congrFun h q)), finsum_eq_sum_of_fintype]
+  · rw [← hξ]
+    refine hfin.trans (Finset.sum_congr rfl fun ξ' _ ↦ ?_)
+    congr 1
+    refine Finset.prod_congr rfl fun q _ ↦ ?_
+    simp only [transpose_apply]
+    split_ifs
+    · exact (spinMatrix_sigmaMap hf g⁻¹ (ξ q) (ξ' q)).symm
+    · exact (spinMatrix_sigmaMap hf g (ξ' q) (ξ q)).symm
+  · intro η' hη'
+    refine hrange η' fun q ↦ ?_
+    have h := Finset.prod_ne_zero_iff.mp (left_ne_zero_of_mul hη') q (Finset.mem_univ q)
+    simp only [transpose_apply] at h
+    split_ifs at h
+    · exact (preservesLabels_spinMatrix _ _ _ h).symm
+    · exact preservesLabels_spinMatrix _ _ _ h
+
+/-! ### Gauge invariance -/
+
+variable [Fintype V]
+
+omit [DecidableEq V] in
+/-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS without truncation**: the vertex tensors
+of the source with any weights `α`, and the link tensors `B^{m n} = β^j |n)(m|` of `eqBten2` with
+any weights `β`, give a state invariant under every local gauge transformation. The virtual legs,
+the links and the matter carry families of spins of any size, such as all spins; all sums are
+finite, and infinitely many coefficients may be nonzero. The gauge group is any group mapped into
+the `2 × 2` matrices of determinant one. Source: arXiv:1511.08426, `CGtensor` (lines 325–331),
+Appendix A, `eqBten2` (lines 434–437) and lines 414–432. -/
+theorem gpeps_cgTensor_rowInvariant (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (β : E → ι → ℂ)
+    (k : V → G) :
+    rowGaugeOp Λ (fun _ ↦ spinMatrix ρ sP) (fun _ ↦ RepBasis.leftMatrix (spinMatrix ρ s))
+        (fun _ ↦ RepBasis.rightMatrix (spinMatrix ρ s)) k
+        (gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
+          fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
+      gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
+        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) := by
+  classical
+  exact RepBasis.gpeps_rowInvariant Λ finite_sector (fun g ↦ preservesLabels_spinMatrix g)
+    (fun g ↦ by rw [finMul_spinMatrix, mul_inv_cancel, spinMatrix_one]) _
+    (fun _ ↦ RepBasis.rowFinite_of_preserves finite_sector fun g ↦ preservesLabels_spinMatrix g)
+    (cgTensor_rowSym o s sP α · hρ) β k
+
+end AllSpins
+
+/-! ### Finite families of spins -/
+
+section FiniteSpins
+
+open TNLean.Network.DependentBondNetwork
+
+variable {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E] {Λ : Lattice V E}
+  (o : LegOrder Λ) {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ι → ℕ) {ιP : Type*} [Fintype ιP]
+  [DecidableEq ιP] (sP : ιP → ℕ) {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ}
+  (hρ : ∀ g, (ρ g).det = 1)
 
 include hρ in
-/-- **The vertex tensor of the source satisfies the virtual Gauss law** `eqsym1` for any
-weights. Source: arXiv:1511.08426, `CGtensor` (lines 325–331) and `eqsym1` (lines 306–311),
-Appendix A (lines 788–866). -/
+/-- **The virtual Gauss law** `eqsym1` for finitely many spins on every leg and on the matter: the
+case of `cgTensor_rowSym` in which the sums run over finite sets. Source: arXiv:1511.08426,
+`CGtensor` (lines 325–331) and `eqsym1` (lines 306–311), Appendix A (lines 788–866). -/
 theorem cgTensor_sym (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V) (g : G)
     (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) :
     ∑ p', spinRep ρ sP g p p' * cgTensor o s sP α v η p' =
       ∑ η', RepBasis.legAction (spinRep ρ s) Λ g v η η' * cgTensor o s sP α v η' p := by
-  obtain ⟨N, hN⟩ : ∃ N, ∀ i, 2 * s i < N :=
-    ⟨2 * ∑ i, s i + 1, fun i ↦ by
-      have := Finset.single_le_sum (fun i _ ↦ Nat.zero_le (s i)) (Finset.mem_univ i)
-      omega⟩
-  rw [cgTensor_eq_vertexTensor o s sP hN]
-  exact vertexTensor_sym o s sP _ _ hρ _ v g η p
-
-/-! ### Gauge invariance -/
+  have h := cgTensor_rowSym o s sP α v hρ g η p
+  rwa [finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype] at h
 
 /-- The defining representation of `SU(2)` on `ℂ²`, the inclusion into the `2 × 2` matrices; its
 Wigner matrices `D^j(g)` are the representations of spin `j` (`D^{1/2}(g) = g`,
@@ -455,12 +743,13 @@ def fundamentalRep : SU2 →* Matrix (Fin 2) (Fin 2) ℂ :=
 
 variable [Fintype V]
 
+omit [DecidableEq V] [DecidableEq E] in
 include hρ in
-/-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS**: the vertex tensors of the source,
-with any weights `α`, and the link tensors `B^{m n} = β^j |n)(m|` of `eqBten2` give a state
-invariant under every local gauge transformation, for any group mapped into the `2 × 2` matrices
-of determinant one. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A,
-`eqBten2` (lines 434–437) and lines 414–432. -/
+/-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS** with finitely many spins on every leg
+and on the matter, for any group mapped into the `2 × 2` matrices of determinant one: the case of
+`gpeps_cgTensor_rowInvariant` in which the transformations are finite matrices. Source:
+arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A, `eqBten2` (lines 434–437) and lines
+414–432. -/
 theorem gpeps_cgTensor_invariant (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (β : E → ι → ℂ)
     (k : V → G) :
     gaugeOp Λ (fun _ ↦ spinRep ρ sP) (fun _ ↦ RepBasis.leftHom (spinRep ρ s))
@@ -468,10 +757,11 @@ theorem gpeps_cgTensor_invariant (α : V → ι → ι → ι → ι → ιP →
         (gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
-        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
-  RepBasis.gpeps_invariant Λ (fun g x y h ↦ preservesLabels_spinRep g x y h) _ _
-    (fun v g η p ↦ cgTensor_sym o s sP hρ α v g η p) β k
+        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) := by
+  classical
+  exact gpeps_cgTensor_rowInvariant o s sP hρ α β k
 
+omit [DecidableEq V] [DecidableEq E] in
 /-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS for `SU(2)`**: the gauge group is
 `SU(2)` itself, acting by the Wigner matrices `D^j(g)` on the legs, the matter and both ends of
 the links. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A, `eqBten2`
@@ -487,7 +777,7 @@ theorem gpeps_cgTensor_invariant_SU2 (α : V → ι → ι → ι → ι → ιP
         fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
   gpeps_cgTensor_invariant o s sP (fun g ↦ g.property.2) α β k
 
-end Vertex
+end FiniteSpins
 
 /-! ### The square lattice -/
 
