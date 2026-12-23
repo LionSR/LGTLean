@@ -245,14 +245,13 @@ theorem hasSum_adSeries_apply (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (
     (Z : Finset V) : HasSum (fun m ↦ a m • (adPot Q)^[m] Φ Z) (adSeries a Q Φ Z) :=
   Pi.hasSum.mp (hasSum_adSeries ha Q Φ) Z
 
-/-- **The norm of a series of nested commutators without the term of order zero**: for
+/-- **The norm of a series of nested commutators that starts at order `k`**: for
 `0 ≤ κ' < κ` and `r = 4 e^{-κ'} ‖Q‖_κ / (κ - κ') < 1`,
-`‖Σ_{m ≥ 1} a_m ad_Q^m Φ‖_{κ'} ≤ r / (1 - r) ‖Φ‖_κ`. Source, with another constant:
-arXiv:1509.05386, `lem: main`, line 993. -/
-theorem localNorm_adSeries_le (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (ha0 : a 0 = 0) {κ κ' : ℝ}
-    (hκ' : 0 ≤ κ') (h : κ' < κ) (Q Φ : Finset V → A) {r : ℝ}
+`‖Σ_{m ≥ k} a_m ad_Q^m Φ‖_{κ'} ≤ r^k / (1 - r) ‖Φ‖_κ`. -/
+theorem localNorm_adSeries_le_pow (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) {k : ℕ}
+    (ha0 : ∀ m < k, a m = 0) {κ κ' : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ) (Q Φ : Finset V → A) {r : ℝ}
     (hr : 4 * Real.exp (-κ') * localNorm κ Q / (κ - κ') ≤ r) (hr1 : r < 1) :
-    localNorm κ' (adSeries a Q Φ) ≤ r / (1 - r) * localNorm κ Φ := by
+    localNorm κ' (adSeries a Q Φ) ≤ r ^ k / (1 - r) * localNorm κ Φ := by
   have hδ : 0 < κ - κ' := sub_pos.mpr h
   have hQ0 := localNorm_nonneg κ Q
   have hΦ0 := localNorm_nonneg κ Φ
@@ -261,10 +260,10 @@ theorem localNorm_adSeries_le (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (
   have h1r : 0 < 1 - r := sub_pos.mpr hr1
   refine localNorm_le (by positivity) fun x ↦ ?_
   have hterm : ∀ m, siteNorm κ' (a m • (adPot Q)^[m] Φ) x ≤
-      (if m = 0 then 0 else r ^ m) * localNorm κ Φ := by
+      (if m < k then 0 else r ^ m) * localNorm κ Φ := by
     intro m
     split_ifs with hm
-    · simp [hm, ha0, siteNorm]
+    · simp [ha0 m hm, siteNorm]
     have h1 : siteNorm κ' (a m • (adPot Q)^[m] Φ) x = |a m| * siteNorm κ' ((adPot Q)^[m] Φ) x := by
       simp only [siteNorm, Pi.smul_apply, norm_smul, Real.norm_eq_abs, mul_sum]
       exact sum_congr rfl fun Z _ ↦ by ring
@@ -279,13 +278,13 @@ theorem localNorm_adSeries_le (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (
           have : (m.factorial : ℝ) ≠ 0 := by positivity
           field_simp
       _ ≤ _ := by gcongr
-  have hgeo : HasSum (fun m : ℕ ↦ (if m = 0 then 0 else r ^ m) * localNorm κ Φ)
-      (r / (1 - r) * localNorm κ Φ) := by
+  have hgeo : HasSum (fun m : ℕ ↦ (if m < k then 0 else r ^ m) * localNorm κ Φ)
+      (r ^ k / (1 - r) * localNorm κ Φ) := by
     refine HasSum.mul_right _ ?_
-    rw [← hasSum_nat_add_iff' 1]
-    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false, range_one, sum_singleton,
-      ite_true, sub_zero, pow_succ', div_eq_mul_inv]
-    exact (hasSum_geometric_of_lt_one hr0 hr1).mul_left r
+    rw [← hasSum_nat_add_iff' k, sum_eq_zero fun m hm ↦ ite_eq_left (mem_range.mp hm), sub_zero]
+    simp only [Nat.not_lt.mpr (Nat.le_add_left k _), ite_false, pow_add, div_eq_mul_inv]
+    rw [mul_comm]
+    exact (hasSum_geometric_of_lt_one hr0 hr1).mul_right _
   -- the partial sums are bounded, and the norm at a site is continuous
   have hcont : Continuous fun Ψ : Finset V → A ↦ siteNorm κ' Ψ x := by
     unfold siteNorm
@@ -300,8 +299,20 @@ theorem localNorm_adSeries_le (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (
         rw [← mul_sum, Finset.sum_apply]
         gcongr
         exact norm_sum_le _ _
-    _ ≤ ∑ m ∈ s, (if m = 0 then 0 else r ^ m) * localNorm κ Φ := sum_le_sum fun m _ ↦ hterm m
+    _ ≤ ∑ m ∈ s, (if m < k then 0 else r ^ m) * localNorm κ Φ := sum_le_sum fun m _ ↦ hterm m
     _ ≤ _ := sum_le_hasSum s (fun m _ ↦ by split_ifs <;> positivity) hgeo
+
+/-- **The norm of a series of nested commutators without the term of order zero**: for
+`0 ≤ κ' < κ` and `r = 4 e^{-κ'} ‖Q‖_κ / (κ - κ') < 1`,
+`‖Σ_{m ≥ 1} a_m ad_Q^m Φ‖_{κ'} ≤ r / (1 - r) ‖Φ‖_κ`. Source, with another constant:
+arXiv:1509.05386, `lem: main`, line 993. -/
+theorem localNorm_adSeries_le (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (ha0 : a 0 = 0) {κ κ' : ℝ}
+    (hκ' : 0 ≤ κ') (h : κ' < κ) (Q Φ : Finset V → A) {r : ℝ}
+    (hr : 4 * Real.exp (-κ') * localNorm κ Q / (κ - κ') ≤ r) (hr1 : r < 1) :
+    localNorm κ' (adSeries a Q Φ) ≤ r / (1 - r) * localNorm κ Φ := by
+  have h1 := localNorm_adSeries_le_pow ha (k := 1)
+    (fun m hm ↦ by rw [Nat.lt_one_iff.mp hm, ha0]) hκ' h Q Φ hr hr1
+  rwa [pow_one] at h1
 
 theorem adSeries_sub (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹)
     (hb : ∀ m, |b m| ≤ (m.factorial : ℝ)⁻¹) (Q Φ : Finset V → A) :

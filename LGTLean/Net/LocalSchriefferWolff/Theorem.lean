@@ -51,7 +51,7 @@ This file mentions no gauge theory and belongs in QICLean.
   `ManyBody.CommutatorSolution.localNorm_diagPot_sub_le_scale`,
   `ManyBody.CommutatorSolution.localNorm_conjRotation_sub_le_scale` — the three bounds.
 * `ManyBody.CommutatorSolution.localNorm_offDiagPot_le_exp` — the remainder for the best `n`.
-* `ManyBody.CommutatorSolution.rotation_mem_unitary` — `Y` is unitary.
+* `ManyBody.CommutatorSolution.IsStar.rotation_mem_unitary` — `Y` is unitary.
 * `ManyBody.CommutatorSolution.exists_unitary` — the theorem as one statement.
 -/
 
