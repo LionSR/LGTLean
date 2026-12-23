@@ -128,6 +128,26 @@ def eval (g : G) : Space D →ₐ[𝕜] 𝕜 :=
 theorem eval_apply (g : G) (f : Space D) : eval g f = f.1 g :=
   rfl
 
+theorem add_apply (f f' : Space D) (g : G) : (f + f').1 g = f.1 g + f'.1 g :=
+  rfl
+
+theorem mul_apply (f f' : Space D) (g : G) : (f * f').1 g = f.1 g * f'.1 g :=
+  rfl
+
+theorem neg_apply (f : Space D) (g : G) : (-f).1 g = -f.1 g :=
+  rfl
+
+theorem smul_apply (r : 𝕜) (f : Space D) (g : G) : (r • f).1 g = r * f.1 g :=
+  rfl
+
+theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → Space D) (g : G) :
+    (∑ i ∈ s, f i).1 g = ∑ i ∈ s, (f i).1 g :=
+  map_sum (eval g) f s
+
+theorem sum_smul_apply {ι : Type*} (s : Finset ι) (r : ι → 𝕜) (f : ι → Space D) (g : G) :
+    (∑ i ∈ s, r i • f i).1 g = ∑ i ∈ s, r i * (f i).1 g :=
+  sum_apply s _ g
+
 /-- The composition with a map `φ` of the group, on representative functions, when it sends the
 matrix entries to representative functions. -/
 def precomp (φ : G → G) (h : ∀ a b, (fun g ↦ D (φ g) a b) ∈ functions D)
