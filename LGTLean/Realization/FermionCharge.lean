@@ -23,6 +23,7 @@ Source: Zohar and Burrello, arXiv:1409.3085v2, lines 148–175 (`chargedef`).
 
 * `LGT.FermionFock.isGenerator_oneBody` — the charge in the sense of the Gauss law.
 * `LGT.FermionFock.oneBody_mul_oneBody_sub` — `[ψ†Xψ, ψ†Yψ] = ψ†[X, Y]ψ`.
+* `LGT.FermionFock.oneBody_one_mem_invariants` — the number of fermions is gauge invariant.
 * `LGT.FermionFock.isFlowGenerator_charge` — the charge generates the gauge transformations.
 -/
 
@@ -98,6 +99,44 @@ theorem commute_oneBody_parity (X : Matrix n n ℂ) : Commute (oneBody X) (parit
     Commute.smul_left ?_ _
   rw [Commute, SemiconjBy, mul_assoc, ← neg_eq_iff_eq_neg.2 (parity_anticomm_c b), mul_neg,
     ← mul_assoc, ← neg_mul, ← neg_eq_iff_eq_neg.2 (parity_anticomm_cdag a), neg_neg, mul_assoc]
+
+/-- **The colour charge transforms in the adjoint representation**:
+`Λ(M) (ψ†qψ) = (ψ†MqNψ) Λ(M)` for `N` the inverse of `M`. -/
+theorem secondQ_mul_oneBody {M N : Matrix n n ℂ} (h : N * M = 1) (q : Matrix n n ℂ) :
+    secondQ M * oneBody q = oneBody (M * q * N) * secondQ M := by
+  have h1 : ∀ a b, secondQ M * (cdag a * c b) =
+      (∑ i, ∑ j, (M i a * N b j) • (cdag i * c j)) * secondQ M := fun a b ↦ by
+    rw [← mul_assoc, secondQ_mul_cdag, mul_assoc, secondQ_mul_c h, ← mul_assoc]
+    simp only [Finset.sum_mul_sum, smul_mul_smul_comm]
+  have h2 : secondQ M * oneBody q =
+      (∑ a, ∑ b, q a b • ∑ i, ∑ j, (M i a * N b j) • (cdag i * c j)) * secondQ M := by
+    simp only [oneBody_apply, Finset.mul_sum, mul_smul_comm, h1]
+    simp only [Finset.sum_mul, smul_mul_assoc]
+  rw [h2]
+  congr 1
+  simp only [oneBody_apply, Matrix.mul_apply, Finset.sum_mul, Finset.sum_smul, Finset.smul_sum,
+    smul_smul]
+  calc _ = ∑ a, ∑ i, ∑ b, ∑ j, (q a b * (M i a * N b j)) • (cdag i * c j) :=
+        Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm
+    _ = ∑ i, ∑ a, ∑ j, ∑ b, (q a b * (M i a * N b j)) • (cdag i * c j) := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm
+    _ = ∑ i, ∑ j, ∑ b, ∑ a, (q a b * (M i a * N b j)) • (cdag i * c j) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
+    _ = _ := by
+        simp only [mul_left_comm (q _ _), mul_assoc]
+
+/-- The number of fermions `ψ†ψ = Σ_a ψ†_a ψ_a` is gauge invariant, so that the mass terms are
+elements of `LGT.Matter.invariants`. -/
+theorem oneBody_one_mem_invariants {G : Type*} [Group G] (D : G →* Matrix n n ℂ) :
+    oneBody (1 : Matrix n n ℂ) ∈ (matter D).invariants := by
+  refine (Matter.mem_invariants_iff _).2 fun g ↦ ?_
+  have h1 : D g⁻¹ * D g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
+  have h2 : D g * D g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
+  have h := secondQ_mul_oneBody h1 1
+  rwa [Matrix.mul_one, h2] at h
 
 /-- **The colour charge generates the gauge transformations of the fermions**: if
 `D(γ(t)) = exp(itT)`, then `d/dt Θ_{γ(t)} x = Θ_{γ(t)} (i ψ†Tψ x)` on the Fock space, that is
