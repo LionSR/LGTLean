@@ -87,11 +87,6 @@ theorem commute_mul_mul_of_anticomm {X Y u v : R} (hXY : Commute X Y) (hYu : Com
     _ = Y * (v * X) * u := by rw [hvX, hXY.eq]; noncomm_ring
     _ = Y * v * (X * u) := by noncomm_ring
 
-/-- `X u (X v) = u v` when `X` commutes with `u` and `X² = 1`. -/
-theorem mul_mul_mul_of_mul_self {X u v : R} (hX : X * X = 1) (hXu : Commute X u) :
-    X * u * (X * v) = u * v := by
-  rw [mul_assoc, ← mul_assoc u, ← hXu.eq, ← mul_assoc, ← mul_assoc, hX, one_mul]
-
 variable {ι κ : Type*}
 
 /-- **A family of local fermions**: operators `a_{x,m}`, `a†_{x,m}` of different sites `x`

@@ -296,6 +296,11 @@ theorem secondQ_apply (M : Matrix n n ℂ) (x : Fock n) :
     secondQ M x = ExteriorAlgebra.map (Matrix.toLin' M) x :=
   rfl
 
+/-- `Λ(M) |Ω⟩ = |Ω⟩`. -/
+@[simp]
+theorem secondQ_apply_one (M : Matrix n n ℂ) : secondQ M (1 : Fock n) = 1 := by
+  rw [secondQ_apply, map_one]
+
 theorem secondQ_mul (M N : Matrix n n ℂ) : secondQ (M * N) = secondQ M * secondQ N := by
   rw [secondQ, secondQ, secondQ, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
     ← ExteriorAlgebra.map_comp_map]

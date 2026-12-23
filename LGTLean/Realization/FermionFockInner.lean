@@ -281,11 +281,6 @@ theorem c_cdag_apply (a b : n) (y : Fock n) :
   rw [eq_sub_iff_add_eq, h]
   split_ifs <;> rfl
 
-/-- `Λ(M) |Ω⟩ = |Ω⟩`. -/
-@[simp]
-theorem secondQ_one_apply (M : Matrix n n ℂ) : secondQ M (1 : Fock n) = 1 := by
-  rw [secondQ_apply, map_one]
-
 /-- `Λ(M) c†_a y = Σ_b M_{ba} c†_b Λ(M) y`. -/
 theorem secondQ_cdag_apply (M : Matrix n n ℂ) (a : n) (y : Fock n) :
     secondQ M (cdag a y) = ∑ b, M b a • cdag b (secondQ M y) := by
@@ -304,9 +299,9 @@ theorem fockInner_secondQ_left (M : Matrix n n ℂ) (u v : Fock n) :
     fockInner n (secondQ M u) v = fockInner n u (secondQ Mᴴ v) := by
   induction u using cdag_induction generalizing v with
   | h1 =>
-    rw [secondQ_one_apply]
+    rw [secondQ_apply_one]
     induction v using cdag_induction with
-    | h1 => rw [secondQ_one_apply]
+    | h1 => rw [secondQ_apply_one]
     | hadd x y hx hy => simp only [map_add, hx, hy]
     | hsmul r x hx => simp only [map_smul, hx]
     | hcdag a x _ =>
@@ -337,7 +332,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
 theorem secondQ_diagonal_basis (d : n → ℂ) (t : Finset n) :
     secondQ (diagonal d) (basis n t) = (∏ a ∈ t, d a) • basis n t := by
   induction t using Finset.induction_on with
-  | empty => rw [basis_empty, secondQ_one_apply, Finset.prod_empty, one_smul]
+  | empty => rw [basis_empty, secondQ_apply_one, Finset.prod_empty, one_smul]
   | insert a t ha ih =>
     have h : basis n (insert a t) = insertSign a t • cdag a (basis n t) := by
       rw [cdag_basis_of_notMem ha, smul_smul, insertSign_mul_self ha, one_smul]

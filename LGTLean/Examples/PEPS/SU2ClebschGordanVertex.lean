@@ -433,7 +433,7 @@ end Vertex
 
 /-- The Clebsch–Gordan coefficients vanish above the sum of the two spins (the triangle rule),
 so the sum over `j₁ j₂` of arXiv:1511.08426, `CGtensor` (lines 325–331) is finite. -/
-theorem clebschGordan_eq_zero_of_lt {d₁ d₂ d : ℕ} (h : d₁ + d₂ < d) (i₁ i₂ i : ℕ) :
+theorem clebschGordan_eq_zero_of_add_lt {d₁ d₂ d : ℕ} (h : d₁ + d₂ < d) (i₁ i₂ i : ℕ) :
     clebschGordan d₁ d₂ d i₁ i₂ i = 0 := by
   refine clebschGordan_eq_zero_of_not_isTriad (fun ⟨k, hk⟩ ↦ ?_) i₁ i₂ i
   omega
@@ -481,14 +481,14 @@ theorem le_of_cgTerm_ne_zero_left (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) 
     J₁ ≤ s (η (o.inLeg v 0).val).1 + s (η (o.inLeg v 1).val).1 := by
   by_contra! hJ
   refine h ?_
-  simp [cgTerm, clebschGordan_eq_zero_of_lt hJ]
+  simp [cgTerm, clebschGordan_eq_zero_of_add_lt hJ]
 
 /-- **The triangle rule at the last coupling**: `j₂ ≤ j_r + j_u`. -/
 theorem le_of_cgTerm_ne_zero_right (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) :
     J₂ ≤ s (η (o.outLeg v 0).val).1 + s (η (o.outLeg v 1).val).1 := by
   by_contra! hJ
   refine h ?_
-  simp [cgTerm, clebschGordan_eq_zero_of_lt hJ]
+  simp [cgTerm, clebschGordan_eq_zero_of_add_lt hJ]
 
 /-- **The triangle rule at the coupling with the matter**: `j_p ≤ j₁ + j₂`. -/
 theorem le_of_cgTerm_ne_zero_matter (h : cgTerm o s sP α v η p J₁ J₂ ≠ 0) :
