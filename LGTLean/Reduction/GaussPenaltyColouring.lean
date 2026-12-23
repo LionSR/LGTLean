@@ -51,19 +51,6 @@ namespace LGT
 
 open ManyBody ManyBody.Potential PeriodicAverage
 
-/-- `2^{-n} ≤ 2 e^{-x}` for `n = ⌊x / ln 2⌋`. -/
-theorem half_pow_floor_le {x : ℝ} :
-    (1 / 2 : ℝ) ^ ⌊x / Real.log 2⌋₊ ≤ 2 * Real.exp (-x) := by
-  have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have h1 : x ≤ (⌊x / Real.log 2⌋₊ + 1) * Real.log 2 :=
-    (div_le_iff₀ h2).mp (Nat.lt_floor_add_one _).le
-  have h3 : (1 / 2 : ℝ) = Real.exp (-Real.log 2) := by
-    rw [Real.exp_neg, Real.exp_log two_pos, one_div]
-  have h4 : 2 * Real.exp (-x) = Real.exp (Real.log 2 + -x) := by
-    rw [Real.exp_add, Real.exp_log two_pos]
-  rw [h3, h4, ← Real.exp_natCast_mul, Real.exp_le_exp]
-  linarith
-
 namespace IsGaussFamily
 
 variable {V : Type*} {A : Type*} [CStarAlgebra A] [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}
@@ -109,7 +96,8 @@ theorem exists_linear_protection (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
     ((le_div_iff₀ h2).mp (Nat.floor_le (zero_le_one.trans h3))) (P := IsConnectedIn Γ) hT
     (fun _ _ h1 h2 h ↦ h1.union h2 h) (fun Z hZ hv hZR ↦ hsep Z v hZ hv hZR) t (R := R)
   refine h4.trans ?_
-  have h5 := half_pow_floor_le (x := κ' * (R + 1))
+  have h5 := LocalSplitting.half_pow_floor_le (κ' * (R + 1) / Real.log 2)
+  rw [mul_div_cancel₀ _ (Real.log_pos one_lt_two).ne'] at h5
   have h6 : 5 * |t| * (1 / 2) ^ ⌊κ' * (R + 1) / Real.log 2⌋₊ * J ≤
       10 * |t| * J * Real.exp (-(κ' * (R + 1))) := by
     have h7 := mul_le_mul_of_nonneg_left h5 (by positivity : 0 ≤ 5 * |t| * J)
