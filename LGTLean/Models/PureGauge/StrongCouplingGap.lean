@@ -465,19 +465,6 @@ section Torus
 
 variable {L : ℕ} [NeZero L] {D : G →* Matrix n n ℂ} {c : G → ℂ} {γ : ℝ}
 
-omit [Fintype G] in
-/-- Every link of the torus lies on at most two plaquettes. -/
-theorem _root_.LGT.card_filter_mem_links_squarePlaquette_le (e : (ZMod L × ZMod L) × Bool) :
-    #{v : ZMod L × ZMod L | e ∈ (squarePlaquette v).links} ≤ 2 := by
-  obtain ⟨⟨x, y⟩, b⟩ := e
-  refine (card_le_card (t := {(x, y), if b then (x - 1, y) else (x, y - 1)})
-    fun v hv ↦ ?_).trans card_le_two
-  have h := (mem_filter.mp hv).2
-  simp only [squarePlaquette, Lattice.Path.links, mem_insert, Prod.mk.injEq] at h
-  obtain ⟨v₁, v₂⟩ := v
-  cases b <;> simp_all [eq_sub_iff_add_eq]
-  all_goals tauto
-
 /-- **The gap on the torus at strong coupling, for every finite gauge group and uniformly in the
 size.** For `L ≥ 4` and `2 (γ + 8 C) |β| d³ ≤ γ²`, with `C = Σ_{h ≠ 1} |c(h)|` and `d` the dimension
 of the unitary representation `D`, the Hamiltonian `Σ_e T_e - β Σ_p (W_p + W_p†)` on the `L × L`

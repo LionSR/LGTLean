@@ -29,6 +29,7 @@ links is not spelled out there.
 ## Main results
 
 * `LGT.card_links_squarePlaquette` — the four links of a plaquette are distinct for `L ≥ 2`.
+* `LGT.card_filter_mem_links_squarePlaquette_le` — every link lies on at most two plaquettes.
 * `LGT.four_le_card_of_isBridgeless` — a nonempty bridgeless set of links of the torus has at
   least four links for `L ≥ 4`.
 * `LGT.four_le_sum_sq_of_isDivergenceFree` — a nonzero divergence-free integer flux on the torus
@@ -50,6 +51,18 @@ theorem card_links_squarePlaquette (hL : 2 ≤ L) (v : ZMod L × ZMod L) :
 
 theorem length_squarePlaquette (v : ZMod L × ZMod L) : (squarePlaquette v).length = 4 :=
   rfl
+
+/-- Every link of the torus lies on at most two plaquettes. -/
+theorem card_filter_mem_links_squarePlaquette_le [NeZero L] (e : (ZMod L × ZMod L) × Bool) :
+    #{v : ZMod L × ZMod L | e ∈ (squarePlaquette v).links} ≤ 2 := by
+  obtain ⟨⟨x, y⟩, b⟩ := e
+  refine (card_le_card (t := {(x, y), if b then (x - 1, y) else (x, y - 1)})
+    fun v hv ↦ ?_).trans card_le_two
+  have h := (mem_filter.mp hv).2
+  simp only [squarePlaquette, Lattice.Path.links, mem_insert, Prod.mk.injEq] at h
+  obtain ⟨v₁, v₂⟩ := v
+  cases b <;> simp_all [eq_sub_iff_add_eq]
+  all_goals tauto
 
 variable {c : (ZMod L × ZMod L) × Bool → Prop}
 
