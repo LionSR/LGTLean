@@ -57,15 +57,16 @@ theorem _root_.LGT.diagEnd_sum [CommSemiring 𝕜] {ι : Type*} (J : Finset ι) 
 
 /-! ### Operators of the matter that move charge -/
 
-/-- The operator `T` of the matter changes the charges of the sites by `δ`: its matrix element
-between two configurations vanishes unless their charges differ by `δ`. -/
-def Transports (Q : S → Fin (L + 1) → ℤ) (δ : Fin (L + 1) → ℤ) (T : Module.End 𝕜 (S →₀ 𝕜)) :
+/-- The operator `T` changes the charge `Q` of the basis states by `δ`: its matrix element between
+two basis states vanishes unless their charges differ by `δ`. The charge may be an integer, as for
+one site, or the integers of all sites. -/
+def Transports {A : Type*} [AddCommGroup A] (Q : S → A) (δ : A) (T : Module.End 𝕜 (S →₀ 𝕜)) :
     Prop :=
   ∀ s s', T (Finsupp.single s 1) s' ≠ 0 → Q s' = Q s + δ
 
 namespace Transports
 
-variable {Q : S → Fin (L + 1) → ℤ} {δ δ' : Fin (L + 1) → ℤ} {T T' : Module.End 𝕜 (S →₀ 𝕜)}
+variable {A : Type*} [AddCommGroup A] {Q : S → A} {δ δ' : A} {T T' : Module.End 𝕜 (S →₀ 𝕜)}
 
 theorem mul (hT : Transports Q δ T) (hT' : Transports Q δ' T') :
     Transports Q (δ + δ') (T * T') := by
@@ -95,6 +96,13 @@ theorem one : Transports Q 0 (1 : Module.End 𝕜 (S →₀ 𝕜)) := by
   classical
   intro s s' h
   rw [Module.End.one_apply, Finsupp.single_apply] at h
+  rw [add_zero, (ite_ne_right_iff.mp h).1]
+
+/-- A diagonal operator preserves every charge. -/
+theorem diagEnd (g : S → 𝕜) : Transports Q 0 (LGT.diagEnd g) := by
+  classical
+  intro s s' h
+  rw [diagEnd_single, Finsupp.single_apply] at h
   rw [add_zero, (ite_ne_right_iff.mp h).1]
 
 /-- A product of commuting neutral operators is neutral. -/

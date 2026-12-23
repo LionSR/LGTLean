@@ -61,24 +61,13 @@ section Charge
 
 variable {Y : Type*} {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n 𝕜}
 
-/-- The operator `K` of a site changes the charge `q` by `d`. -/
-def Shifts (q : Y → ℤ) (d : ℤ) (K : Module.End 𝕜 (Y →₀ 𝕜)) : Prop :=
-  ∀ x x', K (Finsupp.single x 1) x' ≠ 0 → q x' = q x + d
-
 /-- **`q` is the charge of the site**: the creation operators raise it by one, the annihilation
 operators lower it by one, and the string element `τ` preserves it. -/
 structure IsCharge (m : Matter D (Module.End 𝕜 (Y →₀ 𝕜))) (τ : Module.End 𝕜 (Y →₀ 𝕜))
     (q : Y → ℤ) : Prop where
-  ψdag : ∀ a, Shifts q 1 (m.ψdag a)
-  ψ : ∀ a, Shifts q (-1) (m.ψ a)
-  string : Shifts q 0 τ
-
-/-- A diagonal operator preserves every charge. -/
-theorem shifts_diagEnd (q : Y → ℤ) (g : Y → 𝕜) : Shifts q 0 (diagEnd g) := by
-  classical
-  intro x x' h
-  rw [diagEnd_single, Finsupp.single_apply] at h
-  rw [add_zero, (ite_ne_right_iff.mp h).1]
+  ψdag : ∀ a, Transports q 1 (m.ψdag a)
+  ψ : ∀ a, Transports q (-1) (m.ψ a)
+  string : Transports q 0 τ
 
 variable {L : ℕ} {X : Fin (L + 1) → Type*} (q : ∀ v, X v → ℤ)
 
@@ -89,7 +78,7 @@ def siteCharge (s : ∀ v, X v) (v : Fin (L + 1)) : ℤ :=
 variable {q}
 
 theorem transports_siteOp {v : Fin (L + 1)} {d : ℤ} {K : Module.End 𝕜 (X v →₀ 𝕜)}
-    (hK : Shifts (q v) d K) : Transports (siteCharge q) (Pi.single v d) (siteOp v K) := by
+    (hK : Transports (q v) d K) : Transports (siteCharge q) (Pi.single v d) (siteOp v K) := by
   classical
   intro s s' h
   rw [siteOp_single] at h
@@ -104,7 +93,7 @@ theorem transports_siteOp {v : Fin (L + 1)} {d : ℤ} {K : Module.End 𝕜 (X v 
   · rw [Function.update_of_ne hw, Pi.single_eq_of_ne hw, add_zero]
 
 theorem transports_siteOp_of_neutral {v : Fin (L + 1)} {K : Module.End 𝕜 (X v →₀ 𝕜)}
-    (hK : Shifts (q v) 0 K) : Transports (siteCharge q) 0 (siteOp v K) := by
+    (hK : Transports (q v) 0 K) : Transports (siteCharge q) 0 (siteOp v K) := by
   have h := transports_siteOp hK
   rwa [Pi.single_zero] at h
 
@@ -235,7 +224,7 @@ Hamiltonian of the gauge theory maps the states with the fluxes determined by th
 one another and acts on them as the effective Hamiltonian of the matter alone: `H ∘ W = W ∘ H_eff`.
 Source: arXiv:1611.00705, from `hamiltonian` to `spin_hamiltonian_raw`. -/
 theorem speciesHamiltonian_comp_speciesEmbed (hq : ∀ v, IsCharge (site v) (τ v) (q v))
-    (f : Fin L → Λ → 𝕜) {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Shifts (q v) 0 (M v))
+    (f : Fin L → Λ → 𝕜) {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Transports (q v) 0 (M v))
     (t t' : Fin L → Matrix n n 𝕜) :
     speciesHamiltonian χ u hc site τ f M t t' ∘ₗ speciesEmbed u q =
       speciesEmbed u q ∘ₗ speciesEffectiveHamiltonian u site τ q f M t t' := by
@@ -289,7 +278,7 @@ theorem speciesHamiltonian_comp_speciesEmbed (hq : ∀ v, IsCharge (site v) (τ 
 /-- Every eigenvalue of the effective Hamiltonian is an eigenvalue of the gauge theory. -/
 theorem hasEigenvalue_speciesHamiltonian_of_effective
     (hq : ∀ v, IsCharge (site v) (τ v) (q v)) (f : Fin L → Λ → 𝕜)
-    {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Shifts (q v) 0 (M v))
+    {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Transports (q v) 0 (M v))
     (t t' : Fin L → Matrix n n 𝕜) {μ : 𝕜}
     (hμ : Module.End.HasEigenvalue (speciesEffectiveHamiltonian u site τ q f M t t') μ) :
     Module.End.HasEigenvalue (speciesHamiltonian χ u hc site τ f M t t') μ :=
@@ -352,9 +341,9 @@ matrices and `T_v`, which acts on the multiplets by `Y` and preserves the charge
 gauge theory, because `W` is injective and intertwines both operators. -/
 theorem commute_globalGenerator_speciesEffectiveHamiltonian
     (hq : ∀ v, IsCharge (site v) (τ v) (q v)) (f : Fin L → Λ → 𝕜)
-    {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Shifts (q v) 0 (M v))
+    {M : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)} (hM : ∀ v, Transports (q v) 0 (M v))
     {t t' : Fin L → Matrix n n 𝕜} {Y : Matrix n n 𝕜} {T : ∀ v, Module.End 𝕜 (X v →₀ 𝕜)}
-    (hT : ∀ v, (site v).IsGenerator Y (T v)) (hTq : ∀ v, Shifts (q v) 0 (T v))
+    (hT : ∀ v, (site v).IsGenerator Y (T v)) (hTq : ∀ v, Transports (q v) 0 (T v))
     (hTτ : ∀ v, Commute (T v) (τ v)) (hTM : ∀ v, Commute (T v) (M v))
     (ht : ∀ e, Commute Y (t e)) (ht' : ∀ e, Commute Y (t' e))
     (χ : Multiplicative Λ →* G →* 𝕜ˣ) (hc : χ (Multiplicative.ofAdd u) = c) :
