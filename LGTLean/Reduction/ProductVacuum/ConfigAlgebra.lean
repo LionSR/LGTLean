@@ -13,8 +13,8 @@ A system of finitely many sites has at every site `e` a finite basis `X e` with 
 `o e`, the vacuum of the site. The *excited* sites of a configuration `x` are those with
 `x e ≠ o e`. The creation operator of `x` places the excitations of `x` on a configuration that
 is in the vacuum at these sites, `|y⟩ ↦ |x ∪ y⟩`, and annihilates the others. Creation operators
-commute, they have norm at most one on `ℓ¹`, and the creation operator of `x` applied to the
-vacuum `|o⟩` is `|x⟩`. So the functions on configurations form a commutative algebra, the operator
+commute, and the creation operator of `x` applied to the vacuum `|o⟩` is `|x⟩`. So the functions on
+configurations form a commutative algebra, the operator
 `creation o T = Σ_x T(x) a†_x` being multiplication by `T`.
 
 An operator supported on a set of sites commutes with the creation operators of the
@@ -96,11 +96,6 @@ theorem create_ket (x y : Config X) :
 theorem create_vacuum (x : Config X) : create o x (ket o) = ket x := by
   rw [create_ket, ite_eq_left fun _ ↦ Or.inr rfl, join_vacuum]
 
-theorem norm_create_le (x : Config X) : ‖create o x‖ ≤ 1 :=
-  norm_le_of_ket zero_le_one fun y ↦ by
-    rw [create_ket]
-    split_ifs <;> simp [norm_ket]
-
 /-- Creation operators commute. -/
 theorem commute_create (x y : Config X) : Commute (create o x) (create o y) := by
   refine ext_ket fun z ↦ ?_
@@ -146,11 +141,6 @@ theorem creation_vacuum_apply (T : Config X → ℂ) (x : Config X) :
 theorem creation_add (S T : Config X → ℂ) :
     creation o (S + T) = creation o S + creation o T := by
   simp [creation, add_smul, Finset.sum_add_distrib]
-
-theorem norm_creation_le (T : Config X → ℂ) : ‖creation o T‖ ≤ ∑ x, ‖T x‖ :=
-  norm_sum_le_of_le _ fun x _ ↦ by
-    rw [norm_smul]
-    exact mul_le_of_le_one_right (norm_nonneg _) (norm_create_le o x)
 
 theorem continuous_creation : Continuous (creation o) := by
   unfold creation

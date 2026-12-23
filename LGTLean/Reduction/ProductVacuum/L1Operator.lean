@@ -12,10 +12,9 @@ import Mathlib.LinearAlgebra.Matrix.Diagonal
 # Operators on a finite basis in the `ℓ¹` norm
 
 Functions on a finite set `Ω` with the norm `‖f‖ = Σ_x |f x|`, and the operators on them. An
-operator is determined by the images of the basis functions `|x⟩`, and its norm is the largest
-norm of these images: for a matrix, the largest column sum. Eigenvalues do not depend on the
-norm, and this one makes the norm of an operator that permutes basis states equal to one whatever
-the number of states.
+operator is determined by the images of the basis functions `|x⟩`. The norm only provides the
+topology of a finite-dimensional space, in which the exponential of an operator is defined; the
+estimates are made in the block norms of `LGTLean/Reduction/ProductVacuum/BlockNorm.lean`.
 
 The file also has the two estimates `‖e^a‖ ≤ e^{‖a‖}` and `‖e^a - 1‖ ≤ ‖a‖ e^{‖a‖}` in a Banach
 algebra, and the resulting bound for the difference of two conjugations.
@@ -31,7 +30,6 @@ perturbation of product vacua (`LGTLean/Reduction/ProductVacuum/Gap.lean`).
 
 ## Main results
 
-* `LGT.ProductVacuum.norm_le_of_ket` — the norm is bounded by the norms of the columns.
 * `LGT.ProductVacuum.conjExp_of_mul_eq` — `e^{-a} D e^a = D + [D, a]` when `[D, a]` commutes
   with `a`.
 * `LGT.ProductVacuum.norm_conj_exp_sub_le` — `e^{-(a+b)} V e^{a+b}` and `e^{-b} V e^{b}` differ
@@ -234,10 +232,6 @@ omit [DecidableEq Ω] in
 instance : CompleteSpace (L1 Ω →L[ℂ] L1 Ω) :=
   ContinuousLinearMap.instCompleteSpace
 
-omit [DecidableEq Ω] in
-theorem norm_one_le : ‖(1 : L1 Ω →L[ℂ] L1 Ω)‖ ≤ 1 :=
-  ContinuousLinearMap.norm_id_le
-
 /-- The basis function `|x⟩`. -/
 def ket (x : Ω) : L1 Ω :=
   PiLp.single 1 x 1
@@ -245,13 +239,6 @@ def ket (x : Ω) : L1 Ω :=
 omit [Fintype Ω] in
 theorem ket_apply (x y : Ω) : ket x y = if y = x then 1 else 0 :=
   PiLp.single_apply 1 ℂ x 1 y
-
-theorem norm_ket (x : Ω) : ‖ket x‖ = 1 := by
-  simp [PiLp.norm_eq_of_L1, ket_apply, apply_ite]
-
-omit [Fintype Ω] in
-theorem ket_ne_zero (x : Ω) : ket x ≠ 0 := fun h ↦ by
-  simpa [ket_apply] using congrArg (fun f : L1 Ω ↦ f x) h
 
 /-- The operator sending `|x⟩` to `c x`. -/
 def ofColumns (c : Ω → L1 Ω) : L1 Ω →L[ℂ] L1 Ω :=
@@ -281,19 +268,6 @@ theorem ext_ket [Finite Ω] {A B : L1 Ω →L[ℂ] L1 Ω} (h : ∀ x, A (ket x) 
   ext1 f
   rw [apply_eq_sum, apply_eq_sum B]
   exact Finset.sum_congr rfl fun x _ ↦ by rw [h]
-
-/-- **The norm of an operator is bounded by the norms of its columns.** -/
-theorem norm_le_of_ket {A : L1 Ω →L[ℂ] L1 Ω} {C : ℝ} (hC : 0 ≤ C) (h : ∀ x, ‖A (ket x)‖ ≤ C) :
-    ‖A‖ ≤ C := by
-  refine A.opNorm_le_bound hC fun f ↦ ?_
-  rw [apply_eq_sum, PiLp.norm_eq_of_L1 f, Finset.mul_sum]
-  refine norm_sum_le_of_le _ fun x _ ↦ ?_
-  rw [norm_smul, mul_comm C]
-  gcongr
-  exact h x
-
-theorem norm_apply_ket_le (A : L1 Ω →L[ℂ] L1 Ω) (x : Ω) : ‖A (ket x)‖ ≤ ‖A‖ := by
-  simpa [norm_ket] using A.le_opNorm (ket x)
 
 /-- The operator of multiplication by a function. -/
 def diag (w : Ω → ℂ) : L1 Ω →L[ℂ] L1 Ω :=
@@ -338,13 +312,6 @@ theorem ofMatrix_diagonal (w : Ω → ℂ) : ofMatrix (Matrix.diagonal w) = diag
     by_cases h : x = y
     · simp [h, ket_apply]
     · simp [h, ket_apply]
-
-omit [DecidableEq Ω] in
-/-- The norm of the operator of a matrix is at most its largest column sum. -/
-theorem norm_ofMatrix_le {A : Matrix Ω Ω ℂ} {C : ℝ} (hC : 0 ≤ C) (h : ∀ y, ∑ x, ‖A x y‖ ≤ C) :
-    ‖ofMatrix A‖ ≤ C := by
-  classical
-  exact norm_le_of_ket hC fun y ↦ by simpa [PiLp.norm_eq_of_L1] using h y
 
 end ProductVacuum
 

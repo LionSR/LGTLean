@@ -10,7 +10,7 @@ import QICLean.Algebra.Kronecker.PiKronecker
 # Symmetries of a weakly perturbed product vacuum
 
 Let `H = Σ_e ε_e + Σ_p V_p` be a weak perturbation of a product vacuum
-(`LGT.ProductVacuum.IsWeakPerturbation`), and let `S = e^T` be the operator that dresses its vacuum,
+(`LGT.ProductVacuum.IsWeakPerturbationIn`), and let `S = e^T` be the operator that dresses its vacuum,
 `S |o⟩ = ψ`. Let `W = ⊗_e w_e` be a product matrix that fixes the vacuum state of every site and
 maps the excited states of a site to excited states. Then `W` is an endomorphism of the algebra of
 excitations, `W a†(T) = a†(W T) W`, so if `W` commutes with `H` the cluster equation can be solved
@@ -38,7 +38,7 @@ This file mentions no gauge theory; it belongs in QICLean. The method is that of
 
 * `LGT.ProductVacuum.ofMatrix_piKronecker_mul_creation` — product matrices are endomorphisms of
   the algebra of excitations.
-* `LGT.ProductVacuum.IsWeakPerturbation.exists_isSymmetricDressing` — a weak perturbation of a
+* `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isSymmetricDressing` — a weak perturbation of a
   product vacuum has a dressing that commutes with its product symmetries.
 -/
 

@@ -10,10 +10,13 @@ import QICLean.ManyBody.Hamiltonian.GroundSpace
 # The gap of a weakly perturbed product vacuum
 
 Let `H = Σ_e ε_e + Σ_p V_p` be a weak perturbation of a product vacuum
-(`LGT.ProductVacuum.IsWeakPerturbation`): one-site energies vanishing on the vacuum state of the
+(`LGT.ProductVacuum.IsWeakPerturbationIn`): one-site energies vanishing on the vacuum state of the
 site and at least `Δ` elsewhere, terms supported on at most `k` sites, at most `d` of them at
-any site, with column sums at most `v`, and `2 e v d (k + 1) ≤ Δ`. Put `η = 2 e v d`, so that
-`η ≤ Δ / (k + 1)`. Then
+any site, of norm at most `v`, and `2 e v d (k + 1) ≤ Δ`. The norm is a block norm
+`Σ_I ‖P_I f‖_p`, `P_I f` the part of `f` with excited set `I`: for `p = 1` the bound `v` follows
+from column sums at most `v` (`LGT.ProductVacuum.IsWeakPerturbation`), for `p = 2` from operator
+norms at most `2^{-k/2} v` (`LGTLean/Reduction/ProductVacuum/OperatorNorm.lean`). Put
+`η = 2 e v d`, so that `η ≤ Δ / (k + 1)`. Then
 
 * `H` has an eigenvector `ψ` whose component on the vacuum is one, and its eigenvalue `E₀` is
   geometrically simple;
@@ -27,13 +30,13 @@ number of terms. No Hermiticity is assumed; for a Hermitian `H` the number `E₀
 state energy and `H` is gapped with a unique ground state.
 
 *Proof.* Let `T` be the solution of the cluster equation, `ψ = e^T |o⟩` and `K = e^{-T} H e^T`, so
-that `K |o⟩ = E₀ |o⟩`. For the creation operator `a†_x` of a configuration `x`,
-`K |x⟩ = a†_x K |o⟩ + [K, a†_x] |o⟩ = (E₀ + ε(x)) |x⟩ + Σ_p [e^{-T} V_p e^T, a†_x] |o⟩`, and the
-commutators vanish for the terms that act on no excited site of `x`; there are at most
-`d |supp x|` others, each contributing at most `2 e v`. So `K` differs from the diagonal operator
-`E₀ + ε` by at most `η |supp x|` on `|x⟩`, in the `ℓ¹` norm, while `ε(x) ≥ Δ |supp x|`; an
-eigenvector of `K` with eigenvalue `λ`, `Re λ < Re E₀ + (Δ - η) n`, whose configurations have at
-least `n` excited sites has no component outside the vacuum.
+that `K |o⟩ = E₀ |o⟩`. For the creation operator `a†(f)` of a function `f`,
+`K f = a†(f) K |o⟩ + [K, a†(f)] |o⟩ = (E₀ + ε) f + Σ_p [e^{-T} V_p e^T, a†(f)] |o⟩`, and in the
+commutator with the term `p` only the part of `f` that is excited on the support of `V_p`
+contributes, at most `2 e v` times its norm. A configuration `x` is excited on at most `d |supp x|`
+supports, so `K` differs from the diagonal operator `E₀ + ε` by at most `η |supp x|`, while
+`ε(x) ≥ Δ |supp x|`; an eigenvector of `K` with eigenvalue `λ`, `Re λ < Re E₀ + (Δ - η) n`, whose
+configurations have at least `n` excited sites has no component outside the vacuum.
 
 The method is that of the theory of weak perturbations of product ground states, D. Yarotsky,
 arXiv:math-ph/0412040 and J. Stat. Phys. 118 (2005) 119; the argument here is a variant for a
@@ -48,8 +51,9 @@ it belongs in QICLean.
 
 ## Main results
 
-* `LGT.ProductVacuum.IsWeakPerturbation.exists_isDressedVacuum` — a weak perturbation of a
-  product vacuum has a dressed vacuum with gap `Δ - 2 e v d`.
+* `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isDressedVacuum` — a weak perturbation of a
+  product vacuum has a dressed vacuum with gap `Δ - 2 e v d`;
+  `LGT.ProductVacuum.IsWeakPerturbation.exists_isDressedVacuum` is the case of column sums.
 * `LGT.ProductVacuum.IsDressedVacuum.unique` — the dressed vacuum is unique.
 * `LGT.ProductVacuum.IsDressedVacuum.isGapped` — for a Hermitian matrix, the ground state is
   unique and the Hamiltonian is gapped.
