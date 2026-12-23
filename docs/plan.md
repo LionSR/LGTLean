@@ -975,6 +975,21 @@ Stage 9:
   `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`): the meeting bonds of different
   classes are counted as pairs, at most `#E (q - 1)` for classes of any sizes and order, each
   carrying at most three triples for `q ≤ 2` (`Reduction/Digital/TrotterBoundaryPairs.lean`)
+- [x] the digital algorithm of 1804.02082 in three dimensions, stated for every `d` (lines
+  236–437, 501–525): on the periodic lattice `(ℤ_L)^d`, `L` even, with one control in every even
+  cube, moved by one site for the odd cubes, the plaquettes of one plane and one parity use
+  pairwise disjoint links (`Gauge/Lattices/HypercubicCubes.lean`); the circuit of each of the
+  parts of `HamTrot` acts on `|ψ⟩ ⊗ |e, …, e⟩` as the evolution of that part, for any matrix gauge
+  system with links in the group element basis (`LGT.Digital.cubeCircuit_mul_attachKet`,
+  `Reduction/Digital/HypercubicStep.lean`), also when all interactions pass through the controls
+  (`LGT.Digital.controlledGaugeMatterStep_mul_attachKet`, `ControlledGaugeMatter.lean`)
+- [x] the same for staggered fermions with a character of a finite group, with no further
+  hypothesis (`Models/FiniteGroupFermion/DigitalHypercubic.lean`): the time step `sequence`
+  (`sequence_mul_attachKet`; `sequence_three_mul_attachKet` with the six gauge–matter factors of
+  `d = 3`), its gauge invariance, and the closed bounds `firstordertrott` and `secondordertrott`
+  for `N` digital steps (`norm_sequence_pow_mul_attachKet_sub_le`,
+  `norm_trott_pow_mul_attachKet_sub_le`, `norm_symmetricTrott_pow_mul_attachKet_sub_le`); the
+  first-order bound holds for every order of the parts (`Reduction/Digital/TrotterAnyOrder.lean`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 

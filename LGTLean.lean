@@ -79,6 +79,7 @@ import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeSum
+import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
@@ -111,6 +112,7 @@ import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
+import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
@@ -242,16 +244,19 @@ import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.Digital.ControlledGaugeMatter
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
 import LGTLean.Reduction.Digital.Hermitian
+import LGTLean.Reduction.Digital.HypercubicStep
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.Trotter
+import LGTLean.Reduction.Digital.TrotterAnyOrder
 import LGTLean.Reduction.Digital.TrotterBoundary
 import LGTLean.Reduction.Digital.TrotterBoundaryPairs
 import LGTLean.Reduction.Digital.TrotterCubic
