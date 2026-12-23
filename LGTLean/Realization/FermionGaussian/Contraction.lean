@@ -38,7 +38,7 @@ combination with coefficients `p` annihilates `⟨ω|Ψ⟩`. These two condition
 `Γ_out = M_A + M_B (M_D - Γ_in)⁻¹ M_Bᵀ`. With the covariance matrices defined as in the source, for
 the partial trace of `ρ_B ρ_A`, the sign of `Γ_in` is `+`, in agreement with the overlap formula
 `overlap` of the same source, because `1 - Γ_in M_D = -Γ_in (M_D + Γ_in)`. The printed formula is
-that of the covariance matrix `-Γ_in`. See `docs/paper-gaps/zc18_gaussian_map_sign.tex`.
+that of the covariance matrix `-Γ_in`. See `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 
 Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 435–522.
 
