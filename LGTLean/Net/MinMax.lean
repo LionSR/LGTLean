@@ -139,6 +139,40 @@ theorem exists_lt_finrank (hk : k < Module.finrank ℂ F) :
     ∃ W : Submodule ℂ F, k < Module.finrank ℂ W :=
   ⟨⊤, by rwa [finrank_top]⟩
 
+/-- The trial subspaces of a subspace are trial subspaces. -/
+theorem exists_lt_finrank_of_submodule {K : Submodule ℂ F}
+    (hk : ∃ W : Submodule ℂ K, k < Module.finrank ℂ W) :
+    ∃ W : Submodule ℂ F, k < Module.finrank ℂ W := by
+  obtain ⟨W, hW⟩ := hk
+  exact ⟨W.map K.subtype, lt_finrank_map hW K.subtype fun x _ h ↦ Subtype.ext h⟩
+
+/-- **A form bounded by `c` on `K`** has its levels below the dimension of `K` at most `c`. -/
+theorem level_le_of_forall_mem {K : Submodule ℂ F} (hb : ∀ x, b * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, T x⟫_ℂ)
+    (hk : ∃ W : Submodule ℂ K, k < Module.finrank ℂ W)
+    (h : ∀ x ∈ K, RCLike.re ⟪x, T x⟫_ℂ ≤ c * ‖x‖ ^ 2) : level T k ≤ c := by
+  obtain ⟨W, hW⟩ := hk
+  refine level_le hb (lt_finrank_map hW K.subtype fun x _ h ↦ Subtype.ext h) ?_
+  rintro _ ⟨x, -, rfl⟩
+  exact h x x.property
+
+/-- **A form at least `c` on `Kᗮ`** has its levels from the dimension of `K` on at least `c`: a
+subspace of dimension greater than that of `K` contains a nonzero vector of `Kᗮ`. -/
+theorem le_level_of_finrank_le {K : Submodule ℂ F} [FiniteDimensional ℂ K]
+    (hK : Module.finrank ℂ K ≤ k) (hk : ∃ W : Submodule ℂ F, k < Module.finrank ℂ W)
+    (h : ∀ x ∈ Kᗮ, c * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, T x⟫_ℂ) : c ≤ level T k := by
+  refine le_level hk fun W hW ↦ ?_
+  have : FiniteDimensional ℂ W := Module.finite_of_finrank_pos (Nat.zero_lt_of_lt hW)
+  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (LinearMap.ker_ne_bot_of_finrank_lt
+      (f := (K.orthogonalProjectionOnto : F →ₗ[ℂ] K) ∘ₗ W.subtype) (hK.trans_lt hW))
+  exact ⟨x, x.property, fun h0 ↦ hx0 (Subtype.ext h0),
+    h x (K.starProjection_apply_eq_zero_iff.mp (congrArg Subtype.val hx))⟩
+
+/-- **From bounds at every `c` above a level to a bound at the level.** -/
+theorem le_of_eventually_nhdsGT {f : ℝ → ℝ} (hf : Continuous f) {a l : ℝ}
+    (h : ∀ᶠ c in nhdsWithin a (Set.Ioi a), l ≤ f c) : l ≤ f a :=
+  ge_of_tendsto ((hf.tendsto a).mono_left nhdsWithin_le_nhds) h
+
 end Level
 
 section FiniteDimensional
@@ -225,6 +259,14 @@ theorem level_eq_eigenvalues (hT : T.IsSymmetric) (hn : Module.finrank ℂ F = n
       omega
     obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot fun h ↦ hnd (disjoint_iff.mpr h)
     exact ⟨x, hx.2, hx0, le_re_inner_apply_of_mem_span_Iic hT hn i hx.1⟩
+
+/-- The eigenvalues as levels, with the positions counted from the bottom of a space of dimension
+`m`: the `(n - m + j)`-th eigenvalue is the `(m - 1 - j)`-th level. -/
+theorem eigenvalues_eq_level (hT : T.IsSymmetric) (hn : Module.finrank ℂ F = n) {m : ℕ}
+    (hmn : m ≤ n) {i : Fin n} {j : Fin m} (hij : (i : ℕ) = n - m + j) :
+    hT.eigenvalues hn i = level T (m - 1 - j) := by
+  have := j.isLt
+  rw [← level_eq_eigenvalues hT hn i, show n - 1 - (i : ℕ) = m - 1 - j by omega]
 
 /-- Every level below the dimension is an eigenvalue. -/
 theorem hasEigenvalue_level (hT : T.IsSymmetric) {k : ℕ} (hk : k < Module.finrank ℂ F) :

@@ -58,6 +58,12 @@ theorem mul_norm_le_norm_apply {H₀ : E →ₗ[ℂ] E} {Δ : ℝ}
       _ ≤ RCLike.re ⟪x, H₀ x⟫_ℂ := hgap x hx
       _ ≤ ‖x‖ * ‖H₀ x‖ := (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
 
+/-- Pythagoras' theorem for `K` and `Kᗮ`. -/
+theorem norm_add_sq_of_mem_orthogonal {φ θ : E} (hφ : φ ∈ K) (hθ : θ ∈ Kᗮ) :
+    ‖φ + θ‖ ^ 2 = ‖φ‖ ^ 2 + ‖θ‖ ^ 2 := by
+  rw [norm_add_sq (𝕜 := ℂ), Submodule.inner_right_of_mem_orthogonal hφ hθ, map_zero, mul_zero,
+    add_zero]
+
 /-- **The square completed**: if `S ≥ g > 0` on `Kᗮ` and the component of `S x` in `Kᗮ` has norm
 at most `ρ`, then adding a vector of `Kᗮ` to `x` lowers the quadratic form of `S` by at most
 `ρ² / g`. -/
