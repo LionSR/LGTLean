@@ -16,7 +16,8 @@ is the truncated raising operator, `|l⟩ ↦ |l + u⟩` when `l, l + u ∈ K` a
 contains every flux that the Gauss law produces, the elimination of the gauge field gives the
 same effective Hamiltonian of the matter as for the untruncated links: `H_K ∘ W = W ∘ H_eff`.
 For integer flux every Gauss-law flux is bounded by `fluxBound` (`LGT.Schwinger.abs_flux_le`), so
-the cutoff `|l| ≤ fluxBound` suffices.
+the cutoff `|l| ≤ fluxBound` suffices. Without the Gauss law, the error of the truncated evolution
+is bounded in `LGTLean.Models.Schwinger.FluxCutoff`.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, lines 569–573 (the truncated link); Banerjee,
 Cirac et al., arXiv:1305.3765v2, `eq:H` (the effective Hamiltonian).
