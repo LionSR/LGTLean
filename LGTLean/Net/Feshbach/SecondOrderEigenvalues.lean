@@ -37,6 +37,18 @@ open Module.End
 
 open scoped InnerProductSpace
 
+/-- There are `m` indices `i ≥ n - m` among `n`. -/
+theorem card_filter_sub_le {m n : ℕ} (hmn : m ≤ n) :
+    (Finset.univ.filter fun i : Fin n ↦ n - m ≤ (i : ℕ)).card = m := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm0
+  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _
+    omega
+  · rw [show (Finset.univ.filter fun i : Fin n ↦ n - m ≤ (i : ℕ)) =
+      Finset.Ici ⟨n - m, by omega⟩ from by ext i; simp [Fin.le_def], Fin.card_Ici]
+    simp only
+    omega
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {K : Submodule ℂ E}
 
 section EigenvectorBound
@@ -162,15 +174,7 @@ theorem card_two_mul_abs_eigenvalues_le (hn : Module.finrank ℂ E = n) :
       Module.finrank ℂ K := by
   have hmn : Module.finrank ℂ K ≤ n := hn ▸ K.finrank_le
   simp only [two_mul_abs_eigenvalues_le_iff hH₀ hK hΔ hgap hV hv hv4 hR hn rfl]
-  generalize Module.finrank ℂ K = m at hmn ⊢
-  rcases Nat.eq_zero_or_pos m with rfl | hm0
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro i _
-    omega
-  · rw [show (Finset.univ.filter fun i : Fin n ↦ n - m ≤ (i : ℕ)) =
-      Finset.Ici ⟨n - m, by omega⟩ from by ext i; simp [Fin.le_def], Fin.card_Ici]
-    simp only
-    omega
+  exact card_filter_sub_le hmn
 
 end Window
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.FeshbachConverse
+import LGTLean.Net.Feshbach.SecondOrder
 
 /-!
 # Eigenvalue perturbation: Weyl's bound, compressions and a tail bound
@@ -57,8 +57,6 @@ bound: R. Bhatia, *Matrix Analysis*, Cor. III.2.6.
 * `LGT.Perturbation.norm_sub_starProjection_le_of_re_inner_le` — the tail bound.
 * `LGT.Perturbation.abs_eigenvalues_sub_le_of_tail` — eigenvalues of two operators that agree
   only on `U`, both directions.
-* `LGT.Feshbach.isSymmetric_effectiveOn_smul_one`, `LGT.Feshbach.norm_effectiveOn_smul_one_le`
-  — `-a P V² P` on `K` is symmetric for real `a`, with norm at most `|a| ‖V‖²`.
 -/
 
 namespace LGT
@@ -66,36 +64,6 @@ namespace LGT
 open Submodule
 
 open scoped InnerProductSpace
-
-namespace Feshbach
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {K : Submodule ℂ E}
-  [K.HasOrthogonalProjection] {V : E →ₗ[ℂ] E}
-
-/-- **`-a P V² P` on `K` is symmetric** for symmetric `V` and real `a`. -/
-theorem isSymmetric_effectiveOn_smul_one (hV : V.IsSymmetric) {a : ℂ}
-    (ha : starRingEnd ℂ a = a) : (effectiveOn K V (a • 1)).IsSymmetric := by
-  intro x y
-  have hx : K.starProjection (x : E) = x := starProjection_eq_self_iff.mpr x.property
-  have hy : K.starProjection (y : E) = y := starProjection_eq_self_iff.mpr y.property
-  rw [coe_inner, coe_inner, coe_effectiveOn_apply, coe_effectiveOn_apply,
-    effective_smul_one_apply, effective_smul_one_apply, hx, hy, inner_neg_left,
-    inner_neg_right, inner_smul_left, inner_smul_right, ha,
-    K.inner_starProjection_left_eq_right, hy, hV, ← K.inner_starProjection_left_eq_right, hx,
-    hV]
-
-/-- **The norm of `-a P V² P`** on `K` is at most `‖a‖ v²` when `‖V x‖ ≤ v ‖x‖`. -/
-theorem norm_effectiveOn_smul_one_le {v : ℝ} (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖)
-    (a : ℂ) (φ : K) : ‖effectiveOn K V (a • 1) φ‖ ≤ ‖a‖ * v ^ 2 * ‖φ‖ := by
-  have hφ : K.starProjection (φ : E) = φ := starProjection_eq_self_iff.mpr φ.property
-  rw [← norm_coe, coe_effectiveOn_apply, effective_smul_one_apply, hφ, norm_neg, norm_smul,
-    ← norm_coe φ]
-  calc ‖a‖ * ‖K.starProjection (V (V φ))‖ ≤ ‖a‖ * (v * (v * ‖(φ : E)‖)) :=
-        mul_le_mul_of_nonneg_left ((K.norm_starProjection_apply_le _).trans
-          ((hv _).trans (mul_le_mul_of_nonneg_left (hv _) hv0))) (norm_nonneg a)
-    _ = ‖a‖ * v ^ 2 * ‖(φ : E)‖ := by ring
-
-end Feshbach
 
 namespace Perturbation
 

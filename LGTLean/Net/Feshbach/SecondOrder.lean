@@ -103,6 +103,31 @@ theorem isSymmetric_effectiveOn {H₀ V R : E →ₗ[ℂ] E} (hH₀ : H₀.IsSym
     (hR : ∀ x ∈ K, H₀ (R (V x)) = V x) : (effectiveOn K V R).IsSymmetric :=
   (isSymmetric_effective hH₀ hV hR).restrict_invariant _
 
+variable {V : E →ₗ[ℂ] E}
+
+/-- **`-a P V² P` on `K` is symmetric** for symmetric `V` and real `a`. -/
+theorem isSymmetric_effectiveOn_smul_one (hV : V.IsSymmetric) {a : ℂ}
+    (ha : starRingEnd ℂ a = a) : (effectiveOn K V (a • 1)).IsSymmetric := by
+  intro x y
+  have hx : K.starProjection (x : E) = x := starProjection_eq_self_iff.mpr x.property
+  have hy : K.starProjection (y : E) = y := starProjection_eq_self_iff.mpr y.property
+  rw [coe_inner, coe_inner, coe_effectiveOn_apply, coe_effectiveOn_apply,
+    effective_smul_one_apply, effective_smul_one_apply, hx, hy, inner_neg_left,
+    inner_neg_right, inner_smul_left, inner_smul_right, ha,
+    K.inner_starProjection_left_eq_right, hy, hV, ← K.inner_starProjection_left_eq_right, hx,
+    hV]
+
+/-- **The norm of `-a P V² P`** on `K` is at most `‖a‖ v²` when `‖V x‖ ≤ v ‖x‖`. -/
+theorem norm_effectiveOn_smul_one_le {v : ℝ} (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖)
+    (a : ℂ) (φ : K) : ‖effectiveOn K V (a • 1) φ‖ ≤ ‖a‖ * v ^ 2 * ‖φ‖ := by
+  have hφ : K.starProjection (φ : E) = φ := starProjection_eq_self_iff.mpr φ.property
+  rw [← Submodule.norm_coe, coe_effectiveOn_apply, effective_smul_one_apply, hφ, norm_neg,
+    norm_smul, ← Submodule.norm_coe φ]
+  calc ‖a‖ * ‖K.starProjection (V (V φ))‖ ≤ ‖a‖ * (v * (v * ‖(φ : E)‖)) :=
+        mul_le_mul_of_nonneg_left ((K.norm_starProjection_apply_le _).trans
+          ((hv _).trans (mul_le_mul_of_nonneg_left (hv _) hv0))) (norm_nonneg a)
+    _ = ‖a‖ * v ^ 2 * ‖(φ : E)‖ := by ring
+
 end Definitions
 
 variable [K.HasOrthogonalProjection] {H₀ D V R : E →ₗ[ℂ] E} {Δ v : ℝ}

@@ -330,6 +330,18 @@ theorem eigenvalues_eq_add_eigenvalues {S : F →ₗ[ℂ] F} (hT : T.IsSymmetric
       (by ext x; simp) hn k.rev, Fin.rev_rev]
   ring
 
+/-- **The sorted eigenvalues of `b T`** for `b ≥ 0` are `b` times those of `T`. -/
+theorem eigenvalues_smul_of_nonneg {S : F →ₗ[ℂ] F} (hS : S.IsSymmetric) (hT : T.IsSymmetric) {b : ℝ}
+    (hb : 0 ≤ b) (hST : S = (b : ℂ) • T) (hn : Module.finrank ℂ F = n) (k : Fin n) :
+    hS.eigenvalues hn k = b * hT.eigenvalues hn k := by
+  have hT' : (-T).IsSymmetric := fun x y ↦ by
+    rw [LinearMap.neg_apply, LinearMap.neg_apply, inner_neg_left, inner_neg_right, hT x y]
+  have h1 := eigenvalues_eq_sub_mul_eigenvalues_rev hS hT' (c := 0) hb (by rw [hST]; simp) hn k
+  have h2 := eigenvalues_eq_sub_mul_eigenvalues_rev hT' hT (c := 0) (b := 1) zero_le_one
+    (by simp) hn k.rev
+  rw [h1, h2, Fin.rev_rev]
+  ring
+
 /-- **An approximate eigenvalue of a symmetric operator is close to an eigenvalue**: on a
 finite-dimensional space, if `‖T φ - z φ‖ ≤ ε ‖φ‖` with `φ ≠ 0`, then `T` has an eigenvalue `μ`
 with `|z - μ| ≤ ε` (the residual bound `dist(z, spec T) ≤ ‖(T - z) φ‖ / ‖φ‖`). -/
