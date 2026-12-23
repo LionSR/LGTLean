@@ -40,6 +40,8 @@ import LGTLean.Examples.PenaltyPlaquetteElectric
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
+import LGTLean.Examples.PenaltyPlaquetteUniform
+import LGTLean.Examples.PenaltyPlaquetteZN
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2Half
@@ -347,8 +349,13 @@ import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.FeshbachFourthDiagonalConverse
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
+import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PeriodicAverage
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.SchriefferWolff
+import LGTLean.Reduction.SchriefferWolffGround
+import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.EntrywiseIntegral

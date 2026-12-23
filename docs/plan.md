@@ -1571,8 +1571,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
   of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
   atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
-- [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
-  bound of the electric energy and a per-link tail bound)
+- [x] the Gauss-law penalty to second order with an error per hop (1503.02312, lines 1749–1834):
+  a local Schrieffer–Wolff rotation gives `H_G + V ≅ H_G + T` up to `300 |κ| z² J³ / λ²`, with `T`
+  commuting with `H_G` and equal to `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace; sorted
+  eigenvalues agree, and the ground energy per hop is bounded above by the effective one
+  (`Reduction/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
+  `Reduction/GaussPenaltyUniform.lean`, bosons with at most `M` atoms per link in
+  `Examples/PenaltyPlaquetteUniform.lean`); the first four files belong in QICLean
+- [x] equality of the ground energies at every size for a `ℤ_m` Gauss law
+  (`Examples/PenaltyPlaquetteZN.lean`)
+- [ ] gauge invariance of the ground state of `H_G + T` at every size for bosonic hops and the
+  penalty `G_n²`; the electric energy in the rotation (a per-link relative bound and tail bound)
 - [x] gauge-invariant operators of abelian theories (1503.02312 lines 807–812): every integer
   flux is a conformal sum of flows of closed paths and of strings between vertices of opposite
   divergence (`Gauge/FlowDecomposition.lean`, `LGT.Lattice.exists_eq_sum_flow`); in the pure

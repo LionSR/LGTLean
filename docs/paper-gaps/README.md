@@ -186,7 +186,10 @@ Notes:
   an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
   sorted eigenvalues in that window, exactly `dim K` of them, are within
   `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
-  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd
+  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. A local
+  Schrieffer–Wolff rotation gives an error per hop that does not depend on the
+  lattice; the ground energies are then equal at every size for a `ℤ_m` Gauss
+  law, and for bosons only an upper bound is proved at every size. The odd
   orders of the loop method vanish exactly; a fourth-order bound (both
   directions with multiplicities, `O(v⁶/Δ⁵)` when the order-five words vanish,
   which they do by parity) gives, for one ancilla on one plaquette,
