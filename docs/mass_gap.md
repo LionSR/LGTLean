@@ -121,7 +121,60 @@ Euclidean theory, Yarotsky for perturbed classical lattice systems).
 `QICLean/ManyBody/Hamiltonian/GroundPerturbation.lean` does not suffice: it uses
 the norm of the whole perturbation, which grows with the volume.
 
-## 4. Stages 12–14
+## 4. Lattices of three and four space-time dimensions
+
+Dimensions here count time: the Kogut–Susskind Hamiltonian in `d` space
+dimensions belongs to the Euclidean lattice of dimension `n = d + 1`. Stage 11 is
+stated for every `d`, so it already contains the Hamiltonian theories of
+dimension three and four. The Euclidean lattices are Stage 13, in this order.
+
+**4.1 Decay of correlations in every dimension, unconditional.** Shen,
+arXiv:2611.39042v1, Theorems 1.1 and 1.2: exponential decay of plaquette
+correlations, uniform in the box, when
+
+- `n = 3`: `β₁₂` is arbitrary, `β₁₃` and `β₂₃` are small;
+- `n = 4`: `β₁₂` and `β₃₄` are arbitrary, the other four are small;
+- in general the couplings of `⌊n/2⌋` disjoint pairs of directions are arbitrary.
+
+Taking all couplings small gives the isotropic strong-coupling statement. The
+source treats `SU(N)`. The proof takes two replicas, marks the plaquettes of small
+coupling, integrates every layer along a dual tree and counts chains of boxes;
+it appears to use only invariance of the Haar measure and bounds on the weight.
+
+*Target:* the theorem for every finite group, where every integral is a finite
+sum, with the source's hypotheses otherwise and explicit constants; then for
+every compact group, which contains the source. The dual-tree integration is shared
+with Stage 10. The finite-group theorem is not the source's and is not
+presented as such.
+
+*Points to settle:* whether the argument holds verbatim for a finite group and a
+general real class function; the constants. The source's
+`D_n = 2(16 C(n,2))² (3ⁿ C(n,2))²` is about `4 × 10⁹` at `n = 4`, so the allowed
+small couplings are tiny; a better count is a result in itself.
+
+**4.2 From decay to a gap of the transfer matrix.** Reflection positivity, the
+transfer matrix of the Wilson action, and the implication from uniform
+decay on a dense set of observables. Only this makes 4.1 a mass gap in the
+Hamiltonian sense.
+
+**4.3 Finite-size criterion.** Purity doubling for an arbitrary positive
+transfer operator, then for the lattice in dimension three and four. The criterion
+is a theorem; the seed, one inequality on one finite box, is its hypothesis.
+
+**4.4 Seeds.** For a finite group a seed is a finite computation. Start with
+`ℤ₂` and small nonabelian groups in dimension three, with a certificate checked by the kernel
+(`native_decide` is not allowed). A seed for `SU(2)` in dimension three beyond
+strong coupling would replace the computer hypotheses of
+hexagon:2612.00919 by a proof; its size is not estimated.
+
+**What does not extend.** Section 2 is special to two space dimensions: in
+higher dimension, integrating the interior of a region leaves
+nonlocal products of loops, not a convolution. A gap at every `β` for every finite
+group is also not to be expected there, since `ℤ₂` gauge theory in
+dimension three has a phase transition. For `SU(2)` the lattice gap in dimension
+three and four at every `β` is open.
+
+## 5. Stages 12–14
 
 - **12.** Mathlib to be checked first for Peter–Weyl and unbounded self-adjoint
   operators. The min–max values already formalized for `ℤ_N → U(1)` are the
@@ -134,9 +187,9 @@ the norm of the whole perturbation, which grows with the volume.
 - **14.** Two dimensions with the heat-kernel action. In three and four
   dimensions, only theorems that display their open hypothesis.
 
-## 5. What is not claimed
+## 6. What is not claimed
 
 A lattice gap at fixed coupling is not a gap in the continuum. With asymptotic
 freedom the gap in lattice units must vanish like `exp(−const/g²)`, and what is
-wanted is a positive limit after division by the lattice spacing. Neither
-Stage 10 nor Stage 11 addresses that.
+wanted is a positive limit after division by the lattice spacing. None of
+Stage 10, Stage 11 and section 4 addresses that.

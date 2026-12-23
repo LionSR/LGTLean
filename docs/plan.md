@@ -316,9 +316,12 @@ truncation; the infinite-volume ground state.
 
 ### Stage 13. The Euclidean formulation
 
-The Wilson measure on a finite lattice for a compact group; reflection
-positivity; the transfer matrix and its gap; the finite-size criterion by
-doubling; the Kogut–Susskind Hamiltonian as the anisotropic limit.
+The Wilson measure on finite lattices of any dimension, in particular three and
+four. In order: decay of correlations with some couplings arbitrary and the
+others small (arXiv:2611.39042), first for finite groups; reflection positivity,
+the transfer matrix and its gap; the finite-size criterion by doubling, with
+certified seeds in dimension three; the Kogut–Susskind Hamiltonian as the
+anisotropic limit. The finite-group part needs nothing from Stage 12. Sketch: `mass_gap.md`, section 4.
 
 ### Stage 14. The continuum limit
 
