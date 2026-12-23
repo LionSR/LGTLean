@@ -64,6 +64,14 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 /-- The operator `Σ_Z Φ_Z` of a potential. -/
 def total [AddCommMonoid A] (Φ : Finset V → A) : A := ∑ Z, Φ Z
 
+omit [DecidableEq V] in
+theorem total_add [AddCommMonoid A] (Φ Ψ : Finset V → A) : total (Φ + Ψ) = total Φ + total Ψ :=
+  sum_add_distrib
+
+omit [DecidableEq V] in
+theorem total_sub [AddCommGroup A] (Φ Ψ : Finset V → A) : total (Φ - Ψ) = total Φ - total Ψ :=
+  sum_sub_distrib _ _
+
 /-! ### The norm -/
 
 section Norm
