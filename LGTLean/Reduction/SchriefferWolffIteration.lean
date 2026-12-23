@@ -42,6 +42,8 @@ open Potential LGT
 
 namespace CommutatorSolution
 
+open LocalSplitting
+
 variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 
 section General

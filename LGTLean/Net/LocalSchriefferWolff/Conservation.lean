@@ -45,7 +45,7 @@ This file mentions no gauge theory and belongs in QICLean.
 * `ManyBody.CommutatorSolution.norm_flow_dressed_charge_sub_le`,
   `ManyBody.CommutatorSolution.norm_flow_dressed_effective_sub_le`,
   `ManyBody.CommutatorSolution.norm_flow_charge_sub_le` — per site.
-* `ManyBody.CommutatorSolution.norm_conj_rotation_sub_le` — `Y K Y* - K` for one local `K`.
+* `ManyBody.LocalSplitting.norm_conj_rotation_sub_le` — `Y K Y* - K` for one local `K`.
 * `ManyBody.CommutatorSolution.norm_flow_local_charge_sub_le` — the local charge.
 -/
 
@@ -233,7 +233,87 @@ end Potential
 
 /-! ### The conserved quantities of the local Schrieffer–Wolff transformation -/
 
+namespace LocalSplitting
+
+variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c : ℝ} {C : LocalSplitting 𝔄 c}
+  (hC : C.IsStar) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
+  {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ} {n : ℕ}
+  (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
+  (hlam : n * C.scale H κ₀ κ' ≤ lam)
+
+include hl hκ' h hn hlam in
+/-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
+theorem localNorm_diagPot_le : localNorm κ' (C.diagPot lam H n) ≤
+    localNorm κ₀ (fun Z ↦ C.diag (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) := by
+  have h1 := C.localNorm_diagPot_sub_le_scale hl hκ' h hn hlam
+  have h2 := localNorm_add_le κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z))
+    (fun Z ↦ C.diag (H Z))
+  rw [sub_add_cancel] at h2
+  have h3 := localNorm_mono h.le (fun Z ↦ C.diag (H Z))
+  have h4 : C.scale H κ₀ κ' / (2 * lam) ≤ 1 := by
+    have h5 := C.scale_nonneg (H := H) h
+    have h6 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [div_le_one (by positivity)]
+    nlinarith
+  have h5 := mul_le_of_le_one_left (localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))) h4
+  linarith
+
+include hC hcl hH hHs hl hκ' h hn hlam
+
+/-- **The transformation of a sum of local terms**: `‖Y F Y* - F‖ ≤ |V| (λ₀ / λ) ‖F‖_{κ₀}` in
+the operator norm. -/
+theorem norm_conj_rotation_total_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 F) :
+    ‖C.rotation lam H n * total F * star (C.rotation lam H n) - total F‖ ≤
+      Fintype.card V * (C.scale H κ₀ κ' / lam * localNorm κ₀ F) := by
+  rw [hC.star_rotation hHs, ← C.total_conjRotation hcl hH hF, ← total_sub]
+  refine (norm_total_le ?_).trans (mul_le_mul_of_nonneg_left ((localNorm_mono hκ' _).trans
+    (C.localNorm_conjRotation_sub_le_scale hl hκ' h hn hlam F)) (Nat.cast_nonneg _))
+  rw [Pi.sub_apply, C.conjRotation_empty, sub_self]
+
+/-- **The transformation of one local operator**: `‖Y K Y* - K‖ ≤ (λ₀ / λ) e^{(κ₀ - κ') |S₀|} ‖K‖`
+for `K ∈ 𝔄(S₀)`, in the operator norm. -/
+theorem norm_conj_rotation_sub_le {S₀ : Finset V} (hS : S₀.Nonempty) {K : A}
+    (hK : K ∈ 𝔄.region S₀) :
+    ‖C.rotation lam H n * K * star (C.rotation lam H n) - K‖ ≤
+      C.scale H κ₀ κ' / lam * (Real.exp ((κ₀ - κ') * #S₀) * ‖K‖) := by
+  set F : Finset V → A := Pi.single S₀ K with hF
+  have hFl : IsLocal 𝔄 F := fun Z ↦ by
+    by_cases hZ : Z = S₀
+    · subst hZ
+      rwa [hF, Pi.single_eq_same]
+    · rw [hF, Pi.single_eq_of_ne hZ]
+      exact zero_mem _
+  have hFt : total F = K := by
+    rw [total, sum_eq_single S₀ (fun Z _ hZ ↦ by rw [hF, Pi.single_eq_of_ne hZ])
+      (fun h ↦ absurd (mem_univ _) h), hF, Pi.single_eq_same]
+  have hFs : SupportedOn (fun Z ↦ S₀ ⊆ Z) F := fun Z hZ ↦ by
+    rw [hF, Pi.single_eq_of_ne]
+    rintro rfl
+    exact hZ (Subset.refl _)
+  have h1 : SupportedOn (fun Z ↦ S₀ ⊆ Z) (C.conjRotation lam H F n - F) := fun Z hZ ↦ by
+    rw [Pi.sub_apply, hFs Z hZ, sub_zero]
+    exact C.supportedOn_conjRotation hFs
+      (fun Z₁ Z₂ hZ' _ ↦ hZ'.trans subset_union_right) n Z hZ
+  have h2 := norm_total_le_of_supportedOn hκ' hS h1
+  rw [total_sub, C.total_conjRotation hcl hH hFl, hFt, ← hC.star_rotation hHs] at h2
+  have h3 := C.localNorm_conjRotation_sub_le_scale hl hκ' h hn hlam F
+  have h4 := C.scale_nonneg (H := H) h
+  calc _ ≤ _ := h2
+    _ ≤ Real.exp (-(κ' * #S₀)) *
+        (C.scale H κ₀ κ' / lam * (Real.exp (κ₀ * #S₀) * ‖K‖)) := by
+        gcongr
+        exact h3.trans (mul_le_mul_of_nonneg_left (localNorm_single_le κ₀ S₀ K) (by positivity))
+    _ = C.scale H κ₀ κ' / lam * (Real.exp (-(κ' * #S₀)) * Real.exp (κ₀ * #S₀) * ‖K‖) := by ring
+    _ = _ := by
+        rw [← Real.exp_add]
+        congr 4
+        ring
+
+end LocalSplitting
+
 namespace CommutatorSolution
+
+open LocalSplitting
 
 variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} {C : CommutatorSolution 𝔄 N c}
   (hC : C.IsStar) (hN : IsSelfAdjoint N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
@@ -254,23 +334,6 @@ private theorem conj_eq (n : ℕ) :
     C.rotation lam H n * (lam • N + total H) * star (C.rotation lam H n) =
       lam • N + total (C.diagPot lam H n) + total (C.offDiagPot lam H n) := by
   rw [hC.star_rotation hHs, C.rotation_conj hcl hH hl.ne']
-
-include hl hκ' h hn hlam in
-/-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
-theorem localNorm_diagPot_le : localNorm κ' (C.diagPot lam H n) ≤
-    localNorm κ₀ (fun Z ↦ C.diag (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) := by
-  have h1 := C.localNorm_diagPot_sub_le_scale hl hκ' h hn hlam
-  have h2 := localNorm_add_le κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z))
-    (fun Z ↦ C.diag (H Z))
-  rw [sub_add_cancel] at h2
-  have h3 := localNorm_mono h.le (fun Z ↦ C.diag (H Z))
-  have h4 : C.scale H κ₀ κ' / (2 * lam) ≤ 1 := by
-    have h5 := C.scale_nonneg (H := H) h
-    have h6 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    rw [div_le_one (by positivity)]
-    nlinarith
-  have h5 := mul_le_of_le_one_left (localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))) h4
-  linarith
 
 include hC hN hcl hH hHs hl hκ' h hn hlam
 
@@ -314,7 +377,8 @@ theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
     (C.isLocal_diagPot (lam := lam) hcl hH n)
   have h2 := (localNorm_mono hκ' _).trans
     (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
-  have h3 := (localNorm_mono hκ' _).trans (localNorm_diagPot_le (C := C) hl hκ' h hn hlam)
+  have h3 := (localNorm_mono hκ' _).trans
+    (localNorm_diagPot_le (C := C.toLocalSplitting) hl hκ' h hn hlam)
   have h4 := localNorm_nonneg 0 (C.offDiagPot lam H n)
   have h5 := localNorm_nonneg 0 (C.diagPot lam H n)
   calc _ ≤ |t| * (2 * Fintype.card V * ((1 / 2) ^ n *
@@ -328,7 +392,7 @@ theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
 /-- **A charge commuting with `N` and `D̂` changes per site by `O(λ₀ / λ)`** up to times of the
 order `2^n`: for the sum `X` of a local potential `F` that commutes with `N` and with `D̂`,
 `‖τ_t(X) - X‖ ≤ |V| (2 (λ₀ / λ) ‖F‖_{κ₀} + 2 |t| 2^{-n} ‖F‖_0 ‖V‖_{κ₀})`. -/
-theorem norm_flow_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 F) (hF0 : F ∅ = 0)
+theorem norm_flow_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 F)
     (hFN : Commute N (total F)) (hFD : Commute (total (C.diagPot lam H n)) (total F)) (t : ℝ) :
     ‖flow (lam • N + total H) t (total F) - total F‖ ≤
       Fintype.card V * (2 * (C.scale H κ₀ κ' / lam) * localNorm κ₀ F +
@@ -341,62 +405,13 @@ theorem norm_flow_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 F) (hF0 
   have h2 := (localNorm_mono hκ' _).trans
     (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
   have h3 := localNorm_nonneg 0 F
-  have h4 : ‖C.rotation lam H n * total F * star (C.rotation lam H n) - total F‖ ≤
-      Fintype.card V * (C.scale H κ₀ κ' / lam * localNorm κ₀ F) := by
-    rw [hC.star_rotation hHs, ← C.total_conjRotation hcl hH hF, ← total_sub]
-    refine (norm_total_le ?_).trans (mul_le_mul_of_nonneg_left ((localNorm_mono hκ' _).trans
-      (C.localNorm_conjRotation_sub_le_scale hl hκ' h hn hlam F)) (Nat.cast_nonneg _))
-    have h5 : SupportedOn (fun Z ↦ Z ≠ ∅) (C.conjRotation lam H F n) := by
-      refine C.supportedOn_conjRotation (fun Z hZ ↦ ?_) (fun Z₁ Z₂ hZ _ he ↦ hZ ?_) n
-      · rw [not_not.mp hZ, hF0]
-      · exact (union_eq_empty.mp he).2
-    rw [Pi.sub_apply, h5 ∅ (by simp), hF0, sub_zero]
+  have h4 := norm_conj_rotation_total_sub_le hC hcl hH hHs hl hκ' h hn hlam hF
   calc _ ≤ 2 * (Fintype.card V * (C.scale H κ₀ κ' / lam * localNorm κ₀ F)) +
         |t| * (2 * Fintype.card V * ((1 / 2) ^ n *
           localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) * localNorm 0 F)) := by
         refine add_le_add (by linarith) (mul_le_mul_of_nonneg_left (h1.trans ?_) (abs_nonneg t))
         gcongr
     _ = _ := by ring
-
-omit hN in
-/-- **The transformation of one local operator**: `‖Y K Y* - K‖ ≤ (λ₀ / λ) e^{(κ₀ - κ') |S₀|} ‖K‖`
-for `K ∈ 𝔄(S₀)`, in the operator norm. -/
-theorem norm_conj_rotation_sub_le {S₀ : Finset V} (hS : S₀.Nonempty) {K : A}
-    (hK : K ∈ 𝔄.region S₀) :
-    ‖C.rotation lam H n * K * star (C.rotation lam H n) - K‖ ≤
-      C.scale H κ₀ κ' / lam * (Real.exp ((κ₀ - κ') * #S₀) * ‖K‖) := by
-  set F : Finset V → A := Pi.single S₀ K with hF
-  have hFl : IsLocal 𝔄 F := fun Z ↦ by
-    by_cases hZ : Z = S₀
-    · subst hZ
-      rwa [hF, Pi.single_eq_same]
-    · rw [hF, Pi.single_eq_of_ne hZ]
-      exact zero_mem _
-  have hFt : total F = K := by
-    rw [total, sum_eq_single S₀ (fun Z _ hZ ↦ by rw [hF, Pi.single_eq_of_ne hZ])
-      (fun h ↦ absurd (mem_univ _) h), hF, Pi.single_eq_same]
-  have hFs : SupportedOn (fun Z ↦ S₀ ⊆ Z) F := fun Z hZ ↦ by
-    rw [hF, Pi.single_eq_of_ne]
-    rintro rfl
-    exact hZ (Subset.refl _)
-  have h1 : SupportedOn (fun Z ↦ S₀ ⊆ Z) (C.conjRotation lam H F n - F) := fun Z hZ ↦ by
-    rw [Pi.sub_apply, hFs Z hZ, sub_zero]
-    exact C.supportedOn_conjRotation hFs
-      (fun Z₁ Z₂ hZ' _ ↦ hZ'.trans subset_union_right) n Z hZ
-  have h2 := norm_total_le_of_supportedOn hκ' hS h1
-  rw [total_sub, C.total_conjRotation hcl hH hFl, hFt, ← hC.star_rotation hHs] at h2
-  have h3 := C.localNorm_conjRotation_sub_le_scale hl hκ' h hn hlam F
-  have h4 := C.scale_nonneg (H := H) h
-  calc _ ≤ _ := h2
-    _ ≤ Real.exp (-(κ' * #S₀)) *
-        (C.scale H κ₀ κ' / lam * (Real.exp (κ₀ * #S₀) * ‖K‖)) := by
-        gcongr
-        exact h3.trans (mul_le_mul_of_nonneg_left (localNorm_single_le κ₀ S₀ K) (by positivity))
-    _ = C.scale H κ₀ κ' / lam * (Real.exp (-(κ' * #S₀)) * Real.exp (κ₀ * #S₀) * ‖K‖) := by ring
-    _ = _ := by
-        rw [← Real.exp_add]
-        congr 4
-        ring
 
 /-- **A local charge is conserved for exponentially long times, in the operator norm.** Let
 `K ∈ 𝔄(S₀)` commute with `N`, and let every operator that commutes with `N` and is localized in a
@@ -433,7 +448,7 @@ theorem norm_flow_local_charge_sub_le {P : Finset V → Prop} (hP : SupportedOn 
   simp only [Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, one_mul] at h3
   push_cast at h2
   have h4 := C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam
-  have h5 := localNorm_diagPot_le (C := C) hl hκ' h hn hlam
+  have h5 := localNorm_diagPot_le (C := C.toLocalSplitting) hl hκ' h hn hlam
   have h6 : ⁅total (C.diagPot lam H n) + total (C.offDiagPot lam H n), K⁆ =
       ⁅total (C.diagPot lam H n), K⁆ + ⁅total (C.offDiagPot lam H n), K⁆ := by
     simp only [Ring.lie_def]

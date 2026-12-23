@@ -163,6 +163,9 @@ Notes:
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
   with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
+- `truncated_u1_protection.tex` (scope restriction, open): the protection of the
+  Gauss law of `U(1)` (2007.00668) is formalized for links with finitely many
+  flux states; the constants grow with the cutoff.
 - `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
   bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
   (a path of three levels has leakage `0.422` against the bound `0.354`), and

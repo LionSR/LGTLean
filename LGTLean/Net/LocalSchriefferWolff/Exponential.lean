@@ -245,6 +245,20 @@ theorem hasSum_adSeries_apply (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (
     (Z : Finset V) : HasSum (fun m ↦ a m • (adPot Q)^[m] Φ Z) (adSeries a Q Φ Z) :=
   Pi.hasSum.mp (hasSum_adSeries ha Q Φ) Z
 
+/-- On the empty region the series consists of its term of order zero. -/
+theorem adSeries_empty (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (Q Φ : Finset V → A) :
+    adSeries a Q Φ ∅ = a 0 • Φ ∅ := by
+  rw [← (hasSum_adSeries_apply ha Q Φ ∅).tsum_eq, tsum_eq_single 0]
+  · rfl
+  · intro m hm
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
+    rw [Function.iterate_succ_apply', adPot_empty, smul_zero]
+
+/-- A conjugation does not change the term on the empty region. -/
+theorem conjPot_empty (Q Φ : Finset V → A) : conjPot Q Φ ∅ = Φ ∅ := by
+  rw [conjPot, adSeries_empty abs_inv_factorial_le]
+  simp
+
 /-- **The norm of a series of nested commutators that starts at order `k`**: for
 `0 ≤ κ' < κ` and `r = 4 e^{-κ'} ‖Q‖_κ / (κ - κ') < 1`,
 `‖Σ_{m ≥ k} a_m ad_Q^m Φ‖_{κ'} ≤ r^k / (1 - r) ‖Φ‖_κ`. -/
@@ -380,16 +394,22 @@ theorem total_iterate_adPot (hQ : IsLocal 𝔄 Q) (hΦ : IsLocal 𝔄 Φ) (m : �
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
       total_adPot hQ (hQ.iterate_adPot hΦ m), ih]
 
-/-- The operator of the series is the series of nested commutators of the operators. -/
-theorem total_adSeries (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (hQ : IsLocal 𝔄 Q)
+/-- The series of nested commutators of the operators converges to the operator of the series. -/
+theorem hasSum_total_adSeries (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (hQ : IsLocal 𝔄 Q)
     (hΦ : IsLocal 𝔄 Φ) :
-    total (adSeries a Q Φ) = ∑' m, a m • (fun Y ↦ ⁅total Q, Y⁆)^[m] (total Φ) := by
+    HasSum (fun m ↦ a m • (fun Y ↦ ⁅total Q, Y⁆)^[m] (total Φ)) (total (adSeries a Q Φ)) := by
   have h := hasSum_sum (s := (univ : Finset (Finset V)))
     fun Z _ ↦ hasSum_adSeries_apply ha Q Φ Z
   simp only [← smul_sum] at h
-  refine h.tsum_eq.symm.trans (tsum_congr fun m ↦ ?_)
+  refine h.congr_fun fun m ↦ ?_
   rw [← total_iterate_adPot hQ hΦ]
   rfl
+
+/-- The operator of the series is the series of nested commutators of the operators. -/
+theorem total_adSeries (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹) (hQ : IsLocal 𝔄 Q)
+    (hΦ : IsLocal 𝔄 Φ) :
+    total (adSeries a Q Φ) = ∑' m, a m • (fun Y ↦ ⁅total Q, Y⁆)^[m] (total Φ) :=
+  (hasSum_total_adSeries ha hQ hΦ).tsum_eq.symm
 
 /-- **The operator of `conjPot Q Φ`** is `e^{Σ_Z Q_Z} (Σ_Z Φ_Z) e^{-Σ_Z Q_Z}`. -/
 theorem total_conjPot (hQ : IsLocal 𝔄 Q) (hΦ : IsLocal 𝔄 Φ) :

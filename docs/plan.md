@@ -1824,8 +1824,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   exponentially with the volume (`hlmjh20_compliant_sequences.tex`)
 - [x] the second-order effective Hamiltonian as the first step of the iteration
   (`Reduction/SchriefferWolffIteration.lean`)
-- [ ] the driven version of 1509.05386, infinite sets of sites, the number of colours of the
-  separating coefficients, and a lattice model as an instance
+- [x] separating coefficients independent of the volume: greedy colouring with `(g+1)^{R-1}`
+  colours on a graph of degree `g`, and the protection time as a function of the largest
+  coefficient (`Net/ConnectedColouring.lean`, `Reduction/GaussPenaltyColouring.lean`)
+- [x] protection of the Gauss laws of lattice models with explicit constants in the couplings, on
+  any finite lattice and on the hypercubic torus: any finite group, abelian or not, with `1 - P_v`
+  (`Models/FiniteGroupFermion/GaussProtection.lean`, `GaussProtectionHypercubic.lean`), and `U(1)`
+  with a flux cutoff (`Models/TruncatedU1/`, scope restriction `truncated_u1_protection.tex`)
+- [x] the driven version of 1509.05386 (`thm: main`, slow heating) for bounded measurable periodic
+  drives on any net, through the same recursion (`Net/PeriodicFunctions.lean`,
+  `Net/DrivenEvolution.lean`, `Net/LocalSchriefferWolff/Driven.lean`)
+- [ ] infinite sets of sites, local observables under a drive (1509.05386, `prop: local approx`),
+  bounds for `U(1)` uniform in the flux cutoff
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left

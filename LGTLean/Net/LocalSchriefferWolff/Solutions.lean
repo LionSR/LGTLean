@@ -31,7 +31,6 @@ This file mentions no gauge theory and belongs in QICLean.
 
 * `ManyBody.IsLocallyGenerated` — the hypothesis on `N`.
 * `ManyBody.CommutatorSolution.periodic`, `ManyBody.CommutatorSolution.ofGap` — the two solutions.
-* `ManyBody.CommutatorSolution.mono` — the same solution with a larger constant.
 
 ## Main results
 
@@ -91,16 +90,6 @@ theorem isStar_periodic (hN : IsSelfAdjoint N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) : (periodic hN hper hloc hcl).IsStar :=
   ⟨fun X ↦ PeriodicAverage.star_average X hN, fun X ↦ PeriodicAverage.star_primitive X hN⟩
 
-/-- The same solution with a larger constant. -/
-def mono {c c' : ℝ} (C : CommutatorSolution 𝔄 N c) (h : c ≤ c') : CommutatorSolution 𝔄 N c' :=
-  { C with
-    nonneg := C.nonneg.trans h
-    norm_prim_le := fun X ↦ (C.norm_prim_le X).trans (by gcongr) }
-
-theorem IsStar.mono {c c' : ℝ} {C : CommutatorSolution 𝔄 N c} (hC : C.IsStar) (h : c ≤ c') :
-    (C.mono h).IsStar :=
-  ⟨hC.star_diag, hC.star_prim⟩
-
 /-- **The solution for a generator with the spectral gap `Δ`**, with the constant `π / (2 Δ)`. -/
 noncomputable def ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ)
     (hgap : GapAverage.HasGap N Δ) (hloc : IsLocallyGenerated 𝔄 N)
@@ -126,23 +115,6 @@ theorem isStar_ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : Ga
     (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
     (ofGap hN hΔ hgap hloc hcl).IsStar :=
   ⟨GapAverage.star_average hN hΔ, GapAverage.star_primitive hN hΔ⟩
-
-private theorem pi_div_le {Δ : ℝ} (hΔ : 0 < Δ) : Real.pi / (2 * Δ) ≤ 2 * √3 / Δ := by
-  have h1 : (1 : ℝ) ≤ √3 := Real.one_le_sqrt.mpr (by norm_num)
-  rw [div_le_div_iff₀ (by positivity) hΔ]
-  nlinarith [Real.pi_le_four, mul_le_mul_of_nonneg_left h1 hΔ.le,
-    mul_le_mul_of_nonneg_left Real.pi_le_four hΔ.le]
-
-/-- The solution `ofGap` with the constant `2 √3 / Δ`. -/
-noncomputable def gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
-    (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
-    CommutatorSolution 𝔄 N (2 * √3 / Δ) :=
-  (ofGap hN hΔ hgap hloc hcl).mono (pi_div_le hΔ)
-
-theorem isStar_gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
-    (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
-    (gap hN hΔ hgap hloc hcl).IsStar :=
-  (isStar_ofGap hN hΔ hgap hloc hcl).mono (pi_div_le hΔ)
 
 end CommutatorSolution
 
