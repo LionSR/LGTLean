@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.StringEnergy
-import LGTLean.Reduction.Digital.Trotter
+import LGTLean.Reduction.Digital.TrotterLocal
 
 /-!
 # The Trotter error of the electric and magnetic Hamiltonians
@@ -36,10 +36,8 @@ other, with `H_M` and with `H_E`) are in `LGTLean.Reduction.Digital.TrotterMatte
 
 ## Main results
 
-* `LGT.GaugeSystem.KogutSusskind.norm_electric_mul_magnetic_sub_le` — `‖[H_E, H_B]‖` by
-  counting the plaquettes of every link.
-* `LGT.GaugeSystem.KogutSusskind.norm_electric_mul_magnetic_sub_le_of_card_le` — at most `c`
-  plaquettes at every link.
+* `LGT.GaugeSystem.KogutSusskind.norm_lie_electric_magnetic_le` — `‖[H_E, H_B]‖` by counting the
+  plaquettes of every link.
 * `LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_electric_magnetic_le` — the first-order
   Trotter error of `H_E + H_B`.
 -/
@@ -56,11 +54,11 @@ namespace KogutSusskind
 variable {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*} {Λ : Lattice V E} {P H : Type*}
   [DecidableEq E]
 
-section Normed
+section Ring
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {D : G →* Matrix n n 𝕜} {AL : E → Type*}
   {AM : V → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)]
-  [∀ v, Algebra 𝕜 (AM v)] {𝒜 : Type*} [NormedRing 𝒜] [Algebra 𝕜 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
+  [∀ v, Algebra 𝕜 (AM v)] {𝒜 : Type*} [Ring 𝒜] [Algebra 𝕜 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
   (K : S.KogutSusskind P H)
 
 /-- The electric term of a link commutes with the magnetic term of a plaquette not containing
@@ -76,50 +74,34 @@ theorem commute_electric_magnetic {e : E} {p : P} (he : e ∉ (K.plaquette p).2.
   · simp only [support, Finset.inr_mem_disjSum, Finset.mem_singleton] at hx hx'
     exact he (hx ▸ hx')
 
+end Ring
+
+section Normed
+
+variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {D : G →* Matrix n n 𝕜} {AL : E → Type*}
+  {AM : V → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)]
+  [∀ v, Algebra 𝕜 (AM v)] {𝒜 : Type*} [NormedRing 𝒜] [Algebra 𝕜 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
+  (K : S.KogutSusskind P H)
+
 variable [Fintype E] [Fintype P]
 
 /-- **The electric–magnetic commutator.** If `‖h_E(e)‖ ≤ ε` for every link and every magnetic
-term has norm at most `β`, then `‖[H_E, H_B]‖ ≤ 2 ε β ∑_e #{p : e ∈ p}`.
-arXiv:1804.02082, Appendix `App:error`, lines 1146–1151. -/
-theorem norm_electric_mul_magnetic_sub_le {ε β : ℝ}
+term has norm at most `β`, then `‖[H_E, H_B]‖ ≤ 2 ε β ∑_e #{p : e ∈ p}`. On the cubic lattice in
+`d` dimensions with both orientations of every plaquette the counts are at most `4(d - 1)`, and
+with `ε = λ_E max_j |f(j)|`, `β = λ_B d_U` this is the bound
+`8(d - 1) λ_B λ_E max_j |f(j)| d_U 𝒩_links` of arXiv:1804.02082, Appendix `App:error`,
+lines 1146–1151. -/
+theorem norm_lie_electric_magnetic_le {ε β : ℝ}
     (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
     (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β) :
-    ‖S.electric K.electric * ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2 -
-        (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) * S.electric K.electric‖ ≤
+    ‖⁅S.electric K.electric, ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2⁆‖ ≤
       2 * ε * β * ∑ e, ((Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card : ℝ) := by
-  refine (ProductFormula.norm_sum_mul_sum_sub_le Finset.univ Finset.univ _ _
-    (fun e p ↦ e ∈ (K.plaquette p).2.links) fun e _ p _ h ↦ K.commute_electric_magnetic h).trans ?_
+  refine (ProductFormula.norm_lie_sum_le _ _ (fun e p ↦ e ∈ (K.plaquette p).2.links)
+    (fun e p h ↦ K.commute_electric_magnetic h) _ _).trans ?_
   rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun e _ ↦ ?_
-  rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.mul_sum]
-  refine Finset.sum_le_sum fun p _ ↦ ?_
-  have hε : 0 ≤ ε := (norm_nonneg _).trans (hE e)
-  have := mul_le_mul (hE e) (hB p) (norm_nonneg _) hε
-  push_cast
-  nlinarith
-
-/-- **The electric–magnetic commutator, at most `c` plaquettes at every link.**
-`‖[H_E, H_B]‖ ≤ 2 ε β c 𝒩_links`; on the cubic lattice in `d` dimensions with both orientations
-of every plaquette, `c = 4(d - 1)`, and with `ε = λ_E max_j |f(j)|`, `β = λ_B d_U` this is the
-bound `8(d - 1) λ_B λ_E max_j |f(j)| d_U 𝒩_links` of arXiv:1804.02082, lines 1146–1151. -/
-theorem norm_electric_mul_magnetic_sub_le_of_card_le {ε β : ℝ} (hβ : 0 ≤ β)
-    (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ ε)
-    (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ β) {c : ℕ}
-    (hc : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card ≤ c) :
-    ‖S.electric K.electric * ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2 -
-        (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) * S.electric K.electric‖ ≤
-      2 * ε * β * c * Fintype.card E := by
-  refine (K.norm_electric_mul_magnetic_sub_le hE hB).trans ?_
-  rcases isEmpty_or_nonempty E with hE' | ⟨⟨e⟩⟩
-  · simp
-  have hε : 0 ≤ ε := (norm_nonneg _).trans (hE e)
-  calc 2 * ε * β * ∑ e, ((Finset.univ.filter fun p ↦ e ∈ (K.plaquette p).2.links).card : ℝ)
-      ≤ 2 * ε * β * ∑ _e : E, (c : ℝ) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun e _ ↦ by exact_mod_cast hc e)
-          (by positivity)
-    _ = 2 * ε * β * c * Fintype.card E := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        ring
+  refine Finset.sum_le_sum fun e _ ↦ (Finset.sum_le_card_nsmul _ _ _ fun p _ ↦
+    ProductFormula.norm_lie_le_of_le (hE e) (hB p)).trans_eq ?_
+  rw [nsmul_eq_mul, mul_comm]
 
 end Normed
 
@@ -151,16 +133,21 @@ theorem norm_exp_sub_trotter_electric_magnetic_le
   have h := ProductFormula.norm_exp_sub_trotter_le
     ![S.electric K.electric, ∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2]
     (fun j ↦ by fin_cases j; exacts [hHE, hHB]) t hN
-  simp only [Fin.sum_univ_two, Finset.sum_filter, List.ofFn_succ, List.ofFn_zero,
-    List.prod_cons, List.prod_nil, mul_one, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Fin.succ_zero_eq_one, Fin.isValue, lt_self_iff_false, Fin.zero_lt_one, ite_true, ite_false,
-    Fin.not_lt_zero, add_zero, zero_add] at h
-  refine h.trans ?_
-  have hc' := K.norm_electric_mul_magnetic_sub_le_of_card_le hβ hE hB hc
-  have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  calc t ^ 2 / (2 * N) * ‖_‖ ≤ t ^ 2 / (2 * N) * (2 * ε * β * c * Fintype.card E) :=
-        mul_le_mul_of_nonneg_left hc' (by positivity)
-    _ = t ^ 2 / N * (ε * β * c * Fintype.card E) := by
+  simp only [ProductFormula.trotter, Fin.sum_univ_two, Finset.sum_filter, List.ofFn_succ,
+    List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Fin.succ_zero_eq_one, Fin.isValue, lt_self_iff_false, Fin.zero_lt_one,
+    ite_true, ite_false, Fin.not_lt_zero, add_zero, zero_add, ← Ring.lie_def] at h
+  refine h.trans ((mul_le_mul_of_nonneg_left (K.norm_lie_electric_magnetic_le hE hB)
+    (by positivity)).trans ?_)
+  rcases isEmpty_or_nonempty E with hE' | ⟨⟨e⟩⟩
+  · simp
+  have hε : 0 ≤ ε := (norm_nonneg _).trans (hE e)
+  have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  calc _ ≤ t ^ 2 / (2 * N) * (2 * ε * β * ∑ _e : E, (c : ℝ)) := by
+        gcongr with e
+        exact hc e
+    _ = _ := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         field_simp
 
 end Matrix

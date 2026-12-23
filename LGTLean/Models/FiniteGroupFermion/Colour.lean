@@ -151,7 +151,8 @@ def model :
     (torusSystem D hL).KogutSusskind ((ZMod L × ZMod L) × Bool)
       (((ZMod L × ZMod L) × Bool) × Bool) :=
   KogutSusskind.linkHopping (torusSystem D hL) (fun _ ↦ lamE • elec)
-    (fun _ ↦ Subalgebra.smul_mem _ helec _) (fun v ↦ (m * staggeredSign hL v) • numberOp n)
+    (fun _ ↦ Subalgebra.smul_mem _ helec _)
+    (fun v ↦ (m * staggeredSign (plaquetteParity hL) v) • numberOp n)
     (fun _ ↦ Subalgebra.smul_mem _ (number_mem_basisMatter_invariants D _) _) orientedPlaquette
     (fun p ↦ cond p.2 (star lamB) lamB) (fun _ ↦ lamGM) (fun _ ↦ star lamGM)
 
@@ -303,11 +304,9 @@ theorem fermionicTerm_linkHoppingSwap
   · change star ((torusSystem D hL).linkEmb e (lamE • elec)) = _
     rw [map_smul, star_smul, hlamE]
     exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH)
-  · change star ((torusSystem D hL).matterEmb v ((m * staggeredSign hL v) • numberOp n)) = _
-    have hs : star (m * staggeredSign hL v) = m * staggeredSign hL v := by
-      rw [star_mul', hm, staggeredSign]
-      split_ifs <;> simp
-    rw [map_smul, star_smul, hs]
+  · change star ((torusSystem D hL).matterEmb v
+      ((m * staggeredSign (plaquetteParity hL) v) • numberOp n)) = _
+    rw [map_smul, star_smul, star_mul_staggeredSign _ hm]
     exact congrArg _ (GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
       simp)
   · rcases p with ⟨v, _ | _⟩ <;> simp

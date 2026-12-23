@@ -83,18 +83,21 @@ open AbelianFlux HardCoreBoson GaugeSystem Digital DigitalPart
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) {L : ℕ} [NeZero L]
   (hL : 2 ∣ L)
 
+/-- The configurations of the matter of the torus. -/
+local notation "ℳ" => MatterConfig (ZMod L × ZMod L)
+
 /-- **The number of fermions at the vertices of a parity**: `N_e = Σ_{x even} ψ†(x) ψ(x)` for
 `p = 0` and `N_o = Σ_{x odd} ψ†(x) ψ(x)` for `p = 1`. Source: arXiv:1607.08121,
 lines 1768–1797. -/
 def parityNumber (p : ZMod 2) :
-    Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ :=
+    Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ :=
   ∑ v with plaquetteParity hL v = p, (torusSystem c hL).matterEmb v (number ℂ)
 
 /-- **The total number of fermions is diagonal**: `N_e + N_o` is the diagonal matrix of the
 number of occupied vertices of a configuration. Source: arXiv:1607.08121, lines 1799–1803. -/
 theorem parityNumber_add_parityNumber :
     parityNumber c hL 0 + parityNumber c hL 1 =
-      Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+      Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
         ((∑ v, ((q.2 : ZMod L × ZMod L → Bool) v).toNat : ℕ) : ℂ) := by
   have h1 : (Finset.univ.filter fun v ↦ plaquetteParity hL v = 1) =
       Finset.univ.filter fun v ↦ ¬plaquetteParity hL v = 0 :=
@@ -102,7 +105,7 @@ theorem parityNumber_add_parityNumber :
       rcases plaquetteParity_eq_zero_or_eq_one hL v with h | h <;> simp [h]
   rw [parityNumber, parityNumber, h1, Finset.sum_filter_add_sum_filter_not]
   have hv : ∀ v, (torusSystem c hL).matterEmb v (number ℂ) =
-      Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+      Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
         if (q.2 : ZMod L × ZMod L → Bool) v then 1 else 0 :=
     fun v ↦ GroupElement.matrixSystem_matterEmb_diagEnd _ _ v _
   rw [Finset.sum_congr rfl fun v _ ↦ hv v]
@@ -160,14 +163,14 @@ variable (lamGM : ℂ)
 /-- **The hops forward of a link set**, `F_k = λ_GM Σ_e ψ†_x U_e ψ_y` over the links `e` of the
 set `k` from `x` to `y`. Source: arXiv:1607.08121, lines 410–418 and 1764–1797. -/
 def forwardHop (k : DigitalPart) :
-    Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ :=
+    Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ :=
   ∑ e with linkPart hL e = k,
     lamGM • (torusSystem c hL).fermionHopping (fun _ ↦ parity ℂ) (.forward e (.nil _))
 
 /-- **The hops back of a link set**, `B_k = λ̄_GM Σ_e ψ†_y U_e† ψ_x` over the links `e` of the
 set `k` from `x` to `y`. Source: arXiv:1607.08121, lines 410–418 and 1764–1797. -/
 def backwardHop (k : DigitalPart) :
-    Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ :=
+    Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ :=
   ∑ e with linkPart hL e = k,
     star lamGM • (torusSystem c hL).fermionHopping (fun _ ↦ parity ℂ) (.backward e (.nil _))
 
@@ -240,7 +243,7 @@ omit [LinearOrder (ZMod L × ZMod L)] in
 it multiplies every configuration by the product of `u_x` over its occupied vertices
 (`LGT.FiniteGroupFermion.coe_phaseGaugeUnit`). Source: arXiv:1607.08121, lines 1812–1819. -/
 def phaseGaugeUnit (u : ZMod L × ZMod L → ℂ) (hu : ∀ x, u x ≠ 0) :
-    (Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ)ˣ where
+    (Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ)ˣ where
   val := (torusSystem c hL).jwStringOn (fun v ↦ powNumber ℂ (u v)) Finset.univ
   inv := (torusSystem c hL).jwStringOn (fun v ↦ powNumber ℂ (u v)⁻¹) Finset.univ
   val_inv := by
@@ -254,26 +257,26 @@ omit [LinearOrder (ZMod L × ZMod L)] in
 /-- **`V = Π_x u_x^{n_x}` is diagonal**: it is the diagonal matrix of the products of `u_x`
 over the occupied vertices `x` of a configuration. -/
 theorem coe_phaseGaugeUnit (u : ZMod L × ZMod L → ℂ) (hu : ∀ x, u x ≠ 0) :
-    (phaseGaugeUnit c hL u hu : Matrix (TorusConfig L G (MatterConfig L))
-        (TorusConfig L G (MatterConfig L)) ℂ) =
-      Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+    (phaseGaugeUnit c hL u hu : Matrix (TorusConfig L G (ℳ))
+        (TorusConfig L G (ℳ)) ℂ) =
+      Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
         ∏ v, if (q.2 : ZMod L × ZMod L → Bool) v then u v else 1 :=
   GroupElement.matrixSystem_jwStringOn_diagEnd _ _ _ _
 
 omit [LinearOrder (ZMod L × ZMod L)] in
 /-- `V⁻¹` is the diagonal matrix of the products of `u_x⁻¹` over the occupied vertices. -/
 theorem coe_phaseGaugeUnit_inv (u : ZMod L × ZMod L → ℂ) (hu : ∀ x, u x ≠ 0) :
-    (↑(phaseGaugeUnit c hL u hu)⁻¹ : Matrix (TorusConfig L G (MatterConfig L))
-        (TorusConfig L G (MatterConfig L)) ℂ) =
-      Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+    (↑(phaseGaugeUnit c hL u hu)⁻¹ : Matrix (TorusConfig L G (ℳ))
+        (TorusConfig L G (ℳ)) ℂ) =
+      Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
         ∏ v, if (q.2 : ZMod L × ZMod L → Bool) v then (u v)⁻¹ else 1 :=
   GroupElement.matrixSystem_jwStringOn_diagEnd _ _ _ _
 
 /-- `V` multiplies the hop from `x` to `y` by `u_x / u_y`. -/
 theorem isPhased_phaseGaugeUnit (u : ZMod L × ZMod L → ℂ) (hu : ∀ x, u x ≠ 0)
     {x y : ZMod L × ZMod L} (path : (squareTorus L).Path x y) :
-    IsPhased (phaseGaugeUnit c hL u hu : Matrix (TorusConfig L G (MatterConfig L))
-        (TorusConfig L G (MatterConfig L)) ℂ) (u x / u y)
+    IsPhased (phaseGaugeUnit c hL u hu : Matrix (TorusConfig L G (ℳ))
+        (TorusConfig L G (ℳ)) ℂ) (u x / u y)
       ((torusSystem c hL).fermionHopping (fun _ ↦ parity ℂ) path) := by
   rw [div_eq_mul_inv]
   exact (torusSystem c hL).isPhased_jwStringOn_fermionHopping _ _ u (fun v ↦ (u v)⁻¹)
@@ -304,8 +307,8 @@ theorem isPhaseGauge_phaseGauge {ζ ζ' : ℂ} (hζ : ζ ≠ 0) (hζ' : ζ' ≠ 
 
 /-- The phased gauge–matter step of a link set, written with the part `H_k` of the model:
 `W'_k = e^{w' N} e^{z H_k} e^{w N}`. Source: arXiv:1607.08121, lines 1381–1397. -/
-theorem phasedStep_eq (N : Matrix (TorusConfig L G (MatterConfig L))
-      (TorusConfig L G (MatterConfig L)) ℂ) (z w w' : ℂ) {k : DigitalPart}
+theorem phasedStep_eq (N : Matrix (TorusConfig L G (ℳ))
+      (TorusConfig L G (ℳ)) ℂ) (z w w' : ℂ) {k : DigitalPart}
     (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
     phasedStep N (forwardHop c hL lamGM) (backwardHop c hL lamGM) z w w' k =
       exp (w' • N) * exp (z • parts c hL elec helec lamE lamB lamGM m k) * exp (w • N) := by
@@ -327,7 +330,7 @@ the phase is `e^{-i(2θ+2θ')N}` and the condition is `e^{iLθ} = e^{iLθ'} = 1`
 physical effect. Source: arXiv:1607.08121, lines 1758–1819. -/
 theorem phased_gaugeMatter_mul_eq_conj (z w w' : ℂ) (hw : Complex.exp (-w) ^ L = 1)
     (hw' : Complex.exp (-w') ^ L = 1)
-    {Y : Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ} {N : ℂ}
+    {Y : Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ} {N : ℂ}
     (hY : (parityNumber c hL 0 + parityNumber c hL 1) * Y = N • Y) :
     exp (w' • parityNumber c hL 1) *
           exp (z • parts c hL elec helec lamE lamB lamGM m oddHorizontal) *
@@ -372,8 +375,8 @@ diagonal matrix of `Π_x u_x^{n_x}`, the product of `u_x` over the occupied vert
 number of fermions is conserved)" the middle phase is global, and the twists are gauged away.
 Source: arXiv:1607.08121, lines 1758–1819. -/
 theorem phased_gaugeMatter_mulVec_eq (z w w' : ℂ) (hw : Complex.exp (-w) ^ L = 1)
-    (hw' : Complex.exp (-w') ^ L = 1) {N : ℕ} {ψ : TorusConfig L G (MatterConfig L) → ℂ}
-    (hψ : ∀ q : TorusConfig L G (MatterConfig L), ψ q ≠ 0 →
+    (hw' : Complex.exp (-w') ^ L = 1) {N : ℕ} {ψ : TorusConfig L G (ℳ) → ℂ}
+    (hψ : ∀ q : TorusConfig L G (ℳ), ψ q ≠ 0 →
       ∑ v, ((q.2 : ZMod L × ZMod L → Bool) v).toNat = N) :
     (exp (w' • parityNumber c hL 1) *
           exp (z • parts c hL elec helec lamE lamB lamGM m oddHorizontal) *
@@ -388,21 +391,21 @@ theorem phased_gaugeMatter_mulVec_eq (z w w' : ℂ) (hw : Complex.exp (-w) ^ L =
           exp (z • parts c hL elec helec lamE lamB lamGM m evenVertical) *
           exp (w • parityNumber c hL 0))) *ᵥ ψ =
       Complex.exp ((2 * w + 2 * w') * N) •
-        ((Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+        ((Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
               ∏ v, if (q.2 : ZMod L × ZMod L → Bool) v then
                 phaseGauge hL (Complex.exp (-w)) (Complex.exp (-w')) v else 1) *
           (exp (z • parts c hL elec helec lamE lamB lamGM m oddHorizontal) *
             exp (z • parts c hL elec helec lamE lamB lamGM m oddVertical) *
             exp (z • parts c hL elec helec lamE lamB lamGM m evenHorizontal) *
             exp (z • parts c hL elec helec lamE lamB lamGM m evenVertical)) *
-          Matrix.diagonal fun q : TorusConfig L G (MatterConfig L) ↦
+          Matrix.diagonal fun q : TorusConfig L G (ℳ) ↦
             ∏ v, if (q.2 : ZMod L × ZMod L → Bool) v then
               (phaseGauge hL (Complex.exp (-w)) (Complex.exp (-w')) v)⁻¹
               else 1) *ᵥ ψ := by
-  set Y : Matrix (TorusConfig L G (MatterConfig L)) (TorusConfig L G (MatterConfig L)) ℂ :=
+  set Y : Matrix (TorusConfig L G (ℳ)) (TorusConfig L G (ℳ)) ℂ :=
     Matrix.of fun i _ ↦ ψ i
-  have hcol : ∀ (A : Matrix (TorusConfig L G (MatterConfig L))
-      (TorusConfig L G (MatterConfig L)) ℂ) (q : TorusConfig L G (MatterConfig L)),
+  have hcol : ∀ (A : Matrix (TorusConfig L G (ℳ))
+      (TorusConfig L G (ℳ)) ℂ) (q : TorusConfig L G (ℳ)),
       (A * Y) q q = (A *ᵥ ψ) q := fun A q ↦ by
     simp [Y, Matrix.mul_apply, Matrix.mulVec, dotProduct]
   have hY : (parityNumber c hL 0 + parityNumber c hL 1) * Y = (N : ℂ) • Y := by

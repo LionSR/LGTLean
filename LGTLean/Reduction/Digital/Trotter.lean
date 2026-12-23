@@ -42,6 +42,8 @@ the statement here carries `|t|³` and holds for every real `t`.
 
 ## Main definitions
 
+* `ProductFormula.trotter`, `ProductFormula.symmetricTrotter` — the product formulas `𝒰_N(t)`
+  and `𝒰_{2,N}(t)`.
 * `ProductFormula.nestedSum` — `∑_k (‖[[A_k, R_k], R_k]‖ + ½ ‖[[A_k, R_k], A_k]‖)`.
 
 ## Main results
@@ -49,8 +51,6 @@ the statement here carries `|t|³` and holds for every real `t`.
 * `ProductFormula.norm_exp_mul_mul_exp_neg_sub_le` — `‖e^{sx} c e^{-sx} - c‖ ≤ s ‖[x, c]‖`.
 * `ProductFormula.commSum_ofFn`, `ProductFormula.nestedSum_ofFn` — the commutator sums over
   `List.ofFn` as sums over positions.
-* `ProductFormula.norm_sum_mul_sum_sub_le` — the commutator of two sums of terms, counting only
-  the pairs that need not commute.
 * `ProductFormula.norm_exp_mul_exp_mul_exp_sub_exp_le_nested` — one symmetric step for two
   elements, in nested commutators.
 * `ProductFormula.norm_symmStep_sub_exp_le_nested` — one symmetric step for a family.
@@ -223,12 +223,14 @@ section Sums
 
 variable {M : Type*} [AddCommMonoid M]
 
-private theorem sum_filter_zero_lt {p : ℕ} (g : Fin (p + 1) → M) :
+/-- The sum over the positions after the first one. -/
+theorem sum_filter_zero_lt {p : ℕ} (g : Fin (p + 1) → M) :
     ∑ j with (0 : Fin (p + 1)) < j, g j = ∑ j : Fin p, g j.succ := by
   rw [Finset.sum_filter, Fin.sum_univ_succ]
   simp [Fin.succ_pos]
 
-private theorem sum_filter_succ_lt {p : ℕ} (i : Fin p) (g : Fin (p + 1) → M) :
+/-- The sum over the positions after `i + 1`. -/
+theorem sum_filter_succ_lt {p : ℕ} (i : Fin p) (g : Fin (p + 1) → M) :
     ∑ j with i.succ < j, g j = ∑ j with i < j, g j.succ := by
   rw [Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_succ]
   simp [Fin.succ_lt_succ_iff]
@@ -437,28 +439,6 @@ theorem norm_mul_sub_mul_le (a b : R) : ‖a * b - b * a‖ ≤ 2 * ‖a‖ * �
     _ ≤ ‖a‖ * ‖b‖ + ‖b‖ * ‖a‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
     _ = 2 * ‖a‖ * ‖b‖ := by ring
 
-/-- **The commutator of two sums of local terms.** If `f a` and `g b` commute unless `r a b`
-(for local terms: unless their supports meet), then
-`‖[∑_a f a, ∑_b g b]‖ ≤ ∑_a ∑_{b, r a b} 2 ‖f a‖ ‖g b‖`. -/
-theorem norm_sum_mul_sum_sub_le {α β : Type*} (s : Finset α) (s' : Finset β) (f : α → R)
-    (g : β → R) (r : α → β → Prop) [∀ a b, Decidable (r a b)]
-    (hc : ∀ a ∈ s, ∀ b ∈ s', ¬r a b → Commute (f a) (g b)) :
-    ‖(∑ a ∈ s, f a) * ∑ b ∈ s', g b - (∑ b ∈ s', g b) * ∑ a ∈ s, f a‖ ≤
-      ∑ a ∈ s, ∑ b ∈ s' with r a b, 2 * ‖f a‖ * ‖g b‖ := by
-  have e : (∑ a ∈ s, f a) * ∑ b ∈ s', g b - (∑ b ∈ s', g b) * ∑ a ∈ s, f a =
-      ∑ a ∈ s, ∑ b ∈ s' with r a b, (f a * g b - g b * f a) := by
-    rw [Finset.sum_mul_sum, Finset.sum_mul_sum, Finset.sum_comm (s := s'),
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun a ha ↦ ?_
-    rw [← Finset.sum_sub_distrib, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun b hb ↦ ?_
-    split_ifs with h
-    · rfl
-    · rw [(hc a ha b hb h).eq, sub_self]
-  rw [e]
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ ↦ (norm_sum_le _ _).trans
-    (Finset.sum_le_sum fun b _ ↦ norm_mul_sub_mul_le _ _))
-
 end Commutator
 
 /-! ### The bounds of arXiv:1804.02082 -/
@@ -467,18 +447,28 @@ section Source
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} (H : Fin p → Matrix n n ℂ)
 
+/-- **The first-order product formula** `𝒰_N(t) = (∏_j e^{-i H_j t/N})^N`, the product written
+with `H_1` on the left. arXiv:1804.02082, lines 532–534. -/
+noncomputable def trotter (t : ℝ) (N : ℕ) : Matrix n n ℂ :=
+  (List.ofFn fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N
+
+/-- **The symmetric second-order product formula**
+`𝒰_{2,N}(t) = (e^{-i H_1 t/2N} ⋯ e^{-i H_p t/2N} e^{-i H_p t/2N} ⋯ e^{-i H_1 t/2N})^N`, in which
+the two middle factors are `e^{-i H_p t/N}`. arXiv:1804.02082, `ZweiteOrdnung`,
+lines 543–548. -/
+noncomputable def symmetricTrotter (t : ℝ) (N : ℕ) : Matrix n n ℂ :=
+  ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
+    (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N
+
 /-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 532–541). For
-Hermitian `H_1, …, H_p` with sum `H`, `𝒰(t) = e^{-itH}` and
-`𝒰_N(t) = (∏_j e^{-i H_j t/N})^N`, the product written with `H_1` on the left,
+Hermitian `H_1, …, H_p` with sum `H` and `𝒰(t) = e^{-itH}`,
 `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{j<k} ‖[H_j, H_k]‖`. -/
 theorem norm_exp_sub_trotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : ℕ} (hN : 0 < N) :
-    ‖exp ((-Complex.I * t) • ∑ j, H j) -
-        (List.ofFn fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N‖ ≤
+    ‖exp ((-Complex.I * t) • ∑ j, H j) - trotter H t N‖ ≤
       t ^ 2 / (2 * N) * ∑ j, ∑ k with j < k, ‖H j * H k - H k * H j‖ := by
   have h := norm_lieEvolution_sub_le hH (List.ofFn Fin.rev) t hN
-  have hprod : lieEvolution H (List.ofFn Fin.rev) t N =
-      (List.ofFn fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N := by
-    rw [lieEvolution_eq, List.map_ofFn, reverse_ofFn]
+  have hprod : lieEvolution H (List.ofFn Fin.rev) t N = trotter H t N := by
+    rw [trotter, lieEvolution_eq, List.map_ofFn, reverse_ofFn]
     simp only [Function.comp_def, Fin.rev_rev, exp_neg_I_mul_smul, neg_div]
   have hgen : gen H (List.ofFn Fin.rev) = ∑ j, H j := by
     rw [gen, List.map_ofFn, List.sum_ofFn]
@@ -495,16 +485,12 @@ theorem norm_exp_sub_trotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : �
   exact h
 
 /-- **Second-order Trotter error** (arXiv:1804.02082, `ZweiteOrdnung` and `Secondorder`,
-lines 543–557). For Hermitian `H_1, …, H_p` with sum `H` and the symmetric product
-`𝒰_{2,N}(t) = (e^{-i H_1 t/2N} ⋯ e^{-i H_p t/2N} e^{-i H_p t/2N} ⋯ e^{-i H_1 t/2N})^N`, in which
-the two middle factors are `e^{-i H_p t/N}`,
+lines 543–557). For Hermitian `H_1, …, H_p` with sum `H`,
 `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) ∑_k (‖[[H_k, R_k], R_k]‖ + ½ ‖[[H_k, R_k], H_k]‖)` with
 `R_k = H_{k+1} + ⋯ + H_p`. The term `k = p` of the sum vanishes; the source sums to `p - 1`. -/
 theorem norm_exp_sub_symmetricTrotter_le (hH : ∀ j, (H j).IsHermitian) (t : ℝ) {N : ℕ}
     (hN : 0 < N) :
-    ‖exp ((-Complex.I * t) • ∑ j, H j) -
-        ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
-          (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N‖ ≤
+    ‖exp ((-Complex.I * t) • ∑ j, H j) - symmetricTrotter H t N‖ ≤
       |t| ^ 3 / (12 * N ^ 2) * ∑ k, (‖(H k * ∑ j with k < j, H j - (∑ j with k < j, H j) * H k) *
         ∑ j with k < j, H j - (∑ j with k < j, H j) * (H k * ∑ j with k < j, H j -
           (∑ j with k < j, H j) * H k)‖ +
@@ -517,11 +503,9 @@ theorem norm_exp_sub_symmetricTrotter_le (hH : ∀ j, (H j).IsHermitian) (t : �
     congr 2
     push_cast
     ring
-  have hprod : strangEvolution H (List.ofFn id) t N =
-      ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
-        (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N := by
-    rw [strangEvolution, strang, symmStep, step, step, List.map_reverse, List.reverse_reverse,
-      List.map_ofFn]
+  have hprod : strangEvolution H (List.ofFn id) t N = symmetricTrotter H t N := by
+    rw [symmetricTrotter, strangEvolution, strang, symmStep, step, step, List.map_reverse,
+      List.reverse_reverse, List.map_ofFn]
     simp only [Function.comp_def, id, hfac]
   have hgen : gen H (List.ofFn id) = ∑ j, H j := by
     rw [gen, List.map_ofFn, List.sum_ofFn]

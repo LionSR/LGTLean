@@ -215,6 +215,23 @@ theorem IsGroupElementBasis.commute_Urev (hP : ℓ.IsGroupElementBasis P) (g : G
   rw [hP.Urev_eq]
   exact hP.commute_sum _ g
 
+/-- A link with projections onto the group elements is invertible: `U` and `Urev` act on the
+range of `P_g` as the inverse matrices `D(g)` and `D(g⁻¹)`. -/
+theorem IsGroupElementBasis.isInvertible (hP : ℓ.IsGroupElementBasis P) : ℓ.IsInvertible := by
+  classical
+  have key : ∀ {f f' : G → Matrix n n 𝕜}, (∀ g, f g * f' g = 1) → ∀ a b,
+      ∑ c, (∑ g, f g a c • P g) * ∑ h, f' h c b • P h = (1 : Matrix n n A) a b := by
+    intro f f' h a b
+    simp only [Finset.sum_mul_sum, smul_mul_smul_comm, hP.complete.mul_eq, smul_ite, smul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rw [Finset.sum_comm]
+    simp only [← Finset.sum_smul, ← Matrix.mul_apply, h, Matrix.one_apply]
+    split_ifs <;> simp [hP.complete.complete]
+  constructor <;> refine Matrix.ext fun a b ↦ ?_ <;>
+    simp only [Matrix.mul_apply, hP.U_eq, hP.Urev_eq]
+  · exact key (fun g ↦ by rw [← map_mul, mul_inv_cancel, map_one]) a b
+  · exact key (fun g ↦ by rw [← map_mul, inv_mul_cancel, map_one]) a b
+
 end GaugeLink
 
 namespace GroupElement
