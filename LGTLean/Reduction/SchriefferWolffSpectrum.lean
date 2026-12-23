@@ -58,49 +58,6 @@ open scoped InnerProductSpace Real
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-! ### Weyl's inequality up to a unitary -/
-
-section Weyl
-
-variable {n : ℕ} {S T : E →ₗ[ℂ] E}
-
-private theorem eigenvalues_le_of_isometry (hS : S.IsSymmetric) (hT : T.IsSymmetric)
-    (hn : Module.finrank ℂ E = n) (W : E ≃ₗᵢ[ℂ] E) {η : ℝ}
-    (hη : ∀ x, ‖T (W x) - W (S x)‖ ≤ η * ‖x‖) (i : Fin n) :
-    hT.eigenvalues hn i ≤ hS.eigenvalues hn i + η := by
-  set Z := span ℂ (hS.eigenvectorBasis hn '' Set.Ici i)
-  refine hT.eigenvalue_le_of_trial_subspace hn (Z.map (W.toLinearEquiv : E →ₗ[ℂ] E)) _ ?_ i ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    have h1 := Feshbach.re_inner_apply_le_of_mem_span_Ici hS hn i hx
-    change (⟪W x, T (W x)⟫_ℂ).re ≤ _ * ‖W x‖ ^ 2
-    have h2 : ⟪W x, T (W x)⟫_ℂ = ⟪x, S x⟫_ℂ + ⟪W x, T (W x) - W (S x)⟫_ℂ := by
-      rw [inner_sub_right, W.inner_map_map]
-      ring
-    have h3 := (RCLike.re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) (W x) (T (W x) - W (S x)))
-    have h4 := mul_le_mul_of_nonneg_left (hη x) (norm_nonneg x)
-    rw [h2, Complex.add_re, W.norm_map]
-    rw [W.norm_map] at h3
-    change (⟪x, S x⟫_ℂ).re ≤ _ at h1
-    change (⟪W x, T (W x) - W (S x)⟫_ℂ).re ≤ _ at h3
-    nlinarith
-  · rw [LinearEquiv.finrank_map_eq, Feshbach.finrank_span_eigenvectorBasis_Ici hS hn i]
-
-/-- **Weyl's inequality up to a unitary**: if `‖T W x - W S x‖ ≤ η ‖x‖` for a unitary `W`, the
-sorted eigenvalues of `S` and `T` differ by at most `η`. -/
-theorem abs_eigenvalues_sub_le_of_isometry (hS : S.IsSymmetric) (hT : T.IsSymmetric)
-    (hn : Module.finrank ℂ E = n) (W : E ≃ₗᵢ[ℂ] E) {η : ℝ}
-    (hη : ∀ x, ‖T (W x) - W (S x)‖ ≤ η * ‖x‖) (i : Fin n) :
-    |hS.eigenvalues hn i - hT.eigenvalues hn i| ≤ η := by
-  have h1 := eigenvalues_le_of_isometry hS hT hn W hη i
-  have h2 := eigenvalues_le_of_isometry hT hS hn W.symm (η := η) (fun x ↦ ?_) i
-  · exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
-  · have h3 := hη (W.symm x)
-    rw [W.apply_symm_apply, W.symm.norm_map] at h3
-    rw [← W.norm_map, map_sub, W.apply_symm_apply, norm_sub_rev]
-    exact h3
-
-end Weyl
-
 variable [CompleteSpace E]
 
 /-- **The effective Hamiltonian to second order**, without the penalty: `T = 𝒟(V) + T₂`. -/
@@ -176,7 +133,7 @@ theorem abs_eigenvalues_sub_le (hl : 0 < lam) (hzJ : z * J ≤ lam) {d : ℕ}
         (L.isSymmetric_effective (lam := lam)).eigenvalues hd i| ≤
       300 * Fintype.card κ * z ^ 2 * J ^ 3 / lam ^ 2 := by
   obtain ⟨W, hW⟩ := L.exists_isometry hl hzJ
-  exact abs_eigenvalues_sub_le_of_isometry _ _ hd W hW i
+  exact Perturbation.abs_eigenvalues_sub_le_of_isometry _ _ hd hd W hW i
 
 variable {K : Submodule ℂ E} {R : E →ₗ[ℂ] E} (hoff : IsOffDiagonal h V Y)
   (H : IsPenalty h) (hK : ∀ x, x ∈ K ↔ ∀ n, h n x = 0)

@@ -206,7 +206,7 @@ theorem basisInner_siteBasis : ManyBody.basisInner siteBasis = fockInner (Fin 2)
 
 /-- The colour charge `Q^α = ½ Σ_{ab} c†_a (σ_α)_{ab} c_b`. Source: arXiv:1505.04441, line 72. -/
 def charge (α : Fin 3) : Module.End ℂ Site :=
-  ∑ a, ∑ b, ((1 / 2 : ℂ) * SU2Half.pauli α a b) • (cdag a * c b)
+  ∑ a, ∑ b, ((1 / 2 : ℂ) * SpinCover.pauli α a b) • (cdag a * c b)
 
 /-- **`(Q^α)² = ¼ (n_r - n_g)²`** for every `α`. Source: arXiv:1505.04441, line 107. -/
 theorem charge_sq (α : Fin 3) :
@@ -215,10 +215,10 @@ theorem charge_sq (α : Fin 3) :
   rcases x with _ | a | _
   · simp [charge, number]
   · fin_cases α <;> fin_cases a <;>
-      simp [charge, number, SU2Half.pauli, Fin.sum_univ_two, smul_smul] <;>
+      simp [charge, number, SpinCover.pauli, Fin.sum_univ_two, smul_smul] <;>
       ring_nf <;> simp [Complex.I_sq]
   · fin_cases α <;>
-      simp [charge, number, SU2Half.pauli, ε, Fin.sum_univ_two]
+      simp [charge, number, SpinCover.pauli, ε, Fin.sum_univ_two]
 
 end SU2Fermion
 
