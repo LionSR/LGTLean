@@ -46,7 +46,9 @@ $\frac{1}{g^2}$ by $|\beta|$.
 \section{Deviation}
 
 \begin{enumerate}
-\item Only the abelian theories are treated, not $SU(N)$.
+\item Only the abelian theories are treated here. For $SU(2)$ see
+  \texttt{zcr16\_su2\_mass\_gap\_confinement.tex}; $SU(N)$ with $N\ge3$ is not
+  treated.
 \item Compact QED carries a flux cutoff $M$. The constants do not depend on
   $M$, but the limit $M\to\infty$ is not taken.
 \item The lattice is finite. The constants do not depend on its size, but the
@@ -69,7 +71,7 @@ $\frac{1}{g^2}$ by $|\beta|$.
 \texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). Elimination: item~2 by the
 convergence of the low eigenvalues of the cut off Hamiltonians as $M\to\infty$,
 as in \texttt{LGTLean/Examples/ZNLimitSpectrum.lean}; item~1 needs
-the representation basis of $SU(N)$ links with a cutoff; items~3 and~4 are
+the representation basis of $SU(N)$ links with a cutoff, $N\ge3$; items~3 and~4 are
 outside the scope of the library.
 
 \end{document}

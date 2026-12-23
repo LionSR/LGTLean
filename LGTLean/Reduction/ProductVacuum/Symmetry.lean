@@ -237,6 +237,13 @@ theorem ofMatrix_piKronecker_mul_creation (hw : FixesVacuum o w) (T : Config X �
   exact Finset.sum_congr rfl fun y' _ ↦ Finset.sum_congr rfl fun x _ ↦ by ring
 
 /-- A product matrix that fixes the vacuum fixes the vacuum configuration. -/
+theorem FixesVacuum.piKronecker_mulVec_vacuum (hw : FixesVacuum o w) :
+    Matrix.piKronecker w *ᵥ Pi.single o 1 = Pi.single o 1 := by
+  funext x
+  rw [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.piKronecker_apply, Pi.single_apply]
+  simp only [hw.apply_right, prod_ite_zero', funext_iff, Finset.prod_const_one]
+
+/-- A product matrix that fixes the vacuum fixes the vacuum vector of the `ℓ¹` space. -/
 theorem ofMatrix_piKronecker_vacuum (hw : FixesVacuum o w) :
     ofMatrix (Matrix.piKronecker w) (ket o) = ket o := by
   ext x
