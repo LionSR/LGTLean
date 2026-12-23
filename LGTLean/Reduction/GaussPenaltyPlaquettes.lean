@@ -33,8 +33,8 @@ corners determine the plaquette, such as the square torus with sides at least th
 Hamiltonian is `-(2λ)⁻¹` times this operator (`LGT.GaussPenaltyBound.effectiveWith`).
 
 Source: Zohar, Cirac and Reznik, arXiv:1204.6574, lines 176–202, and arXiv:1208.4299, lines
-125–145 and 385–395. For the coefficients printed there see `LGTLean.Examples.PenaltySpinSpectrum` and
-`docs/paper-gaps/zcr12_spin_penalty_coefficients.tex`.
+125–145 and 385–395. For the coefficients printed there see
+`LGTLean.Examples.PenaltySpinSpectrum` and `docs/paper-gaps/zcr12_spin_penalty_coefficients.tex`.
 
 ## Main definitions
 
