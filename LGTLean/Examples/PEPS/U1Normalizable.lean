@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PEPS.U1Untruncated
 import LGTLean.States.PEPS.SquareSummable
+import Mathlib.Analysis.Complex.Circle
 
 /-!
 # Normalizable `U(1)` gauge-invariant PEPS with all integer fluxes

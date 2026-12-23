@@ -64,13 +64,13 @@ Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqs
   intermediate spins is finite, by the triangle rule.
 * `LGT.PEPS.SU2CG.cgTensor_of_lowestWeight` — the entries at lowest weight are the weights `α`.
 * `LGT.PEPS.SU2CG.cgTensor_rowSym` — `eqsym1` for any families of spins, such as all spins;
-  `LGT.PEPS.SU2CG.vertexTensor_sym`, `LGT.PEPS.SU2CG.cgTensor_sym` for finite families.
+  `LGT.PEPS.SU2CG.vertexTensor_sym` for the vertex tensor with given intermediate spins.
 * `LGT.PEPS.SU2CG.gpeps_cgTensor_rowInvariant` — **gauge invariance of the state** without
   truncation, for arbitrary weights.
-* `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant`, `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_SU2` —
-  the case of finitely many spins, for any group mapped into `SL(2, ℂ)` and for `SU(2)`.
-* `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus` — the same on the square lattice of the
-  source (`LGT.PEPS.SU2CG.squareLegOrder`), with periodic boundary conditions.
+* `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant` — the case of finitely many spins, for any group
+  mapped into `SL(2, ℂ)`, such as `SU(2)` by `LGT.PEPS.SU2CG.fundamentalRep`.
+* `LGT.PEPS.SU2CG.gpeps_cgTensor_invariant_squareTorus` — the same for `SU(2)` on the square
+  lattice of the source (`LGT.PEPS.SU2CG.squareLegOrder`), with periodic boundary conditions.
 -/
 
 open Matrix TauCeti.SU2 LGT.SU2Irreps
@@ -723,17 +723,6 @@ variable {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E] {Λ : Lattice
   [DecidableEq ιP] (sP : ιP → ℕ) {G : Type*} [Group G] {ρ : G →* Matrix (Fin 2) (Fin 2) ℂ}
   (hρ : ∀ g, (ρ g).det = 1)
 
-include hρ in
-/-- **The virtual Gauss law** `eqsym1` for finitely many spins on every leg and on the matter: the
-case of `cgTensor_rowSym` in which the sums run over finite sets. Source: arXiv:1511.08426,
-`CGtensor` (lines 325–331) and `eqsym1` (lines 306–311), Appendix A (lines 788–866). -/
-theorem cgTensor_sym (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ) (v : V) (g : G)
-    (η : LocalConfig Λ.src Λ.dst (fun _ : E ↦ SpinBasis s) v) (p : SpinBasis sP) :
-    ∑ p', spinRep ρ sP g p p' * cgTensor o s sP α v η p' =
-      ∑ η', RepBasis.legAction (spinRep ρ s) Λ g v η η' * cgTensor o s sP α v η' p := by
-  have h := cgTensor_rowSym o s sP α v hρ g η p
-  rwa [finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype] at h
-
 /-- The defining representation of `SU(2)` on `ℂ²`, the inclusion into the `2 × 2` matrices; its
 Wigner matrices `D^j(g)` are the representations of spin `j` (`D^{1/2}(g) = g`,
 `LGT.SU2Irreps.wigner_spinHalf`). Source: arXiv:1511.08426, the Wigner matrices of
@@ -760,22 +749,6 @@ theorem gpeps_cgTensor_invariant (α : V → ι → ι → ι → ι → ιP →
         fun e ↦ RepBasis.linkTensor Sigma.fst (β e) := by
   classical
   exact gpeps_cgTensor_rowInvariant o s sP hρ α β k
-
-omit [DecidableEq V] [DecidableEq E] in
-/-- **Gauge invariance of the `SU(2)` Clebsch–Gordan PEPS for `SU(2)`**: the gauge group is
-`SU(2)` itself, acting by the Wigner matrices `D^j(g)` on the legs, the matter and both ends of
-the links. Source: arXiv:1511.08426, `CGtensor` (lines 325–331), Appendix A, `eqBten2`
-(lines 434–437) and lines 414–432. -/
-theorem gpeps_cgTensor_invariant_SU2 (α : V → ι → ι → ι → ι → ιP → ℕ → ℕ → ℂ)
-    (β : E → ι → ℂ) (k : V → SU2) :
-    gaugeOp Λ (fun _ ↦ spinRep fundamentalRep sP)
-        (fun _ ↦ RepBasis.leftHom (spinRep fundamentalRep s))
-        (fun _ ↦ RepBasis.rightHom (spinRep fundamentalRep s)) k
-        (gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
-          fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
-      gpeps Λ (fun _ ↦ SpinBasis s) (cgTensor o s sP α)
-        fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
-  gpeps_cgTensor_invariant o s sP (fun g ↦ g.property.2) α β k
 
 end FiniteSpins
 
@@ -850,7 +823,7 @@ theorem gpeps_cgTensor_invariant_squareTorus
           fun e ↦ RepBasis.linkTensor Sigma.fst (β e)) =
       gpeps (squareTorus L) (fun _ ↦ SpinBasis s) (cgTensor (squareLegOrder L) s sP α)
         fun e ↦ RepBasis.linkTensor Sigma.fst (β e) :=
-  gpeps_cgTensor_invariant_SU2 (squareLegOrder L) s sP α β k
+  gpeps_cgTensor_invariant (squareLegOrder L) s sP (fun g ↦ g.property.2) α β k
 
 end Square
 

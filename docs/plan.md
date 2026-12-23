@@ -1272,7 +1272,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   finitely many nonzero entries and the operators have finite rows, so that all sums are finite;
   the finite statements are instances. States with finitely many nonzero coefficients are vectors
   of `GaugeSystem.tensor`, physical exactly when their coefficients are invariant
-  (`States/PEPS/StateVector.lean`, `LGT.PEPS.toState_mem_physical_iff`); `eqBten2` with infinitely
+  (`States/PEPS/StateVector.lean`, `LGT.PEPS.basisState_mem_physical_iff`); `eqBten2` with infinitely
   many sectors (`LGT.PEPS.RepBasis.gpeps_rowInvariant`); the `U(1)` state with all integer fluxes
   and charges, invariant for arbitrary weights and a nonzero physical vector for link weights of
   finite support (`Examples/PEPS/U1Untruncated.lean`, `LGT.PEPS.U1.integerVector_mem_physical`)
