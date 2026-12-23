@@ -32,7 +32,13 @@ invariants of one representation is also the average of its character
 (`Representation.finrank_invariants_mulVecRepresentation`).
 
 The file also names the contragredient `g ↦ D(g⁻¹)ᵀ` of a matrix representation
-(`Matrix.dualHom`), the representation on the dual space written in the dual basis.
+(`Matrix.dualHom`), the representation on the dual space written in the dual basis, and the
+matrices `M` with `S(h) M = M S'(h)` intertwining two matrix representations
+(`Matrix.repIntertwiners`), which are the invariants of `S ⊗ S'^∨`
+(`Matrix.mem_repIntertwiners_iff`). For representations of a product group that become Kronecker
+products after a regrouping `φ` of their indices, the invariants and the intertwiners are thus
+spanned by products of invariants of the factors
+(`Matrix.invariants_eq_span_of_eq_submatrix`, `Matrix.repIntertwiners_eq_span_of_eq_submatrix`).
 
 The statements mention no gauge theory. They live in this layer only until they move to QICLean
 (`QICLean/Representation/`), together with `Matrix.mulVecRepresentation`
@@ -42,6 +48,9 @@ The statements mention no gauge theory. They live in this layer only until they 
 
 * `Matrix.dualHom` — the contragredient `g ↦ D(g⁻¹)ᵀ` of `D : G →* M_n(R)`.
 * `Matrix.piKroneckerHom` — `k ↦ ⊗_v R_v(k_v)`, a representation of `Π_v G`.
+* `Matrix.kroneckerHom` — the Kronecker product `h ↦ R(h) ⊗ R'(h)` of two representations.
+* `Matrix.repIntertwiners` — the matrices intertwining two matrix representations.
+* `LGT.pairEquiv` — the pairing of two regroupings of indices by vertices.
 
 ## Main results
 
@@ -56,6 +65,11 @@ The statements mention no gauge theory. They live in this layer only until they 
   the dimensions of the invariants of the factors, for any group.
 * `Representation.finrank_invariants_mulVecRepresentation` — the dimension of the invariants of a
   matrix representation of a finite group is the average of its trace.
+* `Matrix.mem_repIntertwiners_iff` — intertwiners are the invariants of `S ⊗ S'^∨`.
+* `Matrix.invariants_eq_span_of_eq_submatrix`, `Matrix.finrank_invariants_of_eq_submatrix`,
+  `Matrix.repIntertwiners_eq_span_of_eq_submatrix`,
+  `Matrix.finrank_repIntertwiners_of_eq_submatrix` — the invariants and the intertwiners of
+  Kronecker products written in regrouped indices, and their dimensions.
 -/
 
 open scoped Matrix Kronecker
@@ -292,5 +306,197 @@ theorem finrank_invariants_piKroneckerHom (R : ∀ v, G →* Matrix (X v) (X v) 
       exact prod_mem_invariants_piKroneckerHom R fun v ↦ (b v (σ v)).2
   rw [hspan, finrank_span_eq_card hli, Fintype.card_pi]
   simp
+
+end Matrix
+
+namespace LGT
+
+variable {V : Type*} {X Y : V → Type*}
+
+/-- **The pairing of two regroupings of indices by vertices**: from `φ : ι ≃ Π_v X_v` and
+`φ' : ι' ≃ Π_v Y_v`, the regrouping `(a, a') ↦ (v ↦ (φ a v, φ' a' v))`. -/
+def pairEquiv {ι ι' : Type*} (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v) :
+    ι × ι' ≃ ∀ v, X v × Y v :=
+  (φ.prodCongr φ').trans (Equiv.arrowProdEquivProdArrow V X Y).symm
+
+theorem pairEquiv_apply {ι ι' : Type*} (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v) (p : ι × ι')
+    (v : V) : pairEquiv φ φ' p v = (φ p.1 v, φ' p.2 v) :=
+  rfl
+
+end LGT
+
+namespace Matrix
+
+variable {G : Type*} [Group G]
+
+section Intertwiners
+
+variable {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+
+/-- **The Kronecker product of two matrix representations**, `h ↦ R(h) ⊗ R'(h)`. -/
+def kroneckerHom (R : G →* Matrix X X ℂ) (R' : G →* Matrix Y Y ℂ) :
+    G →* Matrix (X × Y) (X × Y) ℂ where
+  toFun h := R h ⊗ₖ R' h
+  map_one' := by simp
+  map_mul' h h' := by rw [map_mul, map_mul, mul_kronecker_mul]
+
+@[simp]
+theorem kroneckerHom_apply (R : G →* Matrix X X ℂ) (R' : G →* Matrix Y Y ℂ) (h : G) :
+    kroneckerHom R R' h = R h ⊗ₖ R' h :=
+  rfl
+
+/-- **The intertwiners of two matrix representations** `S` and `S'` of a group: the matrices `M`
+with `S(h) M = M S'(h)` for every `h`. -/
+def repIntertwiners (S : G →* Matrix X X ℂ) (S' : G →* Matrix Y Y ℂ) :
+    Submodule ℂ (Matrix X Y ℂ) where
+  carrier := {M | ∀ h, S h * M = M * S' h}
+  add_mem' {M M'} hM hM' h := by rw [Matrix.mul_add, Matrix.add_mul, hM h, hM' h]
+  zero_mem' h := by rw [Matrix.mul_zero, Matrix.zero_mul]
+  smul_mem' c M hM h := by rw [Matrix.mul_smul, Matrix.smul_mul, hM h]
+
+theorem mem_repIntertwiners {S : G →* Matrix X X ℂ} {S' : G →* Matrix Y Y ℂ}
+    (M : Matrix X Y ℂ) : M ∈ repIntertwiners S S' ↔ ∀ h, S h * M = M * S' h :=
+  Iff.rfl
+
+/-- **Intertwiners are the invariants of `S ⊗ S'^∨`**: `S(h) M = M S'(h)` for every `h` exactly
+when the matrix `M`, read as a vector of its row and column indices, is invariant under
+`S ⊗ S'^∨`. -/
+theorem mem_repIntertwiners_iff (S : G →* Matrix X X ℂ) (S' : G →* Matrix Y Y ℂ)
+    (M : Matrix X Y ℂ) :
+    M ∈ repIntertwiners S S' ↔
+      (fun p : X × Y ↦ M p.1 p.2) ∈
+        (mulVecRepresentation (kroneckerHom S (dualHom S'))).invariants := by
+  simp only [Representation.mem_invariants, mulVecRepresentation_apply, kroneckerHom_apply,
+    kronecker_dualHom_mulVec, mem_repIntertwiners]
+  refine forall_congr' fun h ↦ ⟨fun hM ↦ ?_, fun hM ↦ ?_⟩
+  · rw [hM, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
+  · have hM' : S h * M * S' h⁻¹ = M := by
+      ext a a'
+      exact congrFun hM (a, a')
+    calc S h * M = S h * M * S' h⁻¹ * S' h := by
+          rw [Matrix.mul_assoc _ (S' h⁻¹), ← map_mul, inv_mul_cancel, map_one, Matrix.mul_one]
+      _ = M * S' h := by rw [hM']
+
+/-- The intertwiners of `S` and `S'` are the matrices of the invariant vectors of `S ⊗ S'^∨`. -/
+theorem repIntertwiners_eq_map (S : G →* Matrix X X ℂ) (S' : G →* Matrix Y Y ℂ) :
+    repIntertwiners S S' =
+      (mulVecRepresentation (kroneckerHom S (dualHom S'))).invariants.map
+        ((LinearEquiv.curry ℂ ℂ X Y).trans (Matrix.ofLinearEquiv ℂ) : _ →ₗ[ℂ] _) := by
+  ext M
+  rw [Submodule.mem_map_equiv, mem_repIntertwiners_iff]
+  rfl
+
+/-- **The invariants of a representation written in relabelled indices**: if `S(h)` is `S'(h)` with
+its indices relabelled by `φ`, the invariants of `S` are those of `S'` read through `φ`. -/
+theorem invariants_eq_comap_of_eq_submatrix {S : G →* Matrix X X ℂ} {S' : G →* Matrix Y Y ℂ}
+    (φ : X ≃ Y) (hS : ∀ h, S h = (S' h).submatrix φ φ) :
+    (mulVecRepresentation S).invariants =
+      (mulVecRepresentation S').invariants.comap
+        (LinearEquiv.funCongrLeft ℂ ℂ φ.symm : _ →ₗ[ℂ] _) := by
+  ext c
+  simp only [Submodule.mem_comap, Representation.mem_invariants, mulVecRepresentation_apply,
+    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, hS, submatrix_mulVec_equiv]
+  exact forall_congr' fun h ↦ (Equiv.eq_comp_symm _ _ _).symm
+
+end Intertwiners
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {X Y : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)] [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)] {ι ι' : Type*}
+  [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
+  {S : (V → G) →* Matrix ι ι ℂ} {S' : (V → G) →* Matrix ι' ι' ℂ}
+  {R : ∀ v, G →* Matrix (X v) (X v) ℂ} {R' : ∀ v, G →* Matrix (Y v) (Y v) ℂ}
+
+/-- **The invariants of a representation of the product group that is a Kronecker product after
+regrouping are spanned by products of invariants of the factors**, `a ↦ Π_v T_v(φ a v)`. -/
+theorem invariants_eq_span_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) :
+    (mulVecRepresentation S).invariants =
+      Submodule.span ℂ {c | ∃ T : ∀ v, X v → ℂ,
+        (∀ v, T v ∈ (mulVecRepresentation (R v)).invariants) ∧ c = fun a ↦ ∏ v, T v (φ a v)} := by
+  rw [invariants_eq_comap_of_eq_submatrix φ hS, invariants_piKroneckerHom_eq_span,
+    Submodule.comap_equiv_eq_map_symm, Submodule.map_span]
+  congr 1
+  ext c
+  constructor
+  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+    exact ⟨T, hT, rfl⟩
+  · rintro ⟨T, hT, rfl⟩
+    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+
+/-- **The dimension of the invariants of a representation of the product group that is a
+Kronecker product after regrouping** is the product of the dimensions of the invariants of the
+factors. -/
+theorem finrank_invariants_of_eq_submatrix (φ : ι ≃ ∀ v, X v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) :
+    Module.finrank ℂ (mulVecRepresentation S).invariants =
+      ∏ v, Module.finrank ℂ (mulVecRepresentation (R v)).invariants := by
+  rw [invariants_eq_comap_of_eq_submatrix φ hS, Submodule.comap_equiv_eq_map_symm,
+    LinearEquiv.finrank_map_eq, finrank_invariants_piKroneckerHom]
+
+/-- **The contragredient of a Kronecker product after regrouping** is the Kronecker product of the
+contragredients, after the same regrouping. -/
+theorem dualHom_eq_submatrix (φ : ι ≃ ∀ v, X v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ) (k : V → G) :
+    dualHom S k = (piKroneckerHom (fun v ↦ dualHom (R v)) k).submatrix φ φ := by
+  ext a a'
+  simp [hS, transpose_apply]
+
+/-- **The Kronecker product of two Kronecker products after regrouping** is the Kronecker product
+over the vertices of the Kronecker products of the factors, after the paired regrouping
+`LGT.pairEquiv`. -/
+theorem kroneckerHom_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
+    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') (k : V → G) :
+    kroneckerHom S S' k =
+      (piKroneckerHom (fun v ↦ kroneckerHom (R v) (R' v)) k).submatrix (LGT.pairEquiv φ φ')
+        (LGT.pairEquiv φ φ') := by
+  ext p q
+  simp [hS, hS', kroneckerMap_apply, LGT.pairEquiv_apply, Finset.prod_mul_distrib]
+
+/-- **A matrix intertwines two Kronecker products after regrouping exactly when, with its row and
+column indices regrouped, it is invariant under the Kronecker product over the vertices of the
+representations `R_v ⊗ R'^∨_v`.** -/
+theorem mem_repIntertwiners_iff_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
+    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') (M : Matrix ι ι' ℂ) :
+    M ∈ repIntertwiners S S' ↔
+      (fun c ↦ M (φ.symm fun v ↦ (c v).1) (φ'.symm fun v ↦ (c v).2)) ∈
+        (mulVecRepresentation
+          (piKroneckerHom fun v ↦ kroneckerHom (R v) (dualHom (R' v)))).invariants := by
+  rw [mem_repIntertwiners_iff, invariants_eq_comap_of_eq_submatrix (LGT.pairEquiv φ φ')
+    (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS'))]
+  rfl
+
+/-- **The intertwiners of two representations of the product group that are Kronecker products
+after regrouping are spanned by products of intertwiners of the factors**: the matrices
+`M(a, a') = Π_v T_v(φ a v, φ' a' v)` with `T_v` invariant under `R_v ⊗ R'^∨_v`. -/
+theorem repIntertwiners_eq_span_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
+    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') :
+    repIntertwiners S S' =
+      Submodule.span ℂ {M | ∃ T : ∀ v, X v × Y v → ℂ,
+        (∀ v, T v ∈ (mulVecRepresentation (kroneckerHom (R v) (dualHom (R' v)))).invariants) ∧
+          M = Matrix.of fun a a' ↦ ∏ v, T v (φ a v, φ' a' v)} := by
+  rw [repIntertwiners_eq_map, invariants_eq_span_of_eq_submatrix (LGT.pairEquiv φ φ')
+    (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS')), Submodule.map_span]
+  congr 1
+  ext M
+  constructor
+  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+    exact ⟨T, hT, rfl⟩
+  · rintro ⟨T, hT, rfl⟩
+    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+
+/-- **The dimension of the intertwiners of two Kronecker products after regrouping** is the
+product over the vertices of the dimensions of the intertwiners of the factors. -/
+theorem finrank_repIntertwiners_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : ι' ≃ ∀ v, Y v)
+    (hS : ∀ k, S k = (piKroneckerHom R k).submatrix φ φ)
+    (hS' : ∀ k, S' k = (piKroneckerHom R' k).submatrix φ' φ') :
+    Module.finrank ℂ (repIntertwiners S S') =
+      ∏ v, Module.finrank ℂ
+        (mulVecRepresentation (kroneckerHom (R v) (dualHom (R' v)))).invariants := by
+  rw [repIntertwiners_eq_map, LinearEquiv.finrank_map_eq,
+    finrank_invariants_of_eq_submatrix (LGT.pairEquiv φ φ')
+      (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS'))]
 
 end Matrix
