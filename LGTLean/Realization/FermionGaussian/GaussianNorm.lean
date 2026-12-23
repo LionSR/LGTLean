@@ -87,7 +87,8 @@ theorem fockInner_gaussianState_sq (S T : Matrix n n ℂ) :
     fockInner n (gaussianState S) (gaussianState T) ^ 2 =
       (1 + (S - Sᵀ)ᴴ * (T - Tᵀ)).det := by
   have key : ∀ T : Matrix n n ℂ,
-      secondQ (doubling n) (prodVec (gaussianState T) (gaussianState T)) = pairingState (T - Tᵀ) := fun T ↦ by
+      secondQ (doubling n) (prodVec (gaussianState T) (gaussianState T)) =
+        pairingState (T - Tᵀ) := fun T ↦ by
     rw [prodVec_gaussianState, secondQ_gaussianState, pairingState_eq_gaussianState]
     refine gaussianState_congr ?_
     have h2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = 1 / 2 := by
