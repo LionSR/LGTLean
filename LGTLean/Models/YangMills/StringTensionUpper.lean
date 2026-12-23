@@ -139,8 +139,8 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
 include hD hU
 
 /-- **The energy of the string state on any background, at every coupling**: for traceless
-generators with `Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no link twice, the string
-state `Φ` on the state `ψ` of the pure theory satisfies
+generators with `Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no
+link twice, the string state `Φ` on the state `ψ` of the pure theory satisfies
 `⟨Φ, H Φ⟩ = N (⟨ψ, H ψ⟩ + (g²/2) C |p| ⟨ψ, ψ⟩)`, and `⟨Φ, Φ⟩ = N ⟨ψ, ψ⟩`
 (`LGT.YangMills.latticeInner_pairState`). -/
 theorem latticeInner_pairState_staticHamiltonian {C : ℂ}
