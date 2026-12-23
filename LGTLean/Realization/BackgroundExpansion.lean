@@ -139,7 +139,8 @@ abbrev backgroundSystem :
 
 /-- **A gauge transformation `k` maps `φ ⊗ |𝒢⟩` to `(k φ) ⊗ |k·𝒢⟩`.** Source: arXiv:1710.11013,
 `gaugetrans`, lines 75–94. -/
-theorem gauge_tmul_basisVec [Fintype V] [Fintype E] (k : V → G) (φ : M) (g : E → G) :
+theorem backgroundSystem_gauge_tmul_basisVec [Fintype V] [Fintype E] (k : V → G) (φ : M)
+    (g : E → G) :
     ((backgroundSystem Λ emb hemb matter).gauge k).val (φ ⊗ₜ basisVec 𝕜 g) =
       GaugeSystem.matterPart emb hemb matter k φ ⊗ₜ basisVec 𝕜 (gaugeAct (Λ := Λ) k g) := by
   rw [basisVec, GaugeSystem.withMatter_gauge_tmul_tprod, basisVec]
@@ -169,7 +170,7 @@ theorem gauge_configState (k : V → G) (ψ : (E → G) → M) :
     ((backgroundSystem Λ emb hemb matter).gauge k).val (configState 𝕜 ψ) =
       ∑ g, GaugeSystem.matterPart emb hemb matter k (ψ g) ⊗ₜ
         basisVec 𝕜 (gaugeAct (Λ := Λ) k g) := by
-  simp only [configState_def, map_sum, gauge_tmul_basisVec]
+  simp only [configState_def, map_sum, backgroundSystem_gauge_tmul_basisVec]
 
 /-- **Gauge invariance of `Σ_𝒢 |ψ(𝒢)⟩ ⊗ |𝒢⟩`**: the state is in the gauge-invariant subspace
 exactly when every gauge transformation maps `|ψ(𝒢)⟩` to `|ψ(k·𝒢)⟩`. The source proves the
@@ -297,23 +298,23 @@ variable {G : Type*} {n : Type*} [Fintype n] [DecidableEq n]
 variable (G E) in
 /-- The basis `b_i ⊗ |𝒢⟩` of the matter and the links, orthonormal for the inner product of the
 states. -/
-def configBasis : Module.Basis (κ × (E → G)) ℂ (M ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ))) :=
+def stateBasis : Module.Basis (κ × (E → G)) ℂ (M ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ))) :=
   b.tensorProduct (basisVecBasis ℂ fun _ : E ↦ G)
 
 /-- **The expectation value** `⟨Ψ|X|Ψ⟩ / ⟨Ψ|Ψ⟩` of an observable. -/
 def stateExpect (X : Module.End ℂ (M ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ))))
     (Ψ : M ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ))) : ℂ :=
-  basisInner (configBasis G E b) Ψ (X Ψ) / basisInner (configBasis G E b) Ψ Ψ
+  basisInner (stateBasis G E b) Ψ (X Ψ) / basisInner (stateBasis G E b) Ψ Ψ
 
 variable [Fintype G]
 
 /-- **The inner product of two states is the sum over the configurations of the inner products of
 the matter states.** Source: arXiv:1710.11013, lines 197–204. -/
 theorem basisInner_configState (ψ ψ' : (E → G) → M) :
-    basisInner (configBasis G E b) (configState ℂ ψ) (configState ℂ ψ') =
+    basisInner (stateBasis G E b) (configState ℂ ψ) (configState ℂ ψ') =
       ∑ g, basisInner b (ψ g) (ψ' g) := by
   classical
-  simp only [configState_def, map_sum, LinearMap.sum_apply, configBasis,
+  simp only [configState_def, map_sum, LinearMap.sum_apply, stateBasis,
     basisInner_tensorProduct_tmul, ← basisVecBasis_apply, basisInner_basis, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
@@ -478,7 +479,7 @@ theorem stateExpect_linkEmb (e : E) (K : Module.End ℂ (G →₀ ℂ)) (ψ : (E
     · subst he
       simp
     · simp [he]
-  have h2 : basisInner (configBasis G E b) (configState ℂ ψ)
+  have h2 : basisInner (stateBasis G E b) (configState ℂ ψ)
       ((backgroundSystem Λ emb hemb matter).linkEmb e K (configState ℂ ψ)) =
         ∑ g, ∑ h, K (Finsupp.single (g e) 1) h *
           basisInner b (ψ (Function.update g e h)) (ψ g) := by
@@ -486,7 +487,7 @@ theorem stateExpect_linkEmb (e : E) (K : Module.End ℂ (G →₀ ℂ)) (ψ : (E
     simp only [map_sum, hK, map_smul, smul_eq_mul]
     refine Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun h _ ↦ ?_
     congr 1
-    simp only [configState_def, map_sum, LinearMap.sum_apply, configBasis,
+    simp only [configState_def, map_sum, LinearMap.sum_apply, stateBasis,
       basisInner_tensorProduct_tmul, ← basisVecBasis_apply, basisInner_basis, mul_ite, mul_one,
       mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [sum_div_mul_configProb _ _ _ fun g h ↦ by simp [h], stateExpect, h2, basisInner_configState]
