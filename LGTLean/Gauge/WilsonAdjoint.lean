@@ -11,8 +11,8 @@ import LGTLean.Net.AdjointPair
 
 On a space with a basis `b`, let `⟨u, v⟩` be the inner product for which `b` is orthonormal
 (`ManyBody.basisInner`, `ManyBody.IsAdjointPair`). If on every link the reverse link variable is
-the adjoint of the link variable, `U'_{ij} = (U_{ji})†`, the Wilson loop of the reversed path is the adjoint of the Wilson
-loop. So a magnetic term `β (Tr W(p) + Tr W(p)†)` with a real coupling is the sum of the Wilson
+the adjoint of the link variable, `U'_{ij} = (U_{ji})†`, the Wilson loop of the reversed path is
+the adjoint of the Wilson loop. So a magnetic term `β (Tr W(p) + Tr W(p)†)` with a real coupling is the sum of the Wilson
 loops of the two orientations of `p`, and its matrix in the product basis is Hermitian.
 
 Source: the Kogut–Susskind magnetic term `Tr(U U U† U†) + h.c.`, arXiv:1503.02312v2, `KS_Ham`.
