@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.BackgroundExpansion
+import LGTLean.Realization.FermionFockInner
 import LGTLean.States.PEPS.Fermionic.Defs
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Gauged fermionic projected entangled pair states
@@ -59,6 +61,7 @@ arXiv:1607.08115, `SU2PEPS.tex`, `gauging1`, `GFS` (lines 886–907).
 * `LGT.FermionicPEPS.gaugedState_eq_configState` — the expansion `psibig`.
 * `LGT.FermionicPEPS.gaugedState_mem_physical` — **gauge invariance**.
 * `LGT.FermionicPEPS.entangler_mul_cdag` — the rotation of the virtual creation operators.
+* `LGT.FermionicPEPS.configProb_gaugeAct` — `p(𝒢)` is gauge invariant.
 * `LGT.FermionicPEPS.stateExpect_wilsonLoop`, `LGT.FermionicPEPS.stateExpect_meson`,
   `LGT.FermionicPEPS.stateExpect_electric`.
 -/
@@ -340,6 +343,34 @@ lines 201–206. -/
 theorem sum_configProb (hT : T.gaugedState ≠ 0) :
     ∑ g, configProb b T.backgroundState g = 1 :=
   GroupElement.sum_configProb b (T.gaugedState_eq_configState ▸ hT)
+
+omit [Fintype G] in
+/-- **The transformation of the physical modes preserves the inner product** for unitary
+representations. -/
+theorem fockInner_matterAct (hDm : ∀ x g, Dm x g ∈ unitaryGroup (n x) ℂ) (k : V → G)
+    (u v : Fock (Mode n r s)) :
+    fockInner _ (matterAct (r := r) (s := s) Dm k u) (matterAct Dm k v) = fockInner _ u v := by
+  refine fockInner_secondQ_secondQ ?_ u v
+  have h : ((localMatrix (n := n) (r := r) (s := s) (fun x ↦ Dm x (k x), 1, 1)))ᴴ =
+      localMatrix (fun x ↦ (Dm x (k x))ᴴ, 1, 1) := by
+    simp only [localMatrix, MonoidHom.coe_mk, OneHom.coe_mk, fromBlocks_conjTranspose,
+      conjTranspose_zero, blockDiagonal'_conjTranspose, Pi.one_apply, conjTranspose_one]
+    rfl
+  rw [h, ← map_mul, ← map_one localMatrix]
+  congr 1
+  refine Prod.ext (funext fun x ↦ ?_) (Prod.ext (mul_one _) (mul_one _))
+  exact mem_unitaryGroup_iff'.mp (hDm x (k x))
+
+/-- **The probability `p(𝒢)` is gauge invariant** for unitary representations of the physical
+modes: `p(k·𝒢) = p(𝒢)`. The occupation basis is taken for an arbitrary order of the modes. Source:
+arXiv:1710.11013, appendix `appc`, lines 388–400 (the states of gauge-equivalent backgrounds are
+physically equivalent). -/
+theorem configProb_gaugeAct [LinearOrder (Mode n r s)]
+    (hDm : ∀ x g, Dm x g ∈ unitaryGroup (n x) ℂ) (k : V → G) (g : E → G) :
+    configProb (basis (Mode n r s)) T.backgroundState (GroupElement.gaugeAct (Λ := Λ) k g) =
+      configProb (basis (Mode n r s)) T.backgroundState g := by
+  rw [configProb, ← T.matterAct_backgroundState, ← fockInner_eq_basisInner,
+    fockInner_matterAct hDm, configProb, fockInner_eq_basisInner]
 
 /-- **Every observable diagonal in the group-element basis is an average over `p`**:
 `⟨Ψ|X|Ψ⟩ / ⟨Ψ|Ψ⟩ = Σ_𝒢 F(𝒢) p(𝒢)`. Source: arXiv:1710.11013, lines 184–206. -/

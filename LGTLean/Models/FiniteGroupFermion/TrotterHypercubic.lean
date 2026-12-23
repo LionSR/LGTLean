@@ -39,6 +39,8 @@ character (`d_U = 1`). Documented in `docs/paper-gaps/bzfc18_trotter_constants.t
 
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubic`,
   `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_hypercubic` — the periodic lattice.
+* `LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic` — the fourth-order formula on the
+  periodic lattice.
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubicOpen`,
   `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_hypercubicOpen` — the open lattice.
 -/
@@ -150,6 +152,36 @@ theorem norm_exp_sub_symmetricTrotter_le_hypercubic (hL2 : 2 < L)
     (.inl (hsplit.card_fiber_of_card_star fun v ↦ by
       rw [← card_filter_hypercubic_ends v]
       exact congrArg _ (Finset.filter_congr fun l _ ↦ by simp [eq_comm]))) t hN
+
+include hlamE hm helecH in
+/-- **The fourth-order Trotter error on the hypercubic torus**: on the periodic hypercubic lattice
+`(ℤ_L)^d` with `L > 2` even and the `2d` gauge–matter parts of arXiv:1804.02082 (in any order), for
+`J` at least the norms `ε`, `β`, `|M|` and `|λ_GM|`, `N` steps of Suzuki's formula `𝒮₄` over the
+parts differ from `e^{-iHt}` by at most
+`(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J (d² + d + 1) L^d`: proportional to the volume. From the
+bound with nested commutators of arXiv:1912.08854, `theory.tex`, lines 268–291. -/
+theorem norm_suzukiFour_sub_exp_le_hypercubic (hL2 : 2 < L)
+    {cls : (Fin d → ZMod L) × Fin d → Fin (2 * d)}
+    (hcls : ∀ e e', cls e = cls e' ↔
+      e.2 = e'.2 ∧ hypercubicParity hL e.1 = hypercubicParity hL e'.1)
+    {J : ℝ} (hJE : (𝕂).electricNorm ≤ J) (hJB : (𝕂).magneticNorm ≤ J) (hJM : ‖m‖ ≤ J)
+    (hJGM : ‖lamGM‖ ≤ J) {order : List (Fin (2 * d + 3))} (horder : order.Perm univ.toList)
+    (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    ‖productFormula
+          (fun k ↦ (-Complex.I) • (𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls k)
+          (suzukiList order 1) (t / N) ^ N -
+        NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ))‖ ≤
+      24 / 5 * (7 / 3) ^ 5 * (|t| ^ 5 / N ^ 4) * (2 * ((4 * d + 2) * J)) ^ 4 *
+        (J * ((d ^ 2 + d + 1) * L ^ d)) := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  refine (norm_suzukiFour_sub_exp_le_lattice c _ _ helec lamGM
+    (isOrientationReversal_hypercubic G lamB) hlamE hm helecH
+    (fun p ↦ card_links_hypercubicPlaquette _ p.2.property)
+    (fun e ↦ (card_filter_mem_links_hypercubicPlaquette e).le)
+    (isMatchingSplitting_hypercubic hL hL2 hcls) hJE hJB hJM hJGM horder t hN).trans_eq ?_
+  rw [card_links_hypercubic, Fintype.card_fun, ZMod.card, Fintype.card_fin]
+  push_cast
+  ring
 
 end Periodic
 

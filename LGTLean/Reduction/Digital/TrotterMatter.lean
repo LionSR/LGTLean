@@ -422,22 +422,23 @@ theorem sum_splitTerm (cls : L → Fin q) :
 
 end Split
 
-section Matrix
+section Trotter
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
   {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
   [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
-  {m : Type*} [Fintype m] [DecidableEq m] {S : GaugeSystem Λ D AL AM (Matrix m m ℂ)}
+  {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜] [CompleteSpace 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
   {P H : Type*} (K : S.KogutSusskind P H) [LinearOrder V] [Fintype V] (τ : ∀ v, AM v)
   [Fintype H] [Fintype E] [Fintype P] {L : Type*} (grp : H → L) [DecidableEq L]
   [Fintype L] {q : ℕ} (cls : L → Fin q) (r : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → Prop)
   [DecidableRel r]
   (hr : ∀ a b, ¬r a b → Commute (K.splitTerm τ grp a) (K.splitTerm τ grp b))
-  (hH : ∀ k, (K.fermionicParts τ grp cls k).IsHermitian)
+  (hH : ∀ k (u : ℝ), ‖exp ((-Complex.I * u) • K.fermionicParts τ grp cls k)‖ ≤ 1)
 include hr hH
 
 /-- **The first-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local
-commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into Hermitian parts, a relation
+commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts with contractive
+exponentials `e^{-iuH_k}` (self-adjoint parts in a C*-algebra, for instance), a relation
 `r` such that local terms that are not related commute, and bounds `‖[f_a, f_b]‖ ≤ ν a b` for the
 related pairs with `a` in an earlier part than `b`,
 `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`. This is `Firstorder` of arXiv:1804.02082
@@ -450,14 +451,14 @@ theorem norm_exp_sub_trotter_fermionic_le {ν : P ⊕ E ⊕ V ⊕ L → P ⊕ E 
       t ^ 2 / (2 * N) * ∑ a, ∑ b with splitGroup cls a < splitGroup cls b ∧ r a b, ν a b := by
   rw [← K.sum_splitTerm τ grp cls, ← sum_filter_splitTerm]
   exact norm_exp_sub_trotter_le_of_local _ _ r hr
-    (fun k ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k) hν t hN
+    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν t hN
 
-/-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local
-nested commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into Hermitian parts, a
-relation `r` such that local terms that are not related commute, and bounds
-`‖[[f_a, f_b], f_c]‖ ≤ ν a b c` for the triples of the second-order formula (`a` in an earlier
-part than `b` and not in a later part than `c`, `a` related to `b`, and `c` to `a` or `b`), the
-symmetric product formula in the order `H_B, H_E, H_M, H_{GM,1}, …, H_{GM,q}, …, H_M, H_E, H_B`
+/-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local nested
+commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts with contractive
+exponentials `e^{-iuH_k}`, a relation `r` such that local terms that are not related commute, and
+bounds `‖[[f_a, f_b], f_c]‖ ≤ ν a b c` for the triples of the second-order formula (`a` in an
+earlier part than `b` and not in a later part than `c`, `a` related to `b`, and `c` to `a` or `b`),
+the symmetric product formula in the order `H_B, H_E, H_M, H_{GM,1}, …, H_{GM,q}, …, H_M, H_E, H_B`
 satisfies `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) nestedCommutatorSum`. This is `Secondorder` of
 arXiv:1804.02082 (lines 543–555) for the splitting `Trott` (line 560). -/
 theorem norm_exp_sub_symmetricTrotter_fermionic_le
@@ -471,9 +472,9 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le
       |t| ^ 3 / (12 * N ^ 2) * nestedCommutatorSum (splitGroup cls) r ν := by
   rw [← K.sum_splitTerm τ grp cls, ← sum_filter_splitTerm]
   exact norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum _ _ r hr
-    (fun k ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k) hν t hN
+    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν t hN
 
-end Matrix
+end Trotter
 
 end KogutSusskind
 

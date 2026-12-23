@@ -896,7 +896,8 @@ Stage 9:
   Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
   `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
 - [x] Trotter errors of a sum of local terms, with no gauge theory (`Net/Trotter.lean`,
-  `Net/TrotterLocal.lean`): the terms are grouped into Hermitian parts and commute unless a
+  `Net/TrotterLocal.lean`): the terms are grouped into parts whose
+  exponentials are contractions, in any complete normed algebra, and commute unless a
   relation holds; first and second order for free bounds on the commutators of related terms
   (`ProductFormula.norm_exp_sub_trotter_le_of_local`,
   `norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum`) and for a uniform bound and degree
@@ -938,6 +939,24 @@ Stage 9:
   `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
   and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
   `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
+- [x] product formulas of any order (arXiv:1912.08854), in any complete normed algebra and with no
+  gauge theory (`Net/ProductFormula/`, moves to QICLean): formulas with arbitrary real
+  coefficients, the stages of the source and Suzuki's `𝒮_{2k}` (`Basic.lean`); the equivalent order
+  conditions for curves with `p + 1` continuous derivatives (`isOrder_tfae`) and the order `2k` of
+  `𝒮_{2k}` (`isOrder_suzukiList`, `Order.lean`); the expansion of a conjugation of exponentials
+  (`norm_conj_sub_sum_le`) and `‖𝒮(t/N)^N - e^{tH}‖ ≤ c^{p+1}/(p+1) |t|^{p+1}/N^p α̃_comm
+  e^{|t| ∑ c_k ω_k}` for `‖e^{uA_k}‖ ≤ e^{|u| ω_k}` (`norm_productFormula_pow_sub_exp_le`,
+  `CommutatorScaling.lean`; `cstwz19_commutator_expansion.tex`); for terms that commute unless
+  related, `α̃_comm ≤ p! (2g)^p ∑_a ‖h_a‖` (`commutatorSum_le_of_local`, `LocalTerms.lean`)
+- [x] the Kogut–Susskind Hamiltonian at any order `p` on any lattice
+  (`KogutSusskind.norm_productFormula_fermionic_le`,
+  `norm_productFormula_fermionic_le_of_supports`), extensive on a lattice in `d` dimensions with
+  the `2d` matchings of links (`norm_productFormula_fermionic_le_lattice`), for every `𝒮_{2k}`
+  (`norm_suzuki_fermionic_le_lattice`) and for `𝒮₄`
+  (`norm_suzukiFour_fermionic_le_unitaryBond`, `Reduction/Digital/TrotterAnyOrder.lean`); on
+  `(ℤ_L)^d` the error of `N` steps of `𝒮₄` is at most
+  `(24/5)(7/3)^5 |t|^5/N^4 (2(4d+2)J)^4 J (d²+d+1) L^d`
+  (`LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1764,6 +1783,25 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] comparison with the Feshbach–Schur operator: the same second order, difference at most
   `(125/8) ‖V‖³/Δ²`; Gauss-law penalties, and the plaquette proposal on the sector of `N` atoms
   (`Reduction/DirectRotationFeshbach.lean`, `Examples/PenaltyPlaquetteRotation.lean`)
+- [x] leakage of a quantum number under `H = H_R + W` with `H_R` unbounded, on any Hilbert space
+  and for rates `χ (n+1)^r`, `r < 1`, with explicit constants, and existence and uniqueness of the
+  evolution (2110.06942; `Net/Leakage/`); the printed long-time bound is false for `0 < r < 1`
+  (`Net/Leakage/Counterexample.lean`)
+- [x] error of the truncated Hamiltonian for `N` commuting quantum numbers,
+  `√N (χ|t|)^M/M! + N (χ|t|)^{M+1}/(M+1)!`, also with every term truncated separately
+  (`Net/Leakage/Truncation.lean`, `Configurations.lean`, `Comparison.lean`)
+- [x] exponential tail of an isolated, possibly degenerate, eigenvalue of an unbounded block
+  tridiagonal operator (`Net/Leakage/Eigenstate.lean`)
+- [x] truncation of the link spaces of a lattice gauge theory on any finite lattice, of the
+  Hamiltonian and of the link variables: any gauge group with unitary links
+  (`Gauge/FluxTruncation.lean`, `Gauge/FluxCutoff.lean`); `U(1)` with staggered fermions, hard-core
+  bosons or no matter (`Models/FluxMatter/Leakage.lean`, `Models/PureFlux/Leakage.lean`); `SU(2)`
+  with staggered fermions (`Models/SU2Lattice/FluxTruncation.lean`, `FluxCutoff.lean`)
+- [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
+  (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
+  Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
+- [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
+  links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
 - [ ] one kernel for the commutator equation in general position (`Net/GapKernel.lean` has the
   better constant `2√3/Δ`; the optimal one is `π/(2 Δ)`), and an unbounded `H₀`
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
@@ -1808,9 +1846,11 @@ aside):
   symmetry of the ungauged state, the staggered representations
   (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
   `translink`, `gaugedstate`, `psiG`)
-- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
-  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
-  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance (`States/PEPS/Fermionic/Gaussian.lean`), with necessary and sufficient
+  invariance conditions on `T - Tᵀ` and `B`, for any finite graph and any representations; phases
+  on the modes (`GaussianAbelian.lean`)
+- [ ] gauged fermionic PEPS for compact groups, with the Haar integral
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -1820,8 +1860,12 @@ aside):
 - [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
   `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
   `zc17_gaussian_map_sign.tex`)
-- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
-  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
+- [x] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant
+  (`States/PEPS/Fermionic/GaussianProbability.lean`; 1710.11013, `normcalc`, `nrmtrace`,
+  `overlap`), with the constant of the norm, the output covariance matrix and the pure gauge case;
+  gauge invariance of `p(𝒢)` (`Gauged.lean`); the `ℤ₃` illustration of `appf`
+  (`Examples/PEPS/GaussianZ3.lean`)
+- [ ] the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)

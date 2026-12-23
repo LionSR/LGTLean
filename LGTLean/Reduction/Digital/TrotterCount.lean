@@ -44,6 +44,7 @@ Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `firstord
 
 * `ProductFormula.IsMatchingSplitting.sum_card_meet_lt_le` — the pairs of meeting bonds in
   different classes number at most `#E (q - 1)`.
+* `ProductFormula.card_splitInteract_le` — a local term interacts with at most `4d + 2` others.
 * `ProductFormula.nestedCommutatorSum_nestedWeight_le` — the second-order count.
 -/
 
@@ -641,6 +642,60 @@ theorem card_plaquettes_le {d : ℕ} (cls : E → Fin (2 * d)) (hlinks : ∀ p, 
       Nat.cast_le.mpr h
     push_cast [Nat.cast_sub hd] at h'
     linarith
+
+omit [Fintype P] [Fintype E] [Fintype V] [DecidableEq E] [DecidableEq V] in
+/-- The number of local terms with a property, from those of each of the four kinds. -/
+private theorem card_filter_terms [Fintype P] [Fintype E] [Fintype V] {r : P ⊕ E ⊕ V ⊕ E → Prop}
+    [DecidablePred r] {A : Finset P} {B C' : Finset E} {C : Finset V} (hA : ∀ p, r (.inl p) ↔ p ∈ A)
+    (hB : ∀ e, r (.inr (.inl e)) ↔ e ∈ B) (hC : ∀ v, r (.inr (.inr (.inl v))) ↔ v ∈ C)
+    (hC' : ∀ l, r (.inr (.inr (.inr l))) ↔ l ∈ C') :
+    (univ.filter r).card = A.card + (B.card + (C.card + C'.card)) := by
+  rw [← Finset.card_disjSum, ← Finset.card_disjSum, ← Finset.card_disjSum]
+  congr 1
+  ext (p | e | v | l) <;> simp [hA, hB, hC, hC']
+
+/-- **A local term interacts with at most `4d + 2` local terms** on a lattice in `d` dimensions:
+let the bonds be the links, every plaquette have four links, every link lie in at most `4(d - 1)`
+plaquette terms, and the `2d` classes of links be matchings. A plaquette interacts with `4` links,
+a link with at most `4(d - 1)` plaquettes and one bond, a vertex with at most `2d` bonds, and a
+bond with one link, two vertices and at most `4d - 1` bonds. -/
+theorem card_splitInteract_le {d : ℕ} {links : P → Finset E} {ends : E → Finset V}
+    {cls : E → Fin (2 * d)} (hlinks : ∀ p, (links p).card = 4)
+    (hdeg : ∀ e, (univ.filter fun p ↦ e ∈ links p).card ≤ 4 * (d - 1))
+    (hm : IsMatchingSplitting ends cls) (a : P ⊕ E ⊕ V ⊕ E) :
+    (univ.filter (SplitInteract links (fun e ↦ {e}) ends a)).card ≤ 4 * d + 2 := by
+  rcases a with p | e | v | l
+  · obtain ⟨e, -⟩ := Finset.card_pos.mp ((hlinks p).symm ▸ four_pos)
+    have := (cls e).pos
+    rw [card_filter_terms (A := ∅) (B := links p) (C := ∅) (C' := ∅)] <;>
+      simp only [SplitInteract, Finset.notMem_empty, Finset.card_empty, hlinks, implies_true]
+    omega
+  · have := (cls e).pos
+    have h1 := hdeg e
+    rw [card_filter_terms (A := univ.filter fun p ↦ e ∈ links p) (B := ∅) (C := ∅) (C' := {e})] <;>
+      simp only [SplitInteract, Finset.notMem_empty, Finset.card_empty, Finset.mem_filter,
+        Finset.mem_univ, true_and, Finset.mem_singleton, Finset.card_singleton, implies_true,
+        eq_comm]
+    omega
+  · have h1 := hm.sum_star_le v (g := fun _ ↦ 1) fun _ ↦ zero_le_one
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin] at h1
+    have h2 : (univ.filter fun l ↦ v ∈ ends l).card ≤ 2 * d := by exact_mod_cast h1
+    rw [card_filter_terms (A := ∅) (B := ∅) (C := ∅) (C' := univ.filter fun l ↦ v ∈ ends l)] <;>
+      simp only [SplitInteract, Finset.notMem_empty, Finset.card_empty, Finset.mem_filter,
+        Finset.mem_univ, true_and, implies_true]
+    omega
+  · have h1 := hm.card_meet_le l
+    push_cast at h1
+    have h2 : ((univ.filter fun l' ↦ ¬Disjoint (ends l) (ends l')).card : ℝ) + 1 ≤ 4 * d := by
+      linarith
+    have h3 : (univ.filter fun l' ↦ ¬Disjoint (ends l) (ends l')).card + 1 ≤ 4 * d := by
+      exact_mod_cast h2
+    rw [card_filter_terms (A := ∅) (B := {l}) (C := ends l)
+      (C' := univ.filter fun l' ↦ ¬Disjoint (ends l) (ends l'))] <;>
+      simp only [SplitInteract, Finset.notMem_empty, Finset.card_empty, Finset.mem_filter,
+        Finset.mem_univ, true_and, Finset.mem_singleton, Finset.card_singleton, hm.card_ends,
+        implies_true]
+    omega
 
 end Count
 

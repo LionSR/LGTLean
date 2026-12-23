@@ -179,7 +179,7 @@ theorem isHermitian_fermionicParts [Fintype P] [Fintype E] [Fintype L] {q : ℕ}
     (hHE : (S.electric K.electric).IsHermitian)
     (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) (k : Fin (q + 3)) :
     (K.fermionicParts τ grp cls k).IsHermitian :=
-  isHermitian_splitParts hHB hHE hHM (fun i ↦ by
+  forall_splitParts (Q := Matrix.IsHermitian) hHB hHE hHM (fun i ↦ by
     rw [Matrix.isHermitian_iff_isSelfAdjoint, gaugeMatter]
     exact isSelfAdjoint_sum _ fun l _ ↦ by
       rw [hb.bondTerm_eq]
@@ -350,7 +350,7 @@ theorem norm_exp_sub_trotter_fermionic_le_unitaryBond {q : ℕ} (cls : L → Fin
           lam ^ 2 * Fintype.card n * ∑ l, ((Finset.univ.filter fun l' ↦ cls l < cls l' ∧
             ¬Disjoint (bond l).verts (bond l').verts).card : ℝ)) := by
   refine (K.norm_exp_sub_trotter_fermionic_le τ grp cls _ (fun _ _ ↦ hb.commute_splitTerm)
-    (hb.isHermitian_fermionicParts cls hHB hHE hHM)
+    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isHermitian_fermionicParts cls hHB hHE hHM k))
     (hb.norm_lie_splitTerm_le hE hB hμ hlam cls) t hN).trans_eq ?_
   have h2 : ∀ l, (bond l).verts.card = 2 := fun l ↦ Finset.card_pair (bond l).src_ne_dst
   rw [sum_commutatorWeight]
@@ -378,7 +378,7 @@ theorem norm_exp_sub_symmetricTrotter_fermionic_le_unitaryBond {q : ℕ} (cls : 
           (fun l ↦ (bond l).verts))
         (nestedWeight (fun l ↦ (bond l).verts) β ε M lam (Fintype.card n)) :=
   K.norm_exp_sub_symmetricTrotter_fermionic_le τ grp cls _ (fun _ _ ↦ hb.commute_splitTerm)
-    (hb.isHermitian_fermionicParts cls hHB hHE hHM)
+    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isHermitian_fermionicParts cls hHB hHE hHM k))
     (hb.norm_lie_lie_splitTerm_le hE hB hμ hlam cls htri) t hN
 
 end Bonds

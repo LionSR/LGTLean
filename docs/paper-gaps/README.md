@@ -162,6 +162,12 @@ Notes:
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
   with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
+- `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
+  bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
+  (a path of three levels has leakage `0.422` against the bound `0.354`), and
+  `thm:truncate_ham` is false at `Λ̃ = Λ₀`. A single Dyson expansion gives
+  explicit bounds at all times; for `r = 0`, the case of gauge theories, the
+  printed statement is correct.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
@@ -323,6 +329,11 @@ Notes:
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
+- `cstwz19_commutator_expansion.tex` (scope restriction, open): the commutator
+  expansion `thm:comm_exp_conj` of arXiv:1912.08854 is formalized with its
+  coefficients and both norm bounds on the remainder; the remainder as a sum of
+  integrals is not stated. Trotter error with commutator scaling is proved with
+  the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
