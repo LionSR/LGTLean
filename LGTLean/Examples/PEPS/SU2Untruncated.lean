@@ -34,7 +34,8 @@ a link are the states `|j m n⟩` of the untruncated link space `⊕_j V_j ⊗ V
 * If the weights do not vanish for one spin `J` on all links and spin zero of the matter, the state
   is nonzero (`LGT.PEPS.SU2CG.spinState_ne_zero`); if they do not vanish for infinitely many such
   `J`, infinitely many coefficients are nonzero (`LGT.PEPS.SU2CG.infinite_support_spinState`).
-  Such a state is given here by its coefficients only.
+  Such a state is given here by its coefficients only; if they are square summable it is a vector
+  of the Hilbert space, see `LGTLean/Examples/PEPS/SU2Normalizable.lean`.
 
 The states of a link are written in the orthonormal basis `|j m n⟩` (`LGT.SU2Irreps.linkBasis`), in
 which the left and right translations are the matrices `D^j(g⁻¹)ᵀ ⊗ 1` and `1 ⊗ D^j(g)`

@@ -33,8 +33,9 @@ virtual spaces and the link space are not truncated.
 
 **Scope restriction (finitely many nonzero coefficients):** a state with infinitely many nonzero
 coefficients is a vector of the Hilbert space of the lattice only if it is normalizable, which
-arXiv:1511.08426 does not discuss. Here such a state has coefficients, which are gauge invariant
-by `LGT.PEPS.rowGaugeOp_gpeps`, but no vector. See `docs/paper-gaps/zb15_finite_alphabets.tex`.
+arXiv:1511.08426 does not discuss. In this module such a state has coefficients, which are gauge
+invariant by `LGT.PEPS.rowGaugeOp_gpeps`, but no vector; the vectors of the normalizable ones are in
+`LGTLean/States/PEPS/SquareSummable.lean`. See `docs/paper-gaps/zb15_finite_alphabets.tex`.
 
 Source: Zohar and Burrello, arXiv:1511.08426, lines 341–345 (`Lsym`) and 382–432.
 
