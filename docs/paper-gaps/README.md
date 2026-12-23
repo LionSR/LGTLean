@@ -368,3 +368,10 @@ Notes:
 - `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
+  `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
+  the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
+  all orders. It is exact to the third order; on every chain with at least four
+  sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
+  differ there. The bound on the flux by the triangle inequality at a vertex is
+  formalized on arbitrary finite lattices.

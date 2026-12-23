@@ -24,6 +24,7 @@ Source: Zohar and Burrello, arXiv:1409.3085v2, lines 148–175 (`chargedef`).
 * `LGT.FermionFock.isGenerator_oneBody` — the charge in the sense of the Gauss law.
 * `LGT.FermionFock.oneBody_mul_oneBody_sub` — `[ψ†Xψ, ψ†Yψ] = ψ†[X, Y]ψ`.
 * `LGT.FermionFock.oneBody_one_mem_invariants` — the number of fermions is gauge invariant.
+* `LGT.FermionFock.commute_hop_hop`, `LGT.FermionFock.hop_ne_zero` — products of hops `ψ†_i ψ_j`.
 * `LGT.FermionFock.isFlowGenerator_charge` — the charge generates the gauge transformations.
 -/
 
@@ -46,6 +47,45 @@ theorem cdag_mul_c_mul_c (i j a : n) :
     eq_sub_of_add_eq' (c_cdag a i)
   rw [mul_assoc, h1, mul_neg, ← mul_assoc, h2, sub_mul, neg_sub, mul_assoc]
   split_ifs <;> simp
+
+omit [Fintype n] in
+/-- `ψ†_i ψ_j` commutes with `ψ_k` for `k ≠ i`. -/
+theorem commute_c_hop {i j k : n} (h : k ≠ i) : Commute (c k) (cdag i * c j) := by
+  have h1 := cdag_mul_c_mul_c i j k
+  rw [ite_eq_right h, sub_zero] at h1
+  exact h1.symm
+
+omit [Fintype n] in
+/-- `ψ†_i ψ_j` commutes with `ψ†_k` for `k ≠ j`. -/
+theorem commute_cdag_hop {i j k : n} (h : k ≠ j) : Commute (cdag k) (cdag i * c j) := by
+  have h1 := cdag_mul_c_mul_cdag i j k
+  rw [ite_eq_right h.symm, add_zero] at h1
+  exact h1.symm
+
+omit [Fintype n] in
+/-- Two hops commute if the final colour of neither is the initial one of the other. -/
+theorem commute_hop_hop {i j k l : n} (h1 : i ≠ l) (h2 : j ≠ k) :
+    Commute (cdag i * c j) (cdag k * c l) :=
+  (commute_cdag_hop h1).mul_left (commute_c_hop h2)
+
+omit [Fintype n] in
+/-- A hop between distinct colours has square zero. -/
+theorem hop_mul_self {i j : n} (h : j ≠ i) : cdag i * c j * (cdag i * c j) = 0 := by
+  rw [mul_assoc, (commute_c_hop h).eq, mul_assoc, c_mul_self, mul_zero, mul_zero]
+
+omit [Fintype n] in
+/-- **A hop from an occupied to an empty colour does not annihilate the state.** -/
+theorem hop_ne_zero {i j : n} {x : Fock n} (hx : x ≠ 0) (hi : c i x = 0)
+    (hj : cdag j x = 0) : cdag i (c j x) ≠ 0 := by
+  intro h
+  have h1 := LinearMap.congr_fun (c_cdag_self i) (c j x)
+  have h2 := LinearMap.congr_fun (c_c i j) x
+  have h3 := LinearMap.congr_fun (c_cdag_self j) x
+  simp only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply, LinearMap.zero_apply,
+    h, hi, hj, map_zero, zero_add, add_zero] at h1 h2 h3
+  rw [h2, map_zero] at h1
+  rw [← h1, map_zero] at h3
+  exact hx h3.symm
 
 /-- **The commutator of the charge with an annihilation operator**:
 `[ψ†qψ, ψ_a] = -Σ_b q_{ab} ψ_b`. -/
