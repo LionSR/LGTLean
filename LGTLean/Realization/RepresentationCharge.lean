@@ -12,8 +12,8 @@ import LGTLean.Realization.HolonomyDerivative
 # The charges of fermions and of static charges
 
 The matter of a gauge theory with the matrix group `D` enters the elimination of the gauge field
-through its representation `ρ` of the group, whose matrix elements must be representative
-functions, and through the charge `Q`, its derivative (`LGT.RepFunctions.IsCharge`). This file
+through its representation `ρ` of the group, whose orbit maps must be representative functions, and
+through the charge `Q`, its derivative (`LGT.RepFunctions.IsCharge`). This file
 verifies both, algebraically, for
 
 * the fermions with the colours of `D`: `ρ(g) = Λ(D(g))` on the Fock space, with the colour charge
@@ -23,7 +23,9 @@ verifies both, algebraically, for
 * the tensor product of two representations: `Q ⊗ 1 + 1 ⊗ Q'`
   (`LGT.RepFunctions.IsCharge.tensor`), for a site with dynamical and with static charges.
 
-The Fock space of finitely many modes has finite dimension (`LGT.FermionFock.finite_fock`).
+For a representation of finite dimension it is enough to know the matrix elements
+(`LGT.RepFunctions.IsCharge.of_exists`). The Fock space of finitely many modes has finite dimension
+(`LGT.FermionFock.finite_fock`).
 
 Source: arXiv:1805.05190, lines 152–181 for the charges of the fermions, lines 347–360 for the
 static charges.
@@ -44,24 +46,25 @@ variable {𝕜 : Type*} [Field 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype 
   {D : G →* Matrix n n 𝕜} {M M' : Type*} [AddCommGroup M] [Module 𝕜 M] [AddCommGroup M']
   [Module 𝕜 M']
 
-/-- A representation has the charge `Q` when every matrix element is a representative function with
-the derivative given by `Q`. -/
-theorem IsCharge.of_exists {ρ : G →* Module.End 𝕜 M} {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M}
+/-- A representation of finite dimension has the charge `Q` when every matrix element is a
+representative function with the derivative given by `Q`. -/
+theorem IsCharge.of_exists [Module.Finite 𝕜 M] {ρ : G →* Module.End 𝕜 M}
+    {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M}
     (h : ∀ m (φ : Module.Dual 𝕜 M), ∃ f : Space D, (∀ g, f.1 g = φ (ρ g m)) ∧
       ∀ X g, (leftGen D X f).1 g = -φ (Q X (ρ g m))) : IsCharge ρ Q := by
-  have h1 : IsRegularRep D ρ := fun m φ ↦ by
-    obtain ⟨f, hf, -⟩ := h m φ
-    rw [← funext hf]
-    exact f.2
-  refine ⟨h1, fun X m φ g ↦ ?_⟩
-  obtain ⟨f, hf, hf'⟩ := h m φ
-  rw [← hf' X g, show h1.matrixElement m φ = f from ext fun g ↦ (hf g).symm]
+  intro m
+  let b := Module.finBasis 𝕜 M
+  choose f hf hf' using fun i ↦ h m (b.coord i)
+  refine ⟨∑ i, b i ⊗ₜ[𝕜] f i, fun g ↦ ?_, fun X g ↦ ?_⟩
+  · simp only [map_sum, siteValue_tmul, hf]
+    exact b.sum_repr _
+  · simp only [map_sum, LinearMap.lTensor_tmul, siteValue_tmul, hf', neg_smul,
+      Finset.sum_neg_distrib]
+    exact congrArg Neg.neg (b.sum_repr _)
 
 /-- The trivial representation has no charge. -/
 theorem isCharge_one : IsCharge (D := D) (1 : G →* Module.End 𝕜 M) 0 :=
-  .of_exists fun m φ ↦ ⟨algebraMap 𝕜 _ (φ m), fun _ ↦ rfl, fun X g ↦ by
-    rw [leftGen_algebraMap]
-    simp⟩
+  fun m ↦ ⟨m ⊗ₜ[𝕜] 1, fun g ↦ by simp, fun X g ↦ by simp [leftGen_one]⟩
 
 /-- **The defining representation has the charge `Q(X) = X`.** -/
 theorem isCharge_toLin' :
@@ -84,39 +87,57 @@ theorem isCharge_toLin' :
     exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
 /-- **The charge of a tensor product of representations** is `Q ⊗ 1 + 1 ⊗ Q'`. -/
-theorem IsCharge.tensor [Module.Finite 𝕜 M'] {ρ : G →* Module.End 𝕜 M}
-    {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M} (hρ : IsCharge ρ Q) {ρ' : G →* Module.End 𝕜 M'}
-    {Q' : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M'} (hρ' : IsCharge ρ' Q')
-    {σ : G →* Module.End 𝕜 (M ⊗[𝕜] M')} (hσ : ∀ g, σ g = TensorProduct.map (ρ g) (ρ' g)) :
+theorem IsCharge.tensor {ρ : G →* Module.End 𝕜 M} {Q : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M}
+    (hρ : IsCharge ρ Q) {ρ' : G →* Module.End 𝕜 M'} {Q' : lieAlgebra D →ₗ[𝕜] Module.End 𝕜 M'}
+    (hρ' : IsCharge ρ' Q') {σ : G →* Module.End 𝕜 (M ⊗[𝕜] M')}
+    (hσ : ∀ g, σ g = TensorProduct.map (ρ g) (ρ' g)) :
     IsCharge σ ((Module.End.rTensorAlgHom 𝕜 M M').toLinearMap ∘ₗ Q +
       (Module.End.lTensorAlgHom 𝕜 M' M).toLinearMap ∘ₗ Q') := by
-  refine .of_exists fun z φ ↦ ?_
-  let b := Module.finBasis 𝕜 M'
+  have key : ∀ (x : M ⊗[𝕜] Space D) (y : M' ⊗[𝕜] Space D), ∃ z : (M ⊗[𝕜] M') ⊗[𝕜] Space D,
+      (∀ g, siteValue g z = siteValue g x ⊗ₜ[𝕜] siteValue g y) ∧ ∀ X g,
+        siteValue g ((leftGen D X).lTensor _ z) =
+          siteValue g ((leftGen D X).lTensor M x) ⊗ₜ[𝕜] siteValue g y +
+            siteValue g x ⊗ₜ[𝕜] siteValue g ((leftGen D X).lTensor M' y) := by
+    intro x y
+    induction x with
+    | add x x' h h' =>
+      obtain ⟨z, hz, hz'⟩ := h
+      obtain ⟨w, hw, hw'⟩ := h'
+      refine ⟨z + w, fun g ↦ ?_, fun X g ↦ ?_⟩
+      · rw [map_add, map_add, hz, hw, TensorProduct.add_tmul]
+      · simp only [map_add, hz', hw', TensorProduct.add_tmul]
+        abel
+    | tmul m f =>
+      induction y with
+      | add y y' h h' =>
+        obtain ⟨z, hz, hz'⟩ := h
+        obtain ⟨w, hw, hw'⟩ := h'
+        refine ⟨z + w, fun g ↦ ?_, fun X g ↦ ?_⟩
+        · rw [map_add, map_add, hz, hw, TensorProduct.tmul_add]
+        · simp only [map_add, hz', hw', TensorProduct.tmul_add]
+          abel
+      | tmul m' f' =>
+        refine ⟨(m ⊗ₜ[𝕜] m') ⊗ₜ[𝕜] (f * f'), fun g ↦ ?_, fun X g ↦ ?_⟩
+        · simp only [siteValue_tmul, mul_apply, TensorProduct.smul_tmul_smul]
+        · simp only [LinearMap.lTensor_tmul, siteValue_tmul, leftGen_mul, add_apply, mul_apply,
+            TensorProduct.smul_tmul_smul, ← add_smul]
+          congr 1
+          ring
+  intro z
   induction z with
   | add z z' hz hz' =>
-    obtain ⟨f, hf, hf'⟩ := hz
-    obtain ⟨k, hk, hk'⟩ := hz'
-    exact ⟨f + k, fun g ↦ by rw [add_apply, hf, hk, map_add, map_add], fun X g ↦ by
-      rw [map_add, add_apply, hf', hk', map_add, map_add, map_add, neg_add]⟩
+    obtain ⟨x, hx, hx'⟩ := hz
+    obtain ⟨y, hy, hy'⟩ := hz'
+    exact ⟨x + y, fun g ↦ by rw [map_add, map_add, hx, hy], fun X g ↦ by
+      rw [map_add, map_add, hx', hy', map_add, map_add, neg_add]⟩
   | tmul m m' =>
-    let φ₁ : Fin _ → Module.Dual 𝕜 M := fun i ↦ φ ∘ₗ (TensorProduct.mk 𝕜 M M').flip (b i)
-    have hφ : ∀ x y, φ (x ⊗ₜ[𝕜] y) = ∑ i, φ₁ i x * b.coord i y := fun x y ↦ by
-      conv_lhs => rw [← b.sum_repr y, TensorProduct.tmul_sum, map_sum]
-      exact Finset.sum_congr rfl fun i _ ↦ by
-        rw [TensorProduct.tmul_smul, map_smul, smul_eq_mul, mul_comm]
-        rfl
-    refine ⟨∑ i, hρ.isRegularRep.matrixElement m (φ₁ i) *
-      hρ'.isRegularRep.matrixElement m' (b.coord i), fun g ↦ ?_, fun X g ↦ ?_⟩
-    · rw [hσ, TensorProduct.map_tmul, hφ, sum_apply]
-      rfl
-    · rw [hσ, TensorProduct.map_tmul, map_sum, sum_apply]
-      change _ = -φ ((Q X (ρ g m)) ⊗ₜ[𝕜] ρ' g m' + ρ g m ⊗ₜ[𝕜] (Q' X (ρ' g m')))
-      rw [map_add, hφ, hφ, ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [leftGen_mul, add_apply, mul_apply, mul_apply, hρ.leftGen_matrixElement,
-        hρ'.leftGen_matrixElement]
-      change φ₁ i (ρ g m) * _ + b.coord i (ρ' g m') * _ = _
-      ring
+    obtain ⟨x, hx, hx'⟩ := hρ m
+    obtain ⟨y, hy, hy'⟩ := hρ' m'
+    obtain ⟨z, hz, hz'⟩ := key x y
+    refine ⟨z, fun g ↦ by rw [hz, hx, hy, hσ, TensorProduct.map_tmul], fun X g ↦ ?_⟩
+    rw [hz', hx, hy, hx', hy', hσ, TensorProduct.map_tmul, TensorProduct.neg_tmul,
+      TensorProduct.tmul_neg, ← neg_add]
+    rfl
 
 end RepFunctions
 
@@ -124,15 +145,16 @@ namespace FermionFock
 
 open RepFunctions
 
-variable {n : Type*} [Fintype n]
+variable {n : Type*}
 
 /-- The Fock space of finitely many modes has finite dimension. -/
-instance finite_fock : Module.Finite ℂ (Fock n) := by
+instance finite_fock [Finite n] : Module.Finite ℂ (Fock n) := by
   classical
+  cases nonempty_fintype n
   let _ : LinearOrder n := LinearOrder.lift' (Fintype.equivFin n) (Fintype.equivFin n).injective
   exact Module.Finite.of_basis (basis n)
 
-variable [DecidableEq n] {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
+variable [Fintype n] [DecidableEq n] {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
 
 /-- **The charge of the fermions** in the representation `D` is the colour charge
 `Q(X) = Σ_{ab} ψ†_a X_{ab} ψ_b`. Source: arXiv:1805.05190, lines 152–181. -/

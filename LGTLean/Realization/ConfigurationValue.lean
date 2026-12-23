@@ -16,32 +16,31 @@ import Mathlib.RingTheory.TensorProduct.Maps
 
 Let every link `e` of a finite set `E` carry the representative functions of a matrix group
 `D : G → GL_n`. An element of `N ⊗ (⨂_e Space D)` is a function of the configurations `u : E → G`
-with values in the module `N`: for the space `N` of the matter it is a state, for the operators
-`N = End M` an operator of the matter that depends on the links. This file proves that the
-function determines the element (`LGT.RepFunctions.value_ext`), so that identities between
-operators can be checked at every configuration.
+with values in the module `N`. This file proves that the function determines the element
+(`LGT.RepFunctions.value_ext`), so that identities between operators can be checked at every
+configuration. The module `N`, the field and the group are arbitrary.
 
-* A function `F` of the configurations with values in `End M` acts by multiplication when it is
-  *regular*, that is the function of an element of `End M ⊗ (⨂_e Space D)`
-  (`LGT.RepFunctions.mulOp`).
+* A function of the configurations is *regular* when it is the function of an element
+  (`LGT.RepFunctions.IsRegular`). A linear map into the regular functions is a linear map into
+  `N ⊗ (⨂_e Space D)` (`LGT.RepFunctions.ofFunctions`): this is how operators that depend on the
+  links, and pullbacks along maps of configurations, are defined.
 * The left electric field `E^L_X` of the link `e` acts on regular functions as a derivative.
   `LGT.RepFunctions.HasLinkDeriv e X F F'` says that `F` is regular and that `E^L_X` at `e` sends
-  it to `F'`. There are a sum rule, a product rule for every bilinear map, and the derivatives of
-  the matrix entries, `u_e ↦ -X D(u_e)`. No topology is used: the field and the group are
-  arbitrary.
+  it to `F'`. There are a sum rule, a product rule for every bilinear map, and product rules for
+  families of operators (`LGT.RepFunctions.HasOpDeriv`). No topology is used.
 
 ## Main definitions
 
 * `LGT.RepFunctions.value` — the value at a configuration.
-* `LGT.RepFunctions.mulOp` — the multiplication by an operator-valued function.
+* `LGT.RepFunctions.IsRegular`, `LGT.RepFunctions.ofFunctions`.
 * `LGT.RepFunctions.HasLinkDeriv` — the derivative along a link.
+* `LGT.RepFunctions.HasOpDeriv` — the derivative of a family of operators.
 
 ## Main results
 
 * `LGT.RepFunctions.value_ext` — an element is determined by its values.
-* `LGT.RepFunctions.HasLinkDeriv.bilin` — the product rule.
-* `LGT.RepFunctions.HasLinkDeriv.piTensorMap` — the derivative of a tensor product of operators.
-* `LGT.RepFunctions.HasLinkDeriv.exists_value` — differentiable functions are regular.
+* `LGT.RepFunctions.HasLinkDeriv.bilin`, `LGT.RepFunctions.HasOpDeriv.apply` — product rules.
+* `LGT.RepFunctions.HasOpDeriv.piTensorMap` — the derivative of a tensor product of operators.
 * `LGT.RepFunctions.hasLinkDeriv_matrix`, `LGT.RepFunctions.hasLinkDeriv_matrix_inv` — the
   derivatives of `D(u_e)` and `D(u_e⁻¹)`.
 -/
@@ -216,16 +215,84 @@ theorem value_pointwise (u : E → G) (β : N →ₗ[𝕜] N' →ₗ[𝕜] N'')
     | add y y' hy hy' => simp only [map_add, hy, hy']
     | tmul m' l' => simp [pointwise, ← PiTensorProduct.mul_def, linkEval_mul, smul_smul, mul_comm]
 
-/-- **The multiplication by an operator-valued function of the links.** -/
-def mulOp (F : Module.End 𝕜 N ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :
-    Module.End 𝕜 (N ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :=
-  pointwise LinearMap.id F
+/-! ### Regular functions -/
+
+/-- **A regular function of the configurations** with values in `N`: the function of an element of
+`N ⊗ (⨂_e Space D)`. -/
+def IsRegular (D : G →* Matrix n n 𝕜) (F : (E → G) → N) : Prop :=
+  ∃ x : N ⊗[𝕜] (⨂[𝕜] _ : E, Space D), ∀ u, value u x = F u
+
+namespace IsRegular
+
+theorem of_value (x : N ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) : IsRegular D fun u ↦ value u x :=
+  ⟨x, fun _ ↦ rfl⟩
+
+theorem const (m : N) : IsRegular D fun _ : E → G ↦ m :=
+  ⟨constant m, fun u ↦ value_constant u m⟩
+
+theorem add {F H : (E → G) → N} (hF : IsRegular D F) (hH : IsRegular D H) :
+    IsRegular D fun u ↦ F u + H u := by
+  obtain ⟨x, hx⟩ := hF
+  obtain ⟨y, hy⟩ := hH
+  exact ⟨x + y, fun u ↦ by rw [map_add, hx, hy]⟩
+
+theorem bilin {F : (E → G) → N} {H : (E → G) → N'} (hF : IsRegular D F) (hH : IsRegular D H)
+    (β : N →ₗ[𝕜] N' →ₗ[𝕜] N'') : IsRegular D fun u ↦ β (F u) (H u) := by
+  obtain ⟨x, hx⟩ := hF
+  obtain ⟨y, hy⟩ := hH
+  exact ⟨pointwise β x y, fun u ↦ by rw [value_pointwise, hx, hy]⟩
+
+theorem prod {ι : Type*} (s : Finset ι) {F : ι → (E → G) → 𝕜} (h : ∀ i ∈ s, IsRegular D (F i)) :
+    IsRegular D fun u ↦ ∏ i ∈ s, F i u := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using const (1 : 𝕜)
+  | insert a s ha ih =>
+    simp only [Finset.prod_insert ha]
+    exact (h a (Finset.mem_insert_self _ _)).bilin
+      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi)) (LinearMap.mul 𝕜 𝕜)
+
+/-- A representative function of one link is regular. -/
+theorem apply (e : E) (f : Space D) : IsRegular D fun u : E → G ↦ f.1 (u e) := by
+  classical
+  refine ⟨1 ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 (Pi.mulSingle e f), fun u ↦ ?_⟩
+  rw [value_tmul_tprod, Finset.prod_eq_single e (fun e'' _ h ↦ by simp [h]) (by simp)]
+  simp
+
+/-- **The pullback of a regular function** along a map `κ` of configurations, when the
+representative functions of every link pull back to regular functions. -/
+theorem pullback {E' : Type*} [Fintype E'] {κ : (E' → G) → E → G}
+    (hκ : ∀ e (f : Space D), IsRegular D fun u ↦ f.1 (κ u e))
+    (x : N ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) : IsRegular D fun u ↦ value (κ u) x := by
+  induction x with
+  | add x y hx hy => simpa only [map_add] using hx.add hy
+  | tmul m l =>
+    induction l using PiTensorProduct.induction_on with
+    | smul_tprod r f =>
+      have h := (prod Finset.univ fun e _ ↦ hκ e (f e)).bilin (const (r • m))
+        (LinearMap.lsmul 𝕜 N)
+      obtain ⟨y, hy⟩ := h
+      refine ⟨y, fun u ↦ (hy u).trans ?_⟩
+      simp [value_tmul, smul_smul]
+    | add l l' hl hl' => simpa only [TensorProduct.tmul_add, map_add] using hl.add hl'
+
+end IsRegular
+
+/-- **A linear map into the regular functions is a linear map into `N ⊗ (⨂_e Space D)`.** -/
+def ofFunctions (A : N' →ₗ[𝕜] (E → G) → N) (hA : ∀ x, IsRegular D (A x)) :
+    N' →ₗ[𝕜] N ⊗[𝕜] (⨂[𝕜] _ : E, Space D) where
+  toFun x := (hA x).choose
+  map_add' x y := value_ext fun u ↦ by
+    refine ((hA _).choose_spec u).trans ?_
+    rw [map_add (value u), (hA x).choose_spec, (hA y).choose_spec, map_add, Pi.add_apply]
+  map_smul' c x := value_ext fun u ↦ by
+    refine ((hA _).choose_spec u).trans ?_
+    rw [map_smul (value u), (hA x).choose_spec, map_smul, Pi.smul_apply, RingHom.id_apply]
 
 @[simp]
-theorem value_mulOp (u : E → G) (F : Module.End 𝕜 N ⊗[𝕜] (⨂[𝕜] _ : E, Space D))
-    (x : N ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :
-    value u (mulOp F x) = (value u F : Module.End 𝕜 N) (value u x) :=
-  value_pointwise u _ F x
+theorem value_ofFunctions (A : N' →ₗ[𝕜] (E → G) → N) (hA : ∀ x, IsRegular D (A x)) (x : N')
+    (u : E → G) : value u (ofFunctions A hA x) = A x u :=
+  (hA x).choose_spec u
 
 /-! ### The derivative along a link -/
 
@@ -242,13 +309,13 @@ omit [Fintype E] in
 theorem siteEnd_leftGen_mul (e : E) (X : lieAlgebra D) (l l' : ⨂[𝕜] _ : E, Space D) :
     siteEnd e (leftGen D X) (l * l') =
       l * siteEnd e (leftGen D X) l' + siteEnd e (leftGen D X) l * l' := by
-  have h : (PiTensorProduct.mul (R := 𝕜) (A := fun _ : E ↦ Space D)).compr₂ (siteEnd e (leftGen D X)) =
-      (PiTensorProduct.mul (R := 𝕜) (A := fun _ : E ↦ Space D)).compl₂ (siteEnd e (leftGen D X)) +
-        (PiTensorProduct.mul (R := 𝕜) (A := fun _ : E ↦ Space D)).comp (siteEnd e (leftGen D X)) := by
+  let μ := PiTensorProduct.mul (R := 𝕜) (A := fun _ : E ↦ Space D)
+  have h : μ.compr₂ (siteEnd e (leftGen D X)) =
+      μ.compl₂ (siteEnd e (leftGen D X)) + μ.comp (siteEnd e (leftGen D X)) := by
     refine PiTensorProduct.ext (MultilinearMap.ext fun f ↦ PiTensorProduct.ext
       (MultilinearMap.ext fun f' ↦ ?_))
     simp only [LinearMap.compMultilinearMap_apply, LinearMap.compr₂_apply, LinearMap.add_apply,
-      LinearMap.compl₂_apply, LinearMap.comp_apply,
+      LinearMap.compl₂_apply, LinearMap.comp_apply, μ,
       PiTensorProduct.mul_tprod_tprod, siteEnd_tprod, Pi.mul_apply, leftGen_mul,
       MultilinearMap.map_update_add]
     congr 2
@@ -280,7 +347,8 @@ theorem linkGen_pointwise (e : E) (X : lieAlgebra D) (β : N →ₗ[𝕜] N' →
       simp only [map_add, hy, hy']
       abel
     | tmul m' l' =>
-      simp [pointwise, linkGen, ← PiTensorProduct.mul_def, siteEnd_leftGen_mul, TensorProduct.tmul_add]
+      simp [pointwise, linkGen, ← PiTensorProduct.mul_def, siteEnd_leftGen_mul,
+        TensorProduct.tmul_add]
 
 /-- **The derivative along a link**: the function `F` of the configurations is regular, and the
 left electric field `E^L_X` of the link `e` sends it to `F'`. -/
@@ -350,22 +418,82 @@ theorem mul {A : Type*} [Ring A] [Algebra 𝕜 A] {F F' H H' : (E → G) → A}
   h.bilin h' (LinearMap.mul 𝕜 A)
 
 /-- A matrix-valued function is differentiated entry by entry. -/
-theorem matrix {κ : Type*} [Fintype κ] [DecidableEq κ] {F F' : (E → G) → Matrix κ κ 𝕜}
+theorem matrix {κ : Type*} [Finite κ] {F F' : (E → G) → Matrix κ κ 𝕜}
     (h : ∀ a b, HasLinkDeriv e X (fun u ↦ F u a b) fun u ↦ F' u a b) : HasLinkDeriv e X F F' := by
+  classical
+  cases nonempty_fintype κ
   have h1 := sum Finset.univ fun a _ ↦ sum Finset.univ fun b _ ↦
     (h a b).map (Matrix.singleLinearMap 𝕜 a b)
   refine h1.congr (fun u ↦ ?_) fun u ↦ ?_
   · exact (Matrix.matrix_eq_sum_single (F u)).symm
   · exact (Matrix.matrix_eq_sum_single (F' u)).symm
 
-/-- A function with a derivative along every link is regular: it is the function of an element of
-`N ⊗ (⨂_e Space D)`. For a set of links without elements every function is constant. -/
-theorem exists_value {F : (E → G) → N} {F' : E → (E → G) → N}
-    (h : ∀ e, HasLinkDeriv e (0 : lieAlgebra D) F (F' e)) :
-    ∃ x : N ⊗[𝕜] (⨂[𝕜] _ : E, Space D), ∀ u, value u x = F u := by
+/-- A function with a derivative along every link is regular. For a set of links without elements
+every function is constant. -/
+theorem isRegular {F : (E → G) → N} {X : lieAlgebra D} {F' : E → (E → G) → N}
+    (h : ∀ e, HasLinkDeriv e X F (F' e)) : IsRegular D F := by
   rcases isEmpty_or_nonempty E with hE | ⟨⟨e⟩⟩
   · exact ⟨constant (F 1), fun u ↦ by rw [value_constant, Subsingleton.elim u 1]⟩
   · exact (h e).imp fun x hx ↦ hx.1
+
+/-- A regular function has only one derivative along a link. -/
+theorem unique {F₁ F₂ : (E → G) → N} (h₁ : HasLinkDeriv e X F F₁) (h₂ : HasLinkDeriv e X F F₂)
+    (u : E → G) : F₁ u = F₂ u := by
+  obtain ⟨x, hx, hx'⟩ := h₁
+  rw [← hx' u, h₂.value_linkGen hx]
+
+theorem _root_.LGT.RepFunctions.IsRegular.exists_hasLinkDeriv (hF : IsRegular D F) (e : E)
+    (X : lieAlgebra D) : ∃ F', HasLinkDeriv e X F F' :=
+  hF.elim fun x hx ↦ ⟨_, x, hx, fun _ ↦ rfl⟩
+
+/-- The derivative of a regular function along the element `0` of the Lie algebra. -/
+theorem _root_.LGT.RepFunctions.IsRegular.hasLinkDeriv_zero (hF : IsRegular D F) (e : E) :
+    HasLinkDeriv e (0 : lieAlgebra D) F fun _ ↦ 0 :=
+  hF.elim fun x hx ↦ ⟨x, hx, fun u ↦ by
+    rw [linkGen, ← leftGenₗ_apply, map_zero, map_zero, LinearMap.lTensor_zero,
+      LinearMap.zero_apply, map_zero]⟩
+
+end HasLinkDeriv
+
+/-! ### Families of operators -/
+
+/-- **The derivative of a family of operators** `B(u)` along a link: the derivative of `B(u) m` for
+every vector `m`. The space need not have finite dimension. -/
+def HasOpDeriv (e : E) (X : lieAlgebra D) (B B' : (E → G) → N →ₗ[𝕜] N') : Prop :=
+  ∀ m, HasLinkDeriv e X (fun u ↦ B u m) fun u ↦ B' u m
+
+namespace HasOpDeriv
+
+variable {e : E} {X : lieAlgebra D} {B B' : (E → G) → N →ₗ[𝕜] N'}
+
+/-- **The product rule for a family of operators applied to a function.** -/
+theorem apply (hB : HasOpDeriv e X B B') {F F' : (E → G) → N} (hF : HasLinkDeriv e X F F') :
+    HasLinkDeriv e X (fun u ↦ B u (F u)) fun u ↦ B u (F' u) + B' u (F u) := by
+  obtain ⟨x, hx, hx'⟩ := hF
+  have key : HasLinkDeriv e X (fun u ↦ B u (value u x))
+      fun u ↦ B u (value u (linkGen N e X x)) + B' u (value u x) := by
+    clear hx hx'
+    induction x with
+    | add x y h h' =>
+      refine (h.add h').congr (fun u ↦ by rw [map_add, map_add]) fun u ↦ ?_
+      simp only [map_add]
+      abel
+    | tmul m l =>
+      have h1 : HasLinkDeriv e X (fun u ↦ linkEval u l)
+          fun u ↦ linkEval u (siteEnd e (leftGen D X) l) :=
+        ⟨1 ⊗ₜ[𝕜] l, fun u ↦ by simp, fun u ↦ by simp [linkGen]⟩
+      refine (h1.bilin (hB m) (LinearMap.lsmul 𝕜 N')).congr (fun u ↦ ?_) fun u ↦ ?_
+      · simp
+      · simp [linkGen, add_comm]
+  exact key.congr (fun u ↦ by rw [hx]) fun u ↦ by rw [hx, hx']
+
+theorem comp (hB : HasOpDeriv e X B B') {C C' : (E → G) → N'' →ₗ[𝕜] N} (hC : HasOpDeriv e X C C') :
+    HasOpDeriv e X (fun u ↦ B u ∘ₗ C u) fun u ↦ B u ∘ₗ C' u + B' u ∘ₗ C u :=
+  fun m ↦ hB.apply (hC m)
+
+theorem congr (hB : HasOpDeriv e X B B') {C C' : (E → G) → N →ₗ[𝕜] N'} (h : ∀ u, B u = C u)
+    (h' : ∀ u, B' u = C' u) : HasOpDeriv e X C C' := by
+  rwa [← funext h, ← funext h']
 
 section Sites
 
@@ -374,7 +502,7 @@ variable {S : Type*} [DecidableEq S] {MM : S → Type*} [∀ s, AddCommGroup (MM
 
 theorem siteEnd_mul_map_ite (K : ∀ s, Module.End 𝕜 (MM s)) {a : S} {t : Finset S}
     (ha : a ∉ t) :
-    siteEnd a (K a) * PiTensorProduct.map (fun s ↦ if s ∈ t then K s else 1) =
+    ManyBody.siteEnd a (K a) * PiTensorProduct.map (fun s ↦ if s ∈ t then K s else 1) =
       PiTensorProduct.map fun s ↦ if s ∈ insert a t then K s else 1 := by
   refine PiTensorProduct.ext (MultilinearMap.ext fun m ↦ ?_)
   simp only [LinearMap.compMultilinearMap_apply, PiTensorProduct.map_tprod, Module.End.mul_apply,
@@ -386,25 +514,35 @@ theorem siteEnd_mul_map_ite (K : ∀ s, Module.End 𝕜 (MM s)) {a : S} {t : Fin
     simp [ha]
   · simp [hs]
 
+theorem siteEnd [Finite S] {s : S} {K K' : (E → G) → Module.End 𝕜 (MM s)}
+    (h : HasOpDeriv e X K K') :
+    HasOpDeriv e X (fun u ↦ ManyBody.siteEnd s (K u)) fun u ↦ ManyBody.siteEnd s (K' u) := by
+  intro m
+  induction m using PiTensorProduct.induction_on with
+  | smul_tprod r m =>
+    refine ((h (m s)).map (r • (PiTensorProduct.tprod 𝕜).toLinearMap m s)).congr (fun u ↦ ?_)
+      fun u ↦ ?_ <;> simp [siteEnd_tprod]
+  | add x y hx hy => exact (hx.add hy).congr (fun u ↦ by simp) fun u ↦ by simp
+
 /-- **The derivative of a tensor product of operators** `K_s` with `K_s' = -J_s K_s`: it is
 `-(Σ_s J_s) ⨂_s K_s`, the operator `J_s` acting on the factor `s`. -/
 theorem piTensorMap [Fintype S] {K J : ∀ s, (E → G) → Module.End 𝕜 (MM s)}
-    (h : ∀ s, HasLinkDeriv e X (K s) fun u ↦ -(J s u) * K s u) :
-    HasLinkDeriv e X (fun u ↦ PiTensorProduct.map fun s ↦ K s u)
-      fun u ↦ -(∑ s, siteEnd s (J s u)) * PiTensorProduct.map fun s ↦ K s u := by
+    (h : ∀ s, HasOpDeriv e X (K s) fun u ↦ -(J s u) * K s u) :
+    HasOpDeriv e X (fun u ↦ PiTensorProduct.map fun s ↦ K s u)
+      fun u ↦ -(∑ s, ManyBody.siteEnd s (J s u)) * PiTensorProduct.map fun s ↦ K s u := by
   have key : ∀ t : Finset S,
-      HasLinkDeriv e X (fun u ↦ PiTensorProduct.map fun s ↦ if s ∈ t then K s u else 1)
-        fun u ↦ -(∑ s ∈ t, siteEnd s (J s u)) *
+      HasOpDeriv e X (fun u ↦ PiTensorProduct.map fun s ↦ if s ∈ t then K s u else 1)
+        fun u ↦ -(∑ s ∈ t, ManyBody.siteEnd s (J s u)) *
           PiTensorProduct.map fun s ↦ if s ∈ t then K s u else 1 := by
     intro t
     induction t using Finset.induction_on with
-    | empty => simpa using const e X (PiTensorProduct.map fun s ↦ (1 : Module.End 𝕜 (MM s)))
+    | empty => exact fun m ↦ by simpa using HasLinkDeriv.const e X m
     | insert a t ha ih =>
-      refine (((h a).map (siteEnd a).toLinearMap).mul ih).congr
+      refine ((h a).siteEnd.comp ih).congr
         (fun u ↦ siteEnd_mul_map_ite (fun s ↦ K s u) ha) fun u ↦ ?_
       rw [← siteEnd_mul_map_ite (fun s ↦ K s u) ha, Finset.sum_insert ha]
-      simp only [AlgHom.toLinearMap_apply, map_mul, map_neg]
-      have hc : Commute (siteEnd a (K a u)) (∑ s ∈ t, siteEnd s (J s u)) :=
+      simp only [map_mul, map_neg]
+      have hc : Commute (ManyBody.siteEnd a (K a u)) (∑ s ∈ t, ManyBody.siteEnd s (J s u)) :=
         Commute.sum_right _ _ _ fun s hs ↦
           commute_siteEnd (ne_of_mem_of_not_mem hs ha).symm _ _
       have hr : ∀ {R : Type _} [Ring R] {A B J P : R}, Commute A B →
@@ -414,9 +552,22 @@ theorem piTensorMap [Fintype S] {K J : ∀ s, (E → G) → Module.End 𝕜 (MM 
       exact hr hc
   exact (key Finset.univ).congr (fun u ↦ by simp) fun u ↦ by simp
 
+omit [DecidableEq E] [DecidableEq S] in
+/-- **A tensor product of regular families of operators** applied to a regular function is
+regular. -/
+theorem _root_.LGT.RepFunctions.IsRegular.piTensorMap [Finite S]
+    {K : ∀ s, (E → G) → Module.End 𝕜 (MM s)} (hK : ∀ s m, IsRegular D fun u ↦ K s u m)
+    {F : (E → G) → ⨂[𝕜] s, MM s} (hF : IsRegular D F) :
+    IsRegular D fun u ↦ PiTensorProduct.map (fun s ↦ K s u) (F u) := by
+  classical
+  cases nonempty_fintype S
+  exact HasLinkDeriv.isRegular fun e ↦ (HasOpDeriv.piTensorMap (J := fun _ _ ↦ 0) fun s m ↦
+    ((hK s m).hasLinkDeriv_zero e).congr (fun _ ↦ rfl) fun u ↦ by simp).apply
+      (hF.hasLinkDeriv_zero e)
+
 end Sites
 
-end HasLinkDeriv
+end HasOpDeriv
 
 /-- **The derivative of a representative function of one link.** -/
 theorem hasLinkDeriv_apply (e e' : E) (X : lieAlgebra D) (f : Space D) :

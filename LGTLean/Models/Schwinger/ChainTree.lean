@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.FundamentalGroup
+import LGTLean.Gauge.TreeTransport
 import LGTLean.Models.Schwinger.Defs
-import LGTLean.Realization.HolonomyDerivative
 
 /-!
 # The open chain as a rooted tree
