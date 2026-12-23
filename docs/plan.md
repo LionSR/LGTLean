@@ -749,6 +749,13 @@ Stage 6:
   for abelian `G`, `4` for `ℤ₂` (equal to the toric-code ground space,
   `Examples/Z2Square/QuantumDouble.lean`), `8` for `D₃` (`Examples/D3QuantumDouble.lean`);
   scope note `qd_torus_scope.tex`
+- [x] the same ground space on the hypercubic torus `(ℤ_L)^d` for every `d` and `L ≥ 1`
+  (`Models/PureGauge/QuantumDoubleHypercubic.lean`): gauge orbits of flat configurations are the
+  commuting `d`-tuples up to conjugation, `Hom(ℤ^d, G)/G`, from the action of `ℕ^d` by transport
+  along the links; times `|G|` this is the number of commuting `(d + 1)`-tuples (Burnside);
+  `|G|^d` for abelian `G`, so `8` for the three-dimensional toric code, and `21` for `D₃` on the
+  cubic torus, also for the magnetic Hamiltonian of its two-dimensional representation
+  (`Examples/D3QuantumDoubleCubic.lean`)
 - [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
   for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
   condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is

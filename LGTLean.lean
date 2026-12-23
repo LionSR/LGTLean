@@ -1,6 +1,7 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
+import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
@@ -144,6 +145,7 @@ import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
+import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
 import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.Ring

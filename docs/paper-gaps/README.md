@@ -234,9 +234,9 @@ Notes:
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
   orbits of flat configurations; its dimension, not in the sources, is
-  computed on the `L × L` square torus only (commuting pairs up to
-  conjugation), and its identification with the ground space of `H_B` is not
-  formalized.
+  computed on the `L × L` square torus (commuting pairs up to conjugation), on
+  the hypercubic torus of any dimension (commuting tuples) and on closed
+  surfaces.
 - `z2_square_scope.tex` (scope restriction, open): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
   finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
