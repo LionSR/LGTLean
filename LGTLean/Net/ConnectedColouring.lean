@@ -60,6 +60,18 @@ theorem IsConnectedIn.union [DecidableEq V] {Γ : SimpleGraph V} {Z₁ Z₂ : Fi
   rw [IsConnectedIn, coe_union]
   exact h3
 
+theorem isConnectedIn_singleton (Γ : SimpleGraph V) (x : V) : IsConnectedIn Γ {x} := by
+  rintro ⟨y, hy⟩ ⟨z, hz⟩
+  obtain rfl : y = x := by simpa using hy
+  obtain rfl : z = y := by simpa using hz
+  exact SimpleGraph.Reachable.refl _
+
+/-- Two adjacent sites are connected. -/
+theorem isConnectedIn_pair [DecidableEq V] {Γ : SimpleGraph V} {x y : V} (h : Γ.Adj x y) :
+    IsConnectedIn Γ {x, y} := by
+  rw [IsConnectedIn, coe_pair]
+  exact (SimpleGraph.induce_pair_connected_of_adj h).preconnected
+
 /-- Two sites of a connected set with at most `R` sites have a distance of at most `R - 1`. -/
 theorem IsConnectedIn.edist_le {Γ : SimpleGraph V} {Z : Finset V} (h : IsConnectedIn Γ Z) {R : ℕ}
     (hR : #Z ≤ R) {x y : V} (hx : x ∈ Z) (hy : y ∈ Z) : Γ.edist x y ≤ (R - 1 : ℕ) := by
