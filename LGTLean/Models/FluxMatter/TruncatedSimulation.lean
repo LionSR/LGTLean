@@ -48,19 +48,19 @@ open AbelianFlux HardCoreBoson
 /-! ### Charges of a link and of a site -/
 
 /-- The number of particles of a site, as an integer. -/
-def particleNumber (o : Bool) : ℤ := if o then 1 else 0
+def occupationCharge (o : Bool) : ℤ := if o then 1 else 0
 
 theorem raisesBy_create (c : ℤ) :
-    RaisesBy Finsupp.basisSingleOne (fun o ↦ (particleNumber o - c).natAbs) 1 (create ℂ) := by
-  rintro (_ | _) (_ | _) - <;> simp only [particleNumber] <;> simp <;> omega
+    RaisesBy Finsupp.basisSingleOne (fun o ↦ (occupationCharge o - c).natAbs) 1 (create ℂ) := by
+  rintro (_ | _) (_ | _) - <;> simp only [occupationCharge] <;> simp <;> omega
 
 theorem raisesBy_annihilate (c : ℤ) :
-    RaisesBy Finsupp.basisSingleOne (fun o ↦ (particleNumber o - c).natAbs) 1
+    RaisesBy Finsupp.basisSingleOne (fun o ↦ (occupationCharge o - c).natAbs) 1
       (annihilate ℂ) := by
-  rintro (_ | _) (_ | _) - <;> simp only [particleNumber] <;> simp <;> omega
+  rintro (_ | _) (_ | _) - <;> simp only [occupationCharge] <;> simp <;> omega
 
 theorem raisesBy_parity (c : ℤ) :
-    RaisesBy Finsupp.basisSingleOne (fun o ↦ (particleNumber o - c).natAbs) 0 (parity ℂ) := by
+    RaisesBy Finsupp.basisSingleOne (fun o ↦ (occupationCharge o - c).natAbs) 0 (parity ℂ) := by
   rintro (_ | _) (_ | _) h <;> first | exact le_rfl | exact absurd (by simp [parity_single]) h
 
 /-! ### The lattice -/
@@ -81,11 +81,11 @@ theorem isFluxHeight_charge (a : ℤ) :
 /-- The number of particles at a vertex is a charge changed by one only by the matter there. -/
 theorem isSiteHeight_charge (a : ℤ) :
     (system (integerPairing c) 1 (integerPairing_one c) Λ s).IsSiteHeight (τ (𝕜 := ℂ))
-      (configBasis ℤ V E) fun v q ↦ (particleNumber (q.1 v) - a).natAbs :=
+      (configBasis ℤ V E) fun v q ↦ (occupationCharge (q.1 v) - a).natAbs :=
   GaugeSystem.isSiteHeight_tensor Λ
     (fun _ ↦ gaugeLink (integerPairing c) 1 (integerPairing_one c))
     (fun v ↦ HardCoreBoson.matter c (s v)) (fun _ ↦ Finsupp.basisSingleOne)
-    (fun _ ↦ Finsupp.basisSingleOne) (f := fun _ o ↦ (particleNumber o - a).natAbs)
+    (fun _ ↦ Finsupp.basisSingleOne) (f := fun _ o ↦ (occupationCharge o - a).natAbs)
     (fun _ _ ↦ raisesBy_create a) (fun _ _ ↦ raisesBy_annihilate a) fun _ ↦ raisesBy_parity a
 
 end Finite
@@ -93,7 +93,7 @@ end Finite
 variable (V E) in
 /-- The charges of a configuration: the flux of a link and the number of particles of a vertex. -/
 abbrev charge : E ⊕ V → Config ℤ V E → ℤ :=
-  Sum.elim (fun e q ↦ q.2 e) fun v q ↦ particleNumber (q.1 v)
+  Sum.elim (fun e q ↦ q.2 e) fun v q ↦ occupationCharge (q.1 v)
 
 variable (f : E → ℤ → ℝ) (m : V → ℝ)
 
@@ -108,7 +108,7 @@ theorem diagTerms_configBasis [DecidableEq V] [Finite V] [Finite E] (i : E ⊕ V
   rcases i with e | v
   · exact fluxOperator_tensorBasis _ _ _ Λ s e _ _ _
   · simp only [diagTerms, Sum.elim_inr, map_smul, LinearMap.smul_apply, number_tensorBasis,
-      smul_smul, chargeEnergy, particleNumber]
+      smul_smul, chargeEnergy, occupationCharge]
     split_ifs <;> simp
 
 variable [LinearOrder V] [Fintype V] [Fintype E] {P : Type*} [Fintype P]
@@ -183,7 +183,7 @@ theorem exists_chargeEnergy_le (N : ℕ) (i : E ⊕ V) :
     exact Finset.single_le_sum (f := fun l ↦ |f e l|) (fun _ _ ↦ abs_nonneg _)
       (Finset.mem_Icc.2 (by have := hq e; simp only [Sum.elim_inl]; omega))
   · refine ⟨|m v|, fun q _ ↦ ?_⟩
-    simp only [chargeEnergy, Sum.elim_inr, abs_mul, particleNumber]
+    simp only [chargeEnergy, Sum.elim_inr, abs_mul, occupationCharge]
     refine mul_le_of_le_one_right (abs_nonneg _) ?_
     split_ifs <;> simp
 

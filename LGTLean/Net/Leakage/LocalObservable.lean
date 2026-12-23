@@ -639,6 +639,7 @@ variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → 
   {k m R n : ℕ} {d : τ → ℕ} {t₀ : Set τ} [DecidablePred (· ∈ t₀)] {O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
   [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m] {U U' : UnitaryFlow ℓ²(κ, ℂ)}
 
+/-- An expectation value changes by at most `‖O‖ (‖u‖ + ‖v‖) ‖u - v‖`. -/
 theorem norm_inner_apply_sub_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (O : E →L[ℂ] E) (u v : E) :
     ‖⟪u, O u⟫_ℂ - ⟪v, O v⟫_ℂ‖ ≤ ‖O‖ * (‖u‖ + ‖v‖) * ‖u - v‖ := by
@@ -706,7 +707,7 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
           rw [add_comm]; exact norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ _ := add_le_add h2 (h3.trans_eq (by ring))
 
-/-- `A e^{-m} ≤ ε` for `m ≥ log(A / ε)`. -/
+/-- `A e^{-y} ≤ ε` for `y ≥ log(A / ε)`. -/
 theorem mul_exp_neg_le {A ε y : ℝ} (hA : 0 ≤ A) (hε : 0 < ε) (h : Real.log (A / ε) ≤ y) :
     A * Real.exp (-y) ≤ ε := by
   rcases hA.eq_or_lt with rfl | hA'
