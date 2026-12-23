@@ -310,19 +310,28 @@ theorem coeFn_labelState (p : Σ j : E → ι, ∀ e, d (j e) × d (j e)) :
   rw [labelState, h1]
   exact Finset.prod_congr rfl fun e _ ↦ h2 e
 
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [Fintype E] in
+/-- A choice of a representation and of its indices on every link is a labelling of the links and
+a choice of indices. -/
+private def linkLabelEquiv : (E → Σ J, d J × d J) ≃ Σ j : E → ι, ∀ e, d (j e) × d (j e) where
+  toFun x := ⟨fun e ↦ (x e).1, fun e ↦ (x e).2⟩
+  invFun p e := ⟨p.1 e, p.2 e⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
 variable [μ.IsMulLeftInvariant]
 
 /-- The representation states of all links are orthonormal. -/
 theorem orthonormal_labelState : Orthonormal ℂ (D.labelState (E := E) μ) :=
   (L2.orthonormal_piProd fun _ : E ↦ D.orthonormal_repState μ).comp
-    (RepBasis.labelEquiv d E).symm (RepBasis.labelEquiv d E).symm.injective
+    (linkLabelEquiv).symm (linkLabelEquiv).symm.injective
 
 /-- Only zero is orthogonal to the representation states of all links. -/
 theorem orthogonal_span_labelState :
     (Submodule.span ℂ (Set.range (D.labelState (E := E) μ)))ᗮ = ⊥ := by
   have h : Set.range (D.labelState (E := E) μ) =
       Set.range fun x : E → Σ J, d J × d J ↦ L2.piProd fun e ↦ D.repState μ (x e) :=
-    (RepBasis.labelEquiv d E).symm.surjective.range_comp
+    (linkLabelEquiv).symm.surjective.range_comp
       fun x : E → Σ J, d J × d J ↦ L2.piProd fun e ↦ D.repState μ (x e)
   rw [h]
   exact L2.orthogonal_span_piProd_eq_bot fun _ ↦ by
@@ -362,6 +371,14 @@ theorem latticeL2_labelBasis (p : Σ j : E → ι, ∀ e, d (j e) × d (j e)) :
     D.latticeL2 V μ (RepBasis.labelBasis d V E p) = D.labelState μ p :=
   Module.Basis.constr_basis _ _ _ _
 
+omit [∀ J, DecidableEq (d J)] [DecidableEq ι] [DecidableEq V] [DecidableEq E] in
+/-- The state `|j, a⟩` is the product of the matrix units `E^{j_e}_{a_e}` on the links. -/
+private theorem labelBasis_eq_tmul (j : E → ι) (a : ∀ e, d (j e) × d (j e)) :
+    RepBasis.labelBasis d V E ⟨j, a⟩ = basisVec ℂ (fun _ : V ↦ ()) ⊗ₜ[ℂ]
+      PiTensorProduct.tprod ℂ fun e ↦ RepBasis.unitBasis d ⟨j e, a e⟩ := by
+  rw [RepBasis.labelBasis_apply, RepBasis.matterLabelBasis_apply, basisVec]
+  simp only [Finsupp.coe_basisSingleOne]
+
 omit [DecidableEq V] [DecidableEq E] in
 /-- **On products of wave functions of the links the map is the product of the Fourier transforms
 of the links** (`LGT.CompactGroup.IrrepFamily.linkL2`). -/
@@ -378,7 +395,7 @@ theorem latticeL2_tmul_tprod (Ψ : E → RepBasis.Space d) :
     change D.latticeL2 V μ (basisVec ℂ (fun _ : V ↦ ()) ⊗ₜ[ℂ]
       PiTensorProduct.tprod ℂ fun e ↦ RepBasis.unitBasis d (x e)) =
         L2.piProd fun e ↦ D.linkL2 μ (RepBasis.unitBasis d (x e))
-    have h1 := RepBasis.labelBasis_apply (V := V) (d := d) (fun e ↦ (x e).1) fun e ↦ (x e).2
+    have h1 := labelBasis_eq_tmul (V := V) (d := d) (fun e ↦ (x e).1) fun e ↦ (x e).2
     rw [← h1, latticeL2_labelBasis, labelState]
     congr 1
     funext e
@@ -402,7 +419,9 @@ theorem inner_latticeL2 (Ψ Φ : RepBasis.PureSpace d V E) :
       D.latticeL2 V μ (RepBasis.labelBasis d V E q)⟫_ℂ = _
     rw [latticeL2_labelBasis, latticeL2_labelBasis,
       orthonormal_iff_ite.1 (D.orthonormal_labelState μ), RepBasis.labelBasis,
-      Module.Basis.reindex_apply, Module.Basis.reindex_apply, basisInner_basis]
+      Module.Basis.reindex_apply, Module.Basis.reindex_apply, RepBasis.matterLabelBasis,
+      Module.Basis.reindex_apply, Module.Basis.reindex_apply]
+    refine Eq.trans ?_ (basisInner_basis _ _ _).symm
     simp only [EmbeddingLike.apply_eq_iff_eq]
   exact LinearMap.congr_fun₂ h Ψ Φ
 
@@ -448,8 +467,8 @@ theorem latticeL2_gauge (k : V → G) (Ψ : RepBasis.PureSpace d V E) :
     change D.latticeL2 V μ (((RepBasis.pureSystem C Λ).gauge k :
       Module.End ℂ (RepBasis.PureSpace d V E)) (RepBasis.labelBasis d V E ⟨j, a⟩)) =
         gaugeL2 μ Λ k (D.latticeL2 V μ (RepBasis.labelBasis d V E ⟨j, a⟩))
-    rw [RepBasis.labelBasis_apply, latticeL2_tmul_tprod, gaugeL2_piProd, basisVec,
-      RepBasis.pureSystem, GaugeSystem.tensor_gauge_tprod]
+    rw [labelBasis_eq_tmul, latticeL2_tmul_tprod, gaugeL2_piProd, basisVec,
+      RepBasis.pureSystem, RepBasis.matterSystem, GaugeSystem.tensor_gauge_tprod]
     refine (D.latticeL2_tmul_tprod (V := V) μ _).trans ?_
     congr 1
     funext e
@@ -474,21 +493,22 @@ theorem topologicalClosure_map_physical :
   · rintro _ ⟨Ψ, hΨ, rfl⟩
     exact (D.latticeL2_mem_gaugeInvariantL2_iff μ C Λ Ψ).2 hΨ
   let W : (E → ι) → Submodule ℂ (Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)) :=
-    fun j ↦ (RepBasis.labelSector d V E j).map (D.latticeL2 V μ)
+    fun j ↦ (SectorBasis.sector (RepBasis.labelBasis d V E) j).map (D.latticeL2 V μ)
   have hfin : ∀ j, FiniteDimensional ℂ (W j) := fun j ↦ by
-    have : FiniteDimensional ℂ (RepBasis.labelSector d V E j) :=
+    have : FiniteDimensional ℂ (SectorBasis.sector (RepBasis.labelBasis d V E) j) :=
       LinearMap.finiteDimensional_range _
-    exact inferInstanceAs (FiniteDimensional ℂ ((RepBasis.labelSector d V E j).map _))
+    exact inferInstanceAs
+      (FiniteDimensional ℂ ((SectorBasis.sector (RepBasis.labelBasis d V E) j).map _))
   have hW : ∀ j k, ∀ w ∈ W j, gaugeL2 μ Λ k w ∈ W j := by
     rintro j k _ ⟨Ψ, hΨ, rfl⟩
     rw [← D.latticeL2_gauge μ C Λ]
-    exact Submodule.mem_map_of_mem (RepBasis.gauge_mem_labelSector C Λ k j hΨ)
+    exact Submodule.mem_map_of_mem ((RepBasis.gauge_labelBasis C Λ k).mem_sector hΨ)
   have hdense : (⨆ j, W j)ᗮ = ⊥ := by
     rw [eq_bot_iff, ← D.orthogonal_span_labelState μ]
     refine Submodule.orthogonal_le (Submodule.span_le.2 ?_)
     rintro _ ⟨⟨j, a⟩, rfl⟩
     refine Submodule.mem_iSup_of_mem j ⟨RepBasis.labelBasis d V E ⟨j, a⟩, ?_, by simp⟩
-    rw [RepBasis.labelBasis_eq_sectorEmb]
+    rw [SectorBasis.basis_eq_sectorEmb]
     exact LinearMap.mem_range_self _ _
   rw [gaugeInvariantL2, commonFixedSubmodule_eq_topologicalClosure_iSup (gaugeL2 μ Λ) W hW hdense]
   refine Submodule.topologicalClosure_mono (iSup_le fun j ↦ ?_)

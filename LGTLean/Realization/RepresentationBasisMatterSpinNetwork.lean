@@ -3,8 +3,11 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.RepresentationBasisSpinNetwork
+import LGTLean.Gauge.TensorSystem
+import LGTLean.Realization.RepresentationBasis
+import LGTLean.Rep.Basic
 import LGTLean.Rep.MatterVertexRepresentation
+import LGTLean.Rep.SectorBasis
 
 /-!
 # Spin networks and gauge-invariant operators with matter in the representation basis
@@ -20,7 +23,7 @@ representation for any basis, `LGT.Matter.charge_basis`). The gauge system is
 fundamental representation it is `LGT.SU2Lattice.RepBasis.system`
 (`LGTLean/Models/SU2Lattice/MatterSpinNetwork.lean`). The pure theory
 `LGT.RepBasis.pureSystem` is the case of one matter state at every vertex with the trivial
-charge (`LGT.RepBasis.pureSystem_eq_matterSystem`, `LGT.RepBasis.trivial_charge_basis`).
+charge (`LGTLean/Realization/RepresentationBasisSpinNetwork.lean`).
 
 The states `|m, j, a⟩ = ⊗_v |m_v⟩ ⊗ ⊗_e E^{j_e}_{a_e}` form a basis
 (`LGT.RepBasis.matterLabelBasis`), sorted into the sectors of the labellings `j : E → ι` of the
@@ -55,13 +58,6 @@ sectors of a graded basis (`LGTLean/Rep/SectorBasis.lean`):
 The statements hold for every group, every family of representations of the links and every
 finite-dimensional matter; no averaging over the group is used.
 
-The statements with matter are proved here and not derived from the pure statements of
-`LGTLean/Realization/RepresentationBasisSpinNetwork.lean` and
-`LGTLean/Realization/RepresentationBasisOperatorSpinNetwork.lean`; conversely, those apply to
-`pureSystem` with the coefficient arrays of the links alone, and are kept as they are. The pure
-system is literally the instance of `matterSystem` with trivial matter, so the statements here
-also apply to it, with one matter state at every vertex.
-
 ## Conventions
 
 The vertex transformation acts by the left translation on outgoing links and by the right
@@ -87,7 +83,6 @@ fermions and spins. Recorded in `docs/paper-gaps/zcr16_gauge_invariant_operators
 
 ## Main definitions
 
-* `LGT.Matter.chargeMatrix` — the matrix representation of the charge in a basis of the matter.
 * `LGT.RepBasis.matterSystem` — the gauge theory with matter in the representation basis.
 * `LGT.RepBasis.matterLabelBasis` — the states `|m, j, a⟩`.
 * `LGT.RepBasis.matterSpinNetwork`, `LGT.RepBasis.matterOperatorSpinNetwork` — spin networks with
@@ -103,28 +98,6 @@ noncomputable section
 
 namespace LGT
 
-/-! ### The charge as a matrix representation -/
-
-section ChargeMatrix
-
-variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {Dj : G →* Matrix n n ℂ}
-  {M : Type*} [AddCommGroup M] [Module ℂ M] {κ : Type*} [Fintype κ] [DecidableEq κ]
-
-/-- **The charge of a matter site as a matrix representation**: the matrices of the gauge action
-`Θ^Q_g` in a basis `b` of the matter. -/
-def Matter.chargeMatrix (m : Matter Dj (Module.End ℂ M)) (b : Module.Basis κ ℂ M) :
-    G →* Matrix κ κ ℂ :=
-  (LinearMap.toMatrixAlgEquiv b).toMonoidHom.comp ((Units.coeHom _).comp m.charge)
-
-/-- **The charge on a basis state**: `Θ^Q_g |x⟩ = Σ_{x'} Q(g)_{x' x} |x'⟩`. -/
-theorem Matter.charge_basis (m : Matter Dj (Module.End ℂ M)) (b : Module.Basis κ ℂ M) (g : G)
-    (x : κ) : (m.charge g : Module.End ℂ M) (b x) = ∑ x', m.chargeMatrix b g x' x • b x' := by
-  conv_lhs => rw [← Matrix.toLinAlgEquiv_toMatrixAlgEquiv b (m.charge g : Module.End ℂ M)]
-  rw [Matrix.toLinAlgEquiv_self]
-  rfl
-
-end ChargeMatrix
-
 namespace RepBasis
 
 variable {G : Type*} [Group G] {ι : Type*} [DecidableEq ι] {d : ι → Type*}
@@ -135,6 +108,19 @@ variable {G : Type*} [Group G] {ι : Type*} [DecidableEq ι] {d : ι → Type*}
   {κ : V → Type*} [∀ v, Fintype (κ v)] [∀ v, DecidableEq (κ v)]
 
 /-! ### The gauge theory with matter -/
+
+omit [DecidableEq ι] in
+/-- **The left and right translations on a matrix unit**: `left a · right b` sends `|J, p⟩` to
+`Σ_{p'} (D^∨_J(a) ⊗ D_J(b))_{p' p} |J, p'⟩`. -/
+theorem leftHom_rightHom_unitBasis (a b : G) (J : ι) (p : d J × d J) :
+    leftHom D a (rightHom D b (unitBasis d ⟨J, p⟩)) =
+      ∑ p' : d J × d J, (dualHom (D J) a ⊗ₖ D J b) p' p • unitBasis d ⟨J, p'⟩ := by
+  classical
+  rw [unitBasis_apply, rightHom_single, leftHom_single, single_eq_sum_unitBasis]
+  refine Finset.sum_congr rfl fun p' _ ↦ ?_
+  congr 1
+  simp only [mul_apply, Matrix.single_apply, kroneckerMap_apply, dualHom_apply, transpose_apply]
+  simp [Finset.sum_ite_eq, ite_and]
 
 variable (d E MM) in
 /-- The state space with matter: the matter space `MM v` at every vertex and the link space in
@@ -149,20 +135,6 @@ def matterSystem (C : Coupling D Dj) (Λ : Lattice V E)
     GaugeSystem Λ Dj (fun _ ↦ Module.End ℂ (Space d)) (fun v ↦ Module.End ℂ (MM v))
       (Module.End ℂ (MatterSpace d E MM)) :=
   GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter
-
-/-- **The pure gauge theory is the gauge theory with trivial matter** on a one-dimensional space
-at every vertex. -/
-theorem pureSystem_eq_matterSystem (C : Coupling D Dj) (Λ : Lattice V E) :
-    pureSystem C Λ = matterSystem C Λ fun _ ↦ Matter.trivial Dj (Module.End ℂ (Unit →₀ ℂ)) :=
-  rfl
-
-/-- The trivial matter on a one-dimensional space acts on its basis vector by the trivial
-representation. -/
-theorem trivial_charge_basis (g : G) (x : Unit) :
-    ((Matter.trivial Dj (Module.End ℂ (Unit →₀ ℂ))).charge g : Module.End ℂ (Unit →₀ ℂ))
-        (Finsupp.basisSingleOne x) =
-      ∑ x', (1 : G →* Matrix Unit Unit ℂ) g x' x • Finsupp.basisSingleOne x' := by
-  simp [Matter.trivial]
 
 variable (d E) in
 /-- The labelled configurations with matter: a matter configuration and a configuration of matrix
@@ -201,14 +173,16 @@ theorem matterLabelBasis_apply (bM : ∀ v, Module.Basis (κ v) ℂ (MM v)) (j :
 
 variable (C : Coupling D Dj) (Λ : Lattice V E) {matter : ∀ v, Matter Dj (Module.End ℂ (MM v))}
   {bM : ∀ v, Module.Basis (κ v) ℂ (MM v)} {Q : ∀ v, G →* Matrix (κ v) (κ v) ℂ}
+  (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
+    ∑ x', Q v g x' x • bM v x')
+
+include hQ
 
 /-- **A gauge transformation acts on the sectors of the states `|m, j, a⟩`**: it keeps the
 labelling and acts on the sector index by `LGT.matterSectorGauge`,
 `Θ_k |m, j, a⟩ = Σ_{m', a'} S_j(k)_{(m', a'), (m, a)} |m', j, a'⟩`, when the charge of the matter
 acts on the basis `bM v` by `Q_v`. -/
-theorem gauge_matterLabelBasis
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (k : V → G) :
+theorem gauge_matterLabelBasis (k : V → G) :
     SectorBasis.IsSectorAction (matterLabelBasis d E bM)
       ((matterSystem C Λ matter).gauge k : Module.End ℂ (MatterSpace d E MM))
       fun j ↦ matterSectorGauge D Q Λ j k := by
@@ -220,7 +194,7 @@ theorem gauge_matterLabelBasis
           unitBasis d ⟨j e, p'⟩ := by
     intro e
     rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
-    exact leftHom_rightHom_unitBasis D _ _ _ _
+    exact leftHom_rightHom_unitBasis _ _ _ _
   simp only [hlink, hQ]
   rw [MultilinearMap.map_sum, MultilinearMap.map_sum, TensorProduct.sum_tmul,
     Fintype.sum_prod_type]
@@ -236,9 +210,7 @@ theorem gauge_matterLabelBasis
 
 /-- **A state with matter is gauge invariant exactly when its coefficient array in every sector
 is invariant** under `LGT.matterSectorGauge` (arXiv:1409.3085v2, lines 367–370). -/
-theorem mem_physical_matterSystem_iff
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (Ψ : MatterSpace d E MM) :
+theorem mem_physical_matterSystem_iff (Ψ : MatterSpace d E MM) :
     Ψ ∈ (matterSystem C Λ matter).physical ↔
       ∀ j, SectorBasis.coeff (matterLabelBasis d E bM) j Ψ ∈
         (mulVecRepresentation (matterSectorGauge D Q Λ j)).invariants := by
@@ -247,9 +219,7 @@ theorem mem_physical_matterSystem_iff
 
 /-- **The gauge-invariant states with matter are the finite sums over labellings of invariant
 tensors of the sectors.** -/
-theorem mem_physical_matterSystem_iff_exists_sum
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (Ψ : MatterSpace d E MM) :
+theorem mem_physical_matterSystem_iff_exists_sum (Ψ : MatterSpace d E MM) :
     Ψ ∈ (matterSystem C Λ matter).physical ↔
       ∃ (S : Finset (E → ι)) (c : ∀ j : E → ι, ((∀ v, κ v) × ∀ e, d (j e) × d (j e)) → ℂ),
         (∀ j, c j ∈ (mulVecRepresentation (matterSectorGauge D Q Λ j)).invariants) ∧
@@ -268,9 +238,7 @@ def matterSpinNetwork (bM : ∀ v, Module.Basis (κ v) ℂ (MM v)) (j : E → ι
 
 /-- **Spin-network states with matter are gauge invariant**: for every labelling and every family
 of matter-carrying intertwiners, for any group and any representations. -/
-theorem matterSpinNetwork_mem_physical
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (j : E → ι) {T : ∀ v, κ v × VertexIdx Λ d j v → ℂ}
+theorem matterSpinNetwork_mem_physical (j : E → ι) {T : ∀ v, κ v × VertexIdx Λ d j v → ℂ}
     (hT : ∀ v, T v ∈ matterIntertwiners D Q Λ j v) :
     matterSpinNetwork d E Λ bM j T ∈ (matterSystem C Λ matter).physical := by
   rw [GaugeSystem.mem_physical_iff]
@@ -281,28 +249,17 @@ theorem matterSpinNetwork_mem_physical
 /-- **Spin-network states with matter span the gauge-invariant subspace**: every gauge-invariant
 state is a finite combination of spin-network states with a matter-carrying intertwiner of
 `V_{Q_v} ⊗ ⊗_{e out} V^*_{j_e} ⊗ ⊗_{e in} V_{j_e}` at every vertex. -/
-theorem physical_matterSystem_eq_span
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') :
+theorem physical_matterSystem_eq_span :
     (matterSystem C Λ matter).physical =
       Submodule.span ℂ {Ψ | ∃ (j : E → ι) (T : ∀ v, κ v × VertexIdx Λ d j v → ℂ),
-        (∀ v, T v ∈ matterIntertwiners D Q Λ j v) ∧ Ψ = matterSpinNetwork d E Λ bM j T} := by
-  rw [SectorBasis.eq_span_sectorEmb (gauge_matterLabelBasis C Λ hQ)
-    (GaugeSystem.mem_physical_iff _) fun j ↦ invariants_matterSectorGauge_eq_span D Q Λ j]
-  congr 1
-  ext Ψ
-  constructor
-  · rintro ⟨j, _, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨j, T, hT, rfl⟩
-  · rintro ⟨j, T, hT, rfl⟩
-    exact ⟨j, _, ⟨T, hT, rfl⟩, rfl⟩
+        (∀ v, T v ∈ matterIntertwiners D Q Λ j v) ∧ Ψ = matterSpinNetwork d E Λ bM j T} :=
+  SectorBasis.eq_span_sectorEmb (gauge_matterLabelBasis C Λ hQ) (GaugeSystem.mem_physical_iff _)
+    (invariants_matterSectorGauge_eq_span D Q Λ)
 
 /-- **The dimension of the gauge-invariant states with matter of a sector** is
 `Π_v dim Inv_v(j)`, the product over the vertices of the numbers of independent
 matter-carrying intertwiners. -/
-theorem finrank_physical_matterSystem_inf_sector
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (j : E → ι) :
+theorem finrank_physical_matterSystem_inf_sector (j : E → ι) :
     Module.finrank ℂ ((matterSystem C Λ matter).physical ⊓
         SectorBasis.sector (matterLabelBasis d E bM) j : Submodule ℂ _) =
       ∏ v, Module.finrank ℂ (matterIntertwiners D Q Λ j v) := by
@@ -314,9 +271,7 @@ theorem finrank_physical_matterSystem_inf_sector
 /-- **An operator commutes with every gauge transformation exactly when every block intertwines
 the sector actions**: `S_j(k) M_{j j'} = M_{j j'} S_{j'}(k)` for the blocks
 `M_{j j'} = ⟨m, j, a| O |m', j', a'⟩` and every `k`. This holds for every linear operator. -/
-theorem commute_matterSystem_gauge_iff
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (O : Module.End ℂ (MatterSpace d E MM)) :
+theorem commute_matterSystem_gauge_iff (O : Module.End ℂ (MatterSpace d E MM)) :
     (∀ k : V → G, Commute ((matterSystem C Λ matter).gauge k :
         Module.End ℂ (MatterSpace d E MM)) O) ↔
       ∀ j j' : E → ι, SectorBasis.block (matterLabelBasis d E bM) j j' O ∈
@@ -342,31 +297,20 @@ def matterInvariantOperators : Submodule ℂ (Module.End ℂ (MatterSpace d E MM
 /-- **Operator spin networks with matter span the gauge-invariant operators with finitely many
 nonzero blocks**, for intertwiners of `matterVertexRep_v(j) ⊗ matterVertexRep_v(j')^∨` at every
 vertex, for any group and any representations. -/
-theorem matterInvariantOperators_eq_span
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') :
+theorem matterInvariantOperators_eq_span :
     matterInvariantOperators C Λ matter bM =
       Submodule.span ℂ {O | ∃ (j j' : E → ι)
         (T : ∀ v, (κ v × VertexIdx Λ d j v) × (κ v × VertexIdx Λ d j' v) → ℂ),
         (∀ v, T v ∈ matterKetBraIntertwiners D Q Λ j j' v) ∧
-          O = matterOperatorSpinNetwork d E Λ bM j j' T} := by
-  rw [matterInvariantOperators, SectorBasis.invariantOperators_eq_span
-    (gauge_matterLabelBasis C Λ hQ) fun j j' ↦ repIntertwiners_matterSectorGauge_eq_span D Q Λ j j']
-  congr 1
-  ext O
-  constructor
-  · rintro ⟨j, j', _, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨j, j', T, hT, rfl⟩
-  · rintro ⟨j, j', T, hT, rfl⟩
-    exact ⟨j, j', _, ⟨T, hT, rfl⟩, rfl⟩
+          O = matterOperatorSpinNetwork d E Λ bM j j' T} :=
+  SectorBasis.invariantOperators_eq_span (gauge_matterLabelBasis C Λ hQ)
+    (repIntertwiners_matterSectorGauge_eq_span D Q Λ)
 
 /-- **Every gauge-invariant operator with matter is, block by block, a combination of operator
 spin networks with matter**: a linear operator, finite in its blocks or not, commutes with every
 gauge transformation exactly when, for every pair of labellings `(j, j')`, the operator of its
 block is a finite combination of operator spin networks of `(j, j')`. -/
-theorem commute_matterSystem_gauge_iff_sectorOp_mem_span
-    (hQ : ∀ v g x, ((matter v).charge g : Module.End ℂ (MM v)) (bM v x) =
-      ∑ x', Q v g x' x • bM v x') (O : Module.End ℂ (MatterSpace d E MM)) :
+theorem commute_matterSystem_gauge_iff_sectorOp_mem_span (O : Module.End ℂ (MatterSpace d E MM)) :
     (∀ k : V → G, Commute ((matterSystem C Λ matter).gauge k :
         Module.End ℂ (MatterSpace d E MM)) O) ↔
       ∀ j j' : E → ι, SectorBasis.sectorOp (matterLabelBasis d E bM) j j'
@@ -374,17 +318,9 @@ theorem commute_matterSystem_gauge_iff_sectorOp_mem_span
         Submodule.span ℂ {O' | ∃ T : ∀ v, (κ v × VertexIdx Λ d j v) ×
             (κ v × VertexIdx Λ d j' v) → ℂ,
           (∀ v, T v ∈ matterKetBraIntertwiners D Q Λ j j' v) ∧
-            O' = matterOperatorSpinNetwork d E Λ bM j j' T} := by
-  rw [SectorBasis.commute_iff_sectorOp_mem_span (gauge_matterLabelBasis C Λ hQ)
-    fun j j' ↦ repIntertwiners_matterSectorGauge_eq_span D Q Λ j j']
-  refine forall₂_congr fun j j' ↦ ?_
-  congr! 3
-  ext O'
-  constructor
-  · rintro ⟨_, ⟨T, hT, rfl⟩, rfl⟩
-    exact ⟨T, hT, rfl⟩
-  · rintro ⟨T, hT, rfl⟩
-    exact ⟨_, ⟨T, hT, rfl⟩, rfl⟩
+            O' = matterOperatorSpinNetwork d E Λ bM j j' T} :=
+  SectorBasis.commute_iff_sectorOp_mem_span (gauge_matterLabelBasis C Λ hQ)
+    (repIntertwiners_matterSectorGauge_eq_span D Q Λ) O
 
 end RepBasis
 

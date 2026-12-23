@@ -54,10 +54,6 @@ The statements hold on the untruncated link space with all spins, for `SU(2)` it
 `LGT.SU2Lattice.RepBasis.matterInvariantOperators_eq_span` is stated for the operators with
 finitely many nonzero blocks; the block characterizations hold for every linear operator.
 Recorded in `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
-
-## Main definitions
-
-* `LGT.SU2Fermion.siteBasis` — the basis of the fermion site.
 -/
 
 open Matrix
@@ -65,34 +61,6 @@ open Matrix
 noncomputable section
 
 namespace LGT
-
-namespace SU2Fermion
-
-/-- **The basis of the two-colour fermion site** `ℂ × ℂ² × ℂ`: the empty state (`Sum.inl ()`),
-the one-particle states of the two colours (`Sum.inr (Sum.inl a)`) and the pair
-(`Sum.inr (Sum.inr ())`). -/
-def siteBasis : Module.Basis (Unit ⊕ Fin 2 ⊕ Unit) ℂ Site :=
-  (Module.Basis.singleton Unit ℂ).prod
-    ((Pi.basisFun ℂ (Fin 2)).prod (Module.Basis.singleton Unit ℂ))
-
-variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ)
-
-/-- **The fermion site carries `1 ⊕ D ⊕ det D`**: in the basis `siteBasis`, the gauge
-transformation `g` acts by `1` on the empty state, by `D(g)` on the one-particle states and by
-`det D(g)` on the pair. -/
-theorem chargeMatrix_siteBasis (g : G) :
-    (matter D).chargeMatrix siteBasis g =
-      fromBlocks 1 0 0 (fromBlocks (D g) 0 0 (Matrix.of fun _ _ ↦ (D g).det)) := by
-  ext (i | i | i) (j | j | j) <;>
-    simp [Matter.chargeMatrix, LinearMap.toMatrixAlgEquiv_apply, siteBasis, matter, chargeHom]
-
-/-- The charge of the fermion site on the basis `siteBasis`. -/
-theorem charge_siteBasis (g : G) (x : Unit ⊕ Fin 2 ⊕ Unit) :
-    ((matter D).charge g : Module.End ℂ Site) (siteBasis x) =
-      ∑ x', (matter D).chargeMatrix siteBasis g x' x • siteBasis x' :=
-  Matter.charge_basis _ _ g x
-
-end SU2Fermion
 
 namespace SU2Lattice
 

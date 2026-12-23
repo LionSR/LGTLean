@@ -119,7 +119,7 @@ theorem coeFn_latticeL2_spinNetwork (j : E → ι) (T : ∀ v, VertexIdx Λ d j 
     D.latticeL2 V μ (RepBasis.spinNetwork d V E Λ j T) =ᵐ[Measure.pi fun _ : E ↦ μ]
       fun U ↦ (∏ e, sqrtDim d (j e)) * ∑ a : ∀ e, d (j e) × d (j e),
         (∏ v, T v (vertexEquiv Λ j a v)) * ∏ e, D.rep (j e) (U e) (a e).1 (a e).2 := by
-  rw [RepBasis.spinNetwork, RepBasis.sectorEmb_apply, map_sum]
+  rw [RepBasis.spinNetwork, SectorBasis.sectorEmb_apply, map_sum]
   simp only [map_smul, latticeL2_labelBasis]
   have h : ∀ᵐ U ∂Measure.pi fun _ : E ↦ μ, ∀ a : ∀ e, d (j e) × d (j e),
       ((∏ v, T v (vertexEquiv Λ j a v)) • D.labelState μ ⟨j, a⟩ :

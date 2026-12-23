@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Conj
 import Mathlib.Algebra.Algebra.Subalgebra.Basic
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # The algebra of a matter site
@@ -27,6 +28,7 @@ Source: Zohar and Burrello, arXiv:1409.3085v2, lines 148–153:
 * `LGT.Matter.trivial` — no matter: trivial gauge action and vanishing multiplets.
 * `LGT.Matter.invariants` — the operators commuting with the gauge action; a mass term is an
   element of this subalgebra.
+* `LGT.Matter.chargeMatrix` — the matrix representation of the charge in a basis of the matter.
 -/
 
 open Matrix
@@ -79,6 +81,27 @@ theorem mem_invariants_iff {a : A} :
     a ∈ m.invariants ↔ ∀ g, Commute (m.charge g : A) a := by
   simp only [invariants, Subalgebra.mem_centralizer_iff, Set.forall_mem_range]
   rfl
+
+/-! ### The charge as a matrix representation -/
+
+section ChargeMatrix
+
+variable {M : Type*} [AddCommGroup M] [Module 𝕜 M] {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+/-- **The charge of a matter site as a matrix representation**: the matrices of the gauge action
+`Θ^Q_g` in a basis `b` of the matter. -/
+noncomputable def chargeMatrix (m : Matter D (Module.End 𝕜 M)) (b : Module.Basis κ 𝕜 M) :
+    G →* Matrix κ κ 𝕜 :=
+  (LinearMap.toMatrixAlgEquiv b).toMonoidHom.comp ((Units.coeHom _).comp m.charge)
+
+/-- **The charge on a basis state**: `Θ^Q_g |x⟩ = Σ_{x'} Q(g)_{x' x} |x'⟩`. -/
+theorem charge_basis (m : Matter D (Module.End 𝕜 M)) (b : Module.Basis κ 𝕜 M) (g : G) (x : κ) :
+    (m.charge g : Module.End 𝕜 M) (b x) = ∑ x', m.chargeMatrix b g x' x • b x' := by
+  conv_lhs => rw [← Matrix.toLinAlgEquiv_toMatrixAlgEquiv b (m.charge g : Module.End 𝕜 M)]
+  rw [Matrix.toLinAlgEquiv_self]
+  rfl
+
+end ChargeMatrix
 
 end Matter
 
