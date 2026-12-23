@@ -35,6 +35,8 @@ This file states no gauge theory, and belongs in QICLean. For the sources see
   `LGT.Feshbach.exists_hasEigenvalue_fourthOrderOn`,
   `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_fourthOrderOn_le` — without the fifth-order
   hypotheses.
+* `LGT.Feshbach.exists_hasEigenvalue_of_hasEigenvalue_fourthOrder_add`,
+  `LGT.Feshbach.exists_hasEigenvalue_of_hasEigenvalue_fourthOrderOn` — the converses.
 -/
 
 namespace LGT
@@ -180,6 +182,41 @@ theorem exists_hasEigenvalue_fourthOrder_add_of_fifth
   exact ⟨_, hasEigenvalue_level hT hk, abs_level_sub_level_fourthOrder_add_le_of_fifth hH₀ hK
     hΔ hgap hV hv0 hv hD hDH hd0 hd hc hvd hR h1 h3 hTφ h3R h5 (exists_lt_finrank hk)⟩
 
+omit hv0 hDH hd0 hc hR h3 hTφ in
+/-- The lowest `dim K` levels are eigenvalues in the window. -/
+private theorem hasEigenvalue_level_window {k : ℕ} (hk : k < Module.finrank ℂ K) :
+    HasEigenvalue (H₀ + D + V) (level (H₀ + D + V) k) ∧ 2 * |level (H₀ + D + V) k| ≤ Δ := by
+  have hkE := hk.trans_le K.finrank_le
+  exact ⟨hasEigenvalue_level ((hH₀.add hD).add hV) hkE,
+    (two_mul_abs_level_le_iff hH₀ hK hΔ hgap hd hv hvd h1 (exists_lt_finrank hkE)).mpr hk⟩
+
+include hT in
+/-- **Every eigenvalue of `H_eff + D` is close to one of `H₀ + D + V` in the window**, without
+hypotheses on the fifth order: the converse of `LGT.Feshbach.exists_hasEigenvalue_fourthOrder_add`,
+with the same error. -/
+theorem exists_hasEigenvalue_of_hasEigenvalue_fourthOrder_add {μ : ℝ} (hμ : HasEigenvalue T μ) :
+    ∃ e : ℝ, HasEigenvalue (H₀ + D + V) e ∧ 2 * |e| ≤ Δ ∧
+      |e - μ| ≤ (14 * v ^ 5 + 16 * d * v ^ 4) / Δ ^ 4 + 4 * c * v / Δ ^ 2 := by
+  obtain ⟨k, hk, rfl⟩ := exists_level_eq hT hμ
+  obtain ⟨h, h'⟩ := hasEigenvalue_level_window hH₀ hK hΔ hgap hV hv hD hd hvd h1 hk
+  exact ⟨_, h, h', abs_level_sub_level_le_of_norm hH₀ hK hΔ hgap hV hv0 hv hD
+    hDH hd0 hd hc hvd hR h1 h3 hTφ (exists_lt_finrank hk)⟩
+
+include hT in
+/-- **Every eigenvalue of `H_eff + D` is close to one of `H₀ + D + V` in the window, for a
+perturbation of odd parity**: the converse of
+`LGT.Feshbach.exists_hasEigenvalue_fourthOrder_add_of_fifth`, with the same error. -/
+theorem exists_hasEigenvalue_of_hasEigenvalue_fourthOrder_add_of_fifth
+    (h3R : ∀ x ∈ K, K.starProjection (V (R (R (V (R (V x)))))) = 0)
+    (h5 : ∀ x ∈ K, K.starProjection (V (R (V (R (V (R (V (R (V x))))))))) = 0) {μ : ℝ}
+    (hμ : HasEigenvalue T μ) :
+    ∃ e : ℝ, HasEigenvalue (H₀ + D + V) e ∧ 2 * |e| ≤ Δ ∧
+      |e - μ| ≤ 32 * v ^ 6 / Δ ^ 5 + 16 * d * v ^ 4 / Δ ^ 4 + 4 * c * v / Δ ^ 2 := by
+  obtain ⟨k, hk, rfl⟩ := exists_level_eq hT hμ
+  obtain ⟨h, h'⟩ := hasEigenvalue_level_window hH₀ hK hΔ hgap hV hv hD hd hvd h1 hk
+  exact ⟨_, h, h', abs_level_sub_level_fourthOrder_add_le_of_fifth hH₀ hK hΔ hgap hV hv0 hv hD
+    hDH hd0 hd hc hvd hR h1 h3 hTφ h3R h5 (exists_lt_finrank hk)⟩
+
 end Diagonal
 
 /-! ### No block-diagonal term -/
@@ -240,6 +277,17 @@ theorem exists_hasEigenvalue_fourthOrderOn {e : ℝ} (he : 2 * |e| ≤ Δ)
     h1 h3
     (T := fourthOrderOn K V R) (isSymmetric_fourthOrderOn hH₀ hV hR)
     (fun _ ↦ (add_zero _).symm) he (by simpa using hψ)
+
+/-- **Every eigenvalue of the fourth-order effective Hamiltonian is within `14 v⁵ / Δ⁴` of one of
+`H₀ + V` in the window**: the converse of `LGT.Feshbach.exists_hasEigenvalue_fourthOrderOn`. -/
+theorem exists_hasEigenvalue_of_hasEigenvalue_fourthOrderOn {μ : ℝ}
+    (hμ : HasEigenvalue (fourthOrderOn K V R) μ) :
+    ∃ e : ℝ, HasEigenvalue (H₀ + V) e ∧ 2 * |e| ≤ Δ ∧ |e - μ| ≤ 14 * v ^ 5 / Δ ^ 4 := by
+  simpa using exists_hasEigenvalue_of_hasEigenvalue_fourthOrder_add (D := 0) (d := 0) (c := 0)
+    hH₀ hK hΔ hgap hV hv0 hv LinearMap.IsSymmetric.zero (by simp) le_rfl (by simp) (by simp)
+    (by simpa using hv4) hR h1 h3
+    (T := fourthOrderOn K V R) (isSymmetric_fourthOrderOn hH₀ hV hR)
+    (fun _ ↦ (add_zero _).symm) hμ
 
 end Feshbach
 
