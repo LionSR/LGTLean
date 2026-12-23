@@ -155,8 +155,8 @@ theorem latticeInner_pairState_staticHamiltonian {C : ℂ}
   rw [latticeInner_pairState_apply μ hD hU Λ hxy p
     (staticHamiltonian_insertMatter Λ (quarkPair D x y) T g2 plaq) ψ ψ,
     trace_reverse_mul_staticHamiltonian_mul Λ (noMatter V D) hC htr g2 plaq p hp]
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h1 := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
   rw [h1, h1, h1, ← Nat.cast_smul_eq_nsmul ℂ, LinearMap.smul_apply, LinearMap.add_apply,
     LinearMap.smul_apply, Module.End.one_apply, map_smul, map_add, map_smul, smul_eq_mul,
@@ -168,8 +168,8 @@ theorem re_latticeInner_self_pos {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
     [∀ v, Module ℂ (MM v)] {κM : V → Type*} [∀ v, Fintype (κM v)]
     (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
     (hψ : ψ ≠ 0) : 0 < (latticeInner bM μ ψ ψ).re := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h0 := (latticeInner_self_eq_zero bM μ hD hU).not.2 hψ
   rw [latticeInner_eq_basisInner bM μ hD hU hb, basisInner_self_eq_sum] at h0 ⊢
   rw [Complex.ofReal_re]
@@ -222,8 +222,8 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
     (latticeInner bM μ ψ (((system Λ matter).wilsonLoop q +
       (system Λ matter).wilsonLoop q.reverse) ψ)).re ≤
       2 * Fintype.card n * (latticeInner bM μ ψ ψ).re := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
   set B := productBasis bM fun _ : E ↦ b
   have hpos : ∀ u, 0 ≤ (basisInner B u u).re := fun u ↦ by
@@ -257,18 +257,18 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
 /-- **The Hamiltonian is bounded below**: `⟨ψ, H ψ⟩ ≥ -(N/g²) |P| ⟨ψ, ψ⟩` for `g² > 0`, with `|P|`
 the number of plaquettes. -/
 theorem neg_mul_le_latticeInner_staticHamiltonian (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
-    [∀ v, Module ℂ (MM v)] (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
+    {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+    (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
     [∀ v, Fintype (κM v)] (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {g2 : ℝ} (hg : 0 < g2)
     (plaq : P → Σ x : V, Λ.Path x x) (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     -(Fintype.card n / g2 * Fintype.card P) * (latticeInner bM μ ψ ψ).re ≤
       (latticeInner bM μ ψ (staticHamiltonian Λ matter T g2 plaq ψ)).re := by
   have hE := (Complex.nonneg_iff.1
-    (latticeInner_electric_nonneg bM μ hD hU Λ matter hT h hg.le ψ)).1
+    (latticeInner_electric_nonneg bM μ hD hU Λ matter hT hg.le ψ)).1
   have hW := Finset.sum_le_sum fun q (_ : q ∈ Finset.univ) ↦
     re_latticeInner_wilsonLoop_le Λ μ hD hU matter bM (plaq q).2 ψ
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
   have hc : (-(1 / (2 * (g2 : ℂ)))) = ((-(1 / (2 * g2)) : ℝ) : ℂ) := by push_cast; ring
   simp only [hI] at hE hW ⊢
@@ -330,9 +330,7 @@ theorem neg_mem_lowerBounds_physicalEnergies (hT : IsColourBasis T) {g2 : ℝ} (
   rw [hH, le_div_iff₀ (re_latticeInner_self_pos μ continuous_specialUnitaryHom
     specialUnitaryHom_mem_unitaryGroup bM hne)]
   exact neg_mul_le_latticeInner_staticHamiltonian Λ μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh
-    (fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)) matter bM hg plaq Ψ
+    specialUnitaryHom_mem_unitaryGroup hTh matter bM hg plaq Ψ
 
 /-- **The static potential of `SU(N)` is at most linear, at every coupling**: for `N ≥ 1`, every
 `g² > 0`, every finite lattice with any set of plaquettes, and a path `p` from `x` to `y ≠ x` that

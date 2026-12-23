@@ -60,25 +60,6 @@ open RepFunctions
 variable {n : Type*} [Fintype n] [DecidableEq n] {ι : Type*} [Fintype ι] [DecidableEq ι]
   {T : ι → lieAlgebra (specialUnitaryHom n)}
 
-/-- **The gap of the electric energy of an `SU(N)` link**, `N ≥ 2`, is `C_F = (N² - 1)/(2N)`. -/
-theorem hasLinkGap_specialUnitary [Nontrivial n] (hT : IsColourBasis T) :
-    HasLinkGap T (fundamentalCasimir n) where
-  pos := fundamentalCasimir_pos
-  le_of_apply_eq f t h := by
-    by_cases hf : f = 0
-    · exact Or.inl ⟨0, by rw [hf, map_zero]⟩
-    rcases casimir_eigenvalue_specialUnitary hT hf h with h0 | ⟨t', ht', h'⟩
-    · obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
-      refine Or.inl ((casimir_eq_zero_iff_specialUnitary hT' hTh f).1 ?_)
-      rw [casimir_eq_casimir hT hT', h, h0, zero_smul]
-    · exact Or.inr (by rwa [Complex.ofReal_inj.1 ht'])
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- Hermitian generators of `SU(N)` generate one-parameter groups. -/
-theorem exists_isOneParameter_colourBasis (hTh : ∀ i, (T i).1.IsHermitian) (i : ι) :
-    ∃ γ, IsOneParameter (specialUnitaryHom n) (T i).1 γ :=
-  exists_isOneParameter_specialUnitary (hTh i) ((mem_lieAlgebra_specialUnitary _).1 (T i).2)
-
 section Lattice
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
@@ -140,7 +121,7 @@ theorem minMaxValue_physical_zero_eq_specialUnitary [Nontrivial n] (hT : IsColou
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   simp only [vacuumEnergy, couplingHamiltonian, casimir_eq_casimir hT' hT]
   exact minMaxValue_physical_zero_eq continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT' hTh (exists_isOneParameter_colourBasis hTh)
+    specialUnitaryHom_mem_unitaryGroup hT' hTh
     (hasLinkGap_specialUnitary hT') hs
 
 /-- **The mass gap of `SU(N)` at strong coupling** on a finite lattice that has a closed path
@@ -157,7 +138,7 @@ theorem add_girth_le_minMaxValue_specialUnitary [Nontrivial n] (hT : IsColourBas
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
   simp only [vacuumEnergy, couplingHamiltonian, casimir_eq_casimir hT' hT]
   exact add_girth_le_minMaxValue continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup
-    hT' hTh (exists_isOneParameter_colourBasis hTh) (hasLinkGap_specialUnitary hT') hs hW hW2
+    hT' hTh (hasLinkGap_specialUnitary hT') hs hW hW2
 
 /-- **The energy of static charges of `SU(N)` at strong coupling**, for matter in arbitrary
 representations at the vertices of a finite lattice: if at least `R` links carry flux in every
@@ -177,7 +158,7 @@ theorem add_mul_le_groundEnergy_static_specialUnitary [Nontrivial n] (hT : IsCol
     specialUnitaryHom_mem_unitaryGroup]
   simp only [vacuumEnergy, couplingHamiltonian, casimir_eq_casimir hT' hT]
   exact add_mul_le_minMaxValue_static continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT' hTh (exists_isOneParameter_colourBasis hTh) bM
+    specialUnitaryHom_mem_unitaryGroup hT' hTh bM
     (hasLinkGap_specialUnitary hT') hs hR hne
 
 /-- **Confinement of a quark and an antiquark at strong coupling**: if every path from `x` to
@@ -191,12 +172,14 @@ theorem add_dist_le_groundEnergy_quarkPair [Nontrivial n] (hT : IsColourBasis T)
         (couplingHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T a β plaq) := by
   obtain ⟨z, hz, ζ, hζ, hζ0, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
   refine add_mul_le_groundEnergy_static_specialUnitary Λ μ hT hs _ _ (fun A hA ↦ ?_) fun h ↦ ?_
-  · obtain ⟨κ, b, ev, hev, hev0, -⟩ := exists_spectral_basis hT
+  · obtain ⟨κ, b, ev, hev, hev0, -⟩ := exists_spectral_basis_of_hasLinkGap
+      continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
     exact hA.le_card_of_center Λ _ hT hev hev0 hz
       (fun v m ↦ quarkPair_charge_of_eq_smul hζ0 hzζ x y v m)
       (by rw [pairColour_left]; exact hζ)
       (fun v hvx hvy ↦ by rw [pairColour_of_ne hvx hvy]; rfl) hR
-  · refine pairState_pureVacuum_ne_zero (n := n) Λ hxy p ?_
+  · refine pairState_pureVacuum_ne_zero (n := n) Λ continuous_specialUnitaryHom
+      specialUnitaryHom_mem_unitaryGroup hxy p ?_
     have h1 := pairState_mem_physical Λ hxy p (pureVacuum_mem_physical (D := specialUnitaryHom n) Λ)
     rwa [h, Submodule.mem_bot] at h1
 

@@ -18,7 +18,8 @@ on the finite combinations of products of representative functions, tensored wit
 static matter in arbitrary representations at the vertices. The link spaces are not truncated.
 
 Assume that the electric energy `E²` of a link has a gap `c > 0` above the constant functions
-(`LGT.YangMills.HasLinkGap`) and that the coupling is strong (`LGT.YangMills.IsStrongCoupling`):
+(`LGT.RepFunctions.HasLinkGap`), which holds for every compact connected group
+(`LGT.RepFunctions.exists_hasLinkGap`), and that the coupling is strong (`LGT.YangMills.IsStrongCoupling`):
 `Δ ≤ a_e c`, `2 N |β_p| ≤ v`, at most `k` links in a plaquette, at most `d` plaquettes at a link,
 and `2 e 2^{k/2} v d (k + 1) ≤ Δ`. Put `δ = Δ - 2 e 2^{k/2} v d ≥ Δ k/(k + 1) > 0`. Then, with
 `E₀` the infimum of the spectrum of the pure theory:
@@ -114,8 +115,8 @@ theorem rayleighBounds_nonempty [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
     (H : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)))
     {L W : Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))} {k : ℕ} (hW : W ≤ L)
     (hk : Module.finrank ℂ W = k + 1) : (rayleighBounds bM μ H L k).Nonempty := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   rw [rayleighBounds_eq bM μ hD hU hb]
   exact minMaxBoundsOn_nonempty hW hk
 
@@ -128,8 +129,8 @@ theorem groundEnergy_eq_minMaxValue [DecidableEq E] [μ.IsMulLeftInvariant] [μ.
   have h1 : physicalEnergies Λ matter bM μ H ⊆
       rayleighBounds bM μ H (system Λ matter).physical 0 := by
     rintro _ ⟨Ψ, hΨ, hne, rfl⟩
-    obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ
-      hD hU (fun a ↦ a.elim) fun a ↦ a.elim
+    obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+      (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
     have hpos := re_latticeInner_self_pos μ hD hU bM hne
     have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
     refine ⟨Submodule.span ℂ {Ψ}, (Submodule.span_singleton_le_iff_mem _ _).2 hΨ,
@@ -231,10 +232,9 @@ structure IsDressedCutoff (δ : ℝ) {κ : Type} [DecidableEq κ] (F : Submodule
   right_invariant : μ.IsMulRightInvariant
 
 variable [DecidableEq ι] (hT : IsColourBasis T) (hTh : ∀ i, (T i).1.IsHermitian)
-  (hγ : ∀ i, ∃ γ, IsOneParameter D (T i).1 γ)
 
 omit [DecidableEq V] in
-include hT hTh hγ in
+include hT hTh in
 /-- **Every cutoff has a dressed vacuum at strong coupling.** -/
 theorem exists_isDressedCutoff (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) {F : Submodule ℂ (Space D)}
@@ -244,7 +244,7 @@ theorem exists_isDressedCutoff (hc : HasLinkGap T c)
       IsDressedCutoff Λ T μ hD hU a plaq β (linkGap Δ v k d) F b ev s o S E₁ := by
   classical
   have hr : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
-  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh hγ hF
+  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh hF
   have hev0 : ∀ k, ev k = 0 ↔ ∃ r, b k = algebraMap ℂ (Space D) r := fun k ↦ by
     constructor
     · intro h0
@@ -334,7 +334,7 @@ theorem exists_eigenvectors_of_le_range [IsFiniteMeasure μ] [μ.IsMulRightInvar
         (Basis.piTensorProduct bM))
       (basisInner_couplingHamiltonian matter bM s h.casimir_eq) hWL hW hWF hb)
 
-include hT hTh hγ in
+include hT hTh in
 /-- **Eigenvectors on a cutoff from a Rayleigh bound**: a Rayleigh bound `e` at level `m`, on all
 states or on the gauge-invariant ones, gives `m + 1` independent eigenvectors of the compression of
 the Hamiltonian to some cutoff with a dressed vacuum, with real eigenvalues at most `e`. -/
@@ -354,12 +354,12 @@ theorem exists_eigenvectors_of_mem_rayleighBounds (hc : HasLinkGap T c)
   have : Module.Finite ℂ W := Module.finite_of_finrank_pos (by omega)
   obtain ⟨F, hF, h1, hWF⟩ := exists_isCutoff_le_range W
   obtain ⟨κ, _, b, ev, s, o, S, E₁, hd⟩ :=
-    exists_isDressedCutoff (hD := hD) (hU := hU) (μ := μ) hT hTh hγ hc hs hF h1
+    exists_isDressedCutoff (hD := hD) (hU := hU) (μ := μ) hT hTh hc hs hF h1
   have hr := hd.right_invariant
   exact ⟨κ, _, F, b, ev, s, o, S, E₁, hd, exists_eigenvectors_of_le_range hT hL hd.isAdaptedBasis hF
     hWL hW (hWF b s hd.isAdaptedBasis.span_eq) hb⟩
 
-include hD hU hT hTh hγ in
+include hD hU hT hTh in
 /-- **The Hamiltonian is bounded below** by `-Σ_p 2 N |β_p|`, for any matter. -/
 theorem neg_le_of_mem_rayleighBounds (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d)
@@ -367,7 +367,7 @@ theorem neg_le_of_mem_rayleighBounds (hc : HasLinkGap T c)
     (he : e ∈ rayleighBounds bM μ (couplingHamiltonian Λ matter T a β plaq) L m) :
     -(∑ p, 2 * ‖β p‖ * Fintype.card n) ≤ e := by
   obtain ⟨κ, _, F, b, ev, s, o, S, E₁, hd, Φ, hΦ, h⟩ := exists_eigenvectors_of_mem_rayleighBounds
-    (hD := hD) (hU := hU) hT hTh hγ hc hs (Or.inl rfl) (rayleighBounds_mono le_top he)
+    (hD := hD) (hU := hU) hT hTh hc hs (Or.inl rfl) (rayleighBounds_mono le_top he)
   obtain ⟨-, t, ht, hte⟩ := h 0
   obtain ⟨m, hm⟩ := exists_matterComponent_ne_zero (Module.Free.chooseBasis ℂ _) (hΦ.ne_zero 0)
   refine (neg_le_of_cutoffHamiltonian_mulVec_eq Λ s μ hD hU hd.isAdaptedBasis.haarInner_eq
@@ -382,12 +382,12 @@ theorem neg_le_of_mem_rayleighBounds (hc : HasLinkGap T c)
       exact h0 (by exact_mod_cast h2.resolve_right (b.ne_zero j))
   · exact (pos_of_mul_pos_left (hs.pos.trans_le (hs.le_link e)) hc.pos.le).le
 
-include hD hU hT hTh hγ in
+include hD hU hT hTh in
 theorem bddBelow_rayleighBounds (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d)
     (L : Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) (m : ℕ) :
     BddBelow (rayleighBounds bM μ (couplingHamiltonian Λ matter T a β plaq) L m) :=
-  ⟨_, fun _ he ↦ neg_le_of_mem_rayleighBounds (hD := hD) (hU := hU) hT hTh hγ hc hs he⟩
+  ⟨_, fun _ he ↦ neg_le_of_mem_rayleighBounds (hD := hD) (hU := hU) hT hTh hc hs he⟩
 
 end Matter
 
@@ -444,19 +444,19 @@ theorem mem_rayleighBounds_physical :
       TensorProduct.tmul_smul, map_smul, smul_eq_mul]
     exact congrArg (_ * ·) (hJ _ _).symm
 
-include hTh hγ
+include hTh
 
 theorem vacuumEnergy_le (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) :
     vacuumEnergy Λ T μ a plaq β ≤ E₁ :=
-  csInf_le (bddBelow_rayleighBounds (hD := hD) (hU := hU) hT hTh hγ hc hs _ _)
+  csInf_le (bddBelow_rayleighBounds (hD := hD) (hU := hU) hT hTh hc hs _ _)
     (rayleighBounds_mono le_top (hd.mem_rayleighBounds_physical hT))
 
 end IsDressedCutoff
 
 variable (hD hU)
 
-include hD hU hT hTh hγ
+include hD hU hT hTh
 
 /-- **The vacuum energy is attained on the gauge-invariant states**: the infimum of the spectrum on
 all states is the infimum on the gauge-invariant states. -/
@@ -465,14 +465,14 @@ theorem minMaxValue_physical_zero_eq (hc : HasLinkGap T c)
     minMaxValue (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq)
       (system Λ (noMatter V D)).physical 0 = vacuumEnergy Λ T μ a plaq β := by
   have hbdd := fun L ↦ bddBelow_rayleighBounds (matter := noMatter V D) (bM := noMatterBasis V)
-    (μ := μ) (hD := hD) (hU := hU) hT hTh hγ hc hs L 0
+    (μ := μ) (hD := hD) (hU := hU) hT hTh hc hs L 0
   obtain ⟨κ, _, b, ev, s, o, S, E₁, hd⟩ := exists_isDressedCutoff (hD := hD) (hU := hU) (μ := μ) hT
-    hTh hγ hc hs (isCutoff_span_one D) (Submodule.mem_span_singleton_self _)
+    hTh hc hs (isCutoff_span_one D) (Submodule.mem_span_singleton_self _)
   have hmem := hd.mem_rayleighBounds_physical hT
   refine le_antisymm (le_csInf ⟨_, rayleighBounds_mono le_top hmem⟩ fun e he ↦ ?_)
     (csInf_le_csInf (hbdd _) ⟨_, hmem⟩ (rayleighBounds_mono le_top))
   obtain ⟨κ, _, F, b, ev, s, o, S, E₁, hd, Φ, hΦ, h⟩ := exists_eigenvectors_of_mem_rayleighBounds
-    (hD := hD) (hU := hU) hT hTh hγ hc hs (Or.inl rfl) he
+    (hD := hD) (hU := hU) hT hTh hc hs (Or.inl rfl) he
   obtain ⟨-, t, ht, hte⟩ := h 0
   refine (csInf_le (hbdd _) (hd.mem_rayleighBounds_physical hT)).trans (le_trans ?_ hte)
   rcases hd.dressing.eq_or_add_le (hΦ.ne_zero 0) ht with rfl | h'
@@ -487,9 +487,9 @@ theorem add_girth_le_of_mem_rayleighBounds (hc : HasLinkGap T c)
       (system Λ (noMatter V D)).physical 1) :
     vacuumEnergy Λ T μ a plaq β + linkGap Δ v k d * Λ.girth ≤ e := by
   obtain ⟨κ, _, F, b, ev, s, o, S, E₁, hd, Φ, hΦ, h⟩ := exists_eigenvectors_of_mem_rayleighBounds
-    (hD := hD) (hU := hU) hT hTh hγ hc hs (Or.inr rfl) he
+    (hD := hD) (hU := hU) hT hTh hc hs (Or.inr rfl) he
   have hb := hd.isAdaptedBasis
-  have hE := hd.vacuumEnergy_le hT hTh hγ hc hs
+  have hE := hd.vacuumEnergy_le hT hTh hc hs
   have key := add_le_of_linearIndependent_pair (E₁ := E₁) (Δ := linkGap Δ v k d * Λ.girth) hΦ
     (fun i ↦ by
       obtain ⟨hphys, t, ht, hte⟩ := h i
@@ -499,7 +499,8 @@ theorem add_girth_le_of_mem_rayleighBounds (hc : HasLinkGap T c)
       rw [excited_eq_excitedLinks hd.vacuum]
       refine (excitedLinks_eq_empty_or_girth_le_of_gauss Λ (noMatter V D) (noMatterBasis V) hT
         hb.casimir_eq hd.constant
-        (fun v i ↦ gauss_noMatter_eq_zero_of_mem_physical Λ (hγ i) hΨ' v) hy).resolve_left
+        (fun v i ↦ gauss_noMatter_eq_zero_of_mem_physical Λ
+          (exists_isOneParameter hD hU (T i).2 (hTh i)) hΨ' v) hy).resolve_left
           fun h0 ↦ ?_
       rw [← excited_eq_excitedLinks hd.vacuum, ProductVacuum.excited_eq_empty_iff] at h0
       exact hyo h0)
@@ -517,7 +518,7 @@ theorem add_girth_le_minMaxValue (hc : HasLinkGap T c)
       minMaxValue (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq)
         (system Λ (noMatter V D)).physical 1 :=
   le_csInf (rayleighBounds_nonempty _ μ hD hU _ hW hW2) fun _ he ↦
-    add_girth_le_of_mem_rayleighBounds hD hU hT hTh hγ hc hs he
+    add_girth_le_of_mem_rayleighBounds hD hU hT hTh hc hs he
 
 /-! ### Static charges -/
 
@@ -536,9 +537,9 @@ theorem add_mul_le_of_mem_rayleighBounds_static (hc : HasLinkGap T c)
       (system Λ matter).physical m) :
     vacuumEnergy Λ T μ a plaq β + linkGap Δ v k d * R ≤ e := by
   obtain ⟨κ, _, F, b, ev, s, o, S, E₁, hd, Φ, hΦ, h⟩ := exists_eigenvectors_of_mem_rayleighBounds
-    (hD := hD) (hU := hU) hT hTh hγ hc hs (Or.inr rfl) he
+    (hD := hD) (hU := hU) hT hTh hc hs (Or.inr rfl) he
   have hb := hd.isAdaptedBasis
-  have hE := hd.vacuumEnergy_le hT hTh hγ hc hs
+  have hE := hd.vacuumEnergy_le hT hTh hc hs
   obtain ⟨hphys, t, ht, hte⟩ := h 0
   have := hd.dressing.add_mul_le (fun _ ↦ gaugeLink D) matter (fun _ ↦ Subtype.val_injective)
     (leftRight_eq_sum_cutoffGauge Λ hb hd.isCutoff) (hs.linkGap_nonneg) bM (k := R)
@@ -561,7 +562,7 @@ theorem add_mul_le_minMaxValue_static (hc : HasLinkGap T c)
   obtain ⟨Ψ, hΨ, hΨ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   exact le_csInf (rayleighBounds_nonempty bM μ hD hU _
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hΨ) (finrank_span_singleton hΨ0)) fun e he ↦
-      add_mul_le_of_mem_rayleighBounds_static hD hU hT hTh hγ bM hc hs hR he
+      add_mul_le_of_mem_rayleighBounds_static hD hU hT hTh bM hc hs hR he
 
 /-- **Linear confinement at strong coupling**, for a compact gauge group: if a central element `z`
 acts on the matter of every vertex `v` by a number `χ v`, with `χ x ≠ 1` and `χ v = 1` for
@@ -575,8 +576,8 @@ theorem add_dist_le_minMaxValue_static (hc : HasLinkGap T c)
     (hR : ∀ p : Λ.Path x y, R ≤ p.length) (hne : (system Λ matter).physical ≠ ⊥) :
     vacuumEnergy Λ T μ a plaq β + linkGap Δ v k d * R ≤
       minMaxValue bM μ (couplingHamiltonian Λ matter T a β plaq) (system Λ matter).physical 0 := by
-  refine add_mul_le_minMaxValue_static hD hU hT hTh hγ bM hc hs (fun A hA ↦ ?_) hne
-  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh hγ (isCutoff_span_one D)
+  refine add_mul_le_minMaxValue_static hD hU hT hTh bM hc hs (fun A hA ↦ ?_) hne
+  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh (isCutoff_span_one D)
   refine hA.le_card_of_center Λ matter hT h.casimir_eq (fun j hj ↦ ?_) hz hχ hx hv hR
   refine (hc.le_of_apply_eq _ _ (h.casimir_eq j)).resolve_right fun h2 ↦ ?_
   exact absurd hc.pos (by rw [hj] at h2; exact h2.not_gt)

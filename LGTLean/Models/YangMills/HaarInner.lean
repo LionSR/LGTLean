@@ -228,8 +228,8 @@ include hD hU in
 theorem latticeInner_self_eq_zero [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
     {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)} :
     latticeInner bM μ ψ ψ = 0 ↔ ψ = 0 := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   rw [latticeInner_eq_basisInner bM μ hD hU hb, basisInner_self_eq_zero_iff]
 
 /-! ### The Hamiltonian -/
@@ -263,7 +263,6 @@ variable {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D}
 omit [Fintype V] [∀ v, Fintype (κM v)] in
 /-- **The electric Hamiltonian is symmetric**, for Hermitian generators and a real coupling. -/
 theorem isAdjointPair_electric [Finite V] [μ.IsMulLeftInvariant] (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ)
     (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') (g2 : ℝ) :
     IsAdjointPair (productBasis bM fun _ : E ↦ b)
       ((system Λ matter).electric fun _ ↦ ((g2 : ℂ) / 2) • casimir T)
@@ -272,7 +271,7 @@ theorem isAdjointPair_electric [Finite V] [μ.IsMulLeftInvariant] (hT : ∀ a, (
     fun f f' ↦ by
       have h2 : star ((g2 : ℂ) / 2) = (g2 : ℂ) / 2 := by simp
       rw [LinearMap.smul_apply, LinearMap.smul_apply, map_smulₛₗ, map_smul, LinearMap.smul_apply,
-        ← hb, ← hb, haarInner_casimir_comm μ hD hU hT h, starRingEnd_apply, h2]
+        ← hb, ← hb, haarInner_casimir_comm μ hD hU hT, starRingEnd_apply, h2]
   exact .sum _ fun e _ ↦ GaugeSystem.isAdjointPair_linkEmb h1
 
 omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -312,13 +311,13 @@ include hD hU in
 /-- **The electric energy is nonnegative**, for Hermitian generators and `g² ≥ 0`:
 `⟨ψ, H_E ψ⟩ ≥ 0`. -/
 theorem latticeInner_electric_nonneg [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
-    (hT : ∀ a, (T a).1.IsHermitian) (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) {g2 : ℝ}
+    (hT : ∀ a, (T a).1.IsHermitian) {g2 : ℝ}
     (hg : 0 ≤ g2) (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     0 ≤ latticeInner bM μ ψ
       ((system Λ matter).electric (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) ψ) := by
-  obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ hD hU hT h
+  obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ hD hU hT
   have hev0 : ∀ k, 0 ≤ ev k := fun k ↦ by
-    have h1 := haarInner_casimir_nonneg μ hD hU hT h (b k)
+    have h1 := haarInner_casimir_nonneg μ hD hU hT (b k)
     classical
     rw [hb, hev, map_smul, basisInner_basis] at h1
     simpa using h1
@@ -361,7 +360,6 @@ omit [Fintype V] [∀ v, Fintype (κM v)] in
 orientations is its own adjoint, for arbitrary matter. -/
 theorem isAdjointPair_electric_add_wilsonLoops [Finite V] [μ.IsMulLeftInvariant]
     {P : Type*} [Fintype P] (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ)
     (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') (g2 β : ℝ)
     (plaq : P → Σ x : V, Λ.Path x x) :
     IsAdjointPair (productBasis bM fun _ : E ↦ b)
@@ -371,7 +369,7 @@ theorem isAdjointPair_electric_add_wilsonLoops [Finite V] [μ.IsMulLeftInvariant
       ((system Λ matter).electric (fun _ ↦ ((g2 : ℂ) / 2) • casimir T) +
         (β : ℂ) • ∑ p, ((system Λ matter).wilsonLoop (plaq p).2 +
           (system Λ matter).wilsonLoop (plaq p).2.reverse)) := by
-  have hE := isAdjointPair_electric bM μ hD hU Λ matter hT h hb g2
+  have hE := isAdjointPair_electric bM μ hD hU Λ matter hT hb g2
   have hM := (IsAdjointPair.sum Finset.univ fun p _ ↦ (isAdjointPair_wilsonLoop bM μ hD hU Λ
     matter hb (plaq p).2).add_self_adjoint).smul (β : ℂ)
   rw [show star (β : ℂ) = β from Complex.conj_ofReal β] at hM
@@ -381,13 +379,12 @@ omit [∀ v, Fintype (κM v)] in
 /-- The Hamiltonian is its own adjoint in a product basis orthonormal for the Haar measure. -/
 theorem isAdjointPair_hamiltonian [DecidableEq ι] [μ.IsMulLeftInvariant]
     {P : Type*} [Fintype P] (hTb : IsColourBasis T) (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ)
     (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') (g2 : ℝ)
     (plaq : P → Σ x : V, Λ.Path x x) :
     IsAdjointPair (productBasis (noMatterBasis V) fun _ : E ↦ b) (hamiltonian Λ hTb g2 plaq)
       (hamiltonian Λ hTb g2 plaq) := by
   have h1 := isAdjointPair_electric_add_wilsonLoops (MM := fun _ : V ↦ ℂ) (noMatterBasis V) μ hD hU
-    Λ (noMatter V D) hT h hb g2 (-(1 / (2 * g2))) plaq
+    Λ (noMatter V D) hT hb g2 (-(1 / (2 * g2))) plaq
   have h2 : ((-(1 / (2 * g2)) : ℝ) : ℂ) = -(1 / (2 * (g2 : ℂ))) := by push_cast; rfl
   rw [h2] at h1
   rw [hamiltonian_eq_electric_add]
@@ -399,13 +396,13 @@ include hD hU in
 coupling: `⟨H ψ, φ⟩ = ⟨ψ, H φ⟩`. -/
 theorem latticeInner_hamiltonian [DecidableEq ι] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
     {P : Type*} [Fintype P] (hTb : IsColourBasis T) (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) (g2 : ℝ) (plaq : P → Σ x : V, Λ.Path x x)
+    (g2 : ℝ) (plaq : P → Σ x : V, Λ.Path x x)
     (ψ φ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     latticeInner (noMatterBasis V) μ (hamiltonian Λ hTb g2 plaq ψ) φ =
       latticeInner (noMatterBasis V) μ ψ (hamiltonian Λ hTb g2 plaq φ) := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU hT h
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU hT
   rw [latticeInner_eq_basisInner _ μ hD hU hb, latticeInner_eq_basisInner _ μ hD hU hb]
-  exact isAdjointPair_hamiltonian μ hD hU Λ hTb hT h hb g2 plaq ψ φ
+  exact isAdjointPair_hamiltonian μ hD hU Λ hTb hT hb g2 plaq ψ φ
 
 end YangMills
 
