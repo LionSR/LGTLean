@@ -125,6 +125,10 @@ private theorem sum_mul_mul_eq {R : Type*} [Ring R] {A A' W W' : Matrix n n R}
   simp
 
 omit [Fintype n] [DecidableEq n] in
+/-- The one-link paths, along which the fermions hop. -/
+def _root_.LGT.Lattice.linkPath {V E : Type*} (Λ : Lattice V E) (e : E) : Σ x y : V, Λ.Path x y :=
+  ⟨Λ.src e, Λ.dst e, .forward e (.nil (Λ.dst e))⟩
+
 /-- A link is on a path if it occurs in the list of its links. -/
 theorem _root_.LGT.Lattice.Path.mem_links_iff [DecidableEq E] {e : E} :
     ∀ {x y : V} (p : Λ.Path x y), e ∈ p.links ↔ e ∈ p.linkList
@@ -452,6 +456,16 @@ theorem sum_fluxTermsAt [DecidableEq E] (e : E) :
   rw [fluxTermsAt, Finset.sum_disjSum, fluxConstant, mul_add, ← mul_assoc, Finset.mul_sum,
     Finset.mul_sum, mul_comm (Fintype.card n : ℝ) 2]
   rfl
+
+omit [Fintype V] [LinearOrder V] [DecidableEq n] in
+/-- **The constant of a link when the fermions hop along the links**,
+`χ_e = n (2 ∑_{p ∋ e} |β_p| + |t_e|)`. -/
+theorem fluxConstant_linkPath [DecidableEq E] [Fintype E] (t : E → ℂ) (e : E) :
+    fluxConstant n plaq β Λ.linkPath t e =
+      Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖) := by
+  have h : ∑ e' with e ∈ (Λ.linkPath e').2.2.linkList, ‖t e'‖ = ‖t e‖ := by
+    rw [Finset.sum_filter, Finset.sum_eq_single e] <;> simp [Lattice.linkPath, eq_comm]
+  rw [fluxConstant, h]
 
 variable {D₀ : Module.End ℂ M} {ω : κ → ℝ} (hD : ∀ k, D₀ (b k) = (ω k : ℂ) • b k)
 

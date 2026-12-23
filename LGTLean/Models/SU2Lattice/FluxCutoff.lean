@@ -93,7 +93,7 @@ abbrev hermitianTruncatedHamiltonian :
 theorem hermitianTruncatedHamiltonian_eq :
     hermitianTruncatedHamiltonian D hD Λ N plaq β g2 m t = diagTerm D hD Λ g2 m +
       ∑ a, GaugeSystem.fluxTerms (RepBasis.system D (truncatedCoupling D hD N) Λ)
-        (fun _ ↦ SU2Fermion.parity) plaq β (linkPath Λ) t a := by
+        (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a := by
   rw [hermitianTruncatedHamiltonian, truncatedHamiltonian, RepBasis.hamiltonian_eq]
   simp only [Fintype.sum_sum_type, PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr,
     GaugeSystem.fluxTerms, Finset.sum_add_distrib, diagTerm]
@@ -110,7 +110,7 @@ theorem existsUnique_isGeneratedBy_truncated :
       (hermitianTruncatedHamiltonian D hD Λ N plaq β g2 m t) := by
   rw [hermitianTruncatedHamiltonian_eq]
   exact (isCutoffOf hD Λ N).existsUnique_isGeneratedBy (isUnitary D hD Λ) (isFluxHeight D hD Λ)
-    plaq β (linkPath Λ) t hplaq (fun _ ↦ List.nodup_singleton _) (diagTerm_configBasis D hD Λ g2 m)
+    plaq β Λ.linkPath t hplaq (fun _ ↦ List.nodup_singleton _) (diagTerm_configBasis D hD Λ g2 m)
 
 /-- **The truncated `SU(2)` lattice gauge theory approximates the untruncated one.** Let `U` be the
 unitary group of the Kogut–Susskind Hamiltonian with fermions and all spins, and `U'` that of the
@@ -130,7 +130,7 @@ theorem evolution_truncatedHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {�
   rw [hermitianHamiltonian_eq] at hU
   rw [hermitianTruncatedHamiltonian_eq] at hU'
   exact (isUnitary D hD Λ).truncation_links (isFluxHeight D hD Λ) (isCutoffOf hD Λ (k + r)) plaq β
-    (linkPath Λ) t hplaq (fun _ ↦ List.nodup_singleton _) hloop (diagTerm_configBasis D hD Λ g2 m)
+    Λ.linkPath t hplaq (fun _ ↦ List.nodup_singleton _) hloop (diagTerm_configBasis D hD Λ g2 m)
     hU hU'
     hχ0 (fun e ↦ (fluxConstant_eq Λ plaq β t e).trans_le (hχ e)) hx T
 

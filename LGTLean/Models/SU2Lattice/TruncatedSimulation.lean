@@ -167,7 +167,7 @@ def truncatedPart (N : ℕ) {K : Type*} [DecidableEq K] (grpD : E ⊕ V → K) (
     (κ : K) : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   ∑ i with grpD i = κ, diagTerms D hD Λ g2 m i +
     ∑ a with grp a = κ, GaugeSystem.fluxTerms (RepBasis.system D (truncatedCoupling D hD N) Λ)
-      (fun _ ↦ SU2Fermion.parity) plaq β (linkPath Λ) t a
+      (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a
 
 /-- The parts add up to the truncated Kogut–Susskind Hamiltonian. -/
 theorem sum_truncatedPart (N : ℕ) {K : Type*} [Fintype K] [DecidableEq K] (grpD : E ⊕ V → K)
@@ -185,7 +185,7 @@ theorem existsUnique_isGeneratedBy_truncatedPart (N : ℕ) {K : Type*} [Decidabl
     (grpD : E ⊕ V → K) (grp : P ⊕ E → K) (κ : K) :
     ∃! U, IsGeneratedBy (configBasis V E) U (truncatedPart D hD Λ plaq β g2 m t N grpD grp κ) :=
   (isCutoffOf hD Λ N).existsUnique_isGeneratedBy_part (isUnitary D hD Λ) (isFluxHeight D hD Λ)
-    plaq β (linkPath Λ) t hplaq (fun _ ↦ List.nodup_singleton _)
+    plaq β Λ.linkPath t hplaq (fun _ ↦ List.nodup_singleton _)
     (diagTerms_configBasis D hD Λ g2 m) grpD grp κ
 
 omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
@@ -232,51 +232,6 @@ theorem exists_chargeEnergy_le (N : ℕ) (i : E ⊕ V) :
     refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
     rcases q.1 v with k | k | k <;> simp [fermionNumber]
 
-section Constants
-
-variable {Λ plaq β t} {χ : ℝ}
-  (hχE : ∀ e, 2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ)
-  (hχV : ∀ v, 2 * ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ χ)
-include hχE hχV
-
-omit [Fintype V] in
-/-- The total norm of the terms at a link and at a vertex. -/
-theorem sum_fluxTermBound_le (i : E ⊕ V) :
-    ∑ a with i ∈ GaugeSystem.termSites plaq (linkPath Λ) a,
-      GaugeSystem.fluxTermBound (Fin 2) β t a ≤ χ := by
-  rcases i with e | v
-  · refine le_of_eq_of_le ?_ ((fluxConstant_eq Λ plaq β t e).trans_le (hχE e))
-    rw [← GaugeSystem.sum_fluxTermsAt]
-    refine Finset.sum_congr ?_ fun _ _ ↦ rfl
-    ext a
-    simp [GaugeSystem.mem_fluxTermsAt_iff]
-  · refine le_of_eq_of_le ?_ (hχV v)
-    rw [Finset.sum_filter, Fintype.sum_sum_type, Finset.mul_sum, Finset.sum_filter]
-    simp [GaugeSystem.termSites, GaugeSystem.fluxTermBound, linkPath, eq_comm]
-
-end Constants
-
-omit [LinearOrder V] [Fintype V] [Fintype E] [Fintype P] in
-/-- The number of links and vertices of a term, for loops of at most `s ≥ 3` links. -/
-theorem card_termSites_le [DecidableEq V] {s : ℕ} (hs : 3 ≤ s)
-    (hlen : ∀ p, (plaq p).2.links.card ≤ s) (a : P ⊕ E) :
-    (GaugeSystem.termSites plaq (linkPath Λ) a).card ≤ s := by
-  rcases a with p | e
-  · simp only [GaugeSystem.termSites, Sum.elim_inl, Finset.card_disjSum, Finset.card_empty,
-      add_zero]
-    exact hlen p
-  · simp only [GaugeSystem.termSites, Sum.elim_inr, Finset.card_disjSum]
-    refine le_trans (Nat.add_le_add ?_ Finset.card_le_two) hs
-    simp [linkPath, Lattice.Path.links]
-
-omit [DecidableEq E] in
-theorem sum_fluxTermBound_eq : ∑ a, GaugeSystem.fluxTermBound (Fin 2) β t a =
-    4 * ∑ p, ‖β p‖ + 2 * ∑ e, ‖t e‖ := by
-  rw [Fintype.sum_sum_type, Finset.mul_sum, Finset.mul_sum]
-  simp only [GaugeSystem.fluxTermBound, Sum.elim_inl, Sum.elim_inr, Fintype.card_fin]
-  congr 1
-  exact Finset.sum_congr rfl fun p _ ↦ by push_cast; ring
-
 /-! ### The errors -/
 
 section Error
@@ -316,12 +271,14 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
         γ ^ (p + 1) / (p + 1) * (|T| ^ (p + 1) / N ^ p) *
           (p ! * (2 * (s * χ + s * d)) ^ p * (4 * ∑ p, ‖β p‖ + 2 * ∑ e, ‖t e‖))) * ‖x‖ := by
   rw [hermitianHamiltonian_eq, ← sum_diagTerms] at hU
-  rw [← sum_fluxTermBound_eq]
+  rw [show 4 * ∑ p, ‖β p‖ + 2 * ∑ e, ‖t e‖ = ∑ a, GaugeSystem.fluxTermBound (Fin 2) β t a by
+    rw [GaugeSystem.sum_fluxTermBound, Fintype.card_fin]; push_cast; ring]
   exact (isUnitary D hD Λ).norm_sub_formula_pow_le (isFluxHeight D hD Λ)
-    (isFluxHeight_charge D hD Λ) (isSiteHeight_charge D hD Λ) plaq β (linkPath Λ) t hplaq
+    (isFluxHeight_charge D hD Λ) (isSiteHeight_charge D hD Λ) plaq β Λ.linkPath t hplaq
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
-    (diagTerms_configBasis D hD Λ g2 m) hχ0 (sum_fluxTermBound_le hχE hχV)
-    (card_termSites_le Λ plaq hs hlen) hd0
+    (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
+      (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
     (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW hγ hl hp hS hU T hN hx
 
@@ -340,12 +297,14 @@ theorem norm_sub_suzuki_pow_le_of_le {order : List K} (horder : order.Perm Finse
         |T| ^ (2 * j + 3) / ε) ^ (1 / (2 * j + 2 : ℝ)) ≤ N) :
     ‖U T x - (UnitaryFlow.formula W (suzukiList order j) (T / N) ^ N) x‖ ≤ ε * ‖x‖ := by
   rw [hermitianHamiltonian_eq, ← sum_diagTerms] at hU
-  rw [← sum_fluxTermBound_eq] at hN'
+  rw [show 4 * ∑ p, ‖β p‖ + 2 * ∑ e, ‖t e‖ = ∑ a, GaugeSystem.fluxTermBound (Fin 2) β t a by
+    rw [GaugeSystem.sum_fluxTermBound, Fintype.card_fin]; push_cast; ring] at hN'
   exact (isUnitary D hD Λ).norm_sub_suzuki_pow_le_of_le (isFluxHeight D hD Λ)
-    (isFluxHeight_charge D hD Λ) (isSiteHeight_charge D hD Λ) plaq β (linkPath Λ) t hplaq
+    (isFluxHeight_charge D hD Λ) (isSiteHeight_charge D hD Λ) plaq β Λ.linkPath t hplaq
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
-    (diagTerms_configBasis D hD Λ g2 m) hχ0 (sum_fluxTermBound_le hχE hχV)
-    (card_termSites_le Λ plaq hs hlen) hd0
+    (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
+      (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
     (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW horder j hU hε hr hr' hN hN' hx
 

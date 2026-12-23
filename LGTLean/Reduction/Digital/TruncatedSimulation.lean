@@ -196,6 +196,44 @@ theorem sum_not_disjoint_le {c : P ⊕ H → ℝ} (hc : ∀ a, 0 ≤ c a) {χ : 
         rw [Finset.sum_const, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (hs a)) hχ0
 
+variable [Fintype E] (β : P → ℂ) (t : E → ℂ)
+
+omit [Fintype P] [Fintype E] in
+/-- When the fermions hop along the links, the terms act on at most `s` links and vertices for
+loops of at most `s ≥ 3` links. -/
+theorem card_termSites_linkPath_le {s : ℕ} (hs : 3 ≤ s) (hlen : ∀ p, (plaq p).2.links.card ≤ s)
+    (a : P ⊕ E) : (termSites plaq Λ.linkPath a).card ≤ s := by
+  rcases a with p | e
+  · simp only [termSites, Sum.elim_inl, Finset.card_disjSum, Finset.card_empty, add_zero]
+    exact hlen p
+  · simp only [termSites, Sum.elim_inr, Finset.card_disjSum]
+    refine le_trans (Nat.add_le_add ?_ Finset.card_le_two) hs
+    simp [Lattice.linkPath, Lattice.Path.links]
+
+omit [DecidableEq n] in
+/-- When the fermions hop along the links, the total norm of the terms is
+`n (2 ∑_{p ∋ e} |β_p| + |t_e|)` at a link and `n ∑_{e ∋ v} |t_e|` at a vertex. -/
+theorem sum_fluxTermBound_linkPath_le {χ : ℝ}
+    (hχE : ∀ e, Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖) ≤ χ)
+    (hχV : ∀ v, Fintype.card n * ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ χ) (i : E ⊕ V) :
+    ∑ a with i ∈ termSites plaq Λ.linkPath a, fluxTermBound n β t a ≤ χ := by
+  rcases i with e | v
+  · refine le_of_eq_of_le ?_ ((fluxConstant_linkPath plaq β t e).trans_le (hχE e))
+    rw [← sum_fluxTermsAt]
+    refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+    ext a
+    simp [mem_fluxTermsAt_iff]
+  · refine le_of_eq_of_le ?_ (hχV v)
+    rw [Finset.sum_filter, Fintype.sum_sum_type, Finset.mul_sum, Finset.sum_filter]
+    simp [termSites, fluxTermBound, Lattice.linkPath, eq_comm]
+
+omit [DecidableEq V] [DecidableEq E] [DecidableEq n] in
+theorem sum_fluxTermBound : ∑ a, fluxTermBound n β t a =
+    Fintype.card n * (2 * ∑ p, ‖β p‖ + ∑ e, ‖t e‖) := by
+  rw [Fintype.sum_sum_type, mul_add, ← mul_assoc, Finset.mul_sum, Finset.mul_sum,
+    mul_comm (Fintype.card n : ℝ) 2]
+  rfl
+
 end Sites
 
 /-! ### The terms of the Hamiltonian change charges by at most one -/

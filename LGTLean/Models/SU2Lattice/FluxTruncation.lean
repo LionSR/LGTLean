@@ -178,10 +178,6 @@ abbrev hermitianHamiltonian :
   hamiltonian D hD Λ (PureFlux.withReverse Λ plaq) (Sum.elim β fun p ↦ star (β p)) (g2 : ℂ)
     (fun v ↦ (m v : ℂ)) t fun e ↦ star (t e)
 
-/-- The one-link paths, along which the fermions hop. -/
-def linkPath (e : E) : Σ x y : V, Λ.Path x y :=
-  ⟨Λ.src e, Λ.dst e, .forward e (.nil (Λ.dst e))⟩
-
 /-- The electric and mass terms. -/
 def diagTerm : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   ∑ e, (RepBasis.system D (normCoupling D hD) Λ).linkEmb e
@@ -224,7 +220,7 @@ adjoints.** -/
 theorem hermitianHamiltonian_eq :
     hermitianHamiltonian D hD Λ plaq β g2 m t = diagTerm D hD Λ g2 m +
       ∑ a, GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ)
-        (fun _ ↦ SU2Fermion.parity) plaq β (linkPath Λ) t a := by
+        (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a := by
   rw [hermitianHamiltonian, hamiltonian, RepBasis.hamiltonian_eq]
   simp only [Fintype.sum_sum_type, PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr,
     GaugeSystem.fluxTerms, Finset.sum_add_distrib, diagTerm]
@@ -234,11 +230,9 @@ theorem hermitianHamiltonian_eq :
 omit [LinearOrder V] [Fintype V] in
 /-- **The constant of a link** in the `SU(2)` theory: `2 |t_e| + 4 ∑_{p ∋ e} |β_p|`. -/
 theorem fluxConstant_eq (e : E) :
-    GaugeSystem.fluxConstant (Fin 2) plaq β (linkPath Λ) t e =
+    GaugeSystem.fluxConstant (Fin 2) plaq β Λ.linkPath t e =
       2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ := by
-  have h : ∑ e' with e ∈ (linkPath Λ e').2.2.linkList, ‖t e'‖ = ‖t e‖ := by
-    rw [Finset.sum_filter, Finset.sum_eq_single e] <;> simp [linkPath, eq_comm]
-  rw [GaugeSystem.fluxConstant, h, Fintype.card_fin]
+  rw [GaugeSystem.fluxConstant_linkPath, Fintype.card_fin]
   push_cast; ring
 
 /-- **`SU(2)` lattice gauge theory with fermions and all spins generates exactly one unitary
@@ -246,7 +240,7 @@ group.** -/
 theorem existsUnique_isGeneratedBy :
     ∃! U, IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t) := by
   rw [hermitianHamiltonian_eq]
-  exact (isUnitary D hD Λ).existsUnique_isGeneratedBy plaq β (linkPath Λ) t
+  exact (isUnitary D hD Λ).existsUnique_isGeneratedBy plaq β Λ.linkPath t
     (diagTerm_configBasis D hD Λ g2 m)
 
 variable {U U' : UnitaryFlow ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
@@ -265,7 +259,7 @@ theorem leakage (e : E) {k : ℕ} {x : ℓ²((V → SiteLabel) × (E → LinkLab
         ‖x‖ := by
   rw [← fluxConstant_eq]
   rw [hermitianHamiltonian_eq] at hU
-  exact (isUnitary D hD Λ).leakage plaq β (linkPath Λ) t (diagTerm_configBasis D hD Λ g2 m)
+  exact (isUnitary D hD Λ).leakage plaq β Λ.linkPath t (diagTerm_configBasis D hD Λ g2 m)
     (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hloop hU e hx r T
 
 /-- **Truncation of the spins of all links.** Let `P` be the projection onto `2j_e ≤ k + r` for all
@@ -283,7 +277,7 @@ theorem truncation {χ : ℝ} (hχ0 : 0 ≤ χ)
     ‖U T x - U' T x‖ ≤ (√(Fintype.card E) * ((χ * |T|) ^ (r + 1) / (r + 1)!) +
       Fintype.card E * ((χ * |T|) ^ (r + 2) / (r + 2)!)) * ‖x‖ := by
   rw [hermitianHamiltonian_eq] at hU hU'
-  exact (isUnitary D hD Λ).truncation plaq β (linkPath Λ) t (diagTerm_configBasis D hD Λ g2 m)
+  exact (isUnitary D hD Λ).truncation plaq β Λ.linkPath t (diagTerm_configBasis D hD Λ g2 m)
     (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hloop hU hχ0
     (fun e ↦ (fluxConstant_eq Λ plaq β t e).trans_le (hχ e)) hU' hx T
 
