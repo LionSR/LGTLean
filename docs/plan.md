@@ -279,6 +279,30 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
+### Stage 10. Yang–Mills theory at strong coupling
+
+Sources: arXiv:1503.02312, lines 1075–1157 (strong coupling, flux tubes, string tension; zeroth
+order in the magnetic term); Kogut–Susskind 1975; for the perturbation of product ground states,
+Yarotsky, arXiv:math-ph/0412040 and J. Stat. Phys. 118 (2005).
+
+- The pure `SU(N)` theory with untruncated links: the link space of representative functions of a
+  compact matrix group, the electric generators as invariant derivations, the Casimir electric
+  energy, the Hamiltonian on any finite lattice.
+- The strong-coupling gap of the pure nonabelian theory in the representation basis: a
+  gauge-invariant state has no vertex with a single excited link, so its excited links number at
+  least the girth of the lattice.
+- **The gap at nonzero magnetic coupling, uniform in the volume and in the cutoff of the links.**
+  With `H = H_E + β Σ_p V_p` and `e^T` the ground state in the commutative algebra of link
+  excitations, `e^{-T}(H − E₀)e^T` is `H_E` plus a term bounded by `η` times the number of excited
+  links, in the `ℓ¹` norm of the configuration basis. So an energy whose states excite at least `n`
+  links is at least `E₀ + (Δ − η) n`.
+- Its two corollaries: `n = 4` without charges is the mass gap, and `n ≥ dist(x, y)` with static
+  charges at `x`, `y` is linear confinement.
+
+Acceptance: both corollaries for `ℤ_N`, for `U(1)` with any flux cutoff and for `SU(2)` with any
+spin cutoff, with constants that depend on neither the volume nor the cutoff. The lattice spacing
+is fixed throughout: nothing here concerns the continuum limit.
+
 ## 4. Existing material to reuse
 
 - QICLean: `supportedOperators`, `place`, `Interaction`; `groundSpace`,
