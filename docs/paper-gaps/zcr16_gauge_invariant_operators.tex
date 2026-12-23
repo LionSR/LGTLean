@@ -8,7 +8,7 @@
 
 \title{Gauge-Invariant Operators of Lattice Gauge Theory: Scope}
 \author{}
-\date{2026-12-16}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -239,6 +239,34 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   sector invariants are those of a product group acting factorwise. The
   statements are instantiated for $SU(2)$ (any group mapped into
   $SL(2, \mathbb C)$) with all spins, untruncated.
+\item \emph{Any group in the representation basis with finite-dimensional
+  matter, $SU(2)$ with fermions.} In the setting of item 14, let every vertex
+  $v$ carry a finite-dimensional matter space with a basis in which the charge
+  acts by a matrix representation $Q_v$. The states $|m, j, a\rangle$ of a
+  matter configuration $m$ and a labelling $j$ form a basis, and a gauge
+  transformation $k$ acts on the sector of $j$ by $\bigotimes_v Q_v(k_v)
+  \otimes S_j(k)$, vertex by vertex by $Q_v \otimes \mathrm{vertexRep}_v(j)$.
+  The gauge-invariant states are the finite sums over labellings of invariant
+  arrays of the sectors; they are spanned by the spin networks with matter, a
+  labelling and at every vertex an intertwiner of $V_{Q_v} \otimes
+  \bigotimes_{e\ \mathrm{out}} V^*_{j_e} \otimes \bigotimes_{e\ \mathrm{in}}
+  V_{j_e}$, and the sector of $j$ contributes $\prod_v \dim
+  \mathrm{Inv}_v(j)$. For every linear operator, $O$ commutes with every gauge
+  transformation if and only if its blocks $\langle m, j, a | O | m', j',
+  a'\rangle$ intertwine the sector actions; the operators with finitely many
+  nonzero blocks that do are the finite linear combinations of the operator
+  spin networks with matter, with intertwiners of $(Q_v \otimes
+  \mathrm{vertexRep}_v(j)) \otimes (Q_v \otimes
+  \mathrm{vertexRep}_v(j'))^\vee$ at the vertices, and the intertwining blocks
+  of $(j, j')$ have dimension $\prod_v \dim \mathrm{Inv}_v(j, j')$. The proof
+  uses only that both sector actions are Kronecker products over the vertices
+  after a regrouping of indices. The statements are instantiated for $SU(2)$
+  (any group mapped into $SL(2, \mathbb C)$) with all spins, untruncated, and
+  a site of two-colour fermions at every vertex, on which $g$ acts by $1
+  \oplus D(g) \oplus \det D(g)$, the trivial, the fundamental and the trivial
+  representation; this is the system of the untruncated Kogut--Susskind
+  Hamiltonian with fermions, whose blocks are therefore combinations of
+  operator spin networks with matter.
 \end{enumerate}
 
 In the flux basis the diagonal operators are the electric and mass terms
@@ -276,9 +304,9 @@ for any group in the representation basis.
   groups, abelian or not, in the group-element basis for the pure theory
   (items 10, 11 and 13) and with finite-dimensional matter (item 12); any
   group, compact nonabelian groups such as $SU(2)$ included, in the
-  representation basis for the pure theory (item 14), where the spanning
-  family is that of operator spin networks, not of Wilson loops; compact
-  groups with matter are not addressed.
+  representation basis for the pure theory (item 14) and with
+  finite-dimensional matter (item 15), where the spanning family is that of
+  operator spin networks, not of Wilson loops.
 \item \emph{Nonabelian groups: a false-source reading.} Read with the group
   elements in one representation, as the source suggests (lines 661--670),
   the statement that gauge invariance allows only traces of products of
@@ -311,8 +339,8 @@ for any group in the representation basis.
   This includes every term of the Kogut--Susskind Hamiltonian, every
   polynomial in them, and every operator on a truncated (finite-dimensional)
   link space, but not every linear map of the finitely supported wave
-  functions. For a nonabelian group in the representation basis (item 14)
-  there are no flux transfers, and the spanning statement is proved for the
+  functions. For a nonabelian group in the representation basis (items 14
+  and 15) there are no flux transfers, and the spanning statement is proved for the
   operators with finitely many nonzero blocks between labelling sectors, the
   finite combinations of the operators $|j, a\rangle\langle j', a'|$. This
   class contains every operator on a truncated link space but not the
@@ -420,7 +448,30 @@ Item 14: \texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
 \texttt{LGTLean/Realization/RepresentationBasisOperatorSpinNetwork.lean});
 their instances for $SU(2)$ in
 \texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}.
-Open: compact nonabelian groups with matter; Wilson loops and strings as
-generators for $SU(N)$ (the question of item 11 for a compact group).
+Item 15: \texttt{LGT.SectorBasis.forall\_apply\_eq\_self\_iff},
+\texttt{LGT.SectorBasis.eq\_span\_sectorEmb},
+\texttt{LGT.SectorBasis.finrank\_inf\_sector},
+\texttt{LGT.SectorBasis.IsSectorAction.commute\_iff\_block},
+\texttt{LGT.SectorBasis.invariantOperators\_eq\_span} and
+\texttt{LGT.SectorBasis.commute\_iff\_sectorOp\_mem\_span} (in
+\texttt{LGTLean/Rep/SectorBasis.lean});
+\texttt{Matrix.repIntertwiners\_eq\_span\_of\_eq\_submatrix},
+\texttt{LGT.matterSectorGauge\_eq\_submatrix},
+\texttt{LGT.invariants\_matterSectorGauge\_eq\_span},
+\texttt{LGT.repIntertwiners\_matterSectorGauge\_eq\_span} and
+\texttt{LGT.finrank\_repIntertwiners\_matterSectorGauge} (in
+\texttt{LGTLean/Rep/MatterVertexRepresentation.lean});
+\texttt{LGT.RepBasis.gauge\_matterLabelBasis},
+\texttt{LGT.RepBasis.physical\_matterSystem\_eq\_span},
+\texttt{LGT.RepBasis.finrank\_physical\_matterSystem\_inf\_sector},
+\texttt{LGT.RepBasis.commute\_matterSystem\_gauge\_iff},
+\texttt{LGT.RepBasis.matterInvariantOperators\_eq\_span} and
+\texttt{LGT.RepBasis.commute\_matterSystem\_gauge\_iff\_sectorOp\_mem\_span}
+(in \texttt{LGTLean/Realization/RepresentationBasisMatterSpinNetwork.lean});
+their instances for $SU(2)$ with fermions, and
+\texttt{LGT.SU2Fermion.chargeMatrix\_siteBasis}, in
+\texttt{LGTLean/Models/SU2Lattice/MatterSpinNetwork.lean}.
+Open: Wilson loops and strings as generators for $SU(N)$ (the question of
+item 11 for a compact group); infinite-dimensional matter.
 
 \end{document}
