@@ -45,27 +45,15 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] (c : G →* 𝕜ˣ
 
 /-- The flux on the first link is the charge of the first site. -/
 theorem flux_of_val_eq_zero (occ : Fin (L + 1) → Bool) (e : Fin L) (h : (e : ℕ) = 0) :
-    flux bg occ e = charge bg occ (Fin.castSucc e) := by
-  have hI : Finset.Iic (Fin.castSucc e) = {Fin.castSucc e} := by
-    ext k
-    simp only [Finset.mem_Iic, Finset.mem_singleton, Fin.le_def, Fin.ext_iff, Fin.val_castSucc]
-    omega
-  rw [flux, hI, Finset.sum_singleton]
+    flux bg occ e = charge bg occ (Fin.castSucc e) :=
+  gaussFlux_of_val_eq_zero _ e h
 
 /-- **The Gauss law for the flux of a configuration**: the flux on a link is the flux on the
 previous link plus the charge of the site between them. -/
 theorem flux_of_val_eq_succ (occ : Fin (L + 1) → Bool) (e e' : Fin L)
     (h : (e : ℕ) = (e' : ℕ) + 1) :
-    flux bg occ e = flux bg occ e' + charge bg occ (Fin.castSucc e) := by
-  have hI : Finset.Iic (Fin.castSucc e) =
-      insert (Fin.castSucc e) (Finset.Iic (Fin.castSucc e')) := by
-    ext k
-    simp only [Finset.mem_Iic, Finset.mem_insert, Fin.le_def, Fin.ext_iff, Fin.val_castSucc]
-    omega
-  have hnot : Fin.castSucc e ∉ Finset.Iic (Fin.castSucc e') := by
-    simp only [Finset.mem_Iic, Fin.le_def, Fin.val_castSucc]
-    omega
-  rw [flux, hI, Finset.sum_insert hnot, flux, add_comm]
+    flux bg occ e = flux bg occ e' + charge bg occ (Fin.castSucc e) :=
+  gaussFlux_of_val_eq_succ _ e e' h
 
 /-- The flux of the link `e` of the model with integer flux, as an operator. -/
 def fluxOp (e : Fin L) : Module.End 𝕜 (StateSpace 𝕜 ℤ L) :=
@@ -134,16 +122,8 @@ theorem eq_flux_of_gaussLaw (occ : Fin (L + 1) → Bool) (l : Fin L → ℤ)
     (hfirst : ∀ e : Fin L, (e : ℕ) = 0 → l e = charge bg occ (Fin.castSucc e))
     (hstep : ∀ e e' : Fin L, (e : ℕ) = (e' : ℕ) + 1 →
       l e = l e' + charge bg occ (Fin.castSucc e)) :
-    l = flux bg occ := by
-  have key : ∀ n (e : Fin L), (e : ℕ) = n → l e = flux bg occ e := by
-    intro n
-    induction n with
-    | zero => exact fun e he ↦ by rw [hfirst e he, flux_of_val_eq_zero bg occ e he]
-    | succ n ih =>
-      intro e he
-      have hn : n < L := by omega
-      rw [hstep e ⟨n, hn⟩ he, ih ⟨n, hn⟩ rfl, flux_of_val_eq_succ bg occ e ⟨n, hn⟩ he]
-  exact funext fun e ↦ key _ e rfl
+    l = flux bg occ :=
+  eq_gaussFlux_of_gaussLaw _ l hfirst hstep
 
 /-- **The states that satisfy the Gauss law are the range of `W`.** Over a field of
 characteristic zero, a state of the lattice Schwinger model with integer flux that satisfies the
