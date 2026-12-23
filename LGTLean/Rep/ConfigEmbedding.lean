@@ -119,6 +119,19 @@ theorem configEmb_single [∀ e, DecidableEq (X e)] (y : Config X) :
 
 variable {s}
 
+/-- A product of combinations of the selected states is the state of a function on the
+configurations. -/
+theorem tprod_mem_range_configEmb {f : ∀ e, ML e}
+    (hf : ∀ e, f e ∈ Submodule.span ℂ (Set.range (s e))) :
+    PiTensorProduct.tprod ℂ f ∈ LinearMap.range (configEmb s) := by
+  classical
+  choose c hc using fun e ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hf e)
+  have h : f = fun e ↦ ∑ a, c e a • s e a := funext fun e ↦ (hc e).symm
+  rw [h, MultilinearMap.map_sum]
+  refine Submodule.sum_mem _ fun y _ ↦ ?_
+  rw [MultilinearMap.map_smul_univ, ← configEmb_single]
+  exact Submodule.smul_mem _ _ ⟨_, rfl⟩
+
 /-- An operator with the matrix `A` on the states of the configurations acts by `A`. -/
 theorem apply_configEmb {T : Module.End ℂ (⨂[ℂ] e, ML e)} {A : Matrix (Config X) (Config X) ℂ}
     (hT : ∀ y, T (PiTensorProduct.tprod ℂ fun e ↦ s e (y e)) =

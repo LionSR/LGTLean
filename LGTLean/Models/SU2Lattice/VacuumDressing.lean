@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.ChargeSupport
 import LGTLean.Models.SU2Lattice.TruncatedMatrix
+import LGTLean.Reduction.GaugeDressing
 
 /-!
 # The dressed strong-coupling vacuum of `SU(2)` on finitely many configurations
@@ -144,17 +145,6 @@ def IsLoopFamily.interaction :
   term p := (β : ℂ) • (A _ (plaq p).2 + A _ (plaq p).2.reverse)
   mem p := Subalgebra.smul_mem _ (add_mem (hA.mem _)
     ((plaq p).2.links_reverse ▸ hA.mem (plaq p).2.reverse)) _
-
-/-- An eigenvalue of a Hermitian matrix is real. -/
-theorem ofReal_re_of_mulVec_eq {n : Type*} [Fintype n] {A : Matrix n n ℂ} (hA : A.IsHermitian)
-    {φ : n → ℂ} (hφ : φ ≠ 0) {lam : ℂ} (h : A *ᵥ φ = lam • φ) : ((lam.re : ℝ) : ℂ) = lam := by
-  have h1 : star φ ⬝ᵥ (A *ᵥ φ) = lam * (star φ ⬝ᵥ φ) := by
-    rw [h, dotProduct_smul, smul_eq_mul]
-  have h2 : star φ ⬝ᵥ (A *ᵥ φ) = star lam * (star φ ⬝ᵥ φ) := by
-    rw [Matrix.dotProduct_mulVec, ← hA.eq, ← Matrix.star_mulVec, h, star_smul, smul_dotProduct,
-      smul_eq_mul]
-  have h3 : star φ ⬝ᵥ φ ≠ 0 := fun h0 ↦ hφ (dotProduct_star_self_eq_zero.mp h0)
-  exact Complex.conj_eq_iff_re.mp (mul_right_cancel₀ h3 (h2.symm.trans h1))
 
 /-- The column sums of the magnetic term of one plaquette. -/
 theorem IsLoopFamily.sum_norm_term_le (hA : IsLoopFamily D hD Λ N A) {k : ℕ} {x : V}
@@ -316,14 +306,6 @@ theorem excited_zeroFlux (y : Config fun _ : E ↦ TruncatedLabel N) :
   ext e
   rw [ProductVacuum.mem_excited, mem_excitedLinks, ne_eq, eq_zeroFlux_iff]
 
-/-- The components along the matter of an eigenvector of `1 ⊗ H` are eigenvectors of `H`. -/
-theorem mulVec_matterComponent {M : Type*} [AddCommGroup M] [Module ℂ M] {H : ConfigMatrix E N}
-    {lam : ℂ} {Φ : M ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}
-    (h : H.mulVecLin.lTensor M Φ = lam • Φ) (f : M →ₗ[ℂ] ℂ) :
-    H *ᵥ matterComponent f Φ = lam • matterComponent f Φ := by
-  have h' := congrArg (matterComponent f) h
-  rwa [matterComponent_lTensor, map_smul] at h'
-
 omit [DecidableEq E] [Fintype E] in
 variable (D hD Λ N) in
 /-- The translations of a link by a gauge transformation, for any coupling of the link: they do not
@@ -343,45 +325,7 @@ variable {H : ConfigMatrix E N} {δ E₀ : ℝ} {S : (ConfigMatrix E N)ˣ}
 
 include hS
 
-theorem dressed_ne_zero : S.1 *ᵥ Pi.single (zeroFlux E N) 1 ≠ 0 := fun h' ↦ by
-  have := hS.apply_vacuum
-  rw [h'] at this
-  exact zero_ne_one this
-
-/-- Every energy is `E₀` or at least `E₀ + δ`, for any matter. -/
-theorem eq_or_add_le {M : Type*} [AddCommGroup M] [Module ℂ M]
-    {Φ : M ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)} (hΦ : Φ ≠ 0) {t : ℝ}
-    (h : H.mulVecLin.lTensor M Φ = (t : ℂ) • Φ) : t = E₀ ∨ E₀ + δ ≤ t := by
-  obtain ⟨m, hm⟩ := exists_matterComponent_ne_zero (Module.Free.chooseBasis ℂ M) hΦ
-  refine or_iff_not_imp_left.mpr fun hE ↦ ?_
-  have := hS.gap 1 t _ hm (mulVec_matterComponent h _) (fun h' ↦ hE (Complex.ofReal_injective h'))
-    fun x _ hx ↦ ProductVacuum.one_le_card_excited _ hx
-  rwa [Complex.ofReal_re, Complex.ofReal_re, Nat.cast_one, mul_one] at this
-
 variable [DecidableEq V] [Fintype V]
-
-/-- **Undressing a gauge-invariant eigenvector**: a gauge-invariant eigenvector `Φ` of `1 ⊗ H` has a
-nonzero component `φ` along the matter that is an eigenvector of `H`, and the coefficients of
-`S⁻¹ φ` are coefficients of a gauge-invariant state. So the Gauss law applies to `S⁻¹ φ`. -/
-theorem exists_undressed (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D)
-    {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
-    {matter : ∀ v, Matter D (Module.End ℂ (MM v))}
-    {κM : V → Type*} (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
-    {Φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}
-    (hphys : (configState E N).lTensor (⨂[ℂ] v, MM v) Φ ∈
-      (GaugeSystem.tensor Λ (fun _ : E ↦ C.gaugeLink) matter).physical) (hΦ : Φ ≠ 0) {lam : ℂ}
-    (h : H.mulVecLin.lTensor (⨂[ℂ] v, MM v) Φ = lam • Φ) :
-    ∃ φ : Config (fun _ : E ↦ TruncatedLabel N) → ℂ, φ ≠ 0 ∧ H *ᵥ φ = lam • φ ∧
-      ∃ Ψ' ∈ (GaugeSystem.tensor Λ (fun _ : E ↦ C.gaugeLink) matter).physical,
-        ∃ m : ∀ v, κM v, ∀ y, (S⁻¹.1 *ᵥ φ) y =
-          (productBasis bM fun _ : E ↦ linkBasis).repr Ψ' (m, fun e ↦ (y e).toLabel) := by
-  obtain ⟨m, hm⟩ := exists_matterComponent_ne_zero (Basis.piTensorProduct bM) hΦ
-  refine ⟨_, hm, mulVec_matterComponent h ((Basis.piTensorProduct bM).coord m), _,
-    GaugeSystem.mem_physical_of_commute _ matter (leftRight_linkBasis_coupling D hD Λ N C)
-      (configState_injective N) (A := S⁻¹.1)
-      (fun g ↦ hS.commute_inv ⟨_, ⟨g, rfl⟩, rfl⟩) hphys, m, fun y ↦ ?_⟩
-  rw [repr_lTensor_configState, matterComponent_lTensor]
-  rfl
 
 /-- **The energies without charges**: the energy of a gauge-invariant eigenvector of the pure theory
 is `E₀` or at least `E₀ + δ·girth(Λ)`. -/
@@ -390,18 +334,14 @@ theorem eq_or_girth_le (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1))
     {Φ : (⨂[ℂ] _ : V, (Unit →₀ ℂ)) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}
     (hphys : (configState E N).lTensor _ Φ ∈ (RepBasis.pureSystem C Λ).physical) (hΦ : Φ ≠ 0)
     {t : ℝ} (h : H.mulVecLin.lTensor _ Φ = (t : ℂ) • Φ) : t = E₀ ∨ E₀ + δ * Λ.girth ≤ t := by
-  refine or_iff_not_imp_left.mpr fun htE ↦ ?_
-  obtain ⟨φ, hφ, hφH, Ψ', hΨ', m, hrepr⟩ := hS.exists_undressed C
-    (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) hphys hΦ h
-  have key := hS.gap Λ.girth t φ hφ hφH (fun h' ↦ htE (Complex.ofReal_injective h'))
-    fun y hy hyo ↦ by
-      rw [hrepr] at hy
-      rw [excited_zeroFlux]
-      refine RepBasis.girth_le_card_excitedLinks_of_repr_ne_zero _ Λ blockBasis
-        (isTrivialLabel_irrep hSU) hΨ' hy ?_
-      by_contra! hall
-      exact hyo (funext fun e ↦ eq_zeroFlux_iff.mpr (hall e))
-  rwa [Complex.ofReal_re, Complex.ofReal_re] at key
+  refine hS.eq_or_add_mul_le (fun _ : E ↦ C.gaugeLink) (fun _ : V ↦ Matter.trivial D _)
+    (fun _ ↦ TruncatedLabel.toLabel_injective) (leftRight_linkBasis_coupling D hD Λ N C)
+    (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) (fun Ψ' hΨ' m y hy hyo ↦ ?_) hphys hΦ h
+  rw [excited_zeroFlux]
+  refine RepBasis.girth_le_card_excitedLinks_of_repr_ne_zero _ Λ blockBasis
+    (isTrivialLabel_irrep hSU) hΨ' hy ?_
+  by_contra! hall
+  exact hyo (funext fun e ↦ eq_zeroFlux_iff.mpr (hall e))
 
 /-- **The energies with two static charges**: with a static charge of half-integer spin at `x` and
 charges of integer spin away from `x` and `y`, the energy of a gauge-invariant eigenvector is at
@@ -412,18 +352,11 @@ theorem dist_le (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep
     {Φ : (⨂[ℂ] v, (Fin (q v + 1) → ℂ)) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}
     (hphys : (configState E N).lTensor _ Φ ∈ (staticSystem D C Λ q).physical) (hΦ : Φ ≠ 0)
     {t : ℝ} (h : H.mulVecLin.lTensor _ Φ = (t : ℂ) • Φ) : E₀ + δ * R ≤ t := by
-  rcases Nat.eq_zero_or_pos R with rfl | hR0
-  · rw [Nat.cast_zero, mul_zero, add_zero]
-    rcases hS.eq_or_add_le hΦ h with rfl | ht
-    · exact le_rfl
-    · linarith
-  · let bM := fun v ↦ Pi.basisFun ℂ (Fin (q v + 1))
-    obtain ⟨φ, hφ, hφH, Ψ', hΨ', m, hrepr⟩ := hS.exists_undressed C bM hphys hΦ h
-    have key := hS.le_of_forall_le hR0 hφ hφH fun k hk ↦ by
-      rw [hrepr] at hk
-      rw [excited_zeroFlux]
-      exact le_card_excitedLinks_static D _ Λ hz hx hv hΨ' hR bM hk
-    rwa [Complex.ofReal_re, Complex.ofReal_re] at key
+  refine hS.add_mul_le (fun _ : E ↦ C.gaugeLink) _ (fun _ ↦ TruncatedLabel.toLabel_injective)
+    (leftRight_linkBasis_coupling D hD Λ N C) hδ (fun v ↦ Pi.basisFun ℂ (Fin (q v + 1)))
+    (fun Ψ' hΨ' m y hy ↦ ?_) hphys hΦ h
+  rw [excited_zeroFlux]
+  exact le_card_excitedLinks_static D _ Λ hz hx hv hΨ' hR _ hy
 
 end IsGaugeDressing
 
@@ -452,16 +385,11 @@ theorem dressed_mem_physical
     (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) :
     (configState E N).lTensor _ (noMatter V ⊗ₜ[ℂ] (S.1 *ᵥ Pi.single (zeroFlux E N) 1)) ∈
       (RepBasis.pureSystem C Λ).physical := by
-  refine (GaugeSystem.mem_physical_iff _ _).mpr fun g ↦ ?_
-  refine (GaugeSystem.gauge_lTensor_configEmb _ _
-    (leftRight_linkBasis_coupling D hD Λ N C) g _).trans ?_
-  have h1 : (PiTensorProduct.map fun v ↦ ((Matter.trivial D
-      (Module.End ℂ (Unit →₀ ℂ))).charge (g v) : Module.End ℂ (Unit →₀ ℂ))) (noMatter V) =
-      noMatter V := by
-    rw [noMatter, Basis.piTensorProduct_apply, PiTensorProduct.map_tprod]
-    rfl
-  rw [TensorProduct.map_tmul, h1, Matrix.mulVecLin_apply, hS.mulVec_dressed ⟨_, ⟨g, rfl⟩, rfl⟩
-    (fixesVacuum_gaugeMatrix D hD Λ N g).piKronecker_mulVec_vacuum]
+  refine ProductVacuum.IsSymmetricDressing.dressed_mem_physical (fun _ : E ↦ C.gaugeLink)
+    (fun _ : V ↦ Matter.trivial D _) (leftRight_linkBasis_coupling D hD Λ N C) hS
+    (fixesVacuum_gaugeMatrix D hD Λ N) fun g ↦ ?_
+  rw [noMatter, Basis.piTensorProduct_apply, PiTensorProduct.map_tprod]
+  rfl
 
 omit [DecidableEq V] in
 /-- **The ground state of the pure theory is unique.** -/
@@ -469,17 +397,8 @@ theorem exists_eq_smul
     {Φ : (⨂[ℂ] _ : V, (Unit →₀ ℂ)) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)}
     (h : H.mulVecLin.lTensor _ Φ = (E₀ : ℂ) • Φ) :
     ∃ c : ℂ, Φ = c • (noMatter V ⊗ₜ[ℂ] (S.1 *ᵥ Pi.single (zeroFlux E N) 1)) := by
-  let b := Basis.piTensorProduct fun _ : V ↦ Finsupp.basisSingleOne (R := ℂ) (ι := Unit)
-  refine ⟨matterComponent (b.coord fun _ ↦ ()) Φ (zeroFlux E N), ?_⟩
-  rw [← TensorProduct.tmul_smul,
-    ← hS.eq_smul _ (mulVec_matterComponent h (b.coord fun _ ↦ ())), ← sub_eq_zero]
-  by_contra hne
-  obtain ⟨m, hm⟩ := exists_matterComponent_ne_zero b hne
-  refine hm ?_
-  obtain rfl : m = fun _ ↦ () := rfl
-  have h2 : b.coord (fun _ ↦ ()) (noMatter V) = 1 := by
-    simp [noMatter, b]
-  rw [map_sub, matterComponent_tmul, h2, one_smul, sub_self]
+  exact ProductVacuum.IsSymmetricDressing.exists_eq_smul hS
+    (Basis.piTensorProduct fun _ : V ↦ Finsupp.basisSingleOne (R := ℂ) (ι := Unit)) h
 
 end IsGaugeDressing
 

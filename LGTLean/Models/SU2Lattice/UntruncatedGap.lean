@@ -111,18 +111,6 @@ variable {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM 
   (matter : ∀ v, Matter D (Module.End ℂ (MM v)))
   {κM : V → Type*} (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
 
-omit [DecidableEq V] [Fintype V] in
-/-- The coefficients of the state of a function on the configurations are the function. -/
-theorem lTensor_configCoord_configState
-    (Φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)) :
-    (configCoord (fun _ : E ↦ linkBasis) fun _ ↦ TruncatedLabel.toLabel).lTensor (⨂[ℂ] v, MM v)
-      ((configState E N).lTensor (⨂[ℂ] v, MM v) Φ) = Φ := by
-  have h : (configCoord (fun _ : E ↦ linkBasis) fun _ ↦ TruncatedLabel.toLabel) ∘ₗ
-      configState E N = LinearMap.id := LinearMap.ext fun f ↦
-    configCoord_configEmb (fun _ : E ↦ linkBasis) (fun _ ↦ TruncatedLabel.toLabel_injective) f
-  exact (LinearMap.lTensor_comp_apply _ _ _ Φ).symm.trans
-    (by rw [h, LinearMap.lTensor_id, LinearMap.id_apply])
-
 /-- The compression of the Hamiltonian is its matrix. -/
 theorem configCoord_gaugeHamiltonian
     (Φ : (⨂[ℂ] v, MM v) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)) :
@@ -132,7 +120,7 @@ theorem configCoord_gaugeHamiltonian
       (compressedHamiltonian hD N plaq g2 β).mulVecLin.lTensor (⨂[ℂ] v, MM v) Φ := by
   rw [gaugeHamiltonian_eq, lTensor_loopHamiltonian, LinearMap.add_apply, LinearMap.add_apply,
     electric_lTensor_configState, LinearMap.sum_apply, LinearMap.sum_apply, map_add, map_sum,
-    lTensor_configCoord_configState]
+    configState, lTensor_configCoord_configEmb _ fun _ ↦ TruncatedLabel.toLabel_injective]
   simp only [LinearMap.smul_apply, LinearMap.add_apply, map_smul, map_add,
     configCoord_wilsonLoop_lTensor_configState]
 
@@ -153,36 +141,6 @@ theorem basisInner_gaugeHamiltonian
         ((compressedHamiltonian hD N plaq g2 β).mulVecLin.lTensor (⨂[ℂ] v, MM v) Φ') := by
   rw [← configCoord_gaugeHamiltonian]
   exact basisInner_lTensor_configEmb (fun _ : E ↦ linkBasis) (Basis.piTensorProduct bM) Φ _
-
-omit [DecidableEq V] in
-/-- The states with `j_e ≤ N/2` are embedded isometrically. -/
-theorem basisInner_lTensor_configState
-    (Φ Φ' : (⨂[ℂ] v, MM v) ⊗[ℂ] (Config (fun _ : E ↦ TruncatedLabel N) → ℂ)) :
-    basisInner (productBasis bM fun _ : E ↦ linkBasis)
-        ((configState E N).lTensor (⨂[ℂ] v, MM v) Φ)
-        ((configState E N).lTensor (⨂[ℂ] v, MM v) Φ') = basisInner (compressedBasis N bM) Φ Φ' := by
-  exact (basisInner_lTensor_configEmb (fun _ : E ↦ linkBasis) (Basis.piTensorProduct bM) Φ
-    _).trans (congrArg _ (lTensor_configCoord_configState N Φ'))
-
-omit [DecidableEq V] in
-/-- The matrix of the Hamiltonian is symmetric for the inner product. -/
-theorem isAdjointPair_lTensor_mulVecLin {H : ConfigMatrix E N} (hH : H.IsHermitian) :
-    IsAdjointPair (compressedBasis N bM) (H.mulVecLin.lTensor (⨂[ℂ] v, MM v))
-      (H.mulVecLin.lTensor (⨂[ℂ] v, MM v)) := by
-  classical
-  rw [isAdjointPair_iff]
-  rintro ⟨m, y⟩ ⟨m', y'⟩
-  rw [Module.Basis.tensorProduct_apply', Module.Basis.tensorProduct_apply',
-    LinearMap.lTensor_tmul, LinearMap.lTensor_tmul, Module.Basis.tensorProduct_repr_tmul_apply,
-    Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self, Module.Basis.repr_self,
-    Finsupp.single_apply, Finsupp.single_apply]
-  simp only [Pi.basisFun_repr, Pi.basisFun_apply, Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
-    Matrix.col_apply, smul_eq_mul]
-  have h := congrFun (congrFun hH.eq y) y'
-  rw [Matrix.conjTranspose_apply] at h
-  by_cases hm : m = m'
-  · simp [hm, ← h]
-  · simp [hm, Ne.symm hm]
 
 omit [DecidableEq V] [Fintype V] in
 /-- **A finite-dimensional space of states has spins at most `N/2` for some `N`.** -/
@@ -225,10 +183,13 @@ theorem exists_eigenvectors_of_mem_minMaxBoundsOn [∀ v, Finite (κM v)]
   obtain ⟨N, hN⟩ := exists_le_truncatedStates W
   have h := mem_minMaxBoundsOn_of_le_range
     (lTensor_injective_of_injective (configState_injective N))
-    (basisInner_lTensor_configState N bM) (basisInner_gaugeHamiltonian hD N plaq g2 β matter bM)
+    (basisInner_lTensor_configEmb_configEmb (fun _ : E ↦ linkBasis)
+      (fun _ ↦ TruncatedLabel.toLabel_injective) (Basis.piTensorProduct bM))
+    (basisInner_gaugeHamiltonian hD N plaq g2 β matter bM)
     hWL hW hN hb
-  exact ⟨N, ManyBody.exists_eigenvectors_of_mem_minMaxBoundsOn (isAdjointPair_lTensor_mulVecLin N bM
-    ((isLoopFamily_normCoupling hD N).isHermitian plaq g2 β)) (fun Φ ↦ hL N Φ) h⟩
+  exact ⟨N, ManyBody.exists_eigenvectors_of_mem_minMaxBoundsOn
+    (isAdjointPair_lTensor_mulVecLin (Basis.piTensorProduct bM) ((isLoopFamily_normCoupling hD N).isHermitian plaq g2 β))
+    (fun Φ ↦ hL N Φ) h⟩
 
 variable {plaq g2 β matter bM} {k : ℕ}
 
@@ -298,8 +259,9 @@ theorem IsGaugeDressing.mem_minMaxBoundsOn_physical
       (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) _ _).trans ?_
     rw [LinearMap.lTensor_tmul, Matrix.mulVecLin_apply, hS.mulVec_eq, TensorProduct.tmul_smul,
       map_smul, smul_eq_mul]
-    exact congrArg (_ * ·) (basisInner_lTensor_configState N
-      (fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) _ _).symm
+    exact congrArg (_ * ·) (basisInner_lTensor_configEmb_configEmb (fun _ : E ↦ linkBasis)
+      (fun _ ↦ TruncatedLabel.toLabel_injective)
+      (Basis.piTensorProduct fun _ : V ↦ Finsupp.basisSingleOne (ι := Unit)) _ _).symm
 
 end Dressing
 
@@ -354,27 +316,12 @@ theorem add_girth_le_of_mem_minMaxBoundsOn
     (fun N Φ ↦ compressedHamiltonian_mem_physical hD N Φ) he
   obtain ⟨S, E₁, hS, hE⟩ := exists_isGaugeDressing_compressedHamiltonian hD hg h0 hk hk1 hd
     hstrong N
-  have key : ∀ i, vacuumEnergy hD plaq g2 β + linkGap g2 β k d * Λ.girth ≤ e ∨
-      (compressedHamiltonian hD N plaq g2 β).mulVecLin.lTensor _ (Φ i) = (E₁ : ℂ) • Φ i := by
-    intro i
-    obtain ⟨hphys, t, ht, hte⟩ := h i
-    rcases hS.eq_or_girth_le _ hSU hphys (hΦ.ne_zero i) ht with rfl | h'
-    · exact Or.inr ht
-    · exact Or.inl (by linarith)
-  rcases key 0 with h1 | h1
-  · exact h1
-  rcases key 1 with h2 | h2
-  · exact h2
-  obtain ⟨a, ha⟩ := hS.exists_eq_smul h1
-  obtain ⟨b, hb⟩ := hS.exists_eq_smul h2
-  have h3 := (LinearIndependent.pair_iff.mp (?_ : LinearIndependent ℂ ![Φ 0, Φ 1])) b (-a) (by
-    rw [ha, hb, smul_smul, smul_smul, ← add_smul]
-    ring_nf
-    exact zero_smul _ _)
-  · exact absurd (by rw [hb, h3.1, zero_smul]) (hΦ.ne_zero 1)
-  · convert hΦ using 1
-    funext i
-    fin_cases i <;> rfl
+  have key := add_le_of_linearIndependent_pair (E₁ := E₁) (Δ := linkGap g2 β k d * Λ.girth) hΦ
+    (fun i ↦ by
+      obtain ⟨hphys, t, ht, hte⟩ := h i
+      exact ⟨t, ht, hte, hS.eq_or_girth_le _ hSU hphys (hΦ.ne_zero i) ht⟩)
+    fun _ ↦ hS.exists_eq_smul
+  linarith
 
 /-- **The mass gap with all spins**: on a finite lattice with a cycle `p`, a closed path of positive
 length that follows no link twice, the second min–max value of the Hamiltonian on the
