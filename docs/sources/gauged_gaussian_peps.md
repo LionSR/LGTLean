@@ -239,3 +239,12 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | E9 | refuted for `N ≥ 3`: `P†QP = e^{-iδ}Q` | `Examples/PEPS/ClockShift.lean` | `ebcz20_clock_shift.tex` |
 | E4 | refuted for two or more links and every nontrivial finite group, also with a different function for each link; the corrected form characterizes the operators on the links | `Examples/PEPS/LocalOperatorKernel.lean` | `zc17_local_operator_kernel.tex` |
 | E10 | refuted for `e^{iΦ} ≠ ±1`: `M_{r₁r₂} = M_{l₁l₂} = -it`; corrected operator formulas proved | `Examples/PEPS/ElectricKernel.lean` | `ebcz20_electric_kernel.tex` |
+| E5 | refuted: invariant for all angles iff `z = 0`, and not for the angle `2π/3` if `z ≠ 0`; with `E_0 = s(n_+ - n_-)` proved for every `T` | `Examples/PEPS/VirtualGaussLaw.lean`, `Realization/FermionPairing.lean` | `ebcz20_virtual_gauss_signs.tex` |
+| E6 (i) | the printed bond identity holds for the printed `E_0` and fails for the corrected one, for which the sign is `+` | the same | the same |
+| E6 (ii) | not done: it waits for the fermionic Gauss law and the contraction of the bonds (P9, P10), which another branch formalizes. The gauging operator without the second staggering sign is stated in the note as not proved | | |
+| E6 (iii) | dropped: 32 modes, and E5 decides the case | | |
+| E16 | decided with E5: invariance for all angles iff `W` couples only modes of opposite charge, so the c-numbers of the source vanish; no note | `Realization/FermionPairing.lean`: `forall_phase_exp_pairing_eq_self_iff` | none |
+| E8 | refuted: with `Θ̃_g†` invariant iff `g² = 1`; with `Θ̃_g` proved for every unitary `g` | `Examples/PEPS/OddVertexGaussLaw.lean` | `zwbc16_odd_vertex_gauss_law.tex` |
+| E15 | proved as printed for `SU(N)`, with the missing reason; fails for a subgroup of `U(2)` | `Examples/PEPS/LeftRightSinglets.lean` | `zwbc16_left_right_singlets.tex` |
+| E11 (i) | the two printed corrections are the same state for `SU(2)`, and the printed expansion contradicts the printed value `z⁴/2` | `Examples/PEPS/PlaquetteExpansion.lean` | `zwbc16_plaquette_expansion.tex` |
+| E11 (ii) | not done: the coefficient `z⁴/4` needs the contraction of the bonds | | |

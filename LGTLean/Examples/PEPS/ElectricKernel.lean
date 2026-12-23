@@ -188,8 +188,8 @@ theorem kernel_eq_gaussian (h : IsTwoModes r r' l l') (Φ : ℝ) (hp : 1 + exp (
     rw [smul_smul]
     norm_num
   rw [h4, h1, ← ht]
-  simp only [gaussian, linkMatrix, majorana, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val, Matrix.cons_val_fin_one]
+  simp only [gaussian, linkMatrix, majorana, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.cons_val_fin_one]
   match_scalars <;> ring_nf
   simp only [I_sq, I_pow_four]
   ring
@@ -231,6 +231,7 @@ theorem phase_basis (a : n) (Φ : ℝ) (s : Finset n) :
   · module
   · rw [smul_zero, add_zero, exp_zero, one_smul]
 
+omit [Fintype n] in
 /-- **`𝒰ω` is not the Gaussian operator of the printed matrix**, for every `Φ` with
 `e^{iΦ} ≠ ±1`. Source, refuted: arXiv:2008.00882, lines 819–839. -/
 theorem kernel_ne_gaussian_printedMatrix {a b : n} (hab : a ≠ b) (Φ : ℝ)
@@ -262,9 +263,7 @@ theorem kernel_ne_gaussian_printedMatrix {a b : n} (hab : a ≠ b) (Φ : ℝ)
   rw [LinearMap.smul_apply, h3, smul_smul, LinearMap.zero_apply, smul_eq_zero] at h2
   rcases h2 with h2 | h2
   · simp [hp, ht, I_ne_zero] at h2
-  · have := inner_one_one (n := n)
-    rw [h2, map_zero] at this
-    exact zero_ne_one this
+  · exact one_ne_zero h2
 
 end Fock
 

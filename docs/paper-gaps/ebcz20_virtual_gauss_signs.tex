@@ -1,0 +1,108 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Signs of the Virtual Electric Field}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Emonts, Ba\~nuls, Cirac and Zohar~\cite{Emonts2020Variational}, file
+\texttt{main.tex}, put two virtual fermions $k_+$, $k_-$ on each leg
+$k\in\{l,r,u,d\}$ of a vertex $\mathbf x$, with $s=(-1)^{\mathbf x}$, and print (lines
+328--352)
+\begin{align}
+    E_0(k) & =s\bigl(k_+^\dagger k_++k_-^\dagger k_-\bigr),
+    \label{eq:ebcz20_vg_field_printed}\\
+    G_0    & =E_0(r)+E_0(u)-E_0(l)-E_0(d),
+    \label{eq:ebcz20_vg_generator}\\
+    A      & =\exp\Bigl(\sum_{ij}T_{ij}a_i^\dagger b_j^\dagger\Bigr),
+    \qquad e^{i\alpha G_0}Ae^{-i\alpha G_0}=A\quad\text{for all }\alpha,
+    \label{eq:ebcz20_vg_fiducial}
+\end{align}
+with $a=(l_+,r_-,u_-,d_+)$, called negative modes, $b=(l_-,r_+,u_+,d_-)$, called
+positive modes, and a matrix $T$ with entries $0$, $\pm y$ and $\pm z/\sqrt2$ (line~713).
+The gauging operator is (lines 370--373)
+\begin{align}
+    \mathcal U_{\mathcal G}(\ell)=e^{is\,q(\ell)\delta E_0(\mathbf x,r)}
+    \label{eq:ebcz20_vg_gauging_printed}
+\end{align}
+for a horizontal link, and the electric field is moved over a bond by (lines
+426--432)
+\begin{align}
+    \omega\,e^{i\delta E_0(\mathbf x-\mathbf e_1,r)}
+    =\omega\,e^{-i\delta E_0(\mathbf x,l)} ,
+    \label{eq:ebcz20_vg_bond_printed}
+\end{align}
+where $\omega$ pairs $l_\pm(\mathbf x)$ with $r_\mp(\mathbf x-\mathbf e_1)$.
+
+\section{Corrected statement}
+
+With (\ref{eq:ebcz20_vg_field_printed}) the pair $l_+^\dagger d_-^\dagger$ has the charge
+$-2s$ and $r_-^\dagger u_+^\dagger$ the charge $2s$. The state $A|\Omega\rangle$ is
+invariant under $e^{i\alpha G_0}$ for all $\alpha$ if and only if $z=0$. For $z\neq0$ it
+is not invariant for $\alpha=2\pi/3$ either, the angle of the group $\mathbb Z_3$ of the
+source.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/VirtualGaussLaw.lean}:
+\leanid{LGT.VirtualGaussLaw.fiducial_printed_iff} and
+\leanid{LGT.VirtualGaussLaw.fiducial_printed_ne}. The general criterion is
+\leanid{LGT.FermionFock.forall_phase_exp_pairing_eq_self_iff} in
+\path{LGTLean/Realization/FermionPairing.lean}.}
+
+The names of the modes require
+\begin{align}
+    E_0(k)=s\bigl(k_+^\dagger k_+-k_-^\dagger k_-\bigr).
+    \label{eq:ebcz20_vg_field}
+\end{align}
+Then all modes $a_i$ have the charge $-s$ and all modes $b_j$ the charge $s$, and the
+invariance (\ref{eq:ebcz20_vg_fiducial}) holds for every matrix
+$T$.\footnote{Formal declaration, in
+\path{LGTLean/Examples/PEPS/VirtualGaussLaw.lean}:
+\leanid{LGT.VirtualGaussLaw.fiducial_corrected}.} The bond identity changes with the
+field. The printed identity (\ref{eq:ebcz20_vg_bond_printed}) holds for the printed field
+(\ref{eq:ebcz20_vg_field_printed}) and fails for (\ref{eq:ebcz20_vg_field}), for which
+\begin{align}
+    \omega\,e^{i\delta E_0(\mathbf x-\mathbf e_1,r)}
+    =\omega\,e^{i\delta E_0(\mathbf x,l)} .
+    \label{eq:ebcz20_vg_bond}
+\end{align}
+\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/VirtualGaussLaw.lean}:
+\leanid{LGT.VirtualGaussLaw.bond_printed},
+\leanid{LGT.VirtualGaussLaw.bond_printed_sign_ne} and
+\leanid{LGT.VirtualGaussLaw.bond_corrected}, stated as the invariance of the state $H$ in
+$\omega=|H\rangle\langle H|$.}
+
+\section{Consequences}
+
+The gauging operator that goes with (\ref{eq:ebcz20_vg_field}) and
+(\ref{eq:ebcz20_vg_bond}) has the staggering sign once,
+\begin{align}
+    \mathcal U_{\mathcal G}(\ell)=e^{i\,q(\ell)\delta E_0(\mathbf x,r)} .
+    \label{eq:ebcz20_vg_gauging}
+\end{align}
+That the wave function of the source is then gauge invariant on a lattice is not proved
+here; it needs the contraction of the fermions over all bonds.
+
+\section{Verdict}
+
+The sign in (\ref{eq:ebcz20_vg_field_printed}) is corrected to
+(\ref{eq:ebcz20_vg_field}), and the bond identity to (\ref{eq:ebcz20_vg_bond}).
+
+\begin{thebibliography}{1}
+\bibitem{Emonts2020Variational}
+P. Emonts, M. C. Ba\~nuls, J. I. Cirac and E. Zohar,
+\emph{Variational Monte Carlo simulation with tensor networks of a pure
+$\mathbb Z_3$ gauge theory in $(2+1)$D}, arXiv:2008.00882.
+\end{thebibliography}
+
+\end{document}
