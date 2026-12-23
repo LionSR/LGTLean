@@ -171,6 +171,7 @@ import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.Leakage
 import LGTLean.Models.PureFlux.StrongCoupling
+import LGTLean.Models.PureFlux.Trotter
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -274,8 +275,11 @@ import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.CommutatorScaling
+import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.Order
+import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Blocks
 import LGTLean.Net.SchriefferWolff.ClosedDerivation
@@ -407,6 +411,7 @@ import LGTLean.Reduction.Digital.TrotterAnyOrder
 import LGTLean.Reduction.Digital.TrotterCount
 import LGTLean.Reduction.Digital.TrotterFermionic
 import LGTLean.Reduction.Digital.TrotterGauge
+import LGTLean.Reduction.Digital.TrotterLocalObservable
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterSplitting
 import LGTLean.Reduction.Digital.UnitaryBond

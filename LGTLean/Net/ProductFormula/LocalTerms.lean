@@ -38,7 +38,8 @@ Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912
 * `ProductFormula.commutatorSum_le_of_local` — `α̃_comm ≤ p! (2g)^p ∑_a ‖h_a‖`.
 * `ProductFormula.commutatorSum_le_of_degree` — the bound `p! (2ΔJ)^p J #T`.
 * `ProductFormula.sum_norm_meets_le` — `g = k M` for terms supported on at most `k` sites.
-* `ProductFormula.commutatorSum_parts_le` — grouping terms into parts.
+* `ProductFormula.sum_nestedNorm_parts_le`, `ProductFormula.commutatorSum_parts_le` — grouping terms
+  into parts.
 * `ProductFormula.norm_productFormula_pow_sub_exp_le_of_local` — the error of `N` steps.
 * `ProductFormula.norm_suzuki_pow_sub_exp_le` — the error of `N` steps of `𝒮_{2k+2}` for
   self-adjoint elements of a C*-algebra.
@@ -51,10 +52,28 @@ namespace ProductFormula
 
 /-! ### Nested commutators of local terms -/
 
+/-- A sum over the terms related to one of the terms of `s` is at most the sum over `s` of the sums
+over the terms related to each. -/
+theorem sum_exists_related_le {T : Type*} [Fintype T] {r : T → T → Prop} [DecidableRel r]
+    {f : T → ℝ} (hf : ∀ b, 0 ≤ f b) (s : Finset T) :
+    ∑ b, (if ∃ a ∈ s, r a b then f b else 0) ≤ ∑ a ∈ s, ∑ b with r a b, f b := by
+  calc _ ≤ ∑ b, ∑ a ∈ s, if r a b then f b else 0 := by
+        refine sum_le_sum fun b _ ↦ ?_
+        have h0 : ∀ a ∈ s, 0 ≤ if r a b then f b else 0 := fun a _ ↦ by
+          split_ifs
+          exacts [hf b, le_rfl]
+        split_ifs with hb
+        · obtain ⟨a, ha, hab⟩ := hb
+          exact (ite_eq_left hab).symm.trans_le (single_le_sum h0 ha)
+        · exact sum_nonneg h0
+    _ = _ := by
+        rw [sum_comm]
+        exact sum_congr rfl fun a _ ↦ (sum_filter _ _).symm
+
 section Local
 
-variable {𝔸 : Type*} [NormedRing 𝔸] {T : Type*} [Fintype T] {h : T → 𝔸} {r : T → T → Prop}
-  [DecidableRel r] (hc : ∀ a b, ¬r a b → Commute (h a) (h b)) {g : ℝ}
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {T : Type*} [Fintype T] {h : T → 𝔸}
+  {r : T → T → Prop} [DecidableRel r] (hc : ∀ a b, ¬r a b → Commute (h a) (h b)) {g : ℝ}
   (hg : ∀ a, ∑ b with r a b, ‖h b‖ ≤ g)
 include hc hg
 
@@ -62,14 +81,14 @@ include hc hg
 the at most `m` terms of `s`. -/
 private theorem nestedNorm_le_of_local (hg0 : 0 ≤ g) (n : ℕ) {m : ℕ} {s : Finset T}
     (hs : s.card ≤ m) {X : 𝔸} (hX : ∀ b, (∀ a ∈ s, ¬r a b) → Commute (h b) X) :
-    nestedNorm h (fun _ ↦ 1) n X ≤ ‖X‖ * (2 * g) ^ n * m.ascFactorial n := by
+    nestedNorm (normSeminorm ℝ 𝔸) h (fun _ ↦ 1) n X ≤ ‖X‖ * (2 * g) ^ n * m.ascFactorial n := by
   classical
   induction n generalizing m s X with
   | zero => simp [nestedNorm]
   | succ n ih =>
     set D : ℝ := (2 * g) ^ n * (m + 1).ascFactorial n with hD
     have hD0 : 0 ≤ D := by positivity
-    have h1 : ∀ b, nestedNorm h (fun _ ↦ 1) n ⁅h b, X⁆ ≤
+    have h1 : ∀ b, nestedNorm (normSeminorm ℝ 𝔸) h (fun _ ↦ 1) n ⁅h b, X⁆ ≤
         (if ∃ a ∈ s, r a b then ‖h b‖ else 0) * (2 * ‖X‖ * D) := fun b ↦ by
       split_ifs with hb
       · refine (ih (m := m + 1) (s := insert b s) ((card_insert_le _ _).trans (by omega))
@@ -84,17 +103,8 @@ private theorem nestedNorm_le_of_local (hg0 : 0 ≤ g) (n : ℕ) {m : ℕ} {s : 
       · push Not at hb
         rw [(hX b hb).lie_eq, nestedNorm_zero, zero_mul]
     have h2 : ∑ b, (if ∃ a ∈ s, r a b then ‖h b‖ else 0) ≤ m * g := by
-      calc _ ≤ ∑ b, ∑ a ∈ s, if r a b then ‖h b‖ else 0 := by
-            refine sum_le_sum fun b _ ↦ ?_
-            have h0 : ∀ a ∈ s, 0 ≤ if r a b then ‖h b‖ else 0 := fun a _ ↦ by
-              split_ifs <;> simp
-            split_ifs with hb
-            · obtain ⟨a, ha, hab⟩ := hb
-              exact (ite_eq_left hab).symm.trans_le (single_le_sum h0 ha)
-            · exact sum_nonneg h0
-        _ ≤ ∑ _a ∈ s, g := by
-            rw [sum_comm]
-            exact sum_le_sum fun a _ ↦ by rw [← sum_filter]; exact hg a
+      calc _ ≤ ∑ _a ∈ s, g := (sum_exists_related_le (fun b ↦ norm_nonneg (h b)) s).trans
+            (sum_le_sum fun a _ ↦ hg a)
         _ ≤ m * g := by
             rw [sum_const, nsmul_eq_mul]
             exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hs) hg0
@@ -147,29 +157,34 @@ section Support
 variable {𝔸 : Type*} [NormedRing 𝔸] {T Λ : Type*} [Fintype T] [DecidableEq Λ] (h : T → 𝔸)
   (supp : T → Finset Λ)
 
-/-- **Terms supported on at most `k` sites** (arXiv:1912.08854, `local.tex`): if every support has
-at most `k` sites and `∑_{b ∋ x} ‖h_b‖ ≤ M` for every site `x`, then the terms that meet a given one
-have total norm at most `k M`. -/
-theorem sum_norm_meets_le {k : ℕ} (hk : ∀ a, (supp a).card ≤ k) {M : ℝ} (hM0 : 0 ≤ M)
-    (hM : ∀ x, ∑ b with x ∈ supp b, ‖h b‖ ≤ M) (a : T) :
-    ∑ b with ¬Disjoint (supp a) (supp b), ‖h b‖ ≤ k * M := by
-  calc _ ≤ ∑ b, ∑ x ∈ supp a, if x ∈ supp b then ‖h b‖ else 0 := by
+/-- If `∑_{b ∋ x} ‖h_b‖ ≤ M` for every site `x`, then the terms that meet a set `s` of sites have
+total norm at most `M #s`. -/
+theorem sum_norm_meets_finset_le {M : ℝ} (hM : ∀ x, ∑ b with x ∈ supp b, ‖h b‖ ≤ M)
+    (s : Finset Λ) : ∑ b with ¬Disjoint s (supp b), ‖h b‖ ≤ s.card * M := by
+  calc _ ≤ ∑ b, ∑ x ∈ s, if x ∈ supp b then ‖h b‖ else 0 := by
         rw [sum_filter]
         refine sum_le_sum fun b _ ↦ ?_
-        have h0 : ∀ x ∈ supp a, 0 ≤ if x ∈ supp b then ‖h b‖ else 0 := fun x _ ↦ by
+        have h0 : ∀ x ∈ s, 0 ≤ if x ∈ supp b then ‖h b‖ else 0 := fun x _ ↦ by
           split_ifs <;> simp
-        by_cases hb : Disjoint (supp a) (supp b)
+        by_cases hb : Disjoint s (supp b)
         · rw [ite_eq_right (not_not.mpr hb)]
           exact sum_nonneg h0
         · obtain ⟨x, hx, hx'⟩ := not_disjoint_iff.mp hb
           rw [ite_eq_left hb]
           exact (ite_eq_left hx').symm.trans_le (single_le_sum h0 hx)
-    _ ≤ ∑ _x ∈ supp a, M := by
+    _ ≤ ∑ _x ∈ s, M := by
         rw [sum_comm]
         exact sum_le_sum fun x _ ↦ by rw [← sum_filter]; exact hM x
-    _ ≤ k * M := by
-        rw [sum_const, nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hk a)) hM0
+    _ = s.card * M := by rw [sum_const, nsmul_eq_mul]
+
+/-- **Terms supported on at most `k` sites** (arXiv:1912.08854, `local.tex`): if every support has
+at most `k` sites and `∑_{b ∋ x} ‖h_b‖ ≤ M` for every site `x`, then the terms that meet a given one
+have total norm at most `k M`. -/
+theorem sum_norm_meets_le {k : ℕ} (hk : ∀ a, (supp a).card ≤ k) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ x, ∑ b with x ∈ supp b, ‖h b‖ ≤ M) (a : T) :
+    ∑ b with ¬Disjoint (supp a) (supp b), ‖h b‖ ≤ k * M :=
+  (sum_norm_meets_finset_le h supp hM (supp a)).trans
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hk a)) hM0)
 
 end Support
 
@@ -177,13 +192,13 @@ end Support
 
 section Parts
 
-variable {𝔸 : Type*} [NormedRing 𝔸] {T κ : Type*} [Fintype T] [Fintype κ] [DecidableEq κ]
-  (h : T → 𝔸) (grp : T → κ)
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {T κ : Type*} [Fintype T]
+  [Fintype κ] [DecidableEq κ] (ν : Seminorm ℝ 𝔸) (h : T → 𝔸) (grp : T → κ)
 
 /-- Nested norms of the parts are at most those of the terms. -/
 theorem nestedNorm_parts_le (n : ℕ) (X : 𝔸) :
-    nestedNorm (fun k ↦ ∑ a with grp a = k, h a) (fun _ ↦ 1) n X ≤
-      nestedNorm h (fun _ ↦ 1) n X := by
+    nestedNorm ν (fun k ↦ ∑ a with grp a = k, h a) (fun _ ↦ 1) n X ≤
+      nestedNorm ν h (fun _ ↦ 1) n X := by
   induction n generalizing X with
   | zero => exact le_rfl
   | succ n ih =>
@@ -194,12 +209,20 @@ theorem nestedNorm_parts_le (n : ℕ) (X : 𝔸) :
     exact nestedNorm_sum_le (fun _ ↦ zero_le_one) n _ _
 
 /-- **Grouping the terms into parts** `H_k = ∑_{grp a = k} h_a` does not increase the sum of the
-nested commutators. -/
+nested commutators, measured by any seminorm. -/
+theorem sum_nestedNorm_parts_le (p : ℕ) :
+    ∑ k, nestedNorm ν (fun k ↦ ∑ a with grp a = k, h a) (fun _ ↦ 1) p (∑ a with grp a = k, h a) ≤
+      ∑ a, nestedNorm ν h (fun _ ↦ 1) p (h a) := by
+  rw [← sum_fiberwise univ grp]
+  exact sum_le_sum fun k _ ↦ (nestedNorm_parts_le ν h grp p _).trans
+    (nestedNorm_sum_le (fun _ ↦ zero_le_one) p _ _)
+
+omit ν in
+/-- **Grouping the terms into parts** does not increase `α̃_comm`. -/
 theorem commutatorSum_parts_le (p : ℕ) :
     commutatorSum (fun k ↦ ∑ a with grp a = k, h a) p ≤ commutatorSum h p := by
-  rw [commutatorSum_eq, commutatorSum_eq, ← sum_fiberwise univ grp]
-  exact sum_le_sum fun k _ ↦ (nestedNorm_parts_le h grp p _).trans
-    (nestedNorm_sum_le (fun _ ↦ zero_le_one) p _ _)
+  rw [commutatorSum_eq, commutatorSum_eq]
+  exact sum_nestedNorm_parts_le _ h grp p
 
 end Parts
 
@@ -243,8 +266,9 @@ variable {𝔸 κ : Type*}
 /-- Scaling the elements by a complex number. -/
 theorem commutatorSum_smul [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [Fintype κ] (A : κ → 𝔸) (z : ℂ)
     (p : ℕ) : commutatorSum (fun k ↦ z • A k) p = ‖z‖ ^ (p + 1) * commutatorSum A p := by
-  have h1 : ∀ (n : ℕ) (a : ℂ) (X : 𝔸), nestedNorm (fun k ↦ z • A k) (fun _ ↦ 1) n (a • X) =
-      ‖a‖ * ‖z‖ ^ n * nestedNorm A (fun _ ↦ 1) n X := by
+  have h1 : ∀ (n : ℕ) (a : ℂ) (X : 𝔸),
+      nestedNorm (normSeminorm ℝ 𝔸) (fun k ↦ z • A k) (fun _ ↦ 1) n (a • X) =
+        ‖a‖ * ‖z‖ ^ n * nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) n X := by
     intro n
     induction n with
     | zero => intro a X; simp [nestedNorm, norm_smul]

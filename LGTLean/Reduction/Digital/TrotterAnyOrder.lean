@@ -238,13 +238,11 @@ end Lattice
 
 section UnitaryBond
 
-open scoped Matrix.Norms.L2Operator
-
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
   {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
   [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
-  {m : Type*} [Fintype m] [DecidableEq m] {S : GaugeSystem Λ D AL AM (Matrix m m ℂ)}
-  {P H : Type*} [LinearOrder V] [Fintype V] {A : StarSubalgebra ℂ (Matrix m m ℂ)} [Fintype H]
+  {𝒜 : Type*} [CStarAlgebra 𝒜] {S : GaugeSystem Λ D AL AM 𝒜}
+  {P H : Type*} [LinearOrder V] [Fintype V] {A : StarSubalgebra ℂ 𝒜} [Fintype H]
   [Fintype P] [Fintype E] [DecidableEq E] {K : S.KogutSusskind P H} {τ : ∀ v, AM v}
   {grp : H → E} {bond : E → UnitaryBond V n A} {μ : V → ℂ}
 
@@ -254,9 +252,9 @@ lattice in `d` dimensions, with electric and magnetic terms of norm at most `J` 
 `H_B, H_E, H_M, H_{GM,1}, …, H_{GM,2d}` in any order have error at most
 `(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J ((d + 1) #E + #V)`. -/
 theorem norm_suzukiFour_fermionic_le_unitaryBond (hb : K.HasUnitaryBonds τ grp bond μ)
-    (hHB : (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2).IsHermitian)
-    (hHE : (S.electric K.electric).IsHermitian)
-    (hHM : (∑ v, S.matterEmb v (K.mass v)).IsHermitian) {J : ℝ}
+    (hHB : IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2))
+    (hHE : IsSelfAdjoint (S.electric K.electric))
+    (hHM : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v))) {J : ℝ}
     (hE : ∀ e, ‖S.linkEmb e (K.electric e)‖ ≤ J)
     (hB : ∀ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖ ≤ J)
     (hμ : ∀ v, ‖μ v‖ * Fintype.card n ≤ J)
@@ -271,7 +269,7 @@ theorem norm_suzukiFour_fermionic_le_unitaryBond (hb : K.HasUnitaryBonds τ grp 
       24 / 5 * (7 / 3) ^ 5 * (|t| ^ 5 / N ^ 4) * (2 * ((4 * d + 2) * J)) ^ 4 *
         (J * ((d + 1) * Fintype.card E + Fintype.card V)) := by
   refine K.norm_suzukiFour_fermionic_le_lattice τ grp cls
-    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isHermitian_fermionicParts cls hHB hHE hHM k))
+    (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isSelfAdjoint_fermionicParts cls hHB hHE hHM k))
     (fun a b h ↦ hb.commute_splitTerm (by rwa [show K.bondLinks grp = fun e ↦ {e} from funext hbl]))
     hlinks hdeg hm (fun a ↦ ?_) horder t hN
   rcases a with p | e | v | l

@@ -846,19 +846,19 @@ Stage 9:
   `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
   circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
   approximate `e^{−iHt}` within the Trotter bound
-  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for a matrix gauge
-  system of Jordan–Wigner fermions given as hypothesis
+  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for every matrix
+  gauge system of Jordan–Wigner fermions with the data `LGT.Digital.HasDigitalStep`
 - [x] the complete digital time step is unconditional for staggered fermions with a character
   of a finite group on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le`,
-  `tendsto_digitalStep_pow_mul_attachKet`, `Models/FiniteGroupFermion/Digital.lean`): the gauge
+  (`LGT.FiniteGroupFermion.hasDigitalStep`, `Models/FiniteGroupFermion/Digital.lean`, with
+  `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`): the gauge
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
   (`LGT.GroupElement.matrixSystem`, `Realization/GroupElementMatrix.lean`), and the magnetic term
   carries both orientations, `λ(Tr U_□ + Tr U_□†)` with one control
 - [x] the hop back is the adjoint of the hop forward on the configuration matrices; the parts and
   the Hamiltonian are Hermitian for real `λ_E`, `M` and Hermitian `Π`; the Trotter bound
   `EqSuzuki1` with factor one, `t²/(2n) Σ‖[H_j, H_k]‖`
-  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq`,
+  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian`,
   `Reduction/Digital/Hermitian.lean`, `Realization/GroupElementMatrixAdjoint.lean`)
 - [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
   give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
@@ -879,9 +879,8 @@ Stage 9:
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
   `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
   unconditional on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.Colour.tendsto_digitalStep_pow_mul_attachKet`); for unitary `D` the
-  parts are Hermitian and the `t²/(2n)` bound holds
-  (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and
+  (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
+  parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
 - [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
@@ -957,6 +956,23 @@ Stage 9:
   `(ℤ_L)^d` the error of `N` steps of `𝒮₄` is at most
   `(24/5)(7/3)^5 |t|^5/N^4 (2(4d+2)J)^4 J (d²+d+1) L^d`
   (`LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic`)
+- [x] Trotter error of a local observable in the Heisenberg picture, for a formula of any order and
+  terms of finite strength `g` that commute unless related: at most
+  `2c p! (2gc)^p |t|^{p+1}/N^p e^{8gc|t|} ‖O‖ ∑_{a ∈ s} ‖h_a‖`, `s` the terms that do not commute
+  with `O`, independent of the volume (`ProductFormula.norm_heisenberg_productFormula_pow_sub_le`,
+  `Net/ProductFormula/LocalObservable.lean`; `cstwz19_local_observables.tex`); Wilson loops and
+  meson strings of a Kogut–Susskind model (`KogutSusskind.norm_heisenberg_wilsonLoop_le`,
+  `norm_heisenberg_fermionHopping_le`, `norm_heisenberg_suzuki_wilsonLoop_le_unitaryBond`,
+  `Reduction/Digital/TrotterLocalObservable.lean`)
+- [x] product formulas for `A + B` with `A` self-adjoint and unbounded and `B` bounded, of first and
+  second order, on states in the domain of `A`, from relative bounds of the nested commutators on an
+  invariant core (`Net/ProductFormula/GeneratorGraph.lean`, `Unbounded.lean`, move to QICLean); the
+  electric and magnetic energies of the pure `U(1)` theory with no cutoff of the fluxes
+  (`LGT.PureFlux.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le`,
+  `Models/PureFlux/Trotter.lean`)
+- [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
+  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts with matter, for `SU(2)`, and at
+  order greater than two; one bound for truncation, Trotter error and gauge violation together
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
