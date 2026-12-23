@@ -31,7 +31,8 @@ continuum theory, which is approached at weak coupling. Static charges are treat
 
 **Scope restriction (finite lattice, spin cutoff):** the source works on the infinite lattice with
 all spins and at order zero in the magnetic term. See
-`docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
+`docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`. The cutoff is removed, for the min–max values,
+in `LGTLean/Models/SU2Lattice/UntruncatedGap.lean`.
 
 Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`, with `β = -1/(2g²)`; of the strong-coupling
 picture: lines 1075–1157. The bounds with the magnetic term are ours, by the expansion of

@@ -3,7 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 import LGTLean.Models.SU2Lattice.Confinement
+import LGTLean.Models.SU2Lattice.StaticString
 import LGTLean.Net.MinMaxValue
 
 /-!
@@ -15,12 +17,14 @@ The Kogut–Susskind Hamiltonian of pure `SU(2)` lattice gauge theory with all s
 
 acts on the finitely supported wave functions, the finite linear combinations of the product states
 of the orthonormal basis `|j m n⟩`. An eigenfunction need not have finite support, so the low
-spectrum of `H` is expressed by its min–max values `ManyBody.minMaxValueOn`: the value at level zero is the
-infimum of `⟨Ψ, H Ψ⟩` over unit vectors, and the value at level one is the second min–max value.
+spectrum of `H` is expressed by its min–max values `ManyBody.minMaxValueOn`: the value at level zero
+is the infimum of `⟨Ψ, H Ψ⟩` over unit vectors, and the value at level one is the second min–max
+value.
 
 On a finite lattice whose plaquettes have between one and `k` links, with every link in at most `d`
 plaquettes, and for `4 e |β| (5/2)^k d (k + 1) ≤ (3/8) g²`, put
-`δ = (3/8) g² - 4 e |β| (5/2)^k d > 0` and let `E₀` be the infimum of the spectrum on all states. This file proves
+`δ = (3/8) g² - 4 e |β| (5/2)^k d > 0` and let `E₀` be the infimum of the quadratic form on the unit
+vectors of all states. This file proves
 
 * `E₀` is also the infimum on the gauge-invariant states;
 * the second min–max value on the gauge-invariant states is at least `E₀ + δ·girth(Λ)`;
@@ -34,15 +38,17 @@ constant under the same condition, without the cutoff.
 On these states the quadratic form of `H` is that of a matrix, in which the Wilson loops are
 replaced by their compressions to the configurations with `j_e ≤ N/2`. For a plaquette that follows
 a link twice this is not the Wilson loop of the truncated link variables, but the compressions have
-the properties used for the dressing of the vacuum: support on the links of the plaquette, column sums at most
-`(5/2)^k`, gauge invariance and hermiticity (`LGT.SU2Lattice.Untruncated.IsLoopFamily`). So
-`LGTLean/Models/SU2Lattice/VacuumDressing.lean` applies for every `N` with the same constants. A
-gauge transformation does not mix spins, so the matrix preserves the gauge-invariant states.
+the properties used for the dressing of the vacuum: support on the links of the plaquette, column
+sums at most `(5/2)^k`, gauge invariance and hermiticity
+(`LGT.SU2Lattice.Untruncated.IsLoopFamily`). So `LGTLean/Models/SU2Lattice/VacuumDressing.lean`
+applies for every `N` with the same constants. A gauge transformation does not mix spins, so the
+matrix preserves the gauge-invariant states.
 
 The quadratic form of `H` is bounded below
-(`LGT.SU2Lattice.Untruncated.neg_le_of_mem_minMaxBoundsOn`). The min–max values with charges are taken for an inner product of the
-charges with an orthonormal product basis: the statement is for every basis of the spaces of the
-charges, in particular for one in which the representation matrices are unitary.
+(`LGT.SU2Lattice.Untruncated.neg_le_of_mem_minMaxBoundsOn`). The min–max values with charges are
+taken for an inner product of the charges with an orthonormal product basis: the statement is for
+every basis of the spaces of the charges, in particular for one in which the representation matrices
+are unitary.
 
 The lattice spacing is fixed and the coupling is strong: this is not the mass gap of the continuum
 theory.
@@ -64,6 +70,9 @@ picture: lines 1075–1157. The bounds with the magnetic term are ours.
 * `LGT.SU2Lattice.Untruncated.minMaxValueOn_physical_zero_eq`,
   `LGT.SU2Lattice.Untruncated.add_girth_le_minMaxValueOn`,
   `LGT.SU2Lattice.Untruncated.add_dist_le_minMaxValueOn_static` — the three statements.
+* `LGT.SU2Lattice.Untruncated.hypercubic_untruncated`,
+  `LGT.SU2Lattice.Untruncated.hypercubic_untruncated_kogutSusskind` — on the hypercubic torus, for a
+  general plaquette coupling and for `β = -1/(2g²)`.
 -/
 
 open ManyBody
@@ -196,9 +205,9 @@ theorem exists_le_truncatedStates
 
 variable {N plaq g2 β matter bM} in
 /-- **Eigenvectors from a Rayleigh bound**: a Rayleigh bound `e` of the Hamiltonian with all spins
-at level `n`, on a subspace `L` that is invariant under the matrices of the Hamiltonian, gives for some
-cutoff `N` a number `n + 1` of independent eigenvectors in `L` of the matrix, with real eigenvalues
-at most `e`. -/
+at level `n`, on a subspace `L` that is invariant under the matrices of the Hamiltonian, gives for
+some cutoff `N` a number `n + 1` of independent eigenvectors in `L` of the matrix, with real
+eigenvalues at most `e`. -/
 theorem exists_eigenvectors_of_mem_minMaxBoundsOn [∀ v, Finite (κM v)]
     {L : Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))}
     (hL : ∀ N Φ, (configState E N).lTensor (⨂[ℂ] v, MM v) Φ ∈ L →
@@ -441,6 +450,113 @@ theorem add_dist_le_minMaxValueOn_static
   exact le_csInf (minMaxBoundsOn_nonempty ((Submodule.span_singleton_le_iff_mem _ _).mpr hΨ)
     (finrank_span_singleton hΨ0)) fun e he ↦
       add_dist_le_of_mem_minMaxBoundsOn_static hD hg h0 hk hk1 hd hstrong hSU hx hv hR bM he
+
+/-! ### The hypercubic torus -/
+
+omit hg h0 hk hk1 hd hstrong
+
+section Hypercubic
+
+variable {L n : ℕ} [NeZero L]
+
+/-- **Mass gap and linear confinement of `SU(2)` lattice gauge theory with all spins on the
+hypercubic torus** `(ℤ_L)^n` with `L ≥ 4`, `n ≥ 2`, uniformly in `L`. For
+`(3125/2) e |β| (n - 1) ≤ (3/8) g²` put `δ = (3/8) g² - (625/2) e |β| (n - 1)`, and let `E₀` be the
+infimum of `⟨Ψ, H Ψ⟩` over the unit vectors of all finitely supported wave functions, for
+`H = (g²/2) Σ_e j_e(j_e + 1) + β Σ_p (Tr U_p + Tr U_p†)`. Then `δ ≥ (4/5)(3/8) g² > 0` and
+
+1. `E₀` is the infimum on the gauge-invariant states;
+2. the second min–max value on the gauge-invariant states is at least `E₀ + 4 δ`;
+3. the infimum on the gauge-invariant states with static charges of half-integer spin at `x` and
+   integer spin away from `x` and `y` is at least `E₀ + δ R`, if there is such a state and every
+   path from `x` to `y` has at least `R` links;
+4. this holds for the charges `½` at `x ≠ y`, for which there is such a state.
+
+The statements 3 and 4 hold for every inner product of the charges with an orthonormal product
+basis. The lattice spacing is fixed; this is not a statement about the continuum theory. -/
+theorem hypercubic_untruncated (hL : 4 ≤ L) (hn : 2 ≤ n)
+    (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ, ∃ g, D g = M) (hg : 0 < g2)
+    (hstrong : 3125 / 2 * Real.exp 1 * |β| * (n - 1 : ℕ) ≤ 3 / 8 * g2) :
+    let Λ := hypercubicTorus L n
+    let plaq := hypercubicSquares L n
+    let δ := 3 / 8 * g2 - 625 / 2 * Real.exp 1 * |β| * (n - 1 : ℕ)
+    let b := pureBasis (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n)
+    let H := pureHamiltonian (normCoupling D hD) Λ plaq g2 β
+    let E₀ := minMaxValueOn b H ⊤ 0
+    let static := fun q (bM : ∀ v, Module.Basis (Fin (q v + 1)) ℂ (Fin (q v + 1) → ℂ)) ↦
+      minMaxValueOn (productBasis bM fun _ ↦ linkBasis)
+        (staticHamiltonian Λ plaq g2 β (normCoupling D hD) q)
+        (staticSystem D (normCoupling D hD) Λ q).physical 0
+    4 / 5 * (3 / 8 * g2) ≤ δ ∧
+      minMaxValueOn b H (pureTheory D hD Λ).physical 0 = E₀ ∧
+      E₀ + 4 * δ ≤ minMaxValueOn b H (pureTheory D hD Λ).physical 1 ∧
+      (∀ (q : (Fin n → ZMod L) → ℕ) (x y : Fin n → ZMod L), Odd (q x) →
+        (∀ v, v ≠ x → v ≠ y → Even (q v)) →
+        (staticSystem D (normCoupling D hD) Λ q).physical ≠ ⊥ →
+        ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) → ∀ bM, E₀ + δ * R ≤ static q bM) ∧
+      ∀ x y : Fin n → ZMod L, x ≠ y →
+        ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) → ∀ bM,
+          E₀ + δ * R ≤ static (pairCharge x y) bM := by
+  intro Λ plaq δ b H E₀ static
+  have : Fact (1 < L) := ⟨by omega⟩
+  have hlen : ∀ p, (hypercubicSquares L n p).2.length = 4 := fun p ↦ by
+    simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]
+  have hδ : linkGap g2 β 4 (2 * (n - 1)) = δ := by
+    simp only [linkGap, δ]
+    push_cast
+    ring
+  have h0 : ∀ p, (hypercubicSquares L n p).2.length ≠ 0 := fun p ↦ by rw [hlen]; norm_num
+  have hk := fun p ↦ (hlen p).le
+  have hd := card_filter_mem_links_hypercubicSquares_le (L := L) (d := n)
+  have hs : 4 * Real.exp 1 * |β| * (5 / 2) ^ 4 * (2 * (n - 1) : ℕ) * ((4 : ℕ) + 1) ≤
+      g2 / 2 * (3 / 4) := by push_cast; linarith
+  have hconf : ∀ (q : (Fin n → ZMod L) → ℕ) (x y : Fin n → ZMod L), Odd (q x) →
+      (∀ v, v ≠ x → v ≠ y → Even (q v)) →
+      (staticSystem D (normCoupling D hD) Λ q).physical ≠ ⊥ →
+      ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) → ∀ bM, E₀ + δ * R ≤ static q bM := by
+    intro q x y hx hv hne R hR bM
+    rw [← hδ]
+    exact add_dist_le_minMaxValueOn_static hD hg h0 hk (by norm_num) hd hs hSU hx hv hR bM hne
+  refine ⟨by simp only [δ]; linarith,
+    minMaxValueOn_physical_zero_eq hD hg h0 hk (by norm_num) hd hs, ?_, hconf, ?_⟩
+  · let p : (Fin n → ZMod L) × {μν : Fin n × Fin n // μν.1 < μν.2} :=
+      (0, ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), Fin.mk_lt_mk.mpr one_pos⟩)
+    have h := add_girth_le_minMaxValueOn hD hg h0 hk (by norm_num) hd hs hSU
+      (hypercubicSquares L n p).2 ((card_links_hypercubicSquares p).trans (hlen p).symm) (h0 p)
+    rwa [hδ, girth_hypercubicTorus hL hn, Nat.cast_ofNat, mul_comm δ] at h
+  · intro x y hxy
+    exact hconf _ x y odd_pairCharge (fun v ↦ even_pairCharge)
+      (physical_staticSystem_pair_ne_bot D hD hxy (hypercubicTorus_connected x y))
+
+/-- **The coupling of Kogut and Susskind**: `LGT.SU2Lattice.Untruncated.hypercubic_untruncated` for
+`β = -1/(2g²)`. For `g⁴ ≥ (6250/3) e (n - 1)` the constant is
+`δ = (3/8) g² - (625/4) e (n - 1)/g² ≥ (4/5)(3/8) g²`. Source of the Hamiltonian:
+arXiv:1503.02312v2, `KS_Ham`. -/
+theorem hypercubic_untruncated_kogutSusskind (hL : 4 ≤ L) (hn : 2 ≤ n)
+    (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ, ∃ g, D g = M) {g : ℝ} (hg : g ≠ 0)
+    (hstrong : 6250 / 3 * Real.exp 1 * (n - 1 : ℕ) ≤ g ^ 4) :
+    let Λ := hypercubicTorus L n
+    let plaq := hypercubicSquares L n
+    let β := -(1 / (2 * g ^ 2))
+    let δ := 3 / 8 * g ^ 2 - 625 / 4 * Real.exp 1 * (n - 1 : ℕ) / g ^ 2
+    let b := pureBasis (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n)
+    let H := pureHamiltonian (normCoupling D hD) Λ plaq (g ^ 2) β
+    let E₀ := minMaxValueOn b H ⊤ 0
+    4 / 5 * (3 / 8 * g ^ 2) ≤ δ ∧
+      minMaxValueOn b H (pureTheory D hD Λ).physical 0 = E₀ ∧
+      E₀ + 4 * δ ≤ minMaxValueOn b H (pureTheory D hD Λ).physical 1 ∧
+      ∀ x y : Fin n → ZMod L, x ≠ y → ∀ R : ℕ, (∀ p : Λ.Path x y, R ≤ p.length) →
+        ∀ bM : ∀ v, Module.Basis (Fin (pairCharge x y v + 1)) ℂ (Fin (pairCharge x y v + 1) → ℂ),
+          E₀ + δ * R ≤ minMaxValueOn (productBasis bM fun _ ↦ linkBasis)
+            (staticHamiltonian Λ plaq (g ^ 2) β (normCoupling D hD) (pairCharge x y))
+            (staticSystem D (normCoupling D hD) Λ (pairCharge x y)).physical 0 := by
+  intro Λ plaq β δ b H E₀
+  obtain ⟨h1, h2⟩ := strongCoupling_kogutSusskind n hg hstrong
+  have h := hypercubic_untruncated hD hL hn hSU (by positivity : 0 < g ^ 2) h1
+  simp only [h2] at h
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2⟩
+
+end Hypercubic
 
 end Untruncated
 

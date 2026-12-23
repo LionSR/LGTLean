@@ -27,7 +27,8 @@ about the continuum limit, which is approached at weak coupling, and only lower 
 tension are proved.
 
 **Scope restriction (finite lattice, spin cutoff):** see
-`docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
+`docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`. The cutoff is removed, for the min–max values,
+in `LGTLean/Models/SU2Lattice/UntruncatedGap.lean`.
 
 Source of the strong-coupling picture, at order zero in the magnetic term: arXiv:1503.02312v2,
 lines 1106–1157. The bounds with the magnetic term are ours.

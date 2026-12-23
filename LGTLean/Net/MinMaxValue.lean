@@ -91,21 +91,25 @@ theorem norm_repr_sq_le (x : M) (i : κ) : ‖b.repr x i‖ ^ 2 ≤ (basisInner 
   exact Finset.single_le_sum (f := fun j ↦ ‖b.repr x j‖ ^ 2) (fun _ _ ↦ by positivity)
     (Finset.mem_insert_self i _)
 
+/-- The vectors of a finite-dimensional subspace are combinations of finitely many basis vectors. -/
+theorem exists_support_repr_subset (b : Module.Basis κ ℂ M) (W : Submodule ℂ M)
+    [Module.Finite ℂ W] : ∃ s : Finset κ, ∀ x ∈ W, (b.repr x).support ⊆ s := by
+  classical
+  obtain ⟨t, ht⟩ := Module.Finite.iff_fg.mp ‹_›
+  let s : Finset κ := t.sup fun x ↦ (b.repr x).support
+  have hle : W ≤ (Finsupp.supported ℂ ℂ (s : Set κ)).comap b.repr.toLinearMap := by
+    rw [← ht, Submodule.span_le]
+    intro x hx
+    exact (Finsupp.mem_supported (M := ℂ) ℂ _).mpr
+      (Finset.coe_subset.mpr (Finset.le_sup (f := fun x ↦ (b.repr x).support) hx))
+  exact ⟨s, fun x hx ↦ Finset.coe_subset.mp ((Finsupp.mem_supported (M := ℂ) ℂ _).mp (hle hx))⟩
+
 /-- **There are Rayleigh bounds at level `k`** as soon as `L` has a subspace of dimension `k + 1`:
 an operator is bounded on a finite-dimensional space. -/
 theorem minMaxBoundsOn_nonempty {W : Submodule ℂ M} (hW : W ≤ L)
     (hk : Module.finrank ℂ W = k + 1) : (minMaxBoundsOn b T L k).Nonempty := by
-  classical
   have : Module.Finite ℂ W := Module.finite_of_finrank_pos (by omega)
-  obtain ⟨t, ht⟩ := Module.Finite.iff_fg.mp this
-  set s : Finset κ := t.sup fun x ↦ (b.repr x).support
-  have hs : ∀ x ∈ W, (b.repr x).support ⊆ s := by
-    have hle : W ≤ (Finsupp.supported ℂ ℂ (s : Set κ)).comap b.repr.toLinearMap := by
-      rw [← ht, Submodule.span_le]
-      intro x hx
-      exact (Finsupp.mem_supported (M := ℂ) ℂ _).mpr
-        (Finset.coe_subset.mpr (Finset.le_sup (f := fun x ↦ (b.repr x).support) hx))
-    exact fun x hx ↦ Finset.coe_subset.mp ((Finsupp.mem_supported (M := ℂ) ℂ _).mp (hle hx))
+  obtain ⟨s, hs⟩ := exists_support_repr_subset b W
   refine ⟨∑ i ∈ s, ∑ j ∈ s, ‖b.repr (T (b j)) i‖, W, hW, hk, fun x hx ↦ ?_⟩
   set n := (basisInner b x x).re
   have hTx : ∀ i, b.repr (T x) i = ∑ j ∈ s, b.repr x j * b.repr (T (b j)) i := fun i ↦ by

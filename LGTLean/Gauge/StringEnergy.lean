@@ -66,14 +66,6 @@ def IsForwardSimple : ∀ {x y : V}, Λ.Path x y → Prop
   | _, _, .forward e p => e ∉ p.links ∧ IsForwardSimple p
   | _, _, .backward _ _ => False
 
-theorem links_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).links = p.links ∪ q.links
-  | _, _, _, .nil _, q => by simp [append, links]
-  | _, _, _, .forward e p, q => by
-    simp [append, links, links_append p q, Finset.insert_union]
-  | _, _, _, .backward e p, q => by
-    simp [append, links, links_append p q, Finset.insert_union]
-
 /-- A forward-simple path follows no link twice. -/
 theorem IsForwardSimple.card_links : ∀ {x y : V} {p : Λ.Path x y}, p.IsForwardSimple →
     p.links.card = p.length
