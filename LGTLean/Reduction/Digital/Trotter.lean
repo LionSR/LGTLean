@@ -43,7 +43,7 @@ the statement here carries `|t|³` and holds for every real `t`.
 ## Main definitions
 
 * `ProductFormula.trotter`, `ProductFormula.symmetricTrotter` — the product formulas `𝒰_N(t)`
-  and `𝒰_{2,N}(t)`.
+  and `𝒰_{2,N}(t)`, for elements of a normed algebra.
 * `ProductFormula.nestedSum` — `∑_k (‖[[A_k, R_k], R_k]‖ + ½ ‖[[A_k, R_k], A_k]‖)`.
 
 ## Main results
@@ -441,24 +441,32 @@ theorem norm_mul_sub_mul_le (a b : R) : ‖a * b - b * a‖ ≤ 2 * ‖a‖ * �
 
 end Commutator
 
-/-! ### The bounds of arXiv:1804.02082 -/
+/-! ### The product formulas -/
 
-section Source
+section Formula
 
-variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} (H : Fin p → Matrix n n ℂ)
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] {p : ℕ} (H : Fin p → 𝔸)
 
 /-- **The first-order product formula** `𝒰_N(t) = (∏_j e^{-i H_j t/N})^N`, the product written
 with `H_1` on the left. arXiv:1804.02082, lines 532–534. -/
-noncomputable def trotter (t : ℝ) (N : ℕ) : Matrix n n ℂ :=
+noncomputable def trotter (t : ℝ) (N : ℕ) : 𝔸 :=
   (List.ofFn fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N
 
 /-- **The symmetric second-order product formula**
 `𝒰_{2,N}(t) = (e^{-i H_1 t/2N} ⋯ e^{-i H_p t/2N} e^{-i H_p t/2N} ⋯ e^{-i H_1 t/2N})^N`, in which
 the two middle factors are `e^{-i H_p t/N}`. arXiv:1804.02082, `ZweiteOrdnung`,
 lines 543–548. -/
-noncomputable def symmetricTrotter (t : ℝ) (N : ℕ) : Matrix n n ℂ :=
+noncomputable def symmetricTrotter (t : ℝ) (N : ℕ) : 𝔸 :=
   ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
     (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N
+
+end Formula
+
+/-! ### The bounds of arXiv:1804.02082 -/
+
+section Source
+
+variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} (H : Fin p → Matrix n n ℂ)
 
 /-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 532–541). For
 Hermitian `H_1, …, H_p` with sum `H` and `𝒰(t) = e^{-itH}`,
