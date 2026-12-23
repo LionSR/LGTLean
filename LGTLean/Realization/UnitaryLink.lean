@@ -208,14 +208,14 @@ theorem exists_eq_conj_diagonal_exp {U : Matrix n n ℂ} (hU : U ∈ unitaryGrou
 theorem exists_isOneParameter_unitary {T : Matrix n n ℂ} (hT : T.IsHermitian) :
     ∃ γ, IsOneParameter (unitaryHom n) T γ := by
   obtain ⟨V, θ, hV, hV', rfl⟩ := hT.exists_eq_ofEigen
-  exact ⟨fun t ↦ ⟨_, exp_ofEigen_mem_unitaryGroup hV' hV θ t⟩, fun t ↦ rfl⟩
+  exact ⟨fun t ↦ ⟨_, exp_ofEigen_mem_unitaryGroup hV' hV θ t⟩, Subtype.ext (by simp), fun t ↦ rfl⟩
 
 /-- **Every element of `U(N)` is `exp(iT)` with `T` Hermitian.** -/
 theorem isExponential_unitary : IsExponential (unitaryHom n) := by
   intro g
   obtain ⟨V, θ, hV, hV', hg⟩ := exists_eq_conj_diagonal_exp g.2
   refine ⟨ofEigen V θ, fun t ↦ ⟨_, exp_ofEigen_mem_unitaryGroup hV' hV θ t⟩,
-    isHermitian_ofEigen V θ, fun t ↦ rfl, Subtype.ext ?_⟩
+    isHermitian_ofEigen V θ, ⟨Subtype.ext (by simp), fun t ↦ rfl⟩, Subtype.ext ?_⟩
   change exp _ = g.1
   rw [exp_ofEigen hV', hg]
   simp
@@ -257,7 +257,7 @@ theorem exists_isOneParameter_specialUnitary {T : Matrix n n ℂ} (hT : T.IsHerm
   obtain ⟨V, θ, hV, hV', rfl⟩ := hT.exists_eq_ofEigen
   rw [trace_ofEigen hV] at h0
   exact ⟨fun t ↦ ⟨_, mem_specialUnitaryGroup_iff.2 ⟨exp_ofEigen_mem_unitaryGroup hV' hV θ t, by
-    rw [det_exp_ofEigen hV', h0]; simp⟩⟩, fun t ↦ rfl⟩
+    rw [det_exp_ofEigen hV', h0]; simp⟩⟩, Subtype.ext (by simp), fun t ↦ rfl⟩
 
 /-- **Every element of `SU(N)` is `exp(iT)` with `T` Hermitian and traceless.** The eigenphases of
 an element add up to a multiple of `2π`, which is subtracted from one of them. -/
@@ -290,7 +290,7 @@ theorem isExponential_specialUnitary : IsExponential (specialUnitaryHom n) := by
         · simp [hi]
   refine ⟨ofEigen V θ', fun t ↦ ⟨_, mem_specialUnitaryGroup_iff.2
     ⟨exp_ofEigen_mem_unitaryGroup hV' hV θ' t, by rw [det_exp_ofEigen hV', h0]; simp⟩⟩,
-    isHermitian_ofEigen V θ', fun t ↦ rfl, Subtype.ext ?_⟩
+    isHermitian_ofEigen V θ', ⟨Subtype.ext (by simp), fun t ↦ rfl⟩, Subtype.ext ?_⟩
   change exp _ = g.1
   rw [exp_ofEigen hV', hg]
   simp [hθ']

@@ -52,10 +52,11 @@ namespace RepFunctions
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
 
 variable (D) in
-/-- The curve `γ` in the group represents the one-parameter group of the generator `T`:
-`D(γ(t)) = exp(itT)` for all real `t`. -/
-def IsOneParameter (T : Matrix n n ℂ) (γ : ℝ → G) : Prop :=
-  ∀ t : ℝ, D (γ t) = exp ((t * Complex.I : ℂ) • T)
+/-- The curve `γ` in the group represents the one-parameter group of the generator `T`: it starts
+at the identity and `D(γ(t)) = exp(itT)` for all real `t`. -/
+structure IsOneParameter (T : Matrix n n ℂ) (γ : ℝ → G) : Prop where
+  map_zero : γ 0 = 1
+  apply : ∀ t : ℝ, D (γ t) = exp ((t * Complex.I : ℂ) • T)
 
 variable (D) in
 /-- Every element of the group lies on a one-parameter group with a Hermitian generator. This holds
@@ -92,27 +93,14 @@ theorem apply_inv (h : IsOneParameter D T γ) (t : ℝ) :
     D (γ t)⁻¹ = exp ((t * Complex.I : ℂ) • -T) := by
   have h1 : D (γ t)⁻¹ * D (γ t) = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have h2 : D (γ t) * exp ((t * Complex.I : ℂ) • -T) = 1 := by
-    rw [h t, ← Matrix.exp_add_of_commute _ _ (by
+    rw [h.apply t, ← Matrix.exp_add_of_commute _ _ (by
       rw [smul_neg]
       exact (Commute.refl _).neg_right), smul_neg, add_neg_cancel, exp_zero]
   rw [← Matrix.one_mul (exp ((t * Complex.I : ℂ) • -T)), ← h1, Matrix.mul_assoc, h2,
     Matrix.mul_one]
 
-theorem apply_zero (h : IsOneParameter D T γ) : D (γ 0) = 1 := by
-  simp [h 0]
-
-/-- The translation by an element of the kernel of `D` is trivial. -/
-theorem leftHom_eq_one {g : G} (hg : D g = 1) : leftHom D g = 1 := by
-  have hg' : D g⁻¹ = 1 := by
-    have : D g⁻¹ * D g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-    rwa [hg, Matrix.mul_one] at this
-  have h : leftTranslate (D := D) g = AlgHom.id ℂ _ := algHom_ext
-    (fun a b ↦ by simp [leftTranslate_coeff, hg', Matrix.one_apply, ite_smul])
-    fun a b ↦ by simp [leftTranslate_coeffInv, hg, Matrix.one_apply, ite_smul]
-  exact LinearMap.ext fun f ↦ DFunLike.congr_fun h f
-
-theorem leftHom_zero (h : IsOneParameter D T γ) : leftHom D (γ 0) = 1 :=
-  leftHom_eq_one h.apply_zero
+theorem leftHom_zero (h : IsOneParameter D T γ) : leftHom D (γ 0) = 1 := by
+  rw [h.map_zero, _root_.map_one]
 
 /-- The derivative of the translates of the entries of `D(g)`: `d/dt Θᴸ D = Θᴸ (-iT D)`. -/
 theorem hasCurveDeriv_coeff (h : IsOneParameter D T γ) (a b : n) :
@@ -136,11 +124,11 @@ theorem hasCurveDeriv_coeffInv (h : IsOneParameter D T γ) (a b : n) :
   have key := HasCurveDeriv.sum Finset.univ fun c _ ↦
     HasCurveDeriv.smul_const (hasDerivAt_exp_apply T c b) (coeffInv D a c)
   convert key using 2 with t t
-  · rw [leftTranslate_coeffInv, h]
+  · rw [leftTranslate_coeffInv, h.apply]
   · refine ext fun g ↦ ?_
     have e : (D g⁻¹ * D (γ t) * (Complex.I • T)) a b =
         (D g⁻¹ * (exp ((t * Complex.I : ℂ) • T) * (Complex.I • T))) a b := by
-      rw [Matrix.mul_assoc, h]
+      rw [Matrix.mul_assoc, h.apply]
     rw [map_sum, sum_smul_apply, sum_apply]
     simp only [map_smul, smul_apply, leftTranslate_apply, coeffInv_apply, _root_.mul_inv_rev,
       inv_inv, map_mul]
@@ -216,8 +204,8 @@ theorem rightHom_eq (g : G) (f : Space D) :
     rightHom D g f = inversion D (leftHom D g (inversion D f)) := by
   rw [leftHom_apply, inversion_leftTranslate, inversion_inversion, rightHom_apply]
 
-theorem rightHom_zero (h : IsOneParameter D T γ) : rightHom D (γ 0) = 1 :=
-  LinearMap.ext fun f ↦ by simp [rightHom_eq, h.leftHom_zero, -leftHom_apply, -rightHom_apply]
+theorem rightHom_zero (h : IsOneParameter D T γ) : rightHom D (γ 0) = 1 := by
+  rw [h.map_zero, _root_.map_one]
 
 /-- **The right electric field generates the right translations**:
 `d/dt Θᴿ_{γ(t)} f = Θᴿ_{γ(t)} (i E^R_T f)`, that is `Θᴿ = e^{iα·R}`.
