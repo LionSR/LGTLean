@@ -546,8 +546,7 @@ Stage 4, started:
   arXiv:1708.00362 for normal tensors (scope restriction, note
   `kmzc17_local_symmetry_normal.tex`)
 - [x] the same for a tensor in canonical form, through `lem:BAAAA_CFequ` (TNLean's
-  `markedTensor_basis_eq_of_trace_agree`; basis tensors left-canonical,
-  `States/LocalSymmetryCF.lean`)
+  `markedTensor_basis_eq_of_trace_agree`; any basis of normal tensors, same file)
 - [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
   act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
   `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)
@@ -563,8 +562,8 @@ Stage 4, started:
   `LGT.MPS.exists_gauging_of_twist_eq`): from `Θ·A = X⁻¹AX` with `X` projective, the matrix units
   `B` on `ℂ^D ⊗ ℂ^D`, `R = 1 ⊗ X`, `L = (X⁻¹)ᵀ ⊗ 1`, with multipliers `γ` and `γ⁻¹`, satisfy
   Definitions 3 and 4 at every pair of neighbouring sites of every ring of `N ≥ 2` sites; the
-  converses of Theorems 2 and 3 are `pair_invariant_of_twist_eq` and
-  `triple_invariant_of_twist_eq`
+  converses of Theorems 2 and 3 are `TransformsBy.ringPairInvariant` and
+  `TripleTransformsBy.ringTripleInvariant`
 - [x] Theorem 4 `thm:GlobalSymmVirtTrans` of arXiv:1708.00362 for one normal block and any group
   (`States/GlobalSymmetry.lean`, `LGT.MPS.exists_projectiveRepresentation_of_global_invariant`),
   with unitary `X` for a left-canonical tensor and unitary `Θ`
@@ -583,8 +582,7 @@ Stage 4, started:
   (`LGT.MPS.isOnSiteSymmetric_of_matter_gauge_invariant`), and `Θ(g)·A = X(g)⁻¹ A X(g)` with the
   same `X` when `A` is in canonical form with the block structure of `B`
   (`exists_projectiveRepresentation_withBlocksTensor_twist_eq`)
-- [ ] move the word and trace lemmas of `States/MatterCoupling.lean` (`mpv_conj`,
-  `trace_prod_ofFn_eq_sum`, `markedTensor_conj`) to TNLean
+- [ ] move `trace_prod_ofFn_eq_sum` of `States/MatterCoupling.lean` to TNLean
 - [ ] move `QuantumCircuit.productSubmodule` to QICLean and `LGT.MPS.mpv_comp_add`,
   `sum_mul_mpv_update_update` to TNLean
 - [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`
@@ -607,26 +605,27 @@ Stage 4, started:
   (`States/PureGaugeSymmetryCF.lean`): `eq:RLB` separated block by block through the
   `lem:BAAAA_CFequ` argument, each block transforms by its own projective representation `X_j`,
   `X = ⊕_j ⊕_q X_j`, with no permutation of the blocks and without `thm:GlobalSymmUnitary`;
-  Proposition 4 for every block (`States/GaugeTensorBlockStructureCF.lean`). Restriction:
-  TNLean's left-canonical BNT presentation, and the source's `eq:BNTexpansion` with gauges
-  through `States/BNTExpansion.lean` (`kmzc17_gauge_symmetry_normal.tex`, resolved)
+  Proposition 4 for every block (`IsBNTExpansion.basis_exists_sector_equiv`,
+  `States/GaugeTensorBlockStructure.lean`). Stated for the source's `eq:BNTexpansion` with gauges
+  (`States/BNTExpansion.lean`; `kmzc17_gauge_symmetry_normal.tex`, resolved)
 - [x] Proposition 9 (`lem:WigEckClassA`) through a matrix form of the generalized Wigner–Eckart
   theorem (`Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum`, moves to QICLean): the
   elementary `A` blocks are exactly the combinations `Σ_J α_J` of the coefficients of any
   decomposition of `X^∨ ⊗ Y` into irreducibles (`States/MatterTensorBlocks.lean`); Proposition 10
   (`prop:RXLYconnectionNormal`) with separate `X`, `Y`
-  (`States/MatterGaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
+  (`States/GaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
   the contragredient for `\overline{X}` (equal for unitary `X`), and the swapped normality
   citations of the proof at l.2406–2409 (`kmzc17_gauge_tensor_blocks.tex`)
-- [x] Proposition 9 for finite groups with no decomposition as hypothesis
-  (`States/CompleteReducibility.lean`, through Maschke): the space of elementary `A` blocks has
-  dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y` (`LGT.MPS.exists_finrank_elementaryABlock`);
-  Proposition 8 (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each
-  normal component (`States/NormalComponents.lean`, left-canonical presentation), and the lemma
-  of Proposition 7 that `E_AB` and `E_BA` have equal spectral radii (local fix: the source says
-  equal spectra, l.2267, which fails at zero)
-- [x] Proposition 2 (`prop:HBsturct`) for finite groups: `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` on the
-  span `ℋ` of the one-site vectors (`LGT.MPS.exists_physicalSpace_decomposition`,
+- [x] Proposition 9 with no decomposition as hypothesis: every family with invariant complements
+  splits into copies of `D^{J₀}` and irreducibles not equivalent to it
+  (`Matrix.exists_isotypicDecomposition`, `States/CompleteReducibility.lean`), and the space of
+  elementary `A` blocks has dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`
+  (`LGT.MPS.finrank_elementaryABlock`, `States/MatterTensorBlocks.lean`); Proposition 8
+  (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each normal component
+  (`States/NormalComponents.lean`), and the lemma of Proposition 7 that `E_AB` and `E_BA` have equal
+  spectral radii (local fix: the source says equal spectra, l.2267, which fails at zero)
+- [x] Proposition 2 (`prop:HBsturct`): `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` on the span `ℋ` of the one-site
+  vectors (`LGT.MPS.exists_physicalSpace_decomposition_of_unitary`, `…_of_continuous`,
   `States/GaugeFieldSpace.lean`, from `States/TensorProductIrreducibles.lean`); the statement on
   `ℋ_B` is false (counterexample in `kmzc17_gauge_tensor_blocks.tex`), and the source's proof
   uses `ℋ`; the first step of Proposition 7, the reduction of two alternating tensors to pairs
@@ -640,22 +639,20 @@ Stage 4, started:
   `μ_χ = √r_χ` gives spectral radius one (local fixes: lengths `N ≥ 1`; the blocking `B(AB)^b`
   in place of the repeated `ABA`, `BAB`)
 - [x] Propositions 2 and 9 for compact groups: complete reducibility of continuous
-  representations of a compact group by the Haar average (`States/CompactReducibility.lean`,
-  `Matrix.exists_isCompl_of_continuous`), with `lem:WigEckClassA` and the decomposition of
-  `prop:HBsturct` on `ℋ` stated for compact groups and continuous representations; the
-  finite-group statements are their corollaries for the discrete topology (scope restriction:
-  continuous representations, `kmzc17_gauge_tensor_blocks.tex`)
+  representations by the Haar average (`States/CompactReducibility.lean`,
+  `Matrix.exists_isCompl_of_continuous`); a finite group is the case of the discrete topology
+  (scope restriction: continuous representations, `kmzc17_gauge_tensor_blocks.tex`)
 - [x] the bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
   (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
   `isLeftCanonicalBNTPresentation_iff`)
 - [x] the unitary, topology-free version of the compact statements, with the source's
   hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
-  `Matrix.hasInvariantComplements_of_unitary`), `exists_mul_eq_fromBlocks_mul_of_unitary`,
-  `exists_tensor_decomposition_of_unitary`, `exists_physicalSpace_decomposition_of_unitary`,
-  `exists_elementaryABlock_iff_of_unitary_of_unitary`, `exists_finrank_elementaryABlock_of_unitary`
+  `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
+  `exists_physicalSpace_decomposition_of_unitary`,
+  `exists_elementaryABlock_iff_of_unitary_of_unitary`
 - [x] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
   (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
-  `exists_reduction`, `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
+  `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
   Theorems 1 and 2 and Propositions 4 (items 1–3) and 8 restated for `eq:BNTexpansion` in their
   canonical-form files; canonical form II of the copies makes every `V_{j,q}` a positive
   multiple of a unitary, so the gauges can be chosen unitary, and makes `X = ⊕ V⁻¹X_jV` unitary
@@ -1410,8 +1407,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
 - [x] one definition of the representation `v ↦ D(g) v` of a matrix representation:
   `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
-  `LGT.RepBasis.matrixRepresentation`, the copy in `States/CompleteReducibility.lean` and the
-  local notation of `Realization/FiniteFourier.lean`
+  `LGT.RepBasis.matrixRepresentation` and the local notation of
+  `Realization/FiniteFourier.lean`
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,

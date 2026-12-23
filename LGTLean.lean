@@ -414,16 +414,15 @@ import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace
 import LGTLean.States.GaugeTensorBlockStructure
-import LGTLean.States.GaugeTensorBlockStructureCF
 import LGTLean.States.GaugeTensorBlocks
 import LGTLean.States.GaugedMPS
 import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.GaussLaw
 import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
+import LGTLean.States.InvariantDecomposition
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
-import LGTLean.States.LocalSymmetryCF
 import LGTLean.States.LocalSymmetryIrrepBasis
 import LGTLean.States.MPOGauging.Chain
 import LGTLean.States.MPOGauging.Fusion
@@ -434,7 +433,6 @@ import LGTLean.States.MPOGauging.ResidualSymmetry
 import LGTLean.States.MPOGauging.Subgroup
 import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
-import LGTLean.States.MatterGaugeTensorBlockStructure
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion

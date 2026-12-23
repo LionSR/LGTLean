@@ -61,19 +61,26 @@ QICLean next to `Matrix.IsIrreducibleAction` and moves there with the next QICLe
   alternative.
 * `LGT.MPS.exists_eq_smul_single_of_elementaryBlock` — Proposition `prop:ElemBBlock`, the
   nonvanishing alternative, and its form `…_of_unitary` with `\overline{Y} = D^l`.
-* `LGT.MPS.trace_mul_mem_span`, `LGT.MPS.mulVec_mem_span_of_right`,
-  `LGT.MPS.mulVec_mem_span_of_left`, `LGT.MPS.mulVec_comm_of_mem_span` — the steps of the proof of
-  Proposition `prop:HBsturct` (lines 1896–1950) that are proved there: only the span `ℋ` of the
-  vectors `φ_{ab} = Σ_i ⟨a|B^i|b⟩ |i⟩` occurs at a gauge-field site, `𝓡` and `𝓛` preserve `ℋ`,
-  and they commute on `ℋ`. The decomposition `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` itself is
-  `LGT.MPS.exists_physicalSpace_decomposition` in `LGTLean.States.GaugeFieldSpace`; on the
-  complement of `ℋ` the two actions need not commute.
+* `LGT.MPS.trace_mul_mem_span`, `LGT.MPS.mulVec_mem_physicalSubspace_of_right`,
+  `LGT.MPS.mulVec_mem_physicalSubspace_of_left`, `LGT.MPS.mulVec_comm_of_mem_physicalSubspace` —
+  the steps of the proof of Proposition `prop:HBsturct` (lines 1896–1950) that are proved there:
+  only the span `ℋ` (`physicalSubspace`) of the vectors `φ_{ab} = Σ_i ⟨a|B^i|b⟩ |i⟩` occurs at a
+  gauge-field site, `𝓡` and `𝓛` preserve `ℋ`, and they commute on `ℋ`. The decomposition
+  `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` itself is in `LGTLean.States.GaugeFieldSpace`; on the complement of
+  `ℋ` the two actions need not commute.
 -/
 
 open Matrix
 open scoped Kronecker
 
 /-! ### Schur's lemma for irreducible families of matrices -/
+
+/-- **Equivalence of two families of matrices**, `A(i) P = P C(i)` for an invertible `P`, possibly
+between two index types of the same size: linear equivalence of representations, for families
+indexed by any type. TNLean's `MPSTensor.IsGaugeRelated` is the case of the index types `Fin D`. -/
+def Matrix.IsEquivalentAction {ι m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
+    [DecidableEq n] (A : ι → Matrix m m ℂ) (C : ι → Matrix n n ℂ) : Prop :=
+  ∃ (P : Matrix m n ℂ) (Q : Matrix n m ℂ), P * Q = 1 ∧ Q * P = 1 ∧ ∀ i, A i * P = P * C i
 
 namespace Matrix.IsIrreducibleAction
 
@@ -210,6 +217,18 @@ namespace LGT
 
 namespace MPS
 
+/-- **The virtual form of the two gauge transformations** (`eq:BRightGroupTransPre`): the operator
+`𝓡` on the physical index of `B` acts by `X` on the right bond and `𝓛` by `Y⁻¹` on the left bond,
+`Σ_j 𝓡_{ij} B^j = B^i X` and `Σ_j 𝓛_{ij} B^j = Y⁻¹ B^i`. For a gauge field alone `Y = X`
+(`eq:BLRTGroupransformation`). Source: arXiv:1708.00362v2, `eq:BRightGroupTransPre` (line 876),
+`eq:BLRTGroupransformation` (line 851), `eq:BRightGroupTrans` (line 1126). -/
+structure TransformsBy {α m n : Type*} [Fintype α] [Fintype m] [DecidableEq m] [Fintype n]
+    (R L : Matrix α α ℂ) (B : α → Matrix m n ℂ) (Y : GL m ℂ) (X : Matrix n n ℂ) : Prop where
+  /-- `𝓡 · B = B X`. -/
+  right : ∀ i, ∑ j, R i j • B j = B i * X
+  /-- `𝓛 · B = Y⁻¹ B`. -/
+  left : ∀ i, ∑ j, L i j • B j = (↑Y⁻¹ : Matrix m m ℂ) * B i
+
 section Kronecker
 
 variable {μ ν E : Type*} [Fintype μ] [Fintype ν] [AddCommMonoid E] [Module ℂ E]
@@ -237,73 +256,36 @@ section ElementaryBlock
 variable {G : Type*} {l r D₁ D₂ : ℕ} {Dl : G → Matrix (Fin l) (Fin l) ℂ}
   {Dr : G → Matrix (Fin r) (Fin r) ℂ} {B : Fin l × Fin r → Matrix (Fin D₁) (Fin D₂) ℂ}
 
-/-- **The rows of an elementary block are intertwiners.** If
-`Σ_{n'} D^r(g)_{nn'} B^{(m,n')} = B^{(m,n)} X(g)`, then for every `m` and every row `α` the matrix
-`T_{nβ} = B^{(m,n)}_{αβ}` satisfies `D^r(g) T = T X(g)`. Source: arXiv:1708.00362v2, proof of
-`prop:ElemBBlock` (lines 1989–2000), the factor `D^r(g) ⊗ X(g)`. -/
+/-- **The rows of an elementary block are intertwiners.** If `(1 ⊗ D^r(g)) · B = B X(g)`, then for
+every `m` and every row `α` the matrix `T_{nβ} = B^{(m,n)}_{αβ}` satisfies `D^r(g) T = T X(g)`.
+Source: arXiv:1708.00362v2, `rem:BdoubleIndex` (lines 951–954) and the proof of `prop:ElemBBlock`
+(lines 1989–2000), the factor `D^r(g) ⊗ X(g)`. -/
 theorem row_intertwines {X : G → Matrix (Fin D₂) (Fin D₂) ℂ}
-    (hR : ∀ g m n, ∑ n', Dr g n n' • B (m, n') = B (m, n) * X g) (m : Fin l) (α : Fin D₁)
-    (g : G) :
+    (hR : ∀ g i, ∑ j, ((1 : Matrix (Fin l) (Fin l) ℂ) ⊗ₖ Dr g) i j • B j = B i * X g)
+    (m : Fin l) (α : Fin D₁) (g : G) :
     Dr g * Matrix.of (fun n β ↦ B (m, n) α β) = Matrix.of (fun n β ↦ B (m, n) α β) * X g := by
   ext n β
-  have h := congrFun (congrFun (hR g m n) α) β
+  have h := congrFun (congrFun (hR g (m, n)) α) β
+  rw [sum_one_kronecker_smul] at h
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
   simpa [Matrix.mul_apply] using h
 
-/-- **The columns of an elementary block are intertwiners.** If
-`Σ_{m'} D^l(g)_{mm'} B^{(m',n)} = W(g) B^{(m,n)}`, then for every `n` and every column `β` the
-matrix `S_{mα} = B^{(m,n)}_{αβ}` satisfies `D^l(g) S = S W(g)ᵀ`. With `W(g) = Y(g)⁻¹` the right
-side is the contragredient of `Y`. Source: arXiv:1708.00362v2, proof of `prop:ElemBBlock`
+/-- **The columns of an elementary block are intertwiners.** If `(D^l(g) ⊗ 1) · B = W(g) B`, then
+for every `n` and every column `β` the matrix `S_{mα} = B^{(m,n)}_{αβ}` satisfies
+`D^l(g) S = S W(g)ᵀ`. With `W(g) = Y(g)⁻¹` the right side is the contragredient of `Y`. Source:
+arXiv:1708.00362v2, `rem:BdoubleIndex` (lines 951–954) and the proof of `prop:ElemBBlock`
 (lines 1989–2000), the factor `D^l(h) ⊗ \overline{Y(h)}`. -/
 theorem column_intertwines {W : G → Matrix (Fin D₁) (Fin D₁) ℂ}
-    (hL : ∀ g m n, ∑ m', Dl g m m' • B (m', n) = W g * B (m, n)) (n : Fin r) (β : Fin D₂)
-    (g : G) :
+    (hL : ∀ g i, ∑ j, (Dl g ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ)) i j • B j = W g * B i)
+    (n : Fin r) (β : Fin D₂) (g : G) :
     Dl g * Matrix.of (fun m α ↦ B (m, n) α β) =
       Matrix.of (fun m α ↦ B (m, n) α β) * (W g)ᵀ := by
   ext m α
-  have h := congrFun (congrFun (hL g m n) α) β
+  have h := congrFun (congrFun (hL g (m, n)) α) β
+  rw [sum_kronecker_one_smul] at h
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
   simp only [Matrix.mul_apply, of_apply, transpose_apply, h]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-
-/-- **Proposition `prop:ElemBBlock`, the vanishing alternative, in components.** Let
-`D^l`, `D^r`, `X` and `Y` be irreducible, and let the components of `B` satisfy
-`Σ_{n'} D^r(g)_{nn'} B^{(m,n')} = B^{(m,n)} X(g)` and
-`Σ_{m'} D^l(g)_{mm'} B^{(m',n)} = Y(g)⁻¹ B^{(m,n)}`. Then `B = 0`, or `X` is equivalent to `D^r`
-and the contragredient `g ↦ (Y(g)⁻¹)ᵀ` is equivalent to `D^l` (by invertible intertwiners;
-this is `MPSTensor.IsGaugeRelated` of TNLean for the two families). Source:
-arXiv:1708.00362v2, `prop:ElemBBlock` (line 1003, proof at lines 1958–2001), in the form of
-`rem:BdoubleIndex` (lines 951–954). -/
-theorem eq_zero_or_equiv_of_elementaryBlock' {X : G → Matrix (Fin D₂) (Fin D₂) ℂ}
-    {Y : G → GL (Fin D₁) ℂ} (hDl : IsIrreducibleAction Dl) (hDr : IsIrreducibleAction Dr)
-    (hX : IsIrreducibleAction X)
-    (hY : IsIrreducibleAction fun g ↦ (Y g : Matrix (Fin D₁) (Fin D₁) ℂ))
-    (hR : ∀ g m n, ∑ n', Dr g n n' • B (m, n') = B (m, n) * X g)
-    (hL : ∀ g m n, ∑ m', Dl g m m' • B (m', n) = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B (m, n)) :
-    B = 0 ∨
-      (∃ (P : Matrix (Fin r) (Fin D₂) ℂ) (Q : Matrix (Fin D₂) (Fin r) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dr g * P = P * X g) ∧
-      ∃ (P : Matrix (Fin l) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin l) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl g * P = P * (↑(Y g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
-  by_cases hB : B = 0
-  · exact Or.inl hB
-  right
-  obtain ⟨⟨m, n⟩, hmn⟩ : ∃ i, B i ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hB (funext h)
-  obtain ⟨α, β, hαβ⟩ : ∃ α β, B (m, n) α β ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hmn (Matrix.ext h)
-  constructor
-  · obtain h | ⟨S, hTS, hST⟩ := hX.eq_zero_or_exists_inverse hDr (row_intertwines hR m α)
-    · exact absurd (congrFun (congrFun h n) β) hαβ
-    · exact ⟨_, S, hTS, hST, row_intertwines hR m α⟩
-  · obtain h | ⟨S, hTS, hST⟩ :=
-      hY.contragredient.eq_zero_or_exists_inverse hDl (column_intertwines hL n β)
-    · exact absurd (congrFun (congrFun h m) α) hαβ
-    · exact ⟨_, S, hTS, hST, column_intertwines hL n β⟩
 
 /-- **Proposition `prop:ElemBBlock`, the vanishing alternative.** An elementary block
 (`def:ElementaryBblock`): `𝓡(g) = 1 ⊗ D^r(g)` and `𝓛(g) = D^l(g) ⊗ 1` act on `B` by
@@ -315,17 +297,23 @@ theorem eq_zero_or_equiv_of_elementaryBlock {X : G → Matrix (Fin D₂) (Fin D�
     {Y : G → GL (Fin D₁) ℂ} (hDl : IsIrreducibleAction Dl) (hDr : IsIrreducibleAction Dr)
     (hX : IsIrreducibleAction X)
     (hY : IsIrreducibleAction fun g ↦ (Y g : Matrix (Fin D₁) (Fin D₁) ℂ))
-    (hR : ∀ g i, ∑ j, ((1 : Matrix (Fin l) (Fin l) ℂ) ⊗ₖ Dr g) i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, (Dl g ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ)) i j • B j =
-      (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i) :
-    B = 0 ∨
-      (∃ (P : Matrix (Fin r) (Fin D₂) ℂ) (Q : Matrix (Fin D₂) (Fin r) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dr g * P = P * X g) ∧
-      ∃ (P : Matrix (Fin l) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin l) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl g * P = P * (↑(Y g)⁻¹ : Matrix _ _ ℂ)ᵀ :=
-  eq_zero_or_equiv_of_elementaryBlock' hDl hDr hX hY
-    (fun g m n ↦ by rw [← hR g (m, n), sum_one_kronecker_smul])
-    (fun g m n ↦ by rw [← hL g (m, n), sum_kronecker_one_smul])
+    (h : ∀ g, TransformsBy (1 ⊗ₖ Dr g) (Dl g ⊗ₖ 1) B (Y g) (X g)) :
+    B = 0 ∨ IsEquivalentAction Dr X ∧
+      IsEquivalentAction Dl fun g ↦ (↑(Y g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ := by
+  by_cases hB : ∀ i α β, B i α β = 0
+  · exact Or.inl (funext fun i ↦ Matrix.ext (hB i))
+  right
+  push Not at hB
+  obtain ⟨⟨m, n⟩, α, β, hαβ⟩ := hB
+  have hrow := row_intertwines (fun g ↦ (h g).right) m α
+  have hcol := column_intertwines (fun g ↦ (h g).left) n β
+  constructor
+  · obtain h0 | ⟨S, hTS, hST⟩ := hX.eq_zero_or_exists_inverse hDr hrow
+    · exact absurd (congrFun (congrFun h0 n) β) hαβ
+    · exact ⟨_, S, hTS, hST, hrow⟩
+  · obtain h0 | ⟨S, hTS, hST⟩ := hY.contragredient.eq_zero_or_exists_inverse hDl hcol
+    · exact absurd (congrFun (congrFun h0 m) α) hαβ
+    · exact ⟨_, S, hTS, hST, hcol⟩
 
 end ElementaryBlock
 
@@ -335,28 +323,27 @@ variable {G : Type*} {l r : ℕ} {Dl : G → Matrix (Fin l) (Fin l) ℂ}
   {Dr : G → Matrix (Fin r) (Fin r) ℂ} {X : G → Matrix (Fin r) (Fin r) ℂ} {Y : G → GL (Fin l) ℂ}
   {B : Fin l × Fin r → Matrix (Fin l) (Fin r) ℂ}
 
-/-- **Proposition `prop:ElemBBlock`, the nonvanishing alternative, in components.** If
-`X = D^r` and `(Y⁻¹)ᵀ = D^l` with `D^l` and `D^r` irreducible, then `B^{(m,n)} = c |m⟩⟨n|` for
-one constant `c`. Each row of the components commutes with `D^r` and each column with `D^l`, so
-both are scalars by Schur's lemma; the two descriptions agree only for `B^{(m,n)}_{αβ} =
-c δ_{mα} δ_{nβ}`. Irreducibility of `X` and `Y` is not used. Source: arXiv:1708.00362v2,
-`prop:ElemBBlock` (line 1003, proof at lines 1958–2001). -/
-theorem exists_eq_smul_single_of_elementaryBlock' (hDl : IsIrreducibleAction Dl)
+/-- **Proposition `prop:ElemBBlock`, the nonvanishing alternative.** For an elementary block
+with `X = D^r` and `(Y⁻¹)ᵀ = D^l`, and `D^l` and `D^r` irreducible, `B^{(m,n)} = c |m⟩⟨n|` for one
+constant `c`. Each row of the components commutes with `D^r` and each column with `D^l`, so both
+are scalars by Schur's lemma; the two descriptions agree only for
+`B^{(m,n)}_{αβ} = c δ_{mα} δ_{nβ}`. Source: arXiv:1708.00362v2, `prop:ElemBBlock` (line 1003, proof
+at lines 1958–2001). -/
+theorem exists_eq_smul_single_of_elementaryBlock (hDl : IsIrreducibleAction Dl)
     (hDr : IsIrreducibleAction Dr) (hXr : ∀ g, X g = Dr g)
     (hYl : ∀ g, (↑(Y g)⁻¹ : Matrix (Fin l) (Fin l) ℂ)ᵀ = Dl g)
-    (hR : ∀ g m n, ∑ n', Dr g n n' • B (m, n') = B (m, n) * X g)
-    (hL : ∀ g m n, ∑ m', Dl g m m' • B (m', n) = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B (m, n)) :
+    (h : ∀ g, TransformsBy (1 ⊗ₖ Dr g) (Dl g ⊗ₖ 1) B (Y g) (X g)) :
     ∃ c : ℂ, ∀ m n, B (m, n) = c • single m n 1 := by
   choose c hc using fun m α ↦ hDr.exists_eq_smul_one fun g ↦ by
-    rw [row_intertwines hR m α g, hXr]
+    rw [row_intertwines (fun g ↦ (h g).right) m α g, hXr]
   choose d hd using fun n β ↦ hDl.exists_eq_smul_one fun g ↦ by
-    rw [column_intertwines hL n β g, hYl]
+    rw [column_intertwines (fun g ↦ (h g).left) n β g, hYl]
   have hc' : ∀ m α n β, B (m, n) α β = if n = β then c m α else 0 := fun m α n β ↦ by
     simpa [Matrix.one_apply] using congrFun (congrFun (hc m α) n) β
   have hd' : ∀ n β m α, B (m, n) α β = if m = α then d n β else 0 := fun n β m α ↦ by
     simpa [Matrix.one_apply] using congrFun (congrFun (hd n β) m) α
-  rcases isEmpty_or_nonempty (Fin l × Fin r) with h | ⟨⟨m₀, n₀⟩⟩
-  · exact ⟨0, fun m n ↦ (h.false (m, n)).elim⟩
+  rcases isEmpty_or_nonempty (Fin l × Fin r) with he | ⟨⟨m₀, n₀⟩⟩
+  · exact ⟨0, fun m n ↦ (he.false (m, n)).elim⟩
   have hdiag : ∀ m, c m m = c m₀ m₀ := fun m ↦ by
     have h1 := hc' m m n₀ n₀
     have h2 := hd' n₀ n₀ m m
@@ -376,20 +363,6 @@ theorem exists_eq_smul_single_of_elementaryBlock' (hDl : IsIrreducibleAction Dl)
       simp [h, hα]
   · simp [hβ]
 
-/-- **Proposition `prop:ElemBBlock`, the nonvanishing alternative.** For an elementary block
-with `X = D^r` and `(Y⁻¹)ᵀ = D^l`, `B^{(m,n)} = c |m⟩⟨n|`. Source: arXiv:1708.00362v2,
-`prop:ElemBBlock` (line 1003, proof at lines 1958–2001). -/
-theorem exists_eq_smul_single_of_elementaryBlock (hDl : IsIrreducibleAction Dl)
-    (hDr : IsIrreducibleAction Dr) (hXr : ∀ g, X g = Dr g)
-    (hYl : ∀ g, (↑(Y g)⁻¹ : Matrix (Fin l) (Fin l) ℂ)ᵀ = Dl g)
-    (hR : ∀ g i, ∑ j, ((1 : Matrix (Fin l) (Fin l) ℂ) ⊗ₖ Dr g) i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, (Dl g ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ)) i j • B j =
-      (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i) :
-    ∃ c : ℂ, ∀ m n, B (m, n) = c • single m n 1 :=
-  exists_eq_smul_single_of_elementaryBlock' hDl hDr hXr hYl
-    (fun g m n ↦ by rw [← hR g (m, n), sum_one_kronecker_smul])
-    (fun g m n ↦ by rw [← hL g (m, n), sum_kronecker_one_smul])
-
 /-- For a unitary `U`, the contragredient `(U⁻¹)ᵀ` is the complex conjugate `\overline{U}`. -/
 theorem inv_transpose_eq_map_conj {U : GL (Fin l) ℂ}
     (hU : (U : Matrix (Fin l) (Fin l) ℂ) ∈ unitaryGroup (Fin l) ℂ) :
@@ -406,12 +379,10 @@ theorem exists_eq_smul_single_of_elementaryBlock_of_unitary (hDl : IsIrreducible
     (hDr : IsIrreducibleAction Dr) (hYu : ∀ g, (Y g : Matrix (Fin l) (Fin l) ℂ) ∈
       unitaryGroup (Fin l) ℂ) (hXr : ∀ g, X g = Dr g)
     (hYl : ∀ g, (Y g : Matrix (Fin l) (Fin l) ℂ).map (starRingEnd ℂ) = Dl g)
-    (hR : ∀ g i, ∑ j, ((1 : Matrix (Fin l) (Fin l) ℂ) ⊗ₖ Dr g) i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, (Dl g ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ)) i j • B j =
-      (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i) :
+    (h : ∀ g, TransformsBy (1 ⊗ₖ Dr g) (Dl g ⊗ₖ 1) B (Y g) (X g)) :
     ∃ c : ℂ, ∀ m n, B (m, n) = c • single m n 1 :=
   exists_eq_smul_single_of_elementaryBlock hDl hDr hXr
-    (fun g ↦ by rw [inv_transpose_eq_map_conj (hYu g), hYl]) hR hL
+    (fun g ↦ by rw [inv_transpose_eq_map_conj (hYu g), hYl]) h
 
 end ElementaryBlockEqual
 
@@ -419,14 +390,18 @@ section PhysicalSubspace
 
 variable {α β₁ β₂ : Type*} {B : α → Matrix β₁ β₂ ℂ}
 
+/-- **The physical subspace of a gauge-field tensor**, `ℋ = span {φ_{ab}}` with
+`φ_{ab} = Σ_i ⟨a|B^i|b⟩ |i⟩`. Source: arXiv:1708.00362v2, proof of `prop:HBsturct`
+(lines 1896–1915). -/
+def physicalSubspace (B : α → Matrix β₁ β₂ ℂ) : Submodule ℂ (α → ℂ) :=
+  Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2)
+
 /-- **The physical subspace of a gauge-field tensor contains every one-site factor.** For any
-matrix `W`, the vector `i ↦ tr(B^i W)` lies in `ℋ = span {φ_{ab}}`, `φ_{ab} = Σ_i ⟨a|B^i|b⟩ |i⟩`;
-with `W` the product of the other matrices of a word, this is the Schmidt decomposition step
-showing that only vectors of `ℋ` appear at one gauge-field site. Source: arXiv:1708.00362v2,
-proof of `prop:HBsturct` (lines 1916–1929). -/
+matrix `W`, the vector `i ↦ tr(B^i W)` lies in `ℋ`; with `W` the product of the other matrices of
+a word, this is the Schmidt decomposition step showing that only vectors of `ℋ` appear at one
+gauge-field site. Source: arXiv:1708.00362v2, proof of `prop:HBsturct` (lines 1916–1929). -/
 theorem trace_mul_mem_span [Fintype β₁] [Fintype β₂] (W : Matrix β₂ β₁ ℂ) :
-    (fun i ↦ (B i * W).trace) ∈
-      Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) := by
+    (fun i ↦ (B i * W).trace) ∈ physicalSubspace B := by
   have h : (fun i ↦ (B i * W).trace) = ∑ p : β₁ × β₂, W p.2 p.1 • fun i ↦ B i p.1 p.2 := by
     funext i
     simp only [trace, diag, Matrix.mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
@@ -458,56 +433,45 @@ theorem mulVec_bondVector_of_left [Fintype α] [Fintype β₁] {L : Matrix α α
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply] at h
   simp only [mulVec, dotProduct, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
-/-- **`𝓡` and `𝓛` preserve the physical subspace** `ℋ = span {φ_{ab}}`. Source:
-arXiv:1708.00362v2, proof of `prop:HBsturct` (lines 1902–1915). -/
-theorem mulVec_mem_span_of_right [Fintype α] [Fintype β₂] {R : Matrix α α ℂ} {X : Matrix β₂ β₂ ℂ}
-    (hR : ∀ i, ∑ j, R i j • B j = B i * X) {v : α → ℂ}
-    (hv : v ∈ Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2)) :
-    R *ᵥ v ∈ Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) := by
-  induction hv using Submodule.span_induction with
-  | mem _ h =>
-    obtain ⟨⟨a, b⟩, rfl⟩ := h
-    rw [mulVec_bondVector_of_right hR]
-    exact Submodule.sum_mem _ fun c _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨(a, c), rfl⟩)
-  | zero => simp
-  | add _ _ _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul _ _ _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+/-- **`𝓡` preserves the physical subspace.** Source: arXiv:1708.00362v2, proof of `prop:HBsturct`
+(lines 1902–1915). -/
+theorem mulVec_mem_physicalSubspace_of_right [Fintype α] [Fintype β₂] {R : Matrix α α ℂ}
+    {X : Matrix β₂ β₂ ℂ} (hR : ∀ i, ∑ j, R i j • B j = B i * X) {v : α → ℂ}
+    (hv : v ∈ physicalSubspace B) : R *ᵥ v ∈ physicalSubspace B := by
+  refine (Submodule.span_le (p := (physicalSubspace B).comap R.mulVecLin)).2 ?_ hv
+  rintro _ ⟨⟨a, b⟩, rfl⟩
+  change R *ᵥ (fun i ↦ B i a b) ∈ physicalSubspace B
+  rw [mulVec_bondVector_of_right hR]
+  exact Submodule.sum_mem _ fun c _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨(a, c), rfl⟩)
 
 /-- **`𝓛` preserves the physical subspace.** Source: arXiv:1708.00362v2, proof of
 `prop:HBsturct` (lines 1902–1915). -/
-theorem mulVec_mem_span_of_left [Fintype α] [Fintype β₁] {L : Matrix α α ℂ} {W : Matrix β₁ β₁ ℂ}
-    (hL : ∀ i, ∑ j, L i j • B j = W * B i) {v : α → ℂ}
-    (hv : v ∈ Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2)) :
-    L *ᵥ v ∈ Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) := by
-  induction hv using Submodule.span_induction with
-  | mem _ h =>
-    obtain ⟨⟨a, b⟩, rfl⟩ := h
-    rw [mulVec_bondVector_of_left hL]
-    exact Submodule.sum_mem _ fun c _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨(c, b), rfl⟩)
-  | zero => simp
-  | add _ _ _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul _ _ _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+theorem mulVec_mem_physicalSubspace_of_left [Fintype α] [Fintype β₁] {L : Matrix α α ℂ}
+    {W : Matrix β₁ β₁ ℂ} (hL : ∀ i, ∑ j, L i j • B j = W * B i) {v : α → ℂ}
+    (hv : v ∈ physicalSubspace B) : L *ᵥ v ∈ physicalSubspace B := by
+  refine (Submodule.span_le (p := (physicalSubspace B).comap L.mulVecLin)).2 ?_ hv
+  rintro _ ⟨⟨a, b⟩, rfl⟩
+  change L *ᵥ (fun i ↦ B i a b) ∈ physicalSubspace B
+  rw [mulVec_bondVector_of_left hL]
+  exact Submodule.sum_mem _ fun c _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨(c, b), rfl⟩)
 
 /-- **`𝓡` and `𝓛` commute on the physical subspace.** If `Σ_j 𝓡_{ij} B^j = B^i X` and
-`Σ_j 𝓛_{ij} B^j = W B^i`, then `𝓛 𝓡 v = 𝓡 𝓛 v` for every `v ∈ span {φ_{ab}}`. On the
-complement of this subspace the source does not show commutation. Source: arXiv:1708.00362v2,
-proof of `prop:HBsturct` (lines 1932–1935). -/
-theorem mulVec_comm_of_mem_span [Fintype α] [Fintype β₁] [Fintype β₂] {R L : Matrix α α ℂ}
-    {X : Matrix β₂ β₂ ℂ} {W : Matrix β₁ β₁ ℂ} (hR : ∀ i, ∑ j, R i j • B j = B i * X)
-    (hL : ∀ i, ∑ j, L i j • B j = W * B i) {v : α → ℂ}
-    (hv : v ∈ Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2)) :
-    L *ᵥ (R *ᵥ v) = R *ᵥ (L *ᵥ v) := by
-  induction hv using Submodule.span_induction with
-  | mem _ h =>
-    obtain ⟨⟨a, b⟩, rfl⟩ := h
-    rw [mulVec_bondVector_of_right hR, mulVec_bondVector_of_left hL, mulVec_sum, mulVec_sum]
-    simp only [mulVec_smul, mulVec_bondVector_of_right hR, mulVec_bondVector_of_left hL,
-      Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]
-  | zero => simp
-  | add _ _ _ _ hx hy => simp only [mulVec_add, hx, hy]
-  | smul _ _ _ hx => simp only [mulVec_smul, hx]
+`Σ_j 𝓛_{ij} B^j = W B^i`, then `𝓛 𝓡 v = 𝓡 𝓛 v` for every `v ∈ ℋ`. On the complement of this
+subspace the source does not show commutation. Source: arXiv:1708.00362v2, proof of
+`prop:HBsturct` (lines 1932–1935). -/
+theorem mulVec_comm_of_mem_physicalSubspace [Fintype α] [Fintype β₁] [Fintype β₂]
+    {R L : Matrix α α ℂ} {X : Matrix β₂ β₂ ℂ} {W : Matrix β₁ β₁ ℂ}
+    (hR : ∀ i, ∑ j, R i j • B j = B i * X) (hL : ∀ i, ∑ j, L i j • B j = W * B i) {v : α → ℂ}
+    (hv : v ∈ physicalSubspace B) : L *ᵥ (R *ᵥ v) = R *ᵥ (L *ᵥ v) := by
+  refine LinearMap.eqOn_span (f := L.mulVecLin ∘ₗ R.mulVecLin) (g := R.mulVecLin ∘ₗ L.mulVecLin)
+    ?_ hv
+  rintro _ ⟨⟨a, b⟩, rfl⟩
+  change L *ᵥ (R *ᵥ fun i ↦ B i a b) = R *ᵥ (L *ᵥ fun i ↦ B i a b)
+  rw [mulVec_bondVector_of_right hR, mulVec_bondVector_of_left hL, mulVec_sum, mulVec_sum]
+  simp only [mulVec_smul, mulVec_bondVector_of_right hR, mulVec_bondVector_of_left hL,
+    Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]
 
 end PhysicalSubspace
 

@@ -417,71 +417,52 @@ In \texttt{LGTLean/States/GaugeTensorBlocks.lean}:
 \texttt{LGT.MPS.exists\_eq\_smul\_single\_of\_elementaryBlock} and
 \texttt{LGT.MPS.exists\_eq\_smul\_single\_of\_elementaryBlock\_of\_unitary}
 (Proposition \texttt{prop:ElemBBlock}); \texttt{LGT.MPS.trace\_mul\_mem\_span},
-\texttt{LGT.MPS.mulVec\_mem\_span\_of\_right},
-\texttt{LGT.MPS.mulVec\_mem\_span\_of\_left} and
-\texttt{LGT.MPS.mulVec\_comm\_of\_mem\_span} (steps of the proof of
+\texttt{LGT.MPS.physicalSubspace},
+\texttt{LGT.MPS.mulVec\_mem\_physicalSubspace\_of\_right},
+\texttt{LGT.MPS.mulVec\_mem\_physicalSubspace\_of\_left} and
+\texttt{LGT.MPS.mulVec\_comm\_of\_mem\_physicalSubspace} (steps of the proof of
 Proposition \texttt{prop:HBsturct}).
 
 In \texttt{LGTLean/States/GaugeTensorBlockStructure.lean}:
 \texttt{LGT.MPS.forall\_sector\_eq\_zero\_or\_exists\_equiv},
 \texttt{LGT.MPS.exists\_sector\_contragredient\_equiv} and
 \texttt{LGT.MPS.exists\_sector\_equiv} (items 1--3 of Proposition
-\texttt{prop:BstructGeneral}).
-
-In \texttt{LGTLean/States/GaugeTensorBlockStructureCF.lean}:
-\texttt{LGT.MPS.conj\_basis\_transformation} (the transformation law of
-$TB_jT^{-1}$), \texttt{LGT.MPS.basis\_forall\_sector\_eq\_zero\_or\_exists\_equiv},
-\texttt{LGT.MPS.basis\_exists\_sector\_contragredient\_equiv} and
-\texttt{LGT.MPS.basis\_exists\_sector\_equiv} (items 1--3 of Proposition
-\texttt{prop:BstructGeneral} for every block of a canonical form), and the
-same four in the namespace \texttt{LGT.MPS.IsLeftCanonicalBNTExpansion} for
-the expansion \texttt{eq:BNTexpansion} with gauges.
+\texttt{prop:BstructGeneral});
+\texttt{LGT.MPS.exists\_sector\_contragredient\_equiv}\textsubscript{2} and
+\texttt{LGT.MPS.exists\_sector\_equiv}\textsubscript{2} (items 2 and 3 of
+Proposition \texttt{prop:RXLYconnectionNormal}; item 1 is the first theorem,
+stated for separate $X$ and $Y$);
+\texttt{LGT.MPS.IsBNTExpansion.conj\_basis\_transformation} (the transformation law of
+$TB_jT^{-1}$) and
+\texttt{LGT.MPS.IsBNTExpansion.basis\_exists\_sector\_equiv} (Proposition
+\texttt{prop:BstructGeneral} for every block of a canonical form
+\texttt{eq:BNTexpansion}).
 
 In \texttt{LGTLean/States/MatterTensorBlocks.lean}:
+\texttt{Matrix.IsotypicDecomposition},
 \texttt{Matrix.IsIrreducibleAction.intertwines\_iff\_exists\_eq\_sum} (the
 Wigner--Eckart theorem \texttt{thm:GenWigEck} in matrix form),
+\texttt{Matrix.IsotypicDecomposition.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
+coefficients),
 \texttt{LGT.MPS.sum\_smul\_eq\_mul\_mul\_iff} (the transformation law as an
 intertwining relation),
-\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum} and
-\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum\_of\_unitary}
-(Proposition \texttt{lem:WigEckClassA}).
-
-In \texttt{LGTLean/States/GaugeTensorBlockStructure.lean}:
-\texttt{LGT.MPS.sector\_block\_eq\_zero\_or\_equiv}\textsubscript{2} (the
-sector blocks for separate left and right virtual representations).
-
-In \texttt{LGTLean/States/MatterGaugeTensorBlockStructure.lean}:
-\texttt{LGT.MPS.forall\_sector\_eq\_zero\_or\_exists\_equiv}\textsubscript{2},
-\texttt{LGT.MPS.exists\_sector\_contragredient\_equiv}\textsubscript{2} and
-\texttt{LGT.MPS.exists\_sector\_equiv}\textsubscript{2} (items 1--3 of
-Proposition \texttt{prop:RXLYconnectionNormal}).
+\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum},
+\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum\_of\_unitary} and
+\texttt{LGT.MPS.finrank\_elementaryABlock} (Proposition \texttt{lem:WigEckClassA}
+and the dimension of the solution space).
 
 In \texttt{LGTLean/States/CompleteReducibility.lean}:
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_hasInvariantComplements}
-(the block form from invariant complements),
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_unitary} (for a unitary
-representation),
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul\_of\_continuous} (for a
-compact group) and its finite case
-\texttt{Matrix.exists\_mul\_eq\_fromBlocks\_mul},
-\texttt{Matrix.eq\_of\_forall\_sum\_mul\_eq} (uniqueness of the
-coefficients), \texttt{ProjectiveRepresentation.contragredientKronecker}
+\texttt{Matrix.exists\_isotypicDecomposition} (the block form from invariant
+complements), \texttt{ProjectiveRepresentation.contragredientKronecker}
 (the linear representation $X^\vee\otimes Y$),
 \texttt{ProjectiveRepresentation.contragredientKronecker\_mem\_unitaryGroup}
-(it is unitary when $X$ and $Y$ are),
+(it is unitary when $X$ and $Y$ are), and Proposition
+\texttt{lem:WigEckClassA} with the dimension of the solution space:
 \texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_hasInvariantComplements}
-and \texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_hasInvariantComplements}
-(Proposition \texttt{lem:WigEckClassA} from invariant complements),
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_unitary} and
-\texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_unitary} (Proposition
-\texttt{lem:WigEckClassA} for unitary $X$, $Y$ of an arbitrary group),
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_continuous},
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_continuous} and
-\texttt{LGT.MPS.exists\_finrank\_elementaryABlock\_of\_continuous} (Proposition
-\texttt{lem:WigEckClassA} for a compact group), with the finite cases
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff},
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary} and
-\texttt{LGT.MPS.exists\_finrank\_elementaryABlock}.
+(from invariant complements),
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_unitary} (for unitary
+$X$, $Y$ of an arbitrary group) and
+\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_continuous} (for a compact group).
 
 In \texttt{LGTLean/States/UnitaryReducibility.lean}:
 \texttt{Matrix.HasInvariantComplements} (invariant subspaces have invariant
@@ -499,29 +480,26 @@ reducibility of a continuous representation of a compact group by the Haar
 average).
 
 In \texttt{LGTLean/States/TensorProductIrreducibles.lean}:
-\texttt{Matrix.exists\_irreducible\_basis\_of\_minimal},
-\texttt{Matrix.mul\_eq\_smul\_of\_mulVec\_eq\_sum} and
+\texttt{ProjectiveRepresentation.TensorDecomposition},
 \texttt{ProjectiveRepresentation.exists\_tensor\_decomposition\_of\_unitary}
-(for unitary representations of an arbitrary group),
+(for unitary representations of an arbitrary group) and
 \texttt{ProjectiveRepresentation.exists\_tensor\_decomposition\_of\_continuous}
-(for a compact group) and its finite case
-\texttt{ProjectiveRepresentation.exists\_tensor\_decomposition} (the two
-facts quoted in the proof of Proposition \texttt{prop:HBsturct}).
+(for a compact group), the two facts quoted in the proof of Proposition
+\texttt{prop:HBsturct}. The decomposition of an invariant subspace on which
+both rest is \texttt{Matrix.exists\_basis\_of\_hasComplementsIn} in
+\texttt{LGTLean/States/InvariantDecomposition.lean}.
 
 In \texttt{LGTLean/States/GaugeFieldSpace.lean}:
 \texttt{LGT.MPS.exists\_physicalSpace\_decomposition\_of\_unitary}
 (Proposition \texttt{prop:HBsturct} on $\mathcal H$ for unitary
-representations of an arbitrary group),
+representations of an arbitrary group) and
 \texttt{LGT.MPS.exists\_physicalSpace\_decomposition\_of\_continuous}
-(Proposition \texttt{prop:HBsturct} on $\mathcal H$ for a compact group) and
-its finite case \texttt{LGT.MPS.exists\_physicalSpace\_decomposition}.
+(Proposition \texttt{prop:HBsturct} on $\mathcal H$ for a compact group).
 
 In \texttt{LGTLean/States/ReductionToNormal.lean}:
-\texttt{Kraus.evalWord\_compress\_of\_range},
-\texttt{Kraus.evalWord\_compress\_of\_ker},
-\texttt{Kraus.trace\_evalWord\_eq\_add\_of\_triangular},
-\texttt{LGT.MPS.exists\_compression} and
-\texttt{LGT.MPS.trace\_evalWord\_pair\_eq\_add} (the triangular splitting),
+\texttt{Kraus.trace\_evalWord\_eq\_add\_of\_triangular} and
+\texttt{LGT.MPS.exists\_compression} (the triangular splitting),
+\texttt{LGT.MPS.PairCompression}, \texttt{LGT.MPS.HasReduction},
 \texttt{LGT.MPS.exists\_pairs\_of\_reduction} and
 \texttt{LGT.MPS.exists\_irreducible\_pairs} (the first step of the proof of
 Proposition \texttt{prop:RedToNormal}).
@@ -538,16 +516,15 @@ In \texttt{LGTLean/States/ReductionToNormalBlocking.lean}:
 \texttt{LGT.MPS.exists\_normal\_pairs} (Proposition
 \texttt{prop:RedToNormal}).
 
-In \texttt{LGTLean/States/NormalComponents.lean}:
-\texttt{LinearMap.hasEigenvalue\_comp\_comm},
+In the same file: \texttt{LinearMap.hasEigenvalue\_comp\_comm},
 \texttt{LinearMap.spectralRadius\_comp\_comm} and
 \texttt{Kraus.spectralRadius\_mapLM\_mul\_comm} (the lemma in
-the proof of Proposition \texttt{prop:RedToNormal});
-\texttt{LGT.MPS.basis\_sum\_smul\_evalWord\_eq\_of\_local\_invariant} and
-\texttt{LGT.MPS.basis\_mpv\_eq\_of\_local\_invariant} (Proposition
-\texttt{prop:EveryNormCompInv}), with
+the proof of Proposition \texttt{prop:RedToNormal}).
+
+In \texttt{LGTLean/States/NormalComponents.lean}:
 \texttt{LGT.MPS.IsBNTExpansion.basis\_sum\_smul\_evalWord\_eq\_of\_local\_invariant}
-and \texttt{LGT.MPS.IsBNTExpansion.basis\_mpv\_eq\_of\_local\_invariant} for
-a canonical form in a basis of normal tensors in any gauge.
+and \texttt{LGT.MPS.IsBNTExpansion.basis\_mpv\_eq\_of\_local\_invariant} (Proposition
+\texttt{prop:EveryNormCompInv}, for a canonical form in a basis of normal
+tensors in any gauge).
 
 \end{document}
