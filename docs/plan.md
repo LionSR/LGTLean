@@ -274,6 +274,21 @@ connectedness hypotheses must be supplied), arXiv:2410.18947 (self-contained
 proofs; the theorems need left and right injectivity of the link tensors,
 which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
+### Stage 9b. Error bounds for quantum simulation, in general form
+
+The errors of a quantum simulation of a lattice gauge theory have four origins. For each the
+library proves a theorem about an arbitrary system, with explicit constants and as few
+hypotheses as the argument uses, and obtains the gauge theory by verifying them. The general
+theorems mention no gauge theory; they are stated here until their interface is settled, and
+belong in QICLean.
+
+| Error | General theorem | Instance |
+|---|---|---|
+| energy penalty, at low energy | the Schrieffer–Wolff transformation for any projection of `H₀` separated by a gap, at every order (1105.0675, `sec:SW`) | effective plaquette Hamiltonians |
+| energy penalty, at all energies and long times | local Schrieffer–Wolff at every order for `λ Σ_x N_x + H` on any net of local algebras; for the best order an error quasi-exponentially small in `λ` and conservation of `Σ_x N_x` for times as long (1509.05386, `thm: mainstatic`, `thm: conservation d`) | the violation of the Gauss law under `λ Σ_v G_v²` or `λ Σ_v c_v G_v` (2007.00668) |
+| product formula | order `p` with nested commutators (1912.08854), in any Banach algebra where the exponentials are contractions | electric, magnetic and matter terms on any lattice (1804.02082) |
+| truncation of the link space | leakage and truncation of the Hamiltonian for `H = H_W + H_R`, `H_W` changing a quantum number by at most one (2110.06942) | `U(1)` flux, `SU(2)` spin, bosonic matter |
+
 ### Stage 9. Digital simulation (optional)
 
 Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
@@ -661,6 +676,24 @@ Stage 5:
   is `2κ|c|` over closed fluxes `c`, the vacuum is unique, Wilson loops give flux tubes of
   energy `2κ·length`; on the `L × L` torus the gap is `8κ` for `L ≥ 4`
   (`Examples/Z2Square/StrongCoupling.lean`)
+- [x] the strong-coupling gap with the plaquette term, uniformly in the size: for `|β| ≤ (2/5)κ`
+  the theory `κ Σ_e (1 − X_e) − β Σ_p W_p` has a unique gauge-invariant ground state and a gap at
+  least `8(κ − |β|)` on the `L × L` torus for every `L ≥ 4` and on every open rectangle; on the
+  open hypercubic lattice at least `8(κ − (d−1)|β|)` for `(d−1)|β| ≤ (2/5)κ`; on the torus of any
+  size at least `2(κ − 4|β|)` for `|β| ≤ κ/10` (`Examples/Z2Square/StrongCouplingGap.lean`,
+  `Gauge/Lattices/OpenBridgeless.lean`); a special case of the next item
+- [x] the same for every finite gauge group `G`, every electric term `Σ_j E(j) Π_j` with
+  `E(trivial) = 0` and `E(j) ≥ γ > 0`, and a unitary `D` of dimension `d`: with
+  `C = Σ_{h≠1} |c(h)|` for the class function `c` of the electric term and
+  `2(γ+8C)|β|d³ ≤ γ²`, a unique gauge-invariant ground state and a gap at least
+  `4(γ − 8C|β|d³/γ)` on the torus for `L ≥ 4` and on every open rectangle; on the open hypercubic
+  lattice with `(D₀−1)|β|` for `|β|`; on any lattice for real class functions of the holonomies
+  (`Models/PureGauge/StrongCouplingGap.lean`, `ElectricEnergies.lean`, `LoopNorm.lean`,
+  `Gauge/Leafless.lean`). The general theorem on `G^E`, by the method of Kirkwood and Thomas, is
+  `Reduction/ProductGroundGap.lean` with `SiteResolution.lean` and `GroupFourierNorm.lean`; all
+  three to QICLean
+- [ ] the same for `U(1)` and compact groups; the periodic hypercubic lattice; a larger range of
+  `β/κ` (for `ℤ₂` the transition is found numerically near `3.04`)
 - [x] the toric-code limit on the torus: the ground space is the plaquette-fixed space, the
   spectrum is `−βL² + 4βj`, the gap `4β` is attained, and the gauge average of `|1⟩` is
   `Z2GaugeHiggs.toricCode`, the bond-dimension-2 PEPS (`Examples/Z2Square/ToricCode.lean`)
@@ -1014,9 +1047,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `isUnitVector_comap`, `isZMatrix_comap`), `𝒢_N U_n = 𝒢_N` and `û^{[i]}_n 𝒢_N = 𝒢_N`
   (`gaugingMap_subtype_mul_mpo`, `placeOp_localOp_mul_gaugingMap_subtype`), and
   `û^{[i]}_g 𝒢 = 𝒢` (`placeOp_localOp_mul_gaugingMap`); the window lemmas are deleted
-- [ ] the operators `Û_g` of `eq:defUhat` for MPO symmetries and `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` (lines 1015–1083, appendix 1919–2094); move the ordered-product lemmas of
-  `Chain.lean` to QICLean; identify an exact `eq:Ldef` scalar with TNLean's `lSymbol`
+- [x] the operators `Û_g` of `eq:defUhat` for MPO symmetries (lines 1015–1083, appendix
+  1919–2094; `States/MPOGauging/ResidualSymmetry.lean`): `LGT.MPOGauging.uhat` with the edge
+  operator `uhatEdge`, `Û_g Û_h = Û_{gh}` (`uhat_mul`, `eq:Uhatgrouprop`), `Û_g 𝒢_N = 𝒢_N U_g`
+  (`uhat_mul_gaugingMap`, `eq:UhatGNprop`) and the residual `G/N` symmetry
+  (`uhat_mul_localOp_mul_gaugingMap`), under the source's hypotheses
+- [ ] move the ordered-product lemmas of `States/MPOGauging/Chain.lean` to QICLean; identify an
+  exact `eq:Ldef` scalar with TNLean's `lSymbol`
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
@@ -1244,6 +1281,34 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariance (`LGT.PEPS.gaugeOp_gpeps`); the regular-representation demonstration of 2410.18947,
   the `U(1)` example of 1511.08426, and the `ℤ₂` gauge–Higgs states of 1407.1025 as PEPS of
   bond dimension 4 and the toric code of bond dimension 2 (`Examples/PEPS/`)
+- [x] gauge-invariant PEPS on infinite index sets (`States/PEPS/GaugeInvariance.lean`,
+  `LGT.PEPS.rowGaugeOp_gpeps`): the local conditions give gauge invariance when every `B_e(t)` has
+  finitely many nonzero entries and the operators have finite rows, so that all sums are finite;
+  the finite statements are instances. States with finitely many nonzero coefficients are vectors
+  of `GaugeSystem.tensor`, physical exactly when their coefficients are invariant
+  (`States/PEPS/StateVector.lean`, `LGT.PEPS.toState_mem_physical_iff`); `eqBten2` with infinitely
+  many sectors (`LGT.PEPS.RepBasis.gpeps_rowInvariant`); the `U(1)` state with all integer fluxes
+  and charges, invariant for arbitrary weights and a nonzero physical vector for link weights of
+  finite support (`Examples/PEPS/U1Untruncated.lean`, `LGT.PEPS.U1.integerVector_mem_physical`)
+- [x] the Clebsch–Gordan vertex tensors of `SU(2)` with all spins on the legs, the links and the
+  matter: the sum over intermediate spins is finite by the triangle rule, `eqsym1` holds
+  (`LGT.PEPS.SU2CG.cgTensor_rowSym`), and the state is gauge invariant for arbitrary weights on
+  any finite lattice with two incoming and two outgoing links at every vertex
+  (`gpeps_cgTensor_rowInvariant`); for link weights of finite support it is a physical vector of
+  the untruncated theory with fermions, without matter, or with matter of all spins, nonzero under
+  an explicit condition on the weights (`Examples/PEPS/SU2Untruncated.lean`,
+  `spinVector_mem_physical`, `spinVector_ne_zero`)
+- [x] normalizable PEPS with infinitely many nonzero coefficients: the gauge transformations are a
+  unitary representation on the `ℓ²` space of the configurations, extending the algebraic one, and
+  a square-summable state with invariant coefficients is a physical vector
+  (`States/PEPS/SquareSummable.lean`); exact norms and normalizability criteria for `U(1)` with all
+  fluxes and `SU(2)` with all spins, sufficient conditions `Σ_n |β(n)|² < ∞` and
+  `Σ_j (2j+1) |β^j|² < ∞` (finitely many matter representations) for bounded `α`, and nonzero
+  examples with infinitely many nonzero coefficients (`Examples/PEPS/U1Normalizable.lean`,
+  `Examples/PEPS/SU2Normalizable.lean`, `exists_normalizable`)
+- [ ] Clebsch–Gordan tensors at vertices of other valence (open boundaries); move
+  `States/PEPS/FinsumMatrix.lean`, `States/PEPS/RowFiniteUnitary.lean` and `LGT.basisMatrix` to
+  QICLean
 - [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
   and for finite groups the vertex tensors of `eqsym1` as group averages
   (`Examples/PEPS/RepresentationBasis.lean`)
@@ -1337,7 +1402,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   arXiv:1409.3085v2 `Fourier`, arXiv:1511.08426 `FTrans`)
 - [x] `L²(SU(2))` as the link space (`Realization/SU2RegularRep.lean`): the Haar measure is the
   only left invariant probability measure, hence right and inversion invariant; the normalized
-  matrix coefficients `√(2j + 1) D^j_{ab}` form a Hilbert basis (`peterWeylBasis`), the image
+  matrix coefficients `√(2j + 1) D^j_{ab}` form a Hilbert basis (`wignerFamily.peterWeylBasis haarSU2`), the image
   of the states `|j a b⟩`; the left and right regular representations act by linear isometry
   equivalences and `linkL2` intertwines them with the left and right translations of the link
   (`linkL2_leftHom`, `linkL2_rightHom`; arXiv:1409.3085v2 `Fourier`, lines 92–110;
@@ -1380,7 +1445,33 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
-  together with `Matrix.mulVecRepresentation`
+  together with `Matrix.mulVecRepresentation` and the compact files below
+- [x] the Fourier transform of a compact group (arXiv:1409.3085v2 `Fourier`, lines 93–110): for
+  every compact topological group with its Haar measure of mass one, great orthogonality
+  (`Realization/CompactSchur.lean`), the Peter–Weyl theorem by compact self-adjoint convolution
+  operators (`LGT.CompactGroup.IrrepFamily.orthogonal_coeffSpanL2`,
+  `Realization/CompactPeterWeyl.lean`), the existence of a complete family of unitary
+  irreducible representations (`dualFamily`), the Hilbert basis `√(dim j) D^j_{mn}` of `L²(G)` and
+  the unitary map from the Hilbert sum of the blocks, which intertwines the left and right
+  translations (`IrrepFamily.peterWeylBasis`, `fourier`, `linkL2_leftHom`, `linkL2_rightHom`,
+  `Realization/CompactFourier.lean`)
+- [x] the gauge link of a compact group on `L²(G)`, with `U_{mm'}` the multiplication by `D_{mm'}`,
+  and Proposition 3 of arXiv:1409.3085 with multiplicity labels (`LGT.CompactGroup.gaugeLink`,
+  `IrrepFamily.inner_U_repState_eq_sum`, `Realization/CompactLinkVariable.lean`)
+- [x] the spins are exactly the irreducible representations of `SU(2)`
+  (`LGT.SU2Irreps.wignerFamily`, `Realization/SU2RegularRep.lean`)
+- [x] the representation and spin-network bases on `L²(G^E)`, all links, for every compact group
+  and finite lattice: products of Hilbert bases (`HilbertBasis.piL2`, `Realization/ProductL2.lean`;
+  to QICLean), the representation states of all links
+  (`LGT.CompactGroup.IrrepFamily.labelHilbertBasis`), the unitary gauge action
+  (`LGT.CompactGroup.gaugeL2`), the isometric, dense and gauge-equivariant image of the finitely
+  supported wave functions (`inner_latticeL2`, `denseRange_latticeL2`, `latticeL2_gauge`), the
+  gauge-invariant functions as the closure of the algebraic invariants
+  (`topologicalClosure_map_physical`, `Realization/CompactLatticeL2.lean`), and the spin networks
+  as a Hilbert basis of them (`spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
+  `Realization/CompactSpinNetwork.lean`; `SU(2)`: `Models/SU2Lattice/SpinNetworkL2.lean`)
+- [ ] `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by
+  `D^{1/2}_{mm'}`; spin networks with matter on `L²(G^E)`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
@@ -1445,10 +1536,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   error `32v²(v+d)³/Δ⁴ + 4cv/Δ²`, the mixed terms bounded through `‖[D, V]‖ ≤ c`), and on several
   plaquettes with commuting ancillas the effective Hamiltonian `P H_E P` plus the plaquette term
   (`Examples/LoopMethodElectric.lean`, `LGT.LoopMethodLattice.Lattice.exists_hasEigenvalue_electric`;
-  one direction, scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
+  scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
+- [x] the converse with multiplicities for the loop method with the electric term
+  (`Reduction/FeshbachFourthDiagonalConverse.lean`, `Examples/LoopMethodElectricConverse.lean`):
+  exactly the lowest `dim K` eigenvalues of `H₀ + D + V` lie in the window `2|e| ≤ Δ`, and,
+  sorted, they are within `512v⁶/Δ⁵ + 32dv⁴/Δ⁴ + 64cv/Δ²` of those of `P D P + H_eff`
+  (`LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_fourthOrder_add_le`, to QICLean;
+  `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`)
 - [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
   sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); for the electric term, the converse with multiplicities, the explicit mixed terms
+  bound); for the electric term, the explicit mixed terms
   (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
   method with infinite-dimensional (`U(1)`) link spaces
 - [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,
@@ -1489,8 +1586,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
   of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
   atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
-- [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
-  bound of the electric energy and a per-link tail bound)
+- [x] the Gauss-law penalty to second order with an error per hop (1503.02312, lines 1749–1834):
+  a local Schrieffer–Wolff rotation gives `H_G + V ≅ H_G + T` up to `300 |κ| z² J³ / λ²`, with `T`
+  commuting with `H_G` and equal to `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace; sorted
+  eigenvalues agree, and the ground energy per hop is bounded above by the effective one
+  (`Reduction/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
+  `Reduction/GaussPenaltyUniform.lean`, bosons with at most `M` atoms per link in
+  `Examples/PenaltyPlaquetteUniform.lean`); the first four files belong in QICLean
+- [x] equality of the ground energies at every size for a `ℤ_m` Gauss law
+  (`Examples/PenaltyPlaquetteZN.lean`)
+- [ ] gauge invariance of the ground state of `H_G + T` at every size for bosonic hops and the
+  penalty `G_n²`; the electric energy in the rotation (a per-link relative bound and tail bound)
 - [x] gauge-invariant operators of abelian theories (1503.02312 lines 807–812): every integer
   flux is a conformal sum of flows of closed paths and of strings between vertices of opposite
   divergence (`Gauge/FlowDecomposition.lean`, `LGT.Lattice.exists_eq_sum_flow`); in the pure
@@ -1597,7 +1703,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   representations `⊗_out V* ⊗ ⊗_in V` (`LGT.RepBasis.gauge_sectorEmb_vertex`); gauge-invariant
   states are the finite sums of invariant tensors of the sectors (`mem_physical_iff_exists_sum`);
   spin networks are gauge invariant and span (`physical_eq_span_spinNetwork`), and the sector
-  `j` contributes `Π_v dim Inv_v(j)` (`finrank_physical_inf_labelSector`); untruncated. The
+  `j` contributes `Π_v dim Inv_v(j)` (`finrank_physical_inf_sector`); untruncated. The
   invariants of a product group acting factorwise are products of invariants for any group,
   without averaging (`Rep/PiKroneckerRepresentation.lean`); the vertex representations live in
   `Rep/VertexRepresentation.lean`
@@ -1605,17 +1711,28 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   representations and for `SU(2)` with all spins, untruncated
   (`Realization/RepresentationBasisOperatorSpinNetwork.lean`,
   `Models/SU2Lattice/OperatorSpinNetwork.lean`; blocks between two sectors in
-  `Rep/KetBraSector.lean`, shared with the finite-group case): every linear operator `O`
+  `Rep/VertexRepresentation.lean`): every linear operator `O`
   commutes with the gauge transformations iff every block `⟨j,a|O|j',a'⟩` intertwines the sector
-  actions (`LGT.RepBasis.commute_gauge_iff_block`), iff every block regrouped by vertices is
+  actions (`LGT.RepBasis.commute_gauge_iff_mem_repIntertwiners`), iff every block regrouped by vertices is
   invariant under `vertexRep(j) ⊗ vertexRep(j')^∨` (`commute_gauge_iff_vertexRep`); the invariant
   operators with finitely many nonzero blocks are spanned by operator spin networks
   (`invariantOperators_eq_span_operatorSpinNetwork`; scope restriction,
   `zcr16_gauge_invariant_operators.tex` item 14), and every invariant operator is so block by
   block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
-  `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
-- [ ] an orthonormal spin-network basis for `SU(2)` in the inner product of `linkBasis`; move
-  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean
+  `Π_v dim Inv_v(j,j')` (`LGT.finrank_repIntertwiners_sectorGauge`)
+- [x] an orthonormal spin-network basis in the representation basis, for any group and family of
+  representations with a diagonal rescaling of their bases, and for the untruncated `SU(2)`
+  theory in the inner product of `linkBasis` (1409.3085 lines 93–110, 356–370;
+  `Realization/RepresentationBasisSpinNetworkBasis.lean`,
+  `Models/SU2Lattice/OrthonormalSpinNetwork.lean`): the rescaling acts on the intertwiners at
+  each vertex by the weight `LGT.vertexWeight` (`Rep/VertexRescaling.lean`,
+  `intertwiners_eq_map_vertexWeight`); `⟨Ψ_{j,T}|Ψ_{j',T'}⟩ = δ_{jj'} Π_v ⟨μ_v T_v|μ_v T'_v⟩`
+  (`LGT.RepBasis.basisInner_spinNetwork`), and Gram–Schmidt at each vertex gives an orthonormal
+  basis indexed by `Σ j, Π_v Fin (dim Inv_v(j))` (`LGT.RepBasis.orthonormalSpinNetworkBasis`,
+  `LGT.SU2Lattice.exists_basis_physical_spinNetwork`)
+- [ ] move `Submodule.exists_basis_star_dotProduct_eq_ite`,
+  `exists_basis_star_mul_dotProduct_eq_ite` and
+  `ManyBody.linearIndependent_of_basisInner_eq_ite` to QICLean
 - [x] spin networks and gauge-invariant operators with finite-dimensional matter in the
   representation basis, for any group and for `SU(2)` with all spins and two-colour fermions
   (1409.3085 lines 148–153, 356–370; 1503.02312 lines 807–812;
@@ -1632,10 +1749,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.SU2Fermion.chargeMatrix_siteBasis`)
 - [x] operators preserving the sectors of a graded basis (`Rep/SectorBasis.lean`): fixed vectors,
   commutation block by block, spans of invariant operators; to QICLean
-- [ ] derive the pure representation-basis files (`RepresentationBasisSpinNetwork`,
-  `RepresentationBasisOperatorSpinNetwork`, `KetBraSector`) from `Rep/SectorBasis.lean` and the
-  theory with matter; move `Matter.chargeMatrix` to `Gauge/Matter.lean` and
-  `SU2Fermion.siteBasis` to `Realization/SU2Fermion.lean`
+- [x] the pure representation-basis files (`RepresentationBasisSpinNetwork`,
+  `RepresentationBasisOperatorSpinNetwork`) derived from `Rep/SectorBasis.lean` and the theory
+  with matter: `LGT.RepBasis.pureSystem` is `matterSystem` with trivial matter;
+  `Rep/KetBraSector.lean` keeps only the identification of blocks with arrays on
+  `Λ.sum Λ.reverse`, used for finite groups; `Matter.chargeMatrix` is in `Gauge/Matter.lean`,
+  `SU2Fermion.siteBasis` in `Realization/SU2Fermion.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
@@ -1671,11 +1790,66 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
+Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
+aside):
+
+- [x] pairing states `exp(Σ T_ij c†_i c†_j)|Ω⟩`: `T ↦ D T Dᵀ` under a change of modes, and the
+  groups that fix them (`Realization/FermionPairing.lean`); the same with link operators
+  (`Realization/FermionPairingGauged.lean`)
+- [x] vertex states of the fermionic `U(1)` PEPS: Statement `th:gauss` of 1507.08837 with its
+  converse, `lemma:local` (I–III) after `reps`, `AFermU1` of 1511.08426
+  (`Examples/PEPS/FermionicU1Vertex.lean`); the rotation-invariant ones, `rotinvt`, `lemma:rot`,
+  `sqrtphase`, `Tmatrix` (`Examples/PEPS/FermionicU1Rotation.lean`)
+- [x] vertex states of the fermionic `SU(2)` PEPS of 1607.08115: Statement 1, the Schur form of
+  `T`, the gauged Gauss law at even and odd vertices for any group
+  (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
+  with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
+- [ ] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
+  lattice (Statements at lines 1472 and 1496)
+- [x] states of matter and gauge field as families of matter states in background fields,
+  `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
+  loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
+  (`Gauge/MatterFactor.lean`, `Realization/BackgroundExpansion.lean`; 1710.11013, `psibig`,
+  `eigst`, appendices `appc`, `appe`)
+- [x] gauged fermionic PEPS with arbitrary even invariant vertex and link operators: covariance of
+  `ψ(𝒢)` for every group, gauge invariance of the gauged state of a finite group, the global
+  symmetry of the ungauged state, the staggered representations
+  (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
+  `translink`, `gaugedstate`, `psiG`)
+- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
+  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
+  `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
+  product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
+  to scalars correspond to real antisymmetric `Γ` with `Γ² = -1`; the four Statements on `U(1)`
+  invariance; `⟨ψ_S, ψ_T⟩ = det(1 + S†T)` for pairing states, `‖ψ_A‖² = det(1 + A†A)^{1/2}`; the
+  overlap `det((1 - ΓΓ')/2)^{1/2}`
+- [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
+  `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
+  `zc17_gaussian_map_sign.tex`)
+- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
+  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
+- [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
+  globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
+  `th:BCScoeff`, `th:unpaired`, lines 991–1035)
+- the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
+  `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
+  `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
+  fermions in three dimensions on `claude/elegant-planck-i5o5xg`
+- [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
+  isometry from the links onto the gauge-invariant states, `H W = W H'`
+  (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
+  `Net/CubeCocycle.lean` and `Net/BasisInner.lean` belong in QICLean
+- [x] the `ℤ₂` theory with staggered fermions on the `M × N` torus as an explicit spin Hamiltonian
+  of the links (2206.08909, lines 118–256), with the sign of the magnetic term corrected
+  (`Examples/Z2Square/FermionSpinHamiltonian.lean`)
+
 Notes for whoever continues:
 
 - Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely
   supported functions rewrites `single x (a * b)` into a pointwise product: use `simp only` with
-  `diagEnd_single`, `shiftEnd_single`, `Module.End.mul_apply`.
+  `diagEnd_single`, `shiftEnd_single`, `mul_apply_eq_comp`.
 - Statements about paths of a concrete lattice need the lattice to be reducible (`abbrev`) and
   the endpoints written explicitly (`.nil (Fin.succ e)`), or `simp` does not match them. `simp`
   reduces `(chain L).src e` to `Fin.castSucc e`, so lemmas used after it must be stated in the

@@ -55,14 +55,15 @@ entry `f_e(t)` at `(a, b)` when `t = b - a`, the row `a` at the target. -/
 def toricLink (f : E → ZMod 2 → ℂ) (e : E) (t : ZMod 2) : Matrix (ZMod 2) (ZMod 2) ℂ :=
   Matrix.of fun a b ↦ if t = b - a then f e t else 0
 
+omit [DecidableEq E] in
 /-- **The toric code is a PEPS of bond dimension 2**: with copy tensors at the vertices and the
 link tensors `toricLink f`, the state is `Π_e f_e(t_e) Ψ_TC(t)`. Source: arXiv:1407.1025v2,
 line 283. -/
 theorem gpeps_toricCode (f : E → ZMod 2 → ℂ) (t : E → ZMod 2) :
     gpeps Λ (fun _ ↦ ZMod 2) (copyTensor Λ fun _ _ (_ : Unit) ↦ (1 : ℂ)) (toricLink f)
         (fun _ ↦ ()) t = (∏ e, f e (t e)) * toricCode Λ t := by
-  unfold gpeps
-  rw [network_copy, toricCode, Finset.mul_sum]
+  classical
+  rw [gpeps_eq_network, network_copy, toricCode, Finset.mul_sum]
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   simp only [toricLink, Matrix.of_apply, Finset.prod_ite_zero, Finset.prod_const_one, mul_one,
     mul_ite, mul_zero]
@@ -70,6 +71,7 @@ theorem gpeps_toricCode (f : E → ZMod 2 → ℂ) (t : E → ZMod 2) :
   simp only [Finset.mem_univ, true_implies, funext_iff, grad_apply]
   exact propext (forall_congr' fun e ↦ eq_comm)
 
+omit [DecidableEq E] in
 /-- **Filtering the links keeps the bond dimension**: any operators `W_e` on the links applied
 to the toric code PEPS give the PEPS with the same copy tensors and the link tensors
 `Σ_t' W_e(t, t') toricLink f e t'`, of bond dimension 2. Source: arXiv:1407.1025v2, line 283. -/
@@ -102,7 +104,8 @@ theorem gpeps_higgs (f : E → ZMod 2 → ℂ) (s : V → ZMod 2) (t : E → ZMo
     gpeps Λ (fun _ ↦ ZMod 2 × ZMod 2) (higgsVertex Λ) (higgsLink f) s t =
       (2 : ℂ) ^ Fintype.card V *
         gaugeAverage Λ (diag (fun x ↦ ∏ e, f e (grad Λ x.1 e)) (vacuum V E)) (s, t) := by
-  unfold gpeps higgsVertex
+  rw [gpeps_eq_network]
+  unfold higgsVertex
   rw [network_copy, gaugeAverage_apply, ← mul_assoc, mul_inv_cancel₀ (by simp), one_mul,
     ← (Equiv.arrowProdEquivProdArrow V (fun _ ↦ ZMod 2) (fun _ ↦ ZMod 2)).symm.sum_comp,
     Fintype.sum_prod_type]
@@ -121,6 +124,7 @@ theorem gpeps_higgs (f : E → ZMod 2 → ℂ) (s : V → ZMod 2) (t : E → ZMo
   · refine Finset.prod_congr rfl fun e _ ↦ ?_
     rw [grad_apply, Pi.add_apply, Pi.add_apply]
 
+omit [DecidableEq E] in
 /-- **Filtering the links keeps the bond dimension 4**: operators `W_e` on the links, such as
 `e^{β_x τ^x_e / 4}`, applied to the PEPS of `gpeps_higgs` give the PEPS with the same vertex
 tensors and the link tensors `Σ_t' W_e(t, t') higgsLink f e t'`. Together with `gpeps_higgs`,

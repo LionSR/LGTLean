@@ -50,18 +50,21 @@ group (`LGT.FiniteFourier.exists_unitary_complete`): it is read off the Artin–
 `IrrepLabel.wedderburnEquiv` of QICLean and made unitary by conjugation with the square root of
 `Σ_g D(g)† D(g)`.
 
-**Scope restriction (finite groups):** the source states `Fourier` for any finite or compact Lie
-group; this file treats finite groups. **Local fix (multiplicity labels):** the evaluation `Uj`
-of Proposition 3 (lines 480–482) is printed without a multiplicity label and holds as printed
-only when `K` occurs in `J ⊗ j` at most once; it is formalized with the sum over an orthonormal
-basis of the intertwiners of `J ⊗ j` with `K`
-(`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed in the
-multiplicity-free case (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_mul`). Both are
-recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`.
+The source states `Fourier` for any finite or compact Lie group. This file treats finite groups,
+where `|G|` and `Σ_g` have their literal meaning; every compact group, with the Haar measure, is
+treated in `LGTLean/Realization/CompactFourier.lean` and
+`LGTLean/Realization/CompactLinkVariable.lean`.
+
+**Local fix (multiplicity labels):** the evaluation `Uj` of Proposition 3 (lines 480–482) is
+printed without a multiplicity label and holds as printed only when `K` occurs in `J ⊗ j` at most
+once; it is formalized with the sum over an orthonormal basis of the intertwiners of `J ⊗ j` with
+`K` (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_sum`), and as printed in the
+multiplicity-free case (`LGT.FiniteFourier.fourierAdjoint_U_fourier_single_eq_mul`). Recorded in
+`docs/paper-gaps/zb14_finite_fourier_scope.tex`.
 
 The great orthogonality theorem, Burnside's theorem for a family, and the unitarization mention
 no gauge theory and belong in QICLean next to `IrrepLabel`; they are stated here until the
-Fourier transform of a finite group moves there together with the Peter–Weyl material of `SU(2)`.
+Fourier transform of a finite group moves there together with the Peter–Weyl theorem.
 
 ## Main definitions
 

@@ -55,17 +55,19 @@ the same size, `d ~ v⁴ / Δ³`, and then `c ≤ 2 d v` makes the error `O(v⁵
 plaquette term `v⁴ / Δ³`: the mixed terms, `δH_E` and the third-order divergence term among
 them, are of order `v⁶ / Δ⁵` there and are not needed.
 
-**Scope restriction (bounded electric term, abstract ancillas, first-order electric term,
-one direction):** the electric term is a bounded operator, `‖D‖ ≤ d` with `4 (v + d) ≤ Δ`, on a
-finite-dimensional space, so the link spaces are finite (a finite group such as `ℤ_N`, or a
-truncation), while [AngMom] has `U(1)` with unitary link operators (`N₀ → ∞`, line 1043) and
-treats `H_E` perturbatively alongside `H_int`. The ancillas are those of `LGT.LoopMethodLattice`:
+**Scope restriction (bounded electric term, abstract ancillas, first-order electric term):**
+the electric term is a bounded operator, `‖D‖ ≤ d` with `4 (v + d) ≤ Δ`, on a finite-dimensional
+space, so the link spaces are finite (a finite group such as `ℤ_N`, or a truncation), while
+[AngMom] has `U(1)` with unitary link operators (`N₀ → ∞`, line 1043) and treats `H_E`
+perturbatively alongside `H_int`. The ancillas are those of `LGT.LoopMethodLattice`:
 abstract and independent, one for each plaquette, with global bounds. The effective Hamiltonian
 is `P D P + H_eff`, without the mixed terms `δH_E` and the third-order divergence term, which
 the source computes and which here are bounded by `4 c v / Δ² + 32 v² (v + d)³ / Δ⁴` rather
 than derived; the Gauss law that makes the third order constant in the source is not used.
-Only the direction from eigenvalues of `H₀ + D + V` to eigenvalues of the effective Hamiltonian
-is proved, without multiplicities. See `docs/paper-gaps/zcr13_loop_electric_term.tex`.
+This file proves the direction from eigenvalues of `H₀ + D + V` to eigenvalues of the effective
+Hamiltonian; the converse, with multiplicities, is in `LGT.LoopMethodLattice.Lattice`
+(`abs_eigenvalues_sub_electric_le`, in `LGTLean/Examples/LoopMethodElectricConverse.lean`). See
+`docs/paper-gaps/zcr13_loop_electric_term.tex`.
 
 Sources: arXiv:1303.5040v3, lines 1031–1139; arXiv:1503.02312, lines 2367–2379; the
 fourth-order Schrieffer–Wolff effective Hamiltonian, Bravyi, DiVincenzo and Loss, Ann. Phys. 326
