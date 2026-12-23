@@ -314,6 +314,22 @@ section Torus
 
 variable {L : ℕ} [NeZero L] {g2 : ℝ}
 
+/-- A plaquette of the periodic square lattice has flux on at most four links. -/
+theorem card_flow_squarePlaquette_le (hL : 2 ≤ L) (v : ZMod L × ZMod L) :
+    #{e | (squarePlaquette v).flow e ≠ 0} ≤ 4 := by
+  refine (card_le_card fun e he ↦ ?_).trans
+    ((card_links_squarePlaquette hL v).trans (length_squarePlaquette v)).le
+  by_contra h1
+  exact (mem_filter.mp he).2 (Lattice.Path.flow_eq_zero_of_notMem_links _ h1)
+
+/-- At most two plaquettes have flux on a link of the periodic square lattice. -/
+theorem card_squarePlaquette_flow_le (e : (ZMod L × ZMod L) × Bool) :
+    #{v : ZMod L × ZMod L | (squarePlaquette v).flow e ≠ 0} ≤ 2 := by
+  refine (card_le_card fun v hv ↦ mem_filter.mpr ⟨mem_univ v, ?_⟩).trans
+    (card_filter_mem_links_squarePlaquette_le e)
+  by_contra h1
+  exact (mem_filter.mp hv).2 (Lattice.Path.flow_eq_zero_of_notMem_links _ h1)
+
 /-- **The vacuum energy of compact QED on the periodic square lattice, uniformly in its size**: for
 `L ≥ 2`, a uniform coupling `β` and `64 |β| ≤ g²` the ground state energy is `-L² |β|² / g²` up to
 `1024 L² |β|³ / g⁴`. -/
@@ -326,21 +342,14 @@ theorem abs_lowestEnergy_squareTorus_sub_le (hL : 2 ≤ L) (hg : 0 < g2) {β : �
     push_cast
     ring
   have hflow := sum_flow_sq_squarePlaquette hL
-  have hlink : ∀ (v : ZMod L × ZMod L) e, (squarePlaquette v).flow e ≠ 0 →
-      e ∈ (squarePlaquette v).links := fun v e h ↦ by
-    by_contra h1
-    exact h (Lattice.Path.flow_eq_zero_of_notMem_links _ h1)
   have key := abs_lowestEnergy_u1_sub_le (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β)
     (J := 4 * ‖β‖) (k := 4) (n := 4) hg (by norm_num) (fun v ↦ (hflow v).ge)
-    (fun v ↦ (card_le_card fun e he ↦ hlink v e (mem_filter.mp he).2).trans
-      ((card_links_squarePlaquette hL v).trans (length_squarePlaquette v)).le)
+    (card_flow_squarePlaquette_le hL)
     (by positivity)
     (fun e ↦ by
       rw [sum_const, nsmul_eq_mul]
       have h1 : (#{v : ZMod L × ZMod L | (squarePlaquette v).flow e ≠ 0} : ℝ) ≤ 2 := by
-        exact_mod_cast (card_le_card fun v hv ↦ mem_filter.mpr
-          ⟨mem_univ v, hlink v e (mem_filter.mp hv).2⟩).trans
-            (card_filter_mem_links_squarePlaquette_le e)
+        exact_mod_cast card_squarePlaquette_flow_le e
       have h2 := mul_le_mul_of_nonneg_right h1 (norm_nonneg β)
       change 2 * ((#{v : ZMod L × ZMod L | (squarePlaquette v).flow e ≠ 0} : ℝ) * ‖β‖) ≤ _
       linarith)
