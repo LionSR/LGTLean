@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -117,29 +117,33 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
   group $U^j_{mm'}$ is the multiplication by $D^j_{mm'}$ on $L^2(G,\mu)$, a bounded
   operator, and the same three statements hold with $\frac1{|G|}\sum_g$ replaced
   by $\int d\mu(g)$ (\texttt{LGTLean/Realization/CompactLinkVariable.lean}).
-\item \emph{All links in the group-element basis} (open for infinite groups).
+\item \emph{All links in the group-element basis} (resolved).
   The extension of \texttt{Fourier} to all links, the gauge action in the
   representation basis, and the spin-network basis of the gauge-invariant
   subspace (not displayed in the source; cf.\ arXiv:1407.1025 line 171 and Baez,
   gr-qc/9411007) are formalized for finite groups in the group-element basis
   (\texttt{GroupElementLinkFourier.lean}, \texttt{GroupElementSpinNetwork.lean}).
-  The corresponding statements on $L^2(G^{L})$, $L$ the set of links, are not
-  formalized for an infinite compact group. In the representation basis, where
-  states are finitely supported in the labelling, the gauge action by vertex
-  representations and the spanning of the gauge-invariant subspace by spin
-  networks hold for any group, in particular for $SU(2)$ with all spins
-  (\texttt{RepresentationBasisSpinNetwork.lean},
-  \texttt{Models/SU2Lattice/SpinNetwork.lean}); there the restriction does not
-  apply.
+  For every compact group they are formalized on $L^2(G^{L})$, $L$ the set of
+  links, with the product of the Haar measures: the functions
+  $U\mapsto\prod_\ell\sqrt{\dim j_\ell}\,D^{j_\ell}_{m_\ell n_\ell}(U_\ell)$ form
+  a Hilbert basis, the finitely supported wave functions of the representation
+  basis are a dense subspace on which the gauge transformations agree, the
+  gauge-invariant functions are the closure of the gauge-invariant wave
+  functions (\texttt{CompactLatticeL2.lean}), and the spin networks of
+  orthonormal intertwiners form a Hilbert basis of the gauge-invariant functions
+  (\texttt{CompactSpinNetwork.lean}; for $SU(2)$ with all spins
+  \texttt{Models/SU2Lattice/SpinNetworkL2.lean}). On finitely supported wave
+  functions the statements hold for any group
+  (\texttt{RepresentationBasisSpinNetwork.lean}).
 \end{enumerate}
 
 \section{Elimination}
 
-Items~1, 2 and~3 are resolved: \texttt{Fourier} (lines 93--101) and
-Proposition~3 (lines 460--483) hold for every finite and every compact group.
-Item~4 remains: the group $G^{L}$ is again compact, so $L^2(G^{L})$ has the
-Peter--Weyl basis of its own irreducible representations, and it is left to
-identify these with the tensor products $\bigotimes_{\ell}D^{j_\ell}$ of
-representations on the links.
+All four items are resolved: \texttt{Fourier} (lines 93--101), on one link and
+on all links of a finite lattice, and Proposition~3 (lines 460--483) hold for
+every finite and every compact group. In item~4 the product basis is obtained
+from the Peter--Weyl bases of the links: products of complete families in the
+spaces $L^2(G)$ are complete in $L^2(G^{L})$
+(\texttt{LGTLean/Realization/ProductL2.lean}).
 
 \end{document}

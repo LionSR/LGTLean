@@ -37,9 +37,10 @@ vertex, and is infinite as soon as `ι` is.
   the intertwiners of the representations written in the rescaled bases
   (`LGT.RepBasis.vertexWeight_mul_orthonormalIntertwinerBasis_mem`), the unitary representations
   when the rescaled bases are orthonormal.
-* Their spin-network states are orthonormal and span, sector by sector, the gauge-invariant states
-  of the sector, whose dimension is `Π_v dim Inv_v(j)`; hence they form a basis of the
-  gauge-invariant subspace (`LGT.RepBasis.orthonormalSpinNetworkBasis`).
+* A spin-network state is multilinear in the vertex tensors, so for any bases of the intertwiner
+  spaces the spin-network states of the basis intertwiners span the gauge-invariant subspace
+  (`LGT.RepBasis.physical_eq_span_spinNetwork_basis`). For the orthonormal intertwiners they are
+  orthonormal; hence they form a basis (`LGT.RepBasis.orthonormalSpinNetworkBasis`).
 
 Unitarity of the representations is not used: the inner product is defined by the rescaled basis,
 and the argument only uses that the gauge transformations preserve every sector.
@@ -123,6 +124,53 @@ theorem labelBasis_eq_smul_stateBasis (hw : ∀ J a, w J a ≠ 0)
   have h1 := hw (j e) (a e).1
   have h2 := hw (j e) (a e).2
   field_simp
+
+/-! ### Expansion of a spin network in bases of the intertwiners -/
+
+omit [DecidableEq ι] [∀ J, DecidableEq (d J)] [DecidableEq V] in
+/-- **Spin-network states are multilinear in the vertex tensors**: if every tensor `T_v` lies in a
+subspace spanned by a finite family `b_v`, the spin-network state of `T` is in the span of the
+spin-network states of the families `v ↦ b_v(i_v)`. -/
+theorem spinNetwork_mem_span (Λ : Lattice V E) (j : E → ι) {κ : V → Type*} [∀ v, Finite (κ v)]
+    (b : ∀ v, κ v → VertexIdx Λ d j v → ℂ) {T : ∀ v, VertexIdx Λ d j v → ℂ}
+    (hT : ∀ v, T v ∈ Submodule.span ℂ (Set.range (b v))) :
+    spinNetwork d V E Λ j T ∈
+      Submodule.span ℂ (Set.range fun i : ∀ v, κ v ↦ spinNetwork d V E Λ j fun v ↦ b v (i v)) := by
+  classical
+  have := fun v ↦ Fintype.ofFinite (κ v)
+  choose c hc using fun v ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hT v)
+  have h : spinNetwork d V E Λ j T =
+      ∑ i : ∀ v, κ v, (∏ v, c v (i v)) • spinNetwork d V E Λ j fun v ↦ b v (i v) := by
+    simp only [spinNetwork, ← map_smul, ← map_sum]
+    congr 1
+    funext a
+    simp only [← hc, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fintype.prod_sum,
+      Finset.prod_mul_distrib]
+  rw [h]
+  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
+/-- **Spin networks of bases of the intertwiners span the gauge-invariant subspace** of the pure
+gauge theory in the representation basis, for any bases of the intertwiner spaces `Inv_v(j)`. -/
+theorem physical_eq_span_spinNetwork_basis {n : Type*} [Fintype n] [DecidableEq n]
+    {D : ∀ J, G →* Matrix (d J) (d J) ℂ} {Dj : G →* Matrix n n ℂ} (C : Coupling D Dj)
+    (Λ : Lattice V E) {κ : (E → ι) → V → Type*}
+    (b : ∀ j v, Basis (κ j v) ℂ (intertwiners Λ D j v)) :
+    (pureSystem C Λ).physical = Submodule.span ℂ (Set.range fun p : Σ j : E → ι, ∀ v, κ j v ↦
+      spinNetwork d V E Λ p.1 fun v ↦ b p.1 v (p.2 v)) := by
+  refine le_antisymm ?_ (Submodule.span_le.2 ?_)
+  · rw [physical_eq_span_spinNetwork]
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨j, T, hT, rfl⟩
+    have hfin : ∀ v, Finite (κ j v) := fun v ↦ Module.Finite.finite_basis (b j v)
+    refine Submodule.span_mono ?_ (spinNetwork_mem_span Λ j
+      (fun v i ↦ (b j v i : VertexIdx Λ d j v → ℂ)) (T := T) fun v ↦ ?_)
+    · rintro _ ⟨i, rfl⟩
+      exact ⟨⟨j, i⟩, rfl⟩
+    · have h1 := Submodule.apply_mem_span_image_of_mem_span (intertwiners Λ D j v).subtype
+        ((b j v).mem_span ⟨T v, hT v⟩)
+      rwa [← Set.range_comp] at h1
+  · rintro _ ⟨p, rfl⟩
+    exact spinNetwork_mem_physical C Λ p.1 fun v ↦ (b p.1 v (p.2 v)).2
 
 /-! ### Inner products of spin-network states -/
 
@@ -267,41 +315,11 @@ theorem linearIndependent_orthonormalSpinNetwork (hw : ∀ J a, w J a ≠ 0)
 variable {D} {n : Type*} [Fintype n] [DecidableEq n] {Dj : G →* Matrix n n ℂ}
   (C : Coupling D Dj)
 
-/-- **The orthonormal spin-network states span the gauge-invariant subspace.** In every sector
-they are `Π_v dim Inv_v(j)` linearly independent gauge-invariant states, as many as the dimension
-of the gauge-invariant states of the sector (`LGT.RepBasis.finrank_physical_inf_labelSector`),
-and every gauge-invariant state is a finite sum of gauge-invariant states of sectors. -/
-theorem span_orthonormalSpinNetwork (hw : ∀ J a, w J a ≠ 0)
-    (hb : ∀ J m n, bJ J (m, n) = Matrix.single m n (w J m / w J n)) :
-    Submodule.span ℂ (Set.range (orthonormalSpinNetwork Λ D hw)) = (pureSystem C Λ).physical := by
-  refine le_antisymm (Submodule.span_le.2 ?_) ?_
-  · rintro _ ⟨p, rfl⟩
-    exact spinNetwork_mem_physical C Λ p.1 fun v ↦ (orthonormalIntertwinerBasis Λ D hw p.1 v _).2
-  have hsec : ∀ j, (pureSystem C Λ).physical ⊓ labelSector d V E j ≤
-      Submodule.span ℂ (Set.range (orthonormalSpinNetwork Λ D hw)) := by
-    intro j
-    let g : (∀ v, Fin (finrank ℂ (intertwiners Λ D j v))) → PureSpace d V E :=
-      fun i ↦ orthonormalSpinNetwork Λ D hw ⟨j, i⟩
-    have hg : LinearIndependent ℂ g := (linearIndependent_orthonormalSpinNetwork Λ D hw hb).comp
-      _ fun i i' h ↦ eq_of_heq (Sigma.mk.inj_iff.1 h).2
-    have hle : Submodule.span ℂ (Set.range g) ≤ (pureSystem C Λ).physical ⊓ labelSector d V E j :=
-      Submodule.span_le.2 <| by
-        rintro _ ⟨i, rfl⟩
-        exact ⟨spinNetwork_mem_physical C Λ j fun v ↦ (orthonormalIntertwinerBasis Λ D hw j v _).2,
-          LinearMap.mem_range_self _ _⟩
-    have : FiniteDimensional ℂ (labelSector d V E j) := LinearMap.finiteDimensional_range _
-    have : FiniteDimensional ℂ ((pureSystem C Λ).physical ⊓ labelSector d V E j :
-        Submodule ℂ (PureSpace d V E)) := Submodule.finiteDimensional_of_le inf_le_right
-    have heq := Submodule.eq_of_le_of_finrank_eq hle (by
-      rw [finrank_span_eq_card hg, Fintype.card_pi, finrank_physical_inf_labelSector C Λ j]
-      simp)
-    rw [← heq]
-    exact Submodule.span_mono fun _ ⟨i, hi⟩ ↦ ⟨⟨j, i⟩, hi⟩
-  intro Ψ hΨ
-  rw [eq_sum_sectorEmb Ψ]
-  refine Submodule.sum_mem _ fun j _ ↦ hsec j ?_
-  rw [physical_inf_labelSector C Λ j]
-  exact Submodule.mem_map_of_mem ((mem_physical_iff C Λ Ψ).1 hΨ j)
+/-- **The orthonormal spin-network states span the gauge-invariant subspace**
+(`LGT.RepBasis.physical_eq_span_spinNetwork_basis`). -/
+theorem span_orthonormalSpinNetwork (hw : ∀ J a, w J a ≠ 0) :
+    Submodule.span ℂ (Set.range (orthonormalSpinNetwork Λ D hw)) = (pureSystem C Λ).physical :=
+  (physical_eq_span_spinNetwork_basis C Λ (orthonormalIntertwinerBasis Λ D hw)).symm
 
 /-- **The orthonormal spin-network basis of the gauge-invariant subspace**: the states
 `LGT.RepBasis.orthonormalSpinNetwork`, one for every labelling `j` of the links and every choice
@@ -312,7 +330,7 @@ def orthonormalSpinNetworkBasis (hw : ∀ J a, w J a ≠ 0)
     (hb : ∀ J m n, bJ J (m, n) = Matrix.single m n (w J m / w J n)) :
     Basis (Σ j : E → ι, ∀ v, Fin (finrank ℂ (intertwiners Λ D j v))) ℂ (pureSystem C Λ).physical :=
   (Basis.span (linearIndependent_orthonormalSpinNetwork Λ D hw hb)).map
-    (LinearEquiv.ofEq _ _ (span_orthonormalSpinNetwork Λ C hw hb))
+    (LinearEquiv.ofEq _ _ (span_orthonormalSpinNetwork Λ C hw))
 
 /-- The vectors of the orthonormal spin-network basis are the orthonormal spin-network states. -/
 theorem orthonormalSpinNetworkBasis_apply (hw : ∀ J a, w J a ≠ 0)

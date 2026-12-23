@@ -69,8 +69,10 @@ the Gauss law, of which the gauge-invariant subspace is the sector of trivial ch
 
 **Scope restriction (finite groups):** spin networks are defined for compact groups, with a sum
 over infinitely many labellings; this file treats finite groups in the group-element basis, as
-`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`. Spin networks
-in the representation basis, for any group and in particular `SU(2)` with all spins, are in
+`LGT.FiniteFourier`. Recorded in `docs/paper-gaps/zb14_finite_fourier_scope.tex`; for every compact
+group they form a Hilbert basis of the gauge-invariant functions in `L²(G^E)`
+(`LGTLean/Realization/CompactSpinNetwork.lean`). Spin networks in the representation basis, for
+any group and in particular `SU(2)` with all spins, are in
 `LGTLean/Realization/RepresentationBasisSpinNetwork.lean`.
 
 ## Main definitions
