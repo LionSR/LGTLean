@@ -68,10 +68,10 @@ Gauss law `L_n − L_{n−1} = Σ_f(φ†_{n,f}φ_{n,f} − ½(1 − (−1)^n))`
 The charge zero sector is enforced by `λ(Σ_nQ_n)²`; the operator has an exact matrix product form of bond `2F + 3` (168, asserted). Blocks `(N₀, N₁)` and `W = ν₀N₀ + ν₁N₁ + W_aux` (173–181), hence straight-line crossings (193–198).
 Note: the elimination of the flux needs only the Gauss law and the value at the left end, not total charge zero; the library's version allows any boundary value.
 **Suspected.**
-- **S1611a.1** `bccjk16_hopping_range.tex`, `\gapnote{local-correction}{open}`. Line 160; the same in 1611.04791, line 133. Printed `Σ_{p=0}^{NF−1}`; proposed `Σ_{p=0}^{(N−1)F−1}`. Reason: `σ⁻_{p+F}` is not defined for `p ≥ (N−1)F`. Lean: no refutation needed (the term does not type-check over `Fin (N*F)`); the note records the range used in T1. By the rule on degenerate readings one sentence in the module docstring may do.
-- Slip: 173 "in the sector of vanishing total charge conserves `N₀` and `N₁`"; it does so in every sector.
-**To prove (looks right).** The sign `−x` and the string `(iσ^z)^{F−1}` in the printed form: `i(φ†_pφ_{p+F} − h.c.)` in the convention `φ_p = ∏(iσ^z)σ⁻`. This settles, at `F = 1`, also S2104.1 below.
-**Verdict.** T1: first theorem of this group. Follow with: the crossing point of two blocks `(ΔN)`, `(ΔN')` in `ν₀ − ν₁` (easy).
+- **S1611a.1, decided: slip in the range, no error in the Hamiltonian.** Line 160; the same in 1611.04791, line 133. Printed `Σ_{p=0}^{NF−1}`; the factor `σ⁻_{p+F}` exists only for `p ≤ (N−1)F − 1`. With this range the printed `spin_hamiltonian_raw` is right, with its sign `−x`, the string `(iσ^z)^{F−1}`, the masses and the flux. Lean (`Models/Schwinger/FlavourSpin.lean`): `flavourEffectiveHamiltonian_eq_spin`, for any number of flavours and any hopping amplitudes, diagonal masses, electric couplings and background charges; the elimination of the gauge field `flavourHamiltonian_comp_speciesEmbed` (`Flavours.lean`) with arbitrary mass and hopping matrices. One sentence in the module docstring, no note.
+- Slip: 173 "in the sector of vanishing total charge conserves `N₀` and `N₁`"; it does so in every sector. Lean: `commute_flavourNumber`, `commute_flavourNumber_spin`.
+**Proved (T1).** The sign `−x` and the string `(iσ^z)^{F−1}` in the printed form: `i(φ†_pφ_{p+F} − h.c.)` in the convention `φ_p = ∏(iσ^z)σ⁻`. This settles, at `F = 1`, also S2104.1 below.
+**Verdict.** T1 done; the flavour symmetry `commute_flavourGenerator` as well. Open: the crossing point of two blocks `(ΔN)`, `(ΔN')` in `ν₀ − ν₁` (easy).
 
 ## 4. arXiv:1204.6574 (Zohar, Cirac, Reznik), key `zcr12`
 
@@ -128,7 +128,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 ## 9. arXiv:2104.08170 (Papaefstathiou, Robaina, Cirac, Bañuls), key `prcb21`
 
 Density of states of the Schwinger model by Chebyshev expansion with matrix product operators. Exact content: `eq: Schwinger lattice` (119), Jordan–Wigner `Φ_n = ∏_{k<n}(iσ^z_k)σ⁻_n` (128), `eq: Schwinger spin` (134–138), matrix product operator of bond 5, symmetric spectrum of the hopping term (`UWU† = −W`).
-**S2104.1** `prcb21_hopping_sign.tex`, `\gapnote{clarification}{open}`: with `−(i/2a)(Φ†_ne^{iθ}Φ_{n+1} − h.c.)` and the stated Jordan–Wigner map, the hopping seems to be `−x(σ⁺σ⁻ + h.c.)`; printed `+x`. The two are unitarily equivalent (rotation by `σ^z` on alternate sites), so nothing in the results changes. The question is common to 1305.3765, 1310.4118, 1407.4995, 1505.00279; 1611.00705 prints `−x`. Lean: two sites, `−i(φ₀†φ₁ − φ₁†φ₀) = −(σ⁺⊗σ⁻ + σ⁻⊗σ⁺)` for `φ₀ = σ⁻⊗1`, `φ₁ = iσ^z⊗σ⁻`; a finite check on `Matrix (Fin 2 × Fin 2)`. One note for all five papers.
+**S2104.1, decided: the sign for the stated map is `−x`.** With `−(i/2a)(Φ†_ne^{iθ}Φ_{n+1} − h.c.)` and `φ_n = ∏_{l<n}(iσ^z_l)σ⁻_n` the hopping term is `−x(σ⁺σ⁻ + h.c.)`; printed `+x`. Lean: `flavourEffectiveHamiltonian_eq_spin` with one flavour, where the string is empty. The two signs are equivalent by the rotation with `σ^z` on alternate sites, so no result changes and there is no note. 1310.4118 and 1505.00279 cite the transformation without a formula, so either sign may be meant there; 1611.00705 prints `−x`.
 **Verdict.** Numerical; nothing but this sign.
 
 ## 10. arXiv:2007.11630 (Robaina, Bañuls, Cirac), key `rbc20`
