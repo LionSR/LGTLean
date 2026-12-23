@@ -242,9 +242,9 @@ end IsCutoffOf
 /-- **The error of truncating the link variables.** Let `S` be a lattice gauge theory with unitary
 links, any electric and mass energies `D₀`, closed paths `plaq` and hopping paths `hop` that use no
 link twice, the latter between different vertices, and let `S'` have the link variables truncated at
-flux `k + m`. Let `U`, `U'` be the unitary groups of the two Hamiltonians. If `χ_e ≤ χ` for every link and `x` has flux at most `k` on
-every link, then for all times `T`
-`‖U(T) x - U'(T) x‖ ≤ (√|E| (χ|T|)^{m+1} / (m+1)! + |E| (χ|T|)^{m+2} / (m+2)!) ‖x‖`. -/
+flux `k + m`. Let `U`, `U'` be the unitary groups of the two Hamiltonians. If `χ_e ≤ χ` for every
+link and `x` has flux at most `k` on every link, then for all times `T`
+`‖U(T) x - U'(T) x‖ ≤ (√|E| (χ|T|)^{m+1}/(m+1)! + |E| (χ|T|)^{m+2}/(m+2)!) ‖x‖`. -/
 theorem IsUnitary.truncation_links [DecidableEq E] [Fintype E] (h : S.IsUnitary τ b)
     (hf : S.IsFluxHeight b f) {k m : ℕ} (hc : S'.IsCutoffOf S b f (k + m)) [LinearOrder V]
     [Fintype V] {P H : Type*} [Fintype P] [Fintype H] (plaq : P → Σ x : V, Λ.Path x x)

@@ -75,21 +75,27 @@ theorem isAdjoint_U (i j : Fin 2) :
   IsAdjoint.symm fun x y ↦ by
     rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner, linkInnerHom_Urev]
 
+/-- The operators coupling the neighbouring blocks map the block `2j` to the blocks `2j ± 1`. -/
+theorem fst_mem_of_repr_blockOp (a : ∀ J K : ℕ, Matrix (Fin (K + 1)) (Fin (J + 1)) ℂ)
+    (b : ∀ J K : ℕ, Matrix (Fin (J + 1)) (Fin (K + 1)) ℂ) {k j : LinkLabel}
+    (hj : linkBasis.repr (LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (linkBasis k)) j ≠ 0) :
+    j.1 ∈ ({k.1 - 1, k.1 + 1} : Finset ℕ) := by
+  rw [linkBasis_apply] at hj
+  have h : LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (DFinsupp.single k.1
+      (Matrix.single k.2.1 k.2.2
+        ((monoNorm k.1 k.2.1 / monoNorm k.1 k.2.2 : ℝ) : ℂ))) j.1 ≠ 0 := fun h ↦ hj (by
+    change (blockBasis j.1).repr _ j.2 = 0
+    rw [h, map_zero]; rfl)
+  rw [LGT.RepBasis.blockOp_single_apply, normCoupling_nbr] at h
+  by_contra h2
+  exact h (ite_eq_right h2)
+
 /-- **The operators coupling the neighbouring blocks change `2j` by at most one.** -/
 theorem raisesBy_blockOp (a : ∀ J K : ℕ, Matrix (Fin (K + 1)) (Fin (J + 1)) ℂ)
     (b : ∀ J K : ℕ, Matrix (Fin (J + 1)) (Fin (K + 1)) ℂ) :
     RaisesBy linkBasis Sigma.fst 1 (LGT.RepBasis.blockOp (normCoupling D hD).nbr a b) :=
   fun k j hj ↦ by
-    rw [linkBasis_apply] at hj
-    have h : LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (DFinsupp.single k.1
-        (Matrix.single k.2.1 k.2.2
-          ((monoNorm k.1 k.2.1 / monoNorm k.1 k.2.2 : ℝ) : ℂ))) j.1 ≠ 0 := fun h ↦ hj (by
-      change (blockBasis j.1).repr _ j.2 = 0
-      rw [h, map_zero]; rfl)
-    rw [LGT.RepBasis.blockOp_single_apply, normCoupling_nbr] at h
-    have h1 : j.1 ∈ ({k.1 - 1, k.1 + 1} : Finset ℕ) := by
-      by_contra h2
-      exact h (ite_eq_right h2)
+    have h1 := fst_mem_of_repr_blockOp hD a b hj
     rw [Finset.mem_insert, Finset.mem_singleton] at h1
     omega
 
