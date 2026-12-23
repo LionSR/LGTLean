@@ -201,9 +201,16 @@ import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Models.YangMills.Defs
+import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.GaussLaw
+import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.SpecialUnitary
+import LGTLean.Models.YangMills.StaticCharges
+import LGTLean.Models.YangMills.StaticQuarks
+import LGTLean.Models.YangMills.StringTensionUpper
+import LGTLean.Models.YangMills.StrongCouplingGap
+import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.AdjointPair
 import LGTLean.Net.BasisInner
 import LGTLean.Net.ColumnSum
@@ -215,6 +222,7 @@ import LGTLean.Net.MinMaxValue
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
 import LGTLean.Realization.AbelianFlux
@@ -258,6 +266,7 @@ import LGTLean.Realization.RepresentativeFunctionsCasimir
 import LGTLean.Realization.RepresentativeFunctionsExp
 import LGTLean.Realization.RepresentativeFunctionsHaar
 import LGTLean.Realization.RepresentativeFunctionsLie
+import LGTLean.Realization.RepresentativeFunctionsSpectrum
 import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
@@ -272,6 +281,8 @@ import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
+import LGTLean.Realization.SpecialLinearCasimir
+import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Realization.UnitaryLink

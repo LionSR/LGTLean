@@ -333,6 +333,10 @@ Notes:
   term; the formal lower bound holds at small nonzero magnetic coupling, on
   finite lattices, uniformly in the volume and in the flux cutoff, and without a
   cutoff; the upper bound `g²/2` holds at every coupling.
+- `zb14_staggered_determinant.tex` (scope restriction, open): in the `U(N)`
+  theory with fermions the factor `det(g⁻¹)` of the odd vertices
+  (arXiv:1409.3085v2, `theta`, lines 167–175) is not included in the gauge
+  transformations; it is trivial for `SU(N)`.
 - `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
   and the linear confinement of `SU(2)` with the magnetic term are proved on
   finite lattices at strong coupling, for the eigenvalues with a spin cutoff and,
@@ -343,3 +347,11 @@ Notes:
   singlet of the two static charges. This holds for an even number of occupied
   sites; for an odd number that state is a vector of the triplet, and the singlet
   has `s₁ = 1`. The corrected statement and the counterexample are formalized.
+  finite lattices at strong coupling, with a spin cutoff on which the constants
+  do not depend; the source argues at order zero in the magnetic term.
+- `zcr16_sun_strong_coupling_gap.tex` (scope restriction, open): the gap of pure
+  `SU(N)` at strong coupling and the energy of static charges
+  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices for the
+  electric Hamiltonian alone, on the untruncated link space, as
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance; with the magnetic term
+  only the upper bound on the static potential is proved.

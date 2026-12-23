@@ -20,9 +20,12 @@ with `n` colours, and with a Jordan–Wigner ordering of the vertices the Hamilt
 The masses `m_v` are arbitrary, for instance staggered, `m_v = ±m`, and the hopping terms are
 given by paths with coefficients, a Hermitian Hamiltonian listing every path with its reverse
 and the conjugate coefficient. The colour charge vanishes on the empty vertex; for `SU(N)` this
-is the charge of the source on both sublattices. For `U(N)` the source subtracts the charge of a
+is the charge of the source on both sublattices.
+
+**Scope restriction (staggered charge of `U(N)`):** for `U(N)` the source subtracts the charge of a
 filled vertex on the odd sublattice, the factor `det(g⁻¹)` of arXiv:1409.3085v2, `theta`
-(lines 167–175), which is trivial on `SU(N)` and is not included here.
+(lines 167–175), which is trivial on `SU(N)` and is not included here. See
+`docs/paper-gaps/zb14_staggered_determinant.tex`.
 
 The Hamiltonian is gauge invariant (`LGT.YangMills.commute_gauge_fermionHamiltonian`), the
 Gauss-law generators with the colour charge `Q_v(X) = ψ†_v X ψ_v` are constants of motion

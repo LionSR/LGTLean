@@ -28,7 +28,7 @@ arXiv:1503.02312v2, lines 645–660 and 1095–1157.
 ## Main results
 
 * `LGT.YangMills.electric_wilsonLine_vacuum_specialUnitary`,
-  `LGT.YangMills.electric_wilsonLine_vacuum_unitary` — the string tension at strong coupling.
+  `LGT.YangMills.electric_wilsonLine_vacuum_unitary` — the energy of a flux string.
 * `LGT.YangMills.mem_physical_iff_forall_generators` — the Gauss law for a basis of generators.
 * `LGT.YangMills.mem_physical_iff_gauss_specialUnitary`,
   `LGT.YangMills.mem_physical_iff_gauss_unitary` and, with fermions,
@@ -59,7 +59,7 @@ section Strings
 variable [Fintype ι] [DecidableEq V] {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
   [∀ v, Module ℂ (MM v)]
 
-/-- **The string tension of `SU(N)` at strong coupling**: a flux string along a path `p` that
+/-- **The energy of a flux string of `SU(N)` at strong coupling**: a string along a path `p` that
 follows no link twice has the electric energy `(g²/2) (N² - 1)/(2N) |p|`.
 Source: arXiv:1503.02312v2, lines 1106–1157. -/
 theorem electric_wilsonLine_vacuum_specialUnitary [Nonempty n]
@@ -72,7 +72,7 @@ theorem electric_wilsonLine_vacuum_specialUnitary [Nonempty n]
         (system Λ matter).wilsonLine p i j (vacuum E _ φ) :=
   electric_wilsonLine_vacuum Λ matter hT.sum_mul_self_specialUnitary g2 p hp i j φ
 
-/-- **The string tension of `U(N)` at strong coupling**: `(g²/2) (N/2)` for each link. -/
+/-- **The energy of a flux string of `U(N)` at strong coupling**: `(g²/2) (N/2)` for each link. -/
 theorem electric_wilsonLine_vacuum_unitary
     (matter : ∀ v, Matter (unitaryHom n) (Module.End ℂ (MM v)))
     {T : ι → lieAlgebra (unitaryHom n)} (hT : IsColourBasis T) (g2 : ℂ) {x y : V}

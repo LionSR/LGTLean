@@ -1,0 +1,125 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Strong-Coupling Limit of $SU(N)$ Lattice Gauge Theory: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1157. In the strong-coupling limit the Kogut--Susskind Hamiltonian
+is $H_E = \frac{g^2}{2}\sum_e \mathbf{E}_e^2$. The vacuum has no flux on any
+link. A link excited by $U^r$ has the energy $\frac{g^2}{2}C_2(r)$, the excited
+links have to respect the Gauss law, and two static charges are joined by a
+flux line whose energy grows linearly with the distance. The source does not
+state these as theorems: it does not prove that no representation has a smaller
+Casimir than the defining one, nor that no gauge-invariant state has less
+energy than the plaquette or the straight string.
+
+\section{What is proved}
+
+Let $C_F = \frac{N^2-1}{2N}$, and let the link space be that of all
+representative functions of $SU(N)$, without truncation.
+\begin{enumerate}
+\item On one link every nonzero eigenvalue of $\mathbf{E}^2$ is at least $C_F$,
+  the value on the matrix entries of $U$, and
+  $\langle f,\mathbf{E}^2f\rangle\ge C_F\|f-\int f\|^2$ in $L^2(SU(N))$.
+\item On a finite lattice with a cycle the least nonzero eigenvalue of $H_E$ on
+  the gauge-invariant states without charges is
+  $\frac{g^2}{2}C_F$ times the length of a shortest cycle, for $g^2>0$ and
+  $N\ge2$. It is $4\cdot\frac{g^2}{2}C_F$ on the square and hypercubic tori with
+  $L\ge4$ and on the open hypercubic lattices with $L\ge2$, in every dimension
+  $d\ge2$, uniformly in the volume.
+\item With static charges at $x$ and $y$ on which a central element of $SU(N)$
+  acts nontrivially, and no charge of nontrivial $N$-ality elsewhere, every
+  eigenvalue of $H_E$ on the gauge-invariant states is at least
+  $\frac{g^2}{2}C_F\operatorname{dist}(x,y)$. For a quark at $x$ and an antiquark
+  at $y$ this is the least eigenvalue.
+\item With the magnetic term, at every coupling $g^2>0$ and for every path $p$
+  from $x$ to $y$ that follows no link twice, the infima of the energy over the
+  gauge-invariant states satisfy
+  $E(x,y)\le E_0+\frac{g^2}{2}C_F|p|$. The source has no such statement.
+\end{enumerate}
+
+\section{Deviation}
+
+\begin{enumerate}
+\item The source works on the infinite lattice $\mathbb{Z}^d$; the statements
+  are for finite lattices, with constants that do not depend on the size. On a
+  torus with $L\le3$ a flux line winding around the torus is shorter than a
+  plaquette, and the gap is smaller.
+\item The gap and the lower bound on the static energy are those of $H_E$ alone,
+  the limit $g^2\to\infty$ at a fixed lattice spacing. They say nothing about
+  the continuum limit $g^2\to0$. A lower bound with the magnetic term is proved
+  only for $SU(2)$
+  (\texttt{docs/paper-gaps/zcr16\_su2\_mass\_gap\_confinement.tex}).
+\item The states are finite linear combinations of products of representative
+  functions, a dense subspace of $L^2(SU(N)^E)$. That their eigenvalues are the
+  spectrum of the self-adjoint closure of $H_E$ is not formalized. The
+  inequalities for the quadratic form extend to its closure by continuity, but
+  this is not formalized either. The energies $E_0$ and $E(x,y)$ of item~4 are
+  infima over this dense subspace.
+\item For $U(N)$ the sharp bound for one link is not proved.
+\end{enumerate}
+
+\section{Proof of the lower bounds}
+
+The operator $\mathbf{E}^2$ is $\frac12\sum_{ij}e_{ij}e_{ji}$ with $e_{ij}$ the
+electric field of $E_{ij}-\frac1N\delta_{ij}$, and every representative function
+lies in a finite-dimensional invariant space. On a highest weight vector with
+weights $r_i$, $\sum_i r_i=0$, its value is
+$\frac12\bigl(\sum_i r_i^2+\sum_{i<j}(r_i-r_j)\bigr)$ with integers
+$r_i-r_j\ge0$ for $i<j$. If they do not all vanish, there are $k$ and $N-k$ indices
+between which the difference is at least one, so that
+$\sum_{i<j}(r_i-r_j)\ge k(N-k)\ge N-1$ and
+$N\sum_i r_i^2=\sum_{i<j}(r_i-r_j)^2\ge N-1$.
+
+For the lattice expand a gauge-invariant state in products of orthonormal
+eigenfunctions of the links, and call a link excited if its factor is not
+constant. The component with a given set of excited links is again annihilated
+by the Gauss-law generators. If a vertex without charge had exactly one end of an
+excited link, all fields $E_a$ of this end would annihilate the component, and so
+would $\mathbf{E}^2$ of the link. Hence the set has no loose end and contains a
+cycle if it is not empty. With charges, the gauge transformation by a central
+element on a region containing $x$ but not $y$ fixes every component without
+excited links on the boundary of the region and multiplies it by the charge
+$\ne1$. Hence the excited links meet every cut between $x$ and $y$, and there are
+at least $\operatorname{dist}(x,y)$ of them.
+
+\section{Proof of the upper bound}
+
+For a gauge-invariant state $\psi$ without charges let
+$\Phi=\sum_{ij}|i\rangle_x|j\rangle_yW(p)_{ij}\psi$. This state is gauge invariant
+and $\|\Phi\|^2=N\|\psi\|^2$. The Wilson loops commute with $W(p)$. For a link of $p$
+the Leibniz rule gives
+$\sum_{ij}\langle W_{ij}\psi,\mathbf{E}_e^2W_{ij}\psi\rangle
+=N\langle\psi,(\mathbf{E}_e^2+C_F)\psi\rangle$; the cross term contains
+$\operatorname{tr}(U^{-1}T_aU)=\operatorname{tr}T_a=0$. Hence the energy of $\Phi$
+exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
+
+\section{Formal status}
+
+\texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_specialUnitary} and
+\texttt{LGT.RepFunctions.fundamentalCasimir\_mul\_le} (in
+\texttt{LGTLean/Realization/SpecialUnitaryGap.lean}),
+\texttt{LGT.YangMills.isLeast\_strongCoupling\_gap\_girth} and its corollaries
+(in \texttt{LGTLean/Models/YangMills/StrongCouplingGap.lean}),
+\texttt{LGT.YangMills.exists\_eigenvalue\_eq\_and\_le\_static} and
+\texttt{LGT.YangMills.isLeast\_electric\_quarkPair} (in
+\texttt{LGTLean/Models/YangMills/StaticCharges.lean}) and
+\texttt{LGT.YangMills.groundEnergy\_quarkPair\_le} (in
+\texttt{LGTLean/Models/YangMills/StringTensionUpper.lean}). Elimination: the infinite
+lattice is outside the scope of the library; item~3 of the deviations needs the
+theory of the self-adjoint closure.
+
+\end{document}

@@ -1763,7 +1763,13 @@ Stage 10, started:
   proof for both norms (`Reduction/ProductVacuum/BlockNorm.lean`, `OperatorNorm.lean`,
   `LGT.ProductVacuum.IsWeakPerturbationL2.exists_isDressedVacuum`), and for gapped one-site
   Hamiltonians in any basis (`SiteHamiltonian.lean`, `LGT.ProductVacuum.exists_dressed_product`)
-- [ ] the gap and confinement of `SU(N)` at strong coupling: cutoffs of the link space stable under
+- [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
+  `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
+  the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
+  (`Realization/SpecialUnitaryGap.lean`, `Models/YangMills/{StrongCouplingGap,StaticCharges}.lean`)
+- [x] `SU(N)` with the magnetic term, at every coupling: `E(x, y) ≤ E₀ + (g²/2) C_F |p|`
+  (`Models/YangMills/StringTensionUpper.lean`, `LGT.YangMills.groundEnergy_quarkPair_le`)
+- [ ] the gap and confinement of `SU(N)` at strong coupling, with the magnetic term: cutoffs of the link space stable under
   translations, the bound `2|β|N` of the compressed plaquette term, and the limit of the cutoff
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
