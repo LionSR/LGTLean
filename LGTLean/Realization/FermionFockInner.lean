@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.BasisInner
-import LGTLean.Realization.FermionBilinear
+import LGTLean.Realization.FermionFockModes
 
 /-!
 # The inner product of the fermionic Fock space
@@ -296,24 +296,8 @@ theorem secondQ_cdag_apply (M : Matrix n n ℂ) (a : n) (y : Fock n) :
 `LGT.FermionFock.secondQ_mul_c`. -/
 theorem c_secondQ_apply (M : Matrix n n ℂ) (a : n) (y : Fock n) :
     c a (secondQ M y) = ∑ b, M a b • secondQ M (c b y) := by
-  induction y using cdag_induction with
-  | h1 => simp
-  | hadd x y hx hy => simp only [map_add, hx, hy, smul_add, Finset.sum_add_distrib]
-  | hsmul r x hx => simp only [map_smul, hx, Finset.smul_sum, smul_comm r]
-  | hcdag d x hx =>
-    have h1 : ∀ b, M a b • secondQ M (c b (cdag d x)) =
-        (if b = d then M a b • secondQ M x else 0) -
-          ∑ e, M e d • M a b • cdag e (secondQ M (c b x)) := fun b ↦ by
-      rw [c_cdag_apply, map_sub, smul_sub, secondQ_cdag_apply, Finset.smul_sum]
-      split_ifs <;> simp [smul_comm (M a b)]
-    have h2 : ∀ e, M e d • c a (cdag e (secondQ M x)) =
-        (if a = e then M e d • secondQ M x else 0) -
-          ∑ b, M e d • M a b • cdag e (secondQ M (c b x)) := fun e ↦ by
-      rw [c_cdag_apply, smul_sub, hx, map_sum, Finset.smul_sum]
-      split_ifs <;> simp
-    simp only [h1, secondQ_cdag_apply, map_sum, map_smul, h2, Finset.sum_sub_distrib,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    rw [Finset.sum_comm]
+  rw [← Module.End.mul_apply, c_mul_secondQ]
+  simp
 
 /-- **The adjoint of a second quantization**: `⟨Λ(M) u, v⟩ = ⟨u, Λ(M†) v⟩`. -/
 theorem fockInner_secondQ_left (M : Matrix n n ℂ) (u v : Fock n) :

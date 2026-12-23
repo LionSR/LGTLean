@@ -1792,10 +1792,19 @@ aside):
   (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
   `translink`, `gaugedstate`, `psiG`)
 - [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
-  1710.11013 as an instance, once the pairing operators are merged; `configProb_gaugeAct` for
-  unitary representations, from `Λ(U)` unitary; compact groups with the Haar integral
-- [ ] fermionic Gaussian states: the inner product of the Fock space, covariance matrices, norms
-  and overlaps as determinants (1710.11013, lines 418–524; 1507.08837, from line 1876)
+  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
+  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
+  `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
+  product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
+  to scalars correspond to real antisymmetric `Γ` with `Γ² = -1`; the four Statements on `U(1)`
+  invariance; `⟨ψ_S, ψ_T⟩ = det(1 + S†T)` for pairing states, `‖ψ_A‖² = det(1 + A†A)^{1/2}`; the
+  overlap `det((1 - ΓΓ')/2)^{1/2}`
+- [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
+  `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
+  `zc17_gaussian_map_sign.tex`)
+- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
+  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)
