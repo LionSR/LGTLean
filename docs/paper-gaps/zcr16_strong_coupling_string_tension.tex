@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The String Tension at Strong Coupling and Nonzero Magnetic Coupling: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1157. In the strong-coupling limit the Kogut--Susskind Hamiltonian
+is replaced by its electric part $H_E$. A state with $N$ singly excited links
+has energy $\frac{Ng^2}{2}C_2(r)$, two static charges are joined by a flux line,
+and the static potential is linear with string tension
+$\sigma = \frac{g^2}{2}C_2(r)$. These are statements at the order zero in the
+magnetic term.
+
+\section{What is proved}
+
+The theorems of the library keep the magnetic term. They are not statements of
+the source; they show that its picture persists at finite coupling, for the
+pure abelian theories. Let every plaquette have at most $k$ links and every
+link lie in at most $d$ plaquettes. If $4\mathrm{e}\,d(k+1)\le g^4$, compact QED with
+$|l_e|\le M$ on every link has a unique ground state, without charges, of
+energy $E_0$, and every energy with static charges $q\ne0$ at $x$ and $-q$ at
+$y\neq x$ is at least
+\[
+  E_0 + \delta\,\operatorname{dist}(x,y),\qquad
+  \delta = \frac{g^2}{2} - \frac{2\mathrm{e}\,d}{g^2}.
+\]
+The other energies without charges are at least $E_0 + \delta n$, with $n$ the
+least number of links of a nonzero closed flux; $n\ge4$ on the hypercubic torus
+$(\mathbb{Z}_L)^D$ with $L\ge4$. The same holds for the $\mathbb{Z}_N$ theory,
+with $\frac{g^2}{2}$ replaced by $\lambda(1-\cos\frac{2\pi}{N})$ and
+$\frac{1}{g^2}$ by $|\beta|$.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item Only the abelian theories are treated, not $SU(N)$.
+\item Compact QED carries a flux cutoff $M$. The constants do not depend on
+  $M$, but the limit $M\to\infty$ is not taken.
+\item The lattice is finite. The constants do not depend on its size, but the
+  infinite lattice of the source is not formalized.
+\item The lattice spacing is fixed and the coupling is larger than an explicit
+  constant. Nothing is said about the continuum limit, which is approached at
+  weak coupling.
+\item Only the lower bound $\sigma\ge\delta$ is proved, not a matching upper
+  bound.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.StrongCoupling.exists\_isConfiningVacuum\_hamiltonianKS},
+\texttt{LGT.StrongCoupling.exists\_isConfiningVacuum\_hamiltonianZN},
+\texttt{LGT.StrongCoupling.hypercubic\_hamiltonianKS} and
+\texttt{LGT.StrongCoupling.hypercubic\_hamiltonianZN} (in
+\texttt{LGTLean/Examples/StrongCouplingConfinement.lean}), from
+\texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isDressedVacuum} (in
+\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). Elimination: item~2 by the
+convergence of the low eigenvalues of the cut off Hamiltonians as $M\to\infty$,
+as in \texttt{LGTLean/Examples/ZNLimitSpectrum.lean}; item~1 needs
+the representation basis of $SU(N)$ links with a cutoff; items~3 and~4 are
+outside the scope of the library.
+
+\end{document}
