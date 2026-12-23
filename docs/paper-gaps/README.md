@@ -375,6 +375,13 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
+  gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
+  is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
+  the diagonal term has both orders at every corner (line 182); and the square of
+  the transverse field `2 β L_x` gives `β² {L₊, L₋}`, not `4 β² {L₊, L₋}`
+  (arXiv:1208.4299, line 394). The effective Hamiltonian is proved with an explicit
+  error for spins of any size and matter on any finite lattice with plaquettes.
 - `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
   state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
   product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
