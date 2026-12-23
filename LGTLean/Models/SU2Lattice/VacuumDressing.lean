@@ -122,6 +122,22 @@ theorem IsLoopFamily.isHermitian : (loopHamiltonian A plaq g2 β).IsHermitian :=
       Matrix.conjTranspose_conjTranspose, add_comm]
     exact congrArg (· • _) (Complex.conj_ofReal β)
 
+include hA in
+/-- **The matrix of the Hamiltonian is gauge invariant.** -/
+theorem IsLoopFamily.commute_loopHamiltonian (g : V → G) :
+    Commute (Matrix.piKronecker (gaugeMatrix D hD Λ N g)) (loopHamiltonian A plaq g2 β) := by
+  refine Commute.add_right (Matrix.ext fun z y ↦ ?_) (Commute.sum_right _ _ _ fun p _ ↦
+    ((hA.commute g _).add_right (hA.commute g _)).smul_right _)
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_comm]
+  by_cases h : Matrix.piKronecker (gaugeMatrix D hD Λ N g) z y = 0
+  · rw [h, mul_zero, mul_zero]
+  · rw [Matrix.piKronecker_apply] at h
+    congr 2
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    exact congrArg (fun K : Fin (N + 1) ↦ realCasimir g2 K)
+      (fst_eq_of_gaugeMatrix_ne_zero D hD Λ
+        (Finset.prod_ne_zero_iff.mp h e (Finset.mem_univ e))).symm
+
 /-- The magnetic term as an interaction of matrices on the configurations. -/
 def IsLoopFamily.interaction :
     Interaction (fun _ : E ↦ TruncatedLabel N) fun p ↦ (plaq p).2.links where

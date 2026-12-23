@@ -174,7 +174,8 @@ theorem hypercubic_massGap_and_linearConfinement (hL : 4 ≤ L) (hn : 2 ≤ n)
         Ω ≠ 0 ∧ Ω ∈ (RepBasis.pureSystem (truncatedCoupling D hD N) Λ).physical ∧
         pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ω = (E₀ : ℂ) • Ω ∧
         ∀ Ψ ∈ pureTruncatedStates (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n) N,
-          pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ψ = (E₀ : ℂ) • Ψ → ∃ c : ℂ, Ψ = c • Ω) ∧
+          pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ψ = (E₀ : ℂ) • Ψ →
+            ∃ c : ℂ, Ψ = c • Ω) ∧
       (∀ Ψ ∈ pureTruncatedStates (Fin n → ZMod L) ((Fin n → ZMod L) × Fin n) N,
         Ψ ∈ (RepBasis.pureSystem (truncatedCoupling D hD N) Λ).physical → Ψ ≠ 0 → ∀ lam : ℂ,
           pureHamiltonian (truncatedCoupling D hD N) Λ plaq g2 β Ψ = lam • Ψ →
