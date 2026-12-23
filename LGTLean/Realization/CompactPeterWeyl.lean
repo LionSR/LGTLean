@@ -51,7 +51,9 @@ moves there with them.
 
 * `LGT.CompactGroup.IrrepFamily.orthogonal_coeffSpanL2`,
   `LGT.CompactGroup.IrrepFamily.dense_coeffSpanL2` — the Peter–Weyl theorem.
-* `LGT.CompactGroup.exists_equiv_of_orthogonal_eq_bot` — completeness from density.
+* `LGT.CompactGroup.isIrreducible_of_forall_commute`,
+  `LGT.CompactGroup.exists_equiv_of_orthogonal_eq_bot` — irreducibility from a scalar commutant,
+  completeness from density: an explicit family is recognized as an `IrrepFamily`.
 * `LGT.CompactGroup.IrrepFamily.exists_equiv` — completeness for all continuous irreducible
   representations.
 
@@ -127,6 +129,74 @@ theorem isIrreducible_of_forall {m : Type*} [Fintype m] [DecidableEq m] [Nonempt
   · exact bot_ne_top (congrArg Subrepresentation.toSubmodule h)
   · exact (h W.toSubmodule fun g v hv ↦ W.apply_mem_toSubmodule g hv).imp
       (fun h ↦ Subrepresentation.ext h) fun h ↦ Subrepresentation.ext h
+
+omit [TopologicalSpace G] in
+/-- **A unitary matrix representation whose commutant is the scalars is irreducible**, the converse
+of Schur's lemma: the orthogonal projection onto an invariant subspace commutes with the
+representation, hence is zero or the identity. -/
+theorem isIrreducible_of_forall_commute {m : Type*} [Fintype m] [DecidableEq m] [Nonempty m]
+    (D : G →* Matrix m m ℂ) (hU : ∀ g, D g ∈ unitaryGroup m ℂ)
+    (hcomm : ∀ X : Matrix m m ℂ, (∀ g, D g * X = X * D g) → X ∈ Set.range (scalar m)) :
+    (mulVecRepresentation D).IsIrreducible := by
+  refine isIrreducible_of_forall D fun W hW ↦ ?_
+  let e := WithLp.linearEquiv 2 ℂ (m → ℂ)
+  let V : Submodule ℂ (EuclideanSpace ℂ m) := W.comap e.toLinearMap
+  let P : (m → ℂ) →ₗ[ℂ] (m → ℂ) := e.toLinearMap ∘ₗ V.starProjection.toLinearMap ∘ₗ
+    e.symm.toLinearMap
+  have hP : ∀ v, P v ∈ W := fun v ↦ V.starProjection_apply_mem (e.symm v)
+  have hPW : ∀ v ∈ W, P v = v := fun v hv ↦
+    congrArg e (V.starProjection_eq_self_iff.2 (show e.symm v ∈ V from hv))
+  have hinner : ∀ (g : G) (u v : m → ℂ),
+      inner ℂ (e.symm u) (e.symm (D g *ᵥ v)) = inner ℂ (e.symm (D g⁻¹ *ᵥ u)) (e.symm v) := by
+    intro g u v
+    have h : (D g⁻¹)ᴴ = D g := by
+      ext x y
+      rw [conjTranspose_apply, inv_apply_eq_star hU, star_star]
+    change (D g *ᵥ v) ⬝ᵥ star u = v ⬝ᵥ star (D g⁻¹ *ᵥ u)
+    rw [star_mulVec, h, dotProduct_comm, dotProduct_mulVec, dotProduct_comm]
+  have hPD : ∀ g v, D g *ᵥ P v = P (D g *ᵥ v) := by
+    intro g v
+    refine (congrArg e (Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+      (K := V) (u := e.symm (D g *ᵥ v)) (v := e.symm (D g *ᵥ P v)) (hW g _ (hP v)) ?_)).symm
+    intro w hw
+    have h := V.starProjection_inner_eq_zero (e.symm v) (e.symm (D g⁻¹ *ᵥ e w)) (hW g⁻¹ _ hw)
+    have h2 := hinner g (e w) (v - P v)
+    rw [mulVec_sub, map_sub, map_sub] at h2
+    rw [← inner_conj_symm] at h ⊢
+    exact (congrArg _ h2).trans h
+  obtain ⟨c, hc⟩ := hcomm (LinearMap.toMatrix' P) fun g ↦ by
+    refine Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)
+    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_toMatrix', toLin'_apply,
+      hPD]
+  have hcv : ∀ v, P v = c • v := fun v ↦ by
+    rw [← LinearMap.toMatrix'_mulVec, ← hc]
+    ext i
+    simp [scalar_apply, mulVec_diagonal]
+  rcases eq_or_ne c 0 with rfl | hc0
+  · refine Or.inl ((Submodule.eq_bot_iff _).2 fun v hv ↦ ?_)
+    rw [← hPW v hv, hcv, zero_smul]
+  · refine Or.inr ((Submodule.eq_top_iff').2 fun v ↦ ?_)
+    rw [← inv_smul_smul₀ hc0 v, ← hcv]
+    exact W.smul_mem _ (hP v)
+omit [TopologicalSpace G] in
+/-- Two matrix representations are inequivalent when every intertwiner of the first with the second
+vanishes and the first has positive dimension. -/
+theorem isEmpty_equiv_of_forall_intertwine {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
+    [DecidableEq n] [Nonempty m] (A : G →* Matrix m m ℂ) (B : G →* Matrix n n ℂ)
+    (h : ∀ T : Matrix n m ℂ, (∀ g, B g * T = T * A g) → T = 0) :
+    IsEmpty ((mulVecRepresentation A).Equiv (mulVecRepresentation B)) := by
+  refine ⟨fun e ↦ ?_⟩
+  have h0 := h (LinearMap.toMatrix' e.toLinearMap) fun g ↦ by
+    refine Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)
+    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_toMatrix', toLin'_apply]
+    exact (Representation.IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap g v).symm
+  have h1 : e.toLinearMap = 0 := LinearMap.toMatrix'.injective (h0.trans (map_zero _).symm)
+  obtain ⟨i⟩ := ‹Nonempty m›
+  have h2 : e (Pi.single i 1) = e 0 := by
+    rw [map_zero]
+    exact LinearMap.congr_fun h1 _
+  have h3 := congrFun (e.injective h2) i
+  simp at h3
 
 namespace IrrepFamily
 
