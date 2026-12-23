@@ -37,6 +37,8 @@ is unsettled, and moves to QICLean together with `ManyBody.LocalNet`.
 * `ManyBody.basisInner_self_nonneg`, `ManyBody.basisInner_self_eq_zero_iff` — positive
   definiteness.
 * `ManyBody.basisInner_map_left` — a `0`–`1` diagonal operator is self-adjoint.
+* `ManyBody.basisInner_map_of_basis` — a map sending a basis injectively into another, up to
+  phases, preserves the inner products.
 * `ManyBody.dfinsuppBasis_apply` — the vectors of the basis of a direct sum.
 * `ManyBody.basisInner_dfinsuppBasis` — the inner product of a direct sum is the sum of the
   inner products of the summands.
@@ -127,6 +129,27 @@ theorem repr_map_apply_of_basis (b : Module.Basis κ ℂ M) {p : κ → Prop} [D
   by_cases hk : p k
   · simpa [hk] using this
   · simpa [hk] using this
+
+/-- **A linear map sending the basis `b` injectively to vectors of the basis `b'`, up to phases,
+preserves inner products.** -/
+theorem basisInner_map_of_basis {κ' M' : Type*} [AddCommGroup M'] [Module ℂ M']
+    (b : Module.Basis κ ℂ M) (b' : Module.Basis κ' ℂ M') (W : M →ₗ[ℂ] M') {f : κ → κ'}
+    {φ : κ → ℂ} (hf : Function.Injective f) (hφ : ∀ k, star (φ k) * φ k = 1)
+    (hW : ∀ k, W (b k) = φ k • b' (f k)) (u v : M) :
+    basisInner b' (W u) (W v) = basisInner b u v := by
+  classical
+  have h₁ : ∀ i, (basisInner b' (W (b i))).comp W = basisInner b (b i) := fun i ↦
+    b.ext fun j ↦ by
+      rw [LinearMap.comp_apply, hW, hW, map_smul, map_smulₛₗ, LinearMap.smul_apply,
+        basisInner_basis, basisInner_basis, starRingEnd_apply, smul_eq_mul, smul_eq_mul]
+      by_cases hij : i = j
+      · subst hij
+        simpa [mul_comm] using hφ i
+      · simp [hij, hf.ne hij]
+  have h₂ : ((basisInner b').flip (W v)).comp W = (basisInner b).flip v := b.ext fun i ↦ by
+    rw [LinearMap.comp_apply, LinearMap.flip_apply, LinearMap.flip_apply, ← h₁ i,
+      LinearMap.comp_apply]
+  exact LinearMap.congr_fun h₂ u
 
 /-- **An operator diagonal in `b` with entries `0` and `1` is self-adjoint** for
 `basisInner b`. -/
