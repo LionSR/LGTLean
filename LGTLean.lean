@@ -4,12 +4,11 @@ import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
-import LGTLean.Examples.LoopMethodConverse
-import LGTLean.Examples.LoopMethodElectric
-import LGTLean.Examples.LoopMethodElectricConverse
+import LGTLean.Examples.LoopMethodEffective
 import LGTLean.Examples.LoopMethodFermion
 import LGTLean.Examples.LoopMethodFermionFock
 import LGTLean.Examples.LoopMethodLattice
+import LGTLean.Examples.LoopMethodSpectrum
 import LGTLean.Examples.LoopMethodUniform
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10
@@ -226,6 +225,14 @@ import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.FermionModes
+import LGTLean.Net.Feshbach.FourthOrder
+import LGTLean.Net.Feshbach.FourthOrderConstants
+import LGTLean.Net.Feshbach.FourthOrderEigenvalues
+import LGTLean.Net.Feshbach.FourthOrderTerms
+import LGTLean.Net.Feshbach.Resolvent
+import LGTLean.Net.Feshbach.SecondOrder
+import LGTLean.Net.Feshbach.SecondOrderEigenvalues
+import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
@@ -249,6 +256,7 @@ import LGTLean.Net.LocalSchriefferWolff.Iteration
 import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
+import LGTLean.Net.MinMax
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.CommutatorScaling
@@ -269,6 +277,7 @@ import LGTLean.Net.SchriefferWolff.SecondOrder
 import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
+import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
@@ -286,6 +295,7 @@ import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CompactRegularRep
 import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.CompactSpinNetwork
+import LGTLean.Realization.Compression
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
@@ -428,13 +438,6 @@ import LGTLean.Reduction.FermionElimination.RectangularTorusOrder
 import LGTLean.Reduction.FermionElimination.Z2Phase
 import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
-import LGTLean.Reduction.Feshbach
-import LGTLean.Reduction.FeshbachConverse
-import LGTLean.Reduction.FeshbachDiagonal
-import LGTLean.Reduction.FeshbachFourth
-import LGTLean.Reduction.FeshbachFourthConverse
-import LGTLean.Reduction.FeshbachFourthDiagonal
-import LGTLean.Reduction.FeshbachFourthDiagonalConverse
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GaussPenaltyConservation

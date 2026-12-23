@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PenaltyPlaquette
-import LGTLean.Reduction.FeshbachConverse
+import LGTLean.Realization.Compression
 import LGTLean.Reduction.GaussPenaltyBound
 
 /-!
@@ -12,195 +12,59 @@ import LGTLean.Reduction.GaussPenaltyBound
 
 The bosonic proposal of `LGT.PenaltyPlaquette` lives on the Fock space of the links, where the
 hops `a†_p a_q` are unbounded. The hops conserve the total number of atoms, so the Hamiltonian
-`H = λ Σ_n G_n² + Σ_k a†_{p k} a_{q k}` preserves the sector of `N` atoms, which is finite
-dimensional. There the hops are bounded, `‖a†_p a_q‖ ≤ (N + 1) / 2` for `p ≠ q` (because
-`(a†_p a_q)† (a†_p a_q) = n_q (n_p + 1)` and `n_p + n_q ≤ N`), and the sum Gauss law with integer
-charges has the gap `Σ_n ‖G_n x‖² ≥ ‖x‖²` off the gauge-invariant subspace (commuting diagonal
-generators with integer eigenvalues). The Feshbach–Schur bounds of `LGT.GaussPenaltyBound` and
-`LGT.Feshbach` therefore apply with `g = 1`, `c = 2` and `v = |κ| (N + 1) / 2`: for
-`2 |κ| (N + 1) ≤ λ`, the eigenvalues of `H` with `2 |e| ≤ λ` and the eigenvalues of the
-second-order term `-(2λ)⁻¹ P V² P` on the gauge-invariant subspace match in both directions up
-to `O(v³ / λ²)`, and their number is the dimension of that subspace.
+`H = λ Σ_n G_n² + V`, `V = Σ_k t_k a†_{p k} a_{q k}`, preserves the sector of `N` atoms, which is
+finite dimensional. There `‖a†_p a_q‖ ≤ (N + 1) / 2` for `p ≠ q`, because the hop has the matrix
+elements `√n_q √(n_p + 1)` and `n_p + n_q ≤ N`, and the sum Gauss law with integer charges has the
+gap `Σ_n ‖G_n x‖² ≥ ‖x‖²` off the gauge-invariant subspace (commuting diagonal generators with
+integer eigenvalues). `LGT.GaussPenaltyBound` therefore applies with `g = 1`, `c = 2` and any
+`v ≥ Σ_k |t_k| (N + 1) / 2` with `4 v ≤ λ`: the eigenvalues of `H` with `2 |e| ≤ λ` and those of
+the second-order term `-(2λ)⁻¹ P V² P` on the gauge-invariant subspace match in both directions
+up to `2 v³ / λ²`, and their number is the dimension of that subspace.
 
-The sector operators are the compressions of the Fock-space operators of `LGT.Boson` and
-`LGT.PenaltyPlaquette`, not new definitions: `LGT.Compression.compress s Y` has the matrix
-elements `⟨c'| Y |c⟩` for configurations `c, c'` in the finite set `s`, and intertwines the
-embedding `ℓ²(s) → ((E → ℕ) →₀ ℂ)` with `Y` when `Y` preserves `s`. The section
-`LGT.Compression` states no gauge theory, apart from the gap of integer-valued diagonal
-generators, which is stated for `LGT.GaussPenaltyBound.gaugeInvariant`; it belongs next to
-`LGT.FinsuppOperator` and moves there, or to QICLean, once the interface is settled against this
-application.
+*Uniformity in the atom number.* With amplitudes `t_k / N₀`, `N₀` the condensate occupation, and
+`N + 1 ≤ C N₀` atoms, `v = Σ_k |t_k| C / 2` does not depend on `N₀`.
 
-**Scope restriction (sector of fixed atom number, uniform couplings):** the bound is proved on
-the sector of `N` atoms, with hops of unit amplitude closed under reversal and integer charges
-`Δ_n`; the error constant grows with `N`. Hop amplitudes `κ₀ / N₀`, the bound uniform in `N₀`
-and the quantum-rotor approximation `a ≈ √N₀ e^{iθ}` near the condensate are in
-`LGTLean.Examples.PenaltyPlaquetteRotor`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The sector operators are the compressions (`LGT.Compression.compress`) of the Fock-space operators
+of `LGT.Boson` and `LGT.PenaltyPlaquette`, not new definitions.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), the figure
-`fig:Generation-of-plaquette` (lines 1815–1834) and `eq:modgauss` (lines 1842–1844); for the
-second-order effective Hamiltonian, Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793,
-arXiv:1105.0675.
+**Scope restriction (sector of fixed atom number):** the source has the Fock space. The constant
+`v` grows with `N` and with the number of hops, or, with amplitudes `t_k / N₀`, with `C`, which is
+at least of the order of the number of links. The quantum-rotor approximation `a ≈ √N₀ e^{iθ}` near
+the condensate is in `LGTLean.Examples.PenaltyPlaquetteRotor`. See
+`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), lines 1773–1793
+(condensates of `N₀` atoms), the figure `fig:Generation-of-plaquette` (lines 1815–1834) and
+`eq:modgauss` (lines 1842–1844), where no error bound is given.
 
 ## Main definitions
 
-* `LGT.Compression.embed`, `LGT.Compression.compress` — the embedding of `ℓ²(s)` and the
-  compression of an operator on finitely supported functions.
 * `LGT.PenaltyPlaquette.sector` — the configurations of `N` atoms.
-* `LGT.PenaltyPlaquette.gaussSector`, `LGT.PenaltyPlaquette.hopSector` — the sum Gauss law and
-  the hops on the sector.
+* `LGT.PenaltyPlaquette.gaussSector`, `LGT.PenaltyPlaquette.gaugeSector`,
+  `LGT.PenaltyPlaquette.hopSector` — the sum Gauss law, the gauge-invariant subspace and the hops
+  on the sector.
+* `LGT.PenaltyPlaquette.HopFamily.hops`, `LGT.PenaltyPlaquette.HopFamily.hamiltonian`,
+  `LGT.PenaltyPlaquette.HopFamily.secondOrder` — `V`, `H = H_G + V` and `-(2λ)⁻¹ P V² P`.
 
 ## Main results
 
-* `LGT.Compression.embed_compress`, `LGT.Compression.compress_mul`,
-  `LGT.Compression.inner_compress`, `LGT.Compression.shifts_compress` — the compression is
-  multiplicative, respects adjoints and the shift relation.
 * `LGT.Compression.norm_sq_le_sum_norm_sq_compress_diagEnd` — the gap `1` of integer-valued
   diagonal generators.
-* `LGT.PenaltyPlaquette.hop_mul_hop`, `LGT.PenaltyPlaquette.norm_compress_hop_le` —
-  `(a†_q a_p)(a†_p a_q) = n_q (n_p + 1)` and `‖a†_p a_q‖ ≤ (N + 1) / 2` on the sector.
+* `LGT.PenaltyPlaquette.norm_hopSector_le` — `‖a†_p a_q‖ ≤ (N + 1) / 2` on the sector.
 * `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector`,
   `LGT.PenaltyPlaquette.exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector`,
   `LGT.PenaltyPlaquette.card_two_mul_abs_eigenvalues_le_sector` — the second-order effective
   Hamiltonian on the sector, in both directions and with multiplicities.
+* `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector_uniform`,
+  `LGT.PenaltyPlaquette.exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector_uniform` — the
+  same with constants uniform in `N₀`.
 -/
 
 namespace LGT
 
 namespace Compression
 
-open scoped InnerProductSpace
-
-variable {X : Type*} [DecidableEq X] (s : Finset X)
-
-/-- The isometric embedding of `ℓ²(s)` into the finitely supported functions on `X`. -/
-noncomputable def embed : EuclideanSpace ℂ s →ₗ[ℂ] (X →₀ ℂ) :=
-  ∑ c : s, (Finsupp.lsingle (c : X)) ∘ₗ (EuclideanSpace.projₗ c)
-
-/-- The value of the embedding at a configuration. -/
-theorem embed_apply (x : EuclideanSpace ℂ s) (m : X) :
-    embed s x m = ∑ c : s, if (c : X) = m then x c else 0 := by
-  simp [embed, Finsupp.single_apply]
-
-omit [DecidableEq X] in
-/-- On `s`, the embedding returns the coordinates. -/
-theorem embed_apply_coe (x : EuclideanSpace ℂ s) (c : s) : embed s x c = x c := by
-  classical
-  rw [embed_apply]
-  simp_rw [Subtype.coe_inj]
-  simp
-
-omit [DecidableEq X] in
-/-- Off `s`, the embedding vanishes. -/
-theorem embed_apply_of_notMem (x : EuclideanSpace ℂ s) {m : X} (hm : m ∉ s) : embed s x m = 0 := by
-  classical
-  rw [embed_apply]
-  refine Finset.sum_eq_zero fun c _ ↦ ite_eq_right_iff.mpr fun h ↦ absurd (h ▸ c.property) hm
-
-omit [DecidableEq X] in
-/-- The embedding is injective. -/
-theorem embed_injective : Function.Injective (embed s) := by
-  classical
-  intro x y h
-  ext c
-  rw [← embed_apply_coe, ← embed_apply_coe, h]
-
-/-- The embedding maps basis vectors to basis vectors. -/
-theorem embed_single (c : s) (a : ℂ) :
-    embed s (EuclideanSpace.single c a) = Finsupp.single (c : X) a := by
-  simp [embed, PiLp.single_apply, apply_ite (Finsupp.single _)]
-
-/-- `Y` maps the functions supported on `s` to functions supported on `s`. -/
-def Preserves (Y : Module.End ℂ (X →₀ ℂ)) : Prop :=
-  ∀ c ∈ s, ∀ m ∉ s, Y (Finsupp.single c 1) m = 0
-
-/-- **The compression of an operator on `X →₀ ℂ` to `ℓ²(s)`**: the operator with the matrix
-elements `⟨c'| Y |c⟩ = (Y |c⟩)(c')` for `c, c' ∈ s`. -/
-noncomputable def compress (Y : Module.End ℂ (X →₀ ℂ)) : Module.End ℂ (EuclideanSpace ℂ s) :=
-  Matrix.toEuclideanLin (Matrix.of fun c' c : s ↦ Y (Finsupp.single (c : X) 1) c')
-
-variable {s}
-
-/-- The coordinates of a compressed operator applied to a vector. -/
-theorem compress_apply (Y : Module.End ℂ (X →₀ ℂ)) (x : EuclideanSpace ℂ s) (c' : s) :
-    compress s Y x c' = ∑ c : s, Y (Finsupp.single (c : X) 1) c' * x c := by
-  simp [compress, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
-
-omit [DecidableEq X] in
-/-- An operator applied to an embedded vector, expanded in the basis. -/
-theorem apply_embed (Y : Module.End ℂ (X →₀ ℂ)) (x : EuclideanSpace ℂ s) :
-    Y (embed s x) = ∑ c : s, x c • Y (Finsupp.single (c : X) 1) := by
-  simp only [embed, LinearMap.sum_apply, LinearMap.comp_apply, Finsupp.lsingle_apply, map_sum]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [← map_smul, Finsupp.smul_single_one]
-  rfl
-
-/-- **The compression intertwines the embedding** for an operator preserving `s`. -/
-theorem embed_compress {Y : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y)
-    (x : EuclideanSpace ℂ s) : embed s (compress s Y x) = Y (embed s x) := by
-  ext m
-  rw [apply_embed, Finsupp.finsetSum_apply]
-  by_cases hm : m ∈ s
-  · rw [show m = ((⟨m, hm⟩ : s) : X) from rfl, embed_apply_coe, compress_apply]
-    simp [mul_comm]
-  · rw [embed_apply_of_notMem s _ hm]
-    refine (Finset.sum_eq_zero fun c _ ↦ ?_).symm
-    rw [Finsupp.smul_apply, hY c c.property m hm, smul_zero]
-
-omit [DecidableEq X] in
-/-- The product of two operators preserving `s` preserves `s`. -/
-theorem Preserves.mul {Y Z : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y) (hZ : Preserves s Z) :
-    Preserves s (Y * Z) := by
-  classical
-  intro c hc m hm
-  rw [mul_apply_eq_comp, ← embed_single s ⟨c, hc⟩, ← embed_compress hZ,
-    ← embed_compress hY, embed_apply_of_notMem s _ hm]
-
-/-- The compression is multiplicative on operators preserving `s`. -/
-theorem compress_mul {Y Z : Module.End ℂ (X →₀ ℂ)} (hY : Preserves s Y) (hZ : Preserves s Z) :
-    compress s (Y * Z) = compress s Y * compress s Z := by
-  ext1 x
-  apply embed_injective s
-  rw [embed_compress (hY.mul hZ), mul_apply_eq_comp, mul_apply_eq_comp,
-    embed_compress hY, embed_compress hZ]
-
-/-- **Adjoint compressions**: if `⟨c'| Z |c⟩ = conj ⟨c| Y |c'⟩` on `s`, then the compressions
-of `Y` and `Z` are adjoint. -/
-theorem inner_compress {Y Z : Module.End ℂ (X →₀ ℂ)}
-    (h : ∀ c c' : s, Z (Finsupp.single (c : X) 1) c' =
-      starRingEnd ℂ (Y (Finsupp.single (c' : X) 1) c))
-    (x y : EuclideanSpace ℂ s) : ⟪compress s Y x, y⟫_ℂ = ⟪x, compress s Z y⟫_ℂ := by
-  simp only [PiLp.inner_apply, compress_apply, h, RCLike.inner_apply, map_sum, map_mul,
-    Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun c' _ ↦ ?_
-  ring
-
-/-- The compression of a diagonal operator is diagonal. -/
-theorem compress_diagEnd_apply (f : X → ℂ) (x : EuclideanSpace ℂ s) (c : s) :
-    compress s (diagEnd f) x c = f c * x c := by
-  rw [compress_apply]
-  simp only [diagEnd_single, mul_one, Finsupp.single_apply, Subtype.coe_inj, ite_mul, zero_mul]
-  simp
-
-omit [DecidableEq X] in
-/-- A diagonal operator preserves every set of configurations. -/
-theorem preserves_diagEnd (f : X → ℂ) : Preserves s (diagEnd f) := by
-  classical
-  intro c hc m hm
-  rw [diagEnd_single, Finsupp.single_apply]
-  exact ite_eq_right_iff.mpr fun h ↦ absurd (h ▸ hc) hm
-
-/-- The compression of a diagonal operator with real entries on `s` is symmetric. -/
-theorem isSymmetric_compress_diagEnd {f : X → ℂ} (hf : ∀ c ∈ s, starRingEnd ℂ (f c) = f c) :
-    (compress s (diagEnd f)).IsSymmetric := by
-  intro x y
-  refine inner_compress (fun c c' ↦ ?_) x y
-  simp only [diagEnd_single, mul_one, Finsupp.single_apply, Subtype.coe_inj]
-  by_cases h : c = c'
-  · subst h
-    simp [hf c c.property]
-  · simp [h, Ne.symm h]
+variable {X : Type*} [DecidableEq X] {s : Finset X}
 
 /-- **The gap of commuting diagonal operators with integer entries**: if `g_n` takes integer
 values on `s`, then `Σ_n ‖G_n x‖² ≥ ‖x‖²` for `G_n` the compression of `g_n` and `x`
@@ -242,20 +106,26 @@ theorem norm_sq_le_sum_norm_sq_compress_diagEnd {ι : Type*} [Fintype ι] {g : �
         Finset.single_le_sum (f := fun n ↦ ‖g n c‖ ^ 2 * ‖x c‖ ^ 2)
           (fun _ _ ↦ by positivity) (Finset.mem_univ n)
 
-/-- **Compression preserves the shift relation** of a term of the perturbation with the Gauss
-generators, when both preserve `s`. -/
-theorem shifts_compress {ι : Type*} {G : ι → Module.End ℂ (X →₀ ℂ)}
-    {Y : Module.End ℂ (X →₀ ℂ)} {δ : ι → ℂ} (hG : ∀ n, Preserves s (G n)) (hY : Preserves s Y)
-    (h : GaussPenalty.Shifts G Y δ) :
-    GaussPenalty.Shifts (fun n ↦ compress s (G n)) (compress s Y) δ := by
+/-- **Compression preserves the shift relation with diagonal generators**, for every operator:
+matrix elements that are left out do not matter. -/
+theorem shifts_compress_diagEnd {ι : Type*} {g : ι → X → ℂ} {Y : Module.End ℂ (X →₀ ℂ)}
+    {δ : ι → ℂ} (h : GaussPenalty.Shifts (fun n ↦ diagEnd (g n)) Y δ) :
+    GaussPenalty.Shifts (fun n ↦ compress s (diagEnd (g n))) (compress s Y) δ := by
   intro n
-  ext1 x
-  apply embed_injective s
-  have := LinearMap.congr_fun (h n) (embed s x)
-  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
-    one_apply_eq_self] at this ⊢
-  rw [embed_compress (hG n), embed_compress hY, this, embed_compress hY, map_add (embed s),
-    map_smul (embed s), embed_compress (hG n)]
+  ext x c'
+  have h1 : ∀ c : s, g n c' * Y (Finsupp.single (c : X) 1) c' =
+      Y (Finsupp.single (c : X) 1) c' * (g n c + δ n) := fun c ↦ by
+    have h2 := DFunLike.congr_fun (LinearMap.congr_fun (h n) (Finsupp.single (c : X) 1)) (c' : X)
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self, diagEnd_single, diagEnd_apply, mul_one] at h2
+    rw [h2, ← Finsupp.smul_single_one, ← add_smul, map_smul, Finsupp.smul_apply, smul_eq_mul,
+      mul_comm]
+  rw [mul_apply_eq_comp, compress_diagEnd_apply, compress_apply, mul_apply_eq_comp,
+    compress_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, PiLp.add_apply,
+    PiLp.smul_apply, compress_diagEnd_apply, smul_eq_mul, ← add_mul, ← mul_assoc, ← mul_assoc,
+    h1 c]
 
 end Compression
 
@@ -266,6 +136,64 @@ open Boson GaussPenalty GaussPenaltyBound Compression Module.End
 open scoped InnerProductSpace
 
 variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+
+/-! ### The hops on number states -/
+
+section Hop
+
+variable {p q : E}
+
+omit [Fintype E] in
+/-- **The hop on a number state**, with the weight `√n_q √(n_p + 1)`. -/
+theorem hop_single (p q : E) (n : E → ℕ) :
+    (cr p * an q) (Finsupp.single n 1) =
+      Finsupp.single (n - Boson.e q + Boson.e p)
+        (Boson.sq (n q) * Boson.sq ((n - Boson.e q) p + 1)) := by
+  rw [mul_apply_eq_comp, an_single, cr_single, mul_one, mul_comm]
+
+omit [Fintype E] in
+/-- A hop is injective on the occupations with `n_q ≠ 0`, where its weight does not vanish. -/
+theorem hop_injOn {s : Finset (E → ℕ)} {w : (E → ℕ) → ℂ} (hw : ∀ n, w n ≠ 0 → n q ≠ 0) :
+    ∀ n ∈ s, ∀ m ∈ s, w n ≠ 0 → w m ≠ 0 →
+      n - Boson.e q + Boson.e p = m - Boson.e q + Boson.e p → n = m := by
+  intro n _ m _ hn hm h
+  have h' := congrArg (· - Boson.e p) h
+  simp only [add_e_sub_e] at h'
+  rw [← sub_e_add_e (hw n hn), h', sub_e_add_e (hw m hm)]
+
+/-- **The adjoint of a weighted hop**: an operator `|n⟩ ↦ w(n) |n - e_q + e_p⟩` and an operator
+`|n⟩ ↦ z(n) |n - e_p + e_q⟩`, whose weights vanish when there is no atom to move, are adjoint on
+every finite set of configurations if `z(n - e_q + e_p) = conj w(n)` for `n_q ≠ 0`. -/
+theorem inner_compress_hop {s : Finset (E → ℕ)} {Y Z : Module.End ℂ (Fock E)}
+    {w z : (E → ℕ) → ℂ}
+    (hY : ∀ n, Y (Finsupp.single n 1) = Finsupp.single (n - Boson.e q + Boson.e p) (w n))
+    (hZ : ∀ n, Z (Finsupp.single n 1) = Finsupp.single (n - Boson.e p + Boson.e q) (z n))
+    (hw : ∀ n, w n ≠ 0 → n q ≠ 0) (hz : ∀ n, z n ≠ 0 → n p ≠ 0)
+    (h : ∀ n, n q ≠ 0 → z (n - Boson.e q + Boson.e p) = starRingEnd ℂ (w n))
+    (x y : EuclideanSpace ℂ s) : ⟪compress s Y x, y⟫_ℂ = ⟪x, compress s Z y⟫_ℂ := by
+  have key : ∀ {a b : E} {n : E → ℕ}, n a ≠ 0 →
+      n - Boson.e a + Boson.e b - Boson.e b + Boson.e a = n := fun hn ↦ by
+    rw [add_e_sub_e, sub_e_add_e hn]
+  refine inner_compress_of_single hY hZ (fun n hn ↦ ⟨key (hw n hn), h n (hw n hn)⟩)
+    (fun n hn ↦ ⟨key (hz n hn), ?_⟩) x y
+  have h1 := h (n - Boson.e p + Boson.e q) (by simp)
+  rw [key (hz n hn)] at h1
+  rw [h1, Complex.conj_conj]
+
+/-- **The hops `a†_p a_q` and `a†_q a_p` are adjoint** on every finite set of configurations. -/
+theorem inner_compress_cr_mul_an (s : Finset (E → ℕ)) (p q : E) (x y : EuclideanSpace ℂ s) :
+    ⟪compress s (cr p * an q) x, y⟫_ℂ = ⟪x, compress s (cr q * an p) y⟫_ℂ := by
+  have h0 : ∀ {a b : E} {n : E → ℕ}, Boson.sq (n a) * Boson.sq ((n - Boson.e a) b + 1) ≠ 0 →
+      n a ≠ 0 := fun h h0 ↦ h (by rw [h0, Boson.sq_zero, zero_mul])
+  refine inner_compress_hop (hop_single p q) (hop_single q p) (fun _ ↦ h0) (fun _ ↦ h0)
+    (fun n hn ↦ ?_) x y
+  rw [add_e_sub_e, Pi.add_apply, e_self, Pi.sub_apply n _ q, e_self,
+    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn), map_mul, mul_comm]
+  simp only [Boson.sq, Complex.conj_ofReal]
+
+end Hop
+
+/-! ### The sector of `N` atoms -/
 
 variable (E) in
 /-- The configurations of `N` atoms on the links: `n : E → ℕ` with `Σ_e n_e = N`. -/
@@ -298,97 +226,6 @@ theorem preserves_hop (N : ℕ) (p q : E) : Preserves (sector E N) (cr p * an q)
   · rw [hq, Boson.sq_zero, zero_mul, mul_zero]
   · exact absurd (mem_sector.mpr (h ▸ (sum_sub_e_add_e hq p).trans (mem_sector.mp hc))) hm
 
-/-- `√k` is real. -/
-theorem conj_sq (k : ℕ) : starRingEnd ℂ (Boson.sq k) = Boson.sq k :=
-  Complex.conj_ofReal _
-
-omit [Fintype E] in
-/-- **The adjoint of the hop `a†_p a_q` is `a†_q a_p`**, in matrix elements:
-`⟨c'| a†_q a_p |c⟩ = conj ⟨c| a†_p a_q |c'⟩`. -/
-theorem hop_apply_single_eq_conj (p q : E) (c c' : E → ℕ) :
-    (cr q * an p) (Finsupp.single c 1) c' =
-      starRingEnd ℂ ((cr p * an q) (Finsupp.single c' 1) c) := by
-  classical
-  simp only [mul_apply_eq_comp, an_single, cr_single, Finsupp.single_apply, mul_one]
-  by_cases hcp : c p = 0
-  · rw [hcp, Boson.sq_zero, mul_zero, ite_self, eq_comm, map_eq_zero, ite_eq_right_iff]
-    intro h
-    exfalso
-    have := congrFun h p
-    rw [Pi.add_apply, e_self, hcp] at this
-    omega
-  by_cases hc'q : c' q = 0
-  · rw [hc'q, Boson.sq_zero, mul_zero, ite_self, map_zero, ite_eq_right_iff]
-    intro h
-    exfalso
-    have := congrFun h q
-    rw [Pi.add_apply, e_self, hc'q] at this
-    omega
-  have hiff : c - Boson.e p + Boson.e q = c' ↔ c' - Boson.e q + Boson.e p = c := by
-    constructor
-    · rintro rfl
-      rw [add_e_sub_e, sub_e_add_e hcp]
-    · rintro rfl
-      rw [add_e_sub_e, sub_e_add_e hc'q]
-  by_cases h : c - Boson.e p + Boson.e q = c'
-  · rw [ite_eq_left h, ite_eq_left (hiff.mp h), map_mul, conj_sq, conj_sq]
-    have h1 : (c - Boson.e p) p + 1 = c p := by
-      rw [Pi.sub_apply, e_self]
-      omega
-    subst h
-    rw [add_e_sub_e, h1, Pi.add_apply, e_self]
-    ring
-  · rw [ite_eq_right h, ite_eq_right (mt hiff.mpr h), map_zero]
-
-omit [Fintype E] in
-/-- `(a†_q a_p)(a†_p a_q) = n_q (n_p + 1)` for `p ≠ q`. -/
-theorem hop_mul_hop {p q : E} (hpq : p ≠ q) :
-    cr q * an p * (cr p * an q) = diagEnd fun n ↦ (n q : ℂ) * (n p + 1) :=
-  Finsupp.lhom_ext fun n z ↦ by
-    simp only [mul_apply_eq_comp, an_single, cr_single, diagEnd_single]
-    by_cases hn : n q = 0
-    · simp [hn]
-    rw [add_e_sub_e, sub_e_add_e hn, Pi.add_apply, e_self, sub_e_apply_of_ne hpq,
-      Pi.sub_apply, e_self, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn),
-      show Boson.sq (n q) * (Boson.sq (n p + 1) * (Boson.sq (n p + 1) * (Boson.sq (n q) * z))) =
-        Boson.sq (n q) * Boson.sq (n q) * (Boson.sq (n p + 1) * Boson.sq (n p + 1)) * z by ring,
-      sq_mul_sq, sq_mul_sq]
-    congr 1
-    push_cast
-    ring
-
-/-- `n_q (n_p + 1) ≤ ((N + 1) / 2)²` for `N` atoms and `p ≠ q`. -/
-theorem mul_le_sq {N : ℕ} {n : E → ℕ} (hn : n ∈ sector E N) {p q : E} (hpq : p ≠ q) :
-    (n q : ℝ) * (n p + 1) ≤ ((N + 1) / 2) ^ 2 := by
-  have h : n p + n q ≤ N := by
-    rw [← mem_sector.mp hn, ← Finset.sum_pair hpq]
-    exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-  have h' : (n p : ℝ) + n q ≤ N := by exact_mod_cast h
-  nlinarith [sq_nonneg ((n q : ℝ) - n p - 1)]
-
-/-- **A hop on the sector of `N` atoms has norm at most `(N + 1) / 2`.** -/
-theorem norm_compress_hop_le (N : ℕ) {p q : E} (hpq : p ≠ q)
-    (x : EuclideanSpace ℂ (sector E N)) :
-    ‖compress (sector E N) (cr p * an q) x‖ ≤ (N + 1) / 2 * ‖x‖ := by
-  have hadj := inner_compress (s := sector E N) (Y := cr p * an q) (Z := cr q * an p)
-    (fun c c' ↦ hop_apply_single_eq_conj p q c c')
-  have hsq : ‖compress (sector E N) (cr p * an q) x‖ ^ 2 =
-      ∑ c : sector E N, ((c : E → ℕ) q * ((c : E → ℕ) p + 1) : ℝ) * ‖x c‖ ^ 2 := by
-    rw [@norm_sq_eq_re_inner ℂ, hadj, ← mul_apply_eq_comp,
-      ← compress_mul (preserves_hop N q p) (preserves_hop N p q), hop_mul_hop hpq,
-      PiLp.inner_apply, map_sum]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, RCLike.inner_apply, mul_assoc, RCLike.mul_conj, ← RCLike.ofReal_pow,
-      mul_comm, RCLike.re_ofReal_mul]
-    simp only [RCLike.re_to_complex, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
-      Complex.add_re, Complex.one_re, Complex.add_im, Complex.one_im]
-    ring
-  have hle : ‖compress (sector E N) (cr p * an q) x‖ ^ 2 ≤ ((N + 1) / 2 * ‖x‖) ^ 2 := by
-    rw [hsq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    exact Finset.sum_le_sum fun c _ ↦
-      mul_le_mul_of_nonneg_right (mul_le_sq c.property hpq) (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hle
-
 variable (Λ : Lattice V E)
 
 /-- The sum Gauss law `G_n` on the sector of `N` atoms, with integer charges `d`: the
@@ -403,11 +240,6 @@ theorem gaussSector_eq (d : V → ℤ) (N : ℕ) :
     gaussSector Λ d N =
       fun v ↦ compress (sector E N) (diagEnd fun n ↦ ∑ e, inc Λ v e * (n e : ℂ) - (d v : ℂ)) :=
   rfl
-
-/-- The hop `a†_p a_q` on the sector of `N` atoms: the compression of the hop on the Fock
-space. Source: arXiv:1503.02312, `fig:Generation-of-plaquette`. -/
-noncomputable def hopSector (N : ℕ) (p q : E) : Module.End ℂ (EuclideanSpace ℂ (sector E N)) :=
-  compress (sector E N) (cr p * an q)
 
 omit [Fintype V] [DecidableEq E] in
 /-- With integer charges, the sum Gauss law takes integer values. -/
@@ -437,136 +269,220 @@ theorem gap_gaussSector (d : V → ℤ) (N : ℕ) :
     fun v c _ ↦ gauss_int Λ d v c
   exact norm_sq_le_sum_norm_sq_compress_diagEnd hg hx
 
+/-- **The gauge-invariant subspace of the sector of `N` atoms.** -/
+noncomputable abbrev gaugeSector (d : V → ℤ) (N : ℕ) :
+    Submodule ℂ (EuclideanSpace ℂ (sector E N)) :=
+  gaugeInvariant (gaussSector Λ d N)
+
+/-- The penalty vanishes on the gauge-invariant subspace. -/
+theorem penalty_apply_of_mem_gaugeSector (d : V → ℤ) (N : ℕ) (l : ℂ) :
+    ∀ x ∈ gaugeSector Λ d N, penalty (gaussSector Λ d N) l x = 0 := fun _ hx ↦
+  penalty_apply_of_isGaugeInvariant _ (mem_gaugeInvariant.mp hx)
+
+/-- **The penalty is at least `λ`** off the gauge-invariant subspace. -/
+theorem gap_penalty_gaussSector (d : V → ℤ) (N : ℕ) {l : ℝ} (hl : 0 ≤ l) :
+    ∀ x ∈ (gaugeSector Λ d N)ᗮ,
+      l * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, penalty (gaussSector Λ d N) (l : ℂ) x⟫_ℂ := by
+  simpa only [mul_one] using gap_penalty (isSymmetric_gaussSector Λ d N) hl (gap_gaussSector Λ d N)
+
+/-- The hop `a†_p a_q` on the sector of `N` atoms: the compression of the hop on the Fock
+space. Source: arXiv:1503.02312, `fig:Generation-of-plaquette`. -/
+noncomputable def hopSector (N : ℕ) (p q : E) : Module.End ℂ (EuclideanSpace ℂ (sector E N)) :=
+  compress (sector E N) (cr p * an q)
+
 omit [Fintype V] in
 /-- **A hop on the sector shifts the Gauss law by `inc p - inc q`.** -/
 theorem shifts_hopSector (d : V → ℤ) (N : ℕ) {p q : E} (hpq : p ≠ q) :
     Shifts (gaussSector Λ d N) (hopSector N p q) fun v ↦ inc Λ v p - inc Λ v q :=
-  shifts_compress (fun _ ↦ preserves_diagEnd _) (preserves_hop N p q) (shifts_hop Λ _ hpq)
+  shifts_compress_diagEnd (shifts_hop Λ _ hpq)
 
-omit [Fintype V] [DecidableEq V] in
-/-- `hopSector` unfolds to the compression of the hop. -/
-theorem hopSector_apply (N : ℕ) (p q : E) (x : EuclideanSpace ℂ (sector E N)) :
-    hopSector N p q x = compress (sector E N) (cr p * an q) x :=
-  rfl
-
-omit [Fintype V] [DecidableEq V] in
-/-- **The sum of the hops is symmetric** when the family of hops is closed under reversal. -/
-theorem isSymmetric_sum_hopSector {κ : Type*} [Fintype κ] (N : ℕ) {p q : κ → E} (σ : κ ≃ κ)
-    (hσ : ∀ k, p (σ k) = q k ∧ q (σ k) = p k) :
-    (∑ k, hopSector N (p k) (q k)).IsSymmetric := by
-  intro x y
-  simp only [LinearMap.sum_apply, sum_inner, inner_sum]
-  rw [← Equiv.sum_comp σ (fun k ↦ ⟪x, hopSector N (p k) (q k) y⟫_ℂ)]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [hopSector_apply, hopSector_apply, (hσ k).1, (hσ k).2]
-  exact inner_compress (fun c c' ↦ hop_apply_single_eq_conj (p k) (q k) c c') x y
-
-omit [Fintype V] [DecidableEq V] in
-/-- **The sum of the hops on the sector of `N` atoms has norm at most `|κ| (N + 1) / 2`.** -/
-theorem norm_sum_hopSector_le {κ : Type*} [Fintype κ] (N : ℕ) {p q : κ → E}
-    (hpq : ∀ k, p k ≠ q k) (x : EuclideanSpace ℂ (sector E N)) :
-    ‖(∑ k, hopSector N (p k) (q k)) x‖ ≤ Fintype.card κ * (N + 1) / 2 * ‖x‖ := by
-  rw [LinearMap.sum_apply]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun k _ ↦
-    (hopSector_apply N _ _ x).symm ▸ norm_compress_hop_le N (hpq k) x).trans ?_)
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  ring_nf
-  rfl
+/-- **A hop on the sector of `N` atoms has norm at most `(N + 1) / 2`**: its matrix elements are
+`√n_q √(n_p + 1)` with `n_p + n_q ≤ N`. -/
+theorem norm_hopSector_le (N : ℕ) {p q : E} (hpq : p ≠ q) (x : EuclideanSpace ℂ (sector E N)) :
+    ‖hopSector N p q x‖ ≤ (N + 1) / 2 * ‖x‖ := by
+  refine norm_compress_le_of_single (fun n _ ↦ hop_single p q n)
+    (hop_injOn fun n h h0 ↦ h (by rw [h0, Boson.sq_zero, zero_mul])) (by positivity) fun n _ ↦ ?_
+  have h : (n : E → ℕ) p + (n : E → ℕ) q ≤ N := by
+    refine le_of_le_of_eq ?_ (mem_sector.mp n.property)
+    rw [← Finset.sum_pair hpq]
+    exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  have h' : ((n : E → ℕ) p : ℝ) + (n : E → ℕ) q ≤ N := by exact_mod_cast h
+  rw [sub_e_apply_of_ne hpq, norm_mul, Boson.sq, Boson.sq, Complex.norm_real, Complex.norm_real,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  have h1 := two_mul_le_add_sq √(((n : E → ℕ) q : ℕ) : ℝ) √(((n : E → ℕ) p + 1 : ℕ) : ℝ)
+  rw [Real.sq_sqrt (Nat.cast_nonneg _), Real.sq_sqrt (Nat.cast_nonneg _)] at h1
+  push_cast at h1 ⊢
+  linarith
 
 variable {Λ}
 
-/-- The hypotheses of `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder` on the sector. -/
-private theorem sector_spec {κ : Type*} (d : V → ℤ) (N : ℕ) {p q : κ → E}
-    {a b c : κ → V} (hpq : ∀ k, p k ≠ q k) (hac : ∀ k, a k ≠ c k)
-    (hp : ∀ k v, inc Λ v (p k) = (if v = a k then 1 else 0) + (if v = b k then 1 else 0))
-    (hq : ∀ k v, inc Λ v (q k) = (if v = b k then 1 else 0) + (if v = c k then 1 else 0)) :
-    (∀ k, Shifts (gaussSector Λ d N) (hopSector N (p k) (q k))
-      fun v ↦ inc Λ v (p k) - inc Λ v (q k)) ∧
-    ∀ k, ∑ v, (inc Λ v (p k) - inc Λ v (q k)) ^ 2 = ((2 : ℝ) : ℂ) :=
-  ⟨fun k ↦ shifts_hopSector Λ d N (hpq k), fun k ↦ by
-    rw [sum_sq_shift Λ (hac k) (hp k) (hq k)]
-    norm_num⟩
+/-! ### The Hamiltonian and its second-order effective Hamiltonian -/
+
+section Effective
+
+variable {κ : Type*} [Fintype κ] (h : HopFamily Λ κ) (d : V → ℤ) (N : ℕ)
+
+namespace HopFamily
+
+/-- **The hops `V = Σ_k t_k a†_{p k} a_{q k}`** on the sector of `N` atoms. -/
+noncomputable def hops : Module.End ℂ (EuclideanSpace ℂ (sector E N)) :=
+  ∑ k, h.amp k • hopSector N (h.p k) (h.q k)
+
+/-- **The Hamiltonian `H = λ Σ_n G_n² + V`** on the sector of `N` atoms. Source:
+arXiv:1503.02312, `eq:HG` (lines 1749–1760). -/
+noncomputable def hamiltonian (l : ℝ) : Module.End ℂ (EuclideanSpace ℂ (sector E N)) :=
+  penalty (gaussSector Λ d N) (l : ℂ) + h.hops N
+
+/-- **The second-order effective Hamiltonian `-(2λ)⁻¹ P V² P`** on the gauge-invariant subspace of
+the sector of `N` atoms. Source: arXiv:1503.02312, lines 1815–1834. -/
+noncomputable def secondOrder (l : ℝ) : Module.End ℂ (gaugeSector Λ d N) :=
+  Feshbach.effectiveOn (gaugeSector Λ d N) (h.hops N) (((l * 2 : ℝ) : ℂ)⁻¹ • 1)
+
+theorem hops_apply (x : EuclideanSpace ℂ (sector E N)) :
+    h.hops N x = ∑ k, h.amp k • hopSector N (h.p k) (h.q k) x := by
+  simp [hops]
+
+/-- The sum of the hops is symmetric. -/
+theorem isSymmetric_hops : (h.hops N).IsSymmetric :=
+  h.isSymmetric_sum_smul fun k x y ↦ by
+    rw [h.p_rev, h.q_rev]
+    exact inner_compress_cr_mul_an _ _ _ x y
+
+/-- The Hamiltonian is symmetric. -/
+theorem isSymmetric_hamiltonian (l : ℝ) : (h.hamiltonian d N l).IsSymmetric :=
+  (isSymmetric_penalty (isSymmetric_gaussSector Λ d N) l).add (h.isSymmetric_hops N)
+
+/-- The second-order effective Hamiltonian is symmetric. -/
+theorem isSymmetric_secondOrder (l : ℝ) : (h.secondOrder d N l).IsSymmetric :=
+  Feshbach.isSymmetric_effectiveOn_smul_one (h.isSymmetric_hops N)
+    (by rw [map_inv₀, Complex.conj_ofReal])
+
+/-- **The hops on the sector of `N` atoms have norm at most `Σ_k |t_k| (N + 1) / 2`.** -/
+theorem norm_hops_le (x : EuclideanSpace ℂ (sector E N)) :
+    ‖h.hops N x‖ ≤ h.weight * (N + 1) / 2 * ‖x‖ := by
+  rw [hops_apply]
+  exact (h.norm_sum_smul_le fun k ↦ norm_hopSector_le N (h.ne k) x).trans_eq (by ring)
+
+omit [Fintype E] [DecidableEq E] in
+theorem bound_nonneg : 0 ≤ h.weight * (N + 1) / 2 := by
+  have := h.weight_nonneg
+  positivity
+
+theorem norm_hops_le_of_le {v : ℝ} (hv : h.weight * (N + 1) / 2 ≤ v)
+    (x : EuclideanSpace ℂ (sector E N)) : ‖h.hops N x‖ ≤ v * ‖x‖ :=
+  (h.norm_hops_le N x).trans (mul_le_mul_of_nonneg_right hv (norm_nonneg x))
+
+omit [Fintype E] [DecidableEq E] in
+/-- **Uniformity in the condensate occupation**: on the sector of `N + 1 ≤ C N₀` atoms, hops of
+amplitudes `t_k / N₀` have norm at most `Σ_k |t_k| C / 2`. -/
+theorem weight_scale_inv_le {C : ℝ} {N₀ : ℕ} (hN : (N + 1 : ℝ) ≤ C * N₀) :
+    (h.scale (N₀ : ℝ)⁻¹).weight * (N + 1) / 2 ≤ h.weight * C / 2 := by
+  have hN₀ : (0 : ℝ) < N₀ := by
+    rcases Nat.eq_zero_or_pos N₀ with rfl | h0
+    · have : (0 : ℝ) ≤ N := N.cast_nonneg
+      simp only [Nat.cast_zero, mul_zero] at hN
+      linarith
+    · exact_mod_cast h0
+  rw [h.weight_scale, abs_of_pos (inv_pos.mpr hN₀)]
+  have h1 : (N₀ : ℝ)⁻¹ * (N + 1) ≤ C := by rwa [inv_mul_le_iff₀ hN₀, mul_comm]
+  have := mul_le_mul_of_nonneg_left h1 h.weight_nonneg
+  linarith
+
+omit [Fintype κ] in
+/-- Every hop shifts the Gauss law. -/
+theorem shifts (k : κ) : Shifts (gaussSector Λ d N) (h.amp k • hopSector N (h.p k) (h.q k))
+    fun v ↦ inc Λ v (h.p k) - inc Λ v (h.q k) :=
+  (shifts_hopSector Λ d N (h.ne k)).smul _
+
+omit [Fintype E] [DecidableEq E] [Fintype κ] in
+theorem sum_sq_ofReal (k : κ) :
+    ∑ v, (inc Λ v (h.p k) - inc Λ v (h.q k)) ^ 2 = ((2 : ℝ) : ℂ) := by
+  rw [h.sum_sq k]
+  norm_num
+
+/-- **The scalar resolvent `(2λ)⁻¹`** inverts the penalty on the image of the gauge-invariant
+subspace under the hops. -/
+theorem resolvent_apply {l : ℝ} (hl : 0 < l) :
+    ∀ x ∈ gaugeSector Λ d N,
+      (((l * 2 : ℝ) : ℂ)⁻¹ • 1 : Module.End ℂ _) (h.hops N x) ∈ (gaugeSector Λ d N)ᗮ ∧
+        penalty (gaussSector Λ d N) (l : ℂ) ((((l * 2 : ℝ) : ℂ)⁻¹ • 1 : Module.End ℂ _)
+          (h.hops N x)) = h.hops N x :=
+  resolvent_spec (isSymmetric_gaussSector Λ d N) (mul_ne_zero hl.ne' two_ne_zero) (h.shifts d N)
+    h.sum_sq_ofReal
+
+end HopFamily
+
+variable {l v : ℝ} (hl : 0 < l) (hv : h.weight * (N + 1) / 2 ≤ v) (hv4 : 4 * v ≤ l)
+include hl hv hv4
 
 /-- **The second-order effective Hamiltonian of the bosonic proposal on the sector of `N`
-atoms.** For hops `a†_{p k} a_{q k}` between links meeting `a k, b k` and `b k, c k`
-(`a k ≠ c k`), closed under reversal, the penalty `λ Σ_n G_n²` of the sum Gauss law with
-integer charges, and `2 |κ| (N + 1) ≤ λ`, every eigenvalue `e` of `H = H_G + V` with
-`2 |e| ≤ λ` lies within `8 v³ / λ²` of an eigenvalue of `-(2λ)⁻¹ P V² P` on the
-gauge-invariant subspace, with `v = |κ| (N + 1) / 2`. Source: arXiv:1503.02312, `eq:HG`
-(lines 1749–1760), `fig:Generation-of-plaquette` (lines 1815–1834) and `eq:modgauss`;
-Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
-theorem exists_hasEigenvalue_secondOrder_sector {κ : Type*} [Fintype κ] (d : V → ℤ) (N : ℕ)
-    {p q : κ → E} {a b c : κ → V} (hpq : ∀ k, p k ≠ q k) (hac : ∀ k, a k ≠ c k)
-    (hp : ∀ k v, inc Λ v (p k) = (if v = a k then 1 else 0) + (if v = b k then 1 else 0))
-    (hq : ∀ k v, inc Λ v (q k) = (if v = b k then 1 else 0) + (if v = c k then 1 else 0))
-    (σ : κ ≃ κ) (hσ : ∀ k, p (σ k) = q k ∧ q (σ k) = p k) {l : ℝ} (hl : 0 < l)
-    (hl4 : 2 * Fintype.card κ * (N + 1) ≤ l) {e : ℝ} (he : 2 * |e| ≤ l)
-    {ψ : EuclideanSpace ℂ (sector E N)} (hψ0 : ψ ≠ 0)
-    (hψ : (penalty (gaussSector Λ d N) (l : ℂ) + ∑ k, hopSector N (p k) (q k)) ψ =
-      (e : ℂ) • ψ) :
-    ∃ μ : ℝ, HasEigenvalue (Feshbach.effectiveOn (gaugeInvariant (gaussSector Λ d N))
-        (∑ k, hopSector N (p k) (q k)) (((l * 2 : ℝ) : ℂ)⁻¹ • 1)) μ ∧
-      |e - μ| ≤ 8 * (Fintype.card κ * (N + 1) / 2) ^ 3 / l ^ 2 := by
-  obtain ⟨hV, hc⟩ := sector_spec d N hpq hac hp hq
-  have h := exists_hasEigenvalue_secondOrder (isSymmetric_gaussSector Λ d N) hl one_pos
-    (gap_gaussSector Λ d N) two_ne_zero hV hc (isSymmetric_sum_hopSector N σ hσ)
-    (by positivity) (norm_sum_hopSector_le N hpq) (by rw [mul_one]; linarith)
-    (by rwa [mul_one]) hψ0 hψ
-  rwa [mul_one] at h
+atoms**: for `v ≥ Σ_k |t_k| (N + 1) / 2` with `4 v ≤ λ`, every eigenvalue `e` of
+`H = λ Σ_n G_n² + Σ_k t_k a†_{p k} a_{q k}` (sum Gauss law with integer charges) with `2 |e| ≤ λ`
+lies within `2 v³ / λ²` of an eigenvalue of `-(2λ)⁻¹ P V² P` on the gauge-invariant subspace.
+Source: arXiv:1503.02312, `eq:HG` (lines 1749–1760), `fig:Generation-of-plaquette`
+(lines 1815–1834) and `eq:modgauss`. -/
+theorem exists_hasEigenvalue_secondOrder_sector {e : ℝ} (he : 2 * |e| ≤ l)
+    (hψ : HasEigenvalue (h.hamiltonian d N l) e) :
+    ∃ μ : ℝ, HasEigenvalue (h.secondOrder d N l) μ ∧ |e - μ| ≤ 2 * v ^ 3 / l ^ 2 := by
+  have h1 := exists_hasEigenvalue_secondOrder (isSymmetric_gaussSector Λ d N) hl one_pos
+    (gap_gaussSector Λ d N) two_ne_zero (h.shifts d N) h.sum_sq_ofReal
+    ((h.bound_nonneg N).trans hv)
+    (h.norm_hops_le_of_le N hv) (by rwa [mul_one]) (h.isSymmetric_hops N) (by rwa [mul_one]) hψ
+  rwa [mul_one] at h1
 
-/-- **The converse on the sector**: under the hypotheses of
-`LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector`, every eigenvalue `μ` of
-`-(2λ)⁻¹ P V² P` on the gauge-invariant subspace lies within `2 v³ / λ²` of an eigenvalue `e`
-of `H_G + V` with `2 |e| ≤ λ`, with `v = |κ| (N + 1) / 2`. Source: arXiv:1503.02312,
-lines 1749–1760 and 1815–1834; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
-theorem exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector {κ : Type*} [Fintype κ]
-    (d : V → ℤ) (N : ℕ) {p q : κ → E} {a b c : κ → V} (hpq : ∀ k, p k ≠ q k)
-    (hac : ∀ k, a k ≠ c k)
-    (hp : ∀ k v, inc Λ v (p k) = (if v = a k then 1 else 0) + (if v = b k then 1 else 0))
-    (hq : ∀ k v, inc Λ v (q k) = (if v = b k then 1 else 0) + (if v = c k then 1 else 0))
-    (σ : κ ≃ κ) (hσ : ∀ k, p (σ k) = q k ∧ q (σ k) = p k) {l : ℝ} (hl : 0 < l)
-    (hl4 : 2 * Fintype.card κ * (N + 1) ≤ l) {μ : ℝ}
-    (hμ : HasEigenvalue (Feshbach.effectiveOn (gaugeInvariant (gaussSector Λ d N))
-        (∑ k, hopSector N (p k) (q k)) (((l * 2 : ℝ) : ℂ)⁻¹ • 1)) μ) :
-    ∃ e : ℝ, HasEigenvalue (penalty (gaussSector Λ d N) (l : ℂ) + ∑ k, hopSector N (p k) (q k))
-        e ∧ 2 * |e| ≤ l ∧ |e - μ| ≤ 2 * (Fintype.card κ * (N + 1) / 2) ^ 3 / l ^ 2 := by
-  obtain ⟨hV, hc⟩ := sector_spec d N hpq hac hp hq
-  have hG := isSymmetric_gaussSector Λ d N
-  have hK : ∀ x ∈ gaugeInvariant (gaussSector Λ d N), penalty (gaussSector Λ d N) (l : ℂ) x = 0 :=
-    fun x hx ↦ penalty_apply_of_isGaugeInvariant _ (mem_gaugeInvariant.mp hx)
-  have h := Feshbach.exists_hasEigenvalue_of_hasEigenvalue_effectiveOn
-    (isSymmetric_penalty hG l) hK (mul_pos hl one_pos)
-    (gap_penalty hG hl.le (gap_gaussSector Λ d N)) (isSymmetric_sum_hopSector N σ hσ)
-    (by positivity) (norm_sum_hopSector_le N hpq) (by rw [mul_one]; linarith)
-    (resolvent_spec hG (mul_ne_zero hl.ne' two_ne_zero) hV hc) hμ
-  simp only [mul_one] at h
-  exact h
+/-- **The converse on the sector**: every eigenvalue `μ` of `-(2λ)⁻¹ P V² P` on the
+gauge-invariant subspace lies within `2 v³ / λ²` of an eigenvalue `e` of `H` with `2 |e| ≤ λ`.
+Source: arXiv:1503.02312, lines 1749–1760 and 1815–1834. -/
+theorem exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector {μ : ℝ}
+    (hμ : HasEigenvalue (h.secondOrder d N l) μ) :
+    ∃ e : ℝ, HasEigenvalue (h.hamiltonian d N l) e ∧ 2 * |e| ≤ l ∧
+      |e - μ| ≤ 2 * v ^ 3 / l ^ 2 := by
+  have h1 := exists_hasEigenvalue_of_hasEigenvalue_secondOrder (isSymmetric_gaussSector Λ d N) hl
+    one_pos (gap_gaussSector Λ d N) two_ne_zero (h.shifts d N) h.sum_sq_ofReal
+    ((h.bound_nonneg N).trans hv)
+    (h.norm_hops_le_of_le N hv) (by rwa [mul_one]) (h.isSymmetric_hops N) hμ
+  rwa [mul_one] at h1
 
 /-- **The low-energy spectrum on the sector has the dimension of the gauge-invariant subspace**:
-under the hypotheses of `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector`, the
-number of eigenvalues `e` of `H_G + V` with `2 |e| ≤ λ`, counted with multiplicity, is the
-dimension of the gauge-invariant subspace of the sector. Source: arXiv:1503.02312, lines
-1749–1760; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
-theorem card_two_mul_abs_eigenvalues_le_sector {κ : Type*} [Fintype κ] (d : V → ℤ) (N : ℕ)
-    {p q : κ → E} {a b c : κ → V} (hpq : ∀ k, p k ≠ q k) (hac : ∀ k, a k ≠ c k)
-    (hp : ∀ k v, inc Λ v (p k) = (if v = a k then 1 else 0) + (if v = b k then 1 else 0))
-    (hq : ∀ k v, inc Λ v (q k) = (if v = b k then 1 else 0) + (if v = c k then 1 else 0))
-    (σ : κ ≃ κ) (hσ : ∀ k, p (σ k) = q k ∧ q (σ k) = p k) {l : ℝ} (hl : 0 < l)
-    (hl4 : 2 * Fintype.card κ * (N + 1) ≤ l) {n : ℕ}
+the number of eigenvalues `e` of `H` with `2 |e| ≤ λ`, counted with multiplicity, is that
+dimension. Source: arXiv:1503.02312, lines 1749–1760. -/
+theorem card_two_mul_abs_eigenvalues_le_sector {n : ℕ}
     (hn : Module.finrank ℂ (EuclideanSpace ℂ (sector E N)) = n) :
-    (Finset.univ.filter fun i ↦ 2 * |((isSymmetric_penalty (isSymmetric_gaussSector Λ d N) l).add
-        (isSymmetric_sum_hopSector N σ hσ)).eigenvalues hn i| ≤ l).card =
-      Module.finrank ℂ (gaugeInvariant (gaussSector Λ d N)) := by
-  obtain ⟨hV, hc⟩ := sector_spec d N hpq hac hp hq
-  have hG := isSymmetric_gaussSector Λ d N
-  have hK : ∀ x ∈ gaugeInvariant (gaussSector Λ d N), penalty (gaussSector Λ d N) (l : ℂ) x = 0 :=
-    fun x hx ↦ penalty_apply_of_isGaugeInvariant _ (mem_gaugeInvariant.mp hx)
-  have h := Feshbach.card_two_mul_abs_eigenvalues_le (isSymmetric_penalty hG l) hK
-    (mul_pos hl one_pos) (gap_penalty hG hl.le (gap_gaussSector Λ d N))
-    (isSymmetric_sum_hopSector N σ hσ) (by positivity) (norm_sum_hopSector_le N hpq)
-    (by rw [mul_one]; linarith) (resolvent_spec hG (mul_ne_zero hl.ne' two_ne_zero) hV hc) hn
-  simp only [mul_one] at h
-  exact h
+    (Finset.univ.filter fun i ↦ 2 * |(h.isSymmetric_hamiltonian d N l).eigenvalues hn i| ≤ l).card
+      = Module.finrank ℂ (gaugeSector Λ d N) := by
+  have h1 := card_window (isSymmetric_gaussSector Λ d N) hl
+    one_pos (gap_gaussSector Λ d N) two_ne_zero (h.shifts d N) h.sum_sq_ofReal
+    (h.norm_hops_le_of_le N hv) (by rwa [mul_one]) (h.isSymmetric_hops N) hn
+  simp only [mul_one] at h1
+  exact h1
+
+omit hv hv4
+
+variable {C : ℝ} {N₀ : ℕ} (hN : (N + 1 : ℝ) ≤ C * N₀) (hl4 : 2 * h.weight * C ≤ l)
+include hN hl4
+
+/-- **A bound uniform in the atom number**: with amplitudes `t_k / N₀`, so that `a†_p a_q / N₀` is
+of order one near the condensate occupation `N₀`, on the sector of `N + 1 ≤ C N₀` atoms and for
+`2 Σ_k |t_k| C ≤ λ`, every eigenvalue `e` of `H` with `2 |e| ≤ λ` lies within `2 v³ / λ²` of an
+eigenvalue of the second-order effective Hamiltonian, with `v = Σ_k |t_k| C / 2` independent of
+`N₀`. Source: arXiv:1503.02312, lines 1773–1793 (condensates of `N₀` atoms on the links), `eq:HG`
+(lines 1749–1760) and `fig:Generation-of-plaquette` (lines 1815–1834). -/
+theorem exists_hasEigenvalue_secondOrder_sector_uniform {e : ℝ} (he : 2 * |e| ≤ l)
+    (hψ : HasEigenvalue ((h.scale (N₀ : ℝ)⁻¹).hamiltonian d N l) e) :
+    ∃ μ : ℝ, HasEigenvalue ((h.scale (N₀ : ℝ)⁻¹).secondOrder d N l) μ ∧
+      |e - μ| ≤ 2 * (h.weight * C / 2) ^ 3 / l ^ 2 :=
+  exists_hasEigenvalue_secondOrder_sector _ d N hl (h.weight_scale_inv_le N hN) (by linarith) he hψ
+
+/-- **The converse, uniformly in the atom number.** Source: arXiv:1503.02312, lines 1773–1793,
+1749–1760 and 1815–1834. -/
+theorem exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector_uniform {μ : ℝ}
+    (hμ : HasEigenvalue ((h.scale (N₀ : ℝ)⁻¹).secondOrder d N l) μ) :
+    ∃ e : ℝ, HasEigenvalue ((h.scale (N₀ : ℝ)⁻¹).hamiltonian d N l) e ∧ 2 * |e| ≤ l ∧
+      |e - μ| ≤ 2 * (h.weight * C / 2) ^ 3 / l ^ 2 :=
+  exists_hasEigenvalue_of_hasEigenvalue_secondOrder_sector _ d N hl (h.weight_scale_inv_le N hN)
+    (by linarith) hμ
+
+end Effective
 
 end PenaltyPlaquette
 

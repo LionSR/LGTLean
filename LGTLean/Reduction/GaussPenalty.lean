@@ -129,6 +129,12 @@ theorem secondOrder_eq {κ : Type*} [Fintype κ] (lam c : 𝕜) {V : κ → Modu
   simp only [mul_apply_eq_comp, hR _ (penalty_apply_sum lam c hV hc hv), map_smul, neg_smul]
 
 omit [Fintype ι] in
+/-- A scalar multiple of an operator shifting the Gauss generators by `δ` shifts them by `δ`. -/
+theorem Shifts.smul {V : Module.End 𝕜 M} {δ : ι → 𝕜} (hV : Shifts G V δ) (a : 𝕜) :
+    Shifts G (a • V) δ := fun n ↦ by
+  rw [mul_smul_comm, hV n, smul_mul_assoc]
+
+omit [Fintype ι] in
 /-- Products of terms shift by the sum of the shifts. -/
 theorem Shifts.mul {V W : Module.End 𝕜 M} {δ δ' : ι → 𝕜} (hV : Shifts G V δ)
     (hW : Shifts G W δ') : Shifts G (V * W) (δ + δ') := by

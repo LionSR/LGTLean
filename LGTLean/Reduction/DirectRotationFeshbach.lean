@@ -24,11 +24,11 @@ The second-order coefficient of the Schrieffer–Wolff expansion is `-P V R V P`
 
 `‖H_SW - (P V P - P V R V P)‖ ≤ (125 / 8) ‖V‖³ / Δ²`,
 
-for any dimension (`LGT.DirectRotationFeshbach.norm_effective_sub_le`). In `LGT.Feshbach` the
-two sides are compared through eigenvectors, where the energy dependence of the Schur complement
-is estimated. Here the comparison is between operators, and the eigenvalues, with their
-multiplicities, follow from the unitary equivalence. The specialization to a Gauss-law penalty
-is `LGT.DirectRotationFeshbach.norm_effective_add_secondOrder_le`.
+for any dimension (`LGT.DirectRotationFeshbach.norm_effective_sub_le`). In
+`LGTLean.Net.Feshbach.SecondOrder` the two sides are compared through quadratic forms, level by
+level. Here the comparison is between operators, and the eigenvalues, with their multiplicities,
+follow from the unitary equivalence. The specialization to a Gauss-law penalty is
+`LGT.DirectRotationFeshbach.norm_effective_add_secondOrder_le`.
 
 The first two sections state no gauge theory and belong in QICLean, with `LGT.Feshbach`.
 

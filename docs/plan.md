@@ -1458,49 +1458,51 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Realization/CompactSpinNetwork.lean`; `SU(2)`: `Models/SU2Lattice/SpinNetworkL2.lean`)
 - [ ] `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by
   `D^{1/2}_{mm'}`; spin networks with matter on `L²(G^E)`
-- [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
-  eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
-  eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension
-  (`Reduction/Feshbach.lean`, `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder`,
-  `Reduction/GaussPenaltyBound.lean`); the general bound mentions no gauge theory and moves
-  to QICLean
-- [x] the converse direction of the Feshbach–Schur bound, with multiplicities, by min–max on
-  the trial spaces `(1 - RV)W` and `W ⊕ Kᗮ` (`Reduction/FeshbachConverse.lean`,
-  `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_effectiveOn_le`: the sorted eigenvalues are
-  within `2 v³ / Δ²`, exactly `dim K` of them in `2 |e| ≤ Δ`), and the sector of `N` atoms of
-  the bosonic proposal as compressions of the Fock-space operators
+- [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834), in both
+  directions with multiplicities: for `H₀ = 0` on `K`, `H₀ ≥ Δ` on `Kᗮ` and `4‖V‖ ≤ Δ`, the
+  min–max levels (`Net/MinMax.lean`) of `H₀ + V` below `dim K` are within `2‖V‖³/Δ²` of those of
+  `-P V R V P`, on a Hilbert space of any dimension (`Net/Feshbach/SecondOrder.lean`,
+  `LGT.Feshbach.abs_level_sub_level_effectiveOn_le`); in finite dimension these are the sorted
+  eigenvalues, exactly `dim K` of them in `2 |e| ≤ Δ` (`Net/Feshbach/SecondOrderEigenvalues.lean`,
+  `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_effectiveOn_le`); for `λ Σ G_n² + V` and
+  `-(λc)⁻¹ P V² P`, `LGT.GaussPenaltyBound.abs_level_sub_level_secondOrder_le` and
+  `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder` (`Reduction/GaussPenaltyBound.lean`).
+  The files of `Net/` mention no gauge theory and move to QICLean
+- [x] the self-energy, the energy-dependent effective Hamiltonian, at every order with explicit
+  errors, in any dimension (`Net/Feshbach/SelfEnergy.lean`; 1105.0675, lines 232–305)
+- [x] the sector of `N` atoms of the bosonic proposal as compressions of the Fock-space operators,
+  for a family of hops with arbitrary complex amplitudes `t_k` (`LGT.PenaltyPlaquette.HopFamily`)
   (`Examples/PenaltyPlaquetteSector.lean`,
   `LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector` and its converse,
-  `v = |κ| (N + 1) / 2`, gap `1` for integer charges)
-- [x] a bound uniform in the atom number: hop amplitudes `κ₀ / N₀` on the sector of
-  `N ≤ C N₀ - 1` atoms give both Feshbach–Schur directions with `v = |κ₀| |κ| C / 2`
+  `v = Σ_k |t_k| (N + 1) / 2`, gap `1` for integer charges)
+- [x] a bound uniform in the atom number: hop amplitudes `t_k / N₀` on the sector of
+  `N ≤ C N₀ - 1` atoms give both Feshbach–Schur directions with `v = Σ_k |t_k| C / 2`
   (`LGT.PenaltyPlaquette.exists_hasEigenvalue_secondOrder_sector_uniform` and its converse,
-  `Examples/PenaltyPlaquetteRotor.lean`; 1503.02312 lines 1773–1793)
+  `Examples/PenaltyPlaquetteSector.lean`; 1503.02312 lines 1773–1793)
 - [x] the quantum-rotor limit `a ≈ √N₀ e^{iθ}` near the condensate: the excess `n - N₀` reads
   the flux-basis link operators of `LGT.AbelianFlux` on the atoms (`fluxPullback`, `rotorHop`
   `= U_p U_q†`); on states within `δ` of `N₀`, `‖a†_p a_q / N₀ - U_p U_q†‖ ≤ (2δ+1)/N₀ +
   δ(δ+1)/N₀²`, the second-order term and the effective Hamiltonian follow, products of rotor
   hops are the plaquettes `U₁U₂†U₃U₄†` and constants, and approximate eigenvalues of the rotor
-  plaquette Hamiltonian lie within `r + O(κ₀²|κ|²δ/(λN₀)) + 2v³/λ²` of the atomic spectrum
-  (`LGT.PenaltyPlaquette.exists_hasEigenvalue_of_rotor`)
-- [x] a fourth-order Feshbach–Schur bound (`Reduction/FeshbachFourth.lean`,
-  `LGT.Feshbach.exists_hasEigenvalue_fourthOrderOn`, one direction, error `32 v⁵/Δ⁴` when
-  `PVP = 0` and `PVRVRVP = 0` on `K`) and the loop method on one plaquette
-  (`Examples/LoopMethodBound.lean`): parity kills orders 1 and 3, the second order is the
-  constant `-2ε²/Δ`, and `H_eff = -2ε²/Δ + 2ε⁴/Δ³ - (ε⁴/Δ³)(U_□ + U_□†)` on the low space,
-  every eigenvalue of `H` near 0 within `1024 |ε|⁵/Δ⁴` of its spectrum (1503.02312
-  lines 2367–2379; arXiv:1105.0675)
-- [x] the loop method on several plaquettes (`Examples/LoopMethodLattice.lean`): one ancilla on
-  each plaquette, with commuting projections and hops; the cross terms cancel exactly at fourth
-  order, `H_eff = −2Σεᵢ²/Δ + 2Σεᵢ⁴/Δ³ − Δ⁻³Σεᵢ⁴(U_□ᵢ+U_□ᵢ†)`
-  (`LGT.LoopMethodLattice.Lattice.fourthOrderOn_eq`), with global eigenvalue bounds
-  (`Lattice.exists_hasEigenvalue_plaquette`, error `1024 (Σ|εᵢ|)⁵/Δ⁴` for `8Σ|εᵢ| ≤ Δ`)
-- [x] for the loop method, the converse with multiplicities
-  (`Reduction/FeshbachFourthConverse.lean`: the sorted eigenvalues of `H₀ + V` in the window are
-  within `20 v⁵/Δ⁴` of those of `H_eff`, and within `32 v⁶/Δ⁵` when `P V R² V R V P = 0` and
-  `P V R V R V R V R V P = 0`) and its application to one plaquette and to several plaquettes
-  (`Examples/LoopMethodConverse.lean`: both order-five words vanish by parity, giving the
-  plaquette spectrum with multiplicities to `2048 (Σ|εᵢ|)⁶/Δ⁵`)
+  plaquette Hamiltonian lie within `r + O(w²δ/(λN₀)) + 2v³/λ²`, `w = Σ_k |t_k|`, of the atomic
+  spectrum (`LGT.PenaltyPlaquette.exists_hasEigenvalue_of_rotor`,
+  `Examples/PenaltyPlaquetteRotor.lean`)
+- [x] the fourth-order Feshbach–Schur bound, with multiplicities and a block-diagonal term, in any
+  dimension (`Net/Feshbach/FourthOrder.lean`,
+  `LGT.Feshbach.abs_level_sub_level_fourthOrder_add_le`): for `P V P = 0` and `D` commuting with
+  `H₀`, the levels of `H₀ + D + V` are those of `P D P + H_eff`; with `D = 0` the error is
+  `14 v⁵/Δ⁴` when `P V R V R V P = 0`, and `32 v⁶/Δ⁵` when also `P V R² V R V P = 0` and
+  `P V R V R V R V R V P = 0`; the sorted eigenvalues are in
+  `Net/Feshbach/FourthOrderEigenvalues.lean`
+  (`LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_fourthOrderOn_le`)
+- [x] the loop method on any finite family of plaquettes (1503.02312 lines 2367–2379), one ancilla
+  on each, with commuting projections and hops (`Examples/LoopMethodBound.lean`,
+  `Examples/LoopMethodLattice.lean`): parity kills the odd orders and the cross terms cancel exactly
+  at fourth order, `H_eff = −2Σεᵢ²/Δ + 2Σεᵢ⁴/Δ³ − Δ⁻³Σεᵢ⁴(U_□ᵢ+U_□ᵢ†)`, on a Hilbert space of any
+  dimension (`LGT.LoopMethodLattice.Lattice.fourthOrderOn_eq`, `Examples/LoopMethodEffective.lean`);
+  the spectrum in the window with multiplicities, in both directions, to `2048 (Σ|εᵢ|)⁶/Δ⁵` for
+  `8Σ|εᵢ| ≤ Δ` (`Lattice.abs_eigenvalues_sub_plaquette_le`,
+  `Lattice.exists_hasEigenvalue_plaquette`, `Examples/LoopMethodSpectrum.lean`)
 - [x] for the loop method on commuting ancillas, bounds uniform in the size of the lattice
   (`Examples/LoopMethodUniform.lean`, `Reduction/CommonEigenvector.lean`): `H = Σᵢ hᵢ` with
   commuting plaquette Hamiltonians; under `8|εᵢ| ≤ Δ` for each plaquette, the spectrum of `H` on
@@ -1516,19 +1518,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `H_eff = −4ε²/Δ + 4ε⁴/Δ³ − (2ε⁴/Δ³)(U_□ + U_□†)`, the source's coefficient and sign
   (`fourthOrderOn_eq_two`); the spectrum with multiplicities to `2048(Σ|ε_s|)⁶/Δ⁵`
   (`abs_eigenvalues_sub_loop_le`)
-- [x] the electric term of [AngMom] in the loop method (arXiv:1303.5040v3, lines 1031–1139): a
-  fourth-order bound for `H₀ + D + V` with `D` commuting with `H₀`
-  (`Reduction/FeshbachFourthDiagonal.lean`, `LGT.Feshbach.exists_hasEigenvalue_fourthOrder_add`,
-  error `32v²(v+d)³/Δ⁴ + 4cv/Δ²`, the mixed terms bounded through `‖[D, V]‖ ≤ c`), and on several
-  plaquettes with commuting ancillas the effective Hamiltonian `P H_E P` plus the plaquette term
-  (`Examples/LoopMethodElectric.lean`, `LGT.LoopMethodLattice.Lattice.exists_hasEigenvalue_electric`;
-  scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
-- [x] the converse with multiplicities for the loop method with the electric term
-  (`Reduction/FeshbachFourthDiagonalConverse.lean`, `Examples/LoopMethodElectricConverse.lean`):
-  exactly the lowest `dim K` eigenvalues of `H₀ + D + V` lie in the window `2|e| ≤ Δ`, and,
-  sorted, they are within `512v⁶/Δ⁵ + 32dv⁴/Δ⁴ + 64cv/Δ²` of those of `P D P + H_eff`
-  (`LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_fourthOrder_add_le`, to QICLean;
-  `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`)
+- [x] the electric term of [AngMom] in the loop method (arXiv:1303.5040v3, lines 1031–1139), on
+  several plaquettes with commuting ancillas: for `D` commuting with the ancillas, `‖D‖ ≤ d`,
+  `‖[D, V]‖ ≤ c` and `v = 2Σ|εᵢ|`, exactly the lowest `dim K` eigenvalues of `H₀ + D + V` lie in the
+  window `2|e| ≤ Δ`, and, sorted, they are within `32v⁶/Δ⁵ + 16dv⁴/Δ⁴ + 4cv/Δ²` of those of
+  `P D P + H_eff`; for the min–max levels, in any dimension
+  (`LGT.LoopMethodLattice.Lattice.abs_level_sub_level_electric_le`,
+  `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`,
+  `Examples/LoopMethodSpectrum.lean`; scope restriction
+  `docs/paper-gaps/zcr13_loop_electric_term.tex`)
 - [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
   sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
   bound); for the electric term, the explicit mixed terms
@@ -1557,17 +1555,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the rotor limit as an operator statement (`Examples/PenaltyPlaquetteRotorWindow.lean`):
   with the electric energy `g Σ_e δ_e²` added to the second-order effective Hamiltonians of the
   atoms and of the rotor, their compressions to the gauge-invariant states with `|δ_e| ≤ δ`
-  (truncated compact QED) agree spectrally to `O(κ₀²|κ|²δ/(λN₀))` by Weyl's bound
+  (truncated compact QED) agree spectrally to `O(w²δ/(λN₀))` by Weyl's bound
   (`abs_eigenvalues_compressOn_rotorEffective_sub_le`), and the untruncated effective theories
   agree for `g > 0` up to the tail term `4s√((λ_i+s)/(gδ²))`
   (`abs_eigenvalues_atomicEffective_sub_rotorEffective_le`), in both directions and with
   multiplicity; the gauge-free lemmas are in `Reduction/WeylPerturbation.lean` (to QICLean)
-- [x] the Feshbach–Schur bound with the electric energy (`Reduction/FeshbachDiagonal.lean`,
+- [x] the Feshbach–Schur bound with the electric energy (`Net/Feshbach/SecondOrder.lean`,
   `Examples/PenaltyPlaquetteElectric.lean`): for `H₀ + D + V` with `D ≥ 0` symmetric preserving
   `K`, the low eigenvalues match those of `PDP − PVRVP` index by index with error
   `2v³/Δ² + (2v²/Δ² + a)(μ_j + v²/Δ) + b` for `2(μ_j + v) ≤ Δ`, where `a`, `b` come from a
-  relative bound of `D` on the excitations (`abs_eigenvalues_sub_eigenvalues_add_le`, to
-  QICLean); for `gΣδ²` (a hop moves `‖δ‖` by at most `√2`), `H_G + gΣδ² + V` has the low
+  relative bound of `D` on the excitations (`LGT.Feshbach.abs_level_sub_level_le` in any dimension,
+  `abs_eigenvalues_sub_eigenvalues_add_le`, to QICLean); for `gΣδ²` (a hop moves `‖δ‖` by at most
+  `√2`), `H_G + gΣδ² + V` has the low
   spectrum of `atomicEffective` up to `2v³/λ² + 5v²/(2λ²)(μ_j + v²/λ) + gv²/λ²`
   (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
   of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
