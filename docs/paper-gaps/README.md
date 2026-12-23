@@ -177,6 +177,14 @@ Notes:
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
+- `adhh15_local_observables.tex` (false-source, resolved): the theorem of
+  1509.05386 on local observables under `νN + D̂` (line 838) fails with a
+  constant independent of the volume, the form quoted by 2007.00668, for times
+  of order `ν` and later; the conservation laws are not affected.
+- `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
+  coefficients of 2007.00668 grow exponentially with the volume, so that the
+  quoted theorem needs a protection strength that does as well; coefficients
+  that separate the values on regions of bounded size suffice.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`

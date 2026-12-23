@@ -274,7 +274,12 @@ connectedness hypotheses must be supplied), arXiv:2410.18947 (self-contained
 proofs; the theorems need left and right injectivity of the link tensors,
 which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
-### Stage 9b. Error bounds for quantum simulation, in general form
+### Stage 9. Digital simulation (optional)
+
+Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
+arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
+
+### Stage 10. Error bounds for quantum simulation, in general form
 
 The errors of a quantum simulation of a lattice gauge theory have four origins. For each the
 library proves a theorem about an arbitrary system, with explicit constants and as few
@@ -288,11 +293,6 @@ belong in QICLean.
 | energy penalty, at all energies and long times | local Schrieffer–Wolff at every order for `λ Σ_x N_x + H` on any net of local algebras; for the best order an error quasi-exponentially small in `λ` and conservation of `Σ_x N_x` for times as long (1509.05386, `thm: mainstatic`, `thm: conservation d`) | the violation of the Gauss law under `λ Σ_v G_v²` or `λ Σ_v c_v G_v` (2007.00668) |
 | product formula | order `p` with nested commutators (1912.08854), in any Banach algebra where the exponentials are contractions | electric, magnetic and matter terms on any lattice (1804.02082) |
 | truncation of the link space | leakage and truncation of the Hamiltonian for `H = H_W + H_R`, `H_W` changing a quantum number by at most one (2110.06942) | `U(1)` flux, `SU(2)` spin, bosonic matter |
-
-### Stage 9. Digital simulation (optional)
-
-Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
-arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
 ## 4. Existing material to reuse
 
@@ -1560,7 +1560,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   a local Schrieffer–Wolff rotation gives `H_G + V ≅ H_G + T` up to `300 |κ| z² J³ / λ²`, with `T`
   commuting with `H_G` and equal to `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace; sorted
   eigenvalues agree, and the ground energy per hop is bounded above by the effective one
-  (`Reduction/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
+  (`Net/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
   `Reduction/GaussPenaltyUniform.lean`, bosons with at most `M` atoms per link in
   `Examples/PenaltyPlaquetteUniform.lean`); the first four files belong in QICLean
 - [x] equality of the ground energies at every size for a `ℤ_m` Gauss law
@@ -1758,6 +1758,20 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
+- [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
+  net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
+  spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
+  (`Net/LocalSchriefferWolff/`, `Net/PeriodicAverage.lean`, `Net/GapAverage.lean`)
+- [x] conservation of the dressed charge, of the effective Hamiltonian and of local charges for
+  times exponential in `λ` (`Net/LocalSchriefferWolff/Conservation.lean`)
+- [x] the Gauss laws under `λ Σ_v G_v²` (violation per vertex at most `2 ‖H‖₀/λ` at all times)
+  and under `λ Σ_v c_v G_v` with coefficients that separate the values on small regions
+  (`Reduction/GaussPenaltyConservation.lean`); the compliant coefficients of 2007.00668 grow
+  exponentially with the volume (`hlmjh20_compliant_sequences.tex`)
+- [x] the second-order effective Hamiltonian as the first step of the iteration
+  (`Reduction/SchriefferWolffIteration.lean`)
+- [ ] the driven version of 1509.05386, infinite sets of sites, the number of colours of the
+  separating coefficients, and a lattice model as an instance
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left

@@ -1,0 +1,96 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Local Observables under the Effective Hamiltonian at Long Times}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Abanin, De Roeck, Ho and Huveneers, \emph{A rigorous theory of many-body
+prethermalization for periodically driven and closed quantum systems},
+arXiv:1509.05386, file \texttt{slowheating\_nonperturbative\_submitted.tex},
+lines 838--848. For $G=\nu N+H$, with $N$ a sum of commuting terms $N_x$ with
+integer spectrum and $\widehat D$ the effective Hamiltonian of
+\texttt{thm: mainstatic}, the theorem states for a local operator $O$
+\begin{equation}\label{eq:claim}
+  \bigl\|e^{itG}Oe^{-itG}-e^{it(\nu N+\widehat D)}Oe^{-it(\nu N+\widehat D)}\bigr\|
+  \le\frac{K_3(O)}{\nu},\qquad 0\le t\le e^{r_1n_*},
+\end{equation}
+with some $K_3(O)$. The dependence of $K_3(O)$ on the volume is not stated.
+Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668,
+\texttt{main.tex}, lines 239--247 (\texttt{eq:norm\_of\_operator}), quote it
+with a constant that is \emph{independent of $\nu$ and of the volume}, and use it
+for $O=G_j$ (lines 252--253).
+
+\section{Gap}
+
+With a constant independent of the volume, \eqref{eq:claim} is false. The proof
+compares the two evolutions in the rotated frame, where the difference is
+controlled by $\widehat V$ and a Lieb--Robinson bound, and then removes the
+unitary $Y$ ``by using that these unitaries are locally close to identity''
+(line 847). This is applied to $O$, for which $\|Y^*OY-O\|\le K(O)/\nu$ holds, but
+also to the evolved operator $X=e^{it(\nu N+\widehat D)}Oe^{-it(\nu N+\widehat D)}$,
+whose region grows with $t$. For an operator on $\ell$ sites
+$\|Y^*XY-X\|$ is in general of the order $\min(1,\ell/\nu)$, so that the argument
+needs $t\ll\nu$.
+
+\paragraph{Counterexample.} On the sites $1,\dots,L$ let $a_x$ be hard-core
+bosons, let $X_x,Y_x,Z_x$ be the Pauli matrices of a second system of qubits, and
+\[
+  N=\sum_x\tfrac12(1-Z_x),\qquad
+  D_0=\sum_x\bigl(a_x^\dagger a_{x+1}Z_x+\mathrm{h.c.}\bigr),\qquad
+  G=U^*(\nu N+D_0)U,\qquad U=\prod_xe^{i\theta Y_x/2},
+\]
+with $\theta=g/\nu$. Then $G=\nu N+H$, where
+$H=\nu(U^*NU-N)+U^*D_0U$ has terms on one and two sites, bounded uniformly in $\nu$
+and $L$. Let $\widehat D$ be \emph{any} operator that commutes with $N$, and
+$O=a_1^\dagger$, which commutes with $N$. The second evolution of $O$ in
+\eqref{eq:claim} commutes with $N$ and with $\Pi=\prod_xZ_x=(-1)^N$. Let
+$O_t=e^{itG}Oe^{-itG}$. Since $U$ commutes with $O$, \eqref{eq:claim} would give
+$\|\Pi O_t\Pi-O_t\|\le2K_3(O)/\nu$. But
+$O_t=U^*e^{it(\nu N+D_0)}Oe^{-it(\nu N+D_0)}U$. On a state without bosons the
+operator $e^{itD_0}a_1^\dagger e^{-itD_0}$ creates one boson,
+\[
+  \sum_xk_t(x)\,a_x^\dagger\prod_{y<x}Z_y,\qquad \sum_x|k_t(x)|^2=1,
+\]
+where $|k_t(x)|$ are the amplitudes of a free particle that starts at the end of
+the chain. Up to signs of $\theta$, $U^*Z_yU=Z_ye^{i\theta Y_y}$ and
+$\Pi U^*Z_yU\Pi=Z_ye^{-i\theta Y_y}$. On the product of the eigenvectors $\eta$ of
+$Y_y$ with $Y_y\eta=\eta$, the vector $\prod_{y<x}Z_ye^{\pm i\theta Y_y}\eta^{\otimes L}$
+equals $e^{\pm i\theta(x-1)}\prod_{y<x}Z_y\,\eta^{\otimes L}$, whence
+\[
+  \|\Pi O_t\Pi-O_t\|^2\ge\sum_x|k_t(x)|^2\,\bigl|e^{2i\theta(x-1)}-1\bigr|^2 .
+\]
+A free particle spreads ballistically, so for $t$ of the order $\nu/g$ and
+$L\gg t$ the right-hand side is of order one, while \eqref{eq:claim} requires
+$O(\nu^{-2})$ up to a time exponential in $\nu$ apart from logarithms.
+$\square$
+
+\paragraph{What remains true.} For a fixed volume, \eqref{eq:claim} holds with a
+constant that grows with it. In the rotated frame the comparison holds with a
+polynomial dependence on $t$, as in the theorem for the driven system
+(line 736), where $Y=1$ at the times considered. The conservation laws of
+\texttt{thm: conservation d} are not affected.
+
+\section{Formal status}
+
+The theorem is not formalized and not used. In
+\texttt{LGTLean/Net/LocalSchriefferWolff/Conservation.lean},
+\texttt{ManyBody.CommutatorSolution.norm\_flow\_local\_charge\_sub\_le} gives a
+statement independent of the volume and valid for times exponential in $\lambda$ for
+those local operators that commute with all operators on few sites that commute
+with $N$. Such an operator does not spread under $\widehat D$, and $Y$ is
+compared with the identity only on the operator itself. The counterexample is
+not formalized.
+
+\end{document}
