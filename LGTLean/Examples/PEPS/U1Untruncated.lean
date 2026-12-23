@@ -26,7 +26,8 @@ and on the virtual legs, and all integer charges on the vertices. The vertex ten
   (`LGT.AbelianFlux.integerLink`) and integer charges. The fluxes in the support of `β_e` are
   arbitrary integers, the spaces and the operators are not truncated.
 * If no weight vanishes and the lattice has a link, infinitely many coefficients are nonzero.
-  Such a state is given here by its coefficients only.
+  Such a state is given here by its coefficients only; if they are square summable it is a vector
+  of the Hilbert space, see `LGTLean/Examples/PEPS/U1Normalizable.lean`.
 
 The state is nonzero as soon as the weights do not vanish on one flux configuration, such as the
 one without flux and charge.
