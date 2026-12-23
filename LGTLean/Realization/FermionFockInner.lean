@@ -27,7 +27,7 @@ The inner product is conjugate-linear in the first argument. The Fock space gets
 Sources: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 410–418 (`ψ†_m` is the adjoint
 of `ψ_m`); the expectation values in the covariance matrices of Zohar, Burrello, Wahl and Cirac,
 arXiv:1507.08837, `U1PEPS.tex`, lines 1884–1898, and Zohar and Cirac, arXiv:1710.11013, `MC.tex`,
-lines 430–434, are those of this inner product.
+lines 428–432, are those of this inner product.
 
 ## Main definitions
 

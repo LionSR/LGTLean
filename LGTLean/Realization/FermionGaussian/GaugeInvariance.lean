@@ -161,7 +161,7 @@ section Basis
 variable {n : Type*} [Fintype n] [LinearOrder n]
 
 /-- `G |t⟩ = (Σ_{a ∈ t} w_a) |t⟩`. -/
-theorem chargeOp_basis (w : n → ℂ) (t : Finset n) :
+private theorem chargeOp_basis (w : n → ℂ) (t : Finset n) :
     chargeOp w (basis n t) = (∑ a ∈ t, w a) • basis n t := by
   rw [chargeOp, LinearMap.sum_apply]
   simp only [LinearMap.smul_apply, number_basis, smul_ite, smul_zero]

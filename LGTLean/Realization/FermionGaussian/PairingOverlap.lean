@@ -25,7 +25,7 @@ modes `a` filled, and `ψ_T` to `Λ(L_T) |A⟩` with `L_T = [[1, 0], [-Tᵀ, 1]]
 one-particle states. The matrix element `⟨A| Λ(M) |A⟩` is the determinant of the block of `M` of
 the modes `a` (`LGT.FermionFock.exists_filled_inl`), here the block `1 + S̄ Tᵀ` of `L_S† L_T`.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2089–2130 (the
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2089–2127 (the
 norm, in the proof of Statement `lemma:A4`).
 
 ## Main results
@@ -214,7 +214,7 @@ theorem fockInner_pairingState (S T : Matrix m k ℂ) :
   rw [h, det_transpose, det_one_add_mul_comm]
 
 /-- **The norm of a pairing state**: `‖exp(Σ_{ij} T_{ij} a†_i b†_j) |Ω⟩‖² = det(1 + T† T)`. Source:
-arXiv:1507.08837, lines 2099–2125 (`𝒩 = ∏_k (1 + λ_k²)` for the singular values `λ_k` of `T`). -/
+arXiv:1507.08837, lines 2111–2127 (`𝒩 = ∏_k (1 + λ_k²)` for the singular values `λ_k` of `T`). -/
 theorem fockInner_pairingState_self (T : Matrix m k ℂ) :
     fockInner (m ⊕ k) (pairingState T) (pairingState T) = (1 + Tᴴ * T).det :=
   fockInner_pairingState T T

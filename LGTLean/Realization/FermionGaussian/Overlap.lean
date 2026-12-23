@@ -26,8 +26,8 @@ cases occur (`LGT.FermionFock.IsGaussian.exists_sum_cdag_or`).
 * `y` is a multiple of an exponential state `ψ_A`. Then `|⟨Ω, y⟩|⁴ / ‖y‖⁴ = 1 / det(1 + A† A)`, and
   the matrix has the inverse `[[1, -A†], [A, 1]]`, of determinant `det(1 + A† A)`.
 
-Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, label `overlap` (lines 512–516), for the
-density matrices of lines 436–460.
+Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, label `overlap` (lines 518–522), for the
+density matrices of lines 435–454.
 
 ## Main results
 
@@ -281,7 +281,7 @@ theorem IsGaussian.overlap_sq {v w : Fock n} (hv : IsGaussian v) (hw : IsGaussia
 
 /-- **The overlap of two Gaussian vectors**: `|⟨v, w⟩|² / (‖v‖² ‖w‖²) = det((1 - Γ_v Γ_w)/2)^{1/2}`
 for the Majorana covariance matrices. The left side is the trace of the product of the two
-normalized density matrices. Source: arXiv:1710.11013, label `overlap` (lines 512–516). -/
+normalized density matrices. Source: arXiv:1710.11013, label `overlap` (lines 518–522). -/
 theorem IsGaussian.overlap {v w : Fock n} (hv : IsGaussian v) (hw : IsGaussian w) :
     fockInner n v w * fockInner n w v / (fockInner n v v * fockInner n w w) =
       (Real.sqrt ((1 / 2 : ℂ) • (1 - covMajorana v * covMajorana w)).det.re : ℂ) := by
@@ -295,10 +295,8 @@ theorem IsGaussian.overlap {v w : Fock n} (hv : IsGaussian v) (hw : IsGaussian w
   have h2 : ((1 / 2 : ℂ) • (1 - covMajorana v * covMajorana w)).det =
       (fockInner n v w * fockInner n w v / (fockInner n v v * fockInner n w w)) ^ 2 := by
     rw [div_pow, h, mul_div_cancel_left₀ _ (pow_ne_zero 2 h0)]
-  obtain ⟨r, hr, h'⟩ : ∃ r : ℝ, 0 ≤ r ∧
-      fockInner n v w * fockInner n w v / (fockInner n v v * fockInner n w w) = r :=
-    ⟨_, (Complex.nonneg_iff.mp h1).1, Complex.ext rfl (Complex.nonneg_iff.mp h1).2.symm⟩
-  rw [h2, h', ← Complex.ofReal_pow, Complex.ofReal_re, Real.sqrt_sq hr]
+  rw [h2]
+  exact eq_ofReal_sqrt_re_sq h1
 
 end FermionFock
 

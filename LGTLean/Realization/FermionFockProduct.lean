@@ -18,7 +18,7 @@ second factor after the parity of the first:
 The inner product is multiplicative, `⟨x ⊠ y, x' ⊠ y'⟩ = ⟨x, x'⟩ ⟨y, y'⟩`.
 
 Source: the product of vertex states of Zohar and Cirac, arXiv:1710.11013, `MC.tex`,
-lines 436–448, and the ordering of physical and virtual modes in lines 460–475.
+lines 435–443, and the ordering of physical and virtual modes in lines 456–465.
 
 ## Main definitions
 

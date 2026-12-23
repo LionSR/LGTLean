@@ -24,9 +24,9 @@ is the overlap of two pairing states, `LGT.FermionFock.fockInner_pairingState`.
 The states are written with the exponent `Σ_{ij} T_{ij} c†_i c†_j` of
 `LGT.FermionFock.gaussianState`, for which `A = T - Tᵀ`.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, `fst` (lines 142–150);
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, `fst` (lines 129–137);
 the square root of a determinant is that of the overlap formula of Zohar and Cirac,
-arXiv:1710.11013, `MC.tex`, label `overlap` (lines 512–516).
+arXiv:1710.11013, `MC.tex`, label `overlap` (lines 518–522).
 
 ## Main results
 
@@ -106,16 +106,19 @@ theorem fockInner_gaussianState_sq (S T : Matrix n n ℂ) :
   rw [← fockInner_pairingState, ← key, ← key, fockInner_secondQ_secondQ doubling_unitary,
     fockInner_prodVec, sq]
 
+/-- A nonnegative number is the nonnegative square root of its square. -/
+theorem eq_ofReal_sqrt_re_sq {z : ℂ} (hz : 0 ≤ z) : z = (Real.sqrt (z ^ 2).re : ℂ) := by
+  obtain ⟨r, hr, rfl⟩ : ∃ r : ℝ, 0 ≤ r ∧ z = r :=
+    ⟨_, (Complex.nonneg_iff.mp hz).1, Complex.ext rfl (Complex.nonneg_iff.mp hz).2.symm⟩
+  rw [← Complex.ofReal_pow, Complex.ofReal_re, Real.sqrt_sq hr]
+
 /-- **The norm of an exponential Gaussian state**: `‖ψ_T‖² = det(1 + (T - Tᵀ)† (T - Tᵀ))^{1/2}` for
 `ψ_T = exp(Σ_{ij} T_{ij} c†_i c†_j) |Ω⟩`. -/
 theorem fockInner_gaussianState_self (T : Matrix n n ℂ) :
     fockInner n (gaussianState T) (gaussianState T) =
       (Real.sqrt (1 + (T - Tᵀ)ᴴ * (T - Tᵀ)).det.re : ℂ) := by
   rw [← fockInner_gaussianState_sq]
-  have h := fockInner_self_nonneg (gaussianState T)
-  obtain ⟨r, hr, h'⟩ : ∃ r : ℝ, 0 ≤ r ∧ fockInner n (gaussianState T) (gaussianState T) = r :=
-    ⟨_, (Complex.nonneg_iff.mp h).1, Complex.ext rfl (Complex.nonneg_iff.mp h).2.symm⟩
-  rw [h', ← Complex.ofReal_pow, Complex.ofReal_re, Real.sqrt_sq hr]
+  exact eq_ofReal_sqrt_re_sq (fockInner_self_nonneg _)
 
 /-- The norm of `exp((1/2) Σ_{ij} A_{ij} c†_i c†_j) |Ω⟩` for an antisymmetric matrix `A` is
 `‖ψ_A‖² = det(1 + A† A)^{1/2}`. -/

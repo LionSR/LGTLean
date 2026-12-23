@@ -36,7 +36,7 @@ by conjugation; for the second quantization of a unitary matrix `U` this is `R �
 Sources: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 677–682 (the
 Majorana form, a real antisymmetric matrix with `Γ† Γ ≤ 1`), 1884–1900 (the Dirac form, its
 symmetries and purity) and 2047–2056 (canonical transformations); Zohar and Cirac,
-arXiv:1710.11013, `MC.tex`, lines 422–434 (the Majorana form).
+arXiv:1710.11013, `MC.tex`, lines 421–432 (the Majorana form).
 
 ## Main definitions
 
@@ -73,7 +73,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 omit [DecidableEq n] in
 /-- **The expectation value** `⟨K⟩ = ⟨v, K v⟩ / ⟨v, v⟩` of an operator in a vector, linear in the
-operator. Source: arXiv:1710.11013, lines 430–434. -/
+operator. Source: arXiv:1710.11013, lines 428–432. -/
 def expect (v : Fock n) : Module.End ℂ (Fock n) →ₗ[ℂ] ℂ where
   toFun K := fockInner n v (K v) / fockInner n v v
   map_add' K L := by rw [LinearMap.add_apply, map_add, add_div]
@@ -370,12 +370,12 @@ theorem covDirac_mul_conjTranspose_eq_iff {v : Fock n} (hv : v ≠ 0) :
 omit [Fintype n] in
 /-- **The Majorana operators** `γ^{(1)}_k = α_k + α†_k` (the first summand of `n ⊕ n`; it is
 `LGT.FermionFock.majorana`) and `γ^{(2)}_k = i (α_k - α†_k)` (the second). Source:
-arXiv:1710.11013, line 424; arXiv:1507.08837, lines 2202–2204. -/
+arXiv:1710.11013, line 422; arXiv:1507.08837, lines 2202–2204. -/
 def majoranaMode : n ⊕ n → Module.End ℂ (Fock n) :=
   Sum.elim majorana fun a ↦ Complex.I • (c a - cdag a)
 
 omit [Fintype n] in
-/-- **The Majorana algebra** `{γ_a, γ_b} = 2 δ_{ab}`. Source: arXiv:1710.11013, line 428. -/
+/-- **The Majorana algebra** `{γ_a, γ_b} = 2 δ_{ab}`. Source: arXiv:1710.11013, line 426. -/
 theorem majoranaMode_mul_majoranaMode (A B : n ⊕ n) :
     majoranaMode A * majoranaMode B + majoranaMode B * majoranaMode A =
       if A = B then 2 else 0 := by
@@ -415,7 +415,7 @@ theorem majoranaMode_mul_majoranaMode (A B : n ⊕ n) :
     · rw [smul_zero]
 
 /-- **The covariance matrix in the Majorana form** `Γ_{ab} = (i/2) ⟨[γ_a, γ_b]⟩`. Source:
-arXiv:1710.11013, lines 431–434; arXiv:1507.08837, label `Gamma`, lines 678–680. -/
+arXiv:1710.11013, lines 428–432; arXiv:1507.08837, label `Gamma`, lines 678–680. -/
 def covMajorana (v : Fock n) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   Matrix.of fun A B ↦ Complex.I / 2 *
     expect v (majoranaMode A * majoranaMode B - majoranaMode B * majoranaMode A)

@@ -16,9 +16,9 @@ isometry `B` with `B |Ω⟩ = w`, `B c†_i = φ†_i B` and `B c_i = φ_i B`
 uniqueness of the inner product of the Fock space, `LGT.FermionFock.eq_fockInner`. When the `φ_i`
 act on `Λ(ℂⁿ)` itself, `B` is bijective.
 
-Examples are the canonical (Bogoliubov) transformations of arXiv:1507.08837, `U1PEPS.tex`,
-lines 2047–2115, where the `φ_i` are linear combinations of the `c_j` and `c†_j`, and the exchange
-of particles and holes for some of the modes.
+An example is the transformation of arXiv:1507.08837, `U1PEPS.tex`, lines 2065–2127, into the BCS
+form, where the `φ_i` are linear combinations of the `c_j` and `c†_j`; another is the exchange of
+particles and holes for some of the modes.
 
 ## Main results
 

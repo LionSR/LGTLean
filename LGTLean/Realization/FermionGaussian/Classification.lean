@@ -26,7 +26,7 @@ transformation (`LGT.FermionFock.IsGaussian.exists_isometry`).
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, line 420 ("Fermionic gaussian states are fully
 characterized by their covariance matrix"); Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837,
-`U1PEPS.tex`, lines 1960–1964 and, for the canonical transformations, lines 2047–2125.
+`U1PEPS.tex`, lines 1960–1965 and, for the transformation into the BCS form, lines 2065–2127.
 
 ## Main definitions
 
@@ -362,7 +362,7 @@ private theorem IsGaussian.exists_orthonormal {v : Fock n} (hv : IsGaussian v) :
 
 /-- **A Gaussian vector is the image of the vacuum under a canonical transformation**: an isometry
 `B` of the Fock space that transforms the operators `X = (α†, α)` by a unitary matrix `W`,
-`X_A† B = B Σ_D W̄_{AD} X_D†`. Source: arXiv:1507.08837, lines 2047–2125. -/
+`X_A† B = B Σ_D W̄_{AD} X_D†`. Source: arXiv:1507.08837, lines 2065–2127. -/
 theorem IsGaussian.exists_isometry {v : Fock n} (hv : IsGaussian v) :
     ∃ (B : Module.End ℂ (Fock n)) (W : Matrix (n ⊕ n) (n ⊕ n) ℂ), W * Wᴴ = 1 ∧
       (∀ x y, fockInner n (B x) (B y) = fockInner n x y) ∧
