@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.LoopMethodSpectrum
 import LGTLean.Reduction.FermionOneParticle
-import LGTLean.Examples.LoopMethodConverse
 
 /-!
 # The loop method with fermionic ancillas of two species
@@ -72,8 +72,7 @@ the perturbation `H₁ = H_E + H_int` is omitted, so its third-order and renorma
 `δH_E` are not derived. The penalty is the constraint `H_C` shifted by `λ` per species. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
-Sources: arXiv:1303.5040v3, lines 1031–1139; arXiv:1503.02312, lines 2367–2412; the fourth-order
-Schrieffer–Wolff effective Hamiltonian, Bravyi, DiVincenzo and Loss, arXiv:1105.0675.
+Sources: arXiv:1303.5040v3, lines 1031–1139; arXiv:1503.02312, lines 2367–2412.
 -/
 
 noncomputable section
@@ -87,15 +86,6 @@ open Feshbach LoopMethodBound LoopMethodLattice Module.End
 open scoped InnerProductSpace
 
 variable {σ 𝓗 : Type*} [DecidableEq σ] [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
-
-/-- `a'` commutes with `b` if its inverse `a` does. -/
-private theorem commute_of_inv {a a' b : Module.End ℂ 𝓗} (h1 : a * a' = 1) (h2 : a' * a = 1)
-    (h : Commute a b) : Commute a' b := by
-  unfold Commute SemiconjBy
-  calc a' * b = a' * b * (a * a') := by rw [h1, mul_one]
-    _ = a' * (b * a) * a' := by simp only [mul_assoc]
-    _ = a' * (a * b) * a' := by rw [h.eq]
-    _ = b * a' := by rw [← mul_assoc a' a b, h2, one_mul]
 
 /-- `b c d a = a b c d` when `a` commutes with `b`, `c` and `d`. -/
 private theorem mul_mul_mul_cycle {a b c d : Module.End ℂ 𝓗} (h1 : Commute a b)
@@ -135,27 +125,24 @@ variable (P : FermionPlaquette σ 𝓗)
 
 /-! ### The link operators -/
 
-theorem commute_linkInv_link (x y : ZMod 4) : Commute (P.linkInv x) (P.link y) :=
-  commute_of_inv (P.link_mul_linkInv x) (P.linkInv_mul_link x) (P.commute_link_link x y)
+/-- An operator commuting with the link operators commutes with their inverses. -/
+theorem commute_linkInv_of {X : Module.End ℂ 𝓗} {x : ZMod 4} (h : Commute (P.link x) X) :
+    Commute (P.linkInv x) X :=
+  commute_of_inv (P.link_mul_linkInv x) (P.linkInv_mul_link x) h
 
-theorem commute_linkInv_linkInv (x y : ZMod 4) : Commute (P.linkInv x) (P.linkInv y) :=
-  commute_of_inv (P.link_mul_linkInv x) (P.linkInv_mul_link x)
-    (P.commute_linkInv_link y x).symm
+theorem commute_linkInv_link (x y : ZMod 4) : Commute (P.linkInv x) (P.link y) :=
+  P.commute_linkInv_of (P.commute_link_link x y)
 
 theorem commute_linkInv_c (x : ZMod 4) (a : σ × ZMod 4) : Commute (P.linkInv x) (P.car.c a) :=
-  commute_of_inv (P.link_mul_linkInv x) (P.linkInv_mul_link x) (P.commute_link_c x a)
+  P.commute_linkInv_of (P.commute_link_c x a)
 
 theorem commute_linkInv_cdag (x : ZMod 4) (a : σ × ZMod 4) :
     Commute (P.linkInv x) (P.car.cdag a) :=
-  commute_of_inv (P.link_mul_linkInv x) (P.linkInv_mul_link x) (P.commute_link_cdag x a)
+  P.commute_linkInv_of (P.commute_link_cdag x a)
 
 theorem commute_link_number (x : ZMod 4) (a : σ × ZMod 4) :
     Commute (P.link x) (P.car.number a) :=
   (P.commute_link_cdag x a).mul_right (P.commute_link_c x a)
-
-theorem commute_linkInv_number (x : ZMod 4) (a : σ × ZMod 4) :
-    Commute (P.linkInv x) (P.car.number a) :=
-  (P.commute_linkInv_cdag x a).mul_right (P.commute_linkInv_c x a)
 
 theorem linkInv_link_apply (x : ZMod 4) (u : 𝓗) : P.linkInv x (P.link x u) = u := by
   rw [← mul_apply_eq_comp, P.linkInv_mul_link, one_apply_eq_self]
@@ -206,15 +193,15 @@ theorem loopInv_mul_loop : P.loopInv * P.loop = 1 := by
   simp only [← mul_assoc (P.linkInv 1), P.linkInv_mul_link, one_mul]
   simp only [← mul_assoc (P.linkInv 2), P.linkInv_mul_link, one_mul]
 
-theorem commute_loop_number (a : σ × ZMod 4) : Commute P.loop (P.car.number a) := by
-  simp only [loop]
-  exact (((P.commute_link_number 0 a).mul_left (P.commute_link_number 1 a)).mul_left
-    (P.commute_link_number 2 a)).mul_left (P.commute_link_number 3 a)
+/-- An operator commuting with the link operators commutes with the loop. -/
+theorem commute_loop_of {X : Module.End ℂ 𝓗} (h : ∀ x, Commute (P.link x) X) :
+    Commute P.loop X :=
+  (((h 0).mul_left (h 1)).mul_left (h 2)).mul_left (h 3)
 
-theorem commute_loopInv_number (a : σ × ZMod 4) : Commute P.loopInv (P.car.number a) := by
-  simp only [loopInv]
-  exact (((P.commute_linkInv_number 3 a).mul_left (P.commute_linkInv_number 2 a)).mul_left
-    (P.commute_linkInv_number 1 a)).mul_left (P.commute_linkInv_number 0 a)
+/-- An operator commuting with the link operators commutes with the inverse loop. -/
+theorem commute_loopInv_of {X : Module.End ℂ 𝓗} (h : ∀ x, Commute (P.link x) X) :
+    Commute P.loopInv X :=
+  commute_of_inv P.loop_mul_loopInv P.loopInv_mul_loop (P.commute_loop_of h)
 
 /-! ### The sector of one fermion of each species -/
 
@@ -241,13 +228,10 @@ theorem mapsTo_sector {f : Module.End ℂ 𝓗} (hf : ∀ s, Commute (P.count s)
     (hu : u ∈ P.sector) : f u ∈ P.sector := by
   rw [mem_sector] at hu ⊢
   intro s
-  rw [← mul_apply_eq_comp, (hf s).eq, mul_apply_eq_comp, hu s]
+  rw [comm_apply (hf s), hu s]
 
-theorem commute_count_link (s : σ) (x : ZMod 4) : Commute (P.count s) (P.link x) :=
-  (Commute.sum_left _ _ _ fun _ _ ↦ (P.commute_link_number x _).symm)
-
-theorem commute_count_linkInv (s : σ) (x : ZMod 4) : Commute (P.count s) (P.linkInv x) :=
-  (Commute.sum_left _ _ _ fun _ _ ↦ (P.commute_linkInv_number x _).symm)
+theorem commute_link_count (x : ZMod 4) (s : σ) : Commute (P.link x) (P.count s) :=
+  Commute.sum_right _ _ _ fun _ _ ↦ P.commute_link_number x _
 
 /-- A hop of the species `s` conserves the number of every species. -/
 theorem commute_count_cdag_mul_c (t s : σ) (x y : ZMod 4) :
@@ -297,8 +281,7 @@ theorem commute_link_hop (y : ZMod 4) (s : σ) : Commute (P.link y) (P.hop s) :=
     (fun x ↦ P.commute_link_cdag y (s, x))
 
 theorem commute_linkInv_hop (y : ZMod 4) (s : σ) : Commute (P.linkInv y) (P.hop s) :=
-  P.commute_hop_of (P.commute_linkInv_link y) (fun x ↦ P.commute_linkInv_c y (s, x))
-    (fun x ↦ P.commute_linkInv_cdag y (s, x))
+  P.commute_linkInv_of (P.commute_link_hop y s)
 
 theorem commute_link_hopInv (y : ZMod 4) (s : σ) : Commute (P.link y) (P.hopInv s) :=
   P.commute_hopInv_of (fun x ↦ (P.commute_linkInv_link x y).symm)
@@ -307,24 +290,21 @@ theorem commute_link_hopInv (y : ZMod 4) (s : σ) : Commute (P.link y) (P.hopInv
 
 theorem commute_count_hop (t s : σ) : Commute (P.count t) (P.hop s) :=
   Commute.sum_right _ _ _ fun x _ ↦
-    (P.commute_count_link t x).mul_right (P.commute_count_cdag_mul_c t s _ _)
+    (P.commute_link_count x t).symm.mul_right (P.commute_count_cdag_mul_c t s _ _)
 
 theorem commute_count_hopInv (t s : σ) : Commute (P.count t) (P.hopInv s) :=
   Commute.sum_right _ _ _ fun x _ ↦
-    (P.commute_count_linkInv t x).mul_right (P.commute_count_cdag_mul_c t s _ _)
+    (P.commute_linkInv_of (P.commute_link_count x t)).symm.mul_right
+    (P.commute_count_cdag_mul_c t s _ _)
 
 theorem commute_count_number (t : σ) (a : σ × ZMod 4) : Commute (P.count t) (P.car.number a) :=
   P.car.commute_count_number a
 
-theorem commute_count_loop (t : σ) : Commute (P.count t) P.loop := by
-  simp only [loop]
-  exact (((P.commute_count_link t 0).mul_right (P.commute_count_link t 1)).mul_right
-    (P.commute_count_link t 2)).mul_right (P.commute_count_link t 3)
+theorem commute_count_loop (t : σ) : Commute (P.count t) P.loop :=
+  (P.commute_loop_of fun x ↦ P.commute_link_count x t).symm
 
-theorem commute_count_loopInv (t : σ) : Commute (P.count t) P.loopInv := by
-  simp only [loopInv]
-  exact (((P.commute_count_linkInv t 3).mul_right (P.commute_count_linkInv t 2)).mul_right
-    (P.commute_count_linkInv t 1)).mul_right (P.commute_count_linkInv t 0)
+theorem commute_count_loopInv (t : σ) : Commute (P.count t) P.loopInv :=
+  (P.commute_loopInv_of fun x ↦ P.commute_link_count x t).symm
 
 /-! ### The hops on the sector -/
 
@@ -367,7 +347,7 @@ theorem sum_number_apply : ∑ x, P.car.number (s, x) u = u :=
 theorem hop_hopInv_apply : P.hop s (P.hopInv s u) = u := by
   rw [hopInv_apply, map_sum]
   refine (Finset.sum_congr rfl fun x _ ↦ ?_ : _ = ∑ x, P.car.number (s, x + 1) u).trans ?_
-  · rw [← mul_apply_eq_comp, ← (P.commute_linkInv_hop x s).eq, mul_apply_eq_comp,
+  · rw [← comm_apply (P.commute_linkInv_hop x s),
       P.hop_cdag_c_apply hu, P.linkInv_link_apply]
     rfl
   · exact (Equiv.sum_comp (Equiv.addRight (1 : ZMod 4)) (fun x ↦ P.car.number (s, x) u)).trans
@@ -378,16 +358,16 @@ theorem hopInv_hop_apply : P.hopInv s (P.hop s u) = u := by
   rw [hop_apply, map_sum]
   conv_rhs => rw [← P.sum_number_apply hu]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [← mul_apply_eq_comp, ← (P.commute_link_hopInv x s).eq, mul_apply_eq_comp,
-    P.hopInv_cdag_c_apply hu, add_sub_cancel_right, P.link_linkInv_apply]
+  rw [← comm_apply (P.commute_link_hopInv x s), P.hopInv_cdag_c_apply hu, add_sub_cancel_right,
+    P.link_linkInv_apply]
   rfl
 
 /-- `S_s n_{(s, x)} = n_{(s, x+1)} S_s` on the sector. -/
 theorem hop_number_apply (x : ZMod 4) :
     P.hop s (P.car.number (s, x) u) = P.car.number (s, x + 1) (P.hop s u) := by
   have hl : ∀ y w, P.car.number (s, x + 1) (P.link y w) =
-      P.link y (P.car.number (s, x + 1) w) := fun y w ↦ by
-    rw [← mul_apply_eq_comp, ← (P.commute_link_number _ _).eq, mul_apply_eq_comp]
+      P.link y (P.car.number (s, x + 1) w) := fun y w ↦
+    (comm_apply (P.commute_link_number _ _) w).symm
   rw [CARFamily.number_apply, P.hop_cdag_c_apply hu, hop_apply, map_sum,
     Finset.sum_eq_single x]
   · rw [hl, P.car.number_cdag_c_apply_of_count (injective_mk s) hu]
@@ -405,8 +385,8 @@ the links, which acts on the sector as `n_r`: the fermionic ordering gives no si
 arXiv:1303.5040v3, lines 1124–1127. -/
 theorem hop_pow_four_apply {r : ZMod 4} (hr : P.car.number (s, r) u = u) :
     P.hop s (P.hop s (P.hop s (P.hop s u))) = P.loop u := by
-  have hl : ∀ y w, P.hop s (P.link y w) = P.link y (P.hop s w) := fun y w ↦ by
-    rw [← mul_apply_eq_comp, ← (P.commute_link_hop y s).eq, mul_apply_eq_comp]
+  have hl : ∀ y w, P.hop s (P.link y w) = P.link y (P.hop s w) := fun y w ↦
+    (comm_apply (P.commute_link_hop y s) w).symm
   have h4 : r + 1 + 1 + 1 + 1 = r := by
     rw [add_assoc, add_assoc, add_assoc, show (1 : ZMod 4) + (1 + (1 + 1)) = 0 from rfl, add_zero]
   rw [← P.loopFrom_eq r, loopFrom]
@@ -429,8 +409,7 @@ theorem coe_res_apply {f : Module.End ℂ 𝓗} (hf : ∀ t, Commute (P.count t)
 theorem commute_res {f g : Module.End ℂ 𝓗} {hf : ∀ t, Commute (P.count t) f}
     {hg : ∀ t, Commute (P.count t) g} (h : Commute f g) : Commute (P.res f hf) (P.res g hg) := by
   refine LinearMap.ext fun u ↦ Subtype.ext ?_
-  simp only [mul_apply_eq_comp, coe_res_apply]
-  rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
+  simp only [mul_apply_eq_comp, coe_res_apply, comm_apply h]
 
 theorem count_apply_of_mem {u : 𝓗} (hu : u ∈ P.sector) (s : σ) : P.count s u = u :=
   P.mem_sector.mp hu s
@@ -535,8 +514,8 @@ theorem loopSum_apply_mem {u : P.sector} (hu : u ∈ P.toLattice.lowSpace) :
   rw [mem_lowSpace] at hu ⊢
   intro s
   change P.car.number _ ((P.loop + P.loopInv) u) = (P.loop + P.loopInv) u
-  rw [← mul_apply_eq_comp, ← ((P.commute_loop_number _).add_left
-    (P.commute_loopInv_number _)).eq, mul_apply_eq_comp, hu s]
+  rw [← comm_apply ((P.commute_loop_of fun x ↦ P.commute_link_number x _).add_left
+    (P.commute_loopInv_of fun x ↦ P.commute_link_number x _)), hu s]
 
 /-- `U_□ + U_□†` on the low-energy space. -/
 def loopOn : P.toLattice.lowSpace →ₗ[ℂ] P.toLattice.lowSpace :=
@@ -559,7 +538,7 @@ theorem plaquetteOp_apply {u : P.sector} (hu : u ∈ P.toLattice.lowSpace) (s : 
     rw [mem_lowSpace] at hu ⊢
     intro t
     change P.car.number _ (P.loopInv u) = P.loopInv u
-    rw [← mul_apply_eq_comp, ← (P.commute_loopInv_number _).eq, mul_apply_eq_comp, hu t]
+    rw [← comm_apply (P.commute_loopInv_of fun x ↦ P.commute_link_number x _), hu t]
   have hpow : L.hopInv ^ 4 * L.hop ^ 4 = 1 := pow_mul_pow_eq_one 4 L.hopInv_mul_hop
   have h4' : (L.hopInv ^ 4) u = P.res P.loopInv P.commute_count_loopInv u := by
     have e := h4 _ hinv
@@ -617,7 +596,7 @@ theorem isSymmetric_loopOn : P.loopOn.IsSymmetric := by
 
 section Bounds
 
-variable [Fintype σ] [FiniteDimensional ℂ 𝓗]
+variable [Fintype σ]
 
 /-- **The fourth-order effective Hamiltonian of the fermionic ancillas.** With the penalty
 `H₀ = Δ Σ_s (1 - n_{(s, rest s)})` and the hopping `V = Σ_s ε_s (S_s + S_s†)` on the sector of
@@ -626,7 +605,8 @@ one fermion of each species, the fourth-order effective Hamiltonian on the low-e
 contributes the plaquette once, with the coefficient `-ε_s⁴ / Δ³`, and the cross terms between
 species cancel. Source: arXiv:1303.5040v3, lines 1114–1133 (the fourth order, each plaquette
 "obtained once using `ψ`s and once using `χ`s"); arXiv:1503.02312, lines 2367–2379. -/
-theorem fourthOrderOn_eq {Δ : ℝ} (hΔ : 0 < Δ) {R : P.sector →ₗ[ℂ] P.sector}
+theorem fourthOrderOn_eq [P.toLattice.lowSpace.HasOrthogonalProjection] {Δ : ℝ} (hΔ : 0 < Δ)
+    {R : P.sector →ₗ[ℂ] P.sector}
     (hR : ∀ x, R x ∈ P.toLattice.lowSpaceᗮ ∧
       P.toLattice.penalty Δ (R x) = x - P.toLattice.lowSpace.starProjection x) (ε : σ → ℝ) :
     fourthOrderOn P.toLattice.lowSpace (P.toLattice.hopping ε) R =
@@ -638,7 +618,8 @@ theorem fourthOrderOn_eq {Δ : ℝ} (hΔ : 0 < Δ) {R : P.sector →ₗ[ℂ] P.s
 `H_eff = -4 ε² / Δ + 4 ε⁴ / Δ³ - (2 ε⁴ / Δ³) (U_□ + U_□†)`, the plaquette term
 `-(2 ε⁴ / λ³) (U_□ + U_□†)` of the source with `λ = Δ`. Source: arXiv:1303.5040v3,
 lines 1126–1131. -/
-theorem fourthOrderOn_eq_two (P : FermionPlaquette (Fin 2) 𝓗) {Δ : ℝ} (hΔ : 0 < Δ)
+theorem fourthOrderOn_eq_two (P : FermionPlaquette (Fin 2) 𝓗)
+    [P.toLattice.lowSpace.HasOrthogonalProjection] {Δ : ℝ} (hΔ : 0 < Δ)
     {R : P.sector →ₗ[ℂ] P.sector}
     (hR : ∀ x, R x ∈ P.toLattice.lowSpaceᗮ ∧
       P.toLattice.penalty Δ (R x) = x - P.toLattice.lowSpace.starProjection x) (ε : ℝ) :
@@ -649,19 +630,7 @@ theorem fourthOrderOn_eq_two (P : FermionPlaquette (Fin 2) 𝓗) {Δ : ℝ} (hΔ
   simp only [Fin.sum_univ_two]
   congr 2 <;> ring
 
-/-- The sorted eigenvalues of `b T` for `b ≥ 0` are `b` times those of `T`. -/
-private theorem eigenvalues_smul {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-    [FiniteDimensional ℂ F] {S T : F →ₗ[ℂ] F} (hS : S.IsSymmetric) (hT : T.IsSymmetric) {b : ℝ}
-    (hb : 0 ≤ b) (hST : S = (b : ℂ) • T) {m : ℕ} (hm : Module.finrank ℂ F = m) (k : Fin m) :
-    hS.eigenvalues hm k = b * hT.eigenvalues hm k := by
-  have hT' : (-T).IsSymmetric := fun x y ↦ by
-    rw [LinearMap.neg_apply, LinearMap.neg_apply, inner_neg_left, inner_neg_right, hT x y]
-  have h1 := eigenvalues_eq_sub_mul_eigenvalues_rev hS hT' (c := 0) hb
-    (by rw [hST]; simp) hm k
-  have h2 := eigenvalues_eq_sub_mul_eigenvalues_rev hT' hT (c := 0) (b := 1) zero_le_one
-    (by simp) hm k.rev
-  rw [h1, h2, Fin.rev_rev]
-  ring
+variable [FiniteDimensional ℂ 𝓗]
 
 /-- **The plaquette from fermionic ancillas, both directions, with multiplicities.** If
 `8 Σ_s |ε_s| ≤ Δ`, sort the eigenvalues of `H = H₀ + V` on the sector decreasingly,
@@ -670,8 +639,7 @@ private theorem eigenvalues_smul {F : Type*} [NormedAddCommGroup F] [InnerProduc
 `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν_k`. For the
 two species of [AngMom] with one coupling `ε`, `16 |ε| ≤ Δ`, the error is
 `131072 ε⁶ / Δ⁵ = O(ε⁶ / Δ⁵)` and the plaquette coefficient `2 ε⁴ / Δ³`. Source:
-arXiv:1303.5040v3, lines 1114–1139; arXiv:1503.02312, lines 2367–2379; Bravyi–DiVincenzo–Loss,
-arXiv:1105.0675. -/
+arXiv:1303.5040v3, lines 1114–1139; arXiv:1503.02312, lines 2367–2379. -/
 theorem abs_eigenvalues_sub_loop_le {Δ : ℝ} (hΔ : 0 < Δ) (ε : σ → ℝ)
     (h8 : 8 * ∑ s, |ε s| ≤ Δ) {n m : ℕ} (hn : Module.finrank ℂ P.sector = n)
     (hm : Module.finrank ℂ P.toLattice.lowSpace = m) {i : Fin n} {k : Fin m}
@@ -682,7 +650,7 @@ theorem abs_eigenvalues_sub_loop_le {Δ : ℝ} (hΔ : 0 < Δ) (ε : σ → ℝ)
           (∑ s, ε s ^ 4) / Δ ^ 3 * P.isSymmetric_loopOn.eigenvalues hm k)| ≤
       2048 * (∑ s, |ε s|) ^ 6 / Δ ^ 5 := by
   have h := P.toLattice.abs_eigenvalues_sub_plaquette_le hΔ ε h8 hn hm hik
-  rw [eigenvalues_smul (P.toLattice.isSymmetric_plaquette ε) P.isSymmetric_loopOn
+  rw [eigenvalues_smul_of_nonneg (P.toLattice.isSymmetric_plaquette ε) P.isSymmetric_loopOn
     (b := ∑ s, ε s ^ 4) (by positivity) (by rw [P.plaquette_eq]; push_cast; rfl) hm k] at h
   refine h.trans_eq' ?_
   congr 2
