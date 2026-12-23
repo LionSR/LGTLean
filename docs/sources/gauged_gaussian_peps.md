@@ -9,7 +9,8 @@ Sources, each read in full (body and appendices, without bibliography and figure
 
 Line numbers refer to those files. "[not in paper]" marks additions of these notes.
 
-**Status of everything below.** Nothing here is verified. A doubtful formula is "suspected"; the proposition beside it is what Lean has
+**Status.** Sections 5 and 6 are the list as it was before the Lean proofs. The outcome of each case, as far as decided, is in section 8; where the two differ, section 8 holds.
+What section 8 does not mention is not verified. A doubtful formula is "suspected"; the proposition beside it is what Lean has
 to prove or refute. Verdicts `\gapnote{..}{..}` are proposals, conditional on the Lean result. Formulas that look right are listed as propositions to prove (section 5),
 also unverified. (Before this rule was set, small numerical scripts had been run on some of the formulas. Their output is not used as evidence here.)
 
@@ -121,7 +122,7 @@ to use fixed `G` only.
 *Printed:* "`α(k) ≥ 0` for all the values of the parameters `y` and `z`". *Corrected:* for real `y, z`. *Doubt:* 654 has `y, z ∈ ℂ`, and `α(0,0) = (1−(y+z)²)²(1−(y−z)²)²` (1042) is then not real in general. Lines 1062–1067 restrict the phase diagram to real `y, z` for simplicity, but say that the definitions and the gapless condition hold for complex values.
 *Lean:* (i) for `z = 0`, `y² = 1 − e^{iπ/4}`: `(1−y²)⁴ = −1`; (ii) for real `y, z, k_1, k_2`: `0 ≤ α(k_1,k_2)` with the printed `A_i` (1020–1023). *Uses:* Mathlib only.
 
-**E4. M 571: the kernel of a local operator is a product over links.** Note `zc17_local_operator_kernel.tex`, `false-source`.
+**E4. M 571: the kernel of a local operator is a product over links.** Note `zc17_local_operator_kernel.tex`, `local-correction`.
 *Printed:* for `O` acting on the links `ℒ`, `⟨G'|O|G⟩ = ∏_{e∉ℒ}δ(g_e,g'_e)∏_{e∈ℒ}f_O(g_e,g'_e)`. *Corrected:* `∏_{e∉ℒ}δ(g_e,g'_e)·f_O((g_e)_{e∈ℒ},(g'_e)_{e∈ℒ})`. *Doubt:* the printed form holds only for products of operators on single links.
 *Lean:* `G = ZMod 2`, `ℒ` of two links, `O` the projection on `|00⟩ + |11⟩`: there are no `f_1, f_2 : ZMod 2 → ZMod 2 → ℂ` with `O_{(a,b),(a',b')} = f_1(a,a')f_2(b,b')`. *Uses:* `Matrix`, `kroneckerMap`.
 For the electric energy, one link, both forms agree.
@@ -222,3 +223,37 @@ One `local-correction` note for each paper, only if the passage is cited: `zwbc1
 
 First theorem: **P1/P1'**. Statement: for `n` a finite linearly ordered type, `M ∈ M_n(ℂ)` and `S ⊆ n`, `Λ(M)e_S = Σ_{|T|=|S|}det(M_{T,S})e_T`; corollary, for `D : G →* M_2(ℂ)` with `det D = 1` every matrix entry of `Λ(D(g))` is in the span of `1` and the `D(g)_{ab}`.
 The `SU(2)` case alone follows from the definition of `SU2Fermion.secondQ`. Second: **P6**, by the proof of `gauge_invariant_iff`. Third: **P9**; the work is the contraction with signs, and `gaugeOp_gpeps` cannot be used directly.
+
+## 8. Outcome in Lean
+
+Refuted: the printed claim fails and a corrected statement is proved. Proved: the printed claim holds. Dropped: no Lean file, with the reason.
+
+| Case | Outcome | Lean | Note |
+|---|---|---|---|
+| P6 | proved, both directions, for each gauge transformation, any group, any lattice and any matter | `Realization/GroupElementMatter.lean`: `gauge_eq_self_iff_matterComponent`, `Configuration.gauge_eq_self_iff` | none needed |
+| P7 (matter operators) | proved: `⟨1 ⊗ T⟩ = Σ_G p(G)⟨T⟩_{ψ(G)}` | the same file: `Configuration.expectation_onMatter` | none needed |
+| E1 | refuted. On a ring of two vertices with `ℤ₂`, `⟨n⟩_{ψ(G)}` is `0` or `8/5` and `⟨n⟩_Ψ = 4/3` | `Examples/PEPS/MassTermAverage.lean` | `zc17_mass_term_average.tex` |
+| E7 | refuted: `⟨ψ†_aψ_b⟩ = iℛ_{ba} + ½δ_{ab}`; the printed identity holds exactly when `⟨ψ†_aψ_b⟩ = ¼δ_{ab}` | `Examples/PEPS/TwoPointFunction.lean` | `zc17_two_point_sign.tex` |
+| E2 | refuted for every state with two or more nonzero gauge-invariant layers: `⟨Ψ\|Ψ⟩ < ∏⟨Ψ_i\|Ψ_i⟩`; corrected `\|Ψ(G)\|² = ∏\|Ψ_i(G)\|²` | `Examples/PEPS/LayerNorm.lean` | `ebcz20_layer_norm.tex` |
+| E3 | for real `y, z` proved: `α ≥ 0`, the minimum at `(0,0)` or `(π,0)`, the condition for a vanishing energy. For complex `y, z` refuted, and with it the condition of line 1067: `y = 0`, `z² = i` | `Examples/PEPS/BCSAmplitude.lean` | `zbwc15_alpha_positive.tex` |
+| E9 | refuted for `N ≥ 3`: `P†QP = e^{-iδ}Q` | `Examples/PEPS/ClockShift.lean` | `ebcz20_clock_shift.tex` |
+| E4 | refuted for two or more links and every nontrivial finite group, also with a different function for each link; the corrected form characterizes the operators on the links | `Examples/PEPS/LocalOperatorKernel.lean` | `zc17_local_operator_kernel.tex` |
+| E10 | refuted for `e^{iΦ} ≠ ±1`: `M_{r₁r₂} = M_{l₁l₂} = -it`; corrected operator formulas proved | `Examples/PEPS/ElectricKernel.lean` | `ebcz20_electric_kernel.tex` |
+| E5 | refuted: invariant for all angles iff `z = 0`, and not for the angle `2π/3` if `z ≠ 0`; with `E_0 = s(n_+ - n_-)` proved for every `T` | `Examples/PEPS/VirtualGaussLaw.lean`, `Realization/FermionPairing.lean` | `ebcz20_virtual_gauss_signs.tex` |
+| E6 (i) | the printed bond identity holds for the printed `E_0` and fails for the corrected one, for which the sign is `+` | the same | the same |
+| E6 (ii) | not done: it waits for the fermionic Gauss law and the contraction of the bonds (P9, P10), which another branch formalizes. The gauging operator without the second staggering sign is stated in the note as not proved | | |
+| E6 (iii) | dropped: 32 modes, and E5 decides the case | | |
+| E16 | decided with E5: invariance for all angles iff `W` couples only modes of opposite charge, so the c-numbers of the source vanish; no note | `Realization/FermionPairing.lean`: `forall_phase_exp_pairing_eq_self_iff` | none |
+| E8 | refuted: with `Θ̃_g†` invariant iff `g² = 1`; with `Θ̃_g` proved for every unitary `g` | `Examples/PEPS/OddVertexGaussLaw.lean` | `zwbc16_odd_vertex_gauss_law.tex` |
+| E15 | proved as printed for `SU(N)`, with the missing reason; fails for a subgroup of `U(2)` | `Examples/PEPS/LeftRightSinglets.lean` | `zwbc16_left_right_singlets.tex` |
+| E11 (i) | the two printed corrections are the same state for `SU(2)`, and the printed expansion contradicts the printed value `z⁴/2` | `Examples/PEPS/PlaquetteExpansion.lean` | `zwbc16_plaquette_expansion.tex` |
+| E11 (ii) | not done: the coefficient `z⁴/4` needs the contraction of the bonds | | |
+| P1' | proved for every size: `Λ(M)e_S = Σ_{\|T\|=\|S\|} det(M_{T,S}) e_T`, and every linear functional of `Λ(D(g))` is a combination of minors of `D(g)` | `Realization/FermionFockMinors.lean`: `secondQ_basis`, `secondQ_mem_span_minors` | none needed |
+| P1 | proved: for `D(g)` of size two and determinant one the span of `1` and `D_{ab}` | the same file: `secondQ_mem_span_coeff` | none needed |
+| E12 | dropped: the continuum limit is not a formal statement in the source; that the printed operator is not Hermitian says nothing about it | | |
+| E13 | dropped: an index in an asymptotic formula, not used in this library | | |
+| E14 | dropped: misprinted matrix entries, visible from the lines around them and not used in this library | | |
+| E17 | dropped: "subgroup of dimension 5" is a slip of wording. The gauge invariance for a subgroup is an instance of P6 | | |
+| E18 | dropped: an interpretation without a proposition | | |
+| 6.4 | dropped, no notes: typographical slips without mathematical consequence. The first factor in Z 816 is corrected in the note of E10, and U 335 is covered by E16 | | |
+| P9, P10, Gaussian states | not done here: another branch formalizes the fermionic vertex states, their Gauss law, the contraction of the bonds and the covariance matrices | | |

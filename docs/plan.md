@@ -338,9 +338,14 @@ diagrams from simulations and experimental proposals are not. In order of priori
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
    gauge invariance of the states, which needs fermionic contractions; the evaluation method of
    arXiv:1710.11013v2, used in arXiv:2008.00882v2, builds on them.
-   In progress: the vertex states, their Gauss law and the Gaussian states on
-   `claude/ecstatic-ride-4bh4nh`; the exact truncation `j ≤ 1/2`, the criterion of gauge invariance with
-   matter and the suspected errors of the four papers on this branch.
+   Done here: the matrix entries of `Λ(D(g))` are minors of `D(g)`, so for `SU(2)` the gauging of a virtual mode
+   uses only `j ≤ 1/2` (`Realization/FermionFockMinors.lean`; the statement for the state needs the contraction of the bonds); the criterion of gauge invariance with any matter
+   (`Realization/GroupElementMatter.lean`); the invariance of a pairing state, `Λ(M ⊕ N) e^{K(W)}|Ω⟩ = e^{K(W)}|Ω⟩`
+   exactly when `M W Nᵀ = W` (`Realization/FermionPairing.lean`); the suspected errors of the four papers, decided in
+   `Examples/PEPS/` with eleven notes (section 8 of `docs/sources/gauged_gaussian_peps.md`). In progress on
+   `claude/ecstatic-ride-4bh4nh`: the vertex states, their Gauss law and the Gaussian states. After the contraction of
+   the bonds: the lattice Gauss law with the corrected signs, and the coefficient of the plaquette in
+   `zwbc16_plaquette_expansion.tex`.
 5. **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model
    with `F` flavours and the spin Hamiltonian `spin_hamiltonian_raw`.
 6. **`ℤ₂` with fermions as a spin model** (in progress on `claude/ecstatic-ride-4bh4nh`). arXiv:2206.08909v2: the simplified hopping and

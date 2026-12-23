@@ -1,0 +1,84 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Kernel of an Operator on Several Links}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar and Cirac~\cite{Zohar2017Combining}, file \texttt{MC.tex}, lines 566--573,
+consider an operator $O$ of the gauge field that acts only on a finite set $\mathcal L$
+of links and is not diagonal in the basis of group elements, and print
+\begin{align}
+    \langle\mathcal G'|O|\mathcal G\rangle
+    =\prod_{e\notin\mathcal L}\delta(g_e,g'_e)
+    \prod_{e\in\mathcal L}f_O(g_e,g'_e)
+    \qquad\text{(as printed)}.
+    \label{eq:zc17_lk_printed}
+\end{align}
+
+\section{Corrected statement}
+
+An operator $O$ acts on $\mathcal L$ if and only if there is a function $f_O$ of the
+configurations on $\mathcal L$ with
+\begin{align}
+    \langle\mathcal G'|O|\mathcal G\rangle
+    =\prod_{e\notin\mathcal L}\delta(g_e,g'_e)\;
+    f_O\bigl((g_e)_{e\in\mathcal L},(g'_e)_{e\in\mathcal L}\bigr).
+    \label{eq:zc17_lk_corrected}
+\end{align}
+For a single link (\ref{eq:zc17_lk_printed}) and (\ref{eq:zc17_lk_corrected})
+agree.\footnote{Formal declaration, in
+\path{LGTLean/Examples/PEPS/LocalOperatorKernel.lean}:
+\leanid{LGT.LocalOperatorKernel.mem_supportedOperators_iff_exists_kernel}.}
+
+\section{The printed form fails in general}
+
+Let the gauge group be finite and not trivial, let $\mathcal L$ contain two links
+$e_1\neq e_2$, and let $O$ be the projection onto the configurations with
+$g_{e_1}g_{e_2}=1$. It acts on $\mathcal L$. Suppose
+\begin{align}
+    \langle\mathcal G'|O|\mathcal G\rangle
+    =\prod_{e\notin\mathcal L}\delta(g_e,g'_e)
+    \prod_{e\in\mathcal L}f_e(g_e,g'_e)
+    \label{eq:zc17_lk_general}
+\end{align}
+with a function $f_e$ for each link. The configuration $1$ gives $f_e(1,1)\neq0$ for
+all $e\in\mathcal L$, and the configuration with $g_{e_1}=s$, $g_{e_2}=s^{-1}$ gives
+$f_{e_1}(s,s)\neq0$. Hence the expectation of $O$ in the configuration with
+$g_{e_1}=s\neq1$ and $1$ elsewhere would not vanish, but it is
+$0$.\footnote{Formal declaration, in
+\path{LGTLean/Examples/PEPS/LocalOperatorKernel.lean}:
+\leanid{LGT.LocalOperatorKernel.exists_kernel_ne_prod}.}
+
+\section{Consequences}
+
+The only application in the source is the electric energy, an operator on one link,
+which is not affected. For operators on several links the estimator of the source is
+valid with (\ref{eq:zc17_lk_corrected}) in place of (\ref{eq:zc17_lk_printed}).
+
+\section{Verdict}
+
+The printed form (\ref{eq:zc17_lk_printed}) holds only for operators whose kernel is a
+product over the links; the function $f_O$ has to depend on all links of $\mathcal L$
+together. The operator refuted above is diagonal, while the source introduces the
+formula for operators that are not, so the note is classified as a correction.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2017Combining}
+E. Zohar and J. I. Cirac,
+\emph{Combining tensor networks with Monte Carlo methods for lattice gauge
+theories}, arXiv:1710.11013.
+\end{thebibliography}
+
+\end{document}

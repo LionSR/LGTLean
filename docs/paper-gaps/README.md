@@ -368,3 +368,44 @@ Notes:
 - `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
+  the expectation value of the mass terms needs no average over the gauge field. It
+  is an average with the weight `p(G)`, since the state of the fermions depends on
+  the configuration. A gauge-invariant state of the construction on a ring of two
+  vertices is the counterexample.
+- `zc17_two_point_sign.tex` (local-correction, resolved): arXiv:1710.11013 prints
+  `⟨ψ†_a ψ_b⟩ = -i ℛ_{ba}` for the covariance matrix `ℛ`; the identity is
+  `⟨ψ†_a ψ_b⟩ = i ℛ_{ba} + ½ δ_{ab}`, and the estimator of the mesons changes sign.
+- `ebcz20_layer_norm.tex` (false-source, resolved): arXiv:2008.00882 states that the
+  norm of a state with several layers is the product of the norms of the layers. The
+  factorization holds for each configuration of the gauge field; the norm of the state
+  is strictly smaller than the product.
+- `zbwc15_alpha_positive.tex` (false-source, resolved): arXiv:1507.08837 states that the
+  amplitude `α(k)` is nonnegative for all parameters `y, z`, and that the energy vanishes
+  at some momentum only if `α(0,0) = 0` or `α(π,0) = 0`, also for complex `y, z`. Both hold
+  for real parameters and fail for `y = 0`, `z² = i`.
+- `ebcz20_clock_shift.tex` (local-correction, resolved): arXiv:2008.00882 prints
+  `P† Q P = e^{iδQ}` for `Q|q⟩ = e^{iδq}|q⟩` and `P|q⟩ = |q-1⟩`; the relation is
+  `P† Q P = e^{-iδ} Q`.
+- `zc17_local_operator_kernel.tex` (local-correction, resolved): arXiv:1710.11013 writes the
+  kernel of an operator on a set of links as a product over the links. It is a function
+  of all the links of the set; the printed form fails for the projection onto `g_1 g_2 = 1`. For
+  one link, as in the electric energy, the two forms agree.
+- `ebcz20_electric_kernel.tex` (local-correction, resolved): in the matrix `M(Φ)` with
+  which arXiv:2008.00882 evaluates the electric energy, the entries `M_{r₁r₂}` and
+  `M_{l₁l₂}` are `-i tan(Φ/2)`, not `i tan(Φ/2)`; two misprints in the operator formulas
+  before it are corrected.
+- `ebcz20_virtual_gauss_signs.tex` (local-correction, resolved): with the virtual electric
+  field `s(k_+† k_+ + k_-† k_-)` of arXiv:2008.00882 the fiducial state is invariant only
+  for `z = 0`; with `s(k_+† k_+ - k_-† k_-)` it is invariant for every matrix `T`, and the
+  bond identity has the sign `+`.
+- `zwbc16_odd_vertex_gauss_law.tex` (local-correction, resolved): at an odd vertex the gauge
+  transformation of arXiv:1607.08115 acts on the matter by `Θ̃_g`, not by its adjoint;
+  with the adjoint the fiducial state is invariant only for `g² = 1`.
+- `zwbc16_left_right_singlets.tex` (clarification, resolved): Statement 1 of
+  arXiv:1607.08115, on the exchange of left and right transformations, holds because `SU(2)`
+  is closed under complex conjugation; it fails for some subgroups of `U(2)`.
+- `zwbc16_plaquette_expansion.tex` (local-correction, open): for `SU(2)` a Wilson loop is
+  self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
+  twice and contradicts the value `z⁴/2` that follows it. The coefficient `z⁴/4` is not
+  derived.

@@ -1,0 +1,92 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Two-Point Function in the Covariance Matrix}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar and Cirac~\cite{Zohar2017Combining}, file \texttt{MC.tex}, describe a
+Gaussian state of fermions $\psi_a$, where $a$ stands for a vertex and a
+component, by the covariance matrix (line~107)
+\begin{align}
+    \mathcal R_{ab}=\tfrac i2\bigl\langle[\psi_a,\psi_b^\dagger]\bigr\rangle ,
+    \label{eq:zc17_tps_covariance}
+\end{align}
+with the expectation value in the normalized state. In the appendix on further
+observables (lines 536--543) the two-point function, which enters the estimator of
+the mesons, is given as
+\begin{align}
+    \langle\psi_a^\dagger\psi_b\rangle=-i\,\mathcal R_{ba}
+    \qquad\text{(as printed)}.
+    \label{eq:zc17_tps_printed}
+\end{align}
+
+\section{Corrected statement}
+
+By $\{\psi_b,\psi_a^\dagger\}=\delta_{ab}$, in every state, Gaussian or not,
+\begin{align}
+    \langle\psi_a^\dagger\psi_b\rangle
+    =\tfrac12\delta_{ab}-\tfrac12\bigl\langle[\psi_b,\psi_a^\dagger]\bigr\rangle
+    =i\,\mathcal R_{ba}+\tfrac12\delta_{ab}.
+    \label{eq:zc17_tps_corrected}
+\end{align}
+The earlier paper on the $U(1)$ states~\cite{Zohar2015Fermionic} has
+(\ref{eq:zc17_tps_corrected}) for $a=b$. The printed identity
+(\ref{eq:zc17_tps_printed}) is equivalent to
+\begin{align}
+    \langle\psi_a^\dagger\psi_b\rangle=\tfrac14\delta_{ab}.
+    \label{eq:zc17_tps_equivalent}
+\end{align}
+For two distinct modes it holds only where the two-point function vanishes. In the
+one-particle state $(\psi_a^\dagger+\psi_b^\dagger)|\Omega\rangle$, $a\neq b$, whose
+square norm is $2$, one has
+$\langle\psi_a^\dagger\psi_b\rangle=\frac12$, and the printed right side is
+$-\frac12$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/TwoPointFunction.lean}:
+\leanid{LGT.TwoPointFunction.inner_cdag_mul_c},
+\leanid{LGT.TwoPointFunction.inner_cdag_mul_c_eq_printed_iff} and
+\leanid{LGT.TwoPointFunction.exists_inner_cdag_mul_c_ne_printed}. They are stated
+without dividing by the norm of the state.}
+
+\section{Consequences}
+
+The estimator of a meson between distinct vertices $\mathbf x$ and $\mathbf y$ must
+read
+\begin{align}
+    F_{\mathcal M}(\mathcal G)
+    =+i\Bigl(\prod_{C}D(g)\Bigr)_{mn}
+    \mathcal R^{\mathcal G}_{nm}(\mathbf y,\mathbf x),
+    \label{eq:zc17_tps_estimator}
+\end{align}
+the negative of the printed one. The gauge--matter interaction is a sum of such
+mesons on single links, so with the printed sign its energy changes sign.
+
+\section{Verdict}
+
+A sign and a constant in (\ref{eq:zc17_tps_printed}) are corrected. The method of
+the source is not affected.
+
+\begin{thebibliography}{2}
+\bibitem{Zohar2017Combining}
+E. Zohar and J. I. Cirac,
+\emph{Combining tensor networks with Monte Carlo methods for lattice gauge
+theories}, arXiv:1710.11013.
+
+\bibitem{Zohar2015Fermionic}
+E. Zohar, M. Burrello, T. B. Wahl and J. I. Cirac,
+\emph{Fermionic projected entangled pair states and local $U(1)$ gauge
+theories}, arXiv:1507.08837.
+\end{thebibliography}
+
+\end{document}
