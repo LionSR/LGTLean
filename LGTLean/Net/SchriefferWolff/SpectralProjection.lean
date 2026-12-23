@@ -472,7 +472,7 @@ theorem HasSpectralGap.isBallSeparated_of_ordConnected (h : HasSpectralGap a s �
       exact (by linarith : (hi - lo) / 2 + Δ ≤ y - (lo + hi) / 2).trans (le_abs_self _)
 
 /-- `a - c` on a spectral part inside a ball. -/
-private theorem norm_sub_mul_spectralProj_le (ha : IsSelfAdjoint a) {c r : ℝ} (hr : 0 ≤ r)
+theorem norm_sub_mul_spectralProj_le (ha : IsSelfAdjoint a) {c r : ℝ} (hr : 0 ≤ r)
     (hc : ContinuousOn (s.indicator fun _ ↦ (1 : ℝ)) (spectrum ℝ a))
     (h : ∀ x ∈ spectrum ℝ a ∩ s, |x - c| ≤ r) :
     ‖(a - algebraMap ℝ A c) * spectralProj s a‖ ≤ r := by
