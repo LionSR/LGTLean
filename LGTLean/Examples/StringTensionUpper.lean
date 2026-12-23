@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Gauge.ShortestPath
 
@@ -41,6 +42,8 @@ nonzero magnetic coupling is not a statement of the source.
 
 ## Main results
 
+* `LGT.Compression.minMaxValue_le_add_of_shift` — the argument, for a diagonal operator plus
+  shifts on the functions of any additive group; it also serves for theories with matter.
 * `LGT.StrongCoupling.minMaxValue_divergence_le` — the bound for a general even electric energy.
 * `LGT.StrongCoupling.minMaxValue_fluxSector_divergence_le`,
   `LGT.StrongCoupling.minMaxValue_pairCharge_le` — compact QED, at every coupling.
@@ -90,29 +93,27 @@ theorem bddBelow_minMaxBounds_of_subset {S : Set X} (t : Finset X) (hS : S ⊆ t
   have h5 : -(‖A‖ * ‖x‖ ^ 2) ≤ e * ‖x‖ ^ 2 := by nlinarith
   exact le_of_mul_le_mul_right (by linarith) hpos
 
-end Compression
+/-! ### Translated trial states
 
-namespace StrongCoupling
+An operator on the finitely supported functions of an additive group `Z` that is a diagonal
+operator plus shifts in pairs of opposite shifts commutes, up to its diagonal part, with the
+translations of `Z` and with `z ↦ -z`. -/
 
-variable {V E : Type*} [DecidableEq V] [Fintype E] [DecidableEq E]
+section Shift
 
-section General
+variable {Z : Type*} [AddCommGroup Z] [DecidableEq Z] {ι : Type*} [Fintype ι]
+  {u : ι → Z} {c : ι → ℂ} {W : Z → ℝ} {T : Module.End ℂ (Z →₀ ℂ)}
 
-variable {F : Type*} [AddCommGroup F] [DecidableEq F] (Λ : Lattice V E) {ι : Type*} [Fintype ι]
-  {u : ι → E → F} {c : ι → ℂ} {f h : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
-
-omit [DecidableEq V] [DecidableEq E] in
-/-- **Moving the flux changes the electric energy only**: a map `σ` of the fluxes that is a
-translation, or a reflection and a translation, preserves the matrix elements of the magnetic term,
-in which both orientations of every plaquette occur. -/
-theorem compressAlong_eq_add (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) +
-      ∑ p, c p • (raise (u p) + lower (u p))) {σ : (E → F) → E → F} {w : E → F}
-    (hσ : (∀ l, σ l = l + w) ∨ ∀ l, σ l = -l + w) (s : Finset (E → F)) :
+/-- **Moving the configuration changes the diagonal part only**: a map `σ` of the configurations
+that is a translation, or a reflection and a translation, preserves the matrix elements of the
+shifts, which occur in opposite pairs. -/
+theorem compressAlong_eq_add (hT : T = diagEnd (fun z ↦ (W z : ℂ)) +
+      ∑ p, c p • (raise (u p) + lower (u p))) {σ : Z → Z} {w : Z}
+    (hσ : (∀ z, σ z = z + w) ∨ ∀ z, σ z = -z + w) (s : Finset Z) :
     compressAlong σ s T = compress s T +
-      compress s (diagEnd fun l ↦ ((∑ e, (f (σ l e) - f (l e)) : ℝ) : ℂ)) := by
-  have key : ∀ l l' : E → F, T (Finsupp.single (σ l) 1) (σ l') = T (Finsupp.single l 1) l' +
-      diagEnd (𝕜 := ℂ) (fun l ↦ ((∑ e, (f (σ l e) - f (l e)) : ℝ) : ℂ))
-        (Finsupp.single l 1) l' := by
+      compress s (diagEnd fun z ↦ ((W (σ z) - W z : ℝ) : ℂ)) := by
+  have key : ∀ l l' : Z, T (Finsupp.single (σ l) 1) (σ l') = T (Finsupp.single l 1) l' +
+      diagEnd (𝕜 := ℂ) (fun z ↦ ((W (σ z) - W z : ℝ) : ℂ)) (Finsupp.single l 1) l' := by
     intro l l'
     have hinj : σ l = σ l' ↔ l = l' := by
       rcases hσ with h | h <;> simp [h]
@@ -139,8 +140,7 @@ theorem compressAlong_eq_add (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ
       raise_single, lower_single, mul_one, Finsupp.add_apply, Finsupp.finsetSum_apply,
       Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply, hinj, hpl]
     split_ifs
-    · rw [Finset.sum_sub_distrib]
-      push_cast
+    · push_cast
       ring
     · ring
   ext x l'
@@ -148,24 +148,23 @@ theorem compressAlong_eq_add (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ ↦ by rw [key, add_mul]
 
-omit [DecidableEq E] in
-/-- **A trial state with charges from one without**: if `f(a + b) + f(-a + b) ≤ 2 f(a) + 2 h(b)`,
-every Rayleigh bound `e` of the sector without charges gives the Rayleigh bound
-`e + Σ_e h(w_e)` of the sector with the charges `div w`. -/
-theorem add_mem_minMaxBounds_divergence
-    (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) +
-      ∑ p, c p • (raise (u p) + lower (u p)))
-    (hf : ∀ a b, f (a + b) + f (-a + b) ≤ 2 * f a + 2 * h b) (w : E → F) {e : ℝ}
-    (he : e ∈ minMaxBounds T {l | Λ.divergence l = 0} 0) :
-    e + ∑ i, h (w i) ∈ minMaxBounds T {l | Λ.divergence l = Λ.divergence w} 0 := by
-  obtain ⟨s, W, hs, hW, hb⟩ := he
-  have hne : W ≠ ⊥ := fun h ↦ by rw [h, finrank_bot] at hW; omega
-  obtain ⟨x, hxW, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hbx := hb x hxW
+/-- **A trial state on a translated sector**: let the translation by `w`, and the reflection
+followed by it, map the configurations `S` into `S'`, with
+`W(z + w) + W(-z + w) ≤ 2 W(z) + 2 C` on `S`. Then every Rayleigh bound `e` of `S` gives the
+Rayleigh bound `e + C` of `S'`. -/
+theorem add_mem_minMaxBounds_of_shift
+    (hT : T = diagEnd (fun z ↦ (W z : ℂ)) + ∑ p, c p • (raise (u p) + lower (u p)))
+    {S S' : Set Z} {w : Z} {C : ℝ} (hadd : ∀ z ∈ S, z + w ∈ S') (hneg : ∀ z ∈ S, -z + w ∈ S')
+    (hW : ∀ z ∈ S, W (z + w) + W (-z + w) ≤ 2 * W z + 2 * C) {e : ℝ}
+    (he : e ∈ minMaxBounds T S 0) : e + C ∈ minMaxBounds T S' 0 := by
+  obtain ⟨s, U, hs, hU, hb⟩ := he
+  have hne : U ≠ ⊥ := fun h ↦ by rw [h, finrank_bot] at hU; omega
+  obtain ⟨x, hxU, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  have hbx := hb x hxU
   -- A moved trial state whose energy is low enough gives the bound.
-  have hmove : ∀ σ : (E → F) → E → F, ((∀ l, σ l = l + w) ∨ ∀ l, σ l = -l + w) →
-      RCLike.re ⟪x, compressAlong σ s T x⟫_ℂ ≤ (e + ∑ i, h (w i)) * ‖x‖ ^ 2 →
-      e + ∑ i, h (w i) ∈ minMaxBounds T {l | Λ.divergence l = Λ.divergence w} 0 := by
+  have hmove : ∀ σ : Z → Z, ((∀ z, σ z = z + w) ∨ ∀ z, σ z = -z + w) →
+      RCLike.re ⟪x, compressAlong σ s T x⟫_ℂ ≤ (e + C) * ‖x‖ ^ 2 →
+      e + C ∈ minMaxBounds T S' 0 := by
     intro σ hσ hle
     have hinj : Set.InjOn σ s := fun l _ l' _ hl ↦ by
       rcases hσ with h | h <;> simpa [h] using hl
@@ -173,34 +172,97 @@ theorem add_mem_minMaxBounds_divergence
     refine mem_minMaxBounds_zero (s := s.image σ) (x := embedAlong σ s (s.image σ) x) ?_ ?_ ?_
     · intro l' hl'
       obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hl')
-      have h0 : Λ.divergence l = 0 := hs hl
-      funext v
-      have h0v : Λ.divergence l v = 0 := congrFun h0 v
-      rcases hσ with h | h <;> simp [h, Lattice.divergence_add, Lattice.divergence_neg, h0v]
+      rcases hσ with h | h <;> rw [h]
+      exacts [hadd l (hs hl), hneg l (hs hl)]
     · exact fun h ↦ hx0 (embedAlong_injective hst hinj (by rw [h, map_zero]))
     · rwa [inner_embedAlong_compress hst, norm_embedAlong hst hinj]
   -- The two moved states have together at most twice the energy allowed.
-  have hen : ∀ σ : (E → F) → E → F, ((∀ l, σ l = l + w) ∨ ∀ l, σ l = -l + w) →
+  have hen : ∀ σ : Z → Z, ((∀ z, σ z = z + w) ∨ ∀ z, σ z = -z + w) →
       RCLike.re ⟪x, compressAlong σ s T x⟫_ℂ = RCLike.re ⟪x, compress s T x⟫_ℂ +
-        ∑ l : s, (∑ i, (f (σ l i) - f (l.1 i))) * ‖x l‖ ^ 2 := fun σ hσ ↦ by
+        ∑ l : s, (W (σ l) - W l) * ‖x l‖ ^ 2 := fun σ hσ ↦ by
     rw [compressAlong_eq_add hT hσ, LinearMap.add_apply, inner_add_right, map_add,
       re_inner_compress_diagEnd_ofReal]
-  have hsum : (∑ l : s, (∑ i, (f ((l.1 + w) i) - f (l.1 i))) * ‖x l‖ ^ 2) +
-      ∑ l : s, (∑ i, (f ((-l.1 + w) i) - f (l.1 i))) * ‖x l‖ ^ 2 ≤
-        2 * (∑ i, h (w i)) * ‖x‖ ^ 2 := by
+  have hsum : (∑ l : s, (W (l + w) - W l) * ‖x l‖ ^ 2) +
+      ∑ l : s, (W (-l + w) - W l) * ‖x l‖ ^ 2 ≤ 2 * C * ‖x‖ ^ 2 := by
     rw [← Finset.sum_add_distrib, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
     refine Finset.sum_le_sum fun l _ ↦ ?_
-    rw [← add_mul, ← Finset.sum_add_distrib, Finset.mul_sum]
-    refine mul_le_mul_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ ?_) (sq_nonneg _)
-    have := hf (l.1 i) (w i)
-    simp only [Pi.add_apply, Pi.neg_apply]
-    linarith
-  have h1 := hen (fun l ↦ l + w) (Or.inl fun _ ↦ rfl)
-  have h2 := hen (fun l ↦ -l + w) (Or.inr fun _ ↦ rfl)
+    rw [← add_mul]
+    refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+    linarith [hW l (hs l.2)]
+  have h1 := hen (fun z ↦ z + w) (Or.inl fun _ ↦ rfl)
+  have h2 := hen (fun z ↦ -z + w) (Or.inr fun _ ↦ rfl)
   by_contra hcon
-  have h3 := lt_of_not_ge (mt (hmove (fun l ↦ l + w) (Or.inl fun _ ↦ rfl)) hcon)
-  have h4 := lt_of_not_ge (mt (hmove (fun l ↦ -l + w) (Or.inr fun _ ↦ rfl)) hcon)
+  have h3 := lt_of_not_ge (mt (hmove (fun z ↦ z + w) (Or.inl fun _ ↦ rfl)) hcon)
+  have h4 := lt_of_not_ge (mt (hmove (fun z ↦ -z + w) (Or.inr fun _ ↦ rfl)) hcon)
   linarith
+
+/-- **The lowest energy on a translated sector** exceeds that on the sector by at most `C`, under
+the hypotheses of `LGT.Compression.add_mem_minMaxBounds_of_shift`. No assumption is made on the size
+of the shifts. -/
+theorem minMaxValue_le_add_of_shift
+    (hT : T = diagEnd (fun z ↦ (W z : ℂ)) + ∑ p, c p • (raise (u p) + lower (u p)))
+    {S S' : Set Z} {w : Z} {C : ℝ} (hS : S.Nonempty) (hadd : ∀ z ∈ S, z + w ∈ S')
+    (hneg : ∀ z ∈ S, -z + w ∈ S') (hW : ∀ z ∈ S, W (z + w) + W (-z + w) ≤ 2 * W z + 2 * C)
+    (hbdd : BddBelow (minMaxBounds T S' 0)) : minMaxValue T S' 0 ≤ minMaxValue T S 0 + C := by
+  obtain ⟨z, hz⟩ := hS
+  rw [← sub_le_iff_le_add]
+  refine le_csInf (minMaxBounds_nonempty _ (s := {z}) (by simpa using hz) (by simp)) fun e he ↦ ?_
+  rw [sub_le_iff_le_add]
+  exact csInf_le hbdd (add_mem_minMaxBounds_of_shift hT hadd hneg hW he)
+
+/-- **A nonnegative diagonal operator plus shifts is bounded below** by `-2 Σ_p |c_p|`, and so are
+its Rayleigh bounds on every set of configurations. -/
+theorem neg_le_of_mem_minMaxBounds_of_shift
+    (hT : T = diagEnd (fun z ↦ (W z : ℂ)) + ∑ p, c p • (raise (u p) + lower (u p)))
+    (hW : ∀ z, 0 ≤ W z) {S : Set Z} {k : ℕ} {e : ℝ} (he : e ∈ minMaxBounds T S k) :
+    -(2 * ∑ p, ‖c p‖) ≤ e := by
+  obtain ⟨s, U, -, hU, hb⟩ := he
+  have hne : U ≠ ⊥ := fun h ↦ by rw [h, finrank_bot] at hU; omega
+  obtain ⟨x, hxU, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  have hpos : 0 < ‖x‖ ^ 2 := by positivity
+  have hshift : ∀ σ : Z → Z, Function.Injective σ → ‖compress s (shiftEnd ℂ σ) x‖ ≤ ‖x‖ :=
+    fun σ hσ ↦ by
+      simpa using norm_compress_le_of_single (σ := σ) (w := fun _ ↦ 1) (r := 1)
+        (fun c _ ↦ shiftEnd_single _ _ _) (fun _ _ _ _ _ _ h ↦ hσ h) (x := x) zero_le_one
+        (fun _ _ ↦ by simp)
+  have hp : ∀ p, ‖compress s (c p • (raise (u p) + lower (u p))) x‖ ≤ ‖c p‖ * (2 * ‖x‖) := by
+    intro p
+    rw [compress_eq_compressAlong, map_smul, map_add, LinearMap.smul_apply, LinearMap.add_apply,
+      norm_smul, ← compress_eq_compressAlong, ← compress_eq_compressAlong, two_mul]
+    exact mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add
+      (hshift _ (add_left_injective _)) (hshift _ (sub_left_injective)))) (norm_nonneg _)
+  have hall : ‖compress s (∑ p, c p • (raise (u p) + lower (u p))) x‖ ≤
+      2 * (∑ p, ‖c p‖) * ‖x‖ := by
+    rw [compress_eq_compressAlong, map_sum, LinearMap.sum_apply]
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun p _ ↦ hp p).trans_eq ?_)
+    rw [← Finset.sum_mul]
+    ring
+  have hsplit : RCLike.re ⟪x, compress s T x⟫_ℂ = ∑ l : s, W l * ‖x l‖ ^ 2 +
+      RCLike.re ⟪x, compress s (∑ p, c p • (raise (u p) + lower (u p))) x⟫_ℂ := by
+    rw [hT, compress_eq_compressAlong, map_add, LinearMap.add_apply, inner_add_right, map_add,
+      ← compress_eq_compressAlong, ← compress_eq_compressAlong, re_inner_compress_diagEnd_ofReal]
+  have h0 : 0 ≤ ∑ l : s, W l * ‖x l‖ ^ 2 :=
+    Finset.sum_nonneg fun l _ ↦ mul_nonneg (hW _) (sq_nonneg _)
+  have h1 := (abs_le.mp ((RCLike.abs_re_le_norm
+    ⟪x, compress s (∑ p, c p • (raise (u p) + lower (u p))) x⟫_ℂ).trans
+      (norm_inner_le_norm (𝕜 := ℂ) _ _))).1
+  have h2 := mul_le_mul_of_nonneg_left hall (norm_nonneg x)
+  have h3 := hb x hxU
+  refine le_of_mul_le_mul_right ?_ hpos
+  nlinarith
+
+end Shift
+
+end Compression
+
+namespace StrongCoupling
+
+variable {V E : Type*} [DecidableEq V] [Fintype E] [DecidableEq E]
+
+section General
+
+variable {F : Type*} [AddCommGroup F] [DecidableEq F] (Λ : Lattice V E) {ι : Type*} [Fintype ι]
+  {u : ι → E → F} {c : ι → ℂ} {f h : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
 
 omit [DecidableEq E] in
 /-- **The energy of static charges is at most the vacuum energy plus the electric energy of any
@@ -213,12 +275,16 @@ theorem minMaxValue_divergence_le
     (hbdd : BddBelow (minMaxBounds T {l | Λ.divergence l = Λ.divergence w} 0)) :
     minMaxValue T {l | Λ.divergence l = Λ.divergence w} 0 ≤
       minMaxValue T {l | Λ.divergence l = 0} 0 + ∑ i, h (w i) := by
-  rw [← sub_le_iff_le_add]
-  refine le_csInf (minMaxBounds_nonempty _ (s := {0}) ?_ (by simp)) fun e he ↦ ?_
-  · rw [Finset.coe_singleton, Set.singleton_subset_iff]
-    exact funext fun v ↦ Lattice.divergence_zero v
-  · rw [sub_le_iff_le_add]
-    exact csInf_le hbdd (add_mem_minMaxBounds_divergence Λ hT hf w he)
+  classical
+  refine minMaxValue_le_add_of_shift (w := w) hT ⟨0, funext fun v ↦ Lattice.divergence_zero v⟩
+    (fun l hl ↦ ?_) (fun l hl ↦ ?_) (fun l _ ↦ ?_) hbdd
+  · funext v
+    rw [Lattice.divergence_add, congrFun hl v, Pi.zero_apply, zero_add]
+  · funext v
+    rw [Lattice.divergence_add, Lattice.divergence_neg, congrFun hl v, Pi.zero_apply, neg_zero,
+      zero_add]
+  · rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum fun i _ ↦ hf (l i) (w i)
 
 omit [DecidableEq F] in
 /-- The flux `a` sent along a path has the charges `a` at its start and `-a` at its end. -/
