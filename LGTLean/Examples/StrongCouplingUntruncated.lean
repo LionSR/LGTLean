@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.ZNLimitSpectrum
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 
 /-!
 # Mass gap and linear confinement of untruncated compact QED at strong coupling
@@ -399,7 +400,6 @@ theorem hypercubic_untruncated {L D : ℕ} [NeZero L] (hL : 4 ≤ L) (hD : 1 ≤
     4 / 5 * (g ^ 2 / 2) ≤ δ ∧ minMaxValue H Set.univ 0 = E₀ ∧
       E₀ + 4 * δ ≤ minMaxValue H (fluxSector (hypercubicTorus L D) 0) 1 ∧
       ∀ (x y : Fin D → ZMod L) (q : ℤ) (n : ℕ), x ≠ y → q ≠ 0 →
-        Nonempty ((hypercubicTorus L D).Path x y) →
         (∀ p : (hypercubicTorus L D).Path x y, n ≤ p.length) →
         E₀ + δ * n ≤
           minMaxValue H (fluxSector (hypercubicTorus L D) (Lattice.pairCharge x y q)) 0 := by
@@ -413,7 +413,7 @@ theorem hypercubic_untruncated {L D : ℕ} [NeZero L] (hL : 4 ≤ L) (hD : 1 ≤
     push_cast
     ring
   refine ⟨?_, minMaxValue_univ_eq _ _ hg (by norm_num) hc
-    card_filter_mem_links_hypercubicSquares_le hs, ?_, fun x y q n hxy hq hp hn ↦ ?_⟩
+    card_filter_mem_links_hypercubicSquares_le hs, ?_, fun x y q n hxy hq hn ↦ ?_⟩
   · have : 4 * exp 1 * (D - 1 : ℕ) / g ^ 2 ≤ g ^ 2 / 10 := by
       rw [div_le_div_iff₀ hg2 (by norm_num)]
       linarith
@@ -432,7 +432,8 @@ theorem hypercubic_untruncated {L D : ℕ} [NeZero L] (hL : 4 ≤ L) (hD : 1 ≤
           Finset.sum_comm (s := (Finset.univ : Finset (Fin D → ZMod L)))]
       · simpa using congrFun h (0, μ)
   · have h := linear_confinement_hamiltonianKS _ _ hg (by norm_num) hc
-      card_filter_mem_links_hypercubicSquares_le hs hxy hq hn hp
+      card_filter_mem_links_hypercubicSquares_le hs hxy hq hn
+      (hypercubicTorus_connected x y)
     rwa [hδ] at h
 
 end StrongCoupling

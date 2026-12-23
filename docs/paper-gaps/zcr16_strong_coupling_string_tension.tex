@@ -43,6 +43,15 @@ $(\mathbb{Z}_L)^D$ with $L\ge4$. The same holds for the $\mathbb{Z}_N$ theory,
 with $\frac{g^2}{2}$ replaced by $\lambda(1-\cos\frac{2\pi}{N})$ and
 $\frac{1}{g^2}$ by $|\beta|$.
 
+The upper bound needs no assumption on the coupling. On every finite lattice
+and for every $g$, compact QED without a cutoff satisfies
+$E(\operatorname{div}w)\le E(0)+\frac{g^2}{2}\sum_e w_e^2$ for every integer flux
+$w$, where $E(q)$ is the lowest min--max value with the static charges $q$.
+A flux $q$ along a path of $n$ links, none followed twice, gives
+$E\le E(0)+\frac{g^2}{2}q^2n$. For the $\mathbb{Z}_N$ theory with $\lambda\ge0$ the
+bound is $\lambda(1-\cos\frac{2\pi q}{N})\,n$. The trial state is the chargeless
+one, or its charge conjugate, with its flux shifted by $w$.
+
 \section{Deviation}
 
 \begin{enumerate}
@@ -54,11 +63,17 @@ $\frac{1}{g^2}$ by $|\beta|$.
   Hamiltonian is not formalized.
 \item The lattice is finite. The constants do not depend on its size, but the
   infinite lattice of the source is not formalized.
-\item The lattice spacing is fixed and the coupling is larger than an explicit
-  constant. Nothing is said about the continuum limit, which is approached at
+\item The lattice spacing is fixed, and for the gap and the lower bound the
+  coupling is larger than an explicit constant. Nothing is said about the continuum limit, which is approached at
   weak coupling.
-\item Only the lower bound $\sigma\ge\delta$ is proved, not a matching upper
-  bound.
+\item The string tension is bounded on both sides, not computed. For charges
+  $\pm1$ at strong coupling the static potential at the distance $n$ lies in
+  $[\delta n, \frac{g^2}{2}n]$, with $\frac{g^2}{2}$ the value of the source.
+  The interval has the relative width $4\mathrm{e}\,d/g^4$. For charges $\pm q$
+  the lower bound is $\delta n$ and the upper bound $\frac{g^2}{2}q^2n$. The
+  existence of the limit $\sigma$ as $n\to\infty$ is not stated. For the
+  $\mathbb{Z}_N$ theory the two bounds are proved for different quantities, the
+  eigenvalues and the min--max values, and are not combined.
 \end{enumerate}
 
 \section{Formal status}
@@ -73,7 +88,13 @@ cutoff, \texttt{LGT.StrongCoupling.mass\_gap\_hamiltonianKS},
 \texttt{LGT.StrongCoupling.hypercubic\_untruncated} (in
 \texttt{LGTLean/Examples/StrongCouplingUntruncated.lean}), from
 \texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isDressedVacuum} (in
-\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). Elimination: item~2 by the
+\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). The upper bounds are
+\texttt{LGT.StrongCoupling.minMaxValue\_fluxSector\_divergence\_le},
+\texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_le} and
+\texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_hamiltonianZN\_le}, and the
+two-sided ones \texttt{LGT.StrongCoupling.string\_tension\_bounds} and
+\texttt{LGT.StrongCoupling.hypercubic\_string\_tension} (in
+\texttt{LGTLean/Examples/StringTensionUpper.lean}). Elimination: item~2 by the
 self-adjointness of the closure and its min--max principle; item~1 needs
 the representation basis of $SU(N)$ links with a cutoff; items~3 and~4 are
 outside the scope of the library.
