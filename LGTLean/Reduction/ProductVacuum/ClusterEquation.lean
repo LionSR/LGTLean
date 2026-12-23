@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
+import LGTLean.Reduction.ProductVacuum.BlockNorm
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 import QICLean.ManyBody.Dynamics.Interaction
 
@@ -12,7 +12,7 @@ import QICLean.ManyBody.Dynamics.Interaction
 
 Let `H = Σ_e ε_e + Σ_p V_p` on a system of finitely many sites, with one-site energies `ε_e ≥ 0`
 that vanish exactly on the vacuum state of the site and are at least `Δ` elsewhere, and terms
-`V_p` supported on at most `k` sites, at most `d` of them at any site, with column sums at most
+`V_p` supported on at most `k` sites, at most `d` of them at any site, of norm at most
 `v`. An eigenvector is sought in the form `e^T |o⟩`, with `T` a combination of creation operators
 without the vacuum component. Since `Σ_e ε_e` is a derivation of the algebra of excitations, the
 eigenvalue equation is the fixed-point equation
@@ -20,9 +20,13 @@ eigenvalue equation is the fixed-point equation
 `ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`.
 
 In `e^{-T} V_p e^T` only the part of `T` that is excited on the support of `V_p` remains. With the
-norm `sup_e Σ_{x excited at e} |supp x| |T(x)|` this shows that the right side maps a ball into
-itself when `2 e v d (k + 1) ≤ Δ`, whatever the number of sites and the number of states of a
-site, and Brouwer's theorem gives a solution.
+norm `sup_e Σ_{I ∋ e} |I| ‖P_I T‖_p`, `P_I T` the part of `T` on the configurations whose excited
+sites are exactly `I`, this shows that the right side maps a ball into itself when
+`2 e v d (k + 1) ≤ Δ`, whatever the number of sites and the number of states of a site, and
+Brouwer's theorem gives a solution. Here `v` is a bound for the terms in the block norm
+`Σ_I ‖P_I f‖_p` (`LGTLean/Reduction/ProductVacuum/BlockNorm.lean`). The argument is the same for
+all `p`: for `p = 1` the bound follows from column sums, for `p = 2` from operator norms
+(`LGTLean/Reduction/ProductVacuum/OperatorNorm.lean`).
 
 If the terms preserve a charge `q`, additive over disjoint excitations, the solution can be taken
 neutral: `T(x) = 0` unless `q(x) = 0`.
@@ -34,17 +38,21 @@ finite system, not a transcription. This file mentions no gauge theory; it belon
 ## Main definitions
 
 * `LGT.ProductVacuum.energy` — the sum of the one-site energies.
-* `LGT.ProductVacuum.IsWeakPerturbation` — the hypotheses on the energies and on the terms.
+* `LGT.ProductVacuum.IsWeakPerturbationIn` — the hypotheses on the energies and on the terms, with
+  a bound of the terms in a block norm; `LGT.ProductVacuum.IsWeakPerturbation` — the case of a
+  bound of the column sums.
+* `LGT.ProductVacuum.clusterStep` — the map whose fixed points solve the equation.
 * `LGT.ProductVacuum.siteNorm` — the weight of `T` at a site.
 
 ## Main results
 
-* `LGT.ProductVacuum.IsWeakPerturbation.exists_cluster_solution_mem` — the cluster equation has a
+* `LGT.ProductVacuum.IsWeakPerturbationIn.exists_cluster_solution_mem` — the cluster equation has a
   solution of small norm in every subspace that it preserves, uniformly in the number of sites and
   of states.
 -/
 
 open ManyBody
+open scoped ENNReal Matrix
 
 noncomputable section
 
@@ -62,46 +70,16 @@ omit [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
 def energy (ε : ∀ e, X e → ℝ) (x : Config X) : ℝ :=
   ∑ e, ε e (x e)
 
-/-- The weight of `T` at the site `e`: `Σ |supp x| |T(x)|` over the configurations `x` excited at
-`e`. -/
-def siteNorm (T : Config X → ℂ) (e : E) : ℝ :=
-  ∑ x, if x e ≠ o e then ((excited o x).card : ℝ) * ‖T x‖ else 0
-
+omit [∀ e, Fintype (X e)] in
 /-- The part of `T` on the configurations excited somewhere in `s`. -/
-def near (s : Finset E) (T : Config X → ℂ) (x : Config X) : ℂ :=
-  if ∃ e ∈ s, x e ≠ o e then T x else 0
+def near (s : Finset E) (T : Config X → ℂ) : Config X → ℂ :=
+  weigh o (fun I ↦ if ∃ e ∈ s, e ∈ I then 1 else 0) T
 
-theorem siteNorm_nonneg (T : Config X → ℂ) (e : E) : 0 ≤ siteNorm o T e :=
-  Finset.sum_nonneg fun x _ ↦ by split_ifs <;> positivity
-
-/-- The coefficient at a configuration excited at `e` is bounded by the weight at `e`. -/
-theorem norm_le_siteNorm (T : Config X → ℂ) {e : E} {x : Config X} (hx : x e ≠ o e) :
-    ‖T x‖ ≤ siteNorm o T e := by
-  have h1 : (1 : ℝ) ≤ (excited o x).card := by
-    exact_mod_cast one_le_card_excited o fun h ↦ hx (congrFun h e)
-  calc ‖T x‖ ≤ (excited o x).card * ‖T x‖ := le_mul_of_one_le_left (norm_nonneg _) h1
-    _ = if x e ≠ o e then ((excited o x).card : ℝ) * ‖T x‖ else 0 := (ite_eq_left hx).symm
-    _ ≤ _ := Finset.single_le_sum
-        (f := fun x : Config X ↦ if x e ≠ o e then ((excited o x).card : ℝ) * ‖T x‖ else 0)
-        (fun x _ ↦ by split_ifs <;> positivity) (Finset.mem_univ x)
-
-/-- The part of `T` excited in `s` has norm at most the sum of the weights at the sites of `s`. -/
-theorem sum_norm_near_le (s : Finset E) (T : Config X → ℂ) :
-    ∑ x, ‖near o s T x‖ ≤ ∑ e ∈ s, siteNorm o T e := by
-  simp only [siteNorm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_le_sum fun x _ ↦ ?_
-  have hnn : ∀ e ∈ s, 0 ≤ if x e ≠ o e then ((excited o x).card : ℝ) * ‖T x‖ else 0 :=
-    fun e _ ↦ by split_ifs <;> positivity
-  rw [near]
-  split_ifs with h
-  · obtain ⟨e, he, hx⟩ := h
-    have h1 : (1 : ℝ) ≤ (excited o x).card := by
-      exact_mod_cast one_le_card_excited o fun h ↦ hx (congrFun h e)
-    calc ‖T x‖ ≤ (excited o x).card * ‖T x‖ := le_mul_of_one_le_left (norm_nonneg _) h1
-      _ = if x e ≠ o e then ((excited o x).card : ℝ) * ‖T x‖ else 0 := (ite_eq_left hx).symm
-      _ ≤ _ := Finset.single_le_sum hnn he
-  · simpa using Finset.sum_nonneg hnn
+omit [∀ e, Fintype (X e)] in
+theorem near_apply (s : Finset E) (T : Config X → ℂ) (x : Config X) :
+    near o s T x = if ∃ e ∈ s, x e ≠ o e then T x else 0 := by
+  simp only [near, weigh, mem_excited]
+  split_ifs <;> simp
 
 /-- **Only the part of `T` near the support contributes** to `e^{-T} A e^T`. -/
 theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
@@ -109,7 +87,7 @@ theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E
     conjExp (creation o T) (ofMatrix A) = conjExp (creation o (near o s T)) (ofMatrix A) := by
   have hT : T = near o s T + fun x ↦ if ∃ e ∈ s, x e ≠ o e then 0 else T x := by
     funext x
-    simp only [near, Pi.add_apply]
+    simp only [near_apply, Pi.add_apply]
     split_ifs <;> simp
   conv_lhs => rw [hT, creation_add]
   refine conjExp_add_of_commute (commute_creation o _ _) (commute_creation_ofMatrix o hA ?_)
@@ -117,47 +95,87 @@ theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E
   by_contra h
   exact hx (ite_eq_left ⟨e, he, h⟩)
 
+section Norm
+
+variable (p : ℝ≥0∞) [Fact (1 ≤ p)]
+
+/-- The weight of `T` at the site `e`: the block norm of `|supp x| T(x)` on the configurations `x`
+excited at `e`, that is `Σ_{I ∋ e} |I| ‖P_I T‖_p`. -/
+def siteNorm (T : Config X → ℂ) (e : E) : ℝ :=
+  blockNorm p o (weigh o (fun I ↦ if e ∈ I then (I.card : ℝ) else 0) T)
+
+/-- The coefficient at a configuration excited at `e` is bounded by the weight at `e`. -/
+theorem norm_le_siteNorm (T : Config X → ℂ) {e : E} {x : Config X} (hx : x e ≠ o e) :
+    ‖T x‖ ≤ siteNorm o p T e := by
+  have h1 : (1 : ℝ) ≤ (excited o x).card := by
+    exact_mod_cast one_le_card_excited o fun h ↦ hx (congrFun h e)
+  refine le_trans ?_ (norm_apply_le_blockNorm p o _ x)
+  rw [weigh, ite_eq_left ((mem_excited o).mpr hx), norm_mul, Complex.norm_real, Real.norm_natCast]
+  exact le_mul_of_one_le_left (norm_nonneg _) h1
+
+/-- The part of `T` excited in `s` has norm at most the sum of the weights at the sites of `s`. -/
+theorem blockNorm_near_le (s : Finset E) (T : Config X → ℂ) :
+    blockNorm p o (near o s T) ≤ ∑ e ∈ s, siteNorm o p T e := by
+  simp only [siteNorm]
+  have hnn : ∀ (e : E) (I : Finset E), (0 : ℝ) ≤ if e ∈ I then (I.card : ℝ) else 0 :=
+    fun e I ↦ by split_ifs <;> positivity
+  rw [sum_blockNorm_weigh p o s hnn]
+  refine blockNorm_weigh_mono p o (fun I ↦ by split_ifs <;> norm_num) (fun I ↦ ?_) T
+  split_ifs with h
+  · obtain ⟨e, he, heI⟩ := h
+    have h1 : (1 : ℝ) ≤ I.card := by exact_mod_cast Finset.card_pos.mpr ⟨e, heI⟩
+    have h2 := Finset.single_le_sum (f := fun e ↦ if e ∈ I then (I.card : ℝ) else 0)
+      (fun e _ ↦ hnn e I) he
+    rw [ite_eq_left heI] at h2
+    exact h1.trans h2
+  · exact Finset.sum_nonneg fun e _ ↦ hnn e I
+
 /-- The norm of `e^{-T} A e^T` for `A` supported on `s`, when the part of `T` near `s` has norm at
 most `1/2`. -/
 theorem norm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
-    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : ‖ofMatrix A‖ ≤ v) {T : Config X → ℂ}
-    (hT : ∑ x, ‖near o s T x‖ ≤ 1 / 2) :
-    ‖conjExp (creation o T) (ofMatrix A)‖ ≤ v * Real.exp 1 := by
+    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
+    {T : Config X → ℂ} (hT : blockNorm p o (near o s T) ≤ 1 / 2) :
+    blockOpNorm p o (conjExp (creation o T) (ofMatrix A)) ≤ v * Real.exp 1 := by
   rw [conjExp_creation_eq o hA]
-  refine (norm_conjExp_le norm_one_le _ _).trans ?_
-  have h := (norm_creation_le o (near o s T)).trans hT
-  have h0 : 0 ≤ v := (norm_nonneg _).trans hv
+  refine (blockOpNorm_conjExp_le p o _ _).trans ?_
+  have h := (blockOpNorm_creation_le p o (near o s T)).trans hT
+  have h0 : 0 ≤ v := (blockOpNorm_nonneg p o _).trans hv
   gcongr
   linarith
 
 /-- **The excitation of a site by a term elsewhere**: for `A` supported on `s` and a site `e`
 outside `s`, the weight of `e^{-T} A e^T |o⟩` on the configurations excited at `e` is at most
 `2 e v` times the weight of the part of `T` that is excited both at `e` and in `s`. -/
-theorem sum_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
-    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : ‖ofMatrix A‖ ≤ v) {T : Config X → ℂ}
-    (hT : ∑ x, ‖near o s T x‖ ≤ 1 / 2) {e : E} (he : e ∉ s) :
-    ∑ x, (if x e ≠ o e then ‖conjExp (creation o T) (ofMatrix A) (ket o) x‖ else 0) ≤
-      2 * v * Real.exp 1 * ∑ x, if x e ≠ o e then ‖near o s T x‖ else 0 := by
-  set a : Config X → ℂ := fun x ↦ if x e ≠ o e then near o s T x else 0 with ha
-  set b : Config X → ℂ := fun x ↦ if x e ≠ o e then 0 else near o s T x with hb
+theorem blockNorm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
+    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
+    {T : Config X → ℂ} (hT : blockNorm p o (near o s T) ≤ 1 / 2) {e : E} (he : e ∉ s) :
+    blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
+        (WithLp.ofLp (conjExp (creation o T) (ofMatrix A) (ket o)))) ≤
+      2 * v * Real.exp 1 *
+        blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T)) := by
+  set a : Config X → ℂ := weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T) with ha
+  set b : Config X → ℂ := weigh o (fun I ↦ if e ∈ I then 0 else 1) (near o s T) with hb
+  have hw : ∀ I : Finset E, ((if e ∈ I then 1 else 0 : ℝ) + if e ∈ I then 0 else 1) = 1 :=
+    fun I ↦ by split_ifs <;> norm_num
   have hab : near o s T = a + b := by
     funext x
-    simp only [ha, hb, Pi.add_apply]
+    simp only [ha, hb, weigh, Pi.add_apply]
     split_ifs <;> simp
-  have hsum : (∑ x, ‖a x‖) + ∑ x, ‖b x‖ = ∑ x, ‖near o s T x‖ := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    simp only [ha, hb]
-    split_ifs <;> simp
-  have hasum : ∑ x, ‖a x‖ = ∑ x, if x e ≠ o e then ‖near o s T x‖ else 0 :=
-    Finset.sum_congr rfl fun x _ ↦ by simp only [ha]; split_ifs <;> simp
+  have hsum : blockNorm p o a + blockNorm p o b = blockNorm p o (near o s T) := by
+    rw [ha, hb, blockNorm_weigh_add p o (fun I ↦ by split_ifs <;> norm_num)
+      fun I ↦ by split_ifs <;> norm_num]
+    simp only [hw]
+    congr 1
+    funext x
+    simp [weigh]
   -- The conjugation by the part not excited at `e` leaves the site `e` in the vacuum.
   set P := diag (Ω := Config X) fun x ↦ if x e ≠ o e then 1 else 0 with hP
   have hcomm : Commute (conjExp (creation o b) (ofMatrix A)) P := by
     refine commute_conjExp (commute_creation_diag o fun x hx y _ ↦ ?_) ?_
     · have hxe : x e = o e := by
         by_contra h
-        exact hx (ite_eq_left h)
+        exact hx (by rw [hb, weigh, ite_eq_left ((mem_excited o).mpr h), Complex.ofReal_zero,
+          zero_mul])
       simp [join, hxe]
     · refine ext_ket fun y ↦ ?_
       ext w
@@ -171,25 +189,29 @@ theorem sum_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Fins
     intro x hx
     have h := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
     simpa [hP, mul_apply_eq_comp, hx] using h.symm
-  have hv0 : 0 ≤ v := (norm_nonneg _).trans hv
-  have hna := norm_creation_le o a
-  have hnb := norm_creation_le o b
-  have hbd := norm_conj_exp_sub_le norm_one_le (commute_creation o a b) (ofMatrix A)
+  have hv0 : 0 ≤ v := (blockOpNorm_nonneg p o _).trans hv
+  have hna := blockOpNorm_creation_le p o a
+  have hnb := blockOpNorm_creation_le p o b
+  have hbd := blockOpNorm_conjExp_sub_le p o (commute_creation o a b) (ofMatrix A)
+  have ha0 := blockNorm_nonneg p o a
+  have hA0 := blockOpNorm_nonneg p o (ofMatrix A)
   rw [conjExp_creation_eq o hA, hab, creation_add]
-  calc _ ≤ ∑ x, ‖((conjExp (creation o a + creation o b) (ofMatrix A) -
-          conjExp (creation o b) (ofMatrix A)) (ket o)) x‖ := by
-        refine Finset.sum_le_sum fun x _ ↦ ?_
+  calc _ ≤ blockNorm p o (WithLp.ofLp ((conjExp (creation o a + creation o b) (ofMatrix A) -
+          conjExp (creation o b) (ofMatrix A)) (ket o))) := by
+        refine blockNorm_mono p o fun x ↦ ?_
+        rw [weigh]
         split_ifs with hx
-        · rw [sub_apply, PiLp.sub_apply, hzero x hx, sub_zero]
-        · exact norm_nonneg _
-    _ = ‖(conjExp (creation o a + creation o b) (ofMatrix A) -
-          conjExp (creation o b) (ofMatrix A)) (ket o)‖ := (PiLp.norm_eq_of_L1 _).symm
-    _ ≤ _ := norm_apply_ket_le _ _
+        · rw [sub_apply, PiLp.sub_apply, hzero x ((mem_excited o).mp hx), sub_zero]
+          simp
+        · simp
+    _ ≤ _ := blockNorm_apply_vacuum_le p o _
     _ ≤ _ := hbd
-    _ ≤ 2 * (∑ x, ‖a x‖) * v * Real.exp 1 := by
+    _ ≤ 2 * blockNorm p o a * v * Real.exp 1 := by
         gcongr
         linarith
-    _ = _ := by rw [hasum, ← hab]; ring
+    _ = _ := by ring
+
+end Norm
 
 /-! ### Charges -/
 
@@ -229,13 +251,13 @@ end Charge
 
 variable {ι : Type*} [Fintype ι] {S : ι → Finset E}
 
-/-- **A weak perturbation of a product vacuum**: one-site energies that vanish on the vacuum
-state of the site and are at least `Δ > 0` on the others, and an interaction whose terms are
-supported on at most `k` sites, at most `d` of them at any site, with column sums at most `v`,
-such that `2 e v d (k + 1) ≤ Δ`. The condition does not involve the number of sites, the number of
-states of a site, or the number of terms. -/
-structure IsWeakPerturbation (ε : ∀ e, X e → ℝ) (Φ : Interaction X S) (Δ v : ℝ) (k d : ℕ) :
-    Prop where
+/-- **One-site energies with a gap and a weak coupling**: energies that vanish on the vacuum state
+of the site and are at least `Δ > 0` on the others, and supports of at most `k` sites, at most `d`
+of them at any site, with a bound `v` for the terms such that `2 e v d (k + 1) ≤ Δ`. The condition
+does not involve the number of sites, the number of states of a site, or the number of terms. The
+norm in which `v` bounds the terms is specified in `LGT.ProductVacuum.IsWeakPerturbationIn` and the
+structures that imply it. -/
+structure IsWeakCoupling (ε : ∀ e, X e → ℝ) (S : ι → Finset E) (Δ v : ℝ) (k d : ℕ) : Prop where
   /-- The vacuum state of a site has energy zero. -/
   energy_vacuum : ∀ e, ε e (o e) = 0
   /-- The other states of a site have energy at least `Δ`. -/
@@ -250,20 +272,62 @@ structure IsWeakPerturbation (ε : ∀ e, X e → ℝ) (Φ : Interaction X S) (�
   card_terms_le : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d
   /-- The bound on the terms is not negative. -/
   nonneg : 0 ≤ v
-  /-- The column sums of a term are at most `v`. -/
-  column_sum_le : ∀ p y, ∑ x, ‖Φ.term p x y‖ ≤ v
   /-- The perturbation is weak. -/
   weak : 2 * Real.exp 1 * v * d * (k + 1) ≤ Δ
 
+/-- **A weak perturbation of a product vacuum in a block norm**: the terms have norm at most `v` as
+operators on the functions of the configuration with the norm `Σ_I ‖P_I f‖_p`, and
+`2 e v d (k + 1) ≤ Δ`. The proof of the gap uses this property of the terms only. It holds for
+`p = 1` and column sums at most `v` (`LGT.ProductVacuum.IsWeakPerturbation`), and for `p = 2` and
+operator norms at most `2^{-k/2} v` (`LGT.ProductVacuum.IsWeakPerturbationL2`). -/
+structure IsWeakPerturbationIn (p : ℝ≥0∞) [Fact (1 ≤ p)] (ε : ∀ e, X e → ℝ) (Φ : Interaction X S)
+    (Δ v : ℝ) (k d : ℕ) : Prop extends IsWeakCoupling o ε S Δ v k d where
+  /-- The terms have norm at most `v`. -/
+  term_le : ∀ i (f : Config X → ℂ), blockNorm p o (Φ.term i *ᵥ f) ≤ v * blockNorm p o f
+
+/-- **A weak perturbation of a product vacuum**: one-site energies that vanish on the vacuum
+state of the site and are at least `Δ > 0` on the others, and an interaction whose terms are
+supported on at most `k` sites, at most `d` of them at any site, with column sums at most `v`,
+such that `2 e v d (k + 1) ≤ Δ`. The condition does not involve the number of sites, the number of
+states of a site, or the number of terms. -/
+structure IsWeakPerturbation (ε : ∀ e, X e → ℝ) (Φ : Interaction X S) (Δ v : ℝ) (k d : ℕ) : Prop
+    extends IsWeakCoupling o ε S Δ v k d where
+  /-- The column sums of a term are at most `v`. -/
+  column_sum_le : ∀ p y, ∑ x, ‖Φ.term p x y‖ ≤ v
+
 variable {o} {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
 
-namespace IsWeakPerturbation
+/-- Column sums bound the terms in the `ℓ¹` norm. -/
+theorem IsWeakPerturbation.isWeakPerturbationIn (h : IsWeakPerturbation o ε Φ Δ v k d) :
+    IsWeakPerturbationIn o 1 ε Φ Δ v k d where
+  toIsWeakCoupling := h.toIsWeakCoupling
+  term_le i f := by
+    rw [blockNorm_one_eq, blockNorm_one_eq, Finset.mul_sum]
+    calc _ ≤ ∑ x, ∑ y, ‖Φ.term i x y‖ * ‖f y‖ := by
+          refine Finset.sum_le_sum fun x _ ↦ norm_sum_le_of_le _ fun y _ ↦ ?_
+          exact norm_mul_le _ _
+      _ = ∑ y, (∑ x, ‖Φ.term i x y‖) * ‖f y‖ := by
+          rw [Finset.sum_comm]
+          simp only [Finset.sum_mul]
+      _ ≤ _ := by
+          gcongr with y
+          exact h.column_sum_le i y
 
-theorem energy_eq_zero (h : IsWeakPerturbation o ε Φ Δ v k d) : energy ε o = 0 :=
+variable (o ε Φ) in
+/-- The right side of the cluster equation, divided by the energy: the map whose fixed points
+are the solutions. -/
+def clusterStep (T : Config X → ℂ) (x : Config X) : ℂ :=
+  -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) / (energy ε x : ℂ)
+
+namespace IsWeakCoupling
+
+omit [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
+theorem energy_eq_zero (h : IsWeakCoupling o ε S Δ v k d) : energy ε o = 0 :=
   Finset.sum_eq_zero fun e _ ↦ h.energy_vacuum e
 
+omit [∀ e, Fintype (X e)] in
 /-- The energy of a configuration is at least `Δ` for every excited site. -/
-theorem mul_card_le_energy (h : IsWeakPerturbation o ε Φ Δ v k d) (x : Config X) :
+theorem mul_card_le_energy (h : IsWeakCoupling o ε S Δ v k d) (x : Config X) :
     Δ * (excited o x).card ≤ energy ε x := by
   rw [mul_comm, ← nsmul_eq_mul, energy, ← Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun e ↦ x e ≠ o e)]
@@ -275,15 +339,18 @@ theorem mul_card_le_energy (h : IsWeakPerturbation o ε Φ Δ v k d) (x : Config
   rw [h2, add_zero]
   exact h1
 
-theorem energy_pos (h : IsWeakPerturbation o ε Φ Δ v k d) {x : Config X} (hx : x ≠ o) :
+omit [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
+theorem energy_pos (h : IsWeakCoupling o ε S Δ v k d) {x : Config X} (hx : x ≠ o) :
     0 < energy ε x := by
+  classical
   refine lt_of_lt_of_le ?_ (h.mul_card_le_energy x)
   have := one_le_card_excited o hx
   have := h.gap_pos
   positivity
 
+omit [∀ e, Fintype (X e)] in
 /-- The energy is additive over disjoint excitations. -/
-theorem energy_join (h : IsWeakPerturbation o ε Φ Δ v k d) {x y : Config X} (hxy : Apart o x y) :
+theorem energy_join (h : IsWeakCoupling o ε S Δ v k d) {x y : Config X} (hxy : Apart o x y) :
     energy ε (join o x y) = energy ε x + energy ε y := by
   rw [energy, energy, energy, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
@@ -291,117 +358,149 @@ theorem energy_join (h : IsWeakPerturbation o ε Φ Δ v k d) {x y : Config X} (
   · simp [join, hx, h.energy_vacuum]
   · simp [join, hx, (hxy e).resolve_left hx, h.energy_vacuum]
 
-theorem norm_term_le (h : IsWeakPerturbation o ε Φ Δ v k d) (p : ι) : ‖ofMatrix (Φ.term p)‖ ≤ v :=
-  norm_ofMatrix_le h.nonneg (h.column_sum_le p)
-
-/-- The number of terms acting on an excited site of `x` is at most `d |supp x|`. -/
-theorem card_terms_excited_le (h : IsWeakPerturbation o ε Φ Δ v k d) (x : Config X) :
-    (Finset.univ.filter fun p ↦ ∃ e ∈ S p, x e ≠ o e).card ≤ d * (excited o x).card := by
+omit [Fintype E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
+/-- The number of terms acting on one of the sites `I` is at most `d |I|`. -/
+theorem card_terms_meeting_le (h : IsWeakCoupling o ε S Δ v k d) (I : Finset E) :
+    (Finset.univ.filter fun p ↦ ∃ e ∈ S p, e ∈ I).card ≤ d * I.card := by
   classical
-  calc _ ≤ ((excited o x).biUnion fun e ↦ Finset.univ.filter fun p ↦ e ∈ S p).card :=
+  calc _ ≤ (I.biUnion fun e ↦ Finset.univ.filter fun p ↦ e ∈ S p).card :=
         Finset.card_le_card fun p hp ↦ by
-          obtain ⟨e, he, hx⟩ := (Finset.mem_filter.mp hp).2
-          simp only [Finset.mem_biUnion, mem_excited, Finset.mem_filter, Finset.mem_univ,
-            true_and]
-          exact ⟨e, hx, he⟩
-    _ ≤ (excited o x).card * d := Finset.card_biUnion_le_card_mul _ _ _ fun e _ ↦
-        h.card_terms_le e
+          obtain ⟨e, he, heI⟩ := (Finset.mem_filter.mp hp).2
+          simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ, true_and]
+          exact ⟨e, heI, he⟩
+    _ ≤ I.card * d := Finset.card_biUnion_le_card_mul _ _ _ fun e _ ↦ h.card_terms_le e
     _ = _ := mul_comm _ _
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- A function of weight at most `1/(2k)` at every site has norm at most `1/2` near the support of
 every term. -/
-theorem sum_norm_near_le_half (h : IsWeakPerturbation o ε Φ Δ v k d) {T : Config X → ℂ}
-    (hT : ∀ e, siteNorm o T e ≤ 1 / (2 * k)) (p : ι) : ∑ x, ‖near o (S p) T x‖ ≤ 1 / 2 := by
+theorem blockNorm_near_le_half (h : IsWeakCoupling o ε S Δ v k d) {T : Config X → ℂ}
+    (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k)) (i : ι) :
+    blockNorm p o (near o (S i) T) ≤ 1 / 2 := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
-  calc _ ≤ ∑ e ∈ S p, siteNorm o T e := sum_norm_near_le o _ _
-    _ ≤ (S p).card • (1 / (2 * k) : ℝ) := Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hT e
+  calc _ ≤ ∑ e ∈ S i, siteNorm o p T e := blockNorm_near_le o p _ _
+    _ ≤ (S i).card • (1 / (2 * k) : ℝ) := Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hT e
     _ ≤ k * (1 / (2 * k) : ℝ) := by
         rw [nsmul_eq_mul]
         gcongr
-        exact h.card_support_le p
+        exact h.card_support_le i
     _ = 1 / 2 := by field_simp
+
+/-- **The parts of a function near the supports of the terms** have total norm at most `d` times the
+norm of `|supp x| f(x)`. -/
+theorem sum_blockNorm_near_le (h : IsWeakCoupling o ε S Δ v k d) (f : Config X → ℂ) :
+    ∑ i, blockNorm p o (near o (S i) f) ≤
+      d * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f) := by
+  simp only [near]
+  rw [sum_blockNorm_weigh p o Finset.univ fun i I ↦ by split_ifs <;> norm_num,
+    ← blockNorm_weigh_mul p o (Nat.cast_nonneg d)]
+  refine blockNorm_weigh_mono p o (fun I ↦ Finset.sum_nonneg fun i _ ↦ by
+    split_ifs <;> norm_num) (fun I ↦ ?_) f
+  rw [Finset.sum_boole]
+  exact_mod_cast h.card_terms_meeting_le I
 
 /-- The parts of `T` excited at `e` and near the supports of the terms have total weight at most
 `d` times the weight of `T` at `e`. -/
-theorem sum_sum_near_le (h : IsWeakPerturbation o ε Φ Δ v k d) (T : Config X → ℂ) (e : E) :
-    ∑ p, ∑ x, (if x e ≠ o e then ‖near o (S p) T x‖ else 0) ≤ d * siteNorm o T e := by
-  rw [Finset.sum_comm, siteNorm, Finset.mul_sum]
-  refine Finset.sum_le_sum fun x _ ↦ ?_
-  split_ifs with hx
-  · have : ∀ p, ‖near o (S p) T x‖ = if ∃ e ∈ S p, x e ≠ o e then ‖T x‖ else 0 := fun p ↦ by
-      rw [near]
-      split_ifs <;> simp
-    simp only [this]
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
-    gcongr
-    exact_mod_cast h.card_terms_excited_le x
-  · simp
+theorem sum_blockNorm_weigh_near_le (h : IsWeakCoupling o ε S Δ v k d) (T : Config X → ℂ) (e : E) :
+    ∑ i, blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o (S i) T)) ≤
+      d * siteNorm o p T e := by
+  have h1 : ∀ i, weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o (S i) T) =
+      near o (S i) (weigh o (fun I ↦ if e ∈ I then 1 else 0) T) := fun i ↦ by
+    simp only [near, weigh_weigh, mul_comm]
+  simp only [h1]
+  refine (h.sum_blockNorm_near_le _).trans (le_of_eq ?_)
+  rw [siteNorm, weigh_weigh]
+  simp only [mul_ite, mul_one, mul_zero]
 
-/-- The right side of the cluster equation, divided by the energy: the map whose fixed points
-are the solutions. -/
-def step (_ : IsWeakPerturbation o ε Φ Δ v k d) (T : Config X → ℂ) (x : Config X) : ℂ :=
-  -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) / (energy ε x : ℂ)
+end IsWeakCoupling
+
+namespace IsWeakPerturbationIn
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+theorem blockOpNorm_term_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) (i : ι) :
+    blockOpNorm p o (ofMatrix (Φ.term i)) ≤ v :=
+  blockOpNorm_le p o h.nonneg fun f ↦ by
+    have h1 : WithLp.ofLp (ofMatrix (Φ.term i) f) = Φ.term i *ᵥ WithLp.ofLp f :=
+      funext fun x ↦ ofMatrix_apply _ f x
+    rw [h1]
+    exact h.term_le i _
 
 /-- **The cluster equation maps a ball into itself**, uniformly in the size of the system. -/
-theorem siteNorm_step_le (h : IsWeakPerturbation o ε Φ Δ v k d) {T : Config X → ℂ}
-    (hT : ∀ e, siteNorm o T e ≤ 1 / (2 * k)) (e : E) : siteNorm o (h.step T) e ≤ 1 / (2 * k) := by
+theorem siteNorm_clusterStep_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {T : Config X → ℂ}
+    (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k)) (e : E) :
+    siteNorm o p (clusterStep o ε Φ T) e ≤ 1 / (2 * k) := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   have hv := h.nonneg
-  set F : ι → Config X → ℝ := fun p x ↦
-    ‖conjExp (creation o T) (ofMatrix (Φ.term p)) (ket o) x‖ with hF
+  have hΔ := h.gap_pos
+  set F : ι → Config X → ℂ := fun i ↦
+    WithLp.ofLp (conjExp (creation o T) (ofMatrix (Φ.term i)) (ket o)) with hF
+  set w : Finset E → ℝ := fun I ↦ if e ∈ I then 1 else 0 with hw
+  have hw0 : ∀ I, 0 ≤ w I := fun I ↦ by simp only [hw]; split_ifs <;> norm_num
+  have hsum : WithLp.ofLp (conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o)) =
+      ∑ i, F i := by
+    rw [Interaction.hamiltonian, ofMatrix_sum, conjExp_sum]
+    simp only [sum_apply, WithLp.ofLp_sum, hF]
   -- The weight of the new function is bounded by the excitations at `e` of the separate terms.
-  have h1 : siteNorm o (h.step T) e ≤ Δ⁻¹ * ∑ p, ∑ x, if x e ≠ o e then F p x else 0 := by
-    rw [Finset.sum_comm, siteNorm, Finset.mul_sum]
-    refine Finset.sum_le_sum fun x _ ↦ ?_
-    split_ifs with hx
-    · have hxo : x ≠ o := fun h ↦ hx (congrFun h e)
-      have hpos := h.energy_pos hxo
-      have hsum : ‖conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x‖ ≤ ∑ p, F p x := by
-        rw [Interaction.hamiltonian, ofMatrix_sum, conjExp_sum]
-        simp only [sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
-        exact norm_sum_le _ _
-      have hE := h.mul_card_le_energy x
-      have hΔ := h.gap_pos
-      rw [step, norm_div, norm_neg, Complex.norm_real, Real.norm_of_nonneg hpos.le, inv_mul_eq_div,
-        le_div_iff₀ hΔ, mul_div_assoc', div_mul_eq_mul_div, div_le_iff₀ hpos]
-      calc _ = Δ * (excited o x).card *
-            ‖conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x‖ := by ring
-        _ ≤ energy ε x * ∑ p, F p x := by gcongr
-        _ = _ := mul_comm _ _
-    · simp
-  have h2 : ∀ p, (∑ x, if x e ≠ o e then F p x else 0) ≤
-      v * Real.exp 1 * (if e ∈ S p then 1 else 0) +
-        2 * v * Real.exp 1 * ∑ x, if x e ≠ o e then ‖near o (S p) T x‖ else 0 := by
-    intro p
-    have hnn : 0 ≤ ∑ x, if x e ≠ o e then ‖near o (S p) T x‖ else 0 :=
-      Finset.sum_nonneg fun x _ ↦ by split_ifs <;> positivity
-    have hhalf := h.sum_norm_near_le_half hT p
-    by_cases he : e ∈ S p
+  have h1 : siteNorm o p (clusterStep o ε Φ T) e ≤ Δ⁻¹ * ∑ i, blockNorm p o (weigh o w (F i)) := by
+    have h2 : siteNorm o p (clusterStep o ε Φ T) e ≤
+        blockNorm p o (((Δ⁻¹ : ℝ) : ℂ) • weigh o w (∑ i, F i)) := by
+      refine blockNorm_mono p o fun x ↦ ?_
+      rw [Pi.smul_apply, smul_eq_mul, weigh, weigh, hw]
+      by_cases hx : e ∈ excited o x
+      · have hxo : x ≠ o := fun h ↦ (mem_excited o).mp hx (congrFun h e)
+        have hpos := h.energy_pos hxo
+        have hE := h.mul_card_le_energy x
+        rw [clusterStep, hsum]
+        simp only [ite_eq_left hx, Complex.ofReal_one, one_mul, norm_mul, norm_div, norm_neg,
+          Complex.norm_real, Real.norm_natCast, Real.norm_of_nonneg hpos.le,
+          Real.norm_of_nonneg (inv_nonneg.mpr hΔ.le)]
+        rw [mul_div_assoc', div_le_iff₀ hpos, inv_mul_eq_div, div_mul_eq_mul_div, le_div_iff₀ hΔ]
+        calc _ = Δ * (excited o x).card * ‖(∑ i, F i) x‖ := by ring
+          _ ≤ energy ε x * ‖(∑ i, F i) x‖ := by gcongr
+          _ = _ := mul_comm _ _
+      · simp [hx]
+    refine h2.trans ?_
+    rw [blockNorm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hΔ.le)]
+    gcongr
+    have h3 : weigh o w (∑ i, F i) = ∑ i, weigh o w (F i) := by
+      funext x
+      simp only [weigh, Finset.sum_apply, Finset.mul_sum]
+    rw [h3]
+    exact blockNorm_sum_le p o _ _
+  have h2 : ∀ i, blockNorm p o (weigh o w (F i)) ≤
+      v * Real.exp 1 * (if e ∈ S i then 1 else 0) +
+        2 * v * Real.exp 1 * blockNorm p o (weigh o w (near o (S i) T)) := by
+    intro i
+    have hnn := blockNorm_nonneg p o (weigh o w (near o (S i) T))
+    have hhalf := h.blockNorm_near_le_half hT i
+    by_cases he : e ∈ S i
     · rw [ite_eq_left he, mul_one]
       refine le_add_of_le_of_nonneg ?_ (by positivity)
-      calc _ ≤ ∑ x, F p x := Finset.sum_le_sum fun x _ ↦ by
-            split_ifs
-            · exact le_rfl
-            · exact norm_nonneg _
-        _ = ‖conjExp (creation o T) (ofMatrix (Φ.term p)) (ket o)‖ :=
-            (PiLp.norm_eq_of_L1 _).symm
-        _ ≤ _ := norm_apply_ket_le _ _
-        _ ≤ _ := norm_conjExp_creation_le o (Φ.mem p) (h.norm_term_le p) hhalf
+      calc _ ≤ blockNorm p o (F i) := by
+            refine blockNorm_mono p o fun x ↦ ?_
+            simp only [weigh, hw]
+            split_ifs <;> simp
+        _ ≤ _ := blockNorm_apply_vacuum_le p o _
+        _ ≤ _ := norm_conjExp_creation_le o p (Φ.mem i) (h.blockOpNorm_term_le i) hhalf
     · rw [ite_eq_right he, mul_zero, zero_add]
-      exact sum_conjExp_creation_le o (Φ.mem p) (h.norm_term_le p) hhalf he
-  have h3 : ∑ p, ∑ x, (if x e ≠ o e then F p x else 0) ≤
+      exact blockNorm_conjExp_creation_le o p (Φ.mem i) (h.blockOpNorm_term_le i) hhalf he
+  have h3 : ∑ i, blockNorm p o (weigh o w (F i)) ≤
       v * Real.exp 1 * d + 2 * v * Real.exp 1 * (d * (1 / (2 * k))) := by
-    refine (Finset.sum_le_sum fun p _ ↦ h2 p).trans ?_
+    refine (Finset.sum_le_sum fun i _ ↦ h2 i).trans ?_
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_boole]
     gcongr
     · exact h.card_terms_le e
-    · exact (h.sum_sum_near_le T e).trans (by gcongr; exact hT e)
-  refine h1.trans ((mul_le_mul_of_nonneg_left h3 (inv_nonneg.mpr h.gap_pos.le)).trans ?_)
-  rw [inv_mul_le_iff₀ h.gap_pos]
+    · exact (h.sum_blockNorm_weigh_near_le T e).trans (by gcongr; exact hT e)
+  refine h1.trans ((mul_le_mul_of_nonneg_left h3 (inv_nonneg.mpr hΔ.le)).trans ?_)
+  rw [inv_mul_le_iff₀ hΔ]
   calc _ = 2 * Real.exp 1 * v * d * (k + 1) * (1 / (2 * k)) := by field_simp
     _ ≤ _ := by gcongr; exact h.weak
 
-theorem continuous_step (h : IsWeakPerturbation o ε Φ Δ v k d) : Continuous h.step := by
+variable (o ε Φ) in
+omit [Fact (1 ≤ p)] in
+theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterStep o ε Φ) := by
   refine continuous_pi fun x ↦ ?_
   have h1 : Continuous fun T ↦ conjExp (creation o T) (ofMatrix Φ.hamiltonian) :=
     (continuous_conjExp _).comp (continuous_creation o)
@@ -412,22 +511,21 @@ theorem continuous_step (h : IsWeakPerturbation o ε Φ Δ v k d) : Continuous h
 /-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
 the size of the system. There is `T` in the subspace `L`, without vacuum component and of weight at
 most `1/(2k)` at every site, with `ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
-theorem exists_cluster_solution_mem (h : IsWeakPerturbation o ε Φ Δ v k d)
-    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, h.step T ∈ L) :
-    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o T e ≤ 1 / (2 * k)) ∧
+theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, clusterStep o ε Φ T ∈ L) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ 1 / (2 * k)) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
         -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
-    ∀ e, siteNorm o T e ≤ 1 / (2 * k)} with hK
-  have hcont : ∀ e, Continuous fun T ↦ siteNorm o T e := fun e ↦ by
-    unfold siteNorm
-    refine continuous_finsetSum _ fun x _ ↦ ?_
-    split_ifs <;> fun_prop
+    ∀ e, siteNorm o p T e ≤ 1 / (2 * k)} with hK
+  have hcont : ∀ e, Continuous fun T ↦ siteNorm o p T e := fun e ↦ by
+    refine (continuous_blockNorm p o).comp (continuous_pi fun x ↦ ?_)
+    exact continuous_const.mul (continuous_apply x)
   have hclosed : IsClosed K := by
     have h1 : IsClosed {T : Config X → ℂ | T o = 0} :=
       isClosed_eq (continuous_apply o) continuous_const
-    have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o T e ≤ 1 / (2 * k)} := by
+    have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o p T e ≤ 1 / (2 * k)} := by
       simp only [Set.ofPred_forall]
       exact isClosed_iInter fun e ↦ isClosed_le (hcont e) continuous_const
     exact h1.inter (L.closed_of_finiteDimensional.inter h3)
@@ -440,48 +538,50 @@ theorem exists_cluster_solution_mem (h : IsWeakPerturbation o ε Φ Δ v k d)
     · rw [hx, h1, norm_zero]
       positivity
     · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
-      exact (norm_le_siteNorm o T he).trans (h3 e)
+      exact (norm_le_siteNorm o p T he).trans (h3 e)
   have hconv : Convex ℝ K := by
     rintro T ⟨h1, h2, h3⟩ T' ⟨h1', h2', h3'⟩ a b ha hb hab
     refine ⟨by simp [h1, h1'], ?_, fun e ↦ ?_⟩
     · have h4 := L.add_mem (L.smul_mem (a : ℂ) h2) (L.smul_mem (b : ℂ) h2')
       simpa only [Complex.coe_smul] using h4
-    calc _ ≤ a * siteNorm o T e + b * siteNorm o T' e := by
-          rw [siteNorm, siteNorm, siteNorm, Finset.mul_sum, Finset.mul_sum,
-            ← Finset.sum_add_distrib]
-          refine Finset.sum_le_sum fun x _ ↦ ?_
-          split_ifs
-          · have h4 : ‖(a • T + b • T') x‖ ≤ a * ‖T x‖ + b * ‖T' x‖ := by
-              refine (norm_add_le _ _).trans (le_of_eq ?_)
-              simp [abs_of_nonneg ha, abs_of_nonneg hb]
-            calc _ ≤ ((excited o x).card : ℝ) * (a * ‖T x‖ + b * ‖T' x‖) := by gcongr
-              _ = _ := by ring
-          · simp
+    calc _ ≤ a * siteNorm o p T e + b * siteNorm o p T' e := by
+          have h4 : a • T + b • T' = (a : ℂ) • T + (b : ℂ) • T' := by
+            simp only [Complex.coe_smul]
+          rw [siteNorm, h4, weigh_add, weigh_smul, weigh_smul]
+          refine (blockNorm_add_le p o _ _).trans (le_of_eq ?_)
+          rw [blockNorm_smul, blockNorm_smul, Complex.norm_real, Complex.norm_real,
+            Real.norm_of_nonneg ha, Real.norm_of_nonneg hb, siteNorm, siteNorm]
       _ ≤ a * (1 / (2 * k)) + b * (1 / (2 * k)) := by
           gcongr
           · exact h3 e
           · exact h3' e
       _ = _ := by rw [← add_mul, hab, one_mul]
   have hne : K.Nonempty :=
-    ⟨0, rfl, L.zero_mem, fun e ↦ by simp [siteNorm]⟩
-  have hmaps : Set.MapsTo h.step K K := by
+    ⟨0, rfl, L.zero_mem, fun e ↦ by
+      have h1 : weigh o (fun I ↦ if e ∈ I then (I.card : ℝ) else 0) (0 : Config X → ℂ) = 0 :=
+        funext fun x ↦ mul_zero _
+      rw [siteNorm, h1, blockNorm_zero]
+      positivity⟩
+  have hmaps : Set.MapsTo (clusterStep o ε Φ) K K := by
     rintro T ⟨-, h2, h3⟩
-    exact ⟨by simp [step, h.energy_eq_zero], hL T h2, h.siteNorm_step_le h3⟩
+    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, h.siteNorm_clusterStep_le h3⟩
   obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
-    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv h.continuous_step.continuousOn
-    hmaps
+    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
+    (continuous_clusterStep o ε Φ).continuousOn hmaps
   refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
-  conv_lhs => rw [← hfix, step]
+  conv_lhs => rw [← hfix, clusterStep]
   field_simp
+
+end IsWeakPerturbationIn
 
 /-- **The cluster equation preserves neutral functions**: those supported on the configurations
 without charge, for a charge `q` additive over disjoint excitations and preserved by the terms. -/
-theorem step_eq_zero_of_charge (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : Type*}
+theorem clusterStep_eq_zero_of_charge {Q : Type*}
     [AddCommGroup Q] {q : Config X → Q}
     (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
     (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) {T : Config X → ℂ}
-    (hT : ∀ x, q x ≠ 0 → T x = 0) (x : Config X) (hx : q x ≠ 0) : h.step T x = 0 := by
+    (hT : ∀ x, q x ≠ 0 → T x = 0) (x : Config X) (hx : q x ≠ 0) : clusterStep o ε Φ T x = 0 := by
   classical
   have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian))
       (diag fun x ↦ if q x = 0 then 1 else 0) := by
@@ -492,9 +592,7 @@ theorem step_eq_zero_of_charge (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : Ty
   have h4 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
   simp only [mul_apply_eq_comp, diag_ket, charge_vacuum o hq, ite_true, one_smul, diag_apply,
     hx, ite_false, zero_mul] at h4
-  rw [step, h4, neg_zero, zero_div]
-
-end IsWeakPerturbation
+  rw [clusterStep, h4, neg_zero, zero_div]
 
 end ProductVacuum
 
