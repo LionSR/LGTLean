@@ -342,3 +342,8 @@ Notes:
   singlet of the two static charges. This holds for an even number of occupied
   sites; for an odd number that state is a vector of the triplet, and the singlet
   has `s₁ = 1`. The corrected statement and the counterexample are formalized.
+- `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
+  the expectation value of the mass terms needs no average over the gauge field. It
+  is an average with the weight `p(G)`, since the state of the fermions depends on
+  the configuration. A gauge-invariant state of the construction on a ring of two
+  vertices is the counterexample.

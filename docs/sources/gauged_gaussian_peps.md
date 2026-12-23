@@ -9,7 +9,8 @@ Sources, each read in full (body and appendices, without bibliography and figure
 
 Line numbers refer to those files. "[not in paper]" marks additions of these notes.
 
-**Status of everything below.** Nothing here is verified. A doubtful formula is "suspected"; the proposition beside it is what Lean has
+**Status.** Sections 5 and 6 are the list as it was before the Lean proofs. The outcome of each case, as far as decided, is in section 8; where the two differ, section 8 holds.
+What section 8 does not mention is not verified. A doubtful formula is "suspected"; the proposition beside it is what Lean has
 to prove or refute. Verdicts `\gapnote{..}{..}` are proposals, conditional on the Lean result. Formulas that look right are listed as propositions to prove (section 5),
 also unverified. (Before this rule was set, small numerical scripts had been run on some of the formulas. Their output is not used as evidence here.)
 
@@ -222,3 +223,13 @@ One `local-correction` note for each paper, only if the passage is cited: `zwbc1
 
 First theorem: **P1/P1'**. Statement: for `n` a finite linearly ordered type, `M ∈ M_n(ℂ)` and `S ⊆ n`, `Λ(M)e_S = Σ_{|T|=|S|}det(M_{T,S})e_T`; corollary, for `D : G →* M_2(ℂ)` with `det D = 1` every matrix entry of `Λ(D(g))` is in the span of `1` and the `D(g)_{ab}`.
 The `SU(2)` case alone follows from the definition of `SU2Fermion.secondQ`. Second: **P6**, by the proof of `gauge_invariant_iff`. Third: **P9**; the work is the contraction with signs, and `gaugeOp_gpeps` cannot be used directly.
+
+## 8. Outcome in Lean
+
+Refuted: the printed claim fails and a corrected statement is proved. Proved: the printed claim holds. Dropped: no Lean file, with the reason.
+
+| Case | Outcome | Lean | Note |
+|---|---|---|---|
+| P6 | proved, both directions, for each gauge transformation, any group, any lattice and any matter | `Realization/GroupElementMatter.lean`: `gauge_eq_self_iff_matterComponent`, `Configuration.gauge_eq_self_iff` | none needed |
+| P7 (matter operators) | proved: `⟨1 ⊗ T⟩ = Σ_G p(G)⟨T⟩_{ψ(G)}` | the same file: `Configuration.expectation_onMatter` | none needed |
+| E1 | refuted. On a ring of two vertices with `ℤ₂`, `⟨n⟩_{ψ(G)}` is `0` or `8/5` and `⟨n⟩_Ψ = 4/3` | `Examples/PEPS/MassTermAverage.lean` | `zc17_mass_term_average.tex` |
