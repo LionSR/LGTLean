@@ -131,8 +131,9 @@ Notes:
   limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
   arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized for a
-  bounded electric term commuting with the constraint: the eigenvalues of
-  `H₀ + H_E + V` in the low window are close, with multiplicities, to those of
+  bounded electric term commuting with the constraint: the low min–max levels of
+  `H₀ + H_E + V`, in finite dimension its eigenvalues in the low window with
+  multiplicities, are close to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
   The explicit mixed terms and an unbounded `H_E` are open.
@@ -197,13 +198,13 @@ Notes:
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
-  with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
-  `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
-  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
-  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
-  sorted eigenvalues in that window, exactly `dim K` of them, are within
-  `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
-  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. A local
+  with the surviving pairs, and, for `‖V‖ ≤ v`, `4v ≤ λg`, by a Feshbach–Schur
+  bound in both directions: the min–max levels of `H_G + V` below `dim K` are
+  within `2v³/(λg)²` of those of `-(λ c)⁻¹ P V² P` on the gauge-invariant
+  subspace `K`, in any dimension; in finite dimension they are the eigenvalues
+  with `2|e| ≤ λg`, exactly `dim K` of them. The bosonic proposal is covered on
+  the sector of `N` atoms for hops of any amplitudes `t_k`, with
+  `v = Σ|t_k|(N+1)/2` and `g = 1`. A local
   Schrieffer–Wolff rotation gives an error per hop that does not depend on the
   lattice; the ground energies are then equal at every size for a `ℤ_m` Gauss
   law, and for bosons only an upper bound is proved at every size. The odd
@@ -217,8 +218,8 @@ Notes:
   with global bounds, and with bounds uniform in the size of the lattice (error
   per plaquette, multiplicities, gap per excited ancilla); one species on a
   whole lattice and non-commuting hops are open. With hop amplitudes
-  `κ₀/N₀` the bounds hold uniformly in
-  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  `t_k/N₀` the bounds hold uniformly in
+  `N₀` (`v = Σ|t_k|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
   carried to the atomic spectrum. The canonical transformation `eq:cantrans` is
