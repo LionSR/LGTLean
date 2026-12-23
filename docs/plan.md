@@ -1783,6 +1783,25 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] comparison with the Feshbach–Schur operator: the same second order, difference at most
   `(125/8) ‖V‖³/Δ²`; Gauss-law penalties, and the plaquette proposal on the sector of `N` atoms
   (`Reduction/DirectRotationFeshbach.lean`, `Examples/PenaltyPlaquetteRotation.lean`)
+- [x] leakage of a quantum number under `H = H_R + W` with `H_R` unbounded, on any Hilbert space
+  and for rates `χ (n+1)^r`, `r < 1`, with explicit constants, and existence and uniqueness of the
+  evolution (2110.06942; `Net/Leakage/`); the printed long-time bound is false for `0 < r < 1`
+  (`Net/Leakage/Counterexample.lean`)
+- [x] error of the truncated Hamiltonian for `N` commuting quantum numbers,
+  `√N (χ|t|)^M/M! + N (χ|t|)^{M+1}/(M+1)!`, also with every term truncated separately
+  (`Net/Leakage/Truncation.lean`, `Configurations.lean`, `Comparison.lean`)
+- [x] exponential tail of an isolated, possibly degenerate, eigenvalue of an unbounded block
+  tridiagonal operator (`Net/Leakage/Eigenstate.lean`)
+- [x] truncation of the link spaces of a lattice gauge theory on any finite lattice, of the
+  Hamiltonian and of the link variables: any gauge group with unitary links
+  (`Gauge/FluxTruncation.lean`, `Gauge/FluxCutoff.lean`); `U(1)` with staggered fermions, hard-core
+  bosons or no matter (`Models/FluxMatter/Leakage.lean`, `Models/PureFlux/Leakage.lean`); `SU(2)`
+  with staggered fermions (`Models/SU2Lattice/FluxTruncation.lean`, `FluxCutoff.lean`)
+- [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
+  (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
+  Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
+- [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
+  links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
 - [ ] one kernel for the commutator equation in general position (`Net/GapKernel.lean` has the
   better constant `2√3/Δ`; the optimal one is `π/(2 Δ)`), and an unbounded `H₀`
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
