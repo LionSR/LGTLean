@@ -1615,8 +1615,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
   `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
 - [ ] an orthonormal spin-network basis for `SU(2)` in the inner product of `linkBasis`; move
-  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean; gauge-invariant operators of
-  compact groups with matter
+  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean
+- [x] spin networks and gauge-invariant operators with finite-dimensional matter in the
+  representation basis, for any group and for `SU(2)` with all spins and two-colour fermions
+  (1409.3085 lines 148–153, 356–370; 1503.02312 lines 807–812;
+  `Realization/RepresentationBasisMatterSpinNetwork.lean`,
+  `Models/SU2Lattice/MatterSpinNetwork.lean`): a gauge transformation acts on the sector `j`
+  vertex by vertex by `Q_v ⊗ vertexRep_v(j)` (`LGT.matterSectorGauge_eq_submatrix`); spin
+  networks with matter span the gauge-invariant states
+  (`LGT.RepBasis.physical_matterSystem_eq_span`), and the sector `j` contributes
+  `Π_v dim Inv_v(j)` (`finrank_physical_matterSystem_inf_sector`); every linear operator is gauge
+  invariant iff its blocks intertwine the sector actions (`commute_matterSystem_gauge_iff`), and
+  those with finitely many nonzero blocks are spanned by operator spin networks
+  (`matterInvariantOperators_eq_span`; scope restriction, `zcr16_gauge_invariant_operators.tex`
+  item 15); the `SU(2)` fermion site carries `1 ⊕ D ⊕ det D`
+  (`LGT.SU2Fermion.chargeMatrix_siteBasis`)
+- [x] operators preserving the sectors of a graded basis (`Rep/SectorBasis.lean`): fixed vectors,
+  commutation block by block, spans of invariant operators; to QICLean
+- [ ] derive the pure representation-basis files (`RepresentationBasisSpinNetwork`,
+  `RepresentationBasisOperatorSpinNetwork`, `KetBraSector`) from `Rep/SectorBasis.lean` and the
+  theory with matter; move `Matter.chargeMatrix` to `Gauge/Matter.lean` and
+  `SU2Fermion.siteBasis` to `Realization/SU2Fermion.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
