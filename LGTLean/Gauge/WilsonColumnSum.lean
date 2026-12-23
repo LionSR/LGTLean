@@ -158,6 +158,26 @@ theorem isColumnBounded_wilsonLoop {x : V} (p : Λ.Path x x) (h0 : p.length ≠ 
 
 end Bound
 
+/-! ### Invariant subspaces -/
+
+omit [Finite V] [Finite E] in
+/-- A subspace that is invariant under the link variables is invariant under the Wilson lines. -/
+theorem wilsonLine_apply_mem (P : Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e)))
+    (hU : ∀ e a b, ∀ ψ ∈ P, (GaugeSystem.tensor Λ link matter).U e a b ψ ∈ P)
+    (hU' : ∀ e a b, ∀ ψ ∈ P, (GaugeSystem.tensor Λ link matter).Urev e a b ψ ∈ P) :
+    ∀ {x y : V} (p : Λ.Path x y) (i j : n), ∀ ψ ∈ P,
+      (GaugeSystem.tensor Λ link matter).wilsonLine p i j ψ ∈ P
+  | _, _, .nil _, i, j, ψ, hψ => by
+    rw [wilsonLine_nil, Matrix.one_apply]
+    split_ifs
+    exacts [hψ, P.zero_mem]
+  | _, _, .forward e p, i, j, ψ, hψ => by
+    rw [wilsonLine_forward, Matrix.mul_apply, LinearMap.sum_apply]
+    exact P.sum_mem fun a _ ↦ hU e i a _ (wilsonLine_apply_mem P hU hU' p a j ψ hψ)
+  | _, _, .backward e p, i, j, ψ, hψ => by
+    rw [wilsonLine_backward, Matrix.mul_apply, LinearMap.sum_apply]
+    exact P.sum_mem fun a _ ↦ hU' e i a _ (wilsonLine_apply_mem P hU hU' p a j ψ hψ)
+
 /-! ### Locality -/
 
 /-- The operator of a link that sends the basis vector `k` to `k'` and the others to zero. -/
