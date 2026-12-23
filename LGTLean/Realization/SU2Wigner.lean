@@ -75,6 +75,7 @@ coefficients of Tau Ceti (`docs/paper-gaps/su2_monomial_coupling.tex`).
 ## Main definitions
 
 * `LGT.SU2Irreps.wigner` — the Wigner matrix `D^j(M)`.
+* `LGT.SU2Irreps.wignerIrrep` — the Wigner representation `g ↦ D^j(D g)` of a group.
 * `LGT.SU2Irreps.cgMatrix` — the coefficients `⟨j₁ m₁ j₂ m₂ | j m⟩` at fixed `m`, as a matrix.
 * `LGT.SU2Irreps.IntertwinesCG` — the intertwining property at one matrix.
 * `LGT.SU2Irreps.lowering` — the lowering operator `J₋`.
@@ -207,6 +208,34 @@ theorem wigner_mem_unitaryGroup (k : ℕ) {M : Matrix (Fin 2) (Fin 2) ℂ}
     wigner k M ∈ Matrix.unitaryGroup (Fin (k + 1)) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff'] at hM ⊢
   exact conjTranspose_wigner_mul_wigner k hM
+
+section WignerIrrep
+
+variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ)
+
+/-- **The Wigner representations of a group mapped into the `2 × 2` matrices**:
+`g ↦ D^{k/2}(D g)`, the representation `LGT.SU2Irreps.irrep D k` written in the orthonormal bases
+`x^α / √α!` (`LGT.SU2Irreps.wignerIrrep_apply`); for `SU(2)` itself this is
+`LGT.SU2Irreps.wignerHom k`. -/
+def wignerIrrep (k : ℕ) : G →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
+  toFun g := wigner k (D g)
+  map_one' := by rw [map_one, wigner_one]
+  map_mul' g h := by rw [map_mul, wigner_mul]
+
+/-- The Wigner representation is the representation of the monomial bases rescaled by the
+Fischer norms: `D^{k/2}(D g)_{ab} = (‖x^a‖ / ‖x^b‖) rep_k(D g)_{ab}`. -/
+theorem wignerIrrep_apply (k : ℕ) (g : G) (a b : Fin (k + 1)) :
+    wignerIrrep D k g a b =
+      ((monoNorm k a : ℝ) : ℂ) / ((monoNorm k b : ℝ) : ℂ) * irrep D k g a b := by
+  rw [← Complex.ofReal_div]
+  rfl
+
+/-- **The Wigner representation of a unitary group is unitary.** -/
+theorem wignerIrrep_mem_unitaryGroup (hU : ∀ g, D g ∈ Matrix.unitaryGroup (Fin 2) ℂ) (k : ℕ)
+    (g : G) : wignerIrrep D k g ∈ Matrix.unitaryGroup (Fin (k + 1)) ℂ :=
+  wigner_mem_unitaryGroup k (hU g)
+
+end WignerIrrep
 
 /-- **The Wigner matrices of the transpose are the transposes**: `D^j(Mᵀ) = D^j(M)ᵀ`, from the
 Fischer adjointness of the substitutions by `M` and `Mᵀ`. -/
