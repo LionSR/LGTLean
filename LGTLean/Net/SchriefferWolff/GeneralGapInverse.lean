@@ -547,11 +547,13 @@ theorem exists_isGapInverse_of_solution {p H : A} {κ : ℝ} (hp : IsStarProject
   have hSoff : ∀ Y, IsOffDiag p Y → IsOffDiag p (S Y) := fun Y hY ↦ by
     have h1 := congrArg S hY
     rwa [map_add, hl _ _ hpc, hr _ _ hpc] at h1
-  refine ⟨(S.mkContinuous κ hS).comp O, ⟨fun X ↦ hSoff _ (hoff X), fun X ↦ ?_, fun Y hY ↦ ?_,
-    fun X ↦ ?_⟩, fun X ↦ rfl⟩
-  · change ⁅H, S (offDiag p X)⁆ = _
+  refine ⟨(S.mkContinuous κ hS).comp O, ⟨fun X ↦ hSoff _ (hoff X), fun X ↦ ?_,
+    fun {Y Z} hY h ↦ ?_, fun X ↦ ?_⟩, fun X ↦ rfl⟩
+  · refine mem_graph_innerDerivation.mpr ?_
+    change ⁅H, S (offDiag p X)⁆ = _
     rw [hneg, hlie _ (hoff X), neg_neg]
-  · change S (offDiag p ⁅H, Y⁆) = Y
+  · rw [← mem_graph_innerDerivation.mp h]
+    change S (offDiag p ⁅H, Y⁆) = Y
     rw [(hY.lie_left hpc).offDiag_eq hp.isIdempotentElem, Ring.lie_def, map_sub,
       hl _ _ (Commute.refl H), hr _ _ (Commute.refl H), ← Ring.lie_def, hneg, hlie Y hY, neg_neg]
   · exact (hS _).trans (mul_le_mul_of_nonneg_left (norm_offDiag_le hp X) hκ)

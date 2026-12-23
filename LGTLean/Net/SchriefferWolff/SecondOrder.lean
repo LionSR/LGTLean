@@ -46,7 +46,8 @@ private theorem norm_effective_sub_le_aux {κ : ℝ} (hΔ : 0 < Δ) (hH : IsSelf
             spectralProj s H₀))‖ ≤ 125 / 8 * κ ^ 2 * ‖V‖ ^ 3 := by
   have h := norm_effective_sub_second_order_le hH hV hs hΔ hL hκ (ε := 1) (by simpa using hv)
   rwa [perturbedProj, Complex.ofReal_one, one_smul, one_smul, one_pow, one_smul, abs_one,
-    one_mul, effectiveCoeff_two, generatorCoeff_one V hL, (hL.eq_iff hS).mpr hS'] at h
+    one_mul, effectiveCoeff_two, generatorCoeff_one V hL, (hL.eq_iff hS).mpr
+      (mem_graph_innerDerivation.mpr hS')] at h
 
 /-- **The second-order effective Hamiltonian with error bound.** Let `H₀` and `V` be self-adjoint
 elements of a C*-algebra, let the spectrum of `H₀` in `s` and the rest be separated by a ball with

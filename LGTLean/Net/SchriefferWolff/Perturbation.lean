@@ -9,19 +9,27 @@ import LGTLean.Net.SchriefferWolff.Series
 /-!
 # The Schrieffer–Wolff expansion of the effective Hamiltonian, with error bounds
 
-Let `H₀` and `V` be self-adjoint elements of a C*-algebra, for instance bounded self-adjoint
-operators on a Hilbert space of any dimension, let the spectrum of `H₀` in `s` have distance at
-least `Δ` from the rest, and let `p₀ = χ_s(H₀)`. Let `L` invert `[H₀, ·]` on block-off-diagonal
-elements with `‖L X‖ ≤ κ ‖X‖`, `κ ≥ 1 / Δ`. For real `ε` with `5 κ ‖V‖ |ε| ≤ 1` let `P` be the
-spectral projection of `H = H₀ + ε V` for the spectrum within `Δ / 2` of that of `H₀` in `s`.
-Then:
+Let `p₀` be a projection in a C*-algebra, `V` self-adjoint, and `L` an inverse of a closed
+derivation `δ = [H₀, ·]` on the block-off-diagonal elements with `‖L X‖ ≤ κ ‖X‖`. The operator
+`H₀` need not be bounded, nor exist: only `δ`, `p₀` and `L` occur. For real `ε` with
+`5 κ ‖V‖ |ε| ≤ 1` let `S = Σ_n εⁿ S_n` be the generator of
+`LGTLean.Net.SchriefferWolff.Series`. Then `S* = -S`, `‖S‖ ≤ 1 / 2`, and
 
-* the generator `S` of the direct rotation from `P` to `p₀` is the sum of the series
-  `Σ_n εⁿ S_n` of `LGTLean.Net.SchriefferWolff.Series`;
-* `‖P - p₀‖ = sin ‖S‖ ≤ (5 / 2) κ |ε| ‖V‖`, for any position of the two parts of the spectrum;
-* the effective Hamiltonian `H_eff = p₀ e^S H e^{-S} p₀` is
-  `p₀ H₀ p₀ + ε p₀ V p₀ + Σ_{n ≥ 2} εⁿ H_{eff,n}`, and the error after the order `N ≥ 1` is at most
+* `e^S (H₀ + ε V) e^{-S} = H₀ + B(ε)` with a bounded self-adjoint block-diagonal `B(ε)`, in the form
+  `δ(e^S) = e^S ε V - B(ε) e^S`;
+* the effective perturbation `p₀ B(ε) p₀ = H_eff - p₀ H₀` is
+  `ε p₀ V p₀ + Σ_{n ≥ 2} εⁿ H_{eff,n}`, and the error after the order `N ≥ 1` is at most
   `(5 / 8) ‖ε V‖ (5 κ ‖ε V‖)^N`.
+
+For self-adjoint operators on a Hilbert space with a domain see
+`LGTLean.Net.SchriefferWolff.UnboundedOperator`. For self-adjoint elements `H₀` and `V` of the
+algebra, the spectrum of `H₀` in `s` at distance at least `Δ` from the rest, `p₀ = χ_s(H₀)` and
+`κ ≥ 1 / Δ`, let `P` be the spectral projection of `H = H₀ + ε V` for the spectrum within `Δ / 2`
+of that of `H₀` in `s`. Then:
+
+* `S` is the generator of the direct rotation from `P` to `p₀`;
+* `‖P - p₀‖ = sin ‖S‖ ≤ (5 / 2) κ |ε| ‖V‖`, for any position of the two parts of the spectrum;
+* `p₀ e^S H e^{-S} p₀` is `p₀ H₀` plus the effective perturbation.
 
 The coefficients are given in closed form up to the order five.
 
@@ -42,14 +50,23 @@ convergence in `subs:convergence`; it states the remainder as `O(ε⁵)` (line 1
 
 * `ManyBody.SchriefferWolff.generatorCoeff` — `S_n`.
 * `ManyBody.SchriefferWolff.effectiveCoeff` — `H_{eff,n}` for `n ≥ 2`.
+* `ManyBody.SchriefferWolff.generatorSum` — `S`.
+* `ManyBody.SchriefferWolff.transformedPerturbation` — `B(ε)`.
+* `ManyBody.SchriefferWolff.effectivePerturbation` — `p₀ B(ε) p₀`.
 * `ManyBody.SchriefferWolff.perturbedProj` — `P`.
+* `ManyBody.SchriefferWolff.IsScalarOn` — `H₀` is a scalar on `p₀`, in terms of `δ`.
 
 ## Main results
 
+* `ManyBody.SchriefferWolff.exp_generatorSum_mem_graph` — the block-diagonalization.
+* `ManyBody.SchriefferWolff.hasSum_effectivePerturbation`,
+  `ManyBody.SchriefferWolff.norm_effectivePerturbation_sub_sum_le` — the expansion and its
+  truncation error.
 * `ManyBody.SchriefferWolff.generator_eq` — the generator of the direct rotation is the series.
 * `ManyBody.SchriefferWolff.norm_perturbedProj_sub_le` — the bound of `‖P - p₀‖`.
-* `ManyBody.SchriefferWolff.hasSum_effective`,
-  `ManyBody.SchriefferWolff.norm_effective_sub_sum_le` — the expansion and its truncation error.
+* `ManyBody.SchriefferWolff.effective_eq`,
+  `ManyBody.SchriefferWolff.norm_effective_sub_sum_le` — the effective Hamiltonian of the direct
+  rotation and its truncation error.
 * `ManyBody.SchriefferWolff.effectiveCoeff_two` to
   `ManyBody.SchriefferWolff.effectiveCoeff_five`, `effectiveCoeff_three'`,
   `effectiveCoeff_four'`, `effectiveCoeff_four_of_scalar` — closed forms.
@@ -87,7 +104,7 @@ noncomputable def perturbedProj (H₀ V : A) (s : Set ℝ) (Δ ε : ℝ) : A :=
 
 section Closed
 
-variable {p₀ H₀ : A} {κ : ℝ} {L : A →L[ℂ] A} (V : A)
+variable {p₀ H₀ : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ} {L : A →L[ℂ] A} (V : A)
 
 private theorem nestedLie_one {R : Type*} [Ring R] (S : ℕ → R) (X : R) (n : ℕ) :
     nestedLie S X 1 n = ⁅S n, X⁆ := by
@@ -103,7 +120,7 @@ theorem generatorCoeff_zero : generatorCoeff p₀ L V 0 = 0 :=
   ManyBody.generatorCoeff_zero _ _ _
 
 /-- `S_1 = L V`. Source: arXiv:1105.0675, line 964. -/
-theorem generatorCoeff_one (hL : IsGapInverse p₀ H₀ κ L) : generatorCoeff p₀ L V 1 = L V := by
+theorem generatorCoeff_one (hL : IsDerivationInverse p₀ δ κ L) : generatorCoeff p₀ L V 1 = L V := by
   rw [generatorCoeff, ManyBody.generatorCoeff_succ, ManyBody.generatorCoeff_zero]
   simp [cothCoeff_zero, nestedLie, Ring.lie_def, hL.apply_offDiag]
 
@@ -229,7 +246,7 @@ private theorem lie_neg' (x y : A) : ⁅-x, y⁆ = ⁅y, x⁆ := by
 
 /-- The third order in terms of `S_1`: `H_{eff,3} = (1 / 2) p₀ [V_od, L [V_d, S_1]] p₀`. Source:
 arXiv:1105.0675, `Heff3`, line 1012. -/
-theorem effectiveCoeff_three' (hL : IsGapInverse p₀ H₀ κ L) : effectiveCoeff p₀ L V 3 =
+theorem effectiveCoeff_three' (hL : IsDerivationInverse p₀ δ κ L) : effectiveCoeff p₀ L V 3 =
     (1 / 2 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅diag p₀ V, L V⁆⁆ * p₀) := by
   rw [effectiveCoeff_three, generatorCoeff_two, generatorCoeff_one V hL, lie_neg']
 
@@ -237,7 +254,7 @@ theorem effectiveCoeff_three' (hL : IsGapInverse p₀ H₀ κ L) : effectiveCoef
 `H_{eff,4} = p₀ (-(1 / 2) [V_od, L [V_d, L [V_d, S_1]]] - (1 / 6) [V_od, L [S_1, [S_1, V_od]]]
 - (1 / 24) [S_1, [S_1, [S_1, V_od]]]) p₀`. Source: arXiv:1105.0675, `Heff4`, line 1022, with the
 values of the coefficients inserted (line 1080). -/
-theorem effectiveCoeff_four' (hL : IsGapInverse p₀ H₀ κ L) : effectiveCoeff p₀ L V 4 =
+theorem effectiveCoeff_four' (hL : IsDerivationInverse p₀ δ κ L) : effectiveCoeff p₀ L V 4 =
     -((1 / 2 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅diag p₀ V, L ⁅diag p₀ V, L V⁆⁆⁆ * p₀) +
       (1 / 6 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅L V, ⁅L V, offDiag p₀ V⁆⁆⁆ * p₀) +
       (1 / 24 : ℂ) • (p₀ * ⁅L V, ⁅L V, ⁅L V, offDiag p₀ V⁆⁆⁆ * p₀)) := by
@@ -263,38 +280,45 @@ theorem effectiveCoeff_four' (hL : IsGapInverse p₀ H₀ κ L) : effectiveCoeff
   norm_num
   abel
 
-variable {V} {t : ℂ} (hp : IsIdempotentElem p₀) (hL : IsGapInverse p₀ H₀ κ L)
-  (hc : Commute p₀ H₀) (ht : H₀ * p₀ = t • p₀)
-include hL hc ht
+/-- **`H₀` is a scalar on `p₀`**, expressed by the derivation `δ = [H₀, ·]`: it vanishes on the
+elements `X = p₀ X p₀` of its domain. -/
+def IsScalarOn (p₀ : A) (δ : A →ₗ.[ℂ] A) : Prop :=
+  ∀ ⦃X Y : A⦄, (X, Y) ∈ δ.graph → p₀ * X * p₀ = X → Y = 0
+
+theorem isScalarOn_inner {t : ℂ} (hc : Commute p₀ H₀) (ht : H₀ * p₀ = t • p₀) :
+    IsScalarOn p₀ (innerDerivation H₀) := by
+  intro X Y h hX
+  have ht' : p₀ * H₀ = t • p₀ := hc.eq.trans ht
+  rw [← mem_graph_innerDerivation.mp h, ← hX, Ring.lie_def, mul_assoc (p₀ * X), ht',
+    ← mul_assoc, ← mul_assoc, ht]
+  simp only [mul_smul_comm, smul_mul_assoc, sub_self]
+
+variable {V} (hp : IsIdempotentElem p₀) (hδ : IsClosedDerivation δ)
+  (hL : IsDerivationInverse p₀ δ κ L) (hp₀ : (p₀, 0) ∈ δ.graph) (ht : IsScalarOn p₀ δ)
+include hp hδ hL hp₀ ht
 
 /-- **Moving the energy denominator** when `H₀` is a scalar on `p₀`:
 `p₀ L(X) 𝒪(Y) p₀ = -p₀ 𝒪(X) L(Y) p₀`. -/
 theorem mul_apply_mul_offDiag (X Y : A) :
     p₀ * L X * offDiag p₀ Y * p₀ = -(p₀ * offDiag p₀ X * L Y * p₀) := by
-  have ht' : p₀ * H₀ = t • p₀ := hc.eq.trans ht
-  rw [← hL.lie_apply Y, ← hL.lie_apply X, Ring.lie_def, Ring.lie_def]
-  have h1 : p₀ * L X * (H₀ * L Y - L Y * H₀) * p₀ =
-      p₀ * L X * H₀ * L Y * p₀ - p₀ * L X * L Y * (H₀ * p₀) := by noncomm_ring
-  have h2 : p₀ * (H₀ * L X - L X * H₀) * L Y * p₀ =
-      p₀ * H₀ * L X * L Y * p₀ - p₀ * L X * H₀ * L Y * p₀ := by noncomm_ring
-  rw [h1, h2, ht, ht']
-  simp only [mul_smul_comm, smul_mul_assoc]
-  abel
+  have h1 := hδ.mul_mem (hδ.mul_mem hp₀ (hδ.mul_mem (hL.mem_graph X) (hL.mem_graph Y))) hp₀
+  have h2 := ht h1 (by simp only [mul_assoc, hp.eq]; simp only [← mul_assoc, hp.eq])
+  rw [zero_mul, zero_add, mul_zero, add_zero, mul_add, add_mul, ← mul_assoc, ← mul_assoc] at h2
+  exact eq_neg_of_add_eq_zero_right h2
 
 /-- The identity `p₀ [L(X), 𝒪(Y)] p₀ = -p₀ [𝒪(X), L(Y)] p₀` when `H₀` is a scalar on `p₀`.
 Source: arXiv:1105.0675, `nice_ident`, line 1054. -/
 theorem mul_lie_apply_offDiag_mul (X Y : A) :
     p₀ * ⁅L X, offDiag p₀ Y⁆ * p₀ = -(p₀ * ⁅offDiag p₀ X, L Y⁆ * p₀) := by
-  have h1 := mul_apply_mul_offDiag hL hc ht X Y
-  have h2 := mul_apply_mul_offDiag hL hc ht Y X
+  have h1 := mul_apply_mul_offDiag hp hδ hL hp₀ ht X Y
+  have h2 := mul_apply_mul_offDiag hp hδ hL hp₀ ht Y X
   simp only [Ring.lie_def, mul_sub, sub_mul, ← mul_assoc]
   rw [h1, h2]
   abel
 
-include hp in
 /-- **The second order for a scalar low-energy part**, `H_{eff,2} = -p₀ V S_1 p₀`. -/
 theorem effectiveCoeff_two_eq_neg_mul : effectiveCoeff p₀ L V 2 = -(p₀ * V * L V * p₀) := by
-  have h1 := mul_apply_mul_offDiag hL hc ht V V
+  have h1 := mul_apply_mul_offDiag hp hδ hL hp₀ ht V V
   have h2 : p₀ * offDiag p₀ V * L V * p₀ = p₀ * V * L V * p₀ := by
     have h3 : V - offDiag p₀ V = diag p₀ V :=
       sub_eq_of_eq_add (diag_add_offDiag p₀ V).symm
@@ -310,7 +334,6 @@ theorem effectiveCoeff_two_eq_neg_mul : effectiveCoeff p₀ L V 2 = -(p₀ * V *
   rw [effectiveCoeff_two, generatorCoeff_one V hL, h3, smul_smul]
   norm_num
 
-include hp in
 /-- **The fourth order for a scalar low-energy part**,
 `H_{eff,4} = p₀ ((1 / 8) [S_1, [S_1, [S_1, V_od]]] - (1 / 2) [V_od, L [V_d, L [V_d, S_1]]]) p₀`.
 Source: arXiv:1105.0675, `Heff4simple`, line 1061. -/
@@ -319,7 +342,7 @@ theorem effectiveCoeff_four_of_scalar : effectiveCoeff p₀ L V 4 =
       (1 / 2 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅diag p₀ V, L ⁅diag p₀ V, L V⁆⁆⁆ * p₀) := by
   have h1 : IsOffDiag p₀ ⁅L V, ⁅L V, offDiag p₀ V⁆⁆ :=
     (hL.isOffDiag V).lie ((hL.isOffDiag V).commute_lie (isOffDiag_offDiag hp V))
-  have h2 := mul_lie_apply_offDiag_mul hL hc ht V ⁅L V, ⁅L V, offDiag p₀ V⁆⁆
+  have h2 := mul_lie_apply_offDiag_mul hp hδ hL hp₀ ht V ⁅L V, ⁅L V, offDiag p₀ V⁆⁆
   rw [h1.offDiag_eq hp] at h2
   rw [effectiveCoeff_four' V hL, h2]
   module
@@ -328,12 +351,12 @@ end Closed
 
 /-! ### The expansion -/
 
-section Expansion
+section General
 
-variable {H₀ V : A} {s : Set ℝ} {Δ κ ε : ℝ} {L : A →L[ℂ] A}
+variable {p₀ V : A} {δ : A →ₗ.[ℂ] A} {κ ε : ℝ} {L : A →L[ℂ] A}
 
-private theorem star_generatorCoeff {p₀ : A} (hp : IsSelfAdjoint p₀) (hH : IsSelfAdjoint H₀)
-    (hV : IsSelfAdjoint V) (hL : IsGapInverse p₀ H₀ κ L) (n : ℕ) :
+private theorem star_generatorCoeff (hp : IsSelfAdjoint p₀) (hδ : IsSkewSymmetric δ)
+    (hV : IsSelfAdjoint V) (hL : IsDerivationInverse p₀ δ κ L) (n : ℕ) :
     star (generatorCoeff p₀ L V n) = -generatorCoeff p₀ L V n := by
   have hD : star (diag p₀ V) = diag p₀ V := by rw [star_diag hp, hV.star_eq]
   have hW : star (offDiag p₀ V) = offDiag p₀ V := by rw [star_offDiag hp, hV.star_eq]
@@ -363,7 +386,7 @@ private theorem star_generatorCoeff {p₀ : A} (hp : IsSelfAdjoint p₀) (hH : I
             nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k n) :=
         ManyBody.generatorCoeff_succ _ _ _ _
       have h2 : ∀ X : A, star X = X → star (L X) = -L X := fun X hX ↦ by
-        have h3 := hL.apply_star hp hH X
+        have h3 := hL.apply_star hp hδ X
         rw [hX] at h3
         exact eq_neg_of_add_eq_zero_left (by nth_rw 2 [h3]; exact add_neg_cancel _)
       rw [h1]
@@ -375,21 +398,196 @@ private theorem star_generatorCoeff {p₀ : A} (hp : IsSelfAdjoint p₀) (hH : I
       · refine sum_congr rfl fun k _ ↦ ?_
         rw [star_smul, hN k n le_rfl, Complex.star_def, Complex.conj_ofReal]
 
-variable (hH : IsSelfAdjoint H₀) (hV : IsSelfAdjoint V) (hs : HasSpectralGap H₀ s Δ) (hΔ : 0 < Δ)
-  (hL : IsGapInverse (spectralProj s H₀) H₀ κ L) (hκ : Δ⁻¹ ≤ κ) (hε : 5 * κ * ‖V‖ * |ε| ≤ 1)
-
 /-- The sum of the series of the generator. -/
 noncomputable def generatorSum (p₀ : A) (L : A →L[ℂ] A) (V : A) (ε : ℝ) : A :=
   generatorSeries L (diag p₀ V) (offDiag p₀ V) ε
 
-include hs hΔ hL hκ hε
+/-- **The block-diagonal perturbation** `B(ε) = ε V_d + ε tanh (ad S / 2) (V_od)`, a bounded
+element with `e^S (H₀ + ε V) e^{-S} = H₀ + B(ε)`. Source: arXiv:1105.0675, `transformed1`,
+line 921. -/
+noncomputable def transformedPerturbation (p₀ : A) (L : A →L[ℂ] A) (V : A) (ε : ℝ) : A :=
+  (ε : ℂ) • diag p₀ V + (ε : ℂ) • evalSeries tanhSeries (adMap (generatorSum p₀ L V ε))
+    (offDiag p₀ V)
 
-omit hL in
-private theorem setup : 0 ≤ κ ∧ ‖diag (spectralProj s H₀) V‖ ≤ ‖V‖ ∧
-    ‖offDiag (spectralProj s H₀) V‖ ≤ ‖V‖ ∧ 5 * κ * ‖V‖ * ‖(ε : ℂ)‖ ≤ 1 := by
-  have hp := isStarProjection_spectralProj hs hΔ
-  exact ⟨(inv_pos.mpr hΔ).le.trans hκ, norm_diag_le hp V, norm_offDiag_le hp V,
-    by rwa [Complex.norm_real, Real.norm_eq_abs]⟩
+/-- **The effective perturbation** `p₀ B(ε) p₀`, which is `H_eff - p₀ H₀`. It is bounded also if
+`H₀` is not. Source: arXiv:1105.0675, `Heff`, line 981. -/
+noncomputable def effectivePerturbation (p₀ : A) (L : A →L[ℂ] A) (V : A) (ε : ℝ) : A :=
+  p₀ * transformedPerturbation p₀ L V ε * p₀
+
+variable (hp : IsStarProjection p₀) (hL : IsDerivationInverse p₀ δ κ L) (hκ : 0 ≤ κ)
+  (hε : 5 * κ * ‖V‖ * |ε| ≤ 1)
+include hp hκ hε
+
+omit hκ in
+private theorem setup : ‖diag p₀ V‖ ≤ ‖V‖ ∧ ‖offDiag p₀ V‖ ≤ ‖V‖ ∧
+    5 * κ * ‖V‖ * ‖(ε : ℂ)‖ ≤ 1 :=
+  ⟨norm_diag_le hp V, norm_offDiag_le hp V, by rwa [Complex.norm_real, Real.norm_eq_abs]⟩
+
+include hL
+
+/-- `‖S‖ ≤ (5 / 2) κ |ε| ‖V‖ ≤ 1 / 2`. -/
+theorem norm_generatorSum_le : ‖generatorSum p₀ L V ε‖ ≤ 5 / 2 * κ * ‖V‖ * |ε| := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have := norm_generatorSeries_le hκ hL h2 h3 h4
+  rwa [Complex.norm_real, Real.norm_eq_abs] at this
+
+/-- The generator is block-off-diagonal. -/
+theorem isOffDiag_generatorSum : IsOffDiag p₀ (generatorSum p₀ L V ε) := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  exact isOffDiag_generatorSeries hκ hL h2 h3 h4
+
+/-- **Truncation of the generator**: the error after the order `N` is at most
+`(5 κ ‖ε V‖)^{N+1} / 2`. -/
+theorem norm_generatorSum_sub_sum_le (N : ℕ) :
+    ‖generatorSum p₀ L V ε - ∑ n ∈ range (N + 1), (ε : ℂ) ^ n • generatorCoeff p₀ L V n‖ ≤
+      (5 * κ * ‖V‖ * |ε|) ^ (N + 1) / 2 := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have := norm_generatorSeries_sub_sum_le hκ hL h2 h3 h4 N
+  rwa [Complex.norm_real, Real.norm_eq_abs] at this
+
+/-- The generator is antihermitian. Source: arXiv:1105.0675, `Sseries`, line 953. -/
+theorem star_generatorSum (hδ : IsSkewSymmetric δ) (hV : IsSelfAdjoint V) :
+    star (generatorSum p₀ L V ε) = -generatorSum p₀ L V ε := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have h := (summable_generatorSeries hκ hL h2 h3 h4).of_norm.hasSum
+  refine h.star.unique (h.neg.congr_fun fun n ↦ ?_)
+  have h5 := star_generatorCoeff hp.isSelfAdjoint hδ hV hL n
+  rw [generatorCoeff] at h5
+  rw [star_smul, h5, star_pow, Complex.star_def, Complex.conj_ofReal, smul_neg]
+
+/-- **The block-diagonalization for a closed derivation** `δ`, to be read as `[H₀, ·]`:
+`δ(e^S) = e^S ε V - B(ε) e^S`. Source: arXiv:1105.0675, `transformed1`, line 921. -/
+theorem exp_generatorSum_mem_graph (hδ : IsClosedDerivation δ) :
+    (NormedSpace.exp (generatorSum p₀ L V ε),
+      NormedSpace.exp (generatorSum p₀ L V ε) * ((ε : ℂ) • V) -
+        transformedPerturbation p₀ L V ε * NormedSpace.exp (generatorSum p₀ L V ε)) ∈
+          δ.graph := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have h := exp_generatorSeries_mem_graph hκ hL h2 h3 h4 hδ hp.isIdempotentElem
+    (commute_diag hp.isIdempotentElem V) (isOffDiag_offDiag hp.isIdempotentElem V)
+  rwa [diag_add_offDiag] at h
+
+/-- The block-diagonal perturbation commutes with `p₀`. -/
+theorem commute_transformedPerturbation : Commute p₀ (transformedPerturbation p₀ L V ε) := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  exact ((commute_diag hp.isIdempotentElem V).smul_right _).add_right
+    ((commute_transformed hκ hL h2 h3 h4 (isOffDiag_offDiag hp.isIdempotentElem V)).smul_right _)
+
+/-- `‖B(ε)‖ ≤ (13 / 8) ‖ε V‖`. -/
+theorem norm_transformedPerturbation_le :
+    ‖transformedPerturbation p₀ L V ε‖ ≤ 13 / 8 * (|ε| * ‖V‖) := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have h5 := norm_transformed_le hκ hL h2 h3 h4
+  rw [Complex.norm_real, Real.norm_eq_abs] at h5
+  have h6 : ‖(ε : ℂ) • diag p₀ V‖ ≤ |ε| * ‖V‖ := by
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    gcongr
+  exact (norm_add_le _ _).trans ((add_le_add h6 h5).trans_eq (by ring))
+
+/-- The block-diagonal perturbation is self-adjoint. -/
+theorem isSelfAdjoint_transformedPerturbation (hδ : IsSkewSymmetric δ) (hV : IsSelfAdjoint V) :
+    IsSelfAdjoint (transformedPerturbation p₀ L V ε) := by
+  have hS := star_generatorSum hp hL hκ hε hδ hV
+  have hn : ‖generatorSum p₀ L V ε‖ ≤ 1 / 2 := by
+    linarith [norm_generatorSum_le hp hL hκ hε]
+  have h1 : ∀ k, star ((adMap (generatorSum p₀ L V ε) ^ k) (offDiag p₀ V)) =
+      (adMap (generatorSum p₀ L V ε) ^ k) (offDiag p₀ V) := fun k ↦ by
+    induction k with
+    | zero => simp [star_offDiag hp.isSelfAdjoint, hV.star_eq]
+    | succ k ih =>
+      rw [pow_succ', mul_apply_eq_comp, adMap_apply, Ring.lie_def, star_sub, star_mul, star_mul,
+        ih, hS]
+      noncomm_ring
+  have h2 := hasSum_evalSeries_adMap hn isAbsSummable_tanhSeries (offDiag p₀ V)
+  have h3 : star (evalSeries tanhSeries (adMap (generatorSum p₀ L V ε)) (offDiag p₀ V)) =
+      evalSeries tanhSeries (adMap (generatorSum p₀ L V ε)) (offDiag p₀ V) :=
+    h2.star.unique (h2.congr_fun fun k ↦ by
+      rw [star_smul, h1, Complex.star_def, Complex.conj_ofReal])
+  rw [transformedPerturbation, IsSelfAdjoint, star_add, star_smul, star_smul, h3,
+    star_diag hp.isSelfAdjoint, hV.star_eq, Complex.star_def, Complex.conj_ofReal]
+
+omit hL hκ hε in
+private theorem effectivePerturbation_eq : effectivePerturbation p₀ L V ε =
+    (ε : ℂ) • (p₀ * V * p₀) + p₀ * ((ε : ℂ) • evalSeries tanhSeries
+      (adMap (generatorSum p₀ L V ε)) (offDiag p₀ V)) * p₀ := by
+  have h1 : p₀ * diag p₀ V * p₀ = p₀ * V * p₀ := by
+    have h2 := ((isOffDiag_iff hp.isIdempotentElem).mp
+      (isOffDiag_offDiag hp.isIdempotentElem V)).1
+    conv_rhs => rw [← diag_add_offDiag p₀ V]
+    rw [mul_add, add_mul, h2, add_zero]
+  rw [effectivePerturbation, transformedPerturbation, mul_add, add_mul, mul_smul_comm,
+    smul_mul_assoc, h1]
+
+/-- **The expansion of the effective perturbation**,
+`H_eff - p₀ H₀ = ε p₀ V p₀ + Σ_n εⁿ H_{eff,n}`, absolutely convergent for `5 κ ‖V‖ |ε| ≤ 1`.
+Source: arXiv:1105.0675, `Heff`, line 981. -/
+theorem hasSum_effectivePerturbation :
+    HasSum (fun n ↦ (ε : ℂ) ^ n • effectiveCoeff p₀ L V n)
+      (effectivePerturbation p₀ L V ε - (ε : ℂ) • (p₀ * V * p₀)) := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have h := (((hasSum_transformedCoeff hκ hL h2 h3 h4).const_smul (ε : ℂ)).mul_left
+    p₀).mul_right p₀
+  rw [effectivePerturbation_eq hp, add_sub_cancel_left]
+  rw [← hasSum_nat_add_iff' 1, range_one, sum_singleton]
+  have h5 : effectiveCoeff p₀ L V 0 = 0 := effectiveCoeff_one V
+  rw [h5, smul_zero, sub_zero]
+  refine h.congr_fun fun n ↦ ?_
+  rw [effectiveCoeff, Nat.add_sub_cancel, smul_smul, ← pow_succ', mul_smul_comm, smul_mul_assoc]
+
+/-- **The truncation error of the effective perturbation**: after the order `N + 1` it is at most
+`(5 / 8) ‖ε V‖ (5 κ ‖ε V‖)^{N+1}`, for every `N`. The source has `O(ε⁵)` after the fourth order,
+arXiv:1105.0675, line 1083. -/
+theorem norm_effectivePerturbation_sub_sum_le (N : ℕ) :
+    ‖effectivePerturbation p₀ L V ε - ((ε : ℂ) • (p₀ * V * p₀) +
+        ∑ n ∈ range (N + 2), (ε : ℂ) ^ n • effectiveCoeff p₀ L V n)‖ ≤
+      5 / 8 * (|ε| * ‖V‖) * (5 * κ * ‖V‖ * |ε|) ^ (N + 1) := by
+  obtain ⟨h2, h3, h4⟩ := setup hp hε
+  have h := norm_transformed_sub_sum_le hκ hL h2 h3 h4 N
+  rw [Complex.norm_real, Real.norm_eq_abs] at h
+  refine le_trans ?_ h
+  have h5 : effectiveCoeff p₀ L V 0 = 0 := effectiveCoeff_one V
+  rw [effectivePerturbation_eq hp, add_sub_add_left_eq_sub, sum_range_succ', h5, smul_zero,
+    add_zero]
+  have h6 : ∀ X : A, ‖p₀ * X * p₀‖ ≤ ‖X‖ := fun X ↦
+    ((norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hp.norm_le)).trans
+      ((norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hp.norm_le))
+  refine le_trans (le_of_eq ?_) (h6 _)
+  rw [mul_sub, sub_mul, mul_sum, sum_mul]
+  congr 2
+  refine sum_congr rfl fun n _ ↦ ?_
+  rw [effectiveCoeff, Nat.add_sub_cancel, mul_smul_comm, smul_mul_assoc]
+
+/-- **Second order with error bound**:
+`‖H_eff - p₀ H₀ - ε p₀ V p₀ - ε² H_{eff,2}‖ ≤ (125 / 8) κ² ‖ε V‖³`. -/
+theorem norm_effectivePerturbation_sub_second_order_le :
+    ‖effectivePerturbation p₀ L V ε - ((ε : ℂ) • (p₀ * V * p₀) +
+        (ε : ℂ) ^ 2 • effectiveCoeff p₀ L V 2)‖ ≤ 125 / 8 * κ ^ 2 * (|ε| * ‖V‖) ^ 3 := by
+  have h := norm_effectivePerturbation_sub_sum_le hp hL hκ hε 1
+  have h5 : effectiveCoeff p₀ L V 0 = 0 := effectiveCoeff_one V
+  simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
+  exact h.trans_eq (by ring)
+
+/-- **Fourth order with error bound**: the error after the terms of the orders two, three and four
+is at most `(3125 / 8) κ⁴ ‖ε V‖⁵`. -/
+theorem norm_effectivePerturbation_sub_fourth_order_le :
+    ‖effectivePerturbation p₀ L V ε - ((ε : ℂ) • (p₀ * V * p₀) +
+        ((ε : ℂ) ^ 2 • effectiveCoeff p₀ L V 2 + (ε : ℂ) ^ 3 • effectiveCoeff p₀ L V 3 +
+          (ε : ℂ) ^ 4 • effectiveCoeff p₀ L V 4))‖ ≤ 3125 / 8 * κ ^ 4 * (|ε| * ‖V‖) ^ 5 := by
+  have h := norm_effectivePerturbation_sub_sum_le hp hL hκ hε 3
+  have h5 : effectiveCoeff p₀ L V 0 = 0 := effectiveCoeff_one V
+  simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
+  exact h.trans_eq (by ring)
+
+end General
+
+/-! ### Elements of the algebra -/
+
+section Expansion
+
+variable {H₀ V : A} {s : Set ℝ} {Δ κ ε : ℝ} {L : A →L[ℂ] A}
+  (hH : IsSelfAdjoint H₀) (hV : IsSelfAdjoint V) (hs : HasSpectralGap H₀ s Δ) (hΔ : 0 < Δ)
+  (hL : IsGapInverse (spectralProj s H₀) H₀ κ L) (hκ : Δ⁻¹ ≤ κ) (hε : 5 * κ * ‖V‖ * |ε| ≤ 1)
+include hs hΔ hL hκ hε
 
 omit hs hL in
 /-- The condition implies `‖ε V‖ ≤ Δ / 5`. -/
@@ -398,52 +596,20 @@ private theorem five_mul_le : 5 * (|ε| * ‖V‖) ≤ Δ := by
     (mul_le_mul_of_nonneg_right hκ (by positivity)).trans (by linarith)
   rwa [inv_mul_le_iff₀ hΔ, mul_one] at h1
 
-omit hκ hε hΔ hs in
-/-- The generator commutes with the grading: it is block-off-diagonal. -/
-private theorem coeff_offDiag (n : ℕ) :
-    IsOffDiag (spectralProj s H₀) (generatorCoeff (spectralProj s H₀) L V n) :=
-  isOffDiag_generatorCoeff hL n
-
-/-- `‖S‖ ≤ (5 / 2) κ |ε| ‖V‖ ≤ 1 / 2`. -/
-theorem norm_generatorSum_le :
-    ‖generatorSum (spectralProj s H₀) L V ε‖ ≤ 5 / 2 * κ * ‖V‖ * |ε| := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have := norm_generatorSeries_le h1 hL h2 h3 h4
-  rwa [Complex.norm_real, Real.norm_eq_abs] at this
-
-/-- **Truncation of the generator**: the error after the order `N` is at most
-`(5 κ ‖ε V‖)^{N+1} / 2`. -/
-theorem norm_generatorSum_sub_sum_le (N : ℕ) :
-    ‖generatorSum (spectralProj s H₀) L V ε -
-        ∑ n ∈ range (N + 1), (ε : ℂ) ^ n • generatorCoeff (spectralProj s H₀) L V n‖ ≤
-      (5 * κ * ‖V‖ * |ε|) ^ (N + 1) / 2 := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have := norm_generatorSeries_sub_sum_le h1 hL h2 h3 h4 N
-  rwa [Complex.norm_real, Real.norm_eq_abs] at this
-
 /-- The transformed Hamiltonian. Source: arXiv:1105.0675, `transformed1`, line 921. -/
 theorem exp_generatorSum_conj :
     NormedSpace.exp (generatorSum (spectralProj s H₀) L V ε) * (H₀ + (ε : ℂ) • V) *
         NormedSpace.exp (-generatorSum (spectralProj s H₀) L V ε) =
-      H₀ + (ε : ℂ) • diag (spectralProj s H₀) V + (ε : ℂ) • evalSeries tanhSeries
-        (adMap (generatorSum (spectralProj s H₀) L V ε)) (offDiag (spectralProj s H₀) V) := by
-  have hp := (isStarProjection_spectralProj hs hΔ).isIdempotentElem
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have h := exp_generatorSeries_conj h1 hL h2 h3 h4 hp (commute_diag hp V)
-    (isOffDiag_offDiag hp V)
-  rwa [diag_add_offDiag] at h
+      H₀ + transformedPerturbation (spectralProj s H₀) L V ε := by
+  have hp := isStarProjection_spectralProj hs hΔ
+  have hκ' : 0 ≤ κ := (inv_pos.mpr hΔ).le.trans hκ
+  have h := mem_graph_innerDerivation.mp
+    (exp_generatorSum_mem_graph hp hL hκ' hε (isClosedDerivation_inner H₀))
+  rw [Ring.lie_def, sub_eq_sub_iff_add_eq_add] at h
+  rw [mul_add, add_comm (_ * H₀), ← h, ← add_mul, mul_assoc, DirectRotation.exp_mul_exp_neg,
+    mul_one]
 
 include hH hV
-
-/-- The generator is antihermitian. Source: arXiv:1105.0675, `Sseries`, line 953. -/
-theorem star_generatorSum : star (generatorSum (spectralProj s H₀) L V ε) =
-    -generatorSum (spectralProj s H₀) L V ε := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have h := (summable_generatorSeries h1 hL h2 h3 h4).of_norm.hasSum
-  refine h.star.unique (h.neg.congr_fun fun n ↦ ?_)
-  have h5 := star_generatorCoeff (isStarProjection_spectralProj hs hΔ).isSelfAdjoint hH hV hL n
-  rw [generatorCoeff] at h5
-  rw [star_smul, h5, star_pow, Complex.star_def, Complex.conj_ofReal, smul_neg]
 
 /-- **`e^S` rotates the perturbed spectral projection into the unperturbed one**,
 `e^S P e^{-S} = p₀`. -/
@@ -451,38 +617,23 @@ theorem exp_generatorSum_conj_perturbedProj :
     NormedSpace.exp (generatorSum (spectralProj s H₀) L V ε) * perturbedProj H₀ V s Δ ε *
       NormedSpace.exp (-generatorSum (spectralProj s H₀) L V ε) = spectralProj s H₀ := by
   have hp := isStarProjection_spectralProj hs hΔ
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
+  have hκ' : 0 ≤ κ := (inv_pos.mpr hΔ).le.trans hκ
   have h5 := five_mul_le hΔ hκ hε
-  have hS := star_generatorSum hH hV hs hΔ hL hκ hε
   have hconj := exp_generatorSum_conj hs hΔ hL hκ hε
   have hb : IsSelfAdjoint (H₀ + (ε : ℂ) • V) := by
     refine hH.add ?_
     rw [IsSelfAdjoint, star_smul, hV.star_eq, Complex.star_def, Complex.conj_ofReal]
   have hbn : ‖H₀ + (ε : ℂ) • V - H₀‖ = |ε| * ‖V‖ := by
     rw [add_sub_cancel_left, norm_smul, Complex.norm_real, Real.norm_eq_abs]
-  have htn := norm_transformed_le h1 hL h2 h3 h4
-  have htc := commute_transformed h1 hL h2 h3 h4 (isOffDiag_offDiag hp.isIdempotentElem V)
-  rw [generatorSum] at *
-  set S := generatorSeries L (diag (spectralProj s H₀) V) (offDiag (spectralProj s H₀) V) ε
-  set T := H₀ + (ε : ℂ) • diag (spectralProj s H₀) V + (ε : ℂ) • evalSeries tanhSeries
-    (adMap S) (offDiag (spectralProj s H₀) V)
-  have hT : IsSelfAdjoint T := by
-    rw [← hconj, ← DirectRotation.star_exp hS]
-    exact hb.conjugate _
+  have hB := isSelfAdjoint_transformedPerturbation hp hL hκ' hε (isSkewSymmetric_inner hH) hV
+  have hBn := norm_transformedPerturbation_le hp hL hκ' hε
+  have hBc := commute_transformedPerturbation hp hL hκ' hε
+  set S := generatorSum (spectralProj s H₀) L V ε
+  set T := H₀ + transformedPerturbation (spectralProj s H₀) L V ε
+  have hT : IsSelfAdjoint T := hH.add hB
   have hTn : ‖T - H₀‖ ≤ 13 / 8 * (|ε| * ‖V‖) := by
-    have h6 : T - H₀ = (ε : ℂ) • diag (spectralProj s H₀) V + (ε : ℂ) • evalSeries tanhSeries
-        (adMap S) (offDiag (spectralProj s H₀) V) := by
-      simp only [T]
-      abel
-    rw [Complex.norm_real, Real.norm_eq_abs] at htn
-    have h7 : ‖(ε : ℂ) • diag (spectralProj s H₀) V‖ ≤ |ε| * ‖V‖ := by
-      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-      gcongr
-    rw [h6]
-    exact (norm_add_le _ _).trans (by linarith)
-  have hTc : Commute (spectralProj s H₀) T :=
-    ((commute_spectralProj s H₀).add_right
-      ((commute_diag hp.isIdempotentElem V).smul_right _)).add_right (htc.smul_right _)
+    rwa [add_sub_cancel_left]
+  have hTc : Commute (spectralProj s H₀) T := (commute_spectralProj s H₀).add_right hBc
   have h6 := spectralProj_eq_of_commute hH hT hs hTc (δ := Δ / 2) (by linarith) (by linarith)
   have hg1 : HasSpectralGap (H₀ + (ε : ℂ) • V) (nearSpectrum H₀ s (Δ / 2)) (Δ / 4) :=
     (hs.of_norm_sub_le hH (by linarith) (by linarith)).mono (by linarith)
@@ -505,69 +656,44 @@ theorem isStarProjection_perturbedProj : IsStarProjection (perturbedProj H₀ V 
 to the unperturbed one. Source: arXiv:1105.0675, lines 895–900 and 948–985. -/
 theorem generator_eq : DirectRotation.generator (spectralProj s H₀) (perturbedProj H₀ V s Δ ε) =
     generatorSum (spectralProj s H₀) L V ε := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  refine (DirectRotation.eq_generator (isStarProjection_spectralProj hs hΔ)
-    (isStarProjection_perturbedProj hH hs hΔ hκ hε)
-    (star_generatorSum hH hV hs hΔ hL hκ hε)
-    (isOffDiag_generatorSeries h1 hL h2 h3 h4)
+  have hp := isStarProjection_spectralProj hs hΔ
+  have hκ' : 0 ≤ κ := (inv_pos.mpr hΔ).le.trans hκ
+  refine (DirectRotation.eq_generator hp (isStarProjection_perturbedProj hH hs hΔ hκ hε)
+    (star_generatorSum hp hL hκ' hε (isSkewSymmetric_inner hH) hV)
+    (isOffDiag_generatorSum hp hL hκ' hε)
     (exp_generatorSum_conj_perturbedProj hH hV hs hΔ hL hκ hε) ?_).symm
-  have h5 := norm_generatorSum_le hs hΔ hL hκ hε
-  have h6 := Real.pi_gt_three
-  linarith
+  linarith [norm_generatorSum_le hp hL hκ' hε, Real.pi_gt_three]
 
 /-- **The perturbation of the spectral projection** for any position of the two parts of the
 spectrum: `‖P - p₀‖ ≤ (5 / 2) κ |ε| ‖V‖ ≤ 1 / 2`. -/
 theorem norm_perturbedProj_sub_le :
     ‖perturbedProj H₀ V s Δ ε - spectralProj s H₀‖ ≤ 5 / 2 * κ * ‖V‖ * |ε| := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have h5 := norm_generatorSum_le hs hΔ hL hκ hε
-  have h6 := Real.pi_gt_three
-  rw [DirectRotation.norm_sub_eq_sin (isStarProjection_spectralProj hs hΔ)
-    (star_generatorSum hH hV hs hΔ hL hκ hε) (isOffDiag_generatorSeries h1 hL h2 h3 h4)
-    (exp_generatorSum_conj_perturbedProj hH hV hs hΔ hL hκ hε) (by linarith)]
+  have hp := isStarProjection_spectralProj hs hΔ
+  have hκ' : 0 ≤ κ := (inv_pos.mpr hΔ).le.trans hκ
+  have h5 := norm_generatorSum_le hp hL hκ' hε
+  rw [DirectRotation.norm_sub_eq_sin hp
+    (star_generatorSum hp hL hκ' hε (isSkewSymmetric_inner hH) hV)
+    (isOffDiag_generatorSum hp hL hκ' hε)
+    (exp_generatorSum_conj_perturbedProj hH hV hs hΔ hL hκ hε)
+    (by linarith [Real.pi_gt_three])]
   exact (Real.sin_le (norm_nonneg _)).trans h5
 
 theorem norm_perturbedProj_sub_lt_one :
     ‖perturbedProj H₀ V s Δ ε - spectralProj s H₀‖ < 1 :=
   (norm_perturbedProj_sub_le hH hV hs hΔ hL hκ hε).trans_lt (by linarith)
 
-private theorem effective_eq_transformed :
+/-- **The effective Hamiltonian of the direct rotation** is `p₀ H₀` plus the effective
+perturbation, so that the expansion `ManyBody.SchriefferWolff.hasSum_effectivePerturbation` and its
+truncation error apply. -/
+theorem effective_eq :
     DirectRotation.effective (spectralProj s H₀) (perturbedProj H₀ V s Δ ε)
         (H₀ + (ε : ℂ) • V) =
-      spectralProj s H₀ * H₀ + (ε : ℂ) • (spectralProj s H₀ * V * spectralProj s H₀) +
-        spectralProj s H₀ * ((ε : ℂ) • evalSeries tanhSeries
-          (adMap (generatorSum (spectralProj s H₀) L V ε)) (offDiag (spectralProj s H₀) V)) *
-            spectralProj s H₀ := by
-  have hp := isStarProjection_spectralProj hs hΔ
-  have hpp : spectralProj s H₀ * spectralProj s H₀ = spectralProj s H₀ := hp.isIdempotentElem
-  have h1 : spectralProj s H₀ * diag (spectralProj s H₀) V * spectralProj s H₀ =
-      spectralProj s H₀ * V * spectralProj s H₀ := by
-    have h2 := ((isOffDiag_iff hp.isIdempotentElem).mp
-      (isOffDiag_offDiag hp.isIdempotentElem V)).1
-    conv_rhs => rw [← diag_add_offDiag (spectralProj s H₀) V]
-    rw [mul_add, add_mul, h2, add_zero]
+      spectralProj s H₀ * H₀ + effectivePerturbation (spectralProj s H₀) L V ε := by
+  have hpp : spectralProj s H₀ * spectralProj s H₀ = spectralProj s H₀ :=
+    (isStarProjection_spectralProj hs hΔ).isIdempotentElem
   rw [DirectRotation.effective, DirectRotation.star_rotation, DirectRotation.rotation,
-    generator_eq hH hV hs hΔ hL hκ hε, exp_generatorSum_conj hs hΔ hL hκ hε, mul_add, mul_add,
-    add_mul, add_mul, mul_smul_comm, smul_mul_assoc, h1, mul_assoc _ H₀,
-    ← (commute_spectralProj s H₀).eq, ← mul_assoc, hpp]
-
-/-- **The expansion of the effective Hamiltonian**,
-`H_eff = p₀ H₀ + ε p₀ V p₀ + Σ_n εⁿ H_{eff,n}`, absolutely convergent for `5 κ ‖V‖ |ε| ≤ 1`.
-Source: arXiv:1105.0675, `Heff`, line 981. -/
-theorem hasSum_effective :
-    HasSum (fun n ↦ (ε : ℂ) ^ n • effectiveCoeff (spectralProj s H₀) L V n)
-      (DirectRotation.effective (spectralProj s H₀) (perturbedProj H₀ V s Δ ε)
-          (H₀ + (ε : ℂ) • V) -
-        (spectralProj s H₀ * H₀ + (ε : ℂ) • (spectralProj s H₀ * V * spectralProj s H₀))) := by
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have h := (((hasSum_transformedCoeff h1 hL h2 h3 h4).const_smul (ε : ℂ)).mul_left
-    (spectralProj s H₀)).mul_right (spectralProj s H₀)
-  rw [effective_eq_transformed hH hV hs hΔ hL hκ hε, add_sub_cancel_left]
-  rw [← hasSum_nat_add_iff' 1, range_one, sum_singleton]
-  have h5 : effectiveCoeff (spectralProj s H₀) L V 0 = 0 := effectiveCoeff_one V
-  rw [h5, smul_zero, sub_zero]
-  refine h.congr_fun fun n ↦ ?_
-  rw [effectiveCoeff, Nat.add_sub_cancel, smul_smul, ← pow_succ', mul_smul_comm, smul_mul_assoc]
+    generator_eq hH hV hs hΔ hL hκ hε, exp_generatorSum_conj hs hΔ hL hκ hε, mul_add, add_mul,
+    mul_assoc _ H₀, ← (commute_spectralProj s H₀).eq, ← mul_assoc, hpp, effectivePerturbation]
 
 /-- **The truncation error of the effective Hamiltonian**: after the order `N + 1` it is at most
 `(5 / 8) ‖ε V‖ (5 κ ‖ε V‖)^{N+1}`, for every `N`. The source has `O(ε⁵)` after the fourth order,
@@ -578,22 +704,9 @@ theorem norm_effective_sub_sum_le (N : ℕ) :
         (spectralProj s H₀ * H₀ + (ε : ℂ) • (spectralProj s H₀ * V * spectralProj s H₀) +
           ∑ n ∈ range (N + 2), (ε : ℂ) ^ n • effectiveCoeff (spectralProj s H₀) L V n)‖ ≤
       5 / 8 * (|ε| * ‖V‖) * (5 * κ * ‖V‖ * |ε|) ^ (N + 1) := by
-  have hp := isStarProjection_spectralProj hs hΔ
-  obtain ⟨h1, h2, h3, h4⟩ := setup hs hΔ hκ hε
-  have h := norm_transformed_sub_sum_le h1 hL h2 h3 h4 N
-  rw [Complex.norm_real, Real.norm_eq_abs] at h
-  refine le_trans ?_ h
-  have h5 : effectiveCoeff (spectralProj s H₀) L V 0 = 0 := effectiveCoeff_one V
-  rw [effective_eq_transformed hH hV hs hΔ hL hκ hε, add_sub_add_left_eq_sub, sum_range_succ', h5,
-    smul_zero, add_zero]
-  have h6 : ∀ X : A, ‖spectralProj s H₀ * X * spectralProj s H₀‖ ≤ ‖X‖ := fun X ↦
-    ((norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hp.norm_le)).trans
-      ((norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hp.norm_le))
-  refine le_trans (le_of_eq ?_) (h6 _)
-  rw [mul_sub, sub_mul, mul_sum, sum_mul]
-  congr 2
-  refine sum_congr rfl fun n _ ↦ ?_
-  rw [effectiveCoeff, Nat.add_sub_cancel, mul_smul_comm, smul_mul_assoc]
+  rw [effective_eq hH hV hs hΔ hL hκ hε, add_assoc, add_sub_add_left_eq_sub]
+  exact norm_effectivePerturbation_sub_sum_le (isStarProjection_spectralProj hs hΔ) hL
+    ((inv_pos.mpr hΔ).le.trans hκ) hε N
 
 /-- **Second order with error bound**:
 `‖H_eff - p₀ H₀ - ε p₀ V p₀ - ε² H_{eff,2}‖ ≤ (125 / 8) κ² ‖ε V‖³`. -/
@@ -603,25 +716,9 @@ theorem norm_effective_sub_second_order_le :
         (spectralProj s H₀ * H₀ + (ε : ℂ) • (spectralProj s H₀ * V * spectralProj s H₀) +
           (ε : ℂ) ^ 2 • effectiveCoeff (spectralProj s H₀) L V 2)‖ ≤
       125 / 8 * κ ^ 2 * (|ε| * ‖V‖) ^ 3 := by
-  have h := norm_effective_sub_sum_le hH hV hs hΔ hL hκ hε 1
-  have h5 : effectiveCoeff (spectralProj s H₀) L V 0 = 0 := effectiveCoeff_one V
-  simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
-  exact h.trans_eq (by ring)
-
-/-- **Fourth order with error bound**: the error after the terms of the orders two, three and four
-is at most `(3125 / 8) κ⁴ ‖ε V‖⁵`. -/
-theorem norm_effective_sub_fourth_order_le :
-    ‖DirectRotation.effective (spectralProj s H₀) (perturbedProj H₀ V s Δ ε)
-          (H₀ + (ε : ℂ) • V) -
-        (spectralProj s H₀ * H₀ + (ε : ℂ) • (spectralProj s H₀ * V * spectralProj s H₀) +
-          ((ε : ℂ) ^ 2 • effectiveCoeff (spectralProj s H₀) L V 2 +
-            (ε : ℂ) ^ 3 • effectiveCoeff (spectralProj s H₀) L V 3 +
-            (ε : ℂ) ^ 4 • effectiveCoeff (spectralProj s H₀) L V 4))‖ ≤
-      3125 / 8 * κ ^ 4 * (|ε| * ‖V‖) ^ 5 := by
-  have h := norm_effective_sub_sum_le hH hV hs hΔ hL hκ hε 3
-  have h5 : effectiveCoeff (spectralProj s H₀) L V 0 = 0 := effectiveCoeff_one V
-  simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
-  exact h.trans_eq (by ring)
+  rw [effective_eq hH hV hs hΔ hL hκ hε, add_assoc, add_sub_add_left_eq_sub]
+  exact norm_effectivePerturbation_sub_second_order_le (isStarProjection_spectralProj hs hΔ) hL
+    ((inv_pos.mpr hΔ).le.trans hκ) hε
 
 end Expansion
 
