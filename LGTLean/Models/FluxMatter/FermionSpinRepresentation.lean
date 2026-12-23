@@ -44,6 +44,8 @@ two-state sites.
 
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 275–302 and 617–645; arXiv:1905.00652v2,
 lines 404–434 (staggered fermionic matter) and lines 383–400 (the hard-core case).
+The representation, which the source obtains from a Jordan–Wigner spin chain, is constructed as a
+linear map; see `docs/paper-gaps/zc19_fermion_hardcore_representation.tex`.
 
 ## Main definitions
 

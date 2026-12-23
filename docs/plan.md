@@ -303,6 +303,48 @@ Acceptance: both corollaries for `ℤ_N`, for `U(1)` with any flux cutoff and fo
 spin cutoff, with constants that depend on neither the volume nor the cutoff. The lattice spacing
 is fixed throughout: nothing here concerns the continuum limit.
 
+### Stage 11. The remaining papers on gauge theories
+
+A search of the arXiv for papers with J. I. Cirac as an author and gauge theory in the abstract
+(2026-12-23) found the following, beside the sources of Stages 1–10. The search is by keywords,
+so it may miss some. Only statements that can be proved are targets; variational energies, phase
+diagrams from simulations and experimental proposals are not. In order of priority:
+
+1. **Elimination of a nonabelian gauge field in 1+1 dimensions.** arXiv:1805.05190v2, appendix
+   `app:Elim`: on an open chain `D(g_n) = U_1 ⋯ U_{n-1}` (`tranf`) removes the link variables from
+   the hopping terms, and the electric energy becomes the Coulomb energy of the charges, `Σ_n (R_0 +
+   Σ_{m ≤ n} Q_m)²` (`HQT`). For `SU(N)` with untruncated links, from `Models/YangMills/Fermions.lean`;
+   the library has the abelian case (`Models/Schwinger/GaugeRemoval.lean`).
+2. **String breaking.** arXiv:1702.05492v3, `eq:my_Hamiltonian`: the abelian Higgs Hamiltonian. The
+   removal of the Higgs field is in `Reduction/ScalarMatterRemoval.lean`. Targets: the
+   Hamiltonian and its Gauss law, and, as the counterpart of confinement, a bound of the energy of
+   two static charges that does not depend on their distance when the matter can screen them.
+3. **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: on the
+   torus, the solution of the Gauss law by a height function on the plaquettes, two winding
+   numbers and a Coulomb field, and the Hamiltonian `Hamiltonianref`. Two misprints to record with the
+   formalization: the solution of the Poisson equation needs the prefactor `1/L²`, not `1/L`, and
+   `E_i^L` in the Coulomb energy `E_C` needs a square.
+4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
+   arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
+   where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
+   gauge invariance of the states, which needs fermionic contractions; the evaluation method of
+   arXiv:1710.11013v2, used in arXiv:2008.00882v2, builds on them.
+5. **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model
+   with `F` flavours and the spin Hamiltonian `spin_hamiltonian_raw`.
+6. **`ℤ₂` with fermions as a spin model.** arXiv:2206.08909v2: the simplified hopping and
+   magnetic terms on the Gauss-law states, after `Reduction/FermionElimination/`. The digital scheme of
+   arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
+7. **Gauging of matrix product unitary symmetries.** arXiv:2502.20257v2: symmetry defects, block
+   independence and the gauged state, after `States/MPOGauging/`.
+
+Not targets, judging by title and abstract: arXiv:1310.4118, 1412.0596, 1505.00279, 1511.00794,
+1611.01458, 1611.04791, 2104.08170 (Schwinger model, numerical), 2007.11630, 2304.05916 (numerical, two
+dimensions), 1204.6574, 1208.4299, 1211.2241, 1407.4995 (proposals with atoms), 1810.12838 and
+1911.00003 (reviews).
+
+The paper-gap protocol applies to each: a note as soon as a statement differs from its source,
+checked by `scripts/check_paper_gaps.py`.
+
 ## 4. Existing material to reuse
 
 - QICLean: `supportedOperators`, `place`, `Interaction`; `groundSpace`,
