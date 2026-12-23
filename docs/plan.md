@@ -1653,7 +1653,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   representations `⊗_out V* ⊗ ⊗_in V` (`LGT.RepBasis.gauge_sectorEmb_vertex`); gauge-invariant
   states are the finite sums of invariant tensors of the sectors (`mem_physical_iff_exists_sum`);
   spin networks are gauge invariant and span (`physical_eq_span_spinNetwork`), and the sector
-  `j` contributes `Π_v dim Inv_v(j)` (`finrank_physical_inf_labelSector`); untruncated. The
+  `j` contributes `Π_v dim Inv_v(j)` (`finrank_physical_inf_sector`); untruncated. The
   invariants of a product group acting factorwise are products of invariants for any group,
   without averaging (`Rep/PiKroneckerRepresentation.lean`); the vertex representations live in
   `Rep/VertexRepresentation.lean`
@@ -1661,15 +1661,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   representations and for `SU(2)` with all spins, untruncated
   (`Realization/RepresentationBasisOperatorSpinNetwork.lean`,
   `Models/SU2Lattice/OperatorSpinNetwork.lean`; blocks between two sectors in
-  `Rep/KetBraSector.lean`, shared with the finite-group case): every linear operator `O`
+  `Rep/VertexRepresentation.lean`): every linear operator `O`
   commutes with the gauge transformations iff every block `⟨j,a|O|j',a'⟩` intertwines the sector
-  actions (`LGT.RepBasis.commute_gauge_iff_block`), iff every block regrouped by vertices is
+  actions (`LGT.RepBasis.commute_gauge_iff_mem_repIntertwiners`), iff every block regrouped by vertices is
   invariant under `vertexRep(j) ⊗ vertexRep(j')^∨` (`commute_gauge_iff_vertexRep`); the invariant
   operators with finitely many nonzero blocks are spanned by operator spin networks
   (`invariantOperators_eq_span_operatorSpinNetwork`; scope restriction,
   `zcr16_gauge_invariant_operators.tex` item 14), and every invariant operator is so block by
   block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
-  `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
+  `Π_v dim Inv_v(j,j')` (`LGT.finrank_repIntertwiners_sectorGauge`)
 - [x] an orthonormal spin-network basis in the representation basis, for any group and family of
   representations with a diagonal rescaling of their bases, and for the untruncated `SU(2)`
   theory in the inner product of `linkBasis` (1409.3085 lines 93–110, 356–370;
@@ -1699,10 +1699,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.SU2Fermion.chargeMatrix_siteBasis`)
 - [x] operators preserving the sectors of a graded basis (`Rep/SectorBasis.lean`): fixed vectors,
   commutation block by block, spans of invariant operators; to QICLean
-- [ ] derive the pure representation-basis files (`RepresentationBasisSpinNetwork`,
-  `RepresentationBasisOperatorSpinNetwork`, `KetBraSector`) from `Rep/SectorBasis.lean` and the
-  theory with matter; move `Matter.chargeMatrix` to `Gauge/Matter.lean` and
-  `SU2Fermion.siteBasis` to `Realization/SU2Fermion.lean`
+- [x] the pure representation-basis files (`RepresentationBasisSpinNetwork`,
+  `RepresentationBasisOperatorSpinNetwork`) derived from `Rep/SectorBasis.lean` and the theory
+  with matter: `LGT.RepBasis.pureSystem` is `matterSystem` with trivial matter;
+  `Rep/KetBraSector.lean` keeps only the identification of blocks with arrays on
+  `Λ.sum Λ.reverse`, used for finite groups; `Matter.chargeMatrix` is in `Gauge/Matter.lean`,
+  `SU2Fermion.siteBasis` in `Realization/SU2Fermion.lean`
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to

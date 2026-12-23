@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Gauge.LinkMatter
 import LGTLean.Models.SU2Lattice.MatterSpinNetwork
+import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.States.PEPS.StateVector
 
 /-!
