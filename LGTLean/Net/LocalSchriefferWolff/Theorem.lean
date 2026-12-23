@@ -41,17 +41,17 @@ This file mentions no gauge theory and belongs in QICLean.
 
 ## Main definitions
 
-* `ManyBody.CommutatorSolution.scale` — the energy `λ₀`.
-* `ManyBody.CommutatorSolution.IsStar` — `𝒟`, `𝒮` are compatible with an adjoint.
+* `ManyBody.LocalSplitting.scale` — the energy `λ₀`.
+* `ManyBody.LocalSplitting.IsStar` — `𝒟`, `𝒮` are compatible with an adjoint.
 
 ## Main results
 
-* `ManyBody.CommutatorSolution.exists_schedule` — the choice of the decay rates.
-* `ManyBody.CommutatorSolution.localNorm_offDiagPot_le_half_pow`,
-  `ManyBody.CommutatorSolution.localNorm_diagPot_sub_le_scale`,
-  `ManyBody.CommutatorSolution.localNorm_conjRotation_sub_le_scale` — the three bounds.
-* `ManyBody.CommutatorSolution.localNorm_offDiagPot_le_exp` — the remainder for the best `n`.
-* `ManyBody.CommutatorSolution.IsStar.rotation_mem_unitary` — `Y` is unitary.
+* `ManyBody.LocalSplitting.schedule_decayRate` — the choice of the decay rates.
+* `ManyBody.LocalSplitting.localNorm_offDiagPot_le_half_pow`,
+  `ManyBody.LocalSplitting.localNorm_diagPot_sub_le_scale`,
+  `ManyBody.LocalSplitting.localNorm_conjRotation_sub_le_scale` — the three bounds.
+* `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp` — the remainder for the best `n`.
+* `ManyBody.LocalSplitting.IsStar.rotation_mem_unitary` — `Y` is unitary.
 * `ManyBody.CommutatorSolution.exists_unitary` — the theorem as one statement.
 -/
 
@@ -61,7 +61,7 @@ namespace ManyBody
 
 open Potential
 
-namespace CommutatorSolution
+namespace LocalSplitting
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 
@@ -69,8 +69,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 
 section Support
 
-variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {𝔄 : LocalNet ℂ V A} {N : A}
-  {c : ℝ} (C : CommutatorSolution 𝔄 N c) {lam : ℝ} {H Φ : Finset V → A} {P R : Finset V → Prop}
+variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {𝔄 : LocalNet ℂ V A}
+  {c : ℝ} (C : LocalSplitting 𝔄 c) {lam : ℝ} {H Φ : Finset V → A} {P R : Finset V → Prop}
 
 /-- If the terms of `H` are supported on a family of regions closed under unions of regions that
 meet, such as the connected regions of a graph, then so are those of `D_n` and `V_n`. -/
@@ -109,7 +109,7 @@ end Support
 
 section Star
 
-variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} (C : CommutatorSolution 𝔄 N c)
+variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
 
 /-- The maps `𝒟` and `𝒮` are compatible with the adjoint: `𝒟(X*) = 𝒟(X)*`, `𝒮(X*) = -𝒮(X)*`. -/
 structure IsStar : Prop where
@@ -186,8 +186,8 @@ end Star
 
 section Scale
 
-variable [NormedRing A] [NormedAlgebra ℂ A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ}
-  (C : CommutatorSolution 𝔄 N c) {lam : ℝ} {H : Finset V → A} {κ₀ κ' : ℝ} {n : ℕ}
+variable [NormedRing A] [NormedAlgebra ℂ A] {𝔄 : LocalNet ℂ V A} {c : ℝ}
+  (C : LocalSplitting 𝔄 c) {lam : ℝ} {H : Finset V → A} {κ₀ κ' : ℝ} {n : ℕ}
 
 /-- The decay rates `κ₀`, `κ_1 = (κ₀ + κ') / 2`, and then equal steps of `(κ₀ - κ') / (2 n)`. -/
 noncomputable def decayRate (κ₀ κ' : ℝ) (n : ℕ) : ℕ → ℝ
@@ -383,7 +383,7 @@ end Scale
 `‖V̂‖_{κ'} ≤ 2 e^{-(ln 2) λ / λ₀} ‖V‖_{κ₀}`, exponentially small in `λ`. In arXiv:1509.05386,
 line 789, the exponent carries in addition the factor `(1 + ln (ν / ν₀))⁻³`. -/
 theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
-    {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} (C : CommutatorSolution 𝔄 N c) {lam : ℝ}
+    {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c) {lam : ℝ}
     {H : Finset V → A} {κ₀ κ' : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ₀) (h0 : 0 < C.scale H κ₀ κ')
     (hlam : C.scale H κ₀ κ' ≤ lam) :
     localNorm κ' (C.offDiagPot lam H ⌊lam / C.scale H κ₀ κ'⌋₊) ≤
@@ -406,6 +406,12 @@ theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [Comple
   gcongr
   have h6 : 0 < Real.log 2 := Real.log_pos one_lt_two
   nlinarith
+
+end LocalSplitting
+
+namespace CommutatorSolution
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 
 /-- **The local Schrieffer–Wolff transformation at order `n`** as one statement. Let the
 commutator equation of `N` be solved locally with the constant `c`, compatibly with the adjoint,
