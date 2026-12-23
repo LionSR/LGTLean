@@ -29,7 +29,8 @@ At strong coupling the electric term dominates. The state without flux `|0⟩ = 
 energy, and along a path `p` that follows no link twice each link of the Wilson line contributes
 the Casimir of the defining representation: `H_E W(p)_{ij} |0⟩ = (g²/2) C₂ |p| W(p)_{ij} |0⟩`
 (`LGT.YangMills.electric_wilsonLine_vacuum`), with `C₂ = (N² - 1)/(2N)` for `SU(N)`; a string of
-length `R` costs the energy `(g²/2) C₂ R`: static charges are confined.
+length `R` has the energy `(g²/2) C₂ R`. This is the energy of one state; that no state with the
+same charges has less is a separate statement, not proved here.
 
 In the group-element picture the Wilson line is multiplication by the matrix of the ordered
 product of the group elements along the path (`LGT.YangMills.evalConfig_wilsonLine`), so that the
@@ -181,8 +182,8 @@ theorem electric_vacuum (g2 : 𝕜) (φ : ∀ v, MM v) :
 /-- **The energy of a flux string.** On any lattice, for a path `p` that follows no link twice, in
 either direction, every entry `W(p)_{ij} |0⟩` of the Wilson line applied to the state without
 flux is an eigenvector of the electric Hamiltonian with energy `(g²/2) C₂ |p|`, where `C₂` is
-the quadratic Casimir of the defining representation, `Σ_a T_a T_a = C₂`: the energy of a pair of
-static charges grows linearly with their distance.
+the quadratic Casimir of the defining representation, `Σ_a T_a T_a = C₂`. This is the energy of
+this state, not a statement on the least energy of two static charges.
 Source: arXiv:1503.02312v2, lines 1106–1157. -/
 theorem electric_wilsonLine_vacuum {C₂ : 𝕜} (hC : ∑ a, (T a).1 * (T a).1 = C₂ • 1) (g2 : 𝕜)
     {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length) (i j : n) (φ : ∀ v, MM v) :
