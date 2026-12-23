@@ -23,11 +23,15 @@ import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
+import LGTLean.Examples.PEPS.RepresentationBasisL2
 import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
+import LGTLean.Examples.PEPS.SU2Normalizable
 import LGTLean.Examples.PEPS.SU2Untruncated
+import LGTLean.Examples.PEPS.SU2VertexNorm
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.U1Normalizable
 import LGTLean.Examples.PEPS.U1Untruncated
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
@@ -390,6 +394,8 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
+import LGTLean.States.PEPS.RowFiniteUnitary
+import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry

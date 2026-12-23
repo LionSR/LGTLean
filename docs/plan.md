@@ -1275,9 +1275,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the untruncated theory with fermions, without matter, or with matter of all spins, nonzero under
   an explicit condition on the weights (`Examples/PEPS/SU2Untruncated.lean`,
   `spinVector_mem_physical`, `spinVector_ne_zero`)
-- [ ] normalizable PEPS with infinitely many nonzero coefficients, in an `ℓ²` space;
-  Clebsch–Gordan tensors at vertices of other valence (open boundaries); move
-  `States/PEPS/FinsumMatrix.lean` and `LGT.basisMatrix` to QICLean
+- [x] normalizable PEPS with infinitely many nonzero coefficients: the gauge transformations are a
+  unitary representation on the `ℓ²` space of the configurations, extending the algebraic one, and
+  a square-summable state with invariant coefficients is a physical vector
+  (`States/PEPS/SquareSummable.lean`); exact norms and normalizability criteria for `U(1)` with all
+  fluxes and `SU(2)` with all spins, sufficient conditions `Σ_n |β(n)|² < ∞` and
+  `Σ_j (2j+1) |β^j|² < ∞` (finitely many matter representations) for bounded `α`, and nonzero
+  examples with infinitely many nonzero coefficients (`Examples/PEPS/U1Normalizable.lean`,
+  `Examples/PEPS/SU2Normalizable.lean`, `exists_normalizable`)
+- [ ] Clebsch–Gordan tensors at vertices of other valence (open boundaries); move
+  `States/PEPS/FinsumMatrix.lean`, `States/PEPS/RowFiniteUnitary.lean` and `LGT.basisMatrix` to
+  QICLean
 - [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
   and for finite groups the vertex tensors of `eqsym1` as group averages
   (`Examples/PEPS/RepresentationBasis.lean`)

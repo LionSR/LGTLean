@@ -29,18 +29,6 @@ reading:
 
 tasks:
   # Theorems to prove, with what the library already has.
-  - id: lgt-normalizable-peps
-    title: Gauge-invariant PEPS with infinitely many fluxes, as normalizable states
-    kind: formal
-    paper: arxiv/1511.08426
-    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb15_finite_alphabets.tex
-    summary: >-
-      The library proves gauge invariance of these states without truncation for U(1) and SU(2). It treats them as vectors
-      only when finitely many coefficients are nonzero.
-      Done when: a summability condition on the weights gives a vector of the Hilbert space, fixed by every gauge
-      transformation.
-    why: States with a finite coupling have weights on all fluxes.
-    adds: The Hilbert space of the untruncated theory, with its unitary gauge action.
   - id: lgt-loop-lattice
     title: Plaquettes from fermions that move around loops, on a whole lattice
     kind: formal
