@@ -1624,8 +1624,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `zcr16_gauge_invariant_operators.tex` item 14), and every invariant operator is so block by
   block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
   `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
-- [ ] an orthonormal spin-network basis for `SU(2)` in the inner product of `linkBasis`; move
-  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean
+- [x] an orthonormal spin-network basis in the representation basis, for any group and family of
+  representations with a diagonal rescaling of their bases, and for the untruncated `SU(2)`
+  theory in the inner product of `linkBasis` (1409.3085 lines 93–110, 356–370;
+  `Realization/RepresentationBasisSpinNetworkBasis.lean`,
+  `Models/SU2Lattice/OrthonormalSpinNetwork.lean`): the rescaling acts on the intertwiners at
+  each vertex by the weight `LGT.vertexWeight` (`Rep/VertexRescaling.lean`,
+  `intertwiners_eq_map_vertexWeight`); `⟨Ψ_{j,T}|Ψ_{j',T'}⟩ = δ_{jj'} Π_v ⟨μ_v T_v|μ_v T'_v⟩`
+  (`LGT.RepBasis.basisInner_spinNetwork`), and Gram–Schmidt at each vertex gives an orthonormal
+  basis indexed by `Σ j, Π_v Fin (dim Inv_v(j))` (`LGT.RepBasis.orthonormalSpinNetworkBasis`,
+  `LGT.SU2Lattice.exists_basis_physical_spinNetwork`)
+- [ ] move `Submodule.exists_basis_star_dotProduct_eq_ite`,
+  `exists_basis_star_mul_dotProduct_eq_ite` and
+  `ManyBody.linearIndependent_of_basisInner_eq_ite` to QICLean
 - [x] spin networks and gauge-invariant operators with finite-dimensional matter in the
   representation basis, for any group and for `SU(2)` with all spins and two-colour fermions
   (1409.3085 lines 148–153, 356–370; 1503.02312 lines 807–812;
