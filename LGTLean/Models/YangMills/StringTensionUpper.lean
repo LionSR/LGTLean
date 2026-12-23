@@ -175,6 +175,45 @@ theorem re_latticeInner_self_pos {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
   rw [Complex.ofReal_re]
   exact lt_of_le_of_ne (by positivity) fun h ↦ h0 (by rw [← h, Complex.ofReal_zero])
 
+omit [Fintype V] [Fintype E] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
+/-- **The columns of the parallel transport are isometries**: `Σ_i ‖W(q)_{ij} ψ‖² = ‖ψ‖²`, in a
+product basis orthonormal for the Haar measure. -/
+theorem sum_basisInner_wilsonLine [Finite V] [Finite E] {MM : V → Type*}
+    [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+    (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
+    (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') {x y : V} (q : Λ.Path x y) (j : n)
+    (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    ∑ i, basisInner (productBasis bM fun _ : E ↦ b) ((system Λ matter).wilsonLine q i j ψ)
+      ((system Λ matter).wilsonLine q i j ψ) =
+        basisInner (productBasis bM fun _ : E ↦ b) ψ ψ := by
+  rw [Finset.sum_congr rfl fun i _ ↦ isAdjointPair_wilsonLine bM μ hD hU Λ matter hb q i j ψ _,
+    ← map_sum]
+  have h4 := congrFun (congrFun ((system Λ matter).wilsonLine_reverse_mul
+    (fun _ ↦ gaugeLink_isInvertible D) q) j) j
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h4
+  have h5 := LinearMap.congr_fun h4 ψ
+  rw [LinearMap.sum_apply, Module.End.one_apply] at h5
+  exact congrArg _ h5
+
+omit [Fintype V] [Fintype E] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
+/-- **The entries of the parallel transport are contractions**: `‖W(q)_{ij} ψ‖ ≤ ‖ψ‖`. -/
+theorem basisInner_wilsonLine_le [Finite V] [Finite E] {MM : V → Type*}
+    [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+    (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
+    (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') {x y : V} (q : Λ.Path x y)
+    (i j : n) (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    (basisInner (productBasis bM fun _ : E ↦ b) ((system Λ matter).wilsonLine q i j ψ)
+      ((system Λ matter).wilsonLine q i j ψ)).re ≤
+        (basisInner (productBasis bM fun _ : E ↦ b) ψ ψ).re := by
+  rw [← sum_basisInner_wilsonLine Λ μ hD hU matter bM hb q j ψ, Complex.re_sum]
+  refine Finset.single_le_sum (f := fun i ↦ (basisInner (productBasis bM fun _ : E ↦ b)
+    ((system Λ matter).wilsonLine q i j ψ) ((system Λ matter).wilsonLine q i j ψ)).re)
+    (fun i _ ↦ ?_) (Finset.mem_univ i)
+  rw [basisInner_self_eq_sum, Complex.ofReal_re]
+  positivity
+
 /-- `2 Re ⟨ψ, Tr W ψ⟩ ≤ 2 N ⟨ψ, ψ⟩` for the Wilson loop of a unitary representation. -/
 theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
     [∀ v, Module ℂ (MM v)] (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
@@ -201,26 +240,9 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
     simp only [map_sub, LinearMap.sub_apply, Complex.sub_re] at h
     rw [Complex.add_re]
     linarith
-  have h2 : ∑ i, ∑ j, (basisInner B ((system Λ matter).wilsonLine q i j ψ)
-      ((system Λ matter).wilsonLine q i j ψ)).re = Fintype.card n * (basisInner B ψ ψ).re := by
-    rw [Finset.sum_comm]
-    have h3 : ∀ j, ∑ i, basisInner B ((system Λ matter).wilsonLine q i j ψ)
-        ((system Λ matter).wilsonLine q i j ψ) = basisInner B ψ ψ := fun j ↦ by
-      rw [Finset.sum_congr rfl fun i _ ↦ hadj i j ψ _, ← map_sum]
-      have h4 := congrFun (congrFun ((system Λ matter).wilsonLine_reverse_mul
-        (fun _ ↦ gaugeLink_isInvertible D) q) j) j
-      rw [Matrix.mul_apply, Matrix.one_apply_eq] at h4
-      have h5 := LinearMap.congr_fun h4 ψ
-      rw [LinearMap.sum_apply, Module.End.one_apply] at h5
-      exact congrArg _ h5
-    simp only [← Complex.re_sum, h3]
-    simp
-  have h3 : ∑ i, (basisInner B ((system Λ matter).wilsonLine q i i ψ)
-      ((system Λ matter).wilsonLine q i i ψ)).re ≤ Fintype.card n * (basisInner B ψ ψ).re := by
-    rw [← h2]
-    exact Finset.sum_le_sum fun i _ ↦ Finset.single_le_sum
-      (f := fun j ↦ (basisInner B ((system Λ matter).wilsonLine q i j ψ)
-        ((system Λ matter).wilsonLine q i j ψ)).re) (fun j _ ↦ hpos _) (Finset.mem_univ i)
+  have h3 : ∀ i, (basisInner B ((system Λ matter).wilsonLine q i i ψ)
+      ((system Λ matter).wilsonLine q i i ψ)).re ≤ (basisInner B ψ ψ).re := fun i ↦
+    basisInner_wilsonLine_le Λ μ hD hU matter bM hb q i i ψ
   have h4 : (basisInner B ψ (((system Λ matter).wilsonLoop q +
       (system Λ matter).wilsonLoop q.reverse) ψ)).re = ∑ i, (basisInner B ψ
         (((system Λ matter).wilsonLine q i i +
@@ -228,9 +250,9 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
     rw [← Complex.re_sum, ← map_sum, ← LinearMap.sum_apply, Finset.sum_add_distrib]
     rfl
   rw [h4]
-  refine (Finset.sum_le_sum fun i _ ↦ h1 i).trans ?_
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  linarith
+  refine (Finset.sum_le_sum fun i _ ↦ (h1 i).trans (add_le_add_right (h3 i) _)).trans_eq ?_
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  ring
 
 /-- **The Hamiltonian is bounded below**: `⟨ψ, H ψ⟩ ≥ -(N/g²) |P| ⟨ψ, ψ⟩` for `g² > 0`, with `|P|`
 the number of plaquettes. -/

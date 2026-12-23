@@ -1780,8 +1780,15 @@ Stage 10, started:
   (`Realization/SpecialUnitaryGap.lean`, `Models/YangMills/{StrongCouplingGap,StaticCharges}.lean`)
 - [x] `SU(N)` with the magnetic term, at every coupling: `E(x, y) ≤ E₀ + (g²/2) C_F |p|`
   (`Models/YangMills/StringTensionUpper.lean`, `LGT.YangMills.groundEnergy_quarkPair_le`)
-- [ ] the gap and confinement of `SU(N)` at strong coupling, with the magnetic term: cutoffs of the link space stable under
-  translations, the bound `2|β|N` of the compressed plaquette term, and the limit of the cutoff
+- [x] mass gap and linear confinement with the magnetic term at strong coupling, uniform in the volume, on finite
+  lattices of fixed spacing, without truncation: for a compact group with a continuous unitary matrix representation
+  whose link energy has a gap, any couplings of the links and plaquettes, and any static matter
+  (`Models/YangMills/MassGap.lean`); for `SU(N)`, `N ≥ 2`, on the hypercubic torus and the open lattice when
+  `g⁴ ≥ 320 e N²(d − 1)/(N² − 1)`: the gap is at least `4δ` and the string tension lies between
+  `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/MassGapSpecialUnitary.lean`,
+  `LGT.YangMills.strongCoupling_hypercubicTorus`, `strongCoupling_hypercubicOpen`)
+- [ ] a link gap for `U(N)` and other compact groups: `LGT.YangMills.HasLinkGap` is a hypothesis of the general theorem,
+  proved for `SU(N)` only
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
   the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
@@ -1812,9 +1819,8 @@ Stage 10, started:
   `(g²/2)(N² − 1)/(2N)` per link (`electric_wilsonLine_vacuum_specialUnitary`)
 - [x] one `SU(N)` or `U(N)` link in the Haar inner product: symmetric generators and the constant
   function as the unique state without electric energy (`casimir_eq_zero_iff_specialUnitary`)
-- [ ] the inner product of the `SU(N)` theory on the lattice, a lower bound `N/4` of the nonzero
-  Casimir values, and the strong-coupling gap of pure `SU(N)` on gauge-invariant states
-- [ ] mass gap and linear confinement of `SU(N)` at nonzero magnetic coupling, uniform in the volume
+- [x] the inner product of the `SU(N)` theory on the lattice (`Models/YangMills/HaarInner.lean`), the least nonzero
+  Casimir value `C_F`, the mass gap and linear confinement: Stage 10
 - [ ] the `N = 2` case identified with the `SU(2)` theory of the representation basis; move
   `Net/OperatorFlow.lean` to QICLean
 

@@ -278,20 +278,33 @@ theorem isAdjointPair_electric [Finite V] [μ.IsMulLeftInvariant] (hT : ∀ a, (
 omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] [Fintype V] [∀ v, Fintype (κM v)] in
 /-- **The electric Hamiltonian is diagonal in the product basis** of an eigenbasis of the links,
+with a coupling for every link: `H_E = Σ_e a_e λ_{y e}`. -/
+theorem electric_link_productBasis [Finite V] {ev : κ → ℝ}
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (a : E → ℝ) (p : (∀ v, κM v) × (E → κ)) :
+    (system Λ matter).electric (fun e ↦ (a e : ℂ) • casimir T)
+        (productBasis bM (fun _ ↦ b) p) =
+      ((∑ e, a e * ev (p.2 e) : ℝ) : ℂ) • productBasis bM (fun _ ↦ b) p := by
+  rw [GaugeSystem.electric, LinearMap.sum_apply]
+  have h1 : ∀ e, (system Λ matter).linkEmb e ((a e : ℂ) • casimir T)
+      (productBasis bM (fun _ ↦ b) p) =
+      ((a e : ℂ) * ev (p.2 e)) • productBasis bM (fun _ ↦ b) p := fun e ↦ by
+    rw [productBasis_apply]
+    exact GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
+      (by rw [LinearMap.smul_apply, hev, smul_smul])
+  rw [Finset.sum_congr rfl fun e _ ↦ h1 e, ← Finset.sum_smul]
+  push_cast
+  rfl
+
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [Fintype V] [∀ v, Fintype (κM v)] in
+/-- The electric Hamiltonian in the product basis of an eigenbasis of the links,
 `H_E = (g²/2) Σ_e λ_{y e}`. -/
 theorem electric_productBasis [Finite V] {ev : κ → ℝ}
     (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (g2 : ℝ) (p : (∀ v, κM v) × (E → κ)) :
     (system Λ matter).electric (fun _ ↦ ((g2 : ℂ) / 2) • casimir T)
         (productBasis bM (fun _ ↦ b) p) =
       ((g2 / 2 * ∑ e, ev (p.2 e) : ℝ) : ℂ) • productBasis bM (fun _ ↦ b) p := by
-  rw [GaugeSystem.electric, LinearMap.sum_apply]
-  have h1 : ∀ e, (system Λ matter).linkEmb e (((g2 : ℂ) / 2) • casimir T)
-      (productBasis bM (fun _ ↦ b) p) =
-      ((g2 : ℂ) / 2 * ev (p.2 e)) • productBasis bM (fun _ ↦ b) p := fun e ↦ by
-    rw [productBasis_apply]
-    exact GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
-      (by rw [LinearMap.smul_apply, hev, smul_smul])
-  rw [Finset.sum_congr rfl fun e _ ↦ h1 e, ← Finset.sum_smul, ← Finset.mul_sum]
+  rw [Finset.mul_sum, ← electric_link_productBasis bM Λ matter hev fun _ ↦ g2 / 2]
   push_cast
   rfl
 

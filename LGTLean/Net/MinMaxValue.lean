@@ -80,16 +80,21 @@ theorem mem_minMaxBoundsOn_zero {x : M} (hx : x ∈ L) (h0 : x ≠ 0) {e : ℝ}
     ring
   rw [h1, Complex.re_ofReal_mul]
 
-theorem norm_repr_sq_le (x : M) (i : κ) : ‖b.repr x i‖ ^ 2 ≤ (basisInner b x x).re := by
+/-- **Bessel's inequality**: finitely many coefficients have squares adding up to at most the square
+of the norm. -/
+theorem sum_norm_repr_sq_le (x : M) (s : Finset κ) :
+    ∑ i ∈ s, ‖b.repr x i‖ ^ 2 ≤ (basisInner b x x).re := by
   classical
-  rw [basisInner_eq_sum b (Finset.subset_insert i _), Complex.re_sum]
+  rw [basisInner_eq_sum b (Finset.subset_union_right (s₁ := s)), Complex.re_sum]
   have h : ∀ j, (star (b.repr x j) * b.repr x j).re = ‖b.repr x j‖ ^ 2 := fun j ↦ by
     rw [mul_comm]
     change (b.repr x j * (starRingEnd ℂ) (b.repr x j)).re = _
     rw [Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
   simp only [h]
-  exact Finset.single_le_sum (f := fun j ↦ ‖b.repr x j‖ ^ 2) (fun _ _ ↦ by positivity)
-    (Finset.mem_insert_self i _)
+  exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun _ _ _ ↦ by positivity
+
+theorem norm_repr_sq_le (x : M) (i : κ) : ‖b.repr x i‖ ^ 2 ≤ (basisInner b x x).re := by
+  simpa using sum_norm_repr_sq_le (b := b) x {i}
 
 /-- The vectors of a finite-dimensional subspace are combinations of finitely many basis vectors. -/
 theorem exists_support_repr_subset (b : Module.Basis κ ℂ M) (W : Submodule ℂ M)

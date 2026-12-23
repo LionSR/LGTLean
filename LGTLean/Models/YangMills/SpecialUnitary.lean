@@ -137,6 +137,15 @@ theorem isFlowGenerator_noMatter (T : Matrix n n ℂ) (γ : ℝ → G) (hT : T �
       (Complex.I • (0 : V → lieAlgebra D →ₗ[ℂ] Module.End ℂ ℂ) v ⟨T, hT⟩) := by
   simpa [noMatter, Matter.trivial] using IsFlowGenerator.one (M := ℂ)
 
+/-- **The Gauss law without matter**: a gauge-invariant state of the pure theory is annihilated by
+the Gauss-law generators of every one-parameter group. -/
+theorem gauss_noMatter_eq_zero_of_mem_physical [DecidableEq V] {X : lieAlgebra D}
+    (hX : ∃ γ, IsOneParameter D X.1 γ) {ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hψ : ψ ∈ (system Λ (noMatter V D)).physical) (v : V) :
+    gauss Λ (noMatter V D) 0 v X ψ = 0 := by
+  obtain ⟨γ, h⟩ := hX
+  exact gauss_eq_zero_of_mem_physical Λ _ h X.2 (isFlowGenerator_noMatter X.1 γ X.2) hψ v
+
 theorem conjTranspose_mem_lieAlgebra_specialUnitary (X : Matrix n n ℂ)
     (hX : X ∈ lieAlgebra (specialUnitaryHom n)) : Xᴴ ∈ lieAlgebra (specialUnitaryHom n) := by
   rw [mem_lieAlgebra_specialUnitary] at hX ⊢

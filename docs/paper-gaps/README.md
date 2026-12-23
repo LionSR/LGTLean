@@ -347,14 +347,14 @@ Notes:
   singlet of the two static charges. This holds for an even number of occupied
   sites; for an odd number that state is a vector of the triplet, and the singlet
   has `s₁ = 1`. The corrected statement and the counterexample are formalized.
-  finite lattices at strong coupling, with a spin cutoff on which the constants
-  do not depend; the source argues at order zero in the magnetic term.
 - `zcr16_sun_strong_coupling_gap.tex` (scope restriction, open): the gap of pure
   `SU(N)` at strong coupling and the energy of static charges
-  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices for the
-  electric Hamiltonian alone, on the untruncated link space, as
-  `(g²/2)(N² - 1)/(2N)` times the girth and the distance; with the magnetic term
-  only the upper bound on the static potential is proved.
+  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices, on the
+  untruncated link space. For the electric Hamiltonian alone they are
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance. With the magnetic term
+  the gap and a linear lower bound on the static potential are proved for
+  `g⁴ ≥ 320 e N²(d - 1)/(N² - 1)`, uniformly in the volume, and the linear upper
+  bound for every `g² > 0`.
 - `bezc20_coulomb_energy.tex` (local correction, resolved): in the appendix of
   arXiv:2006.10038v2 the Fourier solution of the Poisson equation on the `L × L`
   torus has the prefactor `1/L²`, not `1/L`, and the Coulomb energy has the sum

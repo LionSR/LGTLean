@@ -37,6 +37,7 @@ The periodic lattice is `LGT.hypercubicTorus` of `LGTLean.Gauge.Lattices.Hypercu
 
 * `LGT.hypercubicOpen` — the hypercubic lattice `{0, …, L - 1}^d` with open boundary conditions.
 * `LGT.hypercubicOpenPlaquette` — the plaquette at a vertex in the plane of two directions.
+* `LGT.hypercubicOpenSquares` — the plaquettes with directions in increasing order.
 * `LGT.hypercubicOpenParity` — the parity `Σ_i x_i mod 2` of a vertex.
 
 ## Main results
@@ -400,6 +401,55 @@ theorem card_filter_mem_links_hypercubicOpenPlaquette_le (e : HypercubicOpenLink
         gcongr
         exact Finset.card_union_le _ _
     _ ≤ 4 * (d - 1) := by omega
+
+variable (L d) in
+/-- **The plaquettes of the open hypercubic lattice**, every square once: the closed paths
+`LGT.hypercubicOpenPlaquette` with directions `μ < ν`. -/
+def hypercubicOpenSquares :
+    {p : HypercubicOpenPlaquetteIndex L d // p.1.2.1.1 < p.1.2.1.2} →
+      Σ x : Fin d → Fin L, (hypercubicOpen L d).Path x x :=
+  fun p ↦ ⟨p.1.1.1, hypercubicOpenPlaquette p.1⟩
+
+/-- **Every link lies in at most `2 (d - 1)` plaquettes**, every square being counted once. -/
+theorem card_filter_mem_links_hypercubicOpenSquares_le (e : HypercubicOpenLink L d) :
+    (univ.filter fun p ↦ e ∈ (hypercubicOpenSquares L d p).2.links).card ≤ 2 * (d - 1) := by
+  set A := univ.filter fun p ↦ e ∈ (hypercubicOpenSquares L d p).2.links with hA
+  -- Both orders of the directions give the same links, so the squares are counted twice below.
+  let f : {p : HypercubicOpenPlaquetteIndex L d // p.1.2.1.1 < p.1.2.1.2} × Bool →
+      HypercubicOpenPlaquetteIndex L d := fun a ↦
+    cond a.2 a.1.1 (hypercubicOpenPlaquetteSwap a.1.1)
+  have h : A.card * 2 ≤ 4 * (d - 1) := by
+    refine le_trans ?_ (card_filter_mem_links_hypercubicOpenPlaquette_le e)
+    rw [← Fintype.card_bool, ← Finset.card_univ (α := Bool), ← Finset.card_product]
+    refine Finset.card_le_card_of_injOn f ?_ ?_
+    · rintro ⟨p, b⟩ h
+      have h1 : e ∈ (hypercubicOpenPlaquette p.1).links :=
+        (mem_filter.1 (mem_product.1 h).1).2
+      refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      cases b
+      · rw [links_hypercubicOpenPlaquette] at h1
+        change e ∈ (hypercubicOpenPlaquette (hypercubicOpenPlaquetteSwap p.1)).links
+        rw [links_hypercubicOpenPlaquette]
+        simp only [mem_insert, mem_singleton] at h1 ⊢
+        rcases h1 with h1 | h1 | h1 | h1
+        · exact Or.inr (Or.inr (Or.inr h1))
+        · exact Or.inr (Or.inr (Or.inl h1))
+        · exact Or.inr (Or.inl h1)
+        · exact Or.inl h1
+      · exact h1
+    · rintro ⟨p, b⟩ - ⟨p', b'⟩ - h
+      have hp := p.2
+      have hp' := p'.2
+      cases b <;> cases b'
+      · exact Prod.ext (Subtype.ext (involutive_hypercubicOpenPlaquetteSwap.injective h)) rfl
+      · have h' : hypercubicOpenPlaquetteSwap p.1 = p'.1 := h
+        rw [← h'] at hp'
+        exact absurd hp' hp.not_gt
+      · have h' : p.1 = hypercubicOpenPlaquetteSwap p'.1 := h
+        rw [h'] at hp
+        exact absurd hp' hp.not_gt
+      · exact Prod.ext (Subtype.ext h) rfl
+  omega
 
 /-! ### Counting -/
 

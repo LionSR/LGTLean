@@ -119,6 +119,19 @@ theorem configEmb_single [∀ e, DecidableEq (X e)] (y : Config X) :
 
 variable {s}
 
+/-- A product of combinations of the selected states is the state of a function on the
+configurations. -/
+theorem tprod_mem_range_configEmb {f : ∀ e, ML e}
+    (hf : ∀ e, f e ∈ Submodule.span ℂ (Set.range (s e))) :
+    PiTensorProduct.tprod ℂ f ∈ LinearMap.range (configEmb s) := by
+  classical
+  choose c hc using fun e ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hf e)
+  have h : f = fun e ↦ ∑ a, c e a • s e a := funext fun e ↦ (hc e).symm
+  rw [h, MultilinearMap.map_sum]
+  refine Submodule.sum_mem _ fun y _ ↦ ?_
+  rw [MultilinearMap.map_smul_univ, ← configEmb_single]
+  exact Submodule.smul_mem _ _ ⟨_, rfl⟩
+
 /-- An operator with the matrix `A` on the states of the configurations acts by `A`. -/
 theorem apply_configEmb {T : Module.End ℂ (⨂[ℂ] e, ML e)} {A : Matrix (Config X) (Config X) ℂ}
     (hT : ∀ y, T (PiTensorProduct.tprod ℂ fun e ↦ s e (y e)) =
@@ -259,6 +272,34 @@ theorem basisInner_lTensor_configEmb (Φ : M ⊗[ℂ] (Config X → ℂ)) (Ψ : 
       Module.Basis.tensorProduct_apply', LinearMap.lTensor_tmul, Pi.basisFun_apply,
       configEmb_single, Basis.piTensorProduct_apply]
   exact LinearMap.congr_fun (LinearMap.congr_fun h Φ) Ψ
+
+include ht in
+omit b in
+/-- The coefficients of the state of a function on the configurations are the function. -/
+theorem lTensor_configCoord_configEmb (Φ : M ⊗[ℂ] (Config X → ℂ)) :
+    (configCoord bL t).lTensor M ((configEmb fun e a ↦ bL e (t e a)).lTensor M Φ) = Φ := by
+  have h : configCoord bL t ∘ₗ configEmb (fun e a ↦ bL e (t e a)) = LinearMap.id :=
+    LinearMap.ext fun f ↦ configCoord_configEmb bL ht f
+  exact (LinearMap.lTensor_comp_apply _ _ _ Φ).symm.trans
+    (by rw [h, LinearMap.lTensor_id, LinearMap.id_apply])
+
+include ht in
+/-- The states of the functions on the configurations are embedded isometrically. -/
+theorem basisInner_lTensor_configEmb_configEmb (Φ Φ' : M ⊗[ℂ] (Config X → ℂ)) :
+    basisInner (b.tensorProduct (Basis.piTensorProduct bL))
+        ((configEmb fun e a ↦ bL e (t e a)).lTensor M Φ)
+        ((configEmb fun e a ↦ bL e (t e a)).lTensor M Φ') =
+      basisInner (b.tensorProduct (Pi.basisFun ℂ (Config X))) Φ Φ' := by
+  rw [basisInner_lTensor_configEmb, lTensor_configCoord_configEmb bL ht]
+
+include ht in
+/-- The coefficients of the state of a function on the configurations. -/
+theorem repr_lTensor_configEmb (Φ : M ⊗[ℂ] (Config X → ℂ)) (m : κ) (y : Config X) :
+    (b.tensorProduct (Basis.piTensorProduct bL)).repr
+        ((configEmb fun e a ↦ bL e (t e a)).lTensor M Φ) (m, fun e ↦ t e (y e)) =
+      matterComponent (b.coord m) Φ y := by
+  rw [repr_matterComponent, matterComponent_lTensor]
+  exact repr_configEmb bL ht _ y
 
 end Inner
 
