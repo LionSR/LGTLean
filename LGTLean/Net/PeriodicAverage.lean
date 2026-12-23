@@ -78,10 +78,10 @@ variable {A : Type*} [CStarAlgebra A]
 noncomputable def flow (N : A) (t : ℝ) (X : A) : A :=
   exp (t • (Complex.I • N)) * X * exp ((-t) • (Complex.I • N))
 
-private theorem smul_lie' (c : ℂ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := by
+theorem smul_lie' (c : ℂ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
 
-private theorem real_smul_lie (c : ℝ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := by
+theorem real_smul_lie (c : ℝ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
 
 private theorem exp_smul_mul_exp_neg_smul (x : A) (u : ℝ) :
@@ -300,10 +300,10 @@ theorem intervalIntegrable_smul_flow :
   ((continuous_id.sub continuous_const).smul (continuous_flow N X)).intervalIntegrable _ _
 
 /-- The commutator with `K`, as a continuous real-linear map. -/
-private noncomputable def adCLM (K : A) : A →L[ℝ] A :=
+noncomputable def adCLM (K : A) : A →L[ℝ] A :=
   ContinuousLinearMap.mul ℝ A K - (ContinuousLinearMap.mul ℝ A).flip K
 
-private theorem adCLM_apply (K Y : A) : adCLM K Y = ⁅K, Y⁆ := rfl
+theorem adCLM_apply (K Y : A) : adCLM K Y = ⁅K, Y⁆ := rfl
 
 /-- **`𝒟(X)` commutes with `N`.** -/
 theorem commute_average_self (hper : exp ((2 * π) • (Complex.I • N)) = 1) :
@@ -392,7 +392,7 @@ theorem norm_primitive_le (hN : IsSelfAdjoint N) : ‖primitive N X‖ ≤ π / 
   refine h.trans_eq ?_
   ring
 
-private theorem star_integral (f : ℝ → A) (a b : ℝ) :
+theorem star_integral (f : ℝ → A) (a b : ℝ) :
     star (∫ t in a..b, f t) = ∫ t in a..b, star (f t) := by
   simp only [intervalIntegral, star_sub]
   exact congrArg₂ _ ((starL' ℝ (A := A)).integral_comp_comm _).symm
