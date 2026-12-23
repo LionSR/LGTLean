@@ -58,30 +58,6 @@ namespace LGT
 open Z2Extension
 open scoped Finset
 
-namespace Lattice.Path
-
-variable {V E : Type*} {Λ : Lattice V E}
-
-theorem linkList_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
-    (p.append r).linkList = p.linkList ++ r.linkList
-  | _, _, _, .nil _, _ => rfl
-  | _, _, _, .forward e p, r => by
-    simp only [Lattice.Path.append, linkList_forward, linkList_append p r, List.cons_append]
-  | _, _, _, .backward e p, r => by
-    simp only [Lattice.Path.append, linkList_backward, linkList_append p r, List.cons_append]
-
-theorem linkList_reverse : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.linkList = p.linkList.reverse
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_backward,
-      linkList_nil, linkList_forward, List.reverse_cons]
-  | _, _, .backward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_forward,
-      linkList_nil, linkList_backward, List.reverse_cons]
-
-end Lattice.Path
-
 /-! ### Commuting involutions -/
 
 namespace Z2Extension
