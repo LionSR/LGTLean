@@ -1686,7 +1686,11 @@ Stage 10, started:
   excited links between static charges of half-integer spin (`Models/SU2Lattice/ChargeSupport.lean`)
 - [ ] mass gap and linear confinement of `SU(2)` at nonzero magnetic coupling, uniform in the
   volume and in the spin cutoff (a symmetry under product matrices in place of an abelian charge)
-- [ ] the untruncated `U(1)` theory at nonzero magnetic coupling
+- [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
+  supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
+  `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
+  `hypercubic_untruncated`)
+- [ ] an upper bound of the string tension of `U(1)`
 - [ ] the untruncated `SU(N)` theory on representative functions
 
 Notes for whoever continues:
