@@ -237,3 +237,5 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | E2 | refuted for every state with two or more nonzero gauge-invariant layers: `⟨Ψ\|Ψ⟩ < ∏⟨Ψ_i\|Ψ_i⟩`; corrected `\|Ψ(G)\|² = ∏\|Ψ_i(G)\|²` | `Examples/PEPS/LayerNorm.lean` | `ebcz20_layer_norm.tex` |
 | E3 | for real `y, z` proved: `α ≥ 0`, the minimum at `(0,0)` or `(π,0)`, the condition for a vanishing energy. For complex `y, z` refuted, and with it the condition of line 1067: `y = 0`, `z² = i` | `Examples/PEPS/BCSAmplitude.lean` | `zbwc15_alpha_positive.tex` |
 | E9 | refuted for `N ≥ 3`: `P†QP = e^{-iδ}Q` | `Examples/PEPS/ClockShift.lean` | `ebcz20_clock_shift.tex` |
+| E4 | refuted for two or more links and every nontrivial finite group, also with a different function for each link; the corrected form characterizes the operators on the links | `Examples/PEPS/LocalOperatorKernel.lean` | `zc17_local_operator_kernel.tex` |
+| E10 | refuted for `e^{iΦ} ≠ ±1`: `M_{r₁r₂} = M_{l₁l₂} = -it`; corrected operator formulas proved | `Examples/PEPS/ElectricKernel.lean` | `ebcz20_electric_kernel.tex` |

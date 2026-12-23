@@ -362,3 +362,11 @@ Notes:
 - `ebcz20_clock_shift.tex` (local-correction, resolved): arXiv:2008.00882 prints
   `P† Q P = e^{iδQ}` for `Q|q⟩ = e^{iδq}|q⟩` and `P|q⟩ = |q-1⟩`; the relation is
   `P† Q P = e^{-iδ} Q`.
+- `zc17_local_operator_kernel.tex` (false-source, resolved): arXiv:1710.11013 writes the
+  kernel of an operator on a set of links as a product over the links. It is a function
+  of all the links of the set; the projection onto `g_1 g_2 = 1` is a counterexample. For
+  one link, as in the electric energy, the two forms agree.
+- `ebcz20_electric_kernel.tex` (local-correction, resolved): in the matrix `M(Φ)` with
+  which arXiv:2008.00882 evaluates the electric energy, the entries `M_{r₁r₂}` and
+  `M_{l₁l₂}` are `-i tan(Φ/2)`, not `i tan(Φ/2)`; two misprints in the operator formulas
+  before it are corrected.

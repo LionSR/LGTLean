@@ -1,0 +1,90 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Matrix of the Electric Estimator}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Emonts, Ba\~nuls, Cirac and Zohar~\cite{Emonts2020Variational}, file
+\texttt{main.tex}, lines 814--845, evaluate the electric operator on a link from
+$\mathcal U\omega=e^{i\Phi r^\dagger r}\omega$, where $r$ and $l$ are the two virtual
+fermions of the link. With $c_1=c+c^\dagger$, $c_2=i(c-c^\dagger)$ (line~756),
+$p=1+e^{i\Phi}$, $m=e^{i\Phi}-1$ and $t=\tan(\Phi/2)$ they print
+\begin{align}
+    \mathcal U\omega & =e^{i\Phi r^\dagger r}(1+l^\dagger l)\,rr^\dagger ll^\dagger(1+lr),
+    \label{eq:ebcz20_ek_operator_printed}\\
+    \mathcal U\omega & =\tfrac p4\Bigl[1-\tfrac mp r_1l_1-i\,r_1l_1+\tfrac mp r_2l_2
+    -i\,r_2l_1+i\tfrac mp r_1r_2+i\tfrac mp l_1l_2-r_1r_2l_1l_2\Bigr],
+    \label{eq:ebcz20_ek_majorana_printed}
+\end{align}
+and from this a matrix $M(\Phi)$, in the order $r_1,r_2,l_1,l_2$, whose Grassmann
+representation is $\frac p4\exp(\frac i2\sum_{ij}\theta_iM_{ij}\theta_j)$, with
+\begin{align}
+    M_{r_1r_2}=M_{l_1l_2}=it\qquad\text{(as printed)}.
+    \label{eq:ebcz20_ek_matrix_printed}
+\end{align}
+
+\section{Corrected statement}
+
+For every two modes with the canonical anticommutation relations
+\begin{align}
+    \mathcal U\omega
+     & =e^{i\Phi r^\dagger r}(1+l^\dagger r^\dagger)\,rr^\dagger ll^\dagger(1+rl)
+    \notag\\
+     & =rl+rr^\dagger ll^\dagger+e^{i\Phi}l^\dagger l\,r^\dagger r
+    +e^{i\Phi}l^\dagger r^\dagger ,
+    \label{eq:ebcz20_ek_operator}\\
+    4\,\mathcal U\omega
+     & =p-m\,r_1l_1-ip\,r_1l_2+m\,r_2l_2-ip\,r_2l_1-im(r_1r_2+l_1l_2)
+    -p\,r_1r_2l_1l_2 .
+    \label{eq:ebcz20_ek_majorana}
+\end{align}
+The second line of (\ref{eq:ebcz20_ek_operator}) is that of the source. If
+$p\neq0$, then $m/p=it$, and $\mathcal U\omega$ has the Grassmann representation
+$\frac p4\exp(\frac i2\sum_{ij}\theta_iM_{ij}\theta_j)$ with
+\begin{align}
+    M(\Phi)=\begin{pmatrix}
+        0 & -it & -t & -1\\ it & 0 & -1 & t\\ t & 1 & 0 & -it\\ 1 & -t & it & 0
+    \end{pmatrix}.
+    \label{eq:ebcz20_ek_matrix}
+\end{align}
+For $e^{i\Phi}\neq\pm1$ the operator with the printed matrix is different from
+$\mathcal U\omega$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/ElectricKernel.lean}:
+\leanid{LGT.ElectricKernel.kernel_eq},
+\leanid{LGT.ElectricKernel.four_smul_kernel},
+\leanid{LGT.ElectricKernel.I_mul_tan_half},
+\leanid{LGT.ElectricKernel.kernel_eq_gaussian} and
+\leanid{LGT.ElectricKernel.kernel_ne_gaussian_printedMatrix}. The Grassmann
+representation enters through the coefficients of its expansion.}
+
+\section{Consequences}
+
+The estimator of the electric energy needs (\ref{eq:ebcz20_ek_matrix}). The numerical
+results of the source are not examined here.
+
+\section{Verdict}
+
+The sign of two entries of $M(\Phi)$ and two misprints in
+(\ref{eq:ebcz20_ek_operator_printed}) and (\ref{eq:ebcz20_ek_majorana_printed}) are
+corrected.
+
+\begin{thebibliography}{1}
+\bibitem{Emonts2020Variational}
+P. Emonts, M. C. Ba\~nuls, J. I. Cirac and E. Zohar,
+\emph{Variational Monte Carlo simulation with tensor networks of a pure
+$\mathbb Z_3$ gauge theory in $(2+1)$D}, arXiv:2008.00882.
+\end{thebibliography}
+
+\end{document}
