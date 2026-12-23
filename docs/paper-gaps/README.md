@@ -375,3 +375,9 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
+  state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  For every nontrivial group and every finite lattice without loops no nonzero
+  product over the links obeys the Gauss law and has trivial holonomy around a
+  plaquette that follows some link once.
