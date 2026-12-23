@@ -782,8 +782,8 @@ theorem secondQ_neg_one : secondQ (-1 : Matrix n n ℂ) = parity := by
   rw [secondQ, h]
   rfl
 
-/-- **Gaussian states have even parity.** Source: arXiv:1511.08426, lines 593 and 681–683 (the fiducial
-operators have even fermionic parity). -/
+/-- **Gaussian states have even parity.** Source: arXiv:1511.08426, lines 593 and 681–683 (the
+fiducial operators have even fermionic parity). -/
 theorem parity_gaussianState (T : Matrix n n ℂ) : parity (gaussianState T) = gaussianState T := by
   rw [← secondQ_neg_one, secondQ_gaussianState]
   simp
