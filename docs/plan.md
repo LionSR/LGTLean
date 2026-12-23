@@ -1780,9 +1780,10 @@ aside):
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)
-- [ ] the unitary `Θ` that decouples the gauge field on an open chain, for any compact group with
-  electric energy (1805.05190, lines 597–690), and the transformations `V₁`, `V₂` that decouple two
-  static `SU(2)` charges (lines 347–498)
+- the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
+  `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
+  `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
+  fermions in three dimensions on `claude/elegant-planck-i5o5xg`
 - [ ] the `ℤ₂` theory with fermions on the torus as a spin Hamiltonian of the links alone
   (2206.08909, lines 118–256), from the elimination of matter in stage 3
 
