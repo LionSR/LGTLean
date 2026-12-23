@@ -661,6 +661,16 @@ Stage 5:
   is `2κ|c|` over closed fluxes `c`, the vacuum is unique, Wilson loops give flux tubes of
   energy `2κ·length`; on the `L × L` torus the gap is `8κ` for `L ≥ 4`
   (`Examples/Z2Square/StrongCoupling.lean`)
+- [x] the strong-coupling gap with the plaquette term, uniformly in the size: for `|β| ≤ (2/5)κ`
+  the theory `κ Σ_e (1 − X_e) − β Σ_p W_p` has a unique gauge-invariant ground state and a gap at
+  least `8(κ − |β|)` on the `L × L` torus for every `L ≥ 4` and on every open rectangle; on the
+  open hypercubic lattice at least `8(κ − (d−1)|β|)` for `(d−1)|β| ≤ (2/5)κ`; on the torus of any
+  size at least `2(κ − 4|β|)` for `|β| ≤ κ/10` (`Examples/Z2Square/StrongCouplingGap.lean`,
+  `Gauge/Lattices/OpenBridgeless.lean`). The general theorem on independent spins in a transverse
+  field with a small diagonal term, by the method of Kirkwood and Thomas, is
+  `Reduction/FieldGap.lean` with `Reduction/SignFourier.lean`; both to QICLean
+- [ ] the same for other finite gauge groups and for `U(1)`; the periodic hypercubic lattice; a
+  larger range of `β/κ` (the transition is found numerically near `3.04`)
 - [x] the toric-code limit on the torus: the ground space is the plaquette-fixed space, the
   spectrum is `−βL² + 4βj`, the gap `4β` is attained, and the gauge average of `|1⟩` is
   `Z2GaugeHiggs.toricCode`, the bond-dimension-2 PEPS (`Examples/Z2Square/ToricCode.lean`)

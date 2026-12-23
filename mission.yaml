@@ -73,17 +73,17 @@ tasks:
       Done when: the error per site is bounded by local norms, with constants that do not depend on the size.
     why: Experiments with atoms rely on such a penalty and grow in size.
     adds: Local perturbation theory for a sum of penalties.
-  - id: lgt-strong-coupling-gap
-    title: The gap at strong coupling, with the plaquette term
+  - id: lgt-finite-group-gap
+    title: The gap at strong coupling for every finite gauge group
     kind: formal
     paper: arxiv/math-ph/0412040
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCoupling.lean
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCouplingGap.lean
     summary: >-
-      The library has the exact gap of the electric term alone. Use the method of this paper to keep a gap when a small
-      plaquette term is added. Start with Z2 on the square lattice.
-      Done when: Lean proves a gap for an explicit range of couplings, at every size.
-    why: A gap at every size, in a gauge theory with electric and magnetic terms.
-    adds: Stability of the gap of a product ground state, with explicit constants.
+      The library proves a gap at every size for the Z2 theory with a plaquette coupling up to 2/5 of the electric one.
+      Extend it to any finite group, where the electric term is a sum over representations.
+      Done when: Lean proves a gap for an explicit range of couplings, at every size, for every finite group.
+    why: It covers the groups used to approximate SU(2) and SU(3) in quantum simulations.
+    adds: Stability of the gap of a product ground state, for sites of any finite dimension.
 
   # Experiments to match with theory.
   - id: lgt-trapped-ions
@@ -113,10 +113,9 @@ tasks:
   - id: lgt-z2-gap-range
     title: How far the gap of the two-dimensional Z2 theory can be proved
     kind: open problem
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/Duality.lean
-    uses: [lgt-strong-coupling-gap]
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCouplingGap.lean
     summary: >-
       The library proves that this theory is dual to the transverse-field Ising model, whose transition is found numerically
-      at a ratio of field to coupling of about 3.04.
-      Done when: Lean proves a gap at every size for a larger range of this ratio than before.
+      at a ratio of field to coupling of about 3.04. It proves a gap at every size up to a ratio of 0.4.
+      Done when: Lean proves a gap at every size for a larger range of this ratio.
     why: Perturbation theory proves a gap only far from the transition. A finite computation may reach further.

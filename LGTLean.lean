@@ -53,6 +53,7 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.StrongCoupling
+import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
@@ -83,6 +84,7 @@ import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
+import LGTLean.Gauge.Lattices.OpenBridgeless
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
@@ -318,10 +320,12 @@ import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.FeshbachFourthDiagonalConverse
+import LGTLean.Reduction.FieldGap
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.SignFourier
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl
