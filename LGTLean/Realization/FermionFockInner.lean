@@ -21,8 +21,8 @@ creation operators. The inner product is therefore defined for any finite set of
 the disjoint union `m ⊕ k` of two sets, and agrees with `ManyBody.basisInner` of the occupation
 basis of every linear order (`LGT.FermionFock.fockInner_eq_basisInner`).
 
-The inner product is conjugate-linear in the first argument. The Fock space gets no
-`InnerProductSpace` instance.
+The inner product is conjugate-linear in the first argument. The corresponding
+`InnerProductSpace` instance is scoped, in `LGTLean/Realization/FermionFockHilbert.lean`.
 
 Sources: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 410–418 (`ψ†_m` is the adjoint
 of `ψ_m`); the expectation values in the covariance matrices of Zohar, Burrello, Wahl and Cirac,
