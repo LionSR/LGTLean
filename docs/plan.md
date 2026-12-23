@@ -308,7 +308,9 @@ is fixed throughout: nothing here concerns the continuum limit.
 A search of the arXiv for papers with J. I. Cirac as an author and gauge theory in the abstract
 (2026-12-23) found the following, beside the sources of Stages 1–10. The search is by keywords,
 so it may miss some. The sources of the first two targets have been read; the others are being read in
-full, and their order here is provisional until then. Only statements that can be proved are targets; variational energies, phase
+full, and their order here is provisional until then. A suspected error
+of a source becomes a paper-gap note when a Lean proof has decided it; the first is
+`docs/paper-gaps/sskbdc18_static_charge_singlet.tex`. Only statements that can be proved are targets; variational energies, phase
 diagrams from simulations and experimental proposals are not. In order of priority:
 
 1. **String breaking at every coupling.** For the abelian Higgs Hamiltonian of arXiv:1702.05492v3,
@@ -1738,6 +1740,12 @@ Stage 10, started:
   (`LGT.SU2Lattice.Untruncated.massGap_and_linearConfinement`,
   `hypercubic_massGap_and_linearConfinement`). The nonabelian Gauss law enters through a dressing
   that commutes with product symmetries (`Reduction/ProductVacuum/Symmetry.lean`)
+- [x] the same for terms bounded in operator norm, uniformly in the dimensions of the sites, by one
+  proof for both norms (`Reduction/ProductVacuum/BlockNorm.lean`, `OperatorNorm.lean`,
+  `LGT.ProductVacuum.IsWeakPerturbationL2.exists_isDressedVacuum`), and for gapped one-site
+  Hamiltonians in any basis (`SiteHamiltonian.lean`, `LGT.ProductVacuum.exists_dressed_product`)
+- [ ] the gap and confinement of `SU(N)` at strong coupling: cutoffs of the link space stable under
+  translations, the bound `2|β|N` of the compressed plaquette term, and the limit of the cutoff
 - [ ] the same for `SU(2)` with all spins (min–max values, `N → ∞`)
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,

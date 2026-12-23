@@ -347,10 +347,13 @@ import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.L1Operator
+import LGTLean.Reduction.ProductVacuum.OperatorNorm
+import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.WeylPerturbation
