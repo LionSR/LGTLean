@@ -1,6 +1,6 @@
 # Extraction notes: arXiv:1805.05190v2, arXiv:1702.05492v3
 
-Reading notes on the sources `1805.05190/LGTSU2_U1_prd.tex` (A) and `1702.05492/NJP.tex` (B), made as preparation for the formalization. Line numbers refer to those files. A was read in full; of B, the model (lines 102–235) and the appendices on the Higgs model and the Hamiltonian formulation (from line 777), not the sections on the atomic simulator. Items marked "[not in paper]" are the reader's own; "[checked]" means rederived by hand, "[numerical]" also checked on small matrices. Every claim must be checked against the source before a Lean statement or a paper-gap note relies on it.
+Reading notes on the sources `1805.05190/LGTSU2_U1_prd.tex` (A) and `1702.05492/NJP.tex` (B), made as preparation for the formalization. Line numbers refer to those files. A was read in full; of B, the model (lines 102–235) and the appendices on the Higgs model and the Hamiltonian formulation (from line 777), not the sections on the atomic simulator. A suspected error counts as an error only when a Lean proof has decided it. Items marked "[not in paper]" are the reader's own; "[checked]" means rederived by hand, "[numerical]" also checked on small matrices. Every claim must be checked against the source before a Lean statement or a paper-gap note relies on it.
 
 ## 1. Paper A: elimination of a nonabelian gauge field on an open chain
 
@@ -14,7 +14,7 @@ Reading notes on the sources `1805.05190/LGTSU2_U1_prd.tex` (A) and `1702.05492/
 
 Suspected errors in A.
 
-1. Lines after `ansatz`: on the Dirac sea, an eigenstate of every `P_c` "with the same eigenvalue (either +1 or −1)", the ansatz "becomes the singlet state between static charges for `s_1 = s_2 = −1`". The singlet has `s_2 = −1` and `s_1 = −p`, `p = ±1` the eigenvalue of `P_z`, which is `(−1)^k` for `k` doubly occupied sites. So the statement holds for `k` even and fails for `k` odd, where the singlet has `s_1 = +1` [checked] [numerical, 3 sites, `k = 0..3`]. The numerics of the paper have `N = 40`, `k = 20`, and are not affected.
+1. The sentence after `ansatz`, on the singlet for `s_1 = s_2 = −1`: false for an odd number of occupied sites. Decided in `LGTLean/Examples/StaticChargeSinglet.lean`; `docs/paper-gaps/sskbdc18_static_charge_singlet.tex`.
 2. Section "Decoupling the gauge field", last sentence: `L_n = Θ†G_nΘ = 0` should read `Θ G_n Θ†`, with the `Θ` of `H`. A misprint.
 
 ## 2. Paper B: the abelian Higgs model

@@ -41,6 +41,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaticChargeSinglet
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingConfinement

@@ -4,8 +4,9 @@ This directory records places where the formal development differs from, or
 needs more detail than, the cited source. A note identifies the exact source
 passage, states the mathematical input in the notation of the paper, and names
 the current formal boundary. The format and the markers that cite these notes
-are those of TNLean (`docs/paper-gaps/README.md` and the faithfulness rule of
-its `CLAUDE.md`).
+are those of TNLean (`docs/paper-gaps/policy.tex`, and the faithfulness rule of
+its `CLAUDE.md`). A suspected error of a source becomes a note when a Lean proof
+has decided it; until then it is listed as suspected in `docs/sources/`.
 
 `python3 scripts/check_paper_gaps.py` checks the protocol, and runs in CI: every
 note carries one verdict, is listed below with that verdict and is cited by a
@@ -336,3 +337,8 @@ Notes:
   and the linear confinement of `SU(2)` with the magnetic term are proved on
   finite lattices at strong coupling, with a spin cutoff on which the constants
   do not depend; the source argues at order zero in the magnetic term.
+- `sskbdc18_static_charge_singlet.tex` (false-source, resolved): arXiv:1805.05190v2
+  says that on the Dirac sea the variational state with `s₁ = s₂ = -1` is the
+  singlet of the two static charges. This holds for an even number of occupied
+  sites; for an odd number that state is a vector of the triplet, and the singlet
+  has `s₁ = 1`. The corrected statement and the counterexample are formalized.
