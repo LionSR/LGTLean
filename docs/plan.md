@@ -1464,10 +1464,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `-P V R V P`, on a Hilbert space of any dimension (`Net/Feshbach/SecondOrder.lean`,
   `LGT.Feshbach.abs_level_sub_level_effectiveOn_le`); in finite dimension these are the sorted
   eigenvalues, exactly `dim K` of them in `2 |e| ≤ Δ` (`Net/Feshbach/SecondOrderEigenvalues.lean`,
-  `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_effectiveOn_le`); for `λ Σ G_n² + V` and `-(λc)⁻¹ P V² P`,
-  `LGT.GaussPenaltyBound.abs_level_sub_level_secondOrder_le` and
-  `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder`,
-  `Reduction/GaussPenaltyBound.lean`. The files of `Net/` mention no gauge theory and move to QICLean
+  `LGT.Feshbach.abs_eigenvalues_sub_eigenvalues_effectiveOn_le`); for `λ Σ G_n² + V` and
+  `-(λc)⁻¹ P V² P`, `LGT.GaussPenaltyBound.abs_level_sub_level_secondOrder_le` and
+  `LGT.GaussPenaltyBound.exists_hasEigenvalue_secondOrder` (`Reduction/GaussPenaltyBound.lean`).
+  The files of `Net/` mention no gauge theory and move to QICLean
 - [x] the self-energy, the energy-dependent effective Hamiltonian, at every order with explicit
   errors, in any dimension (`Net/Feshbach/SelfEnergy.lean`; 1105.0675, lines 232–305)
 - [x] the sector of `N` atoms of the bosonic proposal as compressions of the Fock-space operators,
