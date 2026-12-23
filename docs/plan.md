@@ -1864,8 +1864,14 @@ aside):
   `T`, the gauged Gauss law at even and odd vertices for any group
   (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
   with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
-- [ ] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
-  lattice (Statements at lines 1472 and 1496)
+- [x] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
+  lattice (Statements at lines 1472 and 1496): symmetries of a fermionic PEPS under an isomorphism
+  of any lattice and of the gauged state of any compact group
+  (`States/PEPS/Fermionic/Symmetry.lean`, `SymmetryCompact.lean`, `GaussianSymmetry.lean`,
+  `Realization/CompactLatticeSymmetry.lean`), and the `U(1)` state on an even torus
+  (`Examples/PEPS/GaussianU1Torus.lean`); the rotation of the electric field corrected
+  (`zbwc15_rotation_electric_field.tex`), the condition `eqtau` is not needed
+  (`zbwc15_translation_condition.tex`)
 - [x] states of matter and gauge field as families of matter states in background fields,
   `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
   loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
@@ -1880,7 +1886,12 @@ aside):
   1710.11013 as an instance (`States/PEPS/Fermionic/Gaussian.lean`), with necessary and sufficient
   invariance conditions on `T - Tᵀ` and `B`, for any finite graph and any representations; phases
   on the modes (`GaussianAbelian.lean`)
-- [ ] gauged fermionic PEPS for compact groups, with the Haar integral
+- [x] gauged fermionic PEPS for compact groups, with the Haar integral: links `L²(G^E; Λ)`, gauge
+  invariance, Wilson loops, mesons and electric convolution operators as averages over the density
+  `p(𝒢)`, the determinant formula for Gaussian states (`Realization/FibreOperator.lean`,
+  `Realization/Compact*.lean`, `States/PEPS/Fermionic/GaugedCompact.lean`); `U(1)` and `SU(2)`
+  (`Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`)
+- [ ] the unbounded electric energy of these states (`zc17_gauged_fermionic_peps.tex`)
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -1895,10 +1906,15 @@ aside):
   `overlap`), with the constant of the norm, the output covariance matrix and the pure gauge case;
   gauge invariance of `p(𝒢)` (`Gauged.lean`); the `ℤ₃` illustration of `appf`
   (`Examples/PEPS/GaussianZ3.lean`)
-- [ ] the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
-- [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
-  globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
-  `th:BCScoeff`, `th:unpaired`, lines 991–1035)
+- [x] the momentum-space map of 1507.08837 (`eq:Gaussian_map`) for any finite abelian group of
+  translations and any number of modes at a site (`Realization/FermionGaussian/BlockCirculant.lean`,
+  `Momentum.lean`); with one physical mode, every nonzero contraction of translation-invariant
+  pairing states is `∏ (α + β ψ†_k ψ†_{-k})|Ω⟩`, with `g = β/α` when the vacuum amplitude is
+  nonzero (`PairingContraction.lean`, `BCS.lean`, `MomentumBCS.lean`), and `P, R, I` in terms of
+  `α, β` (`MomentumCovariance.lean`; `zbwc15_bcs_vacuum_amplitude.tex`)
+- [ ] after these: the staggered `SU(2)` state on the square lattice, and the explicit coefficients
+  of the paired form of the `U(1)` state (1507.08837, `th:dispersion`, `th:BCScoeff`,
+  `th:unpaired`, lines 991–1035; `α(k)` and `β(k)` checked numerically)
 - the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
   `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
   `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
