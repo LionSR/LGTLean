@@ -307,18 +307,21 @@ is fixed throughout: nothing here concerns the continuum limit.
 
 A search of the arXiv for papers with J. I. Cirac as an author and gauge theory in the abstract
 (2026-12-23) found the following, beside the sources of Stages 1–10. The search is by keywords,
-so it may miss some. Only statements that can be proved are targets; variational energies, phase
+so it may miss some. The sources of the first two targets have been read; the others are being read in
+full, and their order here is provisional until then. Only statements that can be proved are targets; variational energies, phase
 diagrams from simulations and experimental proposals are not. In order of priority:
 
-1. **Elimination of a nonabelian gauge field in 1+1 dimensions.** arXiv:1805.05190v2, appendix
-   `app:Elim`: on an open chain `D(g_n) = U_1 ⋯ U_{n-1}` (`tranf`) removes the link variables from
-   the hopping terms, and the electric energy becomes the Coulomb energy of the charges, `Σ_n (R_0 +
-   Σ_{m ≤ n} Q_m)²` (`HQT`). For `SU(N)` with untruncated links, from `Models/YangMills/Fermions.lean`;
-   the library has the abelian case (`Models/Schwinger/GaugeRemoval.lean`).
-2. **String breaking.** arXiv:1702.05492v3, `eq:my_Hamiltonian`: the abelian Higgs Hamiltonian. The
-   removal of the Higgs field is in `Reduction/ScalarMatterRemoval.lean`. Targets: the
-   Hamiltonian and its Gauss law, and, as the counterpart of confinement, a bound of the energy of
-   two static charges that does not depend on their distance when the matter can screen them.
+1. **String breaking at every coupling.** For the abelian Higgs Hamiltonian of arXiv:1702.05492v3,
+   `eq:my_Hamiltonian`, the energy with static charges `q` at `x` and `-q` at `y` is at most `E(0) + q²/R²`,
+   on every finite lattice and at every distance. The source describes the breaking and states no
+   bound; the proof is in `docs/sources/gaussian_states_and_higgs.md`, by the method of
+   `Examples/StringTensionUpper.lean`. It is the counterpart of the confinement theorems of Stage 10.
+2. **Elimination of a nonabelian gauge field in 1+1 dimensions.** arXiv:1805.05190v2, appendix
+   `app:Elim`: on an open chain, rotating the matter at `n` by `U_1 ⋯ U_{n-1}` (`tranf`) removes the
+   links from the hopping terms, and the electric energy becomes the Coulomb energy of the charges
+   (`HQT`, `He`). For `SU(N)` with untruncated links, from `Models/YangMills/Fermions.lean`; the library has
+   the abelian case (`Models/Schwinger/GaugeRemoval.lean`). Then the decoupling of two static charges of
+   `SU(2)`, `HSU2dec`.
 3. **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: on the
    torus, the solution of the Gauss law by a height function on the plaquettes, two winding
    numbers and a Coulomb field, and the Hamiltonian `Hamiltonianref`. Two misprints to record with the
