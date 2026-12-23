@@ -131,7 +131,8 @@ theorem sum_chargeOp_eq_tensorDiag (c : G →* 𝕜ˣ) (e : Fin L) :
     ∑ k ∈ Finset.Iic (Fin.castSucc e), chargeOp c bg k =
       tensorDiag 𝕜 fun p : (Fin (L + 1) → Bool) × (Fin L → ℤ) ↦ (flux bg p.1 e : 𝕜) :=
   eq_tensorDiag_of_tensorBasis _ _ fun occ l ↦ by
-    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, Int.cast_sum, Finset.sum_smul]
+    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, gaussFlux,
+      Int.cast_sum, Finset.sum_smul]
 
 /-- **The transformation of the electric field, as printed** (lines 187–190): conjugating by
 the inverse of `𝒲`, that is by the printed `𝒲`, gives `E_e - Σ_{k ≤ e} Q_k`, which vanishes on

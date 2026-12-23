@@ -409,3 +409,23 @@ Notes:
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
   twice and contradicts the value `z⁴/2` that follows it. The coefficient `z⁴/4` is not
   derived.
+- `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
+  `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
+  the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
+  all orders. It is exact to the third order; on every chain with at least four
+  sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
+  differ there. The bound on the flux by the triangle inequality at a vertex is
+  formalized on arbitrary finite lattices.
+- `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
+  gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
+  is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
+  the diagonal term has both orders at every corner (line 182); and the square of
+  the transverse field `2 β L_x` gives `β² {L₊, L₋}`, not `4 β² {L₊, L₋}`
+  (arXiv:1208.4299, line 394). The effective Hamiltonian is proved with an explicit
+  error for spins of any size and matter on any finite lattice with plaquettes.
+- `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
+  state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  For every nontrivial group and every finite lattice without loops no nonzero
+  product over the links obeys the Gauss law and has trivial holonomy around a
+  plaquette that follows some link once.

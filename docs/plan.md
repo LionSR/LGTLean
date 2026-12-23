@@ -357,8 +357,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    (`secondQ_gaussianState_eq_iff`, `secondQ_phase_gaussianState_iff`, `fockInner_eq_basisInner`), derive the block
    form `M W Nᵀ = W` from them, and adapt `Examples/PEPS/{VirtualGaussLaw, ElectricKernel, OddVertexGaussLaw,
    LeftRightSinglets, MassTermAverage, TwoPointFunction}.lean`.
-5. **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model
-   with `F` flavours and the spin Hamiltonian `spin_hamiltonian_raw`.
+5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
+   chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
+   `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
+   `LGT.Schwinger.speciesHamiltonian_comp_speciesEmbed`). The one-flavour theorems are instances. The printed
+   Hamiltonian is right.
 6. **`ℤ₂` with fermions as a spin model** (in progress on `claude/ecstatic-ride-4bh4nh`). arXiv:2206.08909v2: the simplified hopping and
    magnetic terms on the Gauss-law states, after `Reduction/FermionElimination/`. The digital scheme of
    arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
@@ -371,14 +374,20 @@ diagrams from simulations and experimental proposals are not. In order of priori
    symmetries, with the Gauss law of `Gauge/` and with `States/MPOGauging/`. TNLean leaves the derivation of
    the associator from the fusion tensors (Appendix `app:associativity`) to QCALean.
 
-8. **Gauge invariance from an energy penalty.** arXiv:1208.4299 and 1204.6574 (compact QED and `U(1)` with
-   fermions, from atoms): the effective Hamiltonian of second order with an explicit error, for links of spin `l`,
-   by `Reduction/Feshbach*` and `GaussPenalty*`. The sources argue by perturbation theory. Suspected
-   errors in their coefficients are in the notes; so is the claim of arXiv:1211.2241 that the flux never
-   exceeds `j = 1/2`.
-9. **Small theorems.** No nonzero product vector is fixed by all Gauss laws and all plaquette operators
-   (against a suspected claim of arXiv:2007.11630); the Coulomb form of the electric energy at total charge zero
-   (arXiv:1811.04899, also in target 2).
+8. [x] **Gauge invariance from an energy penalty.** arXiv:1208.4299 and 1204.6574: for spins of any size on the links and any
+   matter with a finite basis of charge states, on finite lattices without loops and parallel links whose plaquettes
+   are determined by opposite corners (the square torus with `L ≥ 3`), the effective Hamiltonian of second order and the
+   lowest eigenvalues with an explicit error (`Reduction/GaussPenalty{Pairs,Plaquettes,PlaquetteBound,SquareTorus}.lean`,
+   `Examples/PenaltySpin*.lean`, `LGT.PenaltySpin.abs_eigenvalues_sub_le`). Three printed coefficients are corrected
+   (`zcr12_spin_penalty_coefficients.tex`). The claim of arXiv:1211.2241 that the flux never exceeds `j = 1/2` is
+   refuted: the simulation is exact to the third order and not in the fourth (`Examples/SU2FluxBound.lean`,
+   `zcr12c_flux_bound.tex`). Open: the first step of 1204.6574, from atoms to the exchange, and the hopping
+   `σ_k` of 1208.4299 on the torus as an instance.
+9. [x] **Small theorems.** No nonzero product over the links obeys the Gauss law and has trivial holonomy around a
+   plaquette, for every nontrivial group (`Models/PureGauge/ProductStates.lean`), against arXiv:2007.11630
+   (`rbc20_weak_coupling_product_state.tex`). The Coulomb form of the electric energy at total charge zero is in target 2.
+10. **Self-adjoint operators.** The min–max values of Stage 10 as the spectrum of a self-adjoint operator on the Hilbert
+   space, and unitarity of the elimination of target 2.
 
 No target, after reading: arXiv:2304.05916, 2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
 (numerical), 1407.4995 (gauge invariance without a penalty), 1810.12838 and 1911.00003 (reviews).
