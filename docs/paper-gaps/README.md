@@ -350,3 +350,7 @@ Notes:
 - `zc17_two_point_sign.tex` (local-correction, resolved): arXiv:1710.11013 prints
   `⟨ψ†_a ψ_b⟩ = -i ℛ_{ba}` for the covariance matrix `ℛ`; the identity is
   `⟨ψ†_a ψ_b⟩ = i ℛ_{ba} + ½ δ_{ab}`, and the estimator of the mesons changes sign.
+- `ebcz20_layer_norm.tex` (false-source, resolved): arXiv:2008.00882 states that the
+  norm of a state with several layers is the product of the norms of the layers. The
+  factorization holds for each configuration of the gauge field; the norm of the state
+  is strictly smaller than the product.

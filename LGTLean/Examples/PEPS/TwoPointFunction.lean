@@ -88,7 +88,8 @@ theorem inner_cdag_mul_c_eq_printed_iff (m : Fock n) (a b : n) :
 `⟨ψ†_a ψ_b⟩ = 1` and `-i ℛ_{ba} = -1`. Source, refuted: arXiv:1710.11013, lines 536–540. -/
 theorem exists_inner_cdag_mul_c_ne_printed {a b : n} (hab : a ≠ b) :
     ∃ m : Fock n, basisInner (basis n) m (cdag a (c b m)) = 1 ∧ -I * covariance m b a = -1 := by
-  have h1 : basisInner (basis n) (cdag a 1 + cdag b 1) (cdag a (c b (cdag a 1 + cdag b 1))) = 1 := by
+  have h1 : basisInner (basis n) (cdag a 1 + cdag b 1) (cdag a (c b (cdag a 1 + cdag b 1))) =
+      1 := by
     simp [c_cdag_apply, hab.symm, inner_cdag]
   refine ⟨cdag a 1 + cdag b 1, h1, ?_⟩
   have h := inner_cdag_mul_c (cdag a 1 + cdag b 1) a b
