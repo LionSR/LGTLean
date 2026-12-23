@@ -354,3 +354,10 @@ Notes:
   norm of a state with several layers is the product of the norms of the layers. The
   factorization holds for each configuration of the gauge field; the norm of the state
   is strictly smaller than the product.
+- `zbwc15_alpha_positive.tex` (false-source, resolved): arXiv:1507.08837 states that the
+  amplitude `α(k)` is nonnegative for all parameters `y, z`, and that the energy vanishes
+  at some momentum only if `α(0,0) = 0` or `α(π,0) = 0`, also for complex `y, z`. Both hold
+  for real parameters and fail for `y = 0`, `z² = i`.
+- `ebcz20_clock_shift.tex` (local-correction, resolved): arXiv:2008.00882 prints
+  `P† Q P = e^{iδQ}` for `Q|q⟩ = e^{iδq}|q⟩` and `P|q⟩ = |q-1⟩`; the relation is
+  `P† Q P = e^{-iδ} Q`.

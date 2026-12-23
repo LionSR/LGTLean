@@ -235,3 +235,5 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | E1 | refuted. On a ring of two vertices with `ℤ₂`, `⟨n⟩_{ψ(G)}` is `0` or `8/5` and `⟨n⟩_Ψ = 4/3` | `Examples/PEPS/MassTermAverage.lean` | `zc17_mass_term_average.tex` |
 | E7 | refuted: `⟨ψ†_aψ_b⟩ = iℛ_{ba} + ½δ_{ab}`; the printed identity holds exactly when `⟨ψ†_aψ_b⟩ = ¼δ_{ab}` | `Examples/PEPS/TwoPointFunction.lean` | `zc17_two_point_sign.tex` |
 | E2 | refuted for every state with two or more nonzero gauge-invariant layers: `⟨Ψ\|Ψ⟩ < ∏⟨Ψ_i\|Ψ_i⟩`; corrected `\|Ψ(G)\|² = ∏\|Ψ_i(G)\|²` | `Examples/PEPS/LayerNorm.lean` | `ebcz20_layer_norm.tex` |
+| E3 | for real `y, z` proved: `α ≥ 0`, the minimum at `(0,0)` or `(π,0)`, the condition for a vanishing energy. For complex `y, z` refuted, and with it the condition of line 1067: `y = 0`, `z² = i` | `Examples/PEPS/BCSAmplitude.lean` | `zbwc15_alpha_positive.tex` |
+| E9 | refuted for `N ≥ 3`: `P†QP = e^{-iδ}Q` | `Examples/PEPS/ClockShift.lean` | `ebcz20_clock_shift.tex` |
