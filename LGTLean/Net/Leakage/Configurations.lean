@@ -181,6 +181,42 @@ theorem toL2_cutoffEnd (p : κ → Prop) [DecidablePred p] (x : M) :
   | add y z _ _ hy hz => simp only [map_add, hy, hz]
   | smul a y _ hy => simp only [map_smul, hy]
 
+theorem cutoffEnd_mul_cutoffEnd (p q : κ → Prop) [DecidablePred p] [DecidablePred q]
+    [DecidablePred fun k ↦ p k ∧ q k] :
+    cutoffEnd b p * cutoffEnd b q = cutoffEnd b fun k ↦ p k ∧ q k := b.ext fun k ↦ by
+  rw [mul_apply_eq_comp, cutoffEnd_basis, cutoffEnd_basis]
+  by_cases hq : q k <;> by_cases hp : p k <;> simp [hp, hq, cutoffEnd_basis]
+
+theorem commute_cutoffEnd (p q : κ → Prop) [DecidablePred p] [DecidablePred q] :
+    Commute (cutoffEnd b p) (cutoffEnd b q) := by
+  classical
+  rw [Commute, SemiconjBy, cutoffEnd_mul_cutoffEnd, cutoffEnd_mul_cutoffEnd]
+  simp only [and_comm]
+
+/-- The matrix elements of an operator truncated to the configurations satisfying `p`. -/
+theorem repr_cutoffEnd_mul_mul (p : κ → Prop) [DecidablePred p] (A : Module.End ℂ M) (l j : κ) :
+    b.repr ((cutoffEnd b p * A * cutoffEnd b p) (b l)) j =
+      if p j then (if p l then b.repr (A (b l)) j else 0) else 0 := by
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, repr_map_apply_of_basis b (cutoffEnd_basis p),
+    cutoffEnd_basis]
+  by_cases hl : p l <;> simp [hl]
+
+/-- Truncating an operator does not increase its norm. -/
+theorem IsL2Bounded.cutoff {A : Module.End ℂ M} {C : ℝ} (h : IsL2Bounded b A C) (p : κ → Prop)
+    [DecidablePred p] (hC : 0 ≤ C) : IsL2Bounded b (cutoffEnd b p * A * cutoffEnd b p) C :=
+  fun x ↦ by
+    have hPb : ∀ x, ‖toL2 b (cutoffEnd b p x)‖ ≤ ‖toL2 b x‖ := fun x ↦ by
+      rw [toL2_cutoffEnd]; exact (cutoffSpace p).norm_starProjection_apply_le _
+    exact (hPb _).trans ((h _).trans (mul_le_mul_of_nonneg_left (hPb x) hC))
+
+/-- The truncation of a symmetric operator is symmetric. -/
+theorem basisInner_cutoff {A : Module.End ℂ M} (p : κ → Prop) [DecidablePred p]
+    (h : ∀ x y, basisInner b (A x) y = basisInner b x (A y)) (x y : M) :
+    basisInner b ((cutoffEnd b p * A * cutoffEnd b p) x) y =
+      basisInner b x ((cutoffEnd b p * A * cutoffEnd b p) y) := by
+  simp only [mul_apply_eq_comp]
+  rw [basisInner_map_left b (cutoffEnd_basis p), h, basisInner_map_left b (cutoffEnd_basis p)]
+
 /-! ### Sums of bounded terms -/
 
 variable {τ : Type*} [Fintype τ]
@@ -272,14 +308,19 @@ theorem cutoff (h : IsDiagonalAddTerms b H ω T c) (p : κ → Prop) [DecidableP
     · rw [h.apply_basis, map_add, map_smul, cutoffEnd_basis, ite_eq_left hk, map_sum]
     · simp
   nonneg := h.nonneg
-  bounded a x := by
-    have hPb : ∀ x, ‖toL2 b (cutoffEnd b p x)‖ ≤ ‖toL2 b x‖ := fun x ↦ by
-      rw [toL2_cutoffEnd]; exact (cutoffSpace p).norm_starProjection_apply_le _
-    exact (hPb _).trans ((h.bounded a _).trans (mul_le_mul_of_nonneg_left (hPb x) (h.nonneg a)))
-  symm a x y := by
-    simp only [mul_apply_eq_comp]
-    rw [basisInner_map_left b (cutoffEnd_basis p), h.symm,
-      basisInner_map_left b (cutoffEnd_basis p)]
+  bounded a := (h.bounded a).cutoff p (h.nonneg a)
+  symm a := basisInner_cutoff p (h.symm a)
+
+/-- **Truncating every term separately**: `D + ∑_a P_a T_a P_a` with projections `P_a` onto
+configurations has the same form, with the same diagonal part and the same bounds. -/
+theorem cutoffTerms {D : Module.End ℂ M} (hD : ∀ k, D (b k) = (ω k : ℂ) • b k)
+    (h : IsDiagonalAddTerms b H ω T c) (p : τ → κ → Prop) [∀ a, DecidablePred (p a)] :
+    IsDiagonalAddTerms b (D + ∑ a, cutoffEnd b (p a) * T a * cutoffEnd b (p a)) ω
+      (fun a ↦ cutoffEnd b (p a) * T a * cutoffEnd b (p a)) c where
+  apply_basis k := by rw [LinearMap.add_apply, hD, LinearMap.sum_apply]
+  nonneg := h.nonneg
+  bounded a := (h.bounded a).cutoff (p a) (h.nonneg a)
+  symm a := basisInner_cutoff (p a) (h.symm a)
 
 end IsDiagonalAddTerms
 

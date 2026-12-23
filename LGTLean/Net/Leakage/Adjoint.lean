@@ -280,7 +280,35 @@ theorem matrix_mul {m : Type*} [Fintype m] {W W' : Matrix m m (Module.End ℂ M)
   rw [Matrix.mul_apply]
   exact sum _ fun k _ ↦ (h i k).mul (h' k j)
 
+/-- If neither an operator nor its adjoint raises `f`, the operator preserves `f`. -/
+theorem eq_of_isAdjoint (hAB : IsAdjoint b A B) (h : RaisesBy b f 0 A) (h' : RaisesBy b f 0 B)
+    {k j : κ} (hj : b.repr (A (b k)) j ≠ 0) : f j = f k := by
+  refine le_antisymm (h k j hj) (h' j k fun h0 ↦ hj ?_)
+  have h1 := hAB (b k) (b j)
+  rw [basisInner_basis_left, h0, ← star_basisInner, basisInner_basis_left] at h1
+  exact star_eq_zero.1 h1
+
 end RaisesBy
+
+/-- An operator that preserves the condition `p` on the basis vectors commutes with the projection
+onto the basis vectors satisfying `p`. -/
+theorem commute_cutoffEnd_of_iff {A : Module.End ℂ M} {p : κ → Prop} [DecidablePred p]
+    (h : ∀ k j, b.repr (A (b k)) j ≠ 0 → (p j ↔ p k)) : Commute (cutoffEnd b p) A := by
+  refine b.ext fun k ↦ b.repr.injective (Finsupp.ext fun j ↦ ?_)
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, repr_map_apply_of_basis b (cutoffEnd_basis p),
+    cutoffEnd_basis]
+  by_cases h0 : b.repr (A (b k)) j = 0
+  · by_cases hk : p k <;> simp [h0, hk]
+  · by_cases hk : p k <;> simp [h k j h0, hk]
+
+/-- An operator that, like its adjoint, raises none of the functions `f i`, `i ∈ l`, commutes with
+the projection onto the basis vectors with `f i ≤ N` for these `i`. -/
+theorem commute_cutoffEnd_of_raisesBy {ι : Type*} {f : ι → κ → ℕ} {A B : Module.End ℂ M}
+    (hAB : IsAdjoint b A B) {l : List ι} (hA : ∀ i ∈ l, RaisesBy b (f i) 0 A)
+    (hB : ∀ i ∈ l, RaisesBy b (f i) 0 B) (N : ℕ) :
+    Commute (cutoffEnd b fun q ↦ ∀ i ∈ l, f i q ≤ N) A :=
+  commute_cutoffEnd_of_iff fun _ _ hq ↦ forall₂_congr fun i hi ↦ by
+    rw [RaisesBy.eq_of_isAdjoint hAB (hA i hi) (hB i hi) hq]
 
 /-! ### Operators on one tensor factor -/
 

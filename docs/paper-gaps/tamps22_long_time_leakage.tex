@@ -83,7 +83,11 @@ $\mathcal A$: for $r=0$ and $\mathcal N$ commuting gradings with the same $\chi$
 \le\sqrt{\mathcal N}\,\frac{(\chi|t|)^{M}}{M!}+\mathcal N\,\frac{(\chi|t|)^{M+1}}{(M+1)!},
 \qquad M=\widetilde\Lambda-\Lambda_0+1,
 \]
-and holds for all $\widetilde\Lambda\ge\Lambda_0$. The factor $\sqrt{\mathcal N}$ of the source is the
+and holds for all $\widetilde\Lambda\ge\Lambda_0$
+(\path{ManyBody.UnitaryFlow.norm_perturb_sub_perturb_compress_le_card} on a Hilbert space,
+\path{ManyBody.IsGeneratedBy.truncation} for sums of bounded terms on a configuration space, where
+$H_R$ may be unbounded; for $0\le r<1$,
+\path{ManyBody.UnitaryFlow.IsEvolution.norm_sub_perturb_le_rpow}). The factor $\sqrt{\mathcal N}$ of the source is the
 one of the union bound for the leakage (\texttt{lem:union\_bound}); the source's
 $\mathcal A(\widetilde\Lambda)$ is itself extensive, so its bound also grows faster than
 $\sqrt{\mathcal N}$.
