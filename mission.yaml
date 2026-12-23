@@ -41,17 +41,6 @@ tasks:
       transformation.
     why: States with a finite coupling have weights on all fluxes.
     adds: The Hilbert space of the untruncated theory, with its unitary gauge action.
-  - id: lgt-spin-networks-l2
-    title: Spin networks as functions of the link variables, for any compact group
-    kind: formal
-    paper: arxiv/1409.3085
-    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Realization/CompactFourier.lean
-    summary: >-
-      The library proves the Peter-Weyl theorem for one link and every compact group, and spin-network bases in the
-      representation basis. Join the two on a finite lattice.
-      Done when: the spin networks form a Hilbert basis of the gauge-invariant functions in L2 of all links.
-    why: It gives the gauge-invariant states as functions of the link variables, for SU(3) as well.
-    adds: The Fourier transform on many links, with its gauge action.
   - id: lgt-loop-lattice
     title: Plaquettes from fermions that move around loops, on a whole lattice
     kind: formal

@@ -1429,8 +1429,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `IrrepFamily.inner_U_repState_eq_sum`, `Realization/CompactLinkVariable.lean`)
 - [x] the spins are exactly the irreducible representations of `SU(2)`
   (`LGT.SU2Irreps.wignerFamily`, `Realization/SU2RegularRep.lean`)
-- [ ] the representation and spin-network bases on `L²(G^E)`, all links, for a compact group;
-  `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by `D^{1/2}_{mm'}`
+- [x] the representation and spin-network bases on `L²(G^E)`, all links, for every compact group
+  and finite lattice: products of Hilbert bases (`HilbertBasis.piL2`, `Realization/ProductL2.lean`;
+  to QICLean), the representation states of all links
+  (`LGT.CompactGroup.IrrepFamily.labelHilbertBasis`), the unitary gauge action
+  (`LGT.CompactGroup.gaugeL2`), the isometric, dense and gauge-equivariant image of the finitely
+  supported wave functions (`inner_latticeL2`, `denseRange_latticeL2`, `latticeL2_gauge`), the
+  gauge-invariant functions as the closure of the algebraic invariants
+  (`topologicalClosure_map_physical`, `Realization/CompactLatticeL2.lean`), and the spin networks
+  as a Hilbert basis of them (`spinNetworkHilbertBasis`, `exists_hilbertBasis_spinNetwork`,
+  `Realization/CompactSpinNetwork.lean`; `SU(2)`: `Models/SU2Lattice/SpinNetworkL2.lean`)
+- [ ] `SU2Irreps.linkL2` carries the rescaled coupling `U_{mm'}` to multiplication by
+  `D^{1/2}_{mm'}`; spin networks with matter on `L²(G^E)`
 - [x] a Feshbach–Schur bound for the Gauss-law penalty (1503.02312, lines 1749–1834): every
   eigenvalue `e` of `λ Σ G_n² + V` with `2|e| ≤ λg` lies within `8‖V‖³/(λg)²` of an
   eigenvalue of `-(λc)⁻¹ P V² P` on the gauge-invariant subspace, in finite dimension

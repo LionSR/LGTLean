@@ -172,6 +172,7 @@ import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.OrthonormalSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
+import LGTLean.Models.SU2Lattice.SpinNetworkL2
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
@@ -201,10 +202,12 @@ import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CompactConvolution
 import LGTLean.Realization.CompactFourier
+import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Realization.CompactLinkVariable
 import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CompactRegularRep
 import LGTLean.Realization.CompactSchur
+import LGTLean.Realization.CompactSpinNetwork
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
@@ -230,6 +233,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Realization.ProductL2
 import LGTLean.Realization.RepresentationBasisMatterSpinNetwork
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
