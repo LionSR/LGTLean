@@ -35,6 +35,7 @@ interface is used by a second consumer.
 ## Main results
 
 * `LGT.finsum_comm_of_finite` — exchange of two finite-support sums.
+* `LGT.finsum_comp_injective` — restriction of a finite-support sum to a set of indices.
 * `LGT.prod_finsum` — the product of finitely many finite-support sums.
 * `LGT.sandwich_sandwich` — `Y (X B X') Y' = (Y X) B (X' Y')`.
 -/
@@ -63,6 +64,12 @@ theorem finsum_comm_of_finite (f : α → β → M) (h : {p : α × β | f p.1 p
     ← finsum_curry (fun p : β × α ↦ f p.2 p.1) ?_]
   · exact (finsum_comp_equiv (Equiv.prodComm β α) (f := fun p : α × β ↦ f p.1 p.2)).symm
   · exact h.preimage (Equiv.prodComm β α).injective.injOn
+
+/-- A finite-support sum along an injective map that reaches every index with a nonzero term. -/
+theorem finsum_comp_injective {f : α → β} (hf : Injective f) (g : β → M)
+    (hg : support g ⊆ Set.range f) : ∑ᶠ a, g (f a) = ∑ᶠ b, g b := by
+  rw [← finsum_mem_range hf, ← finsum_mem_univ g]
+  exact finsum_mem_inter_support_eq' _ _ _ fun b hb ↦ ⟨fun _ ↦ trivial, fun _ ↦ hg hb⟩
 
 variable {R : Type*} [CommSemiring R]
 
