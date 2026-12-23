@@ -86,6 +86,13 @@ theorem pullbackL2_toL2_basis {ψ : κ' → κ} (hψ : Function.Injective ψ) (q
     Finsupp.single_apply]
   simp only [hψ.eq_iff]
 
+/-- The matrix elements of a basis vector in the two theories agree when the labels do. -/
+theorem repr_basis_eq_repr_basis {ψ : κ' → κ} {l' j : κ'} {l : κ} (h : l' = j ↔ l = ψ j) :
+    b'.repr (b' l') j = b.repr (b l) (ψ j) := by
+  classical
+  rw [b.repr_self, b'.repr_self, Finsupp.single_apply, Finsupp.single_apply]
+  simp only [h]
+
 /-- A diagonal operator with real entries is symmetric. -/
 theorem basisInner_apply_of_diagonal {A : Module.End ℂ M} {a : κ → ℝ}
     (hA : ∀ k, A (b k) = (a k : ℂ) • b k) (x y : M) :
