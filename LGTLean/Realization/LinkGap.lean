@@ -95,6 +95,22 @@ theorem isLeast (h : HasLinkGap T c) {f : Space D} (hf : f ≠ 0)
   rw [casimir_algebraMap] at hft
   exact (smul_ne_zero (Complex.ofReal_ne_zero.2 ht) hf) hft.symm
 
+/-- The gap depends on the generators through `E²` only. -/
+theorem of_casimir_eq {ι' : Type*} [Fintype ι'] {T' : ι' → lieAlgebra D} (h : HasLinkGap T c)
+    (hT : casimir T = casimir T') : HasLinkGap T' c :=
+  ⟨h.pos, fun f t hf ↦ h.le_of_apply_eq f t (by rw [hT, hf])⟩
+
+/-- **The link gap is at most the Casimir number of the defining representation**, if the latter is
+not trivial: the matrix entries of `D` have the eigenvalue `C`, and one of them is not constant. -/
+theorem le_of_sum_mul_self {C : ℝ} (h : HasLinkGap T c)
+    (hC : ∑ a, (T a).1 * (T a).1 = (C : ℂ) • 1) (h1 : ∃ g, D g ≠ 1) : c ≤ C := by
+  obtain ⟨g, hg⟩ := h1
+  by_contra hlt
+  refine hg (Matrix.ext fun a b ↦ ?_)
+  obtain ⟨r, hr⟩ := (h.le_of_apply_eq _ _ (casimir_coeff_of_eq_smul hC a b)).resolve_right hlt
+  have h2 : ∀ x, D x a b = r := fun x ↦ congrArg (fun f : Space D ↦ f.1 x) hr
+  rw [h2, ← h2 1, map_one]
+
 end HasLinkGap
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]

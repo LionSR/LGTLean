@@ -6,7 +6,7 @@
 
 \input{command}
 
-\title{The Strong-Coupling Limit of $SU(N)$ Lattice Gauge Theory: Scope}
+\title{The Strong-Coupling Limit of $SU(N)$ and $U(N)$ Lattice Gauge Theory: Scope}
 \author{}
 \date{2026-12-23}
 
@@ -80,6 +80,22 @@ representative functions of $SU(N)$, without truncation.
   length of a shortest cycle. For matter in any representations at the vertices
   the energy of the gauge-invariant states is at least $E_0+\delta R$, if every
   gauge-invariant state carries flux on at least $R$ links.
+\item For $U(N)$, $N\ge1$, with $\operatorname{tr}(T_aT_b)=\frac12\delta_{ab}$, the
+  least nonzero eigenvalue of $\mathbf{E}^2$ on one link is $\frac N2$, attained by the
+  matrix entries and by the determinant. Items~2 to~4 hold with $\frac N2$ in place
+  of $C_F$, and item~5 with
+  \[
+    g^4\ge320\,e\,(d-1),\qquad
+    \delta=N\Bigl(\frac{g^2}{4}-\frac{16\,e\,(d-1)}{g^2}\Bigr)\ge\frac{Ng^2}{5}.
+  \]
+\item For every compact connected group $G$ with a continuous unitary representation
+  $D$ there is a constant $c>0$ as in item~6. For a compact group that is not connected such
+  a constant exists if and only if $\mathbf{E}^2$ vanishes only on the constants, which
+  fails for a finite group $G$ with $D\ne1$. If $\sum_aT_aT_a=C$ and a central
+  element is represented by a number different from $1$, the statements of item~5 hold on the
+  hypercubic lattices for $c\,g^4\ge160\,e\,N(d-1)$, with
+  $\delta=\frac{g^2}{2}c-\frac{16\,e\,N(d-1)}{g^2}$ and the upper bound
+  $E_0+\frac{g^2}{2}CR$.
 \end{enumerate}
 
 \section{Deviation}
@@ -105,8 +121,8 @@ representative functions of $SU(N)$, without truncation.
   inequalities for the quadratic form extend to its closure by continuity, but
   this is not formalized either. The energies and the min--max values of items~4
   to~6 are infima over this dense subspace and its finite-dimensional subspaces.
-\item For $U(N)$ no bound for one link is proved, and for other compact groups the
-  gap $c$ of one link is a hypothesis of item~6.
+\item For compact connected groups other than $SU(N)$ and $U(N)$ the gap $c>0$ of
+  one link exists, but the proof gives no value.
 \end{enumerate}
 
 \section{Proof of the lower bounds}
@@ -119,7 +135,12 @@ $\frac12\bigl(\sum_i r_i^2+\sum_{i<j}(r_i-r_j)\bigr)$ with integers
 $r_i-r_j\ge0$ for $i<j$. If they do not all vanish, there are $k$ and $N-k$ indices
 between which the difference is at least one, so that
 $\sum_{i<j}(r_i-r_j)\ge k(N-k)\ge N-1$ and
-$N\sum_i r_i^2=\sum_{i<j}(r_i-r_j)^2\ge N-1$.
+$N\sum_i r_i^2=\sum_{i<j}(r_i-r_j)^2\ge N-1$. For $U(N)$, with $e_{ij}$ the electric
+field of $E_{ij}$, the weights $r_i$ are integers, because the link functions are
+sums of products of matrix entries of $U$ and $U^{-1}$. If one of them is not zero,
+either all are equal and $\sum_i r_i^2\ge N$, or
+$\sum_i r_i^2+\sum_{i<j}(r_i-r_j)\ge1+(N-1)$. On the universal cover of $U(N)$
+the weights of the centre are arbitrary and there is no gap.
 
 For the lattice expand a gauge-invariant state in products of orthonormal
 eigenfunctions of the links, and call a link excited if its factor is not
@@ -163,6 +184,12 @@ $\sum_{ij}\langle W_{ij}\psi,\mathbf{E}_e^2W_{ij}\psi\rangle
 $\operatorname{tr}(U^{-1}T_aU)=\operatorname{tr}T_a=0$. Hence the energy of $\Phi$
 exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
 
+For generators with a nonzero trace there is the additional term
+$\mp2\sum_a\operatorname{tr}(T_a)\langle\psi,E_a\psi\rangle$ on each link of $p$. The
+complex conjugate $\bar\psi$ is gauge invariant and has the energy of $\psi$, and the
+additional term of $\bar\psi$ is the negative of that of $\psi$. For one of the
+two states it is not positive, which gives the same upper bound for the infima.
+
 \section{Formal status}
 
 \texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_specialUnitary} and
@@ -180,7 +207,20 @@ exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
 \texttt{LGTLean/Models/YangMills/MassGapSpecialUnitary.lean}); item~6 is
 \texttt{LGT.YangMills.add\_girth\_le\_minMaxValue} and
 \texttt{LGT.YangMills.add\_mul\_le\_minMaxValue\_static} (in
-\texttt{LGTLean/Models/YangMills/MassGap.lean}). Elimination: the infinite
+\texttt{LGTLean/Models/YangMills/MassGap.lean}). Item~7 is
+\texttt{LGT.RepFunctions.isLeast\_casimir\_eigenvalue\_unitary} (in
+\texttt{LGTLean/Realization/UnitaryGap.lean}) and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus\_unitary} with the other
+theorems of \texttt{LGTLean/Models/YangMills/UnitaryStrongCoupling.lean}. Item~8 is
+\texttt{LGT.RepFunctions.exists\_hasLinkGap} and
+\texttt{LGT.RepFunctions.exists\_hasLinkGap\_iff} (in
+\texttt{LGTLean/Realization/CompactLinkGap.lean}) and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus\_of\_hasLinkGap} and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicOpen\_of\_hasLinkGap} (in
+\texttt{LGTLean/Models/YangMills/StrongCoupling.lean}). Items~2 to~4 for a compact
+group with a link gap are in \texttt{ElectricGap.lean},
+\texttt{StaticPotential.lean} and \texttt{StringTensionUpper.lean} of
+\texttt{LGTLean/Models/YangMills/}. Elimination: the infinite
 lattice is outside the scope of the library; item~4 of the deviations needs the
 theory of the self-adjoint closure.
 

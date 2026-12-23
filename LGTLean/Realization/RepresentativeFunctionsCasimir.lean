@@ -307,6 +307,15 @@ theorem casimir_coeff (T : ι → lieAlgebra D) (a b : n) :
   simp only [h, coeff_apply]
   rw [← Matrix.mul_apply, Finset.sum_mul, Matrix.sum_apply]
 
+/-- The matrix `Σ_a T_a T_a` is the same for all normalized bases of the Lie algebra. -/
+theorem IsColourBasis.sum_mul_self_eq_sum {ι' : Type*} [Fintype ι'] [DecidableEq ι']
+    {T : ι → lieAlgebra D} {T' : ι' → lieAlgebra D} (hT : IsColourBasis T)
+    (hT' : IsColourBasis T') : ∑ a, (T' a).1 * (T' a).1 = ∑ a, (T a).1 * (T a).1 := by
+  ext a b
+  have h := congrArg (fun f : Space D ↦ f.1 1)
+    (LinearMap.congr_fun (casimir_eq_casimir hT hT') (coeff D a b))
+  simpa [casimir_coeff, sum_smul_apply, Matrix.one_apply] using h
+
 omit [CharZero 𝕜] [DecidableEq ι] in
 /-- `E² (D⁻¹)_{ab} = Σ_c (Σ_e T_e T_e)_{cb} (D⁻¹)_{ac}`. -/
 theorem casimir_coeffInv (T : ι → lieAlgebra D) (a b : n) :

@@ -21,8 +21,8 @@ electric energy of a link for any generators with `tr(T_a T_b) = δ_{ab}/2`. The
   more than one component;
 * **for a connected group there is a gap** (`LGT.RepFunctions.exists_hasLinkGap`).
 
-So the strong-coupling theorems of `LGTLean/Models/YangMills/MassGap.lean` apply to every compact
-connected group. The proof gives no value of the gap; for `U(N)` and `SU(N)` see
+So the strong-coupling theorems of `LGTLean/Models/YangMills/StrongCoupling.lean` apply to every
+compact connected group. The proof gives no value of the gap; for `U(N)` and `SU(N)` see
 `LGTLean/Realization/UnitaryGap.lean` and `LGTLean/Realization/SpecialUnitaryGap.lean`.
 
 The proof uses neither highest weights nor the compactness of the resolvent of a Laplacian. The

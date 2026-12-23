@@ -65,7 +65,8 @@ include hD hU in
 distance**, for a compact gauge group with the link gap `c`. Let the central element `z`
 act on the matter of `x` by a number other than one and trivially on the matter of all vertices
 other than `x` and `y`, and let every path from `x` to `y` have at least `R` links. Then every
-eigenvalue of `H_E` with a gauge-invariant eigenvector is real and at least `(g²/2) c R`. Source: arXiv:1503.02312v2, lines 1127–1157. -/
+eigenvalue of `H_E` with a gauge-invariant eigenvector is real and at least `(g²/2) c R`. Source:
+arXiv:1503.02312v2, lines 1127–1157. -/
 theorem exists_eigenvalue_eq_and_le_static_of_hasLinkGap (hT : IsColourBasis T)
     (hc : HasLinkGap T c) {g2 : ℝ} (hg : 0 ≤ g2)
     {z : G} (hz : z ∈ Subgroup.center G) {χ : V → ℂ}
@@ -195,7 +196,8 @@ include hD hU in
 number `Σ_a T_a T_a = c` of the defining representation, and let a central element of the gauge
 group be represented by a number `ζ ≠ 1`. For `g² ≥ 0`, a static quark at `x` and a
 static antiquark at `y ≠ x`, the least eigenvalue of `H_E` on the gauge-invariant states is
-`(g²/2) c` times the length of a shortest path from `x` to `y`. Source: arXiv:1503.02312v2, lines 1127–1157. -/
+`(g²/2) c` times the length of a shortest path from `x` to `y`. Source: arXiv:1503.02312v2, lines
+1127–1157. -/
 theorem isLeast_electric_quarkPair_of_hasLinkGap [Nonempty n] (hT : IsColourBasis T)
     (hc : HasLinkGap T c) (hC : ∑ a, (T a).1 * (T a).1 = (c : ℂ) • 1) {z : G}
     (hz : z ∈ Subgroup.center G) {ζ : ℂ} (hζ : ζ ≠ 1) (hζ0 : ζ ≠ 0) (hzζ : D z = ζ • 1) {g2 : ℝ}

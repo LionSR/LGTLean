@@ -19,10 +19,10 @@ static matter in arbitrary representations at the vertices. The link spaces are 
 
 Assume that the electric energy `E²` of a link has a gap `c > 0` above the constant functions
 (`LGT.RepFunctions.HasLinkGap`), which holds for every compact connected group
-(`LGT.RepFunctions.exists_hasLinkGap`), and that the coupling is strong (`LGT.YangMills.IsStrongCoupling`):
-`Δ ≤ a_e c`, `2 N |β_p| ≤ v`, at most `k` links in a plaquette, at most `d` plaquettes at a link,
-and `2 e 2^{k/2} v d (k + 1) ≤ Δ`. Put `δ = Δ - 2 e 2^{k/2} v d ≥ Δ k/(k + 1) > 0`. Then, with
-`E₀` the infimum of the spectrum of the pure theory:
+(`LGT.RepFunctions.exists_hasLinkGap`), and that the coupling is strong
+(`LGT.YangMills.IsStrongCoupling`): `Δ ≤ a_e c`, `2 N |β_p| ≤ v`, at most `k` links in a plaquette,
+at most `d` plaquettes at a link, and `2 e 2^{k/2} v d (k + 1) ≤ Δ`. Put
+`δ = Δ - 2 e 2^{k/2} v d ≥ Δ k/(k + 1) > 0`. Then, with `E₀` the infimum of the spectrum of the pure theory:
 
 1. `E₀` is attained on the gauge-invariant states
    (`LGT.YangMills.minMaxValue_physical_zero_eq`);
