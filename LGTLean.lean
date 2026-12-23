@@ -234,6 +234,7 @@ import LGTLean.Realization.GroupElementLinkFourier
 import LGTLean.Realization.GroupElementLoopAutomorphism
 import LGTLean.Realization.GroupElementMatrix
 import LGTLean.Realization.GroupElementMatrixAdjoint
+import LGTLean.Realization.GroupElementMatter
 import LGTLean.Realization.GroupElementNormalSubgroup
 import LGTLean.Realization.GroupElementOperatorSpinNetwork
 import LGTLean.Realization.GroupElementSpinNetwork

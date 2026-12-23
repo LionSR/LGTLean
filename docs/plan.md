@@ -307,9 +307,10 @@ is fixed throughout: nothing here concerns the continuum limit.
 
 A search of the arXiv for papers with J. I. Cirac as an author and gauge theory in the abstract
 (2026-12-23) found the following, beside the sources of Stages 1–10. The search is by keywords,
-so it may miss some. The sources of the first two targets have been read; the others are being read in
-full, and their order here is provisional until then. A suspected error
-of a source becomes a paper-gap note when a Lean proof has decided it; the first is
+so it may miss some. Their sources have been read, except parts of the
+review arXiv:1911.00003 and the sections of arXiv:1702.05492 on its numerical results; the notes are
+`docs/sources/{gaussian_states_and_higgs,gauged_gaussian_peps,compact_qed_2d,schwinger_z2_simulation}.md`.
+A suspected error of a source becomes a paper-gap note when a Lean proof has decided it; the first is
 `docs/paper-gaps/sskbdc18_static_charge_singlet.tex`. Only statements that can be proved are targets; variational energies, phase
 diagrams from simulations and experimental proposals are not. In order of priority:
 
@@ -326,9 +327,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    `SU(2)`, `HSU2dec`.
 3. **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: on the
    torus, the solution of the Gauss law by a height function on the plaquettes, two winding
-   numbers and a Coulomb field, and the Hamiltonian `Hamiltonianref`. Two misprints to record with the
-   formalization: the solution of the Poisson equation needs the prefactor `1/L²`, not `1/L`, and
-   `E_i^L` in the Coulomb energy `E_C` needs a square.
+   numbers and a Coulomb field, and the Hamiltonian `Hamiltonianref`. First step: a divergence-free
+   flux on the torus with values in any additive group is a height function on the plaquettes and two
+   winding numbers, unique up to a constant. Suspected errors, to be decided by Lean: the prefactor
+   `1/L` in the solution of the Poisson equation, `E_i^L` without a square in the Coulomb energy, and the
+   constraint `∏_p U_p = 1` on functions on `ℤ^P`.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -351,10 +354,17 @@ diagrams from simulations and experimental proposals are not. In order of priori
    symmetries, with the Gauss law of `Gauge/` and with `States/MPOGauging/`. TNLean leaves the derivation of
    the associator from the fusion tensors (Appendix `app:associativity`) to QCALean.
 
-Not targets, judging by title and abstract: arXiv:1310.4118, 1412.0596, 1505.00279, 1511.00794,
-1611.01458, 1611.04791, 2104.08170 (Schwinger model, numerical), 2007.11630, 2304.05916 (numerical, two
-dimensions), 1204.6574, 1208.4299, 1211.2241, 1407.4995 (proposals with atoms), 1810.12838 and
-1911.00003 (reviews).
+8. **Gauge invariance from an energy penalty.** arXiv:1208.4299 and 1204.6574 (compact QED and `U(1)` with
+   fermions, from atoms): the effective Hamiltonian of second order with an explicit error, for links of spin `l`,
+   by `Reduction/Feshbach*` and `GaussPenalty*`. The sources argue by perturbation theory. Suspected
+   errors in their coefficients are in the notes; so is the claim of arXiv:1211.2241 that the flux never
+   exceeds `j = 1/2`.
+9. **Small theorems.** No nonzero product vector is fixed by all Gauss laws and all plaquette operators
+   (against a suspected claim of arXiv:2007.11630); the Coulomb form of the electric energy at total charge zero
+   (arXiv:1811.04899, also in target 2).
+
+No target, after reading: arXiv:2304.05916, 2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
+(numerical), 1407.4995 (gauge invariance without a penalty), 1810.12838 and 1911.00003 (reviews).
 
 The paper-gap protocol applies to each: a note as soon as a statement differs from its source,
 checked by `scripts/check_paper_gaps.py`.
