@@ -13,9 +13,12 @@ Source `Papers/1710.11013/MC.tex` (fetch with `scripts/fetch_papers.py`). Line n
 - **arXiv:1507.08837**, vertex states: `th:gauss` (with its converse), `lemma:local` (I-III, L.1375-1500) after `reps`: `Examples/PEPS/FermionicU1Vertex.lean`; `rotinvt`, `lemma:rot`, `sqrtphase`, `eqtau`, `Tmatrix` at the level of the matrix $T$: `Examples/PEPS/FermionicU1Rotation.lean`. The source says that `rotcond` (L.571) requires $\eta_p^4=-1$; this holds only for $t\neq0$.
 - **arXiv:1607.08115** (`SU2PEPS.tex`): Statement 1 (L.333-361), `TSU2` (L.412-488), `Urrel` and `mixedgauge`: `Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`. The proof of Statement 1 uses that the matrices $D(g)$ are closed under transposition, which holds for SU(2). The odd case of the physical Gauss law at L.866-872 is misprinted: the matter factor is $\widetilde\Theta^p$, as at L.966, not $\widetilde\Theta^{p\dagger}$ (`eq_of_forall_inverse_matter`). L.465 prints $\hat T^{LL}$ for $\hat T^{RL}$.
 - **arXiv:1511.08426**, fermionic states: `AFermU1` and `AFermSU2` (L.576-765) with Gauss law and parity: `FermionicU1Vertex.lean`, `FermionicSU2ClebschGordan.lean`. `AFermSU2b` is open.
+- **Gaussian instance** (L.121-140, 173-182), for any finite graph and any representations: `States/PEPS/Fermionic/Gaussian.lean`; phases on the modes: `GaussianAbelian.lean`.
+- **Norm, $p(\mathcal G)$ and output covariance** (L.198-206; `appd`, L.434-522): `States/PEPS/Fermionic/GaussianProbability.lean`. The constant of proportionality of `normcalc` is $\langle A|A\rangle\langle\beta|\beta\rangle^2$.
+- **Gauge invariance of $p(\mathcal G)$** (`appc`, L.388-400): `configProb_gaugeAct` in `Gauged.lean`.
+- **$\mathbb Z_3$ illustration** (`appf`, L.612-701): `Examples/PEPS/GaussianZ3.lean`, the state and $p(\mathcal G)$ only.
 
 ## Not formalized
-- The Gaussian form of $A$, $V$, $\omega$ as an instance of `FermionicPEPS`, and $p(\mathcal G)$ through covariance matrices.
 - Compact groups (`docs/paper-gaps/zc17_gauged_fermionic_peps.tex`).
 - The sign of the two-point function in L.538-543 is suspected to be wrong and has not been decided; the formalized meson formula keeps $\langle\psi|\psi^\dagger\psi|\psi\rangle$ and does not use it.
-- The Monte Carlo algorithm and the $\mathbb Z_3$ numerics.
+- The Monte Carlo algorithm and the Wilson-loop numerics for $\mathbb Z_3$.

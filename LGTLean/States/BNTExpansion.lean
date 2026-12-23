@@ -46,8 +46,6 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396),
 
 * `LGT.MPS.copySum_conj` — `⊕_j ⊕_q μ_{j,q} V_{j,q}⁻¹ A_{j,q} V_{j,q}` is
   `W⁻¹ (⊕_j ⊕_q μ_{j,q} A_{j,q}) W` with `W = ⊕_j ⊕_q V_{j,q}`.
-* `LGT.MPS.IsLeftCanonicalBNTExpansion.exists_reduction` — the reduction to the left-canonical
-  presentation.
 * `LGT.MPS.IsLeftCanonicalBNTExpansion.exists_presentation_mpv_eq` — the matrix product vectors
   of a canonical form with gauges are those of a left-canonical presentation with the same basis.
 * `LGT.MPS.IsBNTExpansion.exists_leftCanonical`,
@@ -210,16 +208,6 @@ theorem sum_smul_copySum_eq_copyDiagonal_mul [Fintype α] {P : SectorDecompositi
   rw [Matrix.mul_smul, ← h p i, Finset.smul_sum]
   simp only [smul_comm (L i _) (P.weight p.1 p.2)]
 
-/-- **Changing the basis tensors.** The sector decomposition with the basis tensors `B'_j` in
-place of those of `P`, and the same multiplicities and weights: a gauge of the basis tensors
-(`def:BNT`, arXiv:1708.00362v2, line 424). -/
-def withBasis (P : SectorDecomposition α)
-    (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))) : SectorDecomposition α where
-  basisCount := P.basisCount
-  basisDim := P.basisDim
-  basis := B'
-  sectors := P.sectors
-
 /-- **Multiplying the weights copy by copy.** The sector decomposition with the same basis
 tensors and multiplicities and the weights `μ_{j,q} ζ_{j,q}`: the phase `e^{iφ}` of `def:BNT`
 absorbed into the weight, as in `eq:BNTexpansion` (arXiv:1708.00362v2, lines 424–433). -/
@@ -267,10 +255,6 @@ section Covariance
 
 variable {D : ℕ}
 
-/-- The inverse of a gauge transform: `(V⁻¹ X V)⁻¹ = V⁻¹ X⁻¹ V`. -/
-theorem conj_inv (V X : GL (Fin D) ℂ) : (V⁻¹ * X * V)⁻¹ = V⁻¹ * X⁻¹ * V := by
-  simp only [_root_.mul_inv_rev, inv_inv, mul_assoc]
-
 /-- A physical action commutes with a gauge, and a gauge cancels from an identity:
 `Σ_k c_k G B_k G⁻¹ = G M G⁻¹` if and only if `Σ_k c_k B_k = M`. -/
 theorem sum_smul_gauge_eq_gauge_iff {ι : Type*} [Fintype ι] (G : GL (Fin D) ℂ)
@@ -287,6 +271,15 @@ theorem sum_smul_gauge_eq_gauge_iff {ι : Type*} [Fintype ι] (G : GL (Fin D) �
 
 variable [Fintype α]
 
+/-- A physical action commutes with a phase and a gauge:
+`Σ_{i'} 𝓡_{i i'} (ζ V⁻¹ B^{i'} V) = ζ V⁻¹ (Σ_{i'} 𝓡_{i i'} B^{i'}) V`. -/
+theorem sum_smul_phase_conj (R : Matrix α α ℂ) (B : MPTensor α (Fin D)) (V : GL (Fin D) ℂ)
+    (ζ : ℂ) (i : α) :
+    ∑ i', R i i' • (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i' * (V : Matrix _ _ ℂ))) =
+      ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * (∑ i', R i i' • B i') * (V : Matrix _ _ ℂ)) := by
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul,
+    smul_comm (R i _) ζ]
+
 /-- **A right transformation law is covariant under a phase and a gauge.** If
 `Σ_{i'} 𝓡_{i i'} B^{i'} = B^i X`, then `A = ζ V⁻¹ B V` satisfies
 `Σ_{i'} 𝓡_{i i'} A^{i'} = A^i (V⁻¹ X V)`. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and
@@ -297,11 +290,7 @@ theorem sum_smul_phase_conj_eq_mul (R : Matrix α α ℂ) (B : MPTensor α (Fin 
     ∑ i', R i i' • (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i' * (V : Matrix _ _ ℂ))) =
       ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i * (V : Matrix _ _ ℂ)) *
         ((↑V⁻¹ : Matrix _ _ ℂ) * X * (V : Matrix _ _ ℂ)) := by
-  have hs : ∑ i', R i i' • (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i' * (V : Matrix _ _ ℂ))) =
-      ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * (∑ i', R i i' • B i') * (V : Matrix _ _ ℂ)) := by
-    simp only [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul,
-      smul_comm (R i _) ζ]
-  rw [hs, h i, Matrix.smul_mul]
+  rw [sum_smul_phase_conj, h i, Matrix.smul_mul]
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
 
 /-- **A left transformation law is covariant under a phase and a gauge.** If
@@ -314,11 +303,7 @@ theorem sum_smul_phase_conj_eq_mul_left (L : Matrix α α ℂ) (B : MPTensor α 
     ∑ i', L i i' • (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i' * (V : Matrix _ _ ℂ))) =
       ((↑V⁻¹ : Matrix _ _ ℂ) * Y * (V : Matrix _ _ ℂ)) *
         (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i * (V : Matrix _ _ ℂ))) := by
-  have hs : ∑ i', L i i' • (ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * B i' * (V : Matrix _ _ ℂ))) =
-      ζ • ((↑V⁻¹ : Matrix _ _ ℂ) * (∑ i', L i i' • B i') * (V : Matrix _ _ ℂ)) := by
-    simp only [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Matrix.mul_smul, Matrix.smul_mul,
-      smul_comm (L i _) ζ]
-  rw [hs, h i, Matrix.mul_smul]
+  rw [sum_smul_phase_conj, h i, Matrix.mul_smul]
   simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
 
 end Covariance
@@ -343,6 +328,24 @@ structure IsBNTExpansion (P : SectorDecomposition α)
   (`eq:BNTexpansion`, line 433). -/
   isPhaseGaugeOf : ∀ p, IsPhaseGaugeOf (A p) (P.basis p.1)
 
+/-- **The gauges and phases of the copies** in `eq:BNTexpansion` (arXiv:1708.00362v2, line 433):
+`A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` with `V_{j,q}` invertible and `|ζ_{j,q}| = 1`. -/
+structure IsCopyGauge (P : SectorDecomposition α)
+    (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)))
+    (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
+    (ζ : (Σ j, Fin (P.copies j)) → ℂ) : Prop where
+  /-- The phases have modulus one. -/
+  phase : ∀ p, ζ p * star (ζ p) = 1
+  /-- `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}`. -/
+  eq : ∀ p i, A p i =
+    ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))
+
+omit [Fintype α] in
+/-- The copies of a presentation have trivial gauges and phases. -/
+theorem isCopyGauge_copyTensor (P : SectorDecomposition α) :
+    IsCopyGauge P (copyTensor P) (fun _ ↦ 1) fun _ ↦ 1 :=
+  ⟨fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- **A canonical form written in a left-canonical basis of normal tensors**: the expansion
 `eq:BNTexpansion` of arXiv:1708.00362v2 (line 433), with the basis tensors `B_j` in the gauge of
 `eq:BsBlockStructure` (lines 840–845), where they are taken in canonical form II. -/
@@ -358,11 +361,7 @@ namespace IsBNTExpansion
 /-- **The gauges and phases of a canonical form.** Every copy is
 `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` with an invertible `V_{j,q}` and `|ζ_{j,q}| = 1`.
 Source: arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion` (line 433). -/
-theorem exists_gauge_phase (h : IsBNTExpansion P A) :
-    ∃ (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-      (ζ : (Σ j, Fin (P.copies j)) → ℂ), (∀ p, ζ p * star (ζ p) = 1) ∧
-      ∀ p i, A p i =
-        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ)) := by
+theorem exists_gauge_phase (h : IsBNTExpansion P A) : ∃ V ζ, IsCopyGauge P A V ζ := by
   choose hdim X ζ hζ hX using h.isPhaseGaugeOf
   refine ⟨fun p ↦ (X p)⁻¹, ζ, hζ, fun p i ↦ ?_⟩
   simp only [hX p i, cast_eq, inv_inv]
@@ -374,7 +373,7 @@ transform of its `B'_j`. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and
 theorem withBasis_of_gaugeEquiv (h : IsBNTExpansion P A)
     (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
     (hB' : ∀ j, IsNormalTensor (B' j)) (hG : ∀ j, GaugeEquiv (P.basis j) (B' j)) :
-    IsBNTExpansion (MPS.withBasis P B') A := by
+    IsBNTExpansion (P.withBasis B') A := by
   have hU : ∀ j, UnitGaugePhaseEquiv (P.basis j) (B' j) := fun j ↦ by
     obtain ⟨X, hX⟩ := hG j
     exact ⟨X, 1, by simp, fun i ↦ by rw [hX i, one_smul]⟩
@@ -394,7 +393,7 @@ reached by the trace-preserving Perron gauge of a normal tensor
 theorem exists_leftCanonical (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))),
       (∀ j, GaugeEquiv (P.basis j) (B' j)) ∧
-        IsLeftCanonicalBNTExpansion (MPS.withBasis P B') A := by
+        IsLeftCanonicalBNTExpansion (P.withBasis B') A := by
   choose σ _ _ hLC hG hPrim hIrr using fun j ↦ (h.isBNT.basis_normal j).exists_tpGauge
   have hN : ∀ j, IsNormalTensor (Kraus.tpGauge (P.basis j) (σ j)) := fun j ↦
     have : NeZero (P.basisDim j) := ⟨(h.isBNT.basis_normal j).bondDim_ne_zero⟩
@@ -404,15 +403,6 @@ theorem exists_leftCanonical (h : IsBNTExpansion P A) :
       basis_left_canonical := hLC }⟩
 
 end IsBNTExpansion
-
-omit [Fintype α] in
-/-- `copySum` does not involve the basis tensors: over `withBasis P B'` it has the matrix product
-vectors of `copySum` over `P` (arXiv:1708.00362v2, `eq:BNTexpansion`, line 433). -/
-theorem copySum_withBasis (P : SectorDecomposition α)
-    (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
-    (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))) (N : ℕ)
-    (σ : Fin N → α) : mpv (copySum (withBasis P B') A) σ = mpv (copySum P A) σ :=
-  rfl
 
 namespace IsLeftCanonicalBNTExpansion
 
@@ -428,45 +418,30 @@ theorem isLeftCanonicalBNTPresentation (h : IsLeftCanonicalBNTExpansion P A) :
     ⟨⟨j, ⟨0, P.copies_pos j⟩⟩, h.isPhaseGaugeOf _⟩
   basis_left_canonical := h.basis_left_canonical
 
-/-- **Reduction of a canonical form with gauges to the left-canonical presentation.** For a
-canonical form `A = ⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` there are phases
-`ζ_{j,q} = e^{iφ_{j,q}}` and gauges `V_{j,q}` such that the sector decomposition `P'` with the
-basis tensors `B_j` and the weights `μ_{j,q} ζ_{j,q}` is a left-canonical presentation and the
-block-diagonal gauge `W = ⊕_j ⊕_q V_{j,q}` conjugates its tensor into `A`:
-`A^i = W⁻¹ B'^i W`. Source: arXiv:1708.00362v2, `def:BNT` (line 424), `eq:BNTexpansion`
-(line 433) and `eq:BsBlockStructure` (lines 840–845). -/
-theorem exists_reduction (h : IsLeftCanonicalBNTExpansion P A) :
-    ∃ (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
-      (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0), (∀ p, ζ p * star (ζ p) = 1) ∧
-      (∀ p i, A p i =
-        ζ p • ((↑(V p)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (V p : Matrix _ _ ℂ))) ∧
-      IsLeftCanonicalBNTPresentation (mulWeights P ζ hζ) ∧
-      ∀ i, copySum P A i = (↑(copyDiagonalGL P V)⁻¹ : Matrix _ _ ℂ) *
-        copySum P (fun p i ↦ ζ p • P.basis p.1 i) i * (copyDiagonalGL P V : Matrix _ _ ℂ) := by
-  obtain ⟨V, ζ, hζ, hA⟩ := h.exists_gauge_phase
-  have hne : ∀ p, ζ p ≠ 0 := fun p hp ↦ by simpa [hp] using hζ p
-  have hP := h.isLeftCanonicalBNTPresentation
-  refine ⟨V, ζ, hne, hζ, hA, ?_, fun i ↦ ?_⟩
-  · exact
-      { basisCount_pos := hP.basisCount_pos
-        sameMPV₂Pos := fun _ _ _ ↦ rfl
-        basis_normal := hP.basis_normal
-        eventually_li := hP.eventually_li
-        basis_left_canonical := hP.basis_left_canonical }
-  · rw [← copySum_conj]
-    refine congrArg (copySum P · i) (funext fun p ↦ funext fun i ↦ ?_)
-    rw [hA p i, Matrix.mul_smul, Matrix.smul_mul]
-
 /-- **The matrix product vectors of a canonical form with gauges** are those of a left-canonical
 presentation with the same basis tensors and multiplicities, the weights multiplied by the
-phases of the copies. Source: arXiv:1708.00362v2, `eq:BNTexpansion` and the expansion of the
-matrix product vector below it (lines 433–437). -/
+phases of the copies: the block-diagonal gauge `W = ⊕_j ⊕_q V_{j,q}` conjugates the tensor of the
+presentation into `A`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` and the expansion of the
+matrix product vector below it (lines 433–437), `eq:BsBlockStructure` (lines 840–845). -/
 theorem exists_presentation_mpv_eq (h : IsLeftCanonicalBNTExpansion P A) :
     ∃ (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0),
       IsLeftCanonicalBNTPresentation (mulWeights P ζ hζ) ∧
       ∀ (N : ℕ) (σ : Fin N → α), mpv (copySum P A) σ = mpv (mulWeights P ζ hζ).toTensor σ := by
-  obtain ⟨V, ζ, hne, -, -, hP, hconj⟩ := h.exists_reduction
-  refine ⟨ζ, hne, hP, fun N σ ↦ ?_⟩
+  obtain ⟨V, ζ, hζ, hA⟩ := h.exists_gauge_phase
+  have hne : ∀ p, ζ p ≠ 0 := fun p hp ↦ by simpa [hp] using hζ p
+  have hP := h.isLeftCanonicalBNTPresentation
+  refine ⟨ζ, hne,
+    { basisCount_pos := hP.basisCount_pos
+      sameMPV₂Pos := fun _ _ _ ↦ rfl
+      basis_normal := hP.basis_normal
+      eventually_li := hP.eventually_li
+      basis_left_canonical := hP.basis_left_canonical }, fun N σ ↦ ?_⟩
+  have hconj : ∀ i, copySum P A i = (↑(copyDiagonalGL P V)⁻¹ : Matrix _ _ ℂ) *
+      copySum P (fun p i ↦ ζ p • P.basis p.1 i) i * (copyDiagonalGL P V : Matrix _ _ ℂ) :=
+    fun i ↦ by
+      rw [← copySum_conj]
+      refine congrArg (copySum P · i) (funext fun p ↦ funext fun i ↦ ?_)
+      rw [hA p i, Matrix.mul_smul, Matrix.smul_mul]
   rw [← copySum_smul_basis P ζ hne, mpv_eq_pow_mul_of_gaugePhase _ (copySum P A)
     (copyDiagonalGL P V)⁻¹ 1 (fun i ↦ by rw [hconj i, one_smul, inv_inv]) N σ, one_pow,
     one_mul]
@@ -483,12 +458,12 @@ theorem IsBNTExpansion.exists_presentation_mpv_eq (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0),
       (∀ j, GaugeEquiv (P.basis j) (B' j)) ∧
-      IsLeftCanonicalBNTPresentation (mulWeights (withBasis P B') ζ hζ) ∧
+      IsLeftCanonicalBNTPresentation (mulWeights (P.withBasis B') ζ hζ) ∧
       ∀ (N : ℕ) (σ : Fin N → α),
-        mpv (copySum P A) σ = mpv (mulWeights (withBasis P B') ζ hζ).toTensor σ := by
+        mpv (copySum P A) σ = mpv (mulWeights (P.withBasis B') ζ hζ).toTensor σ := by
   obtain ⟨B', hG, hE⟩ := h.exists_leftCanonical
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
-  exact ⟨B', ζ, hζ, hG, hP, fun N σ ↦ (copySum_withBasis P B' A N σ).symm.trans (hmpv N σ)⟩
+  exact ⟨B', ζ, hζ, hG, hP, hmpv⟩
 
 /-- **The left-canonical presentation is a canonical form with all `V_{j,q} = 1`.** Source:
 arXiv:1708.00362v2, `eq:BNTexpansion` (line 433) and `eq:BsBlockStructure` (lines 840–845). -/

@@ -117,26 +117,6 @@ theorem linearIndependent_euclideanSpace_symm_iff {ι : Type*} {N : ℕ}
     (EuclideanSpace.equiv (ι := Fin N → α) (𝕜 := ℂ)).symm.toLinearEquiv.toLinearMap
     (LinearEquiv.ker _)
 
-omit [Fintype α] [DecidableEq α] in
-/-- The matrix product vectors of `ζ X A X⁻¹` are those of `A` times `ζ^N`. -/
-theorem mpv_eq_pow_mul_of_forall_eq_smul_conj {A B : MPTensor α (Fin D)}
-    (X : GL (Fin D) ℂ) (ζ : ℂ)
-    (h : ∀ i, B i = ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
-    {N : ℕ} (σ : Fin N → α) : mpv B σ = ζ ^ N * mpv A σ := by
-  have hB : B = fun i ↦ ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := funext h
-  have hA := GaugeEquiv.sameMPV (A := A) (B := fun i ↦ (X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) ⟨X, fun _ ↦ rfl⟩ N σ
-  rw [hB, mpv_smul, ← hA]
-
-omit [Fintype α] [DecidableEq α] in
-/-- Identifying the bond dimensions does not change the matrix product vectors. -/
-theorem mpv_cast {n m : ℕ} (h : n = m) (e : MPTensor α (Fin n) = MPTensor α (Fin m))
-    (A : MPTensor α (Fin n)) {N : ℕ} (σ : Fin N → α) : mpv (cast e A) σ = mpv A σ := by
-  subst h
-  rfl
-
 end Rotation
 
 section Presentation
@@ -199,26 +179,14 @@ end Presentation
 
 section Topology
 
-/-- In a preconnected space, a finite cover by pairwise disjoint closed sets has one member
-only: the member containing one point contains every point. -/
-theorem forall_mem_of_isClosed_cover {X ι : Type*} [TopologicalSpace X] [PreconnectedSpace X]
-    [Finite ι] (S : ι → Set X) (hS : ∀ k, IsClosed (S k)) (hcov : ∀ x, ∃ k, x ∈ S k)
-    (hdisj : ∀ k k' x, x ∈ S k → x ∈ S k' → k = k') {k₀ : ι} {x₀ : X} (hx₀ : x₀ ∈ S k₀)
-    (x : X) : x ∈ S k₀ := by
-  have hcompl : (S k₀)ᶜ = ⋃ k : {k // k ≠ k₀}, S k := by
-    ext y
-    simp only [Set.mem_compl_iff, Set.mem_iUnion]
-    constructor
-    · intro hy
-      obtain ⟨k, hk⟩ := hcov y
-      exact ⟨⟨k, fun h ↦ hy (h ▸ hk)⟩, hk⟩
-    · rintro ⟨⟨k, hk⟩, hy⟩ hy₀
-      exact hk (hdisj k k₀ y hy hy₀)
-  have hopen : IsOpen (S k₀) := by
-    rw [← isClosed_compl_iff, hcompl]
-    exact isClosed_iUnion_of_finite fun k ↦ hS k
-  rw [IsClopen.eq_univ ⟨hS k₀, hopen⟩ ⟨x₀, hx₀⟩]
-  trivial
+/-- On a preconnected space, a function with finitely many values and closed fibres is constant. -/
+theorem eq_of_isClosed_fiber {X ι : Type*} [TopologicalSpace X] [PreconnectedSpace X] [Finite ι]
+    (f : X → ι) (hf : ∀ k, IsClosed (f ⁻¹' {k})) (x y : X) : f x = f y := by
+  let : TopologicalSpace ι := ⊥
+  have : DiscreteTopology ι := ⟨rfl⟩
+  refine Continuous.isConst_of_preconnectedSpace (continuous_iff_isClosed.2 fun s _ ↦ ?_) x y
+  rw [← Set.biUnion_of_singleton s, Set.preimage_iUnion₂]
+  exact s.toFinite.isClosed_biUnion fun k _ ↦ hf k
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
@@ -259,28 +227,28 @@ theorem gaugePhaseEquiv_rotatePhysical_basis_of_connected {A : MPSTensor d D}
     intro g j
     obtain ⟨h, X, ζ, hζ, hX⟩ := hMatch g j
     refine ⟨ζ ^ (N₀ + 1), pow_ne_zero _ hζ, funext fun σ ↦ ?_⟩
-    rw [mpv_eq_pow_mul_of_forall_eq_smul_conj X ζ hX σ, mpv_cast h]
+    rw [mpv_eq_pow_mul_of_gaugePhase _ _ X ζ hX _ σ, mpv_cast_dim h]
     rfl
-  let S : Fin P.basisCount → Set G := fun j ↦
-    (fun g ↦ (mpv (rotatePhysical (Θ g) (P.basis k)) : (Fin (N₀ + 1) → Fin d) → ℂ)) ⁻¹'
-      (Submodule.span ℂ {(mpv (P.basis j) : (Fin (N₀ + 1) → Fin d) → ℂ)} : Set _)
-  have hmem : ∀ g j, g ∈ S j ↔ β g k = j := by
-    intro g j
+  have hfib : ∀ j, (fun g ↦ β g k) ⁻¹' {j} =
+      (fun g ↦ (mpv (rotatePhysical (Θ g) (P.basis k)) : (Fin (N₀ + 1) → Fin d) → ℂ)) ⁻¹'
+        (Submodule.span ℂ {(mpv (P.basis j) : (Fin (N₀ + 1) → Fin d) → ℂ)} : Set _) := by
+    intro j
+    ext g
     obtain ⟨c, hc, hcv⟩ := hphase g k
-    simp only [S, Set.mem_preimage, SetLike.mem_coe, Submodule.mem_span_singleton, hcv]
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, SetLike.mem_coe,
+      Submodule.mem_span_singleton, hcv]
     constructor
-    · rintro ⟨a, ha⟩
-      exact hli.eq_of_smul_apply_eq_smul_apply c a _ _ hc ha.symm
     · rintro rfl
       exact ⟨c, rfl⟩
-  have hS1 : (1 : G) ∈ S k := by
-    simp only [S, Set.mem_preimage, map_one, rotatePhysical_one]
+    · rintro ⟨a, ha⟩
+      exact hli.eq_of_smul_apply_eq_smul_apply c a _ _ hc ha.symm
+  have hS1 : (1 : G) ∈ (fun g ↦ β g k) ⁻¹' {k} := by
+    simp only [hfib, Set.mem_preimage, map_one, rotatePhysical_one]
     exact Submodule.mem_span_singleton_self _
-  have hβ : β g k = k := (hmem g k).mp (forall_mem_of_isClosed_cover S
-    (fun j ↦ (Submodule.isClosed_of_finiteDimensional _).preimage
-      (continuous_mpv_rotatePhysical hΘc _))
-    (fun g ↦ ⟨β g k, (hmem g _).mpr rfl⟩)
-    (fun j j' g hj hj' ↦ ((hmem g j).mp hj).symm.trans ((hmem g j').mp hj')) hS1 g)
+  have hβ : β g k = k := (eq_of_isClosed_fiber (fun g ↦ β g k) (fun j ↦ by
+    rw [hfib]
+    exact (Submodule.isClosed_of_finiteDimensional _).preimage
+      (continuous_mpv_rotatePhysical hΘc _)) g 1).trans hS1
   have key : ∀ (k' : Fin P.basisCount), k' = k → ∀ h : P.basisDim k' = P.basisDim k,
       GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (P.basis k'))
         (rotatePhysical (Θ g) (P.basis k)) →
@@ -312,7 +280,7 @@ theorem exists_gl_rotatePhysical_basis_of_connected {A : MPSTensor d D}
     fun N hN ↦ (linearIndependent_euclideanSpace_symm_iff _).mp (hN₀ N hN)
   have hmpv : ∀ g j N (σ : Fin N → Fin d),
       mpv (rotatePhysical (Θ g) (P.basis j)) σ = ζ g j ^ N * mpv (P.basis j) σ :=
-    fun g j _ σ ↦ mpv_eq_pow_mul_of_forall_eq_smul_conj (X g j) (ζ g j) (hX g j) σ
+    fun g j _ σ ↦ mpv_eq_pow_mul_of_gaugePhase _ _ (X g j) (ζ g j) (hX g j) _ σ
   have hcoeff : ∀ g, ∀ N > N₀, ∀ j, P.coeff N j * ζ g j ^ N = P.coeff N j := by
     intro g N hN
     have hN0 : 0 < N := by omega
@@ -336,7 +304,6 @@ theorem exists_gl_rotatePhysical_basis_of_connected {A : MPSTensor d D}
     exact ⟨N₁, by omega, hc⟩
   have hroot : ∀ g, ζ g k ^ N₁ = 1 := fun g ↦
     mul_left_cancel₀ hc ((hcoeff g N₁ hN₁ k).trans (mul_one _).symm)
-  have hN₁pos : 0 < N₁ := by omega
   set M := N₁ * (N₀ + 1) + 1 with hMdef
   have hM : M > N₀ := by nlinarith
   have hpowM : ∀ g, ζ g k ^ M = ζ g k := fun g ↦ by
@@ -346,25 +313,23 @@ theorem exists_gl_rotatePhysical_basis_of_connected {A : MPSTensor d D}
       ζ g k • mpv (P.basis k) := fun g ↦ funext fun σ ↦ by
     rw [hmpv, hpowM]
     rfl
-  let T : Polynomial.nthRootsFinset N₁ (1 : ℂ) → Set G := fun c ↦
-    (fun g ↦ (mpv (rotatePhysical (Θ g) (P.basis k)) : (Fin M → Fin d) → ℂ)) ⁻¹'
-      {(c : ℂ) • (mpv (P.basis k) : (Fin M → Fin d) → ℂ)}
-  have hmemT : ∀ g c, g ∈ T c ↔ ζ g k = c := by
-    intro g c
-    simp only [T, Set.mem_preimage, Set.mem_singleton_iff, hf]
-    exact (smul_left_injective ℂ hw).eq_iff
-  have hroot' : ∀ g, ζ g k ∈ Polynomial.nthRootsFinset N₁ (1 : ℂ) := fun g ↦
-    (Polynomial.mem_nthRootsFinset hN₁pos 1).mpr (hroot g)
   have h1 : ζ 1 k = 1 := by
     have h := hf 1
     simp only [map_one, rotatePhysical_one] at h
     exact (smul_left_injective ℂ hw) ((one_smul ℂ _).trans h).symm
-  have hT : g ∈ T ⟨1, h1 ▸ hroot' 1⟩ := forall_mem_of_isClosed_cover T
-    (fun c ↦ isClosed_singleton.preimage (continuous_mpv_rotatePhysical hΘc _))
-    (fun g ↦ ⟨⟨ζ g k, hroot' g⟩, (hmemT g _).mpr rfl⟩)
-    (fun c c' g hc hc' ↦ Subtype.ext (((hmemT g c).mp hc).symm.trans ((hmemT g c').mp hc')))
-    ((hmemT 1 _).mpr h1) g
-  have hζ1 : ζ g k = 1 := (hmemT g _).mp hT
+  have hconst := eq_of_isClosed_fiber (fun g ↦
+      (⟨ζ g k, (Polynomial.mem_nthRootsFinset (by omega) 1).mpr (hroot g)⟩ :
+        Polynomial.nthRootsFinset N₁ (1 : ℂ))) (fun c ↦ by
+    have hfib : (fun g ↦ (⟨ζ g k, (Polynomial.mem_nthRootsFinset (by omega) 1).mpr (hroot g)⟩ :
+        Polynomial.nthRootsFinset N₁ (1 : ℂ))) ⁻¹' {c} =
+      (fun g ↦ (mpv (rotatePhysical (Θ g) (P.basis k)) : (Fin M → Fin d) → ℂ)) ⁻¹'
+        {(c : ℂ) • (mpv (P.basis k) : (Fin M → Fin d) → ℂ)} := by
+      ext g
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, hf, Subtype.ext_iff]
+      exact (smul_left_injective ℂ hw).eq_iff.symm
+    rw [hfib]
+    exact isClosed_singleton.preimage (continuous_mpv_rotatePhysical hΘc _)) g 1
+  have hζ1 : ζ g k = 1 := (congrArg Subtype.val hconst).trans h1
   refine ⟨(X g k)⁻¹, fun i ↦ ?_⟩
   rw [hX g k i, hζ1, one_smul, inv_inv]
 
@@ -376,8 +341,8 @@ theorem rotatePhysical_toTensor_eq_conj {P : SectorDecomposition (Fin d)}
     (h : ∀ k i, rotatePhysical U (P.basis k) i =
       (↑(X k)⁻¹ : Matrix _ _ ℂ) * P.basis k i * (X k : Matrix _ _ ℂ)) (i : Fin d) :
     rotatePhysical U P.toTensor i =
-      (↑(copyBlockDiagonalGL P X)⁻¹ : Matrix _ _ ℂ) * P.toTensor i *
-        (copyBlockDiagonalGL P X : Matrix _ _ ℂ) := by
+      (↑(copyDiagonalGL P fun p ↦ X p.1)⁻¹ : Matrix _ _ ℂ) * P.toTensor i *
+        (copyDiagonalGL P fun p ↦ X p.1 : Matrix _ _ ℂ) := by
   have hsum : rotatePhysical U P.toTensor i =
       copySum P (fun p i ↦ (↑(X p.1)⁻¹ : Matrix _ _ ℂ) * P.basis p.1 i * (X p.1 : Matrix _ _ ℂ))
         i := by
@@ -409,8 +374,8 @@ theorem exists_projectiveRepresentation_of_global_invariant_of_connected {A : MP
       (∀ k g i, twistedTensor (P.basis k) Θ g i =
         (↑((X k).X g)⁻¹ : Matrix _ _ ℂ) * P.basis k i * ((X k).X g : Matrix _ _ ℂ)) ∧
       ∀ g i, twistedTensor P.toTensor Θ g i =
-        (↑(copyBlockDiagonalGL P fun k ↦ (X k).X g)⁻¹ : Matrix _ _ ℂ) * P.toTensor i *
-          (copyBlockDiagonalGL P fun k ↦ (X k).X g : Matrix _ _ ℂ) := by
+        (↑(copyDiagonalGL P fun p ↦ (X p.1).X g)⁻¹ : Matrix _ _ ℂ) * P.toTensor i *
+          (copyDiagonalGL P fun p ↦ (X p.1).X g : Matrix _ _ ℂ) := by
   choose Y hY using fun k g ↦ exists_gl_rotatePhysical_basis_of_connected hP Θ hΘu hΘc hsym g k
   choose ω hω using fun k (p : G × G) ↦
     exists_unit_mul_eq_smul_of_twisted_eq (hP.basis_normal k).isNormal Θ (Y k) (hY k) p.1 p.2

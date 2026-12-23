@@ -279,6 +279,21 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
+### Stage 10. Error bounds for quantum simulation, in general form
+
+The errors of a quantum simulation of a lattice gauge theory have four origins. For each the
+library proves a theorem about an arbitrary system, with explicit constants and as few
+hypotheses as the argument uses, and obtains the gauge theory by verifying them. The general
+theorems mention no gauge theory; they are stated here until their interface is settled, and
+belong in QICLean.
+
+| Error | General theorem | Instance |
+|---|---|---|
+| energy penalty, at low energy | the Schrieffer–Wolff transformation for any projection of `H₀` separated by a gap, at every order (1105.0675, `sec:SW`) | effective plaquette Hamiltonians |
+| energy penalty, at all energies and long times | local Schrieffer–Wolff at every order for `λ Σ_x N_x + H` on any net of local algebras; for the best order an error quasi-exponentially small in `λ` and conservation of `Σ_x N_x` for times as long (1509.05386, `thm: mainstatic`, `thm: conservation d`) | the violation of the Gauss law under `λ Σ_v G_v²` or `λ Σ_v c_v G_v` (2007.00668) |
+| product formula | order `p` with nested commutators (1912.08854), in any Banach algebra where the exponentials are contractions | electric, magnetic and matter terms on any lattice (1804.02082) |
+| truncation of the link space | leakage and truncation of the Hamiltonian for `H = H_W + H_R`, `H_W` changing a quantum number by at most one (2110.06942) | `U(1)` flux, `SU(2)` spin, bosonic matter |
+
 ## 4. Existing material to reuse
 
 - QICLean: `supportedOperators`, `place`, `Interaction`; `groundSpace`,
@@ -531,8 +546,7 @@ Stage 4, started:
   arXiv:1708.00362 for normal tensors (scope restriction, note
   `kmzc17_local_symmetry_normal.tex`)
 - [x] the same for a tensor in canonical form, through `lem:BAAAA_CFequ` (TNLean's
-  `markedTensor_basis_eq_of_trace_agree`; basis tensors left-canonical,
-  `States/LocalSymmetryCF.lean`)
+  `markedTensor_basis_eq_of_trace_agree`; any basis of normal tensors, same file)
 - [x] the question about `thm:GlobalSymmUnitary`: it is false as printed, the permutation must
   act on the `q` blocks (`Examples/MPS/GlobalSymmCounterexample.lean`,
   `docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`)
@@ -548,8 +562,8 @@ Stage 4, started:
   `LGT.MPS.exists_gauging_of_twist_eq`): from `Θ·A = X⁻¹AX` with `X` projective, the matrix units
   `B` on `ℂ^D ⊗ ℂ^D`, `R = 1 ⊗ X`, `L = (X⁻¹)ᵀ ⊗ 1`, with multipliers `γ` and `γ⁻¹`, satisfy
   Definitions 3 and 4 at every pair of neighbouring sites of every ring of `N ≥ 2` sites; the
-  converses of Theorems 2 and 3 are `pair_invariant_of_twist_eq` and
-  `triple_invariant_of_twist_eq`
+  converses of Theorems 2 and 3 are `TransformsBy.ringPairInvariant` and
+  `TripleTransformsBy.ringTripleInvariant`
 - [x] Theorem 4 `thm:GlobalSymmVirtTrans` of arXiv:1708.00362 for one normal block and any group
   (`States/GlobalSymmetry.lean`, `LGT.MPS.exists_projectiveRepresentation_of_global_invariant`),
   with unitary `X` for a left-canonical tensor and unitary `Θ`
@@ -568,8 +582,7 @@ Stage 4, started:
   (`LGT.MPS.isOnSiteSymmetric_of_matter_gauge_invariant`), and `Θ(g)·A = X(g)⁻¹ A X(g)` with the
   same `X` when `A` is in canonical form with the block structure of `B`
   (`exists_projectiveRepresentation_withBlocksTensor_twist_eq`)
-- [ ] move the word and trace lemmas of `States/MatterCoupling.lean` (`mpv_conj`,
-  `trace_prod_ofFn_eq_sum`, `markedTensor_conj`) to TNLean
+- [ ] move `trace_prod_ofFn_eq_sum` of `States/MatterCoupling.lean` to TNLean
 - [ ] move `QuantumCircuit.productSubmodule` to QICLean and `LGT.MPS.mpv_comp_add`,
   `sum_mul_mpv_update_update` to TNLean
 - [x] Theorem 2 (pure gauge), `States/PureGaugeSymmetry.lean`
@@ -592,26 +605,27 @@ Stage 4, started:
   (`States/PureGaugeSymmetryCF.lean`): `eq:RLB` separated block by block through the
   `lem:BAAAA_CFequ` argument, each block transforms by its own projective representation `X_j`,
   `X = ⊕_j ⊕_q X_j`, with no permutation of the blocks and without `thm:GlobalSymmUnitary`;
-  Proposition 4 for every block (`States/GaugeTensorBlockStructureCF.lean`). Restriction:
-  TNLean's left-canonical BNT presentation, and the source's `eq:BNTexpansion` with gauges
-  through `States/BNTExpansion.lean` (`kmzc17_gauge_symmetry_normal.tex`, resolved)
+  Proposition 4 for every block (`IsBNTExpansion.basis_exists_sector_equiv`,
+  `States/GaugeTensorBlockStructure.lean`). Stated for the source's `eq:BNTexpansion` with gauges
+  (`States/BNTExpansion.lean`; `kmzc17_gauge_symmetry_normal.tex`, resolved)
 - [x] Proposition 9 (`lem:WigEckClassA`) through a matrix form of the generalized Wigner–Eckart
   theorem (`Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum`, moves to QICLean): the
   elementary `A` blocks are exactly the combinations `Σ_J α_J` of the coefficients of any
   decomposition of `X^∨ ⊗ Y` into irreducibles (`States/MatterTensorBlocks.lean`); Proposition 10
   (`prop:RXLYconnectionNormal`) with separate `X`, `Y`
-  (`States/MatterGaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
+  (`States/GaugeTensorBlockStructure.lean`). Local fixes: the multiplier typo at l.1203,
   the contragredient for `\overline{X}` (equal for unitary `X`), and the swapped normality
   citations of the proof at l.2406–2409 (`kmzc17_gauge_tensor_blocks.tex`)
-- [x] Proposition 9 for finite groups with no decomposition as hypothesis
-  (`States/CompleteReducibility.lean`, through Maschke): the space of elementary `A` blocks has
-  dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y` (`LGT.MPS.exists_finrank_elementaryABlock`);
-  Proposition 8 (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each
-  normal component (`States/NormalComponents.lean`, left-canonical presentation), and the lemma
-  of Proposition 7 that `E_AB` and `E_BA` have equal spectral radii (local fix: the source says
-  equal spectra, l.2267, which fails at zero)
-- [x] Proposition 2 (`prop:HBsturct`) for finite groups: `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` on the
-  span `ℋ` of the one-site vectors (`LGT.MPS.exists_physicalSpace_decomposition`,
+- [x] Proposition 9 with no decomposition as hypothesis: every family with invariant complements
+  splits into copies of `D^{J₀}` and irreducibles not equivalent to it
+  (`Matrix.exists_isotypicDecomposition`, `States/CompleteReducibility.lean`), and the space of
+  elementary `A` blocks has dimension the multiplicity of `D^{J₀}` in `X^∨ ⊗ Y`
+  (`LGT.MPS.finrank_elementaryABlock`, `States/MatterTensorBlocks.lean`); Proposition 8
+  (`prop:EveryNormCompInv`): a local operator fixing a canonical form fixes each normal component
+  (`States/NormalComponents.lean`), and the lemma of Proposition 7 that `E_AB` and `E_BA` have equal
+  spectral radii (local fix: the source says equal spectra, l.2267, which fails at zero)
+- [x] Proposition 2 (`prop:HBsturct`): `ℋ = ⊕_k ℋ_{l_k} ⊗ ℋ_{r_k}` on the span `ℋ` of the one-site
+  vectors (`LGT.MPS.exists_physicalSpace_decomposition_of_unitary`, `…_of_continuous`,
   `States/GaugeFieldSpace.lean`, from `States/TensorProductIrreducibles.lean`); the statement on
   `ℋ_B` is false (counterexample in `kmzc17_gauge_tensor_blocks.tex`), and the source's proof
   uses `ℋ`; the first step of Proposition 7, the reduction of two alternating tensors to pairs
@@ -625,22 +639,20 @@ Stage 4, started:
   `μ_χ = √r_χ` gives spectral radius one (local fixes: lengths `N ≥ 1`; the blocking `B(AB)^b`
   in place of the repeated `ABA`, `BAB`)
 - [x] Propositions 2 and 9 for compact groups: complete reducibility of continuous
-  representations of a compact group by the Haar average (`States/CompactReducibility.lean`,
-  `Matrix.exists_isCompl_of_continuous`), with `lem:WigEckClassA` and the decomposition of
-  `prop:HBsturct` on `ℋ` stated for compact groups and continuous representations; the
-  finite-group statements are their corollaries for the discrete topology (scope restriction:
-  continuous representations, `kmzc17_gauge_tensor_blocks.tex`)
+  representations by the Haar average (`States/CompactReducibility.lean`,
+  `Matrix.exists_isCompl_of_continuous`); a finite group is the case of the discrete topology
+  (scope restriction: continuous representations, `kmzc17_gauge_tensor_blocks.tex`)
 - [x] the bridge from the uniqueness in `def:BNT` to TNLean's eventual linear independence
   (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
   `isLeftCanonicalBNTPresentation_iff`)
 - [x] the unitary, topology-free version of the compact statements, with the source's
   hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
-  `Matrix.hasInvariantComplements_of_unitary`), `exists_mul_eq_fromBlocks_mul_of_unitary`,
-  `exists_tensor_decomposition_of_unitary`, `exists_physicalSpace_decomposition_of_unitary`,
-  `exists_elementaryABlock_iff_of_unitary_of_unitary`, `exists_finrank_elementaryABlock_of_unitary`
+  `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
+  `exists_physicalSpace_decomposition_of_unitary`,
+  `exists_elementaryABlock_iff_of_unitary_of_unitary`
 - [x] reducing a canonical form with gauges `V_{j,q}` to the left-canonical presentation
   (`States/BNTExpansion.lean`: `IsBNTExpansion`, `IsLeftCanonicalBNTExpansion`,
-  `exists_reduction`, `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
+  `exists_presentation_mpv_eq`, `IsBNTExpansion.exists_leftCanonical`);
   Theorems 1 and 2 and Propositions 4 (items 1–3) and 8 restated for `eq:BNTexpansion` in their
   canonical-form files; canonical form II of the copies makes every `V_{j,q}` a positive
   multiple of a unitary, so the gauges can be chosen unitary, and makes `X = ⊕ V⁻¹X_jV` unitary
@@ -853,13 +865,15 @@ Stage 9:
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
   twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
   `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [x] appendix B on the model (`Models/FiniteGroupFermion/PhaseCancellation.lean`):
-  `H_k = F_k + B_k`, the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)`
-  (and with `N_o`) of the hops (`LGT.FiniteGroupFermion.isChargedHopping`, from the shift of
-  `Σ_{v∈s} n_v` by any hop, `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`),
-  `V = Π_x u_x^{n_x}` diagonal on the configurations removing the twists (`isPhaseGauge`); for
-  `e^{iLθ} = e^{iLθ'} = 1` the phased steps act on every state of `N` fermions as
-  `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phased_gaugeMatter_mulVec_eq`)
+- [x] appendix B on the torus (`Reduction/Digital/PhaseCancellationTorus.lean`) for every fermion
+  system with a number operator at each site (`LGT.Digital.FermionNumber`): `H_k = F_k + B_k`,
+  the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)` (and with `N_o`)
+  (`isChargedHopping`, from `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`), and
+  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); for `e^{iLθ} = e^{iLθ'} = 1` the
+  phased steps act on every state of `N` fermions as
+  `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phasedGaugeMatterProduct_mulVec_eq`); the
+  models with one mode and with `N` colours are instances, `V` diagonal on the configurations
+  (`phased_gaugeMatter_mulVec_eq`, `Models/FiniteGroupFermion/PhaseCancellation.lean`)
 - [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
@@ -869,93 +883,80 @@ Stage 9:
   parts are Hermitian and the `t²/(2n)` bound holds
   (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
-  `Models/FiniteGroupFermion/Colour.lean`, `ColourPhaseCancellation.lean`)
+  `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
 - [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
   hop lemmas in `Gauge/JordanWigner.lean`, `Gauge/StringEnergy.lean`,
   `Realization/HardCoreBoson.lean`, `Realization/FermionFockBasis.lean`;
   `Reduction/Digital/PhaseCancellation.lean` restated with them)
-- [x] the Trotter error bounds of arXiv:1804.02082 (`Reduction/Digital/Trotter.lean`, moves to
+- [x] the Trotter error bounds of arXiv:1804.02082 (`Net/Trotter.lean`, moves to
   QICLean): `Firstorder` as stated (`ProductFormula.norm_exp_sub_trotter_le`, from QICLean's
   `norm_lieEvolution_sub_le`) and `Secondorder` in nested commutators, `|t|³/(12N²)`
   (`ProductFormula.norm_exp_sub_symmetricTrotter_le`), lines 528–557; the electric–magnetic
   commutator `‖[H_E, H_B]‖ ≤ 2εβ c 𝒩_links` and the first-order error of `H_E + H_B` for any
   Kogut–Susskind data (`Reduction/Digital/TrotterGauge.lean`), which give the appendix bound
   `8(d−1)λ_Bλ_E max|f| d_U 𝒩_links` and the first term of `firstordertrott`
-- [x] Trotter errors with fermionic matter (`Reduction/Digital/TrotterMatter.lean`): the
-  commutators `[H_GM,i, H_GM,j]`, `[H_M, H_GM,i]`, `[H_GM,i, H_E]`, `[H_B, H_GM,i]` bounded by
-  local overlap counts, and the first-order error of the fermionic Kogut–Susskind Hamiltonian
-  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le`); `firstordertrott` with
-  the gauge–matter constant corrected to `(2d−1)/2` and `secondordertrott` with two omitted
-  nested commutators added, from the appendix bounds
-  (`ProductFormula.norm_exp_sub_trotter_lgt_le_of_appendix`; `bzfc18_trotter_constants.tex`)
-- [x] the nested commutators of the Kogut–Susskind Hamiltonian itself
-  (`Reduction/Digital/TrotterNested.lean`): `‖[[Σ_A f, Σ_B f], Σ_C f]‖` bounded by the weighted
-  count of overlapping triples of local terms, with central shifts
-  (`ProductFormula.norm_lie_lie_sum_le_of_sub`, `nestedOverlapSum`); `secondordertrott` for the
-  fermionic Kogut–Susskind Hamiltonian with no commutator hypotheses
-  (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le`) and, for a uniform
-  norm `ω` and degree `Δ`, `2|t|³ω³Δ² #terms/(3N²)` (`_of_degree`); the electric–magnetic
-  constant `64(d−1)` of line 1158 is reproduced, the others are cruder
-  (`bzfc18_trotter_constants.tex`)
-- [x] the source's sharper local constants (`Reduction/Digital/TrotterSharp.lean`): with
-  commuting link entries (`LGT.GaugeSystem.LinkEntriesCommute`, from group-element projections)
-  `[H_B, H_{GM,i}] = 0` (`commute_magnetic_gaugeMatter`), dropped from the first-order bound and
-  from the second-order count (`TermsInteract`); the mass commutators for number operators of
-  all components exactly (`mass_mul_gaugeMatter_sub_eq`, `lie_lie_mass_gaugeMatter_mass`); the
-  one-body commutator of dressed hops (`lie_dressedHop_dressedHop`) and, in a C*-algebra with a
-  unitary link and coefficients commuting with the fermions, `‖H_GM(e)‖ ≤ λ d_U`,
-  `‖[H_M, h_l]‖ ≤ 2Mλ d_U` and `‖[h_l, h_l']‖ ≤ λ² d_U` for meeting bonds
-  (`norm_dressedBond_le`, `norm_lie_dressedBond_le`), the constants of lines 1120–1143 and 1164;
-  the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`, `_of_le`); the
-  change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
-- [x] the sharp nested constants (`Reduction/Digital/TrotterSharpNested.lean`): bonds with
-  unitary link matrices of commuting entries (`LGT.GaugeSystem.UnitaryBond`) have nested
-  commutators with a single `d_U` (three bonds `λ³d_U`, line 1171; mass and two bonds `Mλ²d_U`,
-  line 1163; two masses and a bond `M²λd_U`, line 1164); the second-order error with these
-  weights (`norm_exp_sub_symmetricTrotter_fermionic_le_sharpNested`) and the first-order error
-  with `κ = 2Mλd_U`, `ζ = λ²d_U` (lines 1120, 1136, 1143), on lattices with distinct bonds on
-  distinct pairs and pairwise meeting bonds sharing a vertex; the group-element basis supplies
-  the unitary bonds, and both bounds hold for the staggered-fermion model on the even torus with
-  `L > 2` with no norm hypotheses (`Models/FiniteGroupFermion/TrotterSharp.lean`)
-- [x] the evaluation of the counts on a regular lattice (`Reduction/Digital/TrotterCubic.lean`:
-  plaquettes with four links meeting `μ` plaquette terms, bond classes that are perfect
-  matchings, `nestedCommutatorSum_sharpNestedWeight_eq`), and both bounds of the staggered-fermion
-  model in closed form on the even torus (`Models/FiniteGroupFermion/TrotterClosedForm.lean`):
-  `t² 𝒩_links/N (4εβ + λε + Mλ + (3/2)λ²)` and `|t|³ 𝒩_links/(6N²) (32βε² + 40β²ε + 8βελ +
-  14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (21/2)λ³)`, `𝒩_links = 2L²`; against `secondordertrott`
-  five coefficients agree, those of `β²ε` and `λ³` count triples whose nested commutators vanish
-  (Jacobi; star triples), and `βελ`, `εMλ` are the omitted triples; the general-`d` formulas are
-  in the note, not formalized
-- [x] the sharp counts of `β²ε` and `λ³` (`Reduction/Digital/TrotterVanishing.lean`): weight
-  zero on the triples whose nested commutators vanish (`IsVanishingTriple`): `[[B_p, E_e], B_p']`
-  for `e ∉ p'` (Wilson loops commute, Jacobi) and three bonds whose third bond avoids the far
-  end points (`lie_lie_unitaryBondTerm_eq_zero`); the second-order error with these weights
-  (`norm_exp_sub_symmetricTrotter_fermionic_le_vanishingNested`), its count on a regular
-  lattice with `ρ` plaquette terms per link (`nestedCommutatorSum_vanishingNestedWeight_eq`),
-  and the model on the even torus (`Models/FiniteGroupFermion/TrotterClosedFormSharp.lean`):
-  `|t|³ 𝒩_links/(6N²) (32βε² + 16β²ε + 8βελ + 14ελ² + ε²λ + 2εMλ + 8Mλ² + M²λ + (17/2)λ³)`,
-  every coefficient of `secondordertrott` plus the two omitted triples
-- [x] the general-`d` evaluation (`Gauge/Lattices/HypercubicTorus.lean`,
-  `Models/FiniteGroupFermion/Hypercubic.lean`, `TrotterHypercubic.lean`): the periodic
-  hypercubic lattice `(ℤ_L)^d` with both orientations of every plaquette, the staggered
-  model of a finite group on it, the `2d` classes of line 401 as perfect matchings
-  (`isMatchingSplitting_hypercubicModel`), `ρ = 4(d - 1)`, `𝒩_links = d L^d`; first order
-  `t² 𝒩_links/N (4(d-1)εβ + λε + Mλ + (2d-1)/2 λ²)` (`norm_exp_sub_trotter_le_hypercubic`),
-  second order `|t|³ 𝒩_links/(6N²) ((d-1)(32βε² + 8βελ + 16(d-1)β²ε) + 2εMλ + 2(4d-1)ελ²
-  + ε²λ + 4dMλ² + M²λ + (2d-1)((4d-1)/3 + 1/2)λ³)`
-  (`norm_exp_sub_symmetricTrotter_le_hypercubic`): `secondordertrott` plus the two omitted
-  triples; at `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`; the source's
-  `𝒩_links = d(L-1)L^{d-1}` (line 587) is the open-boundary count
-- [x] the open hypercubic lattice of line 587: the counts as inequalities for classes that are
-  matchings (`Reduction/Digital/TrotterBoundary.lean`, `IsMatchingSplittingLE`,
-  `nestedCommutatorSum_vanishingNestedWeight_le`), the lattice `{0, …, L - 1}^d` with
-  `d (L - 1) L^{d-1}` links (`Gauge/Lattices/HypercubicOpen.lean`), the model on it, and both
-  Trotter bounds with the source's `𝒩_links` and every printed coefficient, plus the omitted
-  triples, for every `d` and `L`, including `d = 1` with `L` even, in any class order
-  (`norm_exp_sub_trotter_le_hypercubicOpen`, `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`,
-  `Models/FiniteGroupFermion/TrotterHypercubicOpen.lean`): the meeting bonds of different
-  classes are counted as pairs, at most `#E (q - 1)` for classes of any sizes and order, each
-  carrying at most three triples for `q ≤ 2` (`Reduction/Digital/TrotterBoundaryPairs.lean`)
+- [x] Trotter errors of a sum of local terms, with no gauge theory (`Net/Trotter.lean`,
+  `Net/TrotterLocal.lean`): the terms are grouped into parts whose
+  exponentials are contractions, in any complete normed algebra, and commute unless a
+  relation holds; first and second order for free bounds on the commutators of related terms
+  (`ProductFormula.norm_exp_sub_trotter_le_of_local`,
+  `norm_exp_sub_symmetricTrotter_le_nestedCommutatorSum`) and for a uniform bound and degree
+  (`nestedCommutatorSum_le_of_degree`); `firstordertrott` with the gauge–matter constant
+  corrected to `(2d−1)/2` and `secondordertrott` with two omitted nested commutators added, from
+  the appendix bounds (`norm_exp_sub_trotter_lgt_le_of_appendix`,
+  `Reduction/Digital/TrotterSplitting.lean`; `bzfc18_trotter_constants.tex`)
+- [x] both errors for the fermionic Kogut–Susskind Hamiltonian of any gauge group on any lattice,
+  with free local bounds (`LGT.GaugeSystem.KogutSusskind.norm_exp_sub_trotter_fermionic_le`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le`, `Reduction/Digital/TrotterMatter.lean`)
+- [x] the source's local and nested constants: bonds with unitary link matrices of commuting
+  entries (`LGT.GaugeSystem.UnitaryBond`, `Reduction/Digital/UnitaryBond.lean`) are closed under
+  commutators, so every nested commutator of bonds and mass terms has a single `d_U` (lines
+  1120–1143 and 1161–1171), and the triples with vanishing nested commutators have weight zero;
+  the change of modes of `Net/FermionModes.lean` replaces `𝒰_W` (local fix); both errors with
+  these constants for the Hamiltonian with unitary bonds
+  (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le_unitaryBond`,
+  `Reduction/Digital/TrotterFermionic.lean`)
+- [x] the counts on every lattice whose `q` classes of links are matchings, perfect or not, of
+  any sizes for `q ≤ 2` (`ProductFormula.nestedCommutatorSum_nestedWeight_le`,
+  `Reduction/Digital/TrotterCount.lean`), and with them `firstordertrott` and
+  `secondordertrott` for any `d_U`, any gauge group with links in the group-element basis and any
+  lattice with square plaquettes, `2d` matchings and at most `4(d−1)` plaquette terms at a link
+  (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_closedForm`,
+  `norm_exp_sub_symmetricTrotter_fermionic_le_closedForm`): first order
+  `t² 𝒩_links/N (4(d-1)εβ + λε d_U + Mλ d_U + (2d-1)/2 λ² d_U)`, second order
+  `|t|³ 𝒩_links/(6N²) ((d-1)(32βε² + 8βελ d_U + 16(d-1)β²ε) + 2εMλ d_U + 2(4d-1)ελ² d_U²
+  + ε²λ d_U + 4dMλ² d_U + M²λ d_U + (2d-1)((4d-1)/3 + 1/2)λ³ d_U)`: every coefficient of the
+  source plus the two omitted triples
+- [x] the staggered-fermion model of a finite group on any bipartite lattice
+  (`Models/FiniteGroupFermion/Lattice.lean`, `latticeModel`) and one theorem of each order for it
+  (`norm_exp_sub_trotter_le_lattice`, `norm_exp_sub_symmetricTrotter_le_lattice`,
+  `TrotterClosedForm.lean`), with three instances: the even torus with `L > 2`
+  (`norm_exp_sub_trotter_le_closedForm`, `norm_exp_sub_symmetricTrotter_le_closedForm`,
+  `𝒩_links = 2L²`); the periodic hypercubic lattice `(ℤ_L)^d`, `L > 2` even, `𝒩_links = d L^d`
+  (`norm_exp_sub_trotter_le_hypercubic`, `norm_exp_sub_symmetricTrotter_le_hypercubic`; at
+  `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`); and the open lattice
+  `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
+  and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
+  `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
+- [x] product formulas of any order (arXiv:1912.08854), in any complete normed algebra and with no
+  gauge theory (`Net/ProductFormula/`, moves to QICLean): formulas with arbitrary real
+  coefficients, the stages of the source and Suzuki's `𝒮_{2k}` (`Basic.lean`); the equivalent order
+  conditions for curves with `p + 1` continuous derivatives (`isOrder_tfae`) and the order `2k` of
+  `𝒮_{2k}` (`isOrder_suzukiList`, `Order.lean`); the expansion of a conjugation of exponentials
+  (`norm_conj_sub_sum_le`) and `‖𝒮(t/N)^N - e^{tH}‖ ≤ c^{p+1}/(p+1) |t|^{p+1}/N^p α̃_comm
+  e^{|t| ∑ c_k ω_k}` for `‖e^{uA_k}‖ ≤ e^{|u| ω_k}` (`norm_productFormula_pow_sub_exp_le`,
+  `CommutatorScaling.lean`; `cstwz19_commutator_expansion.tex`); for terms that commute unless
+  related, `α̃_comm ≤ p! (2g)^p ∑_a ‖h_a‖` (`commutatorSum_le_of_local`, `LocalTerms.lean`)
+- [x] the Kogut–Susskind Hamiltonian at any order `p` on any lattice
+  (`KogutSusskind.norm_productFormula_fermionic_le`,
+  `norm_productFormula_fermionic_le_of_supports`), extensive on a lattice in `d` dimensions with
+  the `2d` matchings of links (`norm_productFormula_fermionic_le_lattice`), for every `𝒮_{2k}`
+  (`norm_suzuki_fermionic_le_lattice`) and for `𝒮₄`
+  (`norm_suzukiFour_fermionic_le_unitaryBond`, `Reduction/Digital/TrotterAnyOrder.lean`); on
+  `(ℤ_L)^d` the error of `N` steps of `𝒮₄` is at most
+  `(24/5)(7/3)^5 |t|^5/N^4 (2(4d+2)J)^4 J (d²+d+1) L^d`
+  (`LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic`)
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1425,8 +1426,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   once in `J ⊗ j` (`fourierAdjoint_U_fourier_single_eq_mul`)
 - [x] one definition of the representation `v ↦ D(g) v` of a matrix representation:
   `Matrix.mulVecRepresentation` (`Rep/MatrixRepresentation.lean`), replacing
-  `LGT.RepBasis.matrixRepresentation`, the copy in `States/CompleteReducibility.lean` and the
-  local notation of `Realization/FiniteFourier.lean`
+  `LGT.RepBasis.matrixRepresentation` and the local notation of
+  `Realization/FiniteFourier.lean`
 - [x] `LGT.RepBasis.exists_eq_smul_one_of_mem_center` derived from
   `LGT.FiniteFourier.mem_range_scalar_of_isIrreducible`, deleting the repeated Schur argument
 - [ ] for the finite Fourier transform: move the orthogonality and unitarization to QICLean,
@@ -1575,7 +1576,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   a local Schrieffer–Wolff rotation gives `H_G + V ≅ H_G + T` up to `300 |κ| z² J³ / λ²`, with `T`
   commuting with `H_G` and equal to `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace; sorted
   eigenvalues agree, and the ground energy per hop is bounded above by the effective one
-  (`Reduction/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
+  (`Net/PeriodicAverage.lean`, `Reduction/SchriefferWolff*.lean`,
   `Reduction/GaussPenaltyUniform.lean`, bosons with at most `M` atoms per link in
   `Examples/PenaltyPlaquetteUniform.lean`); the first four files belong in QICLean
 - [x] equality of the ground energies at every size for a `ℤ_m` Gauss law
@@ -1773,6 +1774,50 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
+- [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
+  part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
+  generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
+  at every order with error `(5/8) ‖V‖ (5 κ ‖V‖)^N` for `5 κ ‖V‖ ≤ 1`, closed forms to order five;
+  `κ = 1/Δ` for a part in an interval or a ball, `κ = 12/(π Δ)` in general position
+  (`Net/SchriefferWolff/`)
+- [x] comparison with the Feshbach–Schur operator: the same second order, difference at most
+  `(125/8) ‖V‖³/Δ²`; Gauss-law penalties, and the plaquette proposal on the sector of `N` atoms
+  (`Reduction/DirectRotationFeshbach.lean`, `Examples/PenaltyPlaquetteRotation.lean`)
+- [x] leakage of a quantum number under `H = H_R + W` with `H_R` unbounded, on any Hilbert space
+  and for rates `χ (n+1)^r`, `r < 1`, with explicit constants, and existence and uniqueness of the
+  evolution (2110.06942; `Net/Leakage/`); the printed long-time bound is false for `0 < r < 1`
+  (`Net/Leakage/Counterexample.lean`)
+- [x] error of the truncated Hamiltonian for `N` commuting quantum numbers,
+  `√N (χ|t|)^M/M! + N (χ|t|)^{M+1}/(M+1)!`, also with every term truncated separately
+  (`Net/Leakage/Truncation.lean`, `Configurations.lean`, `Comparison.lean`)
+- [x] exponential tail of an isolated, possibly degenerate, eigenvalue of an unbounded block
+  tridiagonal operator (`Net/Leakage/Eigenstate.lean`)
+- [x] truncation of the link spaces of a lattice gauge theory on any finite lattice, of the
+  Hamiltonian and of the link variables: any gauge group with unitary links
+  (`Gauge/FluxTruncation.lean`, `Gauge/FluxCutoff.lean`); `U(1)` with staggered fermions, hard-core
+  bosons or no matter (`Models/FluxMatter/Leakage.lean`, `Models/PureFlux/Leakage.lean`); `SU(2)`
+  with staggered fermions (`Models/SU2Lattice/FluxTruncation.lean`, `FluxCutoff.lean`)
+- [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
+  (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
+  Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
+- [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
+  links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
+- [ ] one kernel for the commutator equation in general position (`Net/GapKernel.lean` has the
+  better constant `2√3/Δ`; the optimal one is `π/(2 Δ)`), and an unbounded `H₀`
+- [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
+  net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
+  spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
+  (`Net/LocalSchriefferWolff/`, `Net/PeriodicAverage.lean`, `Net/GapAverage.lean`)
+- [x] conservation of the dressed charge, of the effective Hamiltonian and of local charges for
+  times exponential in `λ` (`Net/LocalSchriefferWolff/Conservation.lean`)
+- [x] the Gauss laws under `λ Σ_v G_v²` (violation per vertex at most `2 ‖H‖₀/λ` at all times)
+  and under `λ Σ_v c_v G_v` with coefficients that separate the values on small regions
+  (`Reduction/GaussPenaltyConservation.lean`); the compliant coefficients of 2007.00668 grow
+  exponentially with the volume (`hlmjh20_compliant_sequences.tex`)
+- [x] the second-order effective Hamiltonian as the first step of the iteration
+  (`Reduction/SchriefferWolffIteration.lean`)
+- [ ] the driven version of 1509.05386, infinite sets of sites, the number of colours of the
+  separating coefficients, and a lattice model as an instance
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
@@ -1801,9 +1846,11 @@ aside):
   symmetry of the ungauged state, the staggered representations
   (`Realization/FermionFockModes.lean`, `States/PEPS/Fermionic/`; 1710.11013, `transver`,
   `translink`, `gaugedstate`, `psiG`)
-- [ ] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
-  1710.11013 as an instance (`Realization/FermionPairing.lean`); `configProb_gaugeAct` for
-  unitary representations, from `fockInner_secondQ_secondQ`; compact groups with the Haar integral
+- [x] the Gaussian vertex and link operators `exp(T a†a†)`, `exp(B c†c†) Ω exp(B c†c†)†` of
+  1710.11013 as an instance (`States/PEPS/Fermionic/Gaussian.lean`), with necessary and sufficient
+  invariance conditions on `T - Tᵀ` and `B`, for any finite graph and any representations; phases
+  on the modes (`GaussianAbelian.lean`)
+- [ ] gauged fermionic PEPS for compact groups, with the Haar integral
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -1813,8 +1860,12 @@ aside):
 - [x] the Gaussian map (`Realization/FermionGaussian/Contraction.lean`):
   `Γ_out = M_A + M_B (M_D + Γ_in)⁻¹ M_Bᵀ` and the norm of the contraction (sign corrected,
   `zc17_gaussian_map_sign.tex`)
-- [ ] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant, through `IsGaussian.contract_norm`;
-  the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
+- [x] `p(𝒢)` of the Gaussian fermionic PEPS as a determinant
+  (`States/PEPS/Fermionic/GaussianProbability.lean`; 1710.11013, `normcalc`, `nrmtrace`,
+  `overlap`), with the constant of the norm, the output covariance matrix and the pure gauge case;
+  gauge invariance of `p(𝒢)` (`Gauged.lean`); the `ℤ₃` illustration of `appf`
+  (`Examples/PEPS/GaussianZ3.lean`)
+- [ ] the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
 - [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
   globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
   `th:BCScoeff`, `th:unpaired`, lines 991–1035)

@@ -1,0 +1,103 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Compliant Coefficients of the Linear Gauge Protection}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Halimeh, Lang, Mildenberger, Jiang and Hauke, \emph{Gauge-Symmetry Protection
+Using Single-Body Terms}, arXiv:2007.00668, \texttt{main.tex}, section
+\texttt{sec:theorem}, lines 197--281. The Gauss laws $G_j$ of $L$ vertices are
+protected by $VH_G$, $H_G=\sum_jc_jG_j$. The spectra of the $c_jG_j$ are integer
+(line 212), and the coefficients are \emph{compliant} (\texttt{eq:c\_j}, line 258):
+\begin{equation}\label{eq:compliant}
+  \sum_jc_jg_j=0\iff g=0 .
+\end{equation}
+They are normalized to $\max_j|c_j|=1$ (line 262). The conclusion (line 253) is
+$|\langle G_j\rangle_t|\le K(G_j)/V$ for an initial state with $g=0$, up to a time
+exponential in $V/V_0$ and independent of the volume. $V_0$ is a local energy.
+
+\section{Gap}
+
+\paragraph{The coefficients grow with the volume.} Let $c_j\in\mathbb Z$, let
+$g_j$ run over values containing $-1,0,1$, and let \eqref{eq:compliant} hold for
+all $g\in\{-1,0,1\}^L$. The sums $\sum_{j\in S}c_j$ over the $2^L$ subsets $S$ are
+pairwise different, because the difference of two of them is $\sum_jc_jg_j$ with
+$g_j\in\{-1,0,1\}$ not all zero. They are integers in an interval of length
+$\sum_j|c_j|$. Hence
+\begin{equation}\label{eq:pigeon}
+  2^L\le L\max_j|c_j|+1 .
+\end{equation}
+The theorem of arXiv:1509.05386 needs an integer spectrum of $H_G$. With
+$H_G=c_{\max}^{-1}\sum_jn_jG_j$, $n_j\in\mathbb Z$, $c_{\max}=\max_j|n_j|$, it applies
+to the coupling $V/c_{\max}$, and its condition $V/c_{\max}\ge V_0$ becomes
+$V\ge V_0(2^L-1)/L$. A strength $V$ independent of the volume does not suffice
+for this argument. If only some of the $g$ occur jointly, as for the constraint
+$\sum_jG_j=\mathrm{const.}$, \eqref{eq:pigeon} is to be read with the number of
+subsets whose differences all occur.
+
+\paragraph{The condition at zero is not sufficient for the argument.} The
+argument applies \texttt{eq:norm\_of\_operator} to $O=G_j$ and evolves
+$|\psi_0\rangle$ with $\widehat D$, which commutes with $H_G$ and therefore
+preserves the sector $g=0$. The inequality used is not valid with a constant
+independent of the volume at these times
+(\texttt{adhh15\_local\_observables.tex}). In the rotated frame the state is
+$Y|\psi_0\rangle$, which has a density of violations of the order $V^{-2}$ and is
+not in the kernel of $H_G$. There $\widehat D$ is not restricted by
+\eqref{eq:compliant}: it may move violations whose sums $\sum_jc_jg_j$ agree.
+
+\section{Correction}
+
+It is enough to separate all pairs of values, but only on regions of bounded
+size. Let $R\in\mathbb N$ and suppose that for every connected set $Z\ni v$ of at
+most $R$ vertices and all values $g,g'$ in the spectra
+\begin{equation}\label{eq:local}
+  \sum_{u\in Z}c_ug_u=\sum_{u\in Z}c_ug'_u\implies g_v=g'_v .
+\end{equation}
+Every operator on such a $Z$ that commutes with $H_G$ then commutes with $G_v$. The
+terms of $\widehat D$ on at most $R$ vertices do not change $G_v$ at all, those on
+more are of size $e^{-\kappa'(R+1)}$. With $\|G_v\|$ fixed,
+\[
+  \|\tau_t(G_v)-G_v\|\le2\|G_v\|\Bigl(\frac{\lambda_1}{\lambda}e^{\kappa_0-\kappa'}
+  +5|t|2^{-n}\|H\|_{\kappa_0}\Bigr),\qquad
+  \lambda\ge n\lambda_1,\quad n\ln2\le\kappa'(R+1),
+\]
+in the operator norm, at every vertex, with
+$\lambda_1=60\pi e^{-\kappa'}\|H\|_{\kappa_0}/(\kappa_0-\kappa')$. Here $\lambda$ multiplies
+the integer combination. The coefficients $c_u=m^{\chi(u)}$ satisfy
+\eqref{eq:local} if $m$ exceeds the differences of the values and the colouring
+$\chi$ is injective on the connected sets of at most $R$ vertices. The number of
+colours is bounded by the number of vertices within distance $R-1$ of a vertex.
+The coefficients are independent of $L$ but grow with $R$, that is, with the time
+of protection.
+
+For the two-body penalty $\lambda\sum_jG_j^2$ the violation per vertex,
+\texttt{eq:violation}, is at most $2\|H\|_0/\lambda$ at all times by the
+conservation of the energy, without the transformation and without a condition on
+$\lambda$.
+
+\section{Formal status}
+
+In \texttt{LGTLean/Net/CommutingCharges.lean}:
+\texttt{LGT.two\_pow\_card\_le\_of\_compliant} is \eqref{eq:pigeon},
+\texttt{LGT.commute\_of\_separates} the consequence of \eqref{eq:local}, and
+\texttt{LGT.separates\_pow} the coefficients $m^{\chi(u)}$. In
+\texttt{LGTLean/Reduction/GaussPenaltyConservation.lean}:
+\texttt{LGT.IsGaussFamily.linear\_protection},
+\texttt{LGT.IsGaussFamily.linear\_protection\_of\_coloring},
+\texttt{LGT.IsGaussFamily.linear\_violation\_le} and
+\texttt{LGT.IsGaussFamily.penalty\_violation\_le}. The bound on the number of
+colours is not formalized.
+
+\end{document}

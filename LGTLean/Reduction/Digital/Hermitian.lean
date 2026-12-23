@@ -40,6 +40,7 @@ and its parts (lines 430–446).
 ## Main results
 
 * `LGT.GaugeSystem.star_fermionHopping` — `(ψ†_x W(p) ψ_y)† = ψ†_y W(q) ψ_x`.
+* `LGT.Digital.conjTranspose_wilsonLoop` — in the group-element basis `W_□† = W_□̄`.
 * `LGT.Digital.conjTranspose_fermionHopping_link` — the hop back is the adjoint of the hop forward.
 * `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_partHamiltonian`,
   `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_fermionicHamiltonian`.
@@ -168,6 +169,32 @@ theorem isSelfAdjoint_fermionicHamiltonian [Fintype E] [Fintype P] [Fintype H]
   simp only [← hterm]
   exact Fintype.sum_bijective σ hσ.bijective _ _ fun _ ↦ rfl
 
+section Parts
+
+variable [Fintype E] {K : S.KogutSusskind P (E × Bool)} {ρ : P → P}
+  (hterm : ∀ i, K.fermionicTerm τ (linkHoppingSwap ρ i) = star (K.fermionicTerm τ i))
+include hterm
+
+omit [Fintype E] in
+/-- **The magnetic term is self-adjoint** when an involution `ρ` of the plaquettes sends every
+magnetic term to its adjoint: `H_B = Σ_□ (λ_B Tr U_□ + h.c.)` of arXiv:1607.08121,
+lines 389–397. -/
+theorem isSelfAdjoint_magnetic [Fintype P] (hρ : Function.Involutive ρ) :
+    IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) := by
+  rw [IsSelfAdjoint, star_sum]
+  exact Fintype.sum_bijective ρ hρ.bijective _ _ fun p ↦ (hterm (.inr (.inr (.inl p)))).symm
+
+/-- **The electric term is self-adjoint** when every electric term is. -/
+theorem isSelfAdjoint_electric : IsSelfAdjoint (S.electric K.electric) :=
+  isSelfAdjoint_sum _ fun e _ ↦ (hterm (.inl e)).symm
+
+omit [Fintype E] in
+/-- **The mass term is self-adjoint** when every mass term is. -/
+theorem isSelfAdjoint_mass : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v)) :=
+  isSelfAdjoint_sum _ fun v _ ↦ (hterm (.inr (.inl v))).symm
+
+end Parts
+
 /-- **Every term of hopping along every link and back is sent to its adjoint** by
 `linkHoppingSwap`, when the electric and mass terms are self-adjoint, the plaquette couplings and
 Wilson loops along `ρ` are the conjugates, the coupling back is the conjugate of the coupling
@@ -241,6 +268,18 @@ theorem conjTranspose_U_apply (e : E) (a b : n) : (S.U e a b)ᴴ = S.Urev e b a 
   congr 1
   funext q
   rw [Pi.star_apply, apply_inv_eq_star hD]
+
+include hQ hdiag hD in
+/-- **The Hermitian conjugate of a Wilson loop is the Wilson loop of the reversed loop**, in the
+group-element basis and for a unitary representation: `Tr U_□† = Tr U_□̄`. Source:
+arXiv:1607.08121, lines 389–397 and 527–531. -/
+theorem conjTranspose_wilsonLoop {x : V} (p : Λ.Path x x) :
+    (S.wilsonLoop p)ᴴ = S.wilsonLoop p.reverse := by
+  rw [wilsonLoop_eq_diagonal hQ hdiag, wilsonLoop_eq_diagonal hQ hdiag, diagonal_conjTranspose]
+  congr 1
+  funext q
+  simp only [Pi.star_apply, Lattice.Path.holonomy_reverse, Matrix.trace, Matrix.diag_apply,
+    star_sum, apply_inv_eq_star hD]
 
 include hQ hdiag hD in
 /-- **The hop back along a link is the adjoint of the hop forward**:
