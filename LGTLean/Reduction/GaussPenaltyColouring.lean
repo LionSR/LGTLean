@@ -40,6 +40,9 @@ exponentially with its size (`LGT.two_pow_card_le_of_compliant`); see
 * `LGT.IsGaussFamily.exists_linear_protection` — for a bound `N` on the balls of radius `R - 1`.
 * `LGT.IsGaussFamily.exists_linear_protection_of_degree_le` — for `N` colours on a graph of
   bounded degree.
+* `LGT.GaugeSystem.KogutSusskind.exists_linear_protection`,
+  `LGT.GaugeSystem.KogutSusskind.exists_linear_protection_of_degree` — the same for a
+  Kogut–Susskind Hamiltonian with gauge-breaking terms, in terms of its couplings.
 -/
 
 open Finset NormedSpace
@@ -175,5 +178,107 @@ theorem exists_linear_protection_of_degree_le (Γ : SimpleGraph V) [DecidableRel
     gcongr
 
 end IsGaussFamily
+
+namespace GaugeSystem.KogutSusskind
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
+  {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
+  [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
+  {𝒜 : Type*} [CStarAlgebra 𝒜] {S : GaugeSystem Λ D AL AM 𝒜} {τ : ∀ v, AM v} [LinearOrder V]
+  [Fintype V] {P H : Type*} [Fintype P] [Fintype H] [Fintype E]
+  {K : S.KogutSusskind P H} {h : E ⊕ V ⊕ P ⊕ H → 𝒜} {J : Type*} [Fintype J]
+  {T : J → Finset V} {W : J → 𝒜} (B : K.TermBounds h T W)
+
+/-- **The number of neighbours of a vertex** in the graph of the supports of the terms,
+`g + p (s - 1) + q (ℓ - 1) + b (r - 1)`. -/
+def TermBounds.neighbours : ℕ :=
+  B.degree + B.plaquettes * (B.plaquetteSize - 1) + B.hops * (B.hopSize - 1) +
+    B.breaking * (B.breakingSize - 1)
+
+theorem TermBounds.degree_supportGraph_le (x : V) :
+    (supportGraph (Sum.elim K.vertexSupport T)).degree x ≤ B.neighbours := by
+  have hsub : (supportGraph (Sum.elim K.vertexSupport T)).neighborFinset x ⊆
+      (supportGraph Λ.linkEnds).neighborFinset x ∪
+        (supportGraph fun p ↦ (K.plaquette p).2.vertices).neighborFinset x ∪
+        (supportGraph fun i ↦ (K.hop i).2.2.vertices).neighborFinset x ∪
+        (supportGraph T).neighborFinset x := fun y hy ↦ by
+    simp only [mem_union, SimpleGraph.mem_neighborFinset, supportGraph_adj] at hy ⊢
+    obtain ⟨hne, (e | v | p | i) | j, hx, hy⟩ := hy
+    · exact .inl (.inl (.inl ⟨hne, e, hx, hy⟩))
+    · simp only [Sum.elim_inl, vertexSupport, mem_singleton] at hx hy
+      exact absurd (hx.trans hy.symm) hne
+    · exact .inl (.inl (.inr ⟨hne, p, hx, hy⟩))
+    · exact .inl (.inr ⟨hne, i, hx, hy⟩)
+    · exact .inr ⟨hne, j, hx, hy⟩
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  refine (card_le_card hsub).trans ((card_union_le _ _).trans ?_)
+  refine Nat.add_le_add ((card_union_le _ _).trans (Nat.add_le_add ((card_union_le _ _).trans
+    (Nat.add_le_add ?_ ?_)) ?_)) ?_ <;> rw [SimpleGraph.card_neighborFinset_eq_degree]
+  · simpa using ManyBody.degree_supportGraph_le Λ.linkEnds B.card_links Λ.card_linkEnds_le x
+  · exact ManyBody.degree_supportGraph_le _ B.card_plaquettes B.card_plaquette x
+  · exact ManyBody.degree_supportGraph_le _ B.card_hops B.card_hop x
+  · exact ManyBody.degree_supportGraph_le _ B.card_breaking B.card_support x
+
+variable (hτ : ∀ v, τ v * τ v = 1) {Q : V → 𝒜} (hQ : S.IsGaussLaw τ Q)
+  (hsa : ∀ v, IsSelfAdjoint (Q v)) (hint : ∀ v, HasIntegerSpectrum (Q v)) {m : ℤ} (hm1 : 1 ≤ m)
+  (hm : ∀ u, ∀ μ ∈ spectrum ℝ (Q u), ∀ ν ∈ spectrum ℝ (Q u), |μ - ν| < m)
+  (hs : star (gather K.vertexSupport h) = gather K.vertexSupport h) (hW : ∀ j, IsSelfAdjoint (W j))
+  (hh : ∀ i, h i ∈ (S.vertexNet hτ hQ).region (K.vertexSupport i))
+  (hWT : ∀ j, W j ∈ (S.vertexNet hτ hQ).region (T j))
+include hsa hint hm1 hm hs hW hh hWT
+
+/-- **The linear protection of a lattice gauge theory with coefficients that do not depend on
+the volume.** Let `Γ` be a graph on the vertices in which the supports of the terms of the
+Kogut–Susskind Hamiltonian `H₀ = Σ_i h_i` and of the gauge-breaking terms `W_j` are connected, and
+whose balls of radius `R - 1` have at most `N` vertices. There are integers `1 ≤ c_v ≤ m^{N - 1}`
+such that, for `ln 2 / 2 ≤ κ' < κ₀` and `λ ≥ κ' (R + 1) λ₁ / ln 2`,
+`λ₁ = 60 π e^{-κ'} J(κ₀) / (κ₀ - κ')`, the evolution of `λ Σ_v c_v Q_v + H₀ + Σ_j W_j` satisfies
+`‖τ_t(Q_v) - Q_v‖ ≤ 2 ‖Q_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 10 |t| J(κ₀) e^{-κ' (R + 1)})`
+at every vertex and for all times. -/
+theorem exists_linear_protection (Γ : SimpleGraph V)
+    (hΓ : ∀ i, IsConnectedIn Γ (K.vertexSupport i)) (hΓT : ∀ j, IsConnectedIn Γ (T j)) {R N : ℕ}
+    (hR : 1 ≤ R) (hN : ∀ x, #(graphBall Γ x (R - 1)) ≤ N) :
+    ∃ c : V → ℤ, (∀ v, 1 ≤ c v ∧ c v ≤ m ^ (N - 1)) ∧
+      ∀ {κ₀ κ' lam : ℝ}, 0 < lam → Real.log 2 ≤ 2 * κ' → κ' < κ₀ →
+        κ' * (R + 1) / Real.log 2 * energyScale (B.strength κ₀) κ₀ κ' ≤ lam → ∀ (v : V) (t : ℝ),
+        ‖flow (lam • ∑ u, (c u : ℝ) • Q u + (∑ i, h i + ∑ j, W j)) t (Q v) - Q v‖ ≤
+          2 * ‖Q v‖ * (energyScale (B.strength κ₀) κ₀ κ' / lam * Real.exp (κ₀ - κ') +
+            10 * |t| * B.strength κ₀ * Real.exp (-(κ' * (R + 1)))) := by
+  obtain ⟨c, hc, h1⟩ :=
+    (hQ.isGaussFamily hτ hsa hint).exists_linear_protection hm1 hm Γ hR hN
+  refine ⟨c, hc, fun {κ₀ κ' lam} hl hκ' hκ hlam v t ↦ ?_⟩
+  have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have h3 := h1 (star_gather_sumElim (T := T) hs hW)
+    (by rintro (i | j); exacts [hh i, hWT j]) (by rintro (i | j); exacts [hΓ i, hΓT j]) hl hκ' hκ
+    (B.strength_nonneg κ₀) (B.siteStrength_le (by linarith)) hlam v t
+  simpa only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using h3
+
+/-- **The protection time of a lattice gauge theory as a function of the largest coefficient**, on
+any lattice: with `z ≥ 1` a bound on the number `g + p (s - 1) + q (ℓ - 1) + b (r - 1)` of
+neighbours of a vertex, for every `N ≥ 1` there are integers `1 ≤ c_v ≤ m^{N - 1}` such that, for
+`ln 2 / 2 ≤ κ' < κ₀` and `λ ≥ κ' (2 + ln N / ln (z + 1)) λ₁ / ln 2`,
+`‖τ_t(Q_v) - Q_v‖ ≤ 2 ‖Q_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 10 |t| J(κ₀) e^{-κ'} N^{-κ' / ln (z + 1)})`. -/
+theorem exists_linear_protection_of_degree {z N : ℕ} (hz : 1 ≤ z) (hB : B.neighbours ≤ z)
+    (hN : 1 ≤ N) :
+    ∃ c : V → ℤ, (∀ v, 1 ≤ c v ∧ c v ≤ m ^ (N - 1)) ∧
+      ∀ {κ₀ κ' lam : ℝ}, 0 < lam → Real.log 2 ≤ 2 * κ' → κ' < κ₀ →
+        κ' * (2 + Real.log N / Real.log (z + 1)) / Real.log 2 *
+          energyScale (B.strength κ₀) κ₀ κ' ≤ lam → ∀ (v : V) (t : ℝ),
+        ‖flow (lam • ∑ u, (c u : ℝ) • Q u + (∑ i, h i + ∑ j, W j)) t (Q v) - Q v‖ ≤
+          2 * ‖Q v‖ * (energyScale (B.strength κ₀) κ₀ κ' / lam * Real.exp (κ₀ - κ') +
+            10 * |t| * B.strength κ₀ *
+              (Real.exp (-κ') * (N : ℝ) ^ (-(κ' / Real.log (z + 1))))) := by
+  obtain ⟨c, hc, h1⟩ :=
+    (hQ.isGaussFamily hτ hsa hint).exists_linear_protection_of_degree_le hm1 hm
+      (supportGraph (Sum.elim K.vertexSupport T)) hz
+      (fun x ↦ (B.degree_supportGraph_le x).trans hB) hN
+  refine ⟨c, hc, fun {κ₀ κ' lam} hl hκ' hκ hlam v t ↦ ?_⟩
+  have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have h3 := h1 (star_gather_sumElim (T := T) hs hW)
+    (by rintro (i | j); exacts [hh i, hWT j]) (isConnectedIn_support _) hl hκ' hκ
+    (B.strength_nonneg κ₀) (B.siteStrength_le (by linarith)) hlam v t
+  simpa only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using h3
+
+end GaugeSystem.KogutSusskind
 
 end LGT
