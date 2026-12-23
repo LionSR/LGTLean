@@ -1684,8 +1684,16 @@ Stage 10, started:
 - [x] the inputs for `SU(2)` at nonzero magnetic coupling: column sums of a plaquette at most
   `625/16` for every spin cutoff (`Models/SU2Lattice/LinkBound.lean`), and at least `dist(x, y)`
   excited links between static charges of half-integer spin (`Models/SU2Lattice/ChargeSupport.lean`)
-- [ ] mass gap and linear confinement of `SU(2)` at nonzero magnetic coupling, uniform in the
-  volume and in the spin cutoff (a symmetry under product matrices in place of an abelian charge)
+- [x] **mass gap and linear confinement of `SU(2)` at nonzero magnetic coupling, uniform in the
+  volume and in the spin cutoff** `j ≤ N/2`, for the library's Kogut–Susskind Hamiltonian
+  (`Models/SU2Lattice/{TruncatedMatrix,MassGap,Confinement}.lean`): a unique ground state, gauge
+  invariant; every other gauge-invariant energy at least `E₀ + δ·girth`, `E₀ + 4δ` on the
+  hypercubic torus with `L ≥ 4`; every energy with static charges of half-integer spin at `x`, `y`
+  at least `E₀ + δ·dist(x, y)`; `δ = (3/8)g² − 4e|β|(5/2)^k d`
+  (`LGT.SU2Lattice.Untruncated.massGap_and_linearConfinement`,
+  `hypercubic_massGap_and_linearConfinement`). The nonabelian Gauss law enters through a dressing
+  that commutes with product symmetries (`Reduction/ProductVacuum/Symmetry.lean`)
+- [ ] the same for `SU(2)` with all spins (min–max values, `N → ∞`)
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,

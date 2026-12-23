@@ -39,8 +39,9 @@ finite system, not a transcription. This file mentions no gauge theory; it belon
 
 ## Main results
 
-* `LGT.ProductVacuum.IsWeakPerturbation.exists_cluster_solution` — the cluster equation has a
-  solution of small norm, uniformly in the number of sites and of states.
+* `LGT.ProductVacuum.IsWeakPerturbation.exists_cluster_solution_mem` — the cluster equation has a
+  solution of small norm in every subspace that it preserves, uniformly in the number of sites and
+  of states.
 -/
 
 open ManyBody
@@ -408,21 +409,16 @@ theorem continuous_step (h : IsWeakPerturbation o ε Φ Δ v k d) : Continuous h
     (PiLp.continuous_apply 1 _ x).comp (h1.clm_apply continuous_const)
   exact h2.neg.div_const _
 
-/-- **The cluster equation has a small neutral solution**, uniformly in the size of the system.
-There is `T` without vacuum component, of weight at most `1/(2k)` at every site and supported on
-neutral configurations, with `ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. The charge
-`q` is any function additive over disjoint excitations and preserved by the terms. -/
-theorem exists_cluster_solution (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : Type*}
-    [AddCommGroup Q] {q : Config X → Q}
-    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) :
-    ∃ T : Config X → ℂ, T o = 0 ∧ (∀ x, q x ≠ 0 → T x = 0) ∧
-      (∀ e, siteNorm o T e ≤ 1 / (2 * k)) ∧
+/-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
+the size of the system. There is `T` in the subspace `L`, without vacuum component and of weight at
+most `1/(2k)` at every site, with `ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
+theorem exists_cluster_solution_mem (h : IsWeakPerturbation o ε Φ Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, h.step T ∈ L) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o T e ≤ 1 / (2 * k)) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
         -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) := by
-  classical
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
-  set K : Set (Config X → ℂ) := {T | T o = 0 ∧ (∀ x, q x ≠ 0 → T x = 0) ∧
+  set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
     ∀ e, siteNorm o T e ≤ 1 / (2 * k)} with hK
   have hcont : ∀ e, Continuous fun T ↦ siteNorm o T e := fun e ↦ by
     unfold siteNorm
@@ -431,14 +427,10 @@ theorem exists_cluster_solution (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : T
   have hclosed : IsClosed K := by
     have h1 : IsClosed {T : Config X → ℂ | T o = 0} :=
       isClosed_eq (continuous_apply o) continuous_const
-    have h2 : IsClosed {T : Config X → ℂ | ∀ x, q x ≠ 0 → T x = 0} := by
-      simp only [Set.ofPred_forall]
-      exact isClosed_iInter fun x ↦ isClosed_iInter fun _ ↦
-        isClosed_eq (continuous_apply x) continuous_const
     have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o T e ≤ 1 / (2 * k)} := by
       simp only [Set.ofPred_forall]
       exact isClosed_iInter fun e ↦ isClosed_le (hcont e) continuous_const
-    exact h1.inter (h2.inter h3)
+    exact h1.inter (L.closed_of_finiteDimensional.inter h3)
   have hbdd : Bornology.IsBounded K := by
     refine (Metric.isBounded_closedBall (x := (0 : Config X → ℂ)) (r := 1 / (2 * k))).subset ?_
     rintro T ⟨h1, -, h3⟩
@@ -451,7 +443,9 @@ theorem exists_cluster_solution (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : T
       exact (norm_le_siteNorm o T he).trans (h3 e)
   have hconv : Convex ℝ K := by
     rintro T ⟨h1, h2, h3⟩ T' ⟨h1', h2', h3'⟩ a b ha hb hab
-    refine ⟨by simp [h1, h1'], fun x hx ↦ by simp [h2 x hx, h2' x hx], fun e ↦ ?_⟩
+    refine ⟨by simp [h1, h1'], ?_, fun e ↦ ?_⟩
+    · have h4 := L.add_mem (L.smul_mem (a : ℂ) h2) (L.smul_mem (b : ℂ) h2')
+      simpa only [Complex.coe_smul] using h4
     calc _ ≤ a * siteNorm o T e + b * siteNorm o T' e := by
           rw [siteNorm, siteNorm, siteNorm, Finset.mul_sum, Finset.mul_sum,
             ← Finset.sum_add_distrib]
@@ -469,28 +463,36 @@ theorem exists_cluster_solution (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : T
           · exact h3' e
       _ = _ := by rw [← add_mul, hab, one_mul]
   have hne : K.Nonempty :=
-    ⟨0, rfl, fun _ _ ↦ rfl, fun e ↦ by simp [siteNorm]⟩
+    ⟨0, rfl, L.zero_mem, fun e ↦ by simp [siteNorm]⟩
   have hmaps : Set.MapsTo h.step K K := by
     rintro T ⟨-, h2, h3⟩
-    refine ⟨by simp [step, h.energy_eq_zero], fun x hx ↦ ?_, h.siteNorm_step_le h3⟩
-    -- The right side of the equation is neutral.
-    have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian))
-        (diag fun x ↦ if q x = 0 then 1 else 0) := by
-      refine commute_conjExp (commute_creation_charge o hq h2 fun c ↦ if c = 0 then 1 else 0) ?_
-      rw [Interaction.hamiltonian, ofMatrix_sum]
-      exact Commute.sum_left _ _ _ fun p _ ↦
-        commute_ofMatrix_charge (hΦ p) fun c ↦ if c = 0 then 1 else 0
-    have h4 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
-    simp only [mul_apply_eq_comp, diag_ket, charge_vacuum o hq, ite_true, one_smul, diag_apply,
-      hx, ite_false, zero_mul] at h4
-    rw [step, h4, neg_zero, zero_div]
+    exact ⟨by simp [step, h.energy_eq_zero], hL T h2, h.siteNorm_step_le h3⟩
   obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
     (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv h.continuous_step.continuousOn
     hmaps
-  refine ⟨T, h1, h2, h3, fun x hx ↦ ?_⟩
+  refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
   conv_lhs => rw [← hfix, step]
   field_simp
+
+/-- **The cluster equation preserves neutral functions**: those supported on the configurations
+without charge, for a charge `q` additive over disjoint excitations and preserved by the terms. -/
+theorem step_eq_zero_of_charge (h : IsWeakPerturbation o ε Φ Δ v k d) {Q : Type*}
+    [AddCommGroup Q] {q : Config X → Q}
+    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
+    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) {T : Config X → ℂ}
+    (hT : ∀ x, q x ≠ 0 → T x = 0) (x : Config X) (hx : q x ≠ 0) : h.step T x = 0 := by
+  classical
+  have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian))
+      (diag fun x ↦ if q x = 0 then 1 else 0) := by
+    refine commute_conjExp (commute_creation_charge o hq hT fun c ↦ if c = 0 then 1 else 0) ?_
+    rw [Interaction.hamiltonian, ofMatrix_sum]
+    exact Commute.sum_left _ _ _ fun p _ ↦
+      commute_ofMatrix_charge (hΦ p) fun c ↦ if c = 0 then 1 else 0
+  have h4 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
+  simp only [mul_apply_eq_comp, diag_ket, charge_vacuum o hq, ite_true, one_smul, diag_apply,
+    hx, ite_false, zero_mul] at h4
+  rw [step, h4, neg_zero, zero_div]
 
 end IsWeakPerturbation
 
