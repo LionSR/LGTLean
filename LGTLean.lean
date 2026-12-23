@@ -24,6 +24,7 @@ import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
+import LGTLean.Examples.PEPS.SU2Untruncated
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1

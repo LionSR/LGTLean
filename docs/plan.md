@@ -1267,9 +1267,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   many sectors (`LGT.PEPS.RepBasis.gpeps_rowInvariant`); the `U(1)` state with all integer fluxes
   and charges, invariant for arbitrary weights and a nonzero physical vector for link weights of
   finite support (`Examples/PEPS/U1Untruncated.lean`, `LGT.PEPS.U1.integerVector_mem_physical`)
-- [ ] the Clebsch–Gordan vertex tensors of `SU(2)` with all spins on the legs; normalizable PEPS
-  with infinitely many nonzero coefficients, in an `ℓ²` space; move
-  `States/PEPS/FinsumMatrix.lean` to QICLean
+- [x] the Clebsch–Gordan vertex tensors of `SU(2)` with all spins on the legs, the links and the
+  matter: the sum over intermediate spins is finite by the triangle rule, `eqsym1` holds
+  (`LGT.PEPS.SU2CG.cgTensor_rowSym`), and the state is gauge invariant for arbitrary weights on
+  any finite lattice with two incoming and two outgoing links at every vertex
+  (`gpeps_cgTensor_rowInvariant`); for link weights of finite support it is a physical vector of
+  the untruncated theory with fermions, without matter, or with matter of all spins, nonzero under
+  an explicit condition on the weights (`Examples/PEPS/SU2Untruncated.lean`,
+  `spinVector_mem_physical`, `spinVector_ne_zero`)
+- [ ] normalizable PEPS with infinitely many nonzero coefficients, in an `ℓ²` space;
+  Clebsch–Gordan tensors at vertices of other valence (open boundaries); move
+  `States/PEPS/FinsumMatrix.lean` and `LGT.basisMatrix` to QICLean
 - [x] the link tensor `eqBten2` of 1511.08426 for any representation decomposed into sectors,
   and for finite groups the vertex tensors of `eqsym1` as group averages
   (`Examples/PEPS/RepresentationBasis.lean`)

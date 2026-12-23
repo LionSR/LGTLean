@@ -29,17 +29,18 @@ reading:
 
 tasks:
   # Theorems to prove, with what the library already has.
-  - id: lgt-su2-peps-all-spins
-    title: Clebsch-Gordan PEPS for SU(2) with all spins
+  - id: lgt-normalizable-peps
+    title: Gauge-invariant PEPS with infinitely many fluxes, as normalizable states
     kind: formal
     paper: arxiv/1511.08426
     url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zb15_finite_alphabets.tex
     summary: >-
-      The library proves gauge invariance of these states without truncation for U(1). For SU(2) the vertex tensors carry
-      finitely many spins on each leg. Extend them to all spins.
-      Done when: LGT.PEPS.RepBasis.gpeps_rowInvariant is applied to the SU(2) tensors with every spin on the links.
-    why: The paper builds these states for SU(2) as well as U(1).
-    adds: Clebsch-Gordan tensors over the infinite set of spins.
+      The library proves gauge invariance of these states without truncation for U(1) and SU(2). It treats them as vectors
+      only when finitely many coefficients are nonzero.
+      Done when: a summability condition on the weights gives a vector of the Hilbert space, fixed by every gauge
+      transformation.
+    why: States with a finite coupling have weights on all fluxes.
+    adds: The Hilbert space of the untruncated theory, with its unitary gauge action.
   - id: lgt-spin-networks-l2
     title: Spin networks as functions of the link variables, for any compact group
     kind: formal
