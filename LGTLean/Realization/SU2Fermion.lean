@@ -32,6 +32,7 @@ transformation of the matter).
 
 ## Main definitions
 
+* `LGT.SU2Fermion.siteBasis` — the occupation basis of the site.
 * `LGT.SU2Fermion.cdag`, `LGT.SU2Fermion.c`, `LGT.SU2Fermion.parity`.
 * `LGT.SU2Fermion.matter` — the site as matter of a gauge system.
 
@@ -39,6 +40,7 @@ transformation of the matter).
 
 * `LGT.SU2Fermion.isCAR`, `LGT.SU2Fermion.isJWString_parity` — the hypotheses of
   `LGT.GaugeSystem.jwAnnihilation_jwCreation`.
+* `LGT.SU2Fermion.chargeMatrix_siteBasis` — the site carries the representation `1 ⊕ D ⊕ det D`.
 * `LGT.SU2Fermion.charge_sq` — `(Q^α)² = ¼ (n_r - n_g)²`.
 -/
 
@@ -54,6 +56,13 @@ open SU2Half (ε)
 
 /-- The Fock space of two fermionic modes. -/
 abbrev Site := ℂ × (Fin 2 → ℂ) × ℂ
+
+/-- **The occupation basis of the site** `ℂ × ℂ² × ℂ`: the empty state (`Sum.inl ()`), the
+one-particle states of the two colours (`Sum.inr (Sum.inl a)`) and the pair
+(`Sum.inr (Sum.inr ())`). -/
+def siteBasis : Module.Basis (Unit ⊕ Fin 2 ⊕ Unit) ℂ Site :=
+  (Module.Basis.singleton Unit ℂ).prod
+    ((Pi.basisFun ℂ (Fin 2)).prod (Module.Basis.singleton Unit ℂ))
 
 /-- `c†_a`. -/
 def cdag (a : Fin 2) : Module.End ℂ Site where
@@ -235,6 +244,21 @@ def matter : Matter D (Module.End ℂ Site) where
     rw [secondQ_mul_c (N := D g⁻¹) (by rw [← map_mul, inv_mul_cancel, map_one])]
     simp only [Matrix.mulVec, dotProduct, liftMatrix_apply, Algebra.algebraMap_eq_smul_one,
       smul_mul_assoc, one_mul]
+
+/-- **The fermion site carries `1 ⊕ D ⊕ det D`**: in the basis `siteBasis`, the gauge
+transformation `g` acts by `1` on the empty state, by `D(g)` on the one-particle states and by
+`det D(g)` on the pair. -/
+theorem chargeMatrix_siteBasis (g : G) :
+    (matter D).chargeMatrix siteBasis g =
+      fromBlocks 1 0 0 (fromBlocks (D g) 0 0 (Matrix.of fun _ _ ↦ (D g).det)) := by
+  ext (i | i | i) (j | j | j) <;>
+    simp [Matter.chargeMatrix, LinearMap.toMatrixAlgEquiv_apply, siteBasis, matter, chargeHom]
+
+/-- The charge of the fermion site on the basis `siteBasis`. -/
+theorem charge_siteBasis (g : G) (x : Unit ⊕ Fin 2 ⊕ Unit) :
+    ((matter D).charge g : Module.End ℂ Site) (siteBasis x) =
+      ∑ x', (matter D).chargeMatrix siteBasis g x' x • siteBasis x' :=
+  Matter.charge_basis _ _ g x
 
 theorem parity_mem_invariants : parity ∈ (matter D).invariants :=
   (Matter.mem_invariants_iff _).mpr fun g ↦ (commute_parity_secondQ (D g)).symm

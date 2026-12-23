@@ -771,14 +771,16 @@ theorem IsInjectiveRegion.union_links [∀ e, Nonempty (D e)] {R : Finset (V ⊕
       exact ih'.union_link ha (hend.imp (Finset.mem_union_left _) (Finset.mem_union_left _))
         (hlri a (Finset.mem_insert_self _ _)).1 (hlri a (Finset.mem_insert_self _ _)).2
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [DecidableEq E] [∀ e, Fintype (D e)] in
 /-- A nonzero state has nonempty virtual alphabets. -/
 theorem nonempty_of_gpeps_ne_zero [Fintype V]
     (hΨ : gpeps Λ D A B ≠ 0) (e : E) : Nonempty (D e) := by
   by_contra h
   rw [not_nonempty_iff] at h
   have : IsEmpty (EndpointConfig D) := ⟨fun β ↦ isEmptyElim (β (e, true))⟩
-  exact hΨ (funext fun σ ↦ funext fun τ ↦ by simp [gpeps, network])
+  exact hΨ (funext fun σ ↦ funext fun τ ↦ by
+    rw [gpeps, contraction, finsum_of_isEmpty]
+    rfl)
 
 end PEPS
 

@@ -255,6 +255,10 @@ def monoNorm (J : ℕ) (a : Fin (J + 1)) : ℝ :=
 theorem monoNorm_pos (J : ℕ) (a : Fin (J + 1)) : 0 < monoNorm J a :=
   Real.sqrt_pos.2 (by positivity)
 
+/-- The Fischer norms, as complex numbers, do not vanish. -/
+theorem monoNorm_ne_zero (J : ℕ) (a : Fin (J + 1)) : ((monoNorm J a : ℝ) : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.2 (monoNorm_pos J a).ne'
+
 private theorem sqrt_div_sqrt_of_eq_mul {p q r : ℕ} (h : p = r * q) (hq : q ≠ 0) :
     √(p : ℝ) / √(q : ℝ) = √(r : ℝ) := by
   subst h
@@ -433,6 +437,13 @@ theorem blockBasis_apply (J : ℕ) (a b : Fin (J + 1)) :
   · obtain ⟨rfl, rfl⟩ := h
     simp
   · simp [h]
+
+/-- The vectors of `LGT.SU2Irreps.blockBasis` are the matrix units rescaled by quotients of the
+complex Fischer norms. -/
+theorem blockBasis_eq_single (J : ℕ) (m n : Fin (J + 1)) :
+    blockBasis J (m, n) =
+      Matrix.single m n (((monoNorm J m : ℝ) : ℂ) / ((monoNorm J n : ℝ) : ℂ)) := by
+  rw [blockBasis_apply, Complex.ofReal_div]
 
 /-- The coefficients of a block in `LGT.SU2Irreps.blockBasis` are the entries of its orthonormal
 form. -/

@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Net.BasisInner
-import LGTLean.Realization.RepresentationBasisSpinNetwork
+import LGTLean.Realization.RepresentationBasis
 
 /-!
 # The strong-coupling flux tube minimizes the expectation of the electric energy

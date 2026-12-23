@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauged Fermionic PEPS: Finite Groups and Finite Lattices}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Combining tensor networks with Monte Carlo methods for
+lattice gauge theories}, arXiv:1710.11013, file \texttt{MC.tex}. The gauge group
+is ``finite or Lie'' (line 58) and the lattice is $\mathbb Z^d$ (line 55). The
+state is $|\Psi\rangle=\int\mathcal{DG}\,|\mathcal G\rangle|\psi(\mathcal
+G)\rangle$ (\texttt{psibig}, lines 63--68), with $\langle g'|g\rangle$ a delta
+distribution for an infinite group; the footnote of line 68 replaces the
+integral by a sum for a finite group. Expectation values are averages over
+$p(\mathcal G)=\langle\psi(\mathcal G)|\psi(\mathcal G)\rangle/\int\mathcal
+D\mathcal G'\langle\psi(\mathcal G')|\psi(\mathcal G')\rangle$ (lines
+197--206 and 525--587).
+
+\section{Deviation}
+
+The formal statements treat a finite gauge group $G$, with the sum over $G$ for
+the integral, on an arbitrary finite lattice (vertices and oriented links, with
+loops and multiple links allowed). For a finite group this is the source's own
+reading. In three respects the statements are more general than the source: the
+operators $A(\mathbf x)$ are arbitrary even invariant operators of the modes of a
+vertex, not only the Gaussian ones; the representations on the physical modes and
+on the two ends of a link are arbitrary, the source's staggered assignment being
+one choice; and the expansion, the criterion for gauge invariance and the
+averages over $p$ hold for every family $\psi(\mathcal G)$ of matter states. The
+covariance $\theta_k|\psi(\mathcal G)\rangle=|\psi(k\cdot\mathcal G)\rangle$ is
+proved for every group, finite or not.
+
+The expectation value of a normalized state requires $|\Psi\rangle\neq0$, which
+the source does not state. It is a hypothesis of the statement
+$\sum_{\mathcal G}p(\mathcal G)=1$ only.
+
+\section{Elimination plan}
+
+For a compact group the state $|\Psi\rangle$ is the function
+$\mathcal G\mapsto\psi(\mathcal G)$, which is a continuous function on $G^E$ with
+values in the finite-dimensional Fock space, because the representations are
+continuous. It is an element of $L^2(G^E)\otimes\Lambda(\mathbb C^N)$ for the Haar
+measure, the gauge transformations act on it by translation of the argument, and
+gauge invariance follows from the same covariance. The averages over $p$ become
+integrals of continuous functions. The lattice $\mathbb Z^d$ enters the source only
+through finite lattices, on which the states are defined.
+
+\end{document}

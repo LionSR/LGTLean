@@ -5,7 +5,6 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Rep.PiKroneckerRepresentation
 
-
 /-!
 # Operators preserving the sectors of a graded basis
 
@@ -44,32 +43,11 @@ averaging over the group is used.
   operator of a block.
 * `LGT.SectorBasis.finiteBlockOperators`, `LGT.SectorBasis.invariantOperators` — the operators
   with finitely many nonzero blocks, and those commuting with a family of operators.
-* `Matrix.repIntertwiners` — the matrices intertwining two matrix representations.
 -/
 
 open Matrix
 
 noncomputable section
-
-namespace Matrix
-
-variable {H : Type*} [Group H] {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι']
-  [DecidableEq ι']
-
-/-- **The intertwiners of two matrix representations** `S` and `S'` of a group: the matrices `M`
-with `S(h) M = M S'(h)` for every `h`. -/
-def repIntertwiners (S : H →* Matrix ι ι ℂ) (S' : H →* Matrix ι' ι' ℂ) :
-    Submodule ℂ (Matrix ι ι' ℂ) where
-  carrier := {M | ∀ h, S h * M = M * S' h}
-  add_mem' {M M'} hM hM' h := by rw [Matrix.mul_add, Matrix.add_mul, hM h, hM' h]
-  zero_mem' h := by rw [Matrix.mul_zero, Matrix.zero_mul]
-  smul_mem' c M hM h := by rw [Matrix.mul_smul, Matrix.smul_mul, hM h]
-
-theorem mem_repIntertwiners {S : H →* Matrix ι ι ℂ} {S' : H →* Matrix ι' ι' ℂ}
-    (M : Matrix ι ι' ℂ) : M ∈ repIntertwiners S S' ↔ ∀ h, S h * M = M * S' h :=
-  Iff.rfl
-
-end Matrix
 
 namespace LGT
 
@@ -236,11 +214,14 @@ variable {P : Submodule ℂ W}
 
 /-- **The fixed vectors are spanned by the vectors of spanning families of the invariants of
 the sectors**: if `P` is the subspace of vectors fixed by every `θ_h` and the invariants of `S j`
-are spanned by `F j`, then `P` is spanned by the vectors `sectorEmb j c`, `c ∈ F j`. -/
+are spanned by the arrays `c j t` of the parameters `t` with `p j t`, then `P` is spanned by the
+vectors `sectorEmb j (c j t)`. -/
 theorem eq_span_sectorEmb (hθ : ∀ h, IsSectorAction b (θ h) fun j ↦ S j h)
-    (hP : ∀ Ψ, Ψ ∈ P ↔ ∀ h, θ h Ψ = Ψ) {F : ∀ j, Set (α j → ℂ)}
-    (hF : ∀ j, (mulVecRepresentation (S j)).invariants = Submodule.span ℂ (F j)) :
-    P = Submodule.span ℂ {Ψ | ∃ j, ∃ c ∈ F j, Ψ = sectorEmb b j c} := by
+    (hP : ∀ Ψ, Ψ ∈ P ↔ ∀ h, θ h Ψ = Ψ) {τ : J → Type*} {p : ∀ j, τ j → Prop}
+    {c : ∀ j, τ j → α j → ℂ}
+    (hF : ∀ j, (mulVecRepresentation (S j)).invariants =
+      Submodule.span ℂ {x | ∃ t, p j t ∧ x = c j t}) :
+    P = Submodule.span ℂ {Ψ | ∃ j t, p j t ∧ Ψ = sectorEmb b j (c j t)} := by
   classical
   refine le_antisymm (fun Ψ hΨ ↦ ?_) (Submodule.span_le.mpr ?_)
   · rw [eq_sum_sectorEmb b Ψ]
@@ -248,12 +229,12 @@ theorem eq_span_sectorEmb (hθ : ∀ h, IsSectorAction b (θ h) fun j ↦ S j h)
     have hj := (forall_apply_eq_self_iff hθ Ψ).mp ((hP Ψ).mp hΨ) j
     rw [hF j] at hj
     refine Submodule.span_mono ?_ (Submodule.apply_mem_span_image_of_mem_span (sectorEmb b j) hj)
-    rintro _ ⟨c, hc, rfl⟩
-    exact ⟨j, c, hc, rfl⟩
-  · rintro _ ⟨j, c, hc, rfl⟩
+    rintro _ ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+    exact ⟨j, t, ht, rfl⟩
+  · rintro _ ⟨j, t, ht, rfl⟩
     refine (hP _).mpr (apply_sectorEmb_eq_self hθ ?_)
     rw [hF j]
-    exact Submodule.subset_span hc
+    exact Submodule.subset_span ⟨t, ht, rfl⟩
 
 /-- **The fixed vectors of a sector** are the vectors of its invariant coefficient arrays. -/
 theorem inf_sector_eq_map (hθ : ∀ h, IsSectorAction b (θ h) fun j ↦ S j h)
@@ -467,53 +448,57 @@ theorem sectorOp_mem_invariantOperators (hθ : ∀ h, IsSectorAction b (θ h) fu
     rw [block_sectorOp_of_ne b h]
     exact zero_mem _
 
+variable {τ : J → J → Type*} {p : ∀ j j', τ j j' → Prop}
+  {m : ∀ j j', τ j j' → Matrix (α j) (α j') ℂ}
+
 /-- **The invariant operators with finitely many nonzero blocks are spanned by the operators of
 spanning families of the intertwining blocks**: if the intertwiners from `S j'` to `S j` are
-spanned by `F j j'`, the invariant operators are spanned by the operators `sectorOp j j' M`,
-`M ∈ F j j'`. -/
+spanned by the blocks `m j j' t` of the parameters `t` with `p j j' t`, the invariant operators are
+spanned by the operators `sectorOp j j' (m j j' t)`. -/
 theorem invariantOperators_eq_span (hθ : ∀ h, IsSectorAction b (θ h) fun j ↦ S j h)
-    {F : ∀ j j', Set (Matrix (α j) (α j') ℂ)}
-    (hF : ∀ j j', repIntertwiners (S j) (S j') = Submodule.span ℂ (F j j')) :
+    (hF : ∀ j j', repIntertwiners (S j) (S j') =
+      Submodule.span ℂ {M | ∃ t, p j j' t ∧ M = m j j' t}) :
     invariantOperators b θ =
-      Submodule.span ℂ {O | ∃ j j', ∃ M ∈ F j j', O = sectorOp b j j' M} := by
+      Submodule.span ℂ {O | ∃ j j' t, p j j' t ∧ O = sectorOp b j j' (m j j' t)} := by
   refine le_antisymm (fun O hO ↦ ?_) (Submodule.span_le.mpr ?_)
   · rw [eq_sum_sectorOp b hO.1]
-    refine Submodule.sum_mem _ fun p _ ↦ ?_
-    have hp := (commute_iff_mem_repIntertwiners hθ O).mp hO.2 p.1 p.2
-    rw [hF] at hp
+    refine Submodule.sum_mem _ fun q _ ↦ ?_
+    have hq := (commute_iff_mem_repIntertwiners hθ O).mp hO.2 q.1 q.2
+    rw [hF] at hq
     refine Submodule.span_mono ?_
-      (Submodule.apply_mem_span_image_of_mem_span (sectorOpLinear b p.1 p.2) hp)
-    rintro _ ⟨M, hM, rfl⟩
-    exact ⟨p.1, p.2, M, hM, rfl⟩
-  · rintro _ ⟨j, j', M, hM, rfl⟩
+      (Submodule.apply_mem_span_image_of_mem_span (sectorOpLinear b q.1 q.2) hq)
+    rintro _ ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+    exact ⟨q.1, q.2, t, ht, rfl⟩
+  · rintro _ ⟨j, j', t, ht, rfl⟩
     refine sectorOp_mem_invariantOperators hθ ?_
     rw [hF]
-    exact Submodule.subset_span hM
+    exact Submodule.subset_span ⟨t, ht, rfl⟩
 
 /-- **Every invariant operator is, block by block, a combination of the operators of a spanning
 family of the intertwining blocks**: a linear operator, finite in its blocks or not, commutes
 with every `θ_h` exactly when, for every pair of sectors, the operator of its block is a finite
-combination of the operators `sectorOp j j' M`, `M ∈ F j j'`. -/
+combination of the operators `sectorOp j j' (m j j' t)`, `p j j' t`. -/
 theorem commute_iff_sectorOp_mem_span (hθ : ∀ h, IsSectorAction b (θ h) fun j ↦ S j h)
-    {F : ∀ j j', Set (Matrix (α j) (α j') ℂ)}
-    (hF : ∀ j j', repIntertwiners (S j) (S j') = Submodule.span ℂ (F j j'))
-    (O : Module.End ℂ W) :
+    (hF : ∀ j j', repIntertwiners (S j) (S j') =
+      Submodule.span ℂ {M | ∃ t, p j j' t ∧ M = m j j' t}) (O : Module.End ℂ W) :
     (∀ h, Commute (θ h) O) ↔
       ∀ j j', sectorOp b j j' (block b j j' O) ∈
-        Submodule.span ℂ (sectorOp b j j' '' F j j') := by
+        Submodule.span ℂ {O' | ∃ t, p j j' t ∧ O' = sectorOp b j j' (m j j' t)} := by
   rw [commute_iff_mem_repIntertwiners hθ]
   refine forall₂_congr fun j j' ↦ ?_
   rw [hF]
   constructor
   · intro h
-    have h' := Submodule.apply_mem_span_image_of_mem_span (sectorOpLinear b j j') h
-    rwa [sectorOpLinear_apply] at h'
+    refine Submodule.span_mono ?_
+      (Submodule.apply_mem_span_image_of_mem_span (sectorOpLinear b j j') h)
+    rintro _ ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+    exact ⟨t, ht, rfl⟩
   · intro h
     have h' := Submodule.apply_mem_span_image_of_mem_span (block b j j') h
     rw [block_sectorOp] at h'
     refine Submodule.span_mono ?_ h'
-    rintro _ ⟨_, ⟨M, hM, rfl⟩, rfl⟩
-    rwa [block_sectorOp]
+    rintro _ ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+    exact ⟨t, ht, block_sectorOp b j j' _⟩
 
 end Invariant
 

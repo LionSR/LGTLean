@@ -240,7 +240,7 @@ theorem gpeps_trivialLinkTensor [∀ e, DecidableEq (D e)]
     (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ) (σ : (v : V) → P v)
     (τ : (e : E) → PUnit.{u + 1}) :
     gpeps Λ D A (trivialLinkTensor D) σ τ = network Λ.src Λ.dst D A (fun _ ↦ 1) σ :=
-  rfl
+  gpeps_eq_network _ _ _ _ _ _
 
 /-- A product of operators on the sites, acting on the state of the trivial link tensors with
 trivial link transformations, acts on the projected entangled pair state with identity bond
@@ -251,7 +251,7 @@ theorem gaugeOp_trivialLinkTensor [∀ e, DecidableEq (D e)]
     gaugeOp Λ Q (fun _ ↦ (1 : G →* Matrix PUnit.{u + 1} PUnit.{u + 1} ℂ))
       (fun _ ↦ 1) k (gpeps Λ D A (trivialLinkTensor D)) σ τ =
       ∑ σ', (∏ v, Q v (k v) (σ v) (σ' v)) * network Λ.src Λ.dst D A (fun _ ↦ 1) σ' := by
-  simp [gaugeOp, applyProduct, gpeps_trivialLinkTensor]
+  simp [gaugeOp_eq_applyProduct, applyProduct_apply, gpeps_trivialLinkTensor]
 
 /-- **A local on-site symmetry acts trivially on the vertex tensors, for invertible
 neighbourhoods.** Let `ψ(A)` be the projected entangled pair state of the vertex tensors `A` with
@@ -294,7 +294,8 @@ theorem vertexTensor_invariant_of_onsite_symmetry [∀ e, DecidableEq (D e)]
     hfart hfaro
     (fun e _ ↦ ⟨isLeftInjective_of_sum_smul_eq_one (hunit e),
       isRightInjective_of_sum_smul_eq_one (hunit e)⟩) hΨ
-    fun g ↦ funext fun σ ↦ funext fun τ ↦ by rw [gaugeOp_trivialLinkTensor, hsym]; rfl
+    fun g ↦ funext fun σ ↦ funext fun τ ↦ by
+      rw [gaugeOp_trivialLinkTensor, hsym, gpeps_trivialLinkTensor]
   -- the trivial link tensors force the representations at `v₀` to be trivial
   have hone : ∀ (e : E) (g : G), (∑ t' : PUnit.{u + 1}, ((fun _ ↦ 1 : (e : E) →
       G →* Matrix PUnit.{u + 1} PUnit.{u + 1} ℂ) e) g PUnit.unit t' • trivialLinkTensor D e t') =

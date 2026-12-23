@@ -200,7 +200,8 @@ theorem gpeps_gaugedVertex (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P 
         if ∀ e, τ e = k (Λ.src e) * (k (Λ.dst e))⁻¹ then
           ∑ σ', (∏ v, Q v (k v) (σ v) (σ' v)) * network Λ.src Λ.dst D A (fun _ ↦ 1) σ'
         else 0 := by
-  unfold gpeps gaugedVertex gaugedLink
+  rw [gpeps_eq_network]
+  unfold gaugedVertex gaugedLink
   rw [network_copyProd, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [linkCopy, Matrix.of_apply]

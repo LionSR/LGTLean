@@ -23,8 +23,8 @@ Cirac and Bañuls, arXiv:1505.04441, lines 74–78.
 
 ## Main definitions
 
-* `LGT.SU2Lattice.siteBasis` — the occupation basis of a site.
-* `LGT.SU2Lattice.siteOccupation` — the fermion number of a basis state.
+* `LGT.SU2Lattice.siteOccupation` — the fermion number of a state of the occupation basis
+  `LGT.SU2Fermion.siteBasis`.
 
 ## Main results
 
@@ -42,12 +42,7 @@ namespace LGT
 namespace SU2Lattice
 
 open DiracSea
-
-/-- The occupation basis of a two-colour site: the empty state `|0⟩` (`inl`), the singly
-occupied states `ψ†_a |0⟩` (`inr (inl a)`) and the doubly occupied state (`inr (inr)`). -/
-def siteBasis : Module.Basis (Unit ⊕ Fin 2 ⊕ Unit) ℂ SU2Fermion.Site :=
-  (Module.Basis.singleton Unit ℂ).prod
-    ((Pi.basisFun ℂ (Fin 2)).prod (Module.Basis.singleton Unit ℂ))
+open SU2Fermion (siteBasis)
 
 /-- The fermion number of a basis state. -/
 def siteOccupation : Unit ⊕ Fin 2 ⊕ Unit → ℕ :=

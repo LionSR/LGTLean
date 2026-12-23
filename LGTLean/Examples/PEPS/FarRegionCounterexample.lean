@@ -278,6 +278,7 @@ theorem vertex_relation_one (h : G) (η : LocalConfig lat.src lat.dst bond 1)
 /-- **The state is gauge invariant** under every gauge transformation. -/
 theorem gauge_invariant (k : Fin 2 → G) :
     gaugeOp lat matterRep srcRep dstRep k (gpeps lat bond vtx lnk) = gpeps lat bond vtx lnk := by
+  rw [gaugeOp_eq_applyProduct]
   refine applyProduct_gpeps lat bond vtx lnk _ _ (Xh := fun _ ↦ (pauli (k 1))ᵀ)
     (Yh := fun _ ↦ pauli (k 1)) (Xt := fun _ ↦ pauli (k 1)) (Yt := fun _ ↦ (pauli (k 1))ᵀ)
     (fun _ ↦ pauli_mul_transpose _) (fun _ ↦ pauli_mul_transpose _) (fun e τ ↦ ?_)
@@ -292,7 +293,8 @@ theorem gauge_invariant (k : Fin 2 → G) :
 /-! ### The state is nonzero -/
 
 theorem gpeps_zero : gpeps lat bond vtx lnk (fun _ ↦ (0, 0)) (fun _ ↦ (0, 0)) = 1 := by
-  unfold gpeps network bondWeight
+  rw [gpeps_eq_network]
+  unfold network bondWeight
   rw [Finset.sum_eq_single (fun _ ↦ 0)]
   · simp [lnk, vtx]
   · intro β _ hβ

@@ -4,8 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Link
+import LGTLean.Net.BasisInner
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.StdBasis
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # The link in the representation basis, and its truncations
@@ -39,6 +43,9 @@ Clebsch–Gordan weights this is `Σ_K dim K / dim J`, which equals `dim j` exac
 
 ## Main definitions
 
+* `LGT.RepBasis.unitBasis` — the matrix units of the blocks, a basis of the link space.
+* `LGT.RepBasis.stateBasis` — the product basis of a state space with matter from bases of the
+  matter and of the blocks.
 * `LGT.RepBasis.blockOp` — the operator `Ψ ↦ (Σ_J a_{JK} Ψ_J b_{JK})_K`.
 * `LGT.RepBasis.Coupling` — intertwiners for the link variable and its reverse.
 * `LGT.RepBasis.Coupling.gaugeLink` — the link in the representation basis, a gauge link.
@@ -372,6 +379,51 @@ theorem trace_Urev_mul_U (C : Coupling D Dj)
     · simp
 
 end Coupling
+
+/-! ### The basis of matrix units -/
+
+variable (d) in
+/-- **The matrix units of the blocks**, `|J, m, n⟩ = E_{mn}` in the block `J`: a basis of the link
+space. -/
+def unitBasis : Module.Basis (Σ J, d J × d J) ℂ (Space d) :=
+  DFinsupp.basis fun J ↦ Matrix.stdBasis ℂ (d J) (d J)
+
+theorem unitBasis_apply (k : Σ J, d J × d J) :
+    unitBasis d k = DFinsupp.single k.1 (Matrix.single k.2.1 k.2.2 1) := by
+  rw [unitBasis, ManyBody.dfinsuppBasis_apply, Matrix.stdBasis_eq_single]
+
+omit [∀ J, DecidableEq (d J)] in
+/-- A block placed in the summand `J` is the combination of the matrix units of that block with
+its entries as coefficients. -/
+theorem single_eq_sum_unitBasis (J : ι) (X : Matrix (d J) (d J) ℂ) :
+    (DFinsupp.single J X : Space d) = ∑ p : d J × d J, X p.1 p.2 • unitBasis d ⟨J, p⟩ := by
+  classical
+  have h : ∀ Y : Matrix (d J) (d J) ℂ,
+      (DFinsupp.single J Y : Space d) = DFinsupp.lsingle (R := ℂ) J Y := fun _ ↦ rfl
+  rw [Fintype.sum_prod_type]
+  simp only [unitBasis_apply, h, ← map_smul, ← map_sum]
+  congr 1
+  conv_lhs => rw [matrix_eq_sum_single X]
+  simp [Matrix.smul_single]
+
+section StateBasis
+
+open scoped TensorProduct
+
+variable (d) {V E : Type*} (MM : V → Type*) [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+
+/-- **The product basis of the state space**: the products over the vertices and links of a
+basis `bM v` of the matter at every vertex and, on every link, of the union over the blocks `J`
+of a basis `bJ J` of the block `V_J ⊗ V_J^*`. For orthonormal `bM v` and `bJ J`,
+`ManyBody.basisInner (stateBasis d MM bM bJ)` is the inner product of the state space. -/
+def stateBasis [Finite V] [Finite E] {κM : V → Type*} (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
+    {κ : ι → Type*} (bJ : ∀ J, Module.Basis (κ J) ℂ (Matrix (d J) (d J) ℂ)) :
+    Module.Basis ((∀ v, κM v) × (E → Σ J, κ J)) ℂ
+      ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)) :=
+  (Basis.piTensorProduct bM).tensorProduct
+    (Basis.piTensorProduct fun _ : E ↦ DFinsupp.basis bJ)
+
+end StateBasis
 
 end RepBasis
 

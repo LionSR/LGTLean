@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{Source}
 
@@ -45,9 +45,9 @@ section states the normal-subgroup result in this case (lines 397--407).
 
 Both results are formalized for on-site symmetries, for a finite group. For
 matrix product operator symmetries the gauged matrix product state is now
-formalized as well, and of the normal-subgroup statements the invariance of
-$\mathcal G_N$ under $U_n$ and $\hat u^{[i]}_n$ (see the elimination plan); the
-relations of $\hat U_g$ remain on-site only.
+formalized as well, and so are the normal-subgroup statements: the invariance
+of $\mathcal G_N$ under $U_n$ and $\hat u^{[i]}_n$, and the relations of the
+operators $\hat U_g$ (see the elimination plan).
 \begin{itemize}
   \item The normal-subgroup statements are proved on every finite lattice,
     with the group-element links $\mathbb C[N]$ and
@@ -81,8 +81,8 @@ group law and the commutation of neighbouring $\hat u_g$ (lines 709--842) are
 the first step; the gauging map on the periodic chain, its explicit form
 \texttt{eq:gaugeop} and $\mathcal G U_g=\mathcal G$ (lines 852--988) the
 second. Both are now formalized (below), and so are the gauged matrix product
-state and the restriction to a subgroup (below). The relations of the operators
-$\hat U_g$ of \texttt{eq:defUhat} remain open.
+state, the restriction to a subgroup and the relations of the operators
+$\hat U_g$ of \texttt{eq:defUhat} (below).
 
 The first step uses only hypotheses of the source: a finite group (line
 588), injective tensors $T_g$ (line 452), exact fusion tensors
@@ -137,6 +137,24 @@ and $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$ for $n\in N$ (lines 1079--1080);
 the second uses the group law of the local operators and with it injectivity
 of the tensors $T_g$ (line 452). Normality of $N$ is not used for these.
 
+The operator $\hat U_g$ of \texttt{eq:defUhat} is the matrix product operator
+with the tensor $T_g$ on every site and, on the edge between the virtual
+indices $b$ (right leg of $T_g$ at the site to the left) and $b'$ (left leg of
+$T_g$ at the site to the right), the operator $L_g^{b'}R_g^b$ built from the
+edge factors of $\hat u_g$, restricted to the blocks of $N$; it takes the
+block $n$ to $gng^{-1}$. The group law \texttt{eq:Uhatgrouprop} uses
+\texttt{eq:commUsimp} (with the matrices $Z_g$), the fusion of the edge
+factors (with injectivity, through the fusion trees above) and normality of
+$N$. The relation \texttt{eq:UhatGNprop} is proved from \texttt{eq:gaugeop}
+for $\mathcal G_N$ on both sides: $T_g$ over $\bigoplus_{n\in N}T_n$ is fused by
+$W_{g,n}$ and $\bigoplus_{n\in N}T_n$ over $T_g$ by $W_{n,g}$; after moving the
+fusion tensors around the trace both sides carry the edge tensors of $G$ on
+the coset $gN=Ng$. It uses exact fusion, the trivial associator, the
+matrices $Z_g$, the vector $\ket v$ and normality, but not injectivity. The
+display after \texttt{eq:UhatGNprop} then follows from
+$\mathcal G_NU_n=\mathcal G_N$, $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$ and the
+group law $U_aU_b=U_{ab}$ on the chain. These are the source's hypotheses.
+
 In \texttt{eq:vectore} the source writes $\bra v$ on the leg of $W_{g,e}$
 pointing left; this is read as the contraction with the components $v_l$,
 which is how $\ket v$ enters the gauging map (lines 852--857).
@@ -181,8 +199,11 @@ along a homomorphism (\texttt{LGT.MPOGauging.isExactFusion\_comap},
 \texttt{isZMatrix\_comap}), $\mathcal G_NU_n=\mathcal G_N$
 (\texttt{gaugingMap\_subtype\_mul\_mpo}) and
 $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$
-(\texttt{placeOp\_localOp\_mul\_gaugingMap\_subtype}). Open: the operators
-$\hat U_g$ of \texttt{eq:defUhat} and the relations \texttt{eq:Uhatgrouprop}
-and \texttt{eq:UhatGNprop} for matrix product operator symmetries.
+(\texttt{placeOp\_localOp\_mul\_gaugingMap\_subtype}).
+\texttt{LGTLean/States/MPOGauging/ResidualSymmetry.lean}: $\hat U_g$
+(\texttt{LGT.MPOGauging.uhat}, with the edge operator \texttt{uhatEdge}),
+\texttt{eq:Uhatgrouprop} (\texttt{LGT.MPOGauging.uhat\_mul}),
+\texttt{eq:UhatGNprop} (\texttt{LGT.MPOGauging.uhat\_mul\_gaugingMap}) and the
+display after it (\texttt{LGT.MPOGauging.uhat\_mul\_localOp\_mul\_gaugingMap}).
 
 \end{document}
