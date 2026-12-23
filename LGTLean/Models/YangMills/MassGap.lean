@@ -44,6 +44,11 @@ The proof compresses `H` to a gauge-invariant cutoff of the links that contains 
 where the vacuum has a gauge-invariant dressing (`LGTLean/Models/YangMills/CutoffHamiltonian.lean`)
 with constants that do not depend on the cutoff.
 
+**Scope restriction (finite lattice, min–max values):** the source works on the infinite lattice, at
+order zero in the magnetic term; the spectrum of the self-adjoint operator defined by `H` is
+expressed by min–max values on a dense subspace. See
+`docs/paper-gaps/zcr16_sun_strong_coupling_gap.tex`.
+
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham` (line 699); of the strong-coupling
 picture: lines 1095–1157. The bounds with the magnetic term are ours.
 -/

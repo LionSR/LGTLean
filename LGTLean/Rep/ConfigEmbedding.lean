@@ -301,29 +301,6 @@ theorem repr_lTensor_configEmb (Φ : M ⊗[ℂ] (Config X → ℂ)) (m : κ) (y 
   rw [repr_matterComponent, matterComponent_lTensor]
   exact repr_configEmb bL ht _ y
 
-/-- **The states of the functions on the configurations are the states whose components have labels
-in the image of `t` on every link.** -/
-theorem mem_range_lTensor_configEmb_iff {Ψ : M ⊗[ℂ] (⨂[ℂ] e, ML e)} :
-    Ψ ∈ LinearMap.range ((configEmb fun e a ↦ bL e (t e a)).lTensor M) ↔
-      ∀ m k, (b.tensorProduct (Basis.piTensorProduct bL)).repr Ψ (m, k) ≠ 0 →
-        ∀ e, k e ∈ Set.range (t e) := by
-  classical
-  constructor
-  · rintro ⟨Φ, rfl⟩ m k h e
-    by_contra he
-    refine h ?_
-    rw [repr_matterComponent, matterComponent_lTensor]
-    exact repr_configEmb_eq_zero bL _ fun y hy ↦ he ⟨y e, congrFun hy e⟩
-  · intro h
-    rw [← (b.tensorProduct (Basis.piTensorProduct bL)).linearCombination_repr Ψ,
-      Finsupp.linearCombination_apply]
-    refine Submodule.sum_mem _ fun ⟨m, k⟩ hk ↦ Submodule.smul_mem _ _ ?_
-    choose r hr using h m k (Finsupp.mem_support_iff.mp hk)
-    refine ⟨b m ⊗ₜ[ℂ] Pi.single r 1, ?_⟩
-    rw [LinearMap.lTensor_tmul, configEmb_single, Module.Basis.tensorProduct_apply',
-      Basis.piTensorProduct_apply]
-    simp only [hr]
-
 end Inner
 
 end Basis

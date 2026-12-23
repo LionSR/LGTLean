@@ -37,6 +37,11 @@ For `N = 2` the condition is `g⁴ ≥ (1280/3) e (D - 1)`, which is weaker than
 theorem is about the representation basis of an `SU(2)` link, with matrix elements bounded in the
 norm of the column sums, and is a different statement.
 
+**Scope restriction (finite lattice, min–max values):** the source works on the infinite lattice, at
+order zero in the magnetic term; the spectrum of the self-adjoint operator defined by `H` is
+expressed by min–max values on a dense subspace. See
+`docs/paper-gaps/zcr16_sun_strong_coupling_gap.tex`.
+
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham` (line 699); of the strong-coupling
 picture: lines 1095–1157. The bounds with the magnetic term are ours.
 -/
@@ -176,8 +181,8 @@ theorem add_mul_le_groundEnergy_static_specialUnitary [Nontrivial n] (hT : IsCol
     (hasLinkGap_specialUnitary hT') hs hR hne
 
 /-- **Confinement of a quark and an antiquark at strong coupling**: if every path from `x` to
-`y ≠ x` has at least `R` links, and there is one, the energy of a static quark at `x` and a static antiquark
-at `y` is at least `E₀ + δ R`. -/
+`y ≠ x` has at least `R` links, and there is one, the energy of a static quark at `x` and a static
+antiquark at `y` is at least `E₀ + δ R`. -/
 theorem add_dist_le_groundEnergy_quarkPair [Nontrivial n] (hT : IsColourBasis T)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β (fundamentalCasimir n) Δ v k d) {x y : V}
     (hxy : x ≠ y) (p : Λ.Path x y) {R : ℕ} (hR : ∀ q : Λ.Path x y, R ≤ q.length) :
@@ -201,8 +206,8 @@ end Coupling
 
 section KogutSusskind
 
-omit [DecidableEq V] [Fintype V] [Fintype E] [MeasurableSpace (specialUnitaryGroup n ℂ)]
-  [BorelSpace (specialUnitaryGroup n ℂ)] in
+omit [DecidableEq n] [DecidableEq V] [Fintype V] [Fintype E]
+  [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)] in
 /-- **The condition of strong coupling for plaquettes of four links**, at most `2 m` of them at a
 link: `320 e N² m ≤ (N² - 1) g⁴`. -/
 theorem isStrongCoupling_kogutSusskind [Nontrivial n] {plaq : P → Σ x : V, Λ.Path x x}

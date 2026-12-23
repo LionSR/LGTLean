@@ -57,6 +57,11 @@ theory.
 order zero in the magnetic term; the spectrum of the self-adjoint operator defined by `H` is
 expressed by min–max values. See `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
+For the link space of the representative functions of a compact group, and in particular of `SU(2)`,
+`LGT.YangMills.strongCoupling_hypercubicTorus` gives the same statements under the weaker condition
+`g⁴ ≥ (1280/3) e (n - 1)`: there the operator norm of a Wilson loop, at most `2`, replaces the bound
+`(5/2)^k` on its column sums.
+
 Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`, with `β = -1/(2g²)`; of the strong-coupling
 picture: lines 1075–1157. The bounds with the magnetic term are ours.
 

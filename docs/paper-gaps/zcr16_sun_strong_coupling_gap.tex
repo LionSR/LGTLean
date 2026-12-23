@@ -49,6 +49,37 @@ representative functions of $SU(N)$, without truncation.
   from $x$ to $y$ that follows no link twice, the infima of the energy over the
   gauge-invariant states satisfy
   $E(x,y)\le E_0+\frac{g^2}{2}C_F|p|$. The source has no such statement.
+\item With the magnetic term at strong coupling, for $N\ge2$, on the hypercubic
+  torus with $L\ge4$ and on the open hypercubic lattice with $L\ge2$, in every
+  dimension $d\ge2$: let
+  \[
+    g^4\ge\frac{320\,e\,N^2(d-1)}{N^2-1},\qquad
+    \delta=\frac{g^2}{2}C_F-\frac{16\,e\,N(d-1)}{g^2}
+      \ge\frac45\cdot\frac{g^2}{2}C_F.
+  \]
+  The infimum $E_0$ of the energy over all states without charges is the infimum
+  over the gauge-invariant ones; the second min--max value on the gauge-invariant
+  states is at least $E_0+4\delta$; and for a quark and an antiquark at the
+  distance $R\ge1$
+  \[
+    E_0+\delta R\le E(x,y)\le E_0+\frac{g^2}{2}C_F R .
+  \]
+  The constants do not depend on $L$. The source has no such statement.
+\item More generally, let $G$ be a compact group with a continuous unitary
+  representation by $N\times N$ matrices whose electric energy $\mathbf{E}^2$ has
+  no eigenvalue in $(0,c)$ and vanishes only on the constants, and let
+  \[
+    H=\sum_e a_e\mathbf{E}_e^2+\sum_p\bigl(\beta_p\operatorname{Tr}U_p
+      +\bar\beta_p\operatorname{Tr}U_p^\dagger\bigr)
+  \]
+  on a finite lattice, with at most $k\ge1$ links in a plaquette and at most $D$
+  plaquettes at a link, $a_ec\ge\Delta>0$ and $2N|\beta_p|\le v$. If
+  $2e\,2^{k/2}vD(k+1)\le\Delta$ and
+  $\delta=\Delta-2e\,2^{k/2}vD\ge\frac{k}{k+1}\Delta$, the second min--max value on
+  the gauge-invariant states without charges is at least $E_0+\delta$ times the
+  length of a shortest cycle. For matter in any representations at the vertices
+  the energy of the gauge-invariant states is at least $E_0+\delta R$, if every
+  gauge-invariant state carries flux on at least $R$ links.
 \end{enumerate}
 
 \section{Deviation}
@@ -58,18 +89,24 @@ representative functions of $SU(N)$, without truncation.
   are for finite lattices, with constants that do not depend on the size. On a
   torus with $L\le3$ a flux line winding around the torus is shorter than a
   plaquette, and the gap is smaller.
-\item The gap and the lower bound on the static energy are those of $H_E$ alone,
-  the limit $g^2\to\infty$ at a fixed lattice spacing. They say nothing about
-  the continuum limit $g^2\to0$. A lower bound with the magnetic term is proved
-  only for $SU(2)$
-  (\texttt{docs/paper-gaps/zcr16\_su2\_mass\_gap\_confinement.tex}).
+\item The exact values of the gap and of the static energy are those of $H_E$
+  alone, the limit $g^2\to\infty$ at a fixed lattice spacing. With the magnetic
+  term there are bounds, above a value of $g^2$ of the order $\sqrt{d}$ for all
+  $N$. They say nothing about the continuum limit $g^2\to0$.
+\item For $SU(2)$ the condition is $g^4\ge\frac{1280}{3}e(d-1)$. The theorem in the
+  basis of the states $|jmn\rangle$ of a link
+  (\texttt{docs/paper-gaps/zcr16\_su2\_mass\_gap\_confinement.tex}) needs
+  $g^4\ge\frac{6250}{3}e(d-1)$, because it bounds the column sums of the Wilson
+  loops and not their operator norms. The two theorems are about different
+  realizations of the link space, and both are kept.
 \item The states are finite linear combinations of products of representative
   functions, a dense subspace of $L^2(SU(N)^E)$. That their eigenvalues are the
   spectrum of the self-adjoint closure of $H_E$ is not formalized. The
   inequalities for the quadratic form extend to its closure by continuity, but
-  this is not formalized either. The energies $E_0$ and $E(x,y)$ of item~4 are
-  infima over this dense subspace.
-\item For $U(N)$ the sharp bound for one link is not proved.
+  this is not formalized either. The energies and the min--max values of items~4
+  to~6 are infima over this dense subspace and its finite-dimensional subspaces.
+\item For $U(N)$ no bound for one link is proved, and for other compact groups the
+  gap $c$ of one link is a hypothesis of item~6.
 \end{enumerate}
 
 \section{Proof of the lower bounds}
@@ -96,6 +133,25 @@ excited links on the boundary of the region and multiplies it by the charge
 $\ne1$. Hence the excited links meet every cut between $x$ and $y$, and there are
 at least $\operatorname{dist}(x,y)$ of them.
 
+\section{Proof of the lower bounds with the magnetic term}
+
+Every finite-dimensional space of states lies in $M\otimes F^{\otimes E}$ with $M$
+the space of the charges and $F\subset L^2(G)$ a finite-dimensional space that
+contains the constants and is invariant under left and right translations, hence
+under $\mathbf{E}^2$. In an orthonormal eigenbasis of $\mathbf{E}^2$ on $F$ the
+compression of $H$ is $1\otimes H_F$ with $H_F$ a finite matrix, the sum of a
+diagonal matrix and of matrices supported on the links of a plaquette. The
+compression commutes with the gauge transformations. The entries of a parallel
+transport satisfy $\sum_i\|W_{ij}\psi\|^2=\|\psi\|^2$, so that the term of a
+plaquette has operator norm at most $2N|\beta_p|$ on every $F$. The expansion of the
+dressed vacuum for a product vacuum with a perturbation of small operator norm
+gives an invertible matrix $S$ that commutes with the gauge transformations and
+such that an eigenvalue of $H_F$ with the eigenvector $\varphi$ exceeds the least one
+by at least $\delta$ times the least number of excited links in $S^{-1}\varphi$. The
+preceding section bounds this number for gauge-invariant $\varphi$. The min--max
+values of $H$ are infima of those of the compressions, and $\delta$ does not depend
+on $F$.
+
 \section{Proof of the upper bound}
 
 For a gauge-invariant state $\psi$ without charges let
@@ -118,8 +174,14 @@ exceeds that of $\psi$ by exactly $\frac{g^2}{2}C_F|p|$.
 \texttt{LGT.YangMills.isLeast\_electric\_quarkPair} (in
 \texttt{LGTLean/Models/YangMills/StaticCharges.lean}) and
 \texttt{LGT.YangMills.groundEnergy\_quarkPair\_le} (in
-\texttt{LGTLean/Models/YangMills/StringTensionUpper.lean}). Elimination: the infinite
-lattice is outside the scope of the library; item~3 of the deviations needs the
+\texttt{LGTLean/Models/YangMills/StringTensionUpper.lean}). Item~5 is
+\texttt{LGT.YangMills.strongCoupling\_hypercubicTorus} and
+\texttt{LGT.YangMills.strongCoupling\_hypercubicOpen} (in
+\texttt{LGTLean/Models/YangMills/MassGapSpecialUnitary.lean}); item~6 is
+\texttt{LGT.YangMills.add\_girth\_le\_minMaxValue} and
+\texttt{LGT.YangMills.add\_mul\_le\_minMaxValue\_static} (in
+\texttt{LGTLean/Models/YangMills/MassGap.lean}). Elimination: the infinite
+lattice is outside the scope of the library; item~4 of the deviations needs the
 theory of the self-adjoint closure.
 
 \end{document}

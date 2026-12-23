@@ -331,27 +331,6 @@ end IsAdaptedBasis
 
 end Basis
 
-/-- **Every cutoff of the link space of `SU(N)` has an adapted eigenbasis of the electric energy**,
-with one vector without electric energy, the constant function, and the energies at least
-`C_F = (N² - 1)/(2N)` for the others. -/
-theorem exists_isAdaptedBasis_specialUnitary {n : Type*} [Fintype n] [DecidableEq n]
-    [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
-    (μ : Measure (specialUnitaryGroup n ℂ)) [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
-    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
-    {F : Submodule ℂ (Space (specialUnitaryHom n))} (hF : IsCutoff F) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (s : Finset κ),
-      IsAdaptedBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T F b ev s ∧
-      (∀ k, ev k = 0 ↔ ∃ c, b k = algebraMap ℂ _ c) ∧
-      ∀ k, ev k = 0 ∨ fundamentalCasimir n ≤ ev k := by
-  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
-  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh (fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)) hF
-  have hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k := fun k ↦ by
-    rw [← casimir_eq_casimir hT hT', h.casimir_eq]
-  exact ⟨κ, b, ev, s, ⟨h.haarInner_eq, hev, h.span_eq⟩, eigenvalue_eigenbasis_specialUnitary hT hev⟩
-
 end RepFunctions
 
 end LGT
