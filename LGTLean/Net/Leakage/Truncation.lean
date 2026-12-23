@@ -297,34 +297,42 @@ theorem IsEvolution.norm_sub_perturb_le_rpow {ι : Type*} [Fintype ι]
   rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hε0]
   ring
 
-/-- **The truncated evolution depends only on the cutoff subspace.** If two unperturbed evolutions
-agree on a closed subspace `K` that they preserve, and `T` preserves `K`, the perturbed evolutions
-agree on `K`. -/
-theorem perturb_apply_eq_of_eqOn {V V' : UnitaryFlow E} {K : Submodule ℂ E}
-    [K.HasOrthogonalProjection] (hK : V.Preserves K) (hVV' : ∀ t, ∀ x ∈ K, V' t x = V t x)
-    {T : E →L[ℂ] E} (hT : (T : E →ₗ[ℂ] E).IsSymmetric) (hTK : ∀ x ∈ K, T x ∈ K) {x : E}
-    (hx : x ∈ K) (t : ℝ) : V'.perturb T hT t x = V.perturb T hT t x := by
-  have hK' : V'.Preserves K := fun t x hx ↦ by rw [hVV' t x hx]; exact hK t x hx
+/-- **Transport of a perturbed evolution.** Let `V` be a unitary group on `E` preserving a closed
+subspace `K`, let `V'` be one on `E'`, and let the bounded `J : E → E'` intertwine `V` with `V'` and
+`T` with `T'` on `K`, where `T` preserves `K`. Then `J` intertwines the perturbed groups on `K`. -/
+theorem map_perturb_of_eqOn {E' : Type*} [NormedAddCommGroup E'] [InnerProductSpace ℂ E']
+    [CompleteSpace E'] {V : UnitaryFlow E} {V' : UnitaryFlow E'} (J : E →L[ℂ] E')
+    {K : Submodule ℂ E} [K.HasOrthogonalProjection] (hK : V.Preserves K)
+    (hJV : ∀ t, ∀ x ∈ K, J (V t x) = V' t (J x))
+    {T : E →L[ℂ] E} (hT : (T : E →ₗ[ℂ] E).IsSymmetric) (hTK : ∀ x ∈ K, T x ∈ K)
+    {T' : E' →L[ℂ] E'} (hT' : (T' : E' →ₗ[ℂ] E').IsSymmetric) (hJT : ∀ x ∈ K, J (T x) = T' (J x))
+    {x : E} (hx : x ∈ K) (t : ℝ) :
+    J (V.perturb T hT t x) = V'.perturb T' hT' t (J x) := by
   set U := V.perturb T hT with hU
-  set U' := V'.perturb T hT with hU'
+  set U' := V'.perturb T' hT' with hU'
   have hUK : U.Preserves K := hK.perturb hT hTK
-  have hUK' : U'.Preserves K := hK'.perturb hT hTK
-  set d : ℝ → E := fun s ↦ V (-s) (U s x) - V' (-s) (U' s x) with hd
-  have hder : ∀ s, HasDerivAt d (V.interaction (T : E →ₗ[ℂ] E) s (d s)) s := fun s ↦ by
-    have h1 := (V.hasDerivAt_perturb hT x s).sub (V'.hasDerivAt_perturb hT x s)
-    have hα : V' (-s) (U' s x) ∈ K := hK' _ _ (hUK' _ _ hx)
-    have h2 : V'.interaction (T : E →ₗ[ℂ] E) s (V' (-s) (U' s x)) =
-        V.interaction (T : E →ₗ[ℂ] E) s (V' (-s) (U' s x)) := by
-      rw [interaction_apply, interaction_apply, hVV' s _ hα]
-      congr 1
-      exact hVV' _ _ (hTK _ (hK s _ hα))
-    rw [h2, ← map_sub] at h1
+  set d : ℝ → E' := fun s ↦ J (V (-s) (U s x)) - V' (-s) (U' s (J x)) with hd
+  have hder : ∀ s, HasDerivAt d (V'.interaction (T' : E' →ₗ[ℂ] E') s (d s)) s := fun s ↦ by
+    have hα : V (-s) (U s x) ∈ K := hK _ _ (hUK _ _ hx)
+    have h0 := ((J.restrictScalars ℝ).hasFDerivAt (x := V (-s) (U s x))).comp_hasDerivAt s
+      (V.hasDerivAt_perturb hT x s)
+    have h1 := h0.sub (V'.hasDerivAt_perturb hT' (J x) s)
+    have h2 : J (V.interaction (T : E →ₗ[ℂ] E) s (V (-s) (U s x))) =
+        V'.interaction (T' : E' →ₗ[ℂ] E') s (J (V (-s) (U s x))) := by
+      rw [interaction_apply, interaction_apply, map_smul, ContinuousLinearMap.coe_coe,
+        ContinuousLinearMap.coe_coe, hJV _ _ (hTK _ (hK s _ hα)), ← hJV s _ hα,
+        hJT _ (hK s _ hα)]
+    have h3 : (J.restrictScalars ℝ) (V.interaction (T : E →ₗ[ℂ] E) s (V (-s) (U s x))) -
+        V'.interaction (T' : E' →ₗ[ℂ] E') s (V' (-s) (U' s (J x))) =
+        V'.interaction (T' : E' →ₗ[ℂ] E') s (d s) := by
+      rw [ContinuousLinearMap.coe_restrictScalars', h2, ← map_sub]
+    rw [← h3]
     exact h1
-  have hskew : ∀ s y, ⟪V.interaction (T : E →ₗ[ℂ] E) s y, y⟫_ℂ =
-      -⟪y, V.interaction (T : E →ₗ[ℂ] E) s y⟫_ℂ := fun s y ↦ by
-    have h1 : ⟪T (V s y), V s y⟫_ℂ = ⟪V s y, T (V s y)⟫_ℂ := hT _ _
-    rw [interaction_apply, inner_smul_left, inner_smul_right, V.inner_apply_left, neg_neg,
-      ContinuousLinearMap.coe_coe, h1, V.inner_apply_left s y]
+  have hskew : ∀ s y, ⟪V'.interaction (T' : E' →ₗ[ℂ] E') s y, y⟫_ℂ =
+      -⟪y, V'.interaction (T' : E' →ₗ[ℂ] E') s y⟫_ℂ := fun s y ↦ by
+    have h1 : ⟪T' (V' s y), V' s y⟫_ℂ = ⟪V' s y, T' (V' s y)⟫_ℂ := hT' _ _
+    rw [interaction_apply, inner_smul_left, inner_smul_right, V'.inner_apply_left, neg_neg,
+      ContinuousLinearMap.coe_coe, h1, V'.inner_apply_left s y]
     simp
   have hconst : ∀ s, HasDerivAt (fun s ↦ ⟪d s, d s⟫_ℂ) 0 s := fun s ↦ by
     have := (hder s).inner (𝕜 := ℂ) (hder s)
@@ -333,8 +341,48 @@ theorem perturb_apply_eq_of_eqOn {V V' : UnitaryFlow E} {K : Submodule ℂ E}
     is_const_of_deriv_eq_zero (fun s ↦ (hconst s).differentiableAt)
       (fun s ↦ (hconst s).deriv) t 0
   have hd0 : d 0 = 0 := by simp [hd]
-  rw [hd0, inner_zero_left, inner_self_eq_zero, hd, sub_eq_zero, hVV' _ _ (hUK' _ _ hx)] at h0
-  exact ((V (-t)).injective h0).symm
+  rw [hd0, inner_zero_left, inner_self_eq_zero, hd, sub_eq_zero, hJV _ _ (hUK _ _ hx)] at h0
+  exact (V' (-t)).injective h0
+
+/-- **The truncated evolution depends only on the cutoff subspace.** If two unperturbed evolutions
+agree on a closed subspace `K` that they preserve, and `T` preserves `K`, the perturbed evolutions
+agree on `K`. -/
+theorem perturb_apply_eq_of_eqOn {V V' : UnitaryFlow E} {K : Submodule ℂ E}
+    [K.HasOrthogonalProjection] (hK : V.Preserves K) (hVV' : ∀ t, ∀ x ∈ K, V' t x = V t x)
+    {T : E →L[ℂ] E} (hT : (T : E →ₗ[ℂ] E).IsSymmetric) (hTK : ∀ x ∈ K, T x ∈ K) {x : E}
+    (hx : x ∈ K) (t : ℝ) : V'.perturb T hT t x = V.perturb T hT t x :=
+  (map_perturb_of_eqOn (ContinuousLinearMap.id ℂ E) hK (fun t x hx ↦ (hVV' t x hx).symm) hT hTK hT
+    (fun _ _ ↦ rfl) hx t).symm
+
+/-- **Two bounded perturbations** of the same unitary group: their evolutions differ by at most
+`‖T - T'‖ |t|`. -/
+theorem norm_perturb_sub_perturb_le (V : UnitaryFlow E) {T T' : E →L[ℂ] E}
+    (hT : (T : E →ₗ[ℂ] E).IsSymmetric) (hT' : (T' : E →ₗ[ℂ] E).IsSymmetric) (x : E) (t : ℝ) :
+    ‖V.perturb T hT t x - V.perturb T' hT' t x‖ ≤ ‖T - T'‖ * |t| * ‖x‖ := by
+  have hs : ((T - T' : E →L[ℂ] E) : E →ₗ[ℂ] E).IsSymmetric := fun x y ↦ by
+    change ⟪T x - T' x, y⟫_ℂ = ⟪x, T y - T' y⟫_ℂ
+    rw [inner_sub_left, inner_sub_right]
+    exact congr_arg₂ _ (hT x y) (hT' x y)
+  set U := V.perturb T' hT' with hU
+  have h : V.perturb T hT = U.perturb (T - T') hs := by
+    have h1 := V.perturb_add hT' hs (by rw [add_sub_cancel]; exact hT)
+    rw [← h1]
+    congr 1
+    rw [add_sub_cancel]
+  have hd := U.hasDerivAt_perturb hs x
+  have hbound := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (𝕜 := ℝ) (s := Set.univ)
+    (f := fun t ↦ U (-t) (U.perturb (T - T') hs t x)) (C := ‖T - T'‖ * ‖x‖) (x := 0) (y := t)
+    (fun s _ ↦ (hd s).hasDerivWithinAt) (fun s _ ↦ by
+      rw [norm_interaction_apply]
+      refine ((T - T').le_opNorm _).trans (le_of_eq ?_)
+      rw [(U s).norm_map, (U (-s)).norm_map, (U.perturb _ hs s).norm_map]) convex_univ
+    trivial trivial
+  have e : U (-t) (V.perturb T hT t x - U t x) =
+      U (-t) (U.perturb (T - T') hs t x) - U (-0) (U.perturb (T - T') hs 0 x) := by
+    rw [map_sub, U.neg_apply_apply, h]; simp
+  rw [← (U (-t)).norm_map, e]
+  refine hbound.trans (le_of_eq ?_)
+  rw [sub_zero, Real.norm_eq_abs]; ring
 
 end Truncation
 

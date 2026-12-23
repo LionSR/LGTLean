@@ -261,6 +261,26 @@ theorem extendL2_mem_succ (h : IsDiagonalAddTerms b H ω T c) {f : κ → ℕ}
     let ⟨a, ha, haj⟩ := repr_sum_ne_zero hj
     (hf.le_of_mem a ha k j haj).trans (Nat.add_le_add_right hk 1)) hx
 
+/-- **The truncated Hamiltonian `P H P` has the same form**, with the terms `P T_a P` and the same
+bounds. -/
+theorem cutoff (h : IsDiagonalAddTerms b H ω T c) (p : κ → Prop) [DecidablePred p] :
+    IsDiagonalAddTerms b (cutoffEnd b p * H * cutoffEnd b p) (fun k ↦ if p k then ω k else 0)
+      (fun a ↦ cutoffEnd b p * T a * cutoffEnd b p) c where
+  apply_basis k := by
+    simp only [mul_apply_eq_comp, cutoffEnd_basis]
+    split_ifs with hk
+    · rw [h.apply_basis, map_add, map_smul, cutoffEnd_basis, ite_eq_left hk, map_sum]
+    · simp
+  nonneg := h.nonneg
+  bounded a x := by
+    have hPb : ∀ x, ‖toL2 b (cutoffEnd b p x)‖ ≤ ‖toL2 b x‖ := fun x ↦ by
+      rw [toL2_cutoffEnd]; exact (cutoffSpace p).norm_starProjection_apply_le _
+    exact (hPb _).trans ((h.bounded a _).trans (mul_le_mul_of_nonneg_left (hPb x) (h.nonneg a)))
+  symm a x y := by
+    simp only [mul_apply_eq_comp]
+    rw [basisInner_map_left b (cutoffEnd_basis p), h.symm,
+      basisInner_map_left b (cutoffEnd_basis p)]
+
 end IsDiagonalAddTerms
 
 namespace IsGeneratedBy
