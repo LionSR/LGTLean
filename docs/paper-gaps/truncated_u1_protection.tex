@@ -1,0 +1,52 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Protection of the Gauss Law of $U(1)$ with a Cutoff of the Flux}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, file
+\texttt{main.tex}, lines 60--254, protect the Gauss laws $G_j$ of a lattice
+gauge theory by $V\sum_jG_j^2$ and by $V\sum_jc_jG_j$. The example is a
+$U(1)$ quantum link model in one dimension, whose links have two states; the
+argument is said to hold for arbitrary generators that commute with each other
+and with the ideal Hamiltonian (line 165).
+
+\section{Restriction}
+
+The Lean statements for $U(1)$ require a link space with finitely many basis
+states and a link variable of norm at most one. This covers links with two
+states, as in the example of the source (written there after a particle--hole
+transformation of every second site), and the Kogut--Susskind Hamiltonian truncated to the
+fluxes $-f,\dots,f$ (Zohar and Burrello, arXiv:1409.3085v2, lines 569--573),
+on any finite lattice in any dimension. On the untruncated link the electric
+term $\tfrac{e^2}{2}E^2$ and the generators
+$Q_v=n_v-s_v-\operatorname{div}_vE$ are unbounded, so that the strength
+$J(\kappa_0)$ of the Hamiltonian at a vertex and the norm $\|Q_v\|$ in
+\begin{equation}
+  \|\tau_t(Q_v)-Q_v\|\le2\|Q_v\|
+  \Bigl(\frac{\lambda_1}{\lambda}e^{\kappa_0-\kappa'}
+  +10|t|J(\kappa_0)e^{-\kappa'(R+1)}\Bigr)
+\end{equation}
+are infinite. With the cutoff, $J(\kappa_0)$ grows like $f^2$, and the
+coefficients satisfy $1\le c_v\le(2gf+2)^{N-1}$ for a lattice of degree $g$.
+
+\section{Elimination plan}
+
+The electric term is gauge invariant and commutes with every $Q_v$, so a
+statement uniform in the cutoff requires the iteration in the interaction
+picture of the electric term, or on states of bounded energy. Neither is done
+in the source.
+
+\end{document}
