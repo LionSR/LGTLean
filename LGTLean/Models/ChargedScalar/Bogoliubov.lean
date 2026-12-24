@@ -241,43 +241,6 @@ an arbitrary function `g_v` of the charge. -/
 def onsiteEnergy (A : V → ℝ) (g : V → ℤ → ℝ) (v : V) (m n : ℕ) : ℝ :=
   A v * (m + n + 1) + g v (m - n)
 
-/-- The Hamiltonian as a sum of the electric, on-site, magnetic and hopping terms. -/
-theorem hermitianHamiltonian_eq_sum (W : V → ℕ → ℕ → ℝ) (r : V → ℝ) (t : E → ℂ) :
-    hermitianHamiltonian χ u hc Λ s plaq β f W r t =
-      ∑ e, (system χ u hc Λ s).linkEmb e (fluxOperator fun l ↦ (f e l : ℂ)) +
-      ∑ v, (system χ u hc Λ s).matterEmb v
-        (diagEnd (fun n ↦ (W v (n true) (n false) : ℂ)) + (r v : ℂ) • pair) +
-      ∑ p, (β p • (system χ u hc Λ s).wilsonLoop (plaq p).2 +
-        star (β p) • (system χ u hc Λ s).wilsonLoop (plaq p).2.reverse) +
-      ∑ e, (t e • ((system χ u hc Λ s).matterEmb (Λ.src e) (∑ σ, create σ) *
-          ((system χ u hc Λ s).linkEmb e (shift u true) *
-            (system χ u hc Λ s).matterEmb (Λ.dst e) (∑ σ, destroy σ))) +
-        star (t e) • ((system χ u hc Λ s).matterEmb (Λ.dst e) (∑ σ, create σ) *
-          ((system χ u hc Λ s).linkEmb e (shift u false) *
-            (system χ u hc Λ s).matterEmb (Λ.src e) (∑ σ, destroy σ)))) := by
-  have h1 : ∀ e, (system χ u hc Λ s).matterEmb (Λ.src e) (∑ σ, create σ) *
-      ((system χ u hc Λ s).linkEmb e (shift u true) *
-        (system χ u hc Λ s).matterEmb (Λ.dst e) (∑ σ, destroy σ)) =
-      (system χ u hc Λ s).hopping (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) :=
-    fun e ↦ by
-      simp only [GaugeSystem.hopping, dotProduct, Matrix.mulVec, Finset.univ_unique,
-        Finset.sum_singleton, GaugeSystem.wilsonLine_forward, GaugeSystem.wilsonLine_nil,
-        Matrix.mul_one]
-      rfl
-  have h2 : ∀ e, (system χ u hc Λ s).matterEmb (Λ.dst e) (∑ σ, create σ) *
-      ((system χ u hc Λ s).linkEmb e (shift u false) *
-        (system χ u hc Λ s).matterEmb (Λ.src e) (∑ σ, destroy σ)) =
-      (system χ u hc Λ s).hopping (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)) :=
-    fun e ↦ by
-      simp only [GaugeSystem.hopping, dotProduct, Matrix.mulVec, Finset.univ_unique,
-        Finset.sum_singleton, GaugeSystem.wilsonLine_backward, GaugeSystem.wilsonLine_nil,
-        Matrix.mul_one]
-      rfl
-  simp only [h1, h2, hermitianHamiltonian, LocalNet.Interaction.hamiltonian,
-    GaugeSystem.KogutSusskind.interaction, Fintype.sum_sum_type, GaugeSystem.KogutSusskind.term]
-  simp only [couplings, Sum.elim_inl, Sum.elim_inr, withReverse, Finset.sum_add_distrib]
-  abel
-
 omit [DecidableEq V] [Fintype V] in
 /-- The on-site terms of a vertex in the bosonic operators. -/
 theorem onsite_eq (A : V → ℝ) (g : V → ℤ → ℝ) (v : V) (r : ℝ) :

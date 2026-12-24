@@ -121,6 +121,31 @@ theorem abs_fockWeight_sub_le {q q' : Config ι F V E} {m : E → ℤ} {d : ℝ}
   refine (abs_add_le _ _).trans (add_le_add hd ((Finset.abs_sum_le_sum_abs _ _).trans ?_))
   exact Finset.sum_le_sum fun e _ ↦ abs_cosetLength_add_zsmul_sub_le u _ _
 
+/-- **The growth of the matrix elements of terms with creation and annihilation operators.** Let
+`H = ω + Σ_j (A_j + A_j†)` with finitely many `j` and any real function `ω` of the occupations and
+fluxes. Let `A_j` send a product state `q` to `a_j(q)` times the state `σ_j q`, and, where
+`a_j(q) ≠ 0`, let it change the fluxes by `m_j(e) u` and the total occupation by at most `d_j`; let
+`|a_j(q)| ≤ c_j (1 + n)^k` for the total occupation `n` of `q`. Then the off-diagonal elements of
+`H` grow at most like the `k`-th power of the weight. -/
+theorem hasGrowth_fock {J : Type*} [Fintype J] (ω : Config ι F V E → ℝ)
+    {A A' : J → Module.End ℂ (StateSpace ι F V E)} {a a' : J → Config ι F V E → ℂ}
+    {σ σ' : J → Config ι F V E → Config ι F V E}
+    (h : ∀ j, IsAdjointPair (configBasis ι F V E) (A j) (A' j) (a j) (a' j) (σ j) (σ' j))
+    {m : J → E → ℤ} (hm : ∀ j q, a j q ≠ 0 → (σ j q).2 = fun e ↦ q.2 e + m j e • u) {d : J → ℝ}
+    (hd : ∀ j q, a j q ≠ 0 → |totalOcc (σ j q).1 - totalOcc q.1| ≤ d j) {c : J → ℝ} {k : ℕ}
+    (hc : ∀ j q, ‖a j q‖ ≤ c j * (1 + totalOcc q.1) ^ k) :
+    HasGrowth (configBasis ι F V E) (fun q e ↦ cyclicCoset u (q.2 e)) (fockWeight u) k
+      (diagonalEnd (configBasis ι F V E) (fun q ↦ (ω q : ℂ)) + ∑ j, (A j + A' j)) := by
+  refine HasGrowth.of_adjointPairs h (fun j q hq ↦ ?_) (one_le_fockWeight u) (c := c)
+    (fun j q hq ↦ abs_fockWeight_sub_le u (hm j q hq) (hd j q hq)) fun j q ↦ ?_
+  · rw [hm j q hq]
+    exact funext fun e ↦ cyclicCoset_add_zsmul u _ _
+  · have h0 : (0 : ℝ) < 1 + totalOcc q.1 := by linarith [totalOcc_nonneg q.1]
+    have h1 : 0 ≤ c j :=
+      nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hc j q)) (pow_pos h0 k)
+    exact (hc j q).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ h0.le (one_add_totalOcc_le_fockWeight u q) k) h1)
+
 omit [Fintype E] in
 /-- **Hamiltonians of abelian gauge theories with bosonic matter are essentially self-adjoint.** Let
 `H = ω + Σ_j (A_j + A_j†)` with finitely many `j` and any real function `ω` of the occupations and
@@ -138,16 +163,8 @@ theorem isSelfAdjoint_closure_fock [Finite E] {J : Type*} [Fintype J] (ω : Conf
     IsSelfAdjoint (operatorOn (toL2 (configBasis ι F V E))
       (diagonalEnd (configBasis ι F V E) (fun q ↦ (ω q : ℂ)) + ∑ j, (A j + A' j))).closure := by
   cases nonempty_fintype E
-  refine isSelfAdjoint_closure_of_adjointPairs
-    (fun q : Config ι F V E ↦ fun e ↦ cyclicCoset u (q.2 e)) h (fun j q hq ↦ ?_) (fockWeight u)
-    (one_le_fockWeight u) (finite_fockWeight_le u) (c := c)
-    (fun j q hq ↦ abs_fockWeight_sub_le u (hm j q hq) (hd j q hq)) fun j q ↦ ?_
-  · rw [hm j q hq]
-    exact funext fun e ↦ cyclicCoset_add_zsmul u _ _
-  · have h1 : 0 ≤ c j := by
-      have h2 := (norm_nonneg _).trans (hc j q)
-      exact nonneg_of_mul_nonneg_left h2 (by linarith [totalOcc_nonneg q.1])
-    exact (hc j q).trans (mul_le_mul_of_nonneg_left (one_add_totalOcc_le_fockWeight u q) h1)
+  exact (hasGrowth_fock u ω h hm hd fun j q ↦ by
+    rw [pow_one]; exact hc j q).isSelfAdjoint_closure (one_le_fockWeight u) (finite_fockWeight_le u)
 
 omit [Fintype V] [Fintype E] [Fintype ι] in
 /-- Raising the flux of one link. -/

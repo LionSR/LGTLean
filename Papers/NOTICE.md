@@ -55,6 +55,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2204.13709v1](https://arxiv.org/abs/2204.13709v1) | Stabilizing Gauge Theories in Quantum Simulators: A Brief Review | J. C. Halimeh, P. Hauke | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:gr-qc/9411007v1](https://arxiv.org/abs/gr-qc/9411007v1) | Spin Network States in Gauge Theory | J. C. Baez | `main.tex` | assumed 1991–2003 |
 | [arXiv:1001.3807v3](https://arxiv.org/abs/1001.3807v3) | PEPS as ground states: degeneracy and topology | Norbert Schuch, Ignacio Cirac, David Perez-Garcia | `paper_v3.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1011.6072v2](https://arxiv.org/abs/1011.6072v2) | Essential self-adjointness of magnetic Schrödinger operators on locally finite graphs | Ognjen Milatovic | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1211.0407v2](https://arxiv.org/abs/1211.0407v2) | Self-adjoint extensions of discrete magnetic Schrödinger operators | Ognjen Milatovic, Françoise Truc | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1204.6574v2](https://arxiv.org/abs/1204.6574v2) | Simulating Compact Quantum Electrodynamics with ultracold atoms: Probing confinement and nonperturbative effects | Erez Zohar, J. Ignacio Cirac, Benni Reznik | `U1.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1208.4299v2](https://arxiv.org/abs/1208.4299v2) | Simulating 2+1d Lattice QED with dynamical matter using ultracold atoms | Erez Zohar, J. Ignacio Cirac, Benni Reznik | `FSG.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1211.2241v2](https://arxiv.org/abs/1211.2241v2) | A cold-atom quantum simulator for SU(2) Yang-Mills lattice gauge theory | Erez Zohar, J. Ignacio Cirac, Benni Reznik | `YM1d.tex` | non-exclusive-distrib 1.0 |

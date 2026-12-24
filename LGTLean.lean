@@ -225,6 +225,10 @@ import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.Dynamics
 import LGTLean.Models.ChargedScalar.GroundState
+import LGTLean.Models.ChargedScalar.HiggsPotential
+import LGTLean.Models.ChargedScalar.Quartic
+import LGTLean.Models.ChargedScalar.QuarticDynamics
+import LGTLean.Models.ChargedScalar.QuarticSpectrum
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
@@ -512,6 +516,7 @@ import LGTLean.Net.Leakage.Eigenstate
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
+import LGTLean.Net.Leakage.DrivenDiagonal
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.ExponentialWeight
 import LGTLean.Net.Leakage.Generator
@@ -582,7 +587,10 @@ import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
+import LGTLean.Net.ProductFormula.DrivenLocalOrder
 import LGTLean.Net.ProductFormula.DrivenTerms
+import LGTLean.Net.ProductFormula.DrivenUnbounded
+import LGTLean.Net.ProductFormula.DrivenWeights
 import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.InterlacedEvolution
@@ -600,6 +608,7 @@ import LGTLean.Net.ProductFormula.LocalOrder
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.ProductFormula.LocalUnboundedOrder
+import LGTLean.Net.ProductFormula.LocalWeightedStep
 import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.Order
@@ -608,6 +617,7 @@ import LGTLean.Net.ProductFormula.PowerMoments
 import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.QuadraticPhases
 import LGTLean.Net.ProductFormula.SizedTerms
+import LGTLean.Net.ProductFormula.StepGrowth
 import LGTLean.Net.ProductFormula.StepObservable
 import LGTLean.Net.ProductFormula.SymmetryProtection
 import LGTLean.Net.ProductFormula.Unbounded
@@ -674,6 +684,7 @@ import LGTLean.Realization.CompactFourier
 import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Realization.CompactLatticeSymmetry
 import LGTLean.Realization.CasimirProper
+import LGTLean.Realization.ChargedScalarDensity
 import LGTLean.Realization.CompactLieAlgebra
 import LGTLean.Realization.CompactLinkAlgebra
 import LGTLean.Realization.CompactLinkGap
@@ -976,6 +987,7 @@ import LGTLean.Rep.MatterVertexRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.SectorBasis
 import LGTLean.Rep.SectorDynamics
+import LGTLean.Rep.SectorSpectrum
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
@@ -1078,7 +1090,9 @@ import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.FermionOneBody
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowConvergence
+import LGTLean.Net.FormCompactness
 import LGTLean.Net.HaarMean
+import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
 import LGTLean.Net.LightConeHamiltonian
@@ -1087,6 +1101,8 @@ import LGTLean.Net.LineInsertion
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.ProjectionDiagonal
+import LGTLean.Net.QuadraticForm
+import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
