@@ -236,7 +236,7 @@ theorem eq_of_torus_pair_eq (hL2 : 2 < L) {e e' : (ZMod L × ZMod L) × Bool}
 /-- Every link of the even torus joins vertices of different parity. -/
 theorem plaquetteParity_src_ne_dst (hL : 2 ∣ L) (e : (ZMod L × ZMod L) × Bool) :
     plaquetteParity hL ((squareTorus L).src e) ≠ plaquetteParity hL ((squareTorus L).dst e) := by
-  rw [plaquetteParity_dst]
+  rw [show plaquetteParity hL ((squareTorus L).dst e) = _ from (torusLinks hL).parity_dst e]
   change plaquetteParity hL e.1 ≠ plaquetteParity hL e.1 + 1
   generalize plaquetteParity hL e.1 = x
   revert x
@@ -265,28 +265,22 @@ theorem card_filter_mem_plaquetteLinks [Fact (1 < L)] (e : (ZMod L × ZMod L) ×
       simp [mem_plaquetteLinks_true]
     rw [e, Finset.card_pair (by simp [Prod.ext_iff, p])]
 
-/-- The link set of `linkPart` from the parity of the starting vertex and the direction. -/
-theorem linkPart_eq_linkPart_iff (hL : 2 ∣ L) (e e' : (ZMod L × ZMod L) × Bool) :
-    linkPart hL e = linkPart hL e' ↔
-      plaquetteParity hL e.1 = plaquetteParity hL e'.1 ∧ e.2 = e'.2 := by
-  obtain ⟨x, b⟩ := e
-  obtain ⟨x', b'⟩ := e'
-  have key : ∀ (p p' : ZMod 2) (b b' : Bool),
-      ((if p = 0 then (if b then DigitalPart.evenVertical else DigitalPart.evenHorizontal)
-        else (if b then DigitalPart.oddVertical else DigitalPart.oddHorizontal)) =
-      (if p' = 0 then (if b' then DigitalPart.evenVertical else DigitalPart.evenHorizontal)
-        else (if b' then DigitalPart.oddVertical else DigitalPart.oddHorizontal))) ↔
-        p = p' ∧ b = b' := by decide
-  exact key _ _ _ _
+/-- Two links of the torus lie in the same link set exactly when they start at vertices of the same
+parity and have the same direction. -/
+theorem linkPart_torusLinks_eq_iff (hL : 2 ∣ L) (e e' : (ZMod L × ZMod L) × Bool) :
+    (torusLinks hL).linkPart e = (torusLinks hL).linkPart e' ↔
+      plaquetteParity hL e.1 = plaquetteParity hL e'.1 ∧ e.2 = e'.2 :=
+  (torusLinks hL).linkPart_eq_linkPart_iff e e'
 
-/-- **The four links at a vertex lie in the four different link sets** of `linkPart`: the links
+/-- **The four links at a vertex lie in the four different link sets**: the links
 to the right and up start at the vertex, the links to the left and down at vertices of the other
 parity. -/
 theorem linkPart_injOn (hL : 2 ∣ L) [Fact (1 < L)] (v : ZMod L × ZMod L) :
-    Set.InjOn (linkPart hL) {l | l ∈ [torusRight v, torusUp v, torusLeft v, torusDown v]} := by
+    Set.InjOn (torusLinks hL).linkPart
+      {l | l ∈ [torusRight v, torusUp v, torusLeft v, torusDown v]} := by
   have hp : ∀ x : ZMod 2, x ≠ x + 1 := by decide
   intro l hl l' hl' h
-  rw [linkPart_eq_linkPart_iff] at h
+  rw [linkPart_torusLinks_eq_iff] at h
   simp only [Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at hl hl'
   obtain ⟨a, b⟩ := v
   rcases hl with rfl | rfl | rfl | rfl <;> rcases hl' with rfl | rfl | rfl | rfl <;>
@@ -297,15 +291,15 @@ theorem linkPart_injOn (hL : 2 ∣ L) [Fact (1 < L)] (v : ZMod L × ZMod L) :
 theorem parityClass_eq_iff_linkPart (hL : 2 ∣ L) (e e' : (ZMod L × ZMod L) × Bool) :
     parityClass (squareTorus L) (plaquetteParity hL) (fun e ↦ if e.2 then (1 : Fin 2) else 0) e =
       parityClass (squareTorus L) (plaquetteParity hL) (fun e ↦ if e.2 then 1 else 0) e' ↔
-        linkPart hL e = linkPart hL e' := by
-  rw [linkPart_eq_linkPart_iff, parityClass_eq_iff, and_comm]
+        (torusLinks hL).linkPart e = (torusLinks hL).linkPart e' := by
+  rw [linkPart_torusLinks_eq_iff, parityClass_eq_iff, and_comm]
   obtain ⟨_, _ | _⟩ := e <;> obtain ⟨_, _ | _⟩ := e' <;> simp
 
 /-- The plaquette terms of the torus are the plaquettes in both orientations. -/
 theorem links_orientedPlaquette (p : (ZMod L × ZMod L) × Bool) :
-    (orientedPlaquette p).2.links = plaquetteLinks p.1 := by
+    (orientedPlaquette (torusPlaquette L) p).2.links = plaquetteLinks p.1 := by
   obtain ⟨⟨a, b⟩, _ | _⟩ := p <;>
-    ext e <;> simp [orientedPlaquette, squarePlaquette, Lattice.Path.reverse,
+    ext e <;> simp [orientedPlaquette, torusPlaquette, squarePlaquette, Lattice.Path.reverse,
       Lattice.Path.append, Lattice.Path.links, plaquetteLinks]
   tauto
 
@@ -314,7 +308,7 @@ both orientations, for `L > 1`: the `2(d - 1)` plaquettes through a link of
 arXiv:1804.02082, line 1146, at `d = 2`. -/
 theorem card_filter_mem_links_orientedPlaquette [NeZero L] [Fact (1 < L)]
     (e : (ZMod L × ZMod L) × Bool) :
-    (univ.filter fun p ↦ e ∈ (orientedPlaquette p).2.links).card = 4 := by
+    (univ.filter fun p ↦ e ∈ (orientedPlaquette (torusPlaquette L) p).2.links).card = 4 := by
   simp only [links_orientedPlaquette]
   have h : (univ.filter fun p : (ZMod L × ZMod L) × Bool ↦ e ∈ plaquetteLinks p.1) =
       (univ.filter fun w ↦ e ∈ plaquetteLinks w) ×ˢ univ := by
@@ -339,7 +333,7 @@ of each class, different links have different end points, and three pairwise mee
 an end point. -/
 theorem isMatchingSplitting_torus [NeZero L] (hL : 2 ∣ L) (hL2 : 2 < L)
     {cls : (ZMod L × ZMod L) × Bool → Fin 4}
-    (hcls : ∀ e e', cls e = cls e' ↔ linkPart hL e = linkPart hL e') :
+    (hcls : ∀ e e', cls e = cls e' ↔ (torusLinks hL).linkPart e = (torusLinks hL).linkPart e') :
     IsMatchingSplitting (fun e ↦ {(squareTorus L).src e, (squareTorus L).dst e}) cls :=
   have : Fact (1 < L) := ⟨by omega⟩
   isMatchingSplitting_of_coloring (plaquetteParity hL) (plaquetteParity_src_ne_dst hL)
@@ -364,7 +358,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) [N
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
 
 /-- The Kogut–Susskind structure of the model. -/
-local notation "𝕂" => model c hL elec helec lamE lamB lamGM m
+local notation "𝕂" => model c (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM m
 
 include hlamE hm helecH in
 /-- **The first-order Trotter error on the torus in closed form**: on the even `L × L` torus
@@ -373,7 +367,7 @@ with `L > 2` and the seven parts of the Hamiltonian applied in any order `σ`,
 `𝒩_links = 2L²`: `norm_exp_sub_trotter_le_lattice` at `d = 2`. -/
 theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
     {cls : (ZMod L × ZMod L) × Bool → Fin 4}
-    (hcls : ∀ e e', cls e = cls e' ↔ linkPart hL e = linkPart hL e')
+    (hcls : ∀ e e', cls e = cls e' ↔ (torusLinks hL).linkPart e = (torusLinks hL).linkPart e')
     (σ : Equiv.Perm (Fin (4 + 3))) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
         trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls ∘ σ) t N‖ ≤
@@ -381,8 +375,8 @@ theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
         (4 * (𝕂).electricNorm * (𝕂).magneticNorm + ‖lamGM‖ * (𝕂).electricNorm + ‖m‖ * ‖lamGM‖ +
           3 / 2 * ‖lamGM‖ ^ 2) := by
   have : Fact (1 < L) := ⟨by omega⟩
-  refine (norm_exp_sub_trotter_le_lattice c (squareTorus L) (plaquetteParity hL) helec lamGM
-    (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH (d := 2)
+  refine (norm_exp_sub_trotter_le_lattice c (squareTorus L) (torusLinks hL).parity helec lamGM
+    (isOrientationReversal_orientedPlaquette G (torusPlaquette L) lamB) hlamE hm helecH (d := 2)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le)
     (isMatchingSplitting_torus hL hL2 hcls) σ t hN).trans_eq ?_
@@ -400,8 +394,8 @@ of the symmetric product formula differ from `e^{-iHt}` by at most
 `norm_exp_sub_symmetricTrotter_le_lattice` at `d = 2`. -/
 theorem norm_exp_sub_symmetricTrotter_le_closedForm (hL2 : 2 < L)
     {cls : (ZMod L × ZMod L) × Bool → Fin 4}
-    (hcls : ∀ e e', cls e = cls e' ↔ linkPart hL e = linkPart hL e') (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+    (hcls : ∀ e e', cls e = cls e' ↔ (torusLinks hL).linkPart e = (torusLinks hL).linkPart e')
+    (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
         symmetricTrotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls) t N‖ ≤
       |t| ^ 3 * (2 * L ^ 2) / (6 * N ^ 2) *
@@ -413,8 +407,9 @@ theorem norm_exp_sub_symmetricTrotter_le_closedForm (hL2 : 2 < L)
           17 / 2 * ‖lamGM‖ ^ 3) := by
   have : Fact (1 < L) := ⟨by omega⟩
   have hsplit := isMatchingSplitting_torus hL hL2 hcls
-  refine (norm_exp_sub_symmetricTrotter_le_lattice c (squareTorus L) (plaquetteParity hL) helec
-    lamGM (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH (d := 2)
+  refine (norm_exp_sub_symmetricTrotter_le_lattice c (squareTorus L) (torusLinks hL).parity helec
+    lamGM (isOrientationReversal_orientedPlaquette G (torusPlaquette L) lamB) hlamE hm helecH
+    (d := 2)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le) hsplit
     (.inl (hsplit.card_fiber_of_card_star fun v ↦ by

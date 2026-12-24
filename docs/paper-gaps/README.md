@@ -384,12 +384,15 @@ Notes:
   gauge–matter step (lines 613–697) is formalized for a finite group, with
   `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
   `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
-  commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
+  commutes with `H_t`), and the link sets of `EqSeq` on any lattice with
+  an even–odd splitting, the open `L × L` lattice of the source for every `L`
+  and the torus for even `L`; the
   interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 848 is `e^{-i (N/2π) log Q log P̃}`,
   where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 894–909) write `+i`.
   In appendix B three of the four twist exponents are misprinted (the
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
-  on the torus the flat potential is gauged away only when
+  the flat potential is gauged away on the open lattice for all angles, as the
+  source states, and on the torus only when
   `e^{iLθ} = e^{iLθ'} = 1`.
 - `bzfc18_d3_implementation.tex` (false source, resolved): the plaquette
   isometry of `D_3` in arXiv:1804.02082 (lines 777–789) adds the group

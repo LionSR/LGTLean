@@ -1079,13 +1079,16 @@ Stage 9:
   at line 601 (`zfrc16_stator_plaquette.tex`)
 - [x] the full magnetic step (`Reduction/Digital/Magnetic.lean`): the plaquette steps compose in
   any order, with one reused control or one per plaquette, to `e^{-iH_Bτ}` exactly
-  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme on the `L × L` torus,
-  `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
+  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme `W_Be W_Bo = e^{-iH_Bτ}` for a
+  parity of the plaquettes and a move of the controls (`LGT.Digital.EvenOddSplitting`, lines
+  554–611), with the open `L × L` lattice of the source for every `L`, where one control may rest,
+  and the torus for even `L` as instances (`Reduction/Digital/SquareSplittings.lean`); the `ℤ_N`
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
 - [x] the gauge–matter step of 1607.08121 (lines 613–709): `𝒰_W` as the controlled gauge
   transformation `Σ_g P_g θ_g` with `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` and `EqHGM` for Jordan–Wigner
   fermions (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), the exact parallel step over
-  the link sets `eh, ev, oh, ov` of the even torus (`LGT.Digital.torus_gaugeMatter_evolution`),
+  the link sets `eh, ev, oh, ov` of a lattice with a parity of the vertices and two directions of the
+  links (`LGT.Digital.LinkSplitting`, `LGT.Digital.LinkSplitting.gaugeMatter_evolution`),
   its stator variant (`stator_gaugeMatter_sequence`), and `EqSeq` as the first-order product
   formula with its Trotter bound (`Reduction/Digital/GaugeMatter`, `GaugeMatterStator`,
   `Sequence`); the explicit `ℤ_N` Fourier transform `Ṽ_D`, the P-stator with it, and the `ℤ₃`
@@ -1094,12 +1097,12 @@ Stage 9:
 - [x] the `ℤ_N` interaction `e^{log Q ψ†ψ} = Q^s 𝒰_W` (line 856; `ZNGaugeMatter.lean`); the
   gauge–matter step through the P-stator, steps 1(a)–1(f), for every `N`, and
   `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
-  circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
+  circuits of one time step on a lattice with these splittings realize `W(τ)` of `EqSeq` exactly, and `n` steps
   approximate `e^{−iHt}` within the Trotter bound
   (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for every matrix
   gauge system of Jordan–Wigner fermions with the data `LGT.Digital.HasDigitalStep`
 - [x] the complete digital time step is unconditional for staggered fermions with a character
-  of a finite group on the even `L × L` torus
+  of a finite group on the open `L × L` lattice and on the even torus
   (`LGT.FiniteGroupFermion.hasDigitalStep`, `Models/FiniteGroupFermion/Digital.lean`, with
   `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`): the gauge
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
@@ -1113,13 +1116,15 @@ Stage 9:
 - [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
   give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
-  twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
-  `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [x] appendix B on the torus (`Reduction/Digital/PhaseCancellationTorus.lean`) for every fermion
+  twist exponents corrected; on the open lattice the potential is pure gauge for all angles, as the
+  source states (`isPhasePotential_rectangle`), and on the `L × L` torus iff
+  `e^{iLθ} = e^{iLθ'} = 1` (`exists_isPhasePotential_torus_iff`; `zfrc16_stator_plaquette.tex`,
+  items 7–8)
+- [x] appendix B on any such lattice (`Reduction/Digital/PhaseCancellationFermions.lean`) for every fermion
   system with a number operator at each site (`LGT.Digital.FermionNumber`): `H_k = F_k + B_k`,
   the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)` (and with `N_o`)
   (`isChargedHopping`, from `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`), and
-  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); for `e^{iLθ} = e^{iLθ'} = 1` the
+  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); the
   phased steps act on every state of `N` fermions as
   `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phasedGaugeMatterProduct_mulVec_eq`); the
   models with one mode and with `N` colours are instances, `V` diagonal on the configurations
@@ -1128,8 +1133,8 @@ Stage 9:
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
   `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
-  unconditional on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
+  unconditional on the open `L × L` lattice and on the even torus
+  (`Models/FiniteGroupFermion/SquareLattices.lean`, `LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
