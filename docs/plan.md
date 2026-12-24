@@ -1730,7 +1730,37 @@ pure gauge theory):
   (`Examples/CompactQEDCircuit.lean`, `norm_circuit_sub_le_of_register`): the error above plus `δ`
   for `M ≥ 6√n/g² + 4√ω/|g| + 1/g² + 3 log(1 + 4κ/δ) + 3`, `κ = 2|P|√q t/g² + √|E|`; the number of
   steps does not depend on `g ≤ 1` and the number of qubits for a link grows as `log(1/g²)`
-- [ ] an error of local observables that does not grow with the volume
+- [x] the product formula with bounded hopping terms besides the electric and magnetic energies, for
+  configurations with integer fluxes and matter (`Reduction/UniformTrotter/DiagonalConjugation.lean`,
+  `FluxHopping.lean`): the error constants contain no power of `1/g` (to QICLean)
+
+Local observables on a truncated and noisy simulator, with an error that does not grow with the
+volume (the library's own statements; the question is in the outlook of 2110.06942):
+
+- [x] the Lieb–Robinson bound with arbitrary on-site terms, which do not enter the velocity
+  (`Net/LiebRobinson.lean`, `norm_lie_conjEvolution_le`), in a net of local algebras with the
+  distance counted by overlapping supports (`Net/LocalNetPropagation.lean`, `sum_depth_le`)
+  (to QICLean)
+- [x] the change of an expectation value under a change of the Hamiltonian, each term weighted by
+  the smaller of its commutator with the evolved observable and its norm on the state
+  (`Reduction/LocalObservable.lean`) (to QICLean)
+- [x] for `H = Σ_e φ_e(m_e) + Σ_k h_k` with `φ_e` arbitrary and the `h_k` bounded and local, the
+  simulator with the levels `|m_e| < a + D + 1` and local errors of size `δ` reproduces a local
+  observable with an error independent of the volume and of the `φ_e`
+  (`Reduction/LocalTruncation.lean`, `norm_local_observable_sub_le`); without errors
+  `D = O(J|t| + log(1/ε))` levels suffice (`norm_local_observable_sub_le_of_register`)
+  (to QICLean)
+- [x] the net of the bounded operators on the links (`Reduction/LinkNet.lean`) and compact QED on
+  any finite lattice (`Examples/CompactQEDLocal.lean`)
+- [x] the net of the even bounded operators on the vertices and links of a theory with fermions, in
+  the Jordan–Wigner representation of any ordering of the vertices
+  (`Models/FluxMatter/LocalNet.lean`, `commute_of_mem_matterRegion`), and `U(1)` theory with
+  fermions on any finite lattice (`Models/FluxMatter/LocalObservable.lean`)
+- [ ] the light cone of a lattice of dimension `d`: `D = O(t + log(1/ε))` holds with a constant from
+  the degree of the lattice only; the polynomial growth of balls is not used, and the factor of the
+  errors `δ` is exponential in `t` where a power is expected
+- [ ] the same for product formulas, and for `SU(2)`
+- [ ] the limit of infinite volume of the untruncated dynamics on local observables
 
 Notes for whoever continues:
 

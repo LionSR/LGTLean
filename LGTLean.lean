@@ -1,6 +1,7 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
@@ -135,6 +136,8 @@ import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.InvariantOperators
+import LGTLean.Models.FluxMatter.LocalNet
+import LGTLean.Models.FluxMatter.LocalObservable
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
@@ -192,7 +195,9 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.Charge
 import LGTLean.Net.LadderPhase
+import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
+import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
@@ -334,6 +339,9 @@ import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
+import LGTLean.Reduction.LinkNet
+import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
