@@ -150,8 +150,10 @@ Notes:
   `SU(N)` and `U(N)` the fundamental Wilson loops generate the gauge-invariant
   polynomial functions of the links, on any lattice; with fermions loops and
   strings do not suffice for `SU(2)`, by the baryon (formalized
-  counterexample). Open: loops, strings and baryon junctions as generators for
-  `SU(N)` with matter, and Wilson loops combined with electric operators.
+  counterexample). With the junctions of `N` strings they generate the
+  gauge-invariant polynomials in the links and the matter fields for `SU(N)`, on
+  any connected lattice. Open: Wilson loops combined with electric operators, and
+  the remaining classes of operators on an infinite lattice.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant

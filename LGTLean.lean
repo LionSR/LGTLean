@@ -205,6 +205,7 @@ import LGTLean.Realization.CompactLink
 import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
+import LGTLean.Realization.FermionFieldAlgebra
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FiniteFourier
@@ -226,6 +227,8 @@ import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.MatterFieldAlgebra
+import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.RepresentationBasisMatterOperators
@@ -249,6 +252,7 @@ import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpecialUnitaryGroup
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
+import LGTLean.Realization.StrandContraction
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -342,6 +346,7 @@ import LGTLean.Rep.IntertwiningMatrices
 import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
+import LGTLean.Rep.SpecialUnitaryInvariants
 import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.States.BasisOfNormalTensors

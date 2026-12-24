@@ -371,10 +371,11 @@ for the eigenvalues and for the Hamiltonian as an operator (`Examples/ZNLimit*.l
 
 The notes marked open in `docs/paper-gaps/README.md`:
 
-- gauge-invariant operators of `SU(N)` with matter (`zcr16_gauge_invariant_operators.tex`):
-  loops, strings and junctions of `N` strings as generators, which needs the invariants of
-  `SU(N)` with determinants; the generation of the operators that are not diagonal by loops and
-  electric operators; and these classes of operators on an infinite lattice;
+- gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): the generation of the
+  operators that are not functions of the links by loops and electric operators, and the
+  classes of operators treated on finite lattices only, on an infinite lattice. For the
+  polynomials in the links and the matter fields of `SU(N)` the generation by loops, strings and
+  junctions of `N` strings is proved (`Realization/MatterLoopAlgebra.lean`);
 - the digital plaquette step for an infinite compact group
   (`zfrc16_stator_plaquette.tex`), whose control starts in a state that is not a
   vector; this is outside the scope of the library.
@@ -392,7 +393,8 @@ auxiliary `U(1)` of arXiv:1905.00652.
    `ManyBody.basisInner`, stators and product formulas, the finite and compact
    Fourier transforms with `Matrix.mulVecRepresentation`, the Feshbach–Schur bounds,
    `Reduction/EffectiveSeries.lean`, `Reduction/FilledFermionBilinear.lean`,
-   `Rep/UnitaryTensorInvariants.lean`, `Rep/IntertwiningMatrices.lean`, `Net/SectorBlocks.lean`,
+   `Rep/UnitaryTensorInvariants.lean`, `Rep/SpecialUnitaryInvariants.lean`,
+   `Rep/IntertwiningMatrices.lean`, `Net/SectorBlocks.lean`,
    `Net/ProductFunctional.lean`,
    `Submodule.exists_basis_star_dotProduct_eq_ite`, `QuantumCircuit.productSubmodule`
    and the ordered products of `States/MPOGauging/Chain.lean`.

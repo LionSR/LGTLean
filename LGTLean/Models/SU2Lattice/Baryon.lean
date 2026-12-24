@@ -20,7 +20,9 @@ conserve the fermion number.
 
 The statement holds on the untruncated link space with all spins, on every finite lattice with at
 least one vertex, for every group mapped into `SL(2, ℂ)`, `SU(2)` itself included. The analogue
-for `SU(N)` is the product of the `N` creation operators of one vertex; for `ℤ_N` see
+for `SU(N)` is the product of the `N` creation operators of one vertex; with such junctions added,
+loops and strings generate the invariant polynomials in links and matter
+(`LGTLean/Realization/MatterLoopAlgebra.lean`). For `ℤ_N` see
 `LGTLean/Models/FluxMatter/ZNInvariantOperators.lean`. Recorded in
 `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
 
