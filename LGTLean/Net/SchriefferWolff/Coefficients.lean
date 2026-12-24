@@ -28,7 +28,7 @@ algebra by `ManyBody.evalSeries`, multiplicatively where the series converge abs
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `coth` (line 961), `tanh` (line 988) and the table `fig:ab` (line 1031).
+`longSWpaper_v5.tex`, `coth` (line 961), `tanh` (line 988) and the table `fig:ab` (line 1048).
 
 ## Main definitions
 
