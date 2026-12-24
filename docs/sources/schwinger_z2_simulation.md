@@ -71,7 +71,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 - **S1611a.1, decided: slip in the range, no error in the Hamiltonian.** Line 160; the same in 1611.04791, line 133. Printed `Σ_{p=0}^{NF−1}`; the factor `σ⁻_{p+F}` exists only for `p ≤ (N−1)F − 1`. With this range the printed `spin_hamiltonian_raw` is right, with its sign `−x`, the string `(iσ^z)^{F−1}`, the masses and the flux. Lean (`Models/Schwinger/FlavourSpin.lean`): `flavourEffectiveHamiltonian_eq_spin`, for any number of flavours and any hopping amplitudes, diagonal masses, electric couplings and background charges; the elimination of the gauge field `flavourHamiltonian_comp_speciesEmbed` (`Flavours.lean`) with arbitrary mass and hopping matrices. One sentence in the module docstring, no note.
 - Slip: 173 "in the sector of vanishing total charge conserves `N₀` and `N₁`"; it does so in every sector. Lean: `commute_flavourNumber`, `commute_flavourNumber_spin`.
 **Proved (T1).** The sign `−x` and the string `(iσ^z)^{F−1}` in the printed form: `i(φ†_pφ_{p+F} − h.c.)` in the convention `φ_p = ∏(iσ^z)σ⁻`. This settles, at `F = 1`, also S2104.1 below.
-**Verdict.** T1 done; the flavour symmetry `commute_flavourGenerator` as well. Open: the crossing point of two blocks `(ΔN)`, `(ΔN')` in `ν₀ − ν₁` (easy).
+**Verdict.** T1 done; the flavour symmetry `commute_flavourGenerator` as well. The crossing point of two blocks is proved, and the printed value of line 195 corrected: `Models/Schwinger/FlavourCrossing.lean`, `bccjk16_crossing_point.tex`.
 
 ## 4. arXiv:1204.6574 (Zohar, Cirac, Reznik), key `zcr12`
 
@@ -83,7 +83,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 - **S1204.3** clarification: the weak-coupling formula `⟨E₁⟩ = ¾ + (π/g⁴)((π²−4)/2)e^{−π²/(2g²)}`, quoted from the literature, comes from a Gaussian wave function; the text presents it as the behaviour of the exact ground state. The exponent of a true tunnelling correction in `2g²p² + (1−cos θ)/g²` need not be that of the Gaussian ansatz. No Lean target.
 - Slip: supplement `a†|l⟩ = |0⟩` should be the zero vector.
 **Proved.** The second-order Hamiltonian: spins of any size, possibly different on different links, any matter with a finite charge basis, any finite lattice without loops and parallel links whose plaquettes are determined by opposite corners; the effective Hamiltonian (`coe_effective_apply`) and its error with multiplicity (`abs_eigenvalues_sub_le`). T4 (`Reduction/TruncatedSeries.lean`, `IsSeries.eq_of_agree`): **the Rayleigh–Schrödinger series of the truncated and of the untruncated Hamiltonian agree in every order `n` with `n₀ + n m ≤ l`**, if the two perturbations have equal matrix elements below the cutoff. **Decided: no error, no note.** The hypothesis on the matrix elements is needed when the theorem is applied to spin weights, and the last paragraph of the supplement (lines 333–334) says so: it holds for `l = 1` only.
-**Verdict.** Two coefficients corrected, the construction proved. Open: S1204.3 (no target), and the first step from atoms to the exchange (lines 121–173).
+**Verdict.** Two coefficients corrected, the construction proved. The first step from atoms to the exchange (lines 121–178) is proved with an explicit remainder, and its electric coefficient corrected to `μ − Ω²/λ`: `Examples/PenaltySpinAtomsLattice.lean`, `zcr12_atomic_exchange.tex`. Open: S1204.3 (no target).
 
 ## 5. arXiv:1208.4299 (Zohar, Cirac, Reznik), key `zcr12b`
 
@@ -91,7 +91,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 **Suspected.**
 - **S1208.1, decided: a convention, no note.** Lines 108, 139, 166. With every pair of neighbouring links counted once, `−(2λ)⁻¹PV²P` gives `−(Ω²/(2λ))(L₊L₋L₊L₋ + h.c.)` (`coe_effective_apply`); the printed `−2Ω²/λ` is right if `⟨i,j⟩` counts every pair twice, which the text leaves open.
 - **S1208.2, decided: false as printed; corrected** in `zcr12_spin_penalty_coefficients.tex`, `\gapnote{local-correction}{resolved}`. Line 394. Printed `−(4β²/2λ){L₊, L₋}`. Lean: `P(2βL_x)²φ = β²{L₊, L₋}φ` for gauge-invariant `φ`, and no other multiple for `φ ≠ 0` and a nonzero spin (`starProjection_transverse_sq`, `starProjection_transverse_sq_eq_smul_iff`).
-**Proved (right as printed).** `H_D = −(β/λ)(L₊X + L₋X†)` with the hop `X`, in `coe_effective_apply`; fermions with any number of modes at every vertex and alternating charges satisfy its hypotheses (`Examples/PenaltySpinFermion.lean`, `isHop_fermionHop`). Not done: the supplement's form with `χ_n = σ_x^{n₁+n₂}ψ_n`.
+**Proved (right as printed).** `H_D = −(β/λ)(L₊X + L₋X†)` with the hop `X`, in `coe_effective_apply`; fermions with any number of modes at every vertex and alternating charges satisfy its hypotheses (`Examples/PenaltySpinFermion.lean`, `isHop_fermionHop`). The hop `σ_k` on the torus and the supplement's form with `χ_n = σ_x^{n₁+n₂}ψ_n`: `Examples/PenaltySpinDirac.lean`, `Examples/PenaltySpinDiracAlternative.lean`.
 **Verdict.** One coefficient of the supplement corrected; the gauge–matter coupling from a penalty is proved with an explicit error, for any matter on any finite lattice with plaquettes.
 
 ## 6. arXiv:1211.2241 (Zohar, Cirac, Reznik), key `zcr12c` (published 2013; the review of the plan may prefer `zcr13b`)
