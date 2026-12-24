@@ -1662,7 +1662,19 @@ from the covariance of the link variables:
 - [x] `U(1)` with fermions on any finite lattice (`Models/FluxMatter/FluxTail.lean`): the same with
   `n` replaced by `n + 2κg²`, `κ` the hopping amplitude, for the library's
   `fermionicHamiltonian` with its Jordan–Wigner signs (`repr_hamiltonianU1`)
-- [ ] nonabelian groups, by dressing with a column of the link matrix
+- [x] dressing with a link variable (`Gauge/LinkDressing.lean`): `X ↦ U (X ⊗ 1) U⁻¹` couples an
+  auxiliary static charge to a link, as the stators of 1607.03656; it fixes the magnetic, hopping
+  and matter terms and adds the charge to the electric field, `E_a ↦ E_a + τ_a`
+  (`LGT.dress_of_commute`, `LGT.dress_gen`), for any gauge group
+- [x] the electric field is bounded by the energy, for any gauge group with commuting link entries
+  (`Reduction/DressedEnergy.lean`, `LGT.GaugeSystem.KogutSusskind.le_of_isEnergyBound`), with no
+  constant of the magnetic or hopping terms
+- [x] `SU(2)` with fermions, untruncated, on any finite lattice
+  (`Models/SU2Lattice/FluxEnergy.lean`): a state with `|2 L_z| ≥ Λ` of one sign on a link has
+  energy at least `E₀ + (g²/8)(Λ − 1)²` (`add_mul_le_of_flux`); the entries of the untruncated link
+  variables commute (`Realization/SU2LinkCommute.lean`); adjoints in an orthonormal basis
+  (`Net/BasisAdjoint.lean`) (to QICLean)
+- [ ] exponential tails and truncated dynamics for `SU(2)`
 
 Notes for whoever continues:
 
