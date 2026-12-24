@@ -228,12 +228,12 @@ for the unipotent matrices it is the raising recursion [Edmonds, (3.5.10)],
 which says that the coupling map intertwines the lowering operators of
 $V_{j_1}\otimes V_{j_2}$ and $V_j$, exponentiated as nilpotent operators.
 
-\paragraph{Not formalized.} Proposition~3 of arXiv:1409.3085v2 identifies
-$U_{mm'}$ with the operator of multiplication by $D^{1/2}_{mm'}(g)$ on functions
-on the group. The algebraic content is now proved: the blocks of $U$ are the
-Clebsch--Gordan coefficients (Section~\ref{sec:cg}), which intertwine the Wigner
-matrices, and $D^{1/2}(g)=g$. The identification of the link space with
-$L^2(SU(2))$ through the matrix elements $\sqrt{\dim J}\,D^J_{MM'}$ needs the
-Peter--Weyl theorem and is outside the scope of the library.
+\paragraph{The space $L^2(SU(2))$.} The matrix elements
+$\sqrt{\dim J}\,D^J_{MM'}$ identify the link space with a dense subspace of
+$L^2(SU(2))$ on which the left and right translations are the regular ones
+(\texttt{LGT.SU2Irreps.linkL2}, \texttt{LGTLean/Realization/SU2PeterWeyl.lean},
+\texttt{SU2RegularRep.lean}). That multiplication by a matrix element of $D^j$
+has the matrix elements \texttt{Uj} is proved for every compact group
+(\texttt{LGTLean/Realization/CompactFourier.lean}).
 
 \end{document}

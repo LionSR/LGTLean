@@ -37,10 +37,7 @@ the excited loop (lines 1127–1131), the flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'
 1131–1137) and the string `ψ†_n Π U ψ_{n+R}` of footnote lines 1141–1145. The review does not
 state that these states are nonzero; it takes them as the eigenstates of the strong-coupling limit.
 
-**Scope restriction (normalization and basis):** as in `FluxTube.lean`, the link variable is
-that of `LGT.SU2Irreps.normCoupling`, equal to that of the sources up to a nonzero factor on
-every pair of blocks and a change of basis on every block; nonvanishing is insensitive to both.
-See `docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`.
 
 ## Main definitions
 

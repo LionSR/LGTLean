@@ -411,9 +411,7 @@ the converse of `LGT.PEPS.gaugeOp_gpeps` at one vertex. Source: arXiv:2410.18947
 at `v₀`, as in `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`; without it `eq:13` can fail for
 every choice of representations (`LGT.PEPS.FarRegion.not_forall_exists_gaugeAction`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
-
-**Local fix (nonzero state):** the state is assumed nonzero; for the zero state the invariance
-says nothing about the tensors. Same note. -/
+The state is assumed nonzero, as explained in the module docstring. -/
 theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)

@@ -38,10 +38,8 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in parti
 (`E₀ = (g²/2) C₂(r) R`). The source asserts the minimality; the argument by the centre and cuts is
 ours.
 
-**Scope restriction (normalization and basis):** the `SU(2)` statements use the link variable of
-`LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`; the minimality only uses the
-representations on the blocks and is insensitive to the coupling. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The `SU(2)` statements use the link variable of `LGT.SU2Irreps.normCoupling`, as in
+`FluxTube.lean`; the minimality only uses the representations on the blocks.
 
 ## Main results
 

@@ -27,10 +27,9 @@ The source works in two space dimensions and says that the method generalizes to
 gives a local theory (line 45). The chain is the instance on `LGT.Schwinger.chain` of
 `LGT.SU2Lattice.globalConj_hamiltonian`, an extension of the source.
 
-**Scope restriction (truncation):** the links are truncated at `j ≤ ½`, as in the model of
+The links are truncated at `j ≤ ½`, as in the model of
 arXiv:1505.04441; the statement for untruncated links on any lattice, the chain included, is
-`LGT.SU2Lattice.RepBasis.globalConj_hamiltonian`. Recorded in
-`docs/paper-gaps/zc18_bulk_sign_factors.tex`.
+`LGT.SU2Lattice.RepBasis.globalConj_hamiltonian`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 154–171 (`P` for `SU(2)`), `Urtrans`
 (lines 244–255), `etadef` (line 267), the transformed Hamiltonian (lines 275–302) and line 457;

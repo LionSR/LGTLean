@@ -44,11 +44,10 @@ with `L² |0⟩ = 0`, `L² U |0⟩ = (3/4) U |0⟩` for the fundamental represen
 flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'} |Ω⟩` with `E₀ = (g²/2) C₂ R`, and in footnote lines
 1141–1145 the string `ψ†_n Π U ψ_{n+R}`. The review restates Kogut and Susskind.
 
-**Scope restriction (normalization and basis):** the link variable is that of
-`LGT.SU2Irreps.normCoupling`, equal to that of the sources up to a nonzero factor on every pair
-of blocks and a change of basis on every block. The statements here only use that `U` and `U'`
-send the singlet block into the block of spin `½`, which is insensitive to both; see
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, which in the orthonormal basis
+`LGT.SU2Irreps.linkBasis` is the one of the sources (`USum`,
+`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`). The statements here only use that `U` and
+`U'` send the singlet block into the block of spin `½`.
 
 ## Main definitions
 

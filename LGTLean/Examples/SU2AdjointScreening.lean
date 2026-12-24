@@ -58,10 +58,9 @@ representation `r`, fails for the adjoint representation of `SU(2)`; the permane
 statement assumes a central element acting nontrivially on the charge. See
 `docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
 
-**Scope restriction (normalization and basis):** the link variable is that of
-`LGT.SU2Irreps.normCoupling`, as in `LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements
-use its covariance and that it sends the singlet block into the block of spin `½`. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in
+`LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements use its covariance and that it sends the
+singlet block into the block of spin `½`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 and lines 1150–1157 (`E₀ = (g²/2) C₂(r) R`). The Clebsch–Gordan maps of `SU(2)` in the monomial

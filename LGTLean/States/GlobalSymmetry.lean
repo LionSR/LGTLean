@@ -39,11 +39,11 @@ hypothesis that `G` is a connected Lie group (line 1247) is used only to remove 
 here. The canonical form with several blocks, for a connected group, is in
 `LGTLean/States/GlobalSymmetryCF.lean`.
 
-**Scope restriction (normal tensors):** the source states Theorem `thm:GlobalSymmVirtTrans` for
-a tensor in canonical form II, `A = ⊕_j ⊕_q μ_{j,q} A_j`, and a connected Lie group. This file
-proves it for a normal tensor, the canonical form with one block (the weight cancels), and any
-group; the source's statement is proved in `LGTLean/States/GlobalSymmetryCF.lean`. See
-`docs/paper-gaps/kmzc17_global_symmetry_virtual.tex`.
+This file treats a normal tensor, the canonical form with one block (the weight cancels), for any
+group. Theorem `thm:GlobalSymmVirtTrans` as stated in the source, for a tensor in canonical form
+II and a connected Lie group, is
+`LGT.MPS.exists_projectiveRepresentation_of_global_invariant_of_connected`
+(`LGTLean/States/GlobalSymmetryCF.lean`).
 
 The global symmetry is TNLean's `MPSTensor.IsOnSiteSymmetric A Θ`: `Θ(g) · A` generates the same
 matrix product vectors as `A` at every length, which is `Θ(g)^{⊗N} ψ^N_A = ψ^N_A`
