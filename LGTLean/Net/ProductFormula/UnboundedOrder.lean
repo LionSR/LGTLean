@@ -317,7 +317,7 @@ private theorem isRescaled_letter [∀ a i, Decidable (a ∈ r i)] (hEb : ∀ i,
   simp
 
 /-- The commutators with an energy vanish unless the term belongs to it. -/
-private theorem adWord_eq_zero (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (a : τ) (u : List I)
+theorem adWord_eq_zero (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (a : τ) (u : List I)
     (hu : ∃ i ∈ u, a ∉ r i) :
     adWord (fun i ↦ (-Complex.I) • extendL2 b (diagonalEnd b fun k ↦ (E i k : ℂ))) u
         ((-Complex.I) • extendL2 b (T a)) = 0 := by
@@ -357,7 +357,7 @@ private theorem adWord_eq_zero (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (a : �
         ((hDD i j).smul_left _).smul_right _).lie_eq
 
 /-- Unrelated terms commute with the dressed terms. -/
-private theorem commute_adWord_of_not_rel (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (a a' : τ)
+theorem commute_adWord_of_not_rel (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (a a' : τ)
     (ha : ¬rel a a') (u : List I) :
     Commute ((-Complex.I) • extendL2 b (T a'))
       (adWord (fun i ↦ (-Complex.I) • extendL2 b (diagonalEnd b fun k ↦ (E i k : ℂ))) u
@@ -380,7 +380,7 @@ private theorem commute_adWord_of_not_rel (hEb : ∀ i, ∃ B, ∀ k, |E i k| �
 /-- **A bracket on a state with moments.** Let `‖z‖ ≤ C` and `‖w_i^p z‖ ≤ C μ_i^p` for the energies
 that are changed by some term. A bracket with at most `p` letters `i` satisfies
 `‖e z‖ ≤ C |e|`, where `|e|` is formed with the bounds `2 c_a` and `3 μ_i`. -/
-private theorem norm_eval_apply_le [∀ a i, Decidable (a ∈ r i)]
+theorem norm_eval_apply_le [∀ a i, Decidable (a ∈ r i)]
     (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) {ε : ℝ} (hε : 0 ≤ ε) (hwε : ∀ i k, η i ≤ ε * w i k) {p : ℕ}
     (hp1 : 1 ≤ p) (hp : (1 + ε) ^ p ≤ 2) {μ : I → ℝ} (hμ : ∀ i, 0 < μ i) {z : ℓ²(κ, ℂ)} {C : ℝ}
     (hz : ‖z‖ ≤ C)
@@ -475,7 +475,7 @@ def part [Fintype I] [Fintype τ] (k : K) : Module.End ℂ M :=
 
 variable [Fintype I] [Fintype τ]
 
-private theorem isL2Bounded_part (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (k : K) :
+theorem isL2Bounded_part (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (k : K) :
     (∃ C, 0 ≤ C ∧ IsL2Bounded b (part b T E grpD grp k) C) ∧
       IsSelfAdjoint (extendL2 b (part b T E grpD grp k)) ∧
       extendL2 b (part b T E grpD grp k) =
@@ -504,6 +504,71 @@ private theorem isL2Bounded_part (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (k :
 variable [Fintype K] [∀ a i, Decidable (a ∈ r i)] [DecidableRel rel] {g χ ε γ : ℝ}
   {μ : I → ℝ} {δ : τ → ℝ} {l : List (ℝ × K)} {p : ℕ}
 
+omit [DecidableEq K] in
+/-- **The sum of the nested commutators of the energies and the terms.** Let the seminorm `ν` be at
+most `M_a` times the formal bound for the brackets that grow from the term `a`: their letters are
+within `p` steps of `a`, there are at most `p` energies, and the bound is formed with `2 c_b` and
+with `3 μ_i` for the commutator of `E_i` with a term of `r_i`. Then the sum of `ν` over the nested
+commutators of length `p + 1` of the elements `-iT_a` and `-iE_i` is at most
+`p! ∑_a M_a 2 c_a (2 (2 g + δ_a))^p`. -/
+theorem sum_nestedNorm_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
+    (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hp1 : 1 ≤ p) (hμ : ∀ i, 0 < μ i)
+    (hδ : ∀ a a', Near rel p a a' → ∑ i with a' ∈ r i, 3 * μ i ≤ δ a)
+    {ν : Seminorm ℝ (ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ))} {m : τ → ℝ} (hm : ∀ a, 0 ≤ m a)
+    (hν : ∀ (a : τ) (e : ProductFormula.Bracket τ I) (d : τ → I → ℝ), (∀ a i, 0 ≤ d a i) →
+      (∀ a' ∈ e.letters, Near rel p a a' ∧ ∀ i, d a' i = if a' ∈ r i then 3 * μ i else 0) →
+      e.word.length ≤ p → ν (e.eval (fun a ↦ (-Complex.I) • extendL2 b (T a)) fun i ↦
+        (-Complex.I) • extendL2 b (diagonalEnd b fun k ↦ (E i k : ℂ))) ≤
+          m a * e.bound (fun a ↦ 2 * c a) d) :
+    ∑ y, nestedNorm ν (fun y ↦ (-Complex.I) • Sum.elim (fun a ↦ extendL2 b (T a))
+        (fun i ↦ extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) y) (fun _ ↦ 1) p
+        ((-Complex.I) • Sum.elim (fun a ↦ extendL2 b (T a))
+          (fun i ↦ extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) y) ≤
+      p ! * ∑ a, m a * (2 * c a * (2 * (2 * g + δ a)) ^ p) := by
+  classical
+  have hc2 : ∀ a, 0 ≤ 2 * c a := fun a ↦ mul_nonneg zero_le_two (h.nonneg a)
+  let d : τ → τ → I → ℝ := fun a a' i ↦ if Near rel p a a' ∧ a' ∈ r i then 3 * μ i else 0
+  have hd0 : ∀ a a' i, 0 ≤ d a a' i := fun a a' i ↦ by
+    have := hμ i
+    simp only [d]
+    split_ifs <;> positivity
+  have hdδ : ∀ a a', ∑ i, d a a' i ≤ δ a := fun a a' ↦ by
+    have h0 : 0 ≤ δ a := (Finset.sum_nonneg fun i _ ↦ by have := hμ i; positivity).trans
+      (hδ a a (near_self rel p a))
+    by_cases hn : Near rel p a a'
+    · simp only [d, hn, true_and]
+      rw [← Finset.sum_filter]
+      exact hδ a a' hn
+    · simpa only [d, hn, false_and, ite_false, Finset.sum_const_zero] using h0
+  have hsplit : (fun y : τ ⊕ I ↦ (-Complex.I) • Sum.elim (fun a ↦ extendL2 b (T a))
+      (fun i ↦ extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) y) =
+      Sum.elim (fun a ↦ (-Complex.I) • extendL2 b (T a))
+        (fun i ↦ (-Complex.I) • extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) := by
+    funext y; rcases y with a | i <;> rfl
+  have key := sum_nestedNorm_le_of_seed (ν := ν) (M := m) (r := rel)
+    (d := d) (δ := δ) (g := 2 * g) (Q := fun a n e ↦ Grown rel p a n e) hc2 hd0 hdδ
+    (h.commute_adWord_of_not_rel hEb) (fun a ↦ ?_) (fun i j ↦ ?_) hm
+    (fun a e he ↦ hν a e (d a) (hd0 a) (fun a' ha' ↦ ?_) (by simpa using he.2.2))
+    (fun a n e a' he ha' ↦ he.lie ha') (fun a n e i he e' he' ↦ he.derive he') hp1
+    fun a ↦ grown_term
+  · refine le_trans (le_of_eq (Finset.sum_congr rfl fun y _ ↦ ?_)) key
+    rw [hsplit]
+    exact congrArg _ (congrFun hsplit y)
+  · rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (hg a) zero_le_two
+  · obtain ⟨B, hB⟩ := hEb i
+    obtain ⟨B', hB'⟩ := hEb j
+    have hD : ∀ i B, (∀ k, |E i k| ≤ B) →
+        IsL2Bounded b (diagonalEnd b fun k ↦ (E i k : ℂ)) |B| := fun i B hB ↦
+      isL2Bounded_diagonalEnd (abs_nonneg _) fun k ↦ by
+        rw [Complex.norm_real]; exact (hB k).trans (le_abs_self _)
+    refine ((?_ : Commute _ _).smul_left _).smul_right _
+    change _ * _ = _ * _
+    rw [← extendL2_mul (abs_nonneg _) (hD i B hB) (hD j B' hB'),
+      ← extendL2_mul (abs_nonneg _) (hD j B' hB') (hD i B hB), (commute_diagonalEnd _ _).eq]
+  · have h5 : Near rel p a a' := by simpa using he.2.1 a' ha'
+    exact ⟨h5, fun i ↦ by simp only [d, h5, true_and]⟩
+
 /-- **The Trotter error of any order for bounded energies**, with constants that do not contain the
 bounds of the energies. -/
 private theorem norm_pow_sub_exp_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
@@ -520,11 +585,6 @@ private theorem norm_pow_sub_exp_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
           (Real.exp 1 * ‖x‖ * (p ! * ∑ a, 2 * c a * (2 * (2 * g + δ a)) ^ p)) := by
   classical
   have hq0 : 0 ≤ (1 + ε) ^ p - 1 := sub_nonneg.2 (one_le_pow₀ (by linarith))
-  have hc2 : ∀ a, 0 ≤ 2 * c a := fun a ↦ mul_nonneg zero_le_two (h.nonneg a)
-  have hD : ∀ i, ∃ B, 0 ≤ B ∧ IsL2Bounded b (diagonalEnd b fun k ↦ (E i k : ℂ)) B := fun i ↦ by
-    obtain ⟨B, hB⟩ := hEb i
-    exact ⟨|B|, abs_nonneg B, isL2Bounded_diagonalEnd (abs_nonneg _) fun k ↦ by
-      rw [Complex.norm_real]; exact (hB k).trans (le_abs_self _)⟩
   refine norm_productFormula_pow_apply_sub_exp_le_of_growth (J := {i // (r i).Nonempty})
     (h := Sum.elim (fun a ↦ extendL2 b (T a)) fun i ↦
       extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) (grp := Sum.elim grp grpD)
@@ -553,73 +613,30 @@ private theorem norm_pow_sub_exp_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
     rw [Finset.sum_congr rfl fun k _ ↦ h1 k, Finset.sum_fiberwise]
     exact hχ i
   · -- the nested commutators
-    let d : τ → τ → I → ℝ := fun a a' i ↦ if Near rel p a a' ∧ a' ∈ r i then 3 * μ i else 0
-    have hd0 : ∀ a a' i, 0 ≤ d a a' i := fun a a' i ↦ by
-      have := hμ i
-      simp only [d]
-      split_ifs <;> positivity
-    have hdδ : ∀ a a', ∑ i, d a a' i ≤ δ a := fun a a' ↦ by
-      have h0 : 0 ≤ δ a := (Finset.sum_nonneg fun i _ ↦ by have := hμ i; positivity).trans
-        (hδ a a (near_self rel p a))
-      by_cases hn : Near rel p a a'
-      · simp only [d, hn, true_and]
-        rw [← Finset.sum_filter]
-        exact hδ a a' hn
-      · simpa only [d, hn, false_and, ite_false, Finset.sum_const_zero] using h0
-    have hsplit : (fun y : τ ⊕ I ↦ (-Complex.I) • Sum.elim (fun a ↦ extendL2 b (T a))
-        (fun i ↦ extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) y) =
-        Sum.elim (fun a ↦ (-Complex.I) • extendL2 b (T a))
-          (fun i ↦ (-Complex.I) • extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) := by
-      funext y; rcases y with a | i <;> rfl
-    have key := sum_nestedNorm_le_of_seed (ν := ν) (M := Real.exp 1 * ‖x‖) (r := rel) (d := d)
-      (δ := δ) (g := 2 * g) (Q := fun a n e ↦ Grown rel p a n e) hc2 hd0 hdδ
-      (h.commute_adWord_of_not_rel hEb) (fun a ↦ ?_) (fun i j ↦ ?_) (by positivity)
-      (fun a e he ↦ ?_) (fun a n e a' he ha' ↦ he.lie ha')
-      (fun a n e i he e' he' ↦ he.derive he') hp1 fun a ↦ grown_term
-    · refine le_trans (le_of_eq (Finset.sum_congr rfl fun y _ ↦ ?_)) key
-      rw [hsplit]
-      exact congrArg _ (congrFun hsplit y)
-    · rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (hg a) zero_le_two
-    · refine ((?_ : Commute _ _).smul_left _).smul_right _
-      obtain ⟨B, hB0, hB⟩ := hD i
-      obtain ⟨B', hB0', hB'⟩ := hD j
-      change _ * _ = _ * _
-      rw [← extendL2_mul hB0 hB hB', ← extendL2_mul hB0' hB' hB, (commute_diagonalEnd _ _).eq]
-    · obtain ⟨-, h3, h4⟩ := he
-      refine hν _ _ fun z hz1 hz2 ↦ ?_
-      refine h.norm_eval_apply_le hEb hε hwε hp1 hp hμ (hz1.trans (le_mul_of_one_le_left
-        (norm_nonneg x) (Real.one_le_exp zero_le_one))) (fun i hi ↦ (hz2 ⟨i, hi⟩).mono (le_of_eq
-          (by ring))) (hd0 a) e (by simpa using h4) fun a' ha' i ↦ ?_
-      have h5 : Near rel p a a' := by simpa using h3 a' ha'
-      simp only [d, h5, true_and]
+    have key := h.sum_nestedNorm_le (ν := ν) (m := fun _ ↦ Real.exp 1 * ‖x‖) hEb hg hp1 hμ hδ
+      (fun _ ↦ by positivity) fun a e d hd0 hd he ↦ hν _ _ fun z hz1 hz2 ↦
+        h.norm_eval_apply_le hEb hε hwε hp1 hp hμ (hz1.trans (le_mul_of_one_le_left
+          (norm_nonneg x) (Real.one_le_exp zero_le_one))) (fun i hi ↦ (hz2 ⟨i, hi⟩).mono (le_of_eq
+            (by ring))) hd0 e he fun a' ha' ↦ (hd a' ha').2
+    rw [← Finset.mul_sum, mul_left_comm] at key
+    exact key
 
 /-! ### The error for unbounded energies -/
 
-/-- **The Trotter error of any order with unbounded energies.** Let `H = ∑_i E_i + ∑_a T_a` with
-real functions `E_i` of the configurations, bounded or not, and bounded symmetric terms, as in
-`ManyBody.WeightedSteps`, let the terms be grouped into parts with the unitary groups `W_k`, and let
-`𝒮` be a product formula of order `p ≥ 1` with `∑_{j : k_j = k} |a_j| ≤ γ` for every part. Let
-`‖w_i^p x‖ ≤ μ_i^p ‖x‖` for every energy that is changed by some term, let
-`∑_{i : b ∈ r_i} 3 μ_i ≤ δ_a` for the terms `b` within `p` steps of the term `a`, and let
-`γ |t| ((1 + ε)^p - 1) χ ≤ 1`. Then
-`‖e^{-itH} x - 𝒮(t/N)^N x‖ ≤
-γ^{p+1}/(p+1) |t|^{p+1}/N^p e p! ∑_a 2 c_a (2 (2 g + δ_a))^p ‖x‖`. -/
-theorem norm_sub_formula_pow_le {D : I → Module.End ℂ M}
+omit [∀ a i, Decidable (a ∈ r i)] [DecidableRel rel] in
+/-- **Clipped energies.** The product formula and the evolution are the limits, on every state, of
+those for the clipped energies `max (-R) (min R E_i)`, whose parts are bounded. -/
+theorem tendsto_clip_part {D : I → Module.End ℂ M}
     (hD : ∀ i k, D i (b k) = (E i k : ℂ) • b k) {W : K → UnitaryFlow ℓ²(κ, ℂ)}
     {U : UnitaryFlow ℓ²(κ, ℂ)} (hW : ∀ k, IsGeneratedBy b (W k)
       (∑ i with grpD i = k, D i + ∑ a with grp a = k, T a))
-    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
-    (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ) (hε : 0 ≤ ε)
-    (hwε : ∀ i k, η i ≤ ε * w i k) (hp1 : 1 ≤ p) (hp : (1 + ε) ^ p ≤ 2) (hμ : ∀ i, 0 < μ i)
-    (hδ : ∀ a a', Near rel p a a' → ∑ i with a' ∈ r i, 3 * μ i ≤ δ a) (hγ : 0 ≤ γ)
-    (hl : ∀ k, weight l k ≤ γ) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
-      IsOrder (productFormula A l) (∑ k, A k) p) {t : ℝ}
-    (ht : γ * |t| * (((1 + ε) ^ p - 1) * χ) ≤ 1) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
-    (hx : ∀ i, (r i).Nonempty → MulNormLE (fun k ↦ w i k ^ p) (μ i ^ p * ‖x‖) x) :
-    ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
-      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
-        (Real.exp 1 * (p ! * ∑ a, 2 * c a * (2 * (2 * g + δ a)) ^ p)) * ‖x‖ := by
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (l : List (ℝ × K)) (t s : ℝ) (N : ℕ)
+    (x : ℓ²(κ, ℂ)) :
+    Filter.Tendsto (fun R : ℕ ↦ exp ((-Complex.I * t) • ∑ k, extendL2 b
+        (part b T (fun i k ↦ ManyBody.clip R (E i k)) grpD grp k)) x) Filter.atTop (nhds (U t x)) ∧
+      Filter.Tendsto (fun R : ℕ ↦ (productFormula (fun k ↦ (-Complex.I) • extendL2 b
+        (part b T (fun i k ↦ ManyBody.clip R (E i k)) grpD grp k)) l s ^ N) x) Filter.atTop
+        (nhds ((UnitaryFlow.formula W l s ^ N) x)) := by
   let ER : ℕ → I → κ → ℝ := fun R i k ↦ ManyBody.clip R (E i k)
   let DR : ℕ → I → Module.End ℂ M := fun R i ↦ diagonalEnd b fun k ↦ (ER R i k : ℂ)
   have hDR : ∀ R i k, DR R i (b k) = (ManyBody.clip R (E i k) : ℂ) • b k := fun R i k ↦
@@ -660,17 +677,41 @@ theorem norm_sub_formula_pow_le {D : I → Module.End ℂ M}
   have hlimU := IsGeneratedBy.tendsto_clip Finset.univ hD hDR (hTb _) (hTs _) hU hUR
   have hlimW : ∀ k t x, Filter.Tendsto (fun R ↦ WR R k t x) Filter.atTop (nhds (W k t x)) :=
     fun k ↦ IsGeneratedBy.tendsto_clip _ hD hDR (hTb _) (hTs _) (hW k) fun R ↦ hWR R k
-  refine le_of_tendsto ((hlimU t x).sub
-    (UnitaryFlow.tendsto_formula_pow hlimW l (t / N) N x)).norm
-    (Filter.Eventually.of_forall fun R ↦ ?_)
-  have h1 := (h.clip R).norm_pow_sub_exp_le grpD grp (hEb R) hg hχ hε hwε hp1 hp hμ hδ hγ hl hS ht
-    hN hx
-  have h2 := UnitaryFlow.formula_pow_apply_eq (W := WR R) (S := ⊤)
+  refine ⟨(hlimU t x).congr fun R ↦ by rw [hsum]; rfl,
+    (UnitaryFlow.tendsto_formula_pow hlimW l s N x).congr fun R ↦ ?_⟩
+  exact (UnitaryFlow.formula_pow_apply_eq (W := WR R) (S := ⊤)
     (A := fun k ↦ extendL2 b (part b T (ER R) grpD grp k)) (fun _ _ _ _ ↦ Submodule.mem_top)
-    (fun k t y _ ↦ rfl) l (t / N) N (x := x) Submodule.mem_top
-  rw [h2.1, norm_sub_rev, show UR R t x = exp ((-Complex.I * t) •
-    ∑ k, extendL2 b (part b T (ER R) grpD grp k)) x by rw [hsum]; rfl]
-  exact h1.trans_eq (by ring)
+    (fun k t y _ ↦ rfl) l s N (x := x) Submodule.mem_top).1
+
+/-- **The Trotter error of any order with unbounded energies.** Let `H = ∑_i E_i + ∑_a T_a` with
+real functions `E_i` of the configurations, bounded or not, and bounded symmetric terms, as in
+`ManyBody.WeightedSteps`, let the terms be grouped into parts with the unitary groups `W_k`, and let
+`𝒮` be a product formula of order `p ≥ 1` with `∑_{j : k_j = k} |a_j| ≤ γ` for every part. Let
+`‖w_i^p x‖ ≤ μ_i^p ‖x‖` for every energy that is changed by some term, let
+`∑_{i : b ∈ r_i} 3 μ_i ≤ δ_a` for the terms `b` within `p` steps of the term `a`, and let
+`γ |t| ((1 + ε)^p - 1) χ ≤ 1`. Then
+`‖e^{-itH} x - 𝒮(t/N)^N x‖ ≤
+γ^{p+1}/(p+1) |t|^{p+1}/N^p e p! ∑_a 2 c_a (2 (2 g + δ_a))^p ‖x‖`. -/
+theorem norm_sub_formula_pow_le {D : I → Module.End ℂ M}
+    (hD : ∀ i k, D i (b k) = (E i k : ℂ) • b k) {W : K → UnitaryFlow ℓ²(κ, ℂ)}
+    {U : UnitaryFlow ℓ²(κ, ℂ)} (hW : ∀ k, IsGeneratedBy b (W k)
+      (∑ i with grpD i = k, D i + ∑ a with grp a = k, T a))
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
+    (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ) (hε : 0 ≤ ε)
+    (hwε : ∀ i k, η i ≤ ε * w i k) (hp1 : 1 ≤ p) (hp : (1 + ε) ^ p ≤ 2) (hμ : ∀ i, 0 < μ i)
+    (hδ : ∀ a a', Near rel p a a' → ∑ i with a' ∈ r i, 3 * μ i ≤ δ a) (hγ : 0 ≤ γ)
+    (hl : ∀ k, weight l k ≤ γ) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsOrder (productFormula A l) (∑ k, A k) p) {t : ℝ}
+    (ht : γ * |t| * (((1 + ε) ^ p - 1) * χ) ≤ 1) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+    (hx : ∀ i, (r i).Nonempty → MulNormLE (fun k ↦ w i k ^ p) (μ i ^ p * ‖x‖) x) :
+    ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
+      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
+        (Real.exp 1 * (p ! * ∑ a, 2 * c a * (2 * (2 * g + δ a)) ^ p)) * ‖x‖ := by
+  obtain ⟨h1, h2⟩ := h.tendsto_clip_part grpD grp hD hW hU l t (t / N) N x
+  refine le_of_tendsto (h1.sub h2).norm (Filter.Eventually.of_forall fun R ↦ ?_)
+  rw [norm_sub_rev]
+  exact ((h.clip R).norm_pow_sub_exp_le grpD grp (fun i ↦ ⟨R, fun k ↦ abs_clip_le R _⟩) hg hχ hε
+    hwε hp1 hp hμ hδ hγ hl hS ht hN hx).trans_eq (by ring)
 
 end WeightedSteps
 
