@@ -407,8 +407,9 @@ Notes:
   arXiv:1912.08854, is replaced by a different volume-independent bound, on any
   set of sites, that tends to zero as `N^{-p}` in every dimension. It is
   polynomial in time for finite range and exponential decay, but exponential in
-  time for power laws; the light cone Hamiltonian of the source is not
-  constructed.
+  time for power laws. The evolution under the light cone Hamiltonian of the
+  source is compared for finite range, with an explicit constant; for power
+  laws it is open.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

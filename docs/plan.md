@@ -513,7 +513,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `LocalTerms`, `KernelSecondOrder`, `Covariance`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionComparison`, `RegionSplitting`, `SecondOrder`, `SeveralCharges`, `Weights`; `Net/HermitianNorm`, `Net/CenteredPrimitive`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`, `Net/QuasiLocalPropagator`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `CenteredDrive`, `DrivenSplitting`, `DrivenDynamics`, `DrivenInfiniteVolume`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
-| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `LocalUnboundedOrder`, `LocalChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable`, `Net/Leakage/LightConeTruncation`, `Net/Leakage/LightConeSimulation` | `ManyBody/Dynamics/` | 11, 14 | none |
+| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `LocalUnboundedOrder`, `LocalChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable`, `Net/Leakage/LightConeTruncation`, `Net/Leakage/LightConeSimulation`, `Net/Leakage/LightConeUnbounded`, `Net/LightConeHamiltonian`, `Net/LatticeShell`, `Net/ProductFormula/OrderBound`, `Net/ProductFormula/LightConeHamiltonian` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
@@ -1273,9 +1273,16 @@ Stage 9:
   (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
   `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
   Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
+- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`, for finite range: the
+  evolution of a local observable under the terms in a ball, with the printed form of the error and
+  an explicit constant (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
+  `Net/ProductFormula/LightConeHamiltonian.lean`), and on any set of sites
+  (`ManyBody.norm_flow_sub_flow_ball_le`, `Net/LightConeHamiltonian.lean`, move to QICLean). The
+  proof is a Lieb–Robinson bound; the product formula enters only through its order, which is at
+  most the number of stages plus one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
 - [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
-  arXiv:1912.08854, `prop:pf-local-obs` (`cstwz19_local_observables.tex`); time-dependent
-  Hamiltonians
+  arXiv:1912.08854, `prop:pf-local-obs`, for power laws (`cstwz19_local_observables.tex`);
+  time-dependent Hamiltonians
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2175,7 +2182,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Reduction/Digital/LightConeSimulation.lean`) and for `U(1)` and `SU(2)` with fermions
   (`Models/*/LightConeSimulation.lean`). For a state known by its moments of order `j` only the
   cutoff is a power `ε^{-1/j}` (`ManyBody.exists_mem_cutoffSpace_of_moments`)
-- [ ] the same for an unbounded local observable
+- [x] the same for an unbounded local observable, with the same radius, cutoff and number of steps:
+  a function of finitely many heights, bounded by `G(l)` when they are at most `l`, has the error
+  `ε G(k + m) + 2 |X| e^{-2(m+1)} G(k + m + 1)`
+  (`ManyBody.IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le_light_cone`,
+  `Net/Leakage/LightConeUnbounded.lean`, move to QICLean); the electric energy of a link and
+  products over several links for `U(1)` and `SU(2)` (`Models/*/LightConeSimulation.lean`)
 - [x] the violation of the Gauss law as a third term of the total error: any bound `η` of the
   error of the exact evolution is a hypothesis, for a local observable
   (`ManyBody.IsGeneratedBy.norm_sub_inner_formula_pow_le_of_le`, error `η + ε`) and for the violation
