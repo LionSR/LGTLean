@@ -29,7 +29,7 @@ This file closes the first of the two items of `docs/paper-gaps/su2_monomial_cou
 entrywise identification with the Clebsch–Gordan coefficients is
 `LGTLean/Realization/SU2ClebschGordan.lean`.
 
-Source: Zohar and Burrello, arXiv:1409.3085, lines 460–493 (the untruncated link variable in the
+Source: Zohar and Burrello, arXiv:1409.3085, lines 458–483 (the untruncated link variable in the
 representation basis, whose basis states `|j m n⟩` are orthonormal); Zohar, Cirac and Reznik,
 arXiv:1503.02312, lines 2199–2251.
 

@@ -27,7 +27,7 @@ torus have ground spaces of the same dimension. For an abelian group the dimensi
 `4ⁿ` for `ℤ₂`, the toric code on a surface of genus `n`; for the sphere it is one.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy on a surface
 of genus `n` is not stated in the source; the classical reference is A. Yu. Kitaev,
 *Fault-tolerant quantum computation by anyons*, Ann. Phys. 303 (2003) 2, Sections 4–5, where the

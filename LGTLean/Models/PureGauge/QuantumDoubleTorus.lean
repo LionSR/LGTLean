@@ -30,7 +30,7 @@ its windings, which carries `a` on the horizontal links of the column `x = L - 1
 vertical links of the row `y = L - 1`, and `1` elsewhere.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy of that ground
 state on the torus is not stated in the local sources (arXiv:1409.3085, arXiv:1804.02082). The
 classical reference is A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*, Ann. Phys.

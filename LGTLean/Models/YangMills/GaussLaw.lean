@@ -159,7 +159,7 @@ theorem isFlowGenerator_linkAct (h : IsOneParameter D T γ) (hT : T ∈ lieAlgeb
 /-- **The Gauss-law generator generates the gauge transformations at its vertex**: if
 `D(γ(t)) = exp(itT)` and the charge `Q_v(T)` generates the matter transformations, then
 `d/dt Θ_{v,γ(t)} ψ = Θ_{v,γ(t)} (i 𝒢_v(T) ψ)`.
-Source: arXiv:1409.3085v2, lines 111 and 371–375. -/
+Source: arXiv:1409.3085v2, line 112 and lines 371–375. -/
 theorem isFlowGenerator_gauge (h : IsOneParameter D T γ) (hT : T ∈ lieAlgebra D)
     (hQ : ∀ v, IsFlowGenerator (fun t ↦ ((matter v).charge (γ t) : Module.End ℂ (MM v)))
       (Complex.I • Q v ⟨T, hT⟩)) (v : V) :

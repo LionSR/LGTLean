@@ -10,7 +10,7 @@ import LGTLean.Reduction.Digital.Hermitian
 /-!
 # A finite gauge group with staggered fermions on a bipartite lattice
 
-The Hamiltonian `H = H_E + H_B + H_M + H_GM` of arXiv:1607.08121 (lines 389–425) and
+The Hamiltonian `H = H_E + H_B + H_M + H_GM` of arXiv:1607.08121 (lines 381–425) and
 arXiv:1804.02082 (lines 150–188) on any finite lattice `Λ` with a parity `π : V → ZMod 2` of the
 vertices and any family of plaquettes: a finite gauge group `G` with links in the group-element
 basis, one staggered fermionic mode at every vertex, charged under a character `c` of `G`, and
@@ -89,7 +89,7 @@ section Parity
 variable {V : Type*} (π : V → ZMod 2)
 
 /-- **The staggered background charge**: `0` on the even vertices and `1` on the odd ones, so
-that an occupied odd vertex carries no charge. Source: arXiv:1607.08121, lines 188–205, and
+that an occupied odd vertex carries no charge. Source: arXiv:1607.08121, lines 189–205, and
 arXiv:1804.02082, lines 56 and 176–181. -/
 def staggeredCharge (v : V) : ℤ :=
   if π v = 0 then 0 else 1
@@ -171,7 +171,7 @@ variable (elec : Module.End ℂ (G →₀ ℂ))
 /-- **The Hamiltonian of the sources on a lattice**: the electric term `λ_E Π` on every link, the
 staggered mass `M (-1)^{π(x)} ψ†ψ` on every vertex, the plaquettes `plaq` with couplings `β`, and
 hopping `λ_GM ψ†_x U ψ_y` along every link and `λ̄_GM ψ†_y U† ψ_x` back. arXiv:1607.08121,
-lines 389–425; arXiv:1804.02082, lines 150–188. -/
+lines 381–425; arXiv:1804.02082, lines 150–188. -/
 def latticeModel : (latticeSystem c Λ π).KogutSusskind P (E × Bool) :=
   KogutSusskind.linkHopping (latticeSystem c Λ π) (fun _ ↦ lamE • elec)
     (fun _ ↦ Subalgebra.smul_mem _ helec _) (fun v ↦ (m * staggeredSign π v) • number ℂ)
@@ -221,7 +221,7 @@ include hρ hlamE hm helecH in
 directions of every link and the two orientations of every plaquette: the hop back
 `λ̄_GM ψ†_y U† ψ_x` is the adjoint of the hop forward `λ_GM ψ†_x U ψ_y`, the reversed plaquette
 term `λ̄_B Tr U_□̄` the adjoint of `λ_B Tr U_□`, and the electric and mass terms are self-adjoint
-for real `λ_E`, `M` and a Hermitian `Π`. Source: arXiv:1607.08121, lines 389–425. -/
+for real `λ_E`, `M` and a Hermitian `Π`. Source: arXiv:1607.08121, lines 381–425. -/
 theorem fermionicTerm_latticeModel_swap (i : E ⊕ V ⊕ P ⊕ (E × Bool)) :
     (latticeModel c Λ π elec helec plaq β lamE lamGM m).fermionicTerm (fun _ ↦ parity ℂ)
         (KogutSusskind.linkHoppingSwap ρ i) =

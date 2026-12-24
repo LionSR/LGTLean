@@ -13,7 +13,7 @@ import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
 The sources identify the link space of an `SU(2)` lattice gauge theory in the representation
 basis with `L²(SU(2))` through the non-Abelian Fourier transform `|j m n⟩ ↦ √(2j + 1) D^j_{mn}`
-(arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 694–697; arXiv:1511.08426, equation
+(arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 690–697; arXiv:1511.08426, equation
 `FTrans`, lines 188–193 and 232). `LGTLean/Realization/SU2PeterWeyl.lean` proves that this map
 `LGT.SU2Irreps.linkL2` preserves inner products. This file proves that its range is dense, so
 that its closure is all of `L²(SU(2))`.
@@ -327,7 +327,7 @@ instance instMetrizableSpaceSU2 : TopologicalSpace.MetrizableSpace SU2 :=
 `L²(SU(2), μ)` is dense, for every probability measure `μ`, in particular for the Haar measure
 `LGT.SU2Irreps.haarSU2`. With `LGT.SU2Irreps.inner_linkL2`, the states `|j a b⟩` are carried to
 an orthonormal family of `L²(SU(2))` with dense span, the identification of the link space with
-`L²(SU(2))` of arXiv:1409.3085v2, equation `Fourier` (lines 92–98 and 694–697), and of
+`L²(SU(2))` of arXiv:1409.3085v2, equation `Fourier` (lines 92–98 and 690–697), and of
 arXiv:1511.08426, equation `FTrans` (lines 188–193 and 232). -/
 theorem denseRange_linkL2 (μ : Measure SU2) [IsProbabilityMeasure μ] :
     DenseRange (linkL2 μ) :=

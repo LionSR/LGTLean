@@ -27,7 +27,7 @@ involved: the statements hold over any commutative ring, and separately from the
 the finite transformations, `LGT.GaugeSystem.KogutSusskind.commute_gauge_hamiltonian`.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, `gausscharge` (lines 371–375) for the generators
-and lines 111–129 for the commutators with the link variable; lines 397 and 407 for the
+and lines 121–129 for the commutators with the link variable; lines 397 and 407 for the
 commutation with the magnetic and electric terms.
 
 ## Main definitions
@@ -125,7 +125,7 @@ end AdMatrix
 
 /-- **The electric fields of the Lie algebra element `X` on a link**: operators `L`, `R` with
 `[L, U] = -X U` and `[R, U] = U X`, the infinitesimal forms of `Θᴸ U Θᴸ⁻¹ = D(g⁻¹) U` and
-`Θᴿ U Θᴿ⁻¹ = U D(g)`. Source: arXiv:1409.3085v2, lines 118–129. -/
+`Θᴿ U Θᴿ⁻¹ = U D(g)`. Source: arXiv:1409.3085v2, lines 121–129. -/
 structure GaugeLink.IsGenerator {D : G →* Matrix n n 𝕜} {A : Type*} [Ring A] [Algebra 𝕜 A]
     (ℓ : GaugeLink D A) (X : Matrix n n 𝕜) (L R : A) : Prop where
   left_U : adMatrix L ℓ.U = -(liftMatrix A X * ℓ.U)
@@ -431,7 +431,7 @@ theorem commute_gauss_gauss_of_ne {L R L' R' : ∀ e, AL e} {Q Q' : ∀ v, AM v}
 
 /-- **The commutator of two Gauss-law generators at one vertex** is the generator of the
 commutators, when the left fields commute with the right fields:
-`[𝒢_v(X), 𝒢_v(Y)] = 𝒢_v([X, Y])`. Source: arXiv:1409.3085v2, lines 111–117 and 371–375. -/
+`[𝒢_v(X), 𝒢_v(Y)] = 𝒢_v([X, Y])`. Source: arXiv:1409.3085v2, lines 113–120 and 371–375. -/
 theorem gauss_mul_gauss_sub {L R L' R' : ∀ e, AL e} {Q Q' : ∀ v, AM v}
     (h : ∀ e, Commute (L e) (R' e)) (h' : ∀ e, Commute (R e) (L' e)) (v : V) :
     S.gauss L R Q v * S.gauss L' R' Q' v - S.gauss L' R' Q' v * S.gauss L R Q v =
