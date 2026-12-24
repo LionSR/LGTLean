@@ -361,7 +361,7 @@ include hT hcl in
 /-- **The evolution of local observables under a drive, up to exponentially long times.** On a
 graph whose balls of radius `r` around the sites of a region `S₀` have at most `b (1 + r)^d` sites,
 let the drive consist of terms on connected regions, and let `ν ≥ ν₀ > 0` and `0 < μ < κ' < κ₀`.
-Then there is a time-independent local self-adjoint `D̂` with
+Then there is a time-independent local self-adjoint `D̂` of finite norm `‖D̂‖_{κ'}` with
 `‖D̂ - D‖_{κ'} ≤ ν₀ / (2 ν) ‖V‖_{κ₀}` such that, for every `S₀`, every finite `Λ`,
 the evolution `U` of `H_Λ(t)` and `B ∈ 𝔄(S₀)`, with
 `L(t) = |S₀| C (2 + v |t|)^d`,
@@ -375,6 +375,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
     (hν : scale H κ₀ κ' ≤ 2 * Real.pi / T) (hH : ∀ Z (t : ℝ), H Z t ∈ 𝔄.region Z)
     (hHs : ∀ Z (t : ℝ), IsSelfAdjoint (H Z t)) (hHf : HasFiniteNorm κ₀ H) :
     ∃ D' : Finset V → A, IsLocal 𝔄 D' ∧ star D' = D' ∧ SupportedOn (IsConnectedIn Γ) D' ∧
+      HasFiniteNorm κ' D' ∧
       localNorm κ' (D' - meanPot H) ≤
         scale H κ₀ κ' / (2 * (2 * Real.pi / T)) * localNorm κ₀ (oscillatingPot H) ∧
       ∀ {S₀ : Finset V} {b : ℝ} {d : ℕ},
@@ -400,6 +401,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
   have h5 := localNorm_nonneg κ₀ (oscillatingPot H)
   refine ⟨effectivePot hT hcl H (bestOrder H κ₀ κ'), isLocal_effectivePot hT hcl hH _,
     star_effectivePot hT hcl hHs _, supportedOn_effectivePot hT hcl hP hu _,
+    (hasFiniteNorm_pots hT hcl hκ' h h1 h2 hHf).1,
     localNorm_effectivePot_sub_le hT hcl hκ' h h1 h2 hHf, fun {S₀ b d} hball Λ U hU B hB ↦
       ⟨fun k ↦ ?_, fun t ↦ ?_⟩⟩
   · have h6 := coneSum_lrRate_le (add_nonneg h4 h5) hμ0 hμ hball Λ (k * T)

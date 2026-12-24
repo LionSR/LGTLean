@@ -518,7 +518,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`, `Net/QuasiLocalPropagator`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `DrivenDynamics`, `DrivenInfiniteVolume`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
 | 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
@@ -2225,8 +2225,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
-  hopping grows with the occupation
+- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
+  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+  `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
+  necessary for a bounded first-order generator, with a counterexample for equal gaps; the bimodule
+  of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
+  (`HalfLines.lean`, `Clusters.lean`,
+  `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
+  `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
+- [ ] models whose hopping grows with the occupation, as an application of the relatively bounded
+  theorems
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2290,9 +2298,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   needs another grouping of the commutators
 - [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
   the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
-- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
-  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
-  derivation in the iteration
+- [x] the dynamics of a driven infinite system: for a time-dependent potential, bounded and strongly
+  measurable in time with a finite norm, a two-parameter family of automorphisms with the equation
+  of motion (`Net/QuasiLocalPropagator.lean`, `Net/LocalSchriefferWolff/DrivenDynamics.lean`), and
+  prethermalization of a driven infinite system for any primitive in time, with the constants of a
+  finite system (`Net/LocalSchriefferWolff/DrivenInfiniteVolume.lean`)
+- [ ] the dynamics for on-site terms without a uniform bound, which is a hypothesis; the electric
+  energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
@@ -2381,9 +2393,16 @@ aside):
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
   `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
-  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
-- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
-  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1227–1439)
+- [x] the rows of a gauged fermionic PEPS on a ring of layers as powers of one operator, for any
+  compact group and any row lattice; its covariance; rectangular Wilson loops, their limit for an
+  infinite number of layers and their decay at fixed width under hypotheses on the two spectra
+  (`Net/DominantEigenvalue.lean`, `Net/LineInsertion.lean`, `Gauge/CyclicCover.lean`,
+  `Gauge/Lattices/RectangularTorusRows.lean`, `Realization/FermionRing.lean`,
+  `States/PEPS/Fermionic/Unroll.lean`, `RowTransfer.lean`, `RowTransferGauge.lean`,
+  `RowTransferLimit.lean`)
+- [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
+  decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
