@@ -18,7 +18,7 @@ Line numbers refer to `Papers/<id>/*.tex`. **Everything marked "suspected" is a 
 | T6 | For total charge zero, `Σ_k (Σ_{m≤k} Q_m)² = −½ Σ_{n,m} \|n−m\| Q_n Q_m` | 1811.04899 (90–102) | proved, for vector-valued charges and on trees: `treeElectric_apply_eq_coulomb`, `treeElectric_chainTree_eq_coulomb` |
 | T7 | Exact matrix product operator for `e^{−δH_z}` with bond `2L_cut + 1` | 1505.00279 (725–777) | open |
 | T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | done except the limit `N → ∞` and the logarithm; section 14 |
-| T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | open; section 19 |
+| T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | done; section 19 |
 
 ## B. Effective Hamiltonians and `Reduction/Feshbach*`, `GaussPenalty*`
 
@@ -197,8 +197,8 @@ Review of tensor network results. Hamiltonians `eq:schwinger`, `eq:schwinger-mul
 - **S1911.3** lines 410–412: the two forms of `H_free` differ by the outer links `j = 0` and `j = L`. To prove, for one link with two fermions in the four modes: `J_L² + J_R² = (3/2)(1 − n_{L↑}n_{L↓} − n_{R↑}n_{R↓})`, hence `(g₀²/2)(…) = 2g₁²(…)`, `g₁² = (3/8)g₀²`: easy, looks right.
 - Slip: 460 "decreases with the isospin number … but decreases with `Lg`".
 **To prove (looks right).** `Tr(U₁₂U₂₃U₃₁) ∝ Γ⁰Γ⁰Γ⁰ + ΣεΓ^aΓ^bΓ^c − Σ(Γ⁰Γ^aΓ^a + …)` for `U = Γ⁰ + iΣσ^aΓ^a` (672–680): easy trace identity.
-**Open [general form not in paper].** The point `λ = 1` of the square ice (573–580): for any family of partial flips, `Σ(f² − f) ≥ 0`, and the ground space consists of the functions constant on the classes connected by flips; the equal-weight superposition of the text is unique only within one class.
-**Verdict.** The last statement is a target. The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
+**In Lean, more general.** For any finite family of partial flips with positive weights and `H(λ) = Σ w(−f + λf²)` (`Net/PartialFlip.lean`): at `λ = 1` the ground space consists of the functions constant on the classes connected by flips, so its dimension is the number of classes; the equal-weight superposition of the text (573–580) is unique only within one class. For `λ > 1` the ground space consists of the functions supported on the configurations without a flip, if there are any. For closed flows on any finite lattice with two states on a link, there is at least one ground state at `λ = 1` for every distribution of static charges (`Examples/QuantumLinkFlip.lean`).
+**Verdict.** The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
 
 ---
 
