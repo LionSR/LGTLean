@@ -42,7 +42,8 @@ values in `ℕ`, and `H` that connects neighbouring heights with norms `≤ g (n
 
 This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
 source. arXiv:2110.06942 assumes steps of norm at most `χ (n + 1)^r` with `r < 1`
-(`main_quantum.tex`, lines 593–684); the case `r = 1` is outside its hypotheses.
+(`eq:conditions_ham_general`, `main_quantum.tex`, lines 600–608); the case `r = 1` is outside its
+hypotheses.
 
 ## Main definitions and results
 

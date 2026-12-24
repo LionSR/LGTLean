@@ -32,10 +32,10 @@ For a bounded rate, `γ = 0`, the bound is `(e β |t| / (2 m))^m ‖x‖` for `m
 *Comparison with `ManyBody.IsGeneratedBy.leakage`.* That theorem assumes `H = D + Σ_a T_a` with a
 diagonal `D`, a height with values in `ℕ` that a term changes at most by one, and
 `χ = Σ_a ‖T_a‖` over the terms that change it. It gives `(χ |t|)^m / m!`. If each `T_a` has at most
-one matrix element up and one down in every column, of modulus `‖T_a‖ / 2`, then `β = χ`, and the
-present bound is smaller for `m ≥ 2` by about the factor `√(2π m) / 2^m`. In general
-`ManyBody.IsLinearRate.of_levels` gives only `β = 2 χ`, and then the present bound is larger by the
-factor `√(2π m)`, about.
+one matrix element up and one down in every column, of modulus at most `‖T_a‖ / 2`, then `β = χ`
+is possible, and the present bound is smaller for `m ≥ 2` by about the factor
+`√(2π m) / 2^m`. In general `ManyBody.IsLinearRate.of_levels` gives only `β = 2 χ`, and then the
+present bound is larger by the factor `√(2π m)`, about.
 
 This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
 source.

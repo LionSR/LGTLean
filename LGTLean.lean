@@ -511,6 +511,7 @@ import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
 import LGTLean.Net.Leakage.LinearRate
+import LGTLean.Net.Leakage.LinearTruncation
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.PairCreation
