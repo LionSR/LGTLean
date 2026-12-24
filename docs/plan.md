@@ -1347,7 +1347,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`eq:vectore`), `Z_g` (`eq:Zmatrix`); the fusion trees of `W` coincide (`leftW_eq_rightW`,
   from injectivity)
 - [x] the local operators `û_g` of `eq:locsym` on `⊕_x ℂ^{χ_x} ⊗ ℂ^d ⊗ ⊕_x ℂ^{χ_x}`
-  (`States/MPOGauging/LocalOperator.lean`, lines 682–850): `û_{g₁}û_{g₂} = û_{g₁g₂}`
+  (`States/MPOGauging/LocalOperator.lean`, lines 682–847): `û_{g₁}û_{g₂} = û_{g₁g₂}`
   (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp`
   (`rightEdge_mul_leftEdge`), the local projector idempotent and absorbing `û_g`
   (`localProj_mul_self`, `localOp_mul_localProj`); note
