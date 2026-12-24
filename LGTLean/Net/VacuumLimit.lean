@@ -46,7 +46,7 @@ noncomputable section
 
 namespace ManyBody
 
-variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A]
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] {I : Type*}
 
 /-- The correlation function of the part of `x` orthogonal to a fixed unit vector. -/
@@ -64,6 +64,43 @@ theorem UnitaryFlow.inner_sub_smul {F : Type*} [NormedAddCommGroup F] [InnerProd
   rw [map_sub, map_smul, hW, inner_sub_left, inner_sub_right, inner_sub_right, inner_smul_left,
     inner_smul_left, inner_smul_right, inner_smul_right, h1, h3, h4]
   ring
+
+/-! ### Transport by an isometry -/
+
+namespace UnitaryFlow
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] {U : UnitaryFlow F}
+  {W : UnitaryFlow E} {J : F →ₗᵢ[ℂ] E} (hJ : ∀ t x, J (U t x) = W t (J x))
+include hJ
+
+omit [CompleteSpace E] in
+/-- An isometry that intertwines two unitary groups maps the generator into the generator. -/
+theorem mem_generator_graph_map {x y : F} (h : (x, y) ∈ U.generator.graph) :
+    (J x, J y) ∈ W.generator.graph := by
+  rw [mem_generator_graph] at h ⊢
+  have h1 := ((J.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt (x := U 0 x)).comp_hasDerivAt
+    (0 : ℝ) (U.mem_generatorGraph.1 h)
+  refine W.mem_generatorGraph.2 ?_
+  convert h1 using 1
+  · exact funext fun t ↦ (hJ t x).symm
+  · exact (map_smul J _ _).symm
+
+omit [CompleteSpace E] in
+theorem gapIntegral_map (Δ : ℝ) (x : F) : W.gapIntegral Δ (J x) = U.gapIntegral Δ x := by
+  simp only [gapIntegral, ← hJ, LinearIsometry.inner_map_map]
+
+end UnitaryFlow
+
+omit [CompleteSpace E] in
+/-- A shift of the energy does not change the Heisenberg picture. -/
+theorem UnitaryFlow.rotate_heisenberg (W : UnitaryFlow E) (r t : ℝ) (X : E →L[ℂ] E) :
+    (W.rotate r).heisenberg t X = W.heisenberg t X := by
+  refine ContinuousLinearMap.ext fun x ↦ ?_
+  rw [heisenberg_apply, heisenberg_apply, rotate_apply, rotate_apply, map_smul, map_smul, smul_smul,
+    ← Complex.exp_add]
+  simp
+
+/-! ### The limit -/
 
 omit [CompleteSpace E] in
 /-- The gap integral of the part of `x` orthogonal to a fixed unit vector. -/
@@ -97,13 +134,11 @@ variable {l : Filter I} {π : A →⋆ₐ[ℂ] (E →L[ℂ] E)} {ω : A →ₚ[�
   {Ω : I → E} {N : I → UnitaryFlow E} (h : IsVacuumLimit l π ω τ Ω N)
 include h
 
-omit [StarOrderedRing A] in
 theorem norm_inner_le (i : I) (Z : E →L[ℂ] E) : ‖⟪Ω i, Z (Ω i)⟫_ℂ‖ ≤ ‖Z‖ := by
   refine (norm_inner_le_norm _ _).trans ?_
   have h1 := Z.le_opNorm (Ω i)
   rwa [h.norm_eq_one, one_mul, ← mul_one ‖Z‖, ← h.norm_eq_one i]
 
-omit [StarOrderedRing A] in
 /-- The expectation values of a convergent family converge. -/
 theorem tendsto_of_tendsto {Z : I → E →L[ℂ] E} {X : A} (hZ : Tendsto Z l (𝓝 (π X))) :
     Tendsto (fun i ↦ ⟪Ω i, Z i (Ω i)⟫_ℂ) l (𝓝 (ω X)) := by
@@ -114,7 +149,6 @@ theorem tendsto_of_tendsto {Z : I → E →L[ℂ] E} {X : A} (hZ : Tendsto Z l (
   refine h2.congr fun i ↦ ?_
   rw [← inner_add_right, sub_apply, sub_add_cancel]
 
-omit [StarOrderedRing A] in
 /-- The correlation functions of the finite systems. -/
 theorem inner_apply (i : I) (t : ℝ) (X Y : A) :
     ⟪π Y (Ω i), N i t (π X (Ω i))⟫_ℂ =
@@ -138,7 +172,6 @@ theorem apply_eq (t : ℝ) (X : A) : ω (τ t X) = ω X := by
     ((h.tendsto_state X).congr fun i ↦ ?_)
   rw [UnitaryFlow.heisenberg_apply, h.fixed, ← (N i).inner_apply_left, h.fixed]
 
-omit [StarOrderedRing A] in
 theorem apply_one : ω 1 = 1 := by
   refine tendsto_nhds_unique (h.tendsto_state 1) (tendsto_const_nhds.congr fun i ↦ ?_)
   rw [map_one, one_apply_eq_self, inner_self_eq_norm_sq_to_K, h.norm_eq_one]
@@ -183,7 +216,7 @@ theorem sub_eq_integral {O C : A} (hOC : ∀ᶠ i in l, (π O (Ω i), π C (Ω i
     intervalIntegral.integral_symm (-t) 0]
   ring
 
-variable {δ : Submodule ℂ (A × A)} (hδ : IsSymmetricRelation ω δ)
+variable [StarOrderedRing A] {δ : Submodule ℂ (A × A)} (hδ : IsSymmetricRelation ω δ)
   (hOC : ∀ p ∈ δ, ∀ᶠ i in l, (π p.1 (Ω i), π p.2 (Ω i)) ∈ (N i).generator.graph)
 include hδ hOC
 
