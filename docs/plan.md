@@ -2189,9 +2189,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   any net with Gauss laws (`Reduction/Digital/RotatedSimulation.lean`,
   `RotatedLocalObservable.lean`), and for `U(1)` with unbounded flux and the truncation error
   included (`Models/FluxMatter/RotatedSimulation.lean`). The files of `Net` move to QICLean
-- [ ] exponentially long protection by `M` steps in a period: the Floquet expansion of
-  `Net/LocalSchriefferWolff/Driven.lean` with the primitive of mean zero, which is covariant under
-  the rotation
+- [x] exponentially long protection by one unitary after every step
+  (`Net/LocalSchriefferWolff/InterlacedProtection.lean`, `Reduction/GaussRotationProtection.lean`),
+  for truncated `U(1)` and any finite group (`Models/TruncatedU1/GaussRotation.lean`,
+  `Models/FiniteGroupFermion/GaussRotation.lean`); a schedule through `ℤ₂ × ℤ₂` for which it fails
+  (`Net/ProductFormula/AlternatingSchedule.lean`)
+- [x] protection by gauge transformations of a finite group between the steps, linear in the time,
+  with the period `|G|²` on the hypercubic torus of even size
+  (`Reduction/GaussScheduleProtection.lean`, `Models/FiniteGroupFermion/GaussSchedule.lean`)
+- [ ] the same for an unbounded flux, for compact nonabelian groups and in infinite volume
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation

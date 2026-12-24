@@ -39,6 +39,8 @@ This file mentions no gauge theory and belongs in QICLean.
 
 * `LGT.HasIntegerSpectrum`
 * `LGT.Separates` — the condition on the coefficients.
+* `LGT.chargeUnitary`, `LGT.SeparatesMod` — the unitary `e^{-(2 π i / M) Σ_u a_u G_u}`, and the
+  condition on the integers `a_u`.
 
 ## Main results
 
@@ -49,7 +51,8 @@ This file mentions no gauge theory and belongs in QICLean.
 * `LGT.exists_joint_resolution` — the joint spectral resolution of finitely many charges.
 * `LGT.exists_eq_of_mem_spectrum_sum`, `LGT.hasGap_sum` — the spectrum and the gap of a sum with
   real coefficients.
-* `LGT.commute_of_separates`.
+* `LGT.exists_separates`, `LGT.exists_separatesMod` — coefficients of bounded size.
+* `LGT.commute_of_separates`, and `LGT.commute_of_commute_chargeUnitary` for a rotation.
 -/
 
 namespace LGT
@@ -279,44 +282,46 @@ theorem hasGap_sum (hG : ∀ v, IsSelfAdjoint (G v)) (hcomm : ∀ u v, Commute (
   obtain ⟨g', hg', rfl⟩ := exists_eq_of_mem_spectrum_sum hG hcomm hint hν
   exact hc g g' hg hg' hne
 
+/-- **Commutation through a resolution of the unit**: let `1 = Σ_i P_i`, `W P_i = P_i W = z_i P_i`
+and `N P_i = P_i N = g_i P_i`, and let `z_i = z_j` imply `g_i = g_j`. Then everything that commutes
+with `W` commutes with `N`. The `P_i` need not be projections. -/
+theorem commute_of_resolution {ι : Type*} [Fintype ι] {P : ι → A} (h1 : ∑ i, P i = 1) {W N X : A}
+    {z g : ι → ℂ} (hWl : ∀ i, W * P i = z i • P i) (hWr : ∀ i, P i * W = z i • P i)
+    (hNl : ∀ i, N * P i = g i • P i) (hNr : ∀ i, P i * N = g i • P i)
+    (h : ∀ i j, z i = z j → g i = g j) (hX : Commute X W) : Commute X N := by
+  have hsum : ∀ Y : A, Y = ∑ i, ∑ j, P i * Y * P j := fun Y ↦ by
+    simp only [← mul_sum, ← sum_mul, h1, one_mul, mul_one]
+  have h3 : X * N - N * X = 0 := by
+    rw [hsum (X * N - N * X)]
+    refine sum_eq_zero fun i _ ↦ sum_eq_zero fun j _ ↦ ?_
+    have e1 : P i * (X * N - N * X) * P j = (g j - g i) • (P i * X * P j) := by
+      calc _ = P i * X * (N * P j) - P i * N * X * P j := by noncomm_ring
+        _ = _ := by
+            rw [hNr, hNl, smul_mul_assoc, smul_mul_assoc, mul_smul_comm, sub_smul]
+    have e2 : z i • (P i * X * P j) = z j • (P i * X * P j) := by
+      calc _ = P i * W * X * P j := by rw [hWr, smul_mul_assoc, smul_mul_assoc]
+        _ = P i * (X * W) * P j := by rw [hX.eq, mul_assoc (P i)]
+        _ = P i * X * (W * P j) := by noncomm_ring
+        _ = _ := by rw [hWl, mul_smul_comm]
+    rw [e1]
+    by_cases hE : z i = z j
+    · rw [h i j hE, sub_self, zero_smul]
+    · rw [← sub_eq_zero, ← sub_smul] at e2
+      rw [(smul_eq_zero.mp e2).resolve_left (sub_ne_zero.mpr hE), smul_zero]
+  exact sub_eq_zero.mp h3
+
 /-- An operator that commutes with a separating sum over `Z` commutes with `G_v`. -/
 theorem commute_of_commute_sum (hG : ∀ v, IsSelfAdjoint (G v))
     (hcomm : ∀ u v, Commute (G u) (G v)) (hint : ∀ v, HasIntegerSpectrum (G v)) {c : V → ℝ}
     {Z : Finset V} {v : V} (hv : v ∈ Z) (hc : Separates G c Z v) {X : A}
     (hX : Commute X (∑ u ∈ Z, c u • G u)) : Commute X (G v) := by
   obtain ⟨ι, _, P, g, h1, h2, -⟩ := exists_joint_resolution hG hcomm hint Z
-  have hl : ∀ i, (∑ u ∈ Z, c u • G u) * P i = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦
-    sum_smul_mul_eq fun u hu ↦ (h2 i u hu).2.1
-  have hr : ∀ i, P i * (∑ u ∈ Z, c u • G u) = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦
-    mul_sum_smul_eq fun u hu ↦ (h2 i u hu).2.2
-  have hsum : ∀ Y : A, Y = ∑ i, ∑ j, P i * Y * P j := fun Y ↦ by
-    simp only [← mul_sum, ← sum_mul, h1, one_mul, mul_one]
-  have h3 : X * G v - G v * X = 0 := by
-    rw [hsum (X * G v - G v * X)]
-    refine sum_eq_zero fun i _ ↦ sum_eq_zero fun j _ ↦ ?_
-    have e1 : P i * (X * G v - G v * X) * P j = ((g j v : ℂ) - g i v) • (P i * X * P j) := by
-      calc _ = P i * X * (G v * P j) - P i * G v * X * P j := by noncomm_ring
-        _ = _ := by
-            rw [(h2 i v hv).2.2, (h2 j v hv).2.1, smul_mul_assoc, smul_mul_assoc, mul_smul_comm,
-              sub_smul]
-    have e2 : ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • (P i * X * P j) =
-        ((∑ u ∈ Z, c u * g j u : ℝ) : ℂ) • (P i * X * P j) := by
-      calc _ = P i * (∑ u ∈ Z, c u • G u) * X * P j := by
-            rw [hr, smul_mul_assoc, smul_mul_assoc]
-        _ = P i * (X * ∑ u ∈ Z, c u • G u) * P j := by rw [hX.eq, mul_assoc (P i)]
-        _ = P i * X * ((∑ u ∈ Z, c u • G u) * P j) := by noncomm_ring
-        _ = _ := by rw [hl, mul_smul_comm]
-    rw [e1]
-    by_cases hE : ∑ u ∈ Z, c u * g i u = ∑ u ∈ Z, c u * g j u
-    · rw [hc (g i) (g j) (fun u hu ↦ (h2 i u hu).1) (fun u hu ↦ (h2 j u hu).1) hE, sub_self,
-        zero_smul]
-    · have h4 : P i * X * P j = 0 := by
-        rw [← sub_eq_zero, ← sub_smul] at e2
-        refine (smul_eq_zero.mp e2).resolve_left ?_
-        rw [← Complex.ofReal_sub]
-        exact Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hE)
-      rw [h4, smul_zero]
-  exact sub_eq_zero.mp h3
+  refine commute_of_resolution h1 (g := fun i ↦ (g i v : ℂ))
+    (fun i ↦ sum_smul_mul_eq fun u hu ↦ (h2 i u hu).2.1)
+    (fun i ↦ mul_sum_smul_eq fun u hu ↦ (h2 i u hu).2.2) (fun i ↦ (h2 i v hv).2.1)
+    (fun i ↦ (h2 i v hv).2.2) (fun i j hE ↦ ?_) hX
+  rw [hc (g i) (g j) (fun u hu ↦ (h2 i u hu).1) (fun u hu ↦ (h2 j u hu).1)
+    (Complex.ofReal_injective hE)]
 
 /-- **An operator in a region that commutes with the sum of all charges commutes with a charge
 that is separated on the region**, for a net in which `G_u` is localized in `{u}`. -/
@@ -334,6 +339,78 @@ theorem commute_of_separates [Fintype V] {𝔄 : ManyBody.LocalNet ℂ V A}
     have h2 := hX.symm.sub_right h1
     rwa [← sum_add_sum_compl Z, add_sub_cancel_right] at h2
   · exact 𝔄.commute_of_disjoint (disjoint_singleton_right.mpr hv) hXZ (hGr v)
+
+/-! ### Rotations by the charges -/
+
+/-- **The coefficients `a` separate the value at `v` on the region `Z` modulo `M`**: for integers
+`g_u`, `g'_u` in the spectra of the `G_u`, if `M` divides `Σ_{u ∈ Z} a_u (g_u - g'_u)`, then
+`g_v = g'_v`. -/
+def SeparatesMod (G : V → A) (a : V → ℤ) (M : ℕ) (Z : Finset V) (v : V) : Prop :=
+  ∀ g g' : V → ℤ, (∀ u ∈ Z, (g u : ℝ) ∈ spectrum ℝ (G u)) →
+    (∀ u ∈ Z, (g' u : ℝ) ∈ spectrum ℝ (G u)) →
+    (M : ℤ) ∣ ∑ u ∈ Z, a u * (g u - g' u) → g v = g' v
+
+/-- **The rotation by the charges in `Λ`** with the angles `2 π a_u / M`,
+`R = e^{-(2 π i / M) Σ_{u ∈ Λ} a_u G_u}`. -/
+noncomputable def chargeUnitary (G : V → A) (a : V → ℤ) (M : ℕ) (Λ : Finset V) : A :=
+  exp ((-(2 * Real.pi / M)) • (Complex.I • ∑ u ∈ Λ, (a u : ℝ) • G u))
+
+theorem isSelfAdjoint_charge_sum (hG : ∀ v, IsSelfAdjoint (G v)) (a : V → ℤ) (Λ : Finset V) :
+    IsSelfAdjoint (∑ u ∈ Λ, (a u : ℝ) • G u) :=
+  isSelfAdjoint_sum _ fun u _ ↦ (IsSelfAdjoint.all _).smul (hG u)
+
+theorem chargeUnitary_union [DecidableEq V] (hcomm : ∀ u v, Commute (G u) (G v)) (a : V → ℤ)
+    (M : ℕ) {Λ Λ' : Finset V} (h : Disjoint Λ Λ') :
+    chargeUnitary G a M (Λ ∪ Λ') = chargeUnitary G a M Λ * chargeUnitary G a M Λ' := by
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
+  rw [chargeUnitary, sum_union h, smul_add, smul_add, exp_add_of_commute]
+  · rfl
+  · refine ((Commute.smul_right (Commute.smul_left ?_ _) _).smul_left _).smul_right _
+    exact Commute.sum_left _ _ _ fun u _ ↦ Commute.sum_right _ _ _ fun w _ ↦
+      ((hcomm u w).smul_left _).smul_right _
+
+/-- An operator that commutes with a separating rotation of the charges in `Z` commutes with
+`G_v`. -/
+theorem commute_of_commute_chargeUnitary (hG : ∀ v, IsSelfAdjoint (G v))
+    (hcomm : ∀ u v, Commute (G u) (G v)) (hint : ∀ v, HasIntegerSpectrum (G v)) {a : V → ℤ}
+    {M : ℕ} (hM : 0 < M) {Z : Finset V} {v : V} (hv : v ∈ Z) (hc : SeparatesMod G a M Z v) {X : A}
+    (hX : Commute X (chargeUnitary G a M Z)) : Commute X (G v) := by
+  obtain ⟨ι, _, P, g, h1, h2, -⟩ := exists_joint_resolution hG hcomm hint Z
+  choose! m hm using fun i u (hu : u ∈ Z) ↦ hint u _ (h2 i u hu).1
+  have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
+  set z : ι → ℂ := fun i ↦
+    Complex.exp (((-(2 * Real.pi / M) : ℝ) : ℂ) * (Complex.I * (∑ u ∈ Z, (a u : ℝ) * g i u : ℝ)))
+    with hz
+  refine commute_of_resolution h1 (z := z) (g := fun i ↦ (g i v : ℂ)) (fun i ↦ ?_) (fun i ↦ ?_)
+    (fun i ↦ (h2 i v hv).2.1) (fun i ↦ (h2 i v hv).2.2) (fun i j hE ↦ ?_) hX
+  · refine exp_mul_of_mul_eq ?_
+    rw [← Complex.coe_smul, smul_mul_assoc, smul_mul_assoc,
+      sum_smul_mul_eq fun u hu ↦ (h2 i u hu).2.1, smul_smul, smul_smul]
+    ring_nf
+  · refine mul_exp_of_mul_eq ?_
+    rw [← Complex.coe_smul, mul_smul_comm, mul_smul_comm,
+      mul_sum_smul_eq fun u hu ↦ (h2 i u hu).2.2, smul_smul, smul_smul]
+    ring_nf
+  · obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hE
+    have h3 : ∀ i, ((∑ u ∈ Z, (a u : ℝ) * g i u : ℝ) : ℂ) = ((∑ u ∈ Z, a u * m i u : ℤ) : ℂ) :=
+      fun i ↦ by
+        push_cast
+        exact sum_congr rfl fun u hu ↦ by rw [← hm i u hu]; push_cast; rfl
+    rw [h3, h3] at hk
+    have h4 : ((∑ u ∈ Z, a u * (m i u - m j u) : ℤ) : ℂ) = ((M * -k : ℤ) : ℂ) := by
+      have h5 : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := Complex.two_pi_I_ne_zero
+      have h6 : ((∑ u ∈ Z, a u * (m i u - m j u) : ℤ) : ℂ) =
+          (∑ u ∈ Z, a u * m i u : ℤ) - (∑ u ∈ Z, a u * m j u : ℤ) := by
+        rw [← Int.cast_sub, ← sum_sub_distrib]
+        simp only [mul_sub]
+      rw [h6]
+      refine mul_left_cancel₀ h5 ?_
+      push_cast at hk ⊢
+      field_simp at hk ⊢
+      linear_combination (-1 : ℂ) * hk
+    have h7 := hc (m i) (m j) (fun u hu ↦ by rw [hm i u hu]; exact (h2 i u hu).1)
+      (fun u hu ↦ by rw [hm j u hu]; exact (h2 j u hu).1) ⟨-k, by exact_mod_cast h4⟩
+    rw [← hm i v hv, ← hm j v hv, h7]
 
 end Spectrum
 
@@ -371,6 +448,31 @@ theorem eq_zero_of_sum_pow_mul_eq_zero {m : ℤ} (χ : V → ℕ) (Z : Finset V)
   rw [pow_succ] at h1
   have h3 := (mul_dvd_mul_iff_left (pow_pos hm _).ne').mp h1
   exact hdw (Int.eq_zero_of_abs_lt_dvd h3 (hd w hwZ))
+
+/-- **Powers of `m` separate differences smaller than `m` modulo `m^N`**: if `χ` is injective on
+`Z` with values smaller than `N`, `|d_u| < m` and `m^N` divides `Σ_{u ∈ Z} m^{χ(u)} d_u`, then
+`d = 0` on `Z`. -/
+theorem eq_zero_of_dvd_sum_pow_mul {m : ℤ} (χ : V → ℕ) (Z : Finset V) (hχ : Set.InjOn χ Z) {N : ℕ}
+    (hN : ∀ u ∈ Z, χ u < N) (d : V → ℤ) (hd : ∀ u ∈ Z, |d u| < m)
+    (h : m ^ N ∣ ∑ u ∈ Z, m ^ χ u * d u) : ∀ u ∈ Z, d u = 0 := by
+  classical
+  rcases Z.eq_empty_or_nonempty with rfl | ⟨u₀, hu₀⟩
+  · simp
+  have hm : 0 < m := (abs_nonneg _).trans_lt (hd u₀ hu₀)
+  refine eq_zero_of_sum_pow_mul_eq_zero χ Z hχ d hd (Int.eq_zero_of_abs_lt_dvd h ?_)
+  have h1 : ∑ u ∈ Z, m ^ χ u ≤ ∑ i ∈ range N, m ^ i := by
+    rw [← sum_image (f := fun i ↦ m ^ i) hχ]
+    exact sum_le_sum_of_subset_of_nonneg
+      (fun i hi ↦ by obtain ⟨v, hv, rfl⟩ := mem_image.1 hi; exact mem_range.2 (hN v hv))
+      fun _ _ _ ↦ by positivity
+  calc _ ≤ ∑ u ∈ Z, m ^ χ u * (m - 1) := (abs_sum_le_sum_abs _ _).trans
+        (sum_le_sum fun u hu ↦ by
+          rw [abs_mul, abs_of_nonneg (by positivity)]
+          exact mul_le_mul_of_nonneg_left (Int.le_sub_one_of_lt (hd u hu)) (by positivity))
+    _ ≤ (∑ i ∈ range N, m ^ i) * (m - 1) := by
+        rw [← sum_mul]
+        exact mul_le_mul_of_nonneg_right h1 (by lia)
+    _ < _ := by rw [geom_sum_mul]; exact sub_one_lt _
 
 /-- **Coefficients that do not depend on the number of charges**: if the colouring `χ` is
 injective on `Z` and the values of all charges lie in an interval of length less than `m`, the
@@ -414,6 +516,33 @@ theorem exists_separates [Fintype V] {A : Type*} [CStarAlgebra A] {G : V → A}
   obtain ⟨χ, h1, h2⟩ := ManyBody.exists_coloring_injOn Γ hN
   exact ⟨fun u ↦ m ^ χ u, fun v ↦ ⟨one_le_pow₀ hm1, pow_le_pow_right₀ hm1 (Nat.le_sub_one_of_lt
     (h1 v))⟩, fun Z v hZ hv hR ↦ separates_pow hint (h2 Z hZ hR) (fun u _ ↦ hm u) hv⟩
+
+/-- **Rotations that separate the charges**: if the colouring `χ`, with `N` colours, is injective on
+`Z` and the values of all charges lie in an interval of length less than `m`, the integers
+`m^{χ(u)}` separate all values on `Z` modulo `m^N`. -/
+theorem separatesMod_pow {A : Type*} [CStarAlgebra A] {G : V → A} {m : ℕ} {χ : V → ℕ} {N : ℕ}
+    (hN : ∀ v, χ v < N) {Z : Finset V} (hχ : Set.InjOn χ Z)
+    (hm : ∀ u ∈ Z, ∀ μ ∈ spectrum ℝ (G u), ∀ ν ∈ spectrum ℝ (G u), |μ - ν| < m) {v : V}
+    (hv : v ∈ Z) : SeparatesMod G (fun u ↦ (m : ℤ) ^ χ u) (m ^ N) Z v := by
+  intro g g' hg hg' h
+  refine sub_eq_zero.mp (eq_zero_of_dvd_sum_pow_mul χ Z hχ (fun u _ ↦ hN u)
+    (fun u ↦ g u - g' u) (fun u hu ↦ ?_) (by simpa using h) v hv)
+  exact_mod_cast hm u hu _ (hg u hu) _ (hg' u hu)
+
+/-- **Rotations with a period that does not depend on the size.** Let the values of all charges lie
+in an interval of length less than `m`, and let every ball of radius `R - 1` of the graph `Γ` have
+at most `N` sites. There are integers `1 ≤ a_v ≤ m^{N - 1}` that separate the values of the charges
+modulo `m^N` on every connected set with at most `R` sites. -/
+theorem exists_separatesMod [Fintype V] {A : Type*} [CStarAlgebra A] {G : V → A} {m : ℕ}
+    (hm1 : 1 ≤ m) (hm : ∀ u, ∀ μ ∈ spectrum ℝ (G u), ∀ ν ∈ spectrum ℝ (G u), |μ - ν| < m)
+    (Γ : SimpleGraph V) {R N : ℕ} (hN : ∀ x, #(ManyBody.graphBall Γ x (R - 1)) ≤ N) :
+    ∃ a : V → ℤ, (∀ v, 1 ≤ a v ∧ a v ≤ (m : ℤ) ^ (N - 1)) ∧
+      ∀ Z v, ManyBody.IsConnectedIn Γ Z → v ∈ Z → #Z ≤ R → SeparatesMod G a (m ^ N) Z v := by
+  have hm1' : (1 : ℤ) ≤ m := by exact_mod_cast hm1
+  obtain ⟨χ, h1, h2⟩ := ManyBody.exists_coloring_injOn Γ hN
+  exact ⟨fun u ↦ (m : ℤ) ^ χ u, fun v ↦ ⟨one_le_pow₀ hm1', pow_le_pow_right₀ hm1'
+    (Nat.le_sub_one_of_lt (h1 v))⟩, fun Z v hZ hv hR ↦
+      separatesMod_pow h1 (h2 Z hZ hR) (fun u _ ↦ hm u) hv⟩
 
 /-- **Separation of all charges at once needs exponentially large coefficients**: if
 `Σ_v c_v g_v = 0` with `g_v ∈ {-1, 0, 1}` holds only for `g = 0`, then `2^L ≤ L M + 1`, where `L`
