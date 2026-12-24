@@ -103,10 +103,6 @@ theorem restrict_override_of_disjoint (ω : SiteConfig P K) {R R' : Finset (V �
   have hx : x.1 ∉ R := Finset.disjoint_right.mp h x.2
   simp [override, hx]
 
-theorem override_apply_of_notMem (ω : SiteConfig P K) {R : Finset (V ⊕ E)} (φ : RegionPhys P K R)
-    {x : V ⊕ E} (hx : x ∉ R) : override ω R φ x = ω x := by
-  simp [override, hx]
-
 section Finite
 
 variable [Fintype V] [Fintype E]

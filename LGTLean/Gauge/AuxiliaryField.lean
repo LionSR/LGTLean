@@ -108,10 +108,6 @@ theorem unitRep_mul_apply (χ : A →* Matrix Unit Unit ℂ) (a b : A) :
     χ (a * b) () () = χ a () () * χ b () () := by
   simp [Matrix.mul_apply]
 
-theorem unitRep_inv_mul_apply (χ : A →* Matrix Unit Unit ℂ) (a : A) :
-    χ a⁻¹ () () * χ a () () = 1 := by
-  rw [← unitRep_mul_apply, inv_mul_cancel, map_one, Matrix.one_apply_eq]
-
 namespace AuxField
 
 /-! ### Matrices of tensors -/

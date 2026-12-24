@@ -112,14 +112,6 @@ direction starting at even or at odd vertices, line 401 and `Trott`, line 560). 
 def hypercubicClass (hL : 2 ∣ L) (e : (Fin d → ZMod L) × Fin d) : Fin (2 * d) :=
   finProdFinEquiv (⟨(hypercubicParity hL e.1).val, ZMod.val_lt _⟩, e.2)
 
-/-- Two links are in the same class of `hypercubicClass` exactly when they have the same
-direction and start at vertices of the same parity. -/
-theorem hypercubicClass_eq_iff (hL : 2 ∣ L) (e e' : (Fin d → ZMod L) × Fin d) :
-    hypercubicClass hL e = hypercubicClass hL e' ↔
-      e.2 = e'.2 ∧ hypercubicParity hL e.1 = hypercubicParity hL e'.1 := by
-  rw [hypercubicClass, hypercubicClass, finProdFinEquiv.injective.eq_iff, Prod.mk.injEq,
-    Fin.mk.injEq, (ZMod.val_injective 2).eq_iff, and_comm]
-
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) [NeZero L] (hL : 2 ∣ L)
   (elec : Module.End ℂ (G →₀ ℂ))
   (helec : elec ∈ (GroupElement.gaugeLink (charRep c)).invariants) (lamE lamB lamGM m : ℂ)

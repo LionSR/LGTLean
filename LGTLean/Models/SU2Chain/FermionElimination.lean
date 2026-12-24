@@ -72,10 +72,6 @@ def chainLeft (x : Fin (L + 1)) : Option (Fin L) :=
 @[simp] theorem chainLeft_succ (e : Fin L) : chainLeft e.succ = some e := by
   simp [chainLeft]
 
-theorem chainRight_succ (e : Fin L) :
-    chainRight e.succ = if h : (e : ℕ) + 1 < L then some ⟨e + 1, h⟩ else none :=
-  rfl
-
 theorem chainLeft_castSucc (e : Fin L) :
     chainLeft e.castSucc = if h : 0 < (e : ℕ) then some ⟨e - 1, by omega⟩ else none :=
   rfl

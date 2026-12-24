@@ -37,7 +37,7 @@ multiplying by `U_g` on the right turns them into `n_i g`
 
 The hypotheses are those of the source: injective tensors (line 452), exact fusion tensors
 (`eq:fusiontensors`), the trivial associator (`3cocytriv`), the vector `|v⟩` (`eq:vectore`) and the
-matrices `Z_g` (`eq:Zmatrix`). The chain has at least two sites (`LGT.MPOGauging.Chain`).
+matrices `Z_g` (`eq:Zmatrix`). The chain has at least two sites (`LGTLean.States.MPOGauging.Chain`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 1015–1083 and 1919–2094.
 -/
@@ -188,11 +188,6 @@ theorem subgroupConfig_injective :
     (subgroupEdge_injective F N (congrArg (fun z ↦ (z i).2) h))
 
 variable {F N}
-
-omit [Fintype G] [DecidableEq G] [Fintype α] [DecidableEq α] in
-theorem mem_range_subgroupEdge {y : EdgeIndex F} :
-    y ∈ Set.range (subgroupEdge F N) ↔ y.1 ∈ N :=
-  ⟨by rintro ⟨x, rfl⟩; exact x.1.2, fun h ↦ ⟨⟨⟨y.1, h⟩, y.2⟩, rfl⟩⟩
 
 omit [Fintype G] [DecidableEq G] [Fintype α] [DecidableEq α] [NeZero L] in
 theorem mem_range_subgroupConfig {p : Fin L → α × EdgeIndex F} :
