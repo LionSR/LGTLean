@@ -30,7 +30,8 @@ of basis; every statement here and downstream concerns gauge covariance, which i
 both. The factors and the change of basis are computed in
 `LGTLean/Realization/SU2ClebschGordan.lean`, where the rescaled blocks are the Clebsch–Gordan
 coefficients times `√(dim J / dim K)`, the link variable of the sources; the matrix elements
-`D^J_{MM'}(g)` are in `LGTLean/Realization/SU2Wigner.lean`. See `docs/paper-gaps/su2_monomial_coupling.tex`.
+`D^J_{MM'}(g)` are in `LGTLean/Realization/SU2Wigner.lean`. See
+`docs/paper-gaps/su2_monomial_coupling.tex`.
 
 ## Main definitions
 
