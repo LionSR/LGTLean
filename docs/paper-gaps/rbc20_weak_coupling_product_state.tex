@@ -1,0 +1,100 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Ground State of a Lattice Gauge Theory at Weak Coupling Is Not a
+Product State}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Robaina, Ba\~nuls and Cirac~\cite{Robaina2020Z3} study the $\mathbb Z_3$ gauge
+theory on the square lattice with projected entangled pair states. The
+variables are the fluxes of the links. The Hamiltonian is
+$H_{\mathrm E}+H_\square$ with an electric term and the plaquette operators
+$U_\square$, and the Gauss law is imposed: the states considered have
+\begin{align}
+    G(\mathbf x)\,|\psi\rangle & =|\psi\rangle
+    \qquad\text{for every vertex }\mathbf x,
+    \label{eq:rbc20_wcp_gauss}
+\end{align}
+or a phase in place of $1$ for a static charge (\texttt{theory.tex}). For
+$g^2\to\infty$ all links have zero flux, and the ground state is a product
+state. The file \texttt{Energy.tex}, lines 3--5, continues that for $g^2\to0$
+the energy per plaquette tends to $-1/g^2$, ``where the ground state is again a
+product state''; \texttt{appendix.tex}, line 38, explains the small errors at
+weak coupling by the statement that ``the true ground state tends to a product
+state for $g^2\to0$''.
+
+\paragraph{Which product is meant.} The words ``again a product state'' refer to
+the state with zero flux on all links, a product over the links, and the bond
+dimension of the ansatz, to which the appendix refers, is that of a network of the links. The
+dual spin variables are mentioned only in the sentence after the statement.
+
+\section{Corrected statement}
+
+Let $\Gamma$ be a nontrivial group, and let the links of a finite lattice without
+loops carry the functions on $\Gamma$. In this basis a plaquette operator multiplies by a
+function of the holonomy, and the energy of the magnetic Hamiltonian is least where the holonomy of
+every plaquette is trivial. For $\Gamma=\mathbb Z_3$ the fluxes of the source are the
+Fourier transform on every link, which preserves product states.
+
+Let $\psi=\bigotimes_e\varphi_e$ be a product over the links, and let every gauge
+transformation multiply $\psi$ by a scalar. If $\psi\ne0$, then
+\begin{align}
+    \varphi_e(x) & \ne0\qquad\text{for all links }e\text{ and all }x\in\Gamma .
+    \label{eq:rbc20_wcp_no_zeros}
+\end{align}
+If moreover $\psi$ vanishes off the configurations with trivial holonomy around
+one plaquette, and this plaquette follows some link exactly once, then
+\begin{align}
+    \psi & =0 .
+    \label{eq:rbc20_wcp_zero}
+\end{align}
+Hence no nonzero product over the links is a ground state of the magnetic
+Hamiltonian in the sector of the Gauss law. The square torus of side $L\ge2$ is
+an instance. The gauge-invariant ground states at $g^2\to0$ are those of the quantum
+double model of $\Gamma$: the wave functions that vanish off the
+configurations with trivial holonomies and are constant on gauge orbits.\footnote{Formal
+declarations, in \path{LGTLean/Models/PureGauge/ProductStates.lean}:
+\leanid{LGT.GroupElement.apply_ne_zero_of_gaugeAct},
+\leanid{LGT.GroupElement.productState_eq_zero},
+\leanid{LGT.GroupElement.productState_notMem_quantumDoubleGroundSpace},
+\leanid{LGT.GroupElement.productState_notMem_magneticGroundSpace} and
+\leanid{LGT.GroupElement.productState_notMem_squareTorus}; in
+\path{LGTLean/Models/PureGauge/QuantumDouble.lean}:
+\leanid{LGT.GroupElement.mem_quantumDoubleGroundSpace_iff}.}
+
+Without the Gauss law~(\ref{eq:rbc20_wcp_gauss}) the statement of the source
+holds: the state with every link at the identity is a product over the links and
+has trivial holonomies.\footnote{Formal declaration:
+\leanid{LGT.GroupElement.flatProjector_tensorBasis_one}.}
+
+\section{Consequences}
+
+The small error of the energy at weak coupling cannot be explained by a product
+state. The numerical results of the source are not
+affected.
+
+\section{Verdict}
+
+The printed statement about the weak-coupling ground state is false in the
+sector of the Gauss law, in which the source works. The corrected statement is formalized for
+every nontrivial group and every finite lattice without loops.
+
+\begin{thebibliography}{1}
+\bibitem{Robaina2020Z3}
+D. Robaina, M. C. Ba\~nuls and J. I. Cirac,
+\emph{Simulating 2+1d $\mathbb Z_3$ lattice gauge theory with iPEPS}, arXiv:2007.11630.
+\end{thebibliography}
+
+\end{document}

@@ -1,7 +1,8 @@
 # Gap theorems: targets, sketches, literature
 
-Written 2026-12-23 for Stages 11–15 of [`plan.md`](plan.md). Nothing in sections
-2–4 is formalized. The sketches are not refereed proofs.
+Written 2026-12-23 for Stages 11–15 of [`plan.md`](plan.md). What is
+formalized is listed in section 5 of the plan: the first steps of section 2 and,
+as Stage 16, section 3 except for finite nonabelian groups. The sketches are not refereed proofs.
 
 ## 1. Position
 
@@ -93,6 +94,13 @@ One-dimensional form: for `x, u ∈ G` with density proportional to
 width exponential in `k` the product converges. The base case is a
 finite rectangle with finitely many frozen boundaries.
 
+Steps (1) and (2) below are done, in `LGTLean/Net/ConvolutionPower.lean` and
+`ConditionalProjection.lean`, and so is (3) for an overlap which is a single chain of links in the
+group, with arbitrary factors on its two sides (`ChainMixing.lean`,
+`exists_forall_norm_condProj_chain_le`). With `ε` the bound on `|w^{*ℓ} − 1|` the error of the
+two-region estimate is `ε(1 + ε)/(1 − ε)`. The reduction of a strip of the square lattice to a
+chain is open.
+
 QICLean has the operator step,
 `forall_hasEigenvalue_of_two_ground_projection_bounds`
 (`ManyBody/Hamiltonian/Martingale/AbstractCriterion.lean`).
@@ -113,12 +121,15 @@ at least `c g²` on every finite periodic lattice and at every truncation.
 
 `H_E` is a sum of single-link terms with a product ground state; the magnetic
 term is bounded, of finite range, and of relative size `g⁻⁴`; truncation is a
-compression and does not increase its norm. What is missing is the
-general stability theorem with constants independent of the local dimension.
+compression and does not increase its norm. The general stability theorem with
+constants independent of the local dimension is formalized
+(`LGTLean/Reduction/ProductVacuum/`), and with it the target for `ℤ_N`, truncated
+`U(1)`, truncated `SU(2)`, and `SU(N)`, `U(N)` without truncation (Stage 16 of
+`plan.md`). Finite nonabelian groups are left.
 The result is known on paper in closely related forms (Osterwalder–Seiler for the
 Euclidean theory, Yarotsky for perturbed classical lattice systems).
 
-`QICLean/ManyBody/Hamiltonian/GroundPerturbation.lean` does not suffice: it uses
+`QICLean/ManyBody/Hamiltonian/GroundPerturbation.lean` did not suffice: it uses
 the norm of the whole perturbation, which grows with the volume.
 
 ## 4. Lattices of three and four space-time dimensions
@@ -176,7 +187,8 @@ three and four at every `β` is open.
 
 ## 5. Stages 13–15
 
-- **13.** Mathlib to be checked first for Peter–Weyl and unbounded self-adjoint
+- **13.** On a finite lattice the self-adjoint Hamiltonian on the closure of the
+  algebraic states and its discrete spectrum are done (Stage 16). For the rest, Mathlib to be checked first for Peter–Weyl and unbounded self-adjoint
   operators. The min–max values already formalized for `ℤ_N → U(1)` are the
   model for removing a truncation.
 - **14.** Purity doubling: with `p_r` the normalized eigenvalues of a power of a

@@ -138,7 +138,7 @@ variable (V E) in
 states of the sites and the states `|j m n⟩` of the links. -/
 abbrev configBasis : Module.Basis ((V → SiteLabel) × (E → LinkLabel)) ℂ
     (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
-  GaugeSystem.productBasis (fun _ ↦ SU2Fermion.siteBasis) fun _ ↦ linkBasis
+  LGT.productBasis (fun _ ↦ SU2Fermion.siteBasis) fun _ ↦ linkBasis
 
 /-- **The untruncated `SU(2)` theory has unitary links and canonical fermions.** -/
 theorem isUnitary : (RepBasis.system D (normCoupling D hD) Λ).IsUnitary

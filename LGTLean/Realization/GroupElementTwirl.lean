@@ -324,7 +324,7 @@ theorem gaugingMap_apply_eq_operatorGauging {s : Finset V} (hne : s.Nonempty)
 
 /-- **Gauging a symmetric operator on a connected lattice**: for `O` commuting with the global
 symmetry, `G (O φ) = |G|^{|V|-1} 𝒢_Λ[O] (G φ)`. Source: arXiv:1407.1025v2, line 133 with
-`Γ = Λ`; carries the **Local fix** of
+`Γ = Λ`; with the local fix of
 `LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`. -/
 theorem gaugingMap_apply_eq_operatorGauging_univ [Nonempty V]
     (hΛ : ∀ x y : V, Nonempty (Λ.Path x y)) {O : Module.End 𝕜 (⨂[𝕜] v, MM v)}

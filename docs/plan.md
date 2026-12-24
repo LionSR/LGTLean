@@ -34,7 +34,9 @@ Since 2026-12-23 the goal includes a fourth level:
    operator, infinite volume, the Euclidean formulation with its transfer
    matrix, and the continuum limit.
 
-Level 4 is Stages 11–15. It comes after the algebraic statements, which it does
+Level 4 is Stages 11–15, and the spectrum of the self-adjoint Hamiltonian of a
+compact group on a finite lattice, on the closure of the algebraic states in
+`L²` of the gauge group (Stage 16). It comes after the algebraic statements, which it does
 not replace, and is ordered so that every stage ends with a theorem without
 unproved hypotheses that other work can cite. The target theorems, the proof
 sketches and the literature are in [`mass_gap.md`](mass_gap.md). None of these
@@ -315,19 +317,20 @@ follow after Stage 13. Sketch: `mass_gap.md`, section 2.
 
 ### Stage 12. The strong-coupling gap of the Kogut–Susskind Hamiltonian
 
-A gap theorem in QICLean, without gauge theory, for a sum of gapped single-site terms with a
-product ground state perturbed by small bounded terms of finite range, uniform in the volume
-and in the local dimensions; then the Kogut–Susskind Hamiltonian with its
-magnetic term for finite groups, truncated `U(1)` and truncated `SU(2)`, with
-constants independent of the volume and of the truncation. Sketch:
-`mass_gap.md`, section 3.
+The gap uniform in the volume and in the truncation, for truncated `U(1)`, `ℤ_N` and truncated
+`SU(2)`, and without truncation for compact groups with a link gap, is Stage 16, from the general
+theorem of `Reduction/ProductVacuum/` on perturbed product ground states, which belongs in QICLean.
+Left for this stage: finite nonabelian gauge groups, whose electric energy is not a Casimir
+operator but has a gap above the constants on every link. Sketch: `mass_gap.md`, section 3.
 
 ### Stage 13. The untruncated Hamiltonian on `L²` and infinite volume
 
 Peter–Weyl identification of the finitely supported link space with a dense
 subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
 spectrum as the limit of the truncated spectra; the gap of Stage 12 without
-truncation; the infinite-volume ground state.
+truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice and on the
+closure of the algebraic states: self-adjointness, the discrete spectrum and the gap. Left: that
+this closure is all of `L²(G^E)`, the limit of the truncated spectra, and infinite volume.
 
 ### Stage 14. The Euclidean formulation
 
@@ -343,6 +346,117 @@ anisotropic limit. The finite-group part needs nothing from Stage 13. Sketch: `m
 First two space-time dimensions, where the heat-kernel action is invariant under
 subdivision. In higher dimensions only reductions: theorems whose open
 hypothesis is one explicit statement, displayed as a hypothesis and never as an axiom.
+
+### Stage 16. Yang–Mills theory at strong coupling
+
+Sources: arXiv:1503.02312, lines 1075–1157 (strong coupling, flux tubes, string tension; zeroth
+order in the magnetic term); Kogut–Susskind 1975; for the perturbation of product ground states,
+Yarotsky, arXiv:math-ph/0412040 and J. Stat. Phys. 118 (2005).
+
+- The pure `SU(N)` theory with untruncated links: the link space of representative functions of a
+  compact matrix group, the electric generators as invariant derivations, the Casimir electric
+  energy, the Hamiltonian on any finite lattice.
+- The strong-coupling gap of the pure nonabelian theory in the representation basis: a
+  gauge-invariant state has no vertex with a single excited link, so its excited links number at
+  least the girth of the lattice.
+- **The gap at nonzero magnetic coupling, uniform in the volume and in the cutoff of the links.**
+  With `H = H_E + β Σ_p V_p` and `e^T` the ground state in the commutative algebra of link
+  excitations, `e^{-T}(H − E₀)e^T` is `H_E` plus a term bounded by `η` times the number of excited
+  links, in the `ℓ¹` norm of the configuration basis. So an energy whose states excite at least `n`
+  links is at least `E₀ + (Δ − η) n`.
+- Its two corollaries: `n = 4` without charges is the mass gap, and `n ≥ dist(x, y)` with static
+  charges at `x`, `y` is linear confinement.
+
+Acceptance: both corollaries for `ℤ_N`, for `U(1)` with any flux cutoff and for `SU(2)` with any
+spin cutoff, with constants that depend on neither the volume nor the cutoff. The lattice spacing
+is fixed throughout: nothing here concerns the continuum limit.
+
+### Stage 17. The remaining papers on gauge theories
+
+A search of the arXiv for papers with J. I. Cirac as an author and gauge theory in the abstract
+(2026-12-23) found the following, beside the sources of Stages 1–16. The search is by keywords,
+so it may miss some. Their sources have been read, except parts of the
+review arXiv:1911.00003 and the sections of arXiv:1702.05492 on its numerical results; the notes are
+`docs/sources/{gaussian_states_and_higgs,gauged_gaussian_peps,compact_qed_2d,schwinger_z2_simulation}.md`.
+A suspected error of a source becomes a paper-gap note when a Lean proof has decided it; the first is
+`docs/paper-gaps/sskbdc18_static_charge_singlet.tex`. Only statements that can be proved are targets; variational energies, phase
+diagrams from simulations and experimental proposals are not. In order of priority:
+
+1. [x] **String breaking at every coupling.** For the abelian Higgs Hamiltonian of arXiv:1702.05492v3,
+   `eq:my_Hamiltonian`, the energy with static charges `q_v` is at most `E(0) + Σ_v q_v²/(2R²)`, so `q²/R²` for a pair, on
+   every finite lattice, at every coupling and distance (`Models/AbelianHiggs/Defs.lean`,
+   `Examples/HiggsStringBreaking.lean`, `LGT.HiggsStringBreaking.minMaxValue_pairCharge_le`). The source describes the breaking
+   and states no bound. It is the counterpart of the confinement theorems of Stage 16.
+2. [x] **Elimination of a nonabelian gauge field.** arXiv:1805.05190v2, appendix `app:Elim`, extended from the open
+   chain to a connected lattice with a spanning tree, for any group and any matter whose matrix elements are
+   representative functions: the gauge-invariant states are those of the matter and of the links outside the tree
+   that are invariant under constant transformations, and the Hamiltonian is explicit
+   (`Models/YangMills/{GaugeRemoval,GaugeReduction,GaugeElectric,ReducedHamiltonian}.lean`,
+   `LGT.YangMills.physicalEquiv`, `fermionicHamiltonian_embed`). On a tree only the matter remains, with a Coulomb
+   energy proportional to the distance in the tree (`treeElectric_apply_eq_coulomb`); the source's chain with
+   fermions of any matrix group with normalized generators is `Models/YangMills/OpenChain.lean`. Two static charges of
+   `SU(2)` are decoupled on every tree, `HSU2dec` (`Realization/SpinDecoupling.lean`,
+   `Models/YangMills/{DecoupledCharges,StaticFermions}.lean`); `σ₂^z` is conserved on the states with an even number of
+   fermions, which contain all states without total charge. Open: unitarity of `Θ`, `V₁`, `V₂` for
+   `LGT.YangMills.latticeInner`.
+3. [x] **Compact QED in plaquette variables.** arXiv:2006.10038v2, appendix `appformulation`: a divergence-free
+   flux on the torus with values in any additive group is a height function on the plaquettes and two
+   winding numbers, unique up to a constant (`Gauge/Lattices/SquareTorusHeight.lean`); the plaquette Hamiltonian is that
+   of Kogut and Susskind for all static charges and winding sectors (`Examples/CompactQEDTorus.lean`). Refuted as
+   printed and corrected: the prefactor `1/L`, the missing square in the Coulomb energy
+   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function for `g = 1`
+   (`bezc20_theta_modular.tex`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
+   Open: the suspected errors A5–A9 of the notes, in the variational part.
+4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
+   arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
+   where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
+   gauge invariance of the states, which needs fermionic contractions; the evaluation method of
+   arXiv:1710.11013v2, used in arXiv:2008.00882v2, builds on them.
+   Done here: the matrix entries of `Λ(D(g))` are minors of `D(g)`, so for `SU(2)` the gauging of a virtual mode
+   uses only `j ≤ 1/2` (`Realization/FermionFockMinors.lean`; the statement for the state needs the contraction of the bonds); the criterion of gauge invariance with any matter
+   (`Realization/GroupElementMatter.lean`); the invariance of a pairing state, `Λ(M ⊕ N) e^{K(W)}|Ω⟩ = e^{K(W)}|Ω⟩`
+   exactly when `M W Nᵀ = W` (`Realization/FermionPairing.lean`); the suspected errors of the four papers, decided in
+   `Examples/PEPS/` with eleven notes (section 8 of `docs/sources/gauged_gaussian_peps.md`). The vertex
+   states, their Gauss law, the gauged states and the Gaussian states: section 5. Open: the lattice Gauss law with the
+   corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
+5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
+   chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
+   `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
+   `LGT.Schwinger.speciesHamiltonian_comp_speciesEmbed`). The one-flavour theorems are instances. The printed
+   Hamiltonian is right.
+6. [x] **`ℤ₂` with fermions as a spin model.** arXiv:2206.08909v2: the simplified hopping and
+   magnetic terms on the Gauss-law states (`Examples/Z2Square/FermionSpinHamiltonian.lean`). The digital scheme of
+   arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
+7. **Gauging of matrix product unitary symmetries.** arXiv:2502.20257v2 is formalized in TNLean, with
+   its paper-gap notes `fbc25_*` there and in QICLean: the Gauss projectors, their commutation and the
+   class in `H³` (`TNLean/MPS/MPDO/GaussProjectorCommutation.lean`), the gauge-invariant subspace
+   (`GaugeInvariantSubspace.lean`), the gauged state (`ConcreteDefectGaugingCovariance.lean`), and the
+   examples. The files stay there: they rest on TNLean's matrix product operators and serve its
+   examples, and `States` may import them. What is left for LGTLean is the identification, for on-site
+   symmetries, with the Gauss law of `Gauge/` and with `States/MPOGauging/`. TNLean leaves the derivation of
+   the associator from the fusion tensors (Appendix `app:associativity`) to QCALean.
+
+8. [x] **Gauge invariance from an energy penalty.** arXiv:1208.4299 and 1204.6574: for spins of any size on the links and any
+   matter with a finite basis of charge states, on finite lattices without loops and parallel links whose plaquettes
+   are determined by opposite corners (the square torus with `L ≥ 3`), the effective Hamiltonian of second order and the
+   lowest eigenvalues with an explicit error (`Reduction/GaussPenalty{Pairs,Plaquettes,PlaquetteBound,SquareTorus}.lean`,
+   `Examples/PenaltySpin*.lean`, `LGT.PenaltySpin.abs_eigenvalues_sub_le`). Three printed coefficients are corrected
+   (`zcr12_spin_penalty_coefficients.tex`). The claim of arXiv:1211.2241 that the flux never exceeds `j = 1/2` is
+   refuted: the simulation is exact to the third order and not in the fourth (`Examples/SU2FluxBound.lean`,
+   `zcr12c_flux_bound.tex`). Open: the first step of 1204.6574, from atoms to the exchange, and the hopping
+   `σ_k` of 1208.4299 on the torus as an instance.
+9. [x] **Small theorems.** No nonzero product over the links obeys the Gauss law and has trivial holonomy around a
+   plaquette, for every nontrivial group (`Models/PureGauge/ProductStates.lean`), against arXiv:2007.11630
+   (`rbc20_weak_coupling_product_state.tex`). The Coulomb form of the electric energy at total charge zero is in target 2.
+10. [x] **Self-adjoint operators.** The min–max values of Stage 16 as the spectrum of a self-adjoint operator on the Hilbert
+   space, and unitarity of the elimination of target 2
+   (`Models/YangMills/{HilbertSpace,StrongCouplingSpectrum,EliminationUnitary,StaticFermionsUnitary}.lean`).
+
+No target, after reading: arXiv:2304.05916, 2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
+(numerical), 1407.4995 (gauge invariance without a penalty), 1810.12838 and 1911.00003 (reviews).
+
+The paper-gap protocol applies to each: a note as soon as a statement differs from its source,
+checked by `scripts/check_paper_gaps.py`.
 
 ## 4. Existing material to reuse
 
@@ -1092,8 +1206,8 @@ Stage 9:
   `ChargeSteps.lean`; integer charges in `ChargeTerms.lean`, real charges with quadratic energies
   and any step in `QuadraticCharges.lean`; move to QICLean): lattice gauge theory with fermions and
   any gauge group, with the electric energy of a link any function of one integer charge that is
-  bounded from below and has bounded second differences
-  (`GaugeSystem.IsUnitary.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le`, `Reduction/Digital/UntruncatedTrotter.lean`), and as instances
+  bounded from below and has bounded second differences (`GaugeSystem.IsUnitary.norm_lieStep_iterate_sub_le`,
+  `norm_strangStep_iterate_sub_le`, `Reduction/Digital/UntruncatedTrotter.lean`), and as instances
   `U(1)` and `SU(2)` with fermions (`Models/FluxMatter/Trotter.lean`,
   `Models/SU2Lattice/Trotter.lean`) and the pure `U(1)` theory in a background field
   (`Models/PureFlux/Trotter.lean`)
@@ -1950,8 +2064,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   component is a divergence (`LGT.Lattice.exists_divergence_eq_of_sum_reachable`), the `U(1)`
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
-  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
-  spectrum of the closure belongs to Stage 13
+  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); in the flux basis `μ_k(H_KS)` is not
+  yet identified with the spectrum of a closure (Stage 13); for the representative functions of a compact group
+  it is (`Models/YangMills/HilbertSpace.lean`)
 - [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
@@ -2171,9 +2286,6 @@ aside):
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
 - [ ] after these: the staggered `SU(2)` state on the square lattice; the identity
   `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines 2400–2445)
-- the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
-  `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
-  `claude/happy-albattani-miwr7n`
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
@@ -2181,6 +2293,103 @@ aside):
 - [x] the `ℤ₂` theory with staggered fermions on the `M × N` torus as an explicit spin Hamiltonian
   of the links (2206.08909, lines 118–256), with the sign of the magnetic term corrected
   (`Examples/Z2Square/FermionSpinHamiltonian.lean`)
+
+Stage 16, started:
+
+- [x] the gap of a weakly perturbed product vacuum (`Reduction/ProductVacuum/`, no gauge theory, to
+  QICLean): for one-site energies with gap `Δ` and terms on at most `k` sites, at most `d` at a
+  site, with column sums at most `v` and `2e v d (k + 1) ≤ Δ`, a unique ground state, and every
+  other energy at least `E₀ + (Δ − 2e v d) n` when its charge forces `n` excited sites; no
+  constant depends on the number of sites or on the dimension of a site
+  (`LGT.ProductVacuum.IsWeakPerturbation.exists_isDressedVacuum`)
+- [x] mass gap and linear confinement of the abelian theories at nonzero magnetic coupling, uniform
+  in the volume: `U(1)` with flux cutoff `M`, uniformly in `M`, and `ℤ_N` without truncation, on
+  any finite lattice (`LGT.StrongCoupling.exists_isConfiningVacuum_hamiltonianKS`,
+  `exists_isConfiningVacuum_hamiltonianZN`) and on the hypercubic torus of any dimension
+  (`hypercubic_hamiltonianKS`, `hypercubic_hamiltonianZN`: gap `4δ`, string tension `δ`)
+- [x] the strong-coupling gap of pure `SU(2)` with all spins, `H_E` alone: `(g²/2)(3/4)` times the
+  girth, so `(3/2) g²` on the square torus, the hypercubic tori (`L ≥ 4`) and the open hypercubic
+  lattices of dimension `d ≥ 2`, attained by the plaquette
+  (`LGT.SU2Lattice.Untruncated.isLeast_strongCoupling_gap_girth` and its corollaries); for any
+  group in the representation basis, the lower bound `LGT.RepBasis.exists_eigenvalue_eq_and_girth_le`
+- [x] the inputs for `SU(2)` at nonzero magnetic coupling: column sums of a plaquette at most
+  `625/16` for every spin cutoff (`Models/SU2Lattice/LinkBound.lean`), and at least `dist(x, y)`
+  excited links between static charges of half-integer spin (`Models/SU2Lattice/ChargeSupport.lean`)
+- [x] **mass gap and linear confinement of `SU(2)` at nonzero magnetic coupling, uniform in the
+  volume and in the spin cutoff** `j ≤ N/2`, for the library's Kogut–Susskind Hamiltonian
+  (`Models/SU2Lattice/{TruncatedMatrix,MassGap,Confinement}.lean`): a unique ground state, gauge
+  invariant; every other gauge-invariant energy at least `E₀ + δ·girth`, `E₀ + 4δ` on the
+  hypercubic torus with `L ≥ 4`; every energy with static charges of half-integer spin at `x`, `y`
+  at least `E₀ + δ·dist(x, y)`; `δ = (3/8)g² − 4e|β|(5/2)^k d`
+  (`LGT.SU2Lattice.Untruncated.massGap_and_linearConfinement`,
+  `hypercubic_massGap_and_linearConfinement`). The nonabelian Gauss law enters through a dressing
+  that commutes with product symmetries (`Reduction/ProductVacuum/Symmetry.lean`)
+- [x] the same for terms bounded in operator norm, uniformly in the dimensions of the sites, by one
+  proof for both norms (`Reduction/ProductVacuum/BlockNorm.lean`, `OperatorNorm.lean`,
+  `LGT.ProductVacuum.IsWeakPerturbationL2.exists_isDressedVacuum`), and for gapped one-site
+  Hamiltonians in any basis (`SiteHamiltonian.lean`, `LGT.ProductVacuum.exists_dressed_product`)
+- [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
+  `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
+  the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
+  (`Realization/SpecialUnitaryGap.lean`, `Models/YangMills/{StrongCouplingGap,StaticCharges}.lean`)
+- [x] `SU(N)` with the magnetic term, at every coupling: `E(x, y) ≤ E₀ + (g²/2) C_F |p|`
+  (`Models/YangMills/StringTensionUpper.lean`, `LGT.YangMills.groundEnergy_quarkPair_le`)
+- [x] mass gap and linear confinement with the magnetic term at strong coupling, uniform in the volume, on finite
+  lattices of fixed spacing, without truncation: for a compact group with a continuous unitary matrix representation
+  whose link energy has a gap, any couplings of the links and plaquettes, and any static matter
+  (`Models/YangMills/MassGap.lean`); for `SU(N)`, `N ≥ 2`, on the hypercubic torus and the open lattice when
+  `g⁴ ≥ 320 e N²(d − 1)/(N² − 1)`: the gap is at least `4δ` and the string tension lies between
+  `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/MassGapSpecialUnitary.lean`,
+  `LGT.YangMills.strongCoupling_hypercubicTorus`, `strongCoupling_hypercubicOpen`)
+- [x] the link gap: `N/2` for `U(N)` (`Realization/UnitaryGap.lean`); some `c > 0` for every compact connected group, and for a
+  compact group exactly when only the constants have no electric energy (`Realization/CompactLinkGap.lean`,
+  `LGT.RepFunctions.exists_hasLinkGap_iff`). Finite groups and `O(N)` have none
+- [x] mass gap and linear confinement at strong coupling on hypercubic lattices for a compact group with a link gap `c`, a scalar
+  Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
+  `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
+- [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
+  a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
+  eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
+  eigenvalue, the rest of the spectrum is at least `E₀ + 4δ`, and with a static pair at distance `R` the least point of the
+  spectrum lies in `[E₀ + δR, E₀ + (g²/2) C R]` (`Net/{CompactResolvent,BoundedPerturbation,MinMaxSpectrum}.lean`,
+  `Realization/CasimirProper.lean`, `Models/YangMills/{HilbertSpace,MassGapSpectrum,StrongCouplingSpectrum}.lean`)
+- [ ] density of the algebraic states in `L²(G^E)` for a faithful `D` (Peter–Weyl)
+- [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
+  supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
+  the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
+  charges of half-integer spin at `x`, `y` is at least `E₀ + δ·dist(x, y)`
+  (`LGT.SU2Lattice.Untruncated.hypercubic_untruncated`, `hypercubic_untruncated_kogutSusskind`)
+- [ ] the completion and the self-adjoint operator for these min–max values in the spin basis; for `SU(2)` in the
+  representative functions this is the case `N = 2` of `Models/YangMills/StrongCouplingSpectrum.lean`
+- [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
+  supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
+  `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
+  `hypercubic_untruncated`)
+- [x] the upper bound of the static potential, at every coupling and on any finite lattice: for
+  charges `div w` the ground energy of the sector is at most `E₀ + (g²/2) Σ_e w_e²`, by shifting a
+  trial state or its charge conjugate (`Examples/StringTensionUpper.lean`,
+  `LGT.StrongCoupling.minMaxValue_fluxSector_divergence_le`; `ℤ_N` in
+  `minMaxValue_pairCharge_hamiltonianZN_le`); with the lower bound, the potential per link of unit
+  charges lies in `[g²/2 − 2e d/g², g²/2]` at strong coupling (`string_tension_bounds`,
+  `hypercubic_string_tension`)
+- [ ] a lower bound of the potential that grows with the charge, and the limit of the potential per
+  link at large distance
+- [x] the untruncated Kogut–Susskind theory of any matrix group on representative functions, with
+  `SU(N)` and `U(N)` explicit (`Realization/RepresentativeFunctions*.lean`,
+  `Realization/UnitaryLink*.lean`, `Models/YangMills/`): the electric generators and the Casimir,
+  `(N² − 1)/(2N)` and `N/2` on the defining representation; the Hamiltonian `eq:KS_Ham` and its
+  gauge invariance (`LGT.YangMills.hamiltonian_eq`, `commute_gauge_hamiltonian`); the
+  gauge-invariant states as the common kernel of the Gauss-law generators
+  (`mem_physical_iff_gauss_specialUnitary`, with fermions
+  `mem_physical_fermions_iff_gauss_specialUnitary`); the electric energy of a flux string,
+  `(g²/2)(N² − 1)/(2N)` per link (`electric_wilsonLine_vacuum_specialUnitary`)
+- [x] one `SU(N)` or `U(N)` link in the Haar inner product: symmetric generators and the constant
+  function as the unique state without electric energy (`casimir_eq_zero_iff_specialUnitary`)
+- [x] the inner product of the `SU(N)` theory on the lattice (`Models/YangMills/HaarInner.lean`), the least nonzero
+  Casimir value `C_F`, the mass gap and linear confinement: Stage 16
+- [ ] the `N = 2` case identified with the `SU(2)` theory of the representation basis; move
+  `Net/OperatorFlow.lean` to QICLean
 
 Notes for whoever continues:
 
@@ -2194,5 +2403,11 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stages 11–15 (`mass_gap.md`) are not started; Stage 11 is next. Its first step is the
-two-region estimate of `mass_gap.md`, section 2.2.
+Stage 11 (`mass_gap.md`, section 2) is started. Done, without gauge theory and for every
+finite group and every positive weight: the convolution powers (`Net/ConvolutionPower.lean`);
+conditional expectations as projections and the estimate for two regions whose joint weight is
+nearly a product (`Net/ConditionalProjection.lean`); its application to two regions overlapping
+in a chain, with an error exponentially small in the overlap, uniform in everything outside
+(`Net/ChainMixing.lean`). Next: the reduction of a strip of the square lattice to such a chain,
+then the bisection of `mass_gap.md`, section 2.3. Of Stages 12 and 13 the parts
+done in Stage 16 are listed there; Stages 14 and 15 are not started.

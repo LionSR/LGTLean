@@ -21,8 +21,8 @@ state without flux creates spin `1/2` on each of its links, of energy `3 g² / 8
 `(β tr W(p) + h.c.) Ω = 2 Re β tr W(p) Ω` with `‖tr W(p) Ω‖ = 1`. The ground state energy is
 `Σ_v min(0, 2 m_v) - Σ_p 4 (Re β_p)² / ((3 g² / 8) |p|)` with an error proportional to the number of
 plaquettes, under a condition on the coupling per link only
-(`LGT.SU2Lattice.Untruncated.abs_lowestEnergy_staticHamiltonian_sub_le`). On the periodic square
-lattice of any side `L ≥ 2` with `β = -1 / (2 g²)` and positive masses it is `-2 / (3 g⁶)` for each
+(`LGT.SU2Lattice.Untruncated.abs_lowestEnergy_staticFermionHamiltonian_sub_le`). On the periodic
+square lattice of any side `L ≥ 2` with `β = -1 / (2 g²)` and positive masses it is `-2 / (3 g⁶)` for each
 plaquette up to `1821 / g¹⁰`, for `g⁴ ≥ 86` and `g² m ≥ 32`
 (`LGT.SU2Lattice.Untruncated.abs_lowestEnergy_squareTorus_kogutSusskind_sub_le`).
 
@@ -198,7 +198,7 @@ variable [Fintype V] [Fintype E] {P : Type*} [Fintype P] (plaq : P → Σ x : V,
 
 /-- **The untruncated `SU(2)` gauge theory with static fermions** on its Hilbert space: electric
 energy, masses and loop terms, without hopping. -/
-def staticHamiltonian : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →ₗ.[ℂ]
+def staticFermionHamiltonian : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →ₗ.[ℂ]
     ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) :=
   GaugeSystem.loopHamiltonian Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
     (fun _ ↦ FermionFock.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) plaq β
@@ -233,13 +233,13 @@ different loops, and let `4 Σ_{p ∋ e} |β_p| ≤ J` for every link. If `8 J �
 `Δ ≤ 3 g² / 8` and `Δ ≤ |m_v|`, and `32 k J ≤ 3 g² n`, the ground state energy is
 `Σ_v min(0, 2 m_v) - Σ_p 4 (Re β_p)² / ((3 g² / 8) |p|)` up to
 `8 (8 k J / (3 g² n))² Σ_p 4 |β_p|`. -/
-theorem abs_lowestEnergy_staticHamiltonian_sub_le (hΔ : 0 < Δ) (hΔg : Δ ≤ 3 * g2 / 8)
+theorem abs_lowestEnergy_staticFermionHamiltonian_sub_le (hΔ : 0 < Δ) (hΔg : Δ ≤ 3 * g2 / 8)
     (hΔm : ∀ v, Δ ≤ |m v|) (hplaq : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hn0 : 0 < n)
     (hn : ∀ p, n ≤ (plaq p).2.length) (hk : ∀ p, (plaq p).2.length ≤ k)
     (hinj : Function.Injective fun p ↦ (plaq p).2.links) (hJ0 : 0 ≤ J)
     (hJ : ∀ e, 4 * ∑ p with e ∈ (plaq p).2.links, ‖β p‖ ≤ J) (hJΔ : 8 * J ≤ Δ)
     (hkJ : 32 * (k * J) ≤ 3 * g2 * n) :
-    |lowestEnergy (staticHamiltonian D hD Λ plaq β g2 m) -
+    |lowestEnergy (staticFermionHamiltonian D hD Λ plaq β g2 m) -
         (∑ v, min 0 (2 * m v) -
           ∑ p, 4 * (β p).re ^ 2 / (3 * g2 / 8 * (plaq p).2.length))| ≤
       8 * (k * J / (3 * g2 / 8 * n)) ^ 2 * ∑ p, 4 * ‖β p‖ := by
@@ -294,7 +294,8 @@ variable {L : ℕ} [NeZero L] {g2 : ℝ}
 theorem abs_lowestEnergy_squareTorus_sub_le (hL : 2 ≤ L) (hg : 0 < g2) {β : ℂ}
     {m : ZMod L × ZMod L → ℝ} (hm0 : ∀ v, m v ≠ 0) (hm : ∀ v, 64 * ‖β‖ ≤ |m v|)
     (hβ : 512 * ‖β‖ ≤ 3 * g2) :
-    |lowestEnergy (staticHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β)
+    |lowestEnergy (staticFermionHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
+        (fun _ ↦ β)
         g2 m) - (∑ v, min 0 (2 * m v) - L ^ 2 * (8 * β.re ^ 2 / (3 * g2)))| ≤
       L ^ 2 * (14564 * ‖β‖ ^ 3 / g2 ^ 2) := by
   have hcard : ((univ : Finset (ZMod L × ZMod L)).card : ℝ) = L ^ 2 := by
@@ -308,7 +309,7 @@ theorem abs_lowestEnergy_squareTorus_sub_le (hL : 2 ≤ L) (hg : 0 < g2) {β : �
     exact ⟨min (3 * g2 / 8) |m v|, lt_min (by positivity) (abs_pos.mpr (hm0 v)),
       min_le_left _ _, fun w ↦ (min_le_right _ _).trans (hv w (mem_univ w)),
       le_min (by linarith) (hm v)⟩
-  have key := abs_lowestEnergy_staticHamiltonian_sub_le D hD (squareTorus L)
+  have key := abs_lowestEnergy_staticFermionHamiltonian_sub_le D hD (squareTorus L)
     (plaq := squareTorusPlaquettes L) (fun _ ↦ β) (J := 8 * ‖β‖) (k := 4) (n := 4) hΔ hΔg hΔm
     (card_links_squarePlaquette hL) (by norm_num) (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (injective_links_squarePlaquette hL) (by positivity)
@@ -344,7 +345,7 @@ lattice of any side `L ≥ 2`, with static fermions of masses `m_v ≥ 32 / g²`
 `-2 / (3 g⁶)` per plaquette up to `1821 / g¹⁰`. Here `g2 = g²`. -/
 theorem abs_lowestEnergy_squareTorus_kogutSusskind_sub_le (hL : 2 ≤ L) (hg : 0 < g2)
     {m : ZMod L × ZMod L → ℝ} (hm : ∀ v, 32 / g2 ≤ m v) (hg4 : 86 ≤ g2 ^ 2) :
-    |lowestEnergy (staticHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
+    |lowestEnergy (staticFermionHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
         (fun _ ↦ ((-1 / (2 * g2) : ℝ) : ℂ)) g2 m) / L ^ 2 + 2 / (3 * g2 ^ 3)| ≤
       1821 / g2 ^ 5 := by
   have hn : ‖((-1 / (2 * g2) : ℝ) : ℂ)‖ = 1 / (2 * g2) := by
@@ -364,7 +365,7 @@ theorem abs_lowestEnergy_squareTorus_kogutSusskind_sub_le (hL : 2 ≤ L) (hg : 0
       rw [hn, mul_one_div, div_le_iff₀ (by positivity)]
       nlinarith)
   rw [hn, sum_eq_zero fun v _ ↦ min_eq_left (by linarith [hm0 v]), Complex.ofReal_re] at key
-  set e := lowestEnergy (staticHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
+  set e := lowestEnergy (staticFermionHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
         (fun _ ↦ ((-1 / (2 * g2) : ℝ) : ℂ)) g2 m)
   have h1 : e / L ^ 2 + 2 / (3 * g2 ^ 3) =
       (e - (0 - L ^ 2 * (8 * (-1 / (2 * g2)) ^ 2 / (3 * g2)))) / L ^ 2 := by

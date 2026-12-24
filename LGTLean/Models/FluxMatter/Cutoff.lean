@@ -19,7 +19,8 @@ The error of the truncation for `K` the fluxes of absolute value at most `N` is 
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, lines 569–573 (the truncated link).
 
-**Scope restriction (truncation):** as for `LGT.AbelianFlux.cutoffLink`.
+**Scope restriction (truncation):** as for `LGT.AbelianFlux.cutoffLink`; recorded in
+`docs/paper-gaps/zb14_link_truncation.tex`.
 
 ## Main definitions
 

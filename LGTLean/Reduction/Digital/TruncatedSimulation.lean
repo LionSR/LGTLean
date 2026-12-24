@@ -42,7 +42,7 @@ The two errors are bounded separately (`LGT.GaugeSystem.IsUnitary.truncation_lin
 violation of the Gauss law by an approximate implementation of the parts can be added in the same
 way.
 
-**Scope restriction (paths):** closed paths and hopping paths use no link twice, and hopping paths
+*Hypothesis (paths).* Closed paths and hopping paths use no link twice, and hopping paths
 join different vertices, as do plaquettes and links of a lattice of length at least two in every
 direction.
 

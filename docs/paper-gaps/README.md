@@ -4,8 +4,14 @@ This directory records places where the formal development differs from, or
 needs more detail than, the cited source. A note identifies the exact source
 passage, states the mathematical input in the notation of the paper, and names
 the current formal boundary. The format and the markers that cite these notes
-are those of TNLean (`docs/paper-gaps/README.md` and the faithfulness rule of
-its `CLAUDE.md`).
+are those of TNLean (`docs/paper-gaps/policy.tex`, and the faithfulness rule of
+its `CLAUDE.md`). A suspected error of a source becomes a note when a Lean proof
+has decided it; until then it is listed as suspected in `docs/sources/`.
+
+`python3 scripts/check_paper_gaps.py` checks the protocol, and runs in CI: every
+note carries one verdict, is listed below with that verdict and is cited by a
+Lean file; every marker in a docstring stands beside the path of its note. A
+sentence that only refers to a marker elsewhere is written without bold type.
 
 A note is required in particular whenever a statement that the source makes
 for a compact gauge group is formalized only for a finite group or for a
@@ -66,6 +72,10 @@ Notes:
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
 - `zb14_strong_coupling_gap_finite.tex` (scope restriction, open): the gap at strong coupling is
   proved for finite gauge groups; the source states the Hamiltonian for finite and compact groups.
+- `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
+  arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
+  for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
+  exact or the bounds are uniform in it. Open: the spin-gauge model at large `ℓ`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups and, with the Haar measure, for every compact
@@ -416,3 +426,108 @@ Notes:
   even and `𝒩_links = d L^d`, and on the open lattice with the source's
   `𝒩_links = d(L - 1)L^{d-1}` (line 587) for every `d` and `L`, in any order of
   the classes. The printed `d = 3` bounds take `max|f| = 2`.
+- `zcr16_su2_strong_coupling_gap.tex` (scope restriction, open): the gap of
+  pure `SU(2)` at strong coupling (arXiv:1503.02312, lines 1075–1137) is proved
+  on finite lattices for the electric Hamiltonian alone, as `(g²/2)(3/4)` times
+  the girth.
+- `zcr16_strong_coupling_string_tension.tex` (scope restriction, open): the string tension of
+  arXiv:1503.02312 (lines 1075–1157) is computed at order zero in the magnetic
+  term; the formal lower bound holds at small nonzero magnetic coupling, on
+  finite lattices, uniformly in the volume and in the flux cutoff, and without a
+  cutoff; the upper bound `g²/2` holds at every coupling.
+- `zb14_staggered_determinant.tex` (scope restriction, open): in the `U(N)`
+  theory with fermions the factor `det(g⁻¹)` of the odd vertices
+  (arXiv:1409.3085v2, `theta`, lines 167–175) is not included in the gauge
+  transformations; it is trivial for `SU(N)`.
+- `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
+  and the linear confinement of `SU(2)` with the magnetic term are proved on
+  finite lattices at strong coupling, for the eigenvalues with a spin cutoff and,
+  with the same constants, for the min–max values with all spins; the source
+  argues at order zero in the magnetic term.
+- `sskbdc18_static_charge_singlet.tex` (false-source, resolved): arXiv:1805.05190v2
+  says that on the Dirac sea the variational state with `s₁ = s₂ = -1` is the
+  singlet of the two static charges. This holds for an even number of occupied
+  sites; for an odd number that state is a vector of the triplet, and the singlet
+  has `s₁ = 1`. The corrected statement and the counterexample are formalized.
+- `zcr16_sun_strong_coupling_gap.tex` (scope restriction, open): the gap of pure
+  `SU(N)` at strong coupling and the energy of static charges
+  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices, on the
+  untruncated link space. For the electric Hamiltonian alone they are
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance. With the magnetic term
+  the gap and a linear lower bound on the static potential are proved for
+  `g⁴ ≥ 320 e N²(d - 1)/(N² - 1)`, uniformly in the volume, and the linear upper
+  bound for every `g² > 0`.
+- `bezc20_coulomb_energy.tex` (local correction, resolved): in the appendix of
+  arXiv:2006.10038v2 the Fourier solution of the Poisson equation on the `L × L`
+  torus has the prefactor `1/L²`, not `1/L`, and the Coulomb energy has the sum
+  of the squares of the Coulomb field, not of the field, which is zero. The
+  corrected statements are formalized for all static charges and windings, and
+  the printed ones are refuted.
+- `bezc20_plaquette_constraint.tex` (local correction, resolved): the global
+  constraint `∏_p U_p ψ = ψ` of arXiv:2006.10038v2 has only the solution zero
+  among the square-summable functions of the plaquette variables. The wave
+  functions are taken on the heights modulo constants, where it is an identity.
+- `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
+  of the theta function in arXiv:2006.10038v2 has the factor
+  `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
+  the expectation value of the mass terms needs no average over the gauge field. It
+  is an average with the weight `p(G)`, since the state of the fermions depends on
+  the configuration. A gauge-invariant state of the construction on a ring of two
+  vertices is the counterexample.
+- `zc17_two_point_sign.tex` (local-correction, resolved): arXiv:1710.11013 prints
+  `⟨ψ†_a ψ_b⟩ = -i ℛ_{ba}` for the covariance matrix `ℛ`; the identity is
+  `⟨ψ†_a ψ_b⟩ = i ℛ_{ba} + ½ δ_{ab}`, and the estimator of the mesons changes sign.
+- `ebcz20_layer_norm.tex` (false-source, resolved): arXiv:2008.00882 states that the
+  norm of a state with several layers is the product of the norms of the layers. The
+  factorization holds for each configuration of the gauge field; the norm of the state
+  is strictly smaller than the product.
+- `zbwc15_alpha_positive.tex` (false-source, resolved): arXiv:1507.08837 states that the
+  amplitude `α(k)` is nonnegative for all parameters `y, z`, and that the energy vanishes
+  at some momentum only if `α(0,0) = 0` or `α(π,0) = 0`, also for complex `y, z`. Both hold
+  for real parameters and fail for `y = 0`, `z² = i`.
+- `ebcz20_clock_shift.tex` (local-correction, resolved): arXiv:2008.00882 prints
+  `P† Q P = e^{iδQ}` for `Q|q⟩ = e^{iδq}|q⟩` and `P|q⟩ = |q-1⟩`; the relation is
+  `P† Q P = e^{-iδ} Q`.
+- `zc17_local_operator_kernel.tex` (local-correction, resolved): arXiv:1710.11013 writes the
+  kernel of an operator on a set of links as a product over the links. It is a function
+  of all the links of the set; the printed form fails for the projection onto `g_1 g_2 = 1`. For
+  one link, as in the electric energy, the two forms agree.
+- `ebcz20_electric_kernel.tex` (local-correction, resolved): in the matrix `M(Φ)` with
+  which arXiv:2008.00882 evaluates the electric energy, the entries `M_{r₁r₂}` and
+  `M_{l₁l₂}` are `-i tan(Φ/2)`, not `i tan(Φ/2)`; two misprints in the operator formulas
+  before it are corrected.
+- `ebcz20_virtual_gauss_signs.tex` (local-correction, resolved): with the virtual electric
+  field `s(k_+† k_+ + k_-† k_-)` of arXiv:2008.00882 the fiducial state is invariant only
+  for `z = 0`; with `s(k_+† k_+ - k_-† k_-)` it is invariant for every matrix `T`, and the
+  bond identity has the sign `+`.
+- `zwbc16_odd_vertex_gauss_law.tex` (local-correction, resolved): at an odd vertex the gauge
+  transformation of arXiv:1607.08115 acts on the matter by `Θ̃_g`, not by its adjoint;
+  with the adjoint the fiducial state is invariant only for `g² = 1`.
+- `zwbc16_left_right_singlets.tex` (clarification, resolved): Statement 1 of
+  arXiv:1607.08115, on the exchange of left and right transformations, holds because `SU(2)`
+  is closed under complex conjugation; it fails for some subgroups of `U(2)`.
+- `zwbc16_plaquette_expansion.tex` (local-correction, open): for `SU(2)` a Wilson loop is
+  self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
+  twice and contradicts the value `z⁴/2` that follows it. The coefficient `z⁴/4` is not
+  derived.
+- `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
+  `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
+  the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
+  all orders. It is exact to the third order; on every chain with at least four
+  sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
+  differ there. The bound on the flux by the triangle inequality at a vertex is
+  formalized on arbitrary finite lattices.
+- `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
+  gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
+  is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
+  the diagonal term has both orders at every corner (line 182); and the square of
+  the transverse field `2 β L_x` gives `β² {L₊, L₋}`, not `4 β² {L₊, L₋}`
+  (arXiv:1208.4299, line 394). The effective Hamiltonian is proved with an explicit
+  error for spins of any size and matter on any finite lattice with plaquettes.
+- `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
+  state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  For every nontrivial group and every finite lattice without loops no nonzero
+  product over the links obeys the Gauss law and has trivial holonomy around a
+  plaquette that follows some link once.

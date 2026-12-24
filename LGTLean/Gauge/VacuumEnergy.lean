@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.FluxTruncation
 import LGTLean.Gauge.StringEnergy
+import LGTLean.Gauge.WilsonAdjoint
 import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 
 /-!
@@ -47,24 +48,6 @@ namespace LGT
 
 /-! ### Reversed paths -/
 
-namespace Lattice.Path
-
-variable {V E : Type*} [DecidableEq E] {Λ : Lattice V E}
-
-theorem links_reverse : ∀ {x y : V} (p : Λ.Path x y), p.reverse.links = p.links
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by
-    simp [reverse, links_append, links, links_reverse p, union_comm]
-  | _, _, .backward e p => by
-    simp [reverse, links_append, links, links_reverse p, union_comm]
-
-omit [DecidableEq E] in
-theorem length_reverse : ∀ {x y : V} (p : Λ.Path x y), p.reverse.length = p.length
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by simp [reverse, length_append, length, length_reverse p]
-  | _, _, .backward e p => by simp [reverse, length_append, length, length_reverse p]
-
-end Lattice.Path
 /-! ### Loops for a self-dual representation -/
 
 namespace GaugeSystem
@@ -546,36 +529,16 @@ def loopHamiltonian [Fintype P] (ω : (∀ v, XM v) × (∀ e, XL e) → ℝ) :
       diagonalOperator ω
 
 omit [Finite V] [Finite E] [Fintype E] in
-/-- An operator that commutes with the operators of the links of a path commutes with its Wilson
-line. -/
-theorem commute_wilsonLine_of_links {A : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e))} :
-    ∀ {x y : V} (p : Λ.Path x y),
-      (∀ e ∈ p.links, ∀ B, Commute A ((GaugeSystem.tensor Λ link matter).linkEmb e B)) →
-      ∀ i j, Commute A ((GaugeSystem.tensor Λ link matter).wilsonLine p i j)
-  | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, Matrix.one_apply]
-    split_ifs
-    · exact Commute.one_right _
-    · exact Commute.zero_right _
-  | _, _, .forward e p, h, i, j => by
-    rw [wilsonLine_forward, Matrix.mul_apply]
-    exact Commute.sum_right _ _ _ fun k _ ↦ (h e (mem_insert_self _ _) _).mul_right
-      (commute_wilsonLine_of_links p (fun e' he' ↦ h e' (mem_insert_of_mem he')) k j)
-  | _, _, .backward e p, h, i, j => by
-    rw [wilsonLine_backward, Matrix.mul_apply]
-    exact Commute.sum_right _ _ _ fun k _ ↦ (h e (mem_insert_self _ _) _).mul_right
-      (commute_wilsonLine_of_links p (fun e' he' ↦ h e' (mem_insert_of_mem he')) k j)
-
-omit [Finite V] [Finite E] [Fintype E] in
 /-- An operator that commutes with the operators of the links of a loop commutes with its term. -/
 theorem commute_loopTerm_of_links {A : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e))} (p : P)
     (h : ∀ e ∈ (plaq p).2.links, ∀ B,
       Commute A ((GaugeSystem.tensor Λ link matter).linkEmb e B)) :
     Commute A (loopTerm Λ link matter plaq β p) :=
-  ((Commute.sum_right _ _ _ fun i _ ↦ commute_wilsonLine_of_links Λ link matter _ h i i).smul_right
-    _).add_right ((Commute.sum_right _ _ _ fun i _ ↦
-      commute_wilsonLine_of_links Λ link matter _
-        (by rwa [Lattice.Path.links_reverse]) i i).smul_right _)
+  ((Commute.sum_right _ _ _ fun i _ ↦ commute_wilsonLine_of_links _ _
+    (fun e he _ _ ↦ ⟨h e he _, h e he _⟩) i i).smul_right _).add_right
+      ((Commute.sum_right _ _ _ fun i _ ↦ commute_wilsonLine_of_links _ _
+        (fun e he _ _ ↦ have he' := by rwa [Lattice.Path.links_reverse] at he
+          ⟨h e he' _, h e he' _⟩) i i).smul_right _)
 
 omit [Finite V] [Finite E] [Fintype E] in
 /-- **Loop terms without a common link commute.** -/

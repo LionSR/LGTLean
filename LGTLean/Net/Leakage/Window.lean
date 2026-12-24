@@ -313,9 +313,6 @@ theorem isL2Bounded_windowEnd {X : Module.End ℂ M} {C : ℝ}
   rw [hu3, ← hu2, norm_windowMap hu1]
   exact (norm_pullbackL2_apply_le _ _).trans (hX u)
 
-theorem basisInner_basis_right (u : M) (j : κ) : basisInner b u (b j) = star (b.repr u j) := by
-  rw [← star_basisInner, basisInner_basis_left]
-
 /-- The restriction of a symmetric operator is symmetric. -/
 theorem basisInner_windowEnd {X : Module.End ℂ M}
     (h : ∀ x y, basisInner b (X x) y = basisInner b x (X y)) (x y : {k // p k} →₀ ℂ) :

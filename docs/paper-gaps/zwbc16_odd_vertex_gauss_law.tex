@@ -1,0 +1,77 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Matter Factor of the Gauss Law at Odd Vertices}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex},
+lines 866--872, print the gauge transformation of matter and gauge field at an odd vertex
+as
+\begin{align}
+    \Theta_g^P(\mathbf x)
+    =\widetilde\Theta_g^s(\mathbf x)\widetilde\Theta_g^t(\mathbf x)
+    \Theta_g^{s\dagger}(\mathbf x-\mathbf e_1)\Theta_g^{t\dagger}(\mathbf x-\mathbf e_2)
+    \widetilde\Theta_g^{p\dagger}(\mathbf x)
+    \qquad\text{(as printed)}.
+    \label{eq:zwbc16_ov_printed}
+\end{align}
+Here $\widetilde\Theta_g\psi_m^\dagger\widetilde\Theta_g^\dagger=D_{mn}(g)\psi_n^\dagger$
+(line~198). At an odd vertex the virtual fermion $r_m^\dagger$ is replaced by
+$\overline U_{mn}r_n^\dagger$ (line~893), and (line~935)
+\begin{align}
+    \widetilde\Theta_g^s\,\overline U_{mn}\,\widetilde\Theta_g^{s\dagger}
+    =D_{m'm}(g^{-1})\,\overline U_{m'n} .
+    \label{eq:zwbc16_ov_link}
+\end{align}
+
+\section{Corrected statement}
+
+The last factor in (\ref{eq:zwbc16_ov_printed}) is $\widetilde\Theta_g^p(\mathbf x)$. The
+matter enters the fiducial state through
+\begin{align}
+    \exp\Bigl(t\sum_{mn}\psi_m^\dagger\overline U_{mn}r_n^\dagger\Bigr)|\Omega\rangle ,
+    \label{eq:zwbc16_ov_fiducial}
+\end{align}
+where $U$ is the group element on the link. For every unitary $g$ the state
+(\ref{eq:zwbc16_ov_fiducial}) is invariant under $U\mapsto gU$ together with
+$\widetilde\Theta_g^p$. With $\widetilde\Theta_g^{p\dagger}$ and $t\neq0$ it is invariant if
+and only if $g^2=1$, for every $U$. For $SU(2)$ this excludes all $g\neq\pm1$, for example
+$g=\operatorname{diag}(i,-i)$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/OddVertexGaussLaw.lean}:
+\leanid{LGT.OddVertexGaussLaw.leftMatter_fiducial},
+\leanid{LGT.OddVertexGaussLaw.leftMatter_inv_fiducial_iff} and
+\leanid{LGT.OddVertexGaussLaw.exists_leftMatter_inv_fiducial_ne}.} The transformations
+preserve the number of fermions of each kind, so the other terms of the fiducial operator
+do not enter.
+
+\section{Consequences}
+
+None for the results of the source: where the Gauss law is derived, the factor at an odd
+vertex is $\widetilde\Theta_g^p$ (line~966). This is also the sign of the charge at odd
+vertices in the global symmetry (lines 211--221).
+
+\section{Verdict}
+
+The dagger on the last factor of (\ref{eq:zwbc16_ov_printed}) is a misprint that changes
+the statement; it is removed.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

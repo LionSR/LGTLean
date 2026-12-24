@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.BasisInner
+import LGTLean.Net.Adjoint
 import LGTLean.Realization.FermionFockModes
 
 /-!
@@ -41,6 +41,10 @@ lines 428–432, are those of this inner product.
 * `LGT.FermionFock.fockInner_eq_basisInner` — the occupation basis is orthonormal.
 * `LGT.FermionFock.fockInner_self_nonneg`, `LGT.FermionFock.fockInner_self_eq_zero_iff` — positive
   definiteness.
+* `LGT.FermionFock.inner_cdag`, `LGT.FermionFock.inner_c` — the adjoints in the form
+  `ManyBody.basisInner` of the occupation basis.
+* `LGT.FermionFock.cdag_cdag_apply`, `LGT.FermionFock.c_c_apply`,
+  `LGT.FermionFock.secondQ_diagonal_cdag` — the relations on a vector.
 * `LGT.FermionFock.fockInner_secondQ_left` — `Λ(M)† = Λ(M†)`.
 * `LGT.FermionFock.fockInner_secondQ_secondQ` — `Λ(U)` is unitary for unitary `U`.
 -/
@@ -83,12 +87,6 @@ private theorem basisInner_apply_basis (K : Module.End ℂ (Fock n)) (s t : Fins
   rw [ManyBody.basisInner_apply, Module.Basis.repr_self, Finsupp.sum_single_index (by simp),
     basisConj_single, one_smul, star_one, one_mul]
 
-private theorem basisInner_swap (u v : Fock n) :
-    star (ManyBody.basisInner (basis n) u v) = ManyBody.basisInner (basis n) v u := by
-  rw [ManyBody.basisInner_eq_sum _ (Finset.subset_univ _),
-    ManyBody.basisInner_eq_sum _ (Finset.subset_univ _), star_sum]
-  exact Finset.sum_congr rfl fun k _ ↦ by rw [star_mul', star_star, mul_comm]
-
 private theorem basisInner_cdag (a : n) (u v : Fock n) :
     ManyBody.basisInner (basis n) (cdag a u) v = ManyBody.basisInner (basis n) u (c a v) := by
   have h : (ManyBody.basisInner (basis n)).comp (cdag a) =
@@ -96,7 +94,7 @@ private theorem basisInner_cdag (a : n) (u v : Fock n) :
     refine (basis n).ext fun s ↦ (basis n).ext fun t ↦ ?_
     change ManyBody.basisInner (basis n) (cdag a (basis n s)) (basis n t) =
       ManyBody.basisInner (basis n) (basis n s) (c a (basis n t))
-    rw [← basisInner_swap, basisInner_apply_basis, basisInner_apply_basis,
+    rw [← ManyBody.star_basisInner, basisInner_apply_basis, basisInner_apply_basis,
       basisConj_cdag_single_apply, star_star]
   exact LinearMap.congr_fun (LinearMap.congr_fun h u) v
 
@@ -111,7 +109,7 @@ theorem basis_empty [LinearOrder n] : basis n ∅ = 1 := by
 
 theorem star_fockInner (u v : Fock n) : star (fockInner n u v) = fockInner n v u :=
   letI := modeOrder n
-  basisInner_swap u v
+  ManyBody.star_basisInner u v
 
 theorem fockInner_self_nonneg (u : Fock n) : 0 ≤ fockInner n u u :=
   letI := modeOrder n
@@ -209,12 +207,22 @@ theorem fockInner_eq_basisInner [LinearOrder n] :
     fockInner n = ManyBody.basisInner (basis n) := by
   refine (eq_fockInner ?_ basisInner_cdag fun a u v ↦ ?_).symm
   · rw [← basis_empty, ManyBody.basisInner_basis, ite_eq_left rfl]
-  · rw [← basisInner_swap, ← basisInner_cdag, basisInner_swap]
+  · rw [← ManyBody.star_basisInner, ← basisInner_cdag, ManyBody.star_basisInner]
 
 /-- The occupation basis is orthonormal. -/
 theorem fockInner_basis_basis [LinearOrder n] (s t : Finset n) :
     fockInner n (basis n s) (basis n t) = if s = t then 1 else 0 := by
   rw [fockInner_eq_basisInner, ManyBody.basisInner_basis]
+
+/-- `⟨c†_a u, v⟩ = ⟨u, c_a v⟩` for the inner product of the occupation basis. -/
+theorem inner_cdag [LinearOrder n] (a : n) (u v : Fock n) :
+    ManyBody.basisInner (basis n) (cdag a u) v = ManyBody.basisInner (basis n) u (c a v) :=
+  basisInner_cdag a u v
+
+/-- `⟨c_a u, v⟩ = ⟨u, c†_a v⟩` for the inner product of the occupation basis. -/
+theorem inner_c [LinearOrder n] (a : n) (u v : Fock n) :
+    ManyBody.basisInner (basis n) (c a u) v = ManyBody.basisInner (basis n) u (cdag a v) := by
+  rw [← ManyBody.star_basisInner, ← inner_cdag, ManyBody.star_basisInner]
 
 variable [DecidableEq n]
 
@@ -281,6 +289,34 @@ theorem c_cdag_apply (a b : n) (y : Fock n) :
   rw [eq_sub_iff_add_eq, h]
   split_ifs <;> rfl
 
+omit [Fintype n] in
+/-- `c†_a c†_b x = -c†_b c†_a x`. -/
+theorem cdag_cdag_apply (a b : n) (x : Fock n) : cdag a (cdag b x) = -cdag b (cdag a x) :=
+  LinearMap.congr_fun (eq_neg_of_add_eq_zero_left (cdag_cdag a b)) x
+
+omit [Fintype n] in
+theorem cdag_cdag_self_apply (a : n) (x : Fock n) : cdag a (cdag a x) = 0 :=
+  LinearMap.congr_fun (cdag_mul_self a) x
+
+omit [Fintype n] [DecidableEq n] in
+/-- `c_a c_b x = -c_b c_a x`. -/
+theorem c_c_apply (a b : n) (x : Fock n) : c a (c b x) = -c b (c a x) :=
+  LinearMap.congr_fun (eq_neg_of_add_eq_zero_left (c_c a b)) x
+
+omit [Fintype n] [DecidableEq n] in
+theorem c_c_self_apply (a : n) (x : Fock n) : c a (c a x) = 0 :=
+  LinearMap.congr_fun (c_mul_self a) x
+
+omit [Fintype n] in
+/-- `2 c†_a c_b = δ_{ab} - [c_b, c†_a]`. -/
+theorem two_smul_cdag_mul_c (a b : n) :
+    (2 : ℂ) • (cdag a * c b) =
+      (if a = b then 1 else 0) - (c b * cdag a - cdag a * c b) := by
+  have h := c_cdag b a
+  rw [show (if a = b then (1 : Module.End ℂ (Fock n)) else 0) = if b = a then 1 else 0 by
+    simp only [eq_comm], ← h, two_smul]
+  abel
+
 /-- `Λ(M) c†_a y = Σ_b M_{ba} c†_b Λ(M) y`. -/
 theorem secondQ_cdag_apply (M : Matrix n n ℂ) (a : n) (y : Fock n) :
     secondQ M (cdag a y) = ∑ b, M b a • cdag b (secondQ M y) := by
@@ -293,6 +329,18 @@ theorem c_secondQ_apply (M : Matrix n n ℂ) (a : n) (y : Fock n) :
     c a (secondQ M y) = ∑ b, M a b • secondQ M (c b y) := by
   rw [← mul_apply_eq_comp, c_mul_secondQ]
   simp
+
+/-- `Λ(diag d) c†_a x = d_a c†_a Λ(diag d) x`. -/
+theorem secondQ_diagonal_cdag (d : n → ℂ) (a : n) (x : Fock n) :
+    secondQ (diagonal d) (cdag a x) = d a • cdag a (secondQ (diagonal d) x) := by
+  rw [secondQ_cdag_apply, Finset.sum_eq_single a
+    (fun b _ hb ↦ by rw [diagonal_apply_ne _ hb, zero_smul]) (by simp), diagonal_apply_eq]
+
+/-- `d_a Λ(diag d) c_a x = c_a Λ(diag d) x`. -/
+theorem secondQ_diagonal_c (d : n → ℂ) (a : n) (x : Fock n) :
+    d a • secondQ (diagonal d) (c a x) = c a (secondQ (diagonal d) x) := by
+  rw [c_secondQ_apply, Finset.sum_eq_single a
+    (fun b _ hb ↦ by rw [diagonal_apply_ne' _ hb, zero_smul]) (by simp), diagonal_apply_eq]
 
 /-- **The adjoint of a second quantization**: `⟨Λ(M) u, v⟩ = ⟨u, Λ(M†) v⟩`. -/
 theorem fockInner_secondQ_left (M : Matrix n n ℂ) (u v : Fock n) :
@@ -326,7 +374,30 @@ end FermionFock
 
 namespace FermionFock
 
-variable {n : Type*} [Fintype n] [LinearOrder n]
+variable {n : Type*} [LinearOrder n]
+
+/-- A product of two creation operators in increasing order. Used from left to right, together with
+`cdag_cdag_self_apply`, this brings products of creation operators to normal form. -/
+theorem cdag_cdag_of_lt {a b : n} (_ : b < a) (x : Fock n) :
+    cdag a (cdag b x) = -cdag b (cdag a x) :=
+  cdag_cdag_apply a b x
+
+/-- A product of two annihilation operators in increasing order. -/
+theorem c_c_of_lt {a b : n} (_ : b < a) (x : Fock n) : c a (c b x) = -c b (c a x) :=
+  c_c_apply a b x
+
+variable [Fintype n]
+
+/-- The vacuum is a unit vector for the inner product of the occupation basis. -/
+@[simp]
+theorem inner_one_one : ManyBody.basisInner (basis n) (1 : Fock n) 1 = 1 := by
+  rw [← fockInner_eq_basisInner, fockInner_one_one]
+
+/-- The vacuum is orthogonal to the states with a fermion created last. -/
+@[simp]
+theorem inner_one_cdag (a : n) (x : Fock n) :
+    ManyBody.basisInner (basis n) 1 (cdag a x) = 0 := by
+  rw [← inner_c, c_one, map_zero, LinearMap.zero_apply]
 
 /-- `Λ(diag d) |t⟩ = ∏_{a ∈ t} d_a |t⟩`. -/
 theorem secondQ_diagonal_basis (d : n → ℂ) (t : Finset n) :
@@ -336,13 +407,8 @@ theorem secondQ_diagonal_basis (d : n → ℂ) (t : Finset n) :
   | insert a t ha ih =>
     have h : basis n (insert a t) = insertSign a t • cdag a (basis n t) := by
       rw [cdag_basis_of_notMem ha, smul_smul, insertSign_mul_self ha, one_smul]
-    have h1 : secondQ (diagonal d) (cdag a (basis n t)) =
-        d a • cdag a (secondQ (diagonal d) (basis n t)) := by
-      rw [secondQ_cdag_apply, Finset.sum_eq_single a, diagonal_apply_eq]
-      · intro b _ hb
-        rw [diagonal_apply_ne _ hb, zero_smul]
-      · exact fun h ↦ absurd (Finset.mem_univ a) h
-    rw [h, map_smul, h1, ih, map_smul, Finset.prod_insert ha, smul_smul (d a), smul_comm]
+    rw [h, map_smul, secondQ_diagonal_cdag, ih, map_smul, Finset.prod_insert ha, smul_smul (d a),
+      smul_comm]
 
 end FermionFock
 

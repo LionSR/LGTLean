@@ -30,7 +30,7 @@ representation. The electric energies are any functions bounded from below with 
 differences. No cutoff appears, and for a state with bounded moments of the electric field on every
 link the error is proportional to the size of the lattice.
 
-**Scope restriction (paths):** closed paths and hopping paths use no link twice, and hopping paths
+*Hypothesis (paths).* Closed paths and hopping paths use no link twice, and hopping paths
 join different vertices, as in `LGTLean/Reduction/Digital/TruncatedSimulation.lean`.
 
 *Source.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `prefactor.tex`, for bounded operators.
