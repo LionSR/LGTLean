@@ -57,7 +57,8 @@ private def dynamicsAux (X : quasiLocalStarAlgebra 𝔼 κ) : quasiLocalStarAlge
   ⟨(h.dynamics E t ⟨X.val, X.property⟩).val, (h.dynamics E t ⟨X.val, X.property⟩).property⟩
 
 private theorem dynamicsAux_eq (X Y : quasiLocalStarAlgebra 𝔼 κ) (Z : (configNet 𝔼 κ).quasiLocal)
-    (hZ : Z = ⟨X.val, X.property⟩) (hY : (h.dynamics E t Z).val = Y.val) : h.dynamicsAux E t X = Y :=
+    (hZ : Z = ⟨X.val, X.property⟩) (hY : (h.dynamics E t Z).val = Y.val) :
+    h.dynamicsAux E t X = Y :=
   Subtype.ext (by rw [← hY, hZ]; rfl)
 
 /-- The dynamics of a decaying potential as automorphisms of the C*-algebra of the quasi-local
