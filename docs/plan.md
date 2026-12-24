@@ -28,7 +28,11 @@ functions; no analysis is needed for them. Truncations are compressions of an
 untruncated representation, compared with it by a theorem.
 
 Out of scope: the Euclidean formulation, the continuum limit, and the analytic
-theory of the untruncated Hamiltonian on `L²` of the gauge group.
+theory of the untruncated Hamiltonian on `L²` of the gauge group. The one
+exception is the flux tails of low-energy states of `U(1)` theories
+(`Reduction/FluxTail.lean`), stated for square-summable functions of the fluxes
+that satisfy the eigenvector equation; they need no spectral theory of the
+unbounded operator.
 
 ## 2. Architecture
 
@@ -1638,6 +1642,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
+
+Truncation of compact gauge groups with error bounds (the question of arXiv:1804.02082, outlook),
+from the covariance of the link variables:
+
+- [x] exponential tails for Hamiltonians on `ℓ²(X)` made of a diagonal term and weighted
+  permutations (`Reduction/FluxTail.lean`): `LGT.FluxTail.tsum_tail_le` from a permutation
+  symmetry of the hopping that lowers the diagonal energy and a double-commutator (Agmon)
+  estimate; for a flux coordinate with electric term `(a/2) m²` moved by terms of total norm `v`,
+  the weight on `|m| ≥ 2Λ₀` in a window of width `ω ≤ aΛ₀²/4` is at most
+  `8 exp(−4Λ₀ arsinh(√(a/v) Λ₀/8))` (`IsFluxCoordinate.tsum_tail_le`); spans of eigenvectors are
+  windows (`isWindow_span`) (to QICLean)
+- [x] truncated dynamics (`Reduction/FluxTailDynamics.lean`): the evolution under the truncated
+  Hamiltonian follows that of a low-energy state up to `(1 + 2Σ_k B_k |t|)` times the tail,
+  for all times (`norm_sub_truncated_le`, `norm_evolution_sub_truncated_le`) (to QICLean)
+- [x] compact QED on any finite lattice, untruncated (`Examples/CompactQEDFluxTail.lean`):
+  amplitude tail `2√2 exp(−Λ arsinh(g²Λ/(8√(2n))))` for a link in `n` plaquettes, uniform in the
+  size of the lattice; `hopData` is `hamiltonianKS` (`hamiltonianKS_apply`)
+- [x] `U(1)` with fermions on any finite lattice (`Models/FluxMatter/FluxTail.lean`): the same with
+  `n` replaced by `n + 2κg²`, `κ` the hopping amplitude, for the library's
+  `fermionicHamiltonian` with its Jordan–Wigner signs (`repr_hamiltonianU1`)
+- [ ] nonabelian groups, by dressing with a column of the link matrix
 
 Notes for whoever continues:
 

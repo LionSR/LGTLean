@@ -1,4 +1,5 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
@@ -125,6 +126,7 @@ import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
+import LGTLean.Models.FluxMatter.FluxTail
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
@@ -309,6 +311,8 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FluxTail
+import LGTLean.Reduction.FluxTailDynamics
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
