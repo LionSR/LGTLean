@@ -25,6 +25,11 @@ norms at most `2^{-k/2} v` (`LGTLean/Reduction/ProductVacuum/OperatorNorm.lean`)
   has at least `n` excited sites, then every other eigenvalue with an eigenvector of charge `c`
   has real part at least `Re E₀ + (Δ - η) n`.
 
+The terms may be local for an exchange factor `σ` (`LGT.ProductVacuum.IsLocal`), such as the even
+operators of fermions with their strings. Then `q` has to be such that the neutral configurations
+are central; for fermions it contains the parity. In the proof `a†(f)` is then an arbitrary creation
+operator, `f` even or not, and commutes with `a†(T)` because `T` is even.
+
 The constants do not depend on the number of sites, on the number of states of a site, or on the
 number of terms. No Hermiticity is assumed; for a Hermitian `H` the number `E₀` is the ground
 state energy and `H` is gapped with a unique ground state.
@@ -177,27 +182,29 @@ end IsDressedVacuum
 
 /-! ### The dressed vacuum of a weak perturbation -/
 
+variable {o} in
 /-- **A dressing** of the vacuum of a matrix `H` by the invertible operator `S = e^{a†(T)}`: the
 state `S |o⟩` is an eigenvector of `H` with a simple eigenvalue `E₀`, and an eigenvector `φ` with
 another eigenvalue `λ` satisfies `Re λ ≥ Re E₀ + δ n` as soon as the configurations of `S⁻¹ φ`,
 other than the vacuum, have at least `n` excited sites. -/
-structure IsDressing (H : Matrix (Config X) (Config X) ℂ) (δ : ℝ) (T : Config X → ℂ) (E₀ : ℂ) :
-    Prop where
+structure IsDressing (σ : ExchangeFactor o) (H : Matrix (Config X) (Config X) ℂ) (δ : ℝ)
+    (T : Config X → ℂ) (E₀ : ℂ) : Prop where
   /-- The dressing does not change the component on the vacuum. -/
-  apply_vacuum : ∀ f : L1 (Config X), NormedSpace.exp (creation o T) f o = f o
+  apply_vacuum : ∀ f : L1 (Config X), NormedSpace.exp (creation σ T) f o = f o
   /-- The dressed vacuum is an eigenvector. -/
-  mulVec_eq : H *ᵥ WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)) =
-    E₀ • WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))
+  mulVec_eq : H *ᵥ WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o)) =
+    E₀ • WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))
   /-- Its eigenvalue is simple. -/
   eq_smul : ∀ φ : Config X → ℂ, H *ᵥ φ = E₀ • φ →
-    φ = φ o • WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))
+    φ = φ o • WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))
   /-- The other eigenvalues, by the excitations of the undressed eigenvector. -/
   gap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
-    (∀ x, NormedSpace.exp (-creation o T) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o →
+    (∀ x, NormedSpace.exp (-creation σ T) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o →
       n ≤ (excited o x).card) → E₀.re + δ * n ≤ lam.re
 
 variable {ι : Type*} [Fintype ι] {S : ι → Finset E} {o}
-  {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
+  {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ} {σ : ExchangeFactor o}
+  {A : ι → Matrix (Config X) (Config X) ℂ}
 
 omit [Fintype E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
 /-- The gap is positive: `2 e v d ≤ Δ / (k + 1) < Δ`. -/
@@ -219,28 +226,30 @@ variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 `E₀ = ⟨o| e^{-T} (Σ_p V_p) e^T |o⟩`. For the creation operator `a†(f)` of `f`, the difference is
 `Σ_p [e^{-T} V_p e^T, a†(f)] |o⟩`, and only the part of `f` near the support of `V_p` contributes to
 the commutator with it. -/
-theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {T : Config X → ℂ}
-    (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
     (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
-      -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x)) (f : Config X → ℂ) :
-    blockNorm p o (WithLp.ofLp (conjExp (creation o T)
-        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix Φ.hamiltonian) (WithLp.toLp 1 f)) -
-        fun x ↦ (conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) o + energy ε x) * f x) ≤
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) (f : Config X → ℂ) :
+    blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
+        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
+        fun x ↦ (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o + energy ε x) * f x) ≤
       2 * Real.exp 1 * v * d * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f) := by
-  set C := creation o T with hC
-  set E₀ := conjExp C (ofMatrix Φ.hamiltonian) (ket o) o with hE₀
+  set C := creation σ T with hC
+  set E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o with hE₀
   have hadd : ∀ x y, Apart o x y →
       (energy ε (join o x y) : ℂ) = (energy ε x : ℂ) + (energy ε y : ℂ) := fun x y hxy ↦ by
     rw [h.energy_join hxy]
     push_cast
     rfl
   set D := diag (fun y : Config X ↦ (energy ε y : ℂ)) with hD
-  set W := creation o fun x ↦ (energy ε x : ℂ) * T x with hW
-  have hsplit : conjExp C (D + ofMatrix Φ.hamiltonian) =
-      D + W + conjExp C (ofMatrix Φ.hamiltonian) := by
-    rw [conjExp_add, conjExp_of_mul_eq (diag_mul_creation o hadd T) (commute_creation o _ _)]
+  set W := creation σ fun x ↦ (energy ε x : ℂ) * T x with hW
+  have hWc : σ.IsCentralFun fun x ↦ (energy ε x : ℂ) * T x :=
+    hTc.mono fun _ hx ↦ right_ne_zero_of_mul hx
+  have hsplit : conjExp C (D + ofMatrix (∑ i, A i)) =
+      D + W + conjExp C (ofMatrix (∑ i, A i)) := by
+    rw [conjExp_add, conjExp_of_mul_eq (diag_mul_creation σ hadd T) (commute_creation hTc _).symm]
   -- The vacuum is an eigenvector.
-  have hvac : (D + W + conjExp C (ofMatrix Φ.hamiltonian)) (ket o) = E₀ • ket o := by
+  have hvac : (D + W + conjExp C (ofMatrix (∑ i, A i))) (ket o) = E₀ • ket o := by
     ext y
     rw [add_apply, add_apply, hD, diag_ket, h.energy_eq_zero, Complex.ofReal_zero,
       zero_smul, zero_add, PiLp.add_apply, creation_vacuum_apply, PiLp.smul_apply, ket_apply]
@@ -249,26 +258,26 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {
       simp [hE₀]
     · rw [heq y hy]
       simp [hy]
-  have hvacf : ∀ g : Config X → ℂ, creation o g (ket o) = WithLp.toLp 1 g := fun g ↦ by
+  have hvacf : ∀ g : Config X → ℂ, creation σ g (ket o) = WithLp.toLp 1 g := fun g ↦ by
     ext x
-    exact creation_vacuum_apply o g x
-  set F : ι → L1 (Config X) →L[ℂ] L1 (Config X) := fun i ↦ conjExp C (ofMatrix (Φ.term i)) with hF
-  have hsum : conjExp C (ofMatrix Φ.hamiltonian) = ∑ i, F i := by
-    rw [Interaction.hamiltonian, ofMatrix_sum, conjExp_sum]
-  have hcomm : (D + W + conjExp C (ofMatrix Φ.hamiltonian)) * creation o f =
-      creation o f * (D + W + conjExp C (ofMatrix Φ.hamiltonian)) +
-        creation o (fun x ↦ (energy ε x : ℂ) * f x) +
-        ∑ i, (F i * creation o f - creation o f * F i) := by
-    rw [hsum, add_mul, add_mul, mul_add, mul_add, hD, diag_mul_creation o hadd,
-      (commute_creation o _ f).eq, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
+    exact creation_vacuum_apply σ g x
+  set F : ι → L1 (Config X) →L[ℂ] L1 (Config X) := fun i ↦ conjExp C (ofMatrix (A i)) with hF
+  have hsum : conjExp C (ofMatrix (∑ i, A i)) = ∑ i, F i := by
+    rw [ofMatrix_sum, conjExp_sum]
+  have hcomm : (D + W + conjExp C (ofMatrix (∑ i, A i))) * creation σ f =
+      creation σ f * (D + W + conjExp C (ofMatrix (∑ i, A i))) +
+        creation σ (fun x ↦ (energy ε x : ℂ) * f x) +
+        ∑ i, (F i * creation σ f - creation σ f * F i) := by
+    rw [hsum, add_mul, add_mul, mul_add, mul_add, hD, diag_mul_creation σ hadd,
+      (commute_creation hWc f).eq, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
     abel
-  have hdiff : WithLp.ofLp (conjExp C (D + ofMatrix Φ.hamiltonian) (WithLp.toLp 1 f)) -
+  have hdiff : WithLp.ofLp (conjExp C (D + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
       (fun x ↦ (E₀ + energy ε x) * f x) =
-      ∑ i, WithLp.ofLp ((F i * creation o f - creation o f * F i) (ket o)) := by
+      ∑ i, WithLp.ofLp ((F i * creation σ f - creation σ f * F i) (ket o)) := by
     have h1 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o)) hcomm
     simp only [mul_apply_eq_comp, add_apply _ (∑ i,
-      (F i * creation o f - creation o f * F i)),
-      add_apply _ (creation o fun x ↦ (energy ε x : ℂ) * f x), hvacf, hvac, map_smul,
+      (F i * creation σ f - creation σ f * F i)),
+      add_apply _ (creation σ fun x ↦ (energy ε x : ℂ) * f x), hvacf, hvac, map_smul,
       sum_apply] at h1
     rw [hsplit, h1]
     funext x
@@ -278,35 +287,35 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {
   rw [hdiff]
   -- Only the part of `f` near the support of a term contributes.
   have hterm : ∀ i, blockNorm p o
-      (WithLp.ofLp ((F i * creation o f - creation o f * F i) (ket o))) ≤
+      (WithLp.ofLp ((F i * creation σ f - creation σ f * F i) (ket o))) ≤
       2 * (v * Real.exp 1) * blockNorm p o (near o (S i) f) := by
     intro i
     have hf : f = near o (S i) f + fun x ↦ if ∃ e ∈ S i, x e ≠ o e then 0 else f x := by
       funext x
       simp only [near_apply, Pi.add_apply]
       split_ifs <;> simp
-    have h3 : Commute (F i) (creation o fun x ↦ if ∃ e ∈ S i, x e ≠ o e then 0 else f x) := by
-      refine commute_conjExp (commute_creation o _ _)
-        (commute_creation_ofMatrix o (Φ.mem i) fun x hx e he ↦ ?_).symm
+    have h3 : Commute (F i) (creation σ fun x ↦ if ∃ e ∈ S i, x e ≠ o e then 0 else f x) := by
+      refine commute_conjExp (commute_creation hTc _)
+        ((h.isLocal i).commute_creation fun x hx e he ↦ ?_).symm
       by_contra h
       exact hx (ite_eq_left ⟨e, he, h⟩)
-    have h4 : F i * creation o f - creation o f * F i =
-        F i * creation o (near o (S i) f) - creation o (near o (S i) f) * F i := by
+    have h4 : F i * creation σ f - creation σ f * F i =
+        F i * creation σ (near o (S i) f) - creation σ (near o (S i) f) * F i := by
       conv_lhs => rw [hf, creation_add, mul_add, add_mul, h3.eq]
       abel
     have h1 : blockOpNorm p o (F i) ≤ v * Real.exp 1 :=
-      norm_conjExp_creation_le o p (Φ.mem i) (h.blockOpNorm_term_le i)
+      norm_conjExp_creation_le o p (h.isLocal i) (h.blockOpNorm_term_le i) hTc
         (h.blockNorm_near_le_half hT i)
-    have h2 := blockOpNorm_creation_le p o (near o (S i) f)
+    have h2 := blockOpNorm_creation_le p σ (near o (S i) f)
     have h5 := blockOpNorm_nonneg p o (F i)
-    have h6 := blockOpNorm_nonneg p o (creation o (near o (S i) f))
+    have h6 := blockOpNorm_nonneg p o (creation σ (near o (S i) f))
     have hv := h.nonneg
     rw [h4]
     refine (blockNorm_apply_vacuum_le p o _).trans ((blockOpNorm_sub_le p o _ _).trans ?_)
-    calc _ ≤ blockOpNorm p o (F i) * blockOpNorm p o (creation o (near o (S i) f)) +
-          blockOpNorm p o (creation o (near o (S i) f)) * blockOpNorm p o (F i) :=
+    calc _ ≤ blockOpNorm p o (F i) * blockOpNorm p o (creation σ (near o (S i) f)) +
+          blockOpNorm p o (creation σ (near o (S i) f)) * blockOpNorm p o (F i) :=
           add_le_add (blockOpNorm_mul_le p o _ _) (blockOpNorm_mul_le p o _ _)
-      _ = 2 * (blockOpNorm p o (F i) * blockOpNorm p o (creation o (near o (S i) f))) := by ring
+      _ = 2 * (blockOpNorm p o (F i) * blockOpNorm p o (creation σ (near o (S i) f))) := by ring
       _ ≤ 2 * (v * Real.exp 1 * blockNorm p o (near o (S i) f)) := by gcongr
       _ = _ := by ring
   have hv := h.nonneg
@@ -319,20 +328,22 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {
     _ = _ := by ring
 
 /-- **The dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a weak
-perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace preserved by the cluster equation.
-There is `T` in `L` such that `e^T` dresses the vacuum of `H`, with `δ = Δ - 2 e v d`. -/
-theorem exists_isDressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
-    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, clusterStep o ε Φ T ∈ L) :
-    ∃ T ∈ L, ∃ E₀, IsDressing o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace of central functions that is
+preserved by the cluster equation. There is `T` in `L` such that `e^T` dresses the
+vacuum of `H`, with `δ = Δ - 2 e v d`. -/
+theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
+    ∃ T ∈ L, ∃ E₀, IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
       (Δ - 2 * Real.exp 1 * v * d) T E₀ := by
   classical
-  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hL
-  set C := creation o T with hC
-  set E₀ := conjExp C (ofMatrix Φ.hamiltonian) (ket o) o with hE₀
-  set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian with hH
-  have hHop : ofMatrix H = diag (fun x ↦ (energy ε x : ℂ)) + ofMatrix Φ.hamiltonian := by
+  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hLc hL
+  set C := creation σ T with hC
+  set E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o with hE₀
+  set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i with hH
+  have hHop : ofMatrix H = diag (fun x ↦ (energy ε x : ℂ)) + ofMatrix (∑ i, A i) := by
     rw [hH, ofMatrix_add, ofMatrix_diagonal]
-  have hK := h.blockNorm_conjExp_sub_le hT heq
+  have hK := h.blockNorm_conjExp_sub_le (hLc T hTL) hT heq
   rw [← hHop] at hK
   set K := conjExp C (ofMatrix H) with hKdef
   have hKvac : K (ket o) = E₀ • ket o := by
@@ -367,7 +378,7 @@ theorem exists_isDressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
       · rw [hx, hT0, zero_smul, map_zero]
       · rw [map_smul, create_ket]
         split_ifs with hxy
-        · rw [diag_ket, ite_eq_right, zero_smul, smul_zero]
+        · rw [map_smul, diag_ket, ite_eq_right, zero_smul, smul_zero, smul_zero]
           intro hj
           refine hx (funext fun e ↦ ?_)
           by_contra he
@@ -481,18 +492,20 @@ theorem exists_isDressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
     exact (congrArg WithLp.ofLp h2).symm
 
 /-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
-weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `q` be a charge that is additive over disjoint
-excitations and preserved by the terms. Then `H` has a simple eigenvalue `E₀` with a neutral
+weak perturbation, `2 e v d (k + 1) ≤ Δ`, with terms that are local for an exchange factor `σ`, and
+let `q` be a charge that is additive over disjoint excitations and preserved by the terms, such that
+the neutral configurations are central for `σ`. For `σ = 1` every configuration is central; for
+fermions `q` has to contain the parity. Then `H` has a simple eigenvalue `E₀` with a neutral
 eigenvector of component one on the vacuum, and every other eigenvalue has real part at least
 `Re E₀ + (Δ - 2 e v d) n`, `n` the least number of excited sites of the configurations, other than
 the vacuum, of the charge of its eigenvector. The bounds are uniform in the number of sites, of
 states of a site, and of terms.
 
 The gap is at least `Δ k / (k + 1)` (`LGT.ProductVacuum.IsWeakCoupling.gap_sub_pos`). -/
-theorem exists_isDressedVacuum (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {q : Config X → Q}
+theorem exists_isDressedVacuum (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {q : Config X → Q}
     (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) :
-    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+    (hσ : ∀ x, q x = 0 → σ.IsCentral x) (hA : ∀ i x y, A i x y ≠ 0 → q x = q y) :
+    ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
       (Δ - 2 * Real.exp 1 * v * d) q E₀ ψ := by
   classical
   obtain ⟨T, hTq, E₀, hT⟩ := h.exists_isDressing
@@ -500,11 +513,12 @@ theorem exists_isDressedVacuum (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {q 
       add_mem' := fun h1 h2 x hx ↦ by simp [h1 x hx, h2 x hx]
       zero_mem' := fun _ _ ↦ rfl
       smul_mem' := fun c T h1 x hx ↦ by simp [h1 x hx] }
-    fun T hT ↦ clusterStep_eq_zero_of_charge hq hΦ hT
-  refine ⟨E₀, WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)), hT.mulVec_eq, ?_,
+    (fun T hT x hx ↦ hσ x (not_not.1 fun h0 ↦ hx (hT x h0)))
+    fun T hT ↦ clusterStep_eq_zero_of_charge hq hA hT
+  refine ⟨E₀, WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o)), hT.mulVec_eq, ?_,
     fun x hx ↦ ?_, hT.eq_smul, fun lam φ hφ hHφ hne ↦ ?_, fun c n hn lam φ hφ hHφ hc hne ↦ ?_⟩
   · rw [hT.apply_vacuum, ket_apply, ite_eq_left rfl]
-  · have h1 := (commute_creation_charge o hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
+  · have h1 := (commute_creation_charge σ hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
     have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) h1.eq
     simpa [mul_apply_eq_comp, charge_vacuum o hq, hx] using h2
   · have h1 := hT.gap 1 lam φ hφ hHφ hne fun x _ hx ↦ one_le_card_excited o hx
@@ -512,7 +526,7 @@ theorem exists_isDressedVacuum (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {q 
   · refine hT.gap n lam φ hφ hHφ hne fun x hx hxo ↦ hn x ?_ hxo
     by_contra hqx
     refine hx ?_
-    have h1 := (commute_creation_charge o hq hTq
+    have h1 := (commute_creation_charge σ hq hTq
       fun c' ↦ if c' = c then 1 else 0).neg_left.exp_left
     have h2 := congrArg
       (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (WithLp.toLp 1 φ) x) h1.eq
@@ -532,7 +546,8 @@ theorem IsWeakPerturbation.exists_isDressedVacuum (h : IsWeakPerturbation o ε �
     (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) :
     ∃ E₀ ψ, IsDressedVacuum o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
       (Δ - 2 * Real.exp 1 * v * d) q E₀ ψ :=
-  h.isWeakPerturbationIn.exists_isDressedVacuum hq hΦ
+  h.isWeakPerturbationIn.exists_isDressedVacuum hq (fun _ _ ↦ ExchangeFactor.isCentral_trivial _)
+    hΦ
 
 end ProductVacuum
 

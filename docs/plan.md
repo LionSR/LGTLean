@@ -509,7 +509,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 12 | `Net/`: `PeriodicAverage`, `GapKernel`, `GapAverage`; `Net/ProductFormula/`: `InterlacedEvolution` | `Spectral/Gap/`, the last `Analysis/Exponential/` | 11 | `sylvesterEquivOfQuadraticGap` for two ordered spectra; these files treat an arbitrary gap |
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
 | 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
-| 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
+| 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`, `ExponentialWeight`, `LinearRate`, `LinearTruncation`, `PairCreation`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
 | 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
@@ -525,8 +525,8 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
-| 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
+| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
+| 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
 `FermionFock.matter` and `FermionFock.basisMatter` are in `Realization/FermionMatter.lean`, and
@@ -2172,7 +2172,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
   (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
   Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
-- [ ] leakage for the bosonic models with `r = 1/2`
+- [x] leakage and truncation for amplitudes that grow linearly with the occupation, as for hopping
+  and the creation of pairs: a cutoff `(13/12) e^{γ|t|}(ℓ + β/γ + log(1/ε))` suffices, the exact
+  evolution of the vacuum under the creation of pairs shows that this growth is necessary, and the
+  error of the truncated evolution has local constants and contains the number of cutoffs through a
+  logarithm in the cutoff (`Net/Leakage/ExponentialWeight.lean`, `LinearRate.lean`,
+  `PairCreation.lean`, `LinearTruncation.lean`)
+- [ ] the same for the models with one boson or a charged scalar field at every vertex, a polynomial
+  cutoff for hopping only, and couplings linear in the fields (`r = 1/2`)
+- [ ] a truncation error for local observables that does not depend on the volume when pairs are
+  created; this needs a bound on the propagation
 - [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link
   variables, on any lattice (`Models/FluxMatter/Cutoff.lean`, `FluxCutoff.lean`), and the flux cutoff
   of the Schwinger model with `χ = |x|` (`Models/Schwinger/FluxCutoff.lean`)
@@ -2297,7 +2306,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Models/SU2Lattice/VacuumEnergy.lean`); the uniform gap for block-diagonal terms
   (`Net/SchriefferWolff/LocalBlocks.lean`)
 - [ ] the same at higher orders, for a degenerate local ground space and for `SU(2)` with dynamical
-  matter; a gap uniform in the volume for general terms; an inverse of the commutator with an
+  matter (its gap, uniform in the volume, is done in Stage 16); a gap uniform in the volume for general terms; an inverse of the commutator with an
   unbounded `H₀` in general position
 - [x] the exact Schrieffer–Wolff transformation in any complete normed algebra, without star, for
   any block-diagonal part `𝒟` and any bounded `L` with `δ(L X) = X - 𝒟(X)` for a closed derivation
@@ -2329,6 +2338,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/SchriefferWolff/FoldyWouthuysen.lean`, `UnboundedFoldyWouthuysen.lean`); the one-particle
   operator of staggered fermions on any finite bipartite lattice in a fixed background
   (`Realization/StaggeredDirac.lean`)
+- [x] free fermions `ψ†hψ` for every Hermitian matrix `h`: the multiplicity of every eigenvalue, the
+  lowest energy as the sum of the negative eigenvalues, the ground space of dimension
+  `2 ^ dim ker h`, the lowest energy of `p` fermions, and the one-body expectation values of the
+  ground state (`Net/FermionOccupation.lean`, `Realization/FreeFermion.lean`); the vacuum energy and
+  the chiral condensate of free staggered fermions on every finite bipartite lattice in a fixed
+  background (`Realization/StaggeredVacuum.lean`)
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
@@ -2610,6 +2625,16 @@ aside):
   `Gauge/Lattices/RectangularTorusRows.lean`, `Realization/FermionRing.lean`,
   `States/PEPS/Fermionic/Unroll.lean`, `RowTransfer.lean`, `RowTransferGauge.lean`,
   `RowTransferLimit.lean`)
+- [x] the electric energy `H_E = Σ_e Σ_J f_e(J) Π_J(e)` on `L²(G^E; H)` for any compact group, any
+  Hilbert space `H` and any real functions `f_e` as a self-adjoint, gauge-invariant operator, with
+  `Π_J(e)` the electric operator of `d_J conj χ_J`; the closure of the electric term
+  `Σ_e a_e E_e²` of the Yang–Mills Hamiltonian is this operator with `f_e = a_e C₂`
+  (`Realization/CompactIsotypic.lean`, `ElectricEnergy.lean`, `RepresentativeFunctionsFourier.lean`,
+  `Models/YangMills/ElectricSpectrum.lean`; `Net/ProjectionDiagonal.lean`, `SmearedOperator.lean`, no
+  gauge theory, to QICLean); the electric operators act on the gauged state of a fermionic PEPS as
+  insertions at the source end of the link (`States/PEPS/Fermionic/ElectricInsertion.lean`;
+  1710.11013, lines 552–564)
+- [ ] the expectation value of the electric energy in the gauged state of a compact group
 - [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
   decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
@@ -2674,6 +2699,17 @@ Stage 16, started:
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
   `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
 - [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
+  links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
+  finite lattice with plaquettes of at most four links and at most `z` links at a vertex, masses `m_x` of either sign,
+  `Δ ≤ a_e c`, `Δ ≤ |m_x|` and `80 e z v ≤ Δ`, where `N|β_p|, N|ε_e| ≤ v`: the self-adjoint Hamiltonian has a unique ground
+  state, gauge invariant, and the gap `Δ − 16 e z v` (`Models/YangMills/StaggeredMassGap.lean`,
+  `LGT.YangMills.massGap_massiveFermions`); the hypercubic torus and `SU(N)` with staggered fermions
+  (`massGap_staggered_hypercubicTorus`, `massGap_staggered_specialUnitary`). General matter with a gapped vertex energy:
+  `Models/YangMills/DynamicalMatter.lean`, `LGT.YangMills.IsWeaklyCoupled.hasGappedVacuum`; the fermion statistics enter through
+  exchange factors of the local states (`Reduction/ProductVacuum/{LocalOperators,DynamicalMatter}.lean`). The Hamiltonian
+  with fermions has a compact resolvent at every coupling (`Models/YangMills/FermionSpectrum.lean`)
+- [ ] the static potential with dynamical matter is bounded (screening), at every coupling
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
