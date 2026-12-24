@@ -111,8 +111,8 @@ theorem IsCompactResolvent.mem_graph_closure_map_iff {J : M →ₗ[ℂ] 𝓗} {J
 
 /-- **Unitary equivalence on a preserved space of states.** Let `e : M ≃ M'` intertwine `T` and
 `T'`, let `L` be preserved by `T`, and let `J` and `J'` be dense embeddings of `L` and of its image
-`e L` with the same inner products. If `T'` has a compact resolvent on `e L`, a unitary map extends `e`
-and carries the closure of `T` on `L` into the closure of `T'` on `e L`. -/
+`e L` with the same inner products. If `T'` has a compact resolvent on `e L`, a unitary map extends
+`e` and carries the closure of `T` on `L` into the closure of `T'` on `e L`. -/
 theorem exists_unitary_closure {L : Submodule ℂ M} (he : ∀ x, T' (e x) = e (T x))
     (hL : ∀ x ∈ L, T x ∈ L) (hL' : ∀ x ∈ L.map (e : M →ₗ[ℂ] M'), T' x ∈ L.map (e : M →ₗ[ℂ] M'))
     {J : L →ₗ[ℂ] 𝓗} {J' : L.map (e : M →ₗ[ℂ] M') →ₗ[ℂ] 𝓗'} (hJ : DenseRange J)
