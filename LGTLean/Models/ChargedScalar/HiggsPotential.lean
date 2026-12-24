@@ -20,8 +20,9 @@ essentially self-adjoint (`LGT.ChargedScalar.isSelfAdjoint_closure_higgsHamilton
 electric energies are bounded from below, `κ_v ≥ 0`, `λ_v ≥ 0`, and `M_v ≥ Σ |t_e|`, with the sum
 over the links at `v`, for the vertices with `λ_v = 0`. So for `λ_v > 0` the coefficient `M_v` of
 the mass term may have either sign. If moreover the electric energies have finite level sets,
-`κ_v > 0`, and `M_v > Σ |t_e|` where `λ_v = 0`, then the spectrum is discrete, and there is
-a ground state in the physical Hilbert space (`LGT.ChargedScalar.exists_groundState_higgsHamiltonian`).
+`κ_v > 0`, and `M_v > Σ |t_e|` where `λ_v = 0`, then the spectrum is discrete, and there is a
+ground state in the physical Hilbert space
+(`LGT.ChargedScalar.exists_groundState_higgsHamiltonian`).
 
 **The case of `U(1)`** (`LGT.ChargedScalar.higgsHamiltonianU1`): with `f(l) = l²`, `κ = x`,
 `M = μ + 2 x` and `t = -x` the Hamiltonian is
@@ -33,10 +34,10 @@ For `λ = 0`, `μ = (m/q)²`, a chain and no magnetic terms it is the Hamiltonia
 mass `m` and charge `q` of Chanda, Zakrzewski, Lewenstein and Tagliacozzo, arXiv:1909.12657v3,
 `supple_bsm_jz.tex`: `eq:Hamil3` (lines 69–74), which is the discretized Hamiltonian of lines 57–61
 times `2 / (a q²)`, with `x = 1 / (a q)²`. Its fields have an additional factor `1 / √2`. The
-variable `U_e` here is `U†_j` of the source. The term `2 x φ†φ` comes from the second difference of the field
-on a chain, in which every vertex has two neighbours; on another lattice it can be absorbed in `μ`,
-or in the general `M_v`. The quartic term, a negative `μ`, the magnetic terms and the theorems are
-not from this source.
+variable `U_e` here is `U†_j` of the source. The term `2 x φ†φ` comes from the second difference of
+the field on a chain, in which every vertex has two neighbours; on another lattice it can be
+absorbed in `μ`, or in the general `M_v`. The quartic term, a negative `μ`, the magnetic terms and
+the theorems are not from this source.
 
 For `λ > 0`, `x ≥ 0` and every real `μ`, also a negative one, as in the potential
 `μ |φ|² + λ |φ|⁴` of the Higgs mechanism, the closure is self-adjoint
