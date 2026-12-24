@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicTorus
-import LGTLean.Models.FiniteGroupFermion.TrotterSharp
+import LGTLean.Models.FiniteGroupFermion.Digital
+import LGTLean.Reduction.Digital.TrotterSharpNested
 
 /-!
 # A finite gauge group with staggered fermions on the hypercubic torus
@@ -24,14 +25,11 @@ for `ℤ_N`),
 
 The three parts `H_B`, `H_E`, `H_M` are Hermitian for real `λ_E`, `M` and a Hermitian `Π`, and
 every gauge–matter term is a unitary bond with coefficients the functions of the link
-configuration (`LGT.Digital.linkBond`), as on the torus of
-`LGTLean.Models.FiniteGroupFermion.TrotterSharp`. For `d = 2` the model is that of
+configuration (`LGT.Digital.linkBond`). For `d = 2` the model is that of
 `LGT.FiniteGroupFermion.model` with the plaquettes indexed by ordered pairs of directions.
 
-**Scope restriction (finite groups, one-dimensional representation, even hypercubic torus):**
-the source treats `U(1)` and `SU(2)` with spinors in the defining representation; here the group
-is finite and the representation a character (`d_U = 1`), and the lattice the periodic hypercubic
-lattice of even side. Documented in `docs/paper-gaps/bzfc18_trotter_constants.tex`.
+The lattice of the source has open boundary conditions; the model on it, for a unitary
+representation of any dimension, is `LGTLean.Models.FiniteGroupFermion.HypercubicOpen`.
 
 ## Main definitions
 
@@ -159,6 +157,12 @@ theorem wilsonLoop_hypercubicPlaquetteSwap (p : HypercubicPlaquetteIndex L d) :
   funext q
   rw [Lattice.Path.holonomy_reverse]
   exact congrArg (fun g ↦ (charRep c g).trace) (holonomy_hypercubicPlaquette_swap _ _ _ _)
+
+omit [Fintype G] [DecidableEq G] [NeZero L] in
+/-- **The number operator of a site** `Σ_a ψ†_a ψ_a` is the occupation number `ψ† ψ` of the
+two-state site. arXiv:1804.02082, line 1131. -/
+theorem matter_number (s : ℤ) : (HardCoreBoson.matter (𝕜 := ℂ) c s).number = number ℂ :=
+  ext_site fun o ↦ by cases o <;> simp [Matter.number, HardCoreBoson.matter, number_single]
 
 variable (elec : Module.End ℂ (G →₀ ℂ))
   (helec : elec ∈ (GroupElement.gaugeLink (charRep c)).invariants) (lamE lamB lamGM m : ℂ)

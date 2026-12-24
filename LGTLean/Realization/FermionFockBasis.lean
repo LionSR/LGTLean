@@ -356,11 +356,31 @@ theorem basisMatter_ψdag_single_apply (a : n) (o o' : Finset n) :
       star ((basisMatter D χ).ψ a (Finsupp.single o 1) o') :=
   basisConj_cdag_single_apply a o o'
 
+/-- The site satisfies the canonical anticommutation relations in the occupation basis. -/
+theorem isCAR_basisMatter : (basisMatter D χ).IsCAR where
+  ψ_ψ a b := by
+    simp only [basisMatter_ψ, ← map_mul, ← map_add, c_c, map_zero]
+  ψdag_ψdag a b := by
+    simp only [basisMatter_ψdag, ← map_mul, ← map_add, cdag_cdag, map_zero]
+  ψ_ψdag a b := by
+    simp only [basisMatter_ψ, basisMatter_ψdag, ← map_mul, ← map_add, c_cdag]
+    split_ifs <;> simp
+
 /-- **The parity `(-1)^{|s|}` is gauge invariant.** -/
 theorem parity_mem_basisMatter_invariants :
     diagEnd (fun s : Finset n ↦ (-1 : ℂ) ^ s.card) ∈ (basisMatter D χ).invariants := by
   rw [← basisConj_parity]
   exact Matter.map_mem_invariants _ _ (Matter.mem_twist_invariants _ _ (parity_mem_invariants D))
+
+/-- The parity `(-1)^{|s|}` is a Jordan–Wigner string element. -/
+theorem isJWString_basisMatter :
+    (basisMatter D χ).IsJWString (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) where
+  mul_self := by rw [← basisConj_parity, ← map_mul, parity_mul_self, map_one]
+  mem_invariants := parity_mem_basisMatter_invariants D χ
+  anticomm_ψ a := by
+    rw [← basisConj_parity, basisMatter_ψ, ← map_mul, parity_anticomm_c, map_neg, map_mul]
+  anticomm_ψdag a := by
+    rw [← basisConj_parity, basisMatter_ψdag, ← map_mul, parity_anticomm_cdag, map_neg, map_mul]
 
 /-- **The number operator `|s|` is gauge invariant**: it is `Σ_a ψ†_a ψ_a`. Source:
 arXiv:1607.08121, lines 400–405. -/

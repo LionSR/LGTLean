@@ -115,11 +115,8 @@ import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
-import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
-import LGTLean.Models.FiniteGroupFermion.TrotterClosedFormSharp
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
-import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
