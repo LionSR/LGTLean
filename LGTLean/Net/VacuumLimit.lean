@@ -256,22 +256,16 @@ theorem gnsHamiltonian_le :
     gnsHamiltonian ω δ ≤ (h.isStateFlow hδ hOC).unitaryFlow.generator :=
   (h.isStateFlow hδ hOC).gnsHamiltonian_le hδ fun p hp Y t ↦ h.sub_eq_integral (hOC p hp) Y t
 
-/-- **A uniform gap survives in the limit.** If for `X` in a set whose vectors `X Ω` are dense the
-correlation functions of the vectors `y = X Ω_i - ⟨Ω_i, X Ω_i⟩ Ω_i` satisfy
-`Im ∫_0^∞ e^{-t + iΔt} ⟨y, N_i t y⟩ dt ≤ 0` eventually, as they do if `K_i` has the gap `Δ` above
-`Ω_i` (`ManyBody.UnitaryFlow.im_nonpos_of_gap`), then the generator of the limit has `0` as a simple
-eigenvalue and the rest of its spectrum in `[Δ, ∞)`. -/
-theorem isGappedOperator (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {S : Set A}
-    (hS : Dense (gnsVector ω '' S))
-    (hgap : ∀ X ∈ S, ∀ᶠ i in l,
-      ((N i).gapIntegral Δ (π X (Ω i) - ⟪Ω i, π X (Ω i)⟫_ℂ • Ω i)).im ≤ 0) :
-    IsGappedOperator (h.isStateFlow hδ hOC).unitaryFlow.generator 0 Δ := by
+/-- **The gap integrals converge**: for the part of `X Ω_i` orthogonal to `Ω_i`, they tend to the
+one of the part of `X Ω` orthogonal to the vacuum. -/
+theorem tendsto_gapIntegral (h1 : (1, 0) ∈ δ) (Δ : ℝ) (X : A) :
+    Tendsto (fun i ↦ (N i).gapIntegral Δ (π X (Ω i) - ⟪Ω i, π X (Ω i)⟫_ℂ • Ω i)) l
+      (𝓝 ((h.isStateFlow hδ hOC).unitaryFlow.gapIntegral Δ
+        (gnsVector ω X - ⟪gnsVector ω 1, gnsVector ω X⟫_ℂ • gnsVector ω 1))) := by
   have hω := norm_gnsVector_one ω h.apply_one
   have h0 : (gnsVector ω 1, 0) ∈ (h.isStateFlow hδ hOC).unitaryFlow.generator.graph := by
     have h2 := (h.isStateFlow hδ hOC).mem_generator_graph (h.sub_eq_integral (hOC _ h1))
     rwa [map_zero] at h2
-  refine UnitaryFlow.isGappedOperator_generator hω h0 hΔ hS ?_
-  rintro _ ⟨X, hX, rfl⟩
   set V := (h.isStateFlow hδ hOC).unitaryFlow with hV
   have hVt : ∀ t, ⟪gnsVector ω X, V t (gnsVector ω X)⟫_ℂ = ω (star X * τ (-t) X) := fun t ↦ by
     rw [hV, IsStateFlow.unitaryFlow_gnsVector, inner_gnsVector]
@@ -280,7 +274,6 @@ theorem isGappedOperator (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {S : Set
     rw [inner_gnsVector, star_one, one_mul]
   rw [V.gapIntegral_sub_smul hω (UnitaryFlow.mem_generator_graph_zero_iff.1 h0), hV1]
   simp only [hVt]
-  refine le_of_tendsto ((Complex.continuous_im.tendsto _).comp ?_) (hgap X hX)
   simp only [(N _).gapIntegral_sub_smul (h.norm_eq_one _) (h.fixed _)]
   refine tendsto_integral_filter_of_dominated_convergence
     (fun t ↦ Real.exp (-t) * (‖π X‖ * ‖π X‖ + ‖π X‖ ^ 2)) (.of_forall fun i ↦ ?_)
@@ -304,6 +297,25 @@ theorem isGappedOperator (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {S : Set
     exact h2.mul_const _
   · refine ((h.tendsto_inner t X X).sub ?_).const_mul _
     exact (Complex.continuous_ofReal.tendsto _).comp ((h.tendsto_state X).norm.pow 2)
+
+/-- **A uniform gap survives in the limit.** If for `X` in a set whose vectors `X Ω` are dense the
+correlation functions of the vectors `y = X Ω_i - ⟨Ω_i, X Ω_i⟩ Ω_i` satisfy
+`Im ∫_0^∞ e^{-t + iΔt} ⟨y, N_i t y⟩ dt ≤ 0` eventually, as they do if `K_i` has the gap `Δ` above
+`Ω_i` (`ManyBody.UnitaryFlow.im_nonpos_of_gap`), then the generator of the limit has `0` as a simple
+eigenvalue and the rest of its spectrum in `[Δ, ∞)`. -/
+theorem isGappedOperator (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {S : Set A}
+    (hS : Dense (gnsVector ω '' S))
+    (hgap : ∀ X ∈ S, ∀ᶠ i in l,
+      ((N i).gapIntegral Δ (π X (Ω i) - ⟪Ω i, π X (Ω i)⟫_ℂ • Ω i)).im ≤ 0) :
+    IsGappedOperator (h.isStateFlow hδ hOC).unitaryFlow.generator 0 Δ := by
+  have hω := norm_gnsVector_one ω h.apply_one
+  have h0 : (gnsVector ω 1, 0) ∈ (h.isStateFlow hδ hOC).unitaryFlow.generator.graph := by
+    have h2 := (h.isStateFlow hδ hOC).mem_generator_graph (h.sub_eq_integral (hOC _ h1))
+    rwa [map_zero] at h2
+  refine UnitaryFlow.isGappedOperator_generator hω h0 hΔ hS ?_
+  rintro _ ⟨X, hX, rfl⟩
+  exact le_of_tendsto ((Complex.continuous_im.tendsto _).comp (h.tendsto_gapIntegral hδ hOC h1 Δ X))
+    (hgap X hX)
 
 end IsVacuumLimit
 

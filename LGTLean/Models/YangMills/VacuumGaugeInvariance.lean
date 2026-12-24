@@ -114,7 +114,7 @@ variable {w : 𝔼 → Module.End ℂ (Space D)}
   (hw : ∀ t f f', basisInner b (w t f) (w t f') = basisInner b f f') {B : Finset 𝔼} {g : V → G}
   (hwg : ∀ e, w (η e) =
     ((gaugeLink D).leftRight (g (Λ.src e), g (Λ.dst e)) : Module.End ℂ (Space D)))
-  (hB : ∀ t ∈ B, t ∈ Set.range η) (hB1 : ∀ e, η e ∉ B → w (η e) = 1)
+  (hB : ∀ t ∈ B, t ∈ Set.range η ∨ w t (b o) = b o) (hB1 : ∀ e, η e ∉ B → w (η e) = 1)
 
 omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] in
@@ -154,20 +154,19 @@ theorem productIsometry_embedL2_toL2 (x : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[�
         rw [hwg, hp, hp]
       simp only [h2]
       split_ifs with h
-      · have h3 : B = (Finset.univ.filter fun e ↦ η e ∈ B).map η := by
-          ext t
-          simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and]
-          constructor
-          · intro ht
-            obtain ⟨e, rfl⟩ := hB t ht
-            exact ⟨e, ht, rfl⟩
-          · rintro ⟨e, he, rfl⟩
-            exact he
-        conv_lhs => rw [h3]
-        rw [Finset.prod_map]
-        refine Finset.prod_subset (Finset.filter_subset _ _) fun e _ he ↦ ?_
-        have he' : η e ∉ B := by simpa using he
-        rw [hB1 e he', h _ he', one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_eq_same]
+      · have h3 : (Finset.univ.filter fun e ↦ η e ∈ B).map η ⊆ B := fun t ht ↦ by
+          obtain ⟨e, he, rfl⟩ := Finset.mem_map.1 ht
+          exact (Finset.mem_filter.1 he).2
+        rw [← Finset.prod_subset h3 fun t ht ht' ↦ ?_, Finset.prod_map]
+        · refine Finset.prod_subset (Finset.filter_subset _ _) fun e _ he ↦ ?_
+          have he' : η e ∉ B := by simpa using he
+          rw [hB1 e he', h _ he', one_apply_eq_self, Module.Basis.repr_self,
+            Finsupp.single_eq_same]
+        · have htη : t ∉ Set.range η := by
+            rintro ⟨e, rfl⟩
+            exact ht' (Finset.mem_map_of_mem _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, ht⟩))
+          rw [hp' q t htη, hp' p t htη, (hB t ht).resolve_left htη, Module.Basis.repr_self,
+            Finsupp.single_eq_same]
       · push Not at h
         obtain ⟨t, ht, hne⟩ := h
         by_cases htη : t ∈ Set.range η
@@ -176,11 +175,18 @@ theorem productIsometry_embedL2_toL2 (x : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[�
           rw [hB1 e ht, one_apply_eq_self, Module.Basis.repr_self, Finsupp.single_eq_of_ne hne]
         · exact absurd ((hp' p t htη).trans (hp' q t htη).symm) hne
     · rw [embedL2_apply_of_notMem _ _ fun p hp ↦ hz ⟨p, hp⟩]
-      refine ite_eq_right fun h ↦ hz ⟨(fun _ ↦ (), fun e ↦ z (η e)), funext fun t ↦ ?_⟩
-      by_cases ht : t ∈ Set.range η
-      · obtain ⟨e, rfl⟩ := ht
-        exact hp _ e
-      · rw [hp' _ t ht, h t fun htB ↦ ht (hB t htB), hp' _ t ht]
+      obtain ⟨t, htη, hne⟩ : ∃ t ∉ Set.range η, z t ≠ o := by
+        by_contra! h
+        refine hz ⟨(fun _ ↦ (), fun e ↦ z (η e)), funext fun t ↦ ?_⟩
+        by_cases ht : t ∈ Set.range η
+        · obtain ⟨e, rfl⟩ := ht
+          exact hp _ e
+        · rw [hp' _ t ht, h t ht]
+      refine ite_eq_right_iff.2 fun h ↦ ?_
+      have htB : t ∈ B := by_contra fun ht ↦ hne ((h t ht).trans (hp' q t htη))
+      refine Finset.prod_eq_zero htB ?_
+      rw [hp' q t htη, (hB t htB).resolve_left htη, Module.Basis.repr_self,
+        Finsupp.single_eq_of_ne hne]
   exact LinearMap.congr_fun key x
 
 include hwg hB hB1 in
@@ -410,7 +416,8 @@ theorem IsLinkBasis.infiniteVolumeState_gauge_eq_one :
   obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
   rw [hexp]
   exact (hb.vacuumState_gauge_eq_one (Λ := hypercubicOpen (2 * L + 1) d)
-    (g := fun x ↦ g fun i ↦ -(L : ℤ) + ((x i : ℕ) : ℤ)) (hb.basisInner_linkGauge g) h1 h2 h3 hT
+    (g := fun x ↦ g fun i ↦ -(L : ℤ) + ((x i : ℕ) : ℤ)) (hb.basisInner_linkGauge g) h1
+      (fun t ht ↦ .inl (h2 t ht)) h3 hT
     hs.gap_pos hs.pos hs.lt_one (hs.isStrongCoupling length_hypercubicOpenSquares_le
       card_filter_mem_links_hypercubicOpenSquares_le) hΩ).symm
 
@@ -434,7 +441,8 @@ theorem IsLinkBasis.infiniteVolumeState_gauge
   obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
   rw [hexp, hexp]
   exact (hb.vacuumState_gauge (Λ := hypercubicOpen (2 * L + 1) d)
-    (g := fun x ↦ g fun i ↦ -(L : ℤ) + ((x i : ℕ) : ℤ)) (hb.basisInner_linkGauge g) h1 h2 h3 hT
+    (g := fun x ↦ g fun i ↦ -(L : ℤ) + ((x i : ℕ) : ℤ)) (hb.basisInner_linkGauge g) h1
+      (fun t ht ↦ .inl (h2 t ht)) h3 hT
     hs.gap_pos hs.pos hs.lt_one (hs.isStrongCoupling length_hypercubicOpenSquares_le
       card_filter_mem_links_hypercubicOpenSquares_le) hΩ X).symm
 
