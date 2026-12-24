@@ -50,7 +50,7 @@ Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2,
 (the `ℤ₂` gauge–Higgs example: `P_v`, the gauging `|Ψ_{β_z, 0}⟩ = G |ψ_{β_z}⟩`, the CNOT
 disentangler, the transformed Gauss law `P̃_v = (1 + σ^x_v)/2`, and
 `Ψ̃_{β_z, β_x} = ∏_e e^{β_x τ^x_e/4} e^{β_z τ^z_e/4} Ψ_TC ⊗ |+⟩^{⊗V}`); the gauging map
-`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`, lines 111–113.
+`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`, lines 111–112.
 
 ## Main definitions
 
@@ -160,7 +160,7 @@ theorem diag_apply (F : Config V E → ℂ) (ψ : State V E) (x : Config V E) :
 
 /-- The CNOT circuit: one CNOT gate for every pair of a vertex and an incident link, with the
 matter as control and the gauge field as target, `|s, t⟩ ↦ |s, t + ∂s⟩`.
-Source: arXiv:1407.1025v2, lines 257–259. -/
+Source: arXiv:1407.1025v2, line 261. -/
 def cnot : Module.End ℂ (State V E) :=
   LinearMap.funLeft ℂ ℂ fun x ↦ (x.1, x.2 + grad Λ x.1)
 
@@ -276,7 +276,7 @@ theorem sigmaX_apply (v : V) (ψ : State V E) (x : Config V E) :
     sigmaX v ψ x = ψ (x.1 + Pi.single v 1, x.2) :=
   rfl
 
-/-- `P̃_v = (1 + σ^x_v)/2`. Source: arXiv:1407.1025v2, line 257. -/
+/-- `P̃_v = (1 + σ^x_v)/2`. Source: arXiv:1407.1025v2, line 261. -/
 def matterProjector (v : V) : Module.End ℂ (State V E) :=
   (1 / 2 : ℂ) • (1 + sigmaX v)
 
@@ -303,11 +303,11 @@ theorem gaussFlip_apply (v : V) (ψ : State V E) (x : Config V E) :
   rw [gaussFlip, h, gauge_apply]
 
 /-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`, the local projector `LGT.GaugeSystem.gaussProjector`
-of the gauge system. Source: arXiv:1407.1025v2, line 257. -/
+of the gauge system. Source: arXiv:1407.1025v2, line 261. -/
 def gaussProjector (v : V) : Module.End ℂ (State V E) :=
   (system Λ).gaussProjector v
 
-/-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`. Source: arXiv:1407.1025v2, line 257. -/
+/-- `P_v = (1 + σ^x_v ∏_{e ∋ v} τ^x_e)/2`. Source: arXiv:1407.1025v2, line 261. -/
 theorem gaussProjector_eq (v : V) : gaussProjector Λ v = (1 / 2 : ℂ) • (1 + gaussFlip Λ v) := by
   have huniv : (Finset.univ : Finset (Multiplicative (ZMod 2))) =
       {1, Multiplicative.ofAdd 1} := by decide
@@ -316,12 +316,12 @@ theorem gaussProjector_eq (v : V) : gaussProjector Λ v = (1 / 2 : ℂ) • (1 +
   simp
 
 /-- **The CNOT circuit turns the Gauss operator into `σ^x_v`**: `C G_v = σ^x_v C`.
-Source: arXiv:1407.1025v2, line 257. -/
+Source: arXiv:1407.1025v2, line 261. -/
 theorem cnot_mul_gaussFlip (v : V) : cnot Λ * gaussFlip Λ v = sigmaX v * cnot Λ := by
   refine LinearMap.ext fun ψ ↦ funext fun x ↦ ?_
   simp [map_add, add_assoc]
 
-/-- `C P_v = P̃_v C`. Source: arXiv:1407.1025v2, line 257. -/
+/-- `C P_v = P̃_v C`. Source: arXiv:1407.1025v2, line 261. -/
 theorem cnot_mul_gaussProjector (v : V) :
     cnot Λ * gaussProjector Λ v = matterProjector v * cnot Λ := by
   rw [gaussProjector_eq, matterProjector, mul_smul_comm, smul_mul_assoc, mul_add, add_mul,
@@ -380,7 +380,7 @@ variable [Fintype E] [DecidableEq E]
 
 /-- The average over all gauge transformations, `∏_v P_v`: the projector
 `LGT.GaugeSystem.gaugeProjector` onto the Gauss-law subspace of the gauge system
-(`gaugeAverage_eq_self_iff`). Source: arXiv:1407.1025v2, line 257. -/
+(`gaugeAverage_eq_self_iff`). Source: arXiv:1407.1025v2, line 261. -/
 def gaugeAverage : Module.End ℂ (State V E) :=
   (system Λ).gaugeProjector
 
@@ -395,7 +395,7 @@ theorem gaugeAverage_apply (ψ : State V E) (x : Config V E) :
   exact gauge_apply Λ (fun v ↦ Multiplicative.toAdd (k v)) ψ x
 
 /-- `∏_v P_v` is the product of the local projectors `P_v`. Source: arXiv:1407.1025v2,
-line 257. -/
+line 261. -/
 theorem gaugeAverage_eq_noncommProd :
     gaugeAverage Λ = Finset.univ.noncommProd (gaussProjector Λ)
       ((system Λ).pairwise_commute_gaussProjector _) :=
@@ -473,7 +473,7 @@ theorem gaugeAverage_eq_self_iff (ψ : State V E) :
 
 /-- **The Gauss law in the transformed frame**: `ψ` satisfies the Gauss law at every vertex if
 and only if `C ψ` is independent of the matter configuration, that is
-`C ψ = |+⟩^{⊗V} ⊗ φ` for a state `φ` of the links. Source: arXiv:1407.1025v2, lines 257–259. -/
+`C ψ = |+⟩^{⊗V} ⊗ φ` for a state `φ` of the links. Source: arXiv:1407.1025v2, line 261. -/
 theorem gaussLaw_iff (ψ : State V E) :
     (∀ v, gaussFlip Λ v ψ = ψ) ↔ ∀ s t, cnot Λ ψ (s, t) = cnot Λ ψ (0, t) := by
   have hC : ∀ v, gaussFlip Λ v ψ = ψ ↔ sigmaX v (cnot Λ ψ) = cnot Λ ψ := by
@@ -552,7 +552,7 @@ def vacuum : State V E :=
 
 variable [DecidableEq E] in
 /-- **The gauged product state is the toric code**: `C ∏_v P_v (|+⟩^{⊗V} ⊗ |1⟩^{⊗E})` is
-`|+⟩^{⊗V} ⊗ Ψ_TC`, up to the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 259–261 at
+`|+⟩^{⊗V} ⊗ Ψ_TC`, up to the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 261–265 at
 `β_z = β_x = 0`. -/
 theorem cnot_gaugeAverage_vacuum (x : Config V E) :
     cnot Λ (gaugeAverage Λ (vacuum V E)) x =
@@ -606,7 +606,7 @@ theorem stateBasis_equivFun_tmul_vacuum (φ : ⨂[ℂ] _ : V, (Multiplicative (Z
 
 /-- **The gauging map of the example**: the gauging map of `ℤ₂` with Higgs matter sends a matter
 state `φ` to the average over gauge transformations of `φ ⊗ |1⟩^{⊗E}`, in the coordinates of the
-product basis. Source: arXiv:1407.1025v2, lines 111–113 (`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`) and
+product basis. Source: arXiv:1407.1025v2, lines 111–112 (`G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`) and
 line 257 (`|Ψ_{β_z, 0}⟩ = G |ψ_{β_z}⟩`). -/
 theorem equivFun_gaugingMap (φ : ⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →₀ ℂ)) :
     (stateBasis V E).equivFun
@@ -622,7 +622,7 @@ theorem equivFun_gaugingMap (φ : ⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →�
 
 /-- **The example's gauging of a matter state is the gauging map**: for a matter wave function
 `χ`, the average over gauge transformations of `χ ⊗ |1⟩^{⊗E}` is the gauging map of the matter
-state with coordinates `χ`. Source: arXiv:1407.1025v2, lines 111–113 and 257. -/
+state with coordinates `χ`. Source: arXiv:1407.1025v2, lines 111–112 and 257. -/
 theorem gaugeAverage_eq_gaugingMap (χ : (V → ZMod 2) → ℂ) :
     gaugeAverage Λ (fun x ↦ if x.2 = 0 then χ x.1 else (0 : ℂ)) =
       (stateBasis V E).equivFun (GroupElement.gaugingMap
@@ -647,7 +647,7 @@ theorem gaugeAverage_vacuum_eq_gaugingMap :
   rfl
 
 /-- **The gauging map of `|+⟩^{⊗V}` is the toric code**: `C G |+⟩^{⊗V} = |+⟩^{⊗V} ⊗ Ψ_TC`, up to
-the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 257–261 at `β_z = β_x = 0`. -/
+the factor `2^{-|V|}`. Source: arXiv:1407.1025v2, lines 261–265 at `β_z = β_x = 0`. -/
 theorem cnot_gaugingMap_plus (x : Config V E) :
     cnot Λ ((stateBasis V E).equivFun (GroupElement.gaugingMap
         (fun _ ↦ GroupElement.higgsMatter signRep ()) Λ
@@ -674,7 +674,7 @@ theorem sum_flow_mul_eq_zero_of_toricCode_ne_zero {x : V} (p : Λ.Path x x) {t :
 `F_x ∏_v P_v F_z (|+⟩^{⊗V} ⊗ |1⟩^{⊗E})` to `F_x F'_z (|+⟩^{⊗V} ⊗ Ψ_TC)`, up to `2^{-|V|}`, where
 `F'_z` multiplies by the same function of the `τ^z_e`. With `F t = ∏_e e^{β_z (-1)^{t_e}/4}`
 and `F_x = ∏_e e^{β_x τ^x_e/4}` this is `Ψ̃_{β_z, β_x} = ∏_e e^{β_x τ^x_e/4} e^{β_z τ^z_e/4}
-Ψ_TC ⊗ |+⟩^{⊗V}`. Source: arXiv:1407.1025v2, lines 253–261. -/
+Ψ_TC ⊗ |+⟩^{⊗V}`. Source: arXiv:1407.1025v2, lines 261–265. -/
 theorem cnot_filtered (F : (E → ZMod 2) → ℂ) {Fx : Module.End ℂ (State V E)}
     (hFx : Fx ∈ Algebra.adjoin ℂ (Set.range tauX)) :
     cnot Λ (Fx (gaugeAverage Λ (diag (fun x ↦ F (grad Λ x.1)) (vacuum V E)))) =

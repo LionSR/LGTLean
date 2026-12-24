@@ -32,7 +32,7 @@ occurs, although each of the fermions starts from a quarter of the sites. The vi
 different fermions share sites and links; the Pauli principle is taken into account exactly.
 
 This file mentions no gauge theory and belongs in QICLean. The mechanism is that of the loop method,
-arXiv:1303.5040v3, lines 1031–1139 of `Gauge.tex`; the theorem with an error is ours.
+arXiv:1303.5040v3, lines 1031–1135 of `Gauge.tex`; the theorem with an error is ours.
 
 ## Main definitions
 

@@ -26,7 +26,7 @@ output of the Gaussian map determines the amplitudes, up to a common factor.
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 663–697
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 664–690
 (`FT_Majorana`, `Gamma_k`) and 943–985 (`BCSfuncs0`).
 
 ## Main definitions
@@ -46,7 +46,7 @@ variable {K p n : Type*} [AddCommGroup K] [Fintype K] [Fintype n] [DecidableEq n
 
 omit [Fintype n] in
 /-- **The Majorana operators of definite momentum**, `d_{χ,a} = |K|^{-1/2} Σ_x χ(-x) γ_{x,a}`.
-Source: arXiv:1507.08837, `FT_Majorana`, lines 670–675. The source has the factor `1/L` for the
+Source: arXiv:1507.08837, `FT_Majorana`, lines 671–675. The source has the factor `1/L` for the
 `L × L` lattice. -/
 def majoranaMomentum (e : K × p ≃ n) (χ : AddChar K ℂ) (A : p ⊕ p) : Module.End ℂ (Fock n) :=
   ∑ x, (((√(Fintype.card K : ℝ))⁻¹ : ℝ) * χ (-x)) • majoranaMode (siteModes e (x, A))
@@ -63,7 +63,7 @@ theorem fockInner_majoranaMomentum_left (e : K × p ≃ n) (χ : AddChar K ℂ) 
     AddChar.neg_apply, Complex.star_def, Complex.conj_ofReal]
 
 /-- **The covariance matrix at a momentum as an expectation value**:
-`G(χ)_{ab} = (i/2) ⟨[d_{χ,a}, d_{-χ,b}]⟩`. Source: arXiv:1507.08837, `Gamma_k`, lines 682–684. -/
+`G(χ)_{ab} = (i/2) ⟨[d_{χ,a}, d_{-χ,b}]⟩`. Source: arXiv:1507.08837, `Gamma_k`, lines 683–688. -/
 theorem IsTranslationInvariant.covMomentum_eq_expect {e : K × p ≃ n} {v : Fock n}
     (h : IsTranslationInvariant e v) (χ : AddChar K ℂ) (A B : p ⊕ p) :
     covMomentum e v χ A B = Complex.I / 2 *

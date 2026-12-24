@@ -29,7 +29,7 @@ charge the electric energy of a tree is the interaction of all pairs of charges
 
 where `d(v, w)` is the length of the path from `v` to `w` in the tree, a link `e` counting `c_e`.
 
-Source: arXiv:1805.05190, `H` (line 236) and `He`, for `SU(N)` on the open chain.
+Source: arXiv:1805.05190, `H` (lines 231–237) and `He`, for `SU(N)` on the open chain.
 
 ## Main definitions
 
@@ -106,7 +106,7 @@ variable [CharZero 𝕜]
 /-- **The Coulomb interaction on a tree**: on a state of the matter without total charge the
 electric energy is `-(1/2) Σ_{v,w} d(v, w) Σ_a Q_v(T_a) Q_w(T_a)`, with
 `d(v, w) = Σ_e c_e (flow_v(e) - flow_w(e))²` the length of the path of the tree from `v` to `w`.
-Source: arXiv:1805.05190, `He`, line 241, for the open chain. -/
+Source: arXiv:1805.05190, `He`, lines 239–243, for the open chain. -/
 theorem treeElectric_apply_eq_coulomb (hQ : ∀ v, IsCharge (matter v).representation (Q v))
     (c : E → 𝕜) (t : ι → lieAlgebra D) {m : ⨂[𝕜] v, MM v} (hm : m ∈ matterInvariants matter) :
     treeElectric T Q c t m =
@@ -207,8 +207,8 @@ variable [DecidableEq ι] (hρ : ∀ v, IsRegularRep D (matter v).representation
 
 include hQ ht hK hτ in
 /-- **The elimination of the gauge field along a spanning tree**: `H W χ = W (H_red χ)`, for every
-group, every matter and every connected lattice. Source: arXiv:1805.05190, `H`, line 236, for the
-open chain. -/
+group, every matter and every connected lattice. Source: arXiv:1805.05190, `H`, lines 231–237, for
+the open chain. -/
 theorem fermionicHamiltonian_embed (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : T.Cotree, Space D)) :
     K.fermionicHamiltonian τ (embed T hρ χ) =
       embed T hρ (reducedHamiltonian T K τ Q c t χ) := by
@@ -243,7 +243,7 @@ theorem reducedHamiltonian_constant (hT : ∀ e, e ∈ T.links) (m : ⨂[𝕜] v
 
 include hQ ht hK hτ in
 /-- **The elimination of the gauge field on a tree**: `H Θ⁻¹(m ⊗ 1) = Θ⁻¹(H_tree m ⊗ 1)`, with an
-operator `H_tree` of the matter alone. Source: arXiv:1805.05190, `H`, line 236, for the open
+operator `H_tree` of the matter alone. Source: arXiv:1805.05190, `H`, lines 231–237, for the open
 chain. -/
 theorem fermionicHamiltonian_removal_symm_constant (hT : ∀ e, e ∈ T.links) (m : ⨂[𝕜] v, MM v) :
     K.fermionicHamiltonian τ ((removal T hρ).symm (constant m)) =

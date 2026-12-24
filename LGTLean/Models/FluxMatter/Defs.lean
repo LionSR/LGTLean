@@ -19,7 +19,7 @@ character `χ_l`, the link variable raises the flux by `u` with `χ_u = c`, and 
 The Hamiltonian has an electric term on every link, a function of its flux; a mass term on
 every vertex; a magnetic term for every chosen closed path (a plaquette), a multiple of its
 Wilson loop; and a hopping term on every link in both directions. For integer flux this is the
-`U(1)` theory with hard-core bosons of Zohar and Cirac, arXiv:1905.00652v2, lines 299–336
+`U(1)` theory with hard-core bosons of Zohar and Cirac, arXiv:1905.00652v2, lines 299–326
 (`Qdef`, `Gdef`, `GaussG`), on a general lattice; on the open chain it is the lattice Schwinger
 model.
 

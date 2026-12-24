@@ -34,7 +34,7 @@ are functions of the holonomies `ℓ_f(u)` of these loops. For a tree there are 
 
 The group, the matter and the lattice are as in `LGTLean.Models.YangMills.GaugeRemoval`.
 
-Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 227–241, and
+Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 223–243, and
 appendix `app:Elim`, for the open chain.
 
 ## Main definitions
@@ -184,7 +184,7 @@ theorem embed_restrict {ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Spa
 /-- **The states of the theory without a Gauss law at the root**: a state is invariant under the
 gauge transformations that are trivial at the root exactly when it is `W χ`, for a state `χ` of the
 matter and of the bouquet. No condition on `χ` remains.
-Source: arXiv:1805.05190, lines 227–236, the chain with a boundary field. -/
+Source: arXiv:1805.05190, lines 223–237, the chain with a boundary field. -/
 theorem forall_gauge_eq_iff (ψ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D)) :
     (∀ h : V → G, h T.root = 1 → ((system Λ matter).gauge h : Module.End 𝕜 _) ψ = ψ) ↔
       ∃ χ, embed T hρ χ = ψ := by
@@ -204,7 +204,7 @@ theorem embed_mem_physical_iff (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ 
 /-- **The physical space is the space of the states of the matter and of the bouquet that are
 invariant under the constant gauge transformations**: `χ` corresponds to `W χ`, and a
 gauge-invariant state to its restriction to the configurations that are `1` on the tree.
-Source: arXiv:1805.05190, lines 227–241, for the chain. -/
+Source: arXiv:1805.05190, lines 223–243, for the chain. -/
 def physicalEquiv : (system Λ matter).physical ≃ₗ[𝕜] globalInvariants matter T.bouquet where
   toFun ψ := ⟨restrict T ψ.val, (embed_mem_physical_iff T hρ _).1 (by
     rw [embed_restrict T hρ fun g _ ↦ (GaugeSystem.mem_physical_iff _ _).1 ψ.property g]
@@ -240,7 +240,7 @@ theorem reduced_eq_of {H : Module.End 𝕜 ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[�
 
 /-- **A gauge-invariant Hamiltonian acts on the matter and the bouquet alone**: an operator `H` that
 commutes with the gauge transformations trivial at the root satisfies `H W = W H_red`.
-Source: arXiv:1805.05190, `H` and `He`, lines 236–241, for the chain. -/
+Source: arXiv:1805.05190, `H` and `He`, lines 231–243, for the chain. -/
 theorem apply_embed {H : Module.End 𝕜 ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D))}
     (hH : ∀ h : V → G, h T.root = 1 → Commute ((system Λ matter).gauge h : Module.End 𝕜 _) H)
     (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : T.Cotree, Space D)) :
@@ -358,7 +358,7 @@ theorem gauge_removal_symm_constant (h : V → G) (m : ⨂[𝕜] v, MM v) :
 
 /-- **The physical space on a tree is the space of the states of the matter without total charge**:
 `m` corresponds to `Θ⁻¹(m ⊗ 1)`, and a gauge-invariant state to its value at the configuration `1`.
-Source: arXiv:1805.05190, lines 227–241, for the chain. -/
+Source: arXiv:1805.05190, lines 223–243, for the chain. -/
 def physicalEquivOfTree (hT : ∀ e, e ∈ T.links) :
     (system Λ matter).physical ≃ₗ[𝕜] matterInvariants matter where
   toFun ψ := ⟨value 1 ψ.val, (mem_sector_one_iff _ _).2 fun g ↦ by
@@ -392,7 +392,7 @@ theorem coe_physicalEquivOfTree_symm (hT : ∀ e, e ∈ T.links) (m : matterInva
 /-- **On a tree a gauge-invariant Hamiltonian acts on the matter alone**: for an operator `H` that
 commutes with the gauge transformations trivial at the root there is a unique operator `K` of the
 matter with `H Θ⁻¹(m ⊗ 1) = Θ⁻¹(K m ⊗ 1)`.
-Source: arXiv:1805.05190, `H` and `He`, lines 236–241, for the chain. -/
+Source: arXiv:1805.05190, `H` and `He`, lines 231–243, for the chain. -/
 theorem existsUnique_matter_operator (hT : ∀ e, e ∈ T.links)
     {H : Module.End 𝕜 ((⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, Space D))}
     (hH : ∀ h : V → G, h T.root = 1 → Commute ((system Λ matter).gauge h : Module.End 𝕜 _) H) :

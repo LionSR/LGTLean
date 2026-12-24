@@ -43,7 +43,7 @@ steps, so that, with the best width of the shells, the bound tends to zero as `r
 set of sites and for any parts; the error tends to zero as `N^{-p}` for every `p`, with explicit
 constants. It is polynomial in `t` for finite range and exponential decay. For power laws it holds
 for every `α > d`, but the bound is exponential in `t`; in this case the source's bound is better at
-long times, and its proposition is not formalized as stated
+long times. The proposition itself is in `LGTLean.Net.ProductFormula.LightConeHamiltonian`
 (`docs/paper-gaps/cstwz19_local_observables.tex`).
 
 These statements mention no gauge theory and belong in QICLean.

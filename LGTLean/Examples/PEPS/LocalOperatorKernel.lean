@@ -21,7 +21,7 @@ this shows that the form fails in general, not that a statement of the source un
 is false. For one link, the case of the electric energy, the two forms agree. See
 `docs/paper-gaps/zc17_local_operator_kernel.tex`.
 
-Source: arXiv:1710.11013 (`MC.tex`), lines 566–573.
+Source: arXiv:1710.11013 (`MC.tex`), lines 565–572.
 
 ## Main results
 
@@ -45,7 +45,7 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
 
 /-- **The kernel of an operator on the links `ℒ`**: `O` acts on `ℒ` if and only if
 `⟨G'|O|G⟩ = ∏_{e ∉ ℒ} δ(g'_e, g_e) · f(G'|_ℒ, G|_ℒ)` for some function `f`. Source, corrected:
-arXiv:1710.11013, lines 566–573. -/
+arXiv:1710.11013, lines 565–572. -/
 theorem mem_supportedOperators_iff_exists_kernel {L : Finset E}
     {O : Matrix (Config X) (Config X) ℂ} :
     O ∈ supportedOperators X L ↔
@@ -78,7 +78,7 @@ variable {E G : Type*} [Fintype E] [DecidableEq E] [Group G] [Fintype G] [Decida
 /-- **The kernel of an operator on two or more links is not a product over the links**: for a
 nontrivial finite group and two links `e₁ ≠ e₂` of `ℒ`, the projection onto the configurations with
 `g_{e₁} g_{e₂} = 1` acts on `ℒ`, and no functions `f_e` give the printed form. Source, refuted:
-arXiv:1710.11013, lines 566–573. -/
+arXiv:1710.11013, lines 565–572. -/
 theorem exists_kernel_ne_prod [Nontrivial G] {L : Finset E} {e₁ e₂ : E} (h₁ : e₁ ∈ L)
     (h₂ : e₂ ∈ L) (hne : e₁ ≠ e₂) :
     ∃ O ∈ supportedOperators (fun _ : E ↦ G) L, ¬ ∃ f : E → G → G → ℂ, ∀ g' g : E → G,

@@ -13,7 +13,7 @@ The open chain with the sites `0, …, L` is a tree. With the root at the site `
 site `n` follows the links `0, …, n - 1`, and the parallel transport to `n` in the configuration
 `u` is the product `u_0 u_1 ⋯ u_{n-1}` of the link variables to the left of `n`.
 
-Source: arXiv:1805.05190, `tranf`, line 627, and `thetamod`, line 227.
+Source: arXiv:1805.05190, `tranf`, lines 625–628, and `thetamod`, lines 224–228.
 
 ## Main definitions
 
@@ -64,7 +64,7 @@ theorem mem_links_chainTree (e : Fin L) : e ∈ (chainTree L).links :=
   Set.mem_univ e
 
 /-- **The parallel transport to the site `n`** is the product of the link variables to the left of
-`n`. Source: arXiv:1805.05190, `tranf`, line 627. -/
+`n`. Source: arXiv:1805.05190, `tranf`, lines 625–628. -/
 theorem transport_chainTree {G : Type*} [Group G] (u : Fin L → G) :
     (chainTree L).transport u = Fin.partialProd u := by
   funext n

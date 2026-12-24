@@ -47,8 +47,8 @@ the penalty by `-λ` times the number of ancillas, a conserved quantity.
 The rest sites of one species share hops, so that the virtual loops of different ancillas are not
 independent; the theorem contains the Pauli principle.
 
-Source: arXiv:1303.5040v3, `Gauge.tex`, lines 1031–1134 (the interaction in lines 1042–1046, the
-constraint in lines 1048–1053, the fourth order in lines 1112–1134), for `U(1)` in `d = 2` with the
+Source: arXiv:1303.5040v3, `Gauge.tex`, lines 1031–1135 (the interaction in lines 1042–1047, the
+constraint in lines 1049–1053, the fourth order in lines 1115–1135), for `U(1)` in `d = 2` with the
 two species; arXiv:1503.02312, lines 2367–2401, for `SU(N)` with unitary matrices.
 
 **Scope restriction (bounded electric energy):** `F` is a sum of bounded operators, while the
@@ -429,7 +429,7 @@ section Species
 
 /-- **Two species in one plane**, at rest at the sites with `x_μ, x_ν` both even and at those with
 both odd: every plaquette of the plane has the coefficient `-2 ε⁴ / λ³`. For `d = 2` this is the
-`H_B` of arXiv:1303.5040v3, lines 1130–1134, with an error per site. -/
+`H_B` of arXiv:1303.5040v3, lines 1128–1131, with an error per site. -/
 theorem exists_loopMethod_two_species {D : G →* Matrix (c × ZMod 2) (c × ZMod 2) ℂ}
     {S : GaugeSystem (hypercubicTorus L d) D AL AM 𝒜} (hL : 2 ∣ L) (hL4 : 4 < L) {μ ν : Fin d}
     (hμν : μ ≠ ν) (hJ : ∀ v, (S.matter v).IsJWString (τ v))

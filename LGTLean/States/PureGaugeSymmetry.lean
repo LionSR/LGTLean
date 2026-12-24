@@ -284,8 +284,8 @@ theorem exists_gl_of_pair_invariant (hB : Kraus.IsNBlkInjective B (N + 1))
 /-- **The virtual action from the two-site identity.** If `𝓡` is a projective representation with
 multiplier `γ` and `(𝓡(g) · B)^i (𝓛(g) · B)^k = B^i B^k` for a normal tensor `B` (`eq:RLB`),
 then `𝓡(g) · B = B X(g)` and `𝓛(g) · B = X(g)⁻¹ B` with `X(g) X(h) = γ(g, h) X(gh)`. Source:
-arXiv:1708.00362v2, the proof of `thm:InvFieldTensor` from `eq:RLB` (lines 1784–1832) and the
-multiplier computation in the proof of `thm:OnlyFieldGaugeGroup` (lines 1859–1891). -/
+arXiv:1708.00362v2, lines 1784–1834, the end of the proof of `thm:InvFieldTensor` from `eq:RLB`, and
+the multiplier computation in the proof of `thm:OnlyFieldGaugeGroup` (lines 1859–1891). -/
 theorem exists_projective_of_twist_mul_twist_eq {G : Type*} [Group G] (γ : G × G → ℂ)
     (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
     (hB : Kraus.IsNBlkInjective B (N + 1))

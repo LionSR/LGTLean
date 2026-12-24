@@ -60,7 +60,7 @@ def IsMatterForm (T : Matrix (Fin 5) (Fin 5) ℂ) : Prop :=
   ∀ p q, (p = 0 ↔ q = 0) → T p q = 0
 
 /-- **At `x = z = 0` the virtual modes couple only to the matter.** Source: arXiv:1607.08115, lines
-565–580. -/
+569–581. -/
 theorem isMatterForm_sourceMatrix (η t : ℂ) : IsMatterForm (sourceMatrix η t 0 0) := by
   intro p q
   fin_cases p <;> fin_cases q <;> simp [sourceMatrix]

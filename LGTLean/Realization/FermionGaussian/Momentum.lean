@@ -43,7 +43,7 @@ in real space the sign is `+`; see `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the covariance matrices
 of fermionic Gaussian states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 663–705
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 664–706
 (`FT_Majorana`, `Gamma_k`, `Psym`) and 2197–2298 (`eq:Gaussian_map`, `ddef`). The source treats the
 square lattice with one physical mode at a site; here the group of translations and the numbers of
 modes are arbitrary.
@@ -219,7 +219,7 @@ theorem transpose_covMomentum (h : IsTranslationInvariant e v) (χ : AddChar K �
   rfl
 
 /-- **A vector with a translation-invariant covariance matrix is Gaussian if and only if
-`G(χ)² = -1` for every momentum.** Source: arXiv:1507.08837, lines 685–697. -/
+`G(χ)² = -1` for every momentum.** Source: arXiv:1507.08837, lines 683–690. -/
 theorem isGaussian_iff [Fintype p] [DecidableEq p] (h : IsTranslationInvariant e v) (hv : v ≠ 0) :
     IsGaussian v ↔ ∀ χ, covMomentum e v χ * covMomentum e v χ = -1 := by
   classical
@@ -329,7 +329,7 @@ variable [Fintype q] [DecidableEq q]
 namespace IsGaussian
 
 /-- **The contraction is nonzero if and only if `D(χ) + G_in(χ)` is invertible for every momentum.**
-Source: arXiv:1507.08837, `ddef`, lines 2290–2298, with the sign corrected. -/
+Source: arXiv:1507.08837, `ddef`, lines 2293–2298, with the sign corrected. -/
 theorem contract_ne_zero_iff_momentum (hΨ : IsGaussian Ψ) (hω : IsGaussian ω)
     (hΨT : IsTranslationInvariant (sumModes e f) Ψ) (hωT : IsTranslationInvariant f ω) :
     FermionFock.contract ω Ψ ≠ 0 ↔

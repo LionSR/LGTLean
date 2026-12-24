@@ -20,7 +20,7 @@ bouquet of loops at the root (`LGT.Lattice.SpanningTree.holonomy_eq`). When ever
 the tree there are no loops; a spanning tree of a forest is of this kind
 (`LGT.Lattice.SpanningTree.mem_links_of_isForest`).
 
-Source: arXiv:1805.05190, `Cond` (line 621) and `tranf` (line 627), for the open chain.
+Source: arXiv:1805.05190, `Cond` (lines 619–622) and `tranf` (lines 625–628), for the open chain.
 
 ## Main definitions
 
@@ -41,12 +41,12 @@ namespace Lattice.SpanningTree
 variable {V E : Type*} {Λ : Lattice V E} (T : Λ.SpanningTree) {G : Type*} [Group G]
 
 /-- **The parallel transport from the root to the vertex `v`** along the tree, in the configuration
-`u`. Source: arXiv:1805.05190, `tranf`, line 627, on an open chain. -/
+`u`. Source: arXiv:1805.05190, `tranf`, lines 625–628, on an open chain. -/
 def transport (u : E → G) (v : V) : G :=
   (T.path v).holonomy u
 
 /-- Along a link of the tree `g_{dst e} = g_{src e} u_e`.
-Source: arXiv:1805.05190, `Cond`, line 621. -/
+Source: arXiv:1805.05190, `Cond`, lines 619–622. -/
 theorem transport_dst (u : E → G) {e : E} (he : e ∈ T.links) :
     T.transport u (Λ.dst e) = T.transport u (Λ.src e) * u e := by
   rw [transport, transport, Path.holonomy_eq_lift_word, Path.holonomy_eq_lift_word,

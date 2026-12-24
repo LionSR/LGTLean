@@ -17,7 +17,7 @@ only neutral pairs (`LGT.FermionicPEPS.vertexRep_diagonalRep_iff`,
 is arbitrary, and the phases of the modes are arbitrary characters.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, Statement `th:gauss`
-(lines 300–335) and `prjinv` (lines 356–361), there for the charges `±1` of `U(1)`.
+(lines 301–337) and `prjinv` (lines 356–361), there for the charges `±1` of `U(1)`.
 
 ## Main definitions
 
@@ -85,7 +85,7 @@ variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- **A vertex creates only neutral pairs**: the matrix of a vertex is invariant under a group
 element if and only if it pairs only modes with opposite phases. Source: arXiv:1507.08837,
-Statement `th:gauss`, lines 300–335. -/
+Statement `th:gauss`, lines 301–337. -/
 theorem vertexRep_diagonalRep_iff {Λ : Lattice V E} (x : V) (g : G)
     (A : Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ) :
     vertexRep Λ (fun x ↦ diagonalRep (p x)) (fun e ↦ diagonalRep (q e))

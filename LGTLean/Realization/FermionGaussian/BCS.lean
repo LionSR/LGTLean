@@ -37,7 +37,7 @@ Two nonzero states of BCS type with the same modes are proportional if and only 
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–1000 (`BCSnormd`,
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987 (`BCSnormd`,
 `BCSnnormd`, `BCSfuncs0`), for the momenta of a square lattice.
 
 ## Main definitions
