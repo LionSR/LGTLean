@@ -527,6 +527,7 @@ import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.ProductFormula.UnboundedOrder
 import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
+import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ResolventFlow
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Bimodule
