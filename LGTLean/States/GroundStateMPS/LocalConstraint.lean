@@ -34,6 +34,8 @@ The statements mention no gauge theory; they move to TNLean.
 * `TNLean.MPS.AreaLaw.IsOpenMPS.mul` — **the pointwise product of matrix product states**.
 * `TNLean.MPS.AreaLaw.IsOpenMPS.comp_site` — relabelling the basis at every site.
 * `LGT.GroundStateMPS.isOpenMPS_of_cut_label` — a function whose cuts are labelled by `F` messages.
+* `LGT.GroundStateMPS.isOpenMPS_of_prevLabel` — products of local weights that read one label of the
+  preceding site.
 -/
 
 open Matrix
@@ -135,6 +137,51 @@ theorem isOpenMPS_of_cut_label {W : (Fin N → Fin q) → ℂ}
     rw [hfac]
     refine (rank_mul_le_left _ _).trans ((rank_le_card_width _).trans ?_)
     rw [Fintype.card_fin]
+
+/-- The label written by the site to the left of `v`, none for the first site. -/
+def prevLabel (label : Fin N → Fin q → Fin F) (x : Fin N → Fin q) (v : Fin N) : Option (Fin F) :=
+  if h : 0 < v.val then some (label ⟨v.val - 1, by omega⟩ (x ⟨v.val - 1, by omega⟩)) else none
+
+/-- **A product of local weights that read one label of the preceding site is a matrix product
+state**, with a bond dimension equal to the number of labels. For the indicator of Gauss' law of a
+chain the label is the flux on the link that enters the site. -/
+theorem isOpenMPS_of_prevLabel {W : (Fin N → Fin q) → ℂ} (label : Fin N → Fin q → Fin F)
+    (w : Fin N → Option (Fin F) → Fin q → ℂ)
+    (hW : ∀ x, W x = ∏ v, w v (prevLabel label x v) (x v)) : IsOpenMPS N q F W := by
+  refine isOpenMPS_of_cut_label fun k hk0 hkN ↦
+    ⟨fun x ↦ label ⟨k - 1, by omega⟩ (x ⟨k - 1, by omega⟩),
+      fun x ↦ ∏ v ∈ Finset.univ.filter (fun v : Fin N ↦ v.val < k), w v (prevLabel label x v) (x v),
+      fun f x ↦ ∏ v ∈ Finset.univ.filter (fun v : Fin N ↦ ¬v.val < k),
+        w v (if v.val = k then some f else prevLabel label x v) (x v), ?_, ?_, ?_⟩
+  · intro x y h
+    refine ⟨congrArg (label _) (h ⟨k - 1, by omega⟩ (Nat.sub_lt hk0 one_pos)),
+      Finset.prod_congr rfl fun v hv ↦ ?_⟩
+    have hv' : v.val < k := (Finset.mem_filter.1 hv).2
+    rw [h v hv']
+    congr 1
+    rw [prevLabel, prevLabel]
+    split_ifs with h0
+    · rw [h ⟨v.val - 1, by omega⟩ (by simp only; omega)]
+    · rfl
+  · intro f x y h
+    refine Finset.prod_congr rfl fun v hv ↦ ?_
+    have hv' : k ≤ v.val := not_lt.1 (Finset.mem_filter.1 hv).2
+    rw [h v hv']
+    congr 1
+    split_ifs with hvk
+    · rfl
+    · rw [prevLabel, prevLabel]
+      split_ifs with h0
+      · rw [h ⟨v.val - 1, by omega⟩ (by simp only; omega)]
+      · rfl
+  · intro x
+    rw [hW, ← Finset.prod_filter_mul_prod_filter_not Finset.univ fun v : Fin N ↦ v.val < k]
+    congr 1
+    refine Finset.prod_congr rfl fun v _ ↦ ?_
+    split_ifs with hvk
+    · subst hvk
+      rw [prevLabel, dite_eq_left hk0]
+    · rfl
 
 end GroundStateMPS
 
