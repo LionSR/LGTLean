@@ -36,13 +36,14 @@ The constants do not depend on `L`. The statements are made once for a lattice o
 plaquettes have four links, at most `2 m` of them at a link (`LGT.YangMills.IsSquareLattice`), with
 `m` in place of `d - 1`; the two hypercubic lattices are such lattices with `m = d - 1`
 (`LGT.YangMills.isSquareLattice_hypercubicTorus`, `LGT.YangMills.isSquareLattice_hypercubicOpen`).
-The first two statements need only that `D` is not trivial. The third one needs the central element: for `SO(3)`
-in the vector representation the gauge field screens the charges.
+The first two statements need only that `D` is not trivial. The third one needs the central element:
+for `SO(3)` in the vector representation the gauge field screens the charges.
 
 The same statements about the spectrum of the self-adjoint Hamiltonian, and on the physical Hilbert
 space, are in `LGTLean/Models/YangMills/PhysicalHamiltonian.lean`. The constants for `SU(N)`,
 `U(N)`, `SO(N)` and `Sp(N)` are in `LGTLean/Models/YangMills/ClassicalStrongCoupling.lean`. Every
-compact connected group has a link gap `c > 0` (`LGT.RepFunctions.exists_hasLinkGap`), without a value.
+compact connected group has a link gap `c > 0` (`LGT.RepFunctions.exists_hasLinkGap`), without a
+value.
 
 The statements are about a finite lattice of fixed spacing at strong coupling, not about the
 continuum theory.
@@ -75,7 +76,8 @@ variable {V E : Type*} [DecidableEq E]
 
 /-- A lattice of girth four whose plaquettes have at most four links, at most `2 m` of them at a
 link. -/
-structure IsSquareLattice (Λ : Lattice V E) {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (m : ℕ) : Prop where
+structure IsSquareLattice (Λ : Lattice V E) {P : Type*} [Fintype P]
+    (plaq : P → Σ x : V, Λ.Path x x) (m : ℕ) : Prop where
   girth_eq : Λ.girth = 4
   length_le : ∀ p, (plaq p).2.length ≤ 4
   card_le : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * m
@@ -279,13 +281,15 @@ theorem linkGap_eq_excitedLinkEnergy (N : ℕ) (c g2 : ℝ) (m : ℕ) :
 
 variable [Nonempty n] (hT : IsColourBasis T) (hc : HasLinkGap T c) {C : ℝ}
   (hC : ∑ a, (T a).val * (T a).val = (C : ℂ) • 1) {plaq : P → Σ x : V, Λ.Path x x}
-  {m : ℕ} (hΛ : IsSquareLattice Λ plaq m) {g2 : ℝ} (hg : 0 < g2) (hstrong : 160 * Real.exp 1 * Fintype.card n * m ≤ c * g2 ^ 2)
+  {m : ℕ} (hΛ : IsSquareLattice Λ plaq m) {g2 : ℝ} (hg : 0 < g2)
+  (hstrong : 160 * Real.exp 1 * Fintype.card n * m ≤ c * g2 ^ 2)
 
 include hD hU hc hC hΛ hg hstrong
 
 /-- **The mass gap at strong coupling on a lattice of girth four** whose plaquettes have four links,
-at most `2 m` of them at a link (`m = d - 1` on the hypercubic lattices of dimension `d`), for a compact gauge group with the link gap `c` and a nontrivial
-unitary representation of dimension `N`. For `160 e N m ≤ c g⁴` and
+at most `2 m` of them at a link (`m = d - 1` on the hypercubic lattices of dimension `d`), for a
+compact gauge group with the link gap `c` and a nontrivial unitary representation of dimension `N`.
+For `160 e N m ≤ c g⁴` and
 `δ = (g²/2) c - 16 e N m/g²`, with the untruncated Kogut–Susskind Hamiltonian: `δ ≥ (4/5) (g²/2) c`;
 the infimum of the spectrum on all states is the ground-state energy `E₀` of the gauge-invariant
 states; and the second min–max value on the gauge-invariant states is at least `E₀ + 4 δ`. The
@@ -298,7 +302,8 @@ theorem massGap_of_isSquareLattice (h1 : ∃ g, D g ≠ 1) :
       minMaxValue (noMatterBasis V) μ H ⊤ 0 = E₀ ∧
       E₀ + 4 * δ ≤ minMaxValue (noMatterBasis V) μ H (system Λ (noMatter V D)).physical 1 := by
   intro δ H E₀
-  have hs := isStrongCoupling_of_length_le_four Λ (Fintype.card n) hc.pos hΛ.length_le hΛ.card_le hg hstrong
+  have hs := isStrongCoupling_of_length_le_four Λ (Fintype.card n) hc.pos hΛ.length_le hΛ.card_le
+    hg hstrong
   have hδ : linkGap (g2 / 2 * c) (Fintype.card n / g2) 4 (2 * m) = δ :=
     linkGap_eq_excitedLinkEnergy _ _ _ _
   have hH : couplingHamiltonian Λ (noMatter V D) T (fun _ ↦ g2 / 2)

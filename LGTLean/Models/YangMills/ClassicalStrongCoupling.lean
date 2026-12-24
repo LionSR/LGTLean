@@ -123,7 +123,8 @@ theorem hasMassGap_specialOrthogonal :
       HasMassGap continuous_specialOrthogonalHom μ hT g2 plaq (4 * δ) := by
   have hN : (1 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.one_lt_card
   have h := hasMassGap_of_hasLinkGap continuous_specialOrthogonalHom μ hT
-    specialOrthogonalHom_mem_unitaryGroup (hasLinkGap_specialOrthogonal hT) hT.sum_mul_self_specialOrthogonal hΛ hg (by linarith)
+    specialOrthogonalHom_mem_unitaryGroup (hasLinkGap_specialOrthogonal hT)
+    hT.sum_mul_self_specialOrthogonal hΛ hg (by linarith)
     (by linarith)
   rwa [excitedLinkEnergy_specialOrthogonal, show 4 / 5 * (g2 / 2 * (((Fintype.card n : ℝ) - 1) / 4))
     = g2 * ((Fintype.card n : ℝ) - 1) / 10 by ring] at h
@@ -143,7 +144,8 @@ theorem hasLinearPotential_specialOrthogonal (hn : Even (Fintype.card n)) :
     simp only [Matrix.map_apply, Matrix.neg_apply, Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
   have h := hasLinearPotential_of_hasLinkGap continuous_specialOrthogonalHom μ hT
-    specialOrthogonalHom_mem_unitaryGroup (hasLinkGap_specialOrthogonal hT) hT.sum_mul_self_specialOrthogonal hΛ hg (by linarith)
+    specialOrthogonalHom_mem_unitaryGroup (hasLinkGap_specialOrthogonal hT)
+    hT.sum_mul_self_specialOrthogonal hΛ hg (by linarith)
     (Subgroup.mem_center_iff.2 fun g ↦ Subtype.ext
       ((mul_neg_one g.val).trans (neg_one_mul g.val).symm))
     (by norm_num) hneg
@@ -198,10 +200,12 @@ theorem strongCoupling_compactSymplectic :
     rw [neg_one_smul]
     rfl
   have h1 := hasMassGap_of_hasLinkGap continuous_compactSymplecticHom μ hT
-    compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT) hT.sum_mul_self_compactSymplectic hΛ hg hs
+    compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT)
+    hT.sum_mul_self_compactSymplectic hΛ hg hs
     (by positivity)
   have h2 := hasLinearPotential_of_hasLinkGap continuous_compactSymplecticHom μ hT
-    compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT) hT.sum_mul_self_compactSymplectic hΛ hg hs
+    compactSymplecticHom_mem_unitaryGroup (hasLinkGap_compactSymplectic hT)
+    hT.sum_mul_self_compactSymplectic hΛ hg hs
     (Subgroup.mem_center_iff.2 fun g ↦ Subtype.ext
       ((mul_neg_one g.val).trans (neg_one_mul g.val).symm)) (by norm_num) hneg
   rw [Fintype.card_sum, excitedLinkEnergy_compactSymplectic] at h1 h2

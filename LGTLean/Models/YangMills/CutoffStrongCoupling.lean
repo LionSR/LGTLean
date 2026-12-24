@@ -346,8 +346,8 @@ theorem hypercubic_gap_cutoff {L d : ℕ} [NeZero L] (hL : 4 ≤ L) (hd : 2 ≤ 
   have hgirth : linkGap (g2 / 2 * c) (Fintype.card n / g2) 4 (2 * (d - 1)) * Λ.girth = 4 * δ := by
     rw [linkGap_eq_excitedLinkEnergy, girth_hypercubicTorus hL hd, Nat.cast_ofNat, mul_comm]
   obtain ⟨h2, h3⟩ : 4 / 5 * (g2 / 2 * c) ≤ δ ∧ 4 * δ ≤ gap := by
-    have h := massGap_of_isSquareLattice hD hU Λ μ hT hc hC (isSquareLattice_hypercubicTorus hL hd) hg
-      hstrong h1
+    have h := massGap_of_isSquareLattice hD hU Λ μ hT hc hC (isSquareLattice_hypercubicTorus hL hd)
+      hg hstrong h1
     simp only [groundEnergy_eq_minMaxValue _ _ hD hU] at h
     exact ⟨h.1, le_sub_iff_add_le'.2 h.2.2⟩
   refine ⟨h2, h3, fun r hr ↦ ?_⟩

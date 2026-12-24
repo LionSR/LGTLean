@@ -311,9 +311,9 @@ abbrev kogutSusskindPhysicalL2 {V E : Type*} [DecidableEq V] [DecidableEq E] [Fi
 section General
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
-  {Λ : Lattice V E} {P : Type*} [Fintype P] (hD : Continuous D) {ι : Type*} [Fintype ι] [DecidableEq ι]
-  {T : ι → lieAlgebra D} (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-  [μ.IsOpenPosMeasure] (hT : IsColourBasis T) (g2 : ℝ)
+  {Λ : Lattice V E} {P : Type*} [Fintype P] (hD : Continuous D) {ι : Type*} [Fintype ι]
+  [DecidableEq ι] {T : ι → lieAlgebra D} (μ : Measure G) [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hT : IsColourBasis T) (g2 : ℝ)
   (plaq : P → Σ x : V, Λ.Path x x)
 
 /-- The infimum `E₀` of the energy over the gauge-invariant states without charges, for the
@@ -356,7 +356,8 @@ def HasLinearPotential (δ σ : ℝ) : Prop :=
       (Function.Injective D → IsGroundEnergy
         (kogutSusskindPhysicalL2 hD μ hT (quarkPair D x y) (pairBasis n x y) g2 plaq) E)
 
-variable {g2 plaq} [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {c : ℝ} (hc : HasLinkGap T c) {C : ℝ} (hC : ∑ a, (T a).val * (T a).val = (C : ℂ) • 1)
+variable {g2 plaq} [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {c : ℝ} (hc : HasLinkGap T c)
+  {C : ℝ} (hC : ∑ a, (T a).val * (T a).val = (C : ℂ) • 1)
   {m : ℕ} (hΛ : IsSquareLattice Λ plaq m) (hg : 0 < g2)
   (hstrong : 160 * Real.exp 1 * Fintype.card n * m ≤ c * g2 ^ 2)
 
@@ -397,8 +398,8 @@ theorem hasLinearPotential_of_hasLinkGap {z : G} (hz : z ∈ Subgroup.center G) 
       (g2 / 2 * C) := by
   intro x y p hxy hp
   have h1 := isGroundEnergy_quarkPair hD hU μ hT hg plaq hxy p
-  exact ⟨groundEnergy_quarkPair_mem_Icc_of_isSquareLattice hD hU Λ μ hT hc hC hΛ hg hstrong hz hζ hzζ
-    p hxy hp, h1, fun hinj ↦ isGroundEnergy_physicalOperatorL2 hU hinj h1⟩
+  exact ⟨groundEnergy_quarkPair_mem_Icc_of_isSquareLattice hD hU Λ μ hT hc hC hΛ hg hstrong hz hζ
+    hzζ p hxy hp, h1, fun hinj ↦ isGroundEnergy_physicalOperatorL2 hU hinj h1⟩
 
 end General
 
