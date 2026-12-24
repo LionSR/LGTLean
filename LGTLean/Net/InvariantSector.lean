@@ -182,6 +182,51 @@ theorem isGappedOperator_restrict (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ)
 
 end IsVacuumLimit
 
+/-! ### The sector of a space of observables -/
+
+section Sector
+
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+
+/-- **The sector of a space `S` of observables**: the closed span of the vectors `X Ω`, `X ∈ S`, in
+the Hilbert space of a state. -/
+def gnsSector (ω : A →ₚ[ℂ] ℂ) (S : Submodule ℂ A) : Submodule ℂ ω.GNS :=
+  (S.map (gnsVector ω)).topologicalClosure
+
+variable {ω : A →ₚ[ℂ] ℂ} {S : Submodule ℂ A}
+
+theorem gnsVector_mem_gnsSector {X : A} (hX : X ∈ S) : gnsVector ω X ∈ gnsSector ω S :=
+  Submodule.le_topologicalClosure _ ⟨X, hX, rfl⟩
+
+instance : CompleteSpace (gnsSector ω S) :=
+  (Submodule.isClosed_topologicalClosure _).completeSpace_coe
+
+/-- The sector of a space of observables invariant under the dynamics is preserved. -/
+theorem IsStateFlow.preserves_gnsSector {τ : ℝ → A →ₗ[ℂ] A} (h : IsStateFlow ω τ)
+    (hS : ∀ t, ∀ X ∈ S, τ t X ∈ S) : h.unitaryFlow.Preserves (gnsSector ω S) :=
+  UnitaryFlow.Preserves.topologicalClosure (by
+    rintro t _ ⟨X, hX, rfl⟩
+    rw [h.unitaryFlow_gnsVector]
+    exact ⟨_, hS _ _ hX, rfl⟩)
+
+/-- **The gap in the sector of a space of observables** that contains `1` and is invariant under the
+dynamics of the limit. -/
+theorem IsVacuumLimit.isGappedOperator_gnsSector {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {I : Type*} {l : Filter I} [l.NeBot]
+    [l.IsCountablyGenerated] {π : A →⋆ₐ[ℂ] (E →L[ℂ] E)} {τ : ℝ → A →⋆ₐ[ℂ] A} {Ω : I → E}
+    {N : I → UnitaryFlow E} (h : IsVacuumLimit l π ω τ Ω N) {δ : Submodule ℂ (A × A)}
+    (hδ : IsSymmetricRelation ω δ)
+    (hOC : ∀ p ∈ δ, ∀ᶠ i in l, (π p.1 (Ω i), π p.2 (Ω i)) ∈ (N i).generator.graph)
+    (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) (hS1 : 1 ∈ S)
+    (hVK : (h.isStateFlow hδ hOC).unitaryFlow.Preserves (gnsSector ω S))
+    (hgap : ∀ X ∈ S, ∃ x : I → E, Tendsto (fun i ↦ x i - π X (Ω i)) l (𝓝 0) ∧
+      ∀ᶠ i in l, ((N i).gapIntegral Δ (x i - ⟪Ω i, x i⟫_ℂ • Ω i)).im ≤ 0) :
+    IsGappedOperator (UnitaryFlow.restrict hVK).generator 0 Δ :=
+  h.isGappedOperator_restrict hδ hOC h1 hΔ hVK (gnsVector_mem_gnsSector hS1)
+    (S := (S : Set A)) (fun _ hX ↦ gnsVector_mem_gnsSector hX) subset_rfl hgap
+
+end Sector
+
 end ManyBody
 
 end
