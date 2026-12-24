@@ -410,13 +410,6 @@ theorem wTilde_mul_eta [Algebra ℂ R] {c ψ : R} (hc : c * c = 1) (hcψ : c * �
     _ = Complex.I • ψ * (1 + Complex.I • c) := by
         rw [mul_add, mul_one, smul_mul_smul_comm, Complex.I_mul_I, neg_one_smul, ← hcψ, add_comm]
 
-/-- `(1 + i c)(1 - i c) = 2` for `c² = 1`: `W̃ = (1 + i c)/√2` is unitary for a self-adjoint `c`. -/
-theorem wTilde_mul_wTilde_neg [Algebra ℂ R] {c : R} (hc : c * c = 1) :
-    (1 + Complex.I • c) * (1 - Complex.I • c) = 2 := by
-  rw [add_mul, one_mul, mul_sub, mul_one, smul_mul_smul_comm, Complex.I_mul_I, hc, neg_one_smul]
-  abel_nf
-  norm_num
-
 end FermionElimination
 
 end LGT

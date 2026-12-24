@@ -103,12 +103,6 @@ theorem trace_rep (x : DihedralGroup 3) :
   rw [trace_rep_eq, trace_repZ, one_def]
   split_ifs <;> simp
 
-/-- The character takes the values `2`, `-1` and `0`. -/
-theorem trace_rep_mem (x : DihedralGroup 3) : (rep x).trace = 2 ∨ (rep x).trace = -1 ∨
-    (rep x).trace = 0 := by
-  rw [trace_rep]
-  split_ifs <;> simp
-
 theorem rep_r_one : rep (r 1) = !![0, -1; 1, -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [rep, repZ, rotMat, R]

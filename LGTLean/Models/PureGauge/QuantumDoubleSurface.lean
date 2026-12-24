@@ -101,15 +101,6 @@ theorem conjTuple_conjTuple (k k' : G) (x : Fin n → G × G) :
   funext i
   simp only [conjTuple, mul_inv_rev, mul_assoc]
 
-/-- The relator of a conjugated tuple is the conjugated relator. -/
-theorem surfaceRelator_conjTuple (k : G) (x : Fin n → G × G) :
-    surfaceRelator (conjTuple k x) = k * surfaceRelator x * k⁻¹ := by
-  have h : ∀ a b : G, ⁅k * a * k⁻¹, k * b * k⁻¹⁆ = MulAut.conj k ⁅a, b⁆ := fun a b ↦ by
-    rw [map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
-  simp only [surfaceRelator, conjTuple, h]
-  rw [← MulAut.conj_apply k (List.ofFn _).prod, map_list_prod, List.map_ofFn]
-  rfl
-
 variable (G n) in
 /-- Simultaneous conjugation of the `2n`-tuples whose relator is trivial. -/
 def surfaceConjSetoid : Setoid {x : Fin n → G × G // surfaceRelator x = 1} where

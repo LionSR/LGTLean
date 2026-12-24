@@ -3,11 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import Mathlib.Algebra.Group.Pi.Lemmas
-import Mathlib.Algebra.Group.Submonoid.Defs
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Abel
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Phases on the configurations of finitely many qubits with prescribed changes
@@ -33,50 +29,30 @@ The statement mentions no gauge theory and moves to QICLean when `ManyBody.Local
 
 namespace ManyBody
 
-/-- **A cocycle on the cube is a coboundary.** Factors `s e l` for the flips of the qubits of a
-finite family, with `s e (l + δ_e) s e l = 1` and `s e (l + δ_f) s f l = s f (l + δ_e) s e l`, are
-the changes of a phase `φ`: `φ (l + δ_e) = s e l φ l`. If the factors lie in a submonoid `U`, so
-does `φ`. -/
-theorem exists_phase_of_cubeCocycle {E M : Type*} [Finite E] [DecidableEq E] [CommMonoid M]
-    (U : Submonoid M) (s : E → (E → ZMod 2) → M) (hU : ∀ e l, s e l ∈ U)
-    (hinv : ∀ e l, s e (l + Pi.single e 1) * s e l = 1)
+/-- **A cocycle on the cube is a coboundary.** Factors `s e l` in a commutative group for the flips
+of the qubits of a finite family, with `s e (l + δ_e) s e l = 1` and
+`s e (l + δ_f) s f l = s f (l + δ_e) s e l`, are the changes of a phase `φ`:
+`φ (l + δ_e) = s e l φ l`. This is `Hypercube.exists_potential_of_flat` of QICLean, for any finite
+family in place of `Fin r`. -/
+theorem exists_phase_of_cubeCocycle {E M : Type*} [Finite E] [DecidableEq E] [CommGroup M]
+    (s : E → (E → ZMod 2) → M) (hinv : ∀ e l, s e (l + Pi.single e 1) * s e l = 1)
     (hcomm : ∀ e f l, s e (l + Pi.single f 1) * s f l = s f (l + Pi.single e 1) * s e l) :
-    ∃ φ : (E → ZMod 2) → M, (∀ l, φ l ∈ U) ∧ ∀ e l, φ (l + Pi.single e 1) = s e l * φ l := by
-  classical
-  have := Fintype.ofFinite E
-  suffices h : ∀ S : Finset E, ∃ φ : (E → ZMod 2) → M, (∀ l, φ l ∈ U) ∧
-      ∀ e ∈ S, ∀ l, φ (l + Pi.single e 1) = s e l * φ l by
-    obtain ⟨φ, hφ, h⟩ := h Finset.univ
-    exact ⟨φ, hφ, fun e ↦ h e (Finset.mem_univ e)⟩
-  intro S
-  induction S using Finset.induction_on with
-  | empty => exact ⟨fun _ ↦ 1, fun _ ↦ U.one_mem, by simp⟩
-  | insert a S ha ih =>
-    obtain ⟨φ, hφ, h⟩ := ih
-    have htwice : ∀ l : E → ZMod 2, l + Pi.single a 1 + Pi.single a 1 = l := fun l ↦ by
-      rw [add_assoc, ← Pi.single_add, show (1 : ZMod 2) + 1 = 0 from rfl, Pi.single_zero, add_zero]
-    refine ⟨fun l ↦ if l a = 0 then φ l else s a (l + Pi.single a 1) * φ (l + Pi.single a 1),
-      fun l ↦ ?_, fun e he l ↦ ?_⟩
-    · dsimp only
-      split_ifs
-      exacts [hφ l, U.mul_mem (hU _ _) (hφ _)]
-    rcases Finset.mem_insert.mp he with rfl | heS
-    · have h01 : l e = 0 ∨ l e = 1 := by generalize l e = x; revert x; decide
-      rcases h01 with h0 | h1
-      · simp [h0, htwice]
-      · have h2 : (1 : ZMod 2) + 1 = 0 := rfl
-        have hs := hinv e l
-        simp only [Pi.add_apply, h1, Pi.single_eq_same, h2, ite_true, one_ne_zero, ite_false]
-        rw [← mul_assoc, mul_comm (s e l), hs, one_mul]
-    · have hea : a ≠ e := fun h ↦ ha (h ▸ heS)
-      have hc : (l + Pi.single e 1 : E → ZMod 2) a = l a := by simp [hea]
-      simp only [hc]
-      split_ifs
-      · exact h e heS l
-      · rw [add_right_comm, h e heS, ← mul_assoc, ← mul_assoc]
-        congr 1
-        have h3 := hcomm a e (l + Pi.single a 1)
-        rw [htwice] at h3
-        rw [← h3, mul_comm]
+    ∃ φ : (E → ZMod 2) → M, ∀ e l, φ (l + Pi.single e 1) = s e l * φ l := by
+  obtain ⟨r, ⟨u⟩⟩ := Finite.exists_equiv_fin E
+  have hu (γ : Fin r → ZMod 2) (j : Fin r) :
+      (γ + Pi.single j 1) ∘ u = γ ∘ u + Pi.single (u.symm j) 1 := by
+    ext e
+    simp [Pi.single_apply, Equiv.eq_symm_apply]
+  obtain ⟨φ, -, hφ⟩ := Hypercube.exists_potential_of_flat r (fun j γ ↦ s (u.symm j) (γ ∘ u))
+    (fun j γ ↦ by rw [hu, mul_comm, hinv]) fun j k γ ↦ by
+      rw [hu, hu, mul_comm, hcomm, mul_comm]
+  refine ⟨fun l ↦ φ (l ∘ u.symm), fun e l ↦ ?_⟩
+  have h := hφ (u e) (l ∘ u.symm)
+  have hl : (l + Pi.single e 1) ∘ u.symm = l ∘ u.symm + Pi.single (u e) 1 := by
+    ext j
+    simp [Pi.single_apply, Equiv.symm_apply_eq]
+  change φ ((l + Pi.single e 1) ∘ u.symm) = _
+  rw [hl, h]
+  simp [Function.comp_assoc]
 
 end ManyBody

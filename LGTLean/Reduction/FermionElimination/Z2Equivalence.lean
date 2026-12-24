@@ -251,14 +251,6 @@ theorem z2Gauge_mul_z2Average {S : Finset V} {s : V → ℤˣ} (hs : s ∈ fixin
   refine Finset.sum_equiv (Equiv.mulLeft s) (fun t ↦ (mul_mem_fixingSet hs).symm) fun t _ ↦ ?_
   rw [Equiv.coe_mulLeft, map_mul, Units.val_mul]
 
-theorem z2Average_mul_z2Gauge {S : Finset V} {s : V → ℤˣ} (hs : s ∈ fixingSet S) :
-    GS.z2Average hJW q hq S * (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) = GS.z2Average hJW q hq S := by
-  rw [z2Average, Finset.sum_mul]
-  refine Finset.sum_equiv (Equiv.mulRight s) (fun t ↦ ?_) fun t _ ↦ ?_
-  · change t ∈ fixingSet S ↔ t * s ∈ fixingSet S
-    rw [mul_comm, mul_mem_fixingSet hs]
-  · rw [Equiv.coe_mulRight, map_mul, Units.val_mul]
-
 /-- `(Σ_s Θ_s)² = |fixingSet S| Σ_s Θ_s`. -/
 theorem z2Average_mul_self (S : Finset V) :
     GS.z2Average hJW q hq S * GS.z2Average hJW q hq S =

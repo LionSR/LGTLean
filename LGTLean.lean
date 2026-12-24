@@ -436,6 +436,7 @@ import LGTLean.Realization.FermionGaussian.ParentHamiltonian
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
 import LGTLean.Realization.FermionNeutral
+import LGTLean.Realization.FermionNumber
 import LGTLean.Realization.FermionPairing
 import LGTLean.Realization.FermionPairingGauged
 import LGTLean.Realization.FibreOperator

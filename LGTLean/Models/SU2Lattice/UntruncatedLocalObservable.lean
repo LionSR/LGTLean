@@ -45,12 +45,12 @@ variable {V E : Type*} [DecidableEq E] {G : Type*} [Group G]
   {U W : UnitaryFlow ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hU : IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t))
   (hW : IsGeneratedBy (configBasis V E) W (∑ a, GaugeSystem.fluxTerms
-    (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a))
+    (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t a))
   {S₀ : Finset (P ⊕ E)}
   {O : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →L[ℂ] ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hO : ∀ a ∉ S₀, O ∈ Subalgebra.centralizer ℂ
     (influenceSet (configBasis V E) (GaugeSystem.fluxTerms
-      (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t)
+      (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t)
         (fun i q ↦ chargeEnergy g2 m i (charge V E i q))
         (fun i ↦ Finset.univ.filter fun a ↦ i ∈ GaugeSystem.termSites plaq Λ.linkPath a) a))
   {n : ℕ} (hn : 3 ≤ n) (hlen : ∀ p, (plaq p).2.links.card ≤ n) {χ₀ : ℝ}

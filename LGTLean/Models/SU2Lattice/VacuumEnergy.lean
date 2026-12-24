@@ -140,10 +140,10 @@ theorem hermitianHamiltonian_zero_eq {V E : Type*} [LinearOrder V] [DecidableEq 
     (β : P → ℂ) (g2 : ℝ) (m : V → ℝ) :
     hermitianHamiltonian D hD Λ plaq β g2 m 0 = diagTerm D hD Λ g2 m +
       ∑ p, GaugeSystem.loopTerm Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-        (fun _ ↦ SU2Fermion.matter D) plaq β p := by
+        (fun _ ↦ FermionFock.matter D) plaq β p := by
   rw [hermitianHamiltonian_eq, Fintype.sum_sum_type]
   have h1 : ∀ e, GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ)
-      (fun _ ↦ SU2Fermion.parity) plaq β (linkPath Λ) 0 (.inr e) = 0 := fun e ↦ by
+      (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath 0 (.inr e) = 0 := fun e ↦ by
     rw [GaugeSystem.fluxTerms, Sum.elim_inr, Pi.zero_apply, zero_smul, star_zero, zero_smul,
       add_zero]
   rw [sum_eq_zero fun e _ ↦ h1 e, add_zero]
@@ -201,7 +201,7 @@ energy, masses and loop terms, without hopping. -/
 def staticHamiltonian : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →ₗ.[ℂ]
     ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) :=
   GaugeSystem.loopHamiltonian Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-    (fun _ ↦ SU2Fermion.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) plaq β
+    (fun _ ↦ FermionFock.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) plaq β
     (diagEnergy g2 m)
 
 omit [Fintype V] [Fintype E] [Fintype P] in
@@ -210,14 +210,14 @@ variable {plaq} [Finite V] [Finite E] in
 theorem norm_loopTerm_vacuum_sq {p : P} (hp : (plaq p).2.links.card = (plaq p).2.length)
     (hp0 : 0 < (plaq p).2.length) (oM : V → SiteLabel) :
     ‖toL2 (configBasis V E) (GaugeSystem.loopTerm Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ SU2Fermion.matter D) plaq β p
+      (fun _ ↦ FermionFock.matter D) plaq β p
         (configBasis V E (oM, fun _ ↦ singletLabel)))‖ ^ 2 = 4 * (β p).re ^ 2 := by
   have h1 := GaugeSystem.norm_wilsonLoop_vacuum Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-    (fun _ ↦ SU2Fermion.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) oM
+    (fun _ ↦ FermionFock.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) oM
     (fun _ ↦ singletLabel) (fun _ ↦ isAdjoint_U hD) (fun _ ↦ basisInner_U_singlet hD)
     (fun _ ↦ basisInner_Urev_singlet hD) (by simp) (plaq p).2 hp hp0
   have h2 := (GaugeSystem.tensor Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-    (fun _ ↦ SU2Fermion.matter D)).wilsonLoop_reverse (A := eps) (B := eps) eps_transpose_mul_eps
+    (fun _ ↦ FermionFock.matter D)).wilsonLoop_reverse (A := eps) (B := eps) eps_transpose_mul_eps
       (fun _ ↦ Urev_eq_dualMatrix hD) (fun _ ↦ U_eq_dualMatrix hD) (plaq p).2 hp
   have h3 : β p + star (β p) = ((2 * (β p).re : ℝ) : ℂ) := Complex.add_conj _
   rw [GaugeSystem.loopTerm, h2, ← add_smul, h3, LinearMap.smul_apply, map_smul, norm_smul, h1,
@@ -262,7 +262,7 @@ theorem abs_lowestEnergy_staticHamiltonian_sub_le (hΔ : 0 < Δ) (hΔg : Δ ≤ 
     push_cast
     ring
   have key := GaugeSystem.abs_lowestEnergy_loopHamiltonian_sub_le Λ
-    (fun _ ↦ (normCoupling D hD).gaugeLink) (fun _ ↦ SU2Fermion.matter D)
+    (fun _ ↦ (normCoupling D hD).gaugeLink) (fun _ ↦ FermionFock.matter D)
     (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis) (fun v ↦ siteVacuum (m v))
     (fun _ ↦ singletLabel) (isUnitary D hD Λ)
     (C := fun _ ↦ LGT.RepBasis.electric (casimir (g2 : ℂ))) (a := fun _ ↦ spinEnergy g2)

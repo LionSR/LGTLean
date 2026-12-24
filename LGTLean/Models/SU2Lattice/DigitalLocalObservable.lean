@@ -85,7 +85,7 @@ section Bounded
 variable {O : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →L[ℂ]
     ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hO : ∀ a, Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X → IsAwayFrom (configBasis V E)
-    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity)
+    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity)
       plaq β Λ.linkPath t) (charge V E)
     (fun i ↦ Finset.univ.filter fun a ↦ i ∈ GaugeSystem.termSites plaq Λ.linkPath a)
     (fun e q ↦ (q.2 e).1) (GaugeSystem.fluxTermsAt plaq Λ.linkPath) O a)

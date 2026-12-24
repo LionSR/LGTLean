@@ -195,10 +195,6 @@ theorem linkSign_eq (L : List E) (l : E → ZMod 2) :
   | nil => simp [linkSign]
   | cons e L ih => rw [List.map_cons, List.sum_cons, z2Sign_add, ← ih]; simp [linkSign]
 
-theorem linkSign_append (L L' : List E) (l : E → ZMod 2) :
-    linkSign (L ++ L') l = linkSign L l * linkSign L' l := by
-  simp [linkSign]
-
 theorem sum_map_add_single [DecidableEq E] (L : List E) (l : E → ZMod 2) (e : E) :
     (L.map (l + Pi.single e 1 : E → ZMod 2)).sum = (L.map l).sum + L.count e := by
   induction L with
@@ -315,23 +311,31 @@ theorem stepExponent_comm (e f : E) (l : E → ZMod 2) :
 def stepPhase (e : E) (l : E → ZMod 2) : ℂ :=
   Complex.I * z2Sign (stepExponent s O e l)
 
+theorem star_stepPhase_mul_self (e : E) (l : E → ZMod 2) :
+    star (stepPhase s O e l) * stepPhase s O e l = 1 := by
+  rw [stepPhase, star_mul', star_z2Sign, Complex.star_def, Complex.conj_I]
+  linear_combination -(z2Sign (stepExponent s O e l) ^ 2) * Complex.I_sq +
+    z2Sign_mul_self (stepExponent s O e l)
+
 theorem exists_z2Phase : ∃ φ : (E → ZMod 2) → ℂ, (∀ l, φ l ∈ unitary ℂ) ∧
     ∀ e l, φ (l + Pi.single e 1) = stepPhase s O e l * φ l := by
-  refine exists_phase_of_cubeCocycle (unitary ℂ) (stepPhase s O) (fun e l ↦ ?_) (fun e l ↦ ?_)
-    fun e f l ↦ ?_
-  · have h := z2Sign_mul_self (stepExponent s O e l)
-    have h' : star (stepPhase s O e l) * stepPhase s O e l = 1 := by
-      rw [stepPhase, star_mul', star_z2Sign, Complex.star_def, Complex.conj_I]
-      linear_combination -(z2Sign (stepExponent s O e l) ^ 2) * Complex.I_sq + h
-    exact Unitary.mem_iff.mpr ⟨h', by rw [mul_comm]; exact h'⟩
-  · have h := congrArg z2Sign (stepExponent_self s O e l)
+  have hinv (e : E) (l : E → ZMod 2) :
+      stepPhase s O e (l + Pi.single e 1) * stepPhase s O e l = 1 := by
+    have h := congrArg z2Sign (stepExponent_self s O e l)
     rw [z2Sign_add, z2Sign_one] at h
     rw [stepPhase, stepPhase]
     linear_combination Complex.I ^ 2 * h - Complex.I_sq
-  · have h := congrArg z2Sign (stepExponent_comm s O e f l)
+  have hcomm (e f : E) (l : E → ZMod 2) : stepPhase s O e (l + Pi.single f 1) * stepPhase s O f l =
+      stepPhase s O f (l + Pi.single e 1) * stepPhase s O e l := by
+    have h := congrArg z2Sign (stepExponent_comm s O e f l)
     rw [z2Sign_add, z2Sign_add] at h
     rw [stepPhase, stepPhase, stepPhase, stepPhase]
     linear_combination Complex.I ^ 2 * h
+  obtain ⟨φ, hφ⟩ := exists_phase_of_cubeCocycle
+    (fun e l ↦ (⟨stepPhase s O e l, Unitary.mem_iff_star_mul_self.mpr
+      (star_stepPhase_mul_self s O e l)⟩ : unitary ℂ))
+    (fun e l ↦ Subtype.ext (hinv e l)) fun e f l ↦ Subtype.ext (hcomm e f l)
+  exact ⟨fun l ↦ φ l, fun l ↦ (φ l).property, fun e l ↦ congrArg Subtype.val (hφ e l)⟩
 
 /-- **The phase of the elimination of the fermions** of the `ℤ₂` theory. -/
 def z2Phase : (E → ZMod 2) → ℂ :=

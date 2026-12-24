@@ -377,14 +377,14 @@ def fermionBasis : Module.Basis (SpinBasis fermionSpins) ℂ SU2Fermion.Site :=
 include hρ in
 /-- The gauge group acts on a site of two-colour fermions by `D^0 ⊕ D^{1/2} ⊕ D^0`. -/
 theorem basisMatrix_fermion (g : G) :
-    basisMatrix fermionBasis ((SU2Fermion.matter ρ).charge g : Module.End ℂ SU2Fermion.Site) =
+    basisMatrix fermionBasis ((FermionFock.matter ρ).charge g : Module.End ℂ SU2Fermion.Site) =
       spinMatrix ρ fermionSpins g := by
   ext x y
   obtain ⟨x, rfl⟩ := fermionEquiv.surjective x
   obtain ⟨y, rfl⟩ := fermionEquiv.surjective y
-  have h : basisMatrix fermionBasis ((SU2Fermion.matter ρ).charge g : Module.End ℂ SU2Fermion.Site)
+  have h : basisMatrix fermionBasis ((FermionFock.matter ρ).charge g : Module.End ℂ SU2Fermion.Site)
       (fermionEquiv x) (fermionEquiv y) =
-        (SU2Fermion.matter ρ).chargeMatrix SU2Fermion.siteBasis g x y := by
+        (FermionFock.matter ρ).chargeMatrix SU2Fermion.siteBasis g x y := by
     simp [basisMatrix, fermionBasis, Matter.chargeMatrix, LinearMap.toMatrixAlgEquiv_apply]
   have h0 : ∀ i : Fin 3, ∀ a b : Fin (fermionSpins i + 1), fermionSpins i = 0 →
       spinMatrix ρ fermionSpins g ⟨i, a⟩ ⟨i, b⟩ = 1 := fun i ↦ by
@@ -417,7 +417,7 @@ theorem fermionVector_mem_physical (α : V → ℕ → ℕ → ℕ → ℕ → F
     (hβ : ∀ e, (support (β e)).Finite) :
     spinVector o α (fun _ ↦ fermionBasis) (fun _ ↦ Set.toFinite _) hβ ∈
       (SU2Lattice.RepBasis.system ρ (normCoupling ρ hρ) Λ).physical :=
-  spinVector_mem_physical o _ hρ (normCoupling ρ hρ) (fun _ ↦ SU2Fermion.matter ρ)
+  spinVector_mem_physical o _ hρ (normCoupling ρ hρ) (fun _ ↦ FermionFock.matter ρ)
     (fun _ ↦ basisMatrix_fermion hρ) _ hβ
 
 /-- The matter of the pure gauge theory: one state of spin zero. -/

@@ -104,12 +104,6 @@ def matterVertexEquiv (j : E → ι) :
     (∀ v, κ v) × (∀ e, d (j e) × d (j e)) ≃ ∀ v, κ v × VertexIdx Λ d j v :=
   pairEquiv (Equiv.refl _) (vertexEquiv Λ j)
 
-omit [Fintype E] [DecidableEq E] [Fintype V] [DecidableEq V] [∀ J, Fintype (d J)]
-  [∀ J, DecidableEq (d J)] [∀ v, Fintype (κ v)] [∀ v, DecidableEq (κ v)] in
-theorem matterVertexEquiv_apply (j : E → ι) (p : (∀ v, κ v) × (∀ e, d (j e) × d (j e)))
-    (v : V) : matterVertexEquiv κ Λ j p v = (p.1 v, vertexEquiv Λ j p.2 v) :=
-  rfl
-
 /-- **The representation at a vertex with matter**,
 `h ↦ Q_v(h) ⊗ ⊗_{e out} D^∨_{j_e}(h) ⊗ ⊗_{e in} D_{j_e}(h)` on the matter-carrying tensors at
 `v`. -/
