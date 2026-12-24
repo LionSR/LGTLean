@@ -197,6 +197,7 @@ import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.ShortestPath
+import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
@@ -649,6 +650,7 @@ import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.SymmetricBasis
+import LGTLean.Net.TrialTransfer
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.UnitaryCenter
@@ -956,6 +958,7 @@ import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.ChargeScreening
 import LGTLean.Rep.CompactGaussProjector
 import LGTLean.Rep.ConfigEmbedding
 import LGTLean.Rep.EntrywiseIntegral
