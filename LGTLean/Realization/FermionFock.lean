@@ -28,9 +28,9 @@ gauge system for any group (`LGTLean.Realization.FermionMatter`). For two colour
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–72 (the fermions `ψ_{x,m}` of `N` colours
-and their parity) and appendix A, lines 466–514 (the groups `U(N)` and `SU(N)`); Zohar and
-Burrello, arXiv:1409.3085v2, lines 143–175 (the transformation of the matter).
+Sources: Zohar and Cirac, arXiv:1805.05347, lines 68 and 78–79 (the fermions `ψ_{x,m}` of
+`N` colours, for `U(N)` and `SU(N)` in the fundamental representation); Zohar and Burrello,
+arXiv:1409.3085v2, lines 143–175 (the transformation of the matter).
 
 ## Main definitions
 
