@@ -89,8 +89,8 @@ theorem exists_local_approx {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : st
   have hHl : IsLocal 𝔄.closure H := fun Z ↦ 𝔄.region_le_closure Z (hH Z)
   obtain ⟨h1, h2⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
   have h3 := localNorm_nonneg κ₀ H
-  have h4 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
-  have h5 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z))
+  have h4 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
+  have h5 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
   refine ⟨C.diagPot lam H n, C.isLocal_diagPot 𝔄.isClosed_closure hHl n, hstar.star_diagPot hHs n,
     (C.supportedOn_pairPot hP hu n).1,
     fun Z ↦ C.commute_diagPot 𝔄.isClosed_closure hHl n (Subset.refl Z),
@@ -103,12 +103,12 @@ theorem exists_local_approx {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : st
   rw [totalOn_univ, totalOn_univ] at h0
   refine h0.trans ?_
   have h6 := (coneSum_mono hω.nonneg (mul_le_mul_of_nonneg_right
-    (lrRate_mono (show localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-      localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ≤ 3 * localNorm κ₀ H by linarith) hμ)
+    (lrRate_mono (show localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+      localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 3 * localNorm κ₀ H by linarith) hμ)
         (abs_nonneg t))).trans
       (coneSum_lrRate_le (by positivity) hμ0 hμ hball univ t)
-  have h7 := coneSum_nonneg (Λ := univ) hω.nonneg (lrRate (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-    localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)
+  have h7 := coneSum_nonneg (Λ := univ) hω.nonneg (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+    localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)
   have hπ := Real.pi_pos
   calc _ ≤ 2 * ‖B‖ * (2 * localNorm κ₀ H) * (4 * (Real.pi / 2) / lam + |t| * (1 / 2) ^ n) *
         (#S₀ * coneVolume b μ d (lrVelocity (3 * localNorm κ₀ H) κ' μ * |t|)) :=

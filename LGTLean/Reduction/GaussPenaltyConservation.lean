@@ -131,11 +131,11 @@ noncomputable def protectionScale [Fintype V] [DecidableEq V] (H : Finset V → 
 /-- The parts of `H` have the norms `‖D‖ ≤ ‖H‖` and `‖V‖ ≤ 2 ‖H‖`. -/
 theorem localNorm_parts_le [DecidableEq V] {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
     (κ : ℝ) (H : Finset V → A) (hH : HasFiniteNorm κ H := by finite_norm) :
-    localNorm κ (fun Z ↦ C.diag (H Z)) ≤ localNorm κ H ∧
-      localNorm κ (fun Z ↦ H Z - C.diag (H Z)) ≤ 2 * localNorm κ H :=
-  ⟨localNorm_le_of_norm_le fun Z ↦ C.norm_diag_le _,
+    localNorm κ (fun Z ↦ C.diag Z (H Z)) ≤ localNorm κ H ∧
+      localNorm κ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * localNorm κ H :=
+  ⟨localNorm_le_of_norm_le fun Z ↦ (C.norm_diag_le Z _).trans_eq (one_mul _),
     localNorm_le_mul zero_le_two fun Z ↦ by
-      linarith [norm_sub_le (H Z) (C.diag (H Z)), C.norm_diag_le (H Z)]⟩
+      linarith [norm_sub_le (H Z) (C.diag Z (H Z)), C.norm_diag_le Z (H Z)]⟩
 
 /-- `λ₀ ≤ λ₁`. -/
 theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}
@@ -145,7 +145,7 @@ theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet �
   obtain ⟨h2, h3⟩ := localNorm_parts_le C κ₀ H
   calc C.scale H κ₀ κ' ≤ 40 * (Real.pi / 2) * Real.exp (-κ') *
         (localNorm κ₀ H + 2 * localNorm κ₀ H) / (κ₀ - κ') := by
-        rw [LocalSplitting.scale]
+        rw [LocalSplitting.scale, one_mul]
         gcongr
     _ = _ := by rw [protectionScale]; ring
 
@@ -267,13 +267,14 @@ theorem linear_protection {c : V → ℤ} {v : V}
     𝔄.region_le_closure _ (hG.mem_region u)
   have hKN : Commute (∑ u, (c u : ℝ) • G u) K :=
     hKG _ (Commute.sum_left _ _ _ fun u _ ↦ (hG.commute u v).smul_left _)
-  have h1 := CommutatorSolution.norm_flow_local_charge_sub_le (Λ := univ) hstar
+  have h1 := LocalBlockSplitting.norm_flow_local_charge_sub_le (Λ := univ) hstar
     (hG.isSelfAdjoint_linear c) 𝔄.isClosed_closure (fun Z ↦ 𝔄.region_le_closure Z (hH Z)) hHs hl
     hκ' h
     hn hs' (.of_finite _ _ _) hP hPu (singleton_nonempty v) (subset_univ _)
     (𝔄.region_le_closure _ hK) hKN (R := R)
     (fun Z _ hZ hZv hZR X hX hXN ↦ hKG X (commute_of_separates (𝔄 := 𝔄.closure) hG.isSelfAdjoint
-      hG.hasIntegerSpectrum hG.commute hGc (fun hv ↦ hsep Z hZ hv hZR) hX hXN)) t
+      hG.hasIntegerSpectrum hG.commute hGc (fun hv ↦ hsep Z hZ hv hZR) hX
+      (C.commute_of_diag_eq (subset_univ Z) hX hXN))) t
   rw [totalOn_univ] at h1
   refine h1.trans ?_
   obtain ⟨h2, h3⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
@@ -283,8 +284,8 @@ theorem linear_protection {c : V → ℤ} {v : V}
     rw [h5]
     exact Real.exp_le_exp.mpr (neg_le_neg hR)
   have h6 := localNorm_nonneg κ₀ H
-  have h7 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z))
-  have h8 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
+  have h7 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
+  have h8 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
   rw [card_singleton, Nat.cast_one, mul_one, mul_one]
   calc _ ≤ 2 * (protectionScale H κ₀ κ' / lam) * Real.exp (κ₀ - κ') * ‖K‖ +
         2 * |t| * ‖K‖ * ((1 / 2) ^ n * (2 * localNorm κ₀ H) +
