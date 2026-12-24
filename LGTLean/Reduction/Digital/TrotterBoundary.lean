@@ -25,7 +25,7 @@ commutators with the weights `KogutSusskind.vanishingNestedWeight` is at most
 The terms of the mass and of three bonds are counted per bond rather than per vertex: a mass
 term meets the bonds at its vertex, and the count `#V q` of pairs of a vertex and a bond at it
 on the periodic lattice is `2 #E` in general. On the periodic hypercubic lattice
-(`#V q = 2 #E`) these bounds are the closed forms of `TrotterVanishing` and `TrotterCubic`;
+(`#V q = 2 #E`) these bounds are the counts of `TrotterVanishing` and `TrotterCubic`;
 every term is a number of links times a coefficient, as in `secondordertrott` and
 `firstordertrott` (lines 567–586), which express the bounds through `𝒩_links` alone.
 

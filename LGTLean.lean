@@ -110,10 +110,8 @@ import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Digital
-import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
-import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea

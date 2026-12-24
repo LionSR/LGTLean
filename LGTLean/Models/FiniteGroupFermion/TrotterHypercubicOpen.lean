@@ -32,9 +32,7 @@ there are at most `(d - 1) 𝒩_links` plaquette terms, and the `2d` classes of 
 Here `ε` and `β` are the largest norms of the electric and the magnetic terms
 (`λ_E max_j |f(j)|` and `λ_B d_U` in the source,
 `LGT.FiniteGroupFermion.norm_magnetic_hypercubicOpen_le`), and `M`, `λ_GM` the norms of the mass
-and of the coupling. The bracket for `d_U = 1` is that of
-`LGTLean.Models.FiniteGroupFermion.TrotterHypercubic` on the torus, with
-`𝒩_links = d (L - 1) L^{d-1}` in place of `d L^d`.
+and of the coupling, and `𝒩_links = d (L - 1) L^{d-1}`.
 
 For `d ≥ 2` or `L` odd the `2d` classes have `𝒩_links/(2d)` links each
 (`LGT.FiniteGroupFermion.two_mul_mul_card_filter_hypercubicOpenClass`). The remaining case is
