@@ -117,8 +117,9 @@ theorem isClosedDerivation_operatorDerivation (hd : Dense (T.domain : Set E)) (h
     rw [mem_graph_operatorDerivation hd]
     intro x y h
     simpa using h
-  mul_mem {X X' Y Y'} hX hY := by
+  leibniz {X Y X' Y'} hX hY := by
     rw [mem_graph_operatorDerivation hd] at *
+    change ∀ x y, _ → (_, (X * Y) y + (X' * Y + X * Y') x) ∈ _
     intro x y h
     have h1 := hX _ _ (hY _ _ h)
     rw [map_add, add_assoc] at h1
