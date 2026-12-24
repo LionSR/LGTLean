@@ -536,6 +536,7 @@ import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
 import LGTLean.Net.MinMax
 import LGTLean.Net.MinMaxEigenvalues
+import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
@@ -806,7 +807,9 @@ import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import LGTLean.Reduction.ProductVacuum.Gap
+import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator
+import LGTLean.Reduction.ProductVacuum.LocalOperators
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
 import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.Symmetry
