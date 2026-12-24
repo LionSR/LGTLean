@@ -40,6 +40,9 @@ source.
 ## Main results
 
 * `LGT.Boson.exists_unitary_isBogoliubov` — the unitary.
+* `LGT.Boson.IsBogoliubov.field`, `LGT.Boson.IsBogoliubov.quadratic` — the transformation of the
+  field `a + b†` and of the quadratic Hamiltonians.
+* `LGT.Boson.exists_bogoliubov_parameters` — the choice of `c` and `s` that removes the pair term.
 -/
 
 open ManyBody
@@ -682,6 +685,150 @@ theorem exists_unitary_isBogoliubov (h : c ^ 2 - s ^ 2 = 1) :
     exact smul_ne_zero (inv_ne_zero hk0) h0 h9
   exact ⟨.ofSurjective W fun x ↦ ⟨l⁻¹ • W' x, by
     rw [map_smul, h7, smul_smul, inv_mul_cancel₀ hl0, one_smul]⟩, hWB⟩
+
+namespace IsBogoliubov
+
+variable {Ψ : Fock Bool →ₗ[ℂ] ℓ²(Bool → ℕ, ℂ)}
+
+/-- The transformation of the field: `φ Ψ = (c - s) Ψ φ` for `φ = a + b†`. -/
+theorem field (hΨ : IsBogoliubov c s Ψ) :
+    Intertwines (fockL2 Bool) Ψ (cr true + an false)
+      (((c - s : ℝ) : ℂ) • (an true + cr false)) := by
+  convert (hΨ.an_mul true).add (hΨ.cr_mul false) using 1
+  simp only [Bool.not_true, Bool.not_false]
+  push_cast
+  module
+
+/-- The transformation of the adjoint of the field: `φ† Ψ = (c - s) Ψ φ†` for `φ = a + b†`. -/
+theorem fieldAdjoint (hΨ : IsBogoliubov c s Ψ) :
+    Intertwines (fockL2 Bool) Ψ (an true + cr false)
+      (((c - s : ℝ) : ℂ) • (cr true + an false)) := by
+  convert (hΨ.cr_mul true).add (hΨ.an_mul false) using 1
+  simp only [Bool.not_true, Bool.not_false]
+  push_cast
+  module
+
+/-- **The transformation of the quadratic Hamiltonians**
+`A (a† a + b b†) + B (a† b† + b a)`, where `b b† = b† b + 1`: a Hamiltonian of the same form with
+`(c² + s²) A - 2 c s B` and `(c² + s²) B - 2 c s A` in place of `A` and `B`. -/
+theorem quadratic (hΨ : IsBogoliubov c s Ψ) (A B : ℝ) :
+    Intertwines (fockL2 Bool) Ψ
+      ((A : ℂ) • (cr true * an true + an false * cr false) +
+        (B : ℂ) • (cr true * cr false + an false * an true))
+      ((((c ^ 2 + s ^ 2) * A - 2 * c * s * B : ℝ) : ℂ) •
+          (cr true * an true + an false * cr false) +
+        (((c ^ 2 + s ^ 2) * B - 2 * c * s * A : ℝ) : ℂ) •
+          (cr true * cr false + an false * an true)) := by
+  have h1 := ((hΨ.cr_mul true).mul (hΨ.an_mul true)).add ((hΨ.an_mul false).mul (hΨ.cr_mul false))
+  have h2 := ((hΨ.an_mul false).mul (hΨ.an_mul true)).add ((hΨ.cr_mul true).mul (hΨ.cr_mul false))
+  convert (h1.ofReal_smul A).add (h2.ofReal_smul B) using 1
+  simp only [Bool.not_true, Bool.not_false, sub_mul, mul_sub, smul_mul_smul_comm]
+  push_cast
+  module
+
+/-- **The transformation preserves the charge** `n^a - n^b`: the image of an occupation state has
+only components with the same charge. -/
+theorem apply_eq_zero (hΨ : IsBogoliubov c s Ψ) (h : c ^ 2 - s ^ 2 = 1) {n m : Bool → ℕ}
+    (hnm : (n true : ℤ) - n false ≠ m true - m false) : Ψ (Finsupp.single m 1) n = 0 := by
+  have h5 : (c : ℂ) * c - s * s = 1 := by exact_mod_cast (by linarith : c * c - s * s = 1)
+  have h1 : Intertwines (fockL2 Bool) Ψ (cr true * an true - an false * cr false)
+      (cr true * an true - an false * cr false) := by
+    convert ((hΨ.cr_mul true).mul (hΨ.an_mul true)).add
+      (((hΨ.an_mul false).mul (hΨ.cr_mul false)).ofReal_smul (-1)) using 1
+    · push_cast
+      module
+    · conv_lhs => rw [← one_smul ℂ (cr true * an true - an false * cr false), ← h5]
+      simp only [Bool.not_true, Bool.not_false, sub_mul, mul_sub, smul_mul_smul_comm]
+      push_cast
+      module
+  have h2 : ∀ n : Bool → ℕ, (cr true * an true - an false * cr false) (Finsupp.single n 1) =
+      (((n true : ℤ) - n false - 1 : ℤ) : ℂ) • (Finsupp.single n 1 : Fock Bool) := fun n ↦ by
+    rw [cr_mul_an, an_mul_cr, num, LinearMap.sub_apply, diagEnd_single, diagEnd_single,
+      ← Finsupp.single_sub, Finsupp.smul_single]
+    congr 1
+    push_cast
+    simp only [smul_eq_mul]
+    ring
+  have h3 := h1 (Finsupp.single n 1) (Finsupp.single m 1)
+  have h4 := inner_toL2_basis (Finsupp.basisSingleOne (R := ℂ)) n (Ψ (Finsupp.single m 1))
+  rw [Finsupp.coe_basisSingleOne] at h4
+  rw [h2, h2, map_smul, map_smul, inner_smul_left, inner_smul_right, h4, map_intCast,
+    ← sub_eq_zero, ← sub_mul] at h3
+  refine (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr fun h6 ↦ hnm ?_)
+  have h7 : (n true : ℤ) - n false - 1 = m true - m false - 1 := by exact_mod_cast h6
+  linarith
+
+/-- Functions of the charge `n^a - n^b` commute with the transformation. -/
+theorem diagEnd_charge (hΨ : IsBogoliubov c s Ψ) (h : c ^ 2 - s ^ 2 = 1) (g : ℤ → ℝ) :
+    Intertwines (fockL2 Bool) Ψ (diagEnd fun n ↦ (g (n true - n false) : ℂ))
+      (diagEnd fun n ↦ (g (n true - n false) : ℂ)) := by
+  refine .of_basis Finsupp.basisSingleOne Finsupp.basisSingleOne fun n m ↦ ?_
+  have h1 : ∀ n : Bool → ℕ, diagEnd (fun n ↦ (g (n true - n false) : ℂ))
+      (Finsupp.basisSingleOne n) = (g (n true - n false) : ℂ) • Finsupp.basisSingleOne n :=
+    fun n ↦ by simp [diagEnd_single]
+  rw [h1, h1, map_smul, map_smul, inner_smul_left, inner_smul_right, inner_toL2_basis,
+    Complex.conj_ofReal]
+  by_cases h2 : (n true : ℤ) - n false = m true - m false
+  · rw [h2]
+  · rw [Finsupp.coe_basisSingleOne, hΨ.apply_eq_zero h h2, mul_zero, mul_zero]
+
+/-- The unitary maps the square-summable functions supported on a set of charges to such
+functions. -/
+theorem apply_eq_zero_of_forall {U : ℓ²(Bool → ℕ, ℂ) ≃ₗᵢ[ℂ] ℓ²(Bool → ℕ, ℂ)}
+    (hU : IsBogoliubov c s (U.toLinearIsometry.toLinearMap ∘ₗ fockL2 Bool))
+    (h : c ^ 2 - s ^ 2 = 1) {y : ℓ²(Bool → ℕ, ℂ)} {n : Bool → ℕ}
+    (hy : ∀ m : Bool → ℕ, (m true : ℤ) - m false = n true - n false → y m = 0) : U y n = 0 := by
+  rw [← inner_toL2_basis (Finsupp.basisSingleOne (R := ℂ)) n (U y), ← U.symm.inner_map_map,
+    U.symm_apply_apply, lp.inner_eq_tsum]
+  refine (tsum_congr fun m ↦ ?_).trans tsum_zero
+  by_cases hm : (m true : ℤ) - m false = n true - n false
+  · rw [hy m hm, inner_zero_right]
+  · have h1 : U.symm (toL2 (Finsupp.basisSingleOne (R := ℂ)) (Finsupp.basisSingleOne n)) m = 0 := by
+      rw [← inner_toL2_basis (Finsupp.basisSingleOne (R := ℂ)) m, ← U.inner_map_map,
+        U.apply_symm_apply, ← inner_conj_symm, inner_toL2_basis, map_eq_zero]
+      rw [Finsupp.coe_basisSingleOne]
+      exact hU.apply_eq_zero h (Ne.symm hm)
+    rw [h1, inner_zero_left]
+
+end IsBogoliubov
+
+/-- The factor `((A - B) / (A + B))^{1/4}` by which the field is multiplied when the Bogoliubov
+transformation removes the pair term of `A (a† a + b† b + 1) + B (a† b† + b a)`. -/
+def fieldFactor (A B : ℝ) : ℝ := √√((A - B) / (A + B))
+
+theorem fieldFactor_nonneg (A B : ℝ) : 0 ≤ fieldFactor A B := Real.sqrt_nonneg _
+
+/-- **The parameters that remove the pair term**, for `|B| < A`. -/
+theorem exists_bogoliubov_parameters {A B : ℝ} (h : |B| < A) :
+    ∃ c s : ℝ, c ^ 2 - s ^ 2 = 1 ∧ c - s = fieldFactor A B ∧
+      (c ^ 2 + s ^ 2) * A - 2 * c * s * B = √(A ^ 2 - B ^ 2) ∧
+        (c ^ 2 + s ^ 2) * B - 2 * c * s * A = 0 := by
+  obtain ⟨h1, h2⟩ := abs_lt.mp h
+  have hm : 0 < A - B := by linarith
+  have hp : 0 < A + B := by linarith
+  set ρ := √((A - B) / (A + B)) with hρ
+  have hρ0 : 0 < ρ := Real.sqrt_pos.mpr (div_pos hm hp)
+  have hρ2 : ρ ^ 2 * (A + B) = A - B := by
+    rw [hρ, Real.sq_sqrt (div_pos hm hp).le, div_mul_cancel₀ _ hp.ne']
+  have hσ0 : 0 < fieldFactor A B := Real.sqrt_pos.mpr hρ0
+  have hσ2 : fieldFactor A B ^ 2 = ρ := Real.sq_sqrt hρ0.le
+  set σ := fieldFactor A B
+  have h3 : √(A ^ 2 - B ^ 2) = (A + B) * ρ := by
+    rw [Real.sqrt_eq_iff_mul_self_eq (by nlinarith) (by positivity)]
+    linear_combination -(A + B) * hρ2
+  have h4 : ((σ⁻¹ + σ) / 2) ^ 2 + ((σ⁻¹ - σ) / 2) ^ 2 = (ρ⁻¹ + ρ) / 2 := by
+    rw [← hσ2]; ring
+  have h5 : 2 * ((σ⁻¹ + σ) / 2) * ((σ⁻¹ - σ) / 2) = (ρ⁻¹ - ρ) / 2 := by
+    rw [← hσ2]; ring
+  refine ⟨(σ⁻¹ + σ) / 2, (σ⁻¹ - σ) / 2, ?_, by ring, ?_, ?_⟩
+  · field_simp
+    ring
+  · rw [h4, h5, h3]
+    field_simp
+    linear_combination -hρ2
+  · rw [h4, h5]
+    field_simp
+    linear_combination hρ2
 
 end Unitary
 
