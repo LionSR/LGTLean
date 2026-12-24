@@ -10,7 +10,8 @@ import LGTLean.Realization.FermionMatter
 # The digital simulation with fermions in a representation of any dimension
 
 The model of `LGTLean.Models.FiniteGroupFermion.Digital` with the matter of the source in full
-generality: at every vertex of the `L × L` torus (`L` even) a staggered fermionic spinor
+generality: at every vertex of a lattice with an even–odd splitting, such as the open `L × L`
+lattice for every `L` or the torus for even `L`, a staggered fermionic spinor
 `ψ†_m(x)`, `m = 1, …, N`, in a representation `D : G →* Matrix n n ℂ` of the finite gauge group
 `G` (the colours `n`, linearly ordered), and the Hamiltonian `H = H_E + H_B + H_M + H_GM` of lines
 381–425 with
@@ -48,15 +49,14 @@ Hamiltonian (lines 381–425), the parts and the Trotter formula (lines 430–45
 steps (lines 613–686), `EqSeq` (lines 703–709) and the Trotter error `EqSuzuki1`
 (lines 1478–1484).
 
-**Scope restriction (finite groups, even torus):** the source treats compact groups; here the
-group is finite, with links in the group-element basis, and the lattice is the `L × L` torus with
-`L` even, as in `LGTLean.Reduction.Digital.Sequence`. The representation of the matter is
+**Scope restriction (finite groups):** the source treats compact groups; here the group is finite,
+with links in the group-element basis. The representation of the matter is
 arbitrary, not necessarily irreducible. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
 
-* `LGT.FiniteGroupFermion.Colour.torusSystem` — the gauge system of the model on the torus.
+* `LGT.FiniteGroupFermion.Colour.spinorSystem` — the gauge system of the model.
 * `LGT.FiniteGroupFermion.Colour.model` — the couplings of the Hamiltonian of the source.
 
 ## Main results
@@ -80,44 +80,45 @@ namespace Colour
 open GaugeSystem Digital DigitalPart FermionFock
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
-  [LinearOrder n] (D : G →* Matrix n n ℂ) {L : ℕ} [NeZero L] (hL : 2 ∣ L)
+  [LinearOrder n] (D : G →* Matrix n n ℂ) {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+  [DecidableEq E] {Λ : Lattice V E} (Γ : LinkSplitting Λ) (Ω : EvenOddSplitting P)
+  (plaq : P → Σ x : V, Λ.Path x x)
 
 /-- **The staggered charge of the spinors**: `θ_g = Λ(D(g))` on the even vertices and
 `Λ(D(g)) det(D(g⁻¹))` on the odd ones, so that the filled odd vertices of the Dirac sea are
 invariant. Source: arXiv:1607.08121, lines 191–211. -/
-def staggeredChar (v : ZMod L × ZMod L) : G →* ℂˣ :=
-  if plaquetteParity hL v = 0 then 1 else (detChar D)⁻¹
+def staggeredChar (v : V) : G →* ℂˣ :=
+  if Γ.parity v = 0 then 1 else (detChar D)⁻¹
 
-/-- **The configurations of the matter**: a set of occupied colours at every vertex of the
-torus. -/
-def MatterConfig (L : ℕ) (n : Type*) : Type _ :=
-  ZMod L × ZMod L → Finset n
+/-- **The configurations of the matter**: a set of occupied colours at every vertex. -/
+def MatterConfig (V n : Type*) : Type _ :=
+  V → Finset n
 
-instance : Fintype (MatterConfig L n) :=
-  inferInstanceAs (Fintype (ZMod L × ZMod L → Finset n))
+instance : Fintype (MatterConfig V n) :=
+  inferInstanceAs (Fintype (V → Finset n))
 
-instance : DecidableEq (MatterConfig L n) :=
-  inferInstanceAs (DecidableEq (ZMod L × ZMod L → Finset n))
+instance : DecidableEq (MatterConfig V n) :=
+  inferInstanceAs (DecidableEq (V → Finset n))
 
-instance : Nonempty (MatterConfig L n) :=
-  inferInstanceAs (Nonempty (ZMod L × ZMod L → Finset n))
+instance : Nonempty (MatterConfig V n) :=
+  inferInstanceAs (Nonempty (V → Finset n))
 
 /-- **The gauge system of the model**: links in the group-element basis and a staggered spinor of
 `N` colours at every vertex, written as matrices of the configurations of the links and the
 matter. Source: arXiv:1607.08121, lines 184–232. -/
-abbrev torusSystem :
-    GaugeSystem (squareTorus L) D (fun _ ↦ Module.End ℂ (G →₀ ℂ))
+abbrev spinorSystem :
+    GaugeSystem Λ D (fun _ ↦ Module.End ℂ (G →₀ ℂ))
       (fun _ ↦ Module.End ℂ (Finset n →₀ ℂ))
-      (Matrix (TorusConfig L G (MatterConfig L n)) (TorusConfig L G (MatterConfig L n)) ℂ) :=
-  GroupElement.matrixSystem (squareTorus L) fun v ↦ basisMatter D (staggeredChar D hL v)
+      (Matrix (SystemConfig E G (MatterConfig V n)) (SystemConfig E G (MatterConfig V n)) ℂ) :=
+  GroupElement.matrixSystem Λ fun v ↦ basisMatter D (staggeredChar D Γ v)
 
 /-- **The links of the model are in the group-element basis.** -/
-theorem isGroupElementBasis (e : (ZMod L × ZMod L) × Bool) :
-    ((torusSystem D hL).link e).IsGroupElementBasis (linkProj e) :=
+theorem isGroupElementBasis (e : E) :
+    ((spinorSystem D Γ).link e).IsGroupElementBasis (linkProj e) :=
   GroupElement.isGroupElementBasis_gaugeLink _
 
 /-- The projections of the links onto group elements are diagonal configuration matrices. -/
-theorem isLinkDiagonal : IsLinkDiagonal (torusSystem D hL) linkProj := fun e g ↦
+theorem isLinkDiagonal : IsLinkDiagonal (spinorSystem D Γ) linkProj := fun e g ↦
   (GroupElement.matrixSystem_linkEmb_diagEnd _ _ e _).trans (by simp only [Pi.single_apply]; rfl)
 
 variable (n) in
@@ -131,54 +132,58 @@ abbrev numberOp : Module.End ℂ (Finset n →₀ ℂ) :=
   diagEnd fun s ↦ (s.card : ℂ)
 
 /-- **The parity is gauge invariant.** -/
-theorem parity_mem_invariants (v : ZMod L × ZMod L) :
-    parityOp n ∈ ((torusSystem D hL).matter v).invariants :=
+theorem parity_mem_invariants (v : V) :
+    parityOp n ∈ ((spinorSystem D Γ).matter v).invariants :=
   parity_mem_basisMatter_invariants D _
 
 variable (elec : Module.End ℂ (G →₀ ℂ)) (helec : elec ∈ (GroupElement.gaugeLink D).invariants)
   (lamE lamB lamGM m : ℂ)
 
-/-- **The Hamiltonian of the source on the torus**: the electric term `λ_E Π` on every link, the
+/-- **The Hamiltonian of the source on a lattice**: the electric term `λ_E Π` on every link, the
 staggered mass `M (-1)^{x₁+x₂} ψ†_m ψ_m` on every vertex, the plaquettes in both orientations
 with couplings `λ_B` and `λ̄_B`, and hopping `λ_GM ψ†_m(x) U_{mn} ψ_n(y)` along every link and
 `λ̄_GM ψ†_m(y) (U†)_{mn} ψ_n(x)` back. Source: arXiv:1607.08121, lines 381–425. -/
 def model :
-    (torusSystem D hL).KogutSusskind ((ZMod L × ZMod L) × Bool)
-      (((ZMod L × ZMod L) × Bool) × Bool) :=
-  KogutSusskind.linkHopping (torusSystem D hL) (fun _ ↦ lamE • elec)
+    (spinorSystem D Γ).KogutSusskind (P × Bool) (E × Bool) :=
+  KogutSusskind.linkHopping (spinorSystem D Γ) (fun _ ↦ lamE • elec)
     (fun _ ↦ Subalgebra.smul_mem _ helec _)
-    (fun v ↦ (m * staggeredSign (plaquetteParity hL) v) • numberOp n)
-    (fun _ ↦ Subalgebra.smul_mem _ (number_mem_basisMatter_invariants D _) _) orientedPlaquette
+    (fun v ↦ (m * staggeredSign Γ.parity v) • numberOp n)
+    (fun _ ↦ Subalgebra.smul_mem _ (number_mem_basisMatter_invariants D _) _)
+    (orientedPlaquette plaq)
     (fun p ↦ cond p.2 (star lamB) lamB) (fun _ ↦ lamGM) (fun _ ↦ star lamGM)
 
 /-- **The plaquettes of the model are listed in both orientations.** -/
 theorem hasReversedPlaquettes :
-    HasReversedPlaquettes (model D hL elec helec lamE lamB lamGM m) := fun _ g ↦
+    HasReversedPlaquettes (model D Γ plaq elec helec lamE lamB lamGM m) := fun _ g ↦
   Lattice.Path.holonomy_reverse g _
+
+variable [Fintype P]
 
 /-- **The magnetic term is Hermitian** for a unitary representation: the terms of the two
 orientations of a plaquette add up to `λ_B Tr U_□ + (λ_B Tr U_□)†`, so the magnetic part of the
 Hamiltonian is `H_B = Σ_x (λ_B Tr U_□(x) + h.c.)` of the source. Source: arXiv:1607.08121,
 lines 389–397. -/
 theorem sum_plaquetteCoupling_smul_wilsonLoop (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
-    ∑ p, (model D hL elec helec lamE lamB lamGM m).plaquetteCoupling p •
-        (torusSystem D hL).wilsonLoop ((model D hL elec helec lamE lamB lamGM m).plaquette p).2 =
-      ∑ v, (lamB • (torusSystem D hL).wilsonLoop (squarePlaquette v) +
-        (lamB • (torusSystem D hL).wilsonLoop (squarePlaquette v))ᴴ) := by
+    ∑ p, (model D Γ plaq elec helec lamE lamB lamGM m).plaquetteCoupling p •
+        (spinorSystem D Γ).wilsonLoop
+          ((model D Γ plaq elec helec lamE lamB lamGM m).plaquette p).2 =
+      ∑ v, (lamB • (spinorSystem D Γ).wilsonLoop (plaq v).2 +
+        (lamB • (spinorSystem D Γ).wilsonLoop (plaq v).2)ᴴ) := by
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
   rw [Fintype.sum_bool, add_comm, conjTranspose_smul,
-    conjTranspose_wilsonLoop (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD]
+    conjTranspose_wilsonLoop (isGroupElementBasis D Γ) (isLinkDiagonal D Γ) hD]
   rfl
 
-variable [LinearOrder (ZMod L × ZMod L)]
+variable [LinearOrder V]
 
 /-- The eight parts of the Hamiltonian of the model. -/
-abbrev parts : DigitalPart → Matrix (TorusConfig L G (MatterConfig L n))
-    (TorusConfig L G (MatterConfig L n)) ℂ :=
-  (model D hL elec helec lamE lamB lamGM m).partHamiltonian (fun _ ↦ parityOp n) (torusPart hL)
+abbrev parts : DigitalPart → Matrix (SystemConfig E G (MatterConfig V n))
+    (SystemConfig E G (MatterConfig V n)) ℂ :=
+  (model D Γ plaq elec helec lamE lamB lamGM m).partHamiltonian (fun _ ↦ parityOp n)
+    (Γ.termPart Ω.parity)
 
-omit [LinearOrder (ZMod L × ZMod L)] in
+omit [Fintype P] [LinearOrder V] in
 /-- **The digital simulation applies to the model of the source**, for a representation of any
 dimension and with no hypothesis left. So `LGT.Digital.digitalStep_mul_attachKet` (the eight
 circuits act on `|ψ⟩ ⊗ |e, …, e⟩` as `W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}`),
@@ -186,12 +191,12 @@ circuits act on `|ψ⟩ ⊗ |e, …, e⟩` as `W(τ) = W_M W_E W_{ov} W_{oh} W_{
 `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet` (the convergence to `e^{-iHt}`) hold for it.
 Source: arXiv:1607.08121, lines 381–452 and 554–709. -/
 theorem hasDigitalStep :
-    HasDigitalStep (torusSystem D hL) (fun _ ↦ parityOp n) linkProj
-      (model D hL elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
-  isGroupElementBasis := isGroupElementBasis D hL
-  isLinkDiagonal := isLinkDiagonal D hL
-  hasReversedPlaquettes := hasReversedPlaquettes D hL elec helec lamE lamB lamGM m
-  string_mem := parity_mem_invariants D hL
+    HasDigitalStep (spinorSystem D Γ) (fun _ ↦ parityOp n) linkProj
+      (model D Γ plaq elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
+  isGroupElementBasis := isGroupElementBasis D Γ
+  isLinkDiagonal := isLinkDiagonal D Γ
+  hasReversedPlaquettes := hasReversedPlaquettes D Γ plaq elec helec lamE lamB lamGM m
+  string_mem := parity_mem_invariants D Γ
   eq_linkHopping := rfl
 
 /-! ### Hermiticity and the Trotter error with `M = 1` -/
@@ -201,17 +206,18 @@ section Hermitian
 variable (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hlamE : star lamE = lamE) (hm : star m = m)
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
 
-omit [LinearOrder (ZMod L × ZMod L)] in
+omit [LinearOrder V] [Fintype P] in
 /-- **The parity is self-adjoint** on the configuration matrices. -/
-theorem isSelfAdjointString : IsSelfAdjointString (torusSystem D hL) fun _ ↦ parityOp n :=
+theorem isSelfAdjointString : IsSelfAdjointString (spinorSystem D Γ) fun _ ↦ parityOp n :=
   fun v ↦ GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by simp
 
-omit [LinearOrder (ZMod L × ZMod L)] in
+omit [LinearOrder V] [Fintype P] in
 /-- **`ψ†_m(x)` is the adjoint of `ψ_m(x)`** on the configuration matrices, for every colour. -/
-theorem isAdjointMatter : IsAdjointMatter (torusSystem D hL) := fun v a ↦
+theorem isAdjointMatter : IsAdjointMatter (spinorSystem D Γ) := fun v a ↦
   GroupElement.conjTranspose_matrixSystem_matterEmb _ _ v
-    (basisMatter_ψdag_single_apply D (staggeredChar D hL v) a)
+    (basisMatter_ψdag_single_apply D (staggeredChar D Γ v) a)
 
+omit [Fintype P] in
 include hD hlamE hm helecH in
 /-- **Every term of the Hamiltonian is sent to its adjoint** by the involution exchanging the two
 directions of every link and the two orientations of every plaquette: the hop back
@@ -220,21 +226,21 @@ the reversed plaquette term `λ̄_B Tr U_□̄` the adjoint of `λ_B Tr U_□`, 
 terms are self-adjoint, for a unitary representation, real `λ_E`, `M` and a Hermitian `Π`.
 Source: arXiv:1607.08121, lines 381–425. -/
 theorem fermionicTerm_linkHoppingSwap
-    (i : ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
-      (((ZMod L × ZMod L) × Bool) × Bool)) :
-    (model D hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n)
+    (i : E ⊕ V ⊕ (P × Bool) ⊕ (E × Bool)) :
+    (model D Γ plaq elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n)
         (KogutSusskind.linkHoppingSwap (fun p ↦ (p.1, !p.2)) i) =
-      star ((model D hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n) i) := by
-  have hW : ∀ v, (torusSystem D hL).wilsonLoop (orientedPlaquette (v, true)).2 =
-      star ((torusSystem D hL).wilsonLoop (orientedPlaquette (v, false)).2) := fun v ↦
-    (conjTranspose_wilsonLoop (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD _).symm
+      star ((model D Γ plaq elec helec lamE lamB lamGM m).fermionicTerm
+        (fun _ ↦ parityOp n) i) := by
+  have hW : ∀ v, (spinorSystem D Γ).wilsonLoop (orientedPlaquette plaq (v, true)).2 =
+      star ((spinorSystem D Γ).wilsonLoop (orientedPlaquette plaq (v, false)).2) := fun v ↦
+    (conjTranspose_wilsonLoop (isGroupElementBasis D Γ) (isLinkDiagonal D Γ) hD _).symm
   refine KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ (fun e ↦ ?_)
     (fun v ↦ ?_) (fun p ↦ ?_) (fun p ↦ ?_) (fun _ ↦ rfl) (fun e ↦ ?_) i
-  · change star ((torusSystem D hL).linkEmb e (lamE • elec)) = _
+  · change star ((spinorSystem D Γ).linkEmb e (lamE • elec)) = _
     rw [map_smul, star_smul, hlamE]
     exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH)
-  · change star ((torusSystem D hL).matterEmb v
-      ((m * staggeredSign (plaquetteParity hL) v) • numberOp n)) = _
+  · change star ((spinorSystem D Γ).matterEmb v
+      ((m * staggeredSign Γ.parity v) • numberOp n)) = _
     rw [map_smul, star_smul, star_mul_staggeredSign _ hm]
     exact congrArg _ (GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
       simp)
@@ -242,30 +248,30 @@ theorem fermionicTerm_linkHoppingSwap
   · rcases p with ⟨v, _ | _⟩
     · exact hW v
     · exact (star_star _).symm.trans (congrArg star (hW v)).symm
-  · exact conjTranspose_fermionHopping_link (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD
-      (isSelfAdjointString D hL) (isAdjointMatter D hL) e
+  · exact conjTranspose_fermionHopping_link (isGroupElementBasis D Γ) (isLinkDiagonal D Γ) hD
+      (isSelfAdjointString D Γ) (isAdjointMatter D Γ) e
 
 include hD hlamE hm helecH in
 /-- **The eight parts of the Hamiltonian are Hermitian**, for a unitary representation, real
 `λ_E` and `M` and a Hermitian electric operator `Π`: each part contains, with every term, its
 Hermitian conjugate. Source: arXiv:1607.08121, lines 381–447. -/
 theorem isHermitian_parts (k : DigitalPart) :
-    (parts D hL elec helec lamE lamB lamGM m k).IsHermitian :=
+    (parts D Γ Ω plaq elec helec lamE lamB lamGM m k).IsHermitian :=
   KogutSusskind.isSelfAdjoint_partHamiltonian _ _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (KogutSusskind.linkHoppingSwap_involutive involutive_reverseOrientation)
     (fun i ↦ by rcases i with _ | _ | _ | _ <;> rfl)
-    (fermionicTerm_linkHoppingSwap D hL elec helec lamE lamB lamGM m hD hlamE hm helecH) k
+    (fermionicTerm_linkHoppingSwap D Γ plaq elec helec lamE lamB lamGM m hD hlamE hm helecH) k
 
 include hD hlamE hm helecH in
 /-- **The Hamiltonian of the source is Hermitian**, for a unitary representation, real `λ_E` and
 `M` and a Hermitian electric operator `Π`, with the Jordan–Wigner fermions of any ordering of the
 vertices. Source: arXiv:1607.08121, lines 381–425. -/
 theorem isHermitian_fermionicHamiltonian :
-    ((model D hL elec helec lamE lamB lamGM m).fermionicHamiltonian
+    ((model D Γ plaq elec helec lamE lamB lamGM m).fermionicHamiltonian
       (fun _ ↦ parityOp n)).IsHermitian :=
   KogutSusskind.isSelfAdjoint_fermionicHamiltonian _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
-    (fermionicTerm_linkHoppingSwap D hL elec helec lamE lamB lamGM m hD hlamE hm helecH)
+    (KogutSusskind.linkHoppingSwap_involutive involutive_reverseOrientation)
+    (fermionicTerm_linkHoppingSwap D Γ plaq elec helec lamE lamB lamGM m hD hlamE hm helecH)
 
 end Hermitian
 

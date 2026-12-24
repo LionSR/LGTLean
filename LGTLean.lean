@@ -225,6 +225,7 @@ import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
+import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
@@ -794,12 +795,13 @@ import LGTLean.Reduction.Digital.LinkEntries
 import LGTLean.Reduction.Digital.HypercubicStep
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
-import LGTLean.Reduction.Digital.PhaseCancellationTorus
+import LGTLean.Reduction.Digital.PhaseCancellationFermions
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.ProtectedSimulation
 import LGTLean.Reduction.Digital.RotatedLocalObservable
 import LGTLean.Reduction.Digital.RotatedSimulation
 import LGTLean.Reduction.Digital.Sequence
+import LGTLean.Reduction.Digital.SquareSplittings
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.TermNorms
 import LGTLean.Reduction.Digital.TrotterAnyOrder

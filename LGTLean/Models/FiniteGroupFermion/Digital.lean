@@ -4,14 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FiniteGroupFermion.Lattice
+import LGTLean.Reduction.Digital.SquareSplittings
 
 /-!
-# The digital simulation of a finite gauge group with staggered fermions on the torus
+# The digital simulation of a finite gauge group with staggered fermions
 
-The model of Zohar, Farace, Reznik and Cirac on the `L × L` torus with `L` even: a finite gauge
-group `G` with links in the group-element basis, one staggered fermionic mode at every vertex,
-charged under a character `c` of `G`, and the Hamiltonian `H = H_E + H_B + H_M + H_GM` of
-lines 381–425,
+The model of Zohar, Farace, Reznik and Cirac on a lattice with an even–odd splitting of its links
+and its plaquettes (`LGT.Digital.LinkSplitting`, `LGT.Digital.EvenOddSplitting`), in particular on
+the open `L × L` lattice of the source for every `L` (`LGT.Digital.rectangleLinks`,
+`LGT.Digital.rectanglePlaquettes`, `LGT.FiniteGroupFermion.openPlaquette`) and on the `L × L` torus
+for even `L` (`LGT.Digital.torusLinks`, `LGT.Digital.torusPlaquettes`,
+`LGT.FiniteGroupFermion.torusPlaquette`): a finite gauge group `G` with links in the group-element
+basis, one staggered fermionic mode at every vertex, charged under a character `c` of `G`, and the
+Hamiltonian `H = H_E + H_B + H_M + H_GM` of lines 381–425,
 
 * `H_E = λ_E Σ_e Π_e`, for an electric operator `Π` commuting with the translations of a link;
 * `H_B = Σ_x (λ_B Tr U_□(x) + h.c.)`, the plaquettes in both orientations;
@@ -50,17 +55,17 @@ fermions (lines 189–205), the group-element basis (lines 218–232), the Hamil
 381–425), the parts and the Trotter formula (lines 430–452), `EqSeq` (lines 703–709) and the
 Trotter error `EqSuzuki1` (lines 1478–1484).
 
-**Scope restriction (finite groups, one-dimensional representation, even torus):** the source
+**Scope restriction (finite groups, one-dimensional representation):** the source
 treats compact groups and fermionic spinors in an arbitrary irreducible representation `j`; here
 the group is finite and the representation is a character, so there is one fermionic mode at
-every vertex, as in the `ℤ₃` example of the source (lines 861–1451). The lattice is the
-`L × L` torus with `L` even, as in `LGTLean.Reduction.Digital.Sequence`. Documented in
+every vertex, as in the `ℤ₃` example of the source (lines 861–1451). Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
 
-* `LGT.FiniteGroupFermion.torusSystem` — the gauge system of the model on the torus.
-* `LGT.FiniteGroupFermion.orientedPlaquette` — the plaquettes of the torus in both orientations.
+* `LGT.FiniteGroupFermion.orientedPlaquette` — the plaquettes of a lattice in both orientations.
+* `LGT.FiniteGroupFermion.openPlaquette`, `LGT.FiniteGroupFermion.torusPlaquette` — the plaquettes
+  of the open lattice and of the torus.
 * `LGT.FiniteGroupFermion.model` — the couplings of the Hamiltonian of the source.
 
 ## Main results
@@ -83,64 +88,79 @@ namespace FiniteGroupFermion
 
 open AbelianFlux HardCoreBoson GaugeSystem Digital DigitalPart
 
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) {L : ℕ} [NeZero L]
-  (hL : 2 ∣ L)
+/-! ### The plaquettes in both orientations -/
 
-/-- A shorter instance for the configurations of the matter of the torus. -/
-instance : Fintype (MatterConfig (ZMod L × ZMod L)) :=
-  inferInstance
+section Plaquettes
 
-/-- A shorter instance for the configurations of the matter of the torus. -/
-instance : DecidableEq (MatterConfig (ZMod L × ZMod L)) :=
-  inferInstance
+variable {V E P : Type*} {Λ : Lattice V E}
 
-/-- **The gauge system of the model**: links in the group-element basis and one fermionic mode
-with staggered charge at every vertex of the torus, written as matrices of the configurations of
-the links and the matter. -/
-abbrev torusSystem :
-    GaugeSystem (squareTorus L) (charRep c) (fun _ ↦ Module.End ℂ (G →₀ ℂ))
-      (fun _ ↦ Module.End ℂ (Bool →₀ ℂ))
-      (Matrix (TorusConfig L G (MatterConfig (ZMod L × ZMod L)))
-        (TorusConfig L G (MatterConfig (ZMod L × ZMod L))) ℂ) :=
-  latticeSystem c (squareTorus L) (plaquetteParity hL)
+/-- **The plaquettes of a lattice in both orientations**: `(i, false)` is the plaquette `i`,
+`(i, true)` the same plaquette traversed backwards. -/
+def orientedPlaquette (plaq : P → Σ x : V, Λ.Path x x) (p : P × Bool) : Σ x : V, Λ.Path x x :=
+  ⟨(plaq p.1).1, cond p.2 (plaq p.1).2.reverse (plaq p.1).2⟩
+
+/-- The two orientations of a plaquette, exchanged. -/
+theorem involutive_reverseOrientation : Function.Involutive fun p : P × Bool ↦ (p.1, !p.2) :=
+  fun p ↦ by simp
+
+/-- **The plaquettes are listed in both orientations**, with conjugate couplings. -/
+theorem isOrientationReversal_orientedPlaquette (G : Type*) [Group G]
+    (plaq : P → Σ x : V, Λ.Path x x) (lamB : ℂ) :
+    IsOrientationReversal G (orientedPlaquette plaq) (fun p ↦ cond p.2 (star lamB) lamB)
+      fun p ↦ (p.1, !p.2) where
+  involutive := involutive_reverseOrientation
+  coupling p := by rcases p with ⟨v, _ | _⟩ <;> simp
+  holonomy g p := by
+    rcases p with ⟨v, _ | _⟩ <;> simp [orientedPlaquette, Lattice.Path.holonomy_reverse]
+
+variable (L : ℕ) in
+/-- The plaquettes of the torus as closed paths. -/
+def torusPlaquette (v : ZMod L × ZMod L) : Σ x, (squareTorus L).Path x x :=
+  ⟨v, squarePlaquette v⟩
+
+/-- The plaquettes of the open lattice as closed paths. -/
+def openPlaquette {m n : ℕ} (p : Fin m × Fin n) : Σ x, (squareRectangle m n).Path x x :=
+  ⟨_, rectanglePlaquette p⟩
+
+end Plaquettes
+
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) {V E P : Type*}
+  [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {Λ : Lattice V E}
+  (Γ : LinkSplitting Λ) (Ω : EvenOddSplitting P) (plaq : P → Σ x : V, Λ.Path x x)
 
 /-- **The parity is the Jordan–Wigner string.** -/
-theorem parity_mem_invariants (v : ZMod L × ZMod L) :
-    parity ℂ ∈ ((torusSystem c hL).matter v).invariants :=
+theorem parity_mem_invariants (v : V) :
+    parity ℂ ∈ ((latticeSystem c Λ Γ.parity).matter v).invariants :=
   HardCoreBoson.parity_mem_invariants c _
-
-/-- **The plaquettes of the torus in both orientations**: `(x, false)` is the plaquette at `x`
-traversed counterclockwise, `(x, true)` the same plaquette traversed backwards. -/
-def orientedPlaquette (p : (ZMod L × ZMod L) × Bool) :
-    Σ x : ZMod L × ZMod L, (squareTorus L).Path x x :=
-  ⟨p.1, cond p.2 (squarePlaquette p.1).reverse (squarePlaquette p.1)⟩
 
 variable (elec : Module.End ℂ (G →₀ ℂ))
   (helec : elec ∈ (GroupElement.gaugeLink (charRep c)).invariants) (lamE lamB lamGM m : ℂ)
 
-/-- **The Hamiltonian of the source on the torus**: the electric term `λ_E Π` on every link, the
+/-- **The Hamiltonian of the source on a lattice**: the electric term `λ_E Π` on every link, the
 staggered mass `M (-1)^{x₁+x₂} ψ†ψ` on every vertex, the plaquettes in both orientations with
 couplings `λ_B` and `λ̄_B`, and hopping `λ_GM ψ†_x U ψ_y` along every link and `λ̄_GM ψ†_y U† ψ_x`
 back. Source: arXiv:1607.08121, lines 381–425. -/
 def model :
-    (torusSystem c hL).KogutSusskind ((ZMod L × ZMod L) × Bool)
-      (((ZMod L × ZMod L) × Bool) × Bool) :=
-  latticeModel c (squareTorus L) (plaquetteParity hL) elec helec orientedPlaquette
+    (latticeSystem c Λ Γ.parity).KogutSusskind (P × Bool) (E × Bool) :=
+  latticeModel c Λ Γ.parity elec helec (orientedPlaquette plaq)
     (fun p ↦ cond p.2 (star lamB) lamB) lamE lamGM m
 
 /-- **The plaquettes of the model are listed in both orientations.** -/
 theorem hasReversedPlaquettes :
-    HasReversedPlaquettes (model c hL elec helec lamE lamB lamGM m) := fun _ g ↦
+    HasReversedPlaquettes (model c Γ plaq elec helec lamE lamB lamGM m) := fun _ g ↦
   Lattice.Path.holonomy_reverse g _
+
+variable [Fintype P]
 
 /-- **The magnetic term is Hermitian**: the terms of the two orientations of a plaquette add up
 to `λ_B Tr U_□ + (λ_B Tr U_□)†`, so the magnetic part of the Hamiltonian is
 `H_B = Σ_x (λ_B Tr U_□(x) + h.c.)` of the source. Source: arXiv:1607.08121, lines 389–397. -/
 theorem sum_plaquetteCoupling_smul_wilsonLoop :
-    ∑ p, (model c hL elec helec lamE lamB lamGM m).plaquetteCoupling p •
-        (torusSystem c hL).wilsonLoop ((model c hL elec helec lamE lamB lamGM m).plaquette p).2 =
-      ∑ v, (lamB • (torusSystem c hL).wilsonLoop (squarePlaquette v) +
-        (lamB • (torusSystem c hL).wilsonLoop (squarePlaquette v))ᴴ) := by
+    ∑ p, (model c Γ plaq elec helec lamE lamB lamGM m).plaquetteCoupling p •
+        (latticeSystem c Λ Γ.parity).wilsonLoop
+          ((model c Γ plaq elec helec lamE lamB lamGM m).plaquette p).2 =
+      ∑ v, (lamB • (latticeSystem c Λ Γ.parity).wilsonLoop (plaq v).2 +
+        (lamB • (latticeSystem c Λ Γ.parity).wilsonLoop (plaq v).2)ᴴ) := by
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun v _ ↦ ?_
   rw [Fintype.sum_bool, add_comm, conjTranspose_smul,
@@ -148,14 +168,15 @@ theorem sum_plaquetteCoupling_smul_wilsonLoop :
       (charRep_mem_unitaryGroup c)]
   rfl
 
-variable [LinearOrder (ZMod L × ZMod L)]
+variable [LinearOrder V]
 
 /-- The eight parts of the Hamiltonian of the model. -/
-abbrev parts : DigitalPart → Matrix (TorusConfig L G (MatterConfig (ZMod L × ZMod L)))
-    (TorusConfig L G (MatterConfig (ZMod L × ZMod L))) ℂ :=
-  (model c hL elec helec lamE lamB lamGM m).partHamiltonian (fun _ ↦ parity ℂ) (torusPart hL)
+abbrev parts : DigitalPart → Matrix (SystemConfig E G (MatterConfig V))
+    (SystemConfig E G (MatterConfig V)) ℂ :=
+  (model c Γ plaq elec helec lamE lamB lamGM m).partHamiltonian (fun _ ↦ parity ℂ)
+    (Γ.termPart Ω.parity)
 
-omit [LinearOrder (ZMod L × ZMod L)] in
+omit [Fintype P] [LinearOrder V] in
 /-- **The digital simulation applies to the model of the source**, with no hypothesis left. So
 `LGT.Digital.digitalStep_mul_attachKet` (the eight circuits act on `|ψ⟩ ⊗ |e, …, e⟩` as
 `W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}`),
@@ -163,12 +184,12 @@ omit [LinearOrder (ZMod L × ZMod L)] in
 `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet` (the convergence to `e^{-iHt}`) hold for it.
 Source: arXiv:1607.08121, lines 381–452 and 554–709. -/
 theorem hasDigitalStep :
-    HasDigitalStep (torusSystem c hL) (fun _ ↦ parity ℂ) linkProj
-      (model c hL elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
+    HasDigitalStep (latticeSystem c Λ Γ.parity) (fun _ ↦ parity ℂ) linkProj
+      (model c Γ plaq elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
   isGroupElementBasis := isGroupElementBasis c _ _
   isLinkDiagonal := isLinkDiagonal c _ _
-  hasReversedPlaquettes := hasReversedPlaquettes c hL elec helec lamE lamB lamGM m
-  string_mem := parity_mem_invariants c hL
+  hasReversedPlaquettes := hasReversedPlaquettes c Γ plaq elec helec lamE lamB lamGM m
+  string_mem := parity_mem_invariants c Γ
   eq_linkHopping := rfl
 
 /-! ### Hermiticity and the Trotter error with `M = 1` -/
@@ -178,45 +199,29 @@ section Hermitian
 variable (hlamE : star lamE = lamE) (hm : star m = m)
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
 
-omit [NeZero L] [LinearOrder (ZMod L × ZMod L)] in
-/-- The two orientations of a plaquette, exchanged. -/
-theorem involutive_reverseOrientation :
-    Function.Involutive fun p : (ZMod L × ZMod L) × Bool ↦ (p.1, !p.2) :=
-  fun p ↦ by simp
-
-omit [Fintype G] [DecidableEq G] [NeZero L] [LinearOrder (ZMod L × ZMod L)] in
-/-- **The plaquettes of the torus are listed in both orientations**, with conjugate couplings. -/
-theorem isOrientationReversal_orientedPlaquette :
-    IsOrientationReversal G (orientedPlaquette (L := L)) (fun p ↦ cond p.2 (star lamB) lamB)
-      fun p ↦ (p.1, !p.2) where
-  involutive := involutive_reverseOrientation
-  coupling p := by rcases p with ⟨v, _ | _⟩ <;> simp
-  holonomy g p := by
-    rcases p with ⟨v, _ | _⟩ <;> simp [orientedPlaquette, Lattice.Path.holonomy_reverse]
-
 include hlamE hm helecH in
 /-- **The eight parts of the Hamiltonian are Hermitian**, for real `λ_E` and `M` and a Hermitian
 electric operator `Π`: each part contains, with every term, its Hermitian conjugate. Source:
 arXiv:1607.08121, lines 381–447. -/
 theorem isHermitian_parts (k : DigitalPart) :
-    (parts c hL elec helec lamE lamB lamGM m k).IsHermitian :=
+    (parts c Γ Ω plaq elec helec lamE lamB lamGM m k).IsHermitian :=
   KogutSusskind.isSelfAdjoint_partHamiltonian _ _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (KogutSusskind.linkHoppingSwap_involutive involutive_reverseOrientation)
     (fun i ↦ by rcases i with _ | _ | _ | _ <;> rfl)
     (fermionicTerm_latticeModel_swap c _ _ helec lamGM
-      (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH) k
+      (isOrientationReversal_orientedPlaquette G plaq lamB) hlamE hm helecH) k
 
 include hlamE hm helecH in
 /-- **The Hamiltonian of the source is Hermitian**, for real `λ_E` and `M` and a Hermitian
 electric operator `Π`, with the Jordan–Wigner fermions of any ordering of the vertices. Source:
 arXiv:1607.08121, lines 381–425. -/
 theorem isHermitian_fermionicHamiltonian :
-    ((model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian
+    ((model c Γ plaq elec helec lamE lamB lamGM m).fermionicHamiltonian
       (fun _ ↦ parity ℂ)).IsHermitian :=
   KogutSusskind.isSelfAdjoint_fermionicHamiltonian _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (KogutSusskind.linkHoppingSwap_involutive involutive_reverseOrientation)
     (fermionicTerm_latticeModel_swap c _ _ helec lamGM
-      (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH)
+      (isOrientationReversal_orientedPlaquette G plaq lamB) hlamE hm helecH)
 
 end Hermitian
 
