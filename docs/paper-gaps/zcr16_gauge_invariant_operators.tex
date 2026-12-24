@@ -239,6 +239,22 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   sector invariants are those of a product group acting factorwise. The
   statements are instantiated for $SU(2)$ (any group mapped into
   $SL(2, \mathbb C)$) with all spins, untruncated.
+\item \emph{Any group in the representation basis, with matter.} Let the links
+  be as in item 14 and let the matter space at the vertex $v$ have a basis
+  $|q, x\rangle$ sorted into finite multiplets $q$, on each of which the gauge
+  group acts by a representation $R_{v,q}$; there may be infinitely many
+  multiplets. The product basis is sorted into the sectors $(q, j)$ of the
+  multiplets and the link labels, and a gauge transformation acts on a sector
+  by $\bigotimes_v R_{v,q_v}(k_v) \otimes \mathrm{vertexRep}_v(j)(k_v)$. A linear
+  operator is gauge invariant if and only if each of its blocks is a
+  combination of products $\prod_v T_v$ of intertwiners at the vertices, and
+  the gauge-invariant operators with finitely many nonzero blocks are the
+  finite combinations of the operator spin networks
+  $\sum (\prod_v T_v)\, |q, j; x\rangle\langle q', j'; x'|$. Matter of finite
+  dimension is one multiplet, with no hypothesis on its gauge action; the
+  parity strings of fermions change the fields and not the gauge
+  transformations. The statement is instantiated for the untruncated $SU(2)$
+  theory with two-colour fermions.
 \end{enumerate}
 
 In the flux basis the diagonal operators are the electric and mass terms
@@ -276,9 +292,9 @@ for any group in the representation basis.
   groups, abelian or not, in the group-element basis for the pure theory
   (items 10, 11 and 13) and with finite-dimensional matter (item 12); any
   group, compact nonabelian groups such as $SU(2)$ included, in the
-  representation basis for the pure theory (item 14), where the spanning
-  family is that of operator spin networks, not of Wilson loops; compact
-  groups with matter are not addressed.
+  representation basis for the pure theory (item 14) and with matter (item
+  15), where the spanning family is that of operator spin networks, not of
+  Wilson loops and strings.
 \item \emph{Nonabelian groups: a false-source reading.} Read with the group
   elements in one representation, as the source suggests (lines 661--670),
   the statement that gauge invariance allows only traces of products of
@@ -413,14 +429,25 @@ Item 14: \texttt{LGT.ketBraIdxEquiv}, \texttt{LGT.sectorGauge\_sum\_reverse},
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_block},
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_mem\_blockIntertwiners},
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_vertexRep},
-\texttt{LGT.RepBasis.eq\_sum\_sectorOp},
+\texttt{ManyBody.eq\_sum\_sectorOp},
 \texttt{LGT.RepBasis.operatorSpinNetwork\_mem\_invariantOperators},
 \texttt{LGT.RepBasis.invariantOperators\_eq\_span\_operatorSpinNetwork} and
 \texttt{LGT.RepBasis.commute\_gauge\_iff\_sectorOp\_mem\_span} (in
 \texttt{LGTLean/Realization/RepresentationBasisOperatorSpinNetwork.lean});
 their instances for $SU(2)$ in
 \texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}.
-Open: compact nonabelian groups with matter; Wilson loops and strings as
-generators for $SU(N)$ (the question of item 11 for a compact group).
+Item 15: \texttt{Matrix.intertwiningMatrices\_piKroneckerHom\_eq\_span} (in
+\texttt{LGTLean/Rep/IntertwiningMatrices.lean});
+\texttt{LGT.commute\_gauge\_iff\_sectorBlock\_mem\_span} (in
+\texttt{LGTLean/Rep/FactorizedSectors.lean});
+\texttt{LGT.RepBasis.gauge\_matterBasis},
+\texttt{LGT.RepBasis.commute\_matterGauge\_iff\_sectorBlock\_mem\_span},
+\texttt{LGT.RepBasis.commute\_matterGauge\_iff\_mem\_span\_sectorSpinNetwork} and
+\texttt{LGT.RepBasis.commute\_finiteMatterGauge\_iff\_mem\_span\_sectorSpinNetwork}
+(in \texttt{LGTLean/Realization/RepresentationBasisMatterOperators.lean});
+\texttt{LGT.SU2Lattice.commute\_fermionGauge\_iff\_mem\_span\_sectorSpinNetwork}
+(in \texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}).
+Open: Wilson loops and strings as generators for $SU(N)$ (the question of
+item 11 for a compact group).
 
 \end{document}

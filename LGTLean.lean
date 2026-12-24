@@ -189,6 +189,7 @@ import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.SectorBlocks
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
@@ -222,6 +223,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
+import LGTLean.Realization.RepresentationBasisMatterOperators
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.Realization.RepresentationBasisGenerators
@@ -323,9 +325,11 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.FactorizedSectors
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
+import LGTLean.Rep.IntertwiningMatrices
 import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation

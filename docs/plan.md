@@ -1614,8 +1614,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   block (`commute_gauge_iff_sectorOp_mem_span`); the blocks have dimension
   `Π_v dim Inv_v(j,j')` (`LGT.finrank_blockIntertwiners`)
 - [ ] an orthonormal spin-network basis for `SU(2)` in the inner product of `linkBasis`; move
-  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean; gauge-invariant operators of
-  compact groups with matter
+  `Submodule.exists_basis_star_dotProduct_eq_ite` to QICLean
+- [x] gauge-invariant operators in the representation basis with matter at the vertices, for any
+  group (`Realization/RepresentationBasisMatterOperators.lean`): with the matter at `v` in finite
+  multiplets `R_{v,q}`, possibly infinitely many, a linear operator is gauge invariant iff each
+  block is a combination of products of intertwiners of `R_{v,q_v} ⊗ vertexRep_v(j)`
+  (`LGT.RepBasis.commute_matterGauge_iff_sectorBlock_mem_span`), and those with finitely many
+  nonzero blocks are spanned by operator spin networks; finite-dimensional matter needs no
+  hypothesis (`commute_finiteMatterGauge_iff_mem_span_sectorSpinNetwork`), and `SU(2)` with
+  fermions and all spins is `LGT.SU2Lattice.commute_fermionGauge_iff_mem_span_sectorSpinNetwork`.
+  The proof is a statement about any basis sorted into sectors on which the gauge group acts
+  vertex by vertex (`Rep/FactorizedSectors.lean`, with `Net/SectorBlocks.lean` and
+  `Rep/IntertwiningMatrices.lean`, which move to QICLean)
 - [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to

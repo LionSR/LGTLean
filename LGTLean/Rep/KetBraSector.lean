@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.LatticeSum
+import LGTLean.Rep.IntertwiningMatrices
 import LGTLean.Rep.VertexRepresentation
 
 /-!
@@ -153,13 +154,8 @@ theorem sectorGauge_sum_reverse (j j' : E → ι) (k : V → G) :
 /-- **The blocks intertwining the sector actions** of the labellings `j` of the ket and `j'` of
 the bra: the matrices `M` with `S_j(k) M = M S_{j'}(k)` for every gauge transformation `k`. -/
 def blockIntertwiners (j j' : E → ι) :
-    Submodule ℂ (Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ) where
-  carrier := {M | ∀ k : V → G, sectorGauge D Λ j k * M = M * sectorGauge D Λ j' k}
-  add_mem' {M M'} hM hM' k := by
-    rw [Matrix.mul_add, Matrix.add_mul, hM k, hM' k]
-  zero_mem' k := by rw [Matrix.mul_zero, Matrix.zero_mul]
-  smul_mem' c M hM k := by
-    rw [Matrix.mul_smul, Matrix.smul_mul, hM k]
+    Submodule ℂ (Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ) :=
+  intertwiningMatrices (sectorGauge D Λ j) (sectorGauge D Λ j')
 
 theorem mem_blockIntertwiners {j j' : E → ι}
     (M : Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ) :
@@ -174,35 +170,12 @@ theorem mem_blockIntertwiners_iff {j j' : E → ι}
     M ∈ blockIntertwiners Λ D j j' ↔
       ketBraVec d j j' M ∈
         (mulVecRepresentation (sectorGauge D (Λ.sum Λ.reverse) (Sum.elim j j'))).invariants := by
-  have hvec : ∀ k : V → G, mulVecRepresentation (sectorGauge D (Λ.sum Λ.reverse) (Sum.elim j j'))
-        k (ketBraVec d j j' M) =
-      (fun p ↦ (sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹) p.1 p.2) ∘
-        ketBraIdxEquiv d j j' := fun k ↦ by
-    rw [mulVecRepresentation_apply, sectorGauge_sum_reverse, submatrix_mulVec_equiv,
-      ← kronecker_dualHom_mulVec]
-    congr 2
-  have hM : ∀ k : V → G, sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹ = M ↔
-      sectorGauge D Λ j k * M = M * sectorGauge D Λ j' k := fun k ↦ by
-    constructor
-    · intro h
-      calc sectorGauge D Λ j k * M
-          = sectorGauge D Λ j k * M * sectorGauge D Λ j' k⁻¹ * sectorGauge D Λ j' k := by
-            rw [Matrix.mul_assoc (sectorGauge D Λ j k * M), ← map_mul, inv_mul_cancel, map_one,
-              Matrix.mul_one]
-        _ = M * sectorGauge D Λ j' k := by rw [h]
-    · intro h
-      rw [h, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
-  simp only [Representation.mem_invariants, hvec, mem_blockIntertwiners]
+  rw [blockIntertwiners, mem_intertwiningMatrices_iff_vec]
   refine forall_congr' fun k ↦ ?_
-  rw [← hM]
-  change _ ↔ _ ∘ _ = (fun p ↦ M p.1 p.2) ∘ ketBraIdxEquiv d j j'
-  rw [(ketBraIdxEquiv d j j').surjective.injective_comp_right.eq_iff]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    ext a a'
-    exact congrFun h (a, a')
+  rw [mulVecRepresentation_apply, mulVecRepresentation_apply, sectorGauge_sum_reverse,
+    submatrix_mulVec_equiv]
+  exact ((ketBraIdxEquiv d j j').surjective.injective_comp_right.eq_iff
+    (b := fun p ↦ M p.1 p.2)).symm
 
 /-- The intertwining blocks are the invariant arrays of the ket and the reversed bra, pulled back
 along `LGT.ketBraVec`. -/
@@ -288,10 +261,8 @@ that of `j'` on the second. Its invariants are the intertwiners from the vertex 
 `j'` to that of `j`. -/
 def vertexKetBraRep (j j' : E → ι) (v : V) :
     G →* Matrix (VertexIdx Λ d j v × VertexIdx Λ d j' v) (VertexIdx Λ d j v × VertexIdx Λ d j' v)
-      ℂ where
-  toFun h := vertexRep Λ D j v h ⊗ₖ dualHom (vertexRep Λ D j' v) h
-  map_one' := by simp
-  map_mul' h h' := by rw [map_mul, map_mul, mul_kronecker_mul]
+      ℂ :=
+  kroneckerHom (vertexRep Λ D j v) (dualHom (vertexRep Λ D j' v))
 
 theorem vertexKetBraRep_apply (j j' : E → ι) (v : V) (h : G) :
     vertexKetBraRep Λ D j j' v h = vertexRep Λ D j v h ⊗ₖ dualHom (vertexRep Λ D j' v) h :=

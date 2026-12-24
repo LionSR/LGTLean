@@ -150,8 +150,9 @@ Notes:
   nor do those of all representations for the holomorph of `ℤ_8`, which has a
   class-preserving outer automorphism (formalized). The spin-network form of the
   operators is formalized for finite groups and, in the representation basis,
-  for any group (`SU(2)` with all spins), the spanning statement for operators
-  with finitely many nonzero blocks. Open: compact groups with matter.
+  for any group, pure and with matter (`SU(2)` with all spins and fermions), the
+  spanning statement for operators with finitely many nonzero blocks. Open:
+  Wilson loops as generators for `SU(N)`.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
