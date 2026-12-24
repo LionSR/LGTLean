@@ -495,7 +495,7 @@ or replaces that declaration, and does not put a second one beside it.
 
 | # | Files | QICLean directory | After | Existing in QICLean |
 |---|-------|-------------------|-------|---------------------|
-| 1 | `Net/`: `CubeCocycle` | `Algebra/Combinatorics/` | – | `Hypercube.exists_potential_of_flat`, the case `Fin r`; the file is its corollary for a finite type and becomes a theorem beside it |
+| 1 | `Net/`: `CubeCocycle`, `CosetLength` | `Algebra/Combinatorics/` | – | `Hypercube.exists_potential_of_flat`, the case `Fin r`; the file is its corollary for a finite type and becomes a theorem beside it |
 | 2 | `Net/`: `WeightVectors`, `LadderPhase`, `DoubletContraction`, `ColumnSum`, `UnitaryCenter` | `Algebra/Module/`, the last `Algebra/Unitary/` | – | `Representation/SchurWeyl/HighestWeight.lean`: weight vectors of `gl_q` on tensor powers, a case of `WeightVectors` to compare |
 | 3 | `Net/`: `OrthonormalCoordinateBasis`, `BasisInner`, `SquareSummable`, `Adjoint`, `SymmetricBasis` | `Analysis/Subspace/`, `BasisInner` and `SquareSummable` `Analysis/Norm/` | – | none; `stdOrthonormalBasis` of Mathlib is used for the first |
 | 4 | `Net/`: `MatrixCommutant` | `Representation/Character/` | – | `Matrix.isScalar_of_commute_span_eq_top`, the scalar commutant of a spanning set |
@@ -510,7 +510,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
 | 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
-| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
+| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression`, `EssentialSelfAdjoint`, `MatrixSelfAdjoint` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
@@ -2331,15 +2331,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   that grow at least linearly away from their minimum, as a mass or a repulsion
   (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
   `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
+- [x] essential self-adjointness without conditions on the couplings: a Hermitian matrix with an
+  arbitrary real diagonal is essentially self-adjoint on the finite combinations if its off-diagonal
+  entries grow at most linearly in a function with finite level sets, also for blocks
+  (`Net/EssentialSelfAdjoint.lean`, `Net/MatrixSelfAdjoint.lean`, `Net/CosetLength.lean`); hence the
+  Hamiltonians with one bosonic mode and with a charged scalar field for all energies and couplings
+  and any flux group (`Models/BoseMatter/SelfAdjoint.lean`, `Models/ChargedScalar/SelfAdjoint.lean`)
 - [x] `U(1)` with a charged scalar field `φ = a + b†`, two bosonic modes of unbounded occupation at
   every vertex, whose hopping creates pairs: the relative bound of the hopping, pair and magnetic
-  terms, self-adjointness, the unique ground state and its energy to second order
+  terms, the domain, the unique ground state and its energy to second order
   (`Net/SchriefferWolff/MonomialFamily.lean`, `Gauge/TensorAdjointPair.lean`,
   `Realization/ChargedScalar.lean`, `Models/ChargedScalar/`). The conditions contain the sum of all
   couplings, and the lattice is fixed. The constants are not optimal
-- [ ] the charged scalar field with a mass term `M φ†φ`, for which the pair term is as large as the
-  energy of the particles: the Bogoliubov transformation of the two modes on the Fock space, which
-  gives the form without pair term of 1909.12657v3, `eq:Hamil4`
+- [ ] the ground state of the charged scalar field with on-site energies `A (n^a + n^b + 1)` and pair
+  terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
+  1909.12657v3, `eq:Hamil3`: the Bogoliubov transformation of the two modes on the Fock space, which
+  gives the form without pair term, `eq:Hamil4`. A term `M φ†φ` alone (`A = B`) is the boundary case
 - [ ] the charged scalar field with a quartic term `(φ†φ)²`, whose part that changes the occupations
   is quadratic in them; the present relative bounds do not cover it
 - [ ] a scalar field in a representation of a general compact gauge group, without a cutoff of the
@@ -2545,7 +2552,20 @@ aside):
   of a nearest-neighbour Hamiltonian with `E(k) = 1 + 4t⁴(sin² k₁ + sin² k₂)`
   (`Examples/PEPS/SourceMatterSU2.lean`, with `Realization/FermionGaussian/MatterPairing.lean` and
   `MomentumSpecies.lean`, no gauge theory, to QICLean)
-- [ ] the duality `Hyptran` and the dimension of the invariant space of a link for `j ≤ 1/2`
+- [x] the exchange of the virtual particles and holes: for a Gaussian fermionic PEPS with matter, on
+  any finite graph, with any gauge group and any representations, the state in a background field is
+  that of the exchanged matrices up to the factor `∏ₗ det D_out(𝒢ₗ)⁻¹`
+  (`LGT.FermionicPEPS.exists_projectedState_eq_smul_gaussianHole`,
+  `States/PEPS/Fermionic/ParticleHole.lean`, with `Realization/FermionGaussian/ParticleHole.lean`, no
+  gauge theory, to QICLean); for the `SU(2)` state the map of the parameters with matter, the duality
+  `Hyptran` for `t = 0` and the region between the hyperbolae
+  (`Examples/PEPS/SourceParticleHoleSU2.lean`; 1607.08115, lines 1103–1201, 1599)
+- [ ] the dimension of the invariant space of a link for `j ≤ 1/2`. Done, without gauge theory and to
+  QICLean: the invariant vectors of `Λ(D ⊕ D^∨)` as the operators that commute with `Λ(D)`, for any
+  group, and their number as `∫ det(1 + R(g)) dg` for a compact group
+  (`Realization/FermionInvariant.lean`); the commutant of `SU(N)` and `U(N)` on the Fock space, of
+  dimension `N + 3` and `N + 1` (`Realization/SpecialUnitaryFock.lean`). Open: the statement for the
+  link ends of the state of 1607.08115 (dimension five, lines 1342–1350) and for a row (line 1365)
 - [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,

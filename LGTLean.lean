@@ -59,6 +59,7 @@ import LGTLean.Examples.PEPS.SU2Untruncated
 import LGTLean.Examples.PEPS.SU2VertexNorm
 import LGTLean.Examples.PEPS.SourceMatterSU2
 import LGTLean.Examples.PEPS.SourceMesonSU2
+import LGTLean.Examples.PEPS.SourceParticleHoleSU2
 import LGTLean.Examples.PEPS.SourceRingSU2
 import LGTLean.Examples.PEPS.SourceStateSU2
 import LGTLean.Examples.PEPS.SourceSymmetrySU2
@@ -214,10 +215,12 @@ import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
+import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.GroundState
+import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
@@ -438,6 +441,7 @@ import LGTLean.Net.DoubletContraction
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.MatrixSelfAdjoint
 import LGTLean.Net.SchriefferWolff.ConjugationStep
 import LGTLean.Net.SchriefferWolff.EffectiveGenerator
 import LGTLean.Net.SchriefferWolff.LocalBlocks
@@ -465,6 +469,7 @@ import LGTLean.Net.WeightVectors
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.DrivenEvolution
+import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.FermionModes
 import LGTLean.Net.Feshbach.FourthOrder
 import LGTLean.Net.Feshbach.FourthOrderConstants
@@ -665,8 +670,10 @@ import LGTLean.Realization.FermionCharge
 import LGTLean.Realization.FermionExpectation
 import LGTLean.Realization.FermionCut
 import LGTLean.Realization.FermionEmbedding
+import LGTLean.Realization.FermionInvariant
 import LGTLean.Realization.FermionRing
 import LGTLean.Realization.LayerAverage
+import LGTLean.Realization.SpecialUnitaryFock
 import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
@@ -706,6 +713,7 @@ import LGTLean.Realization.FermionGaussian.PairingOverlap
 import LGTLean.Realization.FermionGaussian.PairingProjection
 import LGTLean.Realization.FermionGaussian.PairingTransport
 import LGTLean.Realization.FermionGaussian.ParentHamiltonian
+import LGTLean.Realization.FermionGaussian.ParticleHole
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
 import LGTLean.Realization.FermionGaussian.TwoBlockProjection
@@ -982,6 +990,7 @@ import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
 import LGTLean.States.PEPS.Fermionic.LocalSymmetry
 import LGTLean.States.PEPS.Fermionic.MatterPairing
+import LGTLean.States.PEPS.Fermionic.ParticleHole
 import LGTLean.States.PEPS.Fermionic.ProjectedExpectation
 import LGTLean.States.PEPS.Fermionic.Relabel
 import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
@@ -1031,6 +1040,7 @@ import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean
