@@ -206,6 +206,32 @@ theorem exists_unitary_picture (hw : ℓ.IsEquiv (gaugeLink D) w)
         rw [inner_toStateSpace, inner_toL2Closure]
         exact latticeInner_tensorCongr hb _ _) h⟩
 
+/-- `LGT.YangMills.exists_unitary_picture` for a space `L'` of states of the Yang–Mills theory that
+is known to be the image of `L`, for example the physical states
+(`LGT.map_tensorCongr_physical`). -/
+theorem exists_unitary_picture_of_map_eq (hw : ℓ.IsEquiv (gaugeLink D) w)
+    (hT : IsColourBasis T) (hK : ∀ x, w (K x) = casimir T (w x))
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner (b.map w) f f') (ha : ∀ e, 0 < a e)
+    {L : Submodule ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, N))}
+    {L' : Submodule ℂ ((⨂[ℂ] v, MM' v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))}
+    (hLL' : L.map (tensorCongr z (fun _ : E ↦ w)).toLinearMap = L')
+    (hmem : ∀ ψ ∈ L, tensorCongr z (fun _ : E ↦ w) ψ ∈ L')
+    (hE : ∀ ψ ∈ L, pictureElectric ℓ K Λ matter a ψ ∈ L)
+    (hM : ∀ ψ ∈ L, pictureMagnetic ℓ Λ matter β plaq ψ ∈ L) :
+    ∃ (hL : ∀ ψ ∈ L, pictureHamiltonian ℓ K Λ matter a β plaq ψ ∈ L)
+      (hL' : ∀ ψ ∈ L', couplingHamiltonian Λ matter' T a β plaq ψ ∈ L')
+      (W : L2Closure (productBasis bM fun _ : E ↦ b) L ≃ₗᵢ[ℂ]
+        StateSpace (fun v ↦ (bM v).map (z v)) μ hD L'),
+      (∀ x : L, W (toL2Closure (productBasis bM fun _ : E ↦ b) L x) =
+        toStateSpace (fun v ↦ (bM v).map (z v)) μ hD L'
+          ⟨tensorCongr z (fun _ ↦ w) x, hmem x x.property⟩) ∧
+      ∀ u v, (W u, W v) ∈ (closedOperator (fun v ↦ (bM v).map (z v)) μ hD
+          (couplingHamiltonian Λ matter' T a β plaq) hL').graph ↔
+        (u, v) ∈ (operatorOn (M := L) (toL2Closure (productBasis bM fun _ : E ↦ b) L)
+          ((pictureHamiltonian ℓ K Λ matter a β plaq).restrict hL)).closure.graph := by
+  subst hLL'
+  exact exists_unitary_picture hw hT hK hb ha hE hM
+
 end Spectrum
 
 end YangMills
