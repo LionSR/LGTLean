@@ -527,7 +527,7 @@ def hyperbolicInversion (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 / (p.1 ^ 2 - p.2 ^ 2), p.2 / (p.1 ^ 2 - p.2 ^ 2))
 
 /-- `x' ± z' = 1 / (x ∓ z)`: **the lines `|x ± z| = 1` are mapped among themselves.** Source:
-arXiv:1607.08115, lines 1198–1201. -/
+arXiv:1607.08115, lines 1197–1201. -/
 theorem hyperbolicInversion_add_sub {p : ℝ × ℝ} (h : p.1 ^ 2 ≠ p.2 ^ 2) :
     (hyperbolicInversion p).1 + (hyperbolicInversion p).2 = (p.1 - p.2)⁻¹ ∧
       (hyperbolicInversion p).1 - (hyperbolicInversion p).2 = (p.1 + p.2)⁻¹ := by

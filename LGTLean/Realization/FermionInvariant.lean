@@ -29,7 +29,7 @@ Let a group `G` act linearly on a finite set of fermionic modes, by the matrices
 
 These are the spaces `𝒮_e`, `𝒮_o` of the link ends in the transfer matrix of a gauged fermionic
 projected entangled pair state. Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
-`SU2PEPS.tex`, lines 1337–1351, for `SU(2)` and one doublet. The statements for any group and any
+`SU2PEPS.tex`, lines 1342–1350, for `SU(2)` and one doublet. The statements for any group and any
 number of modes are not in the source.
 
 This file mentions no gauge theory and belongs in QICLean.
@@ -296,7 +296,7 @@ def invariantsEquivCommutant :
       LinearEquiv.apply_symm_apply])
 
 /-- **If the matrices `D(g)` are closed under transposition, then the invariant vectors of
-`D ⊕ D^∨` and of `D^∨ ⊕ D` are the same.** Source: arXiv:1607.08115, lines 1339–1346, `𝒮_e = 𝒮_o`
+`D ⊕ D^∨` and of `D^∨ ⊕ D` are the same.** Source: arXiv:1607.08115, lines 1343–1346, `𝒮_e = 𝒮_o`
 for `SU(2)`. -/
 theorem invariants_dualHom_comm (hD : ∀ g, ∃ h, D h = (D g)ᵀ) :
     (fockRep (pairHom D (dualHom D))).invariants =
