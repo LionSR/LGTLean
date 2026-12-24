@@ -157,7 +157,8 @@ theorem commute_totalNumber_of_mem_loopStringAlgebra {O : Module.End ℂ (StateS
 
 omit [Fintype V] in
 /-- The baryon operator is nonzero. -/
-theorem baryon_ne_zero [Finite V] [Finite E] (hd : ∃ J, Nonempty (d J)) (x : V) : baryon D C Λ x ≠ 0 := by
+theorem baryon_ne_zero [Finite V] [Finite E] (hd : ∃ J, Nonempty (d J)) (x : V) :
+    baryon D C Λ x ≠ 0 := by
   obtain ⟨J, ⟨a⟩⟩ := hd
   let l : E → LGT.RepBasis.Space d := fun _ ↦ DFinsupp.single J (Matrix.single a a 1)
   let m : V → SU2Fermion.Site := fun _ ↦ (1, 0, 0)

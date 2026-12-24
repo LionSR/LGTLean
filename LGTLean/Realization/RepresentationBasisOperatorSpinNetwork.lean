@@ -148,11 +148,6 @@ def invariantOperators : Submodule ℂ (Module.End ℂ (PureSpace d V E)) where
   zero_mem' := ⟨zero_mem _, fun _ ↦ Commute.zero_right _⟩
   smul_mem' c _ hO := ⟨Submodule.smul_mem _ c hO.1, fun k ↦ (hO.2 k).smul_right c⟩
 
-theorem mem_invariantOperators (O : Module.End ℂ (PureSpace d V E)) :
-    O ∈ invariantOperators C Λ ↔ O ∈ finiteBlockOperators (labelBasis d V E) ∧
-      ∀ k : V → G, Commute ((pureSystem C Λ).gauge k : Module.End ℂ (PureSpace d V E)) O :=
-  Iff.rfl
-
 /-- **The operator of an intertwining block commutes with every gauge transformation.** -/
 theorem sectorOp_mem_invariantOperators {j j' : E → ι}
     {M : Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ}

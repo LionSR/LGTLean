@@ -62,10 +62,6 @@ namespace SU2Irreps
 
 /-! ### Maps between degrees -/
 
-theorem mapsDeg_add {k n : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L)
-    (hL' : MapsDeg k n L') : MapsDeg k n (L + L') :=
-  fun p hp ↦ (hL p hp).add (hL' p hp)
-
 theorem mapsDeg_smul {k n : ℕ} (c : ℂ) {L : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L) :
     MapsDeg k n (c • L) := fun p hp ↦ by
   rw [LinearMap.smul_apply, smul_eq_C_mul]

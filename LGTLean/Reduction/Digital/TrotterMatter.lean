@@ -126,16 +126,6 @@ section Groups
 
 variable {M : Type*} [AddCommMonoid M]
 
-private theorem sum_filter_zero_lt' {p : ℕ} (g : Fin (p + 1) → M) :
-    ∑ j with (0 : Fin (p + 1)) < j, g j = ∑ j : Fin p, g j.succ := by
-  rw [Finset.sum_filter, Fin.sum_univ_succ]
-  simp [Fin.succ_pos]
-
-private theorem sum_filter_succ_lt' {p : ℕ} (i : Fin p) (g : Fin (p + 1) → M) :
-    ∑ j with i.succ < j, g j = ∑ j with i < j, g j.succ := by
-  rw [Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_succ]
-  simp [Fin.succ_lt_succ_iff]
-
 /-- `∑_{x < q} (x² + x/2) = (q - 1) q (2q - 1)/6 + (q - 1) q/4`. -/
 theorem sum_range_sq_add_half (q : ℕ) :
     ∑ x ∈ Finset.range q, ((x : ℝ) ^ 2 + x / 2) =
@@ -248,7 +238,7 @@ theorem norm_exp_sub_trotter_lgt_le (HB HE HM : Matrix n n ℂ) (HG : Fin q → 
   have h := norm_exp_sub_trotter_le (Fin.cons HB (Fin.cons HE (Fin.cons HM HG)) :
     Fin (q + 3) → Matrix n n ℂ) (fun j ↦ Fin.cases hB (Fin.cases hE (Fin.cases hM hG)) j) t hN
   simp only [List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, List.prod_cons,
-    Fin.sum_univ_succ, sum_filter_zero_lt', sum_filter_succ_lt', ← Ring.lie_def] at h
+    Fin.sum_univ_succ, sum_filter_zero_lt, sum_filter_succ_lt, ← Ring.lie_def] at h
   simpa only [add_assoc, mul_assoc] using h
 
 /-- **The second-order formula for the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}`**
@@ -279,8 +269,8 @@ theorem norm_exp_sub_symmetricTrotter_lgt_le (HB HE HM : Matrix n n ℂ)
   have h := norm_exp_sub_symmetricTrotter_le (Fin.cons HB (Fin.cons HE (Fin.cons HM HG)) :
     Fin (q + 3) → Matrix n n ℂ) (fun j ↦ Fin.cases hB (Fin.cases hE (Fin.cases hM hG)) j) t hN
   simp only [List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, List.prod_cons, List.reverse_cons,
-    List.prod_append, List.prod_nil, mul_one, Fin.sum_univ_succ, sum_filter_zero_lt',
-    sum_filter_succ_lt', ← Ring.lie_def] at h
+    List.prod_append, List.prod_nil, mul_one, Fin.sum_univ_succ, sum_filter_zero_lt,
+    sum_filter_succ_lt, ← Ring.lie_def] at h
   simpa only [add_assoc, mul_assoc] using h
 
 /-- **The first-order formula when `H_M` commutes with `H_B` and `H_E`, and `H_B` with every

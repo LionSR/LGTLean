@@ -365,11 +365,6 @@ theorem zmodFlip_mul_diagonal_single_mul_zmodFlip (k : ZMod N) :
     simp [Pi.single_apply, neg_eq_iff_eq_neg]
   · simp [hij]
 
-theorem zmodFlip_mul_self : (zmodFlip : Matrix (ZMod N) (ZMod N) ℂ) * zmodFlip = 1 := by
-  ext i j
-  rw [zmodFlip_mul_apply, one_apply]
-  simp [zmodFlip, neg_eq_iff_eq_neg]
-
 omit [NeZero N] in
 theorem conjTranspose_zmodFlip : (zmodFlip : Matrix (ZMod N) (ZMod N) ℂ)ᴴ = zmodFlip := by
   ext i j

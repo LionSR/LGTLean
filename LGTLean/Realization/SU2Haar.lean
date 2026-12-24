@@ -36,7 +36,8 @@ unitarity of the Wigner matrices (`LGT.SU2Irreps.wigner_mul_orthoMatrix`). By Sc
 `j = j'`; the trace `Σ_a A_{aa} = ∫ (D^j(g)† D^j(g))_{db} dμ = δ_{bd}` gives
 `λ_{bd} = δ_{bd} / (2j + 1)`.
 
-The orthogonality relations mention no gauge theory and move to QICLean with `LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_coupling.tex`).
+The orthogonality relations mention no gauge theory and move to QICLean with
+`LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_coupling.tex`).
 
 ## Main definitions
 
@@ -137,14 +138,6 @@ def wignerHom (k : ℕ) : SU2 →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
   toFun g := wigner k g
   map_one' := wigner_one k
   map_mul' := wigner_coe_mul k
-
-/-- The Wigner representation of `SU(2)` at `g` is `D^j(g)`. -/
-theorem wignerHom_apply (k : ℕ) (g : SU2) : wignerHom k g = wigner k g :=
-  rfl
-
-/-- The Wigner representations of `SU(2)` are continuous. -/
-theorem continuous_wignerHom (k : ℕ) : Continuous (wignerHom k) :=
-  (continuous_wigner k).comp continuous_subtype_val
 
 /-- The matrix coefficients `g ↦ D^j_{ab}(g)` are continuous functions on `SU(2)`. -/
 theorem continuous_wigner_coe_apply (k : ℕ) (a b : Fin (k + 1)) :

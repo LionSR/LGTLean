@@ -76,13 +76,6 @@ open scoped InnerProductSpace
 
 variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-private theorem eq_zero_of_eq_neg' {x : E} (h : x = -x) : x = 0 := by
-  have h2 : (2 : ℂ) • x = 0 := by
-    rw [two_smul]
-    nth_rewrite 2 [h]
-    exact add_neg_cancel x
-  exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
-
 /-- A list of odd length contains some element an odd number of times. -/
 private theorem exists_odd_count [DecidableEq ι] {l : List ι} (h : Odd l.length) :
     ∃ a, Odd (l.count a) := by
@@ -283,7 +276,7 @@ lines 2373–2379. -/
 theorem starProjection_hops_wordR_eq_zero [DecidableEq ι] {u : E} (hu : u ∈ M.lowSpace)
     {i a : ι} {l : List ι} (hl : Odd ((i :: l).count a)) :
     M.lowSpace.starProjection (M.hops i (M.wordR R l u)) = 0 := by
-  refine eq_zero_of_eq_neg' ?_
+  refine LoopMethodLattice.eq_zero_of_eq_neg ?_
   conv_lhs => rw [← M.starProjection_parity a, M.parity_hops, M.parity_wordR hΔ hR,
     M.parity_apply_of_mem hu]
   rw [List.count_cons] at hl
