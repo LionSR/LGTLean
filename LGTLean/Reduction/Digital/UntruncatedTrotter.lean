@@ -83,7 +83,8 @@ theorem norm_lieStep_iterate_sub_le
         (W (T / N) y))^[N] x.val.1 - U T x.val.1‖ ≤
       ChargeSteps.lieConstant b _ (fun i k ↦ centralDiff (F i) (Sum.elim qE qV i k)) σ χ x T *
         (|T| ^ 2 / N) :=
-  (h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD).norm_lieStep_iterate_sub_le hσ
+  (h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD).norm_lieStep_iterate_sub_le
+    (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F) hσ
     (by rintro (e | v); exacts [.inl (hE e), .inr ⟨B, hV v⟩]) hU hW hχ x T hN
 
 /-- **The second-order Trotter error of lattice gauge theory without a cutoff.** In the notation of
@@ -102,7 +103,8 @@ theorem norm_strangStep_iterate_sub_le {s : ℕ} (hs : ∀ a, (termSites plaq ho
       ChargeSteps.strangConstant b _ (fun i k ↦ centralDiff (F i) (Sum.elim qE qV i k)) σ χ
         s σ₀ (s * χ₀) x T * (|T| ^ 3 / N ^ 2) := by
   have hc := h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD
-  refine hc.norm_strangStep_iterate_sub_le hσ
+  refine hc.norm_strangStep_iterate_sub_le
+    (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F) hσ
     (by rintro (e | v); exacts [.inl (hE e), .inr ⟨B, hV v⟩]) hU hW hχ (fun a ↦ ?_) (fun a ↦ ?_)
     hσ0 (fun a ↦ ?_) (by positivity) x T hN
   · simpa using hs a

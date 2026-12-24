@@ -24,8 +24,8 @@ modes and commutes with the second quantization of every matrix, and that for an
 `D : G →* Matrix n n ℂ` the modes transform as the defining representation and its dual:
 `c†_a ↦ Σ_b c†_b D_{ba}` and `c_a ↦ Σ_b D(g⁻¹)_{ab} c_b`. The site is therefore the matter of a
 gauge system for any group, in particular for `U(N)` and `SU(N)` in their fundamental
-representations, with the parity as Jordan–Wigner string element. For two colours it is the site
-of `LGT.SU2Fermion`, realized there as `ℂ × ℂ² × ℂ`.
+representations, with the parity as Jordan–Wigner string element. For two colours
+`LGT.SU2Fermion` describes it in the basis of the sectors `ℂ ⊕ ℂ² ⊕ ℂ`.
 
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–72 (the fermions `ψ_{x,m}` of `N` colours
 and their parity) and appendix A, lines 466–514 (the groups `U(N)` and `SU(N)`); Zohar and

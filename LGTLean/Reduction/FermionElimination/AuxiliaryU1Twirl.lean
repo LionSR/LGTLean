@@ -363,12 +363,6 @@ theorem auxTwirl_eq_self_iff (χ : M ⊗[ℂ] FluxSpace E) :
     GS.auxTwirl c hW χ = χ ↔ χ ∈ sector (GS.auxGauge c) 1 :=
   ⟨fun h ↦ h ▸ GS.auxTwirl_mem_sector_one c hW χ, GS.auxTwirl_of_mem_sector_one c hW⟩
 
-omit [DecidableEq E] in
-theorem auxTwirl_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) :
-    GS.auxTwirl c hW (GS.auxTwirl c hW χ) = GS.auxTwirl c hW χ := by
-  classical
-  exact GS.auxTwirl_of_mem_sector_one c hW (GS.auxTwirl_mem_sector_one c hW χ)
-
 theorem range_auxTwirl : LinearMap.range (GS.auxTwirl c hW) = sector (GS.auxGauge c) 1 :=
   le_antisymm (LinearMap.range_le_iff_comap.2 (eq_top_iff.2 fun χ _ ↦
       GS.auxTwirl_mem_sector_one c hW χ))
@@ -657,10 +651,6 @@ def evalPhiZeroQuotEquiv :
     ((LinearMap.quotKerEquivRange _).trans
       (LinearEquiv.ofEq _ _ (LinearMap.range_domRestrict _ _)))
 
-theorem evalPhiZeroQuotEquiv_mk (χ : (GS.u1ExtensionRep c).physical) :
-    (GS.evalPhiZeroQuotEquiv c (Submodule.Quotient.mk χ) : M) = evalPhiZero E M χ :=
-  rfl
-
 /-- **The physical states modulo the loop-flux differences are the physical states of total
 charge zero**: `[χ] ↦ ev χ` is a linear equivalence, when the states are sums of states of
 definite auxiliary charges and every vertex is joined to a root `r`. This is the corrected form
@@ -672,12 +662,6 @@ def evalPhiZeroQuotEquivChargeZero (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r 
     ((GS.u1ExtensionRep c).physical ⧸ (Submodule.span ℂ (GS.loopFluxDifferences c)).comap
         (GS.u1ExtensionRep c).physical.subtype) ≃ₗ[ℂ] GS.physicalChargeZero c :=
   (GS.evalPhiZeroQuotEquiv c).trans (LinearEquiv.ofEq _ _ (GS.map_evalPhiZero_physical c hW p))
-
-theorem evalPhiZeroQuotEquivChargeZero_mk (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
-    (p : ∀ v, Λ.Path v r) (χ : (GS.u1ExtensionRep c).physical) :
-    (GS.evalPhiZeroQuotEquivChargeZero c hW p (Submodule.Quotient.mk χ) : M) =
-      evalPhiZero E M χ :=
-  rfl
 
 omit [DecidableEq V] in
 /-- **On a tree, `ev` is an isomorphism** from the physical states of the enlarged theory onto
@@ -691,13 +675,6 @@ def evalPhiZeroEquivOfIsForest (hΛ : Λ.IsForest) (hW : ⨆ q, GS.auxChargeSpac
     (GS.injOn_evalPhiZero_physical c hΛ χ.property χ'.property h)).trans
     ((LinearEquiv.ofEq _ _ (LinearMap.range_domRestrict _ _)).trans
       (LinearEquiv.ofEq _ _ (GS.map_evalPhiZero_physical c hW p)))
-
-omit [DecidableEq V] in
-theorem evalPhiZeroEquivOfIsForest_apply (hΛ : Λ.IsForest)
-    (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V} (p : ∀ v, Λ.Path v r)
-    (χ : (GS.u1ExtensionRep c).physical) :
-    (GS.evalPhiZeroEquivOfIsForest c hΛ hW p χ : M) = evalPhiZero E M χ :=
-  rfl
 
 end GaugeSystem
 

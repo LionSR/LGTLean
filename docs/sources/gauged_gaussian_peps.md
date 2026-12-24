@@ -38,7 +38,7 @@ diagonal in `G`: `F_O(G) = ∫dG'⟨G'|O|G⟩⟨ψ(G')|ψ(G)⟩/‖ψ(G)‖²` (
 **(4) The library.** `LGTLean/States/PEPS` has bosonic tensors on any finite directed multigraph: `LGT.PEPS.gaugeOp_gpeps` (local conditions imply the Gauss law), the converse (`GaugeNecessity.lean`,
 `GaugeNecessityVertex.lean`), corollaries for normal tensors, and the gauging of a PEPS by a finite group (`LGT.PEPS.gaugingMap_peps`). The contraction is a sum over labels; there is no fermionic
 contraction. Also present: `GroupElement.gauge_invariant_iff` (pure gauge, any group), `GroupElement.gauge_tensorBasis`; the fermion site `Λ(ℂⁿ)` (`FermionFock.Fock`, `cdag`, `c`, `secondQ`, `secondQ_mul_cdag`),
-its occupation basis (`FermionFock.basis`) and Hilbert space (`FermionFock.hilbertCAR`, `CARFamily`); two colours explicitly (`SU2Fermion.secondQ : (z, v, w) ↦ (z, Mv, det M · w)`); fermions on several vertices through Jordan–Wigner
+its occupation basis (`FermionFock.basis`) and Hilbert space (`FermionFock.hilbertCAR`, `CARFamily`); two colours in the basis of the sectors (`SU2Fermion.siteBasis`); fermions on several vertices through Jordan–Wigner
 strings (`Gauge/JordanWigner.lean`); links with cutoff (`Realization/CutoffFlux.lean`); the untruncated link on functions (`RepFunctions.gaugeLink`, `coeff`); clock and shift operators (`Examples/ZNClock.lean`).
 Missing: a version of `gauge_invariant_iff` with matter, the truncation statement, contractions in an exterior algebra, Gaussian states, Pfaffian and determinant formulas for overlaps.
 
@@ -79,12 +79,12 @@ Notation: `Λ(ℂⁿ)` is `FermionFock.Fock n`, `Λ(M)` is `FermionFock.secondQ 
 
 | | Proposition | Source | Library | Missing | Difficulty |
 |---|---|---|---|---|---|
-| P1 | For `D : G →* M_2(ℂ)` with `det D(g) = 1` and every linear `ℓ : End Λ(ℂ²) → ℂ`: `(g ↦ ℓ(Λ(D(g)))) ∈ span{1, D_{ab}}` | S 1034–1064 | `SU2Fermion.secondQ`, `RepFunctions.coeff` | nothing | low |
+| P1 | For `D : G →* M_2(ℂ)` with `det D(g) = 1` and every linear `ℓ : End Λ(ℂ²) → ℂ`: `(g ↦ ℓ(Λ(D(g)))) ∈ span{1, D_{ab}}` | S 1034–1064 | `FermionFock.secondQ`, `RepFunctions.coeff` | nothing | low |
 | P1' | [not in paper] For `M ∈ M_n(ℂ)`: `Λ(M)e_S = Σ_{|T|=|S|} det(M_{T,S}) e_T`; so for any `D` into `GL_n` the span in P1 is that of the minors of `D(g)`: on a link only the representations `Λ^k`, `0 ≤ k ≤ n`, occur | suggested by S | `FermionFock.basis`, `secondQ` | compound matrices | low to medium |
 | P2 | On every link the gauged state lies in the span of P1 (P1') | S 1093 | P1 | the state as a function of `Λ(D(g_e))` | low, once the contraction exists |
 | P3 | `P = P* = P²`, `PΨ = Ψ`, `O` a product of operators on distinct links ⇒ `⟨Ψ, ∏U_eΨ⟩ = ⟨Ψ, ∏(PU_eP)Ψ⟩` | S 1081–1091 | tensor-product operators | — | low |
 | P4 | The five-dimensional `U` of `Uop` is `PUP` in the orthonormal basis `1, √2 D_{mn}`, and `(U_{11}U_{22} − U_{12}U_{21})|000⟩ = |000⟩`, `(U_{m1}U_{m2} − U_{m2}U_{m1})|000⟩ = 0` | S 1053, 1071, 1076 | `Examples/SU2Half.lean` | comparison of bases | low |
-| P5 | `D ε Dᵀ = (det D) ε` for `D ∈ M_2`; hence `ε_{mn}l†_mr†_n` is invariant (Statement 2) | S 362–395 | used in `SU2Fermion.secondQ_mul_cdag` | — | low |
+| P5 | `D ε Dᵀ = (det D) ε` for `D ∈ M_2`; hence `ε_{mn}l†_mr†_n` is invariant (Statement 2) | S 362–395 | used in `FermionFock.secondQ_mul_cdag` | — | low |
 | P6 | **Matter-valued criterion.** For a family `ψ : (E → G) → 𝓜` and gauge action `θ` on the matter: `Σ_G|G⟩ ⊗ ψ(G)` is gauge invariant ⇔ `ψ(h·G) = θ_hψ(G)` for all `h, G` (⇐ in paper, ⇒ [not in paper]) | M 390–414 | `gauge_invariant_iff` (trivial matter), `gauge_tensorBasis` | the matter factor | low |
 | P7 | For finite `G`: `⟨Ψ, F(U)Ψ⟩ = Σ_GF(G)‖ψ(G)‖²`, and `‖ψ(h·G)‖ = ‖ψ(G)‖` if `θ` is unitary | M 186–205 | — | inner product on the state space | low |
 | P8 | `⟨Ψ, OΨ⟩ = Σ_G‖ψ(G)‖² F_O(G)` with `F_O(G) = 0` where `ψ(G) = 0` | M 567–584, Z 793 | — | as P7 | low |
@@ -147,7 +147,7 @@ With `ℛ_{mn}(x,y) = (i/2)⟨[ψ_m(x),ψ†_n(y)]⟩` (107). *Printed:* `⟨ψ�
 
 **E8. S 866–872: Gauss transformation at odd vertices.** Note `zwbc16_odd_vertex_gauss_law.tex`, `local-correction`.
 *Printed:* for `x` odd `Θ^P_g = Θ̃^s_gΘ̃^t_gΘ^{s†}_g(x−e₁)Θ^{t†}_g(x−e₂)Θ̃^{p†}_g(x)`. *Corrected:* the last factor is `Θ̃^p_g(x)`. *Doubt:* the odd charge is `−½ψ†σ^{aT}ψ` (211–221), so `−Q_a` in `G_a` (862) gives `+L^a(ψ)`; also 966 differs.
-*Lean:* on `Λ(ℂ²)` with `Θ̃_g = Λ(D(g)ᵀ)`: (ψ†_m ↦ Σ_n D_{mn}(g)ψ†_n): the fiducial operator couples `ψ†` to the gauged leg by `K = Σ_mψ†_m ⊗ f_m`, where the physical left translation sends `f_m ↦ Σ_{m'}D_{m'm}(g⁻¹)f_{m'}` (935). Prove (i) `K` is invariant for all `g` when `Θ̃_g` acts on `ψ†`; (ii) `K` is not invariant for `D(g) = diag(i,−i)` when `Θ̃_g†` acts. *Uses:* `SU2Fermion.secondQ`, `secondQ_mul_cdag`, `RepFunctions.conj_leftHom_linkU`.
+*Lean:* on `Λ(ℂ²)` with `Θ̃_g = Λ(D(g)ᵀ)`: (ψ†_m ↦ Σ_n D_{mn}(g)ψ†_n): the fiducial operator couples `ψ†` to the gauged leg by `K = Σ_mψ†_m ⊗ f_m`, where the physical left translation sends `f_m ↦ Σ_{m'}D_{m'm}(g⁻¹)f_{m'}` (935). Prove (i) `K` is invariant for all `g` when `Θ̃_g` acts on `ψ†`; (ii) `K` is not invariant for `D(g) = diag(i,−i)` when `Θ̃_g†` acts. *Uses:* `FermionFock.secondQ`, `secondQ_mul_cdag`, `RepFunctions.conj_leftHom_linkU`.
 
 **E9. Z 229–234 with 264: the clock and shift relation.** Note `ebcz20_clock_shift.tex`, `local-correction`.
 *Printed:* `P†QP = e^{iδQ}`, `Q|q⟩ = e^{iδq}|q⟩`, `P|q⟩ = |q−1⟩`, `δ = 2π/N`. *Corrected:* `P†QP = e^{−iδ}Q` with these `P, Q` (or `e^{iδ}Q` with `P|q⟩ = |q+1⟩`). *Doubt:* the exponent contains the operator `Q`; and lowering `q` seems to give the opposite sign.
@@ -222,7 +222,7 @@ One `local-correction` note for each paper, only if the passage is cited: `zwbc1
 - **Z:** nothing new to formalize beyond P16; its value is in the notes E5, E6, E2.
 
 First theorem: **P1/P1'**. Statement: for `n` a finite linearly ordered type, `M ∈ M_n(ℂ)` and `S ⊆ n`, `Λ(M)e_S = Σ_{|T|=|S|}det(M_{T,S})e_T`; corollary, for `D : G →* M_2(ℂ)` with `det D = 1` every matrix entry of `Λ(D(g))` is in the span of `1` and the `D(g)_{ab}`.
-The `SU(2)` case alone follows from the definition of `SU2Fermion.secondQ`. Second: **P6**, by the proof of `gauge_invariant_iff`. Third: **P9**; the work is the contraction with signs, and `gaugeOp_gpeps` cannot be used directly.
+The `SU(2)` case alone follows from the definition of `FermionFock.secondQ`. Second: **P6**, by the proof of `gauge_invariant_iff`. Third: **P9**; the work is the contraction with signs, and `gaugeOp_gpeps` cannot be used directly.
 
 ## 8. Outcome in Lean
 

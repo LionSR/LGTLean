@@ -170,14 +170,6 @@ def tensorFockQuotEquiv {r : V} (p : ∀ v, Λ.Path v r) :=
   evalPhiZeroQuotEquivChargeZero (GaugeSystem.tensor Λ link fun _ ↦ FermionFock.matter D)
     (fun _ ↦ fockCharge D) (iSup_auxChargeSpace_tensor_fock_eq_top Λ link) p
 
-theorem tensorFockQuotEquiv_mk {r : V} (p : ∀ v, Λ.Path v r)
-    (χ : ((GaugeSystem.tensor Λ link fun _ ↦ FermionFock.matter D).u1ExtensionRep
-      fun _ ↦ fockCharge D).physical) :
-    (tensorFockQuotEquiv link p (Submodule.Quotient.mk χ) :
-        (⨂[ℂ] _ : V, FermionFock.Fock n) ⊗[ℂ] (⨂[ℂ] e, ML e)) =
-      evalPhiZero E ((⨂[ℂ] _ : V, FermionFock.Fock n) ⊗[ℂ] (⨂[ℂ] e, ML e)) χ :=
-  rfl
-
 /-- **On a tree, the isomorphism of arXiv:1905.00652, lines 828–833, for fermion Fock sites**:
 `ev` identifies the physical states of the enlarged theory with the physical states of total
 charge zero. -/

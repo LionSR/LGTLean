@@ -165,10 +165,6 @@ def wignerHom (k : ℕ) : SU2 →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
   map_one' := wigner_one k
   map_mul' := wigner_coe_mul k
 
-/-- The Wigner representation of `SU(2)` at `g` is `D^j(g)`. -/
-theorem wignerHom_apply (k : ℕ) (g : SU2) : wignerHom k g = wigner k g :=
-  rfl
-
 /-- The Wigner representations of `SU(2)` are continuous. -/
 theorem continuous_wignerHom (k : ℕ) : Continuous (wignerHom k) :=
   (continuous_wigner k).comp continuous_subtypeVal

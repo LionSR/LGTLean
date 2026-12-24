@@ -132,11 +132,6 @@ theorem diag_eq_one {X : (Fin 4 → ℕ) → ℂ} (h : ∀ n, X n = 1) : diagEnd
   funext n
   exact h n
 
-theorem num_add_one_eq (i : Fin 4) :
-    (diagEnd fun n : Fin 4 → ℕ ↦ (n i : ℂ) + 1) = num i + 1 := by
-  rw [num, ← diagEnd_one, ← diagEnd_add]
-  rfl
-
 /-- **`U_L U_L† = 1`** on the whole Fock space. -/
 theorem UL_mul_ULdag : UL * ULdag = 1 := by
   ext i j : 1

@@ -150,10 +150,6 @@ character `χ = LGT.z2Char`. The element `(1, -1)` is represented by `-1`. -/
 abbrev z2Rep (D : G →* Matrix n n ℂ) : G × ℤˣ →* Matrix n n ℂ :=
   auxRep D z2Char
 
-theorem z2Rep_apply (D : G →* Matrix n n ℂ) (x : G × ℤˣ) :
-    z2Rep D x = ((x.2 : ℤ) : ℂ) • D x.1 :=
-  rfl
-
 /-- **`D'(1, -1) = -1`**: the element `z = (1, -1)` of `G × ℤ₂` that the elimination of the
 fermions needs (arXiv:1805.05347, line 406). -/
 theorem z2Rep_one_neg_one (D : G →* Matrix n n ℂ) : z2Rep D (1, -1) = -1 := by
@@ -403,15 +399,6 @@ theorem z2Extension_linkEmb_tmul (e : E) (a : AL e) (b : Qubit) :
 theorem z2Extension_matterEmb (v : V) (a : AM v) :
     (GS.z2Extension hJW q hq).matterEmb v a = GS.matterEmb v a ⊗ₜ 1 :=
   rfl
-
-/-- The enlarged link variable is `U' = U ⊗ Z`. -/
-theorem z2Extension_U (e : E) :
-    (GS.z2Extension hJW q hq).U e = (GS.U e).map (· ⊗ₜ q e pauliZ) :=
-  GS.auxExtension_U qubitLink _ q hq e
-
-theorem z2Extension_Urev (e : E) :
-    (GS.z2Extension hJW q hq).Urev e = (GS.Urev e).map (· ⊗ₜ q e pauliZ) :=
-  GS.auxExtension_Urev qubitLink _ q hq e
 
 /-- The product of the operators `Z` of the auxiliary field along a path, the auxiliary string
 `LGT.GaugeSystem.auxString` of the qubit link; for a plaquette it is the operator

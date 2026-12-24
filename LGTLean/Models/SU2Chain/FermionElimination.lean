@@ -73,10 +73,6 @@ def chainLeft (x : Fin (L + 1)) : Option (Fin L) :=
 @[simp] theorem chainLeft_succ (e : Fin L) : chainLeft e.succ = some e := by
   simp [chainLeft]
 
-theorem chainRight_succ (e : Fin L) :
-    chainRight e.succ = if h : (e : ℕ) + 1 < L then some ⟨e + 1, h⟩ else none :=
-  rfl
-
 theorem chainLeft_castSucc (e : Fin L) :
     chainLeft e.castSucc = if h : 0 < (e : ℕ) then some ⟨e - 1, by omega⟩ else none :=
   rfl
@@ -116,18 +112,6 @@ theorem chainOrder_xiLinks (e : Fin L) :
     rfl
   rw [LinkOrder.xiLinks, (chainOrder L).after_eq hx, (chainOrder L).after_eq hy,
     List.append_nil]
-
-/-- The sign factor of a link `e` with `0 < e`: `ξ_e = P_{e-1}`. -/
-theorem chainOrder_xiLinks_of_pos {e : Fin L} (he : 0 < (e : ℕ)) :
-    (chainOrder L).xiLinks e = [⟨e - 1, by omega⟩] := by
-  rw [chainOrder_xiLinks, chainLeft_castSucc, dite_eq_left he]
-  rfl
-
-/-- The first link has no sign factor: `ξ_0 = 1`. -/
-theorem chainOrder_xiLinks_of_eq_zero {e : Fin L} (he : (e : ℕ) = 0) :
-    (chainOrder L).xiLinks e = [] := by
-  rw [chainOrder_xiLinks, chainLeft_castSucc, dite_eq_right (by omega)]
-  rfl
 
 end Schwinger
 

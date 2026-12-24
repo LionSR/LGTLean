@@ -97,6 +97,13 @@ theorem basisInner_basis [DecidableEq κ] (b : Module.Basis κ ℂ M) (i j : κ)
     Finsupp.single_apply]
   simp [eq_comm]
 
+/-- The inner product does not depend on the indexing of the basis. -/
+theorem basisInner_reindex {κ' : Type*} (b : Module.Basis κ ℂ M) (e : κ ≃ κ') :
+    basisInner (b.reindex e) = basisInner b := by
+  refine LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ ?_
+  rw [basisInner_apply, basisInner_apply, Module.Basis.repr_reindex, Finsupp.sum_equivMapDomain]
+  simp
+
 /-- The inner product is positive semidefinite. -/
 theorem basisInner_self_nonneg (b : Module.Basis κ ℂ M) (u : M) : 0 ≤ basisInner b u u := by
   rw [basisInner_apply]

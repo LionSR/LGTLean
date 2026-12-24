@@ -107,6 +107,19 @@ def formula (W : K → UnitaryFlow E) : List (ℝ × K) → ℝ → E →ₗᵢ[
   | [], _ => 1
   | x :: l, t => formula W l t * W x.2 (t * x.1)
 
+/-- Product formulas of unitary groups that preserve a subspace preserve it. -/
+theorem formula_pow_mem {W : K → UnitaryFlow E} {S : Submodule ℂ E} (hS : ∀ k, (W k).Preserves S)
+    (l : List (ℝ × K)) (t : ℝ) (N : ℕ) {x : E} (hx : x ∈ S) : (formula W l t ^ N) x ∈ S := by
+  have h1 : ∀ y ∈ S, formula W l t y ∈ S := by
+    induction l with
+    | nil => exact fun y hy ↦ hy
+    | cons a l ih => exact fun y hy ↦ ih _ (hS a.2 (t * a.1) y hy)
+  induction N generalizing x with
+  | zero => exact hx
+  | succ N ih =>
+    rw [pow_succ]
+    exact ih (h1 x hx)
+
 /-- **On an invariant subspace, a product formula of unitary groups is the product formula of
 bounded operators** when each group is there the exponential of a bounded operator. -/
 theorem formula_apply_eq {W : K → UnitaryFlow E} {S : Submodule ℂ E} {A : K → E →L[ℂ] E}
@@ -131,22 +144,25 @@ theorem formula_apply_eq {W : K → UnitaryFlow E} {S : Submodule ℂ E} {A : K 
     rw [h2, hA _ _ _ hx, h4]
     rfl
 
-/-- The same for the powers of a product formula. -/
+/-- The same for the powers of a product formula, which preserve the subspace. -/
 theorem formula_pow_apply_eq {W : K → UnitaryFlow E} {S : Submodule ℂ E} {A : K → E →L[ℂ] E}
     (hS : ∀ k, (W k).Preserves S)
     (hA : ∀ k t, ∀ x ∈ S, W k t x = NormedSpace.exp ((-Complex.I * t) • A k) x)
     (l : List (ℝ × K)) (t : ℝ) (N : ℕ) {x : E} (hx : x ∈ S) :
     (formula W l t ^ N) x =
-      (ProductFormula.productFormula (fun k ↦ (-Complex.I) • A k) l t ^ N) x := by
+        (ProductFormula.productFormula (fun k ↦ (-Complex.I) • A k) l t ^ N) x ∧
+      (formula W l t ^ N) x ∈ S := by
   induction N generalizing x with
-  | zero => rfl
+  | zero => exact ⟨rfl, hx⟩
   | succ N ih =>
     obtain ⟨h1, h2⟩ := formula_apply_eq hS hA l t hx
     rw [pow_succ, pow_succ]
     change (formula W l t ^ N) (formula W l t x) =
       (ProductFormula.productFormula (fun k ↦ (-Complex.I) • A k) l t ^ N)
-        (ProductFormula.productFormula (fun k ↦ (-Complex.I) • A k) l t x)
-    rw [ih h2, h1]
+        (ProductFormula.productFormula (fun k ↦ (-Complex.I) • A k) l t x) ∧
+      (formula W l t ^ N) (formula W l t x) ∈ S
+    rw [← h1]
+    exact ih h2
 
 end Formula
 

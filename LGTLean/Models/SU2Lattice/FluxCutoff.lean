@@ -93,7 +93,7 @@ abbrev hermitianTruncatedHamiltonian :
 theorem hermitianTruncatedHamiltonian_eq :
     hermitianTruncatedHamiltonian D hD Λ N plaq β g2 m t = diagTerm D hD Λ g2 m +
       ∑ a, GaugeSystem.fluxTerms (RepBasis.system D (truncatedCoupling D hD N) Λ)
-        (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a := by
+        (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t a := by
   rw [hermitianTruncatedHamiltonian, truncatedHamiltonian, RepBasis.hamiltonian_eq]
   simp only [Fintype.sum_sum_type, PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr,
     GaugeSystem.fluxTerms, Finset.sum_add_distrib, diagTerm]
