@@ -592,3 +592,11 @@ Notes:
   `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
   `t² log r / r`, are false for every odd `r` at short times. The bounds with
   two terms hold.
+- `bccjs15_electric_expansion.tex` (local correction, resolved): the expansion of the
+  electric energy of the Schwinger model in the spins (arXiv:1505.00279, lines 730–736)
+  lacks the factor `¼` in front of the terms of the first order. The corrected identity
+  holds on every chain; the printed operator is a different one on every chain with a link.
+- `sbccj14_boundary_flux.tex` (local correction, resolved): arXiv:1412.0596, line 139,
+  sets `L(0) = 0` for the link to the right of the site 0. The vanishing field is the one to
+  the left of the chain; with the printed value the charge of the site 0 is missing on
+  every link.
