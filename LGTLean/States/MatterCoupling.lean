@@ -111,11 +111,6 @@ theorem evalWord_eq_prod_map [Fintype β] [DecidableEq β] (K : ι → Matrix β
   | nil => rfl
   | cons i w ih => simp [ih]
 
-/-- The trace of a word is invariant under cyclic rotation of the word. -/
-theorem trace_evalWord_append_comm (K : ι → Matrix β β ℂ) (u v : List ι) :
-    (Kraus.evalWord K (u ++ v)).trace = (Kraus.evalWord K (v ++ u)).trace := by
-  rw [Kraus.evalWord_append, Kraus.evalWord_append, Matrix.trace_mul_comm]
-
 /-- **Eliminating a tensor that spans the identity.** If `Σ_b c_b B^b = 1`, the trace of an
 ordered product `U_0 ⋯ U_{N-1}` is the sum over `b_0, …, b_{N-1}` of
 `c_{b_0} ⋯ c_{b_{N-1}} tr(U_0 B^{b_0} ⋯ U_{N-1} B^{b_{N-1}})`. Source: arXiv:1708.00362v2,

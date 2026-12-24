@@ -49,9 +49,6 @@ the reading adopted here. See `docs/paper-gaps/bgmpzc24_big_enough.tex`.
 (`LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`); see
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
 
-**Scope restriction (finite virtual and physical alphabets):** as in `LGT.PEPS.gaugeOp_gpeps`;
-see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main definitions
 
 * `LGT.PEPS.HasInvertibleNeighbourhoods` — invertible neighbourhoods of every link, with the far
@@ -203,10 +200,8 @@ nonzero and gauge invariant, then all link and vertex tensors satisfy their inte
 relations, as in `exists_intertwiners_of_gaugeOp_eq`. Source: arXiv:2410.18947, the corollary at
 lines 1011–1025, with "normal" and "big enough" replaced by the invertible neighbourhoods that its
 proof derives from them (lines 1020–1024); the corollary itself is
-`LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_isNormal`.
-
-**Local fix (nonzero state):** as in `thm:2`; see
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+`LGT.PEPS.exists_intertwiners_of_gaugeOp_eq_of_isNormal`. Carries the local fixes
+of the module docstring. -/
 theorem exists_intertwiners_of_gaugeOp_eq_of_unital [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -262,9 +257,7 @@ arXiv:2410.18947, the corollary at lines 1026–1041 and its proof: `ψ(A)` is t
 state with `B = 1` and trivial link spaces, and `thm:2` applies. Here "normal" and "big enough"
 are replaced by the invertible neighbourhoods of the links at `v₀` that the proof uses; the
 corollary itself is `LGT.PEPS.vertexTensor_invariant_of_onsite_symmetry_of_isNormal`.
-
-**Local fix (nonzero state):** as in `thm:2`; see
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+Carries the local fixes of the module docstring. -/
 theorem vertexTensor_invariant_of_onsite_symmetry [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     {v₀ : V} (Rt Ro : E → Finset (V ⊕ E))
@@ -426,11 +419,8 @@ rectangular (say `2 × 2`) regions, i.e. `A` is normal"), and Molnár, Garre-Rub
 Pérez-García, Schuch and Cirac, arXiv:1804.04964, Section `sec:normal` ("We call a PEPS normal,
 if blocking tensors in certain regions results in injective tensors"). The family `𝒩` is the
 family of "certain regions": the `2 × 2` squares of the square lattice, the `L × K` rectangles of
-arXiv:1804.04964, or the balls of a fixed radius of a general graph.
-
-**Local fix (normal, big enough):** arXiv:2410.18947 does not define a normal state on a
-general graph; this definition, with `LGT.PEPS.IsBigEnough`, is the reading adopted here. See
-`docs/paper-gaps/bgmpzc24_big_enough.tex`. -/
+arXiv:1804.04964, or the balls of a fixed radius of a general graph. The reading of "normal"
+adopted here, as in the module docstring. -/
 def IsNormal [∀ e, DecidableEq (D e)] (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (𝒩 : Set (Finset V)) : Prop :=
   ∀ S ∈ 𝒩, IsInjectiveRegion Λ D A (trivialLinkTensor D) (fullRegion Λ S)
@@ -442,10 +432,8 @@ For normal vertex tensors with respect to `𝒩` these are "the injective region
 constructed for each edge by the normality of the vertex tensors" and which "do not overlap"
 (arXiv:2410.18947, proof of the corollary, lines 1020–1024). Their full regions are invertible
 neighbourhoods of `e` (`def:inj-nbhd`, lines 836–852) in which the far region contains no link at
-the near end (`LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal`).
-
-**Local fix (normal, big enough):** see `LGT.PEPS.IsNormal` and
-`docs/paper-gaps/bgmpzc24_big_enough.tex`. -/
+the near end (`LGT.PEPS.hasInvertibleNeighbourhoods_of_isNormal`). The reading of
+"big enough" adopted here, as in the module docstring. -/
 def IsBigEnough (𝒩 : Set (Finset V)) : Prop :=
   ∀ e : E, ∃ St ∈ 𝒩, ∃ So ∈ 𝒩, Λ.dst e ∈ St ∧ Λ.src e ∈ So ∧ Disjoint St So
 
@@ -503,13 +491,8 @@ relations: there are representations `ρt e` on the target and `ρo e` on the so
 links with `Σ_τ' Rk_e(g)_{ττ'} B_e(τ') = ρt_e(g)⁻¹ B_e(τ)` and
 `Σ_τ' Lk_e(g)_{ττ'} B_e(τ') = B_e(τ) ρo_e(g)` on every link (`thm:1`) and
 `Q_v(g) A_v = gaugeAction ρt ρo⁻¹ g A_v` at every vertex (`thm:2`, `eq:13`).
-Source: arXiv:2410.18947, the corollary at lines 1011–1025.
-
-**Local fix (normal, big enough):** the definitions `LGT.PEPS.IsNormal` and
-`LGT.PEPS.IsBigEnough`; see `docs/paper-gaps/bgmpzc24_big_enough.tex`.
-
-**Local fix (nonzero state):** as in `thm:2`; see
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+Source: arXiv:2410.18947, the corollary at lines 1011–1025. Carries the local fixes
+of the module docstring. -/
 theorem exists_intertwiners_of_gaugeOp_eq_of_isNormal [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -531,13 +514,8 @@ normal on a big enough graph (with respect to the same family of regions), nonze
 under the on-site transformation `Q_{v₀}(g)` for every `g`. Then `Q_{v₀}(g) A_{v₀} = A_{v₀}`
 for every `g`. The source assumes the invariance at every vertex and concludes at every vertex;
 here the invariance at `v₀` gives the conclusion at `v₀`. Source: arXiv:2410.18947, the corollary
-at lines 1026–1041.
-
-**Local fix (normal, big enough):** the definitions `LGT.PEPS.IsNormal` and
-`LGT.PEPS.IsBigEnough`; see `docs/paper-gaps/bgmpzc24_big_enough.tex`.
-
-**Local fix (nonzero state):** as in `thm:2`; see
-`docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
+at lines 1026–1041. Carries the local fixes
+of the module docstring. -/
 theorem vertexTensor_invariant_of_onsite_symmetry_of_isNormal [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     {𝒩 : Set (Finset V)} (hN : IsNormal Λ D A 𝒩) (hbig : IsBigEnough Λ 𝒩) {v₀ : V}

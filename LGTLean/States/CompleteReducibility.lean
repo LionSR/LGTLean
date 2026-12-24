@@ -50,14 +50,11 @@ finite-group statements are its cases.
 The representations of the source are unitary (lines 457–463), and
 `LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_unitary` and
 `LGT.MPS.exists_finrank_elementaryABlock_of_unitary` have its hypotheses, for any group.
-**Scope restriction (continuous representations):** the statements
-`LGT.MPS.exists_elementaryABlock_iff_of_continuous`,
+The companions `LGT.MPS.exists_elementaryABlock_iff_of_continuous`,
 `LGT.MPS.exists_elementaryABlock_iff_of_unitary_of_continuous` and
 `LGT.MPS.exists_finrank_elementaryABlock_of_continuous` take `X` and `Y` continuous for a compact
-group, in place of unitary; the source allows finite or compact Lie groups (line 446) and
-requires the multipliers of a compact Lie group to be continuous (line 456). The multiplier of
-`Y` is that of `X`, the **Local fix** of `LGTLean.States.MatterTensorBlocks` for the misprint at
-line 1203. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+group, in place of unitary. The multiplier of `Y` is that of `X`, the **Local fix** of
+`LGTLean.States.MatterTensorBlocks` for the misprint at line 1203.
 
 The sections on complete reducibility, on the coefficients and on
 `ProjectiveRepresentation.contragredientKronecker` mention no gauge theory; they belong in

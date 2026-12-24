@@ -18,11 +18,9 @@ tensor, which is why gauging a state needs a gauge field.
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Theorem `thm:TrivTensorTrans`
 (line 757, proof at lines 1643–1645), through Lemma `lem:BAAAA_CFequ` (line 1367).
 
-**Scope restriction (normal tensors):** the source states the theorem for a tensor in canonical
-form, a direct sum of normal tensors with weights. This file proves it for a tensor that
-becomes injective after blocking `N` sites, with invariance required on the chain of `N + 1`
-sites only; the canonical form is in `LGTLean/States/LocalSymmetryCF.lean`. See
-`docs/paper-gaps/kmzc17_local_symmetry_normal.tex`.
+This file treats a tensor that becomes injective after blocking `N` sites, with invariance
+required on the chain of `N + 1` sites only. The theorem as stated in the source, for a tensor in
+canonical form, is in `LGTLean/States/LocalSymmetryCF.lean`.
 
 ## Main results
 

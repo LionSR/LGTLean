@@ -52,9 +52,6 @@ of the matrices and their representation property use injectivity of the link te
 relevant leg, the left or right injectivity of `def:lri` (lines 201–229) that the statement omits.
 Same note.
 
-**Scope restriction (finite virtual and physical alphabets):** as in
-`LGT.PEPS.gaugeOp_gpeps`; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.exists_linkEntry_of_gpeps_eq` — the core statement: a change of the tensors on one
@@ -104,10 +101,6 @@ theorem restrict_override_of_disjoint (ω : SiteConfig P K) {R R' : Finset (V �
     (fun x : {x // x ∈ R'} ↦ override ω R φ x.1) = fun x : {x // x ∈ R'} ↦ ω x.1 := by
   funext x
   have hx : x.1 ∉ R := Finset.disjoint_right.mp h x.2
-  simp [override, hx]
-
-theorem override_apply_of_notMem (ω : SiteConfig P K) {R : Finset (V ⊕ E)} (φ : RegionPhys P K R)
-    {x : V ⊕ E} (hx : x ∉ R) : override ω R φ x = ω x := by
   simp [override, hx]
 
 section Finite

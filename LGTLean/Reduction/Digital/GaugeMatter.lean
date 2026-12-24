@@ -25,7 +25,7 @@ matter site (bosonic or fermionic, in any representation) and needs no logarithm
 the relation of the source by the transformation law of the matter
 (`LGT.GaugeSystem.conj_gaugeMatterUnit_creation`), and with Jordan–Wigner fermions it turns the
 free tunnelling along a link into the hopping term of the Kogut–Susskind Hamiltonian
-(`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`).
+(`LGT.GaugeSystem.IsGaugeMatterUnit.conj_hoppingTerm`).
 
 The group-element states of a link are described by complete orthogonal idempotents `P_g` of
 the link algebra, the projections `|g⟩⟨g|`, in which the link variable is diagonal:
@@ -36,7 +36,7 @@ realization (`LGT.GroupElement.isGroupElementBasis_gaugeLink`). The construction
 
 The links of the source's set `eh` start at even vertices and end at odd ones. For such a set the
 interactions commute, and their product conjugates the sum of the free tunnelling terms to the
-sum of the hopping terms (`LGT.GaugeSystem.conj_parallelGaugeMatterUnit`): `W_{eh}` is realized
+sum of the hopping terms (`LGT.GaugeSystem.conj_list_prod_gaugeMatterUnit`): `W_{eh}` is realized
 in one parallel step, exactly.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the matter
@@ -52,15 +52,16 @@ diagonal operator of the link (a phase `det D(g)` on odd sites with the staggeri
 lines 190–200), which commutes with `H_t`. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
-**Scope restriction (finite groups):** the group is finite, with the group-element states of a
-link given by finitely many projections; the source also treats compact Lie groups, where
-`𝒰_W = e^{i φ̂^a Q^a}` (lines 628–633). Documented in
-`docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+The statements about the lattice use only the relations collected in
+`LGT.GaugeSystem.IsGaugeMatterUnit`. The controlled gauge transformation provides them for a finite
+group, with the group-element states of a link given by finitely many projections;
+`LGTLean.Reduction.Digital.GaugeMatterFunction` provides them for a compact group (lines 628–633).
 
 ## Main definitions
 
 * `LGT.Digital.ctrlUnit` — the unit `Σ_g P_g θ_g`.
 * `LGT.GaugeLink.IsGroupElementBasis` — projections onto the group elements of a link.
+* `LGT.GaugeSystem.IsGaugeMatterUnit` — the relations of `𝒰_W` that the source uses.
 * `LGT.GaugeSystem.gaugeMatterUnit` — the interaction `𝒰_W` of a link and the matter at a vertex.
 * `LGT.GaugeSystem.freeHopping`, `LGT.GaugeSystem.hoppingTerm` — `ψ†_x · ψ_y` and `H_t(e)`.
 * `LGT.GaugeSystem.gaugeMatterTerm` — `H_GM(e)`.
@@ -70,11 +71,11 @@ link given by finitely many projections; the source also treats compact Lie grou
 
 * `LGT.GaugeSystem.conj_gaugeMatterUnit_creation` — `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_{mn}`
   (arXiv:1607.08121, lines 635–639).
-* `LGT.GaugeSystem.conj_gaugeMatterUnit_freeHopping` — the free tunnelling along a link
+* `LGT.GaugeSystem.IsGaugeMatterUnit.conj_freeHopping` — the free tunnelling along a link
   becomes the hopping term with the link variable.
-* `LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm` — `H_GM = 𝒰_W H_t 𝒰_W†` (`EqHGM`).
+* `LGT.GaugeSystem.IsGaugeMatterUnit.conj_hoppingTerm` — `H_GM = 𝒰_W H_t 𝒰_W†` (`EqHGM`).
 * `LGT.GaugeSystem.gaugeMatter_evolution` — `𝒰_W e^{c H_t} 𝒰_W† = e^{c H_GM}`.
-* `LGT.GaugeSystem.conj_parallelGaugeMatterUnit`, `LGT.GaugeSystem.parallelGaugeMatter_evolution`
+* `LGT.GaugeSystem.conj_list_prod_gaugeMatterUnit`, `LGT.GaugeSystem.parallelGaugeMatter_evolution`
   — the parallel step over links starting at distinct vertices none of which ends a link of the
   set: `𝒰^{eh}_W 𝒰^{eh}_t 𝒰^{eh†}_W = W_{eh}` (lines 667–684).
 -/
@@ -299,6 +300,14 @@ theorem gaugeMatterUnit_val (x : V) :
       ∑ g, S.linkEmb e (P g) * S.matterEmb x ((S.matter x).charge g) :=
   rfl
 
+variable {S} in
+/-- **The parallel gauge–matter interaction** `𝒰^{eh}_W = Π_{e} 𝒰_W(src e, e)` over a list of
+links, each interacting with the matter at its source. Source: arXiv:1607.08121,
+lines 667–671. -/
+def parallelGaugeMatterUnit {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
+    (l : List E) : 𝒜ˣ :=
+  (l.map fun e ↦ S.gaugeMatterUnit (hQ e) (Λ.src e)).prod
+
 /-- `𝒰_W` conjugates the matter at `x` by `θ_g` on the group element `g` of the link. -/
 theorem conj_gaugeMatterUnit_matterEmb (x : V) (b : AM x) :
     conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP x) (S.matterEmb x b) =
@@ -381,66 +390,101 @@ theorem commute_gaugeMatterUnit_Urev (x : V) (e' : E) (a b : n) :
 
 /-! #### Jordan–Wigner fermions -/
 
-variable (τ : ∀ v, AM v) (hτ : ∀ v, τ v ∈ (S.matter v).invariants)
-include hτ
+/-- **A gauge–matter interaction of the link `e` and the matter at `x`**: a unit `u` of the
+observables with `u ψ†_n(x) u⁻¹ = ψ†_m(x) U_{mn}(e)` and the conjugate relation for `ψ(x)`, that
+commutes with the matter at the other vertices, with the invariant matter operators at `x` and
+with the link variables. This is all the source uses of its `𝒰_W`. Source: arXiv:1607.08121,
+lines 623–648. -/
+structure IsGaugeMatterUnit (e : E) (x : V) (u : 𝒜ˣ) : Prop where
+  /-- `u ψ†_n u⁻¹ = ψ†_m U_{mn}`. -/
+  conj_creation : ∀ a, conjAlgEquiv 𝕜 u (S.creation x a) = (S.creation x ᵥ* S.U e) a
+  /-- `u ψ_m u⁻¹ = (U†)_{mn} ψ_n`. -/
+  conj_annihilation : ∀ a,
+    conjAlgEquiv 𝕜 u (S.annihilation x a) = (S.Urev e *ᵥ S.annihilation x) a
+  /-- `u` commutes with the matter at the other vertices. -/
+  commute_matterEmb_of_ne : ∀ {y : V}, y ≠ x → ∀ b : AM y, Commute (u : 𝒜) (S.matterEmb y b)
+  /-- `u` commutes with the invariant operators of the matter at `x`. -/
+  commute_matterEmb_of_mem_invariants : ∀ {b : AM x}, b ∈ (S.matter x).invariants →
+    Commute (u : 𝒜) (S.matterEmb x b)
+  /-- `u` commutes with the link variables. -/
+  commute_U : ∀ (e' : E) (a b : n), Commute (u : 𝒜) (S.U e' a b)
+  /-- `u` commutes with the reverse link variables. -/
+  commute_Urev : ∀ (e' : E) (a b : n), Commute (u : 𝒜) (S.Urev e' a b)
 
-theorem commute_gaugeMatterUnit_jwStringOn (x : V) (s : Finset V) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.jwStringOn τ s) := by
+/-- The controlled gauge transformation `Σ_g |g⟩⟨g|_e ⊗ θ_g(x)` is a gauge–matter interaction. -/
+theorem isGaugeMatterUnit_gaugeMatterUnit (x : V) :
+    S.IsGaugeMatterUnit e x (S.gaugeMatterUnit hP x) where
+  conj_creation := S.conj_gaugeMatterUnit_creation hP x
+  conj_annihilation := S.conj_gaugeMatterUnit_annihilation hP x
+  commute_matterEmb_of_ne := S.commute_gaugeMatterUnit_matterEmb_of_ne hP
+  commute_matterEmb_of_mem_invariants :=
+    S.commute_gaugeMatterUnit_matterEmb_of_mem_invariants hP x
+  commute_U := S.commute_gaugeMatterUnit_U hP x
+  commute_Urev := S.commute_gaugeMatterUnit_Urev hP x
+
+omit [Fintype G]
+
+variable {S} {e : E} {x : V} {u : 𝒜ˣ} (hu : S.IsGaugeMatterUnit e x u)
+
+variable (τ : ∀ v, AM v) (hτ : ∀ v, τ v ∈ (S.matter v).invariants)
+include hu hτ
+
+theorem IsGaugeMatterUnit.commute_jwStringOn (s : Finset V) :
+    Commute (u : 𝒜) (S.jwStringOn τ s) := by
   refine Finset.noncommProd_commute _ _ _ _ fun l _ ↦ ?_
   by_cases hl : l = x
   · subst hl
-    exact S.commute_gaugeMatterUnit_matterEmb_of_mem_invariants hP l (hτ l)
-  · exact S.commute_gaugeMatterUnit_matterEmb_of_ne hP hl _
+    exact hu.commute_matterEmb_of_mem_invariants (hτ l)
+  · exact hu.commute_matterEmb_of_ne hl _
 
-omit [Fintype G] hτ in
-theorem commute_jwStringOn_linkEmb (s : Finset V) (e' : E) (b : AL e') :
-    Commute (S.jwStringOn τ s) (S.linkEmb e' b) :=
+omit hu hτ in
+theorem commute_jwStringOn_linkEmb (S : GaugeSystem Λ D AL AM 𝒜) (s : Finset V) (e' : E)
+    (b : AL e') : Commute (S.jwStringOn τ s) (S.linkEmb e' b) :=
   (Finset.noncommProd_commute _ _ _ _ fun l _ ↦ S.link_matter_commute e' l b (τ l)).symm
 
 variable [LinearOrder V] [Fintype V]
 
-/-- `𝒰_W` attaches the link variable to the global creation multiplet at `x`. -/
-theorem conj_gaugeMatterUnit_jwCreation (x : V) (a : n) :
-    conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP x) (S.jwCreation τ x a) =
-      (S.jwCreation τ x ᵥ* S.U e) a := by
+/-- `u` attaches the link variable to the global creation multiplet at `x`. -/
+theorem IsGaugeMatterUnit.conj_jwCreation (a : n) :
+    conjAlgEquiv 𝕜 u (S.jwCreation τ x a) = (S.jwCreation τ x ᵥ* S.U e) a := by
   rw [jwCreation, map_mul, conjAlgEquiv_apply_of_commute (a := S.jwString τ x)
-    (S.commute_gaugeMatterUnit_jwStringOn hP τ hτ x _), conj_gaugeMatterUnit_creation]
+    (hu.commute_jwStringOn τ hτ _), hu.conj_creation]
   simp only [vecMul, dotProduct, jwCreation, Finset.mul_sum, mul_assoc]
 
-/-- `𝒰_W` attaches the reverse link variable to the global annihilation multiplet at `x`. -/
-theorem conj_gaugeMatterUnit_jwAnnihilation (x : V) (a : n) :
-    conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP x) (S.jwAnnihilation τ x a) =
-      (S.Urev e *ᵥ S.jwAnnihilation τ x) a := by
+/-- `u` attaches the reverse link variable to the global annihilation multiplet at `x`. -/
+theorem IsGaugeMatterUnit.conj_jwAnnihilation (a : n) :
+    conjAlgEquiv 𝕜 u (S.jwAnnihilation τ x a) = (S.Urev e *ᵥ S.jwAnnihilation τ x) a := by
   rw [jwAnnihilation, map_mul, conjAlgEquiv_apply_of_commute (a := S.jwString τ x)
-    (S.commute_gaugeMatterUnit_jwStringOn hP τ hτ x _), conj_gaugeMatterUnit_annihilation]
+    (hu.commute_jwStringOn τ hτ _), hu.conj_annihilation]
   simp only [mulVec, dotProduct, jwAnnihilation, Finset.mul_sum, ← mul_assoc]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   have hc : Commute (S.jwString τ x) (S.Urev e a b) := S.commute_jwStringOn_linkEmb τ _ e _
   rw [hc.eq]
 
-theorem commute_gaugeMatterUnit_jwCreation_of_ne {x y : V} (hy : y ≠ x) (a : n) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.jwCreation τ y a) :=
-  (S.commute_gaugeMatterUnit_jwStringOn hP τ hτ x _).mul_right
-    (S.commute_gaugeMatterUnit_matterEmb_of_ne hP hy _)
+theorem IsGaugeMatterUnit.commute_jwCreation_of_ne {y : V} (hy : y ≠ x) (a : n) :
+    Commute (u : 𝒜) (S.jwCreation τ y a) :=
+  (hu.commute_jwStringOn τ hτ _).mul_right (hu.commute_matterEmb_of_ne hy _)
 
-theorem commute_gaugeMatterUnit_jwAnnihilation_of_ne {x y : V} (hy : y ≠ x) (a : n) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.jwAnnihilation τ y a) :=
-  (S.commute_gaugeMatterUnit_jwStringOn hP τ hτ x _).mul_right
-    (S.commute_gaugeMatterUnit_matterEmb_of_ne hP hy _)
+theorem IsGaugeMatterUnit.commute_jwAnnihilation_of_ne {y : V} (hy : y ≠ x) (a : n) :
+    Commute (u : 𝒜) (S.jwAnnihilation τ y a) :=
+  (hu.commute_jwStringOn τ hτ _).mul_right (hu.commute_matterEmb_of_ne hy _)
 
-omit hτ
+omit hu hτ
 
+variable (S) in
 /-- **The free tunnelling** `ψ†_x · ψ_y = Σ_m ψ†_m(x) ψ_m(y)` between two vertices, with no link
 variable. Source: arXiv:1607.08121, lines 640–644. -/
 def freeHopping (x y : V) : 𝒜 :=
   S.jwCreation τ x ⬝ᵥ S.jwAnnihilation τ y
 
+variable (S) in
 /-- **The free tunnelling term of a link** `H_t(e) = t ψ†_x ψ_y + t' ψ†_y ψ_x` from the source
 `x` to the target `y` of `e`; for `t' = t̄` this is `λ (ψ†_m(x) ψ_m(y) + h.c.)`. Source:
 arXiv:1607.08121, lines 640–644. -/
 def hoppingTerm (t t' : 𝕜) (e : E) : 𝒜 :=
   t • S.freeHopping τ (Λ.src e) (Λ.dst e) + t' • S.freeHopping τ (Λ.dst e) (Λ.src e)
 
+variable (S) in
 /-- **The gauge–matter term of a link** `H_GM(e) = t ψ†_x U_e ψ_y + t' ψ†_y U_e† ψ_x`, the hopping
 terms of the Kogut–Susskind Hamiltonian along `e` and back. Source: arXiv:1607.08121,
 lines 410–418 and 614–618. -/
@@ -448,45 +492,50 @@ def gaugeMatterTerm (t t' : 𝕜) (e : E) : 𝒜 :=
   t • S.fermionHopping τ (.forward e (.nil (Λ.dst e))) +
     t' • S.fermionHopping τ (.backward e (.nil (Λ.src e)))
 
-include hτ
+section Source
 
-/-- **`𝒰_W` gauges the free tunnelling along its link**: conjugating `ψ†_x · ψ_y` by `𝒰_W(x, e)`,
-for `e` from `x` to `y ≠ x`, gives the hopping term `ψ†_x U_e ψ_y`. Source: arXiv:1607.08121,
-lines 635–648. -/
-theorem conj_gaugeMatterUnit_freeHopping (he : Λ.src e ≠ Λ.dst e) :
-    conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP (Λ.src e)) (S.freeHopping τ (Λ.src e) (Λ.dst e)) =
+omit hu
+variable (hs : S.IsGaugeMatterUnit e (Λ.src e) u)
+include hs hτ
+
+/-- **The interaction gauges the free tunnelling along its link**: conjugating `ψ†_x · ψ_y` by
+`𝒰_W(x, e)`, for `e` from `x` to `y ≠ x`, gives the hopping term `ψ†_x U_e ψ_y`. Source:
+arXiv:1607.08121, lines 635–648. -/
+theorem IsGaugeMatterUnit.conj_freeHopping (he : Λ.src e ≠ Λ.dst e) :
+    conjAlgEquiv 𝕜 u (S.freeHopping τ (Λ.src e) (Λ.dst e)) =
       S.fermionHopping τ (.forward e (.nil (Λ.dst e))) := by
   rw [fermionHopping, wilsonLine_forward, wilsonLine_nil, Matrix.mul_one, dotProduct_mulVec,
     freeHopping, dotProduct, map_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [map_mul, conj_gaugeMatterUnit_jwCreation _ _ τ hτ, conjAlgEquiv_apply_of_commute
-    (S.commute_gaugeMatterUnit_jwAnnihilation_of_ne hP τ hτ he.symm a)]
+  rw [map_mul, hs.conj_jwCreation τ hτ, conjAlgEquiv_apply_of_commute
+    (hs.commute_jwAnnihilation_of_ne τ hτ he.symm a)]
 
 /-- The free tunnelling back along the link becomes `ψ†_y U_e† ψ_x`. Source: arXiv:1607.08121,
 lines 635–648. -/
-theorem conj_gaugeMatterUnit_freeHopping_rev (he : Λ.src e ≠ Λ.dst e) :
-    conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP (Λ.src e)) (S.freeHopping τ (Λ.dst e) (Λ.src e)) =
+theorem IsGaugeMatterUnit.conj_freeHopping_rev (he : Λ.src e ≠ Λ.dst e) :
+    conjAlgEquiv 𝕜 u (S.freeHopping τ (Λ.dst e) (Λ.src e)) =
       S.fermionHopping τ (.backward e (.nil (Λ.src e))) := by
   rw [fermionHopping, wilsonLine_backward, wilsonLine_nil, Matrix.mul_one, freeHopping,
     dotProduct, dotProduct, map_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [map_mul, conj_gaugeMatterUnit_jwAnnihilation _ _ τ hτ, conjAlgEquiv_apply_of_commute
-    (S.commute_gaugeMatterUnit_jwCreation_of_ne hP τ hτ he.symm a)]
+  rw [map_mul, hs.conj_jwAnnihilation τ hτ, conjAlgEquiv_apply_of_commute
+    (hs.commute_jwCreation_of_ne τ hτ he.symm a)]
 
 /-- **`H_GM = 𝒰_W H_t 𝒰_W†`** (`EqHGM`): the interaction of the link with the matter at its
 source turns the free tunnelling term of the link into its gauge–matter term. Source:
 arXiv:1607.08121, `EqHGM`, lines 644–648. -/
-theorem conj_gaugeMatterUnit_hoppingTerm (he : Λ.src e ≠ Λ.dst e) (t t' : 𝕜) :
-    conjAlgEquiv 𝕜 (S.gaugeMatterUnit hP (Λ.src e)) (S.hoppingTerm τ t t' e) =
-      S.gaugeMatterTerm τ t t' e := by
-  rw [hoppingTerm, gaugeMatterTerm, map_add, map_smul, map_smul,
-    S.conj_gaugeMatterUnit_freeHopping hP τ hτ he,
-    S.conj_gaugeMatterUnit_freeHopping_rev hP τ hτ he]
+theorem IsGaugeMatterUnit.conj_hoppingTerm (he : Λ.src e ≠ Λ.dst e) (t t' : 𝕜) :
+    conjAlgEquiv 𝕜 u (S.hoppingTerm τ t t' e) = S.gaugeMatterTerm τ t t' e := by
+  rw [hoppingTerm, gaugeMatterTerm, map_add, map_smul, map_smul, hs.conj_freeHopping τ hτ he,
+    hs.conj_freeHopping_rev τ hτ he]
 
-omit hτ [LinearOrder V] [Fintype V] in
-theorem commute_gaugeMatterUnit_wilsonLine (x : V) :
-    ∀ {y z : V} (p : Λ.Path y z) (a b : n),
-      Commute (S.gaugeMatterUnit hP x : 𝒜) (S.wilsonLine p a b)
+end Source
+
+include hu
+
+omit [LinearOrder V] [Fintype V] in
+theorem IsGaugeMatterUnit.commute_wilsonLine :
+    ∀ {y z : V} (p : Λ.Path y z) (a b : n), Commute (u : 𝒜) (S.wilsonLine p a b)
   | _, _, .nil _, a, b => by
     rw [wilsonLine_nil, one_apply]
     split
@@ -495,89 +544,73 @@ theorem commute_gaugeMatterUnit_wilsonLine (x : V) :
   | _, _, .forward e' p, a, b => by
     rw [wilsonLine_forward, mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
-      (S.commute_gaugeMatterUnit_U hP x e' a c).mul_right
-        (commute_gaugeMatterUnit_wilsonLine x p c b)
+      (hu.commute_U e' a c).mul_right (commute_wilsonLine p c b)
   | _, _, .backward e' p, a, b => by
     rw [wilsonLine_backward, mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
-      (S.commute_gaugeMatterUnit_Urev hP x e' a c).mul_right
-        (commute_gaugeMatterUnit_wilsonLine x p c b)
+      (hu.commute_Urev e' a c).mul_right (commute_wilsonLine p c b)
+
+include hτ
 
 /-- `𝒰_W(x, e)` commutes with every hopping term whose end points differ from `x`. -/
-theorem commute_gaugeMatterUnit_fermionHopping {x y z : V} (hy : y ≠ x) (hz : z ≠ x)
-    (p : Λ.Path y z) : Commute (S.gaugeMatterUnit hP x : 𝒜) (S.fermionHopping τ p) := by
-  refine Commute.sum_right _ _ _ fun a _ ↦
-    (S.commute_gaugeMatterUnit_jwCreation_of_ne hP τ hτ hy a).mul_right ?_
+theorem IsGaugeMatterUnit.commute_fermionHopping {y z : V} (hy : y ≠ x) (hz : z ≠ x)
+    (p : Λ.Path y z) : Commute (u : 𝒜) (S.fermionHopping τ p) := by
+  refine Commute.sum_right _ _ _ fun a _ ↦ (hu.commute_jwCreation_of_ne τ hτ hy a).mul_right ?_
   exact Commute.sum_right _ _ _ fun b _ ↦
-    (S.commute_gaugeMatterUnit_wilsonLine hP x p a b).mul_right
-      (S.commute_gaugeMatterUnit_jwAnnihilation_of_ne hP τ hτ hz b)
+    (hu.commute_wilsonLine p a b).mul_right (hu.commute_jwAnnihilation_of_ne τ hτ hz b)
 
-theorem commute_gaugeMatterUnit_freeHopping {x y z : V} (hy : y ≠ x) (hz : z ≠ x) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.freeHopping τ y z) :=
-  Commute.sum_right _ _ _ fun a _ ↦
-    (S.commute_gaugeMatterUnit_jwCreation_of_ne hP τ hτ hy a).mul_right
-      (S.commute_gaugeMatterUnit_jwAnnihilation_of_ne hP τ hτ hz a)
+theorem IsGaugeMatterUnit.commute_freeHopping {y z : V} (hy : y ≠ x) (hz : z ≠ x) :
+    Commute (u : 𝒜) (S.freeHopping τ y z) :=
+  Commute.sum_right _ _ _ fun a _ ↦ (hu.commute_jwCreation_of_ne τ hτ hy a).mul_right
+    (hu.commute_jwAnnihilation_of_ne τ hτ hz a)
 
 /-- `𝒰_W(x, e)` commutes with the free tunnelling term of a link not touching `x`. -/
-theorem commute_gaugeMatterUnit_hoppingTerm {x : V} {e' : E} (h₁ : Λ.src e' ≠ x)
-    (h₂ : Λ.dst e' ≠ x) (t t' : 𝕜) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.hoppingTerm τ t t' e') :=
-  ((S.commute_gaugeMatterUnit_freeHopping hP τ hτ h₁ h₂).smul_right t).add_right
-    ((S.commute_gaugeMatterUnit_freeHopping hP τ hτ h₂ h₁).smul_right t')
+theorem IsGaugeMatterUnit.commute_hoppingTerm {e' : E} (h₁ : Λ.src e' ≠ x) (h₂ : Λ.dst e' ≠ x)
+    (t t' : 𝕜) : Commute (u : 𝒜) (S.hoppingTerm τ t t' e') :=
+  ((hu.commute_freeHopping τ hτ h₁ h₂).smul_right t).add_right
+    ((hu.commute_freeHopping τ hτ h₂ h₁).smul_right t')
 
 /-- `𝒰_W(x, e)` commutes with the gauge–matter term of a link not touching `x`. -/
-theorem commute_gaugeMatterUnit_gaugeMatterTerm {x : V} {e' : E} (h₁ : Λ.src e' ≠ x)
-    (h₂ : Λ.dst e' ≠ x) (t t' : 𝕜) :
-    Commute (S.gaugeMatterUnit hP x : 𝒜) (S.gaugeMatterTerm τ t t' e') :=
-  ((S.commute_gaugeMatterUnit_fermionHopping hP τ hτ h₁ h₂ _).smul_right t).add_right
-    ((S.commute_gaugeMatterUnit_fermionHopping hP τ hτ h₂ h₁ _).smul_right t')
+theorem IsGaugeMatterUnit.commute_gaugeMatterTerm {e' : E} (h₁ : Λ.src e' ≠ x)
+    (h₂ : Λ.dst e' ≠ x) (t t' : 𝕜) : Commute (u : 𝒜) (S.gaugeMatterTerm τ t t' e') :=
+  ((hu.commute_fermionHopping τ hτ h₁ h₂ _).smul_right t).add_right
+    ((hu.commute_fermionHopping τ hτ h₂ h₁ _).smul_right t')
+
+omit hu
 
 /-! #### The parallel step -/
-
-omit hτ in
-variable {S} in
-/-- **The parallel gauge–matter interaction** `𝒰^{eh}_W = Π_{e} 𝒰_W(src e, e)` over a list of
-links, each interacting with the matter at its source. Source: arXiv:1607.08121,
-lines 667–671. -/
-def parallelGaugeMatterUnit {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
-    (l : List E) : 𝒜ˣ :=
-  (l.map fun e ↦ S.gaugeMatterUnit (hQ e) (Λ.src e)).prod
 
 /-- **The parallel step over a set of links is exact**: if the links of `l` start at distinct
 vertices and no link of `l` ends where one starts, as for the even horizontal links (`eh`),
 the product of the interactions `𝒰_W(src e, e)` conjugates the sum of the free tunnelling terms
 into the sum of the gauge–matter terms. Source: arXiv:1607.08121, lines 652–684. -/
-theorem conj_parallelGaugeMatterUnit {Q : ∀ e, G → AL e}
-    (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e)) (t t' : E → 𝕜) :
+theorem conj_list_prod_gaugeMatterUnit {u : E → 𝒜ˣ}
+    (hu : ∀ e, S.IsGaugeMatterUnit e (Λ.src e) (u e)) (t t' : E → 𝕜) :
     ∀ (l : List E), (l.map Λ.src).Nodup → (∀ e ∈ l, ∀ e' ∈ l, Λ.src e ≠ Λ.dst e') →
-      conjAlgEquiv 𝕜 (parallelGaugeMatterUnit hQ l)
-          (l.map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum =
+      conjAlgEquiv 𝕜 (l.map u).prod (l.map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum =
         (l.map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum
-  | [], _, _ => by simp [parallelGaugeMatterUnit]
+  | [], _, _ => by simp
   | e :: l, hl, hsd => by
     rw [List.map_cons, List.nodup_cons] at hl
     have hne : ∀ e' ∈ l, Λ.src e' ≠ Λ.src e := fun e' he' h ↦
       hl.1 (h ▸ List.mem_map_of_mem he')
     have hsd' : ∀ e₁ ∈ l, ∀ e₂ ∈ l, Λ.src e₁ ≠ Λ.dst e₂ := fun e₁ h₁ e₂ h₂ ↦
       hsd e₁ (List.mem_cons_of_mem e h₁) e₂ (List.mem_cons_of_mem e h₂)
-    have hc : Commute (parallelGaugeMatterUnit hQ l : 𝒜) (S.hoppingTerm τ (t e) (t' e) e) := by
-      refine Digital.commute_list_prod_units fun u hu ↦ ?_
-      obtain ⟨e', he', rfl⟩ := List.mem_map.mp hu
-      exact S.commute_gaugeMatterUnit_hoppingTerm (hQ e') τ hτ
-        (fun h ↦ hne e' he' h.symm)
+    have hc : Commute ((l.map u).prod : 𝒜) (S.hoppingTerm τ (t e) (t' e) e) := by
+      refine Digital.commute_list_prod_units fun v hv ↦ ?_
+      obtain ⟨e', he', rfl⟩ := List.mem_map.mp hv
+      exact (hu e').commute_hoppingTerm τ hτ (fun h ↦ hne e' he' h.symm)
         (fun h ↦ hsd e' (List.mem_cons_of_mem e he') e List.mem_cons_self h.symm) _ _
-    have hc' : Commute (S.gaugeMatterUnit (hQ e) (Λ.src e) : 𝒜)
-        (l.map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum := by
+    have hc' : Commute (u e : 𝒜) (l.map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum := by
       refine Digital.commute_list_sum fun b hb ↦ ?_
       obtain ⟨e', he', rfl⟩ := List.mem_map.mp hb
-      exact S.commute_gaugeMatterUnit_gaugeMatterTerm (hQ e) τ hτ (hne e' he')
+      exact (hu e).commute_gaugeMatterTerm τ hτ (hne e' he')
         (fun h ↦ hsd e List.mem_cons_self e' (List.mem_cons_of_mem e he') h.symm) _ _
-    rw [parallelGaugeMatterUnit, List.map_cons, List.prod_cons, List.map_cons, List.sum_cons,
+    rw [List.map_cons, List.prod_cons, List.map_cons, List.sum_cons,
       List.map_cons, List.sum_cons, map_add, conjAlgEquiv_mul, conjAlgEquiv_mul,
-      ← parallelGaugeMatterUnit, conjAlgEquiv_apply_of_commute hc,
-      conj_parallelGaugeMatterUnit hQ t t' l hl.2 hsd', conjAlgEquiv_apply_of_commute hc',
-      S.conj_gaugeMatterUnit_hoppingTerm (hQ e) τ hτ
-        (hsd e List.mem_cons_self e List.mem_cons_self)]
+      conjAlgEquiv_apply_of_commute hc, conj_list_prod_gaugeMatterUnit hu t t' l hl.2 hsd',
+      conjAlgEquiv_apply_of_commute hc',
+      (hu e).conj_hoppingTerm τ hτ (hsd e List.mem_cons_self e List.mem_cons_self)]
 
 end GaugeSystem
 
@@ -594,7 +627,7 @@ theorem exp_conjAlgEquiv {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℂ �
 
 namespace GaugeSystem
 
-variable {G : Type*} [Group G] [Fintype G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
   {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*} {𝒜 : Type*}
   [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
   [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜] [CompleteSpace 𝒜] (S : GaugeSystem Λ D AL AM 𝒜)
@@ -606,25 +639,22 @@ include hτ
 at its source, letting the fermions tunnel freely and undoing the interaction evolves by the
 gauge–matter term, `𝒰_W e^{c H_t} 𝒰_W† = e^{c H_GM}`; with `c = -iτ` this is the realization of
 `H_GM(x, k)` of arXiv:1607.08121, lines 652–658. -/
-theorem gaugeMatter_evolution {e : E} {P : G → AL e} (hP : (S.link e).IsGroupElementBasis P)
+theorem gaugeMatter_evolution {e : E} {u : 𝒜ˣ} (hu : S.IsGaugeMatterUnit e (Λ.src e) u)
     (he : Λ.src e ≠ Λ.dst e) (t t' c : ℂ) :
-    (S.gaugeMatterUnit hP (Λ.src e) : 𝒜) * exp (c • S.hoppingTerm τ t t' e) *
-        ↑(S.gaugeMatterUnit hP (Λ.src e))⁻¹ =
-      exp (c • S.gaugeMatterTerm τ t t' e) := by
-  rw [← S.conj_gaugeMatterUnit_hoppingTerm hP τ hτ he, ← map_smul, exp_conjAlgEquiv,
+    (u : 𝒜) * exp (c • S.hoppingTerm τ t t' e) * ↑u⁻¹ = exp (c • S.gaugeMatterTerm τ t t' e) := by
+  rw [← hu.conj_hoppingTerm τ hτ he, ← map_smul, exp_conjAlgEquiv,
     conjAlgEquiv_apply]
 
 /-- **The parallel gauge–matter step is exact**: `𝒰^{eh}_W 𝒰^{eh}_t 𝒰^{eh†}_W = W_{eh}` with
 `𝒰^{eh}_t = e^{c Σ_e H_t(e)}` and `W_{eh} = e^{c Σ_e H_GM(e)}`, for links starting at distinct
 vertices none of which ends a link of the set. Source: arXiv:1607.08121, lines 667–684. -/
-theorem parallelGaugeMatter_evolution {Q : ∀ e, G → AL e}
-    (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e)) (t t' : E → ℂ) (c : ℂ) (l : List E)
+theorem parallelGaugeMatter_evolution {u : E → 𝒜ˣ}
+    (hu : ∀ e, S.IsGaugeMatterUnit e (Λ.src e) (u e)) (t t' : E → ℂ) (c : ℂ) (l : List E)
     (hl : (l.map Λ.src).Nodup) (hsd : ∀ e ∈ l, ∀ e' ∈ l, Λ.src e ≠ Λ.dst e') :
-    (parallelGaugeMatterUnit hQ l : 𝒜) *
-        exp (c • (l.map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum) *
-        ↑(parallelGaugeMatterUnit hQ l)⁻¹ =
+    ((l.map u).prod : 𝒜) * exp (c • (l.map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum) *
+        ↑(l.map u).prod⁻¹ =
       exp (c • (l.map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum) := by
-  rw [← S.conj_parallelGaugeMatterUnit τ hτ hQ t t' l hl hsd, ← map_smul, exp_conjAlgEquiv,
+  rw [← conj_list_prod_gaugeMatterUnit τ hτ hu t t' l hl hsd, ← map_smul, exp_conjAlgEquiv,
     conjAlgEquiv_apply]
 
 end GaugeSystem

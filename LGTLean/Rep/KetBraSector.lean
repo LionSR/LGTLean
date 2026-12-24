@@ -113,20 +113,6 @@ def ketBraVec (j j' : E → ι) :
     funext b
     simp
 
-omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [Fintype E] [DecidableEq E] in
-theorem ketBraVec_apply (j j' : E → ι)
-    (M : Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ)
-    (b : ∀ x : E ⊕ E, d (Sum.elim j j' x) × d (Sum.elim j j' x)) :
-    ketBraVec d j j' M b = M (ketBraIdxEquiv d j j' b).1 (ketBraIdxEquiv d j j' b).2 :=
-  rfl
-
-omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [Fintype E] [DecidableEq E] in
-theorem ketBraVec_symm_apply (j j' : E → ι)
-    (F : (∀ x : E ⊕ E, d (Sum.elim j j' x) × d (Sum.elim j j' x)) → ℂ)
-    (a : ∀ e, d (j e) × d (j e)) (a' : ∀ e, d (j' e) × d (j' e)) :
-    (ketBraVec d j j').symm F a a' = F ((ketBraIdxEquiv d j j').symm (a, a')) :=
-  rfl
-
 variable (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
 
 /-- **The sector action of the ket and the reversed bra is the sector action on the ket times
@@ -338,16 +324,6 @@ def blockSpinNetwork (j j' : E → ι)
     (T : ∀ v, VertexIdx (Λ.sum Λ.reverse) d (Sum.elim j j') v → ℂ) :
     Matrix (∀ e, d (j e) × d (j e)) (∀ e, d (j' e) × d (j' e)) ℂ :=
   (ketBraVec d j j').symm fun b ↦ ∏ v, T v (vertexEquiv (Λ.sum Λ.reverse) (Sum.elim j j') b v)
-
-omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [Fintype E] [DecidableEq E]
-  [DecidableEq V] in
-theorem blockSpinNetwork_apply (j j' : E → ι)
-    (T : ∀ v, VertexIdx (Λ.sum Λ.reverse) d (Sum.elim j j') v → ℂ)
-    (a : ∀ e, d (j e) × d (j e)) (a' : ∀ e, d (j' e) × d (j' e)) :
-    blockSpinNetwork d Λ j j' T a a' =
-      ∏ v, T v (vertexEquiv (Λ.sum Λ.reverse) (Sum.elim j j')
-        ((ketBraIdxEquiv d j j').symm (a, a')) v) :=
-  rfl
 
 /-- **Block spin networks of intertwiners intertwine the sector actions.** -/
 theorem blockSpinNetwork_mem_blockIntertwiners (j j' : E → ι)

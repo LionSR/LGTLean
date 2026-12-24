@@ -118,10 +118,6 @@ def comap {H : Type*} [Group H] (f : H →* G) (m : Matter D A) : Matter (D.comp
     rw [map_inv]
     exact m.charge_ψ (f h)
 
-theorem comap_charge {H : Type*} [Group H] (f : H →* G) (m : Matter D A) (h : H) :
-    (m.comap f).charge h = m.charge (f h) :=
-  rfl
-
 /-! ### Twist by a character -/
 
 /-- Conjugation by a unit is unchanged when the unit is multiplied by a scalar. -/

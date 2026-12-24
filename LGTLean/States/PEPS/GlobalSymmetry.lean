@@ -24,9 +24,6 @@ multiplicative, so the global transformation is the product over all vertices of
 transformations at one vertex, and a state fixed by each of these is fixed by every gauge
 transformation.
 
-**Scope restriction (finite virtual and physical alphabets):** as in `LGT.PEPS.gaugeOp_gpeps`;
-see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.network_physicalMap_eq_self` — a product of operators on the sites fixes the state

@@ -152,11 +152,6 @@ plaquette term of the quantum double model. Source: arXiv:1409.3085v2, lines 603
 def flatProjector {x : V} (ℓ : Λ.Path x x) : Module.End 𝕜 (PureState 𝕜 G V E) :=
   holonomyOp ℓ fun h : G ↦ if h = 1 then 1 else 0
 
-theorem flatProjector_tensorBasis {x : V} (ℓ : Λ.Path x x) (m : V → Unit) (g : E → G) :
-    flatProjector ℓ (tensorBasis 𝕜 m g) =
-      (if ℓ.holonomy g = 1 then 1 else 0 : 𝕜) • tensorBasis 𝕜 m g :=
-  holonomyOp_tensorBasis ℓ _ m g
-
 /-- The flatness projector is the projection onto the conjugacy class of the identity, whose
 only element is the identity. -/
 theorem flatProjector_eq_classProjector {x : V} (ℓ : Λ.Path x x) :

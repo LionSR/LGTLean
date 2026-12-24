@@ -26,6 +26,7 @@ import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
@@ -108,17 +109,12 @@ import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
-import LGTLean.Models.FiniteGroupFermion.Colour
-import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
-import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
-import LGTLean.Models.FiniteGroupFermion.TrotterClosedFormSharp
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
-import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
@@ -149,7 +145,9 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
+import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
+import LGTLean.Models.RepBasisLattice.StrongCoupling
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
@@ -191,6 +189,9 @@ import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
+import LGTLean.Realization.CompactFourier
+import LGTLean.Realization.CompactLink
+import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
@@ -244,6 +245,7 @@ import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
+import LGTLean.Reduction.Digital.GaugeMatterFunction
 import LGTLean.Reduction.Digital.GaugeMatterStator
 import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.Magnetic
@@ -251,6 +253,7 @@ import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Reduction.Digital.StatorHilbert
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterBoundary
 import LGTLean.Reduction.Digital.TrotterBoundaryPairs
@@ -345,6 +348,7 @@ import LGTLean.States.MPOGauging.Fusion
 import LGTLean.States.MPOGauging.GaugedMPS
 import LGTLean.States.MPOGauging.GaugingMap
 import LGTLean.States.MPOGauging.LocalOperator
+import LGTLean.States.MPOGauging.ResidualSymmetry
 import LGTLean.States.MPOGauging.Subgroup
 import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
@@ -360,6 +364,7 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
+import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

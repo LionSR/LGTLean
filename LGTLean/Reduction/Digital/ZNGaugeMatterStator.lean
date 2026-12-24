@@ -45,9 +45,7 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 1336–1341), the sequence on the P-stator (lines 1343–1349), and steps 1(a)–1(f) of the
 complete sequence (lines 1379–1397).
 
-**Scope restriction (finite dimensions):** as in `LGTLean.Reduction.Digital.Stator`. The source
-states the sequence for `ℤ_3`; it is stated here for every `N`. Documented in
-`docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+The source states the sequence for `ℤ_3`; it is stated here for every `N`.
 
 ## Main definitions
 
