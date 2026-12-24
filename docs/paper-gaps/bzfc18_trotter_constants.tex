@@ -313,6 +313,24 @@ keeps the uncorrected $\lambda_{GM}^2\frac54$, which is $\frac52$; the
 second-order line is consistent with \texttt{secondordertrott} and so carries
 the two omitted triples and the source's sharp constants.
 
+\paragraph{The digital circuits of lines 236--525.}
+\texttt{LGTLean/Reduction/Digital/HypercubicStep.lean} and
+\texttt{LGTLean/Models/FiniteGroupFermion/DigitalHypercubic.lean} realize the time step by circuits
+on the periodic lattice $(\mathbb Z_L)^d$ with $L$ even. The source works on an open cubic lattice
+with a compact or finite group. The lattice must be even for the cubes to have a parity, and the
+group finite for the control in $|\tilde e\rangle$ to be a normalized state; an infinite compact
+group remains open. The source
+numbers the planes $12$, $31$, $23$ and orients each plaquette accordingly. The formalization labels
+the parts by the plane $\mu<\nu$ and the parity of the cube, which gives the same terms because both
+orientations of every plaquette occur in $H_B$, and proves the magnetic step for every order of
+these parts. The control of an odd cube is that of an even cube moved by one site in a fixed
+direction $\hat\kappa$. The source
+states its error bounds for the order \texttt{Trott} (line 560), while its time step has the order
+\texttt{sequence} (line 520). The first-order bound depends only on the norms
+$\lVert[H_j,H_k]\rVert$ of the unordered pairs and holds for both orders
+(\texttt{ProductFormula.norm\_exp\_sub\_trotter\_perm\_le}). The second-order bound is proved for the order
+\texttt{Trott}.
+
 Open: the coefficient algebra of the representation basis of a compact group, whose link entries do not commute.
 
 \end{document}

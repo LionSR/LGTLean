@@ -390,6 +390,28 @@ and the Wilson loops followed to the left and down have the coefficient $-i^L$, 
 to the right and up. The source does not discuss periodic boundary conditions; this is an
 extension.
 
+\paragraph{Higher dimensions.} The source says at line 457 that the method generalizes to any
+dimension, including $3+1$, and gives no formulas. On the torus $(\mathbb Z_L)^d$ with $L\ge2$,
+order the links at every vertex as the outgoing links in the directions $1,\dots,d$, followed by
+the incoming links in the directions $1,\dots,d$; for $d=2$ this is the order right, up, left,
+down. For the link $e=(x,\mu)$ from $x$ to $x+\hat\mu$,
+\[
+\xi_e=\prod_{\nu>\mu}P_{(x,\nu)}\prod_{\nu}P_{(x-\hat\nu,\nu)}
+\prod_{\nu>\mu}P_{(x+\hat\mu-\hat\nu,\nu)},
+\]
+a product of $3d-2\mu$ operators for $\mu=1,\dots,d$: $7$, $5$, $3$ for $d=3$. The incoming link
+of $x+\hat\mu$ in the direction $\nu$ is written with its own source. For the plaquette at $x$ in
+the directions $\mu<\nu$, with links $a=(x,\mu)$, $b=(x+\hat\mu,\nu)$, $c=(x+\hat\nu,\mu)$,
+$d=(x,\nu)$, the coefficient is $1$ and $\xi_p=P_aP_b\prod_{\ell\in M}P_\ell$, with $M$ the links
+that lie strictly between the two links of the plaquette in the order at each of its four corners.
+There are $2(d-1)+2(\nu-\mu)$ factors in all: $6$ or $8$ for $d=3$. For $d=2$, $M=\{e,f\}$ of
+Fig.~2d. Straight strings of $1\le N<L$ links have the coefficient $-i^N$ of \texttt{mestr}. The
+transformed dual Gauss law is $Y_aY_bZ_cZ_d\prod_MX\,\tilde\Psi=-\tilde\Psi$ in every plane. The
+auxiliary $\mathbb Z_2$ field has $2^d$ topological sectors instead of the four of line 446,
+labelled by the windings $w\in\{\pm1\}^d$; in the sector $w$ the enlarged Hamiltonian is equivalent
+to the one whose hopping across $x_\mu=0$ is multiplied by $w_\mu$. This is an extension of the
+source.
+
 \paragraph{The open chain.} The source works in two space dimensions and says that the method
 generalizes to one (line 457). On the open chain with the order right, left at every site, the
 sign factor of the link $e$ from the site $e$ to $e+1$ is $\xi_e=P_{e-1}$, and $\xi_0=1$. For the
@@ -468,6 +490,23 @@ strings are \texttt{LGT.FermionElimination.Setup.globalConj\_torusMeson},
 Hamiltonian of the abelian model on the torus is
 \texttt{LGT.FluxMatter.globalConj\_fermionicHamiltonian\_torus} in
 \texttt{LGTLean/Models/FluxMatter/TorusFermionElimination.lean}.
+
+The order on the hypercubic torus is \texttt{LGT.FermionElimination.hypercubicOrder} in
+\texttt{LGTLean/Reduction/FermionElimination/HypercubicOrder.lean}, with
+\texttt{hypercubicOrder\_xiLinks}, \texttt{hypercubicOrder\_pathCoeff\_plaquette},
+\texttt{LGT.FermionElimination.Setup.pathXi\_hypercubicPlaquette} and
+\texttt{globalConj\_hypercubicMeson}. The transformed Hamiltonians are
+\texttt{LGT.GaugeSystem.globalConj\_fermionicHamiltonian\_hypercubic} and
+\texttt{z2Extension\_globalConj\_fermionicHamiltonian\_hypercubic}, and the dual Gauss law
+\texttt{z2Extension\_gauss3\_hypercubic\_iff}, in
+\texttt{LGTLean/Reduction/FermionElimination/HypercubicHamiltonian.lean}; the sectors are
+\texttt{LGT.GaugeSystem.eq\_sum\_hypercubicSectors} and
+\texttt{compress\_z2Extension\_fermionicHamiltonian\_hypercubicSector} in
+\texttt{LGTLean/Reduction/FermionElimination/Z2HypercubicSectors.lean}. The instances with
+untruncated links and fermions of $N$ colours are
+\texttt{LGT.RepBasisLattice.globalConj\_hypercubicHamiltonian} and
+\texttt{fockZ2\_globalConj\_hypercubicHamiltonian} in
+\texttt{LGTLean/Models/RepBasisLattice/HypercubicFermionElimination.lean}.
 
 The $SU(2)$ instance is in \texttt{LGTLean/Models/SU2Lattice/FermionElimination.lean}: for the
 untruncated link and every coupling \texttt{LGT.SU2Lattice.RepBasis.globalConj\_hamiltonian},

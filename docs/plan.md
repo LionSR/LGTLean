@@ -27,8 +27,19 @@ representation basis, where operators act on finitely supported wave
 functions; no analysis is needed for them. Truncations are compressions of an
 untruncated representation, compared with it by a theorem.
 
-Out of scope: the Euclidean formulation, the continuum limit, and the analytic
-theory of the untruncated Hamiltonian on `L²` of the gauge group.
+Since 2026-12-23 the goal includes a fourth level:
+
+4. an **analytic statement on `L²` of the gauge group or for the lattice
+   measure**: the untruncated Kogut–Susskind Hamiltonian as a self-adjoint
+   operator, infinite volume, the Euclidean formulation with its transfer
+   matrix, and the continuum limit.
+
+Level 4 is Stages 11–15. It comes after the algebraic statements, which it does
+not replace, and is ordered so that every stage ends with a theorem without
+unproved hypotheses that other work can cite. The target theorems, the proof
+sketches and the literature are in [`mass_gap.md`](mass_gap.md). None of these
+stages claims the mass gap of the four-dimensional continuum theory, which is
+open.
 
 ## 2. Architecture
 
@@ -293,6 +304,45 @@ belong in QICLean.
 | energy penalty, at all energies and long times | local Schrieffer–Wolff at every order for `λ Σ_x N_x + H` on any net of local algebras; for the best order an error quasi-exponentially small in `λ` and conservation of `Σ_x N_x` for times as long (1509.05386, `thm: mainstatic`, `thm: conservation d`) | the violation of the Gauss law under `λ Σ_v G_v²` or `λ Σ_v c_v G_v` (2007.00668) |
 | product formula | order `p` with nested commutators (1912.08854), in any Banach algebra where the exponentials are contractions | electric, magnetic and matter terms on any lattice (1804.02082) |
 | truncation of the link space | leakage and truncation of the Hamiltonian for `H = H_W + H_R`, `H_W` changing a quantum number by at most one (2110.06942) | `U(1)` flux, `SU(2)` spin, bosonic matter |
+
+### Stage 11. A gapped nonabelian model in two space dimensions at every coupling
+
+The heat-bath Hamiltonian `Σ_e (1 − E_e)` of the two-dimensional Wilson weight:
+frustration free, gauge invariant, with a gap uniform in the volume for every
+finite gauge group and every `β`. Finite-dimensional, so it uses the matrix
+layers and QICLean's two-projection gap criterion as they are. Compact gauge groups
+follow after Stage 13. Sketch: `mass_gap.md`, section 2.
+
+### Stage 12. The strong-coupling gap of the Kogut–Susskind Hamiltonian
+
+A gap theorem in QICLean, without gauge theory, for a sum of gapped single-site terms with a
+product ground state perturbed by small bounded terms of finite range, uniform in the volume
+and in the local dimensions; then the Kogut–Susskind Hamiltonian with its
+magnetic term for finite groups, truncated `U(1)` and truncated `SU(2)`, with
+constants independent of the volume and of the truncation. Sketch:
+`mass_gap.md`, section 3.
+
+### Stage 13. The untruncated Hamiltonian on `L²` and infinite volume
+
+Peter–Weyl identification of the finitely supported link space with a dense
+subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
+spectrum as the limit of the truncated spectra; the gap of Stage 12 without
+truncation; the infinite-volume ground state.
+
+### Stage 14. The Euclidean formulation
+
+The Wilson measure on finite lattices of any dimension, in particular three and
+four. In order: decay of correlations with some couplings arbitrary and the
+others small (arXiv:2611.39042), first for finite groups; reflection positivity,
+the transfer matrix and its gap; the finite-size criterion by doubling, with
+certified seeds in dimension three; the Kogut–Susskind Hamiltonian as the
+anisotropic limit. The finite-group part needs nothing from Stage 13. Sketch: `mass_gap.md`, section 4.
+
+### Stage 15. The continuum limit
+
+First two space-time dimensions, where the heat-kernel action is invariant under
+subdivision. In higher dimensions only reductions: theorems whose open
+hypothesis is one explicit statement, displayed as a hypothesis and never as an axiom.
 
 ## 4. Existing material to reuse
 
@@ -713,6 +763,17 @@ Stage 5:
   boundary conditions, vanishes off `Π_p σ^z_p = 1` and is injective on it; the four images
   together are the gauge-invariant subspace (`Examples/Z2Square/TorusDuality.lean`; not in the
   sources; scope note `z2_square_scope.tex`)
+- [x] the phases of staggered fermions on the hypercubic torus of any dimension: the dispersion
+  relations with and without phases, the impossibility of producing the phases by a transformation
+  of the fermions for `d ≥ 2` (against 1303.5040, lines 1614–1616), and their equivalence with the
+  opposite sign of the plaquette terms (`Examples/StaggeredPhases.lean`), for any lattice and
+  gauge group in `Gauge/LinkPhase.lean`; note `zcr13_staggered_phases.tex`
+- [x] the self-duality of the `ℤ_N` theory in `3 + 1` dimensions, which 1503.02312 (lines
+  1046–1050) and 1303.5040 state without proof: electric–magnetic duality for any incidence matrix
+  of links and plaquettes over `ℤ_N` (`Reduction/FluxDuality.lean`), and on the periodic cubic
+  lattice the exchange of the couplings, of electric flux and of 't Hooft's twist, with the
+  gauge-invariant space the direct sum of the `N³` electric flux sectors
+  (`Examples/CubicSelfDuality.lean`; scope note `zcr16_zn_self_duality.tex`)
 - [x] the Wilson and 't Hooft loops of the `ℤ₂` torus (`Examples/Z2Square/TorusLoops.lean`): gauge
   invariance, commutation with the Hamiltonian (the Wilson loops only at `κ = 0`), the two-qubit
   Pauli action on the four ground states and its irreducibility, and the duality sectors as joint
@@ -742,6 +803,13 @@ Stage 6:
   for abelian `G`, `4` for `ℤ₂` (equal to the toric-code ground space,
   `Examples/Z2Square/QuantumDouble.lean`), `8` for `D₃` (`Examples/D3QuantumDouble.lean`);
   scope note `qd_torus_scope.tex`
+- [x] the same ground space on the hypercubic torus `(ℤ_L)^d` for every `d` and `L ≥ 1`
+  (`Models/PureGauge/QuantumDoubleHypercubic.lean`): gauge orbits of flat configurations are the
+  commuting `d`-tuples up to conjugation, `Hom(ℤ^d, G)/G`, from the action of `ℕ^d` by transport
+  along the links (`Realization/HypercubicWindings.lean`); times `|G|` this is the number of commuting `(d + 1)`-tuples (Burnside);
+  `|G|^d` for abelian `G`, so `8` for the three-dimensional toric code, and `21` for `D₃` on the
+  cubic torus, also for the magnetic Hamiltonian of its two-dimensional representation
+  (`Examples/D3QuantumDoubleCubic.lean`)
 - [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
   for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
   condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is
@@ -970,6 +1038,27 @@ Stage 9:
   electric and magnetic energies of the pure `U(1)` theory with no cutoff of the fluxes
   (`LGT.PureFlux.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le`,
   `Models/PureFlux/Trotter.lean`)
+- [x] the digital algorithm of 1804.02082 in three dimensions, stated for every `d` (lines
+  236–437, 501–525): on the periodic lattice `(ℤ_L)^d`, `L` even, with one control in every even
+  cube, moved by one site for the odd cubes, the plaquettes of one plane and one parity use
+  pairwise disjoint links (`Gauge/Lattices/HypercubicCubes.lean`); the circuit of each of the
+  parts of `HamTrot` acts on `|ψ⟩ ⊗ |e, …, e⟩` as the evolution of that part, for any matrix gauge
+  system with links in the group element basis (`LGT.Digital.cubeCircuit_mul_attachKet`,
+  `Reduction/Digital/HypercubicStep.lean`), also when all interactions pass through the controls
+  (`LGT.Digital.controlledGaugeMatterStep_mul_attachKet`, `ControlledGaugeMatter.lean`)
+- [x] the same for staggered fermions with a character of a finite group, with no further
+  hypothesis (`Models/FiniteGroupFermion/DigitalHypercubic.lean`): the time step `sequence`
+  (`sequence_mul_attachKet`; `sequence_three_mul_attachKet` with the six gauge–matter factors of
+  `d = 3`), its gauge invariance, and the closed bounds `firstordertrott` and `secondordertrott`
+  for `N` digital steps (`norm_sequence_pow_mul_attachKet_sub_le`,
+  `norm_trott_pow_mul_attachKet_sub_le`, `norm_symmetricTrott_pow_mul_attachKet_sub_le`); the
+  first-order bound holds for every order of the parts
+  (`ProductFormula.norm_exp_sub_trotter_perm_le`)
+- [x] the implementation of `D_N` lattice gauge theory from interactions of two atoms (lines
+  634–1098, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
+  inversion of the control's rotation that the source omits; without it a plaquette is measured in
+  `ℤ_3 × ℤ_2` (`shiftGate_plaquette`, `exists_trace_plaquette_ne`); the magnetic, gauge–matter and
+  electric terms (`docs/paper-gaps/bzfc18_d3_implementation.tex`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts with matter, for `SU(2)`, and at
   order greater than two; one bound for truncation, Trotter error and gauge violation together
@@ -1163,6 +1252,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   closed path, the physical space is the sum of the four sectors (`eq_sum_torusSectors`), and
   `H_w` flips the hopping across the two seams (`Z2TorusSectors.lean`); windings and integration
   moved to `Gauge/Lattices/SquareTorusWindings.lean`
+- [x] the fermion elimination of 1805.05347 in every dimension (announced without formulas at line
+  457), on the hypercubic torus `(ℤ_L)^d`, `L ≥ 2`, in particular `d = 3`: with the outgoing links
+  in the order of the directions and then the incoming ones (`hypercubicOrder`), every plaquette
+  has the coefficient `1` and `ξ_p = P_a P_b ∏_M P`, with `M` the links between those of the
+  plaquette at each corner, and straight strings the coefficient `-i^N` (`HypercubicOrder.lean`);
+  the transformed Hamiltonian of any gauge system, directly for `D(z) = -1` and with the auxiliary
+  `ℤ₂` field for any group, and the dual law `Y_a Y_b Z_c Z_d ∏_M X = -1` in every plane
+  (`HypercubicHamiltonian.lean`); the `2^d` topological sectors, eight for `d = 3`, with periodic
+  or antiperiodic hopping in each direction (`Z2HypercubicSectors.lean`); untruncated links in the
+  representation basis with fermions of `N` colours, `SU(3)` included
+  (`Models/RepBasisLattice/HypercubicFermionElimination.lean`)
 - [x] the lattice with an outside vertex `Lattice.withOutside` and the open rectangle
   `openRectangle` of Fig. 3a, connected, with the equivalence for both parities
   (`Gauge/Lattices/OutsideVertex.lean`, `Z2OpenLattice.lean`)
@@ -1784,7 +1884,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
-  spectrum of the closure stays out of scope
+  spectrum of the closure belongs to Stage 13
 - [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
@@ -1917,8 +2017,7 @@ aside):
   `th:unpaired`, lines 991–1035; `α(k)` and `β(k)` checked numerically)
 - the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
   `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
-  `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
-  fermions in three dimensions on `claude/elegant-planck-i5o5xg`
+  `claude/happy-albattani-miwr7n`
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
@@ -1939,4 +2038,5 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Later stages are not started.
+Stages 11–15 (`mass_gap.md`) are not started; Stage 11 is next. Its first step is the
+two-region estimate of `mass_gap.md`, section 2.2.
