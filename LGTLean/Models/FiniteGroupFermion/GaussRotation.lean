@@ -101,7 +101,7 @@ theorem exists_rotation_protection (hWT : ∀ j, W j ∈ hS.net.region (T j)) (�
           (couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ₀) κ₀ κ' ≤
           2 * Real.pi / ((2 ^ N : ℕ) * x) →
         ∀ (v : V) (k : ℕ),
-        letI 𝒞 := chargeRotation (fun v ↦ 1 - S.gaussProjector v) a (2 ^ N) univ *
+        letI 𝒞 := chargeUnitary (fun v ↦ 1 - S.gaussProjector v) a (2 ^ N) univ *
           exp ((-x) • (Complex.I • ((𝕂).fermionicHamiltonian τ + ∑ j, W j)))
         ‖star (𝒞 ^ k) * S.gaussProjector v * 𝒞 ^ k - S.gaussProjector v‖ ≤
           2 * (energyScale (couplingStrength g p s b r (Fintype.card n) ε μ β₀ t₀ δ κ₀) κ₀ κ' /
@@ -130,10 +130,10 @@ theorem exists_rotation_protection (hWT : ∀ j, W j ∈ hS.net.region (T j)) (�
   refine ⟨a, ha, fun {κ₀ κ' x} hx hκ' hκ hν v k ↦ ?_⟩
   simp only [strength_termBounds] at h1
   have h2 := h1 hx hκ' hκ hν v k
-  set 𝒞 := chargeRotation (fun v ↦ 1 - S.gaussProjector v) a (2 ^ N) univ *
+  set 𝒞 := chargeUnitary (fun v ↦ 1 - S.gaussProjector v) a (2 ^ N) univ *
     exp ((-x) • (Complex.I • ((𝕂).fermionicHamiltonian τ + ∑ j, W j))) with h𝒞
   have h3 : 𝒞 ^ k ∈ unitary _ := pow_mem (mul_mem
-    (chargeRotation_mem_unitary hS.isSelfAdjoint_gaussLaw a _ _)
+    (chargeUnitary_mem_unitary hS.isSelfAdjoint_gaussLaw a _ _)
     (exp_smul_I_smul_mem_unitary (hH.add (isSelfAdjoint_sum _ fun j _ ↦ hW j)) _)) k
   have h4 : star (𝒞 ^ k) * S.gaussProjector v * 𝒞 ^ k - S.gaussProjector v =
       -(star (𝒞 ^ k) * (1 - S.gaussProjector v) * 𝒞 ^ k - (1 - S.gaussProjector v)) := by

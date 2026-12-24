@@ -103,9 +103,9 @@ theorem rotation_protection_of_terms {ι : Type*} [Fintype ι] {T : ι → Finse
     (hS : S₀.Nonempty)
     (hsep : ∀ Z, P Z → #Z ≤ R → ∀ v ∈ S₀, v ∈ Z → SeparatesMod G a M Z v) {K : A}
     (hK : K ∈ 𝔄.region S₀) (hKG : ∀ X, (∀ v ∈ S₀, Commute X (G v)) → Commute X K) (k : ℕ) :
-    ‖star ((chargeRotation G a M univ *
+    ‖star ((chargeUnitary G a M univ *
           stepProd (fun j ↦ exp ((-τ) • (Complex.I • ∑ i, w j i • h i))) p) ^ k) * K *
-        (chargeRotation G a M univ *
+        (chargeUnitary G a M univ *
           stepProd (fun j ↦ exp ((-τ) • (Complex.I • ∑ i, w j i • h i))) p) ^ k - K‖ ≤
       2 * ‖K‖ * (energyScale (ω * J) κ₀ κ' / (2 * Real.pi / (M * τ)) *
           Real.exp ((κ₀ - κ') * #S₀) +
@@ -178,9 +178,9 @@ theorem exists_rotation_protection {m : ℕ} (hm1 : 1 ≤ m)
         (∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J) →
         κ' * (R + 1) / Real.log 2 * energyScale (ω * J) κ₀ κ' ≤ 2 * Real.pi / ((m ^ N : ℕ) * τ) →
         ∀ (v : V) (k : ℕ),
-        ‖star ((chargeRotation G a (m ^ N) univ *
+        ‖star ((chargeUnitary G a (m ^ N) univ *
               stepProd (fun j ↦ exp ((-τ) • (Complex.I • ∑ i, w j i • h i))) p) ^ k) * G v *
-            (chargeRotation G a (m ^ N) univ *
+            (chargeUnitary G a (m ^ N) univ *
               stepProd (fun j ↦ exp ((-τ) • (Complex.I • ∑ i, w j i • h i))) p) ^ k - G v‖ ≤
           2 * ‖G v‖ * (energyScale (ω * J) κ₀ κ' / (2 * Real.pi / ((m ^ N : ℕ) * τ)) *
               Real.exp (κ₀ - κ') +
@@ -247,9 +247,9 @@ theorem exists_rotation_protection (hτ : ∀ v, τ v * τ v = 1) {Q : V → �
       ∀ {κ₀ κ' ε : ℝ}, 0 < ε → Real.log 2 ≤ 2 * κ' → κ' < κ₀ →
         κ' * (R + 1) / Real.log 2 * energyScale (B.strength κ₀) κ₀ κ' ≤
           2 * Real.pi / ((m ^ N : ℕ) * ε) → ∀ (v : V) (k : ℕ),
-        ‖star ((chargeRotation Q a (m ^ N) univ *
+        ‖star ((chargeUnitary Q a (m ^ N) univ *
               exp ((-ε) • (Complex.I • (∑ i, h i + ∑ j, W j)))) ^ k) * Q v *
-            (chargeRotation Q a (m ^ N) univ *
+            (chargeUnitary Q a (m ^ N) univ *
               exp ((-ε) • (Complex.I • (∑ i, h i + ∑ j, W j)))) ^ k - Q v‖ ≤
           2 * ‖Q v‖ * (energyScale (B.strength κ₀) κ₀ κ' /
               (2 * Real.pi / ((m ^ N : ℕ) * ε)) * Real.exp (κ₀ - κ') +

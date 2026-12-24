@@ -87,10 +87,10 @@ theorem exists_rotation_protection (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {f : �
           energyScale (couplingStrength g p l b r 1 ε μ β₀ t₀ δ κ₀) κ₀ κ' ≤
           2 * Real.pi / (((2 * g * f + 2) ^ N : ℕ) * x) →
         ∀ (v : V) (k : ℕ),
-        ‖star ((chargeRotation (gaussOp c Λ F s) a ((2 * g * f + 2) ^ N) univ *
+        ‖star ((chargeUnitary (gaussOp c Λ F s) a ((2 * g * f + 2) ^ N) univ *
               exp ((-x) • (Complex.I • ((model c Λ F s h m plaq β t).fermionicHamiltonian
                 (fun _ ↦ parity ℂ) + ∑ j, W j)))) ^ k) * gaussOp c Λ F s v *
-            (chargeRotation (gaussOp c Λ F s) a ((2 * g * f + 2) ^ N) univ *
+            (chargeUnitary (gaussOp c Λ F s) a ((2 * g * f + 2) ^ N) univ *
               exp ((-x) • (Complex.I • ((model c Λ F s h m plaq β t).fermionicHamiltonian
                 (fun _ ↦ parity ℂ) + ∑ j, W j)))) ^ k - gaussOp c Λ F s v‖ ≤
           2 * ‖gaussOp c Λ F s v‖ *
@@ -161,7 +161,7 @@ theorem exists_rotation_protection_truncated (f : ℕ) (s : (Fin d → ZMod L) �
           2 * Real.pi / (((4 * d * f + 2) ^ (2 * R - 1) ^ d : ℕ) * x) →
         ∀ (v : Fin d → ZMod L) (k : ℕ),
         letI Q := gaussOp Circle.toUnits (hypercubicTorus L d) (fun _ ↦ FluxLink.truncated f) s
-        letI 𝒞 := chargeRotation Q a ((4 * d * f + 2) ^ (2 * R - 1) ^ d) univ *
+        letI 𝒞 := chargeUnitary Q a ((4 * d * f + 2) ^ (2 * R - 1) ^ d) univ *
           exp ((-x) • (Complex.I •
             ((hypercubicModel Circle.toUnits (fun _ ↦ FluxLink.truncated f) s
               (fun _ l ↦ (e₀ : ℝ) ^ 2 / 2 * (l.val : ℝ) ^ 2) m t lamB).fermionicHamiltonian

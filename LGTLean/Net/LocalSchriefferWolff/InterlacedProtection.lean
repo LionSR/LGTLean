@@ -292,14 +292,14 @@ variable {G : V → A} (hG : ∀ v, IsSelfAdjoint (G v)) (hint : ∀ v, HasInteg
 
 include hG in
 omit [DecidableEq V] in
-theorem chargeRotation_mem_unitary (M : ℕ) (Λ : Finset V) :
-    chargeRotation G a M Λ ∈ unitary A :=
+theorem chargeUnitary_mem_unitary (M : ℕ) (Λ : Finset V) :
+    chargeUnitary G a M Λ ∈ unitary A :=
   PeriodicAverage.exp_smul_I_smul_mem_unitary (isSelfAdjoint_charge_sum hG a Λ) _
 
 include hG hint hcomm in
 omit [DecidableEq V] in
 /-- The rotation has the period `M`. -/
-theorem chargeRotation_pow_eq_one (hM : 0 < M) (Λ : Finset V) : chargeRotation G a M Λ ^ M = 1 := by
+theorem chargeUnitary_pow_eq_one (hM : 0 < M) (Λ : Finset V) : chargeUnitary G a M Λ ^ M = 1 := by
   let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
   have hM' : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
   set N := ∑ u ∈ Λ, (a u : ℝ) • G u with hN
@@ -307,7 +307,7 @@ theorem chargeRotation_pow_eq_one (hM : 0 < M) (Λ : Finset V) : chargeRotation 
     exp_two_pi_sum_eq_one Λ G a hcomm fun v ↦ (hint v).exp_eq_one (hG v)
   have h2 : M • ((-(2 * Real.pi / M)) • (Complex.I • N)) = -((2 * Real.pi) • (Complex.I • N)) := by
     rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_neg, mul_div_cancel₀ _ hM', neg_smul]
-  rw [chargeRotation, ← exp_nsmul, ← hN, h2]
+  rw [chargeUnitary, ← exp_nsmul, ← hN, h2]
   have h3 := exp_add_of_commute (Commute.refl ((2 * Real.pi) • (Complex.I • N))).neg_right
   rw [add_neg_cancel, exp_zero, h1, one_mul] at h3
   exact h3.symm
@@ -320,21 +320,21 @@ theorem _root_.ManyBody.LocalNet.commute_of_mem_closure (𝔄 : LocalNet ℂ V A
 
 omit [DecidableEq V] in
 /-- The conjugation `X ↦ R* X R` by the rotation is the flow of the sum of the charges. -/
-theorem star_chargeRotation_mul_mul (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) (Λ : Finset V) (X : A) :
-    star (chargeRotation G a M Λ) * X * chargeRotation G a M Λ =
+theorem star_chargeUnitary_mul_mul (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) (Λ : Finset V) (X : A) :
+    star (chargeUnitary G a M Λ) * X * chargeUnitary G a M Λ =
       PeriodicAverage.flow (∑ u ∈ Λ, (a u : ℝ) • G u) (2 * Real.pi / M) X := by
-  rw [PeriodicAverage.flow, chargeRotation, star_exp, star_smul, star_smul,
+  rw [PeriodicAverage.flow, chargeUnitary, star_exp, star_smul, star_smul,
     (isSelfAdjoint_charge_sum hG a Λ).star_eq, star_trivial, Complex.star_def, Complex.conj_I,
     neg_smul, neg_smul, smul_neg, neg_neg]
 
 include hcomm in
 /-- **The rotation acts on a region by the charges in the region**: if `X` commutes with `G_u` for
 `u ∉ Z`, `Z ⊆ Λ`, then `R_Λ* X R_Λ = R_Z* X R_Z`. -/
-theorem star_chargeRotation_mul_mul_eq (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) {Z Λ : Finset V}
+theorem star_chargeUnitary_mul_mul_eq (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) {Z Λ : Finset V}
     {X : A} (hX : ∀ u ∉ Z, Commute X (G u)) :
-    star (chargeRotation G a M Λ) * X * chargeRotation G a M Λ =
-      star (chargeRotation G a M (Λ ∩ Z)) * X * chargeRotation G a M (Λ ∩ Z) := by
-  rw [star_chargeRotation_mul_mul a hG, star_chargeRotation_mul_mul a hG,
+    star (chargeUnitary G a M Λ) * X * chargeUnitary G a M Λ =
+      star (chargeUnitary G a M (Λ ∩ Z)) * X * chargeUnitary G a M (Λ ∩ Z) := by
+  rw [star_chargeUnitary_mul_mul a hG, star_chargeUnitary_mul_mul a hG,
     ← sum_inter_add_sum_sdiff Λ Z]
   refine PeriodicAverage.flow_generator_add _ (Commute.sum_left _ _ _ fun u _ ↦
     Commute.sum_right _ _ _ fun w _ ↦ ((hcomm u w).smul_left _).smul_right _) ?_
@@ -345,12 +345,12 @@ variable (hmem : ∀ v, G v ∈ 𝔄.region {v})
 include hcomm hmem in
 omit [DecidableEq V] in
 /-- The conjugation by the rotation preserves the closed local algebras. -/
-theorem star_chargeRotation_mul_mul_mem (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) {Z : Finset V}
+theorem star_chargeUnitary_mul_mul_mem (hG : ∀ v, IsSelfAdjoint (G v)) (M : ℕ) {Z : Finset V}
     (Λ : Finset V) {X : A} (hX : X ∈ 𝔄.closure.region Z) :
-    star (chargeRotation G a M Λ) * X * chargeRotation G a M Λ ∈ 𝔄.closure.region Z := by
+    star (chargeUnitary G a M Λ) * X * chargeUnitary G a M Λ ∈ 𝔄.closure.region Z := by
   classical
-  rw [star_chargeRotation_mul_mul_eq hcomm a hG M (𝔄.commute_of_mem_closure hmem hX),
-    star_chargeRotation_mul_mul a hG]
+  rw [star_chargeUnitary_mul_mul_eq hcomm a hG M (𝔄.commute_of_mem_closure hmem hX),
+    star_chargeUnitary_mul_mul a hG]
   refine PeriodicAverage.flow_mem _ (𝔄.isClosed_closure Z) (sum_mem fun u hu ↦ ?_) hX
   rw [← Complex.coe_smul]
   exact (𝔄.closure.region Z).smul_mem (𝔄.closure.mono
@@ -360,18 +360,18 @@ include hcomm hmem hint in
 omit [DecidableEq V] in
 /-- **An operator on a region that is invariant under the rotation commutes with the charges that
 the rotation separates on this region.** -/
-theorem commute_of_star_chargeRotation_mul_mul_eq (hG : ∀ v, IsSelfAdjoint (G v)) {a : V → ℤ}
+theorem commute_of_star_chargeUnitary_mul_mul_eq (hG : ∀ v, IsSelfAdjoint (G v)) {a : V → ℤ}
     (hM : 0 < M) {Z Λ : Finset V} (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.closure.region Z)
-    (h : star (chargeRotation G a M Λ) * X * chargeRotation G a M Λ = X) {v : V}
+    (h : star (chargeUnitary G a M Λ) * X * chargeUnitary G a M Λ = X) {v : V}
     (hsep : v ∈ Z → SeparatesMod G a M Z v) : Commute X (G v) := by
   classical
   by_cases hvZ : v ∈ Z
-  · refine commute_of_commute_chargeRotation hG hcomm hint hM hvZ (hsep hvZ) ?_
-    rw [star_chargeRotation_mul_mul_eq hcomm a hG M (𝔄.commute_of_mem_closure hmem hX),
+  · refine commute_of_commute_chargeUnitary hG hcomm hint hM hvZ (hsep hvZ) ?_
+    rw [star_chargeUnitary_mul_mul_eq hcomm a hG M (𝔄.commute_of_mem_closure hmem hX),
       inter_eq_right.mpr hZ] at h
-    have h2 := chargeRotation_mem_unitary hG a M Z
-    calc X * chargeRotation G a M Z = chargeRotation G a M Z *
-          (star (chargeRotation G a M Z) * X * chargeRotation G a M Z) := by
+    have h2 := chargeUnitary_mem_unitary hG a M Z
+    calc X * chargeUnitary G a M Z = chargeUnitary G a M Z *
+          (star (chargeUnitary G a M Z) * X * chargeUnitary G a M Z) := by
           rw [← mul_assoc, ← mul_assoc, (Unitary.mem_iff.mp h2).2, one_mul]
       _ = _ := by rw [h]
   · exact 𝔄.commute_of_mem_closure hmem hX v hvZ
@@ -401,7 +401,7 @@ operators commuting with the `G_v`, `v ∈ S₀`, satisfies for `k` steps of the
 `‖(R U(τ))^{-k} K (R U(τ))^k - K‖`
 `≤ 2 ‖K‖ ((λ₁ / ν) e^{(κ₀ - κ') |S₀|} + 5 k τ |S₀| 2^{-n} ‖H‖_{κ₀})`. -/
 theorem norm_conj_rotation_pow_sub_le (k : ℕ) :
-    ‖star ((chargeRotation G a M Λ * U τ) ^ k) * K * (chargeRotation G a M Λ * U τ) ^ k - K‖ ≤
+    ‖star ((chargeUnitary G a M Λ * U τ) ^ k) * K * (chargeUnitary G a M Λ * U τ) ^ k - K‖ ≤
       2 * ‖K‖ * (protectionScale H κ₀ κ' / (2 * Real.pi / (M * τ)) *
           Real.exp ((κ₀ - κ') * #S₀) +
         5 * (k * τ) * #S₀ * (1 / 2) ^ n * localNorm κ₀ H) := by
@@ -409,8 +409,8 @@ theorem norm_conj_rotation_pow_sub_le (k : ℕ) :
     rcases eq_or_ne u v with rfl | huv
     · exact Commute.refl _
     · exact 𝔄.commute_of_disjoint (by simpa using huv) (hmem u) (hmem v)
-  set W := chargeRotation G a M Λ with hW
-  have hWu : W ∈ unitary A := chargeRotation_mem_unitary hG a M Λ
+  set W := chargeUnitary G a M Λ with hW
+  have hWu : W ∈ unitary A := chargeUnitary_mem_unitary hG a M Λ
   set β : A →⋆ₐ[ℂ] A :=
     (Unitary.conjStarAlgAut ℂ A ⟨star W, Unitary.star_mem hWu⟩).toStarAlgHom with hβ
   have hβX : ∀ X, β X = star W * X * W := fun X ↦ by
@@ -433,14 +433,14 @@ theorem norm_conj_rotation_pow_sub_le (k : ℕ) :
   have h1 := norm_iterate_step_sub_le hτ 𝔄.isClosed_closure hκ' h hHf
     (fun Z t ↦ 𝔄.region_le_closure Z (hH Z t)) hHs hM (β := β) (fun Z X hX ↦ by
       rw [hβX]
-      exact star_chargeRotation_mul_mul_mem hcomm a hmem hG M Λ hX)
+      exact star_chargeUnitary_mul_mul_mem hcomm a hmem hG M Λ hX)
     (fun Z t ↦ by
-      rw [hβk, hW, chargeRotation_pow_eq_one hG hint hcomm a hM, star_one, one_mul, mul_one])
+      rw [hβk, hW, chargeUnitary_pow_eq_one hG hint hcomm a hM, star_one, one_mul, mul_one])
     hn hR hP hPu hS hSΛ (𝔄.region_le_closure _ hK) (by
       rw [hβX, mul_assoc, ← hWK.eq, ← mul_assoc, (Unitary.mem_iff.mp hWu).1, one_mul])
     (fun Z hZΛ hPZ _ hZR X hX hXβ ↦ hKG X fun v hv ↦ by
       rw [hβX] at hXβ
-      exact commute_of_star_chargeRotation_mul_mul_eq hint hcomm hmem hG hM hZΛ hX hXβ
+      exact commute_of_star_chargeUnitary_mul_mul_eq hint hcomm hmem hG hM hZΛ hX hXβ
         (hsep Z hZΛ hPZ hZR v hv)) hν hU k
   have h2 : (fun X ↦ star (U τ) * β X * U τ)^[k] K =
       star ((W * U τ) ^ k) * K * (W * U τ) ^ k := by

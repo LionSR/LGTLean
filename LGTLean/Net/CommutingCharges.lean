@@ -39,7 +39,7 @@ This file mentions no gauge theory and belongs in QICLean.
 
 * `LGT.HasIntegerSpectrum`
 * `LGT.Separates` — the condition on the coefficients.
-* `LGT.chargeRotation`, `LGT.SeparatesMod` — the unitary `e^{-(2 π i / M) Σ_u a_u G_u}`, and the
+* `LGT.chargeUnitary`, `LGT.SeparatesMod` — the unitary `e^{-(2 π i / M) Σ_u a_u G_u}`, and the
   condition on the integers `a_u`.
 
 ## Main results
@@ -52,7 +52,7 @@ This file mentions no gauge theory and belongs in QICLean.
 * `LGT.exists_eq_of_mem_spectrum_sum`, `LGT.hasGap_sum` — the spectrum and the gap of a sum with
   real coefficients.
 * `LGT.exists_separates`, `LGT.exists_separatesMod` — coefficients of bounded size.
-* `LGT.commute_of_separates`, and `LGT.commute_of_commute_chargeRotation` for a rotation.
+* `LGT.commute_of_separates`, and `LGT.commute_of_commute_chargeUnitary` for a rotation.
 -/
 
 namespace LGT
@@ -352,18 +352,18 @@ def SeparatesMod (G : V → A) (a : V → ℤ) (M : ℕ) (Z : Finset V) (v : V) 
 
 /-- **The rotation by the charges in `Λ`** with the angles `2 π a_u / M`,
 `R = e^{-(2 π i / M) Σ_{u ∈ Λ} a_u G_u}`. -/
-noncomputable def chargeRotation (G : V → A) (a : V → ℤ) (M : ℕ) (Λ : Finset V) : A :=
+noncomputable def chargeUnitary (G : V → A) (a : V → ℤ) (M : ℕ) (Λ : Finset V) : A :=
   exp ((-(2 * Real.pi / M)) • (Complex.I • ∑ u ∈ Λ, (a u : ℝ) • G u))
 
 theorem isSelfAdjoint_charge_sum (hG : ∀ v, IsSelfAdjoint (G v)) (a : V → ℤ) (Λ : Finset V) :
     IsSelfAdjoint (∑ u ∈ Λ, (a u : ℝ) • G u) :=
   isSelfAdjoint_sum _ fun u _ ↦ (IsSelfAdjoint.all _).smul (hG u)
 
-theorem chargeRotation_union [DecidableEq V] (hcomm : ∀ u v, Commute (G u) (G v)) (a : V → ℤ)
+theorem chargeUnitary_union [DecidableEq V] (hcomm : ∀ u v, Commute (G u) (G v)) (a : V → ℤ)
     (M : ℕ) {Λ Λ' : Finset V} (h : Disjoint Λ Λ') :
-    chargeRotation G a M (Λ ∪ Λ') = chargeRotation G a M Λ * chargeRotation G a M Λ' := by
+    chargeUnitary G a M (Λ ∪ Λ') = chargeUnitary G a M Λ * chargeUnitary G a M Λ' := by
   let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [chargeRotation, sum_union h, smul_add, smul_add, exp_add_of_commute]
+  rw [chargeUnitary, sum_union h, smul_add, smul_add, exp_add_of_commute]
   · rfl
   · refine ((Commute.smul_right (Commute.smul_left ?_ _) _).smul_left _).smul_right _
     exact Commute.sum_left _ _ _ fun u _ ↦ Commute.sum_right _ _ _ fun w _ ↦
@@ -371,10 +371,10 @@ theorem chargeRotation_union [DecidableEq V] (hcomm : ∀ u v, Commute (G u) (G 
 
 /-- An operator that commutes with a separating rotation of the charges in `Z` commutes with
 `G_v`. -/
-theorem commute_of_commute_chargeRotation (hG : ∀ v, IsSelfAdjoint (G v))
+theorem commute_of_commute_chargeUnitary (hG : ∀ v, IsSelfAdjoint (G v))
     (hcomm : ∀ u v, Commute (G u) (G v)) (hint : ∀ v, HasIntegerSpectrum (G v)) {a : V → ℤ}
     {M : ℕ} (hM : 0 < M) {Z : Finset V} {v : V} (hv : v ∈ Z) (hc : SeparatesMod G a M Z v) {X : A}
-    (hX : Commute X (chargeRotation G a M Z)) : Commute X (G v) := by
+    (hX : Commute X (chargeUnitary G a M Z)) : Commute X (G v) := by
   obtain ⟨ι, _, P, g, h1, h2, -⟩ := exists_joint_resolution hG hcomm hint Z
   choose! m hm using fun i u (hu : u ∈ Z) ↦ hint u _ (h2 i u hu).1
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
