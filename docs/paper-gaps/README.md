@@ -518,6 +518,15 @@ Notes:
   line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
   operator with the line, but the ratio of its leading eigenvalue to that of the row operator
   without the line.
+- `zwbc16_translation_conjugation.tex` (local-correction, resolved): the rule printed in
+  arXiv:1607.08115, lines 976–982, for the translation of the gauge field by one site shifts the
+  link operators but does not conjugate them, as the sentence around it requires.
+- `zwbc16_redundant_phases.tex` (local-correction, resolved): the phases `η_u, η_r` of the `SU(2)`
+  state are redundant if `t, x, z` are complex, but the phase of `z` cannot be removed; for `t = 0`
+  the signs of `x` and `z` can.
+- `zwbc16_bcs_sign.tex` (local-correction, resolved): with the Fourier transform of
+  arXiv:1607.08115 the pairing function of the state at `x = z = 0` is
+  `-2t²(sin k₁ - i sin k₂)`; the printed parent Hamiltonian belongs to this sign.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to

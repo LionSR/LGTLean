@@ -58,7 +58,7 @@ namespace FermionFock
 variable {κ n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **The creation operator of a mode**, `ψ†_k = Σ_x U_{kx} c†_x`. Source: arXiv:1507.08837,
-`FTconv`, lines 905–912. -/
+`FTconv`, lines 910–914. -/
 def modeCdag (U : Matrix κ n ℂ) (k : κ) : Module.End ℂ (Fock n) :=
   ∑ x, U k x • cdag x
 
@@ -242,7 +242,7 @@ end Relations
 /-! ### States of BCS type -/
 
 /-- **The factor of a pair of modes**, `α_k + β_k ψ†_k ψ†_{k̄}`. Source: arXiv:1507.08837,
-`BCSnnormd`, lines 930–940. -/
+`BCSnnormd`, lines 962–968. -/
 def pairFactor (U : Matrix κ n ℂ) (ν : κ → κ) (α β : κ → ℂ) (k : κ) : Module.End ℂ (Fock n) :=
   α k • 1 + β k • (modeCdag U k * modeCdag U (ν k))
 
@@ -263,7 +263,7 @@ private theorem pairwise_pairFactor (S : Finset κ) :
   fun k _ l _ _ ↦ commute_pairFactor k l
 
 /-- **The state of BCS type** `∏_{k ∈ S} (α_k + β_k ψ†_k ψ†_{k̄}) x₀`. The factors commute. Source:
-arXiv:1507.08837, `BCSnormd`, `BCSnnormd`, lines 921–940. -/
+arXiv:1507.08837, `BCSnormd`, `BCSnnormd`, lines 946–968. -/
 def bcsState (U : Matrix κ n ℂ) (ν : κ → κ) (α β : κ → ℂ) (S : Finset κ) (x₀ : Fock n) : Fock n :=
   S.noncommProd (pairFactor U ν α β) (pairwise_pairFactor S) x₀
 
@@ -400,7 +400,7 @@ private theorem fockInner_bcsState_erase {k : κ} (hk : k ∈ S) :
   ring
 
 /-- **The norm of a state of BCS type**: `∏_{k ∈ S} (|α_k|² + |β_k|²) ‖x₀‖²`. Source:
-arXiv:1507.08837, `BCSnormd`, lines 921–929. -/
+arXiv:1507.08837, `BCSnormd`, lines 946–957. -/
 theorem fockInner_bcsState :
     fockInner n (bcsState U ν α β S x₀) (bcsState U ν α β S x₀) =
       (∏ k ∈ S, (star (α k) * α k + star (β k) * β k)) * fockInner n x₀ x₀ := by
@@ -435,7 +435,7 @@ theorem bcsState_ne_zero (h : ∀ k ∈ S, α k ≠ 0 ∨ β k ≠ 0) (hx₀ : x
 
 /-- **The occupation number of a mode**: `⟨ψ†_k ψ_k⟩ = |β_k|² / (|α_k|² + |β_k|²)`, for both modes
 of the pair. With `R(k) = 1 - 2 ⟨ψ†_k ψ_k⟩` this is `R = (|α|² - |β|²)/(|α|² + |β|²)`. Source:
-arXiv:1507.08837, `BCSfuncs0`, lines 950–965. -/
+arXiv:1507.08837, `BCSfuncs0`, lines 970–978. -/
 theorem expect_number_bcsState (hαβ : ∀ k ∈ S, α k ≠ 0 ∨ β k ≠ 0) (hx₀ : x₀ ≠ 0) {k j : κ}
     (hk : k ∈ S) (hj : j = k ∨ j = ν k) :
     expect (bcsState U ν α β S x₀) (modeCdag U j * modeC U j) =
@@ -460,7 +460,7 @@ theorem expect_number_bcsState (hαβ : ∀ k ∈ S, α k ≠ 0 ∨ β k ≠ 0) 
   rw [expect_apply, mul_apply_eq_comp, h4, h1, mul_div_mul_right _ _ (right_ne_zero_of_mul h0)]
 
 /-- **The pairing amplitude**: `⟨ψ_{k̄} ψ_k⟩ = ᾱ_k β_k / (|α_k|² + |β_k|²)`, half of the source's
-`Δ(k) = 2 ᾱ β / (|α|² + |β|²)`. Source: arXiv:1507.08837, `BCSfuncs0`, lines 950–965. -/
+`Δ(k) = 2 ᾱ β / (|α|² + |β|²)`. Source: arXiv:1507.08837, `BCSfuncs0`, lines 970–978. -/
 theorem expect_pair_bcsState (hαβ : ∀ k ∈ S, α k ≠ 0 ∨ β k ≠ 0) (hx₀ : x₀ ≠ 0) {k : κ}
     (hk : k ∈ S) :
     expect (bcsState U ν α β S x₀) (modeC U (ν k) * modeC U k) =
@@ -579,7 +579,7 @@ nonzero vector with `α_k ψ_k v = β_k ψ†_{k̄} v` and `α_k ψ_{k̄} v = -�
 where `(α_k, β_k) ≠ 0`, and with `ψ†_k v = 0` for `k ∈ O` and `ψ_k v = 0` for the other labels with
 `k̄ = k`. Then `v` is a nonzero multiple of
 `∏_{k ∈ S} (α_k + β_k ψ†_k ψ†_{k̄}) ∏_{k ∈ O} ψ†_k |Ω⟩`. Source: arXiv:1507.08837,
-lines 921–975. -/
+lines 946–968. -/
 theorem exists_eq_smul_bcsState [Fintype κ] [DecidableEq κ] (hU : U * Uᴴ = 1)
     (hκ : Fintype.card κ = Fintype.card n) (hν : Function.Involutive ν) {S O : Finset κ}
     (hS : ∀ k ∈ S, ν k ∉ S) (hS' : ∀ k, ν k ≠ k → k ∈ S ∨ ν k ∈ S) (hO : ∀ k ∈ O, ν k = k)

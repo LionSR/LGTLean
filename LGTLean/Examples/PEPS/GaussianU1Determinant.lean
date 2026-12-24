@@ -248,7 +248,7 @@ theorem det_fiducialBlock_sub :
     ← covMomentum_torusBondMatrix h₁ h₂] at h
 
 /-- **The determinant at an unpaired momentum**: `det(D - G_in(k)) = |α̃(k)|⁴ / (256 γ)` if
-`-k = k`. Source: arXiv:1507.08837, lines 2436–2445. -/
+`-k = k`. Source: arXiv:1507.08837, lines 2443–2449. -/
 theorem det_fiducialBlock_sub_of_neg_eq (hχ : -χ = χ) :
     (fiducialBlock T -
         covMomentum (virtualModes s) (gaussianState (torusBondMatrix L)) χ).det =

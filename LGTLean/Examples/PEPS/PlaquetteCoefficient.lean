@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PEPS.PlaquetteExpansion
-import LGTLean.Examples.PEPS.StaggeredSU2
+import LGTLean.Examples.PEPS.SourceStateSU2
 import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
 
 /-!
@@ -29,12 +29,11 @@ over the link to the neighbour and there around a corner. Its closed paths with 
 corners vanish, and those with four corners are the plaquettes in both orientations, each with the
 trace `-tr 𝒢(P) / 4`.
 
-Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 535–556 and
+Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 533–560 and
 1543–1582.
 
 ## Main definitions
 
-* `LGT.PlaquetteExpansion.sourceMatrix` — the matrix `T(t, x, z)`.
 * `LGT.PlaquetteExpansion.torusState` — the state on the torus.
 
 ## Main results
@@ -54,44 +53,16 @@ namespace PlaquetteExpansion
 open FermionFock FermionicPEPS FermionicPEPS.SU2 FermionicPEPS.GaugedSU2 SU2Half SU2Irreps
   SquareTorus
 
-/-! ### The matrix of the source -/
-
-/-- **The matrix `T(t, x, z)`** in the modes `ψ, l, d` and `r, u`, with the phase `η` of the
-rotation of the matter. Source: arXiv:1607.08115, `Tgen`, lines 546–556. -/
-def sourceMatrix (η t x z : ℂ) : Matrix (Fin 5) (Fin 5) ℂ :=
-  !![0, t, η⁻¹ * t, -(η⁻¹ ^ 2 * t), -(η⁻¹ ^ 3 * t);
-    t, x, z / √2, 0, z / √2;
-    η⁻¹ * t, z / √2, x, -(z / √2), 0;
-    η⁻¹ ^ 2 * t, 0, z / √2, -x, -(z / √2);
-    η⁻¹ ^ 3 * t, -(z / √2), 0, -(z / √2), -x]
-
 variable {L : ℕ}
-
-/-- The position of a leg in the list `ψ, l, d, r, u`. -/
-def legIndex (v : ZMod L × ZMod L) :
-    RightLeg (squareTorus L) v ⊕ LeftLeg (squareTorus L) v → Fin 5
-  | .inl (.inl _) => 0
-  | .inl (.inr e) => if e.val.2 then 2 else 1
-  | .inr e => if e.val.2 then 4 else 3
-
-/-- The matrix of the source has the form that the Gauss law requires. Source: arXiv:1607.08115,
-`TSU2`, lines 478–488. -/
-theorem isSchurForm_sourceMatrix (η t x z : ℂ) (v : ZMod L × ZMod L) :
-    IsSchurForm ((sourceMatrix η t x z).submatrix (legIndex v) (legIndex v)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · rintro (i | ⟨⟨i, _ | _⟩, hi⟩) (j | ⟨⟨j, _ | _⟩, hj⟩) <;> simp [legIndex, sourceMatrix]
-  · rintro ⟨⟨i, _ | _⟩, hi⟩ ⟨⟨j, _ | _⟩, hj⟩ <;> simp [legIndex, sourceMatrix]
-  · rintro (i | ⟨⟨i, _ | _⟩, hi⟩) ⟨⟨j, _ | _⟩, hj⟩ <;> simp [legIndex, sourceMatrix]
 
 variable [NeZero L] {even : ZMod L × ZMod L → Prop} [DecidablePred even]
 
 /-- **The state of the source on the torus**, with the singlets on the links. Source:
-arXiv:1607.08115, lines 283–311 and 546–556. -/
+arXiv:1607.08115, lines 283–311 and 549–560. -/
 def torusState (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e))
     (η t x z : ℂ) :
     Staggered (squareTorus L) even doublet fun _ : (ZMod L × ZMod L) × Bool ↦ doublet :=
-  staggeredState hbip (fun v ↦ (sourceMatrix η t x z).submatrix (legIndex v) (legIndex v))
-    (isSchurForm_sourceMatrix η t x z) fun _ ↦ 1
+  sourceState Prod.snd hbip η t x z
 
 /-! ### The matrices of the vertices and of the bonds between the legs -/
 
@@ -107,68 +78,26 @@ private def corner (P Q : TorusLeg) : Matrix (Fin 2) (Fin 2) ℂ :=
   else if Q.2 then sourceMatrix 1 0 0 1 (pos P) (pos Q) • 1
   else sourceMatrix 1 0 0 1 (pos P) (pos Q) • ε
 
-omit [NeZero L] in
-/-- The antisymmetric part of the matrix of the fiducial state, leg by leg. -/
-private theorem fiducialMatrix_sub_transpose_apply {R L : Type*} [Fintype R] [Fintype L]
-    [DecidableEq R] [DecidableEq L] {S : Matrix (R ⊕ L) (R ⊕ L) ℂ} (hS : IsSchurForm S)
-    (i j : Fin 2) (p q : R ⊕ L) :
-    (fiducialMatrix S - (fiducialMatrix S)ᵀ) (i, p) (j, q) =
-      match p, q with
-      | .inl p, .inl q => S (.inl p) (.inl q) * ε i j
-      | .inl p, .inr q => S (.inl p) (.inr q) * (1 : Matrix (Fin 2) (Fin 2) ℂ) i j
-      | .inr p, .inl q => S (.inr p) (.inl q) * (1 : Matrix (Fin 2) (Fin 2) ℂ) i j
-      | .inr p, .inr q => -S (.inr p) (.inr q) * ε i j := by
-  have hinj := (bijective_modes (R := R) (L := L)).1
-  have h1 : ∀ p q, (fiducialMatrix S - (fiducialMatrix S)ᵀ) (negMode p) (posMode q) = S p q :=
-    fun p q ↦ extend_sub_transpose_apply_inl_inr hinj S p q
-  have h2 : ∀ p q, (fiducialMatrix S - (fiducialMatrix S)ᵀ) (posMode q) (negMode p) = -S p q :=
-    fun p q ↦ by
-      rw [← h1 p q]
-      simp
-  have h3 : ∀ p q, (fiducialMatrix S - (fiducialMatrix S)ᵀ) (negMode p) (negMode q) = 0 :=
-    fun p q ↦ by
-      rw [Matrix.sub_apply, Matrix.transpose_apply, fiducialMatrix, extend_apply_inl_inl hinj,
-        extend_apply_inl_inl hinj, sub_zero]
-  have h4 : ∀ p q, (fiducialMatrix S - (fiducialMatrix S)ᵀ) (posMode p) (posMode q) = 0 :=
-    fun p q ↦ by
-      rw [Matrix.sub_apply, Matrix.transpose_apply, fiducialMatrix, extend_apply_inr_inr hinj,
-        extend_apply_inr_inr hinj, sub_zero]
-  have e1 := h1 p q
-  have e2 := h2 q p
-  have e3 := h3 p q
-  have e4 := h4 p q
-  rcases p with p | p <;> rcases q with q | q <;>
-    simp only [negMode, posMode, Sum.elim_inl, Sum.elim_inr] at e1 e2 e3 e4
-  · rw [hS.right] at e2
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, e1, e2, e3, e4] <;>
-      simp [ε]
-  · rw [hS.mixed, neg_neg] at e2
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, e1, e2, e3, e4] <;> simp
-  · rw [← hS.mixed] at e2
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, e1, e2, e3, e4] <;> simp
-  · rw [hS.left] at e2
-    fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, e1, e2, e3, e4] <;>
-      simp [ε]
-
 /-- The matrix of all vertices for `t = x = 0` and `z = 1`. -/
 private def cornerMatrix (L : ℕ) [NeZero L] (η : ℂ) :
     Matrix (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2) (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2)
       fun _ ↦ Fin 2) (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2)
       (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2) fun _ ↦ Fin 2) ℂ :=
   (blockDiagonal' (vertexMatrix (Λ := squareTorus L) fun v ↦
-    (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v))).submatrix
+    (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v))).submatrix
       (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
         (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
 
 private theorem vertexMatrix_apply (η : ℂ) (v y y' : ZMod L × ZMod L) (Q Q' : TorusLeg)
     (i j : Fin 2) (h h') :
     (vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v -
+        (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v -
           (vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v)ᵀ)
+        (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v)ᵀ)
       ⟨.inr (torusLegMode ((y, Q), i)), h⟩ ⟨.inr (torusLegMode ((y', Q'), j)), h'⟩ =
         corner Q Q' i j := by
-  refine (fiducialMatrix_sub_transpose_apply (isSchurForm_sourceMatrix η 0 0 1 v) _ _ _ _).trans ?_
+  refine (fiducialMatrix_sub_transpose_apply
+    ((isLegForm_sourceMatrix η 0 0 1).isSchurForm Prod.snd v) _ _ _ _).trans ?_
   obtain ⟨_ | _, _ | _⟩ := Q <;> obtain ⟨_ | _, _ | _⟩ := Q' <;>
     simp [torusLegMode, legIndex, corner, pos, sourceMatrix] <;> rfl
 
@@ -178,7 +107,7 @@ private theorem cornerMatrix_inl (η : ℂ) (i : Σ _ : ZMod L × ZMod L, Fin 2)
   rw [cornerMatrix, vertexBlocks_sub_transpose, blockDiagonal'_vertexEquiv]
   split_ifs with h
   · refine (fiducialMatrix_sub_transpose_apply
-      (isSchurForm_sourceMatrix η 0 0 1 _) _ _ _ _).trans ?_
+      ((isLegForm_sourceMatrix η 0 0 1).isSchurForm Prod.snd _) _ _ _ _).trans ?_
     rcases j with j | ⟨⟨j, _ | _⟩, _⟩ | ⟨⟨j, _ | _⟩, _⟩ <;>
       simp [legIndex, sourceMatrix]
   · rfl
@@ -410,21 +339,23 @@ theorem torusState_projectedState
     (g : (ZMod L × ZMod L) × Bool → SU2) :
     (torusState hbip η 0 0 z).projectedState g = (amplitude even η g).eval z • 1 := by
   have hv : ∀ v, vertexMatrix (Λ := squareTorus L) (fun v ↦
-      (sourceMatrix η 0 0 z).submatrix (legIndex v) (legIndex v)) v =
+      (sourceMatrix η 0 0 z).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v =
         z • vertexMatrix (Λ := squareTorus L) (fun v ↦
-          (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v := fun v ↦ by
-    have hs : (sourceMatrix η 0 0 z).submatrix (legIndex v) (legIndex v) =
-        z • (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v) := by
+          (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v := by
+    intro v
+    let leg := legIndex (Λ := squareTorus L) Prod.snd
+    have hs : (sourceMatrix η 0 0 z).submatrix (leg v) (leg v) =
+        z • (sourceMatrix η 0 0 1).submatrix (leg v) (leg v) := by
       ext i j
       simp only [submatrix_apply, Matrix.smul_apply]
-      generalize legIndex v i = a
-      generalize legIndex v j = b
+      generalize leg v i = a
+      generalize leg v j = b
       fin_cases a <;> fin_cases b <;> simp [sourceMatrix, div_eq_mul_inv]
     rw [vertexMatrix, vertexMatrix, hs, fiducialMatrix, fiducialMatrix, Matrix.mul_smul,
       Matrix.smul_mul]
     rfl
   have ht : (blockDiagonal' (vertexMatrix (Λ := squareTorus L) fun v ↦
-      (sourceMatrix η 0 0 z).submatrix (legIndex v) (legIndex v))).submatrix
+      (sourceMatrix η 0 0 z).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v))).submatrix
         (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
         (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm = z • cornerMatrix L η := by
     rw [funext hv, cornerMatrix]
@@ -434,7 +365,8 @@ theorem torusState_projectedState
   have h0 : (torusState hbip η 0 0 z).projectedState g =
       prodVec (contract (gaussianState (bondMatrix even g))
         (gaussianState (z • cornerMatrix L η))) 1 := by
-    rw [← ht, torusState, staggeredState, staggeredGaussian, gaussian_projectedState]
+    rw [← ht, torusState, sourceState, legState, staggeredState, staggeredGaussian,
+      gaussian_projectedState]
     rfl
   have h1 : ∀ i j, (z • cornerMatrix L η - (z • cornerMatrix L η)ᵀ) (.inl i) j = 0 :=
     fun i j ↦ by

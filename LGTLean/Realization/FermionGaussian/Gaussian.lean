@@ -29,7 +29,7 @@ Hamiltonians.
   (`LGT.FermionFock.eq_top_of_nambu_mem`), so `u = 0`.
 
 Sources: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 677–690
-(`Γ† Γ ≤ 1` with equality for pure states), 1899–1900 (`Γ Γ† = 1/4`) and 1960–1964 ("Gaussian
+(`Γ† Γ ≤ 1` with equality for pure states), 1898–1899 (`Γ Γ† = 1/4`) and 1960–1964 ("Gaussian
 states are completely classified by their covariance matrices"); Zohar and Cirac,
 arXiv:1710.11013, `MC.tex`, line 420. Both papers refer to Bravyi for these facts and give no
 definition of a Gaussian state; the definition here is by annihilation operators.
@@ -259,7 +259,7 @@ theorem isGaussian_iff_corr {v : Fock n} (hv : v ≠ 0) :
     exact ⟨hv, by omega⟩
 
 /-- **A vector is Gaussian if and only if `Γ Γ† = 1/4`** in the Dirac form. Source:
-arXiv:1507.08837, lines 1899–1900. -/
+arXiv:1507.08837, lines 1898–1899. -/
 theorem isGaussian_iff_covDirac {v : Fock n} (hv : v ≠ 0) :
     IsGaussian v ↔ covDirac v * (covDirac v)ᴴ = (1 / 4 : ℂ) • 1 := by
   rw [isGaussian_iff_corr hv, covDirac_mul_conjTranspose_eq_iff hv]
@@ -276,7 +276,7 @@ theorem corr_mul_self {v : Fock n} (hv : IsGaussian v) : corr v * corr v = corr 
   (isGaussian_iff_corr hv.ne_zero).mp hv
 
 /-- **The covariance matrix of a Gaussian vector is pure**: `Γ Γ† = 1/4`. Source:
-arXiv:1507.08837, lines 1899–1900. -/
+arXiv:1507.08837, lines 1898–1899. -/
 theorem covDirac_mul_conjTranspose {v : Fock n} (hv : IsGaussian v) :
     covDirac v * (covDirac v)ᴴ = (1 / 4 : ℂ) • 1 :=
   (isGaussian_iff_covDirac hv.ne_zero).mp hv

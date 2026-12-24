@@ -669,7 +669,7 @@ private theorem isBlockCirculant_one_add
     rfl
 
 /-- **The vacuum amplitude of the contraction as a product over the momenta**:
-`⟨Ω|ψ⟩² = ∏_χ det(1 + σ(χ)† d(χ))`. Source: arXiv:1507.08837, appendix, lines 2480–2560, where
+`⟨Ω|ψ⟩² = ∏_χ det(1 + σ(χ)† d(χ))`. Source: arXiv:1507.08837, appendix, lines 2572–2594, where
 `α(k)` is the factor of the pair `±k`. -/
 theorem fockInner_one_contract_sq_momentum
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
@@ -685,7 +685,8 @@ theorem fockInner_one_contract_sq_momentum
 omit [Fintype m] [DecidableEq m] in
 /-- **The pairing matrix of the contraction at a momentum**:
 `g(χ) = a(χ) + b(χ) (1 + σ(χ)† d(χ))⁻¹ σ(χ)† b(-χ)ᵀ`, for any number of modes at a site. The
-pairing function is its value at `-χ`. Source: arXiv:1507.08837, `th:BCScoeff`, lines 1000–1040. -/
+pairing function is its value at `-χ`. Source: arXiv:1507.08837, `th:BCScoeff`,
+lines 999–1029, and its proof, lines 2572–2615. -/
 theorem symbol_pairingOut
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)

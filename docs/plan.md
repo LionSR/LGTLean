@@ -2429,7 +2429,20 @@ aside):
 - [x] the remaining Statements of the appendices: `lemma:A4` (line 2086), the BCS form of a Gaussian
   state of definite charge (`TwoBlockProjection.lean`, `ChargeBCS.lean`), and `lemma:expect` (line
   2459), the vacuum expectation value of four pairing exponentials (`PairingExpectation.lean`)
-- [ ] after these: the staggered `SU(2)` state on the square lattice
+- [x] the `SU(2)` state with the matrix `T(t, x, z)` on every finite bipartite graph with links of two
+  directions; on the even torus the translations with charge conjugation, the rotation and the
+  removable phases, also for the gauged state (`Examples/PEPS/SourceStateSU2.lean`,
+  `SourceSymmetrySU2.lean`, `SourceTorusSU2.lean`, `States/PEPS/Fermionic/LocalSymmetry.lean`)
+- [x] this state on an even rectangular torus as a ring of layers; the rectangular Wilson loop depends
+  only on the side lengths, and at fixed circumference its rate is `-log(|κ|/|λ₀|)` under hypotheses
+  on the spectra of the two row operators only (`Examples/PEPS/SourceRingSU2.lean`,
+  `LGT.FermionicPEPS.SU2.exists_potential`)
+- [x] the state at `x = z = 0`: in every gauge field a product of mesons on single links
+  (`Examples/PEPS/SourceMesonSU2.lean`); without gauge field two BCS states, the unique ground state
+  of a nearest-neighbour Hamiltonian with `E(k) = 1 + 4t⁴(sin² k₁ + sin² k₂)`
+  (`Examples/PEPS/SourceMatterSU2.lean`, with `Realization/FermionGaussian/MatterPairing.lean` and
+  `MomentumSpecies.lean`, no gauge theory, to QICLean)
+- [ ] the duality `Hyptran` and the dimension of the invariant space of a link for `j ≤ 1/2`
 - [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
