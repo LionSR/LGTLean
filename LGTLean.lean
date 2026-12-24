@@ -494,6 +494,7 @@ import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.ChargeOrder

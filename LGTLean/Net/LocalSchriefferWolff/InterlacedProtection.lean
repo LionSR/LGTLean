@@ -55,10 +55,11 @@ the angles: they need to separate the charges modulo `M` instead of in the integ
 **Restriction.** One transformation is repeated. If the transformations run through a group that is
 not cyclic, the drive need not satisfy `K(t + τ) = β(K(t))` for an endomorphism `β`, and the
 argument gives nothing beyond the average of first order; the bound of
-`LGTLean.Net.ProductFormula.LocalGroupProtection` for such sequences is linear in time. For a
-nonabelian finite group at every site the theorem applies to the projections on the invariant
-vectors of the sites, which commute with each other; the repeated unitary is then an element of the
-group algebra and not of the group.
+`LGTLean.Net.ProductFormula.LocalGroupProtection` for such sequences is linear in time, and
+`LGTLean.Net.ProductFormula.AlternatingSchedule` has a schedule through `ℤ₂ × ℤ₂` for which nothing
+better is true. For a nonabelian finite group at every site the theorem applies to the projections
+on the invariant vectors of the sites, which commute with each other; the repeated unitary is then
+an element of the group algebra and not of the group.
 
 **Generality.** Any C*-algebra with a net of closed local algebras over any set of sites, and a
 finite system `Λ` in it; bounded terms with a finite norm `‖H‖_{κ₀}`, `κ₀ > 0`.
