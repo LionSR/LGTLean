@@ -121,6 +121,28 @@ theorem IsWeakPerturbationIn.exists_unit_groundVector (h : IsWeakPerturbationIn 
     simp only [RCLike.re_to_complex, Complex.sub_re, Complex.ofReal_re] at key
     linarith
 
+/-- **A symmetry that fixes the vacuum has expectation value one**: a matrix `W` that commutes with
+the Hamiltonian and has the matrix elements `⟨o|W|y⟩ = δ_{o y}`. -/
+theorem IsWeakPerturbationIn.vacuumExpectation_eq_one (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+    {c : ι → ℂ} (hc : ‖c‖ < 1)
+    (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian).IsHermitian)
+    {W : Matrix (Config X) (Config X) ℂ}
+    (hW : Commute W (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian))
+    (hWo : ∀ y, W o y = if y = o then 1 else 0) : vacuumExpectation o ε Φ c W = 1 := by
+  have hT := h.isClusterSolution_dressing hc
+  have hw := h.withCouplings hc.le
+  have hD := (hT.isDressing hw).isDressedVacuum
+  have hO := hT.expectation_eq_of_isHermitian hw hH W
+  set ψ := WithLp.ofLp (NormedSpace.exp (creation o (dressing o ε Φ c)) (ket o)) with hψ
+  have h1 := hD.eq_smul (W *ᵥ ψ) (by
+    rw [Matrix.mulVec_mulVec, ← hW.eq, ← Matrix.mulVec_mulVec, hD.mulVec_eq, Matrix.mulVec_smul])
+  have h2 : (W *ᵥ ψ) o = 1 := by
+    simp [Matrix.mulVec, dotProduct, hWo, hD.apply_vacuum]
+  rw [h2, one_smul] at h1
+  rw [h1] at hO
+  have h3 : star ψ ⬝ᵥ ψ ≠ 0 := fun h0 ↦ hD.ne_zero (dotProduct_star_self_eq_zero.mp h0)
+  exact (mul_left_cancel₀ h3 ((mul_one _).trans hO)).symm
+
 omit [Fintype E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
 /-- The constant `δ` of the ground vector is positive. -/
 theorem IsWeakCoupling.gapConstant_pos (h : IsWeakCoupling o ε S Δ v k d) :

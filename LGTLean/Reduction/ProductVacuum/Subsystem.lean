@@ -13,14 +13,14 @@ with the same states at `f` and `σ f`, and let the terms of the small system be
 one. A configuration of the small system extends to the large one by the vacuum outside the image of
 `σ`. If the couplings of the other terms vanish, the dressing of the large system is the extension
 of the dressing of the small one, and the expectation values agree
-(`vacuumExpectation_eq_of_subsystem`).
+(`LGT.ProductVacuum.IsSubsystem.vacuumExpectation_eq`).
 
 With the locality of the expectation values (`LGTLean/Reduction/ProductVacuum/Locality.lean`) this
 compares two systems of different size and with different boundary conditions: if every term of the
 large system that acts on levels less than `n` comes from the small one, the expectation values of
 an operator on level zero differ by at most a constant times `ρ^n`, uniformly in the size of both
-(`norm_vacuumExpectation_sub_subsystem_le`). For a box in a torus the sites of the box, embedded in
-the torus, are the small system.
+(`LGT.ProductVacuum.IsWeakPerturbationIn.norm_vacuumExpectation_sub_subsystem_le`). For a box in
+a torus the sites of the box, embedded in the torus, are the small system.
 
 This file mentions no gauge theory; it belongs in QICLean.
 
@@ -31,7 +31,7 @@ This file mentions no gauge theory; it belongs in QICLean.
 
 ## Main results
 
-* `LGT.ProductVacuum.IsWeakPerturbationIn.vacuumExpectation_eq_of_subsystem`
+* `LGT.ProductVacuum.IsSubsystem.vacuumExpectation_eq`
 * `LGT.ProductVacuum.IsWeakPerturbationIn.norm_vacuumExpectation_sub_subsystem_le`
 -/
 

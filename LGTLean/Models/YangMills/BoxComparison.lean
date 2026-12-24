@@ -109,7 +109,7 @@ theorem length_hypercubicSquares_le {L d : ℕ}
   simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length]
 
 variable {μ : Measure G} [IsProbabilityMeasure μ] {hD : Continuous D}
-  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*} [DecidableEq κ]
+  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*}
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
   [Fintype V] [DecidableEq V] [Fintype E] {d : ℕ} {a : ℝ} {β : ℂ} {ρ : ℝ}
   {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {η : E ↪ IntLink d} {u : Fin d → ℤ} {L m : ℕ}
@@ -129,6 +129,7 @@ theorem IsLinkBasis.norm_vacuumState_sub_open_le (hb : IsLinkBasis μ hD hU T b 
     (hO : O ∈ (configNet (IntLink d) κ).region A) :
     ‖vacuumState o η Ω O - vacuumState o (openLinkEmb u L) Ω' O‖ ≤
       4 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) * ρ ^ m := by
+  classical
   have ho := agreesOnBox_hypercubicOpen (d := d) u L
   have hrange : ∀ e : HypercubicOpenLink L d, openLinkEmb u L e ∈ Set.range η := fun e ↦ by
     refine h.link _ _ (fun i ↦ ?_) ?_
@@ -206,6 +207,7 @@ theorem IsLinkBasis.norm_vacuumState_sub_le_of_agreesOnBox (hb : IsLinkBasis μ 
     (hO : O ∈ (configNet (IntLink d) κ).region A) :
     ‖vacuumState o η Ω O - vacuumState o η' Ω' O‖ ≤
       8 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) * ρ ^ m := by
+  classical
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · refine (norm_sub_le_of_le (norm_vacuumState_le hΩ.norm_eq_one O)
       (norm_vacuumState_le hΩ'.norm_eq_one O)).trans ?_

@@ -70,9 +70,10 @@ theorem coupled_term (Φ : Interaction X S) (c : ι → ℂ) (i : ι) :
 variable [Fintype ι] {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ} {p : ℝ≥0∞}
   [Fact (1 ≤ p)]
 
+omit [∀ e, DecidableEq (X e)] in
 theorem ofMatrix_smul (c : ℂ) (A : Matrix (Config X) (Config X) ℂ) :
     ofMatrix (c • A) = c • ofMatrix A := by
-  exact ext_ket fun y ↦ by ext x; simp
+  classical exact ext_ket fun y ↦ by ext x; simp
 
 theorem conjExp_smul {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] (a V : A) (c : ℂ) :
     conjExp a (c • V) = c • conjExp a V := by
