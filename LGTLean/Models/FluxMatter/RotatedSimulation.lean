@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
-import LGTLean.Models.FluxMatter.GaussProtection
+import LGTLean.Models.FluxMatter.ProtectedSimulation
 import LGTLean.Reduction.Digital.RotatedLocalObservable
 
 /-!
@@ -188,41 +188,6 @@ private theorem abs_flux_sub_le [Finite P] (hloop : ∀ e, Λ.src e ≠ Λ.dst e
     exact h2.trans (by simpa using h4)
   · exact hW.flux_le j e q q' hq
 
-omit [Fintype V] [Fintype E] in
-private theorem linkEnds_subset : ∀ e, ∀ i ∈ (termsAt Λ plaq e).disjSum
-      ({j | Λ.linkEnds e ⊆ T j} : Finset J),
-    Λ.linkEnds e ⊆ Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T i := by
-  rintro e ((e' | p') | j) hi
-  · have : e' = e := by simpa [termsAt] using hi
-    exact this ▸ subset_rfl
-  · exact (plaq p').2.linkEnds_subset_vertices (by simpa [termsAt] using hi)
-  · simpa using hi
-
-omit [DecidableEq P] in
-/-- A term changes the energies of the links and the vertices in its support only. -/
-private theorem energy_eq {ω : E ⊕ V → Config ℤ V E → ℝ}
-    (hω : ω = Sum.elim (fun e q ↦ f e (q.2 e)) fun v q ↦ if q.1 v then μ v else 0)
-    {ε : E ⊕ V → ℝ} {p : Config ℤ V E → Prop} {S' : (E ⊕ P) ⊕ J → Finset V}
-    {T' : (E ⊕ P) ⊕ J → Module.End ℂ (StateSpace ℂ ℤ V E)} {c' : (E ⊕ P) ⊕ J → ℝ}
-    (hWT : WindowTerms (gaussNet c Λ s) (configBasis ℤ V E) p
-      (Sum.elim Λ.linkEnds fun v ↦ {v}) (siteTerms c Λ s f μ) ω ε S' T' c') :
-    ∀ i, ∀ j ∉ ({j | (Sum.elim Λ.linkEnds fun v ↦ {v} : E ⊕ V → Finset V) i ⊆ S' j} : Finset _),
-      ∀ q q', (configBasis ℤ V E).repr (T' j (configBasis ℤ V E q)) q' ≠ 0 → ω i q' = ω i q := by
-  subst hω
-  rintro (e | u) i hi q j hj
-  · exact congr_arg (f e) (flux_eq_of_not_subset c Λ s (hWT.mem i)
-      (fun h ↦ hi (mem_filter.2 ⟨mem_univ _, h⟩)) hj)
-  · have h1 := (gaussNet c Λ s).commute_of_disjoint
-      (disjoint_singleton_right.2 fun h ↦ hi (mem_filter.2 ⟨mem_univ _,
-        singleton_subset_iff.2 h⟩)) (hWT.mem i) (hWT.diag_mem (.inr u))
-    exact_mod_cast Module.Basis.eq_of_commute_of_repr_ne_zero (hWT.diag_basis (.inr u)) h1 hj
-
-omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
-private theorem nonempty_siteSupport [DecidableEq V] :
-    ∀ i, ((Sum.elim Λ.linkEnds fun v ↦ {v} : E ⊕ V → Finset V) i).Nonempty := by
-  rintro (e | v)
-  exacts [⟨_, mem_insert_self _ _⟩, singleton_nonempty v]
-
 omit [LinearOrder V] [Fintype V] [Fintype E] [DecidableEq E] in
 private theorem energyChange_nonneg (hd : ∀ e l l', |l - ℓ e| ≤ (r * L : ℕ) →
     |l' - ℓ e| ≤ (r * L : ℕ) → |l - l'| ≤ r → |f e l - f e l'| ≤ d e) :
@@ -330,10 +295,10 @@ theorem norm_rotated_formula_pow_sub_starProjection_le (v : V)
   have h := hWT.norm_rotated_formula_pow_sub_starProjection_le
     (fun v ↦ gaussLaw_mem_vertexNet (S := system (integerPairing c) 1 (integerPairing_one c) Λ s)
       (fun _ ↦ parity_mul_self) (isGaussLaw_gaussOp c Λ s) v)
-    (gaussOp_configBasis c Λ s) nonempty_siteSupport (energy_eq rfl hWT)
+    (gaussOp_configBasis c Λ s) (nonempty_siteSupport Λ) (energy_eq_of_not_subset rfl hWT)
     (fun i j hj ↦ (mem_filter.1 hj).2)
-    (fun e ↦ ⟨_, mem_insert_self _ _⟩) (hW.isHeight hloop hflow hr ℓ) linkEnds_subset
-    (energyChange_nonneg hd) (energyChange_le hloop hflow hW hr hd)
+    (fun e ↦ ⟨_, mem_insert_self _ _⟩) (hW.isHeight hloop hflow hr ℓ)
+    (linkEnds_subset_termSupport Λ) (energyChange_nonneg hd) (energyChange_le hloop hflow hW hr hd)
     (J := S' + 6 * S) (fun x ↦ add_le_add (sum_energyChange_le hS' x)
       (mul_le_mul_of_nonneg_left (sum_strength_le hS x) (by norm_num)))
     grpD grp hY hγ hl hp hSp (a := a) hM₀ v
@@ -408,9 +373,9 @@ theorem norm_inner_sub_inner_rotated_formula_pow_le
     have h := hWT.norm_inner_sub_inner_rotated_formula_pow_le
       (fun v ↦ gaussLaw_mem_vertexNet (S := system (integerPairing c) 1 (integerPairing_one c) Λ s)
         (fun _ ↦ parity_mul_self) (isGaussLaw_gaussOp c Λ s) v)
-      (gaussOp_configBasis c Λ s) nonempty_siteSupport (energy_eq rfl hWT)
+      (gaussOp_configBasis c Λ s) (nonempty_siteSupport Λ) (energy_eq_of_not_subset rfl hWT)
       (fun i j hj ↦ (mem_filter.1 hj).2) (isLocalHeight_flux c Λ s r ℓ)
-      (hW.isHeight hloop hflow hr ℓ) linkEnds_subset hd0
+      (hW.isHeight hloop hflow hr ℓ) (linkEnds_subset_termSupport Λ) hd0
       (energyChange_le hloop hflow hW hr hd) hS0 hS0' (sum_strength_le hS) (sum_energyChange_le hS')
       (z := z) ?_ grpD grp (t₀ := univ.map ⟨Sum.inr, Sum.inr_injective⟩) hY (U₀ := U₀) ?_ hγ hl hp
       hSp (a := a) hM₀ ?_ ?_ hO hOC hN hN' (x := x)
