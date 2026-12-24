@@ -24,8 +24,8 @@ link and in the occupation basis of the fermions. On the state with the label `(
 `k = 2 j`, `0 ≤ a, b ≤ k`, their values are `L_z = a - k / 2` and `R_z = k / 2 - b`, and the charge
 `ψ† T_z ψ` is `1 / 2` and `-1 / 2` on the two one-particle states and zero otherwise.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, `generators` (lines 123–129) for the relations with
-the link variable and `NAcharge` (lines 321–324) for the charge.
+Source: Zohar and Burrello, arXiv:1409.3085v2, `generators` (lines 122–128) for the relations with
+the link variable and `NAcharge` (lines 322–324) for the charge.
 
 ## Main definitions
 
@@ -50,7 +50,7 @@ namespace SU2Irreps
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} (hD : ∀ g, (D g).det = 1)
 
 /-- **The left and right generators of the `SU(2)` link are the electric fields of `T_a`**, also for
-the reverse link variable. Source: arXiv:1409.3085v2, `generators`, lines 123–129. -/
+the reverse link variable. Source: arXiv:1409.3085v2, `generators`, lines 122–128. -/
 theorem isGenerator_normCoupling (a : Fin 3) :
     (normCoupling D hD).gaugeLink.IsGenerator (spinGen 1 a) (leftGen ⊤ a) (rightGen ⊤ a) := by
   have h11 : spinGen 1 a 1 1 = -spinGen 1 a 0 0 := by

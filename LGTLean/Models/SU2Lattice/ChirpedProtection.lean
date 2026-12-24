@@ -50,7 +50,7 @@ the projections onto the gauge-invariant states at a vertex take the place of `G
 cutoff of the spin see `LGTLean.Models.SU2Lattice.TruncatedFermions` for the penalty.
 
 *Sources.* The Hamiltonian is arXiv:1503.02312v2, `eq:KS_Ham`; the generators are those of Zohar and
-Burrello, arXiv:1409.3085v2, `gausscharge` (lines 371–375). Gauge transformations between the steps
+Burrello, arXiv:1409.3085v2, `gausscharge` (lines 372–374). Gauge transformations between the steps
 of a simulation: Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`), lines 247–333.
 The angles and the bound are not taken from a source.
 -/
@@ -76,7 +76,7 @@ local notation "𝕊" => RepBasis.system D (normCoupling D hD) Λ
 
 /-- **The third component of the Gauss law of `SU(2)`** at the vertex `v`,
 `G^z_v = Σ_{e out of v} L_z(e) + Σ_{e into v} R_z(e) + ψ†_v (σ_z / 2) ψ_v`.
-Source: arXiv:1409.3085v2, `gausscharge`, lines 371–375. -/
+Source: arXiv:1409.3085v2, `gausscharge`, lines 372–374. -/
 def gaussOp (v : V) : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   (𝕊).gauss (fun _ ↦ leftGen ⊤ 2) (fun _ ↦ rightGen ⊤ 2)
     (fun _ ↦ FermionFock.oneBody (spinGen 1 2)) v
