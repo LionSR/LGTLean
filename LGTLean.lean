@@ -265,6 +265,7 @@ import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
+import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
@@ -309,6 +310,7 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FilledFermionBilinear
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
