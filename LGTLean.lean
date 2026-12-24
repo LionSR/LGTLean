@@ -230,6 +230,7 @@ import LGTLean.Models.FluxMatter.Leakage
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
 import LGTLean.Models.FluxMatter.ProtectedSimulation
+import LGTLean.Models.FluxMatter.RotatedSimulation
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.Species
 import LGTLean.Models.FluxMatter.SquareFermionElimination
@@ -448,6 +449,8 @@ import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
+import LGTLean.Net.Leakage.RotatedLocalObservable
+import LGTLean.Net.Leakage.RotatedSimulation
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
@@ -484,8 +487,14 @@ import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
 import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.ProductFormula.InterlacedEvolution
+import LGTLean.Net.ProductFormula.InterlacedObservable
+import LGTLean.Net.ProductFormula.InterlacedSteps
+import LGTLean.Net.ProductFormula.InvariantObservable
 import LGTLean.Net.ProductFormula.LightConeObservable
 import LGTLean.Net.ProductFormula.LocalChargeSteps
+import LGTLean.Net.ProductFormula.LocalGroupProtection
+import LGTLean.Net.ProductFormula.LocalInterlacing
 import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
@@ -495,6 +504,7 @@ import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.PowerMoments
 import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.SizedTerms
+import LGTLean.Net.ProductFormula.SymmetryProtection
 import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.ProductFormula.UnboundedOrder
 import LGTLean.Net.ProductFormula.WeightedBracket
@@ -700,6 +710,8 @@ import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.PhaseCancellationTorus
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.ProtectedSimulation
+import LGTLean.Reduction.Digital.RotatedLocalObservable
+import LGTLean.Reduction.Digital.RotatedSimulation
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.TermNorms

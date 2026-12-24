@@ -2164,8 +2164,25 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.WindowTerms.exists_linear_protection_formula`, `Reduction/Digital/ProtectedSimulation.lean`)
   and for `U(1)` with unbounded flux (`LGT.FluxMatter.exists_linear_protection_formula`,
   `Models/FluxMatter/ProtectedSimulation.lean`)
-- [ ] a number of steps that does not grow with the strength `λ` of the protection, by a product
-  formula in the frame rotating with it; the number of steps is now proportional to `λ max a_v`
+- [x] the linear protection independent of the volume, for `U(1)` with unbounded flux and any net,
+  with the truncation error of the local violation in place of that of the state
+  (`LGT.WindowTerms.exists_linear_protection_local`,
+  `LGT.FluxMatter.exists_linear_protection_local`), and in the simulation for any cutoff
+  (`exists_linear_protection_formula`)
+- [x] a number of steps that does not grow with the strength of a protection: gauge transformations
+  between the steps, without a penalty. In any C*-algebra, for a conserved quantity
+  (`Net/ProductFormula/SymmetryProtection.lean`) and for local observables
+  (`Net/ProductFormula/InterlacedObservable.lean`), with constants that do not depend on the number
+  of terms, `N` proportional to `T²/ε`; the angles need to protect every term by itself
+  (`LocalInterlacing.lean`), and finite groups that need not commute act at the sites with a period
+  that depends on the number of colours only (`LocalGroupProtection.lean`); for unbounded diagonal
+  terms with a cutoff (`Net/Leakage/RotatedSimulation.lean`, `RotatedLocalObservable.lean`), for
+  any net with Gauss laws (`Reduction/Digital/RotatedSimulation.lean`,
+  `RotatedLocalObservable.lean`), and for `U(1)` with unbounded flux and the truncation error
+  included (`Models/FluxMatter/RotatedSimulation.lean`). The files of `Net` move to QICLean
+- [ ] exponentially long protection by `M` steps in a period: the Floquet expansion of
+  `Net/LocalSchriefferWolff/Driven.lean` with the primitive of mean zero, which is covariant under
+  the rotation
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation
