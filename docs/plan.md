@@ -417,8 +417,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    (`Realization/GroupElementMatter.lean`); the invariance of a pairing state, `Λ(M ⊕ N) e^{K(W)}|Ω⟩ = e^{K(W)}|Ω⟩`
    exactly when `M W Nᵀ = W` (`Realization/FermionPairing.lean`); the suspected errors of the four papers, decided in
    `Examples/PEPS/` with eleven notes (section 8 of `docs/sources/gauged_gaussian_peps.md`). The vertex
-   states, their Gauss law, the gauged states and the Gaussian states: section 5. Open: the lattice Gauss law with the
-   corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
+   states, their Gauss law, the gauged states and the Gaussian states: section 5. The `SU(2)` state of arXiv:1607.08115 on
+   every finite bipartite graph, with a matrix at each vertex, and its Gauss law at every vertex in `L²(SU(2)^E)`
+   (`States/PEPS/Fermionic/StaggeredGaussian.lean`, `Examples/PEPS/StaggeredSU2.lean`,
+   `LGT.FermionicPEPS.SU2.staggeredState_gaugedStateL2_mem_physical`). Open: the construction of arXiv:2008.00882 as an
+   instance, with the corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
 5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
