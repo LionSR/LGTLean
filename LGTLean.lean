@@ -54,6 +54,7 @@ import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Examples.PEPS.SU2Normalizable
 import LGTLean.Examples.PEPS.SU2Untruncated
 import LGTLean.Examples.PEPS.SU2VertexNorm
+import LGTLean.Examples.PEPS.StaggeredSU2
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.TwoPointFunction
@@ -159,6 +160,7 @@ import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Gauge.Lattices.SquareTorusBridgeless
 import LGTLean.Gauge.Lattices.SquareTorusHeight
+import LGTLean.Gauge.Lattices.SquareTorusLegs
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
@@ -525,6 +527,7 @@ import LGTLean.Realization.FermionFockMinors
 import LGTLean.Realization.FermionFockModes
 import LGTLean.Realization.FermionFockProduct
 import LGTLean.Realization.FermionFockSign
+import LGTLean.Realization.FermionGaussian.AmplitudeExpansion
 import LGTLean.Realization.FermionGaussian.BCS
 import LGTLean.Realization.FermionGaussian.BlockCirculant
 import LGTLean.Realization.FermionGaussian.Bogoliubov
@@ -802,6 +805,7 @@ import LGTLean.States.PEPS.Fermionic.GaussianMultiplet
 import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
 import LGTLean.States.PEPS.Fermionic.Staggered
+import LGTLean.States.PEPS.Fermionic.StaggeredGaussian
 import LGTLean.States.PEPS.Fermionic.Symmetry
 import LGTLean.States.PEPS.Fermionic.SymmetryCompact
 import LGTLean.States.PEPS.FinsumMatrix
