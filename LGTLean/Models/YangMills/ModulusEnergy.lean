@@ -216,7 +216,7 @@ theorem value_couplingHamiltonian (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (Λ :
         (magneticEnergy D Λ β plaq u : ℂ) • value u ψ := by
   have htr : ∀ g, (D g⁻¹).trace = star (D g).trace := fun g ↦ by
     simp only [Matrix.trace, Matrix.diag, star_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ (star_apply_eq_inv hU g i i).symm
+    exact Finset.sum_congr rfl fun i _ ↦ map_inv_apply_eq_star D (hU g) i i
   rw [couplingHamiltonian, LinearMap.add_apply, map_add, LinearMap.sum_apply, map_sum,
     magneticEnergy, Complex.ofReal_mul, Complex.ofReal_sum, Finset.mul_sum, Finset.sum_smul]
   refine congrArg _ (Finset.sum_congr rfl fun p _ ↦ ?_)

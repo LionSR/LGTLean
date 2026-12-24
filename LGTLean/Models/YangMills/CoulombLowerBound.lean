@@ -276,10 +276,10 @@ theorem isAdjoint_quarkPair_charge (x y v : V) (g : G) :
       have h1 : ∀ k l : PUnit, star ((1 : Matrix PUnit PUnit ℂ) l k) =
           (1 : Matrix PUnit PUnit ℂ) k l := fun k l ↦ by simp
       exact h1 k l
-    | quark => exact star_apply_eq_inv hU g l k
+    | quark => exact (map_inv_apply_eq_star D (hU g) l k).symm
     | antiquark =>
       change star (D g⁻¹ k l) = D g⁻¹⁻¹ l k
-      exact star_apply_eq_inv hU g⁻¹ k l
+      exact (map_inv_apply_eq_star D (hU g⁻¹) k l).symm
   classical
   refine isAdjoint_iff.2 fun k l ↦ ?_
   rw [pairBasis, Pi.basisFun_repr, Pi.basisFun_repr, Pi.basisFun_apply, Pi.basisFun_apply]
