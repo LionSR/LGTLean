@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.StrandContraction
-import LGTLean.Realization.WilsonLoopAlgebra
+import LGTLean.Realization.LinkFunctionAlgebra
 import LGTLean.Rep.SpecialUnitaryInvariants
 
 /-!

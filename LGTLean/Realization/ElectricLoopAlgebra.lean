@@ -7,6 +7,34 @@ import LGTLean.Realization.ElectricFieldAlgebra
 
 /-!
 # Wilson loops with electric fields generate the gauge-invariant operators
+
+For a compact group `G` with a continuous representation `D` of dimension `N` whose image contains
+`SU(N)`, an operator that is a polynomial in the matrix elements of the links and in the electric
+fields is gauge invariant if and only if it is a polynomial in the traces
+`tr (D(hol_{p₀}) 𝓔_{f₁} D(hol_{p₁}) 𝓔_{f₂} ⋯)` of the closed paths with insertions of electric
+fields (`LGT.ElectricFields.mem_insertionAlgebra_iff`). The lattice may be infinite and
+disconnected and the links are not truncated.
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 661–670 and 807–812, name the loops of group
+elements; the operators that are not functions of the links need the electric fields as well. The
+electric fields of `SU(N)` on the polynomial wave functions of the links are constructed in
+`LGTLean/Realization/SpecialUnitaryElectricField.lean`, and the case without electric fields is
+`LGTLean/Realization/WilsonLoopAlgebra.lean`. Recorded in
+`docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
+
+## Proof
+
+By induction on the number of electric fields. Up to terms with fewer electric fields, a
+polynomial is a combination of products of a function of the links and of electric fields
+transported to the roots of the connected components
+(`LGT.ElectricFields.filt_le_rootSpan`). An invariant operator equals its average over the gauge
+transformations that are trivial at the roots, which turns the functions of the links into
+polynomials in the entries of transporters along closed paths at the roots
+(`LGT.ElectricFields.exists_isAverage_awayRoots`). It also equals its average over all gauge
+transformations, in which a product of closed lines is contracted with an intertwiner; this is a
+combination of permutations of the lines at each root, and so gives products of traces of closed
+lines, up to terms with fewer electric fields (`LGT.ElectricFields.exists_isAverage_closedSpan`).
+These terms are again invariant.
 -/
 
 open Matrix MeasureTheory
@@ -16,372 +44,6 @@ noncomputable section
 namespace LGT
 
 open LinkFunction GroupElement
-
-/-! ### Averages tested on linear functionals -/
-
-section Average
-
-variable {K : Type*} [MeasurableSpace K] (μ : Measure K) {𝓐 : Type*} [AddCommGroup 𝓐] [Module ℂ 𝓐]
-
-/-- `Y` is the average of `φ`, tested on linear functionals. -/
-def IsAverage (φ : K → 𝓐) (Y : 𝓐) : Prop :=
-  ∀ ℓ : 𝓐 →ₗ[ℂ] ℂ, Integrable (fun k ↦ ℓ (φ k)) μ ∧ ∫ k, ℓ (φ k) ∂μ = ℓ Y
-
-variable {μ}
-
-theorem IsAverage.unique {φ : K → 𝓐} {Y Y' : 𝓐} (h : IsAverage μ φ Y) (h' : IsAverage μ φ Y') :
-    Y = Y' := by
-  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℂ]
-  intro ℓ
-  rw [map_sub, ← (h ℓ).2, ← (h' ℓ).2, sub_self]
-
-theorem isAverage_const [IsProbabilityMeasure μ] (Y : 𝓐) : IsAverage μ (fun _ ↦ Y) Y :=
-  fun ℓ ↦ ⟨integrable_const _, by simp⟩
-
-theorem IsAverage.zero : IsAverage μ (fun _ : K ↦ (0 : 𝓐)) 0 := fun ℓ ↦ by simp
-
-theorem IsAverage.add {φ φ' : K → 𝓐} {Y Y' : 𝓐} (h : IsAverage μ φ Y) (h' : IsAverage μ φ' Y') :
-    IsAverage μ (fun k ↦ φ k + φ' k) (Y + Y') := fun ℓ ↦ by
-  simp only [map_add]
-  exact ⟨(h ℓ).1.add (h' ℓ).1, by rw [integral_add (h ℓ).1 (h' ℓ).1, (h ℓ).2, (h' ℓ).2]⟩
-
-theorem IsAverage.sum {ι : Type*} (s : Finset ι) {φ : ι → K → 𝓐} {Y : ι → 𝓐}
-    (h : ∀ i, IsAverage μ (φ i) (Y i)) : IsAverage μ (fun k ↦ ∑ i ∈ s, φ i k) (∑ i ∈ s, Y i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using IsAverage.zero
-  | insert i s hi ih => simpa only [Finset.sum_insert hi] using (h i).add ih
-
-theorem IsAverage.map {𝓑 : Type*} [AddCommGroup 𝓑] [Module ℂ 𝓑] {φ : K → 𝓐} {Y : 𝓐}
-    (h : IsAverage μ φ Y) (f : 𝓐 →ₗ[ℂ] 𝓑) : IsAverage μ (fun k ↦ f (φ k)) (f Y) :=
-  fun ℓ ↦ h (ℓ ∘ₗ f)
-
-theorem IsAverage.smul {φ : K → 𝓐} {Y : 𝓐} (h : IsAverage μ φ Y) (c : ℂ) :
-    IsAverage μ (fun k ↦ c • φ k) (c • Y) :=
-  h.map (LinearMap.lsmul ℂ 𝓐 c)
-
-theorem IsAverage.mul_left [Group K] [MeasurableMul K] [μ.IsMulLeftInvariant] {φ : K → 𝓐}
-    {Y : 𝓐} (h : IsAverage μ φ Y) (a : K) : IsAverage μ (fun k ↦ φ (a * k)) Y := fun ℓ ↦
-  ⟨(h ℓ).1.comp_mul_left a, by rw [integral_mul_left_eq_self fun k ↦ ℓ (φ k), (h ℓ).2]⟩
-
-/-! ### Finite expansions with continuous coefficients -/
-
-variable [TopologicalSpace K]
-
-variable (K) in
-/-- The functions on `K` that are finite combinations of elements of `W` with continuous
-coefficients. -/
-def expansions (W : Submodule ℂ 𝓐) : Submodule ℂ (K → 𝓐) :=
-  Submodule.span ℂ {φ | ∃ (c : C(K, ℂ)) (w : 𝓐), w ∈ W ∧ φ = fun k ↦ c k • w}
-
-omit [MeasurableSpace K] in
-theorem const_mem_expansions {W : Submodule ℂ 𝓐} {w : 𝓐} (hw : w ∈ W) :
-    (fun _ ↦ w) ∈ expansions K W :=
-  Submodule.subset_span ⟨1, w, hw, by simp⟩
-
-omit [MeasurableSpace K] in
-theorem smul_mem_expansions {W : Submodule ℂ 𝓐} {w : 𝓐} (hw : w ∈ W) {c : K → ℂ}
-    (hc : Continuous c) : (fun k ↦ c k • w) ∈ expansions K W :=
-  Submodule.subset_span ⟨⟨c, hc⟩, w, hw, rfl⟩
-
-omit [MeasurableSpace K] in
-theorem expansions_comp {K' : Type*} [TopologicalSpace K'] {W : Submodule ℂ 𝓐} {φ : K → 𝓐}
-    (hφ : φ ∈ expansions K W) {κ : K' → K} (hκ : Continuous κ) : φ ∘ κ ∈ expansions K' W := by
-  induction hφ using Submodule.span_induction with
-  | zero => exact zero_mem _
-  | add φ φ' _ _ h h' => exact add_mem h h'
-  | smul a φ _ h => exact Submodule.smul_mem _ a h
-  | mem φ h =>
-    obtain ⟨c, w, hw, rfl⟩ := h
-    exact smul_mem_expansions hw (c.continuous.comp hκ)
-
-omit [MeasurableSpace K] in
-theorem map_mem_expansions {𝓑 : Type*} [AddCommGroup 𝓑] [Module ℂ 𝓑] {W : Submodule ℂ 𝓐}
-    {W' : Submodule ℂ 𝓑} (f : 𝓐 →ₗ[ℂ] 𝓑) (hf : ∀ w ∈ W, f w ∈ W') {φ : K → 𝓐}
-    (hφ : φ ∈ expansions K W) : (fun k ↦ f (φ k)) ∈ expansions K W' := by
-  induction hφ using Submodule.span_induction with
-  | zero =>
-    simp only [Pi.zero_apply, map_zero]
-    exact zero_mem _
-  | add φ φ' _ _ h h' =>
-    simp only [Pi.add_apply, map_add]
-    exact add_mem h h'
-  | smul a φ _ h =>
-    simp only [Pi.smul_apply, map_smul]
-    exact Submodule.smul_mem _ a h
-  | mem φ h =>
-    obtain ⟨c, w, hw, rfl⟩ := h
-    simp only [map_smul]
-    exact smul_mem_expansions (hf w hw) c.continuous
-
-omit [MeasurableSpace K] in
-theorem mul_mem_expansions {𝓑 : Type*} [Ring 𝓑] [Algebra ℂ 𝓑] {W W' W'' : Submodule ℂ 𝓑}
-    (hW : ∀ w ∈ W, ∀ w' ∈ W', w * w' ∈ W'') {φ φ' : K → 𝓑} (hφ : φ ∈ expansions K W)
-    (hφ' : φ' ∈ expansions K W') : φ * φ' ∈ expansions K W'' := by
-  induction hφ, hφ' using Submodule.span_induction₂ with
-  | mem_mem φ φ' h h' =>
-    obtain ⟨c, w, hw, rfl⟩ := h
-    obtain ⟨c', w', hw', rfl⟩ := h'
-    convert smul_mem_expansions (hW w hw w' hw') (c.continuous.mul c'.continuous) using 1
-    funext k
-    simp only [Pi.mul_apply, smul_mul_smul_comm]
-  | zero_left φ _ => rw [zero_mul]; exact zero_mem _
-  | zero_right φ _ => rw [mul_zero]; exact zero_mem _
-  | add_left _ _ _ _ _ _ h h' => rw [add_mul]; exact add_mem h h'
-  | add_right _ _ _ _ _ _ h h' => rw [mul_add]; exact add_mem h h'
-  | smul_left a _ _ _ _ h => rw [smul_mul_assoc]; exact Submodule.smul_mem _ a h
-  | smul_right a _ _ _ _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ a h
-
-theorem isAverage_smul [CompactSpace K] [BorelSpace K] [IsFiniteMeasure μ] {c : K → ℂ}
-    (hc : Continuous c) (w : 𝓐) : IsAverage μ (fun k ↦ c k • w) ((∫ k, c k ∂μ) • w) := fun ℓ ↦ by
-  simp only [map_smul, smul_eq_mul]
-  exact ⟨(hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).mul_const _,
-    integral_mul_const _ _⟩
-
-/-- A finite expansion has an average, in the same space. -/
-theorem exists_isAverage [CompactSpace K] [BorelSpace K] [IsFiniteMeasure μ] {W : Submodule ℂ 𝓐}
-    {φ : K → 𝓐} (hφ : φ ∈ expansions K W) : ∃ Y ∈ W, IsAverage μ φ Y := by
-  induction hφ using Submodule.span_induction with
-  | zero => exact ⟨0, zero_mem _, .zero⟩
-  | add φ φ' _ _ h h' =>
-    obtain ⟨Y, hY, h⟩ := h
-    obtain ⟨Y', hY', h'⟩ := h'
-    exact ⟨_, add_mem hY hY', h.add h'⟩
-  | smul a φ _ h =>
-    obtain ⟨Y, hY, h⟩ := h
-    exact ⟨_, W.smul_mem a hY, h.smul a⟩
-  | mem φ h =>
-    obtain ⟨c, w, hw, rfl⟩ := h
-    exact ⟨_, W.smul_mem _ hw, isAverage_smul c.continuous w⟩
-
-/-- **The averaged product of the matrix elements of two representations is an intertwiner.** -/
-theorem average_intertwines [Group K] [IsTopologicalGroup K] [CompactSpace K] [BorelSpace K]
-    [IsFiniteMeasure μ] [μ.IsMulLeftInvariant] {I J : Type*} [Fintype I] [Fintype J]
-    {Q : K → Matrix I I ℂ} {R : K → Matrix J J ℂ} (hQ : Continuous Q) (hR : Continuous R)
-    (hQm : ∀ h k, Q (h * k) = Q h * Q k) (hRm : ∀ h k, R (h * k) = R h * R k) (b : I) (a : J)
-    (h : K) :
-    Q h * (Matrix.of fun y x ↦ ∫ k, Q k y b * R k⁻¹ a x ∂μ) =
-      (Matrix.of fun y x ↦ ∫ k, Q k y b * R k⁻¹ a x ∂μ) * R h := by
-  have hint : ∀ y x, Integrable (fun k ↦ Q k y b * R k⁻¹ a x) μ := fun y x ↦
-    ((hQ.matrix_elem y b).mul ((hR.matrix_elem a x).comp continuous_inv)
-      ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  ext y x
-  have h1 : (Q h * Matrix.of fun y x ↦ ∫ k, Q k y b * R k⁻¹ a x ∂μ) y x =
-      ∫ k, Q (h * k) y b * R k⁻¹ a x ∂μ := by
-    simp only [Matrix.mul_apply, Matrix.of_apply, ← integral_const_mul]
-    rw [← integral_finsetSum _ fun y' _ ↦ (hint y' x).const_mul _]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun k ↦ ?_)
-    simp only [hQm, Matrix.mul_apply, Finset.sum_mul, mul_assoc]
-  have h2 : ((Matrix.of fun y x ↦ ∫ k, Q k y b * R k⁻¹ a x ∂μ) * R h) y x =
-      ∫ k, Q k y b * R (k⁻¹ * h) a x ∂μ := by
-    simp only [Matrix.mul_apply, Matrix.of_apply, ← integral_mul_const]
-    rw [← integral_finsetSum _ fun x' _ ↦ (hint y x').mul_const _]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun k ↦ ?_)
-    simp only [hRm, Matrix.mul_apply, Finset.mul_sum, mul_assoc]
-  rw [h1, h2, ← integral_mul_left_eq_self (fun k ↦ Q k y b * R (k⁻¹ * h) a x) h]
-  simp [_root_.mul_inv_rev]
-
-end Average
-
-namespace LinkFunction
-
-variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  {V E : Type*} {Λ : Lattice V E}
-
-theorem matching_apply_eq {I J : Type*} [Fintype I] (σ : I ≃ J) (y : I → n) (x : J → n) :
-    matching n σ y x = if y = x ∘ σ then 1 else 0 := by
-  simp [matching, funext_iff]
-
-/-- **An intertwiner of the gauge group on strands is a combination of permutations of the strands
-at each vertex.** The strand `i` ends at the vertex `s i`. -/
-theorem mem_span_matching_of_commute (hSU : ∀ U ∈ specialUnitaryGroup n ℂ, ∃ g, D g = U)
-    {I W : Type*} [Fintype I] [DecidableEq I] {s : I → W} {T : Matrix (I → n) (I → n) ℂ}
-    (hT : ∀ h : W → G, (piKronecker fun i ↦ D (h (s i))) * T =
-      T * piKronecker fun i ↦ D (h (s i))) :
-    T ∈ Submodule.span ℂ {A | ∃ σ : Equiv.Perm I, (∀ i, s (σ i) = s i) ∧ A = matching n σ} := by
-  classical
-  -- only the finitely many vertices of the strands matter
-  wlog hW : Finite W generalizing W
-  · have h := this (W := Set.range s) (s := Set.rangeFactorization s) (fun h ↦ by
-      have h' := hT (Function.extend Subtype.val h 1)
-      have hi : ∀ i, Function.extend Subtype.val h 1 (s i) = h (Set.rangeFactorization s i) :=
-        fun i ↦ Subtype.val_injective.extend_apply h 1 (Set.rangeFactorization s i)
-      simpa only [hi] using h') inferInstance
-    refine Submodule.span_mono ?_ h
-    rintro _ ⟨σ, hσ, rfl⟩
-    exact ⟨σ, fun i ↦ congrArg Subtype.val (hσ i), rfl⟩
-  have := Fintype.ofFinite W
-  have hT' : T.submatrix (fiberEquiv n s).symm (fiberEquiv n s).symm ∈
-      intertwiningMatrices (piKroneckerHom (strandRep D s)) (piKroneckerHom (strandRep D s)) := by
-    intro h
-    have h' := congrArg
-      (fun A ↦ A.submatrix (fiberEquiv n s).symm (fiberEquiv n s).symm) (hT h)
-    simp only [piKronecker_strand] at h'
-    rw [← submatrix_mul_equiv _ _ _ (fiberEquiv n s).symm,
-      ← submatrix_mul_equiv _ _ _ (fiberEquiv n s).symm] at h'
-    simpa using h'
-  let L : Matrix (∀ w, {i // s i = w} → n) (∀ w, {i // s i = w} → n) ℂ →ₗ[ℂ]
-      Matrix (I → n) (I → n) ℂ :=
-    (reindexLinearEquiv ℂ ℂ (fiberEquiv n s).symm (fiberEquiv n s).symm).toLinearMap
-  have hL : L (T.submatrix (fiberEquiv n s).symm (fiberEquiv n s).symm) = T := by
-    ext
-    simp [L]
-  rw [← hL]
-  rw [intertwiningMatrices_piKroneckerHom_eq_span] at hT'
-  change _ ∈ (Submodule.span ℂ _).comap L
-  refine Submodule.span_le.mpr ?_ hT'
-  rintro _ ⟨Tw, hTw, rfl⟩
-  have hmatch : ∀ w, Tw w ∈ Submodule.span ℂ (Set.range (matching n)) := fun w ↦
-    mem_span_matching rfl fun U hU ↦ by
-      obtain ⟨g, rfl⟩ := hSU U hU
-      exact hTw w g
-  choose c hc using fun w ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hmatch w)
-  have hexp : (Matrix.of fun (y : ∀ w, {i // s i = w} → n) (x : ∀ w, {i // s i = w} → n) ↦
-      ∏ w, Tw w (y w) (x w)) = ∑ τ : ∀ w, {i // s i = w} ≃ {i // s i = w},
-        (∏ w, c w (τ w)) • Matrix.of fun y x ↦ ∏ w, matching n (τ w) (y w) (x w) := by
-    ext y x
-    simp only [Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-      ← Finset.prod_mul_distrib]
-    refine Eq.trans ?_ (Fintype.prod_sum fun w σ ↦ c w σ * matching n σ (y w) (x w))
-    refine Finset.prod_congr rfl fun w _ ↦ ?_
-    rw [← hc w]
-    simp [Matrix.sum_apply]
-  rw [hexp]
-  refine Submodule.sum_mem _ fun τ _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
-  refine ⟨(Equiv.sigmaFiberEquiv s).symm.trans
-    ((Equiv.sigmaCongrRight τ).trans (Equiv.sigmaFiberEquiv s)),
-    fun i ↦ (τ (s i) ⟨i, rfl⟩).2, ?_⟩
-  ext y x
-  simp only [L, LinearEquiv.coe_coe, coe_reindexLinearEquiv, reindex_apply, Equiv.symm_symm,
-    submatrix_apply, matching, Matrix.of_apply, Finset.prod_ite_zero, Finset.prod_const_one]
-  congr 1
-  rw [eq_iff_iff]
-  constructor
-  · exact fun h i ↦ h (s i) (Finset.mem_univ _) ⟨i, rfl⟩
-  · rintro h w - ⟨i, rfl⟩
-    exact h i
-
-theorem polynomialAlgebra_gaugeAct (k : V → G) {f : (E → G) → ℂ} (hf : f ∈ polynomialAlgebra D E) :
-    (fun g ↦ f (gaugeAct (Λ := Λ) k g)) ∈ polynomialAlgebra D E := by
-  induction hf using Algebra.adjoin_induction with
-  | mem f hf =>
-    obtain ⟨e, a, b, hf⟩ := hf
-    have h : ∀ (x y : G) (φ : (E → G) → G), (∀ a b, (fun g ↦ D (φ g) a b) ∈ polynomialAlgebra D E) →
-        (fun g ↦ D (x * φ g * y) a b) ∈ polynomialAlgebra D E := fun x y φ hφ ↦ by
-      have : (fun g ↦ D (x * φ g * y) a b) =
-          ∑ c, ∑ d, (D x a d * D y c b) • fun g ↦ D (φ g) d c := by
-        funext g
-        simp only [map_mul, Matrix.mul_apply, Finset.sum_mul, Finset.sum_apply, Pi.smul_apply,
-          smul_eq_mul]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [this]
-      exact sum_mem fun c _ ↦ sum_mem fun d _ ↦ Subalgebra.smul_mem _ (hφ d c) _
-    rcases hf with rfl | rfl
-    · exact h _ _ (fun g ↦ g e) fun a b ↦ Algebra.subset_adjoin ⟨e, a, b, .inl rfl⟩
-    · simp only [gaugeAct, _root_.mul_inv_rev, inv_inv, ← mul_assoc]
-      exact h _ _ (fun g ↦ (g e)⁻¹) fun a b ↦ Algebra.subset_adjoin ⟨e, a, b, .inr rfl⟩
-  | algebraMap c => exact algebraMap_mem _ c
-  | add f f' _ _ h h' => exact add_mem h h'
-  | mul f f' _ _ h h' => exact mul_mem h h'
-
-variable (D Λ) in
-/-- The gauge transformation of the polynomial functions of the links. -/
-def translate (k : V → G) : polynomialAlgebra D E →ₐ[ℂ] polynomialAlgebra D E where
-  toFun p := ⟨fun g ↦ p.1 (gaugeAct (Λ := Λ) k⁻¹ g), polynomialAlgebra_gaugeAct _ p.2⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  commutes' _ := rfl
-
-theorem translate_mul (h k : V → G) (p : polynomialAlgebra D E) :
-    translate D Λ (h * k) p = translate D Λ h (translate D Λ k p) := by
-  refine Subtype.ext (funext fun g ↦ ?_)
-  exact congrArg p.1 (funext fun e ↦ by simp [gaugeAct, mul_assoc])
-
-/-- The gauge transformations of a polynomial are a finite combination with continuous
-coefficients. -/
-theorem translate_mem_expansions [TopologicalSpace G] [IsTopologicalGroup G] (hD : Continuous D)
-    (p : polynomialAlgebra D E) :
-    (fun k ↦ translate D Λ k p) ∈ expansions (V → G) (⊤ : Submodule ℂ (polynomialAlgebra D E)) := by
-  obtain ⟨f, hf⟩ := p
-  induction hf using Algebra.adjoin_induction with
-  | mem f hf =>
-    have h : ∀ (φ : (E → G) → G) (x y : V) (a b : n) (hf : _)
-        (hφ : ∀ a b, (fun g ↦ D (φ g) a b) ∈ polynomialAlgebra D E),
-        (∀ k g, φ (gaugeAct (Λ := Λ) k⁻¹ g) = (k x)⁻¹ * φ g * k y) →
-        (fun k ↦ translate D Λ k ⟨fun g ↦ D (φ g) a b, hf⟩) ∈
-          expansions (V → G) (⊤ : Submodule ℂ (polynomialAlgebra D E)) := by
-      intro φ x y a b hf hφ hk
-      have : (fun k ↦ translate D Λ k ⟨fun g ↦ D (φ g) a b, hf⟩) =
-          ∑ c, ∑ d, fun k : V → G ↦ (D (k x)⁻¹ a d * D (k y) c b) •
-            (⟨fun g ↦ D (φ g) d c, hφ d c⟩ : polynomialAlgebra D E) := by
-        funext k
-        refine Subtype.ext (funext fun g ↦ ?_)
-        change D (φ _) a b = _
-        simp only [hk, map_mul, Matrix.mul_apply, Finset.sum_mul, Finset.sum_apply,
-          AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, Pi.smul_apply, smul_eq_mul]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [this]
-      exact sum_mem fun c _ ↦ sum_mem fun d _ ↦ smul_mem_expansions Submodule.mem_top
-        (((hD.comp (continuous_apply x).inv).matrix_elem _ _).mul
-          ((hD.comp (continuous_apply y)).matrix_elem _ _))
-    obtain ⟨e, a, b, hf⟩ := hf
-    rcases hf with rfl | rfl
-    · exact h (fun g ↦ g e) (Λ.src e) (Λ.dst e) a b _
-        (fun a b ↦ Algebra.subset_adjoin ⟨e, a, b, .inl rfl⟩) fun k g ↦ by simp [gaugeAct]
-    · exact h (fun g ↦ (g e)⁻¹) (Λ.dst e) (Λ.src e) a b _
-        (fun a b ↦ Algebra.subset_adjoin ⟨e, a, b, .inr rfl⟩) fun k g ↦ by
-          simp [gaugeAct, mul_assoc]
-  | algebraMap c => exact const_mem_expansions (w := algebraMap ℂ (polynomialAlgebra D E) c) Submodule.mem_top
-  | add f f' _ _ h h' => exact add_mem h h'
-  | mul f f' _ _ h h' => exact mul_mem_expansions (fun _ _ _ _ ↦ Submodule.mem_top) h h'
-
-/-! ### Paths from the roots -/
-
-variable (Λ) in
-theorem root_root (x : V) : root Λ (root Λ x) = root Λ x :=
-  congrArg Quotient.out (Quotient.out_eq (Quotient.mk (pathSetoid Λ) x))
-
-variable (Λ) in
-/-- Paths from the roots of the components, trivial at the roots. -/
-theorem exists_rootPath (G : Type*) [Group G] : ∃ q : ∀ x, Λ.Path (root Λ x) x,
-    ∀ (x : V) (g : E → G), root Λ x = x → (q x).holonomy g = 1 := by
-  refine ⟨fun x ↦ ((rootPath Λ (root Λ x)).cast (root_root Λ x) rfl).reverse.append
-    (rootPath Λ x), fun x g hx ↦ ?_⟩
-  have h : ∀ y (_ : y = x) (hy : root Λ y = root Λ x),
-      ((rootPath Λ y).cast hy rfl).holonomy g = (rootPath Λ x).holonomy g := by
-    rintro y rfl hy
-    rw [Lattice.Path.holonomy_cast]
-  rw [Lattice.Path.holonomy_append, Lattice.Path.holonomy_reverse, h _ hx, inv_mul_cancel]
-
-/-- A polynomial function of the links transformed by the holonomies from the roots is a polynomial
-in the entries of the transporters along closed paths at the roots. -/
-theorem comp_rootGauge_mem (q : ∀ x, Λ.Path (root Λ x) x) {f : (E → G) → ℂ}
-    (hf : f ∈ polynomialAlgebra D E) :
-    (fun g ↦ f (gaugeAct (Λ := Λ) (fun x ↦ (q x).holonomy g) g)) ∈ Algebra.adjoin ℂ
-      {f | ∃ (x : V) (p : Λ.Path (root Λ x) (root Λ x)) (a b : n),
-        f = fun g ↦ D (p.holonomy g) a b} := by
-  have hp : ∀ e : E, ∃ p : Λ.Path (root Λ (Λ.src e)) (root Λ (Λ.src e)),
-      ∀ g : E → G, gaugeAct (Λ := Λ) (fun x ↦ (q x).holonomy g) g e = p.holonomy g := fun e ↦
-    ⟨((q (Λ.src e)).append (.forward e (.nil _))).append
-      ((q (Λ.dst e)).cast (root_dst Λ e) rfl).reverse,
-      fun g ↦ by simp [gaugeAct, Lattice.Path.holonomy_append,
-        Lattice.Path.holonomy_reverse, Lattice.Path.holonomy, Lattice.Path.holonomy_cast]⟩
-  induction hf using Algebra.adjoin_induction with
-  | mem f hf =>
-    obtain ⟨e, a, b, hf⟩ := hf
-    obtain ⟨p, hp⟩ := hp e
-    refine Algebra.subset_adjoin ?_
-    rcases hf with rfl | rfl
-    · exact ⟨_, p, a, b, funext fun g ↦ congrArg (fun h ↦ D h a b) (hp g)⟩
-    · exact ⟨_, p.reverse, a, b, funext fun g ↦
-        congrArg (fun h ↦ D h a b) (by rw [hp, Lattice.Path.holonomy_reverse])⟩
-  | algebraMap c => exact algebraMap_mem _ c
-  | add f f' _ _ h h' => exact add_mem h h'
-  | mul f f' _ _ h h' => exact mul_mem h h'
-
-end LinkFunction
 
 namespace ElectricFields
 
@@ -558,7 +220,8 @@ theorem filt_le_rootSpan (q : ∀ x, Λ.Path (root Λ x) x) (k : ℕ) :
       S.rootSpan q l.length ⊔ S.filt l.length := by
     intro l
     induction l with
-    | nil => exact Submodule.mem_sup_left (Submodule.subset_span ⟨1, [], le_rfl, by simp [rootWord]⟩)
+    | nil =>
+      exact Submodule.mem_sup_left (Submodule.subset_span ⟨1, [], le_rfl, by simp [rootWord]⟩)
     | cons t l ih =>
       obtain ⟨Y, hY, Z, hZ, hYZ⟩ := Submodule.mem_sup.mp ih
       rw [List.map_cons, List.prod_cons, ← hYZ, mul_add]
@@ -627,6 +290,7 @@ theorem act_awayRoots_rootWord (q : ∀ x, Λ.Path (root Λ x) x) (k : V → G)
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 
+omit [IsTopologicalGroup G] in
 theorem continuous_awayRoots : Continuous (awayRoots (G := G) Λ) :=
   continuous_pi fun x ↦ by
     by_cases hx : root Λ x = x
@@ -839,7 +503,8 @@ theorem exists_isAverage_closedSpan (hD : Continuous D)
       convert h using 1
       change ∑ x, ∑ y, matching n σ y x • mono x y = _
       refine Finset.sum_congr (Finset.ext fun _ ↦ by simp) fun x _ ↦ ?_
-      simp only [matching_apply_eq, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      simp only [matching_apply_eq, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
+        Finset.mem_univ, ite_true,
         mono, List.ofFn_eq_map, hK', Function.comp_apply]
       rfl
     · rw [hX]

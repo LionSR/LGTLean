@@ -4,13 +4,31 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.ElectricLoopAlgebra
+import LGTLean.Realization.SpecialUnitaryGroup
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.RingTheory.Derivation.Lie
+import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # The electric fields of `SU(N)`
+
+The wave functions are the polynomial functions of the links of a lattice of `SU(N)` link
+variables: the finite combinations of matrix elements of irreducible representations, without a
+truncation. The functions of the links act by multiplication. A pair `(X, Y)` of traceless
+matrices acts on the link `e` by the derivation with `U_e ↦ X U_e + U_e Y`
+(`LGT.exists_isLinkDerivation`), for anti-Hermitian matrices the derivative along
+`g_e ↦ e^{tX} g_e e^{tY}`. The **electric fields** `LGT.electricField` are these derivations for
+the traceless parts of the matrix units: the left field `Σ_a T^a L_a` at the source of the link and
+the right field `Σ_a T^a R_a` at its target, up to the sign and the normalization of the
+generators.
+
+They satisfy the hypotheses of `LGT.ElectricFields` (`LGT.specialUnitaryFields`), so the operators
+polynomial in the links and the electric fields that commute with the gauge transformations are
+the polynomials in the Wilson loops with insertions of electric fields
+(`LGT.commute_gaugeUnit_iff_mem_insertionAlgebra`; arXiv:1503.02312, lines 661–670 and 807–812).
+Recorded in `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
 -/
 
 open Matrix
@@ -29,6 +47,7 @@ section Exp
 
 attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebra
 
+/-- The determinant of the exponential of an anti-Hermitian matrix. -/
 theorem det_exp_of_skewAdjoint {X : Matrix n n ℂ} (hX : star X = -X) :
     (NormedSpace.exp X).det = Complex.exp X.trace := by
   have hH : (-(Complex.I • X)).IsHermitian := by
@@ -62,6 +81,7 @@ theorem det_exp_of_skewAdjoint {X : Matrix n n ℂ} (hX : star X = -X) :
 /-- The elements of the Lie algebra of `SU(N)`: the traceless anti-Hermitian matrices. -/
 def IsSu (X : Matrix n n ℂ) : Prop := star X = -X ∧ X.trace = 0
 
+omit [DecidableEq n] in
 theorem IsSu.smul {X : Matrix n n ℂ} (hX : IsSu X) (t : ℝ) : IsSu (t • X) :=
   ⟨by rw [star_smul, hX.1, star_trivial, smul_neg], by rw [trace_smul, hX.2, smul_zero]⟩
 
@@ -215,7 +235,7 @@ theorem apply_entry (h : IsLinkDerivation e Z d) (o : E × Bool) (P Q : Matrix n
     noncomm_ring
   · simp [h o, ho]
 
-/-- Fields on one link. -/
+/-- The commutator of two derivations of the same link. -/
 theorem lie (h : IsLinkDerivation e Z d) (h' : IsLinkDerivation e Z' d') :
     IsLinkDerivation e (Z'.1 * Z.1 - Z.1 * Z'.1, Z.2 * Z'.2 - Z'.2 * Z.2) ⁅d, d'⁆ := fun o a b ↦ by
   rw [Derivation.commutator_apply, h, h']
@@ -236,7 +256,7 @@ theorem lie_of_ne {e' : E} (he : e ≠ e') (h : IsLinkDerivation e Z d)
   rw [Derivation.commutator_apply, h, h']
   by_cases ho : o.1 = e
   · have ho' : o.1 ≠ e' := fun h ↦ he (ho.symm.trans h)
-    simp [ho, h'.apply_entry, ho', he]
+    simp [ho, h'.apply_entry, he]
   · by_cases ho' : o.1 = e'
     · simp [ho', h.apply_entry, he.symm]
     · simp [ho, ho']
@@ -319,8 +339,10 @@ theorem exists_hasDerivAt (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : IsS
     rw [linkCurve_zero] at this
     exact this
 
+omit [DecidableEq E] in
 theorem exists_isLinkDerivation_of_isSu (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : IsSu Y) :
     ∃ d, IsLinkDerivation e (X, Y) d := by
+  classical
   choose d hd using exists_hasDerivAt e hX hY
   have huniq : ∀ (p q : polynomialAlgebra (suRep n) E),
       (∀ g, HasDerivAt (fun t ↦ p.1 (linkCurve e hX hY t g)) (q.1 g) 0) → d p = q := fun p q h ↦
@@ -414,7 +436,6 @@ theorem conj_slUnit {k k' : Matrix n n ℂ} (h : k * k' = 1) (a b : n) :
     congr 1
     simp [Matrix.mul_apply, Matrix.single_apply, ite_and, mul_comm]
   have hone : ∑ x, ∑ y, (1 : Matrix n n ℂ) y x • slUnit x y = 0 := by
-    have hz : ∀ x y : n, slUnit x y = slUnit x y := fun _ _ ↦ rfl
     simp only [Matrix.one_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true, slUnit, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ]
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
@@ -501,7 +522,7 @@ theorem translate_entry (k : V → specialUnitaryGroup n ℂ) (o : E × Bool) (P
   have : linkVar o (gaugeAct (Λ := Λ) k⁻¹ g) =
       suRep n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹ * linkVar o g *
         suRep n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) := by
-    simp only [linkVar, ← map_mul, gaugeAct, Pi.inv_apply, inv_inv]
+    simp only [linkVar, gaugeAct, Pi.inv_apply, inv_inv]
     cases o.2 <;> simp [mul_assoc]
   rw [this]
   simp only [mul_assoc]
@@ -529,14 +550,12 @@ theorem IsLinkDerivation.conj {e : E} {Z : Matrix n n ℂ × Matrix n n ℂ}
     · rw [ite_eq_left ho, ite_eq_left ho, map_add, translate_entry, translate_entry]
       have hk : ∀ x, suRep n (k x) * suRep n (k x)⁻¹ = 1 := fun x ↦ by
         rw [← map_mul, mul_inv_cancel, map_one]
-      have hk' : ∀ x (M : Matrix n n ℂ), suRep n (k x) * (suRep n (k x)⁻¹ * M) = M := fun x M ↦ by
-        rw [← mul_assoc, hk, one_mul]
       subst ho
       refine Subtype.ext (funext fun g ↦ ?_)
       simp only [Subalgebra.coe_add, Pi.add_apply, entry_apply, ← Matrix.add_apply]
       refine congrFun (congrFun ?_ a) b
       cases o.2 <;> simp only [side, Bool.false_eq_true, ite_true, ite_false, Pi.inv_apply,
-        inv_inv, one_mul, mul_one, mul_assoc, neg_mul, mul_neg, hk, hk'] <;> rfl
+        inv_inv, one_mul, mul_one, mul_assoc, neg_mul, mul_neg, hk] <;> rfl
     · rw [ite_eq_right ho, ite_eq_right ho, map_zero]
 
 /-- **The operators of the pure `SU(N)` gauge theory** on the polynomial wave functions of the
@@ -613,7 +632,8 @@ loops with insertions of electric fields.** -/
 theorem commute_gaugeUnit_iff_mem_insertionAlgebra
     {X : Module.End ℂ (polynomialAlgebra (suRep n) E)}
     (hX : X ∈ (specialUnitaryFields (n := n) Λ).operatorAlgebra) :
-    (∀ k : V → specialUnitaryGroup n ℂ, Commute (gaugeUnit Λ k : Module.End ℂ (polynomialAlgebra (suRep n) E)) X) ↔
+    (∀ k : V → specialUnitaryGroup n ℂ,
+        Commute (gaugeUnit Λ k : Module.End ℂ (polynomialAlgebra (suRep n) E)) X) ↔
       X ∈ (specialUnitaryFields (n := n) Λ).insertionAlgebra := by
   rw [ElectricFields.mem_insertionAlgebra_iff _ continuous_subtype_val
     (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩), and_iff_right hX]

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.MatterFieldAlgebra
+import LGTLean.Realization.SpecialUnitaryGroup
+import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # Loops, strings and junctions generate the gauge-invariant functions of links and matter
@@ -197,8 +199,7 @@ theorem strand_contraction_mem (m : MatterFields D V F 𝓜) (swap : Bool)
         (fun β ↦ uC β g (Sum.elim x e (σ (.inr β)))) (pos.symm j)).prod) ∈
       Subalgebra.toSubmodule (m.stringAlgebra Λ) ⊔ m.filt E d := by
   let σ₁ : L ⊕ C ≃ L ⊕ (A ⊕ (Fin k × Fin N)) := σ.trans (Equiv.sumAssoc L A _)
-  obtain ⟨w, hw, σ', u', hu', h⟩ := exists_contract_chains (𝓝 := 𝓜) hmul htr hQdress L σ₁
-    M hM uC hC
+  obtain ⟨w, hw, σ', u', hu', h⟩ := exists_contract_chains hmul htr hQdress L σ₁ M hM uC hC
   have hmain := m.contraction_mem (Λ := Λ) swap (uA := uA) (uC := u') (fun α ↦ hP _ (hA α))
     (fun β ↦ hQ _ (hu' β)) σ' pos (fun α β ↦ hpair _ _ (hA α) (hu' β))
     fun β ↦ hjunc _ fun i ↦ hu' (β i)
@@ -502,24 +503,8 @@ theorem hasAverage_monomial (hD : Continuous D)
     ((hQc (L ⊕ C) y b).mul ((hQc (L ⊕ A) a x).comp continuous_inv)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have hT : ∀ h : G, piKronecker (fun _ : L ⊕ C ↦ D h) * T =
-      T * piKronecker fun _ : L ⊕ A ↦ D h := by
-    intro h
-    ext y x
-    have h1 : (Q (L ⊕ C) h * T) y x = ∫ k, Q (L ⊕ C) (h * k) y b * Q (L ⊕ A) k⁻¹ a x ∂μ := by
-      simp only [Matrix.mul_apply, T, Matrix.of_apply, ← integral_const_mul]
-      rw [← integral_finsetSum _ fun y' _ ↦ (hint y' x).const_mul _]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun k ↦ ?_)
-      simp only [hQm, Matrix.mul_apply, Finset.sum_mul, mul_assoc]
-    have h2 : (T * Q (L ⊕ A) h) y x =
-        ∫ k, Q (L ⊕ C) k y b * Q (L ⊕ A) (k⁻¹ * h) a x ∂μ := by
-      simp only [Matrix.mul_apply, T, Matrix.of_apply, ← integral_mul_const]
-      rw [← integral_finsetSum _ fun x' _ ↦ (hint y x').mul_const _]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun k ↦ ?_)
-      simp only [hQm, Matrix.mul_apply, Finset.mul_sum, mul_assoc]
-    change (Q (L ⊕ C) h * T) y x = (T * Q (L ⊕ A) h) y x
-    rw [h1, h2, ← integral_mul_left_eq_self
-      (fun k ↦ Q (L ⊕ C) k y b * Q (L ⊕ A) (k⁻¹ * h) a x) h]
-    simp [_root_.mul_inv_rev]
+      T * piKronecker fun _ : L ⊕ A ↦ D h :=
+    average_intertwines (continuous_matrix (hQc _)) (continuous_matrix (hQc _)) (hQm _) (hQm _) b a
   refine ⟨_, sum_intertwiner_smul_monomial_mem hSU hM hA hC pos hT, fun ℓ g ↦ ?_⟩
   have ht : ∀ k, ℓ (m.twist Λ k (monomial M uA uC pos a b) g) = ∑ x, ∑ y,
       Q (L ⊕ C) k y b * Q (L ⊕ A) k⁻¹ a x * ℓ (monomial M uA uC pos x y g) := fun k ↦ by

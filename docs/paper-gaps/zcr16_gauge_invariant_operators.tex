@@ -316,6 +316,41 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   and terms with fewer fields, and leaves a product of strings and
   junctions. The terms with fewer fields are gauge invariant, and the claim
   follows by induction on the number of fields.
+\item \emph{Links and electric fields: Wilson loops with insertions
+  generate.} Let $D$ be a continuous representation of a compact group whose
+  image contains $SU(N)$, on any lattice, finite or not, connected or not. The
+  electric fields are matrices of operators $\mathcal E_f$ at vertices, which
+  transform in the adjoint representation, $\mathcal E_f \mapsto
+  D(k)^{-1} \mathcal E_f D(k)$, whose commutators with functions of the links are
+  functions of the links, and whose commutators with each other are
+  combinations of electric fields. An operator that is a polynomial in the
+  matrix elements of the $D(g_e)$, $D(g_e)^{-1}$ and in the $\mathcal E_f$ is gauge
+  invariant if and only if it is a polynomial in the traces
+  \[
+    \operatorname{tr}\bigl(D(\mathrm{hol}_{p_0} g)\, \mathcal E_{f_1}\,
+      D(\mathrm{hol}_{p_1} g)\, \mathcal E_{f_2} \cdots
+      D(\mathrm{hol}_{p_m} g)\bigr)
+  \]
+  of closed paths with insertions of electric fields. For $m = 0$ these are the
+  Wilson loops, and item 16 is the case without electric fields. For $SU(N)$
+  the fields are constructed on the polynomial wave functions of the links,
+  the finite combinations of matrix elements of irreducible representations,
+  without a truncation: the entries of the left and of the right field of a
+  link are the derivations $U_e \mapsto T U_e$ and $U_e \mapsto U_e T$ for the
+  traceless parts $T$ of the matrix units, and gauge invariance is commutation
+  with the gauge transformations of the wave functions. This is the form that
+  lines 661--670 take for operators that are not functions of the links.
+
+  Proof. By induction on the number of electric fields. Exchanging two factors
+  costs terms with fewer electric fields, so up to such terms the operator is
+  a combination of products of a function of the links and of electric fields
+  transported to the roots of the connected components. Its average over the
+  gauge transformations that are trivial at the roots replaces the functions
+  of the links by polynomials in the entries of holonomies of closed paths at
+  the roots. Its average over all gauge transformations then contracts the
+  closed lines with an intertwiner, a combination of permutations at each root
+  by Schur--Weyl duality, and each cycle of a permutation gives a trace. No
+  determinant tensors occur, since a line has as many row as column indices.
 \end{enumerate}
 
 In the flux basis the diagonal operators are the electric and mass terms
@@ -410,7 +445,7 @@ for any group in the representation basis.
   transformations by a generator. The group form is stated for
   $\mathbb Z_N$ with matter (items 7 and 9): commutation with every gauge
   transformation, for an injective pairing.
-\item \emph{Lattice.} Finite lattices, except in items 16 and 18; the source works on
+\item \emph{Lattice.} Finite lattices, except in items 16, 18 and 19; the source works on
   $\mathbb Z^d$.
 \end{enumerate}
 
@@ -516,7 +551,8 @@ Item 15: \texttt{Matrix.intertwiningMatrices\_piKroneckerHom\_eq\_span} (in
 (in \texttt{LGTLean/Models/SU2Lattice/OperatorSpinNetwork.lean}).
 Item 16: \texttt{Matrix.mem\_span\_matching} (in
 \texttt{LGTLean/Rep/UnitaryTensorInvariants.lean});
-\texttt{LGT.LinkFunction.sum\_prod\_mem\_loopAlgebra},
+\texttt{LGT.LinkFunction.mem\_span\_matching\_of\_commute} (in
+\texttt{LGTLean/Realization/LinkFunctionAlgebra.lean});
 \texttt{LGT.LinkFunction.mem\_loopAlgebra\_iff},
 \texttt{LGT.LinkFunction.mem\_loopAlgebra\_specialUnitaryGroup\_iff} and
 \texttt{LGT.LinkFunction.mem\_loopAlgebra\_unitaryGroup\_iff} (in
@@ -537,9 +573,17 @@ Item 18: \texttt{Matrix.exists\_mem\_span\_junction} and
 \texttt{LGT.commute\_gaugeOperator\_iff} and
 \texttt{LGT.commute\_gaugeOperator\_fock\_iff} (in
 \texttt{LGTLean/Realization/FermionFieldAlgebra.lean}).
+Item 19: \texttt{LGT.ElectricFields.sum\_prod\_line\_mem} (in
+\texttt{LGTLean/Realization/ElectricFieldAlgebra.lean});
+\texttt{LGT.ElectricFields.mem\_insertionAlgebra\_iff} (in
+\texttt{LGTLean/Realization/ElectricLoopAlgebra.lean});
+\texttt{LGT.exists\_isLinkDerivation},
+\texttt{LGT.specialUnitaryFields} and
+\texttt{LGT.commute\_gaugeUnit\_iff\_mem\_insertionAlgebra} (in
+\texttt{LGTLean/Realization/SpecialUnitaryElectricField.lean}).
 
-Open: operators that are not functions of the links, for which Wilson loops
-must be combined with electric operators, and the operators outside the
-classes of the preceding section on an infinite lattice.
+Open: the polynomials in the links, the electric fields and the matter fields
+together, for which items 18 and 19 have to be combined, and the operators
+outside the classes of the preceding section on an infinite lattice.
 
 \end{document}

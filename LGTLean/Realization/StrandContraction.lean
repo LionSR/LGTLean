@@ -37,7 +37,6 @@ theorem sumElim_eq_optionSum {α β γ : Type*} (x₀ : γ) (x : α → γ) (c :
   rcases j with (_ | a) | b <;> rfl
 
 variable {n : Type*} [Fintype n] {X 𝓜 : Type*} [AddCommGroup 𝓜] [Module ℂ 𝓜]
-  {𝓝 : Type*} [AddCommGroup 𝓝] [Module ℂ 𝓝]
 
 open Classical in
 /-- **Contraction of closed strands along a matching.** The strands `M_l`, `l ∈ L`, have the row
@@ -53,7 +52,7 @@ theorem exists_contract_chains {S : Subalgebra ℂ (X → ℂ)} {Cl : Set (X →
     ∀ (σ : L ⊕ C ≃ L ⊕ R) (M : L → X → Matrix n n ℂ), (∀ l, M l ∈ Cl) →
       ∀ u : C → X → n → 𝓜, (∀ β, P (u β)) →
       ∃ w ∈ S, ∃ (σ' : C ≃ R) (u' : C → X → n → 𝓜), (∀ β, P (u' β)) ∧
-        ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓝),
+        ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓜),
           ∑ x : L → n, ∑ c : R → n, (∏ l, M l g (x l) (Sum.elim x c (σ (.inl l)))) •
               q c (fun β ↦ u β g (Sum.elim x c (σ (.inr β)))) =
             w g • ∑ c, q c fun β ↦ u' β g (c (σ' β)) := by
@@ -61,7 +60,7 @@ theorem exists_contract_chains {S : Subalgebra ℂ (X → ℂ)} {Cl : Set (X →
     ∀ (σ : L ⊕ C ≃ L ⊕ R) (M : L → X → Matrix n n ℂ), (∀ l, M l ∈ Cl) →
       ∀ u : C → X → n → 𝓜, (∀ β, P (u β)) →
       ∃ w ∈ S, ∃ (σ' : C ≃ R) (u' : C → X → n → 𝓜), (∀ β, P (u' β)) ∧
-        ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓝),
+        ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓜),
           ∑ x : L → n, ∑ c : R → n, (∏ l, M l g (x l) (Sum.elim x c (σ (.inl l)))) •
               q c (fun β ↦ u β g (Sum.elim x c (σ (.inr β)))) =
             w g • ∑ c, q c fun β ↦ u' β g (c (σ' β))) ?_ ?_ ?_ L
@@ -95,7 +94,7 @@ theorem exists_contract_chains {S : Subalgebra ℂ (X → ℂ)} {Cl : Set (X →
       ((optionSum α C).symm.trans σ).trans (optionSum α R)
     have hτ : ∀ j, optionSum α R (σ j) = τ (optionSum α C j) := fun j ↦ by simp [τ]
     let σ₀ := Equiv.removeNone τ
-    have hsum : ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓝),
+    have hsum : ∀ (g : X) (q : (R → n) → MultilinearMap ℂ (fun _ : C ↦ 𝓜) 𝓜),
         ∑ x : Option α → n, ∑ c : R → n, (∏ l, M l g (x l) (Sum.elim x c (σ (.inl l)))) •
             q c (fun β ↦ u β g (Sum.elim x c (σ (.inr β)))) =
           ∑ x : α → n, ∑ c : R → n, ∑ x₀ : n,

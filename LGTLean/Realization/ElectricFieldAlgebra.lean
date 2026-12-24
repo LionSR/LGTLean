@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.MatterFieldAlgebra
+import LGTLean.Realization.LinkFunctionAlgebra
 
 /-!
 # Polynomials in the links and the electric fields
@@ -213,7 +213,8 @@ theorem mul_mem_filt {i j k : ℕ} (hk : i + j ≤ k + 1) {X Y : 𝓐} (hX : X �
 theorem commutator_mem_filt {i j : ℕ} {X Y : 𝓐} (hX : X ∈ S.filt (i + 1))
     (hY : Y ∈ S.filt (j + 1)) : X * Y - Y * X ∈ S.filt (i + j) := by
   -- the commutator of one generator with a product of generators
-  have hgen : ∀ (Z : 𝓐) (z : ℕ), Z ∈ S.filt (z + 1) → (∀ p, Z * S.link p - S.link p * Z ∈ S.filt z) →
+  have hgen : ∀ (Z : 𝓐) (z : ℕ), Z ∈ S.filt (z + 1) →
+      (∀ p, Z * S.link p - S.link p * Z ∈ S.filt z) →
       (∀ f a b, Z * S.el f a b - S.el f a b * Z ∈ S.filt (z + 1)) →
       ∀ (j : ℕ) (Y : 𝓐), Y ∈ S.filt (j + 1) → Z * Y - Y * Z ∈ S.filt (z + j) := by
     intro Z z hZ h1 h2 j Y hY
