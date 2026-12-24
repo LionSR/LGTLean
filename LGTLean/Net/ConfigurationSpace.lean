@@ -392,6 +392,64 @@ theorem configNet_mul_apply [DecidableEq E] {A A' : Finset E} (hA : Disjoint A A
     (O * O') (ketL2 y) x = O (ketL2 (A.piecewise y x)) x * O' (ketL2 y) (A.piecewise y x) :=
   mul_apply_of_disjoint hA hO hO' x y
 
+/-! ### Relabelling the sites -/
+
+section Relabel
+
+variable {E E' κ : Type*}
+
+variable (κ) in
+/-- The configurations after a relabelling of the sites. -/
+def configRelabel (e : E ≃ E') : (E → κ) ↪ (E' → κ) :=
+  ⟨fun x ↦ x ∘ e.symm, fun _ _ h ↦ funext fun i ↦ by simpa using congrFun h (e i)⟩
+
+/-- **The operator after a relabelling of the sites**, `U O U*` for the unitary `U` of the
+relabelling. -/
+def relabelOperator (e : E ≃ E') (O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :
+    ConfigL2 E' κ →L[ℂ] ConfigL2 E' κ :=
+  (embedL2 (configRelabel κ e)).toContinuousLinearMap ∘L O ∘L
+    ContinuousLinearMap.adjoint (embedL2 (configRelabel κ e)).toContinuousLinearMap
+
+theorem adjoint_embedL2_apply {A B : Type*} (j : A ↪ B) (f : ℓ²(A, ℂ)) :
+    ContinuousLinearMap.adjoint (embedL2 j).toContinuousLinearMap (embedL2 j f) = f := by
+  ext a
+  rw [inner_embedL2_ketL2, embedL2_apply_map]
+
+theorem relabelOperator_embedL2 (e : E ≃ E') (O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ)
+    (f : ConfigL2 E κ) :
+    relabelOperator e O (embedL2 (configRelabel κ e) f) = embedL2 (configRelabel κ e) (O f) := by
+  rw [relabelOperator, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    adjoint_embedL2_apply]
+  rfl
+
+/-- The matrix elements after a relabelling. -/
+theorem relabelOperator_ketL2_apply (e : E ≃ E') (O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ)
+    (x y : E' → κ) : relabelOperator e O (ketL2 y) x = O (ketL2 (y ∘ e)) (x ∘ e) := by
+  have h : ∀ z : E' → κ, configRelabel κ e (z ∘ e) = z := fun z ↦ by
+    funext i
+    change z (e (e.symm i)) = z i
+    rw [e.apply_symm_apply]
+  conv_lhs => rw [← h y, ← h x]
+  rw [← embedL2_ketL2, relabelOperator_embedL2, embedL2_apply_map]
+
+/-- A relabelling moves the operators on `A` to the operators on the image of `A`. -/
+theorem relabelOperator_mem (e : E ≃ E') {A : Finset E} {O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
+    (hO : O ∈ (configNet E κ).region A) :
+    relabelOperator e O ∈ (configNet E' κ).region (A.map e.toEmbedding) := by
+  rw [mem_configNet_region_iff] at hO ⊢
+  have hmem : ∀ i, e i ∈ A.map e.toEmbedding ↔ i ∈ A := fun i ↦
+    Finset.mem_map' e.toEmbedding
+  refine ⟨fun x y ⟨i, hi, hxy⟩ ↦ ?_, fun x y x' y' hx hy hxy hxy' ↦ ?_⟩
+  · rw [relabelOperator_ketL2_apply]
+    refine hO.1 _ _ ⟨e.symm i, fun h ↦ hi ?_, by simpa using hxy⟩
+    rw [← e.apply_symm_apply i]
+    exact (hmem _).2 h
+  · rw [relabelOperator_ketL2_apply, relabelOperator_ketL2_apply]
+    exact hO.2 _ _ _ _ (fun i hi ↦ hx _ ((hmem i).2 hi)) (fun i hi ↦ hy _ ((hmem i).2 hi))
+      (fun i hi ↦ hxy _ fun h ↦ hi ((hmem i).1 h)) fun i hi ↦ hxy' _ fun h ↦ hi ((hmem i).1 h)
+
+end Relabel
+
 end ManyBody
 
 end
