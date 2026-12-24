@@ -47,7 +47,7 @@ injective on these regions, have this property (`linear_protection_of_coloring`)
 need not be integers: for real `c_v` whose sums over these regions take values at distances at least
 `Δ`, the energy `λ` is replaced by `Δ λ` (`linear_protection_of_gap`).
 
-**Comparison with the source** (arXiv:2007.00668, section `sec:theorem`, lines 197–281). The source
+**Comparison with the source** (arXiv:2007.00668, section `sec:theorem`, lines 197–280). The source
 requires `Σ_v c_v g_v = 0` only for `g = 0` ("compliant" coefficients, `eq:c_j`), a condition on
 all vertices at once, and concludes `|⟨G_j⟩| ≤ K / V` with `K` independent of the volume.
 
@@ -320,7 +320,7 @@ theorem linear_protection {c : V → ℤ} {v : V}
 /-- **Violation of the Gauss law at one vertex under the linear protection**: in a state `φ` with
 `φ(G_v²) = 0`,
 `|φ(τ_t(G_v²))| ≤ 2 ‖G_v‖² ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀})`. Compare
-arXiv:2007.00668, lines 247–254. -/
+arXiv:2007.00668, lines 252–253. -/
 theorem linear_violation_le {c : V → ℤ} {v : V}
     (hsep : ∀ Z, P Z → v ∈ Z → #Z ≤ R → Separates G (fun u ↦ (c u : ℝ)) Z v) (t : ℝ)
     {φ : A →ₗ[ℂ] ℂ} (hφ : ∀ X, ‖φ X‖ ≤ ‖X‖) (hφG : φ (G v * G v) = 0) :

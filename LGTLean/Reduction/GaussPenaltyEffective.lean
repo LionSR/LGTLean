@@ -41,7 +41,7 @@ Hamiltonian with gauge-breaking terms on any lattice, with the strength `J(κ₀
 `exp (2 π i N) = 1` that is locally generated.
 
 Source: arXiv:1509.05386, `thm: mainstatic`, lines 785–811, for the transformation;
-arXiv:2007.00668, lines 196–236, for its use with the linear protection, where the constant in
+arXiv:2007.00668, lines 199–239, for its use with the linear protection, where the constant in
 `‖D̂ - D‖` is not given and `D̂` is said to commute with `N` and not with every `G_v` (lines
 199–202 and 252). The form for the penalty, the statement that its `D̂` preserves the
 gauge-invariant space, and the commutation of `D̂_Z` with the separated Gauss laws are ours.

@@ -28,8 +28,8 @@ mean over the vertices and is only of order `1 / √λ` in the norm; it is stron
 for all times and in that the electric energy enters only through the energy of the initial state,
 and not through its size in a window of the flux.
 
-Source for the penalty: arXiv:2007.00668, lines 60–165, `V Σ_j G_j²`, for links with finitely many
-states.
+Source for the penalty: arXiv:2007.00668, `eq:FullProtection`, lines 170–177, `V Σ_j G_j²`, for
+links with finitely many states.
 
 ## Main results
 

@@ -41,11 +41,11 @@ through `ε`, the coefficients `c_v` and `‖Q_v‖ ≤ g f + |s_v| + 1`
 untruncated link of `U(1)` the generators `Q_v` and the electric terms are unbounded and these
 estimates, which are in operator norm, do not apply; the protection of states of bounded flux in the
 untruncated theory is in `LGTLean.Models.FluxMatter.GaussProtection`. The example of the source has
-links with two states, `K = {0, 1}` in `LGT.FluxLink.weighted`, and is written there after a
-particle–hole transformation of every second vertex. See
+links with two states, `K = {0, 1}` in `LGT.FluxLink.weighted`, and is related to the model here by
+a particle–hole transformation of every second vertex, which the source does not mention. See
 `docs/paper-gaps/truncated_u1_protection.tex`.
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254. The
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280. The
 Hamiltonian is that of Zohar and Burrello, arXiv:1409.3085v2, with the truncation of
 lines 569–573.
 

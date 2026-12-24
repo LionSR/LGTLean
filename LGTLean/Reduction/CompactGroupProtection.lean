@@ -45,7 +45,7 @@ with an error of the third order per vertex, uniformly in the volume
 (`LGT.GaugeSystem.IsUnitaryFermionSystem.norm_conj_mul_proj_sub_le`): the terms of `H₀` are kept
 unchanged, and those that break the gauge invariance act in pairs that share a vertex.
 
-Source: arXiv:2007.00668, lines 160–281, for gauge theories with commuting generators; the
+Source: arXiv:2007.00668, lines 148–280, for gauge theories with commuting generators; the
 projections of a compact group are those of arXiv:1407.1025v2, lines 105–109. The protection for a
 nonabelian compact group is not in these sources.
 
