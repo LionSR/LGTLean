@@ -71,7 +71,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 ### 2.1 Suspected
 
-**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error for `g = 1` (`bezc20_theta_modular.tex`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5–A9 are undecided.
+**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error (`bezc20_theta_modular.tex`; the corrected relation is proved for every `g`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5–A9 are undecided.
 
 **A1. `bezc20_torus_poisson_prefactor.tex`, `\gapnote{local-correction}{open}`.** Lines 632–634 and 653–657. (n)
 - Printed: for `Q : P → ℝ` with `Σ Q = 0`, the solution of `−Δφ = Q` is `φ(x) = (1/L) Σ_y Q(y) Σ_{k≠0} [k·(x−y)]/D(k)`; the same prefactor in the solution of `−Δε = rot E`, `rot E(x) = E_2(x+e_1) − E_2(x) − E_1(x+e_2) + E_1(x)`.
@@ -194,8 +194,8 @@ Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`.
 | 5 | Coulomb bound `Σ E² ≥ Σ E_L²` for `div E = Q` | proved: `sum_sq_coulombField_le` |
 | 6 | The same on any finite cell complex: `H¹` in place of the windings [not in paper] | open |
 | 7 | The magnetic basis: the Fourier transform is unitary from `ℓ²(ℤ^P/ℤ(1,…,1))` onto the square-integrable functions of the plaquette angles with `Σ_pθ_p = 0`; `U_p` becomes multiplication by `e^{iθ_p}` and `L_p − L_{p'}` a differential operator (lines 152–178, 207–211; used in the paper without a statement) | done: `Realization/MagneticBasis.lean` for every free group of fluxes of finite rank, `Examples/CompactQEDMagnetic.lean` for the torus; for `ℤ_N` and any incidence matrix `Reduction/FluxDuality.lean` |
-| 8 | Poisson summation for a positive definite quadratic form on `ℤ^g` with a complex shift, and its first two moments; decides A4 for every `g`, A5, A6 and A7 | open; Mathlib has `g = 1` (`jacobiTheta₂_functional_equation`) |
+| 8 | Poisson summation for a positive definite quadratic form on `ℤ^g` with a complex shift, and its first two moments; decides A4 for every `g`, A5, A6 and A7 | the summation formula is done for every `g` and every complex symmetric matrix with positive definite real part (`Net/PoissonSummation.lean`), which gives the corrected form of A4; the moments are open |
 
 ## 5. Verdict
 
-The appendix of paper A is formalized (1–5). The magnetic basis (7) is done. Open and of theoretical interest: 8, then 6. A8 and A9 concern only the variational calculation; A8 is an algebraic identity, A9 a missing static term. Paper B is numerical; its exact content is a symmetric one-particle spectrum on a bipartite lattice (contained in `Realization/StaggeredDirac.lean` at zero mass) and the Heisenberg model at second order for two flavours at half filling, for which the paper refers to the literature.
+The appendix of paper A is formalized (1–5). The magnetic basis (7) is done. Open and of theoretical interest: the moments in 8, then 6. A8 and A9 concern only the variational calculation; A8 is an algebraic identity, A9 a missing static term. Paper B is numerical; its exact content is a symmetric one-particle spectrum on a bipartite lattice (contained in `Realization/StaggeredDirac.lean` at zero mass) and the Heisenberg model at second order for two flavours at half filling, for which the paper refers to the literature.

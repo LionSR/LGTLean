@@ -58,7 +58,14 @@ is the functional equation in Mathlib's
 
 The expansion that the source derives from the relation has the inverse widths
 $\gamma_k^{-1}$ in the exponent, as~(\ref{eq:bezc20_tm_corrected}) gives, and does
-not carry the misprint. The relation for $g>1$ is not formalized.
+not carry the misprint. The corrected relation is proved for every $g$ and every
+symmetric $\Omega$ with positive definite imaginary part: there is a constant $c$
+with $c^2\det(-i\Omega)=1$, independent of $z$, in place of
+$1/\sqrt{\det(-i\Omega)}$, and $c>0$ if $-i\Omega$ is real.\footnote{Formal
+declarations, in \path{LGTLean/Net/PoissonSummation.lean}, with $A=-i\Omega$:
+\path{ManyBody.GaussianSum.IsGaussian.exists_tsum_wave_eq} and
+\path{ManyBody.GaussianSum.tsum_eq_of_posDef}.} For complex $\Omega$ the branch of
+the square root is not identified.
 
 \section{Verdict}
 
