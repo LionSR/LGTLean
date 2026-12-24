@@ -86,6 +86,20 @@ theorem isShift_extend {N A : Module.End ℂ M} {m : X → ℤ} (hN : ∀ x, N (
       (extend b A).toLinearMap) ∘ₗ toL2 b) h
   exact LinearMap.congr_fun this y
 
+/-- **The action of a diagonal operator plus a bounded symmetric operator** on square-summable
+functions. -/
+theorem actL2_eq_of_isAdjoint {H T : Module.End ℂ M} {d : X → ℝ} {v : ℝ} (hv : 0 ≤ v)
+    (hT : IsBoundedBy b T v) (hadj : IsAdjoint b T T)
+    (hH : ∀ x, H (b x) = (d x : ℂ) • b x + T (b x)) (ψ : ℓ²(X, ℂ)) (x : X) :
+    actL2 b H ψ x = d x * ψ x + extend b T ψ x := by
+  rw [actL2, hH, map_add, map_smul, inner_add_left, inner_smul_left, inner_toL2_basis,
+    Complex.conj_ofReal, ← extend_toL2 hT, ← adjoint_extend hv hT hadj,
+    ContinuousLinearMap.adjoint_inner_left, inner_toL2_basis, adjoint_extend hv hT hadj]
+
+theorem isSelfAdjoint_extend {T : Module.End ℂ M} {v : ℝ} (hv : 0 ≤ v) (hT : IsBoundedBy b T v)
+    (hadj : IsAdjoint b T T) : IsSelfAdjoint (extend b T) :=
+  adjoint_extend hv hT hadj
+
 variable [Fintype K]
 
 variable (b) in

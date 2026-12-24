@@ -1684,7 +1684,20 @@ from the covariance of the link variables:
 - [x] exponential flux tails for `SU(2)` with fermions, untruncated, on any finite lattice
   (`Models/SU2Lattice/FluxTail.lean`, `tsum_flux_tail_le`):
   `Σ_{|2L_z| ≥ 2Λ₀} |ψ|² ≤ 8 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`, `v = 4(Σ_{p∋l}|β_p| + |t_l|)`
-- [ ] the cutoff in the spin `j` and truncated dynamics for `SU(2)`
+- [x] symmetries map low-energy windows to low-energy windows, and a vector operator that is long
+  has a long component, so that the tail of one component gives the tail of the length
+  (`Reduction/FluxTailRotation.lean`) (to QICLean)
+- [x] global gauge transformations are unitary and rotate the three components of the electric field
+  (`Realization/SU2Rotation.lean`, `Models/SU2Lattice/Rotation.lean`)
+- [x] the cutoff in the spin for `SU(2)` with fermions, on any finite lattice
+  (`Models/SU2Lattice/SpinTail.lean`, `tsum_spin_tail_le`):
+  `Σ_{j_l ≥ 2Λ₀} |ψ|² ≤ 96 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`
+- [x] truncated dynamics for `SU(2)` with fermions (`norm_evolution_sub_cutoff_le`): the evolution
+  of low-energy states under the finite-dimensional Hamiltonian with `j_e < 2Λ₀` on every link has
+  error at most `(1 + (4Σ|β_p| + 8Σ|t_e|)|s|) √(96|E|) exp(−2Λ₀ arsinh(gΛ₀/(16√v)))`
+- [ ] the truncated Hamiltonian `1_B H 1_B` as the Hamiltonian of truncated link variables
+  (`Untruncated.truncatedHamiltonian`), for plaquettes that follow no link twice
+- [ ] the same for `SU(N)`: the rotation of a weight to every root direction in place of the axes
 
 Notes for whoever continues:
 

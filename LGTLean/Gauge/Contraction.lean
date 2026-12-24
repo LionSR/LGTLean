@@ -37,6 +37,8 @@ lines 123–129.
   path is the adjoint.
 * `LGT.GaugeSystem.isAdjoint_jwCreation`, `LGT.GaugeSystem.isBoundedBy_jwCreation`,
   `LGT.GaugeSystem.isBoundedBy_jwAnnihilation` — the global fermions.
+* `LGT.GaugeSystem.isBoundedBy_wilsonLoop`, `LGT.GaugeSystem.isBoundedBy_fermionHopping`.
+* `LGT.GaugeSystem.isAdjoint_gauge` — gauge transformations are unitary.
 -/
 
 open Matrix ManyBody
@@ -52,6 +54,23 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M} [∀ e, Ring (AL e)]
   [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
   (S : GaugeSystem Λ D AL AM (Module.End ℂ M))
+
+/-! ### Gauge transformations -/
+
+/-- **A gauge transformation is unitary**, if the translations of every link and the matter
+transformations at every vertex are. -/
+theorem isAdjoint_gauge [Fintype V] [Fintype E]
+    (hl : ∀ e g, S.linkEmb e (S.linkAct e g) ∈ basisUnitary b)
+    (hm : ∀ v g, S.matterEmb v (S.matterAct v g) ∈ basisUnitary b) (g : V → G) :
+    IsAdjoint b (S.gauge g : Module.End ℂ M) (S.gauge g⁻¹ : (Module.End ℂ M)ˣ) := by
+  rw [map_inv]
+  refine coe_mem_basisUnitary.1 ?_
+  rw [coe_gauge]
+  exact mul_mem
+    (Submonoid.noncommProd_mem _ _ _ (fun _ _ _ _ h ↦ S.linkUnitHom_pairwise h _ _)
+      fun e _ ↦ hl e g)
+    (Submonoid.noncommProd_mem _ _ _ (fun _ _ _ _ h ↦ S.matterUnitHom_pairwise h _ _)
+      fun v _ ↦ hm v g)
 
 /-! ### Wilson lines -/
 
@@ -88,6 +107,15 @@ theorem isBoundedBy_wilsonLine (hinv : ∀ e, (S.link e).IsInvertible) {x y : V}
 theorem isAdjoint_wilsonLoop {x : V} (p : Λ.Path x x) :
     IsAdjoint b (S.wilsonLoop p) (S.wilsonLoop p.reverse) :=
   IsAdjoint.sum _ fun i _ ↦ S.isAdjoint_wilsonLine hadj p i i
+
+/-- A Wilson loop is bounded by the dimension of the representation, when the links are
+untruncated. -/
+theorem isBoundedBy_wilsonLoop (hinv : ∀ e, (S.link e).IsInvertible) {x : V} (p : Λ.Path x x) :
+    IsBoundedBy b (S.wilsonLoop p) (Fintype.card n) := by
+  have h := IsBoundedBy.sum Finset.univ (A := fun i ↦ S.wilsonLine p i i) (c := fun _ : n ↦ (1 : ℝ))
+    fun i _ ↦ S.isBoundedBy_wilsonLine hadj hinv p i i
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at h
+  exact h
 
 end WilsonLine
 
@@ -209,6 +237,21 @@ theorem isBoundedBy_jwCreation (x : V) (a : n) : IsBoundedBy b (S.jwCreation τ 
 theorem isBoundedBy_jwAnnihilation (x : V) (a : n) :
     IsBoundedBy b (S.jwAnnihilation τ x a) 1 :=
   (S.isBoundedBy_jwCreation hτ hψ hJ hc x a).adjoint zero_le_one (S.isAdjoint_jwCreation hτ hψ x a)
+
+/-- A hopping term is bounded by the square of the dimension of the representation, when the links
+are untruncated. -/
+theorem isBoundedBy_fermionHopping (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U e j i))
+    (hinv : ∀ e, (S.link e).IsInvertible) {x y : V} (p : Λ.Path x y) :
+    IsBoundedBy b (S.fermionHopping τ p) (Fintype.card n * Fintype.card n) := by
+  have h' : S.fermionHopping τ p = ∑ a, ∑ c, S.jwCreation τ x a *
+      (S.wilsonLine p a c * S.jwAnnihilation τ y c) := by
+    simp only [fermionHopping, dotProduct, mulVec, Finset.mul_sum]
+  have h := IsBoundedBy.sum (b := b) Finset.univ fun a _ ↦ IsBoundedBy.sum Finset.univ fun c _ ↦
+    (S.isBoundedBy_jwCreation hτ hψ hJ hc x a).mul zero_le_one
+      ((S.isBoundedBy_wilsonLine hadj hinv p a c).mul zero_le_one
+        (S.isBoundedBy_jwAnnihilation hτ hψ hJ hc y c))
+  rw [← h'] at h
+  simpa only [mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using h
 
 omit hJ hc in
 /-- **The adjoint of a hopping term is the hopping term of the reversed path.** -/

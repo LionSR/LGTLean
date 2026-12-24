@@ -139,6 +139,17 @@ theorem smul (z : ℂ) (hA : IsBoundedBy b A c) : IsBoundedBy b (z • A) (‖z�
   rw [LinearMap.smul_apply, map_smul, norm_smul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hA y) (norm_nonneg z)
 
+theorem add (hA : IsBoundedBy b A c) (hB : IsBoundedBy b B c') : IsBoundedBy b (A + B) (c + c') :=
+  fun y ↦ by
+    rw [LinearMap.add_apply, map_add, add_mul]
+    exact (norm_add_le _ _).trans (add_le_add (hA y) (hB y))
+
+theorem sum {ι : Type*} (s : Finset ι) {A : ι → Module.End ℂ M} {c : ι → ℝ}
+    (h : ∀ i ∈ s, IsBoundedBy b (A i) (c i)) : IsBoundedBy b (∑ i ∈ s, A i) (∑ i ∈ s, c i) :=
+  fun y ↦ by
+    rw [LinearMap.sum_apply, map_sum, Finset.sum_mul]
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ h i hi y)
+
 /-- The adjoint of a bounded operator is bounded by the same constant. -/
 theorem adjoint (hc : 0 ≤ c) (hA : IsBoundedBy b A c) (h : IsAdjoint b A A') :
     IsBoundedBy b A' c := fun y ↦ by

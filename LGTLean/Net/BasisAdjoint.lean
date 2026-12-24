@@ -24,6 +24,7 @@ This file mentions no gauge theory and belongs in QICLean. It moves there with
 ## Main definitions
 
 * `ManyBody.IsAdjoint` — `A'` is the adjoint of `A`.
+* `ManyBody.basisUnitary` — the invertible operators whose inverse is the adjoint.
 
 ## Main results
 
@@ -124,6 +125,28 @@ theorem isAdjoint_iff_repr :
       rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lcomp_apply,
         ← star_basisInner, basisInner_basis_left, basisInner_basis_left, h]
     exact LinearMap.congr_fun (LinearMap.congr_fun key u) v
+
+/-! ### Unitary operators -/
+
+/-- **The unitary operators** for the inner product in which the basis `b` is orthonormal: the
+invertible operators whose inverse is the adjoint. -/
+def basisUnitary (b : Module.Basis κ ℂ M) : Submonoid (Module.End ℂ M) where
+  carrier := {A | ∃ A', IsAdjoint b A A' ∧ A' * A = 1 ∧ A * A' = 1}
+  one_mem' := ⟨1, IsAdjoint.one, one_mul 1, one_mul 1⟩
+  mul_mem' := by
+    rintro A B ⟨A', hA, h1, h2⟩ ⟨B', hB, h3, h4⟩
+    refine ⟨B' * A', hA.mul hB, ?_, ?_⟩
+    · rw [mul_assoc, ← mul_assoc A', h1, one_mul, h3]
+    · rw [mul_assoc, ← mul_assoc B, h4, one_mul, h2]
+
+/-- An invertible operator is unitary if and only if its inverse is its adjoint. -/
+theorem coe_mem_basisUnitary {b : Module.Basis κ ℂ M} {u : (Module.End ℂ M)ˣ} :
+    (u : Module.End ℂ M) ∈ basisUnitary b ↔
+      IsAdjoint b (u : Module.End ℂ M) (u⁻¹ : (Module.End ℂ M)ˣ) := by
+  constructor
+  · rintro ⟨A', h, -, h2⟩
+    rwa [← Units.eq_inv_of_mul_eq_one_left h2]
+  · exact fun h ↦ ⟨_, h, u.inv_mul, u.mul_inv⟩
 
 /-! ### Diagonal operators -/
 

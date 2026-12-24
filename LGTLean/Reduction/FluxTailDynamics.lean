@@ -253,6 +253,22 @@ theorem norm_cut_sq (B : Set X) (ψ : ℓ²(X, ℂ)) :
   · rw [cut_apply_of_notMem hx, Set.indicator_of_notMem hx]
     simp
 
+/-- **The weight of a union** is at most the sum of the weights. -/
+theorem norm_sq_cut_le_sum {L : Type*} [Fintype L] {B : Set X} {S : L → Set X}
+    (hB : ∀ x ∈ B, ∃ e, x ∈ S e) (ψ : ℓ²(X, ℂ)) : ‖cut B ψ‖ ^ 2 ≤ ∑ e, ‖cut (S e) ψ‖ ^ 2 := by
+  have hs := summable_norm_sq ψ
+  simp only [norm_cut_sq]
+  rw [← Summable.tsum_finsetSum fun e _ ↦ hs.indicator _]
+  refine Summable.tsum_le_tsum (fun x ↦ ?_) (hs.indicator _) (summable_sum fun e _ ↦ hs.indicator _)
+  have h0 : ∀ e ∈ Finset.univ, 0 ≤ (S e).indicator (fun x ↦ ‖ψ x‖ ^ 2) x :=
+    fun e _ ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) _
+  by_cases hx : x ∈ B
+  · obtain ⟨e, he⟩ := hB x hx
+    refine le_trans (le_of_eq ?_) (Finset.single_le_sum h0 (Finset.mem_univ e))
+    rw [Set.indicator_of_mem hx, Set.indicator_of_mem he]
+  · rw [Set.indicator_of_notMem hx]
+    exact Finset.sum_nonneg h0
+
 section Truncated
 
 variable (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
@@ -395,6 +411,30 @@ theorem act_evolution {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} {ε 
     rw [← 𝓗.act_sum]
     exact congrArg (fun f : X → ℂ ↦ 𝓗.act f x) (funext (sum_smul_apply ψ c))) hε c t x
 
+omit [Fintype K] in
+/-- **The truncation error of the evolution of eigenvectors.** Let `A = d + T`, with an unbounded
+diagonal term `d` and a bounded self-adjoint operator `T` of norm at most `v`, let `ψ_j` be
+orthonormal eigenvectors of `A` in `ℓ²(X)`, and let the weight outside `B` of every state `χ` in
+their span be at most `(η ‖χ‖)²`. Then the evolution under `1_B A 1_B` of the truncated initial
+state differs from `u(t) = Σ_j c_j e^{-i ε_j t} ψ_j` by at most `(1 + v |t|) η ‖u(0)‖`. -/
+theorem norm_evolution_sub_truncatedOp_le {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hT : IsSelfAdjoint T) {v : ℝ} (hv : ‖T‖ ≤ v) {A : ℓ²(X, ℂ) → X → ℂ}
+    (hA : ∀ χ x, A χ x = d x * χ x + T χ x) {B : Set X} {C : ℝ} (hC : 0 ≤ C)
+    (hB : ∀ x ∈ B, |d x| ≤ C) {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ)
+    {ε : ι → ℝ} (hε : ∀ i x, A (ψ i) x = ε i * ψ i x) {η : ℝ}
+    (hη : ∀ χ ∈ Submodule.span ℂ (Set.range ψ), ‖cut Bᶜ χ‖ ≤ η * ‖χ‖) (c : ι → ℂ) (t : ℝ) :
+    ‖evolution ψ ε c t - NormedSpace.exp ((-t : ℂ) • (Complex.I • truncatedOp d T B hC hB))
+        (cut B (evolution ψ ε c 0))‖ ≤ (1 + v * |t|) * (η * ‖evolution ψ ε c 0‖) := by
+  have hlin : ∀ (c : ι → ℂ) (x : X), A (∑ i, c i • ψ i) x = ∑ i, c i * A (ψ i) x := fun c x ↦ by
+    simp only [hA, map_sum, map_smul, sum_smul_apply, Finset.mul_sum, mul_add,
+      Finset.sum_add_distrib]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+  refine norm_sub_truncatedOp_le hT hv hC hB (hasDerivAt_evolution ψ ε c)
+    (fun s x ↦ (linear_evolution hlin hε c s x).trans (hA _ x)) (fun s ↦ ?_) t
+  rw [← norm_evolution ho ε c s]
+  exact hη _ (evolution_mem_span ψ ε c s)
+
 /-! ### Truncation to a flux box -/
 
 section Box
@@ -412,28 +452,12 @@ theorem norm_cut_compl_box_sq_le (h : ∀ e, IsFluxCoordinate 𝓗 (m e) a v) (h
     {Λ₀ : ℕ} (hΛ₀ : 0 < Λ₀) (hω : ω ≤ a * Λ₀ ^ 2 / 4) {ψ : ℓ²(X, ℂ)} (hψ : ψ ∈ W) :
     ‖cut (box m Λ₀)ᶜ ψ‖ ^ 2 ≤ Fintype.card L *
       (8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2) := by
-  have hs := summable_norm_sq ψ
-  rw [norm_cut_sq]
-  calc ∑' x, (box m Λ₀)ᶜ.indicator (fun x ↦ ‖ψ x‖ ^ 2) x
-      ≤ ∑' x, ∑ e, {x | 2 * (Λ₀ : ℤ) ≤ |m e x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x := by
-        refine Summable.tsum_le_tsum (fun x ↦ ?_) (hs.indicator _)
-          (summable_sum fun e _ ↦ hs.indicator _)
-        have h0 : ∀ e ∈ Finset.univ,
-            0 ≤ {x | 2 * (Λ₀ : ℤ) ≤ |m e x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x :=
-          fun e _ ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) _
-        by_cases hx : x ∈ box m Λ₀
-        · rw [Set.indicator_of_notMem (by simpa using hx)]
-          exact Finset.sum_nonneg h0
-        · rw [Set.indicator_of_mem (by simpa using hx)]
-          obtain ⟨e, he⟩ : ∃ e, 2 * (Λ₀ : ℤ) ≤ |m e x| := by
-            simpa [box, not_forall, not_lt] using hx
-          refine le_trans (le_of_eq ?_) (Finset.single_le_sum h0 (Finset.mem_univ e))
-          rw [Set.indicator_of_mem (by simpa using he)]
-    _ = ∑ e, ∑' x, {x | 2 * (Λ₀ : ℤ) ≤ |m e x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x :=
-        Summable.tsum_finsetSum fun e _ ↦ hs.indicator _
-    _ ≤ ∑ _e : L, 8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2 :=
-        Finset.sum_le_sum fun e _ ↦ (h e).tsum_tail_le ha hv hE hW hΛ₀ hω hψ
-    _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  refine (norm_sq_cut_le_sum (S := fun e ↦ {x | 2 * (Λ₀ : ℤ) ≤ |m e x|}) (fun x hx ↦ ?_) ψ).trans ?_
+  · simpa [box, not_forall, not_lt] using hx
+  · refine (Finset.sum_le_card_nsmul Finset.univ _ _ fun e _ ↦ ?_).trans_eq
+      (by rw [Finset.card_univ, nsmul_eq_mul])
+    rw [norm_cut_sq]
+    exact (h e).tsum_tail_le ha hv hE hW hΛ₀ hω hψ
 
 /-- **Flux truncation of the dynamics of low-energy states.** Let `ψ_j` be orthonormal eigenvectors
 of the untruncated Hamiltonian with energies `ε_j ∈ [E₀, E₀ + ω]`, `E₀` a lower bound of the energy,
@@ -453,12 +477,11 @@ theorem norm_evolution_sub_truncated_le (h : ∀ e, IsFluxCoordinate 𝓗 (m e) 
       (1 + 2 * (∑ k, |𝓗.bound k|) * |t|) * (√(8 * Fintype.card L) *
         Real.exp (-(2 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖evolution ψ ε c 0‖) := by
   have hW := isWindow_span 𝓗 ho hε h0 h1 hω0
-  refine norm_sub_truncated_le 𝓗 hC hB (hasDerivAt_evolution ψ ε c)
-    (fun s x ↦ act_evolution 𝓗 hε c s x) (fun s ↦ ?_) t
+  refine norm_evolution_sub_truncatedOp_le (isSelfAdjoint_hoppingPart 𝓗) (norm_hoppingPart_le 𝓗)
+    (act_eq 𝓗) hC hB ho hε (fun χ hχ ↦ ?_) c t
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-  refine (norm_cut_compl_box_sq_le h ha hv hE hW hΛ₀ hω (evolution_mem_span ψ ε c s)).trans
-    (le_of_eq ?_)
-  rw [norm_evolution ho, mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
+  refine (norm_cut_compl_box_sq_le h ha hv hE hW hΛ₀ hω hχ).trans (le_of_eq ?_)
+  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
   push_cast
   rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) =
     -(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) by ring]

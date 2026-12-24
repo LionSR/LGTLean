@@ -17,8 +17,8 @@ lattice, every link carrying all representations `j ∈ ½ℕ`,
 
 (`LGT.SU2Lattice.Untruncated.hermitianHamiltonian`), and let `E₀` be a lower bound of the energy.
 Let `W` be a low-energy window: a subspace of the square-summable states on which `H - E₀` acts
-with norm at most `ω`, for example the span of eigenvectors of energy in `[E₀, E₀ + ω]`. If no plaquette
-follows a link twice and `ω ≤ g² Λ₀² / 16`, then for every link `l` and every `ψ ∈ W`
+with norm at most `ω`, for example the span of eigenvectors of energy in `[E₀, E₀ + ω]`. If no
+plaquette follows a link twice and `ω ≤ g² Λ₀² / 16`, then for every link `l` and every `ψ ∈ W`
 
 `Σ_{|2 L_z| ≥ 2Λ₀} |ψ|² ≤ 8 exp(-4 Λ₀ arsinh(g Λ₀ / (16 √v))) ‖ψ‖²`,
 
