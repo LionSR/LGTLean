@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.SquareSummable
 
 /-!
@@ -22,13 +23,15 @@ Let `χ_i` be unit vectors, for example the ground vectors of truncations of `H`
 Then `|⟨χ_i, Ω⟩| → 1` and `⟨χ_i, O χ_i⟩ → ⟨Ω, O Ω⟩` for every bounded operator `O`
 (`ManyBody.IsGroundVector.tendsto_norm_inner`, `ManyBody.IsGroundVector.tendsto_inner_apply`).
 A gap `δ` of the truncated operators that does not depend on the truncation is enough; a gap of `H`
-is not assumed. In particular the ground vector is unique up to a phase in this situation.
+is not assumed. In particular the ground vector is unique up to a phase in this situation. For the
+ground vectors of the matrices of `H` on finite sets of basis vectors that exhaust the basis this is
+`ManyBody.IsGroundVector.tendsto_dotProduct_compressMatrix`.
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
 
 open Filter Topology LGT
-open scoped InnerProductSpace lp
+open scoped InnerProductSpace Matrix lp
 
 noncomputable section
 
@@ -163,6 +166,98 @@ theorem tendsto_inner_apply (O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) :
     (h.tendsto_norm_inner hχ hE hδ hgap) O
 
 end IsGroundVector
+
+/-! ### Truncations to finitely many basis vectors -/
+
+section Truncation
+
+variable {b : Module.Basis κ ℂ M} {A : Type*} [Fintype A]
+
+/-- A vector on finitely many basis vectors. -/
+theorem toL2_eq_finiteL2 (j : A ↪ κ) {x : M} (hx : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range j) :
+    toL2 b x = finiteL2 j fun a ↦ b.repr x (j a) := by
+  ext k
+  rw [toL2_apply]
+  by_cases hk : k ∈ Set.range j
+  · obtain ⟨a, rfl⟩ := hk
+    rw [finiteL2_apply]
+  · rw [finiteL2_apply_of_notMem j _ (by simpa using hk)]
+    by_contra h
+    exact hk (hx k h)
+
+/-- The quadratic form of an operator on finitely many basis vectors is that of its matrix. -/
+theorem basisInner_apply_eq_dotProduct (j : A ↪ κ) (H : Module.End ℂ M) {x : M}
+    (hx : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range j) :
+    basisInner b x (H x) = star (fun a ↦ b.repr x (j a)) ⬝ᵥ
+      ((Matrix.of fun a a' ↦ b.repr (H (b (j a'))) (j a)) *ᵥ fun a ↦ b.repr x (j a)) := by
+  classical
+  have h1 : x = ∑ a, b.repr x (j a) • b (j a) := by
+    refine b.ext_elem fun k ↦ ?_
+    simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
+      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    by_cases hk : k ∈ Set.range j
+    · obtain ⟨a, rfl⟩ := hk
+      simp [j.injective.eq_iff]
+    · rw [Finset.sum_eq_zero fun a _ ↦ ite_eq_right fun h ↦ hk ⟨a, h⟩]
+      by_contra h
+      exact hk (hx k h)
+  rw [← inner_toL2, toL2_eq_finiteL2 j hx, inner_finiteL2_left]
+  congr 1
+  funext a
+  rw [toL2_apply]
+  conv_lhs => rw [h1]
+  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
+    Matrix.mulVec, dotProduct, Matrix.of_apply]
+  exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
+/-- **Removing a truncation.** Let the finite sets `A_i` of basis vectors exhaust the basis, let
+`H_i` be the matrix of `H` on `A_i` and `χ_i` a unit eigenvector of `H_i` with
+`H_i ≥ E_i + δ (1 - |χ_i⟩⟨χ_i|)`, with a constant `δ > 0`. Then the expectation values of every
+bounded operator in `χ_i` converge to the one in the ground vector of `H`. -/
+theorem IsGroundVector.tendsto_dotProduct_compressMatrix {H : Module.End ℂ M} {E₀ : ℝ}
+    {Ω : ℓ²(κ, ℂ)} (h : IsGroundVector b H E₀ Ω) {ι : Type*} {l : Filter ι} {A : ι → Type*}
+    [∀ i, Fintype (A i)] (j : ∀ i, A i ↪ κ) (hj : ∀ k, ∀ᶠ i in l, k ∈ Set.range (j i))
+    {χ : ∀ i, A i → ℂ} {E : ι → ℝ} (hχ : ∀ i, ‖WithLp.toLp 2 (χ i)‖ = 1)
+    (hE : ∀ i, (Matrix.of fun a a' ↦ b.repr (H (b (j i a'))) (j i a)) *ᵥ χ i =
+      (E i : ℂ) • χ i) {δ : ℝ} (hδ : 0 < δ)
+    (hgap : ∀ i (φ : A i → ℂ), E i * ‖WithLp.toLp 2 φ‖ ^ 2 +
+        δ * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (χ i) ⬝ᵥ φ‖ ^ 2) ≤
+      (star φ ⬝ᵥ ((Matrix.of fun a a' ↦ b.repr (H (b (j i a'))) (j i a)) *ᵥ φ)).re)
+    (O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) :
+    Tendsto (fun i ↦ star (χ i) ⬝ᵥ (compressMatrix (j i) O *ᵥ χ i)) l (𝓝 ⟪Ω, O Ω⟫_ℂ) := by
+  simp only [← inner_finiteL2_apply]
+  refine h.tendsto_inner_apply (fun i ↦ (norm_finiteL2 _ _).trans (hχ i)) (E := E) (fun i ↦ ?_) hδ
+    (fun x ↦ ?_) O
+  · classical
+    set x : M := ∑ a, χ i a • b (j i a) with hx
+    have h1 : ∀ k, b.repr x k = ∑ a, χ i a * if j i a = k then 1 else 0 := fun k ↦ by
+      simp only [hx, map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
+        Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range (j i) := fun k hk ↦ by
+      rw [h1] at hk
+      obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
+      by_contra hk'
+      exact ha (by rw [ite_eq_right fun h ↦ hk' ⟨a, h⟩, mul_zero])
+    have h3 : (fun a ↦ b.repr x (j i a)) = χ i := funext fun a ↦ by
+      rw [h1]
+      simp [(j i).injective.eq_iff]
+    have h4 := h.le x
+    have h5 : star (χ i) ⬝ᵥ χ i = 1 := by
+      have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (WithLp.toLp 2 (χ i))
+      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hχ i] at this
+      simpa using this
+    rw [basisInner_apply_eq_dotProduct (j i) H h2, toL2_eq_finiteL2 (j i) h2, h3, norm_finiteL2,
+      hχ i, hE i, dotProduct_smul, h5] at h4
+    simpa using h4
+  · filter_upwards [(eventually_all_finset (b.repr x).support).2 fun k _ ↦ hj k] with i hi
+    have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range (j i) := fun k hk ↦
+      hi k (Finsupp.mem_support_iff.2 hk)
+    rw [basisInner_apply_eq_dotProduct (j i) H h2, toL2_eq_finiteL2 (j i) h2, norm_finiteL2,
+      inner_finiteL2_left]
+    simp only [finiteL2_apply]
+    exact hgap i _
+
+end Truncation
 
 end ManyBody
 

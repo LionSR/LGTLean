@@ -384,6 +384,14 @@ theorem mem_configNet_region_iff {A : Finset E} {O : ConfigL2 E κ →L[ℂ] Con
         (∀ e ∉ A, x e = y e) → (∀ e ∉ A, x' e = y' e) → O (ketL2 y) x = O (ketL2 y') x' :=
   mem_centralizer_outsideOperators_iff
 
+/-- The matrix elements of a product of operators on disjoint sets of sites: there is one
+intermediate configuration. -/
+theorem configNet_mul_apply [DecidableEq E] {A A' : Finset E} (hA : Disjoint A A')
+    {O O' : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hO : O ∈ (configNet E κ).region A)
+    (hO' : O' ∈ (configNet E κ).region A') (x y : E → κ) :
+    (O * O') (ketL2 y) x = O (ketL2 (A.piecewise y x)) x * O' (ketL2 y) (A.piecewise y x) :=
+  mul_apply_of_disjoint hA hO hO' x y
+
 end ManyBody
 
 end
