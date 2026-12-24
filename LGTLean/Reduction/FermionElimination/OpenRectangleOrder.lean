@@ -19,7 +19,7 @@ dangling links. In the library the dangling links end at an outside vertex
 
 This file constructs an order of the links at every vertex of the open rectangle
 (`LGT.FermionElimination.openOrder`), computes the coefficients and the sign factors of all the
-plaquette paths for this order, and states the transformed dual Gauss law `Gauss3` (lines
+plaquette paths for this order, and states the dual Gauss law `Gauss3` in its transformed form (lines
 407–411: "and similarly at the other ones (the boundary and the corners)") at every plaquette,
 in the explicit form of Pauli operators.
 
