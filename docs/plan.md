@@ -313,6 +313,55 @@ belong in QICLean.
   `LaurentPolynomial`; `CliffordAlgebra` and `GradedTensorProduct` for
   fermions.
 
+### 4.1 Files that can move to QICLean
+
+Every file of `Net/` imports only Mathlib, QICLean and other files of `Net/`. The other
+files listed here, from `Realization/`, `Rep/` and `Reduction/`, import only Mathlib, QICLean and files
+of the table, except where stated below it. None of them mentions a gauge theory
+in a statement. A row can move once the rows it names have moved, so the table is in an admissible
+order. Within a row the order is that of the imports. "Existing" names what QICLean already has: the
+move extends or replaces that declaration, and does not put a second one beside it.
+
+| # | Files | QICLean directory | After | Existing in QICLean |
+|---|-------|-------------------|-------|---------------------|
+| 1 | `Net/CubeCocycle` | `Algebra/Combinatorics/` | – | `Hypercube.exists_potential_of_flat`, the case `Fin r`; the file is its corollary for a finite type and becomes a theorem beside it |
+| 2 | `Net/WeightVectors`, `Net/LadderPhase` | `Algebra/Module/` | – | none |
+| 3 | `Net/OrthonormalCoordinateBasis`, `Net/BasisInner`, `Net/SquareSummable` | `Analysis/Subspace/`, the last two `Analysis/Norm/` | – | none; `stdOrthonormalBasis` of Mathlib is used for the first |
+| 4 | `Net/MatrixCommutant` | `Representation/Character/` | – | `Matrix.isScalar_of_commute_span_eq_top`, the scalar commutant of a spanning set |
+| 5 | `Net/MinMax` | `Spectral/Eigenvalue/` | – | `LinearMap.IsSymmetric.eigenvalue_le_of_trial_subspace`, one of the two inequalities; imported by the file |
+| 6 | `Net/SpectralSubspace` | `Spectral/LowEnergy/` | – | none |
+| 7 | `Net/Feshbach/`: `Resolvent`, `SecondOrder`, `SelfEnergy`, `SecondOrderEigenvalues`, `FourthOrderConstants`, `FourthOrderTerms`, `FourthOrder`, `FourthOrderEigenvalues` | `Spectral/Perturbation/` | 5 | none |
+| 8 | `Reduction/WeylPerturbation` | `Spectral/Perturbation/` | 7 | `Matrix.IsHermitian.abs_eigenvalues₀_sub_le`, the bound for matrices and `W = 1` |
+| 9 | `Net/PeriodicAverage`, `Net/GapKernel`, `Net/GapAverage` | `Spectral/Gap/` | – | `sylvesterEquivOfQuadraticGap` for two ordered spectra; these files treat an arbitrary gap |
+| 10 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `UnboundedOperator` | `Spectral/Perturbation/` | 9 | none |
+| 11 | `Net/ProductFormula/`: `Basic`, `Order`, `CommutatorScaling`; `Net/Trotter`, `Net/TrotterLocal`, `Net/ProductFormula/LocalTerms` | `Analysis/Exponential/` | – | `ProductFormula.norm_lie_sub_exp_le` and `norm_strang_sub_exp_le`: the first is used here, the second is weaker than the second-order bound of `Net/Trotter` and is replaced by it; `lieEvolution`, `strangEvolution` are the two formulas of `Basic` for the lists of first and second order |
+| 12 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
+| 13 | `Net/Leakage/CommutingProjections` | `Analysis/Projection/` | – | `isProj_ker_sum_listProd_one_sub`: the product of the complements of commuting projections, in finite dimension |
+| 14 | `Net/Leakage/`: `Generator`, `Truncation`, `Configurations`, `Monomial`, `Adjoint`, `Comparison`, `Eigenstate`; `Net/ProductFormula/Unbounded`; `Net/SchriefferWolff/DiagonalOperator` | `ManyBody/Dynamics/`, the last `ManyBody/Hamiltonian/` | 3, 10–13 | none |
+| 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
+| 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
+| 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 19 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
+| 20 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
+| 21 | `Rep/MatrixRepresentation`, `Realization/SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
+| 22 | `Realization/FinsuppOperator`, `Realization/Boson`, `Realization/Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
+| 23 | `Net/FermionModes`, `Realization/FermionFock`, `FermionFockBasis`, `StaggeredFermion`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged` | a new directory `Algebra/Fermion/` | 22 | none; QICLean has no exterior algebra |
+| 24 | `Realization/FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`; `Realization/FermionGaussian/`, `BlockCirculant` first | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 23 | none |
+
+Rows 23 and 24 need one change first. `FermionFock` imports `Gauge/JordanWigner.lean` and
+`FermionFockBasis` imports `Gauge/MatterMap.lean`, for the matter structures `FermionFock.matter`
+and `FermionFock.basisMatter` alone. These two, the statements about them in
+the same files (`isCAR`, `isJWString_parity`, `parity_mem_invariants`, `basisMatter_ψ`, …), and
+`staggeredMatter` with the statements about it and about `matter` in `StaggeredFermion`, `FermionBilinear`, `FermionNumber` and
+`FermionPairing` go to a file of LGTLean, `Realization/FermionMatter.lean`. The canonical
+anticommutation relations are already stated for the operators themselves (`cdag_cdag`, `c_c`,
+`c_cdag`), so nothing else in the family needs the gauge layer.
+
+Two files with the same imports stay: `Realization/SpinSU2Fermion.lean`, the explicit matrices of
+one source, and `Net/Leakage/Counterexample.lean`, which refutes a printed bound and belongs with
+`docs/paper-gaps/`.
+
 ## 5. Status
 
 Done:
