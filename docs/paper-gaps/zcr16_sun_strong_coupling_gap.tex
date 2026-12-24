@@ -116,11 +116,15 @@ representative functions of $SU(N)$, without truncation.
   loops and not their operator norms. The two theorems are about different
   realizations of the link space, and both are kept.
 \item The states are finite linear combinations of products of representative
-  functions, a dense subspace of $L^2(SU(N)^E)$. That their eigenvalues are the
-  spectrum of the self-adjoint closure of $H_E$ is not formalized. The
-  inequalities for the quadratic form extend to its closure by continuity, but
-  this is not formalized either. The energies and the min--max values of items~4
-  to~6 are infima over this dense subspace and its finite-dimensional subspaces.
+  functions. The Hilbert space of the formal statements is the closure of the
+  gauge-invariant ones among them in $L^2(G^E;\mathbb{C}^m)$. The closure of $H$ in
+  this space is self-adjoint with a compact resolvent, for every compact group and
+  all couplings $a_e>0$, and its eigenvalues with multiplicity are the min--max
+  values. So items~5 to~8 are statements about its spectrum: $E_0$ is a simple
+  eigenvalue, the rest of the spectrum is at least $E_0+4\delta$, and $E(x,y)$ is the
+  least point of the spectrum with the two charges. That the closure of all states is
+  the whole of $L^2(G^E;\mathbb{C}^m)$ for a faithful representation, the theorem of
+  Peter and Weyl, is not formalized.
 \item For compact connected groups other than $SU(N)$ and $U(N)$ the gap $c>0$ of
   one link exists, but the proof gives no value.
 \end{enumerate}
@@ -220,8 +224,12 @@ theorems of \texttt{LGTLean/Models/YangMills/UnitaryStrongCoupling.lean}. Item~8
 \texttt{LGTLean/Models/YangMills/StrongCoupling.lean}). Items~2 to~4 for a compact
 group with a link gap are in \texttt{ElectricGap.lean},
 \texttt{StaticPotential.lean} and \texttt{StringTensionUpper.lean} of
-\texttt{LGTLean/Models/YangMills/}. Elimination: the infinite
-lattice is outside the scope of the library; item~4 of the deviations needs the
-theory of the self-adjoint closure.
+\texttt{LGTLean/Models/YangMills/}. The spectrum
+of the self-adjoint closure is in \texttt{HilbertSpace.lean},
+\texttt{MassGapSpectrum.lean} and \texttt{StrongCouplingSpectrum.lean} of
+\texttt{LGTLean/Models/YangMills/}, for example
+\texttt{LGT.YangMills.spectrumSet\_couplingHamiltonian} and
+\texttt{LGT.YangMills.strongCoupling\_spectrum\_hypercubicTorus}. Elimination: the
+infinite lattice is outside the scope of the library.
 
 \end{document}
