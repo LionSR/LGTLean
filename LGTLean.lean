@@ -218,6 +218,7 @@ import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
+import LGTLean.Models.FluxMatter.ChirpedProtection
 import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
@@ -248,6 +249,7 @@ import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.DigitalLocalObservable
 import LGTLean.Models.FluxMatter.LightConeSimulation
+import LGTLean.Models.FluxMatter.RotationResonance
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.UntruncatedLocalObservable
@@ -467,12 +469,14 @@ import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.Leakage.KickedResonance
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
+import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
@@ -515,6 +519,7 @@ import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.ChargeOrder
 import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
+import LGTLean.Net.ProductFormula.ChirpedCharges
 import LGTLean.Net.ProductFormula.ChirpedEvolution
 import LGTLean.Net.ProductFormula.ChirpedSteps
 import LGTLean.Net.ProductFormula.CommutatorScaling
