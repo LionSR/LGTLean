@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.OrientationReversal
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Reduction.GaussPenaltyLinkHopping
 
@@ -155,22 +156,6 @@ theorem vertices_hop_model (i : E × Bool) :
   · rfl
   · exact pair_comm _ _
 
-/-- **The plaquettes are listed in both orientations**: `ρ` exchanges the orientations, with
-conjugate couplings, the same vertices, and the Wilson loop of the reversed path. For links that are
-not invertible the last condition concerns the Wilson loops of the given theory; a condition on the
-holonomies of a group would not see `U U†` along a link that is passed back and forth. -/
-structure IsOrientationReversal (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (ρ : P → P) :
-    Prop where
-  /-- Reversing the orientation twice changes nothing. -/
-  involutive : Function.Involutive ρ
-  /-- The two orientations have conjugate couplings. -/
-  coupling : ∀ p, β (ρ p) = star (β p)
-  /-- The two orientations have the same vertices. -/
-  vertices : ∀ p, (plaq (ρ p)).2.vertices = (plaq p).2.vertices
-  /-- The Wilson loop of the reversed plaquette is that of the reversed path. -/
-  wilsonLoop : ∀ p, (system c Λ F s).wilsonLoop (plaq (ρ p)).2 =
-    (system c Λ F s).wilsonLoop (plaq p).2.reverse
-
 theorem isSelfAdjoint_electric (e : E) :
     IsSelfAdjoint ((system c Λ F s).linkEmb e (diagEnd fun x ↦ (h e x : ℂ))) :=
   conjTranspose_configurationSystem_linkEmb _ _ _ e fun x y ↦ by
@@ -195,7 +180,7 @@ variable {G : Type*} [Group G] {c : G →* ℂˣ} {V E : Type*} [Fintype V] [Lin
   [DecidableEq E] {Λ : Lattice V E} {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
   {F : ∀ e, FluxLink ℂ (X e)} {s : V → ℤ} {P : Type*} {h : ∀ e, X e → ℝ} {m : V → ℝ}
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ρ : P → P}
-  (hρ : IsOrientationReversal c Λ F s plaq β ρ)
+  (hρ : (system c Λ F s).IsOrientationReversal plaq β ρ)
 include hρ
 
 /-- **Every term of the Hamiltonian is sent to its adjoint** by the exchange of the two directions
@@ -229,7 +214,7 @@ variable {G : Type*} [Group G] {c : G →* ℂˣ} {V E : Type*} [Fintype V] [Lin
   [DecidableEq E] {Λ : Lattice V E} {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
   {F : ∀ e, FluxLink ℂ (X e)} {s : V → ℤ} {P : Type*} [Fintype P] {h : ∀ e, X e → ℝ} {m : V → ℝ}
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ρ : P → P}
-  (hρ : IsOrientationReversal c Λ F s plaq β ρ) (hF : ∀ e, (F e).IsContractive)
+  (hρ : (system c Λ F s).IsOrientationReversal plaq β ρ) (hF : ∀ e, (F e).IsContractive)
   {J : Type*} [Fintype J] {T : J → Finset V}
   {W : J → Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
   (hW : ∀ j, IsSelfAdjoint (W j)) {g p l b r : ℕ} {ε μ β₀ t₀ δ : ℝ≥0}

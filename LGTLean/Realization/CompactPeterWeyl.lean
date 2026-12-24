@@ -151,7 +151,7 @@ theorem isIrreducible_of_forall_commute {m : Type*} [Fintype m] [DecidableEq m] 
     intro g u v
     have h : (D g⁻¹)ᴴ = D g := by
       ext x y
-      rw [conjTranspose_apply, inv_apply_eq_star hU, star_star]
+      rw [conjTranspose_apply, map_inv_apply_eq_star _ (hU _), star_star]
     change (D g *ᵥ v) ⬝ᵥ star u = v ⬝ᵥ star (D g⁻¹ *ᵥ u)
     rw [star_mulVec, h, dotProduct_comm, dotProduct_mulVec, dotProduct_comm]
   have hPD : ∀ g v, D g *ᵥ P v = P (D g *ᵥ v) := by

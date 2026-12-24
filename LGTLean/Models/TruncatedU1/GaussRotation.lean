@@ -56,7 +56,7 @@ variable {G : Type*} [Group G] {c : G →* ℂˣ} {V E : Type*} [Fintype V] [Lin
   [DecidableEq E] {Λ : Lattice V E} {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
   {F : ∀ e, FluxLink ℂ (X e)} {s : V → ℤ} {P : Type*} [Fintype P] {h : ∀ e, X e → ℝ} {m : V → ℝ}
   {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {ρ : P → P}
-  (hρ : IsOrientationReversal c Λ F s plaq β ρ) (hF : ∀ e, (F e).IsContractive)
+  (hρ : (system c Λ F s).IsOrientationReversal plaq β ρ) (hF : ∀ e, (F e).IsContractive)
   {J : Type*} [Fintype J] {T : J → Finset V}
   {W : J → Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
   (hW : ∀ j, IsSelfAdjoint (W j)) {g p l b r : ℕ} {ε μ β₀ t₀ δ : ℝ≥0}
@@ -177,7 +177,8 @@ theorem exists_rotation_protection_truncated (f : ℕ) (s : (Fin d → ZMod L) �
   have h1 := exists_rotation_protection (c := Circle.toUnits)
     (F := fun _ ↦ FluxLink.truncated f)
     (h := fun _ l ↦ (e₀ : ℝ) ^ 2 / 2 * (l.val : ℝ) ^ 2) (ε := e₀ ^ 2 / 2 * f ^ 2) (m := m)
-    (isOrientationReversal_hypercubic Circle.toUnits (fun _ ↦ FluxLink.truncated f) s lamB)
+    (GaugeSystem.isOrientationReversal_hypercubic
+      (system Circle.toUnits (hypercubicTorus L d) (fun _ ↦ FluxLink.truncated f) s) lamB)
     (fun _ ↦ FluxLink.isContractive_truncated f) hW
     (fun x ↦ card_filter_mem_linkEnds_hypercubic x)
     (fun x ↦ card_filter_mem_vertices_hypercubicPlaquette x)

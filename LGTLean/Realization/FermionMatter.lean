@@ -14,8 +14,8 @@ import LGTLean.Realization.FermionNumber
 For a representation `D : G →* Matrix n n ℂ` the Fock space `Λ(ℂⁿ)` of `LGT.FermionFock` is a
 matter site (`LGT.FermionFock.matter`): the gauge transformation `g` acts by the second
 quantization `Λ(D(g))`, and the modes transform as the defining representation and its dual. The
-group is arbitrary; the sources treat `U(N)` and `SU(N)` in their fundamental representations. The
-parity is a Jordan–Wigner string element, and the number of fermions is gauge invariant.
+group is arbitrary; arXiv:1805.05347 treats `U(N)` and `SU(N)` in the fundamental representation.
+The parity is a Jordan–Wigner string element, and the number of fermions is gauge invariant.
 
 Written in the occupation basis, as operators on `Finset n →₀ ℂ`, it is a matter site of the form
 required by the configuration matrices of `LGT.GroupElement.matrixSystem`
@@ -26,8 +26,8 @@ determinant factor `det(D(g⁻¹))` of the staggered fermions on the odd vertice
 The operators themselves are in `LGTLean.Realization.FermionFock` and
 `LGTLean.Realization.FermionFockBasis`, which mention no gauge theory.
 
-Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–68 and appendix A, lines 466–514; Zohar and
-Burrello, arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
+Sources: Zohar and Cirac, arXiv:1805.05347, lines 68 and 78–79; Zohar and Burrello,
+arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
 `DigSimLong_Final.tex`, lines 184–205.
 
 ## Main definitions
@@ -63,7 +63,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ)
 
 /-- **The site of fermions with colours `n` as matter**: the gauge transformation `g` acts by the
 second quantization of `D(g)`, and the modes transform as the defining representation `D` and its
-dual. Source: arXiv:1409.3085v2, lines 148–153; arXiv:1805.05347, lines 66–68. -/
+dual. Source: arXiv:1409.3085v2, lines 148–153. -/
 def matter : Matter D (Module.End ℂ (Fock n)) where
   charge := (chargeHom D).toHomUnits
   ψ := c

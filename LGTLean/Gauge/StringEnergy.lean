@@ -338,11 +338,6 @@ theorem commute_linkEmb_fluxFree {e : E} (a : AL e) {s : Finset E} (he : e ∉ s
   Finset.noncommProd_commute _ _ _ _ fun e' he' ↦
     S.link_commute (by rintro rfl; exact he he') _ _
 
-omit [DecidableEq E] [Fintype E] in
-theorem commute_matterEmb_fluxFree {v : V} (b : AM v) (s : Finset E) :
-    Commute (S.matterEmb v b) (S.fluxFree P₀ s) :=
-  Finset.noncommProd_commute _ _ _ _ fun e _ ↦ (S.link_matter_commute e v _ b).symm
-
 omit [Fintype E] in
 theorem fluxFree_insert {e : E} {s : Finset E} (he : e ∉ s) :
     S.fluxFree P₀ (insert e s) = S.linkEmb e (P₀ e) * S.fluxFree P₀ s :=
