@@ -192,6 +192,8 @@ import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
+import LGTLean.Realization.CompactFourier
+import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFock
