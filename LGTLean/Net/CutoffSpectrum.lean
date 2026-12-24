@@ -197,22 +197,23 @@ theorem tendsto_gap_cutoff {j : ℕ} (hb : BddBelow (minMaxBoundsOn b H L k))
       (𝓝 (minMaxValueOn b H L j - minMaxValueOn b H L k)) :=
   (tendsto_minMaxValueOn_cutoff hb' hp).sub (tendsto_minMaxValueOn_cutoff hb hp)
 
-/-- Rayleigh bounds with an error that depends continuously on the energy give the same error for the
-min–max value. -/
-theorem minMaxValueOn_le_of_forall {L' : Submodule ℂ M} {r : ℝ → ℝ} {E : ℝ}
+/-- Rayleigh bounds with an error that depends continuously on the energy give the same error for
+the min–max value. -/
+theorem minMaxValueOn_le_of_forall {L' : Submodule ℂ M} {r : ℝ → ℝ}
     (hne : (minMaxBoundsOn b H L k).Nonempty) (hb : BddBelow (minMaxBoundsOn b H L k))
-    (hb' : BddBelow (minMaxBoundsOn b H L' k)) (hE : minMaxValueOn b H L k < E)
-    (hr : ContinuousAt r (minMaxValueOn b H L k))
-    (hr' : ∀ e ∈ minMaxBoundsOn b H L k, e < E → r e ∈ minMaxBoundsOn b H L' k) :
+    (hb' : BddBelow (minMaxBoundsOn b H L' k)) (hr : ContinuousAt r (minMaxValueOn b H L k))
+    (hr' : ∀ᶠ e in 𝓝 (minMaxValueOn b H L k), e ∈ minMaxBoundsOn b H L k →
+      r e ∈ minMaxBoundsOn b H L' k) :
     minMaxValueOn b H L' k ≤ r (minMaxValueOn b H L k) := by
   refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
-  have h1 := (hr.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε))).and (gt_mem_nhds hE)
+  have h1 := (hr.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε))).and hr'
   obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.1 h1
   obtain ⟨e, he, hee⟩ := exists_lt_of_csInf_lt hne (lt_add_of_pos_right _ hδ)
   obtain ⟨h2, h3⟩ := hδ' (y := e) (by
-    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (show minMaxValueOn b H L k ≤ e from csInf_le hb he))]
+    have h4 : minMaxValueOn b H L k ≤ e := csInf_le hb he
+    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 h4)]
     exact sub_lt_iff_lt_add'.2 hee)
-  exact (csInf_le hb' (hr' e he h3)).trans_lt h2
+  exact (csInf_le hb' (h3 he)).trans_lt h2
 
 /-- A function with finitely many values below every level is bounded below. -/
 theorem exists_le_of_finite {ω : κ → ℝ} (hfin : ∀ e, {k | ω k ≤ e}.Finite) :
@@ -268,7 +269,8 @@ theorem mul_norm_sq_le {Λ : ℝ} {x : M} (hx : ∀ k, b.repr x k ≠ 0 → Λ �
     refine Finset.sum_le_sum fun k hk ↦ ?_
     rw [h.repr_apply, mul_add, Complex.add_re, add_comm]
     refine add_le_add ?_ le_rfl
-    have h2 : star (b.repr x k) * ((ω k : ℂ) * b.repr x k) = ((ω k * ‖b.repr x k‖ ^ 2 : ℝ) : ℂ) := by
+    have h2 : star (b.repr x k) * ((ω k : ℂ) * b.repr x k) =
+        ((ω k * ‖b.repr x k‖ ^ 2 : ℝ) : ℂ) := by
       rw [mul_left_comm, Complex.star_def, Complex.conj_mul']
       push_cast; ring
     rw [h2, Complex.ofReal_re]
@@ -276,6 +278,17 @@ theorem mul_norm_sq_le {Λ : ℝ} {x : M} (hx : ∀ k, b.repr x k ≠ 0 → Λ �
   have h2 := (abs_le.1 (abs_re_basisInner_le (b := b) x ((∑ a, T a) x))).1
   have h3 := mul_le_mul_of_nonneg_left (h.isL2Bounded_sum Finset.univ x) (norm_nonneg (toL2 b x))
   nlinarith
+
+/-- Only the terms couple the parts inside and outside a cutoff. -/
+theorem basisInner_sub_cutoffEnd_apply {p : κ → Prop} [DecidablePred p] (x : M) :
+    basisInner b (x - cutoffEnd b p x) (H (cutoffEnd b p x)) =
+      basisInner b (x - cutoffEnd b p x) ((∑ a, T a) (cutoffEnd b p x)) := by
+  have h2 : H (cutoffEnd b p x) - (∑ a, T a) (cutoffEnd b p x) ∈ cutoffSpan b p :=
+    mem_cutoffSpan.2 fun k hk ↦ by
+      rw [map_sub, Finsupp.sub_apply, h.repr_apply, add_sub_cancel_right] at hk
+      exact mem_cutoffSpan.1 (cutoffEnd_mem x) k (right_ne_zero_of_mul hk)
+  have h3 := basisInner_sub_cutoffEnd x h2
+  rwa [map_sub, sub_eq_zero] at h3
 
 /-- **The energies of the parts inside and outside a cutoff.** -/
 theorem re_basisInner_eq_add {p : κ → Prop} [DecidablePred p] (x : M) :
@@ -285,12 +298,8 @@ theorem re_basisInner_eq_add {p : κ → Prop} [DecidablePred p] (x : M) :
         (basisInner b (x - cutoffEnd b p x) (H (x - cutoffEnd b p x))).re := by
   set y := cutoffEnd b p x with hy
   set z := x - y with hz
-  have h1 : basisInner b z (H y) = basisInner b z ((∑ a, T a) y) := by
-    have h2 : H y - (∑ a, T a) y ∈ cutoffSpan b p := mem_cutoffSpan.2 fun k hk ↦ by
-      rw [map_sub, Finsupp.sub_apply, h.repr_apply, add_sub_cancel_right] at hk
-      exact mem_cutoffSpan.1 (cutoffEnd_mem x) k (right_ne_zero_of_mul hk)
-    have h3 := basisInner_sub_cutoffEnd x h2
-    rwa [map_sub, sub_eq_zero] at h3
+  have h1 : basisInner b z (H y) = basisInner b z ((∑ a, T a) y) :=
+    h.basisInner_sub_cutoffEnd_apply x
   have h2 : (basisInner b y (H z)).re = (basisInner b z (H y)).re := by
     rw [← h.isAdjoint y z, ← star_basisInner]
     rfl
@@ -322,7 +331,8 @@ theorem mem_minMaxBoundsOn_cutoff_of_coupling {p : κ → Prop} [DecidablePred p
     have h1 := he x hx
     rw [h.re_basisInner_eq_add (p := p) x, re_basisInner_self,
       norm_toL2_sq_eq_add (p := p) x] at h1
-    have h2 := h.mul_norm_sq_le (Λ := Λ) (x := x - cutoffEnd b p x) fun k hk ↦ hp k fun hpk ↦ hk (by
+    have h2 := h.mul_norm_sq_le (Λ := Λ) (x := x - cutoffEnd b p x) fun k hk ↦
+      hp k fun hpk ↦ hk (by
       rw [map_sub, Finsupp.sub_apply, repr_cutoffEnd, ite_eq_left hpk, sub_self])
     have h3 := ha x hx
     rw [hm]
@@ -398,9 +408,11 @@ theorem minMaxValueOn_cutoff_le (hne : (minMaxBoundsOn b H L k).Nonempty)
     minMaxValueOn b H (L ⊓ cutoffSpan b p) k ≤ minMaxValueOn b H L k +
       (∑ a, c a) ^ 2 / (Λ - ∑ a, c a - minMaxValueOn b H L k) := by
   refine minMaxValueOn_le_of_forall
-    (r := fun e ↦ e + (∑ a, c a) ^ 2 / (Λ - ∑ a, c a - e)) (E := Λ - ∑ a, c a) hne
-    (h.bddBelow_minMaxBoundsOn hm L k) (h.bddBelow_minMaxBoundsOn hm _ k) (by linarith) ?_
-    fun e he heE ↦ h.mem_minMaxBoundsOn_cutoff hp hPL (by linarith) he
+    (r := fun e ↦ e + (∑ a, c a) ^ 2 / (Λ - ∑ a, c a - e)) hne
+    (h.bddBelow_minMaxBoundsOn hm L k) (h.bddBelow_minMaxBoundsOn hm _ k) ?_ ?_
+  swap
+  · filter_upwards [gt_mem_nhds (lt_sub_iff_add_lt'.2 hΛ)] with e hee he
+    exact h.mem_minMaxBoundsOn_cutoff hp hPL (by linarith) he
   exact continuousAt_id.add (continuousAt_const.div (continuousAt_const.sub continuousAt_id)
     (by change Λ - ∑ a, c a - minMaxValueOn b H L k ≠ 0; linarith))
 
@@ -531,7 +543,8 @@ theorem exists_hilbertBasis_cutoffOperator :
         (cutoffOperator hH hPL).graph) ∧
       ∀ e, {k : {k | (minMaxBoundsOn b H (L ⊓ cutoffSpan b p) k).Nonempty} |
         minMaxValueOn b H (L ⊓ cutoffSpan b p) k ≤ e}.Finite := by
-  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p).exists_hilbertBasis_minMaxValueOn hfin (h.cutoff_mem hH hPL)
+  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p)
+    |>.exists_hilbertBasis_minMaxValueOn hfin (h.cutoff_mem hH hPL)
     (sum_cutoff_mem hT hPL)
   simp only [minMaxValueOn, ← h.cutoffOperator_eq hH hPL] at key
   rw [funext (h.minMaxBoundsOn_cutoff_eq (L := L) (p := p))] at key
@@ -540,7 +553,8 @@ theorem exists_hilbertBasis_cutoffOperator :
 /-- **The least point of the spectrum of the truncated operator.** -/
 theorem isGroundEnergy_cutoffOperator (hL : L ⊓ cutoffSpan b p ≠ ⊥) :
     IsGroundEnergy (cutoffOperator hH hPL) (minMaxValueOn b H (L ⊓ cutoffSpan b p) 0) := by
-  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p).isGroundEnergy_minMaxValueOn hfin (h.cutoff_mem hH hPL)
+  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p)
+    |>.isGroundEnergy_minMaxValueOn hfin (h.cutoff_mem hH hPL)
     (sum_cutoff_mem hT hPL) hL
   rwa [← h.cutoffOperator_eq hH hPL, minMaxValueOn, h.minMaxBoundsOn_cutoff_eq] at key
 
@@ -549,7 +563,8 @@ theorem isGappedOperator_cutoffOperator (hL : L ⊓ cutoffSpan b p ≠ ⊥) {Δ 
     (h1 : minMaxValueOn b H (L ⊓ cutoffSpan b p) 0 + Δ ≤
       minMaxValueOn b H (L ⊓ cutoffSpan b p) 1) :
     IsGappedOperator (cutoffOperator hH hPL) (minMaxValueOn b H (L ⊓ cutoffSpan b p) 0) Δ := by
-  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p).isGappedOperator_minMaxValueOn hfin (h.cutoff_mem hH hPL)
+  have key := (cutoffTerms h.sub_sum_basis h fun _ ↦ p)
+    |>.isGappedOperator_minMaxValueOn hfin (h.cutoff_mem hH hPL)
     (sum_cutoff_mem hT hPL) hL hΔ
   simp only [← h.cutoffOperator_eq hH hPL, minMaxValueOn, h.minMaxBoundsOn_cutoff_eq] at key
   exact key h1
