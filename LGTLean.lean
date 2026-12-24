@@ -8,7 +8,10 @@ import LGTLean.Examples.LoopMethodConverse
 import LGTLean.Examples.LoopMethodElectric
 import LGTLean.Examples.LoopMethodFermion
 import LGTLean.Examples.LoopMethodFermionFock
+import LGTLean.Examples.LoopMethodFock
 import LGTLean.Examples.LoopMethodLattice
+import LGTLean.Examples.LoopMethodSeries
+import LGTLean.Examples.LoopMethodTorus
 import LGTLean.Examples.LoopMethodUniform
 import LGTLean.Examples.MPS.ClebschGordan
 import LGTLean.Examples.MPS.D10

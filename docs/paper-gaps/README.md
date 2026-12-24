@@ -119,17 +119,14 @@ Notes:
   enough" as disjoint such regions at the two ends of every link; these give
   invertible neighbourhoods of every link, and both corollaries are formalized
   with the source's hypotheses.
-- `zcr13_loop_fermion_fock.tex` (scope restriction, open): the fermionic loop
-  method of arXiv:1303.5040v3 is realized on the Fock space of the ancillas with
-  finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
-  limit `N₀ → ∞` (line 1043), are not covered.
-- `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
-  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
-  direction, for a bounded electric term commuting with the constraint: every
-  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
-  `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
-  third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
-  The converse with multiplicities and an unbounded `H_E` are open.
+- `zcr13_loop_fermion_fock.tex` (scope restriction, resolved): the fermionic loop
+  method of arXiv:1303.5040v3 is formalized to fourth order for all the fermions of
+  the torus, which block each other and may be exchanged, on the Fock space
+  tensored with the untruncated `U(1)` flux basis.
+- `zcr13_loop_electric_term.tex` (false-source, resolved): with the electric term in
+  the perturbation, arXiv:1303.5040v3 (line 1122) prints the renormalization
+  `δH_E = +(μ²ε²/λ³) Σ E²`; it is `-(4μ²ε²/λ³) Σ E²`. The four orders of the effective
+  Hamiltonian are formalized for an unbounded `H_E`, and the printed one is refuted.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional

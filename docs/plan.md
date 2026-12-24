@@ -1432,12 +1432,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   error `32v²(v+d)³/Δ⁴ + 4cv/Δ²`, the mixed terms bounded through `‖[D, V]‖ ≤ c`), and on several
   plaquettes with commuting ancillas the effective Hamiltonian `P H_E P` plus the plaquette term
   (`Examples/LoopMethodElectric.lean`, `LGT.LoopMethodLattice.Lattice.exists_hasEigenvalue_electric`;
-  one direction, scope restriction `docs/paper-gaps/zcr13_loop_electric_term.tex`)
-- [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
-  sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); for the electric term, the converse with multiplicities, the explicit mixed terms
-  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
-  method with infinite-dimensional (`U(1)`) link spaces
+  one direction)
+- [x] the loop method on a whole lattice with the full `U(1)` (arXiv:1303.5040v3, lines
+  1031–1134): the first four orders of the effective Hamiltonian over any vector space
+  (`Reduction/EffectiveSeries.lean`), for fermions confined to a set of modes and hopping with
+  operator amplitudes, Pauli blocking and exchange included
+  (`Reduction/FilledFermionBilinear.lean`; both to QICLean), with the electric energy in the
+  perturbation (`Examples/LoopMethodSeries.lean`) and on the torus with `L` even, `L > 4`
+  (`Examples/LoopMethodTorus.lean`): on the states with given static charges
+  `H_eff = C + (1 − 4με²/λ³) H_E − (2ε⁴/λ³) Σ(U_□ + U_□†)`; the printed
+  `δH_E = +(μ²ε²/λ³) ΣE²` is false (`FluxFermions.not_fourth_eq_printed`,
+  `docs/paper-gaps/zcr13_loop_electric_term.tex`); realized on the Fock space and the flux basis
+  (`LGT.LoopMethodSeries.loopMethod_torus`, `Examples/LoopMethodFock.lean`)
 - [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,
   lines 1042–1139; `Reduction/FermionFockCAR.lean`, `Examples/LoopMethodFermionFock.lean`): the
   orthonormal occupation basis of `Λ(ℂⁿ)` gives fermionic modes `c_a ⊗ 1` on `ℓ²(2ⁿ × κ)`
@@ -1446,8 +1452,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `|S₀⟩ ⊗ ℂ^κ` with `U_□ + U_□†` acting as `W_□ + W_□†` (`lowEquiv_conj`), so for `ψ`, `χ` and
   `16|ε| ≤ Δ` the low-energy spectrum of `H`, with multiplicities, is that of
   `−4ε²/Δ + 4ε⁴/Δ³ − (2ε⁴/Δ³)(W_□ + W_□†)` up to `131072 ε⁶/Δ⁵`
-  (`abs_eigenvalues_fockPlaquette_two_sub_le`); scope restriction to finite-dimensional link
-  spaces (`docs/paper-gaps/zcr13_loop_fermion_fock.tex`)
+  (`abs_eigenvalues_fockPlaquette_two_sub_le`), for finite-dimensional link spaces
 - [x] the canonical transformation `eq:cantrans` (1503.02312 line 1850): the relabelling
   `|δ⟩ ↦ |σ(src e) δ⟩` of the flux basis (`LGT.AbelianFlux.stagger`,
   `Realization/AbelianFluxStagger.lean`) is a unitary involution fixing `Σ_e δ_e²` and sending
