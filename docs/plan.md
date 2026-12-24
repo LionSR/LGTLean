@@ -406,7 +406,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    printed and corrected: the prefactor `1/L`, the missing square in the Coulomb energy
    (`bezc20_coulomb_energy.tex`), the modular relation of the theta function for `g = 1`
    (`bezc20_theta_modular.tex`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
-   Open: the suspected errors A5–A9 of the notes, in the variational part.
+   Variational part: the Poisson-resummed averages, the Wilson loops, the electric field and the Gram matrix of the periodic
+   Gaussian states (`Examples/{ConstrainedTheta,CompactQEDGaussian,CompactQEDMagnetic,CompactQEDField,CompactQEDGram}.lean`).
+   Four printed formulas are refuted and corrected, and the static part of `⟨E⟩` is added (`bezc20_{poisson_summation_electric,
+   half_shift_phase,magnetic_second_moment,gram_matrix_sign,electric_field_static_part}.tex`). Open: the energy gradients and
+   the equations of motion.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -425,7 +429,9 @@ diagrams from simulations and experimental proposals are not. In order of priori
    gauge invariant with the corrected signs; on the torus no other rule for the signs is, up to a global sign
    (`Examples/PEPS/GaussianZN.lean`, `GaussianZNSigns.lean`, `ebcz20_virtual_gauss_signs.tex`). The first correction of the
    `SU(2)` state for small `z` is `z⁴/4` times the sum of the plaquette traces (`Examples/PEPS/PlaquetteCoefficient.lean`,
-   `zwbc16_plaquette_expansion.tex`). Open: `⟨W_P⟩` for the normalized lattice state.
+   `zwbc16_plaquette_expansion.tex`). For the
+   normalized state `⟨W_P⟩ = Re(z⁴)/2 + O(z⁵)` (`Examples/PEPS/PlaquetteExpectation.lean`), an instance of a theorem on
+   small-coupling expansions for every compact group (`Realization/SmallCouplingLoops.lean`). Open: the `l × 1` loops.
 5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,

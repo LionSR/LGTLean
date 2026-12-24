@@ -1,11 +1,18 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDField
+import LGTLean.Examples.CompactQEDGaussian
+import LGTLean.Examples.CompactQEDGram
+import LGTLean.Examples.CompactQEDHalfShift
+import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDTorus
+import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
@@ -49,6 +56,7 @@ import LGTLean.Examples.PEPS.MassTermAverage
 import LGTLean.Examples.PEPS.OddVertexGaussLaw
 import LGTLean.Examples.PEPS.PlaquetteCoefficient
 import LGTLean.Examples.PEPS.PlaquetteExpansion
+import LGTLean.Examples.PEPS.PlaquetteExpectation
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
@@ -164,6 +172,7 @@ import LGTLean.Gauge.Lattices.SquareTorusHeight
 import LGTLean.Gauge.Lattices.SquareTorusLegs
 import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
+import LGTLean.Gauge.Lattices.SquareTorusSeparation
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
@@ -596,6 +605,7 @@ import LGTLean.Realization.GroupElementSpinNetwork
 import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementUnitary
 import LGTLean.Realization.GroupElementWilson
+import LGTLean.Realization.HaarHolonomy
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HolonomyDerivative
@@ -634,6 +644,7 @@ import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
+import LGTLean.Realization.SmallCouplingLoops
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinDecoupling
