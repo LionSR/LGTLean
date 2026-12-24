@@ -107,9 +107,9 @@ section Closed
 variable {p₀ H₀ : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ} {L : A →L[ℂ] A} (V : A)
 
 private theorem nestedLie_one {R : Type*} [Ring R] (S : ℕ → R) (X : R) (n : ℕ) :
-    nestedLie S X 1 n = ⁅S n, X⁆ := by
+    nestedLie S (Pi.single 0 X) 1 n = ⁅S n, X⁆ := by
   rw [nestedLie, sum_eq_single (n, 0)]
-  · simp [nestedLie]
+  · rfl
   · intro ij hij hne
     have h1 := mem_antidiagonal.mp hij
     have h2 : ij.2 ≠ 0 := fun h ↦ hne (Prod.ext (by simpa [h] using h1) h)
@@ -131,32 +131,32 @@ theorem generatorCoeff_two :
   simp [sum_range_succ, cothCoeff_zero, cothCoeff_one, nestedLie]
 
 private theorem nestedLie_two_two (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
-    nestedLie S X 2 2 = ⁅S 1, ⁅S 1, X⁆⁆ := by
+    nestedLie S (Pi.single 0 X) 2 2 = ⁅S 1, ⁅S 1, X⁆⁆ := by
   rw [nestedLie, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp [sum_range_succ, nestedLie_one, h0, Ring.lie_def]
 
 private theorem nestedLie_two_three (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
-    nestedLie S X 2 3 = ⁅S 1, ⁅S 2, X⁆⁆ + ⁅S 2, ⁅S 1, X⁆⁆ := by
+    nestedLie S (Pi.single 0 X) 2 3 = ⁅S 1, ⁅S 2, X⁆⁆ + ⁅S 2, ⁅S 1, X⁆⁆ := by
   rw [nestedLie, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [sum_range_succ, sum_range_zero, nestedLie_one, h0, Ring.lie_def]
   noncomm_ring
 
 private theorem nestedLie_two_one (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
-    nestedLie S X 2 1 = 0 :=
-  nestedLie_eq_zero h0 X (by norm_num)
+    nestedLie S (Pi.single 0 X) 2 1 = 0 :=
+  nestedLie_eq_zero h0 (Pi.single 0 X) (by norm_num)
 
 private theorem nestedLie_three_three (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
-    nestedLie S X 3 3 = ⁅S 1, ⁅S 1, ⁅S 1, X⁆⁆⁆ := by
+    nestedLie S (Pi.single 0 X) 3 3 = ⁅S 1, ⁅S 1, ⁅S 1, X⁆⁆⁆ := by
   rw [nestedLie, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp [sum_range_succ, nestedLie_two_two S h0, nestedLie_two_one S h0,
-    nestedLie_eq_zero h0 X (show 0 < 2 by norm_num), h0, Ring.lie_def]
+    nestedLie_eq_zero h0 (Pi.single 0 X) (show 0 < 2 by norm_num), h0, Ring.lie_def]
 
 private theorem nestedLie_three_four (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
-    nestedLie S X 3 4 = ⁅S 1, ⁅S 1, ⁅S 2, X⁆⁆⁆ + ⁅S 1, ⁅S 2, ⁅S 1, X⁆⁆⁆ +
+    nestedLie S (Pi.single 0 X) 3 4 = ⁅S 1, ⁅S 1, ⁅S 2, X⁆⁆⁆ + ⁅S 1, ⁅S 2, ⁅S 1, X⁆⁆⁆ +
       ⁅S 2, ⁅S 1, ⁅S 1, X⁆⁆⁆ := by
   rw [nestedLie, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [sum_range_succ, sum_range_zero, nestedLie_two_two S h0, nestedLie_two_one S h0,
-    nestedLie_two_three S h0, nestedLie_eq_zero h0 X (show 0 < 2 by norm_num), h0,
+    nestedLie_two_three S h0, nestedLie_eq_zero h0 (Pi.single 0 X) (show 0 < 2 by norm_num), h0,
     Ring.lie_def]
   noncomm_ring
 
@@ -167,7 +167,7 @@ theorem generatorCoeff_three :
   have h0 : generatorCoeff p₀ L V 0 = 0 := generatorCoeff_zero V
   refine (ManyBody.generatorCoeff_succ _ _ _ _).trans ?_
   change L (-⁅diag p₀ V, generatorCoeff p₀ L V 2⁆ + ∑ k ∈ range 3, (cothCoeff k : ℂ) •
-    nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k 2) = _
+    nestedLie (generatorCoeff p₀ L V) (Pi.single 0 (offDiag p₀ V)) k 2) = _
   simp only [sum_range_succ, sum_range_zero, nestedLie_two_two _ h0, cothCoeff_one,
     cothCoeff_two]
   simp [nestedLie]
@@ -181,7 +181,7 @@ theorem generatorCoeff_four :
   have h0 : generatorCoeff p₀ L V 0 = 0 := generatorCoeff_zero V
   refine (ManyBody.generatorCoeff_succ _ _ _ _).trans ?_
   change L (-⁅diag p₀ V, generatorCoeff p₀ L V 3⁆ + ∑ k ∈ range 4, (cothCoeff k : ℂ) •
-    nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k 3) = _
+    nestedLie (generatorCoeff p₀ L V) (Pi.single 0 (offDiag p₀ V)) k 3) = _
   simp only [sum_range_succ, sum_range_zero, nestedLie_two_three _ h0, cothCoeff_one,
     cothCoeff_two, cothCoeff_three]
   simp [nestedLie]
@@ -365,15 +365,16 @@ private theorem star_generatorCoeff (hp : IsSelfAdjoint p₀) (hδ : IsSkewSymme
     cases n with
     | zero => rw [generatorCoeff_zero, star_zero, neg_zero]
     | succ n =>
-      have hN : ∀ k m, m ≤ n → star (nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k m) =
-          nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k m := by
+      have hN : ∀ k m, m ≤ n →
+          star (nestedLie (generatorCoeff p₀ L V) (Pi.single 0 (offDiag p₀ V)) k m) =
+          nestedLie (generatorCoeff p₀ L V) (Pi.single 0 (offDiag p₀ V)) k m := by
         intro k
         induction k with
         | zero =>
           intro m _
-          rw [nestedLie]
-          split_ifs
-          exacts [hW, star_zero A]
+          rcases m with _ | m
+          · exact hW
+          · exact star_zero A
         | succ k ihk =>
           intro m hm
           rw [nestedLie, star_sum]
@@ -383,7 +384,7 @@ private theorem star_generatorCoeff (hp : IsSelfAdjoint p₀) (hδ : IsSkewSymme
           noncomm_ring
       have h1 : generatorCoeff p₀ L V (n + 1) = L (-⁅diag p₀ V, generatorCoeff p₀ L V n⁆ +
           ∑ k ∈ range (n + 1), (cothCoeff k : ℂ) •
-            nestedLie (generatorCoeff p₀ L V) (offDiag p₀ V) k n) :=
+            nestedLie (generatorCoeff p₀ L V) (Pi.single 0 (offDiag p₀ V)) k n) :=
         ManyBody.generatorCoeff_succ _ _ _ _
       have h2 : ∀ X : A, star X = X → star (L X) = -L X := fun X hX ↦ by
         have h3 := hL.apply_star hp hδ X

@@ -299,15 +299,9 @@ theorem IsClosedDerivation.exp_mem_of_eq (hδ : IsClosedDerivation δ) {S D W : 
       have h5 : IsAbsSummable (expDivSeries * cothSeries) := by
         have h6 : expDivSeries * cothSeries = exp ℝ + -tanhSeries := by
           rw [← expDivSeries_mul_cothSeries, add_neg_cancel_right]
-        have h7 : IsAbsSummable (exp ℝ) := by
-          rw [← coshSeries_add_sinhSeries]
-          exact (isAbsSummable_coshSeries.add isAbsSummable_sinhSeries).of_nonneg_of_le
-            (fun _ ↦ abs_nonneg _) fun n ↦ by
-              rw [map_add]
-              exact abs_add_le _ _
         rw [h6]
-        refine (h7.add isAbsSummable_tanhSeries).of_nonneg_of_le (fun _ ↦ abs_nonneg _)
-          fun n ↦ ?_
+        refine (isAbsSummable_exp.add isAbsSummable_tanhSeries).of_nonneg_of_le
+          (fun _ ↦ abs_nonneg _) fun n ↦ ?_
         rw [map_add, map_neg, ← abs_neg (coeff n tanhSeries)]
         exact abs_add_le _ _
       rw [← evalSeries_mul hT isAbsSummable_expDivSeries isAbsSummable_cothSeries,
