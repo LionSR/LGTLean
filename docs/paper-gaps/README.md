@@ -24,6 +24,10 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
+- `bccjk16_crossing_point.tex` (local correction, resolved): the crossing point of
+  two blocks of the Schwinger model with two flavours, from one energy in each block
+  (arXiv:1611.00705, line 195), needs the numbers of the second block in the products
+  with its chemical potentials; the printed value is off by `ν̄₀ - ν̄₁`.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
@@ -558,6 +562,12 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `zcr12_atomic_exchange.tex` (local correction, resolved): in the exchange
+  Hamiltonian of atoms of spin one with the printed rates (arXiv:1204.6574, lines
+  148–173), the electric energy has the coefficient `μ - Ω²/λ`, not `μ`, up to
+  `O(ε)`; the difference is of the order of the plaquette term of the second step.
+  The effective Hamiltonian of second order is proved on every square lattice, with
+  a remainder of norm at most `486 |E| ε`.
 - `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
   gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
   is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
