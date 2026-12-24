@@ -28,6 +28,12 @@ Brouwer's theorem gives a solution. Here `v` is a bound for the terms in the blo
 all `p`: for `p = 1` the bound follows from column sums, for `p = 2` from operator norms
 (`LGTLean/Reduction/ProductVacuum/OperatorNorm.lean`).
 
+**Fermions.** The terms may be local for an exchange factor `σ` instead of supported on their sites
+(`LGT.ProductVacuum.IsLocal`), as the even operators of fermions, with their Jordan–Wigner strings.
+Then `T` is sought among the functions on central configurations, for fermions those of even total
+parity, whose creation operators commute with all others. The estimates see absolute values only and
+do not change.
+
 If the terms preserve a charge `q`, additive over disjoint excitations, the solution can be taken
 neutral: `T(x) = 0` unless `q(x) = 0`.
 
@@ -81,23 +87,30 @@ theorem near_apply (s : Finset E) (T : Config X → ℂ) (x : Config X) :
   simp only [near, weigh, mem_excited]
   split_ifs <;> simp
 
+variable {o} {σ : ExchangeFactor o}
+
+omit [DecidableEq E] [∀ e, Fintype (X e)] in
+theorem _root_.LGT.ProductVacuum.ExchangeFactor.IsCentralFun.weigh {T : Config X → ℂ}
+    (hT : σ.IsCentralFun T) (w : Finset E → ℝ) : σ.IsCentralFun (weigh o w T) :=
+  hT.mono fun _ hx ↦ right_ne_zero_of_mul hx
+
 /-- **Only the part of `T` near the support contributes** to `e^{-T} A e^T`. -/
 theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
-    (hA : A ∈ supportedOperators X s) (T : Config X → ℂ) :
-    conjExp (creation o T) (ofMatrix A) = conjExp (creation o (near o s T)) (ofMatrix A) := by
+    (hA : IsLocal σ s A) {T : Config X → ℂ} (hTc : σ.IsCentralFun T) :
+    conjExp (creation σ T) (ofMatrix A) = conjExp (creation σ (near o s T)) (ofMatrix A) := by
   have hT : T = near o s T + fun x ↦ if ∃ e ∈ s, x e ≠ o e then 0 else T x := by
     funext x
     simp only [near_apply, Pi.add_apply]
     split_ifs <;> simp
   conv_lhs => rw [hT, creation_add]
-  refine conjExp_add_of_commute (commute_creation o _ _) (commute_creation_ofMatrix o hA ?_)
+  refine conjExp_add_of_commute (commute_creation (hTc.weigh _) _) (hA.commute_creation ?_)
   intro x hx e he
   by_contra h
   exact hx (ite_eq_left ⟨e, he, h⟩)
 
 section Norm
 
-variable (p : ℝ≥0∞) [Fact (1 ≤ p)]
+variable (o) (p : ℝ≥0∞) [Fact (1 ≤ p)]
 
 /-- The weight of `T` at the site `e`: the block norm of `|supp x| T(x)` on the configurations `x`
 excited at `e`, that is `Σ_{I ∋ e} |I| ‖P_I T‖_p`. -/
@@ -133,12 +146,12 @@ theorem blockNorm_near_le (s : Finset E) (T : Config X → ℂ) :
 /-- The norm of `e^{-T} A e^T` for `A` supported on `s`, when the part of `T` near `s` has norm at
 most `1/2`. -/
 theorem norm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
-    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
-    {T : Config X → ℂ} (hT : blockNorm p o (near o s T) ≤ 1 / 2) :
-    blockOpNorm p o (conjExp (creation o T) (ofMatrix A)) ≤ v * Real.exp 1 := by
-  rw [conjExp_creation_eq o hA]
+    (hA : IsLocal σ s A) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
+    {T : Config X → ℂ} (hTc : σ.IsCentralFun T) (hT : blockNorm p o (near o s T) ≤ 1 / 2) :
+    blockOpNorm p o (conjExp (creation σ T) (ofMatrix A)) ≤ v * Real.exp 1 := by
+  rw [conjExp_creation_eq hA hTc]
   refine (blockOpNorm_conjExp_le p o _ _).trans ?_
-  have h := (blockOpNorm_creation_le p o (near o s T)).trans hT
+  have h := (blockOpNorm_creation_le p σ (near o s T)).trans hT
   have h0 : 0 ≤ v := (blockOpNorm_nonneg p o _).trans hv
   gcongr
   linarith
@@ -147,10 +160,11 @@ theorem norm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Fin
 outside `s`, the weight of `e^{-T} A e^T |o⟩` on the configurations excited at `e` is at most
 `2 e v` times the weight of the part of `T` that is excited both at `e` and in `s`. -/
 theorem blockNorm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
-    (hA : A ∈ supportedOperators X s) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
-    {T : Config X → ℂ} (hT : blockNorm p o (near o s T) ≤ 1 / 2) {e : E} (he : e ∉ s) :
+    (hA : IsLocal σ s A) {v : ℝ} (hv : blockOpNorm p o (ofMatrix A) ≤ v)
+    {T : Config X → ℂ} (hTc : σ.IsCentralFun T) (hT : blockNorm p o (near o s T) ≤ 1 / 2)
+    {e : E} (he : e ∉ s) :
     blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
-        (WithLp.ofLp (conjExp (creation o T) (ofMatrix A) (ket o)))) ≤
+        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix A) (ket o)))) ≤
       2 * v * Real.exp 1 *
         blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T)) := by
   set a : Config X → ℂ := weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T) with ha
@@ -170,8 +184,8 @@ theorem blockNorm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s 
     simp [weigh]
   -- The conjugation by the part not excited at `e` leaves the site `e` in the vacuum.
   set P := diag (Ω := Config X) fun x ↦ if x e ≠ o e then 1 else 0 with hP
-  have hcomm : Commute (conjExp (creation o b) (ofMatrix A)) P := by
-    refine commute_conjExp (commute_creation_diag o fun x hx y _ ↦ ?_) ?_
+  have hcomm : Commute (conjExp (creation σ b) (ofMatrix A)) P := by
+    refine commute_conjExp (commute_creation_diag σ fun x hx y _ ↦ ?_) ?_
     · have hxe : x e = o e := by
         by_contra h
         exact hx (by rw [hb, weigh, ite_eq_left ((mem_excited o).mpr h), Complex.ofReal_zero,
@@ -181,23 +195,25 @@ theorem blockNorm_conjExp_creation_le {A : Matrix (Config X) (Config X) ℂ} {s 
       ext w
       rw [mul_apply_eq_comp, mul_apply_eq_comp, hP, diag_ket, map_smul, diag_apply,
         PiLp.smul_apply, ofMatrix_ket_apply, smul_eq_mul]
-      by_cases h : w e = y e
-      · rw [h]
-      · rw [apply_eq_zero_of_mem_supportedOperators hA he h, mul_zero, mul_zero]
+      by_cases h : A w y = 0
+      · rw [h, mul_zero, mul_zero]
+      · have h1 := hA.excited_iff w y h e he
+        simp only [ne_eq, h1]
   have hzero : ∀ x : Config X, x e ≠ o e →
-      conjExp (creation o b) (ofMatrix A) (ket o) x = 0 := by
+      conjExp (creation σ b) (ofMatrix A) (ket o) x = 0 := by
     intro x hx
     have h := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
     simpa [hP, mul_apply_eq_comp, hx] using h.symm
   have hv0 : 0 ≤ v := (blockOpNorm_nonneg p o _).trans hv
-  have hna := blockOpNorm_creation_le p o a
-  have hnb := blockOpNorm_creation_le p o b
-  have hbd := blockOpNorm_conjExp_sub_le p o (commute_creation o a b) (ofMatrix A)
+  have hna := blockOpNorm_creation_le p σ a
+  have hnb := blockOpNorm_creation_le p σ b
+  have hac : σ.IsCentralFun a := (hTc.weigh _).weigh _
+  have hbd := blockOpNorm_conjExp_sub_le p o (commute_creation hac b) (ofMatrix A)
   have ha0 := blockNorm_nonneg p o a
   have hA0 := blockOpNorm_nonneg p o (ofMatrix A)
-  rw [conjExp_creation_eq o hA, hab, creation_add]
-  calc _ ≤ blockNorm p o (WithLp.ofLp ((conjExp (creation o a + creation o b) (ofMatrix A) -
-          conjExp (creation o b) (ofMatrix A)) (ket o))) := by
+  rw [conjExp_creation_eq hA hTc, hab, creation_add]
+  calc _ ≤ blockNorm p o (WithLp.ofLp ((conjExp (creation σ a + creation σ b) (ofMatrix A) -
+          conjExp (creation σ b) (ofMatrix A)) (ket o))) := by
         refine blockNorm_mono p o fun x ↦ ?_
         rw [weigh]
         split_ifs with hx
@@ -217,7 +233,7 @@ end Norm
 
 section Charge
 
-variable {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+variable (o) {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
 
 omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
 /-- An additive charge vanishes on the vacuum. -/
@@ -225,11 +241,12 @@ theorem charge_vacuum (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
   have h := hq o o fun _ ↦ Or.inl rfl
   rwa [join_vacuum, left_eq_add] at h
 
+variable {o} (σ) in
 /-- The creation of neutral excitations commutes with every function of the charge. -/
 theorem commute_creation_charge (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
     {T : Config X → ℂ} (hT : ∀ x, q x ≠ 0 → T x = 0) (f : Q → ℂ) :
-    Commute (creation o T) (diag fun x ↦ f (q x)) :=
-  commute_creation_diag o fun x hx y hxy ↦ by
+    Commute (creation σ T) (diag fun x ↦ f (q x)) :=
+  commute_creation_diag σ fun x hx y hxy ↦ by
     rw [hq x y hxy, not_not.mp fun h ↦ hx (hT x h), zero_add]
 
 omit o [AddCommGroup Q] in
@@ -249,7 +266,7 @@ end Charge
 
 /-! ### Weak perturbations -/
 
-variable {ι : Type*} [Fintype ι] {S : ι → Finset E}
+variable (o) {ι : Type*} [Fintype ι] {S : ι → Finset E}
 
 /-- **One-site energies with a gap and a weak coupling**: energies that vanish on the vacuum state
 of the site and are at least `Δ > 0` on the others, and supports of at most `k` sites, at most `d`
@@ -275,15 +292,21 @@ structure IsWeakCoupling (ε : ∀ e, X e → ℝ) (S : ι → Finset E) (Δ v :
   /-- The perturbation is weak. -/
   weak : 2 * Real.exp 1 * v * d * (k + 1) ≤ Δ
 
-/-- **A weak perturbation of a product vacuum in a block norm**: the terms have norm at most `v` as
-operators on the functions of the configuration with the norm `Σ_I ‖P_I f‖_p`, and
-`2 e v d (k + 1) ≤ Δ`. The proof of the gap uses this property of the terms only. It holds for
+variable {o} in
+/-- **A weak perturbation of a product vacuum in a block norm**: the perturbation is the sum of
+matrices `A i` that are local on the sets `S i` for the exchange factor `σ`
+(`LGT.ProductVacuum.IsLocal`) and have norm at most `v` as operators on the functions of the
+configuration with the norm `Σ_I ‖P_I f‖_p`, and `2 e v d (k + 1) ≤ Δ`. The proof of the gap uses
+these properties of the terms only. The bound of the norms holds for
 `p = 1` and column sums at most `v` (`LGT.ProductVacuum.IsWeakPerturbation`), and for `p = 2` and
 operator norms at most `2^{-k/2} v` (`LGT.ProductVacuum.IsWeakPerturbationL2`). -/
-structure IsWeakPerturbationIn (p : ℝ≥0∞) [Fact (1 ≤ p)] (ε : ∀ e, X e → ℝ) (Φ : Interaction X S)
-    (Δ v : ℝ) (k d : ℕ) : Prop extends IsWeakCoupling o ε S Δ v k d where
+structure IsWeakPerturbationIn (σ : ExchangeFactor o) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ε : ∀ e, X e → ℝ)
+    (S : ι → Finset E) (A : ι → Matrix (Config X) (Config X) ℂ) (Δ v : ℝ) (k d : ℕ) : Prop
+    extends IsWeakCoupling o ε S Δ v k d where
+  /-- The terms are local. -/
+  isLocal : ∀ i, IsLocal σ (S i) (A i)
   /-- The terms have norm at most `v`. -/
-  term_le : ∀ i (f : Config X → ℂ), blockNorm p o (Φ.term i *ᵥ f) ≤ v * blockNorm p o f
+  term_le : ∀ i (f : Config X → ℂ), blockNorm p o (A i *ᵥ f) ≤ v * blockNorm p o f
 
 /-- **A weak perturbation of a product vacuum**: one-site energies that vanish on the vacuum
 state of the site and are at least `Δ > 0` on the others, and an interaction whose terms are
@@ -296,11 +319,13 @@ structure IsWeakPerturbation (ε : ∀ e, X e → ℝ) (Φ : Interaction X S) (�
   column_sum_le : ∀ p y, ∑ x, ‖Φ.term p x y‖ ≤ v
 
 variable {o} {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
+  {σ : ExchangeFactor o} {A : ι → Matrix (Config X) (Config X) ℂ}
 
 /-- Column sums bound the terms in the `ℓ¹` norm. -/
 theorem IsWeakPerturbation.isWeakPerturbationIn (h : IsWeakPerturbation o ε Φ Δ v k d) :
-    IsWeakPerturbationIn o 1 ε Φ Δ v k d where
+    IsWeakPerturbationIn (.trivial o) 1 ε S Φ.term Δ v k d where
   toIsWeakCoupling := h.toIsWeakCoupling
+  isLocal i := isLocal_of_mem_supportedOperators (Φ.mem i)
   term_le i f := by
     rw [blockNorm_one_eq, blockNorm_one_eq, Finset.mul_sum]
     calc _ ≤ ∑ x, ∑ y, ‖Φ.term i x y‖ * ‖f y‖ := by
@@ -313,11 +338,11 @@ theorem IsWeakPerturbation.isWeakPerturbationIn (h : IsWeakPerturbation o ε Φ 
           gcongr with y
           exact h.column_sum_le i y
 
-variable (o ε Φ) in
+variable (ε σ A) in
 /-- The right side of the cluster equation, divided by the energy: the map whose fixed points
 are the solutions. -/
 def clusterStep (T : Config X → ℂ) (x : Config X) : ℂ :=
-  -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) / (energy ε x : ℂ)
+  -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) / (energy ε x : ℂ)
 
 namespace IsWeakCoupling
 
@@ -419,32 +444,32 @@ namespace IsWeakPerturbationIn
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-theorem blockOpNorm_term_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) (i : ι) :
-    blockOpNorm p o (ofMatrix (Φ.term i)) ≤ v :=
+theorem blockOpNorm_term_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d) (i : ι) :
+    blockOpNorm p o (ofMatrix (A i)) ≤ v :=
   blockOpNorm_le p o h.nonneg fun f ↦ by
-    have h1 : WithLp.ofLp (ofMatrix (Φ.term i) f) = Φ.term i *ᵥ WithLp.ofLp f :=
+    have h1 : WithLp.ofLp (ofMatrix (A i) f) = A i *ᵥ WithLp.ofLp f :=
       funext fun x ↦ ofMatrix_apply _ f x
     rw [h1]
     exact h.term_le i _
 
 /-- **The cluster equation maps a ball into itself**, uniformly in the size of the system. -/
-theorem siteNorm_clusterStep_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {T : Config X → ℂ}
-    (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k)) (e : E) :
-    siteNorm o p (clusterStep o ε Φ T) e ≤ 1 / (2 * k) := by
+theorem siteNorm_clusterStep_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k)) (e : E) :
+    siteNorm o p (clusterStep ε σ A T) e ≤ 1 / (2 * k) := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   have hv := h.nonneg
   have hΔ := h.gap_pos
   set F : ι → Config X → ℂ := fun i ↦
-    WithLp.ofLp (conjExp (creation o T) (ofMatrix (Φ.term i)) (ket o)) with hF
+    WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)) with hF
   set w : Finset E → ℝ := fun I ↦ if e ∈ I then 1 else 0 with hw
   have hw0 : ∀ I, 0 ≤ w I := fun I ↦ by simp only [hw]; split_ifs <;> norm_num
-  have hsum : WithLp.ofLp (conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o)) =
+  have hsum : WithLp.ofLp (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o)) =
       ∑ i, F i := by
-    rw [Interaction.hamiltonian, ofMatrix_sum, conjExp_sum]
+    rw [ofMatrix_sum, conjExp_sum]
     simp only [sum_apply, WithLp.ofLp_sum, hF]
   -- The weight of the new function is bounded by the excitations at `e` of the separate terms.
-  have h1 : siteNorm o p (clusterStep o ε Φ T) e ≤ Δ⁻¹ * ∑ i, blockNorm p o (weigh o w (F i)) := by
-    have h2 : siteNorm o p (clusterStep o ε Φ T) e ≤
+  have h1 : siteNorm o p (clusterStep ε σ A T) e ≤ Δ⁻¹ * ∑ i, blockNorm p o (weigh o w (F i)) := by
+    have h2 : siteNorm o p (clusterStep ε σ A T) e ≤
         blockNorm p o (((Δ⁻¹ : ℝ) : ℂ) • weigh o w (∑ i, F i)) := by
       refine blockNorm_mono p o fun x ↦ ?_
       rw [Pi.smul_apply, smul_eq_mul, weigh, weigh, hw]
@@ -483,9 +508,9 @@ theorem siteNorm_clusterStep_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {T
             simp only [weigh, hw]
             split_ifs <;> simp
         _ ≤ _ := blockNorm_apply_vacuum_le p o _
-        _ ≤ _ := norm_conjExp_creation_le o p (Φ.mem i) (h.blockOpNorm_term_le i) hhalf
+        _ ≤ _ := norm_conjExp_creation_le o p (h.isLocal i) (h.blockOpNorm_term_le i) hTc hhalf
     · rw [ite_eq_right he, mul_zero, zero_add]
-      exact blockNorm_conjExp_creation_le o p (Φ.mem i) (h.blockOpNorm_term_le i) hhalf he
+      exact blockNorm_conjExp_creation_le o p (h.isLocal i) (h.blockOpNorm_term_le i) hTc hhalf he
   have h3 : ∑ i, blockNorm p o (weigh o w (F i)) ≤
       v * Real.exp 1 * d + 2 * v * Real.exp 1 * (d * (1 / (2 * k))) := by
     refine (Finset.sum_le_sum fun i _ ↦ h2 i).trans ?_
@@ -498,24 +523,26 @@ theorem siteNorm_clusterStep_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {T
   calc _ = 2 * Real.exp 1 * v * d * (k + 1) * (1 / (2 * k)) := by field_simp
     _ ≤ _ := by gcongr; exact h.weak
 
-variable (o ε Φ) in
+variable (ε σ A) in
 omit [Fact (1 ≤ p)] in
-theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterStep o ε Φ) := by
+theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterStep ε σ A) := by
   refine continuous_pi fun x ↦ ?_
-  have h1 : Continuous fun T ↦ conjExp (creation o T) (ofMatrix Φ.hamiltonian) :=
-    (continuous_conjExp _).comp (continuous_creation o)
-  have h2 : Continuous fun T ↦ conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x :=
+  have h1 : Continuous fun T ↦ conjExp (creation σ T) (ofMatrix (∑ i, A i)) :=
+    (continuous_conjExp _).comp (continuous_creation σ)
+  have h2 : Continuous fun T ↦ conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x :=
     (PiLp.continuous_apply 1 _ x).comp (h1.clm_apply continuous_const)
   exact h2.neg.div_const _
 
 /-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
-the size of the system. There is `T` in the subspace `L`, without vacuum component and of weight at
-most `1/(2k)` at every site, with `ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
-theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
-    (L : Submodule ℂ (Config X → ℂ)) (hL : ∀ T ∈ L, clusterStep o ε Φ T ∈ L) :
+the size of the system. There is `T` in the subspace `L`, which consists of central functions,
+without vacuum component and of weight at most `1/(2k)` at every site, with
+`ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
+theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
     ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ 1 / (2 * k)) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
-        -(conjExp (creation o T) (ofMatrix Φ.hamiltonian) (ket o) x) := by
+        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
   have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
     ∀ e, siteNorm o p T e ≤ 1 / (2 * k)} with hK
@@ -562,12 +589,13 @@ theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d
         funext fun x ↦ mul_zero _
       rw [siteNorm, h1, blockNorm_zero]
       positivity⟩
-  have hmaps : Set.MapsTo (clusterStep o ε Φ) K K := by
+  have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
     rintro T ⟨-, h2, h3⟩
-    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, h.siteNorm_clusterStep_le h3⟩
+    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2,
+      h.siteNorm_clusterStep_le (hLc T h2) h3⟩
   obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
     (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
-    (continuous_clusterStep o ε Φ).continuousOn hmaps
+    (continuous_clusterStep ε σ A).continuousOn hmaps
   refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
   conv_lhs => rw [← hfix, clusterStep]
@@ -580,15 +608,15 @@ without charge, for a charge `q` additive over disjoint excitations and preserve
 theorem clusterStep_eq_zero_of_charge {Q : Type*}
     [AddCommGroup Q] {q : Config X → Q}
     (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y)
-    (hΦ : ∀ p x y, Φ.term p x y ≠ 0 → q x = q y) {T : Config X → ℂ}
-    (hT : ∀ x, q x ≠ 0 → T x = 0) (x : Config X) (hx : q x ≠ 0) : clusterStep o ε Φ T x = 0 := by
+    (hA : ∀ i x y, A i x y ≠ 0 → q x = q y) {T : Config X → ℂ}
+    (hT : ∀ x, q x ≠ 0 → T x = 0) (x : Config X) (hx : q x ≠ 0) : clusterStep ε σ A T x = 0 := by
   classical
-  have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian))
+  have hcomm : Commute (conjExp (creation σ T) (ofMatrix (∑ i, A i)))
       (diag fun x ↦ if q x = 0 then 1 else 0) := by
-    refine commute_conjExp (commute_creation_charge o hq hT fun c ↦ if c = 0 then 1 else 0) ?_
-    rw [Interaction.hamiltonian, ofMatrix_sum]
+    refine commute_conjExp (commute_creation_charge σ hq hT fun c ↦ if c = 0 then 1 else 0) ?_
+    rw [ofMatrix_sum]
     exact Commute.sum_left _ _ _ fun p _ ↦
-      commute_ofMatrix_charge (hΦ p) fun c ↦ if c = 0 then 1 else 0
+      commute_ofMatrix_charge (hA p) fun c ↦ if c = 0 then 1 else 0
   have h4 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
   simp only [mul_apply_eq_comp, diag_ket, charge_vacuum o hq, ite_true, one_smul, diag_apply,
     hx, ite_false, zero_mul] at h4
