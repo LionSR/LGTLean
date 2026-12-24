@@ -34,8 +34,8 @@ the theory with one bosonic mode, in contrast, the hopping terms do not act on t
 particles; here they create pairs. The constants, among them those in `v`, are not optimal.
 
 The conditions and the error bound contain the sum of the couplings of all terms; the statement is
-for a fixed finite lattice, and says nothing about a continuum limit. A mass term `M φ†_v φ_v`, for
-which `r_v = μ = M`, does not satisfy them before a Bogoliubov transformation of the two modes, see
+for a fixed finite lattice, and says nothing about a continuum limit. A term `M φ†_v φ_v`, for which
+`r_v = μ = M`, does not satisfy them; for the mass and kinetic energies of the field together see
 `LGTLean/Models/ChargedScalar/StrongCoupling.lean`.
 
 For the Hamiltonian see `LGTLean/Models/ChargedScalar/Defs.lean`. The second-order formula is that

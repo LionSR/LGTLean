@@ -2331,15 +2331,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   that grow at least linearly away from their minimum, as a mass or a repulsion
   (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
   `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
+- [x] essential self-adjointness without conditions on the couplings: a Hermitian matrix with an
+  arbitrary real diagonal is essentially self-adjoint on the finite combinations if its off-diagonal
+  entries grow at most linearly in a function with finite level sets, also for blocks
+  (`Net/EssentialSelfAdjoint.lean`, `Net/MatrixSelfAdjoint.lean`, `Net/CosetLength.lean`); hence the
+  Hamiltonians with one bosonic mode and with a charged scalar field for all energies and couplings
+  and any flux group (`Models/BoseMatter/SelfAdjoint.lean`, `Models/ChargedScalar/SelfAdjoint.lean`)
 - [x] `U(1)` with a charged scalar field `φ = a + b†`, two bosonic modes of unbounded occupation at
   every vertex, whose hopping creates pairs: the relative bound of the hopping, pair and magnetic
-  terms, self-adjointness, the unique ground state and its energy to second order
+  terms, the domain, the unique ground state and its energy to second order
   (`Net/SchriefferWolff/MonomialFamily.lean`, `Gauge/TensorAdjointPair.lean`,
   `Realization/ChargedScalar.lean`, `Models/ChargedScalar/`). The conditions contain the sum of all
   couplings, and the lattice is fixed. The constants are not optimal
-- [ ] the charged scalar field with a mass term `M φ†φ`, for which the pair term is as large as the
-  energy of the particles: the Bogoliubov transformation of the two modes on the Fock space, which
-  gives the form without pair term of 1909.12657v3, `eq:Hamil4`
+- [ ] the ground state of the charged scalar field with on-site energies `A (n^a + n^b + 1)` and pair
+  terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
+  1909.12657v3, `eq:Hamil3`: the Bogoliubov transformation of the two modes on the Fock space, which
+  gives the form without pair term, `eq:Hamil4`. A term `M φ†φ` alone (`A = B`) is the boundary case
 - [ ] the charged scalar field with a quartic term `(φ†φ)²`, whose part that changes the occupations
   is quadratic in them; the present relative bounds do not cover it
 - [ ] a scalar field in a representation of a general compact gauge group, without a cutoff of the
