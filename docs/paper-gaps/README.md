@@ -558,6 +558,12 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `zcr12_atomic_exchange.tex` (local correction, resolved): in the exchange
+  Hamiltonian of atoms of spin one with the printed rates (arXiv:1204.6574, lines
+  148–173), the electric energy has the coefficient `μ - Ω²/λ`, not `μ`, up to
+  `O(ε)`; the difference is of the order of the plaquette term of the second step.
+  The effective Hamiltonian of second order is proved on every square lattice, with
+  a remainder of norm at most `486 |E| ε`.
 - `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
   gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
   is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
