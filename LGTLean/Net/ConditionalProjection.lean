@@ -266,15 +266,6 @@ theorem condProj_mul_self {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) (p : Ω → X
     condProj W p * condProj W p = condProj W p :=
   condProj_mul_of_comp hW id fun _ ↦ rfl
 
-/-- A constant factor of the weight does not change the conditional expectation. -/
-theorem condProj_const_mul {W : Ω → ℝ} {κ : ℝ} (hκ : 0 < κ) (p : Ω → X) :
-    condProj (fun ω ↦ κ * W ω) p = condProj W p := by
-  ext ω ω'
-  have hf : fiberWeight (fun ω ↦ κ * W ω) p (p ω) = κ * fiberWeight W p (p ω) :=
-    (mul_sum _ _ _).symm
-  rw [condProj_apply, condProj_apply, hf, Real.sqrt_mul hκ.le, Real.sqrt_mul hκ.le,
-    mul_mul_mul_comm, Real.mul_self_sqrt hκ.le, mul_div_mul_left _ _ hκ.ne']
-
 /-- **The conditional expectation is an orthogonal projection** after conjugation with the square
 root of the weight. -/
 theorem isStarProjection_condProj {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) (p : Ω → X) :

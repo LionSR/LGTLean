@@ -94,12 +94,15 @@ One-dimensional form: for `x, u ∈ G` with density proportional to
 width exponential in `k` the product converges. The base case is a
 finite rectangle with finitely many frozen boundaries.
 
-Steps (1) and (2) below are done, in `LGTLean/Net/ConvolutionPower.lean` and
-`ConditionalProjection.lean`, and so is (3) for an overlap which is a single chain of links in the
-group, with arbitrary factors on its two sides (`ChainMixing.lean`,
-`exists_forall_norm_condProj_chain_le`). With `ε` the bound on `|w^{*ℓ} − 1|` the error of the
-two-region estimate is `ε(1 + ε)/(1 − ε)`. The reduction of a strip of the square lattice to a
-chain is open.
+Steps (1)–(3) below are done, in `LGTLean/Net/` (`ConvolutionPower.lean`,
+`ConditionalProjection.lean`, `OverlapMixing.lean`) and `LGTLean/Gauge/`
+(`RectangleIntegration.lean`, `RectangleMixing.lean`,
+`exists_forall_norm_condProj_rectangle_le`). With `ε` the bound on `|w^{*N} − 1|` the error is
+`ε(1 + ε)/(1 − ε)`. For two rectangles side by side the overlap is a rectangle and `N` is the
+number of its plaquettes, so `δ` is exponentially small in the area of the overlap. The left side
+of the overlap is dynamic in the first rectangle only and the right side in the second only; its
+top and bottom are frozen. Hence partly dynamic boundary links do not obstruct the estimate. The
+links are given in this decomposition, not yet as those of a region of `LGT.Lattice`.
 
 QICLean has the operator step,
 `forall_hasEigenvalue_of_two_ground_projection_bounds`
@@ -109,8 +112,7 @@ Steps: (1) convolution powers on a finite group; (2) the two-region estimate as 
 statement about a density on `X × Y × Z`, in QICLean; (3) integration over a strip;
 (4) the bisection, in QICLean for a general family of regions; (5) the theorem.
 
-Points to settle: the holonomy of a strip whose boundary links are partly
-dynamic; whether the unweighted Knabe route is shorter for a chain.
+Point to settle: whether the unweighted Knabe route is shorter for a chain.
 
 ## 3. Stage 12: strong coupling
 

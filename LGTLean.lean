@@ -170,6 +170,8 @@ import LGTLean.Gauge.MatterSystem
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PrescribedDivergence
+import LGTLean.Gauge.RectangleIntegration
+import LGTLean.Gauge.RectangleMixing
 import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
@@ -412,6 +414,7 @@ import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.MinMax
+import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.ProductFormula.Basic

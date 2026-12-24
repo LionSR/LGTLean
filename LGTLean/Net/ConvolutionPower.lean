@@ -189,4 +189,57 @@ theorem sum_chain_eq_convPow (w : G → ℝ) (n : ℕ) (x u : G) :
     rw [← mul_sum, hshift, convPow_succ w (n + 1), conv, pow_succ]
     field_simp
 
+omit [DecidableEq G] in
+theorem conv_assoc (f h k : G → ℝ) : conv (conv f h) k = conv f (conv h k) := by
+  funext g
+  have h₁ : ∀ x, conv f h x * k (x⁻¹ * g) =
+      ∑ y, (Fintype.card G : ℝ)⁻¹ * (f y * (h (y⁻¹ * x) * k (x⁻¹ * g))) := fun x ↦ by
+    rw [conv, mul_assoc, sum_mul, mul_sum]
+    exact sum_congr rfl fun y _ ↦ by ring
+  have h₂ : ∀ y, ∑ x, (Fintype.card G : ℝ)⁻¹ * (f y * (h (y⁻¹ * x) * k (x⁻¹ * g))) =
+      f y * conv h k (y⁻¹ * g) := fun y ↦ by
+    rw [conv, ← Equiv.sum_comp (Equiv.mulLeft y), mul_sum, mul_sum]
+    refine sum_congr rfl fun x _ ↦ ?_
+    simp only [Equiv.coe_mulLeft, inv_mul_cancel_left, mul_inv_rev, mul_assoc]
+    ring
+  rw [conv, conv, sum_congr rfl fun x _ ↦ h₁ x, sum_comm, sum_congr rfl fun y _ ↦ h₂ y]
+
+/-- The power zero is a left unit. -/
+theorem conv_convPow_zero (w h : G → ℝ) : conv (convPow w 0) h = h := by
+  funext g
+  have hc : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp [conv, convPow, hc]
+
+theorem conv_convPow (w : G → ℝ) (m n : ℕ) :
+    conv (convPow w m) (convPow w n) = convPow w (m + n) := by
+  induction m with
+  | zero => rw [conv_convPow_zero, Nat.zero_add]
+  | succ m ih => rw [convPow_succ, conv_assoc, ih, Nat.add_right_comm, convPow_succ]
+
+/-- A convolution power of a convolution power. -/
+theorem convPow_convPow (w : G → ℝ) (m n : ℕ) : convPow (convPow w m) n = convPow w (m * n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [convPow_succ, ih, conv_convPow, Nat.mul_succ, Nat.add_comm]
+
+theorem convPow_const_mul (w : G → ℝ) (κ : ℝ) (n : ℕ) (g : G) :
+    convPow (fun x ↦ κ * w x) n g = κ ^ n * convPow w n g := by
+  induction n generalizing g with
+  | zero => simp [convPow]
+  | succ n ih =>
+    simp only [convPow_succ, conv, ih, mul_sum]
+    exact sum_congr rfl fun x _ ↦ by ring
+
+/-- The convolution powers of a class function are class functions. -/
+theorem convPow_conj {w : G → ℝ} (hw : ∀ g h, w (h * g * h⁻¹) = w g) (n : ℕ) (g h : G) :
+    convPow w n (h * g * h⁻¹) = convPow w n g := by
+  induction n generalizing g with
+  | zero => simp [convPow]
+  | succ n ih =>
+    rw [convPow_succ, conv, conv, ← Equiv.sum_comp (MulAut.conj h).toEquiv]
+    refine congrArg _ (sum_congr rfl fun x _ ↦ ?_)
+    have hx : (h * x * h⁻¹)⁻¹ * (h * g * h⁻¹) = h * (x⁻¹ * g) * h⁻¹ := by group
+    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
+    rw [hw, hx, ih]
+
 end LGT.ConvolutionPower
