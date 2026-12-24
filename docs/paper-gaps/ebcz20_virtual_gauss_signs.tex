@@ -8,7 +8,7 @@
 
 \title{Signs of the Virtual Electric Field}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -90,13 +90,63 @@ The gauging operator that goes with (\ref{eq:ebcz20_vg_field}) and
     \mathcal U_{\mathcal G}(\ell)=e^{i\,q(\ell)\delta E_0(\mathbf x,r)} .
     \label{eq:ebcz20_vg_gauging}
 \end{align}
-That the wave function of the source is then gauge invariant on a lattice is not proved
-here; it needs the contraction of the fermions over all bonds.
+With it the wave function of the source (lines 302--306),
+\begin{align}
+    \Psi(\mathcal G)=\langle\Omega|\prod_\ell\omega_\ell
+    \prod_\ell\mathcal U_{\mathcal G}(\ell)\prod_{\mathbf x}A(\mathbf x)|\Omega\rangle ,
+    \label{eq:ebcz20_vg_wave_function}
+\end{align}
+is gauge invariant, for every matrix $T$, every finite graph with signs $s$ that alternate
+on the links, and every group with a unitary character, among them $U(1)$ and
+$\mathbb Z_N$. The state is an instance of the general gauged Gaussian state, and the
+state of the gauge field with this wave function satisfies the Gauss
+laws.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/GaussianZN.lean}:
+\leanid{LGT.GaussianZN.state}, \leanid{LGT.GaussianZN.waveFunction_gaugeAct},
+\leanid{LGT.GaussianZN.torusWaveFunction_gaugeAct} for the torus and the matrix $T(y,z)$,
+\leanid{LGT.GaussianZN.state_gaugedState_mem_physical} and
+\leanid{LGT.GaussianZN.state_gaugedStateL2_mem_physical}.}
+
+Let more generally $\mathcal U_{\mathcal G}(\ell)$ multiply the creation operator
+$k_\sigma^\dagger$ at the source $\mathbf x$ of $\ell$, $\sigma=\pm1$, by the phase
+$e^{i w(\mathbf x,\sigma)q(\ell)\delta}$ with a sign $w(\mathbf x,\sigma)$. The printed
+formulas (\ref{eq:ebcz20_vg_field_printed}) and (\ref{eq:ebcz20_vg_gauging_printed}) give
+$w=1$, the correction of the field alone gives $w=\sigma$, the correction of the
+gauging operator alone gives $w=s(\mathbf x)$, and both corrections give
+$w=s(\mathbf x)\sigma$. On the torus $L\times L$ with $L\ge3$, for $\mathbb Z_N$ with
+$N\ge3$ or $U(1)$, the wave function with the matrix $T(y,z)$ of the source is gauge
+invariant for all real $y,z\neq0$ if and only if
+\begin{align}
+    w(\mathbf x,\sigma)=s(\mathbf x)\sigma
+    \qquad\text{with signs $s$ that alternate on the links.}
+    \label{eq:ebcz20_vg_rule}
+\end{align}
+So neither correction can be omitted: each of the three other rules changes $\Psi$ under
+some gauge transformation for some real $y,z\neq0$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/GaussianZNSigns.lean}:
+\leanid{LGT.GaussianZN.forall_torusWaveFunction_gaugeAct_iff} and
+\leanid{LGT.GaussianZN.exists_torusWaveFunction_gaugeAct_ne}. The hypothesis on the group
+is an element whose character has a square different from one.} The proof compares the
+coefficients of $z^4$ at $y=0$,
+\begin{align}
+    \Psi(\mathcal G)=1+\frac{z^4}4\sum_{\mathbf x}\sum_{\sigma=\pm1}
+    e^{i\delta\left(w(\mathbf x,\sigma)q_1+w(\mathbf x+\mathbf e_1,-\sigma)q_2
+    +w(\mathbf x+\mathbf e_2,\sigma)q_3+w(\mathbf x,-\sigma)q_4\right)}+O(z^5),
+    \label{eq:ebcz20_vg_first_order}
+\end{align}
+where $q_1,\dots,q_4$ are the values of $\mathcal G$ on the lower, right, upper and left
+link of the plaquette at $\mathbf x$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/GaussianZNSigns.lean}:
+\leanid{LGT.GaussianZN.coeff_waveFunctionPoly_zero},
+\leanid{LGT.GaussianZN.coeff_waveFunctionPoly_eq_zero} and
+\leanid{LGT.GaussianZN.coeff_waveFunctionPoly_four}.}
 
 \section{Verdict}
 
 The sign in (\ref{eq:ebcz20_vg_field_printed}) is corrected to
-(\ref{eq:ebcz20_vg_field}), and the bond identity to (\ref{eq:ebcz20_vg_bond}).
+(\ref{eq:ebcz20_vg_field}), the bond identity to (\ref{eq:ebcz20_vg_bond}), and the
+gauging operator to (\ref{eq:ebcz20_vg_gauging}). With these three corrections the wave
+function is gauge invariant, as the source claims.
 
 \begin{thebibliography}{1}
 \bibitem{Emonts2020Variational}

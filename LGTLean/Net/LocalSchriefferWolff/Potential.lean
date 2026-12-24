@@ -45,6 +45,9 @@ submultiplicative is preserved without a loss:
 * `u(Z) = (1 + diam Z)^p` measures a power law. For two-body terms the factor `e^{2 κ}` is a
   constant, so that interactions `|x - y|^{-α}` on `ℤ^d` are covered for `α > p + d`.
 
+A general weight `w(Z) ≥ e^{κ |Z|}`, and terms on a bounded number of sites with any decay in the
+diameter, are reduced to this norm in `LGTLean.Net.LocalSchriefferWolff.Weights`.
+
 The exponential in the number of sites cannot be replaced by a weaker function of `|Z|`: the bound
 uses `|Z| w_{κ'}(Z) ≤ w_κ(Z) / (e (κ - κ'))` for a family of weights `w_κ`, and if this holds for
 all pairs of rates, then a division of the interval of the rates into `m` equal parts gives

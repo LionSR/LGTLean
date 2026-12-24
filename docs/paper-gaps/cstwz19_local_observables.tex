@@ -6,9 +6,9 @@
 
 \input{command}
 
-\title{Trotter Error of Local Observables: Finite Strength in Place of a Light Cone}
+\title{Trotter Error of Local Observables: Power Laws and the Light Cone}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -33,47 +33,90 @@ The steps of the proof were checked: the truncation error
 (\texttt{lem:norm\_delta\_H}), the count of the nested commutators
 (\texttt{lem:norm\_nested\_comm}, which uses $[H_1,H_\Gamma]=0$, hence
 $\Gamma\ge3$) and the cancellation of the outer exponentials for
-$\Gamma=\Upsilon+1$ are correct. The bound is independent of the volume. As
+$\Gamma=\Upsilon+1$ are correct. Three points are left to the reader: the sum
+over pairs of sites on the two sides of a boundary is cited from another paper;
+the Hamiltonian on the infinite lattice is unbounded, and the operators have to
+be read on finite lattices with constants that do not depend on them; the
+constants are not computed. The bound is independent of the volume. As
 $r\to\infty$, with the best $\ell$, it tends to zero only for
 $p>(\alpha-d)(d-1)/(\alpha-2d)$, as the source notes.
 
 \section{Deviation}
 
-\texttt{LGTLean/Net/ProductFormula/LocalObservable.lean} proves a different
-statement, \texttt{ProductFormula.norm\_heisenberg\_productFormula\_pow\_sub\_le}.
-Let $H=\sum_a h_a$ be a finite sum of elements of a C*-algebra such that $h_a$
-and $h_b$ commute unless $a\sim b$, with $\sum_{b\sim a}\|h_b\|\le g$ for every
-$a$, and let $\mathcal S$ be a formula of order $p$ over self-adjoint parts of
-$H$, in which the coefficients of each part have absolute values with sum at most
-$c$. If $O$ commutes with $h_a$ for $a\notin s$ and $N\ge 8gc|t|$, then
+The library proves a different statement, for the formula itself in place of
+$H_{\mathrm{lc}}$. Let $V$ be any set of sites, let the parts of $H$ on a finite
+region $\Lambda$ be $\sum_{Y\subseteq\Lambda}\Phi_k(Y)$, with
+\[
+  \sum_{Y\ni x}e^{\eta|Y|}\sum_k\|\Phi_k(Y)\|\le M\quad\text{for all }x,
+\]
+and let $\mathcal S$ be a formula of order $p\ge1$ over the $m$ parts, in which
+the coefficients of each part have absolute values with sum at most $\gamma$. For
+$O$ localized in $S_0$ and every number $N$ of steps,
 \[
   \bigl\|\mathcal S(t/N)^{*N}O\,\mathcal S(t/N)^N-e^{itH}Oe^{-itH}\bigr\|
-  \le 2c\,p!\,(2gc)^p\,\frac{|t|^{p+1}}{N^p}\,e^{8gc|t|}\,\|O\|\sum_{a\in s}\|h_a\|.
+  \le\frac{2\gamma^{p+1}p!}{p+1}\Bigl(\frac{4M}{\eta}\Bigr)^p M\,
+  \frac{|t|^{p+1}}{N^p}\,\|O\|\,\mathcal V(t),
 \]
-It compares $\mathcal S$ with the evolution of the full Hamiltonian and does not
-construct $H_{\mathrm{lc}}$.
-
+where $\mathcal V(t)$ bounds the volume of the light cone of $O$.
 \begin{itemize}
-\item It applies to any index set and any relation, in particular to power laws
-  with $\alpha>d$, where $g$ is finite, and it tends to zero as $N^{-p}$ for
-  every $p$ and $d$, with explicit constants.
-\item Its dependence on $t$ is exponential, whereas that of the source is
-  polynomial. For times that are large compared with $1/g$ the source's bound
-  is the stronger one.
+\item \emph{Finite range and exponential decay}
+  (\texttt{ProductFormula.norm\_heisenberg\_productFormula\_pow\_sub\_le\_of\_graph}).
+  If the regions $Y$ are connected in a graph whose balls of radius $r$ around
+  $S_0$ have at most $C(1+r)^d$ sites, then, for $0<\mu<\eta$,
+  \[
+    \mathcal V(t)=|S_0|\,C\,d!\,(1-e^{-\mu})^{-(d+1)}
+    \bigl(2+v|t|(1+m\gamma/N)\bigr)^d
+  \]
+  with an explicit velocity $v$. The error is polynomial in time.
+\item \emph{Power laws}
+  (\texttt{ProductFormula.norm\_heisenberg\_productFormula\_pow\_sub\_le\_of\_powerLaw}).
+  If the terms act on at most $n$ sites,
+  $\sum_{Y\ni x,y}\sum_k\|\Phi_k(Y)\|\le J(1+d(x,y))^{-\alpha}$ and
+  $\sum_y(1+d(x,y))^{-\alpha}\le F_0$, then the bound holds with $M=eJ$,
+  $\eta=1/n$ and
+  \[
+    \mathcal V(t)=|S_0|\,F_0\,
+    \exp\bigl(2^{\alpha+2}F_0J|t|(1+\textstyle\sum_j|a_j|/N)\bigr).
+  \]
+  On $\mathbb Z^d$ this covers every $\alpha>d$. The error does not depend on
+  $\Lambda$, but the bound is exponential in $t$.
 \end{itemize}
+
+\begin{center}
+\begin{tabular}{lll}
+ & source & library\\\hline
+sites & $\mathbb Z^d$ & any set\\
+interaction & power law, $\alpha>2d$ & power law, $\alpha>d$; exponential decay\\
+compared with $e^{itH}Oe^{-itH}$ & evolution of $H_{\mathrm{lc}}$ & the formula, any parts\\
+as $N\to\infty$ & $\to0$ if $p>\frac{(\alpha-d)(d-1)}{\alpha-2d}$ & $N^{-p}$ for every $p$\\
+time, exponential decay & polynomial & polynomial\\
+time, power law & polynomial & exponential\\
+constants & not computed & explicit
+\end{tabular}
+\end{center}
+
+The library is stronger in the sites, the range of $\alpha$, the dependence on $N$ and
+the constants. It is weaker for power laws at times that are long compared with
+$1/(F_0J)$. The third line is a difference of the statements: the library does not
+construct $H_{\mathrm{lc}}$.
 
 \section{Consequences}
 
-The gate counts of the source for local observables, which are polynomial in $t$,
-do not follow from the Lean statement. For times of order $1/g$ the number of
-steps needed for a fixed accuracy is independent of the volume by either bound.
+For finite range and exponential decay the number of steps for a local
+observable is polynomial in $t$ and independent of the volume. For power laws this
+does not follow from the Lean statement; there it follows for $t$ of order
+$1/(F_0J)$ only.
 
 \section{Elimination}
 
-Formalize the light cone: for a formula whose parts are the shells around the
-observable, the exponentials outside the first $\Upsilon$ shells cancel. The
-truncation error needs the geometry of $\mathbb Z^d$ and the decay of the
-interaction, and the Trotter error follows from
-\texttt{ProductFormula.norm\_productFormula\_pow\_sub\_exp\_le} for the shells.
+The commutator bounds need no change. In
+\texttt{ProductFormula.norm\_conj\_productFormula\_pow\_sub\_le\_of\_size} the
+propagation is a hypothesis, so that a Lieb--Robinson bound with a polynomial
+light cone for power laws with $\alpha>2d$, for the evolutions composed of those
+under $H$ and under its parts, gives a bound that is polynomial in $t$. Such a bound is not in the
+library. The statement of the source, with the Hamiltonian $H_{\mathrm{lc}}$,
+follows from the count of the exponentials that cancel for the shells, the
+truncation error, which needs the geometry of $\mathbb Z^d$, and
+\texttt{ProductFormula.norm\_productFormula\_pow\_sub\_exp\_le}.
 
 \end{document}

@@ -115,6 +115,16 @@ for the operators that do not spread, independent of the volume and valid for ti
 exponential in $\lambda$. The application to the protection of Gauss laws is
 \texttt{LGT.IsGaussFamily.exists\_local\_approx} in
 \texttt{LGTLean/Reduction/GaussPenaltyObservables.lean}. The statement
-\eqref{eq:claim} is not used. The counterexample is not formalized.
+\eqref{eq:claim} is not used.
+
+That no constant in \eqref{eq:claim} is independent of the volume is
+\texttt{ManyBody.exists\_lt\_norm\_flow\_sub\_flow} in
+\texttt{LGTLean/Net/LocalSchriefferWolff/LocalObservablesOptimality.lean}. The formal
+example has no hopping: with one more qubit $o$ and $\ell$ qubits, $D_0$ is
+$\varepsilon Z_o\prod_xZ_x$ with $\varepsilon=e^{-\kappa(\ell+1)}$, which the norm with
+the rate $\kappa$ allows, and $O=Y_o$. At $t=\pi/(4\varepsilon)$, independent of $\nu$, $O$
+has become $i\varepsilon^{-1}D_0O$, and the error is at least $(2/\pi)\ell/\nu$ for every
+$\nu\ge\ell$ and every $\widehat D$ that commutes with $N$. The time is exponential in
+$\ell$ there; the order $t/\nu$ of the example above is not formalized.
 
 \end{document}

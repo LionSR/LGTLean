@@ -328,9 +328,9 @@ operator but has a gap above the constants on every link. Sketch: `mass_gap.md`,
 Peter–Weyl identification of the finitely supported link space with a dense
 subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
 spectrum as the limit of the truncated spectra; the gap of Stage 12 without
-truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice and on the
-closure of the algebraic states: self-adjointness, the discrete spectrum and the gap. Left: that
-this closure is all of `L²(G^E)`, the limit of the truncated spectra, and infinite volume.
+truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice: density,
+self-adjointness, the discrete spectrum, the time evolution and the gap. Left: the limit of the
+truncated spectra, and infinite volume.
 
 ### Stage 14. The Euclidean formulation
 
@@ -420,8 +420,12 @@ diagrams from simulations and experimental proposals are not. In order of priori
    states, their Gauss law, the gauged states and the Gaussian states: section 5. The `SU(2)` state of arXiv:1607.08115 on
    every finite bipartite graph, with a matrix at each vertex, and its Gauss law at every vertex in `L²(SU(2)^E)`
    (`States/PEPS/Fermionic/StaggeredGaussian.lean`, `Examples/PEPS/StaggeredSU2.lean`,
-   `LGT.FermionicPEPS.SU2.staggeredState_gaugedStateL2_mem_physical`). Open: the construction of arXiv:2008.00882 as an
-   instance, with the corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
+   `LGT.FermionicPEPS.SU2.staggeredState_gaugedStateL2_mem_physical`). The wave
+   function of arXiv:2008.00882 on every finite graph with alternating signs, for every group with a unitary character, is
+   gauge invariant with the corrected signs; on the torus no other rule for the signs is, up to a global sign
+   (`Examples/PEPS/GaussianZN.lean`, `GaussianZNSigns.lean`, `ebcz20_virtual_gauss_signs.tex`). The first correction of the
+   `SU(2)` state for small `z` is `z⁴/4` times the sum of the plaquette traces (`Examples/PEPS/PlaquetteCoefficient.lean`,
+   `zwbc16_plaquette_expansion.tex`). Open: `⟨W_P⟩` for the normalized lattice state.
 5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
@@ -508,9 +512,9 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
 | 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
-| 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
+| 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 23 | `Rep/MatrixRepresentation`, `Realization/SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
@@ -1252,9 +1256,17 @@ Stage 9:
   (`GaugeSystem.IsUnitary.norm_inner_lieStep_iterate_sub_le_volume`,
   `norm_inner_strangStep_iterate_sub_le_volume`, `Reduction/Digital/UntruncatedLocalObservable.lean`)
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
-- [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
-  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two in local observables without a cutoff
+- [x] product formulas of any order for local observables with an error proportional to the volume of
+  the light cone times `|t|^{p+1}/N^p`, for potentials on a net over any set of sites and with
+  constants independent of the finite region: polynomial in time on a graph
+  (`ProductFormula.norm_heisenberg_productFormula_pow_sub_le_of_graph`), for power laws `α > d` with
+  an exponential dependence on time (`…_of_powerLaw`), with on-site terms of any size
+  (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
+  `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
+  Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
+- [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
+  arXiv:1912.08854, `prop:pf-local-obs` (`cstwz19_local_observables.tex`); time-dependent
+  Hamiltonians; unbounded parts at order greater than two in local observables without a cutoff
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2076,9 +2088,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   component is a divergence (`LGT.Lattice.exists_divergence_eq_of_sum_reachable`), the `U(1)`
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
-  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); in the flux basis `μ_k(H_KS)` is not
-  yet identified with the spectrum of a closure (Stage 13); for the representative functions of a compact group
-  it is (`Models/YangMills/HilbertSpace.lean`)
+  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the `μ_k(H_KS)` are the
+  eigenvalues of the self-adjoint closure (`Examples/StrongCouplingU1Spectrum.lean`)
 - [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
@@ -2246,6 +2257,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   for a time `exp(c λ^{1/(τ+1)})`; the linear protection of the Gauss laws with real coefficients
   from the same splitting (`Net/LocalSchriefferWolff/SeveralCharges.lean`,
   `Reduction/GaussPenaltyConservation.lean`)
+- [x] no constant independent of the volume in the bound of 1509.05386, line 838, for a local
+  observable under the effective Hamiltonian (`LocalObservablesOptimality.lean`)
+- [x] general decay of the interaction: any submultiplicative weight `w(Z) ≥ e^{κ |Z|}`, and for
+  terms on at most `k` sites any submultiplicative weight, such as a power law in the diameter, with
+  no loss of the exponent; an exponential in the number of sites is necessary for the resulting
+  terms (`Net/LocalSchriefferWolff/Weights.lean`)
+- [ ] an exponential decay in the diameter alone for terms that fill balls of `ℤ^d`, `d ≥ 2`, which
+  needs another grouping of the commutators
 - [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
   the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
 - [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
@@ -2410,14 +2429,22 @@ Stage 16, started:
   eigenvalue, the rest of the spectrum is at least `E₀ + 4δ`, and with a static pair at distance `R` the least point of the
   spectrum lies in `[E₀ + δR, E₀ + (g²/2) C R]` (`Net/{CompactResolvent,BoundedPerturbation,MinMaxSpectrum}.lean`,
   `Realization/CasimirProper.lean`, `Models/YangMills/{HilbertSpace,MassGapSpectrum,StrongCouplingSpectrum}.lean`)
-- [ ] density of the algebraic states in `L²(G^E)` for a faithful `D` (Peter–Weyl)
+- [x] for a faithful `D` the algebraic states are dense in `L²(G^E; ℂ^m)` and the gauge-invariant ones in the space of the
+  square integrable functions fixed by all gauge transformations (`Realization/RepresentativeFunctionsDense.lean`,
+  `Models/YangMills/PhysicalSpace.lean`); there the Hamiltonian is essentially self-adjoint, generates a unique strongly
+  continuous unitary group, and has the gap and the static potential above for `SU(N)` and `U(N)`
+  (`Models/YangMills/PhysicalHamiltonian.lean`)
+- [x] the generator of a unitary flow is the closure of the Hamiltonian on the algebraic states, for an operator with compact
+  resolvent (`Net/ResolventFlow.lean`) and for a diagonal operator plus a bounded one (`Net/GeneratorClosure.lean`)
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
   the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
   charges of half-integer spin at `x`, `y` is at least `E₀ + δ·dist(x, y)`
   (`LGT.SU2Lattice.Untruncated.hypercubic_untruncated`, `hypercubic_untruncated_kogutSusskind`)
-- [ ] the completion and the self-adjoint operator for these min–max values in the spin basis; for `SU(2)` in the
-  representative functions this is the case `N = 2` of `Models/YangMills/StrongCouplingSpectrum.lean`
+- [x] these min–max values, and those of `U(1)` in the flux basis below, are the eigenvalues, with multiplicity, of the
+  self-adjoint closure (`Net/MinMaxEigenvalues.lean`, `Models/SU2Lattice/UntruncatedSpectrum.lean`,
+  `Examples/StrongCouplingU1Spectrum.lean`)
+- [ ] the unitary equivalence of these operators with those on `L²(G^E)`
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,

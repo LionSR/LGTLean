@@ -226,68 +226,74 @@ theorem nestedNorm_list_sum_le {κ : Type*} [Fintype κ] (ν : Seminorm ℝ 𝔸
     rw [List.sum_cons, List.map_cons, List.sum_cons]
     exact (nestedNorm_add_le (fun _ ↦ zero_le_one) n _ _).trans (add_le_add_right ih _)
 
-variable (hc : ∀ a, 0 ≤ c a) (hd : ∀ a i, 0 ≤ d a i)
-  (hb : ∀ a w, ‖adWord D w (h a)‖ ≤ c a * (w.map (d a)).prod) (hδ : ∀ a, ∑ i, d a i ≤ δ)
-  (hr : ∀ a b, ¬r a b → ∀ w, Commute (h b) (adWord D w (h a)))
-  (hg : ∀ a, ∑ b with r a b, c b ≤ g)
-include hc hd hb hδ hr hg
+/-- A sum over the terms related to one of the letters of a list. -/
+private theorem sum_exists_mem_related_le (hc : ∀ a, 0 ≤ c a) (hg : ∀ a, ∑ b with r a b, c b ≤ g)
+    [∀ (l : List T) b, Decidable (∃ a ∈ l, r a b)] (l : List T) :
+    ∑ b, (if ∃ a ∈ l, r a b then c b else 0) ≤ l.length * g := by
+  induction l with
+  | nil => simp
+  | cons a l ihl =>
+    have h3 : ∀ b, (if ∃ a' ∈ a :: l, r a' b then c b else 0) ≤
+        (if r a b then c b else 0) + if ∃ a' ∈ l, r a' b then c b else 0 := fun b ↦ by
+      have hcb := hc b
+      simp only [List.mem_cons, exists_eq_or_imp]
+      by_cases p1 : r a b <;> by_cases p2 : ∃ a' ∈ l, r a' b <;> simp [p1, p2, hcb]
+    refine (sum_le_sum fun b _ ↦ h3 b).trans ?_
+    rw [sum_add_distrib, ← sum_filter, List.length_cons]
+    push_cast
+    linarith [hg a]
 
-/-- The nested commutators of `n` terms with an expression of `m` letters. -/
-theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Bracket T I) :
-    nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n (e.eval h D) ≤
-      e.bound c d * (2 * g + δ) ^ n * e.letters.length.ascFactorial n := by
+/-- **The nested commutators of `n` terms with a bracket**, measured by a seminorm `ν`. The
+predicate `Q n` contains the brackets from which `n` more commutators are formed; `ν` is at most
+`M` times the formal bound on those with `n = 0`. -/
+theorem nestedNorm_eval_le_of_invariant {ν : Seminorm ℝ 𝔸} {M : ℝ} (hc : ∀ a, 0 ≤ c a)
+    (hd : ∀ a i, 0 ≤ d a i) (hδ : ∀ a, ∑ i, d a i ≤ δ)
+    (hr : ∀ a b, ¬r a b → ∀ w, Commute (h b) (adWord D w (h a)))
+    (hg : ∀ a, ∑ b with r a b, c b ≤ g) (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (hM : 0 ≤ M)
+    {Q : ℕ → Bracket T I → Prop} (hν : ∀ e, Q 0 e → ν (e.eval h D) ≤ M * e.bound c d)
+    (hQh : ∀ n e b, Q (n + 1) e → (∃ a ∈ e.letters, r a b) → Q n (.lie (.term b []) e))
+    (hQD : ∀ n e i, Q (n + 1) e → ∀ e' ∈ e.derive i, Q n e') (n : ℕ) (e : Bracket T I)
+    (he : Q n e) : nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) n (e.eval h D) ≤
+      M * (e.bound c d * (2 * g + δ) ^ n * e.letters.length.ascFactorial n) := by
   classical
   induction n generalizing e with
-  | zero => simpa [nestedNorm] using Bracket.norm_eval_le hb e
+  | zero => simpa [nestedNorm] using hν e he
   | succ n ih =>
     set m := e.letters.length with hm
     set B := e.bound c d with hB
     have hB0 : 0 ≤ B := Bracket.bound_nonneg hc hd e
     set K : ℝ := (2 * g + δ) ^ n * (m + 1).ascFactorial n with hK
     have hK0 : 0 ≤ K := by positivity
-    have h1 : ∀ b, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅h b, e.eval h D⁆ ≤
-        (if ∃ a ∈ e.letters, r a b then c b else 0) * (2 * B * K) := fun b ↦ by
+    have h1 : ∀ b, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) n ⁅h b, e.eval h D⁆ ≤
+        (if ∃ a ∈ e.letters, r a b then c b else 0) * (M * (2 * B * K)) := fun b ↦ by
       split_ifs with hrb
-      · refine (ih (.lie (.term b []) e)).trans_eq ?_
+      · refine (ih (.lie (.term b []) e) (hQh n e b he hrb)).trans_eq ?_
         rw [show (Bracket.lie (.term b []) e).letters.length = m + 1 by
           simp [Bracket.letters, hm, add_comm]]
         simp only [Bracket.bound, List.map_nil, List.prod_nil, mul_one, hK, hB]
         ring
       · push Not at hrb
         rw [(Bracket.commute_eval hr hrb).lie_eq, nestedNorm_zero, zero_mul]
-    have h2 : ∑ b, (if ∃ a ∈ e.letters, r a b then c b else 0) ≤ m * g := by
-      have key : ∀ l : List T, ∑ b, (if ∃ a ∈ l, r a b then c b else 0) ≤ l.length * g := by
-        intro l
-        induction l with
-        | nil => simp
-        | cons a l ihl =>
-          have h3 : ∀ b, (if ∃ a' ∈ a :: l, r a' b then c b else 0) ≤
-              (if r a b then c b else 0) + if ∃ a' ∈ l, r a' b then c b else 0 := fun b ↦ by
-            have hcb := hc b
-            simp only [List.mem_cons, exists_eq_or_imp]
-            by_cases p1 : r a b <;> by_cases p2 : ∃ a' ∈ l, r a' b <;> simp [p1, p2, hcb]
-          refine (sum_le_sum fun b _ ↦ h3 b).trans ?_
-          rw [sum_add_distrib, ← sum_filter, List.length_cons]
-          push_cast
-          linarith [hg a]
-      exact key _
-    have h4 : ∑ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
-        m * δ * B * K := by
+    have h2 := sum_exists_mem_related_le hc hg e.letters
+    have h4 : ∑ i, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
+        M * (m * δ * B * K) := by
       have hle : (m.ascFactorial n : ℝ) ≤ (m + 1).ascFactorial n :=
         Nat.cast_le.mpr (Nat.ascFactorial_le n (Nat.le_succ m))
-      have h5 : ∀ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
-          ((e.derive i).map (Bracket.bound c d)).sum * K := fun i ↦ by
+      have h5 : ∀ i, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
+          ((e.derive i).map (Bracket.bound c d)).sum * (M * K) := fun i ↦ by
         rw [Bracket.lie_eval]
         refine (nestedNorm_list_sum_le _ _ n _).trans ?_
         rw [List.map_map, ← List.sum_map_mul_right]
         refine List.sum_le_sum fun e' he' ↦ ?_
-        refine (ih e').trans ?_
-        rw [Bracket.letters_of_mem_derive he', hK, ← mul_assoc]
-        exact mul_le_mul_of_nonneg_left hle
-          (mul_nonneg (Bracket.bound_nonneg hc hd e') (by positivity))
+        refine (ih e' (hQD n e i he e' he')).trans ?_
+        rw [Bracket.letters_of_mem_derive he', hK, mul_left_comm _ M, mul_assoc (e'.bound c d)]
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left hle (by positivity)) (Bracket.bound_nonneg hc hd e')) hM
       refine (sum_le_sum fun i _ ↦ h5 i).trans ?_
       rw [← sum_mul]
-      exact mul_le_mul_of_nonneg_right (Bracket.sum_bound_derive_le hc hd hδ e) hK0
+      refine (mul_le_mul_of_nonneg_right (Bracket.sum_bound_derive_le hc hd hδ e)
+        (by positivity)).trans_eq ?_
+      ring
     have h6 : (m : ℝ) * (m + 1).ascFactorial n = m.ascFactorial (n + 1) := by
       rw [Nat.ascFactorial_succ, ← Nat.succ_ascFactorial]
       push_cast
@@ -298,6 +304,20 @@ theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Brac
     refine (add_le_add_left (mul_le_mul_of_nonneg_right h2 (by positivity)) _).trans_eq ?_
     rw [← h6, hK, pow_succ]
     ring
+
+variable (hc : ∀ a, 0 ≤ c a) (hd : ∀ a i, 0 ≤ d a i)
+  (hb : ∀ a w, ‖adWord D w (h a)‖ ≤ c a * (w.map (d a)).prod) (hδ : ∀ a, ∑ i, d a i ≤ δ)
+  (hr : ∀ a b, ¬r a b → ∀ w, Commute (h b) (adWord D w (h a)))
+  (hg : ∀ a, ∑ b with r a b, c b ≤ g)
+include hc hd hb hδ hr hg
+
+/-- The nested commutators of `n` terms with an expression of `m` letters. -/
+theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Bracket T I) :
+    nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n (e.eval h D) ≤
+      e.bound c d * (2 * g + δ) ^ n * e.letters.length.ascFactorial n := by
+  simpa using nestedNorm_eval_le_of_invariant (M := 1) (Q := fun _ _ ↦ True) hc hd hδ hr hg hδ0 hg0
+    zero_le_one (fun e _ ↦ by simpa using Bracket.norm_eval_le hb e) (fun _ _ _ _ _ ↦ trivial)
+    (fun _ _ _ _ _ _ ↦ trivial) n e trivial
 
 /-- **Nested commutators with commuting terms of large norm.** Let the `D_i` commute with each
 other, let `‖[D_{i_1}, … [D_{i_n}, h_a]]‖ ≤ c_a ∏_j d_{a,i_j}` for all words with

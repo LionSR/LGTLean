@@ -72,14 +72,14 @@ This file mentions no gauge theory and belongs in QICLean.
 
 open Finset LGT LGT.PeriodicAverage
 
-/-- **The energy scale of the conservation**, `λ₁ = 60 π e^{-κ'} ‖H‖_{κ₀} / (κ₀ - κ')`. -/
-noncomputable def LGT.protectionScale {V A : Type*} [NormedRing A] (H : Finset V → A)
-    (κ₀ κ' : ℝ) : ℝ :=
-  60 * Real.pi * Real.exp (-κ') * ManyBody.Potential.localNorm κ₀ H / (κ₀ - κ')
-
 namespace ManyBody
 
 open Potential
+
+/-- **The energy scale of the conservation**, `λ₁ = 60 π e^{-κ'} ‖H‖_{κ₀} / (κ₀ - κ')`. -/
+noncomputable def protectionScale {V A : Type*} [NormedRing A] (H : Finset V → A)
+    (κ₀ κ' : ℝ) : ℝ :=
+  60 * Real.pi * Real.exp (-κ') * localNorm κ₀ H / (κ₀ - κ')
 
 variable {V A : Type*}
 
@@ -153,7 +153,7 @@ section Scale
 
 variable [NormedRing A]
 
-theorem _root_.LGT.protectionScale_nonneg (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀) :
+theorem protectionScale_nonneg (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀) :
     0 ≤ protectionScale H κ₀ κ' := by
   classical
   have h1 : 0 < κ₀ - κ' := sub_pos.mpr h
@@ -165,7 +165,7 @@ theorem _root_.LGT.protectionScale_nonneg (H : Finset V → A) {κ₀ κ' : ℝ}
 variable [DecidableEq V] [NormedAlgebra ℂ A] {𝔄 : LocalNet ℂ V A} {c : ℝ}
 
 /-- The parts of `H` have the norms `‖D‖ ≤ ‖H‖` and `‖V‖ ≤ 2 ‖H‖`, if `𝒟` is a contraction. -/
-theorem _root_.LGT.localNorm_parts_le (C : LocalSplitting 𝔄 c) (κ : ℝ) (H : Finset V → A)
+theorem localNorm_parts_le (C : LocalSplitting 𝔄 c) (κ : ℝ) (H : Finset V → A)
     (hH : HasFiniteNorm κ H := by finite_norm) :
     localNorm κ (fun Z ↦ C.diag Z (H Z)) ≤ localNorm κ H ∧
       localNorm κ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * localNorm κ H :=
@@ -174,7 +174,7 @@ theorem _root_.LGT.localNorm_parts_le (C : LocalSplitting 𝔄 c) (κ : ℝ) (H 
       linarith [norm_sub_le (H Z) (C.diag Z (H Z)), C.norm_diag_le Z (H Z)]⟩
 
 /-- `Δ λ₀ ≤ λ₁` for a splitting with the constant `c = π / (2 Δ)`. -/
-theorem _root_.LGT.mul_scale_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
+theorem mul_scale_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
     (hc : 2 * Δ * c = Real.pi) (C : LocalSplitting 𝔄 c) (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀)
     (hH : HasFiniteNorm κ₀ H := by finite_norm) :
     Δ * C.scale H κ₀ κ' ≤ protectionScale H κ₀ κ' := by
@@ -190,7 +190,7 @@ theorem _root_.LGT.mul_scale_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
         ring
 
 /-- `λ₀ / λ ≤ λ₁ / (Δ λ)`. -/
-theorem _root_.LGT.scale_div_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
+theorem scale_div_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
     (hc : 2 * Δ * c = Real.pi) (C : LocalSplitting 𝔄 c) (H : Finset V → A)
     {κ₀ κ' lam : ℝ} (h : κ' < κ₀) (hl : 0 < lam) (hH : HasFiniteNorm κ₀ H := by finite_norm) :
     C.scale H κ₀ κ' / lam ≤ protectionScale H κ₀ κ' / (Δ * lam) := by
@@ -199,7 +199,7 @@ theorem _root_.LGT.scale_div_le_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_scale_le_protectionScale hΔ hc C H h hH) hl.le
 
 /-- `n λ₁ ≤ Δ λ` implies `n λ₀ ≤ λ`. -/
-theorem _root_.LGT.mul_scale_le_of_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
+theorem mul_scale_le_of_protectionScale {Δ : ℝ} (hΔ : 0 < Δ)
     (hc : 2 * Δ * c = Real.pi) (C : LocalSplitting 𝔄 c) (H : Finset V → A)
     {κ₀ κ' lam : ℝ} (h : κ' < κ₀) {n : ℕ} (hlam : n * protectionScale H κ₀ κ' ≤ Δ * lam)
     (hH : HasFiniteNorm κ₀ H := by finite_norm) : n * C.scale H κ₀ κ' ≤ lam := by
