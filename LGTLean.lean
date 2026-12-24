@@ -221,6 +221,7 @@ import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
+import LGTLean.Models.CompactGroupFermion.Rotation
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
@@ -334,6 +335,7 @@ import LGTLean.Models.SU2Lattice.Trotter
 import LGTLean.Models.SU2Lattice.DigitalLocalObservable
 import LGTLean.Models.SU2Lattice.LightConeSimulation
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
+import LGTLean.Models.SU2Lattice.TruncatedRotation
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.SU2Lattice.VacuumEnergy
@@ -795,6 +797,7 @@ import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CompactGroupProtection
+import LGTLean.Reduction.CompactGroupRotation
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.DressedHop
