@@ -45,9 +45,10 @@ equivalence. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 ## Main results
 
-* `LGT.MPS.sector_block_eq_zero_or_equiv` — the sector-block form of `eq:ElementaryBblockDef`
-  with Proposition `prop:ElemBBlock` applied; `…₂` is the form with separate left and right
-  virtual representations, used for Proposition `prop:RXLYconnectionNormal`.
+* `LGT.MPS.sector_block_eq_zero_or_equiv₂` — the sector-block form of `eq:ElementaryBblockDef`
+  with Proposition `prop:ElemBBlock` applied, for separate left and right virtual representations;
+  Proposition `prop:BstructGeneral` is the case `Y = X`.
+* `LGT.MPS.forall_sector_eq_zero_or_exists_equiv₂` — item 1 of `prop:RXLYconnectionNormal`.
 * `LGT.MPS.forall_sector_eq_zero_or_exists_equiv` — item 1 of `prop:BstructGeneral`.
 * `LGT.MPS.exists_sector_contragredient_equiv` — item 2.
 * `LGT.MPS.exists_sector_equiv` — item 3.
@@ -101,25 +102,42 @@ end BlockDiagonal
 
 section BlockStructure
 
-variable {G K A : Type*} [Fintype K] [DecidableEq K] [Fintype A] [DecidableEq A]
-  {l r : K → ℕ} {x : A → ℕ}
+variable {G K 𝔄 𝔅 : Type*} [Fintype K] [DecidableEq K] [Fintype 𝔄] [DecidableEq 𝔄] [Fintype 𝔅]
+  [DecidableEq 𝔅] {l r : K → ℕ} {y : 𝔄 → ℕ} {x : 𝔅 → ℕ}
   {Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ} {Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ}
-  {Xa : ∀ a, G → GL (Fin (x a)) ℂ}
+  {Ya : ∀ a, G → GL (Fin (y a)) ℂ} {Xb : ∀ b, G → Matrix (Fin (x b)) (Fin (x b)) ℂ}
   {R L : G → Matrix (Σ k, Fin (l k) × Fin (r k)) (Σ k, Fin (l k) × Fin (r k)) ℂ}
-  {X : G → GL (Σ a, Fin (x a)) ℂ}
-  {B : (Σ k, Fin (l k) × Fin (r k)) → Matrix (Σ a, Fin (x a)) (Σ a, Fin (x a)) ℂ}
+  {X : G → Matrix (Σ b, Fin (x b)) (Σ b, Fin (x b)) ℂ} {Y : G → GL (Σ a, Fin (y a)) ℂ}
+  {B : (Σ k, Fin (l k) × Fin (r k)) → Matrix (Σ a, Fin (y a)) (Σ b, Fin (x b)) ℂ}
 
 /-- The inverse of a block-diagonal invertible matrix is the block-diagonal matrix of the
 inverses. -/
 theorem inv_eq_blockDiagonal' {g : G}
-    (hX : (X g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) :
-    (↑(X g)⁻¹ : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (↑(Xa a g)⁻¹ : Matrix (Fin (x a)) (Fin (x a)) ℂ) := by
+    (hY : (Y g : Matrix _ _ ℂ) =
+      blockDiagonal' fun a ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ)) :
+    (↑(Y g)⁻¹ : Matrix _ _ ℂ) =
+      blockDiagonal' fun a ↦ (↑(Ya a g)⁻¹ : Matrix (Fin (y a)) (Fin (y a)) ℂ) := by
   refine Units.inv_eq_of_mul_eq_one_right ?_
-  rw [hX, ← blockDiagonal'_mul]
+  rw [hY, ← blockDiagonal'_mul]
   simp only [Units.mul_inv]
   exact blockDiagonal'_one
+
+/-! ### Separate left and right virtual representations -/
+
+section TwoRepresentations
+
+variable (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+  (hXb : ∀ b, IsIrreducibleAction (Xb b))
+  (hYa : ∀ a, IsIrreducibleAction fun g ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+  (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+  (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+  (hX : ∀ g, X g = blockDiagonal' fun b ↦ Xb b g)
+  (hY : ∀ g, (Y g : Matrix _ _ ℂ) =
+    blockDiagonal' fun a ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+  (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
+  (hL : ∀ g i, ∑ j, L g i j • B j = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i)
+
+include hDl hDr hXb hYa hRk hLk hX hY hR hL
 
 /-- **The sector blocks of `B` are elementary blocks**, for separate left and right virtual
 representations: if `𝓡(g) · B = B X(g)` and `𝓛(g) · B = Y(g)⁻¹ B` with `X = ⊕_b X^b` and
@@ -128,25 +146,7 @@ block `b` vanishes, or `X^b ≅ D^{r_k}` and `(Y^a)^∨ ≅ D^{l_k}`. Normality 
 arXiv:1708.00362v2, `eq:ElementaryBblockDef` (lines 976–993) and `prop:ElemBBlock` (line 1003), as
 used in item 1 of the proofs of `prop:BstructGeneral` (lines 2036–2038) and
 `prop:RXLYconnectionNormal` (lines 2404–2405). -/
-theorem sector_block_eq_zero_or_equiv₂ {G K 𝔄 𝔅 : Type*} [Fintype K] [DecidableEq K]
-    [Fintype 𝔄] [DecidableEq 𝔄] [Fintype 𝔅] [DecidableEq 𝔅] {l r : K → ℕ} {y : 𝔄 → ℕ}
-    {x : 𝔅 → ℕ} {Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ}
-    {Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ} {Ya : ∀ a, G → GL (Fin (y a)) ℂ}
-    {Xb : ∀ b, G → Matrix (Fin (x b)) (Fin (x b)) ℂ}
-    {R L : G → Matrix (Σ k, Fin (l k) × Fin (r k)) (Σ k, Fin (l k) × Fin (r k)) ℂ}
-    {X : G → Matrix (Σ b, Fin (x b)) (Σ b, Fin (x b)) ℂ} {Y : G → GL (Σ a, Fin (y a)) ℂ}
-    {B : (Σ k, Fin (l k) × Fin (r k)) → Matrix (Σ a, Fin (y a)) (Σ b, Fin (x b)) ℂ}
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXb : ∀ b, IsIrreducibleAction (Xb b))
-    (hYa : ∀ a, IsIrreducibleAction fun g ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hX : ∀ g, X g = blockDiagonal' fun b ↦ Xb b g)
-    (hY : ∀ g, (Y g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
-    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i) (k : K) (a : 𝔄)
-    (b : 𝔅) :
+theorem sector_block_eq_zero_or_equiv₂ (k : K) (a : 𝔄) (b : 𝔅) :
     (∀ (p : Fin (l k) × Fin (r k)) (μ : Fin (y a)) (ν : Fin (x b)),
         B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ = 0) ∨
       (∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
@@ -173,58 +173,91 @@ theorem sector_block_eq_zero_or_equiv₂ {G K 𝔄 𝔅 : Type*} [Fintype K] [De
   · exact Or.inl fun p μ ν ↦ by simpa [hBk] using congrFun (congrFun (congrFun h p) μ) ν
   · exact Or.inr h
 
-/-- **The sector blocks of `B` are elementary blocks** (`eq:ElementaryBblockDef`), and
-Proposition `prop:ElemBBlock` applies to each: the block of `B` in the physical sector `k` and the
-virtual block `(a, b)` vanishes, or `X^b ≅ D^{r_k}` and `(X^a)^∨ ≅ D^{l_k}`. Normality is not
-used. Source: arXiv:1708.00362v2, `eq:ElementaryBblockDef` (lines 976–993) and
-`prop:ElemBBlock` (line 1003), as used in item 1 of the proof of `prop:BstructGeneral`
-(lines 2036–2038). -/
-theorem sector_block_eq_zero_or_equiv
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hX : ∀ g, (X g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix _ _ ℂ) * B i) (k : K) (a b : A) :
-    (∀ (p : Fin (l k) × Fin (r k)) (μ : Fin (x a)) (ν : Fin (x b)),
-        B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ = 0) ∨
-      (∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧
-        ∀ g, Dr k g * P = P * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ)) ∧
-      ∃ (P : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q : Matrix (Fin (x a)) (Fin (l k)) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ :=
-  sector_block_eq_zero_or_equiv₂ (Xb := fun a g ↦ (Xa a g : Matrix _ _ ℂ)) hDl hDr hXa hXa hRk
-    hLk hX hX hR hL k a b
+/-- **Proposition `prop:RXLYconnectionNormal`, item 1.** For every physical sector `k`, either
+some virtual blocks satisfy `X^b ≅ D^{r_k}` and `(Y^a)^∨ ≅ D^{l_k}`, or `B` vanishes on the
+sector `k`. Normality is not used. Source: arXiv:1708.00362v2, `prop:RXLYconnectionNormal`
+(line 1215), item 1 of the proof (lines 2404–2405). -/
+theorem forall_sector_eq_zero_or_exists_equiv₂ (k : K) :
+    (∀ p : Fin (l k) × Fin (r k), B ⟨k, p⟩ = 0) ∨
+      ∃ a b, (∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dr k g * P = P * Xb b g) ∧
+      ∃ (P : Matrix (Fin (l k)) (Fin (y a)) ℂ) (Q : Matrix (Fin (y a)) (Fin (l k)) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Ya a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
+  refine or_iff_not_imp_right.mpr fun h p ↦ Matrix.ext fun ⟨a, μ⟩ ⟨b, ν⟩ ↦ ?_
+  exact ((sector_block_eq_zero_or_equiv₂ hDl hDr hXb hYa hRk hLk hX hY hR hL k a b).resolve_right
+    fun h' ↦ h ⟨a, b, h'⟩) p μ ν
+
+/-- **A row block on which `B` does not vanish carries a physical sector**: if `Z B^i = 0` for all
+`i` only for `Z = 0`, every row block `a` has a physical sector `k` with `(Y^a)^∨ ≅ D^{l_k}`.
+Otherwise the rows of the block `a` of every matrix `B^i` vanish, and `Z` can be the matrix unit
+`|a, μ⟩⟨a, μ|`. Source: arXiv:1708.00362v2, item 2 of the proofs of `prop:BstructGeneral`
+(lines 2039–2040) and `prop:RXLYconnectionNormal` (lines 2406–2407). -/
+theorem exists_sector_contragredient_equiv_of_forall_mul_eq_zero (hy : ∀ a, 0 < y a)
+    (hB : ∀ Z : Matrix (Σ a, Fin (y a)) (Σ a, Fin (y a)) ℂ, (∀ i, Z * B i = 0) → Z = 0) (a : 𝔄) :
+    ∃ k, ∃ (P : Matrix (Fin (l k)) (Fin (y a)) ℂ) (Q : Matrix (Fin (y a)) (Fin (l k)) ℂ),
+      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Ya a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
+  by_contra hcon
+  have hrow : ∀ i c, B i ⟨a, ⟨0, hy a⟩⟩ c = 0 := fun ⟨k, p⟩ ⟨b, ν⟩ ↦
+    (sector_block_eq_zero_or_equiv₂ hDl hDr hXb hYa hRk hLk hX hY hR hL k a b).resolve_right
+      (fun h ↦ hcon ⟨k, h.2⟩) p _ ν
+  have h0 := hB (single ⟨a, ⟨0, hy a⟩⟩ ⟨a, ⟨0, hy a⟩⟩ 1) fun i ↦ by
+    ext s t
+    by_cases hs : s = ⟨a, ⟨0, hy a⟩⟩
+    · subst hs
+      simp [hrow]
+    · simp [hs]
+  simpa using congrFun (congrFun h0 ⟨a, ⟨0, hy a⟩⟩) ⟨a, ⟨0, hy a⟩⟩
+
+/-- **A column block on which `B` does not vanish carries a physical sector**: if `B^i Z = 0` for
+all `i` only for `Z = 0`, every column block `b` has a physical sector `k` with `X^b ≅ D^{r_k}`.
+Source: arXiv:1708.00362v2, item 3 of the proofs of `prop:BstructGeneral` (lines 2041–2042) and
+`prop:RXLYconnectionNormal` (lines 2408–2409). -/
+theorem exists_sector_equiv_of_forall_mul_eq_zero (hx : ∀ b, 0 < x b)
+    (hB : ∀ Z : Matrix (Σ b, Fin (x b)) (Σ b, Fin (x b)) ℂ, (∀ i, B i * Z = 0) → Z = 0) (b : 𝔅) :
+    ∃ k, ∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dr k g * P = P * Xb b g := by
+  by_contra hcon
+  have hcol : ∀ i c, B i c ⟨b, ⟨0, hx b⟩⟩ = 0 := fun ⟨k, p⟩ ⟨a, μ⟩ ↦
+    (sector_block_eq_zero_or_equiv₂ hDl hDr hXb hYa hRk hLk hX hY hR hL k a b).resolve_right
+      (fun h ↦ hcon ⟨k, h.1⟩) p μ _
+  have h0 := hB (single ⟨b, ⟨0, hx b⟩⟩ ⟨b, ⟨0, hx b⟩⟩ 1) fun i ↦ by
+    ext s t
+    by_cases ht : t = ⟨b, ⟨0, hx b⟩⟩
+    · subst ht
+      simp [hcol]
+    · simp [ht]
+  simpa using congrFun (congrFun h0 ⟨b, ⟨0, hx b⟩⟩) ⟨b, ⟨0, hx b⟩⟩
+
+end TwoRepresentations
+
+/-! ### One virtual representation -/
+
+section OneRepresentation
+
+variable {B : (Σ k, Fin (l k) × Fin (r k)) → Matrix (Σ a, Fin (y a)) (Σ a, Fin (y a)) ℂ}
+  (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+  (hYa : ∀ a, IsIrreducibleAction fun g ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+  (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+  (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+  (hY : ∀ g, (Y g : Matrix _ _ ℂ) =
+    blockDiagonal' fun a ↦ (Ya a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))
+  (hR : ∀ g i, ∑ j, R g i j • B j = B i * Y g)
+  (hL : ∀ g i, ∑ j, L g i j • B j = (↑(Y g)⁻¹ : Matrix _ _ ℂ) * B i)
+
+include hDl hDr hYa hRk hLk hY hR hL
 
 /-- **Proposition `prop:BstructGeneral`, item 1.** For every physical sector `k`, either some
 virtual blocks satisfy `X^b ≅ D^{r_k}` and `(X^a)^∨ ≅ D^{l_k}`, or `B` vanishes on the sector
 `k`. Normality is not used. Source: arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017),
 item 1 of the proof (lines 2036–2038). -/
-theorem forall_sector_eq_zero_or_exists_equiv
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hX : ∀ g, (X g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix _ _ ℂ) * B i) (k : K) :
+theorem forall_sector_eq_zero_or_exists_equiv (k : K) :
     (∀ p : Fin (l k) × Fin (r k), B ⟨k, p⟩ = 0) ∨
-      ∃ a b, (∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+      ∃ a b, (∃ (P : Matrix (Fin (r k)) (Fin (y b)) ℂ) (Q : Matrix (Fin (y b)) (Fin (r k)) ℂ),
         P * Q = 1 ∧ Q * P = 1 ∧
-        ∀ g, Dr k g * P = P * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ)) ∧
-      ∃ (P : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q : Matrix (Fin (x a)) (Fin (l k)) ℂ),
-        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
-  by_cases h : ∀ a b, ∀ (p : Fin (l k) × Fin (r k)) (μ : Fin (x a)) (ν : Fin (x b)),
-      B ⟨k, p⟩ ⟨a, μ⟩ ⟨b, ν⟩ = 0
-  · exact Or.inl fun p ↦ Matrix.ext fun ⟨a, μ⟩ ⟨b, ν⟩ ↦ h a b p μ ν
-  · push Not at h
-    obtain ⟨a, b, p, μ, ν, hne⟩ := h
-    refine Or.inr ⟨a, b, ?_⟩
-    exact (sector_block_eq_zero_or_equiv hDl hDr hXa hRk hLk hX hR hL k a b).resolve_left
-      fun h0 ↦ hne (h0 p μ ν)
+        ∀ g, Dr k g * P = P * (Ya b g : Matrix (Fin (y b)) (Fin (y b)) ℂ)) ∧
+      ∃ (P : Matrix (Fin (l k)) (Fin (y a)) ℂ) (Q : Matrix (Fin (y a)) (Fin (l k)) ℂ),
+        P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Ya a g)⁻¹ : Matrix _ _ ℂ)ᵀ :=
+  forall_sector_eq_zero_or_exists_equiv₂ hDl hDr hYa hYa hRk hLk hY hY hR hL k
 
 variable {N : ℕ}
 
@@ -234,70 +267,24 @@ every matrix `B^i` vanish, and a word of `B` cannot reach the matrix unit `|a, �
 arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 2 of the proof (lines 2039–2040,
 where `Y^a` stands for `X_j^a`). -/
 theorem exists_sector_contragredient_equiv (hB : Kraus.IsNBlkInjective B (N + 1))
-    (hx : ∀ a, 0 < x a)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hX : ∀ g, (X g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix _ _ ℂ) * B i) (a : A) :
-    ∃ k, ∃ (P : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q : Matrix (Fin (x a)) (Fin (l k)) ℂ),
-      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
-  by_contra hcon
-  push Not at hcon
-  let μ₀ : Fin (x a) := ⟨0, hx a⟩
-  have hrow : ∀ i c, B i ⟨a, μ₀⟩ c = 0 := by
-    rintro ⟨k, p⟩ ⟨b, ν⟩
-    rcases sector_block_eq_zero_or_equiv hDl hDr hXa hRk hLk hX hR hL k a b with
-      h | ⟨-, P, Q, hPQ, hQP, h⟩
-    · exact h p μ₀ ν
-    · obtain ⟨g, hg⟩ := hcon k P Q hPQ hQP
-      exact absurd (h g) hg
-  have h0 : single (⟨a, μ₀⟩ : Σ c, Fin (x c)) (⟨a, μ₀⟩ : Σ c, Fin (x c)) (1 : ℂ) = 0 :=
-    eq_of_forall_mul_letter_eq hB fun i ↦ by
-      ext s t
-      by_cases hs : s = ⟨a, μ₀⟩
-      · subst hs
-        simp [hrow]
-      · simp [hs]
-  simpa using congrFun (congrFun h0 ⟨a, μ₀⟩) ⟨a, μ₀⟩
+    (hy : ∀ a, 0 < y a) (a : 𝔄) :
+    ∃ k, ∃ (P : Matrix (Fin (l k)) (Fin (y a)) ℂ) (Q : Matrix (Fin (y a)) (Fin (l k)) ℂ),
+      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Dl k g * P = P * (↑(Ya a g)⁻¹ : Matrix _ _ ℂ)ᵀ :=
+  exists_sector_contragredient_equiv_of_forall_mul_eq_zero hDl hDr hYa hYa hRk hLk hY hY hR hL hy
+    (fun Z hZ ↦ eq_of_forall_mul_letter_eq hB fun i ↦ by rw [hZ, Matrix.zero_mul]) a
 
 /-- **Proposition `prop:BstructGeneral`, item 3.** For a normal tensor `B`, every virtual block
 `a` has a physical sector `k` with `X^a ≅ D^{r_k}`: otherwise the columns of the block `a` of
 every matrix `B^i` vanish. Source: arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 3
 of the proof (lines 2041–2042). -/
-theorem exists_sector_equiv (hB : Kraus.IsNBlkInjective B (N + 1)) (hx : ∀ a, 0 < x a)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hX : ∀ g, (X g : Matrix _ _ ℂ) =
-      blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hR : ∀ g i, ∑ j, R g i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix _ _ ℂ) * B i) (b : A) :
-    ∃ k, ∃ (P : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q : Matrix (Fin (x b)) (Fin (r k)) ℂ),
+theorem exists_sector_equiv (hB : Kraus.IsNBlkInjective B (N + 1)) (hy : ∀ a, 0 < y a) (b : 𝔄) :
+    ∃ k, ∃ (P : Matrix (Fin (r k)) (Fin (y b)) ℂ) (Q : Matrix (Fin (y b)) (Fin (r k)) ℂ),
       P * Q = 1 ∧ Q * P = 1 ∧
-        ∀ g, Dr k g * P = P * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ) := by
-  by_contra hcon
-  push Not at hcon
-  let ν₀ : Fin (x b) := ⟨0, hx b⟩
-  have hcol : ∀ i c, B i c ⟨b, ν₀⟩ = 0 := by
-    rintro ⟨k, p⟩ ⟨a, μ⟩
-    rcases sector_block_eq_zero_or_equiv hDl hDr hXa hRk hLk hX hR hL k a b with
-      h | ⟨⟨P, Q, hPQ, hQP, h⟩, -⟩
-    · exact h p μ ν₀
-    · obtain ⟨g, hg⟩ := hcon k P Q hPQ hQP
-      exact absurd (h g) hg
-  have h0 : single (⟨b, ν₀⟩ : Σ c, Fin (x c)) (⟨b, ν₀⟩ : Σ c, Fin (x c)) (1 : ℂ) = 0 :=
-    eq_of_forall_letter_mul_eq hB fun i ↦ by
-      ext s t
-      by_cases ht : t = ⟨b, ν₀⟩
-      · subst ht
-        simp [hcol]
-      · simp [ht]
-  simpa using congrFun (congrFun h0 ⟨b, ν₀⟩) ⟨b, ν₀⟩
+        ∀ g, Dr k g * P = P * (Ya b g : Matrix (Fin (y b)) (Fin (y b)) ℂ) :=
+  exists_sector_equiv_of_forall_mul_eq_zero hDl hDr hYa hYa hRk hLk hY hY hR hL hy
+    (fun Z hZ ↦ eq_of_forall_letter_mul_eq hB fun i ↦ by rw [hZ, Matrix.mul_zero]) b
+
+end OneRepresentation
 
 end BlockStructure
 

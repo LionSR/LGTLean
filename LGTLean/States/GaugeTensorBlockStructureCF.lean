@@ -129,6 +129,24 @@ variable {G K A : Type*} [Fintype K] [DecidableEq K] [Fintype A] [DecidableEq A]
   {P : SectorDecomposition (Σ k, Fin (l k) × Fin (r k))} {j : Fin P.basisCount}
   {T : Matrix (Σ a, Fin (x a)) (Fin (P.basisDim j)) ℂ}
   {T' : Matrix (Fin (P.basisDim j)) (Σ a, Fin (x a)) ℂ}
+  (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
+  (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
+  (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
+  (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
+  (hTT' : T * T' = 1) (hT'T : T' * T = 1)
+  (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
+    P.basis j i *
+      (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
+
+section Presentation
+
+variable (hCF : IsLeftCanonicalBNTPresentation P)
+  (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+    (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+    ∑ i', ∑ k', R g i i' * L g k k' * mpv P.toTensor (Fin.cons i' (Fin.cons k' w)) =
+      mpv P.toTensor (Fin.cons i (Fin.cons k w)))
+
+include hTT' hT'T hRj hCF hsym
 
 omit [DecidableEq K] in
 /-- **The transformation law of one block in a basis adapted to `X_j = ⊕_a X_j^a`.** Let the
@@ -137,15 +155,7 @@ block `B_j` satisfy `𝓡(g) · B_j = B_j T' (⊕_a X^a(g)) T` with `T T' = 1` a
 `T B_j T'` transforms by `X(g) = ⊕_a X^a(g)` on the right under `𝓡(g)` and by `X(g)⁻¹` on the
 left under `𝓛(g)`. Source: arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup` (line 848) and
 `rem:Xfreedom` (lines 962–968). -/
-theorem conj_basis_transformation (hCF : IsLeftCanonicalBNTPresentation P)
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv P.toTensor (Fin.cons i' (Fin.cons k' w)) =
-        mpv P.toTensor (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) :
+theorem conj_basis_transformation :
     ∃ X : G → GL (Σ a, Fin (x a)) ℂ,
       (∀ g, (X g : Matrix _ _ ℂ) =
         blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) ∧
@@ -184,30 +194,20 @@ theorem conj_basis_transformation (hCF : IsLeftCanonicalBNTPresentation P)
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc T T', hTT', Matrix.one_mul]
 
+include hDl hDr hXa hRk hLk
+
 /-- **Proposition `prop:BstructGeneral`, item 1, for a canonical form.** For every physical
 sector `k`, either `X_j^b ≅ D^{r_k}` and `(X_j^a)^∨ ≅ D^{l_k}` for some virtual blocks `a` and
 `b` of the block `j`, or `B_j` vanishes on the sector `k`. Source: arXiv:1708.00362v2,
 `prop:BstructGeneral` (line 1017), item 1 of the proof (lines 2036–2038). -/
-theorem basis_forall_sector_eq_zero_or_exists_equiv (hCF : IsLeftCanonicalBNTPresentation P)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv P.toTensor (Fin.cons i' (Fin.cons k' w)) =
-        mpv P.toTensor (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) (k : K) :
+theorem basis_forall_sector_eq_zero_or_exists_equiv (k : K) :
     (∀ p : Fin (l k) × Fin (r k), P.basis j ⟨k, p⟩ = 0) ∨
       ∃ a b, (∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
         Q * Q' = 1 ∧ Q' * Q = 1 ∧
         ∀ g, Dr k g * Q = Q * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ)) ∧
       ∃ (Q : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q' : Matrix (Fin (x a)) (Fin (l k)) ℂ),
         Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
-  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hCF hsym hTT' hT'T hRj
+  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hTT' hT'T hRj hCF hsym
   refine (forall_sector_eq_zero_or_exists_equiv hDl hDr hXa hRk hLk hX hR hL k).imp_left
     fun h p ↦ ?_
   have hp := h p
@@ -219,53 +219,29 @@ theorem basis_forall_sector_eq_zero_or_exists_equiv (hCF : IsLeftCanonicalBNTPre
 /-- **Proposition `prop:BstructGeneral`, item 2, for a canonical form.** Every virtual block `a`
 of the block `j` has a physical sector `k` with `(X_j^a)^∨ ≅ D^{l_k}`. Source:
 arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 2 of the proof (lines 2039–2040). -/
-theorem basis_exists_sector_contragredient_equiv (hCF : IsLeftCanonicalBNTPresentation P)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv P.toTensor (Fin.cons i' (Fin.cons k' w)) =
-        mpv P.toTensor (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
-    (hx : ∀ a, 0 < x a) (a : A) :
+theorem basis_exists_sector_contragredient_equiv (hx : ∀ a, 0 < x a) (a : A) :
     ∃ k, ∃ (Q : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q' : Matrix (Fin (x a)) (Fin (l k)) ℂ),
       Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
   obtain ⟨p, hp, hInj⟩ := hCF.exists_common_basis_isNBlkInjective
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
-  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hCF hsym hTT' hT'T hRj
-  exact exists_sector_contragredient_equiv (isNBlkInjective_conj hTT' hT'T (hInj j)) hx hDl hDr
-    hXa hRk hLk hX hR hL a
+  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hTT' hT'T hRj hCF hsym
+  exact exists_sector_contragredient_equiv hDl hDr hXa hRk hLk hX hR hL
+    (isNBlkInjective_conj hTT' hT'T (hInj j)) hx a
 
 /-- **Proposition `prop:BstructGeneral`, item 3, for a canonical form.** Every virtual block `b`
 of the block `j` has a physical sector `k` with `X_j^b ≅ D^{r_k}`. Source: arXiv:1708.00362v2,
 `prop:BstructGeneral` (line 1017), item 3 of the proof (lines 2041–2042). -/
-theorem basis_exists_sector_equiv (hCF : IsLeftCanonicalBNTPresentation P)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv P.toTensor (Fin.cons i' (Fin.cons k' w)) =
-        mpv P.toTensor (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
-    (hx : ∀ a, 0 < x a) (b : A) :
+theorem basis_exists_sector_equiv (hx : ∀ a, 0 < x a) (b : A) :
     ∃ k, ∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
       Q * Q' = 1 ∧ Q' * Q = 1 ∧
         ∀ g, Dr k g * Q = Q * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ) := by
   obtain ⟨p, hp, hInj⟩ := hCF.exists_common_basis_isNBlkInjective
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
-  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hCF hsym hTT' hT'T hRj
-  exact exists_sector_equiv (isNBlkInjective_conj hTT' hT'T (hInj j)) hx hDl hDr hXa hRk hLk hX
-    hR hL b
+  obtain ⟨X, hX, hR, hL⟩ := conj_basis_transformation hTT' hT'T hRj hCF hsym
+  exact exists_sector_equiv hDl hDr hXa hRk hLk hX hR hL
+    (isNBlkInjective_conj hTT' hT'T (hInj j)) hx b
+
+end Presentation
 
 section Gauges
 
@@ -278,9 +254,16 @@ left-canonical presentation through
 tensors `B_j`, which are unchanged. -/
 
 variable {C : (p : Σ j, Fin (P.copies j)) →
-  MPTensor (Σ k, Fin (l k) × Fin (r k)) (Fin (P.basisDim p.1))}
+    MPTensor (Σ k, Fin (l k) × Fin (r k)) (Fin (P.basisDim p.1))}
+  (hE : IsLeftCanonicalBNTExpansion P C)
+  (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
+    (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
+    ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
+      mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
 
 namespace IsLeftCanonicalBNTExpansion
+
+include hTT' hT'T hRj hE hsym
 
 omit [DecidableEq K] in
 /-- **The transformation law of one block in a basis adapted to `X_j = ⊕_a X_j^a`.** Let the
@@ -289,15 +272,7 @@ and let the basis tensor `B_j` satisfy `𝓡(g) · B_j = B_j T' (⊕_a X^a(g)) T
 `T' T = 1`. Then `T B_j T'` transforms by `X(g) = ⊕_a X^a(g)` on the right under `𝓡(g)` and by
 `X(g)⁻¹` on the left under `𝓛(g)`. Source: arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup`
 (line 848), `rem:Xfreedom` (lines 962–968) and `eq:BNTexpansion` (line 433). -/
-theorem conj_basis_transformation (hE : IsLeftCanonicalBNTExpansion P C)
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
-        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) :
+theorem conj_basis_transformation :
     ∃ X : G → GL (Σ a, Fin (x a)) ℂ,
       (∀ g, (X g : Matrix _ _ ℂ) =
         blockDiagonal' fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) ∧
@@ -307,25 +282,15 @@ theorem conj_basis_transformation (hE : IsLeftCanonicalBNTExpansion P C)
         (↑(X g)⁻¹ : Matrix _ _ ℂ) * (T * P.basis j i * T')) := by
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   simp only [hmpv] at hsym
-  exact _root_.LGT.MPS.conj_basis_transformation (P := mulWeights P ζ hζ) hP hsym hTT' hT'T hRj
+  exact _root_.LGT.MPS.conj_basis_transformation (P := mulWeights P ζ hζ) hTT' hT'T hRj hP hsym
+
+include hDl hDr hXa hRk hLk
 
 /-- **Proposition `prop:BstructGeneral`, item 1, for a canonical form with gauges.** For every
 physical sector `k`, either `X_j^b ≅ D^{r_k}` and `(X_j^a)^∨ ≅ D^{l_k}` for some virtual blocks
 `a` and `b` of the block `j`, or `B_j` vanishes on the sector `k`. Source: arXiv:1708.00362v2,
 `prop:BstructGeneral` (line 1017), item 1 of the proof (lines 2036–2038). -/
-theorem basis_forall_sector_eq_zero_or_exists_equiv (hE : IsLeftCanonicalBNTExpansion P C)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
-        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T)) (k : K) :
+theorem basis_forall_sector_eq_zero_or_exists_equiv (k : K) :
     (∀ p : Fin (l k) × Fin (r k), P.basis j ⟨k, p⟩ = 0) ∨
       ∃ a b, (∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
         Q * Q' = 1 ∧ Q' * Q = 1 ∧
@@ -334,57 +299,31 @@ theorem basis_forall_sector_eq_zero_or_exists_equiv (hE : IsLeftCanonicalBNTExpa
         Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   simp only [hmpv] at hsym
-  exact _root_.LGT.MPS.basis_forall_sector_eq_zero_or_exists_equiv (P := mulWeights P ζ hζ) hP hDl
-    hDr hXa hRk hLk hsym hTT' hT'T hRj k
+  exact _root_.LGT.MPS.basis_forall_sector_eq_zero_or_exists_equiv (P := mulWeights P ζ hζ) hDl hDr
+    hXa hRk hLk hTT' hT'T hRj hP hsym k
 
 /-- **Proposition `prop:BstructGeneral`, item 2, for a canonical form with gauges.** Every virtual
 block `a` of the block `j` has a physical sector `k` with `(X_j^a)^∨ ≅ D^{l_k}`. Source:
 arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 2 of the proof (lines 2039–2040). -/
-theorem basis_exists_sector_contragredient_equiv (hE : IsLeftCanonicalBNTExpansion P C)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
-        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
-    (hx : ∀ a, 0 < x a) (a : A) :
+theorem basis_exists_sector_contragredient_equiv (hx : ∀ a, 0 < x a) (a : A) :
     ∃ k, ∃ (Q : Matrix (Fin (l k)) (Fin (x a)) ℂ) (Q' : Matrix (Fin (x a)) (Fin (l k)) ℂ),
       Q * Q' = 1 ∧ Q' * Q = 1 ∧ ∀ g, Dl k g * Q = Q * (↑(Xa a g)⁻¹ : Matrix _ _ ℂ)ᵀ := by
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   simp only [hmpv] at hsym
-  exact _root_.LGT.MPS.basis_exists_sector_contragredient_equiv (P := mulWeights P ζ hζ) hP hDl hDr
-    hXa hRk hLk hsym hTT' hT'T hRj hx a
+  exact _root_.LGT.MPS.basis_exists_sector_contragredient_equiv (P := mulWeights P ζ hζ) hDl hDr
+    hXa hRk hLk hTT' hT'T hRj hP hsym hx a
 
 /-- **Proposition `prop:BstructGeneral`, item 3, for a canonical form with gauges.** Every virtual
 block `b` of the block `j` has a physical sector `k` with `X_j^b ≅ D^{r_k}`. Source:
 arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017), item 3 of the proof (lines 2041–2042). -/
-theorem basis_exists_sector_equiv (hE : IsLeftCanonicalBNTExpansion P C)
-    (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
-    (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ))
-    (hRk : ∀ g, R g = blockDiagonal' fun k ↦ (1 : Matrix (Fin (l k)) (Fin (l k)) ℂ) ⊗ₖ Dr k g)
-    (hLk : ∀ g, L g = blockDiagonal' fun k ↦ Dl k g ⊗ₖ (1 : Matrix (Fin (r k)) (Fin (r k)) ℂ))
-    (hsym : ∀ (g : G) (n : ℕ) (i k : Σ k, Fin (l k) × Fin (r k))
-      (w : Fin n → Σ k, Fin (l k) × Fin (r k)),
-      ∑ i', ∑ k', R g i i' * L g k k' * mpv (copySum P C) (Fin.cons i' (Fin.cons k' w)) =
-        mpv (copySum P C) (Fin.cons i (Fin.cons k w)))
-    (hTT' : T * T' = 1) (hT'T : T' * T = 1)
-    (hRj : ∀ g i, ∑ i', R g i i' • P.basis j i' =
-      P.basis j i *
-        (T' * blockDiagonal' (fun a ↦ (Xa a g : Matrix (Fin (x a)) (Fin (x a)) ℂ)) * T))
-    (hx : ∀ a, 0 < x a) (b : A) :
+theorem basis_exists_sector_equiv (hx : ∀ a, 0 < x a) (b : A) :
     ∃ k, ∃ (Q : Matrix (Fin (r k)) (Fin (x b)) ℂ) (Q' : Matrix (Fin (x b)) (Fin (r k)) ℂ),
       Q * Q' = 1 ∧ Q' * Q = 1 ∧
         ∀ g, Dr k g * Q = Q * (Xa b g : Matrix (Fin (x b)) (Fin (x b)) ℂ) := by
   obtain ⟨ζ, hζ, hP, hmpv⟩ := hE.exists_presentation_mpv_eq
   simp only [hmpv] at hsym
-  exact _root_.LGT.MPS.basis_exists_sector_equiv (P := mulWeights P ζ hζ) hP hDl hDr hXa hRk hLk
-    hsym hTT' hT'T hRj hx b
+  exact _root_.LGT.MPS.basis_exists_sector_equiv (P := mulWeights P ζ hζ) hDl hDr hXa hRk hLk
+    hTT' hT'T hRj hP hsym hx b
 
 end IsLeftCanonicalBNTExpansion
 
