@@ -154,7 +154,7 @@ variable [Fintype I] (hF : ∀ i, BddBelow (Set.range (F i)) ∨ ∃ B : ℤ, �
 include hF
 
 /-- The derivatives of the energies are bounded relative to the total energy. -/
-private theorem exists_relative_bound : ∃ α A : ℝ, 0 ≤ α ∧ 0 ≤ A ∧
+theorem exists_relative_bound : ∃ α A : ℝ, 0 ≤ α ∧ 0 ≤ A ∧
     ∀ i k, centralDiff (F i) (q i k) ^ 2 ≤ α * |∑ i, ω i k| + A := by
   obtain ⟨α, C, hα, hC, h1⟩ := exists_sq_centralDiff_le hσ hF
   refine ⟨α, α * (Fintype.card I * C) + C, hα, by positivity, fun i k ↦
