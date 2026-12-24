@@ -41,7 +41,7 @@ namespace LGT
 
 /-- The sum over the sets that meet `Z` is at most the sum over the points of `Z` of the sums over
 the sets at a point, for a family of sets. -/
-private theorem sum_meeting_le {V ν : Type*} [DecidableEq V] [Fintype ν] {S : ν → Finset V}
+theorem sum_meeting_le {V ν : Type*} [DecidableEq V] [Fintype ν] {S : ν → Finset V}
     {c : ν → ℝ} (hc : ∀ i, 0 ≤ c i) (Z : Finset V) :
     ∑ i with ¬Disjoint (S i) Z, c i ≤ ∑ x ∈ Z, ∑ i with x ∈ S i, c i := by
   have h0 : ∀ i x, 0 ≤ if x ∈ S i then c i else 0 := fun i x ↦ by
