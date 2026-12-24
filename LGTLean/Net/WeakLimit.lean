@@ -18,8 +18,7 @@ the limit in a linear equation.
 
 The file states no gauge theory and belongs in QICLean.
 
-Source: M. Reed and B. Simon, *Methods of Modern Mathematical Physics I*, Theorem VI.1 and section
-IV.5 (the Banach–Alaoglu theorem).
+The statements are classical and are proved here, not taken from a source.
 -/
 
 open Filter Topology
