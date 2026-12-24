@@ -199,16 +199,8 @@ variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ
 /-- A real diagonal operator is symmetric. -/
 theorem basisInner_diagonalEnd (f : κ → ℝ) (x y : M) :
     basisInner b (diagonalEnd b (fun k ↦ (f k : ℂ)) x) y =
-      basisInner b x (diagonalEnd b (fun k ↦ (f k : ℂ)) y) := by
-  classical
-  have hs : ∀ z, (b.repr (diagonalEnd b (fun k ↦ (f k : ℂ)) z)).support ⊆ (b.repr z).support :=
-    fun z k hk ↦ by
-      rw [Finsupp.mem_support_iff, repr_diagonalEnd] at hk
-      exact Finsupp.mem_support_iff.2 (right_ne_zero_of_mul hk)
-  rw [basisInner_eq_sum b (hs x), basisInner_eq_sum b subset_rfl]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [repr_diagonalEnd, repr_diagonalEnd, star_mul', Complex.star_def, Complex.conj_ofReal]
-  ring
+      basisInner b x (diagonalEnd b (fun k ↦ (f k : ℂ)) y) :=
+  basisInner_apply_of_diagonal (diagonalEnd_basis _) x y
 
 /-- **Energies and bounded terms with weights.** The bounded symmetric terms `T_a` change the
 energies `E_i` by at most the weight `w_i` at the initial configuration, and the weight by at most
