@@ -133,7 +133,7 @@ theorem abs_eigenvalues_sub_le (hl : 0 < lam) (hzJ : z * J ≤ lam) {d : ℕ}
         (L.isSymmetric_effective (lam := lam)).eigenvalues hd i| ≤
       300 * Fintype.card κ * z ^ 2 * J ^ 3 / lam ^ 2 := by
   obtain ⟨W, hW⟩ := L.exists_isometry hl hzJ
-  exact Perturbation.abs_eigenvalues_sub_le_of_isometry _ _ hd hd W hW i
+  exact Perturbation.abs_eigenvalues_sub_le_of_isometry _ _ hd W hW i
 
 variable {K : Submodule ℂ E} {R : E →ₗ[ℂ] E} (hoff : IsOffDiagonal h V Y)
   (H : IsPenalty h) (hK : ∀ x, x ∈ K ↔ ∀ n, h n x = 0)
