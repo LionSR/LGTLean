@@ -29,8 +29,20 @@ decomposition of the same Hamiltonian: an on-site term is the sum of `n` copies 
 norm at most `J` for large `n`. These copies cross no cut, and the constants of the area law count
 only the terms that cross a cut.
 
+The norm of the terms on the bonds enters through `J/Δ` only. For `ε → 0` or `L → ∞` at fixed `q`
+and `J/Δ` the bond dimension is polynomial in `L/ε`.
+
 The statement mentions no gauge theory; it moves to TNLean, where the private lemmas on families of
 interactions that it uses are proved.
+
+## Main definitions
+
+* `LGT.GroundStateMPS.areaLawBondDim` — the bond dimension.
+
+## Main results
+
+* `LGT.GroundStateMPS.exists_isOpenMPS_of_onsite_add_bond` — **matrix product states for chains with
+  large on-site terms**.
 -/
 
 open Matrix ManyBody
@@ -48,6 +60,15 @@ namespace GroundStateMPS
 open TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
+
+/-- **The bond dimension of the area law**,
+`⌊exp(C(q) (1 + θ) + 64 √((1 + θ) B(q)) log(2 N c / ε))⌋`, for a chain of `N` sites with local
+dimension `q`, the ratio `θ` of the norm of the terms on the bonds to the gap, and the accuracy
+`ε`, with TNLean's constants `C(q) = windowAreaLawConst q 1`,
+`B(q) = windowBudgetConst q 1 = 1 + 2 log²(e q²)` and `c = tailPrefactorRoot = √(2 e^{e/2})`. -/
+noncomputable def areaLawBondDim (N q : ℕ) (θ ε : ℝ) : ℕ :=
+  ⌊Real.exp (windowAreaLawConst q 1 * (1 + θ) + 64 * √((1 + θ) * windowBudgetConst q 1) *
+    Real.log (2 * (N : ℝ) * tailPrefactorRoot / ε))⌋₊
 
 /-- The support `{v}` of an on-site term. -/
 private def siteSupport (v : Fin (L + 1)) : ChainSupport (L + 1) 1 :=
@@ -131,11 +152,7 @@ theorem exists_isOpenMPS_of_onsite_add_bond (hq : 1 ≤ q) {J Δ E₀ : ℝ} (hJ
     (hspan : groundSpace (∑ v, a v + ∑ l, b l) E₀ = Submodule.span ℂ {Ω})
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ Φ : EuclideanSpace ℂ (Fin (L + 1) → Fin q), ‖Φ‖ = 1 ∧
-      IsOpenMPS (L + 1) q
-        ⌊Real.exp (windowAreaLawConst q 1 * (1 + J / Δ) +
-          64 * √((1 + J / Δ) * windowBudgetConst q 1) *
-            Real.log (2 * ((L + 1 : ℕ) : ℝ) * tailPrefactorRoot / ε))⌋₊
-        (fun x ↦ Φ x) ∧ ‖Φ - Ω‖ ≤ ε := by
+      IsOpenMPS (L + 1) q (areaLawBondDim (L + 1) q (J / Δ) ε) (fun x ↦ Φ x) ∧ ‖Φ - Ω‖ ≤ ε := by
   classical
   -- `n` copies of `a_v / n`, of norm at most `J`
   obtain ⟨n, hn⟩ := exists_nat_ge ((∑ v, ‖a v‖) / J)

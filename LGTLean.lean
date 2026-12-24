@@ -367,6 +367,7 @@ import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.GaussLaw
 import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
+import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
