@@ -406,7 +406,7 @@ theorem outPhase_one : outPhase (1 : O → ℂˣ) = (1 : Mode O I → ℂˣ) := 
 /-- **Properties ii and iii of the gauged fiducial operator**: on an outgoing leg the virtual
 transformation `U_V^o = e^{iφ E_o}` acts as the physical one `U_o = e^{iφ Σ^o}` on the link,
 `U_V^o A_b U_V^o† = U_o A_b U_o†`. No condition on `T` is needed. Source: arXiv:1507.08837,
-Statement `lemma:local`, ii and iii (lines 1411–1423), proved in lines 1460–1463. -/
+Statement `lemma:local`, ii and iii (lines 1411–1424), proved in lines 1460–1463. -/
 theorem transform_outgoing (T : Matrix ι κ ℂ) (o : O) (z : ℂˣ) :
     transform (modePhase (outPhase (Pi.mulSingle o z))) (gaugedOp wp wm a b T) =
       transform (linkPhase (Pi.mulSingle o z)) (gaugedOp wp wm a b T) := by
@@ -417,7 +417,7 @@ theorem transform_outgoing (T : Matrix ι κ ℂ) (o : O) (z : ℂˣ) :
 
 /-- **Property i of the gauged fiducial operator**: when `T` couples modes of opposite charge only,
 `U_V^l U_V^d A_b (U_V^l U_V^d)† = U_s U_t U_ψ† A_b (U_s U_t U_ψ†)†`. Source: arXiv:1507.08837,
-Statement `lemma:local`, i (lines 1411–1423), proved in lines 1465–1467. -/
+Statement `lemma:local`, i (lines 1411–1424), proved in lines 1465–1467. -/
 theorem transform_incoming {s : ℤˣ} {T : Matrix ι κ ℂ}
     (hT : ∀ i j, T i j ≠ 0 → weight s (a i) = -weight s (b j)) (z : ℂˣ) :
     transform (modePhase (inPhase z)) (gaugedOp wp wm a b T) =

@@ -121,7 +121,7 @@ def gaugedState : Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ haar) :=
   T.gaugedStateL2 haar fun e ↦ continuous_chargeRep (q e)
 
 /-- **The gauged state is gauge invariant**, for the gauge field of charge `k`. Source:
-arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446. -/
+arXiv:1507.08837, Statement `lemma:local`, lines 1411–1445. -/
 theorem gaugedState_mem_physical (k : ℤ) :
     gaugedState T ∈ (compactSystem r s Λ (fun x ↦ chargeRep (p x)) haar
       (continuous_chargeRep fun _ : Unit ↦ k)).physical :=

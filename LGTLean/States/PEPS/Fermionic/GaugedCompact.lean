@@ -41,7 +41,7 @@ square-integrable family. For a finite group the averages are the sums of
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `gaugedstate`, `psiG` (lines 159–182), the
 expectation values (lines 184–206), appendices `appc` (lines 407–416), `appd` (lines 503–522) and
 `appe` (lines 525–587); Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-`lemma:local` (lines 1411–1446), for `U(1)`; Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
+`lemma:local` (lines 1411–1445), for `U(1)`; Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
 `SU2PEPS.tex`, lines 886–974, for `SU(2)`.
 -/
 
@@ -197,7 +197,7 @@ theorem gaugedStateL2_mem_physical :
     rw [matterPartL_apply, T.matterAct_backgroundState]
 
 /-- **The state with the virtual modes projected onto their vacuum is gauge invariant.** Source:
-arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446, for `U(1)`; arXiv:1607.08115, lines
+arXiv:1507.08837, Statement `lemma:local`, lines 1411–1445, for `U(1)`; arXiv:1607.08115, lines
 944–974, for `SU(2)`. -/
 theorem toLp_projectedState_mem_physical :
     (T.memLp_projectedState μ hDout 2).toLp T.projectedState ∈

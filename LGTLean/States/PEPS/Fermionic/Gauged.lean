@@ -327,7 +327,7 @@ theorem gaugedState_mem_physical : T.gaugedState ∈ (system r s D Λ Dm).physic
   rw [matterPart_eq_matterAct, T.matterAct_backgroundState]
 
 /-- The state with the virtual modes projected onto their vacuum is gauge invariant. Source:
-arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446; arXiv:1607.08115, lines 944–974. -/
+arXiv:1507.08837, Statement `lemma:local`, lines 1411–1445; arXiv:1607.08115, lines 944–974. -/
 theorem configState_projectedState_mem_physical :
     configState ℂ T.projectedState ∈ (system r s D Λ Dm).physical := by
   refine (configState_mem_physical_iff Λ _ _ _ _).mpr fun k g ↦ ?_
