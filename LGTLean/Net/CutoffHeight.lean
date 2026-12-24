@@ -65,6 +65,15 @@ theorem cutoffEnd_forall_mem {σ : Type*} [Finite σ] {L : Submodule ℂ M} {p :
   rwa [LinearMap.congr_fun (cutoffEnd_congr fun k ↦ (by simp :
     (∀ i ∈ Finset.univ, p i k) ↔ ∀ i, p i k)) x] at h1
 
+/-- **A subspace preserved by finitely many operators that are diagonal in the basis is compatible
+with every cutoff in terms of their eigenvalues.** -/
+theorem cutoffEnd_forall_mem_of_diagonal {σ : Type*} [Finite σ] {L : Submodule ℂ M}
+    {D : σ → Module.End ℂ M} {ω : σ → κ → ℝ} (hD : ∀ i k, D i (b k) = (ω i k : ℂ) • b k)
+    (hDL : ∀ i, ∀ x ∈ L, D i x ∈ L) (q : σ → ℝ → Prop) [DecidablePred fun k ↦ ∀ i, q i (ω i k)] :
+    ∀ x ∈ L, cutoffEnd b (fun k ↦ ∀ i, q i (ω i k)) x ∈ L := by
+  classical
+  exact cutoffEnd_forall_mem fun i ↦ cutoffEnd_mem_of_diagonal (hD i) (hDL i) (q i)
+
 /-- The span of the basis vectors of a cutoff is compatible with every cutoff. -/
 theorem cutoffEnd_mem_cutoffSpan {p q : κ → Prop} [DecidablePred p] {x : M}
     (hx : x ∈ cutoffSpan b q) : cutoffEnd b p x ∈ cutoffSpan b q :=
