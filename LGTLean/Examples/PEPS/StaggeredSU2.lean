@@ -104,8 +104,8 @@ def vertexLegEquiv (Λ : Lattice V E) (x : V) :
     | ⟨.inr (.inr i), h⟩ => (i.2, .inl (.inr ⟨i.1, h⟩))
   invFun
     | (a, .inl (.inl _)) => ⟨.inl ⟨x, a⟩, rfl⟩
-    | (a, .inl (.inr e)) => ⟨.inr (.inr ⟨e.1, a⟩), e.2⟩
-    | (a, .inr e) => ⟨.inr (.inl ⟨e.1, a⟩), e.2⟩
+    | (a, .inl (.inr e)) => ⟨.inr (.inr ⟨e.val, a⟩), e.property⟩
+    | (a, .inr e) => ⟨.inr (.inl ⟨e.val, a⟩), e.property⟩
   left_inv := by
     rintro ⟨⟨y, i⟩ | _ | _, h⟩
     · obtain rfl : y = x := h
@@ -133,16 +133,20 @@ theorem vertexRep_eq_evenGauss (x : V) (k : SU2) :
   · by_cases h : e = e'
     · subst h
       simp [vertexRep, localMatrix, vertexLegEquiv, evenLeg, doublet]
-    · simp [vertexRep, localMatrix, vertexLegEquiv, blockDiagonal_apply, h, blockDiagonal'_apply_ne]
-      exact fun h' ↦ absurd (congrArg Subtype.val h') h
+    · rw [submatrix_apply, evenGauss, blockDiagonal_apply, ite_eq_right fun h' ↦ h (by
+        have h1 : (⟨e, hi⟩ : {e // Λ.src e = x}) = ⟨e', hj⟩ := by simpa [vertexLegEquiv] using h'
+        exact congrArg Subtype.val h1)]
+      simp [vertexRep, localMatrix, h, blockDiagonal'_apply_ne]
   · simp [vertexRep, localMatrix, vertexLegEquiv, blockDiagonal_apply]
   · simp [vertexRep, localMatrix, vertexLegEquiv, blockDiagonal_apply]
   · simp [vertexRep, localMatrix, vertexLegEquiv, blockDiagonal_apply]
   · by_cases h : e = e'
     · subst h
       simp [vertexRep, localMatrix, vertexLegEquiv, evenLeg, doublet]
-    · simp [vertexRep, localMatrix, vertexLegEquiv, blockDiagonal_apply, h, blockDiagonal'_apply_ne]
-      exact fun h' ↦ absurd (congrArg Subtype.val h') h
+    · rw [submatrix_apply, evenGauss, blockDiagonal_apply, ite_eq_right fun h' ↦ h (by
+        have h1 : (⟨e, hi⟩ : {e // Λ.dst e = x}) = ⟨e', hj⟩ := by simpa [vertexLegEquiv] using h'
+        exact congrArg Subtype.val h1)]
+      simp [vertexRep, localMatrix, h, blockDiagonal'_apply_ne]
 
 /-- **The matrix of the fiducial state at a vertex of the graph.** -/
 def vertexMatrix (S : ∀ x, Matrix (RightLeg Λ x ⊕ LeftLeg Λ x) (RightLeg Λ x ⊕ LeftLeg Λ x) ℂ)

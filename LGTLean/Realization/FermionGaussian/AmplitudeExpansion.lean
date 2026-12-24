@@ -11,8 +11,8 @@ import QICLean.Algebra.Polynomial.NewtonGirard
 
 The vacuum amplitude `a(z) = ⟨Ω| ⟨σ|z t⟩⟩` of the contraction of the pairing states of `z T` and of
 `S` is a polynomial in `z` (`LGT.FermionFock.amplitudePoly`) with constant term one, and
-`a(z)² = det(1 + z σ† d)` for `σ = S - Sᵀ` and the virtual block `d` of `T - Tᵀ`. The square does not
-determine the sign for one `z`, but it determines the polynomial. With `M = σ† d`, if
+`a(z)² = det(1 + z σ† d)` for `σ = S - Sᵀ` and the virtual block `d` of `T - Tᵀ`. The square does
+not determine the sign for one `z`, but it determines the polynomial. With `M = σ† d`, if
 `tr M = ⋯ = tr M^{k-1} = 0`, then
 
 `a(z) = 1 - (-1)^k tr(M^k) / (2k) z^k + O(z^{k+1})`
