@@ -2302,5 +2302,19 @@ space-time dimensions: the integration over the links inside a rectangle
 (`Gauge/RectangleIntegration.lean`) and the two-region estimate for overlapping rectangles in any
 system (`Gauge/PlanarChart.lean`). Left: the commutation with gauge transformations, compact groups,
 and the consequences for correlations.
+
+The static potential at every coupling (`mass_gap.md`, section 6), an addition to Stage 16: if the
+gauge group contains the scalar phases, static charges on any finite lattice cost at least their
+Coulomb energy (`LGT.YangMills.groundEnergy_add_coulomb_le`,
+`Models/YangMills/CoulombLowerBound.lean`). For `U(N)` in two space dimensions the potential is at
+least `(g²/(32N)) log(2R + 1)` for every `g² > 0`, uniformly in the volume, and it is linear on
+strips of fixed width (`Models/YangMills/PlanarConfinement.lean`). The steps: a polynomial in the
+density as a trial state (`Net/ModulusTrial.lean`, to be moved to QICLean, and
+`Models/YangMills/ModulusEnergy.lean`); conjugates and polynomials of functions of the links
+(`Realization/ConjugateDerivative.lean`); the potential of a sequence of cuts
+(`Gauge/CutPotential.lean`) and the number of links in the cuts between cubes
+(`Gauge/Lattices/LevelCuts.lean`). Left: a linear bound in two space dimensions, which is known for
+the Euclidean theory; any bound at every coupling for `SU(N)`.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
