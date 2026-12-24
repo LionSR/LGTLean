@@ -338,6 +338,53 @@ theorem exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)
 
 /-! ### `thm:2`: the vertex relation -/
 
+omit [Fintype V] [∀ v, Fintype (P v)] [∀ e, Fintype (K e)] [∀ v, DecidableEq (P v)]
+  [∀ e, DecidableEq (K e)] in
+/-- **The region around a vertex.** If every link `e` at `v₀` has disjoint injective regions
+`Rt e` and `Ro e` containing its target and its source, and left and right injective tensors,
+then the links at `v₀` and, for each of them, the region at its far end form an injective region
+that contains every link at `v₀` but not `v₀`: the region `Λ_{v₀}` of the proof of `thm:2`.
+Source: arXiv:2410.18947, lines 972–997, with `lem:union-injective` (lines 740–746) and
+`lem:injective` (lines 245–269). -/
+private theorem exists_isInjectiveRegion_links_at [∀ e, Nonempty (D e)]
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {v₀ : V} {Rt Ro : E → Finset (V ⊕ E)}
+    (hdisj : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) → Disjoint (Rt e) (Ro e))
+    (htv : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) → Sum.inl (Λ.dst e) ∈ Rt e)
+    (hov : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) → Sum.inl (Λ.src e) ∈ Ro e)
+    (hinjt : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) → IsInjectiveRegion Λ D A B (Rt e))
+    (hinjo : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) → IsInjectiveRegion Λ D A B (Ro e))
+    (hlri : ∀ e, (Λ.src e = v₀ ∨ Λ.dst e = v₀) →
+      IsLeftInjective (B e) ∧ IsRightInjective (B e)) :
+    ∃ S, IsInjectiveRegion Λ D A B S ∧ Sum.inl v₀ ∉ S ∧
+      ∀ p : Endpoint E, endSite Λ p = .inl v₀ → Sum.inr p.1 ∈ S := by
+  classical
+  let Lv := Finset.univ.filter fun e ↦ Λ.src e = v₀ ∨ Λ.dst e = v₀
+  have hLv : ∀ e, e ∈ Lv ↔ (Λ.src e = v₀ ∨ Λ.dst e = v₀) := fun e ↦ by simp [Lv]
+  -- the region at the far end of `e` contains an end of `e`, is injective and misses `v₀`
+  have hfar : ∀ e, ∃ R, e ∈ Lv → IsInjectiveRegion Λ D A B R ∧ Sum.inl v₀ ∉ R ∧
+      (endSite Λ (e, true) ∈ R ∨ endSite Λ (e, false) ∈ R) := fun e ↦ by
+    by_cases h : Λ.dst e = v₀
+    · exact ⟨Ro e, fun _ ↦ ⟨hinjo e (.inr h),
+        Finset.disjoint_left.mp (hdisj e (.inr h)) (h ▸ htv e (.inr h)), .inr (hov e (.inr h))⟩⟩
+    · refine ⟨Rt e, fun he ↦ ?_⟩
+      have hs := ((hLv e).1 he).resolve_right h
+      exact ⟨hinjt e (.inl hs), fun hx ↦ Finset.disjoint_left.mp (hdisj e (.inl hs)) hx
+        (hs ▸ hov e (.inl hs)), .inl (htv e (.inl hs))⟩
+  choose far hfar using hfar
+  refine ⟨Lv.biUnion far ∪ Lv.image Sum.inr,
+    (IsInjectiveRegion.biUnion Lv far fun e he ↦ (hfar e he).1).union_links Lv
+      (fun e he ↦ (hfar e he).2.2.imp (fun h ↦ Finset.mem_biUnion.mpr ⟨e, he, h⟩)
+        fun h ↦ Finset.mem_biUnion.mpr ⟨e, he, h⟩) fun e he ↦ hlri e ((hLv e).1 he), ?_, ?_⟩
+  · simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_image, reduceCtorEq, and_false,
+      exists_false, or_false, not_exists, not_and]
+    exact fun e he ↦ (hfar e he).2.1
+  · rintro ⟨e, b⟩ hp
+    refine Finset.mem_union_right _ (Finset.mem_image_of_mem _ ((hLv e).2 ?_))
+    cases b
+    · exact .inl (Sum.inl_injective hp)
+    · exact .inr (Sum.inl_injective hp)
+
 /-- **`thm:2`: necessity of the vertex relation `eq:13`.** Let every link `e` at the vertex `v₀`
 have invertible neighbourhoods: disjoint injective regions `Rt e` and `Ro e` containing the
 target and the source of `e` but not `e` (`def:inj-nbhd`). Let the links at `v₀` have left and
@@ -445,42 +492,8 @@ theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     simp only [gaugeAction, inv_one, map_one, endpointAction_one]
     funext η s
     simp [Matrix.one_apply]
-  -- the region `Λ_{v₀}` with the links at `v₀`
-  let Lv := Finset.univ.filter fun e ↦ Λ.src e = v₀ ∨ Λ.dst e = v₀
-  have hLv : ∀ e, e ∈ Lv ↔ (Λ.src e = v₀ ∨ Λ.dst e = v₀) := fun e ↦ by simp [Lv]
-  let far : E → Finset (V ⊕ E) := fun e ↦ if Λ.dst e = v₀ then Ro e else Rt e
-  have hfar_inj : ∀ e ∈ Lv, IsInjectiveRegion Λ D A B (far e) := by
-    intro e he
-    by_cases h : Λ.dst e = v₀
-    · simpa only [far, h, ↓reduceIte] using hinjo e ((hLv e).1 he)
-    · simpa only [far, h, ↓reduceIte] using hinjt e ((hLv e).1 he)
-  have hend : ∀ e ∈ Lv, endSite Λ (e, true) ∈ Lv.biUnion far ∨
-      endSite Λ (e, false) ∈ Lv.biUnion far := by
-    intro e he
-    by_cases h : Λ.dst e = v₀
-    · refine .inr (Finset.mem_biUnion.mpr ⟨e, he, ?_⟩)
-      simpa only [far, h, ↓reduceIte, endSite_false] using hov e ((hLv e).1 he)
-    · refine .inl (Finset.mem_biUnion.mpr ⟨e, he, ?_⟩)
-      simpa only [far, h, ↓reduceIte, endSite_true] using htv e ((hLv e).1 he)
-  have hSinj := (IsInjectiveRegion.biUnion Lv far hfar_inj).union_links Lv hend
-    fun e he ↦ hlri e ((hLv e).1 he)
-  have hv : Sum.inl v₀ ∉ Lv.biUnion far ∪ Lv.image Sum.inr := by
-    simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_image, reduceCtorEq, and_false,
-      exists_false, or_false, not_exists, not_and]
-    intro e he hx
-    have he' := (hLv e).1 he
-    by_cases h : Λ.dst e = v₀
-    · simp only [far, h, ↓reduceIte] at hx
-      exact Finset.disjoint_left.mp (hdisj e he') (h ▸ htv e he') hx
-    · simp only [far, h, ↓reduceIte] at hx
-      exact Finset.disjoint_left.mp (hdisj e he') hx (he'.resolve_right h ▸ hov e he')
-  have hlinks : ∀ p : Endpoint E, endSite Λ p = .inl v₀ →
-      Sum.inr p.1 ∈ Lv.biUnion far ∪ Lv.image Sum.inr := by
-    rintro ⟨e, b⟩ hp
-    refine Finset.mem_union_right _ (Finset.mem_image_of_mem _ ((hLv e).2 ?_))
-    cases b
-    · exact .inl (Sum.inl_injective hp)
-    · exact .inr (Sum.inl_injective hp)
+  obtain ⟨S, hSinj, hv, hlinks⟩ :=
+    exists_isInjectiveRegion_links_at hdisj htv hov hinjt hinjo hlri
   have hcore := vertexTensor_eq_of_gpeps_eq hv hlinks hAv hSinj hΨ hA'
   rw [hAk, show k v₀ = g by rw [hk, Pi.mulSingle_eq_same]] at hcore
   -- inverting the action on the virtual legs

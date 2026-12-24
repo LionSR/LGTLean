@@ -185,10 +185,9 @@ theorem proj_hops_two : L.proj 0 * ((L.hop + L.hopInv) * ((1 - L.proj 0) *
 /-- `p₀ (S + S⁻¹) (1 - p₀)² (S + S⁻¹) p₀ = 2 p₀`. -/
 theorem proj_hops_two' : L.proj 0 * ((L.hop + L.hopInv) * ((1 - L.proj 0) * ((1 - L.proj 0) *
     ((L.hop + L.hopInv) * L.proj 0)))) = L.proj 0 + L.proj 0 := by
-  simp (config := {decide := true}) only [add_mul, mul_add, sub_mul, one_mul,
-    L.hop_mul_proj, L.hopInv_mul_proj, L.hop_mul_proj_mul, L.hopInv_mul_proj_mul,
-    L.proj_mul_proj, L.proj_mul_proj_mul, L.hop_mul_hopInv, L.hopInv_mul_hop, mul_one, sub_zero,
-    add_zero, zero_add, sub_self, ite_true, ite_false]
+  have h : IsIdempotentElem (1 - L.proj 0) :=
+    IsIdempotentElem.one_sub (by rw [IsIdempotentElem, L.proj_mul_proj, ite_eq_left rfl])
+  rw [← mul_assoc (1 - L.proj 0), h.eq, L.proj_hops_two]
 
 /-- **Four hops**: `p₀ (S + S⁻¹) [(1 - p₀) (S + S⁻¹)]³ p₀ = p₀ (S⁴ + S⁻⁴) + 2 p₀`: the two
 loops around the plaquette, and the two paths to the opposite vertex and back. Source:
