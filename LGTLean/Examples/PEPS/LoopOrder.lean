@@ -16,7 +16,8 @@ real `z`, the Wilson loop around an `l × w` rectangle with `2 ≤ l, w < L - 1`
 
 The links of the loop carry an odd number of virtual fermions. At a vertex of the loop that is not a
 corner the loop goes straight, and the balance of the two directions asks for two more fermions on
-the links across the loop. The source describes this mechanism, lines 1594–1596.
+the links across the loop. The source draws the configuration at such a
+vertex, line 1592 and the figure after it.
 
 ## Main definitions
 

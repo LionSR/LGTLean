@@ -555,6 +555,10 @@ Notes:
 - `zwbc16_bcs_sign.tex` (local-correction, resolved): with the Fourier transform of
   arXiv:1607.08115 the pairing function of the state at `x = z = 0` is
   `-2t²(sin k₁ - i sin k₂)`; the printed parent Hamiltonian belongs to this sign.
+- `zwbc16_wilson_loop_orders.tex` (clarification, resolved): arXiv:1607.08115 finds the order
+  `z^{4A}` of the area for the `1 × l` and `2 × 2` Wilson loops and says that larger loops
+  behave differently. This begins with the `3 × 3` square, which is of the order `z^28`, not
+  `z^36`; every `l × w` loop with `l, w ≥ 2` is `O(z^{3P-8})` with the perimeter `P`.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to

@@ -15,7 +15,7 @@ with a staggering of the vertices, and for real `z`,
 `⟨W(2 × 2)⟩ = (39 / 512) z^16 + O(z^18)`
 
 (`LGT.SquareLoop.expect_wilsonLoop_square_isBigO`). The source states `⟨W(2 × 2)⟩ ∝ z^16`,
-lines 1594–1595; the coefficient is not given there.
+line 1592; the coefficient is not given there.
 
 The directed links that contribute are the eight links of the loop and the four links from it to the
 centre, in both directions.
