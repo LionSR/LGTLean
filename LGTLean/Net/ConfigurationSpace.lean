@@ -322,7 +322,8 @@ theorem mem_centralizer_configOutsideOperators_iff {A : Finset E}
 private theorem mul_apply_of_disjoint {A A' : Finset E} (hA : Disjoint A A')
     {O O' : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
     (hO : O ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A))
-    (hO' : O' ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A')) (x y : E → κ) [DecidableEq E] :
+    (hO' : O' ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A'))
+    (x y : E → κ) [DecidableEq E] :
     O (O' (ketL2 y)) x = O (ketL2 (A.piecewise y x)) x * O' (ketL2 y) (A.piecewise y x) := by
   rw [mem_centralizer_configOutsideOperators_iff] at hO hO'
   have h1 := ((hasSum_smul_ketL2 (O' (ketL2 y))).mapL O).mapL (innerSL ℂ (ketL2 x))
