@@ -23,6 +23,9 @@ arXiv:1407.1025v2, lines 105–109.
 ## Main results
 
 * `LGT.GaugeSystem.isGaussLaw_one_sub_gaussProjector`.
+* `LGT.GaugeSystem.commute_gauge_gaussProjector` — `P_v` is gauge invariant.
+* `LGT.GaugeSystem.commute_gauge_of_mem_vertexNet` — the operators of a region commute with the
+  gauge transformations that are trivial on it.
 * `LGT.GaugeSystem.isSelfAdjoint_gaussProjector` — `P_v` is self-adjoint if the gauge
   transformations are unitary.
 -/
@@ -66,6 +69,56 @@ theorem isGaussLaw_one_sub_gaussProjector (hτ : ∀ v, τ v ∈ (S.matter v).in
   commute_string v := (Commute.one_right _).sub_right <|
     S.commute_gaussProjector_of_forall fun g ↦
       S.conj_gauge_matterEmb_of_mem_invariants _ v (hτ v)
+
+/-- **`P_v` commutes with every gauge transformation**, also for a nonabelian group: a
+transformation permutes the transformations at `v` by conjugation. -/
+theorem commute_gauge_gaussProjector (g : V → G) (v : V) :
+    Commute (S.gauge g : 𝒜) (S.gaussProjector v) := by
+  rw [gaussProjector]
+  refine Commute.smul_right ?_ _
+  rw [commute_iff_eq, Finset.mul_sum, Finset.sum_mul]
+  refine Fintype.sum_equiv ((Equiv.mulLeft (g v)).trans (Equiv.mulRight (g v)⁻¹)) _ _ fun h ↦ ?_
+  rw [← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul]
+  congr 2
+  funext u
+  by_cases hu : u = v
+  · subst hu
+    simp
+  · simp [Pi.mulSingle_eq_of_ne hu]
+
+/-- An operator that commutes with the gauge transformations at `v` commutes with `P_v`. -/
+theorem commute_gaussProjector_of_forall_commute {v : V} {x : 𝒜}
+    (h : ∀ g, Commute (S.gauge (Pi.mulSingle v g) : 𝒜) x) : Commute x (S.gaussProjector v) :=
+  (Commute.sum_right _ _ _ fun g _ ↦ (h g).symm).smul_right _
+
+omit [Fintype G] [Invertible (Fintype.card G : 𝕜)] in
+/-- **The gauge transformations that are trivial on a region commute with its operators**, in the
+net over the vertices, if they commute with the Gauss laws `Q_v` that generate it. -/
+theorem commute_gauge_of_mem_vertexNet {V : Type*} [Fintype V] [LinearOrder V] {Λ : Lattice V E}
+    {AM : V → Type*} [∀ v, Ring (AM v)] [∀ v, Algebra 𝕜 (AM v)] {S : GaugeSystem Λ D AL AM 𝒜}
+    {τ : ∀ v, AM v} (hτ : ∀ v, τ v * τ v = 1) (hτi : ∀ v, τ v ∈ (S.matter v).invariants)
+    {Q : V → 𝒜} (hQ : S.IsGaussLaw τ Q) {g : V → G}
+    (hgQ : ∀ v, Commute (S.gauge g : 𝒜) (Q v)) {Z : Finset V} (hg : ∀ u ∈ Z, g u = 1) {X : 𝒜}
+    (hX : X ∈ (S.vertexNet hτ hQ).region Z) : Commute (S.gauge g : 𝒜) X := by
+  have hm : ∀ v, g v = 1 → ∀ a : AM v, Commute (S.gauge g : 𝒜) (S.matterEmb v a) := fun v hv a ↦
+    commute_of_conjAlgEquiv_apply_eq (𝕜 := 𝕜) (by
+      rw [conj_gauge_matterEmb, matterAct_apply, hv, map_one, conjAlgEquiv_one]
+      rfl)
+  have hd : ∀ v, g v = 1 → ∀ a : AM v, Commute (S.gauge g : 𝒜) (S.dressed τ v a) := fun v hv a ↦
+    (commute_of_conjAlgEquiv_apply_eq (𝕜 := 𝕜) (S.conj_gauge_jwString hτi g v)).mul_right
+      (hm v hv a)
+  refine Algebra.commute_of_mem_adjoin_of_forall_mem_commute hX ?_
+  rintro _ ⟨v | ⟨e, b⟩ | ⟨v, b⟩ | ⟨p, q⟩, hi, rfl⟩
+  · exact hgQ v
+  · refine commute_of_conjAlgEquiv_apply_eq (𝕜 := 𝕜) ?_
+    change conjAlgEquiv 𝕜 (S.gauge g) (S.linkEmb e b) = _
+    rw [conj_gauge_linkEmb, linkAct_apply, hg _ (hi (by simp [localSupport, Lattice.linkEnds])),
+      hg _ (hi (by simp [localSupport, Lattice.linkEnds])), ← Prod.one_eq_mk, map_one,
+      conjAlgEquiv_one]
+    rfl
+  · exact hm v (hg v (hi (by simp [localSupport]))) _
+  · exact (hd _ (hg _ (hi (by simp [localSupport]))) _).mul_right
+      (hd _ (hg _ (hi (by simp [localSupport]))) _)
 
 end Algebra
 

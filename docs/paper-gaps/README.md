@@ -34,7 +34,7 @@ Notes:
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
 - `zc19_auxiliary_u1_average.tex` (false-source, resolved): the `δ(0)`-normalized
-  group average of arXiv:1905.00652 (lines 782–812) is replaced by its dual, the
+  group average of arXiv:1905.00652 (lines 764–811) is replaced by its dual, the
   evaluation `ev` at `φ = 0` on finitely supported flux wave functions, which
   intertwines the Hamiltonians and gauge actions. The source's step needs total
   charge zero (local fix). The claimed isomorphism of physical spaces (lines
@@ -539,3 +539,7 @@ Notes:
   For every nontrivial group and every finite lattice without loops no nonzero
   product over the links obeys the Gauss law and has trivial holonomy around a
   plaquette that follows some link once.
+- `tsct20_zeno_short_time.tex` (false source, resolved): the final bounds of
+  `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
+  `t² log r / r`, are false for every odd `r` at short times. The bounds with
+  two terms hold.

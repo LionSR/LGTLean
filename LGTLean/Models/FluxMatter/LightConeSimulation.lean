@@ -1,0 +1,130 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Models.FluxMatter.DigitalLocalObservable
+import LGTLean.Models.FluxMatter.UntruncatedOrder
+import LGTLean.Reduction.Digital.LightConeSimulation
+
+/-!
+# The cutoff and the number of steps for a local observable of `U(1)` lattice gauge theory
+
+Compact lattice QED with staggered fermions on a finite lattice, with all integer fluxes, is
+simulated with the links cut off at `|l| ≤ k + r` and `N` steps of a product formula of any order
+`p`. `LGT.FluxMatter.norm_inner_sub_inner_formula_pow_le_light_cone` gives explicit `r` and `N` for
+which the expectation value of a bounded local observable at time `T` has an error of at most
+`ε ‖O‖ ‖x‖²`: `r` is a constant times `|T| + log(1/ε)`, and `N` is `ε^{-1/p}` times a polynomial in
+`|T|` that does not contain `r`. Neither depends on the size of the lattice. The state has flux at
+most `k` on the links in the light cone of the observable, and any flux on the others.
+
+It is the case of the gauge group `U(1)` of
+`LGT.GaugeSystem.IsUnitary.norm_inner_sub_inner_formula_pow_le_light_cone`, with the same
+restriction on the paths. The electric energies are arbitrary functions of the flux with bounded
+second differences.
+
+*Sources.* As for `LGTLean/Reduction/Digital/LightConeSimulation.lean`; the cutoff for the
+whole state of the `U(1)` theory is in arXiv:2110.06942, `main_quantum.tex`,
+`rem:ham_truncation_models`.
+-/
+
+open Matrix ManyBody ProductFormula
+open scoped lp InnerProductSpace Nat
+
+noncomputable section
+
+namespace LGT
+
+namespace FluxMatter
+
+open AbelianFlux HardCoreBoson
+
+variable {G : Type*} [Group G] (c : G →* ℂˣ) {V E : Type*} [DecidableEq E] (Λ : Lattice V E)
+  (s : V → ℤ) (f : E → ℤ → ℝ) (m : V → ℝ) [LinearOrder V] [Fintype V] [Fintype E] {P : Type*}
+  [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ)
+
+/-- **The cutoff and the number of steps for a local observable of `U(1)` lattice gauge theory with
+staggered fermions.** Let half the second differences of the electric energies `f_e` be at most `σ`,
+and let the terms at every link and vertex be at most `q` and have total norm at most `χ`. Let
+`2 |β_p| ≤ c₀`, `|t_e| ≤ c₀`, let every loop have at most `n ≥ 3` links, and let the balls of radius
+`R` around the terms of `S₀` have at most `C (1 + R)^w` elements. Let the bounded observable `O` be
+away from the terms outside `S₀`.
+
+Let the state `x` have flux at most `k` on the links of the terms at distance at most `ℓ` from `S₀`,
+with no assumption on the other links, and let `|f_e'(l)| ≤ d` for `|l| ≤ k` and `|m_v| ≤ d`. Let
+`W_κ` be the evolutions of `K` parts of the Hamiltonian with links cut off at `k + r`, and `𝒮` a
+product formula of order `p ≥ 1` with `∑_{j : κ_j = κ} |a_j| ≤ γ` for every part, `γ ≥ 1`. With
+`V_μ(u) = C w! (2 + u)^w / (1 - e^{-μ})^{w+1}`, `ρ = 2 e^μ n χ (1 + K γ) |T|` and
+`A = γ^{p+1}/(p+1) 2 e p! (2 n (2 χ + 3 (d + 4 p (1 + γ χ |T|) σ)))^p (n q + 1)^p V_μ(ρ/μ)`,
+the expectation values of `O` in `U(T) x` and `𝒮(T/N)^N x` differ by at most `ε ‖O‖ ‖x‖²` if
+
+* `ℓ ≥ (2/μ) (ρ + log(8 (3 + γ) c₀ |S₀| |T| V_{μ/2}(0) / ε))`;
+* `r ≥ e² χ|T|` and `r ≥ log(16 √n c₀ |S₀| C (1 + ℓ)^w |T| / ε)`;
+* `N ≥ (4 c₀ |S₀| A |T|^{p+1} / ε)^{1/p}`. -/
+theorem norm_inner_sub_inner_formula_pow_le_light_cone
+    (hplaq : ∀ p, (plaq p).2.linkList.Nodup) (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {σ : ℝ} (hσ0 : 0 ≤ σ)
+    (hσ : ∀ e l, |halfSecondDiff (f e) l| ≤ σ) {χ : ℝ} (hχ0 : 0 ≤ χ)
+    (hχE : ∀ e, ‖t e‖ + 2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ)
+    (hχV : ∀ v, ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ χ) {n : ℕ} (hn : 3 ≤ n)
+    (hlen : ∀ p, (plaq p).2.links.card ≤ n) {q : ℕ}
+    (hqE : ∀ e, ({p | e ∈ (plaq p).2.linkList} : Finset P).card + 1 ≤ q)
+    (hqV : ∀ v, ({e | Λ.src e = v ∨ Λ.dst e = v} : Finset E).card ≤ q) {c₀ : ℝ} (hc0 : 0 ≤ c₀)
+    (hβ : ∀ p, 2 * ‖β p‖ ≤ c₀) (ht : ∀ e, ‖t e‖ ≤ c₀) {k r : ℕ} {d : ℝ} (hd0 : 0 ≤ d)
+    (hdE : ∀ e (l : ℤ), l.natAbs ≤ k → |centralDiff (f e) l| ≤ d) (hdV : ∀ v, |m v| ≤ d)
+    {K : Type*} [Fintype K] [DecidableEq K] (grpD : E ⊕ V → K) (grp : P ⊕ E → K)
+    {W : K → UnitaryFlow ℓ²(Config ℤ V E, ℂ)}
+    (hW : ∀ κ, IsGeneratedBy (configBasis ℤ V E) (W κ)
+      (truncatedPart c Λ s f m plaq β t (k + r) grpD grp κ))
+    {U : UnitaryFlow ℓ²(Config ℤ V E, ℂ)}
+    (hU : IsGeneratedBy (configBasis ℤ V E) U
+      (hermitianFermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t))
+    {S₀ : Finset (P ⊕ E)} {O : ℓ²(Config ℤ V E, ℂ) →L[ℂ] ℓ²(Config ℤ V E, ℂ)}
+    (hO : ∀ a ∉ S₀, IsAwayFrom (configBasis ℤ V E)
+      (GaugeSystem.fluxTerms (system (integerPairing c) 1 (integerPairing_one c) Λ s)
+        (τ (𝕜 := ℂ)) plaq β Λ.linkPath t) (charge V E)
+      (fun i ↦ Finset.univ.filter fun a ↦ i ∈ GaugeSystem.termSites plaq Λ.linkPath a)
+      (fun e q ↦ (q.2 e).natAbs) (GaugeSystem.fluxTermsAt plaq Λ.linkPath) O a)
+    {μ : ℝ} (hμ : 0 < μ) {C : ℝ} {w : ℕ}
+    (hball : ∀ a ∈ S₀, ∀ R : ℕ,
+      ((graphBall (GaugeSystem.termGraph plaq Λ.linkPath) a R).card : ℝ) ≤ C * (1 + R) ^ w)
+    {l : List (ℝ × K)} {γ : ℝ} (hγ : 1 ≤ γ) (hl : ∀ κ, weight l κ ≤ γ) {p : ℕ} (hp : 1 ≤ p)
+    (hS : ∀ A : K → ℓ²(Config ℤ V E, ℂ) →L[ℂ] ℓ²(Config ℤ V E, ℂ),
+      IsOrder (productFormula A l) (∑ κ, A κ) p) {T : ℝ} {N : ℕ} (hN : 0 < N)
+    {x : ℓ²(Config ℤ V E, ℂ)} {ℓ : ℕ}
+    (hx : ∀ e, (∃ a, .inl e ∈ GaugeSystem.termSites plaq Λ.linkPath a ∧ ∃ a₀ ∈ S₀,
+        (GaugeSystem.termGraph plaq Λ.linkPath).edist a₀ a ≤ ℓ) →
+      x ∈ cutoffSpace fun q ↦ (q.2 e).natAbs ≤ k)
+    {ρ A ε : ℝ} (hρ : ρ = 2 * (Real.exp μ * (n * χ)) * ((1 + Fintype.card K * γ) * |T|))
+    (hA : A = γ ^ (p + 1) / (p + 1) * (2 * Real.exp 1 * p ! *
+      (2 * n * (2 * χ + 3 * (d + 4 * p * (1 + γ * χ * |T|) * σ))) ^ p *
+        ((n * q + 1) ^ p * coneVolume C μ w (ρ / μ)))) (hε : 0 < ε)
+    (hℓ : 2 / μ * (ρ + Real.log
+      (8 * (3 + γ) * c₀ * S₀.card * |T| * coneVolume C (μ / 2) w 0 / ε)) ≤ ℓ)
+    (hr : Real.exp 2 * (χ * |T|) ≤ r)
+    (hr' : Real.log (16 * √n * c₀ * S₀.card * (C * (1 + ℓ) ^ w) * |T| / ε) ≤ r)
+    (hNε : (4 * c₀ * S₀.card * A * |T| ^ (p + 1) / ε) ^ (1 / (p : ℝ)) ≤ N) :
+    ‖⟪U T x, O (U T x)⟫_ℂ - ⟪(UnitaryFlow.formula W l (T / N) ^ N) x,
+        O ((UnitaryFlow.formula W l (T / N) ^ N) x)⟫_ℂ‖ ≤ ε * ‖O‖ * ‖x‖ ^ 2 := by
+  rw [hermitianFermionicHamiltonian_eq] at hU
+  exact (isUnitary _ 1 _ Λ s).norm_inner_sub_inner_formula_pow_le_light_cone (isFluxHeight _ 1 _ Λ s
+    natAbs_add_one_le natAbs_sub_one_le) (isFluxHeight_charge c Λ s) (isSiteHeight_charge c Λ s)
+    plaq β Λ.linkPath t hplaq (fun _ ↦ List.nodup_singleton _) hloop
+    (isCutoffOf _ 1 _ Λ s Int.natAbs (k + r)) (diagTerms_configBasis c Λ s f m)
+    (abs_halfSecondDiff_chargeEnergy_le' f m hσ0 hσ) hσ0 hχ0
+    (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
+      (fun e ↦ (le_of_eq (by simp [add_comm])).trans (hχE e)) fun v ↦ by simpa using hχV v)
+    (GaugeSystem.card_termSites_linkPath_le plaq hn hlen)
+    (GaugeSystem.card_filter_mem_termSites_linkPath_le plaq hqE hqV) hc0
+    (by rintro (p | e)
+        exacts [by simpa [GaugeSystem.fluxTermBound] using hβ p,
+          by simpa [GaugeSystem.fluxTermBound] using ht e]) grpD grp hW hU hO hμ hball hγ hl hp hS
+    hN hd0 hx (fun i hi ↦ mulNormLE_centralDiff_chargeEnergy f m hd0 hdV i fun e he ↦
+      .of_mem_cutoffSpace (hx e (he ▸ hi)) (fun q hq ↦ by
+        rw [abs_pow, abs_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hdE e _ hq) p)
+        (pow_nonneg hd0 p)) hρ hA hε hℓ hr hr' hNε
+
+end FluxMatter
+
+end LGT
+
+end

@@ -15,7 +15,7 @@ the nested commutators can still be bounded on vectors with moments of a weight.
 the algebra of this estimate.
 
 * `ProductFormula.sum_nestedNorm_le_of_seed`: the sum of the nested commutators of length `p + 1`,
-  measured by any seminorm `ν`, is at most `M p! ∑_a c_a (2 (g + δ_a))^p` if `ν` is at most `M`
+  measured by any seminorm `ν`, is at most `p! ∑_a M_a c_a (2 (g + δ_a))^p` if `ν` is at most `M_a`
   times the formal bound on the brackets that grow from the term `a`. The bounds `δ_a` of the
   commutators with the `D_i` may depend on the first term `a`, so that only terms near `a` matter.
 * `ProductFormula.IsRescaled`: let `P_i` be commuting elements, the inverses of the weights. The
@@ -40,42 +40,42 @@ section Seed
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {T I : Type*} [Fintype T] [Fintype I]
   {h : T → 𝔸} {D : I → 𝔸} {c : T → ℝ} {g : ℝ} {r : T → T → Prop} [DecidableRel r]
-  {ν : Seminorm ℝ 𝔸} {M : ℝ}
+  {ν : Seminorm ℝ 𝔸} {M : T → ℝ}
 
 /-- **The sum of the nested commutators, by their first term.** Let the `D_i` commute with each
 other and let `h_b` commute with the `[D_{i_1}, … [D_{i_n}, h_a]]` unless `r a b`, where
 `∑_{b : r a b} c_b ≤ g`. For every term `a` let `Q a n` contain the brackets that grow from `a` and
-from which `n` more commutators are formed, and let `ν` be at most `M` times the bound of the
+from which `n` more commutators are formed, and let `ν` be at most `M_a` times the bound of the
 brackets in `Q a 0`, formed with numbers `d_a(b, i)` such that `∑_i d_a(b, i) ≤ δ_a`. For `p ≥ 1`
 the sum of `ν` over the nested commutators of length `p + 1` of all terms `h_a`, `D_i` is at most
-`M p! ∑_a c_a (2 (g + δ_a))^p`. -/
+`p! ∑_a M_a c_a (2 (g + δ_a))^p`. -/
 theorem sum_nestedNorm_le_of_seed (hc : ∀ a, 0 ≤ c a) {d : T → T → I → ℝ} {δ : T → ℝ}
     (hd : ∀ a b i, 0 ≤ d a b i) (hδ : ∀ a b, ∑ i, d a b i ≤ δ a)
     (hr : ∀ a b, ¬r a b → ∀ w, Commute (h b) (adWord D w (h a)))
-    (hg : ∀ a, ∑ b with r a b, c b ≤ g) (hD : ∀ i j, Commute (D i) (D j)) (hM : 0 ≤ M)
+    (hg : ∀ a, ∑ b with r a b, c b ≤ g) (hD : ∀ i j, Commute (D i) (D j)) (hM : ∀ a, 0 ≤ M a)
     {Q : T → ℕ → Bracket T I → Prop}
-    (hν : ∀ a e, Q a 0 e → ν (e.eval h D) ≤ M * e.bound c (d a))
+    (hν : ∀ a e, Q a 0 e → ν (e.eval h D) ≤ M a * e.bound c (d a))
     (hQh : ∀ a n e b, Q a (n + 1) e → (∃ a' ∈ e.letters, r a' b) → Q a n (.lie (.term b []) e))
     (hQD : ∀ a n e i, Q a (n + 1) e → ∀ e' ∈ e.derive i, Q a n e') {p : ℕ} (hp : 1 ≤ p)
     (hQ : ∀ a, Q a p (.term a [])) :
     ∑ y, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) p (Sum.elim h D y) ≤
-      M * (p ! * ∑ a, c a * (2 * (g + δ a)) ^ p) := by
+      p ! * ∑ a, M a * (c a * (2 * (g + δ a)) ^ p) := by
   obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0)
   have hδ0 : ∀ a, 0 ≤ δ a := fun a ↦ (sum_nonneg fun i _ ↦ hd a a i).trans (hδ a a)
   have hg0 : T → 0 ≤ g := fun a ↦ (sum_nonneg fun b _ ↦ hc b).trans (hg a)
   have h1 : ∀ a, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) (q + 1) (h a) ≤
-      M * (c a * ((2 * g + δ a) ^ (q + 1) * (q + 1)!)) := fun a ↦ by
+      M a * (c a * ((2 * g + δ a) ^ (q + 1) * (q + 1)!)) := fun a ↦ by
     simpa [Bracket.eval, Bracket.bound, Bracket.letters, Nat.one_ascFactorial, mul_assoc] using
-      nestedNorm_eval_le_of_invariant hc (hd a) (hδ a) hr hg (hδ0 a) (hg0 a) hM (hν a) (hQh a)
+      nestedNorm_eval_le_of_invariant hc (hd a) (hδ a) hr hg (hδ0 a) (hg0 a) (hM a) (hν a) (hQh a)
         (hQD a) (q + 1) (.term a []) (hQ a)
   have h2 : ∀ i, nestedNorm ν (Sum.elim h D) (fun _ ↦ 1) (q + 1) (D i) ≤
-      ∑ a, M * (d a a i * (c a * ((2 * g + δ a) ^ q * q !))) := fun i ↦ by
+      ∑ a, M a * (d a a i * (c a * ((2 * g + δ a) ^ q * q !))) := fun i ↦ by
     simp only [nestedNorm, one_mul, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
       (hD _ _).lie_eq, nestedNorm_zero, sum_const_zero, add_zero]
     refine sum_le_sum fun a _ ↦ ?_
     rw [show ⁅h a, D i⁆ = -⁅D i, h a⁆ by simp only [Ring.lie_def]; noncomm_ring, nestedNorm_neg]
     refine le_of_le_of_eq (nestedNorm_eval_le_of_invariant hc (hd a) (hδ a) hr hg (hδ0 a) (hg0 a)
-      hM (hν a) (hQh a) (hQD a) q (.term a [i])
+      (hM a) (hν a) (hQh a) (hQD a) q (.term a [i])
       (hQD a q _ i (hQ a) _ (by simp [Bracket.derive]))) ?_
     simp only [Bracket.bound, Bracket.letters, List.map_cons, List.map_nil, List.prod_cons,
       List.prod_nil, List.length_singleton, Nat.one_ascFactorial]
@@ -84,13 +84,13 @@ theorem sum_nestedNorm_le_of_seed (hc : ∀ a, 0 ≤ c a) {d : T → T → I →
   simp only [Sum.elim_inl, Sum.elim_inr]
   refine (add_le_add (sum_le_sum fun a _ ↦ h1 a) ((sum_le_sum fun i _ ↦ h2 i).trans_eq
     sum_comm)).trans ?_
-  rw [← sum_add_distrib, mul_sum, mul_sum]
+  rw [← sum_add_distrib, mul_sum]
   refine sum_le_sum fun a _ ↦ ?_
   have hg0 := hg0 a
   have hδ0 := hδ0 a
   have hca := hc a
   rw [← mul_sum, ← mul_add, ← sum_mul]
-  refine mul_le_mul_of_nonneg_left ?_ hM
+  refine (mul_le_mul_of_nonneg_left ?_ (hM a)).trans_eq (mul_left_comm _ _ _)
   have h4 : (2 * g + δ a) ^ q ≤ (2 * (g + δ a)) ^ q :=
     pow_le_pow_left₀ (by positivity) (by linarith) q
   have h5 : (q ! : ℝ) ≤ (q + 1)! := Nat.cast_le.mpr (Nat.factorial_le (Nat.le_succ q))

@@ -24,8 +24,8 @@ The two corollaries after `thm:2` of Blanik, Garre-Rubio, Molnár, Pérez-Garcí
   link transformations; `thm:2` then gives `eq:13` with representations that the trivial link
   tensors force to be trivial.
 
-Normality is taken with respect to a family `𝒩` of sets of vertices, the regions "in which
-blocking results in injective tensors" (Molnár, Garre-Rubio, Pérez-García, Schuch and Cirac,
+Normality is taken with respect to a family `𝒩` of sets of vertices, the regions whose
+blocking results in an injective tensor (Molnár, Garre-Rubio, Pérez-García, Schuch and Cirac,
 arXiv:1804.04964, Section `sec:normal`; the `2 × 2` squares of arXiv:2410.18947, line 372): the
 blocked tensor of the full subgraph on every member of `𝒩` in the state `Ψ_Γ(A)` of the vertex
 tensors is injective (`LGT.PEPS.IsNormal`). The graph is big enough for `𝒩` if the two ends of
@@ -419,7 +419,7 @@ variable (Λ D) in
 entangled pair state `Ψ_Γ(A)` of the vertex tensors becomes injective after blocking each region
 of `𝒩`. The state `Ψ_Γ(A)` is read as the gauge-invariant state of the trivial link tensors
 (`LGT.PEPS.trivialLinkTensor`), as in the proof of the second corollary (arXiv:2410.18947,
-lines 1036–1038), and a region `S` as its full subgraph (`fullRegion`, lines 729–735), whose
+lines 1036–1038), and a region `S` as its full subgraph (lines 729–735), whose
 blocked tensor is `𝕋_S(A)` of `lem:blocking` (lines 701–728).
 
 Source: arXiv:2410.18947, line 372 ("the vertex tensors become injective after blocking

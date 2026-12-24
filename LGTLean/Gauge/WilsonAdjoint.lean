@@ -16,7 +16,7 @@ the adjoint of the Wilson loop. So a magnetic term `β (Tr W(p) + Tr W(p)†)` w
 is the sum of the Wilson
 loops of the two orientations of `p`, and its matrix in the product basis is Hermitian.
 
-Source: the Kogut–Susskind magnetic term `Tr(U U U† U†) + h.c.`, arXiv:1503.02312v2, `KS_Ham`.
+Source: the Kogut–Susskind magnetic term `Tr(U U U† U†) + h.c.`, arXiv:1503.02312v2, `eq:KS_Ham`.
 
 ## Main results
 

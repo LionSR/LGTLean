@@ -22,6 +22,7 @@ unitary representations", and the operators `Θ_g` of a group element are unitar
 ## Main definitions
 
 * `LGT.GaugeSystem.IsUnitaryAction` — the translations and the matter transformations are unitary.
+* `LGT.GaugeSystem.IsUnitaryAction.gaugeUnitary` — the homomorphism to the unitary group.
 
 ## Main results
 
@@ -69,6 +70,15 @@ theorem IsUnitaryAction.star_gauge (g : V → G) : star (S.gauge g : 𝒜) = S.g
     (hU.gauge_mem_unitary g)
   rw [map_inv]
   exact eq_comm.mp (Units.inv_eq_of_mul_eq_one_left h1)
+
+/-- The representation of the gauge group by unitary observables. -/
+def IsUnitaryAction.gaugeUnitary : (V → G) →* unitary 𝒜 where
+  toFun g := ⟨S.gauge g, hU.gauge_mem_unitary g⟩
+  map_one' := Subtype.ext (by simp)
+  map_mul' g h := Subtype.ext (by simp)
+
+@[simp] theorem IsUnitaryAction.coe_gaugeUnitary (g : V → G) :
+    (hU.gaugeUnitary g : 𝒜) = S.gauge g := rfl
 
 end GaugeSystem
 

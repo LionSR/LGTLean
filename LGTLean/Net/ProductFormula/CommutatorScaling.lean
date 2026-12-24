@@ -27,10 +27,14 @@ bounded by the nested commutators of length `p + 1` (`thm:comm_exp_conj`). Order
 the polynomials add up to `H`, so that `𝒮' - H 𝒮` is the sum of the remainders, and integrating
 `d/ds (e^{(t-s)H} 𝒮(s))` gives the bound.
 
-The estimates are carried out for the action of the algebra on a vector of a normed space, with an
-arbitrary seminorm on the algebra that bounds its elements along the path of the vector. The bound
-in norm is the case where the algebra acts on itself; the case where the generators act by
-commutators gives local observables (`LGTLean.Net.ProductFormula.LocalObservable`).
+The estimates are carried out under a linear map `Λ` on the algebra, with an arbitrary seminorm on
+the algebra that bounds an element between a part of the exact evolution and of the formula on its
+left and a part of the formula on its right, measured by `Λ`. For `Λ(X) = X y`, the action of the
+algebra on a vector of a normed space, this is a bound of the elements along the path of the vector.
+The bound in norm is the case where the algebra acts on itself; the case where the generators act by
+commutators gives local observables (`LGTLean.Net.ProductFormula.LocalObservable`), and for
+`Λ(X) = ⟨y, X(B) y⟩` their expectation values in a given state
+(`LGTLean.Net.ProductFormula.LocalOrder`).
 
 Two points differ from the source.
 
@@ -61,6 +65,7 @@ Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912
 
 ## Main results
 
+* `ProductFormula.norm_map_productFormula_sub_exp_le` — the error under a linear map.
 * `ProductFormula.norm_productFormula_sub_exp_smul_le` — the error on one vector of a normed space
   on which the algebra acts, with the nested commutators measured by a seminorm adapted to the
   path of the vector. The norm bounds below are the case of the vector `1` of the algebra itself.
@@ -161,25 +166,48 @@ theorem PathBound.of_norm_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall�
     refine mul_le_mul_of_nonneg_right ((h (t * u)).trans_eq ?_) (norm_nonneg T)
     rw [abs_mul, abs_of_nonneg hu.1]
 
-variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E] [CompleteSpace 𝔸]
+variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
 
-omit [CompleteSpace 𝔸] in
+/-- The map `T ↦ T y`. -/
+noncomputable def applyVector (y : E) : 𝔸 →L[ℝ] E :=
+  ((LinearMap.toSpanSingleton 𝔸 E y).restrictScalars ℝ).mkContinuous ‖y‖ fun T ↦
+    (norm_smul_le T y).trans_eq (mul_comm _ _)
+
+@[simp] theorem applyVector_apply (y : E) (T : 𝔸) : applyVector y T = T • y := rfl
+
 /-- A differentiable curve in the algebra moves a vector differentiably. -/
 theorem hasDerivAt_smul_vector {f : ℝ → 𝔸} {f' : 𝔸} {u : ℝ} (h : HasDerivAt f f' u) (y : E) :
     HasDerivAt (fun u ↦ f u • y) (f' • y) u :=
-  (((LinearMap.toSpanSingleton 𝔸 E y).restrictScalars ℝ).mkContinuous ‖y‖ fun T ↦
-    (norm_smul_le T y).trans_eq (mul_comm _ _)).hasFDerivAt.comp_hasDerivAt u h
+  (applyVector (𝔸 := 𝔸) y).hasFDerivAt.comp_hasDerivAt u h
 
-/-- The remainder of order `p` of one conjugation, multiplied by a later exponential and applied to
-a vector: `‖(e^{sX} B e^{-sX} - ∑_{i<p} s^i/i! ad_X^i B) e^{tX} y‖ ≤
-(|t| u)^p/p! ν(ad_X^p B) M e^{|t| ω}` for `s = t u`, `0 ≤ u ≤ 1`. -/
-private theorem norm_conj_remainder_smul_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowth X ω) (t : ℝ)
-    {ν : Seminorm ℝ 𝔸} {y : E} {M : ℝ} (hy : ∀ u ∈ Icc (0 : ℝ) 1, ∀ T : 𝔸,
-      ‖T • exp ((t * u) • X) • y‖ ≤ M * Real.exp (|t| * u * ω) * ν T) :
+end Path
+
+/-! ### The expansion under a linear map -/
+
+section Splitting
+
+/-- **The two parts of a product of exponentials.** `P Q = e^{tX_s} ⋯ e^{tX_1}`, cut inside or at
+the end of one of the exponentials: `P = e^{tX_s} ⋯ e^{tX_{j+1}} e^{tuX_j}` and
+`Q = e^{t(1-u)X_j} e^{tX_{j-1}} ⋯ e^{tX_1}` for some `j` and `0 ≤ u ≤ 1`. -/
+inductive IsSplitting (t : ℝ) : List 𝔸 → 𝔸 → 𝔸 → Prop
+  | nil : IsSplitting t [] 1 1
+  | here {X : 𝔸} {r : List 𝔸} {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
+      IsSplitting t (X :: r) (expProd r t * exp ((t * u) • X)) (exp ((t * (1 - u)) • X))
+  | later {X : 𝔸} {r : List 𝔸} {P Q : 𝔸} (h : IsSplitting t r P Q) :
+      IsSplitting t (X :: r) P (Q * exp (t • X))
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace 𝔸]
+
+/-- The remainder of order `p` of one conjugation, multiplied by a later exponential, under a linear
+map `Λ`: `‖Λ((e^{sX} B e^{-sX} - ∑_{i<p} s^i/i! ad_X^i B) e^{tX})‖ ≤ (|t| u)^p/p! ν(ad_X^p B) M` for
+`s = t u`, `0 ≤ u ≤ 1`. -/
+private theorem norm_map_conj_remainder_le (Λ : 𝔸 →L[ℝ] F) {X : 𝔸} (t : ℝ) {ν : Seminorm ℝ 𝔸}
+    {M : ℝ} (hΛ : ∀ u ∈ Icc (0 : ℝ) 1, ∀ T : 𝔸,
+      ‖Λ (exp ((t * u) • X) * T * exp ((t * (1 - u)) • X))‖ ≤ M * ν T) :
     ∀ (p : ℕ) (B : 𝔸), ∀ u ∈ Icc (0 : ℝ) 1,
-      ‖((exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
-          ∑ i ∈ range p, ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X)) • y‖ ≤
-        |t| ^ p * ν ((⁅X, ·⁆)^[p] B) * (M * Real.exp (|t| * ω)) * (u ^ p / p !)
+      ‖Λ ((exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
+          ∑ i ∈ range p, ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X))‖ ≤
+        |t| ^ p * ν ((⁅X, ·⁆)^[p] B) * M * (u ^ p / p !)
   | 0, B, u, hu => by
     have e : exp ((-(t * u)) • X) * exp (t • X) = exp ((t * (1 - u)) • X) := by
       let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
@@ -188,16 +216,10 @@ private theorem norm_conj_remainder_smul_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowt
       ring
     simp only [range_zero, sum_empty, sub_zero, pow_zero, Function.iterate_zero, id_eq, one_mul,
       Nat.factorial_zero, Nat.cast_one, div_one, mul_one]
-    rw [mul_assoc, e, mul_smul, mul_smul]
-    have h1 := hX (t * u)
-    have h2 := hy (1 - u) ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩ B
-    rw [abs_mul, abs_of_nonneg hu.1] at h1
-    refine (norm_smul_le _ _).trans ((mul_le_mul h1 h2 (norm_nonneg _)
-      (Real.exp_pos _).le).trans_eq ?_)
-    rw [show |t| * ω = |t| * u * ω + |t| * (1 - u) * ω by ring, Real.exp_add]
-    ring
+    rw [mul_assoc, e, mul_comm (ν B)]
+    exact hΛ u hu B
   | p + 1, B, u, hu => by
-    set K := |t| ^ (p + 1) * ν ((⁅X, ·⁆)^[p + 1] B) * (M * Real.exp (|t| * ω)) with hK
+    set K := |t| ^ (p + 1) * ν ((⁅X, ·⁆)^[p + 1] B) * M with hK
     let f : ℝ → 𝔸 := fun u ↦ (exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
           ∑ i ∈ range (p + 1), ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X)
     let f' : ℝ → 𝔸 := fun u ↦ t • ((exp ((t * u) • X) * ⁅X, B⁆ * exp ((-(t * u)) • X) -
@@ -236,9 +258,9 @@ private theorem norm_conj_remainder_smul_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowt
       simp only [Ring.lie_def, smul_mul_assoc, mul_smul_comm, neg_smul, sub_mul, mul_sub,
         add_mul, smul_sub, neg_mul, mul_neg, mul_assoc]
       abel
-    have hdy := fun u ↦ hasDerivAt_smul_vector (hd u) y
-    have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary
-      (f := fun u ↦ f u • y) (f' := fun u ↦ f' u • y)
+    have hdy := fun u ↦ Λ.hasFDerivAt.comp_hasDerivAt u (hd u)
+    exact image_norm_le_of_norm_deriv_right_le_deriv_boundary
+      (f := fun u ↦ Λ (f u)) (f' := fun u ↦ Λ (f' u))
       (B := fun u ↦ K * (u ^ (p + 1) / (p + 1)!)) (B' := fun u ↦ K * (u ^ p / p !))
       (fun u _ ↦ (hdy u).continuousAt.continuousWithinAt) (fun u _ ↦ (hdy u).hasDerivWithinAt)
       (by simp [f, sum_range_succ']) (fun u ↦ by
@@ -246,37 +268,37 @@ private theorem norm_conj_remainder_smul_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowt
         rw [Nat.factorial_succ]
         push_cast
         field_simp) (fun u hu ↦ by
-        rw [smul_assoc, norm_smul, Real.norm_eq_abs]
-        refine (mul_le_mul_of_nonneg_left (norm_conj_remainder_smul_le hX t hy p ⁅X, B⁆ u
+        rw [map_smul, norm_smul, Real.norm_eq_abs]
+        refine (mul_le_mul_of_nonneg_left (norm_map_conj_remainder_le Λ t hΛ p ⁅X, B⁆ u
           ⟨hu.1, hu.2.le⟩) (abs_nonneg t)).trans_eq ?_
         rw [hK, Function.iterate_succ_apply, pow_succ]
         ring) hu
-    exact h
 
-/-- **The commutator expansion, applied to a vector.** For `P(t) = e^{tA_s} ⋯ e^{tA_1}`, the
-coefficients `C_n` of the expansion of `P(t) B P(t)⁻¹` and a seminorm `ν` that bounds the elements
-of the algebra along the path of `y`,
-`‖(P(t) B - (∑_{n<p} t^n C_n) P(t)) y‖ ≤ |t|^p/p! α_comm(A_s, …, A_1, B) M e^{|t| ∑ ω}`. -/
-theorem norm_expProd_mul_sub_smul_le {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸}
-    {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {t : ℝ} {y : E} {M : ℝ}
-    (hy : PathBound ν t r ws y M) (p : ℕ) (B : 𝔸) :
-    ‖(expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t) • y‖ ≤
-      |t| ^ p / p ! * alphaComm ν r p B * (M * Real.exp (|t| * ws.sum)) := by
-  induction hr generalizing p B y M with
+/-- **The commutator expansion under a linear map.** For `P(t) = e^{tA_s} ⋯ e^{tA_1}`, the
+coefficients `C_n` of the expansion of `P(t) B P(t)⁻¹`, and a continuous linear map `Λ` with
+`‖Λ(P T Q)‖ ≤ M ν(T)` for all splittings `P Q` of the product and all `T`,
+`‖Λ(P(t) B - (∑_{n<p} t^n C_n) P(t))‖ ≤ |t|^p/p! α_comm(A_s, …, A_1, B) M`. -/
+theorem norm_map_expProd_mul_sub_le (Λ : 𝔸 →L[ℝ] F) {ν : Seminorm ℝ 𝔸} {t : ℝ} {M : ℝ}
+    {r : List 𝔸} (hΛ : ∀ P Q, IsSplitting t r P Q → ∀ T, ‖Λ (P * T * Q)‖ ≤ M * ν T) (p : ℕ)
+    (B : 𝔸) :
+    ‖Λ (expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t)‖ ≤
+      |t| ^ p / p ! * alphaComm ν r p B * M := by
+  induction r generalizing p B Λ with
   | nil =>
-    obtain ⟨h⟩ := hy
     rcases p with - | p
-    · simpa [mul_comm] using h B
+    · simpa [mul_comm] using hΛ 1 1 .nil B
     · simp [conjCoeff, alphaComm]
-  | @cons X ω r ws hX hr ih =>
-    obtain - | ⟨hy, hyr⟩ := hy
+  | cons X r ih =>
     set P := expProd r t with hP
     set e := exp (t • X) with he
-    set L := ws.sum
-    have hPn : ‖P‖ ≤ Real.exp (|t| * L) := norm_expProd_le h1 hr t
     -- the remainder of the first conjugation
-    have hR := norm_conj_remainder_smul_le hX t hy p B 1 (right_mem_Icc.mpr zero_le_one)
-    simp only [mul_one, one_pow, sub_mul] at hR
+    have hR := norm_map_conj_remainder_le (Λ ∘L ContinuousLinearMap.mul ℝ 𝔸 P) (X := X) t
+      (ν := ν) (M := M) (fun u hu T ↦ by
+        have := hΛ _ _ (.here hu) T
+        simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
+          using this) p B 1 (right_mem_Icc.mpr zero_le_one)
+    simp only [mul_one, one_pow, sub_mul, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.mul_apply'] at hR
     rw [mul_assoc, exp_neg_smul_mul_exp_smul, mul_one] at hR
     have key : expProd (X :: r) t * B -
         (∑ n ∈ range p, t ^ n • conjCoeff (X :: r) n B) * expProd (X :: r) t =
@@ -300,33 +322,58 @@ theorem norm_expProd_mul_sub_smul_le {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸
       simp only [sub_mul, smul_sub, sum_sub_distrib, mul_sub, sum_mul, mul_sum, smul_mul_assoc,
         mul_smul_comm, mul_assoc, ← hP, ← he]
       abel
-    rw [key, alphaComm, List.sum_cons, sum_range_succ, add_smul, sum_smul]
-    have hexp : Real.exp (|t| * (ω + L)) = Real.exp (|t| * L) * Real.exp (|t| * ω) := by
-      rw [← Real.exp_add]; ring_nf
-    have hA : ‖(P * (e * B - (∑ i ∈ range p, (t ^ i / i !) • (⁅X, ·⁆)^[i] B) * e)) • y‖ ≤
-        |t| ^ p / p ! * ν ((⁅X, ·⁆)^[p] B) * (M * Real.exp (|t| * (ω + L))) := by
-      rw [mul_smul]
-      refine (norm_smul_le _ _).trans ((mul_le_mul hPn hR (norm_nonneg _)
-        (Real.exp_pos _).le).trans_eq ?_)
-      rw [hexp]
-      ring
-    have hB : ∀ i ∈ range p, ‖((t ^ i / i !) • ((P * (⁅X, ·⁆)^[i] B -
-          (∑ n ∈ range (p - i), t ^ n • conjCoeff r n ((⁅X, ·⁆)^[i] B)) * P) * e)) • y‖ ≤
-        |t| ^ p / p ! * (p.choose i * alphaComm ν r (p - i) ((⁅X, ·⁆)^[i] B)) *
-          (M * Real.exp (|t| * (ω + L))) := by
+    rw [key, alphaComm, map_add, map_sum, sum_range_succ]
+    have hB : ∀ i ∈ range p, ‖Λ ((t ^ i / i !) • ((P * (⁅X, ·⁆)^[i] B -
+          (∑ n ∈ range (p - i), t ^ n • conjCoeff r n ((⁅X, ·⁆)^[i] B)) * P) * e))‖ ≤
+        |t| ^ p / p ! * (p.choose i * alphaComm ν r (p - i) ((⁅X, ·⁆)^[i] B)) * M := by
       intro i hi
       have hip := (mem_range.mp hi).le
-      rw [smul_assoc, mul_smul, norm_smul, norm_div, norm_pow, Real.norm_eq_abs, Real.norm_natCast]
-      refine (mul_le_mul_of_nonneg_left (ih hyr (p - i) ((⁅X, ·⁆)^[i] B))
-        (by positivity)).trans_eq ?_
-      rw [hexp, Nat.cast_choose ℝ hip, ← pow_mul_pow_sub |t| hip]
+      rw [map_smul, norm_smul, norm_div, norm_pow, Real.norm_eq_abs, Real.norm_natCast]
+      have h2 := ih (Λ ∘L (ContinuousLinearMap.mul ℝ 𝔸).flip e) (fun P Q hPQ T ↦ by
+        have := hΛ _ _ (.later hPQ) T
+        simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply,
+          ContinuousLinearMap.mul_apply', mul_assoc] using this) (p - i) ((⁅X, ·⁆)^[i] B)
+      refine (mul_le_mul_of_nonneg_left h2 (by positivity)).trans_eq ?_
+      rw [Nat.cast_choose ℝ hip, ← pow_mul_pow_sub |t| hip]
       field_simp
-    refine (norm_add_le _ _).trans ((add_le_add hA ((norm_sum_le _ _).trans
+    refine (norm_add_le _ _).trans ((add_le_add hR ((norm_sum_le _ _).trans
       (sum_le_sum hB))).trans_eq ?_)
     rw [Nat.sub_self, alphaComm_zero, Nat.choose_self, Nat.cast_one, one_mul,
       mul_add (|t| ^ p / (p ! : ℝ)), add_mul, mul_sum, sum_mul, add_comm]
+    ring
 
-end Path
+omit [CompleteSpace 𝔸] in
+/-- The bounds of a splitting in terms of the bounds along the path of a vector. -/
+theorem PathBound.norm_splitting_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+    [IsBoundedSMul 𝔸 E] {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸} {ws : List ℝ}
+    (hr : List.Forall₂ ExpGrowth r ws) {t : ℝ} {y : E} {M : ℝ} (hy : PathBound ν t r ws y M)
+    {P Q : 𝔸} (hPQ : IsSplitting t r P Q) (T : 𝔸) :
+    ‖(P * T * Q) • y‖ ≤ M * Real.exp (|t| * ws.sum) * ν T := by
+  induction hr generalizing y M P Q with
+  | nil =>
+    obtain ⟨h⟩ := hy
+    cases hPQ
+    simpa using h T
+  | @cons X ω r ws hX hr ih =>
+    obtain - | ⟨h, hyr⟩ := hy
+    rw [List.sum_cons]
+    rcases hPQ with - | @⟨_, _, u, hu⟩ | @⟨_, _, _, Q, hPQ⟩
+    · have h2 := h (1 - u) ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩ T
+      have h3 := hX (t * u)
+      rw [abs_mul, abs_of_nonneg hu.1] at h3
+      rw [mul_smul, mul_smul, mul_smul]
+      refine (norm_smul_le _ _).trans ((mul_le_mul (norm_expProd_le h1 hr t)
+        ((norm_smul_le _ _).trans (mul_le_mul h3 h2 (norm_nonneg _) (Real.exp_pos _).le))
+          (norm_nonneg _) (Real.exp_pos _).le).trans_eq ?_)
+      rw [show |t| * (ω + ws.sum) = |t| * ws.sum + (|t| * u * ω + |t| * (1 - u) * ω) by ring,
+        Real.exp_add, Real.exp_add]
+      ring
+    · rw [← mul_assoc, mul_smul]
+      refine (ih hyr hPQ).trans_eq ?_
+      rw [mul_add, Real.exp_add]
+      ring
+
+end Splitting
 
 variable [CompleteSpace 𝔸]
 
@@ -337,7 +384,9 @@ theorem norm_expProd_mul_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Foral
     (h1 : ‖(1 : 𝔸)‖ ≤ 1) (t : ℝ) (p : ℕ) (B : 𝔸) :
     ‖expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t‖ ≤
       |t| ^ p / p ! * alphaComm (normSeminorm ℝ 𝔸) r p B * Real.exp (|t| * ws.sum) := by
-  simpa using norm_expProd_mul_sub_smul_le h1 hr (PathBound.of_norm_le hr t h1) p B
+  simpa using norm_map_expProd_mul_sub_le (.id ℝ 𝔸) (M := Real.exp (|t| * ws.sum))
+    (fun P Q hPQ T ↦ by
+      simpa using (PathBound.of_norm_le hr t h1).norm_splitting_le h1 hr hPQ T) p B
 
 /-- **Commutator expansion of a conjugation of exponentials** (arXiv:1912.08854,
 `thm:comm_exp_conj`, `theory.tex`, line 221). For `P(t) = e^{tA_s} ⋯ e^{tA_1}`,
@@ -394,18 +443,16 @@ theorem genCoeff_zero (r : List 𝔸) : genCoeff r 0 = r.sum := by
 
 variable [CompleteSpace 𝔸]
 
-/-- The logarithmic derivative of a product of exponentials up to order `p`, applied to a vector. -/
-theorem norm_expProdDeriv_sub_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
-    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
-    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
-    {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {t : ℝ} {y : E} {M : ℝ}
-    (hy : PathBound ν t r ws y M) (p : ℕ) :
-    ‖(expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t) • y‖ ≤
-      |t| ^ p / p ! * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) := by
-  induction hr generalizing y M with
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The logarithmic derivative of a product of exponentials up to order `p`, under a linear map. -/
+theorem norm_map_expProdDeriv_sub_le (Λ : 𝔸 →L[ℝ] F) {ν : Seminorm ℝ 𝔸} {t : ℝ} {M : ℝ}
+    {r : List 𝔸} (hΛ : ∀ P Q, IsSplitting t r P Q → ∀ T, ‖Λ (P * T * Q)‖ ≤ M * ν T) (p : ℕ) :
+    ‖Λ (expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t)‖ ≤
+      |t| ^ p / p ! * betaComm ν r p * M := by
+  induction r generalizing Λ with
   | nil => simp [expProdDeriv, genCoeff, betaComm]
-  | @cons X ω r ws hX hr ih =>
-    obtain - | ⟨-, hyr⟩ := hy
+  | cons X r ih =>
     have key : expProdDeriv (X :: r) t -
         (∑ n ∈ range p, t ^ n • genCoeff (X :: r) n) * expProd (X :: r) t =
         (expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t) * exp (t • X) +
@@ -413,12 +460,15 @@ theorem norm_expProdDeriv_sub_smul_le {E : Type*} [NormedAddCommGroup E] [Module
             exp (t • X) := by
       simp only [expProdDeriv, genCoeff, expProd_cons, smul_add, sum_add_distrib]
       noncomm_ring
-    have hexp : Real.exp (|t| * (ω + ws.sum)) =
-        Real.exp (|t| * ω) * Real.exp (|t| * ws.sum) := by
-      rw [← Real.exp_add]; ring_nf
-    rw [key, betaComm, List.sum_cons, hexp, add_smul, mul_smul, mul_smul]
-    refine (norm_add_le _ _).trans ((add_le_add (ih hyr)
-      (norm_expProd_mul_sub_smul_le h1 hr hyr p X)).trans_eq ?_)
+    have h1 : ∀ P Q, IsSplitting t r P Q → ∀ T,
+        ‖(Λ ∘L (ContinuousLinearMap.mul ℝ 𝔸).flip (exp (t • X))) (P * T * Q)‖ ≤ M * ν T :=
+      fun P Q hPQ T ↦ by
+        have := hΛ _ _ (.later hPQ) T
+        simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply,
+          ContinuousLinearMap.mul_apply', mul_assoc] using this
+    rw [key, betaComm, map_add]
+    refine (norm_add_le _ _).trans ((add_le_add (ih _ h1)
+      (norm_map_expProd_mul_sub_le _ h1 p X)).trans_eq ?_)
     ring
 
 /-- The logarithmic derivative of a product of exponentials up to order `p`. -/
@@ -426,7 +476,9 @@ theorem norm_expProdDeriv_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Fora
     (h1 : ‖(1 : 𝔸)‖ ≤ 1) (t : ℝ) (p : ℕ) :
     ‖expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t‖ ≤
       |t| ^ p / p ! * betaComm (normSeminorm ℝ 𝔸) r p * Real.exp (|t| * ws.sum) := by
-  simpa using norm_expProdDeriv_sub_smul_le h1 hr (PathBound.of_norm_le hr t h1) p
+  simpa using norm_map_expProdDeriv_sub_le (.id ℝ 𝔸) (M := Real.exp (|t| * ws.sum))
+    (fun P Q hPQ T ↦ by
+      simpa using (PathBound.of_norm_le hr t h1).norm_splitting_le h1 hr hPQ T) p
 
 /-- **The order conditions as equations.** A product of exponentials has order `p ≥ 1` for `H`
 exactly when the coefficients `G_n` of `t^n`, `n < p`, in the expansion of `𝒮'(t) 𝒮(t)⁻¹` are
@@ -480,30 +532,27 @@ theorem isOrder_iff_genCoeff (h1 : ‖(1 : 𝔸)‖ ≤ 1) (r : List 𝔸) (H : 
     rw [sum_eq_zero fun n hn ↦ by rw [h n (mem_range.mp hn), sub_self, smul_zero]] at h2
     rw [← sub_eq_zero.mp h2.symm]
 
-/-- **Trotter error on a vector, in terms of `α_comm`.** If the product of exponentials
-`𝒮(t) = ∏_j e^{tX_j}` has order `p ≥ 1` for `H`, `‖e^{uX_j}‖ ≤ e^{|u| ω_j}`, and the seminorm `ν`
-bounds the elements of the algebra along the path of the vector `y` for the times between `0` and
-`t`, then
-`‖(𝒮(t) - e^{tH}) y‖ ≤ |t|^{p+1}/(p+1)! ∑_j α_comm(X_s, …, X_{j+1}, X_j) M e^{|t| ∑_j ω_j}`,
-with `α_comm` formed with `ν`. -/
-theorem norm_expProd_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
-    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
-    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
-    {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {H : 𝔸} {p : ℕ} (hp : 1 ≤ p)
-    (hS : IsOrder (expProd r) H p) {t : ℝ} {y : E} {M : ℝ}
-    (hy : ∀ u ∈ Icc (0 : ℝ) 1, PathBound ν (t * u) r ws y M) :
-    ‖(expProd r t - exp (t • H)) • y‖ ≤
-      |t| ^ (p + 1) / (p + 1)! * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) := by
-  have hsum : r.sum = H := (isOrder_one_iff r H).mp (hS.mono hp)
-  have hH : ExpGrowth H ws.sum := hsum ▸ expGrowth_sum h1 hr
+/-- **Trotter error under a linear map, in terms of `α_comm`.** Let the product of exponentials
+`𝒮(t) = ∏_j e^{tX_j}` have order `p ≥ 1` for `H`, and let `Λ` be a continuous linear map on the
+algebra with `‖Λ(e^{t(1-u)H} P T Q)‖ ≤ M ν(T)` for all `T`, `0 ≤ u ≤ 1` and all splittings `P Q` of
+`𝒮(t u)`. Then `‖Λ(𝒮(t) - e^{tH})‖ ≤ |t|^{p+1}/(p+1)! ∑_j α_comm(X_s, …, X_{j+1}, X_j) M`, with
+`α_comm` formed with `ν`. The seminorm bounds an element of the algebra in the middle of a path from
+the exact evolution to the product formula: for `Λ(X) = X y` this is the error on a vector, for
+`Λ(X) = ⟨y, X(B) y⟩` and an algebra that acts by commutators that of an expectation value. -/
+theorem norm_map_expProd_sub_exp_le (Λ : 𝔸 →L[ℝ] F) {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    {r : List 𝔸} {H : 𝔸} {p : ℕ} (hp : 1 ≤ p) (hS : IsOrder (expProd r) H p) {t : ℝ} {M : ℝ}
+    (hΛ : ∀ u ∈ Icc (0 : ℝ) 1, ∀ P Q, IsSplitting (t * u) r P Q → ∀ T,
+      ‖Λ (exp ((t * (1 - u)) • H) * (P * T * Q))‖ ≤ M * ν T) :
+    ‖Λ (expProd r t - exp (t • H))‖ ≤ |t| ^ (p + 1) / (p + 1)! * betaComm ν r p * M := by
   have hG := (isOrder_iff_genCoeff h1 r H hp).mp hS
   have hdefect : ∀ u ∈ Icc (0 : ℝ) 1,
-      ‖(expProdDeriv r (t * u) - H * expProd r (t * u)) • y‖ ≤
-        |t * u| ^ p / p ! * betaComm ν r p * (M * Real.exp (|t * u| * ws.sum)) := fun u hu ↦ by
-    have h := norm_expProdDeriv_sub_smul_le h1 hr (hy u hu) p
+      ‖Λ (exp ((t * (1 - u)) • H) * (expProdDeriv r (t * u) - H * expProd r (t * u)))‖ ≤
+        |t * u| ^ p / p ! * betaComm ν r p * M := fun u hu ↦ by
+    have h := norm_map_expProdDeriv_sub_le
+      (Λ ∘L ContinuousLinearMap.mul ℝ 𝔸 (exp ((t * (1 - u)) • H))) (hΛ u hu) p
     rwa [sum_congr rfl fun n hn ↦ by rw [hG n (mem_range.mp hn), smul_ite, smul_zero],
       sum_ite_eq' (range p) 0, ite_eq_left (mem_range.mpr hp), pow_zero, one_smul] at h
-  set K := |t| ^ (p + 1) * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) with hK
+  set K := |t| ^ (p + 1) * betaComm ν r p * M with hK
   have hd : ∀ u : ℝ, HasDerivAt (fun u : ℝ ↦ exp ((t * (1 - u)) • H) * expProd r (t * u))
       (t • (exp ((t * (1 - u)) • H) *
         (expProdDeriv r (t * u) - H * expProd r (t * u)))) u := fun u ↦ by
@@ -520,9 +569,9 @@ theorem norm_expProd_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 
     refine (h4.fun_mul h5).congr_deriv ?_
     simp only [smul_mul_assoc, mul_smul_comm, neg_smul, mul_sub, smul_sub, neg_mul, mul_assoc]
     abel
-  have hdy := fun u ↦ hasDerivAt_smul_vector ((hd u).sub_const (exp (t • H))) y
+  have hdy := fun u ↦ Λ.hasFDerivAt.comp_hasDerivAt u ((hd u).sub_const (exp (t • H)))
   have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary
-    (f := fun u : ℝ ↦ (exp ((t * (1 - u)) • H) * expProd r (t * u) - exp (t • H)) • y)
+    (f := fun u : ℝ ↦ Λ (exp ((t * (1 - u)) • H) * expProd r (t * u) - exp (t • H)))
     (B := fun u ↦ K * (u ^ (p + 1) / (p + 1)!)) (B' := fun u ↦ K * (u ^ p / p !))
     (fun u _ ↦ (hdy u).continuousAt.continuousWithinAt)
     (fun u _ ↦ (hdy u).hasDerivWithinAt) (by simp [expProd_zero]) (fun u ↦ by
@@ -530,21 +579,41 @@ theorem norm_expProd_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 
       rw [Nat.factorial_succ]
       push_cast
       field_simp) (fun u hu ↦ by
-      have h6 := hH (t * (1 - u))
       have h7 := hdefect u ⟨hu.1, hu.2.le⟩
-      rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hu.2.le)] at h6
       rw [abs_mul, abs_of_nonneg hu.1] at h7
-      rw [smul_assoc, mul_smul, norm_smul, Real.norm_eq_abs]
-      refine (mul_le_mul_of_nonneg_left ((norm_smul_le _ _).trans (mul_le_mul h6 h7
-        (norm_nonneg _) (Real.exp_pos _).le)) (abs_nonneg t)).trans_eq ?_
-      have h8 : Real.exp (|t| * ws.sum) =
-          Real.exp (|t| * (1 - u) * ws.sum) * Real.exp (|t| * u * ws.sum) := by
-        rw [← Real.exp_add]; ring_nf
-      rw [hK, h8, mul_pow]
+      rw [map_smul, norm_smul, Real.norm_eq_abs]
+      refine (mul_le_mul_of_nonneg_left h7 (abs_nonneg t)).trans_eq ?_
+      rw [hK, mul_pow]
       ring) (right_mem_Icc.mpr zero_le_one)
   simp only [sub_self, mul_zero, zero_smul, exp_zero, one_mul, mul_one, one_pow] at h
   refine h.trans_eq ?_
   rw [hK]
+  ring
+
+/-- **Trotter error on a vector, in terms of `α_comm`.** If the product of exponentials
+`𝒮(t) = ∏_j e^{tX_j}` has order `p ≥ 1` for `H`, `‖e^{uX_j}‖ ≤ e^{|u| ω_j}`, and the seminorm `ν`
+bounds the elements of the algebra along the path of the vector `y` for the times between `0` and
+`t`, then
+`‖(𝒮(t) - e^{tH}) y‖ ≤ |t|^{p+1}/(p+1)! ∑_j α_comm(X_s, …, X_{j+1}, X_j) M e^{|t| ∑_j ω_j}`,
+with `α_comm` formed with `ν`. -/
+theorem norm_expProd_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
+    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {H : 𝔸} {p : ℕ} (hp : 1 ≤ p)
+    (hS : IsOrder (expProd r) H p) {t : ℝ} {y : E} {M : ℝ}
+    (hy : ∀ u ∈ Icc (0 : ℝ) 1, PathBound ν (t * u) r ws y M) :
+    ‖(expProd r t - exp (t • H)) • y‖ ≤
+      |t| ^ (p + 1) / (p + 1)! * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) := by
+  have hH : ExpGrowth H ws.sum := (isOrder_one_iff r H).mp (hS.mono hp) ▸ expGrowth_sum h1 hr
+  refine norm_map_expProd_sub_exp_le (applyVector y) h1 hp hS fun u hu P Q hPQ T ↦ ?_
+  have h2 := (hy u hu).norm_splitting_le h1 hr hPQ T
+  have h3 := hH (t * (1 - u))
+  rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hu.2)] at h3
+  rw [abs_mul, abs_of_nonneg hu.1] at h2
+  rw [applyVector_apply, mul_smul]
+  refine (norm_smul_le _ _).trans ((mul_le_mul h3 h2 (norm_nonneg _)
+    (Real.exp_pos _).le).trans_eq ?_)
+  rw [show |t| * ws.sum = |t| * (1 - u) * ws.sum + |t| * u * ws.sum by ring, Real.exp_add]
   ring
 
 /-- **Trotter error in terms of `α_comm`.** If the product of exponentials `𝒮(t) = ∏_j e^{tX_j}`
@@ -772,6 +841,27 @@ theorem sum_map_abs_mul_eq [Fintype κ] (l : List (ℝ × κ)) (ω : κ → ℝ)
     rw [List.map_cons, List.sum_cons, ih]
     simp only [weight_cons, add_mul, sum_add_distrib, ite_mul, zero_mul, sum_ite_eq,
       Finset.mem_univ, ite_true]
+
+omit hA [Fintype κ] in
+/-- **Trotter error under a linear map, with commutator scaling.** Let
+`𝒮(t) = ∏_j e^{t a_j A_{k_j}}` be a product formula of order `p ≥ 1` for `H` with
+`∑_{j : k_j = k} |a_j| ≤ c`, and let the seminorm `ν` bound the elements of the algebra on the paths
+from the exact evolution to the formula, as in `ProductFormula.norm_map_expProd_sub_exp_le`. Then
+`‖Λ(𝒮(t) - e^{tH})‖ ≤ c^{p+1}/(p+1) |t|^{p+1} M ∑_{k_1, …, k_{p+1}} ν([A_{k_{p+1}}, … A_{k_1}])`. -/
+theorem norm_map_productFormula_sub_exp_le [Fintype κ] {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (Λ : 𝔸 →L[ℝ] F) {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    (hl : ∀ k, weight l k ≤ c) (hp : 1 ≤ p) (hS : IsOrder (productFormula A l) H p) {t : ℝ}
+    {M : ℝ} (hM : 0 ≤ M) (hΛ : ∀ u ∈ Icc (0 : ℝ) 1, ∀ P Q,
+      IsSplitting (t * u) (exponents A l) P Q → ∀ T,
+        ‖Λ (exp ((t * (1 - u)) • H) * (P * T * Q))‖ ≤ M * ν T) :
+    ‖Λ (productFormula A l t - exp (t • H))‖ ≤
+      c ^ (p + 1) / (p + 1) * |t| ^ (p + 1) * (∑ k, nestedNorm ν A (fun _ ↦ 1) p (A k)) * M := by
+  refine (norm_map_expProd_sub_exp_le Λ h1 hp hS hΛ).trans (mul_le_mul_of_nonneg_right ?_ hM)
+  refine (mul_le_mul_of_nonneg_left (betaComm_exponents_le_nestedNorm l hl p)
+    (by positivity)).trans_eq ?_
+  rw [Nat.factorial_succ]
+  push_cast
+  field_simp
 
 include hA hl hp hS
 

@@ -34,7 +34,7 @@ are functions of the holonomies `ℓ_f(u)` of these loops. For a tree there are 
 
 The group, the matter and the lattice are as in `LGTLean.Models.YangMills.GaugeRemoval`.
 
-Source: arXiv:1805.05190, section "Decoupling the gauge degrees of freedom", lines 227–241, and
+Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 227–241, and
 appendix `app:Elim`, for the open chain.
 
 ## Main definitions
