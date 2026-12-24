@@ -379,9 +379,8 @@ end Elimination
 
 section Free
 
-variable {E ι : Type*} [Fintype E] [DecidableEq E] [Fintype ι] [DecidableEq ι]
+variable {E ι : Type*} [Fintype E] [Fintype ι]
 
-omit [DecidableEq ι] in
 /-- Two independent choices for the links `ℓ` and for the others. -/
 theorem measurePreserving_extend {ℓ : ι → E} (hℓ : ℓ.Injective) :
     MeasurePreserving (fun p : (ι → SU2) × (E → SU2) ↦ Function.extend ℓ p.1 p.2)
@@ -424,7 +423,6 @@ theorem measurePreserving_extend {ℓ : ι → E} (hℓ : ℓ.Injective) :
   · intro e he
     rw [ite_eq_left (by simpa using he), measure_univ]
 
-omit [DecidableEq ι] in
 /-- **The average of a function of loops with a free link each**: the loop `i` contains the link
 `ℓ i` once and no other of these links. -/
 theorem integral_comp_free {ℓ : ι → E} (hℓ : ℓ.Injective) {D : (E → SU2) → ι → SU2}
