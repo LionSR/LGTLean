@@ -34,8 +34,8 @@ with `ρ < 1`:
 
 The domain is that of the vectors `O Ω`. The dynamics of the quasi-local operators and the spectral
 gap of its generator are in `LGTLean/Models/YangMills/InfiniteVolumeDynamics.lean`; that `H` is
-essentially self-adjoint on this domain is in `LGTLean/Models/YangMills/InfiniteVolumeCore.lean`. The
-gap holds on all these vectors, in particular on those of the gauge-invariant operators. The lattice
+essentially self-adjoint on this domain is in `LGTLean/Models/YangMills/InfiniteVolumeCore.lean`.
+The gap holds on all these vectors, in particular on those of the gauge-invariant operators. The lattice
 spacing is fixed.
 -/
 
