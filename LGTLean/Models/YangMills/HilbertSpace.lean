@@ -37,7 +37,8 @@ gauge-invariant states is `LGT.YangMills.groundEnergy`
 needs to be strong here.
 
 The Hilbert space `StateSpace` is the closure of the given algebraic states. If `D` is injective
-the closure of all states is `L²(G^E; ℂ^m)`; this density is neither proved nor used here.
+the closure of all states is `L²(G^E; ℂ^m)`; this density is not used here and is proved in
+`LGTLean/Models/YangMills/PhysicalSpace.lean`.
 -/
 
 open Matrix ManyBody MeasureTheory

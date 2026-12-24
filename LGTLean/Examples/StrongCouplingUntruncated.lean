@@ -32,8 +32,8 @@ The constants do not depend on the lattice. So the volume-uniform mass gap and t
 
 **Scope restriction (strong coupling, fixed lattice spacing):** the lattice spacing is fixed and `g`
 is larger than an explicit constant; nothing is said about the continuum limit. The statements are
-about the min–max values; that they are the spectrum of the self-adjoint closure is not
-formalized (`LGT.Compression.minMaxValue`). See
+about the min–max values (`LGT.Compression.minMaxValue`); that they are the eigenvalues of the
+self-adjoint closure is in `LGTLean/Examples/StrongCouplingU1Spectrum.lean`. See
 `docs/paper-gaps/zcr16_strong_coupling_string_tension.tex`.
 
 The section `LGT.Compression` states no gauge theory; it belongs with the min–max values of
