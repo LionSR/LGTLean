@@ -24,6 +24,10 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
+- `bccjk16_crossing_point.tex` (local correction, resolved): the crossing point of
+  two blocks of the Schwinger model with two flavours, from one energy in each block
+  (arXiv:1611.00705, line 195), needs the numbers of the second block in the products
+  with its chemical potentials; the printed value is off by `ν̄₀ - ν̄₁`.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
