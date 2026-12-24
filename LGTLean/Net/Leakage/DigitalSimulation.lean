@@ -56,9 +56,9 @@ estimate is first proved for bounded ones
 (`LGTLean.Net.Leakage.StrongLimit`).
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`,
-section `sec:boson_fermion_trotter`, lines 1187–1380, combine truncation and product formulas for
+section `sec:boson_fermion_trotter`, lines 1187–1383, combine truncation and product formulas for
 bosons coupled to fermions, with asymptotic bounds; for lattice gauge theories they use another
-algorithm (section `sec:sim_LGT`, lines 1095–1150). Childs, Su, Tran, Wiebe and Zhu,
+algorithm (section `sec:sim_LGT`, lines 1094–1135). Childs, Su, Tran, Wiebe and Zhu,
 arXiv:1912.08854, `theory.tex`, lines 268–291, for the product formula. The explicit total bound,
 for any order and without the norms of the `D_i`, is in neither.
 -/

@@ -28,7 +28,7 @@ where `δ` bounds the difference of the electric energies on the fluxes at most 
 error is smaller than any exponential in `N`: `n` can be taken as large as `(N - 1) / 2 - k - 1`
 and occurs through `1 / (n + 1)!`.
 
-The leakage bound is that of Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
+The truncation bound is that of Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
 `main_quantum.tex`, `thm:truncate_ham`, lines 954–971. The comparison with fluxes modulo `N` is not
 stated there; it is the finite-time form of the limit `N → ∞` of Zohar, Cirac and Reznik,
 arXiv:1503.02312v2, `progrep.tex`, lines 856–866.

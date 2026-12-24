@@ -31,7 +31,7 @@ the source gives no argument. The constant `λ|E|` multiplies the evolution by a
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, `progrep.tex`, lines 856–866, for the two
 Hamiltonians and the limit; Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
-`main_quantum.tex`, `thm:truncate_ham`, lines 954–971, for the leakage bound.
+`main_quantum.tex`, `thm:truncate_ham`, lines 954–971, for the truncation bound.
 -/
 
 open scoped lp Nat

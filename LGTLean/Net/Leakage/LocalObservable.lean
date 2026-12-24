@@ -51,7 +51,8 @@ These statements mention no gauge theory and belong in QICLean.
 raise the question: "For local observables in lattice models with a finite speed limit for
 information propagation, one intuitively expects the observable error to also have a bound that
 respects this locality." The theorem proves such a bound for bounded local observables. For the
-terms and the leakage, the same source, lines 954–971.
+terms, the leakage and the truncation, the same source, lines 593–684, 898–904
+(`thm:long_time_bound2`) and 954–971 (`thm:truncate_ham`).
 -/
 
 open LGT ProductFormula NormedSpace
