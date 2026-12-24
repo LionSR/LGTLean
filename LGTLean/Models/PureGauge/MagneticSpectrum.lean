@@ -64,18 +64,17 @@ source; they are proved here. See `docs/paper-gaps/qd_torus_scope.tex`.
 * `LGT.GroupElement.vortexEnergy_pos` — for a faithful unitary representation and `β > 0`, a
   nontrivial vortex has positive energy.
 * `LGT.GroupElement.magneticEnergy_eq_of_single` — a single vortex costs its vortex energy.
-* `LGT.GroupElement.card_mul_le_magneticEnergy_add` — every excited plaquette costs at least
-  `2β (n - m)`.
+* `LGT.GroupElement.add_card_mul_le_magneticEnergy` — every excited plaquette costs at least
+  `2β (n - m)`, also when only the vortices outside the kernel of the representation are counted.
 * `LGT.GroupElement.le_re_of_physical_inf_eigenspace_ne_bot` — the lower bound
   `2β (n - m)` on the gap of `H_B` on the gauge-invariant subspace, on any lattice.
 * `LGT.GroupElement.vortexEnergy_pos_of_map_ne_one`,
-  `LGT.GroupElement.card_mul_le_magneticEnergy_add_of_map_ne_one`,
   `LGT.GroupElement.exists_map_ne_one_of_physical_inf_eigenspace_ne_bot` — for a representation
   that is not faithful, the vortices that cost energy are those with holonomy outside its kernel.
 * `LGT.QuantumDouble.prod_holonomy_squarePlaquette` — on the torus, the product of the plaquette
   holonomies of an abelian configuration is trivial.
-* `LGT.QuantumDouble.card_excited_ne_one` — for an abelian group a configuration on the torus
-  never has exactly one excited plaquette.
+* `LGT.QuantumDouble.holonomy_eq_one_of_single` — for an abelian group a configuration on the
+  torus never has exactly one excited plaquette.
 * `LGT.QuantumDouble.magneticEnergy_vortexPair` — a pair of vortices `a`, `a⁻¹` on the torus.
 * `LGT.QuantumDouble.magneticEnergy_windingConfig` — a single vortex in the class of a
   commutator on the torus.
@@ -146,18 +145,10 @@ theorem vortexEnergy_inv (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (h : G)
   rw [vortexEnergy, vortexEnergy, ← star_trace_eq_trace_inv hD, Complex.star_def,
     Complex.conj_re]
 
-/-- A vortex whose holonomy is not trivial costs at least `2β (n - m)`, if `Re χ_D ≤ m` off the
-identity. -/
-theorem le_vortexEnergy (hβ : 0 ≤ β) {m : ℝ} (hm : ∀ h, h ≠ 1 → (D h).trace.re ≤ m) {h : G}
-    (hh : h ≠ 1) : 2 * β * (Fintype.card n - m) ≤ vortexEnergy D β h :=
-  mul_le_mul_of_nonneg_left (by linarith [hm h hh]) (by positivity)
-
-/-- For a faithful unitary representation and `β > 0`, a vortex whose holonomy is not trivial
-has positive energy. -/
-theorem vortexEnergy_pos (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hinj : Function.Injective D)
-    (hβ : 0 < β) {h : G} (hh : h ≠ 1) : 0 < vortexEnergy D β h :=
-  mul_pos (by positivity) (sub_pos.2 (lt_of_le_of_ne (re_trace_le_card hD h) fun he ↦
-    hh (eq_one_of_re_trace_eq_card hD ((injective_iff_trace_eq_card hD).1 hinj) he)))
+/-- A vortex whose character has real part at most `m` costs at least `2β (n - m)`. -/
+theorem le_vortexEnergy (hβ : 0 ≤ β) {m : ℝ} {h : G} (hm : (D h).trace.re ≤ m) :
+    2 * β * (Fintype.card n - m) ≤ vortexEnergy D β h :=
+  mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 /-- A vortex whose holonomy lies in the kernel of the representation costs nothing. -/
 theorem vortexEnergy_of_map_eq_one {h : G} (hh : D h = 1) : vortexEnergy D β h = 0 := by
@@ -168,19 +159,18 @@ theorem vortexEnergy_eq_of_map_eq {h h' : G} (hh : D h = D h') :
     vortexEnergy D β h = vortexEnergy D β h' := by
   rw [vortexEnergy, vortexEnergy, hh]
 
-/-- A vortex whose holonomy lies outside the kernel of the representation costs at least
-`2β (n - m)`, if `Re χ_D ≤ m` outside the kernel. -/
-theorem le_vortexEnergy_of_map_ne_one (hβ : 0 ≤ β) {m : ℝ}
-    (hm : ∀ h, D h ≠ 1 → (D h).trace.re ≤ m) {h : G} (hh : D h ≠ 1) :
-    2 * β * (Fintype.card n - m) ≤ vortexEnergy D β h :=
-  mul_le_mul_of_nonneg_left (by linarith [hm h hh]) (by positivity)
-
 /-- For a unitary representation and `β > 0`, a vortex has positive energy exactly when its
 holonomy lies outside the kernel of the representation; no faithfulness is assumed. -/
 theorem vortexEnergy_pos_of_map_ne_one (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hβ : 0 < β)
     {h : G} (hh : D h ≠ 1) : 0 < vortexEnergy D β h :=
   mul_pos (by positivity) (sub_pos.2 (lt_of_le_of_ne (re_trace_le_card hD h) fun he ↦
     hh ((Matrix.re_trace_eq_card_iff_of_mem_unitaryGroup (hD h)).1 he)))
+
+/-- For a faithful unitary representation and `β > 0`, a vortex whose holonomy is not trivial
+has positive energy. -/
+theorem vortexEnergy_pos (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hinj : Function.Injective D)
+    (hβ : 0 < β) {h : G} (hh : h ≠ 1) : 0 < vortexEnergy D β h :=
+  vortexEnergy_pos_of_map_ne_one hD hβ fun h1 ↦ hh (hinj (h1.trans (map_one D).symm))
 
 end Vortex
 
@@ -240,39 +230,24 @@ theorem magneticEnergy_eq_of_single {g : E → G} (i : P)
 
 variable {plaq D β}
 
-/-- **Every excited plaquette costs at least `2β (n - m)`**, if `Re χ_D ≤ m` off the identity
-and `β ≥ 0`: the energy above `-2βn|P|` is at least `2β (n - m)` times the number of plaquettes
-whose holonomy is not trivial. -/
-theorem card_mul_le_magneticEnergy_add (hβ : 0 ≤ β) {m : ℝ}
-    (hm : ∀ h, h ≠ 1 → (D h).trace.re ≤ m) (g : E → G) [DecidablePred fun i ↦
-      (plaq i).2.holonomy g ≠ 1] :
-    ((Finset.univ.filter fun i ↦ (plaq i).2.holonomy g ≠ 1).card : ℝ) *
-        (2 * β * (Fintype.card n - m)) ≤
-      magneticEnergy plaq D β g + 2 * β * Fintype.card n * Fintype.card P := by
-  rw [magneticEnergy_eq_add_sum_vortexEnergy, neg_add_cancel_comm, Finset.card_filter,
-    Nat.cast_sum, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ ↦ ?_
-  split_ifs with hi
-  · rw [Nat.cast_one, one_mul]
-    exact le_vortexEnergy hβ hm hi
-  · rw [not_not.1 hi, Nat.cast_zero, zero_mul, vortexEnergy_one]
-
-/-- **Every plaquette whose holonomy lies outside the kernel of the representation costs at least
-`2β (n - m)`**, if `Re χ_D ≤ m` outside the kernel and `β ≥ 0`. Plaquettes whose holonomy lies
-in the kernel cost nothing. -/
-theorem card_mul_le_magneticEnergy_add_of_map_ne_one (hβ : 0 ≤ β) {m : ℝ}
-    (hm : ∀ h, D h ≠ 1 → (D h).trace.re ≤ m) (g : E → G) [DecidablePred fun i ↦
-      D ((plaq i).2.holonomy g) ≠ 1] :
-    ((Finset.univ.filter fun i ↦ D ((plaq i).2.holonomy g) ≠ 1).card : ℝ) *
-        (2 * β * (Fintype.card n - m)) ≤
-      magneticEnergy plaq D β g + 2 * β * Fintype.card n * Fintype.card P := by
-  rw [magneticEnergy_eq_add_sum_vortexEnergy, neg_add_cancel_comm, Finset.card_filter,
-    Nat.cast_sum, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ ↦ ?_
-  split_ifs with hi
-  · rw [Nat.cast_one, one_mul]
-    exact le_vortexEnergy_of_map_ne_one hβ hm hi
-  · rw [Nat.cast_zero, zero_mul, vortexEnergy_of_map_eq_one (not_not.1 hi)]
+/-- **Every excited plaquette costs at least `2β (n - m)`**: let `β ≥ 0`, and let `p` hold off the
+kernel of the representation, with `Re χ_D ≤ m ≤ n` where `p` holds. The energy above `-2βn|P|`
+is at least `2β (n - m)` times the size of any set `s` of plaquettes whose holonomies satisfy `p`.
+Used with `p h` the condition `h ≠ 1`, and with `D h ≠ 1`, where vortices in the kernel cost
+nothing. -/
+theorem add_card_mul_le_magneticEnergy (hβ : 0 ≤ β) {p : G → Prop} (hp : ∀ h, ¬p h → D h = 1)
+    {m : ℝ} (hm : ∀ h, p h → (D h).trace.re ≤ m) (hmn : m ≤ Fintype.card n) {g : E → G}
+    {s : Finset P} (hs : ∀ i ∈ s, p ((plaq i).2.holonomy g)) :
+    -(2 * β * Fintype.card n * Fintype.card P) + s.card * (2 * β * (Fintype.card n - m)) ≤
+      magneticEnergy plaq D β g := by
+  have h0 : 0 ≤ 2 * β * (Fintype.card n - m) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
+  rw [magneticEnergy_eq_add_sum_vortexEnergy, ← nsmul_eq_mul]
+  refine (add_le_add_iff_left _).2 ((Finset.card_nsmul_le_sum s _ _ fun i hi ↦
+    le_vortexEnergy hβ (hm _ (hs i hi))).trans
+      (Finset.sum_le_univ_sum_of_nonneg fun i ↦ ?_))
+  by_cases hi : p ((plaq i).2.holonomy g)
+  · exact h0.trans (le_vortexEnergy hβ (hm _ hi))
+  · rw [vortexEnergy_of_map_eq_one (hp _ hi)]
 
 /-- A configuration all of whose plaquette holonomies lie in the kernel of the representation has
 the energy `-2βn|P|`. -/
@@ -288,13 +263,9 @@ theorem add_le_magneticEnergy_of_not_isFlat (hβ : 0 ≤ β) {m : ℝ}
     (hg : ¬IsFlat plaq g) :
     -(2 * β * Fintype.card n * Fintype.card P) + 2 * β * (Fintype.card n - m) ≤
       magneticEnergy plaq D β g := by
-  classical
-  have h := card_mul_le_magneticEnergy_add (plaq := plaq) hβ hm g
   obtain ⟨i, hi⟩ := not_forall.1 hg
-  have hc : (1 : ℝ) ≤ (Finset.univ.filter fun i ↦ (plaq i).2.holonomy g ≠ 1).card :=
-    Nat.one_le_cast.2 (Finset.card_pos.2 ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, hi⟩⟩)
-  have h0 : 0 ≤ 2 * β * (Fintype.card n - m) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
-  nlinarith
+  simpa using add_card_mul_le_magneticEnergy (plaq := plaq) hβ (p := (· ≠ 1))
+    (fun h hh ↦ by rw [not_not.1 hh, map_one]) hm hmn (s := {i}) (by simpa using hi)
 
 end Energy
 
@@ -395,6 +366,19 @@ theorem physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff (μ : ℂ) :
 
 variable {plaq D β}
 
+/-- **From energies to eigenvalues**: if every configuration that is not flat has an energy at
+least `-2βn|P| + b`, every gauge-invariant eigenvalue other than `-2βn|P|` is real and at least
+`-2βn|P| + b`. -/
+theorem im_eq_zero_and_le_re_of_physical_inf_eigenspace_ne_bot {b : ℝ}
+    (h : ∀ g : E → G, ¬IsFlat plaq g →
+      -(2 * β * Fintype.card n * Fintype.card P) + b ≤ magneticEnergy plaq D β g) {μ : ℂ}
+    (hμ : (pureSystem (𝕜 := ℂ) D Λ).physical ⊓
+      Module.End.eigenspace (magneticHamiltonian plaq D β) μ ≠ ⊥)
+    (hne : μ ≠ (-(2 * β * Fintype.card n * Fintype.card P) : ℝ)) :
+    μ.im = 0 ∧ -(2 * β * Fintype.card n * Fintype.card P) + b ≤ μ.re := by
+  obtain ⟨g, rfl⟩ := (physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff plaq D β μ).1 hμ
+  exact ⟨Complex.ofReal_im _, h g fun hg ↦ hne (by rw [magneticEnergy_of_isFlat plaq D β hg])⟩
+
 /-- **A lower bound on the gap of the magnetic Hamiltonian on the gauge-invariant subspace**: if
 `Re χ_D ≤ m ≤ n` off the identity and `β ≥ 0`, every gauge-invariant eigenvalue other than
 `-2βn|P|` is real and at least `-2βn|P| + 2β (n - m)`. The bound holds on any lattice; whether
@@ -405,12 +389,9 @@ theorem le_re_of_physical_inf_eigenspace_ne_bot (hβ : 0 ≤ β) {m : ℝ}
       Module.End.eigenspace (magneticHamiltonian plaq D β) μ ≠ ⊥)
     (hne : μ ≠ (-(2 * β * Fintype.card n * Fintype.card P) : ℝ)) :
     μ.im = 0 ∧ -(2 * β * Fintype.card n * Fintype.card P) + 2 * β * (Fintype.card n - m) ≤
-      μ.re := by
-  obtain ⟨g, rfl⟩ := (physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff plaq D β μ).1 hμ
-  refine ⟨Complex.ofReal_im _, ?_⟩
-  rw [Complex.ofReal_re]
-  refine add_le_magneticEnergy_of_not_isFlat hβ hm hmn fun hg ↦ hne ?_
-  rw [magneticEnergy_of_isFlat plaq D β hg]
+      μ.re :=
+  im_eq_zero_and_le_re_of_physical_inf_eigenspace_ne_bot
+    (fun _ ↦ add_le_magneticEnergy_of_not_isFlat hβ hm hmn) hμ hne
 
 /-- **A gauge-invariant excitation has a vortex outside the kernel**: if `-2βn|P| + x` with
 `x ≠ 0` is an eigenvalue of the magnetic Hamiltonian on the gauge-invariant subspace, it is the
@@ -466,18 +447,6 @@ theorem holonomy_eq_one_of_single {g : (ZMod L × ZMod L) × Bool → A} (i : ZM
   have := prod_holonomy_squarePlaquette g
   rwa [Fintype.prod_eq_single i h] at this
 
-/-- For an abelian group a configuration on the torus never has exactly one excited
-plaquette. -/
-theorem card_excited_ne_one (g : (ZMod L × ZMod L) × Bool → A)
-    [DecidablePred fun v : ZMod L × ZMod L ↦ (squarePlaquette v).holonomy g ≠ 1] :
-    (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card ≠ 1 := by
-  intro h
-  obtain ⟨i, hi⟩ := Finset.card_eq_one.1 h
-  have hmem : ∀ j, (squarePlaquette j).holonomy g ≠ 1 ↔ j = i := fun j ↦ by
-    simpa using Finset.ext_iff.1 hi j
-  exact (hmem i).2 rfl (holonomy_eq_one_of_single i fun j hj ↦
-    not_not.1 fun h' ↦ hj ((hmem j).1 h'))
-
 variable {n : Type*} [Fintype n] [DecidableEq n] {D : A →* Matrix n n ℂ} {β : ℝ}
 
 /-- **Vortices on the torus come in pairs**, for an abelian group: a configuration that is not
@@ -489,20 +458,14 @@ theorem add_two_mul_le_magneticEnergy (hβ : 0 ≤ β) {m : ℝ}
     -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
         2 * (2 * β * (Fintype.card n - m)) ≤
       magneticEnergy (squareTorusPlaquettes L) D β g := by
-  classical
-  have h := card_mul_le_magneticEnergy_add (plaq := squareTorusPlaquettes L) hβ hm g
   obtain ⟨i, hi⟩ := not_forall.1 hg
-  have hpos : 0 < (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card :=
-    Finset.card_pos.2 ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, hi⟩⟩
-  have hc : (2 : ℝ) ≤ (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card := by
-    have := card_excited_ne_one g
-    exact_mod_cast (by omega :
-      2 ≤ (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card)
-  have h0 : 0 ≤ 2 * β * (Fintype.card n - m) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
-  have h' : ((Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card : ℝ) *
-      (2 * β * (Fintype.card n - m)) ≤ magneticEnergy (squareTorusPlaquettes L) D β g +
-        2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L) := h
-  nlinarith
+  obtain ⟨j, hji, hj⟩ : ∃ j, j ≠ i ∧ (squarePlaquette j).holonomy g ≠ 1 := by
+    by_contra! h
+    exact hi (holonomy_eq_one_of_single i h)
+  have h := add_card_mul_le_magneticEnergy (plaq := squareTorusPlaquettes L) hβ (p := (· ≠ 1))
+    (fun h hh ↦ by rw [not_not.1 hh, map_one]) hm hmn (s := {j, i}) (g := g)
+    (by simpa using ⟨hj, hi⟩)
+  rwa [Finset.card_pair hji, Nat.cast_two] at h
 
 end Abelian
 
@@ -595,7 +558,7 @@ abelian group, a unitary representation, `β ≥ 0` and `L ≥ 2`: if `a` maximi
 nontrivial elements, then `-2βn L² + 2 · 2β (n - Re χ_D(a))` is a gauge-invariant eigenvalue,
 attained by a pair of vortices `a`, `a⁻¹`, and every other gauge-invariant eigenvalue above
 `-2βn L²` is real and at least as large. The gap is twice the energy of a single vortex, which
-cannot exist on the torus (`LGT.QuantumDouble.card_excited_ne_one`). Not stated in
+cannot exist on the torus (`LGT.QuantumDouble.holonomy_eq_one_of_single`). Not stated in
 arXiv:1409.3085v2; see `docs/paper-gaps/qd_torus_scope.tex`. -/
 theorem physical_gap_of_comm (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hL : 1 < L)
     (hβ : 0 ≤ β) {a : A} (ha : ∀ h, h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
@@ -608,12 +571,9 @@ theorem physical_gap_of_comm (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hL
         μ ≠ (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) : ℝ) →
         μ.im = 0 ∧ -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
           2 * vortexEnergy D β a ≤ μ.re := by
-  refine ⟨physical_inf_eigenspace_vortexPair_ne_bot hL β hD a, fun μ hμ hne ↦ ?_⟩
-  obtain ⟨g, rfl⟩ := (physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff _ D β μ).1 hμ
-  refine ⟨Complex.ofReal_im _, ?_⟩
-  rw [Complex.ofReal_re]
-  exact add_two_mul_le_magneticEnergy hβ ha (re_trace_le_card hD a) fun hg ↦
-    hne (by rw [magneticEnergy_of_isFlat _ D β hg])
+  exact ⟨physical_inf_eigenspace_vortexPair_ne_bot hL β hD a, fun μ ↦
+    im_eq_zero_and_le_re_of_physical_inf_eigenspace_ne_bot fun g ↦
+      add_two_mul_le_magneticEnergy hβ ha (re_trace_le_card hD a)⟩
 
 end Abelian
 

@@ -160,48 +160,51 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → G) (g : (ZMod L × ZMod L) ×
       (k (0, 0) * (winding g).1 * (k (0, 0))⁻¹, k (0, 0) * (winding g).2 * (k (0, 0))⁻¹) := by
   simp only [winding, rowHol_gaugeAct, colHol_gaugeAct, ZMod.natCast_self]
 
-section Flat
+section Relations
 
-variable {g : (ZMod L × ZMod L) × Bool → G} (hflat : IsFlat (squareTorusPlaquettes L) g)
-include hflat
+variable {g : (ZMod L × ZMod L) × Bool → G}
 
 /-- The relation of a flat plaquette: the two paths from its lower left to its upper right corner
 have the same holonomy. -/
-theorem plaquette_relation (v : ZMod L × ZMod L) :
+theorem plaquette_relation {v : ZMod L × ZMod L}
+    (h : (squarePlaquette v).holonomy g = 1) :
     g (v, false) * g ((v.1 + 1, v.2), true) = g (v, true) * g ((v.1, v.2 + 1), false) := by
-  have h := hflat v
-  simp only [holonomy_squarePlaquette] at h
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
+  rw [holonomy_squarePlaquette, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
   exact h
 
-/-- In a flat configuration the vertical link at `x` is the vertical link at `0` transported
-along the rows at heights `y` and `y + 1`. -/
-theorem rowHol_mul_vertical (y : ZMod L) (x : ℕ) :
+/-- If the first `x` plaquettes of the row at height `y` are flat, the vertical link at `x` is the
+vertical link at `0` transported along the rows at heights `y` and `y + 1`. -/
+theorem rowHol_mul_vertical (y : ZMod L) (x : ℕ)
+    (h : ∀ s < x, (squarePlaquette ((s : ZMod L), y)).holonomy g = 1) :
     rowHol g y x * g (((x : ZMod L), y), true) = g ((0, y), true) * rowHol g (y + 1) x := by
   induction x with
   | zero => simp
   | succ x ih =>
     rw [rowHol_succ, rowHol_succ, Nat.cast_succ, mul_assoc,
-      plaquette_relation hflat ((x : ZMod L), y), ← mul_assoc, ih, mul_assoc]
+      plaquette_relation (h x (Nat.lt_succ_self x)), ← mul_assoc,
+      ih fun s hs ↦ h s (Nat.lt_succ_of_lt hs), mul_assoc]
 
-/-- In a flat configuration the holonomy of every row, transported to the origin along the column
-`x = 0`, is the holonomy of the row `y = 0`. -/
-theorem colHol_mul_rowHol (n : ℕ) :
+/-- If the plaquettes of the first `n` rows are flat, the holonomy of the row at height `n`,
+transported to the origin along the column `x = 0`, is the holonomy of the row `y = 0`. -/
+theorem colHol_mul_rowHol (n : ℕ)
+    (h : ∀ t < n, ∀ s < L, (squarePlaquette ((s : ZMod L), (t : ZMod L))).holonomy g = 1) :
     colHol g n * rowHol g (n : ZMod L) L = rowHol g 0 L * colHol g n := by
   induction n with
   | zero => simp
   | succ n ih =>
-    have h := rowHol_mul_vertical hflat (n : ZMod L) L
-    rw [ZMod.natCast_self] at h
-    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h, ← mul_assoc, ih, mul_assoc]
+    have h' := rowHol_mul_vertical (n : ZMod L) L (h n (Nat.lt_succ_self n))
+    rw [ZMod.natCast_self] at h'
+    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h', ← mul_assoc,
+      ih fun t ht ↦ h t (Nat.lt_succ_of_lt ht), mul_assoc]
 
 /-- **The windings of a flat configuration commute.** -/
-theorem commute_winding : Commute (winding g).1 (winding g).2 := by
-  have h := colHol_mul_rowHol hflat L
+theorem commute_winding (hflat : IsFlat (squareTorusPlaquettes L) g) :
+    Commute (winding g).1 (winding g).2 := by
+  have h := colHol_mul_rowHol L fun _ _ _ _ ↦ hflat _
   rw [ZMod.natCast_self] at h
   exact h.symm
 
-end Flat
+end Relations
 
 variable [DecidableEq (ZMod L)]
 
@@ -275,7 +278,7 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       rw [rowHol_succ, ZMod.natCast_zmod_val]
     rw [mul_assoc (colHol g y.val), hR]
     split_ifs with h
-    · have hA := colHol_mul_rowHol hflat y.val
+    · have hA := colHol_mul_rowHol y.val fun _ _ _ _ ↦ hflat _
       rw [ZMod.natCast_zmod_val] at hA
       rw [h, ZMod.val_zero, rowHol_zero, mul_one, val_add_one_of_eq_zero h, hA]
       group
@@ -283,7 +286,7 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       group
   · change colHol g y.val * rowHol g y x.val * g ((x, y), true) *
         (colHol g (y + 1).val * rowHol g (y + 1) x.val)⁻¹ = if y + 1 = 0 then colHol g L else 1
-    have hT := rowHol_mul_vertical hflat y x.val
+    have hT := rowHol_mul_vertical y x.val fun _ _ ↦ hflat _
     rw [ZMod.natCast_zmod_val] at hT
     have hC : colHol g y.val * g ((0, y), true) = colHol g (y.val + 1) := by
       rw [colHol_succ, ZMod.natCast_zmod_val]

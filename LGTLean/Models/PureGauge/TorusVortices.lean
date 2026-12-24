@@ -24,7 +24,7 @@ translation the same holds for a single vortex at any plaquette. Conversely the 
 `LGT.QuantumDouble.windingConfig a b` is a single vortex of holonomy `a b a⁻¹ b⁻¹`. So the
 holonomies of single vortices on the torus are exactly the commutators of `G`; for an abelian
 group the only commutator is `1` and there is no single vortex
-(`LGT.QuantumDouble.card_excited_ne_one`).
+(`LGT.QuantumDouble.holonomy_eq_one_of_single`).
 
 **The gap.** A configuration that is not flat has either exactly one excited plaquette, whose
 holonomy is a nontrivial commutator `c`, or at least two, each costing at least the least vortex
@@ -93,39 +93,6 @@ section Relations
 
 variable {g : (ZMod L × ZMod L) × Bool → G}
 
-/-- The relation of a flat plaquette: the two paths from its lower left to its upper right corner
-have the same holonomy. -/
-theorem plaquette_relation_of_holonomy_eq_one {v : ZMod L × ZMod L}
-    (h : (squarePlaquette v).holonomy g = 1) :
-    g (v, false) * g ((v.1 + 1, v.2), true) = g (v, true) * g ((v.1, v.2 + 1), false) := by
-  rw [holonomy_squarePlaquette, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
-  exact h
-
-/-- If the first `x` plaquettes of the row at height `y` are flat, the vertical link at `x` is the
-vertical link at `0` transported along the rows at heights `y` and `y + 1`. -/
-theorem rowHol_mul_vertical_of_holonomy (y : ZMod L) (x : ℕ)
-    (h : ∀ s < x, (squarePlaquette ((s : ZMod L), y)).holonomy g = 1) :
-    rowHol g y x * g (((x : ZMod L), y), true) = g ((0, y), true) * rowHol g (y + 1) x := by
-  induction x with
-  | zero => simp
-  | succ x ih =>
-    rw [rowHol_succ, rowHol_succ, Nat.cast_succ, mul_assoc,
-      plaquette_relation_of_holonomy_eq_one (h x (Nat.lt_succ_self x)), ← mul_assoc,
-      ih fun s hs ↦ h s (Nat.lt_succ_of_lt hs), mul_assoc]
-
-/-- If the plaquettes of the first `n` rows are flat, the holonomy of the row at height `n`,
-transported to the origin along the column `x = 0`, is the holonomy of the row `y = 0`. -/
-theorem colHol_mul_rowHol_of_holonomy (n : ℕ)
-    (h : ∀ t < n, ∀ s < L, (squarePlaquette ((s : ZMod L), (t : ZMod L))).holonomy g = 1) :
-    colHol g n * rowHol g (n : ZMod L) L = rowHol g 0 L * colHol g n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h' := rowHol_mul_vertical_of_holonomy (n : ZMod L) L (h n (Nat.lt_succ_self n))
-    rw [ZMod.natCast_self] at h'
-    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h', ← mul_assoc,
-      ih fun t ht ↦ h t (Nat.lt_succ_of_lt ht), mul_assoc]
-
 /-- The group identity behind the torus constraint. -/
 private theorem eq_conj_commutator_aux {a b c r u s t r₀ f : G} (ha : a = r₀ * f)
     (hb : b = c * s) (hB : c * (r * u) = a * c) (hA : r * t = s * r₀) :
@@ -152,9 +119,9 @@ theorem exists_holonomy_neg_one_eq_conj_commutator [NeZero L]
     Prod.ext (eq_neg_of_add_eq_zero_left hc).symm (eq_neg_of_add_eq_zero_left hc).symm
   have hne : ∀ k < m, (k : ZMod (m + 1)) ≠ m := fun k hk he ↦
     natCast_add_one_ne_zero (L := m + 1) (n := k) (by omega) (by rw [he, hc])
-  have hB := colHol_mul_rowHol_of_holonomy (g := g) m fun t ht s _ ↦
+  have hB := colHol_mul_rowHol (g := g) m fun t ht s _ ↦
     h _ fun he ↦ hne t ht (by rw [hm] at he; exact congrArg Prod.snd he)
-  have hA := rowHol_mul_vertical_of_holonomy (g := g) (m : ZMod (m + 1)) m fun s hs ↦
+  have hA := rowHol_mul_vertical (g := g) (m : ZMod (m + 1)) m fun s hs ↦
     h _ fun he ↦ hne s hs (by rw [hm] at he; exact congrArg Prod.fst he)
   rw [rowHol_succ g (m : ZMod (m + 1)) m] at hB
   rw [hc] at hA
@@ -237,49 +204,6 @@ section Gap
 
 variable [NeZero L] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {β : ℝ}
 
-/-- **A configuration on the torus that is not flat costs at least the least single vortex or
-twice the least vortex**: if `Re χ_D ≤ m₁` on the nontrivial commutators, `Re χ_D ≤ m₂ ≤ n` off
-the identity and `β ≥ 0`, its energy is at least
-`-2βn L² + min (2β (n - m₁)) (2 · 2β (n - m₂))`. A single vortex has a nontrivial commutator as
-holonomy (`LGT.QuantumDouble.holonomy_mem_commutatorSet_of_single`); otherwise at least two
-plaquettes are excited. -/
-theorem add_min_le_magneticEnergy (hβ : 0 ≤ β) {m₁ m₂ : ℝ}
-    (hm₁ : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ m₁)
-    (hm₂ : ∀ h, h ≠ 1 → (D h).trace.re ≤ m₂) (hmn : m₂ ≤ Fintype.card n)
-    {g : (ZMod L × ZMod L) × Bool → G} (hg : ¬IsFlat (squareTorusPlaquettes L) g) :
-    -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
-        min (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂))) ≤
-      magneticEnergy (squareTorusPlaquettes L) D β g := by
-  classical
-  by_cases hs : ∃ i, ∀ v, v ≠ i → (squarePlaquette v).holonomy g = 1
-  · obtain ⟨i, hi⟩ := hs
-    rw [magneticEnergy_eq_of_single _ D β i hi]
-    have hi1 : (squarePlaquette i).holonomy g ≠ 1 := fun h1 ↦ hg fun v ↦ by
-      by_cases hv : v = i
-      · subst hv
-        exact h1
-      · exact hi v hv
-    have hle := hm₁ _ (holonomy_mem_commutatorSet_of_single i hi) hi1
-    have : 2 * β * (Fintype.card n - m₁) ≤ vortexEnergy D β ((squarePlaquette i).holonomy g) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    have := min_le_left (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
-    change _ ≤ _ + vortexEnergy D β ((squarePlaquette i).holonomy g)
-    linarith
-  · simp only [not_exists, not_forall] at hs
-    have h := card_mul_le_magneticEnergy_add (plaq := squareTorusPlaquettes L) hβ hm₂ g
-    have h' : ((Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card : ℝ) *
-        (2 * β * (Fintype.card n - m₂)) ≤ magneticEnergy (squareTorusPlaquettes L) D β g +
-          2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L) := h
-    obtain ⟨i, hi⟩ := not_forall.1 hg
-    obtain ⟨j, hji, hj⟩ := hs i
-    have hc : (2 : ℝ) ≤ (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card := by
-      have : 1 < (Finset.univ.filter fun v ↦ (squarePlaquette v).holonomy g ≠ 1).card :=
-        Finset.one_lt_card.2 ⟨j, by simpa using hj, i, by simpa using hi, hji⟩
-      exact_mod_cast this
-    have h0 : 0 ≤ 2 * β * (Fintype.card n - m₂) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
-    have := min_le_right (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
-    nlinarith
-
 /-- **A single vortex is a gauge-invariant excitation** of the magnetic Hamiltonian on the
 torus: for every commutator `c`, `-2βn L² + 2β (n - Re χ_D(c))` is an eigenvalue on the
 gauge-invariant subspace. -/
@@ -292,69 +216,6 @@ theorem physical_inf_eigenspace_single_ne_bot [Finite G] (β : ℝ) {c : G}
   obtain ⟨a, b, rfl⟩ := mem_commutatorSet_iff.1 hc
   rw [physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff]
   exact ⟨windingConfig a b, by rw [magneticEnergy_windingConfig, commutatorElement_def]⟩
-
-variable [Finite G]
-
-/-- **The gap of the magnetic Hamiltonian on the gauge-invariant subspace of the torus**, for any
-finite group, a unitary representation, `β ≥ 0` and `L ≥ 2`. Let `c` maximize `Re χ_D` on the
-nontrivial commutators and `a` maximize it off the identity. Then
-`-2βn L² + 2β (n - Re χ_D(c))`, a single vortex, and `-2βn L² + 2 · 2β (n - Re χ_D(a))`, a pair
-of vortices `a`, `a⁻¹`, are eigenvalues on the gauge-invariant subspace, and every other
-gauge-invariant eigenvalue than `-2βn L²` is real and at least the smaller of the two. The
-statement is meant for a nonabelian group, with `c ≠ 1`; for an abelian group the only
-commutator is `c = 1`, the bound is then trivial, and the gap is
-`LGT.QuantumDouble.physical_gap_of_comm`. For a faithful representation and
-`β > 0` the minimum is positive and is the gap (`LGT.QuantumDouble.isLeast_physical_gap`). Not
-stated in arXiv:1409.3085v2; see `docs/paper-gaps/qd_torus_scope.tex`. -/
-theorem physical_gap (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hL : 1 < L) (hβ : 0 ≤ β)
-    {a c : G} (hc : c ∈ commutatorSet G)
-    (hcmax : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ (D c).trace.re)
-    (ha : ∀ h, h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
-    (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
-        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
-          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
-            vortexEnergy D β c : ℝ) ≠ ⊥ ∧
-      (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
-        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
-          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
-            2 * vortexEnergy D β a : ℝ) ≠ ⊥ ∧
-      ∀ μ : ℂ, (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
-          Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β) μ ≠ ⊥ →
-        μ ≠ (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) : ℝ) →
-        μ.im = 0 ∧ -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
-          min (vortexEnergy D β c) (2 * vortexEnergy D β a) ≤ μ.re := by
-  refine ⟨physical_inf_eigenspace_single_ne_bot β hc,
-    physical_inf_eigenspace_vortexPair_ne_bot hL β hD a, fun μ hμ hne ↦ ?_⟩
-  obtain ⟨g, rfl⟩ := (physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff _ D β μ).1 hμ
-  refine ⟨Complex.ofReal_im _, ?_⟩
-  rw [Complex.ofReal_re]
-  exact add_min_le_magneticEnergy hβ hcmax ha (re_trace_le_card hD a) fun hg ↦
-    hne (by rw [magneticEnergy_of_isFlat _ D β hg])
-
-/-- **The gap is exactly the minimum**, for a faithful unitary representation, `β > 0`, `L ≥ 2`
-and a nonabelian group: with `c ≠ 1` maximizing `Re χ_D` on the nontrivial commutators and
-`a ≠ 1` maximizing it off the identity, the least `x ≠ 0` such that `-2βn L² + x` is an
-eigenvalue on the gauge-invariant subspace is `min (2β (n - Re χ_D(c))) (2 · 2β (n - Re χ_D(a)))`.
--/
-theorem isLeast_physical_gap (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
-    (hinj : Function.Injective D) (hL : 1 < L) (hβ : 0 < β) {a c : G}
-    (hc : c ∈ commutatorSet G) (hc1 : c ≠ 1)
-    (hcmax : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ (D c).trace.re) (ha1 : a ≠ 1)
-    (ha : ∀ h, h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
-    IsLeast {x : ℝ | x ≠ 0 ∧ (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
-        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
-          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) + x : ℝ) ≠ ⊥}
-      (min (vortexEnergy D β c) (2 * vortexEnergy D β a)) := by
-  obtain ⟨h1, h2, h3⟩ := physical_gap (β := β) hD hL hβ.le hc hcmax ha
-  have hpc := vortexEnergy_pos hD hinj hβ hc1
-  have hpa := vortexEnergy_pos hD hinj hβ ha1
-  refine ⟨?_, fun x ⟨hx, hμ⟩ ↦ ?_⟩
-  · rcases min_choice (vortexEnergy D β c) (2 * vortexEnergy D β a) with h | h <;> rw [h]
-    · exact ⟨hpc.ne', h1⟩
-    · exact ⟨by positivity, h2⟩
-  · have := (h3 _ hμ fun he ↦ hx (by exact_mod_cast add_eq_left.1 (Complex.ofReal_injective he))).2
-    rw [Complex.ofReal_re] at this
-    linarith
 
 end Gap
 
@@ -425,22 +286,41 @@ theorem add_min_le_magneticEnergy_of_map_ne_one (hβ : 0 ≤ β) {m₁ m₂ : �
     have := min_le_left (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
     change _ ≤ _ + vortexEnergy D β ((squarePlaquette i).holonomy g)
     linarith
-  · simp only [not_exists, not_forall] at hs
-    have h := card_mul_le_magneticEnergy_add_of_map_ne_one
-      (plaq := squareTorusPlaquettes L) hβ hm₂ g
-    have h' : ((Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card : ℝ) *
-        (2 * β * (Fintype.card n - m₂)) ≤ magneticEnergy (squareTorusPlaquettes L) D β g +
-          2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L) := h
-    obtain ⟨i, hi⟩ := hg
+  · obtain ⟨i, hi⟩ := hg
+    simp only [not_exists, not_forall] at hs
     obtain ⟨j, hji, hj⟩ := hs i
-    have hc : (2 : ℝ) ≤
-        (Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card := by
-      have : 1 < (Finset.univ.filter fun v ↦ D ((squarePlaquette v).holonomy g) ≠ 1).card :=
-        Finset.one_lt_card.2 ⟨j, by simpa using hj, i, by simpa using hi, hji⟩
-      exact_mod_cast this
-    have h0 : 0 ≤ 2 * β * (Fintype.card n - m₂) := mul_nonneg (by positivity) (sub_nonneg.2 hmn)
-    have := min_le_right (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂)))
-    nlinarith
+    have h := add_card_mul_le_magneticEnergy (plaq := squareTorusPlaquettes L) hβ
+      (p := (D · ≠ 1)) (fun _ ↦ not_not.1) hm₂ hmn (s := {j, i}) (g := g) (by simpa using ⟨hj, hi⟩)
+    rw [Finset.card_pair hji, Nat.cast_two] at h
+    exact (add_le_add_right (min_le_right _ _) _).trans h
+
+/-- **A configuration on the torus that is not flat costs at least the least single vortex or
+twice the least vortex**: if `Re χ_D ≤ m₁` on the nontrivial commutators, `Re χ_D ≤ m₂ ≤ n` off
+the identity and `β ≥ 0`, its energy is at least
+`-2βn L² + min (2β (n - m₁)) (2 · 2β (n - m₂))`. If no holonomy lies outside the kernel of `D`,
+some nontrivial element lies in it, so that `m₂ = n` and the bound is the ground energy. -/
+theorem add_min_le_magneticEnergy (hβ : 0 ≤ β) {m₁ m₂ : ℝ}
+    (hm₁ : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ m₁)
+    (hm₂ : ∀ h, h ≠ 1 → (D h).trace.re ≤ m₂) (hmn : m₂ ≤ Fintype.card n)
+    {g : (ZMod L × ZMod L) × Bool → G} (hg : ¬IsFlat (squareTorusPlaquettes L) g) :
+    -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
+        min (2 * β * (Fintype.card n - m₁)) (2 * (2 * β * (Fintype.card n - m₂))) ≤
+      magneticEnergy (squareTorusPlaquettes L) D β g := by
+  have hne : ∀ {h : G}, D h ≠ 1 → h ≠ 1 := fun hD h1 ↦ hD (by rw [h1, map_one])
+  by_cases h : ∃ v, D ((squarePlaquette v).holonomy g) ≠ 1
+  · exact add_min_le_magneticEnergy_of_map_ne_one hβ (fun h hc hD ↦ hm₁ h hc (hne hD))
+      (fun h hD ↦ hm₂ h (hne hD)) hmn h
+  · push Not at h
+    obtain ⟨v, hv⟩ := not_forall.1 hg
+    have hn : (Fintype.card n : ℝ) ≤ m₂ := by
+      simpa [show D ((squarePlaquette v).holonomy g) = 1 from h v] using
+        hm₂ ((squarePlaquette v).holonomy g) hv
+    have he : magneticEnergy (squareTorusPlaquettes L) D β g =
+      -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) :=
+        magneticEnergy_of_forall_map_eq_one h
+    rw [he]
+    refine add_le_of_nonpos_right ((min_le_right _ _).trans ?_)
+    rw [hmn.antisymm hn, sub_self, mul_zero, mul_zero]
 
 variable [Finite G]
 
@@ -472,6 +352,58 @@ theorem isLeast_physical_gap_of_map_ne_one (hD : ∀ g, D g ∈ Matrix.unitaryGr
     rw [he] at this
     change _ + min (vortexEnergy D β c) (2 * vortexEnergy D β a) ≤ _ at this
     linarith
+
+/-- **The gap of the magnetic Hamiltonian on the gauge-invariant subspace of the torus**, for any
+finite group, a unitary representation, `β ≥ 0` and `L ≥ 2`. Let `c` maximize `Re χ_D` on the
+nontrivial commutators and `a` maximize it off the identity. Then
+`-2βn L² + 2β (n - Re χ_D(c))`, a single vortex, and `-2βn L² + 2 · 2β (n - Re χ_D(a))`, a pair
+of vortices `a`, `a⁻¹`, are eigenvalues on the gauge-invariant subspace, and every other
+gauge-invariant eigenvalue than `-2βn L²` is real and at least the smaller of the two. The
+statement is meant for a nonabelian group, with `c ≠ 1`; for an abelian group the only
+commutator is `c = 1`, the bound is then trivial, and the gap is
+`LGT.QuantumDouble.physical_gap_of_comm`. For a faithful representation and
+`β > 0` the minimum is positive and is the gap (`LGT.QuantumDouble.isLeast_physical_gap`). Not
+stated in arXiv:1409.3085v2; see `docs/paper-gaps/qd_torus_scope.tex`. -/
+theorem physical_gap (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hL : 1 < L) (hβ : 0 ≤ β)
+    {a c : G} (hc : c ∈ commutatorSet G)
+    (hcmax : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ (D c).trace.re)
+    (ha : ∀ h, h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
+    (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
+          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
+            vortexEnergy D β c : ℝ) ≠ ⊥ ∧
+      (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
+          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
+            2 * vortexEnergy D β a : ℝ) ≠ ⊥ ∧
+      ∀ μ : ℂ, (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+          Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β) μ ≠ ⊥ →
+        μ ≠ (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) : ℝ) →
+        μ.im = 0 ∧ -(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) +
+          min (vortexEnergy D β c) (2 * vortexEnergy D β a) ≤ μ.re := by
+  exact ⟨physical_inf_eigenspace_single_ne_bot β hc,
+    physical_inf_eigenspace_vortexPair_ne_bot hL β hD a, fun μ ↦
+      im_eq_zero_and_le_re_of_physical_inf_eigenspace_ne_bot fun g ↦
+        add_min_le_magneticEnergy hβ hcmax ha (re_trace_le_card hD a)⟩
+
+/-- **The gap is exactly the minimum**, for a faithful unitary representation, `β > 0`, `L ≥ 2`
+and a nonabelian group: with `c ≠ 1` maximizing `Re χ_D` on the nontrivial commutators and
+`a ≠ 1` maximizing it off the identity, the least `x ≠ 0` such that `-2βn L² + x` is an
+eigenvalue on the gauge-invariant subspace is `min (2β (n - Re χ_D(c))) (2 · 2β (n - Re χ_D(a)))`.
+-/
+theorem isLeast_physical_gap (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hinj : Function.Injective D) (hL : 1 < L) (hβ : 0 < β) {a c : G}
+    (hc : c ∈ commutatorSet G) (hc1 : c ≠ 1)
+    (hcmax : ∀ h ∈ commutatorSet G, h ≠ 1 → (D h).trace.re ≤ (D c).trace.re) (ha1 : a ≠ 1)
+    (ha : ∀ h, h ≠ 1 → (D h).trace.re ≤ (D a).trace.re) :
+    IsLeast {x : ℝ | x ≠ 0 ∧ (pureSystem (𝕜 := ℂ) D (squareTorus L)).physical ⊓
+        Module.End.eigenspace (magneticHamiltonian (squareTorusPlaquettes L) D β)
+          (-(2 * β * Fintype.card n * Fintype.card (ZMod L × ZMod L)) + x : ℝ) ≠ ⊥}
+      (min (vortexEnergy D β c) (2 * vortexEnergy D β a)) :=
+  have hne : ∀ {h : G}, D h ≠ 1 → h ≠ 1 := fun hD h1 ↦ hD (by rw [h1, map_one])
+  have hne' : ∀ {h : G}, h ≠ 1 → D h ≠ 1 := fun h1 hD ↦ h1 (hinj (hD.trans (map_one D).symm))
+  isLeast_physical_gap_of_map_ne_one hD hL hβ hc (hne' hc1) (fun h hh h1 ↦ hcmax h hh (hne h1))
+    (hne' ha1) fun h h1 ↦ ha h (hne h1)
 
 /-- **The exact gap when every commutator lies in the kernel**, for a unitary representation,
 `β > 0` and `L ≥ 2`: if `D` is trivial on the commutators of `G` (for instance if `G` or the image
