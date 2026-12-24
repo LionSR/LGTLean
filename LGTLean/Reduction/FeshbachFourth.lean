@@ -24,13 +24,19 @@ vector `φ' = φ + ½ A φ` satisfies `‖H_eff φ' - z φ'‖ ≤ 32 v⁵ / Δ�
 every eigenvalue `e` of a symmetric `H` with `2 |e| ≤ Δ` lies within `32 v⁵ / Δ⁴` of an
 eigenvalue of `H_eff` on `K`.
 
-The proof follows the Feshbach–Schur map without inverting `H - z` on `Kᗮ`. With
-`T y = R (V - z) y`, the component `χ` of `ψ` along `Kᗮ` is compared with the truncated Neumann
-series `-ξ + T ξ - T² ξ`, `ξ = R V φ`; the gap gives `‖χ + ξ - T ξ + T² ξ‖ = O(v⁴ / Δ⁴) ‖φ‖`.
-The component along `K` then reads `z φ = B φ + C φ - z A φ + O(v⁵ / Δ⁴) ‖φ‖`, the third-order
-term `P V R V R V P` having dropped out. The energy-dependent term `-z A φ` is replaced by
-`-A B φ` with the second-order bound `z φ = B φ + O(v³ / Δ²)` of `LGT.Feshbach`, and the dressing
-`φ' = (1 + ½ A) φ` symmetrizes `B + C - A B` into `H_eff` up to `O(v⁶ / Δ⁵)`.
+The residual bound is proved for `H₀ + D + V` with an operator `D` commuting with `P` and `R`,
+`‖D‖ ≤ d`, `‖D V - V D‖ ≤ c` and `4 (v + d) ≤ Δ` (`norm_fourthOrder_add_sub_smul_le`, used in
+`Reduction/FeshbachFourthDiagonal.lean`); the statement above is the case `D = 0`. The proof
+follows the Feshbach–Schur map without inverting `H - z` on `Kᗮ`. With `G = D - z` and
+`T y = R (V + G) y`, the component `χ` of `ψ` along `Kᗮ` is compared with the truncated Neumann
+series `-ξ + T ξ - T² ξ`, `ξ = R V φ`; the gap gives
+`‖χ + ξ - T ξ + T² ξ‖ = O(v (v + d)³ / Δ⁴) ‖φ‖` (`norm_tail_le`). The component along `K` then
+reads `-G φ = B φ + C φ + A G φ + ε` (`norm_component_sub_le`), the third-order term
+`P V R V R V P` having dropped out: `G` reaches `φ` through `R` and `V` at the cost of commutators
+`[D, V]`, and `G φ = -P V χ` is of second order, so that `G` is never applied to a remainder of
+order lower than three. The energy-dependent term `A G φ` is replaced by `-A B φ`, and the dressing
+`φ' = (1 + ½ A) φ` symmetrizes `B + C - A B` into `H_eff` up to `O(v⁶ / Δ⁵)` and the commutator
+`½ [D, A] φ` (`norm_dressed_sub_le`).
 
 The converse direction, with multiplicities, and the error `O(v⁶ / Δ⁵)` when the words of order
 five vanish, are in `LGT.Feshbach` (`Reduction/FeshbachFourthConverse.lean`), by a min–max
@@ -59,7 +65,9 @@ arXiv:1105.0675 (the terms of order four of the series of the effective Hamilton
 
 * `LGT.Feshbach.isSymmetric_resolvent` — the reduced resolvent is symmetric.
 * `LGT.Feshbach.isSymmetric_fourthOrder` — `H_eff` is symmetric.
-* `LGT.Feshbach.norm_fourthOrder_sub_smul_le` — the residual bound for the dressed vector.
+* `LGT.Feshbach.norm_fourthOrder_add_sub_smul_le` — the residual bound for the dressed vector,
+  with a term `D` commuting with `P` and `R`; `LGT.Feshbach.norm_fourthOrder_sub_smul_le` — the
+  case `D = 0`.
 * `LGT.Feshbach.exists_hasEigenvalue_fourthOrderOn` — every eigenvalue of `H` with
   `2 |e| ≤ Δ` is within `32 v⁵ / Δ⁴` of an eigenvalue of `H_eff` on `K`.
 -/
@@ -168,26 +176,25 @@ theorem norm_resolvent_apply_le [K.HasOrthogonalProjection] {H₀ R : E →ₗ[�
 
 omit [InnerProductSpace ℂ E] in
 /-- A composition step of operator bounds. -/
-private theorem norm_le_chain {f : E → E} {c : ℝ} (hf : ∀ x, ‖f x‖ ≤ c * ‖x‖) (hc : 0 ≤ c)
-    {x : E} {b : ℝ} (hx : ‖x‖ ≤ b) : ‖f x‖ ≤ c * b :=
+theorem norm_apply_le_mul {f : E → E} {c : ℝ} (hf : ∀ x, ‖f x‖ ≤ c * ‖x‖) (hc : 0 ≤ c) {x : E}
+    {b : ℝ} (hx : ‖x‖ ≤ b) : ‖f x‖ ≤ c * b :=
   (hf x).trans (mul_le_mul_of_nonneg_left hx hc)
 
 section Bounds
 
 variable [K.HasOrthogonalProjection] {V R : E →ₗ[ℂ] E} {v r : ℝ}
 
-private theorem norm_starProjection_le' (x : E) : ‖K.starProjection x‖ ≤ 1 * ‖x‖ := by
-  rw [one_mul]
-  exact K.norm_starProjection_apply_le x
+private theorem norm_proj_le {x : E} {b : ℝ} (hx : ‖x‖ ≤ b) :
+    ‖K.starProjection x‖ ≤ b :=
+  (K.norm_starProjection_apply_le x).trans hx
 
 /-- `‖B x‖ ≤ v² / Δ ‖x‖`, written with `r = 1 / Δ`. -/
 theorem norm_effective_apply_le (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r)
     (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (x : E) :
     ‖effective K V R x‖ ≤ v * (v * r) * ‖x‖ := by
   rw [effective_apply, norm_neg]
-  refine (norm_le_chain norm_starProjection_le' zero_le_one (norm_le_chain hv hv0
-    (norm_le_chain hRb hr (norm_le_chain hv hv0 (norm_le_chain norm_starProjection_le'
-    zero_le_one le_rfl))))).trans_eq ?_
+  refine (norm_proj_le (norm_apply_le_mul hv hv0 (norm_apply_le_mul hRb hr
+    (norm_apply_le_mul hv hv0 (K.norm_starProjection_apply_le x))))).trans_eq ?_
   ring
 
 /-- `‖A x‖ ≤ v² / Δ² ‖x‖`, written with `r = 1 / Δ`. -/
@@ -195,61 +202,411 @@ theorem norm_admixture_apply_le (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * �
     (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (x : E) :
     ‖admixture K V R x‖ ≤ (v * r) ^ 2 * ‖x‖ := by
   rw [admixture_apply]
-  refine (norm_le_chain norm_starProjection_le' zero_le_one (norm_le_chain hv hv0
-    (norm_le_chain hRb hr (norm_le_chain hRb hr (norm_le_chain hv hv0
-    (norm_le_chain norm_starProjection_le' zero_le_one le_rfl)))))).trans_eq ?_
+  refine (norm_proj_le (norm_apply_le_mul hv hv0 (norm_apply_le_mul hRb hr
+    (norm_apply_le_mul hRb hr (norm_apply_le_mul hv hv0
+      (K.norm_starProjection_apply_le x)))))).trans_eq ?_
   ring
 
 /-- `‖C x‖ ≤ v⁴ / Δ³ ‖x‖`, written with `r = 1 / Δ`. -/
 theorem norm_connectedFourth_apply_le (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r)
     (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (x : E) :
     ‖connectedFourth K V R x‖ ≤ v * (v * r) ^ 3 * ‖x‖ := by
+  have hRV : ∀ {y : E} {b : ℝ}, ‖y‖ ≤ b → ‖R (V y)‖ ≤ r * (v * b) := fun h ↦
+    norm_apply_le_mul hRb hr (norm_apply_le_mul hv hv0 h)
   rw [connectedFourth_apply, norm_neg]
-  refine (norm_le_chain norm_starProjection_le' zero_le_one (norm_le_chain hv hv0
-    (norm_le_chain hRb hr (norm_le_chain hv hv0 (norm_le_chain hRb hr (norm_le_chain hv hv0
-    (norm_le_chain hRb hr (norm_le_chain hv hv0
-    (norm_le_chain norm_starProjection_le' zero_le_one le_rfl))))))))).trans_eq ?_
+  refine (norm_proj_le (norm_apply_le_mul hv hv0
+    (hRV (hRV (hRV (K.norm_starProjection_apply_le x)))))).trans_eq ?_
   ring
 
 end Bounds
 
-/-- **The truncated Neumann series of the Feshbach–Schur map.** For an eigenvector
-`ψ = φ + χ` of `H₀ + V` with eigenvalue `z`, `φ ∈ K`, `χ ∈ Kᗮ`, under `P V P = 0` and with
-`ξ = R V φ`, `τ₁ = R V ξ - z R ξ`, `τ₂ = R V τ₁ - z R τ₁` and `η = χ + ξ - τ₁ + τ₂`,
-`H₀ η = z φ + z η - V η + P V ξ - P V τ₁ + (V τ₂ - z τ₂)`. Bravyi–DiVincenzo–Loss,
+/-! ### The residual of the dressed vector -/
+
+section Residual
+
+omit [InnerProductSpace ℂ E] in
+private theorem norm_smul_le_of_le [NormedSpace ℂ E] {a : ℂ} {x : E} {α b : ℝ} (ha : ‖a‖ ≤ α)
+    (hx : ‖x‖ ≤ b) : ‖a • x‖ ≤ α * b :=
+  (norm_smul_le a x).trans (mul_le_mul ha hx (norm_nonneg _) ((norm_nonneg _).trans ha))
+
+variable [K.HasOrthogonalProjection] {H₀ D V R G : E →ₗ[ℂ] E}
+
+omit [K.HasOrthogonalProjection] in
+/-- **The gap on a vector of `Kᗮ`**: if `⟨y, H₀ y⟩ ≤ ‖y‖ (a ‖y‖ + b)`, then
+`(Δ - a) ‖y‖ ≤ b`. -/
+private theorem sub_mul_norm_le_of_re_inner_le {Δ a b : ℝ}
+    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) {y : E} (hy : y ∈ Kᗮ) (hb : 0 ≤ b)
+    (h : RCLike.re ⟪y, H₀ y⟫_ℂ ≤ ‖y‖ * (a * ‖y‖ + b)) : (Δ - a) * ‖y‖ ≤ b := by
+  have hg := (hgap y hy).trans h
+  rcases (norm_nonneg y).eq_or_lt with h0 | hpos
+  · rwa [← h0, mul_zero]
+  · nlinarith
+
+/-- **The truncated Neumann series of the Feshbach–Schur map**, with the operator `G = D - z` in
+place of `-z`. For `ψ = φ + χ` with `(H₀ + V + G) ψ = 0`, `φ ∈ K`, `P V φ = 0`, `G` commuting with
+`R`, and `ξ = R V φ`, `τ₁ = R (V ξ + G ξ)`, `τ₂ = R (V τ₁ + G τ₁)`, `η = χ + ξ - τ₁ + τ₂`,
+`H₀ η = -G φ - G η - V η + P V ξ - P V τ₁ + (V τ₂ + G τ₂)`. Bravyi–DiVincenzo–Loss,
 arXiv:1105.0675 (the Feshbach–Schur map, expanded to fourth order). -/
-private theorem apply_eta_eq [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[ℂ] E}
-    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {z : ℂ} {φ χ ξ τ₁ τ₂ : E}
-    (hφ0 : H₀ φ = 0) (h1φ : K.starProjection (V φ) = 0)
-    (hψ : H₀ (φ + χ) + V (φ + χ) = z • (φ + χ)) (hξ : ξ = R (V φ))
-    (hτ₁ : τ₁ = R (V ξ) - z • R ξ) (hτ₂ : τ₂ = R (V τ₁) - z • R τ₁) :
-    H₀ (χ + ξ - τ₁ + τ₂) = z • φ + z • (χ + ξ - τ₁ + τ₂) - V (χ + ξ - τ₁ + τ₂) +
-      K.starProjection (V ξ) - K.starProjection (V τ₁) + (V τ₂ - z • τ₂) := by
+private theorem apply_eta_eq (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x)
+    (hGR : ∀ x, G (R x) = R (G x)) {φ χ ξ τ₁ τ₂ : E} (hφ0 : H₀ φ = 0)
+    (h1φ : K.starProjection (V φ) = 0) (hψ : H₀ (φ + χ) + V (φ + χ) + G (φ + χ) = 0)
+    (hξ : ξ = R (V φ)) (hτ₁ : τ₁ = R (V ξ + G ξ)) (hτ₂ : τ₂ = R (V τ₁ + G τ₁)) :
+    H₀ (χ + ξ - τ₁ + τ₂) = -G φ - G (χ + ξ - τ₁ + τ₂) - V (χ + ξ - τ₁ + τ₂) +
+      K.starProjection (V ξ) - K.starProjection (V τ₁) + (V τ₂ + G τ₂) := by
   have hP0 : ∀ x, K.starProjection (R x) = 0 := fun x ↦
     (K.starProjection_apply_eq_zero_iff).mpr (hR x).1
   have hHξ : H₀ ξ = V φ := by rw [hξ, (hR _).2, h1φ, sub_zero]
-  have hPξ : K.starProjection ξ = 0 := by rw [hξ, hP0]
-  have hHτ₁ : H₀ τ₁ = V ξ - K.starProjection (V ξ) - z • ξ := by
-    rw [hτ₁, map_sub, map_smul, (hR _).2, (hR _).2, hPξ, sub_zero]
-  have hPτ₁ : K.starProjection τ₁ = 0 := by
-    rw [hτ₁, map_sub, map_smul, hP0, hP0, smul_zero, sub_zero]
-  have hHτ₂ : H₀ τ₂ = V τ₁ - K.starProjection (V τ₁) - z • τ₁ := by
-    rw [hτ₂, map_sub, map_smul, (hR _).2, (hR _).2, hPτ₁, sub_zero]
-  rw [map_add, map_add, hφ0, zero_add] at hψ
+  have hHτ₁ : H₀ τ₁ = V ξ + G ξ - K.starProjection (V ξ) := by
+    rw [hτ₁, (hR _).2, map_add, hξ, hGR, hP0, add_zero]
+  have hHτ₂ : H₀ τ₂ = V τ₁ + G τ₁ - K.starProjection (V τ₁) := by
+    rw [hτ₂, (hR _).2, map_add, hτ₁, hGR, hP0, add_zero]
+  rw [map_add, map_add, map_add, hφ0, zero_add] at hψ
   simp only [map_add, map_sub, hHξ, hHτ₁, hHτ₂]
   linear_combination (norm := module) hψ
+
+/-- **The remainder along `Kᗮ`.** Under the hypotheses of `apply_eta_eq`, with the gap
+`H₀ ≥ Δ` on `Kᗮ`, `‖V‖ ≤ v`, `‖G‖ ≤ g`, `‖R‖ ≤ r = 1 / Δ`, `t = (v + g) r ≤ 2 s` and
+`4 s ≤ 1`: `‖χ + ξ - τ₁ + τ₂‖ ≤ 16 s³ (v / Δ) ‖φ‖`. -/
+private theorem norm_tail_le (hK : ∀ x ∈ K, H₀ x = 0) {Δ v g r w t s : ℝ}
+    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hg0 : 0 ≤ g) (hGb : ∀ x, ‖G x‖ ≤ g * ‖x‖)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x)
+    (hGR : ∀ x, G (R x) = R (G x)) (h1 : ∀ x ∈ K, K.starProjection (V x) = 0) (hr : 0 ≤ r)
+    (hrΔ : r * Δ = 1) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r) (ht : t = w + g * r)
+    (ht2 : t ≤ 2 * s) (hs4 : 4 * s ≤ 1) {φ χ ξ τ₁ τ₂ : E} (hφK : φ ∈ K) (hχ : χ ∈ Kᗮ)
+    (hGφK : G φ ∈ K) (hψ : H₀ (φ + χ) + V (φ + χ) + G (φ + χ) = 0) (hξ : ξ = R (V φ))
+    (hτ₁ : τ₁ = R (V ξ + G ξ)) (hτ₂ : τ₂ = R (V τ₁ + G τ₁)) :
+    ‖χ + ξ - τ₁ + τ₂‖ ≤ 16 * s ^ 3 * (w * ‖φ‖) := by
+  have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
+  have ht0 : 0 ≤ t := by rw [ht]; positivity
+  have hT : ∀ y, ‖R (V y + G y)‖ ≤ t * ‖y‖ := fun y ↦
+    (norm_apply_le_mul hRb hr (norm_add_le_of_le (hv y) (hGb y))).trans_eq (by rw [ht, hw]; ring)
+  have hξb : ‖ξ‖ ≤ w * ‖φ‖ :=
+    hξ ▸ (norm_apply_le_mul hRb hr (hv φ)).trans_eq (by rw [hw]; ring)
+  have hτ₂b : ‖τ₂‖ ≤ t * (t * (w * ‖φ‖)) := by
+    rw [hτ₂, hτ₁]
+    exact norm_apply_le_mul hT ht0 (norm_apply_le_mul hT ht0 hξb)
+  have hηK : χ + ξ - τ₁ + τ₂ ∈ Kᗮ := by
+    rw [hτ₂, hτ₁, hξ]
+    exact add_mem (sub_mem (add_mem hχ (hR _).1) (hR _).1) (hR _).1
+  have key := apply_eta_eq hR hGR (hK φ hφK) (h1 φ hφK) hψ hξ hτ₁ hτ₂
+  generalize χ + ξ - τ₁ + τ₂ = η at key hηK ⊢
+  have hin : RCLike.re ⟪η, H₀ η⟫_ℂ ≤ ‖η‖ * ((v + g) * ‖η‖ + (v + g) * ‖τ₂‖) := by
+    have o : ∀ x ∈ K, ⟪η, x⟫_ℂ = 0 := fun x hx ↦ Submodule.inner_left_of_mem_orthogonal hx hηK
+    have hre : ⟪η, H₀ η⟫_ℂ = ⟪η, -G η - V η + (V τ₂ + G τ₂)⟫_ℂ := by
+      rw [key]
+      simp only [inner_add_right, inner_sub_right, inner_neg_right, o _ hGφK,
+        o _ (K.starProjection_apply_mem _)]
+      ring
+    rw [hre]
+    exact (re_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
+      ((norm_add_le_of_le (norm_sub_le_of_le ((norm_neg _).trans_le (hGb η)) (hv η))
+        (norm_add_le_of_le (hv τ₂) (hGb τ₂))).trans_eq (by ring)) (norm_nonneg _))
+  have h := mul_le_mul_of_nonneg_left
+    (sub_mul_norm_le_of_re_inner_le hgap hηK (by positivity) hin) hr
+  have e1 : r * ((Δ - (v + g)) * ‖η‖) = (1 - t) * ‖η‖ := by
+    rw [ht, hw]
+    linear_combination ‖η‖ * hrΔ
+  have e2 : r * ((v + g) * ‖τ₂‖) = t * ‖τ₂‖ := by rw [ht, hw]; ring
+  rw [e1, e2] at h
+  calc ‖η‖ ≤ 2 * t * ‖τ₂‖ := by
+        nlinarith only [h, norm_nonneg η, ht2, hs4, norm_nonneg τ₂, ht0]
+    _ ≤ 2 * t * (t * (t * (w * ‖φ‖))) := by gcongr
+    _ = 2 * t ^ 3 * (w * ‖φ‖) := by ring
+    _ ≤ 2 * (2 * s) ^ 3 * (w * ‖φ‖) := by gcongr
+    _ = _ := by ring
+
+/-- **The component along `K`.** Under the hypotheses of `norm_tail_le`, with `P V R V R V P = 0`,
+`G` commuting with `P` up to `G φ ∈ K`, `G φ = -P V χ`, `‖G φ‖ ≤ 4 v w ‖φ‖` and
+`‖G V x - V G x‖ ≤ c ‖x‖`: `-G φ = B φ + C φ + A G φ + ε` with
+`‖ε‖ ≤ (28 v w s³ + 2 κ w) ‖φ‖`, `κ = c / Δ`. -/
+private theorem norm_component_sub_le {v g c r w t s κ : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hg0 : 0 ≤ g) (hGb : ∀ x, ‖G x‖ ≤ g * ‖x‖) (hc0 : 0 ≤ c)
+    (hGc : ∀ x, ‖G (V x) - V (G x)‖ ≤ c * ‖x‖) (hGR : ∀ x, G (R x) = R (G x))
+    (h3 : ∀ x ∈ K, K.starProjection (V (R (V (R (V x))))) = 0) (hr : 0 ≤ r)
+    (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r) (hκ : κ = c * r) (ht : t = w + g * r)
+    (hws : w ≤ s) (ht2 : t ≤ 2 * s) (hs4 : 4 * s ≤ 1) {φ χ ξ τ₁ τ₂ : E} (hφK : φ ∈ K)
+    (hGφK : G φ ∈ K) (hGφ : G φ = -K.starProjection (V χ))
+    (hGφb : ‖G φ‖ ≤ 4 * v * w * ‖φ‖) (hξ : ξ = R (V φ)) (hτ₁ : τ₁ = R (V ξ + G ξ))
+    (hτ₂ : τ₂ = R (V τ₁ + G τ₁)) (hηb : ‖χ + ξ - τ₁ + τ₂‖ ≤ 16 * s ^ 3 * (w * ‖φ‖)) :
+    ‖-G φ - (effective K V R φ + connectedFourth K V R φ + admixture K V R (G φ))‖ ≤
+      (28 * (v * w * s ^ 3) + 2 * (κ * w)) * ‖φ‖ := by
+  have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
+  have hκ0 : 0 ≤ κ := hκ ▸ mul_nonneg hc0 hr
+  have ht0 : 0 ≤ t := by rw [ht]; positivity
+  have hs0 : 0 ≤ s := hw0.trans hws
+  have hPφ : K.starProjection φ = φ := Submodule.starProjection_eq_self_iff.mpr hφK
+  obtain ⟨η, hη⟩ : ∃ η, η = χ + ξ - τ₁ + τ₂ := ⟨_, rfl⟩
+  rw [← hη] at hηb
+  -- the commutators of `G` with `V`
+  obtain ⟨κφ, hκφ⟩ : ∃ y, y = G (V φ) - V (G φ) := ⟨_, rfl⟩
+  obtain ⟨κξ, hκξ⟩ : ∃ y, y = G (V ξ) - V (G ξ) := ⟨_, rfl⟩
+  have hGξ : G ξ = R (V (G φ) + κφ) := by rw [hξ, hGR, hκφ, add_sub_cancel]
+  have hGτ₁ : G τ₁ = R (V (G ξ) + κξ + G (G ξ)) := by
+    rw [hτ₁, hGR, map_add, hκξ, add_sub_cancel]
+  have hrel : -G φ - (effective K V R φ + connectedFourth K V R φ + admixture K V R (G φ)) =
+      K.starProjection (V η) + K.starProjection (V (R (R κφ))) -
+        K.starProjection (V (R (V (R (G ξ))))) - K.starProjection (V (R (G τ₁))) := by
+    have hPVτ₁ : K.starProjection (V τ₁) =
+        admixture K V R (G φ) + K.starProjection (V (R (R κφ))) := by
+      rw [hτ₁, hGξ, admixture_apply, Submodule.starProjection_eq_self_iff.mpr hGφK]
+      simp only [map_add]
+      rw [hξ, h3 φ hφK, zero_add]
+    have hPVτ₂ : K.starProjection (V τ₂) = -connectedFourth K V R φ +
+        K.starProjection (V (R (V (R (G ξ))))) + K.starProjection (V (R (G τ₁))) := by
+      rw [hτ₂, connectedFourth_apply, hPφ, neg_neg, ← hξ]
+      simp only [map_add]
+      rw [show V τ₁ = V (R (V ξ)) + V (R (G ξ)) by rw [hτ₁, map_add, map_add]]
+      simp only [map_add]
+    rw [hGφ, neg_neg, ← hGφ, show χ = η - ξ + τ₁ - τ₂ by rw [hη]; abel, effective_apply, hPφ, ← hξ]
+    simp only [map_add, map_sub, hPVτ₁, hPVτ₂]
+    abel
+  rw [hrel]
+  -- bounds on the four terms
+  have hξb : ‖ξ‖ ≤ w * ‖φ‖ :=
+    hξ ▸ (norm_apply_le_mul hRb hr (hv φ)).trans_eq (by rw [hw]; ring)
+  have hGξb : ‖G ξ‖ ≤ (4 * v * w ^ 2 + κ) * ‖φ‖ := by
+    rw [hGξ]
+    exact (norm_apply_le_mul hRb hr (norm_add_le_of_le (norm_apply_le_mul hv hv0 hGφb)
+      (hκφ ▸ hGc φ))).trans_eq (by rw [hκ, hw]; ring)
+  have hGτ₁b : ‖G τ₁‖ ≤ t * ((4 * v * w ^ 2 + κ) * ‖φ‖) + κ * (w * ‖φ‖) := by
+    rw [hGτ₁]
+    exact (norm_apply_le_mul hRb hr (norm_add_le_of_le (norm_add_le_of_le
+      (norm_apply_le_mul hv hv0 hGξb) (hκξ ▸ norm_apply_le_mul hGc hc0 hξb))
+      (norm_apply_le_mul hGb hg0 hGξb))).trans_eq (by rw [ht, hκ, hw]; ring)
+  refine (norm_sub_le_of_le (norm_sub_le_of_le (norm_add_le_of_le
+    (norm_proj_le (norm_apply_le_mul hv hv0 hηb))
+    (norm_proj_le (norm_apply_le_mul hv hv0 (norm_apply_le_mul hRb hr
+      (norm_apply_le_mul hRb hr (hκφ ▸ hGc φ))))))
+    (norm_proj_le (norm_apply_le_mul hv hv0 (norm_apply_le_mul hRb hr (norm_apply_le_mul hv hv0
+      (norm_apply_le_mul hRb hr hGξb))))))
+    (norm_proj_le (norm_apply_le_mul hv hv0 (norm_apply_le_mul hRb hr hGτ₁b)))).trans ?_
+  -- the coefficients
+  have c1 : v * w * w ^ 3 ≤ v * w * s ^ 3 := by gcongr
+  have c2 : v * w * (w ^ 2 * t) ≤ v * w * (s ^ 2 * (2 * s)) := by gcongr
+  have c3 : κ * w * (2 * w + t) ≤ κ * w * 1 := by gcongr; linarith
+  calc _ = (16 * (v * w * s ^ 3) + 4 * (v * w * w ^ 3) + 4 * (v * w * (w ^ 2 * t)) + κ * w +
+          κ * w * (2 * w + t)) * ‖φ‖ := by rw [hκ, hw]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+
+/-- **The dressing.** For `φ ∈ K`, `φ ≠ 0`, with `‖D φ - z φ‖ ≤ 4 v w ‖φ‖` and
+`-(D - z) φ = B φ + C φ + A (D - z) φ + ε`, `‖ε‖ ≤ (28 v w s³ + 2 κ w) ‖φ‖`, the dressed vector
+`φ' = φ + ½ A φ` is nonzero and `‖(H_eff + D) φ' - z φ'‖ ≤ (32 v w s³ + 4 κ w) ‖φ'‖`. The
+commutator `[D, A]` costs `2 κ w ‖φ‖`. -/
+private theorem norm_dressed_sub_le {v c r w s κ : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hc0 : 0 ≤ c)
+    (hc : ∀ x, ‖D (V x) - V (D x)‖ ≤ c * ‖x‖)
+    (hDP : ∀ x, D (K.starProjection x) = K.starProjection (D x)) (hDR : ∀ x, D (R x) = R (D x))
+    (hw : w = v * r) (hκ : κ = c * r) (hws : w ≤ s) (hs4 : 4 * s ≤ 1) {z : ℂ} {φ : E}
+    (hφK : φ ∈ K) (hφ0 : φ ≠ 0) (hGφb : ‖D φ - z • φ‖ ≤ 4 * v * w * ‖φ‖)
+    (hrel : ‖-(D φ - z • φ) - (effective K V R φ + connectedFourth K V R φ +
+      admixture K V R (D φ - z • φ))‖ ≤ (28 * (v * w * s ^ 3) + 2 * (κ * w)) * ‖φ‖) :
+    dressed K V R φ ≠ 0 ∧
+      ‖fourthOrder K V R (dressed K V R φ) + D (dressed K V R φ) - z • dressed K V R φ‖ ≤
+        (32 * (v * w * s ^ 3) + 4 * (κ * w)) * ‖dressed K V R φ‖ := by
+  have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
+  have hκ0 : 0 ≤ κ := hκ ▸ mul_nonneg hc0 hr
+  have hs0 : 0 ≤ s := hw0.trans hws
+  have hw4 : w ≤ 1 / 4 := by linarith
+  have hn : 0 < ‖φ‖ := norm_pos_iff.mpr hφ0
+  have hPφ : K.starProjection φ = φ := Submodule.starProjection_eq_self_iff.mpr hφK
+  have hBb : ∀ x, ‖effective K V R x‖ ≤ v * w * ‖x‖ := hw ▸ norm_effective_apply_le hv0 hv hr hRb
+  have hAb : ∀ x, ‖admixture K V R x‖ ≤ w ^ 2 * ‖x‖ := hw ▸ norm_admixture_apply_le hv0 hv hr hRb
+  have hCb : ∀ x, ‖connectedFourth K V R x‖ ≤ v * w ^ 3 * ‖x‖ :=
+    hw ▸ norm_connectedFourth_apply_le hv0 hv hr hRb
+  have hA0 : 0 ≤ w ^ 2 := by positivity
+  have hA1 := hAb φ
+  obtain ⟨ε, hε⟩ : ∃ ε, ε = -(D φ - z • φ) - (effective K V R φ + connectedFourth K V R φ +
+      admixture K V R (D φ - z • φ)) := ⟨_, rfl⟩
+  rw [← hε] at hrel
+  -- the commutator `[D, A] φ`
+  have hcom : ‖D (admixture K V R φ) - admixture K V R (D φ)‖ ≤ 2 * (κ * w) * ‖φ‖ := by
+    have e : D (admixture K V R φ) - admixture K V R (D φ) =
+        K.starProjection (V (R (R (D (V φ) - V (D φ))))) +
+          K.starProjection (D (V (R (R (V φ)))) - V (D (R (R (V φ))))) := by
+      rw [admixture_apply, admixture_apply, hPφ, ← hDP φ, hPφ, hDP, hDR, hDR]
+      simp only [map_sub]
+      abel
+    rw [e]
+    exact (norm_add_le_of_le
+      (norm_proj_le (norm_apply_le_mul hv hv0
+        (norm_apply_le_mul hRb hr (norm_apply_le_mul hRb hr (hc φ)))))
+      (norm_proj_le ((hc _).trans (mul_le_mul_of_nonneg_left (norm_apply_le_mul hRb hr
+        (norm_apply_le_mul hRb hr (hv φ))) hc0)))).trans_eq (by rw [hκ, hw]; ring)
+  -- the residual
+  have hfin : fourthOrder K V R (dressed K V R φ) + D (dressed K V R φ) -
+      z • dressed K V R φ =
+      -ε + (2⁻¹ : ℂ) • admixture K V R (connectedFourth K V R φ +
+          admixture K V R (D φ - z • φ) + ε) +
+        (2⁻¹ : ℂ) • (D (admixture K V R φ) - admixture K V R (D φ)) +
+        ((2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ) -
+          (4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)) -
+          (4⁻¹ : ℂ) • effective K V R (admixture K V R (admixture K V R φ))) := by
+    rw [hε, dressed, fourthOrder_apply]
+    simp only [map_add, map_sub, map_smul, map_neg]
+    module
+  have h2n : ‖(2⁻¹ : ℂ)‖ ≤ 1 / 2 := by norm_num
+  have h4n : ‖(4⁻¹ : ℂ)‖ ≤ 1 / 4 := by norm_num
+  have hφ' : 31 / 32 * ‖φ‖ ≤ ‖dressed K V R φ‖ := by
+    have h := norm_sub_le_norm_add φ ((2⁻¹ : ℂ) • admixture K V R φ)
+    have h1 := norm_smul_le_of_le h2n hA1
+    have h2 : w ^ 2 * ‖φ‖ ≤ (1 / 4) ^ 2 * ‖φ‖ := by gcongr
+    rw [dressed]
+    linarith
+  refine ⟨norm_pos_iff.mp (by linarith), ?_⟩
+  have hres := norm_add_le_of_le (norm_add_le_of_le (norm_add_le_of_le ((norm_neg ε).trans_le hrel)
+    (norm_smul_le_of_le h2n (norm_apply_le_mul hAb hA0 (norm_add_le_of_le (norm_add_le_of_le (hCb φ)
+      (norm_apply_le_mul hAb hA0 hGφb)) hrel)))) (norm_smul_le_of_le h2n hcom))
+    (norm_sub_le_of_le (norm_sub_le_of_le
+      (norm_smul_le_of_le h2n (norm_apply_le_mul hCb (by positivity) hA1))
+      (norm_smul_le_of_le h4n (norm_apply_le_mul hAb hA0
+        (norm_apply_le_mul hBb (by positivity) hA1))))
+      (norm_smul_le_of_le h4n (norm_apply_le_mul hBb (by positivity)
+        (norm_apply_le_mul hAb hA0 hA1))))
+  rw [← hfin] at hres
+  -- the final count
+  have m1 : v * w * w ^ 3 * w ≤ v * w * s ^ 3 * (1 / 4) := by gcongr
+  have m2 : w ^ 2 ≤ (1 / 4) ^ 2 := by gcongr
+  have m3 := mul_le_mul_of_nonneg_right m2 (by positivity : 0 ≤ v * w * s ^ 3)
+  have m4 := mul_le_mul_of_nonneg_right m2 (mul_nonneg hκ0 hw0)
+  have hU : 0 ≤ v * w * s ^ 3 := by positivity
+  have hκw : 0 ≤ κ * w := by positivity
+  calc _ ≤ _ := hres
+    _ = (28 * (v * w * s ^ 3) + 3 * (κ * w) + 14 * (w ^ 2 * (v * w * s ^ 3)) +
+          w ^ 2 * (κ * w) + 7 / 2 * (v * w * w ^ 3 * w)) * ‖φ‖ := by ring
+    _ ≤ (32 * (v * w * s ^ 3) + 4 * (κ * w)) * (31 / 32) * ‖φ‖ :=
+      mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+    _ = (32 * (v * w * s ^ 3) + 4 * (κ * w)) * (31 / 32 * ‖φ‖) := by ring
+    _ ≤ _ := by gcongr
+
+/-- **Fourth-order Feshbach–Schur bound with a term commuting with `H₀`.** Let `K = ker H₀` with
+`H₀` symmetric and `H₀ ≥ Δ > 0` on `Kᗮ`, let `‖V x‖ ≤ v ‖x‖`, let `R` be the reduced resolvent,
+and let the first and third orders vanish, `P V P = 0` and `P V R V R V P = 0`. Let `D` commute
+with `P` and `R`, with `‖D x‖ ≤ d ‖x‖` and `‖D V x - V D x‖ ≤ c ‖x‖`, and `4 (v + d) ≤ Δ`. If
+`(H₀ + D + V) ψ = z ψ` with `ψ ≠ 0` and `2 ‖z‖ ≤ Δ`, the dressed vector `φ' = P ψ + ½ A P ψ` is
+nonzero and `‖(H_eff + D) φ' - z φ'‖ ≤ (32 v² (v + d)³ / Δ⁴ + 4 c v / Δ²) ‖φ'‖`, with `H_eff`
+the fourth-order effective Hamiltonian of `V`. Source: arXiv:1303.5040v3, lines 1075–1139 (the
+loop method with the electric term, the first order `P₀ H₁ P₀ = H_E`); Bravyi–DiVincenzo–Loss,
+arXiv:1105.0675 (the Schrieffer–Wolff series to fourth order). -/
+theorem norm_fourthOrder_add_sub_smul_le (hH₀ : H₀.IsSymmetric) (hK : ∀ x ∈ K, H₀ x = 0)
+    {Δ v d c : ℝ} (hΔ : 0 < Δ) (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ)
+    (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hd0 : 0 ≤ d) (hd : ∀ x, ‖D x‖ ≤ d * ‖x‖)
+    (hc : ∀ x, ‖D (V x) - V (D x)‖ ≤ c * ‖x‖) (hvd : 4 * (v + d) ≤ Δ)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x)
+    (hDP : ∀ x, D (K.starProjection x) = K.starProjection (D x)) (hDR : ∀ x, D (R x) = R (D x))
+    (h1 : ∀ x ∈ K, K.starProjection (V x) = 0)
+    (h3 : ∀ x ∈ K, K.starProjection (V (R (V (R (V x))))) = 0) {z : ℂ} (hz : 2 * ‖z‖ ≤ Δ)
+    {ψ : E} (hψ0 : ψ ≠ 0) (hψ : (H₀ + D + V) ψ = z • ψ) :
+    dressed K V R (K.starProjection ψ) ≠ 0 ∧
+      ‖fourthOrder K V R (dressed K V R (K.starProjection ψ)) +
+          D (dressed K V R (K.starProjection ψ)) - z • dressed K V R (K.starProjection ψ)‖ ≤
+        (32 * v ^ 2 * (v + d) ^ 3 / Δ ^ 4 + 4 * c * v / Δ ^ 2) *
+          ‖dressed K V R (K.starProjection ψ)‖ := by
+  have hc0 : 0 ≤ c :=
+    nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hc ψ)) (norm_pos_iff.mpr hψ0)
+  -- the operator `G = D - z`
+  obtain ⟨G, hG⟩ : ∃ G : E →ₗ[ℂ] E, ∀ x, G x = D x - z • x :=
+    ⟨D - z • LinearMap.id, fun x ↦ by simp⟩
+  have hGP : ∀ x, G (K.starProjection x) = K.starProjection (G x) := fun x ↦ by simp [hG, hDP]
+  have hGR : ∀ x, G (R x) = R (G x) := fun x ↦ by simp [hG, hDR]
+  have hGc : ∀ x, ‖G (V x) - V (G x)‖ ≤ c * ‖x‖ := fun x ↦ by simpa [hG] using hc x
+  obtain ⟨φ, hφ⟩ : ∃ φ, φ = K.starProjection ψ := ⟨_, rfl⟩
+  obtain ⟨χ, hχψ⟩ : ∃ χ, ψ = φ + χ := ⟨ψ - φ, by abel⟩
+  have hφK : φ ∈ K := hφ ▸ K.starProjection_apply_mem ψ
+  have hχ : χ ∈ Kᗮ := by
+    have := K.sub_starProjection_mem_orthogonal ψ
+    rwa [← hφ, hχψ, add_sub_cancel_left] at this
+  have hψ' : H₀ (φ + χ) + V (φ + χ) + G (φ + χ) = 0 := by
+    rw [hG, ← hχψ]
+    simp only [LinearMap.add_apply] at hψ
+    linear_combination (norm := module) hψ
+  rw [← hφ]
+  rw [hχψ] at hψ0
+  have hPφ : K.starProjection φ = φ := Submodule.starProjection_eq_self_iff.mpr hφK
+  have hGφK : G φ ∈ K := by
+    rw [← hPφ, hGP]
+    exact K.starProjection_apply_mem _
+  have hGφ : G φ = -K.starProjection (V χ) := by
+    have h := congrArg K.starProjection hψ'
+    simp only [map_add, map_zero, hK φ hφK, h1 φ hφK, ← hGP, hPφ, zero_add, add_zero,
+      (K.starProjection_apply_eq_zero_iff).mpr hχ,
+      (K.starProjection_apply_eq_zero_iff).mpr (apply_mem_orthogonal hH₀ hK hχ)] at h
+    linear_combination (norm := module) h
+  -- scalars: `r = 1 / Δ`, `w = v / Δ`, `s = (v + d) / Δ`, `κ = c / Δ`
+  obtain ⟨r, hrdef⟩ : ∃ r, r = Δ⁻¹ := ⟨_, rfl⟩
+  have hr : 0 ≤ r := hrdef ▸ inv_nonneg.mpr hΔ.le
+  have hrΔ : r * Δ = 1 := hrdef ▸ inv_mul_cancel₀ hΔ.ne'
+  have hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖ := hrdef ▸ norm_resolvent_apply_le hΔ hgap hR
+  obtain ⟨w, hw⟩ : ∃ w, w = v * r := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s, s = w + d * r := ⟨_, rfl⟩
+  have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
+  have hdr : 0 ≤ d * r := mul_nonneg hd0 hr
+  have hs4 : 4 * s ≤ 1 := by
+    have h := mul_le_mul_of_nonneg_left hvd hr
+    rw [hrΔ] at h
+    linarith [show 4 * s = r * (4 * (v + d)) by rw [hs, hw]; ring]
+  have hws : w ≤ s := by linarith
+  -- the component along `Kᗮ` is of first order: `‖χ‖ ≤ 4 w ‖φ‖`
+  have hGb : ∀ x, ‖G x‖ ≤ (d + ‖z‖) * ‖x‖ := fun x ↦ by
+    rw [hG]
+    exact (norm_sub_le_of_le (hd x) (norm_smul_le z x)).trans_eq (by ring)
+  have hχb : ‖χ‖ ≤ 4 * w * ‖φ‖ := by
+    have hin : RCLike.re ⟪χ, H₀ χ⟫_ℂ ≤ ‖χ‖ * ((v + (d + ‖z‖)) * ‖χ‖ + v * ‖φ‖) := by
+      have hre : ⟪χ, H₀ χ⟫_ℂ = ⟪χ, -(V φ + V χ + G χ)⟫_ℂ := by
+        rw [show H₀ χ = -(V φ + V χ + G φ + G χ) by
+          simp only [map_add, hK φ hφK, zero_add] at hψ'
+          linear_combination (norm := module) hψ']
+        simp only [inner_neg_right, inner_add_right,
+          Submodule.inner_left_of_mem_orthogonal hGφK hχ]
+        ring
+      rw [hre]
+      refine (re_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+      rw [norm_neg]
+      exact (norm_add_le_of_le (norm_add_le_of_le (hv φ) (hv χ)) (hGb χ)).trans_eq (by ring)
+    have h := mul_le_mul_of_nonneg_left
+      (sub_mul_norm_le_of_re_inner_le hgap hχ (by positivity) hin) hr
+    have h2 : r * (Δ / 4 * ‖χ‖) ≤ r * ((Δ - (v + (d + ‖z‖))) * ‖χ‖) := by gcongr; linarith
+    linarith [show r * (Δ / 4 * ‖χ‖) = r * Δ * ‖χ‖ / 4 by ring,
+      show r * (v * ‖φ‖) = w * ‖φ‖ by rw [hw]; ring, show r * Δ * ‖χ‖ = ‖χ‖ by rw [hrΔ, one_mul]]
+  have hφ0 : φ ≠ 0 := by
+    rintro rfl
+    rw [norm_zero, mul_zero] at hχb
+    exact hψ0 (by rw [norm_le_zero_iff.mp hχb, add_zero])
+  have hGφb : ‖G φ‖ ≤ 4 * v * w * ‖φ‖ := by
+    rw [hGφ, norm_neg]
+    exact ((K.norm_starProjection_apply_le _).trans
+      (norm_apply_le_mul hv hv0 hχb)).trans_eq (by ring)
+  -- `t = w + (d + ‖z‖) / Δ ≤ 2 s`
+  have ht2 : w + (d + ‖z‖) * r ≤ 2 * s := by
+    have hzb : ‖z‖ ≤ d + 4 * v * w := by
+      have h := norm_sub_le_of_le (hd φ) hGφb
+      rw [hG, sub_sub_cancel, norm_smul, ← add_mul] at h
+      exact le_of_mul_le_mul_right h (norm_pos_iff.mpr hφ0)
+    have h := mul_le_mul_of_nonneg_right hzb hr
+    have : 4 * w * w ≤ 1 * w := by gcongr; linarith
+    linarith [show (d + 4 * v * w) * r = d * r + 4 * w * w by rw [hw]; ring]
+  -- the three estimates
+  have hηb := norm_tail_le hK hgap hv0 hv (by positivity) hGb hR hGR h1 hr hrΔ hRb hw rfl ht2 hs4
+    hφK hχ hGφK hψ' rfl rfl rfl
+  have hrel := norm_component_sub_le hv0 hv (by positivity) hGb hc0 hGc hGR h3 hr hRb hw rfl rfl
+    hws ht2 hs4 hφK hGφK hGφ hGφb rfl rfl rfl hηb
+  rw [hG] at hrel hGφb
+  refine (norm_dressed_sub_le hv0 hv hr hRb hc0 hc hDP hDR hw rfl hws hs4 hφK hφ0 hGφb hrel).imp
+    id fun h ↦ h.trans_eq ?_
+  rw [hs, hw, hrdef]
+  field_simp
 
 /-- **Fourth-order Feshbach–Schur bound for an eigenvector.** Let `K = ker H₀` with `H₀`
 symmetric and `H₀ ≥ Δ > 0` on `Kᗮ`, let `‖V x‖ ≤ v ‖x‖` with `4 v ≤ Δ`, let `R` be the reduced
 resolvent (`R x ∈ Kᗮ`, `H₀ R x = x - P x`), and let the first and third orders vanish,
 `P V P = 0` and `P V R V R V P = 0`. If `(H₀ + V) ψ = z ψ` with `ψ ≠ 0` and `2 ‖z‖ ≤ Δ`, the
 dressed vector `φ' = P ψ + ½ A P ψ` is nonzero and `‖H_eff φ' - z φ'‖ ≤ 32 v⁵ / Δ⁴ ‖φ'‖`, with
-`H_eff` the fourth-order effective Hamiltonian. Source: arXiv:1503.02312, lines 2367–2379 (the
-plaquette as a fourth-order process, odd orders vanishing); Bravyi–DiVincenzo–Loss,
-arXiv:1105.0675 (the Schrieffer–Wolff series to fourth order). -/
-theorem norm_fourthOrder_sub_smul_le [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[ℂ] E}
-    (hH₀ : H₀.IsSymmetric) (hK : ∀ x ∈ K, H₀ x = 0) {Δ v : ℝ} (hΔ : 0 < Δ)
-    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) (hv0 : 0 ≤ v)
+`H_eff` the fourth-order effective Hamiltonian. This is `norm_fourthOrder_add_sub_smul_le` for
+`D = 0`. Source: arXiv:1503.02312, lines 2367–2379 (the plaquette as a fourth-order process, odd
+orders vanishing); Bravyi–DiVincenzo–Loss, arXiv:1105.0675 (the Schrieffer–Wolff series to fourth
+order). -/
+theorem norm_fourthOrder_sub_smul_le (hH₀ : H₀.IsSymmetric) (hK : ∀ x ∈ K, H₀ x = 0) {Δ v : ℝ}
+    (hΔ : 0 < Δ) (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) (hv0 : 0 ≤ v)
     (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hv4 : 4 * v ≤ Δ)
     (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x)
     (h1 : ∀ x ∈ K, K.starProjection (V x) = 0)
@@ -259,264 +616,12 @@ theorem norm_fourthOrder_sub_smul_le [K.HasOrthogonalProjection] {H₀ V R : E �
       ‖fourthOrder K V R (dressed K V R (K.starProjection ψ)) -
           z • dressed K V R (K.starProjection ψ)‖ ≤
         32 * v ^ 5 / Δ ^ 4 * ‖dressed K V R (K.starProjection ψ)‖ := by
-  have hR' : ∀ x ∈ K, R (V x) ∈ Kᗮ ∧ H₀ (R (V x)) = V x := fun x hx ↦
-    ⟨(hR _).1, by rw [(hR _).2, h1 x hx, sub_zero]⟩
-  obtain ⟨hφ0, hε₂⟩ := norm_smul_sub_effective_le_cube hH₀ hK hΔ hgap hv0 hv hv4 hR' hz hψ0 hψ
-  have hχ : ψ - K.starProjection ψ ∈ Kᗮ := K.sub_starProjection_mem_orthogonal ψ
-  have hφK : K.starProjection ψ ∈ K := K.starProjection_apply_mem ψ
-  have hψ' : H₀ (K.starProjection ψ + (ψ - K.starProjection ψ)) +
-      V (K.starProjection ψ + (ψ - K.starProjection ψ)) =
-        z • (K.starProjection ψ + (ψ - K.starProjection ψ)) := by
-    rw [add_sub_cancel]
-    exact hψ
-  generalize K.starProjection ψ = φ at hφ0 hε₂ hχ hφK hψ' ⊢
-  generalize ψ - φ = χ at hχ hψ'
-  have hPφ : K.starProjection φ = φ := Submodule.starProjection_eq_self_iff.mpr hφK
-  have hPP : ∀ x, K.starProjection (K.starProjection x) = K.starProjection x := fun x ↦
-    Submodule.starProjection_eq_self_iff.mpr (K.starProjection_apply_mem x)
-  have hP0 : ∀ x, K.starProjection (R x) = 0 := fun x ↦
-    (K.starProjection_apply_eq_zero_iff).mpr (hR x).1
-  -- scalars: `r = 1 / Δ`, `w = v / Δ`, `b = |z| / Δ`
-  set r := Δ⁻¹ with hrdef
-  have hr : 0 ≤ r := inv_nonneg.mpr hΔ.le
-  have hrΔ : r * Δ = 1 := inv_mul_cancel₀ hΔ.ne'
-  have hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖ := norm_resolvent_apply_le hΔ hgap hR
-  set w := v * r with hw
-  have hw0 : 0 ≤ w := mul_nonneg hv0 hr
-  have hw4 : 4 * w ≤ 1 := by
-    have := mul_le_mul_of_nonneg_left hv4 hr
-    rw [← hrΔ, hw]
-    linarith
-  have hn : 0 < ‖φ‖ := norm_pos_iff.mpr hφ0
-  have ha : 0 ≤ ‖z‖ := norm_nonneg z
-  set b := ‖z‖ * r with hbdef
-  have hb0 : 0 ≤ b := mul_nonneg ha hr
-  have h8 : 8 * v ^ 3 / Δ ^ 2 = 8 * v * w ^ 2 := by
-    rw [hw, hrdef]
-    field_simp
-  rw [h8] at hε₂
-  have h32 : 32 * v ^ 5 / Δ ^ 4 = 32 * (v * w ^ 4) := by
-    rw [hw, hrdef]
-    field_simp
-  rw [h32]
-  clear_value r w b
-  have hBb : ∀ x, ‖effective K V R x‖ ≤ v * w * ‖x‖ := fun x ↦
-    (norm_effective_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
-  have hAb : ∀ x, ‖admixture K V R x‖ ≤ w ^ 2 * ‖x‖ := fun x ↦
-    (norm_admixture_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
-  have hCb : ∀ x, ‖connectedFourth K V R x‖ ≤ v * w ^ 3 * ‖x‖ := fun x ↦
-    (norm_connectedFourth_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
-  -- `|z| ≤ v w (8 w + 1)`, so `b ≤ 3 w²` and `b ≤ w`
-  have hb3 : b ≤ 3 * w ^ 2 := by
-    have h1' : ‖z‖ * ‖φ‖ ≤ 8 * v * w ^ 2 * ‖φ‖ + v * w * ‖φ‖ := by
-      have := norm_sub_le (z • φ - effective K V R φ) (-effective K V R φ)
-      rw [sub_neg_eq_add, sub_add_cancel, norm_neg, norm_smul] at this
-      linarith [hBb φ]
-    have h2' : ‖z‖ ≤ 8 * v * w ^ 2 + v * w := by
-      have : ‖z‖ * ‖φ‖ ≤ (8 * v * w ^ 2 + v * w) * ‖φ‖ := by linarith
-      exact le_of_mul_le_mul_right this hn
-    have h3' : b ≤ 8 * w ^ 3 + w ^ 2 := by
-      have := mul_le_mul_of_nonneg_right h2' hr
-      have e : (8 * v * w ^ 2 + v * w) * r = 8 * w ^ 3 + w ^ 2 := by rw [hw]; ring
-      rw [e, ← hbdef] at this
-      exact this
-    nlinarith
-  have hbw : b ≤ w := by nlinarith
-  -- the operator `T y = R V y - z R y`
-  have hT : ∀ y, ‖R (V y) - z • R y‖ ≤ (w + b) * ‖y‖ := by
-    intro y
-    have h1' := norm_sub_le (R (V y)) (z • R y)
-    rw [norm_smul] at h1'
-    have h2' := (hRb (V y)).trans (mul_le_mul_of_nonneg_left (hv y) hr)
-    have h3' := mul_le_mul_of_nonneg_left (hRb y) ha
-    have e : r * (v * ‖y‖) + ‖z‖ * (r * ‖y‖) = (w + b) * ‖y‖ := by rw [hw, hbdef]; ring
-    linarith
-  obtain ⟨ξ, hξ⟩ : ∃ ξ, ξ = R (V φ) := ⟨_, rfl⟩
-  obtain ⟨τ₁, hτ₁⟩ : ∃ τ, τ = R (V ξ) - z • R ξ := ⟨_, rfl⟩
-  obtain ⟨τ₂, hτ₂⟩ : ∃ τ, τ = R (V τ₁) - z • R τ₁ := ⟨_, rfl⟩
-  have hξb : ‖ξ‖ ≤ w * ‖φ‖ := by
-    rw [hξ]
-    refine ((hRb _).trans (mul_le_mul_of_nonneg_left (hv φ) hr)).trans_eq ?_
-    rw [hw]
-    ring
-  have hτ₁b : ‖τ₁‖ ≤ (w + b) * (w * ‖φ‖) := by
-    rw [hτ₁]
-    exact norm_le_chain hT (add_nonneg hw0 hb0) hξb
-  have hτ₂b : ‖τ₂‖ ≤ (w + b) * ((w + b) * (w * ‖φ‖)) := by
-    rw [hτ₂]
-    exact norm_le_chain hT (add_nonneg hw0 hb0) hτ₁b
-  have hmem : ∀ x, R x ∈ Kᗮ := fun x ↦ (hR x).1
-  have hξK : ξ ∈ Kᗮ := hξ ▸ hmem _
-  have hτ₁K : τ₁ ∈ Kᗮ := hτ₁ ▸ Submodule.sub_mem _ (hmem _) (Submodule.smul_mem _ _ (hmem _))
-  have hτ₂K : τ₂ ∈ Kᗮ := hτ₂ ▸ Submodule.sub_mem _ (hmem _) (Submodule.smul_mem _ _ (hmem _))
-  have hηK : χ + ξ - τ₁ + τ₂ ∈ Kᗮ :=
-    Submodule.add_mem _ (Submodule.sub_mem _ (Submodule.add_mem _ hχ hξK) hτ₁K) hτ₂K
-  have key := apply_eta_eq hR (hK φ hφK) (h1 φ hφK) hψ' hξ hτ₁ hτ₂
-  generalize χ + ξ - τ₁ + τ₂ = η at key hηK
-  -- the component along `Kᗮ`: `‖η‖ ≤ 16 w⁴ ‖φ‖`
-  have hwv : ‖V τ₂ - z • τ₂‖ ≤ (v + ‖z‖) * ‖τ₂‖ := by
-    have := norm_sub_le (V τ₂) (z • τ₂)
-    rw [norm_smul] at this
-    nlinarith [hv τ₂]
-  have hηb : ‖η‖ ≤ 16 * w ^ 4 * ‖φ‖ := by
-    have hin : ⟪η, H₀ η⟫_ℂ = ⟪η, z • η - V η + (V τ₂ - z • τ₂)⟫_ℂ := by
-      have o1 : ⟪η, z • φ⟫_ℂ = 0 := by
-        rw [inner_smul_right, Submodule.inner_left_of_mem_orthogonal hφK hηK, mul_zero]
-      have o2 : ∀ x, ⟪η, K.starProjection x⟫_ℂ = 0 := fun x ↦
-        Submodule.inner_left_of_mem_orthogonal (K.starProjection_apply_mem x) hηK
-      rw [key]
-      simp only [inner_add_right, inner_sub_right, o1, o2]
-      ring
-    have hu : ‖z • η - V η + (V τ₂ - z • τ₂)‖ ≤ (‖z‖ + v) * ‖η‖ + (v + ‖z‖) * ‖τ₂‖ := by
-      have := norm_add_le (z • η - V η) (V τ₂ - z • τ₂)
-      have := norm_sub_le (z • η) (V η)
-      rw [norm_smul] at this
-      nlinarith [hv η]
-    have hg : Δ * ‖η‖ ^ 2 ≤ ‖η‖ * ‖z • η - V η + (V τ₂ - z • τ₂)‖ :=
-      (hgap η hηK).trans (by rw [hin]; exact re_inner_le_norm _ _)
-    have hg' := hg.trans (mul_le_mul_of_nonneg_left hu (norm_nonneg η))
-    have hΔη : Δ * ‖η‖ ≤ (‖z‖ + v) * ‖η‖ + (v + ‖z‖) * ‖τ₂‖ := by
-      rcases (norm_nonneg η).eq_or_lt with h0 | hpos
-      · rw [← h0]
-        nlinarith [norm_nonneg τ₂]
-      · nlinarith
-    have hrη : ‖η‖ ≤ (b + w) * ‖η‖ + (w + b) * ‖τ₂‖ := by
-      have := mul_le_mul_of_nonneg_left hΔη hr
-      have e1 : r * (Δ * ‖η‖) = ‖η‖ := by rw [← mul_assoc, hrΔ, one_mul]
-      have e2 : r * ((‖z‖ + v) * ‖η‖ + (v + ‖z‖) * ‖τ₂‖) =
-          (b + w) * ‖η‖ + (w + b) * ‖τ₂‖ := by
-        rw [hbdef, hw]
-        ring
-      rwa [e1, e2] at this
-    have hs : w + b ≤ 2 * w := by linarith
-    have hs3 : (w + b) ^ 3 ≤ 8 * w ^ 3 :=
-      (pow_le_pow_left₀ (add_nonneg hw0 hb0) hs 3).trans_eq (by ring)
-    have hτ : (w + b) * ‖τ₂‖ ≤ 8 * w ^ 4 * ‖φ‖ := by
-      have h1' := mul_le_mul_of_nonneg_left hτ₂b (add_nonneg hw0 hb0)
-      have h2' := mul_le_mul_of_nonneg_right hs3 (mul_nonneg hw0 hn.le)
-      refine h1'.trans (le_of_eq_of_le (by ring) (h2'.trans_eq (by ring)))
-    have hhalf : (b + w) * ‖η‖ ≤ 1 / 2 * ‖η‖ :=
-      mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg η)
-    linarith
-  -- the component along `K`: `z φ = B φ + C φ - z A φ + ε₁`
-  have hHη : K.starProjection (H₀ η) = 0 :=
-    (K.starProjection_apply_eq_zero_iff).mpr (apply_mem_orthogonal hH₀ hK hηK)
-  have hPη : K.starProjection η = 0 := (K.starProjection_apply_eq_zero_iff).mpr hηK
-  have hPτ₂ : K.starProjection τ₂ = 0 := (K.starProjection_apply_eq_zero_iff).mpr hτ₂K
-  have hcomp : z • φ = K.starProjection (V η) - K.starProjection (V ξ) +
-      K.starProjection (V τ₁) - K.starProjection (V τ₂) := by
-    have h := congrArg K.starProjection key
-    rw [hHη] at h
-    simp only [map_add, map_sub, map_smul, hPφ, hPη, hPτ₂, hPP, smul_zero] at h
-    linear_combination (norm := module) -h
-  have hBφ : effective K V R φ = -K.starProjection (V ξ) := by
-    rw [effective_apply, hPφ, hξ]
-  have hAφ : admixture K V R φ = K.starProjection (V (R ξ)) := by
-    rw [admixture_apply, hPφ, hξ]
-  have hτ₁P : K.starProjection (V τ₁) = -(z • admixture K V R φ) := by
-    rw [hAφ, hτ₁, map_sub, map_sub, map_smul, map_smul, hξ, h3 φ hφK, zero_sub]
-  have hCφ : connectedFourth K V R φ = -K.starProjection (V (R (V (R (V ξ))))) := by
-    rw [connectedFourth_apply, hPφ, hξ]
-  have hRVτ₁ : R (V τ₁) = R (V (R (V ξ))) - z • R (V (R ξ)) := by
-    rw [hτ₁, map_sub, map_smul, map_sub, map_smul]
-  obtain ⟨δ, hδ⟩ : ∃ δ, δ = -(z • R (V (R ξ))) - z • R τ₁ := ⟨_, rfl⟩
-  have hPVτ₂ : K.starProjection (V τ₂) =
-      K.starProjection (V (R (V (R (V ξ))))) + K.starProjection (V δ) := by
-    rw [← map_add, ← map_add, hδ, hτ₂, hRVτ₁]
-    congr 2
-    abel
-  have hzφ : z • φ = effective K V R φ + connectedFourth K V R φ - z • admixture K V R φ +
-      (K.starProjection (V η) - K.starProjection (V δ)) := by
-    linear_combination (norm := module) hcomp - hBφ + hτ₁P - hCφ - hPVτ₂
-  -- `‖δ‖ ≤ 9 w⁴ ‖φ‖` and `‖ε₁‖ ≤ 25 v w⁴ ‖φ‖`
-  have hδb : ‖δ‖ ≤ 9 * w ^ 4 * ‖φ‖ := by
-    have h1' : ‖R (V (R ξ))‖ ≤ r * (v * (r * (w * ‖φ‖))) :=
-      norm_le_chain hRb hr (norm_le_chain hv hv0 (norm_le_chain hRb hr hξb))
-    have h2' : ‖R τ₁‖ ≤ r * ((w + b) * (w * ‖φ‖)) := norm_le_chain hRb hr hτ₁b
-    have h3' := norm_sub_le (-(z • R (V (R ξ)))) (z • R τ₁)
-    rw [norm_neg, norm_smul, norm_smul] at h3'
-    have h4' : ‖δ‖ ≤ b * w * (2 * w + b) * ‖φ‖ := by
-      rw [hδ]
-      refine h3'.trans ?_
-      have e1 := mul_le_mul_of_nonneg_left h1' ha
-      have e2 := mul_le_mul_of_nonneg_left h2' ha
-      have e3 : ‖z‖ * (r * (v * (r * (w * ‖φ‖)))) + ‖z‖ * (r * ((w + b) * (w * ‖φ‖))) =
-          b * w * (2 * w + b) * ‖φ‖ := by
-        rw [hbdef, hw]
-        ring
-      linarith
-    have h5' : b * w * (2 * w + b) ≤ 3 * w ^ 2 * w * (3 * w) :=
-      mul_le_mul (mul_le_mul_of_nonneg_right hb3 hw0) (by linarith) (by linarith)
-        (by positivity)
-    have h6' := mul_le_mul_of_nonneg_right h5' hn.le
-    exact h4'.trans (h6'.trans_eq (by ring))
-  have hε₁ : ‖K.starProjection (V η) - K.starProjection (V δ)‖ ≤ 25 * (v * w ^ 4) * ‖φ‖ := by
-    have h1' := norm_sub_le (K.starProjection (V η)) (K.starProjection (V δ))
-    have h2' := (K.norm_starProjection_apply_le (V η)).trans (hv η)
-    have h3' := (K.norm_starProjection_apply_le (V δ)).trans (hv δ)
-    have h4' := mul_le_mul_of_nonneg_left hηb hv0
-    have h5' := mul_le_mul_of_nonneg_left hδb hv0
-    have e : v * (16 * w ^ 4 * ‖φ‖) + v * (9 * w ^ 4 * ‖φ‖) = 25 * (v * w ^ 4) * ‖φ‖ := by ring
-    linarith
-  -- the dressing
-  have hfin : fourthOrder K V R (dressed K V R φ) - z • dressed K V R φ =
-      -(K.starProjection (V η) - K.starProjection (V δ)) +
-        (2⁻¹ : ℂ) • admixture K V R (z • φ - effective K V R φ) +
-        ((2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ) -
-          (4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)) -
-          (4⁻¹ : ℂ) • effective K V R (admixture K V R (admixture K V R φ))) := by
-    rw [dressed, fourthOrder_apply]
-    simp only [map_add, map_sub, map_smul]
-    linear_combination (norm := module) -hzφ
-  have h2n : ‖(2⁻¹ : ℂ)‖ = 1 / 2 := by norm_num
-  have h4n : ‖(4⁻¹ : ℂ)‖ = 1 / 4 := by norm_num
-  have hc : 0 ≤ v * w ^ 4 * ‖φ‖ := by positivity
-  have hAε : ‖(2⁻¹ : ℂ) • admixture K V R (z • φ - effective K V R φ)‖ ≤
-      4 * (v * w ^ 4) * ‖φ‖ := by
-    rw [norm_smul, h2n]
-    have := (hAb _).trans (mul_le_mul_of_nonneg_left hε₂ (sq_nonneg w))
-    have e : 1 / 2 * (w ^ 2 * (8 * v * w ^ 2 * ‖φ‖)) = 4 * (v * w ^ 4) * ‖φ‖ := by ring
-    linarith
-  have hε₃ : ‖(2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ) -
-      (4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)) -
-      (4⁻¹ : ℂ) • effective K V R (admixture K V R (admixture K V R φ))‖ ≤
-        w * (v * w ^ 4 * ‖φ‖) := by
-    have hA1 := hAb φ
-    have e1 := norm_le_chain hCb (by positivity) hA1
-    have e2 := norm_le_chain hAb (by positivity) (norm_le_chain hBb (by positivity) hA1)
-    have e3 := norm_le_chain hBb (by positivity) (norm_le_chain hAb (by positivity) hA1)
-    have t1 := norm_sub_le ((2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ) -
-      (4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)))
-      ((4⁻¹ : ℂ) • effective K V R (admixture K V R (admixture K V R φ)))
-    have t2 := norm_sub_le ((2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ))
-      ((4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)))
-    rw [norm_smul, norm_smul, h2n, h4n] at t2
-    rw [norm_smul, h4n] at t1
-    have e : 1 / 2 * (v * w ^ 3 * (w ^ 2 * ‖φ‖)) + 1 / 4 * (w ^ 2 * (v * w * (w ^ 2 * ‖φ‖))) +
-        1 / 4 * (v * w * (w ^ 2 * (w ^ 2 * ‖φ‖))) = w * (v * w ^ 4 * ‖φ‖) := by ring
-    linarith
-  have hφ' : 31 / 32 * ‖φ‖ ≤ ‖dressed K V R φ‖ := by
-    have h1' := norm_sub_le (dressed K V R φ) ((2⁻¹ : ℂ) • admixture K V R φ)
-    rw [dressed, add_sub_cancel_right, norm_smul, h2n] at h1'
-    rw [dressed]
-    have h2' := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hw0 (by linarith : w ≤ 1 / 4) 2)
-      hn.le
-    have e : (1 / 4 : ℝ) ^ 2 * ‖φ‖ = 1 / 16 * ‖φ‖ := by norm_num
-    linarith [hAb φ]
-  refine ⟨fun h0 ↦ by rw [h0, norm_zero] at hφ'; linarith, ?_⟩
-  rw [hfin]
-  have t1 := norm_add_le (-(K.starProjection (V η) - K.starProjection (V δ)) +
-    (2⁻¹ : ℂ) • admixture K V R (z • φ - effective K V R φ))
-    ((2⁻¹ : ℂ) • connectedFourth K V R (admixture K V R φ) -
-      (4⁻¹ : ℂ) • admixture K V R (effective K V R (admixture K V R φ)) -
-      (4⁻¹ : ℂ) • effective K V R (admixture K V R (admixture K V R φ)))
-  have t2 := norm_add_le (-(K.starProjection (V η) - K.starProjection (V δ)))
-    ((2⁻¹ : ℂ) • admixture K V R (z • φ - effective K V R φ))
-  rw [norm_neg] at t2
-  have t3 : w * (v * w ^ 4 * ‖φ‖) ≤ 1 / 4 * (v * w ^ 4 * ‖φ‖) :=
-    mul_le_mul_of_nonneg_right (by linarith) hc
-  have t4 := mul_le_mul_of_nonneg_left hφ' (by positivity : (0 : ℝ) ≤ 32 * (v * w ^ 4))
-  linarith
+  have h := norm_fourthOrder_add_sub_smul_le (D := 0) (d := 0) (c := 0) hH₀ hK hΔ hgap hv0 hv
+    le_rfl (by simp) (by simp) (by simpa using hv4) hR (by simp) (by simp) h1 h3 hz hψ0
+    (by simpa using hψ)
+  simpa [show 32 * v ^ 2 * v ^ 3 = 32 * v ^ 5 by ring] using h
+
+end Residual
 
 /-- `A x ∈ K`. -/
 theorem admixture_apply_mem [K.HasOrthogonalProjection] (V R : E →ₗ[ℂ] E) (x : E) :
@@ -528,6 +633,15 @@ theorem dressed_mem [K.HasOrthogonalProjection] (V R : E →ₗ[ℂ] E) {φ : E}
     dressed K V R φ ∈ K :=
   K.add_mem hφ (K.smul_mem _ (admixture_apply_mem V R φ))
 
+/-- **`A = P V R² V P` is symmetric** when `H₀` and `V` are and `R` is the reduced resolvent. -/
+theorem isSymmetric_admixture [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[ℂ] E}
+    (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
+    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) :
+    (admixture K V R).IsSymmetric := fun x y ↦ by
+  have hRs := isSymmetric_resolvent hH₀ hR
+  simp only [admixture_apply]
+  rw [K.inner_starProjection_left_eq_right, hV, hRs, hRs, hV, K.inner_starProjection_left_eq_right]
+
 /-- **`H_eff` is symmetric** when `H₀` and `V` are, `R` is the reduced resolvent and
 `P V P = 0`. Bravyi–DiVincenzo–Loss, arXiv:1105.0675 (the effective Hamiltonian is
 Hermitian at every order). -/
@@ -536,16 +650,13 @@ theorem isSymmetric_fourthOrder [K.HasOrthogonalProjection] {H₀ V R : E →ₗ
     (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x)
     (h1 : ∀ x ∈ K, K.starProjection (V x) = 0) : (fourthOrder K V R).IsSymmetric := by
   have hRs := isSymmetric_resolvent hH₀ hR
-  have hP : ∀ a b, ⟪K.starProjection a, b⟫_ℂ = ⟪a, K.starProjection b⟫_ℂ :=
-    K.inner_starProjection_left_eq_right
   have hB : (effective K V R).IsSymmetric :=
     isSymmetric_effective hH₀ hV fun x hx ↦ by rw [(hR _).2, h1 x hx, sub_zero]
-  have hA : (admixture K V R).IsSymmetric := fun x y ↦ by
-    simp only [admixture_apply]
-    rw [hP, hV, hRs, hRs, hV, hP]
+  have hA : (admixture K V R).IsSymmetric := isSymmetric_admixture hH₀ hV hR
   have hC : (connectedFourth K V R).IsSymmetric := fun x y ↦ by
     simp only [connectedFourth_apply, inner_neg_left, inner_neg_right]
-    rw [hP, hV, hRs, hV, hRs, hV, hRs, hV, hP]
+    rw [K.inner_starProjection_left_eq_right, hV, hRs, hV, hRs, hV, hRs, hV,
+      K.inner_starProjection_left_eq_right]
   have hAB : (admixture K V R ∘ₗ effective K V R +
       effective K V R ∘ₗ admixture K V R).IsSymmetric := fun x y ↦ by
     simp only [LinearMap.add_apply, LinearMap.comp_apply, inner_add_left, inner_add_right]

@@ -70,16 +70,6 @@ open scoped InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {K : Submodule ℂ E}
   [K.HasOrthogonalProjection] {H₀ V R : E →ₗ[ℂ] E}
 
-/-- **`A = P V R² V P` is symmetric** when `H₀` and `V` are and `R` is the reduced resolvent. -/
-theorem isSymmetric_admixture (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
-    (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) :
-    (admixture K V R).IsSymmetric := fun x y ↦ by
-  have hRs := isSymmetric_resolvent hH₀ hR
-  have hP : ∀ a b, ⟪K.starProjection a, b⟫_ℂ = ⟪a, K.starProjection b⟫_ℂ :=
-    K.inner_starProjection_left_eq_right
-  simp only [admixture_apply]
-  rw [hP, hV, hRs, hRs, hV, hP]
-
 /-- `⟨R V φ, R V φ⟩ = ⟨φ, A φ⟩` for `φ ∈ K`: `A` is the norm of the first-order admixture. -/
 theorem inner_resolvent_self_eq (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
     (hR : ∀ x, R x ∈ Kᗮ ∧ H₀ (R x) = x - K.starProjection x) {φ : E} (hφ : φ ∈ K) :
@@ -139,10 +129,20 @@ private theorem norm_inner_le_of {x y : E} {a b : ℝ} (hx : ‖x‖ ≤ a) (hy 
     ‖⟪x, y⟫_ℂ‖ ≤ a * b :=
   (norm_inner_le_norm x y).trans (mul_le_mul hx hy (norm_nonneg _) ((norm_nonneg _).trans hx))
 
-omit [InnerProductSpace ℂ E] in
-private theorem norm_sub_sub_add_le (p q r s : E) : ‖p - q - r + s‖ ≤ ‖p‖ + ‖q‖ + ‖r‖ + ‖s‖ :=
-  (norm_add_le _ _).trans (add_le_add_left ((norm_sub_le _ _).trans
-    (add_le_add_left (norm_sub_le _ _) _)) _)
+omit [K.HasOrthogonalProjection] in
+/-- `‖R V x‖ ≤ w ‖x‖` for `w = v r`. -/
+private theorem norm_resolvent_apply_apply_le {v r w : ℝ} (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖)
+    (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r) (x : E) :
+    ‖R (V x)‖ ≤ w * ‖x‖ :=
+  (norm_apply_le_mul hRb hr (hv x)).trans_eq (by rw [hw]; ring)
+
+omit [K.HasOrthogonalProjection] in
+/-- `‖R V R V x‖ ≤ w² ‖x‖` for `w = v r`. -/
+private theorem norm_resolvent_apply_twice_le {v r w : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ x, ‖V x‖ ≤ v * ‖x‖) (hr : 0 ≤ r) (hRb : ∀ x, ‖R x‖ ≤ r * ‖x‖) (hw : w = v * r)
+    (x : E) : ‖R (V (R (V x)))‖ ≤ w ^ 2 * ‖x‖ :=
+  have h := norm_resolvent_apply_apply_le hv hr hRb hw
+  (norm_apply_le_mul h (hw ▸ mul_nonneg hv0 hr) (h x)).trans_eq (by ring)
 
 /-- **The dressing `φ = ψ - ½ A ψ`.** For `ψ ∈ K`, with `w = v r` and `‖R‖ ≤ r`, `4 w ≤ 1`:
 `‖φ‖² ≤ 9/8 ‖ψ‖²`; the quadratic form of `B + C` at `φ` is that of `H_eff` at `ψ` up to
@@ -158,12 +158,10 @@ private theorem dressing_estimates (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetri
       |‖φ‖ ^ 2 + ‖R (V φ)‖ ^ 2 - ‖ψ‖ ^ 2| ≤ w ^ 4 * ‖ψ‖ ^ 2 := by
   have hA := isSymmetric_admixture hH₀ hV hR
   have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
-  have hBb : ∀ x, ‖effective K V R x‖ ≤ v * w * ‖x‖ := fun x ↦
-    (norm_effective_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
-  have hAb : ∀ x, ‖admixture K V R x‖ ≤ w ^ 2 * ‖x‖ := fun x ↦
-    (norm_admixture_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
-  have hCb : ∀ x, ‖connectedFourth K V R x‖ ≤ v * w ^ 3 * ‖x‖ := fun x ↦
-    (norm_connectedFourth_apply_le hv0 hv hr hRb x).trans_eq (by rw [hw])
+  have hBb : ∀ x, ‖effective K V R x‖ ≤ v * w * ‖x‖ := hw ▸ norm_effective_apply_le hv0 hv hr hRb
+  have hAb : ∀ x, ‖admixture K V R x‖ ≤ w ^ 2 * ‖x‖ := hw ▸ norm_admixture_apply_le hv0 hv hr hRb
+  have hCb : ∀ x, ‖connectedFourth K V R x‖ ≤ v * w ^ 3 * ‖x‖ :=
+    hw ▸ norm_connectedFourth_apply_le hv0 hv hr hRb
   have hφK : φ ∈ K := hφ ▸ K.sub_mem hψ (K.smul_mem _ (admixture_apply_mem V R ψ))
   have hξ := inner_resolvent_self_eq hH₀ hV hR hφK
   have hAψ : ⟪admixture K V R ψ, effective K V R ψ⟫_ℂ =
@@ -178,7 +176,7 @@ private theorem dressing_estimates (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetri
   have hw2 : w ^ 2 ≤ 1 / 16 := by nlinarith
   have h2n : ‖(2⁻¹ : ℂ)‖ = 1 / 2 := by norm_num
   have h4n : ‖(4⁻¹ : ℂ)‖ = 1 / 4 := by norm_num
-  have h34n : ‖(3 / 4 : ℂ)‖ = 3 / 4 := by norm_num
+  have h34n : ‖-(3 / 4 : ℂ)‖ = 3 / 4 := by rw [norm_neg]; norm_num
   refine ⟨?_, ?_, ?_⟩
   · -- `‖φ‖ ≤ (1 + w² / 2) ‖ψ‖ ≤ 33/32 ‖ψ‖`
     have h1 : ‖φ‖ ≤ 33 / 32 * ‖ψ‖ := by
@@ -196,16 +194,13 @@ private theorem dressing_estimates (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetri
         inner_smul_left, inner_smul_right, hc]
       linear_combination (-(2⁻¹ : ℂ)) * hAψ
     rw [← map_sub, key]
-    refine (RCLike.abs_re_le_norm _).trans ((norm_sub_sub_add_le _ _ _ _).trans ?_)
-    simp only [norm_mul, h2n, h4n]
-    have t1 : ‖⟪a, effective K V R a⟫_ℂ‖ ≤ (w ^ 2 * ‖ψ‖) * (v * w * (w ^ 2 * ‖ψ‖)) :=
-      norm_inner_le_of ha ((hBb a).trans (mul_le_mul_of_nonneg_left ha (by positivity)))
-    have t2 : ‖⟪a, connectedFourth K V R ψ⟫_ℂ‖ ≤ (w ^ 2 * ‖ψ‖) * (v * w ^ 3 * ‖ψ‖) :=
-      norm_inner_le_of ha (hCb ψ)
-    have t3 : ‖⟪ψ, connectedFourth K V R a⟫_ℂ‖ ≤ ‖ψ‖ * (v * w ^ 3 * (w ^ 2 * ‖ψ‖)) :=
-      norm_inner_le_of le_rfl ((hCb a).trans (mul_le_mul_of_nonneg_left ha (by positivity)))
-    have t4 : ‖⟪a, connectedFourth K V R a⟫_ℂ‖ ≤ (w ^ 2 * ‖ψ‖) * (v * w ^ 3 * (w ^ 2 * ‖ψ‖)) :=
-      norm_inner_le_of ha ((hCb a).trans (mul_le_mul_of_nonneg_left ha (by positivity)))
+    have hBa := norm_apply_le_mul hBb (by positivity) ha
+    have hCa := norm_apply_le_mul hCb (by positivity) ha
+    refine (RCLike.abs_re_le_norm _).trans ((norm_add_le_of_le (norm_sub_le_of_le
+      (norm_sub_le_of_le (norm_mul_le_of_le h4n.le (norm_inner_le_of ha hBa))
+        (norm_mul_le_of_le h2n.le (norm_inner_le_of ha (hCb ψ))))
+      (norm_mul_le_of_le h2n.le (norm_inner_le_of le_rfl hCa)))
+      (norm_mul_le_of_le h4n.le (norm_inner_le_of ha hCa))).trans ?_)
     have t4' : (w ^ 2 * ‖ψ‖) * (v * w ^ 3 * (w ^ 2 * ‖ψ‖)) ≤ v * w ^ 5 * ‖ψ‖ ^ 2 := by
       have : v * w ^ 5 * ‖ψ‖ ^ 2 * w ^ 2 ≤ v * w ^ 5 * ‖ψ‖ ^ 2 :=
         mul_le_of_le_one_right (by positivity) (by linarith)
@@ -222,11 +217,9 @@ private theorem dressing_estimates (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetri
       rw [← hξ, map_sub, map_add, inner_self_eq_norm_sq, inner_self_eq_norm_sq,
         inner_self_eq_norm_sq]
     rw [hre, key]
-    refine (RCLike.abs_re_le_norm _).trans ((norm_add_le _ _).trans ?_)
-    rw [norm_mul, norm_mul, norm_neg, h34n, h4n]
-    have t1 : ‖⟪a, a⟫_ℂ‖ ≤ (w ^ 2 * ‖ψ‖) * (w ^ 2 * ‖ψ‖) := norm_inner_le_of ha ha
-    have t2 : ‖⟪a, admixture K V R a⟫_ℂ‖ ≤ (w ^ 2 * ‖ψ‖) * (w ^ 2 * (w ^ 2 * ‖ψ‖)) :=
-      norm_inner_le_of ha ((hAb a).trans (mul_le_mul_of_nonneg_left ha (by positivity)))
+    refine (RCLike.abs_re_le_norm _).trans ((norm_add_le_of_le
+      (norm_mul_le_of_le h34n.le (norm_inner_le_of ha ha)) (norm_mul_le_of_le h4n.le
+        (norm_inner_le_of ha (norm_apply_le_mul hAb (by positivity) ha)))).trans ?_)
     have t2' : (w ^ 2 * ‖ψ‖) * (w ^ 2 * (w ^ 2 * ‖ψ‖)) ≤ w ^ 4 * ‖ψ‖ ^ 2 := by
       have : w ^ 4 * ‖ψ‖ ^ 2 * w ^ 2 ≤ w ^ 4 * ‖ψ‖ ^ 2 :=
         mul_le_of_le_one_right (by positivity) (by linarith)
@@ -270,14 +263,9 @@ private theorem bracket_estimate (hH₀ : H₀.IsSymmetric) (hV : V.IsSymmetric)
   have hφK : φ ∈ K := hφ ▸ K.sub_mem hψ (K.smul_mem _ (admixture_apply_mem V R ψ))
   have hw0 : 0 ≤ w := hw ▸ mul_nonneg hv0 hr
   have hc := (RCLike.abs_re_le_norm _).trans (h3' φ hφK)
-  have hζ : ‖R (V (R (V φ)))‖ ≤ w ^ 2 * ‖φ‖ := by
-    refine ((hRb _).trans (mul_le_mul_of_nonneg_left ((hv _).trans (mul_le_mul_of_nonneg_left
-      ((hRb _).trans (mul_le_mul_of_nonneg_left (hv _) hr)) hv0)) hr)).trans_eq ?_
-    rw [hw]
-    ring
-  have hζ2 : ‖R (V (R (V φ)))‖ ^ 2 ≤ w ^ 4 * ‖φ‖ ^ 2 := by
-    have := pow_le_pow_left₀ (norm_nonneg _) hζ 2
-    linarith [show (w ^ 2 * ‖φ‖) ^ 2 = w ^ 4 * ‖φ‖ ^ 2 by ring]
+  have hζ2 : ‖R (V (R (V φ)))‖ ^ 2 ≤ w ^ 4 * ‖φ‖ ^ 2 :=
+    (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_resolvent_apply_twice_le hv0 hv hr hRb hw φ) 2).trans_eq (by ring)
   rw [norm_sub_sq (𝕜 := ℂ)]
   set X := RCLike.re ⟪φ, effective K V R φ + connectedFourth K V R φ⟫_ℂ -
     RCLike.re ⟪ψ, fourthOrder K V R ψ⟫_ℂ
@@ -374,11 +362,8 @@ private theorem lower_pointwise (hH₀ : H₀.IsSymmetric) (hK : ∀ x ∈ K, H�
   have d1 := (dressing_estimates hH₀ hV hR hv0 hv hr hRb hw hw4 hψ hφ).1
   have h5 := (abs_le.mp (h5' φ hφK)).1
   have h5'' := mul_le_mul_of_nonneg_left d1 hε₅0
-  have hξ : ‖R (V φ)‖ ≤ w * ‖φ‖ :=
-    ((hRb _).trans (mul_le_mul_of_nonneg_left (hv _) hr)).trans_eq (by rw [hw]; ring)
-  have hζ : ‖R (V (R (V φ)))‖ ≤ w ^ 2 * ‖φ‖ :=
-    ((hRb _).trans (mul_le_mul_of_nonneg_left ((hv _).trans (mul_le_mul_of_nonneg_left hξ hv0))
-      hr)).trans_eq (by rw [hw]; ring)
+  have hξ := norm_resolvent_apply_apply_le hv hr hRb hw φ
+  have hζ := norm_resolvent_apply_twice_le hv0 hv hr hRb hw φ
   have hgθ := hgap θ hθ
   have hu : (R (V φ) - R (V (R (V φ)))) ∈ Kᗮ := sub_mem (hR _).1 (hR _).1
   have hnorm : ‖φ - R (V φ) + R (V (R (V φ))) + θ‖ ^ 2 =
@@ -637,16 +622,14 @@ theorem abs_eigenvalues_sub_eigenvalues_fourthOrderOn_le (hH₀ : H₀.IsSymmetr
       20 * v ^ 5 / Δ ^ 4 := by
   have hRb : ∀ x, ‖R x‖ ≤ Δ⁻¹ * ‖x‖ := norm_resolvent_apply_le hΔ hgap hR
   have hw0 : 0 ≤ v / Δ := div_nonneg hv0 hΔ.le
-  have hξ : ∀ x, ‖R (V x)‖ ≤ v / Δ * ‖x‖ := fun x ↦
-    ((hRb _).trans (mul_le_mul_of_nonneg_left (hv _) (inv_nonneg.mpr hΔ.le))).trans_eq
-      (by rw [div_eq_inv_mul]; ring)
-  have hζ : ∀ x, ‖R (V (R (V x)))‖ ≤ (v / Δ) ^ 2 * ‖x‖ := fun x ↦
-    ((hξ _).trans (mul_le_mul_of_nonneg_left (hξ x) hw0)).trans_eq (by ring)
+  have hr : 0 ≤ Δ⁻¹ := inv_nonneg.mpr hΔ.le
+  have hξ := norm_resolvent_apply_apply_le hv hr hRb (div_eq_mul_inv v Δ)
+  have hζ := norm_resolvent_apply_twice_le hv0 hv hr hRb (div_eq_mul_inv v Δ)
   have h := abs_eigenvalues_sub_le_aux hH₀ hK hΔ hgap hV hv0 hv hv4 hR h1 h3 (by positivity)
     le_rfl (by positivity) le_rfl
     (fun x _ ↦ (norm_inner_le_of (hξ x) (hζ x)).trans_eq (by ring))
     (fun x _ ↦ (RCLike.abs_re_le_norm _).trans ((norm_inner_le_of (hζ x)
-      ((hv _).trans (mul_le_mul_of_nonneg_left (hζ x) hv0))).trans_eq (by ring)))
+      (norm_apply_le_mul hv hv0 (hζ x))).trans_eq (by ring)))
     hn hm hij
   refine h.trans ?_
   have hw4 : v / Δ ≤ 1 / 4 := by rw [div_le_iff₀ hΔ]; linarith
