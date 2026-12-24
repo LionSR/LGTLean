@@ -229,7 +229,8 @@ Notes:
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times
-  of order `ν` and later; the conservation laws are not affected.
+  of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
+  conservation laws are not affected.
 - `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
   coefficients of 2007.00668 grow exponentially with the volume, so that the
   quoted theorem needs a protection strength that does as well; coefficients
