@@ -91,6 +91,18 @@ below the plaquette term $v^4/\Delta^3$. The source's $\delta H_E$ is
 $\mu\epsilon^2/\lambda^3$ times $H_E$, and its third-order term is of order
 $\mu\epsilon^2\lVert E\rVert/\lambda^2$; both are within the error bound.
 
+On the whole torus $(\mathbb Z/L)^d$, with $L\ge6$ even, the same is proved with an
+error per site
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}). There the ancillas of a
+species share the vertices they hop to, the links are unitary matrices of commuting
+operators on a Hilbert space of any dimension, and the electric energy is replaced by
+any sum $F$ of bounded local terms that commute with the occupation numbers of the
+ancillas, of strength $J_0$ at a vertex. The coefficient of the plaquettes is
+$-2\epsilon^4/\lambda^3$ for the two species of the source
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_two\_species}). The mixed terms are bounded
+there by $\frac1{10}(\lambda_1/\lambda)^2J_0$ per vertex, with $\lambda_1$ proportional
+to $J_0+J_1$ and $J_1$ to $\sum_t|\epsilon_t|$; the restriction to a bounded $F$ remains.
+
 \section{Elimination plan}
 
 The mixed terms can be computed in the same framework: the third-order mixed term

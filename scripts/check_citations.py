@@ -47,7 +47,7 @@ DIRECT = re.compile(r"\)?,?\s+(?:Eq\.|eq\.|equations?|Theorem|Lemma)?\s*`([A-Za-
 LINES = re.compile(r"\b(?:lines?|L\.)\s+(\d+)(?:\s*(?:–|--?)\s*(\d+))?")
 LOCATED = re.compile(r"`([A-Za-z][\w:'*+-]*)`\s*(?:\(|,\s*)(?:lines?|L\.)\s+\d+")
 PLACED = re.compile(r"(?:`|\\texttt\{)([^`{}]+)(?:`|\})\s*(?:\(|,)?\s*(?:lines?|L\.)[\s~]+(\d+)"
-                    r"(?:\s*(?:–|--?)\s*(\d+))?(?:,?\s+and\s+(\d+))?")
+                    r"(?:\s*(?:–|--?)\s*(\d+))?((?:(?:,|,?\s+and)\s+\d+(?:\s*(?:–|--?)\s*\d+)?)*)")
 OPERATOR = re.compile(r"[A-Za-z]|[A-Za-z]_\w+")
 
 
@@ -113,6 +113,8 @@ def extents(lines: list[str]) -> dict[str, list[tuple[int, int]]]:
             headings.append((k, levels.index(m.group(1))))
     ends = {h: min((g for g, other in headings if g > h and other <= level), default=len(lines))
             for h, level in headings}
+    starts = [k for k, line in enumerate(lines, 1) if re.search(r"Proofs? of\b.*ref\{", line)]
+    announced = [(k, min((n for n in [*starts, *ends] if n > k), default=len(lines))) for k in starts]
     result: dict[str, list[tuple[int, int]]] = {}
     for k, line in enumerate(lines, 1):
         for label in re.findall(r"(?:label|\\be[aq]*l?)\s*\{([^}]*)\}", line):
@@ -127,7 +129,7 @@ def extents(lines: list[str]) -> dict[str, list[tuple[int, int]]]:
             else:
                 passages.append((k, next((n for n in range(k, len(lines)) if not lines[n].strip()),
                                          len(lines))))
-            for first, last in [*proofs, *ends.items()]:
+            for first, last in [*proofs, *ends.items(), *announced]:
                 if re.search(r"ref\{" + re.escape(label) + r"\}", lines[first - 1]):
                     passages.append((first, last))
             for name, place in repeated.items():
@@ -194,16 +196,18 @@ def check(path: Path, sources: dict[str, tuple[set[str], int, str, list]],
             if not OPERATOR.fullmatch(name) and not any(name in sources[c][2] for c in cited):
                 report(m.start(), f"{name} does not occur in a source cited here")
     for m in PLACED.finditer(text):
-        label, first = m.group(1).replace("\\_", "_"), int(m.group(2))
-        last = int(m.group(4) or m.group(3) or first)
-        for ident in sorted(cited & sources.keys()):
-            places = [e[label] for _, _, e in sources[ident][3] if label in e]
-            if places and not any(first <= k <= last or any(a <= first <= b for a, b in passages)
-                                  for (k, _), *passages in places):
-                line = text.count("\n", 0, m.start()) + 1
-                warnings.append(f"{path.relative_to(ROOT)}:{line}: warning: "
-                                f"{' '.join(m.group(0).split())}, but the label is in line "
-                                f"{places[0][0][0]} of {ident}")
+        label = m.group(1).replace("\\_", "_")
+        ranges = [(int(a), int(b or a)) for a, b in re.findall(
+            r"(\d+)(?:\s*(?:–|--?)\s*(\d+))?", m.group(0)[m.start(2) - m.start():])]
+        places = [(ident, e[label]) for ident in sorted(cited & sources.keys())
+                  for _, _, e in sources[ident][3] if label in e]
+        if places and not any(first <= passages[0][0] <= last or
+                              any(a <= first <= b for a, b in passages)
+                              for _, passages in places for first, last in ranges):
+            line = text.count("\n", 0, m.start()) + 1
+            warnings.append(f"{path.relative_to(ROOT)}:{line}: warning: "
+                            f"{' '.join(m.group(0).split())}, but the label is in line "
+                            f"{places[0][1][0][0]} of {places[0][0]}")
     for k, m in enumerate(marks):
         if m.group(1) not in sources:
             continue

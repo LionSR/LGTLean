@@ -199,6 +199,7 @@ import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
+import LGTLean.Gauge.TensorAdjointPair
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
@@ -214,7 +215,12 @@ import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
+import LGTLean.Models.ChargedScalar.Bounds
+import LGTLean.Models.ChargedScalar.Defs
+import LGTLean.Models.ChargedScalar.GroundState
+import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
@@ -224,10 +230,13 @@ import LGTLean.Models.FiniteGroupFermion.GaussSchedule
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
+import LGTLean.Models.FiniteGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
+import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
+import LGTLean.Models.FluxMatter.ChirpedProtection
 import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
@@ -258,6 +267,7 @@ import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.DigitalLocalObservable
 import LGTLean.Models.FluxMatter.LightConeSimulation
+import LGTLean.Models.FluxMatter.RotationResonance
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.UntruncatedLocalObservable
@@ -296,6 +306,7 @@ import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.ChargeSupport
+import LGTLean.Models.SU2Lattice.ChirpedProtection
 import LGTLean.Models.SU2Lattice.Confinement
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
@@ -374,9 +385,11 @@ import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
 import LGTLean.Models.YangMills.HilbertSpace
+import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalSpace
@@ -428,6 +441,7 @@ import LGTLean.Net.SchriefferWolff.EffectiveGenerator
 import LGTLean.Net.SchriefferWolff.LocalBlocks
 import LGTLean.Net.SchriefferWolff.LocalTerms
 import LGTLean.Net.SchriefferWolff.LowestEnergy
+import LGTLean.Net.SchriefferWolff.MonomialFamily
 import LGTLean.Net.SchriefferWolff.NestedCommutators
 import LGTLean.Net.SchriefferWolff.Splitting
 import LGTLean.Net.SchriefferWolff.SplittingBlocks
@@ -480,6 +494,7 @@ import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.Leakage.KickedResonance
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
@@ -487,6 +502,7 @@ import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
+import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
@@ -501,11 +517,13 @@ import LGTLean.Net.LocalSchriefferWolff.DrivenInfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.DrivenSplitting
 import LGTLean.Net.LocalSchriefferWolff.Exponential
 import LGTLean.Net.LocalSchriefferWolff.Family
+import LGTLean.Net.LocalSchriefferWolff.FourthOrder
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.InterlacedProtection
 import LGTLean.Net.LocalSchriefferWolff.Iteration
+import LGTLean.Net.LocalSchriefferWolff.KernelFourthOrder
 import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
@@ -530,10 +548,15 @@ import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.ChargeOrder
 import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
+import LGTLean.Net.ProductFormula.ChirpedCharges
+import LGTLean.Net.ProductFormula.ChirpedEvolution
+import LGTLean.Net.ProductFormula.ChirpedSteps
 import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
+import LGTLean.Net.ProductFormula.DrivenTerms
+import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.InterlacedEvolution
 import LGTLean.Net.ProductFormula.InterlacedObservable
@@ -556,7 +579,9 @@ import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.OrderBound
 import LGTLean.Net.ProductFormula.PowerMoments
 import LGTLean.Net.ProductFormula.QuadraticCharges
+import LGTLean.Net.ProductFormula.QuadraticPhases
 import LGTLean.Net.ProductFormula.SizedTerms
+import LGTLean.Net.ProductFormula.StepObservable
 import LGTLean.Net.ProductFormula.SymmetryProtection
 import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.ProductFormula.UnboundedOrder
@@ -594,6 +619,7 @@ import LGTLean.Net.SchriefferWolff.ResolventOperator
 import LGTLean.Net.SchriefferWolff.SecondOrder
 import LGTLean.Net.SchriefferWolff.SeparatedLevels
 import LGTLean.Net.SchriefferWolff.Series
+import LGTLean.Net.SchriefferWolff.SimpleLevels
 import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.SchriefferWolff.TriangularTruncation
 import LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen
@@ -611,6 +637,7 @@ import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
+import LGTLean.Realization.ChargedScalar
 import LGTLean.Realization.CompactBackground
 import LGTLean.Realization.CompactConvolution
 import LGTLean.Realization.CompactElectric
@@ -714,6 +741,7 @@ import LGTLean.Realization.LinkGap
 import LGTLean.Realization.LinkLevels
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.LinkMPO
+import LGTLean.Realization.LinkSlice
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
@@ -736,6 +764,7 @@ import LGTLean.Realization.RepresentativeFunctionsDense
 import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling
 import LGTLean.Realization.SU2Fermion
+import LGTLean.Realization.SU2Characters
 import LGTLean.Realization.SU2FischerInvariance
 import LGTLean.Realization.SU2Generators
 import LGTLean.Realization.SU2Haar
@@ -745,6 +774,7 @@ import LGTLean.Realization.SU2PeterWeyl
 import LGTLean.Realization.SU2PeterWeylDense
 import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
+import LGTLean.Realization.SU2TorusCharge
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
@@ -794,12 +824,13 @@ import LGTLean.Reduction.Digital.LinkEntries
 import LGTLean.Reduction.Digital.HypercubicStep
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
-import LGTLean.Reduction.Digital.PhaseCancellationTorus
+import LGTLean.Reduction.Digital.PhaseCancellationFermions
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.ProtectedSimulation
 import LGTLean.Reduction.Digital.RotatedLocalObservable
 import LGTLean.Reduction.Digital.RotatedSimulation
 import LGTLean.Reduction.Digital.Sequence
+import LGTLean.Reduction.Digital.SquareSplittings
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.TermNorms
 import LGTLean.Reduction.Digital.TrotterAnyOrder
@@ -994,6 +1025,11 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.AncillaFermions
+import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.CovariantShift
+import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell

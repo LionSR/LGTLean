@@ -345,7 +345,7 @@ theorem IsLeftInjective.eq_zero_of_mul_eq_zero {κ n : Type*} [Fintype n] {M : �
 neighbourhoods and left and right injective link tensors at the target:
 `Σ_τ' Rk(g)_{ττ'} B(τ') = ρ(g)⁻¹ B(τ)` for a representation `ρ`, the `V_{e^t}` of the source.
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
-(lines 447–459), with the left and right injective (LRI) link tensors of the proof (lines
+(lines 446–459), with the left and right injective (LRI) link tensors of the proof (lines
 945–950).
 
 The far region is that of `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
@@ -371,7 +371,7 @@ theorem exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)
 neighbourhoods and left and right injective link tensors at the source:
 `Σ_τ' Lk(g)_{ττ'} B(τ') = B(τ) ρ(g)` for a representation `ρ`, the `V_{e^o}` of the source.
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
-(lines 447–459), with the left and right injective link tensors of the proof (lines 945–950).
+(lines 446–459), with the left and right injective link tensors of the proof (lines 945–950).
 
 The far region is that of `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
