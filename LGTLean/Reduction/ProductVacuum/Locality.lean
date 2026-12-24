@@ -250,7 +250,7 @@ theorem norm_expectation_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) (h
       (splitsAt_shellCouplings c hj) (splitsAt_shellCouplings c' hj) (fun i hi ↦ ?_)
       (supportedOperators_mono (fun e he ↦ by simp [hs e he]) hO))
     rw [shellCouplings, shellCouplings, hcc i fun e he ↦ ?_]
-    exact (Finset.mem_filter.1 (hi he)).2.trans_lt j.2
+    exact (Finset.mem_filter.1 (hi he)).2.trans_lt j.isLt
 
 /-- **Decay of correlations.** Let `O₁` be supported on a set `s₁` of sites of level zero and `O₂`
 on a set `s₂` of sites of level at least `n`, and let the couplings be at most `ρ < 1` in absolute
@@ -305,7 +305,7 @@ theorem norm_expectation_mul_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d
       (norm_shellCouplings_lt hlev hρ0 hρ hc hz) (splitsAt_shellCouplings c hj)
       (supportedOperators_mono (fun e he ↦ by simp [hs₁ e he]) hO₁)
       (supportedOperators_mono (fun e he ↦ ?_) hO₂))
-    simpa using j.2.trans_le (hs₂ e he)
+    simpa using j.isLt.trans_le (hs₂ e he)
 
 end IsWeakPerturbationIn
 

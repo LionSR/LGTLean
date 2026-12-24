@@ -17,7 +17,8 @@ related by `C = [H, A]`, as an equality of matrix elements (`ManyBody.IsBoundedC
 
 * `⟨Ω, [H, A] Ω⟩ = 0`;
 * `⟨A Ω, [H, B] Ω⟩ = ⟨[H, A] Ω, B Ω⟩`;
-* `δ (⟨A Ω, A Ω⟩ - |⟨Ω, A Ω⟩|²) ≤ Re ⟨A Ω, [H, A] Ω⟩`, if approximate ground vectors have the gap `δ`.
+* `δ (⟨A Ω, A Ω⟩ - |⟨Ω, A Ω⟩|²) ≤ Re ⟨A Ω, [H, A] Ω⟩`, if approximate ground vectors have the
+  gap `δ`.
 
 The first step holds because `H` is essentially self-adjoint on the finite combinations of the basis
 (`ManyBody.IsDiagonalAddTerms.mem_closure_graph`).
@@ -92,8 +93,8 @@ private theorem inner_comm_of_mem_closure {𝓗 : Type*} [NormedAddCommGroup �
     (isClosed_eq (by fun_prop) (by fun_prop)) hp
 
 variable (b H) in
-/-- **The bounded operator `C` is the commutator `[H, A]`**: `⟨x, C y⟩ = ⟨H x, A y⟩ - ⟨x, A H y⟩` for
-finite combinations `x`, `y` of the basis. -/
+/-- **The bounded operator `C` is the commutator `[H, A]`**: `⟨x, C y⟩ = ⟨H x, A y⟩ - ⟨x, A H y⟩`
+for finite combinations `x`, `y` of the basis. -/
 def IsBoundedCommutator (A C : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) : Prop :=
   ∀ x y, ⟪toL2 b x, C (toL2 b y)⟫_ℂ =
     ⟪toL2 b (H x), A (toL2 b y)⟫_ℂ - ⟪toL2 b x, A (toL2 b (H y))⟫_ℂ

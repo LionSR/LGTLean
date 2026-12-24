@@ -11,8 +11,8 @@ import Mathlib.Analysis.InnerProductSpace.LinearPMap
 
 Let `ω` be a positive functional on a C*-algebra `A`, with the Hilbert space `𝓗` of the
 Gelfand–Naimark–Segal construction, spanned by the vectors `O Ω` with
-`⟨O Ω, O' Ω⟩ = ω(O* O')`. Let a linear relation `δ ⊆ A × A` of pairs `(O, C)` be given, to be read as
-`C = [H, O]` for a Hamiltonian `H` that need not be an operator. If `δ` is symmetric in `ω`,
+`⟨O Ω, O' Ω⟩ = ω(O* O')`. Let a linear relation `δ ⊆ A × A` of pairs `(O, C)` be given, to be read
+as `C = [H, O]` for a Hamiltonian `H` that need not be an operator. If `δ` is symmetric in `ω`,
 
   `ω(O* C') = ω(C* O')`   for `(O, C), (O', C') ∈ δ`,
 

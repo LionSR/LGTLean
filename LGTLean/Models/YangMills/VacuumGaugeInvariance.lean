@@ -12,8 +12,9 @@ import LGTLean.Reduction.ProductVacuum.ProductIsometry
 
 A gauge transformation `g : ℤ^d → G` that differs from the identity at finitely many vertices acts
 on the links by the unitary operator `U_g = ∏_{(y, μ)} L(g_y) R(g_{y + μ̂})`, a product over
-finitely many links (`LGT.YangMills.latticeGauge`). At strong coupling the vacuum `ω` in infinite volume is
-gauge invariant (`LGT.YangMills.IsLinkBasis.infiniteVolumeState_gauge`):
+finitely many links (`LGT.YangMills.IsLinkBasis.latticeGauge`). At strong coupling the vacuum `ω` in
+infinite volume is gauge invariant
+(`LGT.YangMills.IsLinkBasis.infiniteVolumeState_gauge`):
 
   `ω(U_g* X U_g) = ω(X)`   for every quasi-local operator `X`,
 
@@ -77,16 +78,17 @@ theorem repr_gauge_pureBasis {κ : Type*} (b : Module.Basis κ ℂ (Space D)) (g
   obtain rfl : p1 = fun _ ↦ () := rfl
   have h2 := map_noMatter_charge (V := V) (D := D) g
   rw [system, GaugeSystem.tensor_gauge_eq_map, pureBasis, productBasis_apply,
-    TensorProduct.map_tmul, ← Basis.piTensorProduct_apply (noMatterBasis V), h2, PiTensorProduct.map_tprod, productBasis,
-    Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self,
-    Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul, Finsupp.single_eq_same, mul_one]
+    TensorProduct.map_tmul, ← Basis.piTensorProduct_apply (noMatterBasis V), h2,
+    PiTensorProduct.map_tprod, productBasis, Module.Basis.tensorProduct_repr_tmul_apply,
+    Module.Basis.repr_self, Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul, Finsupp.single_eq_same,
+    mul_one]
 
 end Commute
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι]
   {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*}
-  [DecidableEq κ] {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+  {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
 section Finite
 
@@ -103,8 +105,9 @@ theorem IsLinkBasis.vacuumState_eq_vacuumState {μ : Measure G} [IsFiniteMeasure
     (hΩ : IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀ Ω)
     {E₀' : ℝ} {Ω' : ℓ²((V → Unit) × (E → κ), ℂ)}
     (hΩ' : IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀' Ω')
-    (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : vacuumState o η Ω O = vacuumState o η Ω' O :=
-  tendsto_nhds_unique (hb.tendsto_vacuumExpectation hc hρ0 hρ hs hΩ O)
+    (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : vacuumState o η Ω O = vacuumState o η Ω' O := by
+  classical
+  exact tendsto_nhds_unique (hb.tendsto_vacuumExpectation hc hρ0 hρ hs hΩ O)
     (hb.tendsto_vacuumExpectation hc hρ0 hρ hs hΩ' O)
 
 variable {w : 𝔼 → Module.End ℂ (Space D)}
@@ -190,6 +193,7 @@ theorem IsLinkBasis.vacuumState_gauge (hT : IsColourBasis T) {μ : Measure G} [I
     (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
     vacuumState o η Ω (star (productIsometry B hw).toContinuousLinearMap * X *
       (productIsometry B hw).toContinuousLinearMap) = vacuumState o η Ω X := by
+  classical
   set U := productIsometry B hw with hUdef
   set J := embedL2 (placeLinks o V η) with hJ
   have key := productIsometry_embedL2_toL2 (o := o) hw hwg hB hB1
@@ -226,12 +230,14 @@ theorem IsLinkBasis.vacuumState_gauge (hT : IsColourBasis T) {μ : Measure G} [I
   rfl
 
 omit [DecidableEq ι] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
-  [IsTopologicalGroup G] in
+  [IsTopologicalGroup G] [DecidableEq V] [DecidableEq E] [Fintype V] in
 include hwg hB hB1 in
 /-- At a cutoff the product over the links of `B` is the matrix of the gauge transformation. -/
-theorem compressMatrix_productIsometry (s : Finset κ) (ho : o ∈ s) :
+theorem compressMatrix_productIsometry [Finite V] (s : Finset κ) (ho : o ∈ s) :
     compressMatrix (cutConfig η s ⟨o, ho⟩) (productIsometry B hw).toContinuousLinearMap =
       Matrix.piKronecker (cutoffGauge Λ b s g) := by
+  classical
+  cases nonempty_fintype V
   ext x y
   have h1 : toL2 (pureBasis b V E) (pureBasis b V E (cutoffIndex V s y)) =
       ketL2 (cutoffIndex V s y) := by
@@ -259,6 +265,7 @@ theorem IsLinkBasis.vacuumState_gauge_eq_one (hT : IsColourBasis T) {μ : Measur
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq (fun p ↦ (ρ : ℂ)⁻¹ * β p) c Δ v k d)
     (hΩ : IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀ Ω) :
     vacuumState o η Ω (productIsometry B hw).toContinuousLinearMap = 1 := by
+  classical
   have hev0 : ∀ j, ev j = 0 ↔ j = o := fun j ↦
     ⟨fun h ↦ by_contra fun hj ↦ hc.not_ge (h ▸ hb.le_ev j hj), fun h ↦ h ▸ hb.ev_vacuum⟩
   -- the cutoffs of the electric energy are gauge invariant
@@ -296,7 +303,7 @@ theorem IsLinkBasis.vacuumState_gauge_eq_one (hT : IsColourBasis T) {μ : Measur
     exact isHermitian_cutoffHamiltonian Λ _ μ hD hU hb.haarInner_eq ev a plaq β
   · rw [coupled_cutoffInteraction _ hρ0.ne']
     exact commute_cutoffGauge_cutoffHamiltonian Λ hcut hF hT a plaq β g
-  · rw [Matrix.piKronecker_apply, Finset.prod_congr rfl fun e _ ↦ hfix.2 e (y e)]
+  · rw [Matrix.piKronecker_apply, Finset.prod_congr rfl fun e _ ↦ hfix.apply_left e (y e)]
     by_cases hy : y = fun _ ↦ ⟨o, (s r).property⟩
     · rw [ite_eq_left hy, hy]
       simp
@@ -328,7 +335,7 @@ def linkGauge (D : G →* Matrix n n ℂ) (g : (Fin d → ℤ) → G) (t : IntLi
 
 variable {μ : Measure G} [IsProbabilityMeasure μ]
 
-omit [DecidableEq ι] [DecidableEq κ] [IsProbabilityMeasure μ] in
+omit [DecidableEq ι] [IsProbabilityMeasure μ] in
 theorem IsLinkBasis.basisInner_linkGauge [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsMulRightInvariant] (hb : IsLinkBasis μ hD hU T b ev o c) (g : (Fin d → ℤ) → G)
     (t : IntLink d) (f f' : Space D) :
@@ -344,7 +351,7 @@ def IsLinkBasis.latticeGauge [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant]
     ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ :=
   (productIsometry (adjacentLinks F) (hb.basisInner_linkGauge g)).toContinuousLinearMap
 
-omit [DecidableEq ι] [DecidableEq κ] [CompactSpace G] [TopologicalSpace G] [MeasurableSpace G]
+omit [DecidableEq ι] [CompactSpace G] [TopologicalSpace G] [MeasurableSpace G]
   [BorelSpace G] [IsTopologicalGroup G] in
 /-- On the open lattices on large boxes the gauge transformation of `ℤ^d` is one of the lattice. -/
 theorem eventually_linkGauge_openLinkEmb {F : Finset (Fin d → ℤ)} {g : (Fin d → ℤ) → G}
@@ -383,7 +390,7 @@ variable [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant] (hT : IsColourBasis T)
   (hs : IsUniformStrongCoupling (Fintype.card n) d c a β ρ) {F : Finset (Fin d → ℤ)}
   {g : (Fin d → ℤ) → G} (hg : ∀ y ∉ F, g y = 1)
 
-omit [DecidableEq ι] [DecidableEq κ] in
+omit [DecidableEq ι] in
 /-- A gauge transformation is an operator on the links that start or end in `F`. -/
 theorem IsLinkBasis.latticeGauge_mem (F : Finset (Fin d → ℤ)) (g : (Fin d → ℤ) → G) :
     hb.latticeGauge F g ∈ (configNet (IntLink d) κ).region (adjacentLinks F) :=
@@ -395,6 +402,7 @@ include hT hs hg
 gauge transformation `g` equal to the identity outside a finite set of vertices. -/
 theorem IsLinkBasis.infiniteVolumeState_gauge_eq_one :
     infiniteVolumeState T b o a β (hb.latticeGauge F g) = 1 := by
+  classical
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs
     (LocalNet.region_le_quasiLocal _ _ (hb.latticeGauge_mem F g)))
     (tendsto_const_nhds.congr' ?_)
@@ -414,6 +422,7 @@ theorem IsLinkBasis.infiniteVolumeState_gauge
     (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     infiniteVolumeState T b o a β (star (hb.latticeGauge F g) * X * hb.latticeGauge F g) =
       infiniteVolumeState T b o a β X := by
+  classical
   have hmem := hb.latticeGauge_mem F g
   have hq : star (hb.latticeGauge F g) * X * hb.latticeGauge F g ∈
       (configNet (IntLink d) κ).quasiLocal :=

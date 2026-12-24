@@ -271,7 +271,8 @@ theorem IsGroundVector.tendsto_dotProduct_compressMatrix {H : Module.End ℂ M} 
     Tendsto (fun i ↦ star (χ i) ⬝ᵥ (compressMatrix (j i) O *ᵥ χ i)) l (𝓝 ⟪Ω, O Ω⟫_ℂ) := by
   simp only [← inner_finiteL2_apply]
   exact h.tendsto_inner_apply (fun i ↦ (norm_finiteL2 _ _).trans (hχ i))
-    (fun i ↦ h.le_truncated_energy (j i) (hχ i) (hE i)) hδ (eventually_gap_of_truncation j hj hgap) O
+    (fun i ↦ h.le_truncated_energy (j i) (hχ i) (hE i)) hδ
+    (eventually_gap_of_truncation j hj hgap) O
 
 end Truncation
 

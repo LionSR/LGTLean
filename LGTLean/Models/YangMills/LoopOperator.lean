@@ -219,8 +219,8 @@ theorem IsLinkBasis.magneticOperator_stateEmb {P : Type*} (plaq : P → Σ x : V
     rw [reverseSteps, Lattice.Path.steps_reverse, List.map_reverse, List.map_map, List.map_map]
     rfl
   rw [magneticOperator, h, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
-    hb.loopOperator_stateEmb, hb.loopOperator_stateEmb, loopTerm, LinearMap.add_apply, map_add, LinearMap.smul_apply,
-    LinearMap.smul_apply, map_smul, map_smul]
+    hb.loopOperator_stateEmb, hb.loopOperator_stateEmb, loopTerm, LinearMap.add_apply,
+    map_add, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul]
 
 end Lattice
 

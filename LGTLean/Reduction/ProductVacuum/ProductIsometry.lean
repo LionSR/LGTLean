@@ -16,8 +16,8 @@ Let every site of a set `𝔼`, finite or infinite, have the state space `S` wit
 the inner product, and `B` a finite set of sites. The operator `∏_{t ∈ B} w_t` on the
 square-summable functions of the configuration (`ManyBody.productIsometry`) has the matrix elements
 `∏_{t ∈ B} ⟨b (x_t), w_t b (y_t)⟩` for configurations `x`, `y` that agree outside `B`, and zero
-otherwise (`ManyBody.productIsometry_ketL2_apply`). It is an isometry and an operator on the sites of
-`B` (`ManyBody.productIsometry_mem`). Gauge transformations of a lattice gauge theory that differ
+otherwise (`ManyBody.productIsometry_ketL2_apply`). It is an isometry and an operator on the sites
+of `B` (`ManyBody.productIsometry_mem`). Gauge transformations of a lattice gauge theory that differ
 from the identity at finitely many vertices are of this form.
 
 The adjoint of an operator on the sites of `B` is one as well (`ManyBody.star_mem_configNet`).

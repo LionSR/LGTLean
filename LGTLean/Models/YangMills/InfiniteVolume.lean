@@ -26,7 +26,9 @@ the vacuum of the lattice `Λ`, with the other links without flux.
   exhaust `ℤ^d` (`LGT.YangMills.IsLinkBasis.tendsto_vacuumState`).
 * `ω` is a state of the quasi-local algebra
   (`LGT.YangMills.IsLinkBasis.exists_state_quasiLocal`), invariant under the translations of `ℤ^d`
-  (`LGT.YangMills.IsLinkBasis.infiniteVolumeState_translate`).
+  (`LGT.YangMills.IsLinkBasis.infiniteVolumeState_translate`). For its gauge invariance see
+  `LGTLean/Models/YangMills/VacuumGaugeInvariance.lean`, for the gap
+  `LGTLean/Models/YangMills/InfiniteVolumeGap.lean`.
 * **Correlations decay exponentially** in the distance `n` of the sets of links: with a constant
   that depends on the numbers of links in the two sets only,
 
@@ -155,7 +157,7 @@ open ProductVacuum RepFunctions
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G]
   {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ] {hD : Continuous D}
-  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*} [DecidableEq κ]
+  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*}
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ} {d : ℕ} {a : ℝ} {β : ℂ} {ρ : ℝ}
   (hb : IsLinkBasis μ hD hU T b ev o c)
   (hs : IsUniformStrongCoupling (Fintype.card n) d c a β ρ)
@@ -182,6 +184,7 @@ theorem IsLinkBasis.norm_vacuumState_mul_sub_le_of_dist
     ‖vacuumState o η Ω (O₁ * O₂) - vacuumState o η Ω O₁ * vacuumState o η Ω O₂‖ ≤
       6 * ((√2 ^ A₁.card * ‖O₁‖) * (√2 ^ A₂.card * ‖O₂‖) *
         Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N := by
+  classical
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · have h0 := norm_vacuumState_le (o := o) (η := η) hΩ.norm_eq_one
     have h1 : ‖vacuumState o η Ω (O₁ * O₂) - vacuumState o η Ω O₁ * vacuumState o η Ω O₂‖ ≤
@@ -225,8 +228,9 @@ theorem IsLinkBasis.norm_vacuumState_open_mul_sub_le (u : Fin d → ℤ) {L : �
     ‖vacuumState o (openLinkEmb u L) Ω (O₁ * O₂) -
         vacuumState o (openLinkEmb u L) Ω O₁ * vacuumState o (openLinkEmb u L) Ω O₂‖ ≤
       6 * ((√2 ^ A₁.card * ‖O₁‖) * (√2 ^ A₂.card * ‖O₂‖) *
-        Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N :=
-  hb.norm_vacuumState_mul_sub_le_of_dist hs length_hypercubicOpenSquares_le
+        Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N := by
+  classical
+  exact hb.norm_vacuumState_mul_sub_le_of_dist hs length_hypercubicOpenSquares_le
     card_filter_mem_links_hypercubicOpenSquares_le hΩ linkDist linkDist_self
     (fun p _ he _ he' t ↦ linkDist_le_add_one u p he he' t) hA hO₁ hO₂
 
@@ -244,8 +248,9 @@ theorem IsLinkBasis.norm_vacuumState_torus_mul_sub_le {L : ℕ} [NeZero L] [Fact
     ‖vacuumState o (.refl _) Ω (O₁ * O₂) -
         vacuumState o (.refl _) Ω O₁ * vacuumState o (.refl _) Ω O₂‖ ≤
       6 * ((√2 ^ A₁.card * ‖O₁‖) * (√2 ^ A₂.card * ‖O₂‖) *
-        Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N :=
-  hb.norm_vacuumState_mul_sub_le_of_dist hs length_hypercubicSquares_le
+        Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N := by
+  classical
+  exact hb.norm_vacuumState_mul_sub_le_of_dist hs length_hypercubicSquares_le
     card_filter_mem_links_hypercubicSquares_le hΩ torusLinkDist torusLinkDist_self
     (fun p _ he _ he' t ↦ torusLinkDist_le_add_one p he he' t) hA hO₁ hO₂
 
@@ -311,6 +316,7 @@ theorem IsLinkBasis.norm_vacuumState_sub_openVacuumExpectation_le (h : AgreesOnB
     (hL : ∀ i, u i + L ≤ L' + 1) :
     ‖vacuumState o η Ω O - openVacuumExpectation T b o a β L' O‖ ≤
       8 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) * ρ ^ m := by
+  classical
   obtain ⟨E₀', Ω', hΩ', hexp⟩ := hb.exists_openVacuumExpectation_eq hs L'
   rw [hexp]
   refine hb.norm_vacuumState_sub_le_of_agreesOnBox hs h hlen hcard hΩ
@@ -329,6 +335,7 @@ theorem IsLinkBasis.tendsto_openVacuumExpectation_of_mem {A : Finset (IntLink d)
     (hO : O ∈ (configNet (IntLink d) κ).region A) :
     Tendsto (fun L ↦ openVacuumExpectation T b o a β L O) atTop
       (𝓝 (infiniteVolumeState T b o a β O)) := by
+  classical
   obtain ⟨R, hR⟩ := exists_abs_le A
   set C := 8 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) with hC
   have hC0 : 0 ≤ C := by positivity
@@ -381,6 +388,7 @@ theorem IsLinkBasis.norm_vacuumState_sub_infiniteVolumeState_le (h : AgreesOnBox
     (hO : O ∈ (configNet (IntLink d) κ).region A) :
     ‖vacuumState o η Ω O - infiniteVolumeState T b o a β O‖ ≤
       8 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) * ρ ^ m := by
+  classical
   refine le_of_tendsto (tendsto_const_nhds.sub (hb.tendsto_openVacuumExpectation_of_mem hs hO)).norm
     ?_
   filter_upwards [eventually_ge_atTop ((Finset.univ.sup fun i ↦ (u i).natAbs) + L)] with L' hL'
@@ -393,7 +401,6 @@ end Compare
 
 /-! ### The state of the quasi-local algebra -/
 
-omit [DecidableEq κ] in
 theorem norm_vacuumState_sub_le_norm_sub {V E 𝔼 : Type*} {η : E ↪ 𝔼}
     {Ω : ℓ²((V → Unit) × (E → κ), ℂ)} (hΩ : ‖Ω‖ = 1) (X Y : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
     ‖vacuumState o η Ω X - vacuumState o η Ω Y‖ ≤ 1 * ‖X - Y‖ := by
@@ -407,6 +414,7 @@ include hb hs in
 theorem IsLinkBasis.tendsto_openVacuumExpectation (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     Tendsto (fun L ↦ openVacuumExpectation T b o a β L X) atTop
       (𝓝 (infiniteVolumeState T b o a β X)) := by
+  classical
   refine tendsto_nhds_limUnder ?_
   rw [← SetLike.mem_coe, LocalNet.coe_quasiLocal] at hX
   refine exists_tendsto_of_mem_closure zero_le_one (fun L X Y ↦ ?_) (fun O hO ↦ ?_) hX
@@ -420,6 +428,7 @@ include hb hs in
 /-- The expectation values in infinite volume are bounded by the norm. -/
 theorem IsLinkBasis.norm_infiniteVolumeState_le (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     ‖infiniteVolumeState T b o a β X‖ ≤ ‖X‖ := by
+  classical
   refine le_of_tendsto (hb.tendsto_openVacuumExpectation hs hX).norm
     (Eventually.of_forall fun L ↦ ?_)
   obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
@@ -431,6 +440,7 @@ theorem IsLinkBasis.infiniteVolumeState_add (hX : X ∈ (configNet (IntLink d) �
     (hY : Y ∈ (configNet (IntLink d) κ).quasiLocal) :
     infiniteVolumeState T b o a β (X + Y) =
       infiniteVolumeState T b o a β X + infiniteVolumeState T b o a β Y := by
+  classical
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs (add_mem hX hY))
     (((hb.tendsto_openVacuumExpectation hs hX).add
       (hb.tendsto_openVacuumExpectation hs hY)).congr fun L ↦ ?_)
@@ -441,6 +451,7 @@ include hb hs in
 theorem IsLinkBasis.infiniteVolumeState_smul (r : ℂ)
     (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     infiniteVolumeState T b o a β (r • X) = r * infiniteVolumeState T b o a β X := by
+  classical
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs (Subalgebra.smul_mem _ hX r))
     (((hb.tendsto_openVacuumExpectation hs hX).const_mul r).congr fun L ↦ ?_)
   obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
@@ -455,6 +466,7 @@ theorem IsLinkBasis.exists_state_quasiLocal :
       ∀ X Y : (configNet (IntLink d) κ).quasiLocal,
         (Y : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ) = star (X : _ →L[ℂ] _) →
         0 ≤ φ (Y * X) := by
+  classical
   let f : (configNet (IntLink d) κ).quasiLocal →ₗ[ℂ] ℂ :=
     { toFun := fun X ↦ infiniteVolumeState T b o a β X.val
       map_add' := fun X Y ↦ hb.infiniteVolumeState_add hs X.property Y.property
@@ -491,6 +503,7 @@ theorem IsLinkBasis.tendsto_vacuumState {I : Type*} {l : Filter I} {V E P : I �
     (hbox : ∀ y : Fin d → ℤ, ∀ m, ∀ᶠ i in l, InBox (u i) (L i) m y)
     (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     Tendsto (fun i ↦ vacuumState o (η i) (Ω i) X) l (𝓝 (infiniteVolumeState T b o a β X)) := by
+  classical
   rw [Metric.tendsto_nhds]
   intro ε hε
   have hX' := hX
@@ -528,7 +541,6 @@ theorem IsLinkBasis.tendsto_vacuumState {I : Type*} {l : Filter I} {V E P : I �
 def linkShift (z : Fin d → ℤ) : IntLink d ≃ IntLink d :=
   (Equiv.addRight z).prodCongr (Equiv.refl _)
 
-omit [DecidableEq κ] in
 /-- The relabelling of the links of `𝔼` moves the state of a lattice to that of the moved
 lattice. -/
 theorem vacuumState_relabelOperator {V E 𝔼 𝔼' : Type*} (η : E ↪ 𝔼) (e : 𝔼 ≃ 𝔼')
@@ -553,7 +565,6 @@ theorem vacuumState_relabelOperator {V E 𝔼 𝔼' : Type*} (η : E ↪ 𝔼) (
   rw [vacuumState, vacuumState, h, ← embedL2_trans, relabelOperator_embedL2,
     LinearIsometry.inner_map_map]
 
-omit [DecidableEq κ] in
 /-- The relabelling preserves the quasi-local algebras. -/
 theorem relabelOperator_mem_quasiLocal {E E' : Type*} (e : E ≃ E')
     {X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hX : X ∈ (configNet E κ).quasiLocal) :
@@ -571,6 +582,7 @@ theorem IsLinkBasis.infiniteVolumeState_translate (z : Fin d → ℤ)
     (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
     infiniteVolumeState T b o a β (relabelOperator (linkShift z) X) =
       infiniteVolumeState T b o a β X := by
+  classical
   choose E₀ Ω hΩ hexp using hb.exists_openVacuumExpectation_eq hs
   have hη : ∀ L : ℕ, (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1)).trans (linkShift z).toEmbedding =
       openLinkEmb (fun i ↦ -(L : ℤ) + z i) (2 * L + 1) := fun L ↦ by
@@ -606,6 +618,7 @@ theorem IsLinkBasis.norm_infiniteVolumeState_mul_sub_le {N : ℕ} {A₁ A₂ : F
         infiniteVolumeState T b o a β O₁ * infiniteVolumeState T b o a β O₂‖ ≤
       6 * ((√2 ^ A₁.card * ‖O₁‖) * (√2 ^ A₂.card * ‖O₂‖) *
         Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N := by
+  classical
   have h1 := LocalNet.region_le_quasiLocal _ _ hO₁
   have h2 := LocalNet.region_le_quasiLocal _ _ hO₂
   refine le_of_tendsto ((hb.tendsto_openVacuumExpectation hs (mul_mem h1 h2)).sub
