@@ -29,11 +29,18 @@ $x_0+r\Gamma\ell$, with
   =O\!\left(t\,(x_0+r\Gamma\ell)^{d-1}
     \Bigl(\frac1{\ell^{\alpha-d-1}}+\ell\,\frac{t^p}{r^p}\Bigr)\right).
 \]
-The steps of the proof were checked: the truncation error
+The steps of the proof were checked for $\alpha>2d$: the truncation error
 (\texttt{lem:norm\_delta\_H}), the count of the nested commutators
 (\texttt{lem:norm\_nested\_comm}, which uses $[H_1,H_\Gamma]=0$, hence
 $\Gamma\ge3$) and the cancellation of the outer exponentials for
-$\Gamma=\Upsilon+1$ are correct. Three points are left to the reader: the sum
+$\Gamma=\Upsilon+1$ are correct. The lemma \texttt{lem:norm\_delta\_H}
+(\texttt{local-observable.tex}, lines 16--22) is stated for $\alpha>d$ and is
+false for $d<\alpha\le d+1$: for $d=1$, $\ell=1$, $\Gamma=2$ and commuting terms
+$|i-j|^{-\alpha}Z_iZ_j$ the operators that are removed have the norm of the sum of
+$|i-j|^{-\alpha}$ over $|i|\le y_0$ and $|j|>y_0+1$, which tends to infinity with
+$y_0$ if $\alpha\le2$, while the bound of the lemma is a constant. (This is a
+computation by hand, not a statement of the library.) The proof needs
+$\alpha>d+1$, which follows from $\alpha>2d$. Three points are left to the reader: the sum
 over pairs of sites on the two sides of a boundary is cited from another paper;
 the Hamiltonian on the infinite lattice is unbounded, and the operators have to
 be read on finite lattices with constants that do not depend on them; the
@@ -167,5 +174,19 @@ has $t\,L^{d-1}/\ell^{\alpha-d-1}$, because in each of the $r$ steps only the te
 across the shells of that step are removed. The statement of the source therefore
 needs the argument step by step, with the sum over the pairs on the two sides of a
 shell (\texttt{lem:norm\_delta\_H}).
+
+This argument does not need the product formula either. In a step of length
+$\tau=t/r$, for an observable in the ball of radius $y$, remove the terms that meet
+two of the shells $0,\dots,\Gamma$ of width $\ell$ around that ball which are not
+neighbours, the outside counting as the shell $\Gamma+1$. The number of the shell of a site
+then varies by at most one over the support of every term that is left, so that
+\texttt{ManyBody.norm\_flow\_sub\_flow\_ball\_le}, applied to this number in place of
+the distance, with $k=\Gamma$, compares the evolution with that under the terms in
+the ball of radius $y+\Gamma\ell$. These are the same terms for $H$ and for
+$H_{\mathrm{lc}}$. The error of a step is
+$2|\tau|\,\|O\|$ times the sum of the norms of the terms that are removed and of
+$J$ times the number of sites of a shell times $(2emJ|\tau|/\Gamma)^p$, for every
+$p\le\Gamma$; the sum over the $r$ steps has the form of the source, for every
+$\alpha>d+1$.
 
 \end{document}
