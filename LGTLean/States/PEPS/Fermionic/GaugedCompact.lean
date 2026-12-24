@@ -198,7 +198,7 @@ theorem gaugedStateL2_mem_physical :
 
 /-- **The state with the virtual modes projected onto their vacuum is gauge invariant.** Source:
 arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446, for `U(1)`; arXiv:1607.08115, lines
-940–974, for `SU(2)`. -/
+944–974, for `SU(2)`. -/
 theorem toLp_projectedState_mem_physical :
     (T.memLp_projectedState μ hDout 2).toLp T.projectedState ∈
       (compactSystem r s Λ Dm μ hD).physical :=

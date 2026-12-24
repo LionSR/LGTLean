@@ -29,7 +29,7 @@ The membership of `Λ(M)` is proved by reduction to transvections and diagonal m
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 120–135 (operators of the modes of a
 vertex and of a link, and the projector `Ω(x,k)` onto the empty state of a link); Zohar, Wahl,
-Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `Hdef`, `Vdef` (lines 290–312, the projector
+Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `Hdef`, `Vdef` (lines 292–313, the projector
 `∏ c_a c†_a`).
 
 ## Main definitions

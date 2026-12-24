@@ -40,7 +40,7 @@ Mathlib.
 
 Sources: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 129–137 (the
 fiducial state `fst`) and 301–337 (Statement `th:gauss`); Zohar, Wahl, Burrello and Cirac,
-arXiv:1607.08115, `SU2PEPS.tex`, lines 412–490.
+arXiv:1607.08115, `SU2PEPS.tex`, lines 412–488.
 
 ## Main definitions
 

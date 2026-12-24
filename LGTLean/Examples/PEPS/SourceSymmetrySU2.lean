@@ -33,7 +33,7 @@ the phases here depend on the sublattice. Nor can the phase of `z` be removed. S
 `docs/paper-gaps/zwbc16_redundant_phases.tex`.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 126–157, 490–560,
-974–1026, 1184 and 1958–2034.
+976–1026, 1184 and 1958–2034.
 
 ## Main definitions
 

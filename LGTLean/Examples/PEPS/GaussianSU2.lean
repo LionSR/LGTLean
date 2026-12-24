@@ -28,7 +28,7 @@ turns that state into the one of this file. The fiducial states with the assignm
 are in `LGTLean/Examples/PEPS/FermionicSU2Vertex.lean`.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 55–94, 159–206; Zohar, Wahl, Burrello
-and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 412–490 and 886–974.
+and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 412–488 and 886–974.
 -/
 
 open Matrix MeasureTheory ManyBody.FibreL2
@@ -65,7 +65,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   [∀ e, Fintype (σ e)] [∀ e, DecidableEq (σ e)] {Λ : Lattice V E}
 
 /-- **The Gaussian state of doublets of `SU(2)`**, for arbitrary matrices between the doublets of
-every vertex and of every link. Source: arXiv:1607.08115, lines 412–490. -/
+every vertex and of every link. Source: arXiv:1607.08115, lines 412–488. -/
 def gaussian (τ : ∀ x, Matrix (VertexMode κ ρ σ Λ x) (VertexMode κ ρ σ Λ x) ℂ)
     (β : ∀ e, Matrix (ρ e ⊕ σ e) (ρ e ⊕ σ e) ℂ) :
     FermionicPEPS Λ (fun x ↦ multipletRep (κ x) doublet) (fun e ↦ multipletRep (ρ e) doublet)
@@ -82,7 +82,7 @@ def gaugedState : Lp (Fock (Mode (fun x ↦ κ x × Fin 2) (fun e ↦ ρ e × Fi
   T.gaugedStateL2 haarSU2 fun e ↦ continuous_multipletRep (ρ e) continuous_doublet
 
 /-- **The gauged state is gauge invariant**, for the gauge field in the representation of spin
-`j = k/2`. Source: arXiv:1607.08115, lines 940–974. -/
+`j = k/2`. Source: arXiv:1607.08115, lines 944–974. -/
 theorem gaugedState_mem_physical (k : ℕ) :
     gaugedState T ∈ (compactSystem (fun e ↦ ρ e × Fin 2) (fun e ↦ σ e × Fin 2) Λ
       (fun x ↦ multipletRep (κ x) doublet) haarSU2 (continuous_wignerHom k)).physical :=

@@ -150,7 +150,7 @@ variable {M N k : ℕ} [NeZero M] [NeZero N] [NeZero k] {T : Matrix (Fin 5) (Fin
 
 /-- **The state with one matrix `T` at every vertex of a torus** with even side lengths and the
 chessboard pattern of the two sublattices. For `T = T(t, x, z)` on a square torus it is
-`LGT.PlaquetteExpansion.torusState`. Source: arXiv:1607.08115, lines 283–327 and 468–490. -/
+`LGT.PlaquetteExpansion.torusState`. Source: arXiv:1607.08115, lines 283–327 and 468–488. -/
 def chessState (hM : Even M) (hN : Even N) (hT : IsLegForm T) :
     Staggered (rectangularTorus M N) (chessboard M N) doublet fun _ ↦ doublet :=
   legState (Λ := rectangularTorus M N) Prod.snd (chessboard_dst hM hN) hT
