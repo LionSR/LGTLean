@@ -271,38 +271,11 @@ Notes:
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
-- `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
+- `bzfc18_trotter_constants.tex` (local correction, resolved): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
-  the bound of line 1120 give `(2d - 1)/2`; line 570 has `‖H_{GM}, H_M‖` for a
-  commutator and uses commutators with the whole `H_{GM}` where the
-  first-order formula needs sums over the parts; and `secondordertrott`
-  omits the nested commutators `[[H_B, H_E], H_{GM}]` and
-  `[[H_E, H_{GM}], H_M]`. The corrected totals are formalized from the
-  appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
-  the naive constants; the nested commutators of the Hamiltonian are bounded
-  by counting overlapping triples, reproducing the electric–magnetic constant
-  of line 1159 and cruder elsewhere (scope restriction); the local constants
-  of lines 1120–1143 and 1164 are reproduced through a unitary change of
-  fermion modes in place of `𝒰_W` (local fix), and the nested constants of
-  lines 1159–1171 through unitary bonds on lattices where pairwise meeting
-  bonds share a vertex; the model is stated for a finite group, a character
-  and the even torus with `L > 2`; the counts are evaluated on every lattice
-  whose bond classes are perfect matchings, and the model's bounds are stated
-  in closed form on the even torus. Counting all meeting triples gives the
-  coefficients 40 of `β²ε` and 21/2 of `λ³` at `d = 2`; leaving out the
-  triples whose nested commutators vanish (`[[B_p, E_e], B_p']` with `e ∉ p'`,
-  by the Jacobi identity, and third bonds avoiding the far end points of two
-  bonds) gives the source's `16(d - 1)²` and `(2d - 1)((4d - 1)/3 + 1/2)`, so
-  every coefficient of `secondordertrott` is reproduced and the omitted
-  triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
-  `max|f| = 2`. On the periodic hypercubic lattice `(ℤ_L)^d` (`L > 2` even,
-  `𝒩_links = d L^d`) the model's first- and second-order bounds are stated in
-  closed form for every `d`, the sharp second-order one reproducing
-  `secondordertrott` plus the two omitted triples; the source's
-  `𝒩_links = d(L - 1)L^{d-1}` (line 587) counts the links of open boundary
-  conditions. On that open lattice both bounds hold with
-  `𝒩_links = d(L - 1)L^{d-1}` for every `d` and `L`, in any order of the classes
-  (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
-  classes differ in size, the meeting pairs are counted as pairs. The count of
-  all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+  the bound of line 1120 give `(2d - 1)/2`, and `secondordertrott` omits the
+  nested commutators `[[H_B, H_E], H_{GM}]` and `[[H_E, H_{GM}], H_M]`. The
+  corrected bounds, with every other printed coefficient, are proved on the
+  source's open hypercubic lattice for every finite gauge group, every unitary
+  representation of dimension `d_U`, and every `d` and `L`.
