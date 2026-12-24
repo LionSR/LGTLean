@@ -183,6 +183,7 @@ import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.Leakage
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
+import LGTLean.Models.FluxMatter.ProtectedSimulation
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.StrongCoupling
@@ -333,6 +334,7 @@ import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
+import LGTLean.Net.Leakage.TotalError
 import LGTLean.Net.Leakage.Truncation
 import LGTLean.Net.Leakage.UnboundedObservable
 import LGTLean.Net.LocalSchriefferWolff.Conservation
@@ -511,6 +513,7 @@ import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.PhaseCancellationTorus
 import LGTLean.Reduction.Digital.Plaquette
+import LGTLean.Reduction.Digital.ProtectedSimulation
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
 import LGTLean.Reduction.Digital.TermNorms

@@ -1128,8 +1128,7 @@ Stage 9:
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, on states and in local observables without a cutoff; the gauge violation as a third term
-  beside truncation and Trotter error
+  than two, on states and in local observables without a cutoff
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2019,7 +2018,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge group with unitary links (`Reduction/Digital/DigitalLocalObservable.lean`), and for `U(1)`
   and `SU(2)` with fermions (`Models/FluxMatter/DigitalLocalObservable.lean`,
   `Models/SU2Lattice/DigitalLocalObservable.lean`)
-- [ ] the violation of the Gauss law as a third term of the total error
+- [x] the violation of the Gauss law as a third term of the total error: any bound `η` of the
+  error of the exact evolution is a hypothesis, for a local observable
+  (`ManyBody.IsGeneratedBy.norm_sub_inner_formula_pow_le_of_le`, error `η + ε`) and for the violation
+  itself (`norm_sub_starProjection_formula_pow_sq_le_of_le`, violation at most `(η² + ε)^{1/2}`;
+  `Net/Leakage/TotalError.lean`, move to QICLean); with the linear protection inserted, for any net
+  (`LGT.WindowTerms.exists_linear_protection_formula`, `Reduction/Digital/ProtectedSimulation.lean`)
+  and for `U(1)` with unbounded flux (`LGT.FluxMatter.exists_linear_protection_formula`,
+  `Models/FluxMatter/ProtectedSimulation.lean`)
+- [ ] a number of steps that does not grow with the strength `λ` of the protection, by a product
+  formula in the frame rotating with it; the number of steps is now proportional to `λ max a_v`
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation

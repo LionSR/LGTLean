@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Reduction.GaussPenaltyColouring
+import LGTLean.Rep.Intertwiner
 
 /-!
 # Linear protection of the Gauss laws in a theory with unbounded operators
@@ -63,6 +64,17 @@ noncomputable section
 namespace LGT
 
 open ManyBody ManyBody.Potential PeriodicAverage
+
+/-- An operator that commutes with a multiplication operator changes the configuration only to those
+of the same value. -/
+theorem _root_.Module.Basis.eq_of_commute_of_repr_ne_zero {κ M : Type*} [AddCommGroup M]
+    [Module ℂ M] {b : Module.Basis κ ℂ M} {X D : Module.End ℂ M} {g : κ → ℂ}
+    (hD : ∀ k, D (b k) = g k • b k) (h : Commute X D) {k j : κ} (hj : b.repr (X (b k)) j ≠ 0) :
+    g j = g k := by
+  have h1 := b.repr_apply_eq_mul_of_apply_eq_smul D g hD (X (b k)) j
+  rw [← mul_apply_eq_comp, ← h.eq, mul_apply_eq_comp, hD, map_smul, map_smul,
+    Finsupp.smul_apply, smul_eq_mul] at h1
+  exact (mul_right_cancel₀ hj h1).symm
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M]
   {V : Type*} [Fintype V] [DecidableEq V] {ι : Type*} [Fintype ι]
