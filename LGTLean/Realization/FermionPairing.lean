@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.FermionBilinear
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.RingTheory.Nilpotent.Exp
 
 /-!
@@ -763,6 +764,55 @@ theorem secondQ_fromBlocks_pairingState_eq_smul_iff (M : Matrix m m ℂ) (N : Ma
     secondQ (fromBlocks M 0 0 N) (pairingState T) = z • pairingState T ↔
       z = 1 ∧ M * T * Nᵀ = T := by
   rw [secondQ_fromBlocks_pairingState, pairingState_eq_smul_iff]
+
+/-- `Λ(M ⊕ N) exp(K(W)) = exp(K(M W Nᵀ)) Λ(M ⊕ N)`. -/
+theorem secondQ_mul_exp_pairing (M : Matrix m m ℂ) (N : Matrix n n ℂ) (W : Matrix m n ℂ) :
+    secondQ (fromBlocks M 0 0 N) * IsNilpotent.exp (pairing W) =
+      IsNilpotent.exp (pairing (M * W * Nᵀ)) * secondQ (fromBlocks M 0 0 N) := by
+  have h := secondQ_mul_gaussianOp (fromBlocks M 0 0 N) (fromBlocks 0 W 0 0)
+  simpa [gaussianOp, pairing_eq_quadratic, Matrix.fromBlocks_transpose,
+    Matrix.fromBlocks_multiply] using h
+
+/-- **The pairing state `exp(K(W)) |Ω⟩` is invariant under `(M, N)` if and only if
+`M W Nᵀ = W`**: `secondQ_gaussianState_eq_iff` for a block matrix. -/
+theorem secondQ_exp_pairing_eq_self_iff (M : Matrix m m ℂ) (N : Matrix n n ℂ)
+    (W : Matrix m n ℂ) :
+    secondQ (fromBlocks M 0 0 N) (IsNilpotent.exp (pairing W) 1) =
+        IsNilpotent.exp (pairing W) 1 ↔
+      M * W * Nᵀ = W := by
+  simpa [pairingState] using secondQ_fromBlocks_pairingState_eq_smul_iff M N W 1
+
+/-- The state `exp(K(W)) |Ω⟩` is invariant under the phases `e^{iα w}` of the charges `w` if and
+only if `e^{iα(w_i + w'_j)} = 1` for all pairs of modes coupled by `W`. -/
+theorem phase_exp_pairing_eq_self_iff (w : m → ℝ) (w' : n → ℝ) (W : Matrix m n ℂ) (α : ℝ) :
+    secondQ (fromBlocks (diagonal fun i ↦ Complex.exp ((α * w i : ℝ) * Complex.I))
+        0 0 (diagonal fun j ↦ Complex.exp ((α * w' j : ℝ) * Complex.I)))
+          (IsNilpotent.exp (pairing W) 1) = IsNilpotent.exp (pairing W) 1 ↔
+      ∀ i j, W i j ≠ 0 → Complex.exp ((α * (w i + w' j) : ℝ) * Complex.I) = 1 := by
+  rw [secondQ_exp_pairing_eq_self_iff, ← Matrix.ext_iff]
+  refine forall_congr' fun i ↦ forall_congr' fun j ↦ ?_
+  rw [Matrix.diagonal_transpose, Matrix.mul_diagonal, Matrix.diagonal_mul, mul_right_comm,
+    ← Complex.exp_add, ← add_mul, ← Complex.ofReal_add, ← mul_add, mul_left_eq_self₀, or_comm,
+    or_iff_not_imp_left]
+
+/-- **The state `exp(K(W)) |Ω⟩` is invariant under the phases `e^{iα w}` for all `α` if and only if
+`W` couples only modes of opposite charges.** In arXiv:1507.08837, lines 325–337, the condition is
+that the commutators of the charge with the pairs are c-numbers; they vanish. -/
+theorem forall_phase_exp_pairing_eq_self_iff (w : m → ℝ) (w' : n → ℝ) (W : Matrix m n ℂ) :
+    (∀ α : ℝ, secondQ (fromBlocks
+        (diagonal fun i ↦ Complex.exp ((α * w i : ℝ) * Complex.I)) 0 0
+        (diagonal fun j ↦ Complex.exp ((α * w' j : ℝ) * Complex.I)))
+          (IsNilpotent.exp (pairing W) 1) = IsNilpotent.exp (pairing W) 1) ↔
+      ∀ i j, W i j ≠ 0 → w i + w' j = 0 := by
+  simp only [phase_exp_pairing_eq_self_iff]
+  constructor
+  · intro hα i j hW
+    by_contra hw
+    have h1 := hα (Real.pi / (w i + w' j)) i j hW
+    rw [div_mul_cancel₀ _ hw, Complex.exp_pi_mul_I] at h1
+    norm_num at h1
+  · intro hW α i j h0
+    rw [hW i j h0, mul_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero]
 
 end Bipartite
 

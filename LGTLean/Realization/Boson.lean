@@ -112,6 +112,44 @@ theorem sub_e_apply_of_ne {i j : ι} (h : j ≠ i) (n : ι → ℕ) : (n - e i) 
 theorem add_e_apply_of_ne {i j : ι} (h : j ≠ i) (n : ι → ℕ) : (n + e i) j = n j := by
   simp [h]
 
+/-- `(a†_i φ)(n) = √n_i φ(n - e_i)`. -/
+theorem cr_apply (i : ι) (φ : Fock ι) (n : ι → ℕ) :
+    cr i φ n = sq (n i) * φ (n - e i) := by
+  induction φ using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | single m z =>
+    classical
+    rw [cr_single, Finsupp.single_apply, Finsupp.single_apply]
+    by_cases h : m + e i = n
+    · subst h
+      simp [add_e_sub_e]
+    · rw [ite_eq_right h]
+      by_cases h0 : n i = 0
+      · simp [h0]
+      · rw [ite_eq_right, mul_zero]
+        rintro rfl
+        exact h (sub_e_add_e h0)
+
+/-- `(a_i φ)(n) = √(n_i + 1) φ(n + e_i)`. -/
+theorem an_apply (i : ι) (φ : Fock ι) (n : ι → ℕ) :
+    an i φ n = sq (n i + 1) * φ (n + e i) := by
+  induction φ using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | single m z =>
+    classical
+    rw [an_single, Finsupp.single_apply, Finsupp.single_apply]
+    by_cases h : m = n + e i
+    · subst h
+      simp [add_e_sub_e]
+    · rw [ite_eq_right h, mul_zero]
+      by_cases h0 : m i = 0
+      · simp [h0]
+      · rw [ite_eq_right]
+        rintro rfl
+        exact h (sub_e_add_e h0).symm
+
 /-- `a†_i a_i = n_i`. -/
 theorem cr_mul_an (i : ι) : cr i * an i = num i :=
   Finsupp.lhom_ext fun n z ↦ by

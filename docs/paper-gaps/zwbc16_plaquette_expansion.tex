@@ -1,0 +1,89 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The First Correction of a Plaquette}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{open}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex},
+lines 1572--1582, expand the pure gauge state for small $z$ on one plaquette $P$,
+\begin{align}
+    |\Psi(P)\rangle\propto|\Omega\rangle+\tfrac{z^4}4|\mathcal W\rangle
+    +\tfrac{z^4}4|\mathcal W^\dagger\rangle+\dots,
+    \qquad
+    |\mathcal W\rangle=\mathcal W(P)|\Omega\rangle,
+    \label{eq:zwbc16_pe_printed}
+\end{align}
+with $\mathcal W(P)=\operatorname{Tr}(U_1U_2U_3^\dagger U_4^\dagger)$, and find
+\begin{align}
+    \langle\mathcal W(P)\rangle\approx\tfrac{z^4}2 .
+    \label{eq:zwbc16_pe_value}
+\end{align}
+
+\section{Corrected statement}
+
+The trace of a matrix of determinant one of size two is the trace of its inverse. Hence
+for $SU(2)$
+\begin{align}
+    \mathcal W(P)^\dagger=\mathcal W(P),
+    \qquad |\mathcal W^\dagger\rangle=|\mathcal W\rangle ,
+    \label{eq:zwbc16_pe_adjoint}
+\end{align}
+for every closed path on every lattice, and the two corrections in
+(\ref{eq:zwbc16_pe_printed}) are the same state.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/PlaquetteExpansion.lean}:
+\leanid{LGT.PlaquetteExpansion.trace_inv} and
+\leanid{LGT.PlaquetteExpansion.wilsonLoop_reverse}, on the Wilson loop of the reversed
+path. That this is the adjoint is
+\leanid{LGT.GaugeSystem.isAdjoint_wilsonLoop} in
+\path{LGTLean/Gauge/WilsonAdjoint.lean}.} For a symmetric operator $\mathcal W$ with
+$\langle\Omega|\mathcal W|\Omega\rangle=0$ and $\|\mathcal W\Omega\|=1$ and for
+$a=z^4/4$, not divided by the norm of the state, which is $1+O(a^2)$,
+\begin{align}
+    \langle\mathcal W\rangle & =2a+O(a^2)=\tfrac{z^4}2+O(z^8)
+    &  & \text{in }\Omega+a\mathcal W\Omega ,
+    \label{eq:zwbc16_pe_one}\\
+    \langle\mathcal W\rangle & =4a+O(a^2)=z^4+O(z^8)
+    &  & \text{in }\Omega+a\mathcal W\Omega+a\mathcal W^\dagger\Omega .
+    \label{eq:zwbc16_pe_two}
+\end{align}
+\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/PlaquetteExpansion.lean}, with the exact term of order $a^2$:
+\leanid{LGT.PlaquetteExpansion.inner_one_correction} and
+\leanid{LGT.PlaquetteExpansion.inner_two_corrections}.} So
+(\ref{eq:zwbc16_pe_printed}) and (\ref{eq:zwbc16_pe_value}) contradict each other, and
+(\ref{eq:zwbc16_pe_value}) agrees with
+\begin{align}
+    |\Psi(P)\rangle\propto|\Omega\rangle+\tfrac{z^4}4|\mathcal W\rangle+\dots .
+    \label{eq:zwbc16_pe_corrected}
+\end{align}
+
+\section{What is open}
+
+The coefficient $z^4/4$ in (\ref{eq:zwbc16_pe_corrected}) is taken from the source and is not
+derived. The derivation needs the contraction of the virtual fermions around the plaquette.
+
+\section{Verdict}
+
+One of the two equal corrections in (\ref{eq:zwbc16_pe_printed}) is to be omitted. The
+note stays open until the coefficient is derived.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

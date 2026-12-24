@@ -59,6 +59,14 @@ theorem flow_eq_zero_of_notMem_links : ∀ {x y : V} (p : Λ.Path x y) {e : E},
     simp only [links, Finset.mem_insert, not_or] at he
     simp [flow, he.1, flow_eq_zero_of_notMem_links p he.2]
 
+theorem links_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
+    (p.append q).links = p.links ∪ q.links
+  | _, _, _, .nil _, q => by simp [append, links]
+  | _, _, _, .forward e p, q => by
+    simp [append, links, links_append p q, Finset.insert_union]
+  | _, _, _, .backward e p, q => by
+    simp [append, links, links_append p q, Finset.insert_union]
+
 theorem card_links_le_length : ∀ {x y : V} (p : Λ.Path x y), p.links.card ≤ p.length
   | _, _, .nil _ => by simp [links, length]
   | _, _, .forward e p => by

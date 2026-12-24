@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Truncated Links in Place of the Links of a Compact Group}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, arXiv:1409.3085v2, file \texttt{LGT.tex}, lines 569--573:
+the series for the link variable $U^j_{mn}$ may be truncated to $J\le J_{\max}$;
+the result is not unitary, but gauge invariant with the required
+transformation properties. The example $J_{\max}=\frac12$ of $SU(2)$ is in
+lines 725--739. Zohar, Cirac and Reznik, arXiv:1503.02312v2, file
+\texttt{progrep.tex}, lines 1867--1898, truncate the electric field of compact
+QED to $|m|\le\ell$ with the link variable
+$U=L_+/\sqrt{\ell(\ell+1)}$ (the spin-gauge model, \texttt{eq:HSG}).
+
+\section{Restriction}
+
+The statements about truncated links are the source's statements about its
+truncated theories. They are not statements about the group $U(1)$ or $SU(2)$.
+Three differences matter.
+\begin{enumerate}
+\item The truncated link variable is not invertible, so a change of variables
+  which divides by it, such as the removal of the gauge field by a unitary
+  transformation, is not available.
+\item The matrix elements of the spin-gauge link variable are
+  $\sqrt{1-m(m+1)/(\ell(\ell+1))}$ and depend on the flux; those of the
+  cutoff link variable are $1$ within the cutoff. The two truncations agree
+  with each other and with $U(1)$ only in the limit of a large cutoff at
+  fixed flux.
+\item An eigenvalue, a gap or a phase found at one cutoff is not that of the
+  compact group without an estimate uniform in the cutoff or a limit.
+\end{enumerate}
+
+\section{Where the restriction is removed}
+
+Gauge invariance, the Gauss law and the algebra of the Kogut--Susskind
+Hamiltonian are stated for every gauge link and apply to the untruncated ones,
+\texttt{LGT.AbelianFlux.integerLink} for $U(1)$ and the representation basis
+of $SU(2)$. For the lattice Schwinger model on an open chain the cutoff is
+exact once it contains every flux that the Gauss law allows
+(\texttt{LGT.Schwinger.integerCutoffHamiltonian\_comp\_embed}), and for the
+colour-singlet basis of the $SU(2)$ chain once $j_{\max}\ge N/4$
+(\texttt{LGT.ColourSinglet.truncation\_eq}). For the gap at strong coupling
+the bounds are uniform in the cutoff; see
+\texttt{zcr16\_u1\_strong\_coupling\_gap.tex} and
+\texttt{zcr16\_su2\_mass\_gap\_confinement.tex}.
+
+\section{Formal status}
+
+\texttt{LGT.AbelianFlux.cutoffLink} and
+\texttt{LGT.AbelianFlux.weightedLink} (in
+\texttt{LGTLean/Realization/CutoffFlux.lean}), \texttt{LGT.SpinGauge.link} (in
+\texttt{LGTLean/Examples/SpinGauge.lean}) and \texttt{LGT.SU2Half.gaugeLink}
+(in \texttt{LGTLean/Examples/SU2Half.lean}) are the truncated links; the models
+\texttt{LGT.SU2Lattice} and \texttt{LGT.SU2Chain} with $J_{\max}=\frac12$ are
+those of their sources, arXiv:1503.02312 and arXiv:1505.04441. Elimination: a
+statement cited for the compact group is proved on the untruncated link, or
+with bounds uniform in the cutoff. Open: the convergence of the spin-gauge
+model to compact QED as $\ell\to\infty$.
+
+\end{document}

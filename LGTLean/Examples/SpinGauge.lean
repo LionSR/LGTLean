@@ -30,7 +30,8 @@ span of the `2ℓ + 1` states `|m⟩`, `|m| ≤ ℓ`, and annihilates the others
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, Section 5.2 (truncated cQED), lines
 1867–1898, `eq:HSG`.
 
-**Scope restriction (truncation):** these are statements about the truncated theory.
+**Scope restriction (truncation):** these are statements about the truncated theory. Recorded in
+`docs/paper-gaps/zb14_link_truncation.tex`.
 
 ## Main definitions
 

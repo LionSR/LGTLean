@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Adjoint
 import LGTLean.Net.Leakage.Monomial
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -45,59 +46,13 @@ variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ
 
 /-! ### Adjoint operators -/
 
-variable (b) in
-/-- The operator `B` is **adjoint** to `A` for the inner product in which `b` is orthonormal. -/
-def IsAdjoint (A B : Module.End ℂ M) : Prop :=
-  ∀ x y, basisInner b (A x) y = basisInner b x (B y)
-
-theorem star_basisInner (x y : M) : star (basisInner b x y) = basisInner b y x := by
-  rw [← inner_toL2, ← inner_toL2]
-  exact inner_conj_symm _ _
-
-theorem basisInner_basis_left (k : κ) (y : M) : basisInner b (b k) y = b.repr y k := by
-  rw [basisInner_apply, b.repr_self, Finsupp.sum_single_index (by simp), star_one, one_mul]
-
 theorem ofReal_norm_toL2_sq (x : M) : ((‖toL2 b x‖ ^ 2 : ℝ) : ℂ) = basisInner b x x := by
   rw [← inner_toL2, inner_self_eq_norm_sq_to_K]
   push_cast; rfl
 
 namespace IsAdjoint
 
-variable {A B A' B' : Module.End ℂ M}
-
-theorem symm (h : IsAdjoint b A B) : IsAdjoint b B A := fun x y ↦ by
-  rw [← star_basisInner, ← h, star_basisInner]
-
-theorem one : IsAdjoint b (1 : Module.End ℂ M) 1 := fun _ _ ↦ rfl
-
-theorem zero : IsAdjoint b (0 : Module.End ℂ M) 0 := fun x y ↦ by simp
-
-theorem add (h : IsAdjoint b A B) (h' : IsAdjoint b A' B') : IsAdjoint b (A + A') (B + B') :=
-  fun x y ↦ by
-    rw [LinearMap.add_apply, LinearMap.add_apply, map_add, map_add, LinearMap.add_apply, h, h']
-
-theorem smul (h : IsAdjoint b A B) (c : ℂ) : IsAdjoint b (c • A) (star c • B) := fun x y ↦ by
-  simp only [LinearMap.smul_apply, map_smulₛₗ, RingHom.id_apply, starRingEnd_apply, h x y]
-
-theorem mul (h : IsAdjoint b A B) (h' : IsAdjoint b A' B') : IsAdjoint b (A * A') (B' * B) :=
-  fun x y ↦ by
-    rw [mul_apply_eq_comp, h, h', ← mul_apply_eq_comp]
-
-theorem sum {ι : Type*} (s : Finset ι) {A B : ι → Module.End ℂ M}
-    (h : ∀ i ∈ s, IsAdjoint b (A i) (B i)) : IsAdjoint b (∑ i ∈ s, A i) (∑ i ∈ s, B i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self _ _)).add
-      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
-
-/-- An operator plus its adjoint is symmetric. -/
-theorem add_self (h : IsAdjoint b A B) (x y : M) :
-    basisInner b ((A + B) x) y = basisInner b x ((A + B) y) := by
-  have := h.add h.symm x y
-  rwa [add_comm B A] at this
+variable {A B : Module.End ℂ M}
 
 theorem norm_sq_eq (h : IsAdjoint b A B) (x : M) :
     ((‖toL2 b (A x)‖ ^ 2 : ℝ) : ℂ) = basisInner b x ((B * A) x) := by
