@@ -30,12 +30,16 @@ Suppose that `Φ` has a simple dominant eigenvalue `λ₀`, with the right and l
 * `|w(t)| ≤ C (r / |λ₀|)^t` for every `r` larger than the moduli of the eigenvalues of `𝕋`
   (`ManyBody.exists_norm_lineLimit_le`).
 
-If `𝕋` has a simple dominant eigenvalue `λ_R`, with the right and left eigenvectors `v_R` and
-`u_R`, and the overlaps `⟨α, v_R⟩` and `u_R(β)` do not vanish, then
+If `𝕋` has a semisimple dominant eigenvalue `λ_R` of any multiplicity, with the spectral projection
+`R`, and the overlap `⟨α, R β⟩` does not vanish, then
 
-* `w(t) (λ₀ / λ_R)^t → ⟨α, v_R⟩ u_R(β) / λ₀²`, exponentially fast
+* `w(t) (λ₀ / λ_R)^t → ⟨α, R β⟩ / λ₀²`, exponentially fast
   (`ManyBody.isDominantExp_lineLimit`), and
 * `-log |w(t)| / t → -log (|λ_R| / |λ₀|)` (`ManyBody.tendsto_neg_log_lineLimit`).
+
+For a simple eigenvalue `R = |v_R⟩⟨u_R|`, and the overlap is `⟨α, v_R⟩ u_R(β)`
+(`Module.End.IsDominantPair.isDominantProjection`). The rate compares the leading eigenvalue of `𝕋`
+with that of `Φ`; the second eigenvalue of `𝕋` enters only in the correction `O(q^t)`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
@@ -151,42 +155,36 @@ theorem exists_norm_lineLimit_le (hl : l ≠ 0) (K : Matrix I I (Module.End ℂ 
   exact div_le_div_of_nonneg_right (hC t) (by positivity)
 
 omit [FiniteDimensional ℂ V] in
-/-- **The dominant exponential of a long line**: if `λ_R` is a simple dominant eigenvalue of the
-linear map with the line, then `w(t) = (λ_R / λ₀)^t (⟨α, v_R⟩ u_R(β) / λ₀² + O(q^t))`. -/
+/-- **The dominant exponential of a long line**: if `λ_R` is a semisimple dominant eigenvalue of the
+linear map with the line, with the spectral projection `R`, then
+`w(t) = (λ_R / λ₀)^t (⟨α, R β⟩ / λ₀² + O(q^t))`. -/
 theorem isDominantExp_lineLimit (hl : l ≠ 0) {K : Matrix I I (Module.End ℂ V)}
-    (a b : I → Module.End ℂ V) {k : ℂ} {vK : I → V} {uK : Module.Dual ℂ (I → V)}
-    (h : (lineMap K).IsDominantPair k vK uK) :
+    (a b : I → Module.End ℂ V) {k : ℂ} {R : Module.End ℂ (I → V)}
+    (h : (lineMap K).IsDominantProjection k R) :
     IsDominantExp (fun t ↦ lineLimit l v u K a b t) (k / l)
-      (lineBra u a vK * uK (fun z ↦ b z v) / l ^ 2) := by
+      (lineBra u a (R fun z ↦ b z v) / l ^ 2) := by
   obtain ⟨hk, C, q, hq0, hq1, hC⟩ := h.isDominantExp
     (lineBra u a ∘ₗ LinearMap.applyₗ fun z ↦ b z v)
   have hl' : 0 < ‖l‖ := norm_pos_iff.mpr hl
   refine ⟨div_ne_zero hk hl, C / ‖l‖ ^ 2, q, hq0, hq1, fun t ↦ ?_⟩
-  have h1 : (lineBra u a ∘ₗ LinearMap.applyₗ fun z ↦ b z v) (rankOne vK uK) =
-      lineBra u a vK * uK fun z ↦ b z v := by
-    change lineBra u a (uK (fun z ↦ b z v) • vK) = _
-    rw [map_smul, smul_eq_mul, mul_comm]
-  have h2 := hC t
-  rw [h1] at h2
-  have h3 : lineLimit l v u K a b t - (k / l) ^ t * (lineBra u a vK * uK (fun z ↦ b z v) / l ^ 2) =
-      (lineBra u a ((lineMap K ^ t) fun z ↦ b z v) -
-        k ^ t * (lineBra u a vK * uK fun z ↦ b z v)) / l ^ (t + 2) := by
+  have h3 : lineLimit l v u K a b t - (k / l) ^ t * (lineBra u a (R fun z ↦ b z v) / l ^ 2) =
+      (lineBra u a ((lineMap K ^ t) fun z ↦ b z v) - k ^ t * lineBra u a (R fun z ↦ b z v)) /
+        l ^ (t + 2) := by
     rw [lineLimit, div_pow, div_mul_div_comm, ← pow_add, ← sub_div]
   rw [h3, norm_div, norm_pow, norm_div, ← mul_div_assoc, div_pow, div_mul_div_comm, ← pow_add,
     add_comm 2 t]
-  exact div_le_div_of_nonneg_right h2 (by positivity)
+  exact div_le_div_of_nonneg_right (hC t) (by positivity)
 
 omit [FiniteDimensional ℂ V] in
-/-- **The rate of decay of a long line**: if the two overlaps with the eigenvectors of the dominant
-eigenvalue `λ_R` do not vanish, then `-log |w(t)| / t → -log (|λ_R| / |λ₀|)`. -/
+/-- **The rate of decay of a long line**: if the overlap `⟨α, R β⟩` with the eigenspace of the
+dominant eigenvalue `λ_R` does not vanish, then `-log |w(t)| / t → -log (|λ_R| / |λ₀|)`. -/
 theorem tendsto_neg_log_lineLimit (hl : l ≠ 0) {K : Matrix I I (Module.End ℂ V)}
-    (a b : I → Module.End ℂ V) {k : ℂ} {vK : I → V} {uK : Module.Dual ℂ (I → V)}
-    (h : (lineMap K).IsDominantPair k vK uK) (ha : lineBra u a vK ≠ 0)
-    (hb : uK (fun z ↦ b z v) ≠ 0) :
+    (a b : I → Module.End ℂ V) {k : ℂ} {R : Module.End ℂ (I → V)}
+    (h : (lineMap K).IsDominantProjection k R) (hab : lineBra u a (R fun z ↦ b z v) ≠ 0) :
     Tendsto (fun t : ℕ ↦ -Real.log ‖lineLimit l v u K a b t‖ / t) atTop
       (𝓝 (-Real.log (‖k‖ / ‖l‖))) := by
   have h1 := (isDominantExp_lineLimit (v := v) (u := u) hl a b h).tendsto_log_div
-    (div_ne_zero (mul_ne_zero ha hb) (pow_ne_zero 2 hl))
+    (div_ne_zero hab (pow_ne_zero 2 hl))
   rw [norm_div] at h1
   simpa only [neg_div] using h1.neg
 

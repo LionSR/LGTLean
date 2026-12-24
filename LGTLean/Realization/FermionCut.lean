@@ -33,7 +33,7 @@ operator of the other modes can be moved to the argument
 This file mentions no gauge theory; it belongs in QICLean.
 
 Source for the use of the construction: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
-`SU2PEPS.tex`, `transfer`, lines 1210–1260.
+`SU2PEPS.tex`, `transfer`, lines 1229–1233.
 -/
 
 open Matrix ManyBody

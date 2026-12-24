@@ -38,8 +38,8 @@ the row operator `𝕋` with the lines satisfies
 the sector with the static charges of the representation `D` at one of the two links and of the
 contragredient representation at the other one.
 
-Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 1320–1375 and
-1430–1450, for `SU(2)` on the square lattice.
+Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `treeven`–`treodd2`
+(lines 1322–1330) and `trfeven`–`trfodd2` (lines 1431–1439), for `SU(2)` on the square lattice.
 -/
 
 open Matrix MeasureTheory ManyBody LGT.GroupElement
@@ -408,7 +408,8 @@ private theorem ite_mul_eq (κ g : E → G) :
 
 include hDout hDin in
 /-- **The values of the averaged row operator are invariant at each link of the cut separately**:
-`Ad V(κ) Φ̄ = Φ̄`. Source: arXiv:1607.08115, lines 1320–1375. -/
+`Ad V(κ) Φ̄ = Φ̄`. Source: arXiv:1607.08115, `treeven` and `treodd`, lines
+1322–1325. -/
 theorem cutGauge_mul_averagedRow (hDc : ∀ e, Continuous (Dout e)) (κ : E → G) :
     cutGauge n s Dout C κ * T.averagedRow C O μ = T.averagedRow C O μ := by
   refine (map_vectorIntegral (T.coordBounded_rowTransfer C O hDc).coordIntegrable
@@ -512,7 +513,7 @@ private theorem coordBounded_withLines (hD : Continuous D) (hDc : ∀ e, Continu
 include hDout hDin in
 /-- **The row operator with two lines has its values in the sector with static charges at the links
 `e₁` and `e₂` of the cut**: `(R(κ(e₁), κ(e₂)) ⊗ Ad V(κ)) 𝕋 = 𝕋` for every `κ` on the links. Source:
-arXiv:1607.08115, `trfeven2` and `trfodd2`, lines 1430–1450. -/
+arXiv:1607.08115, `trfeven` and `trfodd`, lines 1431–1434. -/
 theorem lineGauge_mul_lineRow (hD : Continuous D) (hDc : ∀ e, Continuous (Dout e)) {e₁ e₂ : E}
     (he₁ : e₁ ∈ C) (he₂ : e₂ ∈ C) {x y : X} (c₁ : Γ.Path (Γ.dst e₁) x) (c₂ : Γ.Path (Γ.dst e₂) y)
     (hc₁ : ∀ i ∈ c₁.steps, i.1 ∉ C) (hc₂ : ∀ i ∈ c₂.steps, i.1 ∉ C) (κ : E → G) :
@@ -561,7 +562,8 @@ theorem lineRow_mul_withLines_rowGauge [μ.IsMulRightInvariant] (hD : Continuous
 include hDm hDout hDin hO in
 /-- **The row operator with two lines depends on the part of its argument in the sector with static
 charges only**: `𝕋 (R(κ(src e₁), κ(src e₂)) ⊗ Ad θ(κ)) = 𝕋`, for two lines that return to the vertex
-above their beginning. Source: arXiv:1607.08115, lines 1430–1450. -/
+above their beginning. Source: arXiv:1607.08115, `trfeven2` and `trfodd2`,
+lines 1436–1439. -/
 theorem lineRow_mul_lineGauge [μ.IsMulRightInvariant] (hD : Continuous D)
     (hDc : ∀ e, Continuous (Dout e)) {e₁ e₂ : E} (he₁ : e₁ ∈ C) (he₂ : e₂ ∈ C)
     (c₁ : Γ.Path (Γ.dst e₁) (Γ.src e₁)) (c₂ : Γ.Path (Γ.dst e₂) (Γ.src e₂))

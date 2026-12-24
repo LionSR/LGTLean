@@ -28,21 +28,32 @@ eigenvectors `v` and `u`, `u(v) = 1` (`Module.End.IsDominantPair`, which follows
 * `|w(t)| ≤ C (r / λ₀)^t` for every `r` larger than the moduli of the eigenvalues of `𝕋`
   (`LGT.FermionicPEPS.exists_norm_rectangleLimit_le`).
 
-**Hypothesis on `𝕋`.** If in addition `𝕋` has a simple dominant eigenvalue `λ_R`, and the overlaps
-of its eigenvectors with the two horizontal ends of the loop do not vanish, then
-`-log |w(t)| / t → -log (|λ_R| / λ₀) ≥ 0` (`LGT.FermionicPEPS.tendsto_neg_log_rectangleLimit`,
-`LGT.FermionicPEPS.norm_lineEigenvalue_le`): this limit is the energy `V(R)` of two static charges
-in the sense of the source, at fixed width.
+**Hypothesis on `𝕋`.** Let in addition `𝕋` have a semisimple dominant eigenvalue `λ_R`, of any
+multiplicity, with the spectral projection `Q`, and let the overlap `⟨α, Q β⟩` with the two
+horizontal ends of the loop not vanish. Then
+`-log |w(t)| / t → V(R) = -log (|λ_R| / λ₀) ≥ 0`
+(`LGT.FermionicPEPS.tendsto_neg_log_rectangleLimit`, `LGT.FermionicPEPS.norm_lineEigenvalue_le`).
+The multiplicity must be allowed: the source finds degenerate leading eigenvalues for the operator
+with one line (lines 1404–1406 and the caption in line 1686).
+
+**Corrected (local-correction, the rate of a Wilson line).** The source writes the decay of a
+vertical Wilson line of length `y' - y` as `(λ₁'/λ₀')^{(y'-y-1)/2}`, "where `λ₀'` and `λ₁'` are the
+two largest eigenvalues of" the operator of two rows with the line (line 1400), and adds that the
+relation "is not established rigorously" (line 1404). The rate is the ratio of the leading
+eigenvalue of the operator with the line to the leading eigenvalue of the operator without the line;
+the ratio of the source bounds only the corrections to the leading exponential
+(`LGT.FermionicPEPS.isDominantExp_rectangleLimit`). See
+`docs/paper-gaps/zwbc16_wilson_line_rate.tex`.
 
 **What is not proved.** The hypotheses are statements on the spectra of two finite matrices for a
-given state and width, and the source computes them numerically. The dependence of `λ_R / λ₀` on
-the distance `R`, that is, whether `V(R)` grows linearly (an area law, with the string tension as
-the coefficient) or stays bounded (a perimeter law), needs a uniform control in `R` and in the
-width, which no statement here gives. In the source this part consists of numerical results for the
-widths `4`, `6` and `8` and of a perturbative expansion.
+given state and width; the source computes such spectra numerically. The dependence of `λ_R / λ₀` on
+the distance `R`, that is, whether `V(R)` grows linearly (an area law) or stays bounded (a perimeter
+law), needs a uniform control in `R` and in the width, which no statement here gives. In the source
+this part consists of numerical results on cylinders of circumference up to `8` and of estimates for
+small and for large parameters (lines 1281–1295 and 1516–1627).
 
-Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 1276–1375 and
-1516–1640.
+Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 1255–1271 (long
+cylinders and the leading eigenvalue), 1389–1404 (Wilson lines) and 1516–1541 (Wilson loops).
 -/
 
 open Matrix MeasureTheory ManyBody ManyBody.FibreL2 Filter Topology Module.End
@@ -178,7 +189,8 @@ def rectangleExpect [μ.IsMulLeftInvariant] (hD : Continuous D) (hDout : ∀ e, 
     ((unroll C fun _ ↦ T).gaugedStateL2 μ fun e ↦ hDout e.1)
 
 /-- **The Wilson loop for an infinite number of layers**, for a simple dominant eigenvalue of the
-averaged row operator. Source: arXiv:1607.08115, lines 1290–1318. -/
+averaged row operator. Source: arXiv:1607.08115, lines 1255–1271, for
+correlation functions of two rows. -/
 theorem tendsto_expect_rectangle [μ.IsMulLeftInvariant] (hD : Continuous D)
     (hDout : ∀ e, Continuous (Dout e)) {l₀ : ℂ} {v : Module.End ℂ (Fock (Mode n r s))}
     {u : Module.Dual ℂ (Module.End ℂ (Fock (Mode n r s)))}
@@ -238,45 +250,43 @@ theorem exists_norm_rectangleLimit_le (hl : l₀ ≠ 0) {ρ : ℝ} (hρ : 0 < ρ
     ∃ K : ℝ, ∀ t, ‖T.rectangleLimit C μ D c₁ c₂ p q l₀ v u t‖ ≤ K * (ρ / ‖l₀‖) ^ t :=
   exists_norm_lineLimit_le hl _ _ _ hρ h
 
-variable {k : ℂ} {vK : l × l → Module.End ℂ (Fock (Mode n r s))}
-  {uK : Module.Dual ℂ (l × l → Module.End ℂ (Fock (Mode n r s)))}
+variable {k : ℂ} {Q : Module.End ℂ (l × l → Module.End ℂ (Fock (Mode n r s)))}
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [BorelSpace G]
   [IsProbabilityMeasure μ] in
 /-- **A long Wilson loop is a dominant exponential**: `w(t) = (λ_R / λ₀)^t (c + O(q^t))` with
-`c = ⟨α, v_R⟩ u_R(β) / λ₀²`, if `λ_R` is a simple dominant eigenvalue of the row operator with the
-two lines. -/
+`c = ⟨α, Q β⟩ / λ₀²`, if `λ_R` is a semisimple dominant eigenvalue of the row operator with the two
+lines and `Q` its spectral projection. -/
 theorem isDominantExp_rectangleLimit (hl : l₀ ≠ 0)
-    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantPair k vK uK) :
+    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantProjection k Q) :
     IsDominantExp (T.rectangleLimit C μ D c₁ c₂ p q l₀ v u) (k / l₀)
-      (lineBra u (T.lowerEnd C μ D p) vK * uK (fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) / l₀ ^ 2) :=
+      (lineBra u (T.lowerEnd C μ D p) (Q fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) / l₀ ^ 2) :=
   isDominantExp_lineLimit hl _ _ hK
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [BorelSpace G]
   [IsProbabilityMeasure μ] in
-/-- **The energy of two static charges at fixed width**: if the overlaps with the two horizontal
-ends of the loop do not vanish, then `-log |w(t)| / t → -log (|λ_R| / |λ₀|)`. Source:
-arXiv:1607.08115, lines 1516–1540. -/
+/-- **The rate of decay of a long Wilson loop at fixed width**: if the overlap with the two
+horizontal ends of the loop does not vanish, then `-log |w(t)| / t → -log (|λ_R| / |λ₀|)`. For the
+relation to arXiv:1607.08115, line 1400, see the module docstring. -/
 theorem tendsto_neg_log_rectangleLimit (hl : l₀ ≠ 0)
-    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantPair k vK uK)
-    (ha : lineBra u (T.lowerEnd C μ D p) vK ≠ 0)
-    (hb : uK (fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) ≠ 0) :
+    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantProjection k Q)
+    (hab : lineBra u (T.lowerEnd C μ D p) (Q fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) ≠ 0) :
     Tendsto (fun t : ℕ ↦ -Real.log ‖T.rectangleLimit C μ D c₁ c₂ p q l₀ v u t‖ / t) atTop
       (𝓝 (-Real.log (‖k‖ / ‖l₀‖))) :=
-  tendsto_neg_log_lineLimit hl _ _ hK ha hb
+  tendsto_neg_log_lineLimit hl _ _ hK hab
 
 include he₁ hc₁ he₂ hc₂ hp hq in
-/-- **The energy of two static charges is nonnegative**: `|λ_R| ≤ |λ₀|` for a unitary
-representation, if the overlaps do not vanish. -/
+/-- **The rate is nonnegative**: `|λ_R| ≤ |λ₀|` for a unitary representation, if the overlap does
+not vanish. -/
 theorem norm_lineEigenvalue_le [μ.IsMulLeftInvariant] (hD : Continuous D)
     (hDout : ∀ e, Continuous (Dout e)) (hU : ∀ g, D g ∈ unitaryGroup l ℂ)
     (h : (T.averagedRow C (noObservable n r s) μ).IsDominantPair l₀ v u)
-    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantPair k vK uK)
-    (ha : lineBra u (T.lowerEnd C μ D p) vK ≠ 0)
-    (hb : uK (fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) ≠ 0) : ‖k‖ ≤ ‖l₀‖ := by
+    (hK : (T.lineOperator C μ D c₁ c₂).IsDominantProjection k Q)
+    (hab : lineBra u (T.lowerEnd C μ D p) (Q fun z ↦ T.upperEnd C μ D c₁ c₂ q z v) ≠ 0) :
+    ‖k‖ ≤ ‖l₀‖ := by
   have hl : l₀ ≠ 0 := (h.isDominantExp 0).1
   have h1 := (T.isDominantExp_rectangleLimit μ c₁ c₂ p q (v := v) (u := u) hl hK).norm_le
-    (div_ne_zero (mul_ne_zero ha hb) (pow_ne_zero 2 hl)) one_pos (K := Fintype.card l) fun t ↦ by
+    (div_ne_zero hab (pow_ne_zero 2 hl)) one_pos (K := Fintype.card l) fun t ↦ by
       rw [one_pow, mul_one]
       exact T.norm_rectangleLimit_le μ he₁ c₁ hc₁ he₂ c₂ hc₂ p q hp hq hD hDout hU h t
   rwa [norm_div, div_le_one (norm_pos_iff.mpr hl)] at h1

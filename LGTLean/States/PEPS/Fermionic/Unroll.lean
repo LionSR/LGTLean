@@ -36,9 +36,8 @@ with `𝒢_j` the gauge field of the layer `j`, and `Π` the conjugation by the 
 row. In equal gauge fields the row operators are powers of one operator.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `transfer` and
-`contract-transfer`, lines 1210–1290. There the transfer matrix is written for the state with the
-virtual modes projected onto their vacuum, after the integration over the gauge field, on the
-gauge-invariant operators of a cylinder.
+`contract-transfer`, lines 1227–1250. There the trace in `transfer` includes the gauge field, and
+the rows of a cylinder are contracted between two boundary operators; here they form a ring.
 
 ## Main definitions
 
@@ -429,7 +428,7 @@ def rowBond (g : E → G) : Module.End ℂ (Fock (Mode n r s)) :=
 variable (C) in
 /-- **The row operator** in the gauge field `𝒢` of the row, on the operators of the modes of one
 row: `𝒯(𝒢) Y = Σ_k ntr(X(𝒢) p_k(𝒢) Y) q_k(𝒢)`, with `X` the operators inside of the row and
-`Σ_k q_k p_k` the links entering the row. Source: arXiv:1607.08115, `transfer`, lines 1210–1260,
+`Σ_k q_k p_k` the links entering the row. Source: arXiv:1607.08115, `transfer`, lines 1229–1233,
 before the integration over the gauge field. -/
 def rowTransfer (g : E → G) : Module.End ℂ (Module.End ℂ (Fock (Mode n r s))) :=
   cellTransfer (cutSource C) (T₀.rowBond C g) (T₀.rowCell C O g)
@@ -569,7 +568,7 @@ private theorem prod_unroll (O : ZMod N → ∀ x, vertexAlgebra n r s x) (g : E
 `⟨ψ(𝒢)| ∏ O |ψ(𝒢)⟩ = dim · Tr(Π 𝒯_0(𝒢_0) 𝒯_1(𝒢_1) ⋯ 𝒯_{N-1}(𝒢_{N-1}))`,
 
 with `dim` the dimension of the Fock space of the cyclic cover and `Π` the conjugation by the parity
-of the modes of one row. Source: arXiv:1607.08115, `contract-transfer`, lines 1260–1275, where the
+of the modes of one row. Source: arXiv:1607.08115, `contract-transfer`, lines 1242–1250, where the
 rows of a cylinder are contracted between two boundary vectors. -/
 theorem fockInner_unroll (O : ZMod N → ∀ x, vertexAlgebra n r s x) (g : E × ZMod N → G) :
     fockInner _ ((unroll C T).backgroundState g)

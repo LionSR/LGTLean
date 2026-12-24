@@ -27,7 +27,7 @@ rectangle is a product of holonomies of paths of `Γ` in the gauge fields of the
 (`LGT.Lattice.Path.holonomy_rectangle`).
 
 Source for the use of the construction: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
-`SU2PEPS.tex`, lines 1210–1290 (the rows of a cylinder) and lines 1516–1530 (rectangular Wilson
+`SU2PEPS.tex`, lines 1227–1250 (the rows of a cylinder) and lines 1516–1527 (rectangular Wilson
 loops).
 -/
 

@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import QICLean.Spectral.Radius.PowerDecay
 
 /-!
-# Powers of a linear map with a simple dominant eigenvalue
+# Powers of a linear map with a dominant eigenvalue
 
 Let `V` be a finite-dimensional complex vector space, `T` a linear map on `V`, and `f` a linear
 functional on the linear maps of `V`, for example `f(Z) = Tr(X Z)` or a matrix element. No norm on
@@ -19,8 +19,14 @@ functional on the linear maps of `V`, for example `f(Z) = Tr(X Z)` or a matrix e
   vector `v` and a functional `u` with `T v = λ v`, `u T = λ u`, `u(v) = 1`, and a `q < 1`, such
   that `|f(T^n) - λ^n f(|v⟩⟨u|)| ≤ C (q |λ|)^n` (`Module.End.IsSimpleDominant.exists_asymptotics`).
 
-The data `λ`, `v`, `u` with these properties are a *dominant pair*, `Module.End.IsDominantPair`; the
-two eigenvectors are unique up to factors.
+* An eigenvalue `λ ≠ 0` is *semisimple and dominant*, `Module.End.IsSemisimpleDominant T λ`, if its
+  generalized eigenvectors are eigenvectors and all other eigenvalues have smaller modulus; its
+  multiplicity is arbitrary. Then `|f(T^n) - λ^n f(R)| ≤ C (q |λ|)^n` with the spectral projection
+  `R` of `λ` (`Module.End.exists_asymptotics_of_projection`).
+
+The data `λ`, `v`, `u` of a simple dominant eigenvalue are a *dominant pair*,
+`Module.End.IsDominantPair`; the two eigenvectors are unique up to factors. The data `λ`, `R` of a
+semisimple one are a *dominant projection*, `Module.End.IsDominantProjection`.
 
 A sequence `a_n = λ^n (c + O(q^n))` is a *dominant exponential*, `ManyBody.IsDominantExp`. For it
 `a_n / λ^n → c`, and if `c ≠ 0` then `log |a_n| / n → log |λ|`
@@ -186,30 +192,17 @@ private theorem exists_between_eigenvalues (T : Module.End ℂ V) {l : ℂ}
   obtain ⟨q, hq, hq0, hq1⟩ := (h1.and (h2.and self_mem_nhdsWithin)).exists
   exact ⟨q, hq0, hq1, fun μ h3 h4 ↦ hq μ ⟨h3, h4⟩⟩
 
-/-- **The powers of a linear map with a simple dominant eigenvalue**: with the right and left
-eigenvectors `v`, `u` normalized by `u(v) = 1`, `T^n = λ^n (|v⟩⟨u| + O(q^n))` for some `q < 1`, in
-every coordinate. -/
-theorem IsSimpleDominant.exists_asymptotics {T : Module.End ℂ V} {l : ℂ}
-    (h : T.IsSimpleDominant l) :
-    ∃ (v : V) (u : Module.Dual ℂ V) (q : ℝ), T v = l • v ∧ u ∘ₗ T = l • u ∧ u v = 1 ∧
-      (∀ w, T w = l • w → ∃ a : ℂ, w = a • v) ∧ 0 < q ∧ q < 1 ∧
-      ∀ f : Module.Dual ℂ (Module.End ℂ V), ∃ C : ℝ, ∀ n : ℕ,
-        ‖f (T ^ n) - l ^ n * f (rankOne v u)‖ ≤ C * (q * ‖l‖) ^ n := by
-  obtain ⟨v, u, hv, hu, huv, hsp⟩ := exists_eigenvectors h.finrank_eq
-  obtain ⟨q, hq0, hq1, hq⟩ := exists_between_eigenvalues T h.ne_zero h.norm_lt
-  have hl' : 0 < ‖l‖ := norm_pos_iff.mpr h.ne_zero
-  refine ⟨v, u, q, hv, hu, huv, hsp, hq0, hq1, fun f ↦ ?_⟩
-  let R := rankOne v u
-  have hu' : ∀ w, u (T w) = l * u w := fun w ↦ LinearMap.congr_fun hu w
-  have hRR : R * R = R := LinearMap.ext fun w ↦ by
-    change u (u w • v) • v = u w • v
-    rw [map_smul, huv, smul_eq_mul, mul_one]
-  have hTR : T * R = l • R := LinearMap.ext fun w ↦ by
-    change T (u w • v) = l • u w • v
-    rw [map_smul, hv, smul_comm]
-  have hRT : R * T = l • R := LinearMap.ext fun w ↦ by
-    change u (T w) • v = l • u w • v
-    rw [hu', mul_smul]
+/-- **The powers of a linear map with a semisimple dominant eigenvalue**: if `R` is a projection
+with `T R = R T = λ R` that fixes the eigenvectors of `λ`, and all other eigenvalues have smaller
+modulus than `λ ≠ 0`, then `T^n = λ^n (R + O(q^n))` for some `q < 1`, in every coordinate. -/
+theorem exists_asymptotics_of_projection {T R : Module.End ℂ V} {l : ℂ} (hl : l ≠ 0)
+    (hlt : ∀ μ, T.HasEigenvalue μ → μ ≠ l → ‖μ‖ < ‖l‖) (hRR : R * R = R) (hTR : T * R = l • R)
+    (hRT : R * T = l • R) (hsp : ∀ w, T w = l • w → R w = w) :
+    ∃ q : ℝ, 0 < q ∧ q < 1 ∧ ∀ f : Module.Dual ℂ (Module.End ℂ V), ∃ C : ℝ, ∀ n : ℕ,
+      ‖f (T ^ n) - l ^ n * f R‖ ≤ C * (q * ‖l‖) ^ n := by
+  obtain ⟨q, hq0, hq1, hq⟩ := exists_between_eigenvalues T hl hlt
+  have hl' : 0 < ‖l‖ := norm_pos_iff.mpr hl
+  refine ⟨q, hq0, hq1, fun f ↦ ?_⟩
   let M := T - l • R
   have hMR : R * M = 0 := by rw [mul_sub, hRT, mul_smul_comm, hRR, sub_self]
   have hRM : M * R = 0 := by rw [sub_mul, hTR, smul_mul_assoc, hRR, sub_self]
@@ -231,20 +224,16 @@ theorem IsSimpleDominant.exists_asymptotics {T : Module.End ℂ V} {l : ℂ}
     · rw [h0, norm_zero]
       positivity
     obtain ⟨w, hw⟩ := hμ.exists_hasEigenvector
-    have h1 : u w = 0 := by
+    have h1 : R w = 0 := by
       have h2 : R (M w) = 0 := LinearMap.congr_fun hMR w
       rw [hw.apply_eq_smul, map_smul] at h2
-      have h3 : u w • v = 0 := (smul_eq_zero.mp h2).resolve_left h0
-      have h4 := congrArg u h3
-      rwa [map_smul, huv, map_zero, smul_eq_mul, mul_one] at h4
+      exact (smul_eq_zero.mp h2).resolve_left h0
     have h2 : T w = μ • w := by
       rw [← hw.apply_eq_smul]
-      change _ = T w - l • u w • v
-      rw [h1, zero_smul, smul_zero, sub_zero]
+      change _ = T w - l • R w
+      rw [h1, smul_zero, sub_zero]
     refine hq μ (hasEigenvalue_of_hasEigenvector ⟨mem_eigenspace_iff.mpr h2, hw.2⟩) fun h3 ↦ ?_
-    obtain ⟨a, ha⟩ := hsp w (h3 ▸ h2)
-    rw [ha, map_smul, huv, smul_eq_mul, mul_one] at h1
-    exact hw.2 (by rw [ha, h1, zero_smul])
+    exact hw.2 ((hsp w (h3 ▸ h2)).symm.trans h1)
   obtain ⟨C, hC⟩ := exists_norm_apply_pow_le M (by positivity : 0 < q * ‖l‖) hM f
   refine ⟨C + ‖f R‖, fun n ↦ ?_⟩
   have h1 : f (T ^ n) - l ^ n * f R = f (M ^ n) - if n = 0 then f R else 0 := by
@@ -256,6 +245,83 @@ theorem IsSimpleDominant.exists_asymptotics {T : Module.End ℂ V} {l : ℂ}
   · rw [h2, pow_zero, mul_one]
   · rw [norm_zero]
     positivity
+
+/-- **The powers of a linear map with a simple dominant eigenvalue**: with the right and left
+eigenvectors `v`, `u` normalized by `u(v) = 1`, `T^n = λ^n (|v⟩⟨u| + O(q^n))` for some `q < 1`, in
+every coordinate. -/
+theorem IsSimpleDominant.exists_asymptotics {T : Module.End ℂ V} {l : ℂ}
+    (h : T.IsSimpleDominant l) :
+    ∃ (v : V) (u : Module.Dual ℂ V) (q : ℝ), T v = l • v ∧ u ∘ₗ T = l • u ∧ u v = 1 ∧
+      (∀ w, T w = l • w → ∃ a : ℂ, w = a • v) ∧ 0 < q ∧ q < 1 ∧
+      ∀ f : Module.Dual ℂ (Module.End ℂ V), ∃ C : ℝ, ∀ n : ℕ,
+        ‖f (T ^ n) - l ^ n * f (rankOne v u)‖ ≤ C * (q * ‖l‖) ^ n := by
+  obtain ⟨v, u, hv, hu, huv, hsp⟩ := exists_eigenvectors h.finrank_eq
+  have hu' : ∀ w, u (T w) = l * u w := fun w ↦ LinearMap.congr_fun hu w
+  obtain ⟨q, hq0, hq1, hq⟩ := exists_asymptotics_of_projection (R := rankOne v u) h.ne_zero
+    h.norm_lt
+    (LinearMap.ext fun w ↦ by
+      change u (u w • v) • v = u w • v
+      rw [map_smul, huv, smul_eq_mul, mul_one])
+    (LinearMap.ext fun w ↦ by
+      change T (u w • v) = l • u w • v
+      rw [map_smul, hv, smul_comm])
+    (LinearMap.ext fun w ↦ by
+      change u (T w) • v = l • u w • v
+      rw [hu', mul_smul])
+    fun w hw ↦ by
+      obtain ⟨a, rfl⟩ := hsp w hw
+      rw [rankOne_apply, map_smul, huv, smul_eq_mul, mul_one]
+  exact ⟨v, u, q, hv, hu, huv, hsp, hq0, hq1, hq⟩
+
+/-- An eigenvalue `λ ≠ 0` of `T` is **semisimple and dominant** if its generalized eigenvectors are
+eigenvectors and all other eigenvalues have smaller modulus. The multiplicity is arbitrary. -/
+structure IsSemisimpleDominant (T : Module.End ℂ V) (l : ℂ) : Prop where
+  /-- The eigenvalue does not vanish. -/
+  ne_zero : l ≠ 0
+  /-- There is no Jordan block of size larger than one. -/
+  maxGenEigenspace_eq : T.maxGenEigenspace l = T.eigenspace l
+  /-- Every other eigenvalue has a smaller modulus. -/
+  norm_lt : ∀ μ, T.HasEigenvalue μ → μ ≠ l → ‖μ‖ < ‖l‖
+
+/-- **The spectral projection of a semisimple eigenvalue**: `R² = R`, `T R = R T = λ R`, and `R`
+fixes the eigenvectors of `λ`. -/
+theorem exists_eigenprojection {T : Module.End ℂ V} {l : ℂ}
+    (h : T.maxGenEigenspace l = T.eigenspace l) :
+    ∃ R : Module.End ℂ V, R * R = R ∧ T * R = l • R ∧ R * T = l • R ∧
+      ∀ w, T w = l • w → R w = w := by
+  let g := (T - l • (1 : Module.End ℂ V)) ^ Module.finrank ℂ V
+  have hker : LinearMap.ker g = T.eigenspace l := by
+    rw [← h, ← genEigenspace_nat, maxGenEigenspace_eq_genEigenspace_finrank]
+  have hdisj : Disjoint (LinearMap.range g) (LinearMap.ker g) := by
+    have h1 := generalized_eigenvec_disjoint_range_ker T l
+    rwa [genEigenrange_nat, genEigenspace_nat] at h1
+  have hcompl : IsCompl (LinearMap.ker g) (LinearMap.range g) := by
+    refine ⟨hdisj.symm, (codisjoint_iff.mpr (Submodule.eq_top_of_disjoint _ _ ?_ hdisj)).symm⟩
+    exact (LinearMap.finrank_range_add_finrank_ker g).ge
+  have hcomm : Commute T g :=
+    (((Commute.refl T).sub_right ((Commute.one_right T).smul_right l)).pow_right _)
+  let R := (LinearMap.ker g).projection (LinearMap.range g) hcompl
+  have hRk : ∀ w ∈ LinearMap.ker g, R w = w := fun w hw ↦
+    Submodule.projection_apply_of_mem_left hcompl hw
+  have hRr : ∀ w ∈ LinearMap.range g, R w = 0 := fun w hw ↦
+    (Submodule.projection_apply_eq_zero_iff hcompl).mpr hw
+  have hTk : ∀ w ∈ LinearMap.ker g, T w = l • w := fun w hw ↦ mem_eigenspace_iff.mp (hker ▸ hw)
+  have hTr : ∀ w ∈ LinearMap.range g, T w ∈ LinearMap.range g := by
+    rintro _ ⟨w, rfl⟩
+    exact ⟨T w, (LinearMap.congr_fun hcomm.eq w).symm⟩
+  have hext : ∀ {A B : Module.End ℂ V}, (∀ w ∈ LinearMap.ker g, A w = B w) →
+      (∀ w ∈ LinearMap.range g, A w = B w) → A = B := fun h1 h2 ↦ LinearMap.ext fun w ↦ by
+    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp
+      (hcompl.sup_eq_top ▸ Submodule.mem_top (x := w))
+    rw [map_add, map_add, h1 a ha, h2 b hb]
+  refine ⟨R, hext (fun w hw ↦ ?_) (fun w hw ↦ ?_), hext (fun w hw ↦ ?_) (fun w hw ↦ ?_),
+    hext (fun w hw ↦ ?_) (fun w hw ↦ ?_), fun w hw ↦ hRk w (hker ▸ mem_eigenspace_iff.mpr hw)⟩
+  · rw [mul_apply_eq_comp, hRk w hw, hRk w hw]
+  · rw [mul_apply_eq_comp, hRr w hw, map_zero]
+  · rw [mul_apply_eq_comp, LinearMap.smul_apply, hRk w hw, hTk w hw]
+  · rw [mul_apply_eq_comp, LinearMap.smul_apply, hRr w hw, map_zero, smul_zero]
+  · rw [mul_apply_eq_comp, LinearMap.smul_apply, hTk w hw, map_smul, hRk w hw]
+  · rw [mul_apply_eq_comp, LinearMap.smul_apply, hRr w hw, hRr _ (hTr w hw), smul_zero]
 
 end Module.End
 
@@ -403,6 +469,42 @@ theorem IsDominantPair.eq_smul_dual (h : T.IsDominantPair l v u) {w : Module.Dua
   refine (tendsto_nhds_unique tendsto_const_nhds h1).trans ?_
   change w (u x • v) = w v * u x
   rw [map_smul, smul_eq_mul, mul_comm]
+
+/-- **The dominant part of the powers of a linear map with a degenerate leading eigenvalue**: a
+projection `R` with `T R = R T = λ R` and `T^n = λ^n (R + O(q^n))` for some `q < 1`, in every
+coordinate. -/
+structure IsDominantProjection (T : Module.End ℂ V) (l : ℂ) (R : Module.End ℂ V) : Prop where
+  /-- `R` is a projection. -/
+  mul_self : R * R = R
+  /-- The range of `R` consists of eigenvectors. -/
+  mul_right : T * R = l • R
+  /-- `R` commutes with `T`. -/
+  mul_left : R * T = l • R
+  /-- The coordinates of the powers. -/
+  isDominantExp : ∀ f : Module.Dual ℂ (Module.End ℂ V),
+    ManyBody.IsDominantExp (fun n ↦ f (T ^ n)) l (f R)
+
+omit [FiniteDimensional ℂ V] in
+/-- For a simple eigenvalue the projection is `|v⟩⟨u|`. -/
+theorem IsDominantPair.isDominantProjection (h : T.IsDominantPair l v u) :
+    T.IsDominantProjection l (rankOne v u) where
+  mul_self := LinearMap.ext fun w ↦ by
+    change u (u w • v) • v = u w • v
+    rw [map_smul, h.apply_one, smul_eq_mul, mul_one]
+  mul_right := LinearMap.ext fun w ↦ by
+    change T (u w • v) = l • u w • v
+    rw [map_smul, h.apply_eq, smul_comm]
+  mul_left := LinearMap.ext fun w ↦ by
+    change u (T w) • v = l • u w • v
+    rw [show u (T w) = l * u w from LinearMap.congr_fun h.comp_eq w, mul_smul]
+  isDominantExp := h.isDominantExp
+
+/-- **A semisimple dominant eigenvalue determines the dominant part of the powers.** -/
+theorem IsSemisimpleDominant.exists_isDominantProjection (h : T.IsSemisimpleDominant l) :
+    ∃ R : Module.End ℂ V, T.IsDominantProjection l R := by
+  obtain ⟨R, h1, h2, h3, h4⟩ := exists_eigenprojection h.maxGenEigenspace_eq
+  obtain ⟨q, hq0, hq1, hq⟩ := exists_asymptotics_of_projection h.ne_zero h.norm_lt h1 h2 h3 h4
+  exact ⟨R, h1, h2, h3, fun f ↦ ⟨h.ne_zero, (hq f).choose, q, hq0, hq1, (hq f).choose_spec⟩⟩
 
 /-- **A simple dominant eigenvalue determines the dominant part of the powers.** -/
 theorem IsSimpleDominant.exists_isDominantPair (h : T.IsSimpleDominant l) :

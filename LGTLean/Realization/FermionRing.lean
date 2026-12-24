@@ -28,7 +28,7 @@ of the seam is a product of an operator of the first and one of the last cell.
 This file mentions no gauge theory; it belongs in QICLean.
 
 Source for the use of the construction: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115,
-`SU2PEPS.tex`, `transfer` and `contract-transfer`, lines 1210–1290, where the rows of a cylinder are
+`SU2PEPS.tex`, `transfer` and `contract-transfer`, lines 1227–1250, where the rows of a cylinder are
 contracted.
 -/
 

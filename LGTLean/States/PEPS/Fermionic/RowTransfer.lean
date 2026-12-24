@@ -34,7 +34,7 @@ Haar measure of a compact group on every link, is taken row by row.
 so that open cylinders are included.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `transfer`,
-`contract-transfer`, `transfer3` and lines 1210–1290, 1372–1450 and 1516–1540, for `SU(2)` on the
+`contract-transfer`, `transfer3` and lines 1227–1250, 1389–1396 and 1516–1527, for `SU(2)` on the
 square lattice.
 -/
 
@@ -85,7 +85,7 @@ variable (μ : Measure G)
 
 variable (C) in
 /-- **The averaged row operator** `Φ̄ = ∫ D𝒢 𝒯(𝒢)`, with one integral over the gauge group for each
-link of the row. Source: arXiv:1607.08115, `transfer`, lines 1210–1260. -/
+link of the row. Source: arXiv:1607.08115, `transfer`, lines 1229–1233. -/
 def averagedRow : Module.End ℂ (Module.End ℂ (Fock (Mode n r s))) :=
   vectorIntegral (Measure.pi fun _ : E ↦ μ) fun g ↦ T.rowTransfer C O g
 
@@ -105,8 +105,8 @@ def lineWeight {x x' y y' : X} (c₁ : Γ.Path x x') (c₂ : Γ.Path y y') (g : 
 variable (C) in
 /-- **The row operator with the two vertical lines of a Wilson loop**: the matrix over the pairs of
 indices of the representation with the entries
-`∫ D𝒢 D(c₂(𝒢))_{bb'} D(c₁(𝒢)⁻¹)_{a'a} 𝒯(𝒢)`. Source: arXiv:1607.08115, `transfer3` and lines
-1372–1450. -/
+`∫ D𝒢 D(c₂(𝒢))_{bb'} D(c₁(𝒢)⁻¹)_{a'a} 𝒯(𝒢)`. Source: arXiv:1607.08115, `transfer3`, lines
+1393–1396. -/
 def lineRow {x x' y y' : X} (c₁ : Γ.Path x x') (c₂ : Γ.Path y y') :
     Matrix (l × l) (l × l) (Module.End ℂ (Module.End ℂ (Fock (Mode n r s)))) :=
   lineMatrix (Measure.pi fun _ : E ↦ μ) (lineWeight D c₁ c₂) fun g ↦ T.rowTransfer C O g
@@ -122,7 +122,7 @@ variable {N : ℕ} [NeZero N] (T : ZMod N → FermionicPEPS Γ Dm Dout Din) (μ 
 
 /-- **The norm of the gauged state on the cyclic cover**, with even observables of the vertices, is
 the supertrace of the product of the averaged row operators. Source: arXiv:1607.08115,
-`contract-transfer`, lines 1260–1275. -/
+`contract-transfer`, lines 1242–1250. -/
 theorem integral_fockInner_unroll (hDout : ∀ e, Continuous (Dout e))
     (O : ZMod N → ∀ x, vertexAlgebra n r s x) :
     ∫ g, fockInner _ ((unroll C T).backgroundState g)
@@ -310,7 +310,7 @@ open LGT.Lattice LGT.Lattice.Path in
 layers, for a representation `D` and a rectangle of height `t + 1`, the expectation value in the
 gauged state is the quotient of two supertraces of products of averaged row operators; in the
 numerator those of the `t` layers between the horizontal paths contain the two vertical lines.
-Source: arXiv:1607.08115, `corr` and `transfer3`, lines 1276–1290 and 1516–1540. -/
+Source: arXiv:1607.08115, `corr` and `Wline2`, lines 1245–1250 and 1389–1396. -/
 theorem expect_rectangle (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     (hD : Continuous D) (hDout : ∀ e, Continuous (Dout e)) (t s' : ℕ)
     (T : ZMod (t + 2 + s') → FermionicPEPS Γ Dm Dout Din) :
@@ -343,7 +343,7 @@ operator with the two vertical lines,
 
 `⟨W⟩ = Σ_{yz} Tr(Π Φ^p_y (𝕋^t)_{yz} Φ^q_z Φ̄^s) / Tr(Π Φ̄^N)`.
 
-Source: arXiv:1607.08115, lines 1516–1540. -/
+Source: arXiv:1607.08115, lines 1255–1263 and 1389–1396. -/
 theorem expect_rectangle_translationInvariant (μ : Measure G) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (hD : Continuous D) (hDout : ∀ e, Continuous (Dout e)) (t s' : ℕ)
     (T : FermionicPEPS Γ Dm Dout Din) :
