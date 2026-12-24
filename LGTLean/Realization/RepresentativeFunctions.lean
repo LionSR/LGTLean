@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Link
+import LGTLean.Rep.MatrixRepresentation
 import Mathlib.Algebra.Star.Pi
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # The untruncated gauge link on representative functions
@@ -454,16 +454,6 @@ section Star
 
 variable {D : G →* Matrix n n ℂ}
 
-/-- For a unitary representation, `conj D(g)_{ab} = D(g⁻¹)_{ba}`. -/
-theorem star_apply_eq_inv (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (g : G) (a b : n) :
-    star (D g a b) = D g⁻¹ b a := by
-  have h1 : star (D g) * D g = 1 := mem_unitaryGroup_iff'.1 (hD g)
-  have h : D g⁻¹ = star (D g) := by
-    rw [← Matrix.one_mul (D g⁻¹), ← h1, Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one,
-      Matrix.mul_one]
-  rw [h]
-  rfl
-
 /-- **The representative functions of a unitary representation are closed under complex
 conjugation.** -/
 theorem star_mem (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (f : Space D) :
@@ -471,10 +461,10 @@ theorem star_mem (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (f : Space D) :
   induction f using induction with
   | coeff a b =>
     convert (coeffInv D b a).property using 1
-    exact funext fun g ↦ star_apply_eq_inv hD g a b
+    exact funext fun g ↦ (map_inv_apply_eq_star D (hD g) a b).symm
   | coeffInv a b =>
     convert (coeff D b a).property using 1
-    exact funext fun g ↦ by simpa using star_apply_eq_inv hD g⁻¹ a b
+    exact funext fun g ↦ by simpa using (map_inv_apply_eq_star D (hD g⁻¹) a b).symm
   | algebraMap r => exact (functions D).algebraMap_mem (star r)
   | add f f' hf hf' => simpa using add_mem hf hf'
   | mul f f' hf hf' => simpa [mul_comm] using mul_mem hf hf'
@@ -490,11 +480,11 @@ theorem conj_apply (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (f : Space D) (g : G
 
 theorem conj_coeff (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (a b : n) :
     conj hD (coeff D a b) = coeffInv D b a :=
-  ext fun g ↦ star_apply_eq_inv hD g a b
+  ext fun g ↦ (map_inv_apply_eq_star D (hD g) a b).symm
 
 theorem conj_coeffInv (hD : ∀ g, D g ∈ unitaryGroup n ℂ) (a b : n) :
     conj hD (coeffInv D a b) = coeff D b a :=
-  ext fun g ↦ by simpa using star_apply_eq_inv hD g⁻¹ a b
+  ext fun g ↦ by simpa using (map_inv_apply_eq_star D (hD g⁻¹) a b).symm
 
 end Star
 

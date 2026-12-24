@@ -85,13 +85,13 @@ theorem leftGen_conj {T : lieAlgebra D} (hT : T.val.IsHermitian) (f : Space D) :
     rw [conj_coeff, leftGen_coeffInv_apply, neg_apply, conj_apply, leftGen_coeff_apply,
       star_neg, neg_neg, Matrix.mul_apply, Matrix.mul_apply, star_sum]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [star_mul', star_apply_eq_inv hU, hT.apply, mul_comm]
+    rw [star_mul', ← map_inv_apply_eq_star _ (hU _), hT.apply, mul_comm]
   | coeffInv a b =>
     refine ext fun g ↦ ?_
     rw [conj_coeffInv, leftGen_coeff_apply, neg_apply, conj_apply, leftGen_coeffInv_apply,
       Matrix.mul_apply, Matrix.mul_apply, star_sum]
     refine congrArg _ (Finset.sum_congr rfl fun c _ ↦ ?_)
-    rw [star_mul', star_apply_eq_inv hU, hT.apply, inv_inv, mul_comm]
+    rw [star_mul', ← map_inv_apply_eq_star _ (hU _), hT.apply, inv_inv, mul_comm]
   | algebraMap r =>
     rw [conj_algebraMap, leftGen_algebraMap, leftGen_algebraMap]
     exact ext fun g ↦ by simp
