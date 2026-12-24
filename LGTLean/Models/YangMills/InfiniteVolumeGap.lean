@@ -127,6 +127,39 @@ theorem IsLinkBasis.vacuumState_star_mul_commutator (h : AgreesOnBox plaq η u L
   exact (hb.isBoundedCommutator_latticeOperator h hB hO hK).inner_comm hH hΩ
     (hb.isBoundedCommutator_latticeOperator h hB hO' hK')
 
+include hb hs in
+/-- **Approximate ground vectors of a finite lattice with a uniform gap**: the vacua of the cutoffs,
+with the gap `δ ≥ (4/5) c a` above them on the finite combinations of the basis. -/
+theorem IsLinkBasis.exists_gap_above_cutoff_groundVectors
+    (hlen : ∀ p, (plaq p).2.length ≤ 4)
+    (hcard : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * (d - 1))
+    (hΩ : IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ (fun _ ↦ a) plaq fun _ ↦ β) E₀ Ω) :
+    ∃ (δ : ℝ) (χ : LinkCutoff o → ℓ²((V → Unit) × (E → κ), ℂ)) (Es : LinkCutoff o → ℝ),
+      4 / 5 * (c * a) ≤ δ ∧ 0 < δ ∧ (∀ s, ‖χ s‖ = 1) ∧ (∀ s, E₀ ≤ Es s) ∧
+      ∀ x, ∀ᶠ s in atTop, Es s * ‖toL2 (pureBasis b V E) x‖ ^ 2 +
+        δ * (‖toL2 (pureBasis b V E) x‖ ^ 2 - ‖⟪χ s, toL2 (pureBasis b V E) x⟫_ℂ‖ ^ 2) ≤
+        (basisInner (pureBasis b V E) x
+          (pureHamiltonian T Λ (fun _ ↦ a) plaq (fun _ ↦ β) x)).re := by
+  classical
+  have hsc := hs.isStrongCoupling (Λ := Λ) hlen hcard
+  have hw := (hb.isWeakPerturbationL2 hsc hs.gap_pos {o}
+    (Finset.mem_singleton_self o)).toIsWeakCoupling
+  choose Es χ hχ hE _ hgap using fun s : LinkCutoff o ↦
+    hb.exists_cutoff_groundVector (V := V) (β := fun _ ↦ β) hs.gap_pos hs.pos hs.lt_one hsc
+      s.val s.property
+  refine ⟨_, fun s ↦ finiteL2 (cutoffIndex V s.val) (χ s), Es,
+    le_trans (le_of_eq ?_) hw.gap_sub_pos, hw.gapConstant_pos,
+    fun s ↦ (norm_finiteL2 _ _).trans (hχ s),
+    fun s ↦ hΩ.le_truncated_energy _ (hχ s) (hE s),
+    eventually_gap_of_truncation _ (fun q ↦ ?_) hgap⟩
+  · push_cast
+    ring
+  · filter_upwards [eventually_ge_atTop (⟨insert o (Finset.univ.image q.2),
+      Finset.mem_insert_self _ _⟩ : LinkCutoff o)] with s hsq
+    refine ⟨fun e ↦ ⟨q.2 e, hsq (Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem _ (Finset.mem_univ e)))⟩, ?_⟩
+    exact Prod.ext (Subsingleton.elim _ _) rfl
+
 include hs in
 /-- **The gap on a finite lattice, uniformly in the lattice**: for operators on links in the
 interior of a box where the lattice agrees with `ℤ^d`, and arbitrary boundary conditions,
@@ -144,35 +177,19 @@ theorem IsLinkBasis.vacuumState_gap (h : AgreesOnBox plaq η u L)
   have hH := isDiagonalAddTerms_couplingHamiltonian (Λ := Λ) (noMatterBasis V) μ hD hU
     (noMatter V D) (fun _ ↦ β) plaq hb.haarInner_eq hb.casimir_eq fun _ ↦ a
   have hBη : ∀ t ∈ B, t ∈ Set.range η := fun t ht ↦ mem_range_of_inBox h (hB t ht)
-  have hsc := hs.isStrongCoupling (Λ := Λ) hlen hcard
-  have hw := (hb.isWeakPerturbationL2 hsc hs.gap_pos {o}
-    (Finset.mem_singleton_self o)).toIsWeakCoupling
-  have hw1 := hw.gap_sub_pos
-  choose Es χ hχ hE _ hgap using fun s : LinkCutoff o ↦
-    hb.exists_cutoff_groundVector (V := V) (β := fun _ ↦ β) hs.gap_pos hs.pos hs.lt_one hsc
-      s.val s.property
-  have h1 := (hb.isBoundedCommutator_latticeOperator h hB hO hK).gap_le hH hΩ
-    (l := atTop) (χ := fun s : LinkCutoff o ↦ finiteL2 (cutoffIndex V s.val) (χ s))
-    (fun s ↦ (norm_finiteL2 _ _).trans (hχ s)) (fun s ↦ hΩ.le_truncated_energy _ (hχ s) (hE s))
-    hw.gapConstant_pos (eventually_gap_of_truncation _ (fun q ↦ ?_) hgap)
-  · rw [vacuumState_star_mul hBη hO, vacuumState_star_mul hBη hO, ← inner_latticeOperator]
-    refine le_trans (mul_le_mul ?_ (le_of_eq ?_) ?_ hw.gapConstant_pos.le) h1
-    · refine le_trans (le_of_eq ?_) hw1
-      push_cast
-      ring
-    · rw [show (⟪latticeOperator o V η O Ω, latticeOperator o V η O Ω⟫_ℂ).re = _ from
-        inner_self_eq_norm_sq (𝕜 := ℂ) (latticeOperator o V η O Ω)]
-    · have h2 := norm_inner_le_norm (𝕜 := ℂ) Ω (latticeOperator o V η O Ω)
-      rw [hΩ.norm_eq_one, one_mul] at h2
-      have h3 := inner_self_eq_norm_sq (𝕜 := ℂ) (latticeOperator o V η O Ω)
-      change (⟪latticeOperator o V η O Ω, latticeOperator o V η O Ω⟫_ℂ).re = _ at h3
-      rw [h3, sub_nonneg]
-      gcongr
-  · filter_upwards [eventually_ge_atTop (⟨insert o (Finset.univ.image q.2),
-      Finset.mem_insert_self _ _⟩ : LinkCutoff o)] with s hsq
-    refine ⟨fun e ↦ ⟨q.2 e, hsq (Finset.mem_insert_of_mem
-      (Finset.mem_image_of_mem _ (Finset.mem_univ e)))⟩, ?_⟩
-    exact Prod.ext (Subsingleton.elim _ _) rfl
+  obtain ⟨δ, χ, Es, hδ, hδ0, hχ, hE, hgap⟩ :=
+    hb.exists_gap_above_cutoff_groundVectors hs hlen hcard hΩ
+  have h1 := (hb.isBoundedCommutator_latticeOperator h hB hO hK).gap_le hH hΩ hχ hE hδ0 hgap
+  rw [vacuumState_star_mul hBη hO, vacuumState_star_mul hBη hO, ← inner_latticeOperator]
+  refine le_trans (mul_le_mul hδ (le_of_eq ?_) ?_ hδ0.le) h1
+  · rw [show (⟪latticeOperator o V η O Ω, latticeOperator o V η O Ω⟫_ℂ).re = _ from
+      inner_self_eq_norm_sq (𝕜 := ℂ) (latticeOperator o V η O Ω)]
+  · have h2 := norm_inner_le_norm (𝕜 := ℂ) Ω (latticeOperator o V η O Ω)
+    rw [hΩ.norm_eq_one, one_mul] at h2
+    have h3 := inner_self_eq_norm_sq (𝕜 := ℂ) (latticeOperator o V η O Ω)
+    change (⟪latticeOperator o V η O Ω, latticeOperator o V η O Ω⟫_ℂ).re = _ at h3
+    rw [h3, sub_nonneg]
+    gcongr
 
 end Finite
 
