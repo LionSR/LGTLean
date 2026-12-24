@@ -18,7 +18,7 @@ states are all of this form.
 
 The statement mentions no gauge theory. It lives in this layer only until it moves to QICLean
 (`QICLean/Representation/`), together with the orthogonality and unitarization of the finite
-Fourier transform (`docs/plan.md`, Status).
+Fourier transform (`docs/plan.md`, section 5.3).
 
 ## Main definitions
 
