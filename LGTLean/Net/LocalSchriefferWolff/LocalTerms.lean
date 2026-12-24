@@ -51,7 +51,8 @@ bounds on the dressed charge without the norm of `N` are not in the source.
 
 ## Main results
 
-* `ManyBody.exists_isEffectiveHamiltonian`, `ManyBody.exists_isEffectiveHamiltonian_diagonal`.
+* `ManyBody.isEffectiveHamiltonian_periodic`, `ManyBody.exists_isEffectiveHamiltonian`,
+  `ManyBody.exists_isEffectiveHamiltonian_diagonal`.
 * `ManyBody.norm_flow_charge_sub_le_of_terms`.
 * `ManyBody.average_intDiagonal`, `ManyBody.resonantPart_apply_of_mem`.
 -/
@@ -168,13 +169,6 @@ theorem norm_flow_charge_sub_le_of_terms (hT : ∀ i, (T i).Nonempty) (hJ0 : 0 �
   calc _ ≤ 2 * (Fintype.card V * J) / lam := by gcongr
     _ = _ := by ring
 
-variable (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄.closure N)
-  (hh : ∀ i, h i ∈ 𝔄.region (T i)) (hT : ∀ i, (T i).Nonempty) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀)
-  (hn : 0 < n) (hJ0 : 0 ≤ J)
-  (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
-  (hlam : n * energyScale J κ₀ κ' ≤ lam)
-include hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam
-
 /-- **An effective Hamiltonian** for `λ N + Σ_i h_i`, with terms `h_i` localized in `T_i`, of order
 `n`, for the rates `κ' < κ₀` and the strength `J` at a site: a unitary `Y` and local self-adjoint
 potentials `D̂`, `V̂` with the properties below, where `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')` and
@@ -220,16 +214,15 @@ variable (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocall
   (hlam : n * energyScale J κ₀ κ' ≤ lam)
 include hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam
 
-/-- **The effective Hamiltonian for a finite family of local terms.** Let `N` be self-adjoint with
-`exp (2 π i N) = 1`, acting on every region through an element of the region, let the terms `h_i`
-be localized in nonempty `T_i`, with a self-adjoint potential and
-`Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every site, `n ≥ 1` and `λ ≥ n λ₁`,
-`λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`. Then there is an effective Hamiltonian of order `n`
-(`ManyBody.IsEffectiveHamiltonian`). No bound contains the norm of `N`. Source, for the locality of
-`D̂` and `V̂`, the conjugation identity and the two norms, with other constants: arXiv:1509.05386,
-`thm: mainstatic`, lines 795–813. -/
-theorem exists_isEffectiveHamiltonian :
-    ∃ Y D' V', IsEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n Y D' V' := by
+/-- **The iterated transformation for a finite family of local terms**: under the hypotheses of
+`ManyBody.exists_isEffectiveHamiltonian`, the rotation `Y_n` and the potentials `D_n`, `V_n` of the
+recursion with the averages over the period of `N` have the properties of an effective Hamiltonian
+of order `n`. -/
+theorem isEffectiveHamiltonian_periodic :
+    IsEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n
+      ((periodic hN hper hloc 𝔄.isClosed_closure).rotationOn lam (gather T h) univ n)
+      ((periodic hN hper hloc 𝔄.isClosed_closure).diagPot lam (gather T h) n)
+      ((periodic hN hper hloc 𝔄.isClosed_closure).offDiagPot lam (gather T h) n) := by
   set H := gather T h with hHdef
   have hH : IsLocal 𝔄.closure H := isLocal_gather fun i ↦ 𝔄.region_le_closure _ (hh i)
   have hcl := 𝔄.isClosed_closure
@@ -253,7 +246,7 @@ theorem exists_isEffectiveHamiltonian :
   have hV0 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
   have ht : ∑ i, h i = totalOn univ H := by rw [totalOn_univ, total_gather]
   have hes : 0 ≤ C.scale H κ₀ κ' := C.scale_nonneg hκ
-  refine ⟨C.rotationOn lam H univ n, C.diagPot lam H n, C.offDiagPot lam H n,
+  refine
     { mem_unitary := hC.rotationOn_mem_unitary hs univ n
       isLocal_diag := C.isLocal_diagPot hcl hH n
       isLocal_rest := C.isLocal_offDiagPot hcl hH n
@@ -266,7 +259,7 @@ theorem exists_isEffectiveHamiltonian :
       norm_conj_sub_le := fun S hS X hX ↦ ?_
       norm_charge_sub_le := ?_
       norm_flow_charge_sub_le := fun t ↦ ?_
-      commute := fun g hg hgh ↦ ?_ }⟩
+      commute := fun g hg hgh ↦ ?_ }
   · rw [ht, LocalBlockSplitting.conj_eq hC hcl hH hs hl n, totalOn_univ, totalOn_univ]
   · refine (C.localNorm_offDiagPot_le_half_pow hl hκ' hκ hn hlam').trans ?_
     gcongr
@@ -299,6 +292,18 @@ theorem exists_isEffectiveHamiltonian :
         ← primitive_mul_right (X := X) hg, hX.eq]
     exact C.toLocalSplitting.commute_pairPot hcl hH (fun _ X hX ↦ h1 X hX) (fun _ X hX ↦ h2 X hX)
       (fun Z ↦ Commute.sum_right _ _ _ fun i _ ↦ hgh i) lam univ n
+
+/-- **The effective Hamiltonian for a finite family of local terms.** Let `N` be self-adjoint with
+`exp (2 π i N) = 1`, acting on every region through an element of the region, let the terms `h_i`
+be localized in nonempty `T_i`, with a self-adjoint potential and
+`Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every site, `n ≥ 1` and `λ ≥ n λ₁`,
+`λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`. Then there is an effective Hamiltonian of order `n`
+(`ManyBody.IsEffectiveHamiltonian`). No bound contains the norm of `N`. Source, for the locality of
+`D̂` and `V̂`, the conjugation identity and the two norms, with other constants: arXiv:1509.05386,
+`thm: mainstatic`, lines 795–813. -/
+theorem exists_isEffectiveHamiltonian :
+    ∃ Y D' V', IsEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n Y D' V' :=
+  ⟨_, _, _, isEffectiveHamiltonian_periodic hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam⟩
 
 end Terms
 

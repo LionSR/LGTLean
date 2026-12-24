@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 import LGTLean.Reduction.GaussPenaltyLattice
 
 /-!
@@ -25,6 +26,10 @@ break the gauge invariance.
 
 * For the penalty, `D̂` maps the space `G_v ψ = 0` for all `v` to itself, term by term
   (`LGT.IsGaussFamily.mul_diag_mul_eq_zero`).
+* On this space, for `H₀ + Σ_j W_j` with a gauge-invariant `H₀`, the effective Hamiltonian is
+  `H₀ + P W P - λ⁻¹ Σ_{j, k} P W_j N⁻¹ W_k P` with an error of the third order per vertex, uniformly
+  in the volume; only the pairs of terms whose supports meet contribute
+  (`LGT.IsGaussFamily.norm_conj_mul_proj_sub_le`).
 * For the linear protection, a term `D̂_Z` commutes with the Gauss laws whose values the
   coefficients separate on `Z` (`LGT.IsGaussFamily.commute_diag_of_separates`). A term on a region
   too large for the coefficients need not do so; such a term is small, since the norm `‖D̂‖_{κ'}`
@@ -45,6 +50,7 @@ gauge-invariant space, and the commutation of `D̂_Z` with the separated Gauss l
 
 * `LGT.IsGaussFamily.exists_isEffectiveHamiltonian_penalty`,
   `LGT.IsGaussFamily.exists_isEffectiveHamiltonian_linear`.
+* `LGT.IsGaussFamily.proj_mul_eq_iff`, `LGT.IsGaussFamily.norm_conj_mul_proj_sub_le`.
 * `LGT.IsGaussFamily.mul_diag_mul_eq_zero`, `LGT.IsGaussFamily.commute_diag_of_separates`.
 * `LGT.GaugeSystem.KogutSusskind.exists_isEffectiveHamiltonian`.
 -/
@@ -91,14 +97,16 @@ include hs hh hT hl hκ' hκ hn hJ0 hJ hlam
 /-- **The effective Hamiltonian of the linear protection** `λ Σ_v c_v G_v` with integer
 coefficients, for every order `n ≥ 1` with `λ ≥ n λ₁`. -/
 theorem exists_isEffectiveHamiltonian_linear (c : V → ℤ) :
-    ∃ Y D' V', IsEffectiveHamiltonian 𝔄 (∑ v, (c v : ℝ) • G v) T h lam κ₀ κ' J n Y D' V' :=
-  exists_isEffectiveHamiltonian (hG.isSelfAdjoint_linear c) hs hl (hG.exp_linear c)
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian 𝔄 (∑ v, (c v : ℝ) • G v) T h lam κ₀ κ' J n
+      Y D' V' K₂ :=
+  exists_isSecondOrderEffectiveHamiltonian (hG.isSelfAdjoint_linear c) hs hl (hG.exp_linear c)
     (hG.isLocallyGenerated_linear c) hh hT hκ' hκ hn hJ0 hJ hlam
 
 /-- **The effective Hamiltonian of the penalty** `λ Σ_v G_v²`, for every order `n ≥ 1` with
 `λ ≥ n λ₁`. -/
 theorem exists_isEffectiveHamiltonian_penalty :
-    ∃ Y D' V', IsEffectiveHamiltonian 𝔄 (∑ v, G v * G v) T h lam κ₀ κ' J n Y D' V' := by
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian 𝔄 (∑ v, G v * G v) T h lam κ₀ κ' J n
+      Y D' V' K₂ := by
   simpa only [Int.cast_one, one_smul] using
     hG.square.exists_isEffectiveHamiltonian_linear hs hh hT hl hκ' hκ hn hJ0 hJ hlam fun _ ↦ 1
 
@@ -114,6 +122,39 @@ theorem mul_diag_mul_eq_zero
   refine mul_eq_zero_of_sum_mul_self hG.isSelfAdjoint ?_ v
   rw [← mul_assoc, (H.commute_diag Z).eq, mul_assoc, sum_mul,
     sum_eq_zero fun v _ ↦ by rw [mul_assoc, hX, mul_zero], mul_zero]
+
+omit [DecidableEq V] in
+/-- **The kernel of the penalty is the gauge-invariant space**: `P X = X` for the projection `P`
+onto the kernel of `Σ_v G_v²` if and only if `G_v X = 0` for all `v`. -/
+theorem proj_mul_eq_iff {P R : A} (hP : IsReducedResolvent P (∑ v, G v * G v) 0 R) {X : A} :
+    P * X = X ↔ ∀ v, G v * X = 0 := by
+  rw [hP.proj_mul_eq_iff, zero_smul]
+  refine ⟨mul_eq_zero_of_sum_mul_self hG.isSelfAdjoint, fun h ↦ ?_⟩
+  rw [sum_mul]
+  exact sum_eq_zero fun v _ ↦ by rw [mul_assoc, h, mul_zero]
+
+/-- **The effective Hamiltonian of the penalty on the gauge-invariant space, to second order**, for
+a Hamiltonian `H₀ + Σ_j W_j` with a gauge-invariant `H₀`: with `P` the projection onto the
+gauge-invariant space and `R` the inverse of `N = Σ_v G_v²` on its complement it is
+`H₀ + P W P - λ⁻¹ Σ_{j, k} P W_j R W_k P`, with the sum over the pairs of terms whose supports meet,
+up to `2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J` per vertex. -/
+theorem norm_conj_mul_proj_sub_le {ι' : Type*} [Fintype ι'] {T' : ι' → Finset V} {W : ι' → A}
+    {K₂ : Finset V → A}
+    (H : IsSecondOrderEffectiveHamiltonian 𝔄 (∑ v, G v * G v) (Sum.elim T T') (Sum.elim h W) lam κ₀
+      κ' J n Y D' V' K₂) (hW : ∀ j, W j ∈ 𝔄.region (T' j)) (hc : ∀ v, Commute (G v) (∑ i, h i))
+    {P R : A} (hP : IsReducedResolvent P (∑ v, G v * G v) 0 R) :
+    ‖Y * (lam • ∑ v, G v * G v + (∑ i, h i + ∑ j, W j)) * star Y * P -
+      ((∑ i, h i) * P + P * (∑ j, W j) * P -
+        lam⁻¹ • ∑ p : ι' × ι' with ¬Disjoint (T' p.1) (T' p.2), P * W p.1 * R * W p.2 * P)‖ ≤
+      Fintype.card V * ((1 / 2) ^ n * (2 * J) +
+        5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+  have e : ∑ v, ((1 : ℤ) : ℝ) • (G v * G v) = ∑ v, G v * G v := by simp
+  have h1 := H.norm_conj_mul_proj_sub_le_of_commute (q := 0) (P := P) (R := R)
+    (e ▸ hG.square.isSelfAdjoint_linear fun _ ↦ 1) (e ▸ hG.square.exp_linear fun _ ↦ 1)
+    (e ▸ hG.square.isLocallyGenerated_linear fun _ ↦ 1) hW
+    (Commute.sum_left _ _ _ fun v _ ↦ (hc v).mul_left (hc v))
+    (by rwa [Complex.ofReal_zero])
+  rwa [mul_zero, zero_smul, zero_add] at h1
 
 /-- **A term of the effective Hamiltonian of the linear protection commutes with every Gauss law
 that the coefficients separate on its region**, and with all Gauss laws outside. -/
@@ -150,9 +191,10 @@ squares of the electric fields of a `U(1)` theory. The strength per vertex is `J
 theorem exists_isEffectiveHamiltonian {N : 𝒜} (hN : IsSelfAdjoint N)
     (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1)
     (hloc : IsLocallyGenerated (S.vertexNet hτ hQ).closure N) :
-    ∃ Y D' V', IsEffectiveHamiltonian (S.vertexNet hτ hQ) N (Sum.elim K.vertexSupport T)
-      (Sum.elim h W) lam κ₀ κ' (B.strength κ₀) m Y D' V' :=
-  ManyBody.exists_isEffectiveHamiltonian hN (star_gather_sumElim (T := T) hs hW) hl hper hloc
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian (S.vertexNet hτ hQ) N
+      (Sum.elim K.vertexSupport T) (Sum.elim h W) lam κ₀ κ' (B.strength κ₀) m Y D' V' K₂ :=
+  ManyBody.exists_isSecondOrderEffectiveHamiltonian hN (star_gather_sumElim (T := T) hs hW) hl hper
+    hloc
     (by rintro (i | j); exacts [hh i, hWT j])
     (by rintro (i | j); exacts [K.vertexSupport_nonempty i, hT j]) hκ' hκ hm (B.strength_nonneg κ₀)
     (B.siteStrength_le (hκ'.trans hκ.le)) hlam
@@ -163,8 +205,8 @@ include hsa hint
 /-- **The effective Hamiltonian of the penalty `λ Σ_v Q_v²`** for a Kogut–Susskind Hamiltonian with
 arbitrary gauge-breaking terms. -/
 theorem exists_isEffectiveHamiltonian_penalty :
-    ∃ Y D' V', IsEffectiveHamiltonian (S.vertexNet hτ hQ) (∑ v, Q v * Q v)
-      (Sum.elim K.vertexSupport T) (Sum.elim h W) lam κ₀ κ' (B.strength κ₀) m Y D' V' :=
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian (S.vertexNet hτ hQ) (∑ v, Q v * Q v)
+      (Sum.elim K.vertexSupport T) (Sum.elim h W) lam κ₀ κ' (B.strength κ₀) m Y D' V' K₂ :=
   (hQ.isGaussFamily hτ hsa hint).exists_isEffectiveHamiltonian_penalty
     (star_gather_sumElim (T := T) hs hW) (by rintro (i | j); exacts [hh i, hWT j])
     (by rintro (i | j); exacts [K.vertexSupport_nonempty i, hT j]) hl hκ' hκ hm

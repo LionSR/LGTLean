@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.FiniteGroupFermion.GaussProtectionHypercubic
+import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.TruncatedU1.GaussProtection
 
 /-!
@@ -28,7 +28,6 @@ arXiv:1409.3085v2, lines 343–390 and 569–573.
 
 ## Main results
 
-* `LGT.TruncatedU1.isOrientationReversal_hypercubic`.
 * `LGT.TruncatedU1.penalty_hypercubic`, `LGT.TruncatedU1.exists_linear_protection_hypercubic`.
 * `LGT.TruncatedU1.exists_linear_protection_truncated`.
 -/
@@ -50,32 +49,6 @@ attribute [local instance high] LinearOrder.toDecidableEq
 variable {G : Type*} [Group G] {c : G →* ℂˣ} {L d : ℕ} [NeZero L] [Fact (1 < L)]
   [LinearOrder (Fin d → ZMod L)] {X : (Fin d → ZMod L) × Fin d → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {F : ∀ e, FluxLink ℂ (X e)} {s : (Fin d → ZMod L) → ℤ}
-
-omit [Fact (1 < L)] in
-variable (c F s) in
-/-- The two orientations of the plaquettes of the hypercubic torus are listed together. -/
-theorem isOrientationReversal_hypercubic (lamB : ℂ) :
-    IsOrientationReversal c (hypercubicTorus L d) F s hypercubicOrientedPlaquette
-      (hypercubicCoupling lamB) hypercubicPlaquetteSwap where
-  involutive := involutive_hypercubicPlaquetteSwap
-  coupling := hypercubicCoupling_swap lamB
-  vertices q := vertices_hypercubicPlaquette_swap q.1 q.2.val.1 q.2.val.2
-  wilsonLoop q := by
-    have hrev : ∀ {x x' y y' : Fin d → ZMod L} (hx : x = x') (hy : y = y')
-        (p : (hypercubicTorus L d).Path x y),
-        (system c (hypercubicTorus L d) F s).wilsonLine (p.cast hx hy).reverse =
-          (system c (hypercubicTorus L d) F s).wilsonLine p.reverse := by
-      rintro x _ y _ rfl rfl p
-      rfl
-    rw [GaugeSystem.wilsonLoop, GaugeSystem.wilsonLoop]
-    congr 1
-    change (system c (hypercubicTorus L d) F s).wilsonLine
-        (hypercubicPlaquette q.1 q.2.val.2 q.2.val.1) =
-      (system c (hypercubicTorus L d) F s).wilsonLine
-        (hypercubicPlaquette q.1 q.2.val.1 q.2.val.2).reverse
-    simp only [hypercubicPlaquette, wilsonLine_reverse_forward, wilsonLine_reverse_backward, hrev,
-      wilsonLine_forward, wilsonLine_backward, wilsonLine_cast, wilsonLine_nil,
-      Lattice.Path.reverse_nil, Matrix.mul_assoc, Matrix.mul_one, Matrix.one_mul]
 
 section General
 
@@ -109,7 +82,8 @@ theorem penalty_hypercubic (hT : ∀ j, (T j).Nonempty) {lam : ℝ} (hl : 0 < la
         ∑ v, gaussOp c (hypercubicTorus L d) F s v * gaussOp c (hypercubicTorus L d) F s v‖ ≤
       (L : ℝ) ^ d * (2 * couplingStrength (2 * d) (4 * (d * d - d)) 4 b r 1 ε μ ‖lamB‖₊ t₀ δ 0 /
         lam) := by
-  have h1 := penalty (isOrientationReversal_hypercubic c F s lamB) hF hW
+  have h1 := penalty
+    (isOrientationReversal_hypercubic (system c (hypercubicTorus L d) F s) lamB) hF hW
     (fun x ↦ card_filter_mem_linkEnds_hypercubic x)
     (fun x ↦ card_filter_mem_vertices_hypercubicPlaquette x)
     (fun q ↦ card_vertices_hypercubicPlaquette_le q.1 q.2.val.1 q.2.val.2)
@@ -144,7 +118,8 @@ theorem exists_linear_protection_hypercubic {f : ℕ} (hf : ∀ e x, |(F e).flux
               κ₀ κ' / lam * Real.exp (κ₀ - κ') +
             10 * |x| * couplingStrength (2 * d) (4 * (d * d - d)) 4 b r 1 ε μ ‖lamB‖₊ t₀ δ κ₀ *
               Real.exp (-(κ' * (R + 1)))) := by
-  have h1 := exists_linear_protection (isOrientationReversal_hypercubic c F s lamB) hF hW
+  have h1 := exists_linear_protection
+    (isOrientationReversal_hypercubic (system c (hypercubicTorus L d) F s) lamB) hF hW
     (fun x ↦ card_filter_mem_linkEnds_hypercubic x)
     (fun x ↦ card_filter_mem_vertices_hypercubicPlaquette x)
     (fun q ↦ card_vertices_hypercubicPlaquette_le q.1 q.2.val.1 q.2.val.2)
