@@ -315,73 +315,37 @@ theorem commutatorSum_windowTerm_le {p : ℕ} (hp : 1 ≤ p) :
         rw [adWord_cons, adWord_nil, Ring.lie_def, sub_eq_zero] at h1
         exact h1.symm
 
-/-! ### The error of a product formula -/
+/-! ### Evolutions within the cutoff -/
 
-variable [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
-  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L]
-  {W : K → UnitaryFlow ℓ²(κ, ℂ)} {U' : UnitaryFlow ℓ²(κ, ℂ)}
-  (hW : ∀ k, IsGeneratedBy b (W k) (∑ i with grpD i = k, D i +
-    ∑ a with grp a = k, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
-      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
-  (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) *
-    T a * cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
-include hW hU'
-
-omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] in
-/-- The bound of `ManyBody.ChargeTerms.norm_sub_formula_pow_le` for diagonal terms that are bounded
-within the cutoff; the bounds do not enter. -/
-theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
-    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
-      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
-    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
-    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
-      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
-        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] [Fintype τ] [Fintype I] [DecidableEq τ]
+  [DecidableRel rel] hd0 hd hg hδ in
+/-- **Sums of terms within the cutoff.** On states of heights at most `L`, the unitary group of a
+sum of terms with truncated `T_a` is the exponential of the sum of the terms within the cutoff,
+which is self-adjoint, and it preserves these states. -/
+theorem apply_eq_exp_windowTerm [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
+    [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (sD : Finset I) (sT : Finset τ) :
+    IsSelfAdjoint (∑ i ∈ sD, windowTerm b D T f L (.inr i) +
+      ∑ a ∈ sT, windowTerm b D T f L (.inl a)) ∧
+    ∀ {V : UnitaryFlow ℓ²(κ, ℂ)}, IsGeneratedBy b V (∑ i ∈ sD, D i +
+      ∑ a ∈ sT, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+        cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) →
+      ∀ (t : ℝ), ∀ y ∈ cutoffSpace (fun j ↦ ∀ i, f i j ≤ L),
+        V t y = NormedSpace.exp ((-Complex.I * t) • (∑ i ∈ sD, windowTerm b D T f L (.inr i) +
+          ∑ a ∈ sT, windowTerm b D T f L (.inl a))) y ∧
+        V t y ∈ cutoffSpace (fun j ↦ ∀ i, f i j ≤ L) := by
   classical
   let w : κ → Prop := fun j ↦ ∀ i, f i j ≤ L
-  let i₀ : DecidablePred fun j ↦ ∀ i, f i j ≤ L := fun _ ↦ Classical.propDecidable _
-  let : DecidablePred w := i₀
+  let : DecidablePred w := ‹DecidablePred fun j ↦ ∀ i, f i j ≤ L›
   let T' : τ → Module.End ℂ M := fun a ↦ cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
       cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L
-  have hxw : x ∈ cutoffSpace w := by
-    change x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L
-    rw [← iInf_cutoffSpace fun i j ↦ f i j ≤ L]
-    exact (Submodule.mem_iInf _).2 hx
   have hT'b : ∀ a, IsL2Bounded b (T' a) (c a) := fun a ↦ (h.bounded a).cutoff _ (h.nonneg a)
   have hT's : ∀ a x y, basisInner b (T' a x) y = basisInner b x (T' a y) := fun a ↦
     basisInner_cutoff _ (h.symm a)
   choose B hB' using hB
   have hBn : ∀ i k, w k → |ω i k| ≤ |B i| := fun i k hk ↦ (hB' i k hk).trans (le_abs_self _)
-  -- the evolution of a sum of terms, on the states of the window
-  have key : ∀ (sD : Finset I) (sT : Finset τ) {V : UnitaryFlow ℓ²(κ, ℂ)},
-      IsGeneratedBy b V (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) → ∀ (t : ℝ), ∀ y ∈ cutoffSpace w,
-        V t y = NormedSpace.exp ((-Complex.I * t) • extendL2 b (cutoffEnd b w *
-          (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w)) y ∧ V t y ∈ cutoffSpace w :=
-    fun sD sT V hV t y hy ↦
-      hV.apply_eq_exp (ω := fun k ↦ ∑ i ∈ sD, ω i k) (C := ∑ a ∈ sT, c a)
-        (B := ∑ i ∈ sD, |B i|)
-        (fun k ↦ by simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum])
-        (IsL2Bounded.sum sT fun a _ ↦ hT'b a) (Finset.sum_nonneg fun a _ ↦ h.nonneg a)
-        (fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's])
-        (fun k hk j hj ↦ h.repr_truncated_ne_zero sT hk hj)
-        (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)
-        (fun k hk ↦ (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ ↦ hBn i k hk)) t hy
-  have hsa : ∀ (sD : Finset I) (sT : Finset τ), IsSelfAdjoint (extendL2 b (cutoffEnd b w *
-      (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w)) := fun sD sT ↦
-    isSelfAdjoint_extendL2_cutoff_add (ω := fun k ↦ ∑ i ∈ sD, ω i k) (C := ∑ a ∈ sT, c a)
-        (B := ∑ i ∈ sD, |B i|)
-        (fun k ↦ by simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum])
-        (IsL2Bounded.sum sT fun a _ ↦ hT'b a) (Finset.sum_nonneg fun a _ ↦ h.nonneg a)
-        (fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's])
-        (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)
-        (fun k hk ↦ (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ ↦ hBn i k hk))
   -- the sums of terms are sums of the terms within the cutoff
-  have hsum : ∀ (sD : Finset I) (sT : Finset τ), extendL2 b (cutoffEnd b w *
-      (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w) =
+  have hsum : extendL2 b (cutoffEnd b w * (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w) =
       ∑ i ∈ sD, windowTerm b D T f L (.inr i) + ∑ a ∈ sT, windowTerm b D T f L (.inl a) := by
-    intro sD sT
     have hDb : ∀ i, IsL2Bounded b (cutoffEnd b w * D i * cutoffEnd b w) |B i| := fun i ↦ by
       have := isL2Bounded_cutoff_add (A := 0) (p := w) (h.diag i) isL2Bounded_zero le_rfl
         (abs_nonneg (B i)) (hBn i)
@@ -406,34 +370,75 @@ theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ
       (IsL2Bounded.sum sT fun a _ ↦ hTb a)) fun y ↦ ?_
     rw [add_apply, extendL2_toL2 (IsL2Bounded.sum sD fun i _ ↦ hDb i),
       extendL2_toL2 (IsL2Bounded.sum sT fun a _ ↦ hTb a), LinearMap.add_apply, map_add]
+  rw [← hsum]
+  have hd1 : ∀ k, (∑ i ∈ sD, D i) (b k) = ((∑ i ∈ sD, ω i k : ℝ) : ℂ) • b k := fun k ↦ by
+    simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum]
+  have hTs' : ∀ x y, basisInner b ((∑ a ∈ sT, T' a) x) y = basisInner b x ((∑ a ∈ sT, T' a) y) :=
+    fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's]
+  have hB0 : 0 ≤ ∑ i ∈ sD, |B i| := Finset.sum_nonneg fun i _ ↦ abs_nonneg _
+  have hBs : ∀ k, w k → |∑ i ∈ sD, ω i k| ≤ ∑ i ∈ sD, |B i| := fun k hk ↦
+    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ hBn i k hk)
+  have hC := Finset.sum_nonneg fun a (_ : a ∈ sT) ↦ h.nonneg a
+  have hbd := IsL2Bounded.sum sT fun a _ ↦ hT'b a
+  exact ⟨isSelfAdjoint_extendL2_cutoff_add hd1 hbd hC hTs' hB0 hBs, fun hV t y hy ↦
+    hV.apply_eq_exp hd1 hbd hC hTs' (fun k hk j hj ↦ h.repr_truncated_ne_zero sT hk hj) hB0 hBs t
+      hy⟩
+
+/-! ### The error of a product formula -/
+
+variable [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
+  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L]
+  {W : K → UnitaryFlow ℓ²(κ, ℂ)} {U' : UnitaryFlow ℓ²(κ, ℂ)}
+  (hW : ∀ k, IsGeneratedBy b (W k) (∑ i with grpD i = k, D i +
+    ∑ a with grp a = k, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
+  (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) *
+    T a * cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
+include hW hU'
+
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] in
+/-- The bound of `ManyBody.ChargeTerms.norm_sub_formula_pow_le` for diagonal terms that are bounded
+within the cutoff; the bounds do not enter. -/
+theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
+    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
+      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
+        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+  classical
+  let i₀ : DecidablePred fun j ↦ ∀ i, f i j ≤ L := fun _ ↦ Classical.propDecidable _
+  have hxw : x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L := by
+    rw [← iInf_cutoffSpace fun i j ↦ f i j ≤ L]
+    exact (Submodule.mem_iInf _).2 hx
+  have key := h.apply_eq_exp_windowTerm hB
   -- the parts, as bounded operators
-  set A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun k ↦ extendL2 b (cutoffEnd b w *
-    (∑ i with grpD i = k, D i + ∑ a with grp a = k, T' a) * cutoffEnd b w) with hA
-  have hAsum : ∑ k, A k = extendL2 b (cutoffEnd b w *
-      (∑ i, D i + ∑ a, T' a) * cutoffEnd b w) := by
-    simp only [hA, hsum, Finset.sum_add_distrib]
+  set A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun k ↦
+    ∑ i with grpD i = k, windowTerm b D T f L (.inr i) +
+      ∑ a with grp a = k, windowTerm b D T f L (.inl a) with hA
+  have hAsum : ∑ k, A k = ∑ i, windowTerm b D T f L (.inr i) +
+      ∑ a, windowTerm b D T f L (.inl a) := by
+    simp only [hA, Finset.sum_add_distrib]
     rw [Finset.sum_fiberwise, Finset.sum_fiberwise]
   have hAparts : A = fun k ↦ ∑ y with Sum.elim grp grpD y = k, windowTerm b D T f L y := by
     funext k
-    rw [hA]
-    simp only [hsum]
     rw [Finset.sum_filter _ (windowTerm b D T f L), Fintype.sum_sum_type]
-    simp only [Sum.elim_inl, Sum.elim_inr, Finset.sum_filter]
+    simp only [hA, Sum.elim_inl, Sum.elim_inr, Finset.sum_filter]
     rw [add_comm]
     rfl
   have hcomm : commutatorSum A p ≤ p ! * (2 * (g + δ)) ^ p * ∑ a, c a := by
     rw [hAparts]
     exact (commutatorSum_parts_le _ _ p).trans
-      (h.commutatorSum_windowTerm_le hd0 hd (fun i ↦ ⟨B i, hB' i⟩) hg hδ hp)
+      (h.commutatorSum_windowTerm_le hd0 hd hB hg hδ hp)
   have hS' : IsOrder (productFormula (fun k ↦ (-Complex.I) • A k) l)
       ((-Complex.I) • ∑ k, A k) p := by
     rw [Finset.smul_sum]; exact hS _
   have hmain := norm_productFormula_pow_sub_exp_le_of_isSelfAdjoint (H := A)
-    (fun k ↦ hsa _ _) hl hp hS' t hN
-  have h1 := UnitaryFlow.formula_pow_apply_eq (W := W) (S := cutoffSpace w) (A := A)
-    (fun k t y hy ↦ (key _ _ (hW k) t y hy).2) (fun k t y hy ↦ (key _ _ (hW k) t y hy).1)
-    l (t / N) N hxw
-  have h2 := (key Finset.univ Finset.univ hU' t x hxw).1
+    (fun k ↦ (key _ _).1) hl hp hS' t hN
+  have h1 := UnitaryFlow.formula_pow_apply_eq (W := W) (S := cutoffSpace fun j ↦ ∀ i, f i j ≤ L)
+    (A := A) (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2)
+    (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).1) l (t / N) N hxw
+  have h2 := ((key Finset.univ Finset.univ).2 hU' t x hxw).1
   rw [h1, h2, ← hAsum, norm_sub_rev, ← sub_apply]
   refine (ContinuousLinearMap.le_of_opNorm_le _ hmain x).trans ?_
   gcongr
