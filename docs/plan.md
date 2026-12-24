@@ -2600,6 +2600,16 @@ aside):
   `Gauge/Lattices/RectangularTorusRows.lean`, `Realization/FermionRing.lean`,
   `States/PEPS/Fermionic/Unroll.lean`, `RowTransfer.lean`, `RowTransferGauge.lean`,
   `RowTransferLimit.lean`)
+- [x] the electric energy `H_E = Σ_e Σ_J f_e(J) Π_J(e)` on `L²(G^E; H)` for any compact group, any
+  Hilbert space `H` and any real functions `f_e` as a self-adjoint, gauge-invariant operator, with
+  `Π_J(e)` the electric operator of `d_J conj χ_J`; the closure of the electric term
+  `Σ_e a_e E_e²` of the Yang–Mills Hamiltonian is this operator with `f_e = a_e C₂`
+  (`Realization/CompactIsotypic.lean`, `ElectricEnergy.lean`, `RepresentativeFunctionsFourier.lean`,
+  `Models/YangMills/ElectricSpectrum.lean`; `Net/ProjectionDiagonal.lean`, `SmearedOperator.lean`, no
+  gauge theory, to QICLean); the electric operators act on the gauged state of a fermionic PEPS as
+  insertions at the source end of the link (`States/PEPS/Fermionic/ElectricInsertion.lean`;
+  1710.11013, lines 552–564)
+- [ ] the expectation value of the electric energy in the gauged state of a compact group
 - [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
   decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one

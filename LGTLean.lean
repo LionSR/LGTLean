@@ -385,6 +385,7 @@ import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
 import LGTLean.Models.YangMills.ElectricGap
+import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.Fermions
@@ -1068,6 +1069,12 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.ProjectionDiagonal
+import LGTLean.Net.SmearedOperator
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
+import LGTLean.Realization.CompactIsotypic
+import LGTLean.Realization.ElectricEnergy
+import LGTLean.Realization.RepresentativeFunctionsFourier
+import LGTLean.States.PEPS.Fermionic.ElectricInsertion

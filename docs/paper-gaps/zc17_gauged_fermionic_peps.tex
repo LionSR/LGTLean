@@ -57,8 +57,9 @@ The electric operators are the operators
 for second countable $G$. Since $\Pi_j=X_c$ for $c=d_j\overline{\chi_j}$, this
 includes the finite sums $\sum_jf_j\Pi_j$ and the bounded functions of the
 electric field whose Fourier series is integrable, such as the heat kernel. The
-electric energy itself is an unbounded operator, and its expectation value is
-not stated. The formula of lines 565--584 contains for it the kernel
+electric energy $H_E=\sum_e\sum_jf_j\Pi_j(e)$ is defined as a self-adjoint
+operator with its maximal domain, for every real function $f$ and every compact
+group, but its expectation value in the gauged state is not stated. The formula of lines 565--584 contains for it the kernel
 $\sum_jf_jd_j\overline{\chi_j}$, which is a distribution and not a function.
 
 The lattice $\mathbb Z^d$ enters the source only through finite lattices, on which
@@ -71,9 +72,11 @@ matrix elements of $\mathcal U_{\mathcal G}(e)$ on the Fock space are matrix
 elements of exterior powers of the representation on the virtual modes, so
 $\Pi_j(e)|\Psi\rangle=0$ for all but finitely many $j$. On such a state the
 electric energy acts as the finite sum of the terms $f_j\Pi_j$ with $j$ in this
-finite set, which is an operator $X_c$ with $c$ a trigonometric polynomial. What
-is missing is the identity $\Pi_j=X_{d_j\overline{\chi_j}}$ from the
-Peter--Weyl theorem on $L^2(G^E;H)$ and the bound on the representations in the
-exterior powers.
+finite set, which is an operator $X_c$ with $c$ a trigonometric polynomial. The
+resolution of the identity $\Pi_j=X_{d_j\overline{\chi_j}}$ on $L^2(G^E;H)$,
+the operator $H_E$, its finite sum on such states, and the action of $X_c$ on the
+gauged state as an insertion at the end of the link are formalized. What is
+missing is the consequence for the gauged state: it lies in the domain of $H_E$,
+and the expectation value is the integral of the source against $p$.
 
 \end{document}
