@@ -174,6 +174,7 @@ import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.StrongCoupling
 import LGTLean.Models.FluxMatter.TorusFermionElimination
+import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
@@ -219,6 +220,7 @@ import LGTLean.Models.SU2Lattice.OrthonormalSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
+import LGTLean.Models.SU2Lattice.Trotter
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
@@ -283,6 +285,7 @@ import LGTLean.Net.Leakage.Dyson
 import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
 import LGTLean.Net.Leakage.Evolution
+import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.LocalObservable
@@ -301,13 +304,18 @@ import LGTLean.Net.MinMax
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.ProductFormula.Basic
+import LGTLean.Net.ProductFormula.ChargeCommutators
+import LGTLean.Net.ProductFormula.ChargeSteps
+import LGTLean.Net.ProductFormula.ChargeTerms
 import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
+import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.Order
+import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Blocks
@@ -461,6 +469,7 @@ import LGTLean.Reduction.Digital.TrotterSplitting
 import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
+import LGTLean.Reduction.Digital.UntruncatedTrotter
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
