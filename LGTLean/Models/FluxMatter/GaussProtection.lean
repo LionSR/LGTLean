@@ -116,16 +116,6 @@ variable [Fintype V]
 abbrev gaussNet : LocalNet ℂ V (Module.End ℂ (StateSpace ℂ ℤ V E)) :=
   (𝕊).vertexNet (fun _ ↦ parity_mul_self) (isGaussLaw_gaussOp c Λ s)
 
-/-- An operator that commutes with a multiplication operator changes the configuration only to those
-of the same value. -/
-private theorem eq_of_commute {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
-    {X D : Module.End ℂ M} {g : κ → ℂ} (hD : ∀ k, D (b k) = g k • b k) (h : Commute X D) {k j : κ}
-    (hj : b.repr (X (b k)) j ≠ 0) : g j = g k := by
-  have h1 := b.repr_apply_eq_mul_of_apply_eq_smul D g hD (X (b k)) j
-  rw [← mul_apply_eq_comp, ← h.eq, mul_apply_eq_comp, hD, map_smul, map_smul,
-    Finsupp.smul_apply, smul_eq_mul] at h1
-  exact (mul_right_cancel₀ hj h1).symm
-
 /-- **The operators of a region change only the fluxes of the links in the region.** -/
 theorem flux_eq_of_not_subset {Z : Finset V} {X : Module.End ℂ (StateSpace ℂ ℤ V E)}
     (hX : X ∈ (gaussNet c Λ s).region Z) {e : E} (he : ¬Λ.linkEnds e ⊆ Z) {q j : Config ℤ V E}
@@ -137,7 +127,7 @@ theorem flux_eq_of_not_subset {Z : Finset V} {X : Module.End ℂ (StateSpace ℂ
     (a := fluxOperator fun l : ℤ ↦ (l : ℂ)) fun v ↦ (configBasis ℤ V E).ext fun k ↦ by
       rw [mul_apply_eq_comp, mul_apply_eq_comp, gaussOp_configBasis, map_smul, hD, map_smul,
         gaussOp_configBasis, smul_comm]
-  exact_mod_cast eq_of_commute hD h1 hj
+  exact_mod_cast Module.Basis.eq_of_commute_of_repr_ne_zero hD h1 hj
 
 /-! ### The distance of the flux from a background -/
 
@@ -257,6 +247,24 @@ theorem _root_.LGT.Lattice.Path.isConnectedIn_vertices {Λ : Lattice V E} {Γ : 
       (not_disjoint_iff.mpr ⟨_, by simp, p.fst_mem_vertices⟩)
     rwa [insert_union, singleton_union, insert_eq_of_mem p.fst_mem_vertices] at h1
 
+omit [Fintype E] [Fintype V] in
+/-- A path that crosses a link in total a nonzero number of times visits its ends. -/
+theorem _root_.LGT.Lattice.Path.linkEnds_subset_vertices {Λ : Lattice V E} {e : E} :
+    ∀ {x y : V} (p : Λ.Path x y), p.flow e ≠ 0 → Λ.linkEnds e ⊆ p.vertices
+  | _, _, .nil v, h => (h (by simp [Lattice.Path.flow])).elim
+  | _, _, .forward e' p, h => by
+    rcases eq_or_ne e' e with rfl | he
+    · exact insert_subset (mem_insert_self _ _)
+        (singleton_subset_iff.2 (mem_insert_of_mem p.fst_mem_vertices))
+    · exact (p.linkEnds_subset_vertices (by simpa [Lattice.Path.flow, he, he.symm] using h)).trans
+        (subset_insert _ _)
+  | _, _, .backward e' p, h => by
+    rcases eq_or_ne e' e with rfl | he
+    · exact insert_subset (mem_insert_of_mem p.fst_mem_vertices)
+        (singleton_subset_iff.2 (mem_insert_self _ _))
+    · exact (p.linkEnds_subset_vertices (by simpa [Lattice.Path.flow, he, he.symm] using h)).trans
+        (subset_insert _ _)
+
 /-! ### The terms of the Hamiltonian -/
 
 section Terms
@@ -369,6 +377,55 @@ theorem IsProtectable.windowTerms (h : IsProtectable c Λ s Γ plaq β f m t T W
     exacts [(hterms (c := c) (s := s) (plaq := plaq) hloop).symm i,
       h.perturbation.symm j]
 
+omit [Fintype E] [DecidableEq E] [Fintype V] in
+/-- The supports of the electric and the mass terms are connected. -/
+theorem isConnectedIn_siteSupport (hΓ : ∀ e, Γ.Adj (Λ.src e) (Λ.dst e)) :
+    ∀ d, IsConnectedIn Γ ((Sum.elim Λ.linkEnds fun v ↦ {v} : E ⊕ V → Finset V) d) := by
+  rintro (e | v)
+  exacts [isConnectedIn_pair (hΓ e), isConnectedIn_singleton Γ v]
+
+variable {c Λ s} in
+/-- The supports of the other terms are connected. -/
+theorem IsProtectable.isConnectedIn (hH : IsProtectable c Λ s Γ plaq β f m t T W δ r ℓ w ε κ₀ S χ)
+    (hΓ : ∀ e, Γ.Adj (Λ.src e) (Λ.dst e)) :
+    ∀ i, IsConnectedIn Γ (Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T i) := by
+  rintro ((e | p) | j)
+  exacts [isConnectedIn_pair (hΓ e), (plaq p).2.isConnectedIn_vertices hΓ, hH.connected j]
+
+variable {c Λ s} in
+/-- The strength of all terms at a vertex. -/
+theorem IsProtectable.sum_strength_le
+    (hH : IsProtectable c Λ s Γ plaq β f m t T W δ r ℓ w ε κ₀ S χ)
+    (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (x : V) :
+    ∑ d with x ∈ (Sum.elim Λ.linkEnds fun v ↦ {v} : E ⊕ V → Finset V) d,
+        Real.exp (κ₀ * #((Sum.elim Λ.linkEnds fun v ↦ {v} : E ⊕ V → Finset V) d)) *
+          (Sum.elim ε fun v ↦ |m v| : E ⊕ V → ℝ) d +
+      ∑ i with x ∈ Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T i,
+        Real.exp (κ₀ * #(Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T i)) *
+          Sum.elim (termBound β t) δ i ≤ S := by
+  have hc : ∀ e, #(Λ.linkEnds e) = 2 := fun e ↦ card_pair (hloop e)
+  have h1 : ∑ v, (if x ∈ ({v} : Finset V) then
+      Real.exp (κ₀ * #({v} : Finset V)) * |m v| else 0) = Real.exp κ₀ * |m x| := by simp
+  refine le_of_eq_of_le ?_ (hH.strength_le x)
+  simp only [sum_filter, Fintype.sum_sum_type]
+  refine Eq.trans (b := (∑ e, (if x ∈ Λ.linkEnds e then
+    Real.exp (κ₀ * #(Λ.linkEnds e)) * ε e else 0) + _) + (∑ e, (if x ∈ Λ.linkEnds e then
+    Real.exp (κ₀ * #(Λ.linkEnds e)) * ‖t e‖ else 0) + ∑ p, (if x ∈ (plaq p).2.vertices then
+    Real.exp (κ₀ * #(plaq p).2.vertices) * (2 * ‖β p‖) else 0) + ∑ j, if x ∈ T j then
+    Real.exp (κ₀ * #(T j)) * δ j else 0)) rfl ?_
+  refine (congrArg (fun z ↦ _ + z + _) h1).trans ?_
+  simp only [hc, mul_add, ite_add_zero, sum_add_distrib, Nat.cast_ofNat]
+  ring
+
+variable {c Λ s} in
+/-- The strength of the terms that change the flux of a link. -/
+theorem IsProtectable.sum_change_le [DecidableEq P]
+    (hH : IsProtectable c Λ s Γ plaq β f m t T W δ r ℓ w ε κ₀ S χ) (e : E) :
+    ∑ i ∈ (termsAt Λ plaq e).disjSum {j | Λ.linkEnds e ⊆ T j}, Sum.elim (termBound β t) δ i ≤
+      χ := by
+  rw [sum_disjSum]
+  exact (congrArg (· + _) (sum_termsAt Λ plaq β t e)).trans_le (hH.change_le e)
+
 variable {c Λ s} in
 /-- **The Hamiltonian generates exactly one unitary group** on the square-summable functions of the
 configurations. -/
@@ -454,27 +511,9 @@ theorem exists_linear_protection (Γ : SimpleGraph V) (hΓ : ∀ e, Γ.Adj (Λ.s
     (by linarith [show (0 : ℤ) ≤ 2 * g * (r * (k + m) : ℕ) by positivity]) Γ hR hN
   refine ⟨a, ha, fun {P J _ _ plaq β f μ t T W δ ε κ₀ κ' lam S χ U} hH hl hκ' hκ hS hχ hlam hU
     v h hh x hx τ ↦ ?_⟩
-  refine key (hH.windowTerms hloop hwin) ?_ ?_ hl hκ' hκ hS (fun x ↦ ?_) hlam
-    (hH.perturbation.isHeight hloop hH.flow_le hr ℓ) hχ (fun e ↦ ?_) ?_ v hh (fun e q hq ↦ ?_) τ
-  · rintro (e | v)
-    exacts [isConnectedIn_pair (hΓ e), isConnectedIn_singleton Γ v]
-  · rintro ((e | p) | j)
-    exacts [isConnectedIn_pair (hΓ e), (plaq p).2.isConnectedIn_vertices hΓ, hH.connected j]
-  · have hc : ∀ e, #(Λ.linkEnds e) = 2 := fun e ↦ card_pair (hloop e)
-    have h1 : ∑ v, (if x ∈ ({v} : Finset V) then
-        Real.exp (κ₀ * #({v} : Finset V)) * |μ v| else 0) = Real.exp κ₀ * |μ x| := by simp
-    refine le_of_eq_of_le ?_ (hH.strength_le x)
-    simp only [sum_filter, Fintype.sum_sum_type]
-    refine Eq.trans (b := (∑ e, (if x ∈ Λ.linkEnds e then
-      Real.exp (κ₀ * #(Λ.linkEnds e)) * ε e else 0) + _) + (∑ e, (if x ∈ Λ.linkEnds e then
-      Real.exp (κ₀ * #(Λ.linkEnds e)) * ‖t e‖ else 0) + ∑ p, (if x ∈ (plaq p).2.vertices then
-      Real.exp (κ₀ * #(plaq p).2.vertices) * (2 * ‖β p‖) else 0) + ∑ j, if x ∈ T j then
-      Real.exp (κ₀ * #(T j)) * δ j else 0)) rfl ?_
-    refine (congrArg (fun z ↦ _ + z + _) h1).trans ?_
-    simp only [hc, mul_add, ite_add_zero, sum_add_distrib, Nat.cast_ofNat]
-    ring
-  · rw [sum_disjSum]
-    exact (congrArg (· + _) (sum_termsAt Λ plaq β t e)).trans_le (hH.change_le e)
+  refine key (hH.windowTerms hloop hwin) (isConnectedIn_siteSupport Λ hΓ) (hH.isConnectedIn hΓ) hl
+    hκ' hκ hS (hH.sum_strength_le hloop) hlam (hH.perturbation.isHeight hloop hH.flow_le hr ℓ) hχ
+    hH.sum_change_le ?_ v hh (fun e q hq ↦ ?_) τ
   · rw [hermitianFermionicHamiltonian_eq_sum] at hU
     have h1 : ∑ i, Sum.elim (hopLoopTerms c Λ s plaq β t) W i =
         ∑ i, hopLoopTerms c Λ s plaq β t i + ∑ j, W j := Fintype.sum_sum_type _

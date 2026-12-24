@@ -56,9 +56,6 @@ theorem mem_region_of_mem_site {D : Finset S} {s : S} (hs : s ∈ D) {a : 𝒜}
     (ha : a ∈ σ.site s) : a ∈ σ.region D :=
   Algebra.subset_adjoin (Set.mem_biUnion hs ha)
 
-theorem site_le_region {D : Finset S} {s : S} (hs : s ∈ D) : σ.site s ≤ σ.region D :=
-  fun _ ha ↦ σ.mem_region_of_mem_site hs ha
-
 theorem region_mono : Monotone σ.region := fun _ _ h ↦
   Algebra.adjoin_mono (Set.biUnion_subset_biUnion_left h)
 

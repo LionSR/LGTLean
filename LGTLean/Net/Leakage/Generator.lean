@@ -210,6 +210,11 @@ theorem norm_phaseMap (c : κ → ℂ) (hc : ∀ k, ‖c k‖ = 1) (x : ℓ²(κ
   change ‖c k * x k‖ ^ _ = _
   rw [norm_mul, hc, one_mul]
 
+/-- The norm of a square-summable function. -/
+theorem hasSum_norm_sq (y : ℓ²(κ, ℂ)) : HasSum (fun j ↦ ‖y j‖ ^ 2) (‖y‖ ^ 2) := by
+  have h := lp.hasSum_norm (p := 2) (by norm_num) y
+  simpa using h
+
 /-- A phase function acts isometrically on `ℓ²(κ, ℂ)`. -/
 def phaseIsometry (c : κ → ℂ) (hc : ∀ k, ‖c k‖ = 1) : ℓ²(κ, ℂ) →ₗᵢ[ℂ] ℓ²(κ, ℂ) :=
   ⟨phaseMap c hc, norm_phaseMap c hc⟩

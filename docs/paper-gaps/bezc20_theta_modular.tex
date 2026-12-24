@@ -1,0 +1,75 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Gaussian Factor in the Modular Relation of the Theta Function}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file \texttt{main.tex},
+lines 264--273, use the Riemann theta function
+\begin{align}
+    \theta(z|\Omega)=\sum_{N\in\mathbb Z^g}
+    e^{2\pi i(z\cdot N+\frac12N\cdot\Omega\cdot N)},
+    \label{eq:bezc20_tm_theta}
+\end{align}
+$\Omega$ symmetric with positive definite imaginary part, and print
+\begin{align}
+    \theta(z|\Omega)=\frac{1}{\sqrt{\det(-i\Omega)}}\,
+    e^{-i\pi z\cdot\Omega\cdot z}\,\theta(\Omega^{-1}z|-\Omega^{-1}).
+    \label{eq:bezc20_tm_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The matrix in the Gaussian factor is the inverse one:
+\begin{align}
+    \theta(z|\Omega)=\frac{1}{\sqrt{\det(-i\Omega)}}\,
+    e^{-i\pi z\cdot\Omega^{-1}\cdot z}\,\theta(\Omega^{-1}z|-\Omega^{-1}).
+    \label{eq:bezc20_tm_corrected}
+\end{align}
+For $g=1$ this is the functional equation of the Jacobi theta function in
+Mathlib. The printed relation~(\ref{eq:bezc20_tm_printed}) fails for $g=1$,
+$\Omega=i$ and every real $z\neq0$. Indeed $-\Omega^{-1}=i$, and
+\begin{align}
+    \theta(z/i\,|\,i)=\sum_{n\in\mathbb Z}e^{2\pi nz-\pi n^2}>0,
+    \label{eq:bezc20_tm_positive}
+\end{align}
+while the two Gaussian factors are $e^{\pi z^2}$
+in~(\ref{eq:bezc20_tm_printed}) and $e^{-\pi z^2}$
+in~(\ref{eq:bezc20_tm_corrected}).\footnote{Formal declarations, in
+\path{LGTLean/Examples/ThetaModular.lean}:
+\path{LGT.CompactQED.theta_div_I_ne_zero} and
+\path{LGT.CompactQED.theta_ne_printed}; the corrected relation for $g=1$
+is the functional equation in Mathlib's
+\path{NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}.}
+
+\section{Consequences}
+
+The expansion that the source derives from the relation has the inverse widths
+$\gamma_k^{-1}$ in the exponent, as~(\ref{eq:bezc20_tm_corrected}) gives, and does
+not carry the misprint. The relation for $g>1$ is not formalized.
+
+\section{Verdict}
+
+The factor in~(\ref{eq:bezc20_tm_printed}) must be
+$e^{-i\pi z\cdot\Omega^{-1}\cdot z}$. The printed relation is refuted for $g=1$.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}

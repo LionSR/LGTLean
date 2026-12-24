@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.LightCone
 import LGTLean.Net.LocalSchriefferWolff.Driven
+import LGTLean.Net.SchriefferWolff.ConjugationStep
 
 /-!
 # Local observables under the effective Hamiltonian
@@ -95,22 +96,6 @@ theorem sum_norm_lie_le_card {𝔄 : LocalNet ℂ V A} {Ψ : Finset V → A} (h�
     _ = _ := by
         rw [sum_const, nsmul_eq_mul]
         ring
-
-/-- The norm of `e^S X e^{-S} - X` for a skew-adjoint `S`. -/
-theorem norm_exp_conj_sub_le {S : A} (hS : star S = -S) (X : A) :
-    ‖exp S * X * exp (-S) - X‖ ≤ ‖⁅S, X⁆‖ := by
-  have hN : IsSelfAdjoint (-(Complex.I • S)) := by
-    rw [IsSelfAdjoint, star_neg, star_smul, hS, Complex.star_def, Complex.conj_I]
-    simp
-  have h1 : Complex.I • -(Complex.I • S) = S := by
-    rw [smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg]
-  have h2 := norm_flow_sub_le (N := -(Complex.I • S)) X 1 hN
-  rw [flow, h1, one_smul, neg_one_smul, abs_one, one_mul] at h2
-  refine h2.trans_eq ?_
-  have h3 : ⁅-(Complex.I • S), X⁆ = -(Complex.I • ⁅S, X⁆) := by
-    simp only [Ring.lie_def, neg_mul, mul_neg, smul_mul_assoc, mul_smul_comm, smul_sub]
-    abel
-  rw [h3, norm_neg, norm_smul, Complex.norm_I, one_mul]
 
 omit [DecidableEq V] in
 /-- **The orbit of a local operator under a sum of commuting local terms** stays in a fixed region:

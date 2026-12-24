@@ -22,12 +22,18 @@ plaquette has at most `s ≥ 3` links, `C_X` is the total norm of the terms that
 that of the terms at distance less than `R` from `X`. The numbers of links and vertices of the
 lattice, the electric coupling and the masses do not enter.
 
+*Electric energy* (`LGT.SU2Lattice.Untruncated.abs_tsum_electricEnergy_sub_le_of_le`). For the
+energy `(g²/2) j(j+1)` of one link the error is at most
+`(ε E(k + r) + 2 e^{-2(r+1)} E(k + r + 1)) ‖x‖²` with the same `R` and `r`, where
+`E(l) = (g²/2) (l/2)(l/2 + 1)` is the energy at the cutoff `l`. The energy is unbounded; the numbers
+of links and vertices do not enter.
+
 **Scope restriction (normalization and basis):** as for `LGT.SU2Irreps.coupling`; see
 `docs/paper-gaps/su2_monomial_coupling.tex`.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-593–684 (the `SU(2)` theory) and 486, where a bound on the error of a local observable that respects
-locality is an open question.
+593–684 (the `SU(2)` theory) and 486, where a bound on the error of a local observable that
+respects locality, and one for unbounded observables such as the electric field, are asked for.
 -/
 
 open Matrix ManyBody
@@ -58,7 +64,7 @@ variable {V E : Type*} [DecidableEq E] {G : Type*} [Group G]
   {O : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →L[ℂ]
     ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hO : ∀ a, Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X → IsAwayFrom (configBasis V E)
-    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity)
+    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity)
       plaq β Λ.linkPath t) (charge V E)
     (fun i ↦ Finset.univ.filter fun a ↦ i ∈ GaugeSystem.termSites plaq Λ.linkPath a)
     (fun e q ↦ (q.2 e).1) (GaugeSystem.fluxTermsAt plaq Λ.linkPath) O a)
@@ -93,7 +99,7 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
     (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
-    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) (exists_chargeEnergy_le g2 m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen)
     hd hdX hO hU hU' hμ R hx T
 
 /-- **The cutoff for a local observable in `SU(2)` lattice gauge theory, independent of the size of
@@ -115,8 +121,72 @@ theorem norm_inner_sub_inner_cutoff_le_of_le {R : ℕ} {T ε : ℝ} (hε : 0 < �
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
     (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
-    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) (exists_chargeEnergy_le g2 m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen)
     hd hdX hO hU hU' hx hε hR hr hr'
+
+omit hO in
+/-- **The error of a function of the flux of one link**, which may be unbounded, independent of the
+size of the lattice. Let `W` be a real function of the label `l = 2j ≥ 0` with `|W| ≤ Γ(l)` for an
+increasing `Γ ≥ 0` that grows by at most the factor `K ≤ 4` in one step beyond the cutoff. Under the
+conditions on `R` and `r` of `LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_cutoff_le_of_le`
+the error of the expectation value is at most
+`(ε Γ(k + r) + 2 e^{-2(r+1)} Γ(k + r + 1)) ‖x‖²`. -/
+theorem abs_tsum_flux_sub_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {W : ℕ → ℝ} {Γ : ℕ → ℝ}
+    (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ) (hW : ∀ l, |W l| ≤ Γ l) {K : ℝ} (hK4 : K ≤ 4)
+    (hK : ∀ l, k + r < l → Γ (l + 1) ≤ K * Γ l) {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
+      Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
+        GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
+    (hr : Real.exp 2 * (χ * |T|) ≤ r)
+    (hr' : Real.log (8 * √s * (∑ a with d a < R, GaugeSystem.fluxTermBound (Fin 2) β t a) *
+      |T| / ε) ≤ r) :
+    |∑' q, W ((q.2 e₀).1) * ‖U T x q‖ ^ 2 - ∑' q, W ((q.2 e₀).1) * ‖U' T x q‖ ^ 2| ≤
+      (ε * Γ (k + r) + 2 * Real.exp (-(2 * (r + 1))) * Γ (k + (r + 1))) * ‖x‖ ^ 2 := by
+  rw [hermitianHamiltonian_eq, ← sum_diagTerms] at hU
+  rw [hermitianTruncatedHamiltonian_eq, ← sum_diagTerms] at hU'
+  have h1 := (isUnitary D hD Λ).abs_tsum_sub_tsum_truncation_le_of_le (isFluxHeight D hD Λ)
+    (isFluxHeight_charge D hD Λ) (isSiteHeight_charge D hD Λ) plaq β Λ.linkPath t hplaq
+    (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
+    (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
+      (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen)
+    hd hdX hU hU' (w := fun q ↦ W (q.2 e₀).1)
+    (fun q q' h ↦ congr_arg W (Nat.cast_injective (R := ℤ) (h (.inl e₀) he₀))) (Y := {e₀})
+    (fun e he ↦ Finset.mem_singleton.1 he ▸ he₀) hΓ0 hΓ
+    (fun q ↦ by simpa using hW (q.2 e₀).1) hx hε hR hr hr' hK
+    (two_mul_mul_sq_le_of_exp_le hK4 (by positivity) hr)
+  simpa using h1
+
+omit hO in
+/-- **The error of the electric energy of one link in `SU(2)` lattice gauge theory, independent of
+the size of the lattice.** For the energy `a j(j + 1)`, `a ≥ 0`, of a link of `X` of spin `j`, under
+the conditions on `R` and `r` of
+`LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_cutoff_le_of_le`, the expectation values in the
+theory with all spins and in the theory cut off at `2j ≤ k + r` differ by at most
+`(ε E(k + r) + 2 e^{-2(r+1)} E(k + r + 1)) ‖x‖²`, with `E(l) = a (l/2)(l/2 + 1)`. -/
+theorem abs_tsum_electricEnergy_sub_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {a : ℝ} (ha : 0 ≤ a)
+    {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
+      Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
+        GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
+    (hr : Real.exp 2 * (χ * |T|) ≤ r)
+    (hr' : Real.log (8 * √s * (∑ a with d a < R, GaugeSystem.fluxTermBound (Fin 2) β t a) *
+      |T| / ε) ≤ r) :
+    |∑' q, a * (((q.2 e₀).1 : ℝ) / 2 * (((q.2 e₀).1 : ℝ) / 2 + 1)) * ‖U T x q‖ ^ 2 -
+        ∑' q, a * (((q.2 e₀).1 : ℝ) / 2 * (((q.2 e₀).1 : ℝ) / 2 + 1)) * ‖U' T x q‖ ^ 2| ≤
+      (ε * (a * (((k + r : ℕ) : ℝ) / 2 * (((k + r : ℕ) : ℝ) / 2 + 1))) +
+        2 * Real.exp (-(2 * (r + 1))) *
+          (a * (((k + (r + 1) : ℕ) : ℝ) / 2 * (((k + (r + 1) : ℕ) : ℝ) / 2 + 1)))) * ‖x‖ ^ 2 :=
+  abs_tsum_flux_sub_le_of_le D hD Λ plaq β g2 m t hplaq hloop hχ0 hχE hχV hs hlen hd hdX hU hU' hx
+    he₀ (W := fun l ↦ a * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1)))
+    (Γ := fun l ↦ a * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1))) (by simp)
+    (fun l l' h ↦ by dsimp only; gcongr)
+    (fun l ↦ by rw [abs_of_nonneg (by positivity)])
+    (K := 4) le_rfl (fun l hl ↦ by
+      have h1 : (1 : ℝ) ≤ l := by exact_mod_cast (Nat.zero_le _).trans_lt hl
+      have h2 : ((l + 1 : ℕ) : ℝ) / 2 * (((l + 1 : ℕ) : ℝ) / 2 + 1) ≤
+          4 * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1)) := by push_cast; nlinarith
+      nlinarith [mul_le_mul_of_nonneg_left h2 ha]) hε hR hr hr'
 
 end Untruncated
 

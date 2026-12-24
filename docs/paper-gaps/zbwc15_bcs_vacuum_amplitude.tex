@@ -30,8 +30,7 @@ function (\texttt{BCSfuncs0}, lines 971--981)
 \end{equation}
 Statement \texttt{th:BCScoeff} gives $\alpha$ and $\beta$ as polynomials in
 $y$, $z$ and trigonometric functions of $k$. After Statement
-\texttt{th:unpaired} the source says that $\alpha(k)\geq0$ for all values of $y$
-and $z$, with
+\texttt{th:unpaired} it gives
 $\alpha(0,0)=(1-(y+z)^2)^2(1-(y-z)^2)^2$ and $\alpha(\pi,0)=(1-y^2+z^2)^4$. The
 parameters $y,z$ are complex (line 654).
 
@@ -50,21 +49,27 @@ root $y\approx0.13601+0.89308\,i$. There
 $\beta(\pi/2,0)\approx t^2(-0.3152+1.0151\,i)$ and $\alpha(k_0)\neq0$ at the four
 unpaired momenta. This example is numerical and not formalized.
 
-\emph{The sign of $\alpha$.} The statement $\alpha(k)\geq0$ can hold only for
-real $y$ and $z$. For complex parameters $\alpha(k)$ is in general not real, and it
-has zeros at the momenta of pairs, as above. Likewise
+\emph{The square root at the unpaired momenta.} The statement $\alpha(k)\geq0$
+holds for real $y$ and $z$ and fails for complex ones; this error has its own note,
+\path{docs/paper-gaps/zbwc15_alpha_positive.tex}. For real parameters too
 $\tilde\alpha(k_0)=\sqrt{\alpha(k_0)}$ (\texttt{th:unpaired}) is a choice of the
 square root and not always the nonnegative one: $\tilde\alpha(k_0)$ is a
 polynomial in $y,z$ with the value $1$ at $y=z=0$, hence
 $\tilde\alpha(0,0)=(1-(y+z)^2)(1-(y-z)^2)$, which is negative for
 $y=z=1$. The sign is an overall factor of the state.
 
-\emph{Check of the printed formulas.} On the $2\times2$ and $4\times4$ tori, for
-four choices of $(y,z)$, the square of the vacuum amplitude,
-$\det(1+\sigma^\dagger d)$, agrees with $\prod_k\alpha(k)$ to ten decimal places.
-On the $4\times4$ torus, for three choices of $(y,z)$, one of them complex, and
-$t=1$, the product $\alpha(k)g(k)$ agrees with the printed $\beta(k)$ to six
-decimal places at five momenta. These formulas are not formalized.
+\emph{The matrix $S(k_1,k_2)$.} The bond matrix printed in the appendix (lines
+2372--2382) has the entries $-e^{-ik_2}$ and $e^{ik_2}$ in the block of $u$ and
+$d$. The vertical bond state joins $u$ at $x$ to $d$ at $x+\hat e_2$ (line 164),
+while the horizontal one joins $l$ at $x+\hat e_1$ to $r$ at $x$. In the order
+$l,r,u,d$ the entries are therefore $-e^{ik_2}$ and $e^{-ik_2}$. The printed
+$\alpha$ and $\beta$ of Statement \texttt{th:BCScoeff} belong to the corrected
+matrix; the printed matrix would give $\beta(k_1,-k_2)$, which has
+$\sin k_1+i\sin k_2$ in place of $\sin k_1-i\sin k_2$ in its first term.
+
+\emph{The conjugate coefficient.} $B_2^*$ is printed with $-\tfrac i2$ in place of
+$\tfrac i2$. For complex $y,z$ it is this expression, and not the complex
+conjugate of $B_2$, that occurs in $\beta$.
 
 \section{Formal status}
 
@@ -85,6 +90,21 @@ virtual modes at a site:
   b(-k)^{\mathsf T}$.
 \item \texttt{LGT.FermionFock.covMomentum\_smul\_bcsState} is the relation of
   $P,R,I$ to $\alpha,\beta$.
+\end{itemize}
+
+For the staggered $U(1)$ state on a torus:
+\begin{itemize}
+\item \texttt{LGT.FermionicPEPS.StaggeredU1.projectedState\_eq\_bcsState} is the
+  product form for every matrix $T$, with $\alpha=\det N$,
+  $\beta(k)=u\,\mathrm{adj}(N(-k))\,u^{\mathsf T}$,
+  $N=\tau^{\mathsf T}S\tau-S$.
+\item \texttt{LGT.FermionicPEPS.StaggeredU1.alpha\_translationForm} and
+  \texttt{LGT.FermionicPEPS.StaggeredU1.beta\_translationForm} are the printed
+  formulas of Statement \texttt{th:BCScoeff}, for all complex $t,y,z$.
+\item \texttt{LGT.FermionicPEPS.StaggeredU1.alphaUnpaired\_sq} and
+  \texttt{LGT.FermionicPEPS.StaggeredU1.alphaUnpaired\_translationForm} are
+  Statement \texttt{th:unpaired}, with the value of $\tilde\alpha(k_0)$ and not
+  only of its square.
 \end{itemize}
 
 \end{document}

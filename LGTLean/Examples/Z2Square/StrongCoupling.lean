@@ -143,11 +143,6 @@ theorem xBasis_apply (b : Bool) : xBasis b = xVec b := by
 theorem diagEnd_xVec (b : Bool) : diagEnd (fun h : ℤˣ ↦ ((h : ℤ) : ℂ)) (xVec b) = xVec (!b) := by
   cases b <;> simp [xVec, diagEnd_single]
 
-theorem diagEnd_inv_xVec (b : Bool) :
-    diagEnd (fun h : ℤˣ ↦ (((h⁻¹ : ℤˣ) : ℤ) : ℂ)) (xVec b) = xVec (!b) := by
-  simp only [Int.units_inv_eq_self]
-  exact diagEnd_xVec b
-
 theorem leftRight_xVec (a a' : ℤˣ) (b : Bool) :
     (((GroupElement.gaugeLink (𝕜 := ℂ) sign).leftRight (a, a') : Module.End ℂ (ℤˣ →₀ ℂ)))
         (xVec b) = (if b then (((a * a' : ℤˣ) : ℤ) : ℂ) else 1) • xVec b := by

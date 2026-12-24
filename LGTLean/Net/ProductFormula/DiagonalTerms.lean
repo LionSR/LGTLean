@@ -207,18 +207,19 @@ section Sum
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {T I : Type*} [Fintype T] [Fintype I]
   {h : T → 𝔸} {D : I → 𝔸} {c : T → ℝ} {d : T → I → ℝ} {δ g : ℝ} {r : T → T → Prop} [DecidableRel r]
 
-theorem nestedNorm_neg {κ : Type*} [Fintype κ] (A : κ → 𝔸) (w : κ → ℝ) (n : ℕ) (X : 𝔸) :
-    nestedNorm (normSeminorm ℝ 𝔸) A w n (-X) = nestedNorm (normSeminorm ℝ 𝔸) A w n X := by
+theorem nestedNorm_neg {κ : Type*} [Fintype κ] (ν : Seminorm ℝ 𝔸) (A : κ → 𝔸)
+    (w : κ → ℝ) (n : ℕ) (X : 𝔸) :
+    nestedNorm ν A w n (-X) = nestedNorm ν A w n X := by
   induction n generalizing X with
-  | zero => exact norm_neg X
+  | zero => exact map_neg_eq_map ν X
   | succ n ih =>
     simp only [nestedNorm]
     refine sum_congr rfl fun k _ ↦ ?_
     rw [show ⁅A k, -X⁆ = -⁅A k, X⁆ by simp only [Ring.lie_def]; noncomm_ring, ih]
 
-theorem nestedNorm_list_sum_le {κ : Type*} [Fintype κ] (A : κ → 𝔸) (n : ℕ) (l : List 𝔸) :
-    nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) n l.sum ≤
-      (l.map (nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) n)).sum := by
+theorem nestedNorm_list_sum_le {κ : Type*} [Fintype κ] (ν : Seminorm ℝ 𝔸)
+    (A : κ → 𝔸) (n : ℕ) (l : List 𝔸) :
+    nestedNorm ν A (fun _ ↦ 1) n l.sum ≤ (l.map (nestedNorm ν A (fun _ ↦ 1) n)).sum := by
   induction l with
   | nil => simp [nestedNorm_zero]
   | cons X l ih =>
@@ -277,7 +278,7 @@ theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Brac
       have h5 : ∀ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
           ((e.derive i).map (Bracket.bound c d)).sum * K := fun i ↦ by
         rw [Bracket.lie_eval]
-        refine (nestedNorm_list_sum_le _ n _).trans ?_
+        refine (nestedNorm_list_sum_le _ _ n _).trans ?_
         rw [List.map_map, ← List.sum_map_mul_right]
         refine List.sum_le_sum fun e' he' ↦ ?_
         refine (ih e').trans ?_

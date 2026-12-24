@@ -33,7 +33,8 @@ the matrix `U^{½}` (lines 725–739), and `Tr(U^{j†} U^j) = 2j + 1 - f_j(J_ma
 `f_{½}(½) = 3/2` (`trace`, line 720).
 
 **Scope restriction (truncation):** these are statements about the truncated link, as in the
-source's example.
+source's example. Recorded in
+`docs/paper-gaps/zb14_link_truncation.tex`.
 
 ## Main definitions
 

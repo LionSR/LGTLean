@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Adjoint
-import LGTLean.Net.Leakage.BoundedFlow
+import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 
 /-!
@@ -32,10 +32,10 @@ For a state `x` of heights at most `k`,
 
 Here `c` bounds the sums of `|a_j|` over each part, `c_a` is the norm of `T_a`, `g` bounds the total
 norm of the terms that do not commute with a given one and `δ` the commutators of the `D_i` with it:
-`D_i` is a function of a charge `q_i ∈ ℤ` that the terms change by at most one, `d_i` is the largest
-change of `D_i` in such a step within the cutoff, and `δ` bounds the sum of `d_i` over the charges
-that a given term changes. The norms of the `D_i` within the cutoff do not enter. For `D = l²`,
-`|l| ≤ Λ`, one has `d = 2Λ - 1`, while the norm is `Λ²`.
+`d_i` is the largest change of `D_i` under one term within the cutoff, and `δ` bounds the sum of
+`d_i` over the `D_i` that a given term changes. The norms of the `D_i` within the cutoff do not
+enter. For `D = l²`, `|l| ≤ Λ`, with a charge `l ∈ ℤ` changed by at most one, one has `d = 2Λ - 1`,
+while the norm is `Λ²`.
 
 *Choice of the parameters* (`ManyBody.IsGeneratedBy.norm_sub_formula_pow_le_of_le`): the error is at
 most `ε ‖x‖` if
@@ -49,9 +49,11 @@ the violation of a conservation law, are added in the same way.
 
 These statements mention no gauge theory and belong in QICLean.
 
-**Scope restriction (bounded within the cutoff):** every `D_i` is assumed bounded on the
-configurations of heights at most `Λ`, so that the truncated Hamiltonian is bounded there; the bound
-does not enter the estimate. This holds whenever the cutoff leaves finitely many values of `D_i`.
+*Unbounded diagonal terms.* No boundedness of the `D_i` is assumed, not even within the cutoff. The
+estimate is first proved for bounded ones
+(`ManyBody.ChargeTerms.norm_sub_formula_pow_le_of_bounded`), then for the `D_i` clipped to
+`[-R, R]`, whose changes `d_i` are not larger; as `R → ∞` the unitary groups converge strongly
+(`LGTLean.Net.Leakage.StrongLimit`).
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`,
 section `sec:boson_fermion_trotter`, lines 1187–1380, combine truncation and product formulas for
@@ -70,45 +72,65 @@ namespace ManyBody
 
 variable {κ M τ I ι K : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
 
-/-- **Diagonal terms that depend on charges, and local terms that change the charges by at most
-one.** The operators `D i` are functions `F_i(q_i)` of charges `q_i ∈ ℤ` of the configuration; the
-symmetric operators `T a`, of norm at most `c a`, change a charge `q_i` by at most one, and only if
-`a ∈ r i`; two terms commute and change no charge and no height `f j` in common, unless they are
-related by `rel`. The heights `f j` are raised by at most one, only by the terms in `s j`. -/
+/-- **Diagonal terms, and local terms that change few of them.** The operators `D i` multiply by
+real functions `ω i` of the configuration; the symmetric operators `T a`, of norm at most `c a`,
+change `ω i` only if `a ∈ r i`; two terms commute and change no `ω i` and no height `f j` in common,
+unless they are related by `rel`. The heights `f j` are raised by at most one, only by the terms in
+`s j`. -/
 structure ChargeTerms (b : Module.Basis κ ℂ M) (D : I → Module.End ℂ M) (T : τ → Module.End ℂ M)
-    (c : τ → ℝ) (ω : I → κ → ℝ) (q : I → κ → ℤ) (F : I → ℤ → ℝ) (r : I → Finset τ)
-    (f : ι → κ → ℕ) (s : ι → Finset τ) (rel : τ → τ → Prop) : Prop where
+    (c : τ → ℝ) (ω : I → κ → ℝ) (r : I → Finset τ) (f : ι → κ → ℕ) (s : ι → Finset τ)
+    (rel : τ → τ → Prop) : Prop where
   /-- The diagonal terms. -/
   diag : ∀ i k, D i (b k) = (ω i k : ℂ) • b k
-  /-- They are functions of the charges. -/
-  eq_charge : ∀ i k, ω i k = F i (q i k)
   /-- The bounds are nonnegative. -/
   nonneg : ∀ a, 0 ≤ c a
   /-- The terms are bounded. -/
   bounded : ∀ a, IsL2Bounded b (T a) (c a)
   /-- The terms are symmetric. -/
   symm : ∀ a x y, basisInner b (T a x) y = basisInner b x (T a y)
-  /-- Charges change by at most one. -/
-  charge_le : ∀ i a k j, b.repr (T a (b k)) j ≠ 0 → |q i j - q i k| ≤ 1
-  /-- A term changes only the charges to which it belongs. -/
-  charge_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k
+  /-- A term changes only the energies to which it belongs. -/
+  energy_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → ω i j = ω i k
   /-- The heights. -/
   height : ∀ i, IsHeight b T (f i) (s i)
   /-- Unrelated terms commute. -/
   commute : ∀ a a', ¬rel a a' → Commute (T a) (T a')
-  /-- Unrelated terms change no charge in common. -/
-  notMem_charge : ∀ a a', ¬rel a a' → ∀ i, a ∈ r i → a' ∉ r i
+  /-- Unrelated terms change no energy in common. -/
+  notMem_energy : ∀ a a', ¬rel a a' → ∀ i, a ∈ r i → a' ∉ r i
   /-- Unrelated terms change no height in common. -/
   notMem_height : ∀ a a', ¬rel a a' → ∀ i, a ∈ s i → a' ∉ s i
+
+/-- **Energies that depend on integer charges**: `ω_i = F_i(q_i)` for charges `q_i ∈ ℤ` of the
+configuration, which the term `T a` changes by at most one, and only if `a ∈ r i`. -/
+structure IntegerCharges (b : Module.Basis κ ℂ M) (T : τ → Module.End ℂ M) (ω : I → κ → ℝ)
+    (q : I → κ → ℤ) (F : I → ℤ → ℝ) (r : I → Finset τ) : Prop where
+  /-- The energies are functions of the charges. -/
+  eq_charge : ∀ i k, ω i k = F i (q i k)
+  /-- Charges change by at most one. -/
+  charge_le : ∀ i a k j, b.repr (T a (b k)) j ≠ 0 → |q i j - q i k| ≤ 1
+  /-- A term changes only the charges to which it belongs. -/
+  charge_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k
+
+/-- A term changes the energy `F_i(q_i)` by at most as much as a step of `q_i` by one does, here
+within a set `p` of configurations. -/
+theorem IntegerCharges.abs_sub_le {T : τ → Module.End ℂ M} {ω : I → κ → ℝ} {q : I → κ → ℤ}
+    {F : I → ℤ → ℝ} {r : I → Finset τ} (h : IntegerCharges b T ω q F r) {p : κ → Prop} {d : I → ℝ}
+    (hd0 : ∀ i, 0 ≤ d i)
+    (hd : ∀ i j k, p j → p k → q i j = q i k + 1 → |ω i j - ω i k| ≤ d i) (i : I) (a : τ) {j k : κ}
+    (hj : p j) (hk : p k) (hjk : b.repr (T a (b k)) j ≠ 0) : |ω i j - ω i k| ≤ d i := by
+  have h1 := abs_le.1 (h.charge_le i a k j hjk)
+  rcases (by omega : q i j = q i k ∨ q i j = q i k + 1 ∨ q i k = q i j + 1) with h2 | h2 | h2
+  · rw [h.eq_charge, h.eq_charge, h2, sub_self, abs_zero]; exact hd0 i
+  · exact hd i j k hj hk h2
+  · rw [abs_sub_comm]; exact hd i k j hk hj h2
 
 namespace ChargeTerms
 
 variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
-  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
   {rel : τ → τ → Prop}
 
 /-- The sum of all terms is a diagonal operator plus bounded terms. -/
-theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω q F r f s rel) [Fintype I] :
+theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω r f s rel) [Fintype I] :
     IsDiagonalAddTerms b (∑ i, D i + ∑ a, T a) (fun k ↦ ∑ i, ω i k) T c where
   apply_basis k := by
     simp only [LinearMap.add_apply, LinearMap.sum_apply, h.diag, Finset.sum_smul,
@@ -118,7 +140,7 @@ theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω q F r f s re
   symm := h.symm
 
 /-- The matrix elements of a symmetric term. -/
-theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω q F r f s rel) {a : τ} {k j : κ}
+theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω r f s rel) {a : τ} {k j : κ}
     (hj : b.repr (T a (b k)) j ≠ 0) : b.repr (T a (b j)) k ≠ 0 := by
   have h1 := h.symm a (b j) (b k)
   rw [basisInner_basis_left, ← star_basisInner, basisInner_basis_left] at h1
@@ -126,13 +148,13 @@ theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω q F r f s rel) {a : τ} {k
   exact hj
 
 /-- A term preserves the heights to which it does not belong. -/
-theorem height_eq (h : ChargeTerms b D T c ω q F r f s rel) {i : ι} {a : τ} (ha : a ∉ s i)
+theorem height_eq (h : ChargeTerms b D T c ω r f s rel) {i : ι} {a : τ} (ha : a ∉ s i)
     {k j : κ} (hj : b.repr (T a (b k)) j ≠ 0) : f i j = f i k :=
   le_antisymm ((h.height i).le_of_notMem a ha k j hj)
     ((h.height i).le_of_notMem a ha j k (h.repr_ne_zero_symm hj))
 
 /-- The terms are truncated where they change a height, and preserve the window. -/
-theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω q F r f s rel)
+theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω r f s rel)
     {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (t : Finset τ) {k j : κ}
     (hk : ∀ i, f i k ≤ L)
     (hj : b.repr ((∑ a ∈ t, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
@@ -150,7 +172,7 @@ variable (L : ℕ) [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
 
 /-- **Truncated terms**: for unrelated terms, the truncation of the product is the product of the
 truncations. -/
-theorem cutoff_mul_cutoff (h : ChargeTerms b D T c ω q F r f s rel) {a a' : τ}
+theorem cutoff_mul_cutoff (h : ChargeTerms b D T c ω r f s rel) {a a' : τ}
     (haa : ∀ i, a ∈ s i → a' ∉ s i) :
     (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * T a * cutoffEnd b fun j ↦ ∀ i, f i j ≤ L) *
       (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * T a' * cutoffEnd b fun j ↦ ∀ i, f i j ≤ L) =
@@ -209,7 +231,7 @@ def windowTerm : τ ⊕ I → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) :=
     fun i ↦ extendL2 b (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * D i *
       cutoffEnd b fun j ↦ ∀ i, f i j ≤ L)
 
-variable (h : ChargeTerms b D T c ω q F r f s rel)
+variable (h : ChargeTerms b D T c ω r f s rel)
 include h
 
 /-- The diagonal terms within the cutoff multiply by the truncated functions. -/
@@ -240,8 +262,19 @@ theorem windowTerm_inl_apply (a : τ) (j k : κ) :
 theorem norm_windowTerm_inl_le (a : τ) : ‖windowTerm b D T f L (.inl a)‖ ≤ c a :=
   norm_extendL2_le (h.nonneg a) ((h.bounded a).cutoff _ (h.nonneg a))
 
+/-- Unrelated terms commute within the cutoff. -/
+theorem commute_windowTerm {a a' : τ} (haa : ¬rel a a') :
+    Commute (windowTerm b D T f L (.inl a)) (windowTerm b D T f L (.inl a')) := by
+  have hbd := fun a ↦ (h.bounded a).cutoff (fun j ↦ ∀ i, f i j ≤ L) (h.nonneg a)
+  change extendL2 b _ * extendL2 b _ = extendL2 b _ * extendL2 b _
+  rw [← extendL2_mul (h.nonneg _) (hbd a) (hbd a'), ← extendL2_mul (h.nonneg _) (hbd a') (hbd a),
+    h.cutoff_mul_cutoff L (h.notMem_height a a' haa),
+    h.cutoff_mul_cutoff L fun i hi hi' ↦ h.notMem_height a a' haa i hi' hi,
+    (h.commute a a' haa).eq]
+
 variable {L} {d : I → ℝ} (hd0 : ∀ i, 0 ≤ d i)
-  (hd : ∀ i j k, (∀ l, f l j ≤ L) → (∀ l, f l k ≤ L) → q i j = q i k + 1 → |ω i j - ω i k| ≤ d i)
+  (hd : ∀ i, ∀ a ∈ r i, ∀ j k, (∀ l, f l j ≤ L) → (∀ l, f l k ≤ L) → b.repr (T a (b k)) j ≠ 0 →
+    |ω i j - ω i k| ≤ d i)
   (hB : ∀ i, ∃ B, ∀ k, (∀ l, f l k ≤ L) → |ω i k| ≤ B)
 include hd0 hd hB
 
@@ -254,13 +287,15 @@ theorem norm_adWord_windowTerm_le [DecidableEq τ] (a : τ) (w : List I) :
     obtain ⟨B, hB⟩ := hB i
     exact h.isMultiplication_windowTerm L i (abs_nonneg B) fun k hk ↦
       (hB k hk).trans (le_abs_self B)
-  refine norm_adWord_diagonal_le (b := b) (s := fun j ↦ ∀ i, f i j ≤ L) (q := q) (F := F) hD hd0
-    (fun i j hj ↦ ?_) (fun i j k hj hk hq ↦ ?_) (fun j k hjk ↦ ?_) w
-  · rw [ite_eq_left hj, h.eq_charge]
-  · rw [ite_eq_left hj, ite_eq_left hk]; exact hd i j k hj hk hq
+  refine norm_adWord_diagonal_le (b := b) hD (fun i ↦ ?_) (fun i j k hjk ↦ ?_) w
+  · split_ifs
+    exacts [hd0 i, le_rfl]
   · rw [h.windowTerm_inl_apply L] at hjk
     split_ifs at hjk with hj hk
-    · exact ⟨hj, hk, fun i ↦ ⟨h.charge_le i a k j hjk, fun hi ↦ h.charge_eq i a hi k j hjk⟩⟩
+    · rw [ite_eq_left hj, ite_eq_left hk]
+      split_ifs with hi
+      · exact hd i a hi j k hj hk hjk
+      · rw [h.energy_eq i a hi k j hjk, sub_self, abs_zero]
     · exact absurd rfl hjk
     · exact absurd rfl hjk
 
@@ -300,89 +335,43 @@ theorem commutatorSum_windowTerm_le {p : ℕ} (hp : 1 ≤ p) :
   · by_cases hw : ∃ i ∈ w, a ∉ r i
     · rw [hzero a w hw]; exact Commute.zero_right _
     · push Not at hw
-      refine commute_adWord ?_ fun i hi ↦ ?_
-      · have hbd := fun a ↦ (h.bounded a).cutoff (fun j ↦ ∀ i, f i j ≤ L) (h.nonneg a)
-        change extendL2 b _ * extendL2 b _ = extendL2 b _ * extendL2 b _
-        rw [← extendL2_mul (h.nonneg _) (hbd a') (hbd a),
-          ← extendL2_mul (h.nonneg _) (hbd a) (hbd a'),
-          h.cutoff_mul_cutoff L (h.notMem_height a a' haa),
-          h.cutoff_mul_cutoff L fun i hi hi' ↦ h.notMem_height a a' haa i hi' hi,
-          (h.commute a a' haa).eq]
-      · have h1 := hzero a' [i] ⟨i, List.mem_singleton_self i,
-          h.notMem_charge a a' haa i (hw i hi)⟩
-        rw [adWord_cons, adWord_nil, Ring.lie_def, sub_eq_zero] at h1
-        exact h1.symm
+      refine commute_adWord (h.commute_windowTerm L haa).symm fun i hi ↦ ?_
+      have h1 := hzero a' [i] ⟨i, List.mem_singleton_self i,
+        h.notMem_energy a a' haa i (hw i hi)⟩
+      rw [adWord_cons, adWord_nil, Ring.lie_def, sub_eq_zero] at h1
+      exact h1.symm
 
-/-! ### The error of a product formula -/
+/-! ### Evolutions within the cutoff -/
 
-variable [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
-  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L]
-  {W : K → UnitaryFlow ℓ²(κ, ℂ)} {U' : UnitaryFlow ℓ²(κ, ℂ)}
-  (hW : ∀ k, IsGeneratedBy b (W k) (∑ i with grpD i = k, D i +
-    ∑ a with grp a = k, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
-      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
-  (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) *
-    T a * cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
-include hW hU'
-
-omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] in
-/-- **The error of a product formula within the cutoff.** Let `H̃` be the Hamiltonian with truncated
-terms `P_a T_a P_a`, grouped into parts `H̃_κ`, and let `𝒮` be a product formula of order `p ≥ 1`
-over the unitary groups of the parts, with `∑_{j : κ_j = κ} |a_j| ≤ γ` for every part. On states
-`x` of heights at most `L`,
-`‖e^{-itH̃} x - 𝒮(t/N)^N x‖ ≤ γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a ‖x‖`. -/
-theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
-    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
-      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
-    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
-    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
-      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
-        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] [Fintype τ] [Fintype I] [DecidableEq τ]
+  [DecidableRel rel] hd0 hd hg hδ in
+/-- **Sums of terms within the cutoff.** On states of heights at most `L`, the unitary group of a
+sum of terms with truncated `T_a` is the exponential of the sum of the terms within the cutoff,
+which is self-adjoint, and it preserves these states. -/
+theorem apply_eq_exp_windowTerm [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
+    [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (sD : Finset I) (sT : Finset τ) :
+    IsSelfAdjoint (∑ i ∈ sD, windowTerm b D T f L (.inr i) +
+      ∑ a ∈ sT, windowTerm b D T f L (.inl a)) ∧
+    ∀ {V : UnitaryFlow ℓ²(κ, ℂ)}, IsGeneratedBy b V (∑ i ∈ sD, D i +
+      ∑ a ∈ sT, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+        cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) →
+      ∀ (t : ℝ), ∀ y ∈ cutoffSpace (fun j ↦ ∀ i, f i j ≤ L),
+        V t y = NormedSpace.exp ((-Complex.I * t) • (∑ i ∈ sD, windowTerm b D T f L (.inr i) +
+          ∑ a ∈ sT, windowTerm b D T f L (.inl a))) y ∧
+        V t y ∈ cutoffSpace (fun j ↦ ∀ i, f i j ≤ L) := by
   classical
   let w : κ → Prop := fun j ↦ ∀ i, f i j ≤ L
-  let i₀ : DecidablePred fun j ↦ ∀ i, f i j ≤ L := fun _ ↦ Classical.propDecidable _
-  let : DecidablePred w := i₀
+  let : DecidablePred w := ‹DecidablePred fun j ↦ ∀ i, f i j ≤ L›
   let T' : τ → Module.End ℂ M := fun a ↦ cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
       cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L
-  have hxw : x ∈ cutoffSpace w := by
-    change x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L
-    rw [← iInf_cutoffSpace fun i j ↦ f i j ≤ L]
-    exact (Submodule.mem_iInf _).2 hx
   have hT'b : ∀ a, IsL2Bounded b (T' a) (c a) := fun a ↦ (h.bounded a).cutoff _ (h.nonneg a)
   have hT's : ∀ a x y, basisInner b (T' a x) y = basisInner b x (T' a y) := fun a ↦
     basisInner_cutoff _ (h.symm a)
   choose B hB' using hB
   have hBn : ∀ i k, w k → |ω i k| ≤ |B i| := fun i k hk ↦ (hB' i k hk).trans (le_abs_self _)
-  -- the evolution of a sum of terms, on the states of the window
-  have key : ∀ (sD : Finset I) (sT : Finset τ) {V : UnitaryFlow ℓ²(κ, ℂ)},
-      IsGeneratedBy b V (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) → ∀ (t : ℝ), ∀ y ∈ cutoffSpace w,
-        V t y = NormedSpace.exp ((-Complex.I * t) • extendL2 b (cutoffEnd b w *
-          (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w)) y ∧ V t y ∈ cutoffSpace w :=
-    fun sD sT V hV t y hy ↦
-      hV.apply_eq_exp (ω := fun k ↦ ∑ i ∈ sD, ω i k) (C := ∑ a ∈ sT, c a)
-        (B := ∑ i ∈ sD, |B i|)
-        (fun k ↦ by simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum])
-        (IsL2Bounded.sum sT fun a _ ↦ hT'b a) (Finset.sum_nonneg fun a _ ↦ h.nonneg a)
-        (fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's])
-        (fun k hk j hj ↦ h.repr_truncated_ne_zero sT hk hj)
-        (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)
-        (fun k hk ↦ (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ ↦ hBn i k hk)) t hy
-  have hsa : ∀ (sD : Finset I) (sT : Finset τ), IsSelfAdjoint (extendL2 b (cutoffEnd b w *
-      (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w)) := fun sD sT ↦
-    isSelfAdjoint_extendL2_cutoff_add (ω := fun k ↦ ∑ i ∈ sD, ω i k) (C := ∑ a ∈ sT, c a)
-        (B := ∑ i ∈ sD, |B i|)
-        (fun k ↦ by simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum])
-        (IsL2Bounded.sum sT fun a _ ↦ hT'b a) (Finset.sum_nonneg fun a _ ↦ h.nonneg a)
-        (fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's])
-        (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)
-        (fun k hk ↦ (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ ↦ hBn i k hk))
   -- the sums of terms are sums of the terms within the cutoff
-  have hsum : ∀ (sD : Finset I) (sT : Finset τ), extendL2 b (cutoffEnd b w *
-      (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w) =
+  have hsum : extendL2 b (cutoffEnd b w * (∑ i ∈ sD, D i + ∑ a ∈ sT, T' a) * cutoffEnd b w) =
       ∑ i ∈ sD, windowTerm b D T f L (.inr i) + ∑ a ∈ sT, windowTerm b D T f L (.inl a) := by
-    intro sD sT
     have hDb : ∀ i, IsL2Bounded b (cutoffEnd b w * D i * cutoffEnd b w) |B i| := fun i ↦ by
       have := isL2Bounded_cutoff_add (A := 0) (p := w) (h.diag i) isL2Bounded_zero le_rfl
         (abs_nonneg (B i)) (hBn i)
@@ -407,37 +396,140 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
       (IsL2Bounded.sum sT fun a _ ↦ hTb a)) fun y ↦ ?_
     rw [add_apply, extendL2_toL2 (IsL2Bounded.sum sD fun i _ ↦ hDb i),
       extendL2_toL2 (IsL2Bounded.sum sT fun a _ ↦ hTb a), LinearMap.add_apply, map_add]
+  rw [← hsum]
+  have hd1 : ∀ k, (∑ i ∈ sD, D i) (b k) = ((∑ i ∈ sD, ω i k : ℝ) : ℂ) • b k := fun k ↦ by
+    simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum]
+  have hTs' : ∀ x y, basisInner b ((∑ a ∈ sT, T' a) x) y = basisInner b x ((∑ a ∈ sT, T' a) y) :=
+    fun x y ↦ by simp only [LinearMap.sum_apply, map_sum, hT's]
+  have hB0 : 0 ≤ ∑ i ∈ sD, |B i| := Finset.sum_nonneg fun i _ ↦ abs_nonneg _
+  have hBs : ∀ k, w k → |∑ i ∈ sD, ω i k| ≤ ∑ i ∈ sD, |B i| := fun k hk ↦
+    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ hBn i k hk)
+  have hC := Finset.sum_nonneg fun a (_ : a ∈ sT) ↦ h.nonneg a
+  have hbd := IsL2Bounded.sum sT fun a _ ↦ hT'b a
+  exact ⟨isSelfAdjoint_extendL2_cutoff_add hd1 hbd hC hTs' hB0 hBs, fun hV t y hy ↦
+    hV.apply_eq_exp hd1 hbd hC hTs' (fun k hk j hj ↦ h.repr_truncated_ne_zero sT hk hj) hB0 hBs t
+      hy⟩
+
+/-! ### The error of a product formula -/
+
+variable [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
+  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L]
+  {W : K → UnitaryFlow ℓ²(κ, ℂ)} {U' : UnitaryFlow ℓ²(κ, ℂ)}
+  (hW : ∀ k, IsGeneratedBy b (W k) (∑ i with grpD i = k, D i +
+    ∑ a with grp a = k, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
+  (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) *
+    T a * cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L))
+include hW hU'
+
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] in
+/-- The bound of `ManyBody.ChargeTerms.norm_sub_formula_pow_le` for diagonal terms that are bounded
+within the cutoff; the bounds do not enter. -/
+theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
+    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
+      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
+        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+  classical
+  let i₀ : DecidablePred fun j ↦ ∀ i, f i j ≤ L := fun _ ↦ Classical.propDecidable _
+  have hxw : x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L := by
+    rw [← iInf_cutoffSpace fun i j ↦ f i j ≤ L]
+    exact (Submodule.mem_iInf _).2 hx
+  have key := h.apply_eq_exp_windowTerm hB
   -- the parts, as bounded operators
-  set A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun k ↦ extendL2 b (cutoffEnd b w *
-    (∑ i with grpD i = k, D i + ∑ a with grp a = k, T' a) * cutoffEnd b w) with hA
-  have hAsum : ∑ k, A k = extendL2 b (cutoffEnd b w *
-      (∑ i, D i + ∑ a, T' a) * cutoffEnd b w) := by
-    simp only [hA, hsum, Finset.sum_add_distrib]
+  set A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun k ↦
+    ∑ i with grpD i = k, windowTerm b D T f L (.inr i) +
+      ∑ a with grp a = k, windowTerm b D T f L (.inl a) with hA
+  have hAsum : ∑ k, A k = ∑ i, windowTerm b D T f L (.inr i) +
+      ∑ a, windowTerm b D T f L (.inl a) := by
+    simp only [hA, Finset.sum_add_distrib]
     rw [Finset.sum_fiberwise, Finset.sum_fiberwise]
   have hAparts : A = fun k ↦ ∑ y with Sum.elim grp grpD y = k, windowTerm b D T f L y := by
     funext k
-    rw [hA]
-    simp only [hsum]
     rw [Finset.sum_filter _ (windowTerm b D T f L), Fintype.sum_sum_type]
-    simp only [Sum.elim_inl, Sum.elim_inr, Finset.sum_filter]
+    simp only [hA, Sum.elim_inl, Sum.elim_inr, Finset.sum_filter]
     rw [add_comm]
     rfl
   have hcomm : commutatorSum A p ≤ p ! * (2 * (g + δ)) ^ p * ∑ a, c a := by
     rw [hAparts]
     exact (commutatorSum_parts_le _ _ p).trans
-      (h.commutatorSum_windowTerm_le hd0 hd (fun i ↦ ⟨B i, hB' i⟩) hg hδ hp)
+      (h.commutatorSum_windowTerm_le hd0 hd hB hg hδ hp)
   have hS' : IsOrder (productFormula (fun k ↦ (-Complex.I) • A k) l)
       ((-Complex.I) • ∑ k, A k) p := by
     rw [Finset.smul_sum]; exact hS _
   have hmain := norm_productFormula_pow_sub_exp_le_of_isSelfAdjoint (H := A)
-    (fun k ↦ hsa _ _) hl hp hS' t hN
-  have h1 := UnitaryFlow.formula_pow_apply_eq (W := W) (S := cutoffSpace w) (A := A)
-    (fun k t y hy ↦ (key _ _ (hW k) t y hy).2) (fun k t y hy ↦ (key _ _ (hW k) t y hy).1)
-    l (t / N) N hxw
-  have h2 := (key Finset.univ Finset.univ hU' t x hxw).1
+    (fun k ↦ (key _ _).1) hl hp hS' t hN
+  obtain ⟨h1, -⟩ := UnitaryFlow.formula_pow_apply_eq (W := W)
+    (S := cutoffSpace fun j ↦ ∀ i, f i j ≤ L) (A := A)
+    (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2)
+    (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).1) l (t / N) N hxw
+  have h2 := ((key Finset.univ Finset.univ).2 hU' t x hxw).1
   rw [h1, h2, ← hAsum, norm_sub_rev, ← sub_apply]
   refine (ContinuousLinearMap.le_of_opNorm_le _ hmain x).trans ?_
   gcongr
+
+omit hB hW hU' [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
+  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] hd0 hd hg hδ
+  [Fintype K] [DecidableEq K] [Fintype τ] [Fintype I] [DecidableEq τ] [DecidableRel rel] in
+/-- **Clipping the diagonal terms** to `[-R, R]` preserves the hypotheses. -/
+theorem clip (R : ℕ) : ChargeTerms b
+    (fun i ↦ b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k) T c
+    (fun i k ↦ ManyBody.clip R (ω i k)) r f s rel where
+  diag i k := b.constr_basis ℂ _ k
+  nonneg := h.nonneg
+  bounded := h.bounded
+  symm := h.symm
+  energy_eq i a ha k j hj := by rw [h.energy_eq i a ha k j hj]
+  height := h.height
+  commute := h.commute
+  notMem_energy := h.notMem_energy
+  notMem_height := h.notMem_height
+
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] hB in
+/-- **The error of a product formula within the cutoff.** Let `H̃` be the Hamiltonian with truncated
+terms `P_a T_a P_a`, grouped into parts `H̃_κ`, and let `𝒮` be a product formula of order `p ≥ 1`
+over the unitary groups of the parts, with `∑_{j : κ_j = κ} |a_j| ≤ γ` for every part. On states
+`x` of heights at most `L`,
+`‖e^{-itH̃} x - 𝒮(t/N)^N x‖ ≤ γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a ‖x‖`.
+The diagonal terms may be unbounded within the cutoff. -/
+theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
+    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
+      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
+        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+  let T' : τ → Module.End ℂ M := fun a ↦ cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L
+  let DR : ℕ → I → Module.End ℂ M := fun R i ↦
+    b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k
+  have hDR : ∀ R i k, DR R i (b k) = (ManyBody.clip R (ω i k) : ℂ) • b k := fun R i k ↦
+    b.constr_basis ℂ _ k
+  have hT'b : ∀ sT : Finset τ, IsL2Bounded b (∑ a ∈ sT, T' a) (∑ a ∈ sT, c a) := fun sT ↦
+    IsL2Bounded.sum sT fun a _ ↦ (h.bounded a).cutoff _ (h.nonneg a)
+  have hT's : ∀ (sT : Finset τ) x y,
+      basisInner b ((∑ a ∈ sT, T' a) x) y = basisInner b x ((∑ a ∈ sT, T' a) y) := fun sT x y ↦ by
+    simp only [LinearMap.sum_apply, map_sum, T', basisInner_cutoff _ (h.symm _)]
+  have hex : ∀ (R : ℕ) (sD : Finset I) (sT : Finset τ), ∃ V : UnitaryFlow ℓ²(κ, ℂ),
+      IsGeneratedBy b V (∑ i ∈ sD, DR R i + ∑ a ∈ sT, T' a) := fun R sD sT ↦
+    (ManyBody.existsUnique_isGeneratedBy (ω := fun k ↦ ∑ i ∈ sD, ManyBody.clip R (ω i k))
+      (fun k ↦ by simp only [LinearMap.add_apply, LinearMap.sum_apply, hDR, Finset.sum_smul,
+        Complex.ofReal_sum]) (hT'b sT) (hT's sT)).exists
+  choose V hV using hex
+  have hlimU := IsGeneratedBy.tendsto_clip Finset.univ h.diag hDR (hT'b _) (hT's _) hU'
+    (fun R ↦ hV R Finset.univ Finset.univ)
+  have hlimW : ∀ k t x, Filter.Tendsto (fun R ↦ V R {i | grpD i = k} {a | grp a = k} t x)
+      Filter.atTop (nhds (W k t x)) := fun k ↦
+    IsGeneratedBy.tendsto_clip _ h.diag hDR (hT'b _) (hT's _) (hW k) fun R ↦ hV R _ _
+  refine le_of_tendsto ((hlimU t x).sub
+    (UnitaryFlow.tendsto_formula_pow hlimW l (t / N) N x)).norm
+    (Filter.Eventually.of_forall fun R ↦ ?_)
+  exact (h.clip R).norm_sub_formula_pow_le_of_bounded hd0
+    (fun i a ha j k hj hk hjk ↦ (abs_clip_sub_le R _ _).trans (hd i a ha j k hj hk hjk))
+    (fun i ↦ ⟨R, fun k _ ↦ abs_clip_le R _⟩) hg hδ grpD grp (fun k ↦ hV R _ _) (hV R _ _) hγ hl hp
+    hS t hN hx
 
 end ChargeTerms
 
@@ -498,15 +590,15 @@ theorem steps_bound_le {p : ℕ} (hp : 1 ≤ p) {C s ε : ℝ} (hC : 0 ≤ C) (h
 section Total
 
 variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
-  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
   {rel : τ → τ → Prop} [Fintype τ] [Fintype I] [Fintype ι] [DecidableEq τ] [DecidableRel rel]
   [Fintype K] [DecidableEq K] {U : UnitaryFlow ℓ²(κ, ℂ)}
-  (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+  (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
   {χ : ℝ} (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ) {k m : ℕ} {d : I → ℝ}
   (hd0 : ∀ i, 0 ≤ d i)
-  (hd : ∀ i j j', (∀ l, f l j ≤ k + m) → (∀ l, f l j' ≤ k + m) → q i j = q i j' + 1 →
-    |ω i j - ω i j'| ≤ d i)
-  (hB : ∀ i, ∃ B, ∀ j, (∀ l, f l j ≤ k + m) → |ω i j| ≤ B) {g δ : ℝ}
+  (hd : ∀ i, ∀ a ∈ r i, ∀ j j', (∀ l, f l j ≤ k + m) → (∀ l, f l j' ≤ k + m) →
+    b.repr (T a (b j')) j ≠ 0 → |ω i j - ω i j'| ≤ d i)
+  {g δ : ℝ}
   (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hδ : ∀ a, ∑ i with a ∈ r i, d i ≤ δ)
   (grpD : I → K) (grp : τ → K)
   [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m] {W : K → UnitaryFlow ℓ²(κ, ℂ)}
@@ -515,19 +607,18 @@ variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → 
       cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m))
   {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p)
   (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
-include hU h hχ0 hχ hd0 hd hB hg hδ hW hγ hl hp hS
+include hU h hχ0 hχ hd0 hd hg hδ hW hγ hl hp hS
 
 /-- **The total error of a digital simulation.** Let `U` be the unitary group of
-`H = ∑_i D_i + ∑_a T_a`, with `D_i` functions of charges and bounded `T_a`
+`H = ∑_i D_i + ∑_a T_a`, with real functions `D_i` of the configuration and bounded `T_a`
 (`ManyBody.ChargeTerms`), and `n` heights each changed by terms of total norm at most `χ`. Cut the
 heights off at `k + m` in every `T_a`, group the terms of the resulting Hamiltonian into parts and
 let `𝒮` be a product formula of order `p ≥ 1` over the unitary groups of the parts, with
 `∑_{j : κ_j = κ} |a_j| ≤ γ`. For a state `x` of heights at most `k`
 `‖e^{-itH} x - 𝒮(t/N)^N x‖ ≤ (√n (χ|t|)^{m+1}/(m+1)! + n (χ|t|)^{m+2}/(m+2)! +
   γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a) ‖x‖`,
-where `g` bounds the total norm of the terms related to a given one and `δ` the sum, over the
-charges changed by a given term, of the largest change `d_i` of `D_i` in one step within the
-cutoff. -/
+where `g` bounds the total norm of the terms related to a given one and `δ` the sum, over the `D_i`
+changed by a given term, of the largest change `d_i` of `D_i` under one term within the cutoff. -/
 theorem IsGeneratedBy.norm_sub_formula_pow_le (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) :
     ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
@@ -541,7 +632,7 @@ theorem IsGeneratedBy.norm_sub_formula_pow_le (t : ℝ) {N : ℕ} (hN : 0 < N) {
   obtain ⟨U', hU', -⟩ := (hform.cutoffTerms hdiag
     fun a j ↦ ∀ i, a ∈ s i → f i j ≤ k + m).existsUnique_isGeneratedBy
   have h1 := hU.truncation_terms hdiag hform h.height hχ0 hχ hU' hx t
-  have h2 := h.norm_sub_formula_pow_le hd0 hd hB hg hδ grpD grp hW hU' hγ hl hp hS t hN
+  have h2 := h.norm_sub_formula_pow_le hd0 hd hg hδ grpD grp hW hU' hγ hl hp hS t hN
     fun i ↦ monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i)
   rw [add_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
@@ -558,7 +649,7 @@ theorem IsGeneratedBy.norm_sub_formula_pow_le_of_le {t ε : ℝ} (hε : 0 < ε)
       |t| ^ (p + 1) / ε) ^ (1 / (p : ℝ)) ≤ N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) :
     ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤ ε * ‖x‖ := by
-  refine (hU.norm_sub_formula_pow_le h hχ0 hχ hd0 hd hB hg hδ grpD grp hW hγ hl hp hS t hN
+  refine (hU.norm_sub_formula_pow_le h hχ0 hχ hd0 hd hg hδ grpD grp hW hγ hl hp hS t hN
     hx).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg x))
   have h1 := truncation_bound_le (mul_nonneg hχ0 (abs_nonneg t)) hε (Fintype.card ι) hm hm'
   have hC : 0 ≤ γ ^ (p + 1) / (p + 1) * (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) := by

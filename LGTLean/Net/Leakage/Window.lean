@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.Comparison
+import LGTLean.Net.Leakage.DiagonalEnd
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 
 /-!
@@ -143,17 +144,6 @@ theorem extendL2_add {A A' : Module.End ℂ M} {C C' : ℝ} (hA : IsL2Bounded b 
     rw [add_apply, extendL2_toL2 hA, extendL2_toL2 hA', LinearMap.add_apply, map_add]
 
 /-! ### Diagonal operators -/
-
-variable (b) in
-/-- The diagonal operator with the entries `g`. -/
-def diagonalEnd (g : κ → ℂ) : Module.End ℂ M := b.constr ℂ fun k ↦ g k • b k
-
-theorem diagonalEnd_basis (g : κ → ℂ) (k : κ) : diagonalEnd b g (b k) = g k • b k :=
-  b.constr_basis ℂ _ k
-
-theorem isL2Bounded_diagonalEnd {g : κ → ℂ} {C : ℝ} (hC : 0 ≤ C) (h : ∀ k, ‖g k‖ ≤ C) :
-    IsL2Bounded b (diagonalEnd b g) C :=
-  isL2Bounded_of_basis (σ := id) (diagonalEnd_basis g) (Set.injOn_id _) hC h
 
 /-- **The multiplication by a bounded function `g`** on `ℓ²(κ, ℂ)`. -/
 def diagonalL2 (g : κ → ℂ) : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) :=
@@ -322,9 +312,6 @@ theorem isL2Bounded_windowEnd {X : Module.End ℂ M} {C : ℝ}
     exact DFunLike.congr_fun h1 y
   rw [hu3, ← hu2, norm_windowMap hu1]
   exact (norm_pullbackL2_apply_le _ _).trans (hX u)
-
-theorem basisInner_basis_right (u : M) (j : κ) : basisInner b u (b j) = star (b.repr u j) := by
-  rw [← star_basisInner, basisInner_basis_left]
 
 /-- The restriction of a symmetric operator is symmetric. -/
 theorem basisInner_windowEnd {X : Module.End ℂ M}

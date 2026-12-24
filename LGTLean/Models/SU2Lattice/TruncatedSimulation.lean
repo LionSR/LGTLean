@@ -76,27 +76,27 @@ theorem occupation_eq (k : SiteLabel) : occupation k = fermionNumber k := by
 
 theorem raisesBy_cdag (c : ℤ) (a : Fin 2) :
     RaisesBy SU2Fermion.siteBasis (fun k ↦ (fermionNumber k - c).natAbs) 1
-      (SU2Fermion.cdag a) := by
+      (FermionFock.cdag a) := by
   rintro (k | k | k) (j | j | j) hj <;> simp only [fermionNumber, Sum.elim_inl, Sum.elim_inr] <;>
     first
     | omega
-    | exact absurd (by simp [SU2Fermion.siteBasis, SU2Half.ε, Matrix.mulVec, dotProduct]) hj
+    | exact absurd (by simp) hj
 
 theorem raisesBy_c (c : ℤ) (a : Fin 2) :
     RaisesBy SU2Fermion.siteBasis (fun k ↦ (fermionNumber k - c).natAbs) 1
-      (SU2Fermion.c a) := by
+      (FermionFock.c a) := by
   rintro (k | k | k) (j | j | j) hj <;> simp only [fermionNumber, Sum.elim_inl, Sum.elim_inr] <;>
     first
     | omega
-    | exact absurd (by simp [SU2Fermion.siteBasis, SU2Half.ε]) hj
+    | exact absurd (by simp) hj
 
 theorem raisesBy_parity (c : ℤ) :
     RaisesBy SU2Fermion.siteBasis (fun k ↦ (fermionNumber k - c).natAbs) 0
-      SU2Fermion.parity := by
+      FermionFock.parity := by
   rintro (k | k | k) (j | j | j) hj <;> simp only [fermionNumber, Sum.elim_inl, Sum.elim_inr] <;>
     first
     | omega
-    | exact absurd (by simp [SU2Fermion.siteBasis]) hj
+    | exact absurd (by simp) hj
 
 /-! ### The lattice -/
 
@@ -116,7 +116,7 @@ theorem isFluxHeight_charge (c : ℤ) :
 
 /-- The number of fermions at a vertex is a charge changed by one only by the fermions there. -/
 theorem isSiteHeight_charge (c : ℤ) :
-    (RepBasis.system D (normCoupling D hD) Λ).IsSiteHeight (fun _ ↦ SU2Fermion.parity)
+    (RepBasis.system D (normCoupling D hD) Λ).IsSiteHeight (fun _ ↦ FermionFock.parity)
       (configBasis V E) fun v q ↦ (fermionNumber (q.1 v) - c).natAbs :=
   GaugeSystem.isSiteHeight_tensor Λ _ _ _ _ (f := fun _ k ↦ (fermionNumber k - c).natAbs)
     (fun _ ↦ raisesBy_cdag c) (fun _ ↦ raisesBy_c c) fun _ ↦ raisesBy_parity c
@@ -152,11 +152,11 @@ theorem diagTerms_configBasis [Finite V] [Finite E] (i : E ⊕ V)
       (chargeEnergy g2 m i (charge V E i q) : ℂ) • configBasis V E q := by
   rcases i with e | v
   · exact ((GaugeSystem.isFactorAction_linkEmb Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ SU2Fermion.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis)
+      (fun _ ↦ FermionFock.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis)
       e).apply_of_eigen (electric_casimir_linkBasis g2) q).trans (by
         simp [chargeEnergy, spinEnergy])
   · exact ((GaugeSystem.isFactorAction_matterEmb Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ SU2Fermion.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis)
+      (fun _ ↦ FermionFock.matter D) (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis)
       v).apply_of_eigen (mass_siteBasis m v) q).trans (by
         simp [chargeEnergy, occupation_eq])
 
@@ -167,7 +167,7 @@ def truncatedPart (N : ℕ) {K : Type*} [DecidableEq K] (grpD : E ⊕ V → K) (
     (κ : K) : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   ∑ i with grpD i = κ, diagTerms D hD Λ g2 m i +
     ∑ a with grp a = κ, GaugeSystem.fluxTerms (RepBasis.system D (truncatedCoupling D hD N) Λ)
-      (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a
+      (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t a
 
 /-- The parts add up to the truncated Kogut–Susskind Hamiltonian. -/
 theorem sum_truncatedPart (N : ℕ) {K : Type*} [Fintype K] [DecidableEq K] (grpD : E ⊕ V → K)
@@ -215,22 +215,6 @@ theorem abs_chargeEnergy_sub_le {N : ℕ} {d : ℝ} (hdE : |g2| * (2 * N + 1) / 
     refine le_trans (le_of_eq ?_) (hdV v)
     push_cast
     congr 1; ring
-
-omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
-/-- The electric and mass energies are bounded in the cutoff theory. -/
-theorem exists_chargeEnergy_le (N : ℕ) (i : E ⊕ V) :
-    ∃ B, ∀ q : (V → SiteLabel) × (E → LinkLabel), (∀ e, (q.2 e).1 ≤ N) →
-      |chargeEnergy g2 m i (charge V E i q)| ≤ B := by
-  rcases i with e | v
-  · refine ⟨∑ l ∈ Finset.range (N + 1), |g2 / 2 * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1))|,
-      fun q hq ↦ ?_⟩
-    simpa [chargeEnergy] using Finset.single_le_sum
-      (f := fun l : ℕ ↦ |g2 / 2 * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1))|) (fun _ _ ↦ abs_nonneg _)
-      (Finset.mem_range.2 (Nat.lt_succ_of_le (hq e)))
-  · refine ⟨|m v| * 2, fun q _ ↦ ?_⟩
-    simp only [chargeEnergy, Sum.elim_inr, abs_mul]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    rcases q.1 v with k | k | k <;> simp [fermionNumber]
 
 /-! ### The errors -/
 
@@ -280,7 +264,7 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
     (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
-    (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW hγ hl hp hS hU T hN hx
+    grpD grp hW hγ hl hp hS hU T hN hx
 
 /-- **The cost of a digital simulation of `SU(2)` lattice gauge theory with error `ε`.** In the
 situation of `LGT.SU2Lattice.Untruncated.norm_sub_formula_pow_le`, let `𝒮` be Suzuki's formula of
@@ -306,7 +290,7 @@ theorem norm_sub_suzuki_pow_le_of_le {order : List K} (horder : order.Perm Finse
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
     (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
-    (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW horder j hU hε hr hr' hN hN' hx
+    grpD grp hW horder j hU hε hr hr' hN hN' hx
 
 end Error
 

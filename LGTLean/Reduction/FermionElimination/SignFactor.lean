@@ -78,10 +78,6 @@ theorem map_xiHor {N F : Type*} [Monoid N] [FunLike F M N] [MonoidHomClass F M N
     φ (xiHor P x₂ x₃ x₄ y₄) = xiHor (fun ℓ ↦ φ (P ℓ)) x₂ x₃ x₄ y₄ := by
   simp [xiHor_eq]
 
-theorem map_xiVert {N F : Type*} [Monoid N] [FunLike F M N] [MonoidHomClass F M N] (φ : F)
-    (P : ι → M) (x₃ x₄ : ι) : φ (xiVert P x₃ x₄) = xiVert (fun ℓ ↦ φ (P ℓ)) x₃ x₄ := by
-  simp [xiVert_eq]
-
 end SignFactors
 
 section LinkRelations

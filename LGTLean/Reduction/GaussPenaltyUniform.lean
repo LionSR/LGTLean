@@ -329,7 +329,7 @@ theorem abs_eigenvalues_sub_le (hl : 0 < l) (hzJ : z * J ≤ l) {d : ℕ}
         (L.isSymmetric_penalty_add_effective (l := l)).eigenvalues hd i| ≤
       300 * Fintype.card κ * z ^ 2 * J ^ 3 / l ^ 2 := by
   obtain ⟨W, hW⟩ := L.exists_isometry hl hzJ
-  refine abs_eigenvalues_sub_le_of_isometry _ _ hd W (fun x ↦ ?_) i
+  refine Perturbation.abs_eigenvalues_sub_le_of_isometry _ _ hd W (fun x ↦ ?_) i
   have h := hW (W x)
   rwa [W.symm_apply_apply, W.norm_map, norm_sub_rev] at h
 

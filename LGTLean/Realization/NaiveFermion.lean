@@ -131,11 +131,6 @@ theorem diagonalLink_Urev (ℓ : GaugeLink (charRep c) A) :
     (diagonalLink s ℓ).Urev = diagonal fun _ ↦ ℓ.Urev () () :=
   rfl
 
-/-- The electric terms of the link of `s` species are those of the abelian link. -/
-theorem diagonalLink_invariants (ℓ : GaugeLink (charRep c) A) :
-    (diagonalLink s ℓ).invariants = ℓ.invariants :=
-  rfl
-
 end AbelianFlux
 
 namespace NaiveFermion

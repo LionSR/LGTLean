@@ -68,10 +68,6 @@ private theorem damp_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ damp u := by
   have h : exp (-(π * u)) ≤ 1 := exp_le_one_iff.mpr (by have := pi_pos; nlinarith)
   exact div_nonneg (by linarith) (by positivity)
 
-private theorem damp_le_one (u : ℝ) : damp u ≤ 1 := by
-  rw [damp, div_le_one (by positivity)]
-  linarith [exp_pos (-(π * u))]
-
 /-- The expansion of `coth` in partial fractions. -/
 private theorem hasSum_coth {v : ℝ} (hv : 0 < v) :
     HasSum (fun n : ℕ ↦ 2 * v / (v ^ 2 + (n + 1) ^ 2))

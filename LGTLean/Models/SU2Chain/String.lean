@@ -40,7 +40,7 @@ namespace LGT
 namespace SU2Chain
 
 open Schwinger (chain)
-open SU2Lattice (siteNumber siteNumber_mul_cdag siteNumber_mul_c commute_siteNumber_parity)
+open SU2Lattice (siteNumber)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {L : ℕ}
@@ -124,8 +124,9 @@ theorem H0_string (m g2 : ℂ) {n l : ℕ} (hn : Odd n) (hl : Odd l) (h : n + l 
   rw [hel] at hvac ⊢
   have key := (system D hD L).strongCoupling_fermionHopping (τ L) (fun _ ↦ siteNumber)
     (fun _ ↦ (g2 / 2) • SU2Half.casimirL) (fun _ ↦ noFlux) (3 / 8 * g2)
-    (fun v : Fin (L + 1) ↦ m * (-1) ^ ((v : ℕ) + 1)) (fun _ ↦ commute_siteNumber_parity)
-    (fun _ a ↦ siteNumber_mul_cdag a) (fun _ a ↦ siteNumber_mul_c a)
+    (fun v : Fin (L + 1) ↦ m * (-1) ^ ((v : ℕ) + 1))
+    (fun _ ↦ FermionFock.commute_totalNumber_parity)
+    (fun _ a ↦ FermionFock.totalNumber_mul_cdag a) (fun _ a ↦ FermionFock.totalNumber_mul_c a)
     (fun _ a b ↦ casimir_mul_U_mul_noFlux g2 a b) (fun _ ↦ casimir_mul_noFlux g2)
     (fun _ ↦ commute_casimir_noFlux g2) (straight n l h) (isForwardSimple_straight n l h)
     (vacuum L) _ hvac ?_

@@ -1,0 +1,177 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Coefficients of the Spin Gauge Theory from a Gauss-Law Penalty}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik~\cite{Zohar2012SpinGauge}, file \texttt{U1.tex}, lines
+160--200, obtain compact electrodynamics on the square lattice from spins on
+the links, an exchange interaction and a penalty for the Gauss law. Let
+$\sum_{\mathrm{diag}}$ be the sum over pairs of links that share a vertex and a
+plaquette. The interaction is introduced as
+\begin{align}
+    \Omega\sum_{\mathrm{diag}}\bigl(L_xL_x'+L_yL_y'\bigr)
+    \label{eq:zcr12_sp_exchange}
+\end{align}
+and rewritten, with $c=L_-/\sqrt2$ on one of the two links and $d=L_-/\sqrt2$ on
+the other, as
+\begin{align}
+    2\Omega\sum_{\mathrm{diag}}\bigl(c^\dagger d'+\mathrm{h.c.}\bigr).
+    \label{eq:zcr12_sp_printed_exchange}
+\end{align}
+The effective Hamiltonian is then printed with the plaquette term and the
+diagonal term
+\begin{align}
+    H_B & =-\frac{8\Omega^2}{\lambda}\sum\bigl(c^\dagger d\,c^\dagger d+\mathrm{h.c.}\bigr),
+    \label{eq:zcr12_sp_printed_plaquette}                                              \\
+    H_B' & =-\frac{2\Omega^2}{\lambda}\sum_{\mathrm{diag}}
+    \bigl(|{+}\rangle\langle{+}|+|0\rangle\langle0|\bigr)\otimes
+    \bigl(|0\rangle\langle0|+|{-}\rangle\langle{-}|\bigr)',
+    \label{eq:zcr12_sp_printed_diagonal}
+\end{align}
+for spins one, where the projections are $c^\dagger c$ and $d'd'^\dagger$.
+The successor with fermions~\cite{Zohar2012Matter}, file \texttt{FSG.tex}, adds
+a transverse field $2\beta L_x$ on every link. Its supplement, line 394, gives
+the second-order term of this field as
+\begin{align}
+    -\frac{4\beta^2}{2\lambda}\{L_+,L_-\}.
+    \label{eq:zcr12_sp_printed_field}
+\end{align}
+
+\section{Corrected statements}
+
+Let the links of a finite lattice without loops and parallel links carry spins
+$l_e$ of any size, and let the matter be any system with a finite basis of
+charge states. The plaquettes are determined by their ordered pairs of opposite
+corners; the square torus with sides at least three is an
+example.\footnote{Formal declarations:
+\leanid{LGT.PenaltyLinks.isPlaquettes_squareTorus} in
+\path{LGTLean/Reduction/GaussPenaltySquareTorus.lean}.} The Hamiltonian is
+$\lambda\sum_vG_v^2+D+V$, with a diagonal energy $0\le D\le d$ and
+\begin{align}
+    V & =\Omega\sum_{\mathrm{diag}}\bigl(L_xL_x'+L_yL_y'\bigr)
+    +\sum_e\bigl(2\beta L_{x,e}+Y_e+Y_e^\dagger\bigr),
+    \label{eq:zcr12_sp_perturbation}
+\end{align}
+where every pair of links at a corner of a plaquette is counted once and $Y_e$ is
+an operator of the matter that lowers the charges at both ends of $e$ by one, for
+instance a hop of fermions with alternating charges.\footnote{Formal declaration:
+\leanid{LGT.PenaltySpin.isHop_fermionHop} in
+\path{LGTLean/Examples/PenaltySpinFermion.lean}.}
+
+\paragraph{The exchange.} For all spins
+\begin{align}
+    L_xL_x'+L_yL_y' & =\tfrac12\bigl(L_+L_-'+L_-L_+'\bigr)=c^\dagger d'+\mathrm{h.c.},
+    \label{eq:zcr12_sp_exchange_corrected}
+\end{align}
+and for nonzero spins $L_xL_x'+L_yL_y'=z\,(c^\dagger d'+\mathrm{h.c.})$ holds for
+$z=1$ only.\footnote{Formal declarations:
+\leanid{LGT.PenaltySpin.Lx_mul_Lx_add_Ly_mul_Ly} in
+\path{LGTLean/Examples/PenaltySpin.lean} and
+\leanid{LGT.PenaltySpin.exchange_eq_smul_iff} in
+\path{LGTLean/Examples/PenaltySpinSpectrum.lean}.} Hence
+(\ref{eq:zcr12_sp_printed_exchange}) is twice (\ref{eq:zcr12_sp_exchange}).
+
+\paragraph{The effective Hamiltonian.} On the gauge-invariant subspace the
+Hamiltonian of second order is
+\begin{align}
+    T & =D-\frac{\Omega^2}{2\lambda}\sum_p\bigl(L_+L_-L_+L_-+\mathrm{h.c.}\bigr)_p
+    -\frac{\Omega^2}{8\lambda}\sum_{\mathrm{diag}}
+    \bigl(L_+L_-\otimes L_-'L_+'+L_-L_+\otimes L_+'L_-'\bigr)\notag                  \\
+      & \quad-\sum_e\Bigl(\frac{\beta^2}{2\lambda}\{L_+,L_-\}
+    +\frac{\beta}{\lambda}\bigl(L_+Y^\dagger+L_-Y\bigr)
+    +\frac1{2\lambda}\{Y,Y^\dagger\}\Bigr)_e .
+    \label{eq:zcr12_sp_effective}
+\end{align}
+With $\|Y_e\|\le y_e$ and
+\begin{align}
+    v & =|\Omega|\sum_{\mathrm{diag}}\bigl(l+\tfrac12\bigr)\bigl(l'+\tfrac12\bigr)
+    +2\sum_e\bigl(|\beta|(l_e+\tfrac12)+y_e\bigr),\qquad 4v\le\lambda,
+    \label{eq:zcr12_sp_strength}
+\end{align}
+the lowest eigenvalues of the full Hamiltonian, with multiplicity, are those $\mu$
+of $T$ with $2(\mu+v)\le\lambda$ up to
+\begin{align}
+    \frac{2v^3}{\lambda^2}+\frac{2v^2}{\lambda^2}\Bigl(\mu+\frac{v^2}{\lambda}\Bigr)
+    +\frac{d\,v^2}{4\lambda^2}.
+    \label{eq:zcr12_sp_error}
+\end{align}
+\footnote{Formal declarations, in
+\path{LGTLean/Examples/PenaltySpinSpectrum.lean}:
+\leanid{LGT.PenaltySpin.coe_effective_apply} and
+\leanid{LGT.PenaltySpin.abs_eigenvalues_sub_le}.}
+
+\paragraph{Comparison with the plaquette and the diagonal term.} The product of
+the two factors $\sqrt2$ of $c$ and $d$ turns (\ref{eq:zcr12_sp_effective}) for the
+exchange constant $2\Omega$ into (\ref{eq:zcr12_sp_printed_plaquette}), and the
+prefactor of (\ref{eq:zcr12_sp_printed_diagonal}) is that of the constant $2\Omega$
+as well. The two formulas therefore belong to
+(\ref{eq:zcr12_sp_printed_exchange}); for (\ref{eq:zcr12_sp_exchange}) both are too
+large by the factor four. The diagonal term has at every corner both orders,
+$c^\dagger c\otimes d'd'^\dagger$ and $cc^\dagger\otimes d'^\dagger d'$. The
+printed (\ref{eq:zcr12_sp_printed_diagonal}), with every corner counted once, has
+the first one only.\footnote{Formal declaration:
+\leanid{LGT.PenaltySpin.cornerDiagonal_eq}, the values of the diagonal term, in
+\path{LGTLean/Examples/PenaltySpinSpectrum.lean}.}
+
+\paragraph{The transverse field.} For a gauge-invariant $\varphi$, with $P$ the
+projection onto the gauge-invariant subspace,
+\begin{align}
+    P\,(2\beta L_x)^2\varphi & =\beta^2\{L_+,L_-\}\varphi
+    =2\beta^2\bigl(l(l+1)-L_z^2\bigr)\varphi,
+    \label{eq:zcr12_sp_field}
+\end{align}
+and for a nonzero spin and $\varphi\ne0$ no other multiple of
+$\{L_+,L_-\}\varphi$ is equal to the left-hand side.\footnote{Formal
+declarations: \leanid{LGT.PenaltySpin.starProjection_transverse_sq} and
+\leanid{LGT.PenaltySpin.starProjection_transverse_sq_eq_smul_iff} in
+\path{LGTLean/Examples/PenaltySpinSpectrum.lean}, and
+\leanid{LGT.PenaltySpin.anticommutator_Lp_Lm} in
+\path{LGTLean/Examples/PenaltySpin.lean}.} The term is
+$-\frac{\beta^2}{2\lambda}\{L_+,L_-\}$; the printed
+(\ref{eq:zcr12_sp_printed_field}) is four times as large for $\beta\ne0$.
+
+\section{What is not affected}
+
+The structure of the effective Hamiltonian, the plaquettes and the
+gauge-invariant coupling $L_+Y^\dagger+L_-Y$ with the coefficient $\beta/\lambda$,
+is as printed. In \cite{Zohar2012Matter}, line 139, the plaquette term has the
+coefficient $-2\Omega^2/\lambda$. It agrees with (\ref{eq:zcr12_sp_effective}) if
+the sum over $\langle i,j\rangle$ there counts every pair of links twice, which
+the text leaves open; this is not recorded as an error.
+
+\section{Verdict}
+
+The replacement of (\ref{eq:zcr12_sp_exchange}) by
+(\ref{eq:zcr12_sp_printed_exchange}) is wrong by the factor two, the diagonal term
+(\ref{eq:zcr12_sp_printed_diagonal}) lacks one of two orders, and
+(\ref{eq:zcr12_sp_printed_field}) is too large by the factor four. The coefficients
+of (\ref{eq:zcr12_sp_effective}) replace them. The conclusion of both papers, a
+gauge theory at low energy, is proved with the error
+(\ref{eq:zcr12_sp_error}).
+
+\begin{thebibliography}{2}
+\bibitem{Zohar2012SpinGauge}
+E. Zohar, J. I. Cirac and B. Reznik,
+\emph{Simulating Compact Quantum Electrodynamics with ultracold atoms: Probing
+confinement and nonperturbative effects},
+arXiv:1204.6574.
+\bibitem{Zohar2012Matter}
+E. Zohar, J. I. Cirac and B. Reznik,
+\emph{Simulating 2+1d Lattice QED with dynamical matter using ultracold atoms},
+arXiv:1208.4299.
+\end{thebibliography}
+
+\end{document}

@@ -261,13 +261,20 @@ theorem primitive_lie : primitive hN hΔ ⁅N, X⁆ = ⁅N, primitive hN hΔ X�
   rw [Ring.lie_def, Ring.lie_def, map_sub, primitive_mul_left hN hΔ X (Commute.refl N),
     primitive_mul_right hN hΔ X (Commute.refl N)]
 
+/-- `𝒮` vanishes on the elements that commute with `N`. -/
+theorem primitive_of_commute {X : A} (hX : Commute X N) : primitive hN hΔ X = 0 := by
+  have h1 : ∫ t : ℝ, kernel (Δ * t) = 0 := by
+    have h2 := integral_neg_eq_self (fun t : ℝ ↦ kernel (Δ * t)) volume
+    simp only [mul_neg, kernel_neg, integral_neg] at h2
+    linarith
+  rw [primitive_apply]
+  simp only [flow_of_commute _ _ _ hX]
+  rw [integral_smul_const, h1, zero_smul, smul_zero]
+
 /-- An element commuting with `N` is its own diagonal part. -/
 theorem average_of_commute {X : A} (hX : Commute X N) : average hN hΔ X = X := by
-  have h : Commute (primitive hN hΔ X) N := by
-    have h1 := primitive_lie hN hΔ X
-    rw [hX.symm.lie_eq, map_zero] at h1
-    exact (sub_eq_zero.mp h1.symm).symm
-  rw [average_apply, h.lie_eq, add_zero]
+  rw [average_apply, primitive_of_commute hN hΔ hX, Ring.lie_def, zero_mul, mul_zero, sub_zero,
+    add_zero]
 
 /-- **The matrix elements of `𝒮`** between two eigenvalues at a distance at least `Δ` are those
 of `X` divided by the difference of the eigenvalues. -/

@@ -1,0 +1,96 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Self-Duality of the $\mathbb{Z}_N$ Gauge Theory in $3+1$ Dimensions: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, source file \texttt{progrep.tex},
+lines 1046--1050: ``In $3+1$ dimensions, due to the self-duality of the
+$\mathbb{Z}_N$ theory, there is a phase transition from electric confinement
+(strong coupling) to magnetic confinement (weak coupling), for $N<N_c$
+($N_c\sim6$). For $N>N_c$ there is a third phase, with no confinement at all.''
+The same statement is in arXiv:1303.5040, source file \texttt{Gauge.tex}, lines
+1622--1624. Neither source states the self-duality as a formula or proves it;
+both cite Elitzur, Pearson and Shigemitsu (1979), Horn, Weinstein and
+Yankielowicz (1979) and Bhanot and Creutz (1980). The Hamiltonian is that of
+lines 864--866,
+\begin{equation}
+  H(\lambda,\beta)=-\frac\lambda2\sum_e\bigl(P_e+P_e^\dagger\bigr)
+  -\frac\beta2\sum_p\bigl(Q_p+Q_p^\dagger\bigr),\qquad \beta=1.
+\end{equation}
+
+\section{What is proved}
+
+The lattice is the periodic cubic lattice $(\mathbb{Z}_L)^3$, for every
+$L\ge1$ and $N\ge1$. In the flux basis the Gauss law without charges is
+$\operatorname{div}l=0$, and $H$ conserves the electric flux
+$\Phi\in\mathbb{Z}_N^3$ of $l$ through the three coordinate planes. For
+$m\in\mathbb{Z}_N^3$ let $H_m(\lambda,\beta)$ be the Hamiltonian in which the
+plaquettes normal to the axis $k$ along this axis carry the phase
+$e^{2\pi im_k/N}$; this is 't~Hooft's twist (Nucl.\ Phys.\ B 153 (1979) 141).
+Then
+\begin{equation}
+  H_m(\lambda,\beta)\big|_{\text{electric flux }\Phi}\;\cong\;
+  H_\Phi(\beta,\lambda)\big|_{\text{electric flux }m}
+\end{equation}
+by a unitary. For $\Phi=m=0$ this is the self-duality of the source's theory:
+on the gauge-invariant states without electric flux around the torus the
+eigenvalues of $H(\lambda,1)$ are $\lambda$ times those of $H(1/\lambda,1)$,
+with the same multiplicities, and the self-dual coupling is $\lambda=1$.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item \emph{Electric flux on the torus.} The restriction to $\Phi=0$ is
+  necessary for a duality of the untwisted theory with itself at all couplings.
+  At $\beta=0$ the lowest eigenvalue on the gauge-invariant space is simple (all
+  fluxes zero), while at $\lambda=0$ it has multiplicity $N^3$, one flat
+  configuration for each triple of windings. The two operators $H(\lambda,0)$
+  and $H(0,\lambda)$ are therefore not equivalent on the whole gauge-invariant
+  space for $N\ge2$. This remark is not formalized.
+\item \emph{Phases.} The conclusions of the source about phases concern the
+  infinite lattice and are not formalized. Self-duality does not by itself imply
+  a phase transition: it implies that a unique critical coupling, if there is
+  one, is the self-dual one. That there are two phases for small $N$ and three
+  for large $N$ needs further input, as does the value $N_c\approx6$, which is
+  numerical.
+\end{enumerate}
+
+\section{Elimination plan}
+
+Confinement at strong coupling, uniform in the volume, together with the duality
+gives magnetic confinement at weak coupling in the sectors above. The existence
+of the intermediate phase for large $N$ is a theorem in the Euclidean
+formulation (Guth, Phys.\ Rev.\ D 21 (1980) 2291; Fr\"ohlich and Spencer, Commun.\
+Math.\ Phys.\ 83 (1982) 411, for $U(1)$ and $\mathbb{Z}_N$); it belongs to the
+Euclidean stage of \texttt{docs/plan.md}.
+
+\section{Formalization}
+
+\begin{itemize}
+\item \texttt{LGTLean/Reduction/FluxDuality.lean}: the duality for an arbitrary
+  incidence matrix of links and plaquettes
+  (\texttt{LGT.FluxDuality.unitarilyEquivalent\_transpose},
+  \texttt{unitarilyEquivalent\_self}).
+\item \texttt{LGTLean/Examples/CubicSelfDuality.lean}: the cubic lattice
+  (\texttt{LGT.CubicDuality.curl\_transpose}), the flux sectors
+  (\texttt{exists\_curl\_mulVec\_add\_tube\_iff},
+  \texttt{iSupIndep\_fluxSector\_and\_iSup\_eq}), the duality
+  (\texttt{unitarilyEquivalent\_twistedHamiltonian}), the self-duality
+  (\texttt{unitarilyEquivalent\_hamiltonianZN}) and that of the spectrum
+  (\texttt{finrank\_eigenspace\_hamiltonianZN}).
+\end{itemize}
+
+\end{document}

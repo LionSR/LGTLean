@@ -346,7 +346,7 @@ private abbrev auxQ (𝒜 Q V E : Type*) [Ring 𝒜] [Algebra ℂ 𝒜] [Ring Q]
 
 /-- The transformed plaquette operator from the coefficient `1` and the sign factor
 `ξ_p = X_a X_b ∏_M X` of a plaquette. -/
-private theorem smul_pathXi_mul_zString {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
+theorem smul_pathXi_mul_zString {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
     {Λ : Lattice V E}
     {O : LinkOrder Λ} (S : Setup O (AuxAlgebra (𝒜 ⊗[ℂ] Q) V E)) (q : E → Qubit →ₐ[ℂ] Q)
     (hq : Pairwise fun e e' ↦ ∀ a b, Commute (q e a) (q e' b))
