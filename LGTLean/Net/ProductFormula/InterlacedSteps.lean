@@ -62,12 +62,12 @@ multiple of `2 π`, they do nothing (`ManyBody.stepProd_mul_const_of_commute`): 
 **Comparison with the source** (Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`).
 The cancellation of the leading term is described in lines 282–315; it is made a theorem for the
 powers `C_k = C_0^k` of one unitary with `m` distinct eigenvalues, a bounded Hamiltonian and
-`𝒮 = e^{-iτ(H + V)}` (`lem:combine`, lines 446–461, and `thm:Zeno2`, lines 1284–1296): the error is
+`𝒮 = e^{-iτ(H + V)}` (`lem:combine`, lines 446–459, and `thm:Zeno2`, lines 1284–1294): the error is
 at most `2 ξ √m (‖H‖ + ‖V‖) ‖V‖ t² log r / r`, `ξ = max |sin ((φ_μ - φ_ν) / 2)|⁻¹`, beside the
 average of `V`. The proof is an induction on halves of the product. Summation by parts replaces it
 here: the logarithm and the factor `√m` are absent, `‖[H, V]‖` takes the place of `‖H‖ ‖V‖`, and no
 generator of `𝒮` is needed. For arbitrary unitaries `C_k` the source has a bound for the first-order
-product formula (lines 1357–1492), with a term `2 r² ‖𝒮 - U‖²` that is not small for an error of the
+product formula (lines 1357–1494), with a term `2 r² ‖𝒮 - U‖²` that is not small for an error of the
 order `τ` in every step, and with an average of the error over the evolution. Lamm, Lawrence and
 Yamauchi, arXiv:2005.12688, lines 128–143, give a random walk argument for random gauge
 transformations, not a theorem.

@@ -45,7 +45,7 @@ of a link when its flux changes by at most `r` within the cutoff: at most `2 κ 
 commutator of `l²` with a term that changes the flux is unbounded.
 
 *Sources.* The interlaced gauge transformations are those of Tran, Su, Carney and Taylor,
-arXiv:2006.16248, `main-arxiv.tex`, lines 722–850. The bound is not in the source.
+arXiv:2006.16248, `main-arxiv.tex`, lines 722–852. The bound is not in the source.
 -/
 
 open Finset ManyBody ProductFormula
