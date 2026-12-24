@@ -230,12 +230,11 @@ Notes:
   whole spectrum. The ground-space dimension, not in the sources, is `|Hom(π₁, G)/G|` on every
   connected lattice, computed on the square torus and on square cellulations of the surfaces of
   every genus.
-- `z2_square_scope.tex` (scope restriction, open): the strong-coupling
-  statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
-  finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
-  toric-code limit (arXiv:1407.1025, lines 249–283) on the torus without the
-  ground-space degeneracy; Wegner's duality, not in the sources, under two
-  hypotheses on the plaquettes that hold on the open rectangle.
+- `z2_square_scope.tex` (scope restriction, resolved): the strong-coupling
+  statements of arXiv:1503.02312 (lines 1075–1157) are formalized for every
+  gauge group with links in the representation basis, on every finite lattice
+  and with every matter. The spectrum, gap, ground-space degeneracy, loop
+  operators and duality of the `ℤ₂` theory go beyond the sources.
 - `zcr16_u1_strong_coupling_gap.tex` (scope restriction, open): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
   lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of

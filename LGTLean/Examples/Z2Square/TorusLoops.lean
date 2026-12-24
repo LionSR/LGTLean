@@ -41,8 +41,8 @@ The cycles `LGT.Z2.rowLoop`, `LGT.Z2.columnLoop` and their holonomies are in
 `LGTLean/Gauge/Lattices/SquareTorusWindings.lean`. The flip operators `LGT.Z2.flipOp` mention no
 torus; they are stated here, next to their only use, until a second model needs them.
 
-**Scope restriction (`ℤ₂`, square torus):** the loop operators are defined and studied for the
-group `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
+The loop operators are studied for the group `ℤ₂` on the `L × L` square torus; the sources state
+no theorem about them. See `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 

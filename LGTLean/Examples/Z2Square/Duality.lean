@@ -32,7 +32,7 @@ transitions without local order parameters*, J. Math. Phys. 12 (1971) 2259, and 
 *An introduction to lattice gauge theory and spin systems*, Rev. Mod. Phys. 51 (1979) 659.
 Here the duality is proved, not cited.
 
-**Scope restriction (open rectangle):** the isomorphism is proved under the two hypotheses on
+The isomorphism is proved under the two hypotheses on
 the plaquettes, verified for the open square lattice of a rectangle. On the torus the flux map
 is not onto (the product of all plaquette fluxes is `1`) and not every flat configuration is a
 pure gauge (the two holonomies around the torus), so the duality holds sector by sector; that is

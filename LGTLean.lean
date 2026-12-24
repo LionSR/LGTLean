@@ -150,7 +150,9 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
+import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
+import LGTLean.Models.RepBasisLattice.StrongCoupling
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination

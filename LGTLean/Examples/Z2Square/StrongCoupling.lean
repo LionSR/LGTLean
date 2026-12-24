@@ -31,10 +31,11 @@ raises the energy by a Casimir (lines 1103–1124), the flux tube between charge
 1131–1157); for `ℤ₂` the Casimir is the electric energy `1 - X` of a flipped link. The plaquette
 operator is that of arXiv:1409.3085v2, `mag` (lines 387–390).
 
-**Scope restriction (`ℤ₂`, finite lattices):** the source states the strong-coupling picture for
-a general gauge group (`cQED`, `SU(2)`) on the infinite lattice. It is formalized here for the
-group `ℤ₂` on finite lattices, and the gap for the `L × L` torus with `L ≥ 4` (for `L ≤ 3` a
-closed flux winding around the torus is shorter than a plaquette). See
+The source states the strong-coupling picture for a general gauge group; that statement is
+`LGTLean/Models/RepBasisLattice/StrongCoupling.lean`. This file adds, for the group `ℤ₂`, the
+whole gauge-invariant spectrum and the gap on the `L × L` torus with `L ≥ 4` (for `L ≤ 3` a
+closed flux winding around the torus is shorter than a plaquette), neither of them in the source.
+See
 `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
