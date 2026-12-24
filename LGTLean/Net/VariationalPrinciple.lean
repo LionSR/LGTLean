@@ -45,9 +45,9 @@ The operator may be unbounded: the curve has to be differentiable in the norm of
 
 The file states no gauge theory and belongs in QICLean.
 
-Source: Hackl, Guaita, Shi, Haegeman, Demler and Cirac, arXiv:2004.01015, for Kähler manifolds; the
-equations of motion are used in this form by Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2,
-lines 489–500.
+Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 489–500, where the equations of
+motion are used in this form; the general case of Kähler manifolds is cited there from Hackl,
+Guaita, Shi, Haegeman, Demler and Cirac (2020).
 
 ## Main definitions
 
