@@ -242,8 +242,8 @@ theorem inner_linkL2_single (J K : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) 
 /-- **The map of the link space into `L²(SU(2))` preserves inner products**:
 `⟪W Ψ, W Φ⟫_{L²(SU(2), μ)} = ⟨Ψ, Φ⟩` for every left invariant probability measure `μ`, with the
 inner product `LGT.SU2Irreps.linkInnerHom` of the link space, in which the states `|j a b⟩` are
-orthonormal. This is the normalization of the non-Abelian Fourier transform, "following from the
-great orthogonality theorem" (arXiv:1409.3085v2, lines 92–98). -/
+orthonormal. This is the normalization of the non-Abelian Fourier transform, which "follows from
+the great orthogonality theorem" (arXiv:1409.3085v2, line 98). -/
 theorem inner_linkL2 (Ψ Φ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :
     inner ℂ (linkL2 μ Ψ) (linkL2 μ Φ) = linkInnerHom Ψ Φ := by
   have hsingle : ∀ (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) K Y,

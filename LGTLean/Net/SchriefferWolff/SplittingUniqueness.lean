@@ -26,7 +26,9 @@ Conversely, if `T` and `T'` are two transformations with perturbations `K`, `K'`
 `𝒟` and `(‖K‖ + ‖K'‖) ℓ < 1`, then `T' T⁻¹` is in the range of `𝒟`
 (`ManyBody.BlockSplitting.mem_range_diag`), under the assumption that `L` is linear over the range
 of `𝒟`. All block-diagonalizations are therefore given by one of them and the invertible
-block-diagonal elements.
+block-diagonal elements. If one of the two transformations leaves an off-diagonal remainder,
+`T' T⁻¹` is block-diagonal up to a multiple of the remainder
+(`ManyBody.BlockSplitting.norm_sub_diag_le_of_mem_graph`).
 
 The file states no gauge theory and belongs in QICLean. The statements are not in the sources;
 for two blocks, Bravyi, DiVincenzo and Loss, arXiv:1105.0675, `longSWpaper_v5.tex`, lines
@@ -478,6 +480,31 @@ theorem mul_mem_graph (hδ : IsClosedDerivation δ) {T V K u u' : A}
     mul_assoc u K]
 
 omit [CompleteSpace A] in
+/-- **Approximate solutions**: let `L` be linear over the range of `𝒟` from both sides. If `u`
+intertwines two block-diagonal perturbations up to an error `F`, `δ(u) = u K - K' u - F`, then
+`(1 - (‖K‖ + ‖K'‖) ℓ) ‖u - 𝒟 u‖ ≤ ℓ ‖F‖`: the element `u` is block-diagonal up to a multiple of the
+error. -/
+theorem norm_sub_diag_le_of_mem_graph (hP : P.IsReduced) (hL : ∀ X, ‖P.prim X‖ ≤ ℓ * ‖X‖)
+    (hl : ∀ K ∈ Set.range P.diag, ∀ X, P.prim (K * X) = K * P.prim X)
+    (hr : ∀ K ∈ Set.range P.diag, ∀ X, P.prim (X * K) = P.prim X * K) {u K K' F : A}
+    (hK : K ∈ Set.range P.diag) (hK' : K' ∈ Set.range P.diag)
+    (h : (u, u * K - K' * u - F) ∈ δ.graph) :
+    (1 - (‖K‖ + ‖K'‖) * ℓ) * ‖u - P.diag u‖ ≤ ℓ * ‖F‖ := by
+  set w := u - P.diag u with hw
+  have h1 : w = P.prim w * K - K' * P.prim w - P.prim F := by
+    have h2 : P.prim w = P.prim u := by rw [hw, map_sub, hP.prim_diag, sub_zero]
+    rw [h2, ← hr K hK, ← hl K' hK', ← map_sub, ← map_sub, hP.prim_apply h]
+  have h3 : ‖w‖ ≤ (‖K‖ + ‖K'‖) * ℓ * ‖w‖ + ℓ * ‖F‖ := by
+    calc ‖w‖ ≤ ‖P.prim w * K‖ + ‖K' * P.prim w‖ + ‖P.prim F‖ :=
+          (congrArg norm h1).le.trans ((norm_sub_le _ _).trans (by gcongr; exact norm_sub_le _ _))
+      _ ≤ ‖P.prim w‖ * ‖K‖ + ‖K'‖ * ‖P.prim w‖ + ℓ * ‖F‖ :=
+          add_le_add (add_le_add (norm_mul_le _ _) (norm_mul_le _ _)) (hL F)
+      _ = (‖K‖ + ‖K'‖) * ‖P.prim w‖ + ℓ * ‖F‖ := by ring
+      _ ≤ (‖K‖ + ‖K'‖) * (ℓ * ‖w‖) + ℓ * ‖F‖ := by gcongr; exact hL w
+      _ = _ := by ring
+  linarith
+
+omit [CompleteSpace A] in
 /-- **All solutions**: let `L` be linear over the range of `𝒟` from both sides. If `u` intertwines
 two block-diagonal perturbations, `δ(u) = u K - K' u`, and `(‖K‖ + ‖K'‖) ℓ < 1`, then `u` is
 block-diagonal. For two transformations `T`, `T'` of the same `H₀ + V` this applies to
@@ -487,19 +514,10 @@ theorem mem_range_diag (hP : P.IsReduced) (hL : ∀ X, ‖P.prim X‖ ≤ ℓ * 
     (hr : ∀ K ∈ Set.range P.diag, ∀ X, P.prim (X * K) = P.prim X * K) {u K K' : A}
     (hK : K ∈ Set.range P.diag) (hK' : K' ∈ Set.range P.diag) (hs : (‖K‖ + ‖K'‖) * ℓ < 1)
     (h : (u, u * K - K' * u) ∈ δ.graph) : u ∈ Set.range P.diag := by
-  refine ⟨u, ?_⟩
-  set w := u - P.diag u with hw
-  have h1 : w = P.prim w * K - K' * P.prim w := by
-    have h2 : P.prim w = P.prim u := by rw [hw, map_sub, hP.prim_diag, sub_zero]
-    rw [h2, ← hr K hK, ← hl K' hK', ← map_sub, hP.prim_apply h]
-  have h3 : ‖w‖ ≤ (‖K‖ + ‖K'‖) * ℓ * ‖w‖ := by
-    calc ‖w‖ ≤ ‖P.prim w * K‖ + ‖K' * P.prim w‖ := (congrArg norm h1).le.trans (norm_sub_le _ _)
-      _ ≤ ‖P.prim w‖ * ‖K‖ + ‖K'‖ * ‖P.prim w‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-      _ = (‖K‖ + ‖K'‖) * ‖P.prim w‖ := by ring
-      _ ≤ (‖K‖ + ‖K'‖) * (ℓ * ‖w‖) := by gcongr; exact hL w
-      _ = _ := by ring
-  have h4 : ‖w‖ = 0 := by nlinarith [norm_nonneg w]
-  exact (sub_eq_zero.mp (norm_eq_zero.mp h4)).symm
+  have h1 := norm_sub_diag_le_of_mem_graph hP hL hl hr hK hK' (F := 0) (by rwa [sub_zero])
+  rw [norm_zero, mul_zero] at h1
+  have h2 : ‖u - P.diag u‖ = 0 := by nlinarith [norm_nonneg (u - P.diag u)]
+  exact ⟨u, (sub_eq_zero.mp (norm_eq_zero.mp h2)).symm⟩
 
 end BlockSplitting
 

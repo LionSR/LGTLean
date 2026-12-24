@@ -328,6 +328,7 @@ import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
 import LGTLean.Models.SU2Lattice.SpinPicture
 import LGTLean.Models.SU2Lattice.StaticString
+import LGTLean.Models.SU2Lattice.StrongCouplingEffective
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.Trotter
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
@@ -365,6 +366,7 @@ import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
+import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
@@ -450,6 +452,7 @@ import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightRecursion
+import LGTLean.Net.HermitianNorm
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.Leakage.Adjoint
@@ -500,8 +503,11 @@ import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.Iteration
 import LGTLean.Net.LocalSchriefferWolff.LocalObservables
 import LGTLean.Net.LocalSchriefferWolff.LocalObservablesOptimality
+import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
+import LGTLean.Net.LocalSchriefferWolff.RegionComparison
 import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
+import LGTLean.Net.LocalSchriefferWolff.SecondOrder
 import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
@@ -534,12 +540,15 @@ import LGTLean.Net.ProductFormula.InterlacedObservable
 import LGTLean.Net.ProductFormula.InterlacedSteps
 import LGTLean.Net.ProductFormula.InvariantObservable
 import LGTLean.Net.ProductFormula.LightConeObservable
+import LGTLean.Net.ProductFormula.LocalChargeOrder
 import LGTLean.Net.ProductFormula.LocalChargeSteps
 import LGTLean.Net.ProductFormula.LocalGroupProtection
 import LGTLean.Net.ProductFormula.LocalInterlacing
 import LGTLean.Net.ProductFormula.LocalObservable
+import LGTLean.Net.ProductFormula.LocalOrder
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
+import LGTLean.Net.ProductFormula.LocalUnboundedOrder
 import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.Order
@@ -588,6 +597,7 @@ import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.SchriefferWolff.Splitting
 import LGTLean.Net.SchriefferWolff.SplittingBlocks
+import LGTLean.Net.SchriefferWolff.SplittingComparison
 import LGTLean.Net.SchriefferWolff.SplittingInvariance
 import LGTLean.Net.SchriefferWolff.SplittingOrders
 import LGTLean.Net.SchriefferWolff.SplittingSpectral
@@ -813,6 +823,7 @@ import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
 import LGTLean.Reduction.Digital.UntruncatedLocalObservable
+import LGTLean.Reduction.Digital.UntruncatedLocalOrder
 import LGTLean.Reduction.Digital.UntruncatedOrder
 import LGTLean.Reduction.Digital.UntruncatedTrotter
 import LGTLean.Reduction.Digital.ZNFourier
@@ -870,6 +881,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GaussPenaltyColouring
 import LGTLean.Reduction.GaussPenaltyConservation
+import LGTLean.Reduction.GaussPenaltyEffective
 import LGTLean.Reduction.GaussPenaltyLattice
 import LGTLean.Reduction.GaussPenaltyLinkHopping
 import LGTLean.Reduction.GaussPenaltyObservables
