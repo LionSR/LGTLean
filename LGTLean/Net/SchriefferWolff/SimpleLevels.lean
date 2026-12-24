@@ -46,6 +46,46 @@ theorem mem_graph_closure_of_inner (h : IsCompactResolvent J T s R) {x y : 𝓗}
   rw [inner_sub_left, h.inner_apply, h.apply_add, inner_add_left, inner_add_right, inner_smul_left,
     inner_smul_right, Complex.conj_ofReal, hxy, sub_self]
 
+/-- The eigenvectors of the closure of `T` are the combinations of the vectors `v_k` of a basis of
+eigenvectors with the same eigenvalue; for a simple eigenvalue `m_k`, the multiples of `v_k`. -/
+theorem eq_smul_of_mem_graph_closure (h : IsCompactResolvent J T s R) {κ : Type*}
+    (v : HilbertBasis κ ℂ 𝓗) {m : κ → ℝ}
+    (hv : ∀ k, (v k, (m k : ℂ) • v k) ∈ (operatorOn J T).closure.graph) {x : 𝓗} (hx : x ≠ 0)
+    {z : ℂ} (hz : (x, z • x) ∈ (operatorOn J T).closure.graph) :
+    ∃ k, z = m k ∧ ((∀ i, m i = m k → i = k) → x = v.repr x k • v k) := by
+  classical
+  have h1 : ∀ k, z * v.repr x k = m k * v.repr x k := fun k ↦ by
+    rw [← (h.mem_graph_closure_iff_repr v hv x (z • x)).mp hz k, map_smul]
+    rfl
+  obtain ⟨k, hk⟩ : ∃ k, v.repr x k ≠ 0 := by
+    by_contra! h2
+    exact hx (v.repr.injective (lp.ext (funext fun k ↦ by rw [h2, map_zero]; rfl)))
+  have hzk := mul_right_cancel₀ hk (h1 k)
+  refine ⟨k, hzk, fun hs ↦ v.repr.injective (lp.ext (funext fun i ↦ ?_))⟩
+  rw [map_smul, lp.coeFn_smul, Pi.smul_apply, v.repr_self, smul_eq_mul]
+  by_cases hik : i = k
+  · rw [hik, lp.single_apply_self, mul_one]
+  · rw [lp.single_apply_ne _ _ _ hik, mul_zero]
+    by_contra h2
+    refine hik (hs i ?_)
+    have h3 := mul_right_cancel₀ h2 (h1 i)
+    rw [hzk] at h3
+    exact_mod_cast h3.symm
+
+/-- The spectrum is the set of the eigenvalues of a basis of eigenvectors. -/
+theorem spectrumSet_closure_eq_range [CompleteSpace 𝓗] (h : IsCompactResolvent J T s R)
+    {κ : Type*} (v : HilbertBasis κ ℂ 𝓗) {m : κ → ℝ}
+    (hv : ∀ k, (v k, (m k : ℂ) • v k) ∈ (operatorOn J T).closure.graph) :
+    spectrumSet (operatorOn J T).closure = Set.range fun k ↦ (m k : ℂ) := by
+  ext z
+  rw [h.mem_spectrumSet_iff]
+  constructor
+  · rintro ⟨x, hx, hz⟩
+    obtain ⟨k, hk, -⟩ := h.eq_smul_of_mem_graph_closure v hv hx hz
+    exact ⟨k, hk.symm⟩
+  · rintro ⟨k, rfl⟩
+    exact ⟨v k, v.orthonormal.ne_zero k, hv k⟩
+
 /-- **All eigenvalues of a perturbed operator with simple levels.** Let `T b_k = ω_k b_k + A b_k` in
 an orthonormal basis of the algebraic domain, with `|ω_i - ω_k| ≥ δ` for `i ≠ k`, and let `A` be
 symmetric with `‖A x‖ ≤ C ‖x‖` and `15 π C ≤ 2 δ`. If the closure of `T` has a compact resolvent, it
