@@ -26,6 +26,11 @@ makes it local. With
 * `‖V₁(t) X V₁(t)* - V₀(t) X V₀(t)*‖ ≤ ∫₀ᵗ sup_r ‖[[K_r(s), G(s)], V_r(s) X V_r(s)*]‖ ds`
   (`ManyBody.norm_conj_evolution_sub_le_of_primitive`).
 
+The same bounds hold after a bounded linear map, for example the evaluation at a vector or the
+expectation in a state (`ManyBody.norm_apply_evolution_sub_le_of_primitive`,
+`ManyBody.norm_apply_star_conj_evolution_sub_le_of_primitive`): for unbounded energies the
+commutator is estimated on states with moments only.
+
 **Proof.** The derivative of `V_r(t)` with respect to `r` is `-i V_r(t) ∫₀ᵗ V_r* (K₁ - K₀) V_r`
 (`ManyBody.hasDerivAt_evolution`), and since `G(0) = G(t) = 0` and
 `(V_r* G V_r)' = V_r* (K₁ - K₀ + i [K_r, G]) V_r`, an integration by parts turns it into
@@ -134,6 +139,21 @@ theorem norm_integral_sub_mean_le {τ ω L : ℝ} (hτ : 0 < τ)
       (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_sub (by simp) (Continuous.intervalIntegrable (by fun_prop) _ _)]
   simp only [intervalIntegral.integral_const, integral_id, smul_eq_mul]
+  field_simp
+  ring
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] hf in
+/-- The integral of the bound of the primitive over a step. -/
+theorem integral_primitive_bound {τ ω L : ℝ} (hτ : 0 < τ) :
+    ∫ s in (0 : ℝ)..τ, (ω / τ + L / 2) * (s * (τ - s)) = ω * τ ^ 2 / 6 + L * τ ^ 3 / 12 := by
+  have h1 : ∀ s, HasDerivAt (fun s : ℝ ↦ (ω / τ + L / 2) * (τ * s ^ 2 / 2 - s ^ 3 / 3))
+      ((ω / τ + L / 2) * (s * (τ - s))) s := fun s ↦ by
+    refine ((((hasDerivAt_pow 2 s).const_mul τ).div_const 2).sub
+      ((hasDerivAt_pow 3 s).div_const 3)).const_mul _ |>.congr_deriv ?_
+    push_cast
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ h1 s)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
   field_simp
   ring
 
@@ -247,6 +267,14 @@ private theorem aestronglyMeasurable_star_mul_mul {V W D : ℝ → A} (hV : Cont
     (hW : Continuous W) (hD : AEStronglyMeasurable D volume) :
     AEStronglyMeasurable (fun s ↦ star (V s) * D s * W s) volume :=
   (hV.star.aestronglyMeasurable.mul hD).mul hW.aestronglyMeasurable
+
+/-- The commutator with an integral of conjugates `v* C v`, `v` unitary. -/
+private theorem star_mul_mul_commutator {v : A} (hv : v ∈ unitary A) (C X : A) :
+    star v * C * v * X - X * (star v * C * v) = star v * ⁅C, v * X * star v⁆ * v := by
+  have h5 := (Unitary.mem_iff.mp hv).1
+  rw [Ring.lie_def]
+  simp only [mul_sub, sub_mul, mul_assoc, h5, mul_one]
+  rw [← mul_assoc (star v) v, h5, one_mul]
 
 section Two
 
@@ -477,6 +505,78 @@ variable {V₀ V₁ : ℝ → A} (hV₀ : IsEvolution K₀ V₀) (hV₁ : IsEvol
   (hG : ∫ s in (0 : ℝ)..t, (K₁ s - K₀ s) = 0) {b : ℝ → ℝ} (hb : IntervalIntegrable b volume 0 t)
 include hV₀ hV₁ ht hG hb
 
+omit ht hb in
+/-- The evolutions `V_r` of the generators between `K₀` and `K₁`, and their derivatives with respect
+to `r`: `d/dr V_r(t) = -V_r(t) P_r` with the skew `P_r = ∫₀ᵗ V_r* [K_r, G] V_r`. -/
+private theorem exists_family : ∃ V : ℝ → ℝ → A,
+    (∀ r, IsEvolution (fun s ↦ lineMap (K₀ s) (K₁ s) r) (V r)) ∧ V 0 = V₀ ∧ V 1 = V₁ ∧
+    (∀ r s, V r s ∈ unitary A) ∧ ∀ r,
+      IntervalIntegrable (fun s ↦ star (V r s) *
+        ⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆ * V r s) volume 0 t ∧
+      star (∫ s in (0 : ℝ)..t, star (V r s) *
+        ⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆ * V r s) =
+        -∫ s in (0 : ℝ)..t, star (V r s) *
+          ⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆ * V r s ∧
+      HasDerivAt (fun r ↦ V r t) (-(V r t * ∫ s in (0 : ℝ)..t, star (V r s) *
+        ⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆ * V r s)) r := by
+  choose V hV using fun r ↦ exists_isEvolution (aestronglyMeasurable_lineMap h0 h1 r)
+    (norm_lineMap_le hM0 hM1 r)
+  have hu := fun r ↦ (hV r).mem_unitary (aestronglyMeasurable_lineMap h0 h1 r)
+    (norm_lineMap_le hM0 hM1 r) (isSelfAdjoint_lineMap hs0 hs1 r)
+  have hsaG := isSelfAdjoint_primitive hs0 hs1
+  obtain ⟨hGl, -⟩ := primitive_facts h0 h1 hM0 hM1
+  set G : ℝ → A := fun t ↦ ∫ s in (0 : ℝ)..t, (K₁ s - K₀ s) with hGdef
+  have hGc := hGl.continuous
+  refine ⟨V, hV, (by simpa using hV 0 : IsEvolution K₀ (V 0)).unique h0 hM0 hs0 hV₀,
+    (by simpa using hV 1 : IsEvolution K₁ (V 1)).unique h1 hM1 hs1 hV₁, hu,
+    fun r ↦ ⟨?_, ?_, ?_⟩⟩
+  · have hm := aestronglyMeasurable_lineMap h0 h1 r
+    have hn := norm_lineMap_le hM0 hM1 r
+    refine intervalIntegrable_of_norm_le (u := fun s ↦ 2 * ((|r| * (2 * M) + M) * ‖G s‖))
+      (aestronglyMeasurable_star_mul_mul (hV r).continuous (hV r).continuous
+        ((hm.mul hGc.aestronglyMeasurable).sub (hGc.aestronglyMeasurable.mul hm)))
+      (by fun_prop) (fun s ↦ ?_) _ _
+    rw [CStarRing.norm_mul_mem_unitary _ (hu r s),
+      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu r s))]
+    change ‖lineMap (K₀ s) (K₁ s) r * G s - G s * lineMap (K₀ s) (K₁ s) r‖ ≤ _
+    have h2 := mul_le_mul_of_nonneg_right (hn s) (norm_nonneg (G s))
+    linarith [norm_sub_le (lineMap (K₀ s) (K₁ s) r * G s) (G s * lineMap (K₀ s) (K₁ s) r),
+      norm_mul_le (lineMap (K₀ s) (K₁ s) r) (G s), norm_mul_le (G s) (lineMap (K₀ s) (K₁ s) r),
+      mul_comm ‖G s‖ ‖lineMap (K₀ s) (K₁ s) r‖]
+  · rw [star_intervalIntegral]
+    have h2 : ∀ v k g : A, star k = k → star g = g →
+        star (star v * ⁅k, g⁆ * v) = -(star v * ⁅k, g⁆ * v) := fun v k g hk hg ↦ by
+      rw [star_mul, star_mul, star_star, Ring.lie_def, star_sub, star_mul, star_mul, hk, hg]
+      noncomm_ring
+    rw [← intervalIntegral.integral_neg]
+    exact intervalIntegral.integral_congr fun s _ ↦
+      h2 _ _ _ (isSelfAdjoint_lineMap hs0 hs1 r s).star_eq (hsaG s).star_eq
+  · refine (hasDerivAt_evolution h0 h1 hM0 hM1 hs0 hs1 hV r t).congr_deriv ?_
+    rw [integral_star_mul_mul_eq h0 h1 hM0 hM1 hs0 hs1 (hV r) hG, mul_neg, mul_smul_comm, smul_neg,
+      smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg]
+
+/-- **Two generators with the same integral over `[0, t]`, under a linear map.** Let
+`G(s) = ∫₀ˢ (K₁ - K₀)`, with `G(t) = 0`, and let `L` be linear and bounded, for example the
+evaluation at a vector. If `‖L(V(t) V(s)* [K_r(s), G(s)] V(s))‖ ≤ b(s)` for `0 ≤ r ≤ 1`,
+`K_r = (1 - r) K₀ + r K₁` and the evolution `V` of `K_r`, then `‖L(V₁(t)) - L(V₀(t))‖ ≤ ∫₀ᵗ b`. -/
+theorem norm_apply_evolution_sub_le_of_primitive {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [CompleteSpace F] (L : A →L[ℝ] F)
+    (hC : ∀ r ∈ Icc (0 : ℝ) 1, ∀ V, IsEvolution (fun s ↦ lineMap (K₀ s) (K₁ s) r) V →
+      ∀ s ∈ Ioc 0 t, ‖L (V t * (star (V s) *
+        ⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆ * V s))‖ ≤ b s) :
+    ‖L (V₁ t) - L (V₀ t)‖ ≤ ∫ s in (0 : ℝ)..t, b s := by
+  obtain ⟨V, hV, e0, e1, -, hd⟩ := exists_family h0 h1 hM0 hM1 hs0 hs1 hV₀ hV₁ hG
+  have key := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (C := ∫ s in (0 : ℝ)..t, b s)
+    (fun r _ ↦ (L.hasFDerivAt.comp_hasDerivAt r (hd r).2.2).hasDerivWithinAt)
+    (fun r hr ↦ ?_) (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
+  · simpa [e0, e1] using key
+  · have h3 := (L.comp (ContinuousLinearMap.mul ℝ A (V r t))).intervalIntegral_comp_comm (hd r).1
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply'] at h3
+    rw [map_neg, norm_neg, ← h3]
+    exact intervalIntegral.norm_integral_le_of_norm_le ht
+      (.of_forall fun s hs ↦ hC r hr _ (hV r) s hs) hb
+
 /-- **Two generators with the same integral over `[0, t]`.** Let `G(s) = ∫₀ˢ (K₁ - K₀)`, with
 `G(t) = 0`. If `‖[(1 - r) K₀(s) + r K₁(s), G(s)]‖ ≤ b(s)` for `0 ≤ r ≤ 1`, then
 `‖V₁(t) - V₀(t)‖ ≤ ∫₀ᵗ b`. -/
@@ -484,24 +584,14 @@ theorem norm_evolution_sub_le_of_primitive
     (hC : ∀ r ∈ Icc (0 : ℝ) 1, ∀ s ∈ Ioc 0 t,
       ‖⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆‖ ≤ b s) :
     ‖V₁ t - V₀ t‖ ≤ ∫ s in (0 : ℝ)..t, b s := by
-  choose V hV using fun r ↦ exists_isEvolution (aestronglyMeasurable_lineMap h0 h1 r)
-    (norm_lineMap_le hM0 hM1 r)
-  have hu := fun r ↦ (hV r).mem_unitary (aestronglyMeasurable_lineMap h0 h1 r)
+  refine norm_apply_evolution_sub_le_of_primitive h0 h1 hM0 hM1 hs0 hs1 hV₀ hV₁ ht hG hb
+    (.id ℝ A) fun r hr V hV s hs ↦ ?_
+  have hu := hV.mem_unitary (aestronglyMeasurable_lineMap h0 h1 r)
     (norm_lineMap_le hM0 hM1 r) (isSelfAdjoint_lineMap hs0 hs1 r)
-  have e0 : V 0 = V₀ := (by simpa using hV 0 : IsEvolution K₀ (V 0)).unique h0 hM0 hs0 hV₀
-  have e1 : V 1 = V₁ := (by simpa using hV 1 : IsEvolution K₁ (V 1)).unique h1 hM1 hs1 hV₁
-  have key := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (C := ∫ s in (0 : ℝ)..t, b s)
-    (fun r _ ↦ (hasDerivAt_evolution h0 h1 hM0 hM1 hs0 hs1 hV r t).hasDerivWithinAt)
-    (fun r hr ↦ ?_) (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
-  · simpa [e0, e1] using key
-  · rw [norm_neg, norm_smul, Complex.norm_I, one_mul, CStarRing.norm_mem_unitary_mul _ (hu r t),
-      integral_star_mul_mul_eq h0 h1 hM0 hM1 hs0 hs1 (hV r) hG, norm_neg, norm_smul,
-      Complex.norm_I, one_mul]
-    refine intervalIntegral.norm_integral_le_of_norm_le ht (.of_forall fun s hs ↦ ?_) hb
-    rw [CStarRing.norm_mul_mem_unitary _ (hu r s),
-      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu r s))]
-    exact hC r hr s hs
+  rw [ContinuousLinearMap.id_apply, CStarRing.norm_mem_unitary_mul _ (hu t),
+    CStarRing.norm_mul_mem_unitary _ (hu s),
+    CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu s))]
+  exact hC r hr s hs
 
 /-- **Two generators with the same integral over `[0, t]`, on one element.** Let
 `G(s) = ∫₀ˢ (K₁ - K₀)`, with `G(t) = 0`. If
@@ -513,72 +603,58 @@ theorem norm_conj_evolution_sub_le_of_primitive (X : A)
       ∀ s ∈ Ioc 0 t, ‖⁅⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆,
         V s * X * star (V s)⁆‖ ≤ b s) :
     ‖V₁ t * X * star (V₁ t) - V₀ t * X * star (V₀ t)‖ ≤ ∫ s in (0 : ℝ)..t, b s := by
-  choose V hV using fun r ↦ exists_isEvolution (aestronglyMeasurable_lineMap h0 h1 r)
-    (norm_lineMap_le hM0 hM1 r)
-  have hu := fun r ↦ (hV r).mem_unitary (aestronglyMeasurable_lineMap h0 h1 r)
-    (norm_lineMap_le hM0 hM1 r) (isSelfAdjoint_lineMap hs0 hs1 r)
-  have e0 : V 0 = V₀ := (by simpa using hV 0 : IsEvolution K₀ (V 0)).unique h0 hM0 hs0 hV₀
-  have e1 : V 1 = V₁ := (by simpa using hV 1 : IsEvolution K₁ (V 1)).unique h1 hM1 hs1 hV₁
-  have hsaG := isSelfAdjoint_primitive hs0 hs1
-  obtain ⟨hGl, -⟩ := primitive_facts h0 h1 hM0 hM1
-  set G : ℝ → A := fun t ↦ ∫ s in (0 : ℝ)..t, (K₁ s - K₀ s) with hGdef
-  have hGc := hGl.continuous
-  -- the derivative with respect to `r`
-  set P : ℝ → A := fun r ↦ ∫ s in (0 : ℝ)..t,
-    star (V r s) * ⁅lineMap (K₀ s) (K₁ s) r, G s⁆ * V r s with hP
-  have hd : ∀ r, HasDerivAt (fun r ↦ V r t) (-(V r t * P r)) r := fun r ↦ by
-    refine (hasDerivAt_evolution h0 h1 hM0 hM1 hs0 hs1 hV r t).congr_deriv ?_
-    rw [integral_star_mul_mul_eq h0 h1 hM0 hM1 hs0 hs1 (hV r) hG, mul_neg, mul_smul_comm, smul_neg,
-      smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg]
-  have hPs : ∀ r, star (P r) = -P r := fun r ↦ by
-    rw [hP, star_intervalIntegral]
-    have h2 : ∀ v k g : A, star k = k → star g = g →
-        star (star v * ⁅k, g⁆ * v) = -(star v * ⁅k, g⁆ * v) := fun v k g hk hg ↦ by
-      rw [star_mul, star_mul, star_star, Ring.lie_def, star_sub, star_mul, star_mul, hk, hg]
-      noncomm_ring
-    rw [← intervalIntegral.integral_neg]
-    exact intervalIntegral.integral_congr fun s _ ↦
-      h2 _ _ _ (isSelfAdjoint_lineMap hs0 hs1 r s).star_eq (hsaG s).star_eq
+  obtain ⟨V, hV, e0, e1, hu, hd⟩ := exists_family h0 h1 hM0 hM1 hs0 hs1 hV₀ hV₁ hG
   have key := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
     (C := ∫ s in (0 : ℝ)..t, b s)
-    (fun r _ ↦ (((hd r).mul_const X).fun_mul (hd r).star).hasDerivWithinAt)
+    (fun r _ ↦ (((hd r).2.2.mul_const X).fun_mul (hd r).2.2.star).hasDerivWithinAt)
     (fun r hr ↦ ?_) (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
   · simpa [e0, e1] using key
-  · have hm := aestronglyMeasurable_lineMap h0 h1 r
-    have hn := norm_lineMap_le hM0 hM1 r
-    have h2 : -(V r t * P r) * X * star (V r t) + V r t * X * star (-(V r t * P r)) =
-        -(V r t * (P r * X - X * P r) * star (V r t)) := by
-      rw [star_neg, star_mul, hPs]
+  · have h2 : ∀ v P : A, star P = -P → -(v * P) * X * star v + v * X * star (-(v * P)) =
+        -(v * (P * X - X * P) * star v) := fun v P hP ↦ by
+      rw [star_neg, star_mul, hP]
       noncomm_ring
-    have hi : IntervalIntegrable (fun s ↦ star (V r s) * ⁅lineMap (K₀ s) (K₁ s) r, G s⁆ * V r s)
-        volume 0 t := by
-      refine intervalIntegrable_of_norm_le (u := fun s ↦ 2 * ((|r| * (2 * M) + M) * ‖G s‖))
-        (aestronglyMeasurable_star_mul_mul (hV r).continuous (hV r).continuous
-          ((hm.mul hGc.aestronglyMeasurable).sub (hGc.aestronglyMeasurable.mul hm)))
-        (by fun_prop) (fun s ↦ ?_) _ _
-      rw [CStarRing.norm_mul_mem_unitary _ (hu r s),
-        CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu r s))]
-      change ‖lineMap (K₀ s) (K₁ s) r * G s - G s * lineMap (K₀ s) (K₁ s) r‖ ≤ _
-      have h2 := mul_le_mul_of_nonneg_right (hn s) (norm_nonneg (G s))
-      linarith [norm_sub_le (lineMap (K₀ s) (K₁ s) r * G s) (G s * lineMap (K₀ s) (K₁ s) r),
-        norm_mul_le (lineMap (K₀ s) (K₁ s) r) (G s), norm_mul_le (G s) (lineMap (K₀ s) (K₁ s) r),
-        mul_comm ‖G s‖ ‖lineMap (K₀ s) (K₁ s) r‖]
     have h3 := (((ContinuousLinearMap.mul ℝ A).flip X) -
-      ContinuousLinearMap.mul ℝ A X).intervalIntegral_comp_comm hi
+      ContinuousLinearMap.mul ℝ A X).intervalIntegral_comp_comm (hd r).1
     simp only [_root_.sub_apply, ContinuousLinearMap.flip_apply,
       ContinuousLinearMap.mul_apply'] at h3
-    rw [h2, norm_neg, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu r t)),
-      CStarRing.norm_mem_unitary_mul _ (hu r t), hP, ← h3]
+    rw [h2 _ _ (hd r).2.1, norm_neg, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu r t)),
+      CStarRing.norm_mem_unitary_mul _ (hu r t), ← h3]
     refine intervalIntegral.norm_integral_le_of_norm_le ht (.of_forall fun s hs ↦ ?_) hb
-    have h4 : star (V r s) * ⁅lineMap (K₀ s) (K₁ s) r, G s⁆ * V r s * X -
-        X * (star (V r s) * ⁅lineMap (K₀ s) (K₁ s) r, G s⁆ * V r s) =
-        star (V r s) * ⁅⁅lineMap (K₀ s) (K₁ s) r, G s⁆, V r s * X * star (V r s)⁆ * V r s := by
-      have h5 := (Unitary.mem_iff.mp (hu r s)).1
-      rw [Ring.lie_def ⁅_, _⁆]
-      simp only [mul_sub, sub_mul, mul_assoc, h5, mul_one]
-      rw [← mul_assoc (star (V r s)) (V r s), h5, one_mul]
-    rw [h4, CStarRing.norm_mul_mem_unitary _ (hu r s),
+    rw [star_mul_mul_commutator (hu r s), CStarRing.norm_mul_mem_unitary _ (hu r s),
       CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu r s))]
+    exact hC r hr _ (hV r) s hs
+
+/-- **Two generators with the same integral over `[0, t]`, in the Heisenberg picture and under a
+linear map**, for example the expectation in a state. Let `G(s) = ∫₀ˢ (K₁ - K₀)`, with `G(t) = 0`,
+and `X(s) = V(s) V(t)* X V(t) V(s)*`. If `‖L(V(s)* [[K_r(s), G(s)], X(s)] V(s))‖ ≤ b(s)` for
+`0 ≤ r ≤ 1`, `K_r = (1 - r) K₀ + r K₁` and the evolution `V` of `K_r`, then
+`‖L(V₁(t)* X V₁(t)) - L(V₀(t)* X V₀(t))‖ ≤ ∫₀ᵗ b`. -/
+theorem norm_apply_star_conj_evolution_sub_le_of_primitive {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [CompleteSpace F] (L : A →L[ℝ] F) (X : A)
+    (hC : ∀ r ∈ Icc (0 : ℝ) 1, ∀ V, IsEvolution (fun s ↦ lineMap (K₀ s) (K₁ s) r) V →
+      ∀ s ∈ Ioc 0 t, ‖L (star (V s) *
+        ⁅⁅lineMap (K₀ s) (K₁ s) r, ∫ u in (0 : ℝ)..s, (K₁ u - K₀ u)⁆,
+          V s * (star (V t) * X * V t) * star (V s)⁆ * V s)‖ ≤ b s) :
+    ‖L (star (V₁ t) * X * V₁ t) - L (star (V₀ t) * X * V₀ t)‖ ≤ ∫ s in (0 : ℝ)..t, b s := by
+  obtain ⟨V, hV, e0, e1, hu, hd⟩ := exists_family h0 h1 hM0 hM1 hs0 hs1 hV₀ hV₁ hG
+  have key := (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (C := ∫ s in (0 : ℝ)..t, b s)
+    (fun r _ ↦ (L.hasFDerivAt.comp_hasDerivAt r
+      (((hd r).2.2.star.mul_const X).fun_mul (hd r).2.2)).hasDerivWithinAt)
+    (fun r hr ↦ ?_) (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
+  · simpa [e0, e1] using key
+  · have h2 : ∀ v P : A, star P = -P → star (-(v * P)) * X * v + star v * X * -(v * P) =
+        P * (star v * X * v) - star v * X * v * P := fun v P hP ↦ by
+      rw [star_neg, star_mul, hP]
+      noncomm_ring
+    have h3 := (L.comp (((ContinuousLinearMap.mul ℝ A).flip (star (V r t) * X * V r t)) -
+      ContinuousLinearMap.mul ℝ A
+        (star (V r t) * X * V r t))).intervalIntegral_comp_comm (hd r).1
+    simp only [ContinuousLinearMap.comp_apply, _root_.sub_apply, ContinuousLinearMap.flip_apply,
+      ContinuousLinearMap.mul_apply'] at h3
+    rw [h2 _ _ (hd r).2.1, ← h3]
+    refine intervalIntegral.norm_integral_le_of_norm_le ht (.of_forall fun s hs ↦ ?_) hb
+    rw [star_mul_mul_commutator (hu r s)]
     exact hC r hr _ (hV r) s hs
 
 end Evolution

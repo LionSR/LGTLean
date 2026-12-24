@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.StrongLimit
-import LGTLean.Net.ProductFormula.PowerMoments
+import LGTLean.Net.ProductFormula.StepGrowth
 
 /-!
 # The Trotter error of any order with unbounded energies
@@ -65,70 +65,39 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
   {K Y J : Type*} [Fintype K] [DecidableEq K] [Fintype Y] {H : K → E →L[ℂ] E} {h : Y → E →L[ℂ] E}
   {grp : Y → K} {Φ : J → E → ℝ → Prop} {β : J → K → ℝ} {l : List (ℝ × K)} {γ : ℝ} {p : ℕ}
 
-/-- **The error of a product formula on a state, by a seminorm on states of slowly growing
-moments.** Let `H_k` be bounded self-adjoint operators, sums of terms `h_y`, and let `𝒮` be a
-product formula of order `p ≥ 1` for them, with `∑_{j : k_j = k} |a_j| ≤ γ`. Let `Φ_j z C` be bounds
-of the vectors `z` that grow at most by the factor `e^{|s| β_{jk}}` under `e^{-isH_k}`, with
-`γ |t| ∑_k β_{jk} ≤ 1`, and let `Φ_j x C_j`. Then
-`‖𝒮(t/N)^N x - e^{-itH} x‖ ≤ γ^{p+1}/(p+1) |t|^{p+1}/N^p B`, if `B` is a bound of the sum of the
-nested commutators of the `h_y`, measured by the seminorm `sup_z ‖T z‖` over the vectors `z` with
-`‖z‖ ≤ ‖x‖` and `Φ_j z (e C_j)` for all `j`. -/
-theorem norm_productFormula_pow_apply_sub_exp_le_of_growth (hH : ∀ k, IsSelfAdjoint (H k))
-    (hHh : ∀ k, H k = ∑ y with grp y = k, h y) (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ)
+/-- **The error of one step of a product formula on a state, by a seminorm on states of slowly
+growing moments.** Let `H_k` be bounded self-adjoint operators, sums of terms `h_y`, and let `𝒮` be
+a product formula of order `p ≥ 1` for them, with `∑_{j : k_j = k} |a_j| ≤ γ`. Let `Φ_j z C` be
+bounds of the vectors `z` that grow at most by the factor `e^{|s| β_{jk}}` under `e^{-isH_k}`, and
+let `‖y‖ ≤ R`, `Φ_j y C_j` and `C_j e^{|τ| γ ∑_k β_{jk}} ≤ D_j`. Then
+`‖𝒮(τ) y - e^{-iτH} y‖ ≤ γ^{p+1}/(p+1) |τ|^{p+1} B`, if `B` is a bound of the sum of the nested
+commutators of the `h_y`, measured by the seminorm `sup_z ‖T z‖` over the vectors `z` with
+`‖z‖ ≤ R` and `Φ_j z D_j` for all `j`. -/
+theorem norm_productFormula_apply_sub_exp_le_of_growth (hH : ∀ k, IsSelfAdjoint (H k))
+    (hHh : ∀ k, H k = ∑ y with grp y = k, h y) (hl : ∀ k, weight l k ≤ γ)
     (hp : 1 ≤ p) (hS : ∀ A : K → E →L[ℂ] E, IsOrder (productFormula A l) (∑ k, A k) p)
     (hβ : ∀ j k, 0 ≤ β j k) (hmono : ∀ j z C C', C ≤ C' → Φ j z C → Φ j z C')
     (hstep : ∀ j k (s : ℝ) z C, Φ j z C →
       Φ j (exp (s • (-Complex.I) • H k) z) (C * Real.exp (|s| * β j k)))
-    {t : ℝ} (ht : ∀ j, γ * |t| * ∑ k, β j k ≤ 1) {N : ℕ} (hN : 0 < N) {x : E} {C : J → ℝ}
-    (hC : ∀ j, 0 ≤ C j) (hx : ∀ j, Φ j x (C j)) {B : ℝ}
-    (hB : ∀ ν : Seminorm ℝ (E →L[ℂ] E), (∀ T D, (∀ z, ‖z‖ ≤ ‖x‖ → (∀ j, Φ j z (Real.exp 1 * C j)) →
-      ‖T z‖ ≤ D) → ν T ≤ D) → ∑ y, nestedNorm ν (fun y ↦ (-Complex.I) • h y) (fun _ ↦ 1) p
+    {τ R : ℝ} {y : E} (hy : ‖y‖ ≤ R) {C D : J → ℝ} (hC : ∀ j, 0 ≤ C j) (hyΦ : ∀ j, Φ j y (C j))
+    (hD : ∀ j, C j * Real.exp (|τ| * (γ * ∑ k, β j k)) ≤ D j) (hγ : 0 ≤ γ) {B : ℝ}
+    (hB : ∀ ν : Seminorm ℝ (E →L[ℂ] E), (∀ T D', (∀ z, ‖z‖ ≤ R → (∀ j, Φ j z (D j)) →
+      ‖T z‖ ≤ D') → ν T ≤ D') → ∑ y, nestedNorm ν (fun y ↦ (-Complex.I) • h y) (fun _ ↦ 1) p
         ((-Complex.I) • h y) ≤ B) :
-    ‖(productFormula (fun k ↦ (-Complex.I) • H k) l (t / N) ^ N) x -
-      exp ((-Complex.I * t) • ∑ k, H k) x‖ ≤
-        γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) * B := by
+    ‖productFormula (fun k ↦ (-Complex.I) • H k) l τ y - exp ((-Complex.I * τ) • ∑ k, H k) y‖ ≤
+      γ ^ (p + 1) / (p + 1) * |τ| ^ (p + 1) * B := by
   set A : K → E →L[ℂ] E := fun k ↦ (-Complex.I) • H k with hA
   have hgr : ∀ k, ExpGrowth (A k) 0 := fun k ↦ expGrowth_neg_I_smul (hH k)
   have hgr' : ∀ X ∈ exponents A l, ExpGrowth X 0 := fun X hX ↦ by
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hX
     simpa using (hgr y.2).smul y.1
-  have hN' : (0 : ℝ) < N := Nat.cast_pos.2 hN
-  have hexp : ∀ (s : ℝ) (T : E →L[ℂ] E), s • (-Complex.I) • T = (-Complex.I * s) • T :=
-    fun s T ↦ by rw [← Complex.coe_smul, smul_smul, mul_comm]
-  -- the growth of the bounds along the path of one step
-  set Λ : J → ℝ := fun j ↦ γ * ∑ k, β j k with hΛ
-  have hΛ0 : ∀ j, 0 ≤ Λ j := fun j ↦ mul_nonneg hγ (Finset.sum_nonneg fun k _ ↦ hβ j k)
-  have hpath : ∀ j (s : ℝ) y z, OnPath s (exponents A l) y z → ∀ C, 0 ≤ C → Φ j y C →
-      Φ j z (C * Real.exp (|s| * Λ j)) := by
-    intro j s y z hz C hC hy
-    refine hmono j _ _ _ ?_ (OnPath.of_step (Φ := Φ j) (hβ j) (hmono j)
-      (fun k s z C hz ↦ hstep j k s z C hz) l s hz hC hy)
-    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-      (mul_le_mul_of_nonneg_left ?_ (abs_nonneg s))) hC
-    rw [sum_map_abs_mul_eq]
-    change _ ≤ γ * _
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_right (hl k) (hβ j k)
-  -- the states after some steps
-  have hstate : ∀ m : ℕ, ‖(productFormula A l (t / N) ^ m) • x‖ ≤ ‖x‖ ∧ ∀ j,
-      Φ j ((productFormula A l (t / N) ^ m) • x) (C j * Real.exp (m * (|t / N| * Λ j))) := by
-    intro m
-    induction m with
-    | zero => exact ⟨by simp, fun j ↦ by simpa using hx j⟩
-    | succ m ih =>
-      have h2 := onPath_end (t / N) (exponents A l) ((productFormula A l (t / N) ^ m) • x)
-      rw [smul_smul, show expProd (exponents A l) (t / N) * productFormula A l (t / N) ^ m =
-        productFormula A l (t / N) ^ (m + 1) from (pow_succ' _ m).symm] at h2
-      refine ⟨(h2.norm_le hgr').trans ih.1, fun j ↦ ?_⟩
-      refine hmono j _ _ _ (le_of_eq ?_) (hpath j _ _ _ h2 _
-        (mul_nonneg (hC j) (Real.exp_pos _).le) (ih.2 j))
-      rw [mul_assoc, ← Real.exp_add]
-      push_cast; ring_nf
+  have hΛ0 : ∀ j, 0 ≤ γ * ∑ k, β j k := fun j ↦
+    mul_nonneg hγ (Finset.sum_nonneg fun k _ ↦ hβ j k)
   -- the seminorm
-  set Z : Set E := {z | ‖z‖ ≤ ‖x‖ ∧ ∀ j, Φ j z (Real.exp 1 * C j)} with hZ
-  have hZ0 : Z.Nonempty := ⟨x, le_rfl, fun j ↦ hmono j _ _ _
-    (le_mul_of_one_le_left (hC j) (Real.one_le_exp zero_le_one)) (hx j)⟩
-  have hZb : ∀ z ∈ Z, ‖z‖ ≤ ‖x‖ := fun z hz ↦ hz.1
+  set Z : Set E := {z | ‖z‖ ≤ R ∧ ∀ j, Φ j z (D j)} with hZ
+  have hZ0 : Z.Nonempty := ⟨y, hy, fun j ↦ hmono j _ _ _ ((le_mul_of_one_le_right (hC j)
+    (Real.one_le_exp (mul_nonneg (abs_nonneg τ) (hΛ0 j)))).trans (hD j)) (hyΦ j)⟩
+  have hZb : ∀ z ∈ Z, ‖z‖ ≤ R := fun z hz ↦ hz.1
   set ν : Seminorm ℝ (E →L[ℂ] E) := supSeminorm _ Z with hν
   have hνB : ∑ k, nestedNorm ν A (fun _ ↦ 1) p (A k) ≤ B := by
     have hAparts : A = fun k ↦ ∑ y with grp y = k, (-Complex.I) • h y := by
@@ -137,57 +106,26 @@ theorem norm_productFormula_pow_apply_sub_exp_le_of_growth (hH : ∀ k, IsSelfAd
     rw [hAparts]
     exact (sum_nestedNorm_parts_le ν (fun y ↦ (-Complex.I) • h y) grp p).trans
       (hB ν fun T D hT ↦ supSeminorm_le hZ0 hZb fun z hz ↦ hT z hz.1 hz.2)
-  have hstep' : ∀ m ∈ Finset.range N,
-      ‖(productFormula A l (t / N) - exp ((t / N) • ∑ k, A k)) •
-        productFormula A l (t / N) ^ m • x‖ ≤
-          γ ^ (p + 1) / (p + 1) * |t / N| ^ (p + 1) * B := by
-    intro m hm
-    have h1 := norm_productFormula_sub_exp_smul_le (E := E) (ω := fun _ ↦ 0) (ν := ν)
-      (y := productFormula A l (t / N) ^ m • x) (M := 1) (t := t / N) hgr
-      hl hp (hS A) ContinuousLinearMap.norm_id_le zero_le_one fun u hu ↦ by
-        have h2 := pathBound_of_onPath (ν := ν) (t := t / N * u) (r := exponents A l)
-          (y := productFormula A l (t / N) ^ m • x)
-          fun z hz T ↦ norm_smul_le_supSeminorm hZb T
-            ⟨(hz.norm_le hgr').trans (hstate m).1, fun j ↦ by
-              refine hmono j _ _ _ ?_ (hpath j _ _ _ hz _
-                (mul_nonneg (hC j) (Real.exp_pos _).le) ((hstate m).2 j))
-              rw [mul_assoc, ← Real.exp_add, mul_comm (Real.exp 1)]
-              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (hC j)
-              have h4 : (m : ℝ) + 1 ≤ N := by exact_mod_cast Finset.mem_range.1 hm
-              have h5 := hΛ0 j
-              have h6 : |t / N * u| ≤ |t / N| := by
-                rw [abs_mul, abs_of_nonneg hu.1]
-                exact mul_le_of_le_one_right (abs_nonneg _) hu.2
-              calc m * (|t / N| * Λ j) + |t / N * u| * Λ j
-                  ≤ m * (|t / N| * Λ j) + |t / N| * Λ j :=
-                    add_le_add le_rfl (mul_le_mul_of_nonneg_right h6 h5)
-                _ = (m + 1) * (|t / N| * Λ j) := by ring
-                _ ≤ N * (|t / N| * Λ j) := by gcongr
-                _ = γ * |t| * ∑ k, β j k := by
-                    rw [abs_div, Nat.abs_cast, hΛ]; field_simp
-                _ ≤ 1 := ht j⟩
-        have h3 : (l.map fun x ↦ |x.1| * (0 : ℝ)) = (exponents A l).map fun _ ↦ 0 := by
-          rw [exponents, List.map_map]
-          exact List.map_congr_left fun x _ ↦ mul_zero _
-        rwa [h3]
-    simp only [mul_zero, Finset.sum_const_zero, Real.exp_zero, mul_one] at h1
-    exact h1.trans (mul_le_mul_of_nonneg_left hνB (by positivity))
-  have hV : ‖exp ((t / N) • ∑ k, A k)‖ ≤ 1 := by
-    have h5 := expGrowth_sum (r := Finset.univ.toList.map A)
-      (ws := Finset.univ.toList.map fun _ ↦ 0)
-      ContinuousLinearMap.norm_id_le (List.forall₂_map_left_iff.mpr (List.forall₂_map_right_iff.mpr
-        (List.forall₂_same.mpr fun k _ ↦ hgr k))) (t / N)
-    simpa using h5
-  have h6 : exp ((t / N) • ∑ k, A k) ^ N = exp ((-Complex.I * t) • ∑ k, H k) := by
-    let _ : NormedAlgebra ℚ (E →L[ℂ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
-    rw [← exp_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_div_cancel₀ _ hN'.ne', hA,
-      ← Finset.smul_sum, hexp]
-  have h7 := norm_pow_smul_sub_pow_smul_le (U := productFormula A l (t / N)) hV x N
-  rw [h6] at h7
-  refine h7.trans ((Finset.sum_le_sum hstep').trans_eq ?_)
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, abs_div, Nat.abs_cast, div_pow]
-  field_simp
-  ring
+  have h1 := norm_productFormula_sub_exp_smul_le (E := E) (ω := fun _ ↦ 0) (ν := ν)
+    (y := y) (M := 1) (t := τ) hgr hl hp (hS A) ContinuousLinearMap.norm_id_le zero_le_one
+    fun u hu ↦ by
+      have h2 := pathBound_of_onPath (ν := ν) (t := τ * u) (r := exponents A l) (y := y)
+        fun z hz T ↦ norm_smul_le_supSeminorm hZb T
+          ⟨(hz.norm_le hgr').trans hy, fun j ↦ by
+            refine hmono j _ _ _ (le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
+              (mul_le_mul_of_nonneg_right ?_ (hΛ0 j))) (hC j)) (hD j))
+              (hz.growth_le hl (hβ j) (hmono j) (hstep j) (hC j) (hyΦ j))
+            rw [abs_mul, abs_of_nonneg hu.1]
+            exact mul_le_of_le_one_right (abs_nonneg _) hu.2⟩
+      have h3 : (l.map fun x ↦ |x.1| * (0 : ℝ)) = (exponents A l).map fun _ ↦ 0 := by
+        rw [exponents, List.map_map]
+        exact List.map_congr_left fun x _ ↦ mul_zero _
+      rwa [h3]
+  simp only [mul_zero, Finset.sum_const_zero, Real.exp_zero, mul_one] at h1
+  have h4 : τ • ∑ k, A k = (-Complex.I * τ) • ∑ k, H k := by
+    rw [hA, ← Finset.smul_sum, ← Complex.coe_smul, smul_smul, mul_comm]
+  rw [h4] at h1
+  exact h1.trans (mul_le_mul_of_nonneg_left hνB (by positivity))
 
 end Growth
 
@@ -228,6 +166,9 @@ structure WeightedSteps (b : Module.Basis κ ℂ M) (T : τ → Module.End ℂ M
   commute : ∀ a a', ¬rel a a' → Commute (T a) (T a')
   /-- Unrelated terms do not change the same energy. -/
   notMem : ∀ a a', ¬rel a a' → ∀ i, a ∈ r i → a' ∉ r i
+
+private theorem energyGrowth_nonneg {ε : ℝ} {p : ℕ} (hε : 0 ≤ ε) : 0 ≤ (1 + ε) ^ p - 1 :=
+  sub_nonneg.2 (one_le_pow₀ (by linarith))
 
 namespace WeightedSteps
 
@@ -561,57 +502,146 @@ theorem sum_nestedNorm_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
   · have h5 : Near rel p a a' := by simpa using he.2.1 a' ha'
     exact ⟨h5, fun i ↦ by simp only [d, h5, true_and]⟩
 
+section Step
+
+omit h [AddCommGroup M] [Module ℂ M] [DecidableRel rel] [Fintype I] in
+/-- The rates of growth of the parts add up to at most `((1 + ε)^p - 1) χ`. -/
+theorem sum_growth_le (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ) (hε : 0 ≤ ε) (i : I) :
+    ∑ k, ((1 + ε) ^ p - 1) * ∑ a ∈ {a | grp a = k} with a ∈ r i, c a ≤ ((1 + ε) ^ p - 1) * χ := by
+  rw [← Finset.mul_sum]
+  refine mul_le_mul_of_nonneg_left ?_ (energyGrowth_nonneg hε)
+  have h1 : ∀ k, ∑ a ∈ {a | grp a = k} with a ∈ r i, c a =
+      ∑ a ∈ r i with grp a = k, c a := fun k ↦
+    Finset.sum_congr (by ext a; simp [and_comm]) fun _ _ ↦ rfl
+  rw [Finset.sum_congr rfl fun k _ ↦ h1 k, Finset.sum_fiberwise]
+  exact hχ i
+
+variable (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B) (hε : 0 ≤ ε) (hwε : ∀ i k, η i ≤ ε * w i k)
+include hEb hε hwε
+
+omit [DecidableRel rel] [Fintype K] in
+/-- The growth of the moments under the evolution of a sum of energies and terms. -/
+theorem mulNormLE_exp_part (k : K) (i : I) {β : ℝ}
+    (hβ : ((1 + ε) ^ p - 1) * ∑ a ∈ {a | grp a = k} with a ∈ r i, c a ≤ β) (s : ℝ)
+    {z : ℓ²(κ, ℂ)} {C : ℝ} (hz : MulNormLE (fun k ↦ w i k ^ p) C z) :
+    MulNormLE (fun k ↦ w i k ^ p) (C * Real.exp (|s| * β))
+      (exp (s • (-Complex.I) • extendL2 b (part b T E grpD grp k)) z) := by
+  obtain ⟨⟨a, ha, hAb⟩, hsa, -⟩ := h.isL2Bounded_part grpD grp hEb k
+  have hη := h.pos i
+  refine (hz.exp (δ := (2 * η i) ^ p) (by positivity)
+    (fun k ↦ pow_le_pow_left₀ (by positivity) (h.two_mul_le i k) p) ha hAb hsa
+    (mul_nonneg (energyGrowth_nonneg hε) (Finset.sum_nonneg fun a _ ↦ h.nonneg a))
+    (h.isL2Bounded_conj_part hε hwε {i | grpD i = k} {a | grp a = k} i p) s).mono ?_
+  have := hz.nonneg
+  gcongr
+
+variable (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ) (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ)
+include hχ hγ hl
+
+omit [DecidableRel rel] [Fintype K] [∀ a i, Decidable (a ∈ r i)] in
+/-- The growth of the moments in one step of a product formula. -/
+theorem mulNormLE_productFormula [Finite K] (i : I) (s : ℝ) {z : ℓ²(κ, ℂ)} {C : ℝ}
+    (hz : MulNormLE (fun k ↦ w i k ^ p) C z) :
+    MulNormLE (fun k ↦ w i k ^ p) (C * Real.exp (|s| * (γ * (((1 + ε) ^ p - 1) * χ))))
+      (productFormula (fun k ↦ (-Complex.I) • extendL2 b (part b T E grpD grp k)) l s z) := by
+  classical
+  cases nonempty_fintype K
+  have hC := hz.nonneg
+  refine ((onPath_end s (exponents _ l) z).growth_le hl
+    (A := fun k ↦ (-Complex.I) • extendL2 b (part b T E grpD grp k)) (Φ := fun z C ↦
+    MulNormLE (fun k ↦ w i k ^ p) C z)
+    (β := fun k ↦ ((1 + ε) ^ p - 1) * ∑ a ∈ {a | grp a = k} with a ∈ r i, c a)
+    (fun k ↦ mul_nonneg (energyGrowth_nonneg hε) (Finset.sum_nonneg fun a _ ↦ h.nonneg a))
+    (fun z C C' hC h ↦ h.mono hC)
+    (fun k s z C hz ↦ h.mulNormLE_exp_part grpD grp hEb hε hwε k i le_rfl s hz) hC hz).mono ?_
+  have := sum_growth_le grp (p := p) hχ hε i
+  gcongr
+
+variable (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hp1 : 1 ≤ p) (hp : (1 + ε) ^ p ≤ 2)
+  (hμ : ∀ i, 0 < μ i) (hδ : ∀ a a', Near rel p a a' → ∑ i with a' ∈ r i, 3 * μ i ≤ δ a)
+  (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
+include hg hp1 hp hμ hδ hS
+
+/-- **The error of one step for bounded energies**, with constants that do not contain the bounds of
+the energies. The moments of the state before the step are at most `C_i`, with
+`C_i e^{|τ| γ ((1 + ε)^p - 1) χ} ≤ e μ_i^p R`. -/
+theorem norm_productFormula_apply_sub_exp_le {τ' R : ℝ} {y : ℓ²(κ, ℂ)} (hy : ‖y‖ ≤ R) {C : I → ℝ}
+    (hyC : ∀ i, (r i).Nonempty → MulNormLE (fun k ↦ w i k ^ p) (C i) y)
+    (hD : ∀ i, (r i).Nonempty → C i * Real.exp (|τ'| * (γ * (((1 + ε) ^ p - 1) * χ))) ≤
+      Real.exp 1 * (μ i ^ p * R)) :
+    ‖productFormula (fun k ↦ (-Complex.I) • extendL2 b (part b T E grpD grp k)) l τ' y -
+      exp ((-Complex.I * τ') • ∑ k, extendL2 b (part b T E grpD grp k)) y‖ ≤
+        γ ^ (p + 1) / (p + 1) * |τ'| ^ (p + 1) *
+          (Real.exp 1 * R * (p ! * ∑ a, 2 * c a * (2 * (2 * g + δ a)) ^ p)) := by
+  have hR := (norm_nonneg y).trans hy
+  refine norm_productFormula_apply_sub_exp_le_of_growth (J := {i // (r i).Nonempty})
+    (h := Sum.elim (fun a ↦ extendL2 b (T a)) fun i ↦
+      extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) (grp := Sum.elim grp grpD)
+    (Φ := fun i z C ↦ MulNormLE (fun k ↦ w i k ^ p) C z)
+    (β := fun i k ↦ ((1 + ε) ^ p - 1) * ∑ a ∈ {a | grp a = k} with a ∈ r i, c a)
+    (C := fun i ↦ C i) (D := fun i ↦ Real.exp 1 * (μ i ^ p * R))
+    (fun k ↦ (h.isL2Bounded_part grpD grp hEb k).2.1)
+    (fun k ↦ (h.isL2Bounded_part grpD grp hEb k).2.2) hl hp1 hS
+    (fun i k ↦ mul_nonneg (energyGrowth_nonneg hε) (Finset.sum_nonneg fun a _ ↦ h.nonneg a))
+    (fun i z C C' hC h ↦ h.mono hC)
+    (fun i k s z C hz ↦ h.mulNormLE_exp_part grpD grp hEb hε hwε k i le_rfl s hz) hy
+    (fun i ↦ (hyC i i.property).nonneg) (fun i ↦ hyC i i.property) (fun i ↦ ?_) hγ fun ν hν ↦ ?_
+  · refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (sum_growth_le grp hχ hε i) hγ) (abs_nonneg _)))
+        (hyC i i.property).nonneg) (hD i i.property)
+  · -- the nested commutators
+    have key := h.sum_nestedNorm_le (ν := ν) (m := fun _ ↦ Real.exp 1 * R) hEb hg hp1 hμ hδ
+      (fun _ ↦ by positivity) fun a e d hd0 hd he ↦ hν _ _ fun z hz1 hz2 ↦
+        h.norm_eval_apply_le hEb hε hwε hp1 hp hμ (hz1.trans (le_mul_of_one_le_left
+          hR (Real.one_le_exp zero_le_one))) (fun i hi ↦ (hz2 ⟨i, hi⟩).mono (le_of_eq
+            (by ring))) hd0 e he fun a' ha' ↦ (hd a' ha').2
+    rw [← Finset.mul_sum, mul_left_comm] at key
+    exact key
+
 /-- **The Trotter error of any order for bounded energies**, with constants that do not contain the
 bounds of the energies. -/
-private theorem norm_pow_sub_exp_le (hEb : ∀ i, ∃ B, ∀ k, |E i k| ≤ B)
-    (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ) (hε : 0 ≤ ε)
-    (hwε : ∀ i k, η i ≤ ε * w i k) (hp1 : 1 ≤ p) (hp : (1 + ε) ^ p ≤ 2) (hμ : ∀ i, 0 < μ i)
-    (hδ : ∀ a a', Near rel p a a' → ∑ i with a' ∈ r i, 3 * μ i ≤ δ a) (hγ : 0 ≤ γ)
-    (hl : ∀ k, weight l k ≤ γ) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
-      IsOrder (productFormula A l) (∑ k, A k) p) {t : ℝ}
-    (ht : γ * |t| * (((1 + ε) ^ p - 1) * χ) ≤ 1) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+private theorem norm_pow_sub_exp_le {t : ℝ} (ht : γ * |t| * (((1 + ε) ^ p - 1) * χ) ≤ 1) {N : ℕ}
+    (hN : 0 < N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, (r i).Nonempty → MulNormLE (fun k ↦ w i k ^ p) (μ i ^ p * ‖x‖) x) :
     ‖(productFormula (fun k ↦ (-Complex.I) • extendL2 b (part b T E grpD grp k)) l (t / N) ^ N) x -
       exp ((-Complex.I * t) • ∑ k, extendL2 b (part b T E grpD grp k)) x‖ ≤
         γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
           (Real.exp 1 * ‖x‖ * (p ! * ∑ a, 2 * c a * (2 * (2 * g + δ a)) ^ p)) := by
-  classical
-  have hq0 : 0 ≤ (1 + ε) ^ p - 1 := sub_nonneg.2 (one_le_pow₀ (by linarith))
-  refine norm_productFormula_pow_apply_sub_exp_le_of_growth (J := {i // (r i).Nonempty})
-    (h := Sum.elim (fun a ↦ extendL2 b (T a)) fun i ↦
-      extendL2 b (diagonalEnd b fun j ↦ (E i j : ℂ))) (grp := Sum.elim grp grpD)
-    (Φ := fun i z C ↦ MulNormLE (fun k ↦ w i k ^ p) C z)
-    (β := fun i k ↦ ((1 + ε) ^ p - 1) * ∑ a ∈ {a | grp a = k} with a ∈ r i, c a)
-    (C := fun i ↦ μ i ^ p * ‖x‖)
-    (fun k ↦ (h.isL2Bounded_part grpD grp hEb k).2.1)
-    (fun k ↦ (h.isL2Bounded_part grpD grp hEb k).2.2) hγ hl hp1 hS
-    (fun i k ↦ mul_nonneg hq0 (Finset.sum_nonneg fun a _ ↦ h.nonneg a))
-    (fun i z C C' hC h ↦ h.mono hC) (fun i k s z C hz ↦ ?_) (fun i ↦ ?_) hN
+  have hN' : (0 : ℝ) < N := Nat.cast_pos.2 hN
+  set θ := ((1 + ε) ^ p - 1) * χ with hθ
+  have hsa := fun k ↦ (h.isL2Bounded_part grpD grp hEb k).2.1
+  set G := ∑ k, extendL2 b (part b T E grpD grp k) with hG
+  have hGs : IsSelfAdjoint G := isSelfAdjoint_sum _ fun k _ ↦ hsa k
+  have key := norm_stepProd_apply_sub_le_of_growth (J := {i // (r i).Nonempty})
+    (Φ := fun i z C ↦ MulNormLE (fun k ↦ w i k ^ p) C z) (N := N) (x := x)
+    (S := fun _ ↦ productFormula (fun k ↦ (-Complex.I) • extendL2 b (part b T E grpD grp k)) l
+      (t / N)) (V := fun _ ↦ exp ((-Complex.I * (t / N : ℝ)) • G))
+    (Λ := fun _ ↦ |t / N| * (γ * θ)) (C := fun i ↦ μ i ^ p * ‖x‖)
+    (fun _ ↦ norm_productFormula_apply_le hsa l _) (fun _ ↦ norm_exp_neg_I_mul_smul_apply_le hGs _)
+    (fun i _ z C _ hz ↦ h.mulNormLE_productFormula grpD grp hEb hε hwε hχ hγ hl i _ hz)
     (fun i ↦ mul_nonneg (pow_nonneg (hμ i).le p) (norm_nonneg x)) (fun i ↦ hx i i.property)
-    fun ν hν ↦ ?_
-  · -- the growth of the moments
-    obtain ⟨⟨a, ha, hAb⟩, hsa, -⟩ := h.isL2Bounded_part grpD grp hEb k
-    have hη := h.pos i
-    exact hz.exp (δ := (2 * η i) ^ p) (by positivity)
-      (fun k ↦ pow_le_pow_left₀ (by positivity) (h.two_mul_le i k) p) ha hAb hsa
-      (mul_nonneg hq0 (Finset.sum_nonneg fun a _ ↦ h.nonneg a))
-      (h.isL2Bounded_conj_part hε hwε {i | grpD i = k} {a | grp a = k} i p) s
-  · refine le_trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hγ (abs_nonneg t))) ht
-    rw [← Finset.mul_sum]
-    refine mul_le_mul_of_nonneg_left ?_ hq0
-    have h1 : ∀ k, ∑ a ∈ {a | grp a = k} with a ∈ r i, c a =
-        ∑ a ∈ r i with grp a = k, c a := fun k ↦
-      Finset.sum_congr (by ext a; simp [and_comm]) fun _ _ ↦ rfl
-    rw [Finset.sum_congr rfl fun k _ ↦ h1 k, Finset.sum_fiberwise]
-    exact hχ i
-  · -- the nested commutators
-    have key := h.sum_nestedNorm_le (ν := ν) (m := fun _ ↦ Real.exp 1 * ‖x‖) hEb hg hp1 hμ hδ
-      (fun _ ↦ by positivity) fun a e d hd0 hd he ↦ hν _ _ fun z hz1 hz2 ↦
-        h.norm_eval_apply_le hEb hε hwε hp1 hp hμ (hz1.trans (le_mul_of_one_le_left
-          (norm_nonneg x) (Real.one_le_exp zero_le_one))) (fun i hi ↦ (hz2 ⟨i, hi⟩).mono (le_of_eq
-            (by ring))) hd0 e he fun a' ha' ↦ (hd a' ha').2
-    rw [← Finset.mul_sum, mul_left_comm] at key
-    exact key
+    fun n hn y hy hyC ↦ h.norm_productFormula_apply_sub_exp_le grpD grp hEb hε hwε hχ hγ hl hg hp1
+      hp hμ hδ hS hy (C := fun i ↦ μ i ^ p * ‖x‖ * Real.exp (n * (|t / N| * (γ * θ))))
+      (fun i hi ↦ hyC ⟨i, hi⟩) fun i hi ↦ ?_
+  · have h6 := exp_neg_I_mul_smul_pow G t hN
+    simp only [stepProd_const] at key
+    rw [h6] at key
+    refine key.trans_eq ?_
+    rw [abs_div, Nat.abs_cast, div_pow]
+    field_simp
+    ring
+  · have hχ0 : 0 ≤ θ := mul_nonneg (energyGrowth_nonneg hε)
+      ((Finset.sum_nonneg fun a _ ↦ h.nonneg a).trans (hχ i))
+    rw [mul_assoc, ← Real.exp_add, mul_comm (Real.exp 1)]
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
+      (mul_nonneg (pow_nonneg (hμ i).le p) (norm_nonneg x))
+    have h4 : (n : ℝ) + 1 ≤ N := by exact_mod_cast hn
+    calc n * (|t / N| * (γ * θ)) + |t / N| * (γ * θ) = (n + 1) * (|t / N| * (γ * θ)) := by ring
+      _ ≤ N * (|t / N| * (γ * θ)) := by gcongr
+      _ = γ * |t| * θ := by rw [abs_div, Nat.abs_cast]; field_simp
+      _ ≤ 1 := ht
+
+end Step
 
 /-! ### The error for unbounded energies -/
 
@@ -702,8 +732,8 @@ theorem norm_sub_formula_pow_le {D : I → Module.End ℂ M}
   obtain ⟨h1, h2⟩ := h.tendsto_clip_part grpD grp hD hW hU l t (t / N) N x
   refine le_of_tendsto (h1.sub h2).norm (Filter.Eventually.of_forall fun R ↦ ?_)
   rw [norm_sub_rev]
-  exact ((h.clip R).norm_pow_sub_exp_le grpD grp (fun i ↦ ⟨R, fun k ↦ abs_clip_le R _⟩) hg hχ hε
-    hwε hp1 hp hμ hδ hγ hl hS ht hN hx).trans_eq (by ring)
+  exact ((h.clip R).norm_pow_sub_exp_le grpD grp (fun i ↦ ⟨R, fun k ↦ abs_clip_le R _⟩) hε hwε hχ hγ
+    hl hg hp1 hp hμ hδ hS ht hN hx).trans_eq (by ring)
 
 end WeightedSteps
 

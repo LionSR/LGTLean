@@ -515,7 +515,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
-| 21 | `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `LocalChargeOrder`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
+| 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `LocalChargeOrder`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
 | 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
 | 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
@@ -1307,8 +1307,18 @@ Stage 9:
   observable by the volume of its light cone (`ProductFormula.norm_heisenberg_drivenFormula_sub_le`,
   `….norm_heisenberg_drivenFormula_sub_le_of_graph`, `…_of_powerLaw`, `Net/AveragedGenerator.lean`,
   `Net/ProductFormula/DrivenTerms.lean`, `LightConeObservable.lean`; move to QICLean)
-- [ ] time-dependent Hamiltonians with an electric energy `g(s)² E²` that is not bounded, and the
-  Kogut–Susskind models
+- [x] time-dependent coefficients `H(s) = Σ_i f_i(s) E_i + Σ_a β_a(s) T_a` with unbounded energies
+  `E_i` that are functions of the configurations, on states with moments of order `p`: product
+  formulas of any order with the means of the coefficients in every step, for the state in norm
+  (`ManyBody.WeightedSteps.norm_sub_drivenFormula_le`) and for a local observable, independent of
+  the volume up to an exponentially small remainder
+  (`ManyBody.WeightedSteps.norm_inner_drivenFormula_sub_le`); the solution of the Schrödinger
+  equation with an unbounded diagonal part, `ManyBody.IsDrivenSolution`; the bound of a local
+  observable for time-independent `H` is an instance
+  (`Net/Leakage/DrivenDiagonal.lean`, `Net/ProductFormula/StepGrowth.lean`, `DrivenWeights.lean`,
+  `DrivenUnbounded.lean`, `LocalWeightedStep.lean`, `DrivenLocalOrder.lean`; move to QICLean)
+- [ ] time-dependent couplings of the Kogut–Susskind models: an electric energy `g(s)² E²` that is
+  not bounded, and the Gauss law in every step
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
