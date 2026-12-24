@@ -2267,8 +2267,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
-  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+- [x] the same for two blocks that are both unbounded (as for the Foldy–Wouthuysen
+  transformation, whose exact form is the next item), without a condition on the growth of the
+  levels, and for infinitely many clusters of any degeneracy with summable weights
   `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
   necessary for a bounded first-order generator, with a counterexample for levels `n^p`; the bimodule
   of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
