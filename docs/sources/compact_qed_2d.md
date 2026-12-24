@@ -61,7 +61,7 @@ Corollaries. (i) `Σ E² ≥ L² m² + Σ E_L²` with the static charges, a Coul
 
 ### 1.5 The variational part (180–320, 440–500, 701–905)
 
-Read completely; doubtful formulas are A3–A9 below, now decided in Lean. The second forms of the sums (`elinfinitesum`, `maginfinitesum` and lines 835–846, 885–891) and the Gram matrix are formalized with their corrections; the gradients of the energy, the second form of `⟨|N_k|²|N_k'|²⟩` (866–870) and that of the `sinh` average (894–898) are not. The low-`γ` prefactor (after 275), the Wilson-loop formula and the TDVP equation (497–500) were read without finding a reason for doubt, which is no confirmation.
+Read completely; doubtful formulas are A3–A9 below, now decided in Lean. The second forms of the sums (`elinfinitesum`, `maginfinitesum` and lines 835–846, 885–891) and the Gram matrix are formalized with their corrections; the gradients of the energy, the second form of `⟨|N_k|²|N_k'|²⟩` (866–870), that of the `sinh` average (894–898, with the phase of `bezc20_half_shift_phase.tex`) and the TDVP equation (497–500) are proved as printed (`Examples/CompactQED{Gradient,DualMoments,EquationsOfMotion}.lean`). The low-`γ` prefactor (after 275) was read without finding a reason for doubt, which is no confirmation.
 
 ## 2. Paper A: suspected errors and propositions for Lean
 

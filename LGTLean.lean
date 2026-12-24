@@ -1,9 +1,16 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDAverages
+import LGTLean.Examples.CompactQEDDualMoments
+import LGTLean.Examples.CompactQEDEquationsOfMotion
 import LGTLean.Examples.CompactQEDField
 import LGTLean.Examples.CompactQEDGaussian
+import LGTLean.Examples.CompactQEDGradient
 import LGTLean.Examples.CompactQEDGram
 import LGTLean.Examples.CompactQEDHalfShift
 import LGTLean.Examples.CompactQEDMagnetic
+import LGTLean.Examples.CompactQEDOperator
+import LGTLean.Examples.CompactQEDState
+import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CubicSelfDuality
@@ -53,6 +60,7 @@ import LGTLean.Examples.PEPS.GaussianU1Torus
 import LGTLean.Examples.PEPS.GaussianZ3
 import LGTLean.Examples.PEPS.GaussianZN
 import LGTLean.Examples.PEPS.GaussianZNSigns
+import LGTLean.Examples.PEPS.HoppingDeterminant
 import LGTLean.Examples.PEPS.LayerNorm
 import LGTLean.Examples.PEPS.LeftRightSinglets
 import LGTLean.Examples.PEPS.LocalOperatorKernel
@@ -62,6 +70,11 @@ import LGTLean.Examples.PEPS.PlaquetteCoefficient
 import LGTLean.Examples.PEPS.PlaquetteExpansion
 import LGTLean.Examples.PEPS.PlaquetteExpectation
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
+import LGTLean.Examples.PEPS.RectangleAverage
+import LGTLean.Examples.PEPS.RectangleExpansion
+import LGTLean.Examples.PEPS.RectangleExpectation
+import LGTLean.Examples.PEPS.RectangleMinor
+import LGTLean.Examples.PEPS.RectangleTransfer
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.RepresentationBasisL2
@@ -191,6 +204,7 @@ import LGTLean.Gauge.Lattices.SquareTorusHeight
 import LGTLean.Gauge.Lattices.SquareTorusLegs
 import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
+import LGTLean.Gauge.Lattices.SquareTorusRectangle
 import LGTLean.Gauge.Lattices.SquareTorusSeparation
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
@@ -463,6 +477,7 @@ import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
+import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes
 import LGTLean.Net.Feshbach.FourthOrder
 import LGTLean.Net.Feshbach.FourthOrderConstants
@@ -677,11 +692,13 @@ import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.TensorSites
+import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
+import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.WeakLimit
 import LGTLean.Net.WeightVectors
 import LGTLean.Realization.AbelianFlux
