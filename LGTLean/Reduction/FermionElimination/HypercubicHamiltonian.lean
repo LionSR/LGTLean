@@ -30,7 +30,7 @@ on every link (Section 4). The transformed Hamiltonian of the enlarged system is
 form, with `P = X`, and the dual Gauss law `Z_a Z_b Z_c Z_d Ψ = Ψ` becomes
 `Y_a Y_b Z_c Z_d (∏_M X) Ψ̃ = -Ψ̃` in every plane.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`,
+Source: Zohar and Cirac, arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`,
 `HBtr`), lines 364–411 (`Hhorvert2`, `Gauss3`), for the square lattice, and line 457: "it can be
 generalized in a straightforward manner to other dimensions (including, in particular, `1+1` and
 `3+1`, or any other dimension)". The source gives no formula for `d ≠ 2`.
@@ -86,7 +86,7 @@ system with Jordan–Wigner string elements `τ_v`, an element `z` with `z² = 1
 and the vacuum projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`: the electric and mass
 terms are unchanged, the plaquette term is multiplied by `ξ_p` and the hopping terms are replaced
 by those of the hard-core bosons `η = c ψ`, multiplied by `∓ i ξ_e`. Source: arXiv:1805.05347,
-lines 275–302, for `d = 2`, and line 457. -/
+lines 278–302, for `d = 2`, and line 457. -/
 theorem globalConj_fermionicHamiltonian_hypercubic (τ : ∀ v, AM v) (z : G)
     (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) (hz : z * z = 1) (hD : D z = -1)
     (hmass : ∀ v, Commute (τ v) (K.mass v)) :
@@ -120,7 +120,7 @@ theorem globalConj_fermionicHamiltonian_hypercubic (τ : ∀ v, AM v) (z : G)
 for every gauge group and every representation, in particular for `SU(3)` on the cubic lattice:
 as `LGT.GaugeSystem.globalConj_fermionicHamiltonian_hypercubic`, with `P_ℓ = X_ℓ` and every
 Wilson loop and hopping term multiplied by the operators `Z` of the links of its path. Source:
-arXiv:1805.05347, lines 364–408, for `d = 2`, and line 457. -/
+arXiv:1805.05347, lines 364–411, for `d = 2`, and line 457. -/
 theorem z2Extension_globalConj_fermionicHamiltonian_hypercubic {τ : ∀ v, AM v}
     (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) {Q : Type*} [Ring Q] [Algebra ℂ Q]
     (q : (Fin d → ZMod L) × Fin d → Qubit →ₐ[ℂ] Q)

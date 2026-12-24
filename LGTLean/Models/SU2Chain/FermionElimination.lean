@@ -33,7 +33,7 @@ arXiv:1505.04441; the statement for untruncated links on any lattice, the chain 
 `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 154–171 (`P` for `SU(2)`), `Urtrans`
-(lines 244–255), `etadef` (line 267), the transformed Hamiltonian (lines 275–302) and line 457;
+(lines 244–255), `etadef` (line 267), the transformed Hamiltonian (lines 278–302) and line 457;
 Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines 61–67 (the model).
 
 ## Main definitions
@@ -129,7 +129,7 @@ element `z` with `z² = 1` and `D(z) = -1`, such as `-1 ∈ SU(2)`, the order ri
 links and the vacuum projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω` with
 `H̃ = Σ_n (g²/2) J²_n + Σ_n m (-1)^{n+1} n_n
   + Σ_n (-i ε) ξ_n η†_n U_n η_{n+1} + Σ_n (i ε) ξ_n η†_{n+1} U_n† η_n`,
-with `ξ_n = P_{n-1}` and `ξ_0 = 1`. Source: arXiv:1805.05347, lines 275–302 and line 457;
+with `ξ_n = P_{n-1}` and `ξ_0 = 1`. Source: arXiv:1805.05347, lines 278–302 and line 457;
 arXiv:1505.04441, lines 61–67. -/
 theorem globalConj_hamiltonian {z : G} (hDz : D z = -1) (hz : z * z = 1) (ε m g2 : ℂ) :
     (SU2Lattice.eliminationSetup D hD (chain L) (chainOrder L) hz).globalConj

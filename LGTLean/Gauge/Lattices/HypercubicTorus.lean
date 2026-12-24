@@ -23,7 +23,7 @@ On the periodic lattice of side `L` there are `d L^d` links and `L^d` vertices
 (`𝒩_links = d L^d`; the `d (L - 1) L^{d-1}` of arXiv:1804.02082, line 587, counts the links with
 open boundary conditions). For `L > 1` every link joins two different vertices and every
 plaquette has four links; every link lies in `4 (d - 1)` plaquettes with orientation
-(`card_filter_mem_links_hypercubicPlaquette`), the `4(d - 1)` of arXiv:1804.02082, line 1150, and
+(`card_filter_mem_links_hypercubicPlaquette`), the `2(d - 1)` of arXiv:1804.02082, line 1146, and
 every vertex is an end point of `2d` links. For `L > 2` a link is determined by its end points.
 For even `L` the parity `Σ_i x_i mod 2` of the vertices colours the lattice: every link joins
 vertices of different parity.
@@ -123,7 +123,7 @@ theorem card_links_hypercubicPlaquette [Fact (1 < L)] (x : Fin d → ZMod L) {μ
 
 /-- **Every link lies in `4 (d - 1)` plaquettes with orientation**: a link `(y, κ)` lies in the
 plaquettes `(x, κ, ν)` and `(x, ν, κ)` with `ν ≠ κ` and `x = y` or `x = y - ν̂`, for `L > 1`. These
-are the `4(d - 1)` plaquette terms through a link of arXiv:1804.02082, line 1150. -/
+are the `2(d - 1)` plaquettes through a link of arXiv:1804.02082, line 1146, traversed both ways. -/
 theorem card_filter_mem_links_hypercubicPlaquette [NeZero L] [Fact (1 < L)]
     (e : (Fin d → ZMod L) × Fin d) :
     (univ.filter fun p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} ↦
@@ -172,7 +172,7 @@ theorem card_ne_directions : Fintype.card {μν : Fin d × Fin d // μν.1 ≠ �
     Finset.offDiag_card, Finset.card_univ, Fintype.card_fin]
 
 /-- **Every vertex is an end point of `2d` links**: the links `(v, μ)` and `(v - μ̂, μ)`, for
-`L > 1`. arXiv:1804.02082, lines 395–401. -/
+`L > 1`. arXiv:1804.02082, line 428. -/
 theorem card_filter_hypercubic_ends [NeZero L] [Fact (1 < L)] (v : Fin d → ZMod L) :
     (univ.filter fun l ↦ (hypercubicTorus L d).src l = v ∨
       (hypercubicTorus L d).dst l = v).card = 2 * d := by
