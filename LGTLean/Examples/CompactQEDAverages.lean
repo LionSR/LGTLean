@@ -62,7 +62,8 @@ theorem sum_modeWeight (γ : ZMod L × ZMod L → ℝ) (N : ZeroSum (ZMod L × Z
 
 /-- The sums over the integer vectors converge. -/
 theorem summable_exp_modeWeight {r : ℝ} (hr : 0 < r) :
-    Summable fun N : ZeroSum (ZMod L × ZMod L) ↦ Real.exp (-(r * ∑ k : Momentum L, modeWeight k N)) := by
+    Summable fun N : ZeroSum (ZMod L × ZMod L) ↦
+      Real.exp (-(r * ∑ k : Momentum L, modeWeight k N)) := by
   have h := summable_high (isFrame_hartley (L := L)) (γ := coeff fun _ ↦ r / π)
     (fun _ ↦ div_pos hr Real.pi_pos) fun p ↦ (((0 : ZMod L × ZMod L → ℝ) p : ℝ) : ℂ)
   refine h.norm.congr fun N ↦ ?_
@@ -309,7 +310,8 @@ theorem hasDerivAt_tsum_weight_exp {γ r : ℝ → ZMod L × ZMod L → ℝ}
               (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r t) C k).re))) +
         π * ∑ k ∈ univ.erase 0, r' k * ∑' N : ZeroSum (ZMod L × ZMod L), weight (γ t) ε N *
           (f N * loopForm C k N * (σ * Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff (r t) C k).re))))) t := by
+            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+              loopCoeff (r t) C k).re))))) t := by
   have h := hasDerivAt_tsum (fun N ↦ sum_nonneg fun k _ ↦ modeWeight_nonneg k N)
     (fun _ ↦ summable_exp_modeWeight) (w := formWeight C) (by
       rintro (k | k)
@@ -380,7 +382,8 @@ theorem tsum_weight_mul_signSinh {γ : ZMod L × ZMod L → ℝ} (h0 : ∀ k ≠
       (g := fun N : ZeroSum (ZMod L × ZMod L) ↦ weight γ ε N *
         ((∏ p ∈ C, (-1 : ℂ) ^ (N : ZMod L × ZMod L → ℤ) p) * f N *
           (σ * Real.exp (σ * (π * ∑ k ∈ univ.erase 0,
-            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k * loopCoeff r C k).re))))) fun N ↦ by
+            (mode (fun p ↦ ((N : ZMod L × ZMod L → ℤ) p : ℂ)) k *
+              loopCoeff r C k).re))))) fun N ↦ by
       ring
   rw [sum_pair (by norm_num), ← mul_add, ← (h 1).tsum_add (h (-1)), ← tsum_mul_left]
   refine tsum_congr fun N ↦ ?_
