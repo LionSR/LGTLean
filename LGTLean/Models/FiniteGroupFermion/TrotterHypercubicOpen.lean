@@ -280,13 +280,13 @@ theorem norm_exp_sub_trotter_le_hypercubicOpen
     (hcls : ∀ e e', cls e = cls e' ↔
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
-    ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ Colour.parityOp n)) -
+    ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parityOp n)) -
         (NormedSpace.exp ((-Complex.I * (t / N : ℝ)) •
             ∑ p, (𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2) *
           NormedSpace.exp ((-Complex.I * (t / N : ℝ)) • (𝕊).electric (𝕂).electric) *
           NormedSpace.exp ((-Complex.I * (t / N : ℝ)) • ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
           (List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / N : ℝ)) •
-            (𝕂).gaugeMatter (fun _ ↦ Colour.parityOp n) Prod.fst cls i)).prod) ^ N‖ ≤
+            (𝕂).gaugeMatter (fun _ ↦ parityOp n) Prod.fst cls i)).prod) ^ N‖ ≤
       t ^ 2 * ((d * (L - 1) * L ^ (d - 1) : ℕ) : ℝ) / N *
         (4 * (d - 1) * (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) *
             (⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖) +
@@ -352,16 +352,16 @@ theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen
     (hcls : ∀ e e', cls e = cls e' ↔
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
-    ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ Colour.parityOp n)) -
+    ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parityOp n)) -
         (NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
             ∑ p, (𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2) *
           NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) • (𝕊).electric (𝕂).electric) *
             NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
               ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
               (List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-                (𝕂).gaugeMatter (fun _ ↦ Colour.parityOp n) Prod.fst cls i)).prod *
+                (𝕂).gaugeMatter (fun _ ↦ parityOp n) Prod.fst cls i)).prod *
           ((List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-              (𝕂).gaugeMatter (fun _ ↦ Colour.parityOp n) Prod.fst cls i)).reverse.prod *
+              (𝕂).gaugeMatter (fun _ ↦ parityOp n) Prod.fst cls i)).reverse.prod *
             NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
               ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
               NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) • (𝕊).electric (𝕂).electric) *

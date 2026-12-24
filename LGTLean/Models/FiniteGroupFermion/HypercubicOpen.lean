@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicOpen
-import LGTLean.Models.FiniteGroupFermion.Colour
+import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Reduction.Digital.TrotterSharpNested
 
 /-!
 # A finite gauge group with staggered fermions on the open hypercubic lattice
 
-The model of `LGTLean.Models.FiniteGroupFermion.Colour` on the hypercubic lattice
+The model of `LGTLean.Models.FiniteGroupFermion.Digital` on the hypercubic lattice
 `{0, …, L - 1}^d` with open boundary conditions (`LGT.hypercubicOpen`), the lattice of
 arXiv:1804.02082 with `𝒩_links = d (L - 1) L^{d-1}` links (line 587): a finite gauge group `G`
 with links in the group-element basis, at every vertex a staggered fermionic spinor
@@ -158,8 +158,8 @@ theorem wilsonLoop_hypercubicOpenPlaquetteSwap (hD : ∀ g, D g ∈ Matrix.unita
 omit [Fintype G] [DecidableEq G] in
 /-- **The number operator of a site** `Σ_a ψ†_a ψ_a` is the number of occupied colours.
 arXiv:1804.02082, line 1131. -/
-theorem basisMatter_number (χ : G →* ℂˣ) : (basisMatter D χ).number = Colour.numberOp n := by
-  rw [Matter.number, Colour.numberOp, ← basisConj_sum_number, map_sum]
+theorem basisMatter_number (χ : G →* ℂˣ) : (basisMatter D χ).number = numberOp n := by
+  rw [Matter.number, numberOp, ← basisConj_sum_number, map_sum]
   simp only [basisMatter_ψ, basisMatter_ψdag, number, map_mul]
 
 variable (elec : Module.End ℂ (G →₀ ℂ))
@@ -174,7 +174,7 @@ def hypercubicOpenModel :
       ((HypercubicOpenLink L d) × Bool) :=
   KogutSusskind.linkHopping (hypercubicOpenSystem (L := L) (d := d) D) (fun _ ↦ lamE • elec)
     (fun _ ↦ Subalgebra.smul_mem _ helec _)
-    (fun v ↦ (m * hypercubicOpenStaggeredSign v) • Colour.numberOp n)
+    (fun v ↦ (m * hypercubicOpenStaggeredSign v) • numberOp n)
     (fun _ ↦ Subalgebra.smul_mem _ (number_mem_basisMatter_invariants D _) _)
     hypercubicOpenOrientedPlaquette (hypercubicOpenCoupling lamB) (fun _ ↦ lamGM)
     (fun _ ↦ star lamGM)
@@ -202,7 +202,7 @@ theorem isHermitian_magnetic_hypercubicOpen
 
 /-- **The parity is self-adjoint** on the configuration matrices. -/
 theorem isSelfAdjointString_hypercubicOpen :
-    IsSelfAdjointString (hypercubicOpenSystem (L := L) (d := d) D) fun _ ↦ Colour.parityOp n :=
+    IsSelfAdjointString (hypercubicOpenSystem (L := L) (d := d) D) fun _ ↦ parityOp n :=
   fun v ↦ GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by simp
 
 /-- **`ψ†_x` is the adjoint of `ψ_x`** on the configuration matrices. -/
@@ -222,16 +222,16 @@ Hermitian `Π`. arXiv:1804.02082, lines 150–188. -/
 theorem fermionicTerm_hypercubicOpenSwap
     (i : (HypercubicOpenLink L d) ⊕ (Fin d → Fin L) ⊕ HypercubicOpenPlaquetteIndex L d ⊕
       ((HypercubicOpenLink L d) × Bool)) :
-    (𝕂).fermionicTerm (fun _ ↦ Colour.parityOp n)
+    (𝕂).fermionicTerm (fun _ ↦ parityOp n)
         (KogutSusskind.linkHoppingSwap hypercubicOpenPlaquetteSwap i) =
-      star ((𝕂).fermionicTerm (fun _ ↦ Colour.parityOp n) i) := by
+      star ((𝕂).fermionicTerm (fun _ ↦ parityOp n) i) := by
   refine KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ (fun e ↦ ?_)
     (fun v ↦ ?_) (hypercubicOpenCoupling_swap lamB) (wilsonLoop_hypercubicOpenPlaquetteSwap D hD)
     (fun _ ↦ rfl) (fun e ↦ ?_) i
   · change star ((𝕊).linkEmb e (lamE • elec)) = _
     rw [map_smul, star_smul, hlamE]
     exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH)
-  · change star ((𝕊).matterEmb v ((m * hypercubicOpenStaggeredSign v) • Colour.numberOp n)) = _
+  · change star ((𝕊).matterEmb v ((m * hypercubicOpenStaggeredSign v) • numberOp n)) = _
     have hs : star (m * hypercubicOpenStaggeredSign v) = m * hypercubicOpenStaggeredSign v := by
       rw [star_mul', hm, hypercubicOpenStaggeredSign]
       split_ifs <;> simp
@@ -263,7 +263,7 @@ omit [LinearOrder (Fin d → Fin L)] in
 /-- **The mass terms of the model** are `M (-1)^{Σ_i x_i} N_x`. arXiv:1804.02082, line 1131. -/
 theorem mass_hypercubicOpenModel (v : Fin d → Fin L) :
     (𝕂).mass v = (m * hypercubicOpenStaggeredSign v) • ((𝕊).matter v).number := by
-  change (m * hypercubicOpenStaggeredSign v) • Colour.numberOp n =
+  change (m * hypercubicOpenStaggeredSign v) • numberOp n =
     (m * hypercubicOpenStaggeredSign v) •
       (basisMatter D (hypercubicOpenStaggeredChar D v)).number
   rw [basisMatter_number]
@@ -322,8 +322,8 @@ include hD in
 /-- **The bonds of the model are unitary bonds**: the bond of a link is
 `λ_GM ψ†_m(x) U(x, μ)_{mn} ψ_n(x+μ̂) + h.c.`. arXiv:1804.02082, lines 395–401. -/
 theorem bondTerm_hypercubicOpenModel (e : HypercubicOpenLink L d) :
-    (𝕂).bondTerm (fun _ ↦ Colour.parityOp n) Prod.fst e =
-      (𝕊).unitaryBondTerm (fun _ ↦ Colour.parityOp n) (hypercubicOpenBond D lamGM hD e) :=
+    (𝕂).bondTerm (fun _ ↦ parityOp n) Prod.fst e =
+      (𝕊).unitaryBondTerm (fun _ ↦ parityOp n) (hypercubicOpenBond D lamGM hD e) :=
   (KogutSusskind.bondTerm_linkHopping _ _ _ _ _ _ _ _ e).trans
     (gaugeMatterTerm_eq_unitaryBondTerm (isGroupElementBasis_hypercubicOpen (L := L) (d := d) D)
       (isLinkDiagonal_hypercubicOpen (L := L) (d := d) D) (hD)
