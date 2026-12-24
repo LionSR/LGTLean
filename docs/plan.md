@@ -289,7 +289,7 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
 ### Stage 9. Digital simulation (optional)
 
-Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
+Stators (arXiv:1607.08121 lines 455–532) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
 ### Stage 10. Error bounds for quantum simulation, in general form
@@ -1117,7 +1117,7 @@ Stage 9:
 - [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
-  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
+  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
   unconditional on the even `L × L` torus
   (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and

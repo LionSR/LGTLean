@@ -29,7 +29,7 @@ It belongs with the many-body layers of QICLean, beside the fermionic modes of
 
 Sources: the fermions of the loop method, Zohar, Cirac and Reznik, arXiv:1303.5040v3
 (`Gauge.tex`), lines 1042–1056 (two species of fermions with the canonical anticommutation
-relations); the occupation basis of fermions with colours, arXiv:1607.08121, lines 180–205 and
+relations); the occupation basis of fermions with colours, arXiv:1607.08121, lines 158–163 and
 410–418.
 
 ## Main definitions
@@ -72,7 +72,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
 
 variable (n) in
 /-- **An operator of the Fock space as a matrix** in the occupation basis
-`LGT.FermionFock.basis`. Source: arXiv:1607.08121, lines 180–205. -/
+`LGT.FermionFock.basis`. Source: arXiv:1607.08121, lines 158–163. -/
 def occMatrix : Module.End ℂ (Fock n) ≃ₐ[ℂ] Matrix (Finset n) (Finset n) ℂ :=
   LinearMap.toMatrixAlgEquiv (basis n)
 
@@ -170,7 +170,7 @@ variable (n κ)
 
 /-- **The fermionic modes on a Hilbert space**: `c_a ⊗ 1` and `c†_a ⊗ 1` on `ℓ²(2ⁿ × κ)`, the
 Fock space `Λ(ℂⁿ)` with its occupation basis declared orthonormal, tensored with `ℂ^κ`. Source:
-arXiv:1303.5040v3, lines 1042–1056; arXiv:1607.08121, lines 180–205 and 410–418. -/
+arXiv:1303.5040v3, lines 1042–1056; arXiv:1607.08121, lines 158–163 and 410–418. -/
 def hilbertCAR : CARFamily n (EuclideanSpace ℂ (Finset n × κ)) where
   c a := kronOne (Finset n) κ (occMatrix n (c a))
   cdag a := kronOne (Finset n) κ (occMatrix n (cdag a))

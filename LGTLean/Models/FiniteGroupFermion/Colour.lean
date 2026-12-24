@@ -13,7 +13,7 @@ The model of `LGTLean.Models.FiniteGroupFermion.Digital` with the matter of the 
 generality: at every vertex of the `L × L` torus (`L` even) a staggered fermionic spinor
 `ψ†_m(x)`, `m = 1, …, N`, in a representation `D : G →* Matrix n n ℂ` of the finite gauge group
 `G` (the colours `n`, linearly ordered), and the Hamiltonian `H = H_E + H_B + H_M + H_GM` of lines
-389–425 with
+381–425 with
 
 * `H_M = M Σ_x (-1)^{x₁+x₂} ψ†_m(x) ψ_m(x)`, the number of fermions of all colours;
 * `H_GM = Σ_{x,k} (λ_GM ψ†_m(x) U_{mn}(x,k) ψ_n(x+k̂) + h.c.)`, summed over the colours `m, n`,
@@ -23,7 +23,7 @@ generality: at every vertex of the `L × L` torus (`L` even) a staggered fermion
 The fermions of a vertex live in the Fock space `Λ(ℂⁿ)`, written in its occupation basis
 (`LGT.FermionFock.basisMatter`); a gauge transformation `g` acts at the vertex `x` by the second
 quantization `θ_g = Λ(D(g))` times `det(D(g⁻¹))^{N_x}`, `N_x = 0` on the even and `1` on the odd
-vertices, the staggered charge of lines 195–205. The observables are the matrices of the
+vertices, the staggered charge of lines 191–205. The observables are the matrices of the
 configurations: a group element on every link and a set of occupied colours at every vertex. The
 hypotheses `LGT.Digital.HasDigitalStep` of the complete digital step are properties of this model
 (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`), as in the one-dimensional case: the controlled
@@ -43,8 +43,8 @@ are), real `λ_E`, `M` and a Hermitian `Π` the eight parts of `H` are Hermitian
 `1` (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the fermionic
-spinors and their staggering (lines 180–205), the group-element basis (lines 220–231), the
-Hamiltonian (lines 389–425), the parts and the Trotter formula (lines 430–452), the gauge–matter
+spinors and their staggering (lines 184–205), the group-element basis (lines 218–232), the
+Hamiltonian (lines 381–425), the parts and the Trotter formula (lines 430–452), the gauge–matter
 steps (lines 613–686), `EqSeq` (lines 703–709) and the Trotter error `EqSuzuki1`
 (lines 1478–1484).
 
@@ -84,7 +84,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
 
 /-- **The staggered charge of the spinors**: `θ_g = Λ(D(g))` on the even vertices and
 `Λ(D(g)) det(D(g⁻¹))` on the odd ones, so that the filled odd vertices of the Dirac sea are
-invariant. Source: arXiv:1607.08121, lines 193–205. -/
+invariant. Source: arXiv:1607.08121, lines 191–211. -/
 def staggeredChar (v : ZMod L × ZMod L) : G →* ℂˣ :=
   if plaquetteParity hL v = 0 then 1 else (detChar D)⁻¹
 
@@ -104,7 +104,7 @@ instance : Nonempty (MatterConfig L n) :=
 
 /-- **The gauge system of the model**: links in the group-element basis and a staggered spinor of
 `N` colours at every vertex, written as matrices of the configurations of the links and the
-matter. Source: arXiv:1607.08121, lines 180–231. -/
+matter. Source: arXiv:1607.08121, lines 184–232. -/
 abbrev torusSystem :
     GaugeSystem (squareTorus L) D (fun _ ↦ Module.End ℂ (G →₀ ℂ))
       (fun _ ↦ Module.End ℂ (Finset n →₀ ℂ))
@@ -141,7 +141,7 @@ variable (elec : Module.End ℂ (G →₀ ℂ)) (helec : elec ∈ (GroupElement.
 /-- **The Hamiltonian of the source on the torus**: the electric term `λ_E Π` on every link, the
 staggered mass `M (-1)^{x₁+x₂} ψ†_m ψ_m` on every vertex, the plaquettes in both orientations
 with couplings `λ_B` and `λ̄_B`, and hopping `λ_GM ψ†_m(x) U_{mn} ψ_n(y)` along every link and
-`λ̄_GM ψ†_m(y) (U†)_{mn} ψ_n(x)` back. Source: arXiv:1607.08121, lines 389–425. -/
+`λ̄_GM ψ†_m(y) (U†)_{mn} ψ_n(x)` back. Source: arXiv:1607.08121, lines 381–425. -/
 def model :
     (torusSystem D hL).KogutSusskind ((ZMod L × ZMod L) × Bool)
       (((ZMod L × ZMod L) × Bool) × Bool) :=
@@ -184,7 +184,7 @@ dimension and with no hypothesis left. So `LGT.Digital.digitalStep_mul_attachKet
 circuits act on `|ψ⟩ ⊗ |e, …, e⟩` as `W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}`),
 `LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le` (the error of `n` steps of time `t/n`) and
 `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet` (the convergence to `e^{-iHt}`) hold for it.
-Source: arXiv:1607.08121, lines 389–452 and 554–709. -/
+Source: arXiv:1607.08121, lines 381–452 and 554–709. -/
 theorem hasDigitalStep :
     HasDigitalStep (torusSystem D hL) (fun _ ↦ parityOp n) linkProj
       (model D hL elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
@@ -218,7 +218,7 @@ directions of every link and the two orientations of every plaquette: the hop ba
 `λ̄_GM ψ†_m(y) (U†)_{mn} ψ_n(x)` is the adjoint of the hop forward `λ_GM ψ†_m(x) U_{mn} ψ_n(y)`,
 the reversed plaquette term `λ̄_B Tr U_□̄` the adjoint of `λ_B Tr U_□`, and the electric and mass
 terms are self-adjoint, for a unitary representation, real `λ_E`, `M` and a Hermitian `Π`.
-Source: arXiv:1607.08121, lines 389–425. -/
+Source: arXiv:1607.08121, lines 381–425. -/
 theorem fermionicTerm_linkHoppingSwap
     (i : ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
       (((ZMod L × ZMod L) × Bool) × Bool)) :
@@ -248,7 +248,7 @@ theorem fermionicTerm_linkHoppingSwap
 include hD hlamE hm helecH in
 /-- **The eight parts of the Hamiltonian are Hermitian**, for a unitary representation, real
 `λ_E` and `M` and a Hermitian electric operator `Π`: each part contains, with every term, its
-Hermitian conjugate. Source: arXiv:1607.08121, lines 389–446. -/
+Hermitian conjugate. Source: arXiv:1607.08121, lines 381–447. -/
 theorem isHermitian_parts (k : DigitalPart) :
     (parts D hL elec helec lamE lamB lamGM m k).IsHermitian :=
   KogutSusskind.isSelfAdjoint_partHamiltonian _ _ _
@@ -259,7 +259,7 @@ theorem isHermitian_parts (k : DigitalPart) :
 include hD hlamE hm helecH in
 /-- **The Hamiltonian of the source is Hermitian**, for a unitary representation, real `λ_E` and
 `M` and a Hermitian electric operator `Π`, with the Jordan–Wigner fermions of any ordering of the
-vertices. Source: arXiv:1607.08121, lines 389–425. -/
+vertices. Source: arXiv:1607.08121, lines 381–425. -/
 theorem isHermitian_fermionicHamiltonian :
     ((model D hL elec helec lamE lamB lamGM m).fermionicHamiltonian
       (fun _ ↦ parityOp n)).IsHermitian :=
