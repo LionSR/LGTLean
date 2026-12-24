@@ -64,8 +64,10 @@ The file states no gauge theory and belongs in QICLean. The statement is not in 
   `ManyBody.BlockSplitting.existsUnique_bimodule_conj` — existence and uniqueness.
 * `ManyBody.BlockSplitting.bimoduleGenerator_mem`,
   `ManyBody.BlockSplitting.bimoduleEffective_mem` — preserved subspaces.
-* `ManyBody.BlockSplitting.exists_bimodule_transformation` — the transformation at `ε = 1` with a
-  preserved real structure, such as the one that makes `e^S` unitary.
+* `ManyBody.BlockSplitting.exists_transformation`,
+  `ManyBody.BlockSplitting.exists_bimodule_transformation` — the transformation at `ε = 1` with a
+  preserved real structure, such as the one that makes `e^S` unitary, for any closed derivation and
+  for the commutator with an element of the bimodule.
 -/
 
 open Finset TrivSqZeroExt
@@ -641,6 +643,46 @@ theorem bimoduleEffective_mem : P.bimoduleEffective V ε ∈ J :=
 
 end Invariance
 
+/-- **The transformation with a preserved real structure.** Let `I ⊂ A` and `J ⊂ E` be real
+subspaces with `[I, J] ⊂ J`, `𝒟 J ⊂ J`, `L J ⊂ I` and `J` closed. For `V ∈ J` with
+`θ = 5 (1 + q) ℓ ‖V‖ ≤ 1` there is `Z ∈ E` such that `S = L Z ∈ I` and `K = 𝒟 Z ∈ J` satisfy
+`δ(e^S) = e^S V - K e^S`, `‖S‖ ≤ 2 ℓ ‖V‖`, `‖K‖ ≤ 2 d ‖V‖`, `‖K - 𝒟 V‖ ≤ 2 d ‖V‖ θ` and
+`‖K - 𝒟 V - (1 / 2) 𝒟 [L V, V + 𝒟 V]‖ ≤ 2 d ‖V‖ θ²`. -/
+theorem exists_transformation [CompleteSpace A] [CompleteSpace E] {q ℓ : ℝ} (P : BlockSplitting δ)
+    (hδ : IsClosedDerivation δ) (hP : P.HasBounds q ℓ) {V : E} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1)
+    {d : ℝ} (hd0 : 0 ≤ d) (hd : ∀ X, ‖P.diag X‖ ≤ d * ‖X‖) {I : Submodule ℝ A} {J : Submodule ℝ E}
+    (hI : ∀ a ∈ I, ∀ x ∈ J, bimoduleLie a x ∈ J) (hJd : ∀ x ∈ J, P.diag x ∈ J)
+    (hJp : ∀ x ∈ J, P.prim x ∈ I) (hJ : IsClosed (J : Set E)) (hVJ : V ∈ J) :
+    ∃ Z : E, P.prim Z ∈ I ∧ P.diag Z ∈ J ∧ ‖P.prim Z‖ ≤ 2 * ℓ * ‖V‖ ∧
+      ‖P.diag Z‖ ≤ 2 * d * ‖V‖ ∧
+      ‖P.diag Z - P.diag V‖ ≤ 2 * d * ‖V‖ * (5 * (1 + q) * ℓ * ‖V‖) ∧
+      ‖P.diag Z - (P.diag V + (1 / 2 : ℂ) • P.diag (bimoduleLie (P.prim V) (V + P.diag V)))‖ ≤
+        2 * d * ‖V‖ * (5 * (1 + q) * ℓ * ‖V‖) ^ 2 ∧
+      (NormedSpace.exp (P.prim Z), NormedSpace.exp (P.prim Z) • V -
+        MulOpposite.op (NormedSpace.exp (P.prim Z)) • P.diag Z) ∈ δ.graph := by
+  have hε : 5 * (1 + q) * ℓ * ‖V‖ * ‖(1 : ℂ)‖ ≤ 1 := by rwa [norm_one, mul_one]
+  have hV' : ∀ n, (Pi.single 1 V : ℕ → E) n ∈ J := fun n ↦ by
+    rcases eq_or_ne n 1 with rfl | hn
+    · rwa [Pi.single_eq_same]
+    · rw [Pi.single_eq_of_ne hn]
+      exact J.zero_mem
+  have h1 : ∀ x ∈ J, (1 : ℂ) • x ∈ J := fun x hx ↦ by rwa [one_smul]
+  refine ⟨P.bimoduleSeries (Pi.single 1 V) 1, bimoduleGenerator_mem hI hJd hJp hV' hJ h1,
+    bimoduleEffective_mem hI hJd hJp hV' hJ h1, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [bimoduleGenerator] using P.norm_bimoduleGenerator_smul_le hP hε
+  · simpa [bimoduleEffective] using P.norm_bimoduleEffective_smul_le hP hε hd0 hd
+  · have h2 := P.norm_bimoduleEffective_sub_sum_le hP hε hd0 hd 1
+    rw [sum_range_succ, sum_range_one, P.bimoduleCoeff_zero (Pi.single_eq_of_ne zero_ne_one _),
+      P.bimoduleCoeff_one] at h2
+    simpa [bimoduleEffective] using h2
+  · have h2 := P.norm_bimoduleEffective_sub_sum_le hP hε hd0 hd 2
+    rw [sum_range_succ, sum_range_succ, sum_range_one,
+      P.bimoduleCoeff_zero (Pi.single_eq_of_ne zero_ne_one _), P.bimoduleCoeff_one,
+      P.bimoduleCoeff_two] at h2
+    simpa [bimoduleEffective] using h2
+  · simpa [bimoduleGenerator, bimoduleEffective] using
+      P.exp_bimoduleGenerator_smul_mem_graph hP hε hδ
+
 end BlockSplitting
 
 /-! ### The commutator with an element of the bimodule -/
@@ -727,11 +769,9 @@ theorem _root_.ManyBody.exp_neg_smul_eq {S : A} {X Y : E}
     ← MulOpposite.op_mul, h2, MulOpposite.op_one, one_smul] at h3
   exact h3.symm
 
-/-- **The transformation with a preserved real structure.** Let `I ⊂ A` and `J ⊂ E` be real
-subspaces with `[I, J] ⊂ J`, `𝒟 J ⊂ J`, `L J ⊂ I` and `J` closed. For `V ∈ J` with
-`θ = 5 (1 + q) ℓ ‖V‖ ≤ 1` there is `Z ∈ E` such that `S = L Z ∈ I` and `K = 𝒟 Z ∈ J` satisfy
-`e^S (H₀ + V) = (H₀ + K) e^S`, `‖S‖ ≤ 2 ℓ ‖V‖`, `‖K‖ ≤ 2 d ‖V‖` and `‖K - 𝒟 V‖ ≤ 2 d ‖V‖ θ`. With
-the skew-symmetric elements as `I` and the symmetric ones as `J`, `e^S` is unitary. -/
+/-- **The transformation with a preserved real structure**, `exists_transformation` for the
+commutator with `H₀ ∈ E`: `e^S (H₀ + V) = (H₀ + K) e^S`. With the skew-symmetric elements as `I` and
+the symmetric ones as `J`, `e^S` is unitary. -/
 theorem exists_bimodule_transformation (P : BlockSplitting (bimoduleDerivation (A := A) H₀))
     (hP : P.HasBounds q ℓ) {V : E} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1) {d : ℝ} (hd0 : 0 ≤ d)
     (hd : ∀ X, ‖P.diag X‖ ≤ d * ‖X‖) {I : Submodule ℝ A} {J : Submodule ℝ E}
@@ -740,24 +780,13 @@ theorem exists_bimodule_transformation (P : BlockSplitting (bimoduleDerivation (
     ∃ Z : E, P.prim Z ∈ I ∧ P.diag Z ∈ J ∧ ‖P.prim Z‖ ≤ 2 * ℓ * ‖V‖ ∧
       ‖P.diag Z‖ ≤ 2 * d * ‖V‖ ∧
       ‖P.diag Z - P.diag V‖ ≤ 2 * d * ‖V‖ * (5 * (1 + q) * ℓ * ‖V‖) ∧
+      ‖P.diag Z - (P.diag V + (1 / 2 : ℂ) • P.diag (bimoduleLie (P.prim V) (V + P.diag V)))‖ ≤
+        2 * d * ‖V‖ * (5 * (1 + q) * ℓ * ‖V‖) ^ 2 ∧
       NormedSpace.exp (P.prim Z) • (H₀ + V) =
         MulOpposite.op (NormedSpace.exp (P.prim Z)) • (H₀ + P.diag Z) := by
-  have hε : 5 * (1 + q) * ℓ * ‖V‖ * ‖(1 : ℂ)‖ ≤ 1 := by rwa [norm_one, mul_one]
-  have hV' : ∀ n, (Pi.single 1 V : ℕ → E) n ∈ J := fun n ↦ by
-    rcases eq_or_ne n 1 with rfl | hn
-    · rwa [Pi.single_eq_same]
-    · rw [Pi.single_eq_of_ne hn]
-      exact J.zero_mem
-  have h1 : ∀ x ∈ J, (1 : ℂ) • x ∈ J := fun x hx ↦ by rwa [one_smul]
-  refine ⟨P.bimoduleSeries (Pi.single 1 V) 1, bimoduleGenerator_mem hI hJd hJp hV' hJ h1,
-    bimoduleEffective_mem hI hJd hJp hV' hJ h1, ?_, ?_, ?_, ?_⟩
-  · simpa [bimoduleGenerator] using P.norm_bimoduleGenerator_smul_le hP hε
-  · simpa [bimoduleEffective] using P.norm_bimoduleEffective_smul_le hP hε hd0 hd
-  · have h2 := P.norm_bimoduleEffective_sub_sum_le hP hε hd0 hd 1
-    rw [sum_range_succ, sum_range_one, P.bimoduleCoeff_zero (Pi.single_eq_of_ne zero_ne_one _),
-      P.bimoduleCoeff_one] at h2
-    simpa [bimoduleEffective] using h2
-  · simpa [bimoduleGenerator, bimoduleEffective] using P.exp_bimoduleGenerator_conj hP hε
+  obtain ⟨Z, h1, h2, h3, h4, h5, h7, h6⟩ := P.exists_transformation
+    (isClosedDerivation_bimoduleDerivation H₀) hP hV hd0 hd hI hJd hJp hJ hVJ
+  exact ⟨Z, h1, h2, h3, h4, h5, h7, mem_graph_bimoduleDerivation_iff.mp h6⟩
 
 /-- **Existence and uniqueness of the Schrieffer–Wolff generator in a bimodule**: for `H₀, V ∈ E`
 and `5 (1 + q) ℓ ‖V‖ ≤ 1` there is exactly one `S ∈ A` with `L [H₀, S] = S` and
