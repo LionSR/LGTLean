@@ -7,10 +7,10 @@ import LGTLean.Net.LocalSchriefferWolff.InterlacedProtection
 import LGTLean.Reduction.GaussPenaltyColouring
 
 /-!
-# Exponentially long protection of the Gauss laws by one repeated gauge transformation
+# Exponentially long protection of the Gauss laws by one repeated rotation
 
-A digital simulation of an abelian lattice gauge theory repeats a step `𝒰` of the Hamiltonian
-`H₀ + Σ_j W_j`, where the terms `W_j` break the Gauss laws `G_v`. After every step the same gauge
+A digital simulation of a lattice gauge theory repeats a step `𝒰` of the Hamiltonian
+`H₀ + Σ_j W_j`, where the terms `W_j` break the Gauss laws `G_v`. After every step the same
 transformation acts, a rotation at every vertex,
 ```
 R = Π_v e^{-(2 π i / M) a_v G_v} ,
@@ -44,9 +44,10 @@ rotation needs no additional Hamiltonian, but a step `τ` that is shorter by the
 first order in `τ` and the error grows linearly in time; here the operators that are left at every
 order up to `n ≈ κ' (R₀ + 1) / ln 2` conserve the Gauss laws.
 
-**Restriction.** The Gauss laws commute and one transformation is repeated. For a nonabelian gauge
-group the argument gives the conservation of the operators that belong to one cyclic group of gauge
-transformations only, see `LGTLean.Net.LocalSchriefferWolff.InterlacedProtection`.
+**Restriction.** The operators `G_v` commute, have integer spectra, and one unitary is repeated. For
+a finite gauge group, abelian or not, `G_v = 1 - P_v` satisfies this, with `P_v` the projection on
+the states that are invariant at `v`; then `R` commutes with every gauge-invariant operator but is
+not a gauge transformation (`LGTLean.Models.FiniteGroupFermion.GaussRotation`).
 
 Source for the scheme: Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`),
 lines 722–850. One repeated transformation is their "uniform" choice `φ_{k,i} = k φ_{1,i}` of the

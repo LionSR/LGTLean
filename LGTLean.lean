@@ -205,6 +205,7 @@ import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
 import LGTLean.Models.FiniteGroupFermion.GaussProtectionHypercubic
+import LGTLean.Models.FiniteGroupFermion.GaussRotation
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
