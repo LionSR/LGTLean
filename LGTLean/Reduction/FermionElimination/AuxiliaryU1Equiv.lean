@@ -87,7 +87,7 @@ theorem iSup_auxChargeSpace_eq_top (P : ∀ v, ℤ → AM v) (T : V → Finset �
           Module.End.mul_apply, hq w ((Finset.mem_insert.1 hw).resolve_left hwv), map_smul]
   rw [eq_top_iff, ← key Finset.univ]
   refine Submodule.span_le.2 fun φ ⟨q, hq⟩ ↦ Submodule.mem_iSup_of_mem q ?_
-  rw [mem_auxChargeSpace_iff]
+  change GS.HasAuxCharge c q φ
   intro a
   rw [auxCharges_apply, MonoidHom.noncommPiCoprod_apply]
   refine (noncommProd_apply_eq_smul _ _ _ φ (fun v ↦ ((a v ^ q v : Circle) : ℂ))
