@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FermionElimination
+import LGTLean.Net.UnitaryCenter
 import LGTLean.Realization.FiniteFourier
 import Mathlib.LinearAlgebra.UnitaryGroup
 
@@ -206,9 +207,6 @@ abbrev unitaryRep : Matrix.unitaryGroup n ℂ →* Matrix n n ℂ :=
 theorem unitaryRep_neg_one : unitaryRep n (-1) = -1 :=
   rfl
 
-theorem neg_one_mem_center_unitaryGroup : (-1 : Matrix.unitaryGroup n ℂ) ∈ Subgroup.center _ :=
-  Subgroup.mem_center_iff.2 fun g ↦ by rw [mul_neg_one, neg_one_mul]
-
 theorem neg_one_mul_neg_one_unitaryGroup : (-1 : Matrix.unitaryGroup n ℂ) * -1 = 1 := by
   rw [neg_one_mul, neg_neg]
 
@@ -254,7 +252,7 @@ theorem exists_eliminationSetup_P_eq_electric_unitary
     ∃ ε : ι → ℂ, (∀ J, DJ J (-1) = ε J • 1) ∧
       ∀ ℓ, (eliminationSetup C m hτ Λ O neg_one_mul_neg_one_unitaryGroup).P ℓ =
         physEmb _ V E ((system C m Λ).linkEmb ℓ (electric ε)) :=
-  exists_eliminationSetup_P_eq_electric C m hτ Λ O neg_one_mem_center_unitaryGroup _
+  exists_eliminationSetup_P_eq_electric C m hτ Λ O Matrix.neg_one_mem_center_unitaryGroup _
 
 omit [LinearOrder V] in
 /-- **`P_ℓ` for `SU(2N)`**: for links in the representation basis with irreducible blocks, the

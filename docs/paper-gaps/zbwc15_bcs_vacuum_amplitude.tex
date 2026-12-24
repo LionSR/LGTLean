@@ -30,8 +30,7 @@ function (\texttt{BCSfuncs0}, lines 971--981)
 \end{equation}
 Statement \texttt{th:BCScoeff} gives $\alpha$ and $\beta$ as polynomials in
 $y$, $z$ and trigonometric functions of $k$. After Statement
-\texttt{th:unpaired} the source says that $\alpha(k)\geq0$ for all values of $y$
-and $z$, with
+\texttt{th:unpaired} it gives
 $\alpha(0,0)=(1-(y+z)^2)^2(1-(y-z)^2)^2$ and $\alpha(\pi,0)=(1-y^2+z^2)^4$. The
 parameters $y,z$ are complex (line 654).
 
@@ -50,9 +49,9 @@ root $y\approx0.13601+0.89308\,i$. There
 $\beta(\pi/2,0)\approx t^2(-0.3152+1.0151\,i)$ and $\alpha(k_0)\neq0$ at the four
 unpaired momenta. This example is numerical and not formalized.
 
-\emph{The sign of $\alpha$.} The statement $\alpha(k)\geq0$ can hold only for
-real $y$ and $z$. For complex parameters $\alpha(k)$ is in general not real, and it
-has zeros at the momenta of pairs, as above. Likewise
+\emph{The square root at the unpaired momenta.} The statement $\alpha(k)\geq0$
+holds for real $y$ and $z$ and fails for complex ones; this error has its own note,
+\path{docs/paper-gaps/zbwc15_alpha_positive.tex}. For real parameters too
 $\tilde\alpha(k_0)=\sqrt{\alpha(k_0)}$ (\texttt{th:unpaired}) is a choice of the
 square root and not always the nonnegative one: $\tilde\alpha(k_0)$ is a
 polynomial in $y,z$ with the value $1$ at $y=z=0$, hence

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.StrongCoupling
+import LGTLean.Net.UnitaryCenter
 import LGTLean.Realization.UnitaryGap
 
 /-!
@@ -64,11 +65,6 @@ theorem _root_.LGT.RepFunctions.IsColourBasis.sum_mul_self_eq_card_div_two (hT :
   rw [hT.sum_mul_self_unitary]
   push_cast
   rfl
-
-/-- **The centre of `U(N)`** contains `-1`. -/
-theorem neg_one_mem_center_unitaryGroup :
-    (-1 : unitaryGroup n ℂ) ∈ Subgroup.center (unitaryGroup n ℂ) :=
-  Subgroup.mem_center_iff.2 fun g ↦ by rw [mul_neg, neg_mul, mul_one, one_mul]
 
 theorem unitaryHom_neg_one : unitaryHom n (-1) = (-1 : ℂ) • 1 := by
   rw [neg_smul, one_smul]

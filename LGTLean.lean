@@ -448,6 +448,7 @@ import LGTLean.Net.SquareSummable
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
+import LGTLean.Net.UnitaryCenter
 import LGTLean.Realization.AbelianFlux
 import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
