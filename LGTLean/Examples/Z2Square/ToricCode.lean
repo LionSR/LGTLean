@@ -27,7 +27,7 @@ its tensors, and is not identified with this state.
 Sources: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025, file
 `gauge_manualbib.tex`, lines 249–283 (`L_e(-1) = R_e(-1) = τ^x`, the toric-code ground state
 `Ψ_TC`, lines 263–270, and bond dimension two, line 283); Zohar and Burrello, arXiv:1409.3085v2,
-`mag` (lines 387–390) and `discmag` (lines 588–601).
+`mag` (lines 387–390) and `discmag` (lines 593–601).
 
 **Scope restriction (torus):** the ground space is described on the torus; its dimension, four,
 is `LGT.Z2.finrank_toricCodeGroundSpace` in `LGTLean/Examples/Z2Square/TorusGroundSpace.lean`.
@@ -193,7 +193,7 @@ def plaquetteSign (g : (ZMod L × ZMod L) × Bool → ℤˣ) (v : ZMod L × ZMod
   g (v, false) * g ((v.1 + 1, v.2), true) * g ((v.1, v.2 + 1), false) * g (v, true)
 
 /-- The magnetic Hamiltonian is diagonal in the group-element basis, with eigenvalue the sum of
-the plaquette holonomies. Source: arXiv:1409.3085v2, `discmag`, lines 588–601. -/
+the plaquette holonomies. Source: arXiv:1409.3085v2, `discmag`, lines 593–601. -/
 theorem magneticHamiltonian_tensorBasis (m : ZMod L × ZMod L → Unit)
     (g : (ZMod L × ZMod L) × Bool → ℤˣ) :
     magneticHamiltonian (squareTorus L) (fun v ↦ ⟨v, squarePlaquette v⟩) (tensorBasis ℂ m g) =

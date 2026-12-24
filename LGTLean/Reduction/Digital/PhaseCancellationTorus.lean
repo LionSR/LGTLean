@@ -273,7 +273,7 @@ local notation "ℍ" => KogutSusskind.partHamiltonian τ
 
 omit X in
 /-- **The gauge–matter part of a link set is the sum of its hops**: `H_k = F_k + B_k`. Source:
-arXiv:1607.08121, lines 433–446 and 1764–1797. -/
+arXiv:1607.08121, lines 435–447 and 1764–1797. -/
 theorem partHamiltonian_eq_twist {k : DigitalPart}
     (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
     (ℍ) k = twist (forwardHop hL S τ t k) (backwardHop hL S τ t' k) 1 := by

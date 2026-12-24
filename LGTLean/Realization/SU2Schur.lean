@@ -16,7 +16,7 @@ identity when `j = j'` (`LGT.SU2Irreps.eq_smul_one_of_forall_wigner_mul_eq`) and
 `j ≠ j'` (`LGT.SU2Irreps.eq_zero_of_forall_wigner_mul_eq`). This is the form of Schur's lemma that
 the orthogonality of the matrix coefficients needs (`LGTLean/Realization/SU2Haar.lean`), and the
 algebraic input of the identification of the link space with `L²(SU(2))` (arXiv:1409.3085v2,
-equation `Fourier`, lines 92–98 and 694–697; arXiv:1511.08426, equation `FTrans`, lines 188–193
+equation `Fourier`, lines 92–98 and 690–697; arXiv:1511.08426, equation `FTrans`, lines 188–193
 and 232).
 
 ## Proof
@@ -51,7 +51,7 @@ no gauge theory and moves to QICLean with it (`docs/paper-gaps/su2_monomial_coup
 
 ## References
 
-* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 694–697.
+* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 690–697.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426, lines 188–193 and 232.
 -/
 

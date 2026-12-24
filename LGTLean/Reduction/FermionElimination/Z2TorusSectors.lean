@@ -134,7 +134,7 @@ theorem tmul_zString_mul_of_torusSector (w : ℤˣ × ℤˣ) {Ψ : 𝒜 ⊗[ℂ]
 
 /-- **`W_w` is an isometry on the even states**: `W_w' W_w = 2^{L²} (1 + Γ) ⊗ |w⟩⟨w|` for the
 projection `|w⟩⟨w|` onto the reference configuration `A_hor^{n_h} A_vert^{n_v} |L = 0⟩` of the
-sector. Source: arXiv:1805.05347, lines 431–436 and 446. -/
+sector. Source: arXiv:1805.05347, lines 433–443 and 446. -/
 theorem isometry_z2Average_torusSector (w : ℤˣ × ℤˣ) :
     (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w)) * GS.z2Average hJW q hq ∅ *
         GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (Z2.windingConfig w)) =
@@ -144,7 +144,7 @@ theorem isometry_z2Average_torusSector (w : ℤˣ × ℤˣ) :
 
 /-- **`W_w` maps onto the enlarged physical space of the sector `w`**: every `Ψ'` obeying the
 `ℤ₂` Gauss laws, the dual Gauss law at every plaquette and with the windings `w` satisfies
-`(Σ_s Θ_s)(1 ⊗ |w⟩⟨w|) Ψ' = 2 Ψ'`. Source: arXiv:1805.05347, lines 414–431 and 446. -/
+`(Σ_s Θ_s)(1 ⊗ |w⟩⟨w|) Ψ' = 2 Ψ'`. Source: arXiv:1805.05347, lines 414–436 and 446. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_torus (w : ℤˣ × ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hplaq : ∀ v, (1 ⊗ₜ zString q (squarePlaquette v)) * Ψ = Ψ)

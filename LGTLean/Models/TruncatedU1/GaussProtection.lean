@@ -143,7 +143,7 @@ variable {P : Type*} (h : ∀ e, X e → ℝ) (m : V → ℝ) (plaq : P → Σ x
 /-- **The Hamiltonian of the truncated theory**: a real function `h_e` of the flux on every link, a
 mass `m_v` at every vertex, the plaquettes `plaq` with couplings `β`, and the hopping
 `t_e ψ†_x U_e ψ_y + h.c.` along every link. Source: arXiv:1409.3085v2, `Hint` (lines 343–351),
-`mag` (lines 387–390), with the truncation of lines 569–573. -/
+`mag` (lines 387–390) and `electricp` (lines 403–406), with the truncation of lines 569–573. -/
 def model : (system c Λ F s).KogutSusskind P (E × Bool) :=
   KogutSusskind.linkHopping (system c Λ F s) (fun e ↦ diagEnd fun x ↦ (h e x : ℂ))
     (fun e ↦ (F e).diagEnd_mem_invariants c _) (fun v ↦ (m v : ℂ) • number ℂ)

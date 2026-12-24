@@ -72,7 +72,7 @@ Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
   boundary conditions have dangling links at the boundary (Fig. 3a) and no such constraint; they
   are recovered by an outside vertex (`LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean`).
 * The unitary equivalence of `H` and `H'` on the physical spaces is stated here as the algebraic
-  intertwining `H' W = W H`. The isometry and the range of `W` (lines 414–440) are in
+  intertwining `H' W = W H`. The isometry and the range of `W` (lines 414–443) are in
   `LGTLean/Reduction/FermionElimination/Z2Equivalence.lean` and `Z2Loops.lean`, without the loop
   basis; the topological sectors of periodic boundary conditions (line 446) are in
   `LGTLean/Reduction/FermionElimination/Z2Sectors.lean` and `Z2TorusSectors.lean`.
@@ -445,7 +445,7 @@ theorem z2Extension_wilsonLine {x y : V} (p : Λ.Path x y) :
 
 /-- **The enlarged Wilson loop** is `Tr W'(p) = Tr W(p) ⊗ ∏_{ℓ ∈ p} Z_ℓ`: on the states obeying
 the dual Gauss law `∏_{ℓ ∈ p} Z_ℓ = 1` of a plaquette it is the Wilson loop of the original
-system. Source: arXiv:1805.05347, lines 386–403. -/
+system. Source: arXiv:1805.05347, lines 388–403. -/
 theorem z2Extension_wilsonLoop {x : V} (p : Λ.Path x x) :
     (GS.z2Extension hJW q hq).wilsonLoop p = GS.wilsonLoop p ⊗ₜ zString q p :=
   GS.auxExtension_wilsonLoop qubitLink _ q hq p

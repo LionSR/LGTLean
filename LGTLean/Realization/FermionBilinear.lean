@@ -36,7 +36,7 @@ does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, Proposition 1 (lines 165–175, the
 operator `Θ^{Q,j}_g = e^{iψ†_a q_{ab}(g) ψ_b} det(g⁻¹)^N` with `q(g) = -i log D(g)`) and its
-proof (lines 177–221, ending with `Θ̃ ψ†_a Θ̃† = ψ†_b (e^{iq})_{ba}`). The source takes `q` to be
+proof (lines 181–221, ending with `Θ̃ ψ†_a Θ̃† = ψ†_b (e^{iq})_{ba}`). The source takes `q` to be
 a logarithm of `D(g)`; here `q` is any matrix with `D(g) = e^{iq}`.
 
 ## Main definitions
@@ -64,7 +64,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-! ### The one-body operator -/
 
 /-- **The one-body operator** `ψ†qψ = Σ_{ab} q_{ab} ψ†_a ψ_b` of a matrix `q`, linear in `q`.
-Source: arXiv:1409.3085v2, line 170. -/
+Source: arXiv:1409.3085v2, line 171. -/
 def oneBody : Matrix n n ℂ →ₗ[ℂ] Module.End ℂ (Fock n) where
   toFun q := ∑ a, ∑ b, q a b • (cdag a * c b)
   map_add' q q' := by
@@ -162,7 +162,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (v : Module.Basis ι ℂ (Fo
 
 /-- **The exponential of the one-body operator is the second quantization of the exponential**:
 `Λ(e^q) = e^{ψ†qψ}`, in the matrices of any basis of the Fock space. Source: arXiv:1409.3085v2,
-lines 165–175 and 219–221. -/
+lines 165–175 and 218–221. -/
 theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
     LinearMap.toMatrixAlgEquiv v (secondQ (exp q)) =
       exp (LinearMap.toMatrixAlgEquiv v (oneBody q)) := by

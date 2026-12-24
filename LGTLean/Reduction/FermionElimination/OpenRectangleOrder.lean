@@ -598,7 +598,7 @@ theorem openOrder_topRight_data : ∃ A : List (OpenRectangleLink m n),
 /-- **The coefficient of the bottom boundary plaquette** `i`, the path from the outside vertex
 along the links entering `(i, 0)` and `(i + 1, 0)` from below, is `i`: one crossing of sign
 factors, `(-i)^3` and one link followed backwards. Source: arXiv:1805.05347, `Urtrans`
-(lines 244–255) and appendix B (lines 591–615). -/
+(lines 244–255) and appendix B (lines 584–615). -/
 theorem openOrder_pathCoeff_bottom (i : Fin m) :
     (openOrder m n).pathCoeff (openRectanglePlaquette (.bottom i)).2 = Complex.I := by
   obtain ⟨A, -, h2, h3, hA1, hAa, nd0, hx⟩ := openOrder_bottom_data (m := m) (n := n) i

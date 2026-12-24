@@ -9,7 +9,7 @@ import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
 /-!
 # The magnetic ground space of the `D₃` gauge theory on the cubic torus
 
-The implementation of arXiv:1804.02082 (lines 634–1098) is for the gauge group `D₃` on a cubic
+The implementation of arXiv:1804.02082 (lines 634–1095) is for the gauge group `D₃` on a cubic
 lattice. In the pure gauge theory at vanishing electric coupling, the gauge-invariant ground space
 on the periodic cubic lattice `(ℤ_L)^3` consists of the functions on the commuting triples of `D₃`
 up to simultaneous conjugation (`LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_hypercubic`).
@@ -78,7 +78,7 @@ theorem finrank_quantumDoubleGroundSpace_cubic :
 
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `D₃` on the cubic torus**,
 in the two-dimensional representation and for `β > 0`, has energy `-12 β L³` and dimension `21`.
-Source of the Hamiltonian: arXiv:1804.02082, line 155, and arXiv:1409.3085v2, lines 585–605. -/
+Source of the Hamiltonian: arXiv:1804.02082, line 155, and arXiv:1409.3085v2, lines 586–605. -/
 theorem finrank_physical_inf_eigenspace_magneticHamiltonian_cubic {β : ℝ} (hβ : 0 < β) :
     Module.finrank ℂ ↥((GroupElement.pureSystem (𝕜 := ℂ) rep (hypercubicTorus L 3)).physical ⊓
       Module.End.eigenspace (M := GroupElement.PureState ℂ (DihedralGroup 3) (Fin 3 → ZMod L)

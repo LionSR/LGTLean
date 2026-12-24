@@ -23,7 +23,7 @@ representative functions of `D`
 * `d/dt Θᴸ_{γ(t)} f = Θᴸ_{γ(t)} (i E^L_T f)` and `d/dt Θᴿ_{γ(t)} f = Θᴿ_{γ(t)} (i E^R_T f)`
   (`LGT.RepFunctions.IsOneParameter.isFlowGenerator_leftHom`,
   `LGT.RepFunctions.IsOneParameter.isFlowGenerator_rightHom`), that is `Θᴸ = e^{iα·L}` and
-  `Θᴿ = e^{iα·R}` of arXiv:1409.3085v2, line 111;
+  `Θᴿ = e^{iα·R}` of arXiv:1409.3085v2, line 112;
 * a wave function without electric field, `E^L_T f = 0`, is invariant under the translations by
   `γ(t)`; if every element of the group lies on such a curve, as for a compact connected group,
   the only wave functions without electric field are the constants
@@ -189,7 +189,7 @@ theorem mem_lieAlgebra (h : IsOneParameter D T γ) : T ∈ lieAlgebra D := by
 
 /-- **The left electric field generates the left translations**:
 `d/dt Θᴸ_{γ(t)} f = Θᴸ_{γ(t)} (i E^L_T f)`, that is `Θᴸ = e^{iα·L}`.
-Source: arXiv:1409.3085v2, line 111. -/
+Source: arXiv:1409.3085v2, line 112. -/
 theorem isFlowGenerator_leftHom (h : IsOneParameter D T γ) (hT : T ∈ lieAlgebra D) :
     IsFlowGenerator (fun t ↦ leftHom D (γ t)) (Complex.I • leftGen D ⟨T, hT⟩) := by
   obtain ⟨δ, hδ, hF⟩ := h.exists_isLeftGen
@@ -209,7 +209,7 @@ theorem rightHom_zero (h : IsOneParameter D T γ) : rightHom D (γ 0) = 1 := by
 
 /-- **The right electric field generates the right translations**:
 `d/dt Θᴿ_{γ(t)} f = Θᴿ_{γ(t)} (i E^R_T f)`, that is `Θᴿ = e^{iα·R}`.
-Source: arXiv:1409.3085v2, line 111. -/
+Source: arXiv:1409.3085v2, line 112. -/
 theorem isFlowGenerator_rightHom (h : IsOneParameter D T γ) (hT : T ∈ lieAlgebra D) :
     IsFlowGenerator (fun t ↦ rightHom D (γ t)) (Complex.I • rightGen D ⟨T, hT⟩) := by
   intro f

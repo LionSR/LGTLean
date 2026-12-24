@@ -138,7 +138,7 @@ matched by a stated identification, never by a second definition.
 
 | Item | Library convention | Source |
 |------|--------------------|--------|
-| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 452) |
+| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 453) |
 | Covariance of `U` | `left g U left g⁻¹ = D(g⁻¹) U`, `right g U right g⁻¹ = U D(g)` | 1409.3085 lines 105–110 |
 | Vertex transformation | `left` on outgoing links, `right` on incoming links | 1409.3085 `gaugetr`, lines 356–362 |
 | Matter | `ψdag_a ↦ ψdag_b D_{ba}(g)` | 1409.3085 lines 148–153 |
@@ -289,7 +289,7 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
 ### Stage 9. Digital simulation (optional)
 
-Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
+Stators (arXiv:1607.08121 lines 455–532) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
 ### Stage 10. Error bounds for quantum simulation, in general form
@@ -508,7 +508,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 11 | `Net/ProductFormula/`: `Basic`, `Order`, `CommutatorScaling`, `InterlacedSteps`, `OrderBound`; `Net/`: `Trotter`, `TrotterLocal`; `Net/ProductFormula/`: `LocalTerms`, `DiagonalTerms`, `SizedTerms`, `WeightedBracket`; `Net/`: `OnSitePropagation` | `Analysis/Exponential/`, `OnSitePropagation` `ManyBody/Dynamics/` | – | `ProductFormula.norm_lie_sub_exp_le` and `norm_strang_sub_exp_le`: the first is used here, the second is weaker than the second-order bound of `Net/Trotter` and is replaced by it; `lieEvolution`, `strangEvolution` are the two formulas of `Basic` for the lists of first and second order. `Circuit/ProductFormula.lean` has the circuits of these formulas |
 | 12 | `Net/`: `PeriodicAverage`, `GapKernel`, `GapAverage`; `Net/ProductFormula/`: `InterlacedEvolution` | `Spectral/Gap/`, the last `Analysis/Exponential/` | 11 | `sylvesterEquivOfQuadraticGap` for two ordered spectra; these files treat an arbitrary gap |
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
-| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
+| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
 | 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
@@ -708,7 +708,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   `LGT.NaiveFermion.commute_gauge_hamiltonian`, `commute_gaussOp_sourceHamiltonian`; mass term
   summed over vertices, local fix `docs/paper-gaps/zcr16_naive_mass_sum.tex`)
 - [x] staggered fermions of `N` colours for any representation (1409.3085 Props. 1–2, lines
-  165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
+  165–301): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
   single-hole laws (`Realization/StaggeredFermion.lean`); the one-body operator
   `ψ†qψ = Σ q_{ab} ψ†_a ψ_b` with `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`, and `e^{ψ†qψ} = Λ(e^q)` in the
   matrices of any basis of the Fock space, so `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N` whenever
@@ -994,7 +994,7 @@ Stage 6:
   (`Examples/D3QuantumDoubleCubic.lean`)
 - [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
   for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
-  condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is
+  condition of 1409.3085 line 601 is faithfulness; for `β > 0` the least eigenvalue is
   `-2βn|P|`, attained exactly at flat configurations, and the gauge-invariant eigenspace is the
   quantum-double ground space; instances: the regular representation, `D₃` (dimension eight on
   the torus) and the sign representation of `ℤ₂` (the toric code); one `squareTorusPlaquettes`
@@ -1127,7 +1127,7 @@ Stage 9:
 - [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
-  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
+  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
   unconditional on the even `L × L` torus
   (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
@@ -1160,7 +1160,7 @@ Stage 9:
 - [x] the source's local and nested constants: bonds with unitary link matrices of commuting
   entries (`LGT.GaugeSystem.UnitaryBond`, `Reduction/Digital/UnitaryBond.lean`) are closed under
   commutators, so every nested commutator of bonds and mass terms has a single `d_U` (lines
-  1120–1143 and 1161–1171), and the triples with vanishing nested commutators have weight zero;
+  1120–1143 and 1163–1171), and the triples with vanishing nested commutators have weight zero;
   the change of modes of `Net/FermionModes.lean` replaces `𝒰_W` (local fix); both errors with
   these constants for the Hamiltonian with unitary bonds
   (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond`,
@@ -1184,7 +1184,7 @@ Stage 9:
   (`norm_exp_sub_trotter_le_closedForm`, `norm_exp_sub_symmetricTrotter_le_closedForm`,
   `𝒩_links = 2L²`); the periodic hypercubic lattice `(ℤ_L)^d`, `L > 2` even, `𝒩_links = d L^d`
   (`norm_exp_sub_trotter_le_hypercubic`, `norm_exp_sub_symmetricTrotter_le_hypercubic`; at
-  `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`); and the open lattice
+  `d = 3` the printed bound of lines 624–630 plus `16βελ + 2εMλ`); and the open lattice
   `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
   and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
   `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
@@ -1254,7 +1254,7 @@ Stage 9:
   first-order bound holds for every order of the parts
   (`ProductFormula.norm_exp_sub_trotter_perm_le`)
 - [x] the implementation of `D_N` lattice gauge theory from interactions of two atoms (lines
-  634–1098, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
+  634–1095, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
   inversion of the control's rotation that the source omits; without it a plaquette is measured in
   `ℤ_3 × ℤ_2` (`shiftGate_plaquette`, `exists_trace_plaquette_ne`); the magnetic, gauge–matter and
   electric terms (`docs/paper-gaps/bzfc18_d3_implementation.tex`)
@@ -1474,7 +1474,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/RepBasisLattice/FockFermion.lean`)
 - [x] the transformed `Gauss3` law `YYZZXX = −1` (lines 407–411), along every closed path and at
   every plaquette of the rectangle and the torus (`Z2Gauss.lean`), with `𝒰 f f† 𝒰† = f f†`
-  (line 259); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
+  (line 260); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
   `ℤ₂` average (`Z2GaugeRange.lean`); line 404 says `X` where `Gauss3` is a product of `Z`s
 - [x] the other topological sectors (line 446): the sector of a sign configuration `c` is the
   zero-loop sector of the twisted qubits `q_ℓ ∘ Ad X^{c_ℓ}`, so isometry, range and compression
@@ -2275,6 +2275,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`HalfLines.lean`, `Clusters.lean`,
   `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
   `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
+- [x] the exact Foldy–Wouthuysen transformation `e^S (m β + D) e^{-S} = β (m² + D²)^{1/2}` for a
+  symmetry `β` and an odd self-adjoint `D`: `S = (1 / 2) β arctan (D / m)` in a C*-algebra, and
+  `‖S‖ ≤ π / 4` for `D` unbounded, with no condition on `D / m`
+  (`Net/SchriefferWolff/FoldyWouthuysen.lean`, `UnboundedFoldyWouthuysen.lean`); the one-particle
+  operator of staggered fermions on any finite bipartite lattice in a fixed background
+  (`Realization/StaggeredDirac.lean`)
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,

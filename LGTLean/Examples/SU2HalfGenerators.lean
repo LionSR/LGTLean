@@ -26,7 +26,7 @@ and for the generators `T_α = σ_α / 2` of `SU(2)`:
 
 Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1102–1124 (`L² U |0⟩ = [L², U] |0⟩
 = C₂ U |0⟩`, and `¾` for `SU(2)`); Zohar and Burrello, arXiv:1409.3085v2, `generators`
-(lines 111–129) for the generator relations.
+(lines 121–129) for the generator relations.
 
 ## Main results
 
@@ -70,7 +70,7 @@ theorem rightGen_apply (T : Matrix (Fin 2) (Fin 2) ℂ) (p : Space) :
   rfl
 
 /-- **`[L_T, U_{ab}] = -(T U)_{ab}`** for traceless `T`. Source: arXiv:1409.3085v2,
-`generators`, line 125. -/
+`generators`, line 124. -/
 theorem leftGen_comm_U {T : Matrix (Fin 2) (Fin 2) ℂ} (hT : T.trace = 0) (a b : Fin 2) :
     leftGen T * U a b - U a b * leftGen T = -∑ k, T a k • U k b := by
   have h11 : T 1 1 = -T 0 0 := by

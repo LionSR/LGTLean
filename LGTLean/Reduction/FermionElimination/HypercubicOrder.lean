@@ -39,7 +39,7 @@ each corner, the two links of the plaquette come in the order of the source
 them. The source, in two dimensions, has other links between them only at the upper left corner.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Ulocdef` and `VVdef` (lines 222–236), `Urtrans` and
-`sgnfactors` (lines 244–255), `HBtr` (lines 294–301), line 457, and appendix B, lines 591–615.
+`sgnfactors` (lines 244–255), `HBtr` (lines 294–301), line 457, and appendix B, lines 584–615.
 The formulas for `d ≥ 3` and periodic boundary conditions are an extension of the source.
 
 * **Straight strings** (`mestr`): the string of `N < L` links in the direction `μ` has the
@@ -86,7 +86,7 @@ variable {V E : Type*} {Λ : Lattice V E} (O : LinkOrder Λ) [DecidableEq E]
 include ha hb hc hd h₀ h₁ h₂ h₃
 
 /-- The links of the sign factors of the four links of a plaquette, read off the orders at its
-corners. Source: arXiv:1805.05347, `sgnfactors` (lines 250–253) and lines 591–615. -/
+corners. Source: arXiv:1805.05347, `sgnfactors` (lines 250–253) and lines 584–615. -/
 theorem plaquette_xiLinks_of_gaps :
     O.xiLinks a = M₀ ++ d :: T₀ ++ T₁ ∧ O.xiLinks b = M₁ ++ a :: T₁ ++ T₂ ∧
       O.xiLinks c = M₃ ++ d :: T₃ ++ (M₂ ++ b :: T₂) ∧ O.xiLinks d = T₀ ++ T₃ := by
@@ -150,7 +150,7 @@ theorem count_plaquette_of_gaps (h₀₂ : x₀ ≠ x₂) (h₁₃ : x₁ ≠ x�
   tauto
 
 /-- **The sign factors along a plaquette cross the earlier links twice**, in both orientations.
-Source: arXiv:1805.05347, lines 591–615. -/
+Source: arXiv:1805.05347, lines 584–615. -/
 theorem listCrossings_plaquette_of_gaps (h₀₂ : x₀ ≠ x₂) (h₁₃ : x₁ ≠ x₃) :
     listCrossings O.xiLinks [a, b, c, d] = 2 ∧ listCrossings O.xiLinks [d, c, b, a] = 2 := by
   obtain ⟨xa, xb, xc, xd⟩ := O.plaquette_xiLinks_of_gaps ha hb hc hd h₀ h₁ h₂ h₃
@@ -164,7 +164,7 @@ theorem listCrossings_plaquette_of_gaps (h₀₂ : x₀ ≠ x₂) (h₁₃ : x�
 
 /-- **The sign factor of a plaquette** is `ξ_p = P_a P_b ∏_M P`, with `M` the links between the
 two links of the plaquette in the order at each of its corners, for both orientations. Source:
-arXiv:1805.05347, `HBtr`, lines 294–301, and lines 591–615. -/
+arXiv:1805.05347, `HBtr`, lines 294–301, and lines 584–615. -/
 theorem prod_xiLinks_plaquette_of_gaps {S : Type*} [Ring S] {P : E → S} (hP : IsParityFamily P) :
     (([a, b, c, d].flatMap O.xiLinks).map P).prod =
         ((a :: b :: (M₀ ++ M₁ ++ M₂ ++ M₃)).map P).prod ∧
@@ -563,7 +563,7 @@ def hypercubicMesonXi (N : ℕ) : List ((Fin d → ZMod L) × Fin d) :=
 
 /-- **The sign factors along a straight string multiply to `ξ_𝓜`**: the operators `P` of the
 incoming links after `μ` occur twice at the inner vertices. Source: arXiv:1805.05347, `mestr`
-(lines 312–316) and Fig. 2e, for `d = 2`. -/
+(lines 310–315) and Fig. 2e, for `d = 2`. -/
 theorem prod_hypercubicXi_line {S : Type*} [Ring S] {P : (Fin d → ZMod L) × Fin d → S}
     (hP : IsParityFamily P) (N : ℕ) :
     (((List.range N).flatMap fun j ↦ hypercubicXi (lineVertex x μ j, μ)).map P).prod =

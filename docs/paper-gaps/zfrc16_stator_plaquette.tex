@@ -43,7 +43,7 @@ $\tilde QS_i=S_iQ_i^\dagger$ is lines 836--849, and the $\mathbb Z_3$
 Q-stator, its relation \texttt{Eq:Z3StatorQRelation} and the P-stator
 $S_{P,i}=\tilde V_DS_{Q,i}$ with $\tilde PS_{P,i}=S_{P,i}Q^\dagger$ are
 lines 880--924, with the logarithmic forms \texttt{Eq:Z3StatorQUqp} and
-\texttt{Eq:Z3StatorQUpp} of the interaction at lines 893--906 and $V_D$,
+\texttt{Eq:Z3StatorQUpp} of the interaction at lines 894--909 and $V_D$,
 defined by $Q=V_D^\dagger PV_D$, at line 899.
 
 The gauge--matter step is the section ``The gauge-matter interactions'',
@@ -92,11 +92,13 @@ The magnetic step over the whole lattice
 (\texttt{LGTLean/Reduction/Digital/Magnetic.lean}) is formalized for a finite
 group and an arbitrary finite family of paths in place of the plaquettes.
 The even--odd scheme is stated on the $L\times L$ torus with $L$ even, where
-the parity $x_1+x_2\bmod 2$ of a plaquette is defined; the source does not
-specify the lattice, and on a torus with $L$ odd the plaquettes admit no
-such parity. The odd plaquettes are reached by moving every control one
+the parity $x_1+x_2\bmod 2$ of a plaquette is defined. The source takes the
+vertices in $\mathbb Z^2$ (lines 149--152) and counts $(L-1)^2$ plaquettes and
+$2L(L-1)$ links (line 1490), those of an open $L\times L$ lattice, whose
+plaquettes have a parity for every $L$; on a torus with $L$ odd they have
+none. The odd plaquettes are reached by moving every control one
 plaquette in the direction $\hat 1$, which is one way of moving the controls
-``from even to odd plaquettes'' (line 556).
+``from even to odd plaquettes'' (line 554).
 
 The $\mathbb Z_N$ stators (\texttt{LGTLean/Reduction/Digital/ZNStator.lean})
 are stated for every $N$, for an arbitrary operator $Q$ on the link with
@@ -106,7 +108,7 @@ $1/\sqrt N$ of $|\widetilde{in}\rangle$ is an arbitrary constant $c$. The
 Fourier transform $\tilde V_D$ enters only through its defining property
 $\tilde Q=\tilde V_D^\dagger\tilde P\tilde V_D$ with $\tilde V_D$
 unitary; the interaction is $\sum_mQ^m\otimes|\tilde m\rangle\langle\tilde m|$
-of line 849. The explicit transform
+of line 848. The explicit transform
 (\texttt{LGTLean/Reduction/Digital/ZNFourier.lean}) is the discrete Fourier
 transform $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$, for every $N$; the source
 gives $V_D$ only through $Q=V_D^\dagger PV_D$.
@@ -166,18 +168,18 @@ U_\square^\dagger$, and one control realizes both with the control Hamiltonian
 $\beta_+\operatorname{Tr}D(h)+\beta_-\operatorname{Tr}D(h^{-1})$. For
 $\beta_\pm=\lambda$ this is the Hermitian form
 $\lambda(\operatorname{Tr}U_\square+\operatorname{Tr}U_\square^\dagger)$ of
-the source (lines 389--397) and $\widetilde H_B$ of lines 543--546.
+the source (lines 389--397) and $\widetilde H_B$ of lines 540--542.
 
 The model of the source
 (\texttt{LGTLean/Models/FiniteGroupFermion/Digital.lean}) is realized for a
 finite group $G$ and a character $c$ of $G$: the links in the group-element
 basis, one fermionic mode at every vertex with the staggered charge of
-lines 188--205 (background charge $0$ on even and $1$ on odd vertices), the
+lines 189--205 (background charge $0$ on even and $1$ on odd vertices), the
 parity of the sites as the Jordan--Wigner string, and the observables the
 matrices of the configurations in the product basis. The source takes
 fermionic spinors in an arbitrary irreducible representation $j$, with
 $\dim j$ modes at every vertex; a character, as in the $\mathbb Z_3$ example
-(lines 806--1397), is the case $\dim j=1$. The electric operator $\Pi$ is an
+(lines 861--1451), is the case $\dim j=1$. The electric operator $\Pi$ is an
 arbitrary operator of a link commuting with its translations, as in the
 source. The Hermitian conjugates in $H_B$ and $H_{GM}$ are written with the
 conjugate couplings, $\bar\lambda_B$ on the reversed plaquette and
@@ -204,14 +206,14 @@ Fock space $\Lambda(\mathbb C^N)$ of the spinor $\psi^\dagger_m$,
 $m=1,\dots,N$, written in its occupation basis of the sets of occupied
 colours (\texttt{LGTLean/Realization/FermionFockBasis.lean}), with
 $\theta_g=\Lambda(D(g))$ on the even and $\Lambda(D(g))\det D(g^{-1})$ on
-the odd vertices (lines 193--205), the parity $(-1)^{\sum_m n_m}$ as
+the odd vertices (lines 191--205), the parity $(-1)^{\sum_m n_m}$ as
 Jordan--Wigner string, the mass term $\sum_m\psi^\dagger_m\psi_m$ and the
 hopping $\psi^\dagger_m(x)U_{mn}\psi_n(y)$ summed over the colours. The
 representation need not be irreducible, which the source's statements do not
 use. The convergence of the digital steps needs no hypothesis on $D$; the
 Hermiticity of the parts and the bound with $M=1$ assume $D$ unitary, as the
-irreducible representations $D^j$ of the source are (it uses
-$U^\dagger_{mn}=U^*_{nm}$, line 389 onwards). In the occupation basis
+irreducible representations $D^j$ of the source are (line 134; it uses
+$(U_{mn})^\dagger=(U^\dagger)_{nm}$, lines 293--300). In the occupation basis
 $\psi^\dagger_m$ is the conjugate transpose of $\psi_m$: the matrix entries
 are the signs $\pm1$ of the ordered exterior products.
 
@@ -227,14 +229,14 @@ are the signs $\pm1$ of the ordered exterior products.
   $|\widetilde{in}\rangle=|e\rangle$, in any order, with one control reused
   (it returns to $|e\rangle$ after every step) or with one control for each
   plaquette.
-\item Every link is shared by two plaquettes (line 556): the horizontal link
+\item Every link is shared by two plaquettes (line 554): the horizontal link
   $(\mathbf w,1)$ belongs to the plaquettes at $\mathbf w$ and
   $\mathbf w-\hat 2$, the vertical link $(\mathbf w,2)$ to those at
   $\mathbf w$ and $\mathbf w-\hat 1$. For $L$ even these have opposite
   parity, so distinct plaquettes of the same parity share no link, and every
   link lies in exactly one even and one odd plaquette.
 \item The claim that the plaquette interactions cannot be created for all
-  plaquettes at once (line 556) is a constraint of the implementation, in
+  plaquettes at once (line 554) is a constraint of the implementation, in
   which a link interacts with one control at a time. It is not an algebraic
   obstruction: the interactions of one link with several controls are all
   diagonal in the group-element basis of the link and commute, and with one
@@ -247,7 +249,7 @@ are the signs $\pm1$ of the ordered exterior products.
   $[W_{Be},W_{Bo}]=0$ (\texttt{EqSeq}, lines 704--709) hold exactly, with the
   same controls used for both steps.
 \item The relations $\tilde QS_Q=S_QQ^\dagger$ and
-  $\tilde PS_P=S_PQ^\dagger$ (lines 843, 913 and 922) and
+  $\tilde PS_P=S_PQ^\dagger$ (lines 843, 914 and 922) and
   $\tilde Q|\widetilde{in}\rangle=|\widetilde{in}\rangle$ (line 838) hold
   with $Q|m\rangle=|m+1\rangle$ as at line 811.
 \item The relation
@@ -272,12 +274,12 @@ are the signs $\pm1$ of the ordered exterior products.
   formula over the eight parts in the order
   $W_{Bo},W_{Be},W_{eh},W_{ev},W_{oh},W_{ov},W_E,W_M$, the first applied
   first; the parts of a Kogut--Susskind Hamiltonian add up to it, and the
-  Trotter error of $W(t/n)^n$ is of order $t^2/n$ (lines 446--452).
+  Trotter error of $W(t/n)^n$ is of order $t^2/n$ (lines 449--453).
 \item $V_D$ with $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$ is unitary with
   $V_DQ=PV_D$, so it is a valid $V_D$ (line 899) for every $N$.
 \item $\log P=\frac{2\pi}{3\sqrt3}(P-P^\dagger)$ for $\mathbb Z_3$
-  (line 903) holds for the principal logarithm, and with it the two forms of
-  $\mathcal U'_i$ at lines 902--906 agree.
+  (line 905) holds for the principal logarithm, and with it the two forms of
+  $\mathcal U'_i$ at lines 901--909 agree.
 \item The P-stator is diagonal in the eigenbasis of $\widetilde P$:
   $S_P=\sum_k\Pi_k\otimes|\tilde k\rangle$ with the spectral projections
   $\Pi_k=N^{-1}\sum_me^{2\pi ikm/N}Q^m$ of $Q$, complete orthogonal
@@ -285,7 +287,7 @@ are the signs $\pm1$ of the ordered exterior products.
   $\sum_kF_k\otimes|\tilde k\rangle\langle\tilde k|$ with $F_k$ commuting
   with $Q$ acts on the P-stator as $\sum_k\Pi_kF_k$ on the system.
 \item $\widetilde{\mathcal U}^\dagger_W=e^{\psi^\dagger\psi\log\widetilde P}$
-  (line 1323) acts on the P-stator as
+  (line 1324) acts on the P-stator as
   $\sum_k\Pi_k(1+(e^{2\pi ik/N}-1)\psi^\dagger\psi)
   =e^{\log Q^\dagger\,\psi^\dagger\psi}=\mathcal U^\dagger_W$, the
   inverse of the interaction of line 856, and
@@ -308,7 +310,7 @@ are the signs $\pm1$ of the ordered exterior products.
   $|\psi\rangle|e,\dots,e\rangle$ as $W(\tau)$ of \texttt{EqSeq} and return
   the controls to $|e,\dots,e\rangle$. So $n$ steps of time $t/n$ act as
   $W(t/n)^n$, whose distance to $e^{-iHt}$ is the Trotter error of
-  lines 446--452.
+  lines 449--453.
 \item In the group-element basis the Hermitian conjugate of a Wilson loop,
   for a unitary representation, is the Wilson loop of the reversed loop:
   both are diagonal, with eigenvalues
@@ -350,16 +352,16 @@ are the signs $\pm1$ of the ordered exterior products.
 \item The operator $\mathcal U_{pe}=\mathcal U^\dagger_{4e}
   \mathcal U^\dagger_{3e}\mathcal U_{2e}\mathcal U_{1e}$ of \texttt{Upedef}
   (lines 583--585), with $\mathcal U_1$ applied first as in steps (a)--(d),
-  is the reverse of the order in $S_\square$ (line 524). With
+  is the reverse of the order in $S_\square$ (line 525). With
   $\tilde\Theta^\dagger_g|h\rangle=|gh\rangle$, it brings the control from
   $|e\rangle$ to $|g_4^{-1}g_3^{-1}g_2g_1\rangle$, whose trace in a
   representation differs from that of the plaquette holonomy
   $g_1g_2g_3^{-1}g_4^{-1}$ for a nonabelian group. The source notes that the
   order matters only for nonabelian groups. Either the interactions are applied
-  in the order of line 524, the last link first, or they translate the control
+  in the order of line 525, the last link first, or they translate the control
   on the right, $|h\rangle\mapsto|hg\rangle$. The formalization uses the
   operator $\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger$ of
-  line 524. The second equality of \texttt{Upedef}, a product of the
+  line 525. The second equality of \texttt{Upedef}, a product of the
   $\mathcal U_p(\mathbf x)$, should be a product of the
   $\mathcal U_\square(\mathbf x)$.
 \item The final state (line 601) reads
@@ -370,26 +372,26 @@ are the signs $\pm1$ of the ordered exterior products.
   $\sum_g|g\rangle\langle g|\otimes\theta_g(\mathbf x)$ of the matter at the
   start of the link. On the link state $|g\rangle$ the source's operator is
   $e^{\psi^\dagger\log D(g)\psi}$, the second quantization of $D(g)$, which
-  fixes the Fock vacuum; $\theta_g$ (lines 190--200) multiplies it by
+  fixes the Fock vacuum; $\theta_g$ (lines 189--205) multiplies it by
   $\det D(g^{-1})$ on odd vertices. The two differ by a function of the link
   alone, which commutes with $H_t$, and both satisfy the relation of
   lines 635--639, which is all the source uses. The controlled form needs no
   logarithm and is defined for every matter.
 \item The interaction of the $\mathbb Z_N$ stator,
   $\mathcal U_i=\sum_mQ_i^m\otimes|\tilde m\rangle\langle\tilde m|$
-  (line 849), which gives $\tilde QS_Q=S_QQ^\dagger$, is
+  (line 848), which gives $\tilde QS_Q=S_QQ^\dagger$, is
   $e^{-i\frac N{2\pi}\log Q_i\log\tilde P}$: on
   $|a\rangle|\tilde m\rangle$ in the eigenbases of $Q$ and $\tilde P$, with
   $a,m$ the representatives of least absolute value, the exponent is
   $i\frac N{2\pi}\cdot\frac{2\pi ia}N\cdot\frac{2\pi im}N
   =-\frac{2\pi iam}N$. The source writes $+i$ in
   \texttt{Eq:Z3StatorQUqp} and in both displays \texttt{Eq:Z3StatorQUpp}
-  (lines 895--906); with $+i$ the interaction is
+  (lines 894--909); with $+i$ the interaction is
   $\sum_mQ_i^{-m}\otimes|\tilde m\rangle\langle\tilde m|$ and the relation
-  becomes $\tilde QS_Q=S_QQ$. The formalization keeps the sum of line 849.
+  becomes $\tilde QS_Q=S_QQ$. The formalization keeps the sum of line 848.
 \item For $\mathbb Z_N$ the interaction of line 856 and the controlled form
   differ as in correction 3: with $\theta_g=c(g)^{\psi^\dagger\psi-s}$, $s=0$
-  on even and $s=1$ on odd vertices (lines 190--200 and 815--823),
+  on even and $s=1$ on odd vertices (lines 189--205 and 815--823),
   $e^{\log Q\,\psi^\dagger\psi}=Q^s\mathcal U_W$. The factor $Q^s$ is a
   function of the link and commutes with $H_t$ and $H_{GM}$, so both give
   \texttt{EqHGM}.
@@ -417,7 +419,8 @@ are the signs $\pm1$ of the ordered exterior products.
   unaffected. The formalization uses the corrected twists.
 \item ``These phases \dots\ can be gauged away'' (line 1819). A potential of
   vanishing curl is a gauge transformation $\zeta_k=u_x/u_y$ on a lattice
-  without cycles other than plaquettes, such as an open lattice. On the
+  whose cycles are generated by plaquettes, such as the open $L\times L$
+  lattice of line 1490, where the statement of the source holds. On the
   $L\times L$ torus it is one exactly when its holonomies around the two
   cycles are trivial. For the corrected twists, two horizontal steps
   multiply $u$ by $e^{-2i\theta}$ and two vertical steps by
@@ -466,7 +469,7 @@ realizes each of $W_{eh},W_{ev},W_{oh},W_{ov}$ exactly on the torus.
 \texttt{LGT.Digital.zmodShift\_eq\_zmodFourier} is $Q=V_D^\dagger PV_D$,
 \texttt{LGT.Digital.isStatorEigenpair\_pStator\_zmodFourier} the P-stator
 relation with the explicit $\tilde V_D$,
-\texttt{LGT.Digital.zmodClock\_three\_log} line 903, and
+\texttt{LGT.Digital.zmodClock\_three\_log} line 905, and
 \texttt{LGT.Digital.exp\_log\_zmodClock\_kronecker} and
 \texttt{LGT.Digital.exp\_zmodClock\_three\_kronecker} record the sign of
 correction 4.
@@ -477,7 +480,7 @@ and \texttt{LGT.GaugeSystem.exp\_logLink\_mul\_matterEmb\_mul\_hoppingTerm}
 \texttt{EqHGM} for the source's interaction.
 \texttt{LGT.Digital.pStator\_eq\_ketSum} is
 $S_P=\sum_k\Pi_k\otimes|\tilde k\rangle$,
-\texttt{LGT.Digital.exp\_kronecker\_log\_zmodClock} line 1323,
+\texttt{LGT.Digital.exp\_kronecker\_log\_zmodClock} line 1324,
 \texttt{LGT.Digital.exp\_log\_zmodProj\_mul} the operator it induces on
 the system, \texttt{LGT.Digital.flip\_ctrlSum} line 1338,
 \texttt{LGT.Digital.pStator\_gaugeMatter\_sequence} lines 1346--1349 and

@@ -50,7 +50,7 @@ The blocks of the link space transform by transposes: the coefficient matrix
 `LGT.SU2Irreps.toOrthonormal` of `rep_k(M)ᵀ` is `D^j(M)ᵀ`
 (`LGT.SU2Irreps.toOrthonormal_transpose_rep`), so a block `Ψ_J ↦ rep_J(g⁻¹)ᵀ Ψ_J` has the
 coefficients `⟨J M M'|Ψ⟩ ↦ (D^J(g⁻¹)ᵀ Ψ̃)_{M M'}`, which is the left regular action on the matrix
-elements `D^J_{M M'}` of the representation basis (arXiv:1409.3085v2, lines 440–493;
+elements `D^J_{M M'}` of the representation basis (arXiv:1409.3085v2, lines 489–493;
 arXiv:1503.02312v2, lines 2190–2251).
 
 ## Proof of the intertwining property
@@ -92,7 +92,7 @@ coefficients of Tau Ceti (`docs/paper-gaps/su2_monomial_coupling.tex`).
 
 * [Edmonds] A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press,
   1957, §§3.5, 4.1.
-* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 440–493.
+* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 489–493.
 * E. Zohar, J. I. Cirac, B. Reznik, arXiv:1503.02312v2, lines 2190–2251.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426 (the Clebsch–Gordan coefficients of tensor products).
 -/

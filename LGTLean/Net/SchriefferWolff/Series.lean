@@ -53,7 +53,6 @@ subsection.
 
 * `ManyBody.sum_norm_generatorCoeff_le` — the bound of the partial sums.
 * `ManyBody.exp_generatorSeries_mem_graph` — the block-diagonalization, for a closed derivation.
-* `ManyBody.exp_generatorSeries_conj` — the same for an element `H₀`.
 * `ManyBody.norm_generatorSeries_sub_sum_le`, `ManyBody.norm_transformed_sub_sum_le` — the
   truncation errors.
 -/
@@ -296,29 +295,6 @@ theorem exp_generatorSeries_mem_graph (hδ : IsClosedDerivation δ) (hp : IsIdem
   convert h using 2
   rw [smul_add, smul_neg, map_smul]
   simp only [Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
-
-omit hL in
-/-- **The block-diagonalization** for an element `H₀`: for `5 κ v |ε| ≤ 1`,
-`e^S (H₀ + ε (D + W)) e^{-S} = H₀ + ε D + ε tanh (ad S / 2) (W)` with `S = S(ε)`. Source:
-arXiv:1105.0675, `transformed1`, line 921. -/
-theorem exp_generatorSeries_conj (hL : IsGapInverse p₀ H₀ κ L) (hp : IsIdempotentElem p₀)
-    (hD : Commute p₀ D) (hW : IsOffDiag p₀ W) :
-    NormedSpace.exp (generatorSeries L D W ε) * (H₀ + ε • (D + W)) *
-        NormedSpace.exp (-generatorSeries L D W ε) =
-      H₀ + ε • D + ε • evalSeries tanhSeries (adMap (generatorSeries L D W ε)) W := by
-  have h := mem_graph_innerDerivation.mp (exp_generatorSeries_mem_graph hκ hL hDn hWn hε
-    (isClosedDerivation_inner H₀) hp hD hW)
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  have h1 : NormedSpace.exp (generatorSeries L D W ε) *
-      NormedSpace.exp (-generatorSeries L D W ε) = 1 := by
-    rw [← NormedSpace.exp_add_of_commute (Commute.neg_right (Commute.refl _)), add_neg_cancel,
-      NormedSpace.exp_zero]
-  have h2 : NormedSpace.exp (generatorSeries L D W ε) * (H₀ + ε • (D + W)) =
-      (H₀ + ε • D + ε • evalSeries tanhSeries (adMap (generatorSeries L D W ε)) W) *
-        NormedSpace.exp (generatorSeries L D W ε) := by
-    rw [Ring.lie_def, sub_eq_sub_iff_add_eq_add] at h
-    rw [mul_add, add_assoc H₀, add_mul H₀, h, add_comm]
-  rw [h2, mul_assoc, h1, mul_one]
 
 /-- The transformed operator as an absolutely convergent series of block-diagonal elements.
 Source: arXiv:1105.0675, `Heff`, line 981. -/

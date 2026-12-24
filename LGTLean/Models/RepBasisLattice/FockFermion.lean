@@ -57,7 +57,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {Dj : G �
 
 /-- **The gauge system with fermion sites of `N` colours**: the link of the coupling `C` on every
 link and the Fock space `Λ(ℂⁿ)` of `LGT.FermionFock.matter` at every vertex. Source:
-arXiv:1805.05347, lines 66–72. -/
+arXiv:1805.05347, lines 66–68. -/
 abbrev fockSystem :
     GaugeSystem Λ Dj (fun _ ↦ Module.End ℂ (Space d)) (fun _ ↦ Module.End ℂ (FermionFock.Fock n))
       (Module.End ℂ (StateSpace d (FermionFock.Fock n) V E)) :=
@@ -66,14 +66,14 @@ abbrev fockSystem :
 variable [Fintype V] [Fintype E]
 
 /-- **The fermion elimination with fermion sites of `N` colours**, for an element `z` of order
-two, with the parity of the sites as string element. Source: arXiv:1805.05347, lines 196–220 and
+two, with the parity of the sites as string element. Source: arXiv:1805.05347, lines 201–220 and
 appendix A, lines 466–514. -/
 abbrev fockEliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace d (FermionFock.Fock n) V E)) V E) :=
   eliminationSetup C (FermionFock.matter Dj) (FermionFock.isJWString_parity Dj) Λ O hz
 
 /-- The vacuum projection of the modes of type II of `LGT.RepBasisLattice.fockEliminationSetup`
-is nonzero. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+is nonzero. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem fockEliminationSetup_vacuum_ne_zero [Nontrivial (Space d)] (O : LinkOrder Λ) {z : G}
     (hz : z * z = 1) : (fockEliminationSetup C Λ O hz).vacuum ≠ 0 :=
   eliminationSetup_vacuum_ne_zero C _ _ Λ O hz
@@ -82,7 +82,7 @@ theorem fockEliminationSetup_vacuum_ne_zero [Nontrivial (Space d)] (O : LinkOrde
 `LGT.RepBasisLattice.globalConj_fermionicHamiltonian` for the fundamental representation of
 `U(N)`, the central element `-1` and the parity of the Fock space as string element. The mass
 terms must commute with the parity, as the number operators `LGT.FermionFock.number` do
-(`LGT.FermionFock.commute_parity_number`). Source: arXiv:1805.05347, lines 275–302 and
+(`LGT.FermionFock.commute_parity_number`). Source: arXiv:1805.05347, lines 278–302 and
 appendix A, lines 471–476. -/
 theorem globalConj_fock_unitary [LinearOrder V] {P H : Type*} [Fintype P] [Fintype H]
     {DJ : ∀ J, Matrix.unitaryGroup n ℂ →* Matrix (d J) (d J) ℂ} (C : Coupling DJ (unitaryRep n))
@@ -111,7 +111,7 @@ theorem globalConj_fock_unitary [LinearOrder V] {P H : Type*} [Fintype P] [Finty
 /-- **The fermion elimination through the auxiliary `ℤ₂` gauge field with fermion sites of `N`
 colours**, for any group `G` and representation `Dj`, in particular `SU(2N + 1)`: the elimination
 `LGT.GaugeSystem.z2EliminationSetup` of `LGT.RepBasisLattice.fockSystem` enlarged by the qubits
-`⨂_e ℂ²` of `LGT.Z2Extension.qubitSite`. Source: arXiv:1805.05347, lines 364–408. -/
+`⨂_e ℂ²` of `LGT.Z2Extension.qubitSite`. Source: arXiv:1805.05347, lines 364–411. -/
 abbrev fockZ2EliminationSetup (O : LinkOrder Λ) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace d (FermionFock.Fock n) V E) ⊗[ℂ]
       Module.End ℂ (QubitSpace E)) V E) :=
@@ -119,7 +119,7 @@ abbrev fockZ2EliminationSetup (O : LinkOrder Λ) :
     (qubitSite_commute E) O
 
 /-- The vacuum projection of the modes of type II of `LGT.RepBasisLattice.fockZ2EliminationSetup`
-is nonzero. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+is nonzero. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem fockZ2EliminationSetup_vacuum_ne_zero [Nontrivial (Space d)] (O : LinkOrder Λ) :
     (fockZ2EliminationSetup C Λ O).vacuum ≠ 0 := by
   have := SU2Lattice.nontrivial_tensor_of_free (V := V) (E := E) (MM := FermionFock.Fock n)
@@ -130,7 +130,7 @@ theorem fockZ2EliminationSetup_vacuum_ne_zero [Nontrivial (Space d)] (O : LinkOr
 /-- **The transformed enlarged Hamiltonian with fermion sites of `N` colours**, for any group `G`
 and representation `Dj`, in particular the fundamental representation of `SU(2N + 1)`: the
 theorem `LGT.GaugeSystem.z2Extension_globalConj_fermionicHamiltonian` with the parity of the Fock
-space as string element and the qubits `⨂_e ℂ²`. Source: arXiv:1805.05347, lines 364–408. -/
+space as string element and the qubits `⨂_e ℂ²`. Source: arXiv:1805.05347, lines 364–411. -/
 theorem fockZ2_globalConj_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fintype P]
     [Fintype H] (O : LinkOrder Λ) (K : (fockSystem C Λ).KogutSusskind P H)
     (hmass : ∀ v, Commute FermionFock.parity (K.mass v)) :

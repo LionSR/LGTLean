@@ -25,8 +25,8 @@ and the number operator and the parity are self-adjoint, in this sense. So on th
 matrices `ψ†_x` is the conjugate transpose of `ψ_x`, as in the source.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, the
-Hamiltonian with its Hermitian conjugates (lines 389–425) and the group-element basis
-(lines 220–231).
+Hamiltonian with its Hermitian conjugates (lines 381–425) and the group-element basis
+(lines 218–232).
 
 ## Main results
 

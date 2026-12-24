@@ -643,15 +643,6 @@ theorem norm_spectralProj_sub_le (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b)
       · obtain ⟨x, hx, hxy⟩ := hout y hy
         exact hclose hxy (h1 x hx)
 
-/-- The two spectral projections are at distance less than one. -/
-theorem norm_spectralProj_sub_lt_one (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b)
-    (h : IsBallSeparated a s Δ) {δ : ℝ} (hδ : ‖b - a‖ < δ) (hδ' : δ + ‖b - a‖ ≤ Δ) :
-    ‖spectralProj (nearSpectrum a s δ) b - spectralProj s a‖ < 1 := by
-  have hn := norm_nonneg (b - a)
-  refine (norm_spectralProj_sub_le ha hb h hδ hδ').trans_lt ?_
-  rw [div_lt_one (by linarith)]
-  linarith
-
 /-- The bound in the form of the source, `‖χ(b) - χ_s(a)‖ ≤ 2 ‖b - a‖ / Δ`. Source:
 arXiv:1105.0675, `lemma:per1`, line 801. -/
 theorem norm_spectralProj_sub_le_two_mul (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b)

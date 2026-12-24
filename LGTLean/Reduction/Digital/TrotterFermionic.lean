@@ -118,7 +118,7 @@ namespace HasUnitaryBonds
 include hb
 
 /-- **The mass term of a vertex and a unitary bond**: for `M_v = μ_v N_v`,
-`[M_v, h_l] = μ_v (δ_{vx} - δ_{vy}) j_l`. arXiv:1804.02082, lines 1125–1133. -/
+`[M_v, h_l] = μ_v (δ_{vx} - δ_{vy}) j_l`. arXiv:1804.02082, lines 1125–1131. -/
 theorem lie_mass_unitaryBondTerm (b : UnitaryBond V n A) (v : V) :
     ⁅S.matterEmb v (K.mass v), S.unitaryBondTerm τ b⁆ =
       (μ v * ((if v = b.src then 1 else 0) - (if v = b.dst then 1 else 0))) •
@@ -395,12 +395,12 @@ variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜] {S : GaugeSys
 
 omit [LinearOrder V] [Fintype V] [Fintype H] in
 /-- **The largest norm `ε` of an electric term**, `λ_E max_j |f(j)|` in arXiv:1804.02082,
-line 1120. -/
+line 1143. -/
 noncomputable def electricNorm : ℝ :=
   ⨆ e, ‖S.linkEmb e (K.electric e)‖
 
 omit [LinearOrder V] [Fintype V] [Fintype H] in
-/-- **The largest norm `β` of a magnetic term**, `λ_B d_U` in arXiv:1804.02082, line 1120. -/
+/-- **The largest norm `β` of a magnetic term**, `λ_B d_U` in arXiv:1804.02082, line 1150. -/
 noncomputable def magneticNorm : ℝ :=
   ⨆ p, ‖K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2‖
 
@@ -440,7 +440,7 @@ variable [Fintype G] [DecidableEq G] [Fintype E] [DecidableEq E] {M : Type*} [Fi
   (β : P → ℂ) (t : E → ℂ)
 
 omit [LinearOrder V] [Fintype V] in
-/-- The link of the bond of a link is the link itself, arXiv:1804.02082, `H_GM` (line 186). -/
+/-- The link of the bond of a link is the link itself, arXiv:1804.02082, `H_GM` (line 187). -/
 theorem bondLinks_linkHopping (t' : E → ℂ) (e : E) :
     (linkHopping S electric electric_mem mass mass_mem plaquette β t t').bondLinks Prod.fst e =
       {e} := by
@@ -449,7 +449,7 @@ theorem bondLinks_linkHopping (t' : E → ℂ) (e : E) :
 
 omit [Fintype V] in
 /-- The end points of the bond of a link are the ends of the link, arXiv:1804.02082, `H_GM`
-(line 186). -/
+(line 187). -/
 theorem bondVertices_linkHopping (t' : E → ℂ) (e : E) :
     (linkHopping S electric electric_mem mass mass_mem plaquette β t t').bondVertices Prod.fst e =
       Λ.linkEnds e := by

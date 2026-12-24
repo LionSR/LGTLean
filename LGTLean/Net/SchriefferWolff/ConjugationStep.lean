@@ -125,13 +125,6 @@ private theorem intervalIntegrable_flow (S R : A) :
     IntervalIntegrable (fun t : ℝ ↦ flow (-Complex.I • S) t R) volume 0 1 :=
   (continuous_flow _ R).intervalIntegrable _ _
 
-omit hS in
-theorem duhamel_sub (S R R' : A) : duhamel S (R - R') = duhamel S R - duhamel S R' := by
-  rw [duhamel, duhamel, duhamel, ← intervalIntegral.integral_sub (intervalIntegrable_flow S R)
-    (intervalIntegrable_flow S R')]
-  refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  simp only [flow, mul_sub, sub_mul]
-
 /-- `‖∫₀¹ e^{tS} R e^{-tS} dt - R‖ ≤ ‖[S, R]‖ / 2`. -/
 theorem norm_duhamel_sub_le (R : A) : ‖duhamel S R - R‖ ≤ ‖⁅S, R⁆‖ / 2 := by
   have h1 : duhamel S R - R = ∫ t in (0 : ℝ)..1, (flow (-Complex.I • S) t R - R) := by

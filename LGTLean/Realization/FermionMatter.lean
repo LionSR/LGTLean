@@ -28,7 +28,7 @@ The operators themselves are in `LGTLean.Realization.FermionFock` and
 
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 68 and 78–79; Zohar and Burrello,
 arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
-`DigSimLong_Final.tex`, lines 180–205.
+`DigSimLong_Final.tex`, lines 184–205.
 
 ## Main definitions
 
@@ -119,7 +119,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n] (D : G →* Matrix n n ℂ) (χ
 /-- **The site of fermions with colours `n` in the occupation basis**: the matter
 `LGT.FermionFock.matter` of the representation `D`, with the gauge action twisted by the
 character `χ`, written as operators on `Finset n →₀ ℂ`. The gauge transformation `g` acts by
-`χ(g) Λ(D(g))`. Source: arXiv:1607.08121, lines 180–205. -/
+`χ(g) Λ(D(g))`. Source: arXiv:1607.08121, lines 158–163 and 189–205. -/
 def basisMatter : Matter D (Module.End ℂ (Finset n →₀ ℂ)) :=
   ((matter D).twist χ).map (basisConj n).toAlgHom
 
@@ -144,7 +144,7 @@ theorem parity_mem_basisMatter_invariants :
   exact Matter.map_mem_invariants _ _ (Matter.mem_twist_invariants _ _ (parity_mem_invariants D))
 
 /-- **The number operator `|s|` is gauge invariant**: it is `Σ_a ψ†_a ψ_a`. Source:
-arXiv:1607.08121, lines 400–405. -/
+arXiv:1607.08121, line 374. -/
 theorem number_mem_basisMatter_invariants :
     diagEnd (fun s : Finset n ↦ (s.card : ℂ)) ∈ (basisMatter D χ).invariants := by
   have h : (basisMatter D χ).ψdag ⬝ᵥ (basisMatter D χ).ψ =

@@ -18,7 +18,7 @@ the Lie algebra of the gauge group is the one-body operator `Q(X) = ψ†Xψ`
 commutators of matrices, commutes with the fermion parity, and generates the gauge
 transformations: `d/dt Θ_{γ(t)} = Θ_{γ(t)} iQ(T)` if `D(γ(t)) = exp(itT)`.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, lines 148–175 (`chargedef`).
+Source: Zohar and Burrello, arXiv:1409.3085v2, lines 311–325 (`chargedef`, `NAcharge`).
 
 ## Main results
 
@@ -99,7 +99,7 @@ theorem oneBody_mul_c (q : Matrix n n ℂ) (a : n) :
   simp
 
 /-- **The one-body operator of `X` is the colour charge of `X`**: `[Q, ψ†] = ψ†X` and
-`[Q, ψ] = -Xψ`. Source: arXiv:1409.3085v2, lines 148–175. -/
+`[Q, ψ] = -Xψ`. Source: arXiv:1409.3085v2, lines 311–325. -/
 theorem isGenerator_oneBody {G : Type*} [Group G] (D : G →* Matrix n n ℂ) (X : Matrix n n ℂ) :
     (matter D).IsGenerator X (oneBody X) where
   ψdag a := by
@@ -181,7 +181,7 @@ theorem oneBody_one_mem_invariants {G : Type*} [Group G] (D : G →* Matrix n n 
 
 /-- **The colour charge generates the gauge transformations of the fermions**: if
 `D(γ(t)) = exp(itT)`, then `d/dt Θ_{γ(t)} x = Θ_{γ(t)} (i ψ†Tψ x)` on the Fock space, that is
-`Θ = e^{iα·Q}`. Source: arXiv:1409.3085v2, lines 148–175. -/
+`Θ = e^{iα·Q}`. Source: arXiv:1409.3085v2, lines 311–325. -/
 theorem isFlowGenerator_charge {G : Type*} [Group G] {D : G →* Matrix n n ℂ} {T : Matrix n n ℂ}
     {γ : ℝ → G} (h : RepFunctions.IsOneParameter D T γ) :
     IsFlowGenerator (fun t ↦ ((matter D).charge (γ t) : Module.End ℂ (Fock n)))

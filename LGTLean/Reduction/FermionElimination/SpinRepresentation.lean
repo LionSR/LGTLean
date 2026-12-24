@@ -48,8 +48,8 @@ the vacuum with the state of all spins in `0`, which is what `K` does. For one m
 strings are empty and `σ^-_x = ψ^{loc}_x`, `σ^+_x = ψ^{loc†}_x`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 617–645 ("Representing the Hard-Core Bosons by
-Spins"), together with `etadef` (line 267), the transformed Hamiltonian (lines 275–302) and the
-vacuum of the modes of type II (lines 257–265).
+Spins"), together with `etadef` (line 267), the transformed Hamiltonian (lines 278–302) and the
+vacuum of the modes of type II (lines 258–262).
 
 ## Main definitions
 
@@ -178,7 +178,7 @@ def etaCre (x : V) (m : n) : AuxAlgebra 𝒜 V E :=
 variable {τ}
 
 /-- **The operators `η` are local fermions**: they commute across vertices and anticommute at one
-vertex. Source: arXiv:1805.05347, lines 205 and 617–622. -/
+vertex. Source: arXiv:1805.05347, lines 187 and 617–621. -/
 theorem isLocalFermion_eta (hJW : ∀ v, (GS.matter v).IsJWString (τ v))
     (hCAR : ∀ v, (GS.matter v).IsCAR) : IsLocalFermion (GS.etaAnn τ) (GS.etaCre τ) := by
   have hτ : ∀ v, τ v * τ v = 1 := fun v ↦ (hJW v).mul_self
@@ -251,7 +251,7 @@ theorem etaRep_apply (a : 𝒜) :
   rfl
 
 /-- **`η_{x,m}` acts as the local annihilation operator `ψ^{loc}_{x,m}`.** Source:
-arXiv:1805.05347, line 640. -/
+arXiv:1805.05347, line 641. -/
 theorem etaAnn_mul_etaRep (x : V) (m : n) (a : 𝒜) :
     GS.etaAnn τ x m * GS.etaRep τ O hJW hCAR a =
       GS.etaRep τ O hJW hCAR (GS.annihilation x m * a) := by
@@ -261,7 +261,7 @@ theorem etaAnn_mul_etaRep (x : V) (m : n) (a : 𝒜) :
   exact congrArg _ (physEmb_mul_tmul _ _ _)
 
 /-- **`η†_{x,m}` acts as the local creation operator `ψ^{loc†}_{x,m}`.** Source:
-arXiv:1805.05347, line 640. -/
+arXiv:1805.05347, line 641. -/
 theorem etaCre_mul_etaRep (x : V) (m : n) (a : 𝒜) :
     GS.etaCre τ x m * GS.etaRep τ O hJW hCAR a =
       GS.etaRep τ O hJW hCAR (GS.creation x m * a) := by
@@ -274,7 +274,7 @@ theorem etaCre_mul_etaRep (x : V) (m : n) (a : 𝒜) :
 Jordan–Wigner transformation of the matter (`LGT.FermionElimination.IsLocalFermion.jwAnn`, a family
 of hard-core bosons by `LGT.FermionElimination.IsLocalFermion.isHardCore_jw`) and the string
 `Σ_{x,m+1} = ∏_{m' > m} σ^z_{x,m'}`, `η_{x,m}` acts on the image of the representation as
-`Σ_{x,m+1} σ^-_{x,m}` acts on `𝒜`. Source: arXiv:1805.05347, line 640
+`Σ_{x,m+1} σ^-_{x,m}` acts on `𝒜`. Source: arXiv:1805.05347, line 641
 (`η̃_m ↔ Σ_{m+1} σ^-_m`). -/
 theorem etaAnn_mul_etaRep_eq_str_mul_jwAnn (x : V) (m : n) (a : 𝒜) :
     GS.etaAnn τ x m * GS.etaRep τ O hJW hCAR a =
@@ -282,7 +282,7 @@ theorem etaAnn_mul_etaRep_eq_str_mul_jwAnn (x : V) (m : n) (a : 𝒜) :
         (GS.isLocalFermion_matter hCAR).jwAnn (x, m) * a) := by
   rw [IsLocalFermion.str_mul_jwAnn, etaAnn_mul_etaRep]
 
-/-- **`η†_{x,m}` acts as `Σ_{x,m+1} σ^+_{x,m}`.** Source: arXiv:1805.05347, line 640. -/
+/-- **`η†_{x,m}` acts as `Σ_{x,m+1} σ^+_{x,m}`.** Source: arXiv:1805.05347, line 641. -/
 theorem etaCre_mul_etaRep_eq_str_mul_jwCre (x : V) (m : n) (a : 𝒜) :
     GS.etaCre τ x m * GS.etaRep τ O hJW hCAR a =
       GS.etaRep τ O hJW hCAR ((GS.isLocalFermion_matter hCAR).str x m *
@@ -323,7 +323,7 @@ theorem hopping_eq {x y : V} (p : Λ.Path x y) :
 
 /-- **The transformed hopping term acts as the hopping term of the matter**:
 `η†_x W(p) η_y = Σ_{m,m'} η†_{x,m} W(p)_{m m'} η_{y,m'}` on the image of the representation is
-`ψ^{loc†}_x W(p) ψ^{loc}_y` on `𝒜`. Source: arXiv:1805.05347, lines 286–291 and 640;
+`ψ^{loc†}_x W(p) ψ^{loc}_y` on `𝒜`. Source: arXiv:1805.05347, lines 286–291 and 641;
 arXiv:1905.00652v2, lines 418–432. -/
 theorem etaHopping_mul_etaRep {x y : V} (p : Λ.Path x y) (a : 𝒜) :
     GS.etaHopping τ p * GS.etaRep τ O hJW hCAR a =
@@ -349,7 +349,7 @@ theorem physEmb_number_mul_etaRep (x : V) (m : n) (a : 𝒜) :
   rw [h, mul_assoc, etaAnn_mul_etaRep, etaCre_mul_etaRep, mul_assoc]
 
 /-- **The image of the representation lies in the vacuum of the modes of type II**,
-`f_ℓ f_ℓ† K (a ⊗ ω) = K (a ⊗ ω)`. Source: arXiv:1805.05347, lines 257–265. -/
+`f_ℓ f_ℓ† K (a ⊗ ω) = K (a ⊗ ω)`. Source: arXiv:1805.05347, lines 258–262. -/
 theorem ffDag_mul_etaRep (z : G) (hz : z * z = 1) (ℓ : E) (a : 𝒜) :
     (GS.eliminationSetup τ z O (fun v ↦ (hJW v).mul_self) hz).ffDag ℓ *
         GS.etaRep τ O hJW hCAR a = GS.etaRep τ O hJW hCAR a := by
@@ -393,7 +393,7 @@ of modes per vertex, `Φ(H) K (a ⊗ ω) = H̃ K (a ⊗ ω)` with `H̃` the form
 `LGT.GaugeSystem.globalConj_fermionicHamiltonian` in the operators `η`; by
 `LGT.GaugeSystem.etaHopping_mul_etaRep`, `LGT.GaugeSystem.physEmb_mul_etaRep` and
 `LGT.GaugeSystem.etaAnn_mul_etaRep_eq_str_mul_jwAnn` this acts as the Hamiltonian of the spins.
-Source: arXiv:1805.05347, lines 275–302 and 617–645. -/
+Source: arXiv:1805.05347, lines 278–302 and 617–645. -/
 theorem globalConj_fermionicHamiltonian_mul_etaRep (z : G) (hz : z * z = 1) (hD : D z = -1)
     (K : GS.KogutSusskind P H) (hmass : ∀ v, Commute (τ v) (K.mass v)) (a : 𝒜) :
     (GS.eliminationSetup τ z O (fun v ↦ (hJW v).mul_self) hz).globalConj
@@ -450,7 +450,7 @@ operators `ξ = LGT.GaugeSystem.signOp`. In the spins of the on-site Jordan–Wi
 `ψ^{loc}_{x,m} = Σ_{x,m+1} σ^-_{x,m}` (`LGT.FermionElimination.IsLocalFermion.str_mul_jwAnn`), so
 `H'` is the hard-core Hamiltonian of the source with the on-site strings `Σ_{m+1}`; the staggered
 mass `μ_{x,m} = M (-1)^{|x|}` of the source is one choice of `μ`. Source: arXiv:1805.05347,
-lines 275–302 (`H̃_M = M Σ_{x,m} (-1)^{|x|} η†_{x,m} η_{x,m}`, lines 279–283) and 617–645. -/
+lines 278–302 (`H̃_M = M Σ_{x,m} (-1)^{|x|} η†_{x,m} η_{x,m}`, lines 279–283) and 617–645. -/
 theorem globalConj_fermionicHamiltonian_mul_etaRep_eq (z : G) (hz : z * z = 1) (hD : D z = -1)
     (K : GS.KogutSusskind P H) (μ : V → n → ℂ)
     (hmass : ∀ v, K.mass v = ∑ m, μ v m • ((GS.matter v).ψdag m * (GS.matter v).ψ m)) (a : 𝒜) :
