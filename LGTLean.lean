@@ -86,6 +86,7 @@ import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
+import LGTLean.Examples.StrongCouplingU1Spectrum
 import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
@@ -284,6 +285,7 @@ import LGTLean.Models.SU2Lattice.TruncatedMatrix
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.SU2Lattice.UntruncatedGap
+import LGTLean.Models.SU2Lattice.UntruncatedSpectrum
 import LGTLean.Models.SU2Lattice.VacuumDressing
 import LGTLean.Models.SU2Prepotential.Comparison
 import LGTLean.Models.SU2Prepotential.Defs
@@ -329,6 +331,8 @@ import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.PhysicalHamiltonian
+import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaticCharges
@@ -368,6 +372,7 @@ import LGTLean.Net.FlowComparison
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
+import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
@@ -406,6 +411,7 @@ import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.MinMax
+import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
 import LGTLean.Net.OnSitePropagation
@@ -427,6 +433,7 @@ import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.Unbounded
+import LGTLean.Net.ResolventFlow
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Blocks
 import LGTLean.Net.SchriefferWolff.ClosedDerivation
@@ -551,6 +558,7 @@ import LGTLean.Realization.RepresentationCharge
 import LGTLean.Realization.RepresentativeFunctions
 import LGTLean.Realization.RepresentativeFunctionsCasimir
 import LGTLean.Realization.RepresentativeFunctionsCutoff
+import LGTLean.Realization.RepresentativeFunctionsDense
 import LGTLean.Realization.RepresentativeFunctionsExp
 import LGTLean.Realization.RepresentativeFunctionsHaar
 import LGTLean.Realization.RepresentativeFunctionsLie

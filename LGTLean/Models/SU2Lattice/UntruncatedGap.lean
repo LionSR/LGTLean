@@ -53,9 +53,11 @@ are unitary.
 The lattice spacing is fixed and the coupling is strong: this is not the mass gap of the continuum
 theory.
 
-**Scope restriction (finite lattice, min–max values):** the source works on the infinite lattice, at
+**Scope restriction (finite lattice):** the source works on the infinite lattice, at
 order zero in the magnetic term; the spectrum of the self-adjoint operator defined by `H` is
-expressed by min–max values. See `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
+expressed by min–max values, which are its eigenvalues by
+`LGTLean/Models/SU2Lattice/UntruncatedSpectrum.lean`. See
+`docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
 For the link space of the representative functions of a compact group, and in particular of `SU(2)`,
 `LGT.YangMills.strongCoupling_hypercubicTorus` gives the same statements under the weaker condition

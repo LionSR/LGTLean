@@ -22,7 +22,9 @@ is, this is `LGT.Compression.minMaxValue` (`LGT.Compression.minMaxBounds_eq_minM
 
 For an unbounded Hamiltonian that preserves `L` and is symmetric and bounded below on it, these are
 the min–max values of the Friedrichs extension of `T` on `L`, of which `L` is a form core.
-This is not formalized: the min–max values are the library's definition of the low spectrum.
+For a diagonal operator with finitely many diagonal values below every level plus bounded symmetric
+terms they are the eigenvalues of the self-adjoint closure (`LGTLean/Net/MinMaxEigenvalues.lean`);
+in general this is not formalized.
 
 This file mentions no gauge theory and moves to QICLean together with
 `LGTLean/Net/BasisInner.lean`.

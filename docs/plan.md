@@ -328,9 +328,9 @@ operator but has a gap above the constants on every link. Sketch: `mass_gap.md`,
 Peter–Weyl identification of the finitely supported link space with a dense
 subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
 spectrum as the limit of the truncated spectra; the gap of Stage 12 without
-truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice and on the
-closure of the algebraic states: self-adjointness, the discrete spectrum and the gap. Left: that
-this closure is all of `L²(G^E)`, the limit of the truncated spectra, and infinite volume.
+truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice: density,
+self-adjointness, the discrete spectrum, the time evolution and the gap. Left: the limit of the
+truncated spectra, and infinite volume.
 
 ### Stage 14. The Euclidean formulation
 
@@ -2009,9 +2009,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   component is a divergence (`LGT.Lattice.exists_divergence_eq_of_sum_reachable`), the `U(1)`
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
-  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); in the flux basis `μ_k(H_KS)` is not
-  yet identified with the spectrum of a closure (Stage 13); for the representative functions of a compact group
-  it is (`Models/YangMills/HilbertSpace.lean`)
+  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the `μ_k(H_KS)` are the
+  eigenvalues of the self-adjoint closure (`Examples/StrongCouplingU1Spectrum.lean`)
 - [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
@@ -2239,14 +2238,22 @@ Stage 16, started:
   eigenvalue, the rest of the spectrum is at least `E₀ + 4δ`, and with a static pair at distance `R` the least point of the
   spectrum lies in `[E₀ + δR, E₀ + (g²/2) C R]` (`Net/{CompactResolvent,BoundedPerturbation,MinMaxSpectrum}.lean`,
   `Realization/CasimirProper.lean`, `Models/YangMills/{HilbertSpace,MassGapSpectrum,StrongCouplingSpectrum}.lean`)
-- [ ] density of the algebraic states in `L²(G^E)` for a faithful `D` (Peter–Weyl)
+- [x] for a faithful `D` the algebraic states are dense in `L²(G^E; ℂ^m)` and the gauge-invariant ones in the space of the
+  square integrable functions fixed by all gauge transformations (`Realization/RepresentativeFunctionsDense.lean`,
+  `Models/YangMills/PhysicalSpace.lean`); there the Hamiltonian is essentially self-adjoint, generates a unique strongly
+  continuous unitary group, and has the gap and the static potential above for `SU(N)` and `U(N)`
+  (`Models/YangMills/PhysicalHamiltonian.lean`)
+- [x] the generator of a unitary flow is the closure of the Hamiltonian on the algebraic states, for an operator with compact
+  resolvent (`Net/ResolventFlow.lean`) and for a diagonal operator plus a bounded one (`Net/GeneratorClosure.lean`)
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
   the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
   charges of half-integer spin at `x`, `y` is at least `E₀ + δ·dist(x, y)`
   (`LGT.SU2Lattice.Untruncated.hypercubic_untruncated`, `hypercubic_untruncated_kogutSusskind`)
-- [ ] the completion and the self-adjoint operator for these min–max values in the spin basis; for `SU(2)` in the
-  representative functions this is the case `N = 2` of `Models/YangMills/StrongCouplingSpectrum.lean`
+- [x] these min–max values, and those of `U(1)` in the flux basis below, are the eigenvalues, with multiplicity, of the
+  self-adjoint closure (`Net/MinMaxEigenvalues.lean`, `Models/SU2Lattice/UntruncatedSpectrum.lean`,
+  `Examples/StrongCouplingU1Spectrum.lean`)
+- [ ] the unitary equivalence of these operators with those on `L²(G^E)`
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
