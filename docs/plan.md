@@ -2067,5 +2067,10 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stages 11–15 (`mass_gap.md`) are not started; Stage 11 is next. Its first step is the
-two-region estimate of `mass_gap.md`, section 2.2.
+Stage 11 (`mass_gap.md`, section 2) is started. Done, without gauge theory and for every
+finite group and every positive weight: the convolution powers (`Net/ConvolutionPower.lean`);
+conditional expectations as projections and the estimate for two regions whose joint weight is
+nearly a product (`Net/ConditionalProjection.lean`); its application to two regions overlapping
+in a chain, with an error exponentially small in the overlap, uniform in everything outside
+(`Net/ChainMixing.lean`). Next: the reduction of a strip of the square lattice to such a chain,
+then the bisection of `mass_gap.md`, section 2.3. Stages 12–15 are not started.

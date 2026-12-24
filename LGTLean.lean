@@ -248,7 +248,9 @@ import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Net.BasisInner
+import LGTLean.Net.ChainMixing
 import LGTLean.Net.CommutingCharges
+import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.LadderPhase
@@ -267,6 +269,7 @@ import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors
+import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.FermionModes

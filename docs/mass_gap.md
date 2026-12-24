@@ -93,6 +93,13 @@ One-dimensional form: for `x, u ∈ G` with density proportional to
 width exponential in `k` the product converges. The base case is a
 finite rectangle with finitely many frozen boundaries.
 
+Steps (1) and (2) below are done, in `LGTLean/Net/ConvolutionPower.lean` and
+`ConditionalProjection.lean`, and so is (3) for an overlap which is a single chain of links in the
+group, with arbitrary factors on its two sides (`ChainMixing.lean`,
+`exists_forall_norm_condProj_chain_le`). With `ε` the bound on `|w^{*ℓ} − 1|` the error of the
+two-region estimate is `ε(1 + ε)/(1 − ε)`. The reduction of a strip of the square lattice to a
+chain is open.
+
 QICLean has the operator step,
 `forall_hasEigenvalue_of_two_ground_projection_bounds`
 (`ManyBody/Hamiltonian/Martingale/AbstractCriterion.lean`).
