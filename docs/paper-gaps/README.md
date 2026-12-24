@@ -34,7 +34,7 @@ Notes:
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
 - `zc19_auxiliary_u1_average.tex` (false-source, resolved): the `δ(0)`-normalized
-  group average of arXiv:1905.00652 (lines 782–812) is replaced by its dual, the
+  group average of arXiv:1905.00652 (lines 764–811) is replaced by its dual, the
   evaluation `ev` at `φ = 0` on finitely supported flux wave functions, which
   intertwines the Hamiltonians and gauge actions. The source's step needs total
   charge zero (local fix). The claimed isomorphism of physical spaces (lines
@@ -75,7 +75,9 @@ Notes:
 - `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
   arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
   for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
-  exact or the bounds are uniform in it. Open: the spin-gauge model at large `ℓ`.
+  exact, the bounds are uniform in it, or the limit of a large cutoff is proved.
+  Open: changes of variables that divide by the link variable, phases away from
+  strong coupling, and the models at `J_max = 1/2`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups and, with the Haar measure, for every compact
@@ -534,6 +536,10 @@ Notes:
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
   twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
   once, with the coefficient `z⁴/4`, and its expectation value is `Re(z⁴)/2 + O(z⁵)`.
+- `zwbc16_wilson_line_rate.tex` (local-correction, resolved): the rate of decay of a long Wilson
+  line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
+  operator with the line, but the ratio of its leading eigenvalue to that of the row operator
+  without the line.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to

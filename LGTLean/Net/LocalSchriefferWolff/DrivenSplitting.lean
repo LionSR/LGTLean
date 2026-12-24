@@ -244,7 +244,115 @@ theorem isEvolution_rotationOn (hν : ν ≠ 0)
 
 end Evolution
 
-/-! ### Conservation of a local operator -/
+/-! ### Conservation of the effective Hamiltonian and of a local operator -/
+
+section Conservation
+
+variable (hC : C.IsTimePrimitive ev ν) (hCs : C.IsStar) (hν : 0 < ν)
+  (hev : ∀ X, AEStronglyMeasurable (fun t ↦ ev t X) volume)
+  (hcl : ∀ Z, IsClosed (𝔅.region Z : Set B)) {H : Finset V → B} (hH : IsLocal 𝔅 H)
+  (hHs : star H = H) {κ₀ κ' : ℝ} {n : ℕ} (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
+  (hlam : n * C.scale H κ₀ κ' ≤ ν) (hHf : HasFiniteNorm κ₀ H)
+include hC hCs hν hev hcl hH hHs hκ' h hn hlam hHf
+
+/-- **Slow heating at every time, for an arbitrary primitive.** Let `𝒮` be a primitive in time,
+`ν ≥ n λ₀`, and let the part `D = 𝒟(H)` and the effective Hamiltonian, whose terms are in the range
+of `𝒟`, be constant in time. Then
+`‖U(t)* D U(t) - D‖ ≤ |Λ| ((λ₀ / ν) (2 ‖D‖_{κ₀} + ‖V‖_{κ₀})
+  + 2 |t| 2^{-n} (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀})`. -/
+theorem norm_conj_diag_sub_le (hc : ∀ Z X t, ev t (C.diag Z X) = ev 0 (C.diag Z X))
+    {Λ : Finset V} {U : ℝ → A} (hU : IsEvolution (fun t ↦ ev t (totalOn Λ H)) U) (t : ℝ) :
+    ‖star (U t) * ev 0 (totalOn Λ fun Z ↦ C.diag Z (H Z)) * U t -
+        ev 0 (totalOn Λ fun Z ↦ C.diag Z (H Z))‖ ≤
+      #Λ * (C.scale H κ₀ κ' / ν * (2 * localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+          localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) +
+        2 * |t| * (1 / 2) ^ n * (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+          localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) *
+            localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) := by
+  have hb : ∀ X t, ‖ev t X‖ ≤ ‖X‖ := fun X t ↦ NonUnitalStarAlgHom.norm_apply_le (ev t) X
+  set D : Finset V → B := fun Z ↦ C.diag Z (H Z) with hD
+  set W : Finset V → B := fun Z ↦ H Z - C.diag Z (H Z) with hW
+  have hf := C.hasFiniteNorm_pairPot hν hκ' h hn hlam .one hHf
+  have hYu := hCs.rotationOn_mem_unitary (lam := ν) hHs Λ n
+  have hE := hC.isEvolution_rotationOn Λ n hν.ne' hev hcl hH hU
+  rw [← hCs.star_rotationOn hHs, map_star] at hE
+  set E := ev 0 (totalOn Λ (C.diagPot ν H n)) with hEd
+  have hEt : ∀ t, ev t (totalOn Λ (C.diagPot ν H n)) = E := fun t ↦ by
+    simp only [hEd, totalOn, map_sum]
+    exact sum_congr rfl fun Z _ ↦ by rw [← C.diag_diagPot n Z, hc]
+  have hDt : ∀ t, ev t (totalOn Λ D) = ev 0 (totalOn Λ D) := fun t ↦ by
+    simp only [totalOn, map_sum]
+    exact sum_congr rfl fun Z _ ↦ hc _ _ _
+  -- the three contributions
+  have h1 : ∀ t, ‖ev t (C.rotationOn ν H Λ n) * ev 0 (totalOn Λ D) *
+      star (ev t (C.rotationOn ν H Λ n)) - ev 0 (totalOn Λ D)‖ ≤
+        #Λ * (C.scale H κ₀ κ' / ν * localNorm κ₀ D) := fun t ↦ by
+    rw [← hDt t, ← map_star, ← map_mul, ← map_mul, ← map_sub]
+    exact (hb _ t).trans (norm_conj_rotation_totalOn_sub_le hCs hcl hH hHs hν hκ' h hn hlam hHf
+      (fun Z ↦ C.diag_mem (hH Z)) (C.hasFiniteNorm_diag .one hHf))
+  have h2 : ‖E - ev 0 (totalOn Λ D)‖ ≤
+      #Λ * (C.scale H κ₀ κ' / (2 * ν) * localNorm κ₀ W) := by
+    rw [hEd, ← map_sub, ← totalOn_sub]
+    refine (hb _ 0).trans (((C.normLE_diagPot_sub_scale hν hκ' h hn hlam .one hHf).mono_rate .one
+      hκ').norm_totalOn_le ?_ Λ)
+    rw [Pi.sub_apply, diagPot_empty, sub_self]
+  have h3 : ∀ s, ‖⁅ev s (totalOn Λ (C.diagPot ν H n) + totalOn Λ (C.offDiagPot ν H n)), E⁆‖ ≤
+      #Λ * (2 * (1 / 2) ^ n * (localNorm κ₀ D + localNorm κ₀ W) * localNorm κ₀ W) := fun s ↦ by
+    have h4 := (hf.2.mono_rate hκ').normLE.norm_lie_totalOn_le (hf.1.mono_rate hκ').normLE
+      (C.isLocal_offDiagPot (lam := ν) hcl hH n) (C.isLocal_diagPot (lam := ν) hcl hH n) Λ
+    have h5 := (localNorm_mono hκ' _ .one hf.2).trans
+      (C.localNorm_offDiagPot_le_half_pow hν hκ' h hn hlam)
+    have h6 := (localNorm_mono hκ' _ .one hf.1).trans
+      (C.localNorm_diagPot_le_add hν hκ' h hn hlam)
+    have h7 := localNorm_nonneg 0 (C.offDiagPot ν H n)
+    have h8 := localNorm_nonneg 0 (C.diagPot ν H n)
+    have h9 : ⁅ev s (totalOn Λ (C.diagPot ν H n) + totalOn Λ (C.offDiagPot ν H n)), E⁆ =
+        ev s ⁅totalOn Λ (C.offDiagPot ν H n), totalOn Λ (C.diagPot ν H n)⁆ := by
+      rw [← hEt s, Ring.lie_def, Ring.lie_def, map_add, map_sub, map_mul, map_mul]
+      noncomm_ring
+    rw [h9]
+    refine (hb _ s).trans (h4.trans ?_)
+    calc _ ≤ 2 * #Λ * ((1 / 2) ^ n * localNorm κ₀ W * (localNorm κ₀ D + localNorm κ₀ W)) := by
+          gcongr
+          exact mul_nonneg (by positivity) (localNorm_nonneg _ _)
+      _ = _ := by ring
+  have hs : ∀ t, IsSelfAdjoint
+      (ev t (totalOn Λ (C.diagPot ν H n) + totalOn Λ (C.offDiagPot ν H n))) := fun t ↦ by
+    refine (IsSelfAdjoint.add ?_ ?_).map (ev t)
+    · rw [IsSelfAdjoint, ← totalOn_star, hCs.star_diagPot hHs]
+    · rw [IsSelfAdjoint, ← totalOn_star, hCs.star_offDiagPot hHs]
+  have h10 := hE.norm_conj_sub_le (hev _) (hb _) hs E h3 t
+  have hYt : ∀ t, ev t (C.rotationOn ν H Λ n) ∈ unitary A := fun t ↦ Unitary.map_mem (ev t) hYu
+  have hEu := hE.mem_unitary (hev _) (hb _) hs t
+  set Y := ev t (C.rotationOn ν H Λ n) with hY
+  set Y₀ := ev 0 (C.rotationOn ν H Λ n) with hY₀
+  set K := ev 0 (totalOn Λ D) with hK
+  set X := Y * U t * star Y₀ with hX
+  have h11 : Y₀ * (star (U t) * K * U t - K) * star Y₀ =
+      star X * (Y * K * star Y - K) * X - star X * (E - K) * X + (star X * E * X - E) +
+        (E - K) - (Y₀ * K * star Y₀ - K) := by
+    have h12 : star Y * Y = 1 := (Unitary.mem_iff.mp (hYt t)).1
+    have h13 : star X * (Y * K * star Y) * X = Y₀ * (star (U t) * K * U t) * star Y₀ := by
+      calc _ = Y₀ * star (U t) * (star Y * Y) * K * (star Y * Y) * U t * star Y₀ := by
+            rw [hX, star_mul, star_mul, star_star]
+            simp only [mul_assoc]
+        _ = _ := by
+            rw [h12, mul_one, mul_one]
+            simp only [mul_assoc]
+    rw [mul_sub, sub_mul, mul_sub (star X), sub_mul, h13, mul_sub (star X) E, sub_mul]
+    abel
+  have h14 : ∀ Q : A, ‖star X * Q * X‖ = ‖Q‖ := fun Q ↦ by
+    rw [CStarRing.norm_mul_mem_unitary _ hEu,
+      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hEu)]
+  rw [← CStarRing.norm_mem_unitary_mul _ (hYt 0),
+    ← CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hYt 0)), h11]
+  refine (norm_sub_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add
+    ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) h10)) h2)) (h1 0)).trans ?_)
+  rw [h14, h14]
+  refine (add_le_add (add_le_add (add_le_add (add_le_add (h1 t) h2) le_rfl) le_rfl)
+    le_rfl).trans_eq ?_
+  field_simp
+  ring
 
 /-- **A local operator that commutes with the effective Hamiltonian on small regions is conserved
 for exponentially long times.** Let `𝒮` be a primitive in time, `ν ≥ n λ₀`, and let `K`, the value
@@ -253,11 +361,7 @@ Hamiltonian on the regions with fewer than `m` sites that meet `S₀`. Then
 `‖U(t)* K U(t) - K‖ ≤ 2 (λ₀ / ν) e^{(κ₀ - κ') |S₀|} ‖k‖
   + 2 |t| |S₀| ‖k‖ (2^{-n} ‖V‖_{κ₀} + e^{-κ' m} (‖D‖_{κ₀} + ‖V‖_{κ₀}))`.
 The bound does not depend on the finite region `Λ ⊇ S₀`. -/
-theorem norm_conj_sub_le (hC : C.IsTimePrimitive ev ν) (hCs : C.IsStar) (hν : 0 < ν)
-    (hev : ∀ X, AEStronglyMeasurable (fun t ↦ ev t X) volume)
-    (hcl : ∀ Z, IsClosed (𝔅.region Z : Set B)) {H : Finset V → B} (hH : IsLocal 𝔅 H)
-    (hHs : star H = H) {κ₀ κ' : ℝ} {n : ℕ} (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
-    (hlam : n * C.scale H κ₀ κ' ≤ ν) (hHf : HasFiniteNorm κ₀ H) {Λ S₀ : Finset V}
+theorem norm_conj_sub_le {Λ S₀ : Finset V}
     (hS : S₀.Nonempty) (hSΛ : S₀ ⊆ Λ) {k : B} (hk : k ∈ 𝔅.region S₀) {K : A}
     (hkK : ∀ t, ev t k = K) {m : ℕ}
     (hcomm : ∀ Z ⊆ Λ, ¬Disjoint Z S₀ → #Z < m → Commute (C.diagPot ν H n Z) k) {U : ℝ → A}
@@ -307,6 +411,8 @@ theorem norm_conj_sub_le (hC : C.IsTimePrimitive ev ν) (hCs : C.IsStar) (hν : 
   · rw [← hkK s, Ring.lie_def, ← map_mul, ← map_mul, ← map_sub, ← Ring.lie_def]
     exact (hb _ s).trans h6
   · ring
+
+end Conservation
 
 end IsTimePrimitive
 

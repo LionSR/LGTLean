@@ -35,7 +35,7 @@ The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, section `sec:crot`: the direct rotation `U` (line 545), `lemma:d>1` (line
-551), `cor:d>1` (line 595), `lemma:S` (line 619). There the space is finite-dimensional, and the
+551), `cor:d>1` (line 595), `lemma:S` (line 597). There the space is finite-dimensional, and the
 exact value `arcsin ‖p - p₀‖` of the norm of the generator is not stated.
 
 ## Main definitions

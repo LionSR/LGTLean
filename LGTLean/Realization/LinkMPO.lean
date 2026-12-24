@@ -23,7 +23,7 @@ This file writes the matrix elements of holonomies in this form: for a path with
 (`LGT.LinkMPO.eval_wilsonLine`) are the two cases used. A path may follow a link several times.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`: `Wline`, `Wline2` and
-`transfer3` (lines 1372–1440).
+`transfer3` (lines 1381–1396).
 -/
 
 open Matrix
@@ -36,7 +36,7 @@ namespace LGT
 `W(𝒢) = Σ_c ∏_x v_x(c) ∏_e w_e(c, 𝒢(e))`: every label `p` has a vertex `pos p`, the factor of a
 vertex depends on the labels at that vertex and the factor of a link on the labels `labels e` and on
 the gauge field of that link. Wilson loops and matrix product operators diagonal in the group
-elements are of this form. Source: arXiv:1607.08115, `transfer3`, lines 1390–1440. -/
+elements are of this form. Source: arXiv:1607.08115, lines 1386–1396. -/
 structure LinkMPO (V E G : Type*) (P : Type*) (m : P → Type*) where
   /-- The vertex of a label. -/
   pos : P → V
@@ -153,7 +153,7 @@ def wilsonLoop (D : G →* Matrix l l ℂ) {x : V} (p : Λ.Path x x) :
       · simp [hz]
 
 /-- **The Wilson loop is given by labels**: `Σ_c ∏ v ∏ w = tr D(hol_p 𝒢)`. Source:
-arXiv:1607.08115, `Wline` and lines 1516–1530. -/
+arXiv:1607.08115, `Wline` and lines 1516–1523. -/
 @[simp]
 theorem eval_wilsonLoop (D : G →* Matrix l l ℂ) {x : V} (p : Λ.Path x x) (g : E → G) :
     (wilsonLoop D p).eval g = (D (p.holonomy g)).trace := by
@@ -186,7 +186,7 @@ def wilsonLine (D : G →* Matrix l l ℂ) {x y : V} (p : Λ.Path x y) (a b : l)
         · simp [hz]
 
 /-- **The matrix elements of a Wilson line are given by labels**: `Σ_c ∏ v ∏ w = D(hol_p 𝒢)_{ab}`.
-Source: arXiv:1607.08115, `Wline`, lines 1372–1380. -/
+Source: arXiv:1607.08115, `Wline`, lines 1381–1384. -/
 @[simp]
 theorem eval_wilsonLine (D : G →* Matrix l l ℂ) {x y : V} (p : Λ.Path x y) (a b : l) (g : E → G) :
     (wilsonLine D p a b).eval g = D (p.holonomy g) a b := by

@@ -49,6 +49,9 @@ This file mentions no gauge theory and belongs in QICLean.
   `ManyBody.CommutatorSolution.norm_flow_dressed_effective_sub_le`,
   `ManyBody.LocalBlockSplitting.norm_flow_charge_sub_le`,
   `ManyBody.LocalBlockSplitting.norm_flow_separated_charge_sub_le` — per site.
+* `ManyBody.CommutatorSolution.norm_dressed_charge_sub_le`,
+  `ManyBody.CommutatorSolution.norm_flow_dressed_charge_sub_le_of_effective` — the dressed charge,
+  with bounds that do not contain the norms of the terms of `N`.
 * `ManyBody.LocalSplitting.norm_conj_rotation_sub_le` — `Y K Y* - K` for one local `K`.
 * `ManyBody.LocalBlockSplitting.norm_flow_local_charge_sub_le` — the local charge.
 -/
@@ -559,6 +562,139 @@ theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
         gcongr
         exact mul_nonneg (by positivity) (localNorm_nonneg _ _)
     _ = _ := by ring
+
+variable (hH0 : H ∅ = 0)
+include hH0
+
+omit hC hN hcl hH hHs in
+/-- `‖D̂_Λ‖ ≤ |Λ| (‖D‖_{κ₀} + ‖V‖_{κ₀})` and `‖V̂_Λ‖ ≤ |Λ| 2^{-n} ‖V‖_{κ₀}`, if `H` has no term on
+the empty region. -/
+theorem norm_totalOn_pairPot_le :
+    ‖totalOn Λ (C.diagPot lam H n)‖ ≤ #Λ * (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+        localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) ∧
+      ‖totalOn Λ (C.offDiagPot lam H n)‖ ≤
+        #Λ * ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) := by
+  have hf := C.hasFiniteNorm_pairPot hl hκ' h hn hlam .one hHf
+  have h1 : C.diagPot lam H n ∅ = 0 := by rw [C.diagPot_empty, hH0, map_zero]
+  have h2 : C.offDiagPot lam H n ∅ = 0 := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    have h3 : C.newTerms lam (C.diagPot lam H m) (C.offDiagPot lam H m) ∅ = 0 := by
+      rw [newTerms, Pi.add_apply, Pi.sub_apply, conjPot_empty, sub_self,
+        adSeries_empty abs_gapCoeff_le, gapCoeff_zero, zero_smul, add_zero]
+    simp only [Nat.succ_eq_add_one, offDiagPot_succ, h3, map_zero, sub_zero]
+  constructor
+  · refine ((hf.1.mono_rate hκ').normLE.norm_totalOn_le h1 Λ).trans ?_
+    gcongr
+    exact (localNorm_mono hκ' _ .one hf.1).trans (C.localNorm_diagPot_le_add hl hκ' h hn hlam)
+  · refine ((hf.2.mono_rate hκ').normLE.norm_totalOn_le h2 Λ).trans ?_
+    gcongr
+    exact (localNorm_mono hκ' _ .one hf.2).trans
+      (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
+
+omit hN in
+/-- **The dressed charge is close to the charge, with a bound that does not contain `N`**:
+`‖Y* N Y - N‖ ≤ |Λ| (‖H‖_{κ₀} + ‖D‖_{κ₀} + 2 ‖V‖_{κ₀}) / λ`, since `λ (N - Y* N Y)` is
+`Y* (D̂ + V̂) Y - H`. -/
+theorem norm_dressed_charge_sub_le :
+    ‖star (C.rotationOn lam H Λ n) * N Λ * C.rotationOn lam H Λ n - N Λ‖ ≤
+      #Λ * ((localNorm κ₀ H + localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+        2 * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) / lam) := by
+  have hY := hC.rotationOn_mem_unitary (lam := lam) hHs Λ n
+  set Y := C.rotationOn lam H Λ n with hYdef
+  set D' := totalOn Λ (C.diagPot lam H n) with hD'
+  set V' := totalOn Λ (C.offDiagPot lam H n) with hV'
+  have h1 : Y * (lam • N Λ + totalOn Λ H) * star Y = lam • N Λ + D' + V' :=
+    conj_eq hC hcl hH hHs hl n
+  have h0 := (Unitary.mem_iff.mp hY).1
+  have h2 : lam • (star Y * N Λ * Y - N Λ) = totalOn Λ H - star Y * (D' + V') * Y := by
+    have h3 : star Y * (lam • N Λ + D' + V') * Y = lam • N Λ + totalOn Λ H := by
+      rw [← h1]
+      calc _ = star Y * Y * (lam • N Λ + totalOn Λ H) * (star Y * Y) := by noncomm_ring
+        _ = _ := by rw [h0, one_mul, mul_one]
+    have h4 : star Y * (lam • N Λ + D' + V') * Y =
+        lam • (star Y * N Λ * Y) + star Y * (D' + V') * Y := by
+      rw [add_assoc, mul_add, add_mul, mul_smul_comm, smul_mul_assoc]
+    rw [smul_sub, sub_eq_sub_iff_add_eq_add, ← h4, h3, add_comm]
+  obtain ⟨h5, h6⟩ := norm_totalOn_pairPot_le (C := C) (Λ := Λ) hl hκ' h hn hlam hHf hH0
+  have h7 : ‖totalOn Λ H‖ ≤ #Λ * localNorm κ₀ H := by
+    refine ((hHf.mono_rate (hκ'.trans h.le)).normLE.norm_totalOn_le hH0 Λ).trans ?_
+    gcongr
+    exact localNorm_mono (hκ'.trans h.le) _ .one hHf
+  have h8 : ‖star Y * (D' + V') * Y‖ ≤ ‖D'‖ + ‖V'‖ := by
+    rw [CStarRing.norm_mul_mem_unitary _ hY, CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hY)]
+    exact norm_add_le _ _
+  have h9 : ((1 : ℝ) / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤
+      localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) :=
+    mul_le_of_le_one_left (localNorm_nonneg _ _) (pow_le_one₀ (by norm_num) (by norm_num))
+  have h10 : lam * ‖star Y * N Λ * Y - N Λ‖ ≤ #Λ * (localNorm κ₀ H +
+      localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+        2 * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) := by
+    calc _ = ‖totalOn Λ H - star Y * (D' + V') * Y‖ := by
+          rw [← h2, norm_smul, Real.norm_of_nonneg hl.le]
+      _ ≤ _ := norm_sub_le _ _
+      _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left h9 (Nat.cast_nonneg (α := ℝ) #Λ)]
+  rw [mul_div_assoc', le_div_iff₀ hl, mul_comm]
+  exact h10
+
+/-- **The dressed charge** `Y* N Y` **is conserved with a bound that does not contain `N`**: up to
+`2^{-n} (2 ‖V‖_{κ₀} + 2 |t| (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀}) / λ` per site. In contrast to
+`norm_flow_dressed_charge_sub_le` the terms of `N` may have any norm, as an electric energy with a
+high cutoff. The reason is that `λ Y* N Y = G - Y* D̂ Y - Y* V̂ Y` for the conserved
+`G = λ N + H`. -/
+theorem norm_flow_dressed_charge_sub_le_of_effective (t : ℝ) :
+    ‖flow (lam • N Λ + totalOn Λ H) t
+          (star (C.rotationOn lam H Λ n) * N Λ * C.rotationOn lam H Λ n) -
+        star (C.rotationOn lam H Λ n) * N Λ * C.rotationOn lam H Λ n‖ ≤
+      #Λ * ((1 / 2) ^ n * (2 * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) + 2 * |t| *
+        (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) *
+          localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) / lam) := by
+  have hY := hC.rotationOn_mem_unitary (lam := lam) hHs Λ n
+  have h1 := conj_eq hC hcl hH hHs hl n (Λ := Λ)
+  have h2 := norm_flow_dressed_effective_sub_le hC hN hcl hH hHs hl hκ' h hn hlam hHf t
+  have hG := isSelfAdjoint_hamiltonian (Λ := Λ) hN hHs lam
+  obtain ⟨-, h6⟩ := norm_totalOn_pairPot_le (C := C) (Λ := Λ) hl hκ' h hn hlam hHf hH0
+  set Y := C.rotationOn lam H Λ n with hYdef
+  set D' := totalOn Λ (C.diagPot lam H n) with hD'
+  set V' := totalOn Λ (C.offDiagPot lam H n) with hV'
+  set G := lam • N Λ + totalOn Λ H with hGdef
+  have h0 := (Unitary.mem_iff.mp hY).1
+  have h3 : lam • (star Y * N Λ * Y) = G - star Y * D' * Y - star Y * V' * Y := by
+    have h4 : star Y * (lam • N Λ + D' + V') * Y = G := by
+      rw [← h1]
+      calc _ = star Y * Y * G * (star Y * Y) := by noncomm_ring
+        _ = _ := by rw [h0, one_mul, mul_one]
+    rw [← h4, mul_add, mul_add, add_mul, add_mul, mul_smul_comm, smul_mul_assoc]
+    abel
+  have h5 : lam • (flow G t (star Y * N Λ * Y) - star Y * N Λ * Y) =
+      -(flow G t (star Y * D' * Y) - star Y * D' * Y) -
+        (flow G t (star Y * V' * Y) - star Y * V' * Y) := by
+    have h7 : flow G t (lam • (star Y * N Λ * Y)) =
+        G - flow G t (star Y * D' * Y) - flow G t (star Y * V' * Y) := by
+      rw [h3, sub_eq_add_neg, sub_eq_add_neg, flow_add, flow_add,
+        flow_of_commute G G t (Commute.refl G)]
+      simp only [flow, mul_neg, neg_mul]
+      abel
+    rw [← Complex.coe_smul, flow_smul, Complex.coe_smul] at h7
+    rw [smul_sub, h7, h3]
+    abel
+  have h8 : ‖flow G t (star Y * V' * Y) - star Y * V' * Y‖ ≤ 2 * ‖V'‖ := by
+    have h9 : ‖star Y * V' * Y‖ = ‖V'‖ := by
+      rw [CStarRing.norm_mul_mem_unitary _ hY,
+        CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hY)]
+    linarith [norm_sub_le (flow G t (star Y * V' * Y)) (star Y * V' * Y),
+      norm_flow_le (star Y * V' * Y) t hG]
+  have h10 : lam * ‖flow G t (star Y * N Λ * Y) - star Y * N Λ * Y‖ ≤
+      ‖flow G t (star Y * D' * Y) - star Y * D' * Y‖ + 2 * ‖V'‖ := by
+    calc _ = ‖lam • (flow G t (star Y * N Λ * Y) - star Y * N Λ * Y)‖ := by
+          rw [norm_smul, Real.norm_of_nonneg hl.le]
+      _ ≤ _ := by
+          rw [h5]
+          refine (norm_sub_le _ _).trans ?_
+          rw [norm_neg]
+          linarith
+  rw [mul_div_assoc', le_div_iff₀ hl, mul_comm]
+  refine h10.trans ((add_le_add h2 (mul_le_mul_of_nonneg_left h6 zero_le_two)).trans_eq ?_)
+  ring
 
 end CommutatorSolution
 

@@ -235,7 +235,7 @@ theorem siteProjection_apply (e : E) (a : κ) (f : ConfigL2 E κ) (x : E → κ)
 variable (E κ) in
 /-- The operators on the sites outside `A` that generate: the permutations of the states of the
 sites outside `A`, and the projections onto the states of a site outside `A`. -/
-def outsideOperators (A : Finset E) : Set (ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :=
+def configOutsideOperators (A : Finset E) : Set (ConfigL2 E κ →L[ℂ] ConfigL2 E κ) :=
   {U | ∃ π : E → Equiv.Perm κ, (∀ e ∈ A, π e = 1) ∧
     U = (embedL2 (configPerm π)).toContinuousLinearMap} ∪
   {U | ∃ e ∉ A, ∃ a, U = siteProjection e a}
@@ -243,9 +243,9 @@ def outsideOperators (A : Finset E) : Set (ConfigL2 E κ →L[ℂ] ConfigL2 E κ
 /-- **The operators on the sites of `A`, by their matrix elements**: an operator commutes with the
 operators on the other sites if and only if `⟨x|O|y⟩` vanishes unless `x = y` outside `A`, and
 depends on the restrictions of `x` and `y` to `A` only. -/
-theorem mem_centralizer_outsideOperators_iff {A : Finset E}
+theorem mem_centralizer_configOutsideOperators_iff {A : Finset E}
     {O : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} :
-    O ∈ Subalgebra.centralizer ℂ (outsideOperators E κ A) ↔
+    O ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A) ↔
       (∀ x y : E → κ, (∃ e ∉ A, x e ≠ y e) → O (ketL2 y) x = 0) ∧
       ∀ x y x' y' : E → κ, (∀ e ∈ A, x e = x' e) → (∀ e ∈ A, y e = y' e) →
         (∀ e ∉ A, x e = y e) → (∀ e ∉ A, x' e = y' e) → O (ketL2 y) x = O (ketL2 y') x' := by
@@ -321,10 +321,11 @@ theorem mem_centralizer_outsideOperators_iff {A : Finset E}
 /-- The matrix elements of a product of operators on disjoint sets of sites. -/
 private theorem mul_apply_of_disjoint {A A' : Finset E} (hA : Disjoint A A')
     {O O' : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
-    (hO : O ∈ Subalgebra.centralizer ℂ (outsideOperators E κ A))
-    (hO' : O' ∈ Subalgebra.centralizer ℂ (outsideOperators E κ A')) (x y : E → κ) [DecidableEq E] :
+    (hO : O ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A))
+    (hO' : O' ∈ Subalgebra.centralizer ℂ (configOutsideOperators E κ A'))
+    (x y : E → κ) [DecidableEq E] :
     O (O' (ketL2 y)) x = O (ketL2 (A.piecewise y x)) x * O' (ketL2 y) (A.piecewise y x) := by
-  rw [mem_centralizer_outsideOperators_iff] at hO hO'
+  rw [mem_centralizer_configOutsideOperators_iff] at hO hO'
   have h1 := ((hasSum_smul_ketL2 (O' (ketL2 y))).mapL O).mapL (innerSL ℂ (ketL2 x))
   simp only [innerSL_apply_apply, inner_ketL2, map_smul, smul_eq_mul] at h1
   refine h1.unique ?_
@@ -344,7 +345,7 @@ private theorem mul_apply_of_disjoint {A A' : Finset E} (hA : Disjoint A A')
 variable (E κ) in
 /-- **The net of the operators on finitely many sites** in the bounded operators on `ℓ²(E → κ)`. -/
 def configNet : LocalNet ℂ E (ConfigL2 E κ →L[ℂ] ConfigL2 E κ) where
-  region A := Subalgebra.centralizer ℂ (outsideOperators E κ A)
+  region A := Subalgebra.centralizer ℂ (configOutsideOperators E κ A)
   mono A A' h := Subalgebra.centralizer_le _ _ _ (by
     rintro U (⟨π, hπ, rfl⟩ | ⟨e, he, a, rfl⟩)
     · exact Or.inl ⟨π, fun e he ↦ hπ e (h he), rfl⟩
@@ -355,7 +356,7 @@ def configNet : LocalNet ℂ E (ConfigL2 E κ →L[ℂ] ConfigL2 E κ) where
     ext x
     change O (O' (ketL2 y)) x = O' (O (ketL2 y)) x
     rw [mul_apply_of_disjoint h hO hO', mul_apply_of_disjoint h.symm hO' hO]
-    rw [mem_centralizer_outsideOperators_iff] at hO hO'
+    rw [mem_centralizer_configOutsideOperators_iff] at hO hO'
     by_cases hxy : ∀ e, e ∉ A → e ∉ A' → x e = y e
     · rw [mul_comm]
       have hd := fun e (he : e ∈ A) ↦ Finset.disjoint_left.1 h he
@@ -382,7 +383,7 @@ theorem mem_configNet_region_iff {A : Finset E} {O : ConfigL2 E κ →L[ℂ] Con
       (∀ x y : E → κ, (∃ e ∉ A, x e ≠ y e) → O (ketL2 y) x = 0) ∧
       ∀ x y x' y' : E → κ, (∀ e ∈ A, x e = x' e) → (∀ e ∈ A, y e = y' e) →
         (∀ e ∉ A, x e = y e) → (∀ e ∉ A, x' e = y' e) → O (ketL2 y) x = O (ketL2 y') x' :=
-  mem_centralizer_outsideOperators_iff
+  mem_centralizer_configOutsideOperators_iff
 
 /-- The matrix elements of a product of operators on disjoint sets of sites: there is one
 intermediate configuration. -/

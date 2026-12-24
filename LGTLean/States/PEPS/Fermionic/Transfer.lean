@@ -40,8 +40,8 @@ one choice of the sequence. The representations of the virtual modes are arbitra
 finite-dimensional ones. The measure is not required to be invariant.
 
 Sources: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`: `transfer`,
-`contract-transfer`, `corr` (lines 1210–1290), `Wline2`, `transfer3` (lines 1372–1440); for `U(1)`:
-Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`.
+`contract-transfer`, `corr` (lines 1227–1250), `Wline2`, `transfer3` (lines 1389–1396); for `U(1)`:
+Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 1502–1548.
 
 ## Main definitions
 
@@ -230,7 +230,7 @@ theorem commute_vertexAlgebra_linkModes {x : V} {e : E} {X Y : Module.End ℂ (F
 
 /-- **The norm and the vertex observables as a trace**: `⟨ψ(𝒢)| ∏_x O_x |ψ(𝒢)⟩` is the trace of the
 product of the operators `O_x A(x) Ω(x) A(x)†` of the vertices and `𝒰_g(e)† ω(e)† ω(e) 𝒰_g(e)` of
-the links. Source: arXiv:1607.08115, `transfer` and `contract-transfer`, lines 1210–1275, before the
+the links. Source: arXiv:1607.08115, `transfer` and `contract-transfer`, lines 1229–1244, before the
 integration over the gauge field. -/
 theorem fockInner_vertexObservable (O : ∀ x, vertexAlgebra n r s x) (g : E → G) :
     fockInner _ (T.backgroundState g) (vertexObservable O (T.backgroundState g)) =
@@ -284,7 +284,7 @@ variable [MeasurableSpace G] (μ : Measure G)
 
 /-- **The operator of a link integrated over the gauge field** with a weight `w`:
 `∫ w(g) 𝒰_g(e)† ω(e)† ω(e) 𝒰_g(e) dμ(g)`. Source: arXiv:1607.08115, the integration in `transfer`
-and `transfer3`, lines 1230–1260 and 1390–1440. -/
+and `transfer3`, lines 1229–1233 and 1393–1396. -/
 def averagedLink (e : E) (w : G → ℂ) : Module.End ℂ (Fock (Mode n r s)) :=
   toC.symm (∫ g, w g • toC (T.linkWeight e g) ∂μ)
 
@@ -344,8 +344,8 @@ variable (μ) in
 the gauge field given by labels: the operator `v_x(c) O_x A(x) Ω(x) A(x)†` at every vertex and
 `∫ w_e(c, g) 𝒰_g(e)† ω(e)† ω(e) 𝒰_g(e) dμ(g)` on every link, as functions of the labels `c`. Its
 transfer operators are those of the source, with the labels on the cut as the indices of the matrix
-product operators. Source: arXiv:1607.08115, `transfer` and `transfer3`, lines 1210–1260 and
-1390–1440. -/
+product operators. Source: arXiv:1607.08115, `transfer` and `transfer3`, lines 1229–1233 and
+1393–1396. -/
 def network (O : ∀ x, vertexAlgebra n r s x) (W : LinkMPO V E G P m) :
     TensorNetwork ((modeExpectations (Mode n r s)).withLabels m) V E where
   vertexOf := Sum.elim (modeVertex Λ) W.pos
@@ -406,12 +406,10 @@ private theorem noncommProd_apply {β C A : Type*} [Monoid A] (t : Finset β) (f
 
 variable [SigmaFinite μ]
 
-omit [SigmaFinite μ] in
-/-- The operator of a link is a bounded function of the gauge field, so that its product with an
-integrable weight is integrable. -/
-theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) {w : G → ℂ}
-    (hw : Integrable w μ) :
-    Integrable (fun g ↦ w g • Module.End.toContinuousLinearMap _ (T.linkWeight e g)) μ := by
+omit [CompactSpace G] [BorelSpace G] [MeasurableSpace G] [SigmaFinite μ] in
+/-- The operator of a link is a continuous function of the gauge field. -/
+theorem continuous_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) :
+    Continuous fun g ↦ Module.End.toContinuousLinearMap _ (T.linkWeight e g) := by
   have hU : ∀ v : Fock (Mode n r s), Continuous fun g ↦ gaugingOp (n := n) (s := s) Dout e g v :=
     fun v ↦ (continuous_modeAct_out v).comp
       ((continuous_mulSingle e).comp ((hDout e).comp continuous_inv))
@@ -422,13 +420,20 @@ theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) 
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
     change ⟪u, star X v⟫_ℂ = ⟪X u, v⟫_ℂ
     rw [LinearMap.star_eq_adjoint, LinearMap.adjoint_inner_right]
-  have hc : Continuous fun g ↦ toC (T.linkWeight e g) := by
-    have h : (fun g ↦ toC (T.linkWeight e g)) = fun g ↦
-        star (toC (T.ω e) * toC (gaugingOp Dout e g)) *
-          (toC (T.ω e) * toC (gaugingOp Dout e g)) := funext fun g ↦ by
-      rw [linkWeight, map_mul, hS, map_mul]
-    rw [h]
-    exact (continuous_const.mul hU').star.mul (continuous_const.mul hU')
+  have h : (fun g ↦ toC (T.linkWeight e g)) = fun g ↦
+      star (toC (T.ω e) * toC (gaugingOp Dout e g)) *
+        (toC (T.ω e) * toC (gaugingOp Dout e g)) := funext fun g ↦ by
+    rw [linkWeight, map_mul, hS, map_mul]
+  rw [h]
+  exact (continuous_const.mul hU').star.mul (continuous_const.mul hU')
+
+omit [SigmaFinite μ] in
+/-- The operator of a link is a bounded function of the gauge field, so that its product with an
+integrable weight is integrable. -/
+theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) {w : G → ℂ}
+    (hw : Integrable w μ) :
+    Integrable (fun g ↦ w g • Module.End.toContinuousLinearMap _ (T.linkWeight e g)) μ := by
+  have hc := T.continuous_linkWeight hDout e
   have := FiniteDimensional.proper ℂ (Fock (Mode n r s) →L[ℂ] Fock (Mode n r s))
   obtain ⟨C, hC⟩ := (isCompact_range hc.norm).bddAbove
   exact hw.smul_bdd C hc.stronglyMeasurable.aestronglyMeasurable (.of_forall fun g ↦ hC ⟨g, rfl⟩)
@@ -436,7 +441,7 @@ theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) 
 /-- **The gauge field is integrated link by link**: for a function `W` of the gauge field given by
 labels, `∫ D𝒢 W(𝒢) ⟨ψ(𝒢)| ∏_x O_x |ψ(𝒢)⟩` is the contraction of the network of the integrated link
 operators, summed over the labels. Source: arXiv:1607.08115, `contract-transfer` and `corr`, lines
-1260–1290. -/
+1242–1250. -/
 theorem integral_eval_mul_fockInner (hDout : ∀ e, Continuous (Dout e))
     (O : ∀ x, vertexAlgebra n r s x) (W : LinkMPO V E G P m)
     (hW : ∀ e c, Integrable (W.w e c) μ) :
@@ -496,7 +501,7 @@ sequence `S 0 ⊆ S 1 ⊆ … ⊆ S N` of sets of vertices ending with all of th
 
 with `𝒯_j` the transfer operator from `S j` to `S (j + 1)` and `X₀` the environment of `S 0`, on
 operators that depend on the labels. Source: arXiv:1607.08115, `contract-transfer`, `corr` and
-`Wline2`, lines 1260–1290 and 1372–1400, for the rows of the square lattice. -/
+`Wline2`, lines 1242–1250 and 1389–1391, for the rows of the square lattice. -/
 theorem integral_eval_mul_fockInner_eq_sweep (hDout : ∀ e, Continuous (Dout e))
     (O : ∀ x, vertexAlgebra n r s x) (W : LinkMPO V E G P m)
     (hW : ∀ e c, Integrable (W.w e c) μ) {S : ℕ → Finset V} (hS : Monotone S) {N : ℕ}
@@ -542,7 +547,7 @@ def contraction (W : LinkMPO V E G P m) (S : ℕ → Finset V) (N : ℕ) : ℂ :
 /-- **The expectation value of a function of the gauge field by transfer operators.** For a function
 `W` given by labels, the average of `W` over the probability density
 `p(𝒢) = ‖ψ(𝒢)‖² / ∫ ‖ψ‖²` is a quotient of two contractions, along any two increasing sequences of
-sets of vertices that exhaust the lattice. Source: arXiv:1607.08115, `corr`, lines 1276–1290. -/
+sets of vertices that exhaust the lattice. Source: arXiv:1607.08115, `corr`, lines 1245–1250. -/
 theorem integral_eval_mul_density (hDout : ∀ e, Continuous (Dout e)) (W : LinkMPO V E G P m)
     (hW : ∀ e c, Integrable (W.w e c) μ) {S S' : ℕ → Finset V} (hS : Monotone S)
     (hS' : Monotone S') {N N' : ℕ} (hN : S N = Finset.univ) (hN' : S' N' = Finset.univ) :
@@ -566,7 +571,7 @@ theorem integral_eval_mul_density (hDout : ∀ e, Continuous (Dout e)) (W : Link
 /-- **The expectation value of a Wilson loop by transfer operators**, for any gauged fermionic
 projected entangled pair state with a compact gauge group on any finite lattice: the quotient of
 the contraction with the labels of the loop inserted by the contraction for the norm. Source:
-arXiv:1607.08115, `transfer3` and lines 1516–1540. -/
+arXiv:1607.08115, `transfer3` and lines 1516–1523. -/
 theorem expect_wilsonLoop_eq_sweep [Nonempty l] (hD : Continuous D)
     (hDout : ∀ e, Continuous (Dout e)) {x : V} (p : Λ.Path x x) {S S' : ℕ → Finset V}
     (hS : Monotone S) (hS' : Monotone S') {N N' : ℕ} (hN : S N = Finset.univ)
