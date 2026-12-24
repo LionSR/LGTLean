@@ -37,7 +37,7 @@ The proof bounds the partial sums `σ_N = Σ_{n ≤ N} ‖S_n‖ ρⁿ` directly
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `Seq1`–`Heff` (lines 948–985), and the convergence lemma of the subsection
+`longSWpaper_v5.tex`, `Seq1`–`Heff` (lines 950–984), and the convergence lemma of the subsection
 `subs:convergence` (lines 1227–1233). The source continues the spectral projection analytically and
 obtains the radius `ε_c / (8 (1 + 2 |I₀| / (π Δ)))` with `ε_c = Δ / (2 ‖V‖)`, at most
 `Δ / (16 ‖V‖)` and decreasing with the width `|I₀|` of the interval. The radius proved here,
@@ -259,7 +259,7 @@ theorem isOffDiag_generatorSeries : IsOffDiag p₀ (generatorSeries L D W ε) :=
     (h.congr_fun fun n ↦ (isOffDiag_generatorCoeff hL n).smul (ε ^ n))
 
 /-- **The equation of the generator** in the form of a power series identity,
-`δ(S) = ε (-[D, S] + (ad S) coth (ad S) (W))`. Source: arXiv:1105.0675, `Seq1`, line 950. -/
+`δ(S) = ε (-[D, S] + (ad S) coth (ad S) (W))`. Source: arXiv:1105.0675, `Seq1`, line 951. -/
 theorem generatorSeries_mem_graph (hδ : δ.IsClosed) (hp : IsIdempotentElem p₀)
     (hD : Commute p₀ D) (hW : IsOffDiag p₀ W) :
     (generatorSeries L D W ε, ε • (-⁅D, generatorSeries L D W ε⁆ +
