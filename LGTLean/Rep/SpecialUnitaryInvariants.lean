@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Rep.UnitaryTensorInvariants
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
@@ -112,15 +113,6 @@ def junction {k : ℕ} (σ : I ≃ J ⊕ (Fin k × Ω)) : Matrix (I → Ω) (J �
   Matrix.of fun x y ↦ ∑ e : Fin k × Ω → Ω, detTensors e *
     if ∀ i, x i = Sum.elim y e (σ i) then 1 else 0
 
-omit [Fintype Ω] [DecidableEq I] in
-theorem piKronecker_smul_one (c : ℂ) :
-    (piKronecker fun _ : I ↦ c • (1 : Matrix Ω Ω ℂ)) = c ^ Fintype.card I • 1 := by
-  ext x y
-  rw [piKronecker_apply]
-  simp only [smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const,
-    Finset.card_univ, one_apply, Finset.prod_ite_zero, funext_iff]
-  simp
-
 /-- An intertwiner of the tensor powers of `SU(Ω)` between different numbers of factors vanishes
 unless the numbers agree modulo `|Ω|`. -/
 theorem card_modEq_of_intertwiner [Nonempty Ω] {X : Matrix (I → Ω) (J → Ω) ℂ} (h0 : X ≠ 0)
@@ -136,8 +128,8 @@ theorem card_modEq_of_intertwiner [Nonempty Ω] {X : Matrix (I → Ω) (J → Ω
       Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hζ.norm'_eq_one hN]
     simp
   have h := hX _ hU
-  rw [piKronecker_smul_one, piKronecker_smul_one, Matrix.smul_mul, Matrix.one_mul,
-    Matrix.mul_smul, Matrix.mul_one] at h
+  simp only [piKronecker_smul_one, Finset.prod_const, Finset.card_univ, Matrix.smul_mul,
+    Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one] at h
   have h' : ζ ^ Fintype.card I = ζ ^ Fintype.card J := smul_left_injective ℂ h0 h
   have hmod : ∀ a : ℕ, ζ ^ a = ζ ^ (a % Fintype.card Ω) := fun a ↦ by
     conv_lhs => rw [← Nat.div_add_mod a (Fintype.card Ω), pow_add, pow_mul, hζ.pow_eq_one,
