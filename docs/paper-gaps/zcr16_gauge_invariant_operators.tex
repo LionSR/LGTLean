@@ -66,6 +66,10 @@ fluxes of its nonzero matrix elements $\langle \mathrm{occ}', l'|T|
   lines 869--876 (with $\omega = e^{-i\delta}$), these are the powers of the
   Wilson loops of closed paths. Static charges shift the eigenvalues of the
   Gauss law and do not change the operators commuting with it.
+  On a lattice that may be infinite, such as $\mathbb Z^d$, the same holds
+  for $U(1)$, $\mathbb Z_N$ and any $X$ on the basis of the fluxes $l : E \to_0 X$
+  on finitely many links, the states of finite electric energy: a flux on
+  finitely many links without divergence is a sum of flows of closed paths.
 \item $U(1)$ theory with hard-core bosonic matter: an operator with finitely
   many flux transfers commutes with the Gauss law $G(v) - n(v)$ at every
   vertex if and only if it is a linear combination of products of Wilson
@@ -445,7 +449,7 @@ for any group in the representation basis.
   transformations by a generator. The group form is stated for
   $\mathbb Z_N$ with matter (items 7 and 9): commutation with every gauge
   transformation, for an injective pairing.
-\item \emph{Lattice.} Finite lattices, except in items 16, 18 and 19; the source works on
+\item \emph{Lattice.} Finite lattices, except in items 4, 16, 18 and 19; the source works on
   $\mathbb Z^d$.
 \end{enumerate}
 
@@ -457,7 +461,10 @@ for any group in the representation basis.
 \texttt{LGTLean/Gauge/FlowDecomposition.lean});
 \texttt{LGT.Lattice.IsDivergenceFree.exists\_eq\_sum\_zsmul\_flow} (in
 \texttt{LGTLean/Gauge/CycleDecomposition.lean});
-\texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span},
+\texttt{LGT.Lattice.mem\_closure\_flowFinsupp\_iff} (in the same file),
+\texttt{LGT.AbelianFlux.commute\_divergenceFinsupp\_iff\_mem\_span} and
+\texttt{LGT.AbelianFlux.commute\_divergenceFinsupp\_iff\_mem\_span\_one} (any
+lattice); \texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span},
 \texttt{LGT.AbelianFlux.commute\_divergence\_iff\_mem\_span\_fluxLoopDiagSet}
 and \texttt{LGT.AbelianFlux.commute\_clock\_iff\_mem\_span\_zmodLoopDiagSet}
 (in \texttt{LGTLean/Realization/AbelianFluxInvariantOperators.lean});
@@ -583,7 +590,9 @@ Item 19: \texttt{LGT.ElectricFields.sum\_prod\_line\_mem} (in
 \texttt{LGTLean/Realization/SpecialUnitaryElectricField.lean}).
 
 Open: the polynomials in the links, the electric fields and the matter fields
-together, for which items 18 and 19 have to be combined, and the operators
-outside the classes of the preceding section on an infinite lattice.
+together, for which items 18 and 19 have to be combined; and, on an infinite
+lattice, the theories treated here on finite lattices only: abelian groups
+with matter in the flux basis, finite groups in the group-element basis, and
+any group in the representation basis.
 
 \end{document}

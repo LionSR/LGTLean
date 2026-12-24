@@ -374,8 +374,9 @@ for the eigenvalues and for the Hamiltonian as an operator (`Examples/ZNLimit*.l
 The notes marked open in `docs/paper-gaps/README.md`:
 
 - gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): the generation of the
-  polynomials in the links, the electric fields and the matter fields together, and the
-  classes of operators treated on finite lattices only, on an infinite lattice. For `SU(N)` the
+  polynomials in the links, the electric fields and the matter fields together, and, on
+  an infinite lattice, abelian groups with matter, finite groups and the representation basis
+  (pure abelian theories are done, `Realization/AbelianFluxInvariantOperators.lean`). For `SU(N)` the
   two halves are proved: links and matter by loops, strings and junctions of `N` strings
   (`Realization/MatterLoopAlgebra.lean`), links and electric fields by Wilson loops with
   insertions of electric fields (`Realization/ElectricLoopAlgebra.lean`);

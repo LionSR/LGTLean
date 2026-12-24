@@ -154,9 +154,10 @@ Notes:
   gauge-invariant polynomials in the links and the matter fields for `SU(N)`, on
   any connected lattice. For the pure theory of `SU(N)` the Wilson loops with
   insertions of electric fields generate the gauge-invariant polynomials in the
-  links and the electric fields, on any lattice. Open: electric fields and
-  matter fields together, and the remaining classes of operators on an infinite
-  lattice.
+  links and the electric fields, on any lattice. The pure abelian
+  theories are also treated on infinite lattices, on the fluxes on finitely many
+  links. Open: electric fields and matter fields together, and on an infinite
+  lattice abelian groups with matter, finite groups and the representation basis.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
