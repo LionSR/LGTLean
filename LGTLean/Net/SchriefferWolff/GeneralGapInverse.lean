@@ -40,8 +40,6 @@ Algebra Appl. 52–53 (1983) 45, for the kernel and the constant.
 
 * `ManyBody.HasSpectralGap.lie_primitive` — `[𝒮(Y), H₀] = -Y` for block-off-diagonal `Y`.
 * `ManyBody.exists_isGapInverse_of_hasSpectralGap` — the inverse and its norm.
-* `ManyBody.exists_isGapInverse_periodicAverage` — the average over a period is an inverse, for
-  a generator with integer spectrum.
 -/
 
 open MeasureTheory Set Real Filter Topology
@@ -571,27 +569,5 @@ theorem exists_isGapInverse_of_hasSpectralGap {H₀ : A} (hΔ : 0 < Δ) (hH : Is
     (fun X _ hP ↦ primitive_mul_left hH hΔ X hP) (fun X _ hP ↦ primitive_mul_right hH hΔ X hP)
     fun _ hY ↦ h.lie_primitive hH hΔ hY
   exact ⟨L, hL⟩
-
-/-- **A generator of a periodic evolution**: if `exp (2 π i N) = 1`, the average over a period of
-`LGT.PeriodicAverage` inverts the commutator on the block-off-diagonal elements, for every
-separated part of the spectrum. -/
-theorem exists_isGapInverse_periodicAverage {N : A} (hN : IsSelfAdjoint N)
-    (hper : NormedSpace.exp ((2 * π) • (Complex.I • N)) = 1) (h : HasSpectralGap N s Δ)
-    (hΔ : 0 < Δ) :
-    ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s N) N (π / 2) L ∧
-      ∀ X, L X = LGT.PeriodicAverage.primitive N (offDiag (spectralProj s N) X) := by
-  have hp := isStarProjection_spectralProj h hΔ
-  have hpc := commute_spectralProj s N
-  refine exists_isGapInverse_of_solution hp hpc (by positivity) (LGT.PeriodicAverage.primitive N)
-    (fun X ↦ LGT.PeriodicAverage.norm_primitive_le X hN)
-    (fun X _ hP ↦ LGT.PeriodicAverage.primitive_mul_left X hP)
-    (fun X _ hP ↦ LGT.PeriodicAverage.primitive_mul_right X hP) fun Y hY ↦ ?_
-  have h1 : IsOffDiag (spectralProj s N) (LGT.PeriodicAverage.average N Y) := by
-    have h2 := congrArg (LGT.PeriodicAverage.average N) hY
-    rwa [map_add, LGT.PeriodicAverage.average_mul_left _ hpc,
-      LGT.PeriodicAverage.average_mul_right _ hpc] at h2
-  have h2 : Commute (spectralProj s N) (LGT.PeriodicAverage.average N Y) :=
-    (LGT.PeriodicAverage.commute_average_self Y hper).cfc_real _
-  rw [LGT.PeriodicAverage.lie_primitive Y hper, h1.eq_zero hp.isIdempotentElem h2, zero_sub]
 
 end ManyBody
