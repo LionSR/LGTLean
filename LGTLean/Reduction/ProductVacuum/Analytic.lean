@@ -13,8 +13,8 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 # The dressing of a product vacuum is analytic in the couplings
 
 Let `H(c) = Σ_e ε_e + Σ_i c_i V_i` with a complex coupling `c_i` for every term, and let the terms
-`V_i` satisfy the weak-coupling condition (`LGT.ProductVacuum.IsWeakPerturbationIn`). For `|c_i| ≤ 1`
-the interaction with the terms `c_i V_i` satisfies the same condition, so the iterates
+`V_i` satisfy the weak-coupling condition (`LGT.ProductVacuum.IsWeakPerturbationIn`). For
+`|c_i| ≤ 1` the interaction with the terms `c_i V_i` satisfies the same condition, so the iterates
 
 `T₀ = 0`, `T_{n+1}(x) = - ⟨x| e^{-T_n} (Σ_i c_i V_i) e^{T_n} |o⟩ / ε(x)`
 
@@ -24,9 +24,9 @@ order `n + 1` gives
 
 `|T_{n+1}(x) - T_n(x)| ≤ (1/k) ‖c‖^{n+1}`, `‖c‖ = max_i |c_i| < 1`.
 
-Hence the iterates converge, uniformly for `‖c‖ ≤ ρ < 1`, and the limit `T(c)` is an analytic solution
-of the cluster equation. No contraction estimate is needed, and the couplings may differ from term to
-term; this is used in `LGTLean/Reduction/ProductVacuum/Locality.lean` to switch off the terms on a
+Hence the iterates converge, uniformly for `‖c‖ ≤ ρ < 1`, and the limit `T(c)` is an analytic
+solution of the cluster equation. No contraction estimate is needed, and the couplings may differ
+from term to term; this is used in `LGTLean/Reduction/ProductVacuum/Locality.lean` to switch off the terms on a
 shell.
 
 This file mentions no gauge theory; it belongs in QICLean.
@@ -95,13 +95,6 @@ theorem clusterStep_coupled (Φ : Interaction X S) (c : ι → ℂ) (T : Config 
   simp [ofMatrix_smul, conjExp_smul, sum_apply]
 
 /-! ### Differentiability in finite dimension -/
-
-theorem differentiable_conjExp {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] :
-    Differentiable ℂ fun q : A × A ↦ conjExp q.1 q.2 := by
-  have h : Differentiable ℂ (NormedSpace.exp : A → A) := fun x ↦
-    (NormedSpace.exp_analytic (𝕂 := ℂ) x).differentiableAt
-  unfold conjExp
-  exact ((h.comp differentiable_fst.neg).mul differentiable_snd).mul (h.comp differentiable_fst)
 
 theorem differentiable_creation (o : Config X) :
     Differentiable ℂ (creation o) := by
@@ -199,7 +192,8 @@ theorem clusterIterate_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι
     positivity
   | succ n ih =>
     rw [clusterIterate_succ]
-    exact ⟨by simp [clusterStep, h.energy_eq_zero], (h.withCouplings hc).siteNorm_clusterStep_le ih.2⟩
+    exact ⟨by simp [clusterStep, h.energy_eq_zero],
+      (h.withCouplings hc).siteNorm_clusterStep_le ih.2⟩
 
 omit [Fintype ι] in
 /-- A function without vacuum component in the ball of the cluster equation is bounded by
@@ -221,7 +215,8 @@ private theorem isBigO_sub_sub {F G : Type*} [NormedAddCommGroup F] [NormedSpace
     {g : F → G} (hg : ContDiffAt ℂ 1 g 0) {Ω : Type*} {l : Filter Ω} {a b : Ω → F}
     (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 0)) :
     (fun w ↦ g (a w) - g (b w)) =O[l] fun w ↦ a w - b w :=
-  (hg.hasStrictFDerivAt (hg.differentiableAt one_ne_zero).hasFDerivAt one_ne_zero).isBigO_sub.comp_tendsto (ha.prodMk_nhds hb)
+  (hg.hasStrictFDerivAt (hg.differentiableAt one_ne_zero).hasFDerivAt
+    one_ne_zero).isBigO_sub.comp_tendsto (ha.prodMk_nhds hb)
 
 /-- The difference of consecutive iterates vanishes to the order `n + 1` in the couplings. -/
 theorem _root_.LGT.ProductVacuum.isBigO_clusterIterate_succ_sub (n : ℕ) :
@@ -323,7 +318,8 @@ theorem dressing_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → �
   refine ⟨tendsto_nhds_unique ((tendsto_pi_nhds.1 ht) o) (by
     simp only [(h.clusterIterate_mem hc.le _).1]; exact tendsto_const_nhds), fun e ↦ ?_⟩
   have hcont : Continuous fun T ↦ siteNorm o p T e :=
-    (continuous_blockNorm p o).comp (continuous_pi fun x ↦ continuous_const.mul (continuous_apply x))
+    (continuous_blockNorm p o).comp
+      (continuous_pi fun x ↦ continuous_const.mul (continuous_apply x))
   exact le_of_tendsto ((hcont.tendsto _).comp ht)
     (Eventually.of_forall fun n ↦ (h.clusterIterate_mem hc.le n).2 e)
 
@@ -339,7 +335,8 @@ theorem dressing_eq (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → �
 /-- The cluster equation of the dressing, multiplied by the energy. -/
 theorem energy_mul_dressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1)
     {x : Config X} (hx : x ≠ o) : (energy ε x : ℂ) * dressing o ε Φ c x =
-      -(conjExp (creation o (dressing o ε Φ c)) (ofMatrix (coupled Φ c).hamiltonian) (ket o) x) := by
+      -(conjExp (creation o (dressing o ε Φ c)) (ofMatrix (coupled Φ c).hamiltonian)
+        (ket o) x) := by
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
   conv_lhs => rw [← h.dressing_eq hc, clusterStep]
   field_simp
