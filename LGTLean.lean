@@ -453,6 +453,7 @@ import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
 import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
+import LGTLean.Net.LocalSchriefferWolff.Weights
 import LGTLean.Net.MinMax
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
