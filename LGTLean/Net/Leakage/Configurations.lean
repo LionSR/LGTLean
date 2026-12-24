@@ -181,6 +181,11 @@ theorem toL2_cutoffEnd (p : κ → Prop) [DecidablePred p] (x : M) :
   | add y z _ _ hy hz => simp only [map_add, hy, hz]
   | smul a y _ hy => simp only [map_smul, hy]
 
+/-- Truncations to equivalent conditions agree, whatever the decision procedures. -/
+theorem cutoffEnd_congr {p q : κ → Prop} {hp : DecidablePred p} {hq : DecidablePred q}
+    (h : ∀ k, p k ↔ q k) : cutoffEnd b p = cutoffEnd b q :=
+  b.ext fun k ↦ by simp only [cutoffEnd_basis, h]
+
 theorem cutoffEnd_mul_cutoffEnd (p q : κ → Prop) [DecidablePred p] [DecidablePred q]
     [DecidablePred fun k ↦ p k ∧ q k] :
     cutoffEnd b p * cutoffEnd b q = cutoffEnd b fun k ↦ p k ∧ q k := b.ext fun k ↦ by

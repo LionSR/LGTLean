@@ -12,12 +12,13 @@ import LGTLean.Realization.SU2ClebschGordan
 # Truncation of the spin of the links in `SU(2)` lattice gauge theory
 
 The untruncated Kogut–Susskind Hamiltonian of `SU(2)` with two-colour fermions on an arbitrary
-finite lattice (`LGT.SU2Lattice.Untruncated.hamiltonian`), with real electric coupling and masses
+finite lattice without links from a vertex to itself
+(`LGT.SU2Lattice.Untruncated.hamiltonian`), with real electric coupling and masses
 and with every loop and hopping term accompanied by its adjoint, generates one unitary group on the
 square-summable functions of the states `|j m n⟩` of the links and the occupations of the vertices.
 With
 
-`χ_e = 4 |t_e| + 4 ∑_{p ∋ e} |β_p|`,
+`χ_e = 2 |t_e| + 4 ∑_{p ∋ e} |β_p|`,
 
 the spin of the link `e` leaks within time `T` from `2j ≤ k` to `2j > k + m` with amplitude at most
 `(χ_e |T|)^{m+1} / (m+1)!`, and truncating all links at `2j ≤ k + m` changes the evolution by at
@@ -30,7 +31,8 @@ unitary, the fermions canonical, and a link variable changes `2j` by one.
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
 662–672 and 954–971, for `SU(2)`. The source takes `χ = 16 |g_B| + 8 |g_GM|` on the square lattice,
 where a link is in two plaquettes, bounding the four matrix elements of the link variable one by
-one; since they form a unitary matrix, `χ = 8 |g_B| + 4 |g_GM|` suffices.
+one; since they form a unitary matrix, and since the two parts of a hopping term are bilinear in
+anticommuting fermions, `χ = 8 |g_B| + 2 |g_GM|` suffices.
 
 **Scope restriction (normalization and basis):** the link variable is that of
 `LGT.SU2Lattice.Untruncated`; see `docs/paper-gaps/su2_monomial_coupling.tex`.
@@ -73,21 +75,27 @@ theorem isAdjoint_U (i j : Fin 2) :
   IsAdjoint.symm fun x y ↦ by
     rw [← linkInnerHom_eq_basisInner, ← linkInnerHom_eq_basisInner, linkInnerHom_Urev]
 
+/-- The operators coupling the neighbouring blocks map the block `2j` to the blocks `2j ± 1`. -/
+theorem fst_mem_of_repr_blockOp (a : ∀ J K : ℕ, Matrix (Fin (K + 1)) (Fin (J + 1)) ℂ)
+    (b : ∀ J K : ℕ, Matrix (Fin (J + 1)) (Fin (K + 1)) ℂ) {k j : LinkLabel}
+    (hj : linkBasis.repr (LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (linkBasis k)) j ≠ 0) :
+    j.1 ∈ ({k.1 - 1, k.1 + 1} : Finset ℕ) := by
+  rw [linkBasis_apply] at hj
+  have h : LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (DFinsupp.single k.1
+      (Matrix.single k.2.1 k.2.2
+        ((monoNorm k.1 k.2.1 / monoNorm k.1 k.2.2 : ℝ) : ℂ))) j.1 ≠ 0 := fun h ↦ hj (by
+    change (blockBasis j.1).repr _ j.2 = 0
+    rw [h, map_zero]; rfl)
+  rw [LGT.RepBasis.blockOp_single_apply, normCoupling_nbr] at h
+  by_contra h2
+  exact h (ite_eq_right h2)
+
 /-- **The operators coupling the neighbouring blocks change `2j` by at most one.** -/
 theorem raisesBy_blockOp (a : ∀ J K : ℕ, Matrix (Fin (K + 1)) (Fin (J + 1)) ℂ)
     (b : ∀ J K : ℕ, Matrix (Fin (J + 1)) (Fin (K + 1)) ℂ) :
     RaisesBy linkBasis Sigma.fst 1 (LGT.RepBasis.blockOp (normCoupling D hD).nbr a b) :=
   fun k j hj ↦ by
-    rw [linkBasis_apply] at hj
-    have h : LGT.RepBasis.blockOp (normCoupling D hD).nbr a b (DFinsupp.single k.1
-        (Matrix.single k.2.1 k.2.2
-          ((monoNorm k.1 k.2.1 / monoNorm k.1 k.2.2 : ℝ) : ℂ))) j.1 ≠ 0 := fun h ↦ hj (by
-      change (blockBasis j.1).repr _ j.2 = 0
-      rw [h, map_zero]; rfl)
-    rw [LGT.RepBasis.blockOp_single_apply, normCoupling_nbr] at h
-    have h1 : j.1 ∈ ({k.1 - 1, k.1 + 1} : Finset ℕ) := by
-      by_contra h2
-      exact h (ite_eq_right h2)
+    have h1 := fst_mem_of_repr_blockOp hD a b hj
     rw [Finset.mem_insert, Finset.mem_singleton] at h1
     omega
 
@@ -144,7 +152,8 @@ abbrev configBasis : Module.Basis ((V → SiteLabel) × (E → LinkLabel)) ℂ
 theorem isUnitary : (RepBasis.system D (normCoupling D hD) Λ).IsUnitary
     (fun _ ↦ SU2Fermion.parity) (configBasis V E) :=
   GaugeSystem.isUnitary_tensor Λ _ _ _ _ (fun _ ↦ isAdjoint_U hD)
-    (fun _ ↦ normCoupling_isInvertible hD) (fun _ ↦ isAdjoint_c) (fun _ ↦ isAdjoint_parity)
+    (fun _ ↦ normCoupling_isInvertible hD) (fun _ ↦ normCoupling_transpose_isInvertible hD)
+    (fun _ ↦ isAdjoint_c) (fun _ ↦ isAdjoint_parity)
     (fun _ ↦ SU2Fermion.isJWString_parity D) fun _ ↦ SU2Fermion.isCAR D
 
 /-- **Twice the spin of a link is its flux.** -/
@@ -168,10 +177,6 @@ abbrev hermitianHamiltonian :
     Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   hamiltonian D hD Λ (PureFlux.withReverse Λ plaq) (Sum.elim β fun p ↦ star (β p)) (g2 : ℂ)
     (fun v ↦ (m v : ℂ)) t fun e ↦ star (t e)
-
-/-- The one-link paths, along which the fermions hop. -/
-def linkPath (e : E) : Σ x y : V, Λ.Path x y :=
-  ⟨Λ.src e, Λ.dst e, .forward e (.nil (Λ.dst e))⟩
 
 /-- The electric and mass terms. -/
 def diagTerm : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
@@ -215,7 +220,7 @@ adjoints.** -/
 theorem hermitianHamiltonian_eq :
     hermitianHamiltonian D hD Λ plaq β g2 m t = diagTerm D hD Λ g2 m +
       ∑ a, GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ)
-        (fun _ ↦ SU2Fermion.parity) plaq β (linkPath Λ) t a := by
+        (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a := by
   rw [hermitianHamiltonian, hamiltonian, RepBasis.hamiltonian_eq]
   simp only [Fintype.sum_sum_type, PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr,
     GaugeSystem.fluxTerms, Finset.sum_add_distrib, diagTerm]
@@ -223,13 +228,11 @@ theorem hermitianHamiltonian_eq :
   rfl
 
 omit [LinearOrder V] [Fintype V] in
-/-- **The constant of a link** in the `SU(2)` theory: `4 |t_e| + 4 ∑_{p ∋ e} |β_p|`. -/
+/-- **The constant of a link** in the `SU(2)` theory: `2 |t_e| + 4 ∑_{p ∋ e} |β_p|`. -/
 theorem fluxConstant_eq (e : E) :
-    GaugeSystem.fluxConstant (Fin 2) plaq β (linkPath Λ) t e =
-      4 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ := by
-  have h : ∑ e' with e ∈ (linkPath Λ e').2.2.linkList, ‖t e'‖ = ‖t e‖ := by
-    rw [Finset.sum_filter, Finset.sum_eq_single e] <;> simp [linkPath, eq_comm]
-  rw [GaugeSystem.fluxConstant, h, Fintype.card_fin]
+    GaugeSystem.fluxConstant (Fin 2) plaq β Λ.linkPath t e =
+      2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ := by
+  rw [GaugeSystem.fluxConstant_linkPath, Fintype.card_fin]
   push_cast; ring
 
 /-- **`SU(2)` lattice gauge theory with fermions and all spins generates exactly one unitary
@@ -237,34 +240,34 @@ group.** -/
 theorem existsUnique_isGeneratedBy :
     ∃! U, IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t) := by
   rw [hermitianHamiltonian_eq]
-  exact (isUnitary D hD Λ).existsUnique_isGeneratedBy plaq β (linkPath Λ) t
+  exact (isUnitary D hD Λ).existsUnique_isGeneratedBy plaq β Λ.linkPath t
     (diagTerm_configBasis D hD Λ g2 m)
 
 variable {U U' : UnitaryFlow ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
-  (hplaq : ∀ p, (plaq p).2.linkList.Nodup)
+  (hplaq : ∀ p, (plaq p).2.linkList.Nodup) (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
   (hU : IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t))
 
-include hplaq hU
+include hplaq hloop hU
 
 /-- **Leakage of the spin of a link.** For a state `x` with `2j_e ≤ k` on the link `e`, the part of
 `e^{-iTH} x` with `2j_e > k + r` has norm at most `(χ_e|T|)^{r+1} / (r+1)! ‖x‖`, where
-`χ_e = 4 |t_e| + 4 ∑_{p ∋ e} |β_p|`. -/
+`χ_e = 2 |t_e| + 4 ∑_{p ∋ e} |β_p|`. -/
 theorem leakage (e : E) {k : ℕ} {x : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
     (hx : x ∈ cutoffSpace fun q ↦ (q.2 e).1 ≤ k) (r : ℕ) (T : ℝ) :
     ‖U T x - (cutoffSpace fun q ↦ (q.2 e).1 ≤ k + r).starProjection (U T x)‖ ≤
-      ((4 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖) * |T|) ^ (r + 1) / (r + 1)! *
+      ((2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖) * |T|) ^ (r + 1) / (r + 1)! *
         ‖x‖ := by
   rw [← fluxConstant_eq]
   rw [hermitianHamiltonian_eq] at hU
-  exact (isUnitary D hD Λ).leakage plaq β (linkPath Λ) t (diagTerm_configBasis D hD Λ g2 m)
-    (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hU e hx r T
+  exact (isUnitary D hD Λ).leakage plaq β Λ.linkPath t (diagTerm_configBasis D hD Λ g2 m)
+    (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hloop hU e hx r T
 
 /-- **Truncation of the spins of all links.** Let `P` be the projection onto `2j_e ≤ k + r` for all
-links and `U'` the unitary group generated by `P H P`. If `4 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for
+links and `U'` the unitary group generated by `P H P`. If `2 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for
 every link and `x` has `2j_e ≤ k` on every link, then for all times `T`
 `‖e^{-iTH} x - U'(T) x‖ ≤ (√|E| (χ|T|)^{r+1} / (r+1)! + |E| (χ|T|)^{r+2} / (r+2)!) ‖x‖`. -/
 theorem truncation {χ : ℝ} (hχ0 : 0 ≤ χ)
-    (hχ : ∀ e, 4 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ) {k r : ℕ}
+    (hχ : ∀ e, 2 * ‖t e‖ + 4 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ ≤ χ) {k r : ℕ}
     (hU' : IsGeneratedBy (configBasis V E) U'
       (cutoffEnd (configBasis V E) (fun q ↦ ∀ e, (q.2 e).1 ≤ k + r) *
         hermitianHamiltonian D hD Λ plaq β g2 m t *
@@ -274,8 +277,8 @@ theorem truncation {χ : ℝ} (hχ0 : 0 ≤ χ)
     ‖U T x - U' T x‖ ≤ (√(Fintype.card E) * ((χ * |T|) ^ (r + 1) / (r + 1)!) +
       Fintype.card E * ((χ * |T|) ^ (r + 2) / (r + 2)!)) * ‖x‖ := by
   rw [hermitianHamiltonian_eq] at hU hU'
-  exact (isUnitary D hD Λ).truncation plaq β (linkPath Λ) t (diagTerm_configBasis D hD Λ g2 m)
-    (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hU hχ0
+  exact (isUnitary D hD Λ).truncation plaq β Λ.linkPath t (diagTerm_configBasis D hD Λ g2 m)
+    (isFluxHeight D hD Λ) hplaq (fun _ ↦ List.nodup_singleton _) hloop hU hχ0
     (fun e ↦ (fluxConstant_eq Λ plaq β t e).trans_le (hχ e)) hU' hx T
 
 end Untruncated
