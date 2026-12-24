@@ -2342,6 +2342,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/EssentialSelfAdjoint.lean`, `Net/MatrixSelfAdjoint.lean`, `Net/CosetLength.lean`); hence the
   Hamiltonians with one bosonic mode and with a charged scalar field for all energies and couplings
   and any flux group (`Models/BoseMatter/SelfAdjoint.lean`, `Models/ChargedScalar/SelfAdjoint.lean`)
+- [x] the dynamics of these two theories for all energies and couplings on a finite lattice: exactly one
+  strongly continuous unitary group, which commutes with the unitary gauge transformations and preserves
+  the physical Hilbert space and every sector of static charges; it is the limit, for every state and
+  uniformly for bounded times, of the dynamics of the Hamiltonians `p H p` truncated to finitely many
+  fluxes and at most `N` bosons in every mode, without a rate (`Rep/SectorDynamics.lean`,
+  `Models/BoseMatter/Dynamics.lean`, `Models/ChargedScalar/Dynamics.lean`)
 - [x] `U(1)` with a charged scalar field `φ = a + b†`, two bosonic modes of unbounded occupation at
   every vertex, whose hopping creates pairs: the relative bound of the hopping, pair and magnetic
   terms, the domain, the unique ground state and its energy to second order

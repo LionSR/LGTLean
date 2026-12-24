@@ -216,11 +216,13 @@ import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
+import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
+import LGTLean.Models.ChargedScalar.Dynamics
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
@@ -955,6 +957,7 @@ import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.MatterVertexRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.SectorBasis
+import LGTLean.Rep.SectorDynamics
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
