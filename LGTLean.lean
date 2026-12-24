@@ -147,6 +147,7 @@ import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Leafless
 import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicOpen
+import LGTLean.Gauge.Lattices.HypercubicTermBalls
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
 import LGTLean.Gauge.Lattices.HypercubicTorusConnected
@@ -189,6 +190,7 @@ import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
+import LGTLean.Gauge.TermEnds
 import LGTLean.Gauge.TreeTransport
 import LGTLean.Gauge.UnitaryGauge
 import LGTLean.Gauge.VacuumEnergy
@@ -209,6 +211,7 @@ import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
+import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
 import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
@@ -474,6 +477,7 @@ import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
 import LGTLean.Net.MinMax
 import LGTLean.Net.MinMaxEigenvalues
+import LGTLean.Net.OverlapBalls
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.QuasiLocal
@@ -725,6 +729,7 @@ import LGTLean.Reduction.Digital.TrotterLocalObservable
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterSplitting
 import LGTLean.Reduction.Digital.DigitalLocalObservable
+import LGTLean.Reduction.Digital.TrotterLatticeObservable
 import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
