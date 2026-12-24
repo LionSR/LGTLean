@@ -14,7 +14,8 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # The time-dependent variational principle
 
-Let `H` be a symmetric operator with a domain on a complex inner product space, and `u(t)` a curve
+Let `H` be a symmetric operator with a domain on a complex inner product space
+(`H.IsFormalAdjoint H`), and `u(t)` a curve
 of nonzero vectors in its domain, not necessarily normalized. The variational energy is
 `E(u) = ⟨u, H u⟩ / ⟨u, u⟩`, and `ℙ_u w = w - (⟨u, w⟩ / ⟨u, u⟩) u` is the projection onto the
 orthogonal complement of `u`.
@@ -65,9 +66,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 /-! ### The energy along a curve -/
 
-/-- The operator `H` is symmetric on its domain. -/
-def IsSymmetricOn (H : E →ₗ.[ℂ] E) : Prop :=
-  ∀ x y : H.domain, ⟪H x, (y : E)⟫_ℂ = ⟪(x : E), H y⟫_ℂ
+/-- A self-adjoint operator is symmetric. -/
+theorem isFormalAdjoint_self [CompleteSpace E] {H : E →ₗ.[ℂ] E} (hH : IsSelfAdjoint H) :
+    H.IsFormalAdjoint H := by
+  have h := H.adjoint_isFormalAdjoint hH.dense_domain
+  rw [LinearPMap.isSelfAdjoint_def.mp hH] at h
+  exact h
 
 /-- **The variational energy** `⟨x, H x⟩ / ⟨x, x⟩`. -/
 def energy (H : E →ₗ.[ℂ] E) (x : H.domain) : ℝ :=
@@ -106,7 +110,7 @@ theorem inner_orthPart_orthPart (hu : u ≠ 0) (w x : E) :
 
 variable {H : E →ₗ.[ℂ] E}
 
-theorem IsSymmetricOn.inner_im (hH : IsSymmetricOn H) (x : H.domain) :
+theorem im_inner_eq_zero (hH : H.IsFormalAdjoint H) (x : H.domain) :
     (⟪(x : E), H x⟫_ℂ).im = 0 := by
   have h := congrArg im (hH x x)
   rw [← inner_conj_symm (H x), conj_im] at h
@@ -114,7 +118,7 @@ theorem IsSymmetricOn.inner_im (hH : IsSymmetricOn H) (x : H.domain) :
 
 /-- **The derivative of the expectation value** `⟨u, H u⟩`, for a curve that is differentiable in
 the norm of the space and has a continuous image under `H`. -/
-theorem hasDerivAt_expectation (hH : IsSymmetricOn H) {u : ℝ → H.domain} {v : E} {t : ℝ}
+theorem hasDerivAt_expectation (hH : H.IsFormalAdjoint H) {u : ℝ → H.domain} {v : E} {t : ℝ}
     (hu : HasDerivAt (fun s ↦ (u s : E)) v t) (hc : ContinuousAt (fun s ↦ H (u s)) t) :
     HasDerivAt (fun s ↦ (⟪(u s : E), H (u s)⟫_ℂ).re) (2 * (⟪v, H (u t)⟫_ℂ).re) t := by
   have h1 : HasDerivAt (fun s ↦ (⟪(u s : E) - u t, H (u s) - H (u t)⟫_ℂ).re) 0 t := by
@@ -146,7 +150,7 @@ theorem hasDerivAt_expectation (hH : IsSymmetricOn H) {u : ℝ → H.domain} {v 
   ring
 
 /-- **The derivative of the energy**: `dE/dt = 2 Re ⟨ℙ u', H u⟩ / ‖u‖²`. -/
-theorem hasDerivAt_energy (hH : IsSymmetricOn H) {u : ℝ → H.domain} {v : E} {t : ℝ}
+theorem hasDerivAt_energy (hH : H.IsFormalAdjoint H) {u : ℝ → H.domain} {v : E} {t : ℝ}
     (hu : HasDerivAt (fun s ↦ (u s : E)) v t) (hc : ContinuousAt (fun s ↦ H (u s)) t)
     (h0 : (u t : E) ≠ 0) :
     HasDerivAt (fun s ↦ energy H (u s))
@@ -156,7 +160,7 @@ theorem hasDerivAt_energy (hH : IsSymmetricOn H) {u : ℝ → H.domain} {v : E} 
     let _ : InnerProductSpace ℝ E := InnerProductSpace.rclikeToReal ℂ E
     simpa [real_inner_eq_re_inner ℂ] using hu.norm_sq
   refine ((hasDerivAt_expectation hH hu hc).div h1 (pow_ne_zero 2 hn)).congr_deriv ?_
-  have h2 := hH.inner_im (u t)
+  have h2 := im_inner_eq_zero hH (u t)
   rw [orthPart_apply, inner_sub_left, inner_smul_left, sub_re, map_mul, conj_ofReal,
     mul_assoc (ofReal _), re_ofReal_mul, mul_re, conj_re, h2, mul_zero, sub_zero]
   field_simp
@@ -210,7 +214,7 @@ theorem IsRealTimeVelocity.re_inner_eq_zero {T : Submodule ℂ E} {x : H.domain}
   simpa [← ofReal_pow] using h2
 
 /-- **Energy conservation in real time.** -/
-theorem IsRealTimeVelocity.hasDerivAt_energy (hH : IsSymmetricOn H) {T : Submodule ℂ E}
+theorem IsRealTimeVelocity.hasDerivAt_energy (hH : H.IsFormalAdjoint H) {T : Submodule ℂ E}
     {u : ℝ → H.domain} {v : E} {t : ℝ} (hu : HasDerivAt (fun s ↦ (u s : E)) v t)
     (hc : ContinuousAt (fun s ↦ H (u s)) t) (h0 : (u t : E) ≠ 0)
     (h : IsRealTimeVelocity H T (u t) v) : HasDerivAt (fun s ↦ energy H (u s)) 0 t :=
@@ -218,7 +222,7 @@ theorem IsRealTimeVelocity.hasDerivAt_energy (hH : IsSymmetricOn H) {T : Submodu
     rw [h.re_inner_eq_zero h0, mul_zero, zero_div])
 
 /-- **The energy is constant along a solution of the real-time variational principle.** -/
-theorem energy_eq_of_isRealTimeVelocity (hH : IsSymmetricOn H) {T : ℝ → Submodule ℂ E}
+theorem energy_eq_of_isRealTimeVelocity (hH : H.IsFormalAdjoint H) {T : ℝ → Submodule ℂ E}
     {u : ℝ → H.domain} {v : ℝ → E} (hu : ∀ t, HasDerivAt (fun s ↦ (u s : E)) (v t) t)
     (hc : Continuous fun s ↦ H (u s)) (h0 : ∀ t, (u t : E) ≠ 0)
     (h : ∀ t, IsRealTimeVelocity H (T t) (u t) (v t)) (s t : ℝ) :
@@ -228,7 +232,7 @@ theorem energy_eq_of_isRealTimeVelocity (hH : IsSymmetricOn H) {T : ℝ → Subm
     (fun t ↦ ((h t).hasDerivAt_energy hH (hu t) hc.continuousAt (h0 t)).deriv) s t
 
 /-- **The decrease of the energy in imaginary time**: `dE/dt = -2 ‖ℙ u'‖² / ‖u‖²`. -/
-theorem IsImaginaryTimeVelocity.hasDerivAt_energy (hH : IsSymmetricOn H) {T : Submodule ℝ E}
+theorem IsImaginaryTimeVelocity.hasDerivAt_energy (hH : H.IsFormalAdjoint H) {T : Submodule ℝ E}
     {u : ℝ → H.domain} {v : E} {t : ℝ} (hu : HasDerivAt (fun s ↦ (u s : E)) v t)
     (hc : ContinuousAt (fun s ↦ H (u s)) t) (h0 : (u t : E) ≠ 0)
     (h : IsImaginaryTimeVelocity H T (u t) v) :
@@ -245,10 +249,10 @@ theorem IsImaginaryTimeVelocity.hasDerivAt_energy (hH : IsSymmetricOn H) {T : Su
 
 /-- **The energy does not increase along a solution of the imaginary-time variational
 principle.** -/
-theorem antitone_energy_of_isImaginaryTimeVelocity (hH : IsSymmetricOn H) {T : ℝ → Submodule ℝ E}
-    {u : ℝ → H.domain} {v : ℝ → E} (hu : ∀ t, HasDerivAt (fun s ↦ (u s : E)) (v t) t)
-    (hc : Continuous fun s ↦ H (u s)) (h0 : ∀ t, (u t : E) ≠ 0)
-    (h : ∀ t, IsImaginaryTimeVelocity H (T t) (u t) (v t)) :
+theorem antitone_energy_of_isImaginaryTimeVelocity (hH : H.IsFormalAdjoint H)
+    {T : ℝ → Submodule ℝ E} {u : ℝ → H.domain} {v : ℝ → E}
+    (hu : ∀ t, HasDerivAt (fun s ↦ (u s : E)) (v t) t) (hc : Continuous fun s ↦ H (u s))
+    (h0 : ∀ t, (u t : E) ≠ 0) (h : ∀ t, IsImaginaryTimeVelocity H (T t) (u t) (v t)) :
     Antitone fun s ↦ energy H (u s) :=
   antitone_of_deriv_nonpos
     (fun t ↦ ((h t).hasDerivAt_energy hH (hu t) hc.continuousAt (h0 t)).differentiableAt)
@@ -271,7 +275,7 @@ def energyGradient (H : E →ₗ.[ℂ] E) (x : H.domain) (v : ι → E) (k : ι)
 /-- **The gradient of the energy** along `ψ(z + s a)`, `s` real: it is `2 Re (conj a · g_k)` with
 `g_k` the complex gradient. For `a = 1` this is `∂E/∂Re z_k = 2 Re g_k`, and for `a = i` it is
 `∂E/∂Im z_k = 2 Im g_k`. -/
-theorem hasDerivAt_energy_add_smul (hH : IsSymmetricOn H) {ψ : ℝ → H.domain} {v : ι → E} {k : ι}
+theorem hasDerivAt_energy_add_smul (hH : H.IsFormalAdjoint H) {ψ : ℝ → H.domain} {v : ι → E} {k : ι}
     {a : ℂ} (hψ : HasDerivAt (fun s ↦ (ψ s : E)) (a • v k) 0)
     (hc : ContinuousAt (fun s ↦ H (ψ s)) 0) (h0 : (ψ 0 : E) ≠ 0) :
     HasDerivAt (fun s ↦ energy H (ψ s)) (2 * (conj a * energyGradient H (ψ 0) v k).re) 0 := by
