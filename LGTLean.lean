@@ -298,6 +298,7 @@ import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
 import LGTLean.Models.SU2Lattice.StaticString
+import LGTLean.Models.SU2Lattice.StrongCouplingEffective
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.TruncatedMatrix
 import LGTLean.Models.SU2Lattice.Trotter
@@ -336,6 +337,7 @@ import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
+import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.DecoupledCharges
@@ -434,6 +436,7 @@ import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
+import LGTLean.Net.HermitianNorm
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.Leakage.Adjoint
@@ -472,6 +475,7 @@ import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.Iteration
+import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
 import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
@@ -803,6 +807,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GaussPenaltyColouring
 import LGTLean.Reduction.GaussPenaltyConservation
+import LGTLean.Reduction.GaussPenaltyEffective
 import LGTLean.Reduction.GaussPenaltyLattice
 import LGTLean.Reduction.GaussPenaltyLinkHopping
 import LGTLean.Reduction.GaussPenaltyPairs

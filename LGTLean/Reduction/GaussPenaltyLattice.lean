@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.VertexNet
-import LGTLean.Net.LocalSchriefferWolff.Family
+import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Reduction.GaussPenaltyConservation
 import Mathlib.Basic.NNReal.Basic
 
@@ -49,7 +49,8 @@ gauge groups `U(1)` and `ℤ₂`. The Kogut–Susskind Hamiltonian is that of
 
 ## Main definitions
 
-* `LGT.energyScale` — `60 π e^{-κ'} J / (κ₀ - κ')`.
+The energy scale `λ₁` is `LGT.energyScale`.
+
 * `LGT.GaugeSystem.KogutSusskind.TermBounds` — the numbers and strengths of the terms.
 * `LGT.GaugeSystem.KogutSusskind.TermBounds.strength` — `J(κ)`.
 
@@ -69,17 +70,6 @@ open scoped NNReal
 namespace LGT
 
 open ManyBody ManyBody.Potential PeriodicAverage
-
-/-- **The energy scale of the protection** of a Hamiltonian with the strength `J` at a site,
-`λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`. -/
-noncomputable def energyScale (J κ₀ κ' : ℝ) : ℝ :=
-  60 * Real.pi * Real.exp (-κ') * J / (κ₀ - κ')
-
-theorem energyScale_mono {J J' κ₀ κ' : ℝ} (hJ : J ≤ J') (h : κ' < κ₀) :
-    energyScale J κ₀ κ' ≤ energyScale J' κ₀ κ' := by
-  have h1 := sub_pos.mpr h
-  rw [energyScale, energyScale]
-  gcongr
 
 namespace IsGaussFamily
 
