@@ -217,7 +217,7 @@ theorem penalty_all_times {H : Finset V → A} (hHs : star H = H)
   have hN : IsSelfAdjoint (∑ v, G v * G v) :=
     isSelfAdjoint_sum _ fun v _ ↦ hG.square.isSelfAdjoint v
   refine (norm_flow_sub_le_of_norm hl
-    (CommutatorSolution.isSelfAdjoint_hamiltonian hN hHs lam) t).trans ?_
+    (((IsSelfAdjoint.all lam).smul hN).add (isSelfAdjoint_total hHs)) t).trans ?_
   calc _ ≤ 2 * (Fintype.card V * localNorm 0 H) / lam := by
         gcongr
         exact norm_total_le hH0
@@ -267,11 +267,14 @@ theorem linear_protection {c : V → ℤ} {v : V}
     𝔄.region_le_closure _ (hG.mem_region u)
   have hKN : Commute (∑ u, (c u : ℝ) • G u) K :=
     hKG _ (Commute.sum_left _ _ _ fun u _ ↦ (hG.commute u v).smul_left _)
-  have h1 := CommutatorSolution.norm_flow_local_charge_sub_le hstar (hG.isSelfAdjoint_linear c)
-    𝔄.isClosed_closure (fun Z ↦ 𝔄.region_le_closure Z (hH Z)) hHs hl hκ' h hn hs' hP hPu
-    (singleton_nonempty v) (𝔄.region_le_closure _ hK) hKN (R := R)
-    (fun Z hZ hZv hZR X hX hXN ↦ hKG X (commute_of_separates (𝔄 := 𝔄.closure) hG.isSelfAdjoint
+  have h1 := CommutatorSolution.norm_flow_local_charge_sub_le (Λ := univ) hstar
+    (hG.isSelfAdjoint_linear c) 𝔄.isClosed_closure (fun Z ↦ 𝔄.region_le_closure Z (hH Z)) hHs hl
+    hκ' h
+    hn hs' (.of_finite _ _ _) hP hPu (singleton_nonempty v) (subset_univ _)
+    (𝔄.region_le_closure _ hK) hKN (R := R)
+    (fun Z _ hZ hZv hZR X hX hXN ↦ hKG X (commute_of_separates (𝔄 := 𝔄.closure) hG.isSelfAdjoint
       hG.hasIntegerSpectrum hG.commute hGc (fun hv ↦ hsep Z hZ hv hZR) hX hXN)) t
+  rw [totalOn_univ] at h1
   refine h1.trans ?_
   obtain ⟨h2, h3⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
   have h4 : Real.exp (-(κ' * (R + 1))) ≤ (1 / 2) ^ n := by

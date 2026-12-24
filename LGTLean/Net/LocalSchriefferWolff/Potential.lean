@@ -171,6 +171,14 @@ theorem totalOn_star [AddCommMonoid A] [StarAddMonoid A] (Λ : Finset V) (Φ : F
     totalOn Λ (star Φ) = star (totalOn Λ Φ) :=
   (star_sum _ _).symm
 
+theorem isSelfAdjoint_totalOn [AddCommMonoid A] [StarAddMonoid A] {Φ : Finset V → A}
+    (hΦ : star Φ = Φ) (Λ : Finset V) : IsSelfAdjoint (totalOn Λ Φ) := by
+  rw [IsSelfAdjoint, ← totalOn_star, hΦ]
+
+theorem isSelfAdjoint_total [Fintype V] [AddCommMonoid A] [StarAddMonoid A] {Φ : Finset V → A}
+    (hΦ : star Φ = Φ) : IsSelfAdjoint (total Φ) := by
+  simpa only [totalOn_univ] using isSelfAdjoint_totalOn hΦ univ
+
 theorem totalOn_sub [AddCommGroup A] (Λ : Finset V) (Φ Ψ : Finset V → A) :
     totalOn Λ (Φ - Ψ) = totalOn Λ Φ - totalOn Λ Ψ :=
   sum_sub_distrib _ _
@@ -347,6 +355,10 @@ theorem normLE (h : HasFiniteNorm κ Φ u) (hu : IsWeight u := by region_weight)
     exact h2
   exact h1.trans (le_ciSup (f := fun x ↦ siteNorm κ Φ x u)
     ⟨C, by rintro _ ⟨x, rfl⟩; exact hC.siteNorm_le hu x⟩ x)
+
+theorem mono_rate (h : HasFiniteNorm κ Φ u) (hκ : κ' ≤ κ) (hu : IsWeight u := by region_weight) :
+    HasFiniteNorm κ' Φ u :=
+  h.imp fun _ hC ↦ hC.mono_rate hu hκ
 
 end HasFiniteNorm
 

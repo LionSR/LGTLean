@@ -14,7 +14,7 @@ spins, is compared with the Hamiltonian whose link variables are cut off at the 
 For an observable `O` on a set `X` of links and vertices and a state of spins `2 j_e ≤ k`, the two
 expectation values at time `T` differ by at most `ε ‖O‖` if
 
-`r ≥ e² χT`, `r ≥ log(8 √s C_R T / ε)`, where `R ≥ 2(1 + e) s χT + log(8 C_X T / ε)`
+`r ≥ e² χT`, `r ≥ log(8 √s C_R T / ε)`, where `R ≥ 2 e s χT + log(8 C_X T / ε)`
 
 (`LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_cutoff_le_of_le`). Here
 `2 |t_e| + 4 ∑_{p ∋ e} |β_p| ≤ χ` for every link, `2 ∑_{e ∋ v} |t_e| ≤ χ` for every vertex, a
@@ -77,7 +77,7 @@ and `U'` that of the Hamiltonian truncated at `2 j ≤ k + r`; let `O` be a boun
 set `X` of links and vertices and `d_a` a distance of the terms from `X`. For a state `x` with
 `2 j_e ≤ k` on every link, all `T`, `μ ≥ 1` and `R`
 `|⟨U(T)x, O U(T)x⟩ - ⟨U'(T)x, O U'(T)x⟩| ≤ 4 ‖O‖ (√s ∑_{d_a < R} c_a |T| (χ|T|)^r / (r+1)! +
-  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)sχ|T|} / μ^R) ‖x‖²`,
+  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μsχ|T|} / μ^R) ‖x‖²`,
 with `c_a = 4 |β_p|` for a plaquette and `2 |t_e|` for a hopping term. -/
 theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T : ℝ) :
     ‖⟪U T x, O (U T x)⟫_ℂ - ⟪U' T x, O (U' T x)⟫_ℂ‖ ≤
@@ -85,7 +85,7 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
           (|T| * (χ * |T|) ^ r / (r + 1)!) +
         (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
           GaugeSystem.fluxTermBound (Fin 2) β t a) *
-          (|T| * (Real.exp (2 * ((1 + μ) * (s * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
+          (|T| * (Real.exp (2 * (μ * (s * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
   rw [hermitianHamiltonian_eq, ← sum_diagTerms] at hU
   rw [hermitianTruncatedHamiltonian_eq, ← sum_diagTerms] at hU'
   exact (isUnitary D hD Λ).norm_inner_sub_inner_truncation_le (isFluxHeight D hD Λ)
@@ -98,10 +98,10 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
 
 /-- **The cutoff for a local observable in `SU(2)` lattice gauge theory, independent of the size of
 the lattice.** The error of `LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_cutoff_le` is at most
-`ε ‖O‖ ‖x‖²` if `R ≥ 2(1 + e) s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `r ≥ e² χ|T|` and
+`ε ‖O‖ ‖x‖²` if `R ≥ 2 e s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `r ≥ e² χ|T|` and
 `r ≥ log(8 √s ∑_{d_a < R} c_a |T| / ε)`. -/
 theorem norm_inner_sub_inner_cutoff_le_of_le {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)

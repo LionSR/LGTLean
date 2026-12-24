@@ -374,14 +374,21 @@ theorem localNorm_offDiagPot_le_half_pow (hu : IsWeight u := by region_weight)
     (hS.localNorm_offDiagPot_le le_rfl)
 
 /-- **The effective Hamiltonian after `n` steps**: `‖D_n - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}` for
+`λ ≥ n λ₀`, with the bound on every sum over the terms at one site. -/
+theorem normLE_diagPot_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
+    NormLE κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z))
+      (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+  have hS := C.schedule_half hl hκ' h hn hlam hu hHf
+  ((hS.normLE_diagPot_sub hn).mono_rate hu (rate_le_decayRate h hn)).mono
+    (C.rotationSize_zero_le hl h n hu)
+
+/-- **The effective Hamiltonian after `n` steps**: `‖D_n - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}` for
 `λ ≥ n λ₀`. Compare arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
 theorem localNorm_diagPot_sub_le_scale (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     localNorm κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z)) u ≤
       C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u :=
-  have hS := C.schedule_half hl hκ' h hn hlam hu hHf
-  (((hS.normLE_diagPot_sub hn).mono_rate hu (rate_le_decayRate h hn)).mono
-    (C.rotationSize_zero_le hl h n hu)).localNorm_le
+  (C.normLE_diagPot_sub_scale hl hκ' h hn hlam hu hHf).localNorm_le
       (mul_nonneg (div_nonneg (C.scale_nonneg h hu) (by positivity)) (localNorm_nonneg _ _ hu)) hu
 
 /-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
@@ -391,6 +398,20 @@ theorem localNorm_diagPot_le_add (hu : IsWeight u := by region_weight)
   have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   (localNorm_mono (rate_le_decayRate h hn) _ hu (hS.finite_diagPot le_rfl)).trans
     ((le_add_of_nonneg_right (localNorm_nonneg _ _ hu)).trans (hS.strength_le le_rfl))
+
+/-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`, with the bound on every sum over the terms at one site. -/
+theorem normLE_diagPot_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
+    NormLE κ' (C.diagPot lam H n)
+      (localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+  ((C.hasFiniteNorm_pairPot hl hκ' h hn hlam hu hHf).1.normLE hu).mono
+    (C.localNorm_diagPot_le_add hl hκ' h hn hlam hu hHf)
+
+/-- `‖V_n‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, with the bound on every sum over the terms at one site. -/
+theorem normLE_offDiagPot_half_pow (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
+    NormLE κ' (C.offDiagPot lam H n)
+      ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+  ((C.hasFiniteNorm_pairPot hl hκ' h hn hlam hu hHf).2.normLE hu).mono
+    (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam hu hHf)
 
 /-- **The transformation is close to the identity**: `‖Y Φ Y⁻¹ - Φ‖_{κ'} ≤ λ₀ / λ ‖Φ‖_{κ₀}` for
 every potential `Φ` and `λ ≥ n λ₀`. Compare arXiv:1509.05386, item 3 of `thm: mainstatic`,

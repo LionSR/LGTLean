@@ -19,7 +19,7 @@ an amount that does not: only the terms near the region matter.
 
 For a state `x` of heights at most `k`, the cutoff `k + m` and any radius `R`, the error is at most
 
-`4 ‖O‖ (√n C_R |t| (χ|t|)^m / (m+1)! + C₀ |t| e^{2(1+μ)g|t|} / μ^R) ‖x‖²`, `μ ≥ 1`,
+`4 ‖O‖ (√n C_R |t| (χ|t|)^m / (m+1)! + C₀ |t| e^{2μg|t|} / μ^R) ‖x‖²`, `μ ≥ 1`,
 
 (`ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le`), where `C_R` is the total norm of the
 terms at distance less than `R` from `O`, `C₀` that of the terms at `O`, `χ` that of the terms
@@ -431,7 +431,7 @@ theorem norm_inner_sub_inner_le_of_cutoff (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a 
     {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) (t : ℝ) :
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪U' t x, O (U' t x)⟫_ℂ‖ ≤
       4 * ‖O‖ * (√n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) *
+        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) *
           ‖x‖ ^ 2 := by
   classical
   have hc := h.nonneg
@@ -534,9 +534,12 @@ theorem norm_inner_sub_inner_le_of_cutoff (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a 
   have hDsa : IsSelfAdjoint (∑ i, extendL2 b (D₂ i)) := by
     rw [← extendL2_sum _ fun i _ ↦ hD₂b i]
     exact ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 (isSymmetric_extendL2 hDb hDs)
+  have hTsa : ∀ (L : ℕ) [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (a : τ),
+      IsSelfAdjoint (extendL2 b (Tr L a)) := fun L _ a ↦
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 (isSymmetric_extendL2 (hTb L a) (hTs L a))
   have hfar := fun u : ℝ ↦ sum_commutatorSup_evolution_far_le (X₀ := X₀) (Y := Y) (T := T') (c := c)
     (rel := rel) (s := t₀) (O := O) (expGrowth_neg_I_smul hDsa)
-    (by rw [hH']; exact expGrowth_neg_I_smul (hsa (k + m)))
+    (fun a ↦ expGrowth_neg_I_smul (hTsa (k + m) a))
     (fun a ↦ (Commute.sum_left _ _ _ fun i _ ↦ Commute.sum_right _ _ _ fun j _ ↦
       (hD₂m i).commute (hD₂m j)).smul_left _ |>.smul_right _)
     (fun a a' haa ↦ (hcomm _ _ fun i hi ↦ hTrq (k + m) a' i
@@ -546,17 +549,14 @@ theorem norm_inner_sub_inner_le_of_cutoff (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a 
   -- the comparison
   set CR := ∑ a with d a < R, c a with hCR
   set C₀ := ∑ a with a ∈ t₀, c a with hC₀
-  set v := Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R with hv
+  set v := Real.exp (2 * (μ * g) * |t|) / μ ^ R with hv
   have hμ0 : 0 < μ := zero_lt_one.trans_le hμ
   have hC₀0 : 0 ≤ C₀ := Finset.sum_nonneg fun a _ ↦ hc a
   rw [hflow L' ((Nat.le_add_right k m).trans hL') le_rfl hU t,
     hflow (k + m) (Nat.le_add_right k m) hL' hU' t]
   refine (norm_inner_ofBounded_sub_le (O := O) (hsa L') (hsa (k + m))
     (D := fun a ↦ extendL2 b (Tr L' a) - extendL2 b (Tr (k + m) a))
-    (fun a ↦ (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2
-      (isSymmetric_extendL2 (hTb L' a) (hTs L' a))).sub
-        (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2
-          (isSymmetric_extendL2 (hTb (k + m) a) (hTs (k + m) a))))
+    (fun a ↦ (hTsa L' a).sub (hTsa (k + m) a))
     (by rw [hsum, hsum, add_sub_add_left_eq_sub, Finset.sum_sub_distrib])
     (Finset.univ.filter fun a ↦ d a < R) x t
     (B := fun u ↦ 4 * ‖O‖ * (√n * CR * (|t| * (χ * |t|) ^ m / (m + 1)! * u ^ (m + 1)) +
@@ -594,7 +594,7 @@ theorem norm_inner_sub_inner_le_of_cutoff (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a 
         ‖⁅extendL2 b (Tr L' a) - extendL2 b (Tr (k + m) a), Z⁆‖ ≤
           2 * (2 * C₀ * ‖O‖ * v) := by
       have h1 : ∑ a with R ≤ d a, commutatorSup (localElements X₀ Y T' c rel t₀ O a) Z ≤
-          2 * C₀ * ‖O‖ * (Real.exp (2 * ((1 + μ) * g) * |w|) / μ ^ R) := by
+          2 * C₀ * ‖O‖ * (Real.exp (2 * (μ * g) * |w|) / μ ^ R) := by
         have h0 := hfar w
         rw [hH'] at h0
         exact h0
@@ -665,7 +665,7 @@ by `H = ∑_i D_i + ∑_a T_a`, with diagonal terms that depend on charges and m
 
 For a state `x` of heights at most `k`, every `t`, `μ ≥ 1` and radius `R`,
 `|⟨U(t)x, O U(t)x⟩ - ⟨U'(t)x, O U'(t)x⟩| ≤ 4 ‖O‖ (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m / (m+1)! +
-  ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|} / μ^R) ‖x‖²`.
+  ∑_{a ∈ t₀} c_a |t| e^{2μg|t|} / μ^R) ‖x‖²`.
 Neither the number of terms and of heights nor the diagonal terms enter. -/
 theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
     (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
@@ -678,7 +678,7 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
     (hμ : 1 ≤ μ) {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) (t : ℝ) :
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪U' t x, O (U' t x)⟫_ℂ‖ ≤
       4 * ‖O‖ * (√n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) *
+        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) *
           ‖x‖ ^ 2 := by
   classical
   let : Fintype ι := Fintype.ofFinite ι
@@ -717,7 +717,7 @@ theorem mul_exp_neg_le {A ε y : ℝ} (hA : 0 ≤ A) (hε : 0 < ε) (h : Real.lo
 
 /-- **The cutoff for a local observable, independent of the volume.** In the situation of
 `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le` the error is at most `ε ‖O‖ ‖x‖²` if
-`R ≥ 2(1 + e) g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`, `m ≥ e² χ|t|` and
+`R ≥ 2 e g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`, `m ≥ e² χ|t|` and
 `m ≥ log(8 √n ∑_{a : d_a < R} c_a |t| / ε)`: the cutoff depends on the size of the region that the
 observable reaches in time `t`, only through its logarithm. -/
 theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
@@ -729,7 +729,7 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
     (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hd : ∀ a a', rel a a' → d a' ≤ d a + 1)
     (hdO : ∀ a ∈ t₀, d a = 0) (hO : ∀ a, a ∉ t₀ → IsAwayFrom b T q r f s O a)
     {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) {t ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (8 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (8 * √n * (∑ a with d a < R, c a) * |t| / ε) ≤ m) :
@@ -746,14 +746,14 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
     (div_le_div_of_nonneg_left (by positivity) (by positivity)
       (by exact_mod_cast Nat.factorial_le (Nat.le_succ m))).trans
       (pow_div_factorial_le_exp_neg (by positivity) hm)
-  have h4 : Real.exp (2 * ((1 + Real.exp 1) * g) * |t|) / Real.exp 1 ^ R =
-      Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)) := by
+  have h4 : Real.exp (2 * (Real.exp 1 * g) * |t|) / Real.exp 1 ^ R =
+      Real.exp (-(R - 2 * Real.exp 1 * g * |t|)) := by
     rw [← Real.exp_natCast_mul, mul_one, ← Real.exp_sub]; congr 1; ring
   rw [h4, mul_div_assoc]
   calc _ ≤ 4 * ‖O‖ * (√n * CR * (|t| * Real.exp (-m)) +
-        C₀ * (|t| * Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)))) * ‖x‖ ^ 2 := by gcongr
+        C₀ * (|t| * Real.exp (-(R - 2 * Real.exp 1 * g * |t|)))) * ‖x‖ ^ 2 := by gcongr
     _ = (1 / 2 * (8 * √n * CR * |t| * Real.exp (-m)) + 1 / 2 * (8 * C₀ * |t| *
-        Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)))) * ‖O‖ * ‖x‖ ^ 2 := by ring
+        Real.exp (-(R - 2 * Real.exp 1 * g * |t|)))) * ‖O‖ * ‖x‖ ^ 2 := by ring
     _ ≤ (1 / 2 * ε + 1 / 2 * ε) * ‖O‖ * ‖x‖ ^ 2 := by gcongr
     _ = _ := by ring
 
