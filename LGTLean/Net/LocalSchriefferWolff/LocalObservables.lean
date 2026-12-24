@@ -116,7 +116,7 @@ theorem flow_sum_mem_region {𝔄 : LocalNet ℂ V A} {ι : Type*} [Fintype ι] 
 
 namespace LocalSplitting
 
-variable {𝔄 : LocalNet ℂ V A} {c : ℝ} {C : LocalSplitting 𝔄 c}
+variable {𝔄 : LocalNet ℂ V A} {c M : ℝ} {C : LocalSplitting 𝔄 c M}
 
 /-- **The dressing of an operator whose commutators with local potentials are bounded**: if
 `Σ_{Z ⊆ Λ} ‖[Ψ_Z, X]‖ ≤ K ‖Ψ‖_0` for every local potential `Ψ`, then
@@ -130,8 +130,8 @@ theorem norm_conj_rotation_sub_le_of_lie (hC : C.IsStar)
     (hK : ∀ (Ψ : Finset V → A) (p : ℝ), IsLocal 𝔄 Ψ → NormLE 0 Ψ p →
       ∑ Z ∈ Λ.powerset, ‖⁅Ψ Z, X⁆‖ ≤ K * p) :
     ‖C.rotationOn lam H Λ n * X * star (C.rotationOn lam H Λ n) - X‖ ≤
-      2 * c / lam * K * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) := by
-  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) with hv
+      2 * c / lam * K * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) := by
+  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) with hv
   have hc := C.nonneg
   have hv0 : 0 ≤ v := localNorm_nonneg _ _
   have hS := C.schedule_half hl hκ' h hn hlam .one hHf
@@ -200,7 +200,7 @@ theorem norm_conj_rotation_sub_le_card (hC : C.IsStar)
     {Λ S₀ : Finset V} {B : A}
     (hB : B ∈ 𝔄.region S₀) :
     ‖C.rotationOn lam H Λ n * B * star (C.rotationOn lam H Λ n) - B‖ ≤
-      4 * c / lam * #S₀ * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) :=
+      4 * c / lam * #S₀ * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) :=
   (norm_conj_rotation_sub_le_of_lie hC hcl hH hHs hl hκ' h hn hlam hHf (by positivity)
     fun _ _ hΨ hp ↦ sum_norm_lie_le_card hΨ hB hp Λ).trans_eq (by ring)
 
@@ -361,7 +361,7 @@ include hT hcl in
 /-- **The evolution of local observables under a drive, up to exponentially long times.** On a
 graph whose balls of radius `r` around the sites of a region `S₀` have at most `b (1 + r)^d` sites,
 let the drive consist of terms on connected regions, and let `ν ≥ ν₀ > 0` and `0 < μ < κ' < κ₀`.
-Then there is a time-independent local self-adjoint `D̂` with
+Then there is a time-independent local self-adjoint `D̂` of finite norm `‖D̂‖_{κ'}` with
 `‖D̂ - D‖_{κ'} ≤ ν₀ / (2 ν) ‖V‖_{κ₀}` such that, for every `S₀`, every finite `Λ`,
 the evolution `U` of `H_Λ(t)` and `B ∈ 𝔄(S₀)`, with
 `L(t) = |S₀| C (2 + v |t|)^d`,
@@ -375,6 +375,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
     (hν : scale H κ₀ κ' ≤ 2 * Real.pi / T) (hH : ∀ Z (t : ℝ), H Z t ∈ 𝔄.region Z)
     (hHs : ∀ Z (t : ℝ), IsSelfAdjoint (H Z t)) (hHf : HasFiniteNorm κ₀ H) :
     ∃ D' : Finset V → A, IsLocal 𝔄 D' ∧ star D' = D' ∧ SupportedOn (IsConnectedIn Γ) D' ∧
+      HasFiniteNorm κ' D' ∧
       localNorm κ' (D' - meanPot H) ≤
         scale H κ₀ κ' / (2 * (2 * Real.pi / T)) * localNorm κ₀ (oscillatingPot H) ∧
       ∀ {S₀ : Finset V} {b : ℝ} {d : ℕ},
@@ -400,6 +401,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
   have h5 := localNorm_nonneg κ₀ (oscillatingPot H)
   refine ⟨effectivePot hT hcl H (bestOrder H κ₀ κ'), isLocal_effectivePot hT hcl hH _,
     star_effectivePot hT hcl hHs _, supportedOn_effectivePot hT hcl hP hu _,
+    (hasFiniteNorm_pots hT hcl hκ' h h1 h2 hHf).1,
     localNorm_effectivePot_sub_le hT hcl hκ' h h1 h2 hHf, fun {S₀ b d} hball Λ U hU B hB ↦
       ⟨fun k ↦ ?_, fun t ↦ ?_⟩⟩
   · have h6 := coneSum_lrRate_le (add_nonneg h4 h5) hμ0 hμ hball Λ (k * T)
@@ -431,9 +433,9 @@ end PeriodicDrive
 
 namespace CommutatorSolution
 
-open LocalSplitting
+open LocalSplitting LocalBlockSplitting
 
-variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c : ℝ} {C : CommutatorSolution 𝔄 N c}
+variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M : ℝ} {C : CommutatorSolution 𝔄 N c M}
   {Λ : Finset V} (hC : C.IsStar) (hN : IsSelfAdjoint (N Λ))
   (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
   {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ}
@@ -452,9 +454,9 @@ include hC hN hcl hH hHs hl hκ' h hn hlam hHf hω hμ hP hPu hB
 private theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {p : ℝ}
     (hp : NormLE 0 Ψ p) {s t : ℝ} (hst : |s| ≤ |t|) :
     ∑ Z ∈ Λ.powerset, ‖⁅Ψ Z, flow (lam • N Λ + totalOn Λ (C.diagPot lam H n)) s B⁆‖ ≤
-      2 * ‖B‖ * coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-        localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|) * p := by
-  set M := localNorm κ₀ (fun Z ↦ C.diag (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))
+      2 * ‖B‖ * coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+        localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|) * p := by
+  set M := localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
     with hMdef
   have hM0 : 0 ≤ M := add_nonneg (localNorm_nonneg _ _) (localNorm_nonneg _ _)
   have h1 : flow (lam • N Λ + totalOn Λ (C.diagPot lam H n)) s B =
@@ -497,12 +499,12 @@ private theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLo
 This corrects arXiv:1509.05386, lines 838–848, where the factor `L(t)` is missing. -/
 theorem norm_flow_sub_flow_effective_le (t : ℝ) :
     ‖flow (lam • N Λ + totalOn Λ H) t B - flow (lam • N Λ + totalOn Λ (C.diagPot lam H n)) t B‖ ≤
-      2 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) *
+      2 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) *
         (4 * c / lam + |t| * (1 / 2) ^ n) *
-        coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-          localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|) := by
-  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) with hvdef
-  set L := coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag (H Z)) + v) κ' μ * |t|) with hL
+        coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+          localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|) := by
+  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) with hvdef
+  set L := coneSum Λ ω (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) + v) κ' μ * |t|) with hL
   set G := lam • N Λ + totalOn Λ H with hG
   set E := lam • N Λ + totalOn Λ (C.diagPot lam H n) with hE
   set W := totalOn Λ (C.offDiagPot lam H n) with hW
@@ -570,15 +572,15 @@ theorem exists_local_approx (hN : ∀ Λ, IsSelfAdjoint (N Λ)) (hHf : HasFinite
     (h : κ' < κ₀) (h0 : 0 < C.scale H κ₀ κ') (hlam : C.scale H κ₀ κ' ≤ lam) :
     ∃ D' : Finset V → A, IsLocal 𝔄 D' ∧ star D' = D' ∧ SupportedOn (IsConnectedIn Γ) D' ∧
       (∀ Z Λ, Z ⊆ Λ → Commute (N Λ) (D' Z)) ∧
-      localNorm κ' (D' - fun Z ↦ C.diag (H Z)) ≤
-        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ∧
+      localNorm κ' (D' - fun Z ↦ C.diag Z (H Z)) ≤
+        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ∧
       ∀ {S₀ : Finset V} {b : ℝ} {d : ℕ},
         HasBallGrowth Γ S₀ b d → ∀ Λ B, (∀ s : ℝ, flow (N Λ) s B ∈ 𝔄.region S₀) → ∀ t,
           ‖flow (lam • N Λ + totalOn Λ H) t B - flow (lam • N Λ + totalOn Λ D') t B‖ ≤
-            4 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) *
+            4 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) *
               (2 * c / lam + |t| * Real.exp (-(Real.log 2 * (lam / C.scale H κ₀ κ')))) *
-              (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-                localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)) := by
+              (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+                localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)) := by
   have hκ' : 0 ≤ κ' := (hμ0.trans hμ).le
   have hl : 0 < lam := h0.trans_le hlam
   have h1 : 1 ≤ lam / C.scale H κ₀ κ' := (one_le_div h0).mpr hlam
@@ -590,21 +592,22 @@ theorem exists_local_approx (hN : ∀ Λ, IsSelfAdjoint (N Λ)) (hHf : HasFinite
     half_pow_floor_le _
   have hu : ∀ Z₁ Z₂, IsConnectedIn Γ Z₁ → IsConnectedIn Γ Z₂ → ¬Disjoint Z₁ Z₂ →
       IsConnectedIn Γ (Z₁ ∪ Z₂) := fun _ _ ↦ IsConnectedIn.union
-  have h4 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z))
-  have h5 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
+  have h4 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
+  have h5 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
   have hc := C.nonneg
   refine ⟨C.diagPot lam H n, C.isLocal_diagPot hcl hH n, hC.star_diagPot hHs n,
     (C.supportedOn_pairPot hP hu n).1, fun Z Λ hZ ↦ C.commute_diagPot hcl hH n hZ,
     C.localNorm_diagPot_sub_le_scale hl hκ' h hn h2, fun {S₀ b d} hball Λ B hB t ↦ ?_⟩
   have h6 := coneSum_lrRate_le (add_nonneg h4 h5) hμ0 hμ hball Λ t
   have h7 := coneSum_nonneg (Λ := Λ) (isSlowWeight_distWeight (Γ := Γ) hμ0.le S₀).nonneg (lrRate
-    (localNorm κ₀ (fun Z ↦ C.diag (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)
+    (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+      localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)
   refine (norm_flow_sub_flow_effective_le hC (hN Λ) hcl hH hHs hl hκ' h hn h2 hHf
     (isSlowWeight_distWeight hμ0.le S₀) hμ hP hu hB t).trans ?_
-  calc _ ≤ 2 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) * (4 * c / lam + |t| *
+  calc _ ≤ 2 * ‖B‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) * (4 * c / lam + |t| *
         (2 * Real.exp (-(Real.log 2 * (lam / C.scale H κ₀ κ'))))) *
-          (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-            localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)) := by
+          (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+            localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)) := by
         gcongr
     _ = _ := by ring
 

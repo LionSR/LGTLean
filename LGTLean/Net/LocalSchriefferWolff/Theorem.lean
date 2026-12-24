@@ -10,10 +10,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # The local Schrieffer–Wolff transformation with an exponentially small remainder
 
 Let `N` be an element of a Banach algebra whose commutator equation is solved locally with the
-constant `c` (`ManyBody.CommutatorSolution`), `H` a potential on an arbitrary set of sites, finite
-or infinite, with a finite norm, `D = 𝒟(H)`, `V = H - D`, and `0 ≤ κ' < κ₀`. With the energy
+constant `c` by maps `𝒟` and `𝒮`, `‖𝒟‖ ≤ M` (`ManyBody.LocalBlockSplitting`), `H` a potential
+on an arbitrary set of sites, finite or infinite, with a finite norm, `D = 𝒟(H)`, `V = H - D`, and
+`0 ≤ κ' < κ₀`. With the energy
 ```
-λ₀ = 40 c e^{-κ'} (‖D‖_{κ₀} + ‖V‖_{κ₀}) / (κ₀ - κ')
+λ₀ = 40 M c e^{-κ'} (‖D‖_{κ₀} + ‖V‖_{κ₀}) / (κ₀ - κ')
 ```
 the transformation of `LGTLean.Net.LocalSchriefferWolff.Iteration` satisfies, for every `n ≥ 1`
 and every `λ ≥ n λ₀`,
@@ -52,8 +53,9 @@ This file mentions no gauge theory and belongs in QICLean.
   `ManyBody.LocalSplitting.localNorm_conjRotation_sub_le_scale` — the three bounds.
 * `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp` — the remainder for the best `n`.
 * `ManyBody.LocalSplitting.IsStar.rotationOn_mem_unitary` — `Y` is unitary in every finite region.
-* `ManyBody.CommutatorSolution.exists_unitaryOn` — the theorem as one statement, for any set of
-  sites; `ManyBody.CommutatorSolution.exists_unitary` for a finite system.
+* `ManyBody.LocalBlockSplitting.exists_unitsOn`, `exists_unitaryOn` — the theorem as one statement,
+  for any set of sites, in a complete normed algebra and with an adjoint;
+  `ManyBody.CommutatorSolution.exists_unitary` for a finite system.
 -/
 
 open Finset NormedSpace
@@ -71,7 +73,7 @@ variable {V : Type*} [DecidableEq V] {A : Type*}
 section Support
 
 variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {𝔄 : LocalNet ℂ V A}
-  {c : ℝ} (C : LocalSplitting 𝔄 c) {lam : ℝ} {H Φ : Finset V → A} {P R : Finset V → Prop}
+  {c M : ℝ} (C : LocalSplitting 𝔄 c M) {lam : ℝ} {H Φ : Finset V → A} {P R : Finset V → Prop}
 
 /-- If the terms of `H` are supported on a family of regions closed under unions of regions that
 meet, such as the connected regions of a graph, then so are those of `D_n` and `V_n`. -/
@@ -110,19 +112,20 @@ end Support
 
 section Star
 
-variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
+variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [StarRing A] [ContinuousStar A]
+  [StarModule ℂ A] {𝔄 : LocalNet ℂ V A} {c M : ℝ} (C : LocalSplitting 𝔄 c M)
 
 /-- The maps `𝒟` and `𝒮` are compatible with the adjoint: `𝒟(X*) = 𝒟(X)*`, `𝒮(X*) = -𝒮(X)*`. -/
 structure IsStar : Prop where
   /-- `𝒟` commutes with the adjoint. -/
-  star_diag : ∀ X, star (C.diag X) = C.diag (star X)
+  star_diag : ∀ Z X, star (C.diag Z X) = C.diag Z (star X)
   /-- `𝒮` anticommutes with the adjoint. -/
-  star_prim : ∀ X, star (C.prim X) = -C.prim (star X)
+  star_prim : ∀ Z X, star (C.prim Z X) = -C.prim Z (star X)
 
 variable {C} {lam : ℝ} {H Φ : Finset V → A} (hC : C.IsStar)
 include hC
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [CompleteSpace A] [ContinuousStar A] in
 theorem IsStar.star_gen {Ψ : Finset V → A} (hΨ : star Ψ = Ψ) :
     star (C.gen lam Ψ) = -C.gen lam Ψ := by
   funext Z
@@ -206,51 +209,54 @@ end Star
 
 section Scale
 
-variable [NormedRing A] [NormedAlgebra ℂ A] {𝔄 : LocalNet ℂ V A} {c : ℝ}
-  (C : LocalSplitting 𝔄 c) {lam : ℝ} {H : Finset V → A} {κ₀ κ' : ℝ} {n : ℕ} {u : Finset V → ℝ}
+variable [NormedRing A] [NormedAlgebra ℂ A] {𝔄 : LocalNet ℂ V A} {c M : ℝ}
+  (C : LocalSplitting 𝔄 c M) {lam : ℝ} {H : Finset V → A} {κ₀ κ' : ℝ} {n : ℕ} {u : Finset V → ℝ}
 
 /-- The decay rates `κ₀`, `κ_1 = (κ₀ + κ') / 2`, and then equal steps of `(κ₀ - κ') / (2 n)`. -/
 noncomputable def decayRate (κ₀ κ' : ℝ) (n : ℕ) : ℕ → ℝ
   | 0 => κ₀
   | j + 1 => κ' + (κ₀ - κ') / 2 * (1 - j / n)
 
-/-- **The energy scale** `λ₀ = 40 c e^{-κ'} (‖D‖_{κ₀} + ‖V‖_{κ₀}) / (κ₀ - κ')`, with `D = 𝒟(H)` and
-`V = H - D`. Compare `ν₀` of arXiv:1509.05386, line 791. -/
+/-- **The energy scale** `λ₀ = 40 M c e^{-κ'} (‖D‖_{κ₀} + ‖V‖_{κ₀}) / (κ₀ - κ')`, with `D = 𝒟(H)`,
+`V = H - D`, and `M` the bound of `𝒟`, which is `1` for an average. Compare `ν₀` of
+arXiv:1509.05386, line 791. -/
 noncomputable def scale (H : Finset V → A) (κ₀ κ' : ℝ) (u : Finset V → ℝ := 1) : ℝ :=
-  40 * c * Real.exp (-κ') *
-    (localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) /
+  40 * (M * c) * Real.exp (-κ') *
+    (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) /
       (κ₀ - κ')
 
 theorem scale_nonneg (h : κ' < κ₀) (hu : IsWeight u := by region_weight) :
     0 ≤ C.scale H κ₀ κ' u := by
   have h1 : 0 < κ₀ - κ' := sub_pos.mpr h
-  have h2 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z)) hu
-  have h3 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z)) hu
-  have h4 := C.nonneg
+  have h2 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z)) hu
+  have h3 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) hu
+  have h4 := C.bound_nonneg
   unfold scale
   positivity
 
 theorem hasFiniteNorm_diag (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
-    HasFiniteNorm κ₀ (fun Z ↦ C.diag (H Z)) u :=
-  ((hHf.normLE hu).of_norm_le hu fun _ ↦ C.norm_diag_le _).hasFiniteNorm
+    HasFiniteNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u :=
+  ((hHf.normLE hu).of_norm_le_mul (zero_le_one.trans C.one_le) hu
+    fun Z ↦ C.norm_diag_le Z _).hasFiniteNorm
 
 theorem hasFiniteNorm_offDiag (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
-    HasFiniteNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u :=
+    HasFiniteNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u :=
   ((hHf.normLE hu).sub ((C.hasFiniteNorm_diag hu hHf).normLE hu) hu).hasFiniteNorm
 
 /-- **The schedule for `n` steps with the factor `ρ`**: the conditions hold for the decay rates
-`decayRate κ₀ κ' n` if `8 (2 + ρ) c e^{-κ'} E n ≤ ρ λ (κ₀ - κ')`. -/
+`decayRate κ₀ κ' n` if `8 (2 + ρ) M c e^{-κ'} E n ≤ ρ λ (κ₀ - κ')`. -/
 theorem schedule_decayRate {ρ E : ℝ} (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hρ : 0 < ρ)
     (hρ' : ρ ≤ 2 / 3) (hn : 0 < n)
-    (hE : localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u ≤ E)
-    (hlam : 8 * (2 + ρ) * c * Real.exp (-κ') * E * n ≤ ρ * (lam * (κ₀ - κ')))
+    (hE : localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u +
+      localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u ≤ E)
+    (hlam : 8 * (2 + ρ) * (M * c) * Real.exp (-κ') * E * n ≤ ρ * (lam * (κ₀ - κ')))
     (hu : IsWeight u := by region_weight) (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     C.Schedule H lam (decayRate κ₀ κ' n) ρ E n u := by
   have hδ : 0 < κ₀ - κ' := sub_pos.mpr h
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hE0 : 0 ≤ E := (add_nonneg (localNorm_nonneg _ _ hu) (localNorm_nonneg _ _ hu)).trans hE
-  have hc := C.nonneg
+  have hc := C.bound_nonneg
   have hge : ∀ j < n, κ' ≤ decayRate κ₀ κ' n (j + 1) := fun j hj ↦ by
     have h1 : (j : ℝ) / n ≤ 1 := by
       rw [div_le_one hn0]
@@ -277,13 +283,13 @@ theorem schedule_decayRate {ρ E : ℝ} (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : �
   refine ⟨hl, fun j hj ↦ hκ'.trans (hge j hj), fun j hj ↦ ?_, hρ, hρ',
     hu, C.hasFiniteNorm_diag hu hHf, C.hasFiniteNorm_offDiag hu hHf, hE, fun j hj ↦ ?_⟩
   · linarith [hgap j hj]
-  · calc (2 + ρ) * stepRate c lam (decayRate κ₀ κ' n j) (decayRate κ₀ κ' n (j + 1)) * E
-        ≤ (2 + ρ) * (4 * c * Real.exp (-κ') / (lam * ((κ₀ - κ') / (2 * n)))) * E := by
+  · calc (2 + ρ) * stepRate (M * c) lam (decayRate κ₀ κ' n j) (decayRate κ₀ κ' n (j + 1)) * E
+        ≤ (2 + ρ) * (4 * (M * c) * Real.exp (-κ') / (lam * ((κ₀ - κ') / (2 * n)))) * E := by
           rw [stepRate]
           gcongr
           · exact hge j hj
           · exact hgap j hj
-      _ = 8 * (2 + ρ) * c * Real.exp (-κ') * E * n / (lam * (κ₀ - κ')) := by
+      _ = 8 * (2 + ρ) * (M * c) * Real.exp (-κ') * E * n / (lam * (κ₀ - κ')) := by
           field_simp
           ring
       _ ≤ ρ := by
@@ -304,21 +310,21 @@ theorem rate_le_decayRate (h : κ' < κ₀) (hn : 0 < n) : κ' ≤ decayRate κ�
 theorem rotationSize_zero_le (hl : 0 < lam) (h : κ' < κ₀) (n : ℕ)
     (hu : IsWeight u := by region_weight) :
     C.rotationSize lam H (decayRate κ₀ κ' n) (1 / 2) 0 u / (1 - 1 / 2) *
-        (localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) ≤
-      C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u := by
+        (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) ≤
+      C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u := by
   have hδ : 0 < κ₀ - κ' := sub_pos.mpr h
-  have hv := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z)) hu
-  have hd := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z)) hu
-  have hc := C.nonneg
-  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u with hvdef
-  set d := localNorm κ₀ (fun Z ↦ C.diag (H Z)) u with hddef
+  have hv := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) hu
+  have hd := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z)) hu
+  have hc := C.bound_nonneg
+  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u with hvdef
+  set d := localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u with hddef
   have hr1 : decayRate κ₀ κ' n 1 = κ' + (κ₀ - κ') / 2 := by simp [decayRate]
   have hr : κ' ≤ decayRate κ₀ κ' n 1 := by rw [hr1]; linarith
   have hrot : C.rotationSize lam H (decayRate κ₀ κ' n) (1 / 2) 0 u ≤
-      10 * c * Real.exp (-κ') / (lam * (κ₀ - κ')) * v := by
-    have h1 : stepRate c lam κ₀ (decayRate κ₀ κ' n 1) ≤
-        8 * c * Real.exp (-κ') / (lam * (κ₀ - κ')) := by
-      calc _ ≤ 4 * c * Real.exp (-κ') / (lam * (κ₀ - decayRate κ₀ κ' n 1)) := by
+      10 * (M * c) * Real.exp (-κ') / (lam * (κ₀ - κ')) * v := by
+    have h1 : stepRate (M * c) lam κ₀ (decayRate κ₀ κ' n 1) ≤
+        8 * (M * c) * Real.exp (-κ') / (lam * (κ₀ - κ')) := by
+      calc _ ≤ 4 * (M * c) * Real.exp (-κ') / (lam * (κ₀ - decayRate κ₀ κ' n 1)) := by
             have : 0 < κ₀ - decayRate κ₀ κ' n 1 := by rw [hr1]; linarith
             rw [stepRate]
             gcongr
@@ -326,10 +332,10 @@ theorem rotationSize_zero_le (hl : 0 < lam) (h : κ' < κ₀) (n : ℕ)
             rw [hr1, show κ₀ - (κ' + (κ₀ - κ') / 2) = (κ₀ - κ') / 2 by ring]
             field_simp
             ring
-    calc _ = (2 + 1 / 2) / 2 * stepRate c lam κ₀ (decayRate κ₀ κ' n 1) * v := rfl
-      _ ≤ (2 + 1 / 2) / 2 * (8 * c * Real.exp (-κ') / (lam * (κ₀ - κ'))) * v := by gcongr
+    calc _ = (2 + 1 / 2) / 2 * stepRate (M * c) lam κ₀ (decayRate κ₀ κ' n 1) * v := rfl
+      _ ≤ (2 + 1 / 2) / 2 * (8 * (M * c) * Real.exp (-κ') / (lam * (κ₀ - κ'))) * v := by gcongr
       _ = _ := by ring
-  calc _ ≤ 10 * c * Real.exp (-κ') / (lam * (κ₀ - κ')) * v / (1 - 1 / 2) * (d + v) := by
+  calc _ ≤ 10 * (M * c) * Real.exp (-κ') / (lam * (κ₀ - κ')) * v / (1 - 1 / 2) * (d + v) := by
         gcongr
     _ = _ := by
         rw [scale]
@@ -346,7 +352,7 @@ include hl hκ' h hn hlam
 theorem schedule_half (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     C.Schedule H lam (decayRate κ₀ κ' n) (1 / 2)
-      (localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u)
+      (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u)
       n u := by
   refine C.schedule_decayRate hl hκ' h (by norm_num) (by norm_num) hn le_rfl ?_ hu hHf
   have hδ : 0 < κ₀ - κ' := sub_pos.mpr h
@@ -368,7 +374,7 @@ arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
 theorem localNorm_offDiagPot_le_half_pow (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     localNorm κ' (C.offDiagPot lam H n) u ≤
-      (1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u :=
+      (1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u :=
   have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   (localNorm_mono (rate_le_decayRate h hn) _ hu (hS.finite_offDiagPot le_rfl)).trans
     (hS.localNorm_offDiagPot_le le_rfl)
@@ -376,8 +382,8 @@ theorem localNorm_offDiagPot_le_half_pow (hu : IsWeight u := by region_weight)
 /-- **The effective Hamiltonian after `n` steps**: `‖D_n - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}` for
 `λ ≥ n λ₀`, with the bound on every sum over the terms at one site. -/
 theorem normLE_diagPot_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
-    NormLE κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z))
-      (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+    NormLE κ' (C.diagPot lam H n - fun Z ↦ C.diag Z (H Z))
+      (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u :=
   have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   ((hS.normLE_diagPot_sub hn).mono_rate hu (rate_le_decayRate h hn)).mono
     (C.rotationSize_zero_le hl h n hu)
@@ -386,15 +392,15 @@ theorem normLE_diagPot_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H 
 `λ ≥ n λ₀`. Compare arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
 theorem localNorm_diagPot_sub_le_scale (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
-    localNorm κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z)) u ≤
-      C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u :=
+    localNorm κ' (C.diagPot lam H n - fun Z ↦ C.diag Z (H Z)) u ≤
+      C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u :=
   (C.normLE_diagPot_sub_scale hl hκ' h hn hlam hu hHf).localNorm_le
       (mul_nonneg (div_nonneg (C.scale_nonneg h hu) (by positivity)) (localNorm_nonneg _ _ hu)) hu
 
 /-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
 theorem localNorm_diagPot_le_add (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) : localNorm κ' (C.diagPot lam H n) u ≤
-      localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u :=
+      localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u :=
   have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   (localNorm_mono (rate_le_decayRate h hn) _ hu (hS.finite_diagPot le_rfl)).trans
     ((le_add_of_nonneg_right (localNorm_nonneg _ _ hu)).trans (hS.strength_le le_rfl))
@@ -402,14 +408,14 @@ theorem localNorm_diagPot_le_add (hu : IsWeight u := by region_weight)
 /-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`, with the bound on every sum over the terms at one site. -/
 theorem normLE_diagPot_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
     NormLE κ' (C.diagPot lam H n)
-      (localNorm κ₀ (fun Z ↦ C.diag (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+      (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u + localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u :=
   ((C.hasFiniteNorm_pairPot hl hκ' h hn hlam hu hHf).1.normLE hu).mono
     (C.localNorm_diagPot_le_add hl hκ' h hn hlam hu hHf)
 
 /-- `‖V_n‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, with the bound on every sum over the terms at one site. -/
 theorem normLE_offDiagPot_half_pow (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) :
     NormLE κ' (C.offDiagPot lam H n)
-      ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u :=
+      ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u :=
   ((C.hasFiniteNorm_pairPot hl hκ' h hn hlam hu hHf).2.normLE hu).mono
     (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam hu hHf)
 
@@ -423,15 +429,15 @@ theorem normLE_conjRotation_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ�
   · exact fun x ↦ hV.elim x
   have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   have h0 := C.rotationSize_zero_le (H := H) hl h n hu
-  have hv := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z)) hu
-  have hd := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z)) hu
+  have hv := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) hu
+  have hd := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z)) hu
   have hs := C.scale_nonneg (H := H) h hu
   have he := hS.rotationSize_nonneg hn
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   refine ((hS.normLE_conjRotation_sub hn hΦ).mono_rate hu (rate_le_decayRate h hn)).mono
     (mul_le_mul_of_nonneg_right ?_ hΦ.nonneg)
-  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u with hvdef
-  set d := localNorm κ₀ (fun Z ↦ C.diag (H Z)) u with hddef
+  set v := localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u with hvdef
+  set d := localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) u with hddef
   set e := C.rotationSize lam H (decayRate κ₀ κ' n) (1 / 2) 0 u / (1 - 1 / 2) with hedef
   set x := C.scale H κ₀ κ' u / lam with hx
   have he0 : 0 ≤ e := div_nonneg he (by norm_num)
@@ -487,13 +493,13 @@ theorem half_pow_floor_le (x : ℝ) :
 `‖V̂‖_{κ'} ≤ 2 e^{-(ln 2) λ / λ₀} ‖V‖_{κ₀}`, exponentially small in `λ`. In arXiv:1509.05386,
 line 789, the exponent carries in addition the factor `(1 + ln (ν / ν₀))⁻³`. -/
 theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
-    {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c) {lam : ℝ} {u : Finset V → ℝ}
+    {𝔄 : LocalNet ℂ V A} {c M : ℝ} (C : LocalSplitting 𝔄 c M) {lam : ℝ} {u : Finset V → ℝ}
     {H : Finset V → A} {κ₀ κ' : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ₀) (h0 : 0 < C.scale H κ₀ κ' u)
     (hlam : C.scale H κ₀ κ' u ≤ lam) (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     localNorm κ' (C.offDiagPot lam H ⌊lam / C.scale H κ₀ κ' u⌋₊) u ≤
       2 * Real.exp (-(Real.log 2 * (lam / C.scale H κ₀ κ' u))) *
-        localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u := by
+        localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u := by
   have hl : 0 < lam := h0.trans_le hlam
   have h1 : 1 ≤ lam / C.scale H κ₀ κ' u := (one_le_div h0).mpr hlam
   have hn : 0 < ⌊lam / C.scale H κ₀ κ' u⌋₊ := Nat.floor_pos.mpr h1
@@ -503,22 +509,57 @@ theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [Comple
 
 end LocalSplitting
 
-namespace CommutatorSolution
+namespace LocalBlockSplitting
 
 variable {V : Type*} [DecidableEq V] {A : Type*}
 
+/-- **The transformation in a complete normed algebra**, without an adjoint, at order `n` and for
+any set of sites. Let `[𝒮(X), N] = 𝒟(X) - X` be solved locally with the constants `c` and `M`; let
+`H` be a local potential with a finite norm, `D = 𝒟(H)`, `V = H - D`, `0 ≤ κ' < κ₀`, `n ≥ 1` and
+`λ ≥ n λ₀`. Then there are local potentials `D̂`, `V̂` of finite norm and for every finite region
+`Λ` an invertible `Y_Λ` with `Y_Λ (λ N_Λ + H_Λ) Y_Λ⁻¹ = λ N_Λ + D̂_Λ + V̂_Λ`, `𝒟(D̂) = D̂` term by
+term, `‖V̂‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, `‖D̂ - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}`, and every local
+potential `Φ` has a potential `Ψ` with `Ψ_Λ = Y_Λ Φ_Λ Y_Λ⁻¹` for all `Λ` and
+`‖Ψ - Φ‖_{κ'} ≤ λ₀ / λ ‖Φ‖_{κ₀}`. Neither `N` nor `H` need be self-adjoint. -/
+theorem exists_unitsOn [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {𝔄 : LocalNet ℂ V A}
+    {N : Finset V → A} {c M : ℝ} (C : LocalBlockSplitting 𝔄 N c M)
+    (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
+    {H : Finset V → A} (hH : IsLocal 𝔄 H) {κ₀ κ' lam : ℝ} {n : ℕ}
+    {u : Finset V → ℝ} (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) (hl : 0 < lam)
+    (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n) (hlam : n * C.scale H κ₀ κ' u ≤ lam) :
+    ∃ (Y : Finset V → Aˣ) (D' V' : Finset V → A), IsLocal 𝔄 D' ∧ IsLocal 𝔄 V' ∧
+      (∀ Λ, Y Λ * (lam • N Λ + totalOn Λ H) * ↑(Y Λ)⁻¹ =
+        lam • N Λ + totalOn Λ D' + totalOn Λ V') ∧
+      (∀ Z, C.diag Z (D' Z) = D' Z) ∧
+      NormLE κ' V' ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
+      NormLE κ' (D' - fun Z ↦ C.diag Z (H Z))
+        (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
+      ∀ Φ p, IsLocal 𝔄 Φ → NormLE κ₀ Φ p u → ∃ Ψ, IsLocal 𝔄 Ψ ∧
+        (∀ Λ, totalOn Λ Ψ = Y Λ * totalOn Λ Φ * ↑(Y Λ)⁻¹) ∧
+        NormLE κ' (Ψ - Φ) (C.scale H κ₀ κ' u / lam * p) u :=
+  ⟨fun Λ ↦ ⟨C.rotationOn lam H Λ n, C.rotationInvOn lam H Λ n,
+      C.rotationOn_mul_rotationInvOn Λ n, C.rotationInvOn_mul_rotationOn Λ n⟩,
+    C.diagPot lam H n, C.offDiagPot lam H n, C.isLocal_diagPot hcl hH n,
+    C.isLocal_offDiagPot hcl hH n, fun Λ ↦ C.rotationOn_conj hcl hH hl.ne' Λ n,
+    C.diag_diagPot n, C.normLE_offDiagPot_half_pow hl hκ' h hn hlam hu hHf,
+    C.normLE_diagPot_sub_scale hl hκ' h hn hlam hu hHf, fun Φ _ hΦ hΦp ↦
+      ⟨C.conjRotation lam H Φ n, C.isLocal_conjRotation hcl hH hΦ n,
+        fun Λ ↦ C.totalOn_conjRotation hcl hH hΦ Λ n,
+        C.normLE_conjRotation_sub_scale hl hκ' h hn hlam hu hHf hΦp⟩⟩
+
 /-- **The local Schrieffer–Wolff transformation at order `n`** as one statement, for any set of
-sites. Let the commutator equation of `N` be solved locally with the constant `c`, compatibly with
-the adjoint, in a C*-algebra with a net of closed local algebras; let `H` be a local self-adjoint
-potential with a finite norm, `D = 𝒟(H)`, `V = H - D`, `0 ≤ κ' < κ₀`, `n ≥ 1` and `λ ≥ n λ₀`. Then
-there are local self-adjoint potentials `D̂`, `V̂` of finite norm and for every finite region `Λ` a
-unitary `Y_Λ` with `Y_Λ (λ N_Λ + H_Λ) Y_Λ* = λ N_Λ + D̂_Λ + V̂_Λ`, `[D̂, N] = 0`,
+sites: the transformation of `ManyBody.LocalBlockSplitting.exists_unitsOn` for a self-adjoint `H`
+and maps `𝒟`, `𝒮` compatible with an adjoint. There are local self-adjoint potentials `D̂`, `V̂` and
+for every finite region `Λ` a unitary `Y_Λ` with `Y_Λ (λ N_Λ + H_Λ) Y_Λ* = λ N_Λ + D̂_Λ + V̂_Λ` and
+`𝒟(D̂) = D̂` term by term, so that `[D̂, N] = 0` for a `ManyBody.CommutatorSolution`
+(`ManyBody.CommutatorSolution.commute_of_diag_eq`), with
 `‖V̂‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, `‖D̂ - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}`, and every local potential `Φ`
 has a potential `Ψ` with `Ψ_Λ = Y_Λ Φ_Λ Y_Λ*` for all `Λ` and `‖Ψ - Φ‖_{κ'} ≤ λ₀ / λ ‖Φ‖_{κ₀}`. The
-potentials do not depend on `Λ`. Source, for finite systems and with other constants:
-arXiv:1509.05386, `thm: mainstatic`, lines 795–813. -/
-theorem exists_unitaryOn [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c : ℝ}
-    {C : CommutatorSolution 𝔄 N c} (hC : C.IsStar) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
+potentials do not depend on `Λ`. Source, for finite systems, a contraction `𝒟` and with other
+constants: arXiv:1509.05386, `thm: mainstatic`, lines 795–813. -/
+theorem exists_unitaryOn [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [StarRing A]
+    [ContinuousStar A] [StarModule ℂ A] {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M : ℝ}
+    {C : LocalBlockSplitting 𝔄 N c M} (hC : C.IsStar) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
     {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ} {n : ℕ}
     {u : Finset V → ℝ} (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) (hl : 0 < lam)
     (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n) (hlam : n * C.scale H κ₀ κ' u ≤ lam) :
@@ -526,32 +567,36 @@ theorem exists_unitaryOn [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : Finset 
       IsLocal 𝔄 D' ∧ IsLocal 𝔄 V' ∧ star D' = D' ∧ star V' = V' ∧
       (∀ Λ, Y Λ * (lam • N Λ + totalOn Λ H) * star (Y Λ) =
         lam • N Λ + totalOn Λ D' + totalOn Λ V') ∧
-      (∀ Λ, ∀ Z ⊆ Λ, Commute (N Λ) (D' Z)) ∧
-      NormLE κ' V' ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u ∧
-      NormLE κ' (D' - fun Z ↦ C.diag (H Z))
-        (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u ∧
+      (∀ Z, C.diag Z (D' Z) = D' Z) ∧
+      NormLE κ' V' ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
+      NormLE κ' (D' - fun Z ↦ C.diag Z (H Z))
+        (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
       ∀ Φ p, IsLocal 𝔄 Φ → NormLE κ₀ Φ p u → ∃ Ψ, IsLocal 𝔄 Ψ ∧
         (∀ Λ, totalOn Λ Ψ = Y Λ * totalOn Λ Φ * star (Y Λ)) ∧
         NormLE κ' (Ψ - Φ) (C.scale H κ₀ κ' u / lam * p) u := by
-  have hS := C.schedule_half hl hκ' h hn hlam hu hHf
   refine ⟨fun Λ ↦ C.rotationOn lam H Λ n, C.diagPot lam H n, C.offDiagPot lam H n,
     fun Λ ↦ hC.rotationOn_mem_unitary hHs Λ n, C.isLocal_diagPot hcl hH n,
     C.isLocal_offDiagPot hcl hH n, hC.star_diagPot hHs n, hC.star_offDiagPot hHs n,
     fun Λ ↦ by rw [hC.star_rotationOn hHs, C.rotationOn_conj hcl hH hl.ne'],
-    fun Λ Z hZ ↦ C.commute_diagPot hcl hH n hZ,
-    ((C.hasFiniteNorm_pairPot hl hκ' h hn hlam hu hHf).2.normLE hu).mono
-      (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam hu hHf),
-    ((hS.normLE_diagPot_sub hn).mono_rate hu (LocalSplitting.rate_le_decayRate h hn)).mono
-      (C.rotationSize_zero_le hl h n hu), fun Φ p hΦ hΦp ↦
+    C.diag_diagPot n,
+    C.normLE_offDiagPot_half_pow hl hκ' h hn hlam hu hHf,
+    C.normLE_diagPot_sub_scale hl hκ' h hn hlam hu hHf, fun Φ _ hΦ hΦp ↦
       ⟨C.conjRotation lam H Φ n, C.isLocal_conjRotation hcl hH hΦ n, fun Λ ↦ by
         rw [hC.star_rotationOn hHs, C.totalOn_conjRotation hcl hH hΦ],
         C.normLE_conjRotation_sub_scale hl hκ' h hn hlam hu hHf hΦp⟩⟩
 
-omit [DecidableEq V] in
-/-- **The transformation of a finite system**: `exists_unitaryOn` in the region of all sites, with
+end LocalBlockSplitting
+
+namespace CommutatorSolution
+
+variable {V : Type*} {A : Type*}
+
+/-- **The transformation of a finite system**:
+`ManyBody.LocalBlockSplitting.exists_unitaryOn` in the region of all sites, with
 one unitary `Y`, one operator `N` and the operators `Σ_Z H_Z`, `Σ_Z D̂_Z`, `Σ_Z V̂_Z`. -/
-theorem exists_unitary [Fintype V] [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ}
-    {C : CommutatorSolution 𝔄 (fun _ ↦ N) c} (hC : C.IsStar)
+theorem exists_unitary [Fintype V] [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+    [StarRing A] [ContinuousStar A] [StarModule ℂ A] {𝔄 : LocalNet ℂ V A} {N : A} {c M : ℝ}
+    {C : CommutatorSolution 𝔄 (fun _ ↦ N) c M} (hC : C.IsStar)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
     {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ} {n : ℕ}
     (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
@@ -559,18 +604,19 @@ theorem exists_unitary [Fintype V] [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N
     ∃ Y ∈ unitary A, ∃ D' V' : Finset V → A, IsLocal 𝔄 D' ∧ IsLocal 𝔄 V' ∧ star D' = D' ∧
       star V' = V' ∧ Y * (lam • N + total H) * star Y = lam • N + total D' + total V' ∧
       (∀ Z, Commute N (D' Z)) ∧
-      localNorm κ' V' ≤ (1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ∧
-      localNorm κ' (D' - fun Z ↦ C.diag (H Z)) ≤
-        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ∧
+      localNorm κ' V' ≤ (1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ∧
+      localNorm κ' (D' - fun Z ↦ C.diag Z (H Z)) ≤
+        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ∧
       ∀ Φ, IsLocal 𝔄 Φ → ∃ Ψ, IsLocal 𝔄 Ψ ∧ total Ψ = Y * total Φ * star Y ∧
         localNorm κ' (Ψ - Φ) ≤ C.scale H κ₀ κ' / lam * localNorm κ₀ Φ := by
   classical
   obtain ⟨Y, D', V', hY, hD, hV, hDs, hVs, hconj, hcomm, hVn, hDn, hΦ⟩ :=
-    exists_unitaryOn hC hcl hH hHs .one (.of_finite _ _ _) hl hκ' h hn hlam
+    LocalBlockSplitting.exists_unitaryOn hC hcl hH hHs .one (.of_finite _ _ _) hl hκ' h hn hlam
   have hs := C.scale_nonneg (H := H) h
-  have hv := localNorm_nonneg κ₀ fun Z ↦ H Z - C.diag (H Z)
+  have hv := localNorm_nonneg κ₀ fun Z ↦ H Z - C.diag Z (H Z)
   refine ⟨Y univ, hY _, D', V', hD, hV, hDs, hVs, by simpa only [totalOn_univ] using hconj univ,
-    fun Z ↦ hcomm univ Z (subset_univ Z), hVn.localNorm_le (by positivity),
+    fun Z ↦ C.commute_of_diag_eq (subset_univ Z) (hD Z) (hcomm Z),
+    hVn.localNorm_le (by positivity),
     hDn.localNorm_le (by positivity), fun Φ hΦl ↦ ?_⟩
   obtain ⟨Ψ, hΨ, hΨt, hΨn⟩ := hΦ Φ _ hΦl (HasFiniteNorm.of_finite κ₀ Φ 1).normLE
   exact ⟨Ψ, hΨ, by simpa only [totalOn_univ] using hΨt univ,

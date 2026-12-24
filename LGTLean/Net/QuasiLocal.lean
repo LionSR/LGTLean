@@ -40,7 +40,6 @@ Source: Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechan
 * `ManyBody.LocalNet.mem_quasiLocal_iff` — approximation by local operators.
 * `ManyBody.exists_tendsto_of_mem_closure`, `ManyBody.ConjConverges.of_dense` — convergence on a
   dense set suffices.
-* `ManyBody.LocalNet.exists_linearMap_tendsto` — limits of linear maps given in finite regions.
 * `ManyBody.ConjConverges.mul` — products.
 -/
 
@@ -96,30 +95,6 @@ theorem exists_tendsto_of_mem_closure {f : ι → A → B} {b : ℝ} (hb : 0 ≤
   · have h3 := dist_triangle_right Z Z' Y
     simp only [Set.mem_ofPred_eq] at hZ hZ'
     linarith
-
-/-- **The limit of a consistent family of bounded linear maps**: if `T_Λ` and `T_Λ'` agree on
-`𝔄(Λ)` for `Λ ⊆ Λ'`, the maps are uniformly bounded and the local operators are dense, then `T_Λ X`
-converges for every `X`, and the limit is linear. -/
-theorem LocalNet.exists_linearMap_tendsto {V A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
-    [CompleteSpace A] {𝔄 : LocalNet ℂ V A} (h𝔄 : 𝔄.quasiLocal = ⊤) {T : Finset V → A →ₗ[ℂ] A}
-    {b : ℝ} (hb : 0 ≤ b) (hT : ∀ Λ X, ‖T Λ X‖ ≤ b * ‖X‖)
-    (h : ∀ Z Λ, Z ⊆ Λ → ∀ X ∈ 𝔄.region Z, T Λ X = T Z X) :
-    ∃ L : A →ₗ[ℂ] A, ∀ X, Tendsto (fun Λ ↦ T Λ X) atTop (𝓝 (L X)) := by
-  classical
-  have h1 : ∀ X, ∃ Y, Tendsto (fun Λ ↦ T Λ X) atTop (𝓝 Y) := fun X ↦ by
-    refine exists_tendsto_of_mem_closure hb (fun Λ X Y ↦ ?_) (fun X hX ↦ ?_)
-      (𝔄.coe_quasiLocal.subset (h𝔄 ▸ Algebra.mem_top : X ∈ 𝔄.quasiLocal))
-    · rw [← map_sub]
-      exact hT Λ _
-    · obtain ⟨Z, hZ⟩ := Set.mem_iUnion.mp hX
-      exact ⟨T Z X, tendsto_const_nhds.congr' ((eventually_ge_atTop Z).mono fun Λ hΛ ↦
-        (h Z Λ hΛ X hZ).symm)⟩
-  choose L hL using h1
-  exact ⟨{ toFun := L
-           map_add' := fun X Y ↦ tendsto_nhds_unique (hL _)
-             (((hL X).add (hL Y)).congr fun Λ ↦ (map_add _ _ _).symm)
-           map_smul' := fun z X ↦ tendsto_nhds_unique (hL _)
-             (((hL X).const_smul z).congr fun Λ ↦ (map_smul _ _ _).symm) }, hL⟩
 
 end Closure
 

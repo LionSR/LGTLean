@@ -38,9 +38,9 @@ is not treated there.
 ## Main results
 
 * `ManyBody.LocalSplitting.Schedule.conjConverges_rotationOn` — convergence of the conjugations.
-* `ManyBody.CommutatorSolution.exists_automorphism` — the transformation of an infinite system.
+* `ManyBody.LocalBlockSplitting.exists_automorphism` — the transformation of an infinite system.
 * `ManyBody.CommutatorSolution.exists_dynamics_approx` — local observables.
-* `ManyBody.CommutatorSolution.norm_dynamics_local_charge_sub_le` — conservation of a local charge.
+* `ManyBody.LocalBlockSplitting.norm_dynamics_local_charge_sub_le` — conservation of a local charge.
 -/
 
 open Finset Filter Topology NormedSpace LGT.PeriodicAverage
@@ -49,11 +49,11 @@ namespace ManyBody
 
 open Potential
 
-variable {V : Type*} [DecidableEq V] {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c : ℝ}
+variable {V : Type*} [DecidableEq V] {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c M : ℝ}
 
 namespace LocalSplitting
 
-variable {C : LocalSplitting 𝔄 c} {H : Finset V → A} {lam ρ E : ℝ} {κ : ℕ → ℝ} {n : ℕ}
+variable {C : LocalSplitting 𝔄 c M} {H : Finset V → A} {lam ρ E : ℝ} {κ : ℕ → ℝ} {n : ℕ}
   {u : Finset V → ℝ}
 
 namespace Schedule
@@ -134,18 +134,18 @@ theorem scale_one_le_scale {κ₀ κ' : ℝ} (hu : IsWeight u) (hHf : HasFiniteN
     (localNorm_nonneg _ _ hu)
   have h2 := (((C.hasFiniteNorm_offDiag hu hHf).normLE hu).one_weight hu).localNorm_le
     (localNorm_nonneg _ _ hu)
-  have h3 := C.nonneg
+  have h3 := C.bound_nonneg
   have h4 : 0 < κ₀ - κ' := sub_pos.mpr h
   unfold scale
   gcongr
 
 end LocalSplitting
 
-namespace CommutatorSolution
+namespace LocalBlockSplitting
 
 open LocalSplitting
 
-variable {N : Finset V → A} {C : CommutatorSolution 𝔄 N c} (hC : C.IsStar)
+variable {N : Finset V → A} {C : LocalBlockSplitting 𝔄 N c M} (hC : C.IsStar)
   (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) {H : Finset V → A} (hH : IsLocal 𝔄 H)
   (hHs : star H = H) {κ₀ κ' lam : ℝ}
 include hC hcl hH hHs
@@ -155,7 +155,8 @@ commutator equation of `N`, given by its operators `N_Λ` in the finite regions,
 with the constant `c`, compatibly with the adjoint; let `H` be a local self-adjoint potential with a
 finite norm, `D = 𝒟(H)`, `V = H - D`, `0 ≤ κ' < κ₀`, `n ≥ 1` and `λ ≥ n λ₀`, and let `λ N_Λ + H_Λ`
 have a dynamics `τ` in infinite volume. Then there are local self-adjoint potentials `D̂`, `V̂` with
-`[D̂, N] = 0`, `‖V̂‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, `‖D̂ - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}`, such that
+`𝒟(D̂) = D̂` term by term, `‖V̂‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, `‖D̂ - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}`,
+such that
 `λ N_Λ + D̂_Λ + V̂_Λ` has a dynamics `τ'`, and an isometric automorphism `α` of the quasi-local
 algebra, compatible with the adjoint, with `τ'_t ∘ α = α ∘ τ_t` and
 `‖α(X) - X‖ ≤ (λ₀ / λ) e^{(κ₀ - κ') |S|} ‖X‖` for `X ∈ 𝔄(S)`. Source, for finite systems and with
@@ -167,10 +168,10 @@ theorem exists_automorphism {n : ℕ} {u : Finset V → ℝ} (hu : IsWeight u)
     ∃ (α : 𝔄.quasiLocal ≃ₐ[ℂ] 𝔄.quasiLocal) (D' V' : Finset V → A)
       (hG' : HasDynamics 𝔄 fun Λ ↦ lam • N Λ + totalOn Λ D' + totalOn Λ V'),
       IsLocal 𝔄 D' ∧ IsLocal 𝔄 V' ∧ star D' = D' ∧ star V' = V' ∧
-      (∀ Λ, ∀ Z ⊆ Λ, Commute (N Λ) (D' Z)) ∧
-      NormLE κ' V' ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u ∧
-      NormLE κ' (D' - fun Z ↦ C.diag (H Z))
-        (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) u) u ∧
+      (∀ Z, C.diag Z (D' Z) = D' Z) ∧
+      NormLE κ' V' ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
+      NormLE κ' (D' - fun Z ↦ C.diag Z (H Z))
+        (C.scale H κ₀ κ' u / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) u) u ∧
       (∀ X, ‖(α X : A)‖ = ‖(X : A)‖) ∧
       (∀ X X' : 𝔄.quasiLocal, (X' : A) = star (X : A) → (α X' : A) = star (α X : A)) ∧
       (∀ t X, hG'.dynamics t (α X) = α (hG.dynamics t X)) ∧
@@ -191,7 +192,7 @@ theorem exists_automorphism {n : ℕ} {u : Finset V → ℝ} (hu : IsWeight u)
   have hHf1 : HasFiniteNorm κ₀ H := ((hHf.normLE hu).one_weight hu).hasFiniteNorm
   refine ⟨hS.automorphism hC hcl hH hHs, C.diagPot lam H n, C.offDiagPot lam H n, hG',
     C.isLocal_diagPot hcl hH n, C.isLocal_offDiagPot hcl hH n, hC.star_diagPot hHs n,
-    hC.star_offDiagPot hHs n, fun Λ Z hZ ↦ C.commute_diagPot hcl hH n hZ,
+    hC.star_offDiagPot hHs n, C.diag_diagPot n,
     C.normLE_offDiagPot_half_pow hl hκ' h hn hlam hu hHf,
     C.normLE_diagPot_sub_scale hl hκ' h hn hlam hu hHf,
     hS.norm_automorphism hC hcl hH hHs, fun X X' ↦ hS.automorphism_star hC hcl hH hHs,
@@ -199,6 +200,43 @@ theorem exists_automorphism {n : ℕ} {u : Finset V → ℝ} (hu : IsWeight u)
   refine le_of_tendsto ((hS.tendsto_automorphism hC hcl hH hHs X).sub_const _).norm ?_
   filter_upwards [eventually_ge_atTop S] with Λ hΛ
   exact norm_conj_rotation_sub_le hC hcl hH hHs hl hκ' h hn hlam1 hHf1 hSn hΛ hX
+
+/-- **Conservation of a local charge in an infinite system.** Let `K ∈ 𝔄(S₀)` commute with `N` and
+with every operator that is kept by `𝒟` on a region with at most `R` sites that supports `H` and
+meets `S₀`. Then
+`‖τ_t(K) - K‖ ≤ 2 (λ₀ / λ) e^{(κ₀ - κ') |S₀|} ‖K‖ +
+  2 |t| |S₀| ‖K‖ (2^{-n} ‖V‖_{κ₀} + e^{-κ' (R + 1)} (‖D‖_{κ₀} + ‖V‖_{κ₀}))`
+for the dynamics `τ` of `λ N + H` in infinite volume. This is
+`ManyBody.LocalBlockSplitting.norm_flow_local_charge_sub_le` in infinite volume. -/
+theorem norm_dynamics_local_charge_sub_le {n : ℕ} (hN : ∀ Λ, IsSelfAdjoint (N Λ))
+    (hHf : HasFiniteNorm κ₀ H) (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
+    (hlam : n * C.scale H κ₀ κ' ≤ lam) {P : Finset V → Prop} (hP : SupportedOn P H)
+    (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂)) {S₀ : Finset V}
+    (hS : S₀.Nonempty) {K : 𝔄.quasiLocal} (hK : (K : A) ∈ 𝔄.region S₀)
+    (hKN : ∀ᶠ Λ in atTop, Commute (N Λ) (K : A)) {R : ℕ}
+    (hsep : ∀ Z, P Z → ¬Disjoint Z S₀ → #Z ≤ R →
+      ∀ X ∈ 𝔄.region Z, C.diag Z X = X → Commute X (K : A))
+    (hG : HasDynamics 𝔄 fun Λ ↦ lam • N Λ + totalOn Λ H) (t : ℝ) :
+    ‖(hG.dynamics t K : A) - K‖ ≤
+      2 * (C.scale H κ₀ κ' / lam) * Real.exp ((κ₀ - κ') * #S₀) * ‖(K : A)‖ +
+      2 * |t| * #S₀ * ‖(K : A)‖ * ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) +
+        Real.exp (-(κ' * (R + 1))) * (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+          localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)))) := by
+  refine hG.norm_dynamics_sub_le ?_
+  filter_upwards [hKN, eventually_ge_atTop S₀] with Λ h1 h3
+  exact norm_flow_local_charge_sub_le hC (hN Λ) hcl hH hHs hl hκ' h hn hlam hHf hP hPu hS h3 hK h1
+    (fun Z _ ↦ hsep Z) t
+
+end LocalBlockSplitting
+
+namespace CommutatorSolution
+
+open LocalSplitting
+
+variable {N : Finset V → A} {C : CommutatorSolution 𝔄 N c M} (hC : C.IsStar)
+  (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) {H : Finset V → A} (hH : IsLocal 𝔄 H)
+  (hHs : star H = H) {κ₀ κ' lam : ℝ}
+include hC hcl hH hHs
 
 /-- **The dynamics of local observables of an infinite system, up to exponentially long times.** On
 a graph whose balls of radius `r` around the sites of `S₀` have at most `b (1 + r)^d` sites, let `H`
@@ -214,46 +252,20 @@ theorem exists_dynamics_approx (hN : ∀ Λ, IsSelfAdjoint (N Λ)) (hHf : HasFin
     (hG : HasDynamics 𝔄 fun Λ ↦ lam • N Λ + totalOn Λ H) :
     ∃ D' : Finset V → A, IsLocal 𝔄 D' ∧ star D' = D' ∧ SupportedOn (IsConnectedIn Γ) D' ∧
       (∀ Z Λ, Z ⊆ Λ → Commute (N Λ) (D' Z)) ∧
-      localNorm κ' (D' - fun Z ↦ C.diag (H Z)) ≤
-        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ∧
+      localNorm κ' (D' - fun Z ↦ C.diag Z (H Z)) ≤
+        C.scale H κ₀ κ' / (2 * lam) * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ∧
       ∀ (hD : HasDynamics 𝔄 fun Λ ↦ lam • N Λ + totalOn Λ D') {S₀ : Finset V} {b : ℝ} {d : ℕ},
         HasBallGrowth Γ S₀ b d → ∀ B : 𝔄.quasiLocal,
           (∀ᶠ Λ in atTop, ∀ s : ℝ, flow (N Λ) s (B : A) ∈ 𝔄.region S₀) → ∀ t,
           ‖(hG.dynamics t B : A) - hD.dynamics t B‖ ≤
-            4 * ‖(B : A)‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) *
+            4 * ‖(B : A)‖ * localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) *
               (2 * c / lam + |t| * Real.exp (-(Real.log 2 * (lam / C.scale H κ₀ κ')))) *
-              (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-                localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)) := by
+              (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+                localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)) := by
   obtain ⟨D', h1, h2, h3, h4, h5, h6⟩ :=
     exists_local_approx hC hcl hH hHs hN hHf hP hμ0 hμ h h0 hlam
   exact ⟨D', h1, h2, h3, h4, h5, fun hD S₀ b d hball B hB t ↦
     hG.norm_dynamics_sub_dynamics_le hD (hB.mono fun Λ hΛ ↦ h6 hball Λ B hΛ t)⟩
-
-/-- **Conservation of a local charge in an infinite system.** Let `K ∈ 𝔄(S₀)` commute with `N` and
-with every operator that commutes with `N` in the regions with at most `R` sites that support `H`
-and meet `S₀`. Then
-`‖τ_t(K) - K‖ ≤ 2 (λ₀ / λ) e^{(κ₀ - κ') |S₀|} ‖K‖ +
-  2 |t| |S₀| ‖K‖ (2^{-n} ‖V‖_{κ₀} + e^{-κ' (R + 1)} (‖D‖_{κ₀} + ‖V‖_{κ₀}))`
-for the dynamics `τ` of `λ N + H` in infinite volume. This is
-`ManyBody.CommutatorSolution.norm_flow_local_charge_sub_le` in infinite volume. -/
-theorem norm_dynamics_local_charge_sub_le {n : ℕ} (hN : ∀ Λ, IsSelfAdjoint (N Λ))
-    (hHf : HasFiniteNorm κ₀ H) (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
-    (hlam : n * C.scale H κ₀ κ' ≤ lam) {P : Finset V → Prop} (hP : SupportedOn P H)
-    (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂)) {S₀ : Finset V}
-    (hS : S₀.Nonempty) {K : 𝔄.quasiLocal} (hK : (K : A) ∈ 𝔄.region S₀)
-    (hKN : ∀ᶠ Λ in atTop, Commute (N Λ) (K : A)) {R : ℕ}
-    (hsep : ∀ᶠ Λ in atTop, ∀ Z ⊆ Λ, P Z → ¬Disjoint Z S₀ → #Z ≤ R →
-      ∀ X ∈ 𝔄.region Z, Commute (N Λ) X → Commute X (K : A))
-    (hG : HasDynamics 𝔄 fun Λ ↦ lam • N Λ + totalOn Λ H) (t : ℝ) :
-    ‖(hG.dynamics t K : A) - K‖ ≤
-      2 * (C.scale H κ₀ κ' / lam) * Real.exp ((κ₀ - κ') * #S₀) * ‖(K : A)‖ +
-      2 * |t| * #S₀ * ‖(K : A)‖ * ((1 / 2) ^ n * localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) +
-        Real.exp (-(κ' * (R + 1))) * (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-          localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)))) := by
-  refine hG.norm_dynamics_sub_le ?_
-  filter_upwards [hKN, hsep, eventually_ge_atTop S₀] with Λ h1 h2 h3
-  exact norm_flow_local_charge_sub_le hC (hN Λ) hcl hH hHs hl hκ' h hn hlam hHf hP hPu hS h3 hK h1
-    h2 t
 
 end CommutatorSolution
 

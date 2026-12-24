@@ -68,15 +68,16 @@ noncomputable def periodic (hN : IsSelfAdjoint N)
     (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄 N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
     CommutatorSolution 𝔄 (fun _ ↦ N) (Real.pi / 2) where
-  diag := PeriodicAverage.average N
-  prim := PeriodicAverage.primitive N
+  diag _ := PeriodicAverage.average N
+  prim _ := PeriodicAverage.primitive N
   nonneg := by positivity
-  commute_diag _ X _ := PeriodicAverage.commute_average_self X hper
-  diag_diag X := PeriodicAverage.average_of_commute
+  commute_diag _ _ _ X _ := PeriodicAverage.commute_average_self X hper
+  diag_diag _ X := PeriodicAverage.average_of_commute
     (PeriodicAverage.commute_average_self X hper).symm
-  lie_prim _ X _ := PeriodicAverage.lie_primitive X hper
-  norm_diag_le X := PeriodicAverage.norm_average_le X hN
-  norm_prim_le X := PeriodicAverage.norm_primitive_le X hN
+  lie_prim _ _ _ X _ := PeriodicAverage.lie_primitive X hper
+  one_le := le_rfl
+  norm_diag_le _ X := (PeriodicAverage.norm_average_le X hN).trans_eq (one_mul _).symm
+  norm_prim_le _ X := PeriodicAverage.norm_primitive_le X hN
   diag_mem Z X hX := by
     obtain ⟨M, hM, h⟩ := hloc Z
     have := PeriodicAverage.average_mem (hcl Z) hM hX (h M hM) (h X hX)
@@ -89,22 +90,23 @@ noncomputable def periodic (hN : IsSelfAdjoint N)
 theorem isStar_periodic (hN : IsSelfAdjoint N)
     (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄 N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) : (periodic hN hper hloc hcl).IsStar :=
-  ⟨fun X ↦ PeriodicAverage.star_average X hN, fun X ↦ PeriodicAverage.star_primitive X hN⟩
+  ⟨fun _ X ↦ PeriodicAverage.star_average X hN, fun _ X ↦ PeriodicAverage.star_primitive X hN⟩
 
 /-- **The solution for a generator with the spectral gap `Δ`**, with the constant `π / (2 Δ)`. -/
 noncomputable def ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ)
     (hgap : GapAverage.HasGap N Δ) (hloc : IsLocallyGenerated 𝔄 N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
     CommutatorSolution 𝔄 (fun _ ↦ N) (Real.pi / (2 * Δ)) where
-  diag := GapAverage.average hN hΔ
-  prim := GapAverage.primitive hN hΔ
+  diag _ := GapAverage.average hN hΔ
+  prim _ := GapAverage.primitive hN hΔ
   nonneg := by positivity
-  commute_diag _ X _ := GapAverage.commute_average_self hN hΔ X hgap
-  diag_diag X := GapAverage.average_of_commute hN hΔ
+  commute_diag _ _ _ X _ := GapAverage.commute_average_self hN hΔ X hgap
+  diag_diag _ X := GapAverage.average_of_commute hN hΔ
     (GapAverage.commute_average_self hN hΔ X hgap).symm
-  lie_prim _ X _ := GapAverage.lie_primitive hN hΔ X
-  norm_diag_le X := GapAverage.norm_average_le hN hΔ X hgap
-  norm_prim_le X := GapAverage.norm_primitive_le hN hΔ X
+  lie_prim _ _ _ X _ := GapAverage.lie_primitive hN hΔ X
+  one_le := le_rfl
+  norm_diag_le _ X := (GapAverage.norm_average_le hN hΔ X hgap).trans_eq (one_mul _).symm
+  norm_prim_le _ X := GapAverage.norm_primitive_le hN hΔ X
   diag_mem Z X hX := by
     obtain ⟨M, hM, h⟩ := hloc Z
     exact GapAverage.average_mem hN hΔ (hcl Z) hM hX (h M hM) (h X hX)
@@ -115,7 +117,7 @@ noncomputable def ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ)
 theorem isStar_ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
     (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
     (ofGap hN hΔ hgap hloc hcl).IsStar :=
-  ⟨GapAverage.star_average hN hΔ, GapAverage.star_primitive hN hΔ⟩
+  ⟨fun _ ↦ GapAverage.star_average hN hΔ, fun _ ↦ GapAverage.star_primitive hN hΔ⟩
 
 end CommutatorSolution
 

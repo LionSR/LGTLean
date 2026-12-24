@@ -161,28 +161,6 @@ theorem secondQHom_apply (M : Matrix n n ℂ) : secondQHom M = secondQ M :=
 theorem secondQ_vacuum (M : Matrix n n ℂ) : secondQ M (1 : Fock n) = 1 := by
   rw [secondQ_apply, map_one]
 
-/-- `c_a Λ(M) = Λ(M) Σ_b M_{ab} c_b`, for every matrix `M`. -/
-theorem c_mul_secondQ (M : Matrix n n ℂ) (a : n) :
-    c a * secondQ M = secondQ M * ∑ b, M a b • c b := by
-  have key : ∀ (d : Module.Dual ℂ (n → ℂ)) (x : Fock n),
-      contractLeft (Q := 0) d (ExteriorAlgebra.map (Matrix.toLin' M) x) =
-        ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) (d ∘ₗ Matrix.toLin' M) x) :=
-      fun d x ↦ by
-    induction x using CliffordAlgebra.left_induction with
-    | algebraMap r => simp
-    | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-    | ι_mul m x hx =>
-      rw [map_mul, ExteriorAlgebra.map_apply_ι, contractLeft_ι_mul, contractLeft_ι_mul, hx, map_sub,
-        map_smul, map_mul, ExteriorAlgebra.map_apply_ι, LinearMap.comp_apply]
-  have hd : coord a ∘ₗ Matrix.toLin' M = ∑ b, M a b • coord b := by
-    ext v
-    simp [Matrix.mulVec, dotProduct]
-  refine LinearMap.ext fun x ↦ ?_
-  change contractLeft (Q := 0) (coord a) (ExteriorAlgebra.map (Matrix.toLin' M) x) = _
-  rw [key, hd, map_sum]
-  simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp]
-  rfl
-
 /-- The matrix `M` is the identity on the modes `S`: its rows and columns in `S` are those of the
 identity. -/
 def IsOneOn (M : Matrix n n ℂ) (S : Set n) : Prop :=

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.FermionFockModes
+import LGTLean.Realization.FermionFockBasis
 
 /-!
 # The total number of fermions of a site
@@ -12,7 +12,7 @@ The number operator `N = Σ_a c†_a c_a` of a site of fermions with colours `n`
 (`LGT.FermionFock.totalNumber`), on the Fock space `Λ(ℂⁿ)` itself. Creation raises it by one,
 annihilation lowers it by one, it commutes with the parity, and it commutes with the second
 quantization `Λ(M)` of every matrix `M`, invertible or not. So mass terms `m N` are gauge invariant
-for every representation of every group.
+for every representation of every group (`LGT.FermionFock.totalNumber_mem_invariants`).
 
 In the occupation basis `N` is diagonal, `N |s⟩ = |s| |s⟩` (`LGT.FermionFock.totalNumber_basis`).
 
@@ -24,7 +24,6 @@ Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, `KogutSusskindHamiltonian`, l
 * `LGT.FermionFock.totalNumber_mul_cdag`, `LGT.FermionFock.totalNumber_mul_c` — `N c†_a =
   c†_a (N + 1)` and `N c_a = c_a (N - 1)`.
 * `LGT.FermionFock.commute_totalNumber_secondQ` — `N Λ(M) = Λ(M) N`.
-* `LGT.FermionFock.totalNumber_mem_invariants` — `N` is gauge invariant.
 -/
 
 noncomputable section
@@ -81,11 +80,6 @@ theorem commute_totalNumber_secondQ (M : Matrix n n ℂ) :
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   rw [mul_assoc, c_mul_secondQ, ← Finset.mul_sum, Finset.mul_sum]
   simp only [mul_smul_comm]
-
-/-- **The number of fermions is gauge invariant**, for every representation of every group. -/
-theorem totalNumber_mem_invariants {G : Type*} [Group G] (D : G →* Matrix n n ℂ) :
-    totalNumber n ∈ (matter D).invariants :=
-  (Matter.mem_invariants_iff _).mpr fun g ↦ (commute_totalNumber_secondQ (D g)).symm
 
 /-- `N |s⟩ = |s| |s⟩` for the occupation basis vector of the set `s` of colours. -/
 theorem totalNumber_basis {n : Type*} [Fintype n] [LinearOrder n] (s : Finset n) :

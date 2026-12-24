@@ -20,7 +20,7 @@ is that of its inverse. The two printed corrections are one state. If both are k
 value to first order is `z⁴`, and not the printed `z⁴/2`, which belongs to `Ω + (z⁴/4) 𝒲 Ω`. See
 `docs/paper-gaps/zwbc16_plaquette_expansion.tex`.
 
-The coefficient `z⁴/4` itself is that of the source and is not derived here.
+The coefficient `z⁴/4` itself is derived in `LGTLean/Examples/PEPS/PlaquetteCoefficient.lean`.
 
 Source: arXiv:1607.08115 (`SU2PEPS.tex`), lines 1572–1582.
 

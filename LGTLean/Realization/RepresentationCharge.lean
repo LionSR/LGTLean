@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Realization.FermionBilinear
-import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.HolonomyDerivative
 
 /-!
