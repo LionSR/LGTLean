@@ -44,7 +44,7 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 `V_{W'}(θ)` (lines 1290–1353), the steps `W'_k` of the complete sequence (lines 1379–1451), and
 appendix B, `App:B` (lines 1758–1819).
 
-**Local fix (twisted phases)** and **Scope restriction (torus):** as in
+**Local fix (twisted phases)** and **Local fix (holonomies):** as in
 `LGTLean.Reduction.Digital.PhaseCancellation`, the twists are the corrected ones
 (`LGT.Digital.phaseFactor`), and on the `L × L` torus the potential is removed by `V` when its
 holonomies `e^{iLθ}`, `e^{iLθ'}` are trivial. **Scope restriction (finite groups,

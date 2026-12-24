@@ -28,7 +28,7 @@ configurations: a group element on every link and a set of occupied colours at e
 The hypotheses of the complete digital step `LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`
 are properties of this model, as in the one-dimensional case: the controlled gauge transformation
 `𝒰_W = Σ_g |g⟩⟨g| ⊗ θ_g` of each link realizes `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` for the spinors of all
-colours (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), and the parity and the mass term are
+colours (`LGT.GaugeSystem.IsGaugeMatterUnit.conj_hoppingTerm`), and the parity and the mass term are
 gauge invariant (`LGT.FermionFock.parity_mem_basisMatter_invariants`,
 `LGT.FermionFock.number_mem_basisMatter_invariants`). So the result is unconditional: `n` digital
 time steps of time `t/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as `e^{-iHt}` up to an error of order `1/n`
@@ -48,10 +48,10 @@ Hamiltonian (lines 389–425), the parts and the Trotter formula (lines 430–45
 steps (lines 613–686), `EqSeq` (lines 703–709) and the Trotter error `EqSuzuki1`
 (lines 1478–1484).
 
-**Scope restriction (finite groups, even torus):** the source treats compact groups; here the
-group is finite, with links in the group-element basis, and the lattice is the `L × L` torus with
-`L` even, as in `LGTLean.Reduction.Digital.Sequence`. The representation of the matter is
-arbitrary, not necessarily irreducible. Documented in
+**Scope restriction (finite groups):** the source treats compact groups; here the group is
+finite, with links in the group-element basis, as in `LGTLean.Reduction.Digital.Plaquette`. The
+lattice is the `L × L` torus with `L` even, where the parities of the source are defined. The
+representation of the matter is arbitrary, not necessarily irreducible. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions

@@ -254,15 +254,17 @@ Notes:
   product over the links after each link of the path; the `ℤ₂` construction of Section 4 is
   formalized on the source's open lattice through an outside vertex. General Wilson loops and
   strings, and periodic lattices, are extensions of the source.
-- `zfrc16_stator_plaquette.tex` (scope restriction, open): the stators of
-  arXiv:1607.08121 (lines 455–499) are formalized for finite-dimensional
-  spaces, and the digital plaquette step (lines 501–551) for a finite group
-  and any path, exactly; the operator `𝒰_pe` of `Upedef` (lines 583–585)
-  applies the controlled interactions in the order opposite to `S_□`
-  (line 524), which changes the holonomy for a nonabelian group, and the
-  final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant. The
-  gauge–matter step (lines 613–697) is formalized for a finite group, with
-  `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
+- `zfrc16_stator_plaquette.tex` (scope restriction, open; the rest is outside the
+  scope of the library): the digital plaquette step of arXiv:1607.08121
+  (lines 501–611) is formalized for a finite group and any path, exactly; for an
+  infinite compact group the control state `|e⟩` is not a vector of `L²(G)`. The
+  stators of lines 455–499 are formalized for arbitrary Hilbert spaces, and the
+  gauge–matter interaction also for compact groups. The operator `𝒰_pe` of
+  `Upedef` (lines 583–585) applies the controlled interactions in the order
+  opposite to `S_□` (line 524), which changes the holonomy for a nonabelian
+  group, and the final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant. The
+  gauge–matter step (lines 613–697) is formalized with `𝒰_W` the controlled
+  gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
   `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
   commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
   interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 849 is `e^{-i (N/2π) log Q log P̃}`,

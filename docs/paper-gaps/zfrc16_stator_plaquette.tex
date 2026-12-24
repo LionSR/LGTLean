@@ -71,10 +71,22 @@ steps 1(a)--1(f) of the complete sequence are lines 1379--1397.
 
 \section{Scope restriction}
 
-The formalization (\texttt{LGTLean/Reduction/Digital/Stator.lean}) takes
-$\mathcal H_A$ and $\mathcal H_B$ finite-dimensional, with operators as
-matrices, so that $e^{-iH't}$ is the matrix exponential. The source allows
-arbitrary Hilbert spaces, in particular the link spaces of a compact Lie group.
+What remains restricted is the plaquette step for an infinite compact group.
+There the control starts in $|\widetilde e\rangle$, which is not a vector of
+$L^2(G)$, and the group element stator $\int dg\,|g\rangle\langle g|\otimes
+|g\rangle$ is not a bounded map; the identities of lines 501--611 are proved
+for finite groups. This is outside the scope of the library, which treats
+compact groups by operators on finitely supported wave functions in the flux
+or representation basis.
+
+The stators of lines 455--499 are formalized for arbitrary Hilbert spaces
+$\mathcal H_A$ and $\mathcal H_B$, with the completed tensor product as joint
+space and bounded operators
+(\texttt{LGTLean/Reduction/Digital/StatorHilbert.lean}). There
+$\sum_iM_i^\dagger M_i=1_A$ holds in the weak operator topology, the sum
+running over a Hilbert basis of $\mathcal H_B$. The finite-dimensional
+statements, for matrices over a commutative ring, are in
+\texttt{LGTLean/Reduction/Digital/Stator.lean}.
 The eigenoperator relation is used without the Hermiticity of $H'$ (line 479),
 and products of pairs are pairs with the factors in the same order on both
 sides: $\Theta_B\Theta'_BS=S\Theta_A\Theta'_A$. Besides the exponential, every
@@ -112,11 +124,15 @@ transform $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$, for every $N$; the source
 gives $V_D$ only through $Q=V_D^\dagger PV_D$.
 
 The gauge--matter interaction
-(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is formalized for a
-finite group, whose group-element states are complete orthogonal
-idempotents $P_g$ of the link algebra with $U_{mn}=\sum_gD(g)_{mn}P_g$; the
-source also treats compact Lie groups, where $\mathcal U_W=e^{i\hat\phi^aQ^a}$
-(lines 628--633). The matter is any matter of the abstract gauge system, and
+(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is any unit with the
+relations of lines 635--639 that commutes with the other matter and the link
+variables. For a finite group it is $\sum_gP_g\theta_g$ for complete
+orthogonal idempotents $P_g$ of the link algebra with
+$U_{mn}=\sum_gD(g)_{mn}P_g$. For an arbitrary group it is the image of the
+function $g\mapsto\theta_g$ under the action of functions of $g$ on the link
+(\texttt{LGTLean/Reduction/Digital/GaugeMatterFunction.lean}); for a compact
+group the link is $L^2(G)$ with the multiplication operators
+(\texttt{LGTLean/Realization/CompactLink.lean}). The matter is any matter of the abstract gauge system, and
 the tunnelling terms are those of Jordan--Wigner fermions on a linearly
 ordered set of vertices. The parallel step holds for any finite set of links
 that start at distinct vertices none of which ends a link of the set. The
@@ -152,7 +168,8 @@ $VB_kV^{-1}=\zeta_k^{-1}B_k$; the existence of numbers $u_x$ with
 $\zeta_k=u_x/u_y$ on every link from $x$ to $y$ of the set $k$, which gives
 such a $V=\prod_xu_x^{n_x}$, is proved on the $L\times L$ torus. That the
 hops of the model satisfy the relations and that $\prod_xu_x^{n_x}$ is such
-a $V$ on the configuration matrices is not formalized.
+a $V$ on the configuration matrices is proved for the models
+(\texttt{LGTLean/Models/FiniteGroupFermion/ColourPhaseCancellation.lean}).
 
 The complete step on one model
 (\texttt{LGTLean/Reduction/Digital/FullStep.lean}) takes the observables to
@@ -433,7 +450,11 @@ are the signs $\pm1$ of the ordered exterior products.
 
 \texttt{Matrix.IsStatorEigenpair.exp} and
 \texttt{Matrix.IsStatorEigenpair.digital\_evolution} prove lines 479--499 in
-finite dimensions. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
+finite dimensions. \texttt{LGT.Stator.exp\_onAncilla\_comp} and
+\texttt{LGT.Stator.digital\_evolution} prove them for arbitrary Hilbert
+spaces, \texttt{LGT.Stator.norm\_stator\_apply} is the isometry, and
+\texttt{LGT.Stator.hasSum\_attach\_kraus} and
+\texttt{LGT.Stator.hasSum\_inner\_kraus} are the Kraus expansion. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
 controlled interactions along any path translates the control by the holonomy,
 \texttt{LGT.Digital.isStatorEigenpair\_magnetic} is \texttt{eigrelplaq}, and
 \texttt{LGT.Digital.squarePlaquette\_magnetic\_evolution} proves that the
@@ -453,9 +474,10 @@ $W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly.
 \texttt{LGT.Digital.isStatorEigenpair\_pStator} are the $\mathbb Z_N$
 Q-stator and P-stator relations.
 
-\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} is lines 635--639,
-\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_hoppingTerm} is
-\texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} (finite groups) and
+\texttt{LGT.CompactGroup.exists\_isGaugeMatterUnit} (compact groups) are
+lines 635--639, \texttt{LGT.GaugeSystem.IsGaugeMatterUnit.conj\_hoppingTerm}
+is \texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
 one link, and \texttt{LGT.GaugeSystem.parallelGaugeMatter\_evolution} the
 parallel step of lines 667--684. \texttt{LGT.Digital.stator\_gaugeMatter\_sequence}
 is lines 688--697. \texttt{LGT.Digital.step\_digitalOrder} is
@@ -566,7 +588,7 @@ with $n_x$ the number $|s_x|$ of occupied colours at $x$ and
 $V=\prod_xu_x^{|s_x|}$
 (\texttt{LGTLean/Models/FiniteGroupFermion/ColourPhaseCancellation.lean}).
 
-Not formalized: arbitrary Hilbert spaces and compact groups; the atomic
+Not formalized: the plaquette step for infinite compact groups; the atomic
 implementation (scattering Hamiltonians, timings).
 
 \end{document}

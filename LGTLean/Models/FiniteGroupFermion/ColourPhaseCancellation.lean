@@ -34,7 +34,7 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 `V_{W'}(θ)` (lines 1290–1353), the steps `W'_k` of the complete sequence (lines 1379–1451), and
 appendix B, `App:B` (lines 1758–1819).
 
-**Local fix (twisted phases)**, **Scope restriction (torus)** and **Scope restriction (finite
+**Local fix (twisted phases)**, **Local fix (holonomies)** and **Scope restriction (finite
 groups, even torus):** as in `LGTLean.Models.FiniteGroupFermion.PhaseCancellation` and
 `LGTLean.Models.FiniteGroupFermion.Colour`: the twists are the corrected ones
 (`LGT.Digital.phaseFactor`), the potential is removed when its holonomies `e^{iLθ}`, `e^{iLθ'}`

@@ -192,6 +192,7 @@ import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
 import LGTLean.Realization.CompactFourier
+import LGTLean.Realization.CompactLink
 import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
@@ -246,6 +247,7 @@ import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
+import LGTLean.Reduction.Digital.GaugeMatterFunction
 import LGTLean.Reduction.Digital.GaugeMatterStator
 import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.Magnetic
@@ -253,6 +255,7 @@ import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.Plaquette
 import LGTLean.Reduction.Digital.Sequence
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Reduction.Digital.StatorHilbert
 import LGTLean.Reduction.Digital.Trotter
 import LGTLean.Reduction.Digital.TrotterBoundary
 import LGTLean.Reduction.Digital.TrotterBoundaryPairs
