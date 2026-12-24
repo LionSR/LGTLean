@@ -296,7 +296,7 @@ theorem spinRep_kronecker_mul_cgPair (g : G) :
 
 /-- **The transposed Clebsch–Gordan matrix is an intertwiner** from the product representation
 onto the coupled one: `D(g) Cᵀ = Cᵀ (D(g) ⊗ D(g))`. Source: arXiv:1511.08426, Appendix A
-(lines 815–820). -/
+(lines 811–821). -/
 theorem spinRep_mul_transpose_cgPair (g : G) :
     spinRep ρ t g * (cgPair s₁ s₂ t)ᵀ = (cgPair s₁ s₂ t)ᵀ * (spinRep ρ s₁ g ⊗ₖ spinRep ρ s₂ g) := by
   ext ⟨k, b⟩ x
