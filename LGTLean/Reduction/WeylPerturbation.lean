@@ -41,7 +41,7 @@ QICLean pin, together with `LGT.Feshbach`.
 Source: the rotor limit of Zohar, Cirac and Reznik, arXiv:1503.02312, lines 1786–1793 (the
 regime "where the expectation value, as well as the uncertainty of `δ` are much smaller than
 `N₀`") and lines 1809–1811 (the electric energy from local scattering). Weyl's perturbation
-bound: R. Bhatia, *Matrix Analysis*, Cor. III.2.6.
+bound: R. Bhatia, *Matrix Analysis*, section III.2.
 
 ## Main definitions
 
@@ -129,7 +129,7 @@ theorem eigenvalues_le_add_of_re_inner_le {S : E →ₗ[ℂ] E} {T : F →ₗ[�
 
 /-- **Weyl's perturbation bound up to a unitary**: if `‖T W x - W S x‖ ≤ η ‖x‖` for a unitary `W`
 and every `x`, the eigenvalues of `S` and `T`, sorted decreasingly, differ by at most `η` index by
-index. Bhatia, *Matrix Analysis*, Cor. III.2.6, for `W = 1`. -/
+index. Bhatia, *Matrix Analysis*, section III.2, for `W = 1`. -/
 theorem abs_eigenvalues_sub_le_of_isometry {S : E →ₗ[ℂ] E} {T : F →ₗ[ℂ] F} (hS : S.IsSymmetric)
     (hT : T.IsSymmetric) (hE : Module.finrank ℂ E = n) (W : E ≃ₗᵢ[ℂ] F) {η : ℝ}
     (hη : ∀ x, ‖T (W x) - W (S x)‖ ≤ η * ‖x‖) (i : Fin n) :
@@ -153,7 +153,7 @@ variable {S T : F →ₗ[ℂ] F}
 
 /-- **Weyl's perturbation bound** for symmetric operators: if `‖(T - S) x‖ ≤ η ‖x‖` for every
 `x`, the eigenvalues of `S` and `T`, sorted decreasingly, differ by at most `η` index by index.
-Bhatia, *Matrix Analysis*, Cor. III.2.6. -/
+Bhatia, *Matrix Analysis*, section III.2. -/
 theorem abs_eigenvalues_sub_le (hS : S.IsSymmetric) (hT : T.IsSymmetric)
     (hn : Module.finrank ℂ F = n) {η : ℝ} (h : ∀ x, ‖(T - S) x‖ ≤ η * ‖x‖) (i : Fin n) :
     |hS.eigenvalues hn i - hT.eigenvalues hn i| ≤ η :=

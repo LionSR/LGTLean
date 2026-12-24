@@ -32,9 +32,8 @@ The proof is Duhamel's formula `δ(e^S) = Σ_k (ad S)^k (δ(S)) / (k + 1)! · e^
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `offH3` (line 913) and `Heff` (line 981), in finite dimension. Closed
-derivations: Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*,
-section 3.2.
+`longSWpaper_v5.tex`, `offH3` (line 913) and `Heff` (line 981), in finite dimension. The extension
+to closed derivations is not taken from a source.
 
 ## Main definitions
 
