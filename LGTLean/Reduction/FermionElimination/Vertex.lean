@@ -25,8 +25,8 @@ is the product of the operators `P` of the links after the link at `x` and after
 the order `h, v, h', v'` of the square lattice this is the factor `ξ_h = P_{x,2} P_{x,3} P_{x,4}
 P_{y,4}` of the source, and so for every lattice with ordered incident links.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 225–255 (`Ulocdef`, `Urtrans`, `sgnfactors`)
-and the appendix, lines 545–560.
+Source: Zohar and Cirac, arXiv:1805.05347, lines 226–255 (`Ulocdef`, `Urtrans`, `sgnfactors`)
+and the appendix, lines 543–566.
 
 ## Main definitions
 
@@ -216,7 +216,7 @@ theorem VertexRel.sublist {c : R} {L L' : List (R × R)} (h : VertexRel c L)
 /-- **The transformation of a link variable at one end.** Let the link sit at position `r` of the
 ordered list of links of `x`, with Majorana mode `ζ` and operator `P`. If `U` anticommutes with
 `P` and commutes with all other blocks, then `𝒰_x U 𝒰_x† = (∏_{i > r} P_i) · i c_x ζ · U`.
-Source: arXiv:1805.05347, lines 545–551. -/
+Source: arXiv:1805.05347, lines 543–551. -/
 theorem vertexConj_link {c ζ P U : R} {B A : List (R × R)}
     (h : VertexRel c (B ++ (ζ, P) :: A))
     (hUB : ∀ p ∈ B, Commute U (cOp c p.1) ∧ Commute U p.2)

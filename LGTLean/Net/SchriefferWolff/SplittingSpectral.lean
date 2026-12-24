@@ -26,8 +26,9 @@ Let `N` be a self-adjoint element of a C*-algebra. The splittings of this file
 In each case the generator `S(ε)` is antihermitian for self-adjoint `V`, the transformation is
 unitary, and the transformed operator `N + K(ε)` commutes with `N` (or with the projections of the
 clusters), and so does every term of the series of `K`: conservation of `N` to every order
-(`ManyBody.exists_unitary_commute_of_hasGap`, `ManyBody.exists_unitary_commute_of_periodic`,
-`ManyBody.exists_unitary_commute_of_clusters`).
+(`ManyBody.exists_unitary_commute_of_hasGap`, `ManyBody.exists_unitary_commute_of_clusters`). An
+operator with integer spectrum is the case `Δ = 1` of the first theorem
+(`LGT.HasIntegerSpectrum.hasGap`).
 
 The file states no gauge theory and belongs in QICLean. The two block statement is that of Bravyi,
 DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, `longSWpaper_v5.tex`, lines
@@ -42,8 +43,8 @@ DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, `longSWpaper_v
 ## Main results
 
 * `ManyBody.BlockSplitting.isReduced_ofLie` — a criterion for a reduced splitting.
-* `ManyBody.exists_unitary_commute_of_hasGap`, `ManyBody.exists_unitary_commute_of_periodic`,
-  `ManyBody.exists_unitary_commute_of_clusters` — the transformation.
+* `ManyBody.exists_unitary_commute_of_hasGap`, `ManyBody.exists_unitary_commute_of_clusters` — the
+  transformation.
 -/
 
 open Finset MeasureTheory
@@ -159,11 +160,6 @@ theorem BlockSplitting.mem_range_ofHasGap {X : A} :
   ⟨by rintro ⟨Y, rfl⟩; exact LGT.GapAverage.commute_average_self hN hΔ Y h,
     fun hX ↦ ⟨X, LGT.GapAverage.average_of_commute hN hΔ hX.symm⟩⟩
 
-/-- **Conservation of `N` to every order**: every term of the series of `K` commutes with `N`. -/
-theorem BlockSplitting.commute_effectiveCoeff_ofHasGap (n : ℕ) :
-    Commute N ((ofHasGap hN hΔ h).effectiveCoeff V n) :=
-  (mem_range_ofHasGap hN hΔ h).mp ⟨_, rfl⟩
-
 include hN hΔ h
 
 /-- **All eigenspaces are preserved at the same time**: if the points of the spectrum of the
@@ -213,47 +209,6 @@ theorem BlockSplitting.isReduced_ofPeriodic : (ofPeriodic hN hper).IsReduced :=
       LGT.PeriodicAverage.primitive_mul_left X (Commute.refl N),
       LGT.PeriodicAverage.primitive_mul_right X (Commute.refl N)]) fun X ↦
     LGT.PeriodicAverage.primitive_of_commute (LGT.PeriodicAverage.commute_average_self X hper).symm
-
-theorem BlockSplitting.hasBounds_ofPeriodic : (ofPeriodic hN hper).HasBounds 2 (π / 2) :=
-  hasBounds_two (by positivity) (fun X ↦ LGT.PeriodicAverage.norm_average_le X hN)
-    fun X ↦ LGT.PeriodicAverage.norm_primitive_le X hN
-
-/-- The range of `𝒟` consists of the elements that commute with `N`. -/
-theorem BlockSplitting.mem_range_ofPeriodic {X : A} :
-    X ∈ Set.range (ofPeriodic hN hper).diag ↔ Commute N X := by
-  refine ⟨by rintro ⟨Y, rfl⟩; exact LGT.PeriodicAverage.commute_average_self Y hper,
-    fun hX ↦ ⟨X, ?_⟩⟩
-  have h := LGT.PeriodicAverage.lie_primitive X hper
-  rw [LGT.PeriodicAverage.primitive_of_commute hX.symm, Ring.lie_def, zero_mul, mul_zero,
-    sub_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-/-- **Conservation of `N` to every order**: every term of the series of `K` commutes with `N`. -/
-theorem BlockSplitting.commute_effectiveCoeff_ofPeriodic (n : ℕ) :
-    Commute N ((ofPeriodic hN hper).effectiveCoeff V n) :=
-  (mem_range_ofPeriodic hN hper).mp ⟨_, rfl⟩
-
-/-- **Number conservation**: for a self-adjoint `N` with `exp (2 π i N) = 1`, a number operator for
-instance, and `15 π ‖V‖ ≤ 2` there is a unitary `e^S` with `e^S (N + V) e^{-S} = N + K`, where `K`
-commutes with `N`, together with all terms of its series. -/
-theorem exists_unitary_commute_of_periodic (hV : IsSelfAdjoint V) (hε : 15 * π * ‖V‖ ≤ 2) :
-    ∃ S K : A, star S = -S ∧ IsSelfAdjoint K ∧ Commute N K ∧ NormedSpace.exp S ∈ unitary A ∧
-      ‖S‖ ≤ π * ‖V‖ ∧ ‖K‖ ≤ 2 * ‖V‖ ∧
-      NormedSpace.exp S * (N + V) * NormedSpace.exp (-S) = N + K ∧
-      ∀ M, ‖K - ∑ n ∈ range (M + 1), (BlockSplitting.ofPeriodic hN hper).effectiveCoeff V n‖ ≤
-        2 * ‖V‖ * (15 * π / 2 * ‖V‖) ^ M := by
-  have hθ : 5 * (1 + 2) * (π / 2) * ‖V‖ = 15 * π / 2 * ‖V‖ := by ring
-  obtain ⟨S, K, h1, -, h3, h4, h5, h6, h7, h8, h9⟩ := BlockSplitting.exists_unitary
-    (BlockSplitting.isReduced_ofPeriodic hN hper) (BlockSplitting.hasBounds_ofPeriodic hN hper)
-    (fun X ↦ LGT.PeriodicAverage.norm_average_le X hN)
-    (fun X ↦ (LGT.PeriodicAverage.star_average X hN).symm)
-    (fun X ↦ by
-      change LGT.PeriodicAverage.primitive N (star X) =
-        -star (LGT.PeriodicAverage.primitive N X)
-      rw [LGT.PeriodicAverage.star_primitive X hN, neg_neg]) hV (by linarith)
-  rw [hθ] at h9
-  exact ⟨S, K, h1, h3, (BlockSplitting.mem_range_ofPeriodic hN hper).mp h4, h5,
-    h6.trans_eq (by ring), h7, h8, h9⟩
 
 end Periodic
 

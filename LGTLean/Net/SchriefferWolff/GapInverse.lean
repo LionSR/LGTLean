@@ -23,10 +23,11 @@ and for any position of the two parts of the spectrum, with the constant `κ` th
 This file constructs `L` with `κ = 1 / Δ` when one part of the spectrum lies in a ball and the
 other outside the concentric ball of radius larger by `Δ`: from bounded data for a derivation
 (`ManyBody.exists_isDerivationInverse`), and for an element `H₀` of a C*-algebra
-(`ManyBody.exists_isGapInverse`), in particular for the part of the spectrum in any interval
-(`ManyBody.exists_isGapInverse_of_ordConnected`). For two parts in general position the best
-constant is not `1 / Δ` (`Matrix.InterlacedSylvester.counterexample` in QICLean is a
-counterexample) but `π / (2 Δ)`, which `ManyBody.exists_isGapInverse_of_hasSpectralGap`, in
+(`ManyBody.exists_isGapInverse`), in particular for the part of the spectrum in any interval,
+bounded or not (`ManyBody.HasSpectralGap.isBallSeparated_of_ordConnected`), as in the source. For
+two parts in general position the best constant is not `1 / Δ`
+(`Matrix.InterlacedSylvester.counterexample` in QICLean is a counterexample) but `π / (2 Δ)`, which
+`ManyBody.exists_isGapInverse_of_hasSpectralGap`, in
 `LGTLean.Net.SchriefferWolff.GeneralGapInverse`, gives.
 
 The proof solves `(H₀ - c) Y - Y (H₀ - c) = p₀ X (1 - p₀)` by the geometric series
@@ -52,8 +53,7 @@ elements `⟨i|𝒪(X)|j⟩ / (E_i - E_j)` in an eigenbasis of `H₀`. The sourc
   `δ(Y) = 𝒪(X)`.
 * `ManyBody.IsDerivationInverse.apply_star` — `L (X*) = -(L X)*`.
 * `ManyBody.exists_isDerivationInverse` — existence for a derivation.
-* `ManyBody.exists_isGapInverse`, `ManyBody.exists_isGapInverse_of_ordConnected` — existence,
-  with `κ = 1 / Δ`.
+* `ManyBody.exists_isGapInverse` — existence, with `κ = 1 / Δ`.
 -/
 
 open Set
@@ -391,11 +391,5 @@ theorem exists_isGapInverse {s : Set ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hH : IsSelf
     refine ⟨L, ?_⟩
     have := hL.one_sub
     rwa [spectralProj_compl hH hs hΔ, sub_sub_cancel] at this
-
-/-- The case of the source: the part of the spectrum in an interval, bounded or not. -/
-theorem exists_isGapInverse_of_ordConnected {s : Set ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
-    (hH : IsSelfAdjoint H₀) (h : HasSpectralGap H₀ s Δ) (hs : s.OrdConnected) :
-    ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s H₀) H₀ Δ⁻¹ L :=
-  exists_isGapInverse hΔ hH (h.isBallSeparated_of_ordConnected hs)
 
 end ManyBody

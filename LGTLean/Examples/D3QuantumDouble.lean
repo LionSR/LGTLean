@@ -22,7 +22,7 @@ therefore has dimension eight, the number of anyon types of `D(D₃)`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 603–605 (the ground state of the magnetic
 Hamiltonian of a finite group is that of Kitaev's quantum double) and lines 645–678 (the group
-`D₃`); Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1098, the `D₃` lattice
+`D₃`); Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095, the `D₃` lattice
 gauge theory. The torus degeneracy is not stated in these sources (Kitaev, Ann. Phys. 303 (2003)
 2); here it is computed.
 

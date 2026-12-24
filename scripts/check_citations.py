@@ -15,6 +15,13 @@ For every Lean file, note and document the script reports
 * a line number beyond the end of the source to which the passage refers.
 
 It cannot tell whether a passage says what is claimed: that is read by hand.
+With ``--warnings`` it also lists citations that are likely to be imprecise,
+which are counted but are not problems:
+
+* a range that begins or ends in the middle of a displayed equation or a
+  figure and goes beyond it;
+* a single line that is empty or only begins or ends an environment.
+
 A paper that has not been downloaded is reported once and its citations are
 skipped. The exit status is 1 if there is a problem.
 """
@@ -39,8 +46,46 @@ LOCATED = re.compile(r"`([A-Za-z][\w:'*+-]*)`\s*(?:\(|,\s*)(?:lines?|L\.)\s+\d+"
 OPERATOR = re.compile(r"[A-Za-z]|[A-Za-z]_\w+")
 
 
-def load(papers: Path) -> dict[str, tuple[set[str], int, str]]:
-    """The labels, the greatest number of lines of a file, and the text, for each paper."""
+DISPLAY = r"(?:equation|align|alignat|eqnarray|gather|multline|displaymath|subequations|figure|table)"
+BEGIN = re.compile(r"\\begin\{" + DISPLAY + r"\*?\}|\\be(?:a|q|qa|qn|al)?(?![A-Za-z])|^\s*\\\[")
+END = re.compile(r"\\end\{" + DISPLAY + r"\*?\}|\\ee(?:a|q|qa|qn|al)?(?![A-Za-z])|\\\]\s*[.,;]?\s*$")
+FRAME = re.compile(r"\\(?:begin|end|label|nonumber|be|ee|bea|eea|beq|eeq)(?![A-Za-z])(?:\{[^}]*\}|\[[^]]*\])*|%.*|[\s.,;\[\]\\{}]")
+
+
+def displays(lines: list[str]) -> list[tuple[int, int]]:
+    """The first and last lines, counted from 1, of the outermost displays and figures."""
+    result, depth, first = [], 0, 0
+    for k, line in enumerate(lines, 1):
+        if re.search(r"\\(?:new|renew|provide)command|\\def\\", line):
+            continue
+        for _ in BEGIN.finditer(line):
+            first = k if depth == 0 else first
+            depth += 1
+        for _ in END.finditer(line):
+            depth = max(depth - 1, 0)
+            if depth == 0 and first:
+                result.append((first, k))
+                first = 0
+    return result
+
+
+def imprecise(first: int, last: int, lines: list[str], shown: list[tuple[int, int]]) -> str | None:
+    """Why the lines ``first``--``last`` of a source are unlikely to be the passage meant."""
+    def frame(a: int, b: int) -> bool:
+        return all(not FRAME.sub("", line) for line in lines[a - 1:b])
+
+    if first == last:
+        return "which has no content" if frame(first, first) and "label" not in lines[first - 1] else None
+    for a, b in shown:
+        if a < first <= b < last and not frame(a, first - 1):
+            return f"which begins within the display of lines {a}–{b}"
+        if first < a <= last < b and not frame(last + 1, b):
+            return f"which ends within the display of lines {a}–{b}"
+    return None
+
+
+def load(papers: Path) -> dict[str, tuple[set[str], int, str, list]]:
+    """The labels, the greatest number of lines of a file, the text, and the displays of each file."""
     result = {}
     for ident in PAPERS:
         files = sorted((papers / ident).rglob("*.tex"))
@@ -49,17 +94,20 @@ def load(papers: Path) -> dict[str, tuple[set[str], int, str]]:
         labels: set[str] = set()
         length = 0
         contents = []
+        shown = []
         for file in files:
             text = file.read_text(encoding="utf-8", errors="replace")
             contents.append(text)
+            shown.append((text.split("\n"), displays(text.split("\n"))))
             labels |= set(re.findall(r"label\s*\{([^}]*)\}", text))
             labels |= set(re.findall(r"\\be[aq]*l?\{([^}]*)\}", text))
             length = max(length, text.count("\n") + 1)
-        result[ident] = (labels, length, "\n".join(contents))
+        result[ident] = (labels, length, "\n".join(contents), shown)
     return result
 
 
-def check(path: Path, sources: dict[str, tuple[set[str], int, str]]) -> list[str]:
+def check(path: Path, sources: dict[str, tuple[set[str], int, str, list]],
+          warnings: list[str]) -> list[str]:
     text = path.read_text(encoding="utf-8")
     problems = []
 
@@ -107,12 +155,19 @@ def check(path: Path, sources: dict[str, tuple[set[str], int, str]]) -> list[str
             last = int(n.group(2) or n.group(1))
             if last > length or int(n.group(1)) > last:
                 report(m.end() + n.start(), f"{n.group(0)} of {m.group(1)}, which has {length} lines")
+            elif len(sources[m.group(1)][3]) == 1:
+                reason = imprecise(int(n.group(1)), last, *sources[m.group(1)][3][0])
+                if reason:
+                    line = text.count("\n", 0, m.end() + n.start()) + 1
+                    warnings.append(f"{path.relative_to(ROOT)}:{line}: warning: "
+                                    f"{' '.join(n.group(0).split())} of {m.group(1)}, {reason}")
     return problems
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--papers", type=Path, default=ROOT / "Papers")
+    parser.add_argument("--warnings", action="store_true", help="list the imprecise citations")
     arguments = parser.parse_args()
     sources = load(arguments.papers)
     for ident in PAPERS:
@@ -120,9 +175,11 @@ def main() -> int:
             print(f"{ident} is not downloaded; its citations are skipped")
     files = [ROOT / "README.md", *sorted((ROOT / "LGTLean").rglob("*.lean")),
              *sorted(p for p in (ROOT / "docs").rglob("*") if p.suffix in {".md", ".tex"})]
-    problems = [p for file in files for p in check(file, sources)]
-    print("\n".join(problems))
-    print(f"{len(files)} files, {len(sources)} sources, {len(problems)} problems")
+    warnings: list[str] = []
+    problems = [p for file in files for p in check(file, sources, warnings)]
+    print("\n".join(problems + warnings if arguments.warnings else problems))
+    print(f"{len(files)} files, {len(sources)} sources, {len(problems)} problems, "
+          f"{len(warnings)} warnings")
     return 1 if problems else 0
 
 

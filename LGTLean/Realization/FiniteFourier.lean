@@ -339,11 +339,8 @@ variable {D}
 omit [Fintype G] in
 /-- For a unitary representation `D(g⁻¹) = D(g)†`. -/
 theorem map_inv_eq_conjTranspose (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) (J : ι) (g : G) :
-    D J g⁻¹ = (D J g)ᴴ := by
-  have h1 : D J g⁻¹ * D J g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  have h2 : D J g * (D J g)ᴴ = 1 := (mem_unitaryGroup_iff.mp (hU J g))
-  calc D J g⁻¹ = D J g⁻¹ * (D J g * (D J g)ᴴ) := by rw [h2, Matrix.mul_one]
-    _ = (D J g)ᴴ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
+    D J g⁻¹ = (D J g)ᴴ :=
+  (D J).map_inv_eq_star (hU J g)
 
 /-- **The great orthogonality theorem, inequivalent representations**:
 `Σ_g D^K_{m'n'}(g) D^J_{mn}(g)^* = 0` for `J ≠ K`. -/

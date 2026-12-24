@@ -42,8 +42,8 @@ circuits in any order give `W_B = e^{-iτH_B}` with no error
 the gauge symmetry.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, lines 236–526.
-The third plaquette isometry of the source, `S^{5894}` (line 296), traverses the plaquette of
-`H_{B,3}` (line 258) backwards; the two orientations have the same `Tr U_□ + h.c.`, and here the
+The third plaquette isometry of the source, `S^{5894}` (line 298), traverses the plaquette of
+`H_{B,3}` (line 260) backwards; the two orientations have the same `Tr U_□ + h.c.`, and here the
 plane `(μ, ν)` is always traversed with `μ < ν`.
 
 **Scope restriction (finite groups, even torus):** `G` is finite, the links are in the

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+import LGTLean.Net.Leakage.CommutingProjections
 import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
@@ -68,12 +68,6 @@ theorem apply_mem_of_commute [K.HasOrthogonalProjection] {h D : E →ₗ[ℂ] E}
     norm_zero] at h1
   rw [sub_eq_zero.mp (norm_le_zero_iff.mp (nonpos_of_mul_nonpos_right h1 hg))]
   exact K.starProjection_apply_mem _
-
-/-- Pythagoras' theorem for `K` and `Kᗮ`. -/
-theorem norm_add_sq_of_mem_orthogonal {φ θ : E} (hφ : φ ∈ K) (hθ : θ ∈ Kᗮ) :
-    ‖φ + θ‖ ^ 2 = ‖φ‖ ^ 2 + ‖θ‖ ^ 2 := by
-  rw [norm_add_sq (𝕜 := ℂ), Submodule.inner_right_of_mem_orthogonal hφ hθ, map_zero, mul_zero,
-    add_zero]
 
 /-- **The square completed**: if `S ≥ g > 0` on `Kᗮ` and the component of `S x` in `Kᗮ` has norm
 at most `ρ`, then adding a vector of `Kᗮ` to `x` lowers the quadratic form of `S` by at most

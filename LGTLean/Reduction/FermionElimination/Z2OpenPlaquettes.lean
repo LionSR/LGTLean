@@ -20,7 +20,7 @@ closed path (`LGT.GaugeSystem.tmul_zString_mul_of_openRectanglePlaquette`), and 
 `LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean`, which assume it on every closed path,
 hold with the law imposed at the plaquettes only, as in the source: `W` maps onto the states
 obeying the Gauss laws `Gauss2` at the vertices of the rectangle and `Gauss3` at its plaquettes
-(`LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_openRectangle`, lines 414–431).
+(`LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_openRectangle`, lines 414–436).
 
 The same holds in a sector of a configuration `c` of the auxiliary field: the law
 `(∏_{ℓ ∈ 𝔭} Z_ℓ) Ψ = c(𝔭) Ψ` at the plaquettes gives `(∏_{ℓ ∈ p} Z_ℓ) Ψ = c(p) Ψ` on every closed
@@ -89,7 +89,7 @@ theorem tmul_zString_mul_of_openRectanglePlaquette_eq {Ψ : 𝒜 ⊗[ℂ] Q}
 /-- **`W` maps onto the enlarged physical space of the source on the open rectangle**: every
 `Ψ'` obeying the `ℤ₂` Gauss laws `Gauss2` at the vertices of the rectangle and the dual Gauss law
 `Gauss3` at its bulk, boundary and corner plaquettes satisfies `Ψ' = W (1 ⊗ |L = 0⟩⟨L = 0|) Ψ'`.
-This is the source's statement with its hypotheses, arXiv:1805.05347, lines 399–431 and
+This is the source's statement with its hypotheses, arXiv:1805.05347, lines 399–436 and
 Fig. 3a. -/
 theorem z2Average_mul_tmul_zeroLoop_mul_openRectangle {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s ∈ fixingSet {none}, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)

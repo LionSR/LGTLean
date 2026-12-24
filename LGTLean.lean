@@ -577,6 +577,7 @@ import LGTLean.Net.SchriefferWolff.DirectRotationProduct
 import LGTLean.Net.SchriefferWolff.DomainConjugation
 import LGTLean.Net.SchriefferWolff.EffectiveHamiltonian
 import LGTLean.Net.SchriefferWolff.FactorizedResolvent
+import LGTLean.Net.SchriefferWolff.FoldyWouthuysen
 import LGTLean.Net.SchriefferWolff.GapInverse
 import LGTLean.Net.SchriefferWolff.GeneralGapInverse
 import LGTLean.Net.SchriefferWolff.GraphNorm
@@ -595,6 +596,7 @@ import LGTLean.Net.SchriefferWolff.SeparatedLevels
 import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.SchriefferWolff.TriangularTruncation
+import LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SquareSummable
@@ -751,6 +753,7 @@ import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinDecoupling
 import LGTLean.Realization.SpinDecouplingUnitary
 import LGTLean.Realization.SpinSU2Fermion
+import LGTLean.Realization.StaggeredDirac
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Realization.UnitaryGap
 import LGTLean.Realization.UnitaryLink
