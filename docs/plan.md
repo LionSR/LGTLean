@@ -2351,10 +2351,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the Bogoliubov transformation of two bosonic modes as a unitary of the Hilbert space, with its
   relations in a weak form on finite combinations, and the transport of self-adjoint closures along
   such relations (`Realization/Bogoliubov.lean`, `Net/UnitaryTransport.lean`)
-- [ ] the ground state of the charged scalar field with on-site energies `A (n^a + n^b + 1)` and pair
+- [x] the charged scalar field with on-site energies `A (n^a + n^b + 1) + g(n^a - n^b)` and pair
   terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
-  1909.12657v3, `eq:Hamil3`: the Bogoliubov transformation of the two modes on the Fock space, which
-  gives the form without pair term, `eq:Hamil4`. A term `M φ†φ` alone (`A = B`) is the boundary case
+  1909.12657v3, `eq:Hamil3`: the closure of the Hamiltonian is unitarily equivalent to that of the
+  form without pair terms, `eq:Hamil4`, for all couplings and any flux group, and at strong coupling
+  the unique ground state follows (`Models/ChargedScalar/Bogoliubov.lean`). For a chain with `L`
+  links the condition is `(35 L - 2) x ≤ (m/q)²` and `4900 L² x³ ≤ (m/q)² + 2 x`
+- [ ] the ground state for a term `M φ†φ` alone (`A = B`), the boundary case, in which the
+  transformation does not exist, and for the massless field on a chain, `m = 0`
 - [ ] the charged scalar field with a quartic term `(φ†φ)²`, whose part that changes the occupations
   is quadratic in them; the present relative bounds do not cover it
 - [ ] a scalar field in a representation of a general compact gauge group, without a cutoff of the
