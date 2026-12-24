@@ -658,8 +658,10 @@ import LGTLean.Realization.FermionCharge
 import LGTLean.Realization.FermionExpectation
 import LGTLean.Realization.FermionCut
 import LGTLean.Realization.FermionEmbedding
+import LGTLean.Realization.FermionInvariant
 import LGTLean.Realization.FermionRing
 import LGTLean.Realization.LayerAverage
+import LGTLean.Realization.SpecialUnitaryFock
 import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis

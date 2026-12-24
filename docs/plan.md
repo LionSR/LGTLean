@@ -2527,7 +2527,12 @@ aside):
   gauge theory, to QICLean); for the `SU(2)` state the map of the parameters with matter, the duality
   `Hyptran` for `t = 0` and the region between the hyperbolae
   (`Examples/PEPS/SourceParticleHoleSU2.lean`; 1607.08115, lines 1103–1201, 1599)
-- [ ] the dimension of the invariant space of a link for `j ≤ 1/2`
+- [ ] the dimension of the invariant space of a link for `j ≤ 1/2`. Done, without gauge theory and to
+  QICLean: the invariant vectors of `Λ(D ⊕ D^∨)` as the operators that commute with `Λ(D)`, for any
+  group, and their number as `∫ det(1 + R(g)) dg` for a compact group
+  (`Realization/FermionInvariant.lean`); the commutant of `SU(N)` and `U(N)` on the Fock space, of
+  dimension `N + 3` and `N + 1` (`Realization/SpecialUnitaryFock.lean`). Open: the statement for the
+  link ends of the state of 1607.08115 (dimension five, lines 1342–1350) and for a row (line 1365)
 - [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
