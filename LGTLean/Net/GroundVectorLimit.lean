@@ -210,6 +210,50 @@ theorem basisInner_apply_eq_dotProduct (j : A ↪ κ) (H : Module.End ℂ M) {x 
     Matrix.mulVec, dotProduct, Matrix.of_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
+/-- The energy of a unit eigenvector of a truncation is at least the ground-state energy. -/
+theorem IsGroundVector.le_truncated_energy {H : Module.End ℂ M} {E₀ : ℝ} {Ω : ℓ²(κ, ℂ)}
+    (h : IsGroundVector b H E₀ Ω) (j : A ↪ κ) {χ : A → ℂ} {E : ℝ} (hχ : ‖WithLp.toLp 2 χ‖ = 1)
+    (hE : (Matrix.of fun a a' ↦ b.repr (H (b (j a'))) (j a)) *ᵥ χ = (E : ℂ) • χ) : E₀ ≤ E := by
+  classical
+  set x : M := ∑ a, χ a • b (j a) with hx
+  have h1 : ∀ k, b.repr x k = ∑ a, χ a * if j a = k then 1 else 0 := fun k ↦ by
+    simp only [hx, map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
+      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range j := fun k hk ↦ by
+    rw [h1] at hk
+    obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
+    by_contra hk'
+    exact ha (by rw [ite_eq_right fun h ↦ hk' ⟨a, h⟩, mul_zero])
+  have h3 : (fun a ↦ b.repr x (j a)) = χ := funext fun a ↦ by
+    rw [h1]
+    simp [j.injective.eq_iff]
+  have h4 := h.le x
+  have h5 : star χ ⬝ᵥ χ = 1 := by
+    have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (WithLp.toLp 2 χ)
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hχ] at this
+    simpa using this
+  rw [basisInner_apply_eq_dotProduct j H h2, toL2_eq_finiteL2 j h2, h3, norm_finiteL2,
+    hχ, hE, dotProduct_smul, h5] at h4
+  simpa using h4
+
+/-- The gap inequality of the truncations on the finite combinations of the basis. -/
+theorem eventually_gap_of_truncation {H : Module.End ℂ M} {ι : Type*} {l : Filter ι}
+    {A : ι → Type*} [∀ i, Fintype (A i)] (j : ∀ i, A i ↪ κ)
+    (hj : ∀ k, ∀ᶠ i in l, k ∈ Set.range (j i)) {χ : ∀ i, A i → ℂ} {E : ι → ℝ} {δ : ℝ}
+    (hgap : ∀ i (φ : A i → ℂ), E i * ‖WithLp.toLp 2 φ‖ ^ 2 +
+        δ * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (χ i) ⬝ᵥ φ‖ ^ 2) ≤
+      (star φ ⬝ᵥ ((Matrix.of fun a a' ↦ b.repr (H (b (j i a'))) (j i a)) *ᵥ φ)).re) (x : M) :
+    ∀ᶠ i in l, E i * ‖toL2 b x‖ ^ 2 +
+      δ * (‖toL2 b x‖ ^ 2 - ‖⟪finiteL2 (j i) (χ i), toL2 b x⟫_ℂ‖ ^ 2) ≤
+        (basisInner b x (H x)).re := by
+  filter_upwards [(eventually_all_finset (b.repr x).support).2 fun k _ ↦ hj k] with i hi
+  have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range (j i) := fun k hk ↦
+    hi k (Finsupp.mem_support_iff.2 hk)
+  rw [basisInner_apply_eq_dotProduct (j i) H h2, toL2_eq_finiteL2 (j i) h2, norm_finiteL2,
+    inner_finiteL2_left]
+  simp only [finiteL2_apply]
+  exact hgap i _
+
 /-- **Removing a truncation.** Let the finite sets `A_i` of basis vectors exhaust the basis, let
 `H_i` be the matrix of `H` on `A_i` and `χ_i` a unit eigenvector of `H_i` with
 `H_i ≥ E_i + δ (1 - |χ_i⟩⟨χ_i|)`, with a constant `δ > 0`. Then the expectation values of every
@@ -226,36 +270,8 @@ theorem IsGroundVector.tendsto_dotProduct_compressMatrix {H : Module.End ℂ M} 
     (O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) :
     Tendsto (fun i ↦ star (χ i) ⬝ᵥ (compressMatrix (j i) O *ᵥ χ i)) l (𝓝 ⟪Ω, O Ω⟫_ℂ) := by
   simp only [← inner_finiteL2_apply]
-  refine h.tendsto_inner_apply (fun i ↦ (norm_finiteL2 _ _).trans (hχ i)) (E := E) (fun i ↦ ?_) hδ
-    (fun x ↦ ?_) O
-  · classical
-    set x : M := ∑ a, χ i a • b (j i a) with hx
-    have h1 : ∀ k, b.repr x k = ∑ a, χ i a * if j i a = k then 1 else 0 := fun k ↦ by
-      simp only [hx, map_sum, map_smul, Module.Basis.repr_self, Finsupp.finsetSum_apply,
-        Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
-    have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range (j i) := fun k hk ↦ by
-      rw [h1] at hk
-      obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
-      by_contra hk'
-      exact ha (by rw [ite_eq_right fun h ↦ hk' ⟨a, h⟩, mul_zero])
-    have h3 : (fun a ↦ b.repr x (j i a)) = χ i := funext fun a ↦ by
-      rw [h1]
-      simp [(j i).injective.eq_iff]
-    have h4 := h.le x
-    have h5 : star (χ i) ⬝ᵥ χ i = 1 := by
-      have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (WithLp.toLp 2 (χ i))
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hχ i] at this
-      simpa using this
-    rw [basisInner_apply_eq_dotProduct (j i) H h2, toL2_eq_finiteL2 (j i) h2, h3, norm_finiteL2,
-      hχ i, hE i, dotProduct_smul, h5] at h4
-    simpa using h4
-  · filter_upwards [(eventually_all_finset (b.repr x).support).2 fun k _ ↦ hj k] with i hi
-    have h2 : ∀ k, b.repr x k ≠ 0 → k ∈ Set.range (j i) := fun k hk ↦
-      hi k (Finsupp.mem_support_iff.2 hk)
-    rw [basisInner_apply_eq_dotProduct (j i) H h2, toL2_eq_finiteL2 (j i) h2, norm_finiteL2,
-      inner_finiteL2_left]
-    simp only [finiteL2_apply]
-    exact hgap i _
+  exact h.tendsto_inner_apply (fun i ↦ (norm_finiteL2 _ _).trans (hχ i))
+    (fun i ↦ h.le_truncated_energy (j i) (hχ i) (hE i)) hδ (eventually_gap_of_truncation j hj hgap) O
 
 end Truncation
 
