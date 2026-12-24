@@ -35,7 +35,9 @@ the state: `(T_a - P_a T_a P_a) ψ` sees only heights at the cutoff, which have 
 (`ManyBody.IsGeneratedBy.leakage`). For the others one uses the observable: the commutators with
 `O'` are summed by `ManyBody.sum_commutatorSup_evolution_far_le`, in which the on-site terms `D_i`
 drop out whatever their norm. This needs bounded operators, and is applied to two cutoffs `k + m`
-and `k + N`; the bound does not depend on `N`, and `N → ∞` gives the untruncated theory.
+and `k + N`; the bound does not depend on `N`, and `N → ∞` gives the untruncated theory. The `D_i`
+are first clipped to `[-R, R]`, and the limit `R → ∞` (`LGTLean.Net.Leakage.StrongLimit`) removes
+the clipping, so that they need not be bounded, not even within a cutoff.
 
 The locality of an observable is the condition that every term outside a set of terms is *away* from
 it (`ManyBody.IsAwayFrom`): the observable commutes with the term and does not change the charges
@@ -46,13 +48,10 @@ and heights that the term changes. Bounded functions of a charge
 These statements mention no gauge theory and belong in QICLean.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
-state it as an open question: "For local observables in lattice models with a finite speed limit for
+raise the question: "For local observables in lattice models with a finite speed limit for
 information propagation, one intuitively expects the observable error to also have a bound that
-respects this locality." The theorem answers it for bounded local observables. For the terms and
-the leakage, the same source, lines 954–971.
-
-**Scope restriction (bounded within every cutoff):** every `D_i` is assumed bounded on the
-configurations of heights at most `L`, for every `L`; the bounds do not enter the estimate.
+respects this locality." The theorem proves such a bound for bounded local observables. For the
+terms and the leakage, the same source, lines 954–971.
 -/
 
 open LGT ProductFormula NormedSpace
@@ -652,22 +651,9 @@ theorem norm_inner_apply_sub_le {E : Type*} [NormedAddCommGroup E] [InnerProduct
           ((norm_inner_le_norm _ _).trans (by gcongr; exact O.le_opNorm _)))
     _ = _ := by ring
 
-/-- **The truncation error of a local observable, independent of the volume.** Let `U` be generated
-by `H = ∑_i D_i + ∑_a T_a`, with diagonal terms that depend on charges and may be unbounded, and
-`U'` by `H̃ = ∑_i D_i + ∑_a P_a T_a P_a`, where `P_a` cuts off the heights that `T_a` changes at
-`k + m`. Suppose that
-
-* the terms that raise a given height have total norm at most `χ`, those related to a given term at
-  most `g`, and a term changes at most `n` heights;
-* the bounded observable `O` is local: every term outside the set `t₀` is away from `O`;
-* `d_a` is a distance of the term `a` from `t₀`: zero on `t₀`, and changing by at most one between
-  related terms.
-
-For a state `x` of heights at most `k`, every `t`, `μ ≥ 1` and radius `R`,
-`|⟨U(t)x, O U(t)x⟩ - ⟨U'(t)x, O U'(t)x⟩| ≤ 4 ‖O‖ (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m / (m+1)! +
-  ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|} / μ^R) ‖x‖²`.
-Neither the number of terms and of heights nor the diagonal terms enter. -/
-theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
+/-- The bound of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le` for diagonal terms that
+are bounded within every cutoff; the bounds do not enter. -/
+theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_bounded
     (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
     (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
     (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
@@ -707,6 +693,59 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
           rw [add_comm]; exact norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ _ := add_le_add h2 (h3.trans_eq (by ring))
 
+/-- **The truncation error of a local observable, independent of the volume.** Let `U` be generated
+by `H = ∑_i D_i + ∑_a T_a`, with diagonal terms that depend on charges and may be unbounded, and
+`U'` by `H̃ = ∑_i D_i + ∑_a P_a T_a P_a`, where `P_a` cuts off the heights that `T_a` changes at
+`k + m`. Suppose that
+
+* the terms that raise a given height have total norm at most `χ`, those related to a given term at
+  most `g`, and a term changes at most `n` heights;
+* the bounded observable `O` is local: every term outside the set `t₀` is away from `O`;
+* `d_a` is a distance of the term `a` from `t₀`: zero on `t₀`, and changing by at most one between
+  related terms.
+
+For a state `x` of heights at most `k`, every `t`, `μ ≥ 1` and radius `R`,
+`|⟨U(t)x, O U(t)x⟩ - ⟨U'(t)x, O U'(t)x⟩| ≤ 4 ‖O‖ (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m / (m+1)! +
+  ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|} / μ^R) ‖x‖²`.
+Neither the number of terms and of heights nor the diagonal terms enter. -/
+theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+    (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
+    (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
+    (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hrel : ∀ a a', rel a a' → rel a' a) (hg0 : 0 ≤ g)
+    (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hd : ∀ a a', rel a a' → d a' ≤ d a + 1)
+    (hdO : ∀ a ∈ t₀, d a = 0) (hO : ∀ a, a ∉ t₀ → IsAwayFrom b T q r f s O a) {μ : ℝ}
+    (hμ : 1 ≤ μ) {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) (t : ℝ) :
+    ‖⟪U t x, O (U t x)⟫_ℂ - ⟪U' t x, O (U' t x)⟫_ℂ‖ ≤
+      4 * ‖O‖ * (√n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
+        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) *
+          ‖x‖ ^ 2 := by
+  let DR : ℕ → I → Module.End ℂ M := fun R i ↦
+    b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k
+  have hDR : ∀ R i k, DR R i (b k) = (ManyBody.clip R (ω i k) : ℂ) • b k := fun R i k ↦
+    b.constr_basis ℂ _ k
+  have hTb := IsL2Bounded.sum Finset.univ fun a _ ↦ h.bounded a
+  have hTs : ∀ x y, basisInner b ((∑ a, T a) x) y = basisInner b x ((∑ a, T a) y) := fun x y ↦ by
+    simp only [LinearMap.sum_apply, map_sum, h.symm]
+  have hTb' := IsL2Bounded.sum Finset.univ fun a _ ↦ h.isL2Bounded_truncatedTerm (k + m) a
+  have hTs' : ∀ x y, basisInner b ((∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a) x) y =
+      basisInner b x ((∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a) y) := fun x y ↦ by
+    simp only [LinearMap.sum_apply, map_sum, ChargeTerms.truncatedTerm,
+      basisInner_cutoff _ (h.symm _)]
+  have hdiag : ∀ (R : ℕ) (A : Module.End ℂ M) k, (∑ i, DR R i + A) (b k) =
+      ((∑ i, ManyBody.clip R (ω i k) : ℝ) : ℂ) • b k + A (b k) := fun R A k ↦ by
+    simp only [LinearMap.add_apply, LinearMap.sum_apply, hDR, Finset.sum_smul, Complex.ofReal_sum]
+  have hex := fun R ↦ (ManyBody.existsUnique_isGeneratedBy (hdiag R _) hTb hTs).exists
+  have hex' := fun R ↦ (ManyBody.existsUnique_isGeneratedBy (hdiag R _) hTb' hTs').exists
+  choose V hV using hex
+  choose V' hV' using hex'
+  have h1 := IsGeneratedBy.tendsto_clip Finset.univ h.diag hDR hTb hTs hU hV t x
+  have h2 := IsGeneratedBy.tendsto_clip Finset.univ h.diag hDR hTb' hTs' hU' hV' t x
+  refine le_of_tendsto ((h1.inner ((O.continuous.tendsto _).comp h1)).sub
+    (h2.inner ((O.continuous.tendsto _).comp h2))).norm (Filter.Eventually.of_forall fun N ↦ ?_)
+  exact (hV N).norm_inner_sub_inner_truncation_le_of_bounded (h.clip N) (hV' N) hχ0 hχ
+    (fun _ i ↦ ⟨N, fun k _ ↦ abs_clip_le N _⟩) hn hrel hg0 hg hd hdO hO hμ hx t
+
 /-- `A e^{-y} ≤ ε` for `y ≥ log(A / ε)`. -/
 theorem mul_exp_neg_le {A ε y : ℝ} (hA : 0 ≤ A) (hε : 0 < ε) (h : Real.log (A / ε) ≤ y) :
     A * Real.exp (-y) ≤ ε := by
@@ -724,7 +763,6 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
     (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
     (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
     (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
-    (hB : ∀ L i, ∃ B, ∀ k, (∀ l, f l k ≤ L) → |ω i k| ≤ B)
     (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hrel : ∀ a a', rel a a' → rel a' a) (hg0 : 0 ≤ g)
     (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hd : ∀ a a', rel a a' → d a' ≤ d a + 1)
     (hdO : ∀ a ∈ t₀, d a = 0) (hO : ∀ a, a ∉ t₀ → IsAwayFrom b T q r f s O a)
@@ -734,7 +772,7 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (8 * √n * (∑ a with d a < R, c a) * |t| / ε) ≤ m) :
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪U' t x, O (U' t x)⟫_ℂ‖ ≤ ε * ‖O‖ * ‖x‖ ^ 2 := by
-  refine (hU.norm_inner_sub_inner_truncation_le (R := R) h hU' hχ0 hχ hB hn hrel hg0 hg hd hdO hO
+  refine (hU.norm_inner_sub_inner_truncation_le (R := R) h hU' hχ0 hχ hn hrel hg0 hg hd hdO hO
     (Real.one_le_exp zero_le_one) hx t).trans ?_
   set CR := ∑ a with d a < R, c a with hCR
   set C₀ := ∑ a with a ∈ t₀, c a with hC₀

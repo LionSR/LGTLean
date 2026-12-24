@@ -88,7 +88,7 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
     (isCutoffOf _ 1 _ Λ s Int.natAbs (k + r)) (diagTerms_configBasis c Λ s f m) hχ0
     (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by simp [add_comm])).trans (hχE e)) fun v ↦ by simpa using hχV v)
-    (GaugeSystem.card_termSites_linkPath_le plaq hn hlen) (exists_chargeEnergy_le f m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hn hlen)
     hd hdX hO hU hU' hμ R hx T
 
 /-- **The cutoff for a local observable in `U(1)` lattice gauge theory, independent of the size of
@@ -111,7 +111,7 @@ theorem norm_inner_sub_inner_cutoff_le_of_le {R : ℕ} {T ε : ℝ} (hε : 0 < �
     (isCutoffOf _ 1 _ Λ s Int.natAbs (k + r)) (diagTerms_configBasis c Λ s f m) hχ0
     (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by simp [add_comm])).trans (hχE e)) fun v ↦ by simpa using hχV v)
-    (GaugeSystem.card_termSites_linkPath_le plaq hn hlen) (exists_chargeEnergy_le f m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hn hlen)
     hd hdX hO hU hU' hx hε hR hr hr'
 
 end FluxMatter

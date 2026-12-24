@@ -76,7 +76,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   {χ : ℝ} (hχ0 : 0 ≤ χ)
   (hχ : ∀ i, ∑ a with i ∈ termSites plaq hop a, fluxTermBound n β t a ≤ χ) {s : ℕ}
   (hs : ∀ a, (termSites plaq hop a).card ≤ s)
-  (hB : ∀ L i, ∃ B, ∀ j, (∀ e, f e j ≤ L) → |F i (Sum.elim qE qV i j)| ≤ B)
   {X : Finset (E ⊕ V)} {d : P ⊕ H → ℕ}
   (hd : ∀ a a', ¬Disjoint (termSites plaq hop a) (termSites plaq hop a') → d a' ≤ d a + 1)
   (hdX : ∀ a, ¬Disjoint (termSites plaq hop a) X → d a = 0) {O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
@@ -86,9 +85,9 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   {U U' : UnitaryFlow ℓ²(κ, ℂ)}
   (hU : IsGeneratedBy b U (∑ i, D₀ i + ∑ a, fluxTerms S τ plaq β hop t a))
   (hU' : IsGeneratedBy b U' (∑ i, D₀ i + ∑ a, fluxTerms S' τ plaq β hop t a))
-include h hf hqE hqV hplaq hhop hne hc hD hχ0 hχ hs hB hd hdX hO hU hU'
+include h hf hqE hqV hplaq hhop hne hc hD hχ0 hχ hs hd hdX hO hU hU'
 
-omit hc hχ0 hχ hs hB hd hdX hO hU hU' [Fintype E] in
+omit hc hχ0 hχ hs hd hdX hO hU hU' [Fintype E] in
 /-- **Observables of the flux and of the occupation**: a bounded function of the flux of a link of
 `X` or of the occupation of a vertex of `X` is on `X`. -/
 theorem isAwayFrom_charge {i : E ⊕ V} (hi : i ∈ X) {A : Module.End ℂ M} {w : ℤ → ℝ} {C : ℝ}
@@ -100,7 +99,7 @@ theorem isAwayFrom_charge {i : E ⊕ V} (hi : i ∈ X) {A : Module.End ℂ M} {w
   (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_diagonal hA hC
     fun h1 ↦ Finset.disjoint_left.1 ha (Finset.mem_filter.1 h1).2 hi
 
-omit hc hχ0 hχ hs hB hd hdX hO hU hU' [Fintype E] in
+omit hc hχ0 hχ hs hd hdX hO hU hU' [Fintype E] in
 /-- **Loop and hopping terms as observables**: a term on links and vertices of `X` is on `X`. -/
 theorem isAwayFrom_fluxTerms {a a' : P ⊕ H} (ha' : termSites plaq hop a' ⊆ X)
     (ha : Disjoint (termSites plaq hop a) X) :
@@ -134,7 +133,7 @@ theorem norm_inner_sub_inner_truncation_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ)
   exact hU.norm_inner_sub_inner_truncation_le (R := R) (n := s) (g := s * χ)
     (t₀ := {a | ¬Disjoint (termSites plaq hop a) X}) hT hU' hχ0
     (fun e ↦ le_of_eq_of_le (Finset.sum_congr (by ext a; simp [mem_fluxTermsAt_iff])
-      fun _ _ ↦ rfl) (hχ (.inl e))) hB (ncard_fluxTermsAt_le plaq hop hs)
+      fun _ _ ↦ rfl) (hχ (.inl e))) (ncard_fluxTermsAt_le plaq hop hs)
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX
     (fun a ha ↦ hO a (not_not.1 ha)) hμ hx T
@@ -157,7 +156,7 @@ theorem norm_inner_sub_inner_truncation_le_of_le {R : ℕ} {x : ℓ²(κ, ℂ)}
   exact hU.norm_inner_sub_inner_truncation_le_of_le (R := R) (n := s) (g := s * χ)
     (t₀ := {a | ¬Disjoint (termSites plaq hop a) X}) hT hU' hχ0
     (fun e ↦ le_of_eq_of_le (Finset.sum_congr (by ext a; simp [mem_fluxTermsAt_iff])
-      fun _ _ ↦ rfl) (hχ (.inl e))) hB (ncard_fluxTermsAt_le plaq hop hs)
+      fun _ _ ↦ rfl) (hχ (.inl e))) (ncard_fluxTermsAt_le plaq hop hs)
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX
     (fun a ha ↦ hO a (not_not.1 ha)) hx hε hR hm hm'

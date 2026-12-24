@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Adjoint
-import LGTLean.Net.Leakage.BoundedFlow
+import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 
 /-!
@@ -49,9 +49,11 @@ the violation of a conservation law, are added in the same way.
 
 These statements mention no gauge theory and belong in QICLean.
 
-**Scope restriction (bounded within the cutoff):** every `D_i` is assumed bounded on the
-configurations of heights at most `Λ`, so that the truncated Hamiltonian is bounded there; the bound
-does not enter the estimate. This holds whenever the cutoff leaves finitely many values of `D_i`.
+*Unbounded diagonal terms.* No boundedness of the `D_i` is assumed, not even within the cutoff. The
+estimate is first proved for bounded ones
+(`ManyBody.ChargeTerms.norm_sub_formula_pow_le_of_bounded`), then for the `D_i` clipped to
+`[-R, R]`, whose changes `d_i` are not larger; as `R → ∞` the unitary groups converge strongly
+(`LGTLean.Net.Leakage.StrongLimit`).
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`,
 section `sec:boson_fermion_trotter`, lines 1187–1380, combine truncation and product formulas for
@@ -326,12 +328,9 @@ variable [Fintype K] [DecidableEq K] (grpD : I → K) (grp : τ → K)
 include hW hU'
 
 omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] in
-/-- **The error of a product formula within the cutoff.** Let `H̃` be the Hamiltonian with truncated
-terms `P_a T_a P_a`, grouped into parts `H̃_κ`, and let `𝒮` be a product formula of order `p ≥ 1`
-over the unitary groups of the parts, with `∑_{j : κ_j = κ} |a_j| ≤ γ` for every part. On states
-`x` of heights at most `L`,
-`‖e^{-itH̃} x - 𝒮(t/N)^N x‖ ≤ γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a ‖x‖`. -/
-theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
+/-- The bound of `ManyBody.ChargeTerms.norm_sub_formula_pow_le` for diagonal terms that are bounded
+within the cutoff; the bounds do not enter. -/
+theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
     (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
       IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
@@ -439,6 +438,69 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
   refine (ContinuousLinearMap.le_of_opNorm_le _ hmain x).trans ?_
   gcongr
 
+omit hB hW hU' [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
+  [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] hd0 hd hg hδ
+  [Fintype K] [DecidableEq K] [Fintype τ] [Fintype I] [DecidableEq τ] [DecidableRel rel] in
+/-- **Clipping the diagonal terms** to `[-R, R]` preserves the hypotheses. -/
+theorem clip (R : ℕ) : ChargeTerms b
+    (fun i ↦ b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k) T c
+    (fun i k ↦ ManyBody.clip R (ω i k)) q (fun i z ↦ ManyBody.clip R (F i z)) r f s rel where
+  diag i k := b.constr_basis ℂ _ k
+  eq_charge i k := by rw [h.eq_charge]
+  nonneg := h.nonneg
+  bounded := h.bounded
+  symm := h.symm
+  charge_le := h.charge_le
+  charge_eq := h.charge_eq
+  height := h.height
+  commute := h.commute
+  notMem_charge := h.notMem_charge
+  notMem_height := h.notMem_height
+
+omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] hB in
+/-- **The error of a product formula within the cutoff.** Let `H̃` be the Hamiltonian with truncated
+terms `P_a T_a P_a`, grouped into parts `H̃_κ`, and let `𝒮` be a product formula of order `p ≥ 1`
+over the unitary groups of the parts, with `∑_{j : κ_j = κ} |a_j| ≤ γ` for every part. On states
+`x` of heights at most `L`,
+`‖e^{-itH̃} x - 𝒮(t/N)^N x‖ ≤ γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a ‖x‖`.
+The diagonal terms may be unbounded within the cutoff. -/
+theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p) (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsOrder (productFormula A l) (∑ k, A k) p) (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
+    ‖U' t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤
+      γ ^ (p + 1) / (p + 1) * (|t| ^ (p + 1) / N ^ p) *
+        (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) * ‖x‖ := by
+  let T' : τ → Module.End ℂ M := fun a ↦ cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
+      cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ L
+  let DR : ℕ → I → Module.End ℂ M := fun R i ↦
+    b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k
+  have hDR : ∀ R i k, DR R i (b k) = (ManyBody.clip R (ω i k) : ℂ) • b k := fun R i k ↦
+    b.constr_basis ℂ _ k
+  have hT'b : ∀ sT : Finset τ, IsL2Bounded b (∑ a ∈ sT, T' a) (∑ a ∈ sT, c a) := fun sT ↦
+    IsL2Bounded.sum sT fun a _ ↦ (h.bounded a).cutoff _ (h.nonneg a)
+  have hT's : ∀ (sT : Finset τ) x y,
+      basisInner b ((∑ a ∈ sT, T' a) x) y = basisInner b x ((∑ a ∈ sT, T' a) y) := fun sT x y ↦ by
+    simp only [LinearMap.sum_apply, map_sum, T', basisInner_cutoff _ (h.symm _)]
+  have hex : ∀ (R : ℕ) (sD : Finset I) (sT : Finset τ), ∃ V : UnitaryFlow ℓ²(κ, ℂ),
+      IsGeneratedBy b V (∑ i ∈ sD, DR R i + ∑ a ∈ sT, T' a) := fun R sD sT ↦
+    (ManyBody.existsUnique_isGeneratedBy (ω := fun k ↦ ∑ i ∈ sD, ManyBody.clip R (ω i k))
+      (fun k ↦ by simp only [LinearMap.add_apply, LinearMap.sum_apply, hDR, Finset.sum_smul,
+        Complex.ofReal_sum]) (hT'b sT) (hT's sT)).exists
+  choose V hV using hex
+  have hlimU := IsGeneratedBy.tendsto_clip Finset.univ h.diag hDR (hT'b _) (hT's _) hU'
+    (fun R ↦ hV R Finset.univ Finset.univ)
+  have hlimW : ∀ k t x, Filter.Tendsto (fun R ↦ V R {i | grpD i = k} {a | grp a = k} t x)
+      Filter.atTop (nhds (W k t x)) := fun k ↦
+    IsGeneratedBy.tendsto_clip _ h.diag hDR (hT'b _) (hT's _) (hW k) fun R ↦ hV R _ _
+  refine le_of_tendsto ((hlimU t x).sub
+    (UnitaryFlow.tendsto_formula_pow hlimW l (t / N) N x)).norm
+    (Filter.Eventually.of_forall fun R ↦ ?_)
+  exact (h.clip R).norm_sub_formula_pow_le_of_bounded hd0
+    (fun i j k hj hk hq ↦ (abs_clip_sub_le R _ _).trans (hd i j k hj hk hq))
+    (fun i ↦ ⟨R, fun k _ ↦ abs_clip_le R _⟩) hg hδ grpD grp (fun k ↦ hV R _ _) (hV R _ _) hγ hl hp
+    hS t hN hx
+
 end ChargeTerms
 
 /-! ### The choice of the cutoff and of the number of steps -/
@@ -506,7 +568,7 @@ variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → 
   (hd0 : ∀ i, 0 ≤ d i)
   (hd : ∀ i j j', (∀ l, f l j ≤ k + m) → (∀ l, f l j' ≤ k + m) → q i j = q i j' + 1 →
     |ω i j - ω i j'| ≤ d i)
-  (hB : ∀ i, ∃ B, ∀ j, (∀ l, f l j ≤ k + m) → |ω i j| ≤ B) {g δ : ℝ}
+  {g δ : ℝ}
   (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hδ : ∀ a, ∑ i with a ∈ r i, d i ≤ δ)
   (grpD : I → K) (grp : τ → K)
   [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m] {W : K → UnitaryFlow ℓ²(κ, ℂ)}
@@ -515,7 +577,7 @@ variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → 
       cutoffEnd b fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m))
   {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p)
   (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
-include hU h hχ0 hχ hd0 hd hB hg hδ hW hγ hl hp hS
+include hU h hχ0 hχ hd0 hd hg hδ hW hγ hl hp hS
 
 /-- **The total error of a digital simulation.** Let `U` be the unitary group of
 `H = ∑_i D_i + ∑_a T_a`, with `D_i` functions of charges and bounded `T_a`
@@ -541,7 +603,7 @@ theorem IsGeneratedBy.norm_sub_formula_pow_le (t : ℝ) {N : ℕ} (hN : 0 < N) {
   obtain ⟨U', hU', -⟩ := (hform.cutoffTerms hdiag
     fun a j ↦ ∀ i, a ∈ s i → f i j ≤ k + m).existsUnique_isGeneratedBy
   have h1 := hU.truncation_terms hdiag hform h.height hχ0 hχ hU' hx t
-  have h2 := h.norm_sub_formula_pow_le hd0 hd hB hg hδ grpD grp hW hU' hγ hl hp hS t hN
+  have h2 := h.norm_sub_formula_pow_le hd0 hd hg hδ grpD grp hW hU' hγ hl hp hS t hN
     fun i ↦ monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i)
   rw [add_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
@@ -558,7 +620,7 @@ theorem IsGeneratedBy.norm_sub_formula_pow_le_of_le {t ε : ℝ} (hε : 0 < ε)
       |t| ^ (p + 1) / ε) ^ (1 / (p : ℝ)) ≤ N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) :
     ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤ ε * ‖x‖ := by
-  refine (hU.norm_sub_formula_pow_le h hχ0 hχ hd0 hd hB hg hδ grpD grp hW hγ hl hp hS t hN
+  refine (hU.norm_sub_formula_pow_le h hχ0 hχ hd0 hd hg hδ grpD grp hW hγ hl hp hS t hN
     hx).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg x))
   have h1 := truncation_bound_le (mul_nonneg hχ0 (abs_nonneg t)) hε (Fintype.card ι) hm hm'
   have hC : 0 ≤ γ ^ (p + 1) / (p + 1) * (p ! * (2 * (g + δ)) ^ p * ∑ a, c a) := by

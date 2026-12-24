@@ -93,7 +93,7 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
     (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
-    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) (exists_chargeEnergy_le g2 m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen)
     hd hdX hO hU hU' hμ R hx T
 
 /-- **The cutoff for a local observable in `SU(2)` lattice gauge theory, independent of the size of
@@ -115,7 +115,7 @@ theorem norm_inner_sub_inner_cutoff_le_of_le {R : ℕ} {T ε : ℝ} (hε : 0 < �
     (fun _ ↦ List.nodup_singleton _) hloop (isCutoffOf hD Λ (k + r))
     (diagTerms_configBasis D hD Λ g2 m) hχ0 (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
-    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) (exists_chargeEnergy_le g2 m)
+    (GaugeSystem.card_termSites_linkPath_le plaq hs hlen)
     hd hdX hO hU hU' hx hε hR hr hr'
 
 end Untruncated
