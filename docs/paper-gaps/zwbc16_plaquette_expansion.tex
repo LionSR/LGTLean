@@ -8,11 +8,11 @@
 
 \title{The First Correction of a Plaquette}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{open}
+\gapnote{local-correction}{resolved}
 
 \section{Source}
 
@@ -69,15 +69,31 @@ $a=z^4/4$, not divided by the norm of the state, which is $1+O(a^2)$,
     \label{eq:zwbc16_pe_corrected}
 \end{align}
 
-\section{What is open}
+\section{The coefficient}
 
-The coefficient $z^4/4$ in (\ref{eq:zwbc16_pe_corrected}) is taken from the source and is not
-derived. The derivation needs the contraction of the virtual fermions around the plaquette.
+On the torus $L\times L$ with $L\ge3$ and a staggering of the vertices, that is, $L$
+even, let $\psi(\mathcal G)$ be the state of the source with $t=x=0$ in the background
+field $\mathcal G$, and $\mathcal G(P)$ the product around the plaquette $P$. Then
+\begin{align}
+    \psi(\mathcal G)=a_{\mathcal G}(z)\,|\Omega\rangle ,\qquad
+    a_{\mathcal G}(z)=1+\frac{z^4}4\sum_P\operatorname{Tr}\mathcal G(P)+O(z^5)
+    \label{eq:zwbc16_pe_lattice}
+\end{align}
+with a polynomial $a_{\mathcal G}$, and the error is bounded by $C|z|^5$ for $|z|\le1$ with
+$C$ independent of $\mathcal G$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/PlaquetteCoefficient.lean}:
+\leanid{LGT.PlaquetteExpansion.torusState_projectedState},
+\leanid{LGT.PlaquetteExpansion.coeff_amplitude_four} and
+\leanid{LGT.PlaquetteExpansion.exists_norm_projectedState_sub_le}.} Every plaquette occurs
+once, with the coefficient $z^4/4$, as in (\ref{eq:zwbc16_pe_corrected}). The value
+(\ref{eq:zwbc16_pe_value}) then follows for one plaquette by (\ref{eq:zwbc16_pe_one}); its
+form for the normalized state on the lattice, which also needs the orthogonality of
+different plaquettes, is not stated here.
 
 \section{Verdict}
 
-One of the two equal corrections in (\ref{eq:zwbc16_pe_printed}) is to be omitted. The
-note stays open until the coefficient is derived.
+One of the two equal corrections in (\ref{eq:zwbc16_pe_printed}) is to be omitted; the
+coefficient of the other one, $z^4/4$, is correct.
 
 \begin{thebibliography}{1}
 \bibitem{Zohar2016Projected}

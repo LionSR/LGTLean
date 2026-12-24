@@ -241,13 +241,13 @@ Refuted: the printed claim fails and a corrected statement is proved. Proved: th
 | E10 | refuted for `e^{iΦ} ≠ ±1`: `M_{r₁r₂} = M_{l₁l₂} = -it`; corrected operator formulas proved | `Examples/PEPS/ElectricKernel.lean` | `ebcz20_electric_kernel.tex` |
 | E5 | refuted: invariant for all angles iff `z = 0`, and not for the angle `2π/3` if `z ≠ 0`; with `E_0 = s(n_+ - n_-)` proved for every `T` | `Examples/PEPS/VirtualGaussLaw.lean`, `Realization/FermionPairing.lean` | `ebcz20_virtual_gauss_signs.tex` |
 | E6 (i) | the printed bond identity holds for the printed `E_0` and fails for the corrected one, for which the sign is `+` | the same | the same |
-| E6 (ii) | not done: it waits for the fermionic Gauss law and the contraction of the bonds (P9, P10), which another branch formalizes. The gauging operator without the second staggering sign is stated in the note as not proved | | |
+| E6 (ii) | proved: with `E_0 = s(n_+ - n_-)` and `s` once in the gauging operator the wave function is gauge invariant, on every finite graph with alternating signs, for every group with a character and every `T`. On the torus, `L ≥ 3`, the invariance for real `y, z ≠ 0` characterizes these signs; the printed ones, and either correction alone, are refuted for `N ≥ 3` and `U(1)` | `Examples/PEPS/GaussianZN.lean`, `Examples/PEPS/GaussianZNSigns.lean` | `ebcz20_virtual_gauss_signs.tex` |
 | E6 (iii) | dropped: 32 modes, and E5 decides the case | | |
 | E16 | decided with E5: invariance for all angles iff `W` couples only modes of opposite charge, so the c-numbers of the source vanish; no note | `Realization/FermionPairing.lean`: `forall_phase_exp_pairing_eq_self_iff` | none |
 | E8 | refuted: with `Θ̃_g†` invariant iff `g² = 1`; with `Θ̃_g` proved for every unitary `g` | `Examples/PEPS/OddVertexGaussLaw.lean` | `zwbc16_odd_vertex_gauss_law.tex` |
 | E15 | proved as printed for `SU(N)`, with the missing reason; fails for a subgroup of `U(2)` | `Examples/PEPS/LeftRightSinglets.lean` | `zwbc16_left_right_singlets.tex` |
 | E11 (i) | the two printed corrections are the same state for `SU(2)`, and the printed expansion contradicts the printed value `z⁴/2` | `Examples/PEPS/PlaquetteExpansion.lean` | `zwbc16_plaquette_expansion.tex` |
-| E11 (ii) | not done: the coefficient `z⁴/4` needs the contraction of the bonds | | |
+| E11 (ii) | proved on the torus, `L ≥ 3` with a staggering, for `t = x = 0`: `a(z) = 1 + (z⁴/4) Σ_P tr G(P) + O(z⁵)`, uniformly in the field | `Examples/PEPS/PlaquetteCoefficient.lean` | `zwbc16_plaquette_expansion.tex` |
 | P1' | proved for every size: `Λ(M)e_S = Σ_{\|T\|=\|S\|} det(M_{T,S}) e_T`, and every linear functional of `Λ(D(g))` is a combination of minors of `D(g)` | `Realization/FermionFockMinors.lean`: `secondQ_basis`, `secondQ_mem_span_minors` | none needed |
 | P1 | proved: for `D(g)` of size two and determinant one the span of `1` and `D_{ab}` | the same file: `secondQ_mem_span_coeff` | none needed |
 | E12 | dropped: the continuum limit is not a formal statement in the source; that the printed operator is not Hermitian says nothing about it | | |

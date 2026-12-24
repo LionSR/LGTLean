@@ -93,17 +93,6 @@ def torusState (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTo
   staggeredState hbip (fun v ↦ (sourceMatrix η t x z).submatrix (legIndex v) (legIndex v))
     (isSchurForm_sourceMatrix η t x z) fun _ ↦ 1
 
-omit [NeZero L] in
-/-- **A torus of even size is bipartite**, as the source requires. -/
-theorem exists_bipartite_squareTorus (hL : Even L) : ∃ even : ZMod L × ZMod L → Prop,
-    ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e) := by
-  let f := ZMod.castHom hL.two_dvd (ZMod 2)
-  refine ⟨fun v ↦ f (v.1 + v.2) = 0, fun ⟨v, a⟩ ↦ ?_⟩
-  have h : ∀ y : ZMod 2, y + 1 = 0 ↔ ¬y = 0 := by decide
-  have h1 : f (v.1 + v.2 + 1) = 0 ↔ ¬f (v.1 + v.2) = 0 := by rw [map_add, map_one, h]
-  rw [squareTorus_dst, ← h1]
-  cases a <;> simp [unitVec, add_right_comm, add_assoc]
-
 /-! ### The matrices of the vertices and of the bonds between the legs -/
 
 /-- The position of a virtual leg in the list `ψ, l, d, r, u`. -/
@@ -177,10 +166,11 @@ private theorem vertexMatrix_apply (η : ℂ) (v y y' : ZMod L × ZMod L) (Q Q' 
         (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v -
           (vertexMatrix (Λ := squareTorus L) (fun v ↦
         (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v)ᵀ)
-      ⟨.inr (legMode ((y, Q), i)), h⟩ ⟨.inr (legMode ((y', Q'), j)), h'⟩ = corner Q Q' i j := by
+      ⟨.inr (torusLegMode ((y, Q), i)), h⟩ ⟨.inr (torusLegMode ((y', Q'), j)), h'⟩ =
+        corner Q Q' i j := by
   refine (fiducialMatrix_sub_transpose_apply (isSchurForm_sourceMatrix η 0 0 1 v) _ _ _ _).trans ?_
   obtain ⟨_ | _, _ | _⟩ := Q <;> obtain ⟨_ | _, _ | _⟩ := Q' <;>
-    simp [legMode, legIndex, corner, pos, sourceMatrix] <;> rfl
+    simp [torusLegMode, legIndex, corner, pos, sourceMatrix] <;> rfl
 
 /-- The matter is not coupled for `t = 0`. -/
 private theorem cornerMatrix_inl (η : ℂ) (i : Σ _ : ZMod L × ZMod L, Fin 2) (j) :
@@ -203,7 +193,8 @@ private def linkFactor (even : ZMod L × ZMod L → Prop) [DecidablePred even]
 
 /-- The matrix of all bonds in the background field `g`. -/
 private def bondMatrix (even : ZMod L × ZMod L → Prop) [DecidablePred even]
-    (g : (ZMod L × ZMod L) × Bool → SU2) : Matrix (TorusVirtualMode L (Fin 2)) (TorusVirtualMode L (Fin 2)) ℂ :=
+    (g : (ZMod L × ZMod L) × Bool → SU2) :
+    Matrix (TorusVirtualMode L (Fin 2)) (TorusVirtualMode L (Fin 2)) ℂ :=
   (blockDiagonal' (gaugedBond (s := fun _ ↦ Fin 2)
     (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet) (fun _ ↦ singletBond 1) g)).submatrix
       (linkEquiv _ _).symm (linkEquiv _ _).symm
@@ -236,7 +227,7 @@ private theorem gaugedBond_sub_transpose (g : (ZMod L × ZMod L) × Bool → SU2
 private def turn (even : ZMod L × ZMod L → Prop) [DecidablePred even]
     (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (P Q : TorusLeg) :
     Matrix (Fin 2) (Fin 2) ℂ :=
-  step (fun e ↦ linkFactor even g e * ε) x P * corner P.opp Q
+  legBond (fun e ↦ linkFactor even g e * ε) x P * corner P.opp Q
 
 omit [NeZero L] in
 private theorem turn_eq_zero (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L)
@@ -282,9 +273,9 @@ private theorem conjTranspose_doublet (g : SU2) : (doublet g)ᴴ = doublet g⁻�
 omit [NeZero L] in
 /-- The step along a leg that leaves the vertex. -/
 private theorem step_out (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
-    step (fun e ↦ linkFactor even g e * ε) x (a, true) =
+    legBond (fun e ↦ linkFactor even g e * ε) x (a, true) =
       if even x then -(doublet (g (x, a)) * ε) else -(ε * doublet (g (x, a))) := by
-  have h : step (fun e ↦ linkFactor even g e * ε) x (a, true) =
+  have h : legBond (fun e ↦ linkFactor even g e * ε) x (a, true) =
       (ε * (linkFactor even g (x, a))ᵀ)ᴴ := by
     have hε : εᵀ = -ε := by
       ext i j
@@ -308,10 +299,10 @@ private theorem step_out (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L ×
 omit [NeZero L] in
 /-- The step along a leg that enters the vertex. -/
 private theorem step_in (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
-    step (fun e ↦ linkFactor even g e * ε) x (a, false) =
+    legBond (fun e ↦ linkFactor even g e * ε) x (a, false) =
       if even (x - unitVec a) then -(doublet (g (x - unitVec a, a))⁻¹ * ε)
       else -(ε * doublet (g (x - unitVec a, a))⁻¹) := by
-  have h : step (fun e ↦ linkFactor even g e * ε) x (a, false) =
+  have h : legBond (fun e ↦ linkFactor even g e * ε) x (a, false) =
       (linkFactor even g (x - unitVec a, a) * ε)ᴴ := rfl
   rw [h, conjTranspose_mul, conjTranspose_ε, linkFactor, conjTranspose_conjTranspose]
   split_ifs with hx

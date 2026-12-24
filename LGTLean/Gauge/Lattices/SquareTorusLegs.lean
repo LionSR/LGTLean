@@ -28,6 +28,11 @@ paths of four corners.
 
 * `LGT.SquareTorus.TorusLeg`, `LGT.SquareTorus.nbr` — the legs of a vertex and its neighbours.
 * `LGT.SquareTorus.hopMatrix` — the hopping matrix.
+
+## Main results
+
+* `LGT.SquareTorus.trace_hopMatrix_pow_four`.
+* `LGT.SquareTorus.exists_alternatingSign_squareTorus` — a torus of even size is bipartite.
 -/
 
 open Matrix
@@ -61,6 +66,24 @@ def nbr (x : ZMod L × ZMod L) (P : TorusLeg) : ZMod L × ZMod L :=
 theorem squareTorus_dst (e : (ZMod L × ZMod L) × Bool) :
     (squareTorus L).dst e = e.1 + unitVec e.2 := by
   obtain ⟨x, _ | _⟩ := e <;> ext <;> simp [unitVec]
+
+/-- **A torus of even size is bipartite**. -/
+theorem exists_bipartite_squareTorus (hL : Even L) : ∃ even : ZMod L × ZMod L → Prop,
+    ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e) := by
+  let f := ZMod.castHom hL.two_dvd (ZMod 2)
+  refine ⟨fun v ↦ f (v.1 + v.2) = 0, fun ⟨v, a⟩ ↦ ?_⟩
+  have h : ∀ y : ZMod 2, y + 1 = 0 ↔ ¬y = 0 := by decide
+  have h1 : f (v.1 + v.2 + 1) = 0 ↔ ¬f (v.1 + v.2) = 0 := by rw [map_add, map_one, h]
+  rw [squareTorus_dst, ← h1]
+  cases a <;> simp [unitVec, add_right_comm, add_assoc]
+
+/-- On a torus of even size there are signs that alternate on the links. -/
+theorem exists_alternatingSign_squareTorus (hL : Even L) : ∃ s : ZMod L × ZMod L → ℤˣ,
+    ∀ e, s ((squareTorus L).dst e) = -s ((squareTorus L).src e) := by
+  classical
+  obtain ⟨even, h⟩ := exists_bipartite_squareTorus hL
+  refine ⟨fun v ↦ if even v then 1 else -1, fun e ↦ ?_⟩
+  by_cases he : even ((squareTorus L).src e) <;> simp only [h e, he] <;> simp
 
 theorem nbr_nbr_opp (x : ZMod L × ZMod L) (P : TorusLeg) : nbr (nbr x P) P.opp = x := by
   obtain ⟨a, _ | _⟩ := P <;> simp [nbr, TorusLeg.opp]

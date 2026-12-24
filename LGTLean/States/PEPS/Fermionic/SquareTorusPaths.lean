@@ -17,9 +17,9 @@ legs of the vertices. If the bond of the link `e` is `(0, X e; -(X e)ᵀ, 0)` an
 couples the legs `P` and `Q` by `K v P Q`, then `σ† d` is the hopping matrix of
 `LGT.SquareTorus.hopMatrix` with
 
-`H x P Q = step X x P * K (x + P) P̄ Q`,
+`H x P Q = legBond X x P * K (x + P) P̄ Q`,
 
-where `step X x P` is the bond of the link `P` of `x`, seen from `x`, and `P̄` the opposite leg
+where `legBond X x P` is the bond of the link `P` of `x`, seen from `x`, and `P̄` the opposite leg
 (`LGT.FermionicPEPS.trace_pow_eq_trace_hopMatrix`). So the expansion of the amplitude in the
 coupling of the vertices is a sum over closed paths of the lattice.
 
@@ -28,8 +28,8 @@ Source: arXiv:1607.08115, `SU2PEPS.tex`, lines 1543–1582, and arXiv:2008.00882
 
 ## Main definitions
 
-* `LGT.FermionicPEPS.legMode` — the virtual modes as components of the legs.
-* `LGT.FermionicPEPS.step` — the bond of a leg.
+* `LGT.FermionicPEPS.torusLegMode` — the virtual modes as components of the legs.
+* `LGT.FermionicPEPS.legBond` — the bond of a leg.
 
 ## Main results
 
@@ -83,7 +83,7 @@ abbrev TorusVirtualMode : Type _ :=
   (Σ _ : (ZMod L × ZMod L) × Bool, c) ⊕ Σ _ : (ZMod L × ZMod L) × Bool, c
 
 /-- **The virtual modes are the components of the legs of the vertices.** -/
-def legMode : ((ZMod L × ZMod L) × TorusLeg) × c ≃ TorusVirtualMode L c where
+def torusLegMode : ((ZMod L × ZMod L) × TorusLeg) × c ≃ TorusVirtualMode L c where
   toFun
     | ((x, (a, true)), i) => .inl ⟨(x, a), i⟩
     | ((x, (a, false)), i) => .inr ⟨(x - unitVec a, a), i⟩
@@ -93,8 +93,8 @@ def legMode : ((ZMod L × ZMod L) × TorusLeg) × c ≃ TorusVirtualMode L c whe
   left_inv := by rintro ⟨⟨x, a, _ | _⟩, i⟩ <;> simp
   right_inv := by rintro (⟨⟨x, a⟩, i⟩ | ⟨⟨x, a⟩, i⟩) <;> simp
 
-theorem modeVertex_legMode {n : ZMod L × ZMod L → Type*} (y : ZMod L × ZMod L) (Q : TorusLeg)
-    (i : c) : modeVertex (n := n) (squareTorus L) (.inr (legMode ((y, Q), i))) = y := by
+theorem modeVertex_torusLegMode {n : ZMod L × ZMod L → Type*} (y : ZMod L × ZMod L) (Q : TorusLeg)
+    (i : c) : modeVertex (n := n) (squareTorus L) (.inr (torusLegMode ((y, Q), i))) = y := by
   obtain ⟨a, _ | _⟩ := Q
   · change (squareTorus L).dst (y - unitVec a, a) = y
     rw [squareTorus_dst, sub_add_cancel]
@@ -105,30 +105,32 @@ theorem toBlocks₂₂_vertexBlocks {n : ZMod L × ZMod L → Type*}
     {T : ∀ x, Matrix (VertexMode n (fun _ ↦ c) (fun _ ↦ c) (squareTorus L) x)
       (VertexMode n (fun _ ↦ c) (fun _ ↦ c) (squareTorus L) x) ℂ}
     {K : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ}
-    (hK : ∀ v Q Q' i j h h', (T v - (T v)ᵀ) ⟨.inr (legMode ((v, Q), i)), h⟩
-      ⟨.inr (legMode ((v, Q'), j)), h'⟩ = K v Q Q' i j)
+    (hK : ∀ v Q Q' i j h h', (T v - (T v)ᵀ) ⟨.inr (torusLegMode ((v, Q), i)), h⟩
+      ⟨.inr (torusLegMode ((v, Q'), j)), h'⟩ = K v Q Q' i j)
     (y y' : ZMod L × ZMod L) (Q Q' : TorusLeg) (i j : c) :
     ((blockDiagonal' T).submatrix (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm
         (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm -
       ((blockDiagonal' T).submatrix (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm
-        (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm)ᵀ).toBlocks₂₂ (legMode ((y, Q), i))
-        (legMode ((y', Q'), j)) = if y' = y then K y Q Q' i j else 0 := by
+        (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm)ᵀ).toBlocks₂₂
+        (torusLegMode ((y, Q), i)) (torusLegMode ((y', Q'), j)) =
+        if y' = y then K y Q Q' i j else 0 := by
   rw [vertexBlocks_sub_transpose, toBlocks₂₂, of_apply, blockDiagonal'_vertexEquiv]
-  simp only [modeVertex_legMode]
+  simp only [modeVertex_torusLegMode]
   split_ifs with h
   · subst h
-    have h1 : ∀ v (hv : modeVertex (n := n) (squareTorus L) (.inr (legMode ((y', Q), i))) = v)
-        (h' : modeVertex (n := n) (squareTorus L) (.inr (legMode ((y', Q'), j))) = v),
-        (T v - (T v)ᵀ) ⟨.inr (legMode ((y', Q), i)), hv⟩ ⟨.inr (legMode ((y', Q'), j)), h'⟩ =
+    have h1 : ∀ v (hv : modeVertex (n := n) (squareTorus L) (.inr (torusLegMode ((y', Q), i))) = v)
+        (h' : modeVertex (n := n) (squareTorus L) (.inr (torusLegMode ((y', Q'), j))) = v),
+        (T v - (T v)ᵀ) ⟨.inr (torusLegMode ((y', Q), i)), hv⟩
+          ⟨.inr (torusLegMode ((y', Q'), j)), h'⟩ =
           K y' Q Q' i j := by
       intro v hv h'
-      obtain rfl : v = y' := hv.symm.trans (modeVertex_legMode _ _ _)
+      obtain rfl : v = y' := hv.symm.trans (modeVertex_torusLegMode _ _ _)
       exact hK _ _ _ _ _ _ _
     exact h1 _ _ _
   · rfl
 
 /-- **The bond of a leg**, from the vertex to its neighbour. -/
-def step (X : (ZMod L × ZMod L) × Bool → Matrix c c ℂ) (x : ZMod L × ZMod L) (P : TorusLeg) :
+def legBond (X : (ZMod L × ZMod L) × Bool → Matrix c c ℂ) (x : ZMod L × ZMod L) (P : TorusLeg) :
     Matrix c c ℂ :=
   if P.2 then (-(X (x, P.1))ᵀ)ᴴ else (X (x - unitVec P.1, P.1))ᴴ
 
@@ -141,8 +143,9 @@ theorem conjTranspose_bondBlocks
     ((blockDiagonal' B).submatrix (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm
         (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm -
       ((blockDiagonal' B).submatrix (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm
-        (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm)ᵀ)ᴴ (legMode ((x, P), i)) (legMode ((y, Q), j)) =
-      if y = nbr x P ∧ Q = P.opp then step X x P i j else 0 := by
+        (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm)ᵀ)ᴴ
+        (torusLegMode ((x, P), i)) (torusLegMode ((y, Q), j)) =
+      if y = nbr x P ∧ Q = P.opp then legBond X x P i j else 0 := by
   have h1 : (blockDiagonal' B).submatrix (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm
         (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm -
       ((blockDiagonal' B).submatrix (linkEquiv (fun _ ↦ c) fun _ ↦ c).symm
@@ -168,12 +171,12 @@ theorem conjTranspose_bondBlocks
   · refine (congrArg star (h2 (y, b) (x - unitVec a, a) (.inl j) (.inr i))).trans ?_
     by_cases h : y = x - unitVec a ∧ b = a
     · obtain ⟨rfl, rfl⟩ := h
-      simp [nbr, TorusLeg.opp, step]
+      simp [nbr, TorusLeg.opp, legBond]
     · simp [nbr, TorusLeg.opp, h]
   · refine (congrArg star (h2 (y - unitVec b, b) (x, a) (.inr j) (.inl i))).trans ?_
     by_cases h : y = x + unitVec a ∧ b = a
     · obtain ⟨rfl, rfl⟩ := h
-      simp [nbr, TorusLeg.opp, step]
+      simp [nbr, TorusLeg.opp, legBond]
     · have h' : ¬(y - unitVec b = x ∧ b = a) := by
         rintro ⟨rfl, rfl⟩
         simp at h
@@ -199,8 +202,8 @@ theorem trace_pow_eq_trace_hopMatrix {n : ZMod L × ZMod L → Type*}
     {T : ∀ x, Matrix (VertexMode n (fun _ ↦ c) (fun _ ↦ c) (squareTorus L) x)
       (VertexMode n (fun _ ↦ c) (fun _ ↦ c) (squareTorus L) x) ℂ}
     {K : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ}
-    (hK : ∀ v Q Q' i j h h', (T v - (T v)ᵀ) ⟨.inr (legMode ((v, Q), i)), h⟩
-      ⟨.inr (legMode ((v, Q'), j)), h'⟩ = K v Q Q' i j)
+    (hK : ∀ v Q Q' i j h h', (T v - (T v)ᵀ) ⟨.inr (torusLegMode ((v, Q), i)), h⟩
+      ⟨.inr (torusLegMode ((v, Q'), j)), h'⟩ = K v Q Q' i j)
     {B : (ZMod L × ZMod L) × Bool → Matrix (c ⊕ c) (c ⊕ c) ℂ}
     {X : (ZMod L × ZMod L) × Bool → Matrix c c ℂ}
     (hX : ∀ e, B e - (B e)ᵀ = fromBlocks 0 (X e) (-(X e)ᵀ) 0) (k : ℕ) :
@@ -212,10 +215,10 @@ theorem trace_pow_eq_trace_hopMatrix {n : ZMod L × ZMod L → Type*}
         (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm -
       ((blockDiagonal' T).submatrix (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm
         (FermionicPEPS.vertexEquiv n _ _ (squareTorus L)).symm)ᵀ).toBlocks₂₂) ^ k).trace =
-      (hopMatrix (fun x P Q ↦ step X x P * K (nbr x P) P.opp Q) ^ k).trace := by
-  rw [← trace_submatrix_pow _ (legMode (L := L) (c := c))]
+      (hopMatrix (fun x P Q ↦ legBond X x P * K (nbr x P) P.opp Q) ^ k).trace := by
+  rw [← trace_submatrix_pow _ (torusLegMode (L := L) (c := c))]
   congr 2
-  rw [← submatrix_mul_equiv _ _ _ legMode]
+  rw [← submatrix_mul_equiv _ _ _ torusLegMode]
   ext ⟨⟨x, P⟩, i⟩ ⟨⟨y, Q⟩, j⟩
   rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single (nbr x P, P.opp)]
   · simp only [submatrix_apply, conjTranspose_bondBlocks hX, toBlocks₂₂_vertexBlocks hK,

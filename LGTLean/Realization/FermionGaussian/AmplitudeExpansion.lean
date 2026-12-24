@@ -124,22 +124,36 @@ theorem natDegree_amplitudePoly_le (S : Matrix k k ℂ) (T : Matrix (m ⊕ k) (m
   natDegree_sum_le_of_forall_le _ _ fun _ hj ↦
     (natDegree_monomial_le _).trans (Finset.mem_range.mp hj).le
 
+/-- **The pairing state of `z T` is a polynomial in `z`.** -/
+theorem gaussianState_smul {n : Type*} [Fintype n] [DecidableEq n] (T : Matrix n n ℂ) (z : ℂ) :
+    gaussianState (z • T) = ∑ j ∈ Finset.range (nilpotencyClass (quadratic T)),
+      ((j.factorial : ℂ)⁻¹ * z ^ j) • (quadratic T ^ j : Module.End ℂ (Fock n)) 1 := by
+  have hn : quadratic (z • T) ^ nilpotencyClass (quadratic T) = 0 := by
+    rw [map_smul, smul_pow, pow_nilpotencyClass (isNilpotent_pairingOf _ _ _), smul_zero]
+  have he : gaussianState (z • T) = IsNilpotent.exp (quadratic (z • T)) 1 := rfl
+  rw [he, IsNilpotent.exp_eq_sum hn, LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [map_smul, smul_pow, ← Rat.cast_smul_eq_qsmul ℂ, smul_smul, LinearMap.smul_apply]
+  push_cast
+  rfl
+
+/-- A linear functional of a pairing state is continuous along a line of matrices. -/
+theorem continuous_apply_gaussianState_add_smul {n : Type*} [Fintype n] [DecidableEq n]
+    (f : Fock n →ₗ[ℂ] ℂ) (A C : Matrix n n ℂ) :
+    Continuous fun z : ℂ ↦ f (gaussianState (A + z • C)) := by
+  have h : ∀ z : ℂ, gaussianState (A + z • C) = gaussianOp A (gaussianState (z • C)) := fun z ↦ by
+    rw [gaussianState, gaussianOp_add]
+    rfl
+  simp only [h, gaussianState_smul, map_sum, map_smul, smul_eq_mul]
+  fun_prop
+
 /-- `a(z) = ⟨Ω| ⟨σ|z t⟩⟩`. -/
 theorem eval_amplitudePoly (S : Matrix k k ℂ) (T : Matrix (m ⊕ k) (m ⊕ k) ℂ) (z : ℂ) :
     (amplitudePoly S T).eval z =
       fockInner m 1 (contract (gaussianState S) (gaussianState (z • T))) := by
-  have hn : quadratic (z • T) ^ nilpotencyClass (quadratic T) = 0 := by
-    rw [map_smul, smul_pow, pow_nilpotencyClass (isNilpotent_pairingOf _ _ _), smul_zero]
-  have he : gaussianState (z • T) = IsNilpotent.exp (quadratic (z • T)) 1 := rfl
-  rw [he, IsNilpotent.exp_eq_sum hn, LinearMap.sum_apply, map_sum, map_sum, amplitudePoly,
-    eval_finsetSum]
+  rw [gaussianState_smul, map_sum, map_sum, amplitudePoly, eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have hj : ((j.factorial : ℚ)⁻¹ • quadratic (z • T) ^ j : Module.End ℂ (Fock (m ⊕ k))) =
-      ((j.factorial : ℂ)⁻¹ * z ^ j) • quadratic T ^ j := by
-    rw [map_smul, smul_pow, mul_smul, ← Rat.cast_smul_eq_qsmul ℂ]
-    push_cast
-    rfl
-  rw [hj, LinearMap.smul_apply, map_smul, map_smul, eval_monomial, smul_eq_mul]
+  rw [map_smul, map_smul, eval_monomial, smul_eq_mul]
   ring
 
 omit [Fintype m] [DecidableEq m] in

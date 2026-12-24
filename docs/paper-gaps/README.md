@@ -486,17 +486,18 @@ Notes:
 - `ebcz20_virtual_gauss_signs.tex` (local-correction, resolved): with the virtual electric
   field `s(k_+† k_+ + k_-† k_-)` of arXiv:2008.00882 the fiducial state is invariant only
   for `z = 0`; with `s(k_+† k_+ - k_-† k_-)` it is invariant for every matrix `T`, and the
-  bond identity has the sign `+`.
+  bond identity has the sign `+`. The wave function on a lattice is gauge invariant with this
+  field and the sign `s` once in the gauging operator, and with no other choice of these signs.
 - `zwbc16_odd_vertex_gauss_law.tex` (local-correction, resolved): at an odd vertex the gauge
   transformation of arXiv:1607.08115 acts on the matter by `Θ̃_g`, not by its adjoint;
   with the adjoint the fiducial state is invariant only for `g² = 1`.
 - `zwbc16_left_right_singlets.tex` (clarification, resolved): Statement 1 of
   arXiv:1607.08115, on the exchange of left and right transformations, holds because `SU(2)`
   is closed under complex conjugation; it fails for some subgroups of `U(2)`.
-- `zwbc16_plaquette_expansion.tex` (local-correction, open): for `SU(2)` a Wilson loop is
+- `zwbc16_plaquette_expansion.tex` (local-correction, resolved): for `SU(2)` a Wilson loop is
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
-  twice and contradicts the value `z⁴/2` that follows it. The coefficient `z⁴/4` is not
-  derived.
+  twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
+  once, with the coefficient `z⁴/4`.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
