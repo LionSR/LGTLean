@@ -436,7 +436,7 @@ exponentials `e^{-iuH_k}` (self-adjoint parts in a C*-algebra, for instance), a 
 `r` such that local terms that are not related commute, and bounds `‖[f_a, f_b]‖ ≤ ν a b` for the
 related pairs with `a` in an earlier part than `b`,
 `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`, for the parts applied in any order `σ`.
-This is `Firstorder` of arXiv:1804.02082 (lines 536–541) for the splitting `Trott` (line 560). -/
+This is `Firstorder` of arXiv:1804.02082 (lines 536–540) for the splitting `Trott` (line 560). -/
 theorem norm_exp_sub_trotter_fermionic_le {ν : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → ℝ}
     (hν : ∀ a b, splitGroup cls a < splitGroup cls b → r a b →
       ‖⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆‖ ≤ ν a b) (σ : Equiv.Perm (Fin (q + 3)))

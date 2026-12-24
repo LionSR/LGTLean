@@ -19,7 +19,7 @@ commutators of bonds therefore reduce to single bonds, of norm `d_U` times the p
 couplings: `λ_{GM}² d_U` for two bonds (arXiv:1804.02082, line 1120) and `λ_{GM}³ d_U` for three
 (line 1171), against `2 λ² d_U²` and `4 λ³ d_U³` from the norms of the bonds. The commutator of a
 bond with the number operator of a vertex is its current up to a sign, which gives the bounds with
-one or two mass terms (lines 1133–1136 and 1163–1164).
+one or two mass terms (lines 1132–1138 and 1163–1164).
 
 In the group-element basis the functions of the link configuration are an algebra of
 coefficients, and the gauge–matter term of every link is a unitary bond
@@ -64,7 +64,7 @@ variable {D : G →* Matrix n n ℂ} [∀ e, Algebra ℂ (AL e)] [∀ v, Algebra
 
 /-- **A unitary bond**: the data of a gauge–matter term `t ψ†_x W ψ_y + t̄ ψ†_y W† ψ_x` with
 `x ≠ y` and a unitary matrix `W` of coefficients in a star algebra, the form of the bonds
-`λ_{GM} (ψ†_x U ψ_y + h.c.)` of arXiv:1804.02082, lines 395–401 and 1104–1106. -/
+`λ_{GM} (ψ†_x U ψ_y + h.c.)` of arXiv:1804.02082, lines 395–401 and 1109. -/
 structure UnitaryBond (V n : Type*) [Fintype n] [DecidableEq n] (A : StarSubalgebra ℂ 𝒜) where
   /-- The vertex where the hop starts. -/
   src : V
@@ -106,7 +106,7 @@ def reverse : UnitaryBond V n A where
 
 /-- **The bond between the far end points** of a bond from `v` to `y` and a bond from `v` to `z`:
 `t̄ s ψ†_y W† X ψ_z + h.c.`, the tunnelling along the path `y, v, z` of arXiv:1804.02082,
-lines 1104–1118. -/
+lines 1104–1116. -/
 def through (b b' : UnitaryBond V n A) (hne : b.dst ≠ b'.dst) : UnitaryBond V n A where
   src := b.dst
   dst := b'.dst
@@ -191,7 +191,7 @@ theorem lie_unitaryBond_eq_zero {b b' : UnitaryBond V n A} (hd : Disjoint b.vert
 
 /-- **The commutator of two bonds that share one end point is a bond** `c` between the two other
 end points, with `|t_c| = |t_b| |t_{b'}|`: `[h_b, h_{b'}] = j_c` and `[j_b, h_{b'}] = ± h_c`.
-arXiv:1804.02082, lines 1104–1118: the bonds `H_{GM,i}` and `H_{GM,j}` meeting at `x` give
+arXiv:1804.02082, lines 1104–1116: the bonds `H_{GM,i}` and `H_{GM,j}` meeting at `x` give
 `ψ†_n(x + k_i) U† U ψ_n(x + k_j) - h.c.`. -/
 theorem exists_lie_unitaryBond_eq {b b' : UnitaryBond V n A} (hd : ¬Disjoint b.verts b'.verts)
     (hne : b.verts ≠ b'.verts) :
@@ -244,7 +244,7 @@ theorem lie_lie_unitaryBondTerm_eq_zero {b b' b'' : UnitaryBond V n A} (hne : b.
   · obtain ⟨c, hcv, -, hcj, -⟩ := exists_lie_unitaryBond_eq hτ hc hA hd hne
     rw [hcj, (lie_unitaryBond_eq_zero hτ hc hA (hcv ▸ h)).2]
 
-/-- `[N_v, t A + h.c.] = (δ_{vx} - δ_{vy}) (t A - h.c.)` (arXiv:1804.02082, lines 1125–1133). -/
+/-- `[N_v, t A + h.c.] = (δ_{vx} - δ_{vy}) (t A - h.c.)` (arXiv:1804.02082, lines 1125–1131). -/
 theorem lie_matterEmb_number_unitaryBondTerm (b : UnitaryBond V n A) (v : V) :
     ⁅S.matterEmb v (S.matter v).number, S.unitaryBondTerm τ b⁆ =
       ((if v = b.src then 1 else 0) - (if v = b.dst then 1 else 0) : ℂ) •
@@ -277,7 +277,7 @@ theorem isSelfAdjoint_unitaryBondTerm (b : UnitaryBond V n A) :
     star_dressedHop hstar hA b.mat_mem, star_dressedHop hstar hA b.conjTranspose_mem, star_star,
     conjTranspose_conjTranspose, add_comm]
 
-/-- `‖t ψ†_x W ψ_y + h.c.‖ ≤ |t| d_U` (arXiv:1804.02082, line 1122). -/
+/-- `‖t ψ†_x W ψ_y + h.c.‖ ≤ |t| d_U` (arXiv:1804.02082, line 1123). -/
 theorem norm_unitaryBondTerm_le (b : UnitaryBond V n A) :
     ‖S.unitaryBondTerm τ b‖ ≤ ‖b.coupling‖ * Fintype.card n :=
   norm_dressedBond_le hτ hc hstar hA b.mat_mem b.conjTranspose_mul_self b.src_ne_dst (.inl rfl)
@@ -421,7 +421,7 @@ variable (G E M) in
 `diag(f(g))` on the configurations `(g, m)` of the links and the matter whose entries depend on
 the links only. In the group-element basis it contains the entries of the link variables and is
 an algebra of coefficients for the fermions (`isCoefficientAlgebra_linkDiagonalAlgebra`), so
-that the link operators move through the fermions as in arXiv:1804.02082, lines 1104–1118. -/
+that the link operators move through the fermions as in arXiv:1804.02082, lines 1104–1116. -/
 def linkDiagonalAlgebra : StarSubalgebra ℂ (Matrix ((E → G) × M) ((E → G) × M) ℂ) where
   carrier := {X | ∃ f : (E → G) → ℂ, X = diagonal fun q ↦ f q.1}
   mul_mem' := by
@@ -490,7 +490,7 @@ variable [LinearOrder V] [Fintype V] {τ : ∀ v, AM v}
 omit hQ hD in
 /-- **The functions of the link configuration are an algebra of coefficients** for the fermions,
 in the group-element basis: they commute with one another and, being combinations of the link
-projections, with the fermions. arXiv:1804.02082, lines 1104–1118. -/
+projections, with the fermions. arXiv:1804.02082, lines 1104–1116. -/
 theorem isCoefficientAlgebra_linkDiagonalAlgebra :
     S.IsCoefficientAlgebra τ (linkDiagonalAlgebra G E M).toSubalgebra where
   commute := by

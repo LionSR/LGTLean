@@ -9,7 +9,7 @@ import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
 /-!
 # The magnetic ground space of the `D₃` gauge theory on the cubic torus
 
-The implementation of arXiv:1804.02082 (lines 634–1098) is for the gauge group `D₃` on a cubic
+The implementation of arXiv:1804.02082 (lines 634–1095) is for the gauge group `D₃` on a cubic
 lattice. In the pure gauge theory at vanishing electric coupling, the gauge-invariant ground space
 on the periodic cubic lattice `(ℤ_L)^3` consists of the functions on the commuting triples of `D₃`
 up to simultaneous conjugation (`LGT.QuantumDouble.finrank_quantumDoubleGroundSpace_hypercubic`).

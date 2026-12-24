@@ -250,7 +250,7 @@ theorem card_plaquetteLinks [Fact (1 < L)] (v : ZMod L × ZMod L) :
 
 /-- **A link of the torus lies in two plaquettes**, for `L > 1`: the plaquettes at `w` and at
 `w - 2̂` for a horizontal link `(w, 1)`, at `w` and at `w - 1̂` for a vertical one
-(arXiv:1804.02082, line 1150, at `d = 2`). -/
+(the `2(d - 1)` of arXiv:1804.02082, line 1146, at `d = 2`). -/
 theorem card_filter_mem_plaquetteLinks [Fact (1 < L)] (e : (ZMod L × ZMod L) × Bool) :
     (univ.filter fun w ↦ e ∈ plaquetteLinks w).card = 2 := by
   have h1 : (1 : ZMod L) ≠ 0 := one_ne_zero
@@ -293,7 +293,7 @@ theorem linkPart_injOn (hL : 2 ∣ L) [Fact (1 < L)] (v : ZMod L × ZMod L) :
     simp_all [torusLeft, torusDown, plaquetteParity_mk_sub_one, plaquetteParity_mk_mk_sub_one]
 
 /-- The classes of `parityClass` on the torus are the link sets of `linkPart`: the order
-`H_{GM,1e}, H_{GM,2e}, H_{GM,1o}, H_{GM,2o}` of arXiv:1804.02082, lines 395–401 and 517. -/
+`H_{GM,1e}, H_{GM,2e}, H_{GM,1o}, H_{GM,2o}` of arXiv:1804.02082, lines 397–403 and 522. -/
 theorem parityClass_eq_iff_linkPart (hL : 2 ∣ L) (e e' : (ZMod L × ZMod L) × Bool) :
     parityClass (squareTorus L) (plaquetteParity hL) (fun e ↦ if e.2 then (1 : Fin 2) else 0) e =
       parityClass (squareTorus L) (plaquetteParity hL) (fun e ↦ if e.2 then 1 else 0) e' ↔
@@ -310,8 +310,8 @@ theorem links_orientedPlaquette (p : (ZMod L × ZMod L) × Bool) :
   tauto
 
 /-- **Every link of the torus lies in four plaquette terms**, the two plaquettes through it in
-both orientations, for `L > 1`: the `4(d - 1)` plaquette terms through a link of
-arXiv:1804.02082, line 1160, at `d = 2`. -/
+both orientations, for `L > 1`: the `2(d - 1)` plaquettes through a link of
+arXiv:1804.02082, line 1146, at `d = 2`. -/
 theorem card_filter_mem_links_orientedPlaquette [NeZero L] [Fact (1 < L)]
     (e : (ZMod L × ZMod L) × Bool) :
     (univ.filter fun p ↦ e ∈ (orientedPlaquette p).2.links).card = 4 := by

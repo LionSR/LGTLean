@@ -1150,7 +1150,7 @@ Stage 9:
 - [x] the source's local and nested constants: bonds with unitary link matrices of commuting
   entries (`LGT.GaugeSystem.UnitaryBond`, `Reduction/Digital/UnitaryBond.lean`) are closed under
   commutators, so every nested commutator of bonds and mass terms has a single `d_U` (lines
-  1120–1143 and 1161–1171), and the triples with vanishing nested commutators have weight zero;
+  1120–1143 and 1163–1171), and the triples with vanishing nested commutators have weight zero;
   the change of modes of `Net/FermionModes.lean` replaces `𝒰_W` (local fix); both errors with
   these constants for the Hamiltonian with unitary bonds
   (`KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond`,
@@ -1174,7 +1174,7 @@ Stage 9:
   (`norm_exp_sub_trotter_le_closedForm`, `norm_exp_sub_symmetricTrotter_le_closedForm`,
   `𝒩_links = 2L²`); the periodic hypercubic lattice `(ℤ_L)^d`, `L > 2` even, `𝒩_links = d L^d`
   (`norm_exp_sub_trotter_le_hypercubic`, `norm_exp_sub_symmetricTrotter_le_hypercubic`; at
-  `d = 3` the printed bound of lines 621–624 plus `16βελ + 2εMλ`); and the open lattice
+  `d = 3` the printed bound of lines 624–630 plus `16βελ + 2εMλ`); and the open lattice
   `{0, …, L - 1}^d` with the source's `𝒩_links = d (L - 1) L^{d-1}` (line 587), for every `d`
   and `L` and any class order (`norm_exp_sub_trotter_le_hypercubicOpen`,
   `norm_exp_sub_symmetricTrotter_le_hypercubicOpen`), both in `TrotterHypercubic.lean`
@@ -1244,7 +1244,7 @@ Stage 9:
   first-order bound holds for every order of the parts
   (`ProductFormula.norm_exp_sub_trotter_perm_le`)
 - [x] the implementation of `D_N` lattice gauge theory from interactions of two atoms (lines
-  634–1098, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
+  634–1095, `Examples/DihedralDigital.lean`): the interaction of a link with the control needs an
   inversion of the control's rotation that the source omits; without it a plaquette is measured in
   `ℤ_3 × ℤ_2` (`shiftGate_plaquette`, `exists_trace_plaquette_ne`); the magnetic, gauge–matter and
   electric terms (`docs/paper-gaps/bzfc18_d3_implementation.tex`)

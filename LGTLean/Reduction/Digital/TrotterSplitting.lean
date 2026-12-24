@@ -126,7 +126,7 @@ variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] (HB HE HM : �
   (HG : Fin q → 𝔸)
 
 /-- **The first-order formula of the splitting**, its factors written out. arXiv:1804.02082,
-lines 532–534 and 560. -/
+lines 531–533 and 560. -/
 theorem trotter_splitParts (t : ℝ) (N : ℕ) :
     trotter (splitParts HB HE HM HG) t N =
       (exp ((-Complex.I * (t / N : ℝ)) • HB) * exp ((-Complex.I * (t / N : ℝ)) • HE) *
@@ -136,7 +136,7 @@ theorem trotter_splitParts (t : ℝ) (N : ℕ) :
     mul_assoc]
 
 /-- **The second-order formula of the splitting**, its factors written out. arXiv:1804.02082,
-`ZweiteOrdnung` (lines 543–548) and line 560. -/
+`ZweiteOrdnung` (lines 543–545) and line 560. -/
 theorem symmetricTrotter_splitParts (t : ℝ) (N : ℕ) :
     symmetricTrotter (splitParts HB HE HM HG) t N =
       (exp ((-Complex.I * (t / (2 * N) : ℝ)) • HB) *
