@@ -2219,8 +2219,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
-  hopping grows with the occupation
+- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
+  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+  `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
+  necessary for a bounded first-order generator, with a counterexample for equal gaps; the bimodule
+  of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
+  (`HalfLines.lean`, `Clusters.lean`,
+  `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
+  `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
+- [ ] models whose hopping grows with the occupation, as an application of the relatively bounded
+  theorems
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
