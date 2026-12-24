@@ -8,6 +8,7 @@ import LGTLean.Realization.FermionFockInner
 import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # The unitary gauge action of a finite group on the configuration matrices
@@ -135,10 +136,7 @@ theorem hasUnitaryCharge_of_star {D : G →* Matrix n n ℂ}
     (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {χ : G →* ℂˣ}
     (hχ : ∀ g, (χ g⁻¹ : ℂ) = star (χ g : ℂ)) :
     GroupElement.HasUnitaryCharge (basisMatter D χ) := fun g s t ↦ by
-  have h1 : D g⁻¹ = (D g)ᴴ := by
-    have h2 : (D g)ᴴ * D g = 1 := (Matrix.mem_unitaryGroup_iff').mp (hD g)
-    calc D g⁻¹ = (D g)ᴴ * D g * D g⁻¹ := by rw [h2, Matrix.one_mul]
-      _ = (D g)ᴴ := by rw [Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
+  have h1 : D g⁻¹ = (D g)ᴴ := D.map_inv_eq_star (hD g)
   rw [basisMatter_charge, basisMatter_charge, LinearMap.smul_apply, LinearMap.smul_apply,
     Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, star_mul',
     hχ, basisConj_single_eq_fockInner, basisConj_single_eq_fockInner, h1,

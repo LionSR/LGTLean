@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # The digital plaquette interaction through a group-element stator
@@ -257,10 +258,7 @@ term `Tr D(h⁻¹)` of `LGT.Digital.magneticControl` is the Hermitian conjugate 
 theorem trace_map_inv_of_mem_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (D : G →* Matrix n n 𝕜) {h : G} (hD : D h ∈ unitary (Matrix n n 𝕜)) :
     (D h⁻¹).trace = star (D h).trace := by
-  have hinv : D h⁻¹ = star (D h) := by
-    calc D h⁻¹ = D h⁻¹ * (D h * star (D h)) := by rw [Unitary.mul_star_self_of_mem hD, mul_one]
-      _ = star (D h) := by rw [← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
-  rw [hinv, star_eq_conjTranspose, trace_conjTranspose]
+  rw [D.map_inv_eq_star hD, star_eq_conjTranspose, trace_conjTranspose]
 
 end StarRing
 

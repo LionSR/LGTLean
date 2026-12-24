@@ -374,7 +374,8 @@ theorem level_le_level_add (hΔ : 0 < Δ) (hv0 : 0 ≤ v) (hv : ∀ x, ‖V x‖
     _ * ‖(φ : E) - R (V φ)‖ ^ 2
   have hy := (hR φ φ.property).1
   have hnorm : ‖(φ : E) - R (V φ)‖ ^ 2 = ‖(φ : E)‖ ^ 2 + ‖R (V φ)‖ ^ 2 := by
-    rw [sub_eq_add_neg, norm_add_sq_of_mem_orthogonal φ.property (Kᗮ.neg_mem hy), norm_neg]
+    rw [sub_eq_add_neg, ManyBody.norm_add_sq_of_mem_of_mem_orthogonal φ.property
+      (Kᗮ.neg_mem hy), norm_neg]
   have hφ1 : 0 < ‖(φ : E)‖ ^ 2 := by
     rw [norm_coe]
     positivity
@@ -437,7 +438,7 @@ theorem level_le_add_of_level (hΔ : 0 < Δ) (hD0 : ∀ x ∈ Kᗮ, 0 ≤ RCLike
   have hy := (hR φ φ.property).1
   have hid := inner_add_add_apply_eq hH₀ hK hD hDK hV hR φ.property hθ
   have hnorm : ‖x‖ ^ 2 = ‖(φ : E)‖ ^ 2 + ‖x - φ‖ ^ 2 := by
-    rw [← norm_add_sq_of_mem_orthogonal φ.property hθ, add_sub_cancel]
+    rw [← ManyBody.norm_add_sq_of_mem_of_mem_orthogonal φ.property hθ, add_sub_cancel]
   rw [add_sub_cancel] at hid
   rw [hid, map_add, map_add, map_add, hnorm] at hx
   rw [coe_inner, hT, ← norm_coe]
