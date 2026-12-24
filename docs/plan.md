@@ -1623,6 +1623,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   nonzero blocks are spanned by operator spin networks; finite-dimensional matter needs no
   hypothesis (`commute_finiteMatterGauge_iff_mem_span_sectorSpinNetwork`), and `SU(2)` with
   fermions and all spins is `LGT.SU2Lattice.commute_fermionGauge_iff_mem_span_sectorSpinNetwork`.
+- [x] the Wilson loops of the fundamental representation generate the gauge-invariant polynomial
+  functions of the links for `SU(N)` and `U(N)` (1503.02312 lines 661–670), on any lattice,
+  infinite ones included (`Realization/WilsonLoopAlgebra.lean`,
+  `LGT.LinkFunction.mem_loopAlgebra_iff`), by gauge fixing, averaging and Schur–Weyl duality
+  (`Rep/UnitaryTensorInvariants.lean`, moves to QICLean)
+- [x] with fermions, Wilson loops and strings do not suffice for `SU(2)`: the baryon
+  `ψ†_{x,r} ψ†_{x,g}` is gauge invariant and changes the fermion number
+  (`Models/SU2Lattice/Baryon.lean`, `commute_gauge_baryon_and_notMem`)
+- [ ] loops, strings and junctions of `N` strings as generators for `SU(N)` with matter; needs the
+  invariants of `SU(N)` with determinants (`zcr16_gauge_invariant_operators.tex`)
   The proof is a statement about any basis sorted into sectors on which the gauge group acts
   vertex by vertex (`Rep/FactorizedSectors.lean`, with `Net/SectorBlocks.lean` and
   `Rep/IntertwiningMatrices.lean`, which move to QICLean)

@@ -160,6 +160,7 @@ import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
+import LGTLean.Models.SU2Lattice.Baryon
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.FermionElimination
@@ -241,8 +242,10 @@ import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
+import LGTLean.Realization.SpecialUnitaryGroup
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
+import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
@@ -333,6 +336,7 @@ import LGTLean.Rep.IntertwiningMatrices
 import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
+import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion

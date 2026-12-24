@@ -151,8 +151,12 @@ Notes:
   class-preserving outer automorphism (formalized). The spin-network form of the
   operators is formalized for finite groups and, in the representation basis,
   for any group, pure and with matter (`SU(2)` with all spins and fermions), the
-  spanning statement for operators with finitely many nonzero blocks. Open:
-  Wilson loops as generators for `SU(N)`.
+  spanning statement for operators with finitely many nonzero blocks. For
+  `SU(N)` and `U(N)` the fundamental Wilson loops generate the gauge-invariant
+  polynomial functions of the links, on any lattice; with fermions loops and
+  strings do not suffice for `SU(2)`, by the baryon (formalized
+  counterexample). Open: loops, strings and baryon junctions as generators for
+  `SU(N)` with matter, and Wilson loops combined with electric operators.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
