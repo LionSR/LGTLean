@@ -44,10 +44,10 @@ Gauss-law penalty (`LGTLean.Reduction.GaussPenaltyUniform`); the maps `𝒟`, `�
 Source: the application is the effective Hamiltonian of arXiv:1503.02312, `eq:HG`, lines
 1749–1760, which gives no error bound. The method is that of the local Schrieffer–Wolff
 transformation of Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, lines
-1799–2145 (there attributed to Datta, Fernández and Fröhlich): a generator that is a sum of local
-terms, `DFFR-method` (line 1889), each solving the commutator equation for one term of `V`, and
-nested commutators bounded locally, `lemma:v` (line 1972). The theorem proved here is not one of
-that paper, and differs from its Theorem `thm:local` (line 1937) as follows.
+1799–2145 (there attributed to Datta, Fernández, Fröhlich and Rey-Bellet): a generator that is a
+sum of local terms, `DFFR-method` (line 1889), each solving the commutator equation for one term of
+`V`, and nested commutators bounded locally, `lemma:v` (line 1972). The theorem proved here is not
+one of that paper, and differs from its Theorem `thm:local` (line 1937) as follows.
 
 * **The unperturbed Hamiltonian.** There `H₀` is a sum of terms on single spins, and locality means
   acting on few spins. The Gauss generators are commuting terms of several links that overlap, so

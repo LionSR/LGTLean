@@ -408,7 +408,7 @@ theorem apply_resolvent (hR : 0 < r + Δ) {g : E →L[ℂ] E}
     rw [h2, sub_add_cancel]
 
 /-- **The inverse of the commutator with an unbounded self-adjoint operator**, of norm at most
-`1 / Δ`. Source: arXiv:1105.0675, `L0inv`, line 931, for matrices. -/
+`1 / Δ`. Source: arXiv:1105.0675, `L0inv`, line 928, for matrices. -/
 theorem exists_derivationInverse (hr : 0 ≤ r) (hΔ : 0 < Δ) :
     ∃ L : (E →L[ℂ] E) →L[ℂ] (E →L[ℂ] E),
       IsDerivationInverse p₀ (operatorDerivation T) Δ⁻¹ L := by
@@ -663,7 +663,7 @@ theorem isSpectralSeparation_transformed {c r Δ : ℝ} (h : IsSpectralSeparatio
 spectrum of `T + ε V` for the interval `[c - r - δ, c + r + δ]`, `δ = (13 / 8) ‖ε V‖`, with the gap
 `Δ - 2 δ`. Since `T + ε V` is self-adjoint (`ManyBody.SchriefferWolff.isSelfAdjoint_perturbed`),
 `P` is the only such projection (`ManyBody.IsSpectralSeparation.unique`). Source:
-arXiv:1105.0675, line 789, for matrices. -/
+arXiv:1105.0675, lines 783–786, for matrices. -/
 theorem isSpectralSeparation_perturbed {c r Δ : ℝ} (h : IsSpectralSeparation T p₀ c r Δ) :
     IsSpectralSeparation (perturbed T V ε)
       (NormedSpace.exp (-generatorSum p₀ L V ε) * p₀ *
@@ -694,7 +694,7 @@ theorem isSpectralSeparation_perturbed {c r Δ : ℝ} (h : IsSpectralSeparation 
 /-- **The low-energy eigenvectors.** Let `T` be the scalar `c` on the range of `p₀`, with gap `Δ`,
 and let `|z - c| < Δ - (13 / 8) ‖ε V‖`. Then `x` is an eigenvector of `T + ε V` for `z` if and only
 if `φ = e^S x` lies in the range of `p₀` and is an eigenvector of the effective Hamiltonian
-`c + p₀ B(ε) p₀` for `z`. Source: arXiv:1105.0675, lines 846–850, for matrices. -/
+`c + p₀ B(ε) p₀` for `z`. Source: arXiv:1105.0675, lines 115–121, for matrices. -/
 theorem eigenvector_iff {c Δ : ℝ} (h : IsSpectralSeparation T p₀ c 0 Δ) {z : ℂ}
     (hz : ‖z - c‖ < Δ - 13 / 8 * (|ε| * ‖V‖)) {x : E} :
     (x, z • x) ∈ (perturbed T V ε).graph ↔

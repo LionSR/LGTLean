@@ -98,7 +98,7 @@ end Eval
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- The commutator `[S, ·]`. Source: arXiv:1105.0675, line 862 (the superoperator `Ŝ`). -/
+/-- The commutator `[S, ·]`. Source: arXiv:1105.0675, lines 876–877 (the superoperator `Ŷ`). -/
 noncomputable def adMap (S : A) : A →L[ℂ] A :=
   ContinuousLinearMap.mul ℂ A S - (ContinuousLinearMap.mul ℂ A).flip S
 
@@ -158,7 +158,7 @@ private theorem exp_flip_apply (S X : A) :
     rw [pow_succ', mul_apply_eq_comp, ih, pow_succ]
     exact mul_assoc _ _ _
 
-/-- `e^{ad S} X = e^S X e^{-S}`. Source: arXiv:1105.0675, line 864. -/
+/-- `e^{ad S} X = e^S X e^{-S}`. Source: arXiv:1105.0675, `transformed`, line 887. -/
 theorem exp_adMap_apply (S X : A) :
     NormedSpace.exp (adMap S) X = NormedSpace.exp S * X * NormedSpace.exp (-S) := by
   have h1 : adMap S =

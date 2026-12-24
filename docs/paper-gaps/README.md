@@ -214,7 +214,7 @@ Notes:
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
 - `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
-  line 789, the perturbed interval must have its margins around the eigenvalues
+  line 783, the perturbed interval must have its margins around the eigenvalues
   in `I₀`, not around `I₀`.
 - `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
   equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other

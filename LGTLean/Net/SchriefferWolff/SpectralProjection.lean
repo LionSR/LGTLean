@@ -34,7 +34,7 @@ Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675
 `longSWpaper_v5.tex`, lines 768–845 (`epsilon_c`, `lemma:per1`), in finite dimension.
 
 **Local fix (the set of perturbed eigenvalues):** the source takes the eigenvalues of `H` in the
-interval `I` obtained from `I₀` by margins of thickness `Δ / 2` (line 789). An interval `I₀` that
+interval `I` obtained from `I₀` by margins of thickness `Δ / 2` (line 783). An interval `I₀` that
 extends beyond the eigenvalues in it can have other eigenvalues of `H₀` within `Δ / 2`, and the
 statement then fails already for `V = 0`. The margins are taken here around the spectrum in
 `I₀`; see `docs/paper-gaps/bdl11_interval_margins.tex`.
@@ -177,7 +177,7 @@ theorem spectralProj_compl (ha : IsSelfAdjoint a) (h : HasSpectralGap a s Δ) (h
 /-! ### Perturbation of the spectrum -/
 
 /-- **The spectrum of a self-adjoint element moves by at most the norm of the perturbation.**
-Source: arXiv:1105.0675, line 805. -/
+Source: arXiv:1105.0675, line 794. -/
 theorem exists_mem_spectrum_abs_sub_le (ha : IsSelfAdjoint a) {y : ℝ}
     (hy : y ∈ spectrum ℝ b) : ∃ x ∈ spectrum ℝ a, |y - x| ≤ ‖b - a‖ := by
   have : Nontrivial A := by
@@ -260,7 +260,7 @@ theorem HasSpectralGap.exists_of_notMem_near {δ y : ℝ} (hδ : ‖b - a‖ < �
 
 /-- **The gap does not close**: if the spectrum of `a` in `s` is separated by `Δ` from the rest,
 then the spectrum of `b` near it is separated from the rest by `Δ - 2 ‖b - a‖`. Source:
-arXiv:1105.0675, lines 795–808. -/
+arXiv:1105.0675, lines 794–796. -/
 theorem HasSpectralGap.of_norm_sub_le {δ : ℝ} (hδ : ‖b - a‖ < δ) (hδ' : δ + ‖b - a‖ ≤ Δ) :
     HasSpectralGap b (nearSpectrum a s δ) (Δ - 2 * ‖b - a‖) := by
   intro x hx y hy
@@ -381,7 +381,7 @@ theorem spectralProj_conj (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b) {u v : A
 /-- **Sylvester's equation with one spectrum in a ball and the other outside.** Let
 `‖(a - c) e‖ ≤ r`, let `g` invert `b - c` on `f` with `‖g‖ ≤ 1 / R`, `r < R`, and let
 `x = x f` with `a x = a e x`. Then `(R - r) ‖x‖ ≤ ‖a x - x b‖`. Source: arXiv:1105.0675, lines
-826–837 (Theorem VII.2.11 of Bhatia's book, there for an annulus). -/
+816–826 (Theorem VII.2.11 of Bhatia's book, there for an annulus). -/
 theorem mul_norm_le_norm_sylvester {c e f g : A} {r R : ℝ} (hR : 0 < R)
     (he : ‖(a - c) * e‖ ≤ r) (hex : e * x = x) (hfx : x * f = x) (hg : (b - c) * g = f)
     (hgn : ‖g‖ ≤ R⁻¹) (hcc : Commute c x) : (R - r) * ‖x‖ ≤ ‖a * x - x * b‖ := by

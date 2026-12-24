@@ -151,7 +151,7 @@ variable {A : Type*} [CStarAlgebra A] {ι : Type*} [Fintype ι]
 `S_a` of each term, with `‖S_a‖ ≤ c v_a` for bounds `v_a` of the norms of the terms, such that
 terms and generators that do not overlap commute. The relation `r` of overlap is arbitrary. The
 kept part is block-diagonal with respect to `H₀` in the applications; nothing is assumed about it
-here. Source: arXiv:1105.0675, `DFFR-method`, line 1874. -/
+here. Source: arXiv:1105.0675, `DFFR-method`, line 1889. -/
 structure LocalStep (δ : A →ₗ.[ℂ] A) (r : ι → ι → Prop) (V D S : ι → A) (v : ι → ℝ) (c : ℝ) :
     Prop where
   /-- The constant is nonnegative. -/

@@ -38,7 +38,7 @@ The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `Seq1`–`Heff` (lines 948–985), and the convergence lemma of the subsection
-`subs:convergence` (line 1225). The source continues the spectral projection analytically and
+`subs:convergence` (lines 1227–1233). The source continues the spectral projection analytically and
 obtains the radius `ε_c / (8 (1 + 2 |I₀| / (π Δ)))` with `ε_c = Δ / (2 ‖V‖)`, at most
 `Δ / (16 ‖V‖)` and decreasing with the width `|I₀|` of the interval. The radius proved here,
 `Δ / (5 ‖V‖)`, does not depend on the width. The source gives no truncation error in this
@@ -97,7 +97,7 @@ variable [NormedRing A] [NormedAlgebra ℂ A]
 
 /-- **The coefficients `S_n` of the generator**: `S_0 = 0` and
 `S_{n+1} = L (-[D, S_n] + Σ_k a_k (ad S)^k (W)_n)`. The right-hand side involves `S_0, …, S_n`
-only, see `ManyBody.generatorCoeff_succ`. Source: arXiv:1105.0675, `Seq2`, line 966. -/
+only, see `ManyBody.generatorCoeff_succ`. Source: arXiv:1105.0675, `Seq2`, line 970. -/
 noncomputable def generatorCoeff (L : A →L[ℂ] A) (D W : A) : ℕ → A
   | 0 => 0
   | n + 1 => L (-⁅D, generatorCoeff L D W n⁆ + ∑ k ∈ range (n + 1), (cothCoeff k : ℂ) •
@@ -226,7 +226,7 @@ theorem commute_transformedCoeff (hL : IsDerivationInverse p₀ δ κ L) (hW : I
     exact Commute.zero_right _
 
 /-- `δ(S_{n+1}) = -[D, S_n] + Σ_k a_k (ad S)^k (W)_n`. Source: arXiv:1105.0675, `Seq2`,
-line 966. -/
+line 970. -/
 theorem generatorCoeff_succ_mem_graph (hp : IsIdempotentElem p₀)
     (hL : IsDerivationInverse p₀ δ κ L) (hD : Commute p₀ D) (hW : IsOffDiag p₀ W) (n : ℕ) :
     (generatorCoeff L D W (n + 1), -⁅D, generatorCoeff L D W n⁆ +

@@ -37,7 +37,7 @@ ball; the other case follows by exchanging `p₀` and `1 - p₀`.
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `L0inv` (line 931) and `L0inv'` (line 943), where `L` is given by the matrix
+`longSWpaper_v5.tex`, `L0inv` (line 928) and `L0inv'` (line 938), where `L` is given by the matrix
 elements `⟨i|𝒪(X)|j⟩ / (E_i - E_j)` in an eigenbasis of `H₀`. The source notes
 `|E_i - E_j| ≥ Δ`, and states no bound on the norm of `L`.
 
@@ -67,7 +67,7 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {p₀ H₀ X Y : A} {�
 
 /-- **The inverse of the derivation `δ` on the block-off-diagonal elements**, extended by zero to
 the block-diagonal ones, with norm at most `κ`. Source: arXiv:1105.0675, `L0inv` and `L0inv'`,
-lines 931–946, for `δ = [H₀, ·]` in finite dimension. -/
+lines 927–942, for `δ = [H₀, ·]` in finite dimension. -/
 structure IsDerivationInverse (p₀ : A) (δ : A →ₗ.[ℂ] A) (κ : ℝ) (L : A →L[ℂ] A) : Prop where
   /-- The values are block-off-diagonal. -/
   isOffDiag (X : A) : IsOffDiag p₀ (L X)
@@ -79,7 +79,7 @@ structure IsDerivationInverse (p₀ : A) (δ : A →ₗ.[ℂ] A) (κ : ℝ) (L :
   norm_le (X : A) : ‖L X‖ ≤ κ * ‖X‖
 
 /-- **The inverse of the commutator with an element `H₀`** on the block-off-diagonal elements.
-Source: arXiv:1105.0675, `L0inv` and `L0inv'`, lines 931–946. -/
+Source: arXiv:1105.0675, `L0inv` and `L0inv'`, lines 927–942. -/
 abbrev IsGapInverse (p₀ H₀ : A) (κ : ℝ) (L : A →L[ℂ] A) : Prop :=
   IsDerivationInverse p₀ (innerDerivation H₀) κ L
 
@@ -133,7 +133,7 @@ end Def
 variable {A : Type*} [CStarAlgebra A] {p₀ H₀ X Y : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ} {L : A →L[ℂ] A}
 
 /-- `L` maps self-adjoint elements to antihermitian ones if `δ` is skew-symmetric. Source:
-arXiv:1105.0675, line 947. -/
+arXiv:1105.0675, lines 941–942. -/
 theorem IsDerivationInverse.apply_star (hL : IsDerivationInverse p₀ δ κ L) (hp : IsSelfAdjoint p₀)
     (hδ : IsSkewSymmetric δ) (X : A) :
     L (star X) = -star (L X) := by
@@ -369,7 +369,7 @@ private theorem exists_aux (hp : IsStarProjection p₀) (hc : Commute p₀ H₀)
 
 /-- **The inverse of the commutator across a gap, with norm at most `1 / Δ`**, when one part of
 the spectrum lies in a ball and the other outside the concentric ball of radius larger by `Δ`.
-Source: arXiv:1105.0675, `L0inv`, line 931. -/
+Source: arXiv:1105.0675, `L0inv`, line 928. -/
 theorem exists_isGapInverse {s : Set ℝ} {Δ : ℝ} (hΔ : 0 < Δ) (hH : IsSelfAdjoint H₀)
     (h : IsBallSeparated H₀ s Δ) :
     ∃ L : A →L[ℂ] A, IsGapInverse (spectralProj s H₀) H₀ Δ⁻¹ L := by
