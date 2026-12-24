@@ -2463,7 +2463,7 @@ aside):
   ground state, sum of local terms (`Realization/FermionGaussian/ParentHamiltonian.lean`); for the
   staggered state the finite range, the staggered charge, the gapless points and a gap that does not
   depend on the size of the torus (`Examples/PEPS/GaussianU1ParentHamiltonian.lean`;
-  `th:dispersion`, lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
+  `th:dispersion` with lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
 - [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
 - [x] the identity `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines
