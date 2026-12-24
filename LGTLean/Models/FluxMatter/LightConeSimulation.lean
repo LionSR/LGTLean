@@ -23,8 +23,9 @@ It is the case of the gauge group `U(1)` of
 restriction on the paths. The electric energies are arbitrary functions of the flux with bounded
 second differences.
 
-*Sources.* As for `LGTLean/Reduction/Digital/LightConeSimulation.lean`; the truncation of the
-`U(1)` theory is in arXiv:2110.06942, `main_quantum.tex`, lines 593–684.
+*Sources.* As for `LGTLean/Reduction/Digital/LightConeSimulation.lean`; the cutoff for the
+whole state of the `U(1)` theory is in arXiv:2110.06942, `main_quantum.tex`,
+`rem:ham_truncation_models`.
 -/
 
 open Matrix ManyBody ProductFormula

@@ -26,8 +26,9 @@ restriction on the paths.
 **Scope restriction (normalization and basis):** as for `LGT.SU2Irreps.coupling`; see
 `docs/paper-gaps/su2_monomial_coupling.tex`.
 
-*Sources.* As for `LGTLean/Reduction/Digital/LightConeSimulation.lean`; the truncation of the
-`SU(2)` theory is in arXiv:2110.06942, `main_quantum.tex`, lines 593–684.
+*Sources.* As for `LGTLean/Reduction/Digital/LightConeSimulation.lean`; the cutoff for the
+whole state of the `SU(2)` theory is in arXiv:2110.06942, `main_quantum.tex`,
+`rem:ham_truncation_models`.
 -/
 
 open Matrix ManyBody ProductFormula
