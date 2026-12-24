@@ -600,3 +600,8 @@ Notes:
   sets `L(0) = 0` for the link to the right of the site 0. The vanishing field is the one to
   the left of the chain; with the printed value the charge of the site 0 is missing on
   every link.
+- `gzc17_bosonic_enhancement.tex` (local correction, resolved): the auxiliary particles
+  of arXiv:1702.05492 are bosons, and a hop into an occupied vertex has the matrix element
+  `√2`. The second-order term is `-(ε²/λ) Σ (U U† + U† U)`, twice the printed one (line
+  1091), and the plaquette has the coefficient `-11 ε⁴/λ³`, not `-(5/2) ε⁴/λ³` (lines 517
+  and 1138); the printed values belong to matrix elements equal to one.
