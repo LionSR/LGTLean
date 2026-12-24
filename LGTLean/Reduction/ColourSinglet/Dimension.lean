@@ -69,7 +69,7 @@ theorem twiceFlux_nonneg_of_isPhysical {α : Configuration N} (h : IsPhysical 0 
 /-- **First passage**: a word of `N + 1` sites is unphysical with a physical first part exactly
 when the first part has `j_N = 0` and the last site is `|1₋⟩`, so
 `d_{N+1,phys} + t_N = 4 d_{N,phys}`.
-Source: arXiv:1707.06434v2, lines 351–353. -/
+Source: arXiv:1707.06434v2, lines 352–353. -/
 theorem card_isPhysical_add_card :
     #{β : Configuration (N + 1) | IsPhysical 0 β} +
         #{α : Configuration N | IsPhysical 0 α ∧ twiceFlux 0 α N = 0} =
