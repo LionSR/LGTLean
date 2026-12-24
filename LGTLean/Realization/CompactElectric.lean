@@ -16,15 +16,11 @@ In the setting of `LGTLean/Realization/CompactBackground.lean`, for a second cou
 onto the irreducible representation `j` of the link, so finite combinations `Σ_j f_j Π_j` have this
 form, and so has every function `Σ_j f_j Π_j` of the representation whose Fourier series
 `Σ_j f_j d_j conj χ_j` is integrable, such as the heat kernel `exp(-t E²)`. The electric energy `E²`
-itself is unbounded and is not an operator of this file.
+itself is unbounded; it is in `LGTLean/Realization/ElectricEnergy.lean`.
 
 The main result `LGT.CompactGroup.expect_electric` is the expectation value of `X_c` as an average
 over the configurations with the probability density `p`: the average of
 `∫ c(h) ⟨ψ(𝒢[e ↦ h 𝒢(e)])|ψ(𝒢)⟩ dμ(h) / ⟨ψ(𝒢)|ψ(𝒢)⟩`.
-
-**Scope restriction (bounded electric operators):** the source allows any function of the
-electric field, in particular the electric energy; here the operator is bounded. See
-`docs/paper-gaps/zc17_gauged_fermionic_peps.tex`.
 
 Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appe`, lines 552–587.
 -/

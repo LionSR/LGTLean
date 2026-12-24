@@ -2517,7 +2517,9 @@ aside):
   `p(𝒢)`, the determinant formula for Gaussian states (`Realization/FibreOperator.lean`,
   `Realization/Compact*.lean`, `States/PEPS/Fermionic/GaugedCompact.lean`); `U(1)` and `SU(2)`
   (`Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`)
-- [ ] the unbounded electric energy of these states (`zc17_gauged_fermionic_peps.tex`)
+- [x] the unbounded electric energy of these states: they are in its domain, and its expectation
+  value is an average over `p(𝒢)` (`Realization/ElectricEnergy.lean`,
+  `States/PEPS/Fermionic/ElectricExpectation.lean`; note `zc17_gauged_fermionic_peps.tex`)
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up

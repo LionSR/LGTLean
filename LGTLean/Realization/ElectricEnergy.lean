@@ -31,13 +31,15 @@ of `f_e`, and gauge invariant (`LGT.CompactGroup.gauge_mem_graph_electricEnergy`
 Kogut–Susskind Hamiltonian.
 
 A state that contains finitely many representations on each link is in the domain, and `H_E` acts on
-it as the finite sum (`LGT.CompactGroup.sum_mem_graph_electricEnergy`).
+it as the finite sum (`LGT.CompactGroup.sum_mem_graph_electricEnergy`). Its expectation value of
+`H_E` is an average over the probability density of the gauge field
+(`LGT.CompactGroup.inner_electricEnergy`).
 
 **Convention.** `Π_J(e)` is the projection for the translations `Θᴸ_h` of the source end. The
 functions of `𝒢(e)` in its range are the combinations of `conj D^J_{mn}`, that is, of the matrix
 coefficients of the representation dual to `J`.
 
-Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appe`, lines 552–564, where
+Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appe`, lines 552–587, where
 `Σ_j f_j Π_j` is an operator of one link, for `U(1)` and `SU(2)` in particular the electric energy,
 and `H_E = Σ_{x,k} f_j Π_j(x,k)` is the sum over the links. Self-adjointness is not discussed
 there.
@@ -49,7 +51,7 @@ there.
 * `LGT.CompactGroup.electricEnergy` — the operator `Σ_e Σ_J f_e(J) Π_J(e)`.
 -/
 
-open Matrix MeasureTheory ManyBody
+open Matrix MeasureTheory ManyBody ManyBody.FibreL2
 open scoped InnerProductSpace
 
 noncomputable section
@@ -157,6 +159,38 @@ theorem sum_mem_graph_electricEnergy {Ψ : Lp H 2 (Measure.pi fun _ : E ↦ μ)}
       (electricEnergy μ H R f).graph :=
   sum_mem_graph_electricEnergy_of_forall μ H R fun e ↦
     (isProjectionFamily_linkRepProj μ H R e).sum_mem_graph_diagonal (hs e)
+
+/-- **The coefficient function `Σ_{J ∈ s} f(J) d_J conj χ_J`** of a finite sum `Σ_{J ∈ s} f(J) Π_J`,
+a trigonometric polynomial. -/
+def energyCoeff (f : ι → ℝ) (s : Finset ι) : C(G, ℂ) :=
+  ∑ J ∈ s, (f J : ℂ) • isotypicCoeff R J
+
+/-- **The expectation value of the electric energy.** Let the state `Ψ = ∫ D𝒢 |𝒢⟩ ψ(𝒢)` contain on
+each link `e` only the representations in a finite set `s e`. Then `Ψ` is in the domain of `H_E`,
+and `⟨Ψ, H_E Ψ⟩ / ⟨Ψ, Ψ⟩` is the average over `p` of
+`Σ_e ∫ c_e(h) ⟨ψ(𝒢[e ↦ h 𝒢(e)])|ψ(𝒢)⟩ dμ(h) / ⟨ψ(𝒢)|ψ(𝒢)⟩`,
+`c_e = Σ_{J ∈ s e} f_e(J) d_J conj χ_J`. Source: arXiv:1710.11013, appendix `appe`, lines 552–587,
+where the kernel is that of the infinite sum and no condition on the state is stated. -/
+theorem inner_electricEnergy {ψ : (E → G) → H} (hψ : MemLp ψ 2 (Measure.pi fun _ : E ↦ μ))
+    {s : E → Finset ι} (hs : ∀ e, ∀ J ∉ s e, (linkRepProj μ H R e J).val (hψ.toLp ψ) = 0)
+    {Φ : Lp H 2 (Measure.pi fun _ : E ↦ μ)}
+    (hΦ : (hψ.toLp ψ, Φ) ∈ (electricEnergy μ H R f).graph) :
+    ⟪hψ.toLp ψ, Φ⟫_ℂ / ⟪hψ.toLp ψ, hψ.toLp ψ⟫_ℂ =
+      ∑ e, ∫ g, (∫ h, energyCoeff R (f e) (s e) h * ⟪ψ (Function.update g e (h * g e)), ψ g⟫_ℂ ∂μ) /
+        ⟪ψ g, ψ g⟫_ℂ * (density (Measure.pi fun _ : E ↦ μ) ψ g : ℂ)
+          ∂Measure.pi fun _ : E ↦ μ := by
+  have hi : ∀ c : C(G, ℂ), Integrable c μ := fun c ↦
+    c.continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
+  have h1 : Φ = ∑ e, (electricOp μ H e (energyCoeff R (f e) (s e)) (hi _)).val (hψ.toLp ψ) := by
+    refine ((electricEnergy μ H R f).mem_graph_snd_inj hΦ
+      (sum_mem_graph_electricEnergy μ H R hs) rfl).trans (Finset.sum_congr rfl fun e _ ↦ ?_)
+    change _ = averageOp μ (isUnitaryRep_linkRep μ H e) (energyCoeff R (f e) (s e)) _
+    rw [energyCoeff, averageOp_sum, sum_apply]
+    exact Finset.sum_congr rfl fun J _ ↦ by rw [averageOp_smul]; rfl
+  rw [h1, inner_sum, Finset.sum_div]
+  exact Finset.sum_congr rfl fun e _ ↦ FibreL2.expect_eq_integral_div hψ
+    (A := (electricOp μ H e (energyCoeff R (f e) (s e)) (hi _)).val.toLinearMap)
+      (inner_electricOp μ e (hi _) hψ) fun g h ↦ by simp [h]
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} (hD : Continuous D)
   {AM : V → Type*} [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]

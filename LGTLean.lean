@@ -1077,4 +1077,5 @@ import LGTLean.Net.WeakLimit
 import LGTLean.Realization.CompactIsotypic
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.RepresentativeFunctionsFourier
+import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion

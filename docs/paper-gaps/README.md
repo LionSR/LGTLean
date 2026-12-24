@@ -306,12 +306,12 @@ Notes:
   `-2λ_B Σ YYXXZZ`; with the phases of the source it is `+2λ_B Σ YYXXZZ`. The
   equivalence with the fermionic theory is proved for the corrected sign,
   with the additive constant that the source drops.
-- `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
+- `zc17_gauged_fermionic_peps.tex` (scope restriction, resolved): the gauged
   fermionic states of arXiv:1710.11013, the probability density of the gauge
   field and the averages for Wilson loops and mesons are formalized for every
-  compact group with its Haar measure on a finite lattice. Electric operators
-  are formalized as convolutions with integrable functions; the electric energy
-  of the source is unbounded for an infinite group and is not covered.
+  compact group with its Haar measure on a finite lattice. The electric energy,
+  unbounded for an infinite group, is self-adjoint; the gauged states are in its
+  domain, and its expectation value is an average over the gauge field.
 - `zbwc15_gaussian_vacuum.tex` (local correction, resolved): in Statement
   `th:gauss` of arXiv:1507.08837 the Gaussian state must have a nonzero vacuum
   amplitude; without it a Gaussian state such as `b†b†|Ω⟩` can carry charge.
