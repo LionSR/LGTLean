@@ -1457,7 +1457,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/RepBasisLattice/FockFermion.lean`)
 - [x] the transformed `Gauss3` law `YYZZXX = −1` (lines 407–411), along every closed path and at
   every plaquette of the rectangle and the torus (`Z2Gauss.lean`), with `𝒰 f f† 𝒰† = f f†`
-  (line 259); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
+  (line 260); `G`-invariance of the range of `W`: `Θ_{(g,1)} = Θ_g ⊗ 1` commutes with the
   `ℤ₂` average (`Z2GaugeRange.lean`); line 404 says `X` where `Gauss3` is a product of `Z`s
 - [x] the other topological sectors (line 446): the sector of a sign configuration `c` is the
   zero-loop sector of the twisted qubits `q_ℓ ∘ Ad X^{c_ℓ}`, so isometry, range and compression

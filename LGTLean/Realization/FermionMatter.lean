@@ -26,7 +26,7 @@ determinant factor `det(D(g⁻¹))` of the staggered fermions on the odd vertice
 The operators themselves are in `LGTLean.Realization.FermionFock` and
 `LGTLean.Realization.FermionFockBasis`, which mention no gauge theory.
 
-Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–72 and appendix A, lines 466–514; Zohar and
+Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–68 and appendix A, lines 466–514; Zohar and
 Burrello, arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
 `DigSimLong_Final.tex`, lines 180–205.
 
@@ -63,7 +63,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ)
 
 /-- **The site of fermions with colours `n` as matter**: the gauge transformation `g` acts by the
 second quantization of `D(g)`, and the modes transform as the defining representation `D` and its
-dual. Source: arXiv:1409.3085v2, lines 148–153; arXiv:1805.05347, lines 66–72. -/
+dual. Source: arXiv:1409.3085v2, lines 148–153; arXiv:1805.05347, lines 66–68. -/
 def matter : Matter D (Module.End ℂ (Fock n)) where
   charge := (chargeHom D).toHomUnits
   ψ := c

@@ -67,7 +67,7 @@ $\Phi(\psi_x^\dagger W_0\cdots W_{N-1}\psi_y)\Omega
 =(-1)^k(-i)^N(-1)^r\,\xi\,\eta_x^\dagger W_0\cdots W_{N-1}\eta_y\Omega$
 for an open one, where $\xi=\prod_j\xi_{\ell_j}$, $k$ is the number of
 occurrences of $\ell_i$ in $A(\ell_j)$ for $i<j$, and $r$ is the number of
-links followed backwards. The derivation is that of lines 591--615: the
+links followed backwards. The derivation is that of lines 584--615: the
 Majorana modes of type I cancel along the path, the factors
 $i(1-2ff^\dagger)$ give $(-i)^N$ on the vacuum, and the sign factors are
 collected on the left.
@@ -121,7 +121,7 @@ string to the left is the Hermitian conjugate of the meson \texttt{mes0}.
 
 \paragraph{The gauge system and the auxiliary modes.} The source lets the transformation act
 on the physical Hilbert space together with auxiliary Majorana modes, all of which anticommute
-with each other and with the physical fermions (lines 205--220). A gauge system of the library
+with each other and with the physical fermions (lines 210--220). A gauge system of the library
 has no such modes. They are adjoined in $\mathcal A\otimes\mathrm{Cl}$, with $\mathrm{Cl}$ the
 complex Clifford algebra of $\sum_k x_k^2$ on $\mathbb C^K$, $K=V\sqcup V\times E$: the
 physical observables are $a\otimes 1$ and the auxiliary modes $\Gamma\otimes\gamma_k$, with the
@@ -136,7 +136,7 @@ are required to commute with $\tau_v$, which holds for the number operator of a 
 fermion.
 
 \paragraph{The vacuum of the modes of type II is nonzero.} The source takes the existence of
-$|\Omega_{II}\rangle$ for granted (lines 205--220, 257--265). Here the projection
+$|\Omega_{II}\rangle$ for granted (lines 210--220, 258--262). Here the projection
 $\prod_\ell f_\ell f_\ell^\dagger$ equals $1\otimes\prod_\ell p_\ell$ with
 $p_\ell=\tfrac12(1+i\gamma_{x,\ell}\gamma_{y,\ell})$, since the Klein factors square to one.
 The product of the $p_\ell$ is nonzero in the Clifford algebra: the reflection
@@ -178,7 +178,7 @@ $D_J$ are irreducible and $z$ is central, Schur's lemma gives $D_J(z)=\varepsilo
 the function $\varepsilon_J$ of the representation on the link. This covers $U(N)$ and $SU(2N)$
 in their fundamental representations with $z=-1$ (lines 470--499); for $U(N)$ the scalar is
 $e^{i\pi Q}$ with $Q$ the charge of the central $U(1)$, the operator of lines 475--476. The
-fermion site of $N$ colours (lines 66--72) is the Fock space $\Lambda(\mathbb C^N)$, the exterior
+fermion site of $N$ colours (lines 66--68) is the Fock space $\Lambda(\mathbb C^N)$, the exterior
 algebra of the one-particle space, with $c^\dagger_a$ the left multiplication by $e_a$, $c_a$ the
 contraction with $e_a^*$, the parity the grade involution, and $g$ acting by the second
 quantization $\Lambda(D(g))$; it is the matter of a gauge system for every group and every
@@ -221,7 +221,7 @@ no colours, whose Fock space is $\mathbb C$. The lattice $\Lambda^+$ with one ve
 added and the dangling links joined to it is built for any lattice $\Lambda$ with families of
 outgoing and incoming dangling links; it is connected when $\Lambda$ is connected and has a
 dangling link, so the statements with an outside vertex apply to it, with $2^{N_v}$
-transformations $A_L$ for the $N_v$ vertices of $\Lambda$ (line 425). On the source's open
+transformations $A_L$ for the $N_v$ vertices of $\Lambda$ (line 418). On the source's open
 rectangle, with dangling links leaving the right column and the top row and entering the left
 column and the bottom row, $2^{-N_v/2}W$ is an isometry on all states, of either parity, and
 $\bar WH'W=2^{N_v}H\otimes\omega$.
@@ -251,7 +251,7 @@ and $(\prod_{\ell\in p}Z_\ell)W_S=W_S$ for every closed path $p$), and maps onto
 $\Psi'$ obeying these laws satisfies $W_\emptyset(1\otimes\omega)\Psi'=2\Psi'$, respectively
 $W_{\{o\}}(1\otimes\omega)\Psi'=\Psi'$, for $\omega=|L=0\rangle\langle L=0|=\prod_\ell
 \frac12(1+Z_\ell)$. The source's proof of the range goes through the loop basis (lines
-414--431); the proof here does not: with paths $\pi_v$ from a base vertex and
+414--436); the proof here does not: with paths $\pi_v$ from a base vertex and
 $Y_v=\prod_{\ell\in\pi_v}Z_\ell$, the dual Gauss law turns $Z_\ell$ into
 $Y_{\mathrm{src}\,\ell}Y_{\mathrm{dst}\,\ell}$ on $\Psi'$, the joint spectral projections of the
 commuting involutions $Y_v$ sum to $1$, and each is counted by the number of transformations
@@ -296,7 +296,7 @@ $\prod_{\ell\in p}Z_\ell\,\psi=c(p)\psi$ on every closed path have the basis $A_
 at a chosen vertex $o$: these are distinct configurations, and every configuration in the sector
 is one of them, because $zc$ has trivial holonomy around every closed path and is the coboundary
 of its holonomy from $o$. With the outside vertex as $o$ the $t$ are the $2^{N_v}$ operators $A_L$
-of the source, and on the open rectangle the dimension is $2^{N_v}$ (line 425).
+of the source, and on the open rectangle the dimension is $2^{N_v}$ (line 418).
 
 On the open lattice $\Lambda^+$ the law is imposed in the general statements on every closed path
 of $\Lambda^+$, which includes the paths through the outside vertex. On the open rectangle the
@@ -387,8 +387,8 @@ the same vertices and have the same sign factors, with the coefficient
 $i^N(-1)^{\sum_{t<N}\lfloor(t+1)/L\rfloor}$: the step $j$ meets the earlier step $i$ when
 $i\equiv j+1$ modulo $L$. The extra sign is $1$ for $N<L$ and $-1$ for the closed string $N=L$,
 and the Wilson loops followed to the left and down have the coefficient $-i^L$, as those followed
-to the right and up. The source does not discuss periodic boundary conditions; this is an
-extension.
+to the right and up. The source discusses periodic boundary conditions only for the auxiliary
+$\mathbb Z_2$ field (line 446); this is an extension.
 
 \paragraph{Higher dimensions.} The source says at line 457 that the method generalizes to any
 dimension, including $3+1$, and gives no formulas. On the torus $(\mathbb Z_L)^d$ with $L\ge2$,

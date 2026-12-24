@@ -22,7 +22,7 @@ the entries of a link variable as in `Urtrans`; `LGT.FermionElimination.conj_lin
 shows that the conjugation computed in `LGT.FermionElimination.conj_link` has this form.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 244–255 (`Urtrans`, `sgnfactors`) and
-lines 591–615 of appendix B.
+lines 584–615 of appendix B.
 
 ## Main definitions
 
@@ -56,13 +56,13 @@ variable {ι M : Type*} [Monoid M]
 /-- The sign factor `ξ_h = e^{iπ(E_{x,2} + E_{x,3} + E_{x,4} + E_{y,4})}` of a horizontal link
 from `x` to `y`, as the product of the operators `P = e^{iπE}` of the links `x₂` (up at `x`),
 `x₃` (left at `x`), `x₄` (down at `x`) and `y₄` (down at `y`). Source: arXiv:1805.05347,
-`sgnfactors`, line 251, and Fig. 2c. -/
+`sgnfactors`, line 252, and Fig. 2c. -/
 def xiHor (P : ι → M) (x₂ x₃ x₄ y₄ : ι) : M :=
   ([x₂, x₃, x₄, y₄].map P).prod
 
 /-- The sign factor `ξ_v = e^{iπ(E_{x,3} + E_{x,4})}` of a vertical link from `x` to `y`, as the
 product of the operators `P` of the links `x₃` (left at `x`) and `x₄` (down at `x`). Source:
-arXiv:1805.05347, `sgnfactors`, line 252, and Fig. 2c. -/
+arXiv:1805.05347, `sgnfactors`, line 253, and Fig. 2c. -/
 def xiVert (P : ι → M) (x₃ x₄ : ι) : M :=
   ([x₃, x₄].map P).prod
 
@@ -85,7 +85,7 @@ section LinkRelations
 variable {ι S : Type*} [Ring S]
 
 /-- The operators `P_ℓ = e^{iπE_ℓ}` of the links commute with each other and square to one.
-Source: arXiv:1805.05347, lines 143–151 (`PU`, `PE`) and line 236 (`V_i† = V_i`). -/
+Source: arXiv:1805.05347, lines 143–151 (`PU`, `PE`) and line 239 (`V_i† = V_i`). -/
 structure IsParityFamily (P : ι → S) : Prop where
   commute : ∀ ℓ ℓ', Commute (P ℓ) (P ℓ')
   mul_self : ∀ ℓ, P ℓ * P ℓ = 1
@@ -93,7 +93,7 @@ structure IsParityFamily (P : ι → S) : Prop where
 /-- `w` is an operator on the link `ℓ`: it anticommutes with `P_ℓ` (`PU`) and commutes with the
 operators `P` of the other links, since operators on different links commute. The entries of a
 link variable `U_ℓ` and of its adjoint are operators on `ℓ`. Source: arXiv:1805.05347,
-line 144 (`PU`) and line 69. -/
+line 144 (`PU`) and line 68. -/
 structure IsLinkOp (P : ι → S) (ℓ : ι) (w : S) : Prop where
   anticomm : P ℓ * w = -(w * P ℓ)
   commute : ∀ ℓ', ℓ' ≠ ℓ → Commute (P ℓ') w
@@ -262,7 +262,7 @@ variable {R : Type*} [Ring R] [Algebra ℂ R]
 `(∏_{i > r} P_i) · i c_x ζ_x · (∏_{i > r'} P_i) · i c_y ζ_y · U = i ξ (1 - 2 f f†) c_x U c_y`
 with `ξ` the product of the two products of operators `P` and `f f† = ½(1 + i ζ_x ζ_y)`, when
 the operators `P` of `y` commute with the Majorana modes of `x` and `U` commutes with `c_y`.
-Source: arXiv:1805.05347, `Urtrans`, lines 244–247, and lines 553–560 (`f f†`). -/
+Source: arXiv:1805.05347, `Urtrans`, lines 244–247, and lines 562–566 (`f f†`). -/
 theorem conj_link_eq_urtrans {cx cy ζx ζy Px Py U : R} (hPy : Commute Py (cOp cx ζx))
     (hcxζy : cx * ζy = -(ζy * cx)) (hζxcy : ζx * cy = -(cy * ζx))
     (hcyζy : cy * ζy = -(ζy * cy)) (hcxζx : cx * ζx = -(ζx * cx)) (hU : Commute U cy) :

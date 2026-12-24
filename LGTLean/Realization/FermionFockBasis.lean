@@ -33,7 +33,7 @@ gauge system is in `LGTLean.Realization.FermionMatter`.
 
 Sources: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, the fermionic
 spinors `ψ†_m` in a representation of the gauge group and their staggering (lines 180–205);
-Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
+Zohar and Cirac, arXiv:1805.05347, lines 66–68 (fermions of `N` colours).
 
 ## Main definitions
 
