@@ -525,8 +525,8 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
-| 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
+| 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
+| 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
 `FermionFock.matter` and `FermionFock.basisMatter` are in `Realization/FermionMatter.lean`, and
@@ -2328,6 +2328,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/SchriefferWolff/FoldyWouthuysen.lean`, `UnboundedFoldyWouthuysen.lean`); the one-particle
   operator of staggered fermions on any finite bipartite lattice in a fixed background
   (`Realization/StaggeredDirac.lean`)
+- [x] free fermions `ψ†hψ` for every Hermitian matrix `h`: the multiplicity of every eigenvalue, the
+  lowest energy as the sum of the negative eigenvalues, the ground space of dimension
+  `2 ^ dim ker h`, the lowest energy of `p` fermions, and the one-body expectation values of the
+  ground state (`Net/FermionOccupation.lean`, `Realization/FreeFermion.lean`); the vacuum energy and
+  the chiral condensate of free staggered fermions on every finite bipartite lattice in a fixed
+  background (`Realization/StaggeredVacuum.lean`)
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,

@@ -17,7 +17,7 @@ Line numbers refer to `Papers/<id>/*.tex`. **Everything marked "suspected" is a 
 | T5 | No nonzero product vector obeys the Gauss law and has trivial holonomy | against 2007.11630 | proved: `Models/PureGauge/ProductStates.lean` |
 | T6 | For total charge zero, `Σ_k (Σ_{m≤k} Q_m)² = −½ Σ_{n,m} \|n−m\| Q_n Q_m` | 1811.04899 (90–102) | proved, for vector-valued charges and on trees: `treeElectric_apply_eq_coulomb`, `treeElectric_chainTree_eq_coulomb` |
 | T7 | Exact matrix product operator for `e^{−δH_z}` with bond `2L_cut + 1` | 1505.00279 (725–777) | open |
-| T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | open; section 14 |
+| T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | partial: general graph done, chain spectrum and limit open; section 14 |
 | T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | open; section 19 |
 
 ## B. Effective Hamiltonians and `Reduction/Feshbach*`, `GaussPenalty*`
@@ -161,8 +161,9 @@ Thermal chiral condensate at `m = 0`. `eq:H` (166–168) with boundary flux `ℓ
 
 Mass spectrum and condensate; numerical. Exact: free open chain (150–170), `E₀ = μN/2 − Σ_{q=1}^{N/2}√(μ² + 4x²cos²(qπ/(N+1)))`, `eq:freecond`, bulk limit with the elliptic integral `K`.
 **S1310.1** `bccjs13_free_condensate_sign.tex`, `\gapnote{local-correction}{open}`. Lines 145, 154–157. `Σ̂ = (√x/N)Σ_n(−1)^n(1+σ^z_n)/2`, "computed from `dE₀/dμ`", printed `Σ_free = +(√x/N)Σ_qμ/√(…)`; proposed `−`. Reason: `Σ_n(−1)^n(1+σ_n)/2 = ∂H/∂μ − N/2`, and the ground state for `μ > 0` occupies the odd sites. A definition with the opposite overall sign (particle–antiparticle order) may be intended. Lean: `N = 2`, hopping 0, `μ > 0`: the ground state is (empty, occupied), `Σ_n(−1)^n(1+σ_n)/2 = −1 = −N/2`.
-**Open.** (a) The spectrum of the free staggered chain with open ends, `±√(μ² + 4x²cos²(qπ/(N+1)))`; `Realization/StaggeredDirac.lean` has `±√(m² + y²)` with `y` an eigenvalue of the hopping term on every bipartite lattice and in every background, the spectrum of the path is missing. (b) The ground-state energy of a quadratic Fermi Hamiltonian as the sum of the negative one-particle eigenvalues; not found in the library. (c) The condensate by differentiation, its limit `N → ∞` as an integral, and the logarithm for `x → ∞`.
-**Verdict.** A target: (b) in general, then (a) and (c). It decides S1310.1.
+**In Lean, more general.** For every Hermitian matrix `h` the lowest energy of `ψ†hψ` is the sum of the negative eigenvalues, the ground space has dimension `2 ^ dim ker h`, and the one-body expectation values are those of the spectral projection (`Realization/FreeFermion.lean`: `isLeast_freeEnergy`, `finrank_groundSpace`, `expect_oneBody_of_ground`). For staggered fermions on every finite bipartite lattice in every fixed background, with the eigenvalues `y_j` of the kinetic term, the energy is `(m Tr β − Σ_j √(m² + y_j²)) / 2` and the condensate `(Tr β − Σ_j m/√(m² + y_j²)) / 2` (`Realization/StaggeredVacuum.lean`: `freeEnergy_eq`, `expect_massSign`). For `Tr β = 0` and `m > 0` this is negative, which supports `−` in S1310.1; the note waits for the chain or the case `N = 2`.
+**Open.** (a) The eigenvalues `2x cos(qπ/(N+1))` of the hopping term of the open chain, and with them the printed sums. (b) The limit `N → ∞` as an integral, and the logarithm for `x → ∞`.
+**Verdict.** A target; (a) decides S1310.1.
 
 ## 15. arXiv:1611.01458 (Bañuls, Cichy, Cirac, Jansen, Kühn, Saito), key `bccjks16`
 
