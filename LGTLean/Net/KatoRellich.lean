@@ -37,7 +37,9 @@ open scoped InnerProductSpace
 
 namespace ManyBody
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {T : E →ₗ.[ℂ] E}
+section Sum
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {T : E →ₗ.[ℂ] E}
 
 /-- **The operator `T + V`** on the domain of `T`, for a linear map `V` of this domain. -/
 def addOn (T : E →ₗ.[ℂ] E) (V : T.domain →ₗ[ℂ] E) : E →ₗ.[ℂ] E := ⟨T.domain, T.toFun + V⟩
@@ -58,6 +60,10 @@ theorem mem_graph_addOn_self (V : T.domain →ₗ[ℂ] E) (x : T.domain) :
 /-- `(T + V) + W = T + (V + W)`; the two sums have the same domain. -/
 theorem addOn_addOn (V W : T.domain →ₗ[ℂ] E) : addOn (addOn T V) W = addOn T (V + W) :=
   congrArg (LinearPMap.mk T.domain) (add_assoc _ V W)
+
+end Sum
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {T : E →ₗ.[ℂ] E}
 
 /-- `‖y + i μ x‖² = ‖y‖² + μ² ‖x‖²` if `⟨y, x⟩ = ⟨x, y⟩`. -/
 theorem norm_add_smul_I_sq {x y : E} (h : ⟪y, x⟫_ℂ = ⟪x, y⟫_ℂ) (μ : ℝ) :

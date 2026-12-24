@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Realization.FermionFockInner
-import LGTLean.Realization.FermionNumber
+import LGTLean.Realization.FermionMatter
 
 /-!
 # A site of two-colour fermions

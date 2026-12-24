@@ -2219,8 +2219,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
-  hopping grows with the occupation
+- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
+  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+  `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
+  necessary for a bounded first-order generator, with a counterexample for equal gaps; the bimodule
+  of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
+  (`HalfLines.lean`, `Clusters.lean`,
+  `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
+  `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
+- [ ] models whose hopping grows with the occupation, as an application of the relatively bounded
+  theorems
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2284,9 +2292,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   needs another grouping of the commutators
 - [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
   the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
-- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
-  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
-  derivation in the iteration
+- [x] the dynamics of a driven infinite system: for a time-dependent potential, bounded and strongly
+  measurable in time with a finite norm, a two-parameter family of automorphisms with the equation
+  of motion (`Net/QuasiLocalPropagator.lean`, `Net/LocalSchriefferWolff/DrivenDynamics.lean`)
+- [ ] the dynamics for on-site terms without a uniform bound, which is a hypothesis; the electric
+  energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left

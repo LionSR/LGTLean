@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.UnitaryGauge
 import LGTLean.Realization.FermionFockInner
+import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.HardCoreFermion
 

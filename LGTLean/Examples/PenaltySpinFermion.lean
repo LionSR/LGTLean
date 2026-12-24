@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PenaltySpinSpectrum
-import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionMatter
 
 /-!
 # Fermions as the matter of the spin links with a Gauss-law penalty
