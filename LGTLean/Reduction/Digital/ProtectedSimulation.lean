@@ -5,7 +5,6 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.TotalError
 import LGTLean.Reduction.GaussPenaltyWindow
-import LGTLean.Rep.Intertwiner
 
 /-!
 # Digital simulation of a gauge theory with protected Gauss laws
@@ -72,10 +71,7 @@ theorem charge_eq (h : WindowTerms 𝔄 b p₀ S Ω ω ε S' T c) (hG : ∀ v, G
     (hj : b.repr (T i (b k)) j ≠ 0) : q v j = q v k := by
   classical
   have h0 := 𝔄.commute_of_disjoint (disjoint_singleton_left.2 hv) (hG v) (h.mem i)
-  have h1 := b.repr_apply_eq_mul_of_apply_eq_smul (G v) (fun k ↦ (q v k : ℂ)) (hGb v) (T i (b k)) j
-  rw [← mul_apply_eq_comp, h0.eq, mul_apply_eq_comp, hGb, map_smul, map_smul,
-    Finsupp.smul_apply, smul_eq_mul] at h1
-  exact_mod_cast (mul_right_cancel₀ hj h1).symm
+  exact_mod_cast Module.Basis.eq_of_commute_of_repr_ne_zero (hGb v) h0.symm hj
 
 variable (h : WindowTerms 𝔄 b p₀ S Ω ω ε S' T c) (hG : ∀ v, G v ∈ 𝔄.region {v})
   (hGb : ∀ v k, G v (b k) = (q v k : ℂ) • b k) (hS : ∀ d, (S d).Nonempty)
