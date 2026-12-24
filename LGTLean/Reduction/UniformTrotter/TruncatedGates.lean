@@ -34,9 +34,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 ## Main definitions
 
-* `LGT.UniformTrotter.cellEnergy`, `LGT.UniformTrotter.cellGate` — the magnetic energy of a
-  plaquette and its gate.
-* `LGT.UniformTrotter.truncCell`, `LGT.UniformTrotter.truncGate` — the same with truncated links.
+* `LGT.UniformTrotter.truncCell`, `LGT.UniformTrotter.truncGate` — the magnetic energy of a
+  plaquette and its gate, with truncated links.
 * `LGT.UniformTrotter.register`, `LGT.UniformTrotter.truncStep` — the register of the truncated
   links, and one step of the product formula on it.
 
@@ -96,49 +95,6 @@ theorem norm_cut_mul_cut_sub_le {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {A B
         · exact (norm_cut_apply_le _ _).trans (T.le_opNorm _)
     _ = _ := by ring
 
-theorem expI_apply (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (t : ℝ) (ψ : ℓ²(X, ℂ)) :
-    expI B t ψ = NormedSpace.exp ((-t : ℂ) • (Complex.I • B)) ψ :=
-  rfl
-
-/-- `e^{-i t B} ψ` solves `u' = -i B u`. -/
-theorem hasDerivAt_expI_apply (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) (t : ℝ) :
-    HasDerivAt (fun t ↦ expI B t ψ) (-Complex.I • B (expI B t ψ)) t := by
-  have h := hasDerivAt_exp_apply (-(Complex.I • B)) (hasDerivAt_const t ψ)
-  have hc : ∀ s : ℝ, NormedSpace.exp ((s : ℂ) • -(Complex.I • B)) = expI B s := fun s ↦ by
-    rw [expI, smul_neg, neg_smul]
-  simp only [hc, add_zero] at h
-  refine h.congr_deriv ?_
-  have hcomm : Commute (expI B t) (-(Complex.I • B)) :=
-    (((Commute.refl (Complex.I • B)).smul_left (-t : ℂ)).neg_right).exp_left
-  have h2 := congrArg (fun A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) ↦ A ψ) hcomm.eq
-  simp only [mul_apply_eq_comp] at h2
-  rw [h2, neg_apply, smul_apply, neg_smul]
-
-/-- The exponentials of commuting operators multiply. -/
-theorem expI_add {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (h : Commute A B) (t : ℝ) :
-    expI (A + B) t = expI A t * expI B t := by
-  let : NormedAlgebra ℚ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) := .restrictScalars ℚ ℂ _
-  rw [expI, smul_add, smul_add]
-  exact NormedSpace.exp_add_of_commute
-    ((((h.smul_left _).smul_right _).smul_left _).smul_right _)
-
-theorem expI_smul (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (a t : ℝ) :
-    expI ((a : ℂ) • B) t = expI B (a * t) := by
-  rw [expI, expI, smul_comm Complex.I (a : ℂ), smul_smul]
-  congr 2
-  push_cast
-  ring
-
-/-- **Duhamel's bound for two unitary groups**: if `A` and `B` differ by at most `c` along
-`e^{-i s B} ψ`, `s` between `0` and `t`, then `‖e^{-i t A} ψ - e^{-i t B} ψ‖ ≤ c |t|`. -/
-theorem norm_expI_sub_expI_le {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hA : IsSelfAdjoint A)
-    {ψ : ℓ²(X, ℂ)} {c t : ℝ}
-    (hc : ∀ s ∈ Set.uIcc 0 t, ‖A (expI B s ψ) - B (expI B s ψ)‖ ≤ c) :
-    ‖expI A t ψ - expI B t ψ‖ ≤ c * |t| := by
-  have h : ‖expI B t ψ - expI A t (expI B 0 ψ)‖ ≤ c * |t| :=
-    norm_sub_exp_le_of_uIcc hA (hasDerivAt_expI_apply B ψ) hc
-  rwa [expI_zero, one_apply_eq_self, norm_sub_rev] at h
-
 /-- **The errors of the steps add up**: if a contraction `U` maps `y_k` to within `δ` of `y_{k+1}`,
 then `U^r y_0` is within `r δ` of `y_r`. -/
 theorem norm_pow_sub_le_of_step {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hU : ∀ ψ, ‖U ψ‖ ≤ ‖ψ‖)
@@ -162,47 +118,9 @@ end General
 
 variable {E P : Type*} [Fintype P] {w : P → E → ℤ} {g : ℝ} {n q : ℕ}
 
-/-- The magnetic energy of one plaquette, `h = -(1/(2g²)) (T_v + T_v†)`, `T_v` the translation of
-the fluxes by `v`. -/
-def cellEnergy (g : ℝ) (v : E → ℤ) : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
-  ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (shift v + star (shift v))
-
-/-- The gate of one plaquette, `e^{-i s h}`. -/
-def cellGate (g : ℝ) (v : E → ℤ) (s : ℝ) : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
-  expI (cellEnergy g v) s
-
-theorem cellEnergy_apply (g : ℝ) (v : E → ℤ) (ψ : ℓ²(E → ℤ, ℂ)) (x : E → ℤ) :
-    cellEnergy g v ψ x = ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) * (ψ (x + v) + ψ (x + -v)) := by
-  rw [cellEnergy, star_shift, smul_apply, add_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_add,
-    Pi.add_apply, shift_apply, shift_apply, smul_eq_mul]
-
-theorem isSelfAdjoint_cellEnergy (g : ℝ) (v : E → ℤ) : IsSelfAdjoint (cellEnergy g v) := by
-  rw [cellEnergy, isSelfAdjoint_iff, star_smul, star_add, star_star, Complex.star_def,
-    Complex.conj_ofReal, add_comm (star _)]
-
-theorem commute_cellEnergy (g : ℝ) (v v' : E → ℤ) :
-    Commute (cellEnergy g v) (cellEnergy g v') := by
-  have h : ∀ a b : E → ℤ, Commute (shift a) (shift b) := fun a b ↦ by
-    rw [Commute, SemiconjBy, shift_mul_shift, shift_mul_shift, add_comm]
-  rw [cellEnergy, cellEnergy, star_shift, star_shift]
-  exact ((((h _ _).add_right (h _ _)).add_left ((h _ _).add_right (h _ _))).smul_left _).smul_right
-    _
-
-theorem norm_shift_apply (v : E → ℤ) (ψ : ℓ²(E → ℤ, ℂ)) : ‖shift v ψ‖ = ‖ψ‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [← tsum_norm_sq, ← tsum_norm_sq, ← (Equiv.addRight v).tsum_eq (fun x ↦ ‖ψ x‖ ^ 2)]
-  exact tsum_congr fun x ↦ by rw [shift_apply, Equiv.coe_addRight]
-
-/-- The energy of one plaquette has norm at most `1/g²`. -/
-theorem norm_cellEnergy_le (g : ℝ) (v : E → ℤ) : ‖cellEnergy g v‖ ≤ (g ^ 2)⁻¹ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun ψ ↦ ?_
-  rw [cellEnergy, smul_apply, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_neg,
-    abs_of_nonneg (by positivity), star_shift, add_apply]
-  have h := norm_add_le (shift v ψ) (shift (-v) ψ)
-  rw [norm_shift_apply, norm_shift_apply] at h
-  calc (g ^ 2)⁻¹ / 2 * ‖shift v ψ + shift (-v) ψ‖ ≤ (g ^ 2)⁻¹ / 2 * (‖ψ‖ + ‖ψ‖) :=
-        mul_le_mul_of_nonneg_left h (by positivity)
-    _ = _ := by ring
+theorem cellEnergy_apply_flux (g : ℝ) (v : E → ℤ) (ψ : ℓ²(E → ℤ, ℂ)) (x : E → ℤ) :
+    cellEnergy g v ψ x = ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) * (ψ (x + v) + ψ (x + -v)) :=
+  cellEnergy_apply g v ψ x
 
 /-! ### The fluxes created by the gates -/
 
@@ -245,7 +163,7 @@ theorem act_gateData (c : P → ℝ) (ψ : ℓ²(E → ℤ, ℂ)) (x : E → ℤ
   simp only [gateData, Complex.ofReal_zero, zero_mul, zero_add, Equiv.coe_addRight,
     Equiv.addRight_symm, Complex.conj_ofReal]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [smul_apply, lp.coeFn_smul, Pi.smul_apply, cellEnergy_apply, smul_eq_mul]
+  rw [smul_apply, lp.coeFn_smul, Pi.smul_apply, cellEnergy_apply_flux, smul_eq_mul]
   push_cast
   ring
 
@@ -259,7 +177,7 @@ theorem norm_cut_cellGates_le (hw : IsSparse w n q) {c : P → ℝ} {τ : ℝ} (
     ‖cut {x | a + D ≤ |x e|} (cellGates g w c φ)‖ ≤
       Real.exp (Real.sinh 1 * (n * τ / g ^ 2) - D) * ‖φ‖ + ‖cut {x | a ≤ |x e|} φ‖ := by
   classical
-  set T := ∑ p, (c p : ℂ) • cellEnergy g (w p) with hT
+  set T : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) := ∑ p, (c p : ℂ) • cellEnergy g (w p) with hT
   have hTsa : IsSelfAdjoint T := isSelfAdjoint_sum _ fun p _ ↦ by
     rw [isSelfAdjoint_iff, star_smul, (isSelfAdjoint_cellEnergy g (w p)).star_eq,
       Complex.star_def, Complex.conj_ofReal]
@@ -358,7 +276,7 @@ theorem norm_truncGate_sub_le {v : E → ℤ} (hv : ∀ e, |v e| ≤ 1) {M : ℕ
       linarith
     have h2 : ∀ y : E → ℤ, (M : ℤ) ≤ |y e| → χ y = 0 := fun y hy ↦
       hχ y fun hy' ↦ absurd (hy' e he) (not_lt.2 hy)
-    rw [cellEnergy_apply, h2 _ (h1 _ (hv e)),
+    rw [cellEnergy_apply_flux, h2 _ (h1 _ (hv e)),
       h2 _ (h1 _ (by rw [Pi.neg_apply, abs_neg]; exact hv e)), add_zero, mul_zero]
   have hsub : cell v M ⊆ cell v (M + 1) := fun x hx e he ↦
     (hx e he).trans (by push_cast; linarith)
@@ -437,7 +355,8 @@ theorem norm_prod_truncGate_sub_le [Fintype E] (hw : IsSparse w n q) {τ : ℝ} 
     obtain ⟨hp, hl'⟩ := List.nodup_cons.1 hl
     have h1 := ih hl'
     set A := (l.map fun p ↦ truncGate g (w p) (a + D + 1) τ).prod with hA
-    set B := (l.map fun p ↦ cellGate g (w p) τ).prod with hB
+    set B : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
+      (l.map fun p ↦ cellGate g (w p) τ).prod with hB
     rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, mul_apply_eq_comp,
       mul_apply_eq_comp, List.length_cons]
     have hsplit : truncGate g (w p) (a + D + 1) τ (A φ) - cellGate g (w p) τ (B φ) =
@@ -518,10 +437,10 @@ theorem commute_cut_truncGate (g : ℝ) (v : E → ℤ) (M : ℕ) (s : ℝ) :
           · exact cut_apply_of_notMem (fun hyr ↦ hxr (hmem y x hyc hx (fun e h0 ↦ (he e h0).symm)
               hyr)) _
         · rw [cut_apply_of_notMem hyc, cut_apply_of_notMem hyc, ite_self]
-      rw [cut_apply_of_mem hx, cellEnergy_apply, hy _ fun e h0 ↦ by simp [h0],
+      rw [cut_apply_of_mem hx, cellEnergy_apply_flux, hy _ fun e h0 ↦ by simp [h0],
         hy _ fun e h0 ↦ by simp [h0]]
       by_cases hxr : x ∈ register E M
-      · rw [cut_apply_of_mem hxr, hT, cut_apply_of_mem hx, cellEnergy_apply, ite_eq_left hxr,
+      · rw [cut_apply_of_mem hxr, hT, cut_apply_of_mem hx, cellEnergy_apply_flux, ite_eq_left hxr,
           ite_eq_left hxr]
       · rw [cut_apply_of_notMem hxr, ite_eq_right hxr, ite_eq_right hxr, add_zero, mul_zero]
     · rw [cut_apply_of_notMem hx]
@@ -583,7 +502,8 @@ theorem norm_truncStep_sub_le [Fintype E] (f : (E → ℤ) → ℝ) (hw : IsSpar
       Fintype.card P * (2 * (g ^ 2)⁻¹ *
         (√q * (Real.exp (Real.sinh 1 * (n * τ / g ^ 2) - D) * ‖φ‖ + η)) * τ) := by
   classical
-  have hprod : (l.map fun p ↦ cellGate g (w p) τ).prod = expI (∑ p, cellEnergy g (w p)) τ := by
+  have hprod : (l.map fun p ↦ (cellGate g (w p) τ : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ))).prod =
+      expI (∑ p, cellEnergy g (w p)) τ := by
     rw [prod_cellGate_eq τ hl, cellGates]
     simp only [hl', ite_true]
     rw [← Finset.smul_sum, expI_smul, mul_one]

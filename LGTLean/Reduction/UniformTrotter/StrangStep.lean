@@ -76,6 +76,49 @@ theorem norm_expI_apply (hB : IsSelfAdjoint B) (t : ℝ) (ψ : ℓ²(X, ℂ)) :
 theorem expI_zero (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : expI B 0 = 1 := by
   rw [expI, Complex.ofReal_zero, neg_zero, zero_smul, NormedSpace.exp_zero]
 
+theorem expI_apply (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (t : ℝ) (ψ : ℓ²(X, ℂ)) :
+    expI B t ψ = NormedSpace.exp ((-t : ℂ) • (Complex.I • B)) ψ :=
+  rfl
+
+/-- `e^{-i t B} ψ` solves `u' = -i B u`. -/
+theorem hasDerivAt_expI_apply (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) (t : ℝ) :
+    HasDerivAt (fun t ↦ expI B t ψ) (-Complex.I • B (expI B t ψ)) t := by
+  have h := hasDerivAt_exp_apply (-(Complex.I • B)) (hasDerivAt_const t ψ)
+  have hc : ∀ s : ℝ, NormedSpace.exp ((s : ℂ) • -(Complex.I • B)) = expI B s := fun s ↦ by
+    rw [expI, smul_neg, neg_smul]
+  simp only [hc, add_zero] at h
+  refine h.congr_deriv ?_
+  have hcomm : Commute (expI B t) (-(Complex.I • B)) :=
+    (((Commute.refl (Complex.I • B)).smul_left (-t : ℂ)).neg_right).exp_left
+  have h2 := congrArg (fun A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) ↦ A ψ) hcomm.eq
+  simp only [mul_apply_eq_comp] at h2
+  rw [h2, neg_apply, smul_apply, neg_smul]
+
+/-- The exponentials of commuting operators multiply. -/
+theorem expI_add {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (h : Commute A B) (t : ℝ) :
+    expI (A + B) t = expI A t * expI B t := by
+  let : NormedAlgebra ℚ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) := .restrictScalars ℚ ℂ _
+  rw [expI, smul_add, smul_add]
+  exact NormedSpace.exp_add_of_commute
+    ((((h.smul_left _).smul_right _).smul_left _).smul_right _)
+
+theorem expI_smul (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (a t : ℝ) :
+    expI ((a : ℂ) • B) t = expI B (a * t) := by
+  rw [expI, expI, smul_comm Complex.I (a : ℂ), smul_smul]
+  congr 2
+  push_cast
+  ring
+
+/-- **Duhamel's bound for two unitary groups**: if `A` and `B` differ by at most `c` along
+`e^{-i s B} ψ`, `s` between `0` and `t`, then `‖e^{-i t A} ψ - e^{-i t B} ψ‖ ≤ c |t|`. -/
+theorem norm_expI_sub_expI_le {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hA : IsSelfAdjoint A)
+    {ψ : ℓ²(X, ℂ)} {c t : ℝ}
+    (hc : ∀ s ∈ Set.uIcc 0 t, ‖A (expI B s ψ) - B (expI B s ψ)‖ ≤ c) :
+    ‖expI A t ψ - expI B t ψ‖ ≤ c * |t| := by
+  have h : ‖expI B t ψ - expI A t (expI B 0 ψ)‖ ≤ c * |t| :=
+    norm_sub_exp_le_of_uIcc hA (hasDerivAt_expI_apply B ψ) hc
+  rwa [expI_zero, one_apply_eq_self, norm_sub_rev] at h
+
 /-- The product formula preserves the norm. -/
 theorem norm_strangStep_apply (hB : IsSelfAdjoint B) (τ : ℝ) (ψ : ℓ²(X, ℂ)) :
     ‖strangStep f B τ ψ‖ = ‖ψ‖ := by
@@ -86,23 +129,6 @@ theorem strangStep_zero_apply (f : X → ℝ) (B : ℓ²(X, ℂ) →L[ℂ] ℓ²
     strangStep f B 0 ψ = ψ := by
   rw [strangStep_apply, zero_div, phase_zero, phase_zero, expI_zero]
   rfl
-
-/-- The translation of a diagonal operator by `e^{-i t B}`: `f e^{-i t B} = e^{-i t B} (f - i t J)`
-for `J = [f, B]` commuting with `B`. -/
-theorem IsMul.expI_apply {J : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
-    (hB : ∀ ψ φ, IsMul f ψ φ → IsMul f (B ψ) (B φ + J ψ)) (hJ : Commute J B)
-    {ψ φ : ℓ²(X, ℂ)} (h : IsMul f ψ φ) (t : ℝ) :
-    IsMul f (expI B t ψ) (expI B t (φ - (Complex.I * t) • J ψ)) := by
-  have h' := IsMul.exp_apply (f := f) (B := (-t : ℂ) • (Complex.I • B))
-    (J := (-t : ℂ) • (Complex.I • J)) (fun ψ φ h ↦ ?_)
-    (((hJ.smul_left _).smul_right _).smul_left _ |>.smul_right _) h
-  · have e : φ - (Complex.I * t) • J ψ = φ + ((-t : ℂ) • (Complex.I • J)) ψ := by
-      rw [smul_apply, smul_apply]
-      module
-    rw [e]
-    exact h'
-  · have := ((hB ψ φ h).smul Complex.I).smul (-t : ℂ)
-    simpa only [smul_apply, smul_add] using this
 
 /-- **The derivative of the interpolation** `s ↦ S(s) u(τ - s)` between the exact evolution at
 `s = 0` and the product formula at `s = τ`. -/

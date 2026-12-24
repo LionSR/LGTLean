@@ -17,10 +17,6 @@ for each configuration.
 
 * `LGT.UniformTrotter.hasDerivAt_phase_apply`: the product rule for `e^{-i s f} y(s)`, for `y(s)`
   in the domain of `f`.
-* `LGT.UniformTrotter.IsMul.exp_apply`: if the bounded operator `B` has the bounded commutator
-  `[f, B] = J`, and `J` commutes with `B`, then `f e^B = e^B (f + J)` on the domain of `f`. For
-  `f` an electric flux and `B` a function of the angles this is the translation of the flux by the
-  magnetic evolution, `E ↦ E + τ`.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -84,70 +80,6 @@ theorem const_mul (c : ℝ) (h : IsMul f ψ φ) : IsMul (fun x ↦ c * f x) ψ (
     ring
 
 end IsMul
-
-/-! ### A bounded operator with a central commutator -/
-
-section Exp
-
-variable {f : X → ℝ} {B J : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
-
-/-- `f Bⁿ = Bⁿ f + n Bⁿ⁻¹ J` for `[f, B] = J` commuting with `B`. -/
-private theorem IsMul.pow_apply (hB : ∀ ψ φ, IsMul f ψ φ → IsMul f (B ψ) (B φ + J ψ))
-    (hJ : Commute J B) {ψ φ : ℓ²(X, ℂ)} (h : IsMul f ψ φ) (n : ℕ) :
-    IsMul f ((B ^ n) ψ) ((B ^ n) φ + (n : ℂ) • (B ^ (n - 1)) (J ψ)) := by
-  induction n with
-  | zero => simpa using h
-  | succ n ih =>
-    have h1 := hB _ _ ih
-    have e1 : ∀ χ : ℓ²(X, ℂ), (B ^ (n + 1)) χ = B ((B ^ n) χ) := fun χ ↦ by
-      rw [pow_succ']
-      rfl
-    have e2 : J ((B ^ n) ψ) = (B ^ n) (J ψ) :=
-      congrArg (fun A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) ↦ A ψ) (hJ.pow_right n).eq
-    have e3 : (n : ℂ) • B ((B ^ (n - 1)) (J ψ)) = (n : ℂ) • (B ^ n) (J ψ) := by
-      rcases n with _ | n
-      · simp
-      · rw [Nat.add_sub_cancel, pow_succ']
-        rfl
-    rw [← e1, map_add, map_smul, ← e1, e2, e3, add_assoc] at h1
-    rw [Nat.add_sub_cancel, Nat.cast_succ, add_smul, one_smul]
-    exact h1
-
-/-- **The translation of a diagonal operator by an exponential.** If `[f, B] = J` is bounded and
-commutes with the bounded operator `B`, then `f e^B ψ = e^B (f ψ + J ψ)` for `ψ` in the domain
-of `f`. -/
-theorem IsMul.exp_apply (hB : ∀ ψ φ, IsMul f ψ φ → IsMul f (B ψ) (B φ + J ψ))
-    (hJ : Commute J B) {ψ φ : ℓ²(X, ℂ)} (h : IsMul f ψ φ) :
-    IsMul f (NormedSpace.exp B ψ) (NormedSpace.exp B (φ + J ψ)) := by
-  intro x
-  -- the exponential series at one configuration
-  have hs : ∀ χ : ℓ²(X, ℂ),
-      HasSum (fun n : ℕ ↦ ((n.factorial : ℂ)⁻¹) * ((B ^ n) χ : ℓ²(X, ℂ)) x)
-        (NormedSpace.exp B χ x) := by
-    intro χ
-    have h1 := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) B
-    have h2 := ((lp.evalCLM (E := fun _ : X ↦ ℂ) (p := 2) ℂ x).comp
-      (ContinuousLinearMap.apply ℂ ℓ²(X, ℂ) χ)).hasSum h1
-    exact h2
-  have h1 := (hs ψ).mul_left (f x : ℂ)
-  have h2 : HasSum
-      (fun n : ℕ ↦ ((n.factorial : ℂ)⁻¹) * ((n : ℂ) * ((B ^ (n - 1)) (J ψ) : ℓ²(X, ℂ)) x))
-      (NormedSpace.exp B (J ψ) x) := by
-    rw [← hasSum_nat_add_iff' 1]
-    simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, zero_mul, mul_zero, sub_zero]
-    convert hs (J ψ) using 2 with n
-    rw [Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, mul_inv]
-    have : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 n.succ_ne_zero
-    field_simp
-  have h3 := (hs φ).add h2
-  rw [map_add, lp.coeFn_add, Pi.add_apply]
-  refine h3.unique ?_
-  convert h1 using 2 with n
-  have h4 := IsMul.pow_apply hB hJ h n x
-  rw [lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at h4
-  linear_combination ((n.factorial : ℂ)⁻¹) * h4
-
-end Exp
 
 /-! ### The phases -/
 

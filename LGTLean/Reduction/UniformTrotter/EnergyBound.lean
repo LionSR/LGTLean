@@ -9,8 +9,9 @@ import LGTLean.Reduction.UniformTrotter.FluxShift
 # Commutators of the electric and the magnetic energy bounded by the energy of the state
 
 Notation of `LGTLean/Reduction/UniformTrotter/FluxShift.lean`: `A = (g²/2) Σ_e x_e²` and
-`B = (1/(2g²)) Σ_p (2 - T_p - T_p†)` on `ℓ²(E → ℤ)`. Let every link lie in at most `n` loops, let
-every loop have at most `q` links, `N = |P|`. Then
+`B = (1/(2g²)) Σ_p (2 - T_p - T_p†)` on `ℓ²(X)`, `X` a set of configurations with integer fluxes on
+the links `E`. Let every link lie in at most `n` loops, let every loop have at most `q` links,
+`N = |P|`. Then
 
 * a state `ψ` with `‖(A + B) ψ‖ ≤ 𝓔 ‖ψ‖` has
   `‖A ψ‖² + ‖B ψ‖² + g² Σ_e ⟨x_e ψ, B x_e ψ⟩ ≤ (𝓔² + qN/2) ‖ψ‖²`
@@ -142,9 +143,37 @@ theorem exists_shiftSum_bound {K : Type*} [Fintype K] {σ : K → Equiv.Perm X} 
 
 end General
 
-variable {E P : Type*} [Fintype E] [Fintype P] {w : P → E → ℤ} {g : ℝ} {n q : ℕ}
+variable {E P X : Type*} [Fintype E] [Fintype P] [FluxSpace E X] {w : P → E → ℤ} {g : ℝ} {n q : ℕ}
 
 /-! ### The energy bounds the electric and the magnetic term -/
+
+omit [Fintype P] in
+/-- A state in the domain of the electric energy has the fluxes `x_e ψ` and `x_e² ψ`. -/
+theorem exists_isFlux (hg : g ≠ 0) {ψ φ : ℓ²(X, ℂ)} (h : IsMul (electricEnergy g) ψ φ) :
+    ∃ η ζ, IsFlux ψ η ζ ∧ φ = ((g ^ 2 / 2 : ℝ) : ℂ) • ∑ e, ζ e := by
+  have hg2 : 0 < g ^ 2 := by positivity
+  have hsq : ∀ e (x : X), (flux x e : ℝ) ^ 2 ≤ 2 / g ^ 2 * |electricEnergy g x| := fun e x ↦ by
+    have h1 : (flux x e : ℝ) ^ 2 ≤ ∑ e, (flux x e : ℝ) ^ 2 :=
+      Finset.single_le_sum (f := fun e ↦ (flux x e : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _)
+        (Finset.mem_univ e)
+    have h2 : 2 / g ^ 2 * electricEnergy g x = ∑ e, (flux x e : ℝ) ^ 2 := by
+      rw [electricEnergy]
+      field_simp
+    rw [← h2] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_left (le_abs_self _) (by positivity))
+  choose η hη using fun e ↦ h.exists_of_le (h := fun x : X ↦ (flux x e : ℝ)) (C := 1)
+    (C' := 2 / g ^ 2) fun x ↦ by
+      have := hsq e x
+      nlinarith [sq_abs (flux x e : ℝ), sq_nonneg (|(flux x e : ℝ)| - 1)]
+  choose ζ hζ using fun e ↦ h.exists_of_le (h := fun x : X ↦ (flux x e : ℝ) ^ 2) (C := 0)
+    (C' := 2 / g ^ 2) fun x ↦ by
+      rw [abs_of_nonneg (sq_nonneg _), zero_add]
+      exact hsq e x
+  have hf : IsFlux ψ η ζ := ⟨hη, fun e x ↦ by
+    rw [hζ e x, hη e x]
+    push_cast
+    ring⟩
+  exact ⟨η, ζ, hf, h.unique hf.isMul_electricEnergy⟩
 
 theorem IsSparse.sum_abs_le (hw : IsSparse w n q) (p : P) : ∑ e, |(w p e : ℝ)| ≤ q := by
   exact_mod_cast hw.sum_right_le p
@@ -161,11 +190,11 @@ theorem IsSparse.sq_le_abs (hw : IsSparse w n q) (p : P) (e : E) :
   exact mul_le_of_le_one_left (abs_nonneg _) (hw.abs_le_one' p e)
 
 /-- `‖(g²/2) Σ_e K_e ψ‖ ≤ (qN/2) ‖ψ‖`. -/
-theorem norm_sum_fluxCurvature_le (hg : g ≠ 0) (hw : IsSparse w n q) (ψ : ℓ²(E → ℤ, ℂ)) :
+theorem norm_sum_fluxCurvature_le (hg : g ≠ 0) (hw : IsSparse w n q) (ψ : ℓ²(X, ℂ)) :
     ‖((g ^ 2 / 2 : ℝ) : ℂ) • ∑ e, fluxCurvature w g e ψ‖ ≤ q * Fintype.card P / 2 * ‖ψ‖ := by
   have hT : ∀ v : E → ℤ, ‖shift v ψ‖ ≤ ‖ψ‖ := fun v ↦ by
-    have h := (norm_hopOp_le (fun _ : E → ℤ ↦ (1 : ℂ)) (C := 1) (fun _ ↦ by simp)
-      (Equiv.addRight v))
+    have h := (norm_hopOp_le (fun _ : X ↦ (1 : ℂ)) (C := 1) (fun _ ↦ by simp)
+      (translate v))
     rw [abs_one] at h
     simpa using (shift v).le_of_opNorm_le h ψ
   have h1 : ∀ e, ‖fluxCurvature w g e ψ‖ ≤
@@ -195,7 +224,7 @@ theorem norm_sum_fluxCurvature_le (hg : g ≠ 0) (hw : IsSparse w n q) (ψ : ℓ
 
 namespace IsFlux
 
-variable {ψ : ℓ²(E → ℤ, ℂ)} {η ζ : E → ℓ²(E → ℤ, ℂ)}
+variable {ψ : ℓ²(X, ℂ)} {η ζ : E → ℓ²(X, ℂ)}
 
 /-- **The mixed term of the square of the energy**:
 `2 Re ⟨A ψ, B ψ⟩ = g² Σ_e Re ⟨x_e ψ, B x_e ψ⟩ + Re ⟨ψ, (g²/2) Σ_e K_e ψ⟩`. -/
@@ -246,8 +275,8 @@ end IsFlux
 /-- **The commutator is bounded by the energy**:
 `‖[A, B] ψ‖ ≤ √(2 n q g² Σ_e Re ⟨x_e ψ, B x_e ψ⟩) + (qN/2) ‖ψ‖`, in the form of a bound by any
 `a ≥ 0` whose square bounds the radicand. -/
-theorem norm_commutator_le (hg : g ≠ 0) (hw : IsSparse w n q) {ψ : ℓ²(E → ℤ, ℂ)}
-    {η : E → ℓ²(E → ℤ, ℂ)} {a : ℝ} (ha : 0 ≤ a)
+theorem norm_commutator_le (hg : g ≠ 0) (hw : IsSparse w n q) {ψ : ℓ²(X, ℂ)}
+    {η : E → ℓ²(X, ℂ)} {a : ℝ} (ha : 0 ≤ a)
     (hS : 2 * n * q * (g ^ 2 * ∑ e, (inner ℂ (η e) (magneticEnergy w g (η e))).re) ≤ a ^ 2) :
     ‖commutator w g ψ η‖ ≤ a + q * Fintype.card P / 2 * ‖ψ‖ := by
   refine (norm_add_le _ _).trans (add_le_add ?_ (norm_sum_fluxCurvature_le hg hw ψ))
@@ -260,7 +289,7 @@ theorem norm_commutator_le (hg : g ≠ 0) (hw : IsSparse w n q) {ψ : ℓ²(E �
   field_simp
 
 /-- `‖g² Σ_e J_e² χ‖ ≤ 2nq ‖B χ‖`. -/
-theorem norm_sum_fluxCurrent_sq_le (hg : g ≠ 0) (hw : IsSparse w n q) (χ : ℓ²(E → ℤ, ℂ)) :
+theorem norm_sum_fluxCurrent_sq_le (hg : g ≠ 0) (hw : IsSparse w n q) (χ : ℓ²(X, ℂ)) :
     ‖((g ^ 2 : ℝ) : ℂ) • ∑ e, fluxCurrent w g e (fluxCurrent w g e χ)‖ ≤
       2 * n * q * ‖magneticEnergy w g χ‖ := by
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
@@ -269,6 +298,57 @@ theorem norm_sum_fluxCurrent_sq_le (hg : g ≠ 0) (hw : IsSparse w n q) (χ : �
   refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
   rw [magneticEnergy]
   field_simp
+
+/-! ### The sums of the fluxes and of the currents -/
+
+/-- `(Σ a_e)² ≤ 4 b c` whenever `|E| Σ a_e² ≤ 4 b c`, hence `Σ a_e ≤ b + c`. -/
+private theorem sum_le_add_of_card_mul_sum_sq_le {a : E → ℝ} {b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (h : Fintype.card E * ∑ e, a e ^ 2 ≤ 4 * b * c) : ∑ e, a e ≤ b + c := by
+  refine abs_le_of_sq_le_sq' ?_ (add_nonneg hb hc) |>.2
+  have h1 := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := a)
+  rw [Finset.card_univ] at h1
+  nlinarith [sq_nonneg (b - c)]
+
+omit [Fintype P] in
+/-- **The sum of the fluxes** is bounded by the electric energy:
+`g² Σ_e ‖x_e ψ‖ ≤ ‖A ψ‖ + (g² |E| / 2) ‖ψ‖`. -/
+theorem IsFlux.sum_norm_le {ψ : ℓ²(X, ℂ)} {η ζ : E → ℓ²(X, ℂ)} (h : IsFlux ψ η ζ) :
+    g ^ 2 * ∑ e, ‖η e‖ ≤
+      ‖((g ^ 2 / 2 : ℝ) : ℂ) • ∑ e, ζ e‖ + g ^ 2 / 2 * Fintype.card E * ‖ψ‖ := by
+  have h1 : ∀ e, ‖η e‖ ^ 2 = (inner ℂ ψ (ζ e)).re := fun e ↦ by
+    rw [← (h.first e).inner_eq (h.second e), inner_self_eq_norm_sq_to_K]
+    norm_cast
+  have h2 : g ^ 2 / 2 * ∑ e, ‖η e‖ ^ 2 ≤ ‖ψ‖ * ‖((g ^ 2 / 2 : ℝ) : ℂ) • ∑ e, ζ e‖ := by
+    refine le_trans (le_of_eq ?_) ((Complex.re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) _ _))
+    rw [inner_smul_right, Complex.re_ofReal_mul, inner_sum, Complex.re_sum]
+    simp only [h1]
+  rw [Finset.mul_sum]
+  refine sum_le_add_of_card_mul_sum_sq_le (norm_nonneg _) (by positivity) ?_
+  simp only [mul_pow, ← Finset.mul_sum]
+  have h3 := mul_le_mul_of_nonneg_left h2
+    (by positivity : 0 ≤ 2 * g ^ 2 * (Fintype.card E : ℝ))
+  linarith
+
+/-- **The sum of the currents** is bounded by the magnetic energy:
+`g² Σ_e ‖J_e χ‖ ≤ n q ‖B χ‖ + (g² |E| / 2) ‖χ‖`. -/
+theorem sum_norm_fluxCurrent_le (hg : g ≠ 0) (hw : IsSparse w n q) (χ : ℓ²(X, ℂ)) :
+    g ^ 2 * ∑ e, ‖fluxCurrent w g e χ‖ ≤
+      n * q * ‖magneticEnergy w g χ‖ + g ^ 2 / 2 * Fintype.card E * ‖χ‖ := by
+  have h1 := sum_norm_sq_current_le (isCommutingUnitary_shift (X := X) w) (β := (g ^ 2)⁻¹)
+    (by positivity) hw χ
+  have h2 : (inner ℂ χ (magnetic (fun p ↦ shift (w p)) (g ^ 2)⁻¹ χ)).re ≤
+      ‖χ‖ * ‖magneticEnergy w g χ‖ :=
+    (Complex.re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) _ _)
+  have h3 : g ^ 2 * ∑ e, ‖fluxCurrent w g e χ‖ ^ 2 ≤
+      2 * n * q * (‖χ‖ * ‖magneticEnergy w g χ‖) := by
+    refine (mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2
+      (by positivity))) (sq_nonneg g)).trans (le_of_eq ?_)
+    field_simp
+  rw [Finset.mul_sum]
+  refine sum_le_add_of_card_mul_sum_sq_le (by positivity) (by positivity) ?_
+  simp only [mul_pow, ← Finset.mul_sum]
+  have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ g ^ 2 * (Fintype.card E : ℝ))
+  linarith
 
 end UniformTrotter
 

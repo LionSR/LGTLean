@@ -337,8 +337,10 @@ import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
+import LGTLean.Reduction.UniformTrotter.DiagonalConjugation
 import LGTLean.Reduction.UniformTrotter.DiagonalPhase
 import LGTLean.Reduction.UniformTrotter.EnergyBound
+import LGTLean.Reduction.UniformTrotter.FluxHopping
 import LGTLean.Reduction.UniformTrotter.FluxShift
 import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep

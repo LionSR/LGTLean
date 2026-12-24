@@ -100,7 +100,7 @@ theorem hoppingPart_add_eq (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x 
   congr 1
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, Complex.conj_ofReal, signedShift,
-    Sum.elim_inl, Sum.elim_inr]
+    Sum.elim_inl, Sum.elim_inr, translate_eq_add]
 
 omit [Fintype V] [DecidableEq V] in
 /-- **The energy of the ground state is bounded uniformly in the coupling**: a lower bound `E₀` of
@@ -221,7 +221,7 @@ theorem pairwise_commute_linkGate (g s : ℝ) (S : Set E) :
 omit [Fintype V] [DecidableEq V] [Fintype E] [Fintype P] in
 theorem commute_plaquetteEnergy (p p' : P) :
     Commute (plaquetteEnergy plaq g p) (plaquetteEnergy plaq g p') := by
-  have hT := isCommutingUnitary_shift fun p ↦ (plaq p).2.flow
+  have hT := isCommutingUnitary_shift (X := E → ℤ) fun p ↦ (plaq p).2.flow
   exact ((((hT.comm p p').add_right (hT.comm_star p p')).add_left
     ((hT.comm_star p' p).symm.add_right (hT.comm p p').star_star)).smul_left _).smul_right _
 
@@ -242,7 +242,7 @@ theorem sum_plaquetteEnergy :
     add_apply, add_apply, lp.coeFn_add, lp.coeFn_add, Pi.add_apply, Pi.add_apply, shift_apply,
     shift_apply, hopOp_apply, hopOp_apply]
   simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, Complex.conj_ofReal, smul_eq_mul,
-    mul_add]
+    mul_add, translate_eq_add]
 
 omit [Fintype V] [DecidableEq V] in
 /-- **One step of the product formula is a circuit of gates on single links and single
