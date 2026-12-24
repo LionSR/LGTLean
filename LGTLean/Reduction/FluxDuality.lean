@@ -34,7 +34,7 @@ the lattice whose links are the plaquettes. In three dimensions this is again a 
 self-duality is in `LGTLean/Examples/CubicSelfDuality.lean`.
 
 The `ℤ_N` Hamiltonian is that of Zohar, Cirac and Reznik, arXiv:1503.02312v2, Section on `ℤ_N`
-(lines 815–880), which states the self-duality in `3 + 1` dimensions (lines 1046–1050) without
+(lines 815–884), which states the self-duality in `3 + 1` dimensions (lines 1046–1050) without
 proof. Sectors and twists follow G. 't Hooft, *A property of electric and magnetic flux in
 non-Abelian gauge theories*, Nucl. Phys. B 153 (1979) 141.
 

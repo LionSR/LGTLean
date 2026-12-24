@@ -23,7 +23,7 @@ every bipartite lattice: for a sign `σ : V → ℤ` with `σ(v)² = 1` and `σ(
 the field `E_e = σ(src e) δ_e` read from the source of every link, the sum Gauss law is
 `σ(v) (div E (v) - q(v))` with `q = σ Δ`.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1838–1850 (`eq:modgauss`,
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1841–1851 (`eq:modgauss`,
 `eq:cantrans`).
 
 ## Main results

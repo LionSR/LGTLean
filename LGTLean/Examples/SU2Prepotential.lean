@@ -577,7 +577,7 @@ theorem rightGen_comm_UR (hT : T.trace = 0) (k b : Fin 2) :
   abel
 
 /-- **`[L_T, U] = T U`**: the link variable transforms in the defining representation at its
-left end. Source: arXiv:1503.02312v2, lines 2112–2147 (with arXiv:1409.3085v2, `generators`). -/
+left end. Source: arXiv:1503.02312v2, lines 2112–2149 (with arXiv:1409.3085v2, `generators`). -/
 theorem left_comm_U (hT : T.trace = 0) (a b : Fin 2) :
     leftGen T * U a b - U a b * leftGen T = ∑ m, T a m • U m b := by
   simp only [U, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,
@@ -586,7 +586,7 @@ theorem left_comm_U (hT : T.trace = 0) (a b : Fin 2) :
   exact Finset.sum_comm
 
 /-- **`[R_T, U] = U T`**: the link variable transforms in the defining representation at its
-right end. Source: arXiv:1503.02312v2, lines 2112–2147. -/
+right end. Source: arXiv:1503.02312v2, lines 2112–2149. -/
 theorem right_comm_U (hT : T.trace = 0) (a b : Fin 2) :
     rightGen T * U a b - U a b * rightGen T = ∑ m, T m b • U a m := by
   simp only [U, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,

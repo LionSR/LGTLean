@@ -292,7 +292,7 @@ def gaugeLink : GaugeLink Dj (Module.End ℂ (Space d)) where
 
 /-- **The truncation of a coupling** to the pairs of blocks in `S`, for instance the pairs with
 `J, K ≤ J_max`, with any weights `c_{JK}`: it is again a coupling, so the truncated link is a
-gauge link. Source: arXiv:1409.3085v2, lines 569–573; arXiv:1503.02312v2, lines 2238–2245. -/
+gauge link. Source: arXiv:1409.3085v2, lines 569–573; arXiv:1503.02312v2, lines 2239–2246. -/
 def restrict (S : ι → ι → Prop) [∀ J K, Decidable (S J K)] (c : ι → ι → ℂ) : Coupling D Dj where
   nbr := C.nbr
   φ m J K := if S J K then c J K • C.φ m J K else 0
