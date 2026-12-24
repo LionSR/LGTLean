@@ -16,7 +16,9 @@ differ by at least `δ`. Let `A` be a symmetric operator with `‖A x‖ ≤ w �
 `15 (π / (4 δ) + 1) w ≤ γ`. Then one unitary `e^S` with a bounded antihermitian `S` transforms
 `T + A` to `T + K`, where `K` maps every level to itself
 (`ManyBody.exists_isDomainConjugation_of_levels`). There may be infinitely many levels, and `A` may
-be unbounded; no matrix element of `A` is assumed to vanish.
+be unbounded; no matrix element of `A` is assumed to vanish. For a bounded `A` it is enough that
+the numbers `f(j)` differ by at least `δ`, and `15 π ‖A‖ ≤ 2 γ δ`
+(`ManyBody.exists_isDomainConjugation_of_levels_bounded`).
 
 Two sequences of levels occur for a rotor and for the Casimir operator of `SU(2)`.
 
@@ -107,6 +109,63 @@ theorem exists_isDomainConjugation_of_levels (l : κ → J) {f : J → ℝ} (hf 
   refine ⟨S, K, h7, h8, h9, h10.trans_eq ?_⟩
   rw [h5, mul_assoc, h6]
   ring
+
+/-- **All levels of a diagonal operator under a bounded perturbation.** Let `ω(k) = γ f(l(k))`, let
+`f(j)` for different labels differ by at least `δ`, and let `W` be bounded and self-adjoint with
+`15 π ‖W‖ ≤ 2 γ δ`. There are a bounded antihermitian `S` without matrix elements inside a level and
+a bounded self-adjoint `K` that maps every level to itself, with `e^S (ω + W) e^{-S} = ω + K`
+including the domains, `‖S‖ ≤ π ‖W‖ / (γ δ)`, and `K` differs from the part of `W` inside the levels
+by at most `15 π ‖W‖² / (γ δ)`. -/
+theorem exists_isDomainConjugation_of_levels_bounded (l : κ → J) {f : J → ℝ} {γ δ : ℝ}
+    (hγ : 0 < γ) (hδ : 0 < δ) (hsep : ∀ j k, j ≠ k → δ ≤ |f j - f k|)
+    {W : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} (hW : IsSelfAdjoint W) (hv : 15 * π * ‖W‖ ≤ 2 * (γ * δ)) :
+    ∃ S K : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ),
+      IsDomainConjugation (diagonalOperator fun k ↦ γ * f (l k))
+        (W.toLinearMap ∘ₗ (diagonalOperator fun k ↦ γ * f (l k)).domain.subtype) S
+        (K.toLinearMap ∘ₗ (diagonalOperator fun k ↦ γ * f (l k)).domain.subtype) ∧
+      (∀ j, (cutoffSpace fun k ↦ l k = j).starProjection * S *
+        (cutoffSpace fun k ↦ l k = j).starProjection = 0) ∧ IsSelfAdjoint K ∧
+      (∀ j, Commute (cutoffSpace fun k ↦ l k = j).starProjection K) ∧
+      ‖S‖ ≤ π / (γ * δ) * ‖W‖ ∧
+      ∀ j, ‖(cutoffSpace fun k ↦ l k = j).starProjection * (K - W) *
+        (cutoffSpace fun k ↦ l k = j).starProjection‖ ≤ 15 * π / (γ * δ) * ‖W‖ ^ 2 := by
+  have h1 := isClusterSplitting_diagonalOperator (fun k ↦ γ * f (l k)) l (ω := fun j ↦ γ * f j)
+    (r := 0) (fun _ ↦ le_rfl) fun k ↦ by rw [sub_self, abs_zero, Pi.zero_apply]
+  obtain ⟨S, K, h2, h3, h4, h5, h6, -, h7⟩ := h1.exists_isDomainConjugation_of_bounded
+    (isSelfAdjoint_diagonalOperator _) (mul_pos hγ hδ) (fun j k hjk ↦ by
+      rw [← mul_sub, abs_mul, abs_of_pos hγ]
+      exact mul_le_mul_of_nonneg_left (hsep j k hjk) hγ.le) hW hv
+  refine ⟨S, K, h2, h3, h4, h5, h6, fun j ↦ ?_⟩
+  set P := fun j : J ↦ (cutoffSpace fun k ↦ l k = j).starProjection
+  have hP := h1.isProjectionFamily
+  have h8 : P j * (K - W) * P j = P j * (K - hP.pinching W) * P j := by
+    rw [mul_sub, sub_mul, mul_sub, sub_mul, hP.pinching_block]
+  have hPn : ‖P j‖ ≤ 1 := Submodule.starProjection_norm_le _
+  change ‖P j * (K - W) * P j‖ ≤ _
+  rw [h8]
+  refine le_trans ?_ h7
+  calc _ ≤ ‖P j‖ * ‖K - hP.pinching W‖ * ‖P j‖ :=
+        (norm_mul_le _ _).trans (by gcongr; exact norm_mul_le _ _)
+    _ ≤ 1 * ‖K - hP.pinching W‖ * 1 := by gcongr
+    _ = _ := by rw [one_mul, mul_one]
+
+/-- The squares of different natural numbers differ by at least `1`. -/
+theorem one_le_abs_sq_sub (m n : ℕ) (h : m ≠ n) : (1 : ℝ) ≤ |(m : ℝ) ^ 2 - (n : ℝ) ^ 2| := by
+  have h1 : (m : ℤ) ^ 2 - (n : ℤ) ^ 2 ≠ 0 := fun h2 ↦ h (by
+    have h3 : m ^ 2 = n ^ 2 := by exact_mod_cast sub_eq_zero.mp h2
+    exact Nat.pow_left_injective two_ne_zero h3)
+  exact_mod_cast Int.one_le_abs h1
+
+/-- The numbers `n (n + 2)` for different `n` differ by at least `3`. -/
+theorem three_le_abs_casimir_sub (m n : ℕ) (h : m ≠ n) :
+    (3 : ℝ) ≤ |(m : ℝ) * (m + 2) - (n : ℝ) * (n + 2)| := by
+  wlog hmn : m < n generalizing m n
+  · rw [abs_sub_comm]
+    exact this n m h.symm (by omega)
+  have h1 : (m : ℝ) + 1 ≤ n := by exact_mod_cast hmn
+  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  rw [abs_sub_comm]
+  exact le_trans (by nlinarith) (le_abs_self _)
 
 /-- The numbers `√(n² + 1)` for different `n` differ by at least `√2 - 1`. -/
 theorem sqrt_two_sub_one_le_abs_sqrt_sub (m n : ℕ) (h : m ≠ n) :
