@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.CutoffSpectrum
 import LGTLean.Net.SqrtPolynomial
+import LGTLean.Realization.ConjugateDerivative
 import LGTLean.Realization.RepresentativeFunctionsDense
 
 /-!
@@ -36,86 +37,14 @@ namespace LGT
 
 namespace RepFunctions
 
-/-! ### Conjugation and polynomials of functions on the configurations -/
+/-! ### Polynomials of functions on the configurations -/
 
-section Deriv
+section Polynomial
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  {E : Type*} [Fintype E] [DecidableEq E] {e : E} {X : lieAlgebra D} {F F' : (E → G) → ℂ}
+  {E : Type*} [Fintype E] {F : (E → G) → ℂ}
 
-/-- The complex conjugate of a function of the configurations, with its derivatives. -/
-theorem exists_value_star (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (x : ℂ ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
-    ∃ y : ℂ ⊗[ℂ] (⨂[ℂ] _ : E, Space D), (∀ u, value u y = star (value u x)) ∧
-      ∀ (e : E) (X : lieAlgebra D), X.val.IsHermitian →
-        ∀ u, value u (linkGen ℂ e X y) = -star (value u (linkGen ℂ e X x)) := by
-  induction x with
-  | add x x' ih ih' =>
-    obtain ⟨y, hy⟩ := ih
-    obtain ⟨y', hy'⟩ := ih'
-    refine ⟨y + y', fun u ↦ ?_, fun e X hX u ↦ ?_⟩
-    · rw [map_add, map_add, hy.1, hy'.1, star_add]
-    · simp only [map_add]
-      rw [hy.2 e X hX, hy'.2 e X hX, star_add]
-      ring
-  | tmul m l =>
-    induction l using PiTensorProduct.induction_on with
-    | add l l' ih ih' =>
-      obtain ⟨y, hy⟩ := ih
-      obtain ⟨y', hy'⟩ := ih'
-      refine ⟨y + y', fun u ↦ ?_, fun e X hX u ↦ ?_⟩
-      · rw [TensorProduct.tmul_add, map_add, map_add, hy.1, hy'.1, star_add]
-      · simp only [TensorProduct.tmul_add, map_add]
-        rw [hy.2 e X hX, hy'.2 e X hX, star_add]
-        ring
-    | smul_tprod r f =>
-      refine ⟨Star.star (r * m) ⊗ₜ PiTensorProduct.tprod ℂ fun e ↦ conj hU (f e),
-        fun u ↦ ?_, fun e X hX u ↦ ?_⟩
-      · simp only [value_tmul, map_smul, linkEval_tprod, smul_eq_mul, star_mul', star_prod,
-          conj_apply]
-        ring
-      · have h1 : ∀ (g : E → Space D) (f' : Space D), ∏ e', (Function.update g e f' e').val (u e') =
-            f'.val (u e) * ∏ e' ∈ Finset.univ.erase e, (g e').val (u e') := fun g f' ↦ by
-          rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ e), Function.update_self]
-          congr 1
-          exact Finset.prod_congr rfl fun e' he' ↦ by
-            rw [Function.update_of_ne (Finset.ne_of_mem_erase he')]
-        simp only [linkGen, LinearMap.lTensor_tmul, map_smul, siteEnd_tprod, value_tmul,
-          linkEval_tprod, h1, smul_eq_mul, star_mul', star_prod, conj_apply,
-          leftGen_conj hU hX, neg_apply]
-        ring
-
-/-- **The electric field of a Hermitian generator is imaginary**: `E_X (conj F) = -conj (E_X F)`. -/
-theorem HasLinkDeriv.star (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hX : X.val.IsHermitian)
-    (h : HasLinkDeriv e X F F') : HasLinkDeriv e X (fun u ↦ star (F u)) fun u ↦ -star (F' u) := by
-  obtain ⟨x, hx, hx'⟩ := h
-  obtain ⟨y, hy, hy'⟩ := exists_value_star hU x
-  exact ⟨y, fun u ↦ by rw [hy, hx], fun u ↦ by rw [hy' e X hX, hx']⟩
-
-/-- The chain rule for a polynomial. -/
-theorem HasLinkDeriv.polynomial (h : HasLinkDeriv e X F F') (p : ℂ[X]) :
-    HasLinkDeriv e X (fun u ↦ p.eval (F u)) fun u ↦ (derivative p).eval (F u) * F' u := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    exact (hp.add hq).congr (fun u ↦ by rw [eval_add]) fun u ↦ by
-      rw [derivative_add, eval_add, add_mul]
-  | monomial k a =>
-    have hpow : ∀ k : ℕ, HasLinkDeriv e X (fun u ↦ F u ^ k) fun u ↦ k * F u ^ (k - 1) * F' u := by
-      intro k
-      induction k with
-      | zero => exact (HasLinkDeriv.const e X (1 : ℂ)).congr (fun u ↦ by simp) fun u ↦ by simp
-      | succ k ih =>
-        refine (ih.mul h).congr (fun u ↦ by rw [pow_succ]) fun u ↦ ?_
-        rcases k with _ | k
-        · simp
-        · simp only [Nat.add_sub_cancel]
-          push_cast
-          ring
-    exact ((HasLinkDeriv.const e X a).mul (hpow k)).congr (fun u ↦ by rw [eval_monomial])
-      fun u ↦ by
-        rw [derivative_monomial, eval_monomial]
-        ring
-
-omit [DecidableEq E] in
+/-- A polynomial of a regular function is regular. -/
 theorem IsRegular.polynomial (h : IsRegular D F) (p : ℂ[X]) :
     IsRegular D fun u ↦ p.eval (F u) := by
   classical
@@ -126,7 +55,7 @@ theorem IsRegular.polynomial (h : IsRegular D F) (p : ℂ[X]) :
     refine (IsRegular.const a).bilin (β := LinearMap.mul ℂ ℂ) (H := fun u ↦ F u ^ k) ?_
     simpa using IsRegular.prod (Finset.range k) (F := fun _ ↦ F) fun _ _ ↦ h
 
-end Deriv
+end Polynomial
 
 end RepFunctions
 
