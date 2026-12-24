@@ -186,7 +186,7 @@ theorem exists_projective_of_matter_gauge_invariant {G : Type*} [Group G]
     simp only [Matrix.mul_assoc]
     congr 1
     rw [← Matrix.mul_assoc, ← hXR, Matrix.mul_smul, ← hXR, Matrix.sum_mul]
-    simp only [Matrix.smul_mul, ← hXR, sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
+    simp only [Matrix.smul_mul, ← hXR, Matrix.sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
       ← smul_smul, ← Finset.smul_sum]
   · have hinv : (↑(Y h)⁻¹ : Matrix β₂ β₂ ℂ) * (↑(Y g)⁻¹ : Matrix β₂ β₂ ℂ) =
         γL (g, h) • (↑(Y (g * h))⁻¹ : Matrix β₂ β₂ ℂ) := by
@@ -194,8 +194,8 @@ theorem exists_projective_of_matter_gauge_invariant {G : Type*} [Group G]
       simp only [← Matrix.mul_assoc]
       congr 1
       rw [Matrix.mul_assoc, ← hYL, Matrix.mul_sum, Matrix.smul_mul, ← hYL]
-      simp only [Matrix.mul_smul, ← hYL, sum_smul_sum_smul, hL, Matrix.smul_apply, smul_eq_mul,
-        ← smul_smul, ← Finset.smul_sum]
+      simp only [Matrix.mul_smul, ← hYL, Matrix.sum_smul_sum_smul, hL, Matrix.smul_apply,
+        smul_eq_mul, ← smul_smul, ← Finset.smul_sum]
     calc γL (g, h) • ((Y g : Matrix β₂ β₂ ℂ) * Y h)
         = (Y (g * h) : Matrix β₂ β₂ ℂ) * (γL (g, h) • (↑(Y (g * h))⁻¹ : Matrix β₂ β₂ ℂ)) *
             ((Y g : Matrix β₂ β₂ ℂ) * Y h) := by

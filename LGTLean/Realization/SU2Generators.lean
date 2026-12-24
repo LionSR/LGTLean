@@ -122,7 +122,7 @@ theorem dsubst_linX (A B : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 2) :
     dsubst A (linX B i) = linX (B * A) i := by
   conv_lhs => rw [linX, map_sum]
   simp only [Derivation.map_smul, dsubst_X]
-  exact sum_smul_sum_smul B A X i
+  exact Matrix.sum_smul_sum_smul B A X i
 
 /-- **The bracket of two infinitesimal substitutions**: `[D_A, D_B] = D_{BA - AB}`, the
 infinitesimal form of `subst A ∘ subst B = subst (B A)` (`LGT.SU2Irreps.subst_mul`). -/

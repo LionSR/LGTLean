@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.MatrixSmul
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Kraus.Blocking
 import TNLean.MPS.Tensor.Defs
@@ -198,13 +199,6 @@ theorem conjTranspose_mul_self_eq_one [Fintype p] [DecidableEq p] {F : ι → Ma
   rw [hsum] at h
   exact smul_right_injective _ hc h
 
-omit [DecidableEq ι] [Fintype m] in
-/-- Acting with `M'` and then with `M` on the physical index is acting with `M M'`. -/
-theorem sum_smul_sum_smul (F : ι → Matrix m p ℂ) (M M' : Matrix ι ι ℂ) (i : ι) :
-    ∑ j, M i j • ∑ l, M' j l • F l = ∑ l, (M * M') i l • F l := by
-  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
-
 end Unitary
 
 section PureGauge
@@ -262,7 +256,7 @@ theorem exists_projective_of_twist_mul_twist_eq {G : Type*} [Group G] (γ : G ×
   choose X hXR hXL using fun g ↦ exists_gl_of_mul_eq_mul hB (h2 g)
   refine ⟨X, hXR, hXL, fun g h ↦ eq_of_forall_letter_mul_eq hB fun i ↦ ?_⟩
   rw [← Matrix.mul_assoc, ← hXR, Matrix.mul_smul, ← hXR, Finset.sum_mul]
-  simp only [Matrix.smul_mul, ← hXR, sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
+  simp only [Matrix.smul_mul, ← hXR, Matrix.sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
     ← smul_smul, ← Finset.smul_sum]
 
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a normal tensor.** Let `𝓡` be a projective

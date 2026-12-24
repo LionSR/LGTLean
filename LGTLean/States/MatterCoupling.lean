@@ -330,7 +330,7 @@ theorem mpv_twist_eq_of_single_triple_invariant (hXX' : X * X' = 1)
     mpv (fun a ↦ ∑ i, Θ a i • A i) σ = mpv A σ := by
   have hX'X : X' * X = 1 := mul_eq_one_comm.mp hXX'
   have hRL : ∀ b, ∑ j, (R * L) b j • B j = X' * (B b * X) := fun b ↦ by
-    rw [← sum_smul_sum_smul]
+    rw [← Matrix.sum_smul_sum_smul]
     simp only [hL, ← Matrix.mul_smul, ← Matrix.mul_sum, hR]
   have h1 : ∀ b, (X * (∑ i, Θ (σ 0) i • A i) * X' * B b).trace = (A (σ 0) * B b).trace :=
     fun b ↦ by
@@ -661,7 +661,7 @@ theorem sum_transpose_kronecker_smul_matrixUnitTensor (Z Y : Matrix (Fin D) (Fin
   have h : Zᵀ ⊗ₖ Y = (Zᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
       ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Y) := by
     rw [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-  rw [h, ← sum_smul_sum_smul]
+  rw [h, ← Matrix.sum_smul_sum_smul]
   simp only [sum_one_kronecker_smul_matrixUnitTensor, ← Matrix.smul_mul, ← Matrix.sum_mul,
     sum_transpose_kronecker_one_smul_matrixUnitTensor]
 

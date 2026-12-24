@@ -392,9 +392,7 @@ theorem IntertwinesCG.mul {J₁ J₂ K : ℕ} {M N : Matrix (Fin 2) (Fin 2) ℂ}
     _ = ∑ b', wigner K M b b' • ∑ b'', wigner K N b' b'' • cgMatrix J₁ J₂ K b'' := by
         simp only [hM b, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
         exact Finset.sum_congr rfl fun b' _ ↦ by rw [hN b']
-    _ = _ := by
-        simp only [Finset.smul_sum, smul_smul, wigner_mul, Matrix.mul_apply, Finset.sum_smul]
-        exact Finset.sum_comm
+    _ = _ := by rw [wigner_mul, Matrix.sum_smul_sum_smul]
 
 /-- The support of the Clebsch–Gordan coefficients, with the triangle and parity conditions
 unfolded. -/

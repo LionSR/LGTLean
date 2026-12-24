@@ -183,6 +183,7 @@ import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.MatrixSmul
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors

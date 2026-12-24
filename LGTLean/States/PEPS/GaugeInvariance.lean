@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattice
+import LGTLean.Net.MatrixSmul
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Data.Matrix.Basic
 import TNLean.Network.DependentBond.DependentBondNetwork
@@ -266,12 +267,8 @@ theorem gaugeOp_gpeps (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v →
     (Yh := fun e ↦ Wh e (k (Λ.dst e))) (Xt := fun e ↦ Vt e (k (Λ.src e)))
     (Yt := fun e ↦ Wt e (k (Λ.src e))) (fun e ↦ hVh _ _) (fun e ↦ hVt _ _) (fun e τ ↦ ?_)
     (fun v η s ↦ ?_)
-  · calc ∑ τ', (Lk e (k (Λ.src e)) * Rk e (k (Λ.dst e))) τ τ' • B e τ'
-        = ∑ τ'', Lk e (k (Λ.src e)) τ τ'' • ∑ τ', Rk e (k (Λ.dst e)) τ'' τ' • B e τ' := by
-          simp_rw [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
-          exact Finset.sum_comm
-      _ = Vh e (k (Λ.dst e)) * B e τ * Vt e (k (Λ.src e)) := by
-          simp_rw [hR, ← Matrix.mul_smul, ← Matrix.mul_sum, hL, Matrix.mul_assoc]
+  · rw [← Matrix.sum_smul_sum_smul]
+    simp_rw [hR, ← Matrix.mul_smul, ← Matrix.mul_sum, hL, Matrix.mul_assoc]
   · rw [hA, endpointAction_gauge]
 
 /-- **Invariance under the transformation at one vertex**: the local symmetry

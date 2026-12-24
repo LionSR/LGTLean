@@ -79,15 +79,8 @@ def vertexParts (v₀ : V) (S : Finset (V ⊕ E)) : Fin 3 → Finset (V ⊕ E) :
 /-- The sets `vertexParts v₀ S` partition the sites when `v₀ ∉ S`. -/
 theorem vertexParts_partition {v₀ : V} {S : Finset (V ⊕ E)} (hv : Sum.inl v₀ ∉ S)
     (x : V ⊕ E) : ∃! i, x ∈ vertexParts v₀ S i := by
-  by_cases h0 : x = .inl v₀
-  · subst h0
-    refine ⟨0, by simp [vertexParts], fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [vertexParts]
-  by_cases h1 : x ∈ S
-  · refine ⟨1, h1, fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [vertexParts]
-  · refine ⟨2, by simp [vertexParts, h0, h1], fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [vertexParts]
+  by_cases h0 : x = .inl v₀ <;> by_cases h1 : x ∈ S <;>
+    simp_all [ExistsUnique, vertexParts, Fin.forall_fin_succ]
 
 variable [∀ e, Fintype (D e)]
 
@@ -105,95 +98,53 @@ theorem vertexTensor_eq_of_gpeps_eq {A A' : (v : V) → LocalConfig Λ.src Λ.ds
   have hR := vertexParts_partition hv
   have hmem2 : ∀ x, x ∈ vertexParts v₀ S 2 ↔ x ∉ S ∧ x ≠ .inl v₀ := fun x ↦ by
     simp [vertexParts]
-  have hcut : ∀ p, IsCut Λ (vertexParts v₀ S) p → IsBoundary Λ (vertexParts v₀ S 1) p := by
-    intro p hp
-    change IsBoundary Λ S p
-    refine ⟨?_, hp 1⟩
-    by_cases h1 : Sum.inr p.1 ∈ S
-    · exact Or.inl h1
-    · right
-      have h2 : Sum.inr p.1 ∈ vertexParts v₀ S 2 := (hmem2 _).2 ⟨h1, by simp⟩
-      have h3 : endSite Λ p ∉ vertexParts v₀ S 2 := fun h ↦ hp 2 ⟨h2, h⟩
-      rw [hmem2, not_and_or, not_not, not_not] at h3
-      exact h3.resolve_right fun h ↦ h1 (hlinks p h)
-  have hT : ∀ p, IsBoundary Λ (vertexParts v₀ S 2) p → endSite Λ p ≠ .inl v₀ := by
-    intro p hp h
-    rcases hp.1 with h' | h'
-    · exact ((hmem2 _).1 h').1 (hlinks p h)
-    · exact ((hmem2 _).1 h').2 h
-  let eS : CutConfig Λ D (vertexParts v₀ S) ≃ BoundaryConfig Λ D (vertexParts v₀ S 1) :=
-    { toFun γ := restrictCut hR γ 1
-      invFun c p := c ⟨p.1, hcut p.1 p.2⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  -- the factor of the state outside `S`
-  let F : ((v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ) → SiteConfig P K →
-      BoundaryConfig Λ D (vertexParts v₀ S 1) → ℂ := fun A₀ ω c ↦
-    blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.1) (restrictCut hR (eS.symm c) 0) *
-      blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω x.1) (restrictCut hR (eS.symm c) 2)
-  have hglue : ∀ A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ,
-      (∀ v, v ≠ v₀ → A₀ v = A v) → ∀ ω : SiteConfig P K,
-      gpeps Λ D A₀ B (fun v ↦ ω (.inl v)) (fun e ↦ ω (.inr e)) =
-        ∑ c, blocked Λ D A B (vertexParts v₀ S 1) (fun x ↦ ω x.1) c * F A₀ ω c := by
-    intro A₀ hA₀ ω
-    rw [gpeps_eq_sum_prod_blocked Λ D _ hR, ← eS.symm.sum_comp]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Fin.prod_univ_three]
-    have hb1 : blocked Λ D A₀ B (vertexParts v₀ S 1) = blocked Λ D A B (vertexParts v₀ S 1) :=
-      blocked_congr Λ D (fun v hv' ↦ hA₀ v fun h ↦ hv (h ▸ hv')) fun _ _ ↦ rfl
-    have hb2 : blocked Λ D A₀ B (vertexParts v₀ S 2) = blocked Λ D A B (vertexParts v₀ S 2) :=
-      blocked_congr Λ D (fun v hv' ↦ hA₀ v fun h ↦ ((hmem2 _).1 hv').2 (by rw [h]))
-        fun _ _ ↦ rfl
-    simp only [F, hb1, hb2]
-    rw [show restrictCut hR (eS.symm c) 1 = c from eS.apply_symm_apply c]
-    ring
-  have hd01 : Disjoint (vertexParts v₀ S 1) (vertexParts v₀ S 0) :=
-    Finset.disjoint_singleton_right.mpr hv
-  have hd12 : Disjoint (vertexParts v₀ S 1) (vertexParts v₀ S 2) :=
-    Finset.disjoint_left.mpr fun x hx h2 ↦ ((hmem2 x).1 h2).1 hx
-  have hov : ∀ A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ,
-      ∀ ω φ, F A₀ (override ω (vertexParts v₀ S 1) φ) = F A₀ ω := by
-    intro A₀ ω φ
-    funext c
-    simp only [F, restrict_override_of_disjoint ω hd01, restrict_override_of_disjoint ω hd12]
-  have hF : F A' = F A := by
-    refine eq_of_isInjectiveRegion (R := vertexParts v₀ S 1) hinj (hov A) (hov A') fun ω ↦ ?_
-    have h := congrFun (congrFun heq (fun v ↦ ω (.inl v))) (fun e ↦ ω (.inr e))
-    rwa [hglue A' hA, hglue A fun _ _ ↦ rfl] at h
+  have hcut : ∀ p, IsCut Λ (vertexParts v₀ S) p → IsBoundary Λ S p := fun p hp ↦ ⟨by
+    by_contra h
+    rw [Touches, not_or] at h
+    exact hp 2 ⟨(hmem2 _).2 ⟨h.1, by simp⟩, (hmem2 _).2 ⟨h.2, fun h' ↦ h.1 (hlinks p h')⟩⟩, hp 1⟩
   -- a configuration at which the rest of the state does not vanish
-  obtain ⟨σ, hσ⟩ := Function.ne_iff.mp hΨ
-  obtain ⟨τ, hτ⟩ := Function.ne_iff.mp hσ
-  let ω₀ : SiteConfig P K := fun x ↦ Sum.rec (motive := fun x ↦ SitePhys P K x) σ τ x
-  have hω₀ : gpeps Λ D A B (fun v ↦ ω₀ (.inl v)) (fun e ↦ ω₀ (.inr e)) ≠ 0 := hτ
-  rw [hglue A fun _ _ ↦ rfl] at hω₀
-  obtain ⟨c₀, -, hc₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero hω₀
-  have h2 : blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω₀ x.1)
-      (restrictCut hR (eS.symm c₀) 2) ≠ 0 := fun h ↦ hc₀ (by simp only [F, h]; ring)
+  obtain ⟨ρ, γ₀, hγ₀⟩ := exists_blocked_ne_zero hR hΨ
   funext η s
   let γ : CutConfig Λ D (vertexParts v₀ S) := fun p ↦
-    if h : endSite Λ p.1 = .inl v₀ then η ⟨p.1, Sum.inl_injective h⟩ else eS.symm c₀ p
-  let ω : SiteConfig P K := Function.update ω₀ (.inl v₀) (s : SitePhys P K (.inl v₀))
-  have hγ2 : restrictCut hR γ 2 = restrictCut hR (eS.symm c₀) 2 := by
-    funext q
-    simp only [restrictCut, γ, hT q.1 q.2, ↓reduceDIte]
-  have hω2 : (fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω x.1) =
-      fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω₀ x.1 := by
-    funext x
-    have hx : x.1 ≠ .inl v₀ := ((hmem2 _).1 x.2).2
-    exact Function.update_of_ne hx _ _
+    if h : endSite Λ p.1 = .inl v₀ then η ⟨p.1, Sum.inl_injective h⟩ else γ₀ p
+  have hγ2 : restrictCut hR γ 2 = restrictCut hR γ₀ 2 := funext fun q ↦ dite_eq_right fun h ↦
+    q.2.1.elim (fun h' ↦ ((hmem2 _).1 h').1 (hlinks q.1 h)) fun h' ↦ ((hmem2 _).1 h').2 h
+  obtain ⟨φ₀, hφ₀⟩ : ∃ φ : RegionPhys P K {.inl v₀}, φ ⟨.inl v₀, Finset.mem_singleton_self _⟩ =
+      (s : SitePhys P K (.inl v₀)) :=
+    ⟨fun ⟨x, hx⟩ ↦ (Finset.mem_singleton.mp hx).symm ▸ (s : SitePhys P K (.inl v₀)), rfl⟩
   have h0 : ∀ A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ,
-      blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.1) (restrictCut hR γ 0) =
-        A₀ v₀ η s := by
+      blocked Λ D A₀ B (vertexParts v₀ S 0) φ₀ (restrictCut hR γ 0) = A₀ v₀ η s := by
     intro A₀
     refine (blocked_singleton_inl Λ D A₀ B v₀ _ _).trans ?_
+    rw [hφ₀]
     congr 1
-    · funext q
-      have hq : endSite Λ q.1 = .inl v₀ := by rw [endSite, q.2]
-      simp only [restrictCut, γ, hq, ↓reduceDIte]
-    · exact Function.update_self _ _ _
-  have h := congrFun (congrFun hF ω) (eS γ)
-  simp only [F, Equiv.symm_apply_apply, h0, hγ2, hω2] at h
-  exact mul_right_cancel₀ h2 h
+    funext q
+    exact dite_eq_left (by rw [endSite, q.2])
+  -- inverting the blocked tensor of `S`
+  have hinj' : IsInjectiveRegion Λ D A B (vertexParts v₀ S 1) := hinj
+  have h := sum_fiber_eq_of_injective hinj' (restrictCut hR · 1)
+    (f := fun γ ↦ blocked Λ D A B (vertexParts v₀ S 0) φ₀ (restrictCut hR γ 0) *
+      blocked Λ D A B (vertexParts v₀ S 2) (ρ 2) (restrictCut hR γ 2))
+    (f' := fun γ ↦ blocked Λ D A' B (vertexParts v₀ S 0) φ₀ (restrictCut hR γ 0) *
+      blocked Λ D A B (vertexParts v₀ S 2) (ρ 2) (restrictCut hR γ 2))
+    (fun φ₁ ↦ ?_) (restrictCut hR γ 1)
+  · have hγ : (Finset.univ.filter fun γ' ↦ restrictCut hR γ' 1 = restrictCut hR γ 1) = {γ} := by
+      ext γ'
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+      exact ⟨fun h ↦ funext fun p ↦ congrFun h ⟨p.1, hcut p.1 p.2⟩, fun h ↦ h ▸ rfl⟩
+    simp only [hγ, Finset.sum_singleton, h0, hγ2] at h
+    exact mul_right_cancel₀ (hγ₀ 2) h
+  · let φ : ∀ i, RegionPhys P K (vertexParts v₀ S i)
+      | 0 => φ₀ | 1 => φ₁ | 2 => ρ 2
+    obtain ⟨σ, τ, hστ⟩ := exists_gpeps_eq_sum_prod_blocked (Λ := Λ) (D := D) hR φ
+    have hb1 : blocked Λ D A' B (vertexParts v₀ S 1) = blocked Λ D A B (vertexParts v₀ S 1) :=
+      blocked_congr Λ D (fun v hv' ↦ hA v fun h ↦ hv (h ▸ hv')) fun _ _ ↦ rfl
+    have hb2 : blocked Λ D A' B (vertexParts v₀ S 2) = blocked Λ D A B (vertexParts v₀ S 2) :=
+      blocked_congr Λ D (fun v hv' ↦ hA v fun h ↦ ((hmem2 _).1 hv').2 (by rw [h])) fun _ _ ↦ rfl
+    have h := congrFun (congrFun heq σ) τ
+    simp only [hστ, Fin.prod_univ_three, hb1, hb2] at h
+    simp only [mul_left_comm (blocked Λ D A B (vertexParts v₀ S 1) _ _), ← mul_assoc]
+    exact h
 
 end Vertex
 
@@ -204,13 +155,8 @@ omit [DecidableEq E] in
 theorem endpointAction_one [Fintype E] [∀ e, DecidableEq (D e)] (v : V) :
     endpointAction Λ D (fun _ ↦ 1) (fun _ ↦ 1) v = 1 := by
   ext η η'
-  have h : ∀ p : IncidentEndpoint Λ.src Λ.dst v,
-      (if p.1.2 then (1 : Matrix (D p.1.1) (D p.1.1) ℂ) (η' p) (η p) else
-        (1 : Matrix (D p.1.1) (D p.1.1) ℂ) (η p) (η' p)) = if η p = η' p then 1 else 0 := by
-    intro p
-    split <;> simp only [Matrix.one_apply, @eq_comm _ (η' p)]
-  unfold endpointAction
-  rw [Finset.prod_congr rfl fun p _ ↦ h p, Finset.prod_boole, Matrix.one_apply]
+  simp only [endpointAction, Matrix.one_apply, eq_comm (a := η' _), ite_self]
+  rw [Finset.prod_boole]
   simp [funext_iff]
 
 /-! ### `thm:1` under invertible neighbourhoods -/
@@ -231,16 +177,34 @@ theorem endSite_false (e : E) : endSite Λ (e, false) = .inl (Λ.src e) := rfl
 
 omit [Fintype V] [∀ v, Fintype (P v)] [∀ e, Fintype (K e)] [∀ v, DecidableEq (P v)]
   [∀ e, DecidableEq (K e)] in
-/-- An injective region containing a vertex stays injective when the links at the vertex that
-have left and right injective tensors are added. -/
-theorem IsInjectiveRegion.union_linksAt {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
-    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} [∀ e, Nonempty (D e)] {R : Finset (V ⊕ E)}
-    {v : V} (hR : IsInjectiveRegion Λ D A B R) (hv : Sum.inl v ∈ R) (L : Finset E)
-    (hL : ∀ e ∈ L, Λ.src e = v ∨ Λ.dst e = v)
-    (hlri : ∀ e ∈ L, IsLeftInjective (B e) ∧ IsRightInjective (B e)) :
-    IsInjectiveRegion Λ D A B (R ∪ L.image Sum.inr) :=
-  hR.union_links L (fun e he ↦ (hL e he).symm.imp (fun h ↦ by rw [endSite_true, h]; exact hv)
-    fun h ↦ by rw [endSite_false, h]; exact hv) hlri
+/-- Let `Rg` be an injective region that contains the vertex `v` but not the link `e₀`, and let the
+links at `v` other than `e₀` have left and right injective tensors and lie outside `Rs`, disjoint
+from `Rg`. Then the links at `v` other than `e₀` can be added to `Rg`: the result is injective,
+disjoint from `Rs` and does not contain `e₀`. Source: arXiv:2410.18947, `lem:injective` (lines
+245–269), as used in the proof of `thm:1` (lines 871–938). -/
+theorem IsInjectiveRegion.exists_union_linksAt
+    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} [∀ e, Nonempty (D e)] {Rg Rs : Finset (V ⊕ E)}
+    {v : V} {e₀ : E} (hinj : IsInjectiveRegion Λ D A B Rg) (hv : Sum.inl v ∈ Rg)
+    (hdisj : Disjoint Rg Rs) (hg : Sum.inr e₀ ∉ Rg)
+    (hRs : ∀ e, e ≠ e₀ → (Λ.src e = v ∨ Λ.dst e = v) → Sum.inr e ∉ Rs)
+    (hlri : ∀ e, e ≠ e₀ → (Λ.src e = v ∨ Λ.dst e = v) →
+      IsLeftInjective (B e) ∧ IsRightInjective (B e)) :
+    ∃ R, Rg ⊆ R ∧ Disjoint R Rs ∧ Sum.inr e₀ ∉ R ∧
+      (∀ e, e ≠ e₀ → (Λ.src e = v ∨ Λ.dst e = v) → Sum.inr e ∈ R) ∧
+      IsInjectiveRegion Λ D A B R := by
+  classical
+  let L := Finset.univ.filter fun e ↦ e ≠ e₀ ∧ (Λ.src e = v ∨ Λ.dst e = v)
+  have hL : ∀ e, e ∈ L ↔ e ≠ e₀ ∧ (Λ.src e = v ∨ Λ.dst e = v) := fun e ↦ by simp [L]
+  refine ⟨Rg ∪ L.image Sum.inr, Finset.subset_union_left, Finset.disjoint_union_left.mpr
+    ⟨hdisj, ?_⟩, by simp [hg, hL], fun e he hat ↦ Finset.mem_union_right _
+      (Finset.mem_image_of_mem _ ((hL e).2 ⟨he, hat⟩)), hinj.union_links L (fun e he ↦ ?_)
+      fun e he ↦ hlri e ((hL e).1 he).1 ((hL e).1 he).2⟩
+  · simp only [Finset.disjoint_left, Finset.mem_image, forall_exists_index, and_imp]
+    rintro _ e he rfl
+    exact hRs e ((hL e).1 he).1 ((hL e).1 he).2
+  · exact ((hL e).1 he).2.symm.imp (fun h ↦ by rwa [endSite_true, h]) fun h ↦ by
+      rwa [endSite_false, h]
 
 /-- **`thm:1` at the target of a link, for invertible neighbourhoods.** Let `Rt` and `Ro` be
 disjoint injective regions containing the target and the source of `e₀` but not `e₀`, as in
@@ -267,19 +231,10 @@ theorem exists_mul_linkTensor_of_gaugeOp_eq_of_lri
     (hΨ : gpeps Λ D A B ≠ 0) (g : G)
     (hinv : gaugeOp Λ Q Lk Rk (Pi.mulSingle (Λ.dst e₀) g) (gpeps Λ D A B) = gpeps Λ D A B) :
     ∃ W : Matrix (D e₀) (D e₀) ℂ, ∀ t, ∑ t', Rk e₀ g t t' • B e₀ t' = W * B e₀ t := by
-  classical
-  have : ∀ e, Nonempty (D e) := nonempty_of_gpeps_ne_zero hΨ
-  let L := Finset.univ.filter fun e ↦ e ≠ e₀ ∧ (Λ.src e = Λ.dst e₀ ∨ Λ.dst e = Λ.dst e₀)
-  have hL : ∀ e, e ∈ L ↔ e ≠ e₀ ∧ (Λ.src e = Λ.dst e₀ ∨ Λ.dst e = Λ.dst e₀) := fun e ↦ by
-    simp [L]
-  refine exists_mul_linkTensor_of_gaugeOp_eq Q Lk Rk (Rt := Rt ∪ L.image Sum.inr)
-    (Finset.disjoint_union_left.mpr ⟨hdisj, Finset.disjoint_left.mpr fun x hx hxo ↦ ?_⟩)
-    (by simp [ht, hL]) ho (Finset.mem_union_left _ htv) hov
-    (fun e he hat ↦ Finset.mem_union_right _ (Finset.mem_image_of_mem _ ((hL e).2 ⟨he, hat⟩)))
-    (hinjt.union_linksAt htv L (fun e he ↦ ((hL e).1 he).2)
-      fun e he ↦ hlri e ((hL e).1 he).1 ((hL e).1 he).2) hinjo hΨ g hinv
-  obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
-  exact hRo e ((hL e).1 he).1 ((hL e).1 he).2 hxo
+  have := nonempty_of_gpeps_ne_zero hΨ
+  obtain ⟨R, hsub, hdisj, ht, hnbhd, hinjt⟩ := hinjt.exists_union_linksAt htv hdisj ht hRo hlri
+  exact exists_mul_linkTensor_of_gaugeOp_eq Q Lk Rk hdisj ht ho (hsub htv) hov hnbhd hinjt hinjo
+    hΨ g hinv
 
 /-- **`thm:1` at the source of a link, for invertible neighbourhoods.** Let `Ro` and `Rt` be
 disjoint injective regions containing the source and the target of `e₀` but not `e₀`, as in
@@ -308,29 +263,18 @@ theorem exists_linkTensor_mul_of_gaugeOp_eq_of_lri
     (hΨ : gpeps Λ D A B ≠ 0) (g : G)
     (hinv : gaugeOp Λ Q Lk Rk (Pi.mulSingle (Λ.src e₀) g) (gpeps Λ D A B) = gpeps Λ D A B) :
     ∃ W : Matrix (D e₀) (D e₀) ℂ, ∀ t, ∑ t', Lk e₀ g t t' • B e₀ t' = B e₀ t * W := by
-  classical
-  have : ∀ e, Nonempty (D e) := nonempty_of_gpeps_ne_zero hΨ
-  let L := Finset.univ.filter fun e ↦ e ≠ e₀ ∧ (Λ.src e = Λ.src e₀ ∨ Λ.dst e = Λ.src e₀)
-  have hL : ∀ e, e ∈ L ↔ e ≠ e₀ ∧ (Λ.src e = Λ.src e₀ ∨ Λ.dst e = Λ.src e₀) := fun e ↦ by
-    simp [L]
-  refine exists_linkTensor_mul_of_gaugeOp_eq Q Lk Rk (Ro := Ro ∪ L.image Sum.inr)
-    (Finset.disjoint_union_left.mpr ⟨hdisj, Finset.disjoint_left.mpr fun x hx hxt ↦ ?_⟩)
-    (by simp [ho, hL]) ht (Finset.mem_union_left _ hov) htv
-    (fun e he hat ↦ Finset.mem_union_right _ (Finset.mem_image_of_mem _ ((hL e).2 ⟨he, hat⟩)))
-    (hinjo.union_linksAt hov L (fun e he ↦ ((hL e).1 he).2)
-      fun e he ↦ hlri e ((hL e).1 he).1 ((hL e).1 he).2) hinjt hΨ g hinv
-  obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
-  exact hRt e ((hL e).1 he).1 ((hL e).1 he).2 hxt
+  have := nonempty_of_gpeps_ne_zero hΨ
+  obtain ⟨R, hsub, hdisj, ho, hnbhd, hinjo⟩ := hinjo.exists_union_linksAt hov hdisj ho hRt hlri
+  exact exists_linkTensor_mul_of_gaugeOp_eq Q Lk Rk hdisj ho ht (hsub hov) htv hnbhd hinjo hinjt
+    hΨ g hinv
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [∀ e, Fintype (D e)]
   [∀ v, Fintype (P v)] [∀ e, Fintype (K e)] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
 /-- A right injective family of matrices cancels on the right. -/
 theorem IsRightInjective.eq_zero_of_mul_eq_zero {κ n : Type*} [Fintype n] {M : κ → Matrix n n ℂ}
     (h : IsRightInjective M) (W : Matrix n n ℂ) (hW : ∀ t, W * M t = 0) : W = 0 := by
-  ext i j
-  have hi := h (fun j ↦ W i j) fun t ↦ funext fun k ↦ by
-    simpa [Matrix.mul_apply, Matrix.vecMul, dotProduct] using congrFun (congrFun (hW t) i) k
-  exact congrFun hi j
+  funext i
+  exact h (W i) fun t ↦ (Matrix.mul_apply_eq_vecMul W (M t) i).symm.trans (congrFun (hW t) i)
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [∀ e, Fintype (D e)]
   [∀ v, Fintype (P v)] [∀ e, Fintype (K e)] [∀ v, DecidableEq (P v)] [∀ e, DecidableEq (K e)] in
@@ -338,9 +282,8 @@ omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [∀ e, Fintype (D 
 theorem IsLeftInjective.eq_zero_of_mul_eq_zero {κ n : Type*} [Fintype n] {M : κ → Matrix n n ℂ}
     (h : IsLeftInjective M) (W : Matrix n n ℂ) (hW : ∀ t, M t * W = 0) : W = 0 := by
   ext i j
-  have hj := h (fun i ↦ W i j) fun t ↦ funext fun k ↦ by
-    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (congrFun (hW t) k) j
-  exact congrFun hj i
+  refine congrFun (h (fun i ↦ W i j) fun t ↦ funext fun k ↦ ?_) i
+  exact congrFun (congrFun (hW t) k) j
 
 /-- **The representation at the target of a link** (`thm:1` with `eqB`), for invertible
 neighbourhoods and left and right injective link tensors at the target:
@@ -441,62 +384,44 @@ theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
   classical
   have : ∀ e, Nonempty (D e) := nonempty_of_gpeps_ne_zero hΨ
   -- the representations of `thm:1`
-  have hρt : ∀ e, Λ.dst e = v₀ → ∃ ρ : G →* Matrix (D e) (D e) ℂ,
-      ∀ g t, ∑ t', Rk e g t t' • B e t' = ρ g⁻¹ * B e t := by
-    intro e he
-    have hat : ∀ e', (Λ.src e' = Λ.dst e ∨ Λ.dst e' = Λ.dst e) →
-        (Λ.src e' = v₀ ∨ Λ.dst e' = v₀) := fun e' h ↦ by rwa [he] at h
-    exact exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri Q Lk Rk (hdisj e (.inr he))
-      (ht e (.inr he)) (ho e (.inr he)) (htv e (.inr he)) (hov e (.inr he))
-      (fun e' _ h ↦ hfart e he e' (hat e' h)) (fun e' h ↦ hlri e' (hat e' h))
-      (hinjt e (.inr he)) (hinjo e (.inr he)) hΨ fun g ↦ by rw [he]; exact hinv g
-  have hρo : ∀ e, Λ.src e = v₀ → ∃ ρ : G →* Matrix (D e) (D e) ℂ,
-      ∀ g t, ∑ t', Lk e g t t' • B e t' = B e t * ρ g := by
-    intro e he
-    have hat : ∀ e', (Λ.src e' = Λ.src e ∨ Λ.dst e' = Λ.src e) →
-        (Λ.src e' = v₀ ∨ Λ.dst e' = v₀) := fun e' h ↦ by rwa [he] at h
-    exact exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri Q Lk Rk (hdisj e (.inl he)).symm
-      (ho e (.inl he)) (ht e (.inl he)) (hov e (.inl he)) (htv e (.inl he))
-      (fun e' _ h ↦ hfaro e he e' (hat e' h)) (fun e' h ↦ hlri e' (hat e' h))
-      (hinjo e (.inl he)) (hinjt e (.inl he)) hΨ fun g ↦ by rw [he]; exact hinv g
-  let ρt : (e : E) → G →* Matrix (D e) (D e) ℂ := fun e ↦
-    if h : Λ.dst e = v₀ then (hρt e h).choose else 1
-  let ρo : (e : E) → G →* Matrix (D e) (D e) ℂ := fun e ↦
-    if h : Λ.src e = v₀ then (hρo e h).choose else 1
-  have hρt' : ∀ e (h : Λ.dst e = v₀), ρt e = (hρt e h).choose := fun e h ↦ by
-    simp only [ρt, h, ↓reduceDIte]
-  have hρo' : ∀ e (h : Λ.src e = v₀), ρo e = (hρo e h).choose := fun e h ↦ by
-    simp only [ρo, h, ↓reduceDIte]
-  refine ⟨ρt, ρo, fun e he ↦ by rw [hρt' e he]; exact (hρt e he).choose_spec,
-    fun e he ↦ by rw [hρo' e he]; exact (hρo e he).choose_spec, fun g ↦ ?_⟩
+  have hρt : ∀ e, ∃ ρ : G →* Matrix (D e) (D e) ℂ, Λ.dst e = v₀ →
+      ∀ g t, ∑ t', Rk e g t t' • B e t' = ρ g⁻¹ * B e t := fun e ↦ by
+    by_cases he : Λ.dst e = v₀
+    · subst he
+      exact (exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri Q Lk Rk (hdisj e (.inr rfl))
+        (ht e (.inr rfl)) (ho e (.inr rfl)) (htv e (.inr rfl)) (hov e (.inr rfl))
+        (fun e' _ ↦ hfart e rfl e') hlri (hinjt e (.inr rfl)) (hinjo e (.inr rfl)) hΨ hinv).imp
+        fun ρ h _ ↦ h
+    · exact ⟨1, fun h ↦ absurd h he⟩
+  have hρo : ∀ e, ∃ ρ : G →* Matrix (D e) (D e) ℂ, Λ.src e = v₀ →
+      ∀ g t, ∑ t', Lk e g t t' • B e t' = B e t * ρ g := fun e ↦ by
+    by_cases he : Λ.src e = v₀
+    · subst he
+      exact (exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri Q Lk Rk (hdisj e (.inl rfl)).symm
+        (ho e (.inl rfl)) (ht e (.inl rfl)) (hov e (.inl rfl)) (htv e (.inl rfl))
+        (fun e' _ ↦ hfaro e rfl e') hlri (hinjo e (.inl rfl)) (hinjt e (.inl rfl)) hΨ hinv).imp
+        fun ρ h _ ↦ h
+    · exact ⟨1, fun h ↦ absurd h he⟩
+  choose ρt hρt using hρt
+  choose ρo hρo using hρo
+  refine ⟨ρt, ρo, hρt, hρo, fun g ↦ ?_⟩
   -- the gauge transformation at `v₀` moves onto the virtual legs at `v₀`
   obtain ⟨k, hk⟩ : ∃ k : V → G, k = Pi.mulSingle v₀ g := ⟨_, rfl⟩
   have hR : ∀ e t, ∑ t', Rk e (k (Λ.dst e)) t t' • B e t' = ρt e (k (Λ.dst e))⁻¹ * B e t := by
     intro e t
     by_cases he : Λ.dst e = v₀
-    · have hk' : k (Λ.dst e) = g := by rw [hk, he, Pi.mulSingle_eq_same]
-      rw [hk', hρt' e he]
-      exact (hρt e he).choose_spec g t
-    · have hk' : k (Λ.dst e) = 1 := by simp [hk, he]
-      rw [hk', inv_one, map_one, map_one, Matrix.one_mul]
-      simp [Matrix.one_apply]
+    · exact hρt e he _ t
+    · simp [hk, he, Matrix.one_apply]
   have hL : ∀ e t, ∑ t', Lk e (k (Λ.src e)) t t' • B e t' = B e t * ρo e (k (Λ.src e)) := by
     intro e t
     by_cases he : Λ.src e = v₀
-    · have hk' : k (Λ.src e) = g := by rw [hk, he, Pi.mulSingle_eq_same]
-      rw [hk', hρo' e he]
-      exact (hρo e he).choose_spec g t
-    · have hk' : k (Λ.src e) = 1 := by simp [hk, he]
-      rw [hk', map_one, map_one, Matrix.mul_one]
-      simp [Matrix.one_apply]
+    · exact hρo e he _ t
+    · simp [hk, he, Matrix.one_apply]
   have hB : ∀ e t, ∑ t', (Lk e (k (Λ.src e)) * Rk e (k (Λ.dst e))) t t' • B e t' =
       ρt e (k (Λ.dst e))⁻¹ * B e t * ρo e (k (Λ.src e)) := by
     intro e t
-    calc ∑ t', (Lk e (k (Λ.src e)) * Rk e (k (Λ.dst e))) t t' • B e t'
-        = ∑ t'', Lk e (k (Λ.src e)) t t'' • ∑ t', Rk e (k (Λ.dst e)) t'' t' • B e t' := by
-          simp_rw [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
-          exact Finset.sum_comm
-      _ = _ := by simp_rw [hR, ← Matrix.mul_smul, ← Matrix.mul_sum, hL, Matrix.mul_assoc]
+    rw [← Matrix.sum_smul_sum_smul]
+    simp_rw [hR, ← Matrix.mul_smul, ← Matrix.mul_sum, hL, Matrix.mul_assoc]
   let A' : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ := fun v η s ↦
     ∑ η', endpointAction Λ D (fun e ↦ ρt e (k (Λ.dst e))⁻¹) (fun e ↦ ρo e (k (Λ.src e))) v η η' *
       ∑ s', Q v (k v) s s' * A v η' s'
