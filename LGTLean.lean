@@ -1,5 +1,6 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
@@ -333,6 +334,13 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
+import LGTLean.Reduction.UniformTrotter.DiagonalPhase
+import LGTLean.Reduction.UniformTrotter.EnergyBound
+import LGTLean.Reduction.UniformTrotter.FluxShift
+import LGTLean.Reduction.UniformTrotter.ProductFormula
+import LGTLean.Reduction.UniformTrotter.StrangStep
+import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl

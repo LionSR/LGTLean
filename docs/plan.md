@@ -28,11 +28,11 @@ functions; no analysis is needed for them. Truncations are compressions of an
 untruncated representation, compared with it by a theorem.
 
 Out of scope: the Euclidean formulation, the continuum limit, and the analytic
-theory of the untruncated Hamiltonian on `L²` of the gauge group. The one
-exception is the flux tails of low-energy states of `U(1)` theories
-(`Reduction/FluxTail.lean`), stated for square-summable functions of the fluxes
-that satisfy the eigenvector equation; they need no spectral theory of the
-unbounded operator.
+theory of the untruncated Hamiltonian on `L²` of the gauge group. The
+exceptions are the flux tails of low-energy states (`Reduction/FluxTail.lean`)
+and the error of product formulas on them (`Reduction/UniformTrotter/`), stated
+for square-summable functions of the fluxes that satisfy the eigenvector
+equation; they need no spectral theory of the unbounded operator.
 
 ## 2. Architecture
 
@@ -1698,6 +1698,31 @@ from the covariance of the link variables:
 - [ ] the truncated Hamiltonian `1_B H 1_B` as the Hamiltonian of truncated link variables
   (`Untruncated.truncatedHamiltonian`), for plaquettes that follow no link twice
 - [ ] the same for `SU(N)`: the rotation of a weight to every root direction in place of the axes
+
+Errors of digital simulations at weak coupling, uniformly in `g` and with no flux cutoff (the
+library's own statements; the norm bounds of `Reduction/Digital/Trotter*.lean` grow as `1/g²` in
+pure gauge theory):
+
+- [x] the unitary group of an unbounded diagonal operator and one Strang step with it
+  (`Reduction/UniformTrotter/DiagonalPhase.lean`, `StrangStep.lean`): if `[f, B] = J` is bounded
+  and commutes with `B`, then `f e^{−isB} = e^{−isB}(f − isJ)` (`IsMul.expI_apply`), the
+  translation `E ↦ E + τ` of the flux by the magnetic evolution (to QICLean)
+- [x] the magnetic energy bounds the squares of its derivatives
+  (`Reduction/UniformTrotter/CommutingUnitaries.lean`): `‖Σ_e J_e² χ‖ ≤ 2nqβ ‖B χ‖`,
+  the operator form of `sin²θ ≤ 2(1 − cos θ)` (to QICLean)
+- [x] the energy bounds the electric term, the magnetic term and their commutator separately
+  (`EnergyBound.lean`), and there is a product state of energy at most `|E|/2 + (3/2) q|P|` for
+  every `g` (`TrialState.lean`) (to QICLean)
+- [x] compact QED on any finite lattice, untruncated (`Examples/CompactQEDTrotter.lean`,
+  `norm_trotter_evolution_sub_le`): `r` steps of length `τ`, `nqτ ≤ 1`, on a state of energy at
+  most `ω` above the ground state have error at most
+  `(nq/2)(rτ)τ²(ω + |E|/2 + (3 + max(1, g²)) q|P|/2)`; one step is exactly a product of gates on
+  single links and single plaquettes (`strangStep_eq_gates`)
+- [ ] the same with matter: the hopping term commutes with the magnetic term and is bounded by the
+  energy, but its commutator with the electric term needs a bound of its own
+- [ ] the same for the gates of truncated link variables, by a flux tail for the state in the
+  middle of a step
+- [ ] an error of local observables that does not grow with the volume
 
 Notes for whoever continues:
 
