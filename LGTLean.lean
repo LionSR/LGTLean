@@ -692,6 +692,7 @@ import LGTLean.Realization.FermionEmbedding
 import LGTLean.Realization.FermionInvariant
 import LGTLean.Realization.FermionInvariantProduct
 import LGTLean.Realization.FermionRing
+import LGTLean.Realization.FermionScreening
 import LGTLean.Realization.LayerAverage
 import LGTLean.Realization.SpecialUnitaryFock
 import LGTLean.Realization.VectorIntegral

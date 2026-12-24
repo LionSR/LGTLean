@@ -9,6 +9,7 @@ import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Net.TrialTransfer
 import LGTLean.Rep.Basic
+import Mathlib.RepresentationTheory.Basic
 
 /-!
 # Screening of static charges by dynamical fermions
@@ -49,6 +50,7 @@ variable, such as the functions on a compact group or on a finite group, the unb
 
 * `LGT.Matter.Screening` — a static charge screened by the matter of its vertex.
 * `LGT.Matter.Screening.neutral` — the trivial case of a vertex without a charge.
+* `LGT.Matter.Screening.comp` — several charges at one vertex.
 * `LGT.GaugeSystem.KogutSusskind.withStatic` — the Hamiltonian in the presence of static charges.
 
 ## Main results
@@ -121,7 +123,122 @@ theorem isNeutral_neutral (m : Matter D (Module.End ℂ M)) (b : Module.Basis κ
   sign _ := rfl
   comp _ A := LinearMap.ext fun x ↦ by simp [neutral]
 
+/-- `Σ_i ⟨(S_i ⊗ 1) x, (S_i ⊗ 1) y⟩ = ⟨x, y⟩`. -/
+theorem sum_basisInner_rTensor (S : m.Screening b τ bW R) {W' κ' : Type*} [AddCommGroup W']
+    [Module ℂ W'] (b' : Module.Basis κ' ℂ W') (x y : M ⊗[ℂ] W') :
+    ∑ i, basisInner ((b.tensorProduct bW).tensorProduct b') ((S.map i).rTensor W' x)
+      ((S.map i).rTensor W' y) = basisInner (b.tensorProduct b') x y := by
+  have h : ∑ i, ((basisInner ((b.tensorProduct bW).tensorProduct b')).comp
+      ((S.map i).rTensor W')).compl₂ ((S.map i).rTensor W') = basisInner (b.tensorProduct b') := by
+    refine LinearMap.ext_basis (b.tensorProduct b') (b.tensorProduct b') fun p q ↦ ?_
+    simp only [LinearMap.sum_apply, LinearMap.compl₂_apply, LinearMap.comp_apply,
+      Module.Basis.tensorProduct_apply', LinearMap.rTensor_tmul, basisInner_tensorProduct_tmul,
+      ← Finset.sum_mul, S.sum_inner]
+  have h1 := LinearMap.congr_fun (LinearMap.congr_fun h x) y
+  simpa only [LinearMap.sum_apply, LinearMap.compl₂_apply, LinearMap.comp_apply] using h1
+
+omit [Fintype n] [DecidableEq n] in
+/-- The associativity of the tensor product preserves the inner products. -/
+theorem _root_.ManyBody.basisInner_assoc {κ₁ κ₂ κ₃ M₁ M₂ M₃ : Type*} [AddCommGroup M₁]
+    [Module ℂ M₁] [AddCommGroup M₂] [Module ℂ M₂] [AddCommGroup M₃] [Module ℂ M₃]
+    (b₁ : Module.Basis κ₁ ℂ M₁) (b₂ : Module.Basis κ₂ ℂ M₂) (b₃ : Module.Basis κ₃ ℂ M₃)
+    (x y : (M₁ ⊗[ℂ] M₂) ⊗[ℂ] M₃) :
+    basisInner (b₁.tensorProduct (b₂.tensorProduct b₃)) (TensorProduct.assoc ℂ M₁ M₂ M₃ x)
+      (TensorProduct.assoc ℂ M₁ M₂ M₃ y) =
+        basisInner ((b₁.tensorProduct b₂).tensorProduct b₃) x y := by
+  have h : ((basisInner (b₁.tensorProduct (b₂.tensorProduct b₃))).comp
+      (TensorProduct.assoc ℂ M₁ M₂ M₃).toLinearMap).compl₂
+        (TensorProduct.assoc ℂ M₁ M₂ M₃).toLinearMap =
+          basisInner ((b₁.tensorProduct b₂).tensorProduct b₃) := by
+    refine LinearMap.ext_basis ((b₁.tensorProduct b₂).tensorProduct b₃)
+      ((b₁.tensorProduct b₂).tensorProduct b₃) fun p q ↦ ?_
+    simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      Module.Basis.tensorProduct_apply', TensorProduct.assoc_tmul, basisInner_tensorProduct_tmul,
+      mul_assoc]
+  exact LinearMap.congr_fun (LinearMap.congr_fun h x) y
+
+/-- **Several charges at one vertex**: if `R₁` and `R₂` are screened by the matter of a vertex, so
+is the charge `R₁ ⊗ R₂`. By iteration this covers any number of quarks and antiquarks. -/
+def comp {W₁ W₂ κ₁ κ₂ : Type*} [AddCommGroup W₁] [Module ℂ W₁] [AddCommGroup W₂] [Module ℂ W₂]
+    {b₁ : Module.Basis κ₁ ℂ W₁} {b₂ : Module.Basis κ₂ ℂ W₂} {R₁ : G →* Module.End ℂ W₁}
+    {R₂ : G →* Module.End ℂ W₂} (S₁ : m.Screening b τ b₁ R₁) (S₂ : m.Screening b τ b₂ R₂) :
+    m.Screening b τ (b₁.tensorProduct b₂) (Representation.tprod R₁ R₂) where
+  Index := S₁.Index × S₂.Index
+  map i := (TensorProduct.assoc ℂ M W₁ W₂).toLinearMap ∘ₗ (S₁.map i.1).rTensor W₂ ∘ₗ S₂.map i.2
+  sign i := S₁.sign i.1 * S₂.sign i.2
+  equivariant i g := by
+    have h1 : ((m.withStatic (Representation.tprod R₁ R₂)).charge g : Module.End ℂ _) ∘ₗ
+        (TensorProduct.assoc ℂ M W₁ W₂).toLinearMap = (TensorProduct.assoc ℂ M W₁ W₂).toLinearMap ∘ₗ
+          TensorProduct.map ((m.withStatic R₁).charge g : Module.End ℂ _) (R₂ g) :=
+      TensorProduct.ext_threefold fun x y z ↦ rfl
+    have h2 : TensorProduct.map ((m.withStatic R₁).charge g : Module.End ℂ _) (R₂ g) ∘ₗ
+        (S₁.map i.1).rTensor W₂ = (S₁.map i.1).rTensor W₂ ∘ₗ
+          ((m.withStatic R₂).charge g : Module.End ℂ _) := by
+      refine TensorProduct.ext' fun x y ↦ ?_
+      have h := LinearMap.congr_fun (S₁.equivariant i.1 g) x
+      exact congrArg (· ⊗ₜ[ℂ] R₂ g y) h
+    rw [← LinearMap.comp_assoc, h1, LinearMap.comp_assoc, ← LinearMap.comp_assoc _ _
+      (TensorProduct.map _ _), h2, LinearMap.comp_assoc, S₂.equivariant]
+    rfl
+  string i := by
+    have h1 : τ.rTensor (W₁ ⊗[ℂ] W₂) ∘ₗ (TensorProduct.assoc ℂ M W₁ W₂).toLinearMap =
+        (TensorProduct.assoc ℂ M W₁ W₂).toLinearMap ∘ₗ (τ.rTensor W₁).rTensor W₂ :=
+      TensorProduct.ext_threefold fun x y z ↦ rfl
+    have h2 : (τ.rTensor W₁).rTensor W₂ ∘ₗ (S₁.map i.1).rTensor W₂ =
+        signScalar ℂ (S₁.sign i.1) • ((S₁.map i.1).rTensor W₂ ∘ₗ τ.rTensor W₂) := by
+      rw [← LinearMap.rTensor_comp, S₁.string, LinearMap.rTensor_smul, LinearMap.rTensor_comp]
+    have h3 : signScalar ℂ (S₁.sign i.1 * S₂.sign i.2) =
+        signScalar ℂ (S₁.sign i.1) * signScalar ℂ (S₂.sign i.2) := by
+      simp [signScalar]
+    rw [← LinearMap.comp_assoc, h1, LinearMap.comp_assoc, ← LinearMap.comp_assoc _ _
+      ((τ.rTensor W₁).rTensor W₂), h2, LinearMap.smul_comp, LinearMap.comp_assoc, S₂.string, h3,
+      mul_smul]
+    simp only [LinearMap.comp_smul]
+    rfl
+  sum_inner x y := by
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, basisInner_assoc]
+    rw [Fintype.sum_prod_type_right]
+    simp only [sum_basisInner_rTensor, S₂.sum_inner]
+
 end Screening
+
+/-! ### Fermions with a static charge -/
+
+/-- The parity operator of the fermions is a string of the vertex with a static charge. -/
+theorem IsJWString.withStatic {m : Matter D (Module.End ℂ M)} {τ : Module.End ℂ M}
+    (h : m.IsJWString τ) (R : G →* Module.End ℂ W) :
+    (m.withStatic R).IsJWString (τ.rTensor W) where
+  mul_self := by
+    rw [← LinearMap.rTensor_mul, h.mul_self]
+    exact LinearMap.rTensor_id _ _
+  mem_invariants := rTensor_mem_invariants_withStatic _ _ h.mem_invariants
+  anticomm_ψ a := by
+    change τ.rTensor W * (m.ψ a).rTensor W = -((m.ψ a).rTensor W * τ.rTensor W)
+    rw [← LinearMap.rTensor_mul, ← LinearMap.rTensor_mul, h.anticomm_ψ, LinearMap.rTensor_neg]
+  anticomm_ψdag a := by
+    change τ.rTensor W * (m.ψdag a).rTensor W = -((m.ψdag a).rTensor W * τ.rTensor W)
+    rw [← LinearMap.rTensor_mul, ← LinearMap.rTensor_mul, h.anticomm_ψdag, LinearMap.rTensor_neg]
+
+/-- The fermions of a vertex with a static charge satisfy the canonical anticommutation
+relations. -/
+theorem IsCAR.withStatic {m : Matter D (Module.End ℂ M)} (h : m.IsCAR)
+    (R : G →* Module.End ℂ W) : (m.withStatic R).IsCAR where
+  ψ_ψ a b := by
+    change (m.ψ a).rTensor W * (m.ψ b).rTensor W + (m.ψ b).rTensor W * (m.ψ a).rTensor W = 0
+    rw [← LinearMap.rTensor_mul, ← LinearMap.rTensor_mul, ← LinearMap.rTensor_add, h.ψ_ψ,
+      LinearMap.rTensor_zero]
+  ψdag_ψdag a b := by
+    change (m.ψdag a).rTensor W * (m.ψdag b).rTensor W +
+      (m.ψdag b).rTensor W * (m.ψdag a).rTensor W = 0
+    rw [← LinearMap.rTensor_mul, ← LinearMap.rTensor_mul, ← LinearMap.rTensor_add, h.ψdag_ψdag,
+      LinearMap.rTensor_zero]
+  ψ_ψdag a b := by
+    change (m.ψ a).rTensor W * (m.ψdag b).rTensor W +
+      (m.ψdag b).rTensor W * (m.ψ a).rTensor W = _
+    rw [← LinearMap.rTensor_mul, ← LinearMap.rTensor_mul, ← LinearMap.rTensor_add, h.ψ_ψdag]
+    split_ifs
+    · exact LinearMap.rTensor_id _ _
+    · exact LinearMap.rTensor_zero _
 
 end Matter
 
