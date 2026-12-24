@@ -4,7 +4,7 @@ Reading notes on the sources `1805.05190/LGTSU2_U1_prd.tex` (A) and `1702.05492/
 
 ## 1. Paper A: elimination of a nonabelian gauge field on an open chain
 
-- **Hamiltonian** (A, `HU`, line 152): `H = ε Σ_n (φ†_n U_n φ_{n+1} + h.c.) + m Σ_n (−1)^n φ†_n φ_n + (g²/2) Σ_{n<N} L_n²`, sites `1..N`, any compact group with a unitary representation.
+- **Hamiltonian** (A, `HU`, lines 151–157): `H = ε Σ_n (φ†_n U_n φ_{n+1} + h.c.) + m Σ_n (−1)^n φ†_n φ_n + (g²/2) Σ_{n<N} L_n²`, sites `1..N`, any compact group with a unitary representation.
 - **Generators** (A, `eq:commutation_LU_RU`): `[L^a, U] = T^a U`, `[R^a, U] = U T^a`, `[R_a,R_b] = i f R`, `[L_a,L_b] = −i f L`, `R = U^{Adj} L`. The sign of `L` is opposite to 1409.3085. With these relations `U^{Adj}` is the transpose of the matrix `Ad(U)_{ba}` defined by `U T^a U† = T^b Ad(U)_{ba}`; the appendix uses it consistently [checked].
 - **Gauss law** (A, `GU`): `G_n = L_n − R_{n−1} − 𝒬_n`, `𝒬_n = Q_n + q_n`, the static charge `q_n` being an operator (`σ/2` on a spin) in the nonabelian case.
 - **Transformation** (A, `thetamod`, `tranf`, lines 602–640): `Θ = W_1 W_2 ⋯`, `W_k = exp(i θ_k · Σ_{m>k} 𝒬_m)`, that is the matter at `n` is rotated by `D(g_n) = U_1 ⋯ U_{n−1}`. Group-valued, so stated without the angles `θ`: on wave functions of the links, `Θ` acts at the configuration `(u_1, …, u_{N−1})` by the gauge transformation of the matter with `g_n = u_1 ⋯ u_{n−1}` [not in paper].

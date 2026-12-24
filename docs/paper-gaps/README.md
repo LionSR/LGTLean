@@ -545,7 +545,7 @@ Notes:
   error for spins of any size and matter on any finite lattice with plaquettes.
 - `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
   state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
-  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` lines 38–39).
   For every nontrivial group and every finite lattice without loops no nonzero
   product over the links obeys the Gauss law and has trivial holonomy around a
   plaquette that follows some link once.

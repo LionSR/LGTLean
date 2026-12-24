@@ -79,7 +79,7 @@ $Z_g$ of \texttt{eq:Zmatrix}, and the local operators $\hat u_g$ of
 \texttt{eq:locsym} on the edge spaces $\bigoplus_g\mathbb C^{\chi_g}$. Their
 group law and the commutation of neighbouring $\hat u_g$ (lines 709--842) are
 the first step; the gauging map on the periodic chain, its explicit form
-\texttt{eq:gaugeop} and $\mathcal G U_g=\mathcal G$ (lines 852--988) the
+\texttt{eq:gaugeop} and $\mathcal G U_g=\mathcal G$ (lines 850--988) the
 second. Both are now formalized (below), and so are the gauged matrix product
 state, the restriction to a subgroup and the relations of the operators
 $\hat U_g$ of \texttt{eq:defUhat} (below).
@@ -91,7 +91,7 @@ The first step uses only hypotheses of the source: a finite group (line
 \begin{itemize}
   \item The group law needs the fusion trees of the tensors $W$ to coincide,
     $(W_{g,h}\otimes 1)W_{gh,k}=(1\otimes W_{h,k})W_{g,hk}$, which the source
-    uses at lines 710--772 without stating it. It follows from
+    uses at lines 709--773 without stating it. It follows from
     \texttt{3cocytriv}, exact fusion and injectivity of $T_{ghk}$: both trees
     give the triple product, so $(\text{left}-\text{right})\,T^{ij}_{ghk}=0$
     for every letter, and the letters span the matrices.
@@ -121,7 +121,7 @@ tensor of \texttt{eq:gaugeop}. For the form \texttt{Btensor} the source uses
 V^A_h)$ (fuse, then act, equals $L_{g,h}$ times acting twice). With this
 reading the block $(xh,h)$ of $B^{(x,e)}$ is
 $\lvert G\rvert^{-1}L_{x,h}V^A_x(\cdot,(e,\cdot))$, while \texttt{Btensor}
-(line 1220) writes the factor $(L_{x,h})^{-1}$; the two agree for the opposite
+(line 1221) writes the factor $(L_{x,h})^{-1}$; the two agree for the opposite
 reading of \texttt{eq:Ldef}, acting twice equals $L_{g,h}$ times fuse then act,
 which is the convention of the L-symbols of arXiv:2502.20257 used in TNLean.
 \emph{Local fix:} the formal statement takes a scalar $c_{g,h}$ with fuse then
@@ -133,7 +133,7 @@ the symmetry restricted to $N$ (the family $n\mapsto T_n$ with the restricted
 fusion tensors). Every hypothesis above restricts along any group
 homomorphism, with $Z'_n=Z_n$ after identifying the blocks of $n^{-1}$ in $N$
 and in $G$, and the same vector $\ket v$. Hence $\mathcal G_NU_n=\mathcal G_N$
-and $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$ for $n\in N$ (lines 1079--1080);
+and $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$ for $n\in N$ (line 1080);
 the second uses the group law of the local operators and with it injectivity
 of the tensors $T_g$ (line 452). Normality of $N$ is not used for these.
 
@@ -157,7 +157,7 @@ group law $U_aU_b=U_{ab}$ on the chain. These are the source's hypotheses.
 
 In \texttt{eq:vectore} the source writes $\bra v$ on the leg of $W_{g,e}$
 pointing left; this is read as the contraction with the components $v_l$,
-which is how $\ket v$ enters the gauging map (lines 852--857).
+which is how $\ket v$ enters the gauging map (lines 850--852).
 
 \section{Formal status}
 
@@ -175,7 +175,7 @@ TNLean's fusion data (\texttt{LGT.MPOGauging.IsExactFusion},
 \texttt{LGT.MPOGauging.omega\_eq\_one} and
 \texttt{LGT.MPOGauging.leftW\_eq\_rightW}.
 \texttt{LGTLean/States/MPOGauging/LocalOperator.lean}:
-\texttt{LGT.MPOGauging.localOp\_mul} (lines 710--772),
+\texttt{LGT.MPOGauging.localOp\_mul} (lines 709--773),
 \texttt{LGT.MPOGauging.rightEdge\_mul\_leftEdge} (\texttt{eq:commUsimp}),
 \texttt{LGT.MPOGauging.localProj\_mul\_self} and
 \texttt{LGT.MPOGauging.localOp\_mul\_localProj} (lines 844--848). \texttt{LGTLean/States/MPOGauging/Chain.lean}: the placement

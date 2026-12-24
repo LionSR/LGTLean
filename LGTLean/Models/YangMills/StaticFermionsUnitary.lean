@@ -22,7 +22,7 @@ For fermions of spin `1/2` with two static spins `1/2`, the transformations `V�
 decouple the static spins are unitary (`LGT.YangMills.basisInner_V₁_staticSpins`,
 `LGT.YangMills.basisInner_V₂_staticSpins`).
 
-Source: arXiv:1805.05190v2, lines 227–241 and 347–444.
+Source: arXiv:1805.05190v2, lines 223–243 and 347–444.
 -/
 
 open Matrix ManyBody

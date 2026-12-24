@@ -71,7 +71,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   [Module 𝕜 W]
 
 /-- **Matter with a static charge** `R`: the space `F ⊗ W` with the action `Θ_g ⊗ R(g)`, the matter
-operators acting on the first factor. Source: arXiv:1805.05190, lines 180–190 and 347–350, for
+operators acting on the first factor. Source: arXiv:1805.05190, lines 178–183 and 348–352, for
 charges of spin `1/2`. -/
 def withStatic (m : Matter D (Module.End 𝕜 F)) (R : G →* Module.End 𝕜 W) :
     Matter D (Module.End 𝕜 (F ⊗[𝕜] W)) where
