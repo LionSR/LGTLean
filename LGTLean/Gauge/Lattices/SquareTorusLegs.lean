@@ -26,7 +26,7 @@ paths of four corners.
 
 ## Main definitions
 
-* `LGT.SquareTorus.Leg`, `LGT.SquareTorus.nbr` — the legs of a vertex and its neighbours.
+* `LGT.SquareTorus.TorusLeg`, `LGT.SquareTorus.nbr` — the legs of a vertex and its neighbours.
 * `LGT.SquareTorus.hopMatrix` — the hopping matrix.
 -/
 
@@ -41,11 +41,11 @@ namespace SquareTorus
 /-- The legs of a vertex: the direction, horizontal (`false`) or vertical (`true`), and whether the
 link leaves the vertex. The legs `r, u, l, d` are `(false, true)`, `(true, true)`,
 `(false, false)`, `(true, false)`. -/
-abbrev Leg : Type :=
+abbrev TorusLeg : Type :=
   Bool × Bool
 
 /-- The opposite leg. -/
-def Leg.opp (P : Leg) : Leg :=
+def TorusLeg.opp (P : TorusLeg) : TorusLeg :=
   (P.1, !P.2)
 
 variable {L : ℕ}
@@ -55,21 +55,21 @@ def unitVec (a : Bool) : ZMod L × ZMod L :=
   if a then (0, 1) else (1, 0)
 
 /-- The neighbour of a vertex along a leg. -/
-def nbr (x : ZMod L × ZMod L) (P : Leg) : ZMod L × ZMod L :=
+def nbr (x : ZMod L × ZMod L) (P : TorusLeg) : ZMod L × ZMod L :=
   if P.2 then x + unitVec P.1 else x - unitVec P.1
 
 theorem squareTorus_dst (e : (ZMod L × ZMod L) × Bool) :
     (squareTorus L).dst e = e.1 + unitVec e.2 := by
   obtain ⟨x, _ | _⟩ := e <;> ext <;> simp [unitVec]
 
-theorem nbr_nbr_opp (x : ZMod L × ZMod L) (P : Leg) : nbr (nbr x P) P.opp = x := by
-  obtain ⟨a, _ | _⟩ := P <;> simp [nbr, Leg.opp]
+theorem nbr_nbr_opp (x : ZMod L × ZMod L) (P : TorusLeg) : nbr (nbr x P) P.opp = x := by
+  obtain ⟨a, _ | _⟩ := P <;> simp [nbr, TorusLeg.opp]
 
-theorem nbr_comm (x : ZMod L × ZMod L) (P Q : Leg) : nbr (nbr x P) Q = nbr (nbr x Q) P := by
+theorem nbr_comm (x : ZMod L × ZMod L) (P Q : TorusLeg) : nbr (nbr x P) Q = nbr (nbr x Q) P := by
   obtain ⟨a, _ | _⟩ := P <;> obtain ⟨b, _ | _⟩ := Q <;> simp only [nbr] <;> simp <;> abel
 
 /-- The translation along a leg. -/
-def nbrEquiv (P : Leg) : ZMod L × ZMod L ≃ ZMod L × ZMod L where
+def nbrEquiv (P : TorusLeg) : ZMod L × ZMod L ≃ ZMod L × ZMod L where
   toFun x := nbr x P
   invFun x := nbr x P.opp
   left_inv x := nbr_nbr_opp x P
@@ -92,7 +92,7 @@ private theorem closed_iff (hL : 3 ≤ L) (x : ZMod L × ZMod L) (a o p q r : Bo
   cases a <;> cases o <;> cases p <;> cases q <;> cases r <;>
     simp [nbr, unitVec, sub_eq_add_neg, add_assoc, h2, h2']
 
-private theorem ne_nbr (hL : 3 ≤ L) (x : ZMod L × ZMod L) (P : Leg) : x ≠ nbr x P := by
+private theorem ne_nbr (hL : 3 ≤ L) (x : ZMod L × ZMod L) (P : TorusLeg) : x ≠ nbr x P := by
   have : Fact (1 < L) := ⟨by lia⟩
   obtain ⟨x, y⟩ := x
   obtain ⟨_ | _, _ | _⟩ := P <;> simp [nbr, unitVec, sub_eq_add_neg]
@@ -107,27 +107,28 @@ variable {c : Type*}
 
 /-- **The hopping matrix**: from the leg `P` of `x` to the leg `Q` of the neighbour of `x` along
 `P`, with the matrix `H x P Q` of the colours. -/
-def hopMatrix (H : ZMod L × ZMod L → Leg → Leg → Matrix c c ℂ) :
-    Matrix (((ZMod L × ZMod L) × Leg) × c) (((ZMod L × ZMod L) × Leg) × c) ℂ :=
+def hopMatrix (H : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ) :
+    Matrix (((ZMod L × ZMod L) × TorusLeg) × c) (((ZMod L × ZMod L) × TorusLeg) × c) ℂ :=
   of fun i j ↦ if j.1.1 = nbr i.1.1 i.1.2 then H i.1.1 i.1.2 j.1.2 i.2 j.2 else 0
 
 variable [NeZero L] [Fintype c]
 
 /-- The block of a matrix between two legs. -/
-private def block (N : Matrix (((ZMod L × ZMod L) × Leg) × c) (((ZMod L × ZMod L) × Leg) × c) ℂ)
-    (i j : (ZMod L × ZMod L) × Leg) : Matrix c c ℂ :=
+private def block
+    (N : Matrix (((ZMod L × ZMod L) × TorusLeg) × c) (((ZMod L × ZMod L) × TorusLeg) × c) ℂ)
+    (i j : (ZMod L × ZMod L) × TorusLeg) : Matrix c c ℂ :=
   of fun a b ↦ N (i, a) (j, b)
 
 omit [NeZero L] [Fintype c] in
-private theorem block_hopMatrix (H : ZMod L × ZMod L → Leg → Leg → Matrix c c ℂ)
-    (i j : (ZMod L × ZMod L) × Leg) :
+private theorem block_hopMatrix (H : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ)
+    (i j : (ZMod L × ZMod L) × TorusLeg) :
     block (hopMatrix H) i j = if j.1 = nbr i.1 i.2 then H i.1 i.2 j.2 else 0 := by
   ext a b
   by_cases h : j.1 = nbr i.1 i.2 <;> simp [block, hopMatrix, h]
 
-private theorem block_hopMatrix_mul (H : ZMod L × ZMod L → Leg → Leg → Matrix c c ℂ)
-    (N : Matrix (((ZMod L × ZMod L) × Leg) × c) (((ZMod L × ZMod L) × Leg) × c) ℂ)
-    (x : ZMod L × ZMod L) (P : Leg) (j : (ZMod L × ZMod L) × Leg) :
+private theorem block_hopMatrix_mul (H : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ)
+    (N : Matrix (((ZMod L × ZMod L) × TorusLeg) × c) (((ZMod L × ZMod L) × TorusLeg) × c) ℂ)
+    (x : ZMod L × ZMod L) (P : TorusLeg) (j : (ZMod L × ZMod L) × TorusLeg) :
     block (hopMatrix H * N) (x, P) j = ∑ Q, H x P Q * block N (nbr x P, Q) j := by
   ext a b
   rw [block, of_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_prod_type,
@@ -140,15 +141,15 @@ private theorem block_hopMatrix_mul (H : ZMod L × ZMod L → Leg → Leg → Ma
   · simp
 
 private theorem trace_eq_sum_block
-    (N : Matrix (((ZMod L × ZMod L) × Leg) × c) (((ZMod L × ZMod L) × Leg) × c) ℂ) :
+    (N : Matrix (((ZMod L × ZMod L) × TorusLeg) × c) (((ZMod L × ZMod L) × TorusLeg) × c) ℂ) :
     N.trace = ∑ x, ∑ a, ∑ o, (block N (x, (a, o)) (x, (a, o))).trace := by
   simp only [Matrix.trace, Fintype.sum_prod_type, Matrix.diag_apply, block, of_apply]
 
-variable {H : ZMod L × ZMod L → Leg → Leg → Matrix c c ℂ}
+variable {H : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ}
 
 omit [NeZero L] in
 private theorem sum_corner (hH : ∀ x P Q, Q.1 = P.1 → H x P Q = 0) (x : ZMod L × ZMod L)
-    (a o : Bool) (f : Leg → Matrix c c ℂ) :
+    (a o : Bool) (f : TorusLeg → Matrix c c ℂ) :
     ∑ Q, H x (a, o) Q * f Q = ∑ p, H x (a, o) (!a, p) * f (!a, p) := by
   rw [Fintype.sum_prod_type, Fintype.sum_eq_single (!a)]
   intro b hb
@@ -187,7 +188,7 @@ theorem trace_hopMatrix_pow_three [DecidableEq c]
 
 /-- The trace of the product of the four corners of the plaquette with corner `x` and sides
 along `(a, o)` and `(!a, p)`. -/
-private def corners (H : ZMod L × ZMod L → Leg → Leg → Matrix c c ℂ) (a o p : Bool)
+private def corners (H : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix c c ℂ) (a o p : Bool)
     (x : ZMod L × ZMod L) : ℂ :=
   (H x (a, o) (!a, p) * H (nbr x (a, o)) (!a, p) (a, !o) *
     H (nbr (nbr x (a, o)) (!a, p)) (a, !o) (!a, !p) * H (nbr x (!a, p)) (!a, !p) (a, o)).trace
