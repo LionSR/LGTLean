@@ -69,6 +69,22 @@ theorem linkEnds_subset_termSupport {P J : Type*} [Fintype P] [DecidableEq P] [F
   · exact (plaq p').2.linkEnds_subset_vertices (by simpa [termsAt] using hi)
   · simpa using hi
 
+omit [Fintype V] in
+/-- A term on `z` vertices raises the fluxes of at most `z g` links. -/
+theorem ncard_links_le {P J : Type*} [Fintype P] [DecidableEq P] [Fintype J]
+    {plaq : P → Σ x : V, Λ.Path x x} {T : J → Finset V} {g z : ℕ}
+    (hg : ∀ x, #{e | x ∈ Λ.linkEnds e} ≤ g) {i : (E ⊕ P) ⊕ J}
+    (hz : #(termSupport Λ plaq T i) ≤ z) :
+    {e | i ∈ (termsAt Λ plaq e).disjSum ({j | Λ.linkEnds e ⊆ T j} : Finset J)}.ncard ≤ z * g := by
+  classical
+  rw [Set.ncard_eq_toFinset_card']
+  calc _ ≤ #((termSupport Λ plaq T i).biUnion fun x ↦ {e | x ∈ Λ.linkEnds e}) := by
+        refine card_le_card fun e he ↦ ?_
+        have h1 := linkEnds_subset_termSupport Λ e i (by simpa using he)
+        exact mem_biUnion.2 ⟨Λ.src e, h1 (mem_insert_self _ _), by simp [Λ.mem_linkEnds]⟩
+    _ ≤ #(termSupport Λ plaq T i) * g := card_biUnion_le_card_mul _ _ _ fun x _ ↦ hg x
+    _ ≤ z * g := Nat.mul_le_mul_right _ hz
+
 variable {c Λ s} in
 /-- A term changes the energies of the links and the vertices in its support only. -/
 theorem energy_eq_of_not_subset {P J : Type*} [Fintype P] [Fintype J] {f : E → ℤ → ℝ} {μ : V → ℝ}
@@ -228,17 +244,9 @@ theorem exists_linear_protection_local (Γ : SimpleGraph V)
       termSupport Λ plaq T j}) hT (nonempty_siteSupport Λ) hz (isConnectedIn_siteSupport Λ hΓ)
     (hH.isConnectedIn hΓ) (energy_eq_of_not_subset rfl hT) (fun i j hj ↦ (mem_filter.1 hj).2)
     (linkEnds_subset_termSupport Λ) hd hd₀ hl hκ' hκ hS (hH.sum_strength_le hloop) hlam
-    (hH.perturbation.isHeight hloop hH.flow_le hr ℓ) hχ hH.sum_change_le ?_ ?_
+    (hH.perturbation.isHeight hloop hH.flow_le hr ℓ) hχ hH.sum_change_le
+    (fun i ↦ ncard_links_le Λ hg (hz i)) ?_
     (fun e q hq ↦ hx e q fun h0 ↦ hq ((fluxHeight_le_iff hr).mpr h0)) hxn hε hρ hm hm'
-  · -- the links with both ends in the support of a term
-    intro i
-    rw [Set.ncard_eq_toFinset_card']
-    calc _ ≤ #((termSupport Λ plaq T i).biUnion fun x ↦ {e | x ∈ Λ.linkEnds e}) := by
-          refine card_le_card fun e he ↦ ?_
-          have h1 := linkEnds_subset_termSupport Λ e i (by simpa using he)
-          exact mem_biUnion.2 ⟨Λ.src e, h1 (mem_insert_self _ _), by simp [Λ.mem_linkEnds]⟩
-      _ ≤ #(termSupport Λ plaq T i) * g := card_biUnion_le_card_mul _ _ _ fun x _ ↦ hg x
-      _ ≤ z * g := Nat.mul_le_mul_right _ (hz i)
   · rw [hermitianFermionicHamiltonian_eq_sum] at hU
     have h1 : ∑ i, Sum.elim (hopLoopTerms c Λ s plaq β t) W i =
         ∑ i, hopLoopTerms c Λ s plaq β t i + ∑ j, W j := Fintype.sum_sum_type _
