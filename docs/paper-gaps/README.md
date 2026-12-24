@@ -409,7 +409,9 @@ Notes:
   polynomial in time for finite range and exponential decay, but exponential in
   time for power laws. The evolution under the light cone Hamiltonian of the
   source is compared for finite range, with an explicit constant; for power
-  laws it is open.
+  laws it is open. The lemma `lem:norm_delta_H` of the source needs
+  `α > d + 1` in place of `α > d`, by a computation that is not in Lean; the
+  proposition assumes `α > 2d`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
