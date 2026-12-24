@@ -513,12 +513,15 @@ import LGTLean.Net.ProductFormula.InterlacedObservable
 import LGTLean.Net.ProductFormula.InterlacedSteps
 import LGTLean.Net.ProductFormula.InvariantObservable
 import LGTLean.Net.ProductFormula.LightConeObservable
+import LGTLean.Net.ProductFormula.LocalChargeOrder
 import LGTLean.Net.ProductFormula.LocalChargeSteps
 import LGTLean.Net.ProductFormula.LocalGroupProtection
 import LGTLean.Net.ProductFormula.LocalInterlacing
 import LGTLean.Net.ProductFormula.LocalObservable
+import LGTLean.Net.ProductFormula.LocalOrder
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
+import LGTLean.Net.ProductFormula.LocalUnboundedOrder
 import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.Order
@@ -763,6 +766,7 @@ import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
 import LGTLean.Reduction.Digital.UntruncatedLocalObservable
+import LGTLean.Reduction.Digital.UntruncatedLocalOrder
 import LGTLean.Reduction.Digital.UntruncatedOrder
 import LGTLean.Reduction.Digital.UntruncatedTrotter
 import LGTLean.Reduction.Digital.ZNFourier
