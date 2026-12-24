@@ -36,11 +36,16 @@ and its parts (lines 430–446).
 ## Main definitions
 
 * `LGT.GaugeSystem.KogutSusskind.linkHoppingSwap` — the involution of the terms.
+* `LGT.Digital.IsPlaquetteReversal` — plaquettes listed in both orientations.
 
 ## Main results
 
 * `LGT.GaugeSystem.star_fermionHopping` — `(ψ†_x W(p) ψ_y)† = ψ†_y W(q) ψ_x`.
 * `LGT.Digital.conjTranspose_fermionHopping_link` — the hop back is the adjoint of the hop forward.
+* `LGT.Digital.conjTranspose_wilsonLoop` — in the group-element basis `W_□† = W_□̄`.
+* `LGT.Digital.IsPlaquetteReversal.isHermitian_magnetic`,
+  `LGT.Digital.IsPlaquetteReversal.fermionicTerm_linkHoppingSwap` — the magnetic term is Hermitian
+  and every term is sent to its adjoint, for plaquettes listed in both orientations.
 * `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_partHamiltonian`,
   `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_fermionicHamiltonian`.
 -/
@@ -212,6 +217,15 @@ namespace Digital
 
 open GaugeSystem
 
+/-- **Plaquettes listed in both orientations**: an involution `ρ` of the plaquettes conjugates the
+couplings and inverts the holonomies, so that the magnetic term is
+`H_B = Σ (λ_B Tr U_□ + h.c.)`. Source: arXiv:1607.08121, lines 389–397. -/
+structure IsPlaquetteReversal {V E : Type*} {Λ : Lattice V E} {P : Type*} (G : Type*)
+    [Group G] (plaquette : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (ρ : P → P) : Prop where
+  involutive : Function.Involutive ρ
+  coupling : ∀ p, β (ρ p) = star (β p)
+  holonomy : ∀ p (g : E → G), (plaquette (ρ p)).2.holonomy g = ((plaquette p).2.holonomy g)⁻¹
+
 section Link
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
@@ -256,6 +270,61 @@ theorem conjTranspose_fermionHopping_link [LinearOrder V] [Fintype V] {τ : ∀ 
     Matrix.mul_one]
   exact conjTranspose_U_apply hQ hdiag hD e a b
 
+include hQ hdiag hD in
+/-- **Loops with inverse holonomies have adjoint Wilson loops**, in the group-element basis and
+for a unitary representation. Source: arXiv:1607.08121, lines 389–397 and 527–531. -/
+theorem wilsonLoop_eq_star_of_holonomy {x y : V} {p : Λ.Path x x} {q : Λ.Path y y}
+    (h : ∀ g : E → G, q.holonomy g = (p.holonomy g)⁻¹) :
+    S.wilsonLoop q = star (S.wilsonLoop p) := by
+  rw [star_eq_conjTranspose, wilsonLoop_eq_diagonal hQ hdiag, wilsonLoop_eq_diagonal hQ hdiag,
+    diagonal_conjTranspose]
+  congr 1
+  funext r
+  simp only [Pi.star_apply, h, Matrix.trace, Matrix.diag, star_sum, apply_inv_eq_star hD]
+
+include hQ hdiag hD in
+/-- **The Hermitian conjugate of a Wilson loop is the Wilson loop of the reversed loop**, in the
+group-element basis and for a unitary representation: `Tr U_□† = Tr U_□̄`. Source:
+arXiv:1607.08121, lines 389–397 and 527–531. -/
+theorem conjTranspose_wilsonLoop {x : V} (p : Λ.Path x x) :
+    (S.wilsonLoop p)ᴴ = S.wilsonLoop p.reverse :=
+  (wilsonLoop_eq_star_of_holonomy hQ hdiag hD fun g ↦ Lattice.Path.holonomy_reverse g p).symm
+
+namespace IsPlaquetteReversal
+
+variable {P : Type*} {plaquette : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {ρ : P → P}
+  (h : IsPlaquetteReversal G plaquette β ρ)
+
+include h hQ hdiag hD in
+/-- **The magnetic term is Hermitian** when the plaquettes are listed in both orientations.
+Source: arXiv:1607.08121, lines 389–397. -/
+theorem isHermitian_magnetic [Fintype P] :
+    (∑ p, β p • S.wilsonLoop (plaquette p).2).IsHermitian := by
+  rw [Matrix.isHermitian_iff_isSelfAdjoint, IsSelfAdjoint, star_sum]
+  exact Fintype.sum_bijective ρ h.involutive.bijective _ _ fun p ↦ by
+    rw [star_smul, h.coupling, wilsonLoop_eq_star_of_holonomy hQ hdiag hD (h.holonomy p)]
+
+include h hQ hdiag hD in
+/-- **Every term of the Hamiltonian is sent to its adjoint** by the involution exchanging the two
+directions of every link and the two orientations of every plaquette: on the configuration
+matrices, for a unitary representation, self-adjoint electric and mass terms, and the coupling
+back the conjugate of the coupling forward. Source: arXiv:1607.08121, lines 389–425. -/
+theorem fermionicTerm_linkHoppingSwap [LinearOrder V] [Fintype V] {τ : ∀ v, AM v}
+    (hτ : IsSelfAdjointString S τ) (hψ : IsAdjointMatter S) {electric : ∀ e, AL e}
+    (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) {mass : ∀ v, AM v}
+    (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants) (t : E → ℂ)
+    (hel : ∀ e, IsSelfAdjoint (S.linkEmb e (electric e)))
+    (hma : ∀ v, IsSelfAdjoint (S.matterEmb v (mass v))) (i : E ⊕ V ⊕ P ⊕ (E × Bool)) :
+    (KogutSusskind.linkHopping S electric electric_mem mass mass_mem plaquette β t
+        fun e ↦ star (t e)).fermionicTerm τ (KogutSusskind.linkHoppingSwap ρ i) =
+      star ((KogutSusskind.linkHopping S electric electric_mem mass mass_mem plaquette β t
+        fun e ↦ star (t e)).fermionicTerm τ i) :=
+  KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ hel hma h.coupling
+    (fun p ↦ wilsonLoop_eq_star_of_holonomy hQ hdiag hD (h.holonomy p)) (fun _ ↦ rfl)
+    (conjTranspose_fermionHopping_link hQ hdiag hD hτ hψ) i
+
+end IsPlaquetteReversal
+
 end Link
 
 section Torus
@@ -272,8 +341,7 @@ theorem expBound_neg_I_mul_one {N κ : Type*} [Fintype N] [DecidableEq N]
   have h := expBound_smul_I_one hA order (-r) l hl s hs
   rw [gen_smul, smul_smul] at h
   convert h using 4
-  push_cast
-  ring
+  simp [mul_comm]
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
   [DecidableEq n] {D : G →* Matrix n n ℂ} {M : Type*} [Fintype M] [DecidableEq M]

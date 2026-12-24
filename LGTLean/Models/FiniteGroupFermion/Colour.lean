@@ -151,7 +151,8 @@ def model :
     (torusSystem D hL).KogutSusskind ((ZMod L × ZMod L) × Bool)
       (((ZMod L × ZMod L) × Bool) × Bool) :=
   KogutSusskind.linkHopping (torusSystem D hL) (fun _ ↦ lamE • elec)
-    (fun _ ↦ Subalgebra.smul_mem _ helec _) (fun v ↦ (m * staggeredSign hL v) • numberOp n)
+    (fun _ ↦ Subalgebra.smul_mem _ helec _)
+    (fun v ↦ (m * staggeredSign (plaquetteParity hL) v) • numberOp n)
     (fun _ ↦ Subalgebra.smul_mem _ (number_mem_basisMatter_invariants D _) _) orientedPlaquette
     (fun p ↦ cond p.2 (star lamB) lamB) (fun _ ↦ lamGM) (fun _ ↦ star lamGM)
 
@@ -233,36 +234,10 @@ theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
     Tendsto (fun k : ℕ ↦ ‖timeStep D hL elec helec lamE lamB lamGM m (z / k) ^ k *
         controlsKet n hL - controlsKet n hL *
           exp (z • (model D hL elec helec lamE lamB lamGM m).fermionicHamiltonian
-            (fun _ ↦ parityOp n))‖) atTop (𝓝 0) := by
-  set A := parts D hL elec helec lamE lamB lamGM m
-  have hN := normSum_nonneg A digitalOrder
-  have hC := commSum_nonneg A digitalOrder
-  refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-    (tendsto_const_div_atTop_nhds_zero_nat
-      (Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2))
-  filter_upwards [eventually_gt_atTop 0] with k hk
-  have hk1 : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hk
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le D hL elec helec lamE lamB lamGM m z
-    hk).trans ?_
-  have hexp : Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) ≤
-      Real.exp (11 * (‖z‖ * normSum A digitalOrder)) := by
-    rw [← Real.exp_nat_mul, Real.exp_le_exp, norm_div, Complex.norm_natCast]
-    have h83 : ((8 * k + 3 : ℕ) : ℝ) * (‖z‖ / k * normSum A digitalOrder) =
-        (8 + 3 / k) * (‖z‖ * normSum A digitalOrder) := by
-      field_simp
-      push_cast
-      ring
-    rw [h83]
-    refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (norm_nonneg _) hN)
-    have : 3 / (k : ℝ) ≤ 3 := div_le_self (by norm_num) hk1
-    linarith
-  calc Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) / (2 * k) * ‖z‖ ^ 2 *
-        commSum A digitalOrder
-      ≤ Real.exp (11 * (‖z‖ * normSum A digitalOrder)) / (2 * k) * ‖z‖ ^ 2 *
-        commSum A digitalOrder := by gcongr
-    _ = Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2 /
-        k := by
-      field_simp
+            (fun _ ↦ parityOp n))‖) atTop (𝓝 0) :=
+  Digital.tendsto_digitalStep_pow_mul_attachKet hL _ _ (isGroupElementBasis D hL)
+    (isLinkDiagonal D hL) (hasReversedPlaquettes D hL elec helec lamE lamB lamGM m)
+    (parity_mem_invariants D hL) _ _ rfl z
 
 /-! ### Hermiticity and the Trotter error with `M = 1` -/
 
@@ -294,28 +269,16 @@ theorem fermionicTerm_linkHoppingSwap
       (((ZMod L × ZMod L) × Bool) × Bool)) :
     (model D hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n)
         (KogutSusskind.linkHoppingSwap (fun p ↦ (p.1, !p.2)) i) =
-      star ((model D hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n) i) := by
-  have hW : ∀ v, (torusSystem D hL).wilsonLoop (orientedPlaquette (v, true)).2 =
-      star ((torusSystem D hL).wilsonLoop (orientedPlaquette (v, false)).2) := fun v ↦
-    (conjTranspose_wilsonLoop (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD _).symm
-  refine KogutSusskind.fermionicTerm_linkHoppingSwap _ _ _ _ _ _ _ _ _ (fun e ↦ ?_)
-    (fun v ↦ ?_) (fun p ↦ ?_) (fun p ↦ ?_) (fun _ ↦ rfl) (fun e ↦ ?_) i
-  · change star ((torusSystem D hL).linkEmb e (lamE • elec)) = _
-    rw [map_smul, star_smul, hlamE]
-    exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH)
-  · change star ((torusSystem D hL).matterEmb v ((m * staggeredSign hL v) • numberOp n)) = _
-    have hs : star (m * staggeredSign hL v) = m * staggeredSign hL v := by
-      rw [star_mul', hm, staggeredSign]
-      split_ifs <;> simp
-    rw [map_smul, star_smul, hs]
-    exact congrArg _ (GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
-      simp)
-  · rcases p with ⟨v, _ | _⟩ <;> simp
-  · rcases p with ⟨v, _ | _⟩
-    · exact hW v
-    · exact (star_star _).symm.trans (congrArg star (hW v)).symm
-  · exact conjTranspose_fermionHopping_link (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD
-      (isSelfAdjointString D hL) (isAdjointMatter D hL) e
+      star ((model D hL elec helec lamE lamB lamGM m).fermionicTerm (fun _ ↦ parityOp n) i) :=
+  (isPlaquetteReversal_orientedPlaquette lamB).fermionicTerm_linkHoppingSwap
+    (isGroupElementBasis D hL) (isLinkDiagonal D hL) hD (isSelfAdjointString D hL)
+    (isAdjointMatter D hL) _ _ _ (fun e ↦ by
+      rw [IsSelfAdjoint, map_smul, star_smul, hlamE]
+      exact congrArg _ (GroupElement.conjTranspose_matrixSystem_linkEmb _ _ e helecH))
+    (fun v ↦ by
+      rw [IsSelfAdjoint, map_smul, star_smul, star_mul_staggeredSign _ hm]
+      exact congrArg _ (GroupElement.isHermitian_matrixSystem_matterEmb_diagEnd _ _ v fun o ↦ by
+        simp)) i
 
 include hD hlamE hm helecH in
 /-- **The eight parts of the Hamiltonian are Hermitian**, for a unitary representation, real
@@ -324,7 +287,8 @@ Hermitian conjugate. Source: arXiv:1607.08121, lines 389–446. -/
 theorem isHermitian_parts (k : DigitalPart) :
     (parts D hL elec helec lamE lamB lamGM m k).IsHermitian :=
   KogutSusskind.isSelfAdjoint_partHamiltonian _ _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (KogutSusskind.linkHoppingSwap_involutive
+      (isPlaquetteReversal_orientedPlaquette (G := G) lamB).involutive)
     (fun i ↦ by rcases i with _ | _ | _ | _ <;> rfl)
     (fermionicTerm_linkHoppingSwap D hL elec helec lamE lamB lamGM m hD hlamE hm helecH) k
 
@@ -336,7 +300,8 @@ theorem isHermitian_fermionicHamiltonian :
     ((model D hL elec helec lamE lamB lamGM m).fermionicHamiltonian
       (fun _ ↦ parityOp n)).IsHermitian :=
   KogutSusskind.isSelfAdjoint_fermionicHamiltonian _ _
-    (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
+    (KogutSusskind.linkHoppingSwap_involutive
+      (isPlaquetteReversal_orientedPlaquette (G := G) lamB).involutive)
     (fermionicTerm_linkHoppingSwap D hL elec helec lamE lamB lamGM m hD hlamE hm helecH)
 
 include hD hlamE hm helecH in

@@ -72,9 +72,11 @@ and `LGTLean.Reduction.Digital.Sequence`. Documented in
 * `LGT.Digital.digitalStep_pow_mul_attachKet` — `n` steps realize `W(t/n)^n` exactly.
 * `LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le` — the Trotter error of the realized
   evolution.
+* `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet` — the realized evolution converges to
+  `e^{-iHt}`.
 -/
 
-open Matrix NormedSpace ProductFormula
+open Filter Matrix NormedSpace ProductFormula Topology
 open scoped Kronecker Matrix.Norms.L2Operator
 
 noncomputable section
@@ -480,6 +482,44 @@ theorem norm_digitalStep_pow_mul_attachKet_sub_le (hτ : ∀ v, sgn v ∈ (S.mat
   refine (l2_opNorm_mul _ _).trans ?_
   refine (mul_le_of_le_one_left (norm_nonneg _) (norm_attachKet_single_le hL)).trans ?_
   exact norm_lie_digitalOrder_sub_exp_le _ hm hM hM1
+
+include hdiag hrev in
+/-- **The digital simulation converges to the evolution of the Kogut–Susskind Hamiltonian**: as the
+number `n` of digital steps of time `t/n` grows (`z = -it`), their action on `|ψ⟩ ⊗ |e, …, e⟩` tends
+to `e^{-iHt} ⊗ |e, …, e⟩`, the error being at most `e^{11 |z| s} |z|² Σ_{i<j} ‖[H_i, H_j]‖/(2n)`
+with `s = Σ_k ‖H_k‖`. Source: arXiv:1607.08121, lines 449–452. -/
+theorem tendsto_digitalStep_pow_mul_attachKet [Nonempty M]
+    (hτ : ∀ v, sgn v ∈ (S.matter v).invariants) (t t' : (ZMod L × ZMod L) × Bool → ℂ)
+    (hK : K = KogutSusskind.linkHopping S K.electric K.electric_mem K.mass K.mass_mem
+      K.plaquette K.plaquetteCoupling t t') (z : ℂ) :
+    Tendsto (fun k : ℕ ↦ ‖digitalStep hL sgn K hQ t t' (z / k) ^ k *
+          attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) -
+        attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
+          exp (z • K.fermionicHamiltonian sgn)‖) atTop (𝓝 0) := by
+  set A := K.partHamiltonian sgn (torusPart hL)
+  have hN := normSum_nonneg A digitalOrder
+  have hC := commSum_nonneg A digitalOrder
+  refine squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _) ?_ (tendsto_const_div_atTop_nhds_zero_nat
+    (Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2))
+  filter_upwards [eventually_gt_atTop 0] with k hk
+  have hk1 : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hk
+  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL sgn K hQ hdiag hrev hτ t t' hK hk
+    (expBound_exp_normSum _ _ _) (Real.one_le_exp (by positivity))).trans ?_
+  have hexp : Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) ≤
+      Real.exp (11 * (‖z‖ * normSum A digitalOrder)) := by
+    rw [← Real.exp_nat_mul, Real.exp_le_exp, norm_div, Complex.norm_natCast]
+    calc ((8 * k + 3 : ℕ) : ℝ) * (‖z‖ / k * normSum A digitalOrder)
+        = (8 + 3 / k) * (‖z‖ * normSum A digitalOrder) := by
+          push_cast
+          field_simp
+      _ ≤ 11 * (‖z‖ * normSum A digitalOrder) := by
+          gcongr
+          linarith [div_le_self (by norm_num : (0 : ℝ) ≤ 3) hk1]
+  calc Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) / (2 * k) * ‖z‖ ^ 2 *
+        commSum A digitalOrder
+      ≤ Real.exp (11 * (‖z‖ * normSum A digitalOrder)) / (2 * k) * ‖z‖ ^ 2 *
+        commSum A digitalOrder := by gcongr
+    _ = _ := by field_simp
 
 end Torus
 

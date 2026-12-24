@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FiniteGroupFermion.HypercubicOpen
-import LGTLean.Reduction.Digital.TrotterBoundaryPairs
+import LGTLean.Models.FiniteGroupFermion.LatticeTrotter
 
 /-!
 # The Trotter bounds on the open hypercubic lattice in closed form
@@ -13,10 +13,9 @@ For the model of `LGTLean.Models.FiniteGroupFermion.HypercubicOpen` on the hyper
 `{0, …, L - 1}^d` with open boundary conditions, the lattice of arXiv:1804.02082 with
 `𝒩_links = d (L - 1) L^{d-1}` links (line 587), and the `2d` gauge–matter parts of the source
 (the links of one direction starting at even or at odd vertices, line 401 and `Trott`,
-line 560, in any order), the bounds of `LGTLean.Reduction.Digital.TrotterBoundary` and
-`LGTLean.Reduction.Digital.TrotterBoundaryPairs` evaluate in closed form, for every `d` and `L`:
-every plaquette has four links, every link lies in at most `4(d - 1)` plaquette terms, so that
-there are at most `(d - 1) 𝒩_links` plaquette terms, and the `2d` classes of links are matchings.
+line 560, in any order), the bounds of `LGTLean.Models.FiniteGroupFermion.LatticeTrotter` hold for
+every `d` and `L`: every plaquette has four links, every link lies in at most `4(d - 1)` plaquette
+terms, and the `2d` classes of links are matchings.
 
 * First order (`LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubicOpen`):
   `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε + M λ_GM + (2d - 1)/2 λ_GM²)`,
@@ -66,8 +65,6 @@ representation a character (`d_U = 1`). Documented in
 
 * `LGT.FiniteGroupFermion.two_mul_mul_card_filter_hypercubicOpenClass` — for `d ≥ 2` or `L`
   odd, every class has `𝒩_links/(2d)` links.
-* `LGT.FiniteGroupFermion.isMatchingSplittingLE_hypercubicOpenModel` — the `2d` parts are
-  matchings.
 * `LGT.FiniteGroupFermion.norm_exp_sub_trotter_le_hypercubicOpen` — the first-order bound.
 * `LGT.FiniteGroupFermion.norm_exp_sub_symmetricTrotter_le_hypercubicOpen` — the second-order
   bound.
@@ -122,39 +119,15 @@ theorem two_mul_mul_card_filter_hypercubicOpenClass (hdL : 2 ≤ d ∨ Odd L)
   rw [card_hypercubicOpenLink, ← heq]
   ring
 
-/-- **The plaquette terms through the links number at most `4(d - 1) 𝒩_links`**, in the reals;
-the count of the `[[B_p, E_e], ·]` triples of arXiv:1804.02082, lines 1159–1160. -/
-theorem sum_card_filter_mem_links_hypercubicOpenPlaquette_le :
-    ∑ e, ((univ.filter fun p ↦ e ∈ (hypercubicOpenPlaquette (L := L) (d := d) p).links).card :
-        ℝ) ≤ (Fintype.card (HypercubicOpenLink L d) : ℝ) * (4 * ((d : ℝ) - 1)) := by
-  refine (Finset.sum_le_sum fun e _ ↦ (Nat.cast_le (α := ℝ)).mpr
-    (card_filter_mem_links_hypercubicOpenPlaquette_le e)).trans_eq ?_
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simp
-  · rw [Nat.cast_mul, Nat.cast_sub hd]
-    push_cast
-    ring
-
-/-- **There are at most `(d - 1) 𝒩_links` plaquette terms**, against the
-`d (d - 1)(L - 1)² L^{d-2}` of the open lattice: four links on every plaquette, each in at most
-`4(d - 1)` plaquette terms. arXiv:1804.02082, `H_B` (line 155) and line 1160. -/
-theorem card_plaquettes_hypercubicOpen_le :
-    (Fintype.card (HypercubicOpenPlaquetteIndex L d) : ℝ) ≤
-      ((d : ℝ) - 1) * Fintype.card (HypercubicOpenLink L d) := by
-  have h := sum_card_filter_mem_links_hypercubicOpenPlaquette_le (L := L) (d := d)
-  have h4 : ∑ e, ((univ.filter fun p ↦
-      e ∈ (hypercubicOpenPlaquette (L := L) (d := d) p).links).card : ℝ) =
-        4 * Fintype.card (HypercubicOpenPlaquetteIndex L d) := by
-    simp only [Finset.card_filter, Nat.cast_sum]
-    rw [Finset.sum_comm]
-    simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_boole,
-      Finset.filter_mem_eq_inter, Finset.univ_inter, card_links_hypercubicOpenPlaquette,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    push_cast
-    ring
-  rw [h4] at h
-  linarith
+/-- Two links of one class with a common end point are equal. -/
+theorem eq_of_hypercubicOpenClass_eq {cls : HypercubicOpenLink L d → Fin (2 * d)}
+    (hcls : ∀ e e', cls e = cls e' ↔
+      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1)
+    (v : Fin d → Fin L) (e e' : HypercubicOpenLink L d)
+    (he : (hypercubicOpen L d).src e = v ∨ (hypercubicOpen L d).dst e = v)
+    (he' : (hypercubicOpen L d).src e' = v ∨ (hypercubicOpen L d).dst e' = v)
+    (h : cls e = cls e') : e = e' :=
+  eq_of_hypercubicOpenParity_eq he he' ((hcls e e').mp h).1 ((hcls e e').mp h).2
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ)
   (elec : Module.End ℂ (G →₀ ℂ))
@@ -167,81 +140,13 @@ local notation "𝕂" => hypercubicOpenModel (L := L) (d := d) c elec helec lamE
 /-- The gauge system of the model. -/
 local notation "𝕊" => hypercubicOpenSystem (L := L) (d := d) c
 
-omit [LinearOrder (Fin d → Fin L)] in
-/-- The links of a plaquette term of the model are those of its square, arXiv:1804.02082,
-`H_B` (line 155). -/
-theorem links_plaquette_hypercubicOpenModel (p : HypercubicOpenPlaquetteIndex L d) :
-    ((𝕂).plaquette p).2.links = (hypercubicOpenPlaquette p).links :=
-  rfl
+set_option quotPrecheck false in
+/-- The largest norm of an electric term. -/
+local notation "ε₀" => ⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖
 
-omit [LinearOrder (Fin d → Fin L)] in
-/-- The link of the bond of a link is the link itself, arXiv:1804.02082, `H_GM` (line 186). -/
-theorem bondLinks_hypercubicOpenModel (l : HypercubicOpenLink L d) :
-    (𝕂).bondLinks Prod.fst l = {l} := by
-  ext e
-  simp [KogutSusskind.bondLinks, hypercubicOpenModel, KogutSusskind.linkHopping,
-    Lattice.Path.links]
-
-/-- The end points of the bond of a link are the end points of the link, arXiv:1804.02082,
-`H_GM` (line 186). -/
-theorem bondVertices_hypercubicOpenModel (l : HypercubicOpenLink L d) :
-    (𝕂).bondVertices Prod.fst l = {(hypercubicOpen L d).src l, (hypercubicOpen L d).dst l} := by
-  ext v
-  simp [KogutSusskind.bondVertices, hypercubicOpenModel, KogutSusskind.linkHopping]
-  tauto
-
-omit [LinearOrder (Fin d → Fin L)] in
-/-- **Every plaquette term of the model has four links**, arXiv:1804.02082, `H_B` (line 155). -/
-theorem card_links_plaquette_hypercubicOpenModel (p : HypercubicOpenPlaquetteIndex L d) :
-    ((𝕂).plaquette p).2.links.card = 4 := by
-  rw [links_plaquette_hypercubicOpenModel]
-  exact card_links_hypercubicOpenPlaquette p
-
-omit [LinearOrder (Fin d → Fin L)] in
-/-- **Every link of the model lies in at most `4(d - 1)` plaquette terms**: the `4(d - 1)`
-plaquette terms through a link of arXiv:1804.02082, line 1160, fewer at the boundary. -/
-theorem card_filter_mem_links_plaquette_hypercubicOpenModel_le (e : HypercubicOpenLink L d) :
-    (univ.filter fun p ↦ e ∈ ((𝕂).plaquette p).2.links).card ≤ 4 * (d - 1) :=
-  card_filter_mem_links_hypercubicOpenPlaquette_le e
-
-/-- The end points of the unitary bond of a link are the end points of its bond term. -/
-theorem verts_hypercubicOpenBond_eq_bondVertices :
-    (fun l ↦ (hypercubicOpenBond c lamGM l).verts) = (𝕂).bondVertices Prod.fst := by
-  funext l
-  ext v
-  rw [bondVertices_hypercubicOpenModel]
-  simp [UnitaryBond.verts, linkBond]
-
-/-- **The gauge–matter parts of the source are matchings of the open hypercubic lattice**: for
-classes `cls` with the link sets of the source (the links of one direction starting at even or at
-odd vertices, arXiv:1804.02082, line 401), every vertex is an end point of at most one bond of
-each of the `2d` classes, different bonds have different end points, and three pairwise meeting
-bonds share an end point. -/
-theorem isMatchingSplittingLE_hypercubicOpenModel
-    {cls : HypercubicOpenLink L d → Fin (2 * d)}
-    (hcls : ∀ e e', cls e = cls e' ↔
-      e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) :
-    IsMatchingSplittingLE ((𝕂).bondVertices Prod.fst) cls where
-  card_ends l := by
-    rw [bondVertices_hypercubicOpenModel]
-    exact Finset.card_pair (hypercubicOpen_src_ne_dst l)
-  ends_injective l l' h := by
-    rw [bondVertices_hypercubicOpenModel, bondVertices_hypercubicOpenModel] at h
-    have h' := congrArg (fun s : Finset (Fin d → Fin L) ↦ (s : Set (Fin d → Fin L))) h
-    simp only [Finset.coe_pair] at h'
-    exact eq_of_hypercubicOpen_pair_eq h'
-  triangle l l' l'' h₁ h₂ h₃ := by
-    rw [← verts_hypercubicOpenBond_eq_bondVertices c elec helec lamE lamB lamGM m] at *
-    convert UnitaryBond.inter_nonempty_of_coloring (bond := hypercubicOpenBond c lamGM)
-      hypercubicOpenParity (fun e ↦ hypercubicOpenParity_src_ne_dst e) l l' l'' h₁ h₂ h₃
-  star_le v k := by
-    rw [Finset.card_le_one]
-    intro l hl l' hl'
-    simp only [mem_filter, mem_univ, true_and, bondVertices_hypercubicOpenModel, mem_insert,
-      mem_singleton] at hl hl'
-    obtain ⟨hdir, hpar⟩ := (hcls l l').mp (hl.2.trans hl'.2.symm)
-    exact eq_of_hypercubicOpenParity_eq (hl.1.imp Eq.symm Eq.symm) (hl'.1.imp Eq.symm Eq.symm)
-      hdir hpar
+set_option quotPrecheck false in
+/-- The largest norm of a magnetic term. -/
+local notation "β₀" => ⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖
 
 variable (hlamE : star lamE = lamE) (hm : star m = m)
   (helecH : ∀ g g' : G, elec (Finsupp.single g' 1) g = star (elec (Finsupp.single g 1) g'))
@@ -262,55 +167,21 @@ theorem norm_exp_sub_trotter_le_hypercubicOpen
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        (NormedSpace.exp ((-Complex.I * (t / N : ℝ)) •
-            ∑ p, (𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2) *
-          NormedSpace.exp ((-Complex.I * (t / N : ℝ)) • (𝕊).electric (𝕂).electric) *
-          NormedSpace.exp ((-Complex.I * (t / N : ℝ)) • ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
-          (List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / N : ℝ)) •
-            (𝕂).gaugeMatter (fun _ ↦ parity ℂ) Prod.fst cls i)).prod) ^ N‖ ≤
+        ProductFormula.lieEvolution ((𝕂).splitting (fun _ ↦ parity ℂ) Prod.fst cls)
+          (List.finRange _).reverse t N‖ ≤
       t ^ 2 * ((d * (L - 1) * L ^ (d - 1) : ℕ) : ℝ) / N *
-        (4 * (d - 1) * (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) *
-            (⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖) +
-          ‖lamGM‖ * (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) + ‖m‖ * ‖lamGM‖ +
+        (4 * (d - 1) * ε₀ * β₀ + ‖lamGM‖ * ε₀ + ‖m‖ * ‖lamGM‖ +
           (2 * d - 1) / 2 * ‖lamGM‖ ^ 2) := by
-  have h := KogutSusskind.norm_exp_sub_trotter_fermionic_le_unitaryBond (K := 𝕂)
-    (grp := Prod.fst) cls (fun v ↦ isJWString_parity c _) (fun v ↦ isCAR c _)
-    (star_jwAnnihilation (isSelfAdjointString_hypercubicOpen c)
-      (isAdjointMatter_hypercubicOpen c))
-    (isCoefficientAlgebra_linkDiagonalAlgebra (isLinkDiagonal_hypercubicOpen c))
-    (hypercubicOpenBond c lamGM) (bondTerm_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    (fun _ _ h ↦ eq_of_verts_hypercubicOpenBond_eq c lamGM h)
-    (mass_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    ((𝕊).linkEntriesCommute_of_isGroupElementBasis (isGroupElementBasis_hypercubicOpen c))
-    (isHermitian_magnetic_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (isHermitian_electric_hypercubicOpen c elec helec lamE lamB lamGM m hlamE hm helecH)
-    (isHermitian_mass_hypercubicOpen c elec helec lamE lamB lamGM m hlamE hm helecH)
-    (norm_electric_le_iSup_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (norm_magnetic_le_iSup_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (M := ‖m‖) (lam := ‖lamGM‖) (norm_mul_hypercubicOpenStaggeredSign_le m) (fun _ ↦ le_rfl)
-    t hN
-  have hP := sum_card_filter_mem_links_hypercubicOpenPlaquette_le (L := L) (d := d)
-  have hmeet := KogutSusskind.sum_card_meet_lt_le (𝕂) Prod.fst cls
-    (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    (by convert isMatchingSplittingLE_hypercubicOpenModel c elec helec lamE lamB lamGM m hcls)
-  rw [Fintype.card_unit, Nat.cast_one,
-    KogutSusskind.sum_card_bondLinks (𝕂) Prod.fst
-      (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)] at h
-  rw [← card_links_hypercubicOpen]
-  refine h.trans ?_
-  set β := ⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖
-  set ε := ⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖
-  set E := (Fintype.card (HypercubicOpenLink L d) : ℝ)
-  have hβ : 0 ≤ β := Real.iSup_nonneg fun _ ↦ norm_nonneg _
-  have hε : 0 ≤ ε := Real.iSup_nonneg fun _ ↦ norm_nonneg _
-  have hq : ((2 * d : ℕ) : ℝ) - 1 = 2 * d - 1 := by push_cast; ring
-  rw [hq] at hmeet
-  have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  have hA : 0 ≤ 2 * ε * β := mul_nonneg (mul_nonneg zero_le_two hε) hβ
-  refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add (add_le_add
-    (mul_le_mul_of_nonneg_left hP hA) le_rfl) le_rfl)
-    (mul_le_mul_of_nonneg_left hmeet (by positivity))) (by positivity)).trans_eq ?_
-  field_simp
+  refine (norm_exp_sub_trotter_le_card_links c elec helec lamGM hypercubicOpenParity_src_ne_dst
+    (fun _ _ ↦ eq_of_hypercubicOpen_pair_eq) (isPlaquetteReversal_hypercubicOpen G lamB) hlamE hm
+    helecH (eq_of_hypercubicOpenClass_eq hcls) card_filter_mem_links_hypercubicOpenPlaquette_le t
+    hN).trans_eq ?_
+  rw [card_links_hypercubicOpen]
+  rcases cast_four_mul_sub_one d with hd | hd
+  · rw [hd]
+    push_cast
+    ring
+  · simp [hd]
 
 include hlamE hm helecH in
 /-- **The second-order Trotter error on the open hypercubic lattice with the constants of the
@@ -325,7 +196,7 @@ coefficients: `32(d - 1)` of `β ε²` and `16(d - 1)²` of `β² ε` (lines 115
 (lines 1163–1164), `(2d - 1)((4d - 1)/3 + 1/2)` of `λ³` (lines 1171–1180), plus the two triples
 `8(d - 1) β ε λ_GM` and `2 ε M λ_GM` that the source omits. For `d ≤ 1` the classes are
 counted by meeting pairs, each carrying at most three triples of three bonds
-(`KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_le_two`); for `d ≥ 2` they have
+(`KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le`); for `d ≥ 2` they have
 `𝒩_links/(2d)` links each. -/
 theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
@@ -333,110 +204,25 @@ theorem norm_exp_sub_symmetricTrotter_le_hypercubicOpen
       e.1.2 = e'.1.2 ∧ hypercubicOpenParity e.1.1 = hypercubicOpenParity e'.1.1) (t : ℝ)
     {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        (NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-            ∑ p, (𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2) *
-          NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) • (𝕊).electric (𝕂).electric) *
-            NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-              ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
-              (List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-                (𝕂).gaugeMatter (fun _ ↦ parity ℂ) Prod.fst cls i)).prod *
-          ((List.ofFn fun i ↦ NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-              (𝕂).gaugeMatter (fun _ ↦ parity ℂ) Prod.fst cls i)).reverse.prod *
-            NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-              ∑ v, (𝕊).matterEmb v ((𝕂).mass v)) *
-              NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) • (𝕊).electric (𝕂).electric) *
-                NormedSpace.exp ((-Complex.I * (t / (2 * N) : ℝ)) •
-                  ∑ p, (𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2))) ^ N‖ ≤
+        ProductFormula.strangEvolution ((𝕂).splitting (fun _ ↦ parity ℂ) Prod.fst cls)
+          (List.finRange _) t N‖ ≤
       |t| ^ 3 * ((d * (L - 1) * L ^ (d - 1) : ℕ) : ℝ) / (6 * N ^ 2) *
-        ((d - 1) * (32 * (⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖) *
-              (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) ^ 2 +
-            8 * (⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖) *
-              (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) * ‖lamGM‖ +
-            16 * (d - 1) *
-              (⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖) ^ 2 *
-              (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖)) +
-          2 * (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) * ‖m‖ * ‖lamGM‖ +
-          2 * (4 * d - 1) * (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) * ‖lamGM‖ ^ 2 +
-          (⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖) ^ 2 * ‖lamGM‖ +
+        ((d - 1) * (32 * β₀ * ε₀ ^ 2 + 8 * β₀ * ε₀ * ‖lamGM‖ + 16 * (d - 1) * β₀ ^ 2 * ε₀) +
+          2 * ε₀ * ‖m‖ * ‖lamGM‖ + 2 * (4 * d - 1) * ε₀ * ‖lamGM‖ ^ 2 + ε₀ ^ 2 * ‖lamGM‖ +
           4 * d * ‖m‖ * ‖lamGM‖ ^ 2 + ‖m‖ ^ 2 * ‖lamGM‖ +
           (2 * d - 1) * ((4 * d - 1) / 3 + 1 / 2) * ‖lamGM‖ ^ 3) := by
-  have h := KogutSusskind.norm_exp_sub_symmetricTrotter_fermionic_le_vanishingNested (K := 𝕂)
-    (grp := Prod.fst) cls (fun v ↦ isJWString_parity c _) (fun v ↦ isCAR c _)
-    (star_jwAnnihilation (isSelfAdjointString_hypercubicOpen c)
-      (isAdjointMatter_hypercubicOpen c))
-    (isCoefficientAlgebra_linkDiagonalAlgebra (isLinkDiagonal_hypercubicOpen c))
-    (hypercubicOpenBond c lamGM) (bondTerm_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    (fun _ _ h ↦ eq_of_verts_hypercubicOpenBond_eq c lamGM h)
-    (fun l l' l'' ↦ UnitaryBond.inter_nonempty_of_coloring hypercubicOpenParity
-      (fun e ↦ hypercubicOpenParity_src_ne_dst e) l l' l'')
-    (mass_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    ((𝕊).linkEntriesCommute_of_isGroupElementBasis (isGroupElementBasis_hypercubicOpen c))
-    (isHermitian_magnetic_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (isHermitian_electric_hypercubicOpen c elec helec lamE lamB lamGM m hlamE hm helecH)
-    (isHermitian_mass_hypercubicOpen c elec helec lamE lamB lamGM m hlamE hm helecH)
-    (norm_electric_le_iSup_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (norm_magnetic_le_iSup_hypercubicOpen c elec helec lamE lamB lamGM m)
-    (M := ‖m‖) (lam := ‖lamGM‖) (norm_mul_hypercubicOpenStaggeredSign_le m) (fun _ ↦ le_rfl)
-    t hN
-  set β := ⨆ p, ‖(𝕂).plaquetteCoupling p • (𝕊).wilsonLoop ((𝕂).plaquette p).2‖
-  set ε := ⨆ e, ‖(𝕊).linkEmb e ((𝕂).electric e)‖
-  have hβ : 0 ≤ β := Real.iSup_nonneg fun _ ↦ norm_nonneg _
-  have hε : 0 ≤ ε := Real.iSup_nonneg fun _ ↦ norm_nonneg _
-  have hle := KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_le_of_or (𝕂) Prod.fst cls
-    hβ hε (norm_nonneg m) (norm_nonneg lamGM) (Nat.cast_nonneg (Fintype.card Unit))
-    (card_links_plaquette_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    (card_filter_mem_links_plaquette_hypercubicOpenModel_le c elec helec lamE lamB lamGM m)
-    (bondLinks_hypercubicOpenModel c elec helec lamE lamB lamGM m)
-    (by convert isMatchingSplittingLE_hypercubicOpenModel c elec helec lamE lamB lamGM m hcls)
-    (by
-      rcases Nat.lt_or_ge d 2 with hd | hd
-      · exact Or.inr (by omega)
-      · exact Or.inl (two_mul_mul_card_filter_hypercubicOpenClass (Or.inl hd) hcls))
-  rw [verts_hypercubicOpenBond_eq_bondVertices c elec helec lamE lamB lamGM m] at h
-  refine h.trans ((mul_le_mul_of_nonneg_left hle (by positivity)).trans (sub_nonneg.mp ?_))
-  have hP := card_plaquettes_hypercubicOpen_le (L := L) (d := d)
-  set P := (Fintype.card (HypercubicOpenPlaquetteIndex L d) : ℝ)
-  have hE := card_links_hypercubicOpen (L := L) (d := d)
-  set E := (Fintype.card (HypercubicOpenLink L d) : ℝ)
-  rw [← hE, Fintype.card_unit, Nat.cast_one]
-  have hρ : P * ((4 * (d - 1) : ℕ) : ℝ) ≤ 4 * ((d : ℝ) - 1) ^ 2 * E := by
-    have hE0 : 0 ≤ E := Nat.cast_nonneg _
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · norm_num
-      positivity
-    · rw [Nat.cast_mul, Nat.cast_sub hd]
-      push_cast
-      have hd1 : (0 : ℝ) ≤ d - 1 := by
-        have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-        linarith
-      nlinarith [mul_le_mul_of_nonneg_left hP hd1]
-  have hsub : 0 ≤ (64 * β * ε ^ 2 + 16 * β * ε * ‖lamGM‖) * (((d : ℝ) - 1) * E - P) +
-      8 * β ^ 2 * ε * (4 * ((d : ℝ) - 1) ^ 2 * E - P * ((4 * (d - 1) : ℕ) : ℝ)) := by
-    have := norm_nonneg lamGM
-    refine add_nonneg (mul_nonneg (by positivity) (by linarith)) (mul_nonneg ?_ (by linarith))
-    exact mul_nonneg (mul_nonneg (by positivity) (by positivity)) hε
-  have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  have key : |t| ^ 3 * E / (6 * N ^ 2) *
-        ((d - 1) * (32 * β * ε ^ 2 + 8 * β * ε * ‖lamGM‖ + 16 * (d - 1) * β ^ 2 * ε) +
-          2 * ε * ‖m‖ * ‖lamGM‖ + 2 * (4 * d - 1) * ε * ‖lamGM‖ ^ 2 + ε ^ 2 * ‖lamGM‖ +
-          4 * d * ‖m‖ * ‖lamGM‖ ^ 2 + ‖m‖ ^ 2 * ‖lamGM‖ +
-          (2 * d - 1) * ((4 * d - 1) / 3 + 1 / 2) * ‖lamGM‖ ^ 3) -
-      |t| ^ 3 / (12 * N ^ 2) *
-        (P * (64 * β * ε ^ 2 + 16 * β * ε * ‖lamGM‖ * 1 +
-            8 * ((4 * (d - 1) : ℕ) : ℝ) * β ^ 2 * ε) +
-          E * (4 * ε * ‖m‖ * ‖lamGM‖ * 1 + 4 * (2 * ((2 * d : ℕ) : ℝ) - 1) * ε * ‖lamGM‖ ^ 2 *
-            1 ^ 2 + 2 * ε ^ 2 * ‖lamGM‖ * 1) +
-          2 * E * (2 * ((2 * d : ℕ) : ℝ) * ‖m‖ * ‖lamGM‖ ^ 2 * 1 + ‖m‖ ^ 2 * ‖lamGM‖ * 1) +
-          2 * E * ((((2 * d : ℕ) : ℝ) - 1) * ((2 * ((2 * d : ℕ) : ℝ) - 1) / 3 + 1 / 2)) *
-            ‖lamGM‖ ^ 3 * 1) =
-      |t| ^ 3 / (12 * N ^ 2) *
-        ((64 * β * ε ^ 2 + 16 * β * ε * ‖lamGM‖) * (((d : ℝ) - 1) * E - P) +
-          8 * β ^ 2 * ε * (4 * ((d : ℝ) - 1) ^ 2 * E - P * ((4 * (d - 1) : ℕ) : ℝ))) := by
+  refine (norm_exp_sub_symmetricTrotter_le_card_links c elec helec lamGM
+    hypercubicOpenParity_src_ne_dst (fun _ _ ↦ eq_of_hypercubicOpen_pair_eq)
+    (isPlaquetteReversal_hypercubicOpen G lamB) hlamE hm helecH (eq_of_hypercubicOpenClass_eq hcls)
+    card_filter_mem_links_hypercubicOpenPlaquette_le card_links_hypercubicOpenPlaquette
+    ((le_or_gt 2 d).imp (fun hd ↦ two_mul_mul_card_filter_hypercubicOpenClass (.inl hd) hcls)
+      fun hd ↦ by omega) t hN).trans_eq ?_
+  rw [card_links_hypercubicOpen]
+  rcases cast_four_mul_sub_one d with hd | hd
+  · rw [hd]
     push_cast
-    field_simp
     ring
-  rw [key]
-  exact mul_nonneg (by positivity) hsub
+  · simp [hd]
 
 end FiniteGroupFermion
 
