@@ -29,7 +29,7 @@ plus bounded terms. The norm of a Wilson loop is at most `2`.
 **Scope restriction (finite lattice):** the source works on the infinite lattice, at order zero in
 the magnetic term. See `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
-Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`; of the strong-coupling picture: lines
+Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`; of the strong-coupling picture: lines
 1075–1157. The bounds with the magnetic term are ours.
 -/
 

@@ -34,7 +34,7 @@ This file mentions no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, section "Local Schrieffer-Wolff trasformation", lines 1799–2145: the
-generators, `DFFR-method` (line 1874); the bound of the remainder, `tr_error` (line 1968) and
+generators, `DFFR-method` (line 1889); the bound of the remainder, `tr_error` (line 1968) and
 Lemma `lemma:v` (line 1975). There `H₀` is a sum of terms on single sites of a finite-dimensional
 spin system, `V` a sum of two-site terms, the order is arbitrary and the constants are not computed;
 the generator of the second-order transformation is `T₁ + T₂` in place of the product of two

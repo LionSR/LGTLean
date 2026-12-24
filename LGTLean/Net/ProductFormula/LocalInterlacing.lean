@@ -156,32 +156,14 @@ theorem not_dvd_sum_pow_mul {V : Type*} [Fintype V] {χ : V → ℕ} {m w : ℕ}
   classical
   have h1 : ∑ v, ((w : ℤ) + 1) ^ χ v * q v = ∑ v ∈ Z, ((w : ℤ) + 1) ^ χ v * q v :=
     (sum_subset (subset_univ Z) fun v _ hv ↦ by rw [hq0 v hv, mul_zero]).symm
-  have h2 : ∑ v ∈ Z, ((w : ℤ) + 1) ^ χ v * q v ≠ 0 := fun h2 ↦ hq (funext fun v ↦ by
-    by_cases hv : v ∈ Z
-    · exact LGT.eq_zero_of_sum_pow_mul_eq_zero χ Z hZ q
-        (fun u _ ↦ (hqw u).trans_lt (lt_add_one _)) h2 v hv
-    · exact hq0 v hv)
-  have h3 : |∑ v ∈ Z, ((w : ℤ) + 1) ^ χ v * q v| < ((w : ℤ) + 1) ^ m := by
-    have h4 : ∑ v ∈ Z, ((w : ℤ) + 1) ^ χ v ≤ ∑ i ∈ range m, ((w : ℤ) + 1) ^ i := by
-      rw [← sum_image (f := fun i ↦ ((w : ℤ) + 1) ^ i) hZ]
-      exact sum_le_sum_of_subset_of_nonneg
-        (fun i hi ↦ by obtain ⟨v, -, rfl⟩ := mem_image.1 hi; exact mem_range.2 (hχ v))
-        fun _ _ _ ↦ by positivity
-    have h5 := geom_sum_mul ((w : ℤ) + 1) m
-    rw [add_sub_cancel_right] at h5
-    calc _ ≤ ∑ v ∈ Z, ((w : ℤ) + 1) ^ χ v * w := (abs_sum_le_sum_abs _ _).trans
-          (sum_le_sum fun v _ ↦ by
-            rw [abs_mul, abs_of_nonneg (by positivity)]
-            exact mul_le_mul_of_nonneg_left (hqw v) (by positivity))
-      _ ≤ (∑ i ∈ range m, ((w : ℤ) + 1) ^ i) * w := by
-          rw [← sum_mul]
-          exact mul_le_mul_of_nonneg_right h4 (by positivity)
-      _ < _ := by rw [h5]; exact sub_one_lt _
   rw [h1]
-  intro h4
-  refine h2 (Int.eq_zero_of_abs_lt_dvd h4 ?_)
-  push_cast
-  exact h3
+  intro h2
+  push_cast at h2
+  refine hq (funext fun v ↦ ?_)
+  by_cases hv : v ∈ Z
+  · exact LGT.eq_zero_of_dvd_sum_pow_mul χ Z hZ (fun u _ ↦ hχ u) q
+      (fun u _ ↦ (hqw u).trans_lt (lt_add_one _)) h2 v hv
+  · exact hq0 v hv
 
 /-- **Two angles on a bipartite lattice.** Let `χ` colour the sites with two colours, and let the
 charge `q` be odd at two sites of different colours and zero at the others, as for a term that moves

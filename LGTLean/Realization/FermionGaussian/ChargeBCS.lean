@@ -121,7 +121,7 @@ variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
 /-! ### Changes of modes that preserve the charge -/
 
 /-- **A change of modes that does not mix the negative with the positive modes commutes with the
-gauge transformations** `e^{iφG}`. Source: arXiv:1507.08837, `CanTrans`, lines 2043–2063
+gauge transformations** `e^{iφG}`. Source: arXiv:1507.08837, `eq:CanTrans`, lines 2043–2056
 (`[𝒰, V_0] = 0`). -/
 theorem commute_secondQ_fromBlocks_phase (U : Matrix m m ℂ) (W : Matrix k k ℂ) (φ : ℝ) :
     Commute (secondQ (fromBlocks U 0 0 W)) (phase (gaussCharge m k) φ) := by

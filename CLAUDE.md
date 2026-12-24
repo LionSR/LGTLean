@@ -113,7 +113,10 @@ this file is silent, TNLean's `CLAUDE.md` and `docs/` apply.
   and equation, theorem or line range. Never cite from memory: open the source,
   or confirm the bibliographic data and the statement by a search, and give a
   theorem or section number only if it was seen. What cannot be checked is
-  described without a reference.
+  described without a reference. Every cited arXiv source is listed in
+  `scripts/fetch_papers.py` and `Papers/NOTICE.md`; after fetching the sources
+  run `python3 scripts/check_citations.py`, which compares labels, versions and
+  line numbers with them, before a commit that changes a citation.
 - **No Lean test fixtures**: no test libraries and no per-theorem
   `#print axioms` or `#guard_msgs` files.
 

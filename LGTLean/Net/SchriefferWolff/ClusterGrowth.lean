@@ -22,14 +22,16 @@ The Schrieffer–Wolff transformation for infinitely many clusters,
   such that a bounded solution of the first-order equation `[S, T] = ε (V - 𝒟 V)` forces
   `|ε| ω_n ≤ ‖S‖ (ω_{n+1} - ω_n)` for all `n`
   (`ManyBody.exists_symmetric_forall_le_of_solution`), that is, `ω_{n+1} ≥ (1 + |ε| / ‖S‖) ω_n`.
-* **What fails without growth.** For the levels `n + 1`, with all gaps equal to `1`, the first-order
-  equation has no bounded solution for any `ε ≠ 0`
+* **What fails without growth.** If the levels do not grow geometrically, the first-order equation
+  for a certain `V` has no bounded solution for any `ε ≠ 0`
   (`ManyBody.exists_symmetric_not_exists_solution`). The operator `T + ε V` is self-adjoint on the
-  domain of `T` for small `ε`; the statement concerns the generator, not `T + ε V`. A gap that is
-  bounded below does not suffice, since the entries of `V` between neighbouring levels grow with the
-  energy.
+  domain of `T` for small `ε`; the statement concerns the generator, not `T + ε V`. Examples are the
+  levels `n + 1`, with all gaps equal to `1`, and `(n + 1)²`, with gaps that grow without bound
+  (`ManyBody.exists_succ_pow_lt`). The matrix of `V` has entries between neighbouring levels only:
+  a band structure does not help, since these entries grow like the energy, and the gaps do not.
 
-For bounded `T` and `V` a uniform gap suffices, see `LGTLean.Net.SchriefferWolff.SplittingSpectral`.
+For bounded `V`, and for `V` bounded relative to the square root of `T`, a uniform gap of the levels
+and of their square roots suffices, see `LGTLean.Net.SchriefferWolff.SeparatedLevels`.
 
 The clusters of a diagonal operator on `ℓ²`, with any degeneracy, and of an operator with an
 orthonormal basis of eigenvectors are `ManyBody.isClusterSplitting_diagonalOperator` and
@@ -184,7 +186,7 @@ theorem IsClusterSplitting.of_hilbertBasis (hT : IsSelfAdjoint T)
   have h1 : ∀ n {x y}, (x, y) ∈ T.graph → ⟪u n, y⟫_ℂ = ω n * ⟪u n, x⟫_ℂ := fun n x y hxy ↦ by
     have h2 := hT.mem_graph_iff_inner.mp hxy _ _ (hu n)
     rw [inner_smul_left, Complex.conj_ofReal] at h2
-    first | exact h2 | exact h2.symm
+    exact h2.symm
   refine ⟨⟨fun n ↦ ?_, fun {j k} hjk ↦ ?_, fun {x} hx ↦ ?_⟩, fun n x y hxy ↦ ?_,
     fun _ ↦ le_rfl, fun n x y hxy hx ↦ ?_⟩
   · exact InnerProductSpace.isStarProjection_rankOne_self (hn n)
@@ -337,23 +339,23 @@ theorem exists_symmetric_forall_le_of_solution {u : HilbertBasis ℕ ℂ E} {ω 
     rw [hn, one_mul]
     exact (S.le_opNorm _).trans_eq (by rw [hn, mul_one])
 
-/-- **Without growth there is no bounded generator.** For the number operator, with the levels
-`n + 1` and all gaps equal to `1`, there is a symmetric `V` with `‖V x‖ ≤ 2 ‖T x‖` such that the
+/-- **Without geometric growth there is no bounded generator.** Let the levels
+`0 < ω_0 ≤ ω_1 ≤ …` violate `ω_{n+1} ≥ (1 + η) ω_n` for some `n`, for every `η > 0`. There is a
+symmetric `V` with `‖V x‖ ≤ 2 ‖T x‖`, which couples neighbouring levels only, such that the
 first-order equation of the Schrieffer–Wolff transformation for `ε V` has no bounded solution for
-any `ε ≠ 0`, however small. -/
-theorem exists_symmetric_not_exists_solution :
-    ∃ (u : HilbertBasis ℕ ℂ ℓ²(ℕ, ℂ)) (hu : ∀ n, (u n, ((n + 1 : ℝ) : ℂ) • u n) ∈
-        (diagonalOperator fun n : ℕ ↦ (n + 1 : ℝ)).graph)
-      (V : (diagonalOperator fun n : ℕ ↦ (n + 1 : ℝ)).domain →ₗ[ℂ] ℓ²(ℕ, ℂ)),
-      (∀ x y : (diagonalOperator fun n : ℕ ↦ (n + 1 : ℝ)).domain,
-        ⟪V x, y⟫_ℂ = ⟪(x : ℓ²(ℕ, ℂ)), V y⟫_ℂ) ∧
-      (∀ x, ‖V x‖ ≤ 2 * ‖diagonalOperator (fun n : ℕ ↦ (n + 1 : ℝ)) x‖) ∧
+any `ε ≠ 0`, however small. Gaps that are bounded below, or even grow, do not help; see
+`ManyBody.exists_succ_pow_lt` for the levels `(n + 1)^p`. -/
+theorem exists_symmetric_not_exists_solution {ω : ℕ → ℝ} (h0 : 0 < ω 0) (hω : Monotone ω)
+    (hg : ∀ η > 0, ∃ n, ω (n + 1) < (1 + η) * ω n) :
+    ∃ (u : HilbertBasis ℕ ℂ ℓ²(ℕ, ℂ)) (hu : ∀ n, (u n, (ω n : ℂ) • u n) ∈
+        (diagonalOperator ω).graph) (V : (diagonalOperator ω).domain →ₗ[ℂ] ℓ²(ℕ, ℂ)),
+      (∀ x y : (diagonalOperator ω).domain, ⟪V x, y⟫_ℂ = ⟪(x : ℓ²(ℕ, ℂ)), V y⟫_ℂ) ∧
+      (∀ x, ‖V x‖ ≤ 2 * ‖diagonalOperator ω x‖) ∧
       ∀ ε : ℂ, ε ≠ 0 → ¬∃ S : ℓ²(ℕ, ℂ) →L[ℂ] ℓ²(ℕ, ℂ), ∀ j k : ℕ, j ≠ k →
-        (((k + 1 : ℝ) : ℂ) - ((j + 1 : ℝ) : ℂ)) * ⟪u j, S (u k)⟫_ℂ =
+        ((ω k : ℂ) - ω j) * ⟪u j, S (u k)⟫_ℂ =
           ε * ⟪u j, V ⟨u k, LinearPMap.mem_domain_of_mem_graph (hu k)⟩⟫_ℂ := by
   let u : HilbertBasis ℕ ℂ ℓ²(ℕ, ℂ) := ⟨LinearIsometryEquiv.refl ℂ _⟩
-  have hu : ∀ n, (u n, ((n + 1 : ℝ) : ℂ) • u n) ∈
-      (diagonalOperator fun n : ℕ ↦ (n + 1 : ℝ)).graph := fun n ↦ by
+  have hu : ∀ n, (u n, (ω n : ℂ) • u n) ∈ (diagonalOperator ω).graph := fun n ↦ by
     have h1 : u n = lp.single 2 n 1 := (u.repr_symm_single n).symm
     rw [h1, mem_graph_diagonalOperator]
     intro k
@@ -362,15 +364,34 @@ theorem exists_symmetric_not_exists_solution :
       rfl
     · rw [lp.coeFn_smul, Pi.smul_apply, lp.single_apply_ne _ _ _ hk, mul_zero, smul_zero]
   obtain ⟨V, h1, h2, h3⟩ := exists_symmetric_forall_le_of_solution
-    (isSelfAdjoint_diagonalOperator _) hu (by norm_num) (fun j k hjk ↦ by
-      have : (j : ℝ) ≤ k := by exact_mod_cast hjk
-      linarith)
+    (isSelfAdjoint_diagonalOperator _) hu h0 hω
   refine ⟨u, hu, V, h1, h2, fun ε hε ⟨S, hS⟩ ↦ ?_⟩
-  obtain ⟨n, hn⟩ := exists_nat_gt (‖S‖ / ‖ε‖)
+  have hε' : 0 < ‖ε‖ := norm_pos_iff.mpr hε
+  obtain ⟨n, hn⟩ := hg (‖ε‖ / (‖S‖ + 1)) (by positivity)
   have h4 := h3 S ε hS n
-  rw [div_lt_iff₀ (norm_pos_iff.mpr hε)] at hn
-  push_cast at h4
-  nlinarith [norm_nonneg ε]
+  have h5 : 0 < ω n := h0.trans_le (hω (Nat.zero_le n))
+  have h6 : (‖S‖ + 1) * (ω (n + 1) - ω n) < ‖ε‖ * ω n := by
+    have h7 : ω (n + 1) - ω n < ‖ε‖ / (‖S‖ + 1) * ω n := by linarith
+    calc _ < (‖S‖ + 1) * (‖ε‖ / (‖S‖ + 1) * ω n) := by gcongr
+      _ = _ := by field_simp
+  have h7 := hω n.le_succ
+  linarith [sub_nonneg.mpr h7]
+
+/-- The levels `(n + 1)^p`, for instance `(n + 1)²` with the growing gaps `2 n + 3`, do not grow
+geometrically. -/
+theorem exists_succ_pow_lt (p : ℕ) {η : ℝ} (hη : 0 < η) :
+    ∃ n : ℕ, (((n + 1 : ℕ) : ℝ) + 1) ^ p < (1 + η) * ((n : ℝ) + 1) ^ p := by
+  have h1 : Filter.Tendsto (fun n : ℕ ↦ (1 + 1 / ((n : ℝ) + 1)) ^ p) Filter.atTop (nhds 1) := by
+    simpa using ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_add 1).pow p
+  obtain ⟨n, hn⟩ := (h1.eventually_lt_const (by linarith : (1 : ℝ) < 1 + η)).exists
+  refine ⟨n, ?_⟩
+  have h2 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  calc _ = (1 + 1 / ((n : ℝ) + 1)) ^ p * ((n : ℝ) + 1) ^ p := by
+        rw [← mul_pow]
+        congr 1
+        push_cast
+        field_simp
+    _ < _ := by gcongr
 
 end Necessity
 

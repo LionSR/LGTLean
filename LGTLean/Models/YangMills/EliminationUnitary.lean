@@ -30,7 +30,7 @@ bases of the matter, the transformations of `LGTLean.Models.YangMills.GaugeRemov
 The statements are about the representative functions; an isometry with dense range extends to a
 unitary map of the completions.
 
-Source: arXiv:1805.05190, section "Decoupling the gauge degrees of freedom", lines 227–241, where
+Source: arXiv:1805.05190, section "Decoupling the gauge field", lines 227–241, where
 `Θ` is called unitary, for the open chain.
 -/
 
