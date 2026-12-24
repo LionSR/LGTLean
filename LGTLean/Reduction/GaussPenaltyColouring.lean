@@ -65,21 +65,22 @@ every `G_u` lie in an interval of length less than `m`. There are integer coeffi
 `H = Σ_i h_i` whose terms are localized in sets `T_i` connected in `Γ`, with
 `Σ_{i : v ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every vertex, for `ln 2 / 2 ≤ κ' < κ₀`, for all
 `λ ≥ κ' (R + 1) λ₁ / ln 2` with `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`, at every vertex `v` and for all
-times `t`,
-`‖τ_t(G_v) - G_v‖ ≤ 2 ‖G_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 10 |t| J e^{-κ' (R + 1)})`. -/
-theorem exists_linear_protection (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
+times `t`, for every `K` in the region `{v}` that commutes with all operators commuting with `G_v`,
+`‖τ_t(K) - K‖ ≤ 2 ‖K‖ ((λ₁ / λ) e^{κ₀ - κ'} + 10 |t| J e^{-κ' (R + 1)})`. -/
+theorem exists_linear_protection_of_commute (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
     (hN : ∀ x, #(graphBall Γ x (R - 1)) ≤ N) :
     ∃ c : V → ℤ, (∀ v, 1 ≤ c v ∧ c v ≤ m ^ (N - 1)) ∧
       ∀ {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A} {κ₀ κ' lam J : ℝ},
         star (gather T h) = gather T h → (∀ i, h i ∈ 𝔄.region (T i)) →
         (∀ i, IsConnectedIn Γ (T i)) → 0 < lam → Real.log 2 ≤ 2 * κ' → κ' < κ₀ → 0 ≤ J →
         (∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J) →
-        κ' * (R + 1) / Real.log 2 * energyScale J κ₀ κ' ≤ lam → ∀ (v : V) (t : ℝ),
-        ‖flow (lam • ∑ u, (c u : ℝ) • G u + ∑ i, h i) t (G v) - G v‖ ≤
-          2 * ‖G v‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') +
+        κ' * (R + 1) / Real.log 2 * energyScale J κ₀ κ' ≤ lam → ∀ {v : V} {K : A},
+        K ∈ 𝔄.region {v} → (∀ X, Commute X (G v) → Commute X K) → ∀ t : ℝ,
+        ‖flow (lam • ∑ u, (c u : ℝ) • G u + ∑ i, h i) t K - K‖ ≤
+          2 * ‖K‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') +
             10 * |t| * J * Real.exp (-(κ' * (R + 1)))) := by
   obtain ⟨c, hc, hsep⟩ := exists_separates hG.hasIntegerSpectrum hm1 hm Γ hN
-  refine ⟨c, hc, fun {ι _ T h κ₀ κ' lam J} hs hh hT hl hκ' hκ hJ0 hJ hlam v t ↦ ?_⟩
+  refine ⟨c, hc, fun {ι _ T h κ₀ κ' lam J} hs hh hT hl hκ' hκ hJ0 hJ hlam v K hK hKG t ↦ ?_⟩
   have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hκ0 : 0 ≤ κ' := by linarith
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
@@ -91,10 +92,10 @@ theorem exists_linear_protection (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
     have := sub_pos.mpr hκ
     rw [energyScale]
     positivity
-  have h4 := hG.linear_protection_of_terms hs hh hl hκ0 hκ hn hJ0 hJ
+  have h4 := hG.linear_protection_of_terms_of_commute hs hh hl hκ0 hκ hn hJ0 hJ
     ((mul_le_mul_of_nonneg_right (Nat.floor_le (zero_le_one.trans h3)) hE).trans hlam)
     ((le_div_iff₀ h2).mp (Nat.floor_le (zero_le_one.trans h3))) (P := IsConnectedIn Γ) hT
-    (fun _ _ h1 h2 h ↦ h1.union h2 h) (fun Z hZ hv hZR ↦ hsep Z v hZ hv hZR) t (R := R)
+    (fun _ _ h1 h2 h ↦ h1.union h2 h) (fun Z hZ hv hZR ↦ hsep Z v hZ hv hZR) hK hKG t (R := R)
   refine h4.trans ?_
   have h5 := LocalSplitting.half_pow_floor_le (κ' * (R + 1) / Real.log 2)
   rw [mul_div_cancel₀ _ (Real.log_pos one_lt_two).ne'] at h5
@@ -103,6 +104,23 @@ theorem exists_linear_protection (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
     have h7 := mul_le_mul_of_nonneg_left h5 (by positivity : 0 ≤ 5 * |t| * J)
     linarith
   gcongr
+
+/-- Linear protection with coefficients that do not depend on the number of vertices, for the Gauss
+laws themselves. -/
+theorem exists_linear_protection (Γ : SimpleGraph V) {R N : ℕ} (hR : 1 ≤ R)
+    (hN : ∀ x, #(graphBall Γ x (R - 1)) ≤ N) :
+    ∃ c : V → ℤ, (∀ v, 1 ≤ c v ∧ c v ≤ m ^ (N - 1)) ∧
+      ∀ {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A} {κ₀ κ' lam J : ℝ},
+        star (gather T h) = gather T h → (∀ i, h i ∈ 𝔄.region (T i)) →
+        (∀ i, IsConnectedIn Γ (T i)) → 0 < lam → Real.log 2 ≤ 2 * κ' → κ' < κ₀ → 0 ≤ J →
+        (∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J) →
+        κ' * (R + 1) / Real.log 2 * energyScale J κ₀ κ' ≤ lam → ∀ (v : V) (t : ℝ),
+        ‖flow (lam • ∑ u, (c u : ℝ) • G u + ∑ i, h i) t (G v) - G v‖ ≤
+          2 * ‖G v‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') +
+            10 * |t| * J * Real.exp (-(κ' * (R + 1)))) := by
+  obtain ⟨c, hc, h⟩ := hG.exists_linear_protection_of_commute hm1 hm Γ hR hN
+  exact ⟨c, hc, fun hs hh hT hl hκ' hκ hJ0 hJ hlam v t ↦
+    h hs hh hT hl hκ' hκ hJ0 hJ hlam (hG.mem_region v) (fun _ hX ↦ hX) t⟩
 
 /-- **The protection time as a function of the largest coefficient**, on a graph of degree at most
 `g ≥ 1`. For every number `N ≥ 1` of colours there are integer coefficients

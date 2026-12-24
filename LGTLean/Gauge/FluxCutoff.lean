@@ -234,23 +234,24 @@ theorem existsUnique_isGeneratedBy :
     ∃! U, IsGeneratedBy b U (D₀ + ∑ a, fluxTerms S' τ plaq β hop t a) := by
   classical
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop]
-  exact ((h.isDiagonalAddTerms plaq β hop t hD).cutoffTerms hD
+  exact ((h.isDiagonalAddTerms_two_mul plaq β hop t hD).cutoffTerms hD
     fun a q ↦ ∀ e, a ∈ fluxTermsAt plaq hop e → f e q ≤ N).existsUnique_isGeneratedBy
 
 end IsCutoffOf
 
 /-- **The error of truncating the link variables.** Let `S` be a lattice gauge theory with unitary
 links, any electric and mass energies `D₀`, closed paths `plaq` and hopping paths `hop` that use no
-link twice, and let `S'` have the link variables truncated at flux `k + m`. Let `U`, `U'` be the
-unitary groups of the two Hamiltonians. If `χ_e ≤ χ` for every link and `x` has flux at most `k` on
-every link, then for all times `T`
-`‖U(T) x - U'(T) x‖ ≤ (√|E| (χ|T|)^{m+1} / (m+1)! + |E| (χ|T|)^{m+2} / (m+2)!) ‖x‖`. -/
+link twice, the latter between different vertices, and let `S'` have the link variables truncated at
+flux `k + m`. Let `U`, `U'` be the unitary groups of the two Hamiltonians. If `χ_e ≤ χ` for every
+link and `x` has flux at most `k` on every link, then for all times `T`
+`‖U(T) x - U'(T) x‖ ≤ (√|E| (χ|T|)^{m+1}/(m+1)! + |E| (χ|T|)^{m+2}/(m+2)!) ‖x‖`. -/
 theorem IsUnitary.truncation_links [DecidableEq E] [Fintype E] (h : S.IsUnitary τ b)
     (hf : S.IsFluxHeight b f) {k m : ℕ} (hc : S'.IsCutoffOf S b f (k + m)) [LinearOrder V]
     [Fintype V] {P H : Type*} [Fintype P] [Fintype H] (plaq : P → Σ x : V, Λ.Path x x)
     (β : P → ℂ) (hop : H → Σ x y : V, Λ.Path x y) (t : H → ℂ)
     (hplaq : ∀ p, (plaq p).2.linkList.Nodup) (hhop : ∀ p, (hop p).2.2.linkList.Nodup)
-    {D₀ : Module.End ℂ M} {ω : κ → ℝ} (hD : ∀ k, D₀ (b k) = (ω k : ℂ) • b k)
+    (hne : ∀ p, (hop p).1 ≠ (hop p).2.1) {D₀ : Module.End ℂ M} {ω : κ → ℝ}
+    (hD : ∀ k, D₀ (b k) = (ω k : ℂ) • b k)
     {U U' : UnitaryFlow ℓ²(κ, ℂ)}
     (hU : IsGeneratedBy b U (D₀ + ∑ a, fluxTerms S τ plaq β hop t a))
     (hU' : IsGeneratedBy b U' (D₀ + ∑ a, fluxTerms S' τ plaq β hop t a)) {χ : ℝ} (hχ0 : 0 ≤ χ)
@@ -260,7 +261,7 @@ theorem IsUnitary.truncation_links [DecidableEq E] [Fintype E] (h : S.IsUnitary 
       Fintype.card E * ((χ * |T|) ^ (m + 2) / (m + 2)!)) * ‖x‖ := by
   classical
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU'
-  exact hU.truncation_terms hD (h.isDiagonalAddTerms plaq β hop t hD)
+  exact hU.truncation_terms hD (h.isDiagonalAddTerms plaq β hop t hD hhop hne)
     (fun e ↦ isHeight plaq β hop t hf hplaq hhop e) hχ0
     (fun e ↦ (sum_fluxTermsAt plaq β hop t e).trans_le (hχ e)) hU' hx T
 

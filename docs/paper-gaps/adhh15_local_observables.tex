@@ -76,21 +76,45 @@ $L\gg t$ the right-hand side is of order one, while \eqref{eq:claim} requires
 $O(\nu^{-2})$ up to a time exponential in $\nu$ apart from logarithms.
 $\square$
 
-\paragraph{What remains true.} For a fixed volume, \eqref{eq:claim} holds with a
-constant that grows with it. In the rotated frame the comparison holds with a
-polynomial dependence on $t$, as in the theorem for the driven system
-(line 736), where $Y=1$ at the times considered. The conservation laws of
-\texttt{thm: conservation d} are not affected.
+\paragraph{What remains true.} Write $v=\|V\|_{\kappa_0}$ and let $\widehat D$ be
+the effective Hamiltonian after $n$ steps, $\nu\ge n\nu_0$. On a graph whose balls
+of radius $r$ have at most $b(1+r)^d$ sites, for $O$ in a region $S_0$ and every
+$t$,
+\begin{equation}\label{eq:corrected}
+  \bigl\|e^{itG}Oe^{-itG}-e^{it(\nu N+\widehat D)}Oe^{-it(\nu N+\widehat D)}\bigr\|
+  \le2\|O\|v\Bigl(\frac{4c}{\nu}+|t|2^{-n}\Bigr)|S_0|\,C\,(2+v_{\mathrm{LR}}|t|)^d,
+\end{equation}
+with constants independent of $\nu$ and of the number of sites; $c=\pi/2$ for an
+operator $N$ with integer spectrum. The factor $(2+v_{\mathrm{LR}}|t|)^d$ is the
+volume of the light cone of $O$. It multiplies $1/\nu$ because the difference
+between $Y^*XY$ and $X$ is a sum over the sites on which the evolved operator $X$
+acts. In one dimension the counterexample attains the order $t/\nu$, so that this
+factor cannot be omitted. At $\nu$ large the evolution of a local observable is thus
+that of $\nu N+\widehat D$ for $t^d\ll\nu$, and not up to exponentially long times.
+
+The theorem for the driven system (\texttt{prop: local approx}, line 736) is correct:
+the dressing $Y(t)$ of a drive is the identity at the times $t\in T\mathbb Z$, and
+only the term with $|t|2^{-n}$ remains. At other times the additional error is
+$2\|O\|vT|S_0|$, which does not grow with $t$, since $Y(t)$ is compared with the
+identity on $O$ only.
+
+The conservation laws of \texttt{thm: conservation d} are not affected. An
+operator that commutes with all operators on few sites that commute with $N$ does
+not spread under $\widehat D$, and for it a bound of the form \eqref{eq:claim} holds.
 
 \section{Formal status}
 
-The theorem is not formalized and not used. In
+In \texttt{LGTLean/Net/LocalSchriefferWolff/LocalObservables.lean} the inequality
+\eqref{eq:corrected} is
+\texttt{ManyBody.CommutatorSolution.exists\_local\_approx}, with $2^{-n}$ replaced by
+$2e^{-(\ln2)\nu/\nu_0}$ for the best $n$, and the theorem for the driven system is
+\texttt{ManyBody.PeriodicDrive.exists\_local\_approx}. In
 \texttt{LGTLean/Net/LocalSchriefferWolff/Conservation.lean},
-\texttt{ManyBody.CommutatorSolution.norm\_flow\_local\_charge\_sub\_le} gives a
-statement independent of the volume and valid for times exponential in $\lambda$ for
-those local operators that commute with all operators on few sites that commute
-with $N$. Such an operator does not spread under $\widehat D$, and $Y$ is
-compared with the identity only on the operator itself. The counterexample is
-not formalized.
+\texttt{ManyBody.CommutatorSolution.norm\_flow\_local\_charge\_sub\_le} is the bound
+for the operators that do not spread, independent of the volume and valid for times
+exponential in $\lambda$. The application to the protection of Gauss laws is
+\texttt{LGT.IsGaussFamily.exists\_local\_approx} in
+\texttt{LGTLean/Reduction/GaussPenaltyObservables.lean}. The statement
+\eqref{eq:claim} is not used. The counterexample is not formalized.
 
 \end{document}

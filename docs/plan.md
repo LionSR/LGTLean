@@ -1015,13 +1015,22 @@ Stage 9:
   `Reduction/Digital/TrotterLocalObservable.lean`)
 - [x] product formulas for `A + B` with `A` self-adjoint and unbounded and `B` bounded, of first and
   second order, on states in the domain of `A`, from relative bounds of the nested commutators on an
-  invariant core (`Net/ProductFormula/GeneratorGraph.lean`, `Unbounded.lean`, move to QICLean); the
-  electric and magnetic energies of the pure `U(1)` theory with no cutoff of the fluxes
-  (`LGT.PureFlux.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le`,
-  `Models/PureFlux/Trotter.lean`)
+  invariant core (`Net/ProductFormula/GeneratorGraph.lean`, `Unbounded.lean`, move to QICLean)
+- [x] no cutoff, for energies that are functions of commuting charges and bounded terms that change
+  the charges by bounded amounts, on every state in the domain of the energy, with constants that
+  are sums over the charges (`Net/ProductFormula/ChargeCommutators.lean`, `MomentGrowth.lean`,
+  `ChargeSteps.lean`; integer charges in `ChargeTerms.lean`, real charges with quadratic energies
+  and any step in `QuadraticCharges.lean`; move to QICLean): lattice gauge theory with fermions and
+  any gauge group, with the electric energy of a link any function of one integer charge that is
+  bounded from below and has bounded second differences (`GaugeSystem.IsUnitary.norm_lieStep_iterate_sub_le`,
+  `norm_strangStep_iterate_sub_le`, `Reduction/Digital/UntruncatedTrotter.lean`), and as instances
+  `U(1)` and `SU(2)` with fermions (`Models/FluxMatter/Trotter.lean`,
+  `Models/SU2Lattice/Trotter.lean`) and the pure `U(1)` theory in a background field
+  (`Models/PureFlux/Trotter.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
-  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts with matter, for `SU(2)`, and at
-  order greater than two; one bound for truncation, Trotter error and gauge violation together
+  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
+  than two, and local observables for them; one bound for truncation, Trotter error and gauge
+  violation together
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1860,8 +1869,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
   (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
   Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
-- [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
-  links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
+- [ ] leakage for the bosonic models with `r = 1/2`
+- [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link
+  variables, on any lattice (`Models/FluxMatter/Cutoff.lean`, `FluxCutoff.lean`), and the flux cutoff
+  of the Schwinger model with `χ = |x|` (`Models/Schwinger/FluxCutoff.lean`)
+- [x] the total error of a digital simulation of the untruncated theory, truncation plus product
+  formula of any order over any grouping of the terms: nested commutators with commuting on-site
+  terms, through their increments and not their norms (`Net/ProductFormula/DiagonalTerms.lean`,
+  `DiagonalCommutator.lean`), for any configuration space with heights
+  (`Net/Leakage/DigitalSimulation.lean`), for any gauge group with unitary links
+  (`Reduction/Digital/TruncatedSimulation.lean`), and for `U(1)` and `SU(2)` with fermions on any
+  finite lattice (`Models/FluxMatter/TruncatedSimulation.lean`,
+  `Models/SU2Lattice/TruncatedSimulation.lean`); cutoff `k + O(χT + log(|E|/ε))` and the number of
+  steps of Suzuki's formulas
+- [x] the truncation error of a local observable, independent of the size of the lattice, a question
+  raised in 2110.06942 (line 486): commutators summed over the distant terms, in which on-site
+  terms drop out (`Net/OnSitePropagation.lean`), and leakage at the near ones
+  (`Net/Leakage/LocalObservable.lean`, `Reduction/Digital/TruncatedLocalObservable.lean`,
+  `Models/FluxMatter/TruncatedLocalObservable.lean`,
+  `Models/SU2Lattice/TruncatedLocalObservable.lean`)
+- [ ] the violation of the Gauss law as a third term of the total error; the error of a local
+  observable under truncation and product formula together
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation
@@ -1895,8 +1923,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the driven version of 1509.05386 (`thm: main`, slow heating) for bounded measurable periodic
   drives on any net, through the same recursion (`Net/PeriodicFunctions.lean`,
   `Net/DrivenEvolution.lean`, `Net/LocalSchriefferWolff/Driven.lean`)
-- [ ] infinite sets of sites, local observables under a drive (1509.05386, `prop: local approx`),
-  bounds for `U(1)` uniform in the flux cutoff
+- [x] Lieb–Robinson bounds with an explicit light cone for interactions with exponential decay on any
+  net (`Net/LiebRobinson.lean`, `Net/LightCone.lean`), and local observables under a drive
+  (1509.05386, `prop: local approx`) and under a static protection in corrected form
+  (`Net/LocalSchriefferWolff/LocalObservables.lean`, `Reduction/GaussPenaltyObservables.lean`)
+- [x] protection of the Gauss law of `U(1)` with unbounded flux: linear penalty for states of bounded
+  flux without a truncation, from a general theorem for any net with a height function
+  (`Net/Leakage/Window.lean`, `WindowNet.lean`, `Reduction/GaussPenaltyWindow.lean`,
+  `Models/FluxMatter/GaussProtection.lean`); quadratic penalty for all times by conservation of
+  energy (`Net/Leakage/EnergyBound.lean`, `Models/FluxMatter/GaussProtectionEnergy.lean`); the
+  threshold of the linear penalty must grow with the flux (`Net/Leakage/Resonance.lean`,
+  `Models/FluxMatter/GaussProtectionResonance.lean`)
+- [ ] infinite sets of sites; the electric energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
