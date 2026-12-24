@@ -35,11 +35,14 @@ import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
 import LGTLean.Examples.PEPS.GaussianU1Torus
 import LGTLean.Examples.PEPS.GaussianZ3
+import LGTLean.Examples.PEPS.GaussianZN
+import LGTLean.Examples.PEPS.GaussianZNSigns
 import LGTLean.Examples.PEPS.LayerNorm
 import LGTLean.Examples.PEPS.LeftRightSinglets
 import LGTLean.Examples.PEPS.LocalOperatorKernel
 import LGTLean.Examples.PEPS.MassTermAverage
 import LGTLean.Examples.PEPS.OddVertexGaussLaw
+import LGTLean.Examples.PEPS.PlaquetteCoefficient
 import LGTLean.Examples.PEPS.PlaquetteExpansion
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
@@ -759,6 +762,7 @@ import LGTLean.States.PEPS.Fermionic.GaussianAbelian
 import LGTLean.States.PEPS.Fermionic.GaussianMultiplet
 import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
+import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
 import LGTLean.States.PEPS.Fermionic.Staggered
 import LGTLean.States.PEPS.Fermionic.StaggeredGaussian
 import LGTLean.States.PEPS.Fermionic.Symmetry
