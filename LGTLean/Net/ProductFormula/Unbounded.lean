@@ -75,10 +75,11 @@ theorem _root_.LinearIsometry.map_real_smul {F : Type*} [NormedAddCommGroup F] [
     (T : F →ₗᵢ[ℂ] F) (r : ℝ) (x : F) : T (r • x) = r • T x :=
   (T.toLinearMap.restrictScalars ℝ).map_smul r x
 
-/-- A curve whose derivative is at most `K |s|ⁿ` moves by at most `K |t|ⁿ⁺¹ / (n + 1)`. -/
-theorem _root_.norm_sub_le_of_norm_deriv_le_pow {F : Type*} [NormedAddCommGroup F]
+/-- A curve whose derivative is at most `K |s|ⁿ` for `s` between `0` and `t` moves by at most
+`K |t|ⁿ⁺¹ / (n + 1)`. -/
+theorem _root_.norm_sub_le_of_norm_deriv_le_pow_of_mem {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {f f' : ℝ → F} {K t : ℝ} {n : ℕ} (hf : ∀ s, HasDerivAt f (f' s) s)
-    (hf' : ∀ s, |s| ≤ |t| → ‖f' s‖ ≤ K * |s| ^ n) :
+    (hf' : ∀ s ∈ Set.uIcc 0 t, ‖f' s‖ ≤ K * |s| ^ n) :
     ‖f t - f 0‖ ≤ K / (n + 1) * |t| ^ (n + 1) := by
   have h1 : ∀ u : ℝ, HasDerivAt (fun u ↦ f (u * t) - f 0) (t • f' (u * t)) u := fun u ↦ by
     have h := HasDerivAt.scomp_of_eq (h := fun u : ℝ ↦ u * t) u (hf (u * t))
@@ -95,12 +96,23 @@ theorem _root_.norm_sub_le_of_norm_deriv_le_pow {F : Type*} [NormedAddCommGroup 
       field_simp) (fun u hu ↦ by
       rw [norm_smul, Real.norm_eq_abs]
       refine (mul_le_mul_of_nonneg_left (hf' (u * t) ?_) (abs_nonneg t)).trans_eq ?_
-      · rw [abs_mul, abs_of_nonneg hu.1]
-        exact mul_le_of_le_one_left (abs_nonneg t) hu.2.le
+      · rcases le_total 0 t with ht | ht
+        · rw [Set.uIcc_of_le ht]
+          exact ⟨mul_nonneg hu.1 ht, mul_le_of_le_one_left ht hu.2.le⟩
+        · rw [Set.uIcc_of_ge ht]
+          exact ⟨by nlinarith [hu.2.le], mul_nonpos_of_nonneg_of_nonpos hu.1 ht⟩
       · rw [abs_mul, abs_of_nonneg hu.1]
         ring) (Set.right_mem_Icc.mpr zero_le_one)
   simp only [one_mul, one_pow] at h
   exact h.trans_eq (by ring)
+
+/-- A curve whose derivative is at most `K |s|ⁿ` moves by at most `K |t|ⁿ⁺¹ / (n + 1)`. -/
+theorem _root_.norm_sub_le_of_norm_deriv_le_pow {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f f' : ℝ → F} {K t : ℝ} {n : ℕ} (hf : ∀ s, HasDerivAt f (f' s) s)
+    (hf' : ∀ s, |s| ≤ |t| → ‖f' s‖ ≤ K * |s| ^ n) :
+    ‖f t - f 0‖ ≤ K / (n + 1) * |t| ^ (n + 1) :=
+  norm_sub_le_of_norm_deriv_le_pow_of_mem hf fun s hs ↦
+    hf' s (by simpa using Set.abs_sub_left_of_mem_uIcc hs)
 
 /-- **Telescoping along the exact path.** If `S` does not increase distances, the error of `N` steps
 is at most `N` times the largest error of a step on the vectors of the exact path. -/
@@ -516,14 +528,16 @@ theorem IsCommutator.boundedFlow_expGraph_fst (hC : V.IsCommutator B C) (z : V.g
   rw [is_const_of_deriv_eq_zero (fun s ↦ (h1 s).differentiableAt) (fun s ↦ (h1 s).deriv) s 0,
     hC.expGraph_zero, UnitaryFlow.map_zero]
 
-/-- **Conjugating `A` by `e^{-isB}`, to second order**: if `[B, [A, B]]` is bounded by `K` on the
-vectors `e^{iuB} x`, `|u| ≤ |s|`, then `e^{-isB} (-iA) e^{isB} x = -iA x + i s C x` up to an error
-at most `K s² / 2`. -/
-theorem IsCommutator.norm_boundedFlow_expGraph_snd_sub_le (hC : V.IsCommutator B C) {K : ℝ}
+/-- **Conjugating `A` by `e^{-isB}`, to second order, seen by a functional.** Let `Λ` be a
+real-linear functional, for example the first variation of an expectation value. If
+`Λ e^{-iuB} [B, C] e^{iuB} x` is bounded by `K` for `u` between `0` and `s`, then
+`e^{-isB} (-iA) e^{isB} x = -iA x + i s C x` up to an error on which `Λ` is at most `K s² / 2`. -/
+theorem IsCommutator.norm_apply_boundedFlow_expGraph_snd_sub_le {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (Λ : E →L[ℝ] F) (hC : V.IsCommutator B C) {K : ℝ}
     (z : V.generatorGraph) (s : ℝ)
-    (h2 : ∀ u, |u| ≤ |s| →
-      ‖B (C (hC.expGraph z u)) - C ⟨_, hC (hC.expGraph z u)⟩‖ ≤ K) :
-    ‖boundedFlow B hB s (hC.expGraph z s).val.2 - z.val.2 - s • (Complex.I • C z)‖ ≤
+    (h2 : ∀ u ∈ Set.uIcc 0 s, ‖Λ (boundedFlow B hB u
+      (B (C (hC.expGraph z u)) - C ⟨_, hC (hC.expGraph z u)⟩))‖ ≤ K) :
+    ‖Λ (boundedFlow B hB s (hC.expGraph z s).val.2 - z.val.2 - s • (Complex.I • C z))‖ ≤
       K / 2 * |s| ^ 2 := by
   set W := boundedFlow B hB
   set k := hC.expGraph z with hk
@@ -541,19 +555,35 @@ theorem IsCommutator.norm_boundedFlow_expGraph_snd_sub_le (hC : V.IsCommutator B
     rw [map_smul, map_smul, smul_smul, smul_smul, Complex.I_mul_I, neg_one_smul, neg_one_smul,
       hC.lift_apply]
     abel
-  have h6 : ∀ v, |v| ≤ |s| → ‖W v (Complex.I • C (k v)) - Complex.I • C z‖ ≤ K * |v| := by
+  have h6 : ∀ v ∈ Set.uIcc 0 s, ‖Λ (W v (Complex.I • C (k v)) - Complex.I • C z)‖ ≤ K * |v| := by
     intro v hv
-    have h := norm_sub_le_of_norm_deriv_le_pow (n := 0) (t := v) (K := K) h4 fun u hu ↦ by
-      rw [(W u).norm_map, pow_zero, mul_one]
-      exact h2 u (hu.trans hv)
+    have h := norm_sub_le_of_norm_deriv_le_pow_of_mem (n := 0) (t := v) (K := K)
+      (fun u ↦ Λ.hasFDerivAt.comp_hasDerivAt u (h4 u)) fun u hu ↦ by
+        rw [pow_zero, mul_one]
+        exact h2 u (Set.uIcc_subset_uIcc Set.left_mem_uIcc hv hu)
     simpa [hk, hC.expGraph_zero] using h
-  have h7 := norm_sub_le_of_norm_deriv_le_pow (n := 1) (t := s) (K := K)
-    (fun s ↦ (h3 s).fun_sub ((hasDerivAt_id s).smul_const (Complex.I • C z))) fun u hu ↦ by
+  have h7 := norm_sub_le_of_norm_deriv_le_pow_of_mem (n := 1) (t := s) (K := K)
+    (fun s ↦ Λ.hasFDerivAt.comp_hasDerivAt s
+      ((h3 s).fun_sub ((hasDerivAt_id s).smul_const (Complex.I • C z)))) fun u hu ↦ by
       rw [one_smul, pow_one]
       exact h6 u hu
-  simp only [id, zero_smul, sub_zero, UnitaryFlow.map_zero, hk, hC.expGraph_zero] at h7
+  simp only [Function.comp_apply, ← map_sub, id, zero_smul, sub_zero, UnitaryFlow.map_zero, hk,
+    hC.expGraph_zero] at h7
   norm_num at h7 ⊢
   rwa [sub_right_comm] at h7
+
+/-- **Conjugating `A` by `e^{-isB}`, to second order**: if `[B, [A, B]]` is bounded by `K` on the
+vectors `e^{iuB} x`, `|u| ≤ |s|`, then `e^{-isB} (-iA) e^{isB} x = -iA x + i s C x` up to an error
+at most `K s² / 2`. -/
+theorem IsCommutator.norm_boundedFlow_expGraph_snd_sub_le (hC : V.IsCommutator B C) {K : ℝ}
+    (z : V.generatorGraph) (s : ℝ)
+    (h2 : ∀ u, |u| ≤ |s| →
+      ‖B (C (hC.expGraph z u)) - C ⟨_, hC (hC.expGraph z u)⟩‖ ≤ K) :
+    ‖boundedFlow B hB s (hC.expGraph z s).val.2 - z.val.2 - s • (Complex.I • C z)‖ ≤
+      K / 2 * |s| ^ 2 :=
+  hC.norm_apply_boundedFlow_expGraph_snd_sub_le hB (.id ℝ E) z s fun u hu ↦
+    ((boundedFlow B hB u).norm_map _).trans_le
+      (h2 u (by simpa using Set.abs_sub_left_of_mem_uIcc hu))
 
 end Commutator
 
@@ -563,6 +593,44 @@ section Strang
 
 variable {V : UnitaryFlow E} [CompleteSpace E] {B : E →L[ℂ] E}
   {C : V.generatorGraph →L[ℂ] E} (hB : (B : E →ₗ[ℂ] E).IsSymmetric)
+
+/-- **The derivative of the symmetric step in the interaction picture.** With
+`y = e^{isA/2} U(s) x` and `r = -s/2`, the derivative of `e^{isA/2} e^{isB} e^{isA/2} U(s) x` is
+`e^{isA/2} e^{isB} (-P/2 - iQ)`, where `P` is the remainder of second order of
+`e^{-isB} (-iA) e^{isB} y` and `Q` that of `e^{-irA} B e^{irA} y`. -/
+theorem IsCommutator.hasDerivAt_strangStep (hC : V.IsCommutator B C) (x : E) (s : ℝ)
+    (z : V.generatorGraph) (hz : z.val.1 = V (-(1 / 2) * s) (V.perturb B hB s x)) :
+    HasDerivAt (fun s ↦ V (-(1 / 2) * s) (boundedFlow B hB (-1 * s)
+        (V (-(1 / 2) * s) (V.perturb B hB s x))))
+      (V (-(1 / 2) * s) (boundedFlow B hB (-1 * s)
+        ((-(1 / 2) : ℝ) • (boundedFlow B hB s (hC.expGraph z s).val.2 - z.val.2 -
+            s • (Complex.I • C z)) -
+          Complex.I • (V (-(1 / 2) * s) (B (V (-(-(1 / 2) * s)) z.val.1)) - B z.val.1 -
+            (-(1 / 2) * s) • C z)))) s := by
+  set U := V.perturb B hB with hU
+  set W := boundedFlow B hB with hW
+  set ω := V (-(-(1 / 2) * s)) z.val.2 with hωd
+  have hUs : V (-(-(1 / 2) * s)) z.val.1 = U s x := by rw [hz, V.neg_apply_apply]
+  have hω : (U s x, ω) ∈ V.generatorGraph := by
+    rw [← hUs]; exact apply_mem_generatorGraph z.property _
+  have hz2 : z.val.2 = V (-(1 / 2) * s) ω := by rw [hωd, V.apply_neg_apply]
+  have hUd : HasDerivAt (fun s ↦ U s x) (ω - Complex.I • B (U s x)) s :=
+    hasDerivAt_of_apply_mem (mem_generatorGraph_perturb hB hω)
+  have h5 := hasDerivAt_apply_comp (hasDerivAt_apply_comp hUd hω (-(1 / 2)))
+    (mem_generatorGraph_boundedFlow hB _) (-1)
+  have h6 : W (-1 * s) (V (-(1 / 2) * s) (U s x)) = (hC.expGraph z s).val.1 := by
+    rw [← hz, ← hC.boundedFlow_expGraph_fst hB z s, neg_one_mul, W.neg_apply_apply]
+  have h7 := hasDerivAt_apply_comp (V := V) h5 (v := (hC.expGraph z s).val.2) (by
+    rw [← hW, h6]
+    exact (hC.expGraph z s).property) (-(1 / 2))
+  refine h7.congr_deriv (congrArg _ ?_)
+  rw [hUs]
+  have h8 : ∀ {p q : E}, W s p = q → p = W (-1 * s) q := fun h ↦ by
+    rw [← h, neg_one_mul, W.neg_apply_apply]
+  refine h8 ?_
+  rw [← hz, map_add, LinearIsometry.map_real_smul, neg_one_mul, W.apply_neg_apply,
+    map_add, map_sub, LinearIsometry.map_real_smul, ← hz2, map_smul]
+  module
 
 /-- **One step of the symmetric formula.** Let `C = -i [A, B]` on the domain of `A`, with
 `‖[B, [A, B]] φ‖ ≤ p₂(φ)` and `‖[A, [A, B]] φ‖ ≤ p₁(φ)` in the form of `h2` and `h3`, and `p₁`
@@ -584,39 +652,16 @@ theorem IsCommutator.norm_strangStep_sub_perturb_le (hC : V.IsCommutator B C)
   choose ω hω _ using hR
   set y : ℝ → V.generatorGraph := fun s ↦ V.applyGraph (-(1 / 2) * s) ⟨_, hω s⟩ with hy
   have hy1 : ∀ s, (y s).val.1 = V (-(1 / 2) * s) (U s x) := fun s ↦ rfl
-  have hy2 : ∀ s, (y s).val.2 = V (-(1 / 2) * s) (ω s) := fun s ↦ rfl
-  have hUd : ∀ s, HasDerivAt (fun s ↦ U s x) (ω s - Complex.I • B (U s x)) s := fun s ↦
-    hasDerivAt_of_apply_mem (mem_generatorGraph_perturb hB (hω s))
-  have h4 : ∀ s, HasDerivAt (fun s ↦ V (-(1 / 2) * s) (U s x))
-      (V (-(1 / 2) * s) ((-(1 / 2) : ℝ) • ω s + (ω s - Complex.I • B (U s x)))) s := fun s ↦
-    hasDerivAt_apply_comp (hUd s) (hω s) _
-  have h5 := fun s ↦ hasDerivAt_apply_comp (h4 s) (mem_generatorGraph_boundedFlow hB _) (-1)
-  have h6 : ∀ s, W (-1 * s) (V (-(1 / 2) * s) (U s x)) = (hC.expGraph (y s) s).val.1 := fun s ↦ by
-    rw [← hy1, ← hC.boundedFlow_expGraph_fst hB (y s) s, neg_one_mul, W.neg_apply_apply]
-  have h7 := fun s ↦ hasDerivAt_apply_comp (V := V) (h5 s)
-    (v := (hC.expGraph (y s) s).val.2) (by
-      rw [← hW, h6]
-      exact (hC.expGraph (y s) s).property) (-(1 / 2))
-  have h8 := norm_sub_le_of_norm_deriv_le_pow (n := 2) (t := t)
-    (K := K₂ / 4 + K₁ / 8) h7 fun s hs ↦ by
-      rw [(V _).norm_map, ← (W s).norm_map]
+  have h8 := norm_sub_le_of_norm_deriv_le_pow (n := 2) (t := t) (K := K₂ / 4 + K₁ / 8)
+    (fun s ↦ hC.hasDerivAt_strangStep hB x s (y s) (hy1 s)) fun s hs ↦ by
+      rw [(V _).norm_map, (boundedFlow B hB _).norm_map]
       have h9 := hC.norm_boundedFlow_expGraph_snd_sub_le hB (y s) s (K := K₂) fun u hu ↦
         (h2 _).trans (hK₂ _ s u hs hu (hC.boundedFlow_expGraph_fst hB (y s) u))
       have h10 := hC.norm_conj_sub_sub_le (y s) (h3 (y s)) (-(1 / 2) * s)
-      have h11 : V (-(-(1 / 2) * s)) (y s).val.1 = U s x := by
-        rw [hy1, V.neg_apply_apply]
-      rw [h11] at h10
       have h13 : p₁ (y s) ≤ K₁ := (hpV _ _).trans_le (hK₁ _ s hs rfl)
       set P := W s (hC.expGraph (y s) s).val.2 - (y s).val.2 - s • (Complex.I • C (y s)) with hP
-      set Q := V (-(1 / 2) * s) (B (U s x)) - B (y s).val.1 - (-(1 / 2) * s) • C (y s) with hQ
-      have h14 : W s ((-(1 / 2) : ℝ) • (hC.expGraph (y s) s).val.2 +
-          W (-1 * s) ((-1 : ℝ) • (-Complex.I • B (V (-(1 / 2) * s) (U s x))) +
-            V (-(1 / 2) * s) ((-(1 / 2) : ℝ) • ω s + (ω s - Complex.I • B (U s x))))) =
-          (-(1 / 2) : ℝ) • P - Complex.I • Q := by
-        rw [hP, hQ, ← hy1, map_add, LinearIsometry.map_real_smul, neg_one_mul, W.apply_neg_apply,
-          map_add, map_sub, LinearIsometry.map_real_smul, ← hy2, map_smul]
-        module
-      rw [h14]
+      set Q := V (-(1 / 2) * s) (B (V (-(-(1 / 2) * s)) (y s).val.1)) - B (y s).val.1 -
+        (-(1 / 2) * s) • C (y s) with hQ
       have h15 := norm_sub_le ((-(1 / 2) : ℝ) • P) (Complex.I • Q)
       rw [norm_smul, norm_smul, Complex.norm_I, one_mul] at h15
       have h16 : |-(1 / 2) * s| ^ 2 = |s| ^ 2 / 4 := by rw [sq_abs, sq_abs]; ring
