@@ -128,15 +128,6 @@ section Solution
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
   {R p₀ : E →L[ℂ] E}
 
-private theorem eq_of_anticommutator_eq {A S S' : E →L[ℂ] E} (hA : 0 ≤ A)
-    (hi : Function.Injective A) (h : A * S + S * A = A * S' + S' * A) : S = S' := by
-  have h1 : A * (S - S') + (S - S') * A = 0 := by
-    rw [mul_sub, sub_mul, sub_add_sub_comm, h, sub_self]
-  have h2 := mul_eq_zero_of_anticommute hA h1
-  refine ContinuousLinearMap.ext fun x ↦ sub_eq_zero.mp (hi ?_)
-  rw [map_zero]
-  exact congrArg (fun B : E →L[ℂ] E ↦ B x) h2
-
 /-- **The inverse of the commutator for two unbounded blocks.** Let the projection `p₀` commute with
 the injective self-adjoint `R`, and let `(2 p₀ - 1) R ≥ 0`. Then there is a bounded linear `L₀` with
 `(L₀ X) R - R (L₀ X) = R (X - 𝒟 X) R`, `2 ‖L₀ X‖ ≤ ‖X‖`, block-off-diagonal values, and
@@ -198,7 +189,7 @@ theorem exists_anticommutator_inverse (hp : IsStarProjection p₀) (hpR : Commut
     nlinarith [norm_nonneg S, norm_nonneg X]
   choose L hL hLn using hex
   have huniq : ∀ {S S' : E →L[ℂ] E}, A * S + S * A = A * S' + S' * A → S = S' :=
-    eq_of_anticommutator_eq hA hAi
+    eq_of_mul_add_mul_eq hA hAi
   have hLo : ∀ X, IsOffDiag p₀ (L X) := fun X ↦ by
     refine .of_eq_offDiag hp.isIdempotentElem (huniq ?_)
     have h1 : ∀ S, A * offDiag p₀ S + offDiag p₀ S * A = offDiag p₀ (A * S + S * A) := fun S ↦ by
