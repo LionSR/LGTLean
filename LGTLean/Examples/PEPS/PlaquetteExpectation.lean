@@ -42,7 +42,7 @@ open scoped FermionFock
 /-! ### The character of the doublet -/
 
 theorem doublet_eq_wignerHom : doublet = wignerHom 1 :=
-  MonoidHom.ext fun g ↦ (wigner_spinHalf g.1).symm
+  MonoidHom.ext fun g ↦ (wigner_spinHalf g.val).symm
 
 /-- The commutant of the doublet consists of the scalars. -/
 theorem mem_range_scalar_of_forall_doublet (X : Matrix (Fin 2) (Fin 2) ℂ)
@@ -69,7 +69,8 @@ theorem integral_trace_doublet_mul_self :
     ∫ g, (doublet g).trace * (doublet g).trace ∂haarSU2 = 1 := by
   have hi : ∀ i j, Integrable (fun g ↦ doublet g i i * star (doublet g j j)) haarSU2 := fun i j ↦
     ((continuous_doublet.matrix_elem _ _).mul
-      (continuous_doublet.matrix_elem _ _).star).integrable_of_hasCompactSupport (.of_compactSpace _)
+      (continuous_doublet.matrix_elem _ _).star).integrable_of_hasCompactSupport
+        (.of_compactSpace _)
   have h : ∀ g, (doublet g).trace * (doublet g).trace =
       ∑ i, ∑ j, doublet g i i * star (doublet g j j) := fun g ↦ by
     conv_lhs => enter [2]; rw [← conj_trace_doublet g]
@@ -109,7 +110,8 @@ theorem expect_wilsonLoop_isBigO
     (fun _ _ h ↦ exists_separating_link_squarePlaquette hL h)
     (ψ := fun z ↦ (torusState hbip η 0 0 z).projectedState)
     (fun z ↦ ((torusState hbip η 0 0 z).memLp_projectedState haarSU2
-      (fun _ ↦ continuous_stagger_doublet _) 2).aestronglyMeasurable) hone (c := 1 / 8) (k := 4) (by norm_num) (C := C)
+      (fun _ ↦ continuous_stagger_doublet _) 2).aestronglyMeasurable) hone
+    (c := 1 / 8) (k := 4) (by norm_num) (C := C)
     (fun z hz g ↦ by
       refine le_of_eq_of_le ?_ (hC g z hz)
       simp only [conj_trace_doublet, ← two_mul, ← Finset.mul_sum]
