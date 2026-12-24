@@ -823,7 +823,8 @@ Stage 9:
   twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
   `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
 - [x] appendix B on the model (`Reduction/Digital/PhaseCancellationTorus.lean` for any site with a
-  number operator, `LGT.Digital.IsNumberGrading`; `Models/FiniteGroupFermion/PhaseCancellation.lean`):
+  number operator, `LGT.Digital.IsNumberGrading`;
+  `Models/FiniteGroupFermion/PhaseCancellation.lean`):
   `H_k = F_k + B_k`, the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)`
   (and with `N_o`) of the hops (`IsNumberGrading.isChargedHopping`, from the shift of
   `Σ_{v∈s} n_v` by any hop, `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`),
@@ -876,7 +877,8 @@ Stage 9:
   unitary link and coefficients commuting with the fermions, `‖H_GM(e)‖ ≤ λ d_U`,
   `‖[H_M, h_l]‖ ≤ 2Mλ d_U` and `‖[h_l, h_l']‖ ≤ λ² d_U` for meeting bonds
   (`norm_dressedBond_le`, `norm_lie_unitaryBondTerm_le`), the constants of lines 1120–1143 and
-  1164; the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`); the change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
+  1164; the first-order error with them (`norm_exp_sub_trotter_fermionic_le_sharp`); the
+  change of modes replaces `𝒰_W` (local fix, `bzfc18_trotter_constants.tex`)
 - [x] the sharp nested constants (`Reduction/Digital/TrotterSharpNested.lean`): bonds with
   unitary link matrices of commuting entries (`LGT.GaugeSystem.UnitaryBond`) have nested
   commutators with a single `d_U` (three bonds `λ³d_U`, line 1171; mass and two bonds `Mλ²d_U`,
