@@ -252,10 +252,11 @@ theorem isAwayFrom_term {a a' : τ} (haa : ¬rel a a') :
     rw [extendL2_toL2 (h.bounded a'), toL2_apply] at hj
     exact h.height_eq (h.notMem_height a a' haa i hi) hj
 
-/-- **Functions of a charge as observables**: a bounded function of the charge `q_i` is away from
-the terms that do not change it. -/
-theorem isAwayFrom_diagonal {A : Module.End ℂ M} {w : ℤ → ℝ} {C : ℝ} {i : I}
-    (hA : ∀ k, A (b k) = (w (q i k) : ℂ) • b k) (hC : IsL2Bounded b A C) {a : τ} (ha : a ∉ r i) :
+/-- **Functions of the configuration as observables**: a bounded function `w` of the configuration
+is away from the terms that do not change it. -/
+theorem isAwayFrom_of_diagonal {A : Module.End ℂ M} {w : κ → ℝ} {C : ℝ}
+    (hA : ∀ k, A (b k) = (w k : ℂ) • b k) (hC : IsL2Bounded b A C) {a : τ}
+    (ha : ∀ k j, b.repr (T a (b k)) j ≠ 0 → w j = w k) :
     IsAwayFrom b T q r f s (extendL2 b A) a := by
   classical
   have h1 : ∀ k j, extendL2 b A (toL2 b (b k)) j ≠ 0 → j = k := fun k j hj ↦ by
@@ -267,7 +268,14 @@ theorem isAwayFrom_diagonal {A : Module.End ℂ M} {w : ℤ → ℝ} {C : ℝ} {
     fun k j hj ↦ ?_).symm, fun i' _ k j hj ↦ by rw [h1 k j hj], fun i' _ k j hj ↦ by
       rw [h1 k j hj]⟩
   rw [extendL2_toL2 (h.bounded a), toL2_apply] at hj
-  rw [h.charge_eq i a ha k j hj]
+  exact ha k j hj
+
+/-- **Functions of a charge as observables**: a bounded function of the charge `q_i` is away from
+the terms that do not change it. -/
+theorem isAwayFrom_diagonal {A : Module.End ℂ M} {w : ℤ → ℝ} {C : ℝ} {i : I}
+    (hA : ∀ k, A (b k) = (w (q i k) : ℂ) • b k) (hC : IsL2Bounded b A C) {a : τ} (ha : a ∉ r i) :
+    IsAwayFrom b T q r f s (extendL2 b A) a :=
+  h.isAwayFrom_of_diagonal hA hC fun k j hj ↦ by rw [h.charge_eq i a ha k j hj]
 
 end Observables
 
@@ -754,6 +762,32 @@ theorem mul_exp_neg_le {A ε y : ℝ} (hA : 0 ≤ A) (hε : 0 < ε) (h : Real.lo
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_comm₀ (Real.exp_pos y) hε]
   exact (Real.log_le_iff_le_exp (by positivity)).1 h
 
+/-- The bound of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le` with `μ = e` is at most
+`ε` for the radius and the cutoff of
+`ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le`. -/
+theorem local_truncation_bound_le {CR C₀ χ g t ε : ℝ} (hCR0 : 0 ≤ CR) (hC₀0 : 0 ≤ C₀)
+    (hχ0 : 0 ≤ χ) (hε : 0 < ε) {n m R : ℕ}
+    (hR : 2 * (1 + Real.exp 1) * g * |t| + Real.log (8 * C₀ * |t| / ε) ≤ R)
+    (hm : Real.exp 2 * (χ * |t|) ≤ m) (hm' : Real.log (8 * √n * CR * |t| / ε) ≤ m) :
+    4 * (√n * CR * (|t| * (χ * |t|) ^ m / (m + 1)!) +
+      C₀ * (|t| * (Real.exp (2 * ((1 + Real.exp 1) * g) * |t|) / Real.exp 1 ^ R))) ≤ ε := by
+  have h1 := mul_exp_neg_le (by positivity) hε hm'
+  have h2 := mul_exp_neg_le (by positivity) hε (le_sub_iff_add_le'.2 hR)
+  have h3 : (χ * |t|) ^ m / (m + 1)! ≤ Real.exp (-m) :=
+    (div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (by exact_mod_cast Nat.factorial_le (Nat.le_succ m))).trans
+      (pow_div_factorial_le_exp_neg (by positivity) hm)
+  have h4 : Real.exp (2 * ((1 + Real.exp 1) * g) * |t|) / Real.exp 1 ^ R =
+      Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)) := by
+    rw [← Real.exp_natCast_mul, mul_one, ← Real.exp_sub]; congr 1; ring
+  rw [h4, mul_div_assoc]
+  calc _ ≤ 4 * (√n * CR * (|t| * Real.exp (-m)) +
+        C₀ * (|t| * Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)))) := by gcongr
+    _ = 1 / 2 * (8 * √n * CR * |t| * Real.exp (-m)) + 1 / 2 * (8 * C₀ * |t| *
+        Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|))) := by ring
+    _ ≤ 1 / 2 * ε + 1 / 2 * ε := by gcongr
+    _ = ε := by ring
+
 /-- **The cutoff for a local observable, independent of the volume.** In the situation of
 `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le` the error is at most `ε ‖O‖ ‖x‖²` if
 `R ≥ 2(1 + e) g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`, `m ≥ e² χ|t|` and
@@ -774,25 +808,11 @@ theorem IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪U' t x, O (U' t x)⟫_ℂ‖ ≤ ε * ‖O‖ * ‖x‖ ^ 2 := by
   refine (hU.norm_inner_sub_inner_truncation_le (R := R) h hU' hχ0 hχ hn hrel hg0 hg hd hdO hO
     (Real.one_le_exp zero_le_one) hx t).trans ?_
-  set CR := ∑ a with d a < R, c a with hCR
-  set C₀ := ∑ a with a ∈ t₀, c a with hC₀
-  have hCR0 : 0 ≤ CR := Finset.sum_nonneg fun a _ ↦ h.nonneg a
-  have hC₀0 : 0 ≤ C₀ := Finset.sum_nonneg fun a _ ↦ h.nonneg a
-  have h1 := mul_exp_neg_le (by positivity) hε hm'
-  have h2 := mul_exp_neg_le (by positivity) hε (le_sub_iff_add_le'.2 hR)
-  have h3 : (χ * |t|) ^ m / (m + 1)! ≤ Real.exp (-m) :=
-    (div_le_div_of_nonneg_left (by positivity) (by positivity)
-      (by exact_mod_cast Nat.factorial_le (Nat.le_succ m))).trans
-      (pow_div_factorial_le_exp_neg (by positivity) hm)
-  have h4 : Real.exp (2 * ((1 + Real.exp 1) * g) * |t|) / Real.exp 1 ^ R =
-      Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)) := by
-    rw [← Real.exp_natCast_mul, mul_one, ← Real.exp_sub]; congr 1; ring
-  rw [h4, mul_div_assoc]
-  calc _ ≤ 4 * ‖O‖ * (√n * CR * (|t| * Real.exp (-m)) +
-        C₀ * (|t| * Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)))) * ‖x‖ ^ 2 := by gcongr
-    _ = (1 / 2 * (8 * √n * CR * |t| * Real.exp (-m)) + 1 / 2 * (8 * C₀ * |t| *
-        Real.exp (-(R - 2 * (1 + Real.exp 1) * g * |t|)))) * ‖O‖ * ‖x‖ ^ 2 := by ring
-    _ ≤ (1 / 2 * ε + 1 / 2 * ε) * ‖O‖ * ‖x‖ ^ 2 := by gcongr
+  have h1 := local_truncation_bound_le (n := n) (g := g)
+    (Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter fun a ↦ d a < R) ↦ h.nonneg a)
+    (Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter (· ∈ t₀)) ↦ h.nonneg a) hχ0 hε hR hm hm'
+  calc _ = _ * (‖O‖ * ‖x‖ ^ 2) := by ring
+    _ ≤ ε * (‖O‖ * ‖x‖ ^ 2) := mul_le_mul_of_nonneg_right h1 (by positivity)
     _ = _ := by ring
 
 end Untruncated
