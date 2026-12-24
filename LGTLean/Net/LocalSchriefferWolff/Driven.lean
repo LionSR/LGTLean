@@ -42,10 +42,13 @@ for every `n ≥ 1` with `ν ≥ n ν₀` there are a time-independent `D̂`, a 
 `n = ⌊ν / ν₀⌋` the first bound is `2 e^{-ln 2 · ν / ν₀} ‖V‖_{κ₀}`.
 
 **Slow heating.** At the times `t ∈ T ℤ` the effective Hamiltonian changes per site by at most
-`2 |t| 2^{-n} (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀}`, and at every time the average `D` of the drive
-changes per site by at most `(ν₀ / ν) (‖D‖_{κ₀} + ‖V‖_{κ₀})` more
-(`ManyBody.PeriodicDrive.norm_conj_effective_sub_le`,
-`ManyBody.PeriodicDrive.norm_conj_mean_sub_le`).
+`2 |t| 2^{-n} (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀}`
+(`ManyBody.PeriodicDrive.norm_conj_effective_sub_le`). For statements that do not use `Y(k T) = 1`
+the primitive of mean zero is better: it halves `ν₀` and so doubles the exponent. These are in
+`LGTLean.Net.LocalSchriefferWolff.CenteredDrive`: the change of the average `D` at every time, and
+the theorem on slow heating as one statement. A primitive that vanishes at `0` cannot have a norm
+below `(T / 2) ‖X‖` in general (`X = 1` on the first half of the period and `X = -1` on the second),
+so that the constant `π` is needed for a dressing with `Y(k T) = 1` by this recursion.
 
 **Comparison with the source** (arXiv:1509.05386, `thm: main`, lines 686–707, and
 `prop: slow heating`, lines 722–729). There `ν₀ = 54 π κ₀⁻² (‖D‖ + 2 ‖V‖)`,
@@ -76,9 +79,7 @@ This file mentions no gauge theory and belongs in QICLean.
 * `ManyBody.PeriodicDrive.exists_dressing` — the theorem as one statement.
 * `ManyBody.PeriodicDrive.exists_isEvolution_drive` — every drive has an evolution.
 * `ManyBody.PeriodicDrive.localNorm_remainderPot_le_exp` — the remainder for `n = ⌊ν / ν₀⌋`.
-* `ManyBody.PeriodicDrive.norm_conj_effective_sub_le`,
-  `ManyBody.PeriodicDrive.norm_conj_mean_sub_le`, `ManyBody.PeriodicDrive.exists_slow_heating` —
-  slow heating.
+* `ManyBody.PeriodicDrive.norm_conj_effective_sub_le` — slow heating at the stroboscopic times.
 -/
 
 open Finset NormedSpace MeasureTheory
@@ -581,59 +582,6 @@ theorem norm_conj_effective_sub_le (k : ℤ) :
   have h1 := norm_conj_dressing_effective_sub_le hT hcl hκ' h hn hν hHf hH hHs hU (k * T)
   rwa [dressing_apply_int_mul, one_mul] at h1
 
-include hT hcl in
-/-- **Slow heating at every time**: the time average `D` of the drive satisfies
-`‖U(t)* D U(t) - D‖ ≤ |Λ| ((ν₀ / ν) (‖D‖_{κ₀} + ‖V‖_{κ₀})
-  + 2 |t| 2^{-n} (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀})`. Compare arXiv:1509.05386,
-`eq: slowheating two`, line 725. -/
-theorem norm_conj_mean_sub_le (t : ℝ) :
-    ‖star (U t) * totalOn Λ (meanPot H) * U t - totalOn Λ (meanPot H)‖ ≤
-      #Λ * ((scale H κ₀ κ' / (2 * Real.pi / T) + 2 * |t| * (1 / 2) ^ n *
-        localNorm κ₀ (oscillatingPot H)) *
-          (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H))) := by
-  set D := totalOn Λ (meanPot H) with hD
-  set E := totalOn Λ (effectivePot hT hcl H n) with hE
-  set Y := dressing hT hcl H Λ n t with hY
-  have hYu : Y ∈ unitary A := dressing_mem_unitary hT hcl hHs Λ n t
-  have hUu : U t ∈ unitary A := by
-    have h1 : ∀ t : ℝ, ∑ Z ∈ Λ.powerset, H Z t = totalOn Λ H t := fun t ↦ (totalOn_apply Λ H t).symm
-    simp only [h1] at hU
-    refine hU.mem_unitary (totalOn Λ H).aestronglyMeasurable (totalOn Λ H).norm_apply_le
-      (fun t ↦ ?_) t
-    rw [← h1]
-    exact isSelfAdjoint_sum _ fun Z _ ↦ hHs Z t
-  have hW : Y * U t ∈ unitary A := mul_mem hYu hUu
-  have hDl : IsLocal 𝔄 (meanPot H) := fun Z ↦ LocalNet.mean_mem (hcl Z) (hH Z)
-  have h1 := norm_conj_dressing_totalOn_sub_le hT hcl hκ' h hn hν hHf hH hHs (Λ := Λ) hDl
-    (hasFiniteNorm_meanPot hT hHf) t
-  have h2 := norm_conj_dressing_effective_sub_le hT hcl hκ' h hn hν hHf hH hHs hU t
-  have h3 : ‖E - D‖ ≤ #Λ * (scale H κ₀ κ' / (2 * (2 * Real.pi / T)) *
-      localNorm κ₀ (oscillatingPot H)) := by
-    rw [hE, hD, ← totalOn_sub]
-    refine (((normLE_effectivePot_sub hT hcl hκ' h hn hν hHf).mono_rate .one
-      hκ').norm_totalOn_le ?_ Λ)
-    rw [Pi.sub_apply, effectivePot, diagPot_empty, splitting_diag, mean_const hT, meanPot, sub_self]
-  have h4 : star (U t) * D * U t - D = star (Y * U t) * (Y * D * star Y - D) * (Y * U t) -
-      star (Y * U t) * (E - D) * (Y * U t) + (star (Y * U t) * E * (Y * U t) - E) + (E - D) := by
-    have h5 : star Y * Y = 1 := (Unitary.mem_iff.mp hYu).1
-    have h6 : star (Y * U t) * (Y * D * star Y) * (Y * U t) = star (U t) * D * U t := by
-      calc _ = star (U t) * (star Y * Y) * D * (star Y * Y) * U t := by
-            rw [star_mul]
-            noncomm_ring
-        _ = _ := by rw [h5, mul_one, mul_one]
-    rw [mul_sub, sub_mul, h6, mul_sub (star (Y * U t)) E, sub_mul]
-    abel
-  have h7 : ∀ X : A, ‖star (Y * U t) * X * (Y * U t)‖ = ‖X‖ := fun X ↦ by
-    rw [CStarRing.norm_mul_mem_unitary _ hW, CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hW)]
-  rw [h4]
-  refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans
-    (add_le_add (norm_sub_le _ _) h2)) h3).trans ?_)
-  rw [h7, h7]
-  refine (add_le_add (add_le_add (add_le_add h1 h3) le_rfl) le_rfl).trans_eq ?_
-  have hπ : 2 * Real.pi / T ≠ 0 := (freq_pos hT).ne'
-  field_simp
-  ring
-
 end Bounds
 
 /-! ### The best number of steps -/
@@ -668,50 +616,6 @@ theorem localNorm_remainderPot_le_exp :
   obtain ⟨h1, h2⟩ := bestOrder_pos_and_le h0 hν
   exact (localNorm_remainderPot_le hT hcl hκ' h h1 h2 hHf).trans
     (mul_le_mul_of_nonneg_right (half_pow_floor_le _) (localNorm_nonneg _ _))
-
-variable (hH : ∀ Z (t : ℝ), H Z t ∈ 𝔄.region Z) (hHs : ∀ Z (t : ℝ), IsSelfAdjoint (H Z t))
-include hT hcl hH hHs
-
-/-- **Slow heating up to exponentially long times**: for `ν ≥ ν₀ > 0` there is a time-independent
-local self-adjoint `D̂` with `‖D̂ - D‖_{κ'} ≤ ν₀ / (2 ν) ‖V‖_{κ₀}` and, with
-`M = ‖D‖_{κ₀} + ‖V‖_{κ₀}`, for every finite `Λ` and the evolution `U` of `H_Λ(t)`,
-`‖U(t)* D̂ U(t) - D̂‖ ≤ 4 |Λ| |t| e^{-(ln 2) ν / ν₀} M ‖V‖_{κ₀}` for `t ∈ T ℤ`,
-`‖U(t)* D U(t) - D‖ ≤ |Λ| M (ν₀ / ν + 4 |t| e^{-(ln 2) ν / ν₀} ‖V‖_{κ₀})` for every `t`.
-Source, with other constants: arXiv:1509.05386, `prop: slow heating`, lines 722–729. -/
-theorem exists_slow_heating : ∃ D' : Finset V → A, IsLocal 𝔄 D' ∧ star D' = D' ∧
-    localNorm κ' (D' - meanPot H) ≤
-      scale H κ₀ κ' / (2 * (2 * Real.pi / T)) * localNorm κ₀ (oscillatingPot H) ∧
-    ∀ Λ U, IsEvolution (fun t ↦ ∑ Z ∈ Λ.powerset, H Z t) U →
-    (∀ k : ℤ, ‖star (U (k * T)) * totalOn Λ D' * U (k * T) - totalOn Λ D'‖ ≤
-      #Λ * (4 * |k * T| *
-        Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ'))) *
-        (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H)) *
-        localNorm κ₀ (oscillatingPot H))) ∧
-    ∀ t, ‖star (U t) * totalOn Λ (meanPot H) * U t - totalOn Λ (meanPot H)‖ ≤
-      #Λ * ((scale H κ₀ κ' / (2 * Real.pi / T) + 4 * |t| *
-        Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ'))) *
-        localNorm κ₀ (oscillatingPot H)) *
-          (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H))) := by
-  obtain ⟨h1, h2⟩ := bestOrder_pos_and_le h0 hν
-  have h3 : ((1 : ℝ) / 2) ^ bestOrder H κ₀ κ' ≤
-      2 * Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ'))) := half_pow_floor_le _
-  have h4 := localNorm_nonneg κ₀ (meanPot H)
-  have h5 := localNorm_nonneg κ₀ (oscillatingPot H)
-  refine ⟨effectivePot hT hcl H (bestOrder H κ₀ κ'), isLocal_effectivePot hT hcl hH _,
-    star_effectivePot hT hcl hHs _, localNorm_effectivePot_sub_le hT hcl hκ' h h1 h2 hHf,
-    fun Λ U hU ↦ ⟨
-      fun k ↦ (norm_conj_effective_sub_le hT hcl hκ' h h1 h2 hHf hH hHs hU k).trans ?_,
-      fun t ↦ (norm_conj_mean_sub_le hT hcl hκ' h h1 h2 hHf hH hHs hU t).trans ?_⟩⟩
-  · calc _ ≤ #Λ * (2 * |k * T| *
-          (2 * Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ')))) *
-          (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H)) *
-          localNorm κ₀ (oscillatingPot H)) := by gcongr
-      _ = _ := by ring
-  · calc _ ≤ #Λ * ((scale H κ₀ κ' / (2 * Real.pi / T) + 2 * |t| *
-          (2 * Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ')))) *
-          localNorm κ₀ (oscillatingPot H)) *
-          (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H))) := by gcongr
-      _ = _ := by ring
 
 end Best
 

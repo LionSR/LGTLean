@@ -1,7 +1,7 @@
 # Gap theorems: targets, sketches, literature
 
 Written 2026-12-23 for Stages 11–15 of [`plan.md`](plan.md). What is
-formalized is listed in section 5 of the plan: the first steps of section 2 and,
+formalized is listed in section 5 of the plan: section 2 for finite groups and,
 as Stage 16, section 3 except for finite nonabelian groups. The sketches are not refereed proofs.
 
 ## 1. Position
@@ -53,8 +53,12 @@ Kogut–Susskind Hamiltonian and the third is of second order in `β`. **This is
 Hamiltonian from Kogut–Susskind** beyond first order in `β`, and it is not
 expected to have the same continuum limit without an argument.
 
-**Target.** For every finite `G` and every `β` there is `γ > 0` such that the gap
-of `H_β` is at least `γ` on every rectangle.
+**Theorem** (formalized). For every finite `G` and every `β` there is `γ > 0` such that the gap
+of `H_β` is at least `γ` on the `L₁ × L₂` torus for all `L₁, L₂ ≥ 2`, and for the links inside
+every rectangle, whatever the configuration on its boundary. `LGT.exists_forall_isGapped_torus`
+(`LGTLean/Gauge/TorusHeatBathGap.lean`), `LGT.exists_forall_hasHeatBathGap_region`
+(`LGTLean/Gauge/PlanarHeatBathGap.lean`). The weight is any positive class function. The proof gives
+`γ` as an explicit but very small number; no attempt was made to improve it.
 
 For `SU(N)` a gap at every `β`, uniform on tori, follows from Piazza–Shen: a log-Sobolev inequality
 implies a Poincaré inequality, which is the gap of `Σ_e ∇_e* ∇_e`. The sketch
@@ -90,29 +94,30 @@ One-dimensional form: for `x, u ∈ G` with density proportional to
 `H_A + H_B ≤ H_{A∪B} + H_{A∩B}`, and the two-region estimate bounds
 `(1 − E_A) + (1 − E_B)` below by `(1 − δ)(1 − E_{A∪B})`. Bisect a rectangle at one of
 `s_k` disjoint strips and average over them: the constant loses a factor
-`(1 − δ_k)/(1 + 1/s_k)` at scale `k`. With `s_k` growing like `k²` and strips of
-width exponential in `k` the product converges. The base case is a
-finite rectangle with finitely many frozen boundaries.
+`(1 − δ_k)/(1 + 1/s_k)` at scale `k`. The proof takes `s_k = 2(k + 2)²` strips of width `k + a`, so
+the sides grow like `2^k` and each step loses at most the factor `1 − (k + 2)⁻²`, whose product is
+at least `1/2` in each direction. The base case is a rectangle of fixed size: Doeblin's bound,
+one link at a time, gives a gap which depends on the number of links and on the extreme values of
+`w` only, since a link belongs to at most two plaquettes.
 
-Steps (1)–(3) below are done, in `LGTLean/Net/` (`ConvolutionPower.lean`,
-`ConditionalProjection.lean`, `OverlapMixing.lean`) and `LGTLean/Gauge/`
-(`RectangleIntegration.lean`, `RectangleMixing.lean`,
-`exists_forall_norm_condProj_rectangle_le`). With `ε` the bound on `|w^{*N} − 1|` the error is
-`ε(1 + ε)/(1 − ε)`. For two rectangles side by side the overlap is a rectangle and `N` is the
-number of its plaquettes, so `δ` is exponentially small in the area of the overlap. The left side
+**The torus.** Cut the torus open along the row and the column through a point. The links outside
+the cut are the links inside a rectangle, whose boundary is identified, and have a gap by the
+above. Two cuts along different rows and columns leave two regions which cover the torus, and their
+overlap consists of the links inside four rectangles. The joint weight of the links of the two cuts
+is therefore a product of four convolution powers of `w`, between `κ (min w)⁴` and `κ (max w)⁴`
+with `κ` depending on the size. By Doeblin's bound `‖E_A E_B − E_{A∪B}‖ ≤ 1 − (min w / max w)⁸`,
+uniformly in the size, and one more step gives the gap of the torus.
+
+Where the steps are: convolution powers in `LGTLean/Net/ConvolutionPower.lean`; the two-region
+estimate for a weight in `ConditionalProjection.lean` and `OverlapMixing.lean`, with the error
+`ε(1 + ε)/(1 − ε)` if `ε` bounds `|w^{*N} − 1|`; heat baths and the bisection in `HeatBath.lean`;
+the integration over a rectangle in `LGTLean/Gauge/RectangleIntegration.lean`; rectangles in an
+arbitrary system in `PlanarChart.lean`. For two rectangles side by side `N` is the number of
+plaquettes of the overlap, so `δ` is exponentially small in the area of the overlap. The left side
 of the overlap is dynamic in the first rectangle only and the right side in the second only; its
-top and bottom are frozen. Hence partly dynamic boundary links do not obstruct the estimate. The
-links are given in this decomposition, not yet as those of a region of `LGT.Lattice`.
+top and bottom are frozen. Hence partly dynamic boundary links do not obstruct the estimate.
 
-QICLean has the operator step,
-`forall_hasEigenvalue_of_two_ground_projection_bounds`
-(`ManyBody/Hamiltonian/Martingale/AbstractCriterion.lean`).
-
-Steps: (1) convolution powers on a finite group; (2) the two-region estimate as a
-statement about a density on `X × Y × Z`, in QICLean; (3) integration over a strip;
-(4) the bisection, in QICLean for a general family of regions; (5) the theorem.
-
-Point to settle: whether the unweighted Knabe route is shorter for a chain.
+Not done: compact groups; the dependence of `γ` on `β`; decay of correlations from the gap.
 
 ## 3. Stage 12: strong coupling
 
@@ -191,7 +196,7 @@ three and four at every `β` is open.
 
 - **13.** On a finite lattice the self-adjoint Hamiltonian on the gauge-invariant
   square integrable functions, its discrete spectrum and its evolution are done
-  (Stage 16). Left: the limit of the truncated spectra and infinite volume. The min–max values already formalized for `ℤ_N → U(1)` are the
+  (Stage 16), and so is the limit of the truncated spectra. Left: infinite volume. The min–max values already formalized for `ℤ_N → U(1)` are the
   model for removing a truncation.
 - **14.** Purity doubling: with `p_r` the normalized eigenvalues of a power of a
   positive transfer matrix, `Σ p_r² = Z(2n)/Z(n)²`; a purity near one at one size

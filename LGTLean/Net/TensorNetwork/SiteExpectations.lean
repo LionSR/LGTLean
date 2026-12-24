@@ -147,6 +147,23 @@ theorem expectation_of_mem {S : Set J} {X : 𝒜} (hX : X ∈ ε.supported S) :
     ε.expectation S X = X :=
   expectation_induction (P := (· = X)) rfl fun i hi Y hY ↦ by rw [hY, hX i hi]
 
+/-- An operator supported on `S` can be taken out of the average on the left. -/
+theorem expectation_mul_left {S : Set J} {X : 𝒜} (hX : X ∈ ε.supported S) (Y : 𝒜) :
+    ε.expectation S (X * Y) = X * ε.expectation S Y := by
+  classical
+  have key : ∀ (t : Finset J) (hc : (t : Set J).Pairwise fun i j ↦
+      Commute (ε.single i) (ε.single j)), (∀ i ∈ t, i ∉ S) →
+        t.noncommProd ε.single hc (X * Y) = X * t.noncommProd ε.single hc Y := by
+    intro t
+    induction t using Finset.induction_on with
+    | empty => exact fun _ _ ↦ by simp
+    | insert a t ha ih =>
+      intro hc hS
+      rw [Finset.noncommProd_insert_of_notMem t a _ hc ha, mul_apply_eq_comp, mul_apply_eq_comp,
+        ih _ fun i hi ↦ hS i (Finset.mem_insert_of_mem hi),
+        ε.single_mul_left a _ _ (hX a (hS a (Finset.mem_insert_self a t)))]
+  exact key _ _ fun i hi ↦ by simpa using hi
+
 /-- Averages do not enlarge the support. -/
 theorem expectation_mem_supported_of_mem {R : Set J} {X : 𝒜} (hX : X ∈ ε.supported R)
     (S : Set J) : ε.expectation S X ∈ ε.supported R :=

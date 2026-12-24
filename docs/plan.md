@@ -329,8 +329,8 @@ Peter–Weyl identification of the finitely supported link space with a dense
 subspace of `L²(G)`; self-adjointness of the Kogut–Susskind Hamiltonian; its
 spectrum as the limit of the truncated spectra; the gap of Stage 12 without
 truncation; the infinite-volume ground state. Done in Stage 16, on a finite lattice: density,
-self-adjointness, the discrete spectrum, the time evolution and the gap. Left: the limit of the
-truncated spectra, and infinite volume.
+self-adjointness, the discrete spectrum, the time evolution, the gap and the limit of the
+truncated spectra. Left: infinite volume.
 
 ### Stage 14. The Euclidean formulation
 
@@ -518,7 +518,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`, `Net/QuasiLocalPropagator`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `DrivenDynamics`, `DrivenInfiniteVolume`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
 | 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
@@ -2225,8 +2225,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
-  hopping grows with the occupation
+- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
+  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+  `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
+  necessary for a bounded first-order generator, with a counterexample for equal gaps; the bimodule
+  of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
+  (`HalfLines.lean`, `Clusters.lean`,
+  `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
+  `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
+- [ ] models whose hopping grows with the occupation, as an application of the relatively bounded
+  theorems
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2290,9 +2298,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   needs another grouping of the commutators
 - [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
   the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
-- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
-  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
-  derivation in the iteration
+- [x] the dynamics of a driven infinite system: for a time-dependent potential, bounded and strongly
+  measurable in time with a finite norm, a two-parameter family of automorphisms with the equation
+  of motion (`Net/QuasiLocalPropagator.lean`, `Net/LocalSchriefferWolff/DrivenDynamics.lean`), and
+  prethermalization of a driven infinite system for any primitive in time, with the constants of a
+  finite system (`Net/LocalSchriefferWolff/DrivenInfiniteVolume.lean`)
+- [ ] the dynamics for on-site terms without a uniform bound, which is a hypothesis; the electric
+  energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
@@ -2381,9 +2393,16 @@ aside):
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
   `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
-  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
-- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
-  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1227–1439)
+- [x] the rows of a gauged fermionic PEPS on a ring of layers as powers of one operator, for any
+  compact group and any row lattice; its covariance; rectangular Wilson loops, their limit for an
+  infinite number of layers and their decay at fixed width under hypotheses on the two spectra
+  (`Net/DominantEigenvalue.lean`, `Net/LineInsertion.lean`, `Gauge/CyclicCover.lean`,
+  `Gauge/Lattices/RectangularTorusRows.lean`, `Realization/FermionRing.lean`,
+  `States/PEPS/Fermionic/Unroll.lean`, `RowTransfer.lean`, `RowTransferGauge.lean`,
+  `RowTransferLimit.lean`)
+- [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
+  decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
@@ -2445,7 +2464,11 @@ Stage 16, started:
 - [x] mass gap and linear confinement at strong coupling on hypercubic lattices for a compact group with a link gap `c`, a scalar
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
   `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
-- [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] the sharp link gaps, with `tr(T_a T_b) = δ_{ab}/2` in the defining representation: `(N − 1)/4` for `SO(N)`, `N ≥ 2`, and
+  `(2N + 1)/4` for `Sp(N)` (`Realization/{WeightGap,SpecialOrthogonalGap,CompactSymplecticGap}.lean`); the mass gap at strong
+  coupling for both, linear confinement for `Sp(N)` and for `SO(N)` with `N` even, and one form of these theorems for the
+  four classical families (`Models/YangMills/ClassicalStrongCoupling.lean`, `HasMassGap`, `HasLinearPotential`)
+- [ ] the static potential of `SO(N)` with `N` odd; the older `SU(N)` and `U(N)` theorems as fields of the common form
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
@@ -2467,7 +2490,17 @@ Stage 16, started:
 - [x] these min–max values, and those of `U(1)` in the flux basis below, are the eigenvalues, with multiplicity, of the
   self-adjoint closure (`Net/MinMaxEigenvalues.lean`, `Models/SU2Lattice/UntruncatedSpectrum.lean`,
   `Examples/StrongCouplingU1Spectrum.lean`)
-- [ ] the unitary equivalence of these operators with those on `L²(G^E)`
+- [x] the spectra of the truncated theories converge at every coupling, on a finite lattice, with arbitrary static matter: each
+  eigenvalue decreases in the cutoff `E_e² ≤ r` to that of the untruncated theory, the gap and the spectral projections converge,
+  `μ_k(r) ≤ μ_k + v²/(a₀ r − v − μ_k)` with `v` the norm bound of the magnetic term, and along `r = C M²` the error decays faster than every
+  geometric sequence in `M` if no plaquette uses a link twice; at strong coupling the gap and confinement hold with the
+  same constants at every cutoff (`Net/{CutoffSpectrum,CutoffDecay,CutoffProjection}.lean`,
+  `Models/YangMills/{CutoffSpectrum,CutoffStrongCoupling}.lean`, `Models/SU2Lattice/CutoffSpectrum.lean`,
+  `Examples/CutoffSpectrumU1.lean`). `v` grows with the volume, and so does the cutoff these bounds require
+- [ ] a cutoff that does not grow with the volume for local observables of the ground state
+- [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
+  (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
+- [x] the same for the spin basis of `SU(2)` (`Realization/SpinRepresentative.lean`, `Models/SU2Lattice/SpinPicture.lean`)
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
@@ -2509,15 +2542,22 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stage 11 (`mass_gap.md`, section 2) is started. Done, without gauge theory and for every
-finite group and every positive weight: the convolution powers (`Net/ConvolutionPower.lean`);
-conditional expectations as projections and the estimate for two regions whose joint weight is
-nearly a product (`Net/ConditionalProjection.lean`); its application to an overlap which sums to
-a convolution power, with an error exponentially small in the overlap and uniform in everything
-outside (`Net/OverlapMixing.lean`, for a chain `Net/ChainMixing.lean`). For the plaquette weight
-of two space-time dimensions: the integration over the links inside a rectangle
-(`Gauge/RectangleIntegration.lean`) and the two-region estimate for two regions overlapping in a
-rectangle (`Gauge/RectangleMixing.lean`). Next: the identification of the regions of a rectangle
-of the square lattice with this decomposition of the links, then the bisection of `mass_gap.md`,
-section 2.3. Of Stages 12 and 13 the parts
+Stage 11 (`mass_gap.md`, section 2) is done for finite groups. For every finite gauge group,
+abelian or not, every representation `ρ` and every `β`, the heat-bath Hamiltonian of the Wilson
+weight `∏ exp(β Re tr ρ(U_p))` on the `L₁ × L₂` torus has a gap which does not depend on `L₁` and
+`L₂`, and its ground space is the line of the square root of the weight
+(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`,
+`Gauge/TorusHeatBathGap.lean`); the same gap holds for the links inside every rectangle with every
+configuration on its boundary (`LGT.exists_forall_hasHeatBathGap_region`,
+`Gauge/PlanarHeatBathGap.lean`). No hypothesis is left. Without gauge theory, and to be moved to
+QICLean: convolution powers (`Net/ConvolutionPower.lean`); conditional expectations as projections
+and the estimates for two regions, with a small parameter and in Doeblin's form
+(`Net/ConditionalProjection.lean`); overlaps which sum to a convolution power
+(`Net/OverlapMixing.lean`); heat baths of regions, the bisection and the gap of a finite region
+(`Net/HeatBath.lean`); the Hamiltonian as a matrix (`Net/HeatBathHamiltonian.lean`). For two
+space-time dimensions: the integration over the links inside a rectangle
+(`Gauge/RectangleIntegration.lean`) and the two-region estimate for overlapping rectangles in any
+system (`Gauge/PlanarChart.lean`). Left: the commutation with gauge transformations, compact groups,
+and the consequences for correlations.
+Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
