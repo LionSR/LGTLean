@@ -321,7 +321,9 @@ Gauss law (`LGT.Schwinger.hamiltonian_comp_embed`). On any lattice hard-core
 matter is eliminated (`LGT.FluxMatter.hamiltonian_comp_embedFlux`,
 arXiv:1905.00652), and fermions are turned into hard-core bosons by the global
 unitary of arXiv:1805.05347, with or without the auxiliary `ℤ₂` field
-(`Reduction/FermionElimination/`).
+(`Reduction/FermionElimination/`). For the auxiliary `U(1)` field of
+arXiv:1905.00652 the physical states modulo the loop fluxes are the physical
+states of total charge zero (`LGT.GaugeSystem.physicalQuotEquiv`).
 
 **Two dimensions and finite groups** (stages 5, 6). The `ℤ₂` theory: strong
 coupling, the toric-code limit with its spectrum and degeneracy, and Wegner
@@ -373,9 +375,7 @@ The notes marked open in `docs/paper-gaps/README.md`:
   vector; this is outside the scope of the library.
 
 Not recorded as a gap: an orthonormal spin-network basis for `SU(2)` in the
-inner product of `linkBasis`, and the linear equivalence between the physical
-states modulo loop fluxes and the states of total charge zero for the
-auxiliary `U(1)` of arXiv:1905.00652.
+inner product of `linkBasis`.
 
 ### 5.3 What comes next
 

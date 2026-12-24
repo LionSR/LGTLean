@@ -41,7 +41,7 @@ total charge zero of the original theory exactly when the lattice is a forest; o
 closed paths, the physical states of total charge zero are the quotient of the enlarged physical
 states by the kernel of `ev`, which consists of the auxiliary fluxes around closed paths.
 The twirl over the auxiliary `U(1)`, the whole image and the whole kernel are in
-`AuxiliaryU1Twirl.lean`.
+`AuxiliaryU1Twirl.lean`, the linear equivalence in `AuxiliaryU1Equiv.lean`.
 
 ## Main definitions
 
