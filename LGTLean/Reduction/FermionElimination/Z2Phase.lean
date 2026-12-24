@@ -24,7 +24,7 @@ links occurs in the sign factor of the other exactly when they share one end
 (`LGT.FermionElimination.LinkOrder.count_xiLinks_add_count_xiLinks`), so `φ` exists by
 `ManyBody.exists_phase_of_cubeCocycle`.
 
-Used for Irmejs, Bañuls and Cirac, arXiv:2206.08909, lines 193–216.
+Used for Irmejs, Bañuls and Cirac, arXiv:2206.08909, lines 193–212.
 
 ## Main definitions
 

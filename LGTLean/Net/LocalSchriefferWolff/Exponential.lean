@@ -241,7 +241,7 @@ noncomputable def adSeries (a : ℕ → ℝ) (Q Φ : Finset V → A) : Finset V 
   ∑' m, a m • (adPot Q)^[m] Φ
 
 /-- **The potential of `e^Q Φ e^{-Q}`**: `Σ_m ad_Q^m Φ / m!`. Source: arXiv:1509.05386, lines
-667–671. -/
+660–664. -/
 noncomputable def conjPot (Q Φ : Finset V → A) : Finset V → A :=
   adSeries (fun m ↦ (m.factorial : ℝ)⁻¹) Q Φ
 

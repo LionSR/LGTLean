@@ -41,7 +41,7 @@ product of such steps. No Lieb–Robinson bound is used.
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Sources: arXiv:1509.05386, lines 629–650, for the drive and its evolution in a finite volume; the
+Sources: arXiv:1509.05386, lines 630–653, for the drive and its evolution in a finite volume; the
 infinite volume is not treated there. For Hamiltonians that do not depend on time the existence of
 the dynamics is Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*,
 Theorem 6.2.4.

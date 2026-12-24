@@ -159,7 +159,7 @@ include hlamE hm helecH in
 `J` at least the norms `ε`, `β`, `|M|` and `|λ_GM|`, `N` steps of Suzuki's formula `𝒮₄` over the
 parts differ from `e^{-iHt}` by at most
 `(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J (d² + d + 1) L^d`: proportional to the volume. From the
-bound with nested commutators of arXiv:1912.08854, `theory.tex`, lines 268–291. -/
+bound with nested commutators of arXiv:1912.08854, `theory.tex`, lines 269–290. -/
 theorem norm_suzukiFour_sub_exp_le_hypercubic (hL2 : 2 < L)
     {cls : (Fin d → ZMod L) × Fin d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔

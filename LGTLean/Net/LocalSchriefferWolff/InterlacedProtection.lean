@@ -72,7 +72,7 @@ the evolution over one period of a drive whose dominant part generates a transfo
 terms. The conservation of a local operator, the condition on the charges and the constants are not
 in the source. One transformation repeated is the "uniform" choice `φ_{k,i} = k φ_{1,i}` of the
 angles in Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`), line 844, where a
-numerical simulation finds a bounded leakage out of the physical subspace, lines 848–849.
+numerical simulation finds a bounded leakage out of the physical subspace, line 848.
 
 ## Main results
 

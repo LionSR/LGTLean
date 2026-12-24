@@ -33,7 +33,7 @@ one repeated unitary, which is not a gauge transformation, is in
 `LGTLean.Models.FiniteGroupFermion.GaussRotation`; there the error stays small for an exponentially
 long time.
 
-Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–850,
+Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–852,
 for the scheme. The statements are not in the source.
 
 ## Main results

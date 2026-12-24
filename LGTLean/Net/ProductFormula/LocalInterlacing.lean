@@ -37,7 +37,7 @@ geometry, and not on the number of sites of the lattice.
   element for all sites of a colour suffice, with the period `|H|^{number of colours}`.
 
 **Comparison with an energy penalty.** For the sequences `a_v` of an energy penalty `λ Σ_v a_v G_v`,
-Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254 ("compliant
+Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 256–262 ("compliant
 sequences"), all sums `Σ_v a_v q_v` over the whole lattice have to be nonzero, so that `a_v` grows
 exponentially with the volume, `LGT.two_pow_card_le_of_compliant`. The protection up to a time that
 grows with `λ` needs the condition for products of many terms, on connected sets of a size that
@@ -50,7 +50,7 @@ The norms are those of the whole evolution: `Σ_j ‖V_j‖` is of the order of 
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: the transformations of a digital simulation by products of local symmetries are those of
-Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 722–850, where they are
+Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 722–852, where they are
 studied numerically for one-dimensional quantum electrodynamics. The statements are not in the
 source.
 -/

@@ -22,7 +22,7 @@ otherwise; the terms need no bound.
   `π / (2 Δ)` (`CommutatorSolution.ofGap`; `CommutatorSolution.gap` is the same solution with the
   larger constant `2 √3 / Δ`). This allows spectra that do not lie in a multiple of `ℤ`.
 
-Source: arXiv:1509.05386, lines 1247–1271 (integer spectrum, `N` a sum of commuting terms on
+Source: arXiv:1509.05386, lines 1256–1284 (integer spectrum, `N` a sum of commuting terms on
 single sites of a spin system or of a system of fermions).
 
 This file mentions no gauge theory and belongs in QICLean.

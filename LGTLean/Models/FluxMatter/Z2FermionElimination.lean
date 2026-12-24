@@ -21,7 +21,7 @@ of an order of the links at the vertices, the Hamiltonian with fermions becomes 
 Hamiltonian of the links, `H W = W H'`: a Wilson loop and a fermionic string become the flips of
 their links with the sign factors `ξ` of Zohar and Cirac, arXiv:1805.05347 and arXiv:1905.00652.
 This is the elimination of the fermions and of the matter in Irmejs, Bañuls and Cirac,
-arXiv:2206.08909, lines 193–216, in one step, on any finite lattice, for any order of the vertices
+arXiv:2206.08909, lines 193–212, in one step, on any finite lattice, for any order of the vertices
 and any background charge.
 
 The two steps of the source are kept apart by `W = 𝒟 W₀`, where `𝒟` is the unitary with the
@@ -127,7 +127,7 @@ theorem basisInner_z2Embed [Finite V] {φ : (E → ZMod 2) → ℂ} (hφ : ∀ l
 pairing of `ℤ₂` with the gauge group, a state is gauge invariant if and only if it is the image
 of a state of the links alone. Every configuration of fluxes occurs, so the gauge-invariant
 subspace has the dimension `2^{|E|}` of the space of the links. Source: arXiv:2206.08909,
-lines 148–152 and 205–216. -/
+lines 148–152 and 205–212. -/
 theorem mem_range_z2Embed_iff [Fintype V] {φ : (E → ZMod 2) → ℂ} (hφ : ∀ l, φ l ≠ 0)
     (hχ : Function.Injective χ) (ψ : StateSpace ℂ (ZMod 2) V E) :
     ψ ∈ LinearMap.range (z2Embed Λ s φ) ↔
@@ -367,7 +367,7 @@ variable (s) in
 electric energies, the masses as functions of the Gauss charges, the plaquettes with their sign
 factors `ξ_p` and coefficients, and for every link the flip of its flux with the sign factor
 `ξ_e`, the coefficient `∓ i`, and the projectors on the configurations between which a particle
-can hop. Source: arXiv:2206.08909, lines 193–216 (the transformed Hamiltonian and the
+can hop. Source: arXiv:2206.08909, lines 193–212 (the transformed Hamiltonian and the
 elimination of the matter); arXiv:1905.00652, lines 404–434. -/
 def z2Hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : E → ZMod 2 → ℂ)
     (m : V → ℂ) (t t' : E → ℂ) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
@@ -401,7 +401,7 @@ every background, `H W = W H'`: `W` maps the space of the links isometrically
 (`LGT.FluxMatter.basisInner_z2Embed`) onto the states satisfying the Gauss law
 (`LGT.FluxMatter.mem_range_z2Embed_iff`), and there the Hamiltonian with fermionic matter is
 `H'`. On the torus this holds in all sectors of the Wilson loops around it. Source:
-arXiv:2206.08909, lines 191–216; arXiv:1805.05347 and arXiv:1905.00652, lines 404–434. -/
+arXiv:2206.08909, lines 191–212; arXiv:1805.05347 and arXiv:1905.00652, lines 404–434. -/
 theorem fermionicHamiltonian_comp_z2Embed (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (f : E → ZMod 2 → ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     fermionicHamiltonian χ 1 hc Λ s plaq β f m t t' ∘ₗ z2Embed Λ s (z2Phase s O) =
@@ -448,7 +448,7 @@ omit [LinearOrder V] in
 sign factors `ξ`, the output of the fermion elimination
 (`LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep`), acts on the states of the Gauss
 law as the same Hamiltonian of the links alone, here without phases: `H'_hc W₀ = W₀ H'` with
-`W₀ |l⟩ = |occ(l)⟩ ⊗ |l⟩`. Source: arXiv:2206.08909, lines 205–216. -/
+`W₀ |l⟩ = |occ(l)⟩ ⊗ |l⟩`. Source: arXiv:2206.08909, lines 205–212. -/
 theorem hardCoreHamiltonian_comp_z2Embed {z : G} (hz : c z = -1)
     (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : E → ZMod 2 → ℂ) (m : V → ℂ)
     (t t' : E → ℂ) :

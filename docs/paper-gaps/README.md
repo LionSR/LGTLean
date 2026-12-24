@@ -229,7 +229,7 @@ Notes:
   that is not normal; the norm of the reduced resolvent replaces `1/Δ`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
-  constant independent of the volume, the form quoted by 2007.00668, for times
+  constant independent of the volume, as line 684 requires and 2007.00668 quotes, for times
   of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
   conservation laws are not affected.
 - `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer

@@ -16,7 +16,7 @@ vectors of quantum number at most `n`. Suppose that `H` is block tridiagonal: it
 quantum number by at most one, and its block between the quantum numbers `n` and `n + 1` has norm at
 most `c n` (`ManyBody.Leakage.IsTridiagonal`). The diagonal blocks are arbitrary and may be
 unbounded; this is the common structure `eq:conditions_ham_general` of arXiv:2110.06942
-(`main_quantum.tex`, lines 600–610) with the part `H_R` included in the diagonal
+(`main_quantum.tex`, lines 598–609) with the part `H_R` included in the diagonal
 (`ManyBody.Leakage.isTridiagonal_of_split`).
 
 *The theorem* (`ManyBody.Leakage.IsTridiagonal.norm_sub_starProjection_le`). Let `𝓔` be a closed
@@ -31,7 +31,7 @@ every unit vector `Ψ ∈ 𝓔` has a part of norm at most
 outside `F (K + m)`. For `c n = χ` the tail is exponential with decay length `O(χ / δ)`.
 
 *Comparison with the source.* The tail bound of arXiv:2110.06942 (section `sec:tail`, lines
-1693–1705)
+1693–1707)
 assumes that the eigenvalue is simple and that the quantum number has a finite mean `λ̄`, and
 obtains a cutoff with `Λ^{1-r} = (2 λ̄)^{1-r} + O(χ δ⁻¹ log²(1/ε) + log(1/ε))` from a Gaussian
 filter of the time evolution. Here the eigenvalue may be degenerate, the mean is used only to find
@@ -489,7 +489,7 @@ theorem norm_sub_starProjection_le (h : IsTridiagonal F c H) (hmono : Monotone F
 for `K ≤ n ≤ K + m`, the tail outside `F (K + m)` is at most
 `2 (1 - η)⁻¹ exp (-(m + 1) (1 - η) δ / (4 C + (1 - η) δ))` times the norm. For
 `c n = χ (n + 1)^r`, `r < 1`, the exponent grows like `(δ / χ) m^{1-r}`: a tail `ϵ` needs
-`Λ^{1-r} = O(K^{1-r} + (χ / δ) log (1 / ϵ))`, where arXiv:2110.06942 (lines 1693–1705)
+`Λ^{1-r} = O(K^{1-r} + (χ / δ) log (1 / ϵ))`, where arXiv:2110.06942 (lines 1693–1707)
 has `log² (1 / ϵ)`. -/
 theorem norm_sub_starProjection_le_exp (h : IsTridiagonal F c H) (hmono : Monotone F)
     (hc : ∀ n, 0 < c n) {𝓔 : Submodule ℂ E} [𝓔.HasOrthogonalProjection] {ε : ℂ} {δ : ℝ}
@@ -527,7 +527,7 @@ theorem norm_sub_starProjection_le_exp (h : IsTridiagonal F c H) (hmono : Monoto
     _ = _ := by ring
 
 /-- **The tail bound of the source for a simple eigenvalue** (arXiv:2110.06942, theorem
-"Quantum number distribution tail bound", lines 1693–1705), with explicit constants. Let `Ψ` be an
+"Quantum number distribution tail bound", lines 1693–1707), with explicit constants. Let `Ψ` be an
 eigenvector of `H` for a simple eigenvalue `ε` separated by `δ`: `δ ‖v‖ ≤ ‖(H - ε) v‖` for `v`
 orthogonal to `Ψ`. If the mean `∑ n ‖Ψ_n‖²` of the quantum number is at most `μ ‖Ψ‖²`,
 `2 μ ≤ K + 1`, and `c n ≤ C` for `K ≤ n ≤ K + m`, then

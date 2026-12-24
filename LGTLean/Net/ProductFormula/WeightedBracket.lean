@@ -28,7 +28,7 @@ the algebra of this estimate.
 These statements mention no gauge theory and belong in QICLean.
 
 *Source.* The sum over nested commutators is that of Childs, Su, Tran, Wiebe and Zhu,
-arXiv:1912.08854, `local.tex`, lines 1–80; the weights are not in the source.
+arXiv:1912.08854, `local.tex`, lines 1–57; the weights are not in the source.
 -/
 
 open Finset

@@ -30,10 +30,11 @@ fixes the time `(10 J)⁻¹ e^{κ' (R + 1)}` up to which the Gauss laws are prot
   the power `1 / d` of the logarithm of the largest coefficient
   (`LGT.FiniteGroupFermion.exists_linear_protection_hypercubic` for the hypercubic torus).
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 128–148, where the
-coefficients are required to separate the values on the whole lattice, which forces them to grow
-exponentially with its size (`LGT.two_pow_card_le_of_compliant`); see
-`docs/paper-gaps/hlmjh20_compliant_sequences.tex`.
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, `eq:c_j`, lines
+256–262, where the coefficients are required to separate the value zero on the whole lattice, which
+forces them to grow exponentially with its size (`LGT.two_pow_card_le_of_compliant`); that other
+sequences can suffice for local errors is said there on the ground of numerical results (lines 191
+and 338); see `docs/paper-gaps/hlmjh20_compliant_sequences.tex`.
 
 ## Main results
 

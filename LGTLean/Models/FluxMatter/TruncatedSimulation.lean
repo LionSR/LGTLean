@@ -30,7 +30,7 @@ formula, the error is at most
 `LGT.FluxMatter.norm_sub_suzuki_pow_le_of_le`.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-593–684 (the `U(1)` theory) and 1095–1150 (its simulation, by another algorithm and with asymptotic
+593–684 (the `U(1)` theory) and 1094–1135 (its simulation, by another algorithm and with asymptotic
 constants). The source has no bound of this form for a lattice gauge theory.
 -/
 
