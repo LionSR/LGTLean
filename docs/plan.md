@@ -2343,6 +2343,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/SchriefferWolff/MonomialFamily.lean`, `Gauge/TensorAdjointPair.lean`,
   `Realization/ChargedScalar.lean`, `Models/ChargedScalar/`). The conditions contain the sum of all
   couplings, and the lattice is fixed. The constants are not optimal
+- [x] the Bogoliubov transformation of two bosonic modes as a unitary of the Hilbert space, with its
+  relations in a weak form on finite combinations, and the transport of self-adjoint closures along
+  such relations (`Realization/Bogoliubov.lean`, `Net/UnitaryTransport.lean`)
 - [ ] the ground state of the charged scalar field with on-site energies `A (n^a + n^b + 1)` and pair
   terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
   1909.12657v3, `eq:Hamil3`: the Bogoliubov transformation of the two modes on the Fock space, which
