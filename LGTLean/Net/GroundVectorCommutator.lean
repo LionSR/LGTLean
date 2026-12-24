@@ -152,6 +152,44 @@ theorem IsDiagonalAddTerms.isBoundedCommutator_one {τ : Type*} [Fintype τ] {ω
   · rw [ite_eq_right hjk]
     ring
 
+/-- **The gap on the domain of the closure**: if `H` has the gap `δ` above approximate ground
+vectors, then `E₀ ‖x‖² + δ (‖x‖² - |⟨Ω, x⟩|²) ≤ Re ⟨x, y⟩` for the pairs
+`(x, y)` in the closure of the graph of `H`. -/
+theorem IsGroundVector.gap_le_of_mem_closure {E₀ : ℝ} {Ω : ℓ²(κ, ℂ)}
+    (hΩ : IsGroundVector b H E₀ Ω) {ι : Type*} {l : Filter ι} [l.NeBot]
+    {χ : ι → ℓ²(κ, ℂ)} (hχ : ∀ i, ‖χ i‖ = 1) {E : ι → ℝ} (hE : ∀ i, E₀ ≤ E i) {δ : ℝ} (hδ : 0 < δ)
+    (hgap : ∀ x : M, ∀ᶠ i in l, E i * ‖toL2 b x‖ ^ 2 +
+      δ * (‖toL2 b x‖ ^ 2 - ‖⟪χ i, toL2 b x⟫_ℂ‖ ^ 2) ≤ (basisInner b x (H x)).re)
+    {x y : ℓ²(κ, ℂ)}
+    (h : (x, y) ∈ closure (Set.range fun x ↦ (toL2 b x, toL2 b (H x)))) :
+    E₀ * ‖x‖ ^ 2 + δ * (‖x‖ ^ 2 - ‖⟪Ω, x⟫_ℂ‖ ^ 2) ≤ (⟪x, y⟫_ℂ).re := by
+  -- the overlaps with the approximate ground vectors converge
+  have h1 : ∀ f : ℓ²(κ, ℂ), Tendsto (fun i ↦ ‖⟪χ i, f⟫_ℂ‖ ^ 2) l (𝓝 (‖⟪Ω, f⟫_ℂ‖ ^ 2)) := by
+    intro f
+    have h1 : ∀ g : ℓ²(κ, ℂ), ⟪g, ((innerSL ℂ f).smulRight f : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) g⟫_ℂ =
+        ((‖⟪g, f⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := fun g ↦ by
+      rw [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_smul_right, mul_comm,
+        ← inner_conj_symm f g, Complex.mul_conj', Complex.ofReal_pow]
+    have h2 := (Complex.continuous_re.tendsto _).comp
+      (hΩ.tendsto_inner_apply hχ hE hδ hgap ((innerSL ℂ f).smulRight f))
+    simpa only [Function.comp_def, h1, Complex.ofReal_re] using h2
+  have h2 : ∀ x : M, E₀ * ‖toL2 b x‖ ^ 2 + δ * (‖toL2 b x‖ ^ 2 - ‖⟪Ω, toL2 b x⟫_ℂ‖ ^ 2) ≤
+      (⟪toL2 b x, toL2 b (H x)⟫_ℂ).re := fun x ↦ by
+    refine le_of_tendsto ((((h1 (toL2 b x)).const_sub (‖toL2 b x‖ ^ 2)).const_mul δ).const_add
+      (E₀ * ‖toL2 b x‖ ^ 2)) ?_
+    filter_upwards [hgap x] with i hi
+    rw [inner_toL2]
+    refine le_trans ?_ hi
+    gcongr
+    exact hE i
+  have hcl : IsClosed {p : ℓ²(κ, ℂ) × ℓ²(κ, ℂ) |
+      E₀ * ‖p.1‖ ^ 2 + δ * (‖p.1‖ ^ 2 - ‖⟪Ω, p.1⟫_ℂ‖ ^ 2) ≤ (⟪p.1, p.2⟫_ℂ).re} :=
+    isClosed_le (by fun_prop) (by fun_prop)
+  have h3 := closure_minimal (s := Set.range fun x ↦ (toL2 b x, toL2 b (H x))) (by
+    rintro _ ⟨x, rfl⟩
+    exact h2 x) hcl h
+  exact h3
+
 namespace IsBoundedCommutator
 
 variable {A C B C' : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {E₀ : ℝ} {Ω : ℓ²(κ, ℂ)} {τ : Type*} [Fintype τ]
@@ -200,33 +238,7 @@ theorem gap_le (h : IsBoundedCommutator b H A C) {ι : Type*} {l : Filter ι} [l
     (hgap : ∀ x : M, ∀ᶠ i in l, E i * ‖toL2 b x‖ ^ 2 +
       δ * (‖toL2 b x‖ ^ 2 - ‖⟪χ i, toL2 b x⟫_ℂ‖ ^ 2) ≤ (basisInner b x (H x)).re) :
     δ * (‖A Ω‖ ^ 2 - ‖⟪Ω, A Ω⟫_ℂ‖ ^ 2) ≤ (⟪A Ω, C Ω⟫_ℂ).re := by
-  -- the overlaps with the approximate ground vectors converge
-  have h1 : ∀ f : ℓ²(κ, ℂ), Tendsto (fun i ↦ ‖⟪χ i, f⟫_ℂ‖ ^ 2) l (𝓝 (‖⟪Ω, f⟫_ℂ‖ ^ 2)) := by
-    intro f
-    have h1 : ∀ g : ℓ²(κ, ℂ), ⟪g, ((innerSL ℂ f).smulRight f : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) g⟫_ℂ =
-        ((‖⟪g, f⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := fun g ↦ by
-      rw [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_smul_right, mul_comm,
-        ← inner_conj_symm f g, Complex.mul_conj', Complex.ofReal_pow]
-    have h2 := (Complex.continuous_re.tendsto _).comp
-      (hΩ.tendsto_inner_apply hχ hE hδ hgap ((innerSL ℂ f).smulRight f))
-    simpa only [Function.comp_def, h1, Complex.ofReal_re] using h2
-  have h2 : ∀ x : M, E₀ * ‖toL2 b x‖ ^ 2 + δ * (‖toL2 b x‖ ^ 2 - ‖⟪Ω, toL2 b x⟫_ℂ‖ ^ 2) ≤
-      (⟪toL2 b x, toL2 b (H x)⟫_ℂ).re := fun x ↦ by
-    refine le_of_tendsto ((((h1 (toL2 b x)).const_sub (‖toL2 b x‖ ^ 2)).const_mul δ).const_add
-      (E₀ * ‖toL2 b x‖ ^ 2)) ?_
-    filter_upwards [hgap x] with i hi
-    rw [inner_toL2]
-    refine le_trans ?_ hi
-    gcongr
-    exact hE i
-  have hcl : IsClosed {p : ℓ²(κ, ℂ) × ℓ²(κ, ℂ) |
-      E₀ * ‖p.1‖ ^ 2 + δ * (‖p.1‖ ^ 2 - ‖⟪Ω, p.1⟫_ℂ‖ ^ 2) ≤ (⟪p.1, p.2⟫_ℂ).re} :=
-    isClosed_le (by fun_prop) (by fun_prop)
-  have h3 := closure_minimal (s := Set.range fun x ↦ (toL2 b x, toL2 b (H x))) (by
-    rintro _ ⟨x, rfl⟩
-    exact h2 x) hcl (h.mem_closure_graph hH hΩ)
-  change E₀ * ‖A Ω‖ ^ 2 + δ * (‖A Ω‖ ^ 2 - ‖⟪Ω, A Ω⟫_ℂ‖ ^ 2) ≤
-    (⟪A Ω, C Ω + (E₀ : ℂ) • A Ω⟫_ℂ).re at h3
+  have h3 := hΩ.gap_le_of_mem_closure hχ hE hδ hgap (h.mem_closure_graph hH hΩ)
   have h4 : (⟪A Ω, (E₀ : ℂ) • A Ω⟫_ℂ).re = E₀ * ‖A Ω‖ ^ 2 := by
     rw [inner_smul_right, inner_self_eq_norm_sq_to_K, Complex.re_ofReal_mul]
     norm_cast
