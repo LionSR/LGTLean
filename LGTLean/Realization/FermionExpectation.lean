@@ -30,7 +30,7 @@ operators and the even operators of a set of modes.
 This file mentions no gauge theory; it belongs in QICLean, with the Fock space.
 
 Source: the partial traces over fermionic modes in Zohar, Wahl, Burrello and Cirac,
-arXiv:1607.08115, `SU2PEPS.tex`, `transfer` (lines 1210–1260).
+arXiv:1607.08115, `SU2PEPS.tex`, `transfer` (lines 1229–1233).
 -/
 
 open Matrix ManyBody

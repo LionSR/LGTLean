@@ -184,7 +184,7 @@ theorem IsClusterSplitting.of_hilbertBasis (hT : IsSelfAdjoint T)
   have h1 : ∀ n {x y}, (x, y) ∈ T.graph → ⟪u n, y⟫_ℂ = ω n * ⟪u n, x⟫_ℂ := fun n x y hxy ↦ by
     have h2 := hT.mem_graph_iff_inner.mp hxy _ _ (hu n)
     rw [inner_smul_left, Complex.conj_ofReal] at h2
-    first | exact h2 | exact h2.symm
+    exact h2.symm
   refine ⟨⟨fun n ↦ ?_, fun {j k} hjk ↦ ?_, fun {x} hx ↦ ?_⟩, fun n x y hxy ↦ ?_,
     fun _ ↦ le_rfl, fun n x y hxy hx ↦ ?_⟩
   · exact InnerProductSpace.isStarProjection_rankOne_self (hn n)

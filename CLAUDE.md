@@ -110,7 +110,10 @@ this file is silent, TNLean's `CLAUDE.md` and `docs/` apply.
 - **Proof integrity blockers**: `sorry`, `admit`, `native_decide`,
   `unsafeCast`, `axiom`, circular reasoning.
 - **Paper references**: cite the source passage in docstrings by arXiv number
-  and equation, theorem or line range.
+  and equation, theorem or line range. Never cite from memory: open the source,
+  or confirm the bibliographic data and the statement by a search, and give a
+  theorem or section number only if it was seen. What cannot be checked is
+  described without a reference.
 - **No Lean test fixtures**: no test libraries and no per-theorem
   `#print axioms` or `#guard_msgs` files.
 

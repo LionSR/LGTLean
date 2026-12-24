@@ -34,8 +34,8 @@ The matrix `Y` is that of Hilbert's inequality, `Y_jk = 1 / (π (k - j))` for `j
 
 The file states no gauge theory and belongs in QICLean.
 
-*Source.* I. Schur, J. reine angew. Math. 140 (1911) 1–28, for the constant `π` in Hilbert's
-inequality; K. R. Davidson, *Nest Algebras*, Longman (1988), for the triangular truncation.
+Hilbert's inequality and the unboundedness of the triangular truncation are classical; both are
+proved here and not taken from a source.
 
 ## Main results
 

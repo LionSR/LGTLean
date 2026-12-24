@@ -39,7 +39,7 @@ this form.
 This file mentions no gauge theory; it belongs in QICLean.
 
 Source for the row-to-row case: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`,
-`transfer`, `contract-transfer` and `corr` (lines 1210–1290).
+`transfer`, `contract-transfer` and `corr` (lines 1227–1250).
 
 ## Main definitions
 
@@ -154,7 +154,7 @@ def environment (S : Finset V) : 𝒜 :=
 open Classical in
 /-- **The transfer operator** from a set `S` of vertices to a set `S'`: multiply by the operators of
 the new vertices and of the new bonds and average over the sites outside the boundary of `S'`.
-Source, for the rows of a square lattice: arXiv:1607.08115, `transfer`, lines 1210–1260. -/
+Source, for the rows of a square lattice: arXiv:1607.08115, `transfer`, lines 1229–1233. -/
 def transfer (S S' : Finset V) : Module.End 𝕜 𝒜 :=
   ε.expectation (N.boundary S') ∘ₗ LinearMap.mulRight 𝕜
     (N.vertexProd (S' \ S) * N.bondProd (N.bondsInside S' \ N.bondsInside S))
@@ -233,7 +233,7 @@ theorem transfer_mem (S S' : Finset V) (X : 𝒜) :
 
 /-- **The transfer operator from `S` to `S'` carries the environment of `S` to that of `S'`.**
 Source, for the rows of a square lattice: arXiv:1607.08115, `contract-transfer`,
-lines 1260–1275. -/
+lines 1242–1244. -/
 theorem transfer_environment {S S' : Finset V} (h : S ⊆ S') :
     N.transfer S S' (N.environment S) = N.environment S' := by
   classical
@@ -277,7 +277,7 @@ variable [Fintype V]
 increasing sequence of sets of vertices that ends with all vertices:
 `τ(∏_x a_x ∏_e q_e) = τ(𝒯_{n-1} ⋯ 𝒯_0 (environment of S 0))` for a functional invariant under the
 averages over the sites. Source, for the rows of a square lattice: arXiv:1607.08115,
-`contract-transfer`, lines 1260–1275. -/
+`contract-transfer`, lines 1242–1244. -/
 theorem apply_sweep {M : Type*} [AddCommMonoid M] [Module 𝕜 M] {τ : 𝒜 →ₗ[𝕜] M}
     (hτ : ∀ i X, τ (ε.single i X) = τ X) {S : ℕ → Finset V} (h : Monotone S) {n : ℕ}
     (hn : S n = Finset.univ) :

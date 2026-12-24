@@ -30,11 +30,10 @@ expansion of `tanh` in partial fractions.
 
 This file is analysis on the real line and belongs in QICLean.
 
-Source: B. Sz.-Nagy, *Über gewisse Extremalfragen bei transformierten trigonometrischen
-Entwicklungen II*, Ber. Math.-Phys. Kl. Sächs. Akad. Wiss. Leipzig 91 (1939); for the use in the
-commutator equation, Bhatia, Davis and McIntosh, Linear Algebra Appl. 52 (1983) 45, and Bhatia,
-*Matrix Analysis*, section VII.2. The formula with `tanh` and the proof are not taken from these
-sources.
+Source: the extremal problem goes back to B. Sz.-Nagy, whose paper was not consulted; for the use in
+the commutator equation, Bhatia, Davis and McIntosh, Linear Algebra Appl. 52–53 (1983) 45, and
+Bhatia, *Matrix Analysis*, section VII.2. The formula with `tanh` and the proof are not taken from
+these sources.
 
 ## Main definitions
 
