@@ -199,6 +199,7 @@ import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
+import LGTLean.Gauge.TensorAdjointPair
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
@@ -214,6 +215,10 @@ import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
+import LGTLean.Models.ChargedScalar.Bounds
+import LGTLean.Models.ChargedScalar.Defs
+import LGTLean.Models.ChargedScalar.GroundState
+import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
@@ -434,6 +439,7 @@ import LGTLean.Net.SchriefferWolff.EffectiveGenerator
 import LGTLean.Net.SchriefferWolff.LocalBlocks
 import LGTLean.Net.SchriefferWolff.LocalTerms
 import LGTLean.Net.SchriefferWolff.LowestEnergy
+import LGTLean.Net.SchriefferWolff.MonomialFamily
 import LGTLean.Net.SchriefferWolff.NestedCommutators
 import LGTLean.Net.SchriefferWolff.Splitting
 import LGTLean.Net.SchriefferWolff.SplittingBlocks
@@ -625,6 +631,7 @@ import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
+import LGTLean.Realization.ChargedScalar
 import LGTLean.Realization.CompactBackground
 import LGTLean.Realization.CompactConvolution
 import LGTLean.Realization.CompactElectric
