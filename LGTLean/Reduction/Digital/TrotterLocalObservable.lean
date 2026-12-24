@@ -31,7 +31,11 @@ lattice, the gauge group and the link and matter algebras are arbitrary.
   that depends on `d`, `k`, `J` and `t` only.
 
 For all these observables the factor `e^{8gc|t|}` can be replaced by the volume of a light cone,
-which is polynomial in time if the balls in the graph of the terms grow polynomially.
+which is polynomial in time if the balls in the graph of the terms grow polynomially. The
+exponential is smaller for short times, up to a time of the order of the logarithm of the volume of
+the light cone divided by `g c`, and larger for long times. For Wilson loops and meson strings on
+the hypercubic lattices the minimum of the two, with explicit constants, is in
+`LGTLean.Reduction.Digital.TrotterLatticeObservable`.
 
 Sources: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, `Trott` (line 560) for the
 splitting; Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local-observable.tex`, for the

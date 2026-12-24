@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.PathVertices
 import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.LinkEntries
 import LGTLean.Reduction.Digital.TrotterCount
@@ -445,6 +446,20 @@ theorem bondLinks_linkHopping (t' : E → ℂ) (e : E) :
       {e} := by
   ext e'
   simp [bondLinks, linkHopping, Lattice.Path.links]
+
+omit [Fintype V] in
+/-- The end points of the bond of a link are the ends of the link, arXiv:1804.02082, `H_GM`
+(line 186). -/
+theorem bondVertices_linkHopping (t' : E → ℂ) (e : E) :
+    (linkHopping S electric electric_mem mass mass_mem plaquette β t t').bondVertices Prod.fst e =
+      Λ.linkEnds e := by
+  ext v
+  simp only [bondVertices, linkHopping, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ,
+    true_and, Prod.exists, Bool.exists_bool, Lattice.linkEnds, Finset.mem_insert,
+    Finset.mem_singleton]
+  refine ⟨?_, fun h ↦ ⟨e, .inl ⟨rfl, h⟩⟩⟩
+  rintro ⟨_, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩
+  exacts [h, h.symm]
 
 /-- **Hopping along the links has unitary bonds** in the group-element basis, for a unitary
 representation, fermions with `(ψ_a)† = ψ†_a` and a self-adjoint string, mass terms `μ_v N_v`, and
