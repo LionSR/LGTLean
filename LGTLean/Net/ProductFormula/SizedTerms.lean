@@ -30,10 +30,11 @@ there are `p` such steps, and `(p / e)^p ≤ p!`.
 
 This file mentions no gauge theory and belongs in QICLean.
 
-*Source.* The loss of a part of the decay rate in every commutator is the argument of
-arXiv:1509.05386, lines 658–684, used there for one commutator at a time; the sum over
-nested commutators is that of Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local.tex`,
-lines 1–80, for terms on a bounded number of sites.
+*Source.* Norms with an exponential in the number of sites, and a bound with the loss of a part of
+the decay rate, are used in arXiv:1509.05386, lines 666–669 and `lem: main`, line 993, for the
+conjugation by the exponential of one potential; the sum over nested commutators is that of Childs,
+Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local.tex`, lines 1–80, for terms on a bounded number of
+sites.
 -/
 
 open Finset

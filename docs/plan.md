@@ -2275,8 +2275,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   that grow at least linearly away from their minimum, as a mass or a repulsion
   (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
   `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
-- [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
-  net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
+- [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 785–1100 and
+  1236–1300) on any net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
   (`Net/LocalSchriefferWolff/`, `Net/PeriodicAverage.lean`, `Net/GapAverage.lean`)
 - [x] conservation of the dressed charge, of the effective Hamiltonian and of local charges for

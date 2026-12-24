@@ -38,7 +38,7 @@ configurations of the same charge and removes all others (`ManyBody.average_intD
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source: arXiv:1509.05386, `thm: mainstatic`, lines 777–813, and `thm: conservation d`, line 823. The
+Source: arXiv:1509.05386, `thm: mainstatic`, lines 785–811, and `thm: conservation d`, line 823. The
 bounds on the dressed charge without the norm of `N` are not in the source.
 
 ## Main definitions
@@ -300,7 +300,7 @@ be localized in nonempty `T_i`, with a self-adjoint potential and
 `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`. Then there is an effective Hamiltonian of order `n`
 (`ManyBody.IsEffectiveHamiltonian`). No bound contains the norm of `N`. Source, for the locality of
 `D̂` and `V̂`, the conjugation identity and the two norms, with other constants: arXiv:1509.05386,
-`thm: mainstatic`, lines 795–813. -/
+`thm: mainstatic`, lines 795–811. -/
 theorem exists_isEffectiveHamiltonian :
     ∃ Y D' V', IsEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n Y D' V' :=
   ⟨_, _, _, isEffectiveHamiltonian_periodic hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam⟩

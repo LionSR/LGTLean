@@ -18,11 +18,11 @@ For `G = ν N + H` and the effective Hamiltonian `D̂` of the local Schrieffer�
 `ManyBody.CommutatorSolution.exists_local_approx` bounds
 `‖e^{itG} O e^{-itG} - e^{it(νN + D̂)} O e^{-it(νN + D̂)}‖` for a local operator `O` by `1 / ν`
 times the volume of the light cone of `O`. Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386,
-line 838, state a bound `K(O) / ν` up to a time that is exponential in `ν`, and Halimeh, Lang,
-Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 239–247, quote it with a constant
-independent of the volume. This file proves that no such constant exists, whichever operator `D̂`
-that commutes with `N` is used (`ManyBody.QubitSystem.exists_le_norm_flow_sub_flow`,
-`ManyBody.exists_lt_norm_flow_sub_flow`).
+line 838, state a bound `K(O) / ν` up to a time that is quasi-exponential in `ν`, with `K`
+independent of the volume by the convention of line 684, and Halimeh, Lang, Mildenberger, Jiang and
+Hauke, arXiv:2007.00668, lines 239–247, quote it with a constant independent of the volume. This
+file proves that no such constant exists, whichever operator `D̂` that commutes with `N` is used
+(`ManyBody.QubitSystem.exists_le_norm_flow_sub_flow`, `ManyBody.exists_lt_norm_flow_sub_flow`).
 
 **The example.** On a set `W` of `ℓ` qubits and one more qubit `o` let `N = Σ_{x ∈ W} (1 - Z_x) / 2`
 and `M = ν N + ε P` with `P = Z_o Π_{x ∈ W} Z_x`, `ε = e^{-κ (ℓ + 1)}`. The evolution under `M`

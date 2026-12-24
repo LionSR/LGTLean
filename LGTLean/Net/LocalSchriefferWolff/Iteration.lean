@@ -52,8 +52,8 @@ for commuting terms `h_n` that overlap in space, one takes the `h_n` themselves 
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
-(`slowheating_nonperturbative_submitted.tex`): the recursion, lines 924–984 and 1236–1295; the
-bounds, lines 1006–1099. There `N = Σ_x N_x` with `N_x` acting on the site `x` and with integer
+(`slowheating_nonperturbative_submitted.tex`): the recursion, lines 924–977 and 1236–1300; the
+bounds, lines 1006–1082. There `N = Σ_x N_x` with `N_x` acting on the site `x` and with integer
 spectrum.
 
 ## Main definitions
@@ -130,7 +130,7 @@ structure LocalBlockSplitting (𝔄 : LocalNet ℂ V A) (N : Finset V → A) (c 
 /-- **A local solution of the commutator equation** `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`: the
 block-diagonal elements are those that commute with `N`. For a generator with a periodic evolution
 the maps are averages over a period, with `c = π / 2`; for a generator whose spectrum has a gap they
-are averages with a weight. Source: arXiv:1509.05386, lines 1247–1271. -/
+are averages with a weight. Source: arXiv:1509.05386, lines 1256–1284. -/
 structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : Finset V → A) (c : ℝ) (M : ℝ := 1) extends
     LocalBlockSplitting 𝔄 N c M where
   /-- `𝒟(X)` commutes with `N`. -/
@@ -151,11 +151,11 @@ noncomputable def gapCoeff (m : ℕ) : ℝ := (m.factorial : ℝ)⁻¹ - ((m + 1
 
 /-- **The new terms after a rotation**: with `Q = λ⁻¹ 𝒮(V)`,
 `W = (e^Q D e^{-Q} - D) + Σ_m (1 / m! - 1 / (m + 1)!) ad_Q^m V`. Source: arXiv:1509.05386,
-`def: wk`, line 966. -/
+`def: wk`, line 974. -/
 noncomputable def newTerms (lam : ℝ) (D Ψ : Finset V → A) : Finset V → A :=
   (conjPot (C.gen lam Ψ) D - D) + adSeries gapCoeff (C.gen lam Ψ) Ψ
 
-/-- The pair `(D_n, V_n)`. Source: arXiv:1509.05386, `eq: dep on w`, line 961. -/
+/-- The pair `(D_n, V_n)`. Source: arXiv:1509.05386, `eq: dep on w`, line 970. -/
 noncomputable def pairPot (lam : ℝ) (H : Finset V → A) : ℕ → (Finset V → A) × (Finset V → A)
   | 0 => (fun Z ↦ C.diag Z (H Z), fun Z ↦ H Z - C.diag Z (H Z))
   | n + 1 =>
@@ -328,7 +328,7 @@ theorem total_conjRotation [Fintype V] (hΦ : IsLocal 𝔄 Φ) (n : ℕ) :
 /-- **The terms of one rotation**, in every finite region:
 `D_{n+1} + V_{n+1} = e^S (D_n + V_n) e^{-S} - Σ_m ad_S^m V_n / (m + 1)!`. The last sum is what the
 rotation of the leading term, or the derivative of `e^S` in time, contributes. Source:
-arXiv:1509.05386, `def: wk`, line 966. -/
+arXiv:1509.05386, `def: wk`, line 974. -/
 theorem totalOn_diagPot_add_offDiagPot_succ (Λ : Finset V) (n : ℕ) :
     totalOn Λ (C.diagPot lam H (n + 1)) + totalOn Λ (C.offDiagPot lam H (n + 1)) =
       exp (totalOn Λ (C.genPot lam H n)) *
@@ -440,7 +440,7 @@ theorem div_one_sub_le {ρ r : ℝ} (hρ : 0 < ρ) (hr0 : 0 ≤ r) (hr : (2 + ρ
 
 /-- **The new terms of one step**: with `μ = 4 c e^{-κ'} / (λ (κ - κ'))`,
 `‖D‖_κ + ‖V‖_κ ≤ E` and `(2 + ρ) μ E ≤ ρ`, `‖W‖_{κ'} ≤ (1 + ρ / 2) μ ‖V‖_κ E`. Source, with
-other constants: arXiv:1509.05386, line 1023. -/
+other constants: arXiv:1509.05386, line 1018. -/
 theorem normLE_newTerms (hl : 0 < lam) {κ κ' ρ E d v : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ)
     (hρ : 0 < ρ) {D Ψ : Finset V → A} (hD : NormLE κ D d u) (hΨ : NormLE κ Ψ v u)
     (hu : IsWeight u) (hE : d + v ≤ E) (hμ : (2 + ρ) * stepRate c lam κ κ' * E ≤ ρ) :
@@ -468,7 +468,7 @@ theorem normLE_newTerms (hl : 0 < lam) {κ κ' ρ E d v : ℝ} (hκ' : 0 ≤ κ'
 /-- **The hypotheses on the decay rates for `n` steps**: `κ_0 > κ_1 > … > κ_n ≥ 0`, a contraction
 factor `0 < ρ ≤ 2 / 3`, a bound `‖D₀‖_{κ_0} + ‖V₀‖_{κ_0} ≤ E`, and `(2 + ρ) μ_j E ≤ ρ` for
 `j < n`, with `μ_j = 4 M c e^{-κ_{j+1}} / (λ (κ_j - κ_{j+1}))`. Source, for a particular sequence:
-arXiv:1509.05386, `eq: condition to continue`, line 1043. -/
+arXiv:1509.05386, `eq: condition to continue`, line 1036. -/
 structure Schedule (H : Finset V → A) (lam : ℝ) (κ : ℕ → ℝ) (ρ E : ℝ) (n : ℕ)
     (u : Finset V → ℝ := 1) : Prop where
   /-- The coupling is positive. -/
@@ -673,7 +673,7 @@ theorem rate_anti {j : ℕ} (hj : j ≤ n) : κ n ≤ κ j := by
   | succ m hm ih => exact (hS.rate_lt m m.lt_succ_self).le.trans (ih (hS.mono m.le_succ))
 
 /-- **The remainder decreases geometrically**: `‖V_n‖_{κ_n} ≤ ρ^n ‖V₀‖_{κ_0}`. Source, with
-`ρ = 2 / 3` and other conditions: arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
+`ρ = 2 / 3` and other conditions: arXiv:1509.05386, `eq: diff d hatd static`, line 806. -/
 theorem localNorm_offDiagPot_le {j : ℕ} (hj : j ≤ n) :
     localNorm (κ j) (C.offDiagPot lam H j) u ≤
       ρ ^ j * localNorm (κ 0) (C.offDiagPot lam H 0) u := by
@@ -702,7 +702,7 @@ theorem localNorm_offDiagPot_succ_le' {j : ℕ} (hj : j < n) :
 
 /-- **The effective Hamiltonian is close to the diagonal part of the original one**:
 `‖D_n - D₀‖_{κ_n} ≤ η E` with `η = e_0 / (1 - ρ)`. Source, with an unspecified constant:
-arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
+arXiv:1509.05386, `eq: diff d hatd static`, line 806. -/
 theorem normLE_diagPot_sub (hn : 0 < n) :
     NormLE (κ n) (C.diagPot lam H n - C.diagPot lam H 0)
       (C.rotationSize lam H κ ρ 0 u / (1 - ρ) * E) u := by
@@ -723,7 +723,7 @@ theorem normLE_diagPot_sub (hn : 0 < n) :
 
 /-- **The transformation is close to the identity on potentials**: for every potential `Φ`,
 `‖Y_n Φ Y_n⁻¹ - Φ‖_{κ_n} ≤ (e^η - 1) ‖Φ‖_{κ_0}` with `η = e_0 / (1 - ρ)`. Source, with an
-unspecified constant: arXiv:1509.05386, item 3 of `thm: mainstatic`, line 811. -/
+unspecified constant: arXiv:1509.05386, item 3 of `thm: mainstatic`, line 808. -/
 theorem normLE_conjRotation_sub (hn : 0 < n) {p : ℝ} (hΦ : NormLE (κ 0) Φ p u) :
     NormLE (κ n) (C.conjRotation lam H Φ n - Φ)
       ((Real.exp (C.rotationSize lam H κ ρ 0 u / (1 - ρ)) - 1) * p) u := by
@@ -813,7 +813,7 @@ variable [CompleteSpace A] (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) (hH :
 include hcl hH
 
 /-- **One rotation**: `e^S (λ N + D + V) e^{-S} = λ N + D + W`, in every finite region. Source:
-arXiv:1509.05386, lines 1283–1294. -/
+arXiv:1509.05386, lines 1264–1300. -/
 theorem exp_conj_eq (hl : lam ≠ 0) (Λ : Finset V) (n : ℕ) :
     exp (totalOn Λ (C.genPot lam H n)) *
         (lam • N Λ + totalOn Λ (C.diagPot lam H n) + totalOn Λ (C.offDiagPot lam H n)) *
@@ -848,7 +848,7 @@ theorem exp_conj_eq (hl : lam ≠ 0) (Λ : Finset V) (n : ℕ) :
 
 /-- **The transformation at every order**: `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`, in every finite
 region `Λ`, with potentials `D_n` and `V_n` that do not depend on `Λ`. Source: arXiv:1509.05386,
-`thm: mainstatic`, line 797. -/
+`thm: mainstatic`, lines 797–800. -/
 theorem rotationOn_conj (hl : lam ≠ 0) (Λ : Finset V) (n : ℕ) :
     C.rotationOn lam H Λ n * (lam • N Λ + totalOn Λ H) * C.rotationInvOn lam H Λ n =
       lam • N Λ + totalOn Λ (C.diagPot lam H n) + totalOn Λ (C.offDiagPot lam H n) := by

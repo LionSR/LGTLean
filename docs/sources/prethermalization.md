@@ -10,7 +10,7 @@ operator belongs to a region if it commutes with the Gauss laws outside (`LGT.ga
 
 | Source | Lean | Remarks |
 |---|---|---|
-| 1509.05386 lines 1247–1271, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.ofGap`; `.periodicNet`, `.gapNet` for `N` given in finite regions | also for a spectrum with a gap, with the optimal constant `π/(2Δ)` |
+| 1509.05386 lines 1256–1284, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.ofGap`; `.periodicNet`, `.gapNet` for `N` given in finite regions | also for a spectrum with a gap, with the optimal constant `π/(2Δ)` |
 | `lem: main`, line 993 | `ManyBody.Potential.NormLE.conjPot_sub` | without the factor `1/κ'` |
 | `thm: mainstatic`, line 795 | `ManyBody.LocalBlockSplitting.exists_unitaryOn`, for a finite system `ManyBody.CommutatorSolution.exists_unitary`; without an adjoint `ManyBody.LocalBlockSplitting.exists_unitsOn`; `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp`; in infinite volume `ManyBody.LocalBlockSplitting.exists_automorphism` | explicit constants; no logarithm in the exponent |
 | the same for other weights than `e^{κ\|Z\|}` | `ManyBody.LocalBlockSplitting.exists_unitsOn_of_weight`, `.exists_unitsOn_of_card_le` | not in the source; power laws in the diameter for `k`-body terms without a loss of the exponent |
@@ -22,7 +22,7 @@ operator belongs to a region if it commutes with the Gauss laws outside (`LGT.ga
 | `thm: main`, line 686, driven systems | `ManyBody.PeriodicDrive.exists_dressing`, `.localNorm_remainderPot_le_exp`; in infinite volume `ManyBody.PeriodicDrive.exists_propagator_dressing`, for any primitive in time `ManyBody.LocalSplitting.IsTimePrimitive.exists_propagator_dressing` | explicit constants; no logarithm; the infinite system is not in the source; the integral equations of lines 650 and 694 lack the initial value `1` |
 | `prop: slow heating`, line 722 | `ManyBody.PeriodicDrive.exists_slow_heating`, `.norm_conj_effective_sub_le`, `.norm_conj_mean_sub_le` | constant `(‖D‖+‖V‖)‖V‖` in place of `C‖D‖‖V‖`, which would vanish for `D = 0`; the bound at every time has twice the exponent, `2 (ln 2) ν / ν₀`, by the primitive of mean zero |
 | `prop: local approx`, line 736 | `ManyBody.PeriodicDrive.exists_local_approx`, `.norm_conj_sub_flow_le`; in infinite volume `.exists_propagator_approx` | explicit light cone; also at times that are not multiples of the period |
-| `eq: start lr`, line 1182 | `ManyBody.norm_lie_flow_le`, `ManyBody.coneSum_lrRate_le` | for `e^{-μ dist}` decay on any net |
+| `eq: start lr`, line 1188 | `ManyBody.norm_lie_flow_le`, `ManyBody.coneSum_lrRate_le` | for `e^{-μ dist}` decay on any net |
 | 2007.00668 lines 60–254, on lattice models | `LGT.FiniteGroupFermion.IsFermionSystem.penalty`, `.exists_linear_protection`, `LGT.TruncatedU1.penalty`, `.exists_linear_protection` | any finite group, any lattice; `U(1)` with a flux cutoff |
 | the same for a compact group, abelian or not | `LGT.GaugeSystem.IsUnitaryFermionSystem.penalty`, `.exists_linear_protection`, `.exists_isEffectiveHamiltonian_penalty`, `.norm_conj_mul_proj_sub_le` | not in the source, whose generators commute; the projections `1 - P_v` in place of the generators; links with a cutoff |
 | the second order on the gauge-invariant space | `LGT.IsGaussFamily.norm_conj_mul_proj_sub_le`, in general `ManyBody.exists_isSecondOrderEffectiveHamiltonian` | not in the source; the error is `2^{-n} 2J + (5/8) n (λ₁/λ)² J` per vertex |
