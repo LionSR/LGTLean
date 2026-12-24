@@ -45,7 +45,7 @@ For a compact gauge group with an integral over `𝒢` see
 `LGTLean/States/PEPS/Fermionic/GaugedCompact.lean`.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `gaugedstate`, `psiG` (lines 159–182), the
-expectation values (lines 184–206), appendix `appb` (lines 353–371), appendix `appc`
+expectation values (lines 184–206), appendix `appb` (lines 353–373), appendix `appc`
 (lines 407–416) and appendix `appe` (lines 525–587); Zohar, Wahl, Burrello and Cirac,
 arXiv:1607.08115, `SU2PEPS.tex`, `gauging1`, `GFS` (lines 886–907).
 
@@ -173,7 +173,7 @@ theorem gaugingOps_eq_noncommProd (g : E → G)
 variable [Fintype G]
 
 /-- **The entangling operator `𝒰(e) = Σ_g 𝒰_g(e) ⊗ |g⟩⟨g|`** of the virtual modes at the source of
-`e` and the gauge field on `e`. Source: arXiv:1710.11013, line 163 and lines 356–359. -/
+`e` and the gauge field on `e`. Source: arXiv:1710.11013, line 164 and lines 356–359. -/
 def entangler (e : E) : Module.End ℂ (Fock (Mode n r s) ⊗[ℂ] (⨂[ℂ] _ : E, (G →₀ ℂ))) :=
   ∑ g, TensorProduct.map (gaugingOp Dout e g)
     (siteEnd e (diagEnd ((Set.indicator {g} 1 : G → ℂ))))
@@ -286,7 +286,7 @@ theorem entangler_mul_cdag (e : E) (a : r e) :
 
 variable (E G) in
 /-- **The trivial representation state `|000⟩` on every link**, `|G|^{-1/2} Σ_g |g⟩`. Source:
-arXiv:1710.11013, lines 75 and 172. -/
+arXiv:1710.11013, lines 75 and 173. -/
 def trivialLinkState : ⨂[ℂ] _ : E, (G →₀ ℂ) :=
   PiTensorProduct.tprod ℂ fun _ ↦ ((√(Fintype.card G) : ℝ) : ℂ)⁻¹ • ∑ g, Finsupp.single g 1
 
@@ -339,7 +339,7 @@ variable {κ : Type*} (b : Module.Basis κ ℂ (Fock (Mode n r s)))
 
 /-- **The probabilities `p(𝒢)` of the gauged state sum to one**, if the state is nonzero; they are
 nonnegative by `LGT.GroupElement.configProb_nonneg`. Source: arXiv:1710.11013,
-lines 201–206. -/
+lines 202–206. -/
 theorem sum_configProb (hT : T.gaugedState ≠ 0) :
     ∑ g, configProb b T.backgroundState g = 1 :=
   GroupElement.sum_configProb b (T.gaugedState_eq_configState ▸ hT)
@@ -390,7 +390,7 @@ theorem stateExpect_wilsonLoop {x : V} (p : Λ.Path x x) :
 /-- **Mesons**: the operator `Σ_{ac} ψ†_{α(a)}(x) W_{ac}(p) ψ_{β(c)}(y)` along a path `p` from `x`
 to `y`, for colours `α(a)`, `β(c)` of the physical modes of `x` and `y`, has the expectation value
 `Σ_𝒢 Σ_{ac} D_{ac}(hol_p 𝒢) ⟨ψ(𝒢)|ψ†_{α(a)}(x) ψ_{β(c)}(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩ p(𝒢)`. Source:
-arXiv:1710.11013, appendix `appe`, lines 531–550. -/
+arXiv:1710.11013, appendix `appe`, lines 530–550. -/
 theorem stateExpect_meson {x y : V} (p : Λ.Path x y) (α : m → n x) (β : m → n y) :
     stateExpect b (mesonOp Λ (fun x ↦ (vertexAlgebra n r s x).val) commute_vertexAlgebra
         (vertexMatter r s D Dm) p

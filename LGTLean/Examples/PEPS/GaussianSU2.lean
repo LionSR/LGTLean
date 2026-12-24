@@ -89,7 +89,7 @@ theorem gaugedState_mem_physical (k : ℕ) :
   T.gaugedStateL2_mem_physical haarSU2 _ _
 
 /-- **A Wilson loop of spin `j = k/2`** has the expectation value `∫ D𝒢 tr D^j(hol_C 𝒢) p(𝒢)`.
-Source: arXiv:1710.11013, lines 188–206. -/
+Source: arXiv:1710.11013, lines 191–206. -/
 theorem expect_wilsonLoop (k : ℕ) {x : V} (c : Λ.Path x x) :
     expect ((compactSystem (fun e ↦ ρ e × Fin 2) (fun e ↦ σ e × Fin 2) Λ
         (fun x ↦ multipletRep (κ x) doublet) haarSU2 (continuous_wignerHom k)).wilsonLoop c)

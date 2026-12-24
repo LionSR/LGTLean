@@ -3,8 +3,8 @@
 Source `Papers/1710.11013/MC.tex` (fetch with `scripts/fetch_papers.py`). Line numbers refer to that file.
 
 ## Formalized
-- **States in background fields** (`psibig`, L.65-75): `Realization/BackgroundExpansion.lean`, for any matter space and finite $G$. Gauge invariance of $|\Psi\rangle$ is covariance of $\psi(\mathcal G)$ (appendix `appc`).
-- **Vertex and link operators** (`transver`, L.122-127; `translink`, L.127-136): `FermionicPEPS` in `States/PEPS/Fermionic/Defs.lean`, with arbitrary even operators in place of the Gaussian ones and arbitrary representations at vertices and link ends. The remark of L.136 on left transformations is false in general: `docs/paper-gaps/zc17_translink_left_right.tex`.
+- **States in background fields** (`psibig`, L.63-70): `Realization/BackgroundExpansion.lean`, for any matter space and finite $G$. Gauge invariance of $|\Psi\rangle$ is covariance of $\psi(\mathcal G)$ (appendix `appc`).
+- **Vertex and link operators** (`transver`, L.122-127; `translink`, L.131-140): `FermionicPEPS` in `States/PEPS/Fermionic/Defs.lean`, with arbitrary even operators in place of the Gaussian ones and arbitrary representations at vertices and link ends. The remark of L.140 on left transformations is false in general: `docs/paper-gaps/zc17_translink_left_right.tex`.
 - **Gauged state** (`gaugedstate`, `psiG`, L.155-180; appendix `appb`): `States/PEPS/Fermionic/Gauged.lean`.
 - **Expectation values** (`eigst` and Wilson loops, L.184-209; appendix `appe`, mesons and electric operators): averages over $p(\mathcal G)$, without the evaluation through covariance matrices.
 - **Staggered representations** at even and odd vertices: `States/PEPS/Fermionic/Staggered.lean`.
@@ -27,5 +27,5 @@ Source `Papers/1710.11013/MC.tex` (fetch with `scripts/fetch_papers.py`). Line n
 ## Not formalized
 - The electric energy $\sum_j f_j\Pi_j$ of a compact group as an unbounded operator (`docs/paper-gaps/zc17_gauged_fermionic_peps.tex`). The gauged state, Wilson loops, mesons, the density $p(\mathcal G)$ and electric convolution operators are formalized for every compact group: `States/PEPS/Fermionic/GaugedCompact.lean`; $U(1)$ and $SU(2)$: `Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`.
 - arXiv:1507.08837, the expansions of $\alpha,\beta$ near the gapless points and the Chern numbers (L.1085-1300).
-- The sign of the two-point function in L.538-543 is suspected to be wrong and has not been decided; the formalized meson formula keeps $\langle\psi|\psi^\dagger\psi|\psi\rangle$ and does not use it.
+- The two-point function printed in L.536-544 has the wrong sign and lacks $\frac12\delta_{mn}$: `docs/paper-gaps/zc17_two_point_sign.tex`. The formalized meson formula keeps $\langle\psi|\psi^\dagger\psi|\psi\rangle$ and does not use it.
 - The Monte Carlo algorithm and the Wilson-loop numerics for $\mathbb Z_3$.

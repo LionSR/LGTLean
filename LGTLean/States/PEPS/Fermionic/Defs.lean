@@ -258,7 +258,7 @@ def linkAct (e : E) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
   modeAct (1, Pi.mulSingle e (Dout e g), Pi.mulSingle e (Din e g))
 
 /-- **The gauging operator `𝒰_g(e)`**, `Dout_e(g)⁻¹` on the virtual modes at the source of `e`.
-Source: arXiv:1710.11013, line 163. -/
+Source: arXiv:1710.11013, line 162. -/
 def gaugingOp (e : E) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
   modeAct (1, Pi.mulSingle e (Dout e g⁻¹), 1)
 

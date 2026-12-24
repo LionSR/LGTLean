@@ -128,7 +128,7 @@ theorem gaugedState_mem_physical (k : ℤ) :
   T.gaugedStateL2_mem_physical haar _ _
 
 /-- **A Wilson loop of charge `k`** has the expectation value `∫ D𝒢 hol_C(𝒢)^k p(𝒢)`. Source:
-arXiv:1710.11013, lines 188–206. -/
+arXiv:1710.11013, lines 191–206. -/
 theorem expect_wilsonLoop (k : ℤ) {x : V} (c : Λ.Path x x) :
     expect ((compactSystem r s Λ (fun x ↦ chargeRep (p x)) haar
         (continuous_chargeRep fun _ : Unit ↦ k)).wilsonLoop c) (gaugedState T) =

@@ -225,7 +225,7 @@ theorem memLp_gaugingOp (hDout : ∀ e, Continuous (Dout e)) (e : E) :
 variable (n s) in
 /-- **The entangling operator `𝒰(e) = ∫ dg 𝒰_g(e) ⊗ |g⟩⟨g|`** of the virtual modes at the source of
 `e` and the gauge field on `e`: `(𝒰(e) Ψ)(𝒢) = 𝒰_{𝒢(e)}(e) Ψ(𝒢)`. Source: arXiv:1710.11013,
-line 163 and lines 356–359. -/
+line 164 and lines 356–359. -/
 def entanglerL2 (e : E) :
     Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) →L[ℂ]
       Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ μ) :=
@@ -299,7 +299,7 @@ theorem gaugedStateL2_eq :
 include hDout in
 /-- **The density `p` of the gauged state has integral one**, if one of the states `|ψ(𝒢)⟩` is
 nonzero; it is nonnegative by `ManyBody.FibreL2.density_nonneg`. Source: arXiv:1710.11013, lines
-201–206. -/
+202–206. -/
 theorem integral_density_backgroundState (h : ∃ g, T.backgroundState g ≠ 0) :
     ∫ g, density (Measure.pi fun _ : E ↦ μ) T.backgroundState g ∂(Measure.pi fun _ : E ↦ μ) = 1 :=
   integral_density (T.memLp_backgroundState μ hDout 2)
@@ -326,7 +326,7 @@ theorem expect_wilsonLoop {x : V} (p : Λ.Path x x) :
 /-- **Mesons**: the operator `Σ_{ac} ψ†_{α(a)}(x) W_{ac}(p) ψ_{β(c)}(y)` along a path `p` from `x`
 to `y` has the expectation value
 `∫ D𝒢 Σ_{ac} D_{ac}(hol_p 𝒢) ⟨ψ(𝒢)|ψ†_{α(a)}(x) ψ_{β(c)}(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩ p(𝒢)`. Source:
-arXiv:1710.11013, appendix `appe`, lines 531–550. -/
+arXiv:1710.11013, appendix `appe`, lines 530–550. -/
 theorem expect_meson {x y : V} (p : Λ.Path x y) (α : m → n x) (β : m → n y) :
     expect (CompactGroup.mesonOp μ hD Λ (vertexEmb n r s) commute_vertexEmb
         (vertexMatter r s D Dm) p fun a c ↦ LinearMap.toContinuousLinearMap
