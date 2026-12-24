@@ -325,60 +325,6 @@ theorem norm_inner_sub_inner_formula_pow_le {t : ℝ} {N : ℕ} (hN : 0 < N)
     (fun i ↦ ⟨R, fun k _ ↦ abs_clip_le R _⟩) hrel hg hδ grpD grp (fun k ↦ hV R _ _) (hV R _ _) hγ
     hl hp hS (fun a ha ↦ (hO a ha).of_eq fun i j k hij ↦ by rw [hij]) hN hN' hx
 
-omit hO in
-/-- **The error of a product formula for a function of the configuration that is unbounded outside
-the cutoff.** In the situation of `ManyBody.ChargeTerms.norm_inner_sub_inner_formula_pow_le`, let
-`w` be a real function of the configuration, at most `C` when the heights in the finite set `X` are
-at most `L`, and let the terms outside `t₀` change neither `w` nor the heights in `X`. The
-expectation values of `w` in the states `U'(t) x` and `𝒮(t/N)^N x` differ by at most
-`2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a C ‖x‖²`. -/
-theorem abs_tsum_sub_tsum_formula_pow_le {w : κ → ℝ} {X : Finset ι} {C : ℝ} (hC : 0 ≤ C)
-    (hw : ∀ j, (X.sup fun i ↦ f i j) ≤ L → |w j| ≤ C) (hX : ∀ i ∈ X, ↑(s i) ⊆ t₀)
-    (hwT : ∀ a ∉ t₀, ∀ l j, b.repr (T a (b l)) j ≠ 0 → w j = w l) {t : ℝ} {N : ℕ} (hN : 0 < N)
-    (hN' : 8 * g * γ * |t| ≤ N) {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
-    |∑' j, w j * ‖U' t x j‖ ^ 2 -
-        ∑' j, w j * ‖(UnitaryFlow.formula W l (t / N) ^ N) x j‖ ^ 2| ≤
-      2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
-        Real.exp (8 * g * γ * |t|) * (∑ a with a ∈ t₀, c a) * C * ‖x‖ ^ 2 := by
-  classical
-  set v : κ → ℕ := fun j ↦ X.sup fun i ↦ f i j with hv
-  -- the observable cut off
-  set w' : κ → ℝ := fun j ↦ if v j ≤ L then w j else 0 with hw'
-  set A : Module.End ℂ M := b.constr ℂ fun k ↦ (w' k : ℂ) • b k with hA
-  have hAd : ∀ k, A (b k) = (w' k : ℂ) • b k := fun k ↦ b.constr_basis ℂ _ k
-  have hAb : IsL2Bounded b A C := isL2Bounded_of_diagonal hAd hC fun j ↦ by
-    simp only [hw']
-    split_ifs with hj
-    · exact hw j hj
-    · simpa using hC
-  have hAm := isMultiplication_extendL2 hAd hAb
-  have hAn : ‖extendL2 b A‖ ≤ C := norm_extendL2_le hC hAb
-  have h1 := h.norm_inner_sub_inner_formula_pow_le (O := extendL2 b A) (t₀ := t₀) hd0 hd hrel hg hδ
-    grpD grp hW hU' hγ hl hp hS (fun a ha ↦ h.isAwayFrom_of_diagonal hAd hAb fun l j hj ↦ by
-      have h2 : v j = v l := Finset.sup_congr rfl fun i hi ↦
-        h.height_eq (fun hai ↦ ha (hX i hi hai)) hj
-      simp only [hw', h2, hwT a ha l j hj]) hN hN' hx
-  rw [hAm.inner_eq_tsum, hAm.inner_eq_tsum, ← Complex.ofReal_sub, Complex.norm_real,
-    Real.norm_eq_abs] at h1
-  -- the simulation does not leave the cutoff
-  have hxw : x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L := by
-    rw [← iInf_cutoffSpace fun i j ↦ f i j ≤ L]
-    exact (Submodule.mem_iInf _).2 hx
-  have hsub : ∀ y ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L, y ∈ cutoffSpace fun j ↦ v j ≤ L :=
-    fun y hy j hj ↦ hy j fun hj' ↦ hj (Finset.sup_le fun i _ ↦ hj' i)
-  have h2 := hsub _ (h.truncated_mem_cutoffSpace hU' hxw t)
-  have h3 := hsub _ (UnitaryFlow.formula_pow_mem (fun k ↦ h.preserves_truncated _ _ (hW k)) l
-    (t / N) N hxw)
-  have h4 : ∑' j, w' j * ‖U' t x j‖ ^ 2 = ∑' j, w j * ‖U' t x j‖ ^ 2 :=
-    tsum_mul_norm_sq_eq_of_mem h2 w
-  have h5 : ∑' j, w' j * ‖(UnitaryFlow.formula W l (t / N) ^ N) x j‖ ^ 2 =
-      ∑' j, w j * ‖(UnitaryFlow.formula W l (t / N) ^ N) x j‖ ^ 2 :=
-    tsum_mul_norm_sq_eq_of_mem h3 w
-  rw [h4, h5] at h1
-  refine h1.trans ?_
-  have h6 := h.formula_constant_nonneg (d := d) hd0 hg hδ hγ p t N t₀
-  gcongr
-
 end ChargeTerms
 
 /-! ### The total error -/
@@ -500,16 +446,18 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le {w : κ → ℝ} {X : Fin
         X.card * ∑' l, G (k + (m + 1 + l)) * ((χ * |t|) ^ (m + 1 + l) / (m + 1 + l)!) ^ 2 +
         2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
           Real.exp (8 * g * γ * |t|) * (∑ a with a ∈ t₀, c a) * G (k + m)) * ‖x‖ ^ 2 := by
-  have hdiag : ∀ k, (∑ i, D i) (b k) = ((∑ i, ω i k : ℝ) : ℂ) • b k := fun k ↦ by
-    simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum]
-  obtain ⟨U', hU', -⟩ := (h.isDiagonalAddTerms.cutoffTerms hdiag
-    fun a j ↦ ∀ i, a ∈ s i → f i j ≤ k + m).existsUnique_isGeneratedBy
-  have h1 := (hU.abs_tsum_sub_tsum_truncation_le (R := R) h hU' hχ0 hχ hn hrel hg0 hg hℓ hℓ₀ hG0 hG
-    hw hX hwT hμ hx t hs).2
-  have h2 := h.abs_tsum_sub_tsum_formula_pow_le hd0 hd hrel hg hδ grpD grp hW hU' hγ hl hp hS
-    (t₀ := t₀) (hG0.trans (hG (Nat.zero_le (k + m)))) (fun j hj ↦ (hw j).trans (hG hj)) hX hwT hN
-    hN' fun i ↦ monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i)
-  refine (abs_sub_le _ _ _).trans ((add_le_add h1 h2).trans_eq ?_)
+  have h1 : 0 ≤ 4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
+      (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) := by
+    have h2 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter fun a ↦ ℓ a < R) ↦ h.nonneg a
+    have h3 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter (· ∈ t₀)) ↦ h.nonneg a
+    have : 0 < μ := zero_lt_one.trans_le hμ
+    positivity
+  refine (hU.abs_tsum_sub_tsum_le_of_bounded h
+    (add_nonneg h1 (h.formula_constant_nonneg (d := d) hd0 hg hδ hγ p t N t₀)) (fun O hO ↦
+    hU.norm_inner_sub_inner_formula_pow_le h hχ0 hχ hn hrel hg0 hg hℓ hℓ₀ hd0 hd hδ grpD grp hW hγ
+      hl hp hS hx hN hN' hO hμ) (fun i _ ↦ hχ i) hG0 hG hw hX hwT (fun i _ ↦ hx i) (fun i _ ↦
+      UnitaryFlow.formula_pow_mem (fun k ↦ h.preserves_truncated_height _ _ (hW k) i) l (t / N) N
+        (monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i))) hs).2.trans_eq ?_
   ring
 
 /-- **The cost of a digital simulation for an unbounded local observable, independent of the
@@ -533,22 +481,13 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le_of_le {w : κ → ℝ} {X
     (hKm : 2 * K' * (χ * |t|) ^ 2 ≤ (m + 2) ^ 2) :
     |∑' j, w j * ‖U t x j‖ ^ 2 -
         ∑' j, w j * ‖(UnitaryFlow.formula W l (t / N) ^ N) x j‖ ^ 2| ≤
-      (ε * G (k + m) + 2 * X.card * Real.exp (-(2 * (m + 1))) * G (k + (m + 1))) * ‖x‖ ^ 2 := by
-  have hdiag : ∀ k, (∑ i, D i) (b k) = ((∑ i, ω i k : ℝ) : ℂ) • b k := fun k ↦ by
-    simp only [LinearMap.sum_apply, h.diag, Finset.sum_smul, Complex.ofReal_sum]
-  have hGn : 0 ≤ G (k + m) := hG0.trans (hG (Nat.zero_le _))
-  obtain ⟨U', hU', -⟩ := (h.isDiagonalAddTerms.cutoffTerms hdiag
-    fun a j ↦ ∀ i, a ∈ s i → f i j ≤ k + m).existsUnique_isGeneratedBy
-  have h1 := hU.abs_tsum_sub_tsum_truncation_le_of_le (R := R) h hU' hχ0 hχ hn hrel hg0 hg hℓ hℓ₀
-    hG0 hG hw hX hwT hx (half_pos hε)
-    (by rwa [log_arg_half]) hm (by rwa [log_arg_half']) hK hKm
-  have h2 := h.abs_tsum_sub_tsum_formula_pow_le hd0 hd hrel hg hδ grpD grp hW hU' hγ hl hp hS
-    (t₀ := t₀) hGn (fun j hj ↦ (hw j).trans (hG hj)) hX hwT hN hN'
-    fun i ↦ monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i)
-  have h3 := h.steps_constant_le hd0 hg hδ hγ hp hε hN hNε
-  refine (abs_sub_le _ _ _).trans ((add_le_add h1 (h2.trans (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_right h3 hGn) (sq_nonneg _)))).trans_eq ?_)
-  ring
+      (ε * G (k + m) + 2 * X.card * Real.exp (-(2 * (m + 1))) * G (k + (m + 1))) * ‖x‖ ^ 2 :=
+  hU.abs_tsum_sub_tsum_le_of_bounded_of_le h hε.le (fun _ hO ↦
+    hU.norm_inner_sub_inner_formula_pow_le_of_le h hχ0 hχ hn hrel hg0 hg hℓ hℓ₀ hd0 hd hδ grpD grp
+      hW hγ hl hp hS hx hN hN' hO hε hR hm hm' hNε) hχ0 (fun i _ ↦ hχ i) hG0 hG hw hX hwT
+    (fun i _ ↦ hx i) (fun i _ ↦
+      UnitaryFlow.formula_pow_mem (fun k ↦ h.preserves_truncated_height _ _ (hW k) i) l (t / N) N
+        (monotone_cutoffSpace (f i) (Nat.le_add_right k m) (hx i))) hm hK hKm
 
 end Total
 
