@@ -2316,6 +2316,13 @@ aside):
   state of definite charge (`TwoBlockProjection.lean`, `ChargeBCS.lean`), and `lemma:expect` (line
   2459), the vacuum expectation value of four pairing exponentials (`PairingExpectation.lean`)
 - [ ] after these: the staggered `SU(2)` state on the square lattice
+- [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
+  as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
+  of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
+  `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
+- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
+  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);

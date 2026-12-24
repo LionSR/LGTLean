@@ -531,6 +531,7 @@ import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionCharge
+import LGTLean.Realization.FermionExpectation
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FermionFockHilbert
@@ -600,6 +601,8 @@ import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.LinkGap
 import LGTLean.Realization.HypercubicWindings
+import LGTLean.Realization.LinkMPO
+import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.ProductL2
@@ -821,6 +824,8 @@ import LGTLean.States.PEPS.Fermionic.Staggered
 import LGTLean.States.PEPS.Fermionic.StaggeredGaussian
 import LGTLean.States.PEPS.Fermionic.Symmetry
 import LGTLean.States.PEPS.Fermionic.SymmetryCompact
+import LGTLean.States.PEPS.Fermionic.Transfer
+import LGTLean.States.PEPS.Fermionic.TransferGauge
 import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
@@ -851,3 +856,5 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.SpecialValues
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Symmetry
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.ThreeJ
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
+import LGTLean.Net.TensorNetwork.SiteExpectations
+import LGTLean.Net.TensorNetwork.Transfer
