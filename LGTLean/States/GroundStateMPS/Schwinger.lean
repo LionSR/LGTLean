@@ -198,45 +198,48 @@ theorem range_chainConfig (hΛ₀ : 0 < Λ₀) : Set.range (chainConfig L Λ₀)
 
 /-! ### The hopping terms -/
 
-/-- The hop of a particle from the left end of a link to its right end: the flux drops by one. -/
-def hopRight (Λ₀ : ℕ) (a : ℂ) :
+/-- The matrix of `a ψ†_l U_l ψ_{l+1}` on the occupations of the ends of a link and its flux: a
+particle hops from the right end of the link to its left end, and the flux rises by one. The first
+index is the configuration after the hop. -/
+def hopLeft (Λ₀ : ℕ) (a : ℂ) :
     Matrix (Bool × Fin (4 * Λ₀ - 1) × Bool) (Bool × Fin (4 * Λ₀ - 1) × Bool) ℂ :=
   Matrix.of fun p p' ↦ if (p.1 = true ∧ p.2.2 = false) ∧ (p'.1 = false ∧ p'.2.2 = true) ∧
     fluxValue Λ₀ p'.2.1 = fluxValue Λ₀ p.2.1 - 1 then a else 0
 
-/-- **The hopping term of a link** on the occupations of its ends and its flux. -/
+/-- **The hopping term of a link**, `a ψ†_l U_l ψ_{l+1} + h.c.`, on the occupations of its ends and
+its flux. -/
 def hopMatrix (Λ₀ : ℕ) (a : ℂ) :
     Matrix (Bool × Fin (4 * Λ₀ - 1) × Bool) (Bool × Fin (4 * Λ₀ - 1) × Bool) ℂ :=
-  hopRight Λ₀ a + (hopRight Λ₀ a)ᴴ
+  hopLeft Λ₀ a + (hopLeft Λ₀ a)ᴴ
 
 theorem isHermitian_hopMatrix (Λ₀ : ℕ) (a : ℂ) : (hopMatrix Λ₀ a).IsHermitian :=
   isHermitian_add_transpose_self _
 
-theorem hopRight_ne_zero {a : ℂ} {p p' : Bool × Fin (4 * Λ₀ - 1) × Bool}
-    (h : hopRight Λ₀ a p p' ≠ 0) : (p.1 = true ∧ p.2.2 = false) ∧ (p'.1 = false ∧ p'.2.2 = true) ∧
+theorem hopLeft_ne_zero {a : ℂ} {p p' : Bool × Fin (4 * Λ₀ - 1) × Bool}
+    (h : hopLeft Λ₀ a p p' ≠ 0) : (p.1 = true ∧ p.2.2 = false) ∧ (p'.1 = false ∧ p'.2.2 = true) ∧
       fluxValue Λ₀ p'.2.1 = fluxValue Λ₀ p.2.1 - 1 := by
   by_contra h'
-  exact h (by rw [hopRight, of_apply, ite_eq_right h'])
+  exact h (by rw [hopLeft, of_apply, ite_eq_right h'])
 
 /-- **The norm of the hopping term** is the modulus of the hopping amplitude. -/
 theorem norm_hopMatrix_le (Λ₀ : ℕ) (a : ℂ) : ‖hopMatrix Λ₀ a‖ ≤ ‖a‖ := by
-  have hent (p p') : ‖hopRight Λ₀ a p p'‖ ≤ ‖a‖ := by
-    rw [hopRight, of_apply]
+  have hent (p p') : ‖hopLeft Λ₀ a p p'‖ ≤ ‖a‖ := by
+    rw [hopLeft, of_apply]
     split_ifs <;> simp
   -- the two hops of a configuration exclude each other
-  have hcase (p p') : (hopMatrix Λ₀ a p p' = hopRight Λ₀ a p p' ∧ (p.1 = true ∨
-      hopRight Λ₀ a p p' = 0)) ∨
-        (hopMatrix Λ₀ a p p' = conj (hopRight Λ₀ a p' p) ∧ p.1 = false) := by
+  have hcase (p p') : (hopMatrix Λ₀ a p p' = hopLeft Λ₀ a p p' ∧ (p.1 = true ∨
+      hopLeft Λ₀ a p p' = 0)) ∨
+        (hopMatrix Λ₀ a p p' = conj (hopLeft Λ₀ a p' p) ∧ p.1 = false) := by
     rw [hopMatrix, Matrix.add_apply, conjTranspose_apply]
-    by_cases h : hopRight Λ₀ a p' p = 0
+    by_cases h : hopLeft Λ₀ a p' p = 0
     · refine Or.inl ⟨by simp [h], ?_⟩
-      by_cases h' : hopRight Λ₀ a p p' = 0
+      by_cases h' : hopLeft Λ₀ a p p' = 0
       · exact Or.inr h'
-      · exact Or.inl (hopRight_ne_zero h').1.1
-    · have h1 := (hopRight_ne_zero h).2.1.1
-      have h2 : hopRight Λ₀ a p p' = 0 := by
+      · exact Or.inl (hopLeft_ne_zero h').1.1
+    · have h1 := (hopLeft_ne_zero h).2.1.1
+      have h2 : hopLeft Λ₀ a p p' = 0 := by
         by_contra h'
-        rw [(hopRight_ne_zero h').1.1] at h1
+        rw [(hopLeft_ne_zero h').1.1] at h1
         exact Bool.noConfusion h1
       exact Or.inr ⟨by rw [h2, zero_add]; rfl, h1⟩
   have hrow (p p' p'') (h' : hopMatrix Λ₀ a p p' ≠ 0) (h'' : hopMatrix Λ₀ a p p'' ≠ 0) :
@@ -244,20 +247,20 @@ theorem norm_hopMatrix_le (Λ₀ : ℕ) (a : ℂ) : ‖hopMatrix Λ₀ a‖ ≤ 
     rcases hcase p p' with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rcases hcase p p'' with ⟨f1, f2⟩ | ⟨f1, f2⟩
     · rw [e1] at h'
       rw [f1] at h''
-      obtain ⟨-, ⟨a1, a2⟩, a3⟩ := hopRight_ne_zero h'
-      obtain ⟨-, ⟨b1, b2⟩, b3⟩ := hopRight_ne_zero h''
+      obtain ⟨-, ⟨a1, a2⟩, a3⟩ := hopLeft_ne_zero h'
+      obtain ⟨-, ⟨b1, b2⟩, b3⟩ := hopLeft_ne_zero h''
       exact Prod.ext (a1.trans b1.symm) (Prod.ext (fluxValue_injective Λ₀ (a3.trans b3.symm))
         (a2.trans b2.symm))
     · rw [e1] at h'
-      rw [(hopRight_ne_zero h').1.1] at f2
+      rw [(hopLeft_ne_zero h').1.1] at f2
       exact Bool.noConfusion f2
     · rw [f1] at h''
-      rw [(hopRight_ne_zero h'').1.1] at e2
+      rw [(hopLeft_ne_zero h'').1.1] at e2
       exact Bool.noConfusion e2
     · rw [e1, Ne, map_eq_zero] at h'
       rw [f1, Ne, map_eq_zero] at h''
-      obtain ⟨⟨a1, a2⟩, -, a3⟩ := hopRight_ne_zero h'
-      obtain ⟨⟨b1, b2⟩, -, b3⟩ := hopRight_ne_zero h''
+      obtain ⟨⟨a1, a2⟩, -, a3⟩ := hopLeft_ne_zero h'
+      obtain ⟨⟨b1, b2⟩, -, b3⟩ := hopLeft_ne_zero h''
       exact Prod.ext (a1.trans b1.symm) (Prod.ext (fluxValue_injective Λ₀ (by linarith))
         (a2.trans b2.symm))
   refine norm_le_of_partialPerm (norm_nonneg a) (fun p p' ↦ ?_) hrow fun p p' p'' h h' ↦ ?_
@@ -278,15 +281,15 @@ section Hamiltonian
 variable (g : ℝ) (m : Fin (L + 1) → ℝ) (t : Fin L → ℂ)
 
 /-- **A hop of the untruncated model between two configurations of the box** is the hop of
-`LGT.GroundStateMPS.hopRight` on the variables at the link. -/
-theorem ite_perm_eq_hopRight (l : Fin L) (i j : (Fin (L + 1) → Bool) × (Fin L → Fin (4 * Λ₀ - 1))) :
+`LGT.GroundStateMPS.hopLeft` on the variables at the link. -/
+theorem ite_perm_eq_hopLeft (l : Fin L) (i j : (Fin (L + 1) → Bool) × (Fin L → Fin (4 * Λ₀ - 1))) :
     (if (Schwinger.hopData g m t).perm (.inr l) (fluxBox L Λ₀ i) = fluxBox L Λ₀ j then
         (Schwinger.hopData g m t).coeff (.inr l) (fluxBox L Λ₀ i) else 0) =
-      if AgreeOff l i j then hopRight Λ₀ (t l) (linkVars l i) (linkVars l j) else 0 := by
+      if AgreeOff l i j then hopLeft Λ₀ (t l) (linkVars l i) (linkVars l j) else 0 := by
   have hne : l.castSucc ≠ l.succ := Fin.castSucc_lt_succ.ne
   rw [Schwinger.hopData_coeff]
   change (if hopPerm l.castSucc l.succ l (fluxBox L Λ₀ i) = _ then _ else _) = _
-  rw [hopPerm_apply, hopRight, of_apply]
+  rw [hopPerm_apply, hopLeft, of_apply]
   simp only [fluxBox_apply, linkVars]
   by_cases hi : i.1 l.castSucc = true ∧ i.1 l.succ = false
   · have hiff : ((swapOcc l.castSucc l.succ i.1, (fun l' ↦ fluxValue Λ₀ (i.2 l')) +
@@ -348,11 +351,11 @@ theorem boxMatrix_hopData :
       ∑ v, m v * (if i.1 v then 1 else 0) = _
     rw [add_comm, Finset.mul_sum]
   · refine Finset.sum_congr rfl fun l _ ↦ ?_
-    have h1 := ite_perm_eq_hopRight g m t l i j
+    have h1 := ite_perm_eq_hopLeft g m t l i j
     have h2 : (if (Schwinger.hopData g m t).perm (.inr l) (fluxBox L Λ₀ j) = fluxBox L Λ₀ i then
         conj ((Schwinger.hopData g m t).coeff (.inr l) (fluxBox L Λ₀ j)) else 0) =
-        conj (if AgreeOff l j i then hopRight Λ₀ (t l) (linkVars l j) (linkVars l i) else 0) := by
-      rw [← ite_perm_eq_hopRight g m t l j i]
+        conj (if AgreeOff l j i then hopLeft Λ₀ (t l) (linkVars l j) (linkVars l i) else 0) := by
+      rw [← ite_perm_eq_hopLeft g m t l j i]
       split_ifs <;> simp
     rw [h1, h2, linkTerm, of_apply, hopMatrix, Matrix.add_apply, conjTranspose_apply]
     by_cases h : AgreeOff l i j

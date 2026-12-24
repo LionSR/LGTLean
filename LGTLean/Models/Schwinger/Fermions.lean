@@ -144,7 +144,8 @@ occupations of the `L + 1` sites and the integer fluxes of the `L` links:
 abbrev hopData : HopData ((Fin (L + 1) → Bool) × (Fin L → ℤ)) (Empty ⊕ Fin L) :=
   FluxMatter.hopData (chain L) (fun p : Empty ↦ p.elim) g m t
 
-/-- **The amplitude of a hop**: `t_l` if the site `l` is occupied and the site `l + 1` is empty, and
+/-- **The amplitude of a hop**: the coefficient of `t_l ψ†_l U_l ψ_{l+1}` at a configuration, which
+is the one after the hop, is `t_l` if the site `l` is occupied and the site `l + 1` is empty, and
 zero otherwise. -/
 theorem hopData_coeff (l : Fin L) (c : (Fin (L + 1) → Bool) × (Fin L → ℤ)) :
     (hopData g m t).coeff (.inr l) c = if c.1 l.castSucc ∧ ¬c.1 l.succ then t l else 0 := by
