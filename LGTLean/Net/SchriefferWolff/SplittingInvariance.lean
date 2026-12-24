@@ -55,12 +55,6 @@ theorem coeff_mem (n : ℕ) : P.coeff V n ∈ J := by
       (J.sum_mem fun k _ ↦ J.smul_mem _ (nestedLie_mem (J := J.toAddSubgroup) hJ hS hV k n))
       (J.sum_mem fun k _ ↦ J.smul_mem _ (nestedLie_mem (J := J.toAddSubgroup) hJ hS hY k n))
 
-/-- The terms `S_n` of the generator belong to `J`. -/
-theorem prim_coeff_mem (n : ℕ) : P.prim (P.coeff V n) ∈ J := hp _ (coeff_mem hJ hd hp hV n)
-
-/-- The terms `K_n` of the block-diagonal perturbation belong to `J`. -/
-theorem diag_coeff_mem (n : ℕ) : P.diag (P.coeff V n) ∈ J := hd _ (coeff_mem hJ hd hp hV n)
-
 theorem series_mem (hc : IsClosed (J : Set A)) (ε : ℂ) : P.series V ε ∈ J :=
   tsum_mem hc fun n ↦ J.smul_mem _ (coeff_mem hJ hd hp hV n)
 
