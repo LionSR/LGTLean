@@ -195,7 +195,7 @@ between configurations of heights at most `k + m`, and let `|a_v| ≤ A`. Let th
 the heights off at `k + m` and let `𝒮` be a product formula of order `p` over any grouping of the
 terms. If
 
-* `R ≥ 2(1 + e) z J|t| + log(16 ∑_{i : v ∈ S_i} c_i |t| / ε)`;
+* `R ≥ 2 e z J|t| + log(16 ∑_{i : v ∈ S_i} c_i |t| / ε)`;
 * `m ≥ e² χ|t|` and `m ≥ log(16 √n ∑_{ℓ_i < R} c_i |t| / ε)`;
 * `N ≥ 8 z J γ |t|` and `N ≥ (2 C |t|^{p+1} / ε)^{1/p}` with
   `C = 2 γ p! (2 z (|λ| A w + 3 J) γ)^p e^{8zJγ|t|} ∑_{i : v ∈ S_i} c_i`,
@@ -204,7 +204,7 @@ then the part of `𝒮(t/N)^N x` with `G_v ≠ n₀` has norm at most `(η² + �
 theorem norm_sub_starProjection_formula_pow_sq_le_of_le {n₀ : ℤ} {η : ℝ}
     (hη : ‖U t x - (cutoffSpace fun j ↦ q v j = n₀).starProjection (U t x)‖ ≤ η * ‖x‖) {ε' : ℝ}
     (hε : 0 < ε')
-    (hR : 2 * (1 + Real.exp 1) * (z * J) * |t| +
+    (hR : 2 * Real.exp 1 * (z * J) * |t| +
       Real.log (16 * (∑ i with v ∈ S' i, c i) * |t| / ε') ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ i with ℓ i < R, c i) * |t| / ε') ≤ m)
@@ -312,7 +312,7 @@ theorem exists_linear_protection_formula (hw : 1 ≤ w) (Γ : SimpleGraph V) {L 
         (∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) → x ∈ cutoffSpace (fun j ↦ q v j = n₀) →
         -- the radius, the cutoff and the number of steps
         0 < N → 8 * (z * J) * γ * |t| ≤ N → 0 < ε' →
-        2 * (1 + Real.exp 1) * (z * J) * |t| +
+        2 * Real.exp 1 * (z * J) * |t| +
           Real.log (16 * (∑ i with v ∈ S' i, c i) * |t| / ε') ≤ R →
         Real.exp 2 * (χ * |t|) ≤ m →
         Real.log (16 * √n * (∑ i with ℓ i < R, c i) * |t| / ε') ≤ m →

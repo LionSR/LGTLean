@@ -508,7 +508,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
 | 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
@@ -2219,7 +2219,19 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   energy (`Net/Leakage/EnergyBound.lean`, `Models/FluxMatter/GaussProtectionEnergy.lean`); the
   threshold of the linear penalty must grow with the flux (`Net/Leakage/Resonance.lean`,
   `Models/FluxMatter/GaussProtectionResonance.lean`)
-- [ ] infinite sets of sites; the electric energy as a derivation in the iteration
+- [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
+  the driven version in finite regions of any set of sites, with constants and effective potentials
+  that do not depend on the region, for norms with any submultiplicative weight; the
+  Lieb–Robinson bounds of `Net/LiebRobinson.lean` and `Net/OnSitePropagation.lean` from one lemma
+- [x] the infinite-volume limit: the quasi-local algebra, the dynamics of a potential with a finite
+  norm as a strongly continuous group of automorphisms with the derivation `Σ_Z i[Φ_Z, ·]` as
+  generator, the transformation as an automorphism that intertwines the dynamics, local observables
+  and local charges, and the solution of the commutator equation for `N` given in finite regions
+  (`Net/QuasiLocal.lean`, `Net/QuasiLocalDynamics.lean`,
+  `Net/LocalSchriefferWolff/InfiniteDynamics.lean`, `InfiniteVolume.lean`, `InfiniteSolutions.lean`)
+- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
+  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
+  derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left

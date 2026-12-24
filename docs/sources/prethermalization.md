@@ -9,11 +9,11 @@ operator belongs to a region if it commutes with the Gauss laws outside (`LGT.ga
 
 | Source | Lean | Remarks |
 |---|---|---|
-| 1509.05386 lines 1247–1271, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.ofGap` | also for a spectrum with a gap, with the optimal constant `π/(2Δ)` |
-| `lem: main`, line 993 | `ManyBody.Potential.localNorm_conjPot_sub_le` | without the factor `1/κ'` |
-| `thm: mainstatic`, line 795 | `ManyBody.CommutatorSolution.exists_unitary`, `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp` | explicit constants; no logarithm in the exponent |
+| 1509.05386 lines 1247–1271, the commutator equation | `ManyBody.CommutatorSolution.periodic`, `.ofGap`; `.periodicNet`, `.gapNet` for `N` given in finite regions | also for a spectrum with a gap, with the optimal constant `π/(2Δ)` |
+| `lem: main`, line 993 | `ManyBody.Potential.NormLE.conjPot_sub` | without the factor `1/κ'` |
+| `thm: mainstatic`, line 795 | `ManyBody.CommutatorSolution.exists_unitary`, `.exists_unitaryOn`, `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp`; in infinite volume `ManyBody.CommutatorSolution.exists_automorphism` | explicit constants; no logarithm in the exponent |
 | `thm: conservation d`, line 823 | `ManyBody.CommutatorSolution.norm_flow_dressed_charge_sub_le`, `.norm_flow_dressed_effective_sub_le`, `.norm_flow_charge_sub_le` | |
-| line 838, local observables | `ManyBody.CommutatorSolution.exists_local_approx` | corrected: the constant grows like the volume of the light cone, `(2 + v\|t\|)^d` (`adhh15_local_observables.tex`); for local charges `.norm_flow_local_charge_sub_le` |
+| line 838, local observables | `ManyBody.CommutatorSolution.exists_local_approx`, `.exists_dynamics_approx` | corrected: the constant grows like the volume of the light cone, `(2 + v\|t\|)^d` (`adhh15_local_observables.tex`); for local charges `.norm_flow_local_charge_sub_le` |
 | `thm: main`, line 686, driven systems | `ManyBody.PeriodicDrive.exists_dressing`, `.localNorm_remainderPot_le_exp` | explicit constants; no logarithm; the integral equations of lines 650 and 694 lack the initial value `1` |
 | `prop: slow heating`, line 722 | `ManyBody.PeriodicDrive.exists_slow_heating`, `.norm_conj_effective_sub_le`, `.norm_conj_mean_sub_le` | constant `(‖D‖+‖V‖)‖V‖` in place of `C‖D‖‖V‖`, which would vanish for `D = 0` |
 | `prop: local approx`, line 736 | `ManyBody.PeriodicDrive.exists_local_approx`, `.norm_conj_sub_flow_le` | explicit light cone; also at times that are not multiples of the period |

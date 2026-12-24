@@ -22,13 +22,14 @@ v = 2 e^{-μ} M / (e μ (κ - μ)) ,
 ```
 and for every potential `Ψ`
 ```
-Σ_Z ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t),     L(t) = Σ_x min(1, e^{μ v |t|} ω(x)) .
+Σ_{Z ⊆ Λ} ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t),     L(t) = Σ_{x ∈ Λ} min(1, e^{μ v |t|} ω(x)) .
 ```
 If the balls of radius `r` around the sites of `S₀` have at most `c (1 + r)^d` sites, then
 ```
 L(t) ≤ |S₀| c d! (1 - e^{-μ})^{-(d + 1)} (2 + v |t|)^d ,
 ```
-the volume of the light cone, independent of the number of sites.
+the volume of the light cone, independent of the finite set `Λ` in which the evolution takes place.
+The set of sites may be infinite.
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -38,7 +39,8 @@ Source: arXiv:1509.05386, `lem: lr`, line 1192, and `eq: integrals`, line 1212.
 
 * `ManyBody.IsSlowWeight` — weights that vary slowly on a family of regions.
 * `ManyBody.distWeight` — the weight `Σ_{y ∈ S₀} e^{-μ d(x, y)}`.
-* `ManyBody.coneSum` — the sum `Σ_x min(1, e^a ω(x))`.
+* `ManyBody.coneSum` — the sum `Σ_{x ∈ Λ} min(1, e^a ω(x))`.
+* `ManyBody.HasBallGrowth` — the growth of the balls in a graph.
 * `ManyBody.lrRate`, `ManyBody.lrVelocity` — the rate `μ v` and the velocity `v`.
 * `ManyBody.coneVolume` — the explicit bound of the volume of the light cone.
 
@@ -76,8 +78,9 @@ noncomputable def lrRate (M κ μ : ℝ) : ℝ :=
 /-- **The Lieb–Robinson velocity** `v = 2 e^{-μ} M / (e μ (κ - μ))`. -/
 noncomputable def lrVelocity (M κ μ : ℝ) : ℝ := lrRate M κ μ / μ
 
-/-- **The number of sites in the light cone**, `Σ_x min(1, e^a ω(x))`. -/
-noncomputable def coneSum [Fintype V] (ω : V → ℝ) (a : ℝ) : ℝ := ∑ x, min 1 (Real.exp a * ω x)
+/-- **The number of sites of `Λ` in the light cone**, `Σ_{x ∈ Λ} min(1, e^a ω(x))`. -/
+noncomputable def coneSum (Λ : Finset V) (ω : V → ℝ) (a : ℝ) : ℝ :=
+  ∑ x ∈ Λ, min 1 (Real.exp a * ω x)
 
 theorem lrRate_nonneg {M κ μ : ℝ} (hM : 0 ≤ M) (h : μ < κ) : 0 ≤ lrRate M κ μ := by
   have : 0 < κ - μ := sub_pos.mpr h
@@ -92,35 +95,35 @@ theorem lrRate_mono {M M' κ μ : ℝ} (hM : M ≤ M') (h : μ < κ) :
 
 section Cone
 
-variable [Fintype V] {P : Finset V → Prop} {μ : ℝ} {S₀ : Finset V} {ω : V → ℝ}
+variable {P : Finset V → Prop} {μ : ℝ} {Λ S₀ : Finset V} {ω : V → ℝ}
 
-theorem coneSum_nonneg (hω : ∀ x, 0 ≤ ω x) (a : ℝ) : 0 ≤ coneSum ω a :=
+theorem coneSum_nonneg (hω : ∀ x, 0 ≤ ω x) (a : ℝ) : 0 ≤ coneSum Λ ω a :=
   sum_nonneg fun x _ ↦ le_min zero_le_one (mul_nonneg (Real.exp_pos a).le (hω x))
 
-theorem coneSum_mono (hω : ∀ x, 0 ≤ ω x) {a b : ℝ} (h : a ≤ b) : coneSum ω a ≤ coneSum ω b :=
+theorem coneSum_mono (hω : ∀ x, 0 ≤ ω x) {a b : ℝ} (h : a ≤ b) : coneSum Λ ω a ≤ coneSum Λ ω b :=
   sum_le_sum fun x _ ↦ min_le_min_left 1
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr h) (hω x))
 
 /-- The light cone contains the region of the observable. -/
-theorem IsSlowWeight.card_le_coneSum (hω : IsSlowWeight P μ S₀ ω) {a : ℝ} (ha : 0 ≤ a) :
-    (#S₀ : ℝ) ≤ coneSum ω a := by
+theorem IsSlowWeight.card_le_coneSum (hω : IsSlowWeight P μ S₀ ω) (hS : S₀ ⊆ Λ) {a : ℝ}
+    (ha : 0 ≤ a) : (#S₀ : ℝ) ≤ coneSum Λ ω a := by
   have h : ∀ x ∈ S₀, (1 : ℝ) ≤ min 1 (Real.exp a * ω x) := fun x hx ↦
     le_min le_rfl (one_le_mul_of_one_le_of_one_le (Real.one_le_exp ha) (hω.one_le x hx))
   calc (#S₀ : ℝ) = ∑ x ∈ S₀, 1 := by simp
     _ ≤ ∑ x ∈ S₀, min 1 (Real.exp a * ω x) := sum_le_sum h
-    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ ↦
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg hS fun x _ _ ↦
         le_min zero_le_one (mul_nonneg (Real.exp_pos a).le (hω.nonneg x))
 
 variable [DecidableEq V] {A : Type*} {Φ : Finset V → A} {κ M : ℝ}
 
 /-- The rate at which a potential supported on `P` changes a slowly varying weight. -/
 theorem IsSlowWeight.sum_mul_sum_le [NormedRing A] (hω : IsSlowWeight P μ S₀ ω) (h : μ < κ)
-    (hP : SupportedOn P Φ) (hM : localNorm κ Φ ≤ M) (x : V) :
-    ∑ Y with x ∈ Y, ‖Φ Y‖ * ∑ y ∈ Y, ω y ≤
+    (hP : SupportedOn P Φ) (hM : NormLE κ Φ M) (x : V) :
+    ∑ Y ∈ Λ.powerset with x ∈ Y, ‖Φ Y‖ * ∑ y ∈ Y, ω y ≤
       Real.exp (-μ) * M / (Real.exp 1 * (κ - μ)) * ω x := by
   have hδ : 0 < κ - μ := sub_pos.mpr h
   have hω0 := hω.nonneg x
-  calc _ ≤ ∑ Y with x ∈ Y, Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x *
+  calc _ ≤ ∑ Y ∈ Λ.powerset with x ∈ Y, Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x *
         (Real.exp (κ * #Y) * ‖Φ Y‖) := by
         refine sum_le_sum fun Y hY ↦ ?_
         by_cases hPY : P Y
@@ -145,15 +148,14 @@ theorem IsSlowWeight.sum_mul_sum_le [NormedRing A] (hω : IsSlowWeight P μ S₀
                 rw [h3, h4]
                 field_simp
         · rw [hP Y hPY, norm_zero, zero_mul, mul_zero, mul_zero]
-    _ = Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x * siteNorm κ Φ x := by
-        rw [siteNorm, mul_sum]
     _ ≤ Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x * M := by
+        rw [← mul_sum]
         gcongr
-        exact (siteNorm_le_localNorm κ Φ x).trans hM
+        simpa using hM x Λ
     _ = _ := by ring
 
 variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} (hω : IsSlowWeight P μ S₀ ω) (h : μ < κ)
-  (hΦ : IsLocal 𝔄 Φ) (hΦs : star Φ = Φ) (hP : SupportedOn P Φ) (hM : localNorm κ Φ ≤ M)
+  (hΦ : IsLocal 𝔄 Φ) (hΦs : star Φ = Φ) (hP : SupportedOn P Φ) (hM : NormLE κ Φ M)
   {B : A} (hB : B ∈ 𝔄.region S₀)
 include hω h hΦ hΦs hP hM hB
 
@@ -161,23 +163,19 @@ include hω h hΦ hΦs hP hM hB
 `‖[X, τ_t(B)]‖ ≤ 2 ‖X‖ ‖B‖ e^{μ v |t|} Σ_{x ∈ Z} ω(x)` for `B ∈ 𝔄(S₀)` and `X ∈ 𝔄(Z)`. Compare
 arXiv:1509.05386, `lem: lr`, line 1192. -/
 theorem IsSlowWeight.norm_lie_flow_le {Z : Finset V} {X : A} (hX : X ∈ 𝔄.region Z) (t : ℝ) :
-    ‖⁅X, flow (total Φ) t B⁆‖ ≤
+    ‖⁅X, flow (totalOn Λ Φ) t B⁆‖ ≤
       2 * ‖X‖ * ‖B‖ * (Real.exp (lrRate M κ μ * |t|) * ∑ x ∈ Z, ω x) := by
-  have hM0 := (localNorm_nonneg κ Φ).trans hM
-  have hδ : 0 < κ - μ := sub_pos.mpr h
-  exact ManyBody.norm_lie_flow_le hΦ hΦs hω.nonneg (by positivity)
-    (hω.sum_mul_sum_le h hP hM) hω.one_le hB hX t
+  exact ManyBody.norm_lie_flow_le hΦ hΦs hω.nonneg (hω.sum_mul_sum_le h hP hM) hω.one_le hB hX t
 
 /-- **The commutators of an evolved local observable with all terms of a potential** are bounded
-by the volume of the light cone: `Σ_Z ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t)`. Compare
+by the volume of the light cone: `Σ_{Z ⊆ Λ} ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t)`. Compare
 arXiv:1509.05386, `eq: integrals`, line 1212. -/
-theorem IsSlowWeight.sum_norm_lie_flow_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) (t : ℝ) :
-    ∑ Z, ‖⁅Ψ Z, flow (total Φ) t B⁆‖ ≤
-      2 * ‖B‖ * localNorm 0 Ψ * coneSum ω (lrRate M κ μ * |t|) := by
-  have hM0 := (localNorm_nonneg κ Φ).trans hM
-  have hδ : 0 < κ - μ := sub_pos.mpr h
-  exact ManyBody.sum_norm_lie_flow_le hΦ hΦs hω.nonneg (by positivity)
-    (hω.sum_mul_sum_le h hP hM) hω.one_le hB hΨ t
+theorem IsSlowWeight.sum_norm_lie_flow_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {C : ℝ}
+    (hΨC : NormLE 0 Ψ C) (t : ℝ) :
+    ∑ Z ∈ Λ.powerset, ‖⁅Ψ Z, flow (totalOn Λ Φ) t B⁆‖ ≤
+      2 * ‖B‖ * C * coneSum Λ ω (lrRate M κ μ * |t|) := by
+  exact ManyBody.sum_norm_lie_flow_le hΦ hΦs hω.nonneg (hω.sum_mul_sum_le h hP hM) hω.one_le hB hΨ
+    hΨC t
 
 end Cone
 
@@ -274,21 +272,30 @@ private theorem sum_exp_mul_pow_le {μ : ℝ} (hμ : 0 < μ) (d : ℕ) (s : Fins
         rw [tsum_mul_left, tsum_choose_mul_geometric_of_norm_lt_one d hqn]
         ring
 
-variable [Fintype V]
+/-- **The growth of the balls around the sites of `S₀`**: every finite set of sites at distance at
+most `r` from a site of `S₀` has at most `c (1 + r)^d` elements. -/
+def HasBallGrowth (Γ : SimpleGraph V) (S₀ : Finset V) (c : ℝ) (d : ℕ) : Prop :=
+  ∀ y ∈ S₀, ∀ (r : ℕ) (F : Finset V), (∀ x ∈ F, Γ.edist y x ≤ r) → (#F : ℝ) ≤ c * (1 + r) ^ d
+
+/-- On a finite set of sites, the growth of the balls in terms of the finite balls. -/
+theorem hasBallGrowth_of_graphBall [Fintype V] {S₀ : Finset V} {c : ℝ} {d : ℕ}
+    (h : ∀ y ∈ S₀, ∀ r : ℕ, (#(graphBall Γ y r) : ℝ) ≤ c * (1 + r) ^ d) :
+    HasBallGrowth Γ S₀ c d := fun y hy r F hF ↦
+  le_trans (by exact_mod_cast card_le_card fun x hx ↦ mem_graphBall.mpr (hF x hx)) (h y hy r)
 
 /-- **The volume of the light cone in terms of the growth of the balls**: if every ball of radius
-`r` around a site of `S₀` has at most `c (1 + r)^d` sites, then
-`Σ_x min(1, e^{μ ρ} Σ_{y ∈ S₀} e^{-μ d(x, y)}) ≤ |S₀| c d! (1 - e^{-μ})^{-(d + 1)} (2 + ρ)^d` for
-`ρ ≥ 0`. -/
+`r` around a site of `S₀` has at most `c (1 + r)^d` sites, then, for every `Λ`,
+`Σ_{x ∈ Λ} min(1, e^{μ ρ} Σ_{y ∈ S₀} e^{-μ d(x, y)}) ≤ |S₀| c d! (1 - e^{-μ})^{-(d + 1)} (2 + ρ)^d`
+for `ρ ≥ 0`. -/
 theorem coneSum_distWeight_le (hμ : 0 < μ) {S₀ : Finset V} {c : ℝ} {d : ℕ}
-    (hball : ∀ y ∈ S₀, ∀ r : ℕ, (#(graphBall Γ y r) : ℝ) ≤ c * (1 + r) ^ d) {ρ : ℝ} (hρ : 0 ≤ ρ) :
-    coneSum (distWeight Γ μ S₀) (μ * ρ) ≤ #S₀ * coneVolume c μ d ρ := by
+    (hball : HasBallGrowth Γ S₀ c d) {ρ : ℝ} (hρ : 0 ≤ ρ) (Λ : Finset V) :
+    coneSum Λ (distWeight Γ μ S₀) (μ * ρ) ≤ #S₀ * coneVolume c μ d ρ := by
   classical
   have h0 : ∀ y x, 0 ≤ Real.exp (μ * ρ) * distDecay Γ μ y x := fun y x ↦
     mul_nonneg (Real.exp_pos _).le (distDecay_nonneg y x)
   -- one site of `S₀` at a time
-  have h1 : coneSum (distWeight Γ μ S₀) (μ * ρ) ≤
-      ∑ y ∈ S₀, ∑ x, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) := by
+  have h1 : coneSum Λ (distWeight Γ μ S₀) (μ * ρ) ≤
+      ∑ y ∈ S₀, ∑ x ∈ Λ, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) := by
     rw [sum_comm, coneSum]
     refine sum_le_sum fun x _ ↦ ?_
     rw [distWeight, mul_sum]
@@ -306,12 +313,12 @@ theorem coneSum_distWeight_le (hμ : 0 < μ) {S₀ : Finset V} {c : ℝ} {d : �
   rw [← nsmul_eq_mul]
   refine sum_le_card_nsmul _ _ _ fun y hy ↦ ?_
   have hc : 0 ≤ c := by
-    have := (Nat.cast_nonneg _).trans (hball y hy 0)
+    have := (Nat.cast_nonneg _).trans (hball y hy 0 ∅ (by simp))
     simpa using this
   set r₀ := ⌈ρ⌉₊ with hr₀
   have hr1 : ρ ≤ r₀ := Nat.le_ceil ρ
   have hr2 : (r₀ : ℝ) < ρ + 1 := Nat.ceil_lt_add_one hρ
-  set R : Finset V := {x | Γ.Reachable y x} with hR
+  set R : Finset V := {x ∈ Λ | Γ.Reachable y x} with hR
   have h3 : ∀ x ∈ R, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) ≤
       Real.exp (-(μ * ((Γ.dist y x - r₀ : ℕ) : ℝ))) := fun x hx ↦ by
     rcases le_total (Γ.dist y x) r₀ with h | h
@@ -322,22 +329,18 @@ theorem coneSum_distWeight_le (hμ : 0 < μ) {S₀ : Finset V} {c : ℝ} {d : �
       gcongr
       rw [Nat.cast_sub h]
       nlinarith
-  have h4 : ∑ x, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) =
+  have h4 : ∑ x ∈ Λ, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) =
       ∑ x ∈ R, min 1 (Real.exp (μ * ρ) * distDecay Γ μ y x) := by
-    refine (sum_subset (subset_univ R) fun x _ hx ↦ ?_).symm
-    have h5 : ¬Γ.Reachable y x := fun h ↦ hx (mem_filter.mpr ⟨mem_univ _, h⟩)
+    refine (sum_subset (filter_subset _ _) fun x hxΛ hx ↦ ?_).symm
+    have h5 : ¬Γ.Reachable y x := fun h ↦ hx (mem_filter.mpr ⟨hxΛ, h⟩)
     rw [distDecay, ite_eq_right h5, mul_zero, min_eq_right zero_le_one]
   have h5 : ∀ j : ℕ, (#{x ∈ R | Γ.dist y x - r₀ = j} : ℝ) ≤
       c * (2 + ρ) ^ d * (1 + j) ^ d := fun j ↦ by
-    have h6 : #{x ∈ R | Γ.dist y x - r₀ = j} ≤ #(graphBall Γ y (r₀ + j)) :=
-      card_le_card fun x hx ↦ by
-        obtain ⟨hx1, hx2⟩ := mem_filter.mp hx
-        rw [mem_graphBall, ← (mem_filter.mp hx1).2.coe_dist_eq_edist]
-        have h7 : Γ.dist y x ≤ r₀ + j := by lia
-        exact_mod_cast h7
-    have h7 : (#{x ∈ R | Γ.dist y x - r₀ = j} : ℝ) ≤ #(graphBall Γ y (r₀ + j)) := by
-      exact_mod_cast h6
-    refine h7.trans ((hball y hy (r₀ + j)).trans ?_)
+    refine (hball y hy (r₀ + j) _ fun x hx ↦ ?_).trans ?_
+    · obtain ⟨hx1, hx2⟩ := mem_filter.mp hx
+      rw [← (mem_filter.mp hx1).2.coe_dist_eq_edist]
+      have h7 : Γ.dist y x ≤ r₀ + j := by lia
+      exact_mod_cast h7
     rw [mul_assoc, ← mul_pow]
     gcongr
     push_cast
@@ -374,14 +377,15 @@ theorem lrVelocity_nonneg {M κ : ℝ} (hM : 0 ≤ M) (hμ : 0 < μ) (h : μ < �
 /-- **The volume of the light cone at time `t`**: `L(t) ≤ |S₀| c C_{d, μ} (2 + v |t|)^d` with the
 Lieb–Robinson velocity `v`. -/
 theorem coneSum_lrRate_le {M κ : ℝ} (hM : 0 ≤ M) (hμ : 0 < μ) (h : μ < κ) {S₀ : Finset V} {c : ℝ}
-    {d : ℕ} (hball : ∀ y ∈ S₀, ∀ r : ℕ, (#(graphBall Γ y r) : ℝ) ≤ c * (1 + r) ^ d) (t : ℝ) :
-    coneSum (distWeight Γ μ S₀) (lrRate M κ μ * |t|) ≤
+    {d : ℕ} (hball : HasBallGrowth Γ S₀ c d) (Λ : Finset V) (t : ℝ) :
+    coneSum Λ (distWeight Γ μ S₀) (lrRate M κ μ * |t|) ≤
       #S₀ * coneVolume c μ d (lrVelocity M κ μ * |t|) := by
   have h1 : lrRate M κ μ * |t| = μ * (lrVelocity M κ μ * |t|) := by
     rw [lrVelocity]
     field_simp
   rw [h1]
   exact coneSum_distWeight_le hμ hball (mul_nonneg (lrVelocity_nonneg hM hμ h) (abs_nonneg t))
+    Λ
 
 end Graph
 

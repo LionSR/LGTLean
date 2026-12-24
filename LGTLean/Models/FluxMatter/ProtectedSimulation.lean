@@ -54,7 +54,7 @@ be a state with `|E_e - ℓ_e| ≤ r k` on every link and `Q_v = n₀`. Cut the 
 `|E_e - ℓ_e| ≤ r (k + m)`, let `𝒮` be a product formula of order `p` over any grouping of the terms,
 and let `d` be a distance of the terms from `v`. If, with the bounds `c_i` of the terms,
 
-* `R ≥ 2(1 + e) z S|τ| + log(16 ∑_{i ∋ v} c_i |τ| / ε)`;
+* `R ≥ 2 e z S|τ| + log(16 ∑_{i ∋ v} c_i |τ| / ε)`;
 * `m ≥ e² χ|τ|` and `m ≥ log(16 √(z g) ∑_{d_i < R} c_i |τ| / ε)`;
 * `N ≥ 8 z S γ |τ|` and `N ≥ (2 C |τ|^{p+1} / ε)^{1/p}` with
   `C = 2 γ p! (2 z (|λ| B (2 g r (k + m) + 2) + 3 S) γ)^p e^{8zSγ|τ|} ∑_{i ∋ v} c_i`,
@@ -99,7 +99,7 @@ theorem exists_linear_protection_formula (Γ : SimpleGraph V)
         (∀ e, x ∈ cutoffSpace fun q ↦ |q.2 e - ℓ e| ≤ r * k) →
         x ∈ cutoffSpace (fun q ↦ gaussValue Λ s v q = n₀) →
         0 < N → 8 * (z * S) * γ * |τ| ≤ N → 0 < ε' →
-        2 * (1 + Real.exp 1) * (z * S) * |τ| +
+        2 * Real.exp 1 * (z * S) * |τ| +
           Real.log (16 * (∑ i with v ∈ termSupport Λ plaq T i, Sum.elim (termBound β t) δ i) * |τ| /
             ε') ≤ R →
         Real.exp 2 * (χ * |τ|) ≤ m →

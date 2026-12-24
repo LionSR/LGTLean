@@ -22,7 +22,7 @@ expectation value when all heights are cut off at `Λ = k + m` has two parts.
 be a real function of the configuration with `|w| ≤ G(max_{i ∈ X} f_i)` for a finite set `X` of
 heights and an increasing `G`. For a state `x` of heights at most `k`
 
-`|⟨w⟩_{U(t)x} - ⟨w⟩_{U'(t)x}| ≤ (4 G(Λ) (√n C_R |t| (χ|t|)^m/(m+1)! + C₀ |t| e^{2(1+μ)g|t|}/μ^R) +
+`|⟨w⟩_{U(t)x} - ⟨w⟩_{U'(t)x}| ≤ (4 G(Λ) (√n C_R |t| (χ|t|)^m/(m+1)! + C₀ |t| e^{2μg|t|}/μ^R) +
   |X| ∑_{l > m} G(k + l) ((χ|t|)^l / l!)²) ‖x‖²`,
 
 with the constants of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le`. The amplitude
@@ -259,7 +259,7 @@ configuration such that
 
 For a state `x` of heights at most `k` the expectation value of `w` in the state `U(t) x` converges,
 if the series below does, and differs from that in the state `U'(t) x` by at most
-`(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+`(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   |X| ∑_{l > m} G(k + l) ((χ|t|)^l/l!)²) ‖x‖²`. -/
 theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le
     (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
@@ -275,7 +275,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le
     Summable (fun j ↦ w j * ‖U t x j‖ ^ 2) ∧
     |∑' j, w j * ‖U t x j‖ ^ 2 - ∑' j, w j * ‖U' t x j‖ ^ 2| ≤
       (4 * G (k + m) * (√n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
         X.card * ∑' l, G (k + (m + 1 + l)) *
           ((χ * |t|) ^ (m + 1 + l) / (m + 1 + l)!) ^ 2) * ‖x‖ ^ 2 := by
   classical
@@ -352,7 +352,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le
   rw [add_mul]
   refine add_le_add (h1.trans ?_) (h10.trans (h5.trans_eq ?_))
   · have h11 : 0 ≤ √n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R)) := by
+        (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R)) := by
       have h12 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter fun a ↦ d a < R) ↦ h.nonneg a
       have h13 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter (· ∈ t₀)) ↦ h.nonneg a
       have : 0 < μ := zero_lt_one.trans_le hμ
@@ -365,7 +365,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le
 /-- **The cutoff for an unbounded local observable, independent of the volume.** In the situation of
 `ManyBody.IsGeneratedBy.abs_tsum_sub_tsum_truncation_le`, let `G` grow by at most the factor `K` in
 one step beyond the cutoff `Λ = k + m`, such as `K = 2^p` for `G(l) = l^p`. The error is at most
-`(ε G(Λ) + 2 |X| e^{-2(m+1)} G(Λ + 1)) ‖x‖²` if `R ≥ 2(1 + e) g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`,
+`(ε G(Λ) + 2 |X| e^{-2(m+1)} G(Λ + 1)) ‖x‖²` if `R ≥ 2 e g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`,
 `m ≥ e² χ|t|`, `m ≥ log(8 √n ∑_{a : d_a < R} c_a |t| / ε)` and `(m + 2)² ≥ 2 K (χ|t|)²`. -/
 theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le_of_le
     (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
@@ -377,7 +377,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le_of_le
     (hG : Monotone G) (hw : ∀ j, |w j| ≤ G (X.sup fun i ↦ f i j)) (hX : ∀ i ∈ X, ↑(s i) ⊆ t₀)
     (hwT : ∀ a ∉ t₀, ∀ l j, b.repr (T a (b l)) j ≠ 0 → w j = w l)
     {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) {t ε K : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (8 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (8 * √n * (∑ a with d a < R, c a) * |t| / ε) ≤ m)
@@ -412,7 +412,7 @@ heights in `X` at most `l`, with `‖P_l A P_l‖ ≤ G(l)`. Let `A` commute wit
 and preserve the energies and heights that they change, and let these terms preserve the heights in
 `X`. The expectation values of `P_l A P_l` in the state `U(t) x` converge as `l → ∞`, and the limit
 differs from the expectation value of `P_Λ A P_Λ` in the state `U'(t) x` by at most
-`(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+`(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 √|X| ∑_{l > m} G(k + l) (χ|t|)^l/l!) ‖x‖²`.
 The state `U'(t) x` has no heights above `Λ` (`ManyBody.ChargeTerms.truncated_mem_cutoffSpace`), so
 that any larger cutoff of `A` has the same expectation value there. -/
@@ -437,7 +437,7 @@ theorem IsGeneratedBy.exists_tendsto_inner_and_norm_sub_le
       ‖e - ⟪U' t x, extendL2 b (cutoffEnd b (fun j ↦ (X.sup fun i ↦ f i j) ≤ k + m) * A *
           cutoffEnd b fun j ↦ (X.sup fun i ↦ f i j) ≤ k + m) (U' t x)⟫_ℂ‖ ≤
         (4 * G (k + m) * (√n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
           2 * √X.card * ∑' l, G (k + (m + 1 + l)) *
             ((χ * |t|) ^ (m + 1 + l) / (m + 1 + l)!)) * ‖x‖ ^ 2 := by
   classical
@@ -529,7 +529,7 @@ theorem IsGeneratedBy.exists_tendsto_inner_and_norm_sub_le
   rw [add_comm, add_mul]
   refine add_le_add (h1.trans ?_) (h3.trans_eq (by ring))
   have h11 : 0 ≤ √n * (∑ a with d a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-      (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R)) := by
+      (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R)) := by
     have h12 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter fun a ↦ d a < R) ↦ h.nonneg a
     have h13 := Finset.sum_nonneg fun a (_ : a ∈ Finset.univ.filter (· ∈ t₀)) ↦ h.nonneg a
     have : 0 < μ := zero_lt_one.trans_le hμ

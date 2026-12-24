@@ -14,7 +14,7 @@ arbitrary electric energies `f_e(l)`, is compared with the theory whose link var
 at `|l| ≤ k + r`. For an observable `O` on a set `X` of links and vertices and a state of flux at
 most `k`, the two expectation values at time `T` differ by at most `ε ‖O‖` if
 
-`r ≥ e² χT`, `r ≥ log(8 √n C_R T / ε)`, where `R ≥ 2(1 + e) n χT + log(8 C_X T / ε)`
+`r ≥ e² χT`, `r ≥ log(8 √n C_R T / ε)`, where `R ≥ 2 e n χT + log(8 C_X T / ε)`
 
 (`LGT.FluxMatter.norm_inner_sub_inner_cutoff_le_of_le`). Here `|t_e| + 2 ∑_{p ∋ e} |β_p| ≤ χ` for
 every link, `∑_{e ∋ v} |t_e| ≤ χ` for every vertex, a plaquette has at most `n ≥ 3` links, `C_X` is
@@ -76,7 +76,7 @@ size of the lattice.** Let `U` be the unitary group of the Hamiltonian with all 
 on the set `X` of links and vertices and `d_a` a distance of the terms from `X`. For a state `x` of
 flux at most `k` on every link, all `T`, `μ ≥ 1` and `R`
 `|⟨U(T)x, O U(T)x⟩ - ⟨U'(T)x, O U'(T)x⟩| ≤ 4 ‖O‖ (√n ∑_{d_a < R} c_a |T| (χ|T|)^r / (r+1)! +
-  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)nχ|T|} / μ^R) ‖x‖²`,
+  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μnχ|T|} / μ^R) ‖x‖²`,
 with `c_a = 2 |β_p|` for a plaquette and `|t_e|` for a hopping term. -/
 theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T : ℝ) :
     ‖⟪U T x, O (U T x)⟫_ℂ - ⟪U' T x, O (U' T x)⟫_ℂ‖ ≤
@@ -84,7 +84,7 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
           (|T| * (χ * |T|) ^ r / (r + 1)!) +
         (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
           GaugeSystem.fluxTermBound Unit β t a) *
-          (|T| * (Real.exp (2 * ((1 + μ) * (n * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
+          (|T| * (Real.exp (2 * (μ * (n * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
   rw [hermitianFermionicHamiltonian_eq] at hU
   rw [hermitianCutoffFermionicHamiltonian_eq] at hU'
   exact (isUnitary _ 1 _ Λ s).norm_inner_sub_inner_truncation_le (isFluxHeight _ 1 _ Λ s
@@ -98,10 +98,10 @@ theorem norm_inner_sub_inner_cutoff_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) (T 
 
 /-- **The cutoff for a local observable in `U(1)` lattice gauge theory, independent of the size of
 the lattice.** The error of `LGT.FluxMatter.norm_inner_sub_inner_cutoff_le` is at most `ε ‖O‖ ‖x‖²`
-if `R ≥ 2(1 + e) n χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `r ≥ e² χ|T|` and
+if `R ≥ 2 e n χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `r ≥ e² χ|T|` and
 `r ≥ log(8 √n ∑_{d_a < R} c_a |T| / ε)`. -/
 theorem norm_inner_sub_inner_cutoff_le_of_le {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -129,7 +129,7 @@ the error of the expectation value is at most
 theorem abs_tsum_flux_sub_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {W : ℤ → ℝ} {Γ : ℕ → ℝ}
     (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ) (hW : ∀ l, |W l| ≤ Γ l.natAbs) {K : ℝ} (hK4 : K ≤ 4)
     (hK : ∀ l, k + r < l → Γ (l + 1) ≤ K * Γ l) {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -161,7 +161,7 @@ theory with all fluxes and in the theory cut off at `|l| ≤ k + r` differ by at
 `(ε a (k + r)² + 2 e^{-2(r+1)} a (k + r + 1)²) ‖x‖²`. -/
 theorem abs_tsum_electricEnergy_sub_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {a : ℝ} (ha : 0 ≤ a)
     {R : ℕ} {T ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)

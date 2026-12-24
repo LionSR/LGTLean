@@ -66,14 +66,15 @@ variable {V A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A}
 the evolution over a period. -/
 noncomputable def periodic (hN : IsSelfAdjoint N)
     (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄 N)
-    (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) : CommutatorSolution 𝔄 N (Real.pi / 2) where
+    (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
+    CommutatorSolution 𝔄 (fun _ ↦ N) (Real.pi / 2) where
   diag := PeriodicAverage.average N
   prim := PeriodicAverage.primitive N
   nonneg := by positivity
-  commute_diag X := PeriodicAverage.commute_average_self X hper
+  commute_diag _ X _ := PeriodicAverage.commute_average_self X hper
   diag_diag X := PeriodicAverage.average_of_commute
     (PeriodicAverage.commute_average_self X hper).symm
-  lie_prim X := PeriodicAverage.lie_primitive X hper
+  lie_prim _ X _ := PeriodicAverage.lie_primitive X hper
   norm_diag_le X := PeriodicAverage.norm_average_le X hN
   norm_prim_le X := PeriodicAverage.norm_primitive_le X hN
   diag_mem Z X hX := by
@@ -94,14 +95,14 @@ theorem isStar_periodic (hN : IsSelfAdjoint N)
 noncomputable def ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ)
     (hgap : GapAverage.HasGap N Δ) (hloc : IsLocallyGenerated 𝔄 N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
-    CommutatorSolution 𝔄 N (Real.pi / (2 * Δ)) where
+    CommutatorSolution 𝔄 (fun _ ↦ N) (Real.pi / (2 * Δ)) where
   diag := GapAverage.average hN hΔ
   prim := GapAverage.primitive hN hΔ
   nonneg := by positivity
-  commute_diag X := GapAverage.commute_average_self hN hΔ X hgap
+  commute_diag _ X _ := GapAverage.commute_average_self hN hΔ X hgap
   diag_diag X := GapAverage.average_of_commute hN hΔ
     (GapAverage.commute_average_self hN hΔ X hgap).symm
-  lie_prim X := GapAverage.lie_primitive hN hΔ X
+  lie_prim _ X _ := GapAverage.lie_primitive hN hΔ X
   norm_diag_le X := GapAverage.norm_average_le hN hΔ X hgap
   norm_prim_le X := GapAverage.norm_primitive_le hN hΔ X
   diag_mem Z X hX := by
