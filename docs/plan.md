@@ -1126,13 +1126,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the law at the top right corner is nonlocal and redundant, since no order at the outside vertex
   makes all of them local; strings to the right and up of any length on the torus, wrapping
   included, with coefficient `−i^N (−1)^{Σ_{t<N−1} ⌊t/L⌋}`, and the Wilson loops around the
-  torus with coefficient `−i^L` (`TorusWrappingMesons.lean`)
+  torus with coefficient `−i^L` (`TorusMesons.lean`)
 - [x] wrapping strings to the left and down on the torus: any length `N ≥ 1`, wrapping included,
   with coefficient `i^N (−1)^{Σ_{t<N} ⌊(t+1)/L⌋}` (`i^N` for `N < L`, `−i^L` for `N = L`) and
   the sign factors of the strings to the right and up between the same vertices, from the
   general string theorem on the reversed links; the Wilson loops followed to the left and down,
   with coefficient `−i^L` (`globalConj_torusWrapLeftMeson`, `globalConj_torusWrapDownMeson`,
-  `globalConj_torusWilsonLoop_left`, `_down`, `TorusWrappingLeftDown.lean`)
+  `globalConj_torusWilsonLoop_left`, `_down`, `TorusMesons.lean`)
 - [x] the Kogut–Susskind Hamiltonian with fermionic matter on any lattice
   (`Gauge/FermionicKogutSusskind.lean`): the couplings of `KogutSusskind` with Jordan–Wigner
   hopping terms, gauge invariant for every ordering of the vertices; hops between neighbours of
