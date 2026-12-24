@@ -29,7 +29,7 @@ vector is determined up to a scalar by its covariance matrix, so `e^{iφG} F` is
 for every `φ`, and all occupation numbers in `F` have the same charge.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, appendix
-`app:covariance`, lines 1905–2042.
+`app:covariance`, lines 1901–2041.
 
 ## Main definitions
 
@@ -273,7 +273,7 @@ theorem IsGaussian.covDirac_phase_eq_iff_exists_charge (s : n → ℤ) {F : Fock
 /-! ### The charge from the covariance matrix -/
 
 /-- **The occupation of a mode**: `⟨α†_k α_k⟩ = i R_{kk} + 1/2`. Source: arXiv:1507.08837,
-lines 2019–2022. -/
+lines 2018–2020. -/
 theorem expect_number {v : Fock n} (hv : v ≠ 0) (k : n) :
     expect v (number k) = Complex.I * covR v k k + 1 / 2 := by
   have h : c k * cdag k - cdag k * c k = 1 - (2 : ℂ) • number k := by
@@ -305,13 +305,13 @@ variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
 variable (m k) in
 omit [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k] in
 /-- **The charges of the negative modes `a_i` (`Sum.inl i`, charge `-1`) and of the positive modes
-`b_j` (`Sum.inr j`, charge `+1`).** Source: arXiv:1507.08837, `fiducialG`, lines 278–297. -/
+`b_j` (`Sum.inr j`, charge `+1`).** Source: arXiv:1507.08837, `fiducialG`, lines 274–295. -/
 def gaussCharge : m ⊕ k → ℤ :=
   Sum.elim (fun _ ↦ -1) fun _ ↦ 1
 
 variable (m k) in
 /-- **The local Gauss operator** `G = Σ_j b†_j b_j - Σ_i a†_i a_i`. Source: arXiv:1507.08837,
-`fiducialG`, lines 278–297, and lines 2015–2018. -/
+`fiducialG`, lines 274–295, and lines 2013–2016. -/
 def gaussOp : Module.End ℂ (Fock (m ⊕ k)) :=
   chargeOp fun i ↦ (gaussCharge m k i : ℂ)
 
@@ -324,7 +324,7 @@ theorem gaussOp_eq :
 
 /-- **Statement A2**: the covariance matrix of a nonzero vector is invariant under `e^{iφG}` for
 every `φ` if and only if `R_{ab} = 0`, `R_{ba} = 0`, `Q_{aa} = 0` and `Q_{bb} = 0`. Source:
-arXiv:1507.08837, lines 1975–2003. -/
+arXiv:1507.08837, lines 1975–1998. -/
 theorem covDirac_phase_eq_iff_blocks {F : Fock (m ⊕ k)} (hF : F ≠ 0) :
     (∀ φ : ℝ, covDirac (phase (gaussCharge m k) φ F) = covDirac F) ↔
       (covR F).toBlocks₁₂ = 0 ∧ (covR F).toBlocks₂₁ = 0 ∧
@@ -350,7 +350,7 @@ theorem covDirac_phase_eq_iff_blocks {F : Fock (m ⊕ k)} (hF : F ≠ 0) :
       · exact congrFun (congrFun h4 i) j
 
 /-- `⟨G⟩ = i (Tr R_{bb} - Tr R_{aa}) + (N_p - N_n)/2`. Source: arXiv:1507.08837,
-lines 2023–2026. -/
+lines 2022–2025. -/
 theorem expect_gaussOp {F : Fock (m ⊕ k)} (hF : F ≠ 0) :
     expect F (gaussOp m k) =
       Complex.I * ((covR F).toBlocks₂₂.trace - (covR F).toBlocks₁₁.trace) +
@@ -362,7 +362,7 @@ theorem expect_gaussOp {F : Fock (m ⊕ k)} (hF : F ≠ 0) :
   ring
 
 /-- **Statement A3**: if `G F = q F` then `Tr R_{bb} - Tr R_{aa} = -iq + (i/2)(N_p - N_n)`. Source:
-arXiv:1507.08837, label `lemma:A3`, lines 2005–2028. -/
+arXiv:1507.08837, label `lemma:A3`, lines 2005–2025. -/
 theorem trace_covR_sub_trace_covR {F : Fock (m ⊕ k)} (hF : F ≠ 0) {q : ℂ}
     (h : gaussOp m k F = q • F) :
     (covR F).toBlocks₂₂.trace - (covR F).toBlocks₁₁.trace =
@@ -374,7 +374,7 @@ theorem trace_covR_sub_trace_covR {F : Fock (m ⊕ k)} (hF : F ≠ 0) {q : ℂ}
 
 /-- **Statement A4**: a Gaussian vector `F` satisfies `G F = q F` if and only if `R_{ab} = 0`,
 `R_{ba} = 0`, `Q_{aa} = 0`, `Q_{bb} = 0` and `Tr R_{bb} - Tr R_{aa} = -iq + (i/2)(N_p - N_n)`.
-Source: arXiv:1507.08837, lines 2032–2038. -/
+Source: arXiv:1507.08837, lines 2030–2037. -/
 theorem IsGaussian.charge_iff {F : Fock (m ⊕ k)} (hF : IsGaussian F) (q : ℂ) :
     gaussOp m k F = q • F ↔
       ((covR F).toBlocks₁₂ = 0 ∧ (covR F).toBlocks₂₁ = 0 ∧

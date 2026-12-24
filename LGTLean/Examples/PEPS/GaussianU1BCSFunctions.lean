@@ -26,7 +26,7 @@ form are grouped by the powers `1, η_p, η_p², η_p³` of `η_p = e^{iπ/4}` i
 minors, each of which is a short polynomial.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-985–1046 and 1097–1140.
+989–1045 and 1093–1139.
 -/
 
 open Matrix
@@ -172,47 +172,47 @@ end Minors
 
 /-! ### The printed functions -/
 
-/-- The coefficient `A₀`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `A₀`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffA₀ (y z : ℂ) : ℂ :=
   (1 + y ^ 4) ^ 2 - 4 * y ^ 6 * z ^ 2 + 3 * (1 + 2 * y ^ 4) * z ^ 4 - 4 * y ^ 2 * z ^ 6 + z ^ 8
 
-/-- The coefficient `A₁`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `A₁`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffA₁ (y z : ℂ) : ℂ :=
   -2 * z ^ 2 * (1 + y ^ 4 + z ^ 4 - 2 * y ^ 2 * (1 + z ^ 2))
 
-/-- The coefficient `A₂`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `A₂`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffA₂ (y z : ℂ) : ℂ :=
   4 * y ^ 4 * z ^ 2 - 2 * y ^ 2 * (z ^ 4 + 1) + z ^ 4 - 2 * y ^ 6
 
-/-- The coefficient `A₃`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `A₃`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffA₃ (y z : ℂ) : ℂ :=
   1 / 2 * (z ^ 2 - 2 * y ^ 2) ^ 2
 
-/-- The coefficient `B₁`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `B₁`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffB₁ (y z : ℂ) : ℂ :=
   (1 + z ^ 2) * (1 + z ^ 4 - 2 * y * z ^ 3) + y ^ 2 * (1 + 2 * z ^ 2 - z ^ 4) +
     2 * z * y ^ 3 * (2 * z ^ 2 - 1) - y ^ 4 * (z ^ 2 - 1) + y ^ 5 * (y - 2 * z)
 
-/-- The coefficient `B₂`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+/-- The coefficient `B₂`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffB₂ (y z : ℂ) : ℂ :=
   y * (z - y) * (1 + y ^ 2 - z ^ 2) +
     Complex.I / 2 * z * (-2 * y + 2 * y ^ 3 + z - 3 * y ^ 2 * z + z ^ 3)
 
 /-- The coefficient printed `B*₂`, with `-i` in place of `i`; it is the complex conjugate of `B₂`
-for real `y, z` only. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+for real `y, z` only. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 def coeffB₂' (y z : ℂ) : ℂ :=
   y * (z - y) * (1 + y ^ 2 - z ^ 2) -
     Complex.I / 2 * z * (-2 * y + 2 * y ^ 3 + z - 3 * y ^ 2 * z + z ^ 3)
 
 /-- **The function `α(k_x, k_y)` as printed.** Source: arXiv:1507.08837, `alpha`, lines
-999–1005. -/
+1000–1006. -/
 def bcsAlphaFun (y z kx ky : ℂ) : ℂ :=
   coeffA₀ y z + coeffA₁ y z * (Complex.cos (kx + ky) + Complex.cos (kx - ky)) +
     coeffA₂ y z * (Complex.cos (2 * kx) + Complex.cos (2 * ky)) +
     coeffA₃ y z * (Complex.cos (2 * kx + 2 * ky) + Complex.cos (2 * kx - 2 * ky))
 
 /-- **The function `β(k_x, k_y)` as printed.** Source: arXiv:1507.08837, `beta`, lines
-1006–1011. -/
+1008–1012. -/
 def bcsBetaFun (t y z kx ky : ℂ) : ℂ :=
   2 * t ^ 2 * coeffB₁ y z * (Complex.sin kx - Complex.I * Complex.sin ky) +
     2 * t ^ 2 * coeffB₂ y z *
@@ -254,7 +254,7 @@ theorem bcsBetaFun_eq (t y z kx ky : ℂ) :
     2 * Complex.cos kx * Complex.cos ky * Complex.sin kx) * Complex.I_sq
 
 /-- **The functions under the rotation `Λk = (-k_y, k_x)`**: `α(Λk) = α(k)` and `β(Λk) = -iβ(k)`.
-Source: arXiv:1507.08837, `rotalphabeta`, lines 1012–1015. -/
+Source: arXiv:1507.08837, `rotalphabeta`, lines 1013–1016. -/
 theorem bcsAlphaFun_rotation (y z kx ky : ℂ) :
     bcsAlphaFun y z (-ky) kx = bcsAlphaFun y z kx ky := by
   rw [bcsAlphaFun_eq, bcsAlphaFun_eq, Complex.cos_neg]
@@ -350,7 +350,7 @@ private theorem exp_quarter_sq : Complex.exp (Real.pi / 4 * Complex.I) ^ 2 = Com
   push_cast
   ring
 
-/-- `η_p = e^{iπ/4}` satisfies `η_p⁴ = -1`. Source: arXiv:1507.08837, lines 209–216. -/
+/-- `η_p = e^{iπ/4}` satisfies `η_p⁴ = -1`. Source: arXiv:1507.08837, lines 212–216. -/
 theorem exp_quarter_pow_four : Complex.exp (Real.pi / 4 * Complex.I) ^ 4 = -1 := by
   rw [show 4 = 2 * 2 from rfl, pow_mul, exp_quarter_sq, Complex.I_sq]
 
@@ -373,7 +373,7 @@ variable {χ : AddChar (ZMod L × ZMod L) ℂ} {kx ky : ℂ}
 
 include hx hy in
 /-- **The function `α` of the state `|ψ(T(t, y, z))⟩` is the printed one**, for all complex `y, z`.
-Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1027. -/
+Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines 999–1029. -/
 theorem alpha_translationForm (ηp t y z : ℂ) :
     alpha (U1.translationForm ηp t y z) χ = bcsAlphaFun y z kx ky := by
   have h2 : ((√2 : ℝ) : ℂ) ≠ 0 := by simp
@@ -389,7 +389,7 @@ theorem alpha_translationForm (ηp t y z : ℂ) :
 include hx hy in
 /-- **The function `β` of the state `|ψ(T(t, y, z))⟩` is the printed one**, for all complex
 `t, y, z` and `η_p = e^{iπ/4}`. Source: arXiv:1507.08837, Statement `th:BCScoeff`, lines
-999–1027. -/
+999–1029. -/
 theorem beta_translationForm (t y z : ℂ) :
     beta (U1.translationForm (Complex.exp (Real.pi / 4 * Complex.I)) t y z) χ =
       bcsBetaFun t y z kx ky := by
@@ -463,7 +463,7 @@ theorem exists_momentum (χ : AddChar (ZMod L × ZMod L) ℂ) :
 /-- **The globally invariant state is a state of BCS type with the printed functions**, for all
 complex `t, y, z` on every even torus:
 `|ψ(T)⟩ = ∏_{k₀} α̃(k₀) ∏_{k ∈ Q} (α(k) + β(k) ψ†_k ψ†_{-k}) |Ω⟩`. Source: arXiv:1507.08837,
-`BCSnnormd` and Statements `th:BCScoeff` and `th:unpaired`, lines 960–1045. -/
+`BCSnnormd` and Statements `th:BCScoeff` and `th:unpaired`, lines 962–1045. -/
 theorem projectedState_translationForm (hL : 2 ∣ L) (t y z : ℂ)
     {Q : Finset (AddChar (ZMod L × ZMod L) ℂ)}
     (hQ : ∀ χ ∈ Q, -χ ∉ Q) (hQ' : ∀ χ, -χ ≠ χ → χ ∈ Q ∨ -χ ∈ Q)
@@ -489,7 +489,7 @@ theorem projectedState_translationForm (hL : 2 ∣ L) (t y z : ℂ)
 /-! ### Two points of the phase diagram -/
 
 /-- **The magic point** `y = 1`, `z = √2`: `α = 16` and `β = 16 (2 - √2) t² (sin k_x - i sin k_y)`.
-Source: arXiv:1507.08837, lines 1097–1105. -/
+Source: arXiv:1507.08837, lines 1093–1100. -/
 theorem bcs_magicPoint (t kx ky : ℂ) :
     bcsAlphaFun 1 (√2 : ℝ) kx ky = 16 ∧
       bcsBetaFun t 1 (√2 : ℝ) kx ky =

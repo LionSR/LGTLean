@@ -30,8 +30,8 @@ If the gauge group acts by phases and `W` permutes the modes with phases,
 has the phase of `i` (`LGT.FermionicPEPS.isSymmetry_gaussian_monomial`). The
 rotations, translations and charge conjugations of arXiv:1507.08837 are of this form.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 183–262 and
-460–532.
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 184–265 and
+460–535.
 
 ## Main definitions
 
@@ -81,7 +81,7 @@ theorem modeLink_eq_map_modeEnd (i : Mode n r s) : modeLink i = (modeEnd i).map 
 
 /-- **A change of modes over an isomorphism of lattices**: it maps the modes of a vertex to those
 of its image, physical modes to physical modes, and the virtual modes of an end of a link to those
-of the corresponding end of its image. Source: arXiv:1507.08837, lines 204–214 and 460–477. -/
+of the corresponding end of its image. Source: arXiv:1507.08837, lines 201–216 and 460–477. -/
 def LiesOver (φ : Λ.Iso Λ') (W : Matrix (Mode n r s) (Mode n r s) ℂ) : Prop :=
   ∀ i j, W i j ≠ 0 →
     modeVertex Λ' i = φ.vertex (modeVertex Λ j) ∧ modeEnd i = (modeEnd j).map φ.endMap
@@ -119,7 +119,7 @@ variable {Dm : ∀ x, G →* Matrix (n x) (n x) ℂ} {Dout : ∀ e, G →* Matri
 /-- **Symmetries of Gaussian fermionic projected entangled pair states**: a unitary change of
 modes over an isomorphism of lattices that carries the antisymmetric parts of the matrices of the
 vertices and of the links to each other and intertwines the gauge actions. Source:
-arXiv:1507.08837, lines 460–532. -/
+arXiv:1507.08837, lines 460–535. -/
 theorem isSymmetry_gaussian (hU : Wᴴ * W = 1) (hW : LiesOver φ W)
     (hT : ∀ x g, vertexRep Λ Dm Dout Din x g * (T x - (T x)ᵀ) *
       (vertexRep Λ Dm Dout Din x g)ᵀ = T x - (T x)ᵀ)
@@ -241,8 +241,8 @@ private theorem localMatrix_endMatrix_diagonalRep (b : Bool) (e : E)
 /-- **Permutations of the modes with phases as symmetries**, for a gauge group that acts by
 phases: the vertices and the links have to satisfy
 `T'_{πi,πj} - T'_{πj,πi} = η_i η_j (T_{ij} - T_{ji})`, and the images of the virtual modes at the
-source of a link have to carry the phase of these modes. Source: arXiv:1507.08837, lines 204–214,
-460–532 and 612–640. -/
+source of a link have to carry the phase of these modes. Source: arXiv:1507.08837, lines 201–216,
+460–535 and 615–643. -/
 theorem isSymmetry_gaussian_monomial {π : Equiv.Perm (Mode n r s)} {η : Mode n r s → ℂ}
     (hη : ∀ i, star (η i) * η i = 1)
     (hv : ∀ i, modeVertex Λ' (π i) = φ.vertex (modeVertex Λ i))

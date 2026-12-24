@@ -258,14 +258,14 @@ theorem isGaussian_iff_corr {v : Fock n} (hv : v ≠ 0) :
     rw [htop, finrank_top, hcard] at hadd
     exact ⟨hv, by omega⟩
 
-/-- **A vector is Gaussian if and only if `Γ Γ† = 1/4`** in the Dirac form. Source:
-arXiv:1507.08837, lines 1898–1899. -/
+/-- **A vector is Gaussian if and only if `Γ Γ† = 1/4`** in the Dirac form. The
+source states that a pure state has this property. Source: arXiv:1507.08837, lines 1898–1899. -/
 theorem isGaussian_iff_covDirac {v : Fock n} (hv : v ≠ 0) :
     IsGaussian v ↔ covDirac v * (covDirac v)ᴴ = (1 / 4 : ℂ) • 1 := by
   rw [isGaussian_iff_corr hv, covDirac_mul_conjTranspose_eq_iff hv]
 
-/-- **A vector is Gaussian if and only if `Γ² = -1`** in the Majorana form. Source:
-arXiv:1507.08837, lines 682 and 690. -/
+/-- **A vector is Gaussian if and only if `Γ² = -1`** in the Majorana form. The
+source states that a pure state has this property. Source: arXiv:1507.08837, lines 682 and 690. -/
 theorem isGaussian_iff_covMajorana {v : Fock n} (hv : v ≠ 0) :
     IsGaussian v ↔ covMajorana v * covMajorana v = -1 := by
   rw [isGaussian_iff_corr hv, covMajorana_mul_self_eq_iff hv]

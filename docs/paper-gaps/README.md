@@ -326,7 +326,7 @@ Notes:
 - `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
   rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
   must invert the electric field of the links that it reverses; with the printed
-  rule the Statement at line 1472 is false.
+  rule the Statement at line 1473 is false.
 - `zbwc15_translation_condition.tex` (false source, resolved): the condition
   `eqtau` of arXiv:1507.08837 (lines 637–640) is not necessary for translation
   invariance, and the family of Statement `th:Tmatrix` is not the most general
@@ -334,12 +334,12 @@ Notes:
   formalized.
 - `zbwc15_parent_hamiltonian.tex` (false source, resolved): the pairing term of the
   parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
-  gapless points (lines 1064–1074) holds for real and fails for complex
+  gapless points (lines 1064–1067) holds for real and fails for complex
   parameters, and the gap can close at paired momenta. The identity
   `det(D - G_in(k)) = E(k)/(256γ)` is proved, with `γ` computed.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
-  the invariance under left ones (line 136). This needs `D(G)` closed under
+  the invariance under left ones (line 140). This needs `D(G)` closed under
   transposition; a counterexample is formalized, and the formal definition asks
   on each link for the condition that is used there.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the

@@ -27,13 +27,13 @@ trivial background field.
 
 For a reversed link the gauging operator is carried to the other end of the link, and the bond
 operator, which absorbs the same group element at both ends, moves it back. This is the step from
-`A_b'` to `A_b` in the proof of the rotational invariance in arXiv:1507.08837, lines 1484–1490.
+`A_b'` to `A_b` in the proof of the rotational invariance in arXiv:1507.08837, lines 1482–1490.
 
 Rotations, translations and charge conjugations of one state are the case in which the two states
 agree. No assumption on `W` is needed; in applications it is unitary.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 183–262, 512–532,
-612–640 and 1472–1505.
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 184–265, 512–534,
+615–643 and 1472–1500.
 -/
 
 open Matrix
@@ -96,7 +96,7 @@ def endMatrix (Dout : ∀ e, G →* Matrix (r e) (r e) ℂ) (Din : ∀ e, G →*
 /-- **A symmetry of fermionic projected entangled pair states**: an isomorphism `φ` of the lattices
 with a change of modes `W` that carries, up to scalars, the vertex and link operators of `T` to
 those of `T'` and the gauge action at the source of a link to that at the corresponding end of its
-image. Source: arXiv:1507.08837, `projrot` and lines 512–532. -/
+image. Source: arXiv:1507.08837, `projrot` and lines 512–534. -/
 structure IsSymmetry (φ : Λ.Iso Λ') (α : G →* G') (T : FermionicPEPS Λ Dm Dout Din)
     (T' : FermionicPEPS Λ' Dm' Dout' Din') (W : Matrix (Mode n r s) (Mode n r s) ℂ)
     (a : V → ℂ) (b : E → ℂ) : Prop where
@@ -167,8 +167,8 @@ variable (hW : IsSymmetry φ α T T' W a b)
 include hW
 
 /-- **A symmetry carries the states in a background field to each other**:
-`Λ(W) |ψ(𝒢)⟩ = ∏_x a(x) ∏_e b(e) |ψ'(φ𝒢)⟩`. Source: arXiv:1507.08837, lines 512–532 and
-1476–1494. -/
+`Λ(W) |ψ(𝒢)⟩ = ∏_x a(x) ∏_e b(e) |ψ'(φ𝒢)⟩`. Source: arXiv:1507.08837, lines 512–534 and
+1476–1491. -/
 theorem secondQ_backgroundState (g : E → G) :
     secondQ W (T.backgroundState g) =
       ((∏ e, b e) * ∏ x, a x) • T'.backgroundState (φ.mapConfig α g) := by
@@ -230,7 +230,7 @@ theorem secondQ_backgroundState (g : E → G) :
         rfl
 
 /-- **A symmetry of the ungauged states**: `Λ(W) |ψ₀⟩ = c |ψ₀'⟩`. Source: arXiv:1507.08837, lines
-512–532. -/
+512–534. -/
 theorem secondQ_ungaugedState :
     secondQ W T.ungaugedState = ((∏ e, b e) * ∏ x, a x) • T'.ungaugedState := by
   rw [← backgroundState_one, hW.secondQ_backgroundState, Lattice.Iso.mapConfig_one,
@@ -239,8 +239,8 @@ theorem secondQ_ungaugedState :
 omit hW in
 /-- **A symmetry carries the states with the virtual modes projected out to each other**: if the
 change of modes is `P` on the physical modes and does not mix them with the virtual ones, then
-`Λ(P) ⟨Ω_v|ψ(𝒢)⟩ = ∏_x a(x) ∏_e b(e) ⟨Ω_v|ψ'(φ𝒢)⟩`. Source: arXiv:1507.08837, lines 512–532 and
-1476–1494. -/
+`Λ(P) ⟨Ω_v|ψ(𝒢)⟩ = ∏_x a(x) ∏_e b(e) ⟨Ω_v|ψ'(φ𝒢)⟩`. Source: arXiv:1507.08837, lines 512–534 and
+1476–1491. -/
 theorem secondQ_projectedState {P : Matrix (Σ x, n x) (Σ x, n x) ℂ}
     {Q : Matrix ((Σ e, r e) ⊕ (Σ e, s e)) ((Σ e, r e) ⊕ (Σ e, s e)) ℂ}
     (hW : IsSymmetry φ α T T' (fromBlocks P 0 0 Q) a b) (g : E → G) :

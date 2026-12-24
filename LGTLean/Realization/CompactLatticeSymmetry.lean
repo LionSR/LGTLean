@@ -28,7 +28,7 @@ of the orientation and for the charge conjugation `α(z) = z⁻¹`. In arXiv:150
 1328–1332) for the rotation, which reverses the links in one of the two directions, omits the sign
 there; see `docs/paper-gaps/zbwc15_rotation_electric_field.tex`.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 1312–1350.
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 1312–1345.
 -/
 
 open MeasureTheory ManyBody.FibreL2
@@ -96,7 +96,7 @@ theorem integral_mapConfig {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
 variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- **The symmetry of the gauge field**, `(S Ψ)(φ𝒢) = Ψ(𝒢)`, for an isomorphism of lattices and an
-automorphism of the gauge group. Source: arXiv:1507.08837, lines 1312–1350. -/
+automorphism of the gauge group. Source: arXiv:1507.08837, lines 1312–1345. -/
 def configOp : Lp H 2 (Measure.pi fun _ : E ↦ μ) →L[ℂ] Lp H 2 (Measure.pi fun _ : E ↦ μ) :=
   translateOp _ (measurePreserving_configEquiv_symm μ φ α)
 

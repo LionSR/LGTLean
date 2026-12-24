@@ -17,7 +17,7 @@ either preserves the two sublattices or exchanges them
 (`LGT.even_add_iff`), and the rotation by `π/2` preserves them (`LGT.even_squareTorusRotation`).
 
 Source for the two operations: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-`Transop` and `latrot`, lines 185–208.
+`Transop` and `latrot`, lines 185–205.
 
 ## Main definitions
 

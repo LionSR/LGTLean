@@ -12,7 +12,7 @@ import LGTLean.States.PEPS.Fermionic.GaussianProbability
 
 The Gaussian fermionic `U(1)` state of the square lattice (`LGT.FermionicPEPS.StaggeredU1.state`) on
 a torus of even length, without gauge field, as a state of BCS type, for every matrix `T`. The
-source states this in lines 905–1000 and proves it in its Appendix C.
+source states this in lines 905–1037 and proves it in its Appendix C.
 
 * `LGT.FermionicPEPS.StaggeredU1.virtualModes` is the relabelling of the virtual modes: on one of
   the two sublattices the modes `a` and `b` are exchanged. In the new coordinates the pairing of the
@@ -27,7 +27,7 @@ source states this in lines 905–1000 and proves it in its Appendix C.
   (`LGT.FermionicPEPS.StaggeredU1.alphaUnpaired_sq`), Statement `th:unpaired` of the source.
 * `LGT.FermionicPEPS.StaggeredU1.projectedState_eq_bcsState` is the theorem.
 
-**Local fix (sign of `k₂` in the bond matrix):** the printed matrix `S(k₁, k₂)` (lines 2372–2382)
+**Local fix (sign of `k₂` in the bond matrix):** the printed matrix `S(k₁, k₂)` (lines 2374–2384)
 has `-e^{-ik₂}` in the row of `u` and the column of `d`. With the printed vertical bond, which joins
 `u` at `x` to `d` at `x + e₂`, this entry is `-e^{ik₂}`; see `bondMomentum` and
 `docs/paper-gaps/zbwc15_bcs_vacuum_amplitude.tex`.
@@ -36,7 +36,7 @@ The momentum `k` is the character `χ(x) = e^{ik·x}`. `det_four` and `pfaffianF
 gauge theory and belong in QICLean.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-905–1045 and Appendix C, lines 2325–2450.
+905–1045 and Appendix C, lines 2325–2667.
 -/
 
 open Matrix
@@ -74,7 +74,7 @@ def modeKind (t : ℤˣ) (i : Fin 4) (σ : ℤˣ) : Fin 4 ⊕ Fin 4 :=
 
 /-- **The relabelling of the virtual modes**: the modes at the vertex `x` are listed as
 `a₁, …, a₄, b₁, …, b₄`, with the signs exchanged on one sublattice. In these coordinates the pairing
-matrices do not depend on the sublattice. Source: arXiv:1507.08837, lines 612–640 and 2325–2345. -/
+matrices do not depend on the sublattice. Source: arXiv:1507.08837, lines 615–643 and 2328–2342. -/
 def virtualModes (s : ZMod L × ZMod L → ℤˣ) :
     (ZMod L × ZMod L) × (Fin 4 ⊕ Fin 4) ≃
       (Σ _ : (ZMod L × ZMod L) × Bool, ℤˣ) ⊕ (Σ _ : (ZMod L × ZMod L) × Bool, ℤˣ) where
@@ -127,7 +127,7 @@ theorem modeVertex_sumModes (s : ZMod L × ZMod L → ℤˣ) (x : ZMod L × ZMod
 def matterRow (T : Matrix (Fin 5) (Fin 4) ℂ) : Matrix Unit (Fin 4) ℂ :=
   T.submatrix (fun _ ↦ 0) id
 
-/-- The block `τ` of the virtual modes in `T`. Source: arXiv:1507.08837, lines 612–640. -/
+/-- The block `τ` of the virtual modes in `T`. Source: arXiv:1507.08837, lines 620–628. -/
 def virtualBlock (T : Matrix (Fin 5) (Fin 4) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   T.submatrix Fin.succ id
 
@@ -311,7 +311,7 @@ theorem isBlockCirculant_torusBondMatrix {s : ZMod L × ZMod L → ℤˣ}
   rw [torusBondMatrix_submatrix h₁ h₂, torusBondMatrix_submatrix h₁ h₂, add_sub_add_left_eq_sub]
 
 /-- **The matrix `S(χ)`** of the bonds at the momentum `χ`, with `χ(e₁) = e^{ik₁}` and
-`χ(e₂) = e^{ik₂}`. Source: arXiv:1507.08837, lines 2345–2385. -/
+`χ(e₂) = e^{ik₂}`. Source: arXiv:1507.08837, lines 2357–2384. -/
 def bondMomentum (χ : AddChar (ZMod L × ZMod L) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   !![0, -χ (-1, 0), 0, 0;
      χ (1, 0), 0, 0, 0;
@@ -533,7 +533,7 @@ torus with staggering signs that change along every link,
 `|ψ(T)⟩ = ∏_{-k₀ = k₀} α̃(k₀) ∏_{k ∈ Q} (α(k) + β(k) ψ†_k ψ†_{-k}) |Ω⟩`, where `Q` contains one
 momentum of every pair `±k`, `α = det N`, `β(k) = u adj(N(-k)) uᵀ` and `α̃` is the Pfaffian of `N`
 up to a sign. The virtual modes are in their vacuum. Nothing is assumed on `α`. Source:
-arXiv:1507.08837, lines 905–1000 and 2325–2400. -/
+arXiv:1507.08837, lines 905–1037 and 2325–2400. -/
 theorem projectedState_eq_bcsState (h₁ : ∀ x, s (x + (1, 0)) = -s x)
     (h₂ : ∀ x, s (x + (0, 1)) = -s x) (T : Matrix (Fin 5) (Fin 4) ℂ)
     {Q : Finset (AddChar (ZMod L × ZMod L) ℂ)}

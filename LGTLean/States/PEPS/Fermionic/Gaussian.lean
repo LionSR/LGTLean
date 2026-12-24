@@ -184,7 +184,7 @@ theorem commute_virtualGauge_gaussianVertexOp_iff (x : V) (g : G)
 `V(e) = exp(Σ_{kl} B_{kl} c†_k c†_l)` on the virtual modes at the two ends of `e`. The operator
 `V(e)†` is the adjoint for the inner product of the Fock space
 (`LGT.FermionFock.fockInner_exp_pairingOf_left`). Source: arXiv:1710.11013, lines 131–134;
-arXiv:1507.08837, `projdef`, lines 154–170. -/
+arXiv:1507.08837, `projdef`, lines 154–172. -/
 def gaussianBondOp (e : E) (B : Matrix (r e ⊕ s e) (r e ⊕ s e) ℂ) :
     Module.End ℂ (Fock (Mode n r s)) :=
   bondProjector e (IsNilpotent.exp (pairingOf (linkIncl e) (linkIncl e) B))
