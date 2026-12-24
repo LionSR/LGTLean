@@ -417,8 +417,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    (`Realization/GroupElementMatter.lean`); the invariance of a pairing state, `Λ(M ⊕ N) e^{K(W)}|Ω⟩ = e^{K(W)}|Ω⟩`
    exactly when `M W Nᵀ = W` (`Realization/FermionPairing.lean`); the suspected errors of the four papers, decided in
    `Examples/PEPS/` with eleven notes (section 8 of `docs/sources/gauged_gaussian_peps.md`). The vertex
-   states, their Gauss law, the gauged states and the Gaussian states: section 5. Open: the lattice Gauss law with the
-   corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
+   states, their Gauss law, the gauged states and the Gaussian states: section 5. The `SU(2)` state of arXiv:1607.08115 on
+   every finite bipartite graph, with a matrix at each vertex, and its Gauss law at every vertex in `L²(SU(2)^E)`
+   (`States/PEPS/Fermionic/StaggeredGaussian.lean`, `Examples/PEPS/StaggeredSU2.lean`,
+   `LGT.FermionicPEPS.SU2.staggeredState_gaugedStateL2_mem_physical`). Open: the construction of arXiv:2008.00882 as an
+   instance, with the corrected signs, and the coefficient of the plaquette in `zwbc16_plaquette_expansion.tex`.
 5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
@@ -506,7 +509,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
-| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
+| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
@@ -1211,6 +1214,15 @@ Stage 9:
   `U(1)` and `SU(2)` with fermions (`Models/FluxMatter/Trotter.lean`,
   `Models/SU2Lattice/Trotter.lean`) and the pure `U(1)` theory in a background field
   (`Models/PureFlux/Trotter.lean`)
+- [x] any order `p` without a cutoff, for any number of parts: energies of commuting charges, bounded
+  from below or not, and bounded terms that change them by bounded amounts, on states with moments
+  of order `p` of the derivatives of the energies
+  (`ManyBody.ChargeSteps.norm_sub_formula_pow_le`, `norm_sub_suzuki_pow_le`,
+  `Net/ProductFormula/ChargeOrder.lean`, from `WeightedBracket.lean`, `Weights.lean`,
+  `PowerMoments.lean`, `UnboundedOrder.lean`; move to QICLean); lattice gauge theory with fermions
+  (`GaugeSystem.IsUnitary.norm_sub_formula_pow_untruncated_le`,
+  `Reduction/Digital/UntruncatedOrder.lean`) with `U(1)` and `SU(2)` as instances
+  (`Models/*/UntruncatedOrder.lean`); the error is proportional to the volume
 - [x] the digital algorithm of 1804.02082 in three dimensions, stated for every `d` (lines
   236–437, 501–525): on the periodic lattice `(ℤ_L)^d`, `L` even, with one control in every even
   cube, moved by one site for the odd cubes, the plaquettes of one plane and one parity use
@@ -1242,7 +1254,7 @@ Stage 9:
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, on states and in local observables without a cutoff
+  than two in local observables without a cutoff
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2173,7 +2185,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`SplittingBlocks.lean`, `SplittingSpectral.lean`); parts of a spectrum in a Banach algebra, by
   Rosenblum's theorem (`Sylvester.lean`, `SplittingSylvester.lean`); effective generators of
   dissipative evolutions with an error bound (1205.5440; `EffectiveGenerator.lean`)
-- [ ] the transformation for a perturbation bounded relative to `H₀`
+- [x] the transformation for a perturbation in a Banach bimodule, with the constants of the bounded
+  case, by the square-zero extension (`Net/SchriefferWolff/Bimodule.lean`), and for a symmetric
+  perturbation bounded relative to an unbounded self-adjoint `H₀` with one block of bounded energy:
+  `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
+  theorem, and only the part that couples the blocks has to be small
+  (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
+- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
+  hopping grows with the occupation
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2322,6 +2341,13 @@ aside):
   state of definite charge (`TwoBlockProjection.lean`, `ChargeBCS.lean`), and `lemma:expect` (line
   2459), the vacuum expectation value of four pairing exponentials (`PairingExpectation.lean`)
 - [ ] after these: the staggered `SU(2)` state on the square lattice
+- [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
+  as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
+  of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
+  `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
+- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
+  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);

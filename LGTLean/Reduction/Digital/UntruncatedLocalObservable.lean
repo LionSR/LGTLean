@@ -42,7 +42,7 @@ Examples of `O` are bounded functions of the flux of a link or of the occupation
 `S₀` the terms on it (`LGT.GaugeSystem.IsUnitary.charge_mem_centralizer`), and loops and hopping
 terms, with `S₀` the terms that meet them (`LGT.GaugeSystem.IsUnitary.fluxTerms_mem_centralizer`).
 
-**Scope restriction (paths):** closed paths and hopping paths use no link twice, and hopping paths
+*Hypothesis (paths).* Closed paths and hopping paths use no link twice, and hopping paths
 join different vertices, as in `LGTLean/Reduction/Digital/TruncatedSimulation.lean`.
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,

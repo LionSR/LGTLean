@@ -86,15 +86,34 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
 /-! ### The structure -/
 
-/-- **A splitting of a derivation `δ`**: a bounded linear map `𝒟`, the block-diagonal part, and a
-bounded linear map `L` with values in the domain of `δ` and `δ(L X) = X - 𝒟(X)`. -/
-structure BlockSplitting (δ : A →ₗ.[ℂ] A) where
+section Structure
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- **A splitting of a derivation `δ`** with values in `E`: a bounded linear map `𝒟` of `E`, the
+block-diagonal part, and a bounded linear map `L` with values in the domain of `δ` and
+`δ(L X) = X - 𝒟(X)`. In this file `E = A`; for a bimodule `E` see
+`LGTLean.Net.SchriefferWolff.Bimodule`. -/
+structure BlockSplitting (δ : A →ₗ.[ℂ] E) where
   /-- The block-diagonal part `𝒟`. -/
-  diag : A →L[ℂ] A
+  diag : E →L[ℂ] E
   /-- The solution `L` of `δ(L X) = X - 𝒟(X)`. -/
-  prim : A →L[ℂ] A
+  prim : E →L[ℂ] A
   /-- `L X` is in the domain of `δ`, and `δ(L X) = X - 𝒟(X)`. -/
-  mem_graph (X : A) : (prim X, X - diag X) ∈ δ.graph
+  mem_graph (X : E) : (prim X, X - diag X) ∈ δ.graph
+
+/-- **The constants of a splitting**: `‖X - 𝒟 X‖ ≤ q ‖X‖` with `q ≥ 1`, and `‖L X‖ ≤ ℓ ‖X‖`. -/
+structure BlockSplitting.HasBounds {δ : A →ₗ.[ℂ] E} (P : BlockSplitting δ) (q ℓ : ℝ) : Prop where
+  /-- `q ≥ 1`. -/
+  one_le : 1 ≤ q
+  /-- `ℓ ≥ 0`. -/
+  nonneg : 0 ≤ ℓ
+  /-- `‖X - 𝒟 X‖ ≤ q ‖X‖`. -/
+  norm_sub_diag_le (X : E) : ‖X - P.diag X‖ ≤ q * ‖X‖
+  /-- `‖L X‖ ≤ ℓ ‖X‖`. -/
+  norm_prim_le (X : E) : ‖P.prim X‖ ≤ ℓ * ‖X‖
+
+end Structure
 
 namespace BlockSplitting
 
@@ -107,17 +126,6 @@ structure IsReduced (P : BlockSplitting δ) : Prop where
   diag_prim (X : A) : P.diag (P.prim X) = 0
   /-- `L (δ X) = X - 𝒟(X)`. -/
   prim_apply {X Y : A} (h : (X, Y) ∈ δ.graph) : P.prim Y = X - P.diag X
-
-/-- **The constants of a splitting**: `‖X - 𝒟 X‖ ≤ q ‖X‖` with `q ≥ 1`, and `‖L X‖ ≤ ℓ ‖X‖`. -/
-structure HasBounds (P : BlockSplitting δ) (q ℓ : ℝ) : Prop where
-  /-- `q ≥ 1`. -/
-  one_le : 1 ≤ q
-  /-- `ℓ ≥ 0`. -/
-  nonneg : 0 ≤ ℓ
-  /-- `‖X - 𝒟 X‖ ≤ q ‖X‖`. -/
-  norm_sub_diag_le (X : A) : ‖X - P.diag X‖ ≤ q * ‖X‖
-  /-- `‖L X‖ ≤ ℓ ‖X‖`. -/
-  norm_prim_le (X : A) : ‖P.prim X‖ ≤ ℓ * ‖X‖
 
 /-- The constants of a splitting with a contraction `𝒟`. -/
 theorem hasBounds_two {P : BlockSplitting δ} {ℓ : ℝ} (hℓ : 0 ≤ ℓ)
@@ -491,9 +499,9 @@ end Transform
 
 section Linear
 
-omit [NormedAlgebra ℂ A] [CompleteSpace A] in
-theorem sum_norm_single_one_le (V : A) {ρ : ℝ} (hρ : 0 ≤ ρ) (M : ℕ) :
-    ∑ n ∈ range M, ‖(Pi.single 1 V : ℕ → A) n‖ * ρ ^ n ≤ ‖V‖ * ρ := by
+theorem sum_norm_single_one_le {E : Type*} [NormedAddCommGroup E] (V : E) {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (M : ℕ) :
+    ∑ n ∈ range M, ‖(Pi.single 1 V : ℕ → E) n‖ * ρ ^ n ≤ ‖V‖ * ρ := by
   refine (sum_le_sum_of_subset_of_nonneg (range_mono (Nat.le_add_right M 2))
     fun _ _ _ ↦ by positivity).trans_eq ?_
   rw [sum_eq_single 1 (fun n _ hn ↦ by rw [Pi.single_eq_of_ne hn, norm_zero, zero_mul])
