@@ -168,7 +168,7 @@ theorem norm_resolvent_apply_le [K.HasOrthogonalProjection] {H₀ R : E →ₗ[�
 
 omit [InnerProductSpace ℂ E] in
 /-- A composition step of operator bounds. -/
-private theorem norm_le_chain {f : E → E} {c : ℝ} (hf : ∀ x, ‖f x‖ ≤ c * ‖x‖) (hc : 0 ≤ c)
+theorem norm_le_chain {f : E → E} {c : ℝ} (hf : ∀ x, ‖f x‖ ≤ c * ‖x‖) (hc : 0 ≤ c)
     {x : E} {b : ℝ} (hx : ‖x‖ ≤ b) : ‖f x‖ ≤ c * b :=
   (hf x).trans (mul_le_mul_of_nonneg_left hx hc)
 

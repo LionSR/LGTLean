@@ -36,7 +36,7 @@ weight of a state of energy at most `e` outside the window `|m_e| ≤ M` is `O(1
 constant independent of `N`. The same holds for the span of the eigenvectors of eigenvalue at
 most `e` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le_of_mem_span`).
 
-**Scope restriction (confinement only, finite lattice):** the file proves the confinement of the
+The file proves the confinement of the
 low-energy states of the untruncated `ℤ_N` theory, uniformly in `N`. The convergence of the low
 spectrum of `H_N + λ |E|` to the min–max values of `H_KS` on the finitely supported wave
 functions, which combines this confinement with the window comparison through a variational

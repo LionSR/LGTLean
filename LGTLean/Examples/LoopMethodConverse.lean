@@ -36,12 +36,13 @@ this is the statement of the source that the low-energy spectrum of the ancilla 
 the plaquette Hamiltonian, with the coefficient of each plaquette `-εᵢ⁴ / Δ³` computed in
 `LGT.LoopMethodBound` and `LGT.LoopMethodLattice`.
 
-**Scope restriction (abstract independent ancillas, global bounds):** the ancillas are those of
-`LGT.LoopMethodBound.Plaquette` and `LGT.LoopMethodLattice.Lattice`, one for each plaquette with
-commuting projections and hops, rather than the two fermion species of [AngMom] on the special
-vertices; the condition `8 Σᵢ |εᵢ| ≤ Δ` and the error `2048 (Σᵢ |εᵢ|)⁶ / Δ⁵` grow with the number
-of plaquettes and are not uniform in the size of the lattice. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The effective Hamiltonian for the fermions of the source on the whole torus is
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`); the source states no
+error bound. In the bounds of this file the ancillas are those of `LGT.LoopMethodBound.Plaquette`
+and `LGT.LoopMethodLattice.Lattice`, one for each plaquette with commuting projections and hops,
+rather than the two fermion species of [AngMom] on the special vertices; the condition
+`8 Σᵢ |εᵢ| ≤ Δ` and the error `2048 (Σᵢ |εᵢ|)⁶ / Δ⁵` grow with the number of plaquettes and are not
+uniform in the size of the lattice. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379 (the loop method, "fourth
 order processes", "the perturbative series … contains only even orders") and the figure
@@ -74,13 +75,6 @@ open Feshbach ParityOrders Module.End
 open scoped InnerProductSpace
 
 variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-
-private theorem eq_zero_of_eq_neg' {x : E} (h : x = -x) : x = 0 := by
-  have h2 : (2 : ℂ) • x = 0 := by
-    rw [two_smul]
-    nth_rewrite 2 [h]
-    exact add_neg_cancel x
-  exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
 
 /-- A list of odd length contains some element an odd number of times. -/
 private theorem exists_odd_count [DecidableEq ι] {l : List ι} (h : Odd l.length) :
@@ -282,7 +276,7 @@ lines 2373–2379. -/
 theorem starProjection_hops_wordR_eq_zero [DecidableEq ι] {u : E} (hu : u ∈ M.lowSpace)
     {i a : ι} {l : List ι} (hl : Odd ((i :: l).count a)) :
     M.lowSpace.starProjection (M.hops i (M.wordR R l u)) = 0 := by
-  refine eq_zero_of_eq_neg' ?_
+  refine LoopMethodLattice.eq_zero_of_eq_neg ?_
   conv_lhs => rw [← M.starProjection_parity a, M.parity_hops, M.parity_wordR hΔ hR,
     M.parity_apply_of_mem hu]
   rw [List.count_cons] at hl

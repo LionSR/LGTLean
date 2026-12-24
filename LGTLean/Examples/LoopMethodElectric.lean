@@ -38,34 +38,27 @@ term and the plaquette term of `LGT.LoopMethodLattice` side by side, the coeffic
 * First order: `P₀ H₁ P₀ = H_E` (line 1080). Here `P D P = electricOn D`, exactly.
 * Second order: a constant (lines 1081–1083). Here `-2 Σᵢ εᵢ² / Δ`, as in
   `LGT.LoopMethodLattice`; the second order of `D` vanishes since `D` commutes with `H₀`.
-* Third order (lines 1094–1115): the anticommutator term is `-N (ε² / λ²) H_E`, and the
-  connected term is `(ε² / λ²) U H_E U†` on positive and `(ε² / λ²) U† H_E U` on negative
-  links; the `H_E` parts cancel, and what remains is `-(2 μ ε² / λ²) div_n E`, constant on the
-  gauge-invariant states by the Gauss law. Here the third-order mixed term
-  `P V R D R V P - ½ {P V R² V P, P D P}` is not computed: it is a commutator of `D` with `V`,
-  and is bounded by the term `4 c v / Δ²` of the error. The Gauss law is not used, and the
-  statement holds on all of `K`, not only on its gauge-invariant part.
-* Fourth order (lines 1117–1134): the renormalization `δH_E = (μ² ε² / λ³) Σ E²`, the reason
-  for the second species `χ`, and the plaquette term `H_B`. Here `H_B` is that of
-  `LGT.LoopMethodLattice`; the mixed terms of order four, `δH_E` among them, are not
-  computed, and enter the error through `c v / Δ²` and `v² (v + d)³ / Δ⁴`.
+* Third order (lines 1094–1115): the `H_E` parts cancel, and what remains is
+  `-(2 μ ε² / λ²) div_n E`, constant on the gauge-invariant states by the Gauss law. Here the
+  mixed term `P V R D R V P - ½ {P V R² V P, P D P}` is a commutator of `D` with `V`, and is
+  bounded by the term `4 c v / Δ²` of the error; the statement holds on all of `K`, not only on
+  its gauge-invariant part.
+* Fourth order (lines 1117–1134): the renormalization `δH_E` and the plaquette term `H_B`. Here
+  `H_B` is that of `LGT.LoopMethodLattice`; the mixed terms of order four, `δH_E` among them,
+  enter the error through `c v / Δ²` and `v² (v + d)³ / Δ⁴`.
+
+The four orders themselves are computed for the full `U(1)` and the fermions of the whole lattice
+in `LGT.LoopMethodSeries.loopMethod_torus`, which also corrects the printed `δH_E`.
 
 In the regime of the Kogut–Susskind Hamiltonian the electric and the plaquette terms are of
 the same size, `d ~ v⁴ / Δ³`, and then `c ≤ 2 d v` makes the error `O(v⁵ / Δ⁴)`, below the
 plaquette term `v⁴ / Δ³`: the mixed terms, `δH_E` and the third-order divergence term among
 them, are of order `v⁶ / Δ⁵` there and are not needed.
 
-**Scope restriction (bounded electric term, abstract ancillas, first-order electric term,
-one direction):** the electric term is a bounded operator, `‖D‖ ≤ d` with `4 (v + d) ≤ Δ`, on a
-finite-dimensional space, so the link spaces are finite (a finite group such as `ℤ_N`, or a
-truncation), while [AngMom] has `U(1)` with unitary link operators (`N₀ → ∞`, line 1043) and
-treats `H_E` perturbatively alongside `H_int`. The ancillas are those of `LGT.LoopMethodLattice`:
-abstract and independent, one for each plaquette, with global bounds. The effective Hamiltonian
-is `P D P + H_eff`, without the mixed terms `δH_E` and the third-order divergence term, which
-the source computes and which here are bounded by `4 c v / Δ² + 32 v² (v + d)³ / Δ⁴` rather
-than derived; the Gauss law that makes the third order constant in the source is not used.
-Only the direction from eigenvalues of `H₀ + D + V` to eigenvalues of the effective Hamiltonian
-is proved, without multiplicities. See `docs/paper-gaps/zcr13_loop_electric_term.tex`.
+The source states no error bound. The one proved here is for a bounded electric term,
+`4 (v + d) ≤ Δ`, on a finite-dimensional space, for the abstract ancillas of
+`LGT.LoopMethodLattice`, with global constants, and from eigenvalues of `H₀ + D + V` to eigenvalues
+of the effective Hamiltonian only. See `docs/paper-gaps/zcr13_loop_electric_term.tex`.
 
 Sources: arXiv:1303.5040v3, lines 1031–1139; arXiv:1503.02312, lines 2367–2379; the
 fourth-order Schrieffer–Wolff effective Hamiltonian, Bravyi, DiVincenzo and Loss, Ann. Phys. 326

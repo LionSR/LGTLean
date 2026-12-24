@@ -312,7 +312,13 @@ spin networks span them in the representation basis. For `U(1)` the
 gauge-invariant operators with finitely many flux transfers are combinations of
 Wilson loops and strings with diagonal coefficients
 (`Models/FluxMatter/InvariantOperators.lean`); for some nonabelian finite groups Wilson
-loops do not suffice (`Examples/ClassPreservingWilsonLoops.lean`).
+loops do not suffice (`Examples/ClassPreservingWilsonLoops.lean`). For any group with matter
+in the representation basis, the gauge-invariant operators with finitely many nonzero blocks are
+spanned by operator spin networks (`LGT.RepBasis.commute_matterGauge_iff_mem_span_sectorSpinNetwork`).
+The gauge-invariant polynomial functions of the links of `SU(N)` and `U(N)` are the polynomials in
+the Wilson loops of the fundamental representation (`LGT.LinkFunction.mem_loopAlgebra_iff`). With
+`SU(2)` fermions, loops and strings do not suffice: the baryon is gauge invariant
+(`Models/SU2Lattice/Baryon.lean`).
 
 **Elimination of the gauge field and of the matter** (stages 2, 3). On the open
 chain the gauge field is eliminated exactly, `H ∘ W = W ∘ H_eff`, for any
@@ -333,7 +339,8 @@ lattice, with the exact gap and the vortices on the torus (`Models/PureGauge/`).
 group: the vacuum, the flux of a Wilson line and the minimality of the straight
 flux tube when a central element acts nontrivially
 (`Models/RepBasisLattice/`), with the `S₃` and adjoint `SU(2)` counterexamples to
-the statement without that hypothesis.
+the statement without that hypothesis. For compact QED on `ℤ^d`, `d ≥ 2`, the gap is `2g²`
+(`Examples/StrongCouplingU1Infinite.lean`).
 
 **Tensor network states** (stages 4, 8; `States/`). The theorems of
 arXiv:1708.00362 on matrix product states with global, local and gauge
@@ -352,27 +359,26 @@ hypercubic lattice, for every finite group and unitary representation.
 **Effective Hamiltonians.** Feshbach–Schur bounds for the Gauss-law penalty and
 the loop method of arXiv:1303.5040 and arXiv:1503.02312
 (`Reduction/Feshbach*.lean`, `Examples/PenaltyPlaquette*.lean`,
-`Examples/LoopMethod*.lean`), and the limit `N → ∞` of the `ℤ_N` theory on a finite
-lattice (`Examples/ZNLimit*.lean`).
+`Examples/LoopMethod*.lean`); on the whole torus with untruncated `U(1)` links, the effective
+Hamiltonian of the penalty through second order (`Examples/PenaltyPlaquetteTorus.lean`) and of
+the loop method through fourth order (`LGT.LoopMethodSeries.loopMethod_torus`), with the
+coefficient of `δH_E` corrected; and the limit `N → ∞` of the `ℤ_N` theory on a finite lattice,
+for the eigenvalues and for the Hamiltonian as an operator (`Examples/ZNLimit*.lean`).
 
 ### 5.2 What is open
 
 The notes marked open in `docs/paper-gaps/README.md`:
 
-- the loop method (`zcr13_loop_fermion_fock.tex`, `zcr13_loop_electric_term.tex`):
-  fermionic ancillas shared by neighbouring plaquettes, `U(1)` links and an
-  unbounded electric term;
-- the penalty Hamiltonian (`zcr16_penalty_second_order.tex`): bounds uniform in the
-  size of the lattice;
-- the `ℤ_N` limit and the strong-coupling gap of compact QED
-  (`zcr16_zn_large_n_limit.tex`, `zcr16_u1_strong_coupling_gap.tex`);
-- gauge-invariant operators of compact groups with matter
-  (`zcr16_gauge_invariant_operators.tex`);
+- gauge-invariant operators of `SU(N)` with matter (`zcr16_gauge_invariant_operators.tex`):
+  loops, strings and junctions of `N` strings as generators, which needs the invariants of
+  `SU(N)` with determinants; the generation of the operators that are not diagonal by loops and
+  electric operators; and these classes of operators on an infinite lattice;
 - the digital plaquette step for an infinite compact group
   (`zfrc16_stator_plaquette.tex`), whose control starts in a state that is not a
   vector; this is outside the scope of the library.
 
-Not recorded as a gap: an orthonormal spin-network basis for `SU(2)` in the
+Not recorded as a gap: spectral bounds uniform in the size of the lattice for the penalty
+Hamiltonian, which the source does not state; an orthonormal spin-network basis for `SU(2)` in the
 inner product of `linkBasis`, and the linear equivalence between the physical
 states modulo loop fluxes and the states of total charge zero for the
 auxiliary `U(1)` of arXiv:1905.00652.
@@ -383,6 +389,8 @@ auxiliary `U(1)` of arXiv:1905.00652.
 2. Moving to QICLean what mentions no gauge theory: `ManyBody.LocalNet` with
    `ManyBody.basisInner`, stators and product formulas, the finite and compact
    Fourier transforms with `Matrix.mulVecRepresentation`, the Feshbach–Schur bounds,
+   `Reduction/EffectiveSeries.lean`, `Reduction/FilledFermionBilinear.lean`,
+   `Rep/UnitaryTensorInvariants.lean`, `Rep/IntertwiningMatrices.lean`, `Net/SectorBlocks.lean`,
    `Submodule.exists_basis_star_dotProduct_eq_ite`, `QuantumCircuit.productSubmodule`
    and the ordered products of `States/MPOGauging/Chain.lean`.
 3. Moving to TNLean the word and trace lemmas of `States/MatterCoupling.lean` and the

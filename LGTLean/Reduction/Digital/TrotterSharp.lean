@@ -319,15 +319,6 @@ theorem commute_wilsonLoop_fermionHopping (h : S.LinkEntriesCommute) (τ : ∀ v
 
 end LinkEntriesCommute
 
-/-- The entries of the link variable of `e` are images of the link algebra. -/
-theorem U_apply_eq_linkEmb (e : E) (a b : n) : S.U e a b = S.linkEmb e ((S.link e).U a b) :=
-  rfl
-
-/-- The entries of the reverse link variable of `e` are images of the link algebra. -/
-theorem Urev_apply_eq_linkEmb (e : E) (a b : n) :
-    S.Urev e a b = S.linkEmb e ((S.link e).Urev a b) :=
-  rfl
-
 /-- **Group-element projections give commuting link entries**: if every link has projections
 onto the group elements in which its link variables are diagonal (arXiv:1607.08121,
 `Ujmndef`, lines 227–231), the entries of all link variables commute. -/

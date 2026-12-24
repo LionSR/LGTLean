@@ -52,13 +52,12 @@ with `η(δ)` the rotor error on the window `|δ_e| ≤ δ` and `s = κ₀² |κ
 eigenvalues at most `E`, `δ ~ √N₀` and fixed `λ`, `g`, `E` and lattice, the error is
 `O(v³ / λ² + v² (E + g) / λ² + N₀^{-1/2})`.
 
-**Scope restriction (sector of fixed atom number, energy window, fixed lattice):** the bound is
-proved on the sector of `N` atoms with `N + 1 ≤ C N₀`, for eigenvalues of the effective
-Hamiltonian with `2 (μ_j + v) ≤ λ` (energies small compared with the penalty, as in the source's
-"`λ` is the largest energy scale in the system"); the comparison with the rotor theory needs
-`g > 0` and is useful only for eigenvalues small compared with `g δ²`. The constants grow with
-the number of links (`|κ|` and `C ≳ |E|`), so nothing is uniform in the size of the lattice. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The source states no error bound. The bound here is proved on the sector of `N` atoms with
+`N + 1 ≤ C N₀`, for eigenvalues of the effective Hamiltonian with `2 (μ_j + v) ≤ λ` (energies small
+compared with the penalty, as in the source's "`λ` is the largest energy scale in the system"); the
+comparison with the rotor theory needs `g > 0` and is useful only for eigenvalues small compared
+with `g δ²`. The constants grow with the number of links (`|κ|` and `C ≳ |E|`), so nothing is
+uniform in the size of the lattice. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), lines 1773–1793
 (condensates of `N₀` atoms and the rotor approximation), lines 1809–1811 (the electric energy from

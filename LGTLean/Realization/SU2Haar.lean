@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.SU2Schur
-import Mathlib.Analysis.CStarAlgebra.Matrix
+import LGTLean.Realization.SpecialUnitaryGroup
 import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -13,7 +13,8 @@ import Mathlib.MeasureTheory.Measure.Haar.Basic
 /-!
 # The Haar measure of `SU(2)` and the orthogonality of the Wigner matrix coefficients
 
-`SU(2)` is a compact topological group (`LGT.SU2Irreps.SU2`), so it carries a left invariant
+`SU(2)` (`LGT.SU2Irreps.SU2`) is a compact topological group
+(`LGTLean/Realization/SpecialUnitaryGroup.lean`), so it carries a left invariant
 probability measure, the normalized Haar measure `LGT.SU2Irreps.haarSU2`. The matrix coefficients
 of the Wigner matrices are continuous functions on it (`LGT.SU2Irreps.continuous_wigner_apply`)
 and satisfy the **Schur orthogonality relations**
@@ -35,9 +36,8 @@ unitarity of the Wigner matrices (`LGT.SU2Irreps.wigner_mul_orthoMatrix`). By Sc
 `j = j'`; the trace `Σ_a A_{aa} = ∫ (D^j(g)† D^j(g))_{db} dμ = δ_{bd}` gives
 `λ_{bd} = δ_{bd} / (2j + 1)`.
 
-The topological and measure-theoretic statements about `SU(2)` (compactness, the topological
-group structure) mention no gauge theory and belong in Mathlib or QICLean; the orthogonality
-relations move to QICLean with `LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_coupling.tex`).
+The orthogonality relations mention no gauge theory and move to QICLean with
+`LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_coupling.tex`).
 
 ## Main definitions
 
@@ -46,7 +46,6 @@ relations move to QICLean with `LGT.SU2Irreps` (`docs/paper-gaps/su2_monomial_co
 
 ## Main results
 
-* `LGT.SU2Irreps.instCompactSpaceSU2`, `LGT.SU2Irreps.instIsTopologicalGroupSU2`.
 * `LGT.SU2Irreps.continuous_wigner_apply` — the matrix coefficients are continuous.
 * `LGT.SU2Irreps.integral_wigner_mul_star_wigner`,
   `LGT.SU2Irreps.integral_wigner_mul_star_wigner_of_ne` — Schur orthogonality.
@@ -66,33 +65,7 @@ namespace LGT
 
 namespace SU2Irreps
 
-/-! ### `SU(2)` as a compact topological group -/
-
-/-- `SU(2)` is a topological group: its inverse is the conjugate transpose. -/
-instance instIsTopologicalGroupSU2 : IsTopologicalGroup SU2 where
-  continuous_inv := by
-    refine Continuous.subtype_mk ?_ _
-    exact continuous_star.comp continuous_subtype_val
-
-/-- **`SU(2)` is compact**: a closed set of matrices with entries of modulus at most one. -/
-instance instCompactSpaceSU2 : CompactSpace SU2 := by
-  have hclosed :
-      IsClosed (Matrix.specialUnitaryGroup (Fin 2) ℂ : Set (Matrix (Fin 2) (Fin 2) ℂ)) := by
-    have : (Matrix.specialUnitaryGroup (Fin 2) ℂ : Set (Matrix (Fin 2) (Fin 2) ℂ)) =
-        {M | M * star M = 1} ∩ {M | M.det = 1} := by
-      ext M
-      exact and_congr Matrix.mem_unitaryGroup_iff Iff.rfl
-    rw [this]
-    exact (isClosed_eq (continuous_id.mul continuous_star) continuous_const).inter
-      (isClosed_eq (continuous_id.matrix_det) continuous_const)
-  have hbdd : (Matrix.specialUnitaryGroup (Fin 2) ℂ : Set (Matrix (Fin 2) (Fin 2) ℂ)) ⊆
-      Set.pi Set.univ fun _ ↦ Set.pi Set.univ fun _ ↦ Metric.closedBall (0 : ℂ) 1 :=
-    fun M hM i _ j _ ↦ by
-      simpa using entry_norm_bound_of_unitary hM.1 i j
-  have hcpt : IsCompact (Set.pi Set.univ fun _ : Fin 2 ↦
-      Set.pi Set.univ fun _ : Fin 2 ↦ Metric.closedBall (0 : ℂ) 1) :=
-    isCompact_univ_pi fun _ ↦ isCompact_univ_pi fun _ ↦ isCompact_closedBall _ _
-  exact isCompact_iff_compactSpace.1 (hcpt.of_isClosed_subset hclosed hbdd)
+/-! ### The Haar measure -/
 
 /-- **The normalized Haar measure of `SU(2)`**, the measure `dg` of arXiv:1511.08426, line 185,
 normalized to total mass one (the factor `1 / 8π²` of line 232 for the Euler angles). -/
@@ -165,14 +138,6 @@ def wignerHom (k : ℕ) : SU2 →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
   toFun g := wigner k g
   map_one' := wigner_one k
   map_mul' := wigner_coe_mul k
-
-/-- The Wigner representation of `SU(2)` at `g` is `D^j(g)`. -/
-theorem wignerHom_apply (k : ℕ) (g : SU2) : wignerHom k g = wigner k g :=
-  rfl
-
-/-- The Wigner representations of `SU(2)` are continuous. -/
-theorem continuous_wignerHom (k : ℕ) : Continuous (wignerHom k) :=
-  (continuous_wigner k).comp continuous_subtype_val
 
 /-- The matrix coefficients `g ↦ D^j_{ab}(g)` are continuous functions on `SU(2)`. -/
 theorem continuous_wigner_coe_apply (k : ℕ) (a b : Fin (k + 1)) :

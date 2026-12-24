@@ -238,11 +238,6 @@ def fockCharge : (FermionFock.matter Dj).AuxCharge circleRep where
     simp
     rfl
 
-/-- The parity of a fermion site commutes with its coupling to the auxiliary `U(1)`. -/
-theorem commute_parity_fockCharge (θ : Circle) :
-    Commute FermionFock.parity ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) :=
-  FermionFock.commute_parity_secondQ _
-
 end Fock
 
 end AuxiliaryU1

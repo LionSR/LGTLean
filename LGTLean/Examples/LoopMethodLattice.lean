@@ -72,13 +72,14 @@ and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675.
   `ν` of the weighted plaquette operator, by `Feshbach.exists_hasEigenvalue_fourthOrderOn` with
   `‖V‖ ≤ 2 v`.
 
-**Scope restriction (independent ancillas, global bound):** the ancillas are abstract and
-independent, one for each plaquette, rather than the two fermion species of [AngMom]; the bounds
-are global, so the condition `8 Σᵢ |εᵢ| ≤ Δ` and the error `1024 (Σᵢ |εᵢ|)⁵ / Δ⁴` grow with the
-number of plaquettes and are not uniform in the size of the lattice. This file proves the
-direction from eigenvalues of `H₀ + V` to eigenvalues of `H_eff`; both directions, with
-multiplicities and the error `O(v⁶/Δ⁵)`, are in `LGT.LoopMethodConverse`. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The effective Hamiltonian for the fermions of the source on the whole torus is
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`); the source states no
+error bound. In this file the ancillas are abstract and independent, one for each plaquette, rather
+than the two fermion species of [AngMom]; the bounds are global, so the condition `8 Σᵢ |εᵢ| ≤ Δ`
+and the error `1024 (Σᵢ |εᵢ|)⁵ / Δ⁴` grow with the number of plaquettes and are not uniform in the
+size of the lattice. This file proves the direction from eigenvalues of `H₀ + V` to eigenvalues of
+`H_eff`; both directions, with multiplicities and the error `O(v⁶/Δ⁵)`, are in
+`LGT.LoopMethodConverse`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 -/
 
 namespace LGT
@@ -92,15 +93,12 @@ open scoped InnerProductSpace
 variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 /-- `a'` commutes with `b` if its inverse `a` does. -/
-private theorem commute_of_inv {a a' b : Module.End ℂ E} (h1 : a * a' = 1) (h2 : a' * a = 1)
-    (h : Commute a b) : Commute a' b := by
-  unfold Commute SemiconjBy
-  calc a' * b = a' * b * (a * a') := by rw [h1, mul_one]
-    _ = a' * (b * a) * a' := by simp only [mul_assoc]
-    _ = a' * (a * b) * a' := by rw [h.eq]
-    _ = b * a' := by rw [← mul_assoc a' a b, h2, one_mul]
+theorem commute_of_inv {a a' b : Module.End ℂ E} (h1 : a * a' = 1) (h2 : a' * a = 1)
+    (h : Commute a b) : Commute a' b :=
+  Commute.units_inv_left (u := ⟨a, a', h1, h2⟩) h
 
-private theorem eq_zero_of_eq_neg {x : E} (h : x = -x) : x = 0 := by
+/-- In a complex vector space only `0` is its own negative. -/
+theorem eq_zero_of_eq_neg {x : E} (h : x = -x) : x = 0 := by
   have h2 : (2 : ℂ) • x = 0 := by
     rw [two_smul]
     nth_rewrite 2 [h]
