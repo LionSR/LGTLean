@@ -58,6 +58,7 @@ theorem flow_linear_mem (c : V → ℤ) {S₀ : Finset V} {B : A} (hB : B ∈ �
     exact (𝔄.closure.region {v}).smul_mem (𝔄.region_le_closure _ (hG.mem_region v)) _
   · rwa [disjoint_singleton_left, not_not, ← singleton_subset_iff] at hv
 
+omit [DecidableEq V] in
 /-- **Local observables under the linear protection.** Let `H` be a sum of terms on connected
 regions of a graph, `n ≥ 1`, `λ ≥ n λ₁` and `0 < μ < κ' < κ₀`. Then there is a self-adjoint `D̂` on
 connected regions with `[Σ_v c_v G_v, D̂_Z] = 0` and `‖D̂‖_{κ'} ≤ 3 ‖H‖_{κ₀}` such that for every
@@ -78,12 +79,12 @@ theorem exists_local_approx {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : st
               flow (lam • ∑ v, (c v : ℝ) • G v + total D') t B‖ ≤
             4 * ‖B‖ * localNorm κ₀ H * (2 * Real.pi / lam + |t| * (1 / 2) ^ n) *
               (#S₀ * coneVolume b μ d (lrVelocity (3 * localNorm κ₀ H) κ' μ * |t|)) := by
+  classical
   have hκ' : 0 ≤ κ' := (hμ0.trans hμ).le
   set C := hG.linearSolution c with hC
   have hstar : C.IsStar := hG.isStar_linearSolution c
   have hs : n * C.scale H κ₀ κ' ≤ lam :=
-    (mul_le_mul_of_nonneg_left (scale_le_protectionScale C.toLocalSplitting H h)
-      (Nat.cast_nonneg _)).trans hlam
+    mul_scale_le_of_protectionScale one_pos (by ring) C.toLocalSplitting H h (by rwa [one_mul])
   have hu : ∀ Z₁ Z₂, IsConnectedIn Γ Z₁ → IsConnectedIn Γ Z₂ → ¬Disjoint Z₁ Z₂ →
       IsConnectedIn Γ (Z₁ ∪ Z₂) := fun _ _ ↦ IsConnectedIn.union
   have hHl : IsLocal 𝔄.closure H := fun Z ↦ 𝔄.region_le_closure Z (hH Z)

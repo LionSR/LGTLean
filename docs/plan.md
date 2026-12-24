@@ -505,7 +505,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
 | 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
@@ -2221,6 +2221,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   projections `𝒟_Z`, invertible instead of unitary transformations without an adjoint, regions on
   which the commutator equation is not solved, and the comparison with the splittings of one algebra
   (`Net/LocalSchriefferWolff/Iteration.lean`, `Theorem.lean`, `RegionSplitting.lean`)
+- [x] several commuting charges `λ Σ_i ω_i Q_i` with incommensurate coefficients (1910.03584 lines
+  1495–1546): under a nonresonance condition of finite order an effective Hamiltonian that commutes
+  with every `Q_i`, and under a Diophantine condition with exponent `τ` conservation of every `Q_i`
+  for a time `exp(c λ^{1/(τ+1)})`; the linear protection of the Gauss laws with real coefficients
+  from the same splitting (`Net/LocalSchriefferWolff/SeveralCharges.lean`,
+  `Reduction/GaussPenaltyConservation.lean`)
+- [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
+  the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
 - [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
   for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
   derivation in the iteration

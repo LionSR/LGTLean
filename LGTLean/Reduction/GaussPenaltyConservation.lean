@@ -5,8 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.GeneratedNet
-import LGTLean.Net.LocalSchriefferWolff.Conservation
-import LGTLean.Net.LocalSchriefferWolff.Solutions
+import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 
 /-!
 # Gauss laws conserved for exponentially long times by an energy penalty
@@ -42,9 +41,11 @@ of regions that meet, such as the connected regions. Then for `n ≥ 1`, `λ ≥
 ‖τ_t(G_v) - G_v‖ ≤ 2 ‖G_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀}),
 λ₁ = 60 π e^{-κ'} ‖H‖_{κ₀} / (κ₀ - κ')
 ```
-(`linear_protection`): at every vertex, in the operator norm, independent of the size of the
-lattice. The coefficients `m^{χ(v)}`, for a colouring `χ` that is injective on these regions, have
-this property (`linear_protection_of_coloring`).
+(`linear_protection`, with `λ₁ = LGT.protectionScale`): at every vertex, in the operator norm,
+independent of the size of the lattice. The coefficients `m^{χ(v)}`, for a colouring `χ` that is
+injective on these regions, have this property (`linear_protection_of_coloring`). The coefficients
+need not be integers: for real `c_v` whose sums over these regions take values at distances at least
+`Δ`, the energy `λ` is replaced by `Δ λ` (`linear_protection_of_gap`).
 
 **Comparison with the source** (arXiv:2007.00668, section `sec:theorem`, lines 197–281). The source
 requires `Σ_v c_v g_v = 0` only for `g = 0` ("compliant" coefficients, `eq:c_j`), a condition on
@@ -70,11 +71,11 @@ See `docs/paper-gaps/hlmjh20_compliant_sequences.tex` and
 * `LGT.gaussNet` — the net of a family of operators with sets of vertices as supports.
 * `LGT.IsGaussFamily.linearSolution`, `LGT.IsGaussFamily.penaltySolution` — the local solutions of
   the commutator equation, with the constant `π / 2`.
-* `LGT.protectionScale` — the energy `λ₁`.
 
 ## Main results
 
 * `LGT.IsGaussFamily.penalty_all_times`, `LGT.IsGaussFamily.penalty_violation_le`.
+* `LGT.IsGaussFamily.linear_protection_of_gap` — real coefficients, on any set of vertices.
 * `LGT.IsGaussFamily.linear_protection`, `LGT.IsGaussFamily.linear_protection_of_coloring`,
   `LGT.IsGaussFamily.linear_violation_le`.
 -/
@@ -123,31 +124,6 @@ theorem mem_gaussNet {ι : Type*} {G : V → A} {a : ι → A} {S : ι → Finse
     (haG : ∀ i, ∀ v ∉ S i, Commute (a i) (G v)) (i : ι) :
     a i ∈ (gaussNet G a S hG ha haG).region (S i) :=
   LocalNet.mem_generate (a := Sum.elim G a) (Sum.inr i)
-
-/-- **The energy scale of the protection**, `λ₁ = 60 π e^{-κ'} ‖H‖_{κ₀} / (κ₀ - κ')`. -/
-noncomputable def protectionScale [Fintype V] [DecidableEq V] (H : Finset V → A) (κ₀ κ' : ℝ) : ℝ :=
-  60 * Real.pi * Real.exp (-κ') * localNorm κ₀ H / (κ₀ - κ')
-
-/-- The parts of `H` have the norms `‖D‖ ≤ ‖H‖` and `‖V‖ ≤ 2 ‖H‖`. -/
-theorem localNorm_parts_le [DecidableEq V] {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
-    (κ : ℝ) (H : Finset V → A) (hH : HasFiniteNorm κ H := by finite_norm) :
-    localNorm κ (fun Z ↦ C.diag Z (H Z)) ≤ localNorm κ H ∧
-      localNorm κ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * localNorm κ H :=
-  ⟨localNorm_le_of_norm_le fun Z ↦ (C.norm_diag_le Z _).trans_eq (one_mul _),
-    localNorm_le_mul zero_le_two fun Z ↦ by
-      linarith [norm_sub_le (H Z) (C.diag Z (H Z)), C.norm_diag_le Z (H Z)]⟩
-
-/-- `λ₀ ≤ λ₁`. -/
-theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}
-    (C : LocalSplitting 𝔄 (Real.pi / 2)) (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀) :
-    C.scale H κ₀ κ' ≤ protectionScale H κ₀ κ' := by
-  have h1 : 0 < κ₀ - κ' := sub_pos.mpr h
-  obtain ⟨h2, h3⟩ := localNorm_parts_le C κ₀ H
-  calc C.scale H κ₀ κ' ≤ 40 * (Real.pi / 2) * Real.exp (-κ') *
-        (localNorm κ₀ H + 2 * localNorm κ₀ H) / (κ₀ - κ') := by
-        rw [LocalSplitting.scale, one_mul]
-        gcongr
-    _ = _ := by rw [protectionScale]; ring
 
 namespace IsGaussFamily
 
@@ -239,59 +215,107 @@ theorem penalty_violation_le {H : Finset V → A} (hHs : star H = H)
   rw [map_sub, h1, map_sum, map_sum, sum_eq_zero fun v _ ↦ hφG v, sub_zero] at h2
   exact h2
 
+/-! ### The linear protection -/
+
+section Linear
+
+omit [Fintype V]
+
 variable [DecidableEq V] {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H)
   {κ₀ κ' lam : ℝ} {n R : ℕ} (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
   (hlam : n * protectionScale H κ₀ κ' ≤ lam) (hR : n * Real.log 2 ≤ κ' * (R + 1))
   {P : Finset V → Prop} (hP : SupportedOn P H)
   (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂))
-include hH hHs hl hκ' h hn hlam hR hP hPu
+include hH hHs hl hκ' h hn hR hP hPu
+
+/-- **The Gauss law at every vertex is conserved for long times by the linear protection with real
+coefficients**, on any set of vertices. Let `Δ > 0`, and for the regions `Z` of the class `P` with
+at most `R` vertices let two different values of `Σ_{u ∈ Z} c_u g_u`, with `g_u` in the spectrum of
+`G_u`, be at a distance at least `Δ`; let the coefficients separate the values of `G_v` on the
+regions that contain `v`. Let `n ≥ 1`, `n λ₁ ≤ Δ λ` and `n ln 2 ≤ κ' (R + 1)`. Then for every `K`
+in the region `{v}` that commutes with all operators commuting with `G_v`, such as `G_v`, `G_v²`
+and the spectral projections of `G_v`, every finite set `Λ ∋ v` and every `t`,
+`‖τ_t(K) - K‖ ≤ 2 ‖K‖ ((λ₁ / (Δ λ)) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀})`. This is
+`ManyBody.LocalBlockSplitting.norm_flow_local_charge_sub_le` for the splitting
+`ManyBody.LocalBlockSplitting.gapOn`, which also gives the conservation of several charges with
+incommensurate coefficients (`LGTLean.Net.LocalSchriefferWolff.SeveralCharges`). -/
+theorem linear_protection_of_gap (hHf : HasFiniteNorm κ₀ H) {Δ : ℝ} (hΔ : 0 < Δ)
+    (hlam' : n * protectionScale H κ₀ κ' ≤ Δ * lam) {c : V → ℝ}
+    (hgap : ∀ Z, P Z → #Z ≤ R → ∀ g g' : V → ℝ, (∀ u ∈ Z, g u ∈ spectrum ℝ (G u)) →
+      (∀ u ∈ Z, g' u ∈ spectrum ℝ (G u)) → ∑ u ∈ Z, c u * g u ≠ ∑ u ∈ Z, c u * g' u →
+        Δ ≤ |∑ u ∈ Z, c u * g u - ∑ u ∈ Z, c u * g' u|)
+    {v : V} (hsep : ∀ Z, P Z → v ∈ Z → #Z ≤ R → Separates G c Z v) {K : A}
+    (hK : K ∈ 𝔄.region {v}) (hKG : ∀ X, Commute X (G v) → Commute X K) {Λ : Finset V}
+    (hv : v ∈ Λ) (t : ℝ) :
+    ‖flow (lam • ∑ u ∈ Λ, c u • G u + totalOn Λ H) t K - K‖ ≤
+      2 * ‖K‖ * (protectionScale H κ₀ κ' / (Δ * lam) * Real.exp (κ₀ - κ') +
+        5 * |t| * (1 / 2) ^ n * localNorm κ₀ H) := by
+  classical
+  have hN : IsCompatible 𝔄.closure fun Λ ↦ ∑ u ∈ Λ, c u • G u := isCompatible_sum fun u ↦ by
+    rw [← Complex.coe_smul]
+    exact (𝔄.closure.region {u}).smul_mem (𝔄.region_le_closure _ (hG.mem_region u)) _
+  have hNs : ∀ Λ, IsSelfAdjoint (∑ u ∈ Λ, c u • G u) := fun Λ ↦
+    _root_.isSelfAdjoint_sum _ fun u _ ↦ (IsSelfAdjoint.all _).smul (hG.isSelfAdjoint u)
+  have hg : ∀ Z, (P Z ∧ #Z ≤ R) → GapAverage.HasGap (∑ u ∈ Z, c u • G u) Δ := fun Z hZ ↦
+    hasGap_sum hG.isSelfAdjoint hG.commute hG.hasIntegerSpectrum (hgap Z hZ.1 hZ.2)
+  set C := LocalBlockSplitting.gapOn 𝔄.isClosed_closure hN hNs hΔ (fun Z ↦ P Z ∧ #Z ≤ R) hg with hC
+  have hs := scale_div_le_protectionScale hΔ (by field_simp) C.toLocalSplitting H h hl hHf
+  have hs' := mul_scale_le_of_protectionScale hΔ (by field_simp) C.toLocalSplitting H h hlam' hHf
+  have hKN : Commute (∑ u ∈ Λ, c u • G u) K :=
+    hKG _ (Commute.sum_left _ _ _ fun u _ ↦ (hG.commute u v).smul_left _)
+  have h1 := LocalBlockSplitting.norm_flow_local_charge_sub_le
+    (LocalBlockSplitting.isStar_gapOn 𝔄.isClosed_closure hN hNs hΔ _ hg) (hNs Λ)
+    𝔄.isClosed_closure (fun Z ↦ 𝔄.region_le_closure Z (hH Z)) hHs hl hκ' h hn hs' hHf hP hPu
+    (singleton_nonempty v) (singleton_subset_iff.mpr hv) (𝔄.region_le_closure _ hK) hKN (R := R)
+    (fun Z _ hZ hZv hZR X hX hXd ↦ by
+      have hvZ : v ∈ Z := not_not.mp fun h' ↦ hZv (disjoint_singleton_right.mpr h')
+      exact hKG X (commute_of_commute_sum hG.isSelfAdjoint hG.commute hG.hasIntegerSpectrum hvZ
+        (hsep Z hZ hvZ hZR) (LocalBlockSplitting.commute_of_gapOn_diag_eq 𝔄.isClosed_closure hN hNs
+          hΔ _ hg ⟨hZ, hZR⟩ (Subset.refl Z) hX hXd).symm)) t
+  refine h1.trans ?_
+  obtain ⟨h2, h3⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H hHf
+  have h4 := exp_neg_le_half_pow hR
+  have h6 := localNorm_nonneg κ₀ H
+  have h7 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
+  have h8 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
+  rw [card_singleton, Nat.cast_one, mul_one, mul_one]
+  calc _ ≤ 2 * (protectionScale H κ₀ κ' / (Δ * lam)) * Real.exp (κ₀ - κ') * ‖K‖ +
+        2 * |t| * ‖K‖ * ((1 / 2) ^ n * (2 * localNorm κ₀ H) +
+          (1 / 2) ^ n * (localNorm κ₀ H + 2 * localNorm κ₀ H)) := by
+        gcongr
+    _ = _ := by ring
+
+variable [Fintype V]
+include hlam
 
 /-- **The Gauss law at every vertex is conserved for exponentially long times by the linear
-protection.** Let the integer coefficients `c` separate the values of `G_v` on the regions of the
-class `P` with at most `R` vertices that contain `v`, `n ≥ 1`, `λ ≥ n λ₁` and
-`n ln 2 ≤ κ' (R + 1)`. Then for every `K` in the region `{v}` that commutes with all operators
-commuting with `G_v`, such as `G_v`, `G_v²` and the spectral projections of `G_v`, and every `t`,
-`‖τ_t(K) - K‖ ≤ 2 ‖K‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀})`. -/
+protection with integer coefficients.** Let the integer coefficients `c` separate the values of
+`G_v` on the regions of the class `P` with at most `R` vertices that contain `v`, `n ≥ 1`,
+`λ ≥ n λ₁` and `n ln 2 ≤ κ' (R + 1)`. Then for every `K` in the region `{v}` that commutes with all
+operators commuting with `G_v`, and every `t`,
+`‖τ_t(K) - K‖ ≤ 2 ‖K‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀})`. This is
+`linear_protection_of_gap` with `Δ = 1`, since different values of an integer combination of
+integers are at a distance at least one. -/
 theorem linear_protection {c : V → ℤ} {v : V}
     (hsep : ∀ Z, P Z → v ∈ Z → #Z ≤ R → Separates G (fun u ↦ (c u : ℝ)) Z v) {K : A}
     (hK : K ∈ 𝔄.region {v}) (hKG : ∀ X, Commute X (G v) → Commute X K) (t : ℝ) :
     ‖flow (lam • ∑ u, (c u : ℝ) • G u + total H) t K - K‖ ≤
       2 * ‖K‖ * (protectionScale H κ₀ κ' / lam * Real.exp (κ₀ - κ') +
         5 * |t| * (1 / 2) ^ n * localNorm κ₀ H) := by
-  set C := hG.linearSolution c with hC
-  have hstar : C.IsStar := hG.isStar_linearSolution c
-  have hs := scale_le_protectionScale C.toLocalSplitting H h
-  have hs' : n * C.scale H κ₀ κ' ≤ lam := (mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)).trans
-    hlam
-  have hGc : ∀ u, G u ∈ 𝔄.closure.region {u} := fun u ↦
-    𝔄.region_le_closure _ (hG.mem_region u)
-  have hKN : Commute (∑ u, (c u : ℝ) • G u) K :=
-    hKG _ (Commute.sum_left _ _ _ fun u _ ↦ (hG.commute u v).smul_left _)
-  have h1 := LocalBlockSplitting.norm_flow_local_charge_sub_le (Λ := univ) hstar
-    (hG.isSelfAdjoint_linear c) 𝔄.isClosed_closure (fun Z ↦ 𝔄.region_le_closure Z (hH Z)) hHs hl
-    hκ' h
-    hn hs' (.of_finite _ _ _) hP hPu (singleton_nonempty v) (subset_univ _)
-    (𝔄.region_le_closure _ hK) hKN (R := R)
-    (fun Z _ hZ hZv hZR X hX hXN ↦ hKG X (commute_of_separates (𝔄 := 𝔄.closure) hG.isSelfAdjoint
-      hG.hasIntegerSpectrum hG.commute hGc (fun hv ↦ hsep Z hZ hv hZR) hX
-      (C.commute_of_diag_eq (subset_univ Z) hX hXN))) t
-  rw [totalOn_univ] at h1
-  refine h1.trans ?_
-  obtain ⟨h2, h3⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
-  have h4 : Real.exp (-(κ' * (R + 1))) ≤ (1 / 2) ^ n := by
-    have h5 : ((1 : ℝ) / 2) ^ n = Real.exp (-(n * Real.log 2)) := by
-      rw [Real.exp_neg, Real.exp_natCast_mul, Real.exp_log two_pos, one_div, inv_pow]
-    rw [h5]
-    exact Real.exp_le_exp.mpr (neg_le_neg hR)
-  have h6 := localNorm_nonneg κ₀ H
-  have h7 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
-  have h8 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
-  rw [card_singleton, Nat.cast_one, mul_one, mul_one]
-  calc _ ≤ 2 * (protectionScale H κ₀ κ' / lam) * Real.exp (κ₀ - κ') * ‖K‖ +
-        2 * |t| * ‖K‖ * ((1 / 2) ^ n * (2 * localNorm κ₀ H) +
-          (1 / 2) ^ n * (localNorm κ₀ H + 2 * localNorm κ₀ H)) := by
-        gcongr
-    _ = _ := by ring
+  have h1 := hG.linear_protection_of_gap hH hHs hl hκ' h hn hR hP hPu (.of_finite _ _ _) one_pos
+    (by rwa [one_mul]) (c := fun u ↦ (c u : ℝ)) (fun Z _ _ g g' hg hg' hne ↦ ?_) hsep hK hKG
+    (mem_univ v) t
+  · rwa [one_mul, totalOn_univ] at h1
+  · have h2 : ∀ f : V → ℝ, (∀ u ∈ Z, f u ∈ spectrum ℝ (G u)) →
+        ∃ m : ℤ, (m : ℝ) = ∑ u ∈ Z, (c u : ℝ) * f u := fun f hf ↦ by
+      choose! a ha using fun u hu ↦ hG.hasIntegerSpectrum u _ (hf u hu)
+      refine ⟨∑ u ∈ Z, c u * a u, ?_⟩
+      push_cast
+      exact sum_congr rfl fun u hu ↦ by rw [ha u hu]
+    obtain ⟨m, hm⟩ := h2 g hg
+    obtain ⟨m', hm'⟩ := h2 g' hg'
+    rw [← hm, ← hm'] at hne ⊢
+    exact_mod_cast Int.one_le_abs (sub_ne_zero.mpr fun e ↦ hne (by rw [e]))
 
 /-- **Violation of the Gauss law at one vertex under the linear protection**: in a state `φ` with
 `φ(G_v²) = 0`,
@@ -325,6 +349,8 @@ theorem linear_protection_of_coloring {m : ℤ} {χ : V → ℕ}
   hG.linear_protection hH hHs hl hκ' h hn hlam hR hP hPu
     (fun Z hZ hv hZR ↦ separates_pow hG.hasIntegerSpectrum (hχ Z hZ hZR) (fun u _ ↦ hm u) hv)
     (hG.mem_region v) (fun _ hX ↦ hX) t
+
+end Linear
 
 end IsGaussFamily
 
