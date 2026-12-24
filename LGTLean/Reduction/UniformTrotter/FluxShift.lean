@@ -158,6 +158,13 @@ theorem commute_cellEnergy (g : ℝ) (v v' : E → ℤ) :
     ((commute_shift_shift _ _).add_right (commute_shift_shift _ _))).smul_left _).smul_right _
 
 omit [Fintype E] in
+/-- An operator that commutes with the translations commutes with the energy of a loop. -/
+theorem commute_cellEnergy_of_shift {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (h : ∀ v, Commute A (shift v))
+    (g : ℝ) (v : E → ℤ) : Commute A (cellEnergy g v) := by
+  rw [cellEnergy, star_shift]
+  exact ((h v).add_right (h (-v))).smul_right _
+
+omit [Fintype E] in
 theorem norm_shift_apply (v : E → ℤ) (ψ : ℓ²(X, ℂ)) : ‖shift v ψ‖ = ‖ψ‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
   rw [← tsum_norm_sq, ← tsum_norm_sq, ← (translate v).tsum_eq (fun x ↦ ‖ψ x‖ ^ 2)]
@@ -197,6 +204,21 @@ def electricEnergy (x : X) : ℝ :=
 /-- **The magnetic energy** `(1/(2g²)) Σ_p (2 - T_p - T_p†)`. -/
 def magneticEnergy : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
   magnetic (fun p ↦ shift (w p)) (g ^ 2)⁻¹
+
+omit [Fintype E] in
+/-- The magnetic energy is the sum of the energies of the loops plus the constant `|P|/g²`. -/
+theorem sum_cellEnergy_add : ∑ p, cellEnergy g (w p) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1 =
+    (magneticEnergy w g : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) := by
+  simp only [magneticEnergy, magnetic, cellEnergy, ← Finset.smul_sum, Finset.sum_sub_distrib,
+    Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have h2 : ((Fintype.card P : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) * 2) =
+      ((2 * Fintype.card P : ℝ) : ℂ) • 1 := by
+    rw [← Algebra.algebraMap_eq_smul_one, Complex.ofReal_mul, Complex.ofReal_ofNat,
+      Complex.ofReal_natCast, map_mul, map_natCast, map_ofNat]
+    exact (Nat.cast_commute _ _).eq
+  rw [h2]
+  push_cast
+  module
 
 /-- **The current of a link**, `J_e = [x_e, B] = (1/(2g²)) Σ_p w_p(e) (T_p - T_p†)`. -/
 def fluxCurrent (e : E) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=

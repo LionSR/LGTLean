@@ -22,9 +22,9 @@ their translations. So `K` commutes with all translations of the fluxes, hence w
 `K_e = [x_e, K]`, `[x_e, K_e]` and `[M, k_e]`. Of the double commutator
 `[B + K, [A + M, B + K]]` there remain the squares of the total currents `L_e = J_e + K_e` and the
 commutators `g² [K, K_e] x_e`, `(g²/2) [K, [x_e, K_e]]` and `[K, [M, k_e]]`. If every hopping term
-commutes with all but `D` others (`LGT.UniformTrotter.FluxHopping.IsLocal`), these have norms at most `2 D κ²` times `g² ‖x_e χ‖`,
-`g²/2` and `δ`, for `κ` a bound of the coefficients and `δ` of the change of `M` in a hop. None
-contains a power of `1/g`.
+commutes with all but `D` others (`LGT.UniformTrotter.FluxHopping.IsLocal`), these have norms at
+most `2 D κ²` times `g² ‖x_e χ‖`, `g²/2` and `δ`, for `κ` a bound of the coefficients and `δ` of the
+change of `M` in a hop. None contains a power of `1/g`.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 

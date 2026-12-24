@@ -140,9 +140,11 @@ import LGTLean.Models.FluxMatter.MatterRemoval
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.TorusFermionElimination
+import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.PureFlux.Defs
+import LGTLean.Models.PureFlux.SparsePlaquettes
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits
