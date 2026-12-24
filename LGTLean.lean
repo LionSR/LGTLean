@@ -298,6 +298,7 @@ import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.ChargeSupport
+import LGTLean.Models.SU2Lattice.ChirpedProtection
 import LGTLean.Models.SU2Lattice.Confinement
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
@@ -752,6 +753,7 @@ import LGTLean.Realization.SU2PeterWeyl
 import LGTLean.Realization.SU2PeterWeylDense
 import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
+import LGTLean.Realization.SU2TorusCharge
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter

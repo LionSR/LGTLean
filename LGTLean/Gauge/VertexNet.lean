@@ -56,6 +56,25 @@ open Matrix ManyBody Finset
 
 namespace LGT
 
+section InnerSites
+
+variable {V E : Type*} [Fintype E] [DecidableEq V]
+
+/-- The links with both ends in a set of vertices, together with these vertices. -/
+def Lattice.innerSites (Λ : Lattice V E) (Z : Finset V) : Finset (E ⊕ V) :=
+  ({e | Λ.linkEnds e ⊆ Z} : Finset E).disjSum Z
+
+theorem Lattice.disjoint_innerSites (Λ : Lattice V E) {Z Z' : Finset V} (h : Disjoint Z Z') :
+    Disjoint (Λ.innerSites Z) (Λ.innerSites Z') := by
+  rw [disjoint_left]
+  rintro (e | v) h1 h2
+  · simp only [innerSites, inl_mem_disjSum, mem_filter, mem_univ, true_and] at h1 h2
+    exact disjoint_left.1 h (h1 (Λ.mem_linkEnds.2 (.inl rfl))) (h2 (Λ.mem_linkEnds.2 (.inl rfl)))
+  · simp only [innerSites, inr_mem_disjSum] at h1 h2
+    exact disjoint_left.1 h h1 h2
+
+end InnerSites
+
 namespace GaugeSystem
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
@@ -279,6 +298,22 @@ theorem commute_linkEmb_of_mem_vertexNet {X : 𝒜} (hX : X ∈ (S.vertexNet hτ
     exact he hi
   · exact S.link_matter_commute e v a b.val
   · exact (commute_linkEmb_dressed e a _ _).mul_right (commute_linkEmb_dressed e a _ _)
+
+/-- **An operator of a region commutes with the even matter operators of the vertices outside the
+region**, if these commute with the Gauss laws. -/
+theorem commute_matterEmb_of_mem_vertexNet {X : 𝒜} (hX : X ∈ (S.vertexNet hτ hQ).region Z) {v : V}
+    (hv : v ∉ Z) {a : AM v} (ha : Commute (τ v) a)
+    (haQ : ∀ w, Commute (S.matterEmb v a) (Q w)) : Commute X (S.matterEmb v a) := by
+  refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute hX ?_).symm
+  rintro _ ⟨w | ⟨e, b⟩ | ⟨w, b⟩ | ⟨p, q⟩, hi, rfl⟩
+  · exact haQ w
+  · exact (S.link_matter_commute e v b a).symm
+  · refine S.matter_commute ?_ a b.val
+    rintro rfl
+    exact hv (hi (mem_singleton_self _))
+  · obtain ⟨h1, h2⟩ := insert_subset_iff.1 (show ({p.1, q.1} : Finset V) ⊆ Z from hi)
+    exact (commute_matterEmb_dressed (fun h ↦ hv (by rw [h]; exact h1)) ha _).mul_right
+      (commute_matterEmb_dressed (fun h ↦ hv (by rw [h]; exact singleton_subset_iff.1 h2)) ha _)
 
 /-- An operator of a link is localized in the two ends of the link. -/
 theorem linkEmb_mem_vertexNet {e : E} (h : Λ.linkEnds e ⊆ Z) (a : AL e) :

@@ -34,8 +34,8 @@ undriven part the primitive of the drive is bounded by `T` times its norm; here 
 Angles that grow linearly from step to step avoid the resonances:
 `LGTLean.Models.FluxMatter.ChirpedProtection`.
 
-*Source.* One repeated gauge transformation between the steps: Tran, Su, Carney and Taylor,
-arXiv:2006.16248 (`main-arxiv.tex`), lines 247–333. The statement is not taken from a source.
+*Source.* One gauge transformation `C_0` repeated between the steps: Tran, Su, Carney and Taylor,
+arXiv:2006.16248 (`main-arxiv.tex`), lines 338–345. The statement is not taken from a source.
 -/
 
 open Finset ManyBody

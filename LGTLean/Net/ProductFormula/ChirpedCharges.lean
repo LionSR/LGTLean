@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.Leakage.ShiftDecomposition
 import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.ProductFormula.ChirpedEvolution
@@ -33,7 +34,10 @@ the change of the `g_i` and `G_v` by these terms, and `ν_a = 2 Σ_{a'} c_{a'}` 
 the system.
 
 **Weights.** For a colouring `χ` of the charges with `N` colours, injective on every `Z_a`, one can
-take `w_v = (r + 1)^{χ(v)}` and `μ = (r + 1)^N` (`ManyBody.abs_sum_pow_mul_mem_Icc`).
+take `w_v = (r + 1)^{χ(v)}` and `μ = (r + 1)^N` (`ManyBody.abs_sum_pow_mul_mem_Icc`). This gives
+one set of weights for all energies and all terms with a given range `r` and connected supports of a
+given size (`ManyBody.exists_chirped_charge_protection`,
+`ManyBody.exists_chirped_charge_protection_le`).
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -125,9 +129,43 @@ structure IsLocalChange (b : Module.Basis κ ℂ M) (T : ι → Module.End ℂ M
   /-- Terms that are not related change different charges. -/
   disjoint_charge : ∀ a, ∀ a' ∉ rel a, Disjoint (Z a') (Z a)
 
+/-- The terms whose support meets the support of the term `a`. -/
+def meetingTerms [Fintype ι] [DecidableEq V] (S : ι → Finset V) (a : ι) : Finset ι :=
+  {a' | ¬Disjoint (S a') (S a)}
+
+/-- **The terms of a net change the charges locally**, if the operators of a region `Z` change only
+the charges of the energy in a set `Y(Z)` and the charges in `Z`, and the sets `Y(Z)` of disjoint
+regions are disjoint. -/
+theorem isLocalChange_of_mem [Fintype ι] [DecidableEq V] {𝔄 : LocalNet ℂ V (Module.End ℂ M)}
+    {T : ι → Module.End ℂ M} {g : I → κ → ℤ} {G : V → κ → ℤ} {S : ι → Finset V}
+    (hS : ∀ a, T a ∈ 𝔄.region (S a)) {Y : Finset V → Finset I}
+    (hY : ∀ {Z Z'}, Disjoint Z Z' → Disjoint (Y Z) (Y Z'))
+    (hg : ∀ {Z X}, X ∈ 𝔄.region Z → ∀ i ∉ Y Z, ∀ k j, b.repr (X (b k)) j ≠ 0 → g i j = g i k)
+    (hG : ∀ {Z X}, X ∈ 𝔄.region Z → ∀ v ∉ Z, ∀ k j, b.repr (X (b k)) j ≠ 0 → G v j = G v k) :
+    IsLocalChange b T g G (Y ∘ S) S (meetingTerms S) where
+  energy_eq a := hg (hS a)
+  charge_eq a := hG (hS a)
+  commute a a' ha := 𝔄.commute_of_disjoint (by simpa [meetingTerms] using ha) (hS a') (hS a)
+  disjoint_energy a a' ha := hY (by simpa [meetingTerms] using ha)
+  disjoint_charge a a' ha := by simpa [meetingTerms] using ha
+
 variable [Fintype I] [Fintype V] [Fintype ι]
   {H : Module.End ℂ M} {f : I → ℤ → ℝ} {T : ι → Module.End ℂ M} {c : ι → ℝ}
   {g : I → κ → ℤ} {G : V → κ → ℤ} {Y : ι → Finset I} {Z : ι → Finset V} {rel : ι → Finset ι}
+
+omit [Fintype I] [Fintype V] in
+/-- Bounded symmetric terms can be added to a diagonal operator with bounded terms. -/
+theorem IsDiagonalAddTerms.add_terms {ω : κ → ℝ} (h : IsDiagonalAddTerms b H ω T c) {J : Type*}
+    [Fintype J] {W : J → Module.End ℂ M} {δ : J → ℝ} (hδ : ∀ j, 0 ≤ δ j)
+    (hW : ∀ j, IsL2Bounded b (W j) (δ j))
+    (hs : ∀ j x y, basisInner b (W j x) y = basisInner b x (W j y)) :
+    IsDiagonalAddTerms b (H + ∑ j, W j) ω (Sum.elim T W) (Sum.elim c δ) where
+  apply_basis k := by
+    rw [LinearMap.add_apply, h.apply_basis, LinearMap.sum_apply, Fintype.sum_sum_type, add_assoc]
+    rfl
+  nonneg := by rintro (i | j); exacts [h.nonneg i, hδ j]
+  bounded := by rintro (i | j); exacts [h.bounded i, hW j]
+  symm := by rintro (i | j); exacts [h.symm i, hs j]
 
 /-- **Conservation of local charges under steps with an unbounded energy, interlaced with rotations
 of linearly growing angle.** Let `H = Σ_i f_i(g_i) + Σ_a T_a` with symmetric terms of norm at most
@@ -375,6 +413,151 @@ theorem norm_sub_starProjection_le_of_conjIsometry {κ α : Type*}
     _ ≤ δ * ‖y‖ := by
         rw [one_mul]
         exact mul_le_mul_of_nonneg_right h2 (norm_nonneg _)
+
+/-! ### One set of weights for all local perturbations -/
+
+section Weights
+
+omit [Fintype I] [Fintype ι]
+
+variable (b) in
+/-- **Conservation of local charges by rotations that do not depend on the Hamiltonian.** Let the
+balls of radius `z - 1` of a graph `Γ` on the charges have at most `N` elements. There are integers
+`1 ≤ a_v ≤ (r + 1)^{N - 1}` with the following property. Let
+`H = Σ_i f_i(g_i) + Σ_a T_a + Σ_j W_j` with bounded symmetric terms that change the `g_i` and the
+charges `G_v` locally. Let the `T_a` preserve all `G_v`, let the `W_j`, `‖W_j‖ ≤ δ_j`, change the
+`g_i` and the `G_v` by at most `r`, and the `G_v` only in a connected set `Z_j` of at most `z`
+elements. Let `𝒞` be the circuit of `n ≥ 1` steps `e^{-iτH}`, the step `k` followed by the rotation
+`e^{-iθ_k Σ_v a_v G_v}`, `θ_k = 2π (2k + 1) / (4 μ n)`, `μ = (r + 1)^N`. Then for every charge
+`G_x` and every function `|h| ≤ 1`, with `t = n τ` and `ν_j` twice the strength of the terms near
+`W_j`, `‖𝒞* h(G_x) 𝒞 - h(G_x)‖ ≤ Σ_{j : x ∈ Z_j} (2 r + 1)^{|Y_j| + |Z_j|} 2 δ_j`
+`(√(|t| |τ| (1 + 2 μ (1 + ln n))) (1 + ν_j |t|) + ν_j |t| |τ| / 2)`. -/
+theorem exists_chirped_charge_protection (Γ : SimpleGraph V) {z N : ℕ}
+    (hN : ∀ x, #(graphBall Γ x (z - 1)) ≤ N) (r : ℕ) :
+    ∃ a : V → ℤ, (∀ v, 1 ≤ a v ∧ a v ≤ (r + 1) ^ (N - 1)) ∧
+      ∀ {I ι J : Type*} [Fintype I] [Fintype ι] [Fintype J] [DecidableEq V] {H : Module.End ℂ M}
+        {f : I → ℤ → ℝ} {g : I → κ → ℤ} {G : V → κ → ℤ} {T : ι → Module.End ℂ M}
+        {W : J → Module.End ℂ M} {c : ι → ℝ} {δ : J → ℝ} {Y₀ : ι → Finset I} {Y : J → Finset I}
+        {Z₀ : ι → Finset V} {Z : J → Finset V} {rel : ι ⊕ J → Finset (ι ⊕ J)}
+        {U : UnitaryFlow ℓ²(κ, ℂ)},
+        IsDiagonalAddTerms b H (fun k ↦ ∑ i, f i (g i k)) (Sum.elim T W) (Sum.elim c δ) →
+        IsLocalChange b (Sum.elim T W) g G (Sum.elim Y₀ Y) (Sum.elim Z₀ Z) rel →
+        (∀ i v k j, b.repr (T i (b k)) j ≠ 0 → G v j = G v k) →
+        (∀ l i k j, b.repr (W l (b k)) j ≠ 0 → |g i j - g i k| ≤ r) →
+        (∀ l v k j, b.repr (W l (b k)) j ≠ 0 → |G v j - G v k| ≤ r) →
+        (∀ j, IsConnectedIn Γ (Z j)) → (∀ j, #(Z j) ≤ z) → IsGeneratedBy b U H →
+        ∀ (x : V) {h : ℤ → ℂ}, (∀ l, ‖h l‖ ≤ 1) → ∀ {n : ℕ}, 0 < n → ∀ τ : ℝ,
+        ‖conjIsometry (chirpedCircuit (diagonalFlow fun k ↦ ∑ v, (a v : ℝ) * G v k) U
+              ((r + 1 : ℝ) ^ N) τ n) (diagonalL2 fun k ↦ h (G x k)) -
+            diagonalL2 fun k ↦ h (G x k)‖ ≤
+          ∑ j with x ∈ Z j, (2 * r + 1 : ℝ) ^ (#(Y j) + #(Z j)) * (2 * δ j *
+            (√(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) *
+              (1 + 2 * (∑ i ∈ rel (.inr j), Sum.elim c δ i) * |n * τ|) +
+              2 * (∑ i ∈ rel (.inr j), Sum.elim c δ i) * |n * τ| * |τ| / 2)) := by
+  classical
+  obtain ⟨χ, hχN, hχ⟩ := exists_coloring_injOn Γ hN
+  refine ⟨fun v ↦ ((r : ℤ) + 1) ^ χ v, fun v ↦ ⟨one_le_pow₀ (by lia),
+    pow_le_pow_right₀ (by lia) (Nat.le_sub_one_of_lt (hχN v))⟩, ?_⟩
+  intro I ι J _ _ _ _ H f g G T W c δ Y₀ Y Z₀ Z rel U hH hT hT0 hg hG hconn hz hU x h hh n hn τ
+  have key := norm_conj_chirped_charge_sub_le hH hT (x := x)
+    (B := ({j | x ∈ Z j} : Finset J).map Function.Embedding.inr) (r := r)
+    (w := fun v ↦ ((((r : ℤ) + 1) ^ χ v : ℤ) : ℝ)) (μ := (r + 1 : ℝ) ^ N)
+    (by
+      rintro (i | j) hi k k' hk
+      · exact hT0 i x k k' hk
+      · exact hT.charge_eq (.inr j) x (fun hx ↦ hi (by simpa using hx)) k k' hk)
+    (by
+      intro i hi
+      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
+      exact hg j)
+    (by
+      intro i hi
+      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
+      exact hG j)
+    (one_le_pow₀ (by linarith [show (0 : ℝ) ≤ r by positivity]))
+    (by
+      intro i hi d hd hd0 hdx
+      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
+      have h1 := abs_sum_pow_mul_mem_Icc hχN (hχ (Z j) (hconn j) (hz j)) hd hd0 hdx
+      have h2 : ∑ v, ((((r : ℤ) + 1) ^ χ v : ℤ) : ℝ) * d v =
+          ((∑ v, ((r : ℤ) + 1) ^ χ v * d v : ℤ) : ℝ) := by push_cast; rfl
+      rw [h2, ← Int.cast_abs]
+      exact ⟨by exact_mod_cast h1.1, by exact_mod_cast h1.2⟩)
+    hU hh hn τ
+  rw [sum_map] at key
+  exact key
+
+variable (b) in
+/-- **Conservation of local charges uniformly in the size of the system.** In the setting of
+`ManyBody.exists_chirped_charge_protection` let `Σ_{j : v ∈ Z_j} δ_j ≤ δ₀` for every charge, let the
+terms near a `W_j` have total strength at most `ν₀ / 2`, and let `|Y_j| + |Z_j| ≤ p`. Then for every
+charge `G_x` and every function `|h| ≤ 1`
+`‖𝒞* h(G_x) 𝒞 - h(G_x)‖ ≤`
+`(2 r + 1)^p 2 δ₀ (√(|t| |τ| (1 + 2 μ (1 + ln n))) (1 + ν₀ |t|) + ν₀ |t| |τ| / 2)`;
+and if `G_x = l` in the state `y`, the part of `𝒞 y` with `G_x ≠ l` has at most this norm times
+`‖y‖`. -/
+theorem exists_chirped_charge_protection_le (Γ : SimpleGraph V) {z N : ℕ}
+    (hN : ∀ x, #(graphBall Γ x (z - 1)) ≤ N) (r : ℕ) :
+    ∃ a : V → ℤ, (∀ v, 1 ≤ a v ∧ a v ≤ (r + 1) ^ (N - 1)) ∧
+      ∀ {I ι J : Type*} [Fintype I] [Fintype ι] [Fintype J] [DecidableEq V] {H : Module.End ℂ M}
+        {f : I → ℤ → ℝ} {g : I → κ → ℤ} {G : V → κ → ℤ} {T : ι → Module.End ℂ M}
+        {W : J → Module.End ℂ M} {c : ι → ℝ} {δ : J → ℝ} {Y₀ : ι → Finset I} {Y : J → Finset I}
+        {Z₀ : ι → Finset V} {Z : J → Finset V} {rel : ι ⊕ J → Finset (ι ⊕ J)}
+        {U : UnitaryFlow ℓ²(κ, ℂ)} {p : ℕ} {δ₀ ν₀ : ℝ},
+        IsDiagonalAddTerms b H (fun k ↦ ∑ i, f i (g i k)) (Sum.elim T W) (Sum.elim c δ) →
+        IsLocalChange b (Sum.elim T W) g G (Sum.elim Y₀ Y) (Sum.elim Z₀ Z) rel →
+        (∀ i v k j, b.repr (T i (b k)) j ≠ 0 → G v j = G v k) →
+        (∀ l i k j, b.repr (W l (b k)) j ≠ 0 → |g i j - g i k| ≤ r) →
+        (∀ l v k j, b.repr (W l (b k)) j ≠ 0 → |G v j - G v k| ≤ r) →
+        (∀ j, IsConnectedIn Γ (Z j)) → (∀ j, #(Z j) ≤ z) → (∀ j, #(Y j) + #(Z j) ≤ p) →
+        (∀ v, ∑ j with v ∈ Z j, δ j ≤ δ₀) →
+        (∀ j, 2 * ∑ i ∈ rel (.inr j), Sum.elim c δ i ≤ ν₀) → 0 ≤ ν₀ → IsGeneratedBy b U H →
+        ∀ (x : V) {n : ℕ}, 0 < n → ∀ τ : ℝ,
+        (∀ {h : ℤ → ℂ}, (∀ l, ‖h l‖ ≤ 1) → ‖conjIsometry (chirpedCircuit
+              (diagonalFlow fun k ↦ ∑ v, (a v : ℝ) * G v k) U ((r + 1 : ℝ) ^ N) τ n)
+                (diagonalL2 fun k ↦ h (G x k)) - diagonalL2 fun k ↦ h (G x k)‖ ≤
+          (2 * r + 1 : ℝ) ^ p * (2 * δ₀ *
+            (√(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) *
+              (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) ∧
+        ∀ {l : ℤ} {y : ℓ²(κ, ℂ)}, y ∈ cutoffSpace (fun k ↦ G x k = l) →
+          ‖(chirpedCircuit (diagonalFlow fun k ↦ ∑ v, (a v : ℝ) * G v k) U
+              ((r + 1 : ℝ) ^ N) τ n : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) y -
+            (cutoffSpace fun k ↦ G x k = l).starProjection
+              ((chirpedCircuit (diagonalFlow fun k ↦ ∑ v, (a v : ℝ) * G v k) U
+              ((r + 1 : ℝ) ^ N) τ n : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) y)‖ ≤
+          (2 * r + 1 : ℝ) ^ p * (2 * δ₀ *
+            (√(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) *
+              (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)) * ‖y‖ := by
+  obtain ⟨a, ha, key⟩ := exists_chirped_charge_protection b Γ hN r
+  refine ⟨a, ha, ?_⟩
+  intro I ι J _ _ _ _ H f g G T W c δ Y₀ Y Z₀ Z rel U p δ₀ ν₀ hH hT hT0 hg hG hconn hz hp hδ hν hν0
+    hU x n hn τ
+  have h1 : ∀ {h : ℤ → ℂ}, (∀ l, ‖h l‖ ≤ 1) → _ := fun hh ↦
+    (key hH hT hT0 hg hG hconn hz hU x hh hn τ).trans (?_ : _ ≤ (2 * r + 1 : ℝ) ^ p * (2 * δ₀ *
+      (√(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) *
+        (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)))
+  · exact ⟨h1, norm_sub_starProjection_le_of_conjIsometry fun h hh ↦ h1 hh⟩
+  · set q₀ := √(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) with hq₀
+    have hq0 : 0 ≤ q₀ := Real.sqrt_nonneg _
+    calc _ ≤ ∑ j with x ∈ Z j, δ j * ((2 * r + 1 : ℝ) ^ p * (2 *
+          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
+          refine sum_le_sum fun j _ ↦ ?_
+          have h2 := hν j
+          have h3 : 0 ≤ δ j := hH.nonneg (.inr j)
+          have h4 : 0 ≤ ∑ i ∈ rel (.inr j), Sum.elim c δ i := sum_nonneg fun i _ ↦ hH.nonneg i
+          calc _ ≤ (2 * r + 1 : ℝ) ^ p * (2 * δ j *
+                (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)) := by
+                gcongr
+                · linarith [show (0 : ℝ) ≤ 2 * r by positivity]
+                · exact hp j
+            _ = _ := by ring
+      _ ≤ δ₀ * ((2 * r + 1 : ℝ) ^ p * (2 *
+          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
+          rw [← sum_mul]
+          exact mul_le_mul_of_nonneg_right (hδ x) (by positivity)
+      _ = _ := by ring
+
+end Weights
 
 end ManyBody
 

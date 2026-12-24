@@ -97,26 +97,6 @@ and the sets `T_j`. -/
 abbrev termVertices : (E ⊕ P) ⊕ J → Finset V :=
   Sum.elim (Sum.elim Λ.linkEnds fun p ↦ (plaq p).2.vertices) T
 
-variable (Λ plaq T) in
-/-- The terms that have a vertex in common with a term. -/
-def meetingTerms (i : (E ⊕ P) ⊕ J) : Finset ((E ⊕ P) ⊕ J) :=
-  {i' | ¬Disjoint (termVertices Λ plaq T i') (termVertices Λ plaq T i)}
-
-variable (Λ) in
-/-- The links with both ends in a set of vertices, together with these vertices. -/
-def innerSites (Z : Finset V) : Finset (E ⊕ V) :=
-  ({e | Λ.linkEnds e ⊆ Z} : Finset E).disjSum Z
-
-omit [Fintype V] [DecidableEq E] in
-theorem disjoint_innerSites {Z Z' : Finset V} (h : Disjoint Z Z') :
-    Disjoint (innerSites Λ Z) (innerSites Λ Z') := by
-  rw [disjoint_left]
-  rintro (e | v) h1 h2
-  · simp only [innerSites, inl_mem_disjSum, mem_filter, mem_univ, true_and] at h1 h2
-    exact disjoint_left.1 h (h1 (Λ.mem_linkEnds.2 (.inl rfl))) (h2 (Λ.mem_linkEnds.2 (.inl rfl)))
-  · simp only [innerSites, inr_mem_disjSum] at h1 h2
-    exact disjoint_left.1 h h1 h2
-
 omit [Fintype P] [Fintype J] in
 theorem perturbedTerms_mem (hW : IsPerturbation c Λ s T W δ r) (i : (E ⊕ P) ⊕ J) :
     Sum.elim (hopLoopTerms c Λ s plaq β t) W i ∈
@@ -127,19 +107,16 @@ theorem perturbedTerms_mem (hW : IsPerturbation c Λ s T W δ r) (i : (E ⊕ P) 
 /-- The terms change the fluxes, the occupations and the Gauss laws of their vertices only. -/
 theorem isLocalChange_perturbedTerms (hW : IsPerturbation c Λ s T W δ r) :
     IsLocalChange (configBasis ℤ V E) (Sum.elim (hopLoopTerms c Λ s plaq β t) W) (charge V E)
-      (gaussValue Λ s) (fun i ↦ innerSites Λ (termVertices Λ plaq T i)) (termVertices Λ plaq T)
-      (meetingTerms Λ plaq T) where
-  energy_eq := by
-    rintro i (e | v) hi q j hj
-    · refine flux_eq_of_not_subset c Λ s (perturbedTerms_mem hW i) (fun h ↦ hi ?_) hj
-      simpa [innerSites] using h
-    · refine occupation_eq_of_notMem c Λ s (perturbedTerms_mem hW i) (fun h ↦ hi ?_) hj
-      simpa [innerSites] using h
-  charge_eq i v hv q j hj := gaussValue_eq_of_notMem c Λ s (perturbedTerms_mem hW i) hv hj
-  commute i i' hi := (gaussNet c Λ s).commute_of_disjoint (by simpa [meetingTerms] using hi)
-    (perturbedTerms_mem hW i') (perturbedTerms_mem hW i)
-  disjoint_energy i i' hi := disjoint_innerSites (by simpa [meetingTerms] using hi)
-  disjoint_charge i i' hi := by simpa [meetingTerms] using hi
+      (gaussValue Λ s) (Λ.innerSites ∘ termVertices Λ plaq T) (termVertices Λ plaq T)
+      (meetingTerms (termVertices Λ plaq T)) :=
+  isLocalChange_of_mem (perturbedTerms_mem hW) Λ.disjoint_innerSites
+    (fun hX i hi q j hj ↦ by
+      rcases i with e | v
+      · exact flux_eq_of_not_subset c Λ s hX
+          (fun h ↦ hi (by simpa [Lattice.innerSites] using h)) hj
+      · exact occupation_eq_of_notMem c Λ s hX
+          (fun h ↦ hi (by simpa [Lattice.innerSites] using h)) hj)
+    fun hX v hv q j hj ↦ gaussValue_eq_of_notMem c Λ s hX hv hj
 
 /-- The perturbed Hamiltonian is a diagonal operator plus bounded terms. -/
 theorem isDiagonalAddTerms_perturbed (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
@@ -148,20 +125,46 @@ theorem isDiagonalAddTerms_perturbed (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
       (hermitianFermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t +
         ∑ j, W j) (fun q ↦ ∑ i, chargeEnergy f m i (charge V E i q))
       (Sum.elim (hopLoopTerms c Λ s plaq β t) W) (Sum.elim (termBound β t) δ) := by
-  have h := isDiagonalAddTerms_fermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s
-    plaq β f m t hloop
-  refine ⟨fun q ↦ ?_, ?_, ?_, ?_⟩
-  · have h1 : ∑ a, Sum.elim (hopLoopTerms c Λ s plaq β t) W a (configBasis ℤ V E q) =
-        ∑ i, hopLoopTerms c Λ s plaq β t i (configBasis ℤ V E q) +
-          ∑ j, W j (configBasis ℤ V E q) := Fintype.sum_sum_type _
-    rw [LinearMap.add_apply, h.apply_basis, LinearMap.sum_apply, diagEnergy_eq_sum_chargeEnergy,
-      add_assoc, h1]
-  · rintro (i | j)
-    exacts [h.nonneg i, hW.nonneg j]
-  · rintro (i | j)
-    exacts [h.bounded i, hW.bounded j]
-  · rintro (i | j)
-    exacts [h.symm i, hW.symm j]
+  have h := (isDiagonalAddTerms_fermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ
+    s plaq β f m t hloop).add_terms hW.nonneg hW.bounded hW.symm
+  rwa [funext (diagEnergy_eq_sum_chargeEnergy f m)] at h
+
+omit [Fintype J] in
+/-- The perturbation changes the fluxes and the occupations by at most `2 g r + 1`. -/
+theorem IsPerturbation.abs_charge_sub_le (hW : IsPerturbation c Λ s T W δ r) {g : ℕ}
+    (hg : ∀ x, #{e | x ∈ Λ.linkEnds e} ≤ g) (j : J) (i : E ⊕ V) (q q' : Config ℤ V E)
+    (hq : (configBasis ℤ V E).repr (W j (configBasis ℤ V E q)) q' ≠ 0) :
+    |charge V E i q' - charge V E i q| ≤ (2 * g * r + 1 : ℕ) := by
+  rcases i with e | v
+  · have h2 : 1 ≤ g := (card_pos.2 ⟨e, by simp [Λ.mem_linkEnds]⟩).trans_le (hg (Λ.src e))
+    refine (hW.flux_le j e q q' hq).trans ?_
+    exact_mod_cast (by nlinarith : r ≤ 2 * g * r + 1)
+  · have h1 : (1 : ℤ) ≤ (2 * g * r + 1 : ℕ) := by exact_mod_cast Nat.le_add_left _ _
+    refine le_trans ?_ h1
+    simp only [charge, Sum.elim_inr, occupationCharge]
+    split_ifs <;> simp
+
+omit [Fintype J] in
+/-- The perturbation changes the Gauss laws by at most `2 g r + 1`. -/
+theorem IsPerturbation.abs_gaussValue_sub_le (hW : IsPerturbation c Λ s T W δ r)
+    (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {g : ℕ} (hg : ∀ x, #{e | x ∈ Λ.linkEnds e} ≤ g) (j : J)
+    (v : V) (q q' : Config ℤ V E)
+    (hq : (configBasis ℤ V E).repr (W j (configBasis ℤ V E q)) q' ≠ 0) :
+    |gaussValue Λ s v q' - gaussValue Λ s v q| ≤ (2 * g * r + 1 : ℕ) := by
+  have h1 := FluxMatter.abs_gaussValue_sub_le Λ s hloop (hg v) (ℓ := q.2) (w := r) (q := q')
+    (q' := q) (fun e ↦ hW.flux_le j e q q' hq) (fun e ↦ by simp)
+  push_cast
+  exact h1
+
+variable (c Λ s) in
+omit [Fintype P] in
+/-- The hopping terms and the plaquettes preserve the Gauss laws. -/
+theorem hopLoopTerms_preserve (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (i : E ⊕ P) (v : V)
+    (q q' : Config ℤ V E)
+    (hq : (configBasis ℤ V E).repr (hopLoopTerms c Λ s plaq β t i (configBasis ℤ V E q)) q' ≠ 0) :
+    gaussValue Λ s v q' = gaussValue Λ s v q := by
+  exact_mod_cast Module.Basis.eq_of_commute_of_repr_ne_zero (gaussOp_configBasis c Λ s v)
+    (commute_hopLoopTerms_gaussOp c Λ s hloop plaq β t i v) hq
 
 variable (c Λ s) in
 /-- **The Gauss laws of `U(1)` with fermions are conserved under rotations of linearly growing
@@ -193,69 +196,26 @@ theorem exists_chirped_protection (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ : S
         ‖conjIsometry (chirpedCircuit (diagonalFlow fun q ↦ ∑ v, (a v : ℝ) * gaussValue Λ s v q) U
               ((2 * g * r + 2 : ℝ) ^ N) τ n) (diagonalL2 fun q ↦ h (gaussValue Λ s x q)) -
             diagonalL2 fun q ↦ h (gaussValue Λ s x q)‖ ≤
-          ∑ j with x ∈ T j, (4 * g * r + 3 : ℝ) ^ (#(innerSites Λ (T j)) + #(T j)) * (2 * δ j *
+          ∑ j with x ∈ T j, (4 * g * r + 3 : ℝ) ^ (#(Λ.innerSites (T j)) + #(T j)) * (2 * δ j *
             (√(|n * τ| * |τ| * (1 + 2 * (2 * g * r + 2 : ℝ) ^ N * (1 + Real.log n))) *
-              (1 + 2 * (∑ i ∈ meetingTerms Λ plaq T (.inr j), Sum.elim (termBound β t) δ i) *
-                |n * τ|) +
-              2 * (∑ i ∈ meetingTerms Λ plaq T (.inr j), Sum.elim (termBound β t) δ i) *
-                |n * τ| * |τ| / 2)) := by
-  classical
-  obtain ⟨χ, hχN, hχ⟩ := exists_coloring_injOn Γ hN
-  set ρ : ℕ := 2 * g * r + 1 with hρ
-  have hρ1 : ((ρ : ℤ) + 1) = 2 * g * r + 2 := by rw [hρ]; push_cast; ring
-  refine ⟨fun v ↦ (2 * g * r + 2) ^ χ v, fun v ↦ ⟨one_le_pow₀ (by lia),
-    pow_le_pow_right₀ (by lia) (Nat.le_sub_one_of_lt (hχN v))⟩, ?_⟩
-  intro P J _ _ plaq β f m t T W δ U hW hconn hz hU x h hh n hn τ
-  have hflux : ∀ j v q q', (configBasis ℤ V E).repr (W j (configBasis ℤ V E q)) q' ≠ 0 →
-      |gaussValue Λ s v q' - gaussValue Λ s v q| ≤ ρ := fun j v q q' hj ↦ by
-    have h1 := abs_gaussValue_sub_le Λ s hloop (hg v) (ℓ := q.2) (w := r) (q := q') (q' := q)
-      (fun e ↦ hW.flux_le j e q q' hj) (fun e ↦ by simp)
-    rw [hρ]
-    push_cast
-    exact h1
-  have key := norm_conj_chirped_charge_sub_le (isDiagonalAddTerms_perturbed hloop hW)
-    (isLocalChange_perturbedTerms hW) (x := x)
-    (B := ({j | x ∈ T j} : Finset J).map Function.Embedding.inr) (r := ρ)
-    (w := fun v ↦ (((2 * g * r + 2 : ℤ) ^ χ v : ℤ) : ℝ)) (μ := (2 * g * r + 2 : ℝ) ^ N)
-    (by
-      rintro (i | j) hi q q' hq
-      · exact_mod_cast Module.Basis.eq_of_commute_of_repr_ne_zero (gaussOp_configBasis c Λ s x)
-          (commute_hopLoopTerms_gaussOp c Λ s hloop plaq β t i x) hq
-      · refine gaussValue_eq_of_notMem c Λ s (hW.mem j) (fun hx ↦ hi ?_) hq
-        simpa using hx)
-    (by
-      intro i hi
-      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
-      rintro (e | v) q q' hq
-      · have h1 := hW.flux_le j e q q' hq
-        have h2 : 1 ≤ g := (card_pos.2 ⟨e, by simp [Λ.mem_linkEnds]⟩).trans_le (hg (Λ.src e))
-        refine h1.trans ?_
-        rw [hρ]
-        exact_mod_cast (by nlinarith : r ≤ 2 * g * r + 1)
-      · have h1 : (1 : ℤ) ≤ ρ := by rw [hρ]; exact_mod_cast Nat.le_add_left _ _
-        refine le_trans ?_ h1
-        simp only [charge, Sum.elim_inr, occupationCharge]
-        split_ifs <;> simp)
-    (by
-      intro i hi
-      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
-      exact hflux j)
-    (one_le_pow₀ (by linarith [show (0 : ℝ) ≤ 2 * g * r by positivity]))
-    (by
-      intro i hi d hd hd0 hdx
-      obtain ⟨j, -, rfl⟩ := mem_map.1 hi
-      have h1 := abs_sum_pow_mul_mem_Icc hχN (hχ (T j) (hconn j) (hz j)) hd hd0 hdx
-      rw [hρ1] at h1
-      have h2 : ∑ v, (((2 * g * r + 2 : ℤ) ^ χ v : ℤ) : ℝ) * d v =
-          ((∑ v, (2 * g * r + 2 : ℤ) ^ χ v * d v : ℤ) : ℝ) := by push_cast; rfl
-      rw [h2, ← Int.cast_abs]
-      exact ⟨by exact_mod_cast h1.1, by exact_mod_cast h1.2⟩)
-    hU hh hn τ
-  rw [sum_map] at key
-  refine key.trans_eq (sum_congr rfl fun j _ ↦ ?_)
-  have h1 : (2 * ((ρ : ℕ) : ℝ) + 1) = 4 * g * r + 3 := by rw [hρ]; push_cast; ring
-  rw [h1]
-  rfl
+              (1 + 2 * (∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+                Sum.elim (termBound β t) δ i) * |n * τ|) +
+              2 * (∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+                Sum.elim (termBound β t) δ i) * |n * τ| * |τ| / 2)) := by
+  have hρ : (((2 * g * r + 1 : ℕ) : ℤ) + 1) = 2 * g * r + 2 := by push_cast; ring
+  have hρ1 : (((2 * g * r + 1 : ℕ) : ℝ) + 1) = 2 * g * r + 2 := by push_cast; ring
+  have hρ2 : (2 * ((2 * g * r + 1 : ℕ) : ℝ) + 1) = 4 * g * r + 3 := by push_cast; ring
+  obtain ⟨a, ha, key⟩ := exists_chirped_charge_protection (configBasis ℤ V E) Γ hN
+    (2 * g * r + 1)
+  rw [hρ] at ha
+  simp only [hρ1, hρ2] at key
+  refine ⟨a, ha, ?_⟩
+  intro P J _ _ plaq β f m t T W δ U hW hconn hz hU
+  have hloc := isLocalChange_perturbedTerms (plaq := plaq) (β := β) (t := t) hW
+  rw [termVertices, Sum.comp_elim] at hloc
+  exact key (isDiagonalAddTerms_perturbed hloop hW) hloc
+    (hopLoopTerms_preserve c Λ s hloop) (fun j ↦ hW.abs_charge_sub_le hg j)
+    (fun j ↦ hW.abs_gaussValue_sub_le hloop hg j) hconn hz hU
 
 variable (c Λ s) in
 /-- **The Gauss laws of `U(1)` with fermions are conserved uniformly in the flux and in the
@@ -275,8 +235,9 @@ theorem exists_chirped_protection_le (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ 
         {W : J → Module.End ℂ (StateSpace ℂ ℤ V E)} {δ : J → ℝ}
         {U : UnitaryFlow ℓ²(Config ℤ V E, ℂ)} {p : ℕ} {δ₀ ν₀ : ℝ}, IsPerturbation c Λ s T W δ r →
         (∀ j, IsConnectedIn Γ (T j)) → (∀ j, #(T j) ≤ z) →
-        (∀ j, #(innerSites Λ (T j)) + #(T j) ≤ p) → (∀ v, ∑ j with v ∈ T j, δ j ≤ δ₀) →
-        (∀ j, 2 * ∑ i ∈ meetingTerms Λ plaq T (.inr j), Sum.elim (termBound β t) δ i ≤ ν₀) →
+        (∀ j, #(Λ.innerSites (T j)) + #(T j) ≤ p) → (∀ v, ∑ j with v ∈ T j, δ j ≤ δ₀) →
+        (∀ j, 2 * ∑ i ∈ meetingTerms (termVertices Λ plaq T) (.inr j),
+          Sum.elim (termBound β t) δ i ≤ ν₀) →
         0 ≤ ν₀ → IsGeneratedBy (configBasis ℤ V E) U
           (hermitianFermionicHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s
             plaq β f m t + ∑ j, W j) →
@@ -297,35 +258,20 @@ theorem exists_chirped_protection_le (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (Γ 
           (4 * g * r + 3 : ℝ) ^ p * (2 * δ₀ *
             (√(|n * τ| * |τ| * (1 + 2 * (2 * g * r + 2 : ℝ) ^ N * (1 + Real.log n))) *
               (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)) * ‖y‖ := by
-  obtain ⟨a, ha, key⟩ := exists_chirped_protection c Λ s hloop Γ hN hg r
+  have hρ : (((2 * g * r + 1 : ℕ) : ℤ) + 1) = 2 * g * r + 2 := by push_cast; ring
+  have hρ1 : (((2 * g * r + 1 : ℕ) : ℝ) + 1) = 2 * g * r + 2 := by push_cast; ring
+  have hρ2 : (2 * ((2 * g * r + 1 : ℕ) : ℝ) + 1) = 4 * g * r + 3 := by push_cast; ring
+  obtain ⟨a, ha, key⟩ := exists_chirped_charge_protection_le (configBasis ℤ V E) Γ hN
+    (2 * g * r + 1)
+  rw [hρ] at ha
+  simp only [hρ1, hρ2] at key
   refine ⟨a, ha, ?_⟩
-  intro P J _ _ plaq β f m t T W δ U p δ₀ ν₀ hW hconn hz hp hδ hν hν0 hU x n hn τ
-  have h1 : ∀ {h : ℤ → ℂ}, (∀ l, ‖h l‖ ≤ 1) → _ := fun hh ↦
-    (key hW hconn hz hU x hh hn τ).trans (?_ : _ ≤ (4 * g * r + 3 : ℝ) ^ p * (2 * δ₀ *
-      (√(|n * τ| * |τ| * (1 + 2 * (2 * g * r + 2 : ℝ) ^ N * (1 + Real.log n))) *
-        (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)))
-  · exact ⟨h1, norm_sub_starProjection_le_of_conjIsometry fun h hh ↦ h1 hh⟩
-  · set q₀ := √(|n * τ| * |τ| * (1 + 2 * (2 * g * r + 2 : ℝ) ^ N * (1 + Real.log n))) with hq₀
-    have hq0 : 0 ≤ q₀ := Real.sqrt_nonneg _
-    calc _ ≤ ∑ j with x ∈ T j, δ j * ((4 * g * r + 3 : ℝ) ^ p * (2 *
-          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
-          refine sum_le_sum fun j _ ↦ ?_
-          have h2 := hν j
-          have h3 := hW.nonneg j
-          have h4 : 0 ≤ ∑ i ∈ meetingTerms Λ plaq T (.inr j), Sum.elim (termBound β t) δ i :=
-            sum_nonneg fun i _ ↦ (isDiagonalAddTerms_perturbed
-              (plaq := plaq) (T := T) (m := m) (f := f) hloop hW).nonneg i
-          calc _ ≤ (4 * g * r + 3 : ℝ) ^ p * (2 * δ j *
-                (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)) := by
-                gcongr
-                · linarith [show (0 : ℝ) ≤ 4 * g * r by positivity]
-                · exact hp j
-            _ = _ := by ring
-      _ ≤ δ₀ * ((4 * g * r + 3 : ℝ) ^ p * (2 *
-          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
-          rw [← sum_mul]
-          exact mul_le_mul_of_nonneg_right (hδ x) (by positivity)
-      _ = _ := by ring
+  intro P J _ _ plaq β f m t T W δ U p δ₀ ν₀ hW hconn hz hp hδ hν hν0 hU
+  have hloc := isLocalChange_perturbedTerms (plaq := plaq) (β := β) (t := t) hW
+  rw [termVertices, Sum.comp_elim] at hloc
+  exact key (isDiagonalAddTerms_perturbed hloop hW) hloc
+    (hopLoopTerms_preserve c Λ s hloop) (fun j ↦ hW.abs_charge_sub_le hg j)
+    (fun j ↦ hW.abs_gaussValue_sub_le hloop hg j) hconn hz hp hδ hν hν0 hU
 
 end Terms
 
