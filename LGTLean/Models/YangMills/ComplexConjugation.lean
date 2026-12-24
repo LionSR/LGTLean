@@ -77,10 +77,7 @@ theorem sum {κ : Type*} {s : Finset κ} {u u' : κ → (⨂[ℂ] _ : V, ℂ) �
 theorem wilsonLoop (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (h : IsConjState ψ ψ') {x : V}
     (p : Λ.Path x x) : IsConjState ((system Λ (noMatter V D)).wilsonLoop p ψ)
       ((system Λ (noMatter V D)).wilsonLoop p.reverse ψ') := fun g ↦ by
-  have h1 : D (p.holonomy g)⁻¹ = (D (p.holonomy g))ᴴ := by
-    refine left_inv_eq_right_inv (a := D (p.holonomy g)) ?_
-      (mem_unitaryGroup_iff.1 (hU (p.holonomy g)))
-    rw [← map_mul, inv_mul_cancel, map_one]
+  have h1 : D (p.holonomy g)⁻¹ = (D (p.holonomy g))ᴴ := D.map_inv_eq_star (hU _)
   rw [evalConfig_wilsonLoop, evalConfig_wilsonLoop, h, Lattice.Path.holonomy_reverse, h1,
     trace_conjTranspose, star_mul']
 

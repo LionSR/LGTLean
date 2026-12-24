@@ -62,7 +62,7 @@ variable {G : Type*} [Group G] (c : G →* ℂˣ) {V E : Type*} [DecidableEq E] 
 omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
 include hd0 hdV in
 /-- The moments of the masses are bounded for every state. -/
-private theorem mulNormLE_centralDiff_chargeEnergy {p : ℕ} {x : ℓ²(Config ℤ V E, ℂ)} (i : E ⊕ V)
+theorem mulNormLE_centralDiff_chargeEnergy {p : ℕ} {x : ℓ²(Config ℤ V E, ℂ)} (i : E ⊕ V)
     (hx : ∀ e, i = .inl e →
       MulNormLE (fun q ↦ |centralDiff (f e) (q.2 e)| ^ p) (d ^ p * ‖x‖) x) :
     MulNormLE (fun q ↦ |centralDiff (chargeEnergy f m i) (charge V E i q)| ^ p)
@@ -78,7 +78,8 @@ private theorem mulNormLE_centralDiff_chargeEnergy {p : ℕ} {x : ℓ²(Config �
 
 omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
 include hσ0 hσ in
-private theorem abs_halfSecondDiff_chargeEnergy_le' (i : E ⊕ V) (l : ℤ) :
+/-- Half the second differences of the electric and mass energies, with one bound for all. -/
+theorem abs_halfSecondDiff_chargeEnergy_le' (i : E ⊕ V) (l : ℤ) :
     |halfSecondDiff (chargeEnergy f m i) l| ≤ σ :=
   (abs_halfSecondDiff_chargeEnergy_le f m (σ := fun _ ↦ σ) hσ i l).trans
     (by rcases i with e | v; exacts [le_rfl, hσ0])

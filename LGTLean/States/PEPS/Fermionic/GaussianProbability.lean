@@ -102,7 +102,7 @@ def linkEquiv : (Σ e, r e ⊕ s e) ≃ (Σ e, r e) ⊕ (Σ e, s e) :=
   Equiv.sigmaSumDistrib r s
 
 /-- **The state of the vertices** `|A⟩ = ∏_x A(x) |Ω⟩`, the pairing state of the direct sum of the
-matrices `T x`. Source: arXiv:1710.11013, lines 434–440. -/
+matrices `T x`. Source: arXiv:1710.11013, lines 435–438. -/
 def vertexState (Λ : Lattice V E)
     (T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ) : Fock (Mode n r s) :=
   gaussianState ((blockDiagonal' T).submatrix (vertexEquiv n r s Λ).symm
@@ -123,7 +123,7 @@ theorem isGaussian_bondState : IsGaussian (bondState B) :=
   isGaussian_gaussianState _
 
 /-- **The covariance matrix of the vertices is the direct sum `⨁_x M(x)`** of those of the states
-`A(x) |Ω⟩`. Source: arXiv:1710.11013, lines 440–449. -/
+`A(x) |Ω⟩`. Source: arXiv:1710.11013, lines 439–443. -/
 theorem covMajorana_vertexState :
     (covMajorana (vertexState Λ T)).submatrix (sigmaModes (vertexEquiv n r s Λ))
         (sigmaModes (vertexEquiv n r s Λ)) =
@@ -157,7 +157,7 @@ variable {Dm : ∀ x, G →* Matrix (n x) (n x) ℂ} {Dout : ∀ e, G →* Matri
   {hB : ∀ e g, (linkRep Dout Din e g)ᴴ * (B e - (B e)ᵀ) * (linkRep Dout Din e g).map star =
     B e - (B e)ᵀ}
 
-/-- **`∏_x A(x) |Ω⟩ = |A⟩`.** Source: arXiv:1710.11013, lines 434–440. -/
+/-- **`∏_x A(x) |Ω⟩ = |A⟩`.** Source: arXiv:1710.11013, lines 435–438. -/
 theorem gaussian_vertexProduct_one :
     (gaussian T B hT hB).vertexProduct 1 = vertexState Λ T := by
   have hA : ∀ x, (gaussian T B hT hB).A x =

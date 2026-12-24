@@ -27,7 +27,7 @@ This file proves, in any complex algebra and from these relations only:
   for the Majorana modes `ζ`;
 * `V X V = X` when `X` commutes with `C` and `P`.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 222–239 (`Ulocdef`, `VVdef`), lines 520–546 of
+Source: Zohar and Cirac, arXiv:1805.05347, lines 222–239 (`Ulocdef`, `VVdef`), lines 521–548 of
 the appendix (`ZZZ`, `VVV`, `VUV`, `ctrans`), and line 144 (`PU`).
 
 ## Main definitions
@@ -172,7 +172,7 @@ theorem commute_projPlus {X : R} (h : Commute X C) : Commute X (projPlus C) :=
 theorem commute_projMinus {X : R} (h : Commute X C) : Commute X (projMinus C) :=
   ((Commute.one_right X).sub_right h).smul_right _
 
-/-- **`V² = 1`.** Source: arXiv:1805.05347, line 236 (`V_i† = V_i`, and `V_i` is unitary). -/
+/-- **`V² = 1`.** Source: arXiv:1805.05347, line 239 (`V_i† = V_i`, and `V_i` is unitary). -/
 theorem vOp_mul_self (hC : C * C = 1) (hP : P * P = 1) (hCP : Commute C P) :
     vOp C P * vOp C P = 1 :=
   proj_mul_self_add _ _ P (projPlus_add_projMinus C) (projPlus_mul_self hC)
@@ -190,7 +190,7 @@ theorem vOp_conj_anticomm_P (hC : C * C = 1) (hP : P * P = 1) (hCP : Commute C P
     projPlus_sub_projMinus]
 
 /-- **`V c V = P c`** for `c` anticommuting with `C` and commuting with `P`. Source:
-arXiv:1805.05347, `ctrans`, line 546; the same holds for the Majorana modes `ζ` (line 556). -/
+arXiv:1805.05347, `ctrans`, line 546; the same holds for the Majorana modes `ζ` (line 560). -/
 theorem vOp_conj_anticomm_C (hC : C * C = 1) (hCP : Commute C P) {c : R}
     (hcC : c * C = -(C * c)) (hcP : Commute c P) :
     vOp C P * c * vOp C P = P * c := by

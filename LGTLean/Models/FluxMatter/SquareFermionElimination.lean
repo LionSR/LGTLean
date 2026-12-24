@@ -32,7 +32,7 @@ The model has abelian links with one fermion per vertex, as in
 (`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), the
-transformed Hamiltonian (lines 275–302) and `HBtr` (lines 294–301), Fig. 2a, 2c, 2d.
+transformed Hamiltonian (lines 278–302) and `HBtr` (lines 294–301), Fig. 2a, 2c, 2d.
 
 ## Main results
 
@@ -60,7 +60,7 @@ vacuum projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`, wh
 and mass terms, multiplies the Wilson loop of every plaquette by `ξ_p = P_a P_b ∏_{M} P`, and
 replaces the hopping along and against every horizontal link `h` by `-i t_h ξ_h η†_x U_h η_y` and
 `i t'_h ξ_h η†_y U_h† η_x` with `ξ_h` the product of `P` over `squareXiHor h`, and likewise for
-the vertical links with `squareXiVert`. Source: arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`,
+the vertical links with `squareXiVert`. Source: arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`,
 `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors` (lines 250–253). -/
 theorem globalConj_fermionicHamiltonian_rectangle {z : G} (hcz : c z = -1) (hz : z * z = 1)
     (β : Fin m × Fin n → ℂ) (f : (Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n) → F → ℂ)

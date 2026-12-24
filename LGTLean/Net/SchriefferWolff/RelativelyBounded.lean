@@ -658,7 +658,14 @@ private theorem exists_generator (hr : 0 ≤ r) (hΔ : 0 < Δ) {s : ℂ} (hsdef 
       IsOffDiag p₀ (onSpace S) ∧ ‖S‖ ≤ 2 * v / Δ ∧ ‖h.domainPinching s Y‖ ≤ 2 * v ∧
       ‖h.domainPinching s Y - h.domainPinching s V‖ ≤ 20 * v ^ 2 / Δ ∧
       NormedSpace.exp S • (scaledOp T c s + V) =
-        MulOpposite.op (NormedSpace.exp S) • (scaledOp T c s + h.domainPinching s Y) := by
+        MulOpposite.op (NormedSpace.exp S) • (scaledOp T c s + h.domainPinching s Y) ∧
+      ∃ S₁ : intertwinerAlgebra (scaledIncl T c s), S₁ ∈ skewHom T c s ∧
+        IsOffDiag p₀ (onSpace S₁) ∧
+        (∀ z, scaledOp T c s (onDomain S₁ z) - onSpace S₁ (scaledOp T c s z) =
+          V z - h.domainPinching s V z) ∧
+        ‖h.domainPinching s Y - (h.domainPinching s V + (1 / 2 : ℂ) •
+          h.domainPinching s (bimoduleLie S₁ (V + h.domainPinching s V)))‖ ≤
+            200 * v ^ 3 / Δ ^ 2 := by
   have hP := h.exists_blockSplitting hT hp hr hΔ
   rw [← hsdef] at hP
   obtain ⟨P, hB, hd, -, ho⟩ := hP
@@ -667,18 +674,24 @@ private theorem exists_generator (hr : 0 ≤ r) (hΔ : 0 < Δ) {s : ℂ} (hsdef 
   have hθ : 5 * (1 + 1) * Δ⁻¹ * ‖V‖ ≤ 1 := by
     rw [mul_right_comm, ← div_eq_mul_inv, div_le_one hΔ]
     linarith
-  obtain ⟨Y, h1, h2, h3, h4, h5, h6⟩ := P.exists_bimodule_transformation hB hθ
+  obtain ⟨Y, h1, h2, h3, h4, h5, h7, h6⟩ := P.exists_bimodule_transformation hB hθ
     (d := 1) zero_le_one (fun X ↦ by rw [hd, one_mul]; exact h.norm_domainPinching_le hp s X)
     (I := skewHom T c s) (fun S hS X hX ↦ bimoduleLie_mem_symmetricHom hS hX)
     (fun X hX ↦ hd ▸ h.domainPinching_mem_symmetricHom hp hX)
     (fun X hX ↦ h.prim_mem_skewHom hT hp hr hΔ hs0 hd ho hX) isClosed_symmetricHom hVs
-  rw [hd] at h2 h4 h5 h6
-  refine ⟨P.prim Y, Y, h1, h2, ho Y, h3.trans ?_, h4.trans ?_, h5.trans ?_, h6⟩
+  rw [hd] at h2 h4 h5 h6 h7
+  refine ⟨P.prim Y, Y, h1, h2, ho Y, h3.trans ?_, h4.trans ?_, h5.trans ?_, h6, P.prim V,
+    h.prim_mem_skewHom hT hp hr hΔ hs0 hd ho hVs, ho V, fun z ↦ ?_, h7.trans ?_⟩
   · rw [div_eq_mul_inv, mul_right_comm]
     gcongr
   · rw [mul_one]
     gcongr
   · calc 2 * 1 * ‖V‖ * (5 * (1 + 1) * Δ⁻¹ * ‖V‖) = 20 * ‖V‖ ^ 2 / Δ := by ring
+      _ ≤ _ := by gcongr
+  · rw [← hd]
+    exact congrArg (fun Y : scaledGraph T c s →L[ℂ] E ↦ Y z)
+      (mem_graph_bimoduleDerivation.mp (P.mem_graph V))
+  · calc 2 * 1 * ‖V‖ * (5 * (1 + 1) * Δ⁻¹ * ‖V‖) ^ 2 = 200 * ‖V‖ ^ 3 / Δ ^ 2 := by ring
       _ ≤ _ := by gcongr
 
 /-- **The Schrieffer–Wolff transformation for a relatively bounded perturbation.** Let `T` be
@@ -688,7 +701,12 @@ with the gap `Δ`, and `V` a symmetric operator on the domain of `T` with
 antihermitian block-off-diagonal `S` and a symmetric block-diagonal `K` on the domain of `T` with
 `e^S (T + V) e^{-S} = T + K`, see `ManyBody.IsBlockDiagonalization`. With
 `|x| = max (‖x‖, ‖(T - c) x‖ / (r + Δ))`, the bounds are `‖S‖ ≤ 2 v / Δ` and `‖K x‖ ≤ 2 v |x|`, and
-`K` differs from the block-diagonal part of `V` by at most `(20 v² / Δ) |x|`. -/
+`K` differs from the block-diagonal part of `V` by at most `(20 v² / Δ) |x|`.
+
+**The effective Hamiltonian to second order.** There is a bounded antihermitian block-off-diagonal
+`S₁` with `[T, S₁] = V_od` such that, on the range of `p₀`,
+`K = p₀ V p₀ + (1 / 2) p₀ [S₁, V_od] p₀` up to `200 v³ / Δ²`. Source: arXiv:1105.0675, `Heff` and
+`H1`, lines 981 and 1003, for matrices and without the bound. -/
 theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domain →ₗ[ℂ] E}
     (hs : ∀ x y : T.domain, ⟪V x, y⟫_ℂ = ⟪(x : E), V y⟫_ℂ) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hV : ∀ x, ‖V x‖ ≤ a * ‖(x : E)‖ + b * ‖T x - (c : ℂ) • (x : E)‖)
@@ -697,10 +715,15 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
       ‖S‖ ≤ 2 * (a + b * (r + Δ)) / Δ ∧
       (∀ x, ‖K x‖ ≤ 2 * (a + b * (r + Δ)) *
         max ‖(x : E)‖ ((r + Δ)⁻¹ * ‖T x - (c : ℂ) • (x : E)‖)) ∧
-      ∀ (x : T.domain) (hx : p₀ x ∈ T.domain),
+      (∀ (x : T.domain) (hx : p₀ x ∈ T.domain),
         ‖K x - (p₀ (V ⟨p₀ x, hx⟩) + (V (x - ⟨p₀ x, hx⟩) - p₀ (V (x - ⟨p₀ x, hx⟩))))‖ ≤
           20 * (a + b * (r + Δ)) ^ 2 / Δ *
-            max ‖(x : E)‖ ((r + Δ)⁻¹ * ‖T x - (c : ℂ) • (x : E)‖) := by
+            max ‖(x : E)‖ ((r + Δ)⁻¹ * ‖T x - (c : ℂ) • (x : E)‖)) ∧
+      ∃ S₁ : E →L[ℂ] E, star S₁ = -S₁ ∧ IsOffDiag p₀ S₁ ∧
+        ∀ x : T.domain, p₀ x = x → ∃ hx : S₁ x ∈ T.domain,
+          T ⟨S₁ x, hx⟩ = S₁ (T x) + (V x - p₀ (V x)) ∧
+          ‖K x - (p₀ (V x) + (1 / 2 : ℂ) • p₀ (S₁ (V x) - V ⟨S₁ x, hx⟩))‖ ≤
+            200 * (a + b * (r + Δ)) ^ 3 / Δ ^ 2 * ‖(x : E)‖ := by
   have hR : 0 < r + Δ := by positivity
   obtain ⟨s, hsdef⟩ : ∃ s : ℂ, s = ((r + Δ : ℝ) : ℂ) := ⟨_, rfl⟩
   have hsn : ‖s‖ = r + Δ := by rw [hsdef, Complex.norm_real, Real.norm_of_nonneg hR.le]
@@ -709,7 +732,7 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
     (isClosed_scaledGraph hT.isClosed).completeSpace_coe
   set v := a + b * (r + Δ) with hvdef
   have hv0 : 0 ≤ v := by positivity
-  obtain ⟨S, Y, hSs, hKs, ho, hSn, hKn, hK1, hconj⟩ :=
+  obtain ⟨S, Y, hSs, hKs, ho, hSn, hKn, hK1, hconj, S₁, hS₁, ho₁, hS₁T, hK2⟩ :=
     h.exists_generator hT hp hr hΔ hsdef hs0 (V := ofRelBounded T c s V hV ha hb)
       (fun z z' ↦ hs ⟨_, (apply_scaledIncl z).choose⟩ ⟨_, (apply_scaledIncl z').choose⟩)
       ((norm_ofRelBounded_le hV ha hb).trans_eq (by rw [hsn])) hv
@@ -726,13 +749,13 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
     scaledGraph_ext hs0 rfl
   have hKsym : ∀ x y : T.domain, ⟪K x, y⟫_ℂ = ⟪(x : E), K y⟫_ℂ := fun x y ↦
     hKs (toScaledGraph T c hs0 x) (toScaledGraph T c hs0 y)
-  have hSstar : star (onSpace S) = -onSpace S := by
+  have hstar : ∀ S ∈ skewHom T c s, star (onSpace S) = -onSpace S := fun S hS ↦ by
     refine ContinuousLinearMap.ext fun x ↦ ext_inner_left ℂ fun y ↦ ?_
-    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right, hSs y x,
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right, hS y x,
       neg_apply, inner_neg_right]
-  refine ⟨onSpace S, K, ⟨⟨hSstar, fun {x y} ↦ ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩, hKsym,
+  refine ⟨onSpace S, K, ⟨⟨hstar S hSs, fun {x y} ↦ ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩, hKsym,
     ?_, ?_⟩, ho, fun x hx ↦ ?_⟩, (norm_onSpace_le S).trans hSn, hnorm (h.domainPinching s Y) hKn,
-    fun x hx ↦ ?_⟩
+    fun x hx ↦ ?_, onSpace S₁, hstar S₁ hS₁, ho₁, fun x hx ↦ ?_⟩
   · have h1 := mem_graph_addOn_of_smul_eq hs0 (V := ofRelBounded T c s V hV ha hb) hconj hxy
     rwa [onSpace_exp] at h1
   · have h1 := mem_graph_addOn_of_smul_eq hs0 (K := ofRelBounded T c s V hV ha hb) hneg hxy
@@ -759,6 +782,55 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
     change _ = h.domainPinching s Y _ - h.domainPinching s _ _
     rw [domainPinching_apply, ← hproj x hx]
     rfl
+  · set z := toScaledGraph T c hs0 x with hz
+    have hz1 : h.domainProj s z = z := scaledGraph_ext hs0 hx
+    have hz2 : (onDomain S₁ z).val.1 = onSpace S₁ x := incl_onDomain S₁ z
+    obtain ⟨h1, h2⟩ := apply_scaledIncl (onDomain S₁ z)
+    have h3 : onSpace S₁ x ∈ T.domain := hz2 ▸ h1
+    have h4 : T ⟨onSpace S₁ x, h3⟩ = scaledOp T c s (onDomain S₁ z) := by
+      rw [← h2]
+      congr 2
+      exact hz2.symm
+    have hD : ∀ X : scaledGraph T c s →L[ℂ] E, h.domainPinching s X z = p₀ (X z) := fun X ↦ by
+      rw [domainPinching_apply, hz1, sub_self, map_zero, map_zero, sub_self, add_zero]
+    have hVz : ofRelBounded T c s V hV ha hb z = V x := rfl
+    have hVS : ofRelBounded T c s V hV ha hb (onDomain S₁ z) = V ⟨onSpace S₁ x, h3⟩ := by
+      rw [ofRelBounded_apply _ _ _ _ h1]
+      congr 2
+    have hpp := apply_apply hp
+    have h5 : p₀ (onSpace S₁ x) = 0 := by
+      have h6 := congrArg (fun A : E →L[ℂ] E ↦ A x) ho₁.mul_left_eq
+      change p₀ (onSpace S₁ x) = onSpace S₁ (x - p₀ x) at h6
+      rw [h6, hx, sub_self, map_zero]
+    have h6 : ∀ y, p₀ (onSpace S₁ (p₀ y)) = 0 := fun y ↦ by
+      have h7 := congrArg (fun A : E →L[ℂ] E ↦ A (p₀ y)) ho₁.mul_left_eq
+      change p₀ (onSpace S₁ (p₀ y)) = onSpace S₁ (p₀ y - p₀ (p₀ y)) at h7
+      rw [h7, hpp, sub_self, map_zero]
+    have h7 : p₀ (h.domainPinching s (ofRelBounded T c s V hV ha hb) (onDomain S₁ z)) = 0 := by
+      rw [← h.domainPinching_domainProj hp.isIdempotentElem]
+      have h8 : h.domainProj s (onDomain S₁ z) = 0 := scaledGraph_ext hs0 (by
+        change p₀ (onDomain S₁ z).val.1 = 0
+        rw [hz2, h5])
+      rw [h8, map_zero]
+    refine ⟨h3, ?_, ?_⟩
+    · have h8 := hS₁T z
+      rw [← h4, scaledOp_toScaledGraph, hD, hVz] at h8
+      rw [← h8, add_sub_cancel]
+    · have h8 := hnorm _ hK2 x
+      have h9 : max ‖(x : E)‖ ((r + Δ)⁻¹ * ‖T x - (c : ℂ) • (x : E)‖) = ‖(x : E)‖ := by
+        refine max_eq_left ((inv_mul_le_iff₀ hR).mpr ((h.norm_sub_le (T.mem_graph x) hx).trans ?_))
+        gcongr
+        linarith
+      rw [h9] at h8
+      refine le_trans (le_of_eq (congrArg norm ?_)) h8
+      rw [hK, toDomainMap_apply, toDomainMap_apply, ← hz, sub_apply, add_apply, smul_apply, hD, hD,
+        hD, hVz]
+      congr 3
+      change _ = p₀ (onSpace S₁ (ofRelBounded T c s V hV ha hb z +
+        h.domainPinching s (ofRelBounded T c s V hV ha hb) z) -
+          (ofRelBounded T c s V hV ha hb (onDomain S₁ z) +
+            h.domainPinching s (ofRelBounded T c s V hV ha hb) (onDomain S₁ z)))
+      rw [hD, hVz, hVS, map_sub, map_sub, map_add, map_add, map_add, h6, h7, add_zero, add_zero]
 
 omit [CompleteSpace E] hT hp in
 /-- **The gap of the transformed operator.** If `K` commutes with `p₀` and
@@ -870,7 +942,7 @@ theorem exists_isBlockDiagonalization_add (hr : 0 ≤ r) (hΔ : 0 < Δ) {V W : T
     rw [h3]
     refine (hW x).trans ((add_le_add_right (mul_le_mul_of_nonneg_left h2 hb') _).trans_eq ?_)
     ring
-  obtain ⟨S, K, h1, h2, h3, h4⟩ := h'.exists_isBlockDiagonalization hT' hp (V := W)
+  obtain ⟨S, K, h1, h2, h3, h4, -⟩ := h'.exists_isBlockDiagonalization hT' hp (V := W)
     (by positivity) h0 hWs (a := a' + b' * a / (1 - b)) (b := b' / (1 - b)) (by positivity)
     (by positivity) hW' (by rwa [hRe, hve])
   rw [hRe, hve] at h2 h3 h4

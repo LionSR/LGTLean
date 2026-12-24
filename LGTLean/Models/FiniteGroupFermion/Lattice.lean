@@ -78,7 +78,7 @@ theorem charRep_mem_unitaryGroup [Finite G] (g : G) :
   norm_num
 
 /-- **The number operator of a site** `Σ_a ψ†_a ψ_a` is the occupation number `ψ† ψ` of the
-two-state site. arXiv:1804.02082, line 1131. -/
+two-state site. arXiv:1804.02082, line 1128. -/
 theorem matter_number (s : ℤ) : (HardCoreBoson.matter (𝕜 := ℂ) c s).number = number ℂ :=
   ext_site fun o ↦ by cases o <;> simp [Matter.number, HardCoreBoson.matter, number_single]
 
@@ -178,7 +178,7 @@ def latticeModel : (latticeSystem c Λ π).KogutSusskind P (E × Bool) :=
     (fun _ ↦ Subalgebra.smul_mem _ (number_mem_invariants c _) _) plaq β (fun _ ↦ lamGM)
     (fun _ ↦ star lamGM)
 
-/-- **The mass terms of the model** are `M (-1)^{π(x)} N_x`. arXiv:1804.02082, line 1131. -/
+/-- **The mass terms of the model** are `M (-1)^{π(x)} N_x`. arXiv:1804.02082, line 1128. -/
 theorem mass_latticeModel (v : V) :
     (latticeModel c Λ π elec helec plaq β lamE lamGM m).mass v =
       (m * staggeredSign π v) • ((latticeSystem c Λ π).matter v).number := by

@@ -57,7 +57,7 @@ variable {L : ℕ}
 /-! ### The relabelling of the virtual modes -/
 
 /-- The sign of the virtual mode on the leg `i`, in the order `l, r, u, d`, among the modes `a` of a
-vertex with staggering sign `1`. Source: arXiv:1507.08837, lines 301–337. -/
+vertex with staggering sign `1`. Source: arXiv:1507.08837, lines 292–296. -/
 def legSign : Fin 4 → ℤˣ :=
   ![1, -1, -1, 1]
 
@@ -287,7 +287,7 @@ theorem sign_eq_of_bondHop_ne_zero {s : ZMod L × ZMod L → ℤˣ} (h₁ : ∀ 
 
 /-- **In the relabelled modes the pairing of the bonds is translation invariant** and pairs the
 modes `a` among themselves and the modes `b` among themselves. Source: arXiv:1507.08837, lines
-2325–2345. -/
+2357–2384. -/
 theorem torusBondMatrix_submatrix {s : ZMod L × ZMod L → ℤˣ} (h₁ : ∀ x, s (x + (1, 0)) = -s x)
     (h₂ : ∀ x, s (x + (0, 1)) = -s x) (x y : ZMod L × ZMod L) (j j' : Fin 4 ⊕ Fin 4) :
     (torusBondMatrix L - (torusBondMatrix L)ᵀ).submatrix (virtualModes s) (virtualModes s)
@@ -340,13 +340,13 @@ def virtualMomentum (T : Matrix (Fin 5) (Fin 4) ℂ) (χ : AddChar (ZMod L × ZM
     Matrix (Fin 4) (Fin 4) ℂ :=
   (virtualBlock T)ᵀ * bondMomentum χ * virtualBlock T - bondMomentum χ
 
-/-- **The function `α(k) = det N(k)`** of the staggered state. Source: arXiv:1507.08837, `BCSnnormd`
-and `BCSfuncs0`, lines 975–1000. -/
+/-- **The function `α(k) = det N(k)`** of the staggered state. Source: arXiv:1507.08837,
+`BCSnnormd`, lines 962–968, and lines 2572–2594. -/
 def alpha (T : Matrix (Fin 5) (Fin 4) ℂ) (χ : AddChar (ZMod L × ZMod L) ℂ) : ℂ :=
   (virtualMomentum T χ).det
 
 /-- **The function `β(k) = u adj(N(-k)) uᵀ`** of the staggered state, with `u` the row of the matter
-mode in `T`. Source: arXiv:1507.08837, `BCSnnormd` and `BCSfuncs0`, lines 975–1000. -/
+mode in `T`. Source: arXiv:1507.08837, `BCSnnormd`, lines 962–968, and lines 2596–2615. -/
 def beta (T : Matrix (Fin 5) (Fin 4) ℂ) (χ : AddChar (ZMod L × ZMod L) ℂ) : ℂ :=
   T 0 ⬝ᵥ (virtualMomentum T (-χ)).adjugate *ᵥ T 0
 
@@ -445,7 +445,7 @@ theorem pfaffianFour_sq {N : Matrix (Fin 4) (Fin 4) ℂ} (hN : Nᵀ = -N) :
   ring
 
 /-- **The function `α̃(k₀)`** of an unpaired momentum, a square root of `α(k₀)`. Source:
-arXiv:1507.08837, `BCSnnormd` and Statement `th:unpaired`, lines 975–1045. -/
+arXiv:1507.08837, `BCSnnormd` and Statement `th:unpaired`, lines 962–968 and 1031–1036. -/
 def alphaUnpaired (T : Matrix (Fin 5) (Fin 4) ℂ) (χ : AddChar (ZMod L × ZMod L) ℂ) : ℂ :=
   χ (1, 0) * χ (0, 1) * pfaffianFour (virtualMomentum T χ)
 

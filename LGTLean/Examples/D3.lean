@@ -27,7 +27,7 @@ the plaquette holonomy, which takes the values `2` (identity), `-1` (rotations) 
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 308–309 and 645–678 (the group, the
 matrices `D^{(2)}(ξ_α)`, `D^{(2)}(ξ_α σ)`, and the three conjugacy classes, line 678), and
-`discmag`, lines 588–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1098,
+`discmag`, lines 588–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095,
 the `D₃` lattice gauge theory.
 
 ## Main definitions

@@ -11,7 +11,7 @@ import Mathlib.GroupTheory.SpecificGroups.Dihedral
 /-!
 # Digital simulation of a dihedral lattice gauge theory in three dimensions
 
-Bender, Zohar, Farace and Cirac (arXiv:1804.02082, lines 634–1000) implement the gauge theory of the
+Bender, Zohar, Farace and Cirac (arXiv:1804.02082, lines 634–1011) implement the gauge theory of the
 dihedral group `D_N`, `N` odd, on the cubic lattice, in detail for `D_3`. A link and a control are
 an `N`-level and a two-level atom, `|p, m⟩ = |p⟩ ⊗ |m⟩` for the group element `R^p S^m`, and every
 interaction of the algorithm of `LGTLean/Reduction/Digital/HypercubicStep.lean` is to be built from
@@ -132,7 +132,7 @@ theorem elem_mul (p r : ZMod N) (m n : ZMod 2) :
 variable [NeZero N]
 
 /-- **The two-dimensional representations** `D^k(p, m) = e^{2πi k p σ_z/N} σ_x^m`. Source:
-arXiv:1804.02082, lines 641–643 and the table of appendix A. -/
+arXiv:1804.02082, line 640 and the table of appendix A (lines 1044–1053). -/
 def rep (k : ZMod N) : DihedralGroup N →* Matrix (Fin 2) (Fin 2) ℂ where
   toFun
     | .r i => !![stdAddChar (k * i), 0; 0, stdAddChar (-(k * i))]
@@ -160,7 +160,7 @@ theorem rep_sr (k i : ZMod N) :
   rfl
 
 /-- `U = e^{2πi k p̂ σ_z/N} σ_x^{m̂}`: a rotation followed by a reflection that does not depend on
-`p`. Source: arXiv:1804.02082, lines 641–643. -/
+`p`. Source: arXiv:1804.02082, line 640. -/
 theorem rep_elem (k p : ZMod N) (m : ZMod 2) :
     rep k (elem N (p, m)) =
       !![stdAddChar (k * p), 0; 0, stdAddChar (-(k * p))] * !![0, 1; 1, 0] ^ m.val := by
@@ -268,7 +268,7 @@ theorem zmodShift_pow_eq (p : ℕ) :
     simp only [Matrix.mul_assoc]
 
 /-- The interaction `𝒰' = Σ_{p,m} |p, m⟩⟨p, m| ⊗ Q̃_N^p Q̃_2^m` of the source, conjugated with the
-transformations `Ṽ`. Source: arXiv:1804.02082, lines 750–789. -/
+transformations `Ṽ`. Source: arXiv:1804.02082, lines 749–769. -/
 def shiftGate (c : X → ZMod N × ZMod 2) :
     Matrix (X × (ZMod N × ZMod 2)) (X × (ZMod N × ZMod 2)) ℂ :=
   controlledPerm fun x ↦ Equiv.addLeft (c x)

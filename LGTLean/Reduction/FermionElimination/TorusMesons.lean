@@ -27,7 +27,7 @@ forms of the bulk hold for every straight string that does not wrap around the t
   (`LGT.FermionElimination.Setup.globalConj_torusLeftMeson`,
   `LGT.FermionElimination.Setup.globalConj_torusDownMeson`).
 
-The source draws the square lattice in the bulk and does not discuss periodic boundary conditions;
+The source draws the square lattice in the bulk and does not discuss strings on the torus;
 the statements on the torus are an extension, and those for strings up, to the left and down are
 extensions of the source as on the rectangle (line 304). Recorded in
 `docs/paper-gaps/zc18_bulk_sign_factors.tex`.

@@ -112,8 +112,8 @@ theorem isMatchingSplitting_of_coloring {V E : Type*} [DecidableEq V] [Fintype E
       (hl.2.trans hl'.2.symm)
 
 /-- **Classes of equal size**: if each of the `q` classes has `#E/q` bonds, then
-`q Σ_l g(cls l) = #E Σ_k g(k)`. The factor `𝒩_links/(2d)` of the bonds of one gauge–matter part
-in arXiv:1804.02082, lines 1120 and 1171. -/
+`q Σ_l g(cls l) = #E Σ_k g(k)`. The `𝒩_links/(2d)` bonds of one gauge–matter part give
+the factor `𝒩_links/d` of arXiv:1804.02082, lines 1120 and 1171. -/
 theorem sum_comp_eq_of_card_fiber {E : Type*} [Fintype E] {q : ℕ} {cls : E → Fin q}
     (hbal : ∀ k, q * (univ.filter fun l ↦ cls l = k).card = Fintype.card E) (g : Fin q → ℝ) :
     q * ∑ l, g (cls l) = Fintype.card E * ∑ k, g k := by
@@ -153,7 +153,7 @@ theorem sum_star_le (v : V) {g : Fin q → ℝ} (hg : ∀ k, 0 ≤ g k) :
   exact mul_le_of_le_one_left (hg k) (by exact_mod_cast h.star_le v k)
 
 /-- **The bonds meeting a set of vertices**: for `g ≥ 0`, the bonds with an end point in `s`
-carry at most `#s Σ_k g(k)`. arXiv:1804.02082, lines 1161–1171. -/
+carry at most `#s Σ_k g(k)`. arXiv:1804.02082, lines 1157–1171. -/
 theorem sum_not_disjoint_le (s : Finset V) {g : Fin q → ℝ} (hg : ∀ k, 0 ≤ g k) :
     ∑ c with ¬Disjoint s (ends c), g (cls c) ≤ s.card * ∑ k, g k := by
   calc ∑ c with ¬Disjoint s (ends c), g (cls c)
@@ -477,7 +477,7 @@ private theorem sum_sum_ite_mem [Fintype P] (s : P → Finset V) (c : ℝ) :
 /-- **The first-order count**: the interacting pairs of the splitting, the first in an earlier part
 than the second, contribute `2 β ε` for every plaquette and link on it, `2 ε λ d` for every bond
 and link on it, `M λ d` for every end point of a bond and `λ² d` for every pair of meeting bonds in
-different classes. arXiv:1804.02082, lines 1099–1150. -/
+different classes. arXiv:1804.02082, lines 1099–1152. -/
 theorem sum_commutatorWeight {L : Type*} [Fintype L] (bondLinks : L → Finset E)
     (ends : L → Finset V) (cls : L → Fin q) :
     ∑ a, ∑ b with splitGroup cls a < splitGroup cls b ∧ SplitInteract links bondLinks ends a b,
@@ -623,7 +623,7 @@ theorem nestedCommutatorSum_nestedWeight_le (hβ : 0 ≤ β) (hε : 0 ≤ ε) (h
 omit [Fintype V] [DecidableEq V] in
 /-- **There are at most `(d - 1) #E` plaquette terms** on a lattice in `d` dimensions with square
 plaquettes, each link lying in at most `4(d - 1)` of them. arXiv:1804.02082, `H_B` (line 155) and
-line 1160. -/
+line 1146. -/
 theorem card_plaquettes_le {d : ℕ} (cls : E → Fin (2 * d)) (hlinks : ∀ p, (links p).card = 4)
     (hdeg : ∀ e, (univ.filter fun p ↦ e ∈ links p).card ≤ 4 * (d - 1)) :
     (Fintype.card P : ℝ) ≤ (d - 1) * Fintype.card E := by

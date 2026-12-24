@@ -248,17 +248,17 @@ theorem one_sub_corr_mulVec_eq_zero_iff {v : Fock n} (hv : v ≠ 0) (w : n ⊕ n
 /-! ### The Dirac form -/
 
 /-- **The block `Q_{kl} = (i/2) ⟨[α_k, α_l]⟩`** of the covariance matrix. Source:
-arXiv:1507.08837, line 1894. -/
+arXiv:1507.08837, line 1893. -/
 def covQ (v : Fock n) : Matrix n n ℂ :=
   Matrix.of fun k l ↦ Complex.I / 2 * expect v (c k * c l - c l * c k)
 
 /-- **The block `R_{kl} = (i/2) ⟨[α_k, α†_l]⟩`** of the covariance matrix. Source:
-arXiv:1507.08837, line 1895. -/
+arXiv:1507.08837, line 1894. -/
 def covR (v : Fock n) : Matrix n n ℂ :=
   Matrix.of fun k l ↦ Complex.I / 2 * expect v (c k * cdag l - cdag l * c k)
 
 /-- **The covariance matrix in the Dirac form** `Γ = [[R̄, Q̄], [Q, R]]`. Source:
-arXiv:1507.08837, lines 1886–1891. -/
+arXiv:1507.08837, lines 1884–1889. -/
 def covDirac (v : Fock n) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   fromBlocks ((covR v).map star) ((covQ v).map star) (covQ v) (covR v)
 
@@ -326,12 +326,12 @@ theorem corr_eq_of_covDirac_eq {v w : Fock n} (hv : v ≠ 0) (hw : w ≠ 0)
   rw [corr_eq_covDirac hv, corr_eq_covDirac hw, h]
 
 omit [DecidableEq n] in
-/-- **`Q` is antisymmetric.** Source: arXiv:1507.08837, lines 1898–1899. -/
+/-- **`Q` is antisymmetric.** Source: arXiv:1507.08837, line 1898. -/
 theorem covQ_transpose (v : Fock n) : (covQ v)ᵀ = -covQ v := by
   ext k l
   rw [transpose_apply, Matrix.neg_apply, covQ, of_apply, of_apply, ← mul_neg, ← map_neg, neg_sub]
 
-/-- **`R` is anti-Hermitian.** Source: arXiv:1507.08837, lines 1898–1899. -/
+/-- **`R` is anti-Hermitian.** Source: arXiv:1507.08837, line 1897. -/
 theorem covR_conjTranspose (v : Fock n) : (covR v)ᴴ = -covR v := by
   ext k l
   rw [conjTranspose_apply, Matrix.neg_apply]
@@ -360,7 +360,7 @@ theorem posSemidef_sub_covDirac_mul {v : Fock n} (hv : v ≠ 0) :
   exact posSemidef_corr_sub_mul_self hv
 
 /-- **Purity in the Dirac form**: `Γ Γ† = 1/4` if and only if `C² = C`. Source:
-arXiv:1507.08837, lines 1899–1900. -/
+arXiv:1507.08837, lines 1898–1899. -/
 theorem covDirac_mul_conjTranspose_eq_iff {v : Fock n} (hv : v ≠ 0) :
     covDirac v * (covDirac v)ᴴ = (1 / 4 : ℂ) • 1 ↔ corr v * corr v = corr v := by
   rw [covDirac_mul_conjTranspose hv, sub_eq_self, sub_eq_zero, eq_comm]
@@ -634,7 +634,7 @@ theorem secondQ_ne_zero {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) {v : Fock n} (h
   map_ne_zero_of_isometry (fockInner_secondQ_secondQ (mul_eq_one_comm.mp hU)) hv
 
 /-- **The Dirac form under a canonical transformation**: `Γ ↦ W Γ W†` with `W = Ū ⊕ U`. Source:
-arXiv:1507.08837, lines 1934–1937 (the gauge transformation) and 2164–2171. -/
+arXiv:1507.08837, lines 1927–1945 (the gauge transformation) and 2173–2181. -/
 theorem covDirac_secondQ {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) {v : Fock n} (hv : v ≠ 0) :
     covDirac (secondQ U v) =
       fromBlocks (U.map star) 0 0 U * covDirac v * (fromBlocks (U.map star) 0 0 U)ᴴ := by
@@ -648,14 +648,14 @@ theorem covDirac_secondQ {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) {v : Fock n} (
   rw [covDirac_eq_corr (secondQ_ne_zero hU hv), corr_secondQ hU, covDirac_eq_corr hv,
     mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_one, hW]
 
-/-- **`R ↦ U R U†`** under a canonical transformation. Source: arXiv:1507.08837, line 2046. -/
+/-- **`R ↦ U R U†`** under a canonical transformation. Source: arXiv:1507.08837, line 2044. -/
 theorem covR_secondQ {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) {v : Fock n} (hv : v ≠ 0) :
     covR (secondQ U v) = U * covR v * Uᴴ := by
   have h := congrArg toBlocks₂₂ (covDirac_secondQ hU hv)
   rw [covDirac, covDirac, fromBlocks_conjTranspose, fromBlocks_multiply, fromBlocks_multiply] at h
   simpa using h
 
-/-- **`Q ↦ U Q Uᵀ`** under a canonical transformation. Source: arXiv:1507.08837, line 2046. -/
+/-- **`Q ↦ U Q Uᵀ`** under a canonical transformation. Source: arXiv:1507.08837, line 2044. -/
 theorem covQ_secondQ {U : Matrix n n ℂ} (hU : U * Uᴴ = 1) {v : Fock n} (hv : v ≠ 0) :
     covQ (secondQ U v) = U * covQ v * Uᵀ := by
   have h := congrArg toBlocks₂₁ (covDirac_secondQ hU hv)

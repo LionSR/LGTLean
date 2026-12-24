@@ -324,7 +324,7 @@ section Effective
 
 variable {V : Type*} [Fintype V] [LinearOrder V] {Λ : Lattice V E} {s : V → ℤ}
   {P : Type*} [Fintype P] {m : V → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
-  {ρ : P → P} (hρ : IsOrientationReversal c Λ F s plaq β ρ) (hF : ∀ e, (F e).IsContractive)
+  {ρ : P → P} (hρ : (system c Λ F s).IsOrientationReversal plaq β ρ) (hF : ∀ e, (F e).IsContractive)
   {J : Type*} [Fintype J] {T : J → Finset V}
   {W : J → Matrix ((∀ e, X e) × (V → Bool)) ((∀ e, X e) × (V → Bool)) ℂ}
   (hW : ∀ j, IsSelfAdjoint (W j)) {g p l b r : ℕ} {μ β₀ t₀ δ : ℝ≥0}
@@ -343,10 +343,10 @@ order `n`. The cutoff of the flux does not enter. -/
 theorem exists_isEffectiveHamiltonian_electric {κ₀ κ' lam : ℝ} {n : ℕ} (hl : 0 < lam)
     (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n)
     (hlam : n * energyScale (couplingStrength g p l b r 1 0 μ β₀ t₀ δ κ₀) κ₀ κ' ≤ lam) :
-    ∃ Y D' V', IsEffectiveHamiltonian (net c Λ F s) (intDiagonal (electricSquare F))
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian (net c Λ F s) (intDiagonal (electricSquare F))
       (Sum.elim (model c Λ F s (fun _ _ ↦ 0) m plaq β t).vertexSupport T)
       (Sum.elim ((model c Λ F s (fun _ _ ↦ 0) m plaq β t).fermionicTerm fun _ ↦ parity ℂ) W)
-      lam κ₀ κ' (couplingStrength g p l b r 1 0 μ β₀ t₀ δ κ₀) n Y D' V' := by
+      lam κ₀ κ' (couplingStrength g p l b r 1 0 μ β₀ t₀ δ κ₀) n Y D' V' K₂ := by
   have hB := strength_termBounds (c := c) (Λ := Λ) (F := F) (s := s) (h := fun _ _ ↦ 0) (ε := 0)
     hF (W := W) hg hp hsz hb hr (fun _ _ ↦ by simp) hμ hβ ht hδ κ₀
   have h1 := KogutSusskind.exists_isEffectiveHamiltonian (m := n)
@@ -389,13 +389,14 @@ theorem exists_isEffectiveHamiltonian_electric_hypercubic {L d : ℕ} [NeZero L]
     (hl : 0 < lam) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n)
     (hlam : n * energyScale (couplingStrength (2 * d) (4 * (d * d - d)) 4 b r 1 0 μ ‖lamB‖₊ t₀ δ
       κ₀) κ₀ κ' ≤ lam) :
-    ∃ Y D' V', IsEffectiveHamiltonian (net c (hypercubicTorus L d) F s)
+    ∃ Y D' V' K₂, IsSecondOrderEffectiveHamiltonian (net c (hypercubicTorus L d) F s)
       (intDiagonal (electricSquare F))
       (Sum.elim (hypercubicModel c F s (fun _ _ ↦ 0) m t lamB).vertexSupport T)
       (Sum.elim ((hypercubicModel c F s (fun _ _ ↦ 0) m t lamB).fermionicTerm fun _ ↦ parity ℂ) W)
       lam κ₀ κ' (couplingStrength (2 * d) (4 * (d * d - d)) 4 b r 1 0 μ ‖lamB‖₊ t₀ δ κ₀) n
-      Y D' V' :=
-  exists_isEffectiveHamiltonian_electric (isOrientationReversal_hypercubic c F s lamB) hF hW
+      Y D' V' K₂ :=
+  exists_isEffectiveHamiltonian_electric
+    (isOrientationReversal_hypercubic (system c (hypercubicTorus L d) F s) lamB) hF hW
     (fun x ↦ card_filter_mem_linkEnds_hypercubic x)
     (fun x ↦ card_filter_mem_vertices_hypercubicPlaquette x)
     (fun q ↦ card_vertices_hypercubicPlaquette_le q.1 q.2.val.1 q.2.val.2)
