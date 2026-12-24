@@ -7,7 +7,7 @@ import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.Unbounded
 
 /-!
-# Growth of the moments of a charge
+# Growth of the moments of a function of the configurations
 
 Let `V t = e^{-itA}` be a unitary group, `B` bounded and symmetric, and `U` the evolution generated
 by `A + B`. If a bounded operator `G` commutes with `V` and `‖[G, B] U(s) x‖ ≤ a + b |s|`, then
@@ -18,12 +18,12 @@ by `A + B`. If a bounded operator `G` commutes with `V` and `‖[G, B] U(s) x‖
 
 On the square-summable functions of a set `κ` of configurations, let `V` be the group of a diagonal
 operator `ω`, and let `f` be a function that is bounded relative to `ω`. Multiplication by `f` is
-bounded on the domain of `ω` with the graph norm (`ManyBody.graphMul`). Let `q` be an integer
-charge, `h` a function on `ℤ` with increments at most `δ`, and `B` a sum of bounded operators that
-change the charge by at most one, with total norm `χ` of the ones that change it. Then
+bounded on the domain of `ω` with the graph norm (`ManyBody.graphMul`). Let `h` be such a function,
+and let `B` be a sum of bounded operators that change `h` by at most `δ`, with total norm `χ` of the
+ones that change it. Then
 
-* `‖h(q) U(t) x‖ ≤ ‖h(q) x‖ + δ χ |t| ‖x‖`,
-* `‖h(q)² U(t) x‖ ≤ ‖h(q)² x‖ + 2 δ χ |t| ‖h(q) x‖ + ((δ χ t)² + δ² χ |t|) ‖x‖`
+* `‖h U(t) x‖ ≤ ‖h x‖ + δ χ |t| ‖x‖`,
+* `‖h² U(t) x‖ ≤ ‖h² x‖ + 2 δ χ |t| ‖h x‖ + ((δ χ t)² + δ² χ |t|) ‖x‖`
 
 (`ManyBody.norm_graphMul_perturb_le`, `ManyBody.norm_graphMul_sq_perturb_le`). For the electric
 energies of a lattice gauge theory these are statements about one link, with constants independent
@@ -245,113 +245,119 @@ theorem norm_le_of_eventually_eq {w : ℓ²(κ, ℂ)} {F : ℕ → ℓ²(κ, ℂ
 
 end Multiplication
 
-/-! ### Moments of a charge -/
+/-! ### Moments of a function of the configurations -/
 
 section Moments
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M} {ω : κ → ℝ}
 
 /-- A function cut off at `±L`. -/
-def clampFun (h : ℤ → ℝ) (L : ℕ) (n : ℤ) : ℝ := max (-L) (min L (h n))
+def clampFun (h : κ → ℝ) (L : ℕ) (k : κ) : ℝ := max (-L) (min L (h k))
 
-theorem abs_clampFun_le (h : ℤ → ℝ) (L : ℕ) (n : ℤ) : |clampFun h L n| ≤ L := by
+theorem abs_clampFun_le (h : κ → ℝ) (L : ℕ) (k : κ) : |clampFun h L k| ≤ L := by
   have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   rw [clampFun, abs_le]
   exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
 
-theorem abs_clampFun_le_abs (h : ℤ → ℝ) (L : ℕ) (n : ℤ) : |clampFun h L n| ≤ |h n| := by
+theorem abs_clampFun_le_abs (h : κ → ℝ) (L : ℕ) (k : κ) : |clampFun h L k| ≤ |h k| := by
   have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   rw [clampFun, abs_le]
   refine ⟨le_max_of_le_right (le_min ?_ (neg_abs_le _)), max_le ?_ (min_le_of_right_le
     (le_abs_self _))⟩
-  · linarith [abs_nonneg (h n)]
-  · linarith [abs_nonneg (h n)]
+  · linarith [abs_nonneg (h k)]
+  · linarith [abs_nonneg (h k)]
 
-theorem clampFun_eq {h : ℤ → ℝ} {L : ℕ} {n : ℤ} (hL : |h n| ≤ L) : clampFun h L n = h n := by
+theorem clampFun_eq {h : κ → ℝ} {L : ℕ} {k : κ} (hL : |h k| ≤ L) : clampFun h L k = h k := by
   rw [abs_le] at hL
   rw [clampFun, min_eq_right hL.2, max_eq_right hL.1]
 
-theorem abs_clampFun_sub_le {h : ℤ → ℝ} {δ : ℝ} (hδ : ∀ n, |h (n + 1) - h n| ≤ δ) (L : ℕ) (n : ℤ) :
-    |clampFun h L (n + 1) - clampFun h L n| ≤ δ := by
-  refine le_trans ?_ (hδ n)
+theorem abs_clampFun_sub_le (h : κ → ℝ) (L : ℕ) (j k : κ) :
+    |clampFun h L j - clampFun h L k| ≤ |h j - h k| := by
   rw [clampFun, clampFun]
   refine (abs_max_sub_max_le_max _ _ _ _).trans ?_
   rw [sub_self, abs_zero, max_eq_right (abs_nonneg _)]
   refine (abs_min_sub_min_le_max _ _ _ _).trans ?_
   rw [sub_self, abs_zero, max_eq_right (abs_nonneg _)]
 
-/-- **The operator `B₀` changes the charge `q` at the rate `χ`**: for every function `F` with
-increments at most `δ`, `‖[F(q), B₀]‖ ≤ δ χ` and `‖[F(q), [F(q), B₀]]‖ ≤ δ² χ`. -/
-structure HasChargeRate (b : Module.Basis κ ℂ M) (q : κ → ℤ) (B₀ : Module.End ℂ M) (χ : ℝ) :
+/-- **The operator `B₀` changes the function `h` by steps of size `δ` at the rate `χ`**: for every
+function `f` that varies at most as `h`, `‖[f, B₀]‖ ≤ δ χ` and `‖[f, [f, B₀]]‖ ≤ δ² χ`. -/
+structure HasRate (b : Module.Basis κ ℂ M) (h : κ → ℝ) (B₀ : Module.End ℂ M) (δ χ : ℝ) :
     Prop where
-  /-- The commutator with a function of the charge. -/
-  lie : ∀ (F : ℤ → ℝ) (δ : ℝ), (∀ n, |F (n + 1) - F n| ≤ δ) →
-    IsL2Bounded b ⁅diagonalEnd b fun k ↦ (F (q k) : ℂ), B₀⁆ (δ * χ)
-  /-- Two commutators with a function of the charge. -/
-  lie_lie : ∀ (F : ℤ → ℝ) (δ : ℝ), (∀ n, |F (n + 1) - F n| ≤ δ) →
-    IsL2Bounded b ⁅diagonalEnd b fun k ↦ (F (q k) : ℂ),
-      ⁅diagonalEnd b fun k ↦ (F (q k) : ℂ), B₀⁆⁆ (δ * (δ * χ))
+  /-- The commutator with a function that varies at most as `h`. -/
+  lie : ∀ f : κ → ℝ, (∀ j k, |f j - f k| ≤ |h j - h k|) →
+    IsL2Bounded b ⁅diagonalEnd b fun k ↦ (f k : ℂ), B₀⁆ (δ * χ)
+  /-- Two commutators with a function that varies at most as `h`. -/
+  lie_lie : ∀ f : κ → ℝ, (∀ j k, |f j - f k| ≤ |h j - h k|) →
+    IsL2Bounded b ⁅diagonalEnd b fun k ↦ (f k : ℂ), ⁅diagonalEnd b fun k ↦ (f k : ℂ), B₀⁆⁆
+      (δ * (δ * χ))
 
-/-- **The rate of a sum of terms** is the total norm of the terms that change the charge. -/
-theorem hasChargeRate_sum {τ : Type*} [Fintype τ] {q : κ → ℤ} {T : τ → Module.End ℂ M} {c : τ → ℝ}
-    (s : Finset τ) (hT : ∀ a ∈ s, IsStep b q (T a)) (hc : ∀ a ∈ s, IsL2Bounded b (T a) (c a))
-    (h0 : ∀ a ∉ s, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q j = q k) :
-    HasChargeRate b q (∑ a, T a) (∑ a ∈ s, c a) := by
-  have h1 : ∀ F : ℤ → ℝ, ⁅diagonalEnd b fun k ↦ (F (q k) : ℂ), ∑ a, T a⁆ =
-      ∑ a ∈ s, ⁅diagonalEnd b fun k ↦ (F (q k) : ℂ), T a⁆ := fun F ↦ by
+/-- **The rate of a sum of terms** is the total norm of the terms that change the function. -/
+theorem hasRate_sum {τ : Type*} [Fintype τ] {h : κ → ℝ} {δ : ℝ} (hδ : 0 ≤ δ)
+    {T : τ → Module.End ℂ M} {c : τ → ℝ} (s : Finset τ) (hT : ∀ a ∈ s, IsStep b h δ (T a))
+    (h0 : ∀ a ∈ s, 0 ≤ c a) (hc : ∀ a ∈ s, IsL2Bounded b (T a) (c a))
+    (hs : ∀ a ∉ s, ∀ k j, b.repr (T a (b k)) j ≠ 0 → h j = h k) :
+    HasRate b h (∑ a, T a) δ (∑ a ∈ s, c a) := by
+  have h1 : ∀ f : κ → ℝ, (∀ j k, |f j - f k| ≤ |h j - h k|) →
+      ⁅diagonalEnd b fun k ↦ (f k : ℂ), ∑ a, T a⁆ =
+        ∑ a ∈ s, ⁅diagonalEnd b fun k ↦ (f k : ℂ), T a⁆ := fun f hf ↦ by
     rw [ProductFormula.lie_finset_sum]
-    exact (Finset.sum_subset (Finset.subset_univ s) fun a _ ha ↦
-      lie_diagonalEnd_eq_zero (h0 a ha) F).symm
-  refine ⟨fun F δ hF ↦ ?_, fun F δ hF ↦ ?_⟩
-  · rw [h1, Finset.mul_sum]
-    exact IsL2Bounded.sum s fun a ha ↦ (hT a ha).isL2Bounded_lie (hc a ha) hF
-  · rw [h1, ProductFormula.lie_finset_sum, Finset.mul_sum, Finset.mul_sum]
-    exact IsL2Bounded.sum s fun a ha ↦
-      ((hT a ha).lie _).isL2Bounded_lie ((hT a ha).isL2Bounded_lie (hc a ha) hF) hF
+    refine (Finset.sum_subset (Finset.subset_univ s) fun a _ ha ↦
+      lie_diagonalEnd_eq_zero fun k j hj ↦ ?_).symm
+    have h2 := hf j k
+    rw [hs a ha k j hj, sub_self, abs_zero] at h2
+    exact sub_eq_zero.1 (abs_nonpos_iff.1 h2)
+  have h2 : ∀ f : κ → ℝ, (∀ j k, |f j - f k| ≤ |h j - h k|) → ∀ a ∈ s, IsStep b f δ (T a) :=
+    fun f hf a ha k j hj ↦ (hf j k).trans (hT a ha k j hj)
+  refine ⟨fun f hf ↦ ?_, fun f hf ↦ ?_⟩
+  · rw [h1 f hf, Finset.mul_sum]
+    exact IsL2Bounded.sum s fun a ha ↦ (h2 f hf a ha).isL2Bounded_lie hδ (h0 a ha) (hc a ha)
+  · rw [h1 f hf, ProductFormula.lie_finset_sum, Finset.mul_sum, Finset.mul_sum]
+    exact IsL2Bounded.sum s fun a ha ↦ ((h2 f hf a ha).lie _).isL2Bounded_lie hδ
+      (mul_nonneg hδ (h0 a ha)) ((h2 f hf a ha).isL2Bounded_lie hδ (h0 a ha) (hc a ha))
 
-variable {q : κ → ℤ} {B₀ : Module.End ℂ M} {χ β δ : ℝ} (hq : HasChargeRate b q B₀ χ)
-  (hβ : IsL2Bounded b B₀ β) {h : ℤ → ℝ} (hδ : ∀ n, |h (n + 1) - h n| ≤ δ)
+variable {B₀ : Module.End ℂ M} {χ β δ : ℝ} {h : κ → ℝ} (hq : HasRate b h B₀ δ χ)
+  (hβ : IsL2Bounded b B₀ β) (hδ : 0 ≤ δ)
   {V : UnitaryFlow ℓ²(κ, ℂ)}
   (hV : ∀ (f : κ → ℂ) (C : ℝ), (∀ k, ‖f k‖ ≤ C) → ∀ t x,
     extendL2 b (diagonalEnd b f) (V t x) = V t (extendL2 b (diagonalEnd b f) x))
   (hB : (extendL2 b B₀ : ℓ²(κ, ℂ) →ₗ[ℂ] ℓ²(κ, ℂ)).IsSymmetric)
 
-/-- The function `h(q)` cut off at `±L`, as a bounded operator. -/
-def clampMul (b : Module.Basis κ ℂ M) (q : κ → ℤ) (h : ℤ → ℝ) (L : ℕ) :
-    ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := extendL2 b (diagonalEnd b fun k ↦ (clampFun h L (q k) : ℂ))
+/-- The function `h` cut off at `±L`, as a bounded operator. -/
+def clampMul (b : Module.Basis κ ℂ M) (h : κ → ℝ) (L : ℕ) :
+    ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := extendL2 b (diagonalEnd b fun k ↦ (clampFun h L k : ℂ))
 
-theorem norm_clampFun_le (h : ℤ → ℝ) (L : ℕ) (k : κ) : ‖(clampFun h L (q k) : ℂ)‖ ≤ L := by
+theorem norm_clampFun_le (h : κ → ℝ) (L : ℕ) (k : κ) : ‖(clampFun h L k : ℂ)‖ ≤ L := by
   rw [Complex.norm_real]; exact abs_clampFun_le h L _
 
 theorem clampMul_apply (L : ℕ) (x : ℓ²(κ, ℂ)) (k : κ) :
-    clampMul b q h L x k = clampFun h L (q k) * x k :=
+    clampMul b h L x k = clampFun h L k * x k :=
   extendL2_diagonalEnd_apply (Nat.cast_nonneg L) (norm_clampFun_le h L) x k
 
-theorem clampMul_toL2 (L : ℕ) (x : M) : clampMul b q h L (toL2 b x) =
-    toL2 b (diagonalEnd b (fun k ↦ (clampFun h L (q k) : ℂ)) x) :=
+theorem clampMul_toL2 (L : ℕ) (x : M) : clampMul b h L (toL2 b x) =
+    toL2 b (diagonalEnd b (fun k ↦ (clampFun h L k : ℂ)) x) :=
   extendL2_toL2 (isL2Bounded_diagonalEnd (Nat.cast_nonneg L) (norm_clampFun_le h L)) x
 
-include hq hβ hδ
+include hq hβ
 
 theorem norm_clampMul_lie_le (L : ℕ) (y : ℓ²(κ, ℂ)) :
-    ‖clampMul b q h L (extendL2 b B₀ y) - extendL2 b B₀ (clampMul b q h L y)‖ ≤
+    ‖clampMul b h L (extendL2 b B₀ y) - extendL2 b B₀ (clampMul b h L y)‖ ≤
       δ * χ * ‖y‖ := by
-  refine (denseRange_toL2 b).induction_on (p := fun y ↦ ‖clampMul b q h L (extendL2 b B₀ y) -
-    extendL2 b B₀ (clampMul b q h L y)‖ ≤ δ * χ * ‖y‖) y (isClosed_le (by fun_prop) (by fun_prop))
+  refine (denseRange_toL2 b).induction_on (p := fun y ↦ ‖clampMul b h L (extendL2 b B₀ y) -
+    extendL2 b B₀ (clampMul b h L y)‖ ≤ δ * χ * ‖y‖) y (isClosed_le (by fun_prop) (by fun_prop))
       fun m ↦ ?_
   rw [extendL2_toL2 hβ, clampMul_toL2, clampMul_toL2, extendL2_toL2 hβ, ← map_sub]
-  exact hq.lie _ δ (abs_clampFun_sub_le hδ L) m
+  exact hq.lie _ (abs_clampFun_sub_le h L) m
 
 theorem norm_clampMul_sq_lie_le (L : ℕ) (y : ℓ²(κ, ℂ)) :
-    ‖(clampMul b q h L * clampMul b q h L) (extendL2 b B₀ y) -
-        extendL2 b B₀ ((clampMul b q h L * clampMul b q h L) y)‖ ≤
-      2 * (δ * χ) * ‖clampMul b q h L y‖ + δ * (δ * χ) * ‖y‖ := by
+    ‖(clampMul b h L * clampMul b h L) (extendL2 b B₀ y) -
+        extendL2 b B₀ ((clampMul b h L * clampMul b h L) y)‖ ≤
+      2 * (δ * χ) * ‖clampMul b h L y‖ + δ * (δ * χ) * ‖y‖ := by
   refine (denseRange_toL2 b).induction_on (p := fun y ↦
-    ‖(clampMul b q h L * clampMul b q h L) (extendL2 b B₀ y) -
-        extendL2 b B₀ ((clampMul b q h L * clampMul b q h L) y)‖ ≤
-      2 * (δ * χ) * ‖clampMul b q h L y‖ + δ * (δ * χ) * ‖y‖) y
+    ‖(clampMul b h L * clampMul b h L) (extendL2 b B₀ y) -
+        extendL2 b B₀ ((clampMul b h L * clampMul b h L) y)‖ ≤
+      2 * (δ * χ) * ‖clampMul b h L y‖ + δ * (δ * χ) * ‖y‖) y
     (isClosed_le (by fun_prop) (by fun_prop)) fun m ↦ ?_
-  set g := diagonalEnd b fun k ↦ (clampFun h L (q k) : ℂ) with hg
+  set g := diagonalEnd b fun k ↦ (clampFun h L k : ℂ) with hg
   simp only [mul_apply_eq_comp]
   rw [extendL2_toL2 hβ, clampMul_toL2, clampMul_toL2, clampMul_toL2, clampMul_toL2,
     extendL2_toL2 hβ, ← map_sub, ← hg]
@@ -359,45 +365,43 @@ theorem norm_clampMul_sq_lie_le (L : ℕ) (y : ℓ²(κ, ℂ)) :
     simp only [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, map_sub, two_smul]
     abel
   rw [e, map_add, map_smul]
-  have h1 := hq.lie _ δ (abs_clampFun_sub_le hδ L) (g m)
-  have h2 := hq.lie_lie _ δ (abs_clampFun_sub_le hδ L) m
+  have h1 := hq.lie _ (abs_clampFun_sub_le h L) (g m)
+  have h2 := hq.lie_lie _ (abs_clampFun_sub_le h L) m
   refine (norm_add_le _ _).trans (add_le_add ?_ h2)
   rw [norm_smul, Complex.norm_ofNat, mul_assoc]
   exact mul_le_mul_of_nonneg_left h1 zero_le_two
 
-include hV
+include hV hδ
 
-/-- The first moment of a charge grows at most linearly, with the cutoff `L`. -/
+/-- The first moment of a function grows at most linearly, with the cutoff `L`. -/
 theorem norm_clampMul_perturb_le (hχ : 0 ≤ χ) (L : ℕ) (x : ℓ²(κ, ℂ)) (t : ℝ) :
-    ‖clampMul b q h L (V.perturb (extendL2 b B₀) hB t x)‖ ≤
-      ‖clampMul b q h L x‖ + δ * χ * |t| * ‖x‖ := by
-  have hδ0 : 0 ≤ δ := (abs_nonneg _).trans (hδ 0)
-  have h1 := UnitaryFlow.norm_apply_perturb_le hB (G := clampMul b q h L)
+    ‖clampMul b h L (V.perturb (extendL2 b B₀) hB t x)‖ ≤
+      ‖clampMul b h L x‖ + δ * χ * |t| * ‖x‖ := by
+  have h1 := UnitaryFlow.norm_apply_perturb_le hB (G := clampMul b h L)
     (hV _ L (norm_clampFun_le h L)) (x := x) (t := t) (a := δ * χ * ‖x‖) (b := 0) (by positivity)
     le_rfl fun s _ ↦ by
-      have h2 := norm_clampMul_lie_le hq hβ hδ L (V.perturb (extendL2 b B₀) hB s x)
+      have h2 := norm_clampMul_lie_le hq hβ L (V.perturb (extendL2 b B₀) hB s x)
       rwa [(V.perturb _ hB s).norm_map, ← add_zero (δ * χ * ‖x‖), ← zero_mul |s|] at h2
   refine h1.trans_eq ?_
   ring
 
-/-- The second moment of a charge grows at most quadratically, with the cutoff `L`. -/
+/-- The second moment of a function grows at most quadratically, with the cutoff `L`. -/
 theorem norm_clampMul_sq_perturb_le (hχ : 0 ≤ χ) (L : ℕ) (x : ℓ²(κ, ℂ)) (t : ℝ) :
-    ‖(clampMul b q h L * clampMul b q h L) (V.perturb (extendL2 b B₀) hB t x)‖ ≤
-      ‖(clampMul b q h L * clampMul b q h L) x‖ + 2 * (δ * χ) * |t| * ‖clampMul b q h L x‖ +
+    ‖(clampMul b h L * clampMul b h L) (V.perturb (extendL2 b B₀) hB t x)‖ ≤
+      ‖(clampMul b h L * clampMul b h L) x‖ + 2 * (δ * χ) * |t| * ‖clampMul b h L x‖ +
         ((δ * χ * |t|) ^ 2 + δ * (δ * χ) * |t|) * ‖x‖ := by
-  have hδ0 : 0 ≤ δ := (abs_nonneg _).trans (hδ 0)
-  have h1 := UnitaryFlow.norm_apply_perturb_le hB (G := clampMul b q h L * clampMul b q h L)
+  have h1 := UnitaryFlow.norm_apply_perturb_le hB (G := clampMul b h L * clampMul b h L)
     (fun t x ↦ by
-      have h3 := hV _ L (norm_clampFun_le (q := q) h L)
-      change clampMul b q h L (clampMul b q h L (V t x)) = V t (clampMul b q h L _)
-      exact (congrArg (clampMul b q h L) (h3 t x)).trans (h3 t _)) (x := x) (t := t)
-    (a := 2 * (δ * χ) * ‖clampMul b q h L x‖ + δ * (δ * χ) * ‖x‖)
+      have h3 := hV _ L (norm_clampFun_le h L)
+      change clampMul b h L (clampMul b h L (V t x)) = V t (clampMul b h L _)
+      exact (congrArg (clampMul b h L) (h3 t x)).trans (h3 t _)) (x := x) (t := t)
+    (a := 2 * (δ * χ) * ‖clampMul b h L x‖ + δ * (δ * χ) * ‖x‖)
     (b := 2 * (δ * χ) ^ 2 * ‖x‖) (by positivity) (by positivity) fun s _ ↦ by
-      have h2 := norm_clampMul_sq_lie_le hq hβ hδ L (V.perturb (extendL2 b B₀) hB s x)
+      have h2 := norm_clampMul_sq_lie_le hq hβ L (V.perturb (extendL2 b B₀) hB s x)
       rw [(V.perturb _ hB s).norm_map] at h2
       refine h2.trans ?_
       have h3 := norm_clampMul_perturb_le hq hβ hδ hV hB hχ L x s
-      calc _ ≤ 2 * (δ * χ) * (‖clampMul b q h L x‖ + δ * χ * |s| * ‖x‖) + δ * (δ * χ) * ‖x‖ := by
+      calc _ ≤ 2 * (δ * χ) * (‖clampMul b h L x‖ + δ * χ * |s| * ‖x‖) + δ * (δ * χ) * ‖x‖ := by
             gcongr
         _ = _ := by ring
   refine h1.trans_eq ?_
@@ -406,8 +410,8 @@ theorem norm_clampMul_sq_perturb_le (hχ : 0 ≤ χ) (L : ℕ) (x : ℓ²(κ, �
 omit hβ hV hB hδ hq in
 /-- The function cut off is not longer than the function. -/
 theorem norm_clampMul_le {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
-    (hh : ∀ k, |h (q k)| ≤ α * |ω k| + A) (L : ℕ) (z : (diagonalFlow ω).generatorGraph) :
-    ‖clampMul b q h L z.val.1‖ ≤ ‖graphMul b ω (fun k ↦ h (q k)) z‖ := by
+    (hh : ∀ k, |h k| ≤ α * |ω k| + A) (L : ℕ) (z : (diagonalFlow ω).generatorGraph) :
+    ‖clampMul b h L z.val.1‖ ≤ ‖graphMul b ω (h) z‖ := by
   refine norm_le_norm_of_apply_le fun k ↦ ?_
   rw [clampMul_apply, graphMul_apply hα hA hh, norm_mul, norm_mul, Complex.norm_real,
     Complex.norm_real]
@@ -416,9 +420,9 @@ theorem norm_clampMul_le {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
 omit hβ hV hB hδ hq in
 /-- The square of the function cut off is not longer than the square of the function. -/
 theorem norm_clampMul_sq_le {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
-    (hh : ∀ k, |h (q k) ^ 2| ≤ α * |ω k| + A) (L : ℕ) (z : (diagonalFlow ω).generatorGraph) :
-    ‖(clampMul b q h L * clampMul b q h L) z.val.1‖ ≤
-      ‖graphMul b ω (fun k ↦ h (q k) ^ 2) z‖ := by
+    (hh : ∀ k, |h k ^ 2| ≤ α * |ω k| + A) (L : ℕ) (z : (diagonalFlow ω).generatorGraph) :
+    ‖(clampMul b h L * clampMul b h L) z.val.1‖ ≤
+      ‖graphMul b ω (fun k ↦ h k ^ 2) z‖ := by
   refine norm_le_norm_of_apply_le fun k ↦ ?_
   rw [mul_apply_eq_comp, clampMul_apply, clampMul_apply, graphMul_apply hα hA hh, ← mul_assoc,
     norm_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
@@ -438,16 +442,16 @@ theorem extendL2_diagonalEnd_diagonalFlow (f : κ → ℂ) (C : ℝ) (hf : ∀ k
   ring
 
 omit hV in
-/-- **Growth of the first moment of a charge.** Let `U` be the evolution generated by `ω + B`, and
+/-- **Growth of the first moment of a function.** Let `U` be the evolution generated by `ω + B`, and
 let `z` be the vector `e^{iuB} e^{-irω} U(s) x`. Then
-`‖h(q) z‖ ≤ ‖h(q) x‖ + δ χ (|s| + |u|) ‖x‖`. -/
+`‖h z‖ ≤ ‖h x‖ + δ χ (|s| + |u|) ‖x‖`. -/
 theorem norm_graphMul_perturb_le (hχ : 0 ≤ χ) {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
-    (hh : ∀ k, |h (q k)| ≤ α * |ω k| + A) (x z : (diagonalFlow ω).generatorGraph) (s r u : ℝ)
+    (hh : ∀ k, |h k| ≤ α * |ω k| + A) (x z : (diagonalFlow ω).generatorGraph) (s r u : ℝ)
     (hz : UnitaryFlow.boundedFlow (extendL2 b B₀) hB u z.val.1 =
       diagonalFlow ω r ((diagonalFlow ω).perturb (extendL2 b B₀) hB s x.val.1)) :
-    ‖graphMul b ω (fun k ↦ h (q k)) z‖ ≤
-      ‖graphMul b ω (fun k ↦ h (q k)) x‖ + δ * χ * (|s| + |u|) * ‖x.val.1‖ := by
-  refine norm_le_of_eventually_eq (F := fun L ↦ clampMul b q h L z.val.1) (fun L ↦ ?_) fun k ↦ ?_
+    ‖graphMul b ω (h) z‖ ≤
+      ‖graphMul b ω (h) x‖ + δ * χ * (|s| + |u|) * ‖x.val.1‖ := by
+  refine norm_le_of_eventually_eq (F := fun L ↦ clampMul b h L z.val.1) (fun L ↦ ?_) fun k ↦ ?_
   · set y := (diagonalFlow ω).perturb (extendL2 b B₀) hB s x.val.1 with hy
     have h1 : z.val.1 = (UnitaryFlow.trivialFlow _).perturb (extendL2 b B₀) hB (-u)
         (diagonalFlow ω r y) := by
@@ -456,7 +460,7 @@ theorem norm_graphMul_perturb_le (hχ : 0 ≤ χ) {α A : ℝ} (hα : 0 ≤ α) 
     have h2 := norm_clampMul_perturb_le (V := UnitaryFlow.trivialFlow _) hq hβ hδ
       (fun _ _ _ _ _ ↦ rfl) hB hχ L (diagonalFlow ω r y) (-u)
     rw [← h1, abs_neg, (diagonalFlow ω r).norm_map, hy, LinearIsometry.norm_map, ← hy] at h2
-    have h3 : clampMul b q h L (diagonalFlow ω r y) = diagonalFlow ω r (clampMul b q h L y) :=
+    have h3 : clampMul b h L (diagonalFlow ω r y) = diagonalFlow ω r (clampMul b h L y) :=
       extendL2_diagonalEnd_diagonalFlow _ L (norm_clampFun_le h L) r y
     rw [h3, LinearIsometry.norm_map] at h2
     have h4 := norm_clampMul_perturb_le hq hβ hδ
@@ -464,29 +468,28 @@ theorem norm_graphMul_perturb_le (hχ : 0 ≤ χ) {α A : ℝ} (hα : 0 ≤ α) 
     have h5 := norm_clampMul_le (b := b) hα hA hh L x
     rw [← hy] at h4
     linarith
-  · filter_upwards [eventually_ge_atTop ⌈|h (q k)|⌉₊] with L hL
+  · filter_upwards [eventually_ge_atTop ⌈|h k|⌉₊] with L hL
     rw [clampMul_apply, clampFun_eq (Nat.ceil_le.1 hL), graphMul_apply hα hA hh]
 
 omit hV in
-/-- **Growth of the second moment of a charge**: for `z = U(s) x`,
-`‖h(q)² z‖ ≤ ‖h(q)² x‖ + 2 δ χ |s| ‖h(q) x‖ + ((δ χ s)² + δ² χ |s|) ‖x‖`. -/
+/-- **Growth of the second moment of a function**: for `z = U(s) x`,
+`‖h² z‖ ≤ ‖h² x‖ + 2 δ χ |s| ‖h x‖ + ((δ χ s)² + δ² χ |s|) ‖x‖`. -/
 theorem norm_graphMul_sq_perturb_le (hχ : 0 ≤ χ) {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
-    (hh : ∀ k, |h (q k)| ≤ α * |ω k| + A) (hh2 : ∀ k, |h (q k) ^ 2| ≤ α * |ω k| + A)
+    (hh : ∀ k, |h k| ≤ α * |ω k| + A) (hh2 : ∀ k, |h k ^ 2| ≤ α * |ω k| + A)
     (x z : (diagonalFlow ω).generatorGraph) (s : ℝ)
     (hz : z.val.1 = (diagonalFlow ω).perturb (extendL2 b B₀) hB s x.val.1) :
-    ‖graphMul b ω (fun k ↦ h (q k) ^ 2) z‖ ≤ ‖graphMul b ω (fun k ↦ h (q k) ^ 2) x‖ +
-      2 * (δ * χ) * |s| * ‖graphMul b ω (fun k ↦ h (q k)) x‖ +
+    ‖graphMul b ω (fun k ↦ h k ^ 2) z‖ ≤ ‖graphMul b ω (fun k ↦ h k ^ 2) x‖ +
+      2 * (δ * χ) * |s| * ‖graphMul b ω (h) x‖ +
         ((δ * χ * |s|) ^ 2 + δ * (δ * χ) * |s|) * ‖x.val.1‖ := by
-  have hδ0 : 0 ≤ δ := (abs_nonneg _).trans (hδ 0)
   refine norm_le_of_eventually_eq
-    (F := fun L ↦ (clampMul b q h L * clampMul b q h L) z.val.1) (fun L ↦ ?_) fun k ↦ ?_
+    (F := fun L ↦ (clampMul b h L * clampMul b h L) z.val.1) (fun L ↦ ?_) fun k ↦ ?_
   · rw [hz]
     refine (norm_clampMul_sq_perturb_le hq hβ hδ extendL2_diagonalEnd_diagonalFlow hB hχ L
       x.val.1 s).trans ?_
     have h1 := norm_clampMul_le (b := b) hα hA hh L x
     have h2 := norm_clampMul_sq_le (b := b) hα hA hh2 L x
     gcongr
-  · filter_upwards [eventually_ge_atTop ⌈|h (q k)|⌉₊] with L hL
+  · filter_upwards [eventually_ge_atTop ⌈|h k|⌉₊] with L hL
     rw [mul_apply_eq_comp, clampMul_apply, clampMul_apply, clampFun_eq (Nat.ceil_le.1 hL),
       graphMul_apply hα hA hh2, ← mul_assoc]
     push_cast

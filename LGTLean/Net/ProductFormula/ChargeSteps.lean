@@ -11,27 +11,32 @@ import LGTLean.Net.ProductFormula.MomentGrowth
 
 Let `H = D + ∑_a T_a` on the square-summable functions of a set of configurations, where
 
-* `D = ∑_i F_i(q_i)` is a sum of functions, bounded or not, of integer charges `q_i` of the
-  configurations, and
-* the terms `T_a` are symmetric, bounded by `c_a`, and change every charge by at most one; only the
-  terms `a ∈ r_i` change the charge `q_i` (`ManyBody.ChargeSteps`).
+* `D = ∑_i E_i` is a sum of real functions of the configurations, bounded or not, in general
+  functions of charges, and
+* the terms `T_a` are symmetric and bounded by `c_a`, and only the terms `a ∈ r_i` change `E_i`,
+  with a derivative `h_i` and a curvature `σ_i` (`ManyBody.IsEnergyStep`, `ManyBody.ChargeSteps`).
 
-In a lattice gauge theory `D` is the electric energy with the masses, the charges are the fluxes of
-the links and the occupations of the sites, and the terms are the loops and the hopping terms. This
-file bounds the error of the product formulas over `D` and `B = ∑_a T_a`, for every state in the
-domain of `D` and without a cutoff. Let `h_i = (F_i(n + 1) - F_i(n - 1)) / 2` be the central
-difference, let `σ_i` bound half the second difference `(F_i(n + 1) - 2 F_i(n) + F_i(n - 1)) / 2`,
-and let `χ_i = ∑_{a ∈ r_i} c_a`, the constant that also governs the leakage of the charge `q_i`. For
-`F_i = (g²/2) n²` one has `h_i = g² n` and `σ_i = g² / 2`.
+There are two families of examples. If `E_i = a_i q_i² + a'_i q_i + a''_i` for a real charge `q_i`
+that the terms change by at most `m_i`, then `h_i = m_i (2 a_i q_i + a'_i)` and `σ_i = m_i² |a_i|`
+(`ManyBody.chargeSteps_quadratic`). The charge need not be an integer, so that background fields and
+the weights of a compact group are included. If `E_i = F_i(q_i)` for an integer charge that the
+terms change by at most one, then `h_i` is the central difference `(F_i(n + 1) - F_i(n - 1)) / 2`
+and `σ_i` bounds half the second difference (`ManyBody.chargeSteps_int`). In a lattice gauge theory
+`D` is the electric energy with the masses, the charges are the fluxes of the links and the
+occupations of the sites, and the terms are the loops and the hopping terms.
+
+This file bounds the error of the product formulas over `D` and `B = ∑_a T_a`, for every state in
+the domain of `D` and without a cutoff. Let `χ_i = ∑_{a ∈ r_i} c_a`, the constant that also governs
+the leakage of the charge `q_i`.
 
 * First order (`ManyBody.ChargeSteps.norm_lieStep_iterate_sub_le`): the error of `N` steps is at
-  most `∑_i χ_i (‖h_i(q_i) ψ‖ + σ_i (1 + 2 χ_i |t|) ‖ψ‖) t² / (2 N)`.
+  most `∑_i χ_i (‖h_i ψ‖ + σ_i (1 + 2 χ_i |t|) ‖ψ‖) t² / (2 N)`.
 * Second order (`ManyBody.ChargeSteps.norm_strangStep_iterate_sub_le`): the error is of order
-  `|t|³ / N²`, with a constant that is a sum over the charges of `χ_i` times moments of `h_i(q_i)`
-  of order at most two.
+  `|t|³ / N²`, with a constant that is a sum over `i` of `χ_i` times moments of `h_i` of order at
+  most two.
 
-Both constants are sums over the charges of quantities of one charge. For a state whose moments of
-each charge are bounded they are proportional to the number of charges, and not to its square.
+Both constants are sums over `i` of quantities of one charge. For a state whose moments of each
+charge are bounded they are proportional to the number of charges, and not to its square.
 
 The double commutator `[B, [D, B]]` need not be bounded: a hopping term does not commute with the
 loops around its link, and their commutator is multiplied by the flux. It is bounded relative to the
@@ -50,164 +55,178 @@ namespace ManyBody
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M} {ω : κ → ℝ}
   {I τ : Type*} [Fintype τ]
 
-/-- **The terms `T` change the charges `q` by at most one**, and only the terms in `r i` change the
-charge `q i`. -/
-structure ChargeSteps (b : Module.Basis κ ℂ M) (T : τ → Module.End ℂ M) (q : I → κ → ℤ)
-    (r : I → Finset τ) : Prop where
-  /-- Every term changes every charge by at most one. -/
-  isStep : ∀ a i, IsStep b (q i) (T a)
-  /-- The terms outside `r i` do not change the charge `q i`. -/
-  eq_of_notMem : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k
+/-- **An energy of charges and terms that change them by bounded amounts.** The energies `E i` have
+the derivatives `h i` and the curvatures `σ i` along the terms in `r i`
+(`ManyBody.IsEnergyStep`), and the other terms change neither `E i` nor `h i`. -/
+structure ChargeSteps (b : Module.Basis κ ℂ M) (T : τ → Module.End ℂ M) (E h : I → κ → ℝ)
+    (σ : I → ℝ) (r : I → Finset τ) : Prop where
+  /-- The curvatures are nonnegative. -/
+  nonneg : ∀ i, 0 ≤ σ i
+  /-- The terms in `r i` change the energy `E i` with the derivative `h i`. -/
+  step : ∀ i, ∀ a ∈ r i, IsEnergyStep b (E i) (h i) (σ i) (T a)
+  /-- The terms outside `r i` do not change `E i` and `h i`. -/
+  eq_of_notMem : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → E i j = E i k ∧ h i j = h i k
 
 variable {H : Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ}
 
-/-- The matrix elements of a symmetric term are symmetric. -/
-theorem IsDiagonalAddTerms.repr_ne_zero_symm (h : IsDiagonalAddTerms b H ω T c) {a : τ} {k j : κ}
-    (hj : b.repr (T a (b k)) j ≠ 0) : b.repr (T a (b j)) k ≠ 0 := fun h0 ↦ hj (by
-  rw [← basisInner_basis_left, ← h.symm, ← star_basisInner, basisInner_basis_left, h0, star_zero])
-
-/-- **A height is a charge**: if the symmetric terms in `r i` raise the height `f i` by at most one
-and the others do not raise it, then they change it by at most one, and not at all. -/
-theorem IsDiagonalAddTerms.chargeSteps_of_isHeight (h : IsDiagonalAddTerms b H ω T c)
-    {f : I → κ → ℕ} {r : I → Finset τ} (hf : ∀ i, IsHeight b T (f i) (r i)) :
-    ChargeSteps b T (fun i k ↦ (f i k : ℤ)) r := by
-  have h1 : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → f i j = f i k := fun i a ha k j hj ↦
-    le_antisymm ((hf i).le_of_notMem a ha k j hj)
-      ((hf i).le_of_notMem a ha j k (h.repr_ne_zero_symm hj))
-  refine ⟨fun a i k j hj ↦ ?_, fun i a ha k j hj ↦ by exact_mod_cast h1 i a ha k j hj⟩
-  by_cases ha : a ∈ r i
-  · have h2 := (hf i).le_of_mem a ha k j hj
-    have h3 := (hf i).le_of_mem a ha j k (h.repr_ne_zero_symm hj)
-    rw [abs_le]
-    omega
-  · rw [h1 i a ha k j hj]; simp
+omit [Fintype τ] in
+/-- **Quadratic energies of real charges** `E_i = a_i q_i² + a'_i q_i + a''_i`, for charges `q_i`
+that the terms in `r i` change by at most `m_i`. The derivative is `m_i (2 a_i q_i + a'_i)` and the
+curvature `m_i² |a_i|`. -/
+theorem chargeSteps_quadratic {q : I → κ → ℝ} {r : I → Finset τ} {m : I → ℝ} (hm : ∀ i, 0 < m i)
+    (hq : ∀ i, ∀ a ∈ r i, IsStep b (q i) (m i) (T a))
+    (h0 : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k) (a a' a'' : I → ℝ) :
+    ChargeSteps b T (fun i k ↦ a i * q i k ^ 2 + a' i * q i k + a'' i)
+      (fun i k ↦ m i * (2 * a i * q i k + a' i)) (fun i ↦ m i ^ 2 * |a i|) r where
+  nonneg i := by positivity
+  step i t ht := isEnergyStep_quadratic (hm i) (hq i t ht) _ _ _
+  eq_of_notMem i t ht k j hj := by rw [h0 i t ht k j hj]; exact ⟨rfl, rfl⟩
 
 omit [Fintype τ] in
-/-- **Charges from heights**: if for every `n` the distance of the charge `q i` to `n` is raised by
-the terms in `r i` by at most one, and not by the others, then the terms in `r i` change the charge
-by at most one, and the others do not change it. -/
-theorem chargeSteps_of_isHeight_natAbs {q : I → κ → ℤ} {r : I → Finset τ}
-    (hf : ∀ i (n : ℤ), IsHeight b T (fun k ↦ (q i k - n).natAbs) (r i)) : ChargeSteps b T q r := by
-  have h1 : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k := by
-    intro i a ha k j hj
-    have := (hf i (q i k)).le_of_notMem a ha k j hj
-    omega
-  refine ⟨fun a i k j hj ↦ ?_, h1⟩
-  by_cases ha : a ∈ r i
-  · have := (hf i (q i k)).le_of_mem a ha k j hj
+/-- **Functions of integer charges** `E_i = F_i(q_i)`, for charges `q_i` that the terms in `r i`
+change by at most one. The derivative is the central difference, and the curvature bounds half the
+second difference. -/
+theorem chargeSteps_int {q : I → κ → ℤ} {r : I → Finset τ}
+    (hq : ∀ i, ∀ a ∈ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → |q i j - q i k| ≤ 1)
+    (h0 : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k) {F : I → ℤ → ℝ}
+    {σ : I → ℝ} (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i) :
+    ChargeSteps b T (fun i k ↦ F i (q i k)) (fun i k ↦ centralDiff (F i) (q i k)) σ r where
+  nonneg i := (abs_nonneg _).trans (hσ i 0)
+  step i t ht := isEnergyStep_int (hq i t ht) (hσ i)
+  eq_of_notMem i t ht k j hj := by rw [h0 i t ht k j hj]; exact ⟨rfl, rfl⟩
+
+omit [Fintype τ] in
+/-- **Charges from heights**: if for every `n` the distance of the charge `q` to `n` is raised by
+the terms in `s` by at most one, and not by the others, then the terms in `s` change the charge by
+at most one, and the others do not change it. -/
+theorem abs_sub_le_of_isHeight_natAbs {q : κ → ℤ} {s : Finset τ}
+    (hf : ∀ n : ℤ, IsHeight b T (fun k ↦ (q k - n).natAbs) s) :
+    (∀ a ∈ s, ∀ k j, b.repr (T a (b k)) j ≠ 0 → |q j - q k| ≤ 1) ∧
+      ∀ a ∉ s, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q j = q k := by
+  refine ⟨fun a ha k j hj ↦ ?_, fun a ha k j hj ↦ ?_⟩
+  · have := (hf (q k)).le_of_mem a ha k j hj
     rw [abs_le]
     omega
-  · rw [h1 i a ha k j hj]; simp
+  · have := (hf (q k)).le_of_notMem a ha k j hj
+    omega
 
 namespace ChargeSteps
 
-variable [Fintype I] {q : I → κ → ℤ} {r : I → Finset τ} (hs : ChargeSteps b T q r)
-  (hH : IsDiagonalAddTerms b H ω T c) {F : I → ℤ → ℝ} (hω : ∀ k, ω k = ∑ i, F i (q i k))
-  {σ : I → ℝ} (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i)
+variable [Fintype I] {E h : I → κ → ℝ} {σ : I → ℝ} {r : I → Finset τ}
+  (hs : ChargeSteps b T E h σ r) (hH : IsDiagonalAddTerms b H ω T c) (hω : ∀ k, ω k = ∑ i, E i k)
+
+omit [Fintype τ] [Fintype I] in
+include hs in
+/-- Every term changes every energy as in `ManyBody.IsEnergyStep`. -/
+theorem isEnergyStep (i : I) (a : τ) : IsEnergyStep b (E i) (h i) (σ i) (T a) := by
+  by_cases ha : a ∈ r i
+  · exact hs.step i a ha
+  · exact isEnergyStep_of_eq (hs.nonneg i) (fun k j hj ↦ (hs.eq_of_notMem i a ha k j hj).1)
+      fun k j hj ↦ (hs.eq_of_notMem i a ha k j hj).2
 
 /-! ### Commutators on the span of the basis -/
 
 section Commutators
 
-/-- The moment `‖h_i(q_i) φ‖` of the central difference `h_i` of `F_i`. -/
-private def mom (b : Module.Basis κ ℂ M) (q : I → κ → ℤ) (F : I → ℤ → ℝ) (i : I) (φ : M) : ℝ :=
-  ‖toL2 b (diagonalEnd b (fun k ↦ (centralDiff (F i) (q i k) : ℂ)) φ)‖
+/-- The moment `‖h_i φ‖`. -/
+private def mom (b : Module.Basis κ ℂ M) (h : I → κ → ℝ) (i : I) (φ : M) : ℝ :=
+  ‖toL2 b (diagonalEnd b (fun k ↦ (h i k : ℂ)) φ)‖
 
-/-- The moment `‖h_i(q_i)² φ‖`. -/
-private def mom2 (b : Module.Basis κ ℂ M) (q : I → κ → ℤ) (F : I → ℤ → ℝ) (i : I) (φ : M) : ℝ :=
-  ‖toL2 b (diagonalEnd b (fun k ↦ ((centralDiff (F i) (q i k) ^ 2 : ℝ) : ℂ)) φ)‖
+/-- The moment `‖h_i² φ‖`. -/
+private def mom2 (b : Module.Basis κ ℂ M) (h : I → κ → ℝ) (i : I) (φ : M) : ℝ :=
+  ‖toL2 b (diagonalEnd b (fun k ↦ ((h i k ^ 2 : ℝ) : ℂ)) φ)‖
 
 omit [Fintype τ] [Fintype I] in
-private theorem mom_apply_le (hs : ChargeSteps b T q r) (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i)
-    {a : τ} {C : ℝ} (hT : IsL2Bounded b (T a) C) (i : I) (φ : M) :
-    mom b q F i (T a φ) ≤ C * (mom b q F i φ + 2 * σ i * ‖toL2 b φ‖) := by
-  have h1 := (hs.isStep a i).isL2Bounded_lie hT (F := centralDiff (F i))
-    (abs_centralDiff_add_one_sub_le (hσ i)) φ
-  set G := diagonalEnd b fun k ↦ (centralDiff (F i) (q i k) : ℂ) with hG
+private theorem mom_apply_le (hs : ChargeSteps b T E h σ r)
+    {a : τ} {C : ℝ} (hC : 0 ≤ C) (hT : IsL2Bounded b (T a) C) (i : I) (φ : M) :
+    mom b h i (T a φ) ≤ C * (mom b h i φ + 2 * σ i * ‖toL2 b φ‖) := by
+  have hσ := hs.nonneg i
+  have h1 := (hs.isEnergyStep i a).isStep.isL2Bounded_lie (by positivity) hC hT φ
+  set G := diagonalEnd b fun k ↦ (h i k : ℂ) with hG
   have h2 : G (T a φ) = T a (G φ) + ⁅G, T a⁆ φ := by
     rw [Ring.lie_def, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
       add_sub_cancel]
   change ‖toL2 b (G (T a φ))‖ ≤ _
   rw [h2, map_add]
   refine (norm_add_le _ _).trans ((add_le_add (hT (G φ)) h1).trans_eq ?_)
-  change C * mom b q F i φ + _ = _
+  change C * mom b h i φ + _ = _
   ring
 
 omit [Fintype I] in
 private theorem mom_mul_le (i j : I) (φ : M) :
     ‖toL2 b (diagonalEnd b (fun k ↦
-      ((centralDiff (F j) (q j k) * centralDiff (F i) (q i k) : ℝ) : ℂ)) φ)‖ ≤
-      (mom2 b q F i φ + mom2 b q F j φ) / 2 := by
-  have h1 : (diagonalEnd b fun k ↦ (((centralDiff (F i) (q i k) ^ 2 +
-      centralDiff (F j) (q j k) ^ 2) / 2 : ℝ) : ℂ)) = ((1 / 2 : ℝ) : ℂ) •
-      ((diagonalEnd b fun k ↦ ((centralDiff (F i) (q i k) ^ 2 : ℝ) : ℂ)) +
-        diagonalEnd b fun k ↦ ((centralDiff (F j) (q j k) ^ 2 : ℝ) : ℂ)) := b.ext fun k ↦ by
+      ((h j k * h i k : ℝ) : ℂ)) φ)‖ ≤
+      (mom2 b h i φ + mom2 b h j φ) / 2 := by
+  have h1 : (diagonalEnd b fun k ↦ (((h i k ^ 2 +
+      h j k ^ 2) / 2 : ℝ) : ℂ)) = ((1 / 2 : ℝ) : ℂ) •
+      ((diagonalEnd b fun k ↦ ((h i k ^ 2 : ℝ) : ℂ)) +
+        diagonalEnd b fun k ↦ ((h j k ^ 2 : ℝ) : ℂ)) := b.ext fun k ↦ by
     rw [LinearMap.smul_apply, LinearMap.add_apply, diagonalEnd_basis, diagonalEnd_basis,
       diagonalEnd_basis, ← add_smul, smul_smul]
     congr 1
     push_cast
     ring
-  refine (norm_toL2_diagonalEnd_mono (g := fun k ↦ (((centralDiff (F i) (q i k) ^ 2 +
-      centralDiff (F j) (q j k) ^ 2) / 2 : ℝ) : ℂ)) (fun k ↦ ?_) φ).trans ?_
+  refine (norm_toL2_diagonalEnd_mono (g := fun k ↦ (((h i k ^ 2 +
+      h j k ^ 2) / 2 : ℝ) : ℂ)) (fun k ↦ ?_) φ).trans ?_
   · rw [Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ _ / 2), ← sq_abs (centralDiff (F i) _),
-      ← sq_abs (centralDiff (F j) _)]
-    linarith [sq_nonneg (|centralDiff (F i) (q i k)| - |centralDiff (F j) (q j k)|)]
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ _ / 2), ← sq_abs (h i _),
+      ← sq_abs (h j _)]
+    linarith [sq_nonneg (|h i k| - |h j k|)]
   · rw [h1, LinearMap.smul_apply, map_smul, norm_smul, Complex.norm_real, LinearMap.add_apply,
       map_add, Real.norm_of_nonneg (by norm_num)]
-    calc _ ≤ 1 / 2 * (mom2 b q F i φ + mom2 b q F j φ) := by gcongr; exact norm_add_le _ _
+    calc _ ≤ 1 / 2 * (mom2 b h i φ + mom2 b h j φ) := by gcongr; exact norm_add_le _ _
       _ = _ := by ring
 
 include hs hω
 
 /-- `[D, B] = ∑_i ∑_{a ∈ r_i} [F_i(q_i), T_a]`. -/
 theorem lie_diagonalEnd_sum : ⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆ =
-    ∑ i, ∑ a ∈ r i, ⁅diagonalEnd b fun k ↦ (F i (q i k) : ℂ), T a⁆ := by
-  have h1 : (fun k ↦ (ω k : ℂ)) = fun k ↦ ∑ i, (F i (q i k) : ℂ) := funext fun k ↦ by
+    ∑ i, ∑ a ∈ r i, ⁅diagonalEnd b fun k ↦ (E i k : ℂ), T a⁆ := by
+  have h1 : (fun k ↦ (ω k : ℂ)) = fun k ↦ ∑ i, (E i k : ℂ) := funext fun k ↦ by
     rw [hω]; push_cast; rfl
   rw [h1, diagonalEnd_sum, ProductFormula.finset_sum_lie]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [ProductFormula.lie_finset_sum]
   exact (Finset.sum_subset (Finset.subset_univ _) fun a _ ha ↦
-    lie_diagonalEnd_eq_zero (hs.eq_of_notMem i a ha) (F i)).symm
+    lie_diagonalEnd_eq_zero fun k j hj ↦ (hs.eq_of_notMem i a ha k j hj).1).symm
 
 variable (hc : ∀ a, 0 ≤ c a) (hT : ∀ a, IsL2Bounded b (T a) (c a))
 
-include hσ hc hT
+include hc hT
 
 private theorem norm_lie_le (φ : M) :
     ‖toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆ φ)‖ ≤
-      ∑ i, (∑ a ∈ r i, c a) * (mom b q F i φ + σ i * ‖toL2 b φ‖) := by
+      ∑ i, (∑ a ∈ r i, c a) * (mom b h i φ + σ i * ‖toL2 b φ‖) := by
   rw [hs.lie_diagonalEnd_sum hω, LinearMap.sum_apply, map_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [LinearMap.sum_apply, map_sum, Finset.sum_mul]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ ↦
-    (hs.isStep a i).norm_lie_diagonalEnd_le (hc a) (hT a) (hσ i) φ)
+    (hs.isEnergyStep i a).norm_lie_diagonalEnd_le (hs.nonneg i) (hc a) (hT a) φ)
 
 private theorem norm_lie_lie_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     (hL : ∀ a, (Finset.univ.filter fun i ↦ a ∈ r i).card ≤ L)
     (hsσ : ∀ a, ∑ i with a ∈ r i, σ i ≤ s) (φ : M) :
     ‖toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ), ⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆⁆ φ)‖ ≤
-      ∑ i, (∑ a ∈ r i, c a) * (L * mom2 b q F i φ + 2 * s * mom b q F i φ +
+      ∑ i, (∑ a ∈ r i, c a) * (L * mom2 b h i φ + 2 * s * mom b h i φ +
         s * σ i * ‖toL2 b φ‖) := by
-  have hσ0 : ∀ i, 0 ≤ σ i := fun i ↦ (abs_nonneg _).trans (hσ i 0)
-  have hm : ∀ i, 0 ≤ mom b q F i φ := fun i ↦ norm_nonneg _
-  have hm2 : ∀ i, 0 ≤ mom2 b q F i φ := fun i ↦ norm_nonneg _
+  have hσ0 := hs.nonneg
+  have hm : ∀ i, 0 ≤ mom b h i φ := fun i ↦ norm_nonneg _
+  have hm2 : ∀ i, 0 ≤ mom2 b h i φ := fun i ↦ norm_nonneg _
   -- the double commutator with the charges `i` and `j` of the term `a`
-  set X : τ → I → I → ℝ := fun a i j ↦ c a * ((mom2 b q F i φ + mom2 b q F j φ) / 2 +
-    σ j * mom b q F i φ + σ i * mom b q F j φ + σ i * σ j * ‖toL2 b φ‖) with hX
-  have h1 : (fun k ↦ (ω k : ℂ)) = fun k ↦ ∑ i, (F i (q i k) : ℂ) := funext fun k ↦ by
+  set X : τ → I → I → ℝ := fun a i j ↦ c a * ((mom2 b h i φ + mom2 b h j φ) / 2 +
+    σ j * mom b h i φ + σ i * mom b h j φ + σ i * σ j * ‖toL2 b φ‖) with hX
+  have h1 : (fun k ↦ (ω k : ℂ)) = fun k ↦ ∑ i, (E i k : ℂ) := funext fun k ↦ by
     rw [hω]; push_cast; rfl
   have h2 : ∀ i, ∀ a, ⁅diagonalEnd b fun k ↦ (ω k : ℂ),
-      ⁅diagonalEnd b fun k ↦ (F i (q i k) : ℂ), T a⁆⁆ =
-        ∑ j with a ∈ r j, ⁅diagonalEnd b fun k ↦ (F j (q j k) : ℂ),
-          ⁅diagonalEnd b fun k ↦ (F i (q i k) : ℂ), T a⁆⁆ := by
+      ⁅diagonalEnd b fun k ↦ (E i k : ℂ), T a⁆⁆ =
+        ∑ j with a ∈ r j, ⁅diagonalEnd b fun k ↦ (E j k : ℂ),
+          ⁅diagonalEnd b fun k ↦ (E i k : ℂ), T a⁆⁆ := by
     intro i a
     rw [h1, diagonalEnd_sum, ProductFormula.finset_sum_lie]
     refine (Finset.sum_subset (Finset.subset_univ _) fun j _ hj ↦
-      lie_diagonalEnd_eq_zero (fun k l hl ↦ ?_) (F j)).symm
+      lie_diagonalEnd_eq_zero fun k l hl ↦ ?_).symm
     rw [repr_lie_diagonalEnd] at hl
-    exact hs.eq_of_notMem j a (by simpa using hj) k l (right_ne_zero_of_mul hl)
+    exact (hs.eq_of_notMem j a (by simpa using hj) k l (right_ne_zero_of_mul hl)).1
   have h3 : ‖toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ),
       ⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆⁆ φ)‖ ≤
       ∑ i, ∑ a ∈ r i, ∑ j with a ∈ r j, X a i j := by
@@ -217,9 +236,9 @@ private theorem norm_lie_lie_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ ↦ ?_)
     rw [h2, LinearMap.sum_apply, map_sum]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-    refine ((hs.isStep a i).norm_lie_lie_diagonalEnd_le (hs.isStep a j) (hc a) (hT a) (hσ i)
-      (hσ j) φ).trans (mul_le_mul_of_nonneg_left ?_ (hc a))
-    change _ + σ j * mom b q F i φ + σ i * mom b q F j φ + _ ≤ _
+    refine ((hs.isEnergyStep i a).norm_lie_lie_diagonalEnd_le (hs.isEnergyStep j a) (hs.nonneg i)
+      (hs.nonneg j) (hc a) (hT a) φ).trans (mul_le_mul_of_nonneg_left ?_ (hc a))
+    change _ + σ j * mom b h i φ + σ i * mom b h j φ + _ ≤ _
     gcongr
     exact mom_mul_le i j φ
   -- exchange the sums over the charges and the terms
@@ -230,8 +249,8 @@ private theorem norm_lie_lie_le [DecidableEq τ] {L : ℕ} {s : ℝ}
   rw [h4, h4]
   refine Finset.sum_le_sum fun a _ ↦ ?_
   set S := Finset.univ.filter fun i ↦ a ∈ r i with hS
-  have h5 : ∑ i ∈ S, ∑ j ∈ S, X a i j = ∑ i ∈ S, c a * (S.card * mom2 b q F i φ +
-      2 * (∑ j ∈ S, σ j) * mom b q F i φ + (∑ j ∈ S, σ j) * σ i * ‖toL2 b φ‖) := by
+  have h5 : ∑ i ∈ S, ∑ j ∈ S, X a i j = ∑ i ∈ S, c a * (S.card * mom2 b h i φ +
+      2 * (∑ j ∈ S, σ j) * mom b h i φ + (∑ j ∈ S, σ j) * σ i * ‖toL2 b φ‖) := by
     simp only [hX, ← Finset.mul_sum]
     congr 1
     simp only [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum, ← Finset.sum_mul,
@@ -248,31 +267,31 @@ private theorem norm_lie_sum_lie_le {rel : τ → Finset τ} {g : ℝ}
     (hcomm : ∀ a, ∀ a' ∉ rel a, Commute (T a') (T a) ∧ ∀ i, a ∈ r i → a' ∉ r i)
     (hg : ∀ a, ∑ a' ∈ rel a, c a' ≤ g) (φ : M) :
     ‖toL2 b (⁅∑ a, T a, ⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆⁆ φ)‖ ≤
-      2 * g * ∑ i, (∑ a ∈ r i, c a) * (mom b q F i φ + 2 * σ i * ‖toL2 b φ‖) := by
-  have hσ0 : ∀ i, 0 ≤ σ i := fun i ↦ (abs_nonneg _).trans (hσ i 0)
-  have hm : ∀ i φ, 0 ≤ mom b q F i φ := fun i φ ↦ norm_nonneg _
+      2 * g * ∑ i, (∑ a ∈ r i, c a) * (mom b h i φ + 2 * σ i * ‖toL2 b φ‖) := by
+  have hσ0 := hs.nonneg
+  have hm : ∀ i φ, 0 ≤ mom b h i φ := fun i φ ↦ norm_nonneg _
   rw [hs.lie_diagonalEnd_sum hω, ProductFormula.lie_finset_sum, LinearMap.sum_apply, map_sum,
     Finset.mul_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [ProductFormula.lie_finset_sum, LinearMap.sum_apply, map_sum, Finset.sum_mul, Finset.mul_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a ha ↦ ?_)
-  set Y := ⁅diagonalEnd b fun k ↦ (F i (q i k) : ℂ), T a⁆ with hY
+  set Y := ⁅diagonalEnd b fun k ↦ (E i k : ℂ), T a⁆ with hY
   have h1 : ⁅∑ a, T a, Y⁆ = ∑ a' ∈ rel a, ⁅T a', Y⁆ := by
     rw [ProductFormula.finset_sum_lie]
     refine (Finset.sum_subset (Finset.subset_univ _) fun a' _ ha' ↦ ?_).symm
     obtain ⟨h2, h3⟩ := hcomm a a' ha'
-    have h4 := lie_diagonalEnd_eq_zero (hs.eq_of_notMem i a' (h3 i ha)) (F i)
+    have h4 := lie_diagonalEnd_eq_zero fun k j hj ↦ (hs.eq_of_notMem i a' (h3 i ha) k j hj).1
     rw [hY, ProductFormula.ring_lie_comm, ProductFormula.ring_lie_lie_eq_zero_of_commute
       (commute_iff_lie_eq.2 h4) h2.symm, neg_zero]
   have h2 : ∀ a', ‖toL2 b (⁅T a', Y⁆ φ)‖ ≤
-      2 * c a' * (c a * (mom b q F i φ + 2 * σ i * ‖toL2 b φ‖)) := fun a' ↦ by
-    have hYb : ∀ φ, ‖toL2 b (Y φ)‖ ≤ c a * (mom b q F i φ + σ i * ‖toL2 b φ‖) := fun φ ↦
-      (hs.isStep a i).norm_lie_diagonalEnd_le (hc a) (hT a) (hσ i) φ
+      2 * c a' * (c a * (mom b h i φ + 2 * σ i * ‖toL2 b φ‖)) := fun a' ↦ by
+    have hYb : ∀ φ, ‖toL2 b (Y φ)‖ ≤ c a * (mom b h i φ + σ i * ‖toL2 b φ‖) := fun φ ↦
+      (hs.isEnergyStep i a).norm_lie_diagonalEnd_le (hs.nonneg i) (hc a) (hT a) φ
     rw [Ring.lie_def, LinearMap.sub_apply, map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
-    have h5 := mom_apply_le hs hσ (hT a') i φ
+    have h5 := mom_apply_le hs (hc a') (hT a') i φ
     have := hc a; have := hc a'; have := hσ0 i; have := hm i φ
-    calc _ ≤ c a' * (c a * (mom b q F i φ + σ i * ‖toL2 b φ‖)) +
-          c a * (c a' * (mom b q F i φ + 2 * σ i * ‖toL2 b φ‖) + σ i * (c a' * ‖toL2 b φ‖)) := by
+    calc _ ≤ c a' * (c a * (mom b h i φ + σ i * ‖toL2 b φ‖)) +
+          c a * (c a' * (mom b h i φ + 2 * σ i * ‖toL2 b φ‖) + σ i * (c a' * ‖toL2 b φ‖)) := by
           refine (norm_sub_le _ _).trans (add_le_add ((hT a' _).trans ?_) ((hYb _).trans ?_))
           · exact mul_le_mul_of_nonneg_left (hYb φ) (hc a')
           · gcongr
@@ -292,31 +311,31 @@ end Commutators
 section Main
 
 variable {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
-  (hrel : ∀ i k, centralDiff (F i) (q i k) ^ 2 ≤ α * |ω k| + A)
+  (hrel : ∀ i k, h i k ^ 2 ≤ α * |ω k| + A)
 
-variable (b ω q F) in
-/-- **The moment `‖h_i(q_i) x‖`** of a state `x` in the domain of `ω`, where `h_i` is the central
-difference of `F_i`. -/
+variable (b ω h) in
+/-- **The moment `‖h_i x‖`** of the derivative `h_i` of the energy `E_i`, for a state `x` in the
+domain of `ω`. -/
 def moment (i : I) (x : (diagonalFlow ω).generatorGraph) : ℝ :=
-  ‖graphMul b ω (fun k ↦ centralDiff (F i) (q i k)) x‖
+  ‖graphMul b ω (h i) x‖
 
-variable (b ω q F) in
-/-- **The second moment `‖h_i(q_i)² x‖`** of a state `x` in the domain of `ω`. -/
+variable (b ω h) in
+/-- **The second moment `‖h_i² x‖`** of a state `x` in the domain of `ω`. -/
 def moment₂ (i : I) (x : (diagonalFlow ω).generatorGraph) : ℝ :=
-  ‖graphMul b ω (fun k ↦ centralDiff (F i) (q i k) ^ 2) x‖
+  ‖graphMul b ω (fun k ↦ h i k ^ 2) x‖
 
 omit [Fintype I] in
 include hrel in
-private theorem abs_centralDiff_le (i : I) (k : κ) :
-    |centralDiff (F i) (q i k)| ≤ α * |ω k| + (A + 1) := by
+private theorem abs_deriv_le (i : I) (k : κ) :
+    |h i k| ≤ α * |ω k| + (A + 1) := by
   have h1 := hrel i k
   rw [← sq_abs] at h1
-  nlinarith [sq_nonneg (|centralDiff (F i) (q i k)| - 1), abs_nonneg (centralDiff (F i) (q i k))]
+  nlinarith [sq_nonneg (|h i k| - 1), abs_nonneg (h i k)]
 
 omit [Fintype I] in
 include hrel in
-private theorem abs_centralDiff_sq_le (i : I) (k : κ) :
-    |centralDiff (F i) (q i k) ^ 2| ≤ α * |ω k| + (A + 1) := by
+private theorem sq_abs_le (i : I) (k : κ) :
+    |h i k ^ 2| ≤ α * |ω k| + (A + 1) := by
   rw [abs_of_nonneg (sq_nonneg _)]
   linarith [hrel i k]
 
@@ -325,51 +344,52 @@ include hα hA hrel in
 /-- **The moments of a finite superposition** are computed on the span of the basis. -/
 theorem moment_toGraph {D : Module.End ℂ M}
     (hD : (diagonalFlow ω).IsInvariantCore (toL2 b) D) (i : I) (φ : M) :
-    moment b ω q F i (hD.toGraph φ) =
-      ‖toL2 b (diagonalEnd b (fun k ↦ (centralDiff (F i) (q i k) : ℂ)) φ)‖ := by
-  rw [moment, graphMul_toGraph hα (by linarith) (abs_centralDiff_le hrel i)]
+    moment b ω h i (hD.toGraph φ) =
+      ‖toL2 b (diagonalEnd b (fun k ↦ (h i k : ℂ)) φ)‖ := by
+  rw [moment, graphMul_toGraph hα (by linarith) (abs_deriv_le hrel i)]
 
 omit [Fintype I] in
 include hα hA hrel in
 theorem moment₂_toGraph {D : Module.End ℂ M}
     (hD : (diagonalFlow ω).IsInvariantCore (toL2 b) D) (i : I) (φ : M) :
-    moment₂ b ω q F i (hD.toGraph φ) =
-      ‖toL2 b (diagonalEnd b (fun k ↦ ((centralDiff (F i) (q i k) ^ 2 : ℝ) : ℂ)) φ)‖ := by
-  rw [moment₂, graphMul_toGraph hα (by linarith) (abs_centralDiff_sq_le hrel i)]
+    moment₂ b ω h i (hD.toGraph φ) =
+      ‖toL2 b (diagonalEnd b (fun k ↦ ((h i k ^ 2 : ℝ) : ℂ)) φ)‖ := by
+  rw [moment₂, graphMul_toGraph hα (by linarith) (sq_abs_le hrel i)]
 
-include hs hH hσ
+include hs hH
 
-omit [Fintype I] hσ in
-private theorem hasChargeRate (i : I) :
-    HasChargeRate b (q i) (∑ a, T a) (∑ a ∈ r i, c a) :=
-  hasChargeRate_sum (r i) (fun a _ ↦ hs.isStep a i) (fun a _ ↦ hH.bounded a) (hs.eq_of_notMem i)
+omit [Fintype I] in
+private theorem hasRate (i : I) : HasRate b (h i) (∑ a, T a) (2 * σ i) (∑ a ∈ r i, c a) :=
+  hasRate_sum (mul_nonneg zero_le_two (hs.nonneg i)) (r i) (fun a _ ↦ (hs.isEnergyStep i a).isStep)
+    (fun a _ ↦ hH.nonneg a) (fun a _ ↦ hH.bounded a)
+    fun a ha k j hj ↦ (hs.eq_of_notMem i a ha k j hj).2
 
 include hα hA hrel
 
 omit [Fintype I] in
-/-- **Growth of the first moment of a charge**, in the interaction picture of the product formula:
-at most `2 σ_i χ_i` in a unit of time. -/
+/-- **Growth of the first moment of a derivative**, in the interaction picture of the product
+formula: at most `2 σ_i χ_i` in a unit of time. -/
 theorem moment_le (i : I) (x z : (diagonalFlow ω).generatorGraph) (s ρ u : ℝ)
     (hz : boundedFlow (extendL2 b (∑ a, T a)) (hH.isSymmetric_sum _) u z.val.1 = diagonalFlow ω ρ
       ((diagonalFlow ω).perturb (extendL2 b (∑ a, T a)) (hH.isSymmetric_sum _) s x.val.1)) :
-    moment b ω q F i z ≤ moment b ω q F i x +
+    moment b ω h i z ≤ moment b ω h i x +
       2 * σ i * (∑ a ∈ r i, c a) * (|s| + |u|) * ‖x.val.1‖ :=
-  norm_graphMul_perturb_le (hs.hasChargeRate hH i) (hH.isL2Bounded_sum _)
-    (abs_centralDiff_add_one_sub_le (hσ i)) (hH.isSymmetric_sum _) (hH.sum_nonneg _) hα
-    (by linarith) (abs_centralDiff_le hrel i) x z s ρ u hz
+  norm_graphMul_perturb_le (hs.hasRate hH i) (hH.isL2Bounded_sum _)
+    (mul_nonneg zero_le_two (hs.nonneg i)) (hH.isSymmetric_sum _) (hH.sum_nonneg _) hα
+    (by linarith) (abs_deriv_le hrel i) x z s ρ u hz
 
 omit [Fintype I] in
-/-- **Growth of the second moment of a charge.** -/
+/-- **Growth of the second moment of a derivative.** -/
 theorem moment₂_le (i : I) (x z : (diagonalFlow ω).generatorGraph) (s : ℝ)
     (hz : z.val.1 = (diagonalFlow ω).perturb (extendL2 b (∑ a, T a)) (hH.isSymmetric_sum _) s
       x.val.1) :
-    moment₂ b ω q F i z ≤ moment₂ b ω q F i x +
-      2 * (2 * σ i * ∑ a ∈ r i, c a) * |s| * moment b ω q F i x +
+    moment₂ b ω h i z ≤ moment₂ b ω h i x +
+      2 * (2 * σ i * ∑ a ∈ r i, c a) * |s| * moment b ω h i x +
         ((2 * σ i * (∑ a ∈ r i, c a) * |s|) ^ 2 +
           2 * σ i * (2 * σ i * ∑ a ∈ r i, c a) * |s|) * ‖x.val.1‖ :=
-  norm_graphMul_sq_perturb_le (hs.hasChargeRate hH i) (hH.isL2Bounded_sum _)
-    (abs_centralDiff_add_one_sub_le (hσ i)) (hH.isSymmetric_sum _) (hH.sum_nonneg _) hα
-    (by linarith) (abs_centralDiff_le hrel i) (abs_centralDiff_sq_le hrel i) x z s hz
+  norm_graphMul_sq_perturb_le (hs.hasRate hH i) (hH.isL2Bounded_sum _)
+    (mul_nonneg zero_le_two (hs.nonneg i)) (hH.isSymmetric_sum _) (hH.sum_nonneg _) hα
+    (by linarith) (abs_deriv_le hrel i) (sq_abs_le hrel i) x z s hz
 
 include hω
 
@@ -378,17 +398,17 @@ private theorem exists_isCommutator : ∃ C : (diagonalFlow ω).generatorGraph �
     (diagonalFlow ω).IsCommutator (extendL2 b (∑ a, T a)) C ∧
       (∀ m, C ((isInvariantCore_diagonalEnd b ω).toGraph m) =
         -Complex.I • toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆ m)) ∧
-      ∀ z, ‖C z‖ ≤ ∑ i, (∑ a ∈ r i, c a) * (moment b ω q F i z + σ i * ‖z.val.1‖) := by
+      ∀ z, ‖C z‖ ≤ ∑ i, (∑ a ∈ r i, c a) * (moment b ω h i z + σ i * ‖z.val.1‖) := by
   set hD := isInvariantCore_diagonalEnd b ω
-  have hσ0 : ∀ i, 0 ≤ σ i := fun i ↦ (abs_nonneg _).trans (hσ i 0)
+  have hσ0 := hs.nonneg
   have hχ : ∀ i, 0 ≤ ∑ a ∈ r i, c a := fun i ↦ hH.sum_nonneg _
   have h1 : ∀ m, ‖toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆ m)‖ ≤
-      ∑ i, (∑ a ∈ r i, c a) * (moment b ω q F i (hD.toGraph m) +
+      ∑ i, (∑ a ∈ r i, c a) * (moment b ω h i (hD.toGraph m) +
         σ i * ‖(hD.toGraph m).val.1‖) := fun m ↦ by
     simp only [moment_toGraph hα hA hrel hD, hD.toGraph_fst]
-    exact hs.norm_lie_le hω hσ hH.nonneg hH.bounded m
+    exact hs.norm_lie_le hω hH.nonneg hH.bounded m
   set R := ∑ i, (∑ a ∈ r i, c a) *
-    (‖graphMul b ω (fun k ↦ centralDiff (F i) (q i k))‖ + σ i) with hR
+    (‖graphMul b ω (h i)‖ + σ i) with hR
   have h2 : ∀ m, ‖toL2 b (⁅diagonalEnd b fun k ↦ (ω k : ℂ), ∑ a, T a⁆ m)‖ ≤
       R * ‖toL2 b m‖ + R * ‖toL2 b (diagonalEnd b (fun k ↦ (ω k : ℂ)) m)‖ := fun m ↦ by
     refine (h1 m).trans ?_
@@ -415,41 +435,40 @@ variable {U : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U H)
 include hU
 
 /-- **The first-order product formula for an unbounded energy of charges.** Let
-`H = D + ∑_a T_a` with `D = ∑_i F_i(q_i)`, where the terms change the charges `q_i` by at most one,
-and only the terms in `r_i` change `q_i`. With `χ_i = ∑_{a ∈ r_i} c_a`, with the central difference
-`h_i` of `F_i`, and with half its second difference at most `σ_i`, for every `x` in the domain of
-`D`
+`H = D + ∑_a T_a` with `D = ∑_i E_i`, where the terms in `r_i` change the energy `E_i` with the
+derivative `h_i` and the curvature `σ_i`, and the other terms do not change it. With
+`χ_i = ∑_{a ∈ r_i} c_a`, for every `x` in the domain of `D`
 
 `‖(e^{-itD/N} e^{-itB/N})^N x - e^{-itH} x‖ ≤
-  ∑_i χ_i (‖h_i(q_i) x‖ + σ_i (1 + 2 χ_i |t|) ‖x‖) t² / (2 N)`. -/
+  ∑_i χ_i (‖h_i x‖ + σ_i (1 + 2 χ_i |t|) ‖x‖) t² / (2 N)`. -/
 theorem norm_lieStep_iterate_sub_le (x : (diagonalFlow ω).generatorGraph) (t : ℝ) {N : ℕ}
     (hN : 0 < N) :
     ‖(fun y ↦ diagonalFlow ω (t / N) (boundedFlow (extendL2 b (∑ a, T a)) (hH.isSymmetric_sum _)
         (t / N) y))^[N] x.val.1 - U t x.val.1‖ ≤
-      (∑ i, (∑ a ∈ r i, c a) * (moment b ω q F i x +
+      (∑ i, (∑ a ∈ r i, c a) * (moment b ω h i x +
         σ i * (1 + 2 * (∑ a ∈ r i, c a) * |t|) * ‖x.val.1‖)) / 2 * (|t| ^ 2 / N) := by
-  have hσ0 : ∀ i, 0 ≤ σ i := fun i ↦ (abs_nonneg _).trans (hσ i 0)
+  have hσ0 := hs.nonneg
   have hχ : ∀ i, 0 ≤ ∑ a ∈ r i, c a := fun i ↦ hH.sum_nonneg _
   rw [hU.eq_perturb hH.apply_basis' (hH.isL2Bounded_sum _) (hH.isSymmetric_sum _)]
-  obtain ⟨C, hC, -, h1⟩ := hs.exists_isCommutator hH hω hσ hα hA hrel
+  obtain ⟨C, hC, -, h1⟩ := hs.exists_isCommutator hH hω hα hA hrel
   refine (diagonalFlow ω).norm_lieStep_iterate_sub_perturb_le _ _ t (fun ρ s hst ↦ ?_) hN
   obtain ⟨w, hw, -⟩ := exists_perturb_mem_generatorGraph (hH.isSymmetric_sum Finset.univ)
     x.property s
   set y : (diagonalFlow ω).generatorGraph := ⟨_, hw⟩ with hy
   refine (hC.norm_conj_sub_le (fun ρ z ↦ ?_) h1 y ρ).trans ?_
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [moment, graphMul_applyGraph hα (by linarith) (abs_centralDiff_le hrel i),
+    rw [moment, graphMul_applyGraph hα (by linarith) (abs_deriv_le hrel i),
       LinearIsometry.norm_map]
     congr 3
     exact LinearIsometry.norm_map _ _
   · refine mul_le_mul_of_nonneg_right (Finset.sum_le_sum fun i _ ↦
       mul_le_mul_of_nonneg_left ?_ (hχ i)) (abs_nonneg _)
-    have h2 := hs.moment_le hH hσ hα hA hrel i x y s 0 0 (by
+    have h2 := hs.moment_le hH hα hA hrel i x y s 0 0 (by
       rw [UnitaryFlow.map_zero, UnitaryFlow.map_zero])
     have h3 : ‖y.val.1‖ = ‖x.val.1‖ := LinearIsometry.norm_map _ _
     rw [h3]
     have := hσ0 i; have := hχ i
-    calc _ ≤ moment b ω q F i x + 2 * σ i * (∑ a ∈ r i, c a) * (|t| + |0|) * ‖x.val.1‖ +
+    calc _ ≤ moment b ω h i x + 2 * σ i * (∑ a ∈ r i, c a) * (|t| + |0|) * ‖x.val.1‖ +
           σ i * ‖x.val.1‖ := by
           refine add_le_add_left (h2.trans ?_) _
           gcongr
@@ -463,9 +482,9 @@ or do not commute with it have total norm at most `g`. For every `x` in the doma
 `‖(e^{-itD/2N} e^{-itB/N} e^{-itD/2N})^N x - e^{-itH} x‖ ≤ (K₂ / 12 + K₁ / 24) |t|³ / N²`
 
 with
-* `K₂ = 2 g ∑_i χ_i (‖h_i(q_i) x‖ + 2 σ_i (1 + 2 χ_i |t|) ‖x‖)`,
-* `K₁ = ∑_i χ_i (L m_i + 2 s (‖h_i(q_i) x‖ + 2 σ_i χ_i |t| ‖x‖) + s σ_i ‖x‖)`,
-* `m_i = ‖h_i(q_i)² x‖ + 4 σ_i χ_i |t| ‖h_i(q_i) x‖ + 4 σ_i² χ_i |t| (χ_i |t| + 1) ‖x‖`. -/
+* `K₂ = 2 g ∑_i χ_i (‖h_i x‖ + 2 σ_i (1 + 2 χ_i |t|) ‖x‖)`,
+* `K₁ = ∑_i χ_i (L m_i + 2 s (‖h_i x‖ + 2 σ_i χ_i |t| ‖x‖) + s σ_i ‖x‖)`,
+* `m_i = ‖h_i² x‖ + 4 σ_i χ_i |t| ‖h_i x‖ + 4 σ_i² χ_i |t| (χ_i |t| + 1) ‖x‖`. -/
 theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     (hL : ∀ a, (Finset.univ.filter fun i ↦ a ∈ r i).card ≤ L)
     (hsσ : ∀ a, ∑ i with a ∈ r i, σ i ≤ s) (hs0 : 0 ≤ s) {rel : τ → Finset τ} {g : ℝ}
@@ -475,29 +494,29 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     ‖(fun y ↦ diagonalFlow ω (t / N / 2) (boundedFlow (extendL2 b (∑ a, T a))
         (hH.isSymmetric_sum _) (t / N) (diagonalFlow ω (t / N / 2) y)))^[N] x.val.1 -
           U t x.val.1‖ ≤
-      ((2 * g * ∑ i, (∑ a ∈ r i, c a) * (moment b ω q F i x +
+      ((2 * g * ∑ i, (∑ a ∈ r i, c a) * (moment b ω h i x +
           2 * σ i * (1 + 2 * (∑ a ∈ r i, c a) * |t|) * ‖x.val.1‖)) / 12 +
         (∑ i, (∑ a ∈ r i, c a) *
-          (L * (moment₂ b ω q F i x + 4 * σ i * (∑ a ∈ r i, c a) * |t| * moment b ω q F i x +
+          (L * (moment₂ b ω h i x + 4 * σ i * (∑ a ∈ r i, c a) * |t| * moment b ω h i x +
               4 * σ i ^ 2 * (∑ a ∈ r i, c a) * |t| * ((∑ a ∈ r i, c a) * |t| + 1) * ‖x.val.1‖) +
-            2 * s * (moment b ω q F i x + 2 * σ i * (∑ a ∈ r i, c a) * |t| * ‖x.val.1‖) +
+            2 * s * (moment b ω h i x + 2 * σ i * (∑ a ∈ r i, c a) * |t| * ‖x.val.1‖) +
             s * σ i * ‖x.val.1‖)) / 24) * (|t| ^ 3 / N ^ 2) := by
-  have hσ0 : ∀ i, 0 ≤ σ i := fun i ↦ (abs_nonneg _).trans (hσ i 0)
+  have hσ0 := hs.nonneg
   have hχ : ∀ i, 0 ≤ ∑ a ∈ r i, c a := fun i ↦ hH.sum_nonneg _
   set hD := isInvariantCore_diagonalEnd b ω
   rw [hU.eq_perturb hH.apply_basis' (hH.isL2Bounded_sum _) (hH.isSymmetric_sum _)]
-  obtain ⟨C, hC, hC', -⟩ := hs.exists_isCommutator hH hω hσ hα hA hrel
+  obtain ⟨C, hC, hC', -⟩ := hs.exists_isCommutator hH hω hα hA hrel
   -- the bounds of the double commutators on the domain
   set p₂ : (diagonalFlow ω).generatorGraph → ℝ := fun z ↦ 2 * g * ∑ i, (∑ a ∈ r i, c a) *
-    (moment b ω q F i z + 2 * σ i * ‖z.val.1‖) with hp₂
+    (moment b ω h i z + 2 * σ i * ‖z.val.1‖) with hp₂
   set p₁ : (diagonalFlow ω).generatorGraph → ℝ := fun z ↦ ∑ i, (∑ a ∈ r i, c a) *
-    (L * moment₂ b ω q F i z + 2 * s * moment b ω q F i z + s * σ i * ‖z.val.1‖) with hp₁
+    (L * moment₂ b ω h i z + 2 * s * moment b ω h i z + s * σ i * ‖z.val.1‖) with hp₁
   have hpV : ∀ ρ z, p₁ ((diagonalFlow ω).applyGraph ρ z) = p₁ z := fun ρ z ↦ by
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have h1 : ‖((diagonalFlow ω).applyGraph ρ z).val.1‖ = ‖z.val.1‖ :=
       LinearIsometry.norm_map _ _
-    rw [h1, moment, moment₂, graphMul_applyGraph hα (by linarith) (abs_centralDiff_le hrel i),
-      graphMul_applyGraph hα (by linarith) (abs_centralDiff_sq_le hrel i),
+    rw [h1, moment, moment₂, graphMul_applyGraph hα (by linarith) (abs_deriv_le hrel i),
+      graphMul_applyGraph hα (by linarith) (sq_abs_le hrel i),
       LinearIsometry.norm_map, LinearIsometry.norm_map]
     rfl
   refine hC.norm_strangStep_iterate_sub_perturb_le _
@@ -507,25 +526,25 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
       (by rw [hp₁]; unfold moment moment₂; fun_prop) hpV (fun m ↦ ?_) ρ z)
     hpV x.property t (fun z v hv hz ↦ ?_) (fun z v ρ u hv hu hz ↦ ?_) hN
   · simp only [hp₂, moment_toGraph hα hA hrel hD, hD.toGraph_fst]
-    exact hs.norm_lie_sum_lie_le hω hσ hH.nonneg hH.bounded hcomm hg m
+    exact hs.norm_lie_sum_lie_le hω hH.nonneg hH.bounded hcomm hg m
   · simp only [hp₁, moment_toGraph hα hA hrel hD, moment₂_toGraph hα hA hrel hD, hD.toGraph_fst]
-    exact hs.norm_lie_lie_le hω hσ hH.nonneg hH.bounded hL hsσ m
+    exact hs.norm_lie_lie_le hω hH.nonneg hH.bounded hL hsσ m
   · refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ (hχ i)
-    have h1 := hs.moment_le hH hσ hα hA hrel i x z v 0 0 (by
+    have h1 := hs.moment_le hH hα hA hrel i x z v 0 0 (by
       rw [UnitaryFlow.map_zero, UnitaryFlow.map_zero, hz])
-    have h2 := hs.moment₂_le hH hσ hα hA hrel i x z v hz
+    have h2 := hs.moment₂_le hH hα hA hrel i x z v hz
     have h3 : ‖z.val.1‖ = ‖x.val.1‖ := by rw [hz]; exact LinearIsometry.norm_map _ _
     have := hσ0 i; have := hχ i
-    have hm : 0 ≤ moment b ω q F i x := norm_nonneg _
+    have hm : 0 ≤ moment b ω h i x := norm_nonneg _
     rw [abs_zero, add_zero] at h1
-    have h4 : moment b ω q F i z ≤ moment b ω q F i x +
+    have h4 : moment b ω h i z ≤ moment b ω h i x +
         2 * σ i * (∑ a ∈ r i, c a) * |t| * ‖x.val.1‖ := h1.trans (by gcongr)
-    have h5 : moment₂ b ω q F i z ≤ moment₂ b ω q F i x +
-        4 * σ i * (∑ a ∈ r i, c a) * |t| * moment b ω q F i x +
+    have h5 : moment₂ b ω h i z ≤ moment₂ b ω h i x +
+        4 * σ i * (∑ a ∈ r i, c a) * |t| * moment b ω h i x +
           4 * σ i ^ 2 * (∑ a ∈ r i, c a) * |t| * ((∑ a ∈ r i, c a) * |t| + 1) * ‖x.val.1‖ := by
       refine h2.trans ?_
-      calc _ ≤ moment₂ b ω q F i x +
-            2 * (2 * σ i * ∑ a ∈ r i, c a) * |t| * moment b ω q F i x +
+      calc _ ≤ moment₂ b ω h i x +
+            2 * (2 * σ i * ∑ a ∈ r i, c a) * |t| * moment b ω h i x +
               ((2 * σ i * (∑ a ∈ r i, c a) * |t|) ^ 2 +
                 2 * σ i * (2 * σ i * ∑ a ∈ r i, c a) * |t|) * ‖x.val.1‖ := by gcongr
         _ = _ := by ring
@@ -539,9 +558,9 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦
       mul_le_mul_of_nonneg_left ?_ (hχ i)) (by positivity)
     have := hσ0 i; have := hχ i
-    calc _ ≤ moment b ω q F i x + 2 * σ i * (∑ a ∈ r i, c a) * (|t| + |t|) * ‖x.val.1‖ +
+    calc _ ≤ moment b ω h i x + 2 * σ i * (∑ a ∈ r i, c a) * (|t| + |t|) * ‖x.val.1‖ +
           2 * σ i * ‖x.val.1‖ := by
-          refine add_le_add_left ((hs.moment_le hH hσ hα hA hrel i x z v ρ u hz).trans ?_) _
+          refine add_le_add_left ((hs.moment_le hH hα hA hrel i x z v ρ u hz).trans ?_) _
           gcongr
       _ = _ := by ring
 

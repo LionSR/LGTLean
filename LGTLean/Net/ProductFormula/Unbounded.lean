@@ -32,6 +32,11 @@ unbounded. On a state `x` in the domain of `A` it is.
   `(d ‖x‖ / 12 + (a ‖x‖ + b (‖A x‖ + 2 ‖B‖ ‖x‖)) / 24) |t|³ / N²`
   (`ManyBody.UnitaryFlow.IsInvariantCore.norm_strangStep_iterate_sub_perturb_le`).
 
+* *Second order, general bounds.* The double commutators may instead be bounded by functions `p₂`
+  and `p₁` of the state, with values at most `K₂` and `K₁` along the path; the error is at most
+  `(K₂ / 12 + K₁ / 24) |t|³ / N²`
+  (`ManyBody.UnitaryFlow.IsCommutator.norm_strangStep_iterate_sub_perturb_le`).
+
 The bounds hold at all times without a hypothesis on the path of the state, for two reasons. The
 error of a step is an integral over the *exact* evolution, on which `A + B` is conserved, so that
 `‖A U(s) x‖ ≤ ‖A x‖ + 2 ‖B‖ ‖x‖`; and conjugation by `e^{isB}`, which does not conserve `A`, meets
@@ -46,10 +51,9 @@ For a bounded `A` the core is the whole space
 (`ManyBody.UnitaryFlow.isInvariantCore_boundedFlow`), and with `b = 0` the constants are those of
 Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `prefactor.tex`, for two terms. The
 bounds of any order and for any number of terms in a Banach algebra are in
-`LGTLean/Net/ProductFormula/CommutatorScaling.lean`. For a diagonal operator `D` on `ℓ²` the
-hypotheses are about finitely supported vectors only
-(`ManyBody.IsGeneratedBy.norm_lieStep_iterate_sub_le`,
-`ManyBody.IsGeneratedBy.norm_strangStep_iterate_sub_le`).
+`LGTLean/Net/ProductFormula/CommutatorScaling.lean`. For a diagonal operator `A` on `ℓ²` the
+finitely supported vectors are a core (`ManyBody.UnitaryFlow.isInvariantCore_diagonalFlow`), and
+`LGTLean/Net/ProductFormula/ChargeSteps.lean` gives the constants for an energy of charges.
 
 The source treats bounded operators only. Bounds of this kind for unbounded operators are due to
 Jahnke and Lubich, BIT Numer. Math. 40 (2000) 735. This file mentions no gauge theory and belongs in
