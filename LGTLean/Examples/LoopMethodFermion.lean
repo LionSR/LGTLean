@@ -603,7 +603,7 @@ variable [Fintype σ]
 one fermion of each species, the fourth-order effective Hamiltonian on the low-energy space is
 `H_eff = -2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) (U_□ + U_□†)`: every species
 contributes the plaquette once, with the coefficient `-ε_s⁴ / Δ³`, and the cross terms between
-species cancel. Source: arXiv:1303.5040v3, lines 1114–1133 (the fourth order, each plaquette
+species cancel. Source: arXiv:1303.5040v3, lines 1114–1131 (the fourth order, each plaquette
 "obtained once using `ψ`s and once using `χ`s"); arXiv:1503.02312, lines 2367–2379. -/
 theorem fourthOrderOn_eq [P.toLattice.lowSpace.HasOrthogonalProjection] {Δ : ℝ} (hΔ : 0 < Δ)
     {R : P.sector →ₗ[ℂ] P.sector}

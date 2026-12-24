@@ -25,7 +25,7 @@ In arXiv:1507.08837 the modes are the physical fermion, of charge `±1` with a s
 the two sublattices, and the virtual modes `α_±` of charge `±1` on every leg.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 55–94, 159–206; Zohar, Burrello, Wahl
-and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 268–337 and 1343–1467.
+and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 268–337 and 1347–1467.
 -/
 
 open Matrix MeasureTheory ManyBody.FibreL2
@@ -86,7 +86,7 @@ private theorem ne_or_of_sub_transpose_ne {l : Type*} {A : Matrix l l ℂ} {i j 
   exact h (by rw [Matrix.sub_apply, transpose_apply, h'.1, h'.2, sub_zero])
 
 /-- **The Gaussian state of modes with integer charges** whose vertices and links create only
-neutral pairs. Source: arXiv:1507.08837, Statement `th:gauss`, lines 300–335, and `prjinv`, lines
+neutral pairs. Source: arXiv:1507.08837, Statement `th:gauss`, lines 301–337, and `prjinv`, lines
 356–361. -/
 def gaussian (T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ)
     (B : ∀ e, Matrix (r e ⊕ s e) (r e ⊕ s e) ℂ)
@@ -121,14 +121,14 @@ def gaugedState : Lp (Fock (Mode n r s)) 2 (Measure.pi fun _ : E ↦ haar) :=
   T.gaugedStateL2 haar fun e ↦ continuous_chargeRep (q e)
 
 /-- **The gauged state is gauge invariant**, for the gauge field of charge `k`. Source:
-arXiv:1507.08837, Statement `lemma:local`, lines 1411–1446. -/
+arXiv:1507.08837, Statement `lemma:local`, lines 1411–1445. -/
 theorem gaugedState_mem_physical (k : ℤ) :
     gaugedState T ∈ (compactSystem r s Λ (fun x ↦ chargeRep (p x)) haar
       (continuous_chargeRep fun _ : Unit ↦ k)).physical :=
   T.gaugedStateL2_mem_physical haar _ _
 
 /-- **A Wilson loop of charge `k`** has the expectation value `∫ D𝒢 hol_C(𝒢)^k p(𝒢)`. Source:
-arXiv:1710.11013, lines 188–206. -/
+arXiv:1710.11013, lines 191–206. -/
 theorem expect_wilsonLoop (k : ℤ) {x : V} (c : Λ.Path x x) :
     expect ((compactSystem r s Λ (fun x ↦ chargeRep (p x)) haar
         (continuous_chargeRep fun _ : Unit ↦ k)).wilsonLoop c) (gaugedState T) =
@@ -154,7 +154,7 @@ theorem density_eq {T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s 
 
 /-- **Permutations of the modes with phases as symmetries of Gaussian states with symmetry
 `U(1)`**, over an isomorphism of lattices and a homomorphism `α` of `U(1)`, such as the identity
-or the charge conjugation. Source: arXiv:1507.08837, lines 204–214, 460–532 and 612–640. -/
+or the charge conjugation. Source: arXiv:1507.08837, lines 201–216, 460–535 and 615–642. -/
 theorem isSymmetry_gaussian {Λ' : Lattice V E} {φ : Λ.Iso Λ'} {α : Circle →* Circle}
     {p₂ : ∀ x, n x → ℤ} {q₂ : ∀ e, r e → ℤ} {q₂' : ∀ e, s e → ℤ} {π : Equiv.Perm (Mode n r s)}
     {η : Mode n r s → ℂ} (hη : ∀ i, star (η i) * η i = 1)

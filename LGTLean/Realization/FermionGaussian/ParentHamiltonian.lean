@@ -33,8 +33,8 @@ Let `ψ_k` be an orthonormal family of modes, `k ↦ k̄` an involution of the l
   range does not depend on the size of the group if `α` and `β` are trigonometric polynomials.
 
 The source introduces the dispersion relation as `𝒟(k) = det(D - G_in(k))` and finds
-`𝒟 = E / (256 γ)` with a constant `γ` that it does not compute (lines 2400–2445). Here `E` is the
-dispersion relation of the Hamiltonian with the coefficients `R₀`, `Δ₀` of lines 1047–1050. The
+`𝒟 = E / (256 γ)` with a constant `γ` that it does not compute (lines 2406–2449). Here `E` is the
+dispersion relation of the Hamiltonian with the coefficients `R₀`, `Δ₀` of lines 1048–1051. The
 identity between the two is proved in
 `LGTLean/Realization/FermionGaussian/GaussianMapDeterminant.lean`.
 
@@ -42,7 +42,7 @@ Nothing in this file mentions gauge theory. It belongs in QICLean, next to the f
 states, and is here until its interface is settled.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-709–760, 905–935, 991–996 and 1046–1080.
+709–747, 905–935, 991–996 and 1048–1073.
 -/
 
 open Matrix
@@ -216,7 +216,7 @@ end Relations
 /-! ### The parent Hamiltonian -/
 
 /-- **The parent Hamiltonian** `H = Σ_k A†_k A_k` of the state of BCS type. Source:
-arXiv:1507.08837, lines 712–760, 905–935 and 1047–1058. -/
+arXiv:1507.08837, lines 712–747, 905–935 and 1048–1056. -/
 def bcsHamiltonian [Fintype κ] (U : Matrix κ n ℂ) (ν : κ → κ) (α β : κ → ℂ) :
     Module.End ℂ (Fock n) :=
   ∑ k, quasiCdag U ν α β k * quasiC U ν α β k
@@ -229,7 +229,7 @@ variable [Fintype κ]
 
 **Local fix (sign of the pairing term):** the source has the opposite sign of the terms with `Δ₀`;
 see `docs/paper-gaps/zbwc15_parent_hamiltonian.tex`. Source: arXiv:1507.08837, `ripham`, lines
-915–925, with the coefficients of lines 1047–1050. -/
+918–925, with the coefficients of lines 1048–1051. -/
 theorem two_smul_bcsHamiltonian_sub [DecidableEq κ] (hU : U * Uᴴ = 1)
     (hα : ∀ k, α (ν k) = α k) (hβ : ∀ k, β (ν k) = -β k) (hν : Function.Involutive ν) :
     (2 : ℂ) • bcsHamiltonian U ν α β - (∑ k, (bcsEnergy α β k : ℂ)) • 1 =
@@ -471,7 +471,7 @@ theorem hasEigenvalue_bcsHamiltonian_iff (z : ℂ) :
       ⟨Module.End.mem_eigenspace_iff.mpr h2, hw⟩
 
 /-- **The gap**: a nonzero eigenvalue of the parent Hamiltonian is at least the smallest value of
-the dispersion relation. Source: arXiv:1507.08837, lines 1064–1080. -/
+the dispersion relation. Source: arXiv:1507.08837, lines 1064–1073. -/
 theorem exists_bcsEnergy_le_of_hasEigenvalue {z : ℂ} (hz : z ≠ 0)
     (h : Module.End.HasEigenvalue (bcsHamiltonian U ν α β) z) : ∃ k, (bcsEnergy α β k : ℂ) ≤ z := by
   obtain ⟨F, rfl⟩ := (hasEigenvalue_bcsHamiltonian_iff hU hα hβ hν z).mp h
@@ -574,7 +574,7 @@ theorem sum_addChar_mul {R : Type*} [Ring R] [Algebra ℂ R] (A B : K → R) :
 polynomials with the coefficients `a` and `b`, then `H = Σ_x A†_x A_x` with
 `A_x = Σ_y (a_y c_{x-y} - b_y c†_{x-y})`. The term at `x` acts on the sites `x - y` for which `a_y`
 or `b_y` is nonzero, and it annihilates the state (`siteC_bcsState`). Source: arXiv:1507.08837,
-lines 726–748, where the finite range follows from the degrees of the polynomials. -/
+lines 725–743, where the finite range follows from the degrees of the polynomials. -/
 theorem bcsHamiltonian_eq_sum_site (e : K × p ≃ n) {α β : AddChar K ℂ → ℂ} {a b : K → ℂ}
     (hα : ∀ χ, α χ = ∑ y, a y * χ y) (hβ : ∀ χ, β χ = ∑ y, b y * χ y) :
     bcsHamiltonian (momentumModes e) (- ·) α β = ∑ x, siteCdag e a b x * siteC e a b x := by

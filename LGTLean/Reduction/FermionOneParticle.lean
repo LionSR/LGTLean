@@ -213,7 +213,7 @@ theorem number_mul_self (a : ι) : F.number a * F.number a = F.number a := by
 variable {X : Type*} [Fintype X]
 
 /-- The number `N_m = Σ_x n_{m x}` of fermions in the modes `m x`. Source: arXiv:1303.5040v3,
-lines 1052–1056 (the occupations `ψ†_n ψ_n` of the constraint `H_C`). -/
+lines 1050–1056 (the occupations `ψ†_n ψ_n` of the constraint `H_C`). -/
 def count (m : X → ι) : Module.End ℂ 𝓗 :=
   ∑ x, F.number (m x)
 

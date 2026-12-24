@@ -25,7 +25,7 @@ the canonical form with one block, for any group and any representation `Θ`:
   as `A` and has the same bond dimension, so the reduction is a similarity;
 * `X(g) X(h)` and `X(gh)` both conjugate `A` into `Θ(gh) · A`, so they are proportional by the
   uniqueness of the gauge of a normal tensor (`MPSTensor.gauge_phase_unique_of_isNormal`): this
-  is the last step of the source's proof (lines 1592–1604), with `M` ranging over all matrices.
+  is the last step of the source's proof (lines 1591–1606), with `M` ranging over all matrices.
 
 For the source's normal tensors (`IsNormalTensor`) in canonical form II and a unitary `Θ`, the
 virtual matrices can be chosen unitary: `Θ(g) · A` is again left-canonical (`prop:KrusMix`,
@@ -35,7 +35,7 @@ line 498), so the gauge between two left-canonical tensors is a multiple of a un
 For one normal block no phase and no permutation arises, for any group: the twisted tensor has
 the same vectors as `A` at every length, so the phase of the gauge is one. The source's
 hypothesis that `G` is a connected Lie group (line 1247) is used only to remove the permutation
-`Π(g)` of blocks (`lem:PiIsRep`, lines 1551–1590) and the phases of the blocks, which do not occur
+`Π(g)` of blocks (`lem:PiIsRep`, lines 1551–1589) and the phases of the blocks, which do not occur
 here. The canonical form with several blocks, for a connected group, is in
 `LGTLean/States/GlobalSymmetryCF.lean`.
 

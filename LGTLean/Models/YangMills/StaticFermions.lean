@@ -505,7 +505,7 @@ variable {V E : Type*} [LinearOrder V] [Fintype V] [DecidableEq E] [Fintype E] {
 
 /-- **The couplings of the fermions with two static charges**: the electric energy
 `(g²/2) Σ_e E_e²`, the masses `m_n` and the hopping amplitudes `ε_h` along the paths `h`.
-Source: arXiv:1805.05190v2, `HU`, lines 143–190. -/
+Source: arXiv:1805.05190v2, `HU`, lines 149–189. -/
 def staticCouplings :
     (system Λ (staticMatter s₁ s₂)).KogutSusskind Empty H where
   electric _ := (g2 / 2) • casimir spinBasis

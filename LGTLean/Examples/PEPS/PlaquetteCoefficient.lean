@@ -58,7 +58,7 @@ variable {L : ℕ}
 variable [NeZero L] {even : ZMod L × ZMod L → Prop} [DecidablePred even]
 
 /-- **The state of the source on the torus**, with the singlets on the links. Source:
-arXiv:1607.08115, lines 283–311 and 549–560. -/
+arXiv:1607.08115, lines 283–313 and 549–560. -/
 def torusState (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e))
     (η t x z : ℂ) :
     Staggered (squareTorus L) even doublet fun _ : (ZMod L × ZMod L) × Bool ↦ doublet :=

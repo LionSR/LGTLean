@@ -79,7 +79,7 @@ def electricOn (D : Module.End ℂ E) (hDp : ∀ i, Commute D ((M.plaq i).proj 0
 variable [Fintype ι]
 
 /-- **An operator commuting with the projections of the ancillas commutes with the penalty.**
-Source: arXiv:1303.5040v3, lines 1037 and 1053 (`H_E` acts on the links, `H_C` on the
+Source: arXiv:1303.5040v3, lines 1038 and 1051 (`H_E` acts on the links, `H_C` on the
 fermions). -/
 theorem commute_penalty (hDp : ∀ i, Commute D ((M.plaq i).proj 0)) (Δ : ℝ) :
     Commute D (M.penalty Δ) :=

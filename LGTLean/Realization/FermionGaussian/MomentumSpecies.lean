@@ -244,7 +244,7 @@ theorem quasiCdag_speciesModes [Finite p] (e : K × p ≃ n) (hα : ∀ k, α k 
 
 /-- **The parent Hamiltonian is a sum of local terms** `Σ_{i,x} A†_{x,i} A_{x,i}` with
 `A_{x,i} = Σ_y (a_i(y) c_{x-y,i} - b_i(y) c†_{x-y,i})`, if `a_i` and `b_i` are the Fourier
-coefficients of `α(·, i)` and `β(·, i)`. Source: arXiv:1507.08837, lines 726–748, for one
+coefficients of `α(·, i)` and `β(·, i)`. Source: arXiv:1507.08837, lines 725–743, for one
 species. -/
 theorem bcsHamiltonian_speciesModes [Fintype p] (e : K × p ≃ n)
     (hα : ∀ k, α k = ∑ y, a k.2 y * k.1 y) (hβ : ∀ k, β k = ∑ y, b k.2 y * k.1 y) :

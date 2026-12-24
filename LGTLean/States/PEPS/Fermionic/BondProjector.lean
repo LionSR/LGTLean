@@ -27,7 +27,7 @@ the left of every term, as for `q = Σ B_{kl} c†_k c†_l`
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, `translink`, lines 131–140; Zohar, Wahl,
 Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, `Hdef`, `Vdef`, `projectors` and Statement 2
-(lines 290–312, 363–393).
+(lines 292–313, 363–393).
 
 ## Main definitions
 

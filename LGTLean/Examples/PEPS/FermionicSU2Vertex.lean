@@ -33,7 +33,7 @@ As in the case of `U(1)`, the states of the form `exp(Σ T̂ α† α†) |Ω⟩
 (lines 287–291), are the even Gaussian states with nonzero vacuum amplitude.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 283–291, 330–361 and
-412–490.
+412–488.
 -/
 
 open Matrix
@@ -175,7 +175,7 @@ theorem bijective_modes :
     · exact ⟨.inl (.inr i), rfl⟩
 
 /-- **The matrices `T` of the source**, `T = [[λ^R, ρ], [-ρᵀ, λ^L]]` with `λ^R` and `λ^L` symmetric
-and `ρ` arbitrary. Source: arXiv:1607.08115, `TSU2` (lines 478–488). -/
+and `ρ` arbitrary. Source: arXiv:1607.08115, `TSU2` (lines 476–488). -/
 structure IsSchurForm (S : Matrix (R ⊕ L) (R ⊕ L) ℂ) : Prop where
   /-- The block `λ^R` is symmetric. -/
   right : ∀ i j, S (.inl i) (.inl j) = S (.inl j) (.inl i)
