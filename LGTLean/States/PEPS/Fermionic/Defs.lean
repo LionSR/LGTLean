@@ -324,7 +324,7 @@ def backgroundState (g : E → G) : Fock (Mode n r s) :=
 
 /-- The state in the background field `𝒢` with the virtual modes projected onto their vacuum:
 `⟨Ω_v|ψ(𝒢)⟩`, as a state with empty virtual modes. Source: arXiv:1507.08837, `globPEPS`,
-lines 174–178; arXiv:1607.08115, lines 319–323. -/
+lines 174–178; arXiv:1607.08115, lines 323–327. -/
 def projectedState (g : E → G) : Fock (Mode n r s) :=
   emptyProj virtualModes (T.backgroundState g)
 

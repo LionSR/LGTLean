@@ -90,7 +90,7 @@ theorem contract_cdag_inr {ω : Fock k} {σ : Matrix k k ℂ}
 
 /-- **The vacuum amplitude of the contraction of two pairing states**:
 `⟨Ω| ⟨σ|t⟩⟩² = det(1 + σ† d)`. Source: arXiv:1507.08837, `lemma:expect` and the formula for `α`,
-lines 2480–2560. -/
+lines 2459–2474 and 2589–2594. -/
 theorem fockInner_one_contract_gaussianState_sq (S : Matrix k k ℂ) (T : Matrix (m ⊕ k) (m ⊕ k) ℂ) :
     fockInner m 1 (contract (gaussianState S) (gaussianState T)) ^ 2 =
       (1 + (S - Sᵀ)ᴴ * (T - Tᵀ).toBlocks₂₂).det := by

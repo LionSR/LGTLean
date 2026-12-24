@@ -217,7 +217,7 @@ theorem exists_isDomainConjugation (hT : IsSelfAdjoint T)
     ∃ Z, IsDomainConjugation T (mulSub T c X.val.1) (L₀ Z) (mulSub T c (𝒟 Z).val.1) ∧
       ‖L₀ Z‖ ≤ 2 * (ℓ₀ + q) * ‖X‖ ∧ ‖𝒟 Z‖ ≤ 2 * ‖X‖ ∧
       ‖𝒟 Z - 𝒟 X‖ ≤ 2 * ‖X‖ * (5 * (1 + q) * (ℓ₀ + q) * ‖X‖) := by
-  obtain ⟨Z, h1, h2, h3, h4, h5, h6⟩ :=
+  obtain ⟨Z, h1, h2, h3, h4, h5, -, h6⟩ :=
     (BlockSplitting.ofResolvent 𝒟 L₀ h).exists_bimodule_transformation
       (BlockSplitting.hasBounds_ofResolvent 𝒟 L₀ h hq1 hℓ0 hq hℓ) hθ (d := 1) zero_le_one
       (fun Y ↦ by rw [one_mul]; exact hd Y) (I := skewRelative R)

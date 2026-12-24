@@ -26,7 +26,7 @@ For `H = ℂ` and one link these are the operators of `LGT.CompactGroup.gaugeLin
 The measure is the product measure on the product `σ`-algebra, so that no countability of `G` is
 assumed.
 
-Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 55–60, 75–76 and 153–155.
+Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, lines 55–60, 75–76 and 155–157.
 
 ## Main definitions
 
@@ -240,7 +240,7 @@ private theorem linkFunMem_mul_sum (e : E) (F : n → C(G, ℂ)) (F' : n → C(G
 
 /-- **The gauge link in the algebra of the link `e`** on `L²(G^E; H)`: the translations of `𝒢(e)`
 and the link variable `U_{ab}`, multiplication by `D(𝒢(e))_{ab}`. Source: arXiv:1710.11013, lines
-75–76 and 153–155. -/
+75–76 and 155–157. -/
 def matterLink (e : E) : GaugeLink D (linkAlgebra μ H e) :=
   GaugeLink.ofInverse
     (((linkShiftMem μ H e).comp (MonoidHom.inl G G)).toHomUnits)

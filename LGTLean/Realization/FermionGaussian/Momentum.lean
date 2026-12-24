@@ -37,14 +37,14 @@ If `Ψ` is a product over the sites of copies of one Gaussian state, with the co
 
 (`LGT.FermionFock.IsGaussian.covMomentum_contract_of_product`).
 
-**Local fix (sign of `G_in`):** the source prints `D - G_in(k)` in `Gaussian_map` and `ddef`. As in
-real space the sign is `+`; see `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
+**Local fix (sign of `G_in`):** the source prints `D - G_in(k)` in `eq:Gaussian_map` and `ddef`. As
+in real space the sign is `+`; see `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the covariance matrices
 of fermionic Gaussian states, and is here until its interface is settled.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 663–705
-(`FT_Majorana`, `Gamma_k`, `Psym`) and 2197–2298 (`Gaussian_map`, `ddef`). The source treats the
+(`FT_Majorana`, `Gamma_k`, `Psym`) and 2197–2298 (`eq:Gaussian_map`, `ddef`). The source treats the
 square lattice with one physical mode at a site; here the group of translations and the numbers of
 modes are arbitrary.
 
@@ -189,12 +189,12 @@ theorem IsGaussian.isTranslationInvariant_iff (e : K × p ≃ n) {v : Fock n} (h
 variable [Fintype K]
 
 /-- **The Majorana covariance matrix at a momentum**, `G(χ)_{ab} = Σ_x χ(-x) Γ_{(x,a),(0,b)}`.
-Source: arXiv:1507.08837, `Gamma_k`, lines 676–684. -/
+Source: arXiv:1507.08837, `Gamma_k`, lines 683–688. -/
 def covMomentum (e : K × p ≃ n) (v : Fock n) (χ : AddChar K ℂ) : Matrix (p ⊕ p) (p ⊕ p) ℂ :=
   symbol ((covMajorana v).submatrix (siteModes e) (siteModes e)) χ
 
 /-- `G(-χ)` is the complex conjugate of `G(χ)`. Source: arXiv:1507.08837, `Psym`,
-lines 698–705. -/
+lines 693–700. -/
 theorem covMomentum_neg (e : K × p ≃ n) (v : Fock n) (χ : AddChar K ℂ) :
     covMomentum e v (-χ) = (covMomentum e v χ).map star :=
   symbol_neg_of_star_eq (fun _ _ ↦ star_covMajorana_apply _ _ _) χ
@@ -289,7 +289,7 @@ variable [AddCommGroup K] [Fintype K] [Fintype m] [DecidableEq m] [Fintype k] [D
   [Fintype n] [DecidableEq n]
 
 /-- **The covariance matrix of the physical and virtual modes at a momentum**, with the physical
-modes first: `[[A(χ), B(χ)], [C(χ), D(χ)]]`. Source: arXiv:1507.08837, lines 2213–2229. -/
+modes first: `[[A(χ), B(χ)], [C(χ), D(χ)]]`. Source: arXiv:1507.08837, lines 2209–2220. -/
 def covMomentumSplit (e : K × p ≃ m) (f : K × q ≃ k) (Ψ : Fock (m ⊕ k)) (χ : AddChar K ℂ) :
     Matrix ((p ⊕ p) ⊕ (q ⊕ q)) ((p ⊕ p) ⊕ (q ⊕ q)) ℂ :=
   (covMomentum (sumModes e f) Ψ χ).submatrix (modeSplit p q) (modeSplit p q)
@@ -373,7 +373,7 @@ theorem isTranslationInvariant_contract [Finite K] [Finite q] (hΨ : IsGaussian 
 
 /-- **The Gaussian map in momentum space**:
 `G_out(χ) = A(χ) - B(χ) (D(χ) + G_in(χ))⁻¹ C(χ)`, with `C(χ) = -B(-χ)ᵀ`. Source: arXiv:1507.08837,
-`Gaussian_map`, lines 2264–2275, for a vector `Ψ` that need not be a product over the sites, and
+`eq:Gaussian_map`, lines 2274–2280, for a vector `Ψ` that need not be a product over the sites, and
 with the sign of `G_in` corrected. -/
 theorem covMomentum_contract (hΨ : IsGaussian Ψ) (hω : IsGaussian ω)
     (hΨT : IsTranslationInvariant (sumModes e f) Ψ) (hωT : IsTranslationInvariant f ω)
@@ -440,7 +440,7 @@ theorem covMomentum_of_eq_kronecker {e : K × p ≃ n} {v : Fock n}
 
 omit [AddCommGroup K] [Fintype K] in
 /-- **The covariance matrix of a product over the sites of copies of a pairing state** is the same
-at every site, `Γ_{(x,a),(y,b)} = δ_{xy} M_{ab}`. Source: arXiv:1507.08837, lines 2213–2229. -/
+at every site, `Γ_{(x,a),(y,b)} = δ_{xy} M_{ab}`. Source: arXiv:1507.08837, lines 2209–2220. -/
 theorem covMajorana_gaussianState_kronecker [Finite K] [Fintype p] [DecidableEq p] (e : K × p ≃ n)
     (T : Matrix p p ℂ) :
     (covMajorana (gaussianState (((1 : Matrix K K ℂ) ⊗ₖ T).submatrix e.symm e.symm))).submatrix
@@ -472,7 +472,7 @@ theorem covMajorana_gaussianState_kronecker [Finite K] [Fintype p] [DecidableEq 
 
 /-- **The Gaussian map in momentum space for a product over the sites**:
 `G_out(χ) = A + B (D + G_in(χ))⁻¹ Bᵀ` for the covariance matrix `M = [[A, B], [-Bᵀ, D]]` of the
-modes of one site. Source: arXiv:1507.08837, `Gaussian_map`, lines 2264–2275, with the sign of
+modes of one site. Source: arXiv:1507.08837, `eq:Gaussian_map`, lines 2274–2280, with the sign of
 `G_in` corrected as described in the module docstring. -/
 theorem IsGaussian.covMomentum_contract_of_product (hΨ : IsGaussian Ψ) (hω : IsGaussian ω)
     {M : Matrix ((p ⊕ q) ⊕ (p ⊕ q)) ((p ⊕ q) ⊕ (p ⊕ q)) ℂ}

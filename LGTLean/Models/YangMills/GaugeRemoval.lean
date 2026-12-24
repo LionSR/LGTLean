@@ -30,7 +30,7 @@ are described in `LGTLean.Models.YangMills.GaugeReduction`.
 The link functions are the representative functions, without completion; this is where the
 untruncated theory of this library lives.
 
-Source: arXiv:1805.05190, section "Decoupling the gauge degrees of freedom", for the open chain: the
+Source: arXiv:1805.05190, section "Decoupling the gauge field", for the open chain: the
 transformation `thetamod` (line 227), and appendix `app:Elim`, `Cond` (line 621) and `tranf`
 (line 627). The source writes the transformed generator as `Θ† G_n Θ` where the transformed states
 satisfy the conditions for `Θ G_n Θ†`; here all operators are conjugated as `Θ A Θ⁻¹`.

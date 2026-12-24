@@ -31,8 +31,9 @@ The proofs decompose a state according to its set of excited links. This decompo
 the Gauss-law generators and with the gauge transformations, because they commute with the electric
 energy of every link.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1127–1137: the excited links "have to
-respect the Gauss law".
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1127–1137: "in order to respect
+Gauss's law" the eigenstates of the electric energy contain a line of excited links between the
+charges.
 
 ## Main definitions
 

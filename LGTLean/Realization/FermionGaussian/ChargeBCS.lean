@@ -121,7 +121,7 @@ variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
 /-! ### Changes of modes that preserve the charge -/
 
 /-- **A change of modes that does not mix the negative with the positive modes commutes with the
-gauge transformations** `e^{iφG}`. Source: arXiv:1507.08837, `CanTrans`, lines 2045–2056
+gauge transformations** `e^{iφG}`. Source: arXiv:1507.08837, `eq:CanTrans`, lines 2043–2056
 (`[𝒰, V_0] = 0`). -/
 theorem commute_secondQ_fromBlocks_phase (U : Matrix m m ℂ) (W : Matrix k k ℂ) (φ : ℝ) :
     Commute (secondQ (fromBlocks U 0 0 W)) (phase (gaussCharge m k) φ) := by
@@ -171,7 +171,7 @@ theorem gaussOp_filledState (O : Finset (m ⊕ k)) :
   rw [filledState, key, Finset.sum_map_toList]
 
 /-- **The charge of a state of BCS type that pairs negative with positive modes** is the charge of
-the filled modes besides the pairs. Source: arXiv:1507.08837, lines 2141–2143. -/
+the filled modes besides the pairs. Source: arXiv:1507.08837, lines 2157–2159. -/
 theorem gaussOp_bcsForm {r : Type*} {e : r → m} {f : r → k} (he : Function.Injective e)
     (α β : m ⊕ k → ℂ) {S : Finset (m ⊕ k)} (hS : ∀ x ∈ S, x ∈ Set.range (Sum.inl ∘ e))
     (O : Finset (m ⊕ k)) :
@@ -510,7 +510,7 @@ There are unitary changes `U_n` of the negative and `U_p` of the positive modes,
 `e_s ↔ f_s` of new negative with new positive modes, numbers `u, v ≥ 0` with `u² + v² = 1` and a set
 `O` of unmatched modes, all negative or all positive, with
 `F ∝ ∏_s (u_s + v_s ã†_{e_s} b̃†_{f_s}) ∏_{x ∈ O} c̃†_x |Ω⟩`. The charge of `F` is that of `O`.
-Source: arXiv:1507.08837, Statement `lemma:A4`, lines 2063–2094. -/
+Source: arXiv:1507.08837, Statement `lemma:A4`, lines 2065–2069 and 2086–2127. -/
 theorem IsGaussian.exists_bcsForm {F : Fock (m ⊕ k)} (hF : IsGaussian F) {q : ℂ}
     (hq : gaussOp m k F = q • F) :
     ∃ (Un : Matrix m m ℂ) (Up : Matrix k k ℂ) (N : ℕ) (e : Fin N → m) (f : Fin N → k)
@@ -579,7 +579,7 @@ theorem IsGaussian.exists_bcsForm {F : Fock (m ⊕ k)} (hF : IsGaussian F) {q : 
 
 /-- **The BCS form of a gauge-invariant Gaussian vector**: for `G F = 0` there are no filled modes
 besides the pairs, `F ∝ ∏_s (u_s + v_s ã†_{e_s} b̃†_{f_s}) |Ω⟩`. Source: arXiv:1507.08837,
-lines 2063–2094. -/
+lines 2065–2069 and 2157–2160. -/
 theorem IsGaussian.exists_bcsForm_zero {F : Fock (m ⊕ k)} (hF : IsGaussian F)
     (hq : gaussOp m k F = 0) :
     ∃ (Un : Matrix m m ℂ) (Up : Matrix k k ℂ) (N : ℕ) (e : Fin N → m) (f : Fin N → k)

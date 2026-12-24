@@ -34,7 +34,7 @@ Notes:
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
 - `zc19_auxiliary_u1_average.tex` (false-source, resolved): the `δ(0)`-normalized
-  group average of arXiv:1905.00652 (lines 782–812) is replaced by its dual, the
+  group average of arXiv:1905.00652 (lines 764–811) is replaced by its dual, the
   evaluation `ev` at `φ = 0` on finitely supported flux wave functions, which
   intertwines the Hamiltonians and gauge actions. The source's step needs total
   charge zero (local fix). The claimed isomorphism of physical spaces (lines
@@ -176,7 +176,8 @@ Notes:
   Gauss law of `U(1)` (2007.00668) is formalized for unbounded flux and states of
   bounded flux; the threshold of the linear penalty grows with the flux, which a
   resonance shows to be necessary (formalized). The quadratic penalty bounds the
-  mean violation at all times.
+  mean violation at all times. For a compact nonabelian group, with the projections
+  `1 - P_v` in place of the generators, links with a cutoff only.
 - `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
   bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
   (a path of three levels has leakage `0.422` against the bound `0.354`), and
@@ -406,8 +407,9 @@ Notes:
   arXiv:1912.08854, is replaced by a different volume-independent bound, on any
   set of sites, that tends to zero as `N^{-p}` in every dimension. It is
   polynomial in time for finite range and exponential decay, but exponential in
-  time for power laws; the light cone Hamiltonian of the source is not
-  constructed.
+  time for power laws. The evolution under the light cone Hamiltonian of the
+  source is compared for finite range, with an explicit constant; for power
+  laws it is open.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
@@ -518,6 +520,15 @@ Notes:
   line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
   operator with the line, but the ratio of its leading eigenvalue to that of the row operator
   without the line.
+- `zwbc16_translation_conjugation.tex` (local-correction, resolved): the rule printed in
+  arXiv:1607.08115, lines 976–982, for the translation of the gauge field by one site shifts the
+  link operators but does not conjugate them, as the sentence around it requires.
+- `zwbc16_redundant_phases.tex` (local-correction, resolved): the phases `η_u, η_r` of the `SU(2)`
+  state are redundant if `t, x, z` are complex, but the phase of `z` cannot be removed; for `t = 0`
+  the signs of `x` and `z` can.
+- `zwbc16_bcs_sign.tex` (local-correction, resolved): with the Fourier transform of
+  arXiv:1607.08115 the pairing function of the state at `x = z = 0` is
+  `-2t²(sin k₁ - i sin k₂)`; the printed parent Hamiltonian belongs to this sign.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
@@ -538,3 +549,7 @@ Notes:
   For every nontrivial group and every finite lattice without loops no nonzero
   product over the links obeys the Gauss law and has trivial holonomy around a
   plaquette that follows some link once.
+- `tsct20_zeno_short_time.tex` (false source, resolved): the final bounds of
+  `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
+  `t² log r / r`, are false for every odd `r` at short times. The bounds with
+  two terms hold.

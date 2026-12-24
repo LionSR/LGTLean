@@ -44,6 +44,8 @@ for `A Y = Y' A` with a non-invertible `A` is not taken from a source.
 * `ManyBody.two_mul_norm_le_of_conj` — the arithmetic–geometric mean inequality.
 * `ManyBody.norm_sq_le_of_conj` — `‖Z‖² ≤ ‖a Z a⁻¹‖ ‖a⁻¹ Z a‖`.
 * `ManyBody.exists_mul_add_mul_eq_of_nonneg` — the solution of the equation.
+* `ManyBody.exists_anticommutatorInverse` — for an injective `A`, the solution as a bounded linear
+  map of the bimodule of `A`.
 -/
 
 open Filter Topology
@@ -306,6 +308,47 @@ theorem exists_mul_add_mul_eq_of_nonneg {A Y Y' : E →L[ℂ] E} (hA : 0 ≤ A) 
       linarith
     rw [Real.sq_sqrt (by positivity)] at h1
     linarith
+
+/-- The solution of `A S + S A = M` is unique for an injective `A ≥ 0`. -/
+theorem eq_of_mul_add_mul_eq {A S S' : E →L[ℂ] E} (hA : 0 ≤ A) (hi : Function.Injective A)
+    (h : A * S + S * A = A * S' + S' * A) : S = S' := by
+  have h1 : A * (S - S') + (S - S') * A = 0 := by
+    rw [mul_sub, sub_mul, sub_add_sub_comm, h, sub_self]
+  have h2 := mul_eq_zero_of_anticommute hA h1
+  refine ContinuousLinearMap.ext fun x ↦ sub_eq_zero.mp (hi ?_)
+  rw [map_zero]
+  exact congrArg (fun B : E →L[ℂ] E ↦ B x) h2
+
+/-- **The inverse of `S ↦ D S + S D`** for `D = A⁻¹`, `A ≥ 0` injective, on the operators bounded
+relative to `D`: a bounded linear map `X ↦ S` of the bimodule of `A` to the bounded operators with
+`A S + S A = A Y` for the pair `(Y, Y')` of `X`, `2 ‖S‖ ≤ ‖X‖`, and self-adjoint values on the
+symmetric elements. -/
+theorem exists_anticommutatorInverse {A : E →L[ℂ] E} (hA : 0 ≤ A) (hi : Function.Injective A) :
+    ∃ L₀ : relativeBimodule A →L[ℂ] (E →L[ℂ] E),
+      (∀ X, A * L₀ X + L₀ X * A = A * X.val.1) ∧ (∀ X, ‖L₀ X‖ ≤ 1 / 2 * ‖X‖) ∧
+      ∀ X ∈ symmetricRelative A, star (L₀ X) = L₀ X := by
+  have hex : ∀ X : relativeBimodule A, ∃ S, A * S + S * A = A * X.val.1 ∧
+      ‖S‖ ≤ 1 / 2 * ‖X‖ := fun X ↦ by
+    obtain ⟨S, h1, h2⟩ := exists_mul_add_mul_eq_of_nonneg hA X.property
+    refine ⟨S, h1, ?_⟩
+    have h5 : ‖X.val.2‖ * ‖X.val.1‖ ≤ ‖X‖ * ‖X‖ :=
+      mul_le_mul (norm_snd_le X.val) (norm_fst_le X.val) (norm_nonneg _) (norm_nonneg _)
+    nlinarith [norm_nonneg S, norm_nonneg X]
+  choose L hL hLn using hex
+  refine ⟨LinearMap.mkContinuous
+    { toFun := L
+      map_add' := fun X Y ↦ eq_of_mul_add_mul_eq hA hi ?_
+      map_smul' := fun a X ↦ eq_of_mul_add_mul_eq hA hi ?_ } (1 / 2) hLn, hL, hLn, fun X hX ↦ ?_⟩
+  · rw [hL, mul_add, add_mul, add_add_add_comm, hL, hL, ← mul_add]
+    rfl
+  · rw [hL, RingHom.id_apply, mul_smul_comm, smul_mul_assoc, ← smul_add, hL, ← mul_smul_comm]
+    rfl
+  · change star (L X) = L X
+    refine eq_of_mul_add_mul_eq hA hi ?_
+    have h1 := congrArg star (hL X)
+    rw [star_add, star_mul, star_mul, star_mul, hA.isSelfAdjoint.star_eq,
+      show star X.val.1 = X.val.2 from hX, ← show A * X.val.1 = X.val.2 * A from X.property] at h1
+    rw [add_comm, h1, hL]
 
 end Hilbert
 

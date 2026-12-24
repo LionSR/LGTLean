@@ -16,7 +16,7 @@ dynamics, coupled to the matter through a character of an auxiliary group `A`:
 
 * the auxiliary `ℤ₂` field of arXiv:1805.05347, Sec. 4 (lines 364–450), which makes the
   fermions of `SU(2N + 1)` eliminable (`LGTLean/Gauge/Z2Extension.lean`);
-* the auxiliary `U(1)` field of arXiv:1905.00652, lines 752–772, which embeds `SU(N)` into
+* the auxiliary `U(1)` field of arXiv:1905.00652, lines 752–762, which embeds `SU(N)` into
   `U(N)`: "On each link of our `SU(N)` system we introduce an additional `U(1)` gauge field ...
   `U'(x, i) = U(x, i) e^{iφ(x, i)}` ... without adding any dynamics".
 
@@ -41,7 +41,7 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 * `LGT.GaugeSystem.auxCharges`, `LGT.GaugeSystem.auxFlux` — the action of a configuration
   `a : V → A` on the matter, `∏_v c_v(a_v)`, and on the auxiliary links.
 * `LGT.GaugeSystem.KogutSusskind.auxExtension` — the couplings of the enlarged Hamiltonian, the
-  Hamiltonian `H_{U(N)}` of arXiv:1905.00652, line 770, for `U(1)`.
+  Hamiltonian `H_{U(N)}` of arXiv:1905.00652, line 758, for `U(1)`.
 
 ## Main results
 
@@ -51,7 +51,7 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 * `LGT.GaugeSystem.KogutSusskind.tmul_mul_auxExtension_fermionicHamiltonian`: for every `ω`
   absorbing `V` and `V⁻¹` from the right, `(1 ⊗ ω) H' = H ⊗ ω`. For the functional of the
   configuration `φ = 0` this is `⟨{φ = 0}| H_{U(N)} = H_{SU(N)} ⟨{φ = 0}|`, the identity
-  `⟨{φ=0}|H_{U(N)}|{φ=0}⟩ = H_{SU(N)}` of arXiv:1905.00652, lines 770–776, in a form that
+  `⟨{φ=0}|H_{U(N)}|{φ=0}⟩ = H_{SU(N)}` of arXiv:1905.00652, lines 758–762, in a form that
   needs no state `|{φ = 0}⟩`.
 * `LGT.GaugeSystem.KogutSusskind.auxExtension_fermionicHamiltonian_mul_tmul`: the same with `ω`
   absorbing from the left, `H' (1 ⊗ ω) = H ⊗ ω`.
@@ -69,7 +69,7 @@ and `c(θ) = θ^{n}` on a fermion site; for `ℤ₂` it is the qubit with `V = Z
 
 * **Local fix (magnetic term):** as for the `ℤ₂` field, every term of `H'` is built from `U'`,
   the plaquettes included. arXiv:1905.00652 replaces "any `SU(N)` operator `U` by the extended
-  `U(N)` operator `U'`" (line 770), so for `U(1)` this is the source's prescription; for `ℤ₂` it
+  `U(N)` operator `U'`" (line 758), so for `U(1)` this is the source's prescription; for `ℤ₂` it
   is the local fix recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
 
 The `ℤ₂` field of arXiv:1805.05347 is the instance `A = ℤˣ`, `B = M₂(ℂ)`, `V = Z`
@@ -91,7 +91,7 @@ variable {G : Type*} [Group G] {A : Type*} [Group A] {n : Type*} [Fintype n] [De
 /-- **The representation of `G × A`** on the colours of the matter, `D'(g, a) = χ(a) D(g)`, for a
 one-dimensional representation `χ` of the auxiliary group `A`. For `A = U(1)` and `χ` the
 defining character, `G = SU(N)` and `D` its defining representation, the image is `U(N)`
-(arXiv:1905.00652, lines 766–768: "embed `SU(N)` in `U(N)`"). -/
+(arXiv:1905.00652, lines 752–754: "embed `SU(N)` in `U(N)`"). -/
 def auxRep (D : G →* Matrix n n ℂ) (χ : A →* Matrix Unit Unit ℂ) : G × A →* Matrix n n ℂ where
   toFun x := χ x.2 () () • D x.1
   map_one' := by simp
@@ -240,7 +240,7 @@ variable {D : G →* Matrix n n ℂ} {R : Type*} [Ring R] [Algebra ℂ R] (ℓ :
 
 /-- **The enlarged link** `R ⊗ B`: the link `ℓ` with the auxiliary link `μ`, for the gauge group
 `G × A`. The translations by `(g, a)` are `Θᴸ_g ⊗ μᴸ_a` and `Θᴿ_g ⊗ μᴿ_a`, and the link variable
-is `U' = U ⊗ V` (`U'(x, i) = U(x, i) e^{iφ(x, i)}` of arXiv:1905.00652, line 768), which
+is `U' = U ⊗ V` (`U'(x, i) = U(x, i) e^{iφ(x, i)}` of arXiv:1905.00652, lines 754–758), which
 transforms in the representation `D'(g, a) = χ(a) D(g)`. -/
 def auxExtension : GaugeLink (auxRep D χ) (R ⊗[ℂ] B) where
   left := tensorUnits ℓ.left μ.left
@@ -283,7 +283,7 @@ def auxExtension : GaugeLink (auxRep D χ) (R ⊗[ℂ] B) where
 /-- An invariant operator of the link, tensored with the identity of the auxiliary link, is
 invariant for `G × A`: the electric terms of the original theory are electric terms of the
 enlarged one ("the `J²` terms in `H_KS` are left only with the `SU(N)` generators",
-arXiv:1905.00652, line 770). -/
+arXiv:1905.00652, line 758). -/
 theorem tmul_one_mem_auxExtension_invariants {a : R} (ha : a ∈ ℓ.invariants) :
     a ⊗ₜ (1 : B) ∈ (ℓ.auxExtension μ).invariants := by
   obtain ⟨hl, hr⟩ := (GaugeLink.mem_invariants_iff _).1 ha
@@ -308,7 +308,7 @@ representation `χ`: units `c(a)` commuting with the gauge transformations of th
 the creation multiplet acquires the phase `χ(a)` and the annihilation multiplet `χ(a⁻¹)`. For
 `U(1)` and fermions this is `c(θ) = θ^{n}`, `n` the number of fermions of the site, the matter
 part of the abelian Gauss law of the embedding of `SU(N)` into `U(N)` (arXiv:1905.00652,
-lines 777–781, the charge `Q_0`). -/
+lines 762–770, the charge `Q_0`). -/
 structure AuxCharge (m : Matter D R) (χ : A →* Matrix Unit Unit ℂ) where
   /-- The action `c(a)` of the auxiliary group on the site. -/
   charge : A →* Rˣ
@@ -379,7 +379,7 @@ commuting embeddings `q`. The gauge group is `G × A`; the link `e` carries `AL 
 link variable `U' = U ⊗ V` (`LGT.GaugeLink.auxExtension`), and the matter at `v` transforms by
 `Θ_g c_v(a)` (`LGT.Matter.auxExtension`). The Gauss law of `(g, 1)` is that of the original
 system; that of `(1, a)` at `x` is the Gauss law of the auxiliary field with the charges `c_x`.
-Sources: arXiv:1905.00652, lines 766–772 (`U(1)`); arXiv:1805.05347, lines 371–404 (`ℤ₂`). -/
+Sources: arXiv:1905.00652, lines 752–758 (`U(1)`); arXiv:1805.05347, lines 371–404 (`ℤ₂`). -/
 def auxExtension : GaugeSystem Λ (auxRep D χ) (fun e ↦ AL e ⊗[ℂ] B) AM (𝒜 ⊗[ℂ] Q) where
   linkEmb e := Algebra.TensorProduct.map (GS.linkEmb e) (q e)
   matterEmb v := Algebra.TensorProduct.includeLeft.comp (GS.matterEmb v)
@@ -515,7 +515,7 @@ theorem auxExtension_jwAnnihilation (y : V) (a : n) :
   rfl
 
 /-- **The enlarged hopping term** is `ψ†_x W'(p) ψ_y = ψ†_x W(p) ψ_y ⊗ ∏_{ℓ ∈ p} V_ℓ^{±1}`: for a
-single link the term `ψ†_x U'(x, i) ψ_{x + e_i}` of `H_{U(N)}` (arXiv:1905.00652, line 770). -/
+single link the term `ψ†_x U'(x, i) ψ_{x + e_i}` of `H_{U(N)}` (arXiv:1905.00652, line 758). -/
 theorem auxExtension_fermionHopping {x y : V} (p : Λ.Path x y) :
     (GS.auxExtension μ c q hq).fermionHopping τ p =
       GS.fermionHopping τ p ⊗ₜ auxString μ q p := by
@@ -563,7 +563,7 @@ theorem auxExtension_gaugeMatter_inl [Fintype V] (g : V → G) :
 
 /-- **The transformations `(g, 1)` are those of the original system**:
 `Θ'_{(g, 1)} = Θ_g ⊗ 1`. The Gauss law of `(g, 1)` is the `SU(N)` Gauss law
-(arXiv:1905.00652, lines 778–780). -/
+(arXiv:1905.00652, lines 762–770). -/
 theorem coe_auxExtension_gauge_inl [Fintype V] [Fintype E] (g : V → G) :
     ((GS.auxExtension μ c q hq).gauge (fun v ↦ (g v, (1 : A))) : 𝒜 ⊗[ℂ] Q) =
       (GS.gauge g : 𝒜) ⊗ₜ 1 := by
@@ -575,7 +575,7 @@ theorem coe_auxExtension_gauge_inl [Fintype V] [Fintype E] (g : V → G) :
 /-- **The auxiliary charges** `∏_v c_v(a_v)` of the matter, for a configuration `a : V → A` of the
 auxiliary group: the matter part of the transformation `(1, a)` of the enlarged system, an
 element of the original algebra `𝒜`. For `U(1)` and fermions it is `∏_v θ_v^{n_v}`, the matter
-part of the abelian Gauss law (arXiv:1905.00652, lines 777–781). -/
+part of the abelian Gauss law (arXiv:1905.00652, lines 762–770). -/
 def auxCharges [Fintype V] : (V → A) →* 𝒜 :=
   (MonoidHom.noncommPiCoprod GS.matterUnitHom GS.matterUnitHom_pairwise).comp
     (MonoidHom.pi fun v ↦ (c v).charge.comp (Pi.evalMonoidHom (fun _ : V ↦ A) v))
@@ -688,7 +688,7 @@ theorem auxExtension_gaugeMatter_inr [Fintype V] (a : V → A) :
 /-- **The transformations `(1, a)` of the auxiliary group**: `Θ'_{(1, a)}` is the auxiliary
 charge of the matter tensored with the auxiliary flux transformation,
 `Θ'_{(1, a)} = (∏_v c_v(a_v)) ⊗ (∏_e μᴸ(a_{src e}) μᴿ(a_{dst e}))`. Its Gauss law is that of the
-auxiliary field with the charges `c` (arXiv:1905.00652, lines 777–781). -/
+auxiliary field with the charges `c` (arXiv:1905.00652, lines 762–770). -/
 theorem coe_auxExtension_gauge_inr [Fintype V] [Fintype E] (a : V → A) :
     ((GS.auxExtension μ c q hq).gauge (fun v ↦ ((1 : G), a v)) : 𝒜 ⊗[ℂ] Q) =
       GS.auxCharges c a ⊗ₜ auxFlux Λ μ q hq a := by
@@ -703,7 +703,7 @@ variable {GS} {P H : Type*} (K : GS.KogutSusskind P H)
 terms, and the magnetic and hopping terms along the same paths with the same couplings, now built
 from the link variables `U' = U ⊗ V`. The mass terms must commute with the action of `A`. This is
 the Hamiltonian `H_{U(N)}` obtained from `H_{SU(N)}` "by replacing any `SU(N)` operator `U` by the
-extended `U(N)` operator `U'`, without adding any dynamics" (arXiv:1905.00652, line 770). -/
+extended `U(N)` operator `U'`, without adding any dynamics" (arXiv:1905.00652, line 758). -/
 def auxExtension (hmass : ∀ v x, Commute (K.mass v) ((c v).charge x)) :
     (GS.auxExtension μ c q hq).KogutSusskind P H where
   electric e := K.electric e ⊗ₜ 1
@@ -720,7 +720,7 @@ variable [LinearOrder V] [Fintype V] [Fintype E] [Fintype P] [Fintype H]
 
 /-- **The enlarged Hamiltonian**: `H'` is `H` with every Wilson loop and every hopping term
 multiplied by the auxiliary string of its path, the electric and mass terms tensored with the
-identity. Source: arXiv:1905.00652, line 770. -/
+identity. Source: arXiv:1905.00652, line 758. -/
 theorem auxExtension_fermionicHamiltonian :
     (K.auxExtension μ c q hq hmass).fermionicHamiltonian τ =
       ∑ e, GS.linkEmb e (K.electric e) ⊗ₜ 1 + (∑ v, GS.matterEmb v (K.mass v) ⊗ₜ 1 +
@@ -737,7 +737,7 @@ original Hamiltonian**: for every `ω` with `ω V_ℓ = ω = ω V_ℓ⁻¹` on e
 `(1 ⊗ ω) H' = H ⊗ ω`. For `ω` the rank-one operator `|0⟩⟨φ = 0|` of the auxiliary `U(1)`
 field, with `⟨φ = 0|` the functional summing the coefficients in the flux basis, this is
 `⟨{φ = 0}| H_{U(N)} = H_{SU(N)} ⟨{φ = 0}|`: the identity
-`⟨{φ = 0}| H_{U(N)} |{φ = 0}⟩ = H_{SU(N)}` of arXiv:1905.00652, lines 770–776, which
+`⟨{φ = 0}| H_{U(N)} |{φ = 0}⟩ = H_{SU(N)}` of arXiv:1905.00652, lines 758–762, which
 `H_{U(N)}` "completely commutes with all the `φ` operators" makes possible. -/
 theorem tmul_mul_auxExtension_fermionicHamiltonian {ω : Q}
     (hU : ∀ e, ω * q e (μ.U () ()) = ω) (hUrev : ∀ e, ω * q e (μ.Urev () ()) = ω) :
@@ -763,7 +763,7 @@ theorem auxExtension_fermionicHamiltonian_mul_tmul {ω : Q}
 /-- **Gauge invariance of the enlarged Hamiltonian** under `G × A`, for string elements
 commuting with the action of `A`: the Gauss laws of the original group and those of the
 auxiliary field. For `U(1)` this is the full `U(N)` gauge invariance of `H_{U(N)}`
-(arXiv:1905.00652, lines 778–781). -/
+(arXiv:1905.00652, lines 762–770). -/
 theorem commute_gauge_auxExtension_fermionicHamiltonian
     (hJW : ∀ v, (GS.matter v).IsJWString (τ v)) (hτc : ∀ v x, Commute (τ v) ((c v).charge x))
     (g : V → G × A) :

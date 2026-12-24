@@ -36,7 +36,7 @@ discrete Fourier transform, and is here until its interface is settled.
 
 Source: the discrete Fourier transform that block-diagonalizes the covariance matrices of
 translation-invariant states in Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-lines 663–690 and 2230–2263. The statements hold for any finite abelian group.
+lines 670–690 and 2239–2271. The statements hold for any finite abelian group.
 
 ## Main definitions
 
@@ -55,7 +55,7 @@ def IsBlockCirculant {R : Type*} (M : Matrix (K × p) (K × q) R) : Prop :=
   ∀ z x y i j, M (z + x, i) (z + y, j) = M (x, i) (y, j)
 
 /-- **The symbol of a block-circulant matrix at a momentum**, `M̂(χ) = Σ_x χ(-x) M_{x,0}`. Source:
-arXiv:1507.08837, `Gamma_k`, lines 676–684. -/
+arXiv:1507.08837, `Gamma_k`, lines 683–688. -/
 noncomputable def symbol [Fintype K] (M : Matrix (K × p) (K × q) ℂ) (χ : AddChar K ℂ) :
     Matrix p q ℂ :=
   of fun i j ↦ ∑ x, χ (-x) * M (x, i) (0, j)
@@ -212,7 +212,7 @@ theorem IsBlockCirculant.symbol_transpose {M : Matrix (K × p) (K × q) ℂ}
   rw [transpose_apply, hM.apply_eq, Equiv.neg_apply, AddChar.neg_apply, neg_neg, zero_sub]
 
 /-- **The symbol of the complex conjugate** is the complex conjugate of the symbol at the opposite
-momentum. Source: arXiv:1507.08837, `Psym`, lines 698–705. -/
+momentum. Source: arXiv:1507.08837, `Psym`, lines 693–700. -/
 theorem symbol_map_star (M : Matrix (K × p) (K × q) ℂ) (χ : AddChar K ℂ) :
     symbol (M.map star) χ = (symbol M (-χ)).map star := by
   ext i j
@@ -220,7 +220,7 @@ theorem symbol_map_star (M : Matrix (K × p) (K × q) ℂ) (χ : AddChar K ℂ) 
     AddChar.star_apply_eq]
 
 /-- The symbol of a real matrix at the opposite momentum is the complex conjugate. Source:
-arXiv:1507.08837, `Psym`, lines 698–705. -/
+arXiv:1507.08837, `Psym`, lines 693–700. -/
 theorem symbol_neg_of_star_eq {M : Matrix (K × p) (K × q) ℂ} (hM : ∀ x y, star (M x y) = M x y)
     (χ : AddChar K ℂ) : symbol M (-χ) = (symbol M χ).map star := by
   have h : M.map star = M := Matrix.ext hM
@@ -273,7 +273,7 @@ theorem IsBlockCirculant.ext_symbol {M N : Matrix (K × p) (K × q) ℂ} (hM : M
 variable [DecidableEq K] [Fintype p] [DecidableEq p]
 
 /-- **The determinant of a block-circulant matrix is the product of those of its symbols.** Source:
-arXiv:1507.08837, `ddef` and the product over the momenta, lines 2290–2298. -/
+arXiv:1507.08837, `ddef`, lines 2293–2297, for the determinant at one momentum. -/
 theorem IsBlockCirculant.det_eq_prod {M : Matrix (K × p) (K × p) ℂ} (hM : M.IsBlockCirculant) :
     M.det = ∏ χ : AddChar K ℂ, (symbol M χ).det := by
   classical
