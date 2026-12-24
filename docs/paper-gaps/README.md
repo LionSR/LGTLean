@@ -538,3 +538,7 @@ Notes:
   For every nontrivial group and every finite lattice without loops no nonzero
   product over the links obeys the Gauss law and has trivial holonomy around a
   plaquette that follows some link once.
+- `tsct20_zeno_short_time.tex` (false source, resolved): the final bounds of
+  `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
+  `t² log r / r`, are false for every odd `r` at short times. The bounds with
+  two terms hold.
