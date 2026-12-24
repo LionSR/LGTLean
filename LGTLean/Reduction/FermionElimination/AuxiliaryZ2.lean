@@ -23,7 +23,7 @@ hopping terms are those of `LGT.GaugeSystem.globalConj_fermionicHamiltonian` for
 system, each multiplied by the string `∏_{ℓ ∈ p} Z_ℓ` of the auxiliary field along its path
 (`LGT.GaugeSystem.z2Extension_etaHopping`). Since the auxiliary qubits are not touched by the
 transformation, this is the statement "we can directly apply the procedure of the previous
-section" of arXiv:1805.05347, lines 406–408. The relation of the enlarged model to the original
+section" of arXiv:1805.05347, lines 406–407. The relation of the enlarged model to the original
 one is in `LGTLean.Gauge.Z2Extension`; its deviations from the source, among them that the
 enlarged physical space on a lattice without dangling links sees only the states of even total
 fermion parity, are recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
@@ -75,7 +75,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **The fermion elimination of the system with the auxiliary `ℤ₂` gauge field**: the
 elimination of `LGT.GaugeSystem.eliminationSetup` for the enlarged system, with the element
-`z = (1, -1)` of `G × ℤ₂`. Source: arXiv:1805.05347, lines 404–408. -/
+`z = (1, -1)` of `G × ℤ₂`. Source: arXiv:1805.05347, lines 406–407. -/
 abbrev z2EliminationSetup (O : LinkOrder Λ) : Setup O (AuxAlgebra (𝒜 ⊗[ℂ] Q) V E) :=
   (GS.z2Extension hJW q hq).eliminationSetup τ (1, -1) O (fun v ↦ (hJW v).mul_self)
     one_neg_one_mul_self
@@ -149,8 +149,8 @@ elements, any order of the links, and the vacuum projection `Ω` of the modes of
 `𝒰 H' 𝒰† Ω = H̃' Ω` with
 `H̃' = Σ_e E_e + Σ_v M_v + Σ_p β_p c_p ξ_p Tr W(p) ∏_{ℓ ∈ p} Z_ℓ
   + Σ_h t_h c_h ξ_h η†_{x_h} W(p_h) η_{y_h} ∏_{ℓ ∈ p_h} Z_ℓ`,
-where `ξ` is built from the operators `P'_ℓ = X_ℓ`. Source: arXiv:1805.05347, lines 404–408,
-with the transformed Hamiltonian of lines 275–302. -/
+where `ξ` is built from the operators `P'_ℓ = X_ℓ`. Source: arXiv:1805.05347, lines 406–407,
+with the transformed Hamiltonian of lines 278–302. -/
 theorem z2Extension_globalConj_fermionicHamiltonian (O : LinkOrder Λ)
     (K : GS.KogutSusskind P H) (hmass : ∀ v, Commute (τ v) (K.mass v)) :
     (GS.z2EliminationSetup hJW q hq O).globalConj
@@ -177,8 +177,8 @@ theorem z2Extension_globalConj_fermionicHamiltonian (O : LinkOrder Λ)
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** for the enlarged system, when
 the observables of the original system and of the auxiliary field are nontrivial (for the
-qubits on `⨂_e ℂ²`, `LGT.Z2Extension.qubitSite`). Source: arXiv:1805.05347, lines 205–220 and
-257–265. -/
+qubits on `⨂_e ℂ²`, `LGT.Z2Extension.qubitSite`). Source: arXiv:1805.05347, lines 210–220 and
+258–262. -/
 theorem z2EliminationSetup_vacuum_ne_zero [Nontrivial 𝒜] [Nontrivial Q] (O : LinkOrder Λ) :
     (GS.z2EliminationSetup hJW q hq O).vacuum ≠ 0 := by
   have : Nontrivial (𝒜 ⊗[ℂ] Q) :=

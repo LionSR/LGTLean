@@ -213,29 +213,31 @@ theorem exists_eq_add_coe {u y : Fin d → ℤ} {L : ℕ} (hy : InBox u L 0 y) :
     dsimp only
     omega
 
+/-- A step of the open lattice in `ℤ^d`. -/
+theorem coe_hypercubicOpenStep (u : Fin d → ℤ) {L : ℕ} (x : Fin d → Fin L) {κ : Fin d}
+    (h : (x κ : ℕ) + 1 < L) : (fun i ↦ u i + ((hypercubicOpenStep x κ h i : ℕ) : ℤ)) =
+      (fun i ↦ u i + ((x i : ℕ) : ℤ)) + Pi.single κ 1 := funext fun i ↦ by
+  rw [Pi.add_apply]
+  by_cases hi : i = κ
+  · subst hi
+    rw [hypercubicOpenStep_self, Pi.single_eq_same]
+    push_cast
+    ring
+  · rw [hypercubicOpenStep_of_ne _ _ hi, Pi.single_eq_of_ne hi, add_zero]
+
 theorem map_steps_hypercubicOpenSquares (u : Fin d → ℤ) (L : ℕ)
     (p : {p : HypercubicOpenPlaquetteIndex L d // p.val.2.val.1 < p.val.2.val.2}) :
     (hypercubicOpenSquares L d p).2.steps.map (Prod.map (openLinkEmb u L) id) =
       intPlaquetteSteps (fun i ↦ u i + ((p.val.val.1 i : ℕ) : ℤ)) p.val.val.2.val.1
         p.val.val.2.val.2 := by
   obtain ⟨⟨⟨x, ⟨⟨μ, ν⟩, hne⟩⟩, h1, h2⟩, hlt⟩ := p
-  have key : ∀ (κ : Fin d) (h : (x κ : ℕ) + 1 < L),
-      (fun i ↦ u i + ((hypercubicOpenStep x κ h i : ℕ) : ℤ)) =
-        (fun i ↦ u i + ((x i : ℕ) : ℤ)) + Pi.single κ 1 := fun κ h ↦ funext fun i ↦ by
-    rw [Pi.add_apply]
-    by_cases hi : i = κ
-    · subst hi
-      rw [hypercubicOpenStep_self, Pi.single_eq_same]
-      push_cast
-      ring
-    · rw [hypercubicOpenStep_of_ne _ _ hi, Pi.single_eq_of_ne hi, add_zero]
   simp only [hypercubicOpenSquares, hypercubicOpenPlaquette, Lattice.Path.steps_forward,
     Lattice.Path.steps_backward, Lattice.Path.steps_cast, Lattice.Path.steps_nil, List.map_cons,
     List.map_nil, intPlaquetteSteps]
   simp only [openLinkEmb, Prod.map, id_eq]
   refine List.cons_eq_cons.2 ⟨rfl, List.cons_eq_cons.2 ⟨?_, List.cons_eq_cons.2 ⟨?_, rfl⟩⟩⟩
-  · exact congrArg (fun z ↦ ((z, ν), false)) (key μ h1)
-  · exact congrArg (fun z ↦ ((z, μ), true)) (key ν h2)
+  · exact congrArg (fun z ↦ ((z, ν), false)) (coe_hypercubicOpenStep u x h1)
+  · exact congrArg (fun z ↦ ((z, μ), true)) (coe_hypercubicOpenStep u x h2)
 
 /-- **The open lattice agrees with `ℤ^d` on its box.** -/
 theorem agreesOnBox_hypercubicOpen (u : Fin d → ℤ) (L : ℕ) :

@@ -331,7 +331,7 @@ theorem card_le_sub_one_of_injOn {α : Type*} {s : Finset α} (f : α → Fin d)
 
 /-- **Every link lies in at most `4 (d - 1)` plaquettes with orientation**: a link `(y, κ)` lies
 in the plaquettes `(x, κ, ν)` and `(x, ν, κ)` with `ν ≠ κ` and `x = y` or `x = y - ν̂`, when they
-exist. The `4(d - 1)` plaquette terms through a link of arXiv:1804.02082, line 1150, are fewer
+exist. The `2(d - 1)` plaquettes through a link of arXiv:1804.02082, line 1146, are fewer
 at the boundary. -/
 theorem card_filter_mem_links_hypercubicOpenPlaquette_le (e : HypercubicOpenLink L d) :
     (univ.filter fun p ↦ e ∈ (hypercubicOpenPlaquette p).links).card ≤ 4 * (d - 1) := by

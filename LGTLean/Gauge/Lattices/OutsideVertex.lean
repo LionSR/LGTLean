@@ -9,7 +9,7 @@ import Mathlib.Data.Fin.SuccPred
 /-!
 # The lattice with an outside vertex
 
-A lattice with open boundary conditions, as in arXiv:1805.05347, Fig. 3a (lines 372–375), ends in
+A lattice with open boundary conditions, as in arXiv:1805.05347, Fig. 3a (lines 373–378), ends in
 links that have only one vertex: the dangling links at the boundary, which carry gauge fields
 like the others. A link of a `LGT.Lattice` has two ends. The dangling links are modelled by one
 added vertex, the *outside vertex*, at which all of them end: `LGT.Lattice.withOutside Λ a b` has
@@ -48,7 +48,7 @@ variable {V E A B : Type*}
 /-- **The lattice with an outside vertex**: the vertices of `Λ` and one more vertex `none`, the
 links of `Λ`, a dangling link from `a i` to the outside vertex for every `i : A` and one from the
 outside vertex to `b j` for every `j : B`. The dangling links of the open lattice of
-arXiv:1805.05347, Fig. 3a (lines 372–375), end at the outside vertex. -/
+arXiv:1805.05347, Fig. 3a (lines 373–378), end at the outside vertex. -/
 def withOutside (Λ : Lattice V E) (a : A → V) (b : B → V) : Lattice (Option V) (E ⊕ A ⊕ B) where
   src
     | .inl e => some (Λ.src e)
@@ -127,7 +127,7 @@ theorem squareRectangle_connected (m n : ℕ) (x y : Fin (m + 1) × Fin (n + 1))
   ⟨(squareRectangle_nonempty_path_zero m n _ x rfl).some.append
     (squareRectangle_nonempty_path_zero m n _ y rfl).some.reverse⟩
 
-/-- **The open rectangle of the source**, arXiv:1805.05347, Fig. 3a (lines 372–375): the
+/-- **The open rectangle of the source**, arXiv:1805.05347, Fig. 3a (lines 373–378): the
 rectangle of `(m + 1) × (n + 1)` vertices with a dangling link at every boundary vertex in every
 direction in which the rectangle has no link, all ending at the outside vertex. The outward
 dangling links leave the right column (`inl y`, horizontal) and the top row (`inr x`,

@@ -13,8 +13,8 @@ import LGTLean.Reduction.ProductVacuum.GroundVector
 /-!
 # The vacuum of a lattice gauge theory at strong coupling: locality and decay of correlations
 
-Let `H = Σ_e a_e E_e² + Σ_p (β_p Tr U_p + β̄_p Tr U_p†)` be the Hamiltonian of a compact matrix group
-on a finite lattice, without matter, on `L²(G)^{⊗E}`, without a cutoff of the link spaces. An
+Let `H = Σ_e a_e E_e² + Σ_p (β_p Tr U_p + β̄_p Tr U_p†)` be the Hamiltonian of a compact matrix
+group on a finite lattice, without matter, on `L²(G)^{⊗E}`, without a cutoff of the link spaces. An
 orthonormal eigenbasis `b k` of the electric energy of one link, with the constant function `b o`
 (`LGT.YangMills.IsLinkBasis`, `LGT.YangMills.exists_isLinkBasis`), identifies `L²(G)^{⊗E}` with the
 square-summable functions of the configurations `E → κ`. Let the links be links of a larger set `𝔼`,
@@ -42,9 +42,10 @@ The distance is given by a function of the links that varies by at most one on e
 lattice spacing is fixed.
 
 *Proof.* On a finite set `s` of basis vectors of the links these are the estimates of
-`LGTLean/Reduction/ProductVacuum/Locality.lean` and `LGTLean/Reduction/ProductVacuum/Subsystem.lean`,
-uniform in `s`. For growing `s` the ground vectors converge, because the gap of the truncated
-Hamiltonians does not depend on `s` (`LGTLean/Net/GroundVectorLimit.lean`).
+`LGTLean/Reduction/ProductVacuum/Locality.lean` and
+`LGTLean/Reduction/ProductVacuum/Subsystem.lean`, uniform in `s`. For growing `s` the
+ground vectors converge, because the gap of the truncated Hamiltonians does not depend on `s`
+(`LGTLean/Net/GroundVectorLimit.lean`).
 -/
 
 open Filter ManyBody MeasureTheory Topology
@@ -122,8 +123,9 @@ variable {μ : Measure G} [IsFiniteMeasure μ] {hD : Continuous D}
 omit [DecidableEq V] in
 include hb in
 /-- On every finite set of states of the links the magnetic energy is a weak perturbation. -/
-theorem IsLinkBasis.isWeakPerturbationL2 (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d)
-    (hc : 0 < c) (s : Finset κ) (ho : o ∈ s) :
+theorem IsLinkBasis.isWeakPerturbationL2
+    (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) (hc : 0 < c) (s : Finset κ)
+    (ho : o ∈ s) :
     IsWeakPerturbationL2 (fun _ : E ↦ (⟨o, ho⟩ : s)) (cutoffEnergy s ev a)
       (cutoffInteraction Λ b s plaq β) Δ v k d where
   energy_vacuum e := by
@@ -194,10 +196,12 @@ theorem cutoffHamiltonian_eq_of (hev : ∀ k, casimir T (b k) = (ev k : ℂ) •
   rw [Matrix.of_apply, ← h', pureBasis, productBasis_apply, Basis.piTensorProduct_apply]
   rfl
 
+omit [DecidableEq κ] in
 /-- **The Hamiltonian has a ground vector**, for all couplings `a_e > 0` and `β_p`. -/
 theorem IsLinkBasis.exists_isGroundVector {μ : Measure G} [IsProbabilityMeasure μ]
     (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 ≤ c) (ha : ∀ e, 0 < a e) :
     ∃ E₀ Ω, IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀ Ω := by
+  classical
   have : Nonempty ((V → Unit) × (E → κ)) := ⟨(fun _ ↦ (), fun _ ↦ o)⟩
   refine (isDiagonalAddTerms_couplingHamiltonian (noMatterBasis V) μ hD hU (noMatter V D) β plaq
     hb.haarInner_eq hb.casimir_eq a).exists_isGroundVector
@@ -277,9 +281,9 @@ abbrev LinkCutoff (o : κ) : Type _ := {s : Finset κ // o ∈ s}
 
 instance (o : κ) : Nonempty (LinkCutoff o) := ⟨⟨{o}, Finset.mem_singleton_self o⟩⟩
 
-instance (o : κ) : IsDirectedOrder (LinkCutoff o) :=
-  ⟨fun s t ↦ ⟨⟨s.val ∪ t.val, Finset.mem_union_left _ s.property⟩, Finset.subset_union_left,
-    Finset.subset_union_right⟩⟩
+instance {κ : Type*} (o : κ) : IsDirectedOrder (LinkCutoff o) := by
+  classical exact ⟨fun s t ↦ ⟨⟨s.val ∪ t.val, Finset.mem_union_left _ s.property⟩,
+    Finset.subset_union_left, Finset.subset_union_right⟩⟩
 
 include hb in
 /-- **The vacuum state is the limit of the expectation values at a cutoff**, for every bounded
@@ -297,7 +301,8 @@ theorem IsLinkBasis.tendsto_vacuumExpectation (hc : 0 < c) {ρ : ℝ} (hρ0 : 0 
     hb.exists_cutoff_groundVector (V := V) hc hρ0 hρ hs s.val s.property
   have hδ := (hb.isWeakPerturbationL2 hs hc {o} (Finset.mem_singleton_self o)).gapConstant_pos
   have h1 := hΩ.tendsto_dotProduct_compressMatrix (l := atTop)
-    (fun s : LinkCutoff o ↦ cutoffIndex V s.val) (fun q ↦ ?_) hχ hE hδ hgap (latticeOperator o V η O)
+    (fun s : LinkCutoff o ↦ cutoffIndex V s.val) (fun q ↦ ?_) hχ hE hδ hgap
+    (latticeOperator o V η O)
   · rw [inner_latticeOperator] at h1
     refine h1.congr fun s ↦ ?_
     rw [compressMatrix_latticeOperator η s.val s.property, hO]
@@ -316,6 +321,7 @@ theorem card_preimage_le {E 𝔼 : Type*} (η : E ↪ 𝔼) (A : Finset 𝔼) :
   obtain ⟨f, hf, rfl⟩ := Finset.mem_map.1 he
   simpa using hf
 
+omit [DecidableEq κ] in
 /-- **Decay of correlations.** Let the function `lev` of the links vary by at most one on every
 plaquette, let it vanish on the links in `A₁` and be at least `n` on the links in `A₂`. For
 operators `O₁`, `O₂` on the links in `A₁`, `A₂` and the vacuum `ω`,
@@ -357,6 +363,7 @@ variable {V' F P' : Type*} [DecidableEq V'] [DecidableEq F] [Fintype V'] [Fintyp
   {Λ' : Lattice V' F} {a' : F → ℝ} {plaq' : P' → Σ x : V', Λ'.Path x x} {β' : P' → ℂ}
   {Δ' v' : ℝ} {k' d' : ℕ}
 
+omit [DecidableEq κ] in
 /-- **Comparison of a lattice with a part of it.** Let the links of a lattice `F` be links of a
 lattice `E`, by `σ`, let every plaquette `q` of `F` be a plaquette `τ q` of `E`, with the same steps
 and couplings, and let every plaquette of `E` on levels less than `n` be a plaquette of `F`. Let the

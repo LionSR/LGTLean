@@ -143,21 +143,13 @@ theorem integral_mul_inv_self_of_forall_commute (hA : Continuous A)
     · simp [hxy, Matrix.trace_single_eq_same]
   · simp [hij, Matrix.trace_single_eq_of_ne _ _ _ hij]
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
-  [BorelSpace G] in
-/-- For a unitary representation `A(g⁻¹)_{yx} = conj A(g)_{xy}`. -/
-theorem inv_apply_eq_star (hU : ∀ g, A g ∈ unitaryGroup m ℂ) (g : G) (x y : m) :
-    A g⁻¹ y x = star (A g x y) := by
-  rw [FiniteFourier.map_inv_eq_conjTranspose (D := fun _ : Unit ↦ A) (fun _ ↦ hU) () g,
-    conjTranspose_apply]
-
 /-- The orthogonality relation of distinct unitary representations, from the vanishing of the
 intertwiners. -/
 theorem integral_mul_star_of_forall_intertwine (hA : Continuous A) (hB : Continuous B)
     (hU : ∀ g, A g ∈ unitaryGroup m ℂ)
     (hAB : ∀ T : Matrix n m ℂ, (∀ h, B h * T = T * A h) → T = 0) (a b : n) (c d : m) :
     ∫ g, B g a b * star (A g c d) ∂μ = 0 := by
-  simp_rw [← inv_apply_eq_star hU]
+  simp_rw [← map_inv_apply_eq_star A (hU _)]
   exact integral_mul_inv_of_forall_intertwine hA hB hAB a b d c
 
 /-- The orthogonality relation of one unitary representation whose commutant is the scalars. -/
@@ -167,7 +159,7 @@ theorem integral_mul_star_self_of_forall_commute (hA : Continuous A)
     (a b c d : m) :
     ∫ g, A g a b * star (A g c d) ∂μ =
       if a = c ∧ b = d then (Fintype.card m : ℂ)⁻¹ else 0 := by
-  simp_rw [← inv_apply_eq_star hU]
+  simp_rw [← map_inv_apply_eq_star A (hU _)]
   exact integral_mul_inv_self_of_forall_commute hA hcomm a b d c
 
 /-- **Schur's lemma, inequivalent representations**: the average `∫ B(g) X A(g⁻¹) dμ(g)`

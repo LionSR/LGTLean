@@ -328,7 +328,7 @@ omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] 
 /-- `conj D^J_{mn}(g⁻¹) = D^J_{nm}(g)` for a unitary representation. -/
 theorem star_rep_inv (J : ι) (g : G) (m n : d J) :
     (starRingEnd ℂ) (D.rep J g⁻¹ m n) = D.rep J g n m := by
-  rw [inv_apply_eq_star (D.unitary J), Complex.star_def, Complex.conj_conj]
+  rw [map_inv_apply_eq_star _ (D.unitary J _), Complex.star_def, Complex.conj_conj]
 
 /-- **The Fourier transform intertwines the left actions**: the left translation
 `(λ_h f)(g) = f(h⁻¹ g)` of `L²(G)` is `Ψ_J ↦ D^J(h⁻¹)ᵀ Ψ_J` on the blocks, the left action

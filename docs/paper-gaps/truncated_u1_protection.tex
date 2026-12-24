@@ -93,6 +93,19 @@ the $T_a$ are the other terms
 each vertex is of order $1/\lambda$, uniformly in the volume, the time and the
 flux.
 
+\section{Nonabelian compact groups}
+
+The source treats generators that commute with each other. For a compact group,
+abelian or not, the penalty and the linear protection hold with the commuting
+projections $1-P_v$, $P_v=\int\Theta_{g\text{ at }v}\,dg$, in place of the
+generators, for links with finitely many representations
+(\texttt{Reduction/CompactGroupProtection.lean}), in particular for $SU(2)$ with
+fermions and the spins $j\le N/2$
+(\texttt{Models/SU2Lattice/TruncatedFermions.lean}). The cutoff enters the
+strength only through the electric energy of a link, $g^2N(N+2)/8$ for $SU(2)$,
+which grows without bound with $N$. The protection of $SU(2)$ without a cutoff,
+for states of bounded spin, is not formalized.
+
 \section{What a further iteration could improve}
 
 The electric energy commutes with every $Q_v$. If the iteration treats it as a

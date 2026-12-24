@@ -175,8 +175,8 @@ variables in the source),
 the right from `y` to `x` as in `LGT.FermionElimination.Setup.globalConj_torusWrapMeson`. The
 extra sign is `1` for `N < L`, which recovers
 `LGT.FermionElimination.Setup.globalConj_torusLeftMeson`, and `-1` for the closed string
-`N = L`. An extension of the source (line 304), which does not discuss periodic boundary
-conditions. Source: arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `etadef`
+`N = L`. An extension of the source (line 304), which does not discuss strings around
+the torus. Source: arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `etadef`
 (line 267), `mes0` and `mestr` (lines 303–316). -/
 theorem globalConj_torusWrapLeftMeson {a b : ZMod L} {N : ℕ} (hN : N ≠ 0)
     {W : _ → Matrix k k R}
@@ -281,7 +281,7 @@ as for the loop followed to the right
 (`LGT.FermionElimination.Setup.globalConj_torusWilsonLoop_hor`): the backward steps give `i^L`,
 and the one crossing, the link of the first step in the sign factor of the last, the sign `-1`.
 An extension of the source (line 304). Source: arXiv:1805.05347, `Urtrans` and `sgnfactors`
-(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 591–615). -/
+(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 584–615). -/
 theorem globalConj_torusWilsonLoop_left {a b : ZMod L} {W : _ → Matrix k k R}
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j))
     {Ω : R} (hΩ : ∀ ℓ, S.ffDag ℓ * Ω = Ω) :
@@ -324,7 +324,7 @@ on the vacuum `Ω` of the modes of type II, `Φ(Tr(W_L ⋯ W_1)) Ω = -i^L ξ Tr
 `ξ = ∏_{0 ≤ j < L} P_{left j} P_{down j}`, as for the loop followed up
 (`LGT.FermionElimination.Setup.globalConj_torusWilsonLoop_vert`). An extension of the source
 (line 304). Source: arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `HBtr`
-(lines 294–302) and appendix B (lines 591–615). -/
+(lines 294–302) and appendix B (lines 584–615). -/
 theorem globalConj_torusWilsonLoop_down {a b : ZMod L} {W : _ → Matrix k k R}
     (hW : ∀ ℓ i j, IsLinkOp S.P ℓ (W ℓ i j) ∧ S.CommutesWithModes (W ℓ i j))
     {Ω : R} (hΩ : ∀ ℓ, S.ffDag ℓ * Ω = Ω) :

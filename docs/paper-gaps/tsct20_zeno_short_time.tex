@@ -1,0 +1,57 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Interlaced Evolutions at Short Times}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Tran, Su, Carney and Taylor, arXiv:2006.16248, source file
+\texttt{main-arxiv.tex}. Let $U=\sum_\mu e^{-i\phi_\mu}P_\mu$ be a unitary with
+$m$ distinct eigenvalues and
+$\xi=\max_{\mu\neq\nu}|\sin((\phi_\mu-\phi_\nu)/2)|^{-1}$. For $G=H+V$ with
+$[H,U]=0$ and $G_{\mathrm{Zeno}}=\sum_\mu P_\mu GP_\mu$, Theorem
+\texttt{thm:Zeno2} (lines 1284--1294) states
+\begin{equation}
+  \bigl\|U^{\dagger r}\bigl(Ue^{-i\frac trG}\bigr)^r-e^{-itG_{\mathrm{Zeno}}}\bigr\|
+  \le\frac{2\xi\sqrt m\,\|G\|\|V\|t^2\log r}{r}+\frac{\xi\sqrt m\,\|V\|t}{r}
+  \le\frac{3\xi\sqrt m\,\|G\|\|V\|t^2\log r}{r}.
+\end{equation}
+Theorem \texttt{thm:Zeno} (lines 1054--1062) is the same chain with $V$ replaced
+by $G$.
+
+\section{Deviation}
+
+The second inequality needs $\|G\|\,t\log r\ge1$, which is not among the
+hypotheses, and the final bound is false without it. Let $H=0$, let $V=X$ and
+$U=Z$ be Pauli matrices, so that $m=2$, $\xi=1$ and $G_{\mathrm{Zeno}}=0$. Since
+$ZXZ=-X$, the product of two steps $Ze^{-i\frac trX}$ is the identity, and for odd
+$r$ the left side is
+\begin{equation}
+  \bigl\|e^{-i\frac trX}-1\bigr\|=2\Bigl|\sin\frac t{2r}\Bigr| .
+\end{equation}
+It is linear in $t$ for small $t$, while the final bound is
+$3\sqrt2\,t^2\log r/r$. For $r=1$ the final bound is zero for every $t$. The first
+inequality is not affected.
+
+\section{Formal status}
+
+\texttt{ManyBody.norm\_kicked\_pow\_sub\_one\_eq} is the exact value and
+\texttt{ManyBody.exists\_lt\_norm\_kicked\_pow\_sub\_one} says that no bound of the
+form $Ct^2$ holds, both for anticommuting self-adjoint unitaries of any
+$C^*$-algebra. A bound with a term linear in $t$, without the logarithm and
+without $\sqrt m$, for any periodic sequence of unitaries, is
+\texttt{ManyBody.norm\_stepProd\_unitary\_mul\_sub\_exp\_average\_le} and, for the
+powers of one unitary, \texttt{ManyBody.norm\_unitary\_mul\_pow\_sub\_exp\_average\_le}.
+
+\end{document}

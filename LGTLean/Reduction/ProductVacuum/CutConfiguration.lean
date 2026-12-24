@@ -11,11 +11,11 @@ import LGTLean.Reduction.ProductVacuum.Subsystem
 # Local operators of an infinite system on the states of a finite one
 
 Let the sites of a finite system `F` be sites of a system `E`, finite or infinite, by an injective
-map `σ`, let every site have the basis `κ`, finite or infinite, with the vacuum `o`, and let `s` be a
-finite subset of `κ` that contains `o`. A configuration of the states in `s` on `F` is extended by
-the vacuum to a configuration on `E` (`LGT.ProductVacuum.cutConfig`). The matrix
-`compressMatrix (cutConfig σ s o) O` of a bounded operator `O` of the system `E` on these
-configurations has the following properties.
+map `σ`, let every site have the basis `κ`, finite or infinite, with the vacuum `o`, and let `s` be
+a finite subset of `κ` that contains `o`. A configuration of the states in `s` on `F` is extended by
+the vacuum to a configuration on `E` (`LGT.ProductVacuum.cutConfig`). The matrix `compressMatrix
+(cutConfig σ s o) O` of a bounded operator `O` of the system `E` on these configurations has the
+following properties.
 
 * It is supported on the sites of `F` in `A`, if `O` is an operator on the sites of `A`
   (`LGT.ProductVacuum.compressMatrix_mem_supportedOperators`).

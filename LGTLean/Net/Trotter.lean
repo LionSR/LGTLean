@@ -46,8 +46,8 @@ These statements mention no gauge theory and move to QICLean, next to
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, section "Error bounds
 for Trotterized time evolutions in lattice gauge theory": the first-order formula and its
-bound `Firstorder` (lines 532–541), the second-order formula `ZweiteOrdnung` and its bound
-`Secondorder` (lines 543–557). The source states the second-order bound with `t³` for `t ≥ 0`;
+bound `Firstorder` (lines 531–540), the second-order formula `ZweiteOrdnung` and its bound
+`Secondorder` (lines 543–555). The source states the second-order bound with `t³` for `t ≥ 0`;
 the statement here carries `|t|³` and holds for every real `t`.
 
 ## Main definitions
@@ -249,7 +249,7 @@ variable {𝔸 κ : Type*} [NormedRing 𝔸]
 
 /-- `∑_k (‖[[A_k, R_k], R_k]‖ + ½ ‖[[A_k, R_k], A_k]‖)` over the positions `k` of `order`, where
 `R_k` is the sum of the generators after the position `k`: the sum in the second-order bound
-`Secondorder` of arXiv:1804.02082 (lines 551–556). -/
+`Secondorder` of arXiv:1804.02082 (lines 549–555). -/
 noncomputable def nestedSum (A : κ → 𝔸) : List κ → ℝ
   | [] => 0
   | a :: l =>
@@ -465,14 +465,14 @@ section Formula
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] {p : ℕ} (H : Fin p → 𝔸)
 
 /-- **The first-order product formula** `𝒰_N(t) = (∏_j e^{-i H_j t/N})^N`, the product written
-with `H_1` on the left. arXiv:1804.02082, lines 532–534. -/
+with `H_1` on the left. arXiv:1804.02082, lines 531–533. -/
 noncomputable def trotter (t : ℝ) (N : ℕ) : 𝔸 :=
   (List.ofFn fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N
 
 /-- **The symmetric second-order product formula**
 `𝒰_{2,N}(t) = (e^{-i H_1 t/2N} ⋯ e^{-i H_p t/2N} e^{-i H_p t/2N} ⋯ e^{-i H_1 t/2N})^N`, in which
 the two middle factors are `e^{-i H_p t/N}`. arXiv:1804.02082, `ZweiteOrdnung`,
-lines 543–548. -/
+lines 543–545. -/
 noncomputable def symmetricTrotter (t : ℝ) (N : ℕ) : 𝔸 :=
   ((List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).prod *
     (List.ofFn fun j ↦ exp ((-Complex.I * (t / (2 * N) : ℝ)) • H j)).reverse.prod) ^ N
@@ -536,7 +536,7 @@ variable [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] {p : �
   (hH : ∀ (j : Fin p) (u : ℝ), ‖exp ((-Complex.I * u) • H j)‖ ≤ 1)
 include hH
 
-/-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 532–541). For elements
+/-- **First-order Trotter error** (arXiv:1804.02082, `Firstorder`, lines 531–540). For elements
 `H_1, …, H_p` of a complete normed algebra whose exponentials `e^{-iuH_j}` are contractions, such
 as the self-adjoint elements of a C*-algebra (`ProductFormula.norm_exp_neg_I_smul_le_one`), with
 sum `H` and `𝒰(t) = e^{-itH}`, `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_{j<k} ‖[H_j, H_k]‖`. -/
@@ -576,7 +576,7 @@ theorem norm_exp_sub_trotter_perm_le (σ : Equiv.Perm (Fin p)) (t : ℝ) {N : �
   exact (Equiv.sum_comp σ H ▸ h).trans_eq (congrArg _ e)
 
 /-- **Second-order Trotter error** (arXiv:1804.02082, `ZweiteOrdnung` and `Secondorder`,
-lines 543–557). For elements `H_1, …, H_p` of a complete normed algebra whose exponentials
+lines 543–555). For elements `H_1, …, H_p` of a complete normed algebra whose exponentials
 `e^{-iuH_j}` are contractions, with sum `H`,
 `‖𝒰(t) - 𝒰_{2,N}(t)‖ ≤ |t|³/(12N²) ∑_k (‖[[H_k, R_k], R_k]‖ + ½ ‖[[H_k, R_k], H_k]‖)` with
 `R_k = H_{k+1} + ⋯ + H_p`. The term `k = p` of the sum vanishes; the source sums to `p - 1`. -/

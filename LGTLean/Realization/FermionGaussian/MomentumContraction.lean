@@ -117,12 +117,12 @@ section Symbols
 variable [Fintype q] [DecidableEq q]
 
 /-- **The function `α(χ) = det(1 + σ† d)`** in terms of the symbols `σ` of the bonds and
-`t = [[a, b], [·, d]]` of the sites. Source: arXiv:1507.08837, lines 975–1000 and 2325–2400. -/
+`t = [[a, b], [·, d]]` of the sites. Source: arXiv:1507.08837, lines 962–968 and 2572–2594. -/
 def bcsAlpha (σ : Matrix q q ℂ) (t : Matrix (p ⊕ q) (p ⊕ q) ℂ) : ℂ :=
   (1 + σᴴ * t.toBlocks₂₂).det
 
 /-- **The function `β(-χ) = α a + b adj(1 + σ† d) σ† b'ᵀ`** in terms of the symbols at `χ`, with
-`b'` the block of the symbol at `-χ`. Source: arXiv:1507.08837, lines 975–1000 and 2325–2400. -/
+`b'` the block of the symbol at `-χ`. Source: arXiv:1507.08837, lines 962–968 and 2596–2615. -/
 def bcsBeta (σ : Matrix q q ℂ) (t t' : Matrix (p ⊕ q) (p ⊕ q) ℂ) : Matrix p p ℂ :=
   bcsAlpha σ t • t.toBlocks₁₁ +
     t.toBlocks₁₂ * (1 + σᴴ * t.toBlocks₂₂).adjugate * σᴴ * t'.toBlocks₁₂ᵀ
@@ -456,7 +456,7 @@ private theorem dense_compl_zeros
 translation-invariant pairing states is `z ∏_{χ ∈ Q} (α(χ) + β(χ) ψ†_χ ψ†_{-χ}) |Ω⟩` with `z²` the
 product of `α` over the unpaired momenta. Nothing is assumed on the vacuum amplitude: the
 contraction may have filled pairs, where `α(χ) = 0`, and it may vanish. Source: arXiv:1507.08837,
-lines 975–1000. -/
+lines 962–968. -/
 theorem exists_contract_eq_smul_bcsState_symbol
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)
@@ -553,7 +553,7 @@ private theorem eqOn_amplitude
 `α(χ)` at the momenta with `-χ = χ` for the matrices `s² T`, continuous in `s` and equal to `1` at
 `s = 0`, then the contraction is
 `∏_{-χ = χ} α̃(χ) ∏_{χ ∈ Q} (α(χ) + β(χ) ψ†_χ ψ†_{-χ}) |Ω⟩`. Source: arXiv:1507.08837, `BCSnnormd`
-and Statement `th:unpaired`, lines 975–1045. -/
+and Statement `th:unpaired`, lines 962–968 and 1031–1036. -/
 theorem contract_eq_prod_smul_bcsState
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)
@@ -583,7 +583,7 @@ theorem contract_eq_prod_smul_bcsState
   exact h3
 
 /-- **The squared norm of the contraction**, `∏_{-χ = χ} |α(χ)| ∏_{χ ∈ Q} (|α(χ)|² + |β(χ)|²)`.
-Source: arXiv:1507.08837, `BCSnnormd`, lines 975–1000. -/
+Source: arXiv:1507.08837, `BCSnnormd`, lines 962–968. -/
 theorem fockInner_contract_self
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)

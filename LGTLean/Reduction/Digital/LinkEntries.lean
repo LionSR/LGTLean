@@ -91,7 +91,7 @@ theorem commute_wilsonLine (h : S.LinkEntriesCommute) {x y x' y' : V} (p : Λ.Pa
     (fun e a b ↦ (hUr e a b).symm) q k l
 
 /-- **With commuting link entries, Wilson loops commute**, whether or not they share links: the
-plaquette terms of `H_B` commute with one another, as in arXiv:1804.02082, line 1160. -/
+plaquette terms of `H_B` commute with one another, as in arXiv:1804.02082, line 266. -/
 theorem commute_wilsonLoop (h : S.LinkEntriesCommute) {x y : V}
     (p : Λ.Path x x) (p' : Λ.Path y y) : Commute (S.wilsonLoop p) (S.wilsonLoop p') := by
   unfold wilsonLoop Matrix.trace
