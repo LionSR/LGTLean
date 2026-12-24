@@ -454,6 +454,8 @@ import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.Iteration
 import LGTLean.Net.LocalSchriefferWolff.Potential
+import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
+import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.MinMax

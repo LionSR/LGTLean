@@ -101,14 +101,15 @@ variable (𝔄) (hT : 0 < T) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
 `i ν (∫₀ᵗ X - (t / T) ∫₀ᵀ X)` with `ν = 2 π / T`, of norm at most `π`. Source: arXiv:1509.05386,
 lines 924–984. -/
 noncomputable def splitting : LocalSplitting (𝔄.periodic T) Real.pi where
-  diag := (const : A →⋆ₐ[ℂ] PeriodicFunction T A).toLinearMap ∘ₗ mean
-  prim := (Complex.I * ((2 * Real.pi / T : ℝ) : ℂ)) • primitive hT
+  diag _ := (const : A →⋆ₐ[ℂ] PeriodicFunction T A).toLinearMap ∘ₗ mean
+  prim _ := (Complex.I * ((2 * Real.pi / T : ℝ) : ℂ)) • primitive hT
   nonneg := Real.pi_pos.le
-  diag_diag X := by
+  diag_diag _ X := by
     change const (mean (const (mean X))) = const (mean X)
     rw [mean_const hT]
-  norm_diag_le X := (norm_const _).trans_le (norm_mean_le hT X)
-  norm_prim_le X := by
+  one_le := le_rfl
+  norm_diag_le _ X := ((norm_const _).trans_le (norm_mean_le hT X)).trans_eq (one_mul _).symm
+  norm_prim_le _ X := by
     have h := norm_primitive_le hT X
     have hπ := Real.pi_pos
     rw [LinearMap.smul_apply, norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
@@ -120,17 +121,18 @@ noncomputable def splitting : LocalSplitting (𝔄.periodic T) Real.pi where
 
 variable {𝔄}
 
-theorem splitting_diag (X : PeriodicFunction T A) :
-    (splitting 𝔄 hT hcl).diag X = const (mean X) := rfl
+theorem splitting_diag (Z : Finset V) (X : PeriodicFunction T A) :
+    (splitting 𝔄 hT hcl).diag Z X = const (mean X) := rfl
 
-theorem splitting_prim_apply (X : PeriodicFunction T A) (t : ℝ) : (splitting 𝔄 hT hcl).prim X t =
+theorem splitting_prim_apply (Z : Finset V) (X : PeriodicFunction T A) (t : ℝ) :
+    (splitting 𝔄 hT hcl).prim Z X t =
     (Complex.I * ((2 * Real.pi / T : ℝ) : ℂ)) • primitive hT X t := rfl
 
 /-- The splitting is compatible with the adjoint. -/
 theorem isStar_splitting : (splitting 𝔄 hT hcl).IsStar where
-  star_diag X := by
+  star_diag _ X := by
     rw [splitting_diag, splitting_diag, ← map_star, star_mean]
-  star_prim X := by
+  star_prim _ X := by
     change star ((Complex.I * ((2 * Real.pi / T : ℝ) : ℂ)) • primitive hT X) =
       -((Complex.I * ((2 * Real.pi / T : ℝ) : ℂ)) • primitive hT (star X))
     rw [star_smul, star_primitive, ← neg_smul]
@@ -184,7 +186,7 @@ omit [DecidableEq V] in
 theorem splitting_scale (κ₀ κ' : ℝ) :
     (splitting 𝔄 hT hcl).scale H κ₀ κ' = scale H κ₀ κ' := by
   classical
-  rw [scale, ← localNorm_const (T := T) κ₀ (meanPot H)]
+  rw [scale, ← localNorm_const (T := T) κ₀ (meanPot H), LocalSplitting.scale, one_mul]
   rfl
 
 /-- `D̂`, **the effective Hamiltonian** after `n` steps, a time-independent potential. -/
@@ -203,12 +205,8 @@ variable {H} (Λ : Finset V) (n : ℕ)
 
 /-- The effective Hamiltonian is constant in time. -/
 theorem const_effectivePot (Z : Finset V) : const (effectivePot hT hcl H n Z) =
-    (splitting 𝔄 hT hcl).diagPot (2 * Real.pi / T) H n Z := by
-  change (splitting 𝔄 hT hcl).diag _ = _
-  induction n with
-  | zero => exact (splitting 𝔄 hT hcl).diag_diag _
-  | succ n ih =>
-    rw [diagPot_succ, Pi.add_apply, map_add, ih, (splitting 𝔄 hT hcl).diag_diag]
+    (splitting 𝔄 hT hcl).diagPot (2 * Real.pi / T) H n Z :=
+  (splitting 𝔄 hT hcl).diag_diagPot n Z
 
 /-- The remainder has the time average zero. -/
 theorem mean_remainderPot (Z : Finset V) : mean (remainderPot hT hcl H n Z) = 0 := by
@@ -238,7 +236,7 @@ theorem totalOn_genPot_apply (t : ℝ) :
   have hπ : ((2 * Real.pi / T : ℝ) : ℂ) ≠ 0 := by
     have := Real.pi_pos
     exact Complex.ofReal_ne_zero.mpr (by positivity)
-  change (2 * Real.pi / T : ℝ)⁻¹ • (splitting 𝔄 hT hcl).prim (remainderPot hT hcl H n Z) t = _
+  change (2 * Real.pi / T : ℝ)⁻¹ • (splitting 𝔄 hT hcl).prim Z (remainderPot hT hcl H n Z) t = _
   rw [splitting_prim_apply, ← Complex.coe_smul, smul_smul, Complex.ofReal_inv, mul_comm Complex.I,
     inv_mul_cancel_left₀ hπ]
 
@@ -452,10 +450,10 @@ theorem normLE_effectivePot_sub : NormLE κ' (effectivePot hT hcl H n - meanPot 
     (scale H κ₀ κ' / (2 * (2 * Real.pi / T)) * localNorm κ₀ (oscillatingPot H)) := by
   have h1 := (splitting 𝔄 hT hcl).normLE_diagPot_sub_scale (freq_pos hT) hκ' h hn
     (by rwa [splitting_scale]) .one hHf
-  have h4 : (fun Z ↦ H Z - (splitting 𝔄 hT hcl).diag (H Z)) = oscillatingPot H := rfl
+  have h4 : (fun Z ↦ H Z - (splitting 𝔄 hT hcl).diag Z (H Z)) = oscillatingPot H := rfl
   rw [splitting_scale, h4] at h1
   have h2 : ((splitting 𝔄 hT hcl).diagPot (2 * Real.pi / T) H n -
-      fun Z ↦ (splitting 𝔄 hT hcl).diag (H Z)) =
+      fun Z ↦ (splitting 𝔄 hT hcl).diag Z (H Z)) =
         fun Z ↦ const ((effectivePot hT hcl H n - meanPot H) Z) := funext fun Z ↦ by
     rw [Pi.sub_apply, Pi.sub_apply, map_sub, const_effectivePot]
     rfl

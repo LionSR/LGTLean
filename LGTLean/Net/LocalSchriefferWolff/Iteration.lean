@@ -24,7 +24,7 @@ of potentials defines `Y_n = e^{S_{n-1}} ⋯ e^{S_0}` with `Y_n (λ N + H) Y_n�
 where `D_n` commutes with `N` term by term. This file proves, for any decreasing sequence of decay
 rates `κ_0 > κ_1 > …` and any `ρ ≤ 2/3`, with
 ```
-μ_j = 4 c e^{-κ_{j+1}} / (λ (κ_j - κ_{j+1})),        ‖D₀‖_{κ_0} + ‖V₀‖_{κ_0} ≤ E,
+μ_j = 4 M c e^{-κ_{j+1}} / (λ (κ_j - κ_{j+1})),        ‖D₀‖_{κ_0} + ‖V₀‖_{κ_0} ≤ E,
 ```
 that `(2 + ρ) μ_j E ≤ ρ` for all `j < n` implies
 ```
@@ -59,7 +59,8 @@ spectrum.
 ## Main definitions
 
 * `ManyBody.LocalSplitting` — the maps `𝒟` and `𝒮`, with their bounds and their locality.
-* `ManyBody.CommutatorSolution` — a splitting that solves the commutator equation of `N`.
+* `ManyBody.LocalBlockSplitting` — a splitting with `[𝒮(X), N] = 𝒟(X) - X`.
+* `ManyBody.CommutatorSolution` — such a splitting with `[𝒟(X), N] = 0`.
 * `ManyBody.LocalSplitting.diagPot`, `offDiagPot`, `genPot` — `D_n`, `V_n`, `S_n`.
 * `ManyBody.LocalSplitting.rotationOn`, `rotation` — `Y_n` in a finite region, and in a finite
   system.
@@ -67,7 +68,7 @@ spectrum.
 
 ## Main results
 
-* `ManyBody.CommutatorSolution.rotationOn_conj` — `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`.
+* `ManyBody.LocalBlockSplitting.rotationOn_conj` — `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`.
 * `ManyBody.CommutatorSolution.commute_diagPot` — `[D_n, N] = 0`.
 * `ManyBody.LocalSplitting.Schedule.localNorm_offDiagPot_le`,
   `ManyBody.LocalSplitting.Schedule.normLE_diagPot_sub`,
@@ -83,54 +84,67 @@ open Potential
 
 variable {V : Type*} [DecidableEq V] {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- **A local splitting with a primitive**: linear maps `𝒟` and `𝒮` that preserve the algebra of
-every region, with `𝒟` a projection of norm at most one and `‖𝒮(X)‖ ≤ c ‖X‖`. The recursion and all
-its bounds use nothing else. The equation satisfied by `𝒮` is that of the case at hand: a commutator
-with a leading term (`ManyBody.CommutatorSolution`), or a derivative in time for a periodic drive
-(`ManyBody.PeriodicDrive.splitting`). -/
-structure LocalSplitting (𝔄 : LocalNet ℂ V A) (c : ℝ) where
-  /-- The part of `X` that is kept. -/
-  diag : A →ₗ[ℂ] A
-  /-- The primitive of the other part. -/
-  prim : A →ₗ[ℂ] A
+/-- **A local splitting with a primitive**: for every region `Z` linear maps `𝒟_Z` and `𝒮_Z` that
+preserve the algebra of `Z`, with `𝒟_Z` a projection, `‖𝒟_Z(X)‖ ≤ M ‖X‖` and `‖𝒮_Z(X)‖ ≤ c ‖X‖`.
+They are applied to the term of a potential on the region `Z`. The recursion and all its bounds use
+nothing else; in particular the maps of different regions need not agree on a common subalgebra, so
+that one can take `𝒟_Z = 1`, `𝒮_Z = 0` on the regions where the equation for `𝒮` has no solution
+with a good constant (`ManyBody.LocalBlockSplitting.ofRegions`). If `M` is omitted, `𝒟` is a
+contraction, as an average over unitary evolutions is; for the blocks of an operator in a Banach
+algebra, or for clusters of frequencies, `M` is larger. The equation satisfied by `𝒮` is that of the
+case at hand: a commutator with a leading term (`ManyBody.LocalBlockSplitting`), or a derivative in
+time for a periodic drive (`ManyBody.PeriodicDrive.splitting`). -/
+structure LocalSplitting (𝔄 : LocalNet ℂ V A) (c : ℝ) (M : ℝ := 1) where
+  /-- `𝒟_Z(X)`, the part of `X` that is kept. -/
+  diag : Finset V → A →ₗ[ℂ] A
+  /-- `𝒮_Z(X)`, the primitive of the other part. -/
+  prim : Finset V → A →ₗ[ℂ] A
   /-- The constant is nonnegative. -/
   nonneg : 0 ≤ c
-  /-- `𝒟` is a projection. -/
-  diag_diag : ∀ X, diag (diag X) = diag X
-  /-- `𝒟` is a contraction. -/
-  norm_diag_le : ∀ X, ‖diag X‖ ≤ ‖X‖
+  /-- `𝒟_Z` is a projection. -/
+  diag_diag : ∀ Z X, diag Z (diag Z X) = diag Z X
+  /-- The bound of `𝒟` is at least one. -/
+  one_le : 1 ≤ M
+  /-- `𝒟` is bounded. -/
+  norm_diag_le : ∀ Z X, ‖diag Z X‖ ≤ M * ‖X‖
   /-- `𝒮` is bounded. -/
-  norm_prim_le : ∀ X, ‖prim X‖ ≤ c * ‖X‖
+  norm_prim_le : ∀ Z X, ‖prim Z X‖ ≤ c * ‖X‖
   /-- `𝒟` is local. -/
-  diag_mem : ∀ ⦃Z : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Z → diag X ∈ 𝔄.region Z
+  diag_mem : ∀ ⦃Z : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Z → diag Z X ∈ 𝔄.region Z
   /-- `𝒮` is local. -/
-  prim_mem : ∀ ⦃Z : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Z → prim X ∈ 𝔄.region Z
+  prim_mem : ∀ ⦃Z : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Z → prim Z X ∈ 𝔄.region Z
 
-/-- **A local solution of the commutator equation** `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`: a
-local splitting whose first map takes values commuting with `N` and whose second map solves the
-equation. For a generator with a periodic evolution the maps are averages over a period, with
-`c = π / 2`; for a generator whose spectrum has a gap they are averages with a weight.
+/-- **A local solution of `[𝒮(X), N] = 𝒟(X) - X`**: a local splitting whose second map solves this
+equation. This is the local version of `ManyBody.BlockSplitting` for the derivation `[N, ·]`; the
+elements of the range of `𝒟` are the block-diagonal ones, and need not commute with `N`.
 
-The leading term `N` is given by its operators `N_Λ` in the finite regions `Λ`, and the equations
-are those of `N_Λ` on the algebra of `Λ`. In an infinite system `N` itself is not an element, but
-only a derivation of the local algebras, `X ↦ [N_Λ, X]` for `X ∈ 𝔄(Λ)`. In a finite system one can
-take one operator for all regions, `fun _ ↦ N`. Source: arXiv:1509.05386, lines 1247–1271. -/
-structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : Finset V → A) (c : ℝ) extends
-    LocalSplitting 𝔄 c where
-  /-- `𝒟(X)` commutes with `N`. -/
-  commute_diag : ∀ ⦃Λ : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Λ → Commute (N Λ) (diag X)
+The leading term `N` is given by its operators `N_Λ` in the finite regions `Λ`, and the equation for
+`X ∈ 𝔄(Z)` is that of `N_Λ` for every `Λ ⊇ Z`. In an infinite system `N` itself is not an element,
+but only a derivation of the local algebras, `X ↦ [N_Λ, X]` for `X ∈ 𝔄(Z)`, `Z ⊆ Λ`. In a finite
+system one can take one operator for all regions, `fun _ ↦ N`. -/
+structure LocalBlockSplitting (𝔄 : LocalNet ℂ V A) (N : Finset V → A) (c : ℝ) (M : ℝ := 1) extends
+    LocalSplitting 𝔄 c M where
   /-- The commutator equation. -/
-  lie_prim : ∀ ⦃Λ : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Λ → ⁅prim X, N Λ⁆ = diag X - X
+  lie_prim : ∀ ⦃Z Λ : Finset V⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z → ⁅prim Z X, N Λ⁆ = diag Z X - X
+
+/-- **A local solution of the commutator equation** `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`: the
+block-diagonal elements are those that commute with `N`. For a generator with a periodic evolution
+the maps are averages over a period, with `c = π / 2`; for a generator whose spectrum has a gap they
+are averages with a weight. Source: arXiv:1509.05386, lines 1247–1271. -/
+structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : Finset V → A) (c : ℝ) (M : ℝ := 1) extends
+    LocalBlockSplitting 𝔄 N c M where
+  /-- `𝒟(X)` commutes with `N`. -/
+  commute_diag : ∀ ⦃Z Λ : Finset V⦄, Z ⊆ Λ → ∀ ⦃X⦄, X ∈ 𝔄.region Z → Commute (N Λ) (diag Z X)
 
 namespace LocalSplitting
 
-variable {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
+variable {𝔄 : LocalNet ℂ V A} {c M : ℝ} (C : LocalSplitting 𝔄 c M)
 
 /-! ### The recursion -/
 
 /-- The generator `S = λ⁻¹ 𝒮(V)` of a rotation, term by term. -/
 noncomputable def gen (lam : ℝ) (Ψ : Finset V → A) : Finset V → A :=
-  fun Z ↦ lam⁻¹ • C.prim (Ψ Z)
+  fun Z ↦ lam⁻¹ • C.prim Z (Ψ Z)
 
 /-- The coefficients `1 / m! - 1 / (m + 1)!`. -/
 noncomputable def gapCoeff (m : ℕ) : ℝ := (m.factorial : ℝ)⁻¹ - ((m + 1).factorial : ℝ)⁻¹
@@ -143,10 +157,10 @@ noncomputable def newTerms (lam : ℝ) (D Ψ : Finset V → A) : Finset V → A 
 
 /-- The pair `(D_n, V_n)`. Source: arXiv:1509.05386, `eq: dep on w`, line 961. -/
 noncomputable def pairPot (lam : ℝ) (H : Finset V → A) : ℕ → (Finset V → A) × (Finset V → A)
-  | 0 => (fun Z ↦ C.diag (H Z), fun Z ↦ H Z - C.diag (H Z))
+  | 0 => (fun Z ↦ C.diag Z (H Z), fun Z ↦ H Z - C.diag Z (H Z))
   | n + 1 =>
     let W := C.newTerms lam (pairPot lam H n).1 (pairPot lam H n).2
-    ((pairPot lam H n).1 + fun Z ↦ C.diag (W Z), fun Z ↦ W Z - C.diag (W Z))
+    ((pairPot lam H n).1 + fun Z ↦ C.diag Z (W Z), fun Z ↦ W Z - C.diag Z (W Z))
 
 /-- `D_n`, the part of the transformed Hamiltonian that commutes with `N`. -/
 noncomputable def diagPot (lam : ℝ) (H : Finset V → A) (n : ℕ) : Finset V → A :=
@@ -186,26 +200,33 @@ noncomputable def conjRotation (lam : ℝ) (H Φ : Finset V → A) : ℕ → (Fi
 
 variable {lam : ℝ} {H Φ : Finset V → A}
 
-theorem diagPot_zero (Z : Finset V) : C.diagPot lam H 0 Z = C.diag (H Z) := rfl
+theorem diagPot_zero (Z : Finset V) : C.diagPot lam H 0 Z = C.diag Z (H Z) := rfl
 
-theorem offDiagPot_zero (Z : Finset V) : C.offDiagPot lam H 0 Z = H Z - C.diag (H Z) := rfl
+theorem offDiagPot_zero (Z : Finset V) : C.offDiagPot lam H 0 Z = H Z - C.diag Z (H Z) := rfl
 
 theorem diagPot_zero_add : C.diagPot lam H 0 + C.offDiagPot lam H 0 = H := by
   funext Z
   simp [diagPot_zero, offDiagPot_zero]
 
 theorem diagPot_succ (n : ℕ) : C.diagPot lam H (n + 1) = C.diagPot lam H n +
-    fun Z ↦ C.diag (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z) := rfl
+    fun Z ↦ C.diag Z (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z) := rfl
 
 theorem offDiagPot_succ (n : ℕ) : C.offDiagPot lam H (n + 1) =
     fun Z ↦ C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z -
-      C.diag (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z) := rfl
+      C.diag Z (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z) := rfl
 
 /-- `V_n` has no part in the range of `𝒟`. -/
-theorem diag_offDiagPot (n : ℕ) (Z : Finset V) : C.diag (C.offDiagPot lam H n Z) = 0 := by
+theorem diag_offDiagPot (n : ℕ) (Z : Finset V) : C.diag Z (C.offDiagPot lam H n Z) = 0 := by
   cases n with
   | zero => rw [offDiagPot_zero, map_sub, C.diag_diag, sub_self]
   | succ n => rw [offDiagPot_succ, map_sub, C.diag_diag, sub_self]
+
+/-- `D_n` lies in the range of `𝒟`, term by term. -/
+theorem diag_diagPot (n : ℕ) (Z : Finset V) :
+    C.diag Z (C.diagPot lam H n Z) = C.diagPot lam H n Z := by
+  induction n with
+  | zero => rw [diagPot_zero, C.diag_diag]
+  | succ n ih => rw [diagPot_succ, Pi.add_apply, map_add, ih, C.diag_diag]
 
 theorem abs_gapCoeff_le (m : ℕ) : |gapCoeff m| ≤ (m.factorial : ℝ)⁻¹ := by
   have h1 : ((m + 1).factorial : ℝ)⁻¹ ≤ (m.factorial : ℝ)⁻¹ := by
@@ -224,7 +245,7 @@ section Empty
 variable [CompleteSpace A]
 
 /-- The effective Hamiltonian keeps the term of `𝒟(H)` on the empty region. -/
-theorem diagPot_empty (n : ℕ) : C.diagPot lam H n ∅ = C.diag (H ∅) := by
+theorem diagPot_empty (n : ℕ) : C.diagPot lam H n ∅ = C.diag ∅ (H ∅) := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -380,13 +401,23 @@ theorem stepRate_nonneg (hc : 0 ≤ c) (hl : 0 < lam) {κ κ' : ℝ} (h : κ' < 
   unfold stepRate
   positivity
 
+omit [CompleteSpace A] [DecidableEq V] in
+include C in
+theorem bound_nonneg : 0 ≤ M * c :=
+  mul_nonneg (zero_le_one.trans C.one_le) C.nonneg
+
+omit [CompleteSpace A] [DecidableEq V] in
+theorem stepRate_mul (c lam κ κ' : ℝ) : stepRate (M * c) lam κ κ' = M * stepRate c lam κ κ' := by
+  rw [stepRate, stepRate]
+  ring
+
 omit [CompleteSpace A] in
 theorem normLE_gen (hl : 0 < lam) {κ v : ℝ} {Ψ : Finset V → A} (hΨ : NormLE κ Ψ v u)
     (hu : IsWeight u) : NormLE κ (C.gen lam Ψ) (lam⁻¹ * c * v) u := by
   have hl' : 0 ≤ lam⁻¹ := (inv_pos.mpr hl).le
   refine hΨ.of_norm_le_mul (mul_nonneg hl' C.nonneg) hu fun Z ↦ ?_
   rw [gen, norm_smul, Real.norm_of_nonneg hl', mul_assoc]
-  exact mul_le_mul_of_nonneg_left (C.norm_prim_le _) hl'
+  exact mul_le_mul_of_nonneg_left (C.norm_prim_le _ _) hl'
 
 omit [CompleteSpace A] in
 theorem localNorm_gen_le (hl : 0 < lam) (κ : ℝ) (Ψ : Finset V → A)
@@ -436,7 +467,7 @@ theorem normLE_newTerms (hl : 0 < lam) {κ κ' ρ E d v : ℝ} (hκ' : 0 ≤ κ'
 
 /-- **The hypotheses on the decay rates for `n` steps**: `κ_0 > κ_1 > … > κ_n ≥ 0`, a contraction
 factor `0 < ρ ≤ 2 / 3`, a bound `‖D₀‖_{κ_0} + ‖V₀‖_{κ_0} ≤ E`, and `(2 + ρ) μ_j E ≤ ρ` for
-`j < n`, with `μ_j = 4 c e^{-κ_{j+1}} / (λ (κ_j - κ_{j+1}))`. Source, for a particular sequence:
+`j < n`, with `μ_j = 4 M c e^{-κ_{j+1}} / (λ (κ_j - κ_{j+1}))`. Source, for a particular sequence:
 arXiv:1509.05386, `eq: condition to continue`, line 1043. -/
 structure Schedule (H : Finset V → A) (lam : ℝ) (κ : ℕ → ℝ) (ρ E : ℝ) (n : ℕ)
     (u : Finset V → ℝ := 1) : Prop where
@@ -459,14 +490,14 @@ structure Schedule (H : Finset V → A) (lam : ℝ) (κ : ℕ → ℝ) (ρ E : �
   /-- The initial strength. -/
   norm_le : localNorm (κ 0) (C.diagPot lam H 0) u + localNorm (κ 0) (C.offDiagPot lam H 0) u ≤ E
   /-- The coupling is strong enough for every step. -/
-  step_le : ∀ j < n, (2 + ρ) * stepRate c lam (κ j) (κ (j + 1)) * E ≤ ρ
+  step_le : ∀ j < n, (2 + ρ) * stepRate (M * c) lam (κ j) (κ (j + 1)) * E ≤ ρ
 
 variable {C} {κ : ℕ → ℝ} {ρ E : ℝ} {n : ℕ}
 
 /-- The size `e_j = (1 + ρ / 2) μ_j ‖V_j‖_{κ_j}` of the rotation at step `j`. -/
-noncomputable def rotationSize (C : LocalSplitting 𝔄 c) (lam : ℝ) (H : Finset V → A)
+noncomputable def rotationSize (C : LocalSplitting 𝔄 c M) (lam : ℝ) (H : Finset V → A)
     (κ : ℕ → ℝ) (ρ : ℝ) (j : ℕ) (u : Finset V → ℝ := 1) : ℝ :=
-  (2 + ρ) / 2 * stepRate c lam (κ j) (κ (j + 1)) * localNorm (κ j) (C.offDiagPot lam H j) u
+  (2 + ρ) / 2 * stepRate (M * c) lam (κ j) (κ (j + 1)) * localNorm (κ j) (C.offDiagPot lam H j) u
 
 namespace Schedule
 
@@ -492,7 +523,7 @@ theorem mono {m : ℕ} (hm : m ≤ n) : C.Schedule H lam κ ρ E m u where
 
 omit [CompleteSpace A] in
 theorem rotationSize_nonneg {j : ℕ} (hj : j < n) : 0 ≤ C.rotationSize lam H κ ρ j u := by
-  have h1 := stepRate_nonneg C.nonneg hS.lam_pos (hS.rate_lt j hj)
+  have h1 := stepRate_nonneg C.bound_nonneg hS.lam_pos (hS.rate_lt j hj)
   have h2 := localNorm_nonneg (κ j) (C.offDiagPot lam H j) hS.weight
   have h3 := hS.factor_pos
   unfold rotationSize
@@ -507,15 +538,31 @@ theorem step {j : ℕ} (hj : j < n) (hD : HasFiniteNorm (κ j) (C.diagPot lam H 
       NormLE (κ (j + 1)) (C.offDiagPot lam H (j + 1))
         (2 * (C.rotationSize lam H κ ρ j u * E)) u := by
   have hu := hS.weight
+  have hM := C.one_le
+  have hμ := stepRate_mul (M := M) c lam (κ j) (κ (j + 1))
+  have hμ0 := stepRate_nonneg C.nonneg hS.lam_pos (hS.rate_lt j hj)
+  have hE0 := hS.nonneg
+  have hρ := hS.factor_pos
+  have hv := localNorm_nonneg (κ j) (C.offDiagPot lam H j) hu
   have hW := C.normLE_newTerms hS.lam_pos (hS.rate_nonneg j hj) (hS.rate_lt j hj)
-    hS.factor_pos (hD.normLE hu) (hV.normLE hu) hu hE (hS.step_le j hj)
-  rw [← rotationSize] at hW
-  have hd := hW.of_norm_le hu fun Z ↦ C.norm_diag_le _
+    hS.factor_pos (hD.normLE hu) (hV.normLE hu) hu hE (by
+      refine le_trans ?_ (hS.step_le j hj)
+      rw [hμ]
+      gcongr
+      exact le_mul_of_one_le_left hμ0 hM)
+  set w := (2 + ρ) / 2 * stepRate c lam (κ j) (κ (j + 1)) *
+    localNorm (κ j) (C.offDiagPot lam H j) u * E with hw
+  have hw0 : 0 ≤ w := by positivity
+  have he : C.rotationSize lam H κ ρ j u * E = M * w := by
+    rw [rotationSize, hμ, hw]
+    ring
+  have hd := hW.of_norm_le_mul (zero_le_one.trans hM) hu fun Z ↦ C.norm_diag_le Z _
+  rw [he]
   refine ⟨?_, ?_⟩
   · rw [diagPot_succ, add_sub_cancel_left]
     exact hd
   · rw [offDiagPot_succ]
-    exact (hW.sub hd hu).mono (by linarith)
+    exact (hW.sub hd hu).mono (by nlinarith)
 
 /-- **The norms of `D_j` and `V_j` are finite**, with `‖D_j‖ + ‖V_j‖ ≤ E`. -/
 theorem finite_and_strength_le {j : ℕ} (hj : j ≤ n) :
@@ -540,7 +587,7 @@ theorem finite_and_strength_le {j : ℕ} (hj : j ≤ n) :
     have h7 : 3 * (C.rotationSize lam H κ ρ j u * E) ≤
         localNorm (κ j) (C.offDiagPot lam H j) u := by
       have h8 : C.rotationSize lam H κ ρ j u * E = 1 / 2 *
-          ((2 + ρ) * stepRate c lam (κ j) (κ (j + 1)) * E) *
+          ((2 + ρ) * stepRate (M * c) lam (κ j) (κ (j + 1)) * E) *
             localNorm (κ j) (C.offDiagPot lam H j) u := by
         rw [rotationSize]
         ring
@@ -574,7 +621,7 @@ theorem step' {j : ℕ} (hj : j < n) :
 /-- `‖V_{j+1}‖_{κ_{j+1}} ≤ (2 + ρ) μ_j E ‖V_j‖_{κ_j}`. -/
 theorem localNorm_offDiagPot_succ_le {j : ℕ} (hj : j < n) :
     localNorm (κ (j + 1)) (C.offDiagPot lam H (j + 1)) u ≤
-      (2 + ρ) * stepRate c lam (κ j) (κ (j + 1)) * E *
+      (2 + ρ) * stepRate (M * c) lam (κ j) (κ (j + 1)) * E *
         localNorm (κ j) (C.offDiagPot lam H j) u := by
   refine (hS.step' hj).2.trans_eq ?_
   rw [rotationSize]
@@ -588,16 +635,16 @@ theorem rotationSize_le {j : ℕ} (hj : j < n) :
   | succ j ih =>
     have hj' := Nat.lt_of_succ_lt hj
     have h1 := (hS.step' hj').2
-    have h2 := stepRate_nonneg C.nonneg hS.lam_pos (hS.rate_lt _ hj)
+    have h2 := stepRate_nonneg C.bound_nonneg hS.lam_pos (hS.rate_lt _ hj)
     have h3 := hS.step_le _ hj
     have h4 := hS.rotationSize_nonneg hj'
     have hρ := hS.factor_pos
     calc C.rotationSize lam H κ ρ (j + 1) u
-        ≤ (2 + ρ) / 2 * stepRate c lam (κ (j + 1)) (κ (j + 1 + 1)) *
+        ≤ (2 + ρ) / 2 * stepRate (M * c) lam (κ (j + 1)) (κ (j + 1 + 1)) *
             (2 * (C.rotationSize lam H κ ρ j u * E)) := by
           rw [rotationSize]
           gcongr
-      _ = (2 + ρ) * stepRate c lam (κ (j + 1)) (κ (j + 1 + 1)) * E *
+      _ = (2 + ρ) * stepRate (M * c) lam (κ (j + 1)) (κ (j + 1 + 1)) * E *
             C.rotationSize lam H κ ρ j u := by ring
       _ ≤ ρ * (ρ ^ j * C.rotationSize lam H κ ρ 0 u) := by
           gcongr
@@ -697,12 +744,12 @@ theorem normLE_conjRotation_sub (hn : 0 < n) {p : ℝ} (hΦ : NormLE (κ 0) Φ p
       set e := C.rotationSize lam H κ ρ j u with he
       have he0 : 0 ≤ e := hS.rotationSize_nonneg hj
       have hκ := hS.rate_lt j hj
-      have hμ0 := stepRate_nonneg C.nonneg hS.lam_pos hκ
+      have hμ0 := stepRate_nonneg C.bound_nonneg hS.lam_pos hκ
       have hV0 := localNorm_nonneg (κ j) (C.offDiagPot lam H j) hu
       have hVE : localNorm (κ j) (C.offDiagPot lam H j) u ≤ E := by
         linarith [hS.strength_le hj', localNorm_nonneg (κ j) (C.diagPot lam H j) hu]
       have hρ := hS.factor_pos
-      have hr2 : (2 + ρ) * (stepRate c lam (κ j) (κ (j + 1)) *
+      have hr2 : (2 + ρ) * (stepRate (M * c) lam (κ j) (κ (j + 1)) *
           localNorm (κ j) (C.offDiagPot lam H j) u) ≤ ρ := by
         refine le_trans ?_ (hS.step_le j hj)
         rw [← mul_assoc]
@@ -714,7 +761,12 @@ theorem normLE_conjRotation_sub (hn : 0 < n) {p : ℝ} (hΦ : NormLE (κ 0) Φ p
         exact h5.mono (by linarith)
       have h5 : NormLE (κ (j + 1)) (C.conjRotation lam H Φ (j + 1) - C.conjRotation lam H Φ j)
           (e * (Real.exp s * p)) u := by
-        refine ((C.normLE_gen hS.lam_pos ((hS.finite_offDiagPot hj').normLE hu) hu).conjPot_sub h4
+        have hgen := (C.normLE_gen hS.lam_pos ((hS.finite_offDiagPot hj').normLE hu) hu).mono
+          (show _ ≤ lam⁻¹ * (M * c) * localNorm (κ j) (C.offDiagPot lam H j) u by
+            have := (inv_pos.mpr hS.lam_pos).le
+            gcongr
+            exact le_mul_of_one_le_left C.nonneg C.one_le)
+        refine (hgen.conjPot_sub h4
           hu (hS.rate_nonneg j hj) hκ (rate_gen_eq _ _ _ _ _).le h1).mono ?_
         have h7 : _ ≤ e := h2.trans_eq (by rw [he, rotationSize]; ring)
         gcongr
@@ -737,19 +789,20 @@ end LocalSplitting
 
 /-! ### The commutator equation -/
 
-namespace CommutatorSolution
+namespace LocalBlockSplitting
 
 open LocalSplitting
 
-variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c : ℝ} (C : CommutatorSolution 𝔄 N c) {lam : ℝ}
+variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M : ℝ}
+  (C : LocalBlockSplitting 𝔄 N c M) {lam : ℝ}
   {H : Finset V → A}
 
 omit [DecidableEq V] in
 theorem lie_totalOn_gen (hl : lam ≠ 0) {Ψ : Finset V → A} (hΨl : IsLocal 𝔄 Ψ)
-    (hΨ : ∀ Z, C.diag (Ψ Z) = 0) (Λ : Finset V) :
+    (hΨ : ∀ Z, C.diag Z (Ψ Z) = 0) (Λ : Finset V) :
     ⁅totalOn Λ (C.gen lam Ψ), lam • N Λ⁆ = -totalOn Λ Ψ := by
-  have h : ∀ Z ∈ Λ.powerset, ⁅lam⁻¹ • C.prim (Ψ Z), lam • N Λ⁆ = -Ψ Z := fun Z hZ ↦ by
-    have h1 := C.lie_prim (𝔄.mem_region_of_subset (mem_powerset.mp hZ) (hΨl Z))
+  have h : ∀ Z ∈ Λ.powerset, ⁅lam⁻¹ • C.prim Z (Ψ Z), lam • N Λ⁆ = -Ψ Z := fun Z hZ ↦ by
+    have h1 := C.lie_prim (mem_powerset.mp hZ) (hΨl Z)
     rw [hΨ, zero_sub] at h1
     rw [← h1, Ring.lie_def, Ring.lie_def, smul_mul_smul_comm, smul_mul_smul_comm, mul_comm lam,
       inv_mul_cancel₀ hl, one_smul, one_smul]
@@ -758,25 +811,6 @@ theorem lie_totalOn_gen (hl : lam ≠ 0) {Ψ : Finset V → A} (hΨl : IsLocal �
 
 variable [CompleteSpace A] (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) (hH : IsLocal 𝔄 H)
 include hcl hH
-
-/-- **`D_n` commutes with `N`, term by term.** -/
-theorem commute_diagPot (n : ℕ) {Z Λ : Finset V} (hZ : Z ⊆ Λ) :
-    Commute (N Λ) (C.diagPot lam H n Z) := by
-  induction n with
-  | zero => exact C.commute_diag (𝔄.mem_region_of_subset hZ (hH Z))
-  | succ n ih =>
-    have hW : IsLocal 𝔄 (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n)) :=
-      C.isLocal_newTerms hcl (C.isLocal_diagPot hcl hH n) (C.isLocal_offDiagPot hcl hH n)
-    rw [diagPot_succ]
-    exact ih.add_right (C.commute_diag (𝔄.mem_region_of_subset hZ (hW Z)))
-
-theorem commute_totalOn_diagPot (n : ℕ) (Λ : Finset V) :
-    Commute (N Λ) (totalOn Λ (C.diagPot lam H n)) :=
-  Commute.sum_right _ _ _ fun _ hZ ↦ C.commute_diagPot hcl hH n (mem_powerset.mp hZ)
-
-theorem commute_total_diagPot [Fintype V] (n : ℕ) :
-    Commute (N univ) (total (C.diagPot lam H n)) := by
-  simpa only [totalOn_univ] using C.commute_totalOn_diagPot (lam := lam) hcl hH n univ
 
 /-- **One rotation**: `e^S (λ N + D + V) e^{-S} = λ N + D + W`, in every finite region. Source:
 arXiv:1509.05386, lines 1283–1294. -/
@@ -832,6 +866,38 @@ theorem rotation_conj [Fintype V] (hl : lam ≠ 0) (n : ℕ) :
     C.rotation lam H n * (lam • N univ + total H) * C.rotationInv lam H n =
       lam • N univ + total (C.diagPot lam H n) + total (C.offDiagPot lam H n) := by
   simpa only [totalOn_univ] using C.rotationOn_conj hcl hH hl univ n
+
+end LocalBlockSplitting
+
+namespace CommutatorSolution
+
+open LocalSplitting
+
+variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M : ℝ} (C : CommutatorSolution 𝔄 N c M)
+  {lam : ℝ} {H : Finset V → A}
+
+omit [DecidableEq V] in
+/-- The elements of the range of `𝒟` commute with `N`. -/
+theorem commute_of_diag_eq {Z Λ : Finset V} (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z)
+    (h : C.diag Z X = X) : Commute (N Λ) X := by
+  simpa only [h] using C.commute_diag hZ hX
+
+variable [CompleteSpace A] (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) (hH : IsLocal 𝔄 H)
+include hcl hH
+
+/-- **`D_n` commutes with `N`, term by term.** -/
+theorem commute_diagPot (n : ℕ) {Z Λ : Finset V} (hZ : Z ⊆ Λ) :
+    Commute (N Λ) (C.diagPot lam H n Z) :=
+  C.commute_of_diag_eq hZ (C.isLocal_diagPot hcl hH n Z)
+    (C.diag_diagPot n Z)
+
+theorem commute_totalOn_diagPot (n : ℕ) (Λ : Finset V) :
+    Commute (N Λ) (totalOn Λ (C.diagPot lam H n)) :=
+  Commute.sum_right _ _ _ fun _ hZ ↦ C.commute_diagPot hcl hH n (mem_powerset.mp hZ)
+
+theorem commute_total_diagPot [Fintype V] (n : ℕ) :
+    Commute (N univ) (total (C.diagPot lam H n)) := by
+  simpa only [totalOn_univ] using C.commute_totalOn_diagPot (lam := lam) hcl hH n univ
 
 end CommutatorSolution
 

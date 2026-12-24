@@ -145,8 +145,8 @@ theorem linTerms_total :
       SchriefferWolff.generator N (total H) lam := by
     rw [SchriefferWolff.generator, total, total, map_sum, smul_sum]
     refine sum_congr rfl fun Z _ ↦ ?_
-    have h2 : C.prim (C.diag (H Z)) = 0 :=
-      PeriodicAverage.primitive_of_commute (C.commute_diag (hH Z)).symm
+    have h2 : C.prim Z (C.diag Z (H Z)) = 0 :=
+      PeriodicAverage.primitive_of_commute (C.commute_diag (Subset.refl Z) (hH Z)).symm
     rw [gen, offDiagPot_zero, map_sub, h2, sub_zero]
     rfl
   have h2 : total (C.diagPot lam H 0) = PeriodicAverage.average N (total H) := by
