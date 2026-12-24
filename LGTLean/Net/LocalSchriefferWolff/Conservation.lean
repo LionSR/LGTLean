@@ -139,11 +139,13 @@ section NormedRing
 
 variable [NormedRing A] {κ : ℝ} {Φ : Finset V → A} {S₀ : Finset V}
 
+omit [DecidableEq V] in
 /-- If all terms of `Φ` live on regions containing `S₀ ≠ ∅`, then
 `‖Σ_Z Φ_Z‖ ≤ e^{-κ |S₀|} ‖Φ‖_κ`. -/
 theorem norm_total_le_of_supportedOn (hκ : 0 ≤ κ) (hS : S₀.Nonempty)
     (hΦ : SupportedOn (fun Z ↦ S₀ ⊆ Z) Φ) :
     ‖total Φ‖ ≤ Real.exp (-(κ * #S₀)) * localNorm κ Φ := by
+  classical
   obtain ⟨x, hx⟩ := hS
   have h1 : total Φ = ∑ Z with x ∈ Z, Φ Z := by
     rw [total, sum_filter]
@@ -154,7 +156,7 @@ theorem norm_total_le_of_supportedOn (hκ : 0 ≤ κ) (hS : S₀.Nonempty)
   rw [h1]
   refine (norm_sum_le _ _).trans (le_trans ?_
     (mul_le_mul_of_nonneg_left (siteNorm_le_localNorm κ Φ x) (Real.exp_pos _).le))
-  rw [siteNorm, mul_sum]
+  rw [siteNorm_eq, mul_sum]
   refine sum_le_sum fun Z _ ↦ ?_
   by_cases h : S₀ ⊆ Z
   · rw [← mul_assoc, ← Real.exp_add]
@@ -163,21 +165,7 @@ theorem norm_total_le_of_supportedOn (hκ : 0 ≤ κ) (hS : S₀.Nonempty)
     nlinarith
   · simp [hΦ Z h]
 
-/-- The norm of a potential with one term. -/
-theorem localNorm_single_le (κ : ℝ) (S₀ : Finset V) (K : A) :
-    localNorm κ (Pi.single S₀ K : Finset V → A) ≤ Real.exp (κ * #S₀) * ‖K‖ := by
-  refine localNorm_le (by positivity) fun x ↦ ?_
-  rw [siteNorm, sum_filter]
-  refine (sum_le_sum (g := fun Z ↦ if Z = S₀ then Real.exp (κ * #S₀) * ‖K‖ else 0)
-    fun Z _ ↦ ?_).trans_eq (by simp)
-  by_cases h : Z = S₀
-  · subst h
-    rw [Pi.single_eq_same, ite_eq_left rfl]
-    split_ifs
-    · exact le_rfl
-    · positivity
-  · simp [h]
-
+omit [DecidableEq V] in
 /-- `‖Σ_Z Φ_Z‖ ≤ |V| ‖Φ‖_0` if `Φ` has no term on the empty region. -/
 theorem norm_total_le (h : Φ ∅ = 0) : ‖total Φ‖ ≤ Fintype.card V * localNorm 0 Φ := by
   refine (norm_sum_le _ _).trans (le_trans (sum_le_sum fun Z _ ↦ ?_) (sum_card_mul_norm_le Φ))
@@ -186,6 +174,7 @@ theorem norm_total_le (h : Φ ∅ = 0) : ‖total Φ‖ ≤ Fintype.card V * loc
   · refine le_mul_of_one_le_left (norm_nonneg _) ?_
     exact_mod_cast hZ.card_pos
 
+omit [DecidableEq V] in
 /-- **The commutator of a potential with an operator in one region**: if `K ∈ 𝔄(S₀)` commutes
 with all terms of `Φ` on at most `R` sites that meet `S₀`, then
 `‖[Σ_Z Φ_Z, K]‖ ≤ 2 |S₀| ‖K‖ e^{-κ (R + 1)} ‖Φ‖_κ`. -/
@@ -193,6 +182,7 @@ theorem norm_lie_total_local_le [Algebra ℂ A] {𝔄 : LocalNet ℂ V A} (hκ :
     (hΦ : IsLocal 𝔄 Φ) {K : A} (hK : K ∈ 𝔄.region S₀) {m : ℕ}
     (h : ∀ Z, ¬Disjoint Z S₀ → #Z < m → Commute (Φ Z) K) :
     ‖⁅total Φ, K⁆‖ ≤ 2 * #S₀ * ‖K‖ * (Real.exp (-(κ * m)) * localNorm κ Φ) := by
+  classical
   have h1 : ⁅total Φ, K⁆ = ∑ Z with ¬Disjoint Z S₀, ⁅Φ Z, K⁆ := by
     rw [total, Ring.lie_def, sum_mul, mul_sum, ← sum_sub_distrib, sum_filter]
     refine sum_congr rfl fun Z _ ↦ ?_
@@ -224,7 +214,8 @@ theorem norm_lie_total_local_le [Algebra ℂ A] {𝔄 : LocalNet ℂ V A} (hκ :
         gcongr
         refine (sum_not_disjoint_le_sum (fun Z ↦ by positivity) S₀).trans ?_
         rw [← nsmul_eq_mul]
-        exact sum_le_card_nsmul _ _ _ fun y _ ↦ siteNorm_le_localNorm κ Φ y
+        exact sum_le_card_nsmul _ _ _ fun y _ ↦
+          (siteNorm_eq κ Φ y).symm.trans_le (siteNorm_le_localNorm κ Φ y)
     _ = _ := by ring
 
 end NormedRing
@@ -240,23 +231,6 @@ variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {c : ℝ} {C : LocalSplittin
   {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ} {n : ℕ}
   (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
   (hlam : n * C.scale H κ₀ κ' ≤ lam)
-
-include hl hκ' h hn hlam in
-/-- `‖D̂‖_{κ'} ≤ ‖D‖_{κ₀} + ‖V‖_{κ₀}`. -/
-theorem localNorm_diagPot_le : localNorm κ' (C.diagPot lam H n) ≤
-    localNorm κ₀ (fun Z ↦ C.diag (H Z)) + localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) := by
-  have h1 := C.localNorm_diagPot_sub_le_scale hl hκ' h hn hlam
-  have h2 := localNorm_add_le κ' (C.diagPot lam H n - fun Z ↦ C.diag (H Z))
-    (fun Z ↦ C.diag (H Z))
-  rw [sub_add_cancel] at h2
-  have h3 := localNorm_mono h.le (fun Z ↦ C.diag (H Z))
-  have h4 : C.scale H κ₀ κ' / (2 * lam) ≤ 1 := by
-    have h5 := C.scale_nonneg (H := H) h
-    have h6 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    rw [div_le_one (by positivity)]
-    nlinarith
-  have h5 := mul_le_of_le_one_left (localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))) h4
-  linarith
 
 include hC hcl hH hHs hl hκ' h hn hlam
 
@@ -315,7 +289,8 @@ namespace CommutatorSolution
 
 open LocalSplitting
 
-variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} {C : CommutatorSolution 𝔄 N c}
+variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ}
+  {C : CommutatorSolution 𝔄 (fun _ ↦ N) c}
   (hC : C.IsStar) (hN : IsSelfAdjoint N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
   {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ} {n : ℕ}
   (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
@@ -348,7 +323,7 @@ theorem norm_flow_dressed_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 
         localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) := by
   refine (norm_flow_dressed_sub_le (isSelfAdjoint_hamiltonian hN hHs lam)
     (hC.rotation_mem_unitary hHs n) (conj_eq hC hcl hH hHs hl n)
-    (((Commute.refl N).smul_left lam).add_left (C.commute_total_diagPot n).symm) t).trans ?_
+    (((Commute.refl N).smul_left lam).add_left (C.commute_total_diagPot hcl hH n).symm) t).trans ?_
   have h1 := norm_lie_total_le (C.isLocal_offDiagPot (lam := lam) hcl hH n) hF
   rw [hFN] at h1
   have h2 := (localNorm_mono hκ' _).trans
@@ -372,13 +347,13 @@ theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
         localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) := by
   refine (norm_flow_dressed_sub_le (isSelfAdjoint_hamiltonian hN hHs lam)
     (hC.rotation_mem_unitary hHs n) (conj_eq hC hcl hH hHs hl n)
-    (((C.commute_total_diagPot n).smul_left lam).add_left (Commute.refl _)) t).trans ?_
+    (((C.commute_total_diagPot hcl hH n).smul_left lam).add_left (Commute.refl _)) t).trans ?_
   have h1 := norm_lie_total_le (C.isLocal_offDiagPot (lam := lam) hcl hH n)
     (C.isLocal_diagPot (lam := lam) hcl hH n)
   have h2 := (localNorm_mono hκ' _).trans
     (C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam)
   have h3 := (localNorm_mono hκ' _).trans
-    (localNorm_diagPot_le (C := C.toLocalSplitting) hl hκ' h hn hlam)
+    (C.localNorm_diagPot_le_add hl hκ' h hn hlam)
   have h4 := localNorm_nonneg 0 (C.offDiagPot lam H n)
   have h5 := localNorm_nonneg 0 (C.diagPot lam H n)
   calc _ ≤ |t| * (2 * Fintype.card V * ((1 / 2) ^ n *
@@ -441,14 +416,15 @@ theorem norm_flow_local_charge_sub_le {P : Finset V → Prop} (hP : SupportedOn 
   have hVl := C.isLocal_offDiagPot (lam := lam) hcl hH n
   have h2 := norm_lie_total_local_le hκ' hDl hK (m := R + 1) fun Z hZ hZR ↦ by
     by_cases hZP : P Z
-    · exact hsep Z hZP hZ (Nat.lt_succ_iff.mp hZR) _ (hDl Z) (C.commute_diagPot n Z)
+    · exact hsep Z hZP hZ (Nat.lt_succ_iff.mp hZR) _ (hDl Z)
+        (C.commute_diagPot hcl hH n (Subset.refl Z))
     · rw [(C.supportedOn_pairPot hP hPu n).1 Z hZP]
       exact Commute.zero_left _
   have h3 := norm_lie_total_local_le hκ' hVl hK (m := 0) fun Z _ hZ ↦ absurd hZ (Nat.not_lt_zero _)
   simp only [Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, one_mul] at h3
   push_cast at h2
   have h4 := C.localNorm_offDiagPot_le_half_pow hl hκ' h hn hlam
-  have h5 := localNorm_diagPot_le (C := C.toLocalSplitting) hl hκ' h hn hlam
+  have h5 := C.localNorm_diagPot_le_add hl hκ' h hn hlam
   have h6 : ⁅total (C.diagPot lam H n) + total (C.offDiagPot lam H n), K⁆ =
       ⁅total (C.diagPot lam H n), K⁆ + ⁅total (C.offDiagPot lam H n), K⁆ := by
     simp only [Ring.lie_def]

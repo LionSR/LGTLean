@@ -129,8 +129,8 @@ noncomputable def protectionScale [Fintype V] [DecidableEq V] (H : Finset V → 
   60 * Real.pi * Real.exp (-κ') * localNorm κ₀ H / (κ₀ - κ')
 
 /-- The parts of `H` have the norms `‖D‖ ≤ ‖H‖` and `‖V‖ ≤ 2 ‖H‖`. -/
-theorem localNorm_parts_le [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ}
-    (C : CommutatorSolution 𝔄 N c) (κ : ℝ) (H : Finset V → A) :
+theorem localNorm_parts_le [DecidableEq V] {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
+    (κ : ℝ) (H : Finset V → A) (hH : HasFiniteNorm κ H := by finite_norm) :
     localNorm κ (fun Z ↦ C.diag (H Z)) ≤ localNorm κ H ∧
       localNorm κ (fun Z ↦ H Z - C.diag (H Z)) ≤ 2 * localNorm κ H :=
   ⟨localNorm_le_of_norm_le fun Z ↦ C.norm_diag_le _,
@@ -138,8 +138,8 @@ theorem localNorm_parts_le [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}
       linarith [norm_sub_le (H Z) (C.diag (H Z)), C.norm_diag_le (H Z)]⟩
 
 /-- `λ₀ ≤ λ₁`. -/
-theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A} {N : A}
-    (C : CommutatorSolution 𝔄 N (Real.pi / 2)) (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀) :
+theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet ℂ V A}
+    (C : LocalSplitting 𝔄 (Real.pi / 2)) (H : Finset V → A) {κ₀ κ' : ℝ} (h : κ' < κ₀) :
     C.scale H κ₀ κ' ≤ protectionScale H κ₀ κ' := by
   have h1 : 0 < κ₀ - κ' := sub_pos.mpr h
   obtain ⟨h2, h3⟩ := localNorm_parts_le C κ₀ H
@@ -187,7 +187,7 @@ theorem isLocallyGenerated_linear (c : V → ℤ) :
 
 /-- **The commutator equation of the linear protection** `Σ_v c_v G_v`. -/
 noncomputable def linearSolution (c : V → ℤ) :
-    CommutatorSolution 𝔄.closure (∑ v, (c v : ℝ) • G v) (Real.pi / 2) :=
+    CommutatorSolution 𝔄.closure (fun _ ↦ ∑ v, (c v : ℝ) • G v) (Real.pi / 2) :=
   .periodic (hG.isSelfAdjoint_linear c) (hG.exp_linear c) (hG.isLocallyGenerated_linear c)
     𝔄.isClosed_closure
 
@@ -199,7 +199,7 @@ theorem isStar_linearSolution (c : V → ℤ) : (hG.linearSolution c).IsStar :=
 
 /-- **The commutator equation of the penalty** `Σ_v G_v²`. -/
 noncomputable def penaltySolution :
-    CommutatorSolution 𝔄.closure (∑ v, ((1 : ℤ) : ℝ) • (G v * G v)) (Real.pi / 2) :=
+    CommutatorSolution 𝔄.closure (fun _ ↦ ∑ v, ((1 : ℤ) : ℝ) • (G v * G v)) (Real.pi / 2) :=
   hG.square.linearSolution fun _ ↦ 1
 
 /-- The solution of the commutator equation of the penalty is compatible with the adjoint. -/
@@ -209,10 +209,11 @@ theorem isStar_penaltySolution : hG.penaltySolution.IsStar :=
 /-- **The penalty bounds the average violation at all times.** Let `H = Σ_Z H_Z` be self-adjoint
 without a term on the empty region and `λ > 0`. Then for all `t`
 `‖τ_t(Σ_v G_v²) - Σ_v G_v²‖ ≤ 2 |V| ‖H‖_0 / λ`. -/
-theorem penalty_all_times [DecidableEq V] {H : Finset V → A} (hHs : star H = H)
+theorem penalty_all_times {H : Finset V → A} (hHs : star H = H)
     (hH0 : H ∅ = 0) {lam : ℝ} (hl : 0 < lam) (t : ℝ) :
     ‖flow (lam • ∑ v, G v * G v + total H) t (∑ v, G v * G v) - ∑ v, G v * G v‖ ≤
       Fintype.card V * (2 * localNorm 0 H / lam) := by
+  classical
   have hN : IsSelfAdjoint (∑ v, G v * G v) :=
     isSelfAdjoint_sum _ fun v _ ↦ hG.square.isSelfAdjoint v
   refine (norm_flow_sub_le_of_norm hl
@@ -225,11 +226,12 @@ theorem penalty_all_times [DecidableEq V] {H : Finset V → A} (hHs : star H = H
 /-- **The violation per vertex under the penalty**: in a state `φ` in which the Gauss laws hold,
 the average `|V|⁻¹ Σ_v φ(τ_t(G_v²))` is at most `2 ‖H‖_0 / λ` for all `t`. Compare
 arXiv:2007.00668, `eq:violation`. -/
-theorem penalty_violation_le [DecidableEq V] {H : Finset V → A} (hHs : star H = H)
+theorem penalty_violation_le {H : Finset V → A} (hHs : star H = H)
     (hH0 : H ∅ = 0) {lam : ℝ} (hl : 0 < lam) (t : ℝ) {φ : A →ₗ[ℂ] ℂ} (hφ : ∀ X, ‖φ X‖ ≤ ‖X‖)
     (hφG : ∀ v, φ (G v * G v) = 0) :
     ‖∑ v, φ (flow (lam • ∑ v, G v * G v + total H) t (G v * G v))‖ ≤
       Fintype.card V * (2 * localNorm 0 H / lam) := by
+  classical
   have h1 : flow (lam • ∑ v, G v * G v + total H) t (∑ v, G v * G v) =
       ∑ v, flow (lam • ∑ v, G v * G v + total H) t (G v * G v) := by
     simp only [flow, mul_sum, sum_mul]
@@ -258,7 +260,7 @@ theorem linear_protection {c : V → ℤ} {v : V}
         5 * |t| * (1 / 2) ^ n * localNorm κ₀ H) := by
   set C := hG.linearSolution c with hC
   have hstar : C.IsStar := hG.isStar_linearSolution c
-  have hs := scale_le_protectionScale C H h
+  have hs := scale_le_protectionScale C.toLocalSplitting H h
   have hs' : n * C.scale H κ₀ κ' ≤ lam := (mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)).trans
     hlam
   have hGc : ∀ u, G u ∈ 𝔄.closure.region {u} := fun u ↦
@@ -271,7 +273,7 @@ theorem linear_protection {c : V → ℤ} {v : V}
     (fun Z hZ hZv hZR X hX hXN ↦ hKG X (commute_of_separates (𝔄 := 𝔄.closure) hG.isSelfAdjoint
       hG.hasIntegerSpectrum hG.commute hGc (fun hv ↦ hsep Z hZ hv hZR) hX hXN)) t
   refine h1.trans ?_
-  obtain ⟨h2, h3⟩ := localNorm_parts_le C κ₀ H
+  obtain ⟨h2, h3⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
   have h4 : Real.exp (-(κ' * (R + 1))) ≤ (1 / 2) ^ n := by
     have h5 : ((1 : ℝ) / 2) ^ n = Real.exp (-(n * Real.log 2)) := by
       rw [Real.exp_neg, Real.exp_natCast_mul, Real.exp_log two_pos, one_div, inv_pow]

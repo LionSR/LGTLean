@@ -146,7 +146,7 @@ theorem IsSlowWeight.sum_mul_sum_le [NormedRing A] (hω : IsSlowWeight P μ S₀
                 field_simp
         · rw [hP Y hPY, norm_zero, zero_mul, mul_zero, mul_zero]
     _ = Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x * siteNorm κ Φ x := by
-        rw [siteNorm, mul_sum]
+        rw [siteNorm_eq, mul_sum]
     _ ≤ Real.exp (-μ) / (Real.exp 1 * (κ - μ)) * ω x * M := by
         gcongr
         exact (siteNorm_le_localNorm κ Φ x).trans hM
@@ -157,23 +157,27 @@ variable [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} (hω : IsSlowWeight P μ S�
   {B : A} (hB : B ∈ 𝔄.region S₀)
 include hω h hΦ hΦs hP hM hB
 
+omit [DecidableEq V] in
 /-- **The Lieb–Robinson bound for a potential with exponential decay**:
 `‖[X, τ_t(B)]‖ ≤ 2 ‖X‖ ‖B‖ e^{μ v |t|} Σ_{x ∈ Z} ω(x)` for `B ∈ 𝔄(S₀)` and `X ∈ 𝔄(Z)`. Compare
 arXiv:1509.05386, `lem: lr`, line 1192. -/
 theorem IsSlowWeight.norm_lie_flow_le {Z : Finset V} {X : A} (hX : X ∈ 𝔄.region Z) (t : ℝ) :
     ‖⁅X, flow (total Φ) t B⁆‖ ≤
       2 * ‖X‖ * ‖B‖ * (Real.exp (lrRate M κ μ * |t|) * ∑ x ∈ Z, ω x) := by
+  classical
   have hM0 := (localNorm_nonneg κ Φ).trans hM
   have hδ : 0 < κ - μ := sub_pos.mpr h
   exact ManyBody.norm_lie_flow_le hΦ hΦs hω.nonneg (by positivity)
     (hω.sum_mul_sum_le h hP hM) hω.one_le hB hX t
 
+omit [DecidableEq V] in
 /-- **The commutators of an evolved local observable with all terms of a potential** are bounded
 by the volume of the light cone: `Σ_Z ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t)`. Compare
 arXiv:1509.05386, `eq: integrals`, line 1212. -/
 theorem IsSlowWeight.sum_norm_lie_flow_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) (t : ℝ) :
     ∑ Z, ‖⁅Ψ Z, flow (total Φ) t B⁆‖ ≤
       2 * ‖B‖ * localNorm 0 Ψ * coneSum ω (lrRate M κ μ * |t|) := by
+  classical
   have hM0 := (localNorm_nonneg κ Φ).trans hM
   have hδ : 0 < κ - μ := sub_pos.mpr h
   exact ManyBody.sum_norm_lie_flow_le hΦ hΦs hω.nonneg (by positivity)

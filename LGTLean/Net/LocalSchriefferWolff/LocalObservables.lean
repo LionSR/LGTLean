@@ -73,10 +73,12 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*} [CStarAlgebra A]
 
 /-! ### The commutators of an operator with local potentials -/
 
+omit [DecidableEq V] in
 /-- `Σ_Z ‖[Ψ_Z, B]‖ ≤ 2 ‖B‖ |S₀| ‖Ψ‖_0` for `B ∈ 𝔄(S₀)`. -/
 theorem sum_norm_lie_le_card {𝔄 : LocalNet ℂ V A} {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ)
     {S₀ : Finset V} {B : A} (hB : B ∈ 𝔄.region S₀) :
     ∑ Z, ‖⁅Ψ Z, B⁆‖ ≤ 2 * ‖B‖ * #S₀ * localNorm 0 Ψ := by
+  classical
   calc _ = ∑ Z with ¬Disjoint Z S₀, ‖⁅Ψ Z, B⁆‖ := by
         refine (sum_subset (filter_subset _ _) fun Z _ hZ ↦ ?_).symm
         have hd : Disjoint Z S₀ := by simpa using hZ
@@ -149,7 +151,7 @@ theorem norm_conj_rotation_sub_le_of_lie (hC : C.IsStar)
       ∑ i ∈ range j, lam⁻¹ * c * K * v * (1 / 2) ^ i := by
     intro j
     induction j with
-    | zero => simp [rotation]
+    | zero => simp [rotationOn]
     | succ j ih =>
       intro hj
       set S := total (C.genPot lam H j) with hSdef
@@ -184,7 +186,7 @@ theorem norm_conj_rotation_sub_le_of_lie (hC : C.IsStar)
         rw [star_exp, hSs]
       have h7 : C.rotation lam H (j + 1) * X * star (C.rotation lam H (j + 1)) - X =
           exp S * (Y * X * star Y - X) * star (exp S) + (exp S * X * exp (-S) - X) := by
-        rw [rotation, star_mul, ← hSe]
+        rw [rotation, rotationOn, totalOn_univ, star_mul, ← hSe]
         noncomm_ring
       rw [h7, sum_range_succ]
       refine (norm_add_le _ _).trans (add_le_add ?_ ((norm_exp_conj_sub_le hSs X).trans h1))
@@ -227,6 +229,7 @@ open PeriodicFunction LocalSplitting
 variable {𝔄 : LocalNet ℂ V A} {T : ℝ} (hT : 0 < T) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
   {H : Finset V → PeriodicFunction T A} {κ₀ κ' : ℝ}
 
+omit [Fintype V] in
 /-- The effective Hamiltonian is supported on the regions of `P`, if the drive is. -/
 theorem supportedOn_effectivePot {P : Finset V → Prop} (hP : SupportedOn P H)
     (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂)) (n : ℕ) :
@@ -363,6 +366,7 @@ theorem norm_conj_sub_flow_le (t : ℝ) :
 end Order
 
 include hT hcl in
+omit [DecidableEq V] in
 /-- **The evolution of local observables under a drive, up to exponentially long times.** On a
 graph whose balls of radius `r` around the sites of a region `S₀` have at most `b (1 + r)^d` sites,
 let the drive consist of terms on connected regions, and let `ν ≥ ν₀ > 0` and `0 < μ < κ' < κ₀`.
@@ -395,6 +399,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
               Real.exp (-(Real.log 2 * (2 * Real.pi / T / scale H κ₀ κ'))) *
               (#S₀ * coneVolume b μ d (lrVelocity
                 (localNorm κ₀ (meanPot H) + localNorm κ₀ (oscillatingPot H)) κ' μ * |t|))) := by
+  classical
   have hκ' : 0 ≤ κ' := (hμ0.trans hμ).le
   obtain ⟨h1, h2⟩ := bestOrder_pos_and_le h0 hν
   have h3 : ((1 : ℝ) / 2) ^ bestOrder H κ₀ κ' ≤
@@ -438,7 +443,7 @@ namespace CommutatorSolution
 
 open LocalSplitting
 
-variable {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} {C : CommutatorSolution 𝔄 N c}
+variable {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} {C : CommutatorSolution 𝔄 (fun _ ↦ N) c}
   (hC : C.IsStar) (hN : IsSelfAdjoint N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))
   {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ κ' lam : ℝ}
 
@@ -463,7 +468,7 @@ private theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLo
   have h1 : flow (lam • N + total (C.diagPot lam H n)) s B =
       flow (total (C.diagPot lam H n)) s (flow N (lam * s) B) := by
     let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-    have hc : Commute N (total (C.diagPot lam H n)) := C.commute_total_diagPot n
+    have hc : Commute N (total (C.diagPot lam H n)) := C.commute_total_diagPot hcl hH n
     have h2 : ∀ u : ℝ, exp (u • (Complex.I • (lam • N + total (C.diagPot lam H n)))) =
         exp (u • (Complex.I • total (C.diagPot lam H n))) * exp ((lam * u) • (Complex.I • N)) :=
       fun u ↦ by
@@ -481,7 +486,8 @@ private theorem sum_norm_lie_flow_effective_le {Ψ : Finset V → A} (hΨ : IsLo
     simp only [mul_assoc]
   rw [h1]
   refine (hω.sum_norm_lie_flow_le hμ (C.isLocal_diagPot hcl hH n) (hC.star_diagPot hHs n)
-    (C.supportedOn_pairPot hP hPu n).1 (localNorm_diagPot_le hl hκ' h hn hlam) (hB _) hΨ s).trans ?_
+    (C.supportedOn_pairPot hP hPu n).1 (C.localNorm_diagPot_le_add hl hκ' h hn hlam) (hB _) hΨ
+      s).trans ?_
   rw [norm_flow_eq hN]
   calc _ ≤ 2 * ‖B‖ * localNorm 0 Ψ * coneSum ω (lrRate M κ' μ * |t|) := by
         have h4 := localNorm_nonneg 0 Ψ
@@ -556,6 +562,7 @@ theorem norm_flow_sub_flow_effective_le (t : ℝ) :
 end Order
 
 include hC hN hcl hH hHs in
+omit [DecidableEq V] in
 /-- **The evolution of local observables, up to exponentially long times.** On a graph whose balls
 of radius `r` around the sites of `S₀` have at most `b (1 + r)^d` sites, let `H` consist of terms on
 connected regions, and let `λ ≥ λ₀ > 0` and `0 < μ < κ' < κ₀`. Then there is a local self-adjoint
@@ -579,6 +586,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
               (2 * c / lam + |t| * Real.exp (-(Real.log 2 * (lam / C.scale H κ₀ κ')))) *
               (#S₀ * coneVolume b μ d (lrVelocity (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
                 localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)) := by
+  classical
   have hκ' : 0 ≤ κ' := (hμ0.trans hμ).le
   have hl : 0 < lam := h0.trans_le hlam
   have h1 : 1 ≤ lam / C.scale H κ₀ κ' := (one_le_div h0).mpr hlam
@@ -594,7 +602,7 @@ theorem exists_local_approx {Γ : SimpleGraph V} (hP : SupportedOn (IsConnectedI
   have h5 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
   have hc := C.nonneg
   refine ⟨C.diagPot lam H n, C.isLocal_diagPot hcl hH n, hC.star_diagPot hHs n,
-    (C.supportedOn_pairPot hP hu n).1, C.commute_diagPot n,
+    (C.supportedOn_pairPot hP hu n).1, fun Z ↦ C.commute_diagPot hcl hH n (Subset.refl Z),
     C.localNorm_diagPot_sub_le_scale hl hκ' h hn h2, fun {S₀ b d} hball B hB t ↦ ?_⟩
   have h6 := coneSum_lrRate_le (add_nonneg h4 h5) hμ0 hμ hball t
   have h7 := coneSum_nonneg (isSlowWeight_distWeight (Γ := Γ) hμ0.le S₀).nonneg (lrRate

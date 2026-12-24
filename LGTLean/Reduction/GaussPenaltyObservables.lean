@@ -82,17 +82,19 @@ theorem exists_local_approx {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : st
   set C := hG.linearSolution c with hC
   have hstar : C.IsStar := hG.isStar_linearSolution c
   have hs : n * C.scale H κ₀ κ' ≤ lam :=
-    (mul_le_mul_of_nonneg_left (scale_le_protectionScale C H h) (Nat.cast_nonneg _)).trans hlam
+    (mul_le_mul_of_nonneg_left (scale_le_protectionScale C.toLocalSplitting H h)
+      (Nat.cast_nonneg _)).trans hlam
   have hu : ∀ Z₁ Z₂, IsConnectedIn Γ Z₁ → IsConnectedIn Γ Z₂ → ¬Disjoint Z₁ Z₂ →
       IsConnectedIn Γ (Z₁ ∪ Z₂) := fun _ _ ↦ IsConnectedIn.union
   have hHl : IsLocal 𝔄.closure H := fun Z ↦ 𝔄.region_le_closure Z (hH Z)
-  obtain ⟨h1, h2⟩ := localNorm_parts_le C κ₀ H
+  obtain ⟨h1, h2⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
   have h3 := localNorm_nonneg κ₀ H
   have h4 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
   have h5 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z))
   refine ⟨C.diagPot lam H n, C.isLocal_diagPot 𝔄.isClosed_closure hHl n, hstar.star_diagPot hHs n,
-    (C.supportedOn_pairPot hP hu n).1, C.commute_diagPot n,
-    (LocalSplitting.localNorm_diagPot_le hl hκ' h hn hs).trans (by linarith),
+    (C.supportedOn_pairPot hP hu n).1,
+    fun Z ↦ C.commute_diagPot 𝔄.isClosed_closure hHl n (Subset.refl Z),
+    (C.localNorm_diagPot_le_add hl hκ' h hn hs).trans (by linarith),
     fun {S₀ b d} hball B hB t ↦ ?_⟩
   have hω := isSlowWeight_distWeight (Γ := Γ) hμ0.le S₀
   refine (CommutatorSolution.norm_flow_sub_flow_effective_le hstar (hG.isSelfAdjoint_linear c)
