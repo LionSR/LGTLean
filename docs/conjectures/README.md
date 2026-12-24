@@ -1,0 +1,45 @@
+# Conjectures from the lattice gauge theory literature
+
+A register of claims that the literature on lattice gauge theory (quantum simulation, classical
+simulation, theory) states as conjectures or leaves without proof. The quotations were checked
+against the TeX sources on arXiv on 2026-12-24. The sweep covered 847 abstracts and the sources
+of several hundred papers, searched by keyword; it is not complete.
+
+**Status.** *Proved* and *refuted* mean a Lean theorem without extra hypotheses. *Paper argument*
+means an unrefereed argument that is not formalized. *In work* names the branch.
+
+## Settled
+
+| Claim | Source | Status |
+|---|---|---|
+| The physical space of the `ℤ_N` theory with staggered fermions, `N = 2^η > 2`, has a dimension that is a power of two only for two sites: "we conjecture that `V = 2` is the only case where `D` is a power of 2 with `N > 2`" | Turco, Spagnoli, Roggero, arXiv:2607.14861, App. `app:number_physical_states` | **Proved**, for the hypercubic torus and for every connected lattice with half of the sites odd: `LGT.finrank_staggeredPhysical_hypercubicTorus_ne_two_pow`, `LGT.finrank_staggeredPhysical_ne_two_pow` |
+
+The proof computes the exact power of two in `Σ_r binom(2m, m + rN)`
+(`LGT.exists_odd_wrappedCentralBinomial`): it is at most `m`, while the sum exceeds `2^m`. The
+paper proves the case `N > V/2` and reports a numerical check for `V ≤ 600`.
+A web search on 2026-12-24 found no earlier proof.
+
+## In work
+
+| Claim | Source | Status | Branch |
+|---|---|---|---|
+| Sublattice scars of the spin-1/2 `U(1)` quantum link model: the "triangle relation" for all lattices with `L_y ≥ 4`, and the charge conjugation eigenvalue `(-1)^{L_x L_y / 4}` | Sau, Stornati, Banerjee, Sen, arXiv:2311.06773 | Paper argument for the eigenvalue and for a relation by `SU(2)` ladder operators, through a reduction to a Klein-type spin model; numerics on small tori | LGTLean `claude/lgt-scar-triangle` |
+| Exponentially many anomalous zero modes of the same model for `L_y = 4`, `L_x ≫ 1` | Biswas, Banerjee, Sen, arXiv:2202.03451 | Open; idea: linear independence of singlet coverings | same |
+| The non-local stabilizer Rényi entropy is attained at the Schmidt coefficients in decreasing binary order | Sierant, arXiv:2609.13106, `conj:cb`; used for gauge theories in arXiv:2609.28634 | Open. The case of permutations is a rearrangement inequality for the Gowers `U³` norm on `𝔽₂ⁿ`; no violation found numerically for `n ≤ 5` | QICLean `claude/nonlocal-magic-cb` |
+| "All local Hamiltonians with an exponentially degenerate nullspace feature a zero mode with area-law scaling of entanglement entropy" | Karle, Serbyn, Michailidis, arXiv:2102.13633 | Paper argument **against** this form: a Fredkin or Motzkin chain with a free spin at every site. The form for "generic" Hamiltonians in the discussion is not touched | QICLean `claude/area-law-zero-modes` |
+| Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | Open here; to be derived from the strong-coupling gap and TNLean's two-dimensional theorems | LGTLean `claude/lgt-area-law-2d` |
+| The orbifold lattice gives the Wilson action and the Kogut–Susskind Hamiltonian as the scalar mass tends to infinity | arXiv:2506.00755 (formal derivation and Monte Carlo data) | Open here: proof with a rate | LGTLean `claude/orbifold-infinite-mass` |
+| Lifetime of gauge invariance under linear protection with `c_j = (-1)^{j+1}`: "no analytic proof of a renormalized gauge theory up to a timescale exponential in `V` exists" | arXiv:2104.07040 | Open; second- and higher-order resonances suggest a polynomial lifetime | LGTLean `claude/gauge-protection-noncompliant` |
+
+## Candidates
+
+| Claim | Source | Remark |
+|---|---|---|
+| No binary stabilizer code has the physical space of the truncated `U(1)` theory with a non-periodic electric field as its code space, in higher space and gauge dimensions | arXiv:2602.22121 | Proved there for two flux values in 1+1 dimensions, where the dimension is a Lucas number |
+| For `d ≥ 2` and `N = 2^η`, `η > 2`, the physical space has no description by Clifford stabilizers | arXiv:2607.14861, conclusions | Same paper as the settled claim |
+| `SU(2)_k` Kogut–Susskind models converge to `SU(2)` as `k → ∞` | arXiv:2304.02527 | Exact there for one plaquette |
+| Lattice decay rule for the vacua of gapped 1+1-dimensional gauge theories: "We conjecture that this rule can be used in any gapped (1+1)D gauge theory" | arXiv:2601.16262, `sec:lattice_decay` | The count of vacua is representation theory; the continuum limit is not |
+| The states with the largest integer energies `±n_0` of a fragmented spin chain are bubble eigenstates for every length | arXiv:2106.14897 | Exact diagonalization there for `L = 16, 18, 20` |
+| Equal spacing of the AKLT scar tower for every extensive local Hamiltonian | arXiv:2601.14206 | Proved there for Dicke states; not a gauge theory |
+| Sharpness of the deconfinement transition of Potts lattice gauge theory | arXiv:2207.08339, `conj:sharpness` | Classical statistical mechanics |
+| Area law at every coupling, mass gap and continuum limit in four dimensions | Chatterjee, arXiv:1803.01950, `pblmarea`, `pblm1` | Out of reach of the methods here |
