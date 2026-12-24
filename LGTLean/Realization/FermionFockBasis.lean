@@ -32,8 +32,8 @@ This file mentions no gauge theory and belongs in QICLean. The site in this basi
 gauge system is in `LGTLean.Realization.FermionMatter`.
 
 Sources: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, the fermionic
-spinors `ψ†_m` in a representation of the gauge group and their staggering (lines 180–205);
-Zohar and Cirac, arXiv:1805.05347, lines 66–68 (fermions of `N` colours).
+spinors `ψ†_m` in a representation of the gauge group and their staggering (lines 158–163
+and 189–205); Zohar and Cirac, arXiv:1805.05347, lines 66–68 (fermions of `N` colours).
 
 ## Main definitions
 
@@ -68,7 +68,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
 
 variable (n) in
 /-- **The occupation basis** of the Fock space: the ordered product `c†_{a₁} ⋯ c†_{a_k} |Ω⟩`,
-`a₁ < ⋯ < a_k`, of the colours of `s`. Source: arXiv:1607.08121, lines 180–205. -/
+`a₁ < ⋯ < a_k`, of the colours of `s`. Source: arXiv:1607.08121, lines 158–163. -/
 def basis : Module.Basis (Finset n) ℂ (Fock n) :=
   (Pi.basisFun ℂ n).ExteriorAlgebra
 
@@ -231,7 +231,7 @@ theorem basisConj_parity : basisConj n parity = diagEnd fun s ↦ (-1 : ℂ) ^ s
     smul_eq_mul, mul_one, mul_comm]
 
 /-- **The number operator `Σ_a c†_a c_a` is diagonal**, `|s|`. Source: arXiv:1607.08121,
-lines 400–405. -/
+lines 405–409. -/
 theorem basisConj_sum_number :
     basisConj n (∑ a, number a) = diagEnd fun s ↦ (s.card : ℂ) := by
   refine Finsupp.lhom_ext fun s r ↦ ?_
@@ -366,7 +366,7 @@ theorem secondQ_basis_univ (M : Matrix n n ℂ) :
 variable {G : Type*} [Group G]
 
 /-- **The determinant of a representation**, as a character of the group. The staggered fermions
-of arXiv:1607.08121 carry the factor `det(D(g⁻¹))` on the odd vertices (lines 195–205). -/
+of arXiv:1607.08121 carry the factor `det(D(g⁻¹))` on the odd vertices (lines 191–205). -/
 def detChar (D : G →* Matrix n n ℂ) : G →* ℂˣ :=
   (Matrix.detMonoidHom.comp D).toHomUnits
 

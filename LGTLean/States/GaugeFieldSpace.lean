@@ -27,10 +27,10 @@ when `G` is compact and `𝓡`, `𝓛` are continuous, in particular when `G` is
 The multipliers of `𝓡` and `𝓛` need not be inverse to each other, and the matrices `X(g)` and
 `Y(g)⁻¹` (written `W(g)` here) need not be invertible or representations.
 
-The representations of the source are unitary (lines 457–463), and for unitary `𝓡` and `𝓛`
+The representations of the source are unitary (lines 459–463), and for unitary `𝓡` and `𝓛`
 complete reducibility holds by orthogonal complements, for any group
 (`LGTLean.States.UnitaryReducibility`): `LGT.MPS.exists_physicalSpace_decomposition_of_unitary`
-has the hypotheses of the source. For a finite or compact group, as in the source (line 1947),
+has the hypotheses of the source. For a finite or compact group, as in the source (line 1948),
 complete reducibility of continuous representations is proved by the Haar average
 (`LGTLean.States.CompactReducibility`). **Scope restriction (continuous representations):**
 `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` takes `𝓡` and `𝓛` continuous in place
@@ -76,7 +76,7 @@ projective representations of a compact group on `ℂ^d`, and `B` a tensor with
 `𝓡(g) b_{k,m,n} = Σ_{n'} D^{r_k}(g)_{n'n} b_{k,m,n'}`, where the `D^{l_k}` and `D^{r_k}` are
 irreducible projective representations with the multipliers of `𝓛` and `𝓡`. Source:
 arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at lines 1896–1950, "for finite or compact
-groups", line 1947) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
+groups", line 1948) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
 theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] (R : ProjectiveRepresentation (D := d) γ)
     (L : ProjectiveRepresentation (D := d) γ') (hRc : Continuous R.X) (hLc : Continuous L.X)
@@ -92,7 +92,7 @@ theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
 
 /-- **Proposition `prop:HBsturct` for unitary representations**, for any group and with no
 topology: the conclusion of `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` holds for
-unitary `𝓡` and `𝓛`, the representations of the source (lines 457–463), by
+unitary `𝓡` and `𝓛`, the representations of the source (lines 459–463), by
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`, whose complements are
 orthogonal complements. Source: arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at
 lines 1896–1950) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/

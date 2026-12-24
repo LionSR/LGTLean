@@ -35,13 +35,13 @@ product state `ψ_B` with the local symmetry `𝓡(g) ⊗ 𝓛(g)` of Definition
   the source's choice `J(k) = 0` included.
 * **`prop:InverseGaugeNES`, first part.** If moreover the identity lies in the span of the
   matrices of `B`, then any `A` and `Θ` with the local symmetry of Definition `def:BABSymm` give
-  `ψ_A` the global symmetry `Θ`. The proof is the source's (lines 2050–2101): the transformation
+  `ψ_A` the global symmetry `Θ`. The proof is the source's (lines 2050–2105): the transformation
   laws of `B` turn `𝓡 ⊗ Θ ⊗ 𝓛` into `X (Θ · A) X⁻¹` between the matrices of `B`
   (`LGT.MPS.trace_evalWord_replace`, one matter site at a time), the expansion
   `Σ_b c_b B^b = 1` removes the `B`s (`LGT.MPS.trace_prod_ofFn_eq_sum`), and the `X`s cancel.
 * **`prop:InverseGaugeNES`, second part.** If in addition `A` is in canonical form with the block
   structure of `B` (`eq:BsBlockStructure`, `LGT.MPS.withBlocks`), then `Θ(g) · A = X(g)⁻¹ A X(g)`
-  with the same `X(g)`. The proof is the source's (lines 2102–2143): Lemma `lem:BAAAA_CFequ`
+  with the same `X(g)`. The proof is the source's (lines 2107–2143): Lemma `lem:BAAAA_CFequ`
   (TNLean's `MPSTensor.IsLeftCanonicalBNTPresentation.markedTensor_basis_eq_of_trace_agree`)
   with `S = A` and `T = X (Θ · A) X⁻¹`, block by block since `X` is block diagonal along the
   blocks of `A`.
@@ -61,7 +61,7 @@ and the span condition, not the canonical form of `B` beyond Lemma `thm:InvField
 (`LGT.MPS.IsBNTExpansion.copySum_exists_gl_of_pair_invariant`); the second part, stated for any
 block-diagonal `X` with these transformation laws, needs no canonical form of `B` at all. The
 source's proof also mentions Theorem `thm:GlobalSymmVirtTrans` for `A` in canonical form (line
-2102); that remark is not part of the statement and is not used.
+2106); that remark is not part of the statement and is not used.
 
 The first lemmas of the section `Elimination`, on traces and ordered products, mention no gauge
 theory; they belong in TNLean next to `MPTensor.mpv`.
@@ -117,7 +117,7 @@ omit [Fintype α] in
 /-- **Eliminating a tensor that spans the identity.** If `Σ_b c_b B^b = 1`, the trace of an
 ordered product `U_0 ⋯ U_{N-1}` is the sum over `b_0, …, b_{N-1}` of
 `c_{b_0} ⋯ c_{b_{N-1}} tr(U_0 B^{b_0} ⋯ U_{N-1} B^{b_{N-1}})`. Source: arXiv:1708.00362v2,
-proof of `prop:InverseGaugeNES` (lines 2080–2081, "use the assumption `𝟙 ∈ span{B^{k;m,n}}`
+proof of `prop:InverseGaugeNES` (line 2092, "use the assumption `𝟙 ∈ span{B^{k;m,n}}`
 to eliminate the `B`s"). -/
 theorem trace_prod_ofFn_eq_sum {c : κ → ℂ} (hc : ∑ b, c b • B b = 1) {N : ℕ}
     (U : Fin N → Matrix β β ℂ) :
@@ -237,7 +237,7 @@ theorem trace_evalWord_replace (h : TransformsBy R L B X X)
 `𝓡 · B = B X` and `𝓛 · B = X⁻¹ B`, let the identity lie in the span of the matrices of `B`, and let
 `𝓡 ⊗ Θ ⊗ 𝓛` at one matter site fix the matrix product vector `ψ_{AB}` of every chain of `n + 2`
 pairs. Then `Θ^{⊗N}` fixes the matrix product vector `ψ_A` of `N ≥ 2` sites: `ψ_{Θ · A} = ψ_A`.
-Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2050–2101. -/
+Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2050–2105. -/
 theorem mpv_twist_eq_of_triple_invariant (h : TransformsBy R L B X X)
     (hone : (1 : Matrix β β ℂ) ∈ Submodule.span ℂ (Set.range B))
     (hsym : ∀ n, TripleInvariant R L Θ A B n) {n : ℕ} (σ : Fin (n + 2) → α) :
@@ -271,7 +271,7 @@ theorem mpv_twist_eq_of_single_triple_invariant (h : TransformsBy R L B X X)
 `mpv_twist_eq_of_triple_invariant`, `T^s = X (Θ · A)^s X⁻¹` and `A^s` have the same traces against
 every word of `A` of positive length: `tr(T^s A^{i_1} ⋯ A^{i_N}) = tr(A^s A^{i_1} ⋯ A^{i_N})`.
 This is the hypothesis of `lem:BAAAA_CFequ` with `S = A` and `T` in the source's proof (lines
-2102–2143). -/
+2107–2143). -/
 theorem trace_conjTwist_mul_evalWord_eq (h : TransformsBy R L B X X)
     (hone : (1 : Matrix β β ℂ) ∈ Submodule.span ℂ (Set.range B))
     (hsym : ∀ n, TripleInvariant R L Θ A B n) (s : α) {m : ℕ} (w : Fin (m + 1) → α) :
@@ -321,7 +321,7 @@ site of every chain of `n + 2` pairs, then every basis tensor transforms by its 
 `Σ_i Θ_{a i} A_j^i = X_j⁻¹ A_j^a X_j`. The proof is the source's: `lem:BAAAA_CFequ` (TNLean's
 `MPSTensor.IsLeftCanonicalBNTPresentation.markedTensor_basis_eq_of_trace_agree`) with `S = A`
 and `T = X (Θ · A) X⁻¹`. Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof
-at lines 2102–2143. -/
+at lines 2107–2143. -/
 theorem basis_twist_eq_of_triple_invariant (hCF : IsLeftCanonicalBNTPresentation Q)
     {B : κ → Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ} {R L : Matrix κ κ ℂ}
     {Θ : Matrix (Fin d) (Fin d) ℂ} {X : (j : Fin Q.basisCount) → GL (Fin (Q.basisDim j)) ℂ}
@@ -345,7 +345,7 @@ theorem basis_twist_eq_of_triple_invariant (hCF : IsLeftCanonicalBNTPresentation
 
 /-- **Proposition `prop:InverseGaugeNES`, the transformation law of `A`.** Under the hypotheses of
 `basis_twist_eq_of_triple_invariant`, `Θ · A = X⁻¹ A X` for `A = ⊕_j ⊕_q ν_{j,q} A_j`. Source:
-arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2102–2143. -/
+arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2107–2143. -/
 theorem tripleTransformsBy_toTensor_of_triple_invariant (hCF : IsLeftCanonicalBNTPresentation Q)
     {B : κ → Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ} {R L : Matrix κ κ ℂ}
     {Θ : Matrix (Fin d) (Fin d) ℂ} {X : (j : Fin Q.basisCount) → GL (Fin (Q.basisDim j)) ℂ}
@@ -404,7 +404,7 @@ variable {G : Type} [Group G] {α κ : Type*} [Fintype α] [DecidableEq α] [Fin
 have the local symmetry `𝓡(g) ⊗ Θ(g) ⊗ 𝓛(g)` of Definition `def:BABSymm` at the first matter site of
 every ring of `N ≥ 2` pairs, and its one-pair reading on one pair. Then `ψ_A` has the global
 symmetry `Θ`. Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at
-lines 2050–2101. -/
+lines 2050–2105. -/
 theorem isOnSiteSymmetric_of_triple_invariant {A : MPTensor α (Fin D)}
     {B : κ → Matrix (Fin D) (Fin D) ℂ} {R L : G → Matrix κ κ ℂ} {Θ : G →* Matrix α α ℂ}
     {X : G → GL (Fin D) ℂ} (h : ∀ g, TransformsBy (R g) (L g) B (X g) (X g))
@@ -424,7 +424,7 @@ in the span of the matrices of `B`. If `ψ_{AB}` has the local symmetry `𝓡(g)
 Definition `def:BABSymm`, then `ψ_A` has the global symmetry `Θ`. Theorem
 `thm:OnlyFieldGaugeGroup` supplies the virtual actions `X(g)`; the projective and unitary structure
 of `𝓡` and `𝓛` is not used. Source: arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at
-lines 2050–2101. -/
+lines 2050–2105. -/
 theorem isOnSiteSymmetric_of_matter_gauge_invariant {P : SectorDecomposition κ}
     (hCF : IsLeftCanonicalBNTPresentation P) {R L : G → Matrix κ κ ℂ}
     (hsymB : ∀ g n, PairInvariant (R g) (L g) P.toTensor n)
@@ -447,7 +447,7 @@ representation `X = ⊕_j ⊕_q X_j`
 Let the identity lie in the span of the matrices of `B` and let `A` be in canonical form with the
 block structure of `B`. If `ψ_{AB}` has the local symmetry `𝓡(g) ⊗ Θ(g) ⊗ 𝓛(g)` of Definition
 `def:BABSymm`, then `A` transforms with the same `X`: `Θ(g) · A = X(g)⁻¹ A X(g)`. Source:
-arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2102–2143. -/
+arXiv:1708.00362v2, `prop:InverseGaugeNES` (line 1055), proof at lines 2107–2143. -/
 theorem exists_projectiveRepresentation_withBlocksTensor_twist_eq [DecidableEq κ]
     {P : SectorDecomposition κ} (hCFB : IsLeftCanonicalBNTPresentation P) (γ : ScalarCocycle G)
     {R L : G → Matrix κ κ ℂ} (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))

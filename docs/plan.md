@@ -138,7 +138,7 @@ matched by a stated identification, never by a second definition.
 
 | Item | Library convention | Source |
 |------|--------------------|--------|
-| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 452) |
+| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 453) |
 | Covariance of `U` | `left g U left g⁻¹ = D(g⁻¹) U`, `right g U right g⁻¹ = U D(g)` | 1409.3085 lines 105–110 |
 | Vertex transformation | `left` on outgoing links, `right` on incoming links | 1409.3085 `gaugetr`, lines 356–362 |
 | Matter | `ψdag_a ↦ ψdag_b D_{ba}(g)` | 1409.3085 lines 148–153 |
@@ -289,7 +289,7 @@ which the statements omit), arXiv:1511.08426 (the sufficient direction).
 
 ### Stage 9. Digital simulation (optional)
 
-Stators (arXiv:1607.08121 lines 455–523) and the error bounds of
+Stators (arXiv:1607.08121 lines 455–532) and the error bounds of
 arXiv:1804.02082 (lines 528–590), on QICLean's circuit layer.
 
 ### Stage 10. Error bounds for quantum simulation, in general form
@@ -708,7 +708,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   `LGT.NaiveFermion.commute_gauge_hamiltonian`, `commute_gaussOp_sourceHamiltonian`; mass term
   summed over vertices, local fix `docs/paper-gaps/zcr16_naive_mass_sum.tex`)
 - [x] staggered fermions of `N` colours for any representation (1409.3085 Props. 1–2, lines
-  165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
+  165–301): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
   single-hole laws (`Realization/StaggeredFermion.lean`); the one-body operator
   `ψ†qψ = Σ q_{ab} ψ†_a ψ_b` with `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`, and `e^{ψ†qψ} = Λ(e^q)` in the
   matrices of any basis of the Fock space, so `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N` whenever
@@ -878,7 +878,7 @@ Stage 4, started:
   (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
   `isLeftCanonicalBNTPresentation_iff`)
 - [x] the unitary, topology-free version of the compact statements, with the source's
-  hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
+  hypotheses (lines 459–463): orthogonal complements (`States/UnitaryReducibility.lean`,
   `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
   `exists_physicalSpace_decomposition_of_unitary`,
   `hasClebschGordanForm_of_unitary`
@@ -994,7 +994,7 @@ Stage 6:
   (`Examples/D3QuantumDoubleCubic.lean`)
 - [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
   for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
-  condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is
+  condition of 1409.3085 line 601 is faithfulness; for `β > 0` the least eigenvalue is
   `-2βn|P|`, attained exactly at flat configurations, and the gauge-invariant eigenspace is the
   quantum-double ground space; instances: the regular representation, `D₃` (dimension eight on
   the torus) and the sign representation of `ℤ₂` (the toric code); one `squareTorusPlaquettes`
@@ -1127,7 +1127,7 @@ Stage 9:
 - [x] matter in representations of dimension greater than one: staggered spinors of `N` colours
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
-  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
+  `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
   unconditional on the even `L × L` torus
   (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
@@ -1396,7 +1396,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Examples/SU2Prepotential.lean`): unitarity on `N_L = N_R` and the generator relations
 - [x] the truncated rotation matrices `USum` for general `J_max`, for arbitrary intertwiners
   (`Realization/RepresentationBasis.lean`): every truncation is a gauge link; the trace formula
-  of 1409.3085 line 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
+  of 1409.3085 lines 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
   (`docs/paper-gaps/zb14_truncated_trace.tex`). The explicit `SU(2)` coupling is below.
 - [x] `Reduction/ColourSinglet/`: the combinatorics of the colour-singlet basis of 1707.06434
   without gauge links: fluxes of the reduced basis, the number of physical words
@@ -2267,8 +2267,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
   theorem, and only the part that couples the blocks has to be small
   (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
-- [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
-  growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
+- [x] the same for two blocks that are both unbounded (as for the Foldy–Wouthuysen
+  transformation, whose exact form is the next item), without a condition on the growth of the
+  levels, and for infinitely many clusters of any degeneracy with summable weights
   `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
   necessary for a bounded first-order generator, with a counterexample for levels `n^p`; the bimodule
   of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound

@@ -45,9 +45,9 @@ On the hypercubic torus `J = 4 d e^{2 κ₀} t + e^{κ₀} μ + 4 d (d - 1) e^{4
 **Scope restriction (truncation):** the flux takes finitely many values on every link. The constants
 do not depend on the cutoff. See `docs/paper-gaps/truncated_u1_protection.tex`.
 
-Source of the Hamiltonian: arXiv:1409.3085v2, `Hint` (lines 343–351), `mag` (lines 387–390), with
-the truncation of lines 569–573. The effective Hamiltonian is an application of
-`LGTLean/Net/LocalSchriefferWolff/LocalTerms.lean` and is ours.
+Source of the Hamiltonian: arXiv:1409.3085v2, `Hint` (lines 343–351), `mag` (lines 387–390),
+`electricp` (lines 403–406), with the truncation of lines 569–573. The effective Hamiltonian is an
+application of `LGTLean/Net/LocalSchriefferWolff/LocalTerms.lean` and is ours.
 
 ## Main definitions
 

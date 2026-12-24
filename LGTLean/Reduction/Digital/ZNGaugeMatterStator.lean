@@ -459,7 +459,7 @@ theorem flip_ctrlSum_ctrlLevel_mul {num : Matrix b b ℂ} (hnum : IsIdempotentEl
 
 /-- **The operator of the system induced by `𝒰̃_W†`**: `Σ_k Π_k (1 + (e^{2πik/N} - 1) n) =
 e^{log Q† · n}` with `log Q† = Σ_k log e^{2πik/N} Π_k`, the interaction `𝒰_W†` of the link and
-the matter, for `n` idempotent and commuting with `Q`. Source: arXiv:1607.08121, lines 853–857
+the matter, for `n` idempotent and commuting with `Q`. Source: arXiv:1607.08121, lines 854–857
 and 1343–1349. -/
 theorem exp_log_zmodProj_mul {Q num : Matrix b b ℂ} (hQ : Q ^ N = 1)
     (hnum : IsIdempotentElem num) (hc : Commute num Q) :

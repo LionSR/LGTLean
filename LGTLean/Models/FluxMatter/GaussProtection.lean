@@ -50,8 +50,8 @@ grows linearly with the background flux. This is necessary: the energy differenc
 
 Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280, for links
 with finitely many states. The Hamiltonian is that of Zohar and Burrello, arXiv:1409.3085v2, `Hint`
-(lines 343–351) and `mag` (lines 387–390). The truncation bound is that of Tong, Albert, McClean,
-Preskill and Su, arXiv:2110.06942, lines 954–971.
+(lines 343–351), `mag` (lines 387–390) and `electricp` (lines 403–406). The truncation bound is
+that of Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, lines 954–971.
 
 ## Main definitions
 

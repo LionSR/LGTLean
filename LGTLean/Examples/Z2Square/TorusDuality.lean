@@ -38,7 +38,7 @@ self-duality of the `ℤ_N` theory in `3 + 1` dimensions. The classical referenc
 Wegner, J. Math. Phys. 12 (1971) 2259, and J. B. Kogut, Rev. Mod. Phys. 51 (1979) 659; the
 sectors on the torus are those of the toric code, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2. The
 plaquette operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines
-588–601). Here the duality is proved, not cited.
+593–601). Here the duality is proved, not cited.
 
 **Scope restriction (`ℤ₂`, square torus):** the sector-by-sector duality is proved for the group
 `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.

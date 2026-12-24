@@ -16,7 +16,7 @@ gauge transformation is unitary, `Θ_g† = Θ_{g⁻¹}`. This holds in every re
 space with a unitary representation of the matter; it is a property of the embeddings of the link
 and matter algebras, which carry no star of their own.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–84: "We restrict ourselves to
+Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–86: "We restrict ourselves to
 unitary representations", and the operators `Θ_g` of a group element are unitary.
 
 ## Main definitions

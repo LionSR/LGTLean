@@ -20,14 +20,14 @@ the first and on the second index.
 This file proves, for arbitrary block generators `t_J`, the statements of the source about them
 that hold block by block:
 
-* the commutation relations (`algebra`, arXiv:1409.3085v2, lines 111–122): the brackets of left
+* the commutation relations (`algebra`, arXiv:1409.3085v2, lines 113–120): the brackets of left
   generators and of right generators are the left and right generators of the brackets
   (`LGT.RepBasis.leftGen_mul_sub`, `LGT.RepBasis.rightGen_mul_sub`), and left and right
   generators commute (`LGT.RepBasis.commute_leftGen_rightGen`);
 * the Casimir (arXiv:1409.3085v2, line 416): if `Σ_a t_{a,J}² = c_J` on every block, then
   `Σ_a L_a² = Σ_a R_a² = Σ_J c_J Π_J`, the function `c` of the representation
   (`LGT.RepBasis.sum_leftGen_mul_self`, `LGT.RepBasis.sum_rightGen_mul_self`);
-* the relations with the link variable (`generators`, arXiv:1409.3085v2, lines 123–129):
+* the relations with the link variable (`generators`, arXiv:1409.3085v2, lines 122–128):
   `[L, U_{mm'}] = -Σ_k τ_{mk} U_{km'}` and `[R, U_{mm'}] = Σ_k U_{mk} τ_{km'}`, where `τ` is the
   generator of the representation of the link variable, as soon as the intertwiners of the
   coupling are infinitesimally covariant (`LGT.RepBasis.Coupling.IsGenCovariant`,
@@ -312,14 +312,14 @@ namespace IsGenCovariant
 variable {C : Coupling D Dj} {t : ∀ J, Matrix (d J) (d J) ℂ} {τ : Matrix n n ℂ}
 
 /-- **`[L, U_{mm'}] = -Σ_k τ_{mk} U_{km'}`**, the relation of the left generator with the link
-variable. Source: arXiv:1409.3085v2, `generators`, lines 123–129, and lines 553–554. -/
+variable. Source: arXiv:1409.3085v2, `generators`, lines 122–128, and lines 553–554. -/
 theorem leftGen_comm_U (h : C.IsGenCovariant t τ) (m m' : n) :
     leftGen t * C.U m m' - C.U m m' * leftGen t = -∑ k, τ m k • C.U k m' := by
   rw [U, leftGen_mul_blockOp_sub t C.nbr _ fun J K ↦ h.φ_eq m J K]
   simp only [U, sum_smul_blockOp_left]
 
 /-- **`[R, U_{mm'}] = Σ_k U_{mk} τ_{km'}`**, the relation of the right generator with the link
-variable. Source: arXiv:1409.3085v2, `generators`, lines 123–129, and lines 553–554. -/
+variable. Source: arXiv:1409.3085v2, `generators`, lines 122–128, and lines 553–554. -/
 theorem rightGen_comm_U (h : C.IsGenCovariant t τ) (m m' : n) :
     rightGen t * C.U m m' - C.U m m' * rightGen t = ∑ k, τ k m' • C.U m k := by
   rw [U, rightGen_mul_blockOp_sub t C.nbr _ fun J K ↦ h.ψ_eq m' J K]

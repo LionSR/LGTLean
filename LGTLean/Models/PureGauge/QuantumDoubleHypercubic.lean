@@ -29,7 +29,7 @@ transport along the links, replaces the row-by-row argument of
 `LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`, the case `d = 2`, and needs no choice of a tree.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of a quantum double model. The degeneracy on a torus is not
 stated there, nor in arXiv:1804.02082, and is proved here. The source uses the name quantum double
 in two dimensions; in `d` dimensions the same ground space is that of the theory of flat

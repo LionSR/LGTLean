@@ -21,7 +21,7 @@ Kull, Moln\'ar, Zohar and Cirac, \emph{Classification of Matrix Product
 States with a Local (Gauge) Symmetry}, arXiv:1708.00362v2, source file
 \texttt{MPS\_w\_Gauge\_symm\_updated\_Arxiv.tex}.
 
-Definition \texttt{def:OneDofSymm} (lines 615--620): a matrix product vector
+Definition \texttt{def:OneDofSymm} (lines 615--621): a matrix product vector
 $\lvert\psi_A^N\rangle$ has a local symmetry with respect to $\Theta(g)$ if
 for all $N$ and all $g_1,\dots,g_N\in G$,
 $\Theta_{g_1}\otimes\dots\otimes\Theta_{g_N}\lvert\psi_A^N\rangle
@@ -60,7 +60,7 @@ words span all matrices, so $X=0$.
 The theorem is formalized for a tensor in canonical form as in the source,
 $A=\bigoplus_j\bigoplus_q\mu_{jq}e^{i\varphi_{jq}}V_{jq}^{-1}A_jV_{jq}$ in a
 basis of normal tensors $A_j$ in any gauge (\texttt{def:BNT}, line 424, and
-\texttt{eq:BNTexpansion}, line 433; \texttt{LGT.MPS.IsBNTExpansion} in
+\texttt{eq:BNTexpansion}, line 430; \texttt{LGT.MPS.IsBNTExpansion} in
 \texttt{LGTLean/States/BNTExpansion.lean}). The proof reduces it to TNLean's
 presentation by a basis of left-canonical normal tensors without gauges: each
 $A_j$ is gauged to a left-canonical normal tensor $A_j'=G_jA_jG_j^{-1}$
