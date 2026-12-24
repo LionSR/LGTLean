@@ -136,10 +136,6 @@ theorem inner_piProd (f g : ∀ e, Lp 𝕜 2 (μ e)) :
     ⟪piProd f, piProd g⟫_𝕜 = ∏ e, ⟪f e, g e⟫_𝕜 :=
   inner_piProdMultilinear f g
 
-/-- The norm of a product is the product of the norms. -/
-theorem norm_piProd (f : ∀ e, Lp 𝕜 2 (μ e)) : ‖piProd f‖ = ∏ e, ‖f e‖ :=
-  norm_piProdMultilinear f
-
 /-- **Products of orthonormal families are orthonormal.** -/
 theorem orthonormal_piProd {κ : E → Type*} {v : ∀ e, κ e → Lp 𝕜 2 (μ e)}
     (hv : ∀ e, Orthonormal 𝕜 (v e)) :

@@ -84,31 +84,40 @@ theorem gather_sumElim {κ : Type*} [Fintype κ] [AddCommMonoid A] (T : ι → F
   simp only [gather, Pi.add_apply, sum_filter, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
   congr!
 
-/-- **The norm of the potential of a family**: if `Σ_{i : x ∈ T_i} e^{κ |T_i|} ‖h_i‖ ≤ B` at every
-site `x`, then `‖Φ‖_κ ≤ B`. -/
-theorem localNorm_gather_le [Fintype V] [NormedRing A] {T : ι → Finset V} {h : ι → A} {κ B : ℝ}
-    (hB0 : 0 ≤ B) (hB : ∀ x, ∑ i with x ∈ T i, Real.exp (κ * #(T i)) * ‖h i‖ ≤ B) :
-    localNorm κ (gather T h) ≤ B := by
-  refine localNorm_le hB0 fun x ↦ le_trans ?_ (hB x)
-  calc siteNorm κ (gather T h) x
-      ≤ ∑ Z with x ∈ Z, ∑ i with T i = Z, Real.exp (κ * #(T i)) * ‖h i‖ := by
+/-- **The norm of the potential of a family**: if `Σ_{i : x ∈ T_i} u(T_i) e^{κ |T_i|} ‖h_i‖ ≤ B` at
+every site `x`, then `‖Φ‖_{κ, u} ≤ B`. -/
+theorem normLE_gather [NormedRing A] {T : ι → Finset V} {h : ι → A} {κ B : ℝ} {u : Finset V → ℝ}
+    (hu : IsWeight u)
+    (hB : ∀ x, ∑ i with x ∈ T i, u (T i) * (Real.exp (κ * #(T i)) * ‖h i‖) ≤ B) :
+    NormLE κ (gather T h) B u := fun x Λ ↦ by
+  have h0 : ∀ i, 0 ≤ u (T i) * (Real.exp (κ * #(T i)) * ‖h i‖) := fun i ↦
+    mul_nonneg (hu.nonneg _) (by positivity)
+  refine le_trans ?_ (hB x)
+  calc _ ≤ ∑ Z ∈ Λ.powerset with x ∈ Z,
+        ∑ i with T i = Z, u (T i) * (Real.exp (κ * #(T i)) * ‖h i‖) := by
         refine sum_le_sum fun Z _ ↦ ?_
-        calc _ ≤ Real.exp (κ * #Z) * ∑ i with T i = Z, ‖h i‖ := by
-              gcongr
-              exact norm_sum_le _ _
+        calc _ ≤ u Z * (Real.exp (κ * #Z) * ∑ i with T i = Z, ‖h i‖) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+                (Real.exp_pos _).le) (hu.nonneg Z)
           _ = _ := by
-              rw [mul_sum]
+              rw [mul_sum, mul_sum]
               exact sum_congr rfl fun i hi ↦ by rw [(mem_filter.mp hi).2]
-    _ = _ := by
-        rw [sum_filter, ← sum_fiberwise (univ.filter fun i ↦ x ∈ T i) T]
-        refine sum_congr rfl fun Z _ ↦ ?_
-        rw [filter_filter]
-        split_ifs with hx
-        · refine sum_congr (filter_congr fun i _ ↦ ?_) fun _ _ ↦ rfl
-          exact ⟨fun hi ↦ ⟨hi ▸ hx, hi⟩, fun hi ↦ hi.2⟩
-        · refine (sum_eq_zero fun i hi ↦ ?_).symm
-          obtain ⟨-, h1, h2⟩ := mem_filter.mp hi
-          exact absurd (h2 ▸ h1) hx
+    _ = ∑ i with T i ∈ Λ.powerset.filter (x ∈ ·), u (T i) * (Real.exp (κ * #(T i)) * ‖h i‖) := by
+        rw [← sum_fiberwise_of_maps_to (g := T) (t := Λ.powerset.filter (x ∈ ·))
+          fun i hi ↦ (mem_filter.mp hi).2]
+        refine sum_congr rfl fun Z hZ ↦ sum_congr ?_ fun _ _ ↦ rfl
+        ext i
+        simp only [mem_filter, mem_univ, true_and]
+        exact ⟨fun hi ↦ ⟨by rw [hi]; exact mem_filter.mp hZ, hi⟩, fun hi ↦ hi.2⟩
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg
+        (fun i hi ↦ mem_filter.mpr ⟨mem_univ i, (mem_filter.mp (mem_filter.mp hi).2).2⟩)
+        fun i _ _ ↦ h0 i
+
+/-- The norm of the potential of a family, for `localNorm` and the weight `1`. -/
+theorem localNorm_gather_le [NormedRing A] {T : ι → Finset V} {h : ι → A} {κ B : ℝ}
+    (hB0 : 0 ≤ B) (hB : ∀ x, ∑ i with x ∈ T i, Real.exp (κ * #(T i)) * ‖h i‖ ≤ B) :
+    localNorm κ (gather T h) ≤ B :=
+  (normLE_gather .one fun x ↦ by simpa using hB x).localNorm_le hB0
 
 /-- **The contribution of a class of terms at a site**: if at most `g` terms have `x` in their
 support, and these have at most `s` sites and norms at most `w`, then

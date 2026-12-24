@@ -86,10 +86,6 @@ theorem map_ψ (φ : A →ₐ[𝕜] B) (m : Matter D A) (a : n) : (m.map φ).ψ 
 theorem map_ψdag (φ : A →ₐ[𝕜] B) (m : Matter D A) (a : n) : (m.map φ).ψdag a = φ (m.ψdag a) :=
   rfl
 
-theorem map_charge (φ : A →ₐ[𝕜] B) (m : Matter D A) (g : G) :
-    ((m.map φ).charge g : B) = φ (m.charge g) :=
-  rfl
-
 /-- The image of a gauge-invariant operator is gauge invariant. -/
 theorem map_mem_invariants (φ : A →ₐ[𝕜] B) (m : Matter D A) {a : A} (ha : a ∈ m.invariants) :
     φ a ∈ (m.map φ).invariants :=
@@ -110,10 +106,6 @@ def comap {H : Type*} [Group H] (f : H →* G) (m : Matter D A) : Matter (D.comp
     change conjAlgEquiv 𝕜 (m.charge (f h)) ∘ m.ψ = liftMatrix A (D (f h⁻¹)) *ᵥ m.ψ
     rw [map_inv]
     exact m.charge_ψ (f h)
-
-theorem comap_charge {H : Type*} [Group H] (f : H →* G) (m : Matter D A) (h : H) :
-    (m.comap f).charge h = m.charge (f h) :=
-  rfl
 
 /-! ### Twist by a character -/
 

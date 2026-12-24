@@ -136,12 +136,6 @@ theorem commute_gauge_flipOp (k : V → ℤˣ) (c : E → ℤˣ) :
       GroupElement.gauge_tensorBasis]
     rw [gaugeAct_eq_mul, gaugeAct_eq_mul Λ k g, mul_assoc]
 
-theorem flipOp_mem_physical (c : E → ℤˣ) {ψ : StateSpace V E}
-    (hψ : ψ ∈ (latticeSystem Λ).physical) : flipOp V E c ψ ∈ (latticeSystem Λ).physical := by
-  rw [GaugeSystem.mem_physical_iff] at hψ ⊢
-  intro k
-  rw [← mul_apply_eq_comp, (commute_gauge_flipOp Λ k c).eq, mul_apply_eq_comp, hψ]
-
 /-- **A Wilson loop and a flip operator commute up to the holonomy of the flipped links**:
 `W_q F_c = q(c) F_c W_q`. -/
 theorem wilsonLoop_mul_flipOp {x : V} (q : Λ.Path x x) (c : E → ℤˣ) :
@@ -396,18 +390,6 @@ theorem columnWilsonLoop_mul_linkEmb_flip (x : ZMod L) (e : (ZMod L × ZMod L) �
   split_ifs <;> simp
 
 /-! ### Wilson loops and the electric term -/
-
-omit [NeZero L] in
-theorem mulSingle_mul_mulSingle_eq_one_iff (e e' : (ZMod L × ZMod L) × Bool) :
-    (Pi.mulSingle e (-1) : (ZMod L × ZMod L) × Bool → ℤˣ) * Pi.mulSingle e' (-1) = 1 ↔
-      e = e' := by
-  constructor
-  · intro h
-    by_contra hne
-    have := congrFun h e
-    simp [hne] at this
-  · rintro rfl
-    exact mul_self_config _
 
 /-- The coefficient of `κ Σ_e (1 - X_e) - β Σ_p W_p |1⟩` on the configuration with the single
 link `e₀` flipped is `-κ`. -/

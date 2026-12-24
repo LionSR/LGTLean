@@ -219,10 +219,18 @@ Notes:
   equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
   case needs the roles exchanged; the proposition holds, with
   `1 - ‖pq - p₀q₀‖² ≥ (1 - ‖p - p₀‖²)(1 - ‖q - q₀‖²)`.
+- `bdl11_local_vacuum.tex` (scope restriction, open): the theorem on the ground
+  state energy of 1105.0675, line 1938, is formalized at second order for a
+  single ground state at every site, with the generator a product of
+  exponentials; the note lists the lattice models to which it applies.
+- `kessler12_nonnormal_gap.tex` (false-source, resolved): in 1205.5440, line 168,
+  the condition `Δ > 2ε‖V‖` on the spectral gap does not suffice for a generator
+  that is not normal; the norm of the reduced resolvent replaces `1/Δ`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times
-  of order `ν` and later; the conservation laws are not affected.
+  of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
+  conservation laws are not affected.
 - `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
   coefficients of 2007.00668 grow exponentially with the volume, so that the
   quoted theorem needs a protection strength that does as well; coefficients
@@ -312,15 +320,22 @@ Notes:
 - `zbwc15_bcs_vacuum_amplitude.tex` (local correction, resolved): the pairing
   function `g = β/α` of the BCS form of arXiv:1507.08837 (`BCSfuncs0`) needs a
   nonzero vacuum amplitude, which can fail for a nonzero state with complex
-  parameters; the product form with `α` and `β` is proved without it.
+  parameters; the product form with `α` and `β` is proved without it. Also
+  corrects the sign of `k₂` in the printed bond matrix.
 - `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
   rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
   must invert the electric field of the links that it reverses; with the printed
   rule the Statement at line 1472 is false.
-- `zbwc15_translation_condition.tex` (false source, open): the condition `eqtau`
-  of arXiv:1507.08837 (lines 637–640) is not necessary for translation
-  invariance, and by a numerical computation the family of Statement
-  `th:Tmatrix` is not the most general one.
+- `zbwc15_translation_condition.tex` (false source, resolved): the condition
+  `eqtau` of arXiv:1507.08837 (lines 637–640) is not necessary for translation
+  invariance, and the family of Statement `th:Tmatrix` is not the most general
+  one; counterexamples on every even torus of length at least four are
+  formalized.
+- `zbwc15_parent_hamiltonian.tex` (false source, resolved): the pairing term of the
+  parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
+  gapless points (lines 1064–1074) holds for real and fails for complex
+  parameters, and the gap can close at paired momenta. The identity
+  `det(D - G_in(k)) = E(k)/(256γ)` is proved, with `γ` computed.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
   the invariance under left ones (line 136). This needs `D(G)` closed under
@@ -388,10 +403,11 @@ Notes:
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
 - `cstwz19_local_observables.tex` (scope restriction, open): the error of a
   product formula on a local observable, `prop:pf-local-obs` of
-  arXiv:1912.08854, is replaced by a different volume-independent bound, for
-  any terms of finite strength, that tends to zero as `N^{-p}` in every
-  dimension but grows exponentially in time; the light cone Hamiltonian of the
-  source is not constructed.
+  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
+  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
+  polynomial in time for finite range and exponential decay, but exponential in
+  time for power laws; the light cone Hamiltonian of the source is not
+  constructed.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
@@ -456,6 +472,26 @@ Notes:
 - `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `bezc20_poisson_summation_electric.tex` (local correction, resolved): in the
+  second form of `⟨|N_k|²⟩` of arXiv:2006.10038v2 the first term is
+  `1/(2πγ_k)`, without the factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The printed
+  form fails at some momentum on every torus with `L ≥ 2`.
+- `bezc20_half_shift_phase.tex` (local correction, resolved): the modes of the half
+  shift in the magnetic sums of arXiv:2006.10038v2 are `(1/2L) e^{+ip·k}`, not
+  `(1/2L) e^{-ip·k}`. The print gives the average at the plaquette `-p`; it is
+  refuted for two static charges, and leaves the magnetic energy unchanged for
+  `γ^I = 0`.
+- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the second form of
+  `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` in arXiv:2006.10038v2 lacks the term
+  `1/(2πγ_k) ⟨(-1)^{N_p} cosh(…)⟩`. The print is refuted for all real parameters.
+- `bezc20_gram_matrix_sign.tex` (local correction, resolved): the Gram matrix of the
+  tangent vectors in arXiv:2006.10038v2 has `+ 4 r_k r_{k'}`, `r_k = γ_k^I / γ_k^R`,
+  not `- 4 r_k r_{k'}`. The corrected matrix is formalized, and the print is refuted
+  on the diagonal for `γ_k^I ≠ 0` without static charges.
+- `bezc20_electric_field_static_part.tex` (local correction, resolved): the printed
+  expectation value of the electric field in arXiv:2006.10038v2 is its transversal
+  part, which has no divergence. With static charges the Coulomb field and the
+  constant field are to be added.
 - `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
   the expectation value of the mass terms needs no average over the gauge field. It
   is an average with the weight `p(G)`, since the state of the fermions depends on
@@ -486,17 +522,18 @@ Notes:
 - `ebcz20_virtual_gauss_signs.tex` (local-correction, resolved): with the virtual electric
   field `s(k_+† k_+ + k_-† k_-)` of arXiv:2008.00882 the fiducial state is invariant only
   for `z = 0`; with `s(k_+† k_+ - k_-† k_-)` it is invariant for every matrix `T`, and the
-  bond identity has the sign `+`.
+  bond identity has the sign `+`. The wave function on a lattice is gauge invariant with this
+  field and the sign `s` once in the gauging operator, and with no other choice of these signs.
 - `zwbc16_odd_vertex_gauss_law.tex` (local-correction, resolved): at an odd vertex the gauge
   transformation of arXiv:1607.08115 acts on the matter by `Θ̃_g`, not by its adjoint;
   with the adjoint the fiducial state is invariant only for `g² = 1`.
 - `zwbc16_left_right_singlets.tex` (clarification, resolved): Statement 1 of
   arXiv:1607.08115, on the exchange of left and right transformations, holds because `SU(2)`
   is closed under complex conjugation; it fails for some subgroups of `U(2)`.
-- `zwbc16_plaquette_expansion.tex` (local-correction, open): for `SU(2)` a Wilson loop is
+- `zwbc16_plaquette_expansion.tex` (local-correction, resolved): for `SU(2)` a Wilson loop is
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
-  twice and contradicts the value `z⁴/2` that follows it. The coefficient `z⁴/4` is not
-  derived.
+  twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
+  once, with the coefficient `z⁴/4`, and its expectation value is `Re(z⁴)/2 + O(z⁵)`.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to

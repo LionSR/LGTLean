@@ -86,26 +86,6 @@ variable {𝕜 : Type*} [Field 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype 
   {AM : V → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)]
   [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜] (S : GaugeSystem Λ D AL AM 𝒜)
 
-/-- An operator that commutes with the link variables of a path commutes with its Wilson line. -/
-theorem commute_wilsonLine_of_links {X : 𝒜} : ∀ {x y : V} (p : Λ.Path x y),
-    (∀ e ∈ p.links, ∀ a b, Commute X (S.U e a b) ∧ Commute X (S.Urev e a b)) →
-    ∀ i j, Commute X (S.wilsonLine p i j)
-  | _, _, .nil _, _, i, j => by
-    rw [wilsonLine_nil, Matrix.one_apply]
-    split_ifs
-    · exact Commute.one_right X
-    · exact Commute.zero_right X
-  | _, _, .forward e p, h, i, j => by
-    rw [wilsonLine_forward, Matrix.mul_apply]
-    exact Commute.sum_right _ _ _ fun k _ ↦
-      (h e (Finset.mem_insert_self _ _) i k).1.mul_right
-        (commute_wilsonLine_of_links p (fun e' he' ↦ h e' (Finset.mem_insert_of_mem he')) k j)
-  | _, _, .backward e p, h, i, j => by
-    rw [wilsonLine_backward, Matrix.mul_apply]
-    exact Commute.sum_right _ _ _ fun k _ ↦
-      (h e (Finset.mem_insert_self _ _) i k).2.mul_right
-        (commute_wilsonLine_of_links p (fun e' he' ↦ h e' (Finset.mem_insert_of_mem he')) k j)
-
 /-- If `X` commutes with the link variables of `p`, then `tr(W(p̄) (X ⊗ 1) W(p)) = N X`. -/
 theorem trace_reverse_mul_diagonal_mul_of_commute (hS : ∀ e, (S.link e).IsInvertible) {X : 𝒜}
     {x y : V} (p : Λ.Path x y)

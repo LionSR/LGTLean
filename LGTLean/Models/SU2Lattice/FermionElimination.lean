@@ -137,7 +137,7 @@ translation by an element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 19
 lines 154–169. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace V E)) V E) :=
-  (system D hD Λ).eliminationSetup τ z O (fun _ ↦ SU2Fermion.parity_mul_self) hz
+  (system D hD Λ).eliminationSetup τ z O (fun _ ↦ FermionFock.parity_mul_self) hz
 
 variable [LinearOrder V] {P : Type*} [Fintype P]
 
@@ -167,10 +167,10 @@ theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz :
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
         (eliminationSetup D hD Λ O hz).vacuum := by
   have hm : ∀ v, Commute (τ v) ((couplings D hD Λ plaq β g2 m t t').mass v) := fun v ↦
-    commute_siteNumber_parity.symm.smul_right (m v)
+    FermionFock.commute_totalNumber_parity.symm.smul_right (m v)
   have h := (system D hD Λ).globalConj_fermionicHamiltonian (O := O)
-    (hτ := fun _ ↦ SU2Fermion.parity_mul_self) (hz := hz) τ z hDz
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (couplings D hD Λ plaq β g2 m t t') hm
+    (hτ := fun _ ↦ FermionFock.parity_mul_self) (hz := hz) τ z hDz
+    (fun _ ↦ FermionFock.isJWString_parity D) (couplings D hD Λ plaq β g2 m t t') hm
     (Setup.ffDag_mul_vacuum _)
   rw [hamiltonian, h]
   simp only [couplings, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
@@ -250,7 +250,7 @@ acts on the block `J` as `D_J(z)`. Source: arXiv:1805.05347, lines 196–220, li
 appendix A, lines 466–514. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace d V E)) V E) :=
-  (system D C Λ).eliminationSetup τ z O (fun _ ↦ SU2Fermion.parity_mul_self) hz
+  (system D C Λ).eliminationSetup τ z O (fun _ ↦ FermionFock.parity_mul_self) hz
 
 /-- **The transformed Hamiltonian of lattice gauge theory with fermions and untruncated links.**
 For an element `z` with `z² = 1` and `D(z) = -1`, any order of the links and the vacuum
@@ -279,10 +279,10 @@ theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz :
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
         (eliminationSetup D Λ C O hz).vacuum := by
   have hm : ∀ v, Commute (τ v) ((couplings D C Λ plaq β f m t t').mass v) := fun v ↦
-    commute_siteNumber_parity.symm.smul_right (m v)
+    FermionFock.commute_totalNumber_parity.symm.smul_right (m v)
   have h := (system D C Λ).globalConj_fermionicHamiltonian (O := O)
-    (hτ := fun _ ↦ SU2Fermion.parity_mul_self) (hz := hz) τ z hDz
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (couplings D C Λ plaq β f m t t') hm
+    (hτ := fun _ ↦ FermionFock.parity_mul_self) (hz := hz) τ z hDz
+    (fun _ ↦ FermionFock.isJWString_parity D) (couplings D C Λ plaq β f m t t') hm
     (Setup.ffDag_mul_vacuum _)
   rw [hamiltonian, h]
   simp only [couplings, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,

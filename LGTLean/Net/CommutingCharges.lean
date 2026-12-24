@@ -47,6 +47,8 @@ This file mentions no gauge theory and belongs in QICLean.
   charges, is periodic; `LGT.hasIntegerSpectrum_of_exp_eq_one`, `LGT.HasIntegerSpectrum.sum` —
   the converse, and the spectrum of a sum of commuting charges.
 * `LGT.exists_joint_resolution` — the joint spectral resolution of finitely many charges.
+* `LGT.exists_eq_of_mem_spectrum_sum`, `LGT.hasGap_sum` — the spectrum and the gap of a sum with
+  real coefficients.
 * `LGT.commute_of_separates`.
 -/
 
@@ -218,24 +220,75 @@ def Separates (G : V → A) (c : V → ℝ) (Z : Finset V) (v : V) : Prop :=
   ∀ g g' : V → ℝ, (∀ u ∈ Z, g u ∈ spectrum ℝ (G u)) → (∀ u ∈ Z, g' u ∈ spectrum ℝ (G u)) →
     ∑ u ∈ Z, c u * g u = ∑ u ∈ Z, c u * g' u → g v = g' v
 
+private theorem sum_smul_mul_eq {Z : Finset V} {c g : V → ℝ} {P : A}
+    (h : ∀ u ∈ Z, G u * P = (g u : ℂ) • P) :
+    (∑ u ∈ Z, c u • G u) * P = ((∑ u ∈ Z, c u * g u : ℝ) : ℂ) • P := by
+  rw [sum_mul]
+  push_cast
+  rw [sum_smul]
+  refine sum_congr rfl fun u hu ↦ ?_
+  rw [smul_mul_assoc, h u hu, ← Complex.coe_smul, smul_smul]
+
+private theorem mul_sum_smul_eq {Z : Finset V} {c g : V → ℝ} {P : A}
+    (h : ∀ u ∈ Z, P * G u = (g u : ℂ) • P) :
+    P * (∑ u ∈ Z, c u • G u) = ((∑ u ∈ Z, c u * g u : ℝ) : ℂ) • P := by
+  rw [mul_sum]
+  push_cast
+  rw [sum_smul]
+  refine sum_congr rfl fun u hu ↦ ?_
+  rw [mul_smul_comm, h u hu, ← Complex.coe_smul, smul_smul]
+
+/-- **The spectrum of a sum of commuting charges**: every point of the spectrum of
+`Σ_{u ∈ Z} c_u G_u` is `Σ_{u ∈ Z} c_u g_u` with `g_u` in the spectrum of `G_u`. The
+coefficients are real. -/
+theorem exists_eq_of_mem_spectrum_sum (hG : ∀ v, IsSelfAdjoint (G v))
+    (hcomm : ∀ u v, Commute (G u) (G v)) (hint : ∀ v, HasIntegerSpectrum (G v)) {c : V → ℝ}
+    {Z : Finset V} {μ : ℝ} (hμ : μ ∈ spectrum ℝ (∑ u ∈ Z, c u • G u)) :
+    ∃ g : V → ℝ, (∀ u ∈ Z, g u ∈ spectrum ℝ (G u)) ∧ ∑ u ∈ Z, c u * g u = μ := by
+  by_contra hne
+  push Not at hne
+  obtain ⟨ι, _, P, g, h1, h2, -⟩ := exists_joint_resolution hG hcomm hint Z
+  have h3 : ∀ i, ((μ : ℂ) - (∑ u ∈ Z, c u * g i u : ℝ)) ≠ 0 := fun i ↦ by
+    rw [← Complex.ofReal_sub]
+    exact Complex.ofReal_ne_zero.mpr
+      (sub_ne_zero.mpr (hne (g i) fun u hu ↦ (h2 i u hu).1).symm)
+  refine spectrum.mem_iff.mp hμ (isUnit_iff_exists.mpr
+    ⟨∑ i, ((μ : ℂ) - (∑ u ∈ Z, c u * g i u : ℝ))⁻¹ • P i, ?_, ?_⟩)
+  · rw [mul_sum, ← h1]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [mul_smul_comm, sub_mul, sum_smul_mul_eq fun u hu ↦ (h2 i u hu).2.1,
+      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, ← Complex.coe_smul, ← sub_smul,
+      smul_smul, inv_mul_cancel₀ (h3 i), one_smul]
+  · rw [sum_mul, ← h1]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [smul_mul_assoc, mul_sub, mul_sum_smul_eq fun u hu ↦ (h2 i u hu).2.2,
+      Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, ← Complex.coe_smul, ← sub_smul,
+      smul_smul, inv_mul_cancel₀ (h3 i), one_smul]
+
+/-- **The gap of a sum of commuting charges** with real coefficients: if two different values of
+`Σ_{u ∈ Z} c_u g_u`, for `g_u` in the spectra, are at a distance at least `Δ`, the sum has the gap
+`Δ`. -/
+theorem hasGap_sum (hG : ∀ v, IsSelfAdjoint (G v)) (hcomm : ∀ u v, Commute (G u) (G v))
+    (hint : ∀ v, HasIntegerSpectrum (G v)) {c : V → ℝ} {Z : Finset V} {Δ : ℝ}
+    (hc : ∀ g g' : V → ℝ, (∀ u ∈ Z, g u ∈ spectrum ℝ (G u)) → (∀ u ∈ Z, g' u ∈ spectrum ℝ (G u)) →
+      ∑ u ∈ Z, c u * g u ≠ ∑ u ∈ Z, c u * g' u →
+        Δ ≤ |∑ u ∈ Z, c u * g u - ∑ u ∈ Z, c u * g' u|) :
+    HasGap (∑ u ∈ Z, c u • G u) Δ := by
+  intro μ hμ ν hν hne
+  obtain ⟨g, hg, rfl⟩ := exists_eq_of_mem_spectrum_sum hG hcomm hint hμ
+  obtain ⟨g', hg', rfl⟩ := exists_eq_of_mem_spectrum_sum hG hcomm hint hν
+  exact hc g g' hg hg' hne
+
 /-- An operator that commutes with a separating sum over `Z` commutes with `G_v`. -/
 theorem commute_of_commute_sum (hG : ∀ v, IsSelfAdjoint (G v))
     (hcomm : ∀ u v, Commute (G u) (G v)) (hint : ∀ v, HasIntegerSpectrum (G v)) {c : V → ℝ}
     {Z : Finset V} {v : V} (hv : v ∈ Z) (hc : Separates G c Z v) {X : A}
     (hX : Commute X (∑ u ∈ Z, c u • G u)) : Commute X (G v) := by
   obtain ⟨ι, _, P, g, h1, h2, -⟩ := exists_joint_resolution hG hcomm hint Z
-  have hl : ∀ i, (∑ u ∈ Z, c u • G u) * P i = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦ by
-    rw [sum_mul]
-    push_cast
-    rw [sum_smul]
-    refine sum_congr rfl fun u hu ↦ ?_
-    rw [smul_mul_assoc, (h2 i u hu).2.1, ← Complex.coe_smul, smul_smul]
-  have hr : ∀ i, P i * (∑ u ∈ Z, c u • G u) = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦ by
-    rw [mul_sum]
-    push_cast
-    rw [sum_smul]
-    refine sum_congr rfl fun u hu ↦ ?_
-    rw [mul_smul_comm, (h2 i u hu).2.2, ← Complex.coe_smul, smul_smul]
+  have hl : ∀ i, (∑ u ∈ Z, c u • G u) * P i = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦
+    sum_smul_mul_eq fun u hu ↦ (h2 i u hu).2.1
+  have hr : ∀ i, P i * (∑ u ∈ Z, c u • G u) = ((∑ u ∈ Z, c u * g i u : ℝ) : ℂ) • P i := fun i ↦
+    mul_sum_smul_eq fun u hu ↦ (h2 i u hu).2.2
   have hsum : ∀ Y : A, Y = ∑ i, ∑ j, P i * Y * P j := fun Y ↦ by
     simp only [← mul_sum, ← sum_mul, h1, one_mul, mul_one]
   have h3 : X * G v - G v * X = 0 := by

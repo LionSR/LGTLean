@@ -3,33 +3,33 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.DiagonalTerms
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
-# The commutator with a function of a charge
+# The commutator with a function of the configurations
 
-Let `q : κ → ℤ` be a charge of the configurations, let `ω` be a real function of the configuration
-that depends on `q` only, and let `X` be a bounded operator on `ℓ²(κ, ℂ)` that changes the charge by
-at most one. If `ω` changes by at most `d` when `q` changes by one, then
+Let `ω` be a real function of the configurations and let `X` be a bounded operator on `ℓ²(κ, ℂ)`. If
+`ω` changes by at most `d` between configurations connected by a matrix element of `X`, then
 
 `‖[ω, X]‖ ≤ d ‖X‖`
 
 (`ProductFormula.norm_lie_diagonal_le`), and `n` such commutators have norm at most `d^n ‖X‖`
-(`ProductFormula.norm_adWord_diagonal_le`, for several charges at once). For `ω = q²` on charges at
-most `Λ` in absolute value one has `d = 2Λ - 1`, although `‖ω‖ = Λ²`. The constant `1` is optimal
-and `X` may contain a part that preserves the charge.
+(`ProductFormula.norm_adWord_diagonal_le`, for several functions at once). The values of `ω` are
+arbitrary. For `ω = q²` with a charge `q ∈ ℤ` that `X` changes by at most one, on charges at most
+`Λ` in absolute value, one has `d = 2Λ - 1`, although `‖ω‖ = Λ²`. The constant `1` is optimal, and
+`X` may contain a part that preserves `ω`.
 
-*Proof.* Choose angles `θ_n`, `n ∈ ℤ`, with `d sin(θ_{n+1} - θ_n) = ω_{n+1} - ω_n`, and let `w` be
-the multiplication by `e^{iθ_q}`. Then `[ω, X] = (d / 2i) (w X w⁻¹ - w⁻¹ X w)`, as a comparison of
-the matrix elements shows, and `w` is unitary.
+*Proof.* As for `ManyBody.IsStep.isL2Bounded_lie`: on `[-d, d]` the function `x` is a combination of
+cosines with nonnegative coefficients of sum `d` (`ManyBody.exists_hasSum_cos`), and the operator
+with the matrix elements `cos(φ - τ (ω_j - ω_k)) X_{jk}` is the mean of two unitary conjugates of
+`X`, up to phases.
 
 These statements mention no gauge theory and belong in QICLean.
 
 *Source.* arXiv:2110.06942 (Tong, Albert, McClean, Preskill and Su), `main_quantum.tex`, uses that
 `[H, ·]` is smaller than `H` for bosons in the section `sec:bounding_the_nested_commutators`; the
-estimate for functions of a charge is not in the source.
+estimate for functions of the configurations is not in the source.
 -/
 
 open ManyBody LGT
@@ -119,112 +119,75 @@ theorem IsMultiplication.commute {D D' : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)
     change D (D' x) j = D' (D x) j
     rw [h, h', h', h]; ring)
 
-/-- **The commutator as a difference of two unitary conjugations**: if
-`ω_j - ω_k = d sin(θ_j - θ_k)` for every nonzero matrix element `X_{jk}`, then
+/-- **The commutator with a function of the configurations.** Let `ω` change by at most `d` between
+configurations connected by a matrix element of the bounded operator `X`. Then
 `‖[ω, X]‖ ≤ d ‖X‖`. -/
-theorem norm_lie_le_of_sin {D X : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω θ : κ → ℝ} {d : ℝ}
+theorem norm_lie_diagonal_le {D X : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω : κ → ℝ} {d : ℝ}
     (hD : IsMultiplication D ω) (hd : 0 ≤ d)
-    (h : ∀ j k, X (toL2 b (b k)) j ≠ 0 → ω j - ω k = d * Real.sin (θ j - θ k)) :
-    ‖⁅D, X⁆‖ ≤ d * ‖X‖ := by
+    (hX : ∀ j k, X (toL2 b (b k)) j ≠ 0 → |ω j - ω k| ≤ d) : ‖⁅D, X⁆‖ ≤ d * ‖X‖ := by
+  obtain ⟨a, φ, τ, ha, ha', hx⟩ := exists_hasSum_cos hd
   let v : ℝ → ℓ²(κ, ℂ) →ₗᵢ[ℂ] ℓ²(κ, ℂ) := fun s ↦
-    phaseIsometry (fun k ↦ Complex.exp ((s * θ k : ℝ) * Complex.I))
+    phaseIsometry (fun k ↦ Complex.exp ((s * ω k : ℝ) * Complex.I))
       fun k ↦ Complex.norm_exp_ofReal_mul_I _
   let w : ℝ → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun s ↦ (v s).toContinuousLinearMap
   have hn : ∀ s, ‖w s‖ ≤ 1 := fun s ↦ LinearIsometry.norm_toContinuousLinearMap_le _
-  have hX : ∀ s, ‖w s * X * w (-s)‖ ≤ ‖X‖ := fun s ↦
+  have hX' : ∀ s, ‖w s * X * w (-s)‖ ≤ ‖X‖ := fun s ↦
     calc _ ≤ ‖w s‖ * ‖X‖ * ‖w (-s)‖ :=
           (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
       _ ≤ 1 * ‖X‖ * 1 := by gcongr <;> exact hn _
       _ = ‖X‖ := by ring
-  have hel : ∀ s j k, ((w s * X * w (-s)) (toL2 b (b k))) j =
-      Complex.exp ((s * (θ j - θ k) : ℝ) * Complex.I) * X (toL2 b (b k)) j := fun s j k ↦ by
-    change v s (X (v (-s) (toL2 b (b k)))) j = _
-    rw [phaseIsometry_apply, phaseIsometry_toL2_basis, map_smul, lp.coeFn_smul, Pi.smul_apply,
-      smul_eq_mul, ← mul_assoc, ← Complex.exp_add]
-    congr 2
-    push_cast; ring
-  have key : ⁅D, X⁆ = ((d / 2 : ℝ) : ℂ) • (-Complex.I) • (w 1 * X * w (-1) -
-      w (-1) * X * w (-(-1))) := by
+  -- the operator with the matrix elements `cos (φ n - τ n (ω j - ω k)) X_{jk}`
+  let P : ℕ → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun n ↦ (1 / 2 : ℂ) •
+    (Complex.exp (φ n * Complex.I) • (w (-τ n) * X * w (- -τ n)) +
+      Complex.exp ((-φ n : ℝ) * Complex.I) • (w (τ n) * X * w (-τ n)))
+  have hP : ∀ n, ‖(a n : ℂ) • P n‖ ≤ a n * ‖X‖ := fun n ↦ by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (ha n)]
+    refine mul_le_mul_of_nonneg_left ?_ (ha n)
+    rw [norm_smul]
+    refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (norm_nonneg _)).trans ?_
+    rw [norm_smul, norm_smul, Complex.norm_exp_ofReal_mul_I, Complex.norm_exp_ofReal_mul_I]
+    have h1 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
+    rw [h1]
+    linarith [hX' (-τ n), hX' (τ n)]
+  have hel : ∀ n j k, P n (toL2 b (b k)) j =
+      (Real.cos (φ n - τ n * (ω j - ω k)) : ℂ) * X (toL2 b (b k)) j := fun n j k ↦ by
+    have h1 : ∀ s u : ℝ, Complex.exp (u * Complex.I) * ((w s * X * w (-s)) (toL2 b (b k))) j =
+        Complex.exp ((u + s * (ω j - ω k) : ℝ) * Complex.I) * X (toL2 b (b k)) j := fun s u ↦ by
+      change _ * v s (X (v (-s) (toL2 b (b k)))) j = _
+      rw [phaseIsometry_apply, phaseIsometry_toL2_basis, map_smul, lp.coeFn_smul, Pi.smul_apply,
+        smul_eq_mul, ← mul_assoc, ← mul_assoc, ← Complex.exp_add, ← Complex.exp_add]
+      congr 2
+      push_cast; ring
+    change (1 / 2 : ℂ) * (Complex.exp (φ n * Complex.I) *
+        ((w (-τ n) * X * w (- -τ n)) (toL2 b (b k))) j + Complex.exp ((-φ n : ℝ) * Complex.I) *
+          ((w (τ n) * X * w (-τ n)) (toL2 b (b k))) j) = _
+    rw [h1, h1, ← add_mul, ← mul_assoc, Complex.ofReal_cos, Complex.cos]
+    congr 1
+    push_cast
+    ring_nf
+  have hs : Summable fun n ↦ (a n : ℂ) • P n :=
+    .of_norm_bounded (ha'.mul_right ‖X‖).summable hP
+  have key : ⁅D, X⁆ = ∑' n, (a n : ℂ) • P n := by
     refine ext_matrixElement b fun j k ↦ ?_
     rw [hD.lie_apply]
-    simp only [smul_apply, sub_apply, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply,
-      hel, smul_eq_mul]
+    refine HasSum.unique (f := fun n ↦ (a n : ℂ) * P n (toL2 b (b k)) j) ?_
+      (((hs.hasSum.mapL (ContinuousLinearMap.apply ℂ _ (toL2 b (b k)))).mapL
+        (lp.evalCLM ℂ (fun _ : κ ↦ ℂ) 2 j)))
     by_cases h0 : X (toL2 b (b k)) j = 0
-    · simp [h0]
-    · rw [h j k h0, one_mul, neg_one_mul]
-      push_cast
-      rw [Complex.sin]
-      ring
-  rw [key, norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity), norm_neg,
-    Complex.norm_I, one_mul]
-  calc _ ≤ d / 2 * (‖X‖ + ‖X‖) :=
-        mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add (hX 1) (hX (-1))))
-          (by positivity)
-    _ = _ := by ring
+    · simp [hel, h0]
+    · refine ((Complex.hasSum_ofReal.2 (hx _ (hX j k h0))).mul_right _).congr_fun fun n ↦ ?_
+      rw [hel]; push_cast; ring
+  rw [key]
+  exact tsum_of_norm_bounded (ha'.mul_right ‖X‖) hP
 
-/-- A function on `ℤ` with given increments. -/
-theorem exists_int_increments (α : ℤ → ℝ) : ∃ θ : ℤ → ℝ, ∀ n, θ (n + 1) - θ n = α n := by
-  refine ⟨fun n ↦ ∑ i ∈ Finset.range n.toNat, α i - ∑ i ∈ Finset.range (-n).toNat, α (-(i + 1)),
-    fun n ↦ ?_⟩
-  rcases le_or_gt 0 n with hn | hn
-  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    have h1 : (-((m : ℤ) + 1)).toNat = 0 := by omega
-    have h2 : (-(m : ℤ)).toNat = 0 := by omega
-    have h3 : ((m : ℤ) + 1).toNat = m + 1 := by omega
-    simp only [h1, h2, h3, Int.toNat_natCast, Finset.range_zero, Finset.sum_empty,
-      Finset.sum_range_succ]
-    ring
-  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = -(m + 1 : ℤ) := ⟨(-n - 1).toNat, by omega⟩
-    have h1 : (-(-((m : ℤ) + 1) + 1)).toNat = m := by omega
-    have h2 : (-(-((m : ℤ) + 1))).toNat = m + 1 := by omega
-    have h3 : (-((m : ℤ) + 1) + 1).toNat = 0 := by omega
-    have h4 : (-((m : ℤ) + 1)).toNat = 0 := by omega
-    simp only [h1, h2, h3, h4, Finset.range_zero, Finset.sum_empty, Finset.sum_range_succ]
-    ring
-
-/-- **The commutator with a function of a charge.** Let `X` be a bounded operator whose matrix
-elements vanish unless both configurations lie in the set `s` and their charges `q ∈ ℤ` differ by
-at most one, and let `ω = F ∘ q` on `s` change by at most `d` between configurations of `s` whose
-charges differ by one. Then `‖[ω, X]‖ ≤ d ‖X‖`. -/
-theorem norm_lie_diagonal_le {D X : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω : κ → ℝ} {q : κ → ℤ} {F : ℤ → ℝ}
-    {s : κ → Prop} {d : ℝ} (hD : IsMultiplication D ω) (hd : 0 ≤ d) (hω : ∀ j, s j → ω j = F (q j))
-    (hX : ∀ j k, X (toL2 b (b k)) j ≠ 0 → s j ∧ s k ∧ |q j - q k| ≤ 1)
-    (hs : ∀ j k, s j → s k → q j = q k + 1 → |ω j - ω k| ≤ d) : ‖⁅D, X⁆‖ ≤ d * ‖X‖ := by
-  obtain ⟨θ, hθ⟩ := exists_int_increments fun n ↦ Real.arcsin ((F (n + 1) - F n) / d)
-  have key : ∀ j k, s j → s k → q j = q k + 1 →
-      ω j - ω k = d * Real.sin (θ (q j) - θ (q k)) := fun j k hj hk h ↦ by
-    have h1 := hs j k hj hk h
-    rw [hω j hj, hω k hk, h] at h1
-    rw [hω j hj, hω k hk, h, hθ]
-    rcases hd.eq_or_lt with rfl | hd
-    · rw [zero_mul]; exact abs_nonpos_iff.1 h1
-    · rw [Real.sin_arcsin ((le_div_iff₀ hd).2 (by linarith [neg_abs_le (F (q k + 1) - F (q k))]))
-        ((div_le_iff₀ hd).2 (by linarith [le_abs_self (F (q k + 1) - F (q k))]))]
-      field_simp
-  refine norm_lie_le_of_sin (b := b) (θ := θ ∘ q) hD hd fun j k h ↦ ?_
-  obtain ⟨hj, hk, hq⟩ := hX j k h
-  rw [abs_le] at hq
-  rcases (by omega : q j = q k ∨ q j = q k + 1 ∨ q k = q j + 1) with h | h | h
-  · rw [hω j hj, hω k hk, Function.comp_apply, Function.comp_apply, h]; simp
-  · exact key j k hj hk h
-  · have := key k j hk hj h
-    rw [Function.comp_apply, Function.comp_apply, ← neg_sub (θ (q k)), Real.sin_neg]
-    linarith
-
-/-- **Nested commutators with functions of several charges.** Let `ω_i = F_i ∘ q_i` on the set `s`
-change by at most `d_i` when the charge `q_i` changes by one. Let the matrix elements of the bounded
-operator `X` vanish outside `s`, and let `X` change `q_i` by at most one, and not at all unless
-`r i`. Then
-`‖[ω_{i_1}, … [ω_{i_n}, X]]‖ ≤ ‖X‖ ∏_j d_{i_j}`, with `d_i` replaced by `0` unless `r i`. -/
+/-- **Nested commutators with functions of the configurations.** Let `ω_i` change by at most `d_i`
+between configurations connected by a matrix element of the bounded operator `X`. Then
+`‖[ω_{i_1}, … [ω_{i_n}, X]]‖ ≤ ‖X‖ ∏_j d_{i_j}`. -/
 theorem norm_adWord_diagonal_le {I : Type*} {D : I → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} {ω : I → κ → ℝ}
-    {q : I → κ → ℤ} {F : I → ℤ → ℝ} {s : κ → Prop} {d : I → ℝ} {r : I → Prop} [DecidablePred r]
-    (hD : ∀ i, IsMultiplication (D i) (ω i)) (hd : ∀ i, 0 ≤ d i)
-    (hω : ∀ i j, s j → ω i j = F i (q i j))
-    (hs : ∀ i j k, s j → s k → q i j = q i k + 1 → |ω i j - ω i k| ≤ d i)
+    {d : I → ℝ} (hD : ∀ i, IsMultiplication (D i) (ω i)) (hd : ∀ i, 0 ≤ d i)
     {X : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
-    (hX : ∀ j k, X (toL2 b (b k)) j ≠ 0 →
-      s j ∧ s k ∧ ∀ i, |q i j - q i k| ≤ 1 ∧ (¬r i → q i j = q i k)) (w : List I) :
-    ‖adWord D w X‖ ≤ ‖X‖ * (w.map fun i ↦ if r i then d i else 0).prod := by
+    (hX : ∀ i j k, X (toL2 b (b k)) j ≠ 0 → |ω i j - ω i k| ≤ d i) (w : List I) :
+    ‖adWord D w X‖ ≤ ‖X‖ * (w.map d).prod := by
   have hel : ∀ w : List I, ∀ j k, adWord D w X (toL2 b (b k)) j ≠ 0 → X (toL2 b (b k)) j ≠ 0 :=
     fun w j k ↦ by
       induction w with
@@ -236,16 +199,10 @@ theorem norm_adWord_diagonal_le {I : Type*} {D : I → ℓ²(κ, ℂ) →L[ℂ] 
   | nil => simp
   | cons i w ih =>
     rw [adWord_cons, List.map_cons, List.prod_cons]
-    split_ifs with hi
-    · refine (norm_lie_diagonal_le (b := b) (hD i) (hd i) (hω i) (fun j k h ↦ ?_) (hs i)).trans ?_
-      · obtain ⟨h1, h2, h3⟩ := hX j k (hel w j k h)
-        exact ⟨h1, h2, (h3 i).1⟩
-      · refine (mul_le_mul_of_nonneg_left ih (hd i)).trans_eq ?_
-        ring
-    · refine (norm_lie_le_of_sin (b := b) (θ := 0) (d := 0) (hD i) le_rfl fun j k h ↦ ?_).trans
-        (by simp)
-      obtain ⟨h1, h2, h3⟩ := hX j k (hel w j k h)
-      rw [hω i j h1, hω i k h2, (h3 i).2 hi]; simp
+    refine (norm_lie_diagonal_le (b := b) (hD i) (hd i)
+      fun j k h ↦ hX i j k (hel w j k h)).trans ?_
+    refine (mul_le_mul_of_nonneg_left ih (hd i)).trans_eq ?_
+    ring
 
 end ProductFormula
 

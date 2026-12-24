@@ -30,6 +30,10 @@ is empty or filled, is a multiple of the state of BCS type whose vector `x₀` h
 occupied (`LGT.FermionFock.exists_eq_smul_bcsState`). The amplitudes `α_k` may vanish: then the
 pair `{k, k̄}` is occupied.
 
+Two nonzero states of BCS type with the same modes are proportional if and only if
+`α_k β'_k = α'_k β_k` for all pairs (`LGT.FermionFock.exists_bcsState_eq_smul`,
+`LGT.FermionFock.mul_eq_mul_of_bcsState_eq_smul`).
+
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
@@ -643,6 +647,62 @@ theorem exists_eq_smul_bcsState [Fintype κ] [DecidableEq κ] (hU : U * Uᴴ = 1
           exact hS j hj (hk ▸ hj)))
     (key v h1 h2 h3 h4)
   exact ⟨z, fun h ↦ hv (by rw [hz, h, zero_smul]), hz⟩
+
+/-! ### States of BCS type up to a factor -/
+
+section Proportional
+
+variable {α' β' : κ → ℂ}
+
+/-- A pair with `α_k = β_k = 0` annihilates the state. -/
+theorem bcsState_eq_zero {S : Finset κ} {k : κ} (hk : k ∈ S) (hα : α k = 0) (hβ : β k = 0)
+    (x₀ : Fock n) : bcsState U ν α β S x₀ = 0 := by
+  classical
+  rw [bcsState_eq_erase hk, pairFactor, hα, hβ, zero_smul, zero_smul, add_zero,
+    LinearMap.zero_apply]
+
+/-- A state of BCS type depends on the pairs `(α_k, β_k)` up to a factor only. -/
+theorem exists_bcsState_eq_smul {S : Finset κ} (h : ∀ k ∈ S, α' k ≠ 0 ∨ β' k ≠ 0)
+    (h' : ∀ k ∈ S, α k * β' k = α' k * β k) (x₀ : Fock n) :
+    ∃ z : ℂ, bcsState U ν α β S x₀ = z • bcsState U ν α' β' S x₀ := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => exact ⟨1, by rw [bcsState_empty, bcsState_empty, one_smul]⟩
+  | insert k S hk ih =>
+    obtain ⟨z, hz⟩ := ih (fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+      fun j hj ↦ h' j (Finset.mem_insert_of_mem hj)
+    have h1 := h' k (Finset.mem_insert_self k S)
+    obtain ⟨a, ha, hb⟩ : ∃ a, α k = a * α' k ∧ β k = a * β' k := by
+      rcases h k (Finset.mem_insert_self k S) with h2 | h2
+      · exact ⟨α k / α' k, (div_mul_cancel₀ _ h2).symm, by
+          field_simp
+          linear_combination -h1⟩
+      · exact ⟨β k / β' k, by
+          field_simp
+          linear_combination h1, (div_mul_cancel₀ _ h2).symm⟩
+    refine ⟨a * z, ?_⟩
+    rw [bcsState_insert hk, bcsState_insert hk, hz, map_smul, pairFactor, pairFactor, ha, hb,
+      mul_smul, mul_smul, ← smul_add, LinearMap.smul_apply, smul_smul, mul_comm z]
+
+/-- **Two states of BCS type that are proportional have the same functions `α, β` up to factors**:
+if they are not zero, then `α_k β'_k = α'_k β_k` for every pair. Together with
+`exists_bcsState_eq_smul`, the ratios `[α_k : β_k]` are a complete invariant of the state up to a
+factor. -/
+theorem mul_eq_mul_of_bcsState_eq_smul [DecidableEq κ] (hU : U * Uᴴ = 1)
+    (hν : Function.Involutive ν) {S : Finset κ} (hS : ∀ k ∈ S, ν k ∉ S) {x₀ : Fock n}
+    (hx : ∀ k, k ∈ S ∨ ν k ∈ S → modeC U k x₀ = 0) {z : ℂ}
+    (h : bcsState U ν α β S x₀ = z • bcsState U ν α' β' S x₀) (h0 : bcsState U ν α β S x₀ ≠ 0)
+    {k : κ} (hk : k ∈ S) : α k * β' k = α' k * β k := by
+  have h1 : α k • modeC U k (bcsState U ν α β S x₀) +
+      (-β k) • modeCdag U (ν k) (bcsState U ν α β S x₀) = 0 := by
+    rw [smul_modeC_bcsState hU hν hS hx hk, neg_smul, add_neg_cancel]
+  have h2 : α' k • modeC U (ν k) (bcsState U ν α β S x₀) +
+      β' k • modeCdag U k (bcsState U ν α β S x₀) = 0 := by
+    rw [h, map_smul, map_smul, smul_comm, smul_modeC_bcsState' hU hν hS hx hk, smul_neg,
+      smul_comm (β' k) z, neg_add_cancel]
+  linear_combination mul_add_mul_eq_zero_of_annihilate hU h0 h1 h2
+
+end Proportional
 
 end FermionFock
 

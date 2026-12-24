@@ -230,6 +230,7 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps
+open SU2Fermion (siteBasis)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
@@ -250,21 +251,21 @@ theorem le_basisInner_electric [Fintype V] [Fintype E] {z : G} (hz : D z = -1) {
     {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
     (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
       Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
-    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x SU2Fermion.parity Ψ = -Ψ)
+    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity Ψ = -Ψ)
     (hv : ∀ v, v ≠ x → v ≠ y →
-      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = Ψ) :
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity Ψ = Ψ) :
     ((g2 / 2 * (3 / 4) * ((φ y - φ x : ℤ) : ℝ) : ℝ) : ℂ) *
         basisInner (LGT.RepBasis.stateBasis _ _ bM bJ) Ψ Ψ ≤
       basisInner (LGT.RepBasis.stateBasis _ _ bM bJ) Ψ
         ((RepBasis.system D (normCoupling D hD) Λ).electric
           (fun _ ↦ LGT.RepBasis.electric (casimir (g2 : ℂ))) Ψ) := by
   rw [casimir_ofReal]
-  have hpar : ((SU2Fermion.matter D).charge z : Module.End ℂ SU2Fermion.Site) =
-      SU2Fermion.parity := by
-    change SU2Fermion.secondQ (D z) = _
-    rw [hz, secondQ_neg_one]
+  have hpar : ((FermionFock.matter D).charge z : Module.End ℂ SU2Fermion.Site) =
+      FermionFock.parity := by
+    change FermionFock.secondQ (D z) = _
+    rw [hz, FermionFock.secondQ_neg_one]
   refine LGT.RepBasis.le_basisInner_electric Λ (normCoupling D hD)
-    (fun _ ↦ SU2Fermion.matter D) (z := z) (χ := fun k ↦ (-1 : ℂ) ^ k)
+    (fun _ ↦ FermionFock.matter D) (z := z) (χ := fun k ↦ (-1 : ℂ) ^ k)
     (f := fun k : ℕ ↦ g2 / 2 * ((k : ℝ) / 2 * ((k : ℝ) / 2 + 1)))
     (fun k ↦ by rw [irrep_apply, hz, rep_neg_one]) (by positivity) (fun k ↦ by positivity)
     (fun k hk ↦ ?_) (ω := -1) (by norm_num) φ hφ bM bJ hΨ
@@ -289,7 +290,8 @@ lines 1131–1157. -/
 theorem basisInner_electric_fermionHopping_vacuum (g2 : ℂ) {x y : V} (p : Λ.Path x y)
     (hp : p.IsForwardSimple) (hxy : x ≠ y) {φ : V → SU2Fermion.Site} {k : V → ℂ}
     (hk : ∀ v, siteNumber (φ v) = k v • φ v) (hφ : ∀ v, φ v ≠ 0)
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (hx : (φ x).1 ≠ 0) (hy : (φ y).2.2 ≠ 0)
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (hx : siteBasis.repr (φ x) (.inl ()) ≠ 0)
+    (hy : siteBasis.repr (φ y) (.inr (.inr ())) ≠ 0)
     (B : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E →ₗ⋆[ℂ]
       RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E →ₗ[ℂ] ℂ) :
     B ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ))

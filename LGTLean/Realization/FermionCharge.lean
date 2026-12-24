@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Net.OperatorFlow
 import LGTLean.Realization.FermionBilinear
+import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.RepresentativeFunctionsExp
 
 /-!

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.ProductFormula.LocalObservable
+import LGTLean.Net.ProductFormula.LightConeObservable
 import LGTLean.Reduction.Digital.TrotterAnyOrder
 
 /-!
@@ -30,6 +30,13 @@ lattice, the gauge group and the link and matter algebras are arbitrary.
   error of `𝒮_{2k+2}` for a Wilson loop is proportional to the number of its links, with a constant
   that depends on `d`, `k`, `J` and `t` only.
 
+For all these observables the factor `e^{8gc|t|}` can be replaced by the volume of a light cone,
+which is polynomial in time if the balls in the graph of the terms grow polynomially. The
+exponential is smaller for short times, up to a time of the order of the logarithm of the volume of
+the light cone divided by `g c`, and larger for long times. For Wilson loops and meson strings on
+the hypercubic lattices the minimum of the two, with explicit constants, is in
+`LGTLean.Reduction.Digital.TrotterLatticeObservable`.
+
 Sources: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, `Trott` (line 560) for the
 splitting; Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local-observable.tex`, for the
 simulation of local observables, treated there by another method (see
@@ -39,6 +46,8 @@ theory.
 ## Main results
 
 * `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_fermionic_le` — any observable.
+* `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth` — any observable, with
+  an error proportional to the volume of its light cone and polynomial in time.
 * `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_fermionic_le_of_supports` — an observable on a set
   of vertices and links; `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_wilsonLoop_le` and
   `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_fermionHopping_le` for Wilson loops and mesons.
@@ -95,6 +104,37 @@ theorem norm_heisenberg_fermionic_le (r : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V 
     (s := s)
   simp only [congrFun (K.sum_filter_splitTerm τ grp cls), K.sum_splitTerm τ grp cls] at h
   exact h hH hr hg hsymm hc0 hl hp hS hN0 hN hO
+
+/-- **The Trotter error of one observable for the fermionic Kogut–Susskind Hamiltonian is polynomial
+in time.** The terms, the parts and the formula are those of `norm_heisenberg_fermionic_le`. Let the
+terms have norm at most `J`, let `Γ` be a graph on the terms in which related terms are neighbours,
+where a term commutes with the terms not related to it and with their adjoints, and let at most
+`C (1 + R)^d` terms be within distance `R` of each term of the set `s` outside which the terms and
+their adjoints commute with `O`. Then `N ≥ 8 g c |t|` steps have error at most
+
+`2 e c p! (2gc)^p |t|^{p+1}/N^p ‖O‖ J #s C d! (1 - e^{-μ})^{-(d+1)} (2 + 2e^μ g|t|/μ)^d`
+
+for every `μ > 0`. The size of the lattice does not appear. -/
+theorem norm_heisenberg_fermionic_le_of_ballGrowth (r : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → Prop)
+    [DecidableRel r] (hr : ∀ a b, ¬r a b → Commute (K.splitTerm τ grp a) (K.splitTerm τ grp b) ∧
+      Commute (K.splitTerm τ grp a) (star (K.splitTerm τ grp b)))
+    (hsymm : ∀ a b, r a b → r b a) {g : ℝ} (hg : ∀ a, ∑ b with r a b, ‖K.splitTerm τ grp b‖ ≤ g)
+    {J : ℝ} (hJ : ∀ a, ‖K.splitTerm τ grp a‖ ≤ J) {Γ : SimpleGraph (P ⊕ E ⊕ V ⊕ L)}
+    (hΓ : ∀ a b, r a b → b = a ∨ Γ.Adj a b) {μ : ℝ} (hμ : 0 < μ) {s : Finset (P ⊕ E ⊕ V ⊕ L)}
+    {C : ℝ} {d : ℕ} (hball : ManyBody.HasBallGrowth Γ s C d) {t : ℝ} {N : ℕ} (hN0 : 0 < N)
+    (hN : 8 * g * c * |t| ≤ N) {O : 𝒜}
+    (hO : ∀ a ∉ s, Commute (K.splitTerm τ grp a) O ∧ Commute (star (K.splitTerm τ grp a)) O) :
+    ‖star (productFormula (fun k ↦ (-Complex.I) • K.fermionicParts τ grp cls k) l (t / N) ^ N) *
+          O * productFormula (fun k ↦ (-Complex.I) • K.fermionicParts τ grp cls k) l (t / N) ^ N -
+        exp ((Complex.I * t) • K.fermionicHamiltonian τ) * O *
+          exp ((-Complex.I * t) • K.fermionicHamiltonian τ)‖ ≤
+      2 * Real.exp 1 * c * p ! * (2 * g * c) ^ p * (|t| ^ (p + 1) / N ^ p) *
+        (‖O‖ * (J * (s.card * ManyBody.coneVolume C μ d (2 * (Real.exp μ * g) * |t| / μ)))) := by
+  have h := norm_heisenberg_productFormula_pow_sub_le_of_termGraph (h := K.splitTerm τ grp)
+    (grp := splitGroup cls) (r := r) (l := l) (γ := c) (p := p) (g := g) (t := t) (N := N) (O := O)
+    (S₀ := s) (c₀ := J) (Γ := Γ) (μ := μ) (C := C) (n := d)
+  simp only [congrFun (K.sum_filter_splitTerm τ grp cls), K.sum_splitTerm τ grp cls] at h
+  exact h hH hr hsymm hg hJ hΓ hμ hball hc0 hl hp hS hN0 hN hO
 
 /-- **The Trotter error of a local observable on any lattice.** If the string elements make the
 fermions anticommute and commute with the mass operators, every local term lives on at most `k`

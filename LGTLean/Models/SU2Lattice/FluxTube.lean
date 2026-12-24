@@ -235,7 +235,7 @@ variable [Fintype V]
 
 /-- **The state without flux is gauge invariant** when the matter state of every vertex is. -/
 theorem gauge_vacuum {φ : V → SU2Fermion.Site}
-    (hφ : ∀ v g, SU2Fermion.secondQ (D g) (φ v) = φ v) (g : V → G) :
+    (hφ : ∀ v g, FermionFock.secondQ (D g) (φ v) = φ v) (g : V → G) :
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) (vacuum φ) =
       vacuum φ := by
@@ -253,7 +253,7 @@ theorem gauge_vacuum {φ : V → SU2Fermion.Site}
 state without flux is invariant under every gauge transformation when the matter state is.
 Source: arXiv:1503.02312v2, lines 1131–1141 (gauge invariance of the strong-coupling states). -/
 theorem gauge_wilsonLoop_vacuum {φ : V → SU2Fermion.Site}
-    (hφ : ∀ v g, SU2Fermion.secondQ (D g) (φ v) = φ v) (g : V → G) {x : V} (p : Λ.Path x x) :
+    (hφ : ∀ v g, FermionFock.secondQ (D g) (φ v) = φ v) (g : V → G) {x : V} (p : Λ.Path x x) :
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ)) =
@@ -311,8 +311,9 @@ theorem strongCoupling_fermionHopping_vacuum (g2 : ℂ) (m : V → ℂ) {x y : V
   refine (RepBasis.system D (normCoupling D hD) Λ).strongCoupling_fermionHopping τ
     (fun _ ↦ siteNumber) (fun _ ↦ LGT.RepBasis.electric (casimir g2))
     (fun _ ↦ LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) (g2 / 2 * (3 / 4)) m
-    (fun _ ↦ commute_siteNumber_parity) (fun _ a ↦ siteNumber_mul_cdag a)
-    (fun _ a ↦ siteNumber_mul_c a) (fun _ a b ↦ electric_mul_U_mul_blockProj D hD g2 a b)
+    (fun _ ↦ FermionFock.commute_totalNumber_parity) (fun _ a ↦ FermionFock.totalNumber_mul_cdag a)
+    (fun _ a ↦ FermionFock.totalNumber_mul_c a)
+    (fun _ a b ↦ electric_mul_U_mul_blockProj D hD g2 a b)
     (fun _ ↦ electric_mul_blockProj g2) (fun _ ↦ commute_electric_blockProj g2) p hp
     (vacuum φ) _ ?_ (fluxFree_vacuum D hD Λ φ _)
   simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hm,

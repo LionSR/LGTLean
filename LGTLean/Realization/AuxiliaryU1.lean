@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FermionFock
+import LGTLean.Realization.FermionMatter
 import LGTLean.Gauge.Forest
 import LGTLean.Net.WeightVectors
 import Mathlib.Analysis.Complex.Circle
@@ -265,11 +265,6 @@ theorem span_fockCharge_eq_top :
     (Submodule.span_mono ?_))
   rintro _ ⟨⟨k, x⟩, rfl⟩
   exact ⟨k, fun θ ↦ by rw [fockCharge_ιMulti, zpow_natCast, Circle.coe_pow]⟩
-
-/-- The parity of a fermion site commutes with its coupling to the auxiliary `U(1)`. -/
-theorem commute_parity_fockCharge (θ : Circle) :
-    Commute FermionFock.parity ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) :=
-  FermionFock.commute_parity_secondQ _
 
 end Fock
 

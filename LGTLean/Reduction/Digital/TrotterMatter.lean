@@ -173,11 +173,12 @@ private theorem commute_jw_hopTerm (hτ : ∀ v, (S.matter v).IsJWString (τ v))
   exact ((S.commute_wilsonLine_jwStringOn τ q c d _).mul_right
     (S.commute_matterEmb_wilsonLine x X q c d).symm).symm
 
-/-- **Fermionic hopping terms with disjoint end points and link-disjoint paths commute.** -/
-theorem commute_fermionHopping_fermionHopping [DecidableEq E]
+/-- **Fermionic hopping terms with disjoint end points and commuting Wilson lines commute.** The
+paths may share links, for example if the entries of the link variables commute. -/
+theorem commute_fermionHopping_fermionHopping_of_wilsonLine
     (hτ : ∀ v, (S.matter v).IsJWString (τ v)) {x y x' y' : V} (p : Λ.Path x y)
-    (q : Λ.Path x' y')
-    (hV : Disjoint ({x, y} : Finset V) {x', y'}) (hL : Disjoint p.links q.links) :
+    (q : Λ.Path x' y') (hV : Disjoint ({x, y} : Finset V) {x', y'})
+    (hW : ∀ a b c d, Commute (S.wilsonLine p a b) (S.wilsonLine q c d)) :
     Commute (S.fermionHopping τ p) (S.fermionHopping τ q) := by
   have hx : x ∉ ({x', y'} : Finset V) := Finset.disjoint_left.mp hV (by simp)
   have hy : y ∉ ({x', y'} : Finset V) := Finset.disjoint_left.mp hV (by simp)
@@ -188,8 +189,16 @@ theorem commute_fermionHopping_fermionHopping [DecidableEq E]
   refine Commute.mul_left (S.commute_jw_hopTerm τ hτ ((hτ x).anticomm_ψdag a) hx.1 hx.2 q c d)
     (Commute.mul_left ?_ (S.commute_jw_hopTerm τ hτ ((hτ y).anticomm_ψ b) hy.1 hy.2 q c d))
   exact (S.commute_wilsonLine_jwCreation τ p a b x' c).mul_right
-    ((S.commute_wilsonLine_apply_of_disjoint hL a b c d).mul_right
-      (S.commute_wilsonLine_jwAnnihilation τ p a b y' d))
+    ((hW a b c d).mul_right (S.commute_wilsonLine_jwAnnihilation τ p a b y' d))
+
+/-- **Fermionic hopping terms with disjoint end points and link-disjoint paths commute.** -/
+theorem commute_fermionHopping_fermionHopping [DecidableEq E]
+    (hτ : ∀ v, (S.matter v).IsJWString (τ v)) {x y x' y' : V} (p : Λ.Path x y)
+    (q : Λ.Path x' y')
+    (hV : Disjoint ({x, y} : Finset V) {x', y'}) (hL : Disjoint p.links q.links) :
+    Commute (S.fermionHopping τ p) (S.fermionHopping τ q) :=
+  S.commute_fermionHopping_fermionHopping_of_wilsonLine τ hτ p q hV
+    (S.commute_wilsonLine_apply_of_disjoint hL)
 
 end Commute
 

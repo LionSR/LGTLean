@@ -61,8 +61,9 @@ theories is in neither.
 
 ## Main results
 
-* `LGT.GaugeSystem.IsUnitary.chargeTerms` — the terms of the Hamiltonian change charges by at most
-  one, and terms without a common link or vertex commute.
+* `LGT.GaugeSystem.IsUnitary.integerCharges`, `LGT.GaugeSystem.IsUnitary.chargeTerms` — the terms
+  of the Hamiltonian change charges by at most one, and terms without a common link or vertex
+  commute.
 * `LGT.GaugeSystem.IsUnitary.norm_formula_pow_truncated_le` — the error of the product formula.
 * `LGT.GaugeSystem.IsUnitary.norm_sub_formula_pow_le` — the total error.
 * `LGT.GaugeSystem.IsUnitary.norm_sub_formula_pow_le_of_le`,
@@ -168,6 +169,15 @@ variable [Fintype P] [Fintype H]
 theorem mem_fluxTermsAt_iff {a : P ⊕ H} {e : E} :
     a ∈ fluxTermsAt plaq hop e ↔ Sum.inl e ∈ termSites plaq hop a := by
   rcases a with p | p <;> simp [fluxTermsAt, termSites, Lattice.Path.mem_links_iff]
+
+/-- The total change of the energies under one term, if each changes by at most `δ` and the term
+acts on at most `s` links and vertices. -/
+theorem sum_energyChange_le [Fintype E] [Fintype V] [DecidableEq P] [DecidableEq H] {s : ℕ}
+    (hs : ∀ a, (termSites plaq hop a).card ≤ s) {δ : ℝ} (hδ0 : 0 ≤ δ) (a : P ⊕ H) :
+    ∑ i with a ∈ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a, δ ≤ s * δ := by
+  rw [Finset.sum_const, nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_trans (le_of_eq ?_) (hs a))) hδ0
+  congr 1; ext i; simp
 
 /-- The total norm of the terms sharing a link or a vertex with a given one, from the total norm of
 the terms at every link and at every vertex. -/
@@ -311,19 +321,14 @@ theorem commute_fluxTerms (hτ : ∀ v, (S.matter v).IsJWString (τ v)) {a a' : 
     · rwa [Finset.pair_comm (hop q).2.1]
     · rwa [Finset.pair_comm (hop q).2.1]
 
-include h hf hqE hqV hplaq hhop hne
+include h hqE hqV hplaq hhop hne
 
-/-- **The terms of lattice gauge theory as terms with charges**: the loop and hopping terms, of
-norms `2 n |β_p|` and `n |t_h|`, change the charges of the links and vertices on which they act by
-at most one and the other charges not at all, and terms without a common link or vertex commute.
-The diagonal terms are functions `F` of the charges. -/
-theorem chargeTerms {D₀ : E ⊕ V → Module.End ℂ M} {F : E ⊕ V → ℤ → ℝ}
-    (hD : ∀ i k, D₀ i (b k) = (F i (Sum.elim qE qV i k) : ℂ) • b k) :
-    ChargeTerms b D₀ (fluxTerms S τ plaq β hop t) (fluxTermBound n β t)
-      (fun i k ↦ F i (Sum.elim qE qV i k)) (Sum.elim qE qV) F
-      (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
-      (fun a a' ↦ ¬Disjoint (termSites plaq hop a) (termSites plaq hop a')) := by
-  have hdiag := h.isDiagonalAddTerms plaq β hop t (D₀ := 0) (ω := 0) (fun k ↦ by simp) hhop hne
+omit h [Fintype P] [Fintype H] in
+/-- **The charges of lattice gauge theory**: the loop and hopping terms change the charges of the
+links and vertices on which they act by at most one and the other charges not at all. -/
+theorem integerCharges [Fintype P] [Fintype H] (F : E ⊕ V → ℤ → ℝ) :
+    IntegerCharges b (fluxTerms S τ plaq β hop t) (fun i k ↦ F i (Sum.elim qE qV i k))
+      (Sum.elim qE qV) F (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) := by
   have key : ∀ (i : E ⊕ V) (c : ℤ) (a : P ⊕ H), RaisesBy b
       (fun k ↦ (Sum.elim qE qV i k - c).natAbs) (if i ∈ termSites plaq hop a then 1 else 0)
       (fluxTerms S τ plaq β hop t a) := by
@@ -335,11 +340,7 @@ theorem chargeTerms {D₀ : E ⊕ V → Module.End ℂ M} {F : E ⊕ V → ℤ �
           h1.le_of_notMem a (fun h2 ↦ ha ((mem_fluxTermsAt_iff plaq hop).1 h2)) k j hj
     · exact raisesBy_fluxTerms_site plaq β hop t (hqV c) hne v a
   exact
-    { diag := hD
-      eq_charge := fun _ _ ↦ rfl
-      nonneg := hdiag.nonneg
-      bounded := hdiag.bounded
-      symm := hdiag.symm
+    { eq_charge := fun _ _ ↦ rfl
       charge_le := fun i a k j hj ↦ by
         have h1 := key i (Sum.elim qE qV i k) a k j hj
         have h2 : (if i ∈ termSites plaq hop a then 1 else 0) ≤ 1 := by split_ifs <;> simp
@@ -350,10 +351,30 @@ theorem chargeTerms {D₀ : E ⊕ V → Module.End ℂ M} {F : E ⊕ V → ℤ �
         have h1 := key i (Sum.elim qE qV i k) a k j hj
         rw [ite_eq_right (by simpa using ha)] at h1
         simp only [sub_self, Int.natAbs_zero, zero_add, Nat.le_zero, Int.natAbs_eq_zero] at h1
-        omega
+        omega }
+
+include hf
+
+/-- **The terms of lattice gauge theory**: the loop and hopping terms, of norms `2 n |β_p|` and
+`n |t_h|`, change only the energies of the links and vertices on which they act, and terms without a
+common link or vertex commute. The energies are functions `F` of the charges. -/
+theorem chargeTerms {D₀ : E ⊕ V → Module.End ℂ M} {F : E ⊕ V → ℤ → ℝ}
+    (hD : ∀ i k, D₀ i (b k) = (F i (Sum.elim qE qV i k) : ℂ) • b k) :
+    ChargeTerms b D₀ (fluxTerms S τ plaq β hop t) (fluxTermBound n β t)
+      (fun i k ↦ F i (Sum.elim qE qV i k))
+      (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
+      (fun a a' ↦ ¬Disjoint (termSites plaq hop a) (termSites plaq hop a')) := by
+  have hdiag := h.isDiagonalAddTerms plaq β hop t (D₀ := 0) (ω := 0) (fun k ↦ by simp) hhop hne
+  have hq := integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F
+  exact
+    { diag := hD
+      nonneg := hdiag.nonneg
+      bounded := hdiag.bounded
+      symm := hdiag.symm
+      energy_eq := fun i a ha k j hj ↦ congrArg (F i) (hq.charge_eq i a ha k j hj)
       height := fun e ↦ isHeight plaq β hop t hf hplaq hhop e
       commute := fun a a' haa ↦ commute_fluxTerms plaq β hop t h.string (not_not.1 haa)
-      notMem_charge := fun a a' haa i h1 h2 ↦
+      notMem_energy := fun a a' haa i h1 h2 ↦
         Finset.disjoint_left.1 (not_not.1 haa) (Finset.mem_filter.1 h1).2 (Finset.mem_filter.1 h2).2
       notMem_height := fun a a' haa e h1 h2 ↦ Finset.disjoint_left.1 (not_not.1 haa)
         ((mem_fluxTermsAt_iff plaq hop).1 h1) ((mem_fluxTermsAt_iff plaq hop).1 h2) }
@@ -368,14 +389,13 @@ variable {k m : ℕ} (hc : S'.IsCutoffOf S b f (k + m)) {D₀ : E ⊕ V → Modu
   (hd : ∀ i j j', (∀ e, f e j ≤ k + m) → (∀ e, f e j' ≤ k + m) →
     Sum.elim qE qV i j = Sum.elim qE qV i j' + 1 →
       |F i (Sum.elim qE qV i j) - F i (Sum.elim qE qV i j')| ≤ d)
-  (hB : ∀ i, ∃ B, ∀ j, (∀ e, f e j ≤ k + m) → |F i (Sum.elim qE qV i j)| ≤ B)
   {K : Type*} [Fintype K] [DecidableEq K] (grpD : E ⊕ V → K) (grp : P ⊕ H → K)
   {W : K → UnitaryFlow ℓ²(κ, ℂ)}
   (hW : ∀ κ, IsGeneratedBy b (W κ) (∑ i with grpD i = κ, D₀ i +
     ∑ a with grp a = κ, fluxTerms S' τ plaq β hop t a))
   {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p)
   (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
-include hc hD hχ0 hχ hs hd0 hd hB hW hγ hl hp hS
+include hc hD hχ0 hχ hs hd0 hd hW hγ hl hp hS
 
 /-- **The error of a product formula for lattice gauge theory with truncated links.** Let `U'` be
 the unitary group of the Hamiltonian with link variables truncated at flux `Λ = k + m`, and `𝒮` a
@@ -394,12 +414,11 @@ theorem norm_formula_pow_truncated_le {U' : UnitaryFlow ℓ²(κ, ℂ)}
   classical
   have hT := h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU' hW
-  refine hT.norm_sub_formula_pow_le (d := fun _ ↦ d) (g := s * χ) (δ := s * d) (fun _ ↦ hd0)
-    hd hB (fun a ↦ ?_) (fun a ↦ ?_) grpD grp hW hU' hγ hl hp hS T hN hx
-  · exact sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs a
-  · rw [Finset.sum_const, nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_trans (le_of_eq ?_) (hs a))) hd0
-    congr 1; ext i; simp
+  exact hT.norm_sub_formula_pow_le (d := fun _ ↦ d) (g := s * χ) (δ := s * d) (fun _ ↦ hd0)
+    (fun i a _ j j' hj hj' h1 ↦ (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne
+      F).abs_sub_le (p := fun j ↦ ∀ e, f e j ≤ k + m) (fun _ ↦ hd0) hd i a hj hj' h1)
+    (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) (sum_energyChange_le plaq hop hs hd0) grpD
+    grp hW hU' hγ hl hp hS T hN hx
 
 /-- **The total error of a digital simulation of lattice gauge theory.** Let `U` be the unitary
 group of the Hamiltonian with all values of the flux. Cut the link variables off at flux `k + m` and
@@ -424,7 +443,7 @@ theorem norm_sub_formula_pow_le {U : UnitaryFlow ℓ²(κ, ℂ)}
     (fun e ↦ (sum_fluxTermsAt plaq β hop t e).symm.trans_le (le_of_eq_of_le
       (Finset.sum_congr (by ext a; simp [mem_fluxTermsAt_iff]) fun _ _ ↦ rfl) (hχ (.inl e)))) hx T
   have h2 := h.norm_formula_pow_truncated_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW hγ hl hp hS hU' T hN
+    hd0 hd grpD grp hW hγ hl hp hS hU' T hN
     fun e ↦ monotone_cutoffSpace (f e) (Nat.le_add_right k m) (hx e)
   rw [add_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
@@ -443,7 +462,7 @@ theorem norm_sub_formula_pow_le_of_le {U : UnitaryFlow ℓ²(κ, ℂ)}
         (1 / (p : ℝ)) ≤ N) {x : ℓ²(κ, ℂ)} (hx : ∀ e, x ∈ cutoffSpace fun q ↦ f e q ≤ k) :
     ‖U T x - (UnitaryFlow.formula W l (T / N) ^ N) x‖ ≤ ε * ‖x‖ := by
   refine (h.norm_sub_formula_pow_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW hγ hl hp hS hU T hN hx).trans
+    hd0 hd grpD grp hW hγ hl hp hS hU T hN hx).trans
       (mul_le_mul_of_nonneg_right ?_ (norm_nonneg x))
   have hsum : 0 ≤ ∑ a, fluxTermBound n β t a := Finset.sum_nonneg fun a _ ↦
     (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).nonneg a
@@ -481,7 +500,7 @@ theorem norm_sub_suzuki_pow_le_of_le
     rw [horder.count_eq, List.count_eq_one_of_mem (Finset.nodup_toList _)
       (Finset.mem_toList.mpr (Finset.mem_univ i))]
   refine h.norm_sub_formula_pow_le_of_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW (γ := (7 / 3) ^ j) (by positivity)
+    hd0 hd grpD grp hW (γ := (7 / 3) ^ j) (by positivity)
     (fun i ↦ by simpa [hcount i] using weight_suzukiList_le order j i) (p := 2 * j + 2) (by omega)
     (fun A ↦ by simpa only [gen_eq_sum A horder] using isOrder_suzukiList A order j) hU hε hm hm'
     hN ?_ hx

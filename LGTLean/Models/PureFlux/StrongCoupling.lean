@@ -261,33 +261,21 @@ private theorem flow_squarePlaquette {L : ℕ} (v : ZMod L × ZMod L) (e : (ZMod
   simp [Pi.single_apply]
   ring
 
-/-- **The vacuum energy of the untruncated `U(1)` theory on the periodic square lattice** of side
-`L ≥ 2`, with the coupling `β` on every plaquette and `20 L² |β| ≤ g²`: the ground state is unique
-up to a factor and has the energy `-L² |β|² / g²` up to `500 (L² |β|)³ / g⁴`. For the
-Kogut–Susskind coupling `β = -1 / (2 g²)` this is `-1 / (4 g⁶)` per plaquette. -/
-theorem exists_vacuum_squareTorus {L : ℕ} [NeZero L] (hL : 2 ≤ L) (hg : 0 < g2) (β : ℂ)
-    (hβ : 20 * (L ^ 2 * ‖β‖) ≤ g2) :
-    ∃ (ε₀ : ℝ) (x₀ : ℓ²((ZMod L × ZMod L) × Bool → ℤ, ℂ)), x₀ ≠ 0 ∧
-      (x₀, (ε₀ : ℂ) • x₀) ∈
-        (u1Hamiltonian (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β) g2).graph ∧
-      ε₀ < g2 / 2 - 13 / 4 * (L ^ 2 * ‖β‖) ∧
-      (∀ (z : ℂ) (x : ℓ²((ZMod L × ZMod L) × Bool → ℤ, ℂ)), x ≠ 0 →
-        (x, z • x) ∈
-            (u1Hamiltonian (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β) g2).graph →
-          z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
-            g2 / 2 - 13 / 4 * (L ^ 2 * ‖β‖) ≤ z.re)) ∧
-      |ε₀ + L ^ 2 * (‖β‖ ^ 2 / g2)| ≤ 500 * (L ^ 2 * ‖β‖) ^ 3 / g2 ^ 2 := by
+/-- The flux of a plaquette is `±1` on its four links. -/
+theorem sum_flow_sq_squarePlaquette {L : ℕ} [NeZero L] (hL : 2 ≤ L) (v : ZMod L × ZMod L) :
+    ∑ e, (squarePlaquette v).flow e ^ 2 = 4 := by
+  rw [Lattice.Path.sum_flow_sq_eq_length _
+    ((card_links_squarePlaquette hL v).trans (length_squarePlaquette v).symm),
+    length_squarePlaquette]
+  rfl
+
+/-- **The fluxes of the plaquettes of the torus and their opposites are distinct.** -/
+theorem injective_flow_squareTorusPlaquettes {L : ℕ} (hL : 2 ≤ L) :
+    Function.Injective (Sum.elim (fun p ↦ (squareTorusPlaquettes L p).2.flow)
+      fun p ↦ -(squareTorusPlaquettes L p).2.flow :
+        (ZMod L × ZMod L) ⊕ (ZMod L × ZMod L) → (ZMod L × ZMod L) × Bool → ℤ) := by
   have : Fact (1 < L) := ⟨hL⟩
   have h1 : (1 : ZMod L) ≠ 0 := one_ne_zero
-  have hsum : ∑ _p : ZMod L × ZMod L, ‖β‖ = L ^ 2 * ‖β‖ := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul]
-    push_cast
-    ring
-  have hflow : ∀ v : ZMod L × ZMod L, ∑ e, (squarePlaquette v).flow e ^ 2 = 4 := fun v ↦ by
-    rw [Lattice.Path.sum_flow_sq_eq_length _
-      ((card_links_squarePlaquette hL v).trans (length_squarePlaquette v).symm),
-      length_squarePlaquette]
-    rfl
   -- the vertical links determine the plaquette
   have hv : ∀ v w : ZMod L × ZMod L, (squarePlaquette v).flow (w, true) =
       (if w = (v.1 + 1, v.2) then 1 else 0) - if w = v then 1 else 0 := fun v w ↦ by
@@ -324,20 +312,39 @@ theorem exists_vacuum_squareTorus {L : ℕ} [NeZero L] (hL : 2 ≤ L) (hg : 0 < 
       rw [ite_eq_right h6] at h3
       split_ifs at h3 <;> omega
     exact h1 (by simpa using congrArg Prod.fst (h4.symm.trans h5))
-  have hinj : Function.Injective (Sum.elim (fun p ↦ (squareTorusPlaquettes L p).2.flow)
-      fun p ↦ -(squareTorusPlaquettes L p).2.flow :
-        (ZMod L × ZMod L) ⊕ (ZMod L × ZMod L) → (ZMod L × ZMod L) × Bool → ℤ) := by
-    rintro (v | v) (w | w) h
-    · exact congrArg _ (hsame v w h)
-    · exact absurd h (hopp v w)
-    · exact absurd h.symm (hopp w v)
-    · exact congrArg _ (hsame v w (neg_injective h))
+  rintro (v | v) (w | w) h
+  · exact congrArg _ (hsame v w h)
+  · exact absurd h (hopp v w)
+  · exact absurd h.symm (hopp w v)
+  · exact congrArg _ (hsame v w (neg_injective h))
+
+/-- **The vacuum energy of the untruncated `U(1)` theory on the periodic square lattice** of side
+`L ≥ 2`, with the coupling `β` on every plaquette and `20 L² |β| ≤ g²`: the ground state is unique
+up to a factor and has the energy `-L² |β|² / g²` up to `500 (L² |β|)³ / g⁴`. For the
+Kogut–Susskind coupling `β = -1 / (2 g²)` this is `-1 / (4 g⁶)` per plaquette. -/
+theorem exists_vacuum_squareTorus {L : ℕ} [NeZero L] (hL : 2 ≤ L) (hg : 0 < g2) (β : ℂ)
+    (hβ : 20 * (L ^ 2 * ‖β‖) ≤ g2) :
+    ∃ (ε₀ : ℝ) (x₀ : ℓ²((ZMod L × ZMod L) × Bool → ℤ, ℂ)), x₀ ≠ 0 ∧
+      (x₀, (ε₀ : ℂ) • x₀) ∈
+        (u1Hamiltonian (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β) g2).graph ∧
+      ε₀ < g2 / 2 - 13 / 4 * (L ^ 2 * ‖β‖) ∧
+      (∀ (z : ℂ) (x : ℓ²((ZMod L × ZMod L) × Bool → ℤ, ℂ)), x ≠ 0 →
+        (x, z • x) ∈
+            (u1Hamiltonian (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β) g2).graph →
+          z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
+            g2 / 2 - 13 / 4 * (L ^ 2 * ‖β‖) ≤ z.re)) ∧
+      |ε₀ + L ^ 2 * (‖β‖ ^ 2 / g2)| ≤ 500 * (L ^ 2 * ‖β‖) ^ 3 / g2 ^ 2 := by
+  have hsum : ∑ _p : ZMod L × ZMod L, ‖β‖ = L ^ 2 * ‖β‖ := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card, nsmul_eq_mul]
+    push_cast
+    ring
+  have hflow := sum_flow_sq_squarePlaquette hL
   have hne : ∀ v : ZMod L × ZMod L, (squarePlaquette v).flow ≠ 0 := fun v h ↦ by
     have h2 := hflow v
     rw [h] at h2
     simp at h2
   have key := exists_vacuum_u1 (squareTorus L) (squareTorusPlaquettes L) (fun _ ↦ β) hg
-    (by rwa [hsum]) hinj hne
+    (by rwa [hsum]) (injective_flow_squareTorusPlaquettes hL) hne
   rw [hsum] at key
   obtain ⟨ε₀, x₀, h2, h3, h4, h5, h6⟩ := key
   refine ⟨ε₀, x₀, h2, h3, h4, h5, ?_⟩

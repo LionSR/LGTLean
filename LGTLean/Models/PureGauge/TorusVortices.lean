@@ -87,44 +87,11 @@ open GroupElement
 
 variable {G : Type*} [Group G] {L : ℕ}
 
-/-! ### Plaquette relations with defects -/
+/-! ### The torus constraint -/
 
 section Relations
 
 variable {g : (ZMod L × ZMod L) × Bool → G}
-
-/-- The relation of a flat plaquette: the two paths from its lower left to its upper right corner
-have the same holonomy. -/
-theorem plaquette_relation_of_holonomy_eq_one {v : ZMod L × ZMod L}
-    (h : (squarePlaquette v).holonomy g = 1) :
-    g (v, false) * g ((v.1 + 1, v.2), true) = g (v, true) * g ((v.1, v.2 + 1), false) := by
-  rw [holonomy_squarePlaquette, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
-  exact h
-
-/-- If the first `x` plaquettes of the row at height `y` are flat, the vertical link at `x` is the
-vertical link at `0` transported along the rows at heights `y` and `y + 1`. -/
-theorem rowHol_mul_vertical_of_holonomy (y : ZMod L) (x : ℕ)
-    (h : ∀ s < x, (squarePlaquette ((s : ZMod L), y)).holonomy g = 1) :
-    rowHol g y x * g (((x : ZMod L), y), true) = g ((0, y), true) * rowHol g (y + 1) x := by
-  induction x with
-  | zero => simp
-  | succ x ih =>
-    rw [rowHol_succ, rowHol_succ, Nat.cast_succ, mul_assoc,
-      plaquette_relation_of_holonomy_eq_one (h x (Nat.lt_succ_self x)), ← mul_assoc,
-      ih fun s hs ↦ h s (Nat.lt_succ_of_lt hs), mul_assoc]
-
-/-- If the plaquettes of the first `n` rows are flat, the holonomy of the row at height `n`,
-transported to the origin along the column `x = 0`, is the holonomy of the row `y = 0`. -/
-theorem colHol_mul_rowHol_of_holonomy (n : ℕ)
-    (h : ∀ t < n, ∀ s < L, (squarePlaquette ((s : ZMod L), (t : ZMod L))).holonomy g = 1) :
-    colHol g n * rowHol g (n : ZMod L) L = rowHol g 0 L * colHol g n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h' := rowHol_mul_vertical_of_holonomy (n : ZMod L) L (h n (Nat.lt_succ_self n))
-    rw [ZMod.natCast_self] at h'
-    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h', ← mul_assoc,
-      ih fun t ht ↦ h t (Nat.lt_succ_of_lt ht), mul_assoc]
 
 /-- The group identity behind the torus constraint. -/
 private theorem eq_conj_commutator_aux {a b c r u s t r₀ f : G} (ha : a = r₀ * f)
@@ -152,9 +119,9 @@ theorem exists_holonomy_neg_one_eq_conj_commutator [NeZero L]
     Prod.ext (eq_neg_of_add_eq_zero_left hc).symm (eq_neg_of_add_eq_zero_left hc).symm
   have hne : ∀ k < m, (k : ZMod (m + 1)) ≠ m := fun k hk he ↦
     natCast_add_one_ne_zero (L := m + 1) (n := k) (by omega) (by rw [he, hc])
-  have hB := colHol_mul_rowHol_of_holonomy (g := g) m fun t ht s _ ↦
+  have hB := colHol_mul_rowHol (g := g) m fun t ht s _ ↦
     h _ fun he ↦ hne t ht (by rw [hm] at he; exact congrArg Prod.snd he)
-  have hA := rowHol_mul_vertical_of_holonomy (g := g) (m : ZMod (m + 1)) m fun s hs ↦
+  have hA := rowHol_mul_vertical (g := g) (m : ZMod (m + 1)) m fun s hs ↦
     h _ fun he ↦ hne s hs (by rw [hm] at he; exact congrArg Prod.fst he)
   rw [rowHol_succ g (m : ZMod (m + 1)) m] at hB
   rw [hc] at hA
