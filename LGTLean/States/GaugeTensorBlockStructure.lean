@@ -32,16 +32,16 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `rem:LLRRareTensorPr
 (lines 922–937), `rem:Xfreedom` (lines 962–968), `eq:ElementaryBblockDef` (lines 976–993) and
 Proposition `prop:BstructGeneral` (line 1017, proof at lines 2006–2044).
 
-**Scope restriction (one normal block):** the source states Proposition `prop:BstructGeneral`
-for each block `B_j` of a tensor in canonical form II, in the setting of Theorem
-`thm:OnlyFieldGaugeGroup`. Here `B` is one normal tensor and the transformation law
-`eq:BLRTGroupransformation` for it is a hypothesis; for a normal tensor it is the conclusion of
-`LGT.MPS.exists_projective_of_gauge_invariant`. Because only normality of the block is used,
-the change of virtual basis that makes `X` block diagonal (`rem:Xfreedom`) is harmless: it
-preserves normality, while it may destroy canonical form II (`rem:XshangeOfBasisOnlyAfterCF`,
-line 970), which the source's proof would otherwise need. Irreducible representations have
-positive dimension. Equality of representations in the source (`rem:uniqueCoice`) is read as
-equivalence. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+The source states Proposition `prop:BstructGeneral` for each block `B_j` of a tensor in canonical
+form II, in the setting of Theorem `thm:OnlyFieldGaugeGroup`; that statement is in
+`LGTLean/States/GaugeTensorBlockStructureCF.lean`. Here `B` is one normal tensor and the
+transformation law `eq:BLRTGroupransformation` for it is a hypothesis; for a normal tensor it is
+the conclusion of `LGT.MPS.exists_projective_of_gauge_invariant`. Because only normality of the
+block is used, the change of virtual basis that makes `X` block diagonal (`rem:Xfreedom`) is
+harmless: it preserves normality, while it may destroy canonical form II
+(`rem:XshangeOfBasisOnlyAfterCF`, line 970), which the source's proof would otherwise need.
+Irreducible representations have positive dimension. Equality of representations in the source
+(`rem:uniqueCoice`) is read as equivalence. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
 ## Main results
 

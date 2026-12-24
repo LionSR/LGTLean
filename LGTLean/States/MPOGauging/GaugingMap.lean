@@ -44,7 +44,7 @@ The hypotheses are the source's: exact fusion tensors (`eq:fusiontensors`), the 
 associator (`3cocytriv`), the matrices `Z_g` (`eq:Zmatrix`, for the commutation of the local
 operators), and `|v⟩` (`eq:vectore`, of which only the contraction with `W_{g,e}` is used).
 Injectivity of the tensors `T_g` and the group law `U_g U_h = U_{gh}` are not used. The chain has
-at least two sites (`LGT.MPOGauging.Chain`).
+at least two sites (`LGTLean.States.MPOGauging.Chain`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 852–988.
 
