@@ -378,6 +378,7 @@ import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LightCone
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalSchriefferWolff.LocalObservables
+import LGTLean.Net.LocalSchriefferWolff.LocalObservablesOptimality
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.DoubletContraction
