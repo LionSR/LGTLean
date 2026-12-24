@@ -34,9 +34,10 @@ bounded in the operator norm; no ideal norm is needed.
 
 The file states no gauge theory and belongs in QICLean.
 
-*Source.* L. L. Foldy and S. A. Wouthuysen, Phys. Rev. 78 (1950) 29–36, for the transformation as a
-formal series. The convergence for relatively bounded perturbations with these constants is not
-taken from a source.
+*Source.* The transformation that decouples the positive from the negative energies is that of
+L. L. Foldy and S. A. Wouthuysen, Phys. Rev. 78 (1950) 29–36, as described in arXiv:1105.0675,
+`longSWpaper_v5.tex`, line 207; the paper itself was not consulted. The convergence for relatively
+bounded perturbations with these constants is not taken from a source.
 
 ## Main definitions
 

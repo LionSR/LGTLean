@@ -409,6 +409,7 @@ import LGTLean.Net.SchriefferWolff.LowestEnergy
 import LGTLean.Net.SchriefferWolff.NestedCommutators
 import LGTLean.Net.SchriefferWolff.Splitting
 import LGTLean.Net.SchriefferWolff.SplittingBlocks
+import LGTLean.Net.SchriefferWolff.SplittingComparison
 import LGTLean.Net.SchriefferWolff.SplittingInvariance
 import LGTLean.Net.SchriefferWolff.SplittingOrders
 import LGTLean.Net.SchriefferWolff.SplittingSpectral
@@ -478,7 +479,9 @@ import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.Iteration
 import LGTLean.Net.LocalSchriefferWolff.Potential
+import LGTLean.Net.LocalSchriefferWolff.RegionComparison
 import LGTLean.Net.LocalSchriefferWolff.RegionSplitting
+import LGTLean.Net.LocalSchriefferWolff.SecondOrder
 import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
