@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.RepresentationBasisSpinNetwork
+import LGTLean.Realization.RepresentationBasisSpinNetworkBasis
+import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Normalization
 
 /-!
@@ -25,7 +26,10 @@ finitely supported wave functions, the link variable being the normalized Clebsc
   invariant (`LGT.SU2Lattice.spinNetwork_mem_physical`) and span the gauge-invariant subspace
   (`LGT.SU2Lattice.physical_eq_span_spinNetwork`);
 * in the sector of `j` the gauge-invariant states have dimension `Π_v dim Inv_v(j)`
-  (`LGT.SU2Lattice.finrank_physical_inf_labelSector`).
+  (`LGT.SU2Lattice.finrank_physical_inf_labelSector`);
+* the gauge-invariant states have an orthonormal basis of spin-network states for the inner
+  product in which the representation states `|j m n⟩` are orthonormal
+  (`LGT.SU2Lattice.exists_basis_physical_spinNetwork`).
 
 The gauge group is any group `G` mapped into `SL(2, ℂ)` by `D`, in particular `SU(2)` itself. The
 blocks are written in the monomial bases of `LGT.SU2Irreps`, so the intertwiners are tensors in
@@ -42,6 +46,8 @@ arXiv:gr-qc/9411007).
 
 ## Main results
 
+* `LGT.SU2Lattice.exists_basis_physical_spinNetwork` — an orthonormal basis of the
+  gauge-invariant states made of spin-network states.
 * `LGT.SU2Lattice.spinNetwork_mem_physical`, `LGT.SU2Lattice.physical_eq_span_spinNetwork`,
   `LGT.SU2Lattice.finrank_physical_inf_labelSector`, `LGT.SU2Lattice.mem_physical_iff_exists_sum`.
 -/
@@ -91,6 +97,28 @@ theorem finrank_physical_inf_labelSector (j : E → ℕ) :
         labelSector (fun k : ℕ ↦ Fin (k + 1)) V E j : Submodule ℂ _) =
       ∏ v, Module.finrank ℂ (intertwiners Λ (SU2Irreps.irrep D) j v) :=
   RepBasis.finrank_physical_inf_labelSector _ Λ j
+
+/-- **The gauge-invariant states of the untruncated pure `SU(2)` theory have an orthonormal basis
+of spin-network states**, one for every labelling of the links by doubled spins and every choice
+of a basis intertwiner at each vertex. The inner product is the one in which the products of the
+representation states `|j m n⟩`, the basis `LGT.SU2Irreps.linkBasis` of every link, are orthonormal
+(`LGT.RepBasis.blockLabelBasis_eq_tprod`); on every link the reverse link variable is the adjoint
+of the link variable for it (`LGT.SU2Irreps.linkInnerHom_eq_basisInner`). -/
+theorem exists_basis_physical_spinNetwork :
+    ∃ B : Module.Basis (Σ j : E → ℕ, ∀ v,
+        Fin (Module.finrank ℂ (intertwiners Λ (SU2Irreps.irrep D) j v))) ℂ
+        (pureSystem (SU2Irreps.normCoupling D hD) Λ).physical,
+      (∀ p p', ManyBody.basisInner (blockLabelBasis V E SU2Irreps.blockBasis)
+        (B p : PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E) (B p') = if p = p' then 1 else 0) ∧
+      ∀ p : Σ j : E → ℕ, ∀ v,
+          Fin (Module.finrank ℂ (intertwiners Λ (SU2Irreps.irrep D) j v)),
+        ∃ T : ∀ v, VertexIdx Λ (fun k ↦ Fin (k + 1)) p.1 v → ℂ,
+          (∀ v, T v ∈ intertwiners Λ (SU2Irreps.irrep D) p.1 v) ∧
+            (B p : PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E) =
+              RepBasis.spinNetwork _ V E Λ p.1 T :=
+  RepBasis.exists_basis_physical_spinNetwork _ Λ (ρ := fun J a ↦ (SU2Irreps.monoNorm J a : ℂ))
+    (fun J p ↦ by rw [← Complex.ofReal_div]; exact SU2Irreps.blockBasis_apply J p.1 p.2)
+    fun J a ↦ Complex.ofReal_ne_zero.2 (SU2Irreps.monoNorm_pos J a).ne'
 
 end SU2Lattice
 

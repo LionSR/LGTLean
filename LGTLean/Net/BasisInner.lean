@@ -36,6 +36,7 @@ is unsettled, and moves to QICLean together with `ManyBody.LocalNet`.
 * `ManyBody.basisInner_basis` — the basis is orthonormal.
 * `ManyBody.basisInner_self_nonneg`, `ManyBody.basisInner_self_eq_zero_iff` — positive
   definiteness.
+* `ManyBody.linearIndependent_of_basisInner` — orthonormal vectors are linearly independent.
 * `ManyBody.basisInner_map_left` — a `0`–`1` diagonal operator is self-adjoint.
 * `ManyBody.dfinsuppBasis_apply` — the vectors of the basis of a direct sum.
 * `ManyBody.basisInner_dfinsuppBasis` — the inner product of a direct sum is the sum of the
@@ -92,6 +93,14 @@ theorem basisInner_basis [DecidableEq κ] (b : Module.Basis κ ℂ M) (i j : κ)
   rw [basisInner_apply, b.repr_self, Finsupp.sum_single_index (by simp), b.repr_self,
     Finsupp.single_apply]
   simp [eq_comm]
+
+/-- **Vectors orthonormal for the inner product of a basis are linearly independent.** -/
+theorem linearIndependent_of_basisInner (b : Module.Basis κ ℂ M) {α : Type*} [DecidableEq α]
+    {v : α → M} (hv : ∀ i j, basisInner b (v i) (v j) = if i = j then 1 else 0) :
+    LinearIndependent ℂ v := by
+  refine linearIndependent_iff'.2 fun s g hg i hi ↦ ?_
+  have h := congrArg (basisInner b (v i)) hg
+  simpa [hv, hi] using h
 
 /-- The inner product is positive semidefinite. -/
 theorem basisInner_self_nonneg (b : Module.Basis κ ℂ M) (u : M) : 0 ≤ basisInner b u u := by

@@ -217,6 +217,7 @@ import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
+import LGTLean.Realization.RepresentationBasisSpinNetworkBasis
 import LGTLean.Realization.RepresentationBasisGenerators
 import LGTLean.Realization.SU2ClebschGordan
 import LGTLean.Realization.SU2Coupling

@@ -308,7 +308,8 @@ the Peter–Weyl theorem and the Fourier transforms that relate them.
 **Gauge-invariant states and operators.** For any group and connected lattice the
 gauge-invariant states are the functions of the holonomies of the loops at a
 vertex up to conjugation (`LGT.GroupElement.gauge_invariant_iff_loops`);
-spin networks span them in the representation basis. For `U(1)` the
+spin networks span them in the representation basis and give an orthonormal
+basis (`LGT.RepBasis.exists_basis_physical_spinNetwork`). For `U(1)` the
 gauge-invariant operators with finitely many flux transfers are combinations of
 Wilson loops and strings with diagonal coefficients
 (`Models/FluxMatter/InvariantOperators.lean`); for some nonabelian finite groups Wilson
@@ -373,9 +374,6 @@ The notes marked open in `docs/paper-gaps/README.md`:
 - the digital plaquette step for an infinite compact group
   (`zfrc16_stator_plaquette.tex`), whose control starts in a state that is not a
   vector; this is outside the scope of the library.
-
-Not recorded as a gap: an orthonormal spin-network basis for `SU(2)` in the
-inner product of `linkBasis`.
 
 ### 5.3 What comes next
 
