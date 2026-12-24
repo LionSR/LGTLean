@@ -214,7 +214,7 @@ theorem norm_inner_lieStep_iterate_sub_le_volume
   refine (h.norm_inner_lieStep_iterate_sub_le hqE hqV plaq β hop t hplaq hhop hne hD hσ hE hV hχ hU
     hW hs hχ₀ hχ0 hO hμ.le x T hN).trans ?_
   gcongr
-  exact sum_coneWeight_distWeight_mul_le hμ hball (by positivity) hx hm
+  exact sum_coneWeight_distWeight_mul_le hμ (hasBallGrowth_of_graphBall hball) (by positivity) hx hm
     (h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD).nonneg hc₀
     fun a ↦ by simpa using hs a
 
@@ -238,7 +238,7 @@ theorem norm_inner_strangStep_iterate_sub_le_volume {σ₀ : ℝ}
   refine (h.norm_inner_strangStep_iterate_sub_le hqE hqV plaq β hop t hplaq hhop hne hD hσ hE hV hχ
     hU hW hs hχ₀ hχ0 hO hμ.le hσ₀ hσ0 x T hN).trans ?_
   gcongr
-  exact sum_coneWeight_distWeight_mul_le hμ hball (by positivity) hx hm
+  exact sum_coneWeight_distWeight_mul_le hμ (hasBallGrowth_of_graphBall hball) (by positivity) hx hm
     (h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD).nonneg hc₀
     fun a ↦ by simpa using hs a
 

@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FermionFock
+import LGTLean.Realization.FermionMatter
 import LGTLean.Gauge.Forest
 import LGTLean.Net.WeightVectors
 import Mathlib.Analysis.Complex.Circle

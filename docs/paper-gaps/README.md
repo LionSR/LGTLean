@@ -229,7 +229,8 @@ Notes:
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times
-  of order `ν` and later; the conservation laws are not affected.
+  of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
+  conservation laws are not affected.
 - `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
   coefficients of 2007.00668 grow exponentially with the volume, so that the
   quoted theorem needs a protection strength that does as well; coefficients
@@ -402,10 +403,11 @@ Notes:
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
 - `cstwz19_local_observables.tex` (scope restriction, open): the error of a
   product formula on a local observable, `prop:pf-local-obs` of
-  arXiv:1912.08854, is replaced by a different volume-independent bound, for
-  any terms of finite strength, that tends to zero as `N^{-p}` in every
-  dimension but grows exponentially in time; the light cone Hamiltonian of the
-  source is not constructed.
+  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
+  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
+  polynomial in time for finite range and exponential decay, but exponential in
+  time for power laws; the light cone Hamiltonian of the source is not
+  constructed.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

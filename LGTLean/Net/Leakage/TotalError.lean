@@ -29,8 +29,13 @@ every result on the protection of the conservation law can be inserted.
   function of the configuration, such as the value of the Gauss law at one vertex, that only the
   terms in a set `t₀` change. If the part of `U(t) x` with `q ≠ n` has norm at most `η ‖x‖`, then
   that of `𝒮(t/N)^N x` has norm at most `(η² + ε)^{1/2} ‖x‖`.
+* *Violation from that with the cutoff*: if `η` bounds the part with `q ≠ n` of the evolution with
+  the cutoff, it follows with the error of the product formula alone, and no condition on the
+  cutoff, for `𝒮(t/N)^N x` (`ManyBody.ChargeTerms.norm_sub_starProjection_formula_pow_sq_le`), and
+  with the truncation error alone for `U(t) x`
+  (`ManyBody.IsGeneratedBy.norm_sub_starProjection_sq_le_of_le`).
 
-In both cases `ε` does not depend on the volume. The protecting terms are among the diagonal terms
+In all cases `ε` does not depend on the volume. The protecting terms are among the diagonal terms
 `D_i`; their size does not enter the error, but the changes `d_i` do, and with them the number of
 steps `N`.
 
@@ -152,14 +157,14 @@ include hO hz
 `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le`, let the expectation value of `O` in
 the state `U(t) x` differ from a number `z`, such as the expectation value in another theory, by at
 most `η ‖O‖ ‖x‖²`. That in the state `𝒮(t/N)^N x` differs from `z` by at most
-`(η + 4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+`(η + 4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖O‖ ‖x‖²`: the error of `U`, of the
 cutoff and of the product formula. -/
 theorem IsGeneratedBy.norm_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
     ‖z - ⟪(UnitaryFlow.formula W l (t / N) ^ N) x,
         O ((UnitaryFlow.formula W l (t / N) ^ N) x)⟫_ℂ‖ ≤
       (η + (4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
           2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
             Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a)) *
         ‖O‖ * ‖x‖ ^ 2 := by
@@ -172,7 +177,7 @@ theorem IsGeneratedBy.norm_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) 
 number of steps of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le`, the error of
 `ManyBody.IsGeneratedBy.norm_sub_inner_formula_pow_le` is at most `(η + ε) ‖O‖ ‖x‖²`. -/
 theorem IsGeneratedBy.norm_sub_inner_formula_pow_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)
@@ -200,13 +205,13 @@ be a function of the configuration that the terms outside `t₀` do not change, 
 the Gauss law at one vertex, and let the part of the state `U(t) x` with `q ≠ n₀` have norm at most
 `η ‖x‖`. The part of `𝒮(t/N)^N x` with `q ≠ n₀` satisfies
 `‖(1 - P) 𝒮(t/N)^N x‖² ≤ (η² +
-  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖x‖²`. -/
 theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le {μ : ℝ} (hμ : 1 ≤ μ) :
     ‖(UnitaryFlow.formula W l (t / N) ^ N) x - (cutoffSpace fun j ↦ q j = n₀).starProjection
         ((UnitaryFlow.formula W l (t / N) ^ N) x)‖ ^ 2 ≤
       (η ^ 2 + (4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
           2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
             Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a)) *
         ‖x‖ ^ 2 := by
@@ -223,7 +228,7 @@ theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le {μ : ℝ} (hμ 
 and the number of steps of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le`, the
 part of `𝒮(t/N)^N x` with `q ≠ n₀` has norm at most `(η² + ε)^{1/2} ‖x‖`. -/
 theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)
@@ -241,5 +246,82 @@ theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le_of_le {ε : ℝ}
 end Charge
 
 end Total
+
+/-! ### The violation in terms of that of the theory with the cutoff -/
+
+section Cutoff
+
+variable [Fintype τ] [Fintype I] [DecidableRel rel]
+  (h : ChargeTerms b D T c ω r f s rel) (hrel : ∀ a a', rel a a' → rel a' a) {g : ℝ}
+  (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) {t₀ : Set τ} [DecidablePred (· ∈ t₀)]
+  {Q : Type*} {q : κ → Q} {n₀ : Q}
+  (hq : ∀ a ∉ t₀, ∀ j j', b.repr (T a (b j)) j' ≠ 0 → q j' = q j)
+  {U' : UnitaryFlow ℓ²(κ, ℂ)} {x : ℓ²(κ, ℂ)} {t η : ℝ}
+  (hη : ‖U' t x - (cutoffSpace fun j ↦ q j = n₀).starProjection (U' t x)‖ ≤ η * ‖x‖)
+include h hrel hg hq hη
+
+/-- **The violation of a local conservation law by a product formula, independent of the volume.**
+In the situation of `ManyBody.ChargeTerms.norm_inner_sub_inner_formula_pow_le` let `q` be a function
+of the configuration that the terms outside `t₀` do not change, and let `U'` be the evolution with
+heights cut off at `L`. If the part of `U'(t) x` with `q ≠ n₀` has norm at most `η ‖x‖`, that of
+`𝒮(t/N)^N x` satisfies
+`‖(1 - P) 𝒮(t/N)^N x‖² ≤
+  (η² + 2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖x‖²`.
+There is no condition on the cutoff. -/
+theorem ChargeTerms.norm_sub_starProjection_formula_pow_sq_le [DecidableEq τ] [Fintype K]
+    [DecidableEq K] {L : ℕ}
+    {d : I → ℝ} (hd0 : ∀ i, 0 ≤ d i)
+    (hd : ∀ i, ∀ a ∈ r i, ∀ j k, (∀ l, f l j ≤ L) → (∀ l, f l k ≤ L) →
+      b.repr (T a (b k)) j ≠ 0 → |ω i j - ω i k| ≤ d i) {δ : ℝ}
+    (hδ : ∀ a, ∑ i with a ∈ r i, d i ≤ δ) (grpD : I → K) (grp : τ → K)
+    [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] {W : K → UnitaryFlow ℓ²(κ, ℂ)}
+    (hW : ∀ k, IsGeneratedBy b (W k) (∑ i with grpD i = k, D i +
+      ∑ a with grp a = k, ChargeTerms.truncatedTerm b T f s L a))
+    (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s L a))
+    {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p)
+    (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
+    {N : ℕ} (hN : 0 < N) (hN' : 8 * g * γ * |t| ≤ N)
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ L) :
+    ‖(UnitaryFlow.formula W l (t / N) ^ N) x - (cutoffSpace fun j ↦ q j = n₀).starProjection
+        ((UnitaryFlow.formula W l (t / N) ^ N) x)‖ ^ 2 ≤
+      (η ^ 2 + 2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
+        Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a) * ‖x‖ ^ 2 := by
+  obtain ⟨O, hO, hO1, hOP⟩ := h.exists_violation (t₀ := t₀) (n₀ := n₀) hq
+  have h1 := h.norm_inner_sub_inner_formula_pow_le hd0 hd hrel hg hδ grpD grp hW hU' hγ hl hp hS hO
+    hN hN' hx
+  refine sq_le_of_norm_inner_sub_le hOP hη (norm_nonneg _) (h1.trans ?_)
+  exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right
+    (h.formula_constant_nonneg (d := d) hd0 hg hδ hγ p t N t₀) hO1) (sq_nonneg _)
+
+/-- **The violation of a local conservation law without a cutoff, independent of the volume.** Let
+`U` be generated by `H = ∑_i D_i + ∑_a T_a` and `U'` by the Hamiltonian with terms truncated at the
+heights `k + m`, as in `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le_of_le`, and let
+`q` be a function of the configuration that the terms outside `t₀` do not change. If the part of
+`U'(t) x` with `q ≠ n₀` has norm at most `η ‖x‖`, that of `U(t) x` has norm at most
+`(η² + ε)^{1/2} ‖x‖` for the radius `R` and the cutoff of the theorem cited, which do not depend on
+the volume. -/
+theorem IsGeneratedBy.norm_sub_starProjection_sq_le_of_le [Finite ι] {U : UnitaryFlow ℓ²(κ, ℂ)}
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) {k m : ℕ}
+    [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m]
+    (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
+    {χ : ℝ} (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ) {n : ℕ}
+    (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hg0 : 0 ≤ g) {ℓ : τ → ℕ}
+    (hℓ : ∀ a a', rel a a' → ℓ a' ≤ ℓ a + 1) (hℓ₀ : ∀ a ∈ t₀, ℓ a = 0)
+    (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) {R : ℕ} {ε : ℝ} (hε : 0 < ε)
+    (hR : 2 * Real.exp 1 * g * |t| +
+      Real.log (8 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
+    (hm : Real.exp 2 * (χ * |t|) ≤ m)
+    (hm' : Real.log (8 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m) :
+    ‖U t x - (cutoffSpace fun j ↦ q j = n₀).starProjection (U t x)‖ ^ 2 ≤
+      (η ^ 2 + ε) * ‖x‖ ^ 2 := by
+  obtain ⟨O, hO, hO1, hOP⟩ := h.exists_violation (t₀ := t₀) (n₀ := n₀) hq
+  have h1 := hU.norm_inner_sub_inner_truncation_le_of_le (R := R) h hU' hχ0 hχ hn hrel hg0 hg hℓ
+    hℓ₀ hO hx hε hR hm hm'
+  rw [norm_sub_rev] at h1
+  refine sq_le_of_norm_inner_sub_le hOP hη (norm_nonneg _) (h1.trans ?_)
+  gcongr
+  exact mul_le_of_le_one_right hε.le hO1
+
+end Cutoff
 
 end ManyBody

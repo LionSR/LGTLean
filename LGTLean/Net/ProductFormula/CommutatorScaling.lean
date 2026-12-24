@@ -764,7 +764,7 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ] [NormedAlgebra ℝ 𝔸] [Co
   (hl : ∀ k, weight l k ≤ c) {H : 𝔸} {p : ℕ} (hp : 1 ≤ p) (hS : IsOrder (productFormula A l) H p)
 
 omit [Fintype κ] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] in
-private theorem sum_map_abs_mul_eq [Fintype κ] (l : List (ℝ × κ)) (ω : κ → ℝ) :
+theorem sum_map_abs_mul_eq [Fintype κ] (l : List (ℝ × κ)) (ω : κ → ℝ) :
     (l.map fun x ↦ |x.1| * ω x.2).sum = ∑ k, weight l k * ω k := by
   induction l with
   | nil => simp

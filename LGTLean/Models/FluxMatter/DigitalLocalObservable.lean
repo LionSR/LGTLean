@@ -15,7 +15,7 @@ over any grouping of the terms, with links cut off at `|l| ≤ k + r`. For an ob
 `X` of links and vertices and a state of flux at most `k`, the two expectation values at time `T`
 differ by at most `ε ‖O‖` if
 
-* `r ≥ e² χT`, `r ≥ log(16 √n C_R T / ε)`, where `R ≥ 2(1 + e) n χT + log(16 C_X T / ε)`;
+* `r ≥ e² χT`, `r ≥ log(16 √n C_R T / ε)`, where `R ≥ 2 e n χT + log(16 C_X T / ε)`;
 * `N ≥ 8 n χ γ T`, `N ≥ (2 C T^{p+1} / ε)^{1/p}`, where
   `C = 2 γ p! (2 n (χ + δ) γ)^p e^{8nχγT} C_X`
 
@@ -90,7 +90,7 @@ and `𝒮` a product formula of order `p ≥ 1` over the parts. Let `O` be a bou
 set `X` of links and vertices and `d_a` a distance of the terms from `X`. For a state `x` of flux at
 most `k` on every link, `μ ≥ 1`, every `R` and `N ≥ 8 n χ γ |T|`
 `|⟨U(T)x, O U(T)x⟩ - ⟨𝒮(T/N)^N x, O 𝒮(T/N)^N x⟩| ≤ (
-  4 (√n ∑_{d_a < R} c_a |T| (χ|T|)^r/(r+1)! + ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)nχ|T|}/μ^R) +
+  4 (√n ∑_{d_a < R} c_a |T| (χ|T|)^r/(r+1)! + ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μnχ|T|}/μ^R) +
   2 γ p! (2 n (χ + δ) γ)^p |T|^{p+1}/N^p e^{8nχγ|T|} ∑_{a ∩ X ≠ ∅} c_a) ‖O‖ ‖x‖²`,
 with `c_a = 2 |β_p|` for a plaquette and `|t_e|` for a hopping term. -/
 theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
@@ -100,7 +100,7 @@ theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
             (|T| * (χ * |T|) ^ r / (r + 1)!) +
           (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
             GaugeSystem.fluxTermBound Unit β t a) *
-            (|T| * (Real.exp (2 * ((1 + μ) * (n * χ)) * |T|) / μ ^ R))) +
+            (|T| * (Real.exp (2 * (μ * (n * χ)) * |T|) / μ ^ R))) +
         2 * γ * p ! * (2 * (n * χ + n * δ) * γ) ^ p * (|T| ^ (p + 1) / N ^ p) *
           Real.exp (8 * (n * χ) * γ * |T|) *
           ∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
@@ -119,12 +119,12 @@ theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
 independent of the size of the lattice.** The error of
 `LGT.FluxMatter.norm_inner_sub_inner_formula_pow_le` is at most `ε ‖O‖ ‖x‖²` if
 
-* `R ≥ 2(1 + e) n χ|T| + log(16 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`;
+* `R ≥ 2 e n χ|T| + log(16 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`;
 * `r ≥ e² χ|T|` and `r ≥ log(16 √n ∑_{d_a < R} c_a |T| / ε)`;
 * `N ≥ 8 n χ γ |T|` and `N ≥ (2 C |T|^{p+1} / ε)^{1/p}` with
   `C = 2 γ p! (2 n (χ + δ) γ)^p e^{8nχγ|T|} ∑_{a ∩ X ≠ ∅} c_a`. -/
 theorem norm_inner_sub_inner_formula_pow_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -156,7 +156,7 @@ most `(ε Γ(k + r) + 2 e^{-2(r+1)} Γ(k + r + 1)) ‖x‖²`. -/
 theorem abs_tsum_flux_sub_formula_pow_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {w : ℤ → ℝ}
     {Γ : ℕ → ℝ} (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ) (hw : ∀ l, |w l| ≤ Γ l.natAbs) {K' : ℝ}
     (hK4 : K' ≤ 4) (hK : ∀ l, k + r < l → Γ (l + 1) ≤ K' * Γ l) {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -190,7 +190,7 @@ the expectation values in the theory with all fluxes and in the simulation diffe
 `(ε a (k + r)² + 2 e^{-2(r+1)} a (k + r + 1)²) ‖x‖²`. -/
 theorem abs_tsum_electricEnergy_sub_formula_pow_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {a : ℝ}
     (ha : 0 ≤ a) {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (n * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (n * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound Unit β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)

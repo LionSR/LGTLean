@@ -117,8 +117,9 @@ theorem isClosedDerivation_operatorDerivation (hd : Dense (T.domain : Set E)) (h
     rw [mem_graph_operatorDerivation hd]
     intro x y h
     simpa using h
-  mul_mem {X X' Y Y'} hX hY := by
+  leibniz {X Y X' Y'} hX hY := by
     rw [mem_graph_operatorDerivation hd] at *
+    change ∀ x y, _ → (_, (X * Y) y + (X' * Y + X * Y') x) ∈ _
     intro x y h
     have h1 := hX _ _ (hY _ _ h)
     rw [map_add, add_assoc] at h1
@@ -366,6 +367,46 @@ theorem exists_resolvent (hR : 0 < r + Δ) :
   rw [LinearMap.extendOfNorm_eq hdense ⟨_, hn⟩]
   exact ⟨hφ0 w, hφ w⟩
 
+omit hT in
+/-- The operator `a = (T - c) p₀` of `ManyBody.IsSpectralSeparation.exists_inner` against `p₀` and
+`T`: `p₀ a = a p₀ = a`, and `p₀ T x = a x + c p₀ x` on the domain. -/
+theorem apply_inner {a : E →L[ℂ] E} (haT : ∀ x, (p₀ x, a x + (c : ℂ) • p₀ x) ∈ T.graph) :
+    (∀ x, p₀ (a x) = a x) ∧ (∀ x, a (p₀ x) = a x) ∧
+      ∀ {x y}, (x, y) ∈ T.graph → p₀ y = a x + (c : ℂ) • p₀ x := by
+  have hpp : ∀ x, p₀ (p₀ x) = p₀ x := fun x ↦
+    congrArg (fun A : E →L[ℂ] E ↦ A x) hp.isIdempotentElem
+  have hsnd : ∀ {x y z}, (x, y) ∈ T.graph → (x, z) ∈ T.graph → y = z := fun h1 h2 ↦
+    T.mem_graph_snd_inj h1 h2 rfl
+  refine ⟨fun x ↦ ?_, fun x ↦ ?_, fun hxy ↦ hsnd (h.map_mem hxy) (haT _)⟩
+  · have h1 := h.map_mem (haT x)
+    rw [hpp, map_add, map_smul, hpp] at h1
+    exact add_right_cancel (hsnd h1 (haT x))
+  · have h1 := haT (p₀ x)
+    rw [hpp] at h1
+    exact add_right_cancel (hsnd h1 (haT x))
+
+omit hT in
+/-- The reduced resolvent `g` of `ManyBody.IsSpectralSeparation.exists_resolvent` against `p₀` and
+`T`: `g p₀ = 0`, and `g T x = x - p₀ x + c g x` on the domain. -/
+theorem apply_resolvent (hR : 0 < r + Δ) {g : E →L[ℂ] E}
+    (hgT : ∀ x, p₀ (g x) = 0 ∧ (g x, x - p₀ x + (c : ℂ) • g x) ∈ T.graph) :
+    (∀ x, g (p₀ x) = 0) ∧
+      ∀ {x y}, (x, y) ∈ T.graph → g y = x - p₀ x + (c : ℂ) • g x := by
+  have hpp : ∀ x, p₀ (p₀ x) = p₀ x := fun x ↦
+    congrArg (fun A : E →L[ℂ] E ↦ A x) hp.isIdempotentElem
+  refine ⟨fun x ↦ ?_, fun {x y} hxy ↦ ?_⟩
+  · have h1 := hgT (p₀ x)
+    rw [hpp, sub_self, zero_add] at h1
+    exact h.eq_zero_of_mem hR h1.2 h1.1
+  · have h1 := T.graph.sub_mem (T.graph.sub_mem hxy (h.map_mem hxy)) (hgT (y - (c : ℂ) • x)).2
+    rw [Prod.mk_sub_mk, Prod.mk_sub_mk] at h1
+    have h2 := h.eq_zero_of_mem hR (x := x - p₀ x - g (y - (c : ℂ) • x)) (by
+      convert h1 using 2
+      simp only [map_sub, map_smul, smul_sub]
+      abel) (by rw [map_sub, map_sub, hpp, sub_self, (hgT _).1, sub_zero])
+    rw [map_sub, map_smul, sub_eq_zero] at h2
+    rw [h2, sub_add_cancel]
+
 /-- **The inverse of the commutator with an unbounded self-adjoint operator**, of norm at most
 `1 / Δ`. Source: arXiv:1105.0675, `L0inv`, line 931, for matrices. -/
 theorem exists_derivationInverse (hr : 0 ≤ r) (hΔ : 0 < Δ) :
@@ -383,31 +424,8 @@ theorem exists_derivationInverse (hr : 0 ≤ r) (hΔ : 0 < Δ) :
     T.mem_graph_snd_inj h1 h2 rfl
   have hp₀ : (p₀, 0) ∈ (operatorDerivation T).graph := hmem.mpr fun x y hxy ↦ by
     simpa using h.map_mem hxy
-  have hpa : ∀ x, p₀ (a x) = a x := fun x ↦ by
-    have h1 := h.map_mem (haT x)
-    rw [hpp, map_add, map_smul, hpp] at h1
-    exact add_right_cancel (hsnd h1 (haT x))
-  have hap : ∀ x, a (p₀ x) = a x := fun x ↦ by
-    have h1 := haT (p₀ x)
-    rw [hpp] at h1
-    exact add_right_cancel (hsnd h1 (haT x))
-  -- `a` and `g` against `T`
-  have haT' : ∀ {x y}, (x, y) ∈ T.graph → p₀ y = a x + (c : ℂ) • p₀ x := fun hxy ↦
-    hsnd (h.map_mem hxy) (haT _)
-  have hgT' : ∀ {x y}, (x, y) ∈ T.graph → g y = x - p₀ x + (c : ℂ) • g x := by
-    intro x y hxy
-    have h1 := T.graph.sub_mem (T.graph.sub_mem hxy (h.map_mem hxy)) (hgT (y - (c : ℂ) • x)).2
-    rw [Prod.mk_sub_mk, Prod.mk_sub_mk] at h1
-    have h2 := h.eq_zero_of_mem hR (x := x - p₀ x - g (y - (c : ℂ) • x)) (by
-      convert h1 using 2
-      simp only [map_sub, map_smul, smul_sub]
-      abel) (by rw [map_sub, map_sub, hpp, sub_self, (hgT _).1, sub_zero])
-    rw [map_sub, map_smul, sub_eq_zero] at h2
-    rw [h2, sub_add_cancel]
-  have hgp : ∀ x, g (p₀ x) = 0 := fun x ↦ by
-    have h1 := hgT (p₀ x)
-    rw [hpp, sub_self, zero_add] at h1
-    exact h.eq_zero_of_mem hR h1.2 h1.1
+  obtain ⟨hpa, hap, haT'⟩ := h.apply_inner hp haT
+  obtain ⟨hgp, hgT'⟩ := h.apply_resolvent hp hR hgT
   suffices h5 : ∃ L : (E →L[ℂ] E) →L[ℂ] (E →L[ℂ] E),
       IsDerivationInverse p₀ (operatorDerivation T) (r + Δ - r)⁻¹ L by
     rwa [add_sub_cancel_left] at h5

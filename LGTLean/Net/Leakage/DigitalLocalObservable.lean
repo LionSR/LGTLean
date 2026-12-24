@@ -19,7 +19,7 @@ bounds the error of the expectation value of a local observable `O`, independent
 terms and of heights: for a state `x` of heights at most `k` and `N ≥ 8 g γ |t|`
 
 `|⟨U(t)x, O U(t)x⟩ - ⟨𝒮(t/N)^N x, O 𝒮(t/N)^N x⟩| ≤ ‖O‖ (
-  4 (√n C_R |t| (χ|t|)^m/(m+1)! + C₀ |t| e^{2(1+μ)g|t|}/μ^R) +
+  4 (√n C_R |t| (χ|t|)^m/(m+1)! + C₀ |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} C₀) ‖x‖²`
 
 (`ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le`). The constants are those of
@@ -430,13 +430,13 @@ be a product formula of order `p ≥ 1` over the unitary groups of the parts, wi
 
 For a state `x` of heights at most `k`, `N ≥ 8 g γ |t|`, `μ ≥ 1` and any radius `R`,
 `|⟨U(t)x, O U(t)x⟩ - ⟨𝒮(t/N)^N x, O 𝒮(t/N)^N x⟩| ≤ (
-  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖O‖ ‖x‖²`. -/
 theorem IsGeneratedBy.norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪(UnitaryFlow.formula W l (t / N) ^ N) x,
         O ((UnitaryFlow.formula W l (t / N) ^ N) x)⟫_ℂ‖ ≤
       (4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
         2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
           Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a) * ‖O‖ * ‖x‖ ^ 2 := by
   have hdiag : ∀ k, (∑ i, D i) (b k) = ((∑ i, ω i k : ℝ) : ℂ) • b k := fun k ↦ by
@@ -454,12 +454,12 @@ theorem IsGeneratedBy.norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 �
 situation of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le` the error is at most
 `ε ‖O‖ ‖x‖²` if
 
-* `R ≥ 2(1 + e) g|t| + log(16 ∑_{a ∈ t₀} c_a |t| / ε)`;
+* `R ≥ 2 e g|t| + log(16 ∑_{a ∈ t₀} c_a |t| / ε)`;
 * `m ≥ e² χ|t|` and `m ≥ log(16 √n ∑_{ℓ_a < R} c_a |t| / ε)`;
 * `N ≥ 8 g γ |t|` and `N ≥ (2 C |t|^{p+1} / ε)^{1/p}` with
   `C = 2 γ p! (2(g + δ)γ)^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a`. -/
 theorem IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)
@@ -485,7 +485,7 @@ be a real function of the configuration with `|w| ≤ G(max_{i ∈ X} f_i)` for 
 heights and an increasing `G ≥ 0`, and let the terms outside `t₀` change neither `w` nor the heights
 in `X`. With `Λ = k + m`, the expectation values of `w` in the states `U(t) x` and `𝒮(t/N)^N x`
 differ by at most
-`(4 G(Λ) (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+`(4 G(Λ) (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   |X| ∑_{l > m} G(k + l) ((χ|t|)^l/l!)² +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a G(Λ)) ‖x‖²`. -/
 theorem IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le {w : κ → ℝ} {X : Finset ι} {G : ℕ → ℝ}
@@ -496,7 +496,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le {w : κ → ℝ} {X : Fin
     |∑' j, w j * ‖U t x j‖ ^ 2 -
         ∑' j, w j * ‖(UnitaryFlow.formula W l (t / N) ^ N) x j‖ ^ 2| ≤
       (4 * G (k + m) * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+          (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
         X.card * ∑' l, G (k + (m + 1 + l)) * ((χ * |t|) ^ (m + 1 + l) / (m + 1 + l)!) ^ 2 +
         2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
           Real.exp (8 * g * γ * |t|) * (∑ a with a ∈ t₀, c a) * G (k + m)) * ‖x‖ ^ 2 := by
@@ -523,7 +523,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_formula_pow_le_of_le {w : κ → ℝ} {X
     {G : ℕ → ℝ} (hG0 : 0 ≤ G 0) (hG : Monotone G) (hw : ∀ j, |w j| ≤ G (X.sup fun i ↦ f i j))
     (hX : ∀ i ∈ X, ↑(s i) ⊆ t₀)
     (hwT : ∀ a ∉ t₀, ∀ l j, b.repr (T a (b l)) j ≠ 0 → w j = w l) {ε K' : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)

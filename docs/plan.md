@@ -518,9 +518,9 @@ or replaces that declaration, and does not put a second one beside it.
 | 15 | `Net/LocalNet`, `Net/SiteAlgebras`, `Net/GeneratedNet`, `Net/TensorSites`, `Net/MatrixNet` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
-| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
-| 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
+| 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionSplitting`, `SeveralCharges`, `Weights`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
+| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
+| 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 23 | `Rep/MatrixRepresentation`, `Realization/SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
@@ -1224,6 +1224,15 @@ Stage 9:
   `U(1)` and `SU(2)` with fermions (`Models/FluxMatter/Trotter.lean`,
   `Models/SU2Lattice/Trotter.lean`) and the pure `U(1)` theory in a background field
   (`Models/PureFlux/Trotter.lean`)
+- [x] any order `p` without a cutoff, for any number of parts: energies of commuting charges, bounded
+  from below or not, and bounded terms that change them by bounded amounts, on states with moments
+  of order `p` of the derivatives of the energies
+  (`ManyBody.ChargeSteps.norm_sub_formula_pow_le`, `norm_sub_suzuki_pow_le`,
+  `Net/ProductFormula/ChargeOrder.lean`, from `WeightedBracket.lean`, `Weights.lean`,
+  `PowerMoments.lean`, `UnboundedOrder.lean`; move to QICLean); lattice gauge theory with fermions
+  (`GaugeSystem.IsUnitary.norm_sub_formula_pow_untruncated_le`,
+  `Reduction/Digital/UntruncatedOrder.lean`) with `U(1)` and `SU(2)` as instances
+  (`Models/*/UntruncatedOrder.lean`); the error is proportional to the volume
 - [x] the digital algorithm of 1804.02082 in three dimensions, stated for every `d` (lines
   236–437, 501–525): on the periodic lattice `(ℤ_L)^d`, `L` even, with one control in every even
   cube, moved by one site for the odd cubes, the plaquettes of one plane and one parity use
@@ -1253,9 +1262,17 @@ Stage 9:
   (`GaugeSystem.IsUnitary.norm_inner_lieStep_iterate_sub_le_volume`,
   `norm_inner_strangStep_iterate_sub_le_volume`, `Reduction/Digital/UntruncatedLocalObservable.lean`)
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
-- [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
-  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, on states and in local observables without a cutoff
+- [x] product formulas of any order for local observables with an error proportional to the volume of
+  the light cone times `|t|^{p+1}/N^p`, for potentials on a net over any set of sites and with
+  constants independent of the finite region: polynomial in time on a graph
+  (`ProductFormula.norm_heisenberg_productFormula_pow_sub_le_of_graph`), for power laws `α > d` with
+  an exponential dependence on time (`…_of_powerLaw`), with on-site terms of any size
+  (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
+  `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
+  Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
+- [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
+  arXiv:1912.08854, `prop:pf-local-obs` (`cstwz19_local_observables.tex`); time-dependent
+  Hamiltonians; unbounded parts at order greater than two in local observables without a cutoff
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2153,8 +2170,25 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.WindowTerms.exists_linear_protection_formula`, `Reduction/Digital/ProtectedSimulation.lean`)
   and for `U(1)` with unbounded flux (`LGT.FluxMatter.exists_linear_protection_formula`,
   `Models/FluxMatter/ProtectedSimulation.lean`)
-- [ ] a number of steps that does not grow with the strength `λ` of the protection, by a product
-  formula in the frame rotating with it; the number of steps is now proportional to `λ max a_v`
+- [x] the linear protection independent of the volume, for `U(1)` with unbounded flux and any net,
+  with the truncation error of the local violation in place of that of the state
+  (`LGT.WindowTerms.exists_linear_protection_local`,
+  `LGT.FluxMatter.exists_linear_protection_local`), and in the simulation for any cutoff
+  (`exists_linear_protection_formula`)
+- [x] a number of steps that does not grow with the strength of a protection: gauge transformations
+  between the steps, without a penalty. In any C*-algebra, for a conserved quantity
+  (`Net/ProductFormula/SymmetryProtection.lean`) and for local observables
+  (`Net/ProductFormula/InterlacedObservable.lean`), with constants that do not depend on the number
+  of terms, `N` proportional to `T²/ε`; the angles need to protect every term by itself
+  (`LocalInterlacing.lean`), and finite groups that need not commute act at the sites with a period
+  that depends on the number of colours only (`LocalGroupProtection.lean`); for unbounded diagonal
+  terms with a cutoff (`Net/Leakage/RotatedSimulation.lean`, `RotatedLocalObservable.lean`), for
+  any net with Gauss laws (`Reduction/Digital/RotatedSimulation.lean`,
+  `RotatedLocalObservable.lean`), and for `U(1)` with unbounded flux and the truncation error
+  included (`Models/FluxMatter/RotatedSimulation.lean`). The files of `Net` move to QICLean
+- [ ] exponentially long protection by `M` steps in a period: the Floquet expansion of
+  `Net/LocalSchriefferWolff/Driven.lean` with the primitive of mean zero, which is covariant under
+  the rotation
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation
@@ -2185,7 +2219,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`SplittingBlocks.lean`, `SplittingSpectral.lean`); parts of a spectrum in a Banach algebra, by
   Rosenblum's theorem (`Sylvester.lean`, `SplittingSylvester.lean`); effective generators of
   dissipative evolutions with an error bound (1205.5440; `EffectiveGenerator.lean`)
-- [ ] the transformation for a perturbation bounded relative to `H₀`
+- [x] the transformation for a perturbation in a Banach bimodule, with the constants of the bounded
+  case, by the square-zero extension (`Net/SchriefferWolff/Bimodule.lean`), and for a symmetric
+  perturbation bounded relative to an unbounded self-adjoint `H₀` with one block of bounded energy:
+  `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
+  theorem, and only the part that couples the blocks has to be small
+  (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
+- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
+  hopping grows with the occupation
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2219,7 +2260,39 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   energy (`Net/Leakage/EnergyBound.lean`, `Models/FluxMatter/GaussProtectionEnergy.lean`); the
   threshold of the linear penalty must grow with the flux (`Net/Leakage/Resonance.lean`,
   `Models/FluxMatter/GaussProtectionResonance.lean`)
-- [ ] infinite sets of sites; the electric energy as a derivation in the iteration
+- [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
+  the driven version in finite regions of any set of sites, with constants and effective potentials
+  that do not depend on the region, for norms with any submultiplicative weight; the
+  Lieb–Robinson bounds of `Net/LiebRobinson.lean` and `Net/OnSitePropagation.lean` from one lemma
+- [x] the infinite-volume limit: the quasi-local algebra, the dynamics of a potential with a finite
+  norm as a strongly continuous group of automorphisms with the derivation `Σ_Z i[Φ_Z, ·]` as
+  generator, the transformation as an automorphism that intertwines the dynamics, local observables
+  and local charges, and the solution of the commutator equation for `N` given in finite regions
+  (`Net/QuasiLocal.lean`, `Net/QuasiLocalDynamics.lean`,
+  `Net/LocalSchriefferWolff/InfiniteDynamics.lean`, `InfiniteVolume.lean`, `InfiniteSolutions.lean`)
+- [x] the local transformation from a splitting `𝒟_Z`, `𝒮_Z` region by region only: any bounded
+  projections `𝒟_Z`, invertible instead of unitary transformations without an adjoint, regions on
+  which the commutator equation is not solved, and the comparison with the splittings of one algebra
+  (`Net/LocalSchriefferWolff/Iteration.lean`, `Theorem.lean`, `RegionSplitting.lean`)
+- [x] several commuting charges `λ Σ_i ω_i Q_i` with incommensurate coefficients (1910.03584 lines
+  1495–1546): under a nonresonance condition of finite order an effective Hamiltonian that commutes
+  with every `Q_i`, and under a Diophantine condition with exponent `τ` conservation of every `Q_i`
+  for a time `exp(c λ^{1/(τ+1)})`; the linear protection of the Gauss laws with real coefficients
+  from the same splitting (`Net/LocalSchriefferWolff/SeveralCharges.lean`,
+  `Reduction/GaussPenaltyConservation.lean`)
+- [x] no constant independent of the volume in the bound of 1509.05386, line 838, for a local
+  observable under the effective Hamiltonian (`LocalObservablesOptimality.lean`)
+- [x] general decay of the interaction: any submultiplicative weight `w(Z) ≥ e^{κ |Z|}`, and for
+  terms on at most `k` sites any submultiplicative weight, such as a power law in the diameter, with
+  no loss of the exponent; an exponential in the number of sites is necessary for the resulting
+  terms (`Net/LocalSchriefferWolff/Weights.lean`)
+- [ ] an exponential decay in the diameter alone for terms that fill balls of `ℤ^d`, `d ≥ 2`, which
+  needs another grouping of the commutators
+- [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
+  the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
+- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
+  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
+  derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
@@ -2304,6 +2377,13 @@ aside):
   state of definite charge (`TwoBlockProjection.lean`, `ChargeBCS.lean`), and `lemma:expect` (line
   2459), the vacuum expectation value of four pairing exponentials (`PairingExpectation.lean`)
 - [ ] after these: the staggered `SU(2)` state on the square lattice
+- [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
+  as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
+  of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
+  `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
+- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
+  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);

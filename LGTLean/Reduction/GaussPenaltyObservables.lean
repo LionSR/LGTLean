@@ -58,6 +58,7 @@ theorem flow_linear_mem (c : V → ℤ) {S₀ : Finset V} {B : A} (hB : B ∈ �
     exact (𝔄.closure.region {v}).smul_mem (𝔄.region_le_closure _ (hG.mem_region v)) _
   · rwa [disjoint_singleton_left, not_not, ← singleton_subset_iff] at hv
 
+omit [DecidableEq V] in
 /-- **Local observables under the linear protection.** Let `H` be a sum of terms on connected
 regions of a graph, `n ≥ 1`, `λ ≥ n λ₁` and `0 < μ < κ' < κ₀`. Then there is a self-adjoint `D̂` on
 connected regions with `[Σ_v c_v G_v, D̂_Z] = 0` and `‖D̂‖_{κ'} ≤ 3 ‖H‖_{κ₀}` such that for every
@@ -72,38 +73,43 @@ theorem exists_local_approx {H : Finset V → A} (hH : IsLocal 𝔄 H) (hHs : st
     ∃ D' : Finset V → A, IsLocal 𝔄.closure D' ∧ star D' = D' ∧ SupportedOn (IsConnectedIn Γ) D' ∧
       (∀ Z, Commute (∑ v, (c v : ℝ) • G v) (D' Z)) ∧ localNorm κ' D' ≤ 3 * localNorm κ₀ H ∧
       ∀ {S₀ : Finset V} {b : ℝ} {d : ℕ},
-        (∀ y ∈ S₀, ∀ r : ℕ, (#(graphBall Γ y r) : ℝ) ≤ b * (1 + r) ^ d) →
+        HasBallGrowth Γ S₀ b d →
         ∀ B ∈ 𝔄.region S₀, ∀ t,
           ‖flow (lam • ∑ v, (c v : ℝ) • G v + total H) t B -
               flow (lam • ∑ v, (c v : ℝ) • G v + total D') t B‖ ≤
             4 * ‖B‖ * localNorm κ₀ H * (2 * Real.pi / lam + |t| * (1 / 2) ^ n) *
               (#S₀ * coneVolume b μ d (lrVelocity (3 * localNorm κ₀ H) κ' μ * |t|)) := by
+  classical
   have hκ' : 0 ≤ κ' := (hμ0.trans hμ).le
   set C := hG.linearSolution c with hC
   have hstar : C.IsStar := hG.isStar_linearSolution c
   have hs : n * C.scale H κ₀ κ' ≤ lam :=
-    (mul_le_mul_of_nonneg_left (scale_le_protectionScale C H h) (Nat.cast_nonneg _)).trans hlam
+    mul_scale_le_of_protectionScale one_pos (by ring) C.toLocalSplitting H h (by rwa [one_mul])
   have hu : ∀ Z₁ Z₂, IsConnectedIn Γ Z₁ → IsConnectedIn Γ Z₂ → ¬Disjoint Z₁ Z₂ →
       IsConnectedIn Γ (Z₁ ∪ Z₂) := fun _ _ ↦ IsConnectedIn.union
   have hHl : IsLocal 𝔄.closure H := fun Z ↦ 𝔄.region_le_closure Z (hH Z)
-  obtain ⟨h1, h2⟩ := localNorm_parts_le C κ₀ H
+  obtain ⟨h1, h2⟩ := localNorm_parts_le C.toLocalSplitting κ₀ H
   have h3 := localNorm_nonneg κ₀ H
-  have h4 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag (H Z))
-  have h5 := localNorm_nonneg κ₀ (fun Z ↦ C.diag (H Z))
+  have h4 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
+  have h5 := localNorm_nonneg κ₀ (fun Z ↦ C.diag Z (H Z))
   refine ⟨C.diagPot lam H n, C.isLocal_diagPot 𝔄.isClosed_closure hHl n, hstar.star_diagPot hHs n,
-    (C.supportedOn_pairPot hP hu n).1, C.commute_diagPot n,
-    (LocalSplitting.localNorm_diagPot_le hl hκ' h hn hs).trans (by linarith),
+    (C.supportedOn_pairPot hP hu n).1,
+    fun Z ↦ C.commute_diagPot 𝔄.isClosed_closure hHl n (Subset.refl Z),
+    (C.localNorm_diagPot_le_add hl hκ' h hn hs).trans (by linarith),
     fun {S₀ b d} hball B hB t ↦ ?_⟩
   have hω := isSlowWeight_distWeight (Γ := Γ) hμ0.le S₀
-  refine (CommutatorSolution.norm_flow_sub_flow_effective_le hstar (hG.isSelfAdjoint_linear c)
-    𝔄.isClosed_closure hHl hHs hl hκ' h hn hs hω hμ hP hu (hG.flow_linear_mem c hB) t).trans ?_
+  have h0 := CommutatorSolution.norm_flow_sub_flow_effective_le (Λ := univ) hstar
+    (hG.isSelfAdjoint_linear c) 𝔄.isClosed_closure hHl hHs hl hκ' h hn hs (.of_finite _ _ _) hω hμ
+    hP hu (hG.flow_linear_mem c hB) t
+  rw [totalOn_univ, totalOn_univ] at h0
+  refine h0.trans ?_
   have h6 := (coneSum_mono hω.nonneg (mul_le_mul_of_nonneg_right
-    (lrRate_mono (show localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-      localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z)) ≤ 3 * localNorm κ₀ H by linarith) hμ)
+    (lrRate_mono (show localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+      localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 3 * localNorm κ₀ H by linarith) hμ)
         (abs_nonneg t))).trans
-      (coneSum_lrRate_le (by positivity) hμ0 hμ hball t)
-  have h7 := coneSum_nonneg hω.nonneg (lrRate (localNorm κ₀ (fun Z ↦ C.diag (H Z)) +
-    localNorm κ₀ (fun Z ↦ H Z - C.diag (H Z))) κ' μ * |t|)
+      (coneSum_lrRate_le (by positivity) hμ0 hμ hball univ t)
+  have h7 := coneSum_nonneg (Λ := univ) hω.nonneg (lrRate (localNorm κ₀ (fun Z ↦ C.diag Z (H Z)) +
+    localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z))) κ' μ * |t|)
   have hπ := Real.pi_pos
   calc _ ≤ 2 * ‖B‖ * (2 * localNorm κ₀ H) * (4 * (Real.pi / 2) / lam + |t| * (1 / 2) ^ n) *
         (#S₀ * coneVolume b μ d (lrVelocity (3 * localNorm κ₀ H) κ' μ * |t|)) :=
