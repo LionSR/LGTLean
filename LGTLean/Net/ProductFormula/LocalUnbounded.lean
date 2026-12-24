@@ -244,7 +244,8 @@ theorem commutantDist_boundedFlow_le [Fintype τ] {ω : τ → ℝ} (hω : ∀ a
     commutantDist (S a) ((boundedFlow _ h.isSymmetric_sum).conj t O) ≤
       K * Real.exp (2 * J * |t|) * ω a := by
   rw [conj_boundedFlow]
-  exact commutantDist_flow_le h.selfAdjoint h.commute h.far hω hK
+  exact commutantDist_flow_le h.selfAdjoint h.commute
+    (fun a b hb _ hC ↦ lie_mem_centralizer (h.far a b hb) hC) hω hK
     (fun a ↦ (Finset.sum_le_sum fun b _ ↦
       mul_le_mul_of_nonneg_right (h.norm_le b) (hω b)).trans (hJω a)) hO a t
 

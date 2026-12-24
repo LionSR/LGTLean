@@ -402,10 +402,11 @@ Notes:
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
 - `cstwz19_local_observables.tex` (scope restriction, open): the error of a
   product formula on a local observable, `prop:pf-local-obs` of
-  arXiv:1912.08854, is replaced by a different volume-independent bound, for
-  any terms of finite strength, that tends to zero as `N^{-p}` in every
-  dimension but grows exponentially in time; the light cone Hamiltonian of the
-  source is not constructed.
+  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
+  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
+  polynomial in time for finite range and exponential decay, but exponential in
+  time for power laws; the light cone Hamiltonian of the source is not
+  constructed.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
