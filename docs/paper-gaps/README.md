@@ -270,10 +270,11 @@ Notes:
   equivalence with the fermionic theory is proved for the corrected sign,
   with the additive constant that the source drops.
 - `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
-  fermionic states of arXiv:1710.11013 and the probability density of the
-  gauge field are formalized for a finite group on a finite lattice; the
-  source treats compact groups with the Haar measure as well. The covariance
-  of the states in a background field holds for every group.
+  fermionic states of arXiv:1710.11013, the probability density of the gauge
+  field and the averages for Wilson loops and mesons are formalized for every
+  compact group with its Haar measure on a finite lattice. Electric operators
+  are formalized as convolutions with integrable functions; the electric energy
+  of the source is unbounded for an infinite group and is not covered.
 - `zbwc15_gaussian_vacuum.tex` (local correction, resolved): in Statement
   `th:gauss` of arXiv:1507.08837 the Gaussian state must have a nonzero vacuum
   amplitude; without it a Gaussian state such as `b†b†|Ω⟩` can carry charge.
@@ -281,7 +282,19 @@ Notes:
   matrix of the Gaussian map in arXiv:1710.11013 (lines 465–471) and
   arXiv:1507.08837 (`eq:Gaussian_map`) has `M_D + Γ_in`, not `M_D - Γ_in`, for
   the covariance matrices as defined there; the overlap formula of the first
-  source agrees with the corrected sign.
+  source agrees with the corrected sign. The momentum-space form is included.
+- `zbwc15_bcs_vacuum_amplitude.tex` (local correction, resolved): the pairing
+  function `g = β/α` of the BCS form of arXiv:1507.08837 (`BCSfuncs0`) needs a
+  nonzero vacuum amplitude, which can fail for a nonzero state with complex
+  parameters; the product form with `α` and `β` is proved without it.
+- `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
+  rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
+  must invert the electric field of the links that it reverses; with the printed
+  rule the Statement at line 1472 is false.
+- `zbwc15_translation_condition.tex` (false source, open): the condition `eqtau`
+  of arXiv:1507.08837 (lines 637–640) is not necessary for translation
+  invariance, and by a numerical computation the family of Statement
+  `th:Tmatrix` is not the most general one.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
   the invariance under left ones (line 136). This needs `D(G)` closed under
@@ -341,6 +354,12 @@ Notes:
   coefficients and both norm bounds on the remainder; the remainder as a sum of
   integrals is not stated. Trotter error with commutator scaling is proved with
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
+- `cstwz19_local_observables.tex` (scope restriction, open): the error of a
+  product formula on a local observable, `prop:pf-local-obs` of
+  arXiv:1912.08854, is replaced by a different volume-independent bound, for
+  any terms of finite strength, that tends to zero as `N^{-p}` in every
+  dimension but grows exponentially in time; the light cone Hamiltonian of the
+  source is not constructed.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

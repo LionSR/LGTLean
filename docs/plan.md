@@ -846,19 +846,19 @@ Stage 9:
   `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
   circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
   approximate `e^{−iHt}` within the Trotter bound
-  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for a matrix gauge
-  system of Jordan–Wigner fermions given as hypothesis
+  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for every matrix
+  gauge system of Jordan–Wigner fermions with the data `LGT.Digital.HasDigitalStep`
 - [x] the complete digital time step is unconditional for staggered fermions with a character
   of a finite group on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le`,
-  `tendsto_digitalStep_pow_mul_attachKet`, `Models/FiniteGroupFermion/Digital.lean`): the gauge
+  (`LGT.FiniteGroupFermion.hasDigitalStep`, `Models/FiniteGroupFermion/Digital.lean`, with
+  `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`): the gauge
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
   (`LGT.GroupElement.matrixSystem`, `Realization/GroupElementMatrix.lean`), and the magnetic term
   carries both orientations, `λ(Tr U_□ + Tr U_□†)` with one control
 - [x] the hop back is the adjoint of the hop forward on the configuration matrices; the parts and
   the Hamiltonian are Hermitian for real `λ_E`, `M` and Hermitian `Π`; the Trotter bound
   `EqSuzuki1` with factor one, `t²/(2n) Σ‖[H_j, H_k]‖`
-  (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq`,
+  (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian`,
   `Reduction/Digital/Hermitian.lean`, `Realization/GroupElementMatrixAdjoint.lean`)
 - [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
   give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
@@ -879,9 +879,8 @@ Stage 9:
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
   `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 193–205, `LGT.Matter.twist`); the complete step is
   unconditional on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.Colour.tendsto_digitalStep_pow_mul_attachKet`); for unitary `D` the
-  parts are Hermitian and the `t²/(2n)` bound holds
-  (`norm_digitalStep_pow_mul_attachKet_sub_le_sq`); appendix B with `N_x = |s_x|` and
+  (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
+  parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
 - [x] `IsLadder`, `IsPhased` and the hop lemmas moved to their layers (`Net/LadderPhase.lean`;
@@ -957,6 +956,23 @@ Stage 9:
   `(ℤ_L)^d` the error of `N` steps of `𝒮₄` is at most
   `(24/5)(7/3)^5 |t|^5/N^4 (2(4d+2)J)^4 J (d²+d+1) L^d`
   (`LGT.FiniteGroupFermion.norm_suzukiFour_sub_exp_le_hypercubic`)
+- [x] Trotter error of a local observable in the Heisenberg picture, for a formula of any order and
+  terms of finite strength `g` that commute unless related: at most
+  `2c p! (2gc)^p |t|^{p+1}/N^p e^{8gc|t|} ‖O‖ ∑_{a ∈ s} ‖h_a‖`, `s` the terms that do not commute
+  with `O`, independent of the volume (`ProductFormula.norm_heisenberg_productFormula_pow_sub_le`,
+  `Net/ProductFormula/LocalObservable.lean`; `cstwz19_local_observables.tex`); Wilson loops and
+  meson strings of a Kogut–Susskind model (`KogutSusskind.norm_heisenberg_wilsonLoop_le`,
+  `norm_heisenberg_fermionHopping_le`, `norm_heisenberg_suzuki_wilsonLoop_le_unitaryBond`,
+  `Reduction/Digital/TrotterLocalObservable.lean`)
+- [x] product formulas for `A + B` with `A` self-adjoint and unbounded and `B` bounded, of first and
+  second order, on states in the domain of `A`, from relative bounds of the nested commutators on an
+  invariant core (`Net/ProductFormula/GeneratorGraph.lean`, `Unbounded.lean`, move to QICLean); the
+  electric and magnetic energies of the pure `U(1)` theory with no cutoff of the fluxes
+  (`LGT.PureFlux.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le`,
+  `Models/PureFlux/Trotter.lean`)
+- [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
+  `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts with matter, for `SU(2)`, and at
+  order greater than two; one bound for truncation, Trotter error and gauge violation together
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1848,8 +1864,14 @@ aside):
   `T`, the gauged Gauss law at even and odd vertices for any group
   (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
   with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
-- [ ] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
-  lattice (Statements at lines 1472 and 1496)
+- [x] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
+  lattice (Statements at lines 1472 and 1496): symmetries of a fermionic PEPS under an isomorphism
+  of any lattice and of the gauged state of any compact group
+  (`States/PEPS/Fermionic/Symmetry.lean`, `SymmetryCompact.lean`, `GaussianSymmetry.lean`,
+  `Realization/CompactLatticeSymmetry.lean`), and the `U(1)` state on an even torus
+  (`Examples/PEPS/GaussianU1Torus.lean`); the rotation of the electric field corrected
+  (`zbwc15_rotation_electric_field.tex`), the condition `eqtau` is not needed
+  (`zbwc15_translation_condition.tex`)
 - [x] states of matter and gauge field as families of matter states in background fields,
   `|Ψ⟩ = Σ_𝒢 ψ(𝒢) ⊗ |𝒢⟩`, for a finite group: gauge invariance is covariance of `ψ`, and Wilson
   loops, mesons and electric operators are averages over `p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Z`
@@ -1864,7 +1886,12 @@ aside):
   1710.11013 as an instance (`States/PEPS/Fermionic/Gaussian.lean`), with necessary and sufficient
   invariance conditions on `T - Tᵀ` and `B`, for any finite graph and any representations; phases
   on the modes (`GaussianAbelian.lean`)
-- [ ] gauged fermionic PEPS for compact groups, with the Haar integral
+- [x] gauged fermionic PEPS for compact groups, with the Haar integral: links `L²(G^E; Λ)`, gauge
+  invariance, Wilson loops, mesons and electric convolution operators as averages over the density
+  `p(𝒢)`, the determinant formula for Gaussian states (`Realization/FibreOperator.lean`,
+  `Realization/Compact*.lean`, `States/PEPS/Fermionic/GaugedCompact.lean`); `U(1)` and `SU(2)`
+  (`Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`)
+- [ ] the unbounded electric energy of these states (`zc17_gauged_fermionic_peps.tex`)
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -1879,10 +1906,15 @@ aside):
   `overlap`), with the constant of the norm, the output covariance matrix and the pure gauge case;
   gauge invariance of `p(𝒢)` (`Gauged.lean`); the `ℤ₃` illustration of `appf`
   (`Examples/PEPS/GaussianZ3.lean`)
-- [ ] the momentum-space map of 1507.08837 (`eq:Gaussian_map`)
-- [ ] after these: the `U(1)` and `SU(2)` states on the square lattice, and the paired form of the
-  globally invariant state with its explicit coefficients (1507.08837, `th:dispersion`,
-  `th:BCScoeff`, `th:unpaired`, lines 991–1035)
+- [x] the momentum-space map of 1507.08837 (`eq:Gaussian_map`) for any finite abelian group of
+  translations and any number of modes at a site (`Realization/FermionGaussian/BlockCirculant.lean`,
+  `Momentum.lean`); with one physical mode, every nonzero contraction of translation-invariant
+  pairing states is `∏ (α + β ψ†_k ψ†_{-k})|Ω⟩`, with `g = β/α` when the vacuum amplitude is
+  nonzero (`PairingContraction.lean`, `BCS.lean`, `MomentumBCS.lean`), and `P, R, I` in terms of
+  `α, β` (`MomentumCovariance.lean`; `zbwc15_bcs_vacuum_amplitude.tex`)
+- [ ] after these: the staggered `SU(2)` state on the square lattice, and the explicit coefficients
+  of the paired form of the `U(1)` state (1507.08837, `th:dispersion`, `th:BCScoeff`,
+  `th:unpaired`, lines 991–1035; `α(k)` and `β(k)` checked numerically)
 - the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
   `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
   `claude/happy-albattani-miwr7n`, and the digital scheme, the quantum double and the elimination of
