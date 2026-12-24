@@ -59,7 +59,7 @@ estimate is first proved for bounded ones
 section `sec:boson_fermion_trotter`, lines 1187–1383, combine truncation and product formulas for
 bosons coupled to fermions, with asymptotic bounds; for lattice gauge theories they use another
 algorithm (section `sec:sim_LGT`, lines 1094–1135). Childs, Su, Tran, Wiebe and Zhu,
-arXiv:1912.08854, `theory.tex`, lines 268–291, for the product formula. The explicit total bound,
+arXiv:1912.08854, `theory.tex`, lines 269–290, for the product formula. The explicit total bound,
 for any order and without the norms of the `D_i`, is in neither.
 -/
 

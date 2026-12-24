@@ -50,7 +50,7 @@ direction.
 954–971 (`thm:truncate_ham`) for the truncation, and lines 1187–1383 for the combination with
 product formulas, there for bosons coupled to fermions and with asymptotic constants; for lattice
 gauge theories the source uses another algorithm (lines 1094–1135). Childs, Su, Tran, Wiebe and Zhu,
-arXiv:1912.08854, `theory.tex`, lines 268–291, for the product formula. The bound for lattice gauge
+arXiv:1912.08854, `theory.tex`, lines 269–290, for the product formula. The bound for lattice gauge
 theories is in neither.
 
 ## Main definitions

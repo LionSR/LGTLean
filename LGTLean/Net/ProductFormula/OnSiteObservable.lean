@@ -48,7 +48,7 @@ seminorm `ψ(X) = sup_z ‖[X, z]‖`, `z` running through the path of `O` under
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`local-observable.tex`, and `app.tex`, lines 199–310, for local observables of Hamiltonians with
+`local-observable.tex`, and `app.tex`, lines 198–317, for local observables of Hamiltonians with
 bounded terms (see `LGTLean.Net.ProductFormula.LocalObservable` for the comparison). Tong, Albert,
 McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, sections
 `sec:bounding_the_nested_commutators` and `sec:LR_veclocity_on_site`, for nested commutators in

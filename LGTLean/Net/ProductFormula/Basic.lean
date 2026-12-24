@@ -24,7 +24,7 @@ These statements mention no gauge theory and belong in QICLean, next to
 `QICLean/Analysis/Exponential/ProductFormula.lean`; they move there with `LGTLean.Net.Trotter`.
 
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`prelim.tex`, lines 129–151.
+`prelim.tex`, lines 126–151.
 
 ## Main definitions
 
@@ -213,7 +213,7 @@ noncomputable def strangList (order : List κ) : List (ℝ × κ) :=
   (order.map fun k ↦ (1 / 2, k)) ++ (order.map fun k ↦ (1 / 2, k)).reverse
 
 /-- The coefficient `1/(4 - 4^{1/(2k+3)})` that leads from `𝒮_{2k+2}` to `𝒮_{2k+4}`. It is `u_{k+2}`
-of arXiv:1912.08854, `prelim.tex`, line 139, where `u_k = 1/(4 - 4^{1/(2k-1)})` leads to
+of arXiv:1912.08854, `prelim.tex`, line 140, where `u_k = 1/(4 - 4^{1/(2k-1)})` leads to
 `𝒮_{2k}`. -/
 noncomputable def suzukiCoeff (k : ℕ) : ℝ :=
   1 / (4 - (4 : ℝ) ^ (1 / (2 * k + 3 : ℝ)))

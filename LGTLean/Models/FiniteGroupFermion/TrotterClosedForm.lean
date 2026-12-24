@@ -185,7 +185,7 @@ hypotheses of `norm_exp_sub_trotter_le_lattice`, and for `J` at least the norms 
 electric and magnetic terms, `|M|` and `|λ_GM|`, `N` steps of Suzuki's formula `𝒮₄` over the parts
 in any order differ from `e^{-iHt}` by at most
 `(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J ((d + 1) 𝒩_links + #V)`. The formula and the scaling
-with nested commutators are those of arXiv:1912.08854, `theory.tex`, lines 268–291. -/
+with nested commutators are those of arXiv:1912.08854, `theory.tex`, lines 269–290. -/
 theorem norm_suzukiFour_sub_exp_le_lattice {J : ℝ} (hJE : (𝕂).electricNorm ≤ J)
     (hJB : (𝕂).magneticNorm ≤ J) (hJM : ‖m‖ ≤ J) (hJGM : ‖lamGM‖ ≤ J)
     {order : List (Fin (2 * d + 3))} (horder : order.Perm univ.toList) (t : ℝ) {N : ℕ}

@@ -32,7 +32,7 @@ The reason is that `[D_i, ·]` is a derivation: applied to a nested commutator o
 These statements mention no gauge theory and belong in QICLean.
 
 *Source.* The commutator bound is that of Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854,
-`theory.tex`, lines 268–282. That the commutator with a diagonal term grows slower with the cutoff
+`theory.tex`, lines 269–282. That the commutator with a diagonal term grows slower with the cutoff
 than the term itself is used for the bosonic energy `∑ ω_α (X_α² + P_α²) / 2` by Tong, Albert,
 McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, section
 `sec:bounding_the_nested_commutators` (lines 1386–1504).

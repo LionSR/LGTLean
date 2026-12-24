@@ -33,7 +33,7 @@ These are upper bounds with simple constants; those of the first- and second-ord
 `TrotterFermionic` are sharper.
 
 Sources: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`, `Trott` (line 560) for the
-splitting; Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`, lines 268–291, and
+splitting; Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`, lines 269–290, and
 `local.tex` for the bound of order `p`. Neither source states the bound for a lattice gauge theory.
 
 ## Main results

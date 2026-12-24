@@ -33,7 +33,7 @@ This file mentions no gauge theory and belongs in QICLean.
 *Source.* Norms with an exponential in the number of sites, and a bound with the loss of a part of
 the decay rate, are used in arXiv:1509.05386, lines 666–669 and `lem: main`, line 993, for the
 conjugation by the exponential of one potential; the sum over nested commutators is that of Childs,
-Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local.tex`, lines 1–80, for terms on a bounded number of
+Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `local.tex`, lines 1–57, for terms on a bounded number of
 sites.
 -/
 
