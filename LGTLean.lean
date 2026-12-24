@@ -332,8 +332,11 @@ import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
+import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalPhase
 import LGTLean.Reduction.UniformTrotter.EnergyBound
@@ -364,6 +367,7 @@ import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.GaussLaw
 import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
+import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
