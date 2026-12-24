@@ -266,11 +266,6 @@ theorem span_fockCharge_eq_top :
   rintro _ ⟨⟨k, x⟩, rfl⟩
   exact ⟨k, fun θ ↦ by rw [fockCharge_ιMulti, zpow_natCast, Circle.coe_pow]⟩
 
-/-- The parity of a fermion site commutes with its coupling to the auxiliary `U(1)`. -/
-theorem commute_parity_fockCharge (θ : Circle) :
-    Commute FermionFock.parity ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) :=
-  FermionFock.commute_parity_secondQ _
-
 end Fock
 
 end AuxiliaryU1

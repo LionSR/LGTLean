@@ -195,10 +195,6 @@ theorem linkSign_eq (L : List E) (l : E → ZMod 2) :
   | nil => simp [linkSign]
   | cons e L ih => rw [List.map_cons, List.sum_cons, z2Sign_add, ← ih]; simp [linkSign]
 
-theorem linkSign_append (L L' : List E) (l : E → ZMod 2) :
-    linkSign (L ++ L') l = linkSign L l * linkSign L' l := by
-  simp [linkSign]
-
 theorem sum_map_add_single [DecidableEq E] (L : List E) (l : E → ZMod 2) (e : E) :
     (L.map (l + Pi.single e 1 : E → ZMod 2)).sum = (L.map l).sum + L.count e := by
   induction L with

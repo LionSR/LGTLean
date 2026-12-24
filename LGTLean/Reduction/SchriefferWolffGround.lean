@@ -280,11 +280,6 @@ theorem commute_kernelProj {F : Finset ι} {X : E →L[ℂ] E} (hX : Commute X (
 theorem commute_h_kernelProj (F : Finset ι) (n : ι) : Commute (h n) (kernelProj h F) :=
   H.commute_kernelProj (Commute.sum_right _ _ _ fun m _ ↦ H.commute n m)
 
-omit H [Finite ι] [CompleteSpace E] in
-theorem h_mul_kernelProj {F : Finset ι} {n : ι} (hn : n ∈ F) : h n * kernelProj h F = 0 := by
-  ext x
-  exact mem_kernelOn.mp ((kernelOn h F).starProjection_apply_mem x) n hn
-
 omit [CompleteSpace E] in
 /-- **An operator preserving `P_F` differs from its restriction to `ran P_F` by the violations in
 `F`**: if `X` commutes with `P_F` and `‖X‖ ≤ c`, then

@@ -343,10 +343,6 @@ def sectorOpLinear (j j' : J) : Matrix (α j) (α j') ℂ →ₗ[ℂ] Module.End
   map_add' M M' := LinearMap.ext fun Ψ ↦ by simp [sectorOp]
   map_smul' c M := LinearMap.ext fun Ψ ↦ by simp [sectorOp]
 
-theorem sectorOpLinear_apply (j j' : J) (M : Matrix (α j) (α j') ℂ) :
-    sectorOpLinear b j j' M = sectorOp b j j' M :=
-  rfl
-
 theorem sectorOp_apply (j j' : J) (M : Matrix (α j) (α j') ℂ) (Ψ : W) :
     sectorOp b j j' M Ψ = ∑ a, ∑ a', (M a a' * coeff b j' Ψ a') • b ⟨j, a⟩ := by
   simp only [sectorOp, LinearMap.comp_apply, mulVecLin_apply, sectorEmb_apply, mulVec,
@@ -426,11 +422,6 @@ def invariantOperators : Submodule ℂ (Module.End ℂ W) where
   add_mem' hO hO' := ⟨add_mem hO.1 hO'.1, fun h ↦ (hO.2 h).add_right (hO'.2 h)⟩
   zero_mem' := ⟨zero_mem _, fun _ ↦ Commute.zero_right _⟩
   smul_mem' c _ hO := ⟨Submodule.smul_mem _ c hO.1, fun h ↦ (hO.2 h).smul_right c⟩
-
-omit [Group H] [∀ j, DecidableEq (α j)] in
-theorem mem_invariantOperators (O : Module.End ℂ W) :
-    O ∈ invariantOperators b θ ↔ O ∈ finiteBlockOperators b ∧ ∀ h, Commute (θ h) O :=
-  Iff.rfl
 
 variable {b θ}
 

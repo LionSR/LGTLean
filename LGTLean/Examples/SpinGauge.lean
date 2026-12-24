@@ -89,12 +89,6 @@ abbrev U : Module.End ℂ (ℤ →₀ ℂ) :=
 abbrev Urev : Module.End ℂ (ℤ →₀ ℂ) :=
   lowerW 1 (wDown ℓ)
 
-theorem link_U : (link c ℓ).U = Matrix.of fun _ _ ↦ U ℓ :=
-  rfl
-
-theorem link_Urev : (link c ℓ).Urev = Matrix.of fun _ _ ↦ Urev ℓ :=
-  rfl
-
 /-- **The matrix elements of the source**: `U |m⟩ = √(1 - m(m+1)/(ℓ(ℓ+1))) |m + 1⟩` for
 `|m| ≤ ℓ`. Source: arXiv:1503.02312v2, lines 1891–1893. -/
 theorem U_single {m : ℤ} (hm : InRange ℓ m) (a : ℂ) :

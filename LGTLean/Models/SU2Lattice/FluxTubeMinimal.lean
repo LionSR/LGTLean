@@ -342,13 +342,6 @@ theorem linkEmb_mul_configProj (r : E → ι) (e : E) {K : Module.End ℂ (Space
   congr 1
   exact congrArg _ (Function.update_eq_self e _)
 
-/-- Matter operators commute with the configuration projections. -/
-theorem commute_matterEmb_configProj (r : E → ι) (v : V) (K : Module.End ℂ (MM v)) :
-    Commute ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb v K)
-      (configProj d MM r) := by
-  refine tensor_ext_tprod fun m l ↦ ?_
-  simp only [mul_apply_eq_comp, configProj_tprod, GaugeSystem.tensor_matterEmb_tprod]
-
 /-- **The configuration projections are gauge invariant.** -/
 theorem commute_gauge_configProj [Fintype V] [Fintype E] (r : E → ι) (g : V → G) :
     Commute ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).gauge g :

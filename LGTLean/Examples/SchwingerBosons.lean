@@ -122,12 +122,6 @@ arXiv:1503.02312v2, lines 2069–2079. -/
 def link {G : Type*} [Group G] (c : G →* ℂˣ) : GaugeLink (charRep c) (Module.End ℂ (ℤ × ℤ →₀ ℂ)) :=
   weightedLink (pairing c) (1, -1) (pairing_u c) wPlus wMinus
 
-theorem link_U {G : Type*} [Group G] (c : G →* ℂˣ) : (link c).U = Matrix.of fun _ _ ↦ Lp :=
-  rfl
-
-theorem link_Urev {G : Type*} [Group G] (c : G →* ℂˣ) : (link c).Urev = Matrix.of fun _ _ ↦ Lm :=
-  rfl
-
 /-- `L_z = (n_a - n_b)/2`. -/
 def Lz : Module.End ℂ (ℤ × ℤ →₀ ℂ) :=
   fluxOperator fun x ↦ ((x.1 - x.2 : ℤ) : ℂ) / 2

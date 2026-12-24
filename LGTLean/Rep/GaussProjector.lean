@@ -81,12 +81,6 @@ theorem gaussProjector_mul_of_forall {v : V} {x : 𝒜}
     Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
     one_smul]
 
-theorem mul_gaussProjector_of_forall {v : V} {x : 𝒜}
-    (hx : ∀ g, x * (S.gauge (Pi.mulSingle v g) : 𝒜) = x) : x * S.gaussProjector v = x := by
-  rw [gaussProjector, mul_smul_comm, Finset.mul_sum, Finset.sum_congr rfl fun g _ ↦ hx g,
-    Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
-    one_smul]
-
 /-- A transformation at `v` leaves `P_v` unchanged when multiplied on the left. -/
 theorem gauge_mulSingle_mul_gaussProjector (v : V) (h : G) :
     (S.gauge (Pi.mulSingle v h) : 𝒜) * S.gaussProjector v = S.gaussProjector v := by
