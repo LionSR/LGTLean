@@ -2426,8 +2426,12 @@ Notes for whoever continues:
 Stage 11 (`mass_gap.md`, section 2) is started. Done, without gauge theory and for every
 finite group and every positive weight: the convolution powers (`Net/ConvolutionPower.lean`);
 conditional expectations as projections and the estimate for two regions whose joint weight is
-nearly a product (`Net/ConditionalProjection.lean`); its application to two regions overlapping
-in a chain, with an error exponentially small in the overlap, uniform in everything outside
-(`Net/ChainMixing.lean`). Next: the reduction of a strip of the square lattice to such a chain,
-then the bisection of `mass_gap.md`, section 2.3. Of Stages 12 and 13 the parts
+nearly a product (`Net/ConditionalProjection.lean`); its application to an overlap which sums to
+a convolution power, with an error exponentially small in the overlap and uniform in everything
+outside (`Net/OverlapMixing.lean`, for a chain `Net/ChainMixing.lean`). For the plaquette weight
+of two space-time dimensions: the integration over the links inside a rectangle
+(`Gauge/RectangleIntegration.lean`) and the two-region estimate for two regions overlapping in a
+rectangle (`Gauge/RectangleMixing.lean`). Next: the identification of the regions of a rectangle
+of the square lattice with this decomposition of the links, then the bisection of `mass_gap.md`,
+section 2.3. Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
