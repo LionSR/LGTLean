@@ -436,15 +436,16 @@ end HasTailEnergy
 
 /-! ### The hypotheses for diagonal operators with bounded terms -/
 
-/-- The energy of a vector is at least the lowest min–max value on all vectors. -/
-theorem minMaxValueOn_top_mul_le (hb : BddBelow (minMaxBoundsOn b H ⊤ 0)) (x : M) :
-    minMaxValueOn b H ⊤ 0 * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re := by
+/-- The energy of a vector of `L` is at least the lowest min–max value on `L`. -/
+theorem minMaxValueOn_mul_le {L : Submodule ℂ M} (hb : BddBelow (minMaxBoundsOn b H L 0)) {x : M}
+    (hxL : x ∈ L) : minMaxValueOn b H L 0 * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re := by
   by_cases hx : x = 0
   · simp [hx]
   have h0 : 0 < ‖toL2 b x‖ ^ 2 :=
     pow_pos (norm_pos_iff.2 ((map_ne_zero_iff _ (toL2_injective b)).2 hx)) 2
   rw [← le_div_iff₀ h0]
-  refine csInf_le hb ⟨Submodule.span ℂ {x}, le_top, finrank_span_singleton hx, fun y hy ↦ ?_⟩
+  refine csInf_le hb ⟨Submodule.span ℂ {x}, (Submodule.span_singleton_le_iff_mem _ _).2 hxL,
+    finrank_span_singleton hx, fun y hy ↦ ?_⟩
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
   have h1 : (basisInner b (c • x) (H (c • x))).re = ‖c‖ ^ 2 * (basisInner b x (H x)).re := by
     simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
@@ -455,6 +456,11 @@ theorem minMaxValueOn_top_mul_le (hb : BddBelow (minMaxBoundsOn b H ⊤ 0)) (x :
     exact Complex.conj_mul' c
   rw [h1, re_basisInner_self, map_smul, norm_smul, mul_pow]
   rw [mul_left_comm, div_mul_cancel₀ _ h0.ne']
+
+/-- The energy of a vector is at least the lowest min–max value on all vectors. -/
+theorem minMaxValueOn_top_mul_le (hb : BddBelow (minMaxBoundsOn b H ⊤ 0)) (x : M) :
+    minMaxValueOn b H ⊤ 0 * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re :=
+  minMaxValueOn_mul_le hb Submodule.mem_top
 
 /-- Every finite set of basis vectors lies in a finite cutoff that preserves a space of vectors
 preserved by the diagonal part. -/
