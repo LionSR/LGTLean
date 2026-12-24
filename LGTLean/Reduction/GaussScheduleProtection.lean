@@ -37,7 +37,7 @@ strength of `LGT.GaugeSystem.KogutSusskind.TermBounds`
 * The terms are bounded. The link spaces of a finite group have finite dimension, but the algebra
   may be any C*-algebra.
 
-Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–850,
+Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–852,
 use products of gauge transformations between the steps, and study the local symmetries numerically,
 for `U(1)`. The statement is not in the source.
 

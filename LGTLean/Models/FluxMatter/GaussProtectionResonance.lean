@@ -28,7 +28,7 @@ of a link; if the coefficients agree, the transition costs only the energy `g² 
 This shows that the linear growth of the threshold with the flux is necessary. The quadratic term in
 the *spread* `w` of the fluxes in `LGT.FluxMatter.abs_electric_sub_background_le` is not covered.
 
-Source for the protection: arXiv:2007.00668, lines 60–254, where the links have finitely many
+Source for the protection: arXiv:2007.00668, lines 148–280, where the links have finitely many
 states.
 
 ## Main definitions

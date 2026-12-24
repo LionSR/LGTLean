@@ -28,7 +28,7 @@ that end there; all rotations act in one step.
 Scope: as in `LGTLean.Models.TruncatedU1.GaussProtection`, the flux takes finitely many values;
 see `docs/paper-gaps/truncated_u1_protection.tex`.
 
-Source: Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`), lines 722–850, for the
+Source: Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`), lines 722–852, for the
 scheme on the Schwinger model with links truncated to `2 Λ` fluxes, whose link variable is cyclic.
 The Hamiltonian is that of Zohar and Burrello, arXiv:1409.3085v2, with the truncation of
 lines 569–573, where the link variable vanishes at the largest flux.

@@ -32,7 +32,7 @@ The constants are
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source: arXiv:1509.05386, lines 1247–1271, for finite systems and an integer spectrum.
+Source: arXiv:1509.05386, lines 1256–1284, for finite systems and an integer spectrum.
 
 ## Main definitions
 

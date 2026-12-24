@@ -27,7 +27,7 @@ For a representation of finite dimension it is enough to know the matrix element
 (`LGT.RepFunctions.IsCharge.of_exists`). The Fock space of finitely many modes has finite dimension
 (`LGT.FermionFock.finite_fock`).
 
-Source: arXiv:1805.05190, lines 152–181 for the charges of the fermions, lines 347–360 for the
+Source: arXiv:1805.05190, lines 196–208 for the charges of the fermions, lines 347–360 for the
 static charges.
 -/
 
@@ -156,7 +156,7 @@ instance finite_fock [Finite n] : Module.Finite ℂ (Fock n) := by
 variable [Fintype n] [DecidableEq n] {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
 
 /-- **The charge of the fermions** in the representation `D` is the colour charge
-`Q(X) = Σ_{ab} ψ†_a X_{ab} ψ_b`. Source: arXiv:1805.05190, lines 152–181. -/
+`Q(X) = Σ_{ab} ψ†_a X_{ab} ψ_b`. Source: arXiv:1805.05190, lines 196–208. -/
 theorem isCharge_chargeHom :
     IsCharge (chargeHom D) (oneBody ∘ₗ (lieAlgebra D).toSubmodule.subtype) := by
   refine .of_exists fun x ↦ ?_

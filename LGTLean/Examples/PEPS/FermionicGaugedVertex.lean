@@ -64,13 +64,13 @@ variable (R L) in
 /-- **The virtual Gauss transformation `Θ̂_g` of an even vertex**, leg by leg: the modes of a right
 leg `x : R` transform as `α_m† ↦ Σ_n α_n† D(g⁻¹)_{nm}`, those of a left leg `x : L` as
 `α_m† ↦ Σ_n D(g)_{mn} α_n†`. In the source the right modes are `ψ, l, d` and the left ones `r, u`.
-Source: arXiv:1607.08115, `hattheta` (lines 333–353) and lines 414–422. -/
+Source: arXiv:1607.08115, `hattheta` (lines 333–338) and lines 414–422. -/
 def evenLeg (D : G →* Matrix m m ℂ) (g : G) : R ⊕ L → Matrix m m ℂ :=
   Sum.elim (fun _ ↦ D g⁻¹) fun _ ↦ (D g)ᵀ
 
 variable (R L) in
 /-- **The virtual Gauss transformation of an odd vertex**, leg by leg, with the two transformation
-laws of `evenLeg` exchanged. Source: arXiv:1607.08115, `hatthetatilde` (lines 339–353). -/
+laws of `evenLeg` exchanged. Source: arXiv:1607.08115, `hatthetatilde` (lines 340–344). -/
 def oddLeg (D : G →* Matrix m m ℂ) (g : G) : R ⊕ L → Matrix m m ℂ :=
   Sum.elim (fun _ ↦ (D g)ᵀ) fun _ ↦ D g⁻¹
 
@@ -200,7 +200,7 @@ variables of the left legs as `θ V^x_{ik} θ⁻¹ = Σ_j (N_x)_{ji} V^x_{jk}`. 
 `N_x` on the right legs and by `θ` on the links, with nothing done to the virtual modes of the left
 legs, commutes with `A^G`. The entries of the link variables are assumed to commute with one
 another, as they do for an untruncated link. Source: arXiv:1607.08115, `mixedgauge`
-(lines 911–927). -/
+(lines 914–926). -/
 theorem commute_gaugedOp {V : L → Matrix m m ℬ}
     (hV : ∀ x i k y j l, Commute (V x i k) (V y j l)) {N : R ⊕ L → Matrix m m ℂ} {θ : ℬ}
     (hθ : ∀ x i k, θ * V x i k = (∑ j, N (.inr x) j i • V x j k) * θ)
@@ -352,7 +352,7 @@ variable {S} {v : V} {out : L → E} {T : Matrix (m × (R ⊕ L)) (m × (R ⊕ L
 transformation `Θ̃^r_g Θ̃^u_g Θ^l†_g Θ^d†_g Θ^p†_g` fixes the fiducial state, then
 `Θ̃^s_g Θ̃^t_g Θ^l†_g Θ^d†_g Θ^p†_g`, with the transformations of the outgoing legs `r, u` replaced
 by those of the links `s, t`, commutes with `A^G`. Source: arXiv:1607.08115, `mixedgauge`
-(lines 911–927). -/
+(lines 914–926). -/
 theorem commute_gaugedOp_even
     (hU : ∀ e i k j l, Commute ((S.link e).U i k) ((S.link e).U j l))
     (hs : ∀ x, Λ.src (out x) = v) (hd : ∀ x, Λ.dst (out x) ≠ v)
@@ -368,7 +368,7 @@ variables are `Ū = (U⁻¹)ᵀ`: if the virtual Gauss transformation
 `Θ^r†_g Θ^u†_g Θ̃^l_g Θ̃^d_g Θ̃^p_g` fixes the fiducial state, then
 `Θ̃^s_g Θ̃^t_g Θ̃^l_g Θ̃^d_g Θ̃^p_g` commutes with `A^G`. The matter transformation is
 `Θ̃^p_g`, not its inverse. Source: arXiv:1607.08115, `gauging1` (lines 886–900) and
-lines 933–944. -/
+lines 933–940. -/
 theorem commute_gaugedOp_odd
     (hU : ∀ e i k j l, Commute ((S.link e).Urev i k) ((S.link e).Urev j l))
     (hs : ∀ x, Λ.src (out x) = v) (hd : ∀ x, Λ.dst (out x) ≠ v)

@@ -12,12 +12,12 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
 Childs, Su, Tran, Wiebe and Zhu, \emph{A Theory of Trotter Error},
-arXiv:1912.08854, file \texttt{app.tex}, lines 199--310, Proposition
+arXiv:1912.08854, file \texttt{app.tex}, lines 198--317, Proposition
 \texttt{prop:pf-local-obs}, with the proof in \texttt{local-observable.tex}.
 For a power-law Hamiltonian on $\mathbb Z^d$ with exponent $\alpha>2d$ and an
 observable $A$ supported in a ball of radius $x_0$, the source constructs from
@@ -29,11 +29,18 @@ $x_0+r\Gamma\ell$, with
   =O\!\left(t\,(x_0+r\Gamma\ell)^{d-1}
     \Bigl(\frac1{\ell^{\alpha-d-1}}+\ell\,\frac{t^p}{r^p}\Bigr)\right).
 \]
-The steps of the proof were checked: the truncation error
+The steps of the proof were checked for $\alpha>2d$: the truncation error
 (\texttt{lem:norm\_delta\_H}), the count of the nested commutators
 (\texttt{lem:norm\_nested\_comm}, which uses $[H_1,H_\Gamma]=0$, hence
 $\Gamma\ge3$) and the cancellation of the outer exponentials for
-$\Gamma=\Upsilon+1$ are correct. Three points are left to the reader: the sum
+$\Gamma=\Upsilon+1$ are correct. The lemma \texttt{lem:norm\_delta\_H}
+(\texttt{local-observable.tex}, lines 16--22) is stated for $\alpha>d$ and is
+false for $d<\alpha\le d+1$: for $d=1$, $\ell=1$, $\Gamma=2$ and commuting terms
+$|i-j|^{-\alpha}Z_iZ_j$ the operators that are removed have the norm of the sum of
+$|i-j|^{-\alpha}$ over $|i|\le y_0$ and $|j|>y_0+1$, which tends to infinity with
+$y_0$ if $\alpha\le2$, while the bound of the lemma is a constant. (This is a
+computation by hand, not a statement of the library.) The proof needs
+$\alpha>d+1$, which follows from $\alpha>2d$. Three points are left to the reader: the sum
 over pairs of sites on the two sides of a boundary is cited from another paper;
 the Hamiltonian on the infinite lattice is unbounded, and the operators have to
 be read on finite lattices with constants that do not depend on them; the
@@ -43,43 +50,55 @@ $p>(\alpha-d)(d-1)/(\alpha-2d)$, as the source notes.
 
 \section{Deviation}
 
-The library proves the statement of the source for terms of finite range, and two
-statements for the formula itself in place of $H_{\mathrm{lc}}$. The statement of
-the source for power laws is not in the library.
+The library proves the statement of the source on every finite part of
+$\mathbb Z^d$, with constants that do not depend on it, and two statements for the
+formula itself in place of $H_{\mathrm{lc}}$.
 
-\subsection*{The Hamiltonian $H_{\mathrm{lc}}$, finite range}
+\subsection*{The Hamiltonian $H_{\mathrm{lc}}$}
 
-Let $H=\sum_{v\in\Lambda}K_v+\sum_aT_a$ on a finite set $\Lambda\subseteq\mathbb Z^d$,
-with on-site terms $K_v$ of any size, terms $T_a$ on at most $m$ sites of mutual
-distance at most $\varrho$, $\varrho\ge1$, and $\sum_{a:v\in X_a}\|T_a\|\le J$ for
-every site $v$. Let $H_{\mathrm{lc}}$ be the sum of all terms that are supported in
-the ball of radius $L=x_0+r\Gamma\ell$, $\Gamma=\Upsilon+1$. For every $t$, $r\ge1$,
-$\ell\ge1$ and $\beta\ge0$
-(\texttt{ProductFormula.norm\_flow\_sub\_flow\_lightCone\_le}),
+Let $H=\sum_{i,j\in\Lambda}h_{ij}$ on a finite set $\Lambda\subseteq\mathbb Z^d$, with
+terms $h_{ii}$ of any size and $\|h_{ij}\|\le J_0|i-j|^{-\alpha}$ for $i\ne j$,
+$\alpha>d+1$. Let $H_{\mathrm{lc}}$ be the sum of all terms that are supported in the
+ball of radius $L=x_0+r\Gamma\ell$, $\Gamma=\Upsilon+1$. For every $t$, $r\ge1$ and
+$\ell\ge1$
+(\texttt{ProductFormula.norm\_flow\_sub\_flow\_lightCone\_le\_of\_powerLaw}),
 \[
   \bigl\|e^{itH}Oe^{-itH}-e^{itH_{\mathrm{lc}}}Oe^{-itH_{\mathrm{lc}}}\bigr\|
-  \le12\,d^{3/2}3^{d-1}J\,\|O\|\,|t|\,L^{d-1}
-  \Bigl(\frac{\varrho^{\beta+1}}{\ell^{\beta}}
-    +\ell\Bigl(\frac{2emJ}{\Gamma}\Bigr)^p\frac{|t|^p}{r^p}\Bigr).
+  \le24\,d^{3/2}3^{d-1}J\,\|O\|\,|t|\,L^{d-1}
+  \Bigl(4\Gamma\,\frac{\alpha-d}{\alpha-d-1}\,\frac1{\ell^{\alpha-d-1}}
+    +\ell\Bigl(\frac{4eJ}{\Gamma}\Bigr)^p\frac{|t|^p}{r^p}\Bigr),
 \]
-For $\beta=\alpha-d-1$ this is the bound of the source with an explicit constant.
-The first term is absent for $\ell\ge\varrho$
-(\texttt{norm\_flow\_sub\_flow\_lightCone\_le\_of\_le}). No restriction on $|t|/r$ is
-needed.
+where $J=24\,d^{3/2}6^{d-1}J_0(\alpha-d+1)/(\alpha-d)$ bounds the sum of the norms of
+the terms at one site. This is the bound of the source, for which $J_0=1$ and
+$\alpha>2d\ge d+1$, with explicit constants. The Hamiltonian on the infinite lattice
+is replaced by those on its finite parts, with a bound that does not depend on
+$\Lambda$. The general statement
+(\texttt{norm\_flow\_sub\_flow\_lightCone\_le}) has terms on at most $m$ sites, and
+$J$ and $J_1R^{-(\alpha-d)}$ as bounds of the sum of the norms of the terms that act
+on one site, and of those that act on this site and on one at distance more than
+$R\ge\ell$. For terms of range at most $\ell$ it holds with $J_1=0$, and the first
+term is absent. No restriction on $|t|/r$ is needed.
 
-The proof is not that of the source and does not use the product formula. The
-difference of the two evolutions is at most $|t|$ times the commutator of
-$H-H_{\mathrm{lc}}$ with the evolution of $O$ under $H_{\mathrm{lc}}$, to which only
-the terms at the boundary of the ball contribute. Their norms add up to at most $J$
-times the number of lattice points in a shell of width $\ell$, which gives the factor
-$L^{d-1}\ell$. A chain of terms from the support of $O$ to the boundary has at least
-$r\Gamma$ members, and the propagation bound gives the power
-$(2emJ|t|/(r\Gamma))^k$ for every $k\le r\Gamma$
-(\texttt{ManyBody.norm\_flow\_sub\_flow\_ball\_le}, for any set of sites). The formula
-enters only through its order $p$, which has to satisfy $p\le r\Gamma$. This always
-holds: a formula of $\Upsilon$ stages in which the relative order of two of the parts
-is reversed from each stage to the next, as in \texttt{eq:loc\_pf}, has order
-$p\le\Upsilon+1=\Gamma$
+The proof has the structure of that of the source, without the product formula. In a
+step of length $\tau=t/r$, for an observable in the ball of radius $y$, the terms are
+removed that act both on a site at distance at most $y+\gamma\ell$ and on one at
+distance more than $y+(\gamma+1)\ell$ for some $\gamma<\Gamma$. This changes the
+evolution by at most $2|\tau|\,\|O\|$ times the sum of their norms, which is of the
+order $\Gamma JL^{d-1}/\ell^{\alpha-d-1}$ (\texttt{ManyBody.sum\_norm\_crossing\_le},
+which corresponds to \texttt{lem:norm\_delta\_H} and is used for $\alpha>d+1$ only).
+The number of the shell of a site varies by at most one over the support of every term
+that is left. A chain of terms from the support of the observable to the boundary of
+the ball of radius $y+\Gamma\ell$ therefore has at least $\Gamma$ members, and the
+propagation bound (\texttt{ManyBody.norm\_flow\_sub\_flow\_ball\_le}) compares the
+evolution with that under the terms in this ball, with an error of $|\tau|\,\|O\|$ times
+$2J$ times the number of sites of a shell times $(2emJ|\tau|/\Gamma)^p$, for every
+$p\le\Gamma$. The terms in the ball are the same for $H$ and for $H_{\mathrm{lc}}$, so
+that the comparison is made for both
+(\texttt{ManyBody.norm\_flow\_sub\_flow\_ball\_le\_of\_steps}, for any set of sites).
+
+The formula enters only through its order $p\le\Gamma$. A formula of $\Upsilon$
+stages in which the relative order of two of the parts is reversed from each stage to
+the next, as in \texttt{eq:loc\_pf}, has order $p\le\Upsilon+1=\Gamma$
 (\texttt{ProductFormula.IsFormulaOfOrder.le\_stages\_add\_one}). Indeed, an alternating
 word of $p$ letters in the two parts occurs in $e^{tH}$ with the coefficient
 $t^p/p!$, while the first stage contributes at most two of its letters and every
@@ -128,44 +147,38 @@ where $\mathcal V(t)$ bounds the volume of the light cone of $O$.
 \begin{center}
 \begin{tabular}{lll}
  & source & library\\\hline
-sites & $\mathbb Z^d$ & any set; $\mathbb Z^d$ for $H_{\mathrm{lc}}$\\
-interaction & power law, $\alpha>2d$ & power law, $\alpha>d$; exponential decay\\
-compared with $e^{itH}Oe^{-itH}$ & evolution of $H_{\mathrm{lc}}$ & the formula, any parts;\\
- & & $H_{\mathrm{lc}}$ for finite range\\
-as $N\to\infty$ (formula) & $\to0$ if $p>\frac{(\alpha-d)(d-1)}{\alpha-2d}$ & $N^{-p}$ for every $p$\\
+sites & $\mathbb Z^d$ & any set; finite parts of $\mathbb Z^d$ for $H_{\mathrm{lc}}$\\
+interaction & power law, $\alpha>2d$ & $H_{\mathrm{lc}}$: power law, $\alpha>d+1$;\\
+ & & formula: power law, $\alpha>d$; exponential decay\\
+compared with $e^{itH}Oe^{-itH}$ & evolution of $H_{\mathrm{lc}}$ & evolution of
+$H_{\mathrm{lc}}$; the formula, any parts\\
+as $r\to\infty$, $N\to\infty$ & $\to0$ if $p>\frac{(\alpha-d)(d-1)}{\alpha-2d}$ & the same; formula: $N^{-p}$ for every $p$\\
 time, exponential decay & polynomial & polynomial\\
-time, power law & polynomial & exponential\\
+time, power law & polynomial & the same; formula: exponential\\
 constants & not computed & explicit
 \end{tabular}
 \end{center}
 
-The library is stronger in the sites, the range of $\alpha$, the dependence on $N$ and
-the constants. It is weaker for power laws at times that are long compared with
-$1/(F_0J)$. The Hamiltonian $H_{\mathrm{lc}}$ is treated for finite range only.
+For $H_{\mathrm{lc}}$ the library has the statement of the source with a larger range of
+$\alpha$ and explicit constants. For the formula itself, applied to all of $H$, the
+bound for power laws is weaker at times that are long compared with $1/(F_0J)$; the
+source makes no statement about it.
 
 \section{Consequences}
 
-For finite range and exponential decay the number of steps for a local
-observable is polynomial in $t$ and independent of the volume. For power laws this
-does not follow from the Lean statement; there it follows for $t$ of order
-$1/(F_0J)$ only.
+For finite range and exponential decay the number of steps of a formula for $H$ that
+suffices for a local observable is polynomial in $t$ and independent of the volume. For
+power laws this follows for $t$ of order $1/(F_0J)$ only. For longer times $H$ is first
+replaced by $H_{\mathrm{lc}}$, as in the source, which has at most of the order of $L^d$
+sites.
 
 \section{Elimination}
 
-The commutator bounds need no change. In
+Nothing is missing for \texttt{prop:pf-local-obs}. A bound for the formula applied to all
+of $H$ that is polynomial in $t$ for power laws is a separate question. In
 \texttt{ProductFormula.norm\_conj\_productFormula\_pow\_sub\_le\_of\_size} the
 propagation is a hypothesis, so that a Lieb--Robinson bound with a polynomial
 light cone for power laws with $\alpha>2d$, for the evolutions composed of those
-under $H$ and under its parts, gives a bound that is polynomial in $t$. Such a bound is not in the
-library.
-
-For $H_{\mathrm{lc}}$ and power laws, one truncation of the interaction at the range
-$\ell$, followed by the bound above for $\varrho=\ell$, in which $J$ does not depend
-on $\ell$, would give a first term of the order $t\,L^d/\ell^{\alpha-d}$, from the
-pairs of sites at distance more than $\ell$ of which one lies in the ball. The source
-has $t\,L^{d-1}/\ell^{\alpha-d-1}$, because in each of the $r$ steps only the terms
-across the shells of that step are removed. The statement of the source therefore
-needs the argument step by step, with the sum over the pairs on the two sides of a
-shell (\texttt{lem:norm\_delta\_H}).
+under $H$ and under its parts, gives such a bound. It is not in the library.
 
 \end{document}

@@ -22,14 +22,14 @@ virtual index `b` of `T_g` into the block `n` and `L_g^{b'}` splits off the inde
 operator `LGT.MPOGauging.uhatEdge fd g b b' = L_g^{b'} R_g^b` acts on the whole gauge field
 `⊕_{x ∈ G} ℂ^{χ_x}`; `Û_g` uses its blocks in `N`.
 
-This file proves the group law `eq:Uhatgrouprop` (proof at lines 1919–1975): from the
+This file proves the group law `eq:Uhatgrouprop` (proof at lines 1919–1968): from the
 commutation `R_g^b L_h^{b'} = L_h^{b'} R_g^b` of `eq:commUsimp`, the product
 `(L_g^{b₁'} R_g^{b₁}) (L_h^{b₂'} R_h^{b₂})` is `(L_g^{b₁'} L_h^{b₂'}) (R_g^{b₁} R_h^{b₂})`, and the
 fusion tensors `W_{g,h}` and `W⁻¹_{g,h}` fuse the two pairs into `L_{gh}` and `R_{gh}`
 (`LGT.MPOGauging.sum_smul_uhatEdge_mul_uhatEdge`). Normality of `N` keeps the intermediate
 block `g⁻¹ x g` of the gauge field in `N`.
 
-It then proves `eq:UhatGNprop`, `Û_g 𝒢_N = 𝒢_N U_g` (proof at lines 1977–2094), from the explicit
+It then proves `eq:UhatGNprop`, `Û_g 𝒢_N = 𝒢_N U_g` (proof at lines 1970–2094), from the explicit
 form `eq:gaugeop` of the gauging map `𝒢_N` of the restricted symmetry on both sides. On the left,
 `T_g` over `⊕_{n ∈ N} T_n` fuses into `⊕_n T_{gn}` by the tensors `W_{g,n}`
 (`LGT.MPOGauging.sum_kronecker_blockTensor_comap`); on the right, `⊕_{n ∈ N} T_n` over `T_g`
@@ -40,7 +40,7 @@ relabelling `n ↦ g n g⁻¹` of the source. Combined with `𝒢_N U_n = 𝒢_N
 (`LGT.MPOGauging.Subgroup`), this gives the residual `G/N` symmetry of the display after
 `eq:UhatGNprop` (lines 1079–1083).
 
-The hypotheses are those of the source: a finite group, a normal subgroup (line 1018), exact
+The hypotheses are those of the source: a finite group, a normal subgroup (line 1017), exact
 fusion tensors (`eq:fusiontensors`), the trivial associator (`3cocytriv`), the matrices `Z_g`
 (`eq:Zmatrix`, for `eq:commUsimp` and `eq:Zmatrix` in the gauging map) and the vector `|v⟩` of
 the gauging map. Injectivity of the tensors `T_g` (line 452) is used for the group law, through
@@ -83,7 +83,7 @@ variable {G : Type} [Group G] [Fintype G] [DecidableEq G] {α : Type*} [Fintype 
 
 /-! ### The edge operator -/
 
-/-- **The edge operator of `Û_g`** (arXiv:2209.07355, `eq:defUhat`, lines 1037–1067): for the
+/-- **The edge operator of `Û_g`** (arXiv:2209.07355, `eq:defUhat`, lines 1036–1070): for the
 right virtual index `b` of `T_g` at the site to the left of the edge and the left virtual index
 `b'` of `T_g` at the site to its right, the operator `L_g^{b'} R_g^b` on `⊕_x ℂ^{χ_x}`:
 `|y, c⟩ ↦ Σ_{e, a} W_{g,y}((b, c), e) W⁻¹_{x,g}(e, (a, b')) |x, a⟩` with `x g = g y`. -/
@@ -100,7 +100,7 @@ theorem uhatEdge_apply_eq_zero (g : G) (b b' : Fin (F.bondDim g)) {p q : EdgeInd
   simp [h]
 
 /-- **The edge operators under the group law** (arXiv:2209.07355, the display proving
-`eq:Uhatgrouprop`, lines 1919–1975): contracting `(L_g^{b₁'} R_g^{b₁}) (L_h^{b₂'} R_h^{b₂})` with
+`eq:Uhatgrouprop`, lines 1919–1968): contracting `(L_g^{b₁'} R_g^{b₁}) (L_h^{b₂'} R_h^{b₂})` with
 `W⁻¹_{g,h}` on `(b₁, b₂)` and with `W_{g,h}` on `(b₁', b₂')` gives `L_{gh}^{c'} R_{gh}^c`. -/
 theorem sum_smul_uhatEdge_mul_uhatEdge
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
@@ -124,7 +124,7 @@ theorem sum_smul_uhatEdge_mul_uhatEdge
 
 variable (F) in
 /-- **The blocks of a subgroup among the blocks of the group**: the basis vector `|n, a⟩` of the
-gauge field `⊕_{n ∈ N} ℂ^{χ_n}` of the gauged subgroup (arXiv:2209.07355, line 1036) as a basis
+gauge field `⊕_{n ∈ N} ℂ^{χ_n}` of the gauged subgroup (arXiv:2209.07355, line 1035) as a basis
 vector of `⊕_{x ∈ G} ℂ^{χ_x}`. -/
 def edgeIncl (N : Subgroup G) (y : EdgeIndex (F.comap N.subtype)) : EdgeIndex F :=
   ⟨y.1, y.2⟩
@@ -171,7 +171,7 @@ noncomputable def uhatTensor (fd : F.FusionData) (N : Subgroup G) (g : G) :
       (Fin (F.bondDim g)) :=
   fun p ↦ F.tensor g (p.1.1, p.2.1) * uhatBond fd N g p.1.2 p.2.2
 
-/-- **The operators `Û_g`** (arXiv:2209.07355, `eq:defUhat`, lines 1037–1067) on the periodic
+/-- **The operators `Û_g`** (arXiv:2209.07355, `eq:defUhat`, lines 1036–1070) on the periodic
 chain of `L` sites with the gauge field of the normal subgroup `N`: the periodic matrix product
 operator of `LGT.MPOGauging.uhatTensor`, acting on the configurations of the matter and the gauge
 field as `LGT.MPOGauging.gaugingMap`. -/
@@ -190,7 +190,7 @@ theorem mpo_eq_of_factor {β : Type*} {D₁ D₂ L : ℕ} [NeZero L] {M : MPTens
   simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn, hM, ← hM']
   exact trace_list_prod_ofFn_mul_comm Q _
 
-/-- **The edge matrices under the group law** (arXiv:2209.07355, lines 1919–1975):
+/-- **The edge matrices under the group law** (arXiv:2209.07355, lines 1919–1968):
 `W⁻¹_{g,h} (Σ_y K_g(x, y) ⊗ K_h(y, z)) W_{g,h} = K_{gh}(x, z)`, the intermediate block `y`
 ranging over `N`. -/
 theorem V_mul_sum_uhatBond_mul_W {N : Subgroup G} [Fintype N] (hN : N.Normal)
@@ -222,7 +222,7 @@ theorem V_mul_sum_uhatBond_mul_W {N : Subgroup G} [Fintype N] (hN : N.Normal)
   rw [hE]
   ring
 
-/-- **The group law of `Û_g`** (arXiv:2209.07355, `eq:Uhatgrouprop`, proof at lines 1919–1975):
+/-- **The group law of `Û_g`** (arXiv:2209.07355, `eq:Uhatgrouprop`, proof at lines 1919–1968):
 `Û_g Û_h = Û_{gh}` on the periodic chain with the gauge field of a normal subgroup `N`, for
 exact fusion tensors (`eq:fusiontensors`), a trivial associator (`3cocytriv`), injective tensors
 `T_g` (line 452) and the matrices `Z_g` (`eq:Zmatrix`). Stacking `T_h` under `T_g` is fused into
@@ -328,7 +328,7 @@ theorem sum_kronecker_blockTensor (hfus : IsExactFusion fd) (g : G) (σ τ : α)
       Matrix.blockDiagonal'_apply_ne _ _ _ hm']
 
 /-- **The edge tensors under `Û_g`** (arXiv:2209.07355, the display proving `eq:UhatGNprop`,
-lines 1977–2094): stacking the edge matrices of `Û_g` on the edge tensors `E_w` of the gauged
+lines 1970–2094): stacking the edge matrices of `Û_g` on the edge tensors `E_w` of the gauged
 state and fusing with `W_{g,·}` gives back the edge tensor:
 `W⁻¹_g (Σ_w K_g(z, w) ⊗ E_w) W_g = E_z`. -/
 theorem leftFusionV_mul_sum_mul_leftFusionW
@@ -495,7 +495,7 @@ theorem sum_blockTensor_comap_kronecker (hfus : IsExactFusion fd) (N : Subgroup 
     using h
 
 /-- **The edge tensors on the two sides of `eq:UhatGNprop`** (arXiv:2209.07355, lines
-1977–2094): for a block `x ∈ N` of the gauge field, the edge matrices of `Û_g` stacked on the
+1970–2094): for a block `x ∈ N` of the gauge field, the edge matrices of `Û_g` stacked on the
 edge tensors of `𝒢_N` and fused by `W_{g,·}` agree with the edge tensor of `𝒢_N` stacked with the
 identity and fused by `W_{·,g}`: both are the edge tensor `E_x` of `G` on the blocks of the coset
 `g N = N g`. -/
@@ -562,7 +562,7 @@ theorem leftFusionV_mul_sum_eq_fusionV_mul_edgeTensor {N : Subgroup G} [Fintype 
 variable [DecidableEq α]
 
 /-- **`Û_g` intertwines the partial gauging map with `U_g`** (arXiv:2209.07355, `eq:UhatGNprop`,
-proof at lines 1977–2094): `Û_g 𝒢_N = 𝒢_N U_g` for every `g ∈ G`, with `𝒢_N` the gauging map of
+proof at lines 1970–2094): `Û_g 𝒢_N = 𝒢_N U_g` for every `g ∈ G`, with `𝒢_N` the gauging map of
 the symmetry restricted to the normal subgroup `N` and `U_g = mpo (F.tensor g) L`.
 
 As in the source, the explicit form `eq:gaugeop` of `𝒢_N` is used on both sides: on the left,
@@ -644,7 +644,7 @@ theorem uhat_mul_gaugingMap {N : Subgroup G} [Fintype N] (hN : N.Normal) {L : �
 lines 1079–1083): `Û_g (Π_i û^{[i]}_{n_i}) 𝒢_N = 𝒢_N U_{g'}` for all `n_i ∈ N` and every `g'` in
 the coset `g N`. Besides the hypotheses of `LGT.MPOGauging.uhat_mul_gaugingMap`, this uses
 injective tensors `T_g` (line 452, for `û^{[i]}_n 𝒢_N = 𝒢_N`) and the representation law
-`U_a U_b = U_{ab}` on the chain (line 466, for `𝒢_N U_{g'} = 𝒢_N U_{g' g⁻¹} U_g`). -/
+`U_a U_b = U_{ab}` on the chain (line 465, for `𝒢_N U_{g'} = 𝒢_N U_{g' g⁻¹} U_g`). -/
 theorem uhat_mul_localOp_mul_gaugingMap {N : Subgroup G} [Fintype N] (hN : N.Normal) {L : ℕ}
     [NeZero L] (hL : 1 < L) (hfus : IsExactFusion fd) (htriv : IsTrivialAssociator fd)
     (hinj : ∀ g, Kraus.IsInjective (F.tensor g))

@@ -28,7 +28,7 @@ Clebsch–Gordan coefficients, are not formalized here.
 
 Source: arXiv:1707.06434v2, appendix `app:hamiltonian` (lines 381–449, equations
 `mass_flux_operator_dimless_newbasis` and `hopping_dimless_newbasis`) and appendix
-`app:penalties` (lines 451–476).
+`app:penalties` (lines 451–470).
 
 ## Main definitions
 
@@ -62,11 +62,11 @@ theorem reducedW0_eq (μ : ℝ) (twiceJ₀ : ℤ) (α : Configuration N) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   ring
 
-/-- `c⁺ = √((2j + 2)/(2j + 1))` in terms of `t = 2j`. Source: arXiv:1707.06434v2, line 446. -/
+/-- `c⁺ = √((2j + 2)/(2j + 1))` in terms of `t = 2j`. Source: arXiv:1707.06434v2, lines 446–448. -/
 noncomputable def cPlus (t : ℤ) : ℝ :=
   Real.sqrt (((t : ℝ) + 2) / ((t : ℝ) + 1))
 
-/-- `c⁻ = -√(2j/(2j + 1))` in terms of `t = 2j`. Source: arXiv:1707.06434v2, line 446. -/
+/-- `c⁻ = -√(2j/(2j + 1))` in terms of `t = 2j`. Source: arXiv:1707.06434v2, lines 446–448. -/
 noncomputable def cMinus (t : ℤ) : ℝ :=
   -Real.sqrt ((t : ℝ) / ((t : ℝ) + 1))
 
@@ -92,7 +92,7 @@ theorem tableCoeff_sub_one (t : ℤ) : tableCoeff t (t - 1) = cMinus t := by
   simp only [Int.cast_sub, Int.cast_one, sub_add_cancel, neg_one_mul]
 
 /-- The penalty `P₁ = lam₁ Σ_{k=1}^N Θ(-j_k)`, with `Θ(x) = 1` for `x > 0` and `0` otherwise.
-Source: arXiv:1707.06434v2, lines 454–457. -/
+Source: arXiv:1707.06434v2, lines 453–456. -/
 noncomputable def penalty₁ (lam₁ : ℝ) (twiceJ₀ : ℤ) (α : Configuration N) : ℝ :=
   lam₁ * ∑ k ∈ Finset.Icc 1 N, if twiceFlux twiceJ₀ α k < 0 then 1 else 0
 
@@ -113,7 +113,7 @@ theorem penalty₁_eq_zero_iff {lam₁ : ℝ} (hlam : 0 < lam₁) {twiceJ₀ : �
   · intro h k hk
     simp [not_lt.mpr (h k (Finset.mem_Icc.mp hk).2)]
 
-/-- The penalty `P₂ = lam₂ (Σ_k n_k - N)²`. Source: arXiv:1707.06434v2, lines 460–463. -/
+/-- The penalty `P₂ = lam₂ (Σ_k n_k - N)²`. Source: arXiv:1707.06434v2, lines 459–462. -/
 noncomputable def penalty₂ (lam₂ : ℝ) (α : Configuration N) : ℝ :=
   lam₂ * ((∑ k, ((α k).occupation : ℝ)) - N) ^ 2
 
@@ -124,7 +124,7 @@ theorem penalty₂_eq_zero_iff {lam₂ : ℝ} (hlam : lam₂ ≠ 0) (α : Config
   rw [mul_eq_zero, or_iff_right hlam, pow_eq_zero_iff two_ne_zero, sub_eq_zero]
   exact_mod_cast Iff.rfl
 
-/-- The penalty `P₃ = lam₃ (Σ_k q_k)²`. Source: arXiv:1707.06434v2, lines 466–469. -/
+/-- The penalty `P₃ = lam₃ (Σ_k q_k)²`. Source: arXiv:1707.06434v2, lines 465–468. -/
 noncomputable def penalty₃ (lam₃ : ℝ) (α : Configuration N) : ℝ :=
   lam₃ * ((∑ k, ((α k).twiceCharge : ℝ)) / 2) ^ 2
 

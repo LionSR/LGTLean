@@ -248,7 +248,7 @@ theorem wilsonLoop_tmul_basisVec {x : V} (p : Λ.Path x x) (φ : M) (g : E → G
 
 /-- **The meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` of matter operators `K_{ab}` contracted with
 the Wilson line of a path. With `K_{ab} = ψ†_a(x) ψ_b(y)` this is
-`ψ†_a(x) (∏_{p} U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 531–536. -/
+`ψ†_a(x) (∏_{p} U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 530–536. -/
 def mesonOp {x y : V} (p : Λ.Path x y) (K : n → n → Module.End 𝕜 M) :
     Module.End 𝕜 (M ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) :=
   ∑ a, ∑ b, (K a b).rTensor _ * (backgroundSystem Λ emb hemb matter).wilsonLine p a b
@@ -321,7 +321,7 @@ theorem basisInner_configState (ψ ψ' : (E → G) → M) :
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- **The probability of the configuration `𝒢`**,
-`p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Σ_𝒢' ⟨ψ(𝒢')|ψ(𝒢')⟩`. Source: arXiv:1710.11013, lines 201–204. -/
+`p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Σ_𝒢' ⟨ψ(𝒢')|ψ(𝒢')⟩`. Source: arXiv:1710.11013, lines 202–204. -/
 def configProb (ψ : (E → G) → M) (g : E → G) : ℝ :=
   (basisInner b (ψ g) (ψ g)).re / ∑ g', (basisInner b (ψ g') (ψ g')).re
 
@@ -442,7 +442,7 @@ theorem stateExpect_wilsonLoop {x : V} (p : Λ.Path x x) (ψ : (E → G) → M) 
 
 /-- **The expectation value of a meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` is the average over
 `p` of `Σ_{ab} D_{ab}(hol_p 𝒢) ⟨ψ(𝒢)|K_{ab}|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`. Source: arXiv:1710.11013,
-appendix `appe`, lines 531–550; the source writes `⟨ψ(𝒢)|ψ†_m(x) ψ_n(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`
+appendix `appe`, lines 530–550; the source writes `⟨ψ(𝒢)|ψ†_m(x) ψ_n(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`
 through the covariance matrix of `ψ(𝒢)`, which is not used here. -/
 theorem stateExpect_meson {x y : V} (p : Λ.Path x y) (K : n → n → Module.End ℂ M)
     (ψ : (E → G) → M) :

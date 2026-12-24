@@ -40,7 +40,7 @@ Mathlib.
 
 Sources: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 129–137 (the
 fiducial state `fst`) and 301–337 (Statement `th:gauss`); Zohar, Wahl, Burrello and Cirac,
-arXiv:1607.08115, `SU2PEPS.tex`, lines 412–490.
+arXiv:1607.08115, `SU2PEPS.tex`, lines 412–488.
 
 ## Main definitions
 
@@ -532,7 +532,7 @@ theorem oneBody_gaussianState_eq_smul_iff (h T : Matrix n n ℂ) (q : ℂ) :
   rw [show h * T + T * hᵀ - (Tᵀ * hᵀ + h * Tᵀ) = h * T - h * Tᵀ + (T * hᵀ - Tᵀ * hᵀ) by abel]
 
 /-- **The charge** `Σ_i w_i n_i` of the modes with weights `w`. Source: arXiv:1507.08837,
-`fiducialG` (lines 273–284), the difference of the numbers of positive and of negative modes. -/
+`fiducialG` (lines 274–284), the difference of the numbers of positive and of negative modes. -/
 def chargeOp (w : n → ℂ) : Module.End ℂ (Fock n) :=
   ∑ i, w i • number i
 

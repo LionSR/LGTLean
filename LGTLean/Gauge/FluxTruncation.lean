@@ -45,7 +45,7 @@ of all links at `k + m` changes the evolution by at most
 `√|E| (χ|t|)^{m+1}/(m+1)! + |E| (χ|t|)^{m+2}/(m+2)!`.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-648–672 for the constants and lines 954–971 (`thm:truncate_ham`) for the truncation, there for
+650–670 for the constants and lines 954–971 (`thm:truncate_ham`) for the truncation, there for
 `U(1)` and `SU(2)` on the square lattice.
 
 ## Main results

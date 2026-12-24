@@ -20,7 +20,7 @@ observable in the Heisenberg picture.
 These statements mention no gauge theory and belong in QICLean.
 
 *Source.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`local-observable.tex`, and `app.tex`, lines 199–310.
+`local-observable.tex`, and `app.tex`, lines 198–317.
 
 ## Main definitions
 

@@ -35,7 +35,7 @@ products of many terms and whose strength enters the number of steps, only singl
 change `Σ_v a_v G_v`, and only modulo `M₀`.
 
 *Sources.* The interlaced gauge transformations are those of Tran, Su, Carney and Taylor,
-arXiv:2006.16248, `main-arxiv.tex`, lines 722–850. The bound is not in the source.
+arXiv:2006.16248, `main-arxiv.tex`, lines 722–852. The bound is not in the source.
 -/
 
 open Finset ManyBody ProductFormula

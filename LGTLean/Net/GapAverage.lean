@@ -33,10 +33,11 @@ Both maps preserve every closed subalgebra that contains `X` and the local part 
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: the commutator equation of perturbation theory, arXiv:1105.0675, lines 1799–1895, and
-arXiv:1509.05386, lines 1247–1271, where the spectrum is integer. The use of an integrable
-function for a gap follows Hastings and Wen, arXiv:cond-mat/0503554; the constant is that of
-Bhatia, Davis and McIntosh, Linear Algebra Appl. 52–53 (1983) 45, see Bhatia, *Matrix Analysis*,
-section VII.2.
+arXiv:1509.05386, lines 1256–1284, where the spectrum is integer. A
+weighted time average for a generator with a gap is used by Hastings and Wen,
+arXiv:cond-mat/0503554, with a Gaussian weight, for which the commutator equation holds up to a
+small error; the constant is that of Bhatia, Davis and McIntosh, Linear Algebra Appl. 52–53 (1983)
+45, see Bhatia, *Matrix Analysis*, section VII.2.
 
 ## Main definitions
 

@@ -48,7 +48,7 @@ then occupied. The product form with `α` and `β` holds without this hypothesis
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–1000
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 905–987
 (`FTconv`, `BCSnormd`, `BCSnnormd`, `BCSfuncs0`) and 2325–2620, for the square lattice.
 
 ## Main definitions
@@ -303,7 +303,7 @@ momentum if it is even in the modes of momenta `±χ` for every `χ`:
 
 for any set `S` that contains exactly one of `χ`, `-χ` whenever they are different. The momenta
 with `-χ = χ` are unpaired and empty. The vacuum amplitude may vanish. Source: arXiv:1507.08837,
-`BCSnormd` and `BCSnnormd`, lines 943–967, and lines 984–990. -/
+`BCSnormd` and `BCSnnormd`, lines 946–968, and lines 983–987. -/
 theorem IsGaussian.exists_eq_smul_bcsState_momentum [Unique p] [DecidableEq p] {e : K × p ≃ n}
     {v : Fock n} (hv : IsGaussian v) (h : IsTranslationInvariant e v)
     (hs : ∀ χ, FermionFock.secondQ (pairSign e χ) v = v) {S : Finset (AddChar K ℂ)}
@@ -483,7 +483,7 @@ theorem secondQ_pairSign_gaussianState [DecidableEq p]
   (secondQ_gaussianState_eq_iff _ _).mpr (pairSign_mul_mul_transpose hT χ)
 
 /-- **The pairing function in momentum space**, `g(χ) = Σ_x χ(x) A_{x,0}` for the pairing state
-`exp(½ Σ_{xy} A_{xy} c†_x c†_y) |Ω⟩`. Source: arXiv:1507.08837, `BCSfuncs0`, lines 971–976. -/
+`exp(½ Σ_{xy} A_{xy} c†_x c†_y) |Ω⟩`. Source: arXiv:1507.08837, `BCSfuncs0`, lines 971–979. -/
 def pairingFunction [Unique p] (e : K × p ≃ n) (A : Matrix n n ℂ) (χ : AddChar K ℂ) : ℂ :=
   symbol (A.submatrix e e) (-χ) default default
 
@@ -532,7 +532,7 @@ theorem modeC_gaussianState [Unique p] (hT : ((T - Tᵀ).submatrix e e).IsBlockC
 `exp(½ Σ_{xy} A_{xy} c†_x c†_y) |Ω⟩ = ∏_{χ ∈ S} (1 + g(χ) ψ†_χ ψ†_{-χ}) |Ω⟩`, `A = T - Tᵀ`,
 
 for any set `S` that contains exactly one of `χ`, `-χ` whenever they are different. Source:
-arXiv:1507.08837, lines 943–990. -/
+arXiv:1507.08837, lines 946–987. -/
 theorem gaussianState_eq_bcsState [Unique p] (hT : ((T - Tᵀ).submatrix e e).IsBlockCirculant)
     {S : Finset (AddChar K ℂ)} (hS : ∀ χ ∈ S, -χ ∉ S) (hS' : ∀ χ, -χ ≠ χ → χ ∈ S ∨ -χ ∈ S) :
     gaussianState T =
@@ -556,7 +556,7 @@ theorem gaussianState_eq_bcsState [Unique p] (hT : ((T - Tᵀ).submatrix e e).Is
   rwa [← h1, one_smul, filledState_empty] at hz
 
 /-- **The norm of a translation-invariant pairing state** is `∏_{χ ∈ S} (1 + |g(χ)|²)`. Source:
-arXiv:1507.08837, `BCSnormd`, lines 943–955. -/
+arXiv:1507.08837, `BCSnormd`, lines 946–950. -/
 theorem fockInner_gaussianState_momentum [Unique p]
     (hT : ((T - Tᵀ).submatrix e e).IsBlockCirculant)
     {S : Finset (AddChar K ℂ)} (hS : ∀ χ ∈ S, -χ ∉ S) (hS' : ∀ χ, -χ ≠ χ → χ ∈ S ∨ -χ ∈ S) :
@@ -628,7 +628,7 @@ one physical mode at every site, a nonzero contraction is
 `⟨σ|t⟩ = z ∏_{χ ∈ Q} (α(χ) + β(χ) ψ†_χ ψ†_{-χ}) |Ω⟩`, `(α(χ), β(χ)) ≠ 0`,
 
 and the momenta with `-χ = χ` are empty. The amplitudes `α(χ)` may vanish. Source:
-arXiv:1507.08837, `BCSnormd` and `BCSnnormd`, lines 943–967, and lines 984–990. -/
+arXiv:1507.08837, `BCSnormd` and `BCSnnormd`, lines 946–968, and lines 983–987. -/
 theorem exists_contract_eq_smul_bcsState [Unique p]
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)
@@ -728,7 +728,7 @@ every momentum, that is, if the vacuum amplitude is nonzero, the contraction is
 `⟨Ω|ψ⟩ ∏_{χ ∈ Q} (1 + g(χ) ψ†_χ ψ†_{-χ}) |Ω⟩`
 
 with `g(-χ) = a(χ) + b(χ) (1 + σ(χ)† d(χ))⁻¹ σ(χ)† b(-χ)ᵀ`, the source's `β/α`. Source:
-arXiv:1507.08837, `BCSfuncs0`, `th:BCScoeff`, lines 971–1040, and lines 2325–2620. -/
+arXiv:1507.08837, `BCSfuncs0`, `th:BCScoeff`, lines 971–1029, and lines 2325–2615. -/
 theorem contract_eq_smul_bcsState [Unique p]
     (hT : ((T - Tᵀ).submatrix (sumModes e f) (sumModes e f)).IsBlockCirculant)
     (hS : ((S - Sᵀ).submatrix f f).IsBlockCirculant)

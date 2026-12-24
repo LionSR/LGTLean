@@ -41,9 +41,9 @@ lattice system.
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: Tran, Su, Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`: the framework, lines
-247–280; the cancellation of the first order, lines 282–315; `thm:Zeno2`, lines 1284–1296, for the
+247–280; the cancellation of the first order, lines 282–315; `thm:Zeno2`, lines 1284–1294, for the
 powers of one unitary with `m` distinct eigenvalues, with the bound
-`2 ξ √m (‖H‖ + ‖V‖) ‖V‖ t² log r / r` for `r` steps. Here the logarithm, the factor `√m` and the
+`2 ξ √m ‖H + V‖ ‖V‖ t² log r / r` for `r` steps. Here the logarithm, the factor `√m` and the
 norm of `H` are absent, and the unitaries are arbitrary. The last inequality of `thm:Zeno2` in the
 source, which puts the average of `V` and the remainder together into one term proportional to `t²`,
 is false for every odd `r` at short times (`LGTLean.Net.ProductFormula.ZenoShortTime`).

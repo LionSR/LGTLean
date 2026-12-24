@@ -17,7 +17,7 @@
 \section{Source}
 
 Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, file
-\texttt{main.tex}, lines 60--254, protect the Gauss laws $G_j$ of a lattice
+\texttt{main.tex}, lines 148--280, protect the Gauss laws $G_j$ of a lattice
 gauge theory by $V\sum_jG_j^2$ and by $V\sum_jc_jG_j$. The example is a
 $U(1)$ quantum link model in one dimension, whose links have two states; the
 argument is said to hold for arbitrary generators that commute with each other
@@ -27,8 +27,8 @@ and with the ideal Hamiltonian (line 165).
 
 The first Lean statements for $U(1)$ (\texttt{Models/TruncatedU1}) require a link space with finitely many basis
 states and a link variable of norm at most one. This covers links with two
-states, as in the example of the source (written there after a particle--hole
-transformation of every second site), and the Kogut--Susskind Hamiltonian truncated to the
+states, as in the example of the source (related to the model here by a particle--hole
+transformation of every second site, which the source does not mention), and the Kogut--Susskind Hamiltonian truncated to the
 fluxes $-f,\dots,f$ (Zohar and Burrello, arXiv:1409.3085v2, lines 569--573),
 on any finite lattice in any dimension. On the untruncated link the electric
 term $\tfrac{e^2}{2}E^2$ and the generators

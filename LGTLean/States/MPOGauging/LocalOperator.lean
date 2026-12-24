@@ -30,7 +30,7 @@ translations of the group-element basis and `û_g = R_g ⊗ u_g ⊗ L_g` (lines 
 
 This file proves the two properties of `û_g` the source derives from the non-anomaly:
 
-* the group law `û_{g₁} û_{g₂} = û_{g₁ g₂}` (lines 710–772), from exact fusion tensors
+* the group law `û_{g₁} û_{g₂} = û_{g₁ g₂}` (lines 709–773), from exact fusion tensors
   (`eq:fusiontensors`) and the trivial associator in its two forms: for the trees of the tensors
   `W⁻¹`, `eq:trivial3ortho`, and for the trees of the tensors `W`, which the source does not state
   and which follows from injectivity (`LGT.MPOGauging.leftW_eq_rightW`);
@@ -40,11 +40,11 @@ This file proves the two properties of `û_g` the source derives from the non-an
   a common factor of the two sides, and no invertibility of `Z_g` is used.
 
 The group is finite, as in the source (line 588), and every hypothesis is one of the source's
-(lines 452, 476–503, 612–666). This file works on one edge, a site and the next edge; the
+(lines 452, 465–503, 612–666). This file works on one edge, a site and the next edge; the
 placement of the local operators on the periodic chain, their commutation `eq:commU` for
 different sites (`LGT.MPOGauging.commute_placeOp_localOp`, from `eq:commUsimp`) and the global
 projector `𝒫 = Π_i 𝒫^{[i]}` are in `LGTLean/States/MPOGauging/Chain.lean`, the gauging map
-`𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢 U_g = 𝒢` (lines 852–988) in `LGTLean/States/MPOGauging/GaugingMap.lean`
+`𝒢ψ = 𝒫(ψ ⊗ |v⟩)` and `𝒢 U_g = 𝒢` (lines 850–988) in `LGTLean/States/MPOGauging/GaugingMap.lean`
 (`docs/paper-gaps/gk22_onsite_scope.tex`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 682–842.
@@ -277,7 +277,7 @@ theorem sum_kronecker_eq_of_eq_sum {ι κ μ ν : Type*} [Fintype ι] [Fintype �
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **The group law of the local operators** (arXiv:2209.07355, lines 710–772):
+/-- **The group law of the local operators** (arXiv:2209.07355, lines 709–773):
 `û_{g₁} û_{g₂} = û_{g₁ g₂}`, for exact fusion tensors (`eq:fusiontensors`), a trivial associator
 (`3cocytriv`) and injective tensors `T_g` (line 452). -/
 theorem localOp_mul (hfus : IsExactFusion fd) (htriv : IsTrivialAssociator fd)

@@ -25,7 +25,7 @@ the canonical form with one block, for any group and any representation `Θ`:
   as `A` and has the same bond dimension, so the reduction is a similarity;
 * `X(g) X(h)` and `X(gh)` both conjugate `A` into `Θ(gh) · A`, so they are proportional by the
   uniqueness of the gauge of a normal tensor (`MPSTensor.gauge_phase_unique_of_isNormal`): this
-  is the last step of the source's proof (lines 1592–1604), with `M` ranging over all matrices.
+  is the last step of the source's proof (lines 1591–1606), with `M` ranging over all matrices.
 
 For the source's normal tensors (`IsNormalTensor`) in canonical form II and a unitary `Θ`, the
 virtual matrices can be chosen unitary: `Θ(g) · A` is again left-canonical (`prop:KrusMix`,
@@ -35,7 +35,7 @@ line 498), so the gauge between two left-canonical tensors is a multiple of a un
 For one normal block no phase and no permutation arises, for any group: the twisted tensor has
 the same vectors as `A` at every length, so the phase of the gauge is one. The source's
 hypothesis that `G` is a connected Lie group (line 1247) is used only to remove the permutation
-`Π(g)` of blocks (`lem:PiIsRep`, lines 1551–1590) and the phases of the blocks, which do not occur
+`Π(g)` of blocks (`lem:PiIsRep`, lines 1551–1589) and the phases of the blocks, which do not occur
 here. The canonical form with several blocks, for a connected group, is in
 `LGTLean/States/GlobalSymmetryCF.lean`.
 
@@ -50,8 +50,8 @@ matrix product vectors as `A` at every length, which is `Θ(g)^{⊗N} ψ^N_A = �
 (`MPSTensor.mpv_twistedTensor`).
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Definition `def:OneDofGlobalSymm`
-(line 624), Theorem `thm:GlobalSymmVirtTrans` (lines 1246–1263, proof at lines 1530–1607,
-`lem:PiIsRep` at lines 1551–1590), `prop:KrusMix` (line 498).
+(line 624), Theorem `thm:GlobalSymmVirtTrans` (lines 1246–1264, proof at lines 1530–1607,
+`lem:PiIsRep` at lines 1551–1589), `prop:KrusMix` (line 498).
 
 ## Main results
 
@@ -104,7 +104,7 @@ variable {G : Type} [Group G]
 /-- **The virtual matrices compose projectively.** If `Θ(g) · A = X(g)⁻¹ A X(g)` for every `g`
 and `A` is normal, then `X(g) X(h) = ω(g, h) X(gh)` for a nonzero scalar `ω(g, h)`: both sides
 conjugate `A` into `Θ(gh) · A`, and the gauge of a normal tensor is unique up to a scalar.
-Source: arXiv:1708.00362v2, proof of `thm:GlobalSymmVirtTrans`, lines 1536–1546 and 1592–1604. -/
+Source: arXiv:1708.00362v2, proof of `thm:GlobalSymmVirtTrans`, lines 1536–1544 and 1591–1606. -/
 theorem exists_unit_mul_eq_smul_of_twisted_eq {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A)
     (Θ : G →* Matrix α α ℂ) (X : G → GL (Fin D) ℂ)
     (hX : ∀ g i, twistedTensor A Θ g i =
@@ -140,7 +140,7 @@ group `G` on the physical space and `A` a normal tensor whose matrix product vec
 invariant under `Θ(g)^{⊗N}` for every `g` and every length `N` (`def:OneDofGlobalSymm`). Then
 there is a projective representation `X` of `G` on the bond space with
 `Σ_{i'} Θ(g)_{i i'} A^{i'} = X(g)⁻¹ A^i X(g)` (`eq:AGlobalSymm`). Neither unitarity nor
-connectedness is used. Source: arXiv:1708.00362v2, `thm:GlobalSymmVirtTrans`, lines 1246–1263,
+connectedness is used. Source: arXiv:1708.00362v2, `thm:GlobalSymmVirtTrans`, lines 1246–1264,
 for one block. -/
 theorem exists_projectiveRepresentation_of_global_invariant {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (Θ : G →* Matrix α α ℂ) (hsym : IsOnSiteSymmetric A Θ) :
@@ -156,7 +156,7 @@ theorem exists_projectiveRepresentation_of_global_invariant {A : MPTensor α (Fi
 a normal tensor in the source's sense (`IsNormalTensor`: irreducible, with primitive transfer map
 of spectral radius one) in canonical form II (left-canonical, `Σ_i (A^i)† A^i = 1`), and every
 `Θ(g)` is unitary, the virtual matrices `X(g)` can be chosen unitary. Source:
-arXiv:1708.00362v2, `thm:GlobalSymmVirtTrans`, lines 1246–1263, for one block; `def:CFII`
+arXiv:1708.00362v2, `thm:GlobalSymmVirtTrans`, lines 1246–1264, for one block; `def:CFII`
 (line 404) and the unitarity of the representations (line 463). -/
 theorem exists_unitary_projectiveRepresentation_of_global_invariant {A : MPTensor α (Fin D)}
     (hA : IsNormalTensor A) (hLC : IsLeftCanonical A) (Θ : G →* Matrix α α ℂ)

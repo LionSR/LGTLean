@@ -27,7 +27,7 @@ contragredient doublet at the odd vertices
 The bond matrix `ε` between the outgoing and the incoming doublet covers both kinds of links of the
 source, because `ε_{mn} l†_m r†_n = ε_{mn} r†_m l†_n`.
 
-Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 283–311, 330–490 and
+Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 283–313, 330–488 and
 886–974.
 
 ## Main definitions
@@ -61,7 +61,7 @@ section Fiducial
 variable {R L : Type*} [Fintype R] [Fintype L] [DecidableEq R] [DecidableEq L]
 
 /-- **The matrix of the fiducial state**: `Σ_{ij} T_{ij} a†_i b†_j` as a form in all modes. Source:
-arXiv:1607.08115, `Ageneric`, lines 468–477. -/
+arXiv:1607.08115, `Ageneric`, lines 468–476. -/
 def fiducialMatrix (S : Matrix (R ⊕ L) (R ⊕ L) ℂ) :
     Matrix (Fin 2 × (R ⊕ L)) (Fin 2 × (R ⊕ L)) ℂ :=
   (1 : Matrix (Fin 2 × (R ⊕ L)) (Fin 2 × (R ⊕ L)) ℂ).submatrix id negMode * S *
@@ -168,7 +168,7 @@ theorem vertexRep_mul_vertexMatrix
     evenGauss_mul_fiducialMatrix (hS x)]
 
 /-- **The matrix of a bond**, a multiple of the singlet `ε_{mn} r†_m(x) l†_n(x + e)`. Source:
-arXiv:1607.08115, lines 293–311, with coefficient one. -/
+arXiv:1607.08115, lines 293–307, with coefficient one. -/
 def singletBond (β : ℂ) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ :=
   fromBlocks 0 (β • ε) 0 0
 
@@ -197,7 +197,7 @@ variable {even : V → Prop} [DecidablePred even]
 
 /-- **The `SU(2)` state of the source on a finite bipartite graph**, with matter in the doublet at
 the even vertices and in its contragredient at the odd ones, for the matrices `T` of the source,
-which may depend on the vertex. Source: arXiv:1607.08115, lines 283–311 and 468–490. -/
+which may depend on the vertex. Source: arXiv:1607.08115, lines 283–313 and 468–488. -/
 def staggeredState (hbip : ∀ e, even (Λ.dst e) ↔ ¬even (Λ.src e))
     (S : ∀ x, Matrix (RightLeg Λ x ⊕ LeftLeg Λ x) (RightLeg Λ x ⊕ LeftLeg Λ x) ℂ)
     (hS : ∀ x, IsSchurForm (S x)) (β : E → ℂ) :
@@ -228,7 +228,7 @@ theorem staggeredState_gaugedStateL2_mem_physical
   gaugedStateL2_mem_physical _ haarSU2 _ _
 
 /-- **The Gauss law of the state without virtual modes.** Source: arXiv:1607.08115, lines
-940–974. -/
+944–974. -/
 theorem staggeredState_projectedState_mem_physical
     {hbip : ∀ e, even (Λ.dst e) ↔ ¬even (Λ.src e)}
     {S : ∀ x, Matrix (RightLeg Λ x ⊕ LeftLeg Λ x) (RightLeg Λ x ⊕ LeftLeg Λ x) ℂ}

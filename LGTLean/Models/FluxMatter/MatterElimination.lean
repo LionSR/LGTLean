@@ -255,7 +255,7 @@ variable [Fintype V] {P : Type*} [Fintype P]
 of the Gauss charges, the plaquette terms shifting the fluxes along their loops, and the raising
 and lowering of the flux on every link between the
 configurations in which the Gauss charges allow it.
-Source: arXiv:1905.00652v2, lines 336–400 (`Hspinphys`, `HMM`). -/
+Source: arXiv:1905.00652v2, lines 335–400 (`Hspinphys`, `HMM`). -/
 def fluxHamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → ℤ → 𝕜)
     (m : V → 𝕜) (t t' : E → 𝕜) : Module.End 𝕜 (AdmissibleFlux Λ s →₀ 𝕜) :=
   diagEnd (fun l ↦ ∑ e, f e (l.val e)) +

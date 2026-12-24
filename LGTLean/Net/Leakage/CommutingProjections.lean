@@ -15,7 +15,7 @@ parts outside the `K i`:
 
 * `ManyBody.norm_sub_starProjection_iInf_sq_le` —
   `‖z - P_K z‖² ≤ ∑_i ‖z - P_i z‖²`. This is lemma `lem:union_bound` of arXiv:2110.06942
-  (`main_quantum.tex`, lines 1007–1026), the origin of the factor `√N` for `N` quantum numbers;
+  (`main_quantum.tex`, lines 1007–1025), the origin of the factor `√N` for `N` quantum numbers;
 * `ManyBody.norm_inner_sub_starProjection_iInf_le` —
   `|⟪w, z - P_K z⟫| ≤ ∑_i ‖w - P_i w‖ ‖z - P_i z‖`, which pairs the part of `w` that leaves `K i`
   with the part of `z` outside the same `K i`. It lets the coupling between `K` and its complement
@@ -118,7 +118,7 @@ theorem starProjection_iInf_insert [CompleteSpace E] [DecidableEq ι] (s : Finse
 
 /-- **The union bound**: `‖z - P_K z‖² ≤ ∑_i ‖z - P_i z‖²` for the intersection `K` of finitely
 many closed subspaces with commuting projections (arXiv:2110.06942, `lem:union_bound`, lines
-1007–1026). -/
+1007–1025). -/
 theorem norm_sub_starProjection_iInf_sq_le [CompleteSpace E] [Fintype ι] (z : E) :
     ‖z - (⨅ i, K i).starProjection z‖ ^ 2 ≤ ∑ i, ‖z - (K i).starProjection z‖ ^ 2 := by
   classical

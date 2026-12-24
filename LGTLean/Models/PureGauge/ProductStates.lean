@@ -30,8 +30,8 @@ double (`LGT.GroupElement.quantumDoubleGroundSpace`) and not a product over the 
 The group is arbitrary, possibly infinite, and the lattice an arbitrary finite one without loops;
 the scalars are a domain.
 
-Source: arXiv:2007.11630, `Energy.tex` lines 1–5 and `appendix.tex` line 38; the Gauss law and the
-plaquette operators are in `theory.tex`.
+Source: arXiv:2007.11630, `Energy.tex` lines 1–5 and `appendix.tex` lines 38–39; the Gauss law and
+the plaquette operators are in `theory.tex`.
 
 ## Main results
 

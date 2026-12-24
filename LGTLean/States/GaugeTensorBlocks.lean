@@ -23,7 +23,7 @@ Schur's lemma then gives Proposition `prop:ElemBBlock`: `B = 0` unless `X ≅ D^
 `Y^∨ ≅ D^l`, and when `X = D^r` and `Y^∨ = D^l` the tensor is `B^{(m,n)} = c |m⟩⟨n|`.
 
 The source writes the second condition as `\overline{Y(g)} = D^l(g)`; for a unitary `Y(g)`, as
-throughout the source (lines 457–463), `\overline{Y(g)} = (Y(g)⁻¹)ᵀ`
+throughout the source (lines 459–463), `\overline{Y(g)} = (Y(g)⁻¹)ᵀ`
 (`LGT.MPS.exists_eq_smul_single_of_elementaryBlock_of_unitary`). The source's proof applies Schur's
 lemma once, to the irreducible representation `D^l ⊗ D^r` of `G × G` (lines 1958–2001); here it
 is applied to each factor separately, which needs neither the irreducibility of tensor products
@@ -374,7 +374,7 @@ theorem inv_transpose_eq_map_conj {U : GL (Fin l) ℂ}
 /-- **Proposition `prop:ElemBBlock` as printed.** For an elementary block with unitary `Y`,
 `X = D^r` and `\overline{Y} = D^l`, `B^{(m,n)} = c |m⟩⟨n|`. Source: arXiv:1708.00362v2,
 `prop:ElemBBlock` (line 1003, proof at lines 1958–2001); the source's representations are
-unitary (lines 457–463). -/
+unitary (lines 459–463). -/
 theorem exists_eq_smul_single_of_elementaryBlock_of_unitary (hDl : IsIrreducibleAction Dl)
     (hDr : IsIrreducibleAction Dr) (hYu : ∀ g, (Y g : Matrix (Fin l) (Fin l) ℂ) ∈
       unitaryGroup (Fin l) ℂ) (hXr : ∀ g, X g = Dr g)

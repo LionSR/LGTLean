@@ -261,7 +261,7 @@ variable (wp wm : O → (O → ℤ) → ℂ)
 /-- **The replacement of the virtual creation operators**: the factor on the links that multiplies
 the creation operator of a mode, `α_±† ↦ Σ_±^α α_±†` on an outgoing leg and one on the other modes.
 The raising and lowering operators carry arbitrary weights `wp`, `wm`. Source: arXiv:1507.08837,
-`reps` (lines 1445–1458). -/
+`reps` (lines 1447–1458). -/
 def linkFactor : Mode O I → LinkAlg O
   | .psi => 1
   | .out o σ => if σ = 1 then AbelianFlux.raiseW (Pi.single o 1) (wp o)
@@ -313,7 +313,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] (a : ι → Mode O I) (b : κ
 
 /-- **The gauged fiducial operator** `A_b`: the exponential `exp(Σ_{ij} T_{ij} a_i† b_j†)` with the
 creation operators of the outgoing legs multiplied by the raising and lowering operators of the
-links. Source: arXiv:1507.08837, lines 1396–1402 and `reps` (lines 1445–1458). -/
+links. Source: arXiv:1507.08837, lines 1396–1402 and `reps` (lines 1447–1458). -/
 def gaugedOp (T : Matrix ι κ ℂ) : VertexAlg O I :=
   IsNilpotent.exp (dressedPairingOf a b (diagonal (linkFactor wp wm)) T)
 
@@ -406,7 +406,7 @@ theorem outPhase_one : outPhase (1 : O → ℂˣ) = (1 : Mode O I → ℂˣ) := 
 /-- **Properties ii and iii of the gauged fiducial operator**: on an outgoing leg the virtual
 transformation `U_V^o = e^{iφ E_o}` acts as the physical one `U_o = e^{iφ Σ^o}` on the link,
 `U_V^o A_b U_V^o† = U_o A_b U_o†`. No condition on `T` is needed. Source: arXiv:1507.08837,
-Statement `lemma:local`, ii and iii (lines 1411–1423), proved in lines 1460–1463. -/
+Statement `lemma:local`, ii and iii (lines 1411–1424), proved in lines 1460–1463. -/
 theorem transform_outgoing (T : Matrix ι κ ℂ) (o : O) (z : ℂˣ) :
     transform (modePhase (outPhase (Pi.mulSingle o z))) (gaugedOp wp wm a b T) =
       transform (linkPhase (Pi.mulSingle o z)) (gaugedOp wp wm a b T) := by
@@ -417,7 +417,7 @@ theorem transform_outgoing (T : Matrix ι κ ℂ) (o : O) (z : ℂˣ) :
 
 /-- **Property i of the gauged fiducial operator**: when `T` couples modes of opposite charge only,
 `U_V^l U_V^d A_b (U_V^l U_V^d)† = U_s U_t U_ψ† A_b (U_s U_t U_ψ†)†`. Source: arXiv:1507.08837,
-Statement `lemma:local`, i (lines 1411–1423), proved in lines 1465–1467. -/
+Statement `lemma:local`, i (lines 1411–1424), proved in lines 1465–1467. -/
 theorem transform_incoming {s : ℤˣ} {T : Matrix ι κ ℂ}
     (hT : ∀ i j, T i j ≠ 0 → weight s (a i) = -weight s (b j)) (z : ℂˣ) :
     transform (modePhase (inPhase z)) (gaugedOp wp wm a b T) =
@@ -516,7 +516,7 @@ theorem incoming_gaugedState {s : ℤˣ} {T : Matrix ι κ ℂ}
   exact act_unit_mul_vacuum (act_modePhase_vacuum _) (act_linkPhase_vacuum _)
 
 /-- **The physical Gauss law of the gauged fiducial state**: the Gauss transformation at the
-vertex fixes `|F_b⟩`. Source: arXiv:1507.08837, `loclaw` (lines 1343–1360) and Statement
+vertex fixes `|F_b⟩`. Source: arXiv:1507.08837, `loclaw` (lines 1347–1359) and Statement
 `lemma:local`. -/
 theorem gaussUnit_gaugedState {s : ℤˣ} {T : Matrix ι κ ℂ}
     (hT : ∀ i j, T i j ≠ 0 → weight s (a i) = -weight s (b j)) (z : ℂˣ) :

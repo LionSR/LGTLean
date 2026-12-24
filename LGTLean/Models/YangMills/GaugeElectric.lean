@@ -34,7 +34,7 @@ On a tree only the charges of the matter remain, `E_e² ↦ Σ_a (Σ_v flow_v(e)
 No compactness and no particular group is needed, only normalized generators `T_a` of the Lie
 algebra of the matrix group (`LGT.RepFunctions.IsColourBasis`).
 
-Source: arXiv:1805.05190, `Ltransf` (line 641), `H` and `He` (lines 236–241 and appendix
+Source: arXiv:1805.05190, `Ltransf` (lines 641–643), `H` and `He` (lines 231–243 and appendix
 `app:Elim`), for `SU(N)` on the open chain.
 
 ## Main definitions
@@ -155,7 +155,7 @@ theorem hasLinkDeriv_value_embed (e : E) (X : lieAlgebra D)
 include hQ in
 /-- **The electric field on the states `W χ`**: at the configuration `u`,
 `(E^L_{e,X} W χ)(u) = ρ(g(u))⁻¹ (J_e(g_{src e} X g_{src e}⁻¹) χ)(ℓ(u))`.
-Source: arXiv:1805.05190, `Ltransf`, line 641. -/
+Source: arXiv:1805.05190, `Ltransf`, lines 641–643. -/
 theorem value_electric_embed (e : E) (X : lieAlgebra D)
     (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : T.Cotree, Space D)) (u : E → G) :
     value u ((system Λ matter).linkEmb e (leftGen D X) (embed T hρ χ)) =
@@ -207,7 +207,7 @@ theorem value_electric_sq_embed [Finite ι] (e : E) (X : lieAlgebra D)
 include hQ ht in
 /-- **The electric energy of a link on the states `W χ`**: `E_e² W χ = W (Σ_a J_e(T_a)² χ)`, for
 every link of the lattice and any normalized generators `T_a`.
-Source: arXiv:1805.05190, `H`, line 236, for the open chain. -/
+Source: arXiv:1805.05190, `H`, lines 231–237, for the open chain. -/
 theorem casimir_embed (e : E) (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : T.Cotree, Space D)) :
     (system Λ matter).linkEmb e (casimir t) (embed T hρ χ) =
       embed T hρ ((∑ a, linkCharge T matter Q e (t a) * linkCharge T matter Q e (t a)) χ) := by
@@ -237,7 +237,7 @@ theorem linkCharge_constant (hT : ∀ e, e ∈ T.links) (e : E) (Y : lieAlgebra 
 include hQ ht in
 /-- **The electric energy of a link on a tree**: on the states `Θ⁻¹(m ⊗ 1)` it is the quadratic
 Casimir operator of the total charge of the vertices beyond the link,
-`E_e² ↦ Σ_a (Σ_v flow_v(e) Q_v(T_a))²`. Source: arXiv:1805.05190, `H`, line 236, for the
+`E_e² ↦ Σ_a (Σ_v flow_v(e) Q_v(T_a))²`. Source: arXiv:1805.05190, `H`, lines 231–237, for the
 open chain. -/
 theorem casimir_removal_symm_constant (hT : ∀ e, e ∈ T.links) (e : E) (m : ⨂[𝕜] v, MM v) :
     (system Λ matter).linkEmb e (casimir t) ((removal T hρ).symm (constant m)) =

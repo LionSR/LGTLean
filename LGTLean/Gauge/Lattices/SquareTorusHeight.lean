@@ -25,8 +25,8 @@ with `n` unique up to a constant (`LGT.SquareTorus.sectorEquiv`).
 
 The fluxes over `ℤ` are those of compact QED, those over `ℤ_N` those of the `ℤ_N` theory.
 
-Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 146–162 (the plaquette
-variables and the two loops around the torus) and the appendix `appformulation`, lines 613–616 and
+Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 149–162 (the plaquette
+variables and the two loops around the torus) and the appendix `appformulation`, lines 613–614 and
 680–687 (the decomposition of the electric field, with integer eigenvalues of the plaquette
 variables). The source asserts the decomposition; the integrality, the uniqueness and general `X`
 are not discussed there.
@@ -243,7 +243,7 @@ theorem exists_eq_curl {l : (ZMod L × ZMod L) × Bool → X}
 
 /-- **The divergence-free fluxes on the torus** with values in any additive commutative group are
 the curls of the height functions plus the fluxes of the two loops, which carry the windings.
-Source: arXiv:2006.10038v2, lines 159–162 and 613–616. -/
+Source: arXiv:2006.10038v2, lines 160–162 and 613–614. -/
 theorem isDivergenceFree_iff (d : ZMod L × ZMod L) (l : (ZMod L × ZMod L) × Bool → X) :
     (squareTorus L).IsDivergenceFree l ↔ ∃ n a b, l = curl n + loopFlux d a b := by
   constructor

@@ -324,7 +324,7 @@ theorem hopping_eq {x y : V} (p : Λ.Path x y) :
 /-- **The transformed hopping term acts as the hopping term of the matter**:
 `η†_x W(p) η_y = Σ_{m,m'} η†_{x,m} W(p)_{m m'} η_{y,m'}` on the image of the representation is
 `ψ^{loc†}_x W(p) ψ^{loc}_y` on `𝒜`. Source: arXiv:1805.05347, lines 286–291 and 641;
-arXiv:1905.00652v2, lines 418–432. -/
+arXiv:1905.00652v2, lines 422–434. -/
 theorem etaHopping_mul_etaRep {x y : V} (p : Λ.Path x y) (a : 𝒜) :
     GS.etaHopping τ p * GS.etaRep τ O hJW hCAR a =
       GS.etaRep τ O hJW hCAR (GS.hopping p * a) := by

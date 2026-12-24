@@ -98,8 +98,8 @@ variable {α κ β₁ β₂ : Type*} [Fintype α] [Fintype κ] [Fintype β₁] [
 fixes the matrix product vector `ψ_{AB}` of the chain of `N₁ + 3` pairs, and the words of length
 `N₁ + 1` of `AB` and of length `N₂ + 1` of `BA` span all matrices, then
 `(𝓡 · B)^j (𝓒 · A)^i (𝓛 · B)^k = B^j A^i B^k`. Source: arXiv:1708.00362v2, `def:BABSymm` (line 666)
-with `K = 1`; the proof of `thm:VirtualGroupTrans` reaches the same identity through Theorem 1
-(lines 2151–2178). -/
+with `K = 1`; the proof of `thm:VirtualGroupTrans` applies Theorem
+`thm:OnlyFieldGaugeGroup` to `AB` and `BA` instead (lines 2151–2208). -/
 theorem triple_eq_of_local_invariant (hAB : Kraus.IsNBlkInjective (pairTensor A B) (N₁ + 1))
     (hBA : Kraus.IsNBlkInjective (pairTensor B A) (N₂ + 1)) {R L : Matrix κ κ ℂ}
     {Θ : Matrix α α ℂ} (h : TripleInvariant R L Θ A B (N₁ + 1)) (b₀ : κ) (a₁ : α) (b₁ : κ) :

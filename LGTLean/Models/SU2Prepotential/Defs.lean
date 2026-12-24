@@ -31,7 +31,7 @@ generators `ψ†_v M ψ_v + Σ_{dst f = v} b†_f M b_f - Σ_{src f = v} a†_f
 The comparison of the two Hamiltonians is in `LGTLean/Models/SU2Prepotential/FluxBound.lean`.
 
 Source: arXiv:1211.2241, equations `algebras1`, `angmom` and the definitions of `U_L`, `U_R`
-(lines 78–190), `ints` and the definition of `H_β` (lines 236–310).
+(lines 84–175), `ints` and the definition of `H_β` (lines 234–303).
 
 ## Main definitions
 
@@ -181,7 +181,7 @@ def invSqrt (N : ℕ) : ℂ :=
   (Boson.sq (N + 1))⁻¹
 
 /-- **The link operator of the simulation is `√(N_L + 1) U √(N_R + 1)`**, with `U` the link
-variable. Source: arXiv:1211.2241, the Hamiltonian `H_f` of line 293. -/
+variable. Source: arXiv:1211.2241, the Hamiltonian `H_f` of line 302. -/
 theorem link_one (f : E) (i j : Fin 2) :
     link (fun _ ↦ 1) f i j = weight (fun N ↦ Boson.sq (N + 1)) f false * link invSqrt f i j *
       weight (fun N ↦ Boson.sq (N + 1)) f true := by

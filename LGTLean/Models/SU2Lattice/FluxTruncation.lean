@@ -29,10 +29,10 @@ their hypotheses: in the basis of the states `|j m n⟩` and the occupations the
 unitary, the fermions canonical, and a link variable changes `2j` by one.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-662–672 and 954–971, for `SU(2)`. The source takes `χ = 16 |g_B| + 8 |g_GM|` on the square lattice,
-where a link is in two plaquettes, bounding the four matrix elements of the link variable one by
-one; since they form a unitary matrix, and since the two parts of a hopping term are bilinear in
-anticommuting fermions, `χ = 8 |g_B| + 2 |g_GM|` suffices.
+663–670 and 954–971, for `SU(2)`. The source takes `χ = 16 |g_B| + 8 |g_GM|` on the square lattice
+(line 670, where `g_B` is printed `λ_B`), where a link is in two plaquettes, bounding the four
+matrix elements of the link variable one by one; since they form a unitary matrix, and since the two
+parts of a hopping term are bilinear in anticommuting fermions, `χ = 8 |g_B| + 2 |g_GM|` suffices.
 
 **Scope restriction (normalization and basis):** the link variable is that of
 `LGT.SU2Lattice.Untruncated`; see `docs/paper-gaps/su2_monomial_coupling.tex`.

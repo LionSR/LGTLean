@@ -39,7 +39,7 @@ irreducible ones as tensor products.
   invariant, hence `S`.
 * The induction on the dimension is `Matrix.exists_basis_of_hasComplementsIn`.
 
-The representations of the source are unitary (lines 457–463), and
+The representations of the source are unitary (lines 459–463), and
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` has its hypotheses, for any
 group. **Scope restriction (continuous representations):**
 `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` takes `L` and `R`
@@ -427,7 +427,7 @@ theorem exists_tensor_decomposition_of_continuous [TopologicalSpace G] [IsTopolo
 irreducibles**, for any group and with no topology: a subspace invariant under all `L(g)` and
 `R(h)` has an invariant orthogonal complement (`Matrix.hasInvariantComplements_of_unitary`).
 Source: arXiv:1708.00362v2, proof of `prop:HBsturct` (lines 1940–1949); the representations of
-the source are unitary and finite dimensional (lines 457–463). -/
+the source are unitary and finite dimensional (lines 459–463). -/
 theorem exists_tensor_decomposition_of_unitary (L : ProjectiveRepresentation (D := d) γ')
     (R : ProjectiveRepresentation (D := d) γ)
     (hLu : ∀ g, (L.X g : Matrix (Fin d) (Fin d) ℂ) ∈ unitaryGroup (Fin d) ℂ)
