@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.LightCone
 import LGTLean.Net.ProductFormula.ChargeTerms
+import LGTLean.Net.ProductFormula.LightConeObservable
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.ProductFormula.QuadraticCharges
 
@@ -199,29 +199,6 @@ theorem sum_coneWeight_mul_le [Fintype I] [Fintype τ] [DecidableEq τ] (hw : �
     (mul_le_mul_of_nonneg_right (hc₀ a) (by positivity))
 
 variable {Γ : SimpleGraph τ} {μ : ℝ} {S₀ : Finset τ}
-
-/-- The weights `∑_{a₀ ∈ S₀} e^{-μ d(a, a₀)}` of the vertices of a graph vary by at most `e^μ`
-between neighbours. -/
-theorem sum_mul_distWeight_le (hμ : 0 ≤ μ) {rel : τ → Finset τ}
-    (hrel : ∀ a, ∀ a' ∈ rel a, a' = a ∨ Γ.Adj a a') (hc : ∀ a, 0 ≤ c a) {g : ℝ}
-    (hg : ∀ a, ∑ a' ∈ rel a, c a' ≤ g) (a : τ) :
-    ∑ a' ∈ rel a, c a' * distWeight Γ μ S₀ a' ≤ Real.exp μ * g * distWeight Γ μ S₀ a := by
-  classical
-  have hs := isSlowWeight_distWeight (Γ := Γ) hμ S₀
-  have h1 : ∀ a' ∈ rel a, distWeight Γ μ S₀ a' ≤ Real.exp μ * distWeight Γ μ S₀ a :=
-    fun a' ha' ↦ by
-      rcases hrel a a' ha' with rfl | h2
-      · exact le_mul_of_one_le_left (hs.nonneg _) (Real.one_le_exp hμ)
-      · have h3 := hs.le_mul {a, a'} (by
-          rw [IsConnectedIn, Finset.coe_pair]
-          exact (SimpleGraph.induce_pair_connected_of_adj h2).preconnected) a (by simp) a' (by simp)
-        rwa [Finset.card_pair h2.ne, show μ * (((2 : ℕ) : ℝ) - 1) = μ by push_cast; ring] at h3
-  have := hs.nonneg a
-  calc _ ≤ ∑ a' ∈ rel a, c a' * (Real.exp μ * distWeight Γ μ S₀ a) :=
-        Finset.sum_le_sum fun a' ha' ↦ mul_le_mul_of_nonneg_left (h1 a' ha') (hc a')
-    _ = (∑ a' ∈ rel a, c a') * (Real.exp μ * distWeight Γ μ S₀ a) := by rw [Finset.sum_mul]
-    _ ≤ g * (Real.exp μ * distWeight Γ μ S₀ a) := by gcongr; exact hg a
-    _ = _ := by ring
 
 /-- **The total weight of the charges in terms of the volume of the light cone**: if the balls of
 radius `r` around the terms of `S₀` have at most `C (1 + r)^d` terms, then for `X_i ≤ m`, terms of
