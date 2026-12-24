@@ -36,6 +36,8 @@ This file mentions no gauge field; it is stated with the representations of
 
 * `LGT.RepFunctions.exists_isOneParameter_of_tendsto` — tangent directions of a compact group
   generate one-parameter groups.
+* `LGT.RepFunctions.eventually_norm_sub_le` — the elements near the identity move `f` by at most
+  `ε q(f)`.
 * `LGT.RepFunctions.exists_openSubgroup_norm_sub_le`.
 -/
 
@@ -292,6 +294,24 @@ theorem exists_forall_mem_smallMotions (hD : Continuous D) (hU : ∀ g, D g ∈ 
     h3.trans (add_le_add_left (mul_le_mul_of_nonneg_left h5 hC0.le) _)
   rw [hC] at h6
   nlinarith [ha j]
+
+open scoped Matrix.Norms.L2Operator in
+include hq hL in
+/-- **The elements near the identity move every vector `f` by at most `ε q(f)`**, for every `ε > 0`,
+if the one-parameter groups move it at most with the speed `K ‖X‖ q(f)`. -/
+theorem eventually_norm_sub_le (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    (hLc : ∀ f, Continuous fun g ↦ L g f) (hker : ∀ g, D g = 1 → L g = 1) {K : ℝ} (hK : 0 ≤ K)
+    (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ,
+      γ s ∈ smallMotions L q (K * |s| * ‖X‖)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ g in 𝓝 (1 : G), ∀ f, ‖L g f - f‖ ≤ ε * q f := by
+  obtain ⟨δ, hδ, hsmall⟩ := exists_forall_mem_smallMotions (q := fun f ↦ ε * q f)
+    (fun f ↦ mul_nonneg hε.le (hq f)) hL hD hU hLc hker (div_nonneg hK hε.le) fun X γ h s f ↦ by
+      refine (hflow X γ h s f).trans (le_of_eq ?_)
+      field_simp
+  have h1 : ∀ᶠ g in 𝓝 (1 : G), ‖D g - 1‖ < δ :=
+    (hD.sub continuous_const).norm.continuousAt.eventually_lt_const (by simpa using hδ)
+  filter_upwards [h1] with g hg f
+  simpa using hsmall g hg f
 
 open scoped Matrix.Norms.L2Operator in
 include hq hL in

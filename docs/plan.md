@@ -27,8 +27,10 @@ representation basis, where operators act on finitely supported wave
 functions; no analysis is needed for them. Truncations are compressions of an
 untruncated representation, compared with it by a theorem.
 
-Out of scope: the Euclidean formulation, the continuum limit, and the analytic
-theory of the untruncated Hamiltonian on `L²` of the gauge group.
+Out of scope: the Euclidean formulation, the continuum limit and the infinite
+lattice. On a finite lattice the untruncated Hamiltonian of a compact group is
+also a self-adjoint operator, on the closure of the algebraic states in `L²` of
+the gauge group (Stage 10); only the statements about its spectrum need this.
 
 ## 2. Architecture
 
@@ -380,8 +382,9 @@ diagrams from simulations and experimental proposals are not. In order of priori
 9. [x] **Small theorems.** No nonzero product over the links obeys the Gauss law and has trivial holonomy around a
    plaquette, for every nontrivial group (`Models/PureGauge/ProductStates.lean`), against arXiv:2007.11630
    (`rbc20_weak_coupling_product_state.tex`). The Coulomb form of the electric energy at total charge zero is in target 2.
-10. **Self-adjoint operators.** The min–max values of Stage 10 as the spectrum of a self-adjoint operator on the Hilbert
-   space, and unitarity of the elimination of target 2.
+10. [x] **Self-adjoint operators.** The min–max values of Stage 10 as the spectrum of a self-adjoint operator on the Hilbert
+   space, and unitarity of the elimination of target 2
+   (`Models/YangMills/{HilbertSpace,StrongCouplingSpectrum,EliminationUnitary,StaticFermionsUnitary}.lean`).
 
 No target, after reading: arXiv:2304.05916, 2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
 (numerical), 1407.4995 (gauge invariance without a penalty), 1810.12838 and 1911.00003 (reviews).
@@ -1893,8 +1896,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   component is a divergence (`LGT.Lattice.exists_divergence_eq_of_sum_reachable`), the `U(1)`
   Gauss law is solvable when the `ℤ_N` one is and `Σ|q| < N` (`exists_divergence_eq_of_zmod`),
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
-  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
-  spectrum of the closure stays out of scope
+  (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); in the flux basis `μ_k(H_KS)` is not
+  yet identified with the spectrum of a closure; for the representative functions of a compact group
+  it is (`Models/YangMills/HilbertSpace.lean`)
 - [x] the exact Schrieffer–Wolff transformation of 1105.0675 (`sec:SW`) in any C*-algebra, for any
   part of the spectrum of `H₀` at distance `Δ` from the rest: the direct rotation and its unique
   generator, `‖S‖ = arcsin ‖P - P₀‖`; `H_eff` with the same spectrum and multiplicities; the series
@@ -2089,12 +2093,20 @@ Stage 10, started:
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
   `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
 - [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
+  a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
+  eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
+  eigenvalue, the rest of the spectrum is at least `E₀ + 4δ`, and with a static pair at distance `R` the least point of the
+  spectrum lies in `[E₀ + δR, E₀ + (g²/2) C R]` (`Net/{CompactResolvent,BoundedPerturbation,MinMaxSpectrum}.lean`,
+  `Realization/CasimirProper.lean`, `Models/YangMills/{HilbertSpace,MassGapSpectrum,StrongCouplingSpectrum}.lean`)
+- [ ] density of the algebraic states in `L²(G^E)` for a faithful `D` (Peter–Weyl)
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
   the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with
   charges of half-integer spin at `x`, `y` is at least `E₀ + δ·dist(x, y)`
   (`LGT.SU2Lattice.Untruncated.hypercubic_untruncated`, `hypercubic_untruncated_kogutSusskind`)
-- [ ] the completion and the self-adjoint operator whose spectrum these min–max values describe
+- [ ] the completion and the self-adjoint operator for these min–max values in the spin basis; for `SU(2)` in the
+  representative functions this is the case `N = 2` of `Models/YangMills/StrongCouplingSpectrum.lean`
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
