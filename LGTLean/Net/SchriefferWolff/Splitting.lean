@@ -492,7 +492,7 @@ end Transform
 section Linear
 
 omit [NormedAlgebra ℂ A] [CompleteSpace A] in
-private theorem sum_norm_single_one_le (V : A) {ρ : ℝ} (hρ : 0 ≤ ρ) (M : ℕ) :
+theorem sum_norm_single_one_le (V : A) {ρ : ℝ} (hρ : 0 ≤ ρ) (M : ℕ) :
     ∑ n ∈ range M, ‖(Pi.single 1 V : ℕ → A) n‖ * ρ ^ n ≤ ‖V‖ * ρ := by
   refine (sum_le_sum_of_subset_of_nonneg (range_mono (Nat.le_add_right M 2))
     fun _ _ _ ↦ by positivity).trans_eq ?_

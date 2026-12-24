@@ -190,7 +190,8 @@ end Majorant
 
 section Main
 
-variable [CStarAlgebra A] {p₀ H₀ D W : A} {δ : A →ₗ.[ℂ] A} {κ v : ℝ} {L : A →L[ℂ] A} {ε : ℂ}
+variable [NormedRing A] [NormedAlgebra ℂ A] {p₀ H₀ D W : A} {δ : A →ₗ.[ℂ] A} {κ v : ℝ}
+  {L : A →L[ℂ] A} {ε : ℂ}
 
 /-- The coefficients of the generator are block-off-diagonal. -/
 theorem isOffDiag_generatorCoeff (hL : IsDerivationInverse p₀ δ κ L) (n : ℕ) :
@@ -237,10 +238,12 @@ theorem generatorCoeff_succ_mem_graph (hp : IsIdempotentElem p₀)
         nestedLie (generatorCoeff L D W) (Pi.single 0 W) k n)
   rwa [← generatorCoeff_succ, (isOffDiag_source hL hD hW n).offDiag_eq hp] at h
 
-variable (hκ : 0 ≤ κ) (hL : IsDerivationInverse p₀ δ κ L) (hDn : ‖D‖ ≤ v) (hWn : ‖W‖ ≤ v)
+variable [CompleteSpace A] (hκ : 0 ≤ κ) (hL : IsDerivationInverse p₀ δ κ L)
+  (hDn : ‖D‖ ≤ v) (hWn : ‖W‖ ≤ v)
   (hε : 5 * κ * v * ‖ε‖ ≤ 1)
 include hκ hL hDn hWn hε
 
+omit [CompleteSpace A] in
 theorem summable_generatorSeries : Summable fun n ↦ ‖ε ^ n • generatorCoeff L D W n‖ :=
   summable_norm_smul_of_partial_sums
     (sum_norm_generatorCoeff_le hκ hL.norm_le hDn hWn (norm_nonneg ε) hε) le_rfl

@@ -31,6 +31,7 @@ in the source.
 * `ManyBody.sum_norm_nestedLie_le`, `ManyBody.sum_norm_sum_smul_nestedLie_le` — the majorants.
 * `ManyBody.norm_tsum_sub_sum_le_of_partial_sums`, `ManyBody.norm_tsum_sub_sum_le_mul_pow` — the
   remainder of a power series.
+* `ManyBody.eq_of_tsum_smul_eq` — the identity theorem.
 * `ManyBody.hasSum_nestedLie`, `ManyBody.hasSum_sum_smul_nestedLie` — the sum of the series.
 -/
 
@@ -279,6 +280,45 @@ theorem norm_tsum_sub_sum_le_mul_pow (hc : 0 ≤ c)
     have h2 := norm_tsum_sub_sum_le_of_partial_sums
       (hx c⁻¹ (by positivity) (mul_inv_cancel₀ hc'.ne').le) h1 N
     rwa [div_inv_eq_mul, mul_comm ‖ε‖] at h2
+
+/-- **Identity theorem**: two power series with bounded partial sums of the norms at some `ρ > 0`
+and equal sums for `|ε| ≤ ρ` have equal coefficients. -/
+theorem eq_of_tsum_smul_eq {y : ℕ → E} {C' : ℝ} (hρ : 0 < ρ)
+    (hy : ∀ M, ∑ n ∈ range M, ‖y n‖ * ρ ^ n ≤ C')
+    (h : ∀ ε : ℂ, ‖ε‖ ≤ ρ → ∑' n, ε ^ n • x n = ∑' n, ε ^ n • y n) : x = y := by
+  set z : ℕ → E := fun n ↦ x n - y n with hz
+  have hzs : ∀ M, ∑ n ∈ range M, ‖z n‖ * ρ ^ n ≤ C + C' := fun M ↦ by
+    refine le_trans ?_ (add_le_add (hx M) (hy M))
+    rw [← sum_add_distrib]
+    refine sum_le_sum fun n _ ↦ ?_
+    rw [← add_mul]
+    gcongr
+    exact norm_sub_le _ _
+  have hC : 0 ≤ C + C' := by simpa using hzs 0
+  have hz0 : ∀ ε : ℂ, ‖ε‖ ≤ ρ → ∑' n, ε ^ n • z n = 0 := fun ε hε ↦ by
+    simp only [hz, smul_sub]
+    rw [(summable_norm_smul_of_partial_sums hx hε).of_norm.tsum_sub
+      (summable_norm_smul_of_partial_sums hy hε).of_norm, h ε hε, sub_self]
+  have key : ∀ n, z n = 0 := fun n ↦ by
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      have h1 : ∀ t : ℝ, 0 < t → t ≤ ρ → ‖z n‖ ≤ t * ((C + C') / ρ ^ (n + 1)) := fun t ht htρ ↦ by
+        have hεn : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht.le]
+        have h2 := norm_tsum_sub_sum_le_of_partial_sums hzs (ε := t) (hεn.trans_le htρ) (n + 1)
+        rw [hz0 _ (hεn.trans_le htρ), sum_range_succ, sum_eq_zero fun i hi ↦ by
+          rw [ih i (mem_range.mp hi), smul_zero], zero_add, zero_sub, norm_neg, norm_smul,
+          norm_pow, hεn, div_pow] at h2
+        refine le_of_mul_le_mul_left (h2.trans_eq ?_) (pow_pos ht n)
+        rw [pow_succ t]
+        field_simp
+      have h3 : Filter.Tendsto (fun t : ℝ ↦ t * ((C + C') / ρ ^ (n + 1)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (0 * ((C + C') / ρ ^ (n + 1)))) :=
+        (Filter.tendsto_id.mul_const _).mono_left nhdsWithin_le_nhds
+      rw [zero_mul] at h3
+      refine norm_le_zero_iff.mp (ge_of_tendsto h3 ?_)
+      filter_upwards [Ioc_mem_nhdsGT hρ] with t ht
+      exact h1 t ht.1 ht.2
+  exact funext fun n ↦ sub_eq_zero.mp (key n)
 
 end Tail
 
