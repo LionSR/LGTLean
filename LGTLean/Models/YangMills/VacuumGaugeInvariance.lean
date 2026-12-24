@@ -80,8 +80,8 @@ theorem repr_gauge_pureBasis {κ : Type*} (b : Module.Basis κ ℂ (Space D)) (g
   rw [system, GaugeSystem.tensor_gauge_eq_map, pureBasis, productBasis_apply,
     TensorProduct.map_tmul, ← Basis.piTensorProduct_apply (noMatterBasis V), h2,
     PiTensorProduct.map_tprod, productBasis, Module.Basis.tensorProduct_repr_tmul_apply,
-    Module.Basis.repr_self, Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul, Finsupp.single_eq_same,
-    mul_one]
+    Module.Basis.repr_self, Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul,
+    Finsupp.single_eq_same, mul_one]
 
 end Commute
 

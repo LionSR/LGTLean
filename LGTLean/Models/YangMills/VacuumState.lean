@@ -281,8 +281,7 @@ abbrev LinkCutoff (o : κ) : Type _ := {s : Finset κ // o ∈ s}
 
 instance (o : κ) : Nonempty (LinkCutoff o) := ⟨⟨{o}, Finset.mem_singleton_self o⟩⟩
 
-omit [DecidableEq κ] in
-instance (o : κ) : IsDirectedOrder (LinkCutoff o) := by
+instance {κ : Type*} (o : κ) : IsDirectedOrder (LinkCutoff o) := by
   classical exact ⟨fun s t ↦ ⟨⟨s.val ∪ t.val, Finset.mem_union_left _ s.property⟩,
     Finset.subset_union_left, Finset.subset_union_right⟩⟩
 
@@ -322,13 +321,13 @@ theorem card_preimage_le {E 𝔼 : Type*} (η : E ↪ 𝔼) (A : Finset 𝔼) :
   obtain ⟨f, hf, rfl⟩ := Finset.mem_map.1 he
   simpa using hf
 
+omit [DecidableEq κ] in
 /-- **Decay of correlations.** Let the function `lev` of the links vary by at most one on every
 plaquette, let it vanish on the links in `A₁` and be at least `n` on the links in `A₂`. For
 operators `O₁`, `O₂` on the links in `A₁`, `A₂` and the vacuum `ω`,
 
 `|ω(O₁ O₂) - ω(O₁) ω(O₂)| ≤ 6 (2^{|A₁|/2} ‖O₁‖) (2^{|A₂|/2} ‖O₂‖) e^{(|A₁| + |A₂|)/k} ρ^n`,
 
-omit [DecidableEq κ] in
 if the condition of strong coupling holds for the couplings `β_p / ρ`, `ρ < 1`. -/
 theorem IsLinkBasis.norm_vacuumState_mul_sub_le (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 < c)
     {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1)
@@ -364,6 +363,7 @@ variable {V' F P' : Type*} [DecidableEq V'] [DecidableEq F] [Fintype V'] [Fintyp
   {Λ' : Lattice V' F} {a' : F → ℝ} {plaq' : P' → Σ x : V', Λ'.Path x x} {β' : P' → ℂ}
   {Δ' v' : ℝ} {k' d' : ℕ}
 
+omit [DecidableEq κ] in
 /-- **Comparison of a lattice with a part of it.** Let the links of a lattice `F` be links of a
 lattice `E`, by `σ`, let every plaquette `q` of `F` be a plaquette `τ q` of `E`, with the same steps
 and couplings, and let every plaquette of `E` on levels less than `n` be a plaquette of `F`. Let the
@@ -372,7 +372,6 @@ links of `E` in the set `A` have level zero and belong to `F`. For an operator `
 
 `|ω(O) - ω'(O)| ≤ 4 (2^{|A|/2} ‖O‖) e^{|A|/k} ρ^n`,
 
-omit [DecidableEq κ] in
 if the condition of strong coupling holds in both lattices for the couplings `β_p / ρ`, `ρ < 1`. The
 constant depends neither on the lattices nor on the boundary conditions. -/
 theorem IsLinkBasis.norm_vacuumState_sub_le (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 < c)
