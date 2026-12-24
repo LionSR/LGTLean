@@ -38,7 +38,7 @@ gauge-invariant cutoff: `LGTLean/Models/YangMills/CutoffStrongCoupling.lean`.
 The statements are about a finite lattice of fixed spacing, not about the continuum theory.
 
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham` (line 699); of the truncation by the
-electric energy: arXiv:1409.3085v2, lines 551–640. The convergence and the errors are ours.
+electric energy: arXiv:1409.3085v2, lines 569–573. The convergence and the errors are ours.
 -/
 
 open Matrix ManyBody MeasureTheory Filter
