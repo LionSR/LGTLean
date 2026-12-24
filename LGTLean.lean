@@ -195,9 +195,10 @@ import LGTLean.Gauge.MatterSystem
 import LGTLean.Gauge.PathNodup
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
+import LGTLean.Gauge.PlanarChart
+import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.RectangleIntegration
-import LGTLean.Gauge.RectangleMixing
 import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
@@ -207,6 +208,7 @@ import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.TermEnds
+import LGTLean.Gauge.TorusHeatBathGap
 import LGTLean.Gauge.TreeTransport
 import LGTLean.Gauge.UnitaryGauge
 import LGTLean.Gauge.VacuumEnergy
@@ -398,7 +400,6 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.CenteredPrimitive
-import LGTLean.Net.ChainMixing
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
@@ -428,6 +429,8 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
+import LGTLean.Net.HeatBath
+import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.Leakage.Adjoint

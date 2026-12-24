@@ -2542,15 +2542,22 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
-Stage 11 (`mass_gap.md`, section 2) is started. Done, without gauge theory and for every
-finite group and every positive weight: the convolution powers (`Net/ConvolutionPower.lean`);
-conditional expectations as projections and the estimate for two regions whose joint weight is
-nearly a product (`Net/ConditionalProjection.lean`); its application to an overlap which sums to
-a convolution power, with an error exponentially small in the overlap and uniform in everything
-outside (`Net/OverlapMixing.lean`, for a chain `Net/ChainMixing.lean`). For the plaquette weight
-of two space-time dimensions: the integration over the links inside a rectangle
-(`Gauge/RectangleIntegration.lean`) and the two-region estimate for two regions overlapping in a
-rectangle (`Gauge/RectangleMixing.lean`). Next: the identification of the regions of a rectangle
-of the square lattice with this decomposition of the links, then the bisection of `mass_gap.md`,
-section 2.3. Of Stages 12 and 13 the parts
+Stage 11 (`mass_gap.md`, section 2) is done for finite groups. For every finite gauge group,
+abelian or not, every representation `ρ` and every `β`, the heat-bath Hamiltonian of the Wilson
+weight `∏ exp(β Re tr ρ(U_p))` on the `L₁ × L₂` torus has a gap which does not depend on `L₁` and
+`L₂`, and its ground space is the line of the square root of the weight
+(`LGT.exists_forall_isGapped_torus`, `LGT.exists_forall_isGapped_torus_wilson`,
+`Gauge/TorusHeatBathGap.lean`); the same gap holds for the links inside every rectangle with every
+configuration on its boundary (`LGT.exists_forall_hasHeatBathGap_region`,
+`Gauge/PlanarHeatBathGap.lean`). No hypothesis is left. Without gauge theory, and to be moved to
+QICLean: convolution powers (`Net/ConvolutionPower.lean`); conditional expectations as projections
+and the estimates for two regions, with a small parameter and in Doeblin's form
+(`Net/ConditionalProjection.lean`); overlaps which sum to a convolution power
+(`Net/OverlapMixing.lean`); heat baths of regions, the bisection and the gap of a finite region
+(`Net/HeatBath.lean`); the Hamiltonian as a matrix (`Net/HeatBathHamiltonian.lean`). For two
+space-time dimensions: the integration over the links inside a rectangle
+(`Gauge/RectangleIntegration.lean`) and the two-region estimate for overlapping rectangles in any
+system (`Gauge/PlanarChart.lean`). Left: the commutation with gauge transformations, compact groups,
+and the consequences for correlations.
+Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
