@@ -56,6 +56,8 @@ which quote complete reducibility from the literature.
   `Matrix.entrywiseIntegral_mulVec_eq` — the entrywise integral.
 * `Matrix.mul_conjAverage`, `Matrix.conjAverage_mulVec_mem`, `Matrix.conjAverage_mulVec_of_mem`
   — the averaged conjugation.
+* `Matrix.exists_mulVec_mem_and_mulVec_eq`, `Matrix.inf_ker_eq_bot_and_sup_ker_eq` — a matrix
+  projecting onto a subspace, and its kernel as a relative complement.
 * `Matrix.exists_isCompl_of_continuous`, `Matrix.hasInvariantComplements_of_continuous` —
   complete reducibility for a compact group.
 -/
@@ -219,16 +221,42 @@ theorem conjAverage_mulVec_mem (hc : Continuous fun g ↦ T g * P * T' g)
     rw [← mulVec_mulVec, ← mulVec_mulVec]
     exact hS g _ (hP _)
 
-/-- **On an invariant subspace on which `P` is `c`, the average is `c`.** -/
+/-- **On an invariant subspace on which `P` is the identity, the average is the identity.** -/
 theorem conjAverage_mulVec_of_mem [DecidableEq ι] (hc : Continuous fun g ↦ T g * P * T' g)
     {S : Submodule ℂ (ι → ℂ)} (hS : ∀ g, ∀ v ∈ S, T' g *ᵥ v ∈ S) (hTT : ∀ g, T g * T' g = 1)
-    {c : ℂ} (hP : ∀ v ∈ S, P *ᵥ v = c • v) {v : ι → ℂ} (hv : v ∈ S) :
-    conjAverage μ T T' P *ᵥ v = c • v :=
+    (hP : ∀ v ∈ S, P *ᵥ v = v) {v : ι → ℂ} (hv : v ∈ S) : conjAverage μ T T' P *ᵥ v = v :=
   entrywiseIntegral_mulVec_eq hc fun g ↦ by
-    rw [← mulVec_mulVec, ← mulVec_mulVec, hP _ (hS g v hv), mulVec_smul, mulVec_mulVec, hTT,
-      one_mulVec]
+    rw [← mulVec_mulVec, ← mulVec_mulVec, hP _ (hS g v hv), mulVec_mulVec, hTT, one_mulVec]
 
 end Conjugation
+
+section Projection
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Every subspace `S` of `ℂ^ι` is the range of a matrix that is the identity on `S`. -/
+theorem exists_mulVec_mem_and_mulVec_eq (S : Submodule ℂ (ι → ℂ)) :
+    ∃ P : Matrix ι ι ℂ, (∀ v, P *ᵥ v ∈ S) ∧ ∀ v ∈ S, P *ᵥ v = v := by
+  classical
+  obtain ⟨S', hS'⟩ := Submodule.exists_isCompl S
+  refine ⟨LinearMap.toMatrix' (S.projection S' hS'), fun v ↦ ?_, fun v hv ↦ ?_⟩ <;>
+    rw [LinearMap.toMatrix'_mulVec]
+  exacts [Submodule.projection_apply_mem hS' v, Submodule.projection_apply_left hS' ⟨v, hv⟩]
+
+/-- **The kernel of a projection is a relative complement of its range.** If `Q` maps into
+`S ≤ V` and is the identity on `S`, then `V = S ⊕ (V ∩ ker Q)`. -/
+theorem inf_ker_eq_bot_and_sup_ker_eq [DecidableEq ι] {Q : Matrix ι ι ℂ} {S V : Submodule ℂ (ι → ℂ)}
+    (hQS : ∀ v, Q *ᵥ v ∈ S) (hQ : ∀ v ∈ S, Q *ᵥ v = v) (hSV : S ≤ V) :
+    S ⊓ (V ⊓ LinearMap.ker (toLin' Q)) = ⊥ ∧ S ⊔ (V ⊓ LinearMap.ker (toLin' Q)) = V := by
+  refine ⟨(Submodule.eq_bot_iff _).2 fun v ⟨hS, _, hv⟩ ↦ ?_,
+    le_antisymm (sup_le hSV inf_le_left) fun v hv ↦ ?_⟩
+  · rw [SetLike.mem_coe, LinearMap.mem_ker, toLin'_apply] at hv
+    rw [← hQ v hS, hv]
+  · rw [← add_sub_cancel (Q *ᵥ v) v]
+    refine Submodule.add_mem_sup (hQS v) ⟨V.sub_mem hv (hSV (hQS v)), ?_⟩
+    rw [SetLike.mem_coe, LinearMap.mem_ker, toLin'_apply, mulVec_sub, hQ _ (hQS v), sub_self]
+
+end Projection
 
 end Matrix
 
@@ -261,38 +289,22 @@ theorem exists_isCompl_of_continuous (ρ : G →* Matrix ι ι ℂ) (hρ : Conti
     ∃ C : Submodule ℂ (ι → ℂ), (∀ g, ∀ v ∈ C, ρ g *ᵥ v ∈ C) ∧ IsCompl S C := by
   borelize G
   obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
-  obtain ⟨S', hS'⟩ := Submodule.exists_isCompl S
-  let P : Matrix ι ι ℂ := LinearMap.toMatrix' (S.projection S' hS')
-  have hP : ∀ v, P *ᵥ v ∈ S := fun v ↦ by
-    rw [LinearMap.toMatrix'_mulVec]
-    exact Submodule.projection_apply_mem hS' v
-  have hP1 : ∀ v ∈ S, P *ᵥ v = (1 : ℂ) • v := fun v hv ↦ by
-    rw [LinearMap.toMatrix'_mulVec, one_smul]
-    exact Submodule.projection_apply_left hS' ⟨v, hv⟩
+  obtain ⟨P, hP, hP1⟩ := exists_mulVec_mem_and_mulVec_eq S
   have hc : Continuous fun g ↦ ρ g * P * ρ g⁻¹ :=
     (hρ.matrix_mul continuous_const).matrix_mul (hρ.comp continuous_inv)
   have hmul : ∀ g h, ρ (g * h) * P * ρ (g * h)⁻¹ = ρ g * (ρ h * P * ρ h⁻¹) * ρ g⁻¹ :=
     fun g h ↦ by rw [_root_.mul_inv_rev, map_mul, map_mul]; simp only [Matrix.mul_assoc]
   let Q := conjAverage μ (fun g ↦ ρ g) (fun g ↦ ρ g⁻¹) P
   have hQS : ∀ v, Q *ᵥ v ∈ S := conjAverage_mulVec_mem hc hS hP
-  have hQ1 : ∀ v ∈ S, Q *ᵥ v = v := fun v hv ↦ by
-    rw [conjAverage_mulVec_of_mem hc (fun g ↦ hS g⁻¹) (fun g ↦ by rw [← map_mul, mul_inv_cancel,
-      map_one]) hP1 hv, one_smul]
+  have hQ1 : ∀ v ∈ S, Q *ᵥ v = v := fun v ↦ conjAverage_mulVec_of_mem hc (fun g ↦ hS g⁻¹)
+    (fun g ↦ by rw [← map_mul, mul_inv_cancel, map_one]) hP1
   have hcomm : ∀ g, ρ g * Q = Q * ρ g := fun g ↦
     mul_conjAverage hc hmul g (by rw [← map_mul, inv_mul_cancel, map_one])
-  refine ⟨LinearMap.ker (toLin' Q), fun g v hv ↦ ?_, ⟨?_, ?_⟩⟩
-  · rw [LinearMap.mem_ker, toLin'_apply] at hv ⊢
-    rw [mulVec_mulVec, ← hcomm g, ← mulVec_mulVec, hv, mulVec_zero]
-  · rw [Submodule.disjoint_def]
-    intro v hvS hvC
-    rw [LinearMap.mem_ker, toLin'_apply] at hvC
-    rw [← hQ1 v hvS, hvC]
-  · rw [codisjoint_iff_le_sup]
-    intro v _
-    have hv : v = Q *ᵥ v + (v - Q *ᵥ v) := by abel
-    rw [hv]
-    refine Submodule.add_mem_sup (hQS v) ?_
-    rw [LinearMap.mem_ker, toLin'_apply, mulVec_sub, hQ1 _ (hQS v), sub_self]
+  have h := inf_ker_eq_bot_and_sup_ker_eq hQS hQ1 le_top
+  rw [top_inf_eq] at h
+  refine ⟨LinearMap.ker (toLin' Q), fun g v hv ↦ ?_, disjoint_iff.2 h.1, codisjoint_iff.2 h.2⟩
+  rw [LinearMap.mem_ker, toLin'_apply] at hv ⊢
+  rw [mulVec_mulVec, ← hcomm g, ← mulVec_mulVec, hv, mulVec_zero]
 
 /-- **Complete reducibility for a compact group**, in the form `Matrix.HasInvariantComplements`
 used by the decompositions of `LGTLean.States.CompleteReducibility`. Source: arXiv:1708.00362v2,

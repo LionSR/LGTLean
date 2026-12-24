@@ -543,23 +543,14 @@ private theorem exists_isJointlyInvariant_compl (hLc : Continuous L.X) (hRc : Co
       (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ)) C ∧ C ≤ V ∧ S ⊓ C = ⊥ ∧ S ⊔ C = V := by
   borelize G
   obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
-  obtain ⟨S', hS'⟩ := exists_isCompl S
-  let P : Matrix (Fin d) (Fin d) ℂ := LinearMap.toMatrix' (S.projection S' hS')
-  have hP : ∀ v, P *ᵥ v ∈ S := fun v ↦ by
-    rw [LinearMap.toMatrix'_mulVec]
-    exact Submodule.projection_apply_mem hS' v
-  have hP1 : ∀ v ∈ S, P *ᵥ v = (1 : ℂ) • v := fun v hv ↦ by
-    rw [LinearMap.toMatrix'_mulVec, one_smul]
-    exact Submodule.projection_apply_left hS' ⟨v, hv⟩
+  obtain ⟨P, hP, hP1⟩ := exists_mulVec_mem_and_mulVec_eq S
   let P₁ := conjAverage μ (fun g ↦ (L.X g : Matrix (Fin d) (Fin d) ℂ))
     (fun g ↦ (↑(L.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) P
   let P₂ := conjAverage μ (fun g ↦ (R.X g : Matrix (Fin d) (Fin d) ℂ))
     (fun g ↦ (↑(R.X g)⁻¹ : Matrix (Fin d) (Fin d) ℂ)) P₁
-  let c : ℂ := 1
-  have hc : c ≠ 0 := one_ne_zero
   have hP₁S : ∀ v, P₁ *ᵥ v ∈ S := conjAverage_mulVec_mem (L.continuous_conj hLc P) hS.1 hP
   have hP₂S : ∀ v, P₂ *ᵥ v ∈ S := conjAverage_mulVec_mem (R.continuous_conj hRc P₁) hS.2 hP₁S
-  have hP₂c : ∀ v ∈ S, P₂ *ᵥ v = c • v := fun v hv ↦
+  have hP₂c : ∀ v ∈ S, P₂ *ᵥ v = v := fun v hv ↦
     conjAverage_mulVec_of_mem (R.continuous_conj hRc P₁) (fun h _ hw ↦ inv_mulVec_mem R hS.2 h hw)
       (fun _ ↦ Units.mul_inv _) (fun w hw ↦ conjAverage_mulVec_of_mem
         (L.continuous_conj hLc P) (fun g _ hu ↦ inv_mulVec_mem L hS.1 g hu)
@@ -608,25 +599,12 @@ private theorem exists_isJointlyInvariant_compl (hLc : Continuous L.X) (hRc : Co
       _ = (R.X h : Matrix (Fin d) (Fin d) ℂ) *ᵥ (P₁ *ᵥ ((↑(R.X h)⁻¹ : Matrix (Fin d) (Fin d) ℂ) *ᵥ
           ((L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ v))) := by rw [hLinv g h v hv]
       _ = _ := by simp only [mulVec_mulVec, Matrix.mul_assoc]
-  let C : Submodule ℂ (Fin d → ℂ) :=
-    { carrier := {v | v ∈ V ∧ P₂ *ᵥ v = 0}
-      add_mem' := fun hx hy ↦ ⟨V.add_mem hx.1 hy.1, by rw [mulVec_add, hx.2, hy.2, add_zero]⟩
-      zero_mem' := ⟨V.zero_mem, mulVec_zero _⟩
-      smul_mem' := fun a x hx ↦ ⟨V.smul_mem a hx.1, by rw [mulVec_smul, hx.2, smul_zero]⟩ }
-  refine ⟨C, ⟨fun g v hv ↦ ⟨hV.1 g v hv.1, ?_⟩, fun h v hv ↦ ⟨hV.2 h v hv.1, ?_⟩⟩,
-    fun v hv ↦ hv.1, ?_, le_antisymm (sup_le hSV fun v hv ↦ hv.1) fun v hv ↦ ?_⟩
-  · rw [← hLP₂ g v hv.1, hv.2, mulVec_zero]
-  · rw [← hRP₂, hv.2, mulVec_zero]
-  · refine (Submodule.eq_bot_iff _).2 fun v hv ↦ ?_
-    have h1 := hP₂c v hv.1
-    rw [hv.2.2] at h1
-    exact (smul_eq_zero.1 h1.symm).resolve_left hc
-  · have hv' : v = c⁻¹ • (P₂ *ᵥ v) + (v - c⁻¹ • (P₂ *ᵥ v)) := by abel
-    rw [hv']
-    refine Submodule.add_mem_sup (S.smul_mem _ (hP₂S v)) ⟨V.sub_mem hv (hSV (S.smul_mem _
-      (hP₂S v))), ?_⟩
-    rw [mulVec_sub, mulVec_smul, hP₂c _ (hP₂S v), smul_smul, inv_mul_cancel₀ hc, one_smul,
-      sub_self]
+  obtain ⟨hinf, hsup⟩ := inf_ker_eq_bot_and_sup_ker_eq hP₂S hP₂c hSV
+  refine ⟨V ⊓ LinearMap.ker (toLin' P₂), ⟨fun g v ⟨hv, hv0⟩ ↦ ⟨hV.1 g v hv, ?_⟩,
+    fun h v ⟨hv, hv0⟩ ↦ ⟨hV.2 h v hv, ?_⟩⟩, inf_le_left, hinf, hsup⟩ <;>
+    rw [SetLike.mem_coe, LinearMap.mem_ker, toLin'_apply] at hv0 ⊢
+  · rw [← hLP₂ g v hv, hv0, mulVec_zero]
+  · rw [← hRP₂, hv0, mulVec_zero]
 
 end CompleteReducibility
 
