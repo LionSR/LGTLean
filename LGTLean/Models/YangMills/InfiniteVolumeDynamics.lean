@@ -29,8 +29,9 @@ energies, we prove:
   `[(4/5) c a, ∞)`.
 
 The function `t ↦ τ_t(X)` is not continuous in the norm in general, because of the electric energy;
-the strong continuity of `V` comes from the vacuum. Whether `H` is the closure of its restriction to
-the local vectors is not considered, and is not needed for the gap. The lattice spacing is fixed.
+the strong continuity of `V` comes from the vacuum. That `H` is the closure of its restriction to
+the local vectors is not needed for the gap; it is proved in
+`LGTLean/Models/YangMills/InfiniteVolumeCore.lean`. The lattice spacing is fixed.
 
 *Method.* The open lattice on `[-L, L]^d` has a unitary group `U_L` with the vacuum `Ω_L`. The
 embedding of its states in `ℓ²` of the configurations of `ℤ^d` intertwines `U_L` with the evolution
