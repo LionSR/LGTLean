@@ -19,10 +19,10 @@ Suspected errors in A.
 
 ## 2. Paper B: the abelian Higgs model
 
-- **Hamiltonian** (B, `eq:my_Hamiltonian`, line 150): `H = (1/2R²) Σ Q_n² − (R²/2) Σ (φ†_n U†_{n,k} φ_{n+k} + h.c.) + (g²/2) Σ E² − (1/2g²) Σ_p (U_p + h.c.)`, integer charges `Q_n` on the vertices, `φ†_n` raising `Q_n`, `U†` raising `E`.
+- **Hamiltonian** (B, `eq:my_Hamiltonian`, lines 149–155): `H = (1/2R²) Σ Q_n² − (R²/2) Σ (φ†_n U†_{n,k} φ_{n+k} + h.c.) + (g²/2) Σ E² − (1/2g²) Σ_p (U_p + h.c.)`, integer charges `Q_n` on the vertices, `φ†_n` raising `Q_n`, `U†` raising `E`.
 - **Gauss law** (B, `eq:gauss_law`): `G_n = Σ_k (E_{n,k} − E_{n−k,k}) − Q_n`, static charges `q_n` its eigenvalues. `[H, G_n] = 0` [checked].
-- **Charge 2 and higher** (B, appendix, lines 830–890): matter in the representation `q > 1`; the phases are quoted from Fradkin and Shenker, not derived.
-- **String breaking** (B, lines 222–233): described in words. No bound is stated.
+- **Charge 2 and higher** (B, appendix, lines 840–856): matter in the representation `q > 1`; the phases are quoted from Fradkin and Shenker, not derived.
+- **String breaking** (B, lines 216–232): described in words. No bound is stated.
 - Unitary gauge: not in B; it is arXiv:1905.00652, `LGTLean/Reduction/ScalarMatterRemoval.lean`.
 
 Suspected error in B: the transfer operator in the appendix has `exp[−a_τ (R²a^{d−2}/2) Σ cos(…)]`; from `e^{−S}` with the printed action the exponent is positive. The Hamiltonian that follows has the right sign [checked]. A misprint.
