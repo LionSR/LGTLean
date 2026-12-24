@@ -3,11 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.VertexNet
 import LGTLean.Models.SU2Lattice.Trotter
-import LGTLean.Net.ProductFormula.ChirpedCharges
 import LGTLean.Realization.SU2TorusCharge
-import LGTLean.Reduction.GaussPenaltyWindow
+import LGTLean.Reduction.ChirpedGaussLaw
 
 /-!
 # Protection of a component of the Gauss law of `SU(2)` with fermions, without a spin cutoff
@@ -46,8 +44,9 @@ and tends to zero like `√(τ ln (1/τ))` for a fixed time `t`.
 **What is not protected.** A gauge-invariant state satisfies `G^z_v = 0`, but `G^z_v = 0` does not
 imply gauge invariance: a perturbation can lead to states with a total spin `1` at `v` and
 `G^z_v = 0`. The rotations about one axis do not suppress such transitions. For the full Gauss law
-the projections onto the gauge-invariant states at a vertex take the place of `G^z_v`; with a
-cutoff of the spin see `LGTLean.Models.SU2Lattice.TruncatedFermions` for the penalty.
+the projections onto the gauge-invariant states at a vertex take the place of `G^z_v`, see
+`LGTLean.Models.SU2Lattice.ChirpedGaussLaw`; the phases are then no longer products of operators on
+single links and vertices.
 
 *Sources.* The Hamiltonian is arXiv:1503.02312v2, `eq:KS_Ham`; the generators are those of Zohar and
 Burrello, arXiv:1409.3085v2, `gausscharge` (lines 372–374). Gauge transformations between the steps
@@ -207,26 +206,8 @@ omit [Fintype P] in
 /-- The plaquettes and the hopping terms are localized in the vertices of their paths. -/
 theorem fluxTerms_mem (i : P ⊕ E) :
     GaugeSystem.fluxTerms (𝕊) (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t i ∈
-      (gaussNet D hD Λ).region (Sum.elim (fun p ↦ (plaq p).2.vertices) Λ.linkEnds i) := by
-  have hJ : ∀ v, ((𝕊).matter v).IsJWString FermionFock.parity := fun _ ↦
-    FermionFock.isJWString_parity D
-  rcases i with p | e
-  · have h1 := GaugeSystem.wilsonLoop_mem_vertexNet (S := 𝕊)
-      (fun _ ↦ (FermionFock.isJWString_parity D).mul_self) (isGaussLaw_gaussOp D hD Λ)
-      (plaq p).2 subset_rfl
-    have h2 := GaugeSystem.wilsonLoop_mem_vertexNet (S := 𝕊)
-      (fun _ ↦ (FermionFock.isJWString_parity D).mul_self) (isGaussLaw_gaussOp D hD Λ)
-      (plaq p).2.reverse (subset_of_eq (Lattice.Path.vertices_reverse (plaq p).2))
-    exact add_mem (Subalgebra.smul_mem _ h1 _) (Subalgebra.smul_mem _ h2 _)
-  · have h1 := GaugeSystem.fermionHopping_mem_vertexNet (S := 𝕊)
-      (fun _ ↦ (FermionFock.isJWString_parity D).mul_self) (isGaussLaw_gaussOp D hD Λ)
-      (Z := Λ.linkEnds e) hJ
-      (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) (subset_of_eq rfl)
-    have h2 := GaugeSystem.fermionHopping_mem_vertexNet (S := 𝕊)
-      (fun _ ↦ (FermionFock.isJWString_parity D).mul_self) (isGaussLaw_gaussOp D hD Λ)
-      (Z := Λ.linkEnds e) hJ
-      (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e)) (subset_of_eq (pair_comm _ _))
-    exact add_mem (Subalgebra.smul_mem _ h1 _) (Subalgebra.smul_mem _ h2 _)
+      (gaussNet D hD Λ).region (Sum.elim (fun p ↦ (plaq p).2.vertices) Λ.linkEnds i) :=
+  GaugeSystem.fluxTerms_mem_vertexNet _ (fun _ ↦ FermionFock.isJWString_parity D) plaq β t i
 
 omit [Fintype P] in
 /-- The plaquettes and the hopping terms commute with the `G^z_v`. -/

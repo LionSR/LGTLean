@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.DiagonalEnd
+import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.SchriefferWolff.DiagonalOperator
 import LGTLean.Net.SchriefferWolff.LocalBlocks
 
@@ -62,18 +63,6 @@ namespace ManyBody
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
 
 /-! ### Bounded operators on the Hilbert space of a basis -/
-
-/-- Bounded operators are equal if they agree on the finite combinations of the basis. -/
-theorem ext_toL2 {X Y : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} (h : ∀ x, X (toL2 b x) = Y (toL2 b x)) :
-    X = Y :=
-  ContinuousLinearMap.ext fun x ↦ (denseRange_toL2 b).induction_on x
-    (isClosed_eq X.continuous Y.continuous) h
-
-theorem commute_extendL2 {A B : Module.End ℂ M} {C C' : ℝ} (hA : IsL2Bounded b A C)
-    (hB : IsL2Bounded b B C') (h : Commute A B) : Commute (extendL2 b A) (extendL2 b B) :=
-  ext_toL2 (b := b) fun x ↦ by
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, extendL2_toL2 hB, extendL2_toL2 hA,
-      extendL2_toL2 hA, extendL2_toL2 hB, ← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
 private theorem hasSum_congr' {f g : κ → ℂ} {a : ℂ} (h : ∀ k, f k = g k) :
     HasSum f a ↔ HasSum g a := by rw [funext h]

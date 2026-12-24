@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Models.ChargedScalar.Bounds
 
 /-!
-# The Hamiltonian with a charged scalar field on the Hilbert space
+# The domain of the Hamiltonian with a charged scalar field
 
 The Hamiltonian of the abelian gauge theory with a charged scalar field `φ = a + b†` at every vertex
 of a finite lattice,
@@ -23,15 +23,20 @@ truncation. Let the electric energies have their minimum at the flux `0`, and le
 then `H` is self-adjoint on the domain of the electric and on-site energies
 (`LGT.ChargedScalar.isSelfAdjoint_hilbertHamiltonian`), for any flux group and any magnetic
 couplings. The condition contains the sum of the couplings of all links and vertices, and the
-constants in it are not optimal. The ground state is in
+constants in it are not optimal. It is needed for this description of the domain only: the closure
+of `H` on the finite combinations of the product states is self-adjoint for all energies and
+couplings, and under the condition it is the operator of this file, see
+`LGTLean/Models/ChargedScalar/SelfAdjoint.lean`. The ground state is in
 `LGTLean/Models/ChargedScalar/GroundState.lean`.
 
-**Mass terms.** A mass term `M φ†_v φ_v` at every vertex has `μ = r_v = M`, so the condition fails
-for it, even without hopping. It has to be brought to a form with small `r_v` by a Bogoliubov
-transformation of the two modes first, which is not done here. In the form `eq:Hamil4` of
-arXiv:1909.12657v3 (`supple_bsm_jz.tex`, lines 83–88), after such a transformation, `r = 0`,
-`μ = 2 (x ((m/q)² + 2 x))^{1/2}` and `|t| = x^{3/2} / ((m/q)² + 2 x)^{1/2}`, and the condition for a
-chain with `L` links is `L x < (m/q)² + 2 x`.
+**Mass terms.** A term `M φ†_v φ_v` at every vertex has `μ = r_v = M`, so the condition fails for
+it, even without hopping, and this file does not determine the domain. Together with the kinetic
+energy of the field, as in `eq:Hamil3` of arXiv:1909.12657v3 (`supple_bsm_jz.tex`, lines 69–74), one
+has `|r_v| < μ`, and a Bogoliubov transformation of the two modes brings the Hamiltonian to a form
+with `r_v = 0`, see `LGTLean/Models/ChargedScalar/Bogoliubov.lean`. In that form, `eq:Hamil4`
+(lines 83–88), one has `μ = 2 (x ((m/q)² + 2 x))^{1/2}` and
+`|t| = x^{3/2} / ((m/q)² + 2 x)^{1/2}`, and the condition for a chain with `L` links is
+`L x < (m/q)² + 2 x`.
 
 The theorems are not taken from a source; for the Hamiltonian see
 `LGTLean/Models/ChargedScalar/Defs.lean`.

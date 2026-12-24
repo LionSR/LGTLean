@@ -495,7 +495,7 @@ or replaces that declaration, and does not put a second one beside it.
 
 | # | Files | QICLean directory | After | Existing in QICLean |
 |---|-------|-------------------|-------|---------------------|
-| 1 | `Net/`: `CubeCocycle` | `Algebra/Combinatorics/` | – | `Hypercube.exists_potential_of_flat`, the case `Fin r`; the file is its corollary for a finite type and becomes a theorem beside it |
+| 1 | `Net/`: `CubeCocycle`, `CosetLength` | `Algebra/Combinatorics/` | – | `Hypercube.exists_potential_of_flat`, the case `Fin r`; the file is its corollary for a finite type and becomes a theorem beside it |
 | 2 | `Net/`: `WeightVectors`, `LadderPhase`, `DoubletContraction`, `ColumnSum`, `UnitaryCenter` | `Algebra/Module/`, the last `Algebra/Unitary/` | – | `Representation/SchurWeyl/HighestWeight.lean`: weight vectors of `gl_q` on tensor powers, a case of `WeightVectors` to compare |
 | 3 | `Net/`: `OrthonormalCoordinateBasis`, `BasisInner`, `SquareSummable`, `Adjoint`, `SymmetricBasis` | `Analysis/Subspace/`, `BasisInner` and `SquareSummable` `Analysis/Norm/` | – | none; `stdOrthonormalBasis` of Mathlib is used for the first |
 | 4 | `Net/`: `MatrixCommutant` | `Representation/Character/` | – | `Matrix.isScalar_of_commute_span_eq_top`, the scalar commutant of a spanning set |
@@ -510,14 +510,14 @@ or replaces that declaration, and does not put a second one beside it.
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
 | 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
-| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
+| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`, `Isometry`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `CutoffFlow`, `FixedProjection`, `EssentialSelfAdjoint`, `StoneTheorem`, `FlowConvergence`, `DynamicsSymmetry`, `MatrixSelfAdjoint`, `CosetLength`, `UnitaryTransport`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
 | 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `LocalChargeOrder`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
 | 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
-| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
+| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
 | 25 | `Net/`: `ConditionalProjection`, `ConvolutionPower`, `ChainMixing` | `Probability/` | – | none |
 | 26 | `Net/TensorNetwork/`: `SiteExpectations`, `Transfer`, `CyclicProduct`; `Realization/`: `MultilinearIntegral`, `VectorIntegral`, `LayerAverage` | `ManyBody/Sites/`, the files of `Realization/` `Analysis/Calculus/` | – | `ManyBody.regionExpectation`, the normalized partial trace of matrices, is the model of `SiteExpectations`. `Transfer` can also go to `Network/` of TNLean |
@@ -2268,7 +2268,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   invariant states at a vertex for a time exponential in `R₀`, uniformly in the volume
   (`Reduction/CompactGroupRotation.lean`, `Models/CompactGroupFermion/Rotation.lean`), with `SU(2)`
   with fermions and spins `≤ N/2` as an instance (`Models/SU2Lattice/TruncatedRotation.lean`)
-- [ ] the same for all spins, by rotations of growing angle generated by `1 - P_v`
+- [x] the full Gauss law of any gauge group without a cutoff of the electric energy, by the phases
+  `Π_v (P_v + e^{-iθ_k a_v} (1 - P_v))` of growing angle, uniformly in the volume and the spins, up
+  to `O(√(τ ln (1/τ)))` at a fixed time (`Net/ProductFormula/ChirpedProjections.lean`,
+  `Reduction/ChirpedGaussLaw.lean`); `SU(2)` with fermions and all spins
+  (`Models/SU2Lattice/ChirpedGaussLaw.lean`). The phases are controlled by the total spin at a
+  vertex; they are not gauge transformations
 - [x] protection by gauge transformations of a finite group between the steps, linear in the time,
   with the period `|G|²` on the hypercubic torus of even size
   (`Reduction/GaussScheduleProtection.lean`, `Models/FiniteGroupFermion/GaussSchedule.lean`)
@@ -2341,15 +2346,35 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   that grow at least linearly away from their minimum, as a mass or a repulsion
   (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
   `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
+- [x] essential self-adjointness without conditions on the couplings: a Hermitian matrix with an
+  arbitrary real diagonal is essentially self-adjoint on the finite combinations if its off-diagonal
+  entries grow at most linearly in a function with finite level sets, also for blocks
+  (`Net/EssentialSelfAdjoint.lean`, `Net/MatrixSelfAdjoint.lean`, `Net/CosetLength.lean`); hence the
+  Hamiltonians with one bosonic mode and with a charged scalar field for all energies and couplings
+  and any flux group (`Models/BoseMatter/SelfAdjoint.lean`, `Models/ChargedScalar/SelfAdjoint.lean`)
+- [x] the dynamics of these two theories for all energies and couplings on a finite lattice: exactly one
+  strongly continuous unitary group, which commutes with the unitary gauge transformations and preserves
+  the physical Hilbert space and every sector of static charges; it is the limit, for every state and
+  uniformly for bounded times, of the dynamics of the Hamiltonians `p H p` truncated to finitely many
+  fluxes and at most `N` bosons in every mode, without a rate (`Rep/SectorDynamics.lean`,
+  `Models/BoseMatter/Dynamics.lean`, `Models/ChargedScalar/Dynamics.lean`)
 - [x] `U(1)` with a charged scalar field `φ = a + b†`, two bosonic modes of unbounded occupation at
   every vertex, whose hopping creates pairs: the relative bound of the hopping, pair and magnetic
-  terms, self-adjointness, the unique ground state and its energy to second order
+  terms, the domain, the unique ground state and its energy to second order
   (`Net/SchriefferWolff/MonomialFamily.lean`, `Gauge/TensorAdjointPair.lean`,
   `Realization/ChargedScalar.lean`, `Models/ChargedScalar/`). The conditions contain the sum of all
   couplings, and the lattice is fixed. The constants are not optimal
-- [ ] the charged scalar field with a mass term `M φ†φ`, for which the pair term is as large as the
-  energy of the particles: the Bogoliubov transformation of the two modes on the Fock space, which
-  gives the form without pair term of 1909.12657v3, `eq:Hamil4`
+- [x] the Bogoliubov transformation of two bosonic modes as a unitary of the Hilbert space, with its
+  relations in a weak form on finite combinations, and the transport of self-adjoint closures along
+  such relations (`Realization/Bogoliubov.lean`, `Net/UnitaryTransport.lean`)
+- [x] the charged scalar field with on-site energies `A (n^a + n^b + 1) + g(n^a - n^b)` and pair
+  terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
+  1909.12657v3, `eq:Hamil3`: the closure of the Hamiltonian is unitarily equivalent to that of the
+  form without pair terms, `eq:Hamil4`, for all couplings and any flux group, and at strong coupling
+  the unique ground state follows (`Models/ChargedScalar/Bogoliubov.lean`). For a chain with `L`
+  links the condition is `(35 L - 2) x ≤ (m/q)²` and `4900 L² x³ ≤ (m/q)² + 2 x`
+- [ ] the ground state for a term `M φ†φ` alone (`A = B`), the boundary case, in which the
+  transformation does not exist, and for the massless field on a chain, `m = 0`
 - [ ] the charged scalar field with a quartic term `(φ†φ)²`, whose part that changes the occupations
   is quadratic in them; the present relative bounds do not cover it
 - [ ] a scalar field in a representation of a general compact gauge group, without a cutoff of the
@@ -2555,7 +2580,24 @@ aside):
   of a nearest-neighbour Hamiltonian with `E(k) = 1 + 4t⁴(sin² k₁ + sin² k₂)`
   (`Examples/PEPS/SourceMatterSU2.lean`, with `Realization/FermionGaussian/MatterPairing.lean` and
   `MomentumSpecies.lean`, no gauge theory, to QICLean)
-- [ ] the duality `Hyptran` and the dimension of the invariant space of a link for `j ≤ 1/2`
+- [x] the exchange of the virtual particles and holes: for a Gaussian fermionic PEPS with matter, on
+  any finite graph, with any gauge group and any representations, the state in a background field is
+  that of the exchanged matrices up to the factor `∏ₗ det D_out(𝒢ₗ)⁻¹`
+  (`LGT.FermionicPEPS.exists_projectedState_eq_smul_gaussianHole`,
+  `States/PEPS/Fermionic/ParticleHole.lean`, with `Realization/FermionGaussian/ParticleHole.lean`, no
+  gauge theory, to QICLean); for the `SU(2)` state the map of the parameters with matter, the duality
+  `Hyptran` for `t = 0` and the region between the hyperbolae
+  (`Examples/PEPS/SourceParticleHoleSU2.lean`; 1607.08115, lines 1103–1201, 1599)
+- [x] the dimension of the invariant space of a link for `j ≤ 1/2`. Without gauge theory and to
+  QICLean: the invariant vectors of `Λ(D ⊕ D^∨)` as the operators that commute with `Λ(D)`, for any
+  group, and their number as `∫ det(1 + R(g)) dg` for a compact group
+  (`Realization/FermionInvariant.lean`); the commutant of `SU(N)` and `U(N)` on the Fock space, of
+  dimension `N + 3` and `N + 1` (`Realization/SpecialUnitaryFock.lean`); for a product of compact
+  groups the dimensions multiply (`Realization/FermionInvariantProduct.lean`). For the state of
+  1607.08115: the five states of a link (lines 1342–1350) and `5^L` for a row (line 1365)
+  (`Examples/PEPS/LinkSpaceSU2.lean`); the averaged row operator of any lattice and compact group
+  has its values in this space (`States/PEPS/Fermionic/RowTransferInvariant.lean`). The space `ℛ` of
+  two links (lines 1354–1362), for which the source gives no dimension, is not treated
 - [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
@@ -2643,8 +2685,14 @@ Stage 16, started:
   `Models/YangMills/PhysicalSpace.lean`); there the Hamiltonian is essentially self-adjoint, generates a unique strongly
   continuous unitary group, and has the gap and the static potential above for `SU(N)` and `U(N)`
   (`Models/YangMills/PhysicalHamiltonian.lean`)
-- [x] the generator of a unitary flow is the closure of the Hamiltonian on the algebraic states, for an operator with compact
-  resolvent (`Net/ResolventFlow.lean`) and for a diagonal operator plus a bounded one (`Net/GeneratorClosure.lean`)
+- [x] Stone's theorem: the strongly continuous unitary groups on a complex Hilbert space correspond to the self-adjoint operators,
+  bounded or not, through the generator (`Net/StoneTheorem.lean`, `ManyBody.UnitaryFlow.equivSelfAdjoint`). A Hamiltonian
+  whose closure is self-adjoint therefore has exactly one time evolution, and an operator that preserves its domain and
+  commutes with it commutes with the evolution. Cases: an operator with compact resolvent (`Net/ResolventFlow.lean`) and a
+  diagonal operator plus a bounded one (`Net/GeneratorClosure.lean`)
+- [x] convergence of Hamiltonians on a core gives convergence of the evolutions of every state, uniformly for bounded times
+  (`Net/FlowConvergence.lean`). For truncations `p H p` to sets of configurations that grow to the whole set, the truncated
+  dynamics converges to the untruncated one (`Net/CutoffFlow.lean`)
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely
   supported wave functions (`Models/SU2Lattice/UntruncatedGap.lean`): the vacuum energy is that of
   the gauge-invariant states, their second min–max value is at least `E₀ + δ·girth`, and the energy with

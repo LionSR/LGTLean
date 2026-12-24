@@ -185,6 +185,14 @@ theorem map_vectorIntegral (hF : CoordIntegrable μ F) (L : W →ₗ[ℂ] W') :
   refine Eq.trans ?_ (LinearEquiv.apply_symm_apply _ _).symm
   exact apply_vectorIntegral hF ((Module.finBasis ℂ W').equivFun.toLinearMap ∘ₗ L)
 
+/-- **The integral of a function with values in a subspace lies in the subspace.** -/
+theorem vectorIntegral_mem (hF : CoordIntegrable μ F) (S : Submodule ℂ W) (h : ∀ x, F x ∈ S) :
+    vectorIntegral μ F ∈ S := by
+  rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply, map_vectorIntegral hF,
+    show (fun x ↦ S.mkQ (F x)) = 0 from
+      funext fun x ↦ (Submodule.Quotient.mk_eq_zero S).mpr (h x)]
+  simp [vectorIntegral]
+
 /-- A function with bounded measurable coordinates is integrable for a finite measure. -/
 theorem CoordBounded.coordIntegrable [IsFiniteMeasure μ] (hF : CoordBounded F) :
     CoordIntegrable μ F := by

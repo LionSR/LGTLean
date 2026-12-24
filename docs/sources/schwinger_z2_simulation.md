@@ -4,19 +4,21 @@ Line numbers refer to `Papers/<id>/*.tex`. **Everything marked "suspected" is a 
 
 **Read.** All papers completely, except: 1702.05492 only the simulator sections (236–760) and the appendix on effective Hamiltonians (1014–1226), as asked; 1911.00003 (review): introduction, background, all of section 4.1–4.2 on tensor networks and all passages with Hamiltonians were read, the analog-simulation sections read once, the section on classical gauge potentials (756–822) and parts of the introduction only skimmed.
 
-**Citations.** None of the 19 is cited in a Lean file or a gap note of TNLean or QICLean. 1611.01458 and 1810.12838 are entries of both `blueprint/library.bib` files without any formalized content. In LGTLean, `docs/plan.md` lists all but 1811.04899; 1702.05492 is treated in `docs/sources/gaussian_states_and_higgs.md` (model and Higgs part, not the simulator). The review arXiv:1503.02312, already formalized in part, repeats much of 1204.6574, 1208.4299 and 1211.2241.
+**Citations (checked 2026-12-24).** In LGTLean, Lean files or gap notes cite 2206.08909, 1611.00705, 1204.6574, 1208.4299, 1211.2241, 2007.11630 and, for the model and the Higgs part only, 1702.05492; the other twelve are cited nowhere in Lean or in a gap note. None of the 19 is cited in a Lean file or a gap note of TNLean or QICLean. 1611.01458 and 1810.12838 are entries of both `blueprint/library.bib` files without any formalized content. 1702.05492 is treated in `docs/sources/gaussian_states_and_higgs.md` (model and Higgs part, not the simulator). The review arXiv:1503.02312, already formalized in part, repeats much of 1204.6574, 1208.4299 and 1211.2241.
 
 ## A. Best targets
 
-| # | Statement | Source | Status there | Library | Missing | Difficulty |
-|---|---|---|---|---|---|---|
-| T1 | `F`-flavour Schwinger model on an open chain: elimination of the gauge field `H ∘ W = W ∘ H_eff`, its Jordan–Wigner form, `SU(F)` symmetry for equal masses, conservation of each `N_f` | 1611.00705 (53–78, 153–181) | asserted | `LGT.Schwinger.hamiltonian_comp_embed` (one flavour), `Gauge/JordanWigner.lean` | matter with `F` modes per site, order `p = nF + f` | low to medium |
-| T2 | Fermionic `Z₂` theory on Gauss states is unitarily a local spin Hamiltonian on the links, on `squareTorus` | 2206.08909 (193–253) | derived, one sign suspected | `Reduction/FermionElimination/*`, `Z2TorusSectors.lean` | elimination of the hard-core bosons by the Gauss law; simplification lemma | medium |
-| T3 | Second-order gauge theory from a Gauss penalty with **finite-dimensional** links (spin `l`) and fermions, with explicit error | 1208.4299 (100–160, supplement 355–400), 1204.6574 (167–202) | perturbative | `GaussPenalty.lean`, `GaussPenaltyBound.lean`, `FeshbachDiagonal.lean`, `PenaltyPlaquette*.lean` (bosonic links) | the instance: spin links and fermions | medium |
-| T4 | Rayleigh–Schrödinger coefficients of the truncated and the untruncated model agree up to order `(l − n₀)/m` | 1204.6574, supplement 278–303 | proved in words | none | formal perturbation series; finite support | medium |
-| T5 | No nonzero product vector is fixed by all Gauss operators and all plaquette operators of the `Z_N` theory | against 2007.11630 | the opposite is asserted | `squareTorus`, `ZN*`, clock and shift matrices | short argument | easy |
-| T6 | For total charge zero, `Σ_k (Σ_{m≤k} Q_m)² = −½ Σ_{n,m} \|n−m\| Q_n Q_m` | 1811.04899 (90–102) | asserted, a constant suspected | `GaugeRemoval.lean` | the identity in a commutative ring; `SU(2)` form by summing over colour components | easy |
-| T7 | Exact matrix product operator for `e^{−δH_z}` with bond `2L_cut + 1` | 1505.00279 (725–777) | asserted | TNLean matrix product operators | bookkeeping | easy to medium |
+| # | Statement | Source | Status (2026-12-24) |
+|---|---|---|---|
+| T1 | `F`-flavour Schwinger model on an open chain: elimination of the gauge field, Jordan–Wigner form, `SU(F)` symmetry, conservation of each `N_f` | 1611.00705 (53–78, 153–181) | proved: `flavourHamiltonian_comp_speciesEmbed`, `flavourEffectiveHamiltonian_eq_spin`, `commute_flavourGenerator`, `commute_flavourNumber` |
+| T2 | Fermionic `Z₂` theory on Gauss states is unitarily a local spin Hamiltonian on the links | 2206.08909 (193–253) | proved on even tori: `Examples/Z2Square/FermionSpinHamiltonian.lean`, `exists_spin_equivalence` |
+| T3 | Second-order gauge theory from a Gauss penalty with finite-dimensional links and fermions, with explicit error | 1208.4299 (100–160, supplement 355–400), 1204.6574 (167–202) | proved: `Reduction/GaussPenaltyPlaquettes.lean`, `Examples/PenaltySpin*.lean` |
+| T4 | Rayleigh–Schrödinger coefficients of the truncated and the untruncated model agree up to order `(l − n₀)/m` | 1204.6574, supplement 278–303 | proved: `Reduction/TruncatedSeries.lean` |
+| T5 | No nonzero product vector obeys the Gauss law and has trivial holonomy | against 2007.11630 | proved: `Models/PureGauge/ProductStates.lean` |
+| T6 | For total charge zero, `Σ_k (Σ_{m≤k} Q_m)² = −½ Σ_{n,m} \|n−m\| Q_n Q_m` | 1811.04899 (90–102) | proved, for vector-valued charges and on trees: `treeElectric_apply_eq_coulomb`, `treeElectric_chainTree_eq_coulomb` |
+| T7 | Exact matrix product operator for `e^{−δH_z}` with bond `2L_cut + 1` | 1505.00279 (725–777) | open |
+| T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | open; section 14 |
+| T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | open; section 19 |
 
 ## B. Effective Hamiltonians and `Reduction/Feshbach*`, `GaussPenalty*`
 
@@ -42,11 +44,11 @@ All first four are finite-dimensional as printed (spin links, fermions), so the 
 **The simplification (special question 2).** It uses only this [abstract form not in paper]: let `X, Z` be involutions with `XZ = −ZX` (a link operator and its parity), `G₁, G₂` commuting involutions, each anticommuting with `X` and commuting with `Z`, `Π_g^i = ½(1 + gG_i)`. Then `Π¹_{−1} X = X Π¹_{1}`, hence for `ξ` commuting with everything in sight, `−i(Π¹_{−1}ξXΠ²_{1} − h.c.)` is, up to sign, `XZ·ξ'·(Π¹_1Π²_1 + Π¹_{−1}Π²_{−1})` with `ξ' = ξZ` on the relevant range, and `Π¹_1Π²_1 + Π¹_{−1}Π²_{−1} = ½(1 + G₁G₂)`; the link `Z` cancels in `G₁G₂`, which leaves the six remaining links. So the simplification is one lemma on two commuting involutions, applied twice. The plaquette simplification is only `ZX = iY` on the edges 1 and 2.
 
 **Suspected.**
-- **S2206.1** `ibc22_plaquette_sign.tex`, `\gapnote{local-correction}{open}`. Line 250. (n) Printed `H_B = −2λ_BΣYYXXZZ`; proposed `+2λ_BΣYYXXZZ`. Reason: with `ξ_p` as in 203 the term is `−λ_B(ξ_pUUU†U† + h.c.) = −2λ_B(Z₁X₁)(Z₂X₂)X₃X₄Z₅Z₆` and `(ZX)⊗(ZX) = (iY)⊗(iY)`. The sign of a sum over all plaquettes changes the physics unless a unitary removes it, so it is not a convention. Lean: `(Z*X) ⊗ₖ (Z*X) = −(Y ⊗ₖ Y)` for the Pauli matrices (`Matrix.kroneckerMap`, `decide`/`ext; fin_cases; simp`), and then the six-fold product. If the two Hamiltonians are to be shown inequivalent (needed for `false-source`): their spectra on the smallest torus differ; that is a harder statement and not needed.
+- **S2206.1, decided: false as printed; corrected** in `ibc22_z2_spin_hamiltonian.tex`, `\gapnote{local-correction}{resolved}`; Lean: `z2Hamiltonian_rect` with `plaquetteTerm` (`Examples/Z2Square/FermionSpinHamiltonian.lean`). Line 250. (n) Printed `H_B = −2λ_BΣYYXXZZ`; proposed `+2λ_BΣYYXXZZ`. Reason: with `ξ_p` as in 203 the term is `−λ_B(ξ_pUUU†U† + h.c.) = −2λ_B(Z₁X₁)(Z₂X₂)X₃X₄Z₅Z₆` and `(ZX)⊗(ZX) = (iY)⊗(iY)`. The sign of a sum over all plaquettes changes the physics unless a unitary removes it, so it is not a convention. Lean: `(Z*X) ⊗ₖ (Z*X) = −(Y ⊗ₖ Y)` for the Pauli matrices (`Matrix.kroneckerMap`, `decide`/`ext; fin_cases; simp`), and then the six-fold product. If the two Hamiltonians are to be shown inequivalent (needed for `false-source`): their spectra on the smallest torus differ; that is a harder statement and not needed.
 - Slips, no note: `Π₀Π₀` (237) should be `Π_{−1}Π_{−1}`; `RX_{p3}(2θ)` in the circuit `V_2` (334) should be a rotation about `Z` after the basis change; wire labels of `V_5`; the constant `−M·MN/2` dropped in the mass; the count of `17L` gates (545) is asserted only; caption 487 lists `(1,1,0.2,1)`, the text elsewhere three numbers.
 
-**Provable.** (a) The lemma above, easy. (b) `H_f` on Gauss states ≅ the spin Hamiltonian on the links, with the global constraint `∏_x G_x = 1` on the torus: medium, T2. (c) Each circuit identity `V†R V = exp(−iθ·Pauli string)`: easy; belongs in QICLean gates, low value.
-**Verdict.** Worth formalizing: (a) and (b), after S2206.1.
+**Proved.** (a) `z2Hop_rect_eq_projectors`. (b) `exists_spin_equivalence`, T2, on even tori. **Not done.** (c) Each circuit identity `V†R V = exp(−iθ·Pauli string)`: easy; belongs in QICLean gates, low value.
+**Verdict.** Done; (c) is an implementation detail.
 
 ## 2. arXiv:1607.03656 (Zohar, Farace, Reznik, Cirac), key `zfrc16`
 
@@ -71,7 +73,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 - **S1611a.1, decided: slip in the range, no error in the Hamiltonian.** Line 160; the same in 1611.04791, line 133. Printed `Σ_{p=0}^{NF−1}`; the factor `σ⁻_{p+F}` exists only for `p ≤ (N−1)F − 1`. With this range the printed `spin_hamiltonian_raw` is right, with its sign `−x`, the string `(iσ^z)^{F−1}`, the masses and the flux. Lean (`Models/Schwinger/FlavourSpin.lean`): `flavourEffectiveHamiltonian_eq_spin`, for any number of flavours and any hopping amplitudes, diagonal masses, electric couplings and background charges; the elimination of the gauge field `flavourHamiltonian_comp_speciesEmbed` (`Flavours.lean`) with arbitrary mass and hopping matrices. One sentence in the module docstring, no note.
 - Slip: 173 "in the sector of vanishing total charge conserves `N₀` and `N₁`"; it does so in every sector. Lean: `commute_flavourNumber`, `commute_flavourNumber_spin`.
 **Proved (T1).** The sign `−x` and the string `(iσ^z)^{F−1}` in the printed form: `i(φ†_pφ_{p+F} − h.c.)` in the convention `φ_p = ∏(iσ^z)σ⁻`. This settles, at `F = 1`, also S2104.1 below.
-**Verdict.** T1 done; the flavour symmetry `commute_flavourGenerator` as well. Open: the crossing point of two blocks `(ΔN)`, `(ΔN')` in `ν₀ − ν₁` (easy).
+**Verdict.** T1 done; the flavour symmetry `commute_flavourGenerator` as well. Open: the ground-state energy as the minimum over the blocks, concave and piecewise linear in `ν`, with the crossing points of lines 173–198 (easy); the matrix product form of bond `2F + 3` (168).
 
 ## 4. arXiv:1204.6574 (Zohar, Cirac, Reznik), key `zcr12`
 
@@ -101,8 +103,8 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 **Suspected.**
 - **S1211.1, decided: false as printed; corrected** in `zcr12c_flux_bound.tex`, `\gapnote{false-source}{resolved}`. Lines 316–321, 490–496. Printed: the flux never exceeds `j = ½` under `H_β`, so the simulation is exact to all orders. Lean (`Examples/SU2FluxBound.lean`, on `Models/SU2Prepotential/*`): on every finite lattice with three consecutive links between four vertices, alternately empty and doubly occupied, the flux `j = 1` occurs in `H_β^4|vac⟩`, and `H_β^4|vac⟩ ≠ H_KS^4|vac⟩`; the open chain with at least four sites is an instance. Corrected: `H_β^k|vac⟩ = H_KS^k|vac⟩` for `k ≤ 3` on every lattice without loops and parallel links, and for all `k` as long as the flux is at most `½`; `2j ≤ 1 + K + Σ2j'` at every vertex with a static charge of spin at most `K/2`.
 - Slip: 96 "three different integer quantum numbers `j, m, m'`"; half-integers occur.
-**To prove (looks right).** `W_LW_L† = N_L + 1`, `W_R†W_R = N_R + 1`; the second-order Hamiltonian as `−λ⁻¹PV²P` with the ancilla vacuum; the counterterm `γ = ε²/(√2λ)`.
-**Verdict.** Worth formalizing: S1211.1 first. Then the exact second-order statement by `Feshbach.lean` on `j ≤ ½`.
+**Open (looks right).** `W_LW_L† = N_L + 1`, `W_R†W_R = N_R + 1`; the second-order Hamiltonian as `−λ⁻¹PV²P` with the ancilla vacuum; the counterterm `γ = ε²/(√2λ)`.
+**Verdict.** S1211.1 done. Open: the exact second-order statement by `Feshbach.lean`.
 
 ## 7. arXiv:1407.4995 (Kühn, Cirac, Bañuls), key `kcb14`
 
@@ -120,7 +122,7 @@ Note: the elimination of the flux needs only the Gauss law and the value at the 
 **States.** Abelian Higgs model with two bosonic species per link: primitive Hamiltonian (289–300); maps to link variables (305–386); hard-core penalty `λΣN(N−1)` for auxiliary bosons `χ`, one at each vertex; `effective_plaquette` (515–517) `−(5/2)(ε⁴/λ³)(𝒰𝒰𝒰†𝒰† + h.c.)`; second order (542, 1085–1091) `(ε²/λ)(4/(N₀(N₀+2)))ΣE²`; pure gauge theory and coupling constants (555–626); finite `N₀` (627–688); matter (690–713).
 **Library.** `Examples/LoopMethod*.lean`: loop method with distinguishable or fermionic ancillas; coefficients there differ because the ancillas do.
 **Suspected.**
-- **S1702.1** `gzc17_bosonic_enhancement.tex`, `\gapnote{local-correction}{open}`. Lines 515–517, 542, 566, 578, 632, 1085–1091, 1138. If `[χ, χ†] = 1` and there is one `χ` at each vertex, a hop has matrix element `√2` into the doubly occupied vertex, so `Pχ†_nχ_{n+k}χ†_{n+k}χ_nP = 2`. Doubt: the printed `H^{(2)}` seems to use 1; the same factors would alter the fourth-order coefficient. Which value replaces `5/2` is left to Lean. Lean: (i) on two sites, `⟨1,1|V R V|1,1⟩` with `H₀ = λΣN(N−1)`, `V = χ₁†χ₂ + χ₂†χ₁`; (ii) on the 4-cycle with one boson per vertex, the coefficient of the loop in `PVRVRVRVP`, by enumeration of the hop orders; `FeshbachFourth.lean` gives the link with the spectrum. If the authors take `χ` as hard-core at the level of matrix elements, then `N(N−1)` never acts and there is no process at all; so the bosonic reading is the only one that gives an effect.
+- **S1702.1** `gzc17_bosonic_enhancement.tex`, `\gapnote{local-correction}{open}`. Lines 515–517, 542, 566, 578, 632, 1085–1091, 1138. If `[χ, χ†] = 1` and there is one `χ` at each vertex, a hop has matrix element `√2` into the doubly occupied vertex, so `Pχ†_nχ_{n+k}χ†_{n+k}χ_nP = 2`. Doubt: the printed `H^{(2)}` seems to use 1; the same factors would alter the fourth-order coefficient. Which value replaces `5/2` is left to Lean. Lean: (i) on two sites, `⟨1,1|V R V|1,1⟩` with `H₀ = λΣN(N−1)`, `V = χ₁†χ₂ + χ₂†χ₁`; (ii) on the 4-cycle with one boson per vertex, the coefficient of the loop in `PVRVRVRVP`, by enumeration of the hop orders; `FeshbachFourth.lean` gives the link with the spectrum. If the authors take `χ` as hard-core at the level of matrix elements, then `N(N−1)` never acts and there is no process at all; so the bosonic reading is the only one that gives an effect. (n) Enumeration of the 24 orders of the hops on the 4-cycle: with all matrix elements equal to 1 the coefficient of `ε⁴/λ³` is `−5/2`, the printed one; with those of bosons it is `−11`.
 - Slip: a double `Σ_nΣ_n` near 470.
 **Provable.** The bosonic loop method on one plaquette: medium, a variant of `LoopMethod.lean` with interacting identical ancillas.
 **Verdict.** Only if the loop method is extended; S1702.1(i) is a five-line check.
@@ -159,8 +161,8 @@ Thermal chiral condensate at `m = 0`. `eq:H` (166–168) with boundary flux `ℓ
 
 Mass spectrum and condensate; numerical. Exact: free open chain (150–170), `E₀ = μN/2 − Σ_{q=1}^{N/2}√(μ² + 4x²cos²(qπ/(N+1)))`, `eq:freecond`, bulk limit with the elliptic integral `K`.
 **S1310.1** `bccjs13_free_condensate_sign.tex`, `\gapnote{local-correction}{open}`. Lines 145, 154–157. `Σ̂ = (√x/N)Σ_n(−1)^n(1+σ^z_n)/2`, "computed from `dE₀/dμ`", printed `Σ_free = +(√x/N)Σ_qμ/√(…)`; proposed `−`. Reason: `Σ_n(−1)^n(1+σ_n)/2 = ∂H/∂μ − N/2`, and the ground state for `μ > 0` occupies the odd sites. A definition with the opposite overall sign (particle–antiparticle order) may be intended. Lean: `N = 2`, hopping 0, `μ > 0`: the ground state is (empty, occupied), `Σ_n(−1)^n(1+σ_n)/2 = −1 = −N/2`.
-**Provable.** Spectrum of the free staggered chain with open ends: eigenvalues `±√(μ² + 4x²cos²(qπ/(N+1)))`: medium (path graph eigenvectors; the square of the hopping plus mass). Useful, not specific to gauge theory; the condensate follows by differentiating.
-**Verdict.** The free chain only if something else needs it.
+**Open.** (a) The spectrum of the free staggered chain with open ends, `±√(μ² + 4x²cos²(qπ/(N+1)))`; `Realization/StaggeredDirac.lean` has `±√(m² + y²)` with `y` an eigenvalue of the hopping term on every bipartite lattice and in every background, the spectrum of the path is missing. (b) The ground-state energy of a quadratic Fermi Hamiltonian as the sum of the negative one-particle eigenvalues; not found in the library. (c) The condensate by differentiation, its limit `N → ∞` as an integral, and the logarithm for `x → ∞`.
+**Verdict.** A target: (b) in general, then (a) and (c). It decides S1310.1.
 
 ## 15. arXiv:1611.01458 (Bañuls, Cichy, Cirac, Jansen, Kühn, Saito), key `bccjks16`
 
@@ -176,10 +178,10 @@ The key is in use for the long paper (`sskbdc18_static_charge_singlet.tex`); nam
 **States.** Kogut–Susskind Hamiltonian on an open chain for `U(1)` and `SU(2)` (66), Gauss law `G_n = L_n − R_{n−1} − Q_n`, `Θ = ∏_k exp(iθ_k·Σ_{m>k}Q_m)`, `H_Θ = Θ H Θ†` with only fermions and `ΣQ_nV_{nm}Q_m`, `V_{nm} = −½|n−m|` (95–103); ansatz `Θ†U_ext|GS⟩|0⟩` (106).
 **Library.** `Models/Schwinger/GaugeRemoval.lean` and the `SU(2)` elimination of the long paper; `docs/sources/gauge_field_elimination_1d.md`.
 **Suspected.**
-- **S1811.1** `sskbdc18_pos_coulomb_constant.tex`, `\gapnote{local-correction}{open}`. Lines 98–102. Printed interaction `−½|n−m|` without coupling; with the electric term `(g²/2)ΣL_n²` it should be `(g²/2)Σ_{n,m}Q_n(−½|n−m|)Q_m`. Lean: T6. Also: the formula needs total charge zero; for total charge `q ≠ 0` a further term appears.
+- **S1811.1** (the correct form is proved, `treeElectric_chainTree_eq_coulomb`, with the factor `κ`; the note is not written) `sskbdc18_pos_coulomb_constant.tex`, `\gapnote{local-correction}{open}`. Lines 98–102. Printed interaction `−½|n−m|` without coupling; with the electric term `(g²/2)ΣL_n²` it should be `(g²/2)Σ_{n,m}Q_n(−½|n−m|)Q_m`. Lean: T6. Also: the formula needs total charge zero; for total charge `q ≠ 0` a further term appears.
 - **S1811.2** clarification, line 69: printed `g = g₀²a`; since the Hamiltonian contains `(g²/2)ΣL_n²` and the continuum model `(ag₀²/2)ΣL_n²`, `g² = g₀²a` is meant.
 - **S1811.3** clarification: the Hamiltonian after decoupling the charges is printed `U_extH_ΘU_ext†`; with the ansatz `Θ†U_ext|GS⟩` it is `U_ext†H_ΘU_ext`.
-**Verdict.** T6: a good easy lemma, for commuting or for vector-valued charges.
+**Verdict.** T6 done (`Models/YangMills/ReducedHamiltonian.lean`, `OpenChain.lean`).
 
 ## 18. arXiv:1810.12838 (Bañuls, Cichy, Cirac, Jansen, Kühn), key `bccjk18`
 
@@ -194,15 +196,13 @@ Review of tensor network results. Hamiltonians `eq:schwinger`, `eq:schwinger-mul
 - **S1911.3** lines 410–412: the two forms of `H_free` differ by the outer links `j = 0` and `j = L`. To prove, for one link with two fermions in the four modes: `J_L² + J_R² = (3/2)(1 − n_{L↑}n_{L↓} − n_{R↑}n_{R↓})`, hence `(g₀²/2)(…) = 2g₁²(…)`, `g₁² = (3/8)g₀²`: easy, looks right.
 - Slip: 460 "decreases with the isospin number … but decreases with `Lg`".
 **To prove (looks right).** `Tr(U₁₂U₂₃U₃₁) ∝ Γ⁰Γ⁰Γ⁰ + ΣεΓ^aΓ^bΓ^c − Σ(Γ⁰Γ^aΓ^a + …)` for `U = Γ⁰ + iΣσ^aΓ^a` (672–680): easy trace identity.
-**Verdict.** No target of its own. The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
+**Open [general form not in paper].** The point `λ = 1` of the square ice (573–580): for any family of partial flips, `Σ(f² − f) ≥ 0`, and the ground space consists of the functions constant on the classes connected by flips; the equal-weight superposition of the text is unique only within one class.
+**Verdict.** The last statement is a target. The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
 
 ---
 
-## C. Order of work
+## C. What is open
 
-1. Matrix identities that decide suspected items in a few lines each: S2206.1, S1204.1, S1208.2, S2104.1, S1505.1, S1702.1(i), S1407.1.
-2. T5 (S2007.1) and T6 (S1811.1).
-3. T1, the `F`-flavour Schwinger model.
-4. S1211.1: one hop from `j ≤ ½` to `j = 1`; then the full version from `|vac⟩`.
-5. T3, the spin-link Gauss penalty with fermions.
-6. T2, the `Z₂` spin Hamiltonian on the links.
+Theory: T8; T9; T7; the blocks of section 3; the massless gap (S1407.3); the second-order Hamiltonian of 1211.2241; the bosonic loop method with S1702.1.
+Undecided, and decidable by short identities (no note yet): S1505.1, S1505.2, S1811.1–3, S1407.1, S1407.2, S1911.1–3, S1412.1, S1607.1, S1607.2.
+Numerical or experimental, no target: 1412.0596, 1511.00794, 1611.01458, 1611.04791, 2104.08170, 1810.12838; the preparation and noise parts of 1407.4995; the step from atoms to the exchange in 1204.6574.

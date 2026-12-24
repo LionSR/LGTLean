@@ -33,9 +33,12 @@ transformation, has `r = 0`. The variable `U_e` here raises the flux, and is `Uâ
 for the link from `j` to `j + 1`. The general lattice, the magnetic terms and the general on-site
 energies are not in this source.
 
-The bounds are in `LGTLean/Models/ChargedScalar/Bounds.lean`, the Hilbert space in
+The Hamiltonian is essentially self-adjoint for all energies and couplings, see
+`LGTLean/Models/ChargedScalar/SelfAdjoint.lean`. The relative bounds are in
+`LGTLean/Models/ChargedScalar/Bounds.lean`, the domain of the closure for small couplings in
 `LGTLean/Models/ChargedScalar/StrongCoupling.lean` and the ground state in
-`LGTLean/Models/ChargedScalar/GroundState.lean`. For one bosonic mode at every vertex see
+`LGTLean/Models/ChargedScalar/GroundState.lean`. The Bogoliubov transformation that removes the pair
+terms is in `LGTLean/Models/ChargedScalar/Bogoliubov.lean`. For one bosonic mode at every vertex see
 `LGTLean/Models/BoseMatter/Defs.lean`.
 
 ## Main definitions
