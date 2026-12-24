@@ -133,6 +133,7 @@ import LGTLean.Models.FluxMatter.FluxTail
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
+import LGTLean.Models.FluxMatter.GroundState
 import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
@@ -177,6 +178,7 @@ import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
+import LGTLean.Models.Schwinger.Fermions
 import LGTLean.Models.Schwinger.Flux
 import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.GaugeFixed
