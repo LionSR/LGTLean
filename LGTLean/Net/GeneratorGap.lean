@@ -201,6 +201,28 @@ theorem isGappedOperator_of_gap [CompleteSpace E] {A : E →ₗ.[ℂ] E} (hA : I
       exact notMem_spectrumSet_of_le hA (abs_pos.2 hzi) (key z rfl)
         (key _ (by rw [Complex.conj_im, abs_neg]))
 
+/-- **The ground vector of an operator with a gap**: a unit vector `Ω` with `A Ω = 0` spans the
+kernel. -/
+theorem IsGappedOperator.mem_graph_zero_iff [CompleteSpace E] {A : E →ₗ.[ℂ] E} {Δ : ℝ}
+    (h : IsGappedOperator A 0 Δ) {Ω : E} (hΩ : ‖Ω‖ = 1) (h0 : (Ω, 0) ∈ A.graph) {x : E} :
+    (x, 0) ∈ A.graph ↔ x ∈ Submodule.span ℂ {Ω} := by
+  constructor
+  · intro hx
+    obtain ⟨v, -, hv⟩ := h.exists_ground
+    have h2 := hv x
+    have h3 := hv Ω
+    rw [Complex.ofReal_zero, zero_smul] at h2 h3
+    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.1 (h2.1 hx)
+    obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.1 (h3.1 h0)
+    have hs0 : s ≠ 0 := fun h ↦ by
+      rw [← hs, h, zero_smul, norm_zero] at hΩ
+      exact zero_ne_one hΩ
+    refine Submodule.mem_span_singleton.2 ⟨r * s⁻¹, ?_⟩
+    rw [← hs, smul_smul, inv_mul_cancel_right₀ hs0, hr]
+  · intro hx
+    obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.1 hx
+    simpa using A.graph.smul_mem r h0
+
 /-! ### The gap in terms of the unitary group -/
 
 namespace UnitaryFlow

@@ -278,7 +278,7 @@ theorem isGappedOperator (h1 : (1, 0) ∈ δ) {Δ : ℝ} (hΔ : 0 < Δ) {S : Set
     rfl
   have hV1 : ⟪gnsVector ω 1, gnsVector ω X⟫_ℂ = ω X := by
     rw [inner_gnsVector, star_one, one_mul]
-  rw [V.gapIntegral_sub_smul hω (V.apply_eq_of_mem_graph h0), hV1]
+  rw [V.gapIntegral_sub_smul hω (UnitaryFlow.mem_generator_graph_zero_iff.1 h0), hV1]
   simp only [hVt]
   refine le_of_tendsto ((Complex.continuous_im.tendsto _).comp ?_) (hgap X hX)
   simp only [(N _).gapIntegral_sub_smul (h.norm_eq_one _) (h.fixed _)]

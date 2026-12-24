@@ -147,8 +147,9 @@ theorem IsLinkBasis.exists_gap_above_cutoff_groundVectors
   choose Es χ hχ hE _ hgap using fun s : LinkCutoff o ↦
     hb.exists_cutoff_groundVector (V := V) (β := fun _ ↦ β) hs.gap_pos hs.pos hs.lt_one hsc
       s.val s.property
-  refine ⟨_, fun s ↦ finiteL2 (cutoffIndex V s.val) (χ s), Es, le_trans (le_of_eq ?_) hw.gap_sub_pos,
-    hw.gapConstant_pos, fun s ↦ (norm_finiteL2 _ _).trans (hχ s),
+  refine ⟨_, fun s ↦ finiteL2 (cutoffIndex V s.val) (χ s), Es,
+    le_trans (le_of_eq ?_) hw.gap_sub_pos, hw.gapConstant_pos,
+    fun s ↦ (norm_finiteL2 _ _).trans (hχ s),
     fun s ↦ hΩ.le_truncated_energy _ (hχ s) (hE s),
     eventually_gap_of_truncation _ (fun q ↦ ?_) hgap⟩
   · push_cast

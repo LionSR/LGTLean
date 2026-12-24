@@ -97,12 +97,11 @@ theorem mem_generator_graph_of_rotate (r : ℝ) {x y : E}
   have h1 := mem_generator_graph_rotate (-r) h
   rwa [rotate_rotate_neg, Complex.ofReal_neg, neg_smul, sub_neg_eq_add] at h1
 
-/-- A vector in the kernel of the generator is fixed. -/
-theorem apply_eq_of_mem_graph {x : E} (h : (x, 0) ∈ V.generator.graph) (t : ℝ) : V t x = x := by
-  rw [mem_generator_graph, smul_zero, mem_generatorGraph_iff_integral] at h
-  have h1 := h t
-  simp only [map_zero, intervalIntegral.integral_zero] at h1
-  exact sub_eq_zero.1 h1
+/-- **The kernel of the generator consists of the fixed vectors.** -/
+theorem mem_generator_graph_zero_iff {x : E} :
+    (x, 0) ∈ V.generator.graph ↔ ∀ t, V t x = x := by
+  rw [mem_generator_graph, smul_zero, mem_generatorGraph_iff_integral]
+  simp only [map_zero, intervalIntegral.integral_zero, sub_eq_zero]
 
 end UnitaryFlow
 
