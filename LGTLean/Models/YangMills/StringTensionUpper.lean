@@ -3,32 +3,38 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.WilsonConjugation
 
 /-!
-# The static potential of `SU(N)` is at most linear at every coupling
+# The static potential is at most linear at every coupling
 
-Let `E₀` be the infimum of the energy `⟨Ψ, H Ψ⟩ / ⟨Ψ, Ψ⟩` of the pure Kogut–Susskind Hamiltonian of
-`SU(N)` over the gauge-invariant states, and `E(x, y)` the infimum with a static quark at `x` and a
-static antiquark at `y ≠ x`. For every coupling `g² > 0`, on every finite lattice, without
-truncation of the link spaces, and for every path `p` from `x` to `y` that follows no link twice,
+Let `D` be a continuous unitary representation of a compact group whose generators satisfy
+`Σ_a T_a T_a = C`. Let `E₀` be the infimum of the energy `⟨Ψ, H Ψ⟩ / ⟨Ψ, Ψ⟩` of the pure
+Kogut–Susskind Hamiltonian over the gauge-invariant states, and `E(x, y)` the infimum with a static
+quark at `x` and a static antiquark at `y ≠ x`. For every coupling `g² > 0`, on every finite
+lattice, without truncation of the link spaces, and for every path `p` from `x` to `y` that follows
+no link twice,
 
-`E(x, y) ≤ E₀ + (g²/2) (N² - 1)/(2N) |p|`
+`E(x, y) ≤ E₀ + (g²/2) C |p|`
 
-(`LGT.YangMills.groundEnergy_quarkPair_le`). So **the string tension is at most
-`(g²/2) (N² - 1)/(2N)`**, its value at strong coupling
-(`LGTLean/Models/YangMills/StaticCharges.lean`), in units of the lattice spacing.
+(`LGT.YangMills.groundEnergy_quarkPair_le_of_sum_mul_self`). So **the string tension is at most
+`(g²/2) C`**, its value at strong coupling (`LGTLean/Models/YangMills/StaticPotential.lean`), in
+units of the lattice spacing. For `SU(N)`, `C = (N² - 1)/(2N)`
+(`LGT.YangMills.groundEnergy_quarkPair_le`), and for `U(N)`, `C = N/2`.
 
 *Proof.* For a gauge-invariant state `ψ` of the pure theory take
 `Φ = Σ_{ij} |i⟩_x |j⟩_y W(p)_{ij} ψ`.
-The magnetic term commutes with the Wilson line. In the electric energy of a link of `p` the
-cross term `Σ_a tr(U⁻¹ T_a U) ⟨ψ, E_a ψ⟩` vanishes because `tr T_a = 0`. So there is an identity,
+The magnetic term commutes with the Wilson line. In the electric energy of a link of `p` there is
+the cross term `∓2 Σ_a tr(T_a) ⟨ψ, E_a ψ⟩`. For traceless generators it vanishes, and
 
-`⟨Φ, H Φ⟩ / ⟨Φ, Φ⟩ = ⟨ψ, H ψ⟩ / ⟨ψ, ψ⟩ + (g²/2) (N² - 1)/(2N) |p|`
+`⟨Φ, H Φ⟩ / ⟨Φ, Φ⟩ = ⟨ψ, H ψ⟩ / ⟨ψ, ψ⟩ + (g²/2) C |p|`
 
-(`LGT.YangMills.latticeInner_pairState_staticHamiltonian`). For an abelian theory the cross term
-does not vanish, and `LGTLean/Examples/StringTensionUpper.lean` removes it by charge conjugation.
+(`LGT.YangMills.latticeInner_pairState_staticHamiltonian`). In general the cross term changes its
+sign if `ψ` is replaced by its complex conjugate, while the energy of `ψ` does not change
+(`LGTLean/Models/YangMills/ComplexConjugation.lean`), so that it is not positive for one of the two
+states. `LGTLean/Examples/StringTensionUpper.lean` has this argument for an abelian theory.
 
 **Scope restriction (finite lattice, states of finite support):** the energies are infima of the
 quadratic form over finite linear combinations of products of representative functions, on a finite
@@ -89,16 +95,20 @@ theorem staticHamiltonian_insertMatter [Fintype V] (T : ι → lieAlgebra D) (g2
   simp only [staticHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
     electric_insertMatter, wilsonLoop_insertMatter, map_add, map_smul, map_sum]
 
-/-- **The Hamiltonian conjugated by a string**: for traceless generators with `Σ_a T_a T_a = C` and
-a path `p` that follows no link twice,
-`Σ_{ij} W(p̄)_{ji} H W(p)_{ij} = N (H + (g²/2) C |p|)`, at every coupling. -/
-theorem trace_reverse_mul_staticHamiltonian_mul {T : ι → lieAlgebra D} {C : ℂ}
-    (hC : ∑ a, (T a).1 * (T a).1 = C • 1) (htr : ∀ a, (T a).1.trace = 0) (g2 : ℂ)
-    (plaq : P → Σ x : V, Λ.Path x x) {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length) :
+/-- **The Hamiltonian conjugated by a string**: for generators with `Σ_a T_a T_a = C` and a path `p`
+that follows no link twice, at every coupling,
+`Σ_{ij} W(p̄)_{ji} H W(p)_{ij} = N (H + (g²/2) C |p|) + (g²/2) Σ_e s_e E_{tr,e}` with integers `s_e`
+that depend on `p` only. -/
+theorem exists_trace_reverse_mul_staticHamiltonian_mul {T : ι → lieAlgebra D} {C : ℂ}
+    (hC : ∑ a, (T a).1 * (T a).1 = C • 1) (plaq : P → Σ x : V, Λ.Path x x) {x y : V}
+    (p : Λ.Path x y) (hp : p.links.card = p.length) : ∃ s : E → ℤ, ∀ g2 : ℂ,
     ((system Λ matter).wilsonLine p.reverse *
       (Matrix.diagonal fun _ ↦ staticHamiltonian Λ matter T g2 plaq) *
       (system Λ matter).wilsonLine p).trace =
-      Fintype.card n • (staticHamiltonian Λ matter T g2 plaq + (g2 / 2 * C * p.length) • 1) := by
+      Fintype.card n • (staticHamiltonian Λ matter T g2 plaq + (g2 / 2 * C * p.length) • 1) +
+        ∑ e, (g2 / 2 * s e) • (system Λ matter).linkEmb e (traceField T) := by
+  obtain ⟨s, hs⟩ := exists_trace_reverse_mul_electric_mul Λ matter hC p hp
+  refine ⟨s, fun g2 ↦ ?_⟩
   let F : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) →ₗ[ℂ]
       Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
     { toFun := fun X ↦ ((system Λ matter).wilsonLine p.reverse * (Matrix.diagonal fun _ ↦ X) *
@@ -110,8 +120,9 @@ theorem trace_reverse_mul_staticHamiltonian_mul {T : ι → lieAlgebra D} {C : �
           ← Matrix.diagonal_smul]
         rfl }
   have hE : F ((system Λ matter).electric fun _ ↦ (g2 / 2) • casimir T) = Fintype.card n •
-      ((system Λ matter).electric (fun _ ↦ (g2 / 2) • casimir T) + (g2 / 2 * C * p.length) • 1) :=
-    trace_reverse_mul_electric_mul Λ matter hC htr (g2 / 2) p hp
+      ((system Λ matter).electric (fun _ ↦ (g2 / 2) • casimir T) + (g2 / 2 * C * p.length) • 1) +
+      ∑ e, (g2 / 2 * s e) • (system Λ matter).linkEmb e (traceField T) :=
+    hs (g2 / 2)
   have hW : ∀ {z : V} (q : Λ.Path z z), F ((system Λ matter).wilsonLoop q) =
       Fintype.card n • (system Λ matter).wilsonLoop q :=
     fun q ↦ trace_reverse_mul_wilsonLoop_mul Λ matter p q
@@ -119,8 +130,8 @@ theorem trace_reverse_mul_staticHamiltonian_mul {T : ι → lieAlgebra D} {C : �
   rw [staticHamiltonian, map_add, map_smul, map_sum, hE]
   simp only [map_add, hW]
   rw [← Finset.sum_congr rfl fun q _ ↦ nsmul_add _ _ (Fintype.card n), Finset.sum_nsmul,
-    smul_comm _ (Fintype.card n), ← nsmul_add]
-  congr 1
+    smul_comm _ (Fintype.card n), add_right_comm, ← nsmul_add]
+  congr 2
   abel
 
 end Hamiltonian
@@ -138,11 +149,37 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Measurable
 
 include hD hU
 
-/-- **The energy of the string state on any background, at every coupling**: for traceless
-generators with `Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no
-link twice, the string state `Φ` on the state `ψ` of the pure theory satisfies
-`⟨Φ, H Φ⟩ = N (⟨ψ, H ψ⟩ + (g²/2) C |p| ⟨ψ, ψ⟩)`, and `⟨Φ, Φ⟩ = N ⟨ψ, ψ⟩`
-(`LGT.YangMills.latticeInner_pairState`). -/
+/-- **The energy of the string state on any background, at every coupling**: for generators with
+`Σ_a T_a T_a = C` and a path `p` from `x` to `y ≠ x` that follows no link twice there are integers
+`s_e` such that the string state `Φ` on every state `ψ` of the pure theory satisfies
+`⟨Φ, H Φ⟩ = N (⟨ψ, H ψ⟩ + (g²/2) C |p| ⟨ψ, ψ⟩) + (g²/2) Σ_e s_e ⟨ψ, E_{tr,e} ψ⟩`, and
+`⟨Φ, Φ⟩ = N ⟨ψ, ψ⟩` (`LGT.YangMills.latticeInner_pairState`). -/
+theorem exists_latticeInner_pairState_staticHamiltonian {C : ℂ}
+    (hC : ∑ a, (T a).1 * (T a).1 = C • 1) (plaq : P → Σ x : V, Λ.Path x x) {x y : V} (hxy : x ≠ y)
+    (p : Λ.Path x y) (hp : p.links.card = p.length) : ∃ s : E → ℤ,
+      ∀ (g2 : ℂ) (ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
+        latticeInner (pairBasis n x y) μ (pairState Λ p ψ)
+            (staticHamiltonian Λ (quarkPair D x y) T g2 plaq (pairState Λ p ψ)) =
+          Fintype.card n * (latticeInner (noMatterBasis V) μ ψ
+            (staticHamiltonian Λ (noMatter V D) T g2 plaq ψ) +
+              g2 / 2 * C * p.length * latticeInner (noMatterBasis V) μ ψ ψ) +
+          ∑ e, g2 / 2 * s e * latticeInner (noMatterBasis V) μ ψ
+            ((system Λ (noMatter V D)).linkEmb e (traceField T) ψ) := by
+  obtain ⟨s, hs⟩ := exists_trace_reverse_mul_staticHamiltonian_mul Λ (noMatter V D) hC plaq p hp
+  refine ⟨s, fun g2 ψ ↦ ?_⟩
+  rw [latticeInner_pairState_apply μ hD hU Λ hxy p
+    (staticHamiltonian_insertMatter Λ (quarkPair D x y) T g2 plaq) ψ ψ, hs]
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
+  have h1 := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
+  simp only [h1]
+  rw [LinearMap.add_apply, map_add, LinearMap.sum_apply, map_sum, ← Nat.cast_smul_eq_nsmul ℂ,
+    LinearMap.smul_apply, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, map_smul,
+    map_add, map_smul, smul_eq_mul, smul_eq_mul]
+  simp only [LinearMap.smul_apply, map_smul, smul_eq_mul]
+
+/-- **The energy of the string state for traceless generators**, such as those of `SU(N)`:
+`⟨Φ, H Φ⟩ = N (⟨ψ, H ψ⟩ + (g²/2) C |p| ⟨ψ, ψ⟩)`. -/
 theorem latticeInner_pairState_staticHamiltonian {C : ℂ}
     (hC : ∑ a, (T a).1 * (T a).1 = C • 1) (htr : ∀ a, (T a).1.trace = 0) (g2 : ℂ)
     (plaq : P → Σ x : V, Λ.Path x x) {x y : V} (hxy : x ≠ y) (p : Λ.Path x y)
@@ -152,15 +189,10 @@ theorem latticeInner_pairState_staticHamiltonian {C : ℂ}
       Fintype.card n * (latticeInner (noMatterBasis V) μ ψ
         (staticHamiltonian Λ (noMatter V D) T g2 plaq ψ) +
           g2 / 2 * C * p.length * latticeInner (noMatterBasis V) μ ψ ψ) := by
-  rw [latticeInner_pairState_apply μ hD hU Λ hxy p
-    (staticHamiltonian_insertMatter Λ (quarkPair D x y) T g2 plaq) ψ ψ,
-    trace_reverse_mul_staticHamiltonian_mul Λ (noMatter V D) hC htr g2 plaq p hp]
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
-  have h1 := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
-  rw [h1, h1, h1, ← Nat.cast_smul_eq_nsmul ℂ, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, map_smul, map_add, map_smul, smul_eq_mul,
-    smul_eq_mul]
+  obtain ⟨s, hs⟩ := exists_latticeInner_pairState_staticHamiltonian Λ μ hD hU hC plaq hxy p hp
+  rw [hs, Finset.sum_eq_zero fun e _ ↦ ?_, add_zero]
+  rw [traceField_eq_zero htr, map_zero, LinearMap.zero_apply, latticeInner_noMatter]
+  simp
 
 omit [DecidableEq E] in
 /-- The scalar product of a nonzero state with itself is positive. -/
@@ -168,8 +200,8 @@ theorem re_latticeInner_self_pos {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
     [∀ v, Module ℂ (MM v)] {κM : V → Type*} [∀ v, Fintype (κM v)]
     (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
     (hψ : ψ ≠ 0) : 0 < (latticeInner bM μ ψ ψ).re := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h0 := (latticeInner_self_eq_zero bM μ hD hU).not.2 hψ
   rw [latticeInner_eq_basisInner bM μ hD hU hb, basisInner_self_eq_sum] at h0 ⊢
   rw [Complex.ofReal_re]
@@ -222,8 +254,8 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
     (latticeInner bM μ ψ (((system Λ matter).wilsonLoop q +
       (system Λ matter).wilsonLoop q.reverse) ψ)).re ≤
       2 * Fintype.card n * (latticeInner bM μ ψ ψ).re := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
   set B := productBasis bM fun _ : E ↦ b
   have hpos : ∀ u, 0 ≤ (basisInner B u u).re := fun u ↦ by
@@ -257,18 +289,18 @@ theorem re_latticeInner_wilsonLoop_le {MM : V → Type*} [∀ v, AddCommGroup (M
 /-- **The Hamiltonian is bounded below**: `⟨ψ, H ψ⟩ ≥ -(N/g²) |P| ⟨ψ, ψ⟩` for `g² > 0`, with `|P|`
 the number of plaquettes. -/
 theorem neg_mul_le_latticeInner_staticHamiltonian (hT : ∀ a, (T a).1.IsHermitian)
-    (h : ∀ a, ∃ γ, IsOneParameter D (T a).1 γ) {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
-    [∀ v, Module ℂ (MM v)] (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
+    {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+    (matter : ∀ v, Matter D (Module.End ℂ (MM v))) {κM : V → Type*}
     [∀ v, Fintype (κM v)] (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {g2 : ℝ} (hg : 0 < g2)
     (plaq : P → Σ x : V, Λ.Path x x) (ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
     -(Fintype.card n / g2 * Fintype.card P) * (latticeInner bM μ ψ ψ).re ≤
       (latticeInner bM μ ψ (staticHamiltonian Λ matter T g2 plaq ψ)).re := by
   have hE := (Complex.nonneg_iff.1
-    (latticeInner_electric_nonneg bM μ hD hU Λ matter hT h hg.le ψ)).1
+    (latticeInner_electric_nonneg bM μ hD hU Λ matter hT hg.le ψ)).1
   have hW := Finset.sum_le_sum fun q (_ : q ∈ Finset.univ) ↦
     re_latticeInner_wilsonLoop_le Λ μ hD hU matter bM (plaq q).2 ψ
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have hI := latticeInner_eq_basisInner (E := E) bM μ hD hU hb
   have hc : (-(1 / (2 * (g2 : ℂ)))) = ((-(1 / (2 * g2)) : ℝ) : ℂ) := by push_cast; ring
   simp only [hI] at hE hW ⊢
@@ -305,7 +337,158 @@ functions. -/
 def groundEnergy (H : Module.End ℂ ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) : ℝ :=
   sInf (physicalEnergies Λ matter bM μ H)
 
+/-- The energies of the gauge-invariant states are bounded below by `-(N/g²) |P|`. -/
+theorem neg_mem_lowerBounds_physicalEnergies [TopologicalSpace G] [CompactSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] [IsFiniteMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
+    (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {P : Type*} [Fintype P] {g2 : ℝ} (hg : 0 < g2)
+    (plaq : P → Σ x : V, Λ.Path x x) :
+    -(Fintype.card n / g2 * Fintype.card P) ∈
+      lowerBounds (physicalEnergies Λ matter bM μ (staticHamiltonian Λ matter T g2 plaq)) := by
+  rintro _ ⟨Ψ, -, hne, rfl⟩
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
+  have hH : staticHamiltonian Λ matter T g2 plaq = staticHamiltonian Λ matter T' g2 plaq := by
+    rw [staticHamiltonian, staticHamiltonian, casimir_eq_casimir hT hT']
+  rw [hH, le_div_iff₀ (re_latticeInner_self_pos μ hD hU bM hne)]
+  exact neg_mul_le_latticeInner_staticHamiltonian Λ μ hD hU hTh matter bM hg plaq Ψ
+
 end Ground
+
+/-! ### The upper bound -/
+
+section Upper
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
+  {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {V E : Type*} [DecidableEq V]
+  [DecidableEq E] [Fintype V] [Fintype E] (Λ : Lattice V E) (hD : Continuous D)
+  (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {ι : Type*} [Fintype ι] {T : ι → lieAlgebra D}
+  {P : Type*} [Fintype P]
+
+include hD hU in
+/-- **Conjugation keeps the energy and changes the sign of the electric field**: a gauge-invariant
+state `ψ` of the pure theory has a gauge-invariant complex conjugate `ψ'`, the conjugate of `H ψ` is
+`H ψ'` for a real coupling, and that of `E_{tr,e} ψ` is `-E_{tr,e} ψ'`. -/
+theorem exists_isConjState_physical (hT : ∀ a, (T a).1.IsHermitian) (g2 : ℝ)
+    (plaq : P → Σ x : V, Λ.Path x x) {ψ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hψ : ψ ∈ (system Λ (noMatter V D)).physical) :
+    ∃ ψ' ∈ (system Λ (noMatter V D)).physical, IsConjState ψ ψ' ∧
+      IsConjState (staticHamiltonian Λ (noMatter V D) T g2 plaq ψ)
+        (staticHamiltonian Λ (noMatter V D) T g2 plaq ψ') ∧
+      ∀ e, IsConjState ((system Λ (noMatter V D)).linkEmb e (traceField T) ψ)
+        (-(system Λ (noMatter V D)).linkEmb e (traceField T) ψ') := by
+  obtain ⟨ψ', h, hK, hg⟩ := exists_isConjState Λ hU ψ
+  have hcas : ∀ f, casimir T (conj hU f) = conj hU (casimir T f) := fun f ↦ by
+    simp only [casimir_apply, leftGen_conj hU (hT _), map_neg, neg_neg, conj_sum]
+  have htr : ∀ f, (-traceField T) (conj hU f) = conj hU (traceField T f) := fun f ↦ by
+    rw [LinearMap.neg_apply, traceField_apply, traceField_apply, conj_sum, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [leftGen_conj hU (hT a), conj_smul, ← trace_conjTranspose, (hT a).eq, smul_neg, neg_neg]
+  refine ⟨ψ', h.mem_physical Λ hU hD hg hψ, h, ?_, fun e ↦ ?_⟩
+  · have hc : (-(1 / (2 * (g2 : ℂ)))) = ((-(1 / (2 * g2)) : ℝ) : ℂ) := by push_cast; ring
+    have hc' : ((g2 : ℂ) / 2) = ((g2 / 2 : ℝ) : ℂ) := by push_cast; ring
+    simp only [staticHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+      GaugeSystem.electric, map_smul, hc, hc']
+    refine (IsConjState.sum fun e _ ↦ (hK e _ _ hcas).real_smul _).add
+      ((IsConjState.sum fun q _ ↦ ?_).real_smul _)
+    have h1 := (h.wilsonLoop Λ hU (plaq q).2).add (h.wilsonLoop Λ hU (plaq q).2.reverse)
+    rwa [Lattice.Path.reverse_reverse, add_comm ((system Λ (noMatter V D)).wilsonLoop
+      (plaq q).2.reverse ψ')] at h1
+  · have h1 := hK e _ _ htr
+    rwa [map_neg, LinearMap.neg_apply] at h1
+
+variable [DecidableEq ι] [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [IsFiniteMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
+
+include hD hU in
+/-- **The static potential is at most linear, at every coupling**, for a compact gauge group with a
+unitary representation of dimension `N ≥ 1` and `Σ_a T_a T_a = C`: for every `g² > 0`, every finite
+lattice with any set of plaquettes, and a path `p` from `x` to `y ≠ x` that follows no link twice,
+the energy of a static quark at `x` and a static antiquark at `y` satisfies
+`E(x, y) ≤ E₀ + (g²/2) C |p|`. The link spaces are not truncated. -/
+theorem groundEnergy_quarkPair_le_of_sum_mul_self [Nonempty n] (hT : IsColourBasis T) {C : ℝ}
+    (hC : ∑ a, (T a).1 * (T a).1 = (C : ℂ) • 1) {g2 : ℝ} (hg : 0 < g2)
+    (plaq : P → Σ x : V, Λ.Path x x) {x y : V} (hxy : x ≠ y) (p : Λ.Path x y)
+    (hp : p.links.card = p.length) :
+    groundEnergy Λ (quarkPair D x y) (pairBasis n x y) μ
+        (staticHamiltonian Λ (quarkPair D x y) T g2 plaq) ≤
+      groundEnergy Λ (noMatter V D) (noMatterBasis V) μ (hamiltonian Λ hT g2 plaq) +
+        g2 / 2 * C * p.length := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
+  have hH : staticHamiltonian Λ (noMatter V D) T g2 plaq =
+      staticHamiltonian Λ (noMatter V D) T' g2 plaq := by
+    rw [staticHamiltonian, staticHamiltonian, casimir_eq_casimir hT hT']
+  have hH' : staticHamiltonian Λ (quarkPair D x y) T g2 plaq =
+      staticHamiltonian Λ (quarkPair D x y) T' g2 plaq := by
+    rw [staticHamiltonian, staticHamiltonian, casimir_eq_casimir hT hT']
+  rw [← sub_le_iff_le_add, ← staticHamiltonian_noMatter]
+  refine le_csInf ⟨_, _, pureVacuum_mem_physical Λ, pureVacuum_ne_zero, rfl⟩ ?_
+  rintro _ ⟨ψ, hψ, hne, rfl⟩
+  rw [sub_le_iff_le_add]
+  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+  obtain ⟨s, hs⟩ := exists_latticeInner_pairState_staticHamiltonian Λ μ hD hU
+    ((hT.sum_mul_self_eq_sum hT').trans hC) plaq hxy p hp
+  -- the cross term
+  set J : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D) → ℂ := fun φ ↦
+    ∑ e, (g2 : ℂ) / 2 * s e * latticeInner (noMatterBasis V) μ φ
+      ((system Λ (noMatter V D)).linkEmb e (traceField T') φ) with hJ
+  -- the bound on a state with a cross term that is not positive
+  have key : ∀ φ ∈ (system Λ (noMatter V D)).physical, φ ≠ 0 → (J φ).re ≤ 0 →
+      groundEnergy Λ (quarkPair D x y) (pairBasis n x y) μ
+        (staticHamiltonian Λ (quarkPair D x y) T g2 plaq) ≤
+      (latticeInner (noMatterBasis V) μ φ (staticHamiltonian Λ (noMatter V D) T g2 plaq φ)).re /
+        (latticeInner (noMatterBasis V) μ φ φ).re + g2 / 2 * C * p.length := by
+    intro φ hφ hφ0 hφJ
+    have hpos := re_latticeInner_self_pos μ hD hU (noMatterBasis V) hφ0
+    have hnorm : (latticeInner (pairBasis n x y) μ (pairState Λ p φ) (pairState Λ p φ)).re =
+        Fintype.card n * (latticeInner (noMatterBasis V) μ φ φ).re := by
+      rw [latticeInner_pairState μ hD hU Λ hxy p]
+      exact_mod_cast Complex.re_ofReal_mul (Fintype.card n : ℝ) _
+    have henergy := congrArg Complex.re (hs g2 φ)
+    have hc : (g2 : ℂ) / 2 * (C : ℂ) * p.length = ((g2 / 2 * C * p.length : ℝ) : ℂ) := by simp
+    have hcard : (Fintype.card n : ℂ) = ((Fintype.card n : ℝ) : ℂ) := by simp
+    rw [Complex.add_re, hc, hcard, Complex.re_ofReal_mul, Complex.add_re,
+      Complex.re_ofReal_mul] at henergy
+    change _ = _ + (J φ).re at henergy
+    refine (csInf_le ⟨_, neg_mem_lowerBounds_physicalEnergies Λ _ _ μ hD hU hT hg plaq⟩
+      ⟨pairState Λ p φ, pairState_mem_physical Λ hxy p hφ, fun h0 ↦ ?_, rfl⟩).trans ?_
+    · rw [h0, (latticeInner_self_eq_zero (E := E) (pairBasis n x y) μ hD hU).2 rfl,
+        Complex.zero_re] at hnorm
+      exact (mul_pos hN hpos).ne hnorm
+    · rw [hH, hH', henergy, hnorm, div_add' _ _ _ hpos.ne', div_le_div_iff₀ (mul_pos hN hpos) hpos]
+      nlinarith
+  rcases le_total (J ψ).re 0 with h | h
+  · exact key ψ hψ hne h
+  · obtain ⟨ψ', hψ', hcj, hcjH, hcjE⟩ := exists_isConjState_physical Λ hD hU hTh g2 plaq hψ
+    have h1 := hcj.latticeInner μ hcj
+    have h2 := hcj.latticeInner μ hcjH
+    rw [← hH] at h2
+    have h3 : J ψ' = -star (J ψ) := by
+      rw [hJ]
+      simp only
+      rw [star_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun e _ ↦ ?_
+      have h4 := hcj.latticeInner μ (hcjE e)
+      have h5 : latticeInner (noMatterBasis V) μ ψ'
+          (-(system Λ (noMatter V D)).linkEmb e (traceField T') ψ') =
+          -latticeInner (noMatterBasis V) μ ψ'
+            ((system Λ (noMatter V D)).linkEmb e (traceField T') ψ') := by
+        rw [latticeInner_noMatter, latticeInner_noMatter, ← integral_neg]
+        simp
+      rw [h5, neg_eq_iff_eq_neg] at h4
+      rw [h4, star_mul', star_mul']
+      simp
+    have hne' : ψ' ≠ 0 := fun h0 ↦ by
+      have hpos := re_latticeInner_self_pos μ hD hU (noMatterBasis V) hne
+      rw [h0, (latticeInner_self_eq_zero (E := E) (noMatterBasis V) μ hD hU).2 rfl] at h1
+      rw [← star_star (latticeInner _ _ _ _), ← h1] at hpos
+      simp at hpos
+    have h6 := key ψ' hψ' hne' (by
+      rw [h3, Complex.neg_re]
+      exact neg_nonpos.2 h)
+    rw [h1, h2] at h6
+    exact h6
+
+end Upper
 
 section SpecialUnitary
 
@@ -314,25 +497,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*} [DecidableEq V] [
   {T : ι → lieAlgebra (specialUnitaryHom n)} [MeasurableSpace (specialUnitaryGroup n ℂ)]
   [BorelSpace (specialUnitaryGroup n ℂ)] (μ : Measure (specialUnitaryGroup n ℂ))
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {P : Type*} [Fintype P]
-
-/-- The energies of the gauge-invariant states are bounded below by `-(N/g²) |P|`. -/
-theorem neg_mem_lowerBounds_physicalEnergies (hT : IsColourBasis T) {g2 : ℝ} (hg : 0 < g2)
-    {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
-    (matter : ∀ v, Matter (specialUnitaryHom n) (Module.End ℂ (MM v))) {κM : V → Type*}
-    [∀ v, Fintype (κM v)] (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
-    (plaq : P → Σ x : V, Λ.Path x x) :
-    -(Fintype.card n / g2 * Fintype.card P) ∈
-      lowerBounds (physicalEnergies Λ matter bM μ (staticHamiltonian Λ matter T g2 plaq)) := by
-  rintro _ ⟨Ψ, -, hne, rfl⟩
-  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis_specialUnitary (n := n)
-  have hH : staticHamiltonian Λ matter T g2 plaq = staticHamiltonian Λ matter T' g2 plaq := by
-    rw [staticHamiltonian, staticHamiltonian, casimir_eq_casimir hT hT']
-  rw [hH, le_div_iff₀ (re_latticeInner_self_pos μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup bM hne)]
-  exact neg_mul_le_latticeInner_staticHamiltonian Λ μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hTh
-    (fun a ↦ exists_isOneParameter_specialUnitary (hTh a)
-      ((mem_lieAlgebra_specialUnitary _).1 (T' a).2)) matter bM hg plaq Ψ
 
 /-- **The static potential of `SU(N)` is at most linear, at every coupling**: for `N ≥ 1`, every
 `g² > 0`, every finite lattice with any set of plaquettes, and a path `p` from `x` to `y ≠ x` that
@@ -344,37 +508,9 @@ theorem groundEnergy_quarkPair_le [Nonempty n] (hT : IsColourBasis T) {g2 : ℝ}
     groundEnergy Λ (quarkPair (specialUnitaryHom n) x y) (pairBasis n x y) μ
         (staticHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T g2 plaq) ≤
       groundEnergy Λ (noMatter V (specialUnitaryHom n)) (noMatterBasis V) μ
-        (hamiltonian Λ hT g2 plaq) + g2 / 2 * fundamentalCasimir n * p.length := by
-  rw [← sub_le_iff_le_add, ← staticHamiltonian_noMatter]
-  refine le_csInf ⟨_, _, pureVacuum_mem_physical Λ, pureVacuum_ne_zero, rfl⟩ ?_
-  rintro _ ⟨ψ, hψ, hne, rfl⟩
-  rw [sub_le_iff_le_add]
-  have hpos := re_latticeInner_self_pos μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup (noMatterBasis V) hne
-  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-  have hC := hT.sum_mul_self_specialUnitary
-  have hnorm : (latticeInner (pairBasis n x y) μ (pairState Λ p ψ) (pairState Λ p ψ)).re =
-      Fintype.card n * (latticeInner (noMatterBasis V) μ ψ ψ).re := by
-    rw [latticeInner_pairState μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup Λ
-      hxy p]
-    exact_mod_cast Complex.re_ofReal_mul (Fintype.card n : ℝ) _
-  have henergy := latticeInner_pairState_staticHamiltonian Λ μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hC
-    (fun a ↦ (mem_lieAlgebra_specialUnitary _).1 (T a).2) (g2 : ℂ) plaq hxy p hp ψ
-  have hc : (g2 : ℂ) / 2 * (((Fintype.card n : ℂ) ^ 2 - 1) / (2 * Fintype.card n)) * p.length =
-      ((g2 / 2 * fundamentalCasimir n * p.length : ℝ) : ℂ) := by
-    simp [fundamentalCasimir]
-  have hcard : (Fintype.card n : ℂ) = ((Fintype.card n : ℝ) : ℂ) := by simp
-  rw [hc, hcard] at henergy
-  have henergy' := congrArg Complex.re henergy
-  rw [Complex.re_ofReal_mul, Complex.add_re, Complex.re_ofReal_mul] at henergy'
-  refine csInf_le ⟨_, neg_mem_lowerBounds_physicalEnergies Λ μ hT hg _ _ plaq⟩
-    ⟨pairState Λ p ψ, pairState_mem_physical Λ hxy p hψ, fun h0 ↦ ?_, ?_⟩
-  · rw [h0, (latticeInner_self_eq_zero (E := E) (pairBasis n x y) μ continuous_specialUnitaryHom
-      specialUnitaryHom_mem_unitaryGroup).2 rfl, Complex.zero_re] at hnorm
-    exact (mul_pos hN hpos).ne hnorm
-  · rw [henergy', hnorm]
-    field_simp
+        (hamiltonian Λ hT g2 plaq) + g2 / 2 * fundamentalCasimir n * p.length :=
+  groundEnergy_quarkPair_le_of_sum_mul_self Λ continuous_specialUnitaryHom
+    specialUnitaryHom_mem_unitaryGroup μ hT hT.sum_mul_self_eq_fundamentalCasimir hg plaq hxy p hp
 
 end SpecialUnitary
 

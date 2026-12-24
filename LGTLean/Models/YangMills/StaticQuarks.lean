@@ -519,8 +519,8 @@ theorem latticeInner_sum_insertMatter {x y : V} (hxy : x ≠ y)
         (∑ i, ∑ j, insertMatter D E (pairVec x y (Pi.single i 1) (Pi.single j 1)) (u i j))
         (∑ i, ∑ j, insertMatter D E (pairVec x y (Pi.single i 1) (Pi.single j 1)) (u' i j)) =
       ∑ i, ∑ j, latticeInner (noMatterBasis V) μ (u i j) (u' i j) := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h := latticeInner_eq_basisInner (E := E) (pairBasis n x y) μ hD hU hb
   rw [h]
   simp only [map_sum, LinearMap.sum_apply]
@@ -541,8 +541,8 @@ theorem latticeInner_pairState_apply [DecidableEq E] (Λ : Lattice V E) {x y : V
       latticeInner (noMatterBasis V) μ ψ
         (((system Λ (noMatter V D)).wilsonLine p.reverse * (Matrix.diagonal fun _ ↦ A₀) *
           (system Λ (noMatter V D)).wilsonLine p).trace φ) := by
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
   rw [apply_pairState Λ p hA, pairState, latticeInner_sum_insertMatter μ hD hU hxy]
   simp only [h, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply (N := GaugeSystem.wilsonLine _ p),
@@ -562,8 +562,8 @@ theorem latticeInner_pairState [DecidableEq E] (Λ : Lattice V E) {x y : V} (hxy
     (system Λ (noMatter V D)).wilsonLine_reverse_mul (fun _ ↦ gaugeLink_isInvertible D),
     Matrix.trace_one] at h
   refine h.trans ?_
-  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis (T := (Empty.elim : Empty → lieAlgebra D)) μ hD
-    hU (fun a ↦ a.elim) fun a ↦ a.elim
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU
+    (T := (Empty.elim : Empty → lieAlgebra D)) fun a ↦ a.elim
   have h1 := latticeInner_eq_basisInner (E := E) (noMatterBasis V) μ hD hU hb
   rw [h1, h1, Module.End.natCast_apply, ← Nat.cast_smul_eq_nsmul ℂ, map_smul, smul_eq_mul]
 

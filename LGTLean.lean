@@ -236,9 +236,11 @@ import LGTLean.Models.Schwinger.Species
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
+import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
+import LGTLean.Models.YangMills.ElectricGap
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.GaugeElectric
@@ -253,9 +255,12 @@ import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.StaticFermions
+import LGTLean.Models.YangMills.StaticPotential
 import LGTLean.Models.YangMills.StaticQuarks
 import LGTLean.Models.YangMills.StringTensionUpper
+import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
+import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.AdjointPair
 import LGTLean.Net.BasisInner
@@ -277,6 +282,8 @@ import LGTLean.Realization.AbelianFluxInvariantOperators
 import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.Boson
+import LGTLean.Realization.CompactLieAlgebra
+import LGTLean.Realization.CompactLinkGap
 import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
@@ -289,6 +296,7 @@ import LGTLean.Realization.FermionFockSign
 import LGTLean.Realization.FermionPairing
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.GroupDisplacement
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
@@ -308,6 +316,7 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HolonomyDerivative
+import LGTLean.Realization.LinkGap
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.RepresentationBasisGenerators
@@ -342,6 +351,7 @@ import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinDecoupling
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
+import LGTLean.Realization.UnitaryGap
 import LGTLean.Realization.UnitaryLink
 import LGTLean.Realization.UnitaryLinkHaar
 import LGTLean.Reduction.ColourSinglet.Dimension

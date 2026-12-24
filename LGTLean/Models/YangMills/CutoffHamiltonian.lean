@@ -408,14 +408,6 @@ end Norm
 
 /-! ### Strong coupling -/
 
-/-- **The electric energy of a link has a gap `c > 0` above the constant functions**: every
-eigenfunction of `E²` with a real eigenvalue is constant or has an eigenvalue at least `c`. For
-`SU(N)`, `N ≥ 2`, `c = (N² - 1)/(2N)` (`LGT.YangMills.hasLinkGap_specialUnitary`). -/
-structure HasLinkGap {ι : Type*} [Fintype ι] (T : ι → lieAlgebra D) (c : ℝ) : Prop where
-  pos : 0 < c
-  le_of_apply_eq : ∀ (f : Space D) (t : ℝ), casimir T f = (t : ℂ) • f →
-    (∃ r, f = algebraMap ℂ (Space D) r) ∨ c ≤ t
-
 /-- **The condition of strong coupling** for the Hamiltonian
 `Σ_e a_e E_e² + Σ_p (β_p Tr U_p + β̄_p Tr U_p†)` with a gap `c` of `E²` and `N × N` link matrices:
 the least energy of an excited link is at least `Δ > 0`, the term of a plaquette is bounded by `v`,
