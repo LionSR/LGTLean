@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.InvariantObservable
 import LGTLean.Net.ProductFormula.LocalInterlacing
+import LGTLean.Net.ProductFormula.Order
 
 /-!
 # The protection of a conserved quantity in a digital simulation, independent of the volume
@@ -15,7 +16,7 @@ may be of any size, and is not conserved because of the `T_j`. The evolution is 
 steps `𝒮` of a product formula, of length `τ`, and after every step a unitary that commutes with the
 `D_i` and with `O` is applied. If the `T_j`, rotated by these unitaries, have averages over a period
 of `M` steps that commute with `O`, then `O` is approximately conserved
-(`ManyBody.norm_conjIsometry_rotated_sub_le`, for the powers of one unitary `R` with
+(`ManyBody.norm_conjIsometry_rotated_productFormula_sub_le`, for the powers of one unitary `R` with
 `(R*)^M T_j R^M = T_j`): with `T = N τ`
 ```
 ‖(𝒮* R*)^N O (R 𝒮)^N - O‖ ≤ 2 ‖O‖ τ ((M + 2 γ) Σ_{j ∈ t₀} ‖T_j‖
@@ -32,8 +33,8 @@ exponentials of one group of terms in a step. The number of steps for the error 
 * The strength of an energy penalty among the `D_i` does not enter, and no penalty is needed.
 
 The version for any sequence of unitaries whose products are periodic, such as those that run
-through a finite group, is `ManyBody.norm_conjIsometry_protected_sub_le_of_periodic`, the version in
-terms of the partial sums `ManyBody.norm_conjIsometry_protected_sub_le`.
+through a finite group, is `ManyBody.norm_conjIsometry_protected_productFormula_sub_le`, the version
+in terms of the partial sums `ManyBody.norm_conjIsometry_protected_sub_le`.
 
 *Proof.* The product is one of evolutions `e^{-iH_m}`, `m = n q + i`, where `H_m` is a multiple of a
 group of terms, rotated by `C_n`. By `ManyBody.norm_conjIsometry_stepProd_sub_le` it is enough to
@@ -611,52 +612,6 @@ theorem norm_conjIsometry_protected_sub_le_of_periodic (hDO : ∀ i, Commute (D 
           linarith
       _ = _ := by rw [← mul_sum]; ring
 
-/-- **The protection of a conserved quantity by one rotation.** In the situation of
-`ManyBody.norm_conjIsometry_protected_sub_le_of_periodic`, let `R` be one unitary, with
-`(R*)^M T_j R^M = T_j` for all terms, as for a rotation `R = e^{(2πi / M) G}` with an integer charge
-`G`. If the averages of the terms over the powers of `R` commute with `O`, then with `T = N τ`
-`‖(𝒮* R*)^N O (R 𝒮)^N - O‖ ≤ 2 ‖O‖ τ ((M + 2 γ) Σ_{j ∈ t₀} ‖T_j‖
-  + T γ (M + 3 γ) Σ_{j ∈ t₀} (Σ_i ‖[D_i, T_j]‖ + 6 Σ_{i ∈ N_j} ‖T_i‖ ‖T_j‖))`. -/
-theorem norm_conjIsometry_rotated_sub_le (hDO : ∀ i, Commute (D i) O)
-    (R : unitary A) (hRD : ∀ i, Commute (R : A) (D i)) (hRO : Commute (R : A) O)
-    (gD : δ → κ) (g : ι → κ)
-    (hH : ∀ k, IsSelfAdjoint (∑ i with gD i = k, D i + ∑ j with g j = k, T j)) {M : ℕ} (hM : 0 < M)
-    (hper : ∀ j, conjIsometry (R ^ M) (T j) = T j)
-    (havO : ∀ j, Commute (∑ n ∈ range M, conjIsometry (R ^ n) (T j)) O)
-    {t₀ : Finset ι} (ht₀ : ∀ j ∉ t₀, Commute (T j) O) {Nb : ι → Finset ι}
-    (hNb : ∀ j ∈ t₀, ∀ i ∉ Nb j, Commute (T i) O ∧ ∀ n n',
-      Commute (conjIsometry (R ^ n) (T i)) (conjIsometry (R ^ n') (T j)))
-    {q : ℕ} (hq : 0 < q) (w : ℕ → ℝ) (k : ℕ → κ) (hw : ∀ a, ∑ i ∈ range q with k i = a, w i = 1)
-    {γ : ℝ} (hγ : ∀ a, ∑ i ∈ range q with k i = a, |w i| ≤ γ) {τ : ℝ} (hτ : 0 ≤ τ)
-    {S : unitary A} (hS : (S : A) = stepProd (fun i ↦ exp ((-(τ * w i)) • (Complex.I •
-      (∑ d with gD d = k i, D d + ∑ j with g j = k i, T j)))) q) (N : ℕ) :
-    ‖conjIsometry ((R * S) ^ N) O - O‖ ≤
-      2 * ‖O‖ * τ * ((M + 2 * γ) * ∑ j ∈ t₀, ‖T j‖ + N * τ * (γ * (M + 3 * γ) *
-        ∑ j ∈ t₀, (∑ i, ‖⁅D i, T j⁆‖ + 6 * ∑ i ∈ Nb j, ‖T i‖ * ‖T j‖))) := by
-  have hst : ∀ n, stepProd (fun _ : ℕ ↦ R) n = R ^ n := fun n ↦ stepProd_const R n
-  have h := norm_conjIsometry_protected_sub_le_of_periodic hDO (fun _ ↦ R) (fun _ ↦ hRD)
-    (fun _ ↦ hRO) gD g hH hM (fun j n ↦ by
-      rw [hst, hst, add_comm, pow_add, conjIsometry_mul_apply, hper]) (fun j _ ↦ ?_)
-    (fun j ↦ by simpa only [hst] using havO j) ht₀ (Nb := Nb)
-    (fun j hj i hi ↦ by simpa only [hst] using hNb j hj i hi) hq w k hw hγ hτ hS N
-  · rwa [stepProd_const] at h
-  · -- the average is invariant
-    simp only [hst]
-    set X := ∑ n ∈ range M, conjIsometry (R ^ n) (T j) with hX
-    have h1 : conjIsometry R X = X := by
-      rw [hX, map_sum]
-      simp only [← conjIsometry_mul_apply, ← pow_succ]
-      have h2 := sum_range_succ (fun n ↦ conjIsometry (R ^ n) (T j)) M
-      rw [sum_range_succ', hper, pow_zero] at h2
-      have h3 : conjIsometry (1 : unitary A) (T j) = T j := by simp [conjIsometry_apply]
-      rw [h3] at h2
-      exact add_right_cancel h2
-    have h2 : (R : A) * star (R : A) = 1 := (Unitary.mem_iff.1 R.prop).2
-    rw [conjIsometry_apply] at h1
-    change (R : A) * X = X * R
-    nth_rewrite 1 [← h1]
-    rw [← mul_assoc, ← mul_assoc, h2, one_mul]
-
 /-! ### Product formulas given by lists -/
 
 open ProductFormula
@@ -689,9 +644,48 @@ theorem sum_range_getD (F : ℝ → ℝ) (l : List (ℝ × κ)) (x : ℝ × κ) 
     rw [ih, add_comm]
 
 /-- **The protection of a conserved quantity in a digital simulation.** The bound of
-`ManyBody.norm_conjIsometry_rotated_sub_le` for a product formula given by a list of numbers and
-groups of terms, with the weights `Σ_{k_i = k} a_i = 1` and `Σ_{k_i = k} |a_i| ≤ γ` for every group
-`k`. -/
+`ManyBody.norm_conjIsometry_protected_sub_le_of_periodic` for a product formula given by a list of
+numbers and groups of terms, with the weights `Σ_{k_i = k} a_i = 1` and `Σ_{k_i = k} |a_i| ≤ γ` for
+every group `k`. -/
+theorem norm_conjIsometry_protected_productFormula_sub_le (hDO : ∀ i, Commute (D i) O)
+    (R : ℕ → unitary A) (hRD : ∀ n i, Commute (R n : A) (D i)) (hRO : ∀ n, Commute (R n : A) O)
+    (gD : δ → κ) (g : ι → κ)
+    (hH : ∀ k, IsSelfAdjoint (∑ i with gD i = k, D i + ∑ j with g j = k, T j)) {L : ℕ} (hL : 0 < L)
+    (hper : ∀ j n, conjIsometry (stepProd R (n + L)) (T j) = conjIsometry (stepProd R n) (T j))
+    (havR : ∀ j n, Commute (R n : A) (∑ n ∈ range L, conjIsometry (stepProd R n) (T j)))
+    (havO : ∀ j, Commute (∑ n ∈ range L, conjIsometry (stepProd R n) (T j)) O)
+    {t₀ : Finset ι} (ht₀ : ∀ j ∉ t₀, Commute (T j) O) {Nb : ι → Finset ι}
+    (hNb : ∀ j ∈ t₀, ∀ i ∉ Nb j, Commute (T i) O ∧ ∀ n n',
+      Commute (conjIsometry (stepProd R n) (T i)) (conjIsometry (stepProd R n') (T j)))
+    {l : List (ℝ × κ)} (hl : ∀ k, (l.map fun x ↦ if x.2 = k then x.1 else 0).sum = 1) {γ : ℝ}
+    (hγ0 : 0 ≤ γ) (hγ : ∀ k, weight l k ≤ γ) {τ : ℝ} (hτ : 0 ≤ τ) {S : unitary A}
+    (hS : (S : A) = productFormula (fun k ↦ (-Complex.I) •
+      (∑ d with gD d = k, D d + ∑ j with g j = k, T j)) l τ) (N : ℕ) :
+    ‖conjIsometry (stepProd (fun n ↦ R n * S) N) O - O‖ ≤
+      2 * ‖O‖ * τ * ((L + 2 * γ) * ∑ j ∈ t₀, ‖T j‖ + N * τ * (γ * (L + 3 * γ) *
+        ∑ j ∈ t₀, (∑ i, ‖⁅D i, T j⁆‖ + 6 * ∑ i ∈ Nb j, ‖T i‖ * ‖T j‖))) := by
+  rcases l with - | ⟨x, l⟩
+  · -- without a group there are no terms
+    have h1 : S = 1 := Subtype.ext hS
+    simp only [h1, mul_one]
+    rw [conjIsometry_apply_of_commute (commute_stepProd hRO N), sub_self, norm_zero]
+    positivity
+  · have hw := fun a ↦ (sum_range_getD (fun y ↦ y) (x :: l) x a).trans (hl a)
+    have hw' := fun a ↦ (sum_range_getD (fun y ↦ |y|) (x :: l) x a).trans_le (hγ a)
+    refine norm_conjIsometry_protected_sub_le_of_periodic hDO R hRD hRO gD g hH hL hper havR havO
+      ht₀ hNb (List.length_pos_of_ne_nil (List.cons_ne_nil x l)) (fun i ↦ ((x :: l).getD i x).1)
+      (fun i ↦ ((x :: l).getD i x).2) hw hw' hτ (S := S) ?_ N
+    rw [hS, productFormula_eq_stepProd _ _ x]
+    congr 1
+    funext i
+    rw [neg_smul, smul_neg, neg_smul]
+
+/-- **The protection of a conserved quantity by one rotation.** In the situation of
+`ManyBody.norm_conjIsometry_protected_productFormula_sub_le`, let `R` be one unitary, with
+`(R*)^M T_j R^M = T_j` for all terms, as for a rotation `R = e^{(2πi / M) G}` with an integer charge
+`G`. If the averages of the terms over the powers of `R` commute with `O`, then with `T = N τ`
+`‖(𝒮* R*)^N O (R 𝒮)^N - O‖ ≤ 2 ‖O‖ τ ((M + 2 γ) Σ_{j ∈ t₀} ‖T_j‖
+  + T γ (M + 3 γ) Σ_{j ∈ t₀} (Σ_i ‖[D_i, T_j]‖ + 6 Σ_{i ∈ N_j} ‖T_i‖ ‖T_j‖))`. -/
 theorem norm_conjIsometry_rotated_productFormula_sub_le (hDO : ∀ i, Commute (D i) O)
     (R : unitary A) (hRD : ∀ i, Commute (R : A) (D i)) (hRO : Commute (R : A) O)
     (gD : δ → κ) (g : ι → κ)
@@ -708,22 +702,58 @@ theorem norm_conjIsometry_rotated_productFormula_sub_le (hDO : ∀ i, Commute (D
     ‖conjIsometry ((R * S) ^ N) O - O‖ ≤
       2 * ‖O‖ * τ * ((M + 2 * γ) * ∑ j ∈ t₀, ‖T j‖ + N * τ * (γ * (M + 3 * γ) *
         ∑ j ∈ t₀, (∑ i, ‖⁅D i, T j⁆‖ + 6 * ∑ i ∈ Nb j, ‖T i‖ * ‖T j‖))) := by
-  rcases l with - | ⟨x, l⟩
-  · -- without a group there are no terms
-    have h1 : S = 1 := Subtype.ext hS
-    have h2 : (R : A) ^ N = ((R ^ N : unitary A) : A) := rfl
-    have h3 : Commute ((R ^ N : unitary A) : A) O := h2 ▸ hRO.pow_left N
-    rw [h1, mul_one, conjIsometry_apply_of_commute h3, sub_self, norm_zero]
-    positivity
-  · have hw := fun a ↦ (sum_range_getD (fun y ↦ y) (x :: l) x a).trans (hl a)
-    have hw' := fun a ↦ (sum_range_getD (fun y ↦ |y|) (x :: l) x a).trans_le (hγ a)
-    refine norm_conjIsometry_rotated_sub_le hDO R hRD hRO gD g hH hM hper havO ht₀ hNb
-      (List.length_pos_of_ne_nil (List.cons_ne_nil x l)) (fun i ↦ ((x :: l).getD i x).1)
-      (fun i ↦ ((x :: l).getD i x).2) hw hw' hτ (S := S) ?_ N
-    rw [hS, productFormula_eq_stepProd _ _ x]
-    congr 1
-    funext i
-    rw [neg_smul, smul_neg, neg_smul]
+  have hst : ∀ n, stepProd (fun _ : ℕ ↦ R) n = R ^ n := fun n ↦ stepProd_const R n
+  have h := norm_conjIsometry_protected_productFormula_sub_le hDO (fun _ ↦ R) (fun _ ↦ hRD)
+    (fun _ ↦ hRO) gD g hH hM (fun j n ↦ by
+      rw [hst, hst, add_comm, pow_add, conjIsometry_mul_apply, hper]) (fun j _ ↦ ?_)
+    (fun j ↦ by simpa only [hst] using havO j) ht₀ (Nb := Nb)
+    (fun j hj i hi ↦ by simpa only [hst] using hNb j hj i hi) hl hγ0 hγ hτ hS N
+  · rwa [stepProd_const] at h
+  · -- the average is invariant
+    simp only [hst]
+    set X := ∑ n ∈ range M, conjIsometry (R ^ n) (T j) with hX
+    have h1 : conjIsometry R X = X := by
+      rw [hX, map_sum]
+      simp only [← conjIsometry_mul_apply, ← pow_succ]
+      have h2 := sum_range_succ (fun n ↦ conjIsometry (R ^ n) (T j)) M
+      rw [sum_range_succ', hper, pow_zero] at h2
+      have h3 : conjIsometry (1 : unitary A) (T j) = T j := by simp [conjIsometry_apply]
+      rw [h3] at h2
+      exact add_right_cancel h2
+    exact commute_of_conjIsometry_eq h1
+
+omit [Fintype δ] [Fintype ι] [DecidableEq κ] in
+/-- Product formulas of the exponentials of `-i` times self-adjoint elements are unitary. -/
+theorem productFormula_mem_unitary {H : κ → A} (hH : ∀ k, IsSelfAdjoint (H k))
+    (l : List (ℝ × κ)) (t : ℝ) : productFormula (fun k ↦ (-Complex.I) • H k) l t ∈ unitary A := by
+  induction l with
+  | nil => exact one_mem _
+  | cons a l ih =>
+    change expProd (a.1 • ((-Complex.I) • H a.2) :: exponents (fun k ↦ (-Complex.I) • H k) l) t ∈ _
+    rw [expProd_cons]
+    refine mul_mem ih ?_
+    have h := exp_smul_I_smul_mem_unitary (hH a.2) (-(t * a.1))
+    rwa [neg_smul, ← smul_neg, ← neg_smul, mul_smul] at h
+
+/-- A product formula whose order is one for all operators has weights with the sum one. -/
+theorem sum_weights_eq_one [Fintype κ] [Nontrivial A] {l : List (ℝ × κ)} {p : ℕ} (hp : 1 ≤ p)
+    (h : ∀ X : κ → A, IsOrder (productFormula X l) (∑ k, X k) p) (k : κ) :
+    (l.map fun x ↦ if x.2 = k then x.1 else 0).sum = 1 := by
+  have h1 := (isOrder_one_iff _ _).1 ((h fun k' ↦ if k' = k then 1 else 0).mono hp)
+  rw [sum_ite_eq' univ k, ite_eq_left (mem_univ k)] at h1
+  have h2 : (exponents (fun k' ↦ if k' = k then (1 : A) else 0) l).sum =
+      (l.map fun x ↦ if x.2 = k then x.1 else 0).sum • (1 : A) := by
+    clear h h1
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      rw [exponents_cons, List.sum_cons, ih, List.map_cons, List.sum_cons, add_smul]
+      congr 1
+      split_ifs <;> simp
+  rw [h2] at h1
+  have h3 : ((l.map fun x ↦ if x.2 = k then x.1 else 0).sum - 1) • (1 : A) = 0 := by
+    rw [sub_smul, h1, one_smul, sub_self]
+  exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right one_ne_zero)
 
 end Average
 

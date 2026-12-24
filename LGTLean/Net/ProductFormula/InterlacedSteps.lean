@@ -483,6 +483,15 @@ theorem conjIsometry_apply_of_commute {R : unitary A} {X : A} (h : Commute (R : 
     conjIsometry R X = X := by
   rw [conjIsometry_apply, mul_assoc, ← h.eq, ← mul_assoc, Unitary.coe_star_mul_self, one_mul]
 
+/-- An element that is invariant under the conjugation with a unitary commutes with it. -/
+theorem commute_of_conjIsometry_eq {R : unitary A} {X : A} (h : conjIsometry R X = X) :
+    Commute (R : A) X := by
+  have h2 : (R : A) * star (R : A) = 1 := (Unitary.mem_iff.1 R.prop).2
+  rw [conjIsometry_apply] at h
+  change (R : A) * X = X * R
+  nth_rewrite 1 [← h]
+  rw [← mul_assoc, ← mul_assoc, h2, one_mul]
+
 theorem commute_stepProd {R : ℕ → unitary A} {X : A} (h : ∀ n, Commute (R n : A) X) (n : ℕ) :
     Commute ((stepProd R n : unitary A) : A) X := by
   induction n with

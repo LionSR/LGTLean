@@ -30,8 +30,8 @@ geometry, and not on the number of sites of the lattice.
   term have different colours, and `|q_j(v)| ≤ w`, then `a_v = (w + 1)^{colour of v}` and
   `M = (w + 1)^m` satisfy it (`ManyBody.not_dvd_sum_pow_mul`). Such colourings exist with a number
   of colours that is the size of a ball in the lattice (`ManyBody.exists_angles`). For a term that
-  moves a charge `1` along a link of a bipartite lattice, `M = 2` and `a_v ∈ {0, 1}` are enough:
-  `Σ_v a_v q_j(v) = ± 1`.
+  moves a charge `1` along a link of a bipartite lattice, `M = 2` and `a_v ∈ {0, 1}` are enough
+  (`ManyBody.not_two_dvd_sum_of_bipartite`).
 * **A finite group at every site** (`ManyBody.exists_schedule`), which need not be commutative. If
   every `V_j` averages to zero over the group at one of its sites, the transformations by one group
   element for all sites of a colour suffice, with the period `|H|^{number of colours}`.
@@ -182,6 +182,25 @@ theorem not_dvd_sum_pow_mul {V : Type*} [Fintype V] {χ : V → ℕ} {m w : ℕ}
   refine h2 (Int.eq_zero_of_abs_lt_dvd h4 ?_)
   push_cast
   exact h3
+
+/-- **Two angles on a bipartite lattice.** Let `χ` colour the sites with two colours, and let the
+charge `q` be odd at two sites of different colours and zero at the others, as for a term that moves
+one charge along a link. With `a_v ∈ {0, 1}` given by the colour, `Σ_v a_v q_v` is odd. -/
+theorem not_two_dvd_sum_of_bipartite {V : Type*} [Fintype V] {χ : V → Bool} {x y : V}
+    (hχ : χ x ≠ χ y) {q : V → ℤ} (hq0 : ∀ v, v ≠ x → v ≠ y → q v = 0) (hx : ¬(2 : ℤ) ∣ q x)
+    (hy : ¬(2 : ℤ) ∣ q y) : ¬(2 : ℤ) ∣ ∑ v, (if χ v then 1 else 0) * q v := by
+  classical
+  have hxy : x ≠ y := fun h ↦ hχ (congrArg χ h)
+  have h1 : ∑ v, (if χ v then 1 else 0) * q v =
+      ∑ v ∈ {x, y}, (if χ v then 1 else 0) * q v :=
+    (sum_subset (subset_univ _) fun v _ hv ↦ by
+      rw [hq0 v (fun h ↦ hv (by simp [h])) fun h ↦ hv (by simp [h]), mul_zero]).symm
+  rw [h1, sum_pair hxy]
+  cases h2 : χ x <;> cases h3 : χ y
+  · exact absurd (h2.trans h3.symm) hχ
+  · simpa using hy
+  · simpa using hx
+  · exact absurd (h2.trans h3.symm) hχ
 
 /-- **Angles that protect every local term, on a lattice of any size.** In a graph `Γ` whose balls
 of radius `r - 1` have at most `n` sites there are integers `1 ≤ a_v ≤ (w + 1)^{n - 1}` such that
