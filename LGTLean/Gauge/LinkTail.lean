@@ -33,12 +33,13 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
   {link : ∀ e, GaugeLink D (Module.End ℂ (ML e))}
   {matter : ∀ v, Matter D (Module.End ℂ (MM v))}
-  {κM : V → Type*} {κL : E → Type*} [∀ e, DecidableEq (κL e)]
+  {κM : V → Type*} {κL : E → Type*}
   (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) (bL : ∀ e, Module.Basis (κL e) ℂ (ML e))
 
 variable (link matter Λ) in
+omit [Fintype E] in
 /-- Resetting the label of a link is an operator of this link. -/
-theorem resetEnd_productBasis (e : E) (l₀ l : κL e) :
+theorem resetEnd_productBasis [Finite E] [∀ e, DecidableEq (κL e)] (e : E) (l₀ l : κL e) :
     resetEnd (productBasis bM bL) (fun q ↦ q.2 e) (fun q ↦ (q.1, Function.update q.2 e l₀)) l =
       (GaugeSystem.tensor Λ link matter).linkEmb e (moveEnd bL e l l₀) := by
   refine (productBasis bM bL).ext fun ⟨m, y⟩ ↦ ?_
@@ -69,9 +70,11 @@ theorem hasTailEnergy_link {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Pa
     {Λ' : ℕ → ℝ} (hΛ : ∀ n l, n < η l → Λ' n ≤ u e l) :
     HasTailEnergy (productBasis bM bL) H (fun q ↦ η (q.2 e)) w
       fun n ↦ E₀ + Λ' n - u e l₀ - 2 * w := by
+  classical
   refine h.hasTailEnergy_site (y := fun q ↦ q.2 e)
-    (σ := fun q ↦ (q.1, Function.update q.2 e l₀)) (fun q q' h1 h2 ↦ ?_) (fun q ↦ Function.update_self ..)
-    (fun q ↦ ?_) (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links) (fun p hp l ↦ ?_) hw hE₀
+    (σ := fun q ↦ (q.1, Function.update q.2 e l₀)) (fun q q' h1 h2 ↦ ?_)
+    (fun q ↦ Function.update_self ..) (fun q ↦ ?_)
+    (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links) (fun p hp l ↦ ?_) hw hE₀
     (fun p hp ↦ hη p (Finset.mem_filter.1 hp).2) hΛ
   · obtain ⟨h3, h4⟩ := Prod.ext_iff.1 h2
     refine Prod.ext h3 (funext fun e' ↦ ?_)

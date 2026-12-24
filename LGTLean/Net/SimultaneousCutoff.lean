@@ -43,6 +43,34 @@ namespace ManyBody
 variable {κ M ι : Type*} [Fintype ι] [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
   {H : Module.End ℂ M} {L : Submodule ℂ M} {k : ℕ}
 
+/-- A lower bound of an operator is a lower bound of its Rayleigh bounds. -/
+theorem le_of_mem_minMaxBoundsOn {E₀ : ℝ}
+    (hE₀ : ∀ x, E₀ * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re) {e : ℝ}
+    (he : e ∈ minMaxBoundsOn b H L k) : E₀ ≤ e := by
+  obtain ⟨W, -, hW, he⟩ := he
+  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff W).1 (by
+    rintro rfl
+    simp at hW)
+  have h1 := (hE₀ x).trans (he x hx)
+  rw [re_basisInner_self] at h1
+  exact le_of_mul_le_mul_right h1
+    (pow_pos (norm_pos_iff.2 ((map_ne_zero_iff _ (toL2_injective b)).2 hx0)) 2)
+
+/-- The eigenvalue of a nonzero eigenvector is at least every lower bound of the operator. -/
+theorem le_of_mem_closure_graph {E₀ : ℝ}
+    (hE₀ : ∀ x, E₀ * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re) {hH : ∀ x ∈ L, H x ∈ L}
+    {Ψ : L2Closure b L} {μ : ℝ} (hΨ : (Ψ, (μ : ℂ) • Ψ) ∈
+      (operatorOn (M := L) (toL2Closure b L) (H.restrict hH)).closure.graph) (h0 : Ψ ≠ 0) :
+    E₀ ≤ μ := by
+  have hK : IsClosed {p : ℓ²(κ, ℂ) × ℓ²(κ, ℂ) | E₀ * ‖p.1‖ ^ 2 ≤ (⟪p.1, p.2⟫_ℂ).re} :=
+    isClosed_le (by fun_prop) (by fun_prop)
+  have h1 := mem_of_mem_closure_graph (hH := hH) hK (fun x _ ↦ by
+    simpa only [Set.mem_ofPred_eq, inner_toL2] using hE₀ x) hΨ
+  have h2 : (⟪(Ψ : ℓ²(κ, ℂ)), (Ψ : ℓ²(κ, ℂ))⟫_ℂ).re = ‖(Ψ : ℓ²(κ, ℂ))‖ ^ 2 :=
+    inner_self_eq_norm_sq (𝕜 := ℂ) _
+  rw [Set.mem_ofPred_eq, Submodule.coe_smul, inner_smul_right, Complex.re_ofReal_mul, h2] at h1
+  exact le_of_mul_le_mul_right h1 (pow_pos (norm_pos_iff.2 fun h ↦ h0 (Subtype.ext h)) 2)
+
 /-! ### The weight outside a simultaneous cutoff -/
 
 theorem norm_toL2_cutoffEnd_mono {p q : κ → Prop} [DecidablePred p] [DecidablePred q]
@@ -380,16 +408,8 @@ theorem minMaxValueOn_cutoff_forall_le {m n : ℕ}
       μ + Fintype.card ι * ((μ - E₀) * θ (n + 1) ^ 2 + 2 * χ * θ n * θ (n + 1)) /
         (1 - Fintype.card ι * θ (n + 1) ^ 2) := by
   intro μ θ hN
-  have hb : ∀ L' : Submodule ℂ M, BddBelow (minMaxBoundsOn b H L' k) := fun L' ↦ by
-    refine ⟨E₀, ?_⟩
-    rintro e ⟨W, -, hW, he⟩
-    obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff W).1 (by
-      rintro rfl
-      simp at hW)
-    have h1 := (hE₀ x).trans (he x hx)
-    rw [re_basisInner_self] at h1
-    exact le_of_mul_le_mul_right h1
-      (pow_pos (norm_pos_iff.2 ((map_ne_zero_iff _ (toL2_injective b)).2 hx0)) 2)
+  have hb : ∀ L' : Submodule ℂ M, BddBelow (minMaxBoundsOn b H L' k) := fun L' ↦
+    ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn hE₀⟩
   have hcont : ∀ n' ≤ n + 1,
       ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n', χ / (Λ j - e)) μ := fun n' hn' ↦
     tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (by fun_prop)
@@ -413,6 +433,42 @@ theorem minMaxValueOn_cutoff_forall_le {m n : ℕ}
     exact mem_minMaxBoundsOn_cutoff_forall h hE₀ hH hq hPL hee (sub_pos.1 hNe) he
 
 end HasTailEnergy
+
+/-! ### The hypotheses for diagonal operators with bounded terms -/
+
+/-- The energy of a vector is at least the lowest min–max value on all vectors. -/
+theorem minMaxValueOn_top_mul_le (hb : BddBelow (minMaxBoundsOn b H ⊤ 0)) (x : M) :
+    minMaxValueOn b H ⊤ 0 * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re := by
+  by_cases hx : x = 0
+  · simp [hx]
+  have h0 : 0 < ‖toL2 b x‖ ^ 2 :=
+    pow_pos (norm_pos_iff.2 ((map_ne_zero_iff _ (toL2_injective b)).2 hx)) 2
+  rw [← le_div_iff₀ h0]
+  refine csInf_le hb ⟨Submodule.span ℂ {x}, le_top, finrank_span_singleton hx, fun y hy ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
+  have h1 : (basisInner b (c • x) (H (c • x))).re = ‖c‖ ^ 2 * (basisInner b x (H x)).re := by
+    simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
+    rw [← mul_assoc, ← Complex.re_ofReal_mul]
+    congr 2
+    rw [mul_comm]
+    push_cast
+    exact Complex.conj_mul' c
+  rw [h1, re_basisInner_self, map_smul, norm_smul, mul_pow]
+  rw [mul_left_comm, div_mul_cancel₀ _ h0.ne']
+
+/-- Every finite set of basis vectors lies in a finite cutoff that preserves a space of vectors
+preserved by the diagonal part. -/
+theorem IsDiagonalAddTerms.exists_finite_cutoff {τ : Type*} [Fintype τ] {ω : κ → ℝ}
+    {T : τ → Module.End ℂ M} {c : τ → ℝ} (h : IsDiagonalAddTerms b H ω T c)
+    (hfin : ∀ r, {k | ω k ≤ r}.Finite) (hH : ∀ x ∈ L, H x ∈ L)
+    (hTL : ∀ x ∈ L, (∑ a, T a) x ∈ L) (s : Finset κ) :
+    ∃ q : κ → Prop, {k | q k}.Finite ∧ (∀ k ∈ s, q k) ∧
+      ∀ [DecidablePred q], ∀ x ∈ L, cutoffEnd b q x ∈ L := by
+  obtain ⟨r, hr⟩ := (s.finite_toSet.image ω).bddAbove
+  refine ⟨fun k ↦ ω k ≤ r, hfin r, fun k hk ↦ hr ⟨k, hk, rfl⟩, fun {_} ↦ ?_⟩
+  refine cutoffEnd_mem_of_diagonal (D := H - ∑ a, T a) (fun k ↦ ?_)
+    (fun x hx ↦ L.sub_mem (hH x hx) (hTL x hx)) (· ≤ r)
+  rw [LinearMap.sub_apply, h.apply_basis, LinearMap.sum_apply, add_sub_cancel_right]
 
 end ManyBody
 
