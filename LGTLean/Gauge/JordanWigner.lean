@@ -31,7 +31,7 @@ This file proves:
 Nothing in the gauge system changes: the site algebras still commute, and every hopping term is
 a product of commuting site operators.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 394–456 (fermionic hopping, its
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 394–484 (fermionic hopping, its
 global and local symmetry); Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines 61–83 and
 appendix A, lines 244–252 (the gauge-invariant string `ψ†_n U_n ⋯ U_{n+l-1} ψ_{n+l}` and the
 Jordan–Wigner transformation); Zohar and Cirac, arXiv:1805.05347, line 68 (the canonical
