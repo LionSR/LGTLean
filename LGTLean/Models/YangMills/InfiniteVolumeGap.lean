@@ -187,13 +187,13 @@ theorem eventually_inBox (B : Finset (IntLink d)) (m : ℕ) :
   push_cast
   omega
 
-variable [DecidableEq κ]
-  {O C O' C' X : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ}
+variable {O C O' C' X : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ}
 
 include hs in
 /-- **The vacuum in infinite volume is stationary**: `ω([H, O]) = 0`. -/
 theorem IsLinkBasis.infiniteVolumeState_commutator (h : hb.IsLocalCommutator a β O C) :
     infiniteVolumeState T b o a β C = 0 := by
+  classical
   have hC := h.right_mem
   obtain ⟨B, hO, K, hK, rfl⟩ := h
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs hC)
@@ -209,11 +209,11 @@ include hs in
 theorem IsLinkBasis.infiniteVolumeState_star_mul_commutator (h : hb.IsLocalCommutator a β O C)
     (h' : hb.IsLocalCommutator a β O' C') :
     infiniteVolumeState T b o a β (star O * C') = infiniteVolumeState T b o a β (star C * O') := by
+  classical
   have h1 := mul_mem (star_mem_configNet_quasiLocal h.left_mem) h'.right_mem
   have h2 := mul_mem (star_mem_configNet_quasiLocal h.right_mem) h'.left_mem
   obtain ⟨B, hB⟩ := h.exists_of_subset
   obtain ⟨B', hB'⟩ := h'.exists_of_subset
-  classical
   obtain ⟨hO, K, hK, rfl⟩ := hB (B ∪ B') Finset.subset_union_left
   obtain ⟨hO', K', hK', rfl⟩ := hB' _ (Finset.subset_union_right (s₁ := B))
   refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs h1)
@@ -234,6 +234,7 @@ theorem IsLinkBasis.infiniteVolumeState_gap (h : hb.IsLocalCommutator a β O C) 
     4 / 5 * (c * a) * ((infiniteVolumeState T b o a β (star O * O)).re -
         ‖infiniteVolumeState T b o a β O‖ ^ 2) ≤
       (infiniteVolumeState T b o a β (star O * C)).re := by
+  classical
   have hO1 := star_mem_configNet_quasiLocal h.left_mem
   have h1 := hb.tendsto_openVacuumExpectation hs (mul_mem hO1 h.left_mem)
   have h2 := hb.tendsto_openVacuumExpectation hs h.left_mem
@@ -258,6 +259,7 @@ theorem IsLinkBasis.exists_isLocalCommutator_near {B : Finset (IntLink d)}
     (hX : X ∈ (configNet (IntLink d) κ).region B) {ε : ℝ} (hε : 0 < ε) :
     ∃ O C, hb.IsLocalCommutator a β O C ∧
       ‖infiniteVolumeState T b o a β (star (X - O) * (X - O))‖ < ε := by
+  classical
   let P := fun s : Finset κ ↦ statesProjection B s
   let Z := fun s ↦ X - P s * X * P s
   have hO : ∀ s, P s * X * P s ∈ (configNet (IntLink d) κ).region B := fun s ↦
