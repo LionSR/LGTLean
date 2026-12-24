@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Net.LightCone
 import LGTLean.Net.ProductFormula.ChargeTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
+import LGTLean.Net.ProductFormula.QuadraticCharges
 
 /-!
 # Trotter errors of local observables for an unbounded energy of charges
@@ -36,6 +37,10 @@ weight `∑_{a₀ ∈ S₀} e^{-μ d(a, a₀)}` in the graph of the relation of 
 `C (1 + r)^d` terms, the sum of the weights is at most a constant times the volume
 `(2 + v |t|)^d` (`ManyBody.sum_coneWeight_distWeight_mul_le`). The bounds are then independent of
 the size of the system, and polynomial in `t`.
+
+For functions of integer charges, `ManyBody.ChargeTerms`, the bounds with these weights are
+`ManyBody.ChargeTerms.norm_inner_lieStep_iterate_sub_le` and
+`ManyBody.ChargeTerms.norm_inner_strangStep_iterate_sub_le`.
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -221,23 +226,25 @@ theorem sum_mul_distWeight_le (hμ : 0 ≤ μ) {rel : τ → Finset τ}
 /-- **The total weight of the charges in terms of the volume of the light cone**: if the balls of
 radius `r` around the terms of `S₀` have at most `C (1 + r)^d` terms, then for `X_i ≤ m`, terms of
 norm at most `c₀` that change at most `L` charges each, and `ρ ≥ 0`,
-`∑_i λ_i X_i ≤ c₀ L m |S₀| C d! (1 - e^{-μ})^{-(d + 1)} (2 + ρ)^d`, with `λ_i` the weights at
-`e^{μρ}`. -/
+`∑_i λ_i X_i ≤ c₀ L m |S₀| C d! (1 - e^{-μ})^{-(d + 1)} (2 + ρ / μ)^d`, with `λ_i` the weights at
+`e^ρ`. -/
 theorem sum_coneWeight_distWeight_mul_le [Fintype I] [Fintype τ] [DecidableEq τ] (hμ : 0 < μ)
     {C : ℝ} {d : ℕ} (hball : ∀ a ∈ S₀, ∀ R : ℕ, ((graphBall Γ a R).card : ℝ) ≤ C * (1 + R) ^ d)
     {ρ : ℝ} (hρ : 0 ≤ ρ) {X : I → ℝ} {m c₀ : ℝ} (hX : ∀ i, X i ≤ m) (hm : 0 ≤ m)
     (hc : ∀ a, 0 ≤ c a) (hc₀ : ∀ a, c a ≤ c₀) {L : ℕ}
     (hL : ∀ a, (Finset.univ.filter fun i ↦ a ∈ r i).card ≤ L) :
-    ∑ i, coneWeight c r (distWeight Γ μ S₀) (μ * ρ) i * X i ≤
-      c₀ * (L * m) * (S₀.card * coneVolume C μ d ρ) := by
+    ∑ i, coneWeight c r (distWeight Γ μ S₀) ρ i * X i ≤
+      c₀ * (L * m) * (S₀.card * coneVolume C μ d (ρ / μ)) := by
   have hw := (isSlowWeight_distWeight (Γ := Γ) hμ.le S₀).nonneg
   rcases isEmpty_or_nonempty τ with hτ | ⟨⟨a₀⟩⟩
   · have hS : S₀ = ∅ := Finset.eq_empty_of_isEmpty _
     have hr : ∀ i, r i = ∅ := fun i ↦ Finset.eq_empty_of_isEmpty _
     simp [coneWeight, hS, hr]
   · have := (hc a₀).trans (hc₀ a₀)
+    have h1 := coneSum_distWeight_le hμ hball (div_nonneg hρ hμ.le)
+    rw [mul_div_cancel₀ _ hμ.ne'] at h1
     exact (sum_coneWeight_mul_le hw _ hX hm hc hc₀ hL).trans
-      (mul_le_mul_of_nonneg_left (coneSum_distWeight_le hμ hball hρ) (by positivity))
+      (mul_le_mul_of_nonneg_left h1 (by positivity))
 
 end ConeWeight
 
@@ -534,6 +541,136 @@ theorem norm_inner_strangStep_iterate_sub_le [DecidableEq τ] {χ : I → ℝ}
     gcongr
 
 end ChargeSteps
+
+/-! ### Observables -/
+
+section Observables
+
+variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M} {I τ : Type*}
+  {T : τ → Module.End ℂ M} {E : I → κ → ℝ} {r : I → Finset τ} {a : τ}
+
+/-- **Functions of the configuration as observables**: a bounded function `f` that the term `a` does
+not change commutes with the influence set of `a`. -/
+theorem diagonalEnd_mem_centralizer_influenceSet {f : κ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+    (hf : ∀ k, |f k| ≤ C) {c : ℝ} (hT : IsL2Bounded b (T a) c)
+    (ha : ∀ k j, b.repr (T a (b k)) j ≠ 0 → f j = f k) :
+    extendL2 b (diagonalEnd b fun k ↦ (f k : ℂ)) ∈
+      Subalgebra.centralizer ℂ (influenceSet b T E r a) := by
+  have hb : IsL2Bounded b (diagonalEnd b fun k ↦ (f k : ℂ)) C :=
+    isL2Bounded_diagonalEnd hC fun k ↦ by rw [Complex.norm_real]; exact hf k
+  refine mem_centralizer_influenceSet
+    ((isMultiplication_extendL2 (diagonalEnd_basis _) hb).commute_of_apply_ne_zero (b := b)
+      fun k j hj ↦ ?_).symm fun i _ k j hj ↦ ?_
+  · rw [extendL2_toL2 hT, toL2_apply] at hj
+    exact ha k j hj
+  · rw [extendL2_toL2 hb, toL2_apply] at hj
+    rw [eq_of_repr_diagonalEnd_ne_zero hj]
+
+end Observables
+
+/-! ### Functions of integer charges -/
+
+namespace ChargeTerms
+
+variable {κ M τ I ι : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
+  {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
+  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {rel : τ → τ → Prop} (h : ChargeTerms b D T c ω q F r f s rel)
+
+include h
+
+/-- **The terms of the Hamiltonian as observables**: a term commutes with the influence sets of the
+terms unrelated to it. -/
+theorem extendL2_mem_centralizer_influenceSet {a a' : τ} (haa : ¬rel a a') :
+    extendL2 b (T a') ∈ Subalgebra.centralizer ℂ (influenceSet b T ω r a) := by
+  refine mem_centralizer_influenceSet ?_ fun i hi k j hj ↦ ?_
+  · change _ * _ = _ * _
+    rw [← extendL2_mul (h.nonneg _) (h.bounded _) (h.bounded _),
+      ← extendL2_mul (h.nonneg _) (h.bounded _) (h.bounded _), (h.commute a a' haa).eq]
+  · rw [extendL2_toL2 (h.bounded a'), toL2_apply] at hj
+    rw [h.eq_charge, h.eq_charge, h.charge_eq i a' (h.notMem_charge a a' haa i hi) k j hj]
+
+variable {σ : I → ℝ} (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i) [Fintype I] [Fintype τ]
+  (hF : ∀ i, BddBelow (Set.range (F i)) ∨ ∃ B : ℤ, ∀ k, |q i k| ≤ B)
+  {U W : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
+  (hW : IsGeneratedBy b W (∑ a, T a)) {χ : I → ℝ} (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ i)
+  [DecidableRel rel] {g : ℝ} (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hg0 : 0 ≤ g)
+  {μ : ℝ} (hμ : 0 ≤ μ) {S₀ : Finset τ} {O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
+  (hO : ∀ a ∉ S₀, O ∈ Subalgebra.centralizer ℂ (influenceSet b T ω r a))
+
+omit h [Fintype I] [Fintype τ] [DecidableRel rel] in
+private theorem adj_fromRel {a a' : τ} (haa : rel a a') :
+    a' = a ∨ (SimpleGraph.fromRel rel).Adj a a' := by
+  by_cases h1 : a' = a
+  · exact .inl h1
+  · exact .inr ((SimpleGraph.fromRel_adj _ _ _).2 ⟨Ne.symm h1, .inl haa⟩)
+
+include hσ hF hU hW hχ hg hg0 hμ hO
+
+/-- **The first-order product formula in a local observable for functions of integer charges,
+without a cutoff.** Let `H = ∑_i F_i(q_i) + ∑_a T_a` as in
+`ManyBody.ChargeTerms.norm_lieStep_iterate_sub_le`, let the terms related to a given one have total
+norm at most `g`, and let the bounded observable `O` commute with the terms outside the finite set
+`S₀` and with the energies that these terms change. For `μ ≥ 0` let
+`λ_i = ∑_{a ∈ r_i} c_a min (1, e^{2 e^μ g |t|} ∑_{a₀ ∈ S₀} e^{-μ d(a, a₀)})`, with the distance in
+the graph of the relation. For every state `x` in the domain of the diagonal energy the expectation
+values of `O` after `N` steps and after the exact evolution differ by at most
+`‖O‖ ‖x‖ ∑_i λ_i (‖h_i x‖ + σ_i (1 + 2 χ_i |t|) ‖x‖) t² / N`. -/
+theorem norm_inner_lieStep_iterate_sub_le
+    (x : (diagonalFlow fun k ↦ ∑ i, ω i k).generatorGraph) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    ‖⟪(fun y ↦ diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N) (W (t / N) y))^[N] x.val.1,
+        O ((fun y ↦ diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N) (W (t / N) y))^[N] x.val.1)⟫_ℂ -
+      ⟪U t x.val.1, O (U t x.val.1)⟫_ℂ‖ ≤
+      2 * ‖O‖ * ‖x.val.1‖ * (∑ i, coneWeight c r (distWeight (SimpleGraph.fromRel rel) μ S₀)
+          (2 * (Real.exp μ * g) * |t|) i *
+        ChargeSteps.lieMoment b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ x t i) *
+          (|t| ^ 2 / N) := by
+  classical
+  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  have hw := isSlowWeight_distWeight (Γ := SimpleGraph.fromRel rel) hμ S₀
+  rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
+  exact (h.chargeSteps hσ).norm_inner_lieStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl)
+    (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ by
+      have h1 : ¬rel a a' := by simpa using ha
+      exact ⟨(h.commute a a' h1).symm, h.notMem_charge a a' h1⟩)
+    hα hA hrel hU hw.nonneg (by positivity)
+    (sum_mul_distWeight_le hμ (fun a a' ha ↦ adj_fromRel (Finset.mem_filter.1 ha).2) h.nonneg hg)
+    (commutantDist_le_mul_weight hw.nonneg (S₀ := S₀) (fun a ha ↦ hw.one_le a ha) hO) hχ x t hN
+
+/-- **The symmetric second-order product formula in a local observable for functions of integer
+charges, without a cutoff.** In the notation of
+`ManyBody.ChargeTerms.norm_inner_lieStep_iterate_sub_le`, let a term change at most `L` charges,
+with the sum of their `σ_i` at most `S`, and let the weights `λ_i` be those of the time `2 |t|`. The
+expectation values differ by at most `2 ‖O‖ ‖x‖ ∑_i λ_i m_i |t|³ / N²`, with `m_i` the
+`ManyBody.ChargeSteps.strangMoment` for `2 e^μ g`. -/
+theorem norm_inner_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {S : ℝ}
+    (hL : ∀ a, (Finset.univ.filter fun i ↦ a ∈ r i).card ≤ L)
+    (hS : ∀ a, ∑ i with a ∈ r i, σ i ≤ S) (hS0 : 0 ≤ S)
+    (x : (diagonalFlow fun k ↦ ∑ i, ω i k).generatorGraph) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    ‖⟪(fun y ↦ diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N / 2)
+          (W (t / N) (diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N / 2) y)))^[N] x.val.1,
+        O ((fun y ↦ diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N / 2)
+          (W (t / N) (diagonalFlow (fun k ↦ ∑ i, ω i k) (t / N / 2) y)))^[N] x.val.1)⟫_ℂ -
+      ⟪U t x.val.1, O (U t x.val.1)⟫_ℂ‖ ≤
+      2 * ‖O‖ * ‖x.val.1‖ * (∑ i, coneWeight c r (distWeight (SimpleGraph.fromRel rel) μ S₀)
+          (2 * (Real.exp μ * g) * (2 * |t|)) i *
+        ChargeSteps.strangMoment b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ L S
+          (2 * (Real.exp μ * g)) x t i) * (|t| ^ 3 / N ^ 2) := by
+  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  have hw := isSlowWeight_distWeight (Γ := SimpleGraph.fromRel rel) hμ S₀
+  rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
+  refine (h.chargeSteps hσ).norm_inner_strangStep_iterate_sub_le h.isDiagonalAddTerms
+    (fun _ ↦ rfl) (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ by
+      have h1 : ¬rel a a' := by simpa using ha
+      exact ⟨(h.commute a a' h1).symm, h.notMem_charge a a' h1⟩)
+    hα hA hrel hU hw.nonneg (by positivity)
+    (sum_mul_distWeight_le hμ (fun a a' ha ↦ adj_fromRel (Finset.mem_filter.1 ha).2) h.nonneg hg)
+    (commutantDist_le_mul_weight hw.nonneg (S₀ := S₀) (fun a ha ↦ hw.one_le a ha) hO) hχ hL hS hS0
+    (fun a ↦ (hg a).trans (le_mul_of_one_le_left hg0 (Real.one_le_exp hμ))) x t hN ?_
+  rw [two_mul, abs_div, Nat.abs_cast]
+  exact add_le_add_right (div_le_self (abs_nonneg t) (by exact_mod_cast hN)) _
+
+end ChargeTerms
 
 end ManyBody
 
