@@ -128,7 +128,7 @@ lie in at most `n` plaquettes, each passing it at most once, and let `|t_e| ≤ 
 on the configurations with `|l_e| ≥ 2Λ₀` for at least one link is at most
 `8 |E| exp(-4 Λ₀ arsinh(g² Λ₀ / (4 √(2n + 4 κ g²))))`. The library's own statement. -/
 theorem norm_cut_compl_box_sq_le_of_isGappedGroundState (hg : g ≠ 0)
-    {Ω : ℓ²((V → Bool) × (E → ℤ), ℂ)} {E₀ Δ : ℝ}
+    {Ω : ℓ²((V → Bool) × (E → ℤ), ℂ)} {E₀ Δ : ℝ} (hΔ : 0 ≤ Δ)
     (hΩ : (hopData Λ plaq g m t).IsGappedGroundState Ω E₀ Δ)
     (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n : ℕ}
     (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n) {κ : ℝ}
@@ -146,7 +146,7 @@ theorem norm_cut_compl_box_sq_le_of_isGappedGroundState (hg : g ≠ 0)
   · refine (Finset.sum_le_card_nsmul Finset.univ _ _ fun e _ ↦ ?_).trans_eq
       (by rw [Finset.card_univ, nsmul_eq_mul, mul_comm (8 : ℝ), mul_assoc])
     rw [norm_cut_sq]
-    refine (tsum_flux_tail_le hg hΩ.isLowerBound hW e (fun p ↦ hflow p e) (hn e) (hκ e) hv hΛ₀
+    refine (tsum_flux_tail_le hg (hΩ.isLowerBound hΔ) hW e (fun p ↦ hflow p e) (hn e) (hκ e) hv hΛ₀
       (by positivity) (Submodule.subset_span ⟨(), rfl⟩)).trans_eq ?_
     rw [hΩ.norm_eq_one, one_pow, mul_one]
 

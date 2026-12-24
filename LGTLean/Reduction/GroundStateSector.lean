@@ -10,28 +10,39 @@ import LGTLean.Reduction.GroundStateBox
 
 Let `H = d + T` on `ℓ²(X)`, with an unbounded diagonal term `d` and a bounded operator `T`, and let
 `Ω` be a normalized ground state with energy `E₀` and gap `Δ > 0`, where the gap is tested on
-finitely supported functions only (`LGT.FluxTail.IsGappedGroundState`). Then every square-summable
-solution `u` of `H u = E₀ u` is a multiple of `Ω`
-(`LGT.FluxTail.IsGappedGroundState.eq_smul`). Consequently, if a function `G` on the configurations
-is conserved by `H`, then `Ω` is supported on one level set of `G`
-(`LGT.FluxTail.IsGappedGroundState.eq_zero_of_notMem`,
-`LGT.FluxTail.HopData.IsGappedGroundState.exists_charge`). In a lattice gauge theory `G` is the
-violation of Gauss' law at the vertices, and the statement is that the ground state has a definite
-static charge at every vertex.
+finitely supported functions only (`LGT.FluxTail.IsGappedGroundState`). The gap holds on the
+maximal domain: if `u` and `(H - E₀) u` are square-summable and `v = u - ⟨Ω, u⟩ Ω`, then
+`Δ ‖v‖² ≤ Re ⟨v, (H - E₀) u⟩` (`LGT.FluxTail.IsGappedGroundState.mul_norm_sq_le`). This has three
+consequences.
 
-The solution `u` need not lie in any prescribed domain. For a finite set `S` of configurations the
-function `y_S = 1_S (u - c_S Ω)`, with `c_S` such that `y_S ⟂ Ω`, is finitely supported, and since
-`u - c_S Ω` solves the same equation, the diagonal term drops out of the energy of `y_S`:
-`Δ ‖y_S‖² ≤ -Re ⟨y_S, T 1_{Sᶜ} (u - c_S Ω)⟩`. The right-hand side tends to zero as `S` grows.
+* `E₀` is a lower bound of the energy (`LGT.FluxTail.IsGappedGroundState.mul_norm_sq_le_energy`),
+  which need not be assumed.
+* Every square-summable solution `u` of `H u = E₀ u` is a multiple of `Ω`
+  (`LGT.FluxTail.IsGappedGroundState.eq_smul`).
+* If a function `G` on the configurations is conserved by `H`, then `Ω` is supported on one level
+  set of `G` (`LGT.FluxTail.IsGappedGroundState.eq_zero_of_notMem`,
+  `LGT.FluxTail.HopData.IsGappedGroundState.exists_charge`). In a lattice gauge theory `G` is the
+  violation of Gauss' law at the vertices, and the statement is that the ground state has a definite
+  static charge at every vertex.
+
+The function `u` need not lie in any prescribed domain. Let `r = (H - E₀) u`. For a finite set `S`
+of configurations the function `y_S = 1_S (u - c_S Ω)`, with `c_S` such that `y_S ⟂ Ω`, is finitely
+supported, and since `(H - E₀) (u - c_S Ω) = r`, the diagonal term drops out of the energy of `y_S`:
+`Δ ‖y_S‖² ≤ Re ⟨y_S, r⟩ - Re ⟨y_S, T 1_{Sᶜ} (u - c_S Ω)⟩`. The last term tends to zero as `S` grows.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
 ## Main results
 
+* `LGT.FluxTail.IsGappedGroundState.mul_norm_sq_le` — the gap on the maximal domain.
+* `LGT.FluxTail.IsGappedGroundState.mul_norm_sq_le_energy` — an eigenvector with a gap is a ground
+  state.
 * `LGT.FluxTail.IsGappedGroundState.eq_smul` — **a gapped ground state is unique**.
 * `LGT.FluxTail.IsGappedGroundState.eq_zero_of_notMem` — a gapped ground state is supported in one
   sector of a conserved quantity.
 * `LGT.FluxTail.HopData.IsGappedGroundState.exists_charge` — the same for weighted permutations.
+* `LGT.FluxTail.HopData.IsGappedGroundState.of_sector` — conversely, a gap in one sector, and energy
+  at least `E₀ + Δ` in the others, give a gap.
 -/
 
 open scoped ENNReal ComplexConjugate lp InnerProductSpace
@@ -62,44 +73,46 @@ theorem finite_support_cut (S : Finset X) (u : ℓ²(X, ℂ)) :
     (Function.support (cut (S : Set X) u)).Finite :=
   S.finite_toSet.subset fun _ hx ↦ by_contra fun h ↦ hx (cut_apply_of_notMem h u)
 
-/-- The gap tested on the restriction to a finite set of a solution of `H w = E₀ w`: the diagonal
-term drops out. -/
+/-- The gap tested on the restriction to a finite set of a solution of `H w = E₀ w + r`: the
+diagonal term drops out. -/
 private theorem IsGappedGroundState.mul_norm_sq_cut_le (h : IsGappedGroundState d T Ω E₀ Δ)
-    {w : ℓ²(X, ℂ)} (hw : ∀ x, d x * w x + T w x = E₀ * w x) (S : Finset X)
+    {w r : ℓ²(X, ℂ)} (hw : ∀ x, d x * w x + T w x = E₀ * w x + r x) (S : Finset X)
     (horth : ⟪Ω, cut (S : Set X) w⟫_ℂ = 0) :
-    Δ * ‖cut (S : Set X) w‖ ^ 2 ≤
-      -(⟪cut (S : Set X) w, T (w - cut (S : Set X) w)⟫_ℂ).re := by
+    Δ * ‖cut (S : Set X) w‖ ^ 2 ≤ (⟪cut (S : Set X) w, r⟫_ℂ).re -
+      (⟪cut (S : Set X) w, T (w - cut (S : Set X) w)⟫_ℂ).re := by
   set y := cut (S : Set X) w with hy
   have h1 := h.gap y (finite_support_cut S w) horth
   -- the diagonal energy
-  have h2 : ∑' x, d x * ‖y x‖ ^ 2 = E₀ * ‖y‖ ^ 2 - (⟪y, T w⟫_ℂ).re := by
-    have h3 (x : X) : ((d x * ‖y x‖ ^ 2 : ℝ) : ℂ) = ⟪y x, (E₀ : ℂ) * y x - T w x⟫_ℂ := by
+  have h2 : ∑' x, d x * ‖y x‖ ^ 2 =
+      E₀ * ‖y‖ ^ 2 + (⟪y, r⟫_ℂ).re - (⟪y, T w⟫_ℂ).re := by
+    have h3 (x : X) : ((d x * ‖y x‖ ^ 2 : ℝ) : ℂ) = ⟪y x, (E₀ : ℂ) * y x + r x - T w x⟫_ℂ := by
       by_cases hx : x ∈ (S : Set X)
       · have h4 := hw x
         rw [hy, cut_apply_of_mem hx, RCLike.inner_apply,
-          show (E₀ : ℂ) * w x - T w x = d x * w x by linear_combination -h4, mul_assoc,
+          show (E₀ : ℂ) * w x + r x - T w x = d x * w x by linear_combination -h4, mul_assoc,
           Complex.mul_conj']
         push_cast
         ring
       · rw [hy, cut_apply_of_notMem hx]
         simp
-    have h5 : ((∑' x, d x * ‖y x‖ ^ 2 : ℝ) : ℂ) = ⟪y, (E₀ : ℂ) • y - T w⟫_ℂ := by
+    have h5 : ((∑' x, d x * ‖y x‖ ^ 2 : ℝ) : ℂ) = ⟪y, (E₀ : ℂ) • y + r - T w⟫_ℂ := by
       rw [Complex.ofReal_tsum, lp.inner_eq_tsum]
       exact tsum_congr h3
     have h6 := congrArg Complex.re h5
-    rw [Complex.ofReal_re, inner_sub_right, inner_smul_right, Complex.sub_re,
-      Complex.re_ofReal_mul, inner_self_eq_norm_sq_to_K] at h6
+    rw [Complex.ofReal_re, inner_sub_right, inner_add_right, inner_smul_right, Complex.sub_re,
+      Complex.add_re, Complex.re_ofReal_mul, inner_self_eq_norm_sq_to_K] at h6
     rw [h6]
     norm_num [← Complex.ofReal_pow]
   rw [h2] at h1
   rw [map_sub, inner_sub_right, Complex.sub_re]
   linarith
 
-/-- **A gapped ground state is unique.** Let `Ω` be a normalized ground state of `H = d + T` with
-energy `E₀` and gap `Δ > 0`, the gap being tested on finitely supported functions. Every
-square-summable `u` with `H u = E₀ u` is a multiple of `Ω`. -/
-theorem IsGappedGroundState.eq_smul (h : IsGappedGroundState d T Ω E₀ Δ) (hΔ : 0 < Δ)
-    {u : ℓ²(X, ℂ)} (hu : ∀ x, d x * u x + T u x = E₀ * u x) : u = ⟪Ω, u⟫_ℂ • Ω := by
+/-- **The gap on the maximal domain.** Let `Ω` be a normalized ground state of `H = d + T` with
+energy `E₀` and gap `Δ`, the gap being tested on finitely supported functions. If `u` and
+`r = (H - E₀) u` are square-summable, and `v = u - ⟨Ω, u⟩ Ω`, then `Δ ‖v‖² ≤ Re ⟨v, (H - E₀) u⟩`. -/
+theorem IsGappedGroundState.mul_norm_sq_le (h : IsGappedGroundState d T Ω E₀ Δ)
+    {u r : ℓ²(X, ℂ)} (hu : ∀ x, d x * u x + T u x = E₀ * u x + r x) :
+    Δ * ‖u - ⟪Ω, u⟫_ℂ • Ω‖ ^ 2 ≤ (⟪u - ⟪Ω, u⟫_ℂ • Ω, r⟫_ℂ).re := by
   have hself : ⟪Ω, Ω⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, h.norm_eq_one]; simp
   -- the coefficient that makes the restriction to `S` orthogonal to `Ω`
   set c : Finset X → ℂ := fun S ↦ ⟪Ω, cut (S : Set X) u⟫_ℂ / ⟪Ω, cut (S : Set X) Ω⟫_ℂ with hc
@@ -111,7 +124,7 @@ theorem IsGappedGroundState.eq_smul (h : IsGappedGroundState d T Ω E₀ Δ) (h�
     have h2 := h1.div hden one_ne_zero
     rwa [div_one] at h2
   set w : Finset X → ℓ²(X, ℂ) := fun S ↦ u - c S • Ω with hwdef
-  have hw (S : Finset X) (x : X) : d x * w S x + T (w S) x = E₀ * w S x := by
+  have hw (S : Finset X) (x : X) : d x * w S x + T (w S) x = E₀ * w S x + r x := by
     have h1 : w S x = u x - c S * Ω x := rfl
     have h2 : T (w S) x = T u x - c S * T Ω x := by
       rw [hwdef]
@@ -129,22 +142,86 @@ theorem IsGappedGroundState.eq_smul (h : IsGappedGroundState d T Ω E₀ Δ) (h�
     rw [h1]
     exact (tendsto_cut u).sub (hclim.smul (tendsto_cut Ω))
   have hev : ∀ᶠ S : Finset X in atTop, Δ * ‖cut (S : Set X) (w S)‖ ^ 2 ≤
-      -(⟪cut (S : Set X) (w S), T (w S - cut (S : Set X) (w S))⟫_ℂ).re := by
+      (⟪cut (S : Set X) (w S), r⟫_ℂ).re -
+        (⟪cut (S : Set X) (w S), T (w S - cut (S : Set X) (w S))⟫_ℂ).re := by
     refine (hden.eventually_ne one_ne_zero).mono fun S hS ↦ ?_
     refine h.mul_norm_sq_cut_le (hw S) S ?_
     rw [hwdef, map_sub, map_smul, inner_sub_right, inner_smul_right, hc, div_mul_cancel₀ _ hS,
       sub_self]
-  have hlim : Δ * ‖v‖ ^ 2 ≤ -(⟪v, T (v - v)⟫_ℂ).re :=
+  have hlim : Δ * ‖v‖ ^ 2 ≤ (⟪v, r⟫_ℂ).re - (⟪v, T (v - v)⟫_ℂ).re :=
     le_of_tendsto_of_tendsto ((hylim.norm.pow 2).const_mul Δ)
-      ((Complex.continuous_re.tendsto _).comp
-        (hylim.inner ((T.continuous.tendsto _).comp (hwlim.sub hylim)))).neg hev
-  rw [sub_self, map_zero, inner_zero_right, Complex.zero_re, neg_zero] at hlim
-  have hv0 : ‖v‖ = 0 := by
-    have h1 : ‖v‖ ^ 2 ≤ 0 := by
-      by_contra hcon
-      exact absurd hlim (not_le.2 (mul_pos hΔ (not_le.1 hcon)))
-    exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h1 (sq_nonneg _))
-  exact sub_eq_zero.1 (norm_eq_zero.1 hv0)
+      (((Complex.continuous_re.tendsto _).comp (hylim.inner tendsto_const_nhds)).sub
+        ((Complex.continuous_re.tendsto _).comp
+          (hylim.inner ((T.continuous.tendsto _).comp (hwlim.sub hylim))))) hev
+  rwa [sub_self, map_zero, inner_zero_right, Complex.zero_re, sub_zero] at hlim
+
+/-- **A gapped ground state is unique.** Let `Ω` be a normalized ground state of `H = d + T` with
+energy `E₀` and gap `Δ > 0`, the gap being tested on finitely supported functions. Every
+square-summable `u` with `H u = E₀ u` is a multiple of `Ω`. -/
+theorem IsGappedGroundState.eq_smul (h : IsGappedGroundState d T Ω E₀ Δ) (hΔ : 0 < Δ)
+    {u : ℓ²(X, ℂ)} (hu : ∀ x, d x * u x + T u x = E₀ * u x) : u = ⟪Ω, u⟫_ℂ • Ω := by
+  have hlim := h.mul_norm_sq_le (u := u) (r := 0) fun x ↦ by
+    rw [hu, lp.coeFn_zero, Pi.zero_apply, add_zero]
+  rw [inner_zero_right, Complex.zero_re] at hlim
+  refine sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
+    (le_antisymm ?_ (sq_nonneg _))))
+  by_contra hcon
+  exact absurd hlim (not_le.2 (mul_pos hΔ (not_le.1 hcon)))
+
+/-- **An eigenvector with a gap is a ground state.** If `T` is self-adjoint, `H Ω = E₀ Ω`, and the
+energy of the finitely supported functions orthogonal to `Ω` is at least `E₀ + Δ`, `Δ ≥ 0`, then
+`E₀` is a lower bound of the energy of all finitely supported functions. -/
+theorem IsGappedGroundState.mul_norm_sq_le_energy (h : IsGappedGroundState d T Ω E₀ Δ)
+    (hT : IsSelfAdjoint T) (hΔ : 0 ≤ Δ) {y : ℓ²(X, ℂ)} (hy : (Function.support y).Finite) :
+    E₀ * ‖y‖ ^ 2 ≤ ∑' x, d x * ‖y x‖ ^ 2 + (⟪y, T y⟫_ℂ).re := by
+  -- `d y` is square-summable
+  have hmem : Memℓp (fun x ↦ (d x : ℂ) * y x) 2 :=
+    memℓp_two_iff.2 (summable_of_hasFiniteSupport (hy.subset fun x hx hx' ↦ hx (by simp [hx'])))
+  set dy : ℓ²(X, ℂ) := ⟨_, hmem⟩ with hdy
+  have hdyx (x : X) : dy x = d x * y x := rfl
+  set r : ℓ²(X, ℂ) := dy + T y - (E₀ : ℂ) • y with hr
+  have hrx (x : X) : r x = d x * y x + T y x - E₀ * y x := rfl
+  have h1 := h.mul_norm_sq_le (u := y) (r := r) fun x ↦ by rw [hrx]; ring
+  -- `r = (H - E₀) y` is orthogonal to `Ω`
+  have h2 : ⟪Ω, r⟫_ℂ = 0 := by
+    have h3 : ⟪Ω, dy⟫_ℂ = ⟪(E₀ : ℂ) • Ω - T Ω, y⟫_ℂ := by
+      rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+      refine tsum_congr fun x ↦ ?_
+      have h4 : ((E₀ : ℂ) • Ω - T Ω) x = d x * Ω x := by
+        change (E₀ : ℂ) * Ω x - T Ω x = _
+        linear_combination -h.eigen x
+      rw [RCLike.inner_apply, RCLike.inner_apply, hdyx, h4, map_mul, Complex.conj_ofReal]
+      ring
+    have h4 : ⟪Ω, T y⟫_ℂ = ⟪T Ω, y⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_left, hT.adjoint_eq]
+    rw [hr, inner_sub_right, inner_add_right, inner_smul_right, h3, h4, inner_sub_left,
+      inner_smul_left, Complex.conj_ofReal]
+    ring
+  have h3 : (⟪y - ⟪Ω, y⟫_ℂ • Ω, r⟫_ℂ).re =
+      ∑' x, d x * ‖y x‖ ^ 2 + (⟪y, T y⟫_ℂ).re - E₀ * ‖y‖ ^ 2 := by
+    have h4 : ⟪y, dy⟫_ℂ = ((∑' x, d x * ‖y x‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_tsum, lp.inner_eq_tsum]
+      refine tsum_congr fun x ↦ ?_
+      rw [RCLike.inner_apply, hdyx, mul_assoc, Complex.mul_conj']
+      push_cast
+      rfl
+    rw [inner_sub_left, inner_smul_left, h2, mul_zero, sub_zero, hr, inner_sub_right,
+      inner_add_right, inner_smul_right, h4, Complex.sub_re, Complex.add_re, Complex.ofReal_re,
+      Complex.re_ofReal_mul, inner_self_eq_norm_sq_to_K]
+    norm_num [← Complex.ofReal_pow]
+  rw [h3] at h1
+  linarith [mul_nonneg hΔ (sq_nonneg ‖y - ⟪Ω, y⟫_ℂ • Ω‖)]
+
+/-- The energy `E₀` of a gapped ground state is a lower bound of the energy. -/
+theorem HopData.IsGappedGroundState.isLowerBound [Fintype K] {𝓗 : HopData X K}
+    (h : 𝓗.IsGappedGroundState Ω E₀ Δ) (hΔ : 0 ≤ Δ) : 𝓗.IsLowerBound E₀ := fun y ↦ by
+  have hy : (Function.support y).Finite := by
+    simp [Finsupp.fun_support_eq]
+  set Y : ℓ²(X, ℂ) := ⟨fun x ↦ y x, memℓp_two_iff.2 (summable_of_hasFiniteSupport
+    (hy.subset fun x hx hx' ↦ hx (by simp [hx'])))⟩ with hY
+  have h1 := h.isGappedGroundState.mul_norm_sq_le_energy (isSelfAdjoint_hoppingPart 𝓗) hΔ (y := Y)
+    hy
+  rwa [← form_eq, ← tsum_norm_sq] at h1
 
 /-- **A gapped ground state lies in one sector.** If `T` commutes with the projection onto the set
 `A` of configurations, and the gapped ground state `Ω` does not vanish at some point of `A`, then
@@ -197,6 +274,68 @@ theorem HopData.IsGappedGroundState.exists_charge [Fintype K] {𝓗 : HopData X 
     simp only [hy, ite_true]
   · rw [cut_apply_of_notMem hy]
     simp only [hy, ite_false, mul_zero, add_zero, Finset.sum_const_zero]
+
+/-- **The energy is the sum of the energies of the sectors**: for a set of configurations that the
+permutations of the hopping terms preserve, the energy of a finitely supported function is that of
+its restriction to the set plus that of its restriction to the complement. -/
+theorem HopData.form_filter_add [Fintype K] (𝓗 : HopData X K) (p : X → Prop) [DecidablePred p]
+    (hp : ∀ k x, p (𝓗.perm k x) ↔ p x) (y : X →₀ ℂ) :
+    𝓗.form y = 𝓗.form (y.filter p) + 𝓗.form (y.filter fun x ↦ ¬p x) := by
+  have hs (z : X →₀ ℂ) (f : X → ℂ) : Summable fun x ↦ conj (z x) * f x :=
+    summable_of_hasFiniteSupport (z.support.finite_toSet.subset fun x hx ↦ by
+      by_contra h
+      exact hx (by simp [Finsupp.notMem_support_iff.1 h]))
+  have hd (z : X →₀ ℂ) : Summable fun x ↦ 𝓗.diag x * ‖z x‖ ^ 2 :=
+    summable_of_hasFiniteSupport (z.support.finite_toSet.subset fun x hx ↦ by
+      by_contra h
+      exact hx (by simp [Finsupp.notMem_support_iff.1 h]))
+  simp only [HopData.form]
+  rw [add_add_add_comm, ← (hd _).tsum_add (hd _), ← mul_add, ← Finset.sum_add_distrib]
+  congr 1
+  · refine tsum_congr fun x ↦ ?_
+    by_cases hx : p x <;> simp [hx]
+  · congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [← Complex.add_re, ← (hs _ _).tsum_add (hs _ _)]
+    refine congrArg Complex.re (tsum_congr fun x ↦ ?_)
+    by_cases hx : p x <;> simp [hp, hx]
+
+/-- **The gap sector by sector.** Let `G` be conserved by the hopping terms, and let `Ω` be a
+normalized solution of `H Ω = E₀ Ω` supported on the level set `G = s`. If the energy of the
+finitely supported functions on this level set that are orthogonal to `Ω` is at least `E₀ + Δ`, and
+so is the energy of all finitely supported functions on the other level sets, then `Ω` is a ground
+state with gap `Δ`. -/
+theorem HopData.IsGappedGroundState.of_sector [Fintype K] {𝓗 : HopData X K} {Y : Type*}
+    {G : X → Y} (hG : ∀ k x, G (𝓗.perm k x) = G x) {s : Y} (hnorm : ‖Ω‖ = 1)
+    (heigen : ∀ x, 𝓗.act Ω x = E₀ * Ω x) (hΩ : ∀ x, G x ≠ s → Ω x = 0)
+    (hgap : ∀ y : X →₀ ℂ, (∀ x, G x ≠ s → y x = 0) → ∑ x ∈ y.support, conj (Ω x) * y x = 0 →
+      (E₀ + Δ) * ∑' x, ‖y x‖ ^ 2 ≤ 𝓗.form y)
+    (hother : ∀ y : X →₀ ℂ, (∀ x, G x = s → y x = 0) →
+      (E₀ + Δ) * ∑' x, ‖y x‖ ^ 2 ≤ 𝓗.form y) : 𝓗.IsGappedGroundState Ω E₀ Δ where
+  norm_eq_one := hnorm
+  eigen := heigen
+  gap y hy := by
+    classical
+    have hsum (z : X →₀ ℂ) : Summable fun x ↦ ‖z x‖ ^ 2 :=
+      summable_of_hasFiniteSupport (z.support.finite_toSet.subset fun x hx ↦ by
+        by_contra h
+        exact hx (by simp [Finsupp.notMem_support_iff.1 h]))
+    have h1 := hgap (y.filter fun x ↦ G x = s) (fun x hx ↦ Finsupp.filter_apply_neg _ _ hx) (by
+      rw [← hy, Finsupp.support_filter, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun x _ ↦ ?_
+      by_cases hx : G x = s
+      · simp [hx]
+      · rw [ite_eq_right hx, hΩ x hx]
+        simp)
+    have h2 := hother (y.filter fun x ↦ ¬G x = s) fun x hx ↦
+      Finsupp.filter_apply_neg _ _ (not_not.2 hx)
+    have h3 : ∑' x, ‖y x‖ ^ 2 = ∑' x, ‖(y.filter fun x ↦ G x = s) x‖ ^ 2 +
+        ∑' x, ‖(y.filter fun x ↦ ¬G x = s) x‖ ^ 2 := by
+      rw [← (hsum _).tsum_add (hsum _)]
+      refine tsum_congr fun x ↦ ?_
+      by_cases hx : G x = s <;> simp [hx]
+    rw [𝓗.form_filter_add (fun x ↦ G x = s) (fun k x ↦ by rw [hG]), h3, mul_add]
+    exact add_le_add h1 h2
 
 end FluxTail
 

@@ -306,11 +306,11 @@ theorem form_eq (ψ : ℓ²(X, ℂ)) :
     ← h1, ← inner_conj_symm (hopOp _ _ _ ψ), Complex.conj_re, two_mul]
 
 /-- `Ω` is **a normalized ground state with gap `Δ`** of the operator `H` of
-`LGT.FluxTail.HopData`: `‖Ω‖ = 1`, `E₀` is a lower bound of the energy, `H Ω = E₀ Ω`, and
-`⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for every finitely supported `y` orthogonal to `Ω`. -/
+`LGT.FluxTail.HopData`: `‖Ω‖ = 1`, `H Ω = E₀ Ω`, and `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for every
+finitely supported `y` orthogonal to `Ω`. That `E₀` is a lower bound of the energy follows
+(`LGT.FluxTail.HopData.IsGappedGroundState.isLowerBound`). -/
 structure HopData.IsGappedGroundState (Ω : ℓ²(X, ℂ)) (E₀ Δ : ℝ) : Prop where
   norm_eq_one : ‖Ω‖ = 1
-  isLowerBound : 𝓗.IsLowerBound E₀
   eigen : ∀ x, 𝓗.act Ω x = E₀ * Ω x
   gap : ∀ y : X →₀ ℂ, ∑ x ∈ y.support, conj (Ω x) * y x = 0 →
     (E₀ + Δ) * ∑' x, ‖y x‖ ^ 2 ≤ 𝓗.form y
