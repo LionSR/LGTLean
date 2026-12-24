@@ -48,7 +48,8 @@ section Projections
 variable {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗] {ι ι' : Type*} [Fintype ι]
   [Fintype ι'] {v : ι → 𝓗} {u : ι' → 𝓗}
 
-theorem hasOrthogonalProjection_span (v : ι → 𝓗) :
+omit [Fintype ι] in
+theorem hasOrthogonalProjection_span [Finite ι] (v : ι → 𝓗) :
     (Submodule.span ℂ (Set.range v)).HasOrthogonalProjection := by
   have := FiniteDimensional.span_of_finite ℂ (Set.finite_range v)
   infer_instance
