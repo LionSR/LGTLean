@@ -369,6 +369,7 @@ import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisInner
+import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.ColumnSum
@@ -385,6 +386,7 @@ import LGTLean.Net.Leakage.WindowNet
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LightCone
 import LGTLean.Net.LocalNet
+import LGTLean.Net.LocalSchriefferWolff.Covariance
 import LGTLean.Net.LocalSchriefferWolff.LocalObservables
 import LGTLean.Net.LocalSchriefferWolff.LocalObservablesOptimality
 import LGTLean.Net.MatrixCommutant
