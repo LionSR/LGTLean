@@ -41,10 +41,10 @@ cutoff that is a power of `1/ε`, with exponent `1/j`, and not a logarithm.
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`,
-`thm:truncate_ham` and `rem:ham_truncation_models`, for the truncation error of the whole state, with
-a cutoff polylogarithmic in the error; line 486 raises the question of bounds for local observables. Childs, Su, Tran, Wiebe and
-Zhu, arXiv:1912.08854, `app.tex`, `prop:pf-local-obs`, for product formulas and local observables
-with bounded terms. The total bound is in neither.
+`thm:truncate_ham` and `rem:ham_truncation_models`, for the truncation error of the whole state,
+with a cutoff polylogarithmic in the error; line 486 raises the question of bounds for local
+observables. Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `app.tex`, `prop:pf-local-obs`, for
+product formulas and local observables with bounded terms. The total bound is in neither.
 -/
 
 open LGT ProductFormula
