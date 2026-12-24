@@ -12,7 +12,7 @@ import LGTLean.States.PureGaugeSymmetry
 Theorem 2 of Kull, Molnár, Zohar and Cirac, `thm:OnlyFieldGaugeGroup`, for a tensor in canonical
 form with several blocks, `A = ⊕_j ⊕_q μ_{j,q} A_{j,q}` with copies
 `A_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}` of a basis of normal tensors `B_j`
-(`eq:BNTexpansion`, line 433). If `𝓡(g)` on one site and `𝓛(g)` on the next fix the matrix product
+(`eq:BNTexpansion`, line 430). If `𝓡(g)` on one site and `𝓛(g)` on the next fix the matrix product
 vectors of `A`, then every basis tensor transforms by its own virtual matrix,
 
 * `𝓡(g) · B_j = B_j X_j(g)` and `𝓛(g) · B_j = X_j(g)⁻¹ B_j`,
@@ -73,7 +73,7 @@ section Virtual
 
 /-- **The virtual matrix `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`** of a tensor in canonical form with gauges
 `V_{j,q}`, when the basis tensor `B_j` has the virtual matrix `X_j`. Source: arXiv:1708.00362v2,
-`eq:XStruct1` (line 870) in the gauge of `eq:BNTexpansion` (line 433). -/
+`eq:XStruct1` (line 870) in the gauge of `eq:BNTexpansion` (line 430). -/
 noncomputable def copyVirtual (P : SectorDecomposition α)
     (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
     (X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ) : GL (Fin P.totalDim) ℂ :=
@@ -100,7 +100,7 @@ theorem copyVirtual_mul (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDi
 
 /-- **The virtual representation `X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}`** of a canonical form,
 for projective representations `X_j` with one multiplier. Source: arXiv:1708.00362v2,
-`eq:XStruct1` (line 870) and `eq:BNTexpansion` (line 433). -/
+`eq:XStruct1` (line 870) and `eq:BNTexpansion` (line 430). -/
 noncomputable def copyRepresentation (P : SectorDecomposition α) {G : Type} [Group G]
     {γ : ScalarCocycle G}
     (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ)
@@ -110,7 +110,7 @@ noncomputable def copyRepresentation (P : SectorDecomposition α) {G : Type} [Gr
     fun g h ↦ copyVirtual_mul V fun b ↦ (X b).map_mul g h⟩
 
 /-- **`⊕_j ⊕_q Y_{j,q}` is unitary when every `Y_{j,q}` is.** Source: arXiv:1708.00362v2,
-`eq:XStruct1` (line 870) in the gauge of `eq:BNTexpansion` (line 433). -/
+`eq:XStruct1` (line 870) in the gauge of `eq:BNTexpansion` (line 430). -/
 theorem copyDiagonal_mem_unitaryGroup
     (Y : (p : Σ j, Fin (P.copies j)) → Matrix (Fin (P.basisDim p.1)) (Fin (P.basisDim p.1)) ℂ)
     (hY : ∀ p, Y p ∈ unitaryGroup (Fin (P.basisDim p.1)) ℂ) :
@@ -127,7 +127,7 @@ variable [Fintype α]
 /-- **The virtual form is covariant under a phase and a change of basis of the bond space**: if `B`
 transforms by `X = T' Z T` with `T T' = 1` and `T' T = 1`, then `ζ T B T'` transforms by `Z`. The
 two bond spaces may have different index types. Source: arXiv:1708.00362v2, `eq:BNTexpansion`
-(line 433) and `rem:Xfreedom` (lines 962–968). -/
+(line 430) and `rem:Xfreedom` (lines 962–968). -/
 theorem TransformsBy.similar {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     {R L : Matrix α α ℂ} {A : α → Matrix m m ℂ} {B : α → Matrix n n ℂ} {X : GL n ℂ} {Z : GL m ℂ}
     (h : TransformsBy R L B X X) {T : Matrix m n ℂ} {T' : Matrix n m ℂ} (hTT' : T * T' = 1)
@@ -164,7 +164,7 @@ variable {A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)
 /-- **Assembling the virtual matrix of a canonical form from its blocks**: if every basis tensor
 transforms by `X_j`, then `A = ⊕_j ⊕_q μ_{j,q} ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` transforms by
 `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. Source: arXiv:1708.00362v2, `eq:XStruct1` (line 870) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem IsCopyGauge.transformsBy (hA : IsCopyGauge P A V ζ) {R L : Matrix α α ℂ}
     {X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ}
     (h : ∀ b, TransformsBy R L (P.basis b) (X b) (X b)) :
@@ -180,7 +180,7 @@ namespace IsBNTExpansion
 second fix the matrix product vector of a tensor in canonical form on the chain of `n + 2` sites
 for every `n`, then `(𝓡 · B_j)^i (𝓛 · B_j)^k = B_j^i B_j^k` for every basis tensor `B_j`. Source:
 arXiv:1708.00362v2, `eq:RLB` (line 1698), `lem:BAAAA_CFequ` (lines 1400–1443) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem basis_twist_mul_twist_eq_of_pair_invariant (hE : IsBNTExpansion P A)
     {R L : Matrix α α ℂ} (h : ∀ n, PairInvariant R L (copySum P A) n)
     (b : Fin P.basisCount) (i k : α) :
@@ -207,7 +207,7 @@ fixes the matrix product vectors of `A = ⊕_j ⊕_q μ_{j,q} ζ_{j,q} V_{j,q}�
 `𝓡 · B_j = B_j X_j`, `𝓛 · B_j = X_j⁻¹ B_j`, and `𝓡 · A = A X`, `𝓛 · A = X⁻¹ A` with
 `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. No unitarity is used. The source writes `X = ⊕_j ⊕_q x_j X_j`
 with phases `x_j`; here they are absorbed into `X_j`. Source: arXiv:1708.00362v2,
-`thm:InvFieldTensor` (line 1665), `eq:BLRTransformation` and `eq:BNTexpansion` (line 433). -/
+`thm:InvFieldTensor` (line 1665), `eq:BLRTransformation` and `eq:BNTexpansion` (line 430). -/
 theorem copySum_exists_gl_of_pair_invariant (hE : IsBNTExpansion P A) (hA : IsCopyGauge P A V ζ)
     {R L : Matrix α α ℂ} (h : ∀ n, PairInvariant R L (copySum P A) n) :
     ∃ X : (b : Fin P.basisCount) → GL (Fin (P.basisDim b)) ℂ,
@@ -226,7 +226,7 @@ transforms by a projective representation `X_j` with multiplier `γ`, and `𝓡(
 `𝓛(g) · A = X(g)⁻¹ A` (`eq:BLRTGroupransformation`) with `X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}`
 (`eq:XStruct1`), which has the multiplier `γ`. Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup` (line 848), the multiplier computation at lines 1859–1891, and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem copySum_exists_projective_of_gauge_invariant (hE : IsBNTExpansion P A)
     (hA : IsCopyGauge P A V ζ) {G : Type*} [Group G] (γ : G × G → ℂ) {R L : G → Matrix α α ℂ}
     (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
@@ -253,7 +253,8 @@ end IsBNTExpansion
 variable [DecidableEq α] {G : Type} [Group G]
 
 /-- The virtual matrix of a left-canonical tensor is unitary when `𝓡` is. Source:
-arXiv:1708.00362v2, proof of `thm:InvFieldTensor` (lines 1784–1832), `def:CFII` (line 404). -/
+arXiv:1708.00362v2, `thm:InvFieldTensor` ("`X` is a unitary matrix", line 1693), `def:CFII` (line
+404). -/
 theorem TransformsBy.mem_unitaryGroup {D : ℕ} {R L : Matrix α α ℂ} {B : MPTensor α (Fin D)}
     {X : GL (Fin D) ℂ} (h : TransformsBy R L B X X) (hB : IsLeftCanonical B)
     (hR : R ∈ unitaryGroup α ℂ) : (X : Matrix (Fin D) (Fin D) ℂ) ∈ unitaryGroup (Fin D) ℂ := by
@@ -271,7 +272,7 @@ transforms by a unitary projective representation `X_j` with multiplier `γ`, an
 projective representation `X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}`. `X(g)` is similar to the
 unitary `⊕_j ⊕_q X_j(g)`; it is unitary when the gauges are. Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup` (line 848; the projective representations of the source are unitary,
-lines 457–463), `def:CFII` (line 404) and `eq:BNTexpansion` (line 433). -/
+lines 459–463), `def:CFII` (line 404) and `eq:BNTexpansion` (line 430). -/
 theorem copySum_exists_unitary_projectiveRepresentation_of_gauge_invariant
     (hE : IsLeftCanonicalBNTExpansion P A) (hA : IsCopyGauge P A V ζ) (γ : ScalarCocycle G)
     {R L : G → Matrix α α ℂ} (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))

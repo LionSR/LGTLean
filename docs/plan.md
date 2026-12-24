@@ -878,7 +878,7 @@ Stage 4, started:
   (`States/BasisOfNormalTensors.lean`: `LGT.MPS.IsBNT`, `hasBNTSectorData_iff_isBNT`,
   `isLeftCanonicalBNTPresentation_iff`)
 - [x] the unitary, topology-free version of the compact statements, with the source's
-  hypotheses (lines 457–463): orthogonal complements (`States/UnitaryReducibility.lean`,
+  hypotheses (lines 459–463): orthogonal complements (`States/UnitaryReducibility.lean`,
   `Matrix.hasInvariantComplements_of_unitary`), `exists_tensor_decomposition_of_unitary`,
   `exists_physicalSpace_decomposition_of_unitary`,
   `hasClebschGordanForm_of_unitary`
@@ -1396,7 +1396,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Examples/SU2Prepotential.lean`): unitarity on `N_L = N_R` and the generator relations
 - [x] the truncated rotation matrices `USum` for general `J_max`, for arbitrary intertwiners
   (`Realization/RepresentationBasis.lean`): every truncation is a gauge link; the trace formula
-  of 1409.3085 line 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
+  of 1409.3085 lines 720 and 1503.02312 line 2248 fails for `j ≥ 1` and is corrected
   (`docs/paper-gaps/zb14_truncated_trace.tex`). The explicit `SU(2)` coupling is below.
 - [x] `Reduction/ColourSinglet/`: the combinatorics of the colour-singlet basis of 1707.06434
   without gauge links: fluxes of the reduced basis, the number of physical words
