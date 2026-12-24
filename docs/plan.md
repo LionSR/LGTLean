@@ -2387,9 +2387,16 @@ aside):
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,
   `Realization/FermionExpectation.lean`, `LinkMPO.lean`, `MultilinearIntegral.lean`,
-  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1210–1440)
-- [ ] transfer operators with mesons and with electric operators on the links; the transfer operators
-  of the rows of a translation-invariant state as powers of one operator, and decay at fixed width
+  `States/PEPS/Fermionic/Transfer.lean`, `TransferGauge.lean`; 1607.08115, lines 1227–1439)
+- [x] the rows of a gauged fermionic PEPS on a ring of layers as powers of one operator, for any
+  compact group and any row lattice; its covariance; rectangular Wilson loops, their limit for an
+  infinite number of layers and their decay at fixed width under hypotheses on the two spectra
+  (`Net/DominantEigenvalue.lean`, `Net/LineInsertion.lean`, `Gauge/CyclicCover.lean`,
+  `Gauge/Lattices/RectangularTorusRows.lean`, `Realization/FermionRing.lean`,
+  `States/PEPS/Fermionic/Unroll.lean`, `RowTransfer.lean`, `RowTransferGauge.lean`,
+  `RowTransferLimit.lean`)
+- [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
+  decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);
