@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.LinearAlgebra.Projection
 import Mathlib.Topology.Algebra.Constructions
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
@@ -158,6 +159,30 @@ private theorem col_mul {μ : Type*} (M : Matrix ι ι ℂ) (T : Matrix ι μ �
   ext i
   simp [mul_apply, mulVec, dotProduct]
 
+/-- The images of a basis of an invariant subspace in terms of the matrix of the restriction. -/
+private theorem apply_basis_eq_sum {W : Type*} [AddCommGroup W] [Module ℂ W] {U : Submodule ℂ W}
+    {r : ℕ} (b : Basis (Fin r) ℂ U) (f : W →ₗ[ℂ] W) (hf : ∀ v ∈ U, f v ∈ U) (j : Fin r) :
+    f (b j) = ∑ i, LinearMap.toMatrix b b (f.restrict hf) i j • (b i : W) := by
+  have h := congrArg Subtype.val (b.sum_repr (f.restrict hf (b j)))
+  simpa only [Submodule.coe_sum, Submodule.coe_smul, LinearMap.toMatrix_apply,
+    LinearMap.coe_restrict_apply] using h.symm
+
+/-- An action `D` that an injective map `Ψ` intertwines with an action `T` for which the range of
+`Ψ` contains no invariant subspace other than `0` and itself is irreducible. -/
+private theorem isIrreducibleAction_of_minimal_range {r : ℕ} {T : κ → Matrix ι ι ℂ}
+    {D : κ → Matrix (Fin r) (Fin r) ℂ} {Ψ : (Fin r → ℂ) →ₗ[ℂ] ι → ℂ} (hΨ : Function.Injective Ψ)
+    (hT : ∀ x c, T x *ᵥ Ψ c = Ψ (D x *ᵥ c))
+    (hmin : ∀ U' : Submodule ℂ (ι → ℂ), U' ≤ LinearMap.range Ψ →
+      (∀ x, ∀ v ∈ U', T x *ᵥ v ∈ U') → U' = ⊥ ∨ U' = LinearMap.range Ψ) :
+    IsIrreducibleAction D := by
+  intro S hS
+  have hinj := Submodule.map_injective_of_injective hΨ
+  refine (hmin (S.map Ψ) LinearMap.map_le_range ?_).imp (fun h ↦ hinj ?_) fun h ↦ hinj ?_
+  · rintro x _ ⟨c, hc, rfl⟩
+    exact hT x c ▸ Submodule.mem_map_of_mem (hS x c hc)
+  · rw [h, Submodule.map_bot]
+  · rw [h, Submodule.map_top]
+
 /-- **A minimal invariant subspace carries an irreducible family.** If `U` is invariant under the
 matrices `T x` and contains no invariant subspace other than `0` and `U`, a basis `u` of `U`
 transforms by an irreducible family `D`: `T(x) u_n = Σ_{n'} D(x)_{n'n} u_{n'}`. -/
@@ -168,57 +193,22 @@ theorem exists_irreducible_basis_of_minimal (T : κ → Matrix ι ι ℂ) (U : S
     ∃ (r : ℕ) (u : Fin r → ι → ℂ) (D : κ → Matrix (Fin r) (Fin r) ℂ),
       LinearIndependent ℂ u ∧ Submodule.span ℂ (Set.range u) = U ∧ IsIrreducibleAction D ∧
       ∀ x n, T x *ᵥ u n = ∑ n', D x n' n • u n' := by
-  classical
-  let bU : Basis (Fin (finrank ℂ U)) ℂ U := Module.finBasis ℂ U
-  let f : κ → U →ₗ[ℂ] U := fun x ↦ (toLin' (T x)).restrict (hU x)
-  let D : κ → Matrix (Fin (finrank ℂ U)) (Fin (finrank ℂ U)) ℂ :=
-    fun x ↦ LinearMap.toMatrix bU bU (f x)
-  let u : Fin (finrank ℂ U) → ι → ℂ := fun n ↦ bU n
-  have hu : ∀ x n, T x *ᵥ u n = ∑ n', D x n' n • u n' := fun x n ↦ by
-    have h := bU.sum_repr (f x (bU n))
-    have h' := congrArg Subtype.val h
-    rw [Submodule.coe_sum] at h'
-    simp only [Submodule.coe_smul] at h'
-    simp only [u, D, LinearMap.toMatrix_apply]
-    rw [h']
-    rfl
-  have hli : LinearIndependent ℂ u := bU.linearIndependent.map' U.subtype (Submodule.ker_subtype _)
+  let b : Basis (Fin (finrank ℂ U)) ℂ U := Module.finBasis ℂ U
+  let u : Fin (finrank ℂ U) → ι → ℂ := fun n ↦ b n
+  have hu (x n) := apply_basis_eq_sum b (T x).mulVecLin (hU x) n
+  have hli : LinearIndependent ℂ u := b.linearIndependent.map' U.subtype (Submodule.ker_subtype _)
   have hspan : Submodule.span ℂ (Set.range u) = U := by
-    rw [show u = U.subtype ∘ bU from rfl, Set.range_comp, ← Submodule.map_span, bU.span_eq,
+    rw [show u = U.subtype ∘ b from rfl, Set.range_comp, ← Submodule.map_span, b.span_eq,
       Submodule.map_top, Submodule.range_subtype]
-  have hDmul : ∀ x y, bU.equivFun (f x y) = D x *ᵥ bU.equivFun y :=
-    fun x y ↦ by simp only [Basis.equivFun_apply, D, LinearMap.toMatrix_mulVec_repr]
-  refine ⟨_, u, D, hli, hspan, fun S hS ↦ ?_, hu⟩
-  let S' : Submodule ℂ (ι → ℂ) := (S.map bU.equivFun.symm.toLinearMap).map U.subtype
-  have hmem : ∀ x, x ∈ S' ↔ ∃ s ∈ S, (bU.equivFun.symm s : ι → ℂ) = x := fun x ↦ by
-    constructor
-    · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-      exact ⟨s, hs, rfl⟩
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-  have hinv : ∀ x, ∀ v ∈ S', T x *ᵥ v ∈ S' := by
-    intro x v hv
-    obtain ⟨s, hs, rfl⟩ := (hmem v).1 hv
-    refine (hmem _).2 ⟨D x *ᵥ s, hS x s hs, ?_⟩
-    have : bU.equivFun.symm (D x *ᵥ s) = f x (bU.equivFun.symm s) :=
-      bU.equivFun.injective (by rw [hDmul, LinearEquiv.apply_symm_apply,
-        LinearEquiv.apply_symm_apply])
-    rw [this]
-    rfl
-  have hle : S' ≤ U := fun x hx ↦ by
-    obtain ⟨s, -, rfl⟩ := (hmem x).1 hx
-    exact (bU.equivFun.symm s).2
-  rcases hmin S' hle hinv with h | h
-  · refine Or.inl ((Submodule.eq_bot_iff S).2 fun s hs ↦ ?_)
-    have hx : (bU.equivFun.symm s : ι → ℂ) ∈ S' := (hmem _).2 ⟨s, hs, rfl⟩
-    rw [h, Submodule.mem_bot, ZeroMemClass.coe_eq_zero] at hx
-    exact (LinearEquiv.map_eq_zero_iff _).1 hx
-  · refine Or.inr (eq_top_iff.2 fun s _ ↦ ?_)
-    have hx : (bU.equivFun.symm s : ι → ℂ) ∈ S' := by
-      rw [h]
-      exact (bU.equivFun.symm s).2
-    obtain ⟨t, ht, hts⟩ := (hmem _).1 hx
-    rwa [← bU.equivFun.symm.injective (Subtype.ext hts)]
+  refine ⟨_, u, _, hli, hspan, isIrreducibleAction_of_minimal_range
+    (Ψ := Fintype.linearCombination ℂ u) (T := T) hli.fintypeLinearCombination_injective
+    (fun x c ↦ ?_) ?_, hu⟩
+  · simp only [Fintype.linearCombination_apply, mulVec_sum, mulVec_smul, mulVec, dotProduct,
+      Finset.sum_smul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun n _ ↦ (congrArg (c n • ·) (hu x n)).trans
+      (by simp only [Finset.smul_sum, smul_smul, mul_comm, u])
+  · rwa [Fintype.range_linearCombination, hspan]
 
 end Basis
 
@@ -242,6 +232,91 @@ private def IsTensorAdapted (S : Submodule ℂ (ι → ℂ)) : Prop :=
     (∀ g k m n, L g *ᵥ b ⟨k, m, n⟩ = ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
     (∀ g k m n, R g *ᵥ b ⟨k, m, n⟩ = ∑ n', Dr k g n' n • b ⟨k, m, n'⟩)
 
+/-- **Burnside's theorem for the columns of intertwiners.** If `R T_j = T_j D` for an irreducible
+family `D` and the matrices `T_j` are linearly independent, their columns are linearly
+independent: every matrix `P` of the size of `D` is `Q T_j = T_j P` for one `Q` and all `j`. -/
+private theorem linearIndependent_columns {r : ℕ} [NeZero r] {ν : Type*} [Finite ν]
+    {D : G → Matrix (Fin r) (Fin r) ℂ} (hD : IsIrreducibleAction D) {B : ν → Matrix ι (Fin r) ℂ}
+    (hB : ∀ h j, R h * B j = B j * D h) (hli : LinearIndependent ℂ B) :
+    LinearIndependent ℂ fun p : ν × Fin r ↦ fun i ↦ B p.1 i p.2 := by
+  classical
+  have := Fintype.ofFinite ν
+  let 𝒮 : Subalgebra ℂ (Matrix (Fin r) (Fin r) ℂ) :=
+    { carrier := {P | ∃ Q : Matrix ι ι ℂ, ∀ j, Q * B j = B j * P}
+      mul_mem' := fun {P P'} ⟨Q, hQ⟩ ⟨Q', hQ'⟩ ↦ ⟨Q * Q', fun j ↦ by
+        rw [Matrix.mul_assoc, hQ', ← Matrix.mul_assoc, hQ, Matrix.mul_assoc]⟩
+      add_mem' := fun {P P'} ⟨Q, hQ⟩ ⟨Q', hQ'⟩ ↦ ⟨Q + Q', fun j ↦ by
+        rw [Matrix.add_mul, Matrix.mul_add, hQ, hQ']⟩
+      algebraMap_mem' := fun c ↦ ⟨algebraMap ℂ _ c, fun j ↦ by
+        simp [Algebra.algebraMap_eq_smul_one]⟩ }
+  have hle : algSpan D ≤ 𝒮 := Algebra.adjoin_le (by rintro _ ⟨h, rfl⟩; exact ⟨R h, hB h⟩)
+  rw [Fintype.linearIndependent_iff] at hli ⊢
+  refine fun a ha p ↦ hli (fun j ↦ a (j, p.2)) ?_ p.1
+  ext x n₀
+  obtain ⟨Q, hQ⟩ := hle (burnside_matrix D hD ▸ Algebra.mem_top : single n₀ p.2 1 ∈ algSpan D)
+  have h := congrFun (congrArg (Q *ᵥ ·) ha) x
+  simp only [mulVec_sum, mulVec_smul, ← col_mul, hQ, mulVec_zero, Fintype.sum_prod_type] at h
+  simpa [Finset.sum_apply, Matrix.sum_apply, mul_apply, single_apply, ite_and] using h
+
+/-- If `L` acts by `D^l ⊗ 1` and `R` by `1 ⊗ D^r` on independent vectors `b (j, n)`, and their span
+contains no subspace invariant under both other than `0` and itself, then `D^l` is irreducible: the
+combinations of the `b (j, n)` with all columns in a subspace `K` invariant under `D^l` are such a
+subspace. -/
+private theorem isIrreducibleAction_left_of_minimal {l r : ℕ} [NeZero r]
+    {Dl : G → Matrix (Fin l) (Fin l) ℂ} {Dr : G → Matrix (Fin r) (Fin r) ℂ}
+    {b : Fin l × Fin r → ι → ℂ} (hb : LinearIndependent ℂ b)
+    (hLb : ∀ g j n, L g *ᵥ b (j, n) = ∑ i, Dl g i j • b (i, n))
+    (hRb : ∀ h j n, R h *ᵥ b (j, n) = ∑ n', Dr h n' n • b (j, n'))
+    (hmin : ∀ S' ≤ Submodule.span ℂ (Set.range b), IsJointlyInvariant L R S' →
+      S' = ⊥ ∨ S' = Submodule.span ℂ (Set.range b)) :
+    IsIrreducibleAction Dl := by
+  let Ψ := Fintype.linearCombination ℂ b
+  have hΨ : Function.Injective Ψ := hb.fintypeLinearCombination_injective
+  have hrange : LinearMap.range Ψ = Submodule.span ℂ (Set.range b) :=
+    Fintype.range_linearCombination ℂ b
+  have hLΨ : ∀ g c, L g *ᵥ Ψ c = Ψ fun p ↦ (Dl g *ᵥ fun j ↦ c (j, p.2)) p.1 := fun g c ↦ by
+    simp only [Ψ, Fintype.linearCombination_apply, mulVec_sum, mulVec_smul, hLb,
+      Fintype.sum_prod_type_right, mulVec, dotProduct, Finset.sum_smul, Finset.smul_sum, smul_smul,
+      mul_comm]
+    exact Finset.sum_congr rfl fun n _ ↦ Finset.sum_comm
+  have hRΨ : ∀ h c, R h *ᵥ Ψ c = Ψ fun p ↦ ∑ n, Dr h p.2 n * c (p.1, n) := fun h c ↦ by
+    simp only [Ψ, Fintype.linearCombination_apply, mulVec_sum, mulVec_smul, hRb,
+      Fintype.sum_prod_type, Finset.sum_smul, Finset.smul_sum, smul_smul, mul_comm]
+    exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
+  intro K hK
+  let W : Submodule ℂ (Fin l × Fin r → ℂ) := ⨅ n, K.comap (LinearMap.funLeft ℂ ℂ fun j ↦ (j, n))
+  have hW : ∀ c, c ∈ W ↔ ∀ n, (fun j ↦ c (j, n)) ∈ K := fun c ↦ by
+    simp only [W, Submodule.mem_iInf, Submodule.mem_comap]
+    rfl
+  have hinv : IsJointlyInvariant L R (W.map Ψ) := by
+    constructor
+    · rintro g _ ⟨c, hc, rfl⟩
+      rw [hLΨ]
+      exact Submodule.mem_map_of_mem ((hW _).2 fun n ↦ hK g _ ((hW c).1 hc n))
+    · rintro h _ ⟨c, hc, rfl⟩
+      rw [hRΨ]
+      refine Submodule.mem_map_of_mem ((hW _).2 fun n ↦ ?_)
+      convert K.sum_mem fun n' (_ : n' ∈ Finset.univ) ↦ K.smul_mem (Dr h n n') ((hW c).1 hc n')
+      simp
+  rcases hmin (W.map Ψ) (hrange ▸ LinearMap.map_le_range) hinv with h | h
+  · refine Or.inl ((Submodule.eq_bot_iff K).2 fun k hk ↦ ?_)
+    have hk' := Submodule.mem_map_of_mem (f := Ψ) ((hW fun p ↦ k p.1).2 fun _ ↦ hk)
+    rw [h, Submodule.mem_bot, map_eq_zero_iff Ψ hΨ] at hk'
+    exact funext fun j ↦ congrFun hk' (j, 0)
+  · refine Or.inr (eq_top_iff.2 fun k _ ↦ ?_)
+    obtain ⟨c, hc, hck⟩ : Ψ (fun p ↦ k p.1) ∈ W.map Ψ := by
+      rw [h, ← hrange]
+      exact LinearMap.mem_range_self _ _
+    rw [hΨ hck] at hc
+    exact (hW _).1 hc 0
+
+/-- A span is invariant under a matrix that maps the spanning vectors into it. -/
+private theorem mulVec_mem_span {ν : Type*} {b : ν → ι → ℂ} {M : Matrix ι ι ℂ}
+    (h : ∀ p, M *ᵥ b p ∈ Submodule.span ℂ (Set.range b)) :
+    ∀ v ∈ Submodule.span ℂ (Set.range b), M *ᵥ v ∈ Submodule.span ℂ (Set.range b) :=
+  (Submodule.span_le (p := (Submodule.span ℂ (Set.range b)).comap M.mulVecLin)).2
+    (by rintro _ ⟨p, rfl⟩; exact h p)
+
 /-- **An irreducible representation of `G × G` is a tensor product.** Let `S` be invariant under
 two families `L` and `R` that commute on `S`, with no invariant subspace other than `0` and `S`.
 Then `S ≅ ℂ^l ⊗ ℂ^r` with `L = D^l ⊗ 1` and `R = 1 ⊗ D^r`, both irreducible. For a minimal
@@ -259,18 +334,12 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
   obtain ⟨U, ⟨hUS, hU0, hUR⟩, hUmin⟩ := (wellFounded_lt (α := Submodule ℂ (ι → ℂ))).has_min
     {U | U ≤ S ∧ U ≠ ⊥ ∧ ∀ h, ∀ v ∈ U, R h *ᵥ v ∈ U} ⟨S, le_rfl, hS0, hS.2⟩
   have hUmin' : ∀ U' : Submodule ℂ (ι → ℂ), U' ≤ U → (∀ h, ∀ v ∈ U', R h *ᵥ v ∈ U') →
-      U' = ⊥ ∨ U' = U := fun U' hle hinv ↦ by
-    by_cases h0 : U' = ⊥
-    · exact Or.inl h0
-    · exact Or.inr (by_contra fun hne ↦ hUmin U' ⟨hle.trans hUS, h0, hinv⟩ (lt_of_le_of_ne hle hne))
+      U' = ⊥ ∨ U' = U := fun U' hle hinv ↦ or_iff_not_imp_left.2 fun h0 ↦
+    by_contra fun hne ↦ hUmin U' ⟨hle.trans hUS, h0, hinv⟩ (lt_of_le_of_ne hle hne)
   obtain ⟨r, u, Dr, hli, hspan, hirr, hRu⟩ := exists_irreducible_basis_of_minimal R U hUR hUmin'
-  have hr : 0 < r := by
-    rcases Nat.eq_zero_or_pos r with h | h
-    · subst h
-      exact absurd (by rw [← hspan, Set.range_eq_empty, Submodule.span_empty]) hU0
-    · exact h
-  have hu0 : u ⟨0, hr⟩ ≠ 0 := hli.ne_zero _
-  have huS : ∀ n, u n ∈ S := fun n ↦ hUS (hspan ▸ Submodule.subset_span ⟨n, rfl⟩)
+  have : NeZero r := ⟨by
+    rintro rfl
+    exact hU0 (by rw [← hspan, Set.range_eq_empty, Submodule.span_empty])⟩
   -- The multiplicity space.
   let ℳ : Submodule ℂ (Matrix ι (Fin r) ℂ) :=
     { carrier := {T | (∀ h, R h * T = T * Dr h) ∧ ∀ n, (fun i ↦ T i n) ∈ S}
@@ -279,209 +348,68 @@ private theorem isTensorAdapted_of_minimal (S : Submodule ℂ (ι → ℂ))
       zero_mem' := ⟨fun h ↦ by simp, fun n ↦ S.zero_mem⟩
       smul_mem' := fun c T hT ↦ ⟨fun h ↦ by rw [Matrix.mul_smul, Matrix.smul_mul, hT.1],
         fun n ↦ S.smul_mem c (hT.2 n)⟩ }
-  have hLℳ : ∀ g, ∀ T ∈ ℳ, L g * T ∈ ℳ := fun g T hT ↦ by
-    refine ⟨fun h ↦ ?_, fun n ↦ ?_⟩
-    · have : R h * (L g * T) = L g * (R h * T) := by
-        ext i n
-        have e1 := congrFun (col_mul (R h) (L g * T) n) i
-        have e2 := congrFun (col_mul (L g) (R h * T) n) i
-        rw [col_mul] at e1 e2
-        rw [e1, e2, hcomm g h _ (hT.2 n)]
-      rw [this, hT.1 h, Matrix.mul_assoc]
-    · rw [col_mul]
-      exact hS.1 g _ (hT.2 n)
-  let Lmap : G → ℳ →ₗ[ℂ] ℳ := fun g ↦
-    { toFun := fun T ↦ ⟨L g * (T : Matrix ι (Fin r) ℂ), hLℳ g T T.2⟩
-      map_add' := fun T T' ↦ Subtype.ext (Matrix.mul_add _ _ _)
-      map_smul' := fun c T ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
+  have hLℳ : ∀ g, ∀ T ∈ ℳ, mulLeftLinearMap (Fin r) ℂ (L g) T ∈ ℳ := fun g T hT ↦ by
+    refine ⟨fun h ↦ ?_, fun n ↦ col_mul (L g) T n ▸ hS.1 g _ (hT.2 n)⟩
+    have : R h * (L g * T) = L g * (R h * T) := by
+      ext i n
+      refine congrFun (?_ : (fun i ↦ (R h * (L g * T)) i n) = fun i ↦ (L g * (R h * T)) i n) i
+      rw [col_mul, col_mul, col_mul, col_mul, hcomm g h _ (hT.2 n)]
+    rw [show mulLeftLinearMap (Fin r) ℂ (L g) T = L g * T from rfl, this, hT.1 h, Matrix.mul_assoc]
   let bM : Basis (Fin (finrank ℂ ℳ)) ℂ ℳ := Module.finBasis ℂ ℳ
-  let Dl : G → Matrix (Fin (finrank ℂ ℳ)) (Fin (finrank ℂ ℳ)) ℂ :=
-    fun g ↦ LinearMap.toMatrix bM bM (Lmap g)
-  have hLbM : ∀ g j, L g * (bM j : Matrix ι (Fin r) ℂ) =
-      ∑ i, Dl g i j • (bM i : Matrix ι (Fin r) ℂ) := fun g j ↦ by
-    have h := bM.sum_repr (Lmap g (bM j))
-    have h' := congrArg Subtype.val h
-    rw [Submodule.coe_sum] at h'
-    simp only [Submodule.coe_smul] at h'
-    simp only [Dl, LinearMap.toMatrix_apply]
-    rw [h']
-    rfl
+  let Dl := fun g ↦ LinearMap.toMatrix bM bM ((mulLeftLinearMap (Fin r) ℂ (L g)).restrict (hLℳ g))
   let b : Fin (finrank ℂ ℳ) × Fin r → ι → ℂ := fun p i ↦ (bM p.1 : Matrix ι (Fin r) ℂ) i p.2
   have hLb : ∀ g j n, L g *ᵥ b (j, n) = ∑ i, Dl g i j • b (i, n) := fun g j n ↦ by
-    rw [show b (j, n) = fun x ↦ (bM j : Matrix ι (Fin r) ℂ) x n from rfl, ← col_mul, hLbM]
+    have h := apply_basis_eq_sum bM (mulLeftLinearMap (Fin r) ℂ (L g)) (hLℳ g) j
+    change L g * (bM j : Matrix ι (Fin r) ℂ) = _ at h
+    rw [show b (j, n) = fun x ↦ (bM j : Matrix ι (Fin r) ℂ) x n from rfl, ← col_mul, h]
     ext x
-    simp [b, Matrix.sum_apply, Finset.sum_apply]
+    simp [b, Dl, Matrix.sum_apply, Finset.sum_apply]
   have hRb : ∀ h j n, R h *ᵥ b (j, n) = ∑ n', Dr h n' n • b (j, n') := fun h j n ↦ by
     rw [show b (j, n) = fun x ↦ (bM j : Matrix ι (Fin r) ℂ) x n from rfl, ← col_mul,
       (bM j).2.1 h]
     ext x
     simp [b, mul_apply, Finset.sum_apply, mul_comm]
-  -- Linear independence of the columns, by Burnside's theorem for `D^r`.
-  have hburn : algSpan Dr = ⊤ := by
-    have : NeZero r := ⟨hr.ne'⟩
-    exact burnside_matrix Dr hirr
-  let 𝒮 : Subalgebra ℂ (Matrix (Fin r) (Fin r) ℂ) :=
-    { carrier := {P | ∃ Q : Matrix ι ι ℂ, ∀ j,
-        Q * (bM j : Matrix ι (Fin r) ℂ) = (bM j : Matrix ι (Fin r) ℂ) * P}
-      mul_mem' := fun {P P'} ⟨Q, hQ⟩ ⟨Q', hQ'⟩ ↦ ⟨Q * Q', fun j ↦ by
-        rw [Matrix.mul_assoc, hQ', ← Matrix.mul_assoc, hQ, Matrix.mul_assoc]⟩
-      add_mem' := fun {P P'} ⟨Q, hQ⟩ ⟨Q', hQ'⟩ ↦ ⟨Q + Q', fun j ↦ by
-        rw [Matrix.add_mul, Matrix.mul_add, hQ, hQ']⟩
-      algebraMap_mem' := fun c ↦ ⟨algebraMap ℂ _ c, fun j ↦ by
-        simp [Algebra.algebraMap_eq_smul_one]⟩ }
-  have hle : algSpan Dr ≤ 𝒮 :=
-    Algebra.adjoin_le (by rintro _ ⟨h, rfl⟩; exact ⟨R h, fun j ↦ (bM j).2.1 h⟩)
-  have hall : ∀ P, ∃ Q : Matrix ι ι ℂ, ∀ j,
-      Q * (bM j : Matrix ι (Fin r) ℂ) = (bM j : Matrix ι (Fin r) ℂ) * P :=
-    fun P ↦ hle (hburn ▸ Algebra.mem_top : P ∈ algSpan Dr)
-  have hbMli : LinearIndependent ℂ fun j ↦ (bM j : Matrix ι (Fin r) ℂ) :=
-    bM.linearIndependent.map' ℳ.subtype (Submodule.ker_subtype _)
-  have hbli : LinearIndependent ℂ b := by
-    rw [Fintype.linearIndependent_iff]
-    intro a ha p
-    have hcol : ∀ n₀ n₁, ∑ j, a (j, n₁) • b (j, n₀) = 0 := fun n₀ n₁ ↦ by
-      obtain ⟨Q, hQ⟩ := hall (Matrix.single n₀ n₁ 1)
-      have hQb : ∀ j n, Q *ᵥ b (j, n) = if n = n₁ then b (j, n₀) else 0 := fun j n ↦ by
-        rw [show b (j, n) = fun x ↦ (bM j : Matrix ι (Fin r) ℂ) x n from rfl, ← col_mul, hQ]
-        split_ifs with hn
-        · subst hn
-          ext x
-          simp [b, mul_apply, single_apply]
-        · ext x
-          simp [mul_apply, Ne.symm hn]
-      calc ∑ j, a (j, n₁) • b (j, n₀) = Q *ᵥ ∑ p, a p • b p := by
-            simp only [mulVec_sum, mulVec_smul, hQb, Fintype.sum_prod_type, smul_ite, smul_zero,
-              Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-        _ = 0 := by rw [ha, mulVec_zero]
-    have hmat : ∀ n₁, ∑ j, a (j, n₁) • (bM j : Matrix ι (Fin r) ℂ) = 0 := fun n₁ ↦ by
-      ext x n₀
-      have := congrFun (hcol n₀ n₁) x
-      simpa [b, Finset.sum_apply, Matrix.sum_apply] using this
-    exact Fintype.linearIndependent_iff.1 hbMli (fun j ↦ a (j, p.2)) (hmat p.2) p.1
-  -- The inclusion of `U`.
-  let T₀ : Matrix ι (Fin r) ℂ := Matrix.of fun i n ↦ u n i
-  have hT₀ : T₀ ∈ ℳ := by
-    refine ⟨fun h ↦ ?_, fun n ↦ huS n⟩
+  have hbli : LinearIndependent ℂ b :=
+    linearIndependent_columns R (B := fun j ↦ (bM j : Matrix ι (Fin r) ℂ)) hirr
+      (fun h j ↦ (bM j).2.1 h) (bM.linearIndependent.map' ℳ.subtype (Submodule.ker_subtype _))
+  -- The columns span `S`: their span is invariant and contains `U`.
+  have hT₀ : (Matrix.of fun i n ↦ u n i) ∈ ℳ := by
+    refine ⟨fun h ↦ ?_, fun n ↦ hUS (hspan ▸ Submodule.subset_span ⟨n, rfl⟩)⟩
     ext i n
     have := congrFun (hRu h n) i
-    simp only [mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
-    simp only [T₀, mul_apply, of_apply, this]
-    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  have hT₀sum := congrArg Subtype.val (bM.sum_repr ⟨T₀, hT₀⟩)
-  rw [Submodule.coe_sum] at hT₀sum
-  simp only [Submodule.coe_smul] at hT₀sum
-  have hu_mem : ∀ n, u n ∈ Submodule.span ℂ (Set.range b) := fun n ↦ by
-    have : u n = ∑ j, bM.repr ⟨T₀, hT₀⟩ j • b (j, n) := by
-      have h := congrArg (fun T : Matrix ι (Fin r) ℂ ↦ fun i ↦ T i n) hT₀sum
-      rw [show u n = fun i ↦ T₀ i n from rfl, ← h]
-      ext x
-      simp [b, Finset.sum_apply, Matrix.sum_apply]
-    rw [this]
-    exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+    simpa [mulVec, dotProduct, mul_apply, mul_comm] using this
+  have hmem (p) : b p ∈ Submodule.span ℂ (Set.range b) := Submodule.subset_span ⟨p, rfl⟩
   have hspanS : Submodule.span ℂ (Set.range b) = S := by
-    have hle : Submodule.span ℂ (Set.range b) ≤ S :=
-      Submodule.span_le.2 (by rintro _ ⟨p, rfl⟩; exact (bM p.1).2.2 p.2)
-    have hinv : IsJointlyInvariant L R (Submodule.span ℂ (Set.range b)) := by
-      constructor
-      · intro g v hv
-        induction hv using Submodule.span_induction with
-        | mem _ h =>
-          obtain ⟨⟨j, n⟩, rfl⟩ := h
-          rw [hLb]
-          exact Submodule.sum_mem _ fun i _ ↦
-            Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
-        | zero => simp
-        | add _ _ _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-        | smul _ _ _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
-      · intro h v hv
-        induction hv using Submodule.span_induction with
-        | mem _ h' =>
-          obtain ⟨⟨j, n⟩, rfl⟩ := h'
-          rw [hRb]
-          exact Submodule.sum_mem _ fun i _ ↦
-            Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
-        | zero => simp
-        | add _ _ _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-        | smul _ _ _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
-    refine (hmin _ hle hinv).resolve_left fun h ↦ hu0 ?_
-    have := hu_mem ⟨0, hr⟩
-    rwa [h, Submodule.mem_bot] at this
+    refine (hmin _ (Submodule.span_le.2 (by rintro _ ⟨p, rfl⟩; exact (bM p.1).2.2 p.2))
+      ⟨fun g ↦ mulVec_mem_span fun p ↦ ?_, fun h ↦ mulVec_mem_span fun p ↦ ?_⟩).resolve_left
+        fun h ↦ hli.ne_zero (0 : Fin r) ?_
+    · rw [hLb]
+      exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hmem _)
+    · rw [hRb]
+      exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hmem _)
+    · have hb0 (j) : (bM j : Matrix ι (Fin r) ℂ) = 0 := by
+        ext x n
+        have h' := hmem (j, n)
+        rw [h, Submodule.mem_bot] at h'
+        exact congrFun h' x
+      have h0 := congrArg Subtype.val (bM.sum_repr ⟨_, hT₀⟩)
+      simp only [Submodule.coe_sum, Submodule.coe_smul, hb0, smul_zero, Finset.sum_const_zero] at h0
+      ext x
+      exact (congrFun (congrFun h0 x) 0).symm
   have hm : 0 < finrank ℂ ℳ := by
-    refine Nat.pos_of_ne_zero fun h ↦ hu0 ?_
-    have h' : T₀ ∈ (⊥ : Submodule ℂ (Matrix ι (Fin r) ℂ)) := Submodule.finrank_eq_zero.1 h ▸ hT₀
-    rw [Submodule.mem_bot] at h'
-    funext i
-    simpa [T₀] using congrFun (congrFun h' i) ⟨0, hr⟩
-  -- Irreducibility of `D^l`.
-  have hDl : IsIrreducibleAction Dl := by
-    intro K hK
-    let Φ : (Fin r → K) →ₗ[ℂ] ι → ℂ :=
-      { toFun := fun f ↦ ∑ n, ∑ j, (f n : Fin (finrank ℂ ℳ) → ℂ) j • b (j, n)
-        map_add' := fun f f' ↦ by
-          simp only [Pi.add_apply, Submodule.coe_add, add_smul, Finset.sum_add_distrib]
-        map_smul' := fun c f ↦ by
-          simp only [Pi.smul_apply, Submodule.coe_smul, smul_eq_mul, mul_smul, Finset.smul_sum,
-            RingHom.id_apply] }
-    have hΦ : ∀ f, Φ f = ∑ n, ∑ j, (f n : Fin (finrank ℂ ℳ) → ℂ) j • b (j, n) := fun _ ↦ rfl
-    have hinv : IsJointlyInvariant L R (LinearMap.range Φ) := by
-      constructor
-      · rintro g _ ⟨f, rfl⟩
-        refine ⟨fun n ↦ ⟨Dl g *ᵥ (f n : Fin (finrank ℂ ℳ) → ℂ), hK g _ (f n).2⟩, ?_⟩
-        simp only [hΦ, mulVec_sum, mulVec_smul, hLb, Finset.smul_sum, smul_smul]
-        refine Finset.sum_congr rfl fun n _ ↦ ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [mulVec, dotProduct, Finset.sum_smul]
-        exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_comm]
-      · rintro h _ ⟨f, rfl⟩
-        refine ⟨fun n' ↦ ∑ n, Dr h n' n • f n, ?_⟩
-        simp only [hΦ, mulVec_sum, mulVec_smul, hRb, Finset.smul_sum, smul_smul,
-          Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-          Finset.sum_smul]
-        rw [Finset.sum_comm]
-        conv_rhs => rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]
-    have hle : LinearMap.range Φ ≤ S := by
-      rintro _ ⟨f, rfl⟩
-      rw [← hspanS, hΦ]
-      exact Submodule.sum_mem _ fun n _ ↦ Submodule.sum_mem _ fun j _ ↦
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
-    rcases hmin _ hle hinv with h | h
-    · refine Or.inl ((Submodule.eq_bot_iff K).2 fun k hk ↦ ?_)
-      have hz : Φ (Pi.single ⟨0, hr⟩ ⟨k, hk⟩) = 0 := by
-        rw [← Submodule.mem_bot ℂ, ← h]
-        exact ⟨_, rfl⟩
-      have hz' : ∑ j, k j • b (j, ⟨0, hr⟩) = 0 := by
-        rw [← hz, hΦ, eq_comm, Finset.sum_eq_single ⟨0, hr⟩
-          (fun n _ hn ↦ by simp [hn]) (by simp)]
-        simp
-      funext j
-      exact Fintype.linearIndependent_iff.1
-        (hbli.comp (fun j ↦ (j, ⟨0, hr⟩)) fun _ _ h ↦ (Prod.ext_iff.1 h).1) k hz' j
-    · refine Or.inr (Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le K) ?_))
-      have h1 : finrank ℂ S = finrank ℂ ℳ * r := by
-        rw [← hspanS, finrank_span_eq_card hbli, Fintype.card_prod, Fintype.card_fin,
-          Fintype.card_fin]
-      have h2 : finrank ℂ (LinearMap.range Φ) ≤ r * finrank ℂ K := by
-        refine (LinearMap.finrank_range_le Φ).trans_eq ?_
-        rw [Module.finrank_pi_fintype]
-        simp
-      have h3 : r * finrank ℂ ℳ ≤ r * finrank ℂ K := by
-        rw [mul_comm, ← h1, ← h]
-        exact h2
-      rw [Module.finrank_fin_fun]
-      exact Nat.le_of_mul_le_mul_left h3 hr
-  have hinj : Function.Injective fun p : (Σ _ : Unit, Fin (finrank ℂ ℳ) × Fin r) ↦ p.2 := by
-    rintro ⟨⟨⟩, p⟩ ⟨⟨⟩, q⟩ (h : p = q)
-    rw [h]
+    refine Nat.pos_of_ne_zero fun h ↦ hS0 ?_
+    have : IsEmpty (Fin (finrank ℂ ℳ)) := h ▸ Fin.isEmpty
+    rw [← hspanS, Set.range_eq_empty, Submodule.span_empty]
   refine ⟨Unit, inferInstance, fun _ ↦ finrank ℂ ℳ, fun _ ↦ r, fun _ ↦ Dl, fun _ ↦ Dr,
-    fun p ↦ b p.2, hbli.comp _ hinj, ?_, fun _ ↦ hDl, fun _ ↦ hirr, fun _ ↦ hm, fun _ ↦ hr,
-    fun g _ m n ↦ hLb g m n, fun g _ m n ↦ hRb g m n⟩
-  rw [← hspanS]
-  exact congrArg _ ((show Function.Surjective fun p : Σ _ : Unit, Fin (finrank ℂ ℳ) × Fin r ↦
-    p.2 from fun p ↦ ⟨⟨(), p⟩, rfl⟩).range_comp b)
+    fun p ↦ b p.2, hbli.comp _ ?_, ?_,
+    fun _ ↦ isIrreducibleAction_left_of_minimal L R hbli hLb hRb (hspanS ▸ hmin),
+    fun _ ↦ hirr, fun _ ↦ hm,
+    fun _ ↦ NeZero.pos r, fun g _ m n ↦ hLb g m n, fun g _ m n ↦ hRb g m n⟩
+  · rintro ⟨⟨⟩, p⟩ ⟨⟨⟩, q⟩ (h : p = q)
+    rw [h]
+  · rw [← hspanS]
+    exact congrArg _ ((show Function.Surjective fun p : Σ _ : Unit, Fin (finrank ℂ ℳ) × Fin r ↦
+      p.2 from fun p ↦ ⟨⟨(), p⟩, rfl⟩).range_comp b)
 
 /-- Adapted bases of two independent subspaces combine to one of their sum. -/
 private theorem isTensorAdapted_sup {S₁ S₂ : Submodule ℂ (ι → ℂ)} (h₁ : IsTensorAdapted L R S₁)
