@@ -181,7 +181,7 @@ def invSqrt (N : ℕ) : ℂ :=
   (Boson.sq (N + 1))⁻¹
 
 /-- **The link operator of the simulation is `√(N_L + 1) U √(N_R + 1)`**, with `U` the link
-variable. Source: arXiv:1211.2241, line 286. -/
+variable. Source: arXiv:1211.2241, the Hamiltonian `H_f` of line 293. -/
 theorem link_one (f : E) (i j : Fin 2) :
     link (fun _ ↦ 1) f i j = weight (fun N ↦ Boson.sq (N + 1)) f false * link invSqrt f i j *
       weight (fun N ↦ Boson.sq (N + 1)) f true := by

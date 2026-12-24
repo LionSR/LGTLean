@@ -26,18 +26,18 @@ To eliminate the fermions of an $SU(N)$ theory, whose center does not contain
 $-1$ for odd $N$, the source embeds it into a $U(N)$ theory. Every link gets
 an auxiliary $U(1)$ field with variable $e^{i\phi}$, the link variables become
 $U'=Ue^{i\phi}$, and $H_{U(N)}$ is $H_{SU(N)}$ with $U$ replaced by $U'$ and no
-new dynamics (line 770). Then $\langle\{\phi=0\}|H_{U(N)}|\{\phi=0\}\rangle
-=H_{SU(N)}$ (lines 770--776). A physical state $\psi$ of the $SU(N)$ theory is
+new dynamics (line 758). Then $\langle\{\phi=0\}|H_{U(N)}|\{\phi=0\}\rangle
+=H_{SU(N)}$ (lines 758--762). A physical state $\psi$ of the $SU(N)$ theory is
 sent to
 \begin{equation}
   \lvert\Psi\rangle=\mathcal N^{-1/2}\int\mathcal D\alpha\,
   e^{-i\sqrt{2N}\sum_{\mathbf x}(D_0(\mathbf x)-Q_0(\mathbf x))\alpha(\mathbf x)}
   \lvert\psi\rangle\otimes\lvert\{\phi=0\}\rangle
 \end{equation}
-(label \texttt{Psi}, lines 782--790), with
+(label \texttt{Psi}, lines 764--770), with
 $\mathcal N=\delta(0)^{\mathcal N_L-\mathcal N_V}(2\pi)^{\mathcal N_V}$
-(lines 795--812). The source then shows that inner products and the matrix
-elements of the Hamiltonians are preserved (lines 814--826), and concludes that
+(lines 790--811). The source then shows that inner products and the matrix
+elements of the Hamiltonians are preserved (lines 813--830), and concludes that
 the physical Hilbert spaces are isomorphic for open boundary conditions
 (lines 828--833).
 
@@ -61,7 +61,7 @@ Formally $\langle\Psi\vert\chi\rangle\propto\langle\psi\vert\,
 \mathrm{ev}(\Pi\chi)\rangle$, with $\Pi$ the average over the auxiliary $U(1)$
 gauge transformations: on finitely supported wave functions, the projection
 onto the components without auxiliary charge. On physical states
-$\mathrm{ev}\circ\Pi=\mathrm{ev}$. The content of lines 770--826 then becomes
+$\mathrm{ev}\circ\Pi=\mathrm{ev}$. The content of lines 758--830 then becomes
 \begin{equation}
   \mathrm{ev}\circ H_{U(N)}=H_{SU(N)}\circ\mathrm{ev},\qquad
   \mathrm{ev}\circ\Theta'_{(g,1)}=\Theta_g\circ\mathrm{ev},
@@ -75,7 +75,7 @@ Three further points.
 \item The enlarged gauge group is formalized as $G\times U(1)$ acting through
   $D'(g,\theta)=\theta D(g)$, whose image is $U(N)$ for $G=SU(N)$. The kernel
   $\mathbb Z_N$ acts trivially, so the invariant states are those of $U(N)$;
-  the source passes over the quotient as well (line 768). The fermion
+  the source passes over the quotient as well (lines 754--758). The fermion
   elimination uses the central element $(1,-1)$, represented by $-1$ on the
   fermions.
 \item The source's norm computation uses

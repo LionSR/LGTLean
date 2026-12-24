@@ -18,7 +18,8 @@ are contractions. The equation behind the Schrieffer–Wolff transformation is i
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `offH3` and `Sfinal` (lines 906–957), `Heff` (line 981). The source divides
+`longSWpaper_v5.tex`, `tanhS`, `transformed1`, `Seq1` and `Sseries` (lines 899–957), `Heff` (line
+981). The source divides
 by the superoperators `sinh (ad S)` and `cosh (ad S)`; the proof here multiplies convergent
 series only.
 

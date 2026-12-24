@@ -55,8 +55,8 @@ the compression of the loop with all spins (`LGT.SU2Lattice.Untruncated.IsLoopFa
 **Scope restriction (spin cutoff):** the operators act on the states with `j_e ≤ N/2`. The bounds do
 not depend on `N`. See `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
-Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`, with `β = -1/(2g²)`. The theorem is that of
-`LGTLean/Net/LocalSchriefferWolff/LocalTerms.lean`; its application here is ours.
+Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`, with `β = -1/(2g²)`. The theorem is that
+of `LGTLean/Net/LocalSchriefferWolff/LocalTerms.lean`; its application here is ours.
 
 ## Main definitions
 

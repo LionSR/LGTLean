@@ -10,7 +10,7 @@ import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
 
 Zohar and Cirac map a physical state `ψ` of an `SU(N)` theory to the state
 `|Ψ⟩ = 𝒩^{-1/2} ∫ 𝒟α e^{-i√(2N) Σ_x (D_0(x) - Q_0(x)) α(x)} |ψ⟩ ⊗ |{φ = 0}⟩` of the theory
-enlarged by an auxiliary `U(1)` field (arXiv:1905.00652, `Psi`, lines 782–790): the average over
+enlarged by an auxiliary `U(1)` field (arXiv:1905.00652, `Psi`, lines 764–770): the average over
 the auxiliary `U(1)` gauge transformations of `ψ ⊗ |{φ = 0}⟩`. On the finitely supported states
 of the enlarged theory the average `Π` over `U(1)^V` is algebraic: a state of definite auxiliary
 weight `r`, on which the transformation `(1, a)` acts by `∏_v a_v^{r_v}`, is kept if `r = 0` and
@@ -180,7 +180,7 @@ enlarged theory exactly when it is physical and invariant under the global auxil
 `∏_v c_v(θ) ψ = ψ`. A physical state of total charge zero is the sum of its components of
 definite charges, which are physical and of total charge zero; each is the image of
 `ψ_q ⊗ |Σ_v q_v • flow(v → r)⟩`. This is the map `|ψ⟩ ↦ |Ψ⟩` of arXiv:1905.00652, `Psi`
-(lines 782–790), read through `ev`, with the condition `Q_tot = 0` used at lines 806–810. -/
+(lines 764–770), read through `ev`, with the condition `Q_tot = 0` used at lines 806–810. -/
 theorem mem_map_evalPhiZero_physical_iff (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
     (p : ∀ v, Λ.Path v r) (ψ : M) :
     ψ ∈ (GS.u1ExtensionRep c).physical.map (evalPhiZero E M) ↔
@@ -315,7 +315,7 @@ theorem auxChargeProj_of_mem_ne {q q' : V → ℤ} (hqq' : q' ≠ q) {ψ : M}
 /-! ### The twirl -/
 
 /-- **The twirl over the auxiliary `U(1)`**, `Π (Σ_k m_k ⊗ |k⟩) = Σ_k P_{div k} m_k ⊗ |k⟩`: the
-average of arXiv:1905.00652, `Psi` (lines 782–790), `∫ 𝒟α e^{-i√(2N) Σ_x (D_0 - Q_0) α}`, over
+average of arXiv:1905.00652, `Psi` (lines 764–770), `∫ 𝒟α e^{-i√(2N) Σ_x (D_0 - Q_0) α}`, over
 the auxiliary transformations, on the finitely supported states, where it keeps the components
 of weight zero, `P_q m_k ⊗ |k⟩` with `q = div k`, and annihilates the others. -/
 def auxTwirl : Module.End ℂ (M ⊗[ℂ] FluxSpace E) :=
@@ -414,7 +414,7 @@ theorem commute_auxTwirl_gauge (x : V → G × Circle) :
   exact (hc.map (GS.u1ExtensionRep c).gauge).units_val
 
 /-- **The twirl commutes with the enlarged Hamiltonian** `H_{U(N)}`, which is invariant under
-`G × U(1)` (arXiv:1905.00652, lines 778–781). -/
+`G × U(1)` (arXiv:1905.00652, lines 762–770). -/
 theorem commute_auxTwirl_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fintype P]
     [Fintype H] (τ : ∀ v, AM v) (K : GS.KogutSusskind P H)
     (hmass : ∀ v x, Commute (K.mass v) ((c v).charge x))

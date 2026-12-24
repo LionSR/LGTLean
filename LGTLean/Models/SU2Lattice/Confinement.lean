@@ -211,7 +211,7 @@ theorem hypercubic_massGap_and_linearConfinement (hL : 4 ≤ L) (hn : 2 ≤ n)
 
 variable (n) in
 /-- **The condition for the coupling of Kogut and Susskind**: for `β = -1/(2g²)`, the coupling of
-arXiv:1503.02312v2, `KS_Ham`, the hypothesis of
+arXiv:1503.02312v2, `eq:KS_Ham`, the hypothesis of
 `LGT.SU2Lattice.Untruncated.hypercubic_massGap_and_linearConfinement` is
 `(6250/3) e (n - 1) ≤ g⁴`, and `δ = (3/8) g² - (625/4) e (n - 1)/g²`. -/
 theorem strongCoupling_kogutSusskind {g : ℝ} (hg : g ≠ 0)

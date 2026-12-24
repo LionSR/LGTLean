@@ -1593,7 +1593,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   LGTLean requires Tau Ceti, after the toolchain moves to Tau Ceti's
 - [x] gauge-invariant PEPS (`States/PEPS/`): the contraction of TNLean's dependent-bond network
   on any lattice, operators on the sites and links moving into the tensors, and sufficiency of
-  the local conditions (`eqsym1`/`eqsym2` of 1511.08426, `eqB`/`eq:13` of 2410.18947) for gauge
+  the local conditions (`eqsym1` and `eqsym2` of 1511.08426; `eqB` and `eq:13` of 2410.18947) for gauge
   invariance (`LGT.PEPS.gaugeOp_gpeps`); the regular-representation demonstration of 2410.18947,
   the `U(1)` example of 1511.08426, and the `ℤ₂` gauge–Higgs states of 1407.1025 as PEPS of
   bond dimension 4 and the toric code of bond dimension 2 (`Examples/PEPS/`)
