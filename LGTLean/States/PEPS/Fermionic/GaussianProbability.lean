@@ -46,9 +46,9 @@ moved from the bonds to the vertices by an orthogonal matrix
 **Local fix (sign of `Γ_in` in the output covariance matrix):** the source prints
 `M_A + M_B (M_D - Γ_in)⁻¹ M_Bᵀ`; see `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 
-**Scope restriction (finite gauge group):** the normalization of `p` is a sum over the
-configurations; see `docs/paper-gaps/zc17_gauged_fermionic_peps.tex`. The statements for a fixed
-configuration hold for any group.
+The normalization of `p` is a sum over the configurations of a finite group; the statements for a
+fixed configuration hold for any group. For a compact group the normalization is an integral over
+the Haar measure (`LGT.FermionicPEPS.density_gaussian`).
 
 Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, `psiG` (lines 173–182), the probability
 (lines 198–206) and appendix `appd` (lines 418–523).

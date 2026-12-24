@@ -41,8 +41,8 @@ act on the Fock space, and a meson `ψ†_a(x) U_{ab} ψ_b(y)` is built from the
 The inner product is that of an arbitrary basis `b` of the Fock space declared orthonormal; the
 occupation basis (`LGT.FermionFock.basis`) is the source's, and needs an ordering of the modes.
 
-**Scope restriction (finite gauge group and finite lattice):** the source also allows a compact
-Lie group, with an integral over `𝒢`; see `docs/paper-gaps/zc17_gauged_fermionic_peps.tex`.
+For a compact gauge group with an integral over `𝒢` see
+`LGTLean/States/PEPS/Fermionic/GaugedCompact.lean`.
 
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `gaugedstate`, `psiG` (lines 159–182), the
 expectation values (lines 184–206), appendix `appb` (lines 353–371), appendix `appc`

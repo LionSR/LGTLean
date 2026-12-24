@@ -115,6 +115,9 @@ sources are in `docs/sources/`.
 | The dynamics of the `ℤ_N` theory converges to that of compact QED, for every state and time | `LGT.ZNLimit.tendsto_evolution_hamiltonianZN` | arXiv:1503.02312, lines 856–866 |
 | The vacuum energy of untruncated compact QED at strong coupling, with an error bound and uniqueness of the ground state | `LGT.PureFlux.exists_vacuum_u1`, `exists_vacuum_squareTorus` | arXiv:1503.02312, lines 1077–1104 (no error bound there) |
 | Gaussian fermionic PEPS: the probability of a gauge field configuration is a normalized `√det` of covariance matrices | `LGT.FermionicPEPS.configProb_gaussian` | arXiv:1710.11013, `appd` |
+| Gauged fermionic PEPS for any compact gauge group: the state `∫ D𝒢 \|𝒢⟩ \|ψ(𝒢)⟩` in `L²(G^E)` is gauge invariant, and the expectation value of a Wilson loop is an average over a density on the gauge field configurations; instances `U(1)` and `SU(2)` | `LGT.FermionicPEPS.gaugedStateL2_mem_physical`, `LGT.CompactGroup.expect_wilsonLoop`, `LGT.FermionicPEPS.density_gaussian` | arXiv:1710.11013, lines 63–70, 159–206, `appc` |
+| Lattice symmetries of the gauged `U(1)` PEPS on even tori: rotations, and translations by one site with inversion of the electric field, the latter for every matrix `T` | `LGT.FermionicPEPS.StaggeredU1.rotation_gaugedState`, `translation_gaugedState` | arXiv:1507.08837, Statements of lines 1472 and 1496, with the rule `bosrot` corrected |
+| A translation-invariant Gaussian PEPS with one fermionic mode at every site is a state of BCS type, for any finite abelian group of translations; its covariance matrix is computed momentum by momentum | `LGT.FermionFock.exists_contract_eq_smul_bcsState`, `IsGaussian.covMomentum_contract` | arXiv:1507.08837, `BCSnormd`, `BCSnnormd` (lines 943–967) |
 
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
 plan and what comes next are in [`docs/plan.md`](docs/plan.md).

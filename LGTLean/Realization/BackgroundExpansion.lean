@@ -40,10 +40,12 @@ Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `psibig` (lines 63–70), `
 Wilson loops (lines 184–205), appendix `appc` (lines 407–416, the invariance of `|Ψ⟩` from the
 covariance of `|ψ(𝒢)⟩`), appendix `appe` (lines 525–587, mesons and electric observables).
 
-**Scope restriction (finite groups, finite lattices):** the source treats finite and compact
-groups on `ℤ^d`; here the group is finite, the integral over the group is the sum over its
-elements (the source's own reading, footnote of line 68), and the lattice is an arbitrary finite
-one. Documented in `docs/paper-gaps/zc17_gauged_fermionic_peps.tex`.
+**Compact groups.** The group is finite here, and the integral over the group is the sum over its
+elements (the source's own reading, footnote of line 68). For a compact group with its Haar measure
+the state is the function `𝒢 ↦ ψ(𝒢)` in `L²(G^E; M)` and the averages are integrals:
+`LGTLean/Realization/CompactBackground.lean`, where
+`LGT.CompactGroup.densityMeasure_real_singleton_eq_configProb` identifies the two distributions for
+a finite group. The lattice is an arbitrary finite one.
 
 ## Main definitions
 

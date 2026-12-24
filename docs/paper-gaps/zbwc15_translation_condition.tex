@@ -1,0 +1,67 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Translation Invariance of the Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{open}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. The fiducial state is
+$\exp(\sum_{ij}T_{ij}a_i^\dagger b_j^\dagger)|\Omega\rangle$ on the even
+sublattice and $\exp(\sum_{ij}T_{ij}b_i^\dagger a_j^\dagger)|\Omega\rangle$ on
+the odd one, with $T$ a $5\times4$ matrix whose first row belongs to the matter
+mode and whose other rows form the matrix $\tau$. Rotational invariance leaves
+the five parameters $t,x,y,z,w$ (Statement \texttt{lemma:rot}). To obtain
+invariance under the translation by one site, the source requires
+$\tau_{ij}=-\tau_{ji}$ (\texttt{eqtau}, lines 637--640), that is, $x=0$ and
+$w=z$. Statement \texttt{th:Tmatrix} (line 660) says that the resulting
+three-parameter family is the most general Gaussian state of this kind with
+global $U(1)$ symmetry, translational and rotational invariance.
+
+\section{Deviation}
+
+The condition \texttt{eqtau} is not needed. The exchange $\alpha_+\leftrightarrow
+\alpha_-$ of the virtual modes on all legs exchanges $a_i$ and $b_i$ for the
+four virtual modes and fixes the bond states. It carries the fiducial operator of
+the even sublattice to that of the odd one with the same matrix $T$, whatever
+$T$ is. The translation by one site composed with this exchange is therefore a
+symmetry for every matrix $T$, and the physical state is translation invariant.
+In particular all states of the five-parameter family of Statement
+\texttt{lemma:rot} have the required symmetries.
+
+This leaves the possibility that every state of the five-parameter family is also
+given by a matrix with $x=0$ and $w=z$. A numerical computation says that it is
+not. The state is $\exp(\frac12\sum G_{\mathbf x\mathbf y}\psi_{\mathbf x}^\dagger
+\psi_{\mathbf y}^\dagger)|\Omega\rangle$ up to a factor, and the derivative of $G$
+with respect to $(t,x,y,z,w)$ at random parameters has complex rank $4$ on the
+$6\times6$ and the $8\times8$ torus (the fifth singular value is smaller than the
+fourth by a factor of $10^{8}$), while on the three-parameter family it has rank
+$3$. One combination of the five parameters is redundant, and the invariant
+states form a family of complex dimension $4$. This computation is not a proof
+and is not formalized; the claim ``most general'' of Statement
+\texttt{th:Tmatrix} is not used in the library.
+
+\section{Formal status}
+
+\texttt{LGT.FermionicPEPS.StaggeredU1.pairMatrix\_flip} is the exchange of the
+fiducial states, \texttt{LGT.FermionicPEPS.StaggeredU1.translation\_ungauged} the
+translation invariance for every $T$ on a torus of even length, and
+\texttt{LGT.FermionicPEPS.StaggeredU1.translation\_gaugedState} the charge
+conjugation symmetry of the gauged state for every $T$.
+\texttt{LGT.FermionicPEPS.StaggeredU1.rotation\_ungauged} is the rotational
+invariance of the five-parameter family. What is open is a proof, or a formal
+counterexample, for the dimension count.
+
+\end{document}
