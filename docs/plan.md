@@ -1077,8 +1077,8 @@ Stage 9:
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, on states and in local observables; one bound for truncation, Trotter error and gauge
-  violation together
+  than two, on states and in local observables without a cutoff; the gauge violation as a third term
+  beside truncation and Trotter error
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1947,8 +1947,28 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/Leakage/LocalObservable.lean`, `Reduction/Digital/TruncatedLocalObservable.lean`,
   `Models/FluxMatter/TruncatedLocalObservable.lean`,
   `Models/SU2Lattice/TruncatedLocalObservable.lean`)
-- [ ] the violation of the Gauss law as a third term of the total error; the error of a local
-  observable under truncation and product formula together
+- [x] truncation errors for diagonal terms that are arbitrary real functions of the configuration,
+  unbounded also within the cutoff, by clipping them and the strong limit
+  (`Net/Leakage/StrongLimit.lean`); quantum numbers that change by several units or by real amounts
+  (`Net/Leakage/StepHeight.lean`)
+- [x] the truncation error of an unbounded local observable, the second question of 2110.06942
+  (line 486), independent of the size of the lattice: the bound of a bounded observable with the
+  largest value within the cutoff, and a term `e^{-2m}`
+  (`ManyBody.IsGeneratedBy.abs_tsum_sub_tsum_truncation_le_of_le`,
+  `Net/Leakage/UnboundedObservable.lean`); the electric energy of a link for `U(1)` and `SU(2)`
+  (`abs_tsum_electricEnergy_sub_le_of_le`)
+- [x] the error of a product formula of any order for a local observable with on-site terms of any
+  size: only their changes under one term enter, not their norms
+  (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le`,
+  `Net/ProductFormula/Conjugation.lean`, `OnSiteObservable.lean`, move to QICLean)
+- [x] truncation and product formula together for a bounded or an unbounded local observable,
+  independent of the size of the lattice, with the cutoff and the number of steps for an error `ε`
+  (`ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le`,
+  `abs_tsum_sub_tsum_formula_pow_le_of_le`, `Net/Leakage/DigitalLocalObservable.lean`), for any
+  gauge group with unitary links (`Reduction/Digital/DigitalLocalObservable.lean`), and for `U(1)`
+  and `SU(2)` with fermions (`Models/FluxMatter/DigitalLocalObservable.lean`,
+  `Models/SU2Lattice/DigitalLocalObservable.lean`)
+- [ ] the violation of the Gauss law as a third term of the total error
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation

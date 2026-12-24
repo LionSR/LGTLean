@@ -102,8 +102,10 @@ theorem isAwayFrom_charge {i : E ⊕ V} (hi : i ∈ X) {A : Module.End ℂ M} {w
     IsAwayFrom b (fluxTerms S τ plaq β hop t) (Sum.elim qE qV)
       (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
       (extendL2 b A) a :=
-  (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_diagonal hA hC
-    fun h1 ↦ Finset.disjoint_left.1 ha (Finset.mem_filter.1 h1).2 hi
+  (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_of_diagonal hA hC
+    fun k j hj ↦ by
+      rw [(integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F).charge_eq i a
+        (fun h1 ↦ Finset.disjoint_left.1 ha (Finset.mem_filter.1 h1).2 hi) k j hj]
 
 omit hc hχ0 hχ hs hd hdX hO hU hU' [Fintype E] in
 /-- **Loop and hopping terms as observables**: a term on links and vertices of `X` is on `X`. -/
@@ -113,6 +115,7 @@ theorem isAwayFrom_fluxTerms {a a' : P ⊕ H} (ha' : termSites plaq hop a' ⊆ X
       (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) f (fluxTermsAt plaq hop)
       (extendL2 b (fluxTerms S τ plaq β hop t a')) a :=
   (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).isAwayFrom_term
+    (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F).charge_eq
     (not_not.2 (ha.mono_right ha'))
 
 /-- **The truncation error of a local observable in lattice gauge theory, independent of the size of
@@ -142,7 +145,7 @@ theorem norm_inner_sub_inner_truncation_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ)
       fun _ _ ↦ rfl) (hχ (.inl e))) (ncard_fluxTermsAt_le plaq hop hs)
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX
-    (fun a ha ↦ hO a (not_not.1 ha)) hμ hx T
+    (fun a ha ↦ (hO a (not_not.1 ha)).of_eq fun i j k hq ↦ by rw [hq]) hμ hx T
 
 /-- **The cutoff for a local observable in lattice gauge theory, independent of the size of the
 lattice.** The error of `LGT.GaugeSystem.IsUnitary.norm_inner_sub_inner_truncation_le` is at most
@@ -165,7 +168,7 @@ theorem norm_inner_sub_inner_truncation_le_of_le {R : ℕ} {x : ℓ²(κ, ℂ)}
       fun _ _ ↦ rfl) (hχ (.inl e))) (ncard_fluxTermsAt_le plaq hop hs)
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX
-    (fun a ha ↦ hO a (not_not.1 ha)) hx hε hR hm hm'
+    (fun a ha ↦ (hO a (not_not.1 ha)).of_eq fun i j k hq ↦ by rw [hq]) hx hε hR hm hm'
 
 omit hO in
 /-- **The truncation error of an unbounded local observable in lattice gauge theory, independent of
@@ -193,6 +196,7 @@ theorem abs_tsum_sub_tsum_truncation_le {w : κ → ℝ}
           ((χ * |T|) ^ (m + 1 + l) / (m + 1 + l)!) ^ 2) * ‖x‖ ^ 2 := by
   classical
   have hT := h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD
+  have hq := integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU'
   exact hU.abs_tsum_sub_tsum_truncation_le (R := R) (n := s) (g := s * χ)
     (t₀ := {a | ¬Disjoint (termSites plaq hop a) X}) hT hU' hχ0
@@ -201,7 +205,7 @@ theorem abs_tsum_sub_tsum_truncation_le {w : κ → ℝ}
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX hΓ0 hΓ hw
     (fun e he a ha h1 ↦ Finset.disjoint_left.1 h1 ((mem_fluxTermsAt_iff plaq hop).1 ha) (hY e he))
-    (fun a ha l j hj ↦ hwX j l fun i hi ↦ hT.charge_eq i a (fun h1 ↦
+    (fun a ha l j hj ↦ hwX j l fun i hi ↦ hq.charge_eq i a (fun h1 ↦
       Finset.disjoint_left.1 (not_not.1 ha) (Finset.mem_filter.1 h1).2 hi) l j hj) hμ hx T hsum
 
 omit hO in
@@ -228,6 +232,7 @@ theorem abs_tsum_sub_tsum_truncation_le_of_le {w : κ → ℝ}
       (ε * Γ (k + m) + 2 * Y.card * Real.exp (-(2 * (m + 1))) * Γ (k + (m + 1))) * ‖x‖ ^ 2 := by
   classical
   have hT := h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD
+  have hq := integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU'
   exact hU.abs_tsum_sub_tsum_truncation_le_of_le (R := R) (n := s) (g := s * χ)
     (t₀ := {a | ¬Disjoint (termSites plaq hop a) X}) hT hU' hχ0
@@ -236,7 +241,7 @@ theorem abs_tsum_sub_tsum_truncation_le_of_le {w : κ → ℝ}
     (fun a a' haa ↦ fun h1 ↦ haa h1.symm) (by positivity)
     (sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs) hd hdX hΓ0 hΓ hw
     (fun e he a ha h1 ↦ Finset.disjoint_left.1 h1 ((mem_fluxTermsAt_iff plaq hop).1 ha) (hY e he))
-    (fun a ha l j hj ↦ hwX j l fun i hi ↦ hT.charge_eq i a (fun h1 ↦
+    (fun a ha l j hj ↦ hwX j l fun i hi ↦ hq.charge_eq i a (fun h1 ↦
       Finset.disjoint_left.1 (not_not.1 ha) (Finset.mem_filter.1 h1).2 hi) l j hj) hx hε hR hm hm'
     hK hKm
 

@@ -575,7 +575,7 @@ namespace ChargeTerms
 variable {κ M τ I ι : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
   {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
   {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
-  {rel : τ → τ → Prop} (h : ChargeTerms b D T c ω q F r f s rel)
+  {rel : τ → τ → Prop} (h : ChargeTerms b D T c ω r f s rel)
 
 include h
 
@@ -588,9 +588,10 @@ theorem extendL2_mem_centralizer_influenceSet {a a' : τ} (haa : ¬rel a a') :
     rw [← extendL2_mul (h.nonneg _) (h.bounded _) (h.bounded _),
       ← extendL2_mul (h.nonneg _) (h.bounded _) (h.bounded _), (h.commute a a' haa).eq]
   · rw [extendL2_toL2 (h.bounded a'), toL2_apply] at hj
-    rw [h.eq_charge, h.eq_charge, h.charge_eq i a' (h.notMem_charge a a' haa i hi) k j hj]
+    rw [h.energy_eq i a' (h.notMem_energy a a' haa i hi) k j hj]
 
-variable {σ : I → ℝ} (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i) [Fintype I] [Fintype τ]
+variable (hq : IntegerCharges b T ω q F r) {σ : I → ℝ}
+  (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i) [Fintype I] [Fintype τ]
   (hF : ∀ i, BddBelow (Set.range (F i)) ∨ ∃ B : ℤ, ∀ k, |q i k| ≤ B)
   {U W : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
   (hW : IsGeneratedBy b W (∑ a, T a)) {χ : I → ℝ} (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ i)
@@ -605,7 +606,7 @@ private theorem adj_fromRel {a a' : τ} (haa : rel a a') :
   · exact .inl h1
   · exact .inr ((SimpleGraph.fromRel_adj _ _ _).2 ⟨Ne.symm h1, .inl haa⟩)
 
-include hσ hF hU hW hχ hg hg0 hμ hO
+include hq hσ hF hU hW hχ hg hg0 hμ hO
 
 /-- **The first-order product formula in a local observable for functions of integer charges,
 without a cutoff.** Let `H = ∑_i F_i(q_i) + ∑_a T_a` as in
@@ -626,13 +627,13 @@ theorem norm_inner_lieStep_iterate_sub_le
         ChargeSteps.lieMoment b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ x t i) *
           (|t| ^ 2 / N) := by
   classical
-  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  obtain ⟨α, A, hα, hA, hrel⟩ := hq.exists_relative_bound hσ hF
   have hw := isSlowWeight_distWeight (Γ := SimpleGraph.fromRel rel) hμ S₀
   rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
-  exact (h.chargeSteps hσ).norm_inner_lieStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl)
+  exact (hq.chargeSteps hσ).norm_inner_lieStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl)
     (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ by
       have h1 : ¬rel a a' := by simpa using ha
-      exact ⟨(h.commute a a' h1).symm, h.notMem_charge a a' h1⟩)
+      exact ⟨(h.commute a a' h1).symm, h.notMem_energy a a' h1⟩)
     hα hA hrel hU hw.nonneg (by positivity)
     (sum_mul_distWeight_le hμ (fun a a' ha ↦ adj_fromRel (Finset.mem_filter.1 ha).2) h.nonneg hg)
     (commutantDist_le_mul_weight hw.nonneg (S₀ := S₀) (fun a ha ↦ hw.one_le a ha) hO) hχ x t hN
@@ -656,13 +657,13 @@ theorem norm_inner_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {S : ℝ
           (2 * (Real.exp μ * g) * (2 * |t|)) i *
         ChargeSteps.strangMoment b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ L S
           (2 * (Real.exp μ * g)) x t i) * (|t| ^ 3 / N ^ 2) := by
-  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  obtain ⟨α, A, hα, hA, hrel⟩ := hq.exists_relative_bound hσ hF
   have hw := isSlowWeight_distWeight (Γ := SimpleGraph.fromRel rel) hμ S₀
   rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
-  refine (h.chargeSteps hσ).norm_inner_strangStep_iterate_sub_le h.isDiagonalAddTerms
+  refine (hq.chargeSteps hσ).norm_inner_strangStep_iterate_sub_le h.isDiagonalAddTerms
     (fun _ ↦ rfl) (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ by
       have h1 : ¬rel a a' := by simpa using ha
-      exact ⟨(h.commute a a' h1).symm, h.notMem_charge a a' h1⟩)
+      exact ⟨(h.commute a a' h1).symm, h.notMem_energy a a' h1⟩)
     hα hA hrel hU hw.nonneg (by positivity)
     (sum_mul_distWeight_le hμ (fun a a' ha ↦ adj_fromRel (Finset.mem_filter.1 ha).2) h.nonneg hg)
     (commutantDist_le_mul_weight hw.nonneg (S₀ := S₀) (fun a ha ↦ hw.one_le a ha) hO) hχ hL hS hS0

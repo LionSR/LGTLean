@@ -186,6 +186,7 @@ import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.StrongCoupling
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.Trotter
+import LGTLean.Models.FluxMatter.DigitalLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.UntruncatedLocalObservable
@@ -235,6 +236,7 @@ import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
 import LGTLean.Models.SU2Lattice.Trotter
+import LGTLean.Models.SU2Lattice.DigitalLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
@@ -302,12 +304,16 @@ import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.DiagonalEnd
+import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
+import LGTLean.Net.Leakage.StepHeight
+import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
 import LGTLean.Net.Leakage.Truncation
+import LGTLean.Net.Leakage.UnboundedObservable
 import LGTLean.Net.LocalSchriefferWolff.Conservation
 import LGTLean.Net.LocalSchriefferWolff.Driven
 import LGTLean.Net.LocalSchriefferWolff.Exponential
@@ -324,6 +330,7 @@ import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
 import LGTLean.Net.ProductFormula.CommutatorScaling
+import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
 import LGTLean.Net.ProductFormula.GeneratorGraph
@@ -332,6 +339,7 @@ import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.ProductFormula.MomentGrowth
+import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.Unbounded
@@ -491,6 +499,7 @@ import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.TrotterLocalObservable
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterSplitting
+import LGTLean.Reduction.Digital.DigitalLocalObservable
 import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond

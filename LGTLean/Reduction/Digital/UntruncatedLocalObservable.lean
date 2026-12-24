@@ -107,7 +107,8 @@ theorem charge_mem_centralizer {i : E ⊕ V} {w : ℤ → ℝ} {C : ℝ} (hC : 0
         (fun i ↦ Finset.univ.filter fun a ↦ i ∈ termSites plaq hop a) a) := by
   have hc := h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD
   exact diagonalEnd_mem_centralizer_influenceSet hC (fun k ↦ hw _) (hc.bounded a) fun k j hj ↦ by
-    rw [hc.charge_eq i a (by simpa using ha) k j hj]
+    rw [(integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F).charge_eq i a
+      (by simpa using ha) k j hj]
 
 end Observables
 
@@ -150,7 +151,8 @@ theorem norm_inner_lieStep_iterate_sub_le
         ChargeSteps.lieMoment b _ (fun i k ↦ centralDiff (F i) (Sum.elim qE qV i k)) σ χ x T i) *
           (|T| ^ 2 / N) := by
   have hc := h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD
-  exact hc.norm_inner_lieStep_iterate_sub_le hσ
+  exact hc.norm_inner_lieStep_iterate_sub_le
+    (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F) hσ
     (by rintro (e | v); exacts [.inl (hE e), .inr ⟨B, hV v⟩]) hU hW hχ
     (sum_not_disjoint_le plaq hop hc.nonneg (fun i ↦ (hχ i).trans (hχ₀ i)) hχ0 hs)
     (by positivity) hμ hO x T hN
@@ -176,7 +178,8 @@ theorem norm_inner_strangStep_iterate_sub_le {σ₀ : ℝ}
           (2 * (Real.exp μ * (s * χ₀))) x T i) * (|T| ^ 3 / N ^ 2) := by
   classical
   have hc := h.chargeTerms (hqE 0) hqE hqV plaq β hop t hplaq hhop hne hD
-  exact hc.norm_inner_strangStep_iterate_sub_le hσ
+  exact hc.norm_inner_strangStep_iterate_sub_le
+    (integerCharges (τ := τ) hqE hqV plaq β hop t hplaq hhop hne F) hσ
     (by rintro (e | v); exacts [.inl (hE e), .inr ⟨B, hV v⟩]) hU hW hχ
     (sum_not_disjoint_le plaq hop hc.nonneg (fun i ↦ (hχ i).trans (hχ₀ i)) hχ0 hs)
     (by positivity) hμ hO (fun a ↦ by simpa using hs a) (fun a ↦ by simpa using hσ₀ a) hσ0 x T hN

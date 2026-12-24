@@ -98,23 +98,26 @@ theorem sq_centralDiff_le {F : ℤ → ℝ} {σ C : ℝ} (hσ : ∀ n, |halfSeco
 
 /-! ### The product formulas -/
 
-namespace ChargeTerms
+section Formulas
 
 variable {κ M τ I ι : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
   {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
   {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
-  {rel : τ → τ → Prop} (h : ChargeTerms b D T c ω q F r f s rel) {σ : I → ℝ}
-  (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i)
+  {rel : τ → τ → Prop}
 
-include h hσ
+namespace IntegerCharges
+
+variable (hq : IntegerCharges b T ω q F r) {σ : I → ℝ}
+  (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i)
+include hq hσ
 
 /-- **The terms change the energy of a charge with the central difference as derivative.** -/
 theorem chargeSteps : ChargeSteps b T ω (fun i k ↦ centralDiff (F i) (q i k)) σ r := by
-  have h1 : ω = fun i k ↦ F i (q i k) := funext fun i ↦ funext fun k ↦ h.eq_charge i k
+  have h1 : ω = fun i k ↦ F i (q i k) := funext fun i ↦ funext fun k ↦ hq.eq_charge i k
   rw [h1]
-  exact chargeSteps_int (fun i a _ ↦ h.charge_le i a) h.charge_eq hσ
+  exact chargeSteps_int (fun i a _ ↦ hq.charge_le i a) hq.charge_eq hσ
 
-omit h in
+omit hq in
 private theorem exists_sq_centralDiff_le [Finite I]
     (hF : ∀ i, BddBelow (Set.range (F i)) ∨ ∃ B : ℤ, ∀ k, |q i k| ≤ B) :
     ∃ α C : ℝ, 0 ≤ α ∧ 0 ≤ C ∧ ∀ i k, -C ≤ F i (q i k) ∧
@@ -164,14 +167,21 @@ theorem exists_relative_bound : ∃ α A : ℝ, 0 ≤ α ∧ 0 ≤ A ∧
     Finset.single_le_sum (f := fun i ↦ F i (q i k) + C)
       (fun j _ ↦ by linarith [(h1 j k).1]) (Finset.mem_univ i)
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h2
-  have h3 : ∑ i, ω i k = ∑ i, F i (q i k) := Finset.sum_congr rfl fun i _ ↦ h.eq_charge i k
+  have h3 : ∑ i, ω i k = ∑ i, F i (q i k) := Finset.sum_congr rfl fun i _ ↦ hq.eq_charge i k
   rw [← h3] at h2
   refine add_le_add_left (mul_le_mul_of_nonneg_left ?_ hα) _
   linarith [le_abs_self (∑ i, ω i k)]
 
-variable [Fintype τ] {U W : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
+end IntegerCharges
+
+namespace ChargeTerms
+
+variable (h : ChargeTerms b D T c ω r f s rel) (hq : IntegerCharges b T ω q F r) {σ : I → ℝ}
+  (hσ : ∀ i n, |halfSecondDiff (F i) n| ≤ σ i) [Fintype I]
+  (hF : ∀ i, BddBelow (Set.range (F i)) ∨ ∃ B : ℤ, ∀ k, |q i k| ≤ B)
+  [Fintype τ] {U W : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a))
   (hW : IsGeneratedBy b W (∑ a, T a)) {χ : I → ℝ} (hχ : ∀ i, ∑ a ∈ r i, c a ≤ χ i)
-include hU hW hχ
+include h hq hσ hF hU hW hχ
 
 /-- **The first-order product formula for functions of integer charges, without a cutoff.** Let
 `H = ∑_i F_i(q_i) + ∑_a T_a`, where the terms `a ∈ r_i` change the charge `q_i` by at most one and
@@ -185,10 +195,10 @@ theorem norm_lieStep_iterate_sub_le (x : (diagonalFlow fun k ↦ ∑ i, ω i k).
         U t x.val.1‖ ≤
       ChargeSteps.lieConstant b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ x t *
         (|t| ^ 2 / N) := by
-  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  obtain ⟨α, A, hα, hA, hrel⟩ := hq.exists_relative_bound hσ hF
   rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
-  exact (h.chargeSteps hσ).norm_lieStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl) hα hA hrel
-    hU hχ x t hN
+  exact (hq.chargeSteps hσ).norm_lieStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl) hα hA
+    hrel hU hχ x t hN
 
 open scoped Classical in
 /-- **The symmetric second-order product formula for functions of integer charges, without a
@@ -206,15 +216,17 @@ theorem norm_strangStep_iterate_sub_le {L : ℕ} {S : ℝ}
           U t x.val.1‖ ≤
       ChargeSteps.strangConstant b _ (fun i k ↦ centralDiff (F i) (q i k)) σ χ L S g x t *
         (|t| ^ 3 / N ^ 2) := by
-  obtain ⟨α, A, hα, hA, hrel⟩ := h.exists_relative_bound hσ hF
+  obtain ⟨α, A, hα, hA, hrel⟩ := hq.exists_relative_bound hσ hF
   rw [h.isDiagonalAddTerms.eq_boundedFlow hW]
-  refine (h.chargeSteps hσ).norm_strangStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl) hα hA
-    hrel hU hχ hL hS hS0 (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ ?_) hg hg0
+  refine (hq.chargeSteps hσ).norm_strangStep_iterate_sub_le h.isDiagonalAddTerms (fun _ ↦ rfl) hα
+    hA hrel hU hχ hL hS hS0 (rel := fun a ↦ Finset.univ.filter (rel a)) (fun a a' ha ↦ ?_) hg hg0
     x t hN
   have h1 : ¬rel a a' := by simpa using ha
-  exact ⟨(h.commute a a' h1).symm, h.notMem_charge a a' h1⟩
+  exact ⟨(h.commute a a' h1).symm, h.notMem_energy a a' h1⟩
 
 end ChargeTerms
+
+end Formulas
 
 end ManyBody
 

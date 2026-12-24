@@ -788,9 +788,9 @@ private theorem norm_conj_pow_sub_le_aux [Fintype κ] (hg0 : 0 ≤ g) (hδ0 : 0 
   field_simp
 
 /-- **The error of a product formula on one observable, with on-site terms of any size, in a
-complete normed algebra.** Let the parts be `A_k = ∑_{grpD i = k} D_i + ∑_{grp a = k} h_a`, with every
-`e^{uA_k}`, `u` real, a contraction, and let the `D_i` commute. Let `P_a` be sets of elements of
-norm at most `c_a` that contain `h_a`, commute with the `h_b` unless `r a b`, are invariant under
+complete normed algebra.** Let the parts be `A_k = ∑_{grpD i = k} D_i + ∑_{grp a = k} h_a`, with
+every `e^{uA_k}`, `u` real, a contraction, and let the `D_i` commute. Let `P_a` be sets of elements
+of norm at most `c_a` that contain `h_a`, commute with the `h_b` unless `r a b`, are invariant under
 the conjugation by the exponentials of the sums `∑_{grpD i = k} D_i`, and contain an element `C`
 with `[D_{i_1}, … [D_{i_n}, h_a]] = ∏_j d_{a,i_j} C` for every word. Let `r` be symmetric,
 `∑_{b : r a b} c_b ≤ g` and `∑_i d_{a,i} ≤ δ`. For a product formula of order `p ≥ 1` with
