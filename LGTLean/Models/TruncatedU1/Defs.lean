@@ -139,30 +139,8 @@ omit [Fintype V] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e
 bounded by `f`. -/
 theorem abs_divergence_flux_le (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {f : ℕ}
     (hf : ∀ e x, |(F e).flux x| ≤ f) {g : ℕ} {v : V} (hg : #{e | v ∈ Λ.linkEnds e} ≤ g)
-    (q : ∀ e, X e) : |Λ.divergence (fun e ↦ (F e).flux (q e)) v| ≤ g * f := by
-  have h1 : Λ.divergence (fun e ↦ (F e).flux (q e)) v = ∑ e with v ∈ Λ.linkEnds e,
-      ((if Λ.src e = v then (F e).flux (q e) else 0) -
-        if Λ.dst e = v then (F e).flux (q e) else 0) := by
-    rw [Lattice.divergence, ← sum_sub_distrib]
-    refine (sum_filter_of_ne fun e _ h ↦ ?_).symm
-    rw [Λ.mem_linkEnds]
-    by_contra hne
-    push Not at hne
-    exact h (by rw [ite_eq_right hne.1.symm, ite_eq_right hne.2.symm, sub_self])
-  rw [h1]
-  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_card_nsmul _ _ (f : ℤ) fun e _ ↦ ?_).trans ?_)
-  · have h2 := hf e (q e)
-    have h3 := abs_nonneg ((F e).flux (q e))
-    by_cases hs : Λ.src e = v
-    · rw [ite_eq_left hs, ite_eq_right fun hd ↦ hloop e (hs.trans hd.symm), sub_zero]
-      exact h2
-    · rw [ite_eq_right hs, zero_sub, abs_neg]
-      split_ifs
-      · exact h2
-      · rw [abs_zero]
-        exact h3.trans h2
-  · rw [nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hg) (Nat.cast_nonneg f)
+    (q : ∀ e, X e) : |Λ.divergence (fun e ↦ (F e).flux (q e)) v| ≤ g * f :=
+  Λ.abs_divergence_le hloop (fun e ↦ hf e (q e)) hg
 
 omit [Fintype V] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in
 /-- **The values of the generator at a vertex differ by at most `2 g f + 1`** if at most `g` links

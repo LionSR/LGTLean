@@ -163,6 +163,9 @@ import LGTLean.Models.FluxMatter.FluxCutoff
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
+import LGTLean.Models.FluxMatter.GaussProtection
+import LGTLean.Models.FluxMatter.GaussProtectionEnergy
+import LGTLean.Models.FluxMatter.GaussProtectionResonance
 import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.Leakage
 import LGTLean.Models.FluxMatter.MatterElimination
@@ -238,8 +241,16 @@ import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Net.BasisInner
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.ConnectedColouring
+import LGTLean.Net.FlowComparison
 import LGTLean.Net.LadderPhase
+import LGTLean.Net.Leakage.EnergyBound
+import LGTLean.Net.Leakage.Resonance
+import LGTLean.Net.Leakage.Window
+import LGTLean.Net.Leakage.WindowNet
+import LGTLean.Net.LiebRobinson
+import LGTLean.Net.LightCone
 import LGTLean.Net.LocalNet
+import LGTLean.Net.LocalSchriefferWolff.LocalObservables
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OrthonormalCoordinateBasis
@@ -423,6 +434,8 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.DressedHop
+import LGTLean.Reduction.GaussPenaltyObservables
+import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.SiteResolution

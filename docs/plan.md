@@ -1865,8 +1865,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the driven version of 1509.05386 (`thm: main`, slow heating) for bounded measurable periodic
   drives on any net, through the same recursion (`Net/PeriodicFunctions.lean`,
   `Net/DrivenEvolution.lean`, `Net/LocalSchriefferWolff/Driven.lean`)
-- [ ] infinite sets of sites, local observables under a drive (1509.05386, `prop: local approx`),
-  bounds for `U(1)` uniform in the flux cutoff
+- [x] Lieb–Robinson bounds with an explicit light cone for interactions with exponential decay on any
+  net (`Net/LiebRobinson.lean`, `Net/LightCone.lean`), and local observables under a drive
+  (1509.05386, `prop: local approx`) and under a static protection in corrected form
+  (`Net/LocalSchriefferWolff/LocalObservables.lean`, `Reduction/GaussPenaltyObservables.lean`)
+- [x] protection of the Gauss law of `U(1)` with unbounded flux: linear penalty for states of bounded
+  flux without a truncation, from a general theorem for any net with a height function
+  (`Net/Leakage/Window.lean`, `WindowNet.lean`, `Reduction/GaussPenaltyWindow.lean`,
+  `Models/FluxMatter/GaussProtection.lean`); quadratic penalty for all times by conservation of
+  energy (`Net/Leakage/EnergyBound.lean`, `Models/FluxMatter/GaussProtectionEnergy.lean`); the
+  threshold of the linear penalty must grow with the flux (`Net/Leakage/Resonance.lean`,
+  `Models/FluxMatter/GaussProtectionResonance.lean`)
+- [ ] infinite sets of sites; the electric energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left

@@ -8,11 +8,11 @@
 
 \title{Protection of the Gauss Law of $U(1)$ with a Cutoff of the Flux}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -25,7 +25,7 @@ and with the ideal Hamiltonian (line 165).
 
 \section{Restriction}
 
-The Lean statements for $U(1)$ require a link space with finitely many basis
+The first Lean statements for $U(1)$ (\texttt{Models/TruncatedU1}) require a link space with finitely many basis
 states and a link variable of norm at most one. This covers links with two
 states, as in the example of the source (written there after a particle--hole
 transformation of every second site), and the Kogut--Susskind Hamiltonian truncated to the
@@ -42,11 +42,66 @@ $J(\kappa_0)$ of the Hamiltonian at a vertex and the norm $\|Q_v\|$ in
 are infinite. With the cutoff, $J(\kappa_0)$ grows like $f^2$, and the
 coefficients satisfy $1\le c_v\le(2gf+2)^{N-1}$ for a lattice of degree $g$.
 
-\section{Elimination plan}
+\section{Unbounded flux}
 
-The electric term is gauge invariant and commutes with every $Q_v$, so a
-statement uniform in the cutoff requires the iteration in the interaction
-picture of the electric term, or on states of bounded energy. Neither is done
-in the source.
+The restriction is removed for states of bounded flux
+(\texttt{Models/FluxMatter/GaussProtection.lean}). Let the state $x$ have
+fluxes $|E_e-\ell_e|\le rk$ for a background flux $\ell$, and let every term
+change the flux of a link by at most $r$. The theory restricted to the window
+$|E_e-\ell_e|\le w=r(k+m)$ is protected as above, and the evolution leaves the
+window with an amplitude
+\begin{equation}
+  \varepsilon_m(t)\le\sqrt{|E|}\,\frac{(\chi|t|)^{m+1}}{(m+1)!}
+  +|E|\,\frac{(\chi|t|)^{m+2}}{(m+2)!},
+\end{equation}
+where $\chi$ is the strength of the terms that change the flux of one link.
+It suffices that $m+1\ge e^2\chi|t|$ and $m+1\ge\ln(2|E|/\varepsilon)$. The
+number of links enters only through the logarithm. The electric energy enters
+through its variation on the window,
+\begin{equation}
+  \tfrac{g^2}{2}\bigl|l^2-\ell^2\bigr|\le\tfrac{g^2}{2}(2|\ell|w+w^2),
+  \qquad |l-\ell|\le w .
+\end{equation}
+Hence the threshold of $\lambda$ grows linearly in the background flux. Since
+$w$ grows like $\chi|t|$, the condition on $\lambda$ also limits the time to
+$|t|\lesssim\chi^{-1}\sqrt{\lambda}/g$.
+
+\section{The growth with the flux is necessary}
+
+Let the link $e$ point from $x$ to $y$, and let the perturbation be
+$\delta(|l\rangle\langle l+1|+|l+1\rangle\langle l|)$ on $e$. Its transition
+changes the energy $\lambda\sum_vc_vQ_v+\frac{g^2}{2}\sum_eE_e^2$ by
+$\lambda(c_x-c_y)+g^2(l+\frac12)$. For $c_x\ne c_y$ this vanishes for
+arbitrarily large $\lambda$ with $|l|$ of order $\lambda/g^2$. Then a state of
+flux $l$ is mapped after the time $\pi/(2\delta)$ to a state in which $Q_x$
+has increased by one, however small $\delta$ is
+(\texttt{Models/FluxMatter/GaussProtectionResonance.lean}). No threshold for
+$\lambda$ that is uniform in the flux exists for coefficients that distinguish
+the ends of a link.
+
+\section{A bound for all times}
+
+For the quadratic penalty $\lambda\sum_v(Q_v-n_v)^2$ the conservation of energy
+gives, for states with $Q_v=n_v$ and electric and mass energy at most $e_0$,
+\begin{equation}
+  \lambda\sum_v\|(1-P_v)e^{-itH}x\|^2\le
+  \Bigl(e_0+e_1+2\sum_a\|T_a\|\Bigr)\|x\|^2
+\end{equation}
+at all times, where $-e_1$ is a lower bound of the electric and mass energy and
+the $T_a$ are the other terms
+(\texttt{Models/FluxMatter/GaussProtectionEnergy.lean}). The mean violation for
+each vertex is of order $1/\lambda$, uniformly in the volume, the time and the
+flux.
+
+\section{What a further iteration could improve}
+
+The electric energy commutes with every $Q_v$. If the iteration treats it as a
+derivation and not as a part of the perturbation, only its commutators
+with the terms that change the flux enter; these are linear in the flux, of
+order $g^2(|\ell|+w)$, and the factor $w$ in $w^2$ is saved. The commutators of
+later steps involve the products of several terms, which change the flux by a
+larger amount, so that the local norms must also be graded by the change of the
+flux. This is not done; the resonance above shows that a linear
+growth remains in any case.
 
 \end{document}

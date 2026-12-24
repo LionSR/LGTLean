@@ -107,8 +107,28 @@ theorem penalty_of_terms (hT : ∀ i, (T i).Nonempty) {J lam : ℝ} (hJ0 : 0 ≤
 a class `P` of regions that is closed under unions of regions that meet. If the integer
 coefficients `c` separate the values of `G_v` on the regions of this class with at most `R` sites
 that contain `v`, `n ≥ 1`, `n ln 2 ≤ κ' (R + 1)` and `λ ≥ n λ₁`, `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`,
-then
-`‖τ_t(G_v) - G_v‖ ≤ 2 ‖G_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} J)` for all `t`. -/
+then for every `K` in the region `{v}` that commutes with all operators commuting with `G_v`
+`‖τ_t(K) - K‖ ≤ 2 ‖K‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} J)` for all `t`. -/
+theorem linear_protection_of_terms_of_commute (hh : ∀ i, h i ∈ 𝔄.region (T i)) {κ₀ κ' lam J : ℝ}
+    {n R : ℕ} (hl : 0 < lam) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n) (hJ0 : 0 ≤ J)
+    (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+    (hlam : n * energyScale J κ₀ κ' ≤ lam) (hR : n * Real.log 2 ≤ κ' * (R + 1))
+    {P : Finset V → Prop} (hP : ∀ i, P (T i))
+    (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂)) {c : V → ℤ} {v : V}
+    (hsep : ∀ Z, P Z → v ∈ Z → #Z ≤ R → Separates G (fun u ↦ (c u : ℝ)) Z v) {K : A}
+    (hK : K ∈ 𝔄.region {v}) (hKG : ∀ X, Commute X (G v) → Commute X K) (t : ℝ) :
+    ‖flow (lam • ∑ u, (c u : ℝ) • G u + ∑ i, h i) t K - K‖ ≤
+      2 * ‖K‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') + 5 * |t| * (1 / 2) ^ n * J) := by
+  have h2 : localNorm κ₀ (gather T h) ≤ J := localNorm_gather_le hJ0 hJ
+  have h3 : protectionScale (gather T h) κ₀ κ' ≤ energyScale J κ₀ κ' := energyScale_mono h2 hκ
+  have h1 := hG.linear_protection (isLocal_gather hh) hs hl hκ' hκ hn
+    ((mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _)).trans hlam)
+    hR (supportedOn_gather hP h) hPu hsep hK hKG t
+  rw [total_gather] at h1
+  refine h1.trans ?_
+  gcongr
+
+/-- The linear protection for a Hamiltonian given by local terms, for the Gauss law itself. -/
 theorem linear_protection_of_terms (hh : ∀ i, h i ∈ 𝔄.region (T i)) {κ₀ κ' lam J : ℝ} {n R : ℕ}
     (hl : 0 < lam) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀) (hn : 0 < n) (hJ0 : 0 ≤ J)
     (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
@@ -117,15 +137,9 @@ theorem linear_protection_of_terms (hh : ∀ i, h i ∈ 𝔄.region (T i)) {κ�
     (hPu : ∀ Z₁ Z₂, P Z₁ → P Z₂ → ¬Disjoint Z₁ Z₂ → P (Z₁ ∪ Z₂)) {c : V → ℤ} {v : V}
     (hsep : ∀ Z, P Z → v ∈ Z → #Z ≤ R → Separates G (fun u ↦ (c u : ℝ)) Z v) (t : ℝ) :
     ‖flow (lam • ∑ u, (c u : ℝ) • G u + ∑ i, h i) t (G v) - G v‖ ≤
-      2 * ‖G v‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') + 5 * |t| * (1 / 2) ^ n * J) := by
-  have h2 : localNorm κ₀ (gather T h) ≤ J := localNorm_gather_le hJ0 hJ
-  have h3 : protectionScale (gather T h) κ₀ κ' ≤ energyScale J κ₀ κ' := energyScale_mono h2 hκ
-  have h1 := hG.linear_protection (isLocal_gather hh) hs hl hκ' hκ hn
-    ((mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _)).trans hlam)
-    hR (supportedOn_gather hP h) hPu hsep (hG.mem_region v) (fun _ hX ↦ hX) t
-  rw [total_gather] at h1
-  refine h1.trans ?_
-  gcongr
+      2 * ‖G v‖ * (energyScale J κ₀ κ' / lam * Real.exp (κ₀ - κ') + 5 * |t| * (1 / 2) ^ n * J) :=
+  hG.linear_protection_of_terms_of_commute hs hh hl hκ' hκ hn hJ0 hJ hlam hR hP hPu hsep
+    (hG.mem_region v) (fun _ hX ↦ hX) t
 
 end IsGaussFamily
 
