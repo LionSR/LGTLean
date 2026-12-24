@@ -146,6 +146,42 @@ variable {M : Type*} [AddCommGroup M] [Module ℂ M]
 
 namespace IsCompactResolvent
 
+/-- **Change of the space**: a compact resolvent is transported by a linear equivalence of the
+vector spaces and a unitary map of the Hilbert spaces. -/
+theorem congr {𝓗' : Type*} [NormedAddCommGroup 𝓗'] [InnerProductSpace ℂ 𝓗'] {M' : Type*}
+    [AddCommGroup M'] [Module ℂ M'] {J : M →ₗ[ℂ] 𝓗} {T : Module.End ℂ M} {s : ℝ} {R : 𝓗 →L[ℂ] 𝓗}
+    (h : IsCompactResolvent J T s R) (e : M ≃ₗ[ℂ] M') (W : 𝓗 ≃ₗᵢ[ℂ] 𝓗') {J' : M' →ₗ[ℂ] 𝓗'}
+    {T' : Module.End ℂ M'} (hJ : ∀ x, J' (e x) = W (J x)) (hT : ∀ x, T' (e x) = e (T x)) :
+    IsCompactResolvent J' T' s
+      ((W.toContinuousLinearEquiv : 𝓗 →L[ℂ] 𝓗').comp
+        (R.comp (W.symm.toContinuousLinearEquiv : 𝓗' →L[ℂ] 𝓗))) where
+  isCompactOperator := (h.isCompactOperator.comp_clm _).clm_comp _
+  isSymmetric x y := by
+    change ⟪W (R (W.symm x)), y⟫_ℂ = ⟪x, W (R (W.symm y))⟫_ℂ
+    rw [← W.symm.inner_map_map (W _) y, W.symm_apply_apply, h.inner_apply,
+      ← W.inner_map_map (W.symm x), W.apply_symm_apply]
+  re_inner_nonneg y := by
+    change 0 ≤ (⟪y, W (R (W.symm y))⟫_ℂ).re
+    rw [← W.symm.inner_map_map y, W.symm_apply_apply]
+    exact h.re_inner_nonneg _
+  apply_add x := by
+    obtain ⟨x, rfl⟩ := e.surjective x
+    change W (R (W.symm _)) = _
+    rw [hT, hJ, hJ, ← map_smul, ← map_add, W.symm_apply_apply, h.apply_add]
+  denseRange_embedding := by
+    have h1 : (J' : M' → 𝓗') = W ∘ J ∘ e.symm := funext fun x ↦ by
+      rw [Function.comp_apply, Function.comp_apply, ← hJ, e.apply_symm_apply]
+    rw [h1]
+    rw [DenseRange, Set.range_comp, e.symm.surjective.range_comp]
+    exact W.surjective.denseRange.dense_image W.continuous h.denseRange_embedding
+  denseRange_add := by
+    have h1 : (fun x ↦ J' (T' x) + (s : ℂ) • J' x) =
+        W ∘ (fun x ↦ J (T x) + (s : ℂ) • J x) ∘ e.symm := funext fun x ↦ by
+      obtain ⟨x, rfl⟩ := e.surjective x
+      simp only [Function.comp_apply, e.symm_apply_apply, hT, hJ, map_add, map_smul]
+    rw [h1, DenseRange, Set.range_comp, e.symm.surjective.range_comp]
+    exact W.surjective.denseRange.dense_image W.continuous h.denseRange_add
+
 variable {J : M →ₗ[ℂ] 𝓗} {T : Module.End ℂ M} {s : ℝ} {R : 𝓗 →L[ℂ] 𝓗}
   (h : IsCompactResolvent J T s R)
 
