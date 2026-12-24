@@ -1,0 +1,106 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Parent Hamiltonian and the Gapless Points of the Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{open}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. The state is a product over pairs of momenta of
+$(\alpha(k)+\beta(k)\psi_k^\dagger\psi_{-k}^\dagger)|\Omega\rangle$. Its parent
+Hamiltonian (\texttt{ham1}, lines 730--738) contains the pairing term
+\begin{equation}
+  \sum_{\mathbf x,\mathbf x'}\bigl(\hat\Delta_0(\mathbf x'-\mathbf x)
+  \psi^\dagger_{\mathbf x}\psi^\dagger_{\mathbf x'}+\mathrm{H.c.}\bigr),
+\end{equation}
+and lines 1047--1050 give the coefficients ``up to a constant'' as
+\begin{equation}
+  R_0(\mathbf k)=|\alpha(\mathbf k)|^2-|\beta(\mathbf k)|^2,\qquad
+  \Delta_0(\mathbf k)=2\overline{\alpha}(\mathbf k)\beta(\mathbf k).
+\end{equation}
+Statement \texttt{th:dispersion} (line 991) says that the dispersion relation
+$\mathcal D(k)=\det(D-G_{\mathrm{in}}(k))$ is proportional to
+$E(k)=|\alpha(k)|^2+|\beta(k)|^2$. On the gapless points the source says (lines
+1064--1074) that band touching points may only exist for the unpaired momenta,
+that $E(k)=0$ for some $k$ if and only if $\alpha_0=0$ or $\alpha_\pi=0$, with
+$\alpha_0=(1-(y+z)^2)^2(1-(y-z)^2)^2$ and $\alpha_\pi=(1-y^2+z^2)^4$, and that
+``these results hold also for complex values of $y$ and $z$''.
+
+\section{Deviation}
+
+\emph{The sign of the pairing term.} The state is annihilated by
+$A_k=\alpha(k)\psi_k-\beta(k)\psi^\dagger_{-k}$, and
+\begin{equation}
+  2\sum_kA_k^\dagger A_k-\sum_kE(k)=\sum_k\Bigl(R_0(k)
+  (\psi_k^\dagger\psi_k-\psi_{-k}\psi_{-k}^\dagger)
+  -\Delta_0(k)\psi_k^\dagger\psi_{-k}^\dagger
+  -\overline{\Delta_0(k)}\psi_{-k}\psi_k\Bigr).
+\end{equation}
+The pairing term has the opposite sign to the printed one. The Hamiltonian with
+the printed sign has the ground state with $-\beta$ in place of $\beta$. The two
+are related by $\psi\mapsto i\psi$ and have the same spectrum.
+
+\emph{Gapless points for real parameters.} Put $a=\cos k_1$, $b=\cos k_2$,
+$p=(1+y)^2-z^2$, $q=(1-y)^2-z^2$, $r=1-y^2+z^2$. Then
+\begin{equation}
+\begin{split}
+  \alpha={}&\bigl(\tfrac{(1+a)(1+b)}4p^2+\tfrac{(1-a)(1-b)}4q^2
+  +\tfrac{1-ab}2r^2\bigr)\\
+  &\times\bigl(\tfrac{(1-a)(1-b)}4p^2+\tfrac{(1+a)(1+b)}4q^2
+  +\tfrac{1-ab}2r^2\bigr),
+\end{split}
+\end{equation}
+a product of two convex combinations. By the Cauchy--Schwarz inequality
+$\alpha\geq\min(\alpha_0,\alpha_\pi)$ for real $y,z$, where $\alpha_0=(pq)^2$ and
+$\alpha_\pi=r^4$. Since $\beta$ vanishes at the unpaired momenta, the criterion of
+the source holds for real $y,z$, and $E(k)\geq\min(\alpha_0,\alpha_\pi)^2$.
+
+\emph{Band touching at paired momenta.} The zeros of $E$ are not only the
+unpaired momenta. At $y=1$, $z=0$ the source itself finds
+$\alpha=16\sin^2k_1\sin^2k_2$ and
+$\beta=16t^2\sin k_1\sin k_2(\sin k_2-i\sin k_1)$ (lines 1251--1259). There
+$E=0$ on the lines $\sin k_1=0$ and $\sin k_2=0$.
+
+\emph{Complex parameters.} The criterion is false for complex $y,z$. For $y=0$
+and $z=e^{i\pi/4}$ one has $\alpha_0=(1-z^2)^4\neq0$ and
+$\alpha_\pi=(1+z^2)^4\neq0$. At $k=(\pi/2,\pi/2)$ one has $\alpha=(1+z^4)^2=0$ and
+$\beta=2t^2(1-i)(1+z^2)(1+z^4)=0$. The momentum belongs to every torus of side
+divisible by $4$, and the state vanishes there.
+
+\emph{The determinant.} The library takes $E$ as the dispersion relation of the
+parent Hamiltonian with the coefficients of lines 1047--1050. The identity
+$\det(D-G_{\mathrm{in}}(k))=E(k)/(256\gamma)$ of the appendix (lines 2400--2445),
+in which $D$ is a block of the covariance matrix of the fiducial state and
+$\gamma$ is not computed, is neither formalized nor used. This is what is open.
+
+\section{Formal status}
+
+In \texttt{LGT.FermionFock}, for every orthonormal family of modes with an
+involution of the labels, every even $\alpha$ and every odd $\beta$:
+\texttt{two\_smul\_bcsHamiltonian\_sub} (the coefficients $R_0,\Delta_0$),
+\texttt{hasEigenvalue\_bcsHamiltonian\_iff} (the spectrum),
+\texttt{exists\_eq\_smul\_bcsState\_of\_bcsHamiltonian} (uniqueness of the ground
+state) and, for the momenta of a finite abelian group,
+\texttt{bcsHamiltonian\_eq\_sum\_site} (the sum of local terms).
+
+In \texttt{LGT.FermionicPEPS.StaggeredU1}, for the staggered state:
+\texttt{parentHamiltonian\_state}, \texttt{hasEigenvalue\_parentHamiltonian\_iff},
+\texttt{parentHamiltonian\_eq\_sum}, \texttt{commute\_parentHamiltonian\_charge};
+for real $y,z$ \texttt{min\_le\_bcsAlphaFun},
+\texttt{exists\_bcsEnergyFun\_eq\_zero\_iff} and \texttt{gap\_parentHamiltonian};
+the counterexamples are \texttt{bcs\_intersectionPoint} and
+\texttt{exists\_bcsEnergyFun\_eq\_zero}.
+
+\end{document}
