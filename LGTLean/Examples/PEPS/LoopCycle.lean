@@ -131,6 +131,13 @@ namespace CycleSteps
 
 variable {ρ α μ : Type*} {n : ℕ} (c : CycleSteps ρ α μ n)
 
+/-- Both directions of a link belong to the directed links. -/
+def Covers (e : (ℕ × ℕ) × Bool) : Prop :=
+  (∃ k, c.step k = (e.1, (e.2, true))) ∧ ∃ k, c.step k = Step.rev (e.1, (e.2, true))
+
+instance [Fintype ρ] [Fintype α] [Fintype μ] (e : (ℕ × ℕ) × Bool) : Decidable (c.Covers e) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
 /-- The links to the loop. -/
 def out (o : ρ) : Step :=
   c.step (.inl (.inl (.inl (.inl o))))
@@ -216,10 +223,8 @@ variable [NeZero L]
 near the loop. -/
 theorem integral_eq (y : ZMod L × ZMod L) (hn : n < L) {l w : ℕ} (hl : 2 ≤ l) (hw : 2 ≤ w)
     (hlL : l + 1 < L) (hwL : w + 1 < L)
-    (hv : ∀ i j, InPattern l w i j → (∃ k, c.step k = ((i, j), (true, true))) ∧
-      ∃ k, c.step k = Step.rev ((i, j), (true, true)))
-    (hh : ∀ i j, InPattern w l j i → (∃ k, c.step k = ((i, j), (false, true))) ∧
-      ∃ k, c.step k = Step.rev ((i, j), (false, true))) :
+    (hv : ∀ i j, InPattern l w i j → c.Covers ((i, j), true))
+    (hh : ∀ i j, InPattern w l j i → c.Covers ((i, j), false)) :
     ∫ g, (doublet ((boxPath y l w).holonomy g)).trace * hopMinorSum g (6 * (l + w) - 8)
         ∂Measure.pi (fun _ ↦ haarSU2) =
       ∫ g, (doublet ((boxPath y l w).holonomy g)).trace *

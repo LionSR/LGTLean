@@ -104,6 +104,9 @@ two sides to the inside. -/
 def InPattern (l w i j : ℕ) : Prop :=
   (i = 1 ∨ i = l + 1) ∧ 1 ≤ j ∧ j ≤ w ∨ 1 < i ∧ i ≤ l ∧ (j = 1 ∨ j = w)
 
+instance (l w i j : ℕ) : Decidable (InPattern l w i j) :=
+  inferInstanceAs (Decidable (_ ∨ _))
+
 /-- **The links of the smallest sets of directed links that contribute** to the average of the loop:
 the links of the loop and the links from it to the inside. -/
 theorem link_of_mem (hT : boxAverage y l w T ≠ 0) (hl : 2 ≤ l) (hw : 2 ≤ w) (hlL : l + 1 < L)
@@ -299,6 +302,56 @@ theorem at_injOn (y : ZMod L × ZMod L) {n : ℕ} (hn : n < L) {c c' : Step} (hc
   obtain ⟨h5, h6⟩ := (pos_inj y (by lia) (by lia) (by lia) (by lia)).mp h3
   exact Prod.ext (Prod.ext h5 h6) h4
 
+/-- The link of a directed link. -/
+def Step.link (c : Step) : (ℕ × ℕ) × Bool :=
+  (if c.2.2 then c.1 else c.next, c.2.1)
+
+/-- The link of the torus with given coordinates. -/
+def linkAt (y : ZMod L × ZMod L) (e : (ℕ × ℕ) × Bool) : (ZMod L × ZMod L) × Bool :=
+  (pos y e.1.1 e.1.2, e.2)
+
+theorem linkAt_inj (y : ZMod L × ZMod L) {n : ℕ} (hn : n < L) {e e' : (ℕ × ℕ) × Bool}
+    (he : e.1.1 ≤ n ∧ e.1.2 ≤ n) (he' : e'.1.1 ≤ n ∧ e'.1.2 ≤ n) :
+    linkAt y e = linkAt y e' ↔ e = e' := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
+  obtain ⟨h3, h4⟩ := Prod.ext_iff.mp h
+  obtain ⟨h5, h6⟩ := (pos_inj y (by lia) (by lia) (by lia) (by lia)).mp h3
+  exact Prod.ext (Prod.ext h5 h6) h4
+
+/-- The group element along a directed link, by its link. -/
+theorem element_eq_link (y : ZMod L × ZMod L) (g : (ZMod L × ZMod L) × Bool → SU2) {n : ℕ}
+    {c : Step} (hc : c.Within n) :
+    c.element y g = if c.2.2 then g (linkAt y c.link) else (g (linkAt y c.link))⁻¹ := by
+  have h := nbr_pos y hc
+  obtain ⟨⟨i, j⟩, a, _ | _⟩ := c
+  · simp only [Step.element, legElement, Step.link, linkAt, Bool.false_eq_true, ite_false, ← h, nbr]
+  · rfl
+
+/-- The group element along a directed link when some links are replaced. -/
+theorem element_extend {ι : Type*} (y : ZMod L × ZMod L) (g : (ZMod L × ZMod L) × Bool → SU2)
+    (v : ι → SU2) {n : ℕ} (hn : n < L) {c : Step} (hc : c.Within n) {ℓ : ι → (ℕ × ℕ) × Bool}
+    (hℓ : ∀ k, (ℓ k).1.1 ≤ n ∧ (ℓ k).1.2 ≤ n) (h : ∀ k, c.link ≠ ℓ k) :
+    c.element y (Function.extend (fun k ↦ linkAt y (ℓ k)) v g) = c.element y g := by
+  have h1 : c.link.1.1 ≤ n ∧ c.link.1.2 ≤ n := by
+    have := hc.1
+    have := hc.2
+    rw [Step.link]
+    split_ifs <;> simp only <;> lia
+  rw [element_eq_link y _ hc, element_eq_link y _ hc, Function.extend_apply']
+  rintro ⟨k, hk⟩
+  exact h k ((linkAt_inj y hn (hℓ k) h1).mp hk).symm
+
+/-- The group element along a directed link that is replaced. -/
+theorem element_extend_self {ι : Type*} (y : ZMod L × ZMod L)
+    (g : (ZMod L × ZMod L) × Bool → SU2) (v : ι → SU2) {n : ℕ} (hn : n < L) {c : Step}
+    (hc : c.Within n) {ℓ : ι → (ℕ × ℕ) × Bool} (hℓ : ∀ k, (ℓ k).1.1 ≤ n ∧ (ℓ k).1.2 ≤ n)
+    (hi : ℓ.Injective) {k : ι} (h : c.link = ℓ k) :
+    c.element y (Function.extend (fun k ↦ linkAt y (ℓ k)) v g) =
+      if c.2.2 then v k else (v k)⁻¹ := by
+  have h2 : Function.Injective fun k ↦ linkAt y (ℓ k) := fun a b hab ↦
+    hi ((linkAt_inj y hn (hℓ a) (hℓ b)).mp hab)
+  rw [element_eq_link y _ hc, h, h2.extend_apply]
+
 /-- A directed link on a link with coordinates. -/
 theorem eq_at_of_linkOf (y : ZMod L × ZMod L) {m : HopMode L} {i j : ℕ} {a : Bool}
     (h : linkOf m = (pos y i j, a)) : m.1 = Step.at y ((i, j), (a, true)) ∨
@@ -424,10 +477,11 @@ theorem measurePreserving_extend {ℓ : ι → E} (hℓ : ℓ.Injective) :
     rw [ite_eq_left (by simpa using he), measure_univ]
 
 /-- **The average of a function of loops with a free link each**: the loop `i` contains the link
-`ℓ i` once and no other of these links. -/
+`ℓ i` once, in the direction `σ i`, and no other of these links. -/
 theorem integral_comp_free {ℓ : ι → E} (hℓ : ℓ.Injective) {D : (E → SU2) → ι → SU2}
-    (hD : Continuous D) (A B : (E → SU2) → ι → SU2)
-    (h : ∀ (g : E → SU2) (v : ι → SU2) i, D (Function.extend ℓ v g) i = A g i * v i * B g i)
+    (hD : Continuous D) (A B : (E → SU2) → ι → SU2) (σ : ι → Bool)
+    (h : ∀ (g : E → SU2) (v : ι → SU2) i, D (Function.extend ℓ v g) i =
+      A g i * (if σ i then v i else (v i)⁻¹) * B g i)
     {Φ : (ι → SU2) → ℂ} (hΦ : Continuous Φ) :
     ∫ g, Φ (D g) ∂Measure.pi (fun _ ↦ haarSU2) = ∫ v, Φ v ∂Measure.pi (fun _ ↦ haarSU2) := by
   have hp := measurePreserving_extend (E := E) hℓ
@@ -443,9 +497,15 @@ theorem integral_comp_free {ℓ : ι → E} (hℓ : ℓ.Injective) {D : (E → S
   have h2 : ∀ g : E → SU2, ∫ v, Φ (D (Function.extend ℓ v g)) ∂Measure.pi (fun _ ↦ haarSU2) =
       ∫ v, Φ v ∂Measure.pi (fun _ ↦ haarSU2) := by
     intro g
-    have h3 : ∀ i, MeasurePreserving (fun x : SU2 ↦ A g i * x * B g i) haarSU2 haarSU2 := fun i ↦
-      (measurePreserving_mul_right haarSU2 (B g i)).comp
-        (measurePreserving_mul_left haarSU2 (A g i))
+    have h5 : ∀ b : Bool, MeasurePreserving (fun x : SU2 ↦ if b then x else x⁻¹)
+        haarSU2 haarSU2 := by
+      rintro (_ | _)
+      · exact Measure.measurePreserving_inv haarSU2
+      · exact MeasurePreserving.id _
+    have h3 : ∀ i, MeasurePreserving (fun x : SU2 ↦ A g i * (if σ i then x else x⁻¹) * B g i)
+        haarSU2 haarSU2 := fun i ↦
+      ((measurePreserving_mul_right haarSU2 (B g i)).comp
+        (measurePreserving_mul_left haarSU2 (A g i))).comp (h5 (σ i))
     have h4 := measurePreserving_pi (fun _ : ι ↦ haarSU2) (fun _ ↦ haarSU2) h3
     conv_rhs => rw [← h4.map_eq]
     rw [integral_map h4.measurable.aemeasurable hΦ.aestronglyMeasurable]
