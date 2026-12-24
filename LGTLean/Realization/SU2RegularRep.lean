@@ -12,7 +12,7 @@ import LGTLean.Realization.SU2PeterWeylDense
 The sources identify the link space of an `SU(2)` lattice gauge theory in the representation
 basis with the square-integrable functions on the group, through the non-Abelian Fourier
 transform `⟨g | j m n⟩ = √(2j + 1) D^j_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`, lines
-92–98 and 694–697; arXiv:1511.08426, equation `FTrans`, lines 188–193, and line 232 for `SU(2)`
+92–98 and 690–697; arXiv:1511.08426, equation `FTrans`, lines 188–193, and line 232 for `SU(2)`
 with Euler angles, with the Haar measure normalized to mass one in place of `8π²`), under which
 the left and right group actions on the link (arXiv:1409.3085v2, lines 103–110) become the left
 and right translations of functions.

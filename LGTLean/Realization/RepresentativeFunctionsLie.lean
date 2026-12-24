@@ -20,7 +20,7 @@ derivation with
 
 and the right generator the one with `E^R_X D = D X`, `E^R_X D⁻¹ = -X D⁻¹`, on the matrices `D` and
 `D⁻¹` of coordinate functions. These are the relations `[L_i, U] = -T_i U`, `[R_i, U] = U T_i` of
-the electric field (arXiv:1409.3085v2, `generators`, lines 123–129).
+the electric field (arXiv:1409.3085v2, `generators`, lines 122–128).
 
 Not every `X` occurs: the matrix entries satisfy the polynomial relations of the group, such as
 `det D = 1`, and the prescription must be compatible with them. The matrices for which the
@@ -35,7 +35,7 @@ makes `E^L_T`, for Hermitian `T`, the Hermitian generator `L` in `Θᴸ = e^{iα
 Everything the sources say about the generators is then algebra:
 
 * `[E^L_X, E^L_Y] = E^L_{[X,Y]}`, `[E^R_X, E^R_Y] = E^R_{[X,Y]}` and `[E^L_X, E^R_Y] = 0`
-  (`algebra`, lines 111–122);
+  (`algebra`, lines 113–120);
 * `Θᴸ_g E^L_X (Θᴸ_g)⁻¹ = E^L_{g X g⁻¹}`, and `E^L` commutes with the right translations;
 * `(E^R_X f)(g) = -(E^L_{g X g⁻¹} f)(g)`, the relation `R = U† L U` of the left and right electric
   fields (arXiv:1503.02312v2, lines 618–625, whose left generators have the opposite sign).
@@ -333,7 +333,7 @@ theorem rightGenₗ_apply (X : lieAlgebra D) : rightGenₗ D X = rightGen D X :=
 /-! ### Commutation relations -/
 
 /-- **`[E^L_X, E^L_Y] = E^L_{[X,Y]}`**: with `[T_a, T_b] = i f_{abc} T_c` this is
-`[L_a, L_b] = i f_{abc} L_c`. Source: arXiv:1409.3085v2, `algebra`, lines 111–122. -/
+`[L_a, L_b] = i f_{abc} L_c`. Source: arXiv:1409.3085v2, `algebra`, lines 113–120. -/
 theorem leftGen_lie (X Y : lieAlgebra D) :
     leftGen D X * leftGen D Y - leftGen D Y * leftGen D X = leftGen D ⁅X, Y⁆ := by
   refine LinearMap.ext fun f ↦ ?_
@@ -341,7 +341,7 @@ theorem leftGen_lie (X Y : lieAlgebra D) :
   rfl
 
 /-- **`[E^R_X, E^R_Y] = E^R_{[X,Y]}`**, `[R_a, R_b] = i f_{abc} R_c`.
-Source: arXiv:1409.3085v2, `algebra`, lines 111–122. -/
+Source: arXiv:1409.3085v2, `algebra`, lines 113–120. -/
 theorem rightGen_lie (X Y : lieAlgebra D) :
     rightGen D X * rightGen D Y - rightGen D Y * rightGen D X = rightGen D ⁅X, Y⁆ := by
   refine LinearMap.ext fun f ↦ ?_
@@ -372,7 +372,7 @@ theorem commute_rightGen_leftHom (X : lieAlgebra D) (g : G) :
   rw [h]
   exact ext fun k ↦ by simp
 
-/-- **`[E^L_X, E^R_Y] = 0`**. Source: arXiv:1409.3085v2, `algebra`, lines 111–122. -/
+/-- **`[E^L_X, E^R_Y] = 0`**. Source: arXiv:1409.3085v2, `algebra`, lines 113–120. -/
 theorem commute_leftGen_rightGen (X Y : lieAlgebra D) :
     Commute (leftGen D X) (rightGen D Y) := by
   have h : ⁅leftDer D X, rightDer D Y⁆ = 0 := derivation_ext
@@ -393,7 +393,7 @@ theorem commute_leftGen_rightGen (X Y : lieAlgebra D) :
   rwa [Derivation.commutator_apply, zero_apply, sub_eq_zero] at this
 
 /-- **`[E^L_X, U_{ab}] = -(X U)_{ab}`**. Source: arXiv:1409.3085v2, `generators`,
-lines 123–129. -/
+lines 122–128. -/
 theorem leftGen_mul_linkU_sub (X : lieAlgebra D) (a b : n) :
     leftGen D X * linkU D a b - linkU D a b * leftGen D X = -∑ c, X.val a c • linkU D c b := by
   refine LinearMap.ext fun f ↦ ?_
@@ -403,7 +403,7 @@ theorem leftGen_mul_linkU_sub (X : lieAlgebra D) (a b : n) :
   exact (neg_mul _ _).trans (by simp only [Finset.sum_mul, smul_mul_assoc])
 
 /-- **`[E^R_X, U_{ab}] = (U X)_{ab}`**. Source: arXiv:1409.3085v2, `generators`,
-lines 123–129. -/
+lines 122–128. -/
 theorem rightGen_mul_linkU_sub (X : lieAlgebra D) (a b : n) :
     rightGen D X * linkU D a b - linkU D a b * rightGen D X = ∑ c, X.val c b • linkU D a c := by
   refine LinearMap.ext fun f ↦ ?_
@@ -508,7 +508,7 @@ theorem leftGen_Ad (g : G) (X : lieAlgebra D) :
 /-- **The right electric field is the left electric field parallel transported along the link**,
 `(E^R_X f)(g) = -(E^L_{g X g⁻¹} f)(g)`: the relation `R = U† L U` of arXiv:1503.02312v2,
 lines 618–625, in the sign convention of arXiv:1409.3085v2, in which `R = -L` for an abelian
-group (line 373). -/
+group (line 375). -/
 theorem rightGen_apply_apply (X : lieAlgebra D) (f : Space D) (g : G) :
     (rightGen D X f).val g = -(leftGen D (Ad D g X) f).val g := by
   induction f using induction with

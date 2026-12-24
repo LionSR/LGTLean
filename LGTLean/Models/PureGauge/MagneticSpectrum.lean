@@ -36,11 +36,11 @@ exist: the configuration of a pair `(a, b)` with `a` on the horizontal links of 
 on the vertical links of one row has exactly one excited plaquette, with holonomy the commutator
 `a b a⁻¹ b⁻¹`.
 
-Sources: Zohar and Burrello, arXiv:1409.3085v2, `HB` and `discmag` (lines 585–599), line 600
-(the plaquette in the class `C` has the energy `-χ_j(C)/(2g²)`, plus its Hermitian conjugate) and
-line 601 (the nontrivial classes are localized magnetic vortices over the ground state, with mass
-proportional to `dim(j) - χ_j(C)`). The coupling `β` is `1/(2g²)`, and the vortex energy
-`2β (n - Re χ_D(C)) = (dim(j) - Re χ_j(C))/g²`. The full spectrum, the description of the
+Sources: Zohar and Burrello, arXiv:1409.3085v2, `HB` and `discmag` (lines 586–599) and line 601
+(the plaquette in the class `C` has the energy `-χ_j(C)/(2g²)`, to which `H.c.` in `discmag` adds
+the complex conjugate; the nontrivial classes are localized magnetic vortices over the ground
+state, with mass proportional to `dim(j) - χ_j(C)`). The coupling `β` is `1/(2g²)`, and the vortex
+energy `2β (n - Re χ_D(C)) = (dim(j) - Re χ_j(C))/g²`. The full spectrum, the description of the
 gauge-invariant eigenvectors, the constraint on the torus and the gap are not stated in the
 source; they are proved here. See `docs/paper-gaps/qd_torus_scope.tex`.
 
@@ -108,7 +108,7 @@ theorem trace_eq_of_isConj {a b : G} (h : IsConj a b) : (D a).trace = (D b).trac
   exact (trace_conj D c a).symm
 
 /-- The character `χ_D(C)` of a conjugacy class `C`. Source: arXiv:1409.3085v2, `discmag`,
-lines 597–599. -/
+lines 593–599. -/
 def classCharacter : ConjClasses G → ℂ :=
   Quotient.lift (fun h ↦ (D h).trace) fun _ _ h ↦ trace_eq_of_isConj D h
 
@@ -194,7 +194,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **The energy of a configuration depends only on the conjugacy classes of its plaquette
 holonomies**: it is `-2β Σ_p Re χ_D(C_p)`. Source: arXiv:1409.3085v2, `discmag`, lines
-597–600. -/
+594–601. -/
 theorem magneticEnergy_eq_classCharacter (g : E → G) :
     magneticEnergy plaq D β g =
       -(2 * β) * ∑ i, (classCharacter D (ConjClasses.mk ((plaq i).2.holonomy g))).re :=
@@ -214,8 +214,8 @@ theorem magneticEnergy_gaugeAct (k : V → G) (g : E → G) :
     exact (isConj_iff.2 ⟨_, rfl⟩).symm
 
 /-- **The energy of a configuration is the ground energy `-2βn|P|` plus the energies of its
-vortices**, `E(g) = -2βn|P| + Σ_p 2β (n - Re χ_D(hol_p g))`. Source: arXiv:1409.3085v2, lines
-600–601. -/
+vortices**, `E(g) = -2βn|P| + Σ_p 2β (n - Re χ_D(hol_p g))`. Source: arXiv:1409.3085v2, line
+601. -/
 theorem magneticEnergy_eq_add_sum_vortexEnergy (g : E → G) :
     magneticEnergy plaq D β g = -(2 * β * Fintype.card n * Fintype.card P) +
       ∑ i, vortexEnergy D β ((plaq i).2.holonomy g) := by
@@ -309,7 +309,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 variable [DecidableEq V] [DecidableEq E] [Finite V] [Finite E] in
 /-- **The eigenvalues of the magnetic Hamiltonian are exactly the energies
 `-2β Σ_p Re χ_D(C_p)` of the configurations.** Source: arXiv:1409.3085v2, `HB` and `discmag`,
-lines 585–600. -/
+lines 586–601. -/
 theorem hasEigenvalue_magneticHamiltonian_iff (μ : ℂ) :
     Module.End.HasEigenvalue (magneticHamiltonian plaq D β) μ ↔
       ∃ g : E → G, μ = magneticEnergy plaq D β g := by
@@ -380,7 +380,7 @@ theorem orbitState_mem_eigenspace (g : E → G) :
 
 /-- **The eigenvalues of the magnetic Hamiltonian on the gauge-invariant subspace are exactly the
 energies of the configurations**: the eigenvector of the energy of `g` is the state of its gauge
-orbit (`LGT.GroupElement.orbitState`). Source: arXiv:1409.3085v2, lines 597–601. -/
+orbit (`LGT.GroupElement.orbitState`). Source: arXiv:1409.3085v2, lines 594–601. -/
 theorem physical_inf_eigenspace_magneticHamiltonian_ne_bot_iff (μ : ℂ) :
     (pureSystem (𝕜 := ℂ) D Λ).physical ⊓ Module.End.eigenspace (magneticHamiltonian plaq D β) μ ≠
         ⊥ ↔ ∃ g : E → G, μ = magneticEnergy plaq D β g := by

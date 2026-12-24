@@ -30,7 +30,7 @@ takes values in matrices of determinant one, through `Aᵀ ε A = det A · ε`; 
 Source: Zohar and Burrello, arXiv:1409.3085v2, lines 680–748: the `SU(2)` example, the
 Clebsch–Gordan coefficients (lines 714–715), the `J_max = ½` truncation with its five states and
 the matrix `U^{½}` (lines 725–739), and `Tr(U^{j†} U^j) = 2j + 1 - f_j(J_max) P_{J_max}` with
-`f_{½}(½) = 3/2` (`trace`, line 720).
+`f_{½}(½) = 3/2` (`trace`, lines 720–723).
 
 **Scope restriction (truncation):** these are statements about the truncated link, as in the
 source's example. Recorded in
@@ -146,7 +146,7 @@ theorem Urev_apply (a b : Fin 2) (p : Space) :
 
 /-- **`Tr(U† U) = 2 - (3/2) P_{½}`**: on the truncated link space, `Σ_{ab} (U†)_{ab} U_{ba}`
 multiplies `|0⟩` by `2` and the states `|½ m n⟩` by `½`. Source: arXiv:1409.3085v2, `trace`,
-line 720, with `f_{½}(½) = 3/2`. -/
+lines 720–723, with `f_{½}(½) = 3/2`. -/
 theorem trace_Urev_mul_U (p : Space) :
     (∑ a, ∑ b, Urev a b * U b a) p = ((2 : ℂ) * p.1, (1 / 2 : ℂ) • p.2) := by
   have hsum : ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
@@ -290,7 +290,8 @@ theorem inv_mul_εT (g : G) : D g⁻¹ * εᵀ = εᵀ * (D g)ᵀ := by
 
 include hD in
 /-- **The truncated link is a gauge link**: the truncated link variable keeps the four
-transformation laws of the untruncated one. Source: arXiv:1409.3085v2, lines 725–739. -/
+transformation laws of the untruncated one. Source: arXiv:1409.3085v2, lines 569–571, and lines
+725–739 for the example. -/
 def gaugeLink : GaugeLink D (Module.End ℂ Space) where
   left := (leftHom D).toHomUnits
   right := (rightHom D).toHomUnits

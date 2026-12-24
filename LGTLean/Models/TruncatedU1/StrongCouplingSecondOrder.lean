@@ -36,9 +36,9 @@ cutoff of the flux enters. It is assumed that the link variable is unitary at ze
 **Scope restriction (truncation):** the flux takes finitely many values on every link. The constants
 do not depend on the cutoff. See `docs/paper-gaps/truncated_u1_protection.tex`.
 
-Source of the Hamiltonian: arXiv:1409.3085v2, `Hint` (lines 343–351), `mag` (lines 387–390), with
-the truncation of lines 569–573. The effective Hamiltonian is an application of
-`LGTLean/Net/LocalSchriefferWolff/KernelSecondOrder.lean` and is ours.
+Source of the Hamiltonian: arXiv:1409.3085v2, `Hint` (lines 343–351), `mag` (lines 387–390),
+`electricp` (lines 403–406), with the truncation of lines 569–573. The effective Hamiltonian is an
+application of `LGTLean/Net/LocalSchriefferWolff/KernelSecondOrder.lean` and is ours.
 
 ## Main definitions
 

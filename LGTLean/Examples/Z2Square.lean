@@ -26,7 +26,7 @@ invariant, and a state is gauge invariant exactly when its wave function is cons
 orbits. With `κ = 0` the Hamiltonian is the magnetic part of the toric code.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines
-588–601), here for `G = ℤ₂`; Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete,
+593–601), here for `G = ℤ₂`; Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete,
 arXiv:1407.1025v2, lines 249–265, the `ℤ₂` gauge theory with `τ^x` on the links.
 
 ## Main definitions
@@ -101,7 +101,7 @@ theorem commute_gauge_hamiltonian (κ β : ℂ) (k : ZMod L × ZMod L → ℤˣ)
 
 omit [NeZero L] in
 /-- **The plaquette operator multiplies a configuration of signs by the product of the four
-signs around the plaquette.** Source: arXiv:1409.3085v2, `discmag`, lines 588–601. -/
+signs around the plaquette.** Source: arXiv:1409.3085v2, `discmag`, lines 593–601. -/
 theorem plaquette_tensorBasis (v : ZMod L × ZMod L) (m : ZMod L × ZMod L → Unit)
     (g : (ZMod L × ZMod L) × Bool → ℤˣ) :
     (system (L := L)).wilsonLoop (squarePlaquette v) (tensorBasis ℂ m g) =

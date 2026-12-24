@@ -24,7 +24,7 @@ truncated to the fluxes `-f, …, f` the electric term is `(e² / 2) E²`, so th
 Scope: as in `LGTLean.Models.TruncatedU1.GaussProtection`, the flux takes finitely many values.
 
 Source: arXiv:2007.00668, lines 60–254, in one dimension; the Hamiltonian is that of
-arXiv:1409.3085v2, lines 343–390 and 569–573.
+arXiv:1409.3085v2, lines 343–407 and 569–573.
 
 ## Main results
 

@@ -45,8 +45,9 @@ parts and the Trotter formula (lines 430–452), the four link sets (lines 660�
 terms (lines 699–701) and `EqSeq` (lines 703–709).
 
 **Scope restriction (even torus):** as in `LGTLean.Reduction.Digital.Magnetic`, the parities of
-the vertices are defined on the `L × L` torus with `L` even; the source leaves the lattice
-unspecified. Documented in `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+the vertices are defined on the `L × L` torus with `L` even; the source takes the
+vertices in `ℤ²` (lines 149–152) and counts the plaquettes and links of an open `L × L` lattice
+(line 1490). Documented in `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
 
@@ -81,7 +82,7 @@ namespace Digital
 /-- **The eight parts of the Hamiltonian** in the digital scheme: the magnetic terms of the odd
 and the even plaquettes, the gauge–matter terms of the even horizontal, even vertical, odd
 horizontal and odd vertical links, and the electric and mass terms. Source: arXiv:1607.08121,
-lines 433–446. -/
+lines 435–447. -/
 inductive DigitalPart
   | magneticOdd
   | magneticEven
@@ -190,7 +191,7 @@ variable {S} {H : Type*} (K : S.KogutSusskind P H) [Fintype E] [Fintype P] [Fint
 def partHamiltonian {κ : Type*} [DecidableEq κ] (cls : E ⊕ V ⊕ P ⊕ H → κ) (k : κ) : 𝒜 :=
   ∑ i with cls i = k, K.fermionicTerm τ i
 
-/-- **The parts add up to the Hamiltonian.** Source: arXiv:1607.08121, lines 430–446. -/
+/-- **The parts add up to the Hamiltonian.** Source: arXiv:1607.08121, lines 435–447. -/
 theorem sum_partHamiltonian {κ : Type*} [Fintype κ] [DecidableEq κ] (cls : E ⊕ V ⊕ P ⊕ H → κ) :
     ∑ k, K.partHamiltonian τ cls k = K.fermionicHamiltonian τ :=
   Finset.sum_fiberwise _ cls _
@@ -230,7 +231,7 @@ def linkPart (e : (ZMod L × ZMod L) × Bool) : DigitalPart :=
 terms by the parity of the plaquette, and the hopping terms by the set of their link. A
 magnetic term is indexed by its plaquette `v` and an orientation `b`, so that the Hermitian
 plaquette term `λ (Tr U_□ + Tr U_□†)` of the source is the sum of the terms of the two
-orientations. Source: arXiv:1607.08121, lines 433–446 and 657–662. -/
+orientations. Source: arXiv:1607.08121, lines 435–447 and 662–664. -/
 def torusPart :
     ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
         (((ZMod L × ZMod L) × Bool) × Bool) → DigitalPart

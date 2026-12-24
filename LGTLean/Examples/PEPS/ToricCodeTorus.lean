@@ -45,7 +45,7 @@ lattice, through the general description of the flat gauge-invariant states
 The identification of the weak-coupling `ℤ₂` gauge theory with the toric code is that of
 arXiv:1407.1025, `gauge_manualbib.tex` lines 249–283, which also records that the toric-code
 state is a projected entangled pair state of bond dimension 2 (line 283); the plaquette
-operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines 588–601).
+operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines 593–601).
 Neither source writes the checkerboard lattice or the dictionary between seam fluxes and
 windings; Kitaev's toric code, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources
 of this library. Here the identification is proved, not cited.

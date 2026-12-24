@@ -158,7 +158,7 @@ theorem inner_repState (J : ι) (m n : d J) (f : Lp ℂ 2 μ) :
 variable [IsTopologicalGroup G] [μ.IsMulLeftInvariant]
 
 /-- **The representation states are orthonormal**, "the normalization follows from the great
-orthogonality theorem" (arXiv:1409.3085v2, lines 97–98). -/
+orthogonality theorem" (arXiv:1409.3085v2, line 98). -/
 theorem orthonormal_repState : Orthonormal ℂ (D.repState μ) := by
   classical
   rw [orthonormal_iff_ite]

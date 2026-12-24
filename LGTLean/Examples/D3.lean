@@ -27,7 +27,7 @@ the plaquette holonomy, which takes the values `2` (identity), `-1` (rotations) 
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 308–309 and 645–678 (the group, the
 matrices `D^{(2)}(ξ_α)`, `D^{(2)}(ξ_α σ)`, and the three conjugacy classes, line 678), and
-`discmag`, lines 588–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095,
+`discmag`, lines 593–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095,
 the `D₃` lattice gauge theory.
 
 ## Main definitions
@@ -166,7 +166,7 @@ theorem commute_gauge_hamiltonian (c : DihedralGroup 3 → ℂ) (hc : ∀ g k, c
 omit [NeZero L] in
 /-- **A plaquette operator multiplies a configuration by the character of the plaquette
 holonomy**, which is `2`, `-1` or `0` according to its conjugacy class. Source:
-arXiv:1409.3085v2, `discmag`, lines 588–601. -/
+arXiv:1409.3085v2, `discmag`, lines 593–601. -/
 theorem plaquette_tensorBasis (v : ZMod L × ZMod L) (m : ZMod L × ZMod L → Unit)
     (g : (ZMod L × ZMod L) × Bool → DihedralGroup 3) :
     (system (L := L)).wilsonLoop (squarePlaquette v) (tensorBasis ℂ m g) =

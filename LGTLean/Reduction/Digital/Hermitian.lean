@@ -30,8 +30,8 @@ term that is not self-adjoint appears together with its Hermitian conjugate in t
   (`LGT.GaugeSystem.KogutSusskind.fermionicTerm_linkHoppingSwap`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the
-Hamiltonian, with `H_B` and `H_GM` written as a term plus its Hermitian conjugate (lines 389–425),
-and its parts (lines 430–446).
+Hamiltonian, with `H_B` and `H_GM` written as a term plus its Hermitian conjugate (lines 389–418),
+and its parts (lines 435–447).
 
 ## Main definitions
 
@@ -199,7 +199,7 @@ end Parts
 `linkHoppingSwap`, when the electric and mass terms are self-adjoint, the plaquette couplings and
 Wilson loops along `ρ` are the conjugates, the coupling back is the conjugate of the coupling
 forward, `t'_e = t̄_e`, and the hop back is the adjoint of the hop forward. Source:
-arXiv:1607.08121, lines 389–425. -/
+arXiv:1607.08121, lines 381–425. -/
 theorem fermionicTerm_linkHoppingSwap [StarModule ℂ 𝒜] (electric : ∀ e, AL e)
     (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
     (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants) (plaquette : P → Σ x : V, Λ.Path x x)

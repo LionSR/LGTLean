@@ -41,8 +41,8 @@ value of a commutator. The gap is therefore the minimum of `2β (n - Re χ_D(c))
 commutators `c ∉ K` and twice `2β (n - Re χ_D(a))` over `a ∉ K`; when every commutator lies in
 `K` it is the second alone.
 
-Sources: Zohar and Burrello, arXiv:1409.3085v2, `HB` and `discmag` (lines 585–599) and lines
-600–601 (a plaquette in the class `C` is a localized magnetic vortex of mass proportional to
+Sources: Zohar and Burrello, arXiv:1409.3085v2, `HB` and `discmag` (lines 586–599) and line
+601 (a plaquette in the class `C` is a localized magnetic vortex of mass proportional to
 `dim(j) - χ_j(C)`). The constraint on the torus, the classification of single vortices and the
 gap are not stated in the source; they are proved here. See `docs/paper-gaps/qd_torus_scope.tex`.
 

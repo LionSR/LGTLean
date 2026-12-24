@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 
 The sources identify the link space of an `SU(2)` lattice gauge theory in the representation
 basis with the square-integrable functions on the group: the state `|j m n⟩` is the function
-`g ↦ √(2j + 1) D^j_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 694–697;
+`g ↦ √(2j + 1) D^j_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 690–697;
 arXiv:1511.08426, equation `FTrans`, lines 188–193, and line 232 for `SU(2)` with Euler angles,
 with the Haar measure normalized to mass one in place of `8π²`; arXiv:1708.00362v2, lines
 913–919, "isomorphic to the function space spanned by the `D^{r_k}_{m,n}`, with `R(g)` and
@@ -219,7 +219,7 @@ theorem linkFunction_single (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) �
 
 variable (μ) in
 /-- **The link space of `SU(2)` in `L²(SU(2), μ)`**: `LGT.SU2Irreps.linkFunction` followed by
-the class of a continuous function in `L²`. Source: arXiv:1409.3085v2, lines 92–98 and 694–697;
+the class of a continuous function in `L²`. Source: arXiv:1409.3085v2, lines 92–98 and 690–697;
 arXiv:1511.08426, lines 188–193 and 232. -/
 def linkL2 : RepBasis.Space (fun k : ℕ ↦ Fin (k + 1)) →ₗ[ℂ] Lp ℂ 2 μ :=
   (ContinuousMap.toLp 2 μ ℂ : C(SU2, ℂ) →L[ℂ] Lp ℂ 2 μ).toLinearMap ∘ₗ linkFunction

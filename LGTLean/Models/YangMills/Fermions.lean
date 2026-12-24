@@ -24,7 +24,7 @@ is the charge of the source on both sublattices.
 
 **Scope restriction (staggered charge of `U(N)`):** for `U(N)` the source subtracts the charge of a
 filled vertex on the odd sublattice, the factor `det(g⁻¹)` of arXiv:1409.3085v2, `theta`
-(lines 167–175), which is trivial on `SU(N)` and is not included here. See
+(lines 170–175), which is trivial on `SU(N)` and is not included here. See
 `docs/paper-gaps/zb14_staggered_determinant.tex`.
 
 The Hamiltonian is gauge invariant (`LGT.YangMills.commute_gauge_fermionHamiltonian`), the
@@ -144,7 +144,7 @@ theorem commute_gauss_fermionHamiltonian (v : V) (X : lieAlgebra D) :
 
 omit [Fintype V] in
 /-- **The Gauss-law generators with fermions represent the Lie algebra.**
-Source: arXiv:1409.3085v2, lines 111–117 and 148–175. -/
+Source: arXiv:1409.3085v2, lines 113–120 and 311–325. -/
 theorem gauss_colourCharge_lie (v : V) (X Y : lieAlgebra D) :
     gauss Λ (fermions V D) (colourCharge V D) v X * gauss Λ (fermions V D) (colourCharge V D) v Y -
         gauss Λ (fermions V D) (colourCharge V D) v Y *
