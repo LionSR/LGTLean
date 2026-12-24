@@ -34,8 +34,8 @@ and `ManyBody.ChargeTerms.chargeSteps` the case of integer charges.
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, arXiv:1912.08854, `theory.tex`,
-`thm:trotter_error_comm_scaling` and `eq:suzuki`, for bounded operators; the bounds for unbounded
-energies are not in the source.
+`thm:trotter_error_comm_scaling`, and `prelim.tex`, `eq:pf2k` (Suzuki's formulas), for bounded
+operators; the bounds for unbounded energies are not in the source.
 -/
 
 open Filter ManyBody ProductFormula
