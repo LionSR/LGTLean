@@ -406,12 +406,10 @@ private theorem noncommProd_apply {β C A : Type*} [Monoid A] (t : Finset β) (f
 
 variable [SigmaFinite μ]
 
-omit [SigmaFinite μ] in
-/-- The operator of a link is a bounded function of the gauge field, so that its product with an
-integrable weight is integrable. -/
-theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) {w : G → ℂ}
-    (hw : Integrable w μ) :
-    Integrable (fun g ↦ w g • Module.End.toContinuousLinearMap _ (T.linkWeight e g)) μ := by
+omit [CompactSpace G] [BorelSpace G] [MeasurableSpace G] [SigmaFinite μ] in
+/-- The operator of a link is a continuous function of the gauge field. -/
+theorem continuous_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) :
+    Continuous fun g ↦ Module.End.toContinuousLinearMap _ (T.linkWeight e g) := by
   have hU : ∀ v : Fock (Mode n r s), Continuous fun g ↦ gaugingOp (n := n) (s := s) Dout e g v :=
     fun v ↦ (continuous_modeAct_out v).comp
       ((continuous_mulSingle e).comp ((hDout e).comp continuous_inv))
@@ -422,13 +420,20 @@ theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) 
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
     change ⟪u, star X v⟫_ℂ = ⟪X u, v⟫_ℂ
     rw [LinearMap.star_eq_adjoint, LinearMap.adjoint_inner_right]
-  have hc : Continuous fun g ↦ toC (T.linkWeight e g) := by
-    have h : (fun g ↦ toC (T.linkWeight e g)) = fun g ↦
-        star (toC (T.ω e) * toC (gaugingOp Dout e g)) *
-          (toC (T.ω e) * toC (gaugingOp Dout e g)) := funext fun g ↦ by
-      rw [linkWeight, map_mul, hS, map_mul]
-    rw [h]
-    exact (continuous_const.mul hU').star.mul (continuous_const.mul hU')
+  have h : (fun g ↦ toC (T.linkWeight e g)) = fun g ↦
+      star (toC (T.ω e) * toC (gaugingOp Dout e g)) *
+        (toC (T.ω e) * toC (gaugingOp Dout e g)) := funext fun g ↦ by
+    rw [linkWeight, map_mul, hS, map_mul]
+  rw [h]
+  exact (continuous_const.mul hU').star.mul (continuous_const.mul hU')
+
+omit [SigmaFinite μ] in
+/-- The operator of a link is a bounded function of the gauge field, so that its product with an
+integrable weight is integrable. -/
+theorem integrable_smul_linkWeight (hDout : ∀ e, Continuous (Dout e)) (e : E) {w : G → ℂ}
+    (hw : Integrable w μ) :
+    Integrable (fun g ↦ w g • Module.End.toContinuousLinearMap _ (T.linkWeight e g)) μ := by
+  have hc := T.continuous_linkWeight hDout e
   have := FiniteDimensional.proper ℂ (Fock (Mode n r s) →L[ℂ] Fock (Mode n r s))
   obtain ⟨C, hC⟩ := (isCompact_range hc.norm).bddAbove
   exact hw.smul_bdd C hc.stronglyMeasurable.aestronglyMeasurable (.of_forall fun g ↦ hC ⟨g, rfl⟩)
