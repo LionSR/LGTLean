@@ -174,6 +174,15 @@ theorem summable_and_tsum_tail_le {G : ℕ → ℝ} (hG : ∀ n, 0 ≤ G n) {k m
   refine ⟨hs, (hs.tsum_le_tsum hgeo (summable_geometric_two.mul_left (u 0))).trans_eq ?_⟩
   rw [tsum_mul_left, tsum_geometric_two, mul_comm]
 
+/-- The condition on the cutoff in `ManyBody.summable_and_tsum_tail_le` for functions that grow at
+most as fast as a square, `K ≤ 4`, follows from `m ≥ e² y`. -/
+theorem two_mul_mul_sq_le_of_exp_le {K y : ℝ} (hK : K ≤ 4) (hy : 0 ≤ y) {m : ℕ}
+    (hm : Real.exp 2 * y ≤ m) : 2 * K * y ^ 2 ≤ (m + 2) ^ 2 := by
+  have h1 : 3 * y ≤ m := (mul_le_mul_of_nonneg_right
+    (by linarith [Real.add_one_le_exp 2]) hy).trans hm
+  have h2 : (3 * y) ^ 2 ≤ (m : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
+  nlinarith [sq_nonneg y, (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+
 end Expectation
 
 /-! ### The truncation error -/
