@@ -165,8 +165,8 @@ theorem IsRegular.star (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {F : (E → G) �
     induction l using PiTensorProduct.induction_on with
     | smul_tprod r f =>
       have h := (IsRegular.prod Finset.univ fun e _ ↦
-        IsRegular.apply (D := D) (E := E) e (conj hU (f e))).bilin (IsRegular.const (Star.star (r * m)))
-        (LinearMap.mul ℂ ℂ)
+        IsRegular.apply (D := D) (E := E) e (conj hU (f e))).bilin
+          (IsRegular.const (Star.star (r * m))) (LinearMap.mul ℂ ℂ)
       refine (congrArg (IsRegular D) (funext fun u ↦ ?_)).mp h
       simp only [LinearMap.mul_apply', conj_apply, value_tmul, map_smul, linkEval_tprod,
         smul_eq_mul, star_mul', star_prod]
