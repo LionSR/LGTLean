@@ -88,15 +88,6 @@ open scoped InnerProductSpace
 
 variable {σ 𝓗 : Type*} [DecidableEq σ] [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
 
-/-- `a'` commutes with `b` if its inverse `a` does. -/
-private theorem commute_of_inv {a a' b : Module.End ℂ 𝓗} (h1 : a * a' = 1) (h2 : a' * a = 1)
-    (h : Commute a b) : Commute a' b := by
-  unfold Commute SemiconjBy
-  calc a' * b = a' * b * (a * a') := by rw [h1, mul_one]
-    _ = a' * (b * a) * a' := by simp only [mul_assoc]
-    _ = a' * (a * b) * a' := by rw [h.eq]
-    _ = b * a' := by rw [← mul_assoc a' a b, h2, one_mul]
-
 /-- `b c d a = a b c d` when `a` commutes with `b`, `c` and `d`. -/
 private theorem mul_mul_mul_cycle {a b c d : Module.End ℂ 𝓗} (h1 : Commute a b)
     (h2 : Commute a c) (h3 : Commute a d) : b * c * d * a = a * b * c * d := by

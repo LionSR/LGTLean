@@ -92,20 +92,9 @@ open scoped InnerProductSpace
 variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 /-- `a'` commutes with `b` if its inverse `a` does. -/
-private theorem commute_of_inv {a a' b : Module.End ℂ E} (h1 : a * a' = 1) (h2 : a' * a = 1)
-    (h : Commute a b) : Commute a' b := by
-  unfold Commute SemiconjBy
-  calc a' * b = a' * b * (a * a') := by rw [h1, mul_one]
-    _ = a' * (b * a) * a' := by simp only [mul_assoc]
-    _ = a' * (a * b) * a' := by rw [h.eq]
-    _ = b * a' := by rw [← mul_assoc a' a b, h2, one_mul]
-
-private theorem eq_zero_of_eq_neg {x : E} (h : x = -x) : x = 0 := by
-  have h2 : (2 : ℂ) • x = 0 := by
-    rw [two_smul]
-    nth_rewrite 2 [h]
-    exact add_neg_cancel x
-  exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+theorem commute_of_inv {M : Type*} [Monoid M] {a a' b : M} (h1 : a * a' = 1) (h2 : a' * a = 1)
+    (h : Commute a b) : Commute a' b :=
+  Commute.units_inv_left (u := ⟨a, a', h1, h2⟩) h
 
 /-- **One ancilla on each of several plaquettes.** For every `i : ι`, an ancilla hops around
 the plaquette `i` (`LGT.LoopMethodBound.Plaquette`). The ancillas of different plaquettes are
@@ -283,7 +272,8 @@ lines 2373–2379. -/
 theorem starProjection_word_eq_zero [DecidableEq ι] {u : E} (hu : u ∈ M.lowSpace)
     {l : List ι} {a : ι} (hl : Odd (l.count a)) :
     M.lowSpace.starProjection (M.word l u) = 0 := by
-  refine eq_zero_of_eq_neg ?_
+  have : HasUniqueDiv E := .of_isTorsionFree ℂ E
+  refine self_eq_neg.mp ?_
   conv_lhs => rw [← M.starProjection_parity a, M.parity_word, M.parity_apply_of_mem hu,
     map_smul, hl.neg_one_pow, neg_one_smul]
 

@@ -72,15 +72,12 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDim
   {T : F →ₗ[ℂ] F} {n : ℕ}
 
 omit [FiniteDimensional ℂ F] in
-private theorem finrank_span_image (b : OrthonormalBasis (Fin n) ℂ F) (S : Set (Fin n)) :
+/-- The span of a subfamily of an orthonormal basis has the dimension of the subfamily. -/
+theorem finrank_span_image (b : OrthonormalBasis (Fin n) ℂ F) (S : Set (Fin n)) :
     Module.finrank ℂ (span ℂ (b '' S)) = Nat.card S := by
-  classical
-  let : Fintype S := Fintype.ofFinite S
-  let : Fintype (b.toBasis '' S) := ((Set.toFinite S).image b.toBasis).fintype
-  rw [← b.coe_toBasis, Nat.card_eq_fintype_card,
-    finrank_span_set_eq_card (b.toBasis.linearIndepOn S).id_image]
-  simpa only [Set.toFinset_card] using
-    (Fintype.card_congr (Equiv.Set.image b.toBasis S b.toBasis.injective)).symm
+  have := Fintype.ofFinite S
+  rw [Set.image_eq_range, Nat.card_eq_fintype_card]
+  exact finrank_span_eq_card (b.orthonormal.linearIndependent.comp _ Subtype.val_injective)
 
 /-- The span of the eigenvectors `b_j`, `j ≥ i`, of a symmetric operator has dimension `n - i`. -/
 theorem finrank_span_eigenvectorBasis_Ici (hT : T.IsSymmetric) (hn : Module.finrank ℂ F = n)
