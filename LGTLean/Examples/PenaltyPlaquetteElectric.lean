@@ -91,17 +91,6 @@ namespace Compression
 
 variable {X : Type*} [DecidableEq X] {s : Finset X}
 
-/-- **A diagonal operator with entries bounded by `B` on `s`** has norm at most `B` on `ℓ²(s)`. -/
-theorem norm_compress_diagEnd_le {f : X → ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ∀ c ∈ s, ‖f c‖ ≤ B)
-    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ B * ‖x‖ := by
-  have hle : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (B * ‖x‖) ^ 2 := by
-    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2)
-      (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hle
-
 /-- The compression of a diagonal operator is additive in the diagonal. -/
 theorem compress_diagEnd_add_apply (f g : X → ℂ) (x : EuclideanSpace ℂ s) :
     compress s (diagEnd (f + g)) x = compress s (diagEnd f) x + compress s (diagEnd g) x := by
@@ -308,28 +297,18 @@ theorem re_inner_resolvent_electric_le (N N₀ : ℕ) {p q : κ → E} (hpq : �
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   -- `Y² ≤ 2 v² (A² + 2 B²)`
   have hY2 : Y ^ 2 ≤ 2 * v ^ 2 * (A ^ 2 + 2 * B ^ 2) := by
-    have h3 : Y ^ 2 ≤ (v * (A + √2 * B)) ^ 2 := pow_le_pow_left₀ hY hy 2
-    have h4 : 2 * (A ^ 2 + 2 * B ^ 2) - (A + √2 * B) ^ 2 = (A - √2 * B) ^ 2 := by
-      linear_combination (-2 * B ^ 2) * h2
-    have h5 : (A + √2 * B) ^ 2 ≤ 2 * (A ^ 2 + 2 * B ^ 2) := by
-      linarith [sq_nonneg (A - √2 * B)]
-    calc Y ^ 2 ≤ (v * (A + √2 * B)) ^ 2 := h3
-      _ = v ^ 2 * (A + √2 * B) ^ 2 := by ring
-      _ ≤ v ^ 2 * (2 * (A ^ 2 + 2 * B ^ 2)) := mul_le_mul_of_nonneg_left h5 (sq_nonneg v)
-      _ = 2 * v ^ 2 * (A ^ 2 + 2 * B ^ 2) := by ring
-  have hl2 : (l * 2)⁻¹ ^ 2 = 1 / (4 * l ^ 2) := by
-    field_simp
-    ring
-  rw [mul_pow, hl2]
-  have hgY := mul_le_mul_of_nonneg_left hY2 hg
-  have : g * (1 / (4 * l ^ 2) * Y ^ 2) = g * Y ^ 2 / (4 * l ^ 2) := by ring
-  rw [this, div_le_iff₀ (by positivity)]
-  have e1 : (v ^ 2 / (2 * l ^ 2) * (g * A ^ 2) + g * v ^ 2 / l ^ 2 * B ^ 2) * (4 * l ^ 2) =
-      2 * g * v ^ 2 * (A ^ 2 + 2 * B ^ 2) := by
-    field_simp
-    ring
-  rw [e1]
-  linarith
+    refine (pow_le_pow_left₀ hY hy 2).trans ?_
+    linarith [mul_nonneg (sq_nonneg v) (sq_nonneg (A - √2 * B)),
+      show 2 * v ^ 2 * (A ^ 2 + 2 * B ^ 2) - (v * (A + √2 * B)) ^ 2 =
+        v ^ 2 * (A - √2 * B) ^ 2 by linear_combination (-2 * v ^ 2 * B ^ 2) * h2]
+  calc g * ((l * 2)⁻¹ * Y) ^ 2 = g / (4 * l ^ 2) * Y ^ 2 := by
+        field_simp
+        ring
+    _ ≤ g / (4 * l ^ 2) * (2 * v ^ 2 * (A ^ 2 + 2 * B ^ 2)) :=
+        mul_le_mul_of_nonneg_left hY2 (by positivity)
+    _ = v ^ 2 / (2 * l ^ 2) * (g * A ^ 2) + g * v ^ 2 / l ^ 2 * B ^ 2 := by
+        field_simp
+        ring
 
 omit [Fintype κ] in
 /-- The hypotheses of the Feshbach–Schur bounds for the hops with amplitude `t`. -/

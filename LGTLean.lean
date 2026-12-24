@@ -180,6 +180,7 @@ import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Net.BasisInner
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
+import LGTLean.Net.MatrixCharacter
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet

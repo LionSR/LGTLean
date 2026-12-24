@@ -551,7 +551,7 @@ theorem exists_mem_minMaxBounds_hamiltonianZN {K : ℕ} (hw : ∀ p e, |(plaq p)
     (coupling N g) hs, LinearMap.sub_apply, inner_sub_right, map_sub]
   have hD := norm_compress_diagEnd_le (s := s)
     (f := fun l ↦ (electricError N g (coupling N g) l : ℂ))
-    (η := Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) (by positivity) (fun l hl ↦ by
+    (B := Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) (by positivity) (fun l hl ↦ by
     rw [Complex.norm_real, Real.norm_eq_abs]
     exact abs_electricError_le (N := N) (by omega) g (hs l hl)) x
   have h1 := RCLike.abs_re_le_norm (⟪x, compress s (diagEnd fun l ↦
@@ -727,7 +727,7 @@ theorem mem_minMaxBounds_hamiltonianKS {N M K : ℕ} [NeZero N] (hN : 2 * M + K 
   rw [map_sub] at hre
   have hD := norm_compress_diagEnd_le (s := s)
     (f := fun l ↦ (electricError N g (coupling N g) l : ℂ))
-    (η := Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) (by positivity) (fun l hl ↦ by
+    (B := Fintype.card E * g ^ 2 * (2 * π / N) ^ 2 * M ^ 4 / 24) (by positivity) (fun l hl ↦ by
       rw [Complex.norm_real, Real.norm_eq_abs]
       exact abs_electricError_le (N := N) (by omega) g (hs l hl)) (Φ x)
   have h1 := RCLike.abs_re_le_norm (⟪Φ x, compress s (diagEnd fun l ↦

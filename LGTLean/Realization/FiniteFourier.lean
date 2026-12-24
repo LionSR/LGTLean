@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.MatrixCharacter
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Rep.MatrixRepresentation
@@ -336,11 +337,8 @@ variable {D}
 omit [Fintype G] in
 /-- For a unitary representation `D(g⁻¹) = D(g)†`. -/
 theorem map_inv_eq_conjTranspose (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) (J : ι) (g : G) :
-    D J g⁻¹ = (D J g)ᴴ := by
-  have h1 : D J g⁻¹ * D J g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  have h2 : D J g * (D J g)ᴴ = 1 := (mem_unitaryGroup_iff.mp (hU J g))
-  calc D J g⁻¹ = D J g⁻¹ * (D J g * (D J g)ᴴ) := by rw [h2, Matrix.mul_one]
-    _ = (D J g)ᴴ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
+    D J g⁻¹ = (D J g)ᴴ :=
+  (D J).map_inv_eq_star (hU J g)
 
 /-- **The great orthogonality theorem, inequivalent representations**:
 `Σ_g D^K_{m'n'}(g) D^J_{mn}(g)^* = 0` for `J ≠ K`. -/
@@ -670,8 +668,7 @@ theorem fourierAdjoint_U_fourier_single_eq_sum [DecidableEq ι]
       map_one' := by simp
       map_mul' := fun g h ↦ by simp [Matrix.mul_kronecker_mul] }
   have hE : ∀ g, E g = D J g ⊗ₖ Dj g := fun _ ↦ rfl
-  have hinvj : ∀ g, Dj g⁻¹ = (Dj g)ᴴ :=
-    map_inv_eq_conjTranspose (D := fun _ : Unit ↦ Dj) (fun _ ↦ hUj) ()
+  have hinvj : ∀ g, Dj g⁻¹ = (Dj g)ᴴ := fun g ↦ Dj.map_inv_eq_star (hUj g)
   have hEinv : ∀ g, E g⁻¹ = (E g)ᴴ := fun g ↦ by
     rw [hE, hE, map_inv_eq_conjTranspose hU, hinvj, Matrix.conjTranspose_kronecker]
   have hCE : ∀ a g, D K g * C a = C a * E g := hC

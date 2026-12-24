@@ -97,14 +97,9 @@ section Vortex
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ)
 
-/-- The character is a class function. -/
-theorem trace_conj (a h : G) : (D (a * h * a⁻¹)).trace = (D h).trace := by
-  rw [map_mul, map_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← map_mul, inv_mul_cancel,
-    map_one, Matrix.one_mul]
-
 theorem trace_eq_of_isConj {a b : G} (h : IsConj a b) : (D a).trace = (D b).trace := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact (trace_conj D c a).symm
+  exact (Matrix.trace_map_conj D c a).symm
 
 /-- The character `χ_D(C)` of a conjugacy class `C`. Source: arXiv:1409.3085v2, `discmag`,
 lines 597–599. -/
@@ -129,7 +124,7 @@ theorem vortexEnergy_one : vortexEnergy D β 1 = 0 := by
 
 /-- The vortex energy depends only on the conjugacy class of the holonomy. -/
 theorem vortexEnergy_conj (a h : G) : vortexEnergy D β (a * h * a⁻¹) = vortexEnergy D β h := by
-  rw [vortexEnergy, vortexEnergy, trace_conj]
+  rw [vortexEnergy, vortexEnergy, Matrix.trace_map_conj]
 
 variable {D β}
 
@@ -142,7 +137,7 @@ theorem vortexEnergy_nonneg (hβ : 0 ≤ β) (hle : ∀ h, (D h).trace.re ≤ Fi
 /-- For a unitary representation, a vortex and its inverse have the same energy. -/
 theorem vortexEnergy_inv (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (h : G) :
     vortexEnergy D β h⁻¹ = vortexEnergy D β h := by
-  rw [vortexEnergy, vortexEnergy, ← star_trace_eq_trace_inv hD, Complex.star_def,
+  rw [vortexEnergy, vortexEnergy, Matrix.trace_map_inv D (hD h), Complex.star_def,
     Complex.conj_re]
 
 /-- A vortex whose character has real part at most `m` costs at least `2β (n - m)`. -/

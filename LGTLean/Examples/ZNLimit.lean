@@ -254,18 +254,6 @@ theorem compressAlong_conj_eq_compress_image [DecidableEq Y] {ι : X → Y} (hι
   exact Fintype.sum_equiv (imageEquiv hι) _ _ fun c ↦ by
     simp only [Equiv.symm_apply_apply, coe_imageEquiv_apply]
 
-/-- **A bound on a diagonal operator compressed to `s`**: if `‖f c‖ ≤ η` on `s`, the compression
-of the diagonal operator of `f` has norm at most `η`. -/
-theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf : ∀ c ∈ s, ‖f c‖ ≤ η)
-    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ η * ‖x‖ := by
-  have h2 : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (η * ‖x‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2) (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h2
-
 end Compression
 
 namespace ZNLimit

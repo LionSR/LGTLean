@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.MatrixCharacter
 import LGTLean.Realization.FermionFockBasis
 import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Staggered fermions of `N` colours
@@ -173,15 +173,12 @@ theorem staggeredMatter_charge_c_basis_univ_of_unitary (hD : ∀ g, D g ∈ unit
     (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (c a (basis n Finset.univ)) =
       ((D g).det ^ (1 - (N : ℤ))) • ∑ b, star (D g b a) • c b (basis n Finset.univ) := by
-  have hinv : D g⁻¹ = star (D g) := by
-    rw [← mul_one (D g⁻¹), ← Matrix.mem_unitaryGroup_iff.mp (hD g), ← Matrix.mul_assoc,
-      ← map_mul, inv_mul_cancel, map_one, Matrix.one_mul]
   have h1 : (D g⁻¹).det * (D g).det = 1 := by
     rw [← Matrix.det_mul, ← map_mul, inv_mul_cancel, map_one, Matrix.det_one]
   have hdet : (D g).det ≠ 0 := right_ne_zero_of_mul_eq_one h1
   have hdet' : (D g⁻¹).det = ((D g).det)⁻¹ := eq_inv_of_mul_eq_one_left h1
   rw [staggeredMatter_charge_c_basis_univ, hdet', inv_pow, ← zpow_natCast, ← zpow_neg,
-    ← zpow_one_add₀ hdet, ← sub_eq_add_neg, hinv]
+    ← zpow_one_add₀ hdet, ← sub_eq_add_neg, D.map_inv_eq_star (hD g)]
   simp only [Matrix.star_apply]
 
 end FermionFock

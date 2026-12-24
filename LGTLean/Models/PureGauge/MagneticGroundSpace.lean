@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Net.MatrixCharacter
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
@@ -28,7 +29,7 @@ recovers the toric code (`LGTLean/Examples/Z2Square/QuantumDouble.lean`).
 The Hermitian conjugate `W_p†` is taken with respect to the group-element basis, which is
 orthonormal in the source: it is the diagonal operator with the complex conjugate eigenvalues
 (`LGT.GroupElement.toMatrix_holonomyOp_star`), the operator of `h ↦ χ_D(h⁻¹)` for a unitary
-representation (`LGT.GroupElement.star_trace_eq_trace_inv`), which is the Wilson loop of the
+representation (`Matrix.trace_map_inv`), which is the Wilson loop of the
 reversed plaquette (`LGT.GroupElement.wilsonLoop_reverse`).
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `HB` and `discmag`
@@ -152,15 +153,6 @@ theorem injective_iff_trace_eq_card (hD : ∀ g, D g ∈ Matrix.unitaryGroup n �
     exact (Matrix.trace_eq_card_iff_of_mem_unitaryGroup (hD h)).1 hh
   · rw [hh, Matrix.trace_one]
 
-/-- For a unitary representation, `χ_D(h)* = χ_D(h⁻¹)`. -/
-theorem star_trace_eq_trace_inv (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (h : G) :
-    star (D h).trace = (D h⁻¹).trace := by
-  have h1 : D h * D h⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have h2 : star (D h) = D h⁻¹ :=
-    calc star (D h) = star (D h) * (D h * D h⁻¹) := by rw [h1, mul_one]
-      _ = D h⁻¹ := by rw [← mul_assoc, (Matrix.mem_unitaryGroup_iff').1 (hD h), one_mul]
-  rw [← h2, Matrix.star_eq_conjTranspose, Matrix.trace_conjTranspose]
-
 end Character
 
 /-! ### The magnetic Hamiltonian -/
@@ -252,7 +244,7 @@ plaquette term `Tr(U₁ U₂ U₃† U₄†)` of `mag` (arXiv:1409.3085v2, line
 theorem wilsonLoop_reverse (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {x : V} (ℓ : Λ.Path x x) :
     (pureSystem (𝕜 := ℂ) D Λ).wilsonLoop ℓ.reverse = holonomyOp ℓ fun h ↦ star (D h).trace := by
   rw [wilsonLoop_eq_holonomyOp, holonomyOp_reverse]
-  simp only [star_trace_eq_trace_inv hD]
+  simp only [Matrix.trace_map_inv D (hD _)]
 
 /-- **The magnetic Kogut–Susskind Hamiltonian** `H_B = -β Σ_p (W_p + W_p†)` of the pure gauge
 theory with links in the group-element basis: `W_p` is the Wilson loop of `D` around the

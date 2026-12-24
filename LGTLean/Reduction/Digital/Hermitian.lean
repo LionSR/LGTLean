@@ -236,17 +236,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
   {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
   (hdiag : IsLinkDiagonal S Q) (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
 
-omit [Fintype G] [DecidableEq G] in
-/-- For a unitary representation, `D(g⁻¹)_{ba} = D(g)_{ab}*`. -/
-theorem apply_inv_eq_star (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (g : G) (a b : n) :
-    D g⁻¹ b a = star (D g a b) := by
-  have h1 : D g * D g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have h2 : star (D g) = D g⁻¹ :=
-    calc star (D g) = star (D g) * (D g * D g⁻¹) := by rw [h1, Matrix.mul_one]
-      _ = D g⁻¹ := by rw [← Matrix.mul_assoc, (Matrix.mem_unitaryGroup_iff').1 (hD g),
-          Matrix.one_mul]
-  rw [← h2, Matrix.star_apply]
-
 include hQ hdiag hD in
 /-- **The link variables are unitary**: in the group-element basis, for a unitary
 representation, `(U_{ab})† = (U†)_{ba}`. Source: arXiv:1607.08121, lines 227–231. -/
@@ -254,7 +243,7 @@ theorem conjTranspose_U_apply (e : E) (a b : n) : (S.U e a b)ᴴ = S.Urev e b a 
   rw [U_apply_eq_diagonal hQ hdiag, Urev_apply_eq_diagonal hQ hdiag, diagonal_conjTranspose]
   congr 1
   funext q
-  rw [Pi.star_apply, apply_inv_eq_star hD]
+  rw [Pi.star_apply, D.map_inv_eq_star (hD _), star_apply]
 
 include hQ hdiag hD in
 /-- **The hop back along a link is the adjoint of the hop forward**:
@@ -280,7 +269,7 @@ theorem wilsonLoop_eq_star_of_holonomy {x y : V} {p : Λ.Path x x} {q : Λ.Path 
     diagonal_conjTranspose]
   congr 1
   funext r
-  simp only [Pi.star_apply, h, Matrix.trace, Matrix.diag, star_sum, apply_inv_eq_star hD]
+  rw [Pi.star_apply, h, trace_map_inv D (hD _)]
 
 include hQ hdiag hD in
 /-- **The Hermitian conjugate of a Wilson loop is the Wilson loop of the reversed loop**, in the

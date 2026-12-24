@@ -55,13 +55,6 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
 
 /-! ### Transport -/
 
-/-- The image under an algebra homomorphism of a matrix of scalars, lifted to `A`, is the matrix
-lifted to `B`. -/
-theorem mapMatrix_liftMatrix (φ : A →ₐ[𝕜] B) (M : Matrix n n 𝕜) :
-    φ.mapMatrix (liftMatrix A M) = liftMatrix B M := by
-  ext i j
-  simp [liftMatrix_apply]
-
 /-- **A matter site transported along an algebra homomorphism** `φ`: the gauge action and the
 multiplets are followed by `φ`. Source: arXiv:1409.3085v2, lines 148–153. -/
 def map (φ : A →ₐ[𝕜] B) (m : Matter D A) : Matter D B where
