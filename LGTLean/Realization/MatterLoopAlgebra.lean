@@ -197,7 +197,8 @@ theorem strand_contraction_mem (m : MatterFields D V F 𝓜) (swap : Bool)
         (fun β ↦ uC β g (Sum.elim x e (σ (.inr β)))) (pos.symm j)).prod) ∈
       Subalgebra.toSubmodule (m.stringAlgebra Λ) ⊔ m.filt E d := by
   let σ₁ : L ⊕ C ≃ L ⊕ (A ⊕ (Fin k × Fin N)) := σ.trans (Equiv.sumAssoc L A _)
-  obtain ⟨w, hw, σ', u', hu', h⟩ := exists_contract_chains hmul htr hQdress L σ₁ M hM uC hC
+  obtain ⟨w, hw, σ', u', hu', h⟩ := exists_contract_chains (𝓝 := 𝓜) hmul htr hQdress L σ₁
+    M hM uC hC
   have hmain := m.contraction_mem (Λ := Λ) swap (uA := uA) (uC := u') (fun α ↦ hP _ (hA α))
     (fun β ↦ hQ _ (hu' β)) σ' pos (fun α β ↦ hpair _ _ (hA α) (hu' β))
     fun β ↦ hjunc _ fun i ↦ hu' (β i)
