@@ -151,17 +151,27 @@ variable {δ τ : Type*} [Fintype δ] [Fintype τ] {S : δ → Finset V} {Ω : �
 
 omit [Fintype ι] [DecidableEq V] in
 include hGb in
+/-- The linear combination of the Gauss laws is a multiplication operator. -/
+theorem smul_sum_smul_apply_basis (lam : ℝ) (a : V → ℤ) (j : κ) :
+    (lam • ∑ u, (a u : ℝ) • G u) (b j) = ((lam * ∑ u, (a u : ℝ) * q u j : ℝ) : ℂ) • b j := by
+  rw [LinearMap.smul_apply, LinearMap.sum_apply]
+  simp only [LinearMap.smul_apply, hGb, ← Complex.coe_smul (_ : ℝ), smul_smul, ← sum_smul]
+  congr 1
+  push_cast
+  rfl
+
+omit [Fintype ι] [DecidableEq V] in
+include hGb in
 /-- The Hamiltonian is a multiplication operator up to the bounded terms. -/
 theorem isDiagonalAddTerms {p : κ → Prop} (h : WindowTerms 𝔄 b p S Ω ω ε S' T c) (lam : ℝ)
     (a : V → ℤ) :
     IsDiagonalAddTerms b (lam • ∑ u, (a u : ℝ) • G u + (∑ d, Ω d + ∑ i, T i))
       (fun j ↦ lam * ∑ u, (a u : ℝ) * q u j + ∑ d, ω d j) T c where
   apply_basis j := by
-    rw [← add_assoc, LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      LinearMap.sum_apply, LinearMap.sum_apply, LinearMap.sum_apply]
+    rw [← add_assoc, LinearMap.add_apply, LinearMap.add_apply, smul_sum_smul_apply_basis hGb,
+      LinearMap.sum_apply, LinearMap.sum_apply]
     congr 1
-    simp only [LinearMap.smul_apply, hGb, h.diag_basis, ← Complex.coe_smul (_ : ℝ), smul_smul,
-      ← sum_smul, ← add_smul]
+    simp only [h.diag_basis, ← sum_smul, ← add_smul]
     congr 1
     push_cast
     rfl

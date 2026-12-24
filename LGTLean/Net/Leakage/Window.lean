@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.FlowComparison
+import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.Comparison
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 
@@ -329,22 +330,8 @@ theorem isL2Bounded_windowEnd {X : Module.End ℂ M} {C : ℝ}
   rw [hu3, ← hu2, norm_windowMap hu1]
   exact (norm_pullbackL2_apply_le _ _).trans (hX u)
 
-/-- The coefficients of a vector as inner products. -/
-theorem basisInner_basis_left (b : Module.Basis κ ℂ M) (u : M) (j : κ) :
-    basisInner b (b j) u = b.repr u j := by
-  classical
-  rw [basisInner_eq_sum b (s := {j}) (by rw [b.repr_self]; exact Finsupp.support_single_subset)]
-  simp
-
-theorem basisInner_basis_right (b : Module.Basis κ ℂ M) (u : M) (j : κ) :
-    basisInner b u (b j) = star (b.repr u j) := by
-  classical
-  rw [basisInner_eq_sum b (s := insert j (b.repr u).support) (Finset.subset_insert _ _),
-    Finset.sum_eq_single j]
-  · simp
-  · intro k _ hk
-    rw [b.repr_self, Finsupp.single_eq_of_ne hk, mul_zero]
-  · exact fun h ↦ (h (Finset.mem_insert_self _ _)).elim
+theorem basisInner_basis_right (u : M) (j : κ) : basisInner b u (b j) = star (b.repr u j) := by
+  rw [← star_basisInner, basisInner_basis_left]
 
 /-- The restriction of a symmetric operator is symmetric. -/
 theorem basisInner_windowEnd {X : Module.End ℂ M}

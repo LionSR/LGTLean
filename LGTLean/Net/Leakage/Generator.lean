@@ -98,6 +98,15 @@ theorem norm_toL2_sq (x : M) (s : Finset κ) (hs : (b.repr x).support ⊆ s) :
   rw [h2] at h
   exact (Complex.ofReal_injective (by rw [h]; push_cast; rfl)).symm
 
+/-- The basis is orthonormal in the `ℓ²` norm. -/
+theorem norm_toL2_basis (k : κ) : ‖toL2 b (b k)‖ = 1 := by
+  classical
+  have h := norm_toL2_sq (b := b) (b k) {k} (by
+    rw [b.repr_self]
+    exact Finsupp.support_single_subset)
+  rw [Finset.sum_singleton, b.repr_self, Finsupp.single_eq_same, norm_one, one_pow] at h
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp h
+
 /-- **The norm of a monomial operator.** If `A b_k = a_k b_{σ k}` with `|a_k| ≤ C`, and `σ` is
 injective where `a_k ≠ 0`, then `A` has norm at most `C`. -/
 theorem isL2Bounded_of_basis {A : Module.End ℂ M} {a : κ → ℂ} {σ : κ → κ}
