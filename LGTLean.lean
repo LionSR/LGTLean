@@ -1062,5 +1062,6 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit

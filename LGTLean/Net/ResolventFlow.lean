@@ -3,9 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.CompactResolvent
-import LGTLean.Net.Leakage.Generator
-import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.StoneTheorem
 
 /-!
 # The unitary group of an operator with compact resolvent
@@ -14,9 +12,8 @@ Let `T` be an operator on a vector space `M`, sent by a linear map `J` to a dens
 Hilbert space, and let `T` have a compact resolvent (`ManyBody.IsCompactResolvent`). The closure `H`
 of `J x ↦ J T x` is self-adjoint with an orthonormal basis of eigenvectors `v_k`, `H v_k = m_k v_k`.
 
-* `H` generates a strongly continuous unitary group `V t = e^{-itH}`: the graph of its generator is
-  `{(x, -i y) | (x, y) ∈ graph H}`
-  (`ManyBody.IsCompactResolvent.exists_unitaryFlow`).
+* `H` generates the strongly continuous unitary group `V t = e^{-itH}` of Stone's theorem
+  (`ManyBody.UnitaryFlow.ofSelfAdjoint`).
 * The Schrödinger equation on the image of `M` determines the group: exactly one strongly
   continuous unitary group satisfies `d/dt V t (J x) = -i J (T x)` at `t = 0` for every `x` in `M`
   (`ManyBody.IsCompactResolvent.existsUnique_unitaryFlow`), and its generator is `-iH`
@@ -212,54 +209,20 @@ theorem mem_graph_closure_iff_repr {η : Type*} (v : HilbertBasis η ℂ 𝓗) {
     rw [v.repr_apply_apply, v.repr_apply_apply] at h3
     rw [h2, h1, inner_add_right, inner_smul_right, h3, add_mul]
 
-/-- **An operator with compact resolvent generates a unitary group** `e^{-itH}`: the graph of the
-generator is that of `-iH`, for the closure `H` of the operator. -/
-theorem exists_unitaryFlow [CompleteSpace 𝓗] :
-    ∃ V : UnitaryFlow 𝓗, ∀ x y,
-      (x, -Complex.I • y) ∈ V.generatorGraph ↔ (x, y) ∈ (operatorOn J T).closure.graph := by
-  obtain ⟨η, v, r, hr, hv, -⟩ := h.exists_hilbertBasis_resolvent
-  refine ⟨.ofHilbertBasis v fun k ↦ (r k)⁻¹ - s, fun x y ↦ ?_⟩
-  rw [UnitaryFlow.mem_generatorGraph_ofHilbertBasis_iff, h.mem_graph_closure_iff_repr v
-    fun k ↦ h.mem_graph_of_apply_eq (hr k).ne' (hv k)]
-
-/-- A unitary group that solves the Schrödinger equation of `T` on `M` has the closure of `T` in
-its generator. -/
-theorem mem_generatorGraph_of_mem_closure [CompleteSpace 𝓗] {V : UnitaryFlow 𝓗}
-    (hV : ∀ x, (J x, -Complex.I • J (T x)) ∈ V.generatorGraph) {x y : 𝓗}
-    (hxy : (x, y) ∈ (operatorOn J T).closure.graph) : (x, -Complex.I • y) ∈ V.generatorGraph := by
-  have hcl : IsClosed {p : 𝓗 × 𝓗 | (p.1, -Complex.I • p.2) ∈ V.generatorGraph} :=
-    V.isClosed_generatorGraph.preimage (by fun_prop : Continuous fun p : 𝓗 × 𝓗 ↦
-      (p.1, -Complex.I • p.2))
-  rw [← h.isClosable.graph_closure_eq_closure_graph, h.graph_operatorOn, ← SetLike.mem_coe,
-    Submodule.topologicalClosure_coe] at hxy
-  refine closure_minimal ?_ hcl hxy
-  rintro _ ⟨z, rfl⟩
-  exact hV z
-
 /-- **The Schrödinger equation on `M` determines the unitary group**: there is exactly one strongly
-continuous unitary group with `d/dt V t (J x) = -i J (T x)` at `t = 0` for all `x` in `M`. -/
+continuous unitary group with `d/dt V t (J x) = -i J (T x)` at `t = 0` for all `x` in `M`. This is
+`ManyBody.existsUnique_unitaryFlow_operatorOn` for an operator with compact resolvent. -/
 theorem existsUnique_unitaryFlow [CompleteSpace 𝓗] :
-    ∃! V : UnitaryFlow 𝓗, ∀ x, (J x, -Complex.I • J (T x)) ∈ V.generatorGraph := by
-  obtain ⟨V, hV⟩ := h.exists_unitaryFlow
-  refine ⟨V, fun x ↦ (hV _ _).2 (h.embedding_mem_graph x), fun W hW ↦ ?_⟩
-  obtain ⟨η, v, r, hr, hv, -⟩ := h.exists_hilbertBasis_resolvent
-  refine UnitaryFlow.ext fun t x ↦ ?_
-  have key : ∀ k, W t (v k) = V t (v k) := fun k ↦ by
-    have h1 := h.mem_graph_of_apply_eq (hr k).ne' (hv k)
-    rw [UnitaryFlow.apply_eq_of_smul_mem (h.mem_generatorGraph_of_mem_closure hW h1),
-      UnitaryFlow.apply_eq_of_smul_mem ((hV _ _).2 h1)]
-  have h2 := (v.hasSum_repr x).mapL (W t).toContinuousLinearMap
-  have h3 := (v.hasSum_repr x).mapL (V t).toContinuousLinearMap
-  simp only [LinearIsometry.coe_toContinuousLinearMap, map_smul, key] at h2 h3
-  exact h2.unique h3
+    ∃! V : UnitaryFlow 𝓗, ∀ x, (J x, -Complex.I • J (T x)) ∈ V.generatorGraph :=
+  existsUnique_unitaryFlow_operatorOn h.denseRange_embedding h.isSelfAdjoint_closure fun x y ↦
+    h.inner_symm_of_mem_graph (h.embedding_mem_graph x) (h.embedding_mem_graph y)
 
 /-- **The generator of the group of the Schrödinger equation on `M` is `-iH`**, for the closure `H`
 of the operator. In particular `M` is a core. -/
 theorem mem_generatorGraph_iff [CompleteSpace 𝓗] {V : UnitaryFlow 𝓗}
     (hV : ∀ x, (J x, -Complex.I • J (T x)) ∈ V.generatorGraph) (x y : 𝓗) :
-    (x, -Complex.I • y) ∈ V.generatorGraph ↔ (x, y) ∈ (operatorOn J T).closure.graph := by
-  obtain ⟨W, hW⟩ := h.exists_unitaryFlow
-  rw [h.existsUnique_unitaryFlow.unique hV fun x ↦ (hW _ _).2 (h.embedding_mem_graph x), hW]
+    (x, -Complex.I • y) ∈ V.generatorGraph ↔ (x, y) ∈ (operatorOn J T).closure.graph :=
+  mem_generatorGraph_iff_operatorOn h.denseRange_embedding h.isSelfAdjoint_closure hV x y
 
 /-- **The group in a basis of eigenvectors** `H v_k = m_k v_k` is the multiplication by the phases
 `e^{-i t m_k}`. -/
