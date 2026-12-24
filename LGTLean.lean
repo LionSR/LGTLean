@@ -307,6 +307,7 @@ import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.ChargeSupport
+import LGTLean.Models.SU2Lattice.ChirpedGaussLaw
 import LGTLean.Models.SU2Lattice.ChirpedProtection
 import LGTLean.Models.SU2Lattice.Confinement
 import LGTLean.Models.SU2Lattice.Defs
@@ -496,6 +497,7 @@ import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
