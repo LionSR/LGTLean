@@ -59,11 +59,6 @@ section Expectation
 
 variable {κ : Type*}
 
-/-- The norm of a square-summable function. -/
-theorem hasSum_norm_sq (y : ℓ²(κ, ℂ)) : HasSum (fun j ↦ ‖y j‖ ^ 2) (‖y‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by norm_num) y
-  simpa using h
-
 /-- The expectation value of a bounded multiplication operator. -/
 theorem _root_.ProductFormula.IsMultiplication.inner_eq_tsum {O : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
     {w : κ → ℝ} (h : IsMultiplication O w) (y : ℓ²(κ, ℂ)) :
@@ -191,14 +186,14 @@ section Truncation
 
 variable {κ M τ I ι : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
   {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
-  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
   {rel : τ → τ → Prop} [Fintype τ] [Fintype I]
 
 /-- **The part of a state outside a cutoff of finitely many heights** of the set `X`, in the
 untruncated evolution: its norm squared is at most `|X| ((χ|t|)^{n+1}/(n+1)!)² ‖x‖²` for heights
 greater than `k + n`. -/
 theorem IsGeneratedBy.norm_sub_starProjection_sup_sq_le {U : UnitaryFlow ℓ²(κ, ℂ)}
-    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
     {χ : ℝ} (X : Finset ι) (hχ : ∀ i ∈ X, ∑ a ∈ s i, c a ≤ χ) {k : ℕ} {x : ℓ²(κ, ℂ)}
     (hx : ∀ i ∈ X, x ∈ cutoffSpace fun j ↦ f i j ≤ k) (n : ℕ) (t : ℝ) :
     ‖U t x - (cutoffSpace fun j ↦ (X.sup fun i ↦ f i j) < k + (n + 1)).starProjection (U t x)‖ ^ 2 ≤
@@ -223,22 +218,31 @@ theorem IsGeneratedBy.norm_sub_starProjection_sup_sq_le {U : UnitaryFlow ℓ²(�
     gcongr
   · rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul, mul_assoc]
 
-/-- The evolution with truncated terms preserves the states of the cutoff. -/
-theorem ChargeTerms.truncated_mem_cutoffSpace (h : ChargeTerms b D T c ω q F r f s rel)
-    {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] {U' : UnitaryFlow ℓ²(κ, ℂ)}
-    (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s L a))
-    {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L) (t : ℝ) :
-    U' t x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L := by
-  have hTb := IsL2Bounded.sum Finset.univ fun a _ ↦ h.isL2Bounded_truncatedTerm L a
-  have hTs : ∀ x y, basisInner b ((∑ a, ChargeTerms.truncatedTerm b T f s L a) x) y =
-      basisInner b x ((∑ a, ChargeTerms.truncatedTerm b T f s L a) y) := fun x y ↦ by
+omit [Fintype τ] [Fintype I] in
+/-- The evolution with a sum of diagonal and truncated terms preserves the states of the cutoff. -/
+theorem ChargeTerms.preserves_truncated (h : ChargeTerms b D T c ω r f s rel)
+    {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (sD : Finset I) (sT : Finset τ)
+    {V : UnitaryFlow ℓ²(κ, ℂ)}
+    (hV : IsGeneratedBy b V (∑ i ∈ sD, D i + ∑ a ∈ sT, ChargeTerms.truncatedTerm b T f s L a)) :
+    V.Preserves (cutoffSpace fun j ↦ ∀ i, f i j ≤ L) := by
+  have hTb := IsL2Bounded.sum sT fun a _ ↦ h.isL2Bounded_truncatedTerm L a
+  have hTs : ∀ x y, basisInner b ((∑ a ∈ sT, ChargeTerms.truncatedTerm b T f s L a) x) y =
+      basisInner b x ((∑ a ∈ sT, ChargeTerms.truncatedTerm b T f s L a) y) := fun x y ↦ by
     simp only [LinearMap.sum_apply, map_sum, ChargeTerms.truncatedTerm,
       basisInner_cutoff _ (h.symm _)]
-  rw [hU'.eq_perturb (ω := fun k ↦ ∑ i, ω i k) (fun k ↦ by
+  rw [hV.eq_perturb (ω := fun k ↦ ∑ i ∈ sD, ω i k) (fun k ↦ by
     simp only [LinearMap.add_apply, LinearMap.sum_apply, h.diag, Finset.sum_smul,
       Complex.ofReal_sum]) hTb (isSymmetric_extendL2 hTb hTs)]
   exact (preserves_cutoffSpace _ _).perturb _ (fun y hy ↦ extendL2_mem_cutoffSpace hTb
-    (fun k hk j hj ↦ h.repr_truncated_ne_zero Finset.univ hk hj) hy) t x hx
+    (fun k hk j hj ↦ h.repr_truncated_ne_zero sT hk hj) hy)
+
+/-- The evolution with truncated terms preserves the states of the cutoff. -/
+theorem ChargeTerms.truncated_mem_cutoffSpace (h : ChargeTerms b D T c ω r f s rel)
+    {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] {U' : UnitaryFlow ℓ²(κ, ℂ)}
+    (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s L a))
+    {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L) (t : ℝ) :
+    U' t x ∈ cutoffSpace fun j ↦ ∀ i, f i j ≤ L :=
+  h.preserves_truncated Finset.univ Finset.univ hU' t x hx
 
 variable [Finite ι] [DecidableRel rel] {χ g : ℝ} {k m R n : ℕ} {d : τ → ℕ} {t₀ : Set τ}
   [DecidablePred (· ∈ t₀)] [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ k + m]
@@ -258,7 +262,7 @@ if the series below does, and differs from that in the state `U'(t) x` by at mos
 `(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
   |X| ∑_{l > m} G(k + l) ((χ|t|)^l/l!)²) ‖x‖²`. -/
 theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le
-    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
     (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
     (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
     (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hrel : ∀ a a', rel a a' → rel a' a) (hg0 : 0 ≤ g)
@@ -364,7 +368,7 @@ one step beyond the cutoff `Λ = k + m`, such as `K = 2^p` for `G(l) = l^p`. The
 `(ε G(Λ) + 2 |X| e^{-2(m+1)} G(Λ + 1)) ‖x‖²` if `R ≥ 2(1 + e) g|t| + log(8 ∑_{a ∈ t₀} c_a |t| / ε)`,
 `m ≥ e² χ|t|`, `m ≥ log(8 √n ∑_{a : d_a < R} c_a |t| / ε)` and `(m + 2)² ≥ 2 K (χ|t|)²`. -/
 theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le_of_le
-    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
     (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
     (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
     (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hrel : ∀ a a', rel a a' → rel a' a) (hg0 : 0 ≤ g)
@@ -405,7 +409,7 @@ theorem IsGeneratedBy.abs_tsum_sub_tsum_truncation_le_of_le
 of `ManyBody.IsGeneratedBy.abs_tsum_sub_tsum_truncation_le`, let `A` be an operator on the finite
 linear combinations of configurations and `P_l` the projection onto the configurations of the
 heights in `X` at most `l`, with `‖P_l A P_l‖ ≤ G(l)`. Let `A` commute with the terms outside `t₀`
-and preserve the charges and heights that they change, and let these terms preserve the heights in
+and preserve the energies and heights that they change, and let these terms preserve the heights in
 `X`. The expectation values of `P_l A P_l` in the state `U(t) x` converge as `l → ∞`, and the limit
 differs from the expectation value of `P_Λ A P_Λ` in the state `U'(t) x` by at most
 `(4 G(Λ) (√n ∑_{a : d_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
@@ -413,7 +417,7 @@ differs from the expectation value of `P_Λ A P_Λ` in the state `U'(t) x` by at
 The state `U'(t) x` has no heights above `Λ` (`ManyBody.ChargeTerms.truncated_mem_cutoffSpace`), so
 that any larger cutoff of `A` has the same expectation value there. -/
 theorem IsGeneratedBy.exists_tendsto_inner_and_norm_sub_le
-    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+    (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
     (hU' : IsGeneratedBy b U' (∑ i, D i + ∑ a, ChargeTerms.truncatedTerm b T f s (k + m) a))
     (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ)
     (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hrel : ∀ a a', rel a a' → rel a' a) (hg0 : 0 ≤ g)
@@ -423,7 +427,7 @@ theorem IsGeneratedBy.exists_tendsto_inner_and_norm_sub_le
     (hA : ∀ l, IsL2Bounded b (cutoffEnd b (fun j ↦ (X.sup fun i ↦ f i j) ≤ l) * A *
       cutoffEnd b fun j ↦ (X.sup fun i ↦ f i j) ≤ l) (G l)) (hX : ∀ i ∈ X, ↑(s i) ⊆ t₀)
     (hAc : ∀ a ∉ t₀, Commute (T a) A)
-    (hAq : ∀ a ∉ t₀, ∀ i, a ∈ r i → ∀ l j, b.repr (A (b l)) j ≠ 0 → q i j = q i l)
+    (hAq : ∀ a ∉ t₀, ∀ i, a ∈ r i → ∀ l j, b.repr (A (b l)) j ≠ 0 → ω i j = ω i l)
     (hAf : ∀ a ∉ t₀, ∀ i, a ∈ s i → ∀ l j, b.repr (A (b l)) j ≠ 0 → f i j = f i l) {μ : ℝ}
     (hμ : 1 ≤ μ) {x : ℓ²(κ, ℂ)} (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) (t : ℝ)
     (hs : Summable fun l ↦ G (k + (m + 1 + l)) * ((χ * |t|) ^ (m + 1 + l) / (m + 1 + l)!)) :
@@ -441,7 +445,7 @@ theorem IsGeneratedBy.exists_tendsto_inner_and_norm_sub_le
   set P : ℕ → Module.End ℂ M := fun l ↦ cutoffEnd b fun j ↦ v j ≤ l with hP
   set O : ℕ → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun l ↦ extendL2 b (P l * A * P l) with hO
   have hOn : ∀ l, ‖O l‖ ≤ G l := fun l ↦ norm_extendL2_le (hG l) (hA l)
-  have haway : ∀ a ∉ t₀, IsAwayFrom b T q r f s (O (k + m)) a := fun a ha ↦ by
+  have haway : ∀ a ∉ t₀, IsAwayFrom b T ω r f s (O (k + m)) a := fun a ha ↦ by
     have hTP : Commute (T a) (P (k + m)) := (commute_cutoffEnd_of_iff fun l j hj ↦ by
       have h2 : v j = v l := Finset.sup_congr rfl fun i hi ↦
         h.height_eq (fun hai ↦ ha (hX i hi hai)) hj

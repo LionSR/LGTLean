@@ -32,10 +32,10 @@ For a state `x` of heights at most `k`,
 
 Here `c` bounds the sums of `|a_j|` over each part, `c_a` is the norm of `T_a`, `g` bounds the total
 norm of the terms that do not commute with a given one and `δ` the commutators of the `D_i` with it:
-`D_i` is a function of a charge `q_i ∈ ℤ` that the terms change by at most one, `d_i` is the largest
-change of `D_i` in such a step within the cutoff, and `δ` bounds the sum of `d_i` over the charges
-that a given term changes. The norms of the `D_i` within the cutoff do not enter. For `D = l²`,
-`|l| ≤ Λ`, one has `d = 2Λ - 1`, while the norm is `Λ²`.
+`d_i` is the largest change of `D_i` under one term within the cutoff, and `δ` bounds the sum of
+`d_i` over the `D_i` that a given term changes. The norms of the `D_i` within the cutoff do not
+enter. For `D = l²`, `|l| ≤ Λ`, with a charge `l ∈ ℤ` changed by at most one, one has `d = 2Λ - 1`,
+while the norm is `Λ²`.
 
 *Choice of the parameters* (`ManyBody.IsGeneratedBy.norm_sub_formula_pow_le_of_le`): the error is at
 most `ε ‖x‖` if
@@ -72,45 +72,65 @@ namespace ManyBody
 
 variable {κ M τ I ι K : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
 
-/-- **Diagonal terms that depend on charges, and local terms that change the charges by at most
-one.** The operators `D i` are functions `F_i(q_i)` of charges `q_i ∈ ℤ` of the configuration; the
-symmetric operators `T a`, of norm at most `c a`, change a charge `q_i` by at most one, and only if
-`a ∈ r i`; two terms commute and change no charge and no height `f j` in common, unless they are
-related by `rel`. The heights `f j` are raised by at most one, only by the terms in `s j`. -/
+/-- **Diagonal terms, and local terms that change few of them.** The operators `D i` multiply by
+real functions `ω i` of the configuration; the symmetric operators `T a`, of norm at most `c a`,
+change `ω i` only if `a ∈ r i`; two terms commute and change no `ω i` and no height `f j` in common,
+unless they are related by `rel`. The heights `f j` are raised by at most one, only by the terms in
+`s j`. -/
 structure ChargeTerms (b : Module.Basis κ ℂ M) (D : I → Module.End ℂ M) (T : τ → Module.End ℂ M)
-    (c : τ → ℝ) (ω : I → κ → ℝ) (q : I → κ → ℤ) (F : I → ℤ → ℝ) (r : I → Finset τ)
-    (f : ι → κ → ℕ) (s : ι → Finset τ) (rel : τ → τ → Prop) : Prop where
+    (c : τ → ℝ) (ω : I → κ → ℝ) (r : I → Finset τ) (f : ι → κ → ℕ) (s : ι → Finset τ)
+    (rel : τ → τ → Prop) : Prop where
   /-- The diagonal terms. -/
   diag : ∀ i k, D i (b k) = (ω i k : ℂ) • b k
-  /-- They are functions of the charges. -/
-  eq_charge : ∀ i k, ω i k = F i (q i k)
   /-- The bounds are nonnegative. -/
   nonneg : ∀ a, 0 ≤ c a
   /-- The terms are bounded. -/
   bounded : ∀ a, IsL2Bounded b (T a) (c a)
   /-- The terms are symmetric. -/
   symm : ∀ a x y, basisInner b (T a x) y = basisInner b x (T a y)
-  /-- Charges change by at most one. -/
-  charge_le : ∀ i a k j, b.repr (T a (b k)) j ≠ 0 → |q i j - q i k| ≤ 1
-  /-- A term changes only the charges to which it belongs. -/
-  charge_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k
+  /-- A term changes only the energies to which it belongs. -/
+  energy_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → ω i j = ω i k
   /-- The heights. -/
   height : ∀ i, IsHeight b T (f i) (s i)
   /-- Unrelated terms commute. -/
   commute : ∀ a a', ¬rel a a' → Commute (T a) (T a')
-  /-- Unrelated terms change no charge in common. -/
-  notMem_charge : ∀ a a', ¬rel a a' → ∀ i, a ∈ r i → a' ∉ r i
+  /-- Unrelated terms change no energy in common. -/
+  notMem_energy : ∀ a a', ¬rel a a' → ∀ i, a ∈ r i → a' ∉ r i
   /-- Unrelated terms change no height in common. -/
   notMem_height : ∀ a a', ¬rel a a' → ∀ i, a ∈ s i → a' ∉ s i
+
+/-- **Energies that depend on integer charges**: `ω_i = F_i(q_i)` for charges `q_i ∈ ℤ` of the
+configuration, which the term `T a` changes by at most one, and only if `a ∈ r i`. -/
+structure IntegerCharges (b : Module.Basis κ ℂ M) (T : τ → Module.End ℂ M) (ω : I → κ → ℝ)
+    (q : I → κ → ℤ) (F : I → ℤ → ℝ) (r : I → Finset τ) : Prop where
+  /-- The energies are functions of the charges. -/
+  eq_charge : ∀ i k, ω i k = F i (q i k)
+  /-- Charges change by at most one. -/
+  charge_le : ∀ i a k j, b.repr (T a (b k)) j ≠ 0 → |q i j - q i k| ≤ 1
+  /-- A term changes only the charges to which it belongs. -/
+  charge_eq : ∀ i a, a ∉ r i → ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k
+
+/-- A term changes the energy `F_i(q_i)` by at most as much as a step of `q_i` by one does, here
+within a set `p` of configurations. -/
+theorem IntegerCharges.abs_sub_le {T : τ → Module.End ℂ M} {ω : I → κ → ℝ} {q : I → κ → ℤ}
+    {F : I → ℤ → ℝ} {r : I → Finset τ} (h : IntegerCharges b T ω q F r) {p : κ → Prop} {d : I → ℝ}
+    (hd0 : ∀ i, 0 ≤ d i)
+    (hd : ∀ i j k, p j → p k → q i j = q i k + 1 → |ω i j - ω i k| ≤ d i) (i : I) (a : τ) {j k : κ}
+    (hj : p j) (hk : p k) (hjk : b.repr (T a (b k)) j ≠ 0) : |ω i j - ω i k| ≤ d i := by
+  have h1 := abs_le.1 (h.charge_le i a k j hjk)
+  rcases (by omega : q i j = q i k ∨ q i j = q i k + 1 ∨ q i k = q i j + 1) with h2 | h2 | h2
+  · rw [h.eq_charge, h.eq_charge, h2, sub_self, abs_zero]; exact hd0 i
+  · exact hd i j k hj hk h2
+  · rw [abs_sub_comm]; exact hd i k j hk hj h2
 
 namespace ChargeTerms
 
 variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
-  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
   {rel : τ → τ → Prop}
 
 /-- The sum of all terms is a diagonal operator plus bounded terms. -/
-theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω q F r f s rel) [Fintype I] :
+theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω r f s rel) [Fintype I] :
     IsDiagonalAddTerms b (∑ i, D i + ∑ a, T a) (fun k ↦ ∑ i, ω i k) T c where
   apply_basis k := by
     simp only [LinearMap.add_apply, LinearMap.sum_apply, h.diag, Finset.sum_smul,
@@ -120,7 +140,7 @@ theorem isDiagonalAddTerms [Fintype τ] (h : ChargeTerms b D T c ω q F r f s re
   symm := h.symm
 
 /-- The matrix elements of a symmetric term. -/
-theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω q F r f s rel) {a : τ} {k j : κ}
+theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω r f s rel) {a : τ} {k j : κ}
     (hj : b.repr (T a (b k)) j ≠ 0) : b.repr (T a (b j)) k ≠ 0 := by
   have h1 := h.symm a (b j) (b k)
   rw [basisInner_basis_left, ← star_basisInner, basisInner_basis_left] at h1
@@ -128,13 +148,13 @@ theorem repr_ne_zero_symm (h : ChargeTerms b D T c ω q F r f s rel) {a : τ} {k
   exact hj
 
 /-- A term preserves the heights to which it does not belong. -/
-theorem height_eq (h : ChargeTerms b D T c ω q F r f s rel) {i : ι} {a : τ} (ha : a ∉ s i)
+theorem height_eq (h : ChargeTerms b D T c ω r f s rel) {i : ι} {a : τ} (ha : a ∉ s i)
     {k j : κ} (hj : b.repr (T a (b k)) j ≠ 0) : f i j = f i k :=
   le_antisymm ((h.height i).le_of_notMem a ha k j hj)
     ((h.height i).le_of_notMem a ha j k (h.repr_ne_zero_symm hj))
 
 /-- The terms are truncated where they change a height, and preserve the window. -/
-theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω q F r f s rel)
+theorem repr_truncated_ne_zero (h : ChargeTerms b D T c ω r f s rel)
     {L : ℕ} [∀ a, DecidablePred fun j ↦ ∀ i, a ∈ s i → f i j ≤ L] (t : Finset τ) {k j : κ}
     (hk : ∀ i, f i k ≤ L)
     (hj : b.repr ((∑ a ∈ t, cutoffEnd b (fun j ↦ ∀ i, a ∈ s i → f i j ≤ L) * T a *
@@ -152,7 +172,7 @@ variable (L : ℕ) [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
 
 /-- **Truncated terms**: for unrelated terms, the truncation of the product is the product of the
 truncations. -/
-theorem cutoff_mul_cutoff (h : ChargeTerms b D T c ω q F r f s rel) {a a' : τ}
+theorem cutoff_mul_cutoff (h : ChargeTerms b D T c ω r f s rel) {a a' : τ}
     (haa : ∀ i, a ∈ s i → a' ∉ s i) :
     (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * T a * cutoffEnd b fun j ↦ ∀ i, f i j ≤ L) *
       (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * T a' * cutoffEnd b fun j ↦ ∀ i, f i j ≤ L) =
@@ -211,7 +231,7 @@ def windowTerm : τ ⊕ I → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) :=
     fun i ↦ extendL2 b (cutoffEnd b (fun j ↦ ∀ i, f i j ≤ L) * D i *
       cutoffEnd b fun j ↦ ∀ i, f i j ≤ L)
 
-variable (h : ChargeTerms b D T c ω q F r f s rel)
+variable (h : ChargeTerms b D T c ω r f s rel)
 include h
 
 /-- The diagonal terms within the cutoff multiply by the truncated functions. -/
@@ -242,8 +262,19 @@ theorem windowTerm_inl_apply (a : τ) (j k : κ) :
 theorem norm_windowTerm_inl_le (a : τ) : ‖windowTerm b D T f L (.inl a)‖ ≤ c a :=
   norm_extendL2_le (h.nonneg a) ((h.bounded a).cutoff _ (h.nonneg a))
 
+/-- Unrelated terms commute within the cutoff. -/
+theorem commute_windowTerm {a a' : τ} (haa : ¬rel a a') :
+    Commute (windowTerm b D T f L (.inl a)) (windowTerm b D T f L (.inl a')) := by
+  have hbd := fun a ↦ (h.bounded a).cutoff (fun j ↦ ∀ i, f i j ≤ L) (h.nonneg a)
+  change extendL2 b _ * extendL2 b _ = extendL2 b _ * extendL2 b _
+  rw [← extendL2_mul (h.nonneg _) (hbd a) (hbd a'), ← extendL2_mul (h.nonneg _) (hbd a') (hbd a),
+    h.cutoff_mul_cutoff L (h.notMem_height a a' haa),
+    h.cutoff_mul_cutoff L fun i hi hi' ↦ h.notMem_height a a' haa i hi' hi,
+    (h.commute a a' haa).eq]
+
 variable {L} {d : I → ℝ} (hd0 : ∀ i, 0 ≤ d i)
-  (hd : ∀ i j k, (∀ l, f l j ≤ L) → (∀ l, f l k ≤ L) → q i j = q i k + 1 → |ω i j - ω i k| ≤ d i)
+  (hd : ∀ i, ∀ a ∈ r i, ∀ j k, (∀ l, f l j ≤ L) → (∀ l, f l k ≤ L) → b.repr (T a (b k)) j ≠ 0 →
+    |ω i j - ω i k| ≤ d i)
   (hB : ∀ i, ∃ B, ∀ k, (∀ l, f l k ≤ L) → |ω i k| ≤ B)
 include hd0 hd hB
 
@@ -256,13 +287,15 @@ theorem norm_adWord_windowTerm_le [DecidableEq τ] (a : τ) (w : List I) :
     obtain ⟨B, hB⟩ := hB i
     exact h.isMultiplication_windowTerm L i (abs_nonneg B) fun k hk ↦
       (hB k hk).trans (le_abs_self B)
-  refine norm_adWord_diagonal_le (b := b) (s := fun j ↦ ∀ i, f i j ≤ L) (q := q) (F := F) hD hd0
-    (fun i j hj ↦ ?_) (fun i j k hj hk hq ↦ ?_) (fun j k hjk ↦ ?_) w
-  · rw [ite_eq_left hj, h.eq_charge]
-  · rw [ite_eq_left hj, ite_eq_left hk]; exact hd i j k hj hk hq
+  refine norm_adWord_diagonal_le (b := b) hD (fun i ↦ ?_) (fun i j k hjk ↦ ?_) w
+  · split_ifs
+    exacts [hd0 i, le_rfl]
   · rw [h.windowTerm_inl_apply L] at hjk
     split_ifs at hjk with hj hk
-    · exact ⟨hj, hk, fun i ↦ ⟨h.charge_le i a k j hjk, fun hi ↦ h.charge_eq i a hi k j hjk⟩⟩
+    · rw [ite_eq_left hj, ite_eq_left hk]
+      split_ifs with hi
+      · exact hd i a hi j k hj hk hjk
+      · rw [h.energy_eq i a hi k j hjk, sub_self, abs_zero]
     · exact absurd rfl hjk
     · exact absurd rfl hjk
 
@@ -302,18 +335,11 @@ theorem commutatorSum_windowTerm_le {p : ℕ} (hp : 1 ≤ p) :
   · by_cases hw : ∃ i ∈ w, a ∉ r i
     · rw [hzero a w hw]; exact Commute.zero_right _
     · push Not at hw
-      refine commute_adWord ?_ fun i hi ↦ ?_
-      · have hbd := fun a ↦ (h.bounded a).cutoff (fun j ↦ ∀ i, f i j ≤ L) (h.nonneg a)
-        change extendL2 b _ * extendL2 b _ = extendL2 b _ * extendL2 b _
-        rw [← extendL2_mul (h.nonneg _) (hbd a') (hbd a),
-          ← extendL2_mul (h.nonneg _) (hbd a) (hbd a'),
-          h.cutoff_mul_cutoff L (h.notMem_height a a' haa),
-          h.cutoff_mul_cutoff L fun i hi hi' ↦ h.notMem_height a a' haa i hi' hi,
-          (h.commute a a' haa).eq]
-      · have h1 := hzero a' [i] ⟨i, List.mem_singleton_self i,
-          h.notMem_charge a a' haa i (hw i hi)⟩
-        rw [adWord_cons, adWord_nil, Ring.lie_def, sub_eq_zero] at h1
-        exact h1.symm
+      refine commute_adWord (h.commute_windowTerm L haa).symm fun i hi ↦ ?_
+      have h1 := hzero a' [i] ⟨i, List.mem_singleton_self i,
+        h.notMem_energy a a' haa i (hw i hi)⟩
+      rw [adWord_cons, adWord_nil, Ring.lie_def, sub_eq_zero] at h1
+      exact h1.symm
 
 /-! ### Evolutions within the cutoff -/
 
@@ -435,8 +461,9 @@ theorem norm_sub_formula_pow_le_of_bounded {l : List (ℝ × K)} {γ : ℝ} (hγ
     rw [Finset.smul_sum]; exact hS _
   have hmain := norm_productFormula_pow_sub_exp_le_of_isSelfAdjoint (H := A)
     (fun k ↦ (key _ _).1) hl hp hS' t hN
-  have h1 := UnitaryFlow.formula_pow_apply_eq (W := W) (S := cutoffSpace fun j ↦ ∀ i, f i j ≤ L)
-    (A := A) (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2)
+  obtain ⟨h1, -⟩ := UnitaryFlow.formula_pow_apply_eq (W := W)
+    (S := cutoffSpace fun j ↦ ∀ i, f i j ≤ L) (A := A)
+    (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2)
     (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).1) l (t / N) N hxw
   have h2 := ((key Finset.univ Finset.univ).2 hU' t x hxw).1
   rw [h1, h2, ← hAsum, norm_sub_rev, ← sub_apply]
@@ -449,17 +476,15 @@ omit hB hW hU' [DecidablePred fun j ↦ ∀ i, f i j ≤ L]
 /-- **Clipping the diagonal terms** to `[-R, R]` preserves the hypotheses. -/
 theorem clip (R : ℕ) : ChargeTerms b
     (fun i ↦ b.constr ℂ fun k ↦ (ManyBody.clip R (ω i k) : ℂ) • b k) T c
-    (fun i k ↦ ManyBody.clip R (ω i k)) q (fun i z ↦ ManyBody.clip R (F i z)) r f s rel where
+    (fun i k ↦ ManyBody.clip R (ω i k)) r f s rel where
   diag i k := b.constr_basis ℂ _ k
-  eq_charge i k := by rw [h.eq_charge]
   nonneg := h.nonneg
   bounded := h.bounded
   symm := h.symm
-  charge_le := h.charge_le
-  charge_eq := h.charge_eq
+  energy_eq i a ha k j hj := by rw [h.energy_eq i a ha k j hj]
   height := h.height
   commute := h.commute
-  notMem_charge := h.notMem_charge
+  notMem_energy := h.notMem_energy
   notMem_height := h.notMem_height
 
 omit [DecidablePred fun j ↦ ∀ i, f i j ≤ L] hB in
@@ -502,7 +527,7 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
     (UnitaryFlow.tendsto_formula_pow hlimW l (t / N) N x)).norm
     (Filter.Eventually.of_forall fun R ↦ ?_)
   exact (h.clip R).norm_sub_formula_pow_le_of_bounded hd0
-    (fun i j k hj hk hq ↦ (abs_clip_sub_le R _ _).trans (hd i j k hj hk hq))
+    (fun i a ha j k hj hk hjk ↦ (abs_clip_sub_le R _ _).trans (hd i a ha j k hj hk hjk))
     (fun i ↦ ⟨R, fun k _ ↦ abs_clip_le R _⟩) hg hδ grpD grp (fun k ↦ hV R _ _) (hV R _ _) hγ hl hp
     hS t hN hx
 
@@ -565,14 +590,14 @@ theorem steps_bound_le {p : ℕ} (hp : 1 ≤ p) {C s ε : ℝ} (hC : 0 ≤ C) (h
 section Total
 
 variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → ℝ} {ω : I → κ → ℝ}
-  {q : I → κ → ℤ} {F : I → ℤ → ℝ} {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
+  {r : I → Finset τ} {f : ι → κ → ℕ} {s : ι → Finset τ}
   {rel : τ → τ → Prop} [Fintype τ] [Fintype I] [Fintype ι] [DecidableEq τ] [DecidableRel rel]
   [Fintype K] [DecidableEq K] {U : UnitaryFlow ℓ²(κ, ℂ)}
-  (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω q F r f s rel)
+  (hU : IsGeneratedBy b U (∑ i, D i + ∑ a, T a)) (h : ChargeTerms b D T c ω r f s rel)
   {χ : ℝ} (hχ0 : 0 ≤ χ) (hχ : ∀ i, ∑ a ∈ s i, c a ≤ χ) {k m : ℕ} {d : I → ℝ}
   (hd0 : ∀ i, 0 ≤ d i)
-  (hd : ∀ i j j', (∀ l, f l j ≤ k + m) → (∀ l, f l j' ≤ k + m) → q i j = q i j' + 1 →
-    |ω i j - ω i j'| ≤ d i)
+  (hd : ∀ i, ∀ a ∈ r i, ∀ j j', (∀ l, f l j ≤ k + m) → (∀ l, f l j' ≤ k + m) →
+    b.repr (T a (b j')) j ≠ 0 → |ω i j - ω i j'| ≤ d i)
   {g δ : ℝ}
   (hg : ∀ a, ∑ a' with rel a a', c a' ≤ g) (hδ : ∀ a, ∑ i with a ∈ r i, d i ≤ δ)
   (grpD : I → K) (grp : τ → K)
@@ -585,16 +610,15 @@ variable {D : I → Module.End ℂ M} {T : τ → Module.End ℂ M} {c : τ → 
 include hU h hχ0 hχ hd0 hd hg hδ hW hγ hl hp hS
 
 /-- **The total error of a digital simulation.** Let `U` be the unitary group of
-`H = ∑_i D_i + ∑_a T_a`, with `D_i` functions of charges and bounded `T_a`
+`H = ∑_i D_i + ∑_a T_a`, with real functions `D_i` of the configuration and bounded `T_a`
 (`ManyBody.ChargeTerms`), and `n` heights each changed by terms of total norm at most `χ`. Cut the
 heights off at `k + m` in every `T_a`, group the terms of the resulting Hamiltonian into parts and
 let `𝒮` be a product formula of order `p ≥ 1` over the unitary groups of the parts, with
 `∑_{j : κ_j = κ} |a_j| ≤ γ`. For a state `x` of heights at most `k`
 `‖e^{-itH} x - 𝒮(t/N)^N x‖ ≤ (√n (χ|t|)^{m+1}/(m+1)! + n (χ|t|)^{m+2}/(m+2)! +
   γ^{p+1}/(p+1) |t|^{p+1}/N^p p! (2(g + δ))^p ∑_a c_a) ‖x‖`,
-where `g` bounds the total norm of the terms related to a given one and `δ` the sum, over the
-charges changed by a given term, of the largest change `d_i` of `D_i` in one step within the
-cutoff. -/
+where `g` bounds the total norm of the terms related to a given one and `δ` the sum, over the `D_i`
+changed by a given term, of the largest change `d_i` of `D_i` under one term within the cutoff. -/
 theorem IsGeneratedBy.norm_sub_formula_pow_le (t : ℝ) {N : ℕ} (hN : 0 < N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) :
     ‖U t x - (UnitaryFlow.formula W l (t / N) ^ N) x‖ ≤

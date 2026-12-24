@@ -67,10 +67,6 @@ theorem hasSum_re_inner_diagonalL2 {g : κ → ℝ} {C : ℝ} (hg : ∀ k, |g k|
     norm_cast
   exact (h3 _).trans (congrArg (fun z : ℂ ↦ (⟪(x k : ℂ), z⟫_ℂ).re) h2.symm)
 
-theorem hasSum_norm_sq (x : ℓ²(κ, ℂ)) : HasSum (fun k ↦ ‖x k‖ ^ 2) (‖x‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by simp) x
-  simpa using h
-
 /-- The weight of a state outside the set `p`. -/
 theorem hasSum_norm_sq_diagonalL2 (p : κ → Prop) [DecidablePred p] (x : ℓ²(κ, ℂ)) :
     HasSum (fun k ↦ (if p k then 0 else 1) * ‖x k‖ ^ 2)
