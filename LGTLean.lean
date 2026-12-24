@@ -314,6 +314,7 @@ import LGTLean.Models.SU2Lattice.OrthonormalSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
+import LGTLean.Models.SU2Lattice.SpinPicture
 import LGTLean.Models.SU2Lattice.StaticString
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.Trotter
@@ -352,6 +353,7 @@ import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
+import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.CutoffSpectrum
@@ -589,6 +591,7 @@ import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CompactRegularRep
 import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.CompactSpinNetwork
+import LGTLean.Realization.CompactSymplecticGap
 import LGTLean.Realization.Compression
 import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.ConfigurationValue
@@ -705,14 +708,17 @@ import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
 import LGTLean.Realization.SmallCouplingLoops
 import LGTLean.Realization.SpecialLinearCasimir
+import LGTLean.Realization.SpecialOrthogonalGap
 import LGTLean.Realization.SpecialUnitaryGap
 import LGTLean.Realization.SpinDecoupling
 import LGTLean.Realization.SpinDecouplingUnitary
+import LGTLean.Realization.SpinRepresentative
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Realization.UnitaryGap
 import LGTLean.Realization.UnitaryLink
 import LGTLean.Realization.UnitaryLinkHaar
+import LGTLean.Realization.WeightGap
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian

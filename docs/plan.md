@@ -2445,7 +2445,11 @@ Stage 16, started:
 - [x] mass gap and linear confinement at strong coupling on hypercubic lattices for a compact group with a link gap `c`, a scalar
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
   `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
-- [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] the sharp link gaps, with `tr(T_a T_b) = δ_{ab}/2` in the defining representation: `(N − 1)/4` for `SO(N)`, `N ≥ 2`, and
+  `(2N + 1)/4` for `Sp(N)` (`Realization/{WeightGap,SpecialOrthogonalGap,CompactSymplecticGap}.lean`); the mass gap at strong
+  coupling for both, linear confinement for `Sp(N)` and for `SO(N)` with `N` even, and one form of these theorems for the
+  four classical families (`Models/YangMills/ClassicalStrongCoupling.lean`, `HasMassGap`, `HasLinearPotential`)
+- [ ] the static potential of `SO(N)` with `N` odd; the older `SU(N)` and `U(N)` theorems as fields of the common form
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
@@ -2477,7 +2481,7 @@ Stage 16, started:
 - [ ] a cutoff that does not grow with the volume for local observables of the ground state
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
-- [ ] the same for the spin basis of `SU(2)`
+- [x] the same for the spin basis of `SU(2)` (`Realization/SpinRepresentative.lean`, `Models/SU2Lattice/SpinPicture.lean`)
 - [x] the same for `U(1)` without a flux cutoff, for the min–max values of `H_KS` over finitely
   supported wave functions (`Examples/StrongCouplingUntruncated.lean`,
   `LGT.StrongCoupling.mass_gap_hamiltonianKS`, `linear_confinement_hamiltonianKS`,
