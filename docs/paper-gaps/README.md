@@ -611,3 +611,8 @@ Notes:
 - `bccjs13_free_condensate_sign.tex` (local correction, resolved): the condensate of the free
   staggered chain, for the operator defined in arXiv:1310.4118, lines 143–145, is not positive
   in any ground state with positive mass; the printed value, lines 155–158, is positive.
+- `kcb14_boson_gauge_phase.tex` (local correction, resolved): in the gauge transformation of the
+  truncated compact QED of arXiv:1407.4995, line 83, the phase of `b_{n-1}` has the wrong sign.
+- `kcb14_noise_double_sum.tex` (local correction, resolved): a change of the flux on one link
+  violates the Gauss law at both ends of the link, not at one site as in arXiv:1407.4995,
+  line 265; the constant of the estimate changes, the scaling does not.
