@@ -221,8 +221,8 @@ private theorem abs_form_sub_le (hc : |c| ≤ (δ + 11 / 8 * w ^ 2) * Δ) (φ : 
   set X := excitation V R 2 (φ : E)
   have hX : X ∈ Kᗮ := excitation_mem_orthogonal h.hR 2 _
   have hn : ‖(φ : E) - X‖ ^ 2 = ‖φ‖ ^ 2 + ‖X‖ ^ 2 := by
-    rw [sub_eq_add_neg, norm_add_sq_of_mem_orthogonal φ.property (Kᗮ.neg_mem hX), norm_neg,
-      Submodule.norm_coe]
+    rw [sub_eq_add_neg, ManyBody.norm_add_sq_of_mem_of_mem_orthogonal φ.property
+      (Kᗮ.neg_mem hX), norm_neg, Submodule.norm_coe]
   have ht := re_inner_trial h.hH₀ h.hK h.hV h.hR h.hD h.hDK h.h1 φ.property
   have hXD : RCLike.re ⟪X, D X⟫_ℂ = RCLike.re ⟪h.normOn φ, D.restrict h.hDK φ⟫_ℂ +
       RCLike.re ⟪X, D X - excitation V R 2 (D φ)⟫_ℂ := by
@@ -478,7 +478,7 @@ private theorem re_inner_upper_le (hc : |c| ≤ (δ + 11 / 8 * w ^ 2) * Δ) {ψ�
     linarith
   -- the norm of the trial vector
   have h7 : ‖φ‖ ^ 2 ≤ ‖(φ : E) - excitation V R 2 φ‖ ^ 2 := by
-    rw [sub_eq_add_neg, norm_add_sq_of_mem_orthogonal φ.property
+    rw [sub_eq_add_neg, ManyBody.norm_add_sq_of_mem_of_mem_orthogonal φ.property
       (Kᗮ.neg_mem (excitation_mem_orthogonal h.hR 2 _)), Submodule.norm_coe]
     exact le_add_of_nonneg_right (sq_nonneg _)
   have hw2 : w ^ 2 ≤ 1 / 16 := by nlinarith [h.hw1]
