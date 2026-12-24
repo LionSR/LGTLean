@@ -26,12 +26,15 @@ what to read first, the theorems to prove next and an open problem. Agents start
   as compressions of the untruncated model. For compact groups the untruncated
   Hamiltonian on a finite lattice is also treated as a self-adjoint operator on
   the closure of the algebraic states in `L²` of the gauge group, with its
-  spectrum and, at strong coupling, a gap uniform in the volume.
-- **Planned.** Gaps uniform in the volume at every coupling in two space
-  dimensions, infinite volume, the Euclidean formulation and the continuum
-  limit. All statements about gaps so far are at a fixed lattice spacing;
-  the target theorems are in [`docs/mass_gap.md`](docs/mass_gap.md). The mass
-  gap of the four-dimensional continuum theory is open and is not claimed.
+  spectrum and, at strong coupling, a gap uniform in the volume. For finite
+  gauge groups, abelian or not, the heat-bath Hamiltonian of the Wilson weight
+  on the two-dimensional torus has a gap uniform in the volume at every
+  coupling; it is a different operator from the Kogut–Susskind Hamiltonian.
+- **Planned.** The same for compact groups, infinite volume, the Euclidean
+  formulation and the continuum limit. All statements about gaps so far are at a
+  fixed lattice spacing; the target theorems are in
+  [`docs/mass_gap.md`](docs/mass_gap.md). The mass gap of the four-dimensional
+  continuum theory is open and is not claimed.
 
 ## Layout
 
