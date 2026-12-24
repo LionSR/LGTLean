@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.FermionFockBasis
-import Mathlib.LinearAlgebra.Determinant
+import LGTLean.Realization.FermionBilinear
+import LGTLean.Realization.FermionMatter
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
@@ -44,13 +44,14 @@ the ordered product `ψ†_1 ⋯ ψ†_n |Ω⟩`, the basis vector of the set of
 
 ## Main results
 
-* `LGT.FermionFock.secondQ_basis_univ` — `Λ(M) |n⟩ = det(M) |n⟩`.
 * `LGT.FermionFock.map_basisConj_staggeredMatter` — the same site in the occupation basis.
 * `LGT.FermionFock.staggeredMatter_charge_one` — the vacuum law.
 * `LGT.FermionFock.staggeredMatter_charge_basis_univ` — Proposition 2.
 * `LGT.FermionFock.staggeredMatter_charge_cdag_one` — the single-fermion law.
 * `LGT.FermionFock.staggeredMatter_charge_c_basis_univ`,
   `LGT.FermionFock.staggeredMatter_charge_c_basis_univ_of_unitary` — the single-hole law.
+* `LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge` — Proposition 1:
+  `Θ_g = det(D(g⁻¹))^N e^{iψ†qψ}` when `D(g) = e^{iq}`.
 -/
 
 open Matrix
@@ -62,54 +63,6 @@ namespace LGT
 namespace FermionFock
 
 variable {n : Type*} [Fintype n] [LinearOrder n]
-
-/-! ### The second quantization on the top exterior power -/
-
-/-- The colours in increasing order, as an equivalence with `Fin |n|`. -/
-private def univEquiv : Fin (Finset.univ : Finset n).card ≃ n :=
-  Equiv.ofBijective (Finset.univ.orderEmbOfFin rfl) ⟨(Finset.univ.orderEmbOfFin rfl).injective,
-    fun a ↦ by
-      have ha : a ∈ Set.range (Finset.univ.orderEmbOfFin rfl) := by
-        rw [Finset.range_orderEmbOfFin]
-        exact Finset.mem_coe.mpr (Finset.mem_univ a)
-      exact ha⟩
-
-/-- The standard basis of `ℂⁿ`, indexed by `Fin |n|` through the increasing order. -/
-private def univBasis : Module.Basis (Fin (Finset.univ : Finset n).card) ℂ (n → ℂ) :=
-  (Pi.basisFun ℂ n).reindex univEquiv.symm
-
-private theorem univBasis_apply (i : Fin (Finset.univ : Finset n).card) :
-    univBasis i = (Pi.single (Finset.univ.orderEmbOfFin rfl i) 1 : n → ℂ) := by
-  rw [univBasis, Module.Basis.reindex_apply, Equiv.symm_symm, Pi.basisFun_apply]
-  rfl
-
-/-- The full site is the exterior product of the ordered standard basis. -/
-private theorem basis_univ_eq_ιMulti :
-    basis n Finset.univ = ExteriorAlgebra.ιMulti ℂ _ (univBasis (n := n)) := by
-  rw [basis_eq, ExteriorAlgebra.ιMulti_apply]
-  simp only [univBasis_apply]
-
-/-- An exterior product of `|n|` vectors is their determinant times the full site. -/
-private theorem ιMulti_eq_det_smul (w : Fin (Finset.univ : Finset n).card → n → ℂ) :
-    ExteriorAlgebra.ιMulti ℂ _ w = univBasis.det w • basis n Finset.univ := by
-  rw [basis_univ_eq_ιMulti]
-  refine (basis n).ext_elem fun t ↦ ?_
-  have h := congrArg (fun f ↦ f w)
-    ((((basis n).coord t).compAlternatingMap (ExteriorAlgebra.ιMulti ℂ _)).eq_smul_basis_det
-      univBasis)
-  simp only [LinearMap.compAlternatingMap_apply, Module.Basis.coord_apply,
-    _root_.smul_apply, smul_eq_mul] at h
-  rw [h, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
-
-/-- **The second quantization acts on the full site by the determinant**:
-`Λ(M) ψ†_1 ⋯ ψ†_n |Ω⟩ = det(M) ψ†_1 ⋯ ψ†_n |Ω⟩`. Source: arXiv:1409.3085v2, lines 260–276 (the
-proof of Proposition 2). -/
-theorem secondQ_basis_univ (M : Matrix n n ℂ) :
-    secondQ M (basis n Finset.univ) = M.det • basis n Finset.univ := by
-  conv_lhs => rw [basis_univ_eq_ιMulti]
-  rw [secondQ_apply, ExteriorAlgebra.map_apply_ιMulti, ιMulti_eq_det_smul,
-    Module.Basis.det_comp, Module.Basis.det_self, mul_one, Matrix.toLin'_apply',
-    Matrix.det_mulVecLin]
 
 /-! ### The staggered site -/
 
@@ -181,9 +134,21 @@ theorem staggeredMatter_charge_c_basis_univ_of_unitary (hD : ∀ g, D g ∈ unit
     rw [← Matrix.det_mul, ← map_mul, inv_mul_cancel, map_one, Matrix.det_one]
   have hdet : (D g).det ≠ 0 := right_ne_zero_of_mul_eq_one h1
   have hdet' : (D g⁻¹).det = ((D g).det)⁻¹ := eq_inv_of_mul_eq_one_left h1
-  rw [staggeredMatter_charge_c_basis_univ, hdet', inv_pow, ← zpow_natCast, ← zpow_neg,
+  rw [staggeredMatter_charge_c_basis_univ, hdet', inv_pow, ← zpow_natCast, ← _root_.zpow_neg,
     ← zpow_one_add₀ hdet, ← sub_eq_add_neg, hinv]
   simp only [Matrix.star_apply]
+
+/-! ### Proposition 1 -/
+
+/-- **Proposition 1**: when `D(g) = e^{iq}`, the gauge transformation of the staggered site is
+`Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`, in the matrices of any basis of the Fock space. Source:
+arXiv:1409.3085v2, lines 165–175. -/
+theorem toMatrixAlgEquiv_staggeredMatter_charge {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (v : Module.Basis ι ℂ (Fock n)) (g : G) (q : Matrix n n ℂ)
+    (hq : D g = NormedSpace.exp (Complex.I • q)) :
+    LinearMap.toMatrixAlgEquiv v ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) =
+      (D g⁻¹).det ^ N • NormedSpace.exp (Complex.I • LinearMap.toMatrixAlgEquiv v (oneBody q)) := by
+  rw [staggeredMatter_charge, map_smul, hq, toMatrixAlgEquiv_secondQ_exp, map_smul, map_smul]
 
 end FermionFock
 
