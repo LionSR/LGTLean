@@ -727,6 +727,9 @@ and `eqA` (lines 301–317). -/
 def pairingState (T : Matrix m n ℂ) : Fock (m ⊕ n) :=
   IsNilpotent.exp (pairing T) 1
 
+theorem isNilpotent_pairing (T : Matrix m n ℂ) : IsNilpotent (pairing T) :=
+  isNilpotent_pairingOf _ _ _
+
 /-- The pairing operator is the quadratic exponent of the block matrix `[[0, T], [0, 0]]`. -/
 theorem pairing_eq_quadratic (T : Matrix m n ℂ) :
     pairing T = quadratic (fromBlocks 0 T 0 0) := by
