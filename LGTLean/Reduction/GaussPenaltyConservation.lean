@@ -41,7 +41,7 @@ of regions that meet, such as the connected regions. Then for `n ≥ 1`, `λ ≥
 ‖τ_t(G_v) - G_v‖ ≤ 2 ‖G_v‖ ((λ₁ / λ) e^{κ₀ - κ'} + 5 |t| 2^{-n} ‖H‖_{κ₀}),
 λ₁ = 60 π e^{-κ'} ‖H‖_{κ₀} / (κ₀ - κ')
 ```
-(`linear_protection`, with `λ₁ = LGT.protectionScale`): at every vertex, in the operator norm,
+(`linear_protection`, with `λ₁ = ManyBody.protectionScale`): at every vertex, in the operator norm,
 independent of the size of the lattice. The coefficients `m^{χ(v)}`, for a colouring `χ` that is
 injective on these regions, have this property (`linear_protection_of_coloring`). The coefficients
 need not be integers: for real `c_v` whose sums over these regions take values at distances at least
