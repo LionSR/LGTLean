@@ -1881,7 +1881,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   of any species that share the sites they hop to, for links that are unitary matrices of commuting
   operators on a space of any dimension (`Models/CompactGroupFermion/LoopMethod.lean`,
   `LGT.GaugeSystem.exists_loopMethod_hypercubic`): the plaquettes with the coefficient `-ε⁴/λ³` for
-  every species of a plane, `-2ε⁴/λ³` for the two species of [AngMom]
+  every species of a plane, `-2ε⁴/λ³` for the two species of [AngMom]; the hypotheses for every
+  finite group and unitary representation (`Models/FiniteGroupFermion/LoopMethod.lean`)
 - [ ] for the loop method: link matrices with non-commuting entries, as for a truncated group
   (1503.02312 lines 2396–2401); for the electric term, the explicit mixed terms
   (`δH_E` and the third-order divergence term) and an unbounded `H_E`

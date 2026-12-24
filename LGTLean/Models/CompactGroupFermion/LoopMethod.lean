@@ -248,7 +248,8 @@ variable {G : Type*} [Group G] {c σ : Type*} [Fintype c] [DecidableEq c] [Finty
 
 /-- **The plaquette operator** `Tr (U_{x, μ} U_{x + μ, ν} (U_{x + ν, μ})† (U_{x, ν})†)` of the link
 matrices `u`. -/
-def plaquetteTrace (S : GaugeSystem (hypercubicTorus L d) D AL AM 𝒜) (u : ∀ e, Matrix c c (AL e))
+def plaquetteTrace {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
+    (S : GaugeSystem (hypercubicTorus L d) D AL AM 𝒜) (u : ∀ e, Matrix c c (AL e))
     (x : Fin d → ZMod L) (μ ν : Fin d) : 𝒜 :=
   (S.linkMatrixObs u (x, μ) * S.linkMatrixObs u (x + Pi.single μ 1, ν) *
     (S.linkMatrixObs u (x + Pi.single ν 1, μ))ᴴ * (S.linkMatrixObs u (x, ν))ᴴ).trace

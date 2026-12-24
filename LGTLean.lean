@@ -225,6 +225,7 @@ import LGTLean.Models.FiniteGroupFermion.GaussSchedule
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
+import LGTLean.Models.FiniteGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
