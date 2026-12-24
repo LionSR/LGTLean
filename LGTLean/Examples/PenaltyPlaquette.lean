@@ -26,13 +26,14 @@ end of `q`. Hence, by `LGT.GaussPenalty`:
   inverse; these are the terms of the second-order Hamiltonian. In the variables of the atoms the
   plaquette is `a†₁ a₂ a†₃ a₄`, with alternating signs of the phases.
 
-**Scope restriction (second order only):** that the second-order term governs the low-energy
-spectrum is proved in `LGT.GaussPenaltyBound` on a finite-dimensional space with a bounded
-perturbation, not on the Fock space here, whose hops are unbounded; it is instantiated on the
-sector of fixed atom number in `LGTLean.Examples.PenaltyPlaquetteSector`. The quantum-rotor
-approximation `a ≈ √N₀ e^{iθ}` is proved in `LGTLean.Examples.PenaltyPlaquetteRotor` only on
-states supported near the condensate occupation. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+On the whole torus, in the quantum-rotor form of the hops, the effective Hamiltonian through second
+order is `LGT.PenaltyPlaquette.effective_torus`. That the second-order term governs the low-energy
+spectrum, a bound the source does not state, is proved in `LGT.GaussPenaltyBound` on a
+finite-dimensional space with a bounded perturbation, not on the Fock space here, whose hops are
+unbounded; it is instantiated on the sector of fixed atom number in
+`LGTLean.Examples.PenaltyPlaquetteSector`. The quantum-rotor approximation `a ≈ √N₀ e^{iθ}` is
+proved in `LGTLean.Examples.PenaltyPlaquetteRotor` only on states supported near the condensate
+occupation. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), `eq:modgauss`
 (lines 1842–1844) and the figure `fig:Generation-of-plaquette` (lines 1815–1834).

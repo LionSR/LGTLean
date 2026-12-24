@@ -38,13 +38,14 @@ With `‖V‖ ≤ 2 |ε|` and `8 |ε| ≤ Δ`, every eigenvalue `e` of `H` with 
 `1024 |ε|⁵ / Δ⁴` of `-2 ε² / Δ + 2 ε⁴ / Δ³ - (ε⁴ / Δ³) ν` for an eigenvalue `ν` of the plaquette
 operator `U_□ + U_□†` on `K`, and within `64 |ε|³ / Δ²` of the constant `-2 ε² / Δ`.
 
-**Scope restriction (one ancilla, one plaquette):** the statement is for a single ancilla on a
-single plaquette, with the hops as hypotheses on an abstract finite-dimensional space rather
-than the fermionic ancillas of two species on every plaquette of the source. This file proves
-the direction "eigenvalues of `H` are close to eigenvalues of `H_eff`"; both directions, with
-multiplicities and the error `O(ε⁶ / Δ⁵)`, are in `LGT.LoopMethodConverse`. The source prints
-no coefficient; the coefficient `-ε⁴ / Δ³` and the constant are those of this model. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The effective Hamiltonian for the fermions of the source on the whole torus is
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`). The bound of this file
+is for a single ancilla on a single plaquette, with the hops as hypotheses on an abstract
+finite-dimensional space rather than the fermionic ancillas of two species on every plaquette of the
+source. This file proves the direction "eigenvalues of `H` are close to eigenvalues of `H_eff`";
+both directions, with multiplicities and the error `O(ε⁶ / Δ⁵)`, are in `LGT.LoopMethodConverse`.
+The source prints no coefficient; the coefficient `-ε⁴ / Δ³` and the constant are those of this
+model. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 One ancilla on each of several plaquettes, with the cross terms between plaquettes cancelling
 at fourth order, is treated in `LGT.LoopMethodLattice`.

@@ -1482,7 +1482,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`abs_eigenvalues_electric_sub_atomicEffective_le`), and chained with the rotor window, that
   of `rotorEffective` (`abs_eigenvalues_electric_sub_rotorEffective_le`): the chain from the
   atomic Hamiltonian to compact QED is closed on the sector of `N + 1 ≤ C N₀` atoms
-- [ ] uniformity in the lattice size (local norm estimates of the hops, a per-link relative
+- [x] the second-order effective Hamiltonian on the whole torus, untruncated
+  (`LGT.GaussPenalty.first_add_second_apply`, `Examples/PenaltyPlaquetteTorus.lean`): for
+  `L ≥ 3`, any static charges and any function `D` of the fluxes, the first two orders of
+  `λΣG² + D + κ₀ΣU_pU_q†` over all diagonal hops are `D − 4κ₀²L²/λ − (2κ₀²/λ)Σ(□ + □†)` on the
+  gauge-invariant states (`effective_torus`), and for even `L` the plaquettes become those of
+  compact QED (`conj_stagger_plaquetteSum`); note `zcr16_penalty_second_order.tex`, resolved
+- [ ] beyond the source: spectral bounds uniform in the lattice size (local norm estimates of the hops, a per-link relative
   bound of the electric energy and a per-link tail bound)
 - [x] gauge-invariant operators of abelian theories (1503.02312 lines 807–812): every integer
   flux is a conformal sum of flows of closed paths and of strings between vertices of opposite

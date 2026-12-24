@@ -168,9 +168,12 @@ Notes:
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
-- `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
+- `zcr16_penalty_second_order.tex` (scope restriction, resolved): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
-  1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
+  1749–1834) is formalized on the whole `L × L` torus, `L ≥ 3`, untruncated:
+  `D − 4κ₀²L²/λ − (2κ₀²/λ)Σ(□ + □†)` on the gauge-invariant states
+  (`LGT.PenaltyPlaquette.effective_torus`). The source states no error bound;
+  beyond it, the note records the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
   with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
   `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
   every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
@@ -186,8 +189,8 @@ Notes:
   two fermionic ancilla species of arXiv:1303.5040 on one plaquette give the
   source's `−(2ε⁴/Δ³)(U_□ + U_□†)` with no ordering sign,
   with global bounds, and with bounds uniform in the size of the lattice (error
-  per plaquette, multiplicities, gap per excited ancilla); one species on a
-  whole lattice and non-commuting hops are open. With hop amplitudes
+  per plaquette, multiplicities, gap per excited ancilla); the fermions
+  of the source on the whole torus are `zcr13_loop_fermion_fock.tex`. With hop amplitudes
   `κ₀/N₀` the bounds hold uniformly in
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
@@ -202,7 +205,8 @@ Notes:
   A Feshbach–Schur bound with a positive block-diagonal term, controlled by a
   relative bound rather than its norm, closes the chain from the atomic
   Hamiltonian `H_G + gΣδ² + V` to compact QED on the sector of `N` atoms, for
-  energies with `2(μ+v) ≤ λ`. Still open: uniformity in the lattice size.
+  energies with `2(μ+v) ≤ λ`. Bounds uniform in the lattice
+  size are not formalized and not claimed by the source.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form

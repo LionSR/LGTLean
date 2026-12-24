@@ -36,12 +36,13 @@ this is the statement of the source that the low-energy spectrum of the ancilla 
 the plaquette Hamiltonian, with the coefficient of each plaquette `-εᵢ⁴ / Δ³` computed in
 `LGT.LoopMethodBound` and `LGT.LoopMethodLattice`.
 
-**Scope restriction (abstract independent ancillas, global bounds):** the ancillas are those of
-`LGT.LoopMethodBound.Plaquette` and `LGT.LoopMethodLattice.Lattice`, one for each plaquette with
-commuting projections and hops, rather than the two fermion species of [AngMom] on the special
-vertices; the condition `8 Σᵢ |εᵢ| ≤ Δ` and the error `2048 (Σᵢ |εᵢ|)⁶ / Δ⁵` grow with the number
-of plaquettes and are not uniform in the size of the lattice. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The effective Hamiltonian for the fermions of the source on the whole torus is
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`); the source states no
+error bound. In the bounds of this file the ancillas are those of `LGT.LoopMethodBound.Plaquette`
+and `LGT.LoopMethodLattice.Lattice`, one for each plaquette with commuting projections and hops,
+rather than the two fermion species of [AngMom] on the special vertices; the condition
+`8 Σᵢ |εᵢ| ≤ Δ` and the error `2048 (Σᵢ |εᵢ|)⁶ / Δ⁵` grow with the number of plaquettes and are not
+uniform in the size of the lattice. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379 (the loop method, "fourth
 order processes", "the perturbative series … contains only even orders") and the figure
