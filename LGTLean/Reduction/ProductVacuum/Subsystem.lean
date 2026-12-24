@@ -215,7 +215,7 @@ theorem extendL1_creation (T : L1 (Config fun f ↦ X (σ f)))
         congrArg (· • create o (extend o σ x)) (extendL1_apply_extend o σ T x)
     · intro x _ hx
       have h0 : extendL1 o σ T x = 0 := extendL1_apply_of_ne o σ T (by simpa using hx)
-      exact (congrArg (fun a : ℂ ↦ a • create o x) h0).trans (by simp)
+      exact (congrArg (fun a : ℂ ↦ a • create o x) h0).trans (zero_smul ℂ (create o x))
   rw [h1, creation_ket, map_sum, sum_apply]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [map_smul, smul_apply, create_ket, create_ket]
