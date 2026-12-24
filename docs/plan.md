@@ -674,7 +674,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   (`LGT.tensorPairing_tensorPerm`); the general scheme of arXiv:1905.00652 (`Uxdef`, `Udef`,
   `ucomm`, `Utrans`, `Qtrans`) as `LGT.controlledMatterPerm`, and the `1+1`-dimensional
   gauge-field removal as `LGT.controlledLinkPerm`; the transformed Gauss law is `−Q`, not `0`
-- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 179–190),
+- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 176–190),
   **`LGT.Schwinger.gaugeRemoval_comp_embed`** (`Wtrans`), `conj_symm_gaugeRemoval_fluxOp`
   (`𝒲†E𝒲 = E − Σ_{k≤e} Q_k`) and `conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux`; the printed
   `𝒲` is the inverse of the one satisfying `Wtrans`, and `y < x` should be `y ≤ x` (local fix
@@ -688,7 +688,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   617–645), any number of modes per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
   `η ↔ σ⁻`, `η† ↔ σ⁺` and link operators fixed (`Reduction/FermionElimination/HardCoreIntertwiner`,
   `SpinRepresentation.lean`, `LGT.GaugeSystem.etaRep`)
-- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 404–434): the
+- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 406–434): the
   transformed fermionic Hamiltonian acts on `b ↦ K((𝒰_B⁻¹W₀b) ⊗ ω)` as the Hamiltonian of the
   gauge field alone (`Models/FluxMatter/FermionSpinRepresentation.lean`,
   `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`)

@@ -44,7 +44,7 @@ Notes:
   the fermion Fock sites of the source: physical states modulo the loop-flux
   differences are isomorphic to the physical states of total charge zero.
 - `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
-  `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
+  `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 184–190) raises the flux of a
   physical state; its inverse removes it, and the Gauss law gives
   `E(x) = Σ_{y≤x} Q(y)`, not `y < x`. Also the transformed Gauss law is `−Q`
   (line 257) and the scalar phase is `θ(x+e_i) − θ(x)` (line 285).
@@ -52,7 +52,7 @@ Notes:
   representation of `η = cψ` by spins after `c` is removed (arXiv:1805.05347,
   lines 617–645) is formalized through the intertwiner `K = Σ_S η†_S p σ⁻_S`,
   and composes the fermion removal with the matter removal of
-  arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
+  arXiv:1905.00652 (lines 406–434). The case of `N` modes per vertex is
   formalized through local fermion families and the on-site Jordan–Wigner strings
   (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
 - `gk22_onsite_scope.tex` (local correction, resolved): the gauging map of
