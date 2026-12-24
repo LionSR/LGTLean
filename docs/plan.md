@@ -1811,8 +1811,27 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] `ℤ_N` in place of `U(1)`: error of the evolution at finite time
   (`Models/FluxMatter/FiniteFlux.lean`), and strong convergence of the dynamics of the `ℤ_N` clock
   Hamiltonian to that of compact QED (`Examples/ZNLimitEvolution.lean`)
-- [ ] leakage for the bosonic models with `r = 1/2`; the hopping constant of `SU(2)`; the cutoff
-  links of `Realization/CutoffFlux.lean` as an instance of the truncated link variables
+- [ ] leakage for the bosonic models with `r = 1/2`
+- [x] the cutoff links of `Realization/CutoffFlux.lean` as an instance of the truncated link
+  variables, on any lattice (`Models/FluxMatter/Cutoff.lean`, `FluxCutoff.lean`), and the flux cutoff
+  of the Schwinger model with `χ = |x|` (`Models/Schwinger/FluxCutoff.lean`)
+- [x] the total error of a digital simulation of the untruncated theory, truncation plus product
+  formula of any order over any grouping of the terms: nested commutators with commuting on-site
+  terms, through their increments and not their norms (`Net/ProductFormula/DiagonalTerms.lean`,
+  `DiagonalCommutator.lean`), for any configuration space with heights
+  (`Net/Leakage/DigitalSimulation.lean`), for any gauge group with unitary links
+  (`Reduction/Digital/TruncatedSimulation.lean`), and for `U(1)` and `SU(2)` with fermions on any
+  finite lattice (`Models/FluxMatter/TruncatedSimulation.lean`,
+  `Models/SU2Lattice/TruncatedSimulation.lean`); cutoff `k + O(χT + log(|E|/ε))` and the number of
+  steps of Suzuki's formulas
+- [x] the truncation error of a local observable, independent of the size of the lattice, a question
+  raised in 2110.06942 (line 486): commutators summed over the distant terms, in which on-site
+  terms drop out (`Net/OnSitePropagation.lean`), and leakage at the near ones
+  (`Net/Leakage/LocalObservable.lean`, `Reduction/Digital/TruncatedLocalObservable.lean`,
+  `Models/FluxMatter/TruncatedLocalObservable.lean`,
+  `Models/SU2Lattice/TruncatedLocalObservable.lean`)
+- [ ] the violation of the Gauss law as a third term of the total error; the error of a local
+  observable under truncation and product formula together
 - [x] one kernel for the commutator equation in general position, with the optimal constant
   `π/(2 Δ)` (`Net/GapKernel.lean`, `Net/GapAverage.lean`), and the exact Schrieffer–Wolff
   transformation of an unbounded self-adjoint `H₀` with a bounded perturbation

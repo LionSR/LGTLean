@@ -24,7 +24,8 @@ non-unitary operator, but yet gauge invariant with all the required transformati
 
 **Scope restriction (truncation):** a statement proved for a truncated link is a statement about
 the truncated theory; it is the source's statement for `U(1)` only through a comparison with the
-untruncated link (`LGT.AbelianFlux.integerLink`).
+untruncated link (`LGT.AbelianFlux.integerLink`). For the time evolution this comparison, with an
+explicit error, is `LGTLean.Models.FluxMatter.FluxCutoff`.
 
 ## Main definitions
 
