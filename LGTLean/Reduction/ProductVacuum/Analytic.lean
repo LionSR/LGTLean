@@ -26,8 +26,8 @@ order `n + 1` gives
 
 Hence the iterates converge, uniformly for `‖c‖ ≤ ρ < 1`, and the limit `T(c)` is an analytic
 solution of the cluster equation. No contraction estimate is needed, and the couplings may differ
-from term to term; this is used in `LGTLean/Reduction/ProductVacuum/Locality.lean` to switch off the terms on a
-shell.
+from term to term; this is used in `LGTLean/Reduction/ProductVacuum/Locality.lean` to switch off the
+terms on a shell.
 
 This file mentions no gauge theory; it belongs in QICLean.
 

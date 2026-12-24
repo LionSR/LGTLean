@@ -9,17 +9,17 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 /-!
 # The dressed vacuum of two regions without interaction
 
-Let `A` be a set of sites such that every term of a weak perturbation of a product vacuum acts either
-in `A` or outside `A`. Then the dressing `T` is the sum of a function excited in `A` only and one
-excited outside `A` only, and
+Let `A` be a set of sites such that every term of a weak perturbation of a product vacuum acts
+either in `A` or outside `A`. Then the dressing `T` is the sum of a function excited in `A` only and
+one excited outside `A` only, and
 
 * the part of `T` in `A`, and the expectation values of the operators on `A`, depend only on the
   terms in `A` (`expectation_eq_of_isSplit`);
 * `⟨O₁ O₂⟩ = ⟨O₁⟩ ⟨O₂⟩` for `O₁` on `A` and `O₂` outside `A` (`expectation_mul_of_isSplit`).
 
 No tensor factorization of the space of configurations is used: the Hamiltonian is `H_A + H'` with
-commuting parts, the vacuum functional `ℓ` is also an eigenvector of the conjugate `K_A` of `H_A`, and
-`K_A` commutes with the creation of excitations outside `A`.
+commuting parts, the vacuum functional `ℓ` is also an eigenvector of the conjugate `K_A` of `H_A`,
+and `K_A` commutes with the creation of excitations outside `A`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 
@@ -172,8 +172,8 @@ theorem commute_conjExp_excitedAt (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A �
   · exact he (h1 ((mem_excited o).2 h))
   · exact Finset.mem_compl.1 (h1 ((mem_excited o).2 hax)) (hs ha)
 
-/-- The conjugate of an operator on `s ⊆ A` depends on the part of `T` in `A` only, when `T` connects
-no site of `A` with a site outside. -/
+/-- The conjugate of an operator on `s ⊆ A` depends on the part of `T` in `A` only, when `T`
+connects no site of `A` with a site outside. -/
 theorem conjExp_eq_of_eqOn (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
     (hT' : ∀ x, T' x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
     (h : ∀ x, excited o x ⊆ A → T x = T' x) {O : Matrix (Config X) (Config X) ℂ} {s : Finset E}
@@ -423,8 +423,8 @@ theorem vacuumFunctional_undressedRegion (f : L1 (Config X)) :
     simp [mul_comm, ket_apply]
 
 include hs hT h in
-/-- **The vacuum functional factorizes**: `ℓ(g f) = ℓ(g) ℓ(f)` in the algebra of excitations, for `f`
-excited in `A` only and `g` excited outside `A` only. -/
+/-- **The vacuum functional factorizes**: `ℓ(g f) = ℓ(g) ℓ(f)` in the algebra of excitations, for
+`f` excited in `A` only and `g` excited outside `A` only. -/
 theorem vacuumFunctional_creation {f g : L1 (Config X)} (hf : f ∈ regionVectors o A)
     (hg : g ∈ regionVectors o Aᶜ) :
     vacuumFunctional o ε Ψ T (creation o (WithLp.ofLp g) f) =
@@ -445,8 +445,8 @@ end Split
 
 namespace IsWeakPerturbationIn
 
-/-- **The expectation values in `A` depend on the terms in `A` only**, when no term connects `A` with
-its complement. -/
+/-- **The expectation values in `A` depend on the terms in `A` only**, when no term connects `A`
+with its complement. -/
 theorem expectation_eq_of_isSplit (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c c' : ι → ℂ}
     (hc1 : ‖c‖ < 1) (hc1' : ‖c'‖ < 1) (hc : SplitsAt S c A) (hc' : SplitsAt S c' A)
     (hcc : ∀ i, S i ⊆ A → c i = c' i) {O : Matrix (Config X) (Config X) ℂ}
