@@ -29,7 +29,9 @@ diagonal part `H₀` of `H` and its least value `e₀` (`LGT.BoseMatter.isRelL2B
 
 * If `Σ_e |t_e| < μ`, then `H` is self-adjoint on the domain of `H₀`, for any flux group and any
   electric energies with their minimum at the flux `0`
-  (`LGT.BoseMatter.isSelfAdjoint_hilbertHamiltonian`).
+  (`LGT.BoseMatter.isSelfAdjoint_hilbertHamiltonian`). The condition is needed for the domain only:
+  the closure of `H` on the finite combinations of the product states is self-adjoint for all
+  energies and couplings, see `LGTLean/Models/BoseMatter/SelfAdjoint.lean`.
 * Let `Δ ≤ g² / 2`, `Δ ≤ μ` and `10 v ≤ Δ` for
   `v = Σ_e |t_e| (N_{src e} + N_{dst e} + 2) + 2 Σ_p |β_p|`. Then `H` has a ground state, unique up
   to a factor, all other eigenvalues are at least `e₀ + Δ - 2 v`, and the ground state energy is
