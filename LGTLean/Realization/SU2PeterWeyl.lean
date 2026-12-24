@@ -64,7 +64,7 @@ coefficients belong with `LGT.SU2Irreps` in QICLean.
 
 * E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 680–697.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426, lines 188–193 and 232.
-* J. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 905–919.
+* I. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 909–919.
 -/
 
 open Matrix MeasureTheory

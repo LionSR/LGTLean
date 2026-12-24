@@ -49,7 +49,7 @@ Peter–Weyl theorem of `LGTLean/Realization/CompactPeterWeyl.lean`.
 ## References
 
 * E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 76–110.
-* J. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 905–919.
+* I. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 909–919.
 -/
 
 open MeasureTheory
@@ -161,8 +161,8 @@ theorem leftTranslate_mul (h k : G) (F : Lp ℂ 2 μ) :
 
 /-- **The left regular representation of `G` on `L²(G)`**, `(λ_h f)(g) = f(h⁻¹ g)`, by unitary
 operators (linear isometry equivalences): the left action `Θ^L` of the link in the group element
-basis (arXiv:1409.3085v2, lines 103–110; arXiv:1708.00362v2, lines 913–919, "`L(g)` equivalent to
-the left translation"). -/
+basis (arXiv:1409.3085v2, lines 103–110; arXiv:1708.00362v2, lines 913–919, `L(g)` is equivalent to
+the left translation). -/
 def leftRegular : G →* (Lp ℂ 2 μ ≃ₗᵢ[ℂ] Lp ℂ 2 μ) where
   toFun h :=
     { (leftTranslate μ h).toLinearMap with
@@ -236,8 +236,8 @@ theorem rightTranslate_mul (h k : G) (F : Lp ℂ 2 μ) :
 
 /-- **The right regular representation of `G` on `L²(G)`**, `(ρ_h f)(g) = f(g h)`, by unitary
 operators (linear isometry equivalences): the right action `Θ^R` of the link in the group element
-basis (arXiv:1409.3085v2, lines 103–110; arXiv:1708.00362v2, lines 913–919, "`R(g)` equivalent to
-the right translation"). -/
+basis (arXiv:1409.3085v2, lines 103–110; arXiv:1708.00362v2, lines 913–919, `R(g)` is equivalent to
+the right translation). -/
 def rightRegular : G →* (Lp ℂ 2 μ ≃ₗᵢ[ℂ] Lp ℂ 2 μ) where
   toFun h :=
     { (rightTranslate μ h).toLinearMap with

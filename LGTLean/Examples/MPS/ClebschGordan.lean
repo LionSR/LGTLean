@@ -28,7 +28,7 @@ proves the statements for an arbitrary invertible `C`:
 * `ClebschGordan.trace_conjTranspose_mul` — for unitary `C` they are orthonormal for the
   trace inner product, as in the source.
 
-Source: Kull, Molnar, Zohar and Cirac, arXiv:1708.00362, `ex:Aconstr1`, lines 2339–2378.
+Source: Kull, Molnar, Zohar and Cirac, arXiv:1708.00362, `ex:Aconstr1`, lines 2339–2377.
 
 ## Main definitions
 
@@ -89,7 +89,7 @@ def physicalRep (g : G) : Matrix ι ι ℂ :=
 
 /-- **The Clebsch–Gordan tensor is symmetric**: `Σ_β π(g)_{αβ} A^β = D^j(g)⁻¹ A^α D^l(g)`
 with `π(g) = C (D^j(g⁻¹)ᵀ ⊗ D^l(g)) C⁻¹`. Source: arXiv:1708.00362, `ex:Aconstr1`,
-lines 2346–2372. -/
+lines 2344–2373. -/
 theorem physical (hC : Cinv * C = 1) (g : G) (α : ι) :
     ∑ β, physicalRep Dj Dl C Cinv g α β • tensor C β = Dj g⁻¹ * tensor C α * Dl g := by
   rw [sum_smul_tensor, physicalRep, Matrix.mul_assoc, Matrix.mul_assoc, hC, Matrix.mul_one,
@@ -98,7 +98,7 @@ theorem physical (hC : Cinv * C = 1) (g : G) (α : ι) :
   simp only [tensor, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 /-- **The Clebsch–Gordan tensor is injective**: when `C` has a left inverse, its matrices span
-all matrices. Source: arXiv:1708.00362, `ex:Aconstr1`, lines 2374–2377. -/
+all matrices. Source: arXiv:1708.00362, `ex:Aconstr1`, lines 2375–2376. -/
 theorem span_eq_top (hC : Cinv * C = 1) :
     Submodule.span ℂ (Set.range (tensor C)) = ⊤ := by
   refine Submodule.eq_top_of_forall_single_mem _ fun i k ↦ ?_
