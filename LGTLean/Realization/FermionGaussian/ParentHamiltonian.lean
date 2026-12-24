@@ -32,11 +32,11 @@ Let `ψ_k` be an orthonormal family of modes, `k ↦ k̄` an involution of the l
   of the Fourier coefficients of `α` and `β` (`LGT.FermionFock.bcsHamiltonian_eq_sum_site`), so its
   range does not depend on the size of the group if `α` and `β` are trigonometric polynomials.
 
-**Scope restriction (the determinant of the Gaussian map):** the source introduces the dispersion
-relation as `𝒟(k) = det(D - G_in(k))` and finds `𝒟 = E / (256 γ)` with a constant `γ` that it does
-not compute (lines 2400–2445). Here `E` is the dispersion relation of the Hamiltonian with the
-coefficients `R₀`, `Δ₀` of lines 1047–1050; the determinant does not occur. See
-`docs/paper-gaps/zbwc15_parent_hamiltonian.tex`.
+The source introduces the dispersion relation as `𝒟(k) = det(D - G_in(k))` and finds
+`𝒟 = E / (256 γ)` with a constant `γ` that it does not compute (lines 2400–2445). Here `E` is the
+dispersion relation of the Hamiltonian with the coefficients `R₀`, `Δ₀` of lines 1047–1050. The
+identity between the two is proved in
+`LGTLean/Realization/FermionGaussian/GaussianMapDeterminant.lean`.
 
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.

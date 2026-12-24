@@ -34,6 +34,7 @@ import LGTLean.Examples.PEPS.FermionicU1Vertex
 import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
 import LGTLean.Examples.PEPS.GaussianU1BCSFunctions
+import LGTLean.Examples.PEPS.GaussianU1Determinant
 import LGTLean.Examples.PEPS.GaussianU1Momentum
 import LGTLean.Examples.PEPS.GaussianU1ParentHamiltonian
 import LGTLean.Examples.PEPS.GaussianU1RotationFamily
@@ -528,12 +529,14 @@ import LGTLean.Realization.FermionGaussian.BCS
 import LGTLean.Realization.FermionGaussian.BlockCirculant
 import LGTLean.Realization.FermionGaussian.Bogoliubov
 import LGTLean.Realization.FermionGaussian.BondContraction
+import LGTLean.Realization.FermionGaussian.ChargeBCS
 import LGTLean.Realization.FermionGaussian.Classification
 import LGTLean.Realization.FermionGaussian.Contraction
 import LGTLean.Realization.FermionGaussian.Covariance
 import LGTLean.Realization.FermionGaussian.DirectSum
 import LGTLean.Realization.FermionGaussian.GaugeInvariance
 import LGTLean.Realization.FermionGaussian.Gaussian
+import LGTLean.Realization.FermionGaussian.GaussianMapDeterminant
 import LGTLean.Realization.FermionGaussian.GaussianNorm
 import LGTLean.Realization.FermionGaussian.GaussianState
 import LGTLean.Realization.FermionGaussian.Momentum
@@ -543,11 +546,14 @@ import LGTLean.Realization.FermionGaussian.MomentumCovariance
 import LGTLean.Realization.FermionGaussian.Overlap
 import LGTLean.Realization.FermionGaussian.PairingAdjoint
 import LGTLean.Realization.FermionGaussian.PairingContraction
+import LGTLean.Realization.FermionGaussian.PairingExpectation
 import LGTLean.Realization.FermionGaussian.PairingOverlap
+import LGTLean.Realization.FermionGaussian.PairingProjection
 import LGTLean.Realization.FermionGaussian.PairingTransport
 import LGTLean.Realization.FermionGaussian.ParentHamiltonian
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
+import LGTLean.Realization.FermionGaussian.TwoBlockProjection
 import LGTLean.Realization.FermionNeutral
 import LGTLean.Realization.FermionNumber
 import LGTLean.Realization.FermionPairing

@@ -22,8 +22,8 @@ state without flux creates spin `1/2` on each of its links, of energy `3 g² / 8
 `Σ_v min(0, 2 m_v) - Σ_p 4 (Re β_p)² / ((3 g² / 8) |p|)` with an error proportional to the number of
 plaquettes, under a condition on the coupling per link only
 (`LGT.SU2Lattice.Untruncated.abs_lowestEnergy_staticFermionHamiltonian_sub_le`). On the periodic
-square lattice of any side `L ≥ 2` with `β = -1 / (2 g²)` and positive masses it is `-2 / (3 g⁶)` for each
-plaquette up to `1821 / g¹⁰`, for `g⁴ ≥ 86` and `g² m ≥ 32`
+square lattice of any side `L ≥ 2` with `β = -1 / (2 g²)` and positive masses it is `-2 / (3 g⁶)`
+for each plaquette up to `1821 / g¹⁰`, for `g⁴ ≥ 86` and `g² m ≥ 32`
 (`LGT.SU2Lattice.Untruncated.abs_lowestEnergy_squareTorus_kogutSusskind_sub_le`).
 
 *Sources.* Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1077–1157, for the strong-coupling
@@ -295,8 +295,7 @@ theorem abs_lowestEnergy_squareTorus_sub_le (hL : 2 ≤ L) (hg : 0 < g2) {β : �
     {m : ZMod L × ZMod L → ℝ} (hm0 : ∀ v, m v ≠ 0) (hm : ∀ v, 64 * ‖β‖ ≤ |m v|)
     (hβ : 512 * ‖β‖ ≤ 3 * g2) :
     |lowestEnergy (staticFermionHamiltonian D hD (squareTorus L) (squareTorusPlaquettes L)
-        (fun _ ↦ β)
-        g2 m) - (∑ v, min 0 (2 * m v) - L ^ 2 * (8 * β.re ^ 2 / (3 * g2)))| ≤
+        (fun _ ↦ β) g2 m) - (∑ v, min 0 (2 * m v) - L ^ 2 * (8 * β.re ^ 2 / (3 * g2)))| ≤
       L ^ 2 * (14564 * ‖β‖ ^ 3 / g2 ^ 2) := by
   have hcard : ((univ : Finset (ZMod L × ZMod L)).card : ℝ) = L ^ 2 := by
     rw [card_univ, Fintype.card_prod, ZMod.card]

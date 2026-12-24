@@ -330,11 +330,11 @@ Notes:
   invariance, and the family of Statement `th:Tmatrix` is not the most general
   one; counterexamples on every even torus of length at least four are
   formalized.
-- `zbwc15_parent_hamiltonian.tex` (false source, open): the pairing term of the
+- `zbwc15_parent_hamiltonian.tex` (false source, resolved): the pairing term of the
   parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
   gapless points (lines 1064–1074) holds for real and fails for complex
   parameters, and the gap can close at paired momenta. The identity
-  `det(D - G_in(k)) = E(k)/(256γ)` is not formalized.
+  `det(D - G_in(k)) = E(k)/(256γ)` is proved, with `γ` computed.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
   the invariance under left ones (line 136). This needs `D(G)` closed under

@@ -2284,8 +2284,14 @@ aside):
   `th:dispersion`, lines 1035–1080, corrected in `zbwc15_parent_hamiltonian.tex`)
 - [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
-- [ ] after these: the staggered `SU(2)` state on the square lattice; the identity
-  `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines 2400–2445)
+- [x] the identity `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines
+  2400–2445), with `γ = (det(1 + T†T)/2⁸)²`, from an identity for any number of virtual modes
+  (`Realization/FermionGaussian/PairingProjection.lean`, `GaussianMapDeterminant.lean`,
+  `Examples/PEPS/GaussianU1Determinant.lean`)
+- [x] the remaining Statements of the appendices: `lemma:A4` (line 2086), the BCS form of a Gaussian
+  state of definite charge (`TwoBlockProjection.lean`, `ChargeBCS.lean`), and `lemma:expect` (line
+  2459), the vacuum expectation value of four pairing exponentials (`PairingExpectation.lean`)
+- [ ] after these: the staggered `SU(2)` state on the square lattice
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
   isometry from the links onto the gauge-invariant states, `H W = W H'`
   (`Reduction/FermionElimination/Z2Phase.lean`, `Models/FluxMatter/Z2FermionElimination.lean`);

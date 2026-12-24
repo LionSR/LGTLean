@@ -38,7 +38,7 @@ diagonal in `G`: `F_O(G) = ∫dG'⟨G'|O|G⟩⟨ψ(G')|ψ(G)⟩/‖ψ(G)‖²` (
 **(4) The library.** `LGTLean/States/PEPS` has bosonic tensors on any finite directed multigraph: `LGT.PEPS.gaugeOp_gpeps` (local conditions imply the Gauss law), the converse (`GaugeNecessity.lean`,
 `GaugeNecessityVertex.lean`), corollaries for normal tensors, and the gauging of a PEPS by a finite group (`LGT.PEPS.gaugingMap_peps`). The contraction is a sum over labels; there is no fermionic
 contraction. Also present: `GroupElement.gauge_invariant_iff` (pure gauge, any group), `GroupElement.gauge_tensorBasis`; the fermion site `Λ(ℂⁿ)` (`FermionFock.Fock`, `cdag`, `c`, `secondQ`, `secondQ_mul_cdag`),
-its occupation basis (`FermionFock.basis`) and Hilbert space (`FermionFock.hilbertCAR`, `CARFamily`); two colours explicitly (`FermionFock.secondQ : (z, v, w) ↦ (z, Mv, det M · w)`); fermions on several vertices through Jordan–Wigner
+its occupation basis (`FermionFock.basis`) and Hilbert space (`FermionFock.hilbertCAR`, `CARFamily`); two colours in the basis of the sectors (`SU2Fermion.siteBasis`); fermions on several vertices through Jordan–Wigner
 strings (`Gauge/JordanWigner.lean`); links with cutoff (`Realization/CutoffFlux.lean`); the untruncated link on functions (`RepFunctions.gaugeLink`, `coeff`); clock and shift operators (`Examples/ZNClock.lean`).
 Missing: a version of `gauge_invariant_iff` with matter, the truncation statement, contractions in an exterior algebra, Gaussian states, Pfaffian and determinant formulas for overlaps.
 
