@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.RepBasisLattice.FermionElimination
-import LGTLean.Realization.FermionFock
+import LGTLean.Realization.FermionMatter
 import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
 
 /-!
