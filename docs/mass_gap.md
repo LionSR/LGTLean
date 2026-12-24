@@ -191,7 +191,7 @@ three and four at every `β` is open.
 
 - **13.** On a finite lattice the self-adjoint Hamiltonian on the gauge-invariant
   square integrable functions, its discrete spectrum and its evolution are done
-  (Stage 16). Left: the limit of the truncated spectra and infinite volume. The min–max values already formalized for `ℤ_N → U(1)` are the
+  (Stage 16), and so is the limit of the truncated spectra. Left: infinite volume. The min–max values already formalized for `ℤ_N → U(1)` are the
   model for removing a truncation.
 - **14.** Purity doubling: with `p_r` the normalized eigenvalues of a power of a
   positive transfer matrix, `Σ p_r² = Z(2n)/Z(n)²`; a purity near one at one size
