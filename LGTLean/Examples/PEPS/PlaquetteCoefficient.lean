@@ -5,8 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PEPS.PlaquetteExpansion
 import LGTLean.Examples.PEPS.StaggeredSU2
-import LGTLean.Gauge.Lattices.SquareTorusLegs
-import LGTLean.Realization.FermionGaussian.AmplitudeExpansion
+import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
 
 /-!
 # The first correction of the `SU(2)` state is `z⁴/4` times the sum of the plaquettes
@@ -162,43 +161,6 @@ private theorem fiducialMatrix_sub_transpose_apply {R L : Type*} [Fintype R] [Fi
     fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, e1, e2, e3, e4] <;>
       simp [ε]
 
-/-- The virtual modes of the torus. -/
-private abbrev VirtualMode (L : ℕ) : Type :=
-  (Σ _ : (ZMod L × ZMod L) × Bool, Fin 2) ⊕ Σ _ : (ZMod L × ZMod L) × Bool, Fin 2
-
-omit [NeZero L] in
-/-- The virtual modes are the components of the legs of the vertices. -/
-private def legMode : ((ZMod L × ZMod L) × TorusLeg) × Fin 2 ≃ VirtualMode L where
-  toFun
-    | ((x, (a, true)), i) => .inl ⟨(x, a), i⟩
-    | ((x, (a, false)), i) => .inr ⟨(x - unitVec a, a), i⟩
-  invFun
-    | .inl ⟨(x, a), i⟩ => ((x, (a, true)), i)
-    | .inr ⟨(x, a), i⟩ => ((x + unitVec a, (a, false)), i)
-  left_inv := by rintro ⟨⟨x, a, _ | _⟩, i⟩ <;> simp
-  right_inv := by rintro (⟨⟨x, a⟩, i⟩ | ⟨⟨x, a⟩, i⟩) <;> simp
-
-omit [NeZero L] in
-private theorem modeVertex_legMode (y : ZMod L × ZMod L) (Q : TorusLeg) (i : Fin 2) :
-    modeVertex (n := fun _ ↦ Fin 2) (squareTorus L) (.inr (legMode ((y, Q), i))) = y := by
-  obtain ⟨a, _ | _⟩ := Q
-  · change (squareTorus L).dst (y - unitVec a, a) = y
-    rw [squareTorus_dst, sub_add_cancel]
-  · rfl
-
-private theorem blockDiagonal'_vertexEquiv {V E : Type*} [DecidableEq V] {n : V → Type*}
-    {r s : E → Type*} {Λ : Lattice V E}
-    (K : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ) (m m' : Mode n r s) :
-    ((blockDiagonal' K).submatrix (FermionicPEPS.vertexEquiv n r s Λ).symm
-        (FermionicPEPS.vertexEquiv n r s Λ).symm) m m' =
-      if h : modeVertex Λ m' = modeVertex Λ m then K (modeVertex Λ m) ⟨m, rfl⟩ ⟨m', h⟩ else 0 := by
-  have h1 : ∀ m, (FermionicPEPS.vertexEquiv n r s Λ).symm m = ⟨modeVertex Λ m, ⟨m, rfl⟩⟩ := fun _ ↦ rfl
-  rw [submatrix_apply, h1, h1]
-  split_ifs with h
-  · rw [show (⟨modeVertex Λ m', ⟨m', rfl⟩⟩ : Σ x, VertexMode n r s Λ x) =
-      ⟨modeVertex Λ m, ⟨m', h⟩⟩ from Sigma.subtype_ext h rfl, blockDiagonal'_apply_eq]
-  · rw [blockDiagonal'_apply_ne _ _ _ fun h' ↦ h h'.symm]
-
 /-- The matrix of all vertices for `t = x = 0` and `z = 1`. -/
 private def cornerMatrix (L : ℕ) [NeZero L] (η : ℂ) :
     Matrix (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2) (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2)
@@ -208,22 +170,6 @@ private def cornerMatrix (L : ℕ) [NeZero L] (η : ℂ) :
     (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v))).submatrix
       (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
         (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
-
-private theorem cornerMatrix_sub_transpose (η : ℂ) :
-    cornerMatrix L η - (cornerMatrix L η)ᵀ =
-      (blockDiagonal' fun v ↦ vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v -
-          (vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v)ᵀ).submatrix
-      (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
-        (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm := by
-  rw [cornerMatrix, transpose_submatrix, blockDiagonal'_transpose,
-    show (fun v ↦ vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v -
-          (vertexMatrix (Λ := squareTorus L) (fun v ↦
-        (sourceMatrix η 0 0 1).submatrix (legIndex v) (legIndex v)) v)ᵀ) = _ - _ from rfl,
-    blockDiagonal'_sub]
-  rfl
 
 private theorem vertexMatrix_apply (η : ℂ) (v y y' : ZMod L × ZMod L) (Q Q' : TorusLeg)
     (i j : Fin 2) (h h') :
@@ -236,18 +182,10 @@ private theorem vertexMatrix_apply (η : ℂ) (v y y' : ZMod L × ZMod L) (Q Q' 
   obtain ⟨_ | _, _ | _⟩ := Q <;> obtain ⟨_ | _, _ | _⟩ := Q' <;>
     simp [legMode, legIndex, corner, pos, sourceMatrix] <;> rfl
 
-/-- **The corners**: the matrix of the vertices between the legs. -/
-private theorem toBlocks₂₂_cornerMatrix (η : ℂ) (y y' : ZMod L × ZMod L) (Q Q' : TorusLeg)
-    (i j : Fin 2) :
-    (cornerMatrix L η - (cornerMatrix L η)ᵀ).toBlocks₂₂ (legMode ((y, Q), i))
-        (legMode ((y', Q'), j)) = if y' = y then corner Q Q' i j else 0 := by
-  rw [toBlocks₂₂, of_apply, cornerMatrix_sub_transpose, blockDiagonal'_vertexEquiv]
-  simp only [modeVertex_legMode, vertexMatrix_apply, dite_eq_ite]
-
 /-- The matter is not coupled for `t = 0`. -/
 private theorem cornerMatrix_inl (η : ℂ) (i : Σ _ : ZMod L × ZMod L, Fin 2) (j) :
     (cornerMatrix L η - (cornerMatrix L η)ᵀ) (.inl i) j = 0 := by
-  rw [cornerMatrix_sub_transpose, blockDiagonal'_vertexEquiv]
+  rw [cornerMatrix, vertexBlocks_sub_transpose, blockDiagonal'_vertexEquiv]
   split_ifs with h
   · refine (fiducialMatrix_sub_transpose_apply
       (isSchurForm_sourceMatrix η 0 0 1 _) _ _ _ _).trans ?_
@@ -265,7 +203,7 @@ private def linkFactor (even : ZMod L × ZMod L → Prop) [DecidablePred even]
 
 /-- The matrix of all bonds in the background field `g`. -/
 private def bondMatrix (even : ZMod L × ZMod L → Prop) [DecidablePred even]
-    (g : (ZMod L × ZMod L) × Bool → SU2) : Matrix (VirtualMode L) (VirtualMode L) ℂ :=
+    (g : (ZMod L × ZMod L) × Bool → SU2) : Matrix (TorusVirtualMode L (Fin 2)) (TorusVirtualMode L (Fin 2)) ℂ :=
   (blockDiagonal' (gaugedBond (s := fun _ ↦ Fin 2)
     (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet) (fun _ ↦ singletBond 1) g)).submatrix
       (linkEquiv _ _).symm (linkEquiv _ _).symm
@@ -277,7 +215,7 @@ private theorem gaugedBond_sub_transpose (g : (ZMod L × ZMod L) × Bool → SU2
         (fun _ ↦ singletBond 1) g e -
       (gaugedBond (s := fun _ ↦ Fin 2) (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet)
         (fun _ ↦ singletBond 1) g e)ᵀ =
-      fromBlocks 0 (linkFactor even g e * ε) (ε * (linkFactor even g e)ᵀ) 0 := by
+      fromBlocks 0 (linkFactor even g e * ε) (-(linkFactor even g e * ε)ᵀ) 0 := by
   have h : ∀ A B : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ,
       A * B * Aᵀ - (A * B * Aᵀ)ᵀ = A * (B - Bᵀ) * Aᵀ := fun A B ↦ by
     rw [transpose_mul, transpose_mul, transpose_transpose, Matrix.mul_sub, Matrix.sub_mul,
@@ -286,57 +224,11 @@ private theorem gaugedBond_sub_transpose (g : (ZMod L × ZMod L) × Bool → SU2
     fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, transpose_zero, transpose_one,
     Matrix.mul_one, Matrix.one_mul]
+  have hε : εᵀ = -ε := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ε]
+  rw [transpose_mul, hε, Matrix.neg_mul, neg_neg]
   rfl
-
-/-- The step along a leg. -/
-private def step (even : ZMod L × ZMod L → Prop) [DecidablePred even]
-    (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (P : TorusLeg) :
-    Matrix (Fin 2) (Fin 2) ℂ :=
-  if P.2 then (ε * (linkFactor even g (x, P.1))ᵀ)ᴴ
-  else (linkFactor even g (x - unitVec P.1, P.1) * ε)ᴴ
-
-omit [NeZero L] in
-/-- **The links**: the matrix of the bonds between the legs. -/
-private theorem conjTranspose_bondMatrix (g : (ZMod L × ZMod L) × Bool → SU2)
-    (x y : ZMod L × ZMod L) (P Q : TorusLeg) (i j : Fin 2) :
-    (bondMatrix even g - (bondMatrix even g)ᵀ)ᴴ (legMode ((x, P), i)) (legMode ((y, Q), j)) =
-      if y = nbr x P ∧ Q = P.opp then step even g x P i j else 0 := by
-  have h1 : bondMatrix even g - (bondMatrix even g)ᵀ =
-      (blockDiagonal' fun e ↦ fromBlocks 0 (linkFactor even g e * ε)
-        (ε * (linkFactor even g e)ᵀ) 0).submatrix (linkEquiv _ _).symm (linkEquiv _ _).symm := by
-    rw [bondMatrix, transpose_submatrix, blockDiagonal'_transpose,
-      show (fun e ↦ fromBlocks 0 (linkFactor even g e * ε) (ε * (linkFactor even g e)ᵀ) 0) =
-        _ - _ from funext fun e ↦ (gaugedBond_sub_transpose g e).symm, blockDiagonal'_sub]
-    rfl
-  have h2 : ∀ e e' (k k' : Fin 2 ⊕ Fin 2),
-      (blockDiagonal' fun e ↦ fromBlocks 0 (linkFactor even g e * ε)
-        (ε * (linkFactor even g e)ᵀ) 0) ⟨e, k⟩ ⟨e', k'⟩ =
-        if e = e' then (fromBlocks 0 (linkFactor even g e * ε)
-        (ε * (linkFactor even g e)ᵀ) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ) k k' else 0 := by
-    intro e e' k k'
-    split_ifs with h
-    · subst h
-      rw [blockDiagonal'_apply_eq]
-    · rw [blockDiagonal'_apply_ne _ _ _ h]
-  rw [conjTranspose_apply, h1, submatrix_apply]
-  obtain ⟨a, _ | _⟩ := P <;> obtain ⟨b, _ | _⟩ := Q
-  · refine (congrArg star (h2 (y - unitVec b, b) (x - unitVec a, a) (.inr j) (.inr i))).trans ?_
-    simp [TorusLeg.opp]
-  · refine (congrArg star (h2 (y, b) (x - unitVec a, a) (.inl j) (.inr i))).trans ?_
-    by_cases h : y = x - unitVec a ∧ b = a
-    · obtain ⟨rfl, rfl⟩ := h
-      simp [nbr, TorusLeg.opp, step]
-    · simp [nbr, TorusLeg.opp, h]
-  · refine (congrArg star (h2 (y - unitVec b, b) (x, a) (.inr j) (.inl i))).trans ?_
-    by_cases h : y = x + unitVec a ∧ b = a
-    · obtain ⟨rfl, rfl⟩ := h
-      simp [nbr, TorusLeg.opp, step]
-    · have h' : ¬(y - unitVec b = x ∧ b = a) := by
-        rintro ⟨rfl, rfl⟩
-        simp at h
-      simp [nbr, TorusLeg.opp, h, h']
-  · refine (congrArg star (h2 (y, b) (x, a) (.inl j) (.inl i))).trans ?_
-    simp [TorusLeg.opp]
 
 /-! ### Closed paths -/
 
@@ -344,23 +236,7 @@ private theorem conjTranspose_bondMatrix (g : (ZMod L × ZMod L) × Bool → SU2
 private def turn (even : ZMod L × ZMod L → Prop) [DecidablePred even]
     (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (P Q : TorusLeg) :
     Matrix (Fin 2) (Fin 2) ℂ :=
-  step even g x P * corner P.opp Q
-
-private theorem submatrix_mul_eq_hopMatrix (η : ℂ) (g : (ZMod L × ZMod L) × Bool → SU2) :
-    ((bondMatrix even g - (bondMatrix even g)ᵀ)ᴴ *
-      (cornerMatrix L η - (cornerMatrix L η)ᵀ).toBlocks₂₂).submatrix legMode legMode =
-      hopMatrix (turn even g) := by
-  rw [← submatrix_mul_equiv _ _ _ legMode]
-  ext ⟨⟨x, P⟩, i⟩ ⟨⟨y, Q⟩, j⟩
-  rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single (nbr x P, P.opp)]
-  · simp only [submatrix_apply, conjTranspose_bondMatrix, toBlocks₂₂_cornerMatrix, and_self,
-      ite_true, hopMatrix, of_apply, turn, Matrix.mul_apply]
-    split_ifs <;> simp
-  · rintro ⟨z, R⟩ - hz
-    refine Finset.sum_eq_zero fun k _ ↦ ?_
-    rw [submatrix_apply, conjTranspose_bondMatrix, ite_eq_right fun h ↦ hz (Prod.ext h.1 h.2),
-      zero_mul]
-  · simp
+  step (fun e ↦ linkFactor even g e * ε) x P * corner P.opp Q
 
 omit [NeZero L] in
 private theorem turn_eq_zero (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L)
@@ -368,21 +244,12 @@ private theorem turn_eq_zero (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod 
   obtain ⟨_ | _, _ | _⟩ := P <;> obtain ⟨_ | _, _ | _⟩ := Q <;>
     simp_all [turn, corner, TorusLeg.opp, pos, sourceMatrix]
 
-private theorem trace_submatrix_pow {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
-    [DecidableEq n] (M : Matrix n n ℂ) (e : m ≃ n) (k : ℕ) :
-    ((M.submatrix e e) ^ k).trace = (M ^ k).trace := by
-  have h : ∀ k, (M.submatrix e e) ^ k = (M ^ k).submatrix e e := fun k ↦ by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, pow_succ, ih, submatrix_mul_equiv]
-  rw [h]
-  exact e.sum_comp fun i ↦ (M ^ k) i i
-
 private theorem trace_pow (η : ℂ) (g : (ZMod L × ZMod L) × Bool → SU2) (k : ℕ) :
     (((bondMatrix even g - (bondMatrix even g)ᵀ)ᴴ *
       (cornerMatrix L η - (cornerMatrix L η)ᵀ).toBlocks₂₂) ^ k).trace =
-      (hopMatrix (turn even g) ^ k).trace := by
-  rw [← submatrix_mul_eq_hopMatrix η g, trace_submatrix_pow]
+      (hopMatrix (turn even g) ^ k).trace :=
+  trace_pow_eq_trace_hopMatrix (K := fun _ ↦ corner)
+    (fun v Q Q' i j h h' ↦ vertexMatrix_apply η v v v Q Q' i j h h') (gaugedBond_sub_transpose g) k
 
 /-! ### The plaquettes -/
 
@@ -415,9 +282,15 @@ private theorem conjTranspose_doublet (g : SU2) : (doublet g)ᴴ = doublet g⁻�
 omit [NeZero L] in
 /-- The step along a leg that leaves the vertex. -/
 private theorem step_out (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
-    step even g x (a, true) =
+    step (fun e ↦ linkFactor even g e * ε) x (a, true) =
       if even x then -(doublet (g (x, a)) * ε) else -(ε * doublet (g (x, a))) := by
-  have h : step even g x (a, true) = (ε * (linkFactor even g (x, a))ᵀ)ᴴ := rfl
+  have h : step (fun e ↦ linkFactor even g e * ε) x (a, true) =
+      (ε * (linkFactor even g (x, a))ᵀ)ᴴ := by
+    have hε : εᵀ = -ε := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [ε]
+    change (-(linkFactor even g (x, a) * ε)ᵀ)ᴴ = _
+    rw [transpose_mul, hε, Matrix.neg_mul, neg_neg]
   rw [h, conjTranspose_mul, conjTranspose_ε, linkFactor]
   split_ifs with hx
   · rw [stagger_of_neg (not_not.mpr hx), dualHom_apply, inv_inv, Matrix.mul_neg]
@@ -435,10 +308,11 @@ private theorem step_out (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L ×
 omit [NeZero L] in
 /-- The step along a leg that enters the vertex. -/
 private theorem step_in (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
-    step even g x (a, false) =
+    step (fun e ↦ linkFactor even g e * ε) x (a, false) =
       if even (x - unitVec a) then -(doublet (g (x - unitVec a, a))⁻¹ * ε)
       else -(ε * doublet (g (x - unitVec a, a))⁻¹) := by
-  have h : step even g x (a, false) = (linkFactor even g (x - unitVec a, a) * ε)ᴴ := rfl
+  have h : step (fun e ↦ linkFactor even g e * ε) x (a, false) =
+      (linkFactor even g (x - unitVec a, a) * ε)ᴴ := rfl
   rw [h, conjTranspose_mul, conjTranspose_ε, linkFactor, conjTranspose_conjTranspose]
   split_ifs with hx
   · rw [stagger_of_neg (not_not.mpr hx), dualHom_apply, doublet_inv_transpose, Matrix.neg_mul,
