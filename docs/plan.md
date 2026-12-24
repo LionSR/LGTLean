@@ -989,7 +989,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`LGT.MPOGauging.commute_placeOp_localOp`), `𝒫 = Π_i 𝒫^{[i]}` a projector
   (`States/MPOGauging/Chain.lean`, `gaugeProj_mul_self`); `𝒢ψ = 𝒫(ψ ⊗ |v⟩^{⊗L})`
   (`States/MPOGauging/GaugingMap.lean`, `LGT.MPOGauging.gaugingMap`), its explicit form
-  `eq:gaugeop` (`gaugingMap_apply_eq_sum`, `gaugingMap_apply`) and `𝒢 U_h = 𝒢` with
+  `eq:gaugeop` (`gaugingMap_apply`) and `𝒢 U_h = 𝒢` with
   `U_h = mpo (F.tensor h) L` (`gaugingMap_mul_mpo`, `eq:calc1`); chains of at least two sites
 - [x] the gauged MPS of an MPO-symmetric MPS, `𝒢ψ_A = ψ_{(A ⊗ 1)B}` with
   `B^y = |G|⁻¹ 𝕍(E_y ⊗ 1)𝕎`, from exact action tensors (arXiv:2209.07355, `eq:gaugedmps`, lines
@@ -1001,8 +1001,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `isUnitVector_comap`, `isZMatrix_comap`), `𝒢_N U_n = 𝒢_N` and `û^{[i]}_n 𝒢_N = 𝒢_N`
   (`gaugingMap_subtype_mul_mpo`, `placeOp_localOp_mul_gaugingMap_subtype`), and
   `û^{[i]}_g 𝒢 = 𝒢` (`placeOp_localOp_mul_gaugingMap`); the window lemmas are deleted
-- [ ] the operators `Û_g` of `eq:defUhat` for MPO symmetries and `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` (lines 1015–1083, appendix 1919–2094); move the ordered-product lemmas of
+- [x] the operators `Û_g` of `eq:defUhat` for MPO symmetries, `eq:Uhatgrouprop` and
+  `eq:UhatGNprop` (lines 1015–1083, appendix 1919–2094;
+  `States/MPOGauging/ResidualSymmetry.lean`, `LGT.MPOGauging.residualOp_mul`,
+  `residualOp_mul_gaugingMap`, `residualOp_mul_localOps_mul_gaugingMap`)
+- [ ] move the ordered-product lemmas of
   `Chain.lean` to QICLean; identify an exact `eq:Ldef` scalar with TNLean's `lSymbol`
 - [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and

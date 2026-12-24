@@ -26,7 +26,7 @@ to `𝒢_N`; in particular `𝒢_N U_n = 𝒢_N` for `n ∈ N`
 (`LGT.MPOGauging.gaugingMap_subtype_mul_mpo`) and `û^{[i]}_n 𝒢_N = 𝒢_N`
 (`LGT.MPOGauging.placeOp_localOp_mul_gaugingMap_subtype`), the two facts from which the source
 reads off the residual `G/N` symmetry (lines 1079–1083). Normality of `N` is not used here; it
-enters the operators `Û_g` of `eq:defUhat`, which are not treated in this file.
+enters the operators `Û_g` of `eq:defUhat`, in `LGTLean.States.MPOGauging.ResidualSymmetry`.
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 1015–1083.
 
