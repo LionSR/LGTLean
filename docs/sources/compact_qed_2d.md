@@ -1,8 +1,8 @@
 # Extraction notes: arXiv:2006.10038v2 (A), arXiv:2304.05916 (B)
 
-Reading notes on `Papers/2006.10038/main.tex` (A: Bender, Emonts, Zohar, Cirac, 2020; key `bezc20`) and `Papers/2304.05916/main.tex` (B: Bender, Emonts, Cirac, 2023; key `bec23`). Line numbers refer to these files. Both were read completely. Items marked "[not in paper]" are the reader's. Nothing here is verified: a doubtful formula is "suspected", and the stated proposition, once proved or refuted in Lean, decides it.
+Reading notes on `Papers/2006.10038/main.tex` (A: Bender, Emonts, Zohar, Cirac, 2020; key `bezc20`) and `Papers/2304.05916/main.tex` (B: Bender, Emonts, Cirac, 2023; key `bec23`). Line numbers refer to these files. Both were read completely. Items marked "[not in paper]" are the reader's. A doubtful formula is "suspected" until the stated proposition is proved or refuted in Lean; what Lean has decided is marked as such.
 
-**Citations.** Neither paper is cited in a Lean file or a gap note of TNLean, QICLean or LGTLean; both occur in `LGTLean/docs/plan.md`.
+**Citations (checked 2026-12-24).** Paper A is the source of `Gauge/Lattices/SquareTorusHeight.lean`, `Gauge/Lattices/SquareTorusPoisson.lean`, `Examples/CompactQEDTorus.lean`, `Examples/ThetaModular.lean` and of the notes `bezc20_coulomb_energy.tex`, `bezc20_plaquette_constraint.tex`, `bezc20_theta_modular.tex`. Paper B is not cited in a Lean file or a gap note.
 
 ## 1. Paper A: compact QED on the torus in plaquette variables
 
@@ -24,10 +24,10 @@ Backward and forward differences `∇⁻_i f(x) = f(x) − f(x−e_i)`, `∇⁺_
 |---|---|---|
 | 618–621 | `E^L_i = −∇⁺_i φ` | looks right (index `i` missing on `∇` in print) |
 | 622–630 | `div E^L = Q`, `−Δφ = Q` | looks right |
-| 632–634 | `φ = (1/L) Σ_y Q(y) Σ_{k≠0} e^{2πi k(x−y)/L}/(4 − 2cos − 2cos)` | **suspected**: prefactor `1/L²` (A1) |
+| 632–634 | `φ = (1/L) Σ_y Q(y) Σ_{k≠0} e^{2πi k(x−y)/L}/(4 − 2cos − 2cos)` | **error, decided**: prefactor `1/L²` (A1) |
 | 641–645 | `E^T_i = ε_ij ∇⁻_j ε` | looks right; it is the field raised by `U_p`: `L_p` enters `E_1(x)` with `+` and `E_2(x)` with `−` |
 | 646–651 | `−Δε = rot E` | looks right, sign included (`rot curl = −Δ`, `rot E^L = 0`) |
-| 653–657 | solution for `ε` | **suspected**: prefactor `1/L²` (A1) |
+| 653–657 | solution for `ε` | **error, decided**: prefactor `1/L²` (A1) |
 | 659 | `rot` of the string is `+1` above, `−1` below | looks right |
 | 660 | `Ẽ_1(k = 0) = d/L` | looks right in the convention `Ẽ(k) = L⁻¹ Σ_x` (line 194); the mean field is `d/L²` |
 | 663–671 | `ε_const` | looks right for every `d_2`, `d_2 = 0` included |
@@ -35,7 +35,7 @@ Backward and forward differences `∇⁻_i f(x) = f(x) − f(x−e_i)`, `∇⁺_
 | 680–685 | decomposition of `E` | looks right |
 | 686–687 | `L(x)`, `L_poly` have integer eigenvalues | looks right in the sense of 1.3; `L(x)` is defined only up to a common integer |
 | 690–696 | `H_E = E_C + (g²/2) Σ (…)²` in the sector `L_poly = 0` | looks right |
-| 697 | `E_C = (g²/2)(d²/L² + Σ E_i^L)` | **suspected**: `E_i^L` should be squared (A2) |
+| 697 | `E_C = (g²/2)(d²/L² + Σ E_i^L)` | **error, decided**: `E_i^L` should be squared (A2) |
 | 698–699 | orthogonality of the three parts | looks right |
 
 "Looks right" is the reader's judgement, not a verification: Lean decides. The entries a formalization uses are listed as propositions in section 2.2.
@@ -44,16 +44,16 @@ Backward and forward differences `∇⁻_i f(x) = f(x) − f(x−e_i)`, `∇⁺_
 
 All integrality is contained in one statement about integer fluxes. The non-integer fields `ε, ε_const, ε_poly, E^L` occur only in the evaluation of the energy, not in the parametrization.
 
-**Theorem 1 (integer Hodge decomposition of the torus) [not in paper in this form].** For an additive group `X`, the map `(X^P/X) × X × X → {E : E → X | div E = 0}`, `(n, a, b) ↦ curl n + a·(row d_2) + b·(column d_1)`, is an isomorphism, with `a = Σ_{x_2} E_1(x_1,x_2)` for every `x_1` and `b = Σ_{x_1} E_2(x_1,x_2)` for every `x_2`. For an integer `S` with `div S = Q`, `(n,a,b) ↦ S + curl n + …` is a bijection onto the solutions of the Gauss law. `curl n = Σ_p n_p · flow(p)`.
+**Theorem 1, proved** (`LGT.SquareTorus.isDivergenceFree_iff`, `heightEquiv`, `sectorEquiv`, `divergence_eq_iff_exists_sector`) **(integer Hodge decomposition of the torus) [not in paper in this form].** For an additive group `X`, the map `(X^P/X) × X × X → {E : E → X | div E = 0}`, `(n, a, b) ↦ curl n + a·(row d_2) + b·(column d_1)`, is an isomorphism, with `a = Σ_{x_2} E_1(x_1,x_2)` for every `x_1` and `b = Σ_{x_1} E_2(x_1,x_2)` for every `x_2`. For an integer `S` with `div S = Q`, `(n,a,b) ↦ S + curl n + …` is a bijection onto the solutions of the Gauss law. `curl n = Σ_p n_p · flow(p)`.
 Proof: subtract the loops so that the row and column fluxes vanish, integrate twice; the argument of `torus_exists_eq_mul_of_flat` in additive form, on the dual lattice.
 
-**Theorem 2 (the exact Hamiltonian; all charges and all winding sectors) [charges beyond a pair and sectors `≠ 0` not in paper].** Let `T` be the integer field `S + a·row + b·column`, `m_i` its mean over the `L²` links of direction `i`, `ε` the solution of zero mean of `−Δε = rot T`, `φ` that of `−Δφ = Q`. On the sector `(a,b)`, `E = T + curl n` and
+**Theorem 2, proved** (`LGT.CompactQED.hamiltonianKS_comp_sectorInclusion`, `hamiltonianKS_comp_sectorInclusion_poissonSolution`) **(the exact Hamiltonian; all charges and all winding sectors) [charges beyond a pair and sectors `≠ 0` not in paper].** Let `T` be the integer field `S + a·row + b·column`, `m_i` its mean over the `L²` links of direction `i`, `ε` the solution of zero mean of `−Δε = rot T`, `φ` that of `−Δφ = Q`. On the sector `(a,b)`, `E = T + curl n` and
 `Σ_e E_e² = L²(m_1² + m_2²) + Σ_e (∇φ)_e² + Σ_p Σ_i (n_p + ε_p − n_{p−e_i} − ε_{p−e_i})²`,
 and `U_p` acts by `n ↦ n + δ_p`. Hence the Kogut–Susskind Hamiltonian on that sector is `Hamiltonianref`, with `E_C = (g²/2)(L² m² + Σ E_L²)`. For the paper's string `m = (d/L², 0)`. In a sector `(a,b) ≠ 0` with the string, `m = (d/L² + a/L, b/L)` and `ε` changes; the paper restricts to `(0,0)` and does not say this.
 
 `ε` is rational, so Theorem 2 can be proved over any ordered field, and it needs no Fourier series: existence of the Poisson solution on a connected graph is enough. The formula with `Σ_{k≠0}` is a separate statement.
 
-Corollaries. (i) `Σ E² ≥ L² m² + Σ E_L²` with the static charges, a Coulomb lower bound that is exact in the electric theory. (ii) `Σ_p L_p` does not enter: `H` commutes with `n ↦ n + 1`.
+Corollaries. (i) (proved without the mean, `sum_sq_coulombField_le`; with it by `sum_sq_add_curl`) `Σ E² ≥ L² m² + Σ E_L²` with the static charges, a Coulomb lower bound that is exact in the electric theory. (ii) `Σ_p L_p` does not enter: `H` commutes with `n ↦ n + 1`.
 
 ### 1.4 The global constraint is not a constraint on a Hilbert space
 
@@ -133,7 +133,9 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 **Assertion without proof**: line 447, `−½ < ε < ½`. Proposition: for `1 ≤ d < L` let `ε` be the zero-mean solution of `−Δε = rot S`, `S` the unit string of length `d` on one row (the row flow of `d` links); then `|ε(x)| < ½` for all `x`. Undecided; it is not used in the paper's formulas and not needed for section 4.
 
-### 2.2 Formulas that look right and that a formalization would use
+### 2.2 Formulas used by the formalization: all proved
+
+P1: `isDivergenceFree_iff`, `curl_add_loopFlux_inj`. P2: `eq_zero_of_divergence_of_rot`, `eq_coulombField_add_curl_add_meanField`. P3: `sum_sq_add_curl`. P4 is not stated separately: the mean field of a string is `coulombEnergy_string`, and an explicit `ε_const` is not needed when `ε` is the zero-mean solution. P5: `coe_sectorEquiv`. P6: `hamiltonianKS_comp_sectorInclusion`.
 
 **P1 (613–616, 159–160).** For an additive commutative group `X` and `E : P × Bool → X`: `(∀ v, Λ.divergence E v = 0) ↔ ∃ n : P → X, ∃ a b : X, E = Σ_p n_p • flow(plaquette p) + a·row + b·column`; `n` is unique up to a constant, `a` and `b` are unique. Uses `LGT.Lattice.divergence`, `squarePlaquette`, `Path.divergence_flow_loop`, `cyclicPrefixProd` (its additive version), `torus_exists_eq_mul_of_flat`.
 
@@ -183,15 +185,17 @@ Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`.
 
 ## 4. Candidate theorems
 
-| # | Statement | Status | Library | Missing | Difficulty |
-|---|---|---|---|---|---|
-| 1 | Theorem 1: divergence-free fluxes on the torus are `curl n` plus two loops, `n` unique up to a constant, for any additive group | asserted (613–616, 159–160) | `IsDivergenceFree`, `Path.flow`, `cyclicPrefixProd`; `ℤ₂` case in `SquareTorusWindings.lean`; `exists_eq_sum_flow` (cycles, not plaquettes) | integration over `X` on the dual lattice | low to medium |
-| 2 | Unitary identification of the physical space for static `Q` with `⊕_{(a,b)} (ℤ^P/ℤ →₀ ℂ)`; `U_p` a shift | sketched | `PureFlux.wilsonLoop_eq`, `StaticCharge.lean` | reindexing of `Finsupp` | medium |
-| 3 | Theorem 2: `H_KS` on each sector is `Hamiltonianref` | derived for one string, sector 0 (P2–P6) | none | Poisson equation on the torus (or on a connected graph), Pythagoras | medium |
-| 4 | Fourier solution of the Poisson equation with `1/L²` | stated with a suspected prefactor (A1) | `ZMod` Fourier transform in Mathlib | product of two `ZMod L` | low to medium |
-| 5 | Coulomb bound `Σ E² ≥ L²m² + Σ E_L²`, and `min_E Σ E² = Σ E_L²` over real `E` with `div E = Q` (Thomson's principle) [not in paper] | implicit | `StringEnergy.lean` | projection argument | low |
-| 6 | Same on any finite cell complex: `H¹` in place of the windings [not in paper] | – | `FundamentalGroup.lean` | more | high |
+| # | Statement | Status |
+|---|---|---|
+| 1 | Theorem 1: divergence-free fluxes on the torus are `curl n` plus two loops, `n` unique up to a constant, for any additive group | proved: `isDivergenceFree_iff`, `heightEquiv` |
+| 2 | The solutions of the Gauss law for static `Q` are parametrized, sector by sector, by `ℤ^P/ℤ`; `U_p` is a shift | proved: `sectorEquiv`, `range_sectorInclusion`, `raise_comp_sectorInclusion` |
+| 3 | Theorem 2: `H_KS` on each sector is `Hamiltonianref` | proved: `hamiltonianKS_comp_sectorInclusion` |
+| 4 | Fourier solution of the Poisson equation with `1/L²` | proved: `poissonSolution`, `neg_laplacian_smul_fourierSum_iff` |
+| 5 | Coulomb bound `Σ E² ≥ Σ E_L²` for `div E = Q` | proved: `sum_sq_coulombField_le` |
+| 6 | The same on any finite cell complex: `H¹` in place of the windings [not in paper] | open |
+| 7 | The magnetic basis: the Fourier transform is unitary from `ℓ²(ℤ^P/ℤ(1,…,1))` onto the square-integrable functions of the plaquette angles with `Σ_pθ_p = 0`; `U_p` becomes multiplication by `e^{iθ_p}` and `L_p − L_{p'}` a differential operator (lines 152–178, 207–211; used in the paper without a statement) | open for `U(1)`; for `ℤ_N` and any incidence matrix `Reduction/FluxDuality.lean` |
+| 8 | Poisson summation for a positive definite quadratic form on `ℤ^g` with a complex shift, and its first two moments; decides A4 for every `g`, A5, A6 and A7 | open; Mathlib has `g = 1` (`jacobiTheta₂_functional_equation`) |
 
 ## 5. Verdict
 
-Paper A is worth formalizing: first **Theorem 1 with Theorem 2 as its corollary**, on `squareTorus L`, for arbitrary static charges and all winding sectors, on finitely supported functions of `(ℤ^P/ℤ) × ℤ × ℤ`. Order: P1 (no analysis, any group `X`), then P2–P4 with an abstract Poisson solution, then P6. For the gap notes: A1 and A2 first (they stand in the statement of the Hamiltonian), A3 as the convention of the quotient, A4 because Mathlib already contains the corrected case `g = 1`. A5–A8 concern only the variational calculation. Paper B gives no target for the library.
+The appendix of paper A is formalized (1–5). Open and of theoretical interest: 7, then 8, then 6. A8 and A9 concern only the variational calculation; A8 is an algebraic identity, A9 a missing static term. Paper B is numerical; its exact content is a symmetric one-particle spectrum on a bipartite lattice (contained in `Realization/StaggeredDirac.lean` at zero mass) and the Heisenberg model at second order for two flavours at half filling, for which the paper refers to the literature.
