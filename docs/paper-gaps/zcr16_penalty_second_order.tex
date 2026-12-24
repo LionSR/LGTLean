@@ -647,12 +647,13 @@ ancillas the bounds uniform in the size of the lattice are proved with
 multiplicities, the low-energy sector being the joint window space $L$ of the
 plaquette Hamiltonians. The two fermion species of [AngMom] on one plaquette
 are reduced to the commuting ancillas, with the source's coefficient and sign.
-Open: the fermions of one species on a whole lattice, where neighbouring
-fermions of the same species share the vertices they hop to (their hops do not
-commute, and Pauli blocking enters at fourth order), and ancillas whose hops do
-not commute for other reasons (noncommuting link operators on a shared link),
-need a linked-cluster bound with local norm estimates of the hops in place of
-the decomposition $H=\sum_ih_i$; the electric term $H_E$ of [AngMom] is
+The fermions of a whole lattice, where neighbouring fermions of the same species
+share the vertices they hop to (their hops do not commute, and Pauli blocking
+enters at fourth order), are treated on the torus with a local transformation in
+place of the decomposition $H=\sum_ih_i$, with an error per vertex
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}).
+Open: ancillas whose hops do not commute for other reasons, that is, noncommuting
+entries of the link variables, as in a truncated link space; the electric term $H_E$ of [AngMom] is
 included to first order, in both directions with multiplicities, with the mixed terms
 bounded rather than derived (\texttt{zcr13\_loop\_electric\_term.tex}).
 

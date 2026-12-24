@@ -1870,11 +1870,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`,
   `Examples/LoopMethodSpectrum.lean`; scope restriction
   `docs/paper-gaps/zcr13_loop_electric_term.tex`)
-- [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
-  sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); for the electric term, the explicit mixed terms
-  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
-  method with infinite-dimensional (`U(1)`) link spaces
+- [x] the loop method on the whole torus `(ℤ/L)^d`, `L ≥ 6` even, with an error per site: ancillas
+  of any species that share the sites they hop to, for links that are unitary matrices of commuting
+  operators on a space of any dimension (`Models/CompactGroupFermion/LoopMethod.lean`,
+  `LGT.GaugeSystem.exists_loopMethod_hypercubic`): the plaquettes with the coefficient `-ε⁴/λ³` for
+  every species of a plane, `-2ε⁴/λ³` for the two species of [AngMom]
+- [ ] for the loop method: link matrices with non-commuting entries, as for a truncated group
+  (1503.02312 lines 2396–2401); for the electric term, the explicit mixed terms
+  (`δH_E` and the third-order divergence term) and an unbounded `H_E`
 - [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,
   lines 1042–1139; `Reduction/FermionFockCAR.lean`, `Examples/LoopMethodFermionFock.lean`): the
   orthonormal occupation basis of `Λ(ℂⁿ)` gives fermionic modes `c_a ⊗ 1` on `ℓ²(2ⁿ × κ)`
@@ -2386,7 +2389,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/LocalSchriefferWolff/KernelFourthOrder.lean`), and its value for a quadratic fermion
   Hamiltonian with coefficients in a commutative algebra, a trace over closed walks of at most four
   hops (`Net/FermionOneBody.lean`); for hops on a finite abelian group, the trace around the
-  plaquettes (`Net/CovariantShift.lean`, `Net/AncillaFermions.lean`, `Net/AncillaLoops.lean`)
+  plaquettes (`Net/CovariantShift.lean`, `Net/AncillaFermions.lean`, `Net/AncillaLoops.lean`), and on the hypercubic torus
+  (`Models/CompactGroupFermion/LoopMethod.lean`)
 - [x] the protection of the Gauss law of a compact gauge group, abelian or not, with links with
   finitely many representations, by the projections `1 - P_v` (`Rep/CompactGaussProjector.lean`,
   `Reduction/ContractiveLinkNorms.lean`, `Reduction/CompactGroupProtection.lean`,
