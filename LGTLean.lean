@@ -515,10 +515,13 @@ import LGTLean.Net.ProductFormula.ChargeCommutators
 import LGTLean.Net.ProductFormula.ChargeOrder
 import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
+import LGTLean.Net.ProductFormula.ChirpedEvolution
+import LGTLean.Net.ProductFormula.ChirpedSteps
 import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
+import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.InterlacedEvolution
 import LGTLean.Net.ProductFormula.InterlacedObservable
@@ -539,6 +542,7 @@ import LGTLean.Net.ProductFormula.OnSiteObservable
 import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.PowerMoments
 import LGTLean.Net.ProductFormula.QuadraticCharges
+import LGTLean.Net.ProductFormula.QuadraticPhases
 import LGTLean.Net.ProductFormula.SizedTerms
 import LGTLean.Net.ProductFormula.SymmetryProtection
 import LGTLean.Net.ProductFormula.Unbounded
