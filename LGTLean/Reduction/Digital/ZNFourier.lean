@@ -115,9 +115,6 @@ theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N 
   · simp [hm, NeZero.ne N]
   · rw [ite_eq_right (sub_ne_zero.mpr (Ne.symm hm)), ite_eq_right hm, Nat.cast_zero, mul_zero]
 
-theorem zmodFourier_mul_self_conjTranspose : zmodFourier N * (zmodFourier N)ᴴ = 1 :=
-  mul_eq_one_comm.mp (zmodFourier_conjTranspose_mul_self N)
-
 /-- **`V_D Q = P V_D`**: the Fourier transform carries the shift to the clock. -/
 theorem zmodFourier_mul_zmodShift :
     zmodFourier N * zmodShift ℂ N = zmodClock N * zmodFourier N := by

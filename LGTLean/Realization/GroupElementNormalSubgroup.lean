@@ -139,13 +139,6 @@ theorem matterGauge_comap (k : V → N) :
       matterGauge matter fun v ↦ (k v : G) :=
   rfl
 
-omit [N.Normal] in
-/-- The global symmetry of the restricted matter is that of the inclusion. -/
-theorem globalAction_comap (x : N) :
-    globalAction (fun v ↦ Matter.comap (Subgroup.subtype N) (matter v)) x =
-      globalAction matter (x : G) :=
-  rfl
-
 /-- The global symmetry moves the matter part of a gauge transformation `k` to that of
 `g k g⁻¹`. -/
 theorem globalAction_mul_matterGauge (g : G) (k : V → G) :

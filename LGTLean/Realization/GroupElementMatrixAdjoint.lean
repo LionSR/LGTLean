@@ -254,11 +254,6 @@ theorem create_single_apply_eq_star (o o' : Bool) :
     create 𝕜 (Finsupp.single o' 1) o = star (annihilate 𝕜 (Finsupp.single o 1) o') := by
   cases o <;> cases o' <;> simp
 
-/-- The annihilation operator is the adjoint of the creation operator. -/
-theorem annihilate_single_apply_eq_star (o o' : Bool) :
-    annihilate 𝕜 (Finsupp.single o' 1) o = star (create 𝕜 (Finsupp.single o 1) o') := by
-  cases o <;> cases o' <;> simp
-
 end HardCoreBoson
 
 end LGT

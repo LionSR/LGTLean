@@ -116,17 +116,14 @@ Notes:
   enough" as disjoint such regions at the two ends of every link; these give
   invertible neighbourhoods of every link, and both corollaries are formalized
   with the source's hypotheses.
-- `zcr13_loop_fermion_fock.tex` (scope restriction, open): the fermionic loop
-  method of arXiv:1303.5040v3 is realized on the Fock space of the ancillas with
-  finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
-  limit `N₀ → ∞` (line 1043), are not covered.
-- `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
-  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
-  direction, for a bounded electric term commuting with the constraint: every
-  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
-  `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
-  third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
-  The converse with multiplicities and an unbounded `H_E` are open.
+- `zcr13_loop_fermion_fock.tex` (scope restriction, resolved): the fermionic loop
+  method of arXiv:1303.5040v3 is formalized to fourth order for all the fermions of
+  the torus, which block each other and may be exchanged, on the Fock space
+  tensored with the untruncated `U(1)` flux basis.
+- `zcr13_loop_electric_term.tex` (false-source, resolved): with the electric term in
+  the perturbation, arXiv:1303.5040v3 (line 1122) prints the renormalization
+  `δH_E = +(μ²ε²/λ³) Σ E²`; it is `-(4μ²ε²/λ³) Σ E²`. The four orders of the effective
+  Hamiltonian are formalized for an unbounded `H_E`, and the printed one is refuted.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional
@@ -150,9 +147,16 @@ Notes:
   nor do those of all representations for the holomorph of `ℤ_8`, which has a
   class-preserving outer automorphism (formalized). The spin-network form of the
   operators is formalized for finite groups and, in the representation basis,
-  for any group (`SU(2)` with all spins), the spanning statement for operators
-  with finitely many nonzero blocks. Open: compact groups with matter.
-- `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
+  for any group, pure and with matter (`SU(2)` with all spins and fermions), the
+  spanning statement for operators with finitely many nonzero blocks. For
+  `SU(N)` and `U(N)` the fundamental Wilson loops generate the gauge-invariant
+  polynomial functions of the links, on any lattice; with fermions loops and
+  strings do not suffice for `SU(2)`, by the baryon (formalized
+  counterexample). With the junctions of `N` strings they generate the
+  gauge-invariant polynomials in the links and the matter fields for `SU(N)`, on
+  any connected lattice. Open: Wilson loops combined with electric operators, and
+  the remaining classes of operators on an infinite lattice.
+- `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
   `λ|E|` subtracted, the compressions to a flux window `|l_e| ≤ M` have
@@ -161,15 +165,19 @@ Notes:
   theory lie in the window uniformly in `N`, and on the whole flux space the
   `k`-th eigenvalue converges to the `k`-th min–max value of `H_KS` over finitely
   supported wave functions. The same holds on every Gauss law sector, for every
-  `k`. Identifying the min–max values with the spectrum of the closure is out of
-  scope.
+  `k`, and the operators converge on every finitely supported wave function,
+  with no cutoff. Identifying the min–max values with the spectrum of the closure
+  is out of scope.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
-- `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
+- `zcr16_penalty_second_order.tex` (scope restriction, resolved): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
-  1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
+  1749–1834) is formalized on the whole `L × L` torus, `L ≥ 3`, untruncated:
+  `D − 4κ₀²L²/λ − (2κ₀²/λ)Σ(□ + □†)` on the gauge-invariant states
+  (`LGT.PenaltyPlaquette.effective_torus`). The source states no error bound;
+  beyond it, the note records the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
   with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
   `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
   every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
@@ -185,8 +193,8 @@ Notes:
   two fermionic ancilla species of arXiv:1303.5040 on one plaquette give the
   source's `−(2ε⁴/Δ³)(U_□ + U_□†)` with no ordering sign,
   with global bounds, and with bounds uniform in the size of the lattice (error
-  per plaquette, multiplicities, gap per excited ancilla); one species on a
-  whole lattice and non-commuting hops are open. With hop amplitudes
+  per plaquette, multiplicities, gap per excited ancilla); the fermions
+  of the source on the whole torus are `zcr13_loop_fermion_fock.tex`. With hop amplitudes
   `κ₀/N₀` the bounds hold uniformly in
   `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
@@ -201,7 +209,8 @@ Notes:
   A Feshbach–Schur bound with a positive block-diagonal term, controlled by a
   relative bound rather than its norm, closes the chain from the atomic
   Hamiltonian `H_G + gΣδ² + V` to compact QED on the sector of `N` atoms, for
-  energies with `2(μ+v) ≤ λ`. Still open: uniformity in the lattice size.
+  energies with `2(μ+v) ≤ λ`. Bounds uniform in the lattice
+  size are not formalized and not claimed by the source.
 - `kmzc17_gauge_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:OnlyFieldGaugeGroup` and Lemma `thm:InvFieldTensor` of arXiv:1708.00362
   are formalized for a normal tensor, for the canonical form
@@ -234,14 +243,14 @@ Notes:
   every genus.
 - `z2_square_scope.tex` (scope restriction, resolved): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for every
-  gauge group with links in the representation basis, on every finite lattice
-  and with every matter. The spectrum, gap, ground-space degeneracy, loop
+  gauge group with links in the representation basis, on every lattice, finite or
+  infinite, and with every matter. The spectrum, gap, ground-space degeneracy, loop
   operators and duality of the `ℤ₂` theory go beyond the sources.
-- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, open): the
+- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
-  lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of
-  the plaquette excitation on the `L × L` torus for `L ≥ 4`; the pure gauge
-  theory is the sector without charges of the theory with hard-core matter.
+  lines 1075–1132) is formalized on every lattice, finite or infinite, with the
+  gap `2g²` of the plaquette excitation on `ℤ^d`, `d ≥ 2`, and on the `L × L`
+  torus for `L ≥ 4` (for `L ≤ 3` winding lines are shorter).
 - `ks75_staggered_shift.tex` (scope restriction, resolved): the shift symmetry
   of staggered fermions on a ring of even length (Kogut–Susskind 1975, not
   local; arXiv:1305.3765, lines 530–549) is formalized for a translation of the

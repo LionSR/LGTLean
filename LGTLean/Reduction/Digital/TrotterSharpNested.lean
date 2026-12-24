@@ -266,11 +266,6 @@ theorem ring_smul_lie {𝕜 : Type*} [CommSemiring 𝕜] [Algebra 𝕜 R] (k : �
     ⁅k • a, b⁆ = k • ⁅a, b⁆ := by
   rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
 
-/-- `[a, k • b] = k • [a, b]` in an algebra. -/
-theorem ring_lie_smul {𝕜 : Type*} [CommSemiring 𝕜] [Algebra 𝕜 R] (k : 𝕜) (a b : R) :
-    ⁅a, k • b⁆ = k • ⁅a, b⁆ := by
-  rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
-
 end RingLie
 
 /-! ### The difference of two occupation numbers -/

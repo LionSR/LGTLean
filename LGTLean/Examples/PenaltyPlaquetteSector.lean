@@ -31,11 +31,11 @@ generators, which is stated for `LGT.GaussPenaltyBound.gaugeInvariant`; it belon
 `LGT.FinsuppOperator` and moves there, or to QICLean, once the interface is settled against this
 application.
 
-**Scope restriction (sector of fixed atom number, uniform couplings):** the bound is proved on
-the sector of `N` atoms, with hops of unit amplitude closed under reversal and integer charges
-`Δ_n`; the error constant grows with `N`. Hop amplitudes `κ₀ / N₀`, the bound uniform in `N₀`
-and the quantum-rotor approximation `a ≈ √N₀ e^{iθ}` near the condensate are in
-`LGTLean.Examples.PenaltyPlaquetteRotor`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The source states no error bound. The bound here is proved on the sector of `N` atoms, with hops of
+unit amplitude closed under reversal and integer charges `Δ_n`; the error constant grows with `N`.
+Hop amplitudes `κ₀ / N₀`, the bound uniform in `N₀` and the quantum-rotor approximation
+`a ≈ √N₀ e^{iθ}` near the condensate are in `LGTLean.Examples.PenaltyPlaquetteRotor`. See
+`docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), the figure
 `fig:Generation-of-plaquette` (lines 1815–1834) and `eq:modgauss` (lines 1842–1844); for the

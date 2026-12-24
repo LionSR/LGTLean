@@ -22,16 +22,16 @@ This gives a coupling (`LGT.RepBasis.Coupling`) over all spins at once, so the l
 untruncated representation basis `⊕_J V_J ⊗ V_J^*` on finitely supported wave functions. Source:
 arXiv:1409.3085v2, Proposition 3 and lines 460–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
 
-**Scope restriction (normalization and basis):** the blocks of the link variable are the
+**Normalization and basis.** The blocks of the link variable are the
 Clebsch–Gordan intertwiners up to one nonzero factor for every pair of blocks `(k, k ± 1)`, in the
 monomial bases of the spaces of homogeneous polynomials, which are not orthonormal. The
 representation and the intertwiners are those of the sources up to these factors and this change
 of basis; every statement here and downstream concerns gauge covariance, which is insensitive to
 both. The factors and the change of basis are computed in
 `LGTLean/Realization/SU2ClebschGordan.lean`, where the rescaled blocks are the Clebsch–Gordan
-coefficients times `√(dim J / dim K)`; the matrix elements `D^J_{MM'}(g)` themselves, needed to
-identify `U` with the multiplication operator by the fundamental representation, are not
-computed. See `docs/paper-gaps/su2_monomial_coupling.tex`.
+coefficients times `√(dim J / dim K)`, the link variable of the sources; the matrix elements
+`D^J_{MM'}(g)` are in `LGTLean/Realization/SU2Wigner.lean`. See
+`docs/paper-gaps/su2_monomial_coupling.tex`.
 
 ## Main definitions
 

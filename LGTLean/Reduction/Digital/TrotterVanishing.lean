@@ -318,13 +318,6 @@ in `l' \ l`, zero otherwise (arXiv:1804.02082, line 1171). -/
       4 * β * ε * (lam * d) := by
   simp [vanishingNestedWeight, IsVanishingTriple]
 
-/-- The other weights starting with a plaquette are those of `sharpNestedWeight`. -/
-theorem vanishingNestedWeight_inl_of_not (p : P) (b c : P ⊕ E ⊕ V ⊕ L)
-    (h : ¬IsVanishingTriple links ends (.inl p) b c) :
-    vanishingNestedWeight links ends β ε M lam d (.inl p) b c =
-      sharpNestedWeight β ε M lam d (.inl p) b c := by
-  rw [vanishingNestedWeight, ite_eq_right h]
-
 /-- **The weights starting with a link or a vertex are those of `sharpNestedWeight`**: no
 vanishing triple starts with an electric or a mass term. -/
 theorem vanishingNestedWeight_of_link_or_vertex {a : P ⊕ E ⊕ V ⊕ L}

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.EffectiveSeries
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Algebra.Module.Submodule.LinearMap
@@ -49,6 +50,8 @@ term.
 * `LGT.GaussPenalty.secondOrder_eq` — the second-order term is `-(λ c)⁻¹ P V² P`.
 * `LGT.GaussPenalty.isGaugeInvariant_mul`, `LGT.GaussPenalty.proj_mul_apply_eq_zero` — only the
   pairs restoring the Gauss law survive.
+* `LGT.GaussPenalty.first_add_second_apply` — the effective Hamiltonian through second order, with
+  the reduced resolvent of the penalty and a gauge-invariant term.
 -/
 
 namespace LGT
@@ -159,6 +162,64 @@ theorem proj_mul_apply_eq_zero {V W : Module.End 𝕜 M} {δ δ' : ι → 𝕜} 
   rw [← Module.End.mul_apply, ← (hPG n).eq, Module.End.mul_apply,
     gauss_apply_of_shifts (hV.mul hW) hv n, map_smul] at h
   rw [← inv_smul_smul₀ hn (P ((V * W) v)), h, smul_zero]
+
+/-! ### The effective Hamiltonian through second order -/
+
+section Effective
+
+open EffectiveSeries
+
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] {G : ι → Module.End ℂ M}
+
+/-- **The effective Hamiltonian of a Gauss-law penalty through second order**: let `H_G = λ Σ G_n²`
+with `λ ≠ 0`, let `D` commute with the Gauss generators and let every `V_k` shift them by integers
+`δ_k` with `Σ_n δ_{k,n}² = c ≠ 0`. On a gauge-invariant vector the first and second order of
+`H_G + D + Σ_k V_k` are `D` minus `(λ c)⁻¹` times the sum of the products `V_k V_l` that restore
+the Gauss law, `δ_k + δ_l = 0`. The space is any vector space, with no truncation and no norm.
+Source: arXiv:1503.02312, lines 1749–1760 and 1815–1834. -/
+theorem first_add_second_apply {κ : Type*} [Fintype κ] {lam c : ℂ} (hlam : lam ≠ 0) (hc0 : c ≠ 0)
+    {V : κ → Module.End ℂ M} {δ : κ → ι → ℤ} (hV : ∀ k, Shifts G (V k) fun n ↦ (δ k n : ℂ))
+    (hc : ∀ k, ∑ n, (δ k n : ℂ) ^ 2 = c) {D : Module.End ℂ M} (hD : ∀ n, Commute D (G n))
+    {P K : Module.End ℂ M} (h : IsReducedResolvent (penalty G lam) P K) {v : M}
+    (hv : IsGaugeInvariant G v) :
+    (first P (D + ∑ k, V k) + second P K (D + ∑ k, V k)) v =
+      D v - (lam * c)⁻¹ • ∑ k, ∑ l, if δ k + δ l = 0 then (V k * V l) v else 0 := by
+  have hlc := mul_ne_zero hlam hc0
+  have hDP : Commute D (penalty G lam) := by
+    rw [penalty]
+    exact (Commute.sum_right _ _ _ fun n _ ↦ (hD n).mul_right (hD n)).smul_right lam
+  have hDv : IsGaugeInvariant G (D v) := fun n ↦ by
+    rw [← Module.End.mul_apply, ← (hD n).eq, Module.End.mul_apply, hv n, map_zero]
+  have h1 := h.proj_apply_of_ker (penalty_apply_of_isGaugeInvariant lam hv)
+  have h2 := penalty_apply_of_isGaugeInvariant lam hDv
+  have h3 := penalty_apply_sum lam c hV hc hv
+  have h4 : penalty G lam (D ((∑ k, V k) v)) = (lam * c) • D ((∑ k, V k) v) := by
+    rw [← Module.End.mul_apply, ← hDP.eq, Module.End.mul_apply, h3, map_smul]
+  have h5 : P ((∑ k, V k) ((∑ k, V k) v)) =
+      ∑ k, ∑ l, if δ k + δ l = 0 then (V k * V l) v else 0 := by
+    simp only [LinearMap.sum_apply, map_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+    have h6 := penalty_apply_of_shifts lam ((hV k).mul (hV l)) hv
+    rw [Module.End.mul_apply] at h6
+    split_ifs with hkl
+    · refine h.proj_apply_of_ker ?_
+      rw [h6, Finset.sum_eq_zero, mul_zero, zero_smul]
+      intro n _
+      have := congrFun hkl n
+      rw [Pi.add_apply, ← Int.cast_add, ← Pi.add_apply (δ k), this]
+      simp
+    · refine h.proj_apply_of_eigen (mul_ne_zero hlam ?_) h6
+      have h7 : ∑ n, (δ k + δ l) n ^ 2 ≠ 0 := fun h0 ↦ hkl <| funext fun n ↦
+        (pow_eq_zero_iff two_ne_zero).mp
+          ((Finset.sum_eq_zero_iff_of_nonneg fun n _ ↦ sq_nonneg _).mp h0 n (Finset.mem_univ n))
+      simpa using (Int.cast_ne_zero (α := ℂ)).mpr h7
+  simp only [first, second, LinearMap.add_apply, LinearMap.neg_apply, Module.End.mul_apply, h1,
+    map_add, h.proj_apply_of_ker h2, h.apply_of_ker h2, h.proj_apply_of_eigen hlc h3,
+    h.apply_of_eigen hlc h3, map_smul, h.proj_apply_of_eigen hlc h4, h5, map_zero, zero_add,
+    add_zero, sub_eq_add_neg]
+
+end Effective
 
 end GaussPenalty
 

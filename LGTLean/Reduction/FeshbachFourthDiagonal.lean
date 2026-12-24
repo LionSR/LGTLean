@@ -129,12 +129,6 @@ theorem norm_commutator_apply_le {D V : E →ₗ[ℂ] E} {d v : ℝ} (hd0 : 0 �
   have e : d * (v * ‖x‖) + v * (d * ‖x‖) = 2 * d * v * ‖x‖ := by ring
   linarith
 
-omit [InnerProductSpace ℂ E] in
-/-- A composition step of operator bounds. -/
-private theorem norm_le_chain {f : E → E} {c : ℝ} (hf : ∀ x, ‖f x‖ ≤ c * ‖x‖) (hc : 0 ≤ c)
-    {x : E} {b : ℝ} (hx : ‖x‖ ≤ b) : ‖f x‖ ≤ c * b :=
-  (hf x).trans (mul_le_mul_of_nonneg_left hx hc)
-
 /-- **The gap on a vector of `Kᗮ`**: if `⟨y, H₀ y⟩ ≤ ‖y‖ (a ‖y‖ + b)`, then
 `(Δ - a) ‖y‖ ≤ b`. -/
 private theorem sub_mul_norm_le_of_re_inner_le {H₀ : E →ₗ[ℂ] E} {Δ a b : ℝ}
