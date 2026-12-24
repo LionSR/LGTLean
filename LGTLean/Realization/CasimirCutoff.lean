@@ -127,7 +127,8 @@ variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G] [Decidable
 symmetric in the product basis. -/
 private theorem isAdjoint_rTensor {κ M : Type*} [AddCommGroup M] [Module ℂ M]
     {b : Module.Basis κ ℂ M} {A : Module.End ℂ M} (hA : IsAdjoint b A A) :
-    IsAdjoint (b.tensorProduct b) (A.rTensor M) (A.rTensor M) := isAdjoint_iff.2 fun ⟨k, k'⟩ ⟨l, l'⟩ ↦ by
+    IsAdjoint (b.tensorProduct b) (A.rTensor M) (A.rTensor M) := by
+  refine isAdjoint_iff.2 fun ⟨k, k'⟩ ⟨l, l'⟩ ↦ ?_
   classical
   simp only [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul,
     Module.Basis.tensorProduct_repr_tmul_apply, b.repr_self, smul_eq_mul, star_mul',
@@ -138,7 +139,8 @@ private theorem isAdjoint_rTensor {κ M : Type*} [AddCommGroup M] [Module ℂ M]
 
 private theorem isAdjoint_lTensor {κ M : Type*} [AddCommGroup M] [Module ℂ M]
     {b : Module.Basis κ ℂ M} {A : Module.End ℂ M} (hA : IsAdjoint b A A) :
-    IsAdjoint (b.tensorProduct b) (A.lTensor M) (A.lTensor M) := isAdjoint_iff.2 fun ⟨k, k'⟩ ⟨l, l'⟩ ↦ by
+    IsAdjoint (b.tensorProduct b) (A.lTensor M) (A.lTensor M) := by
+  refine isAdjoint_iff.2 fun ⟨k, k'⟩ ⟨l, l'⟩ ↦ ?_
   classical
   simp only [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul,
     Module.Basis.tensorProduct_repr_tmul_apply, b.repr_self, smul_eq_mul, star_mul',
