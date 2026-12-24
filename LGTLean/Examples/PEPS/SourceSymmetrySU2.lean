@@ -37,7 +37,7 @@ Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 
 
 ## Main definitions
 
-* `LGT.FermionicPEPS.SU2.legMatrix` — matrices on the legs as a family on the sites.
+* `LGT.FermionicPEPS.SU2.legSiteMatrix` — matrices on the legs as a family on the sites.
 * `LGT.FermionicPEPS.SU2.chargeConj` — the charge conjugation `g ↦ ḡ` of `SU(2)`.
 * `LGT.FermionicPEPS.SU2.phaseMatrix` — the matrix `T` with the phases `η_u, η_r`.
 -/
@@ -70,7 +70,7 @@ def inLabel (b : Bool) : Fin 5 :=
 variable (Λ dir) in
 /-- The matrices `k x p` on the doublet of the leg `p ∈ {ψ, l, d, r, u}` of the vertex `x`, as a
 family of matrices of the vertices and of the ends of the links. -/
-def legMatrix (k : V → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ) : SiteMatrix V E (Fin 2) (Fin 2) :=
+def legSiteMatrix (k : V → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ) : SiteMatrix V E (Fin 2) (Fin 2) :=
   (fun x ↦ k x 0, fun e ↦ k (Λ.src e) (outLabel (dir e)), fun e ↦ k (Λ.dst e) (inLabel (dir e)))
 
 /-- A mode of a vertex with another component of the doublet. -/
@@ -97,10 +97,10 @@ theorem label_setComponent {x : V}
   obtain ⟨i | i | i, h⟩ := i <;> rfl
 
 /-- The matrices on the legs act on the component of a mode. -/
-theorem sum_localMatrix_legMatrix_mul (k : V → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ) {x : V}
+theorem sum_localMatrix_legSiteMatrix_mul (k : V → Fin 5 → Matrix (Fin 2) (Fin 2) ℂ) {x : V}
     (i : VertexMode (fun _ : V ↦ Fin 2) (fun _ : E ↦ Fin 2) (fun _ ↦ Fin 2) Λ x)
     (f : VertexMode (fun _ : V ↦ Fin 2) (fun _ : E ↦ Fin 2) (fun _ ↦ Fin 2) Λ x → ℂ) :
-    ∑ j, localMatrix (legMatrix Λ dir k) i.val j.val * f j =
+    ∑ j, localMatrix (legSiteMatrix Λ dir k) i.val j.val * f j =
       ∑ b, k x (label dir i.val) (component i.val) b * f (setComponent i b) := by
   symm
   refine Finset.sum_of_injOn (setComponent i) (fun a _ b _ h ↦ ?_) (fun _ _ ↦ Finset.mem_univ _)
@@ -128,11 +128,11 @@ theorem sum_localMatrix_legMatrix_mul (k : V → Fin 5 → Matrix (Fin 2) (Fin 2
   · congr 1
     obtain ⟨⟨y, i⟩ | ⟨e, i⟩ | ⟨e, i⟩, hi⟩ := i
     · obtain rfl : y = x := hi
-      exact (blockDiagonal'_apply_eq (legMatrix Λ dir k).1 y i b).symm
+      exact (blockDiagonal'_apply_eq (legSiteMatrix Λ dir k).1 y i b).symm
     · obtain rfl : Λ.src e = x := hi
-      exact (blockDiagonal'_apply_eq (legMatrix Λ dir k).2.1 e i b).symm
+      exact (blockDiagonal'_apply_eq (legSiteMatrix Λ dir k).2.1 e i b).symm
     · obtain rfl : Λ.dst e = x := hi
-      exact (blockDiagonal'_apply_eq (legMatrix Λ dir k).2.2 e i b).symm
+      exact (blockDiagonal'_apply_eq (legSiteMatrix Λ dir k).2.2 e i b).symm
 
 /-! ### The general criterion -/
 
@@ -154,9 +154,9 @@ theorem isSymmetry_legState (φ : Λ.Iso Λ') {α : SU2 →* SU2} {π : Fin 5 �
         else stagger (¬even' (φ.vertex (Λ.src e))) doublet (α h)) *
           k (Λ.src e) (outLabel (dir e))) :
     IsSymmetry φ α (legState dir hbip hT) (legState dir' hbip' hT')
-      (isoMatrix φ (legMatrix Λ dir k)) (fun _ ↦ 1) fun _ ↦ 1 := by
+      (isoMatrix φ (legSiteMatrix Λ dir k)) (fun _ ↦ 1) fun _ ↦ 1 := by
   unfold legState staggeredState staggeredGaussian
-  refine isSymmetry_gaussian_isoMatrix (K := legMatrix Λ dir k) φ (fun x ↦ hk x 0)
+  refine isSymmetry_gaussian_isoMatrix (K := legSiteMatrix Λ dir k) φ (fun x ↦ hk x 0)
     (fun e ↦ hk (Λ.src e) (outLabel (dir e))) (fun e ↦ hk (Λ.dst e) (inLabel (dir e)))
     _ _ _ _ (fun x ↦ ?_) (fun e ↦ ?_) fun e h ↦ ?_
   · ext i j
@@ -175,9 +175,9 @@ theorem isSymmetry_legState (φ : Λ.Iso Λ') {α : SU2 →* SU2} {π : Fin 5 �
       (label dir' (siteModes (Fin 2) (Fin 2) φ j.val)) _ _
     rw [hπ, hπ, ← hTT x, Matrix.mul_apply, Matrix.mul_apply]
     refine (Finset.sum_congr rfl fun b _ ↦ mul_comm _ _).trans
-      ((sum_localMatrix_legMatrix_mul k j _).trans (Finset.sum_congr rfl fun b _ ↦ ?_))
+      ((sum_localMatrix_legSiteMatrix_mul k j _).trans (Finset.sum_congr rfl fun b _ ↦ ?_))
     rw [mul_comm, transpose_apply, Matrix.mul_apply, Matrix.mul_apply]
-    refine congrArg (· * _) ((sum_localMatrix_legMatrix_mul k i _).trans
+    refine congrArg (· * _) ((sum_localMatrix_legSiteMatrix_mul k i _).trans
       (Finset.sum_congr rfl fun a _ ↦ ?_))
     rw [vertexMatrix_leg_apply dir hT, component_setComponent, component_setComponent,
       label_setComponent, label_setComponent]
@@ -348,7 +348,7 @@ theorem isSymmetry_sourceState_rotation {φ : Λ.Iso Λ'} (hrev : ∀ e, φ.rev 
     (hdir : ∀ e, dir' (φ.link e) = !dir e) (heven : ∀ x, even' (φ.vertex x) ↔ even x) {η : ℂ}
     (hη : η ^ 4 = -1) (t x z : ℂ) :
     IsSymmetry φ (MonoidHom.id SU2) (sourceState dir hbip η t x z)
-      (sourceState dir' hbip' η t x z) (isoMatrix φ (legMatrix Λ dir fun _ ↦ rotLeg η))
+      (sourceState dir' hbip' η t x z) (isoMatrix φ (legSiteMatrix Λ dir fun _ ↦ rotLeg η))
       (fun _ ↦ 1) fun _ ↦ 1 := by
   refine isSymmetry_legState (k := fun _ ↦ rotLeg η) (π := rotLabel) φ (fun _ p ↦ ?_) ?_ _ _
     (fun _ ↦ rotLeg_mul_legBlock hη t x z) (fun e ↦ ?_) fun e h ↦ ?_
@@ -388,7 +388,7 @@ theorem projectedState_legState_eq {s : V → Fin 5 → ℂ} (hs : ∀ x p, star
     (legState dir hbip hT).projectedState g = (legState dir hbip hT').projectedState g := by
   have h : IsSymmetry (Lattice.Iso.refl Λ) (MonoidHom.id SU2) (legState dir hbip hT)
       (legState dir hbip hT') (isoMatrix (Lattice.Iso.refl Λ)
-        (legMatrix Λ dir fun x p ↦ s x p • (1 : Matrix (Fin 2) (Fin 2) ℂ)))
+        (legSiteMatrix Λ dir fun x p ↦ s x p • (1 : Matrix (Fin 2) (Fin 2) ℂ)))
       (fun _ ↦ 1) fun _ ↦ 1 := by
     refine isSymmetry_legState (k := fun x p ↦ s x p • 1) (π := id) (Lattice.Iso.refl Λ)
       (fun x p ↦ ?_) ?_ hT hT' (fun x p q ↦ ?_) (fun e ↦ ?_) fun e h ↦ ?_
@@ -403,10 +403,10 @@ theorem projectedState_legState_eq {s : V → Fin 5 → ℂ} (hs : ∀ x p, star
     · rw [Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one]
       rfl
   have h1 := h.secondQ_projectedState_isoMatrix g
-  have h2 : physicalIsoMatrix (Lattice.Iso.refl Λ) (legMatrix Λ dir fun x p ↦
+  have h2 : physicalIsoMatrix (Lattice.Iso.refl Λ) (legSiteMatrix Λ dir fun x p ↦
       s x p • (1 : Matrix (Fin 2) (Fin 2) ℂ)).1 =
         (1 : Matrix (SiteMode V E (Fin 2) (Fin 2)) _ ℂ) := by
-    have h3 : (legMatrix Λ dir fun x p ↦ s x p • (1 : Matrix (Fin 2) (Fin 2) ℂ)).1 = 1 :=
+    have h3 : (legSiteMatrix Λ dir fun x p ↦ s x p • (1 : Matrix (Fin 2) (Fin 2) ℂ)).1 = 1 :=
       funext fun x ↦ by
         change s x 0 • (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1
         rw [hs0, one_smul]

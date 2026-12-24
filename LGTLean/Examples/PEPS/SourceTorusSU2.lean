@@ -130,7 +130,7 @@ lines 490–560. -/
 theorem isSymmetry_rotation (hη : η ^ 4 = -1) (t x z : ℂ) :
     IsSymmetry (squareTorusRotation L) (MonoidHom.id SU2) (torusState hbip η t x z)
       (torusState hbip η t x z)
-      (isoMatrix (squareTorusRotation L) (legMatrix (squareTorus L) Prod.snd fun _ ↦ rotLeg η))
+      (isoMatrix (squareTorusRotation L) (legSiteMatrix (squareTorus L) Prod.snd fun _ ↦ rotLeg η))
       (fun _ ↦ 1) fun _ ↦ 1 :=
   isSymmetry_sourceState_rotation (fun _ ↦ rfl) (by rintro ⟨x, _ | _⟩ <;> rfl)
     (even_squareTorusRotation hbip) hη t x z
