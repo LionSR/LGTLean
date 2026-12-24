@@ -33,7 +33,7 @@ The reduction of `ψ†_x ψ_y` to `(ψ†τ)_x ψ_y` for neighbouring sites is
 `LGT.GaugeSystem.jwCreation_mul_jwAnnihilation_of_covBy`.
 
 Source: Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, appendix `app:spin_formulation`
-(lines 243–285), the transformation `jordan_wigner_trafo` and the spin Hamiltonian.
+(lines 243–277), the transformation `jordan_wigner_trafo` and the spin Hamiltonian.
 
 ## Main definitions
 
