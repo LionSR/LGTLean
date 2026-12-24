@@ -19,8 +19,10 @@ main theorem (`ManyBody.IsCompactResolvent.exists_hilbertBasis_ritzValue`) says 
 numbers are the eigenvalues of `H`: there is an orthonormal basis `v_0, v_1, …` of the Hilbert
 space, finite or infinite, with `H v_k = m_k v_k`, and finitely many `m_k` lie below every level.
 
-It follows that a lower bound on the second min–max value is a gap in the spectrum of `H` above a
-simple lowest eigenvalue (`ManyBody.IsCompactResolvent.hasSpectralGap`).
+It follows that the lowest min–max value is the least point of the spectrum
+(`ManyBody.IsGroundEnergy`, `ManyBody.IsCompactResolvent.isGroundEnergy`), and that a lower bound
+on the second min–max value is a gap in the spectrum of `H` above a simple lowest eigenvalue
+(`ManyBody.IsGappedOperator`, `ManyBody.IsCompactResolvent.isGappedOperator`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -136,6 +138,23 @@ theorem ritzBounds_anti {J : M →ₗ[ℂ] 𝓗} {T : Module.End ℂ M} {k l : �
   · refine Submodule.span_le.2 ?_ hx
     rintro _ ⟨i, rfl⟩
     exact (u i).2
+
+/-- **`E` is the ground-state energy of the self-adjoint operator `A`**: the least point of its
+spectrum, which is real. -/
+structure IsGroundEnergy [CompleteSpace 𝓗] (A : 𝓗 →ₗ.[ℂ] 𝓗) (E : ℝ) : Prop where
+  isSelfAdjoint : IsSelfAdjoint A
+  mem_spectrumSet : (E : ℂ) ∈ spectrumSet A
+  exists_le : ∀ z ∈ spectrumSet A, ∃ t : ℝ, z = t ∧ E ≤ t
+
+/-- **A self-adjoint operator with a simple lowest eigenvalue `E` and a gap `Δ > 0`**: `E` is in
+the spectrum, its eigenvectors are the multiples of one unit vector, and every other point of the
+spectrum is a real number at least `E + Δ`. -/
+structure IsGappedOperator [CompleteSpace 𝓗] (A : 𝓗 →ₗ.[ℂ] 𝓗) (E Δ : ℝ) : Prop where
+  isSelfAdjoint : IsSelfAdjoint A
+  mem_spectrumSet : (E : ℂ) ∈ spectrumSet A
+  exists_ground : ∃ Ω : 𝓗, ‖Ω‖ = 1 ∧ ∀ x, (x, (E : ℂ) • x) ∈ A.graph ↔ x ∈ Submodule.span ℂ {Ω}
+  gap_pos : 0 < Δ
+  exists_le : ∀ z ∈ spectrumSet A, z ≠ E → ∃ t : ℝ, z = t ∧ E + Δ ≤ t
 
 namespace IsCompactResolvent
 
@@ -383,30 +402,42 @@ theorem spectrumSet_eq [CompleteSpace 𝓗] (hJ : Function.Injective J) :
   · rintro ⟨k, hk, rfl⟩
     exact ⟨v ⟨k, hk⟩, v.orthonormal.ne_zero _, hv ⟨k, hk⟩⟩
 
-/-- **A lower bound for the Rayleigh bounds at level `0` is one for the spectrum.** -/
-theorem exists_le_of_mem_spectrumSet [CompleteSpace 𝓗] (hJ : Function.Injective J) {e : ℝ}
-    (he : ∀ e' ∈ ritzBounds J T 0, e ≤ e') {z : ℂ}
-    (hz : z ∈ spectrumSet (operatorOn J T).closure) : ∃ t : ℝ, z = t ∧ e ≤ t := by
+/-- **The lowest min–max value is the least point of the spectrum.** -/
+theorem isGroundEnergy [CompleteSpace 𝓗] (hJ : Function.Injective J)
+    (h0 : (ritzBounds J T 0).Nonempty) :
+    IsGroundEnergy (operatorOn J T).closure (ritzValue J T 0) := by
+  have hbdd : BddBelow (ritzBounds J T 0) := by
+    refine ⟨-s, ?_⟩
+    rintro e ⟨W, hW, hWe⟩
+    obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff W).1 (by
+      rintro rfl
+      simp at hW)
+    have h1 := hWe x hx
+    have h2 := h.re_inner_nonneg (J (T x) + (s : ℂ) • J x)
+    rw [← h.inner_apply] at h2
+    rw [h.inner_eq] at h1
+    have h3 : 0 < ‖J x‖ ^ 2 :=
+      pow_pos (norm_pos_iff.2 fun h4 ↦ hx0 (hJ (h4.trans (map_zero J).symm))) 2
+    by_contra! h4
+    nlinarith
+  refine ⟨h.isSelfAdjoint_closure, h.spectrumSet_eq hJ ▸ ⟨0, h0, rfl⟩, fun z hz ↦ ?_⟩
   rw [h.spectrumSet_eq hJ] at hz
   obtain ⟨k, hk, rfl⟩ := hz
-  exact ⟨_, rfl, le_csInf hk fun e' he' ↦ he e' (ritzBounds_anti k.zero_le he')⟩
+  exact ⟨_, rfl, csInf_le_csInf hbdd hk (ritzBounds_anti k.zero_le)⟩
 
 /-- **A spectral gap above a simple lowest eigenvalue.** If every Rayleigh bound at level `1` is at
-least `E₁ > m_0`, the lowest min–max value `m_0` is an eigenvalue of the self-adjoint operator `H`,
-its eigenvectors are the multiples of one vector, and the rest of the spectrum lies in
-`[E₁, ∞)`. -/
-theorem hasSpectralGap [CompleteSpace 𝓗] (hJ : Function.Injective J)
-    (h0 : (ritzBounds J T 0).Nonempty) {E₁ : ℝ} (hE : ritzValue J T 0 < E₁)
-    (h1 : ∀ e ∈ ritzBounds J T 1, E₁ ≤ e) :
-    ((ritzValue J T 0 : ℝ) : ℂ) ∈ spectrumSet (operatorOn J T).closure ∧
-    (∃ Ω : 𝓗, ‖Ω‖ = 1 ∧ ∀ x, (x, (ritzValue J T 0 : ℂ) • x) ∈ (operatorOn J T).closure.graph ↔
-      x ∈ ℂ ∙ Ω) ∧
-    ∀ z ∈ spectrumSet (operatorOn J T).closure, z ≠ ritzValue J T 0 → ∃ t : ℝ, z = t ∧ E₁ ≤ t := by
-  have hge : ∀ k, k ≠ 0 → (ritzBounds J T k).Nonempty → E₁ ≤ ritzValue J T k := fun k hk hne ↦
+least `m_0 + Δ`, `Δ > 0`, the lowest min–max value `m_0` is a simple eigenvalue of the self-adjoint
+operator `H`, and the rest of the spectrum lies in `[m_0 + Δ, ∞)`. -/
+theorem isGappedOperator [CompleteSpace 𝓗] (hJ : Function.Injective J)
+    (h0 : (ritzBounds J T 0).Nonempty) {Δ : ℝ} (hΔ : 0 < Δ)
+    (h1 : ∀ e ∈ ritzBounds J T 1, ritzValue J T 0 + Δ ≤ e) :
+    IsGappedOperator (operatorOn J T).closure (ritzValue J T 0) Δ := by
+  have hge : ∀ k, k ≠ 0 → (ritzBounds J T k).Nonempty →
+      ritzValue J T 0 + Δ ≤ ritzValue J T k := fun k hk hne ↦
     le_csInf hne fun e he ↦ h1 e (ritzBounds_anti (Nat.one_le_iff_ne_zero.2 hk) he)
   obtain ⟨v, hv, -⟩ := h.exists_hilbertBasis_ritzValue hJ
-  refine ⟨h.spectrumSet_eq hJ ▸ ⟨0, h0, rfl⟩, ⟨v ⟨0, h0⟩, v.orthonormal.1 _, fun x ↦ ⟨fun hx ↦ ?_,
-    fun hx ↦ ?_⟩⟩, fun z hz hz0 ↦ ?_⟩
+  refine ⟨h.isSelfAdjoint_closure, h.spectrumSet_eq hJ ▸ ⟨0, h0, rfl⟩, ⟨v ⟨0, h0⟩,
+    v.orthonormal.1 _, fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩⟩, hΔ, fun z hz hz0 ↦ ?_⟩
   · refine Submodule.mem_span_singleton.2 ⟨⟪v ⟨0, h0⟩, x⟫_ℂ, ?_⟩
     refine v.repr.injective (lp.ext (funext fun k ↦ ?_))
     rw [v.repr_apply_apply, v.repr_apply_apply, inner_smul_right]
@@ -418,7 +449,8 @@ theorem hasSpectralGap [CompleteSpace 𝓗] (hJ : Function.Injective J)
       rw [inner_smul_left, inner_smul_right, Complex.conj_ofReal] at h2
       by_contra h3
       have h4 := Complex.ofReal_injective (mul_right_cancel₀ (Ne.symm h3) h2)
-      exact absurd (h4 ▸ hge k (fun h5 ↦ hk (Subtype.ext h5)) k.2) (not_le.2 hE)
+      exact absurd (h4 ▸ hge k (fun h5 ↦ hk (Subtype.ext h5)) k.2)
+        (not_le.2 (lt_add_of_pos_right _ hΔ))
   · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
     have h2 := (operatorOn J T).closure.graph.smul_mem c (hv ⟨0, h0⟩)
     rwa [Prod.smul_mk, smul_comm] at h2

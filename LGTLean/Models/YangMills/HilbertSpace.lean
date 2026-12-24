@@ -25,16 +25,19 @@ operator `H`, for example the gauge-invariant states,
 * the closed operator `LGT.YangMills.closedOperator`, the closure of `H` on `L`.
 
 For the Hamiltonian `H = Σ_e a_e E_e² + Σ_p (β_p Tr U_p + h.c.)`, `a_e > 0`, with arbitrary matter,
-the magnetic term is bounded, and the electric energy is diagonal. If the electric energy `E²` of a
+the magnetic term is bounded, and the electric energy is diagonal. The electric energy `E²` of a
 link has finitely many eigenvalues below every level, with multiplicity
-(`LGT.RepFunctions.IsProperCasimir`), the closure of `H` on `L` has a compact resolvent
-(`LGT.YangMills.exists_isCompactResolvent_couplingHamiltonian`). Hence it is self-adjoint
+(`LGT.RepFunctions.exists_finiteDimensional_casimir_le`), so the closure of `H` on `L` has a compact
+resolvent (`LGT.YangMills.exists_isCompactResolvent_couplingHamiltonian`). Hence it is self-adjoint
 (`LGT.YangMills.isSelfAdjoint_couplingHamiltonian`), and its eigenvalues with multiplicity are the
 min–max values `LGT.YangMills.minMaxValue` on the algebraic states of `L`
-(`LGT.YangMills.exists_hilbertBasis_minMaxValue`). No coupling needs to be strong here.
+(`LGT.YangMills.exists_hilbertBasis_minMaxValue`). The least point of the spectrum on the
+gauge-invariant states is `LGT.YangMills.groundEnergy`
+(`LGT.YangMills.isGroundEnergy_groundEnergy`). The compact gauge group is arbitrary, and no coupling
+needs to be strong here.
 
 The Hilbert space `StateSpace` is the closure of the given algebraic states. If `D` is injective
-the closure of all states is `L²(G^E; ℂ^m)`; this density is not used.
+the closure of all states is `L²(G^E; ℂ^m)`; this density is neither proved nor used here.
 -/
 
 open Matrix ManyBody MeasureTheory
@@ -243,13 +246,12 @@ theorem norm_stateL2_magnetic_le (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (β : 
   linarith
 
 variable [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD} (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
-  (hTh : ∀ i, (T i).1.IsHermitian) (hγ : ∀ i, ∃ γ, IsOneParameter D (T i).1 γ)
-  {a : E → ℝ} (ha : ∀ e, 0 < a e) (hTp : IsProperCasimir T) (β : P → ℂ)
+  [DecidableEq ι] (hT : IsColourBasis T) {a : E → ℝ} (ha : ∀ e, 0 < a e) (β : P → ℂ)
   (plaq : P → Σ x : V, Λ.Path x x) {L}
   (hEL : ∀ ψ ∈ L, (system Λ matter).electric (fun e ↦ (a e : ℂ) • casimir T) ψ ∈ L)
   (hML : ∀ ψ ∈ L, magnetic Λ matter β plaq ψ ∈ L)
 
-include hU hTh hγ ha hTp in
+include hU hT ha in
 /-- **The Yang–Mills Hamiltonian has a compact resolvent** on every space `L` of states preserved by
 the electric and by the magnetic term, for arbitrary matter and couplings with `a_e > 0`. -/
 theorem exists_isCompactResolvent_couplingHamiltonian :
@@ -257,14 +259,16 @@ theorem exists_isCompactResolvent_couplingHamiltonian :
       ((couplingHamiltonian Λ matter T a β plaq).restrict (couplingHamiltonian_mem hEL hML)) s
         R := by
   classical
-  obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ hD hU hTh hγ
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
+  obtain ⟨κ, b, ev, hb, hev⟩ := exists_haar_eigenbasis μ hD hU hTh
   have hev0 : ∀ k, 0 ≤ ev k := fun k ↦ by
-    have h1 := haarInner_casimir_nonneg μ hD hU hTh hγ (b k)
+    have h1 := haarInner_casimir_nonneg μ hD hU hTh (b k)
     rw [hb, hev, map_smul, basisInner_basis] at h1
     simpa using h1
+  rw [casimir_eq_casimir hT hT'] at hev
   -- finitely many eigenvalues of a link below every level
   have hevfin : ∀ r, {k | ev k ≤ r}.Finite := fun r ↦ by
-    obtain ⟨W, hW, hWr⟩ := hTp r
+    obtain ⟨W, hW, hWr⟩ := exists_finiteDimensional_casimir_le hD hU hT r
     have hli : LinearIndependent ℂ fun k : {k | ev k ≤ r} ↦
         (⟨b k, hWr _ _ k.2 (hev k)⟩ : W) :=
       LinearIndependent.of_comp W.subtype (b.linearIndependent.comp _ Subtype.val_injective)
@@ -328,7 +332,7 @@ theorem ritzValue_toStateSpace
     (k : ℕ) : ritzValue (toStateSpace bM μ hD L) (H.restrict hL) k = minMaxValue bM μ H L k := by
   rw [ritzValue, ritzBounds_toStateSpace, minMaxValue]
 
-include hU hTh hγ ha hTp
+include hU hT ha
 
 /-- **The Yang–Mills Hamiltonian is self-adjoint**: its closure on every space `L` of states
 preserved by the electric and by the magnetic term, for example all states or the gauge-invariant
@@ -336,8 +340,8 @@ states. -/
 theorem isSelfAdjoint_couplingHamiltonian :
     IsSelfAdjoint (closedOperator bM μ hD (couplingHamiltonian Λ matter T a β plaq)
         (couplingHamiltonian_mem hEL hML)) := by
-  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hTh hγ
-    ha hTp β plaq hEL hML
+  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hT
+    ha β plaq hEL hML
   exact h.isSelfAdjoint_closure
 
 /-- **The min–max values are the eigenvalues of the self-adjoint Hamiltonian**: the Hilbert space of
@@ -352,8 +356,8 @@ theorem exists_hilbertBasis_minMaxValue :
       ∀ e, {k : {k | (rayleighBounds bM μ (couplingHamiltonian Λ matter T a β plaq) L
         k).Nonempty} | minMaxValue bM μ (couplingHamiltonian Λ matter T a β plaq) L k ≤
           e}.Finite := by
-  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hTh hγ
-    ha hTp β plaq hEL hML
+  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hT
+    ha β plaq hEL hML
   have key := h.exists_hilbertBasis_ritzValue (injective_toStateSpace bM μ hU)
   rw [funext (ritzBounds_toStateSpace bM μ (couplingHamiltonian_mem hEL hML))] at key
   simp only [ritzValue_toStateSpace] at key
@@ -365,11 +369,28 @@ theorem spectrumSet_couplingHamiltonian :
         (couplingHamiltonian_mem hEL hML)) =
       (fun k ↦ (minMaxValue bM μ (couplingHamiltonian Λ matter T a β plaq) L k : ℂ)) ''
         {k | (rayleighBounds bM μ (couplingHamiltonian Λ matter T a β plaq) L k).Nonempty} := by
-  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hTh hγ
-    ha hTp β plaq hEL hML
+  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hT
+    ha β plaq hEL hML
   have key := h.spectrumSet_eq (injective_toStateSpace bM μ hU)
   simp only [ritzBounds_toStateSpace, ritzValue_toStateSpace] at key
   exact key
+
+/-- **The infimum of the energies of the gauge-invariant states is the least point of the spectrum**
+of the self-adjoint Hamiltonian on the gauge-invariant states, if there are any, for arbitrary
+matter and at every coupling. -/
+theorem isGroundEnergy_groundEnergy (hne : (system Λ matter).physical ≠ ⊥) :
+    IsGroundEnergy (closedOperator bM μ hD (couplingHamiltonian Λ matter T a β plaq)
+        (couplingHamiltonian_mem_physical matter hT a β plaq))
+      (groundEnergy Λ matter bM μ (couplingHamiltonian Λ matter T a β plaq)) := by
+  obtain ⟨s, R, h⟩ := exists_isCompactResolvent_couplingHamiltonian bM μ (hD := hD) matter hU hT
+    ha β plaq (fun ψ hψ ↦ electric_mem_physical (Λ := Λ) matter hT a (ψ := ψ) hψ)
+    (fun ψ hψ ↦ magnetic_mem_physical (Λ := Λ) matter β plaq (ψ := ψ) hψ)
+  obtain ⟨Ψ, hΨ, hΨ0⟩ := (Submodule.ne_bot_iff _).1 hne
+  have key := h.isGroundEnergy (injective_toStateSpace bM μ hU) (by
+    rw [ritzBounds_toStateSpace]
+    exact rayleighBounds_nonempty _ μ hD hU _ ((Submodule.span_singleton_le_iff_mem _ _).mpr hΨ)
+      (finrank_span_singleton hΨ0))
+  rwa [ritzValue_toStateSpace, ← groundEnergy_eq_minMaxValue bM μ hD hU] at key
 
 end YangMills
 
