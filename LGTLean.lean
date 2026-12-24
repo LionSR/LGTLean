@@ -513,6 +513,7 @@ import LGTLean.Net.Leakage.LightConeUnbounded
 import LGTLean.Net.Leakage.LinearRate
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
+import LGTLean.Net.Leakage.PairCreation
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
 import LGTLean.Net.Leakage.ShiftDecomposition

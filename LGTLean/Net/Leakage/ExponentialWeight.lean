@@ -46,7 +46,8 @@ source. arXiv:2110.06942 assumes steps of norm at most `χ (n + 1)^r` with `r < 
 
 ## Main definitions and results
 
-* `ManyBody.IsLinearRate`, `ManyBody.IsLinearRate.of_entries`, `ManyBody.IsLinearRate.of_levels`
+* `ManyBody.IsLinearRate`, `ManyBody.IsLinearRate.of_entries`,
+  `ManyBody.IsLinearRate.of_monomials`, `ManyBody.IsLinearRate.of_levels`
 * `ManyBody.expWeight` — `‖e^{s F} x‖²`, with values in `[0, ∞]`
 * `ManyBody.IsLinearRate.expWeight_le`
 -/
@@ -163,6 +164,53 @@ theorem of_entries {F : κ → ℝ} (hH : ∀ x y, basisInner b (H x) y = basisI
       (s₂ := (b.repr (H (b k))).support)) fun _ _ _ ↦ by positivity).trans ?_
     refine ((Finset.sum_subset Finset.subset_union_right fun j _ hj ↦ ?_).symm).trans_le (h2 k)
     rw [Finsupp.notMem_support_iff.mp hj, norm_zero, zero_mul]
+
+/-- **The case of a diagonal operator and monomial operators**: let
+`H b_k = ω_k b_k + ∑_i a_{i,k} b_{σ_i k}`, let every step change `F` at most by one, and let
+`∑_i |a_{i,k}| |F (σ_i k) - F k| ≤ γ F k + β`. The hopping of bosons, the creation of pairs and
+the action of link operators on fluxes are of this form. -/
+theorem of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {c : ι → κ → ℂ} {σ : ι → κ → κ}
+    {F : κ → ℝ} (hH : ∀ x y, basisInner b (H x) y = basisInner b x (H y))
+    (hHb : ∀ k, H (b k) = ω k • b k + ∑ i, c i k • b (σ i k)) (h0 : ∀ k, 0 ≤ F k)
+    (h1 : ∀ i k, c i k ≠ 0 → |F (σ i k) - F k| ≤ 1)
+    (h2 : ∀ k, ∑ i, ‖c i k‖ * |F (σ i k) - F k| ≤ γ * F k + β) :
+    IsLinearRate b H id F (fun j k ↦ ‖b.repr (H (b k)) j‖) γ β := by
+  classical
+  have h3 : ∀ k j, j ≠ k → b.repr (H (b k)) j = ∑ i, if σ i k = j then c i k else 0 :=
+    fun k j h ↦ by
+      rw [hHb, map_add, map_smul, map_sum, Finsupp.add_apply, Finsupp.smul_apply, b.repr_self,
+        Finsupp.single_eq_of_ne h, smul_zero, zero_add, Finsupp.finsetSum_apply]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply, smul_eq_mul, mul_ite,
+        mul_one, mul_zero]
+  refine of_entries hH h0 (fun k j h ↦ ?_) fun k ↦ ?_
+  · rcases eq_or_ne j k with rfl | hjk
+    · simp
+    rw [h3 k j hjk] at h
+    obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+    obtain ⟨rfl, h4⟩ := ite_ne_right_iff.mp hi
+    exact h1 i k h4
+  · refine le_trans ?_ (h2 k)
+    calc _ ≤ ∑ j ∈ (b.repr (H (b k))).support, ∑ i,
+          if σ i k = j then ‖c i k‖ * |F (σ i k) - F k| else 0 := by
+          refine Finset.sum_le_sum fun j _ ↦ ?_
+          rcases eq_or_ne j k with rfl | hjk
+          · rw [sub_self, abs_zero, mul_zero]
+            exact Finset.sum_nonneg fun i _ ↦ by split_ifs <;> positivity
+          rw [h3 k j hjk]
+          refine (mul_le_mul_of_nonneg_right (norm_sum_le _ _) (abs_nonneg _)).trans_eq ?_
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          split_ifs with h
+          · rw [h]
+          · rw [norm_zero, zero_mul]
+      _ ≤ _ := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_le_sum fun i _ ↦ ?_
+          rw [Finset.sum_ite_eq]
+          split_ifs
+          · exact le_rfl
+          · positivity
 
 /-- **A tridiagonal Hamiltonian whose steps grow linearly**: let `f` be a height with values in `ℕ`,
 let `H` connect only neighbouring heights, and let its part from the height `n` to `n + 1` have norm
