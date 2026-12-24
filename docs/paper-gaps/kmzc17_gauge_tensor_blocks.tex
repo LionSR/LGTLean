@@ -13,7 +13,7 @@ of a Canonical Form, the Wigner--Eckart Theorem and Normal Components}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -169,9 +169,12 @@ block of $TU^{-1}$. Choices and differences from the source:
   coefficients (\texttt{rem:WignerEckartRecipe}, line 574, notes that these
   are not unique).
 \item Neither the group structure nor the multipliers nor the irreducibility
-  of $X$ and $Y$ are used. The vanishing part of \texttt{thm:GenWigEck}
-  (incompatible multipliers give $A=0$) is not formalized; it is the case
-  $\mathfrak J_0=\emptyset$ when the decomposition is given.
+  of $X$ and $Y$ are used. \texttt{thm:GenWigEck} itself, for vector operators
+  $\sum_{i'}\kappa(g)_{i'i}A^{i'}=\pi(g)A^i\eta(g)^{-1}$ (\texttt{def:VecOp}), is
+  formalized in both parts: $A=0$ when $\gamma\gamma''\ne\gamma'$, by comparing the
+  law at $g$, $h$ and $gh$, and the expansion
+  \texttt{eq:WignerEckartVectorOP} for unitary $\kappa,\pi,\eta$ with $\kappa$
+  irreducible.
 \item Equivalence is linear, by an invertible intertwiner, as for
   Proposition \texttt{prop:ElemBBlock} above.
 \end{itemize}
@@ -199,7 +202,7 @@ $\alpha_J$ are unique when $d>0$ (pair the row $M$ of $T$ with the column
 $(M,J)$ of $U^{-1}$), so the solutions of \texttt{eq:AGroupTrans} form a space
 of dimension $k_0$, the multiplicity of $D^{J_0}$ in $X^\vee\otimes Y$.
 
-\paragraph{Scope restriction (continuous representations).} The source
+\paragraph{Continuous representations.} The source
 allows finite or compact Lie groups (line 446) and requires continuity of the
 symmetry action only (line 456); the representations are unitary and
 finite-dimensional (line 463). The version for unitary $X$, $Y$ of an
@@ -209,8 +212,7 @@ complements. The compact versions are a second formalization with different
 hypotheses: they ask for every compact topological group (not only Lie
 groups) and require the virtual representations $X$, $Y$ to be continuous in
 place of unitary. Continuity is not implied by the source's hypotheses as
-printed, though it holds in its applications; the restriction applies to the
-compact statements only.
+printed, though it holds in its applications; the unitary version is the source's.
 
 \section{Proposition \texttt{prop:RXLYconnectionNormal}}
 
@@ -267,7 +269,7 @@ tensor products by the multiplicity-space argument with Burnside's theorem.
 The multipliers of $\mathcal R$ and $\mathcal L$ need not be inverse to each
 other, and $X(g)$, $Y(g)^{-1}$ need not be invertible.
 
-\paragraph{Scope restriction (continuous representations).} The source
+\paragraph{Continuous representations.} The source
 allows finite or compact groups (line 1947), with unitary representations
 (line 463). The version for unitary $\mathcal L$, $\mathcal R$ of an
 arbitrary group, with no topology, has the source's hypotheses and is
@@ -392,7 +394,7 @@ $0$ occurs for at least one of them and need not occur for the other. The
 nonzero spectra agree, and so do the spectral radii, which is what the
 source uses.
 
-\section{Elimination plan}
+\section{Status}
 
 Proposition \texttt{prop:BstructGeneral} for a canonical form and
 Proposition \texttt{prop:EveryNormCompInv} are formalized for the canonical
@@ -404,11 +406,11 @@ arbitrary group, and for a compact group and continuous projective
 representations. Proposition \texttt{lem:WigEckClassA} is formalized for every
 supplied decomposition of $X^\vee\otimes Y$, and without one for unitary $X$,
 $Y$ of an arbitrary group and for a compact group and continuous $X$, $Y$.
-The continuity restriction is removed for unitary representations by complete
-reducibility through orthogonal complements; it remains only on the compact
-statements, which are stated beside the unitary ones. Proposition \texttt{prop:RedToNormal} is formalized with the
+The unitary statements have the source's hypotheses; the compact ones stand
+beside them. Proposition \texttt{prop:RedToNormal} is formalized with the
 local fixes above, which are correct readings of the source. Proposition
-\texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses.
+\texttt{prop:RXLYconnectionNormal} is formalized with the source's hypotheses. No
+restriction remains.
 
 \section{Lean declarations}
 
@@ -440,8 +442,10 @@ the expansion \texttt{eq:BNTexpansion} with gauges.
 In \texttt{LGTLean/States/MatterTensorBlocks.lean}:
 \texttt{Matrix.IsIrreducibleAction.intertwines\_iff\_exists\_eq\_sum} (the
 Wigner--Eckart theorem \texttt{thm:GenWigEck} in matrix form),
-\texttt{LGT.MPS.sum\_smul\_eq\_mul\_mul\_iff} (the transformation law as an
-intertwining relation),
+\texttt{LGT.MPS.vectorOperator\_eq\_zero\_of\_multiplier\_ne} and
+\texttt{LGT.MPS.vectorOperator\_iff\_exists\_eq\_sum} (its two parts for vector
+operators), \texttt{LGT.MPS.sum\_smul\_eq\_mul\_mul\_iff} (the transformation law
+as an intertwining relation),
 \texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum} and
 \texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum\_of\_unitary}
 (Proposition \texttt{lem:WigEckClassA}).
