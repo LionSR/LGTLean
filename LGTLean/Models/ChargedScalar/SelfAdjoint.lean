@@ -28,7 +28,8 @@ the closure is that of the electric and on-site energies
 determined here.
 
 A term `(φ†_v φ_v)²` is not covered, since the part of it that changes the occupations is quadratic
-in them. The lattice is finite and fixed.
+in them; for such terms with coefficients `λ_v ≥ 0` see `LGTLean/Models/ChargedScalar/Quartic.lean`,
+where the Hamiltonian has to be bounded from below. The lattice is finite and fixed.
 
 *Proof.* The hopping, pair and magnetic terms have at most two creation and annihilation operators,
 so that `LGT.BoseMatter.isSelfAdjoint_closure_fock` applies. The statements are not taken from a
