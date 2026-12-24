@@ -107,20 +107,28 @@ def truncatedLink (N : ℕ) : GaugeLink D (Module.End ℂ (TruncatedLabel N →�
     (fun g ↦ preserves_of_level (repr_left_of_ne hD g))
     fun g ↦ preserves_of_level (repr_right_of_ne hD g)
 
-private theorem isAdjoint_left (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) : IsAdjoint linkBasis
-    ((normCoupling D hD).gaugeLink.left g : Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
-    ((normCoupling D hD).gaugeLink.left g⁻¹ :
-      (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
+/-- **The left translations of the link are unitary** in the basis `|j m n⟩`, for a unitary doublet
+`D`. -/
+theorem isAdjoint_gaugeLink_left (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
+    IsAdjoint linkBasis
+      ((normCoupling D hD).gaugeLink.left g :
+        Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
+      ((normCoupling D hD).gaugeLink.left g⁻¹ :
+        (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
   have h1 : RepBasis.leftHom (irrep D) g (RepBasis.leftHom (irrep D) g⁻¹ Φ) = Φ := by
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 := linkInnerHom_leftHom hU g Ψ (RepBasis.leftHom (irrep D) g⁻¹ Φ)
   rw [h1, linkInnerHom_eq_basisInner, linkInnerHom_eq_basisInner] at h2
   exact h2
 
-private theorem isAdjoint_right (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) : IsAdjoint linkBasis
-    ((normCoupling D hD).gaugeLink.right g : Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
-    ((normCoupling D hD).gaugeLink.right g⁻¹ :
-      (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
+/-- **The right translations of the link are unitary** in the basis `|j m n⟩`, for a unitary doublet
+`D`. -/
+theorem isAdjoint_gaugeLink_right (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
+    IsAdjoint linkBasis
+      ((normCoupling D hD).gaugeLink.right g :
+        Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
+      ((normCoupling D hD).gaugeLink.right g⁻¹ :
+        (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
   have h1 : RepBasis.rightHom (irrep D) g (RepBasis.rightHom (irrep D) g⁻¹ Φ) = Φ := by
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 := linkInnerHom_rightHom hU g Ψ (RepBasis.rightHom (irrep D) g⁻¹ Φ)
@@ -132,8 +140,8 @@ cutoff. -/
 theorem isUnitaryLink_truncatedLink (hU : ∀ g, D g ∈ unitaryGroup (Fin 2) ℂ) (N : ℕ) :
     (truncatedLink hD N).IsUnitaryLink :=
   GaugeLink.isUnitaryLink_compress (ℓ := (normCoupling D hD).gaugeLink) _ _ _
-    (isAdjoint_left hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
-    (isAdjoint_right hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
+    (isAdjoint_gaugeLink_left hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
+    (isAdjoint_gaugeLink_right hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
     (isAdjoint_normCoupling_U D hD) (normCoupling_isInvertible hD).2
 
 section Continuous
