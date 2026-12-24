@@ -55,7 +55,11 @@ the derivative of the exponential. The proofs there are formal at this level of 
 * `ManyBody.IsEvolution.ae_hasDerivAt`, `ManyBody.isEvolution_of_ae_hasDerivAt`.
 * `ManyBody.IsEvolution.mem_unitary`, `ManyBody.IsEvolution.unique`,
   `ManyBody.exists_isEvolution`.
+* `ManyBody.IsEvolution.star_conj_sub_eq` — the equation of motion of an observable.
 * `ManyBody.IsEvolution.norm_conj_sub_le` — how fast an observable moves.
+* `ManyBody.IsEvolution.mem`, `ManyBody.IsEvolution.star_mem` — locality of the evolution.
+* `ManyBody.IsEvolution.comp_affine`, `ManyBody.IsEvolution.add_period` — the evolution between two
+  times, and for a periodic generator.
 -/
 
 open MeasureTheory Set NormedSpace BoundedContinuousFunction
@@ -373,27 +377,40 @@ theorem IsEvolution.unique (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K
   calc U t = V t * star (V t) * U t := by rw [h2, one_mul]
     _ = V t := by rw [mul_assoc, h1, mul_one]
 
+/-- **The equation of motion of an observable**, in integrated form, for a self-adjoint `K`:
+`U(t)* X U(t) - X = ∫₀ᵗ U(s)* i [K(s), X] U(s) ds`. -/
+theorem IsEvolution.star_conj_sub_eq (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
+    (X : A) (t : ℝ) : star (U t) * X * U t - X =
+      ∫ s in (0 : ℝ)..t, Complex.I • (star (U s) * ⁅K s, X⁆ * U s) := by
+  have hu := hU.mem_unitary hK hM hs
+  have hc := hU.continuous
+  have h1 : ∀ s, ‖Complex.I • (star (U s) * ⁅K s, X⁆ * U s)‖ ≤ 2 * (M * ‖X‖) := fun s ↦ by
+    rw [norm_smul, Complex.norm_I, one_mul, CStarRing.norm_mul_mem_unitary _ (hu s),
+      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu s)), Ring.lie_def]
+    have h4 := norm_mul_le (K s) X
+    have h5 := norm_mul_le X (K s)
+    have h6 := mul_le_mul_of_nonneg_right (hM s) (norm_nonneg X)
+    linarith [norm_sub_le (K s * X) (X * K s), mul_comm ‖X‖ ‖K s‖]
+  have h2 := sub_eq_integral_of_ae_hasDerivAt (u := fun _ ↦ 2 * (M * ‖X‖))
+    (locallyLipschitz_star_mul_mul hK hM hU hU X)
+    (g := fun s ↦ Complex.I • (star (U s) * ⁅K s, X⁆ * U s))
+    (((hc.star.aestronglyMeasurable.mul ((hK.mul aestronglyMeasurable_const).sub
+      (aestronglyMeasurable_const.mul hK))).mul hc.aestronglyMeasurable).const_smul Complex.I)
+    continuous_const h1 (ae_hasDerivAt_star_mul_mul hK hM hs hU hU X) 0 t
+  simpa only [hU.zero, star_one, one_mul, mul_one] using h2
+
 /-- **An observable moves at most at the speed of its commutator with the generator**: for a
 self-adjoint `K`, `‖U(t)* X U(t) - X‖ ≤ |t| sup_s ‖[K(s), X]‖`. -/
 theorem IsEvolution.norm_conj_sub_le (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
     (X : A) {C : ℝ} (hC : ∀ t, ‖⁅K t, X⁆‖ ≤ C) (t : ℝ) :
     ‖star (U t) * X * U t - X‖ ≤ |t| * C := by
   have hu := hU.mem_unitary hK hM hs
-  have hc := hU.continuous
-  have h1 : ∀ s, ‖Complex.I • (star (U s) * ⁅K s, X⁆ * U s)‖ ≤ C := fun s ↦ by
-    rw [norm_smul, Complex.norm_I, one_mul, CStarRing.norm_mul_mem_unitary _ (hu s),
+  rw [hU.star_conj_sub_eq hK hM hs]
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := C) fun s _ ↦ ?_).trans_eq ?_
+  · rw [norm_smul, Complex.norm_I, one_mul, CStarRing.norm_mul_mem_unitary _ (hu s),
       CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu s))]
     exact hC s
-  have h2 := sub_eq_integral_of_ae_hasDerivAt (u := fun _ ↦ C)
-    (locallyLipschitz_star_mul_mul hK hM hU hU X)
-    (g := fun s ↦ Complex.I • (star (U s) * ⁅K s, X⁆ * U s))
-    (((hc.star.aestronglyMeasurable.mul ((hK.mul aestronglyMeasurable_const).sub
-      (aestronglyMeasurable_const.mul hK))).mul hc.aestronglyMeasurable).const_smul Complex.I)
-    continuous_const h1 (ae_hasDerivAt_star_mul_mul hK hM hs hU hU X) 0 t
-  simp only [hU.zero, star_one, one_mul, mul_one] at h2
-  rw [h2]
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const fun s _ ↦ h1 s).trans_eq ?_
-  rw [sub_zero, mul_comm]
+  · rw [sub_zero, mul_comm]
 
 omit hK hM in
 private theorem norm_integral_le_exp {F : ℝ → A} {B L : ℝ} (hB : 0 ≤ B) (hL : 0 < L)
@@ -433,9 +450,25 @@ private theorem norm_integral_le_exp {F : ℝ → A} {B L : ℝ} (hB : 0 ≤ B) 
   rw [h2]
   nlinarith
 
-/-- **Existence of the evolution** of a bounded measurable generator, by the contraction principle
-for `W(t) = e^{-2 L |t|} U(t)` in the supremum norm, `L > sup ‖K‖`. -/
-theorem exists_isEvolution : ∃ U, IsEvolution K U := by
+omit hK hM in
+/-- The integral of a function with values in a closed subspace belongs to the subspace. -/
+theorem intervalIntegral_mem {S : Submodule ℂ A} (hS : IsClosed (S : Set A)) {f : ℝ → A}
+    (hf : ∀ t, f t ∈ S) (a b : ℝ) : ∫ t in a..b, f t ∈ S := by
+  by_cases hi : IntervalIntegrable f volume a b
+  · let S' : Submodule ℝ A := S.restrictScalars ℝ
+    have hS' : IsClosed (S' : Set A) := hS
+    have h := S'.mkQL.intervalIntegral_comp_comm hi
+    have h0 : ∀ x, S'.mkQL (f x) = 0 := fun x ↦ (Submodule.Quotient.mk_eq_zero S').mpr (hf x)
+    simp only [h0, intervalIntegral.integral_zero] at h
+    exact (Submodule.Quotient.mk_eq_zero S').mp h.symm
+  · rw [intervalIntegral.integral_undef hi]
+    exact zero_mem S
+
+/-- The solution given by the contraction principle for `W(t) = e^{-2 L |t|} U(t)` in the supremum
+norm, `L > sup ‖K‖`. As a limit of iterations it belongs to every closed subspace that contains `1`
+and is preserved by the multiplication with `K(t)`. -/
+private theorem exists_isEvolution_mem : ∃ U, IsEvolution K U ∧ ∀ S : Submodule ℂ A,
+    IsClosed (S : Set A) → 1 ∈ S → (∀ t, ∀ X ∈ S, K t * X ∈ S) → ∀ t, U t ∈ S := by
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
   set L : ℝ := 2 * (M + 1) with hL
   have hL0 : 0 < L := by positivity
@@ -492,12 +525,133 @@ theorem exists_isEvolution : ∃ U, IsEvolution K U := by
     simp [div_eq_inv_mul]
   set W := hct.fixedPoint Φ
   have hW : Φ W = W := hct.fixedPoint_isFixedPt
-  refine ⟨fun t ↦ Real.exp (L * |t|) • W t, by fun_prop, fun t ↦ ?_⟩
+  refine ⟨fun t ↦ Real.exp (L * |t|) • W t, ⟨by fun_prop, fun t ↦ ?_⟩,
+    fun S hS h1 hKS t ↦ ?_⟩
+  swap
+  · have hsm : ∀ (r : ℝ) (X : A), X ∈ S → r • X ∈ S := fun r X hX ↦ by
+      rw [← Complex.coe_smul]
+      exact S.smul_mem _ hX
+    have h2 : ∀ (m : ℕ) (s : ℝ), (Φ^[m] 0) s ∈ S := fun m ↦ by
+      induction m with
+      | zero => exact fun _ ↦ zero_mem S
+      | succ m ih =>
+        intro s
+        rw [Function.iterate_succ_apply']
+        exact sub_mem (hsm _ _ h1) (hsm _ _ (S.smul_mem _
+          (intervalIntegral_mem hS (fun r ↦ hKS _ _ (hsm _ _ (ih r))) _ _)))
+    have h3 := (hct.tendsto_iterate_fixedPoint 0)
+    have h4 : Filter.Tendsto (fun m ↦ (Φ^[m] 0) t) Filter.atTop (nhds (W t)) :=
+      (BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp h3).tendsto_at t
+    exact hsm _ _ (hS.mem_of_tendsto h4 (Filter.Eventually.of_forall fun m ↦ h2 m t))
   have h1 : W t = Real.exp (-(L * |t|)) • (1 : A) -
       Real.exp (-(L * |t|)) • (Complex.I • ∫ s in (0 : ℝ)..t, F W s) := by
     conv_lhs => rw [← hW]
     rfl
   rw [h1, ← smul_sub, smul_smul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_smul]
+
+/-- **Existence of the evolution** of a bounded measurable generator. -/
+theorem exists_isEvolution : ∃ U, IsEvolution K U :=
+  let ⟨U, h, _⟩ := exists_isEvolution_mem hK hM
+  ⟨U, h⟩
+
+/-- **The evolution belongs to every closed algebra that contains the generator.** -/
+theorem IsEvolution.mem (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
+    {S : Subalgebra ℂ A} (hS : IsClosed (S : Set A)) (hKS : ∀ t, K t ∈ S) (t : ℝ) : U t ∈ S := by
+  obtain ⟨W, hW, h⟩ := exists_isEvolution_mem hK hM
+  rw [hU.unique hK hM hs hW]
+  exact h (Subalgebra.toSubmodule S) hS (one_mem S) (fun t _ hX ↦ S.mul_mem (hKS t) hX) t
+
+omit hM in
+/-- A strongly measurable function of time is strongly measurable with another clock. -/
+theorem aestronglyMeasurable_comp_affine (a r : ℝ) :
+    AEStronglyMeasurable (fun s ↦ K (a + r * s)) volume := by
+  rcases eq_or_ne r 0 with rfl | hr
+  · simpa only [zero_mul, add_zero] using aestronglyMeasurable_const
+  · have h1 : QuasiMeasurePreserving (fun s : ℝ ↦ r * s) volume volume :=
+      ⟨(measurable_const_mul r).aemeasurable, by
+        rw [Real.map_volume_mul_left hr]
+        exact Measure.smul_absolutelyContinuous⟩
+    exact hK.comp_quasiMeasurePreserving
+      ((measurePreserving_add_left volume a).quasiMeasurePreserving.comp h1)
+
+/-- **The evolution between two times, with another clock**: `s ↦ U(a + r s) U(a)*` is the evolution
+of `r K(a + r s)`, for all real `a` and `r`. For `r = 1` this is the evolution from the time `a` on,
+and for `r = -1` the backward evolution. -/
+theorem IsEvolution.comp_affine (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
+    (a r : ℝ) : IsEvolution (fun s ↦ r • K (a + r * s)) (fun s ↦ U (a + r * s) * star (U a)) := by
+  have hc := hU.continuous
+  refine ⟨by fun_prop, fun t ↦ ?_⟩
+  obtain ⟨h1, h2, h3⟩ := norm_mul_le_bound hK hM hc
+  have hi := intervalIntegrable_of_norm_le h1 h2 h3
+  have h4 : U (a + r * t) = U a - Complex.I • ∫ s in a..a + r * t, K s * U s := by
+    rw [hU.integral_eq (a + r * t), hU.integral_eq a, sub_sub, ← smul_add,
+      intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _)]
+  have h5 := ((ContinuousLinearMap.mul ℝ A).flip (star (U a))).intervalIntegral_comp_comm
+    (hi a (a + r * t))
+  simp only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.mul_apply'] at h5
+  have h6 := intervalIntegral.smul_integral_comp_add_mul (a := 0) (b := t)
+    (fun s ↦ K s * U s * star (U a)) r a
+  rw [mul_zero, add_zero] at h6
+  rw [h4, sub_mul, mul_star_eq_one hK hM hs hU, smul_mul_assoc, ← h5, ← h6,
+    ← intervalIntegral.integral_smul]
+  simp only [smul_mul_assoc, mul_assoc]
+
+/-- The adjoint of the evolution belongs to every closed algebra that contains the generator, as a
+backward evolution. -/
+theorem IsEvolution.star_mem (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
+    {S : Subalgebra ℂ A} (hS : IsClosed (S : Set A)) (hKS : ∀ t, K t ∈ S) (t : ℝ) :
+    star (U t) ∈ S := by
+  have h1 := (hU.comp_affine hK hM hs t (-t)).mem (M := |-t| * M)
+    ((aestronglyMeasurable_comp_affine hK t (-t)).const_smul (-t)) (fun s ↦ by
+      rw [Pi.smul_apply, norm_smul, Real.norm_eq_abs]
+      gcongr
+      exact hM _) (fun s ↦ (IsSelfAdjoint.all (-t)).smul (hs _)) hS (fun s ↦ by
+      rw [← Complex.coe_smul]
+      exact S.smul_mem (hKS _) _) 1
+  simpa [hU.zero] using h1
+
+/-- **The equation of motion of `U(t) X U(t)*`**, in integrated form:
+`U(t) X U(t)* - X = -i ∫₀ᵗ [K(s), U(s) X U(s)*] ds`. -/
+theorem IsEvolution.conj_star_sub_eq (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U)
+    (X : A) (t : ℝ) : U t * X * star (U t) - X =
+      -(Complex.I • ∫ s in (0 : ℝ)..t, ⁅K s, U s * X * star (U s)⁆) := by
+  have hc := hU.continuous
+  set Y : ℝ → A := fun s ↦ U s * X * star (U s) with hY
+  have hYc : Continuous Y := by fun_prop
+  have h1 : LocallyLipschitz Y :=
+    ((hU.locallyLipschitz hK hM).mul_of_normedRing (LocallyLipschitz.const X)).mul_of_normedRing
+      (star_isometry.lipschitzWith.locallyLipschitz.comp (hU.locallyLipschitz hK hM))
+  have h2 : AEStronglyMeasurable (fun s ↦ ⁅K s, Y s⁆) volume :=
+    (hK.mul hYc.aestronglyMeasurable).sub (hYc.aestronglyMeasurable.mul hK)
+  have h3 : ∀ s, ‖-(Complex.I • ⁅K s, Y s⁆)‖ ≤ 2 * (M * ‖Y s‖) := fun s ↦ by
+    rw [norm_neg, norm_smul, Complex.norm_I, one_mul]
+    have h4 := norm_mul_le (K s) (Y s)
+    have h5 := norm_mul_le (Y s) (K s)
+    have h6 := mul_le_mul_of_nonneg_right (hM s) (norm_nonneg (Y s))
+    rw [Ring.lie_def]
+    linarith [norm_sub_le (K s * Y s) (Y s * K s), mul_comm ‖Y s‖ ‖K s‖]
+  have h4 := sub_eq_integral_of_ae_hasDerivAt h1 (g := fun s ↦ -(Complex.I • ⁅K s, Y s⁆))
+    (h2.const_smul Complex.I).neg (by fun_prop) h3 (by
+      filter_upwards [hU.ae_hasDerivAt hK hM] with s h
+      refine ((h.mul_const X).mul h.star).congr_deriv ?_
+      rw [star_neg, star_smul, star_mul, (hs s).star_eq, Complex.star_def, Complex.conj_I,
+        neg_smul, neg_neg, Ring.lie_def]
+      simp only [hY, neg_mul, smul_mul_assoc, mul_smul_comm, smul_sub, mul_assoc]
+      abel) 0 t
+  simp only [hY, hU.zero, star_one, one_mul, mul_one, intervalIntegral.integral_neg,
+    intervalIntegral.integral_smul] at h4
+  exact h4
+
+/-- **The evolution of a periodic generator**: `U(t + T) = U(t) U(T)`. -/
+theorem IsEvolution.add_period (hs : ∀ t, IsSelfAdjoint (K t)) (hU : IsEvolution K U) {T : ℝ}
+    (hT : Function.Periodic K T) (t : ℝ) : U (t + T) = U t * U T := by
+  have h1 := hU.comp_affine hK hM hs T 1
+  have h2 : (fun s ↦ (1 : ℝ) • K (T + 1 * s)) = K := funext fun s ↦ by
+    rw [one_smul, one_mul, add_comm, hT]
+  rw [h2] at h1
+  have h3 := congrFun (h1.unique hK hM hs hU) t
+  simp only [one_mul] at h3
+  rw [← h3, mul_assoc, star_mul_eq_one hK hM hs hU hU, mul_one, add_comm]
 
 end Evolution
 

@@ -2256,9 +2256,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   needs another grouping of the commutators
 - [ ] several extensive charges with terms that are unbounded in the size of the lattice, such as
   the dipole moments `Σ_x x_i n_x` of a strong electric field (1910.03584 line 1554)
-- [ ] the infinite-volume limit under a drive, which needs a time-dependent dynamics; the dynamics
-  for on-site terms without a uniform bound, which is a hypothesis; the electric energy as a
-  derivation in the iteration
+- [x] the dynamics of a driven infinite system: for a time-dependent potential, bounded and strongly
+  measurable in time with a finite norm, a two-parameter family of automorphisms with the equation
+  of motion (`Net/QuasiLocalPropagator.lean`, `Net/LocalSchriefferWolff/DrivenDynamics.lean`)
+- [ ] the dynamics for on-site terms without a uniform bound, which is a hypothesis; the electric
+  energy as a derivation in the iteration
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
