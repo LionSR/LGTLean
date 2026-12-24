@@ -2437,15 +2437,18 @@ Stage 16, started:
   whose link energy has a gap, any couplings of the links and plaquettes, and any static matter
   (`Models/YangMills/MassGap.lean`); for `SU(N)`, `N ≥ 2`, on the hypercubic torus and the open lattice when
   `g⁴ ≥ 320 e N²(d − 1)/(N² − 1)`: the gap is at least `4δ` and the string tension lies between
-  `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/MassGapSpecialUnitary.lean`,
-  `LGT.YangMills.strongCoupling_hypercubicTorus`, `strongCoupling_hypercubicOpen`)
+  `δ = (g²/2) C_F − 16 e N(d − 1)/g²` and `(g²/2) C_F` (`Models/YangMills/ClassicalStrongCoupling.lean`,
+  `LGT.YangMills.strongCoupling_specialUnitary`)
 - [x] the link gap: `N/2` for `U(N)` (`Realization/UnitaryGap.lean`); some `c > 0` for every compact connected group, and for a
   compact group exactly when only the constants have no electric energy (`Realization/CompactLinkGap.lean`,
   `LGT.RepFunctions.exists_hasLinkGap_iff`). Finite groups and `O(N)` have none
 - [x] mass gap and linear confinement at strong coupling on hypercubic lattices for a compact group with a link gap `c`, a scalar
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
-  `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
-- [ ] values of the link gap for `SO(N)` and `Sp(N)`
+  `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,ClassicalStrongCoupling}.lean`)
+- [x] sharp link gaps in the normalization `tr(T_a T_b) = δ/2` of the defining representation: `(N − 1)/4` for `SO(N)`, `N ≥ 2`, and
+  `(2N + 1)/4` for `Sp(N)`, from one criterion without highest weights (`Realization/{WeightGap,SpecialOrthogonalGap,CompactSymplecticGap}.lean`);
+  the mass gap at strong coupling for both, and confinement of the defining charge for `Sp(N)` and `SO(2n)`
+  (`Models/YangMills/ClassicalStrongCoupling.lean`)
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple
@@ -2455,8 +2458,8 @@ Stage 16, started:
 - [x] for a faithful `D` the algebraic states are dense in `L²(G^E; ℂ^m)` and the gauge-invariant ones in the space of the
   square integrable functions fixed by all gauge transformations (`Realization/RepresentativeFunctionsDense.lean`,
   `Models/YangMills/PhysicalSpace.lean`); there the Hamiltonian is essentially self-adjoint, generates a unique strongly
-  continuous unitary group, and has the gap and the static potential above for `SU(N)` and `U(N)`
-  (`Models/YangMills/PhysicalHamiltonian.lean`)
+  continuous unitary group, and has the gap and the static potential above
+  (`Models/YangMills/PhysicalHamiltonian.lean`, `LGT.YangMills.HasMassGap`, `HasLinearPotential`)
 - [x] the generator of a unitary flow is the closure of the Hamiltonian on the algebraic states, for an operator with compact
   resolvent (`Net/ResolventFlow.lean`) and for a diagonal operator plus a bounded one (`Net/GeneratorClosure.lean`)
 - [x] the same for `SU(2)` with all spins, with the same constants, for the min–max values over finitely

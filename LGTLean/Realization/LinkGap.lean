@@ -19,7 +19,9 @@ in `L²(G)` (`LGT.RepFunctions.HasLinkGap.mul_integral_le`), and it is the one p
 group that enters the strong-coupling theorems on the mass gap and on confinement
 (`LGTLean/Models/YangMills/MassGap.lean`). The gap of `SU(N)` is `(N² - 1)/(2N)`
 (`LGT.RepFunctions.hasLinkGap_specialUnitary`), that of `U(N)` is `N/2`
-(`LGT.RepFunctions.hasLinkGap_unitary`).
+(`LGT.RepFunctions.hasLinkGap_unitary`), that of `SO(N)` is `(N - 1)/4`
+(`LGT.RepFunctions.hasLinkGap_specialOrthogonal`) and that of `Sp(N)` is `(2N + 1)/4`
+(`LGT.RepFunctions.hasLinkGap_compactSymplectic`).
 
 **Groups without a gap.** The operator `E²` only sees the Lie algebra. For a finite group the Lie
 algebra is zero, so `E² = 0` and every function is an eigenfunction with the eigenvalue zero:
