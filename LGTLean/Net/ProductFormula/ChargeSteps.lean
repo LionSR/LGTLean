@@ -82,6 +82,23 @@ theorem IsDiagonalAddTerms.chargeSteps_of_isHeight (h : IsDiagonalAddTerms b H �
     omega
   · rw [h1 i a ha k j hj]; simp
 
+omit [Fintype τ] in
+/-- **Charges from heights**: if for every `n` the distance of the charge `q i` to `n` is raised by
+the terms in `r i` by at most one, and not by the others, then the terms in `r i` change the charge
+by at most one, and the others do not change it. -/
+theorem chargeSteps_of_isHeight_natAbs {q : I → κ → ℤ} {r : I → Finset τ}
+    (hf : ∀ i (n : ℤ), IsHeight b T (fun k ↦ (q i k - n).natAbs) (r i)) : ChargeSteps b T q r := by
+  have h1 : ∀ i, ∀ a ∉ r i, ∀ k j, b.repr (T a (b k)) j ≠ 0 → q i j = q i k := by
+    intro i a ha k j hj
+    have := (hf i (q i k)).le_of_notMem a ha k j hj
+    omega
+  refine ⟨fun a i k j hj ↦ ?_, h1⟩
+  by_cases ha : a ∈ r i
+  · have := (hf i (q i k)).le_of_mem a ha k j hj
+    rw [abs_le]
+    omega
+  · rw [h1 i a ha k j hj]; simp
+
 namespace ChargeSteps
 
 variable [Fintype I] {q : I → κ → ℤ} {r : I → Finset τ} (hs : ChargeSteps b T q r)

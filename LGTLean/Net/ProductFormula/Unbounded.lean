@@ -753,7 +753,7 @@ open LGT
 open scoped lp
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M} {ω : κ → ℝ}
-  {D B₀ : Module.End ℂ M}
+  {D : Module.End ℂ M}
 
 /-- **The finitely supported vectors are an invariant core of a diagonal operator** on the
 square-summable functions. -/
@@ -768,55 +768,6 @@ theorem isInvariantCore_diagonalFlow (hD : ∀ k, D (b k) = (ω k : ℂ) • b k
       simp only [LinearMap.comp_apply, b.constr_basis, map_smul, LinearIsometry.coe_toLinearMap,
         diagonalFlow_toL2_basis]
     exact LinearMap.congr_fun h m
-
-namespace IsGeneratedBy
-
-variable {U : UnitaryFlow ℓ²(κ, ℂ)} {β : ℝ} (hU : IsGeneratedBy b U (D + B₀))
-  (hD : ∀ k, D (b k) = (ω k : ℂ) • b k) (hβ : 0 ≤ β) (hB : IsL2Bounded b B₀ β)
-  (hBs : (extendL2 b B₀ : ℓ²(κ, ℂ) →ₗ[ℂ] ℓ²(κ, ℂ)).IsSymmetric)
-
-include hU hD hβ hB
-
-/-- **The first-order product formula for `D + B₀`**, with `D` a diagonal operator, bounded or not,
-and `B₀` bounded by `β`: if `‖[D, B₀] φ‖ ≤ a₁ ‖φ‖ + a₂ ‖D φ‖` for the finitely supported `φ`, then
-for a finitely supported `ψ` the error of `N` steps `e^{-itD/N} e^{-itB₀/N}` is at most
-`(a₁ ‖ψ‖ + a₂ (‖D ψ‖ + 2 β ‖ψ‖)) t² / (2 N)`. -/
-theorem norm_lieStep_iterate_sub_le {a₁ a₂ : ℝ} (h₁ : 0 ≤ a₁) (h₂ : 0 ≤ a₂)
-    (h : ∀ φ, ‖toL2 b (⁅D, B₀⁆ φ)‖ ≤ a₁ * ‖toL2 b φ‖ + a₂ * ‖toL2 b (D φ)‖) (ψ : M) (t : ℝ)
-    {N : ℕ} (hN : 0 < N) :
-    ‖(fun y ↦ diagonalFlow ω (t / N) (UnitaryFlow.boundedFlow (extendL2 b B₀) hBs (t / N) y))^[N]
-        (toL2 b ψ) - U t (toL2 b ψ)‖ ≤
-      (a₁ * ‖toL2 b ψ‖ + a₂ * (‖toL2 b (D ψ)‖ + 2 * β * ‖toL2 b ψ‖)) / 2 * (|t| ^ 2 / N) := by
-  rw [hU.eq_perturb (fun k ↦ by rw [LinearMap.add_apply, hD]) hB hBs]
-  refine ((isInvariantCore_diagonalFlow hD).norm_lieStep_iterate_sub_perturb_le hBs
-    (extendL2_toL2 hB) h₁ h₂ h ((isInvariantCore_diagonalFlow hD).mem_graph ψ) t hN).trans ?_
-  rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
-  gcongr
-  exact norm_extendL2_le hβ hB
-
-/-- **The symmetric second-order product formula for `D + B₀`**, with `D` a diagonal operator,
-bounded or not, and `B₀` bounded by `β`. If for the finitely supported `φ` the commutator
-`[D, B₀] φ` is bounded relative to `D`, `‖[B₀, [D, B₀]] φ‖ ≤ d ‖φ‖` and
-`‖[D, [D, B₀]] φ‖ ≤ a₁ ‖φ‖ + a₂ ‖D φ‖`, then for a finitely supported `ψ` the error of `N` steps
-`e^{-itD/2N} e^{-itB₀/N} e^{-itD/2N}` is at most
-`(d ‖ψ‖ / 12 + (a₁ ‖ψ‖ + a₂ (‖D ψ‖ + 2 β ‖ψ‖)) / 24) |t|³ / N²`. -/
-theorem norm_strangStep_iterate_sub_le
-    (h1 : ∃ a₁ a₂ : ℝ, ∀ φ, ‖toL2 b (⁅D, B₀⁆ φ)‖ ≤ a₁ * ‖toL2 b φ‖ + a₂ * ‖toL2 b (D φ)‖) {d : ℝ}
-    (h2 : IsL2Bounded b ⁅B₀, ⁅D, B₀⁆⁆ d) {a₁ a₂ : ℝ} (h₂ : 0 ≤ a₂)
-    (h3 : ∀ φ, ‖toL2 b (⁅D, ⁅D, B₀⁆⁆ φ)‖ ≤ a₁ * ‖toL2 b φ‖ + a₂ * ‖toL2 b (D φ)‖) (ψ : M) (t : ℝ)
-    {N : ℕ} (hN : 0 < N) :
-    ‖(fun y ↦ diagonalFlow ω (t / N / 2) (UnitaryFlow.boundedFlow (extendL2 b B₀) hBs (t / N)
-          (diagonalFlow ω (t / N / 2) y)))^[N] (toL2 b ψ) - U t (toL2 b ψ)‖ ≤
-      (d * ‖toL2 b ψ‖ / 12 + (a₁ * ‖toL2 b ψ‖ +
-        a₂ * (‖toL2 b (D ψ)‖ + 2 * β * ‖toL2 b ψ‖)) / 24) * (|t| ^ 3 / N ^ 2) := by
-  rw [hU.eq_perturb (fun k ↦ by rw [LinearMap.add_apply, hD]) hB hBs]
-  refine ((isInvariantCore_diagonalFlow hD).norm_strangStep_iterate_sub_perturb_le hBs
-    (extendL2_toL2 hB) h1 h2 h₂ h3 ((isInvariantCore_diagonalFlow hD).mem_graph ψ) t hN).trans ?_
-  rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
-  gcongr
-  exact norm_extendL2_le hβ hB
-
-end IsGeneratedBy
 
 end ManyBody
 

@@ -252,6 +252,16 @@ def centralDiff (F : ℤ → ℝ) (n : ℤ) : ℝ := (F (n + 1) - F (n - 1)) / 2
 /-- Half the second difference, `(F(n + 1) - 2 F(n) + F(n - 1)) / 2`. -/
 def halfSecondDiff (F : ℤ → ℝ) (n : ℤ) : ℝ := (F (n + 1) - 2 * F n + F (n - 1)) / 2
 
+/-- For `F = a n²` the central difference is `2 a n`. -/
+theorem centralDiff_mul_sq (a : ℝ) (n : ℤ) :
+    centralDiff (fun n ↦ a * (n : ℝ) ^ 2) n = 2 * a * n := by
+  rw [centralDiff]; push_cast; ring
+
+/-- For `F = a n²` half the second difference is `a`. -/
+theorem halfSecondDiff_mul_sq (a : ℝ) (n : ℤ) :
+    halfSecondDiff (fun n ↦ a * (n : ℝ) ^ 2) n = a := by
+  rw [halfSecondDiff]; push_cast; ring
+
 /-- The central difference changes by at most twice the bound of half the second difference. -/
 theorem abs_centralDiff_add_one_sub_le {F : ℤ → ℝ} {σ : ℝ} (hσ : ∀ n, |halfSecondDiff F n| ≤ σ)
     (n : ℤ) : |centralDiff F (n + 1) - centralDiff F n| ≤ 2 * σ := by

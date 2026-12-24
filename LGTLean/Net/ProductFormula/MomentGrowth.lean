@@ -201,6 +201,19 @@ theorem norm_le_norm_of_apply_le {x y : ℓ²(κ, ℂ)} (h : ∀ k, ‖x k‖ �
   have := h k
   gcongr
 
+/-- Multiplication by a multiple of a function. -/
+theorem graphMul_const_mul {ω f : κ → ℝ} {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
+    (hf : ∀ k, |f k| ≤ α * |ω k| + A) (c : ℝ) (z : (diagonalFlow ω).generatorGraph) :
+    graphMul b ω (fun k ↦ c * f k) z = (c : ℂ) • graphMul b ω f z := by
+  ext k
+  have h1 : ∀ k, |c * f k| ≤ |c| * α * |ω k| + |c| * A := fun k ↦ by
+    rw [abs_mul, mul_assoc, ← mul_add]
+    exact mul_le_mul_of_nonneg_left (hf k) (abs_nonneg c)
+  rw [graphMul_apply (by positivity) (by positivity) h1, lp.coeFn_smul, Pi.smul_apply,
+    graphMul_apply hα hA hf, smul_eq_mul]
+  push_cast
+  ring
+
 theorem graphMul_applyGraph {ω f : κ → ℝ} {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
     (hf : ∀ k, |f k| ≤ α * |ω k| + A) (r : ℝ) (z : (diagonalFlow ω).generatorGraph) :
     graphMul b ω f ((diagonalFlow ω).applyGraph r z) = diagonalFlow ω r (graphMul b ω f z) := by
