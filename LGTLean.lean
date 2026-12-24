@@ -503,12 +503,14 @@ import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
+import LGTLean.Net.Leakage.ExponentialWeight
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
+import LGTLean.Net.Leakage.LinearRate
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.RotatedLocalObservable
