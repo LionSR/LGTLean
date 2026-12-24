@@ -42,7 +42,7 @@ The lattice spacing is fixed. For the gap `c` see `LGTLean/Realization/LinkGap.l
 -/
 
 open Filter ManyBody MeasureTheory Topology
-open scoped TensorProduct Matrix InnerProductSpace lp
+open scoped ComplexOrder TensorProduct Matrix InnerProductSpace lp
 
 noncomputable section
 
@@ -390,6 +390,230 @@ theorem IsLinkBasis.norm_vacuumState_sub_infiniteVolumeState_le (h : AgreesOnBox
     (fun i ↦ by have := hu i; omega) fun i ↦ by have := hu i; omega
 
 end Compare
+
+/-! ### The state of the quasi-local algebra -/
+
+omit [DecidableEq κ] in
+theorem norm_vacuumState_sub_le_norm_sub {V E 𝔼 : Type*} {η : E ↪ 𝔼}
+    {Ω : ℓ²((V → Unit) × (E → κ), ℂ)} (hΩ : ‖Ω‖ = 1) (X Y : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
+    ‖vacuumState o η Ω X - vacuumState o η Ω Y‖ ≤ 1 * ‖X - Y‖ := by
+  rw [← vacuumState_sub, one_mul]
+  exact norm_vacuumState_le hΩ _
+
+variable {X Y : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ}
+
+include hb hs in
+/-- **The expectation values converge** for every quasi-local operator. -/
+theorem IsLinkBasis.tendsto_openVacuumExpectation (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
+    Tendsto (fun L ↦ openVacuumExpectation T b o a β L X) atTop
+      (𝓝 (infiniteVolumeState T b o a β X)) := by
+  refine tendsto_nhds_limUnder ?_
+  rw [← SetLike.mem_coe, LocalNet.coe_quasiLocal] at hX
+  refine exists_tendsto_of_mem_closure zero_le_one (fun L X Y ↦ ?_) (fun O hO ↦ ?_) hX
+  · obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+    rw [hexp, hexp]
+    exact norm_vacuumState_sub_le_norm_sub hΩ.norm_eq_one X Y
+  · obtain ⟨A, hA⟩ := Set.mem_iUnion.1 hO
+    exact ⟨_, hb.tendsto_openVacuumExpectation_of_mem hs hA⟩
+
+include hb hs in
+/-- The expectation values in infinite volume are bounded by the norm. -/
+theorem IsLinkBasis.norm_infiniteVolumeState_le (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
+    ‖infiniteVolumeState T b o a β X‖ ≤ ‖X‖ := by
+  refine le_of_tendsto (hb.tendsto_openVacuumExpectation hs hX).norm
+    (Eventually.of_forall fun L ↦ ?_)
+  obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+  rw [hexp]
+  exact norm_vacuumState_le hΩ.norm_eq_one X
+
+include hb hs in
+theorem IsLinkBasis.infiniteVolumeState_add (hX : X ∈ (configNet (IntLink d) κ).quasiLocal)
+    (hY : Y ∈ (configNet (IntLink d) κ).quasiLocal) :
+    infiniteVolumeState T b o a β (X + Y) =
+      infiniteVolumeState T b o a β X + infiniteVolumeState T b o a β Y := by
+  refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs (add_mem hX hY))
+    (((hb.tendsto_openVacuumExpectation hs hX).add
+      (hb.tendsto_openVacuumExpectation hs hY)).congr fun L ↦ ?_)
+  obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+  rw [hexp, hexp, hexp, vacuumState_add]
+
+include hb hs in
+theorem IsLinkBasis.infiniteVolumeState_smul (r : ℂ)
+    (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
+    infiniteVolumeState T b o a β (r • X) = r * infiniteVolumeState T b o a β X := by
+  refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs (Subalgebra.smul_mem _ hX r))
+    (((hb.tendsto_openVacuumExpectation hs hX).const_mul r).congr fun L ↦ ?_)
+  obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+  rw [hexp, hexp, vacuumState_smul]
+
+include hb hs in
+/-- **The vacuum in infinite volume is a state of the quasi-local algebra**: a linear functional of
+norm at most one that is normalized and positive. -/
+theorem IsLinkBasis.exists_state_quasiLocal :
+    ∃ φ : (configNet (IntLink d) κ).quasiLocal →L[ℂ] ℂ,
+      (∀ X, φ X = infiniteVolumeState T b o a β X.val) ∧ φ 1 = 1 ∧ ‖φ‖ ≤ 1 ∧
+      ∀ X Y : (configNet (IntLink d) κ).quasiLocal,
+        (Y : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ) = star (X : _ →L[ℂ] _) →
+        0 ≤ φ (Y * X) := by
+  let f : (configNet (IntLink d) κ).quasiLocal →ₗ[ℂ] ℂ :=
+    { toFun := fun X ↦ infiniteVolumeState T b o a β X.val
+      map_add' := fun X Y ↦ hb.infiniteVolumeState_add hs X.property Y.property
+      map_smul' := fun r X ↦ hb.infiniteVolumeState_smul hs r X.property }
+  have hf : ∀ X, ‖f X‖ ≤ 1 * ‖X‖ := fun X ↦ by
+    rw [one_mul]
+    exact hb.norm_infiniteVolumeState_le hs X.property
+  refine ⟨f.mkContinuous 1 hf, fun X ↦ rfl, ?_, f.mkContinuous_norm_le zero_le_one hf,
+    fun X Y hXY ↦ ?_⟩
+  · refine tendsto_nhds_unique (hb.tendsto_openVacuumExpectation hs (one_mem _))
+      (tendsto_const_nhds.congr fun L ↦ ?_)
+    obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+    rw [hexp]
+    exact (vacuumState_one hΩ.norm_eq_one).symm
+  · refine ge_of_tendsto' (hb.tendsto_openVacuumExpectation hs (Y * X).property) fun L ↦ ?_
+    obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+    rw [hexp, Subalgebra.coe_mul, hXY, vacuumState_star_mul_self]
+    exact Complex.zero_le_real.2 (by positivity)
+
+include hb hs in
+/-- **The infinite-volume limit does not depend on the boundary conditions**: the expectation value
+of a quasi-local operator converges along every family of finite lattices that agree with `ℤ^d` on
+boxes that exhaust `ℤ^d`. -/
+theorem IsLinkBasis.tendsto_vacuumState {I : Type*} {l : Filter I} {V E P : I → Type*}
+    [∀ i, Fintype (P i)] [∀ i, DecidableEq (E i)] [∀ i, Fintype (V i)] [∀ i, DecidableEq (V i)]
+    [∀ i, Fintype (E i)] {Λ : ∀ i, Lattice (V i) (E i)}
+    {plaq : ∀ i, P i → Σ x : V i, (Λ i).Path x x} {η : ∀ i, E i ↪ IntLink d}
+    {E₀ : I → ℝ} {Ω : ∀ i, ℓ²((V i → Unit) × (E i → κ), ℂ)} {u : I → Fin d → ℤ} {L : I → ℕ}
+    (h : ∀ i, AgreesOnBox (plaq i) (η i) (u i) (L i)) (hlen : ∀ i p, (plaq i p).2.length ≤ 4)
+    (hcard : ∀ i e,
+      (Finset.univ.filter fun p ↦ e ∈ (plaq i p).2.links).card ≤ 2 * (d - 1))
+    (hΩ : ∀ i, IsGroundVector (pureBasis b (V i) (E i))
+      (pureHamiltonian T (Λ i) (fun _ ↦ a) (plaq i) fun _ ↦ β) (E₀ i) (Ω i))
+    (hbox : ∀ y : Fin d → ℤ, ∀ m, ∀ᶠ i in l, InBox (u i) (L i) m y)
+    (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
+    Tendsto (fun i ↦ vacuumState o (η i) (Ω i) X) l (𝓝 (infiniteVolumeState T b o a β X)) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hX' := hX
+  rw [← SetLike.mem_coe, LocalNet.coe_quasiLocal] at hX'
+  obtain ⟨O, hO, hXO⟩ := Metric.mem_closure_iff.1 hX' (ε / 4) (by positivity)
+  obtain ⟨A, hA⟩ := Set.mem_iUnion.1 hO
+  have hOq : O ∈ (configNet (IntLink d) κ).quasiLocal := LocalNet.region_le_quasiLocal _ A hA
+  set C := 8 * (√2 ^ A.card * ‖O‖ * Real.exp (A.card / 4)) with hC
+  have hρ : Tendsto (fun m : ℕ ↦ C * ρ ^ m) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hs.pos.le hs.lt_one).const_mul C
+  obtain ⟨m, hm⟩ := (hρ.eventually (gt_mem_nhds (by positivity : 0 < ε / 4))).exists
+  filter_upwards [(Finset.eventually_all A).2 fun t _ ↦ hbox t.1 m] with i hi
+  have h1 := hb.norm_vacuumState_sub_infiniteVolumeState_le hs (h i) (hlen i) (hcard i) (hΩ i) hi hA
+  have h2 := norm_vacuumState_sub_le_norm_sub (o := o) (η := η i) (hΩ i).norm_eq_one X O
+  have h3 : ‖infiniteVolumeState T b o a β O - infiniteVolumeState T b o a β X‖ ≤ ‖O - X‖ := by
+    have h4 := hb.infiniteVolumeState_add hs (sub_mem hOq hX) hX
+    rw [sub_add_cancel] at h4
+    rw [h4, add_sub_cancel_right]
+    exact hb.norm_infiniteVolumeState_le hs (sub_mem hOq hX)
+  rw [dist_eq_norm] at hXO ⊢
+  rw [norm_sub_rev] at h3
+  rw [one_mul] at h2
+  rw [norm_sub_rev O X] at h3
+  have h5 : vacuumState o (η i) (Ω i) X - infiniteVolumeState T b o a β X =
+      (vacuumState o (η i) (Ω i) X - vacuumState o (η i) (Ω i) O) +
+      (vacuumState o (η i) (Ω i) O - infiniteVolumeState T b o a β O) -
+      (infiniteVolumeState T b o a β X - infiniteVolumeState T b o a β O) := by ring
+  rw [h5]
+  refine (norm_sub_le _ _).trans_lt ((add_le_add (norm_add_le _ _) le_rfl).trans_lt ?_)
+  linarith
+
+/-! ### Translations -/
+
+/-- The translation of the links of `ℤ^d` by `z`. -/
+def linkShift (z : Fin d → ℤ) : IntLink d ≃ IntLink d :=
+  (Equiv.addRight z).prodCongr (Equiv.refl _)
+
+omit [DecidableEq κ] in
+/-- The relabelling of the links of `𝔼` moves the state of a lattice to that of the moved
+lattice. -/
+theorem vacuumState_relabelOperator {V E 𝔼 𝔼' : Type*} (η : E ↪ 𝔼) (e : 𝔼 ≃ 𝔼')
+    (Ω : ℓ²((V → Unit) × (E → κ), ℂ)) (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
+    vacuumState o (η.trans e.toEmbedding) Ω (relabelOperator e O) = vacuumState o η Ω O := by
+  have h : placeLinks o V (η.trans e.toEmbedding) =
+      (placeLinks o V η).trans (configRelabel κ e) := by
+    refine Function.Embedding.ext fun q ↦ funext fun t ↦ ?_
+    change extend (X := fun _ ↦ κ) (fun _ ↦ o) (η.trans e.toEmbedding) q.2 t =
+      extend (X := fun _ ↦ κ) (fun _ ↦ o) η q.2 (e.symm t)
+    by_cases ht : ∃ f, η f = e.symm t
+    · obtain ⟨f, hf⟩ := ht
+      have h1 : (η.trans e.toEmbedding) f = t := by
+        change e (η f) = t
+        rw [hf, e.apply_symm_apply]
+      rw [← hf, ← h1, extend_apply (X := fun _ ↦ κ) (fun _ ↦ o) η q.2 f]
+      exact extend_apply (X := fun _ ↦ κ) (fun _ ↦ o) (η.trans e.toEmbedding) q.2 f
+    · rw [extend_of_notMem (X := fun _ ↦ κ) (fun _ ↦ o) η q.2 (by simpa using ht)]
+      refine extend_of_notMem (X := fun _ ↦ κ) (fun _ ↦ o) (η.trans e.toEmbedding) q.2 ?_
+      rintro f rfl
+      exact ht ⟨f, (e.symm_apply_apply _).symm⟩
+  rw [vacuumState, vacuumState, h, ← embedL2_trans, relabelOperator_embedL2,
+    LinearIsometry.inner_map_map]
+
+omit [DecidableEq κ] in
+/-- The relabelling preserves the quasi-local algebras. -/
+theorem relabelOperator_mem_quasiLocal {E E' : Type*} (e : E ≃ E')
+    {X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hX : X ∈ (configNet E κ).quasiLocal) :
+    relabelOperator e X ∈ (configNet E' κ).quasiLocal := by
+  rw [← SetLike.mem_coe, LocalNet.coe_quasiLocal] at hX ⊢
+  have hcont : Continuous fun X : ConfigL2 E κ →L[ℂ] ConfigL2 E κ ↦ relabelOperator e X :=
+    continuous_const.clm_comp (continuous_id.clm_comp continuous_const)
+  refine map_mem_closure hcont hX fun O hO ↦ ?_
+  obtain ⟨A, hA⟩ := Set.mem_iUnion.1 hO
+  exact Set.mem_iUnion.2 ⟨_, relabelOperator_mem e hA⟩
+
+include hb hs in
+/-- **The vacuum in infinite volume is invariant under translations.** -/
+theorem IsLinkBasis.infiniteVolumeState_translate (z : Fin d → ℤ)
+    (hX : X ∈ (configNet (IntLink d) κ).quasiLocal) :
+    infiniteVolumeState T b o a β (relabelOperator (linkShift z) X) =
+      infiniteVolumeState T b o a β X := by
+  choose E₀ Ω hΩ hexp using hb.exists_openVacuumExpectation_eq hs
+  have hη : ∀ L : ℕ, (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1)).trans (linkShift z).toEmbedding =
+      openLinkEmb (fun i ↦ -(L : ℤ) + z i) (2 * L + 1) := fun L ↦ by
+    refine Function.Embedding.ext fun e ↦ Prod.ext (funext fun i ↦ ?_) rfl
+    exact add_right_comm _ _ _
+  have h1 := hb.tendsto_vacuumState hs (l := atTop)
+    (fun L : ℕ ↦ agreesOnBox_hypercubicOpen (fun i ↦ -(L : ℤ) + z i) (2 * L + 1))
+    (fun _ ↦ length_hypercubicOpenSquares_le)
+    (fun _ ↦ card_filter_mem_links_hypercubicOpenSquares_le) hΩ (fun y m ↦ ?_)
+    (relabelOperator_mem_quasiLocal (linkShift z) hX)
+  · refine tendsto_nhds_unique h1 ((hb.tendsto_openVacuumExpectation hs hX).congr fun L ↦ ?_)
+    rw [hexp, ← hη, vacuumState_relabelOperator]
+  · filter_upwards [eventually_ge_atTop ((Finset.univ.sup fun i ↦ (y i - z i).natAbs) + m)]
+      with L hL i
+    have := (Nat.add_le_add_right
+      (Finset.le_sup (f := fun i ↦ (y i - z i).natAbs) (Finset.mem_univ i)) m).trans hL
+    push_cast
+    omega
+
+/-! ### Decay of correlations in infinite volume -/
+
+include hb hs in
+/-- **Exponential decay of correlations in infinite volume**: operators on the links in `A₁` and
+`A₂`, at a distance of at least `N`, have in the vacuum the correlation
+
+`|ω(O₁ O₂) - ω(O₁) ω(O₂)| ≤ 6 (2^{|A₁|/2} ‖O₁‖) (2^{|A₂|/2} ‖O₂‖) e^{(|A₁| + |A₂|)/4} ρ^N`. -/
+theorem IsLinkBasis.norm_infiniteVolumeState_mul_sub_le {N : ℕ} {A₁ A₂ : Finset (IntLink d)}
+    (hA : ∀ t ∈ A₂, ∀ t' ∈ A₁, N ≤ linkDist t t')
+    {O₁ O₂ : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ}
+    (hO₁ : O₁ ∈ (configNet (IntLink d) κ).region A₁)
+    (hO₂ : O₂ ∈ (configNet (IntLink d) κ).region A₂) :
+    ‖infiniteVolumeState T b o a β (O₁ * O₂) -
+        infiniteVolumeState T b o a β O₁ * infiniteVolumeState T b o a β O₂‖ ≤
+      6 * ((√2 ^ A₁.card * ‖O₁‖) * (√2 ^ A₂.card * ‖O₂‖) *
+        Real.exp ((A₁.card + A₂.card) / 4)) * ρ ^ N := by
+  have h1 := LocalNet.region_le_quasiLocal _ _ hO₁
+  have h2 := LocalNet.region_le_quasiLocal _ _ hO₂
+  refine le_of_tendsto ((hb.tendsto_openVacuumExpectation hs (mul_mem h1 h2)).sub
+    ((hb.tendsto_openVacuumExpectation hs h1).mul (hb.tendsto_openVacuumExpectation hs h2))).norm
+    (Eventually.of_forall fun L ↦ ?_)
+  obtain ⟨E₀, Ω, hΩ, hexp⟩ := hb.exists_openVacuumExpectation_eq hs L
+  rw [hexp, hexp, hexp]
+  exact hb.norm_vacuumState_open_mul_sub_le hs _ hΩ hA hO₁ hO₂
 
 end YangMills
 
