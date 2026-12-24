@@ -206,6 +206,7 @@ import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
 import LGTLean.Models.FiniteGroupFermion.GaussProtectionHypercubic
 import LGTLean.Models.FiniteGroupFermion.GaussRotation
+import LGTLean.Models.FiniteGroupFermion.GaussSchedule
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
@@ -711,6 +712,7 @@ import LGTLean.Reduction.Digital.DressedHop
 import LGTLean.Reduction.GaussPenaltyObservables
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
+import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.BlockNorm
