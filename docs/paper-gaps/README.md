@@ -441,7 +441,7 @@ Notes:
   cutoff; the upper bound `g²/2` holds at every coupling.
 - `zb14_staggered_determinant.tex` (scope restriction, open): in the `U(N)`
   theory with fermions the factor `det(g⁻¹)` of the odd vertices
-  (arXiv:1409.3085v2, `theta`, lines 167–175) is not included in the gauge
+  (arXiv:1409.3085v2, `theta`, lines 170–175) is not included in the gauge
   transformations; it is trivial for `SU(N)`.
 - `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
   and the linear confinement of `SU(2)` with the magnetic term are proved on

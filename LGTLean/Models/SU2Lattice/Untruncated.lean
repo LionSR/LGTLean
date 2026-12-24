@@ -23,8 +23,8 @@ The gauge group is any group `G` mapped into `SL(2, ℂ)` by `D`, in particular 
 nonzero factor on every pair of blocks and a change of basis on every block; see the module
 docstring of `LGT.SU2Irreps.coupling` and `docs/paper-gaps/su2_monomial_coupling.tex`.
 
-Sources: Kogut and Susskind; Zohar and Burrello, arXiv:1409.3085v2, Proposition 3, lines 460–493;
-Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 and 2199–2251.
+Sources: Kogut and Susskind; Zohar and Burrello, arXiv:1409.3085v2, Propositions 3 and 4, lines
+458–493; Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 and 2199–2251.
 
 ## Main definitions
 

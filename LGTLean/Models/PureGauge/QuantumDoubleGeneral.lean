@@ -51,7 +51,7 @@ faces; it belongs in QICLean or Mathlib, together with `LGT.Lattice.FundamentalG
 interface of lattices with plaquettes is settled there.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy is not stated
 there; the classical reference is A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*,
 Ann. Phys. 303 (2003) 2, Sections 4–5, where the ground space on a closed surface is described by

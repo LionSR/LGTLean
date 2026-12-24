@@ -46,7 +46,7 @@ itself.
 `docs/paper-gaps/truncated_u1_protection.tex`.
 
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`, line 699; of the truncation,
-arXiv:1409.3085v2, `LGT.tex`, lines 566–573; of the penalty, for commuting generators,
+arXiv:1409.3085v2, `LGT.tex`, lines 569–573; of the penalty, for commuting generators,
 arXiv:2007.00668, lines 160–254.
 
 ## Main definitions
@@ -101,7 +101,7 @@ private theorem repr_right_of_ne (g : G) (k r : Σ K : ℕ, Fin (K + 1) × Fin (
   rwa [GaugeLink.leftRight_apply, map_one, one_mul] at h1
 
 /-- **The link of `SU(2)` with the spins `j ≤ N/2`**, on the functions of the states `|j m n⟩`:
-the truncation of the link with all spins. Source: arXiv:1409.3085v2, lines 566–573. -/
+the truncation of the link with all spins. Source: arXiv:1409.3085v2, lines 569–573. -/
 def truncatedLink (N : ℕ) : GaugeLink D (Module.End ℂ (TruncatedLabel N →₀ ℂ)) :=
   (normCoupling D hD).gaugeLink.compress linkBasis TruncatedLabel.toLabel_injective
     (fun g ↦ preserves_of_level (repr_left_of_ne hD g))

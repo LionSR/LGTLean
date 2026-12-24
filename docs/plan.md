@@ -138,7 +138,7 @@ matched by a stated identification, never by a second definition.
 
 | Item | Library convention | Source |
 |------|--------------------|--------|
-| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 452) |
+| Translations on group-element states | `left g |h⟩ = |g h⟩`, `right g |h⟩ = |h g⁻¹⟩` | derived from 1409.3085 lines 105–110 and `gUh` (line 453) |
 | Covariance of `U` | `left g U left g⁻¹ = D(g⁻¹) U`, `right g U right g⁻¹ = U D(g)` | 1409.3085 lines 105–110 |
 | Vertex transformation | `left` on outgoing links, `right` on incoming links | 1409.3085 `gaugetr`, lines 356–362 |
 | Matter | `ψdag_a ↦ ψdag_b D_{ba}(g)` | 1409.3085 lines 148–153 |
@@ -708,7 +708,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   `LGT.NaiveFermion.commute_gauge_hamiltonian`, `commute_gaussOp_sourceHamiltonian`; mass term
   summed over vertices, local fix `docs/paper-gaps/zcr16_naive_mass_sum.tex`)
 - [x] staggered fermions of `N` colours for any representation (1409.3085 Props. 1–2, lines
-  165–300): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
+  165–301): `Θ_g = Λ(D(g)) det(D(g⁻¹))^N` and the vacuum, full-site, single-fermion and
   single-hole laws (`Realization/StaggeredFermion.lean`); the one-body operator
   `ψ†qψ = Σ q_{ab} ψ†_a ψ_b` with `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`, and `e^{ψ†qψ} = Λ(e^q)` in the
   matrices of any basis of the Fock space, so `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N` whenever
@@ -994,7 +994,7 @@ Stage 6:
   (`Examples/D3QuantumDoubleCubic.lean`)
 - [x] the ground space of `H_B = -β Σ_p (W_p + W_p†)` (`Models/PureGauge/MagneticGroundSpace.lean`):
   for a unitary `U`, `Re Tr U ≤ n` with equality only at `U = 1` (moves to QICLean), so the
-  condition of 1409.3085 lines 600–601 is faithfulness; for `β > 0` the least eigenvalue is
+  condition of 1409.3085 line 601 is faithfulness; for `β > 0` the least eigenvalue is
   `-2βn|P|`, attained exactly at flat configurations, and the gauge-invariant eigenspace is the
   quantum-double ground space; instances: the regular representation, `D₃` (dimension eight on
   the torus) and the sign representation of `ℤ₂` (the toric code); one `squareTorusPlaquettes`

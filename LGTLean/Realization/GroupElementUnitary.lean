@@ -25,7 +25,7 @@ for
 * fermions with several colours in a unitary representation `D`, on whose Fock space `g` acts by
   `χ(g) Λ(D(g))` (`LGT.FermionFock.hasUnitaryCharge`), as `Λ(U)† = Λ(U†)`.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–84 (unitary representations
+Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–86 (unitary representations
 and operators `Θ_g`), and Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 158–211 (the
 transformation of the fermions).
 
