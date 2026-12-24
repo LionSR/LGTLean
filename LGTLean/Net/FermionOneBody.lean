@@ -76,6 +76,22 @@ theorem mul_ladderFourth_mul (lam : ℝ) {p K : R} (hp : IsIdempotentElem p) (h0
     mul_zero]
   module
 
+/-- **The parts of a hop as charges** for the generator `1 - p`, for `p K p = 0`: `K p` creates one
+excitation, `p K` removes one, and `K - p K - K p` commutes. -/
+theorem hasCharge_parts {p K : R} (hp : IsIdempotentElem p) (h0 : p * K * p = 0) :
+    HasCharge (1 - p) 0 (K - p * K - K * p) ∧ HasCharge (1 - p) 1 (K * p) ∧
+      HasCharge (1 - p) (-1) (p * K) := by
+  have hp1 : p * p = p := hp
+  have hNp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp1, sub_self]
+  have hpN : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp1, sub_self]
+  refine ⟨.of_commute ((Commute.one_left _).sub_left ?_), ?_, ?_⟩
+  · rw [Commute, SemiconjBy, mul_sub, mul_sub, ← mul_assoc, ← mul_assoc, hp1, sub_self, h0,
+      sub_zero, sub_mul, sub_mul, h0, sub_zero, mul_assoc K, hp1, sub_self]
+  · rw [HasCharge, Ring.lie_def, sub_mul, ← mul_assoc p, h0, mul_assoc, hpN, mul_zero, one_mul,
+      sub_zero, sub_zero, one_smul]
+  · rw [HasCharge, Ring.lie_def, ← mul_assoc, hNp, zero_mul, mul_sub, h0, mul_one, sub_zero,
+      zero_sub, neg_one_smul]
+
 end Ring
 
 /-! ### Fermionic modes -/
@@ -120,6 +136,13 @@ theorem oneBody_sub : oneBody φ cd c (M - M') = oneBody φ cd c M - oneBody φ 
 
 theorem oneBody_smul (z : ℂ) : oneBody φ cd c (z • M) = z • oneBody φ cd c M := by
   simp only [oneBody, Matrix.smul_apply, map_smul, mul_smul_comm, smul_mul_assoc, smul_sum]
+
+theorem oneBody_sum {ι : Type*} (t : Finset ι) (F : ι → Matrix X X 𝒞) :
+    oneBody φ cd c (∑ i ∈ t, F i) = ∑ i ∈ t, oneBody φ cd c (F i) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp [oneBody]
+  | insert i t hi ih => rw [sum_insert hi, sum_insert hi, oneBody_add, ih]
 
 end Linear
 
@@ -226,6 +249,10 @@ theorem lie_oneBody (M M' : Matrix X X 𝒞) :
   simp only [e1, sum_sub_distrib]
   rw [e2, sum_comm, e2, Ring.lie_def, oneBody_sub]
 
+theorem hasCharge_oneBody {k : ℂ} {N M : Matrix X X 𝒞} (hM : HasCharge N k M) :
+    HasCharge (oneBody φ cd c N) k (oneBody φ cd c M) := by
+  rw [HasCharge, h.lie_oneBody, hM, oneBody_smul]
+
 /-! ### States in which exactly the modes of `s` are occupied -/
 
 variable {s : Finset X} {P : 𝒜} (hP : IsFilled cd c s P)
@@ -307,33 +334,24 @@ theorem proj_mul_ladderFourth_mul_proj (lam : ℝ) {K : Matrix X X 𝒞}
     rw [sub_mul, sub_mul, h0, sub_zero, mul_assoc K, hp, sub_self]
   have hNp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp, sub_self]
   have hpN : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp, sub_self]
-  have hDN : Commute (1 - p) (K - p * K - K * p) := by
-    refine (Commute.one_left _).sub_left ?_
-    rw [Commute, SemiconjBy, hpD, hDp]
-  have ha : HasCharge (1 - p) 1 (K * p) := by
-    rw [HasCharge, Ring.lie_def, sub_mul, hap, mul_assoc, hpN, mul_zero, one_mul, sub_zero,
-      sub_zero, one_smul]
-  have hb : HasCharge (1 - p) (-1) (p * K) := by
-    rw [HasCharge, Ring.lie_def, ← mul_assoc, hNp, zero_mul, mul_sub, hbp, mul_one, sub_zero,
-      zero_sub, neg_one_smul]
+  obtain ⟨hD0, ha, hb⟩ := hasCharge_parts hp h0
   set D := K - p * K - K * p with hD
   -- The relations of the bilinears.
-  have hE : ∀ {k : ℂ} {M : Matrix X X 𝒞}, HasCharge (1 - p) k M →
-      HasCharge (oneBody φ cd c (1 - p)) k (oneBody φ cd c M) := fun hM ↦ by
-    rw [HasCharge, h.lie_oneBody, hM, oneBody_smul]
   have hEP : P * oneBody φ cd c D = 0 := hP.mul_oneBody_eq_zero hpD
   have hEP' : oneBody φ cd c D * P = 0 := hP.oneBody_mul_eq_zero hDp
   set E := oneBody φ cd c with hEdef
   have e1 := proj_mul_ladder_mul_proj (N := E (1 - p)) (P := P) (q := 0)
     (by rw [hEdef, hP.oneBody_mul_eq_zero hNp, zero_smul])
     (by rw [hEdef, hP.mul_oneBody_eq_zero hpN, zero_smul])
-    ((hE (.of_commute hDN)).commute) (by rw [Commute, SemiconjBy, hEP, hEP']) (hE ha) (hE hb)
+    (h.hasCharge_oneBody hD0).commute (by rw [Commute, SemiconjBy, hEP, hEP'])
+    (h.hasCharge_oneBody ha) (h.hasCharge_oneBody hb)
     (hP.oneBody_mul_eq_zero hbp) (hP.mul_oneBody_eq_zero hap) lam rfl
   have e2 := proj_mul_ladder_mul_proj (N := 1 - p) (P := p) (q := 0) (by rw [hNp, zero_smul])
-    (by rw [hpN, zero_smul]) hDN (by rw [Commute, SemiconjBy, hpD, hDp]) ha hb hbp hap lam rfl
+    (by rw [hpN, zero_smul]) hD0.commute (by rw [Commute, SemiconjBy, hpD, hDp]) ha hb hbp
+    hap lam rfl
   rw [mul_ladderFourth_mul lam hp h0] at e2
   rw [← e1, ← e2, trace_setProj_mul_mul, ← h.proj_mul_oneBody_mul_proj hP hφ]
-  simp only [hEdef, h.lie_oneBody, ← oneBody_smul, ← oneBody_add, ← oneBody_sub]
+  simp only [h.lie_oneBody, ← oneBody_smul, ← oneBody_add, ← oneBody_sub]
 
 end IsFermionModes
 

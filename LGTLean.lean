@@ -996,6 +996,9 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.AncillaFermions
+import LGTLean.Net.AncillaLoops
+import LGTLean.Net.CovariantShift
 import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticeShell

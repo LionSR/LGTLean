@@ -525,7 +525,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Net/`: `HaarMean`; `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`, `FermionOneBody`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 22, 30 | none; QICLean has no exterior algebra |
+| 31 | `Net/`: `FermionModes`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
@@ -2385,7 +2385,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `-λ⁻¹ b a + λ⁻² (b D a - ½ {b a, D}) + λ⁻³ ([b, D] [a, D] + b a b a - ½ b² a²)`
   (`Net/LocalSchriefferWolff/KernelFourthOrder.lean`), and its value for a quadratic fermion
   Hamiltonian with coefficients in a commutative algebra, a trace over closed walks of at most four
-  hops (`Net/FermionOneBody.lean`)
+  hops (`Net/FermionOneBody.lean`); for hops on a finite abelian group, the trace around the
+  plaquettes (`Net/CovariantShift.lean`, `Net/AncillaFermions.lean`, `Net/AncillaLoops.lean`)
 - [x] the protection of the Gauss law of a compact gauge group, abelian or not, with links with
   finitely many representations, by the projections `1 - P_v` (`Rep/CompactGaussProjector.lean`,
   `Reduction/ContractiveLinkNorms.lean`, `Reduction/CompactGroupProtection.lean`,
