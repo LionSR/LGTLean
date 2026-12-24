@@ -145,7 +145,7 @@ theorem scale_le_protectionScale [Fintype V] [DecidableEq V] {𝔄 : LocalNet �
   obtain ⟨h2, h3⟩ := localNorm_parts_le C κ₀ H
   calc C.scale H κ₀ κ' ≤ 40 * (Real.pi / 2) * Real.exp (-κ') *
         (localNorm κ₀ H + 2 * localNorm κ₀ H) / (κ₀ - κ') := by
-        rw [CommutatorSolution.scale]
+        rw [LocalSplitting.scale]
         gcongr
     _ = _ := by rw [protectionScale]; ring
 

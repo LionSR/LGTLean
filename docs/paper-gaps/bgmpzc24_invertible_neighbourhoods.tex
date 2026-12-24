@@ -209,33 +209,22 @@ above:
     \texttt{LGT.PEPS.FarRegion.gpeps\_ne\_zero},
     \texttt{LGT.PEPS.FarRegion.isInjectiveRegion\_near} and
     \texttt{LGT.PEPS.FarRegion.isInjectiveRegion\_far} verify the hypotheses;
-  \item \texttt{LGT.PEPS.FarRegion.not\_forall\_exists\_mul\_linkTensor}
+  \item \texttt{LGT.PEPS.FarRegion.not\_forall\_exists\_linkTensor}
     refutes \texttt{thm:1} without the far-region hypothesis, and
     \texttt{LGT.PEPS.FarRegion.not\_forall\_exists\_gaugeAction} refutes
     \texttt{eq:13}, the conclusion of \texttt{thm:2}, without it.
 \end{itemize}
-The version of \texttt{thm:1} at the source of a link fails by the mirror image
-of the example: reverse both links, exchange the names of the two vertices and
-transpose the link tensors. On the same two vertices and links, the vertex
-tensors exchange their roles, the matter at $u$ and every link at its source
-transform by $\sigma(g)\otimes\sigma(g)$, and the far region of $e_0$ is
-$\Lambda^{\mathrm t}=\{v,f\}$, which contains the link $f$ at
-$u=\mathrm o(e_0)$. In
-\texttt{LGTLean/Examples/PEPS/FarRegionCounterexampleSource.lean}:
-\begin{itemize}
-  \item \texttt{LGT.PEPS.FarRegion.Source.gauge\_invariant},
-    \texttt{LGT.PEPS.FarRegion.Source.gpeps\_ne\_zero},
-    \texttt{LGT.PEPS.FarRegion.Source.isInjectiveRegion\_near} and
-    \texttt{LGT.PEPS.FarRegion.Source.isInjectiveRegion\_far} verify the
-    hypotheses;
-  \item \texttt{LGT.PEPS.FarRegion.Source.not\_forall\_exists\_linkTensor\_mul}
-    refutes \texttt{thm:1} at the source of a link,
-    $R_e(g)B_e=B_eV_{e^{\mathrm o}}(g)$, without the far-region hypothesis, and
-    \texttt{LGT.PEPS.FarRegion.Source.not\_forall\_exists\_gaugeAction}
-    refutes \texttt{eq:13} at a vertex whose links all leave it; through the
-    contragredient representations $g\mapsto V(g^{-1})^{\mathsf T}$ this
-    reduces to the failure at the target.
-\end{itemize}
+Both theorems hold for every lattice with two vertices and two links that are
+not loops, whatever the orientation of the links, and for either vertex $v_0$
+as the transformed one. The version of \texttt{thm:1} at the source of a link,
+$R_e(g)B_e=B_eV_{e^{\mathrm o}}(g)$, and \texttt{eq:13} at a vertex that some or
+all links leave are therefore included: such a lattice is isomorphic to the one
+above by an isomorphism that carries $v_0$ to $v$ and reverses the links that
+leave $v_0$ (\texttt{LGT.PEPS.FarRegion.toLat}). The example pulls back along
+it, with transposed link tensors, exchanged transformations and the
+contragredient representations $g\mapsto V(g^{-1})^{\mathsf T}$ on the reversed
+links.
+
 The theorems of \texttt{GaugeNecessityVertex.lean}, with the far-region
 hypothesis, are the corrected statements.
 

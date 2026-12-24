@@ -293,9 +293,6 @@ theorem secondQ_mul_gaussianOp (M T : Matrix n n ℂ) :
   mul_exp_eq_exp_mul_of_isNilpotent (isNilpotent_pairingOf _ _ _) (isNilpotent_pairingOf _ _ _)
     (secondQ_mul_quadratic M T)
 
-theorem secondQ_apply_one (M : Matrix n n ℂ) : secondQ M (1 : Fock n) = 1 := by
-  rw [secondQ_apply, map_one]
-
 /-- **Covariance of the Gaussian state**:
 `Λ(M) exp(Σ T_{ij} c†_i c†_j) |Ω⟩ = exp(Σ (M T Mᵀ)_{ij} c†_i c†_j) |Ω⟩`. -/
 theorem secondQ_gaussianState (M T : Matrix n n ℂ) :

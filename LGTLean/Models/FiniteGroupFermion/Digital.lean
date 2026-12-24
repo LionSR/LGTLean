@@ -20,15 +20,15 @@ lines 389–425,
   construction for an ordering of the vertices.
 
 The observables are the matrices of the configurations of the links and the matter
-(`LGT.GroupElement.matrixSystem`), so the hypotheses of the complete digital step
-`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le` are properties of this model, proved
-here: the group-element projections, the links in the group-element basis, the parity as the
-Jordan–Wigner string, and the plaquettes listed in both orientations. With the bound
+(`LGT.GroupElement.matrixSystem`), so the hypotheses `LGT.Digital.HasDigitalStep` of the complete
+digital step are properties of this model (`LGT.FiniteGroupFermion.hasDigitalStep`): the links in
+the group-element basis, the parity as the Jordan–Wigner string, and the plaquettes listed in both
+orientations. With the bound
 `exp(‖z/n‖ Σ_k ‖H_k‖)` on the exponentials of the partial sums of the parts, the result is
 unconditional: `n` digital time steps of time `t/n`, the eight circuits of `EqSeq` with one
 control in each even plaquette, act on `|ψ⟩ ⊗ |e, …, e⟩` as `e^{-iHt}` up to an error of order
-`1/n` (`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le`), which tends to zero
-(`LGT.FiniteGroupFermion.tendsto_digitalStep_pow_mul_attachKet`).
+`1/n` (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`), which tends to zero
+(`LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`).
 
 The Hermitian conjugate of a Wilson loop in the group-element basis is the Wilson loop of the
 reversed plaquette (`LGT.Digital.conjTranspose_wilsonLoop`), so the magnetic terms of the two
@@ -43,7 +43,7 @@ operator `Π`, hypotheses implicit in the source, each of the eight parts is Her
 (`LGT.FiniteGroupFermion.isHermitian_fermionicHamiltonian`). The steps are then unitary for real
 times, and the error of `n` steps of time `t/n` is at most `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the
 bound `EqSuzuki1` of the source with the exponential factor `1`
-(`LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq`).
+(`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the staggered
 fermions (lines 188–205), the group-element basis (lines 220–231), the Hamiltonian (lines
@@ -67,17 +67,12 @@ every vertex, as in the `ℤ₃` example of the source (lines 806–1397). The l
 
 * `LGT.FiniteGroupFermion.sum_plaquetteCoupling_smul_wilsonLoop` — the magnetic term is
   `Σ_x (λ_B Tr U_□(x) + h.c.)`.
-* `LGT.FiniteGroupFermion.digitalStep_mul_attachKet` — the eight circuits realize `W(τ)`.
-* `LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le` — the error bound.
-* `LGT.FiniteGroupFermion.tendsto_digitalStep_pow_mul_attachKet` — **the digital simulation
-  converges to `e^{-iHt}`**.
+* `LGT.FiniteGroupFermion.hasDigitalStep` — the digital simulation applies to the model.
 * `LGT.FiniteGroupFermion.isHermitian_parts` — the eight parts are Hermitian.
 * `LGT.FiniteGroupFermion.isHermitian_fermionicHamiltonian` — the Hamiltonian is Hermitian.
-* `LGT.FiniteGroupFermion.norm_digitalStep_pow_mul_attachKet_sub_le_sq` — the Trotter error
-  `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`.
 -/
 
-open Matrix NormedSpace ProductFormula Filter Topology
+open Matrix
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -160,84 +155,21 @@ abbrev parts : DigitalPart → Matrix (TorusConfig L G (MatterConfig (ZMod L × 
     (TorusConfig L G (MatterConfig (ZMod L × ZMod L))) ℂ :=
   (model c hL elec helec lamE lamB lamGM m).partHamiltonian (fun _ ↦ parity ℂ) (torusPart hL)
 
-/-- The digital time step of the model: the product of the eight digital circuits of `EqSeq`. -/
-abbrev timeStep (s : ℂ) :
-    Matrix (TorusConfig L G (MatterConfig (ZMod L × ZMod L)) × (EvenPlaquette hL → G))
-      (TorusConfig L G (MatterConfig (ZMod L × ZMod L)) × (EvenPlaquette hL → G)) ℂ :=
-  digitalStep hL (fun _ ↦ parity ℂ) (model c hL elec helec lamE lamB lamGM m)
-    (isGroupElementBasis c _ _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) s
-
-/-- The controls in `|e, …, e⟩`, attached to a state of the system. -/
-abbrev controlsKet :
-    Matrix (TorusConfig L G (MatterConfig (ZMod L × ZMod L)) × (EvenPlaquette hL → G))
-      (TorusConfig L G (MatterConfig (ZMod L × ZMod L))) ℂ :=
-  attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ))
-
-/-- **The digital time step of the model is exact**: the eight circuits act on
-`|ψ⟩ ⊗ |e, …, e⟩` as `W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}` and return the
-controls to `|e, …, e⟩`. Source: arXiv:1607.08121, lines 554–709. -/
-theorem digitalStep_mul_attachKet (s : ℂ) :
-    timeStep c hL elec helec lamE lamB lamGM m s * controlsKet hL =
-      controlsKet hL *
-        ProductFormula.step (parts c hL elec helec lamE lamB lamGM m) digitalOrder s :=
-  Digital.digitalStep_mul_attachKet hL _ _ (isGroupElementBasis c _ _) (isLinkDiagonal c _ _)
-    (hasReversedPlaquettes c hL elec helec lamE lamB lamGM m) (parity_mem_invariants c hL) _ _ rfl s
-
-/-- **The digital simulation approximates the evolution of the Hamiltonian of the source**:
-`n` digital time steps of time `t/n` (`z = -it`) act on `|ψ⟩ ⊗ |e, …, e⟩` as
-`e^{-iHt} ⊗ |e, …, e⟩` up to `M^(8n+3)/(2n) |z|² Σ_{i<j} ‖[H_i, H_j]‖`, with
-`M = exp(‖z/n‖ Σ_k ‖H_k‖)` and `H_k` the eight parts of `H`. Source: arXiv:1607.08121,
-lines 449–452 and 703–709. -/
-theorem norm_digitalStep_pow_mul_attachKet_sub_le (z : ℂ) {k : ℕ} (hk : 0 < k) :
-    ‖timeStep c hL elec helec lamE lamB lamGM m (z / k) ^ k * controlsKet hL -
-        controlsKet hL * exp (z • (model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian
-          (fun _ ↦ parity ℂ))‖ ≤
-      Real.exp (‖z / k‖ * normSum (parts c hL elec helec lamE lamB lamGM m) digitalOrder) ^
-          (8 * k + 3) / (2 * k) * ‖z‖ ^ 2 *
-        commSum (parts c hL elec helec lamE lamB lamGM m) digitalOrder :=
-  Digital.norm_digitalStep_pow_mul_attachKet_sub_le hL _ _ (isGroupElementBasis c _ _)
-    (isLinkDiagonal c _ _) (hasReversedPlaquettes c hL elec helec lamE lamB lamGM m)
-    (parity_mem_invariants c hL) _ _ rfl hk (expBound_exp_normSum _ _ _)
-    (Real.one_le_exp (mul_nonneg (norm_nonneg _) (normSum_nonneg _ _)))
-
-/-- **The digital simulation converges to the evolution of the Hamiltonian of the source**: as
-the number `n` of digital time steps of time `t/n` grows, their action on
-`|ψ⟩ ⊗ |e, …, e⟩` tends to `e^{-iHt} ⊗ |e, …, e⟩` (`z = -it`), the error being of order `1/n`.
-Source: arXiv:1607.08121, lines 449–452. -/
-theorem tendsto_digitalStep_pow_mul_attachKet (z : ℂ) :
-    Tendsto (fun k : ℕ ↦ ‖timeStep c hL elec helec lamE lamB lamGM m (z / k) ^ k * controlsKet hL -
-        controlsKet hL * exp (z • (model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian
-          (fun _ ↦ parity ℂ))‖) atTop (𝓝 0) := by
-  set A := parts c hL elec helec lamE lamB lamGM m
-  have hN := normSum_nonneg A digitalOrder
-  have hC := commSum_nonneg A digitalOrder
-  refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-    (tendsto_const_div_atTop_nhds_zero_nat
-      (Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2))
-  filter_upwards [eventually_gt_atTop 0] with k hk
-  have hk' : (0 : ℝ) < k := Nat.cast_pos.mpr hk
-  have hk1 : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hk
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le c hL elec helec lamE lamB lamGM m z hk).trans ?_
-  have hexp : Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) ≤
-      Real.exp (11 * (‖z‖ * normSum A digitalOrder)) := by
-    rw [← Real.exp_natCast_mul, Real.exp_le_exp, norm_div, Complex.norm_natCast]
-    have h83 : ((8 * k + 3 : ℕ) : ℝ) * (‖z‖ / k * normSum A digitalOrder) =
-        (8 + 3 / k) * (‖z‖ * normSum A digitalOrder) := by
-      field_simp
-      push_cast
-      ring
-    rw [h83]
-    refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (norm_nonneg _) hN)
-    have : 3 / (k : ℝ) ≤ 3 := div_le_self (by norm_num) hk1
-    linarith
-  calc Real.exp (‖z / k‖ * normSum A digitalOrder) ^ (8 * k + 3) / (2 * k) * ‖z‖ ^ 2 *
-        commSum A digitalOrder
-      ≤ Real.exp (11 * (‖z‖ * normSum A digitalOrder)) / (2 * k) * ‖z‖ ^ 2 *
-        commSum A digitalOrder := by gcongr
-    _ = Real.exp (11 * (‖z‖ * normSum A digitalOrder)) * ‖z‖ ^ 2 * commSum A digitalOrder / 2 /
-        k := by
-      field_simp
-
+omit [LinearOrder (ZMod L × ZMod L)] in
+/-- **The digital simulation applies to the model of the source**, with no hypothesis left. So
+`LGT.Digital.digitalStep_mul_attachKet` (the eight circuits act on `|ψ⟩ ⊗ |e, …, e⟩` as
+`W(τ) = W_M W_E W_{ov} W_{oh} W_{ev} W_{eh} W_{Be} W_{Bo}`),
+`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le` (the error of `n` steps of time `t/n`) and
+`LGT.Digital.tendsto_digitalStep_pow_mul_attachKet` (the convergence to `e^{-iHt}`) hold for it.
+Source: arXiv:1607.08121, lines 389–452 and 554–709. -/
+theorem hasDigitalStep :
+    HasDigitalStep (torusSystem c hL) (fun _ ↦ parity ℂ) linkProj
+      (model c hL elec helec lamE lamB lamGM m) (fun _ ↦ lamGM) fun _ ↦ star lamGM where
+  isGroupElementBasis := isGroupElementBasis c _ _
+  isLinkDiagonal := isLinkDiagonal c _ _
+  hasReversedPlaquettes := hasReversedPlaquettes c hL elec helec lamE lamB lamGM m
+  string_mem := parity_mem_invariants c hL
+  eq_linkHopping := rfl
 
 /-! ### Hermiticity and the Trotter error with `M = 1` -/
 
@@ -285,22 +217,6 @@ theorem isHermitian_fermionicHamiltonian :
     (KogutSusskind.linkHoppingSwap_involutive (involutive_reverseOrientation (L := L)))
     (fermionicTerm_latticeModel_swap c _ _ helec lamGM
       (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH)
-
-include hlamE hm helecH in
-/-- **The Trotter error of the digital simulation of the source**: `n` digital time steps of time
-`t/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as `e^{-iHt} ⊗ |e, …, e⟩` up to `t²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the
-`H_k` the eight Hermitian parts of `H` and the commutators taken in the order of `EqSeq`. This is
-`EqSuzuki1` of the source with the exponential factor equal to `1`, the steps being unitary. Source:
-arXiv:1607.08121, lines 449–452, 703–709 and 1478–1484. -/
-theorem norm_digitalStep_pow_mul_attachKet_sub_le_sq (t : ℝ) {k : ℕ} (hk : 0 < k) :
-    ‖timeStep c hL elec helec lamE lamB lamGM m ((-Complex.I * t) / k) ^ k * controlsKet hL -
-        controlsKet hL * exp ((-Complex.I * t) •
-          (model c hL elec helec lamE lamB lamGM m).fermionicHamiltonian (fun _ ↦ parity ℂ))‖ ≤
-      t ^ 2 / (2 * k) * commSum (parts c hL elec helec lamE lamB lamGM m) digitalOrder :=
-  Digital.norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian hL _ _
-    (isGroupElementBasis c _ _) (isLinkDiagonal c _ _)
-    (hasReversedPlaquettes c hL elec helec lamE lamB lamGM m) (parity_mem_invariants c hL) _ _ rfl
-    (isHermitian_parts c hL elec helec lamE lamB lamGM m hlamE hm helecH) t hk
 
 end Hermitian
 

@@ -77,7 +77,7 @@ block $\sigma_x$ between $l$ and $r$, is their covariance matrix. Its negative
 is the covariance matrix of the bond states with $-l^\dagger r^\dagger$ in the
 exponents. The printed map is therefore that of the states with these bonds,
 which are the states of the source with the signs of the modes $l$ and $u$ of
-the vertex tensor reversed. The momentum-space form is not formalized.
+the vertex tensor reversed.
 
 \emph{Proof of~\eqref{eq:corrected}.} Let $\lvert\omega\rangle$ span the range
 of $\rho_B$. If $\sum_a p_a\gamma_a+\sum_b q_b\gamma_b$, with $a$ over the
@@ -105,7 +105,15 @@ $M_D+\Gamma_{\mathrm{in}}$ is invertible; and the norm
   =\sqrt{\det\Bigl(\frac{1-\Gamma_{\mathrm{in}}M_D}{2}\Bigr)} ,
 \end{equation}
 which holds with physical fermions as well and is~\eqref{eq:overlap} without
-them.
+them. For translation-invariant $\Psi$ and $\omega$ on a finite abelian group of
+translations, with any number of modes at a site, the momentum-space form is
+\begin{equation}
+  G_{\mathrm{out}}(k)=A(k)+B(k)\,\bigl(D(k)+G_{\mathrm{in}}(k)\bigr)^{-1}
+  B(k)^\dagger ,
+\end{equation}
+where $A,B,D$ are the blocks of the covariance matrix of $\Psi$ at the momentum
+$k$, and the norm is the square root of a product of determinants over the
+momenta.
 
 \section{Lean declarations}
 
@@ -114,6 +122,9 @@ them.
 \texttt{LGT.FermionFock.IsGaussian.covMajorana\_contract},
 \texttt{LGT.FermionFock.IsGaussian.contract\_ne\_zero\_iff},
 \texttt{LGT.FermionFock.IsGaussian.contract\_norm},
-\texttt{LGT.FermionFock.IsGaussian.overlap}.
+\texttt{LGT.FermionFock.IsGaussian.overlap},
+\texttt{LGT.FermionFock.IsGaussian.covMomentum\_contract},
+\texttt{LGT.FermionFock.IsGaussian.contract\_ne\_zero\_iff\_momentum},
+\texttt{LGT.FermionFock.IsGaussian.contract\_norm\_sq\_momentum}.
 
 \end{document}

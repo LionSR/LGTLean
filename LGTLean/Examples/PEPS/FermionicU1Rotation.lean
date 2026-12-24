@@ -28,9 +28,9 @@ fixed.
   antisymmetric, the condition of the source for translation invariance, `T` is the matrix
   `T(t, y, z)` of Statement `th:Tmatrix`.
 
-The statements concern one vertex. That the state of a whole lattice, obtained by projecting the
-virtual fermions on the bonds, is then invariant under rotations and translations is not proved
-here, and neither is the reduction to `t > 0`.
+The statements concern one vertex. The invariance of the state of the whole torus, obtained by
+projecting the virtual fermions on the bonds, under rotations and translations is in
+`LGTLean/Examples/PEPS/GaussianU1Torus.lean`; the reduction to `t > 0` is not proved.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 366–436 and
 458–663.

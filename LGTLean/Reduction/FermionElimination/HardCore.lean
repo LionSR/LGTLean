@@ -28,7 +28,7 @@ Source: Zohar and Cirac, arXiv:1805.05347, lines 259–273 (`etadef`, `psieta`) 
 * `LGT.FermionElimination.commute_eta`, `LGT.FermionElimination.eta_mul_self`,
   `LGT.FermionElimination.etaDag_mul_eta` — hard-core bosons.
 * `LGT.FermionElimination.vConj_ff` — the invariance of `f f†` under one block, and
-  `LGT.FermionElimination.majorana_pair_invariant` its form for the two modes of a link.
+  `LGT.FermionElimination.mul_mul_mul_of_mul_self` its form for the two modes of a link.
 -/
 
 namespace LGT
@@ -59,11 +59,11 @@ arXiv:1805.05347, `psieta`, line 271. -/
 theorem etaDag_mul_eta {c ψd ψ : R} (hc : c * c = 1) : ψd * c * (c * ψ) = ψd * ψ := by
   rw [mul_assoc, ← mul_assoc c c, hc, one_mul]
 
-/-- The two Majorana modes of a link pick up the same operator `P`: their product `ζ ζ'` is
-invariant when `P` commutes with them and `P² = 1`. -/
-theorem majorana_pair_invariant {P ζ ζ' : R} (hP : P * P = 1) (h : Commute P ζ) :
-    P * ζ * (P * ζ') = ζ * ζ' := by
-  rw [mul_assoc, ← mul_assoc ζ, ← h.eq, ← mul_assoc, ← mul_assoc, hP, one_mul]
+/-- `X u (X v) = u v` when `X` commutes with `u` and `X² = 1`. In particular the product `ζ ζ'` of
+the two Majorana modes of a link is invariant when both pick up the same operator. -/
+theorem mul_mul_mul_of_mul_self {X u v : R} (hX : X * X = 1) (hXu : Commute X u) :
+    X * u * (X * v) = u * v := by
+  rw [mul_assoc, ← mul_assoc u, ← hXu.eq, ← mul_assoc, ← mul_assoc, hX, one_mul]
 
 variable [Algebra ℂ R]
 
@@ -84,7 +84,7 @@ theorem vConj_ff {C P ζ ζ' : R} (hC : C * C = 1) (hP : P * P = 1) (hCP : Commu
       vOp C P * ζ * (vOp C P * vOp C P) * ζ' * vOp C P by noncomm_ring,
       vOp_mul_self hC hP hCP, mul_one]
     noncomm_ring,
-    hζ, hζ', majorana_pair_invariant hP hPζ]
+    hζ, hζ', mul_mul_mul_of_mul_self hP hPζ]
 
 end FermionElimination
 

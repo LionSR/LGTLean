@@ -9,6 +9,7 @@ import TNLean.MPS.MPDO.Vertical.RepresentativeGroupedMarkedLemmaL
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugingGlobalSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
+import LGTLean.States.WordProducts
 
 /-!
 # Coupling matter to a gauge field with a local symmetry
@@ -111,13 +112,6 @@ theorem trace_mul_eq_of_mem_span {S : Set (Matrix β β ℂ)} {M M' N : Matrix �
     (M * N).trace = (M' * N).trace :=
   LinearMap.eqOn_span (f := Matrix.traceLinearMap β ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ M)
     (g := Matrix.traceLinearMap β ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ M') h hN
-
-/-- The evaluation of a word is the ordered product of its letters. -/
-theorem evalWord_eq_prod_map {ι : Type*} (K : ι → Matrix β β ℂ) (w : List ι) :
-    Kraus.evalWord K w = (w.map K).prod := by
-  induction w with
-  | nil => rfl
-  | cons i w ih => simp [ih]
 
 omit [Fintype α] in
 /-- **Eliminating a tensor that spans the identity.** If `Σ_b c_b B^b = 1`, the trace of an
@@ -251,10 +245,10 @@ theorem mpv_twist_eq_of_triple_invariant (h : TransformsBy R L B X X)
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hone
   have hT : GaugeEquiv (fun a ↦ ∑ i, Θ a i • A i) (conjTwist Θ A X) := ⟨X, fun _ ↦ rfl⟩
   rw [hT.sameMPV]
-  simp only [mpv_eq, coeff_eq, evalWord_eq_prod_map, List.map_ofFn, Function.comp_def]
+  simp only [mpv_eq, coeff_eq, evalWord_eq_prod, List.map_ofFn, Function.comp_def]
   rw [trace_prod_ofFn_eq_sum hc, trace_prod_ofFn_eq_sum hc]
   refine Finset.sum_congr rfl fun ch _ ↦ congrArg _ ?_
-  simpa [evalWord_eq_prod_map, List.map_ofFn, Function.comp_def] using
+  simpa [evalWord_eq_prod, List.map_ofFn, Function.comp_def] using
     trace_evalWord_replace h hsym (List.ofFn fun l ↦ (σ l, ch l)) [] (by simp)
 
 /-- **Proposition `prop:InverseGaugeNES`, the global symmetry, on one site**, from the one-pair
@@ -287,12 +281,12 @@ theorem trace_conjTwist_mul_evalWord_eq (h : TransformsBy R L B X X)
   have e : ∀ M : Matrix β β ℂ, (M * Kraus.evalWord A (List.ofFn w)).trace =
       ((List.ofFn (Fin.cons M fun l ↦ A (w l) : Fin (m + 2) → Matrix β β ℂ)).prod).trace :=
     fun M ↦ by
-      rw [List.ofFn_cons, List.prod_cons, evalWord_eq_prod_map, List.map_ofFn, Function.comp_def]
+      rw [List.ofFn_cons, List.prod_cons, evalWord_eq_prod, List.map_ofFn, Function.comp_def]
   rw [e, e, trace_prod_ofFn_eq_sum hc, trace_prod_ofFn_eq_sum hc]
   refine Finset.sum_congr rfl fun ch _ ↦ congrArg _ ?_
   have := trace_evalWord_replace h hsym [(s, ch 0)] (List.ofFn fun l ↦ (w l, ch l.succ))
     (by simp; omega)
-  simp only [List.cons_append, List.nil_append, evalWord_eq_prod_map, List.map_ofFn,
+  simp only [List.cons_append, List.nil_append, evalWord_eq_prod, List.map_ofFn,
     Function.comp_def, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
     Matrix.mul_one] at this
   simpa only [List.ofFn_succ (n := m + 1), List.prod_cons, Fin.cons_zero, Fin.cons_succ] using this

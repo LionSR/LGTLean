@@ -11,7 +11,10 @@ import LGTLean.Net.LocalSchriefferWolff.Exponential
 Let `N` be an element of a Banach algebra with a net of local algebras over a finite set of
 sites, and let the commutator equation `[S, N] = 𝒟(X) - X`, `[𝒟(X), N] = 0`, be solved by linear
 maps `X ↦ 𝒟(X)`, `X ↦ S = 𝒮(X)` that preserve every local algebra, with `‖𝒟(X)‖ ≤ ‖X‖` and
-`‖𝒮(X)‖ ≤ c ‖X‖` (`ManyBody.CommutatorSolution`). For a potential `H` and `λ > 0` the recursion
+`‖𝒮(X)‖ ≤ c ‖X‖` (`ManyBody.CommutatorSolution`). The recursion and the bounds use only the
+norms and the locality of the two maps (`ManyBody.LocalSplitting`), so that they hold for a periodic
+drive as well (`LGTLean.Net.LocalSchriefferWolff.Driven`). For a potential `H` and `λ > 0` the
+recursion
 ```
 D₀ = 𝒟(H),  V₀ = H - D₀,    S_n = λ⁻¹ 𝒮(V_n),    e^{S_n} (λ N + D_n + V_n) e^{-S_n} = λ N + H_{n+1},
 D_{n+1} = 𝒟(H_{n+1}),  V_{n+1} = H_{n+1} - D_{n+1}
@@ -45,18 +48,19 @@ spectrum.
 
 ## Main definitions
 
-* `ManyBody.CommutatorSolution` — the maps `𝒟` and `𝒮`.
-* `ManyBody.CommutatorSolution.diagPot`, `offDiagPot`, `genPot` — `D_n`, `V_n`, `S_n`.
-* `ManyBody.CommutatorSolution.rotation` — `Y_n`.
-* `ManyBody.CommutatorSolution.conjRotation` — the potential of `Y_n Φ Y_n⁻¹`.
+* `ManyBody.LocalSplitting` — the maps `𝒟` and `𝒮`, with their bounds and their locality.
+* `ManyBody.CommutatorSolution` — a splitting that solves the commutator equation of `N`.
+* `ManyBody.LocalSplitting.diagPot`, `offDiagPot`, `genPot` — `D_n`, `V_n`, `S_n`.
+* `ManyBody.LocalSplitting.rotation` — `Y_n`.
+* `ManyBody.LocalSplitting.conjRotation` — the potential of `Y_n Φ Y_n⁻¹`.
 
 ## Main results
 
 * `ManyBody.CommutatorSolution.rotation_conj` — `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`.
 * `ManyBody.CommutatorSolution.commute_diagPot` — `[D_n, N] = 0`.
-* `ManyBody.CommutatorSolution.localNorm_offDiagPot_le`,
-  `ManyBody.CommutatorSolution.localNorm_diagPot_sub_le`,
-  `ManyBody.CommutatorSolution.localNorm_conjRotation_sub_le` — the bounds.
+* `ManyBody.LocalSplitting.Schedule.localNorm_offDiagPot_le`,
+  `ManyBody.LocalSplitting.Schedule.localNorm_diagPot_sub_le`,
+  `ManyBody.LocalSplitting.Schedule.localNorm_conjRotation_sub_le` — the bounds.
 -/
 
 open Finset NormedSpace
@@ -67,24 +71,20 @@ open Potential
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- **A local solution of the commutator equation** `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`: linear
-maps that preserve the algebra of every region, with `𝒟` a projection of norm at most one and
-`‖𝒮(X)‖ ≤ c ‖X‖`. For a generator with a periodic evolution they are averages over a period, with
-`c = π / 2`; for a generator whose spectrum has a gap they are averages with a weight.
-Source: arXiv:1509.05386, lines 1247–1271. -/
-structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : A) (c : ℝ) where
-  /-- The part of `X` that commutes with `N`. -/
+/-- **A local splitting with a primitive**: linear maps `𝒟` and `𝒮` that preserve the algebra of
+every region, with `𝒟` a projection of norm at most one and `‖𝒮(X)‖ ≤ c ‖X‖`. The recursion and all
+its bounds use nothing else. The equation satisfied by `𝒮` is that of the case at hand: a commutator
+with a leading term (`ManyBody.CommutatorSolution`), or a derivative in time for a periodic drive
+(`ManyBody.PeriodicDrive.splitting`). -/
+structure LocalSplitting (𝔄 : LocalNet ℂ V A) (c : ℝ) where
+  /-- The part of `X` that is kept. -/
   diag : A →ₗ[ℂ] A
-  /-- The solution of the commutator equation. -/
+  /-- The primitive of the other part. -/
   prim : A →ₗ[ℂ] A
   /-- The constant is nonnegative. -/
   nonneg : 0 ≤ c
-  /-- `𝒟(X)` commutes with `N`. -/
-  commute_diag : ∀ X, Commute N (diag X)
   /-- `𝒟` is a projection. -/
   diag_diag : ∀ X, diag (diag X) = diag X
-  /-- The commutator equation. -/
-  lie_prim : ∀ X, ⁅prim X, N⁆ = diag X - X
   /-- `𝒟` is a contraction. -/
   norm_diag_le : ∀ X, ‖diag X‖ ≤ ‖X‖
   /-- `𝒮` is bounded. -/
@@ -94,9 +94,20 @@ structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : A) (c : ℝ) where
   /-- `𝒮` is local. -/
   prim_mem : ∀ ⦃Z : Finset V⦄ ⦃X⦄, X ∈ 𝔄.region Z → prim X ∈ 𝔄.region Z
 
-namespace CommutatorSolution
+/-- **A local solution of the commutator equation** `[𝒮(X), N] = 𝒟(X) - X`, `[N, 𝒟(X)] = 0`: a
+local splitting whose first map takes values commuting with `N` and whose second map solves the
+equation. For a generator with a periodic evolution the maps are averages over a period, with
+`c = π / 2`; for a generator whose spectrum has a gap they are averages with a weight.
+Source: arXiv:1509.05386, lines 1247–1271. -/
+structure CommutatorSolution (𝔄 : LocalNet ℂ V A) (N : A) (c : ℝ) extends LocalSplitting 𝔄 c where
+  /-- `𝒟(X)` commutes with `N`. -/
+  commute_diag : ∀ X, Commute N (diag X)
+  /-- The commutator equation. -/
+  lie_prim : ∀ X, ⁅prim X, N⁆ = diag X - X
 
-variable {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} (C : CommutatorSolution 𝔄 N c)
+namespace LocalSplitting
+
+variable {𝔄 : LocalNet ℂ V A} {c : ℝ} (C : LocalSplitting 𝔄 c)
 
 /-! ### The recursion -/
 
@@ -164,16 +175,7 @@ theorem offDiagPot_succ (n : ℕ) : C.offDiagPot lam H (n + 1) =
     fun Z ↦ C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z -
       C.diag (C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) Z) := rfl
 
-/-- **`D_n` commutes with `N`, term by term.** -/
-theorem commute_diagPot (n : ℕ) (Z : Finset V) : Commute N (C.diagPot lam H n Z) := by
-  induction n with
-  | zero => exact C.commute_diag _
-  | succ n ih => rw [diagPot_succ]; exact ih.add_right (C.commute_diag _)
-
-theorem commute_total_diagPot (n : ℕ) : Commute N (total (C.diagPot lam H n)) :=
-  Commute.sum_right _ _ _ fun Z _ ↦ C.commute_diagPot n Z
-
-/-- `V_n` has no part commuting with `N`. -/
+/-- `V_n` has no part in the range of `𝒟`. -/
 theorem diag_offDiagPot (n : ℕ) (Z : Finset V) : C.diag (C.offDiagPot lam H n Z) = 0 := by
   cases n with
   | zero => rw [offDiagPot_zero, map_sub, C.diag_diag, sub_self]
@@ -189,16 +191,29 @@ theorem abs_gapCoeff_le (m : ℕ) : |gapCoeff m| ≤ (m.factorial : ℝ)⁻¹ :=
 
 theorem gapCoeff_zero : gapCoeff 0 = 0 := by simp [gapCoeff]
 
-omit [DecidableEq V] in
-theorem lie_total_gen (hl : lam ≠ 0) {Ψ : Finset V → A} (hΨ : ∀ Z, C.diag (Ψ Z) = 0) :
-    ⁅total (C.gen lam Ψ), lam • N⁆ = -total Ψ := by
-  have h : ∀ Z, ⁅lam⁻¹ • C.prim (Ψ Z), lam • N⁆ = -Ψ Z := fun Z ↦ by
-    have h1 := C.lie_prim (Ψ Z)
-    rw [hΨ, zero_sub] at h1
-    rw [← h1, Ring.lie_def, Ring.lie_def, smul_mul_smul_comm, smul_mul_smul_comm, mul_comm lam,
-      inv_mul_cancel₀ hl, one_smul, one_smul]
-  rw [total, total, Ring.lie_def, sum_mul, mul_sum, ← sum_sub_distrib, ← sum_neg_distrib]
-  exact sum_congr rfl fun Z _ ↦ by rw [← h Z, Ring.lie_def]; rfl
+/-! ### The term on the empty region -/
+
+section Empty
+
+variable [CompleteSpace A]
+
+/-- The effective Hamiltonian keeps the term of `𝒟(H)` on the empty region. -/
+theorem diagPot_empty (n : ℕ) : C.diagPot lam H n ∅ = C.diag (H ∅) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have h : C.newTerms lam (C.diagPot lam H n) (C.offDiagPot lam H n) ∅ = 0 := by
+      rw [newTerms, Pi.add_apply, Pi.sub_apply, conjPot_empty, sub_self,
+        adSeries_empty abs_gapCoeff_le, gapCoeff_zero, zero_smul, add_zero]
+    rw [diagPot_succ, Pi.add_apply, ih, h, map_zero, add_zero]
+
+/-- The transformation does not change the term on the empty region. -/
+theorem conjRotation_empty (n : ℕ) : C.conjRotation lam H Φ n ∅ = Φ ∅ := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [conjRotation, conjPot_empty, ih]
+
+end Empty
 
 /-! ### Locality -/
 
@@ -253,35 +268,22 @@ theorem total_conjRotation (hΦ : IsLocal 𝔄 Φ) (n : ℕ) :
       (C.isLocal_conjRotation hcl hH hΦ n), ih, rotation, rotationInv]
     simp only [mul_assoc]
 
-/-- **One rotation**: `e^S (λ N + D + V) e^{-S} = λ N + D + W`. Source: arXiv:1509.05386, lines
-1283–1294. -/
-theorem exp_conj_eq (hl : lam ≠ 0) (n : ℕ) :
-    exp (total (C.genPot lam H n)) *
-        (lam • N + total (C.diagPot lam H n) + total (C.offDiagPot lam H n)) *
-        exp (-total (C.genPot lam H n)) =
-      lam • N + total (C.diagPot lam H (n + 1)) + total (C.offDiagPot lam H (n + 1)) := by
+/-- **The terms of one rotation**: `D_{n+1} + V_{n+1} = e^S (D_n + V_n) e^{-S} -
+Σ_m ad_S^m V_n / (m + 1)!`. The last sum is what the rotation of the leading term, or the
+derivative of `e^S` in time, contributes. Source: arXiv:1509.05386, `def: wk`, line 966. -/
+theorem total_diagPot_add_offDiagPot_succ (n : ℕ) :
+    total (C.diagPot lam H (n + 1)) + total (C.offDiagPot lam H (n + 1)) =
+      exp (total (C.genPot lam H n)) *
+          (total (C.diagPot lam H n) + total (C.offDiagPot lam H n)) *
+          exp (-total (C.genPot lam H n)) -
+        total (adSeries (fun m ↦ ((m + 1).factorial : ℝ)⁻¹) (C.genPot lam H n)
+          (C.offDiagPot lam H n)) := by
   set D := C.diagPot lam H n with hD
   set Ψ := C.offDiagPot lam H n with hΨ
   set Q := C.genPot lam H n with hQ
   have hDl := C.isLocal_diagPot (lam := lam) hcl hH n
   have hΨl := C.isLocal_offDiagPot (lam := lam) hcl hH n
   have hQl := C.isLocal_genPot (lam := lam) hcl hH n
-  -- the unperturbed part
-  have hN : exp (total Q) * (lam • N) * exp (-total Q) =
-      lam • N - total (adSeries (fun m ↦ ((m + 1).factorial : ℝ)⁻¹) Q Ψ) := by
-    set T : A →L[ℝ] A :=
-      ContinuousLinearMap.mul ℝ A (total Q) - (ContinuousLinearMap.mul ℝ A).flip (total Q)
-    have hT : (⇑T : A → A) = fun Y ↦ ⁅total Q, Y⁆ := rfl
-    have h1 := tsum_inv_factorial_eq_add T (lam • N)
-    have h2 : T (lam • N) = -total Ψ := C.lie_total_gen hl fun Z ↦ C.diag_offDiagPot n Z
-    have h3 : ∀ m : ℕ, (⇑T)^[m] (-total Ψ) = -(⇑T)^[m] (total Ψ) := fun m ↦ by
-      induction m with
-      | zero => rfl
-      | succ m ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_neg]
-    rw [exp_mul_mul_exp_neg_eq_tsum, ← hT, h1, h2,
-      total_adSeries abs_inv_factorial_succ_le hQl hΨl, ← hT]
-    simp only [h3, smul_neg, tsum_neg]
-    rw [sub_eq_add_neg]
   have hW : total (C.diagPot lam H (n + 1)) + total (C.offDiagPot lam H (n + 1)) =
       total D + total (C.newTerms lam D Ψ) := by
     rw [diagPot_succ, offDiagPot_succ]
@@ -298,24 +300,8 @@ theorem exp_conj_eq (hl : lam ≠ 0) (n : ℕ) :
     rw [total_sub, total_conjPot hQl hΨl] at h1
     rw [newTerms, total_add, total_sub, ← h1]
     exact congrArg (· - total D + _) (total_conjPot hQl hDl)
-  rw [add_assoc (lam • N) (total (C.diagPot lam H (n + 1))), hW, hW', mul_add, add_mul, mul_add,
-    add_mul, hN]
+  rw [hW, hW', mul_add, add_mul]
   abel
-
-/-- **The transformation at every order**: `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`. Source:
-arXiv:1509.05386, `thm: mainstatic`, line 797. -/
-theorem rotation_conj (hl : lam ≠ 0) (n : ℕ) :
-    C.rotation lam H n * (lam • N + total H) * C.rotationInv lam H n =
-      lam • N + total (C.diagPot lam H n) + total (C.offDiagPot lam H n) := by
-  induction n with
-  | zero =>
-    have h : total H = total (C.diagPot lam H 0) + total (C.offDiagPot lam H 0) := by
-      conv_lhs => rw [← C.diagPot_zero_add (lam := lam) (H := H)]
-      simp [total, sum_add_distrib]
-    simp only [rotation, rotationInv, one_mul, mul_one, h, add_assoc]
-  | succ n ih =>
-    rw [← C.exp_conj_eq hcl hH hl n, ← ih, rotation, rotationInv]
-    simp only [mul_assoc]
 
 end Local
 
@@ -439,7 +425,7 @@ structure Schedule (H : Finset V → A) (lam : ℝ) (κ : ℕ → ℝ) (ρ E : �
 variable {C} {κ : ℕ → ℝ} {ρ E : ℝ} {n : ℕ}
 
 /-- The size `e_j = (1 + ρ / 2) μ_j ‖V_j‖_{κ_j}` of the rotation at step `j`. -/
-noncomputable def rotationSize (C : CommutatorSolution 𝔄 N c) (lam : ℝ) (H : Finset V → A)
+noncomputable def rotationSize (C : LocalSplitting 𝔄 c) (lam : ℝ) (H : Finset V → A)
     (κ : ℕ → ℝ) (ρ : ℝ) (j : ℕ) : ℝ :=
   (2 + ρ) / 2 * stepRate c lam (κ j) (κ (j + 1)) * localNorm (κ j) (C.offDiagPot lam H j)
 
@@ -677,6 +663,90 @@ theorem localNorm_conjRotation_sub_le (hn : 0 < n) (Φ : Finset V → A) :
 end Schedule
 
 end Bounds
+
+end LocalSplitting
+
+/-! ### The commutator equation -/
+
+namespace CommutatorSolution
+
+open LocalSplitting
+
+variable {𝔄 : LocalNet ℂ V A} {N : A} {c : ℝ} (C : CommutatorSolution 𝔄 N c) {lam : ℝ}
+  {H : Finset V → A}
+
+/-- **`D_n` commutes with `N`, term by term.** -/
+theorem commute_diagPot (n : ℕ) (Z : Finset V) : Commute N (C.diagPot lam H n Z) := by
+  induction n with
+  | zero => exact C.commute_diag _
+  | succ n ih => rw [diagPot_succ]; exact ih.add_right (C.commute_diag _)
+
+theorem commute_total_diagPot (n : ℕ) : Commute N (total (C.diagPot lam H n)) :=
+  Commute.sum_right _ _ _ fun Z _ ↦ C.commute_diagPot n Z
+
+omit [DecidableEq V] in
+theorem lie_total_gen (hl : lam ≠ 0) {Ψ : Finset V → A} (hΨ : ∀ Z, C.diag (Ψ Z) = 0) :
+    ⁅total (C.gen lam Ψ), lam • N⁆ = -total Ψ := by
+  have h : ∀ Z, ⁅lam⁻¹ • C.prim (Ψ Z), lam • N⁆ = -Ψ Z := fun Z ↦ by
+    have h1 := C.lie_prim (Ψ Z)
+    rw [hΨ, zero_sub] at h1
+    rw [← h1, Ring.lie_def, Ring.lie_def, smul_mul_smul_comm, smul_mul_smul_comm, mul_comm lam,
+      inv_mul_cancel₀ hl, one_smul, one_smul]
+  rw [total, total, Ring.lie_def, sum_mul, mul_sum, ← sum_sub_distrib, ← sum_neg_distrib]
+  exact sum_congr rfl fun Z _ ↦ by rw [← h Z, Ring.lie_def]; rfl
+
+section Local
+
+variable [CompleteSpace A] (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) (hH : IsLocal 𝔄 H)
+include hcl hH
+
+/-- **One rotation**: `e^S (λ N + D + V) e^{-S} = λ N + D + W`. Source: arXiv:1509.05386, lines
+1283–1294. -/
+theorem exp_conj_eq (hl : lam ≠ 0) (n : ℕ) :
+    exp (total (C.genPot lam H n)) *
+        (lam • N + total (C.diagPot lam H n) + total (C.offDiagPot lam H n)) *
+        exp (-total (C.genPot lam H n)) =
+      lam • N + total (C.diagPot lam H (n + 1)) + total (C.offDiagPot lam H (n + 1)) := by
+  set Ψ := C.offDiagPot lam H n with hΨ
+  set Q := C.genPot lam H n with hQ
+  have hΨl := C.isLocal_offDiagPot (lam := lam) hcl hH n
+  have hQl := C.isLocal_genPot (lam := lam) hcl hH n
+  -- the unperturbed part
+  have hN : exp (total Q) * (lam • N) * exp (-total Q) =
+      lam • N - total (adSeries (fun m ↦ ((m + 1).factorial : ℝ)⁻¹) Q Ψ) := by
+    set T : A →L[ℝ] A :=
+      ContinuousLinearMap.mul ℝ A (total Q) - (ContinuousLinearMap.mul ℝ A).flip (total Q)
+    have hT : (⇑T : A → A) = fun Y ↦ ⁅total Q, Y⁆ := rfl
+    have h1 := tsum_inv_factorial_eq_add T (lam • N)
+    have h2 : T (lam • N) = -total Ψ := C.lie_total_gen hl fun Z ↦ C.diag_offDiagPot n Z
+    have h3 : ∀ m : ℕ, (⇑T)^[m] (-total Ψ) = -(⇑T)^[m] (total Ψ) := fun m ↦ by
+      induction m with
+      | zero => rfl
+      | succ m ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_neg]
+    rw [exp_mul_mul_exp_neg_eq_tsum, ← hT, h1, h2,
+      total_adSeries abs_inv_factorial_succ_le hQl hΨl, ← hT]
+    simp only [h3, smul_neg, tsum_neg]
+    rw [sub_eq_add_neg]
+  rw [add_assoc (lam • N) (total (C.diagPot lam H (n + 1))),
+    C.total_diagPot_add_offDiagPot_succ hcl hH n, add_assoc, mul_add, add_mul, hN]
+  abel
+
+/-- **The transformation at every order**: `Y_n (λ N + H) Y_n⁻¹ = λ N + D_n + V_n`. Source:
+arXiv:1509.05386, `thm: mainstatic`, line 797. -/
+theorem rotation_conj (hl : lam ≠ 0) (n : ℕ) :
+    C.rotation lam H n * (lam • N + total H) * C.rotationInv lam H n =
+      lam • N + total (C.diagPot lam H n) + total (C.offDiagPot lam H n) := by
+  induction n with
+  | zero =>
+    have h : total H = total (C.diagPot lam H 0) + total (C.offDiagPot lam H 0) := by
+      conv_lhs => rw [← C.diagPot_zero_add (lam := lam) (H := H)]
+      simp [total, sum_add_distrib]
+    simp only [rotation, rotationInv, one_mul, mul_one, h, add_assoc]
+  | succ n ih =>
+    rw [← C.exp_conj_eq hcl hH hl n, ← ih, rotation, rotationInv]
+    simp only [mul_assoc]
+
+end Local
 
 end CommutatorSolution
 
