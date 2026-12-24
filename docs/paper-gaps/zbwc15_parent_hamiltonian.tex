@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{Source}
 
@@ -81,9 +81,20 @@ divisible by $4$, and the state vanishes there.
 
 \emph{The determinant.} The library takes $E$ as the dispersion relation of the
 parent Hamiltonian with the coefficients of lines 1047--1050. The identity
-$\det(D-G_{\mathrm{in}}(k))=E(k)/(256\gamma)$ of the appendix (lines 2400--2445),
-in which $D$ is a block of the covariance matrix of the fiducial state and
-$\gamma$ is not computed, is neither formalized nor used. This is what is open.
+$\det(D-G_{\mathrm{in}}(k))=E(k)/(256\gamma)$ of the appendix (lines 2400--2445)
+holds for every matrix $T$ and every momentum. The source does not compute
+$\gamma$. If $|F\rangle$ is the state of one vertex, then
+\begin{equation}
+  \gamma=\bigl(2^{-8}\langle F|F\rangle\bigr)^2,\qquad
+  \langle F|F\rangle=\det(1+T^\dagger T).
+\end{equation}
+The powers of $2$ come from the formula for the norm of the output state (lines
+2404--2409). Its Pfaffian is that of $\tfrac12(\tilde D-\tilde G_{\mathrm{in}})$,
+and for the $32$ Majorana modes of a pair of momenta the factor is $2^{-16}$.
+The Gaussian map contains $D+G_{\mathrm{in}}$
+(\texttt{zc17\_gaussian\_map\_sign.tex}). For this state the two determinants
+agree: $S(k)$ is unitary, so that $S\mapsto-S$ changes the sign of
+$G_{\mathrm{in}}$, and it maps $(\alpha,\beta)$ to $(\alpha,-\beta)$.
 
 \section{Formal status}
 
@@ -93,13 +104,20 @@ involution of the labels, every even $\alpha$ and every odd $\beta$:
 \texttt{hasEigenvalue\_bcsHamiltonian\_iff} (the spectrum),
 \texttt{exists\_eq\_smul\_bcsState\_of\_bcsHamiltonian} (uniqueness of the ground
 state) and, for the momenta of a finite abelian group,
-\texttt{bcsHamiltonian\_eq\_sum\_site} (the sum of local terms).
+\texttt{bcsHamiltonian\_eq\_sum\_site} (the sum of local terms). For any number
+$q$ of virtual modes and symbols $t$, $\sigma$ of the sites and bonds,
+\texttt{det\_covMomentum\_add} is
+$\det(D+G_{\mathrm{in}})\det(1+tt^\dagger)\det(1+\sigma\sigma^\dagger)
+=4^q(|\alpha(k)|^2+|\beta(-k)|^2)$.
 
 In \texttt{LGT.FermionicPEPS.StaggeredU1}, for the staggered state:
 \texttt{parentHamiltonian\_state}, \texttt{hasEigenvalue\_parentHamiltonian\_iff},
 \texttt{parentHamiltonian\_eq\_sum}, \texttt{commute\_parentHamiltonian\_charge};
 for real $y,z$ \texttt{min\_le\_bcsAlphaFun},
 \texttt{exists\_bcsEnergyFun\_eq\_zero\_iff} and \texttt{gap\_parentHamiltonian};
+the determinant is \texttt{det\_fiducialBlock\_sub},
+\texttt{det\_fiducialBlock\_add} and, for $-k=k$,
+\texttt{det\_fiducialBlock\_sub\_of\_neg\_eq};
 the counterexamples are \texttt{bcs\_intersectionPoint} and
 \texttt{exists\_bcsEnergyFun\_eq\_zero}.
 
