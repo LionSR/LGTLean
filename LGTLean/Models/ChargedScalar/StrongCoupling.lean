@@ -33,9 +33,10 @@ couplings, and under the condition it is the operator of this file, see
 it, even without hopping, and this file does not determine the domain. Together with the kinetic
 energy of the field, as in `eq:Hamil3` of arXiv:1909.12657v3 (`supple_bsm_jz.tex`, lines 69–74), one
 has `|r_v| < μ`, and a Bogoliubov transformation of the two modes brings the Hamiltonian to a form
-with `r_v = 0`; this is not done here. In that form, `eq:Hamil4` (lines 83–88), one has
-`μ = 2 (x ((m/q)² + 2 x))^{1/2}` and `|t| = x^{3/2} / ((m/q)² + 2 x)^{1/2}`, and the condition for a
-chain with `L` links is `L x < (m/q)² + 2 x`.
+with `r_v = 0`, see `LGTLean/Models/ChargedScalar/Bogoliubov.lean`. In that form, `eq:Hamil4`
+(lines 83–88), one has `μ = 2 (x ((m/q)² + 2 x))^{1/2}` and
+`|t| = x^{3/2} / ((m/q)² + 2 x)^{1/2}`, and the condition for a chain with `L` links is
+`L x < (m/q)² + 2 x`.
 
 The theorems are not taken from a source; for the Hamiltonian see
 `LGTLean/Models/ChargedScalar/Defs.lean`.
