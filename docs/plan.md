@@ -509,7 +509,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Theorem`, `Solutions`, `Conservation`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
-| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
+| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
@@ -1214,6 +1214,15 @@ Stage 9:
   `U(1)` and `SU(2)` with fermions (`Models/FluxMatter/Trotter.lean`,
   `Models/SU2Lattice/Trotter.lean`) and the pure `U(1)` theory in a background field
   (`Models/PureFlux/Trotter.lean`)
+- [x] any order `p` without a cutoff, for any number of parts: energies of commuting charges, bounded
+  from below or not, and bounded terms that change them by bounded amounts, on states with moments
+  of order `p` of the derivatives of the energies
+  (`ManyBody.ChargeSteps.norm_sub_formula_pow_le`, `norm_sub_suzuki_pow_le`,
+  `Net/ProductFormula/ChargeOrder.lean`, from `WeightedBracket.lean`, `Weights.lean`,
+  `PowerMoments.lean`, `UnboundedOrder.lean`; move to QICLean); lattice gauge theory with fermions
+  (`GaugeSystem.IsUnitary.norm_sub_formula_pow_untruncated_le`,
+  `Reduction/Digital/UntruncatedOrder.lean`) with `U(1)` and `SU(2)` as instances
+  (`Models/*/UntruncatedOrder.lean`); the error is proportional to the volume
 - [x] the digital algorithm of 1804.02082 in three dimensions, stated for every `d` (lines
   236–437, 501–525): on the periodic lattice `(ℤ_L)^d`, `L` even, with one control in every even
   cube, moved by one site for the odd cubes, the plaquettes of one plane and one parity use
@@ -1245,7 +1254,7 @@ Stage 9:
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, on states and in local observables without a cutoff
+  than two in local observables without a cutoff
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
