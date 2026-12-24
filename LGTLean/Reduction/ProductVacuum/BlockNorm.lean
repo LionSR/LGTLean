@@ -358,9 +358,11 @@ theorem blockOpNorm_conjExp_sub_le {a b : L1 (Config X) →L[ℂ] L1 (Config X)}
 
 /-! ### Creation operators in a block norm -/
 
+variable {o} (σ : ExchangeFactor o)
+
 theorem creation_apply (T : Config X → ℂ) (f : L1 (Config X)) (z : Config X) :
-    creation o T f z =
-      ∑ x, ∑ y, if Apart o x y ∧ join o x y = z then T x * f y else 0 := by
+    creation σ T f z =
+      ∑ x, ∑ y, if Apart o x y ∧ join o x y = z then T x * f y * σ.factor x y else 0 := by
   rw [apply_eq_sum]
   simp only [creation_ket, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
     Finset.mul_sum]
@@ -368,16 +370,17 @@ theorem creation_apply (T : Config X → ℂ) (f : L1 (Config X)) (z : Config X)
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
   rw [create_ket]
   by_cases h : Apart o x y
-  · rw [ite_eq_left h, ket_apply]
+  · rw [ite_eq_left h, PiLp.smul_apply, ket_apply, smul_eq_mul]
     by_cases hz : join o x y = z
-    · rw [ite_eq_left hz.symm, ite_eq_left ⟨h, hz⟩, mul_one, mul_comm]
-    · rw [ite_eq_right (Ne.symm hz), ite_eq_right fun h' ↦ hz h'.2, mul_zero, mul_zero]
+    · rw [ite_eq_left hz.symm, ite_eq_left ⟨h, hz⟩]
+      ring
+    · rw [ite_eq_right (Ne.symm hz), ite_eq_right fun h' ↦ hz h'.2, mul_zero, mul_zero, mul_zero]
   · simp [h]
 
 /-- The product of two functions with one excited set each. -/
 private theorem blockNorm_creation_le_of_block {T : Config X → ℂ} {f : L1 (Config X)}
     {I J : Finset E} (hT : ∀ x, T x ≠ 0 → excited o x = I) (hf : ∀ y, f y ≠ 0 → excited o y = J) :
-    blockNorm p o (WithLp.ofLp (creation o T f)) ≤
+    blockNorm p o (WithLp.ofLp (creation σ T f)) ≤
       ‖WithLp.toLp p T‖ * ‖WithLp.toLp p (WithLp.ofLp f)‖ := by
   set r : Finset E → Config X → Config X := fun I z e ↦ if e ∈ I then z e else o e with hr
   have key : ∀ x y z : Config X, T x ≠ 0 → f y ≠ 0 → Apart o x y → join o x y = z →
@@ -387,29 +390,32 @@ private theorem blockNorm_creation_le_of_block {T : Config X → ℂ} {f : L1 (C
     have h2 : ∀ e, e ∈ J ↔ y e ≠ o e := fun e ↦ by rw [← hf y hy, mem_excited]
     constructor <;> funext e <;> have h3 := h1 e <;> have h4 := h2 e <;> have h5 := hxy e <;>
       grind [join]
-  have hval : ∀ z, creation o T f z =
-      if Apart o (r I z) (r J z) ∧ join o (r I z) (r J z) = z then T (r I z) * f (r J z)
-        else 0 := by
+  have hval : ∀ z, creation σ T f z =
+      if Apart o (r I z) (r J z) ∧ join o (r I z) (r J z) = z then
+        T (r I z) * f (r J z) * σ.factor (r I z) (r J z) else 0 := by
     intro z
     rw [creation_apply, Finset.sum_eq_single (r I z)]
     · rw [Finset.sum_eq_single (r J z)]
       · intro y _ hy
         by_contra h
         have h' := (ite_ne_right_iff.mp h)
-        exact hy (key _ y z (left_ne_zero_of_mul h'.2) (right_ne_zero_of_mul h'.2) h'.1.1
+        have h'' := left_ne_zero_of_mul h'.2
+        exact hy (key _ y z (left_ne_zero_of_mul h'') (right_ne_zero_of_mul h'') h'.1.1
           h'.1.2).2
       · exact fun h ↦ absurd (Finset.mem_univ _) h
     · intro x _ hx
       refine Finset.sum_eq_zero fun y _ ↦ ?_
       by_contra h
       have h' := (ite_ne_right_iff.mp h)
-      exact hx (key x y z (left_ne_zero_of_mul h'.2) (right_ne_zero_of_mul h'.2) h'.1.1 h'.1.2).1
+      have h'' := left_ne_zero_of_mul h'.2
+      exact hx (key x y z (left_ne_zero_of_mul h'') (right_ne_zero_of_mul h'') h'.1.1 h'.1.2).1
     · exact fun h ↦ absurd (Finset.mem_univ _) h
-  have hne : ∀ z, creation o T f z ≠ 0 →
+  have hne : ∀ z, creation σ T f z ≠ 0 →
       (Apart o (r I z) (r J z) ∧ join o (r I z) (r J z) = z) ∧ T (r I z) ≠ 0 ∧ f (r J z) ≠ 0 := by
     intro z hz
     rw [hval, ite_ne_right_iff] at hz
-    exact ⟨hz.1, left_ne_zero_of_mul hz.2, right_ne_zero_of_mul hz.2⟩
+    have hz' := left_ne_zero_of_mul hz.2
+    exact ⟨hz.1, left_ne_zero_of_mul hz', right_ne_zero_of_mul hz'⟩
   rw [blockNorm_eq_norm p o (I := I ∪ J) fun z hz ↦ ?_]
   · refine norm_toLp_le_mul (fun z ↦ (r I z, r J z)) (fun z hz z' hz' h ↦ ?_) fun z ↦ ?_
     · rw [← (hne z hz).1.2, ← (hne z' hz').1.2]
@@ -417,7 +423,7 @@ private theorem blockNorm_creation_le_of_block {T : Config X → ℂ} {f : L1 (C
       rw [h.1, h.2]
     · rw [hval]
       split_ifs
-      · exact (norm_mul _ _).le
+      · rw [norm_mul, norm_mul, σ.norm_factor, mul_one]
       · rw [norm_zero]
         positivity
   · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hne z hz
@@ -432,16 +438,16 @@ private theorem blockNorm_creation_le_of_block {T : Config X → ℂ} {f : L1 (C
 
 /-- **Block norms are norms of the algebra of excitations**: `‖a†(T) f‖ ≤ ‖T‖ ‖f‖`. -/
 theorem blockNorm_creation_le (T : Config X → ℂ) (f : L1 (Config X)) :
-    blockNorm p o (WithLp.ofLp (creation o T f)) ≤
+    blockNorm p o (WithLp.ofLp (creation σ T f)) ≤
       blockNorm p o T * blockNorm p o (WithLp.ofLp f) := by
   set P : Finset E → (Config X → ℂ) → Config X → ℂ :=
     fun I g x ↦ if excited o x = I then g x else 0 with hP
   have hsum : ∀ g : Config X → ℂ, g = ∑ I, P I g := fun g ↦ by
     funext x
     simp [hP]
-  have h1 : creation o T f =
-      ∑ I, ∑ J, creation o (P I T) (WithLp.toLp 1 (P J (WithLp.ofLp f))) := by
-    have h2 : creation o T = ∑ I, creation o (P I T) := by
+  have h1 : creation σ T f =
+      ∑ I, ∑ J, creation σ (P I T) (WithLp.toLp 1 (P J (WithLp.ofLp f))) := by
+    have h2 : creation σ T = ∑ I, creation σ (P I T) := by
       conv_lhs => rw [hsum T]
       simp only [creation, Finset.sum_apply, Finset.sum_smul]
       exact Finset.sum_comm
@@ -454,14 +460,14 @@ theorem blockNorm_creation_le (T : Config X → ℂ) (f : L1 (Config X)) :
   simp only [WithLp.ofLp_sum]
   refine (blockNorm_sum_le p o _ _).trans (Finset.sum_le_sum fun I _ ↦ ?_)
   refine (blockNorm_sum_le p o _ _).trans (Finset.sum_le_sum fun J _ ↦ ?_)
-  refine blockNorm_creation_le_of_block p o (I := I) (J := J) (fun x hx ↦ ?_) fun x hx ↦ ?_
+  refine blockNorm_creation_le_of_block p σ (I := I) (J := J) (fun x hx ↦ ?_) fun x hx ↦ ?_
   · exact (ite_ne_right_iff.mp hx).1
   · exact (ite_ne_right_iff.mp hx).1
 
 /-- The norm of a creation operator. -/
 theorem blockOpNorm_creation_le (T : Config X → ℂ) :
-    blockOpNorm p o (creation o T) ≤ blockNorm p o T :=
-  blockOpNorm_le p o (blockNorm_nonneg p o T) (blockNorm_creation_le p o T)
+    blockOpNorm p o (creation σ T) ≤ blockNorm p o T :=
+  blockOpNorm_le p o (blockNorm_nonneg p o T) (blockNorm_creation_le p σ T)
 
 end ProductVacuum
 
