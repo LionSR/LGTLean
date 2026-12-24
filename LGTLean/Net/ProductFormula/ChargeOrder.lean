@@ -67,8 +67,8 @@ theorem IsEnergyStep.abs_sub_le {E h : κ → ℝ} {σ : ℝ} {T : Module.End �
   · rw [abs_mul, abs_pow]
     exact (mul_le_of_le_one_left (abs_nonneg _) (pow_le_one₀ (abs_nonneg _) h4)).trans h5
 
-/-- The numerical estimate for the weights. -/
-private theorem one_add_pow_le {p : ℕ} (hp : 1 ≤ p) {X : ℝ} (hX : 0 ≤ X) :
+/-- The numerical estimate for the weights: `(1 + 1 / (2 p (1 + X)))^p ≤ 1 + 1 / (1 + X)`. -/
+theorem one_add_inv_two_mul_pow_le {p : ℕ} (hp : 1 ≤ p) {X : ℝ} (hX : 0 ≤ X) :
     (1 + (2 * (p : ℝ) * (1 + X))⁻¹) ^ p ≤ 1 + (1 + X)⁻¹ := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
   set y : ℝ := (2 * (1 + X))⁻¹ with hy
@@ -165,7 +165,7 @@ private theorem norm_sub_formula_pow_le_of_pos (hσ : ∀ i, 0 < σ i) {l : List
   have hs4 : 4 ≤ s := by
     have : 1 * 1 ≤ (p : ℝ) * (1 + X) := by gcongr; linarith
     rw [hsdef]; linarith
-  have h1 := one_add_pow_le hp hX0
+  have h1 := one_add_inv_two_mul_pow_le hp hX0
   have hε : (2 * (p : ℝ) * (1 + X))⁻¹ = 2 / s := by rw [hsdef]; field_simp; norm_num
   have h2 : (1 + X)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
   have hs0 : 0 < s := by linarith
