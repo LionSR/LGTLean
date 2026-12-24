@@ -55,8 +55,7 @@ The file states no gauge theory and belongs in QICLean. The statement is not in 
 * `ManyBody.BlockSplitting.bimoduleCoeff_eq` — the recursion;
   `ManyBody.BlockSplitting.bimoduleCoeff_one`, `ManyBody.BlockSplitting.bimoduleCoeff_two`.
 * `ManyBody.BlockSplitting.bimoduleCoeff_eq_coeff` — the case `E = A`.
-* `ManyBody.BlockSplitting.exp_bimoduleGenerator_mem_graph`,
-  `ManyBody.BlockSplitting.exp_bimoduleGenerator_conj` — the transformation.
+* `ManyBody.BlockSplitting.exp_bimoduleGenerator_mem_graph` — the transformation.
 * `ManyBody.BlockSplitting.norm_bimoduleGenerator_le`,
   `ManyBody.BlockSplitting.norm_bimoduleGenerator_sub_sum_le` and the same for `K` — norms and
   truncation errors.
@@ -400,14 +399,6 @@ theorem hasSum_bimoduleSeries :
   change _ = snd (ε ^ n • P.squareZero.coeff _ n)
   rw [squareZero_coeff, snd_smul, snd_inr]
 
-theorem hasSum_bimoduleGenerator :
-    HasSum (fun n ↦ ε ^ n • P.prim (P.bimoduleCoeff V n)) (P.bimoduleGenerator V ε) :=
-  (P.prim.hasSum (P.hasSum_bimoduleSeries hV hP hv h hε)).congr_fun fun _ ↦ (map_smul _ _ _).symm
-
-theorem hasSum_bimoduleEffective :
-    HasSum (fun n ↦ ε ^ n • P.diag (P.bimoduleCoeff V n)) (P.bimoduleEffective V ε) :=
-  (P.diag.hasSum (P.hasSum_bimoduleSeries hV hP hv h hε)).congr_fun fun _ ↦ (map_smul _ _ _).symm
-
 /-- `‖Z‖ ≤ 2 v`. -/
 theorem norm_bimoduleSeries_le : ‖P.bimoduleSeries V ε‖ ≤ 2 * v := by
   obtain ⟨h1, h2⟩ := lift_hyp (A := A) hV hv
@@ -738,17 +729,6 @@ theorem isClosedDerivation_bimoduleDerivation (H₀ : E) :
 namespace BlockSplitting
 
 variable [CompleteSpace A] [CompleteSpace E] {q ℓ : ℝ} {H₀ : E}
-
-/-- **The Schrieffer–Wolff transformation in a bimodule**: for `H₀, V ∈ E` and
-`5 (1 + q) ℓ ‖V‖ |ε| ≤ 1`, `e^S (H₀ + ε V) = (H₀ + K) e^S` with `S ∈ A` and `K` in the range of
-`𝒟`. -/
-theorem exp_bimoduleGenerator_conj (P : BlockSplitting (bimoduleDerivation (A := A) H₀))
-    (hP : P.HasBounds q ℓ) {ε : ℂ} {V : E} (hε : 5 * (1 + q) * ℓ * ‖V‖ * ‖ε‖ ≤ 1) :
-    NormedSpace.exp (P.bimoduleGenerator (Pi.single 1 V) ε) • (H₀ + ε • V) =
-      MulOpposite.op (NormedSpace.exp (P.bimoduleGenerator (Pi.single 1 V) ε)) •
-        (H₀ + P.bimoduleEffective (Pi.single 1 V) ε) :=
-  mem_graph_bimoduleDerivation_iff.mp
-    (P.exp_bimoduleGenerator_smul_mem_graph hP hε (isClosedDerivation_bimoduleDerivation H₀))
 
 omit [NormedSpace ℂ E] [IsBoundedSMul A E] [IsBoundedSMul Aᵐᵒᵖ E] [IsScalarTower ℂ A E]
   [IsScalarTower ℂ Aᵐᵒᵖ E] [CompleteSpace E] in

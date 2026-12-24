@@ -31,7 +31,7 @@ formulas.
 These statements mention no gauge theory and belong in QICLean.
 
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`local.tex`, lines 1–80 (`k`-local Hamiltonians), and `theory.tex`, lines 268–291.
+`local.tex`, lines 1–57 (`k`-local Hamiltonians), and `theory.tex`, lines 269–290.
 
 ## Main results
 

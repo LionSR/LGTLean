@@ -46,8 +46,8 @@ This file mentions no gauge theory and belongs in QICLean.
 
 *Source.* Simulations with interlaced symmetry transformations are due to Tran, Su, Carney and
 Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315, who bound the error of the evolution
-operator, with norms of the whole Hamiltonian, and study local symmetries numerically
-(lines 722–850). The bounds here are not in the source.
+operator, with norms of the whole Hamiltonian (`lem:pf1finalbound`, lines 479–491), and study local
+symmetries numerically (lines 722–852). The bounds here are not in the source.
 -/
 
 open Finset NormedSpace LGT.PeriodicAverage

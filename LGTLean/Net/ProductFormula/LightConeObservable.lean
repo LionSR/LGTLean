@@ -57,7 +57,7 @@ is needed there. The distance is then that in a graph on the terms.
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`local-observable.tex` and `app.tex`, lines 199–310, for the question. The class of kernels `F` is
+`local-observable.tex` and `app.tex`, lines 198–317, for the question. The class of kernels `F` is
 that of Nachtergaele, Ogata and Sims, arXiv:math-ph/0603064. The bounds are not in these sources.
 
 ## Main results

@@ -9,7 +9,7 @@ import LGTLean.States.BasisOfNormalTensors
 # A canonical form with gauges, reduced to the left-canonical presentation
 
 Kull, Molnár, Zohar and Cirac write a tensor in canonical form in terms of a basis of normal
-tensors `A_j` as (`eq:BNTexpansion`, line 433)
+tensors `A_j` as (`eq:BNTexpansion`, line 430)
 
   `A^i = ⊕_j ⊕_q μ_{j,q} V_{j,q}⁻¹ A_j^i V_{j,q}`,
 
@@ -39,7 +39,7 @@ basis tensor.
 `SectorDecomposition.toTensor`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
-(line 403), `def:BNT` (line 424), `eq:BNTexpansion` (line 433) and `eq:BsBlockStructure`
+(lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 430) and `eq:BsBlockStructure`
 (lines 840–845).
 
 ## Main results
@@ -67,7 +67,7 @@ variable {P : SectorDecomposition α}
 
 /-- **The block-diagonal matrix `⊕_j ⊕_q Y_{j,q}`** over the copies of a sector decomposition,
 with the block structure of `P.toTensor`: the matrix `Y_{j,q}` sits on the copy `q` of the basis
-tensor `j`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` (line 433). -/
+tensor `j`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` (line 430). -/
 noncomputable def copyDiagonal (P : SectorDecomposition α)
     (Y : (p : Σ j, Fin (P.copies j)) → Matrix (Fin (P.basisDim p.1)) (Fin (P.basisDim p.1)) ℂ) :
     Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ :=
@@ -133,7 +133,7 @@ theorem copyDiagonal_conjTranspose
     fun s ↦ (Y (P.flatIndexEquiv.symm s) : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ))
 
 /-- **The invertible matrix `⊕_j ⊕_q V_{j,q}`** of invertible matrices `V_{j,q}`, the
-block-diagonal gauge of `eq:BNTexpansion` (arXiv:1708.00362v2, line 433). -/
+block-diagonal gauge of `eq:BNTexpansion` (arXiv:1708.00362v2, line 430). -/
 noncomputable def copyDiagonalGL (P : SectorDecomposition α)
     (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ) :
     GL (Fin P.totalDim) ℂ where
@@ -162,14 +162,14 @@ section CopySum
 /-- **The direct sum `⊕_j ⊕_q μ_{j,q} A_{j,q}`** of a tensor `A_{j,q}` for every copy of a
 sector decomposition, weighted by its weights: a tensor in canonical form in the sense of
 `def:CF` (arXiv:1708.00362v2, line 396), with the normal tensors grouped by their basis tensor as
-in `eq:BNTexpansion` (line 433). -/
+in `eq:BNTexpansion` (line 430). -/
 noncomputable def copySum (P : SectorDecomposition α)
     (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))) :
     MPTensor α (Fin P.totalDim) :=
   fun i ↦ copyDiagonal P fun p ↦ P.weight p.1 p.2 • A p i
 
 /-- With every copy equal to its basis tensor, `copySum` is the tensor of the sector
-decomposition: `eq:BNTexpansion` with `V_{j,q} = 1` (arXiv:1708.00362v2, line 433). -/
+decomposition: `eq:BNTexpansion` with `V_{j,q} = 1` (arXiv:1708.00362v2, line 430). -/
 theorem copySum_copyTensor (P : SectorDecomposition α) : copySum P (copyTensor P) = P.toTensor :=
   rfl
 
@@ -205,7 +205,7 @@ theorem sum_smul_copySum_eq_copyDiagonal_mul [Fintype α] {P : SectorDecompositi
 
 /-- **Multiplying the weights copy by copy.** The sector decomposition with the same basis
 tensors and multiplicities and the weights `μ_{j,q} ζ_{j,q}`: the phase `e^{iφ}` of `def:BNT`
-absorbed into the weight, as in `eq:BNTexpansion` (arXiv:1708.00362v2, lines 424–433). -/
+absorbed into the weight, as in `eq:BNTexpansion` (arXiv:1708.00362v2, lines 424–432). -/
 def mulWeights (P : SectorDecomposition α)
     (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0) : SectorDecomposition α where
   basisCount := P.basisCount
@@ -219,7 +219,7 @@ def mulWeights (P : SectorDecomposition α)
 
 /-- **A gauge on every copy is the block-diagonal gauge `⊕_j ⊕_q V_{j,q}`.** The direct sum
 `⊕_j ⊕_q μ_{j,q} V_{j,q}⁻¹ A_{j,q} V_{j,q}` is `W⁻¹ (⊕_j ⊕_q μ_{j,q} A_{j,q}) W` with
-`W = ⊕_j ⊕_q V_{j,q}`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` (line 433). -/
+`W = ⊕_j ⊕_q V_{j,q}`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` (line 430). -/
 theorem copySum_conj (P : SectorDecomposition α)
     (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)))
     (V : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ) (i : α) :
@@ -235,7 +235,7 @@ theorem copySum_conj (P : SectorDecomposition α)
 /-- **The phases absorbed into the weights.** The direct sum `⊕_j ⊕_q μ_{j,q} ζ_{j,q} B_j` of
 the basis tensors scaled by `ζ_{j,q}` is the tensor of the sector decomposition with weights
 `μ_{j,q} ζ_{j,q}`. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion`
-(line 433). -/
+(line 430). -/
 theorem copySum_smul_basis (P : SectorDecomposition α) (ζ : (Σ j, Fin (P.copies j)) → ℂ)
     (hζ : ∀ p, ζ p ≠ 0) :
     copySum P (fun p i ↦ ζ p • P.basis p.1 i) = (mulWeights P ζ hζ).toTensor := by
@@ -310,7 +310,7 @@ variable [Fintype α] {P : SectorDecomposition α}
 
 /-- **A canonical form written in a basis of normal tensors**,
 `A^i = ⊕_j ⊕_q μ_{j,q} A_{j,q}^i` with `A_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ B_j V_{j,q}`: the
-expansion `eq:BNTexpansion` of arXiv:1708.00362v2 (line 433) of the tensor `copySum P A` in the
+expansion `eq:BNTexpansion` of arXiv:1708.00362v2 (line 430) of the tensor `copySum P A` in the
 basis of normal tensors `B_j` of `P` (`def:BNT`, line 424). -/
 structure IsBNTExpansion (P : SectorDecomposition α)
     (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))) : Prop where
@@ -320,10 +320,10 @@ structure IsBNTExpansion (P : SectorDecomposition α)
   /-- The basis tensors are a basis of normal tensors of the copies (`def:BNT`, line 424). -/
   isBNT : IsBNT A P.basis
   /-- The copy `(j, q)` is a phase and gauge transform of the basis tensor `B_j`
-  (`eq:BNTexpansion`, line 433). -/
+  (`eq:BNTexpansion`, line 430). -/
   isPhaseGaugeOf : ∀ p, IsPhaseGaugeOf (A p) (P.basis p.1)
 
-/-- **The gauges and phases of the copies** in `eq:BNTexpansion` (arXiv:1708.00362v2, line 433):
+/-- **The gauges and phases of the copies** in `eq:BNTexpansion` (arXiv:1708.00362v2, line 430):
 `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` with `V_{j,q}` invertible and `|ζ_{j,q}| = 1`. -/
 structure IsCopyGauge (P : SectorDecomposition α)
     (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)))
@@ -342,20 +342,20 @@ theorem isCopyGauge_copyTensor (P : SectorDecomposition α) :
   ⟨fun _ ↦ by simp, fun _ _ ↦ by simp⟩
 
 /-- **A canonical form written in a left-canonical basis of normal tensors**: the expansion
-`eq:BNTexpansion` of arXiv:1708.00362v2 (line 433), with the basis tensors `B_j` in the gauge of
+`eq:BNTexpansion` of arXiv:1708.00362v2 (line 430), with the basis tensors `B_j` in the gauge of
 `eq:BsBlockStructure` (lines 840–845), where they are taken in canonical form II. -/
 structure IsLeftCanonicalBNTExpansion (P : SectorDecomposition α)
     (A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))) : Prop
     extends IsBNTExpansion P A where
   /-- The basis tensors are left-canonical, `Σ_i (B_j^i)† B_j^i = 1`: the trace preservation of
-  canonical form II (`def:CFII`, line 403) in which `eq:BsBlockStructure` takes them. -/
+  canonical form II (`def:CFII`, lines 404–406) in which `eq:BsBlockStructure` takes them. -/
   basis_left_canonical : ∀ j, IsLeftCanonical (P.basis j)
 
 namespace IsBNTExpansion
 
 /-- **The gauges and phases of a canonical form.** Every copy is
 `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` with an invertible `V_{j,q}` and `|ζ_{j,q}| = 1`.
-Source: arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion` (line 433). -/
+Source: arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion` (line 430). -/
 theorem exists_gauge_phase (h : IsBNTExpansion P A) : ∃ V ζ, IsCopyGauge P A V ζ := by
   choose hdim X ζ hζ hX using h.isPhaseGaugeOf
   refine ⟨fun p ↦ (X p)⁻¹, ζ, hζ, fun p i ↦ ?_⟩
@@ -364,7 +364,7 @@ theorem exists_gauge_phase (h : IsBNTExpansion P A) : ∃ V ζ, IsCopyGauge P A 
 /-- **A gauge of the basis tensors keeps the expansion.** If `B'_j = G_j B_j G_j⁻¹` are normal,
 the `B'_j` are a basis of normal tensors of the same copies, and every copy is a phase and gauge
 transform of its `B'_j`. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem withBasis_of_gaugeEquiv (h : IsBNTExpansion P A)
     (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
     (hB' : ∀ j, IsNormalTensor (B' j)) (hG : ∀ j, GaugeEquiv (P.basis j) (B' j)) :
@@ -381,10 +381,10 @@ theorem withBasis_of_gaugeEquiv (h : IsBNTExpansion P A)
 
 /-- **Every canonical form has a left-canonical basis.** The basis tensors of a canonical form
 written in a basis of normal tensors can be gauged, `B'_j = G_j B_j G_j⁻¹`, to left-canonical
-normal tensors, with the same copies: canonical form II for the basis (`def:CFII`, line 403),
+normal tensors, with the same copies: canonical form II for the basis (`def:CFII`, lines 404–406),
 reached by the trace-preserving Perron gauge of a normal tensor
-(`MPTensor.IsNormalTensor.exists_tpGauge`). Source: arXiv:1708.00362v2, `def:CFII` (line 403),
-`prop:wlogCF` (line 410), `def:BNT` (line 424) and `eq:BNTexpansion` (line 433). -/
+(`MPTensor.IsNormalTensor.exists_tpGauge`). Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406),
+`prop:wlogCF` (line 409), `def:BNT` (line 424) and `eq:BNTexpansion` (line 430). -/
 theorem exists_leftCanonical (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))),
       (∀ j, GaugeEquiv (P.basis j) (B' j)) ∧
@@ -417,7 +417,7 @@ theorem isLeftCanonicalBNTPresentation (h : IsLeftCanonicalBNTExpansion P A) :
 presentation with the same basis tensors and multiplicities, the weights multiplied by the
 phases of the copies: the block-diagonal gauge `W = ⊕_j ⊕_q V_{j,q}` conjugates the tensor of the
 presentation into `A`. Source: arXiv:1708.00362v2, `eq:BNTexpansion` and the expansion of the
-matrix product vector below it (lines 433–437), `eq:BsBlockStructure` (lines 840–845). -/
+matrix product vector below it (lines 430–436), `eq:BsBlockStructure` (lines 840–845). -/
 theorem exists_presentation_mpv_eq (h : IsLeftCanonicalBNTExpansion P A) :
     ∃ (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0),
       IsLeftCanonicalBNTPresentation (mulWeights P ζ hζ) ∧
@@ -447,8 +447,8 @@ end IsLeftCanonicalBNTExpansion
 /-- **The matrix product vectors of a canonical form in any basis of normal tensors** are those
 of a left-canonical presentation whose basis tensors are gauges `B'_j = G_j B_j G_j⁻¹` of the
 basis tensors `B_j`, with the same multiplicities and the weights multiplied by the phases of
-the copies. Source: arXiv:1708.00362v2, `def:CFII` (line 403), `def:BNT` (line 424) and
-`eq:BNTexpansion` with the expansion of the matrix product vector below it (lines 433–437). -/
+the copies. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `def:BNT` (line 424) and
+`eq:BNTexpansion` with the expansion of the matrix product vector below it (lines 430–436). -/
 theorem IsBNTExpansion.exists_presentation_mpv_eq (h : IsBNTExpansion P A) :
     ∃ (B' : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (ζ : (Σ j, Fin (P.copies j)) → ℂ) (hζ : ∀ p, ζ p ≠ 0),
@@ -461,7 +461,7 @@ theorem IsBNTExpansion.exists_presentation_mpv_eq (h : IsBNTExpansion P A) :
   exact ⟨B', ζ, hζ, hG, hP, hmpv⟩
 
 /-- **The left-canonical presentation is a canonical form with all `V_{j,q} = 1`.** Source:
-arXiv:1708.00362v2, `eq:BNTexpansion` (line 433) and `eq:BsBlockStructure` (lines 840–845). -/
+arXiv:1708.00362v2, `eq:BNTexpansion` (line 430) and `eq:BsBlockStructure` (lines 840–845). -/
 theorem isLeftCanonicalBNTExpansion_copyTensor
     (h : IsLeftCanonicalBNTPresentation P) : IsLeftCanonicalBNTExpansion P (copyTensor P) where
   basisCount_pos := h.basisCount_pos

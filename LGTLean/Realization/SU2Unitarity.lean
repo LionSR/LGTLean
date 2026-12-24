@@ -11,8 +11,10 @@ import LGTLean.Realization.SU2Normalization
 In the representation basis the link space of `SU(2)` is `⊕_J V_J ⊗ V_J^*` with orthonormal
 bases `|J M M'⟩`, and the reverse link variable is the adjoint of the link variable,
 `U'_{mm'} = (U_{m'm})†`; with the invertibility of `LGT.SU2Irreps.normCoupling_isInvertible`
-this is the unitarity `Σ_m U†_{m'm} U_{mm''} = δ_{m'm''}` of the untruncated link
-(arXiv:1409.3085v2, Proposition 3 and lines 460–493; arXiv:1503.02312v2, lines 2199–2251).
+this is the unitarity `Σ_m U†_{m'm} U_{mm''} = δ_{m'm''}` of the untruncated link. The link
+variable is that of arXiv:1409.3085v2, Proposition 3, lines 458–483, and arXiv:1503.02312v2,
+lines 2199–2251; the first source uses the unitarity only by contrast with the truncated link
+(line 570).
 
 Spin `J/2` is realized on the homogeneous polynomials of degree `J`, whose monomials `x^α` are
 orthogonal for the Fischer inner product `⟨x^α, x^β⟩ = α! δ_{αβ}`; the bases `x^α / √α!` are

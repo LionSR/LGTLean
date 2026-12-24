@@ -25,7 +25,7 @@ weights are nonzero and there is a basis tensor, the library's conventions. See
 
 Source: arXiv:1708.00362v2, Theorem `thm:TrivTensorTrans` (line 757, proof at lines 1643–1645),
 through Lemma `lem:BAAAA_CFequ` (line 1367), `def:BNT` (line 424) and `eq:BNTexpansion`
-(line 433); the remark at line 1648 notes that `Θ` may be any operator.
+(line 430); the remark at line 1648 notes that `Θ` may be any operator.
 
 ## Main results
 
@@ -80,7 +80,7 @@ variable {α : Type*} [Fintype α] {P : SectorDecomposition α}
 If the matrix product vectors of a tensor in canonical form, written in a basis of normal tensors
 `A_j`, are invariant under `Θ` acting on the first site, for every length, then
 `Σ_{i'} Θ_{i i'} A_k^{i'} = A_k^i` for every basis tensor `A_k`. Source: arXiv:1708.00362v2,
-`thm:TrivTensorTrans` (line 757) and `eq:BNTexpansion` (line 433). -/
+`thm:TrivTensorTrans` (line 757) and `eq:BNTexpansion` (line 430). -/
 theorem basis_twisted_eq_of_site_invariant (hE : IsBNTExpansion P A) (Θ : Matrix α α ℂ)
     (h : ∀ (L : ℕ) (σ : Fin (L + 1) → α),
       ∑ j, Θ (σ 0) j * mpv (copySum P A) (Function.update σ 0 j) = mpv (copySum P A) σ)
@@ -96,7 +96,7 @@ theorem basis_twisted_eq_of_site_invariant (hE : IsBNTExpansion P A) (Θ : Matri
 vectors of `A = ⊕_j ⊕_q μ_{j,q} e^{iφ_{j,q}} V_{j,q}⁻¹ A_j V_{j,q}`, written in a basis of normal
 tensors `A_j`, are invariant under `Θ` acting on the first site, for every length, then `Θ`
 fixes the tensor: `Σ_{i'} Θ_{i i'} A^{i'} = A^i`. Source: arXiv:1708.00362v2,
-`thm:TrivTensorTrans` (line 757) and `eq:BNTexpansion` (line 433). -/
+`thm:TrivTensorTrans` (line 757) and `eq:BNTexpansion` (line 430). -/
 theorem copySum_twisted_eq_of_site_invariant (hE : IsBNTExpansion P A)
     (Θ : Matrix α α ℂ)
     (h : ∀ (L : ℕ) (σ : Fin (L + 1) → α),

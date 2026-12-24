@@ -102,7 +102,7 @@ theorem linkMatterCtrl_mul (c : X → G) (f f' : G → Matrix M M 𝕜) :
 variable (X) in
 /-- **The interaction of the control with the matter**, `𝒰̃_W = Σ_h f(h) ⊗ |h̃⟩⟨h̃|` on the system
 `X × M` and the control `G`: on `|x⟩|μ⟩|h̃⟩` it acts as `f(h)` on the matter. Source:
-arXiv:1607.08121, lines 689–692. -/
+arXiv:1607.08121, lines 688–690. -/
 def ancillaCtrl (f : G → Matrix M M 𝕜) : Matrix ((X × M) × G) ((X × M) × G) 𝕜 :=
   ∑ h, ((1 : Matrix X X 𝕜) ⊗ₖ f h) ⊗ₖ diagonal (Pi.single h 1)
 

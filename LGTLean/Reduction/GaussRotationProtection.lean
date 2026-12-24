@@ -50,10 +50,10 @@ the states that are invariant at `v`; then `R` commutes with every gauge-invaria
 not a gauge transformation (`LGTLean.Models.FiniteGroupFermion.GaussRotation`).
 
 Source for the scheme: Tran, Su, Carney and Taylor, arXiv:2006.16248 (`main-arxiv.tex`),
-lines 722–850. One repeated transformation is their "uniform" choice `φ_{k,i} = k φ_{1,i}` of the
+lines 722–852. One repeated transformation is their "uniform" choice `φ_{k,i} = k φ_{1,i}` of the
 angles at the sites (line 844), with random `φ_{1,i}`; in a numerical simulation of the Schwinger
 model on 4 sites the leakage out of the physical subspace stays bounded for the angles in `U(1)`
-(lines 848–849). The source gives no bound; here the angles are the multiples `2 π a_v / M`. The
+(line 848). The source gives no bound; here the angles are the multiples `2 π a_v / M`. The
 proof uses the periodic drives of Else, Bauer and Nayak, arXiv:1607.05277.
 
 ## Main results

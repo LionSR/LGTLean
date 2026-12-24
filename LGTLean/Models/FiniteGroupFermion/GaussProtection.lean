@@ -40,10 +40,11 @@ J(κ) = g e^{2 κ} (ε + 2 t d_U) + e^κ μ + p e^{s κ} β d_U + b e^{r κ} δ
 `s` vertices pass through it, and it lies in at most `b` of the sets `T_j`, which have at most `r`
 vertices, and `ε`, `μ`, `β`, `t`, `δ` bound `‖Π_e‖`, `‖M_v‖`, `|β_p|`, `|t_e|` and `‖W_j‖`.
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254, for the
-gauge groups `U(1)` and `ℤ₂` in one dimension. The case of a finite nonabelian group, with
-the projections in place of the generators, is not in the source. The Hamiltonian is that of
-arXiv:1607.08121, lines 389–425, and arXiv:1804.02082, lines 150–188.
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280, for
+commuting generators, with a `U(1)` model in one dimension as the example and a remark on `ℤ₂`. The
+case of a finite nonabelian group, with the projections in place of the generators, is not in the
+source. The Hamiltonian is that of arXiv:1607.08121, lines 381–425, and arXiv:1804.02082, lines
+150–188.
 
 ## Main definitions
 
@@ -363,7 +364,7 @@ theorem isFermionSystem_latticeSystem (c : G →* ℂˣ) (π : V → ZMod 2) :
 
 /-- **Fermions with several colours in a unitary representation of any finite group**, on any
 lattice, with any characters `χ_v` for the static charges of the vertices, such as the staggered
-charges `1` and `det D⁻¹` of arXiv:1607.08121, lines 180–205. The group need not be abelian and
+charges `1` and `det D⁻¹` of arXiv:1607.08121, lines 189–205. The group need not be abelian and
 the representation need not be irreducible. -/
 theorem isFermionSystem_basisMatter {n : Type*} [Fintype n] [LinearOrder n]
     {D : G →* Matrix n n ℂ} (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (χ : V → G →* ℂˣ) :

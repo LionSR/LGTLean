@@ -290,7 +290,7 @@ theorem mem_elementaryABlocks_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
 /-- **Proposition `lem:WigEckClassA` as printed**, for unitary `X`: the decomposition is that of
 `\overline{X} ⊗ Y`, and `A^M_{mn} = Σ_{J ∈ 𝔍₀} α_J U_{(M,J),(m,n)}`. Source: arXiv:1708.00362v2,
 `lem:WigEckClassA` (line 1200, proof at lines 2320–2336); the representations of the source are
-unitary (lines 457–463). -/
+unitary (lines 459–463). -/
 theorem mem_elementaryABlocks_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction Θ)
     (hXu : ∀ g, (X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)
     (E : IsotypicDecomposition Θ

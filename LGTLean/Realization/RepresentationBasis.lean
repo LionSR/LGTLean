@@ -253,7 +253,7 @@ def Urev (m m' : n) : Module.End ℂ (Space d) :=
   blockOp C.nbr (C.φ' m') (C.ψ' m)
 
 /-- **The link in the representation basis is a gauge link**: the transformation laws hold
-because they hold for every pair of blocks. Source: arXiv:1409.3085v2, lines 460–493 and
+because they hold for every pair of blocks. Source: arXiv:1409.3085v2, lines 458–493 and
 569–573. -/
 def gaugeLink : GaugeLink Dj (Module.End ℂ (Space d)) where
   left := (leftHom D).toHomUnits

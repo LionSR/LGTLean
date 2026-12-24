@@ -33,9 +33,9 @@ The matter of the general statement is any system of fermions on the configurati
 `λ_E Σ_e Π_e + M Σ_v (-1)^v N_v + Σ_□ (λ_B Tr U_□ + h.c.) + Σ_e (λ_GM ψ†_x U_e ψ_y + h.c.)` with
 several colours.
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254, for the
-gauge groups `U(1)` and `ℤ₂` in one dimension. The Hamiltonian is that of arXiv:1607.08121,
-lines 389–425, and arXiv:1804.02082, lines 150–188.
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280, for
+commuting generators, with a `U(1)` model in one dimension as the example and a remark on `ℤ₂`. The
+Hamiltonian is that of arXiv:1607.08121, lines 381–425, and arXiv:1804.02082, lines 150–188.
 
 ## Main definitions
 
@@ -174,7 +174,7 @@ hypercubic torus**: the electric term `λ_E Π` on every link, the staggered mas
 `M (-1)^{Σ_i x_i} Σ_a ψ†_a ψ_a` on every vertex, the plaquettes in both orientations with couplings
 `λ_B` and `λ̄_B`, and the hopping `λ_GM ψ†_x U ψ_{x+μ̂} + h.c.` along every link, for a
 representation `D` of `G` and characters `χ_v` for the static charges. Source: arXiv:1607.08121,
-lines 389–425. -/
+lines 381–425. -/
 def colourHypercubicModel :
     (GroupElement.matrixSystem (hypercubicTorus L d) fun v ↦ basisMatter D (χ v)).KogutSusskind
       (HypercubicPlaquetteIndex L d) (((Fin d → ZMod L) × Fin d) × Bool) :=

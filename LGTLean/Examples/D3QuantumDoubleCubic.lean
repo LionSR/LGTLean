@@ -78,7 +78,7 @@ theorem finrank_quantumDoubleGroundSpace_cubic :
 
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `D₃` on the cubic torus**,
 in the two-dimensional representation and for `β > 0`, has energy `-12 β L³` and dimension `21`.
-Source of the Hamiltonian: arXiv:1804.02082, line 155, and arXiv:1409.3085v2, lines 585–605. -/
+Source of the Hamiltonian: arXiv:1804.02082, line 155, and arXiv:1409.3085v2, lines 586–605. -/
 theorem finrank_physical_inf_eigenspace_magneticHamiltonian_cubic {β : ℝ} (hβ : 0 < β) :
     Module.finrank ℂ ↥((GroupElement.pureSystem (𝕜 := ℂ) rep (hypercubicTorus L 3)).physical ⊓
       Module.End.eigenspace (M := GroupElement.PureState ℂ (DihedralGroup 3) (Fin 3 → ZMod L)

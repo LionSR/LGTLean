@@ -40,7 +40,8 @@ identity. The static dressing `Y` is not: it is compared with the identity on `B
 
 * `prop: local approx`, line 736, states the first bound as `K(O) e^{-r n_*} (t + K'(O))^{d + 1}`
   for `t ∈ T ℕ`, with unspecified constants independent of `ν`. It is correct, and the constants
-  are explicit here; they do not depend on the number of sites, on which the source is silent.
+  are explicit here; they do not depend on the number of sites, as the source also requires of its
+  constants `K` (line 684).
 * The theorem of lines 838–848 states the third bound as `K₃(O) / ν` up to the time `e^{r₁ n_*}`.
   With a constant independent of the volume this is false already for `t` of the order `ν`. The
   factor `L(t) ~ t^d` in front of `1 / λ` is what the argument gives, and in one dimension the
@@ -51,7 +52,7 @@ identity. The static dressing `Y` is not: it is compared with the identity on `B
 
 The regions of the terms of `H` belong to a family `P` closed under unions of regions that meet,
 and the weight `ω` varies slowly on `P` (`ManyBody.IsSlowWeight`); in the source these are the
-connected regions of `ℤ^d`, lines 655–675. This file mentions no gauge theory and belongs in
+connected regions of `ℤ^d`, lines 656–673. This file mentions no gauge theory and belongs in
 QICLean.
 
 ## Main results
@@ -235,7 +236,7 @@ include hκ' h hn hν hHf hH hHs hU hω hμ hP hPu hB
 
 /-- **A local observable in the dressed frame** under a drive: at every time
 `‖(Y U)* B (Y U) - τ̂_t(B)‖ ≤ 2 |t| ‖B‖ 2^{-n} ‖V‖_{κ₀} L(t)`. Compare arXiv:1509.05386,
-`eq: integrals`, line 1212. -/
+`eq: integrals`, line 1210. -/
 theorem norm_conj_dressing_mul_sub_flow_le (t : ℝ) :
     ‖star (dressing hT hcl H Λ n t * U t) * B * (dressing hT hcl H Λ n t * U t) -
         flow (totalOn Λ (effectivePot hT hcl H n)) t B‖ ≤
@@ -303,7 +304,7 @@ theorem norm_conj_evolution_sub_flow_le (k : ℤ) :
 
 /-- **The evolution of a local observable under a drive, at every time**: for `ν ≥ n ν₀`,
 `‖U(t)* B U(t) - e^{it D̂} B e^{-it D̂}‖ ≤
-  2 ‖B‖ ‖V‖_{κ₀} (T |S₀| + |t| 2^{-n} L(t))`. Compare arXiv:1509.05386, lines 748–752. -/
+  2 ‖B‖ ‖V‖_{κ₀} (T |S₀| + |t| 2^{-n} L(t))`. Compare arXiv:1509.05386, lines 750–751. -/
 theorem norm_conj_sub_flow_le (t : ℝ) :
     ‖star (U t) * B * U t - flow (totalOn Λ (effectivePot hT hcl H n)) t B‖ ≤
       2 * ‖B‖ * localNorm κ₀ (oscillatingPot H) *

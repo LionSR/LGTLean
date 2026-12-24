@@ -42,7 +42,7 @@ steps `N`.
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* The truncation error and the error of product formulas are those of arXiv:2110.06942 and
-arXiv:1912.08854; the third term is, for example, the one of arXiv:2007.00668, lines 197–281. The
+arXiv:1912.08854; the third term is, for example, the one of arXiv:2007.00668, lines 197–280. The
 three are not combined in these sources.
 -/
 

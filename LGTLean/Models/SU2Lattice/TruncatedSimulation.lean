@@ -33,7 +33,7 @@ between neighbouring spins, linear in `Λ`. With Suzuki's formulas the error is 
 `docs/paper-gaps/su2_monomial_coupling.tex`.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-593–684 (the `SU(2)` theory) and 1095–1150 (its simulation, by another algorithm and with
+593–684 (the `SU(2)` theory) and 1094–1135 (its simulation, by another algorithm and with
 asymptotic constants). The source has no bound of this form for a lattice gauge theory.
 -/
 

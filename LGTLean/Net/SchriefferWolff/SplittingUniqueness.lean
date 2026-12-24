@@ -15,7 +15,7 @@ Let `δ` be a closed derivation of a complete normed algebra with a reduced spli
 `δ(e^S) = e^S V - K e^S` with `K` in the range of `𝒟`
 
 (`ManyBody.BlockSplitting.existsUnique`); for `δ = [H₀, ·]` this is
-`e^S (H₀ + V) e^{-S} = H₀ + K` (`ManyBody.BlockSplitting.existsUnique_conj`). The number of blocks
+`e^S (H₀ + V) e^{-S} = H₀ + K` (`ManyBody.mem_graph_innerDerivation_iff`). The number of blocks
 is arbitrary. If only `L 𝒟 = 0` is known, the statement holds with `L (δ S) = S` in place of
 `𝒟 S = 0` (`ManyBody.BlockSplitting.existsUnique_of_prim_diag`); this form has a meaning also when
 `δ` has its values in a bimodule.
@@ -37,7 +37,7 @@ for two blocks, Bravyi, DiVincenzo and Loss, arXiv:1105.0675, `longSWpaper_v5.te
 ## Main results
 
 * `ManyBody.BlockSplitting.eq_of_mem_graph` — uniqueness.
-* `ManyBody.BlockSplitting.existsUnique`, `ManyBody.BlockSplitting.existsUnique_conj`.
+* `ManyBody.BlockSplitting.existsUnique` — existence and uniqueness.
 * `ManyBody.BlockSplitting.mul_mem_graph`, `ManyBody.BlockSplitting.mem_range_diag` — the other
   block-diagonalizations.
 -/
@@ -437,35 +437,6 @@ theorem _root_.ManyBody.mem_graph_innerDerivation_iff {H₀ T V K : A} :
     (T, T * V - K * T) ∈ (innerDerivation H₀).graph ↔ T * (H₀ + V) = (H₀ + K) * T := by
   rw [mem_graph_innerDerivation, Ring.lie_def, mul_add, add_mul, sub_eq_sub_iff_add_eq_add,
     add_comm (T * V), eq_comm]
-
-private theorem conj_sub_iff {H₀ V S K : A} :
-    (NormedSpace.exp S, NormedSpace.exp S * V - K * NormedSpace.exp S) ∈
-        (innerDerivation H₀).graph ↔
-      K = NormedSpace.exp S * (H₀ + V) * NormedSpace.exp (-S) - H₀ := by
-  have h1 := exp_neg_mul_exp S
-  have h2 := exp_neg_mul_exp (-S)
-  rw [neg_neg] at h2
-  rw [mem_graph_innerDerivation_iff]
-  constructor
-  · intro h
-    rw [h, mul_assoc, h1, mul_one, add_sub_cancel_left]
-  · rintro rfl
-    rw [add_sub_cancel, mul_assoc, h2, mul_one]
-
-/-- **Existence and uniqueness of the Schrieffer–Wolff generator for an element `H₀`**: for
-`5 (1 + q) ℓ ‖V‖ ≤ 1` there is exactly one `S` with `𝒟 S = 0` and `‖S‖ ≤ 1 / (2 (1 + q))` such that
-`e^S (H₀ + V) e^{-S} - H₀` is in the range of `𝒟`. -/
-theorem existsUnique_conj {H₀ : A} {P : BlockSplitting (innerDerivation H₀)} (hP : P.IsReduced)
-    (hB : P.HasBounds q ℓ) {V : A} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1) :
-    ∃! S : A, P.diag S = 0 ∧ ‖S‖ ≤ 1 / (2 * (1 + q)) ∧
-      NormedSpace.exp S * (H₀ + V) * NormedSpace.exp (-S) - H₀ ∈ Set.range P.diag := by
-  refine (existsUnique_congr fun S ↦ ?_).mp
-    (existsUnique hP (isClosedDerivation_inner H₀) hB hV)
-  constructor
-  · rintro ⟨⟨-, h1, h2⟩, K, hK, h3⟩
-    exact ⟨h1, h2, conj_sub_iff.mp h3 ▸ hK⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨⟨⟨_, mem_graph_innerDerivation.mpr rfl⟩, h1, h2⟩, _, h3, conj_sub_iff.mpr rfl⟩
 
 /-! ### The other block-diagonalizations -/
 

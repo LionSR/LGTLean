@@ -21,7 +21,7 @@ algebra of bounded operators on `L²(G)` (`LGT.CompactGroup.gaugeLink`):
 In the representation basis `|j m n⟩ = √(dim j) D^j_{mn}` its matrix elements are Haar integrals of
 three matrix coefficients (`LGT.CompactGroup.IrrepFamily.inner_U_repState`), and the
 Clebsch–Gordan series evaluates them: **Proposition 3** of arXiv:1409.3085v2 (equation `Uj`, lines
-460–483),
+458–483),
 `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J / dim K) Σ_α ⟨J M j m | K N α⟩ ⟨K N' α | J M' j m'⟩`,
 for every compact group (`LGT.CompactGroup.IrrepFamily.inner_U_repState_eq_sum`).
 
@@ -295,7 +295,7 @@ variable [Group G] [IsTopologicalGroup G] [IsProbabilityMeasure μ] [μ.IsMulLef
   {n : Type*} [Fintype n] [DecidableEq n] (Dj : G →* Matrix n n ℂ) (hDj : Continuous Dj)
 
 /-- **The link variable in the representation basis** (arXiv:1409.3085v2, Proposition 3, the matrix
-element from which the proof starts, lines 469–474, with the Haar measure of mass one):
+element from which the proof starts, lines 470–478, with the Haar measure of mass one):
 `⟨K N N'| U^j_{mm'} |J M M'⟩ =
 √(dim J) √(dim K) ∫ conj D^K_{NN'}(g) D^j_{mm'}(g) D^J_{MM'}(g) dμ(g)`. -/
 theorem inner_U_repState (m m' : n) (J K : ι) (M M' : d J) (N N' : d K) :

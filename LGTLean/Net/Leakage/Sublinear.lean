@@ -13,7 +13,7 @@ Let `W` be symmetric, change a quantum number by at most one, and have norm at m
 `χ (n + 1)^r`, `0 ≤ r < 1`, on the subspace `F n` of quantum numbers at most `n`; let `V` be the
 unitary group of a part `H_R` that preserves the quantum number. This is the common structure
 `eq:conditions_ham_general` of Tong, Albert, McClean, Preskill and Su (arXiv:2110.06942,
-`main_quantum.tex`, lines 600–610), with `r = 1/2` for a bosonic mode and `r = 0` for a gauge link.
+`main_quantum.tex`, lines 598–609), with `r = 1/2` for a bosonic mode and `r = 0` for a gauge link.
 The hypotheses determine the evolution `U` (`ManyBody.UnitaryFlow.exists_isEvolution_rpow`), and
 the leakage out of `F (k + m)` of a state of `F k` is bounded as follows, `M = m + 1` being the
 least number of steps that leave `F (k + m)`.
@@ -23,13 +23,13 @@ least number of steps that leave `F (k + m)`.
   leakage is at most `1 / (2^{M-1} (M!)^{1-r})`.
 * `ManyBody.UnitaryFlow.IsEvolution.leakage_long_time` — for all times with
   `e² χ |t| ≤ (k + M)^{1-r} - k^{1-r}` the leakage is at most `2 e^{-M}`. This is an explicit form
-  of theorem `thm:long_time_bound2` of the source (lines 897–904), whose bound is
+  of theorem `thm:long_time_bound2` of the source (lines 898–904), whose bound is
   `poly · exp(-Ω((Λ^{1-r} - Λ₀^{1-r}) / (2 (1-r) χ t + 1)))` with unspecified polynomial and
   constant: the threshold has the same form, no prefactor is lost, and the exponent
   `M = Λ - Λ₀` is at least `Λ^{1-r} - Λ₀^{1-r}`.
 
 Both are read off from one Dyson expansion valid at all times. The source instead divides the time
-into short pieces; its theorem `thm:long_time_bound` (lines 825–833) is false for `r > 0` as
+into short pieces; its theorem `thm:long_time_bound` (lines 825–836) is false for `r > 0` as
 printed, see `LGTLean.Net.Leakage.Counterexample` and
 `docs/paper-gaps/tamps22_long_time_leakage.tex`.
 
@@ -264,7 +264,7 @@ theorem leakage_short_time (h : IsEvolution F V W U) (hmono : Monotone F)
   field_simp
 
 /-- **Long-time leakage bound**, an explicit form of `thm:long_time_bound2` of arXiv:2110.06942
-(lines 897–904). For all times with `e² χ |t| ≤ (k + m + 1)^{1-r} - k^{1-r}`, a state of quantum
+(lines 898–904). For all times with `e² χ |t| ≤ (k + m + 1)^{1-r} - k^{1-r}`, a state of quantum
 number at most `k` has, after the time `t`, a part of norm at most `2 e^{-(m+1)}` of quantum number
 larger than `k + m`. -/
 theorem leakage_long_time (h : IsEvolution F V W U) (hmono : Monotone F)

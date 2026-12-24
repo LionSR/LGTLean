@@ -23,7 +23,7 @@ form, `A = ⊕_j ⊕_q μ_{j,q} A_j` with a basis of normal tensors `A_j`, prese
   permutation `β` of the basis tensors with `U · A_k = ζ X A_{β k} X⁻¹`, `β` preserving the
   multiplicities, and the weights of `A_k` those of `A_{β k}` up to a phase and a permutation of
   the copies (`exists_perm_gaugePhaseEquiv_of_rotatePhysical`). This is the corrected form of
-  Corollary `thm:GlobalSymmUnitary` (lines 1486–1520): the permutation acts on the `q` blocks as
+  Corollary `thm:GlobalSymmUnitary` (lines 1488–1520): the permutation acts on the `q` blocks as
   well, and phases remain (`docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`).
 * **A connected group.** If `G` is a preconnected topological group (the source: a connected
   Lie group, line 1247) acting continuously by unitaries `Θ(g)`, both the permutation and the
@@ -34,18 +34,18 @@ form, `A = ⊕_j ⊕_q μ_{j,q} A_j` with a basis of normal tensors `A_j`, prese
   `exists_projectiveRepresentation_of_global_invariant_of_connected`.
 
 The source proves that the permutation is a representation of `G` (`lem:PiIsRep`, lines
-1551–1590) and uses smoothness of `g ↦ Π(g)` (line 1588) to conclude that it is trivial. Here
+1551–1589) and uses smoothness of `g ↦ Π(g)` (line 1588) to conclude that it is trivial. Here
 continuity of `Θ` suffices; the permutation is shown constant directly, without first showing that
 it is a homomorphism. The source does not remove the phases `e^{iφ_j(g)}` of
 `prop:similarBNTs` (line 1450); they are shown here to be `N₁`-th roots of unity for a length
 `N₁` with nonvanishing coefficient `Σ_q μ_{j,q}^{N₁}`, hence constant, hence one.
 
 The different blocks `X_j` may have different multipliers, so `X = ⊕_j ⊕_q X_j` is not itself a
-projective representation; the source states the projective property for each `X_j` (line 1257).
+projective representation; the source states the projective property for each `X_j` (line 1263).
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Theorem `thm:GlobalSymmVirtTrans`
-(lines 1246–1263, proof at lines 1530–1607), Corollary `thm:GlobalSymmUnitary` (lines
-1486–1520), `prop:similarBNTs` (line 1450), `eq:XStruct2` (line 1259).
+(lines 1246–1264, proof at lines 1530–1607), Corollary `thm:GlobalSymmUnitary` (lines
+1488–1520), `prop:similarBNTs` (line 1450), `eq:XStruct2` (line 1260).
 
 ## Main results
 
@@ -70,7 +70,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 /-- A unitary rotation of the physical index preserves normality: irreducibility is preserved
 (`MPSTensor.isIrreducibleFamily_rotatePhysical`) and the transfer map is unchanged
 (`MPSTensor.transferMap_rotatePhysical`). Source: arXiv:1708.00362v2, `prop:KrusMix` (line 498);
-used in the proof of `thm:GlobalSymmUnitary` (line 1513). -/
+used in the proof of `thm:GlobalSymmUnitary` (line 1517). -/
 theorem isNormalTensor_rotatePhysical {A : MPTensor α (Fin D)} (hA : IsNormalTensor A)
     {U : Matrix α α ℂ} (hU : U ∈ unitaryGroup α ℂ) : IsNormalTensor (rotatePhysical U A) := by
   have hU' : U * Uᴴ = 1 := mem_unitaryGroup_iff.mp hU
@@ -126,7 +126,7 @@ variable {d D : ℕ}
 /-- **The rotated presentation.** If `A` is presented by a basis of normal tensors `A_j` and `U`
 is unitary, then `U · A` is presented by the basis tensors `U · A_j`, with the same
 multiplicities and weights. Source: arXiv:1708.00362v2, proof of `thm:GlobalSymmUnitary`
-(lines 1513–1515), via `prop:KrusMix` (line 498). -/
+(lines 1512–1518), via `prop:KrusMix` (line 498). -/
 theorem isBNTSectorPresentation_rotatePhysical {A : MPSTensor d D}
     {P : SectorDecomposition (Fin d)} (hP : IsBNTSectorPresentation A P)
     {U : Matrix (Fin d) (Fin d) ℂ} (hU : U ∈ unitaryGroup (Fin d) ℂ) :
@@ -154,9 +154,9 @@ presented by a basis of normal tensors `A_j` with weights `μ_{j,q}`, then there
 * the same number of copies of `A_k` and `A_{β k}`,
 * `μ_{k,q} = ζ'_k⁻¹ μ_{β k, τ_k q}` for a phase `ζ'_k` and a bijection `τ_k` of the copies.
 
-The source's statement (lines 1486–1511), with no phases and `Π` permuting only the `j` blocks,
+The source's statement (lines 1488–1508), with no phases and `Π` permuting only the `j` blocks,
 fails (`docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`); this is the statement its proof
-(lines 1513–1515) gives. Source: arXiv:1708.00362v2, `thm:GlobalSymmUnitary` and
+(lines 1510–1520) gives. Source: arXiv:1708.00362v2, `thm:GlobalSymmUnitary` and
 `prop:similarBNTs` (line 1450). -/
 theorem exists_perm_gaugePhaseEquiv_of_rotatePhysical {A : MPSTensor d D}
     {P : SectorDecomposition (Fin d)} (hP : IsBNTSectorPresentation A P)
@@ -208,7 +208,7 @@ variable {d D : ℕ} {G : Type} [Group G] [TopologicalSpace G] [PreconnectedSpac
 /-- **No permutation for a connected group.** For a preconnected group acting continuously by
 unitaries and fixing the matrix product vectors of `A`, every `Θ(g) · A_k` is a phase times a
 gauge of `A_k` itself: the permutation of the basis tensors is trivial. Source:
-arXiv:1708.00362v2, `lem:PiIsRep` and its use (lines 1551–1590), where connectedness of the Lie
+arXiv:1708.00362v2, `lem:PiIsRep` and its use (lines 1551–1589), where connectedness of the Lie
 group forces `Π(g) = 1`. -/
 theorem gaugePhaseEquiv_rotatePhysical_basis_of_connected {A : MPSTensor d D}
     {P : SectorDecomposition (Fin d)} (hP : IsBNTSectorPresentation A P)
@@ -335,7 +335,7 @@ theorem exists_gl_rotatePhysical_basis_of_connected {A : MPSTensor d D}
 
 /-- **Assembling `X = ⊕_j ⊕_q X_j`.** If `U · A_j = X_j⁻¹ A_j X_j` for every basis tensor, then
 `U · A = X⁻¹ A X` for `A = ⊕_j ⊕_q μ_{j,q} A_j` and `X = ⊕_j ⊕_q X_j`. Source:
-arXiv:1708.00362v2, `eq:XStruct2` (line 1259). -/
+arXiv:1708.00362v2, `eq:XStruct2` (line 1260). -/
 theorem rotatePhysical_toTensor_eq_conj {P : SectorDecomposition (Fin d)}
     (U : Matrix (Fin d) (Fin d) ℂ) (X : (k : Fin P.basisCount) → GL (Fin (P.basisDim k)) ℂ)
     (h : ∀ k i, rotatePhysical U (P.basis k) i =
@@ -364,7 +364,7 @@ with weights `μ_{j,q}`. Then there are projective representations `X_j` of `G` 
 `Θ(g) · A_j = X_j(g)⁻¹ A_j X_j(g)`, and `Θ(g) · A = X(g)⁻¹ A X(g)` for the canonical form
 `A = ⊕_j ⊕_q μ_{j,q} A_j` and `X(g) = ⊕_j ⊕_q X_j(g)` (`eq:AGlobalSymm`, `eq:XStruct2`). No
 permutation of blocks and no phase arise. Source: arXiv:1708.00362v2,
-`thm:GlobalSymmVirtTrans`, lines 1246–1263. -/
+`thm:GlobalSymmVirtTrans`, lines 1246–1264. -/
 theorem exists_projectiveRepresentation_of_global_invariant_of_connected {A : MPSTensor d D}
     {P : SectorDecomposition (Fin d)} (hP : IsBNTSectorPresentation A P)
     (Θ : G →* Matrix (Fin d) (Fin d) ℂ) (hΘu : ∀ g, Θ g ∈ unitaryGroup (Fin d) ℂ)

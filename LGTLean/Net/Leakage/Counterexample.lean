@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 # The printed long-time leakage bound fails for `r > 0`
 
 Theorem `thm:long_time_bound` of Tong, Albert, McClean, Preskill and Su (arXiv:2110.06942,
-`main_quantum.tex`, lines 825–833) states, for `H = H_W + H_R` with
+`main_quantum.tex`, lines 825–836) states, for `H = H_W + H_R` with
 `‖H_W Π_{[-Λ,Λ]}‖ ≤ χ (Λ + 1)^r` and `H_W` changing the quantum number by at most one, that
 `‖Π̄_{[-Λ(t),Λ(t)]} e^{-itH} Π_{[-Λ₀,Λ₀]}‖ ≤ J / (2^{Δ-1} (Δ!)^{1-r})`, where
 `J = ⌈((Λ₀^{1-r} + 2 χ |t| (1-r) (Δ-1))^{1/(1-r)} - Λ₀) / (Δ-1)⌉` and `Λ(t) = Λ₀ + J (Δ-1)`.
@@ -27,7 +27,7 @@ part of quantum number `≥ 2` is `1 / (2 √2) ≈ 0.354`. For the path of thre
 is `(cos √2 - 1) / 2 ≈ -0.422` (`ManyBody.Leakage.Counterexample.exp_path_two_zero`), which is
 larger (`ManyBody.Leakage.Counterexample.bound_lt_norm_exp_path`).
 
-The error is in `eq:Tj_lower_bound` (lines 853–862): with
+The error is in `eq:Tj_lower_bound` (lines 853–861): with
 `T_j = T_{j-1} + 1 / (2 χ (Λ_{j-1} + 1)^r)` the integral comparison that is quoted gives a lower
 bound by `∫ dw / w^r` over `[Λ₁, Λ_{J+1}]`, not over `[Λ₀, Λ_J]`, and for `Λ₀ = 0`, `Δ = 2`,
 `J = 1` the inequality reads `1 / (2 χ) ≥ 1 / (2 χ (1 - r))`. For `r = 0` it is an equality and
@@ -50,7 +50,7 @@ namespace Leakage
 
 namespace Counterexample
 
-/-- The number of time steps in `thm:long_time_bound` of arXiv:2110.06942 (lines 825–833), as
+/-- The number of time steps in `thm:long_time_bound` of arXiv:2110.06942 (lines 825–836), as
 printed. The cutoff there is `Λ(t) = Λ₀ + J (Δ - 1)`, and the bound `J / (2^{Δ-1} (Δ!)^{1-r})`. -/
 def longTimeSteps (χ r Λ₀ : ℝ) (Δ : ℕ) (t : ℝ) : ℤ :=
   ⌈1 / ((Δ : ℝ) - 1) *

@@ -20,7 +20,7 @@ variable uses the `ε`-contracted maps, as `U^* = ε U εᵀ` for `U ∈ SU(2)`.
 
 This gives a coupling (`LGT.RepBasis.Coupling`) over all spins at once, so the link space is the
 untruncated representation basis `⊕_J V_J ⊗ V_J^*` on finitely supported wave functions. Source:
-arXiv:1409.3085v2, Proposition 3 and lines 460–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
+arXiv:1409.3085v2, Propositions 3 and 4, lines 458–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
 
 **Scope restriction (normalization and basis):** the blocks of the link variable are the
 Clebsch–Gordan intertwiners up to one nonzero factor for every pair of blocks `(k, k ± 1)`, in the

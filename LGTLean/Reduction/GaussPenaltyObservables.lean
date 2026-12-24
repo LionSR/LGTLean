@@ -24,7 +24,7 @@ the regions with at most `R` vertices, the terms of `D̂` on such regions are ga
 (`LGT.commute_of_separates`), so that `D̂` is a lattice gauge theory up to terms on more than `R`
 vertices, of norm at most `3 e^{-κ' (R + 1)} ‖H‖_{κ₀}` per vertex.
 
-**Corrected (false-source, local observables at long times):** arXiv:2007.00668, lines 239–247,
+**Corrected (false-source, local observables at long times):** arXiv:2007.00668, lines 240–247,
 quotes from arXiv:1509.05386, lines 838–848, the bound `K / λ` with `K` independent of `λ` and of
 the volume, up to exponentially long times. For general observables this is false; the factor
 `(2 + v |t|)^d` is needed. For the Gauss laws themselves a bound uniform in time holds, see

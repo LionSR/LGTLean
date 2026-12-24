@@ -344,7 +344,7 @@ fix the matrix product vectors of a canonical form, and let the basis tensor `B_
 `𝓡 · B_j = B_j T' Z T` with `T T' = 1` and `T' T = 1`. Then `T B_j T'` transforms by `Z` on the
 right under `𝓡` and by `Z⁻¹` on the left under `𝓛`: `X_j = T' Z T` by the uniqueness of the virtual
 action of a normal block. Source: arXiv:1708.00362v2, `thm:OnlyFieldGaugeGroup` (line 848),
-`rem:Xfreedom` (lines 962–968) and `eq:BNTexpansion` (line 433). -/
+`rem:Xfreedom` (lines 962–968) and `eq:BNTexpansion` (line 430). -/
 theorem IsBNTExpansion.conj_basis_transformation {α m : Type*} [Fintype α] [Fintype m]
     [DecidableEq m] {P : SectorDecomposition α} {j : Fin P.basisCount}
     {C : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1))}
@@ -370,7 +370,7 @@ basis tensor `B_j`, with all `D^{l_k}`, `D^{r_k}` and `X_j^a` irreducible. Then
 3. for every `a` there is a `k` with `X_j^a ≅ D^{r_k}`.
 
 Source: arXiv:1708.00362v2, `prop:BstructGeneral` (line 1017, proof at lines 2006–2044) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem IsBNTExpansion.basis_exists_sector_equiv (hE : IsBNTExpansion P C)
     (hDl : ∀ k, IsIrreducibleAction (Dl k)) (hDr : ∀ k, IsIrreducibleAction (Dr k))
     (hXa : ∀ a, IsIrreducibleAction fun g ↦ (Xa a g : Matrix (Fin (y a)) (Fin (y a)) ℂ))

@@ -32,7 +32,7 @@ The identity for `K₂` is algebraic. It holds for every solution of `[𝒮(X), 
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source of the transformation: arXiv:1509.05386, `thm: mainstatic`, lines 777–813. The statement on
+Source of the transformation: arXiv:1509.05386, `thm: mainstatic`, lines 785–811. The statement on
 the terms of second order is ours.
 
 ## Main definitions
