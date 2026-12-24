@@ -2050,9 +2050,20 @@ aside):
   pairing states is `∏ (α + β ψ†_k ψ†_{-k})|Ω⟩`, with `g = β/α` when the vacuum amplitude is
   nonzero (`PairingContraction.lean`, `BCS.lean`, `MomentumBCS.lean`), and `P, R, I` in terms of
   `α, β` (`MomentumCovariance.lean`; `zbwc15_bcs_vacuum_amplitude.tex`)
-- [ ] after these: the staggered `SU(2)` state on the square lattice, and the explicit coefficients
-  of the paired form of the `U(1)` state (1507.08837, `th:dispersion`, `th:BCScoeff`,
-  `th:unpaired`, lines 991–1035; `α(k)` and `β(k)` checked numerically)
+- [x] the staggered `U(1)` state on every torus on which the staggering signs change along every
+  link, for every matrix `T`, as a state of BCS type, with the printed `α(k)`, `β(k)` for
+  `T(t, y, z)` and the amplitudes of the unpaired momenta (1507.08837, `th:BCScoeff`, `th:unpaired`,
+  lines 999–1036; `Realization/FermionGaussian/MomentumContraction.lean`,
+  `Examples/PEPS/GaussianU1Momentum.lean`, `GaussianU1BCSFunctions.lean`)
+- [x] the parent Hamiltonian of a state of BCS type: spectrum `Σ_{k ∈ F} (|α|² + |β|²)`, unique
+  ground state, sum of local terms (`Realization/FermionGaussian/ParentHamiltonian.lean`); for the
+  staggered state the finite range, the staggered charge, the gapless points and a gap that does not
+  depend on the size of the torus (`Examples/PEPS/GaussianU1ParentHamiltonian.lean`;
+  `th:dispersion`, lines 1035–1080, corrected in `zbwc15_parent_hamiltonian.tex`)
+- [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
+  length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
+- [ ] after these: the staggered `SU(2)` state on the square lattice; the identity
+  `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines 2400–2445)
 - the elimination of a nonabelian gauge field on an open chain and the decoupling of two static
   `SU(2)` charges (1805.05190, lines 347–498 and 597–690) are planned on the branch
   `claude/happy-albattani-miwr7n`

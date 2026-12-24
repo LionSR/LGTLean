@@ -28,6 +28,10 @@ import LGTLean.Examples.PEPS.FermionicU1Rotation
 import LGTLean.Examples.PEPS.FermionicU1Vertex
 import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
+import LGTLean.Examples.PEPS.GaussianU1BCSFunctions
+import LGTLean.Examples.PEPS.GaussianU1Momentum
+import LGTLean.Examples.PEPS.GaussianU1ParentHamiltonian
+import LGTLean.Examples.PEPS.GaussianU1RotationFamily
 import LGTLean.Examples.PEPS.GaussianU1Torus
 import LGTLean.Examples.PEPS.GaussianZ3
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
@@ -387,13 +391,16 @@ import LGTLean.Realization.FermionGaussian.GaussianNorm
 import LGTLean.Realization.FermionGaussian.GaussianState
 import LGTLean.Realization.FermionGaussian.Momentum
 import LGTLean.Realization.FermionGaussian.MomentumBCS
+import LGTLean.Realization.FermionGaussian.MomentumContraction
 import LGTLean.Realization.FermionGaussian.MomentumCovariance
 import LGTLean.Realization.FermionGaussian.Overlap
 import LGTLean.Realization.FermionGaussian.PairingAdjoint
 import LGTLean.Realization.FermionGaussian.PairingContraction
 import LGTLean.Realization.FermionGaussian.PairingOverlap
 import LGTLean.Realization.FermionGaussian.PairingTransport
+import LGTLean.Realization.FermionGaussian.ParentHamiltonian
 import LGTLean.Realization.FermionGaussian.Product
+import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
 import LGTLean.Realization.FermionNeutral
 import LGTLean.Realization.FermionPairing
 import LGTLean.Realization.FermionPairingGauged

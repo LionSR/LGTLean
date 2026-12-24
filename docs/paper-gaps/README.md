@@ -302,15 +302,22 @@ Notes:
 - `zbwc15_bcs_vacuum_amplitude.tex` (local correction, resolved): the pairing
   function `g = β/α` of the BCS form of arXiv:1507.08837 (`BCSfuncs0`) needs a
   nonzero vacuum amplitude, which can fail for a nonzero state with complex
-  parameters; the product form with `α` and `β` is proved without it.
+  parameters; the product form with `α` and `β` is proved without it. Also
+  corrects the sign of `k₂` in the printed bond matrix.
 - `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
   rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
   must invert the electric field of the links that it reverses; with the printed
   rule the Statement at line 1472 is false.
-- `zbwc15_translation_condition.tex` (false source, open): the condition `eqtau`
-  of arXiv:1507.08837 (lines 637–640) is not necessary for translation
-  invariance, and by a numerical computation the family of Statement
-  `th:Tmatrix` is not the most general one.
+- `zbwc15_translation_condition.tex` (false source, resolved): the condition
+  `eqtau` of arXiv:1507.08837 (lines 637–640) is not necessary for translation
+  invariance, and the family of Statement `th:Tmatrix` is not the most general
+  one; counterexamples on every even torus of length at least four are
+  formalized.
+- `zbwc15_parent_hamiltonian.tex` (false source, open): the pairing term of the
+  parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
+  gapless points (lines 1064–1074) holds for real and fails for complex
+  parameters, and the gap can close at paired momenta. The identity
+  `det(D - G_in(k)) = E(k)/(256γ)` is not formalized.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
   the invariance under left ones (line 136). This needs `D(G)` closed under
