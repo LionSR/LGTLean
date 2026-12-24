@@ -1674,7 +1674,17 @@ from the covariance of the link variables:
   energy at least `E₀ + (g²/8)(Λ − 1)²` (`add_mul_le_of_flux`); the entries of the untruncated link
   variables commute (`Realization/SU2LinkCommute.lean`); adjoints in an orthonormal basis
   (`Net/BasisAdjoint.lean`) (to QICLean)
-- [ ] exponential tails and truncated dynamics for `SU(2)`
+- [x] exponential tails for operators that shift a coordinate by a definite amount, in place of
+  permutations (`Reduction/FluxTailShift.lean`, `Reduction/FluxTailBasis.lean`): the passage from
+  states of finite support to `ℓ²` (`Net/BasisL2.lean`), charges (`Net/Charge.lean`)
+  (to QICLean)
+- [x] every Wilson loop and hopping term is a sum of `r²` contractions of definite charge on a link,
+  `r` the dimension of the link representation, for any gauge group with unitary link variables
+  (`Gauge/Contraction.lean`, `Reduction/FluxTailGauge.lean`)
+- [x] exponential flux tails for `SU(2)` with fermions, untruncated, on any finite lattice
+  (`Models/SU2Lattice/FluxTail.lean`, `tsum_flux_tail_le`):
+  `Σ_{|2L_z| ≥ 2Λ₀} |ψ|² ≤ 8 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`, `v = 4(Σ_{p∋l}|β_p| + |t_l|)`
+- [ ] the cutoff in the spin `j` and truncated dynamics for `SU(2)`
 
 Notes for whoever continues:
 

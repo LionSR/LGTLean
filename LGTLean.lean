@@ -65,6 +65,7 @@ import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.Contraction
 import LGTLean.Gauge.CycleDecomposition
 import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
@@ -161,6 +162,7 @@ import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxEnergy
+import LGTLean.Models.SU2Lattice.FluxTail
 import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
@@ -183,6 +185,8 @@ import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
 import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisInner
+import LGTLean.Net.BasisL2
+import LGTLean.Net.Charge
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
@@ -317,7 +321,10 @@ import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.FluxTail
+import LGTLean.Reduction.FluxTailBasis
 import LGTLean.Reduction.FluxTailDynamics
+import LGTLean.Reduction.FluxTailGauge
+import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.ParityOrders

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Realization.RepresentationBasisSpinNetwork
 import LGTLean.Realization.SU2ClebschGordan
@@ -34,8 +35,9 @@ The proof is `LGT.GaugeSystem.KogutSusskind.le_of_isEnergyBound` for auxiliary c
 polarized along `z`: `T_a = σ_a / 2`, so that `Σ_a (T_a)_{mm} L_a = ± L_z / 2`, `c = 3/4` and
 `ν = 1/4`.
 
-The inner product is the one in which the Fock states of the vertices and the states `|j, m, m'⟩`
-of the links are orthonormal (`LGT.SU2Lattice.Untruncated.orthoBasis`).
+The inner product is the one in which the occupation states of the vertices
+(`LGT.SU2Lattice.siteBasis`) and the states `|j, m, m'⟩` of the links are orthonormal
+(`LGT.SU2Lattice.Untruncated.orthoBasis`).
 
 Source of the question: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, outlook (suitable
 truncations of a compact gauge group such as `SU(2)`). Source of the model: Zohar and Burrello,
@@ -43,7 +45,6 @@ arXiv:1409.3085v2, lines 460–573.
 
 ## Main definitions
 
-* `LGT.SU2Fermion.siteBasis` — the Fock states of a site of two-colour fermions.
 * `LGT.SU2Lattice.Untruncated.orthoBasis` — the orthonormal basis of the state space.
 * `LGT.SU2Irreps.fluxNumber` — the integer `n = 2 L_z` of a state `|j, m, m'⟩`.
 
@@ -60,16 +61,6 @@ open ManyBody Matrix MvPolynomial
 noncomputable section
 
 namespace LGT
-
-namespace SU2Fermion
-
-/-- **The Fock states of a site of two-colour fermions**: the empty state, the two one-particle
-states and the pair. -/
-def siteBasis : Module.Basis (Unit ⊕ Fin 2 ⊕ Unit) ℂ Site :=
-  (Module.Basis.singleton Unit ℂ).prod
-    ((Pi.basisFun ℂ (Fin 2)).prod (Module.Basis.singleton Unit ℂ))
-
-end SU2Fermion
 
 namespace SU2Irreps
 
@@ -155,7 +146,17 @@ variable (V E) in
 def orthoBasis : Module.Basis ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))
     ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
   LGT.RepBasis.stateBasis (fun k : ℕ ↦ Fin (k + 1)) (fun _ : V ↦ SU2Fermion.Site)
-    (fun _ ↦ SU2Fermion.siteBasis) blockBasis
+    (fun _ ↦ siteBasis) blockBasis
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- The vectors of the basis are products of basis vectors of the vertices and the links. -/
+theorem orthoBasis_apply
+    (x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
+    orthoBasis V E x = PiTensorProduct.tprod ℂ (fun v ↦ siteBasis (x.1 v)) ⊗ₜ[ℂ]
+      PiTensorProduct.tprod ℂ (fun e ↦ linkBasis (x.2 e)) := by
+  rw [orthoBasis, LGT.RepBasis.stateBasis, Module.Basis.tensorProduct_apply',
+    Basis.piTensorProduct_apply, Basis.piTensorProduct_apply]
+  rfl
 
 /-- The adjoint of a link operator on the state space. -/
 theorem isAdjoint_linkEmb {A A' : Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))}
@@ -167,11 +168,11 @@ theorem isAdjoint_linkEmb {A A' : Module.End ℂ (LGT.RepBasis.Space fun k : ℕ
 
 /-- The adjoint of a matter operator on the state space. -/
 theorem isAdjoint_matterEmb {A A' : Module.End ℂ SU2Fermion.Site}
-    (h : IsAdjoint SU2Fermion.siteBasis A A') (v : V) :
+    (h : IsAdjoint siteBasis A A') (v : V) :
     IsAdjoint (orthoBasis V E)
       ((RepBasis.system D (normCoupling D hD) Λ).matterEmb v A)
       ((RepBasis.system D (normCoupling D hD) Λ).matterEmb v A') :=
-  IsAdjoint.rTensor (h.siteEnd (b := fun _ : V ↦ SU2Fermion.siteBasis))
+  IsAdjoint.rTensor (h.siteEnd (b := fun _ : V ↦ siteBasis))
 
 /-- **`U⁻¹ = U†`**: the entry `U⁻¹_{ij}` is the adjoint of `U_{ji}`. -/
 theorem isAdjoint_Urev (e : E) (i j : Fin 2) :
@@ -186,12 +187,7 @@ theorem linkEmb_leftGen_orthoBasis (e : E)
     (x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
     (RepBasis.system D (normCoupling D hD) Λ).linkEmb e (leftGen ⊤ 2) (orthoBasis V E x) =
       (((fluxNumber (x.2 e) : ℤ) / 2 : ℝ) : ℂ) • orthoBasis V E x := by
-  have hx : orthoBasis V E x = PiTensorProduct.tprod ℂ (fun v ↦ SU2Fermion.siteBasis (x.1 v)) ⊗ₜ[ℂ]
-      PiTensorProduct.tprod ℂ (fun e ↦ linkBasis (x.2 e)) := by
-    rw [orthoBasis, LGT.RepBasis.stateBasis, Module.Basis.tensorProduct_apply',
-      Basis.piTensorProduct_apply, Basis.piTensorProduct_apply]
-    rfl
-  rw [hx]
+  rw [orthoBasis_apply]
   exact GaugeSystem.tensor_linkEmb_tprod_of_eq_smul Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
     (fun _ ↦ SU2Fermion.matter D) e (leftGen ⊤ 2) _ _ (leftGen_two_linkBasis (x.2 e))
 

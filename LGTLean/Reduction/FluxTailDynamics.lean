@@ -20,12 +20,13 @@ Hamiltonian (`LGT.FluxTail.truncated`), a bounded self-adjoint operator. Let `u(
 
 `‖u(t) - e^{-i t H_B} 1_B u(0)‖ ≤ (1 + 2 Σ_k B_k |t|) sup_s ‖1_{Bᶜ} u(s)‖`
 
-(`LGT.FluxTail.norm_sub_truncated_le`): the diagonal term commutes with the truncation, so only the
-bounded hopping terms transfer weight between `B` and its complement. A state in a low-energy
-window stays there, so the tail bound of `LGT.FluxTail.tsum_tail_le` bounds the right-hand side at
-all times, and the truncation error grows at most linearly in time. For a combination of
-eigenvectors the solution is explicit (`LGT.FluxTail.evolution`), and no functional calculus of the
-unbounded operator is used.
+(`LGT.FluxTail.norm_sub_truncated_le`; for an arbitrary bounded self-adjoint operator in place of
+the hopping terms, `LGT.FluxTail.norm_sub_truncatedOp_le`): the diagonal term commutes with the
+truncation, so only the bounded hopping terms transfer weight between `B` and its complement. A
+state in a low-energy window stays there, so the tail bound of `LGT.FluxTail.tsum_tail_le` bounds
+the right-hand side at all times, and the truncation error grows at most linearly in time. For a
+combination of eigenvectors the solution is explicit (`LGT.FluxTail.evolution`), and no functional
+calculus of the unbounded operator is used.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -33,13 +34,14 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.FluxTail.hopOp`, `LGT.FluxTail.hoppingPart` — the bounded part of `H`.
 * `LGT.FluxTail.cut` — the projection `1_B`.
-* `LGT.FluxTail.truncated` — the truncated Hamiltonian `1_B H 1_B`.
+* `LGT.FluxTail.truncatedOp`, `LGT.FluxTail.truncated` — the truncated Hamiltonian `1_B H 1_B`.
 * `LGT.FluxTail.evolution` — the evolution of a combination of eigenvectors.
 * `LGT.FluxTail.box` — the configurations with bounded flux coordinates.
 
 ## Main results
 
-* `LGT.FluxTail.norm_sub_truncated_le` — **the truncation error of the dynamics**.
+* `LGT.FluxTail.norm_sub_truncatedOp_le`, `LGT.FluxTail.norm_sub_truncated_le` — **the truncation
+  error of the dynamics**.
 * `LGT.FluxTail.hasDerivAt_evolution` — the evolution solves the Schrödinger equation.
 * `LGT.FluxTail.norm_evolution_sub_truncated_le` — **flux truncation of the dynamics of low-energy
   states**, the combination with the flux tails.
@@ -251,69 +253,94 @@ theorem norm_cut_sq (B : Set X) (ψ : ℓ²(X, ℂ)) :
   · rw [cut_apply_of_notMem hx, Set.indicator_of_notMem hx]
     simp
 
-/-- **The truncated Hamiltonian** `1_B H 1_B`, for a set `B` on which the diagonal term is bounded
-by `C`. -/
-def truncated (B : Set X) {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C) :
+section Truncated
+
+variable (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+
+/-- **The truncated operator** `1_B (d + T) 1_B`, for a diagonal term `d` bounded by `C` on the set
+`B` and a bounded operator `T`. -/
+def truncatedOp (B : Set X) {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |d x| ≤ C) :
     ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
-  mulOp (B.indicator 𝓗.diag) C (fun x ↦ by
+  mulOp (B.indicator d) C (fun x ↦ by
     by_cases hx : x ∈ B
     · simpa [hx] using hB x hx
-    · simpa [hx] using hC) + cut B * hoppingPart 𝓗 * cut B
+    · simpa [hx] using hC) + cut B * T * cut B
 
-theorem isSelfAdjoint_truncated (B : Set X) {C : ℝ} (hC : 0 ≤ C)
-    (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C) : IsSelfAdjoint (truncated 𝓗 B hC hB) :=
-  isSelfAdjoint_add_conj (isSelfAdjoint_mulOp _ _ _) (isSelfAdjoint_mulOp _ _ _)
-    (isSelfAdjoint_hoppingPart 𝓗)
+variable {d T}
 
-/-- The truncated Hamiltonian and the truncation of `H u` differ by the hopping from `Bᶜ` to `B`. -/
-theorem truncated_cut_sub {B : Set X} {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C)
-    {u h : ℓ²(X, ℂ)} (hh : ∀ x, h x = 𝓗.act u x) :
-    truncated 𝓗 B hC hB (cut B u) - cut B h = -cut B (hoppingPart 𝓗 (cut Bᶜ u)) := by
+theorem isSelfAdjoint_truncatedOp (hT : IsSelfAdjoint T) (B : Set X) {C : ℝ} (hC : 0 ≤ C)
+    (hB : ∀ x ∈ B, |d x| ≤ C) : IsSelfAdjoint (truncatedOp d T B hC hB) :=
+  isSelfAdjoint_add_conj (isSelfAdjoint_mulOp _ _ _) (isSelfAdjoint_mulOp _ _ _) hT
+
+/-- The truncated operator and the truncation of `(d + T) u` differ by the transfer by `T` from `Bᶜ`
+to `B`: the diagonal term commutes with the truncation. -/
+theorem truncatedOp_cut_sub {B : Set X} {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |d x| ≤ C)
+    {u h : ℓ²(X, ℂ)} (hh : ∀ x, h x = d x * u x + T u x) :
+    truncatedOp d T B hC hB (cut B u) - cut B h = -cut B (T (cut Bᶜ u)) := by
   have hcc : cut B (cut B u) = cut B u := by
     refine lp.ext <| funext fun x ↦ ?_
     by_cases hx : x ∈ B
     · rw [cut_apply_of_mem hx]
     · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx]
-  have hdiag : cut B h = mulOp (B.indicator 𝓗.diag) C (fun x ↦ by
+  have hdiag : cut B h = mulOp (B.indicator d) C (fun x ↦ by
       by_cases hx : x ∈ B
       · simpa [hx] using hB x hx
-      · simpa [hx] using hC) (cut B u) + cut B (hoppingPart 𝓗 u) := by
+      · simpa [hx] using hC) (cut B u) + cut B (T u) := by
     refine lp.ext <| funext fun x ↦ ?_
     rw [lp.coeFn_add, Pi.add_apply, mulOp_apply]
     by_cases hx : x ∈ B
-    · rw [cut_apply_of_mem hx, cut_apply_of_mem hx, cut_apply_of_mem hx, hh, act_eq,
+    · rw [cut_apply_of_mem hx, cut_apply_of_mem hx, cut_apply_of_mem hx, hh,
         Set.indicator_of_mem hx]
     · simp only [cut_apply_of_notMem hx, mul_zero, add_zero]
-  rw [hdiag, ← sub_cut_apply, truncated, add_apply,
+  rw [hdiag, ← sub_cut_apply, truncatedOp, add_apply,
     mul_apply_eq_comp, mul_apply_eq_comp, hcc, map_sub, map_sub]
   abel
 
-/-! ### The dynamics -/
-
-/-- **The truncation error of the dynamics.** Let `u` solve `u' = -i H u` in `ℓ²(X)`, and let the
-weight of `u(s)` outside `B` be at most `η²` for all `s`. Then the evolution under the truncated
-Hamiltonian `H_B` of the truncated initial state differs from `u(t)` by at most
-`(1 + 2 Σ_k B_k |t|) η`. -/
-theorem norm_sub_truncated_le {B : Set X} {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C)
-    {u h : ℝ → ℓ²(X, ℂ)} (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
-    (hh : ∀ t x, h t x = 𝓗.act (u t) x) {η : ℝ} (hη : ∀ t, ‖cut Bᶜ (u t)‖ ≤ η) (t : ℝ) :
-    ‖u t - NormedSpace.exp ((-t : ℂ) • (Complex.I • truncated 𝓗 B hC hB)) (cut B (u 0))‖ ≤
-      (1 + 2 * (∑ k, |𝓗.bound k|) * |t|) * η := by
+/-- **The truncation error of the dynamics.** Let `u` solve `u' = -i H u` in `ℓ²(X)`,
+`H = d + T` with an unbounded diagonal term `d` and a bounded self-adjoint operator `T` of norm at
+most `v`, and let the weight of `u(s)` outside `B` be at most `η²` for all `s`. Then the evolution
+under the truncated Hamiltonian `H_B = 1_B H 1_B` of the truncated initial state differs from `u(t)`
+by at most `(1 + v |t|) η`. -/
+theorem norm_sub_truncatedOp_le (hT : IsSelfAdjoint T) {v : ℝ} (hv : ‖T‖ ≤ v) {B : Set X} {C : ℝ}
+    (hC : 0 ≤ C) (hB : ∀ x ∈ B, |d x| ≤ C) {u h : ℝ → ℓ²(X, ℂ)}
+    (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t) (hh : ∀ t x, h t x = d x * u t x + T (u t) x)
+    {η : ℝ} (hη : ∀ t, ‖cut Bᶜ (u t)‖ ≤ η) (t : ℝ) :
+    ‖u t - NormedSpace.exp ((-t : ℂ) • (Complex.I • truncatedOp d T B hC hB)) (cut B (u 0))‖ ≤
+      (1 + v * |t|) * η := by
   have h1 : ∀ s, HasDerivAt (fun s ↦ cut B (u s)) (-Complex.I • cut B (h s)) s := fun s ↦ by
     rw [← map_smul]
     exact ((cut B).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (hu s)
-  have h2 := norm_sub_exp_le (isSelfAdjoint_truncated 𝓗 B hC hB) h1
-    (c := 2 * (∑ k, |𝓗.bound k|) * η) (fun s ↦ by
-      rw [truncated_cut_sub 𝓗 hC hB (hh s), norm_neg]
+  have h2 := norm_sub_exp_le (isSelfAdjoint_truncatedOp hT B hC hB) h1
+    (c := v * η) (fun s ↦ by
+      rw [truncatedOp_cut_sub hC hB (hh s), norm_neg]
       refine (norm_cut_apply_le _ _).trans ((ContinuousLinearMap.le_opNorm _ _).trans ?_)
-      exact mul_le_mul (norm_hoppingPart_le 𝓗) (hη s) (norm_nonneg _)
-        (mul_nonneg zero_le_two (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))) t
+      exact mul_le_mul hv (hη s) (norm_nonneg _) ((norm_nonneg _).trans hv)) t
   have hsplit : ∀ a : ℓ²(X, ℂ), u t - a = cut Bᶜ (u t) + (cut B (u t) - a) := fun a ↦ by
     rw [← sub_cut_apply]
     abel
   rw [hsplit]
   refine (norm_add_le _ _).trans ?_
   linarith [hη t]
+
+end Truncated
+
+/-- **The truncated Hamiltonian** `1_B H 1_B`, for a set `B` on which the diagonal term is bounded
+by `C`. -/
+def truncated (B : Set X) {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C) :
+    ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
+  truncatedOp 𝓗.diag (hoppingPart 𝓗) B hC hB
+
+/-! ### The dynamics -/
+
+/-- **The truncation error of the dynamics** of a hopping Hamiltonian,
+`LGT.FluxTail.norm_sub_truncatedOp_le` for the bounded part `Σ_k (A_k + A_k†)`. -/
+theorem norm_sub_truncated_le {B : Set X} {C : ℝ} (hC : 0 ≤ C) (hB : ∀ x ∈ B, |𝓗.diag x| ≤ C)
+    {u h : ℝ → ℓ²(X, ℂ)} (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
+    (hh : ∀ t x, h t x = 𝓗.act (u t) x) {η : ℝ} (hη : ∀ t, ‖cut Bᶜ (u t)‖ ≤ η) (t : ℝ) :
+    ‖u t - NormedSpace.exp ((-t : ℂ) • (Complex.I • truncated 𝓗 B hC hB)) (cut B (u 0))‖ ≤
+      (1 + 2 * (∑ k, |𝓗.bound k|) * |t|) * η :=
+  norm_sub_truncatedOp_le (isSelfAdjoint_hoppingPart 𝓗) (norm_hoppingPart_le 𝓗) hC hB hu
+    (fun t x ↦ by rw [hh, act_eq]) hη t
 
 /-- **The evolution of a combination of eigenvectors** `Σ_j c_j ψ_j` with eigenvalues `ε_j`:
 `u(t) = Σ_j c_j e^{-i ε_j t} ψ_j`. -/
@@ -348,22 +375,25 @@ theorem hasDerivAt_evolution {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ
   congr 1
   ring
 
-/-- On the evolution of a combination of eigenvectors, `H u(t) = Σ_j ε_j c_j(t) ψ_j`. -/
-theorem act_evolution {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} {ε : ι → ℝ}
-    (hε : ∀ i x, 𝓗.act (ψ i) x = ε i * ψ i x) (c : ι → ℂ) (t : ℝ) (x : X) :
-    evolution ψ ε (fun j ↦ ε j * c j) t x = 𝓗.act (evolution ψ ε c t) x := by
-  have hx : ∀ (a : ι → ℂ) (x : X), (∑ i, a i • ψ i : ℓ²(X, ℂ)) x = ∑ i, a i * ψ i x :=
-    fun a x ↦ by
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      rfl
-  have h2 : 𝓗.act (evolution ψ ε c t) x =
-      ∑ j, (c j * Complex.exp (-Complex.I * ε j * t)) * 𝓗.act (ψ j) x := by
-    rw [← 𝓗.act_sum]
-    exact congrArg (fun f : X → ℂ ↦ 𝓗.act f x) (funext (hx _))
-  rw [h2, evolution, hx]
+omit [Fintype K] in
+/-- On the evolution of a combination of eigenvectors of a linear operator `A`,
+`A u(t) = Σ_j ε_j c_j(t) ψ_j`. -/
+theorem linear_evolution {A : ℓ²(X, ℂ) → X → ℂ} {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)}
+    (hA : ∀ (c : ι → ℂ) (x : X), A (∑ i, c i • ψ i) x = ∑ i, c i * A (ψ i) x) {ε : ι → ℝ}
+    (hε : ∀ i x, A (ψ i) x = ε i * ψ i x) (c : ι → ℂ) (t : ℝ) (x : X) :
+    evolution ψ ε (fun j ↦ ε j * c j) t x = A (evolution ψ ε c t) x := by
+  rw [evolution, evolution, hA, sum_smul_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hε]
   ring
+
+/-- On the evolution of a combination of eigenvectors, `H u(t) = Σ_j ε_j c_j(t) ψ_j`. -/
+theorem act_evolution {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} {ε : ι → ℝ}
+    (hε : ∀ i x, 𝓗.act (ψ i) x = ε i * ψ i x) (c : ι → ℂ) (t : ℝ) (x : X) :
+    evolution ψ ε (fun j ↦ ε j * c j) t x = 𝓗.act (evolution ψ ε c t) x :=
+  linear_evolution (A := fun ψ ↦ 𝓗.act ψ) (fun c x ↦ by
+    rw [← 𝓗.act_sum]
+    exact congrArg (fun f : X → ℂ ↦ 𝓗.act f x) (funext (sum_smul_apply ψ c))) hε c t x
 
 /-! ### Truncation to a flux box -/
 

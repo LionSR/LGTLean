@@ -102,6 +102,12 @@ theorem sum {ι : Type*} (s : Finset ι) {A A' : ι → Module.End ℂ M}
     exact (h i (Finset.mem_insert_self i s)).add
       (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
 
+/-- The adjoint is unique. -/
+theorem unique {A'' : Module.End ℂ M} (h : IsAdjoint b A A') (h' : IsAdjoint b A A'') :
+    A' = A'' := by
+  refine LinearMap.ext fun v ↦ b.repr.injective (Finsupp.ext fun x ↦ ?_)
+  rw [← basisInner_basis_left, ← basisInner_basis_left, ← h, ← h']
+
 end IsAdjoint
 
 /-- **The adjoint relation by matrix elements**: the matrix of `A'` is the conjugate transpose of

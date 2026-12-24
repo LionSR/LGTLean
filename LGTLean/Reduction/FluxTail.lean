@@ -55,16 +55,17 @@ arXiv:2611.26720 and arXiv:2611.14188.
 * `LGT.FluxTail.HopData` — the diagonal term, the permutations and their coefficients.
 * `LGT.FluxTail.HopData.act` — the operator `H` on functions.
 * `LGT.FluxTail.HopData.form` — its quadratic form.
-* `LGT.FluxTail.HopData.IsWindow` — a subspace of `ℓ²(X)` on which `H - E₀` acts with norm at
-  most `ω`.
+* `LGT.FluxTail.IsWindow` — a subspace of `ℓ²(X)` on which `H - E₀` acts with norm at most `ω`.
 * `LGT.FluxTail.IsFluxCoordinate` — a flux coordinate of a hopping Hamiltonian.
 
 ## Main results
 
 * `LGT.FluxTail.gap_mul_le_form` — the energy of a state supported on large flux.
 * `LGT.FluxTail.form_weight` — the form of a weighted state.
+* `LGT.FluxTail.tsum_tail_le_of_weight` — a weighted energy inequality gives a tail bound.
 * `LGT.FluxTail.tsum_tail_le` — the exponential tail bound.
-* `LGT.FluxTail.isWindow_span` — the span of eigenvectors is a window.
+* `LGT.FluxTail.isWindow_span_of_linear`, `LGT.FluxTail.isWindow_span` — the span of eigenvectors
+  is a window.
 * `LGT.FluxTail.IsFluxCoordinate.tsum_tail_le` — **the tail of a flux coordinate** with electric
   term `(a/2) m²`, moved by terms of total bound `v`:
   `Σ_{|m| ≥ 2Λ₀} |ψ|² ≤ 8 exp(-4 Λ₀ arsinh(√(a/v) Λ₀ / 8)) ‖ψ‖²`.
@@ -141,6 +142,14 @@ theorem mulOp_apply (G : X → ℝ) (C : ℝ) (hG : ∀ x, |G x| ≤ C) (ψ : �
     mulOp G C hG ψ x = (G x : ℂ) * ψ x :=
   rfl
 
+/-- **A low-energy window** of an operator `A`: a subspace `W` of `ℓ²(X)` that `A - E₀` maps into
+itself with norm at most `ω`. `A` sends `ψ ∈ ℓ²(X)` to a function on `X`, not square-summable in
+general, so that unbounded operators are included. The span of finitely many eigenvectors of `A` in
+`ℓ²(X)` with eigenvalues in `[E₀, E₀ + ω]` is a window, and so is the range of the spectral
+projection of `[E₀, E₀ + ω]`. -/
+def IsWindow (A : ℓ²(X, ℂ) → X → ℂ) (W : Submodule ℂ ℓ²(X, ℂ)) (E₀ ω : ℝ) : Prop :=
+  ∀ ψ ∈ W, ∃ φ ∈ W, ‖φ‖ ≤ ω * ‖ψ‖ ∧ ∀ x, φ x = A ψ x - E₀ * ψ x
+
 /-! ### The Hamiltonian -/
 
 variable (X K) in
@@ -175,11 +184,9 @@ def form (ψ : X → ℂ) : ℝ :=
   ∑' x, 𝓗.diag x * ‖ψ x‖ ^ 2 +
     2 * ∑ k, (∑' x, conj (ψ x) * (𝓗.coeff k x * ψ (𝓗.perm k x))).re
 
-/-- **A low-energy window**: a subspace `W` of `ℓ²(X)` that `H - E₀` maps into itself with norm at
-most `ω`. The span of finitely many eigenvectors of `H` in `ℓ²(X)` with eigenvalues in
-`[E₀, E₀ + ω]` is one, and so is the range of the spectral projection of `[E₀, E₀ + ω]`. -/
+/-- **A low-energy window** of the Hamiltonian, `LGT.FluxTail.IsWindow` for the operator `act`. -/
 def IsWindow (W : Submodule ℂ ℓ²(X, ℂ)) (E₀ ω : ℝ) : Prop :=
-  ∀ ψ ∈ W, ∃ φ ∈ W, ‖φ‖ ≤ ω * ‖ψ‖ ∧ ∀ x, φ x = 𝓗.act ψ x - E₀ * ψ x
+  FluxTail.IsWindow (fun ψ ↦ 𝓗.act ψ) W E₀ ω
 
 /-- **A lower bound of the energy**: `E₀ ‖y‖² ≤ ⟨y, H y⟩` for the finitely supported `y`. -/
 def IsLowerBound (E₀ : ℝ) : Prop :=
@@ -454,6 +461,144 @@ theorem abs_commutator_le {ψ : X → ℂ} (hψ : Memℓp ψ 2) {f : X → ℝ} 
       (𝓗.perm k).tsum_eq (fun x ↦ ‖((Real.exp (f x) : ℝ) : ℂ) * ψ x‖ ^ 2)]
     linarith
 
+/-- The exponent `f = s · min((m - Λ₀)₊, M)` of the weight, for a function `m : X → ℤ`. -/
+def ramp (s : ℝ) (m : X → ℤ) (Λ₀ : ℤ) (M : ℕ) (x : X) : ℝ :=
+  s * min (max ((m x : ℝ) - Λ₀) 0) M
+
+/-- **The weight** `G = e^f - 1`, `f = s · min((m - Λ₀)₊, M)`. It vanishes for `m ≤ Λ₀`. -/
+def expWeight (s : ℝ) (m : X → ℤ) (Λ₀ : ℤ) (M : ℕ) (x : X) : ℝ :=
+  Real.exp (ramp s m Λ₀ M x) - 1
+
+section Weight
+
+variable {s : ℝ} (hs : 0 ≤ s) (m : X → ℤ) (Λ₀ : ℤ) (M : ℕ)
+
+include hs
+
+theorem ramp_nonneg (x : X) : 0 ≤ ramp s m Λ₀ M x :=
+  mul_nonneg hs (le_min (le_max_right _ _) (Nat.cast_nonneg M))
+
+theorem exp_ramp_le (x : X) : Real.exp (ramp s m Λ₀ M x) ≤ Real.exp (s * M) :=
+  Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (min_le_right _ _) hs)
+
+theorem abs_ramp_sub_ramp_le {m' : X → ℤ} {w : ℝ} {x y : X}
+    (h : |((m x : ℤ) : ℝ) - m' y| ≤ w) : |ramp s m Λ₀ M x - ramp s m' Λ₀ M y| ≤ s * w := by
+  rw [ramp, ramp, ← mul_sub, abs_mul, abs_of_nonneg hs]
+  refine mul_le_mul_of_nonneg_left (le_trans ?_ h) hs
+  refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le ?_ (by simp))
+  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ (by simp))
+  simp
+
+theorem expWeight_nonneg (x : X) : 0 ≤ expWeight s m Λ₀ M x :=
+  sub_nonneg.2 (Real.one_le_exp (ramp_nonneg hs m Λ₀ M x))
+
+theorem abs_expWeight_le (x : X) : |expWeight s m Λ₀ M x| ≤ Real.exp (s * M) := by
+  rw [abs_of_nonneg (expWeight_nonneg hs m Λ₀ M x), expWeight]
+  linarith [exp_ramp_le hs m Λ₀ M x]
+
+omit hs in
+theorem expWeight_of_le {x : X} (hx : m x ≤ Λ₀) : expWeight s m Λ₀ M x = 0 := by
+  have : ((m x : ℤ) : ℝ) - Λ₀ ≤ 0 := by
+    rw [sub_nonpos]
+    exact_mod_cast hx
+  simp [expWeight, ramp, max_eq_right this]
+
+omit [Fintype K] in
+/-- The norm of `F ψ`, `F = G + 1 = e^f`. -/
+theorem tsum_exp_ramp_mul_le (χ : ℓ²(X, ℂ)) :
+    ∑' x, ‖((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * χ x‖ ^ 2 ≤
+      (‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) χ‖ + ‖χ‖) ^ 2 := by
+  set T := mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) with hT
+  have h : ∀ x, ((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * χ x = (T χ + χ) x := fun x ↦ by
+    rw [lp.coeFn_add, Pi.add_apply, hT, mulOp_apply, expWeight]
+    push_cast
+    ring
+  simp only [h, tsum_norm_sq]
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) 2
+
+/-- **From the weighted energy inequality to the tail.** Let `T` be the multiplication by the weight
+`G = e^f - 1`, and let every `χ` in a subspace `W` have a partner `φ ∈ W`, `‖φ‖ ≤ ω ‖χ‖`, with
+`δ ‖T χ‖² ≤ ‖T χ‖ ‖T φ‖ + η (‖T χ‖ + ‖χ‖)²`. If `4 η ≤ δ - ω` then `T` has norm at most one on `W`,
+and `‖1_{Λ₀ + M ≤ m} ψ‖ ≤ 2 e^{-s M} ‖ψ‖` for `ψ ∈ W`. In the applications `φ = (H - E₀) χ`. -/
+theorem tsum_tail_le_of_weight {W : Submodule ℂ ℓ²(X, ℂ)} {ω δ η : ℝ} (hω : ω < δ) (hη0 : 0 ≤ η)
+    (hη : 4 * η ≤ δ - ω)
+    (main : ∀ χ ∈ W, ∃ φ ∈ W, ‖φ‖ ≤ ω * ‖χ‖ ∧
+      δ * ‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) χ‖ ^ 2 ≤
+        ‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) χ‖ *
+          ‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) φ‖ +
+            η * (‖mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) χ‖ + ‖χ‖) ^ 2)
+    {ψ : ℓ²(X, ℂ)} (hψ : ψ ∈ W) :
+    ∑' x, {x | Λ₀ + M ≤ m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
+      (2 * Real.exp (-(s * M)) * ‖ψ‖) ^ 2 := by
+  rcases eq_or_ne ψ 0 with rfl | hψ0
+  · simp [Set.indicator]
+  have hω0 : 0 ≤ ω := by
+    obtain ⟨φ, -, hφ, -⟩ := main ψ hψ
+    exact nonneg_of_mul_nonneg_left ((norm_nonneg φ).trans hφ) (norm_pos_iff.2 hψ0)
+  have hδ : 0 < δ := hω0.trans_lt hω
+  set T := mulOp (expWeight s m Λ₀ M) _ (abs_expWeight_le hs m Λ₀ M) with hT
+  set A := ‖T.comp W.subtypeL‖ with hA
+  have hA0 : 0 ≤ A := hA ▸ norm_nonneg (T.comp W.subtypeL)
+  have hTA : ∀ χ ∈ W, ‖T χ‖ ≤ A * ‖χ‖ := fun χ hχ ↦ (T.comp W.subtypeL).le_opNorm ⟨χ, hχ⟩
+  have main' : ∀ χ ∈ W, δ * ‖T χ‖ ^ 2 ≤ (ω * A ^ 2 + η * (A + 1) ^ 2) * ‖χ‖ ^ 2 := fun χ hχ ↦ by
+    obtain ⟨φ, hφW, hφ, h⟩ := main χ hχ
+    have h5 := hTA χ hχ
+    have h6 : ‖T φ‖ ≤ A * (ω * ‖χ‖) :=
+      (hTA φ hφW).trans (mul_le_mul_of_nonneg_left hφ hA0)
+    have h7 : ‖T χ‖ * ‖T φ‖ ≤ (A * ‖χ‖) * (A * (ω * ‖χ‖)) :=
+      mul_le_mul h5 h6 (norm_nonneg _) (by positivity)
+    have h8 : (‖T χ‖ + ‖χ‖) ^ 2 ≤ ((A + 1) * ‖χ‖) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) (by linarith) 2
+    have h9 := mul_le_mul_of_nonneg_left h8 hη0
+    nlinarith
+  -- the norm of the weight on the window is at most one
+  have hA1 : A ≤ 1 := by
+    have hN : A ≤ √((ω * A ^ 2 + η * (A + 1) ^ 2) / δ) := by
+      refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun χ ↦ ?_
+      refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+      rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ hδ, mul_comm]
+      exact main' χ χ.2
+    have hN2 := pow_le_pow_left₀ hA0 hN 2
+    rw [Real.sq_sqrt (by positivity), le_div_iff₀ hδ] at hN2
+    by_contra hlt
+    rw [not_le] at hlt
+    have h1 : 4 * η * (A + 1) ^ 2 ≤ (δ - ω) * (A + 1) ^ 2 :=
+      mul_le_mul_of_nonneg_right hη (sq_nonneg _)
+    have h2 : 0 < (δ - ω) * ((A - 1) * (3 * A + 1)) :=
+      mul_pos (sub_pos.2 hω) (mul_pos (sub_pos.2 hlt) (by linarith))
+    nlinarith
+  -- the tail
+  have hFψ : (‖T ψ‖ + ‖ψ‖) ^ 2 ≤ (2 * ‖ψ‖) ^ 2 := by
+    refine pow_le_pow_left₀ (by positivity) ?_ 2
+    have := (hTA ψ hψ).trans (mul_le_mul_of_nonneg_right hA1 (norm_nonneg _))
+    linarith
+  have hFs : Summable fun x ↦ ‖((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * ψ x‖ ^ 2 :=
+    memℓp_two_iff.1 (memℓp_mul_comp (lp.memℓp ψ) (fun x ↦ by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+      exact exp_ramp_le hs m Λ₀ M x) 1)
+  calc ∑' x, {x | Λ₀ + M ≤ m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x
+      ≤ ∑' x, Real.exp (-(s * M)) ^ 2 * ‖((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * ψ x‖ ^ 2 := by
+        refine Summable.tsum_le_tsum (fun x ↦ ?_) ((summable_norm_sq ψ).indicator _)
+          (hFs.mul_left _)
+        by_cases hx : Λ₀ + M ≤ m x
+        · have hfx : ramp s m Λ₀ M x = s * M := by
+            have : (M : ℝ) ≤ (m x : ℝ) - Λ₀ := by
+              rw [le_sub_iff_add_le']
+              exact_mod_cast hx
+            rw [ramp, max_eq_left ((Nat.cast_nonneg M).trans this), min_eq_right this]
+          rw [Set.indicator_of_mem (by exact hx), norm_mul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_pos (Real.exp_pos _), hfx, ← mul_pow, ← mul_assoc, ← Real.exp_add]
+          simp
+        · rw [Set.indicator_of_notMem (by exact hx)]
+          positivity
+    _ = Real.exp (-(s * M)) ^ 2 * ∑' x, ‖((Real.exp (ramp s m Λ₀ M x) : ℝ) : ℂ) * ψ x‖ ^ 2 :=
+        tsum_mul_left
+    _ ≤ Real.exp (-(s * M)) ^ 2 * (2 * ‖ψ‖) ^ 2 :=
+        mul_le_mul_of_nonneg_left ((tsum_exp_ramp_mul_le hs m Λ₀ M ψ).trans hFψ) (by positivity)
+    _ = (2 * Real.exp (-(s * M)) * ‖ψ‖) ^ 2 := by ring
+
+end Weight
+
 /-- **Exponential flux tails of low-energy states.** Let `W` be a low-energy window of
 `H - E₀` of width `ω`, `E₀` a lower bound of the energy, `m : X → ℤ` a function that the hopping
 term `k` changes by at most `w k`, and `τ` a permutation that commutes with the hopping terms and
@@ -472,136 +617,52 @@ theorem tsum_tail_le {W : Submodule ℂ ℓ²(X, ℂ)} {E₀ ω δ s : ℝ} (hE 
       (2 * Real.exp (-(s * M)) * ‖ψ‖) ^ 2 := by
   rcases isEmpty_or_nonempty X with hX | ⟨⟨x₀⟩⟩
   · simpa using sq_nonneg (2 * Real.exp (-(s * M)) * ‖ψ‖)
-  rcases eq_or_ne ψ 0 with rfl | hψ0
-  · simp [Set.indicator]
-  have hω0 : 0 ≤ ω := by
-    obtain ⟨φ, -, hφ, -⟩ := hW ψ hψ
-    exact nonneg_of_mul_nonneg_left ((norm_nonneg φ).trans hφ) (norm_pos_iff.2 hψ0)
-  have hδ : 0 < δ := hω0.trans_lt hω
-  -- the weight
-  set f : X → ℝ := fun x ↦ s * min (max ((m x : ℝ) - Λ₀) 0) M with hfdef
-  have hf0 : ∀ x, 0 ≤ f x := fun x ↦
-    mul_nonneg hs (le_min (le_max_right _ _) (Nat.cast_nonneg M))
-  have hfM : ∀ x, f x ≤ s * M := fun x ↦ mul_le_mul_of_nonneg_left (min_le_right _ _) hs
-  have hflip : ∀ k x, |f x - f (𝓗.perm k x)| ≤ s * w k := fun k x ↦ by
-    rw [hfdef, ← mul_sub, abs_mul, abs_of_nonneg hs]
-    refine mul_le_mul_of_nonneg_left (le_trans ?_ (hm k x)) hs
-    refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le ?_ (by simp))
-    refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le ?_ (by simp))
-    simp
-  have hexp : ∀ x, Real.exp (f x) ≤ Real.exp (s * M) := fun x ↦ Real.exp_le_exp.2 (hfM x)
-  set G : X → ℝ := fun x ↦ Real.exp (f x) - 1 with hGdef
-  have hG0 : ∀ x, 0 ≤ G x := fun x ↦ sub_nonneg.2 (Real.one_le_exp (hf0 x))
-  have hGC : ∀ x, |G x| ≤ Real.exp (s * M) := fun x ↦ by
-    rw [abs_of_nonneg (hG0 x)]
-    linarith [hexp x]
-  set T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) := mulOp G _ hGC with hT
-  set η := ∑ k, 𝓗.bound k * (2 * Real.cosh (s * w k) - 2) with hηdef
-  have hη0 : 0 ≤ η := Finset.sum_nonneg fun k _ ↦ mul_nonneg
-    ((norm_nonneg _).trans (𝓗.norm_coeff_le k x₀)) (by linarith [Real.one_le_cosh (s * w k)])
-  have hTsq : ∀ χ : ℓ²(X, ℂ), ∑' x, ‖(G x : ℂ) * χ x‖ ^ 2 = ‖T χ‖ ^ 2 := fun χ ↦
+  have hη0 : 0 ≤ ∑ k, 𝓗.bound k * (2 * Real.cosh (s * w k) - 2) :=
+    Finset.sum_nonneg fun k _ ↦ mul_nonneg ((norm_nonneg _).trans (𝓗.norm_coeff_le k x₀))
+      (by linarith [Real.one_le_cosh (s * w k)])
+  refine tsum_tail_le_of_weight hs m Λ₀ M hω hη0 hη (fun χ hχ ↦ ?_) hψ
+  have hGC := abs_expWeight_le hs m Λ₀ M
+  have hFsq := tsum_exp_ramp_mul_le hs m Λ₀ M χ
+  set T := mulOp (expWeight s m Λ₀ M) _ hGC with hT
+  have hTsq : ∀ χ : ℓ²(X, ℂ), ∑' x, ‖(expWeight s m Λ₀ M x : ℂ) * χ x‖ ^ 2 = ‖T χ‖ ^ 2 := fun χ ↦
     tsum_norm_sq (T χ)
-  -- the full weight `F = G + 1`
-  have hFsq : ∀ χ : ℓ²(X, ℂ), ∑' x, ‖((Real.exp (f x) : ℝ) : ℂ) * χ x‖ ^ 2 ≤
-      (‖T χ‖ + ‖χ‖) ^ 2 := fun χ ↦ by
-    have h : ∀ x, ((Real.exp (f x) : ℝ) : ℂ) * χ x = (T χ + χ) x := fun x ↦ by
-      rw [lp.coeFn_add, Pi.add_apply, hT, mulOp_apply, hGdef]
-      push_cast
-      ring
-    simp only [h, tsum_norm_sq]
-    exact pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) 2
-  -- the main inequality, on every vector of the window
-  set A := ‖T.comp W.subtypeL‖ with hA
-  have hA0 : 0 ≤ A := hA ▸ norm_nonneg (T.comp W.subtypeL)
-  have hTA : ∀ χ ∈ W, ‖T χ‖ ≤ A * ‖χ‖ := fun χ hχ ↦ (T.comp W.subtypeL).le_opNorm ⟨χ, hχ⟩
-  have main : ∀ χ ∈ W, δ * ‖T χ‖ ^ 2 ≤ (ω * A ^ 2 + η * (A + 1) ^ 2) * ‖χ‖ ^ 2 := fun χ hχ ↦ by
-    obtain ⟨φ, hφW, hφ, hφx⟩ := hW χ hχ
-    have hχ2 := lp.memℓp χ
-    have hact : Memℓp (𝓗.act χ) 2 := by
-      convert (lp.memℓp φ).add (hχ2.const_mul (E₀ : ℂ)) using 1
-      funext x
-      simp [hφx x]
-    have hd := memℓp_diag_mul 𝓗 hχ2 hact
-    have hGχ : Memℓp (fun x ↦ (G x : ℂ) * χ x) 2 := lp.memℓp (T χ)
-    have hdG : Memℓp (fun x ↦ (𝓗.diag x : ℂ) * ((G x : ℂ) * χ x)) 2 := by
-      convert memℓp_mul_comp hd (c := fun x ↦ (G x : ℂ)) (fun x ↦ by simpa using hGC x) 1
-        using 2 with x
-      simp only [Equiv.Perm.coe_one, id]
-      ring
-    have h1 := gap_mul_le_form 𝓗 hE (P := {x | Λ₀ ≤ m x}) hτσ hτc hτd hGχ hdG fun x hx ↦ by
-      have : ((m x : ℤ) : ℝ) - Λ₀ ≤ 0 := by
-        rw [sub_nonpos]
-        exact_mod_cast (not_le.1 hx).le
-      simp [hGdef, hfdef, max_eq_right this]
-    have h2 := form_weight 𝓗 hχ2 (lp.memℓp φ) hφx hGC
-    have h3 : (∑' x, conj ((G x : ℂ) * χ x) * (G x * φ x)).re ≤ ‖T χ‖ * ‖T φ‖ := by
-      have : ∑' x, conj ((G x : ℂ) * χ x) * (G x * φ x) = inner ℂ (T χ) (T φ) := by
-        rw [lp.inner_eq_tsum]
-        exact tsum_congr fun x ↦ mul_comm _ _
-      rw [this]
-      exact (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
-    have h4 : -(∑ k, (∑' x, (((G x - G (𝓗.perm k x)) ^ 2 : ℝ) : ℂ) *
-        (conj (χ x) * (𝓗.coeff k x * χ (𝓗.perm k x)))).re) ≤ η * (‖T χ‖ + ‖χ‖) ^ 2 := by
-      refine (neg_le_abs _).trans ((Finset.abs_sum_le_sum_abs _ _).trans ?_)
-      rw [hηdef, Finset.sum_mul]
-      refine Finset.sum_le_sum fun k _ ↦ (abs_commutator_le 𝓗 hχ2 hexp k (hflip k)).trans ?_
-      exact mul_le_mul_of_nonneg_left (hFsq χ) (mul_nonneg
-        ((norm_nonneg _).trans (𝓗.norm_coeff_le k x₀)) (by linarith [Real.one_le_cosh (s * w k)]))
-    rw [hTsq] at h1 h2
-    have h5 := hTA χ hχ
-    have h6 : ‖T φ‖ ≤ A * (ω * ‖χ‖) :=
-      (hTA φ hφW).trans (mul_le_mul_of_nonneg_left hφ hA0)
-    have h7 : ‖T χ‖ * ‖T φ‖ ≤ (A * ‖χ‖) * (A * (ω * ‖χ‖)) :=
-      mul_le_mul h5 h6 (norm_nonneg _) (by positivity)
-    have h8 : (‖T χ‖ + ‖χ‖) ^ 2 ≤ ((A + 1) * ‖χ‖) ^ 2 :=
-      pow_le_pow_left₀ (by positivity) (by linarith) 2
-    have h9 := mul_le_mul_of_nonneg_left h8 hη0
-    nlinarith
-  -- the norm of the weight on the window is at most one
-  have hA1 : A ≤ 1 := by
-    have hN : A ≤ √((ω * A ^ 2 + η * (A + 1) ^ 2) / δ) := by
-      refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun χ ↦ ?_
-      refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-      rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ hδ, mul_comm]
-      exact main χ χ.2
-    have hN2 := pow_le_pow_left₀ hA0 hN 2
-    rw [Real.sq_sqrt (by positivity), le_div_iff₀ hδ] at hN2
-    by_contra hlt
-    rw [not_le] at hlt
-    have h1 : 4 * η * (A + 1) ^ 2 ≤ (δ - ω) * (A + 1) ^ 2 :=
-      mul_le_mul_of_nonneg_right hη (sq_nonneg _)
-    have h2 : 0 < (δ - ω) * ((A - 1) * (3 * A + 1)) :=
-      mul_pos (sub_pos.2 hω) (mul_pos (sub_pos.2 hlt) (by linarith))
-    nlinarith
-  -- the tail
-  have hFψ : (‖T ψ‖ + ‖ψ‖) ^ 2 ≤ (2 * ‖ψ‖) ^ 2 := by
-    refine pow_le_pow_left₀ (by positivity) ?_ 2
-    have := (hTA ψ hψ).trans (mul_le_mul_of_nonneg_right hA1 (norm_nonneg _))
-    linarith
-  have hFs : Summable fun x ↦ ‖((Real.exp (f x) : ℝ) : ℂ) * ψ x‖ ^ 2 :=
-    memℓp_two_iff.1 (memℓp_mul_comp (lp.memℓp ψ) (fun x ↦ by
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]; exact hexp x) 1)
-  calc ∑' x, {x | Λ₀ + M ≤ m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x
-      ≤ ∑' x, Real.exp (-(s * M)) ^ 2 * ‖((Real.exp (f x) : ℝ) : ℂ) * ψ x‖ ^ 2 := by
-        refine Summable.tsum_le_tsum (fun x ↦ ?_) ((summable_norm_sq ψ).indicator _)
-          (hFs.mul_left _)
-        by_cases hx : Λ₀ + M ≤ m x
-        · have hfx : f x = s * M := by
-            have : (M : ℝ) ≤ (m x : ℝ) - Λ₀ := by
-              rw [le_sub_iff_add_le']
-              exact_mod_cast hx
-            rw [hfdef]
-            simp only
-            rw [max_eq_left ((Nat.cast_nonneg M).trans this), min_eq_right this]
-          rw [Set.indicator_of_mem (by exact hx), norm_mul, Complex.norm_real, Real.norm_eq_abs,
-            abs_of_pos (Real.exp_pos _), hfx, ← mul_pow, ← mul_assoc, ← Real.exp_add]
-          simp
-        · rw [Set.indicator_of_notMem (by exact hx)]
-          positivity
-    _ = Real.exp (-(s * M)) ^ 2 * ∑' x, ‖((Real.exp (f x) : ℝ) : ℂ) * ψ x‖ ^ 2 := tsum_mul_left
-    _ ≤ Real.exp (-(s * M)) ^ 2 * (2 * ‖ψ‖) ^ 2 :=
-        mul_le_mul_of_nonneg_left ((hFsq ψ).trans hFψ) (by positivity)
-    _ = (2 * Real.exp (-(s * M)) * ‖ψ‖) ^ 2 := by ring
+  obtain ⟨φ, hφW, hφ, hφx⟩ := hW χ hχ
+  refine ⟨φ, hφW, hφ, ?_⟩
+  have hχ2 := lp.memℓp χ
+  have hact : Memℓp (𝓗.act χ) 2 := by
+    convert (lp.memℓp φ).add (hχ2.const_mul (E₀ : ℂ)) using 1
+    funext x
+    simp [hφx x]
+  have hd := memℓp_diag_mul 𝓗 hχ2 hact
+  have hGχ : Memℓp (fun x ↦ (expWeight s m Λ₀ M x : ℂ) * χ x) 2 := lp.memℓp (T χ)
+  have hdG : Memℓp (fun x ↦ (𝓗.diag x : ℂ) * ((expWeight s m Λ₀ M x : ℂ) * χ x)) 2 := by
+    convert memℓp_mul_comp hd (c := fun x ↦ (expWeight s m Λ₀ M x : ℂ))
+      (fun x ↦ by simpa using hGC x) 1 using 2 with x
+    simp only [Equiv.Perm.coe_one, id]
+    ring
+  have h1 := gap_mul_le_form 𝓗 hE (P := {x | Λ₀ ≤ m x}) hτσ hτc hτd hGχ hdG fun x hx ↦ by
+    simp [expWeight_of_le m Λ₀ M (not_le.1 hx).le]
+  have h2 := form_weight 𝓗 hχ2 (lp.memℓp φ) hφx hGC
+  have h3 : (∑' x, conj ((expWeight s m Λ₀ M x : ℂ) * χ x) * (expWeight s m Λ₀ M x * φ x)).re ≤
+      ‖T χ‖ * ‖T φ‖ := by
+    have : ∑' x, conj ((expWeight s m Λ₀ M x : ℂ) * χ x) * (expWeight s m Λ₀ M x * φ x) =
+        inner ℂ (T χ) (T φ) := by
+      rw [lp.inner_eq_tsum]
+      exact tsum_congr fun x ↦ mul_comm _ _
+    rw [this]
+    exact (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
+  have h4 : -(∑ k, (∑' x,
+      (((expWeight s m Λ₀ M x - expWeight s m Λ₀ M (𝓗.perm k x)) ^ 2 : ℝ) : ℂ) *
+        (conj (χ x) * (𝓗.coeff k x * χ (𝓗.perm k x)))).re) ≤
+      (∑ k, 𝓗.bound k * (2 * Real.cosh (s * w k) - 2)) * (‖T χ‖ + ‖χ‖) ^ 2 := by
+    refine (neg_le_abs _).trans ((Finset.abs_sum_le_sum_abs _ _).trans ?_)
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun k _ ↦ (abs_commutator_le 𝓗 hχ2 (exp_ramp_le hs m Λ₀ M) k
+      fun x ↦ abs_ramp_sub_ramp_le hs m Λ₀ M (hm k x)).trans ?_
+    exact mul_le_mul_of_nonneg_left hFsq (mul_nonneg
+      ((norm_nonneg _).trans (𝓗.norm_coeff_le k x₀)) (by linarith [Real.one_le_cosh (s * w k)]))
+  rw [hTsq] at h1 h2
+  linarith
 
 /-! ### Windows spanned by eigenvectors -/
 
@@ -630,20 +691,24 @@ theorem norm_sq_sum_smul {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [Inn
   simp only [Complex.conj_mul'] at h
   exact Complex.ofReal_injective (by push_cast; exact h.symm)
 
-/-- **The span of eigenvectors is a window**: for orthonormal eigenvectors of `H` in `ℓ²(X)` with
-eigenvalues in `[E₀, E₀ + ω]`. The eigenvector equation is the equation `H ψ = E ψ` on functions,
-with no truncation. -/
-theorem isWindow_span {ι : Type*} [Finite ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ)
-    {ε : ι → ℝ} (hε : ∀ i x, 𝓗.act (ψ i) x = ε i * ψ i x) {E₀ ω : ℝ} (h0 : ∀ i, E₀ ≤ ε i)
-    (h1 : ∀ i, ε i ≤ E₀ + ω) (hω : 0 ≤ ω) :
-    𝓗.IsWindow (Submodule.span ℂ (Set.range ψ)) E₀ ω := by
+/-- The coordinates of a combination of square-summable functions. -/
+theorem sum_smul_apply {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ)) (a : ι → ℂ) (x : X) :
+    (∑ i, a i • ψ i : ℓ²(X, ℂ)) x = ∑ i, a i * ψ i x := by
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  rfl
+
+omit [Fintype K] in
+/-- **The span of eigenvectors is a window**: for orthonormal eigenvectors of a linear operator `A`
+in `ℓ²(X)` with eigenvalues in `[E₀, E₀ + ω]`. The eigenvector equation is the equation
+`A ψ = E ψ` on functions, with no truncation. -/
+theorem isWindow_span_of_linear {A : ℓ²(X, ℂ) → X → ℂ} {ι : Type*} [Finite ι] {ψ : ι → ℓ²(X, ℂ)}
+    (hA : ∀ [Fintype ι] (c : ι → ℂ) (x : X), A (∑ i, c i • ψ i) x = ∑ i, c i * A (ψ i) x)
+    (ho : Orthonormal ℂ ψ) {ε : ι → ℝ} (hε : ∀ i x, A (ψ i) x = ε i * ψ i x) {E₀ ω : ℝ}
+    (h0 : ∀ i, E₀ ≤ ε i) (h1 : ∀ i, ε i ≤ E₀ + ω) (hω : 0 ≤ ω) :
+    IsWindow A (Submodule.span ℂ (Set.range ψ)) E₀ ω := by
   cases nonempty_fintype ι
   intro χ hχ
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hχ
-  have hx : ∀ (a : ι → ℂ) (x : X), (∑ i, a i • ψ i : ℓ²(X, ℂ)) x = ∑ i, a i * ψ i x :=
-    fun a x ↦ by
-      rw [lp.coeFn_sum, Finset.sum_apply]
-      rfl
   refine ⟨∑ i, (c i * ((ε i - E₀ : ℝ) : ℂ)) • ψ i, Submodule.sum_mem _ fun i _ ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩), ?_, fun x ↦ ?_⟩
   · refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
@@ -652,16 +717,67 @@ theorem isWindow_span {ι : Type*} [Finite ι] {ψ : ι → ℓ²(X, ℂ)} (ho :
     rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_comm]
     refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith [h0 i]) ?_ 2) (by positivity)
     linarith [h1 i]
-  · have h2 : 𝓗.act (∑ i, c i • ψ i : ℓ²(X, ℂ)) x = ∑ i, c i * 𝓗.act (ψ i) x := by
-      rw [← 𝓗.act_sum]
-      exact congrArg (fun f : X → ℂ ↦ 𝓗.act f x) (funext (hx c))
-    rw [h2, hx, hx, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  · rw [hA, sum_smul_apply, sum_smul_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [hε i x]
     push_cast
     ring
 
+/-- **The span of eigenvectors is a window** of the Hamiltonian. -/
+theorem isWindow_span {ι : Type*} [Finite ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ)
+    {ε : ι → ℝ} (hε : ∀ i x, 𝓗.act (ψ i) x = ε i * ψ i x) {E₀ ω : ℝ} (h0 : ∀ i, E₀ ≤ ε i)
+    (h1 : ∀ i, ε i ≤ E₀ + ω) (hω : 0 ≤ ω) :
+    𝓗.IsWindow (Submodule.span ℂ (Set.range ψ)) E₀ ω :=
+  isWindow_span_of_linear (fun c x ↦ by
+    rw [← 𝓗.act_sum]
+    exact congrArg (fun f : X → ℂ ↦ 𝓗.act f x) (funext (sum_smul_apply ψ c))) ho hε h0 h1 hω
+
 /-! ### Flux coordinates -/
+
+/-- The rate `s = 2 arsinh(√(a/v) Λ₀ / 8)` at which the weight of a low-energy state falls with a
+coordinate of electric energy `(a/2) m²` moved by terms of total bound `v`, beyond `Λ₀`. -/
+def tailRate (a v : ℝ) (Λ₀ : ℕ) : ℝ :=
+  2 * Real.arsinh (√(a / v) * Λ₀ / 8)
+
+theorem tailRate_nonneg (a v : ℝ) (Λ₀ : ℕ) : 0 ≤ tailRate a v Λ₀ := by
+  have : 0 ≤ Real.arsinh (√(a / v) * Λ₀ / 8) := Real.arsinh_nonneg_iff.2 (by positivity)
+  rw [tailRate]
+  positivity
+
+theorem mul_cosh_tailRate {a v : ℝ} (ha : 0 < a) (hv : 0 < v) (Λ₀ : ℕ) :
+    v * (2 * Real.cosh (tailRate a v Λ₀) - 2) = a * Λ₀ ^ 2 / 16 := by
+  rw [tailRate, Real.cosh_two_mul, Real.cosh_sq, Real.sinh_arsinh,
+    show 2 * ((√(a / v) * Λ₀ / 8) ^ 2 + 1 + (√(a / v) * Λ₀ / 8) ^ 2) - 2 =
+      4 * (√(a / v) * Λ₀ / 8) ^ 2 by ring, div_pow, mul_pow, Real.sq_sqrt (by positivity)]
+  field_simp
+  ring
+
+/-- The two sides of a tail, for large positive and large negative values of a coordinate. -/
+theorem tsum_abs_tail_le_of_sides {m : X → ℤ} {a v : ℝ} {Λ₀ : ℕ} {ψ : ℓ²(X, ℂ)}
+    (h : ∀ σ : ℤ, σ = 1 ∨ σ = -1 →
+      ∑' x, {x | (Λ₀ : ℤ) + Λ₀ ≤ σ * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
+        (2 * Real.exp (-(tailRate a v Λ₀ * Λ₀)) * ‖ψ‖) ^ 2) :
+    ∑' x, {x | 2 * (Λ₀ : ℤ) ≤ |m x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
+      8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2 := by
+  have h1 := h 1 (.inl rfl)
+  have h2 := h (-1) (.inr rfl)
+  have hs := summable_norm_sq ψ
+  calc ∑' x, {x | 2 * (Λ₀ : ℤ) ≤ |m x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x
+      ≤ ∑' x, ({x | (Λ₀ : ℤ) + Λ₀ ≤ 1 * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x +
+          {x | (Λ₀ : ℤ) + Λ₀ ≤ -1 * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x) := by
+        refine Summable.tsum_le_tsum (fun x ↦ ?_) (hs.indicator _)
+          ((hs.indicator _).add (hs.indicator _))
+        have h0 : 0 ≤ ‖ψ x‖ ^ 2 := by positivity
+        simp only [Set.indicator_apply, Set.mem_ofPred_eq, le_abs, one_mul, neg_mul]
+        split_ifs <;> first | linarith | omega
+    _ ≤ _ := by
+        rw [(hs.indicator _).tsum_add (hs.indicator _)]
+        refine (add_le_add h1 h2).trans (le_of_eq ?_)
+        rw [mul_pow, mul_pow, ← Real.exp_nat_mul, tailRate]
+        push_cast
+        rw [show (2 : ℝ) * -(2 * Real.arsinh (√(a / v) * Λ₀ / 8) * Λ₀) =
+          -(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) by ring]
+        ring
 
 /-- **A flux coordinate** of a hopping Hamiltonian: an integer `m` that enters the diagonal term as
 `(a/2) m²`, that can be translated without changing anything else in the Hamiltonian, that every
@@ -687,27 +803,19 @@ private theorem IsFluxCoordinate.tsum_tail_side {m : X → ℤ} {a v : ℝ}
     {W : Submodule ℂ ℓ²(X, ℂ)} (hW : 𝓗.IsWindow W E₀ ω) {Λ₀ : ℕ} (hΛ₀ : 0 < Λ₀)
     (hω : ω ≤ a * Λ₀ ^ 2 / 4) {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) {ψ : ℓ²(X, ℂ)} (hψ : ψ ∈ W) :
     ∑' x, {x | (Λ₀ : ℤ) + Λ₀ ≤ σ * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
-      (2 * Real.exp (-(2 * Real.arsinh (√(a / v) * Λ₀ / 8) * Λ₀)) * ‖ψ‖) ^ 2 := by
+      (2 * Real.exp (-(tailRate a v Λ₀ * Λ₀)) * ‖ψ‖) ^ 2 := by
   classical
   have hσ2 : (σ : ℝ) * σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
   have hσa : |σ| = 1 := by rcases hσ with rfl | rfl <;> norm_num
   have hΛr : (0 : ℝ) < Λ₀ := by exact_mod_cast hΛ₀
   obtain ⟨τ, hτσ, hτc, hτd⟩ := h.exists_shift (-σ * Λ₀)
   obtain ⟨S, hS, hSv⟩ := h.exists_sum_le
-  set u : ℝ := √(a / v) * Λ₀ / 8 with hu
-  have hu2 : v * (4 * u ^ 2) = a * Λ₀ ^ 2 / 16 := by
-    rw [hu, div_pow, mul_pow, Real.sq_sqrt (by positivity)]
-    field_simp
-    ring
-  have hcosh : 2 * Real.cosh (2 * Real.arsinh u) - 2 = 4 * u ^ 2 := by
-    rw [Real.cosh_two_mul, Real.cosh_sq, Real.sinh_arsinh]
-    ring
-  refine tsum_tail_le 𝓗 (δ := a / 2 * Λ₀ ^ 2) (Λ₀ := (Λ₀ : ℤ)) (s := 2 * Real.arsinh u)
+  have hrate := mul_cosh_tailRate ha hv Λ₀
+  refine tsum_tail_le 𝓗 (δ := a / 2 * Λ₀ ^ 2) (Λ₀ := (Λ₀ : ℤ)) (s := tailRate a v Λ₀)
     (m := fun x ↦ σ * m x) (w := fun k ↦ if k ∈ S then 1 else 0) (τ := τ) hE hW ?_ ?_ ?_ hτσ hτc
     ?_ ?_ Λ₀ hψ
   · nlinarith [mul_pos ha (pow_pos hΛr 2)]
-  · have : 0 ≤ Real.arsinh u := Real.arsinh_nonneg_iff.2 (by positivity)
-    positivity
+  · exact tailRate_nonneg a v Λ₀
   · intro k x
     split_ifs with hk
     · have h1 := h.abs_sub_le k x
@@ -726,15 +834,16 @@ private theorem IsFluxCoordinate.tsum_tail_side {m : X → ℤ} {a v : ℝ}
     linarith [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ a / 2)]
   · -- only the terms that change the coordinate contribute
     have hsum : ∑ k, 𝓗.bound k *
-        (2 * Real.cosh (2 * Real.arsinh u * if k ∈ S then 1 else 0) - 2) =
-        (∑ k ∈ S, 𝓗.bound k) * (4 * u ^ 2) := by
+        (2 * Real.cosh (tailRate a v Λ₀ * if k ∈ S then 1 else 0) - 2) =
+        (∑ k ∈ S, 𝓗.bound k) * (2 * Real.cosh (tailRate a v Λ₀) - 2) := by
       rw [Finset.sum_mul, ← Finset.sum_subset (Finset.subset_univ S)]
       · refine Finset.sum_congr rfl fun k hk ↦ ?_
-        rw [ite_eq_left hk, mul_one, hcosh]
+        rw [ite_eq_left hk, mul_one]
       · intro k _ hk
         simp [hk]
     rw [hsum]
-    have := mul_le_mul_of_nonneg_right hSv (by positivity : 0 ≤ 4 * u ^ 2)
+    have := mul_le_mul_of_nonneg_right hSv
+      (by linarith [Real.one_le_cosh (tailRate a v Λ₀)] : 0 ≤ 2 * Real.cosh (tailRate a v Λ₀) - 2)
     linarith
 
 variable {𝓗} in
@@ -746,26 +855,8 @@ theorem IsFluxCoordinate.tsum_tail_le {m : X → ℤ} {a v : ℝ} (h : IsFluxCoo
     (hW : 𝓗.IsWindow W E₀ ω) {Λ₀ : ℕ} (hΛ₀ : 0 < Λ₀) (hω : ω ≤ a * Λ₀ ^ 2 / 4)
     {ψ : ℓ²(X, ℂ)} (hψ : ψ ∈ W) :
     ∑' x, {x | 2 * (Λ₀ : ℤ) ≤ |m x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x ≤
-      8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2 := by
-  have h1 := h.tsum_tail_side ha hv hE hW hΛ₀ hω (.inl rfl) hψ
-  have h2 := h.tsum_tail_side ha hv hE hW hΛ₀ hω (.inr rfl) hψ
-  have hs := summable_norm_sq ψ
-  calc ∑' x, {x | 2 * (Λ₀ : ℤ) ≤ |m x|}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x
-      ≤ ∑' x, ({x | (Λ₀ : ℤ) + Λ₀ ≤ 1 * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x +
-          {x | (Λ₀ : ℤ) + Λ₀ ≤ -1 * m x}.indicator (fun x ↦ ‖ψ x‖ ^ 2) x) := by
-        refine Summable.tsum_le_tsum (fun x ↦ ?_) (hs.indicator _)
-          ((hs.indicator _).add (hs.indicator _))
-        have h0 : 0 ≤ ‖ψ x‖ ^ 2 := by positivity
-        simp only [Set.indicator_apply, Set.mem_ofPred_eq, le_abs, one_mul, neg_mul]
-        split_ifs <;> first | linarith | omega
-    _ ≤ _ := by
-        rw [(hs.indicator _).tsum_add (hs.indicator _)]
-        refine (add_le_add h1 h2).trans (le_of_eq ?_)
-        rw [mul_pow, mul_pow, ← Real.exp_nat_mul]
-        push_cast
-        rw [show (2 : ℝ) * -(2 * Real.arsinh (√(a / v) * Λ₀ / 8) * Λ₀) =
-          -(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) by ring]
-        ring
+      8 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2 :=
+  tsum_abs_tail_le_of_sides fun _ hσ ↦ h.tsum_tail_side ha hv hE hW hΛ₀ hω hσ hψ
 
 end FluxTail
 
