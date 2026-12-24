@@ -103,14 +103,11 @@ end Trace
 
 /-- **The dimension of the space of invariant vectors of a compact group is the integral of the
 character.** -/
-theorem finrank_invariants_eq_integral_trace {G V : Type*} [Group G] [TopologicalSpace G]
-    [CompactSpace G] [ContinuousMul G] [MeasurableSpace G] [BorelSpace G] {μ : Measure G}
-    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] (ρ : Representation ℂ G V)
-    (hρ : ∀ φ : Module.Dual ℂ (Module.End ℂ V), Continuous fun g ↦ φ (ρ g)) :
+theorem finrank_invariants_eq_integral_trace {G V : Type*} [Group G] [MeasurableSpace G]
+    [MeasurableMul G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] (ρ : Representation ℂ G V)
+    (hb : ManyBody.CoordBounded fun g ↦ ρ g) :
     (Module.finrank ℂ ρ.invariants : ℂ) = ∫ g, LinearMap.trace ℂ V (ρ g) ∂μ := by
-  have hb : ManyBody.CoordBounded fun g ↦ ρ g := fun φ ↦
-    ManyBody.CoordBounded.of_continuous (hρ φ) LinearMap.id
   have hi := hb.coordIntegrable (μ := μ)
   let P := ManyBody.vectorIntegral μ fun g ↦ ρ g
   have hP : LinearMap.IsProj ρ.invariants P := by
@@ -156,6 +153,56 @@ def pairHom {G m k : Type*} [Group G] [Fintype m] [DecidableEq m] [Fintype k] [D
   map_one' := by rw [map_one, map_one, fromBlocks_one]
   map_mul' g h := by simp [fromBlocks_multiply]
 
+private theorem coordBounded_secondQ_of_linearOrder {X n : Type*} [MeasurableSpace X] [Fintype n]
+    [LinearOrder n] {M : X → Matrix n n ℂ} (hM : ManyBody.CoordBounded M) :
+    ManyBody.CoordBounded fun x ↦ secondQ (M x) := by
+  have key : ManyBody.CoordBounded fun x ↦
+      LinearMap.toMatrix (basis n) (basis n) (secondQ (M x)) := by
+    refine ManyBody.coordBounded_matrix fun T S ↦ ?_
+    simp only [LinearMap.toMatrix_apply]
+    by_cases h : S.card = T.card
+    · simp only [repr_secondQ_basis _ h rfl, det_apply']
+      refine ManyBody.CoordBounded.sum _ fun σ ↦ (ManyBody.coordBounded_const _).mul ?_
+      simp only [← Finset.noncommProd_eq_prod]
+      exact ManyBody.CoordBounded.noncommProd
+        (fun i ↦ hM.map (Matrix.entryLinearMap ℂ ℂ _ _)) _ _
+    · simp only [repr_secondQ_basis_of_card_ne _ h]
+      exact ManyBody.coordBounded_const 0
+  have h := key.map (Matrix.toLin (basis n) (basis n)).toLinearMap
+  simpa only [LinearEquiv.coe_toLinearMap, Matrix.toLin_toMatrix] using h
+
+/-- The second quantization of a matrix-valued function with bounded measurable entries has bounded
+measurable coordinates: its entries in the occupation basis are minors. -/
+theorem coordBounded_secondQ {X n : Type*} [MeasurableSpace X] [Fintype n] [DecidableEq n]
+    {M : X → Matrix n n ℂ} (hM : ManyBody.CoordBounded M) :
+    ManyBody.CoordBounded fun x ↦ secondQ (M x) := by
+  let := LinearOrder.lift' _ (Fintype.equivFin n).injective
+  convert coordBounded_secondQ_of_linearOrder hM
+
+section Measurable
+
+variable {G : Type*} [Group G] [MeasurableSpace G] [MeasurableMul G] {μ : Measure G}
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+
+/-- The dimension of the space of invariant vectors, for a representation with bounded measurable
+entries. -/
+theorem finrank_invariants_eq_integral_of_coordBounded {n : Type*} [Fintype n] [DecidableEq n]
+    {R : G →* Matrix n n ℂ} (hR : ManyBody.CoordBounded fun g ↦ R g) :
+    (Module.finrank ℂ (fockRep R).invariants : ℂ) = ∫ g, (1 + R g).det ∂μ := by
+  rw [finrank_invariants_eq_integral_trace (μ := μ) (fockRep R) (coordBounded_secondQ hR)]
+  refine integral_congr_ae (.of_forall fun g ↦ ?_)
+  let := LinearOrder.lift' _ (Fintype.equivFin n).injective
+  change LinearMap.trace ℂ (Fock n) (secondQ (R g)) = _
+  convert trace_secondQ (R g)
+
+end Measurable
+
+/-- A continuous matrix-valued function on a compact space has bounded measurable coordinates. -/
+theorem coordBounded_matrix_of_continuous {X m k : Type*} [TopologicalSpace X] [CompactSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] [Finite m] [Finite k] {M : X → Matrix m k ℂ}
+    (hM : Continuous M) : ManyBody.CoordBounded M :=
+  ManyBody.coordBounded_matrix fun i j ↦ .of_continuous (hM.matrix_elem i j)
+
 section Compact
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [ContinuousMul G]
@@ -166,32 +213,8 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [Continuous
 group is `∫ det(1 + R(g)) dg`.** -/
 theorem finrank_invariants_eq_integral {n : Type*} [Fintype n] [DecidableEq n]
     {R : G →* Matrix n n ℂ} (hR : Continuous R) :
-    (Module.finrank ℂ (fockRep R).invariants : ℂ) = ∫ g, (1 + R g).det ∂μ := by
-  have hφ : ∀ φ : Module.Dual ℂ (Module.End ℂ (Fock n)),
-      Continuous fun g ↦ φ (fockRep R g) := fun φ ↦ by
-    let b := Module.finBasis ℂ (Fock n)
-    have h : ∀ X : Module.End ℂ (Fock n), φ X = ∑ i, φ ((b.coord i).smulRight (X (b i))) :=
-      fun X ↦ by
-        rw [← map_sum]
-        refine congrArg φ (b.ext fun j ↦ ?_)
-        rw [LinearMap.sum_apply, Finset.sum_eq_single j]
-        · rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
-            Finsupp.single_eq_same, one_smul]
-        · intro i _ hij
-          rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
-            Finsupp.single_eq_of_ne hij, zero_smul]
-        · exact fun hj ↦ absurd (Finset.mem_univ j) hj
-    rw [show (fun g ↦ φ (fockRep R g)) = fun g ↦ ∑ i, φ ((b.coord i).smulRight (fockRep R g (b i)))
-      from funext fun g ↦ h _]
-    refine continuous_finsetSum _ fun i _ ↦ ?_
-    let L : Fock n →ₗ[ℂ] ℂ := φ ∘ₗ LinearMap.smulRightₗ (b.coord i)
-    exact (LinearMap.toContinuousLinearMap L).continuous.comp
-      ((continuous_secondQ_apply (b i)).comp hR)
-  rw [finrank_invariants_eq_integral_trace (μ := μ) (fockRep R) hφ]
-  refine integral_congr_ae (.of_forall fun g ↦ ?_)
-  let := LinearOrder.lift' _ (Fintype.equivFin n).injective
-  change LinearMap.trace ℂ (Fock n) (secondQ (R g)) = _
-  convert trace_secondQ (R g)
+    (Module.finrank ℂ (fockRep R).invariants : ℂ) = ∫ g, (1 + R g).det ∂μ :=
+  finrank_invariants_eq_integral_of_coordBounded (coordBounded_matrix_of_continuous hR)
 
 /-- For a pair of representations the integrand is the product. -/
 theorem finrank_invariants_pairHom_eq_integral {m k : Type*} [Fintype m] [DecidableEq m]
@@ -256,17 +279,19 @@ theorem secondQ_fromBlocks_pairVector (A B : Matrix n n ℂ) (K : Module.End ℂ
   refine Finset.sum_congr rfl fun T _ ↦ Finset.sum_congr rfl fun S _ ↦ ?_
   rw [repr_secondQ_transpose_basis, map_smul, map_smul, map_smul, map_smul, LinearMap.smul_apply]
 
-variable {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
+variable {G : Type*} [Group G]
 
 /-- The operators on the Fock space that commute with the action of the group. -/
-def fockCommutant : Subalgebra ℂ (Module.End ℂ (Fock n)) :=
+def fockCommutant {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ) :
+    Subalgebra ℂ (Module.End ℂ (Fock n)) :=
   Subalgebra.centralizer ℂ (Set.range fun g ↦ secondQ (D g))
 
-variable {D}
-
-theorem mem_fockCommutant_iff {K : Module.End ℂ (Fock n)} :
+theorem mem_fockCommutant_iff {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
+    {K : Module.End ℂ (Fock n)} :
     K ∈ fockCommutant D ↔ ∀ g, secondQ (D g) * K = K * secondQ (D g) :=
   Set.forall_mem_range
+
+variable {D : G →* Matrix n n ℂ}
 
 /-- **The vector of an operator is invariant under `D ⊕ D^∨` if and only if the operator commutes
 with the action of the group.** -/
@@ -285,15 +310,46 @@ theorem pairVector_mem_invariants_iff {K : Module.End ℂ (Fock n)} :
   · conv_rhs => rw [← h, mul_assoc, h1, mul_one]
   · rw [h, mul_assoc, h2, mul_one]
 
+theorem map_pairVector_fockCommutant :
+    (Subalgebra.toSubmodule (fockCommutant D)).map (pairVector (n := n)).toLinearMap =
+      (fockRep (pairHom D (dualHom D))).invariants := by
+  ext v
+  rw [Submodule.mem_map_equiv, Subalgebra.mem_toSubmodule, ← pairVector_mem_invariants_iff,
+    LinearEquiv.apply_symm_apply]
+
 variable (D) in
 /-- **The invariant vectors of `Λ(D ⊕ D^∨)` are the operators that commute with `Λ(D)`**, for every
 group and every representation `D` on finitely many modes. -/
 def invariantsEquivCommutant :
     fockCommutant D ≃ₗ[ℂ] (fockRep (pairHom D (dualHom D))).invariants :=
-  LinearEquiv.ofSubmodules pairVector (Subalgebra.toSubmodule (fockCommutant D)) _ (by
-    ext v
-    rw [Submodule.mem_map_equiv, Subalgebra.mem_toSubmodule, ← pairVector_mem_invariants_iff,
-      LinearEquiv.apply_symm_apply])
+  LinearEquiv.ofSubmodules pairVector (Subalgebra.toSubmodule (fockCommutant D)) _
+    map_pairVector_fockCommutant
+
+/-- The parity is the second quantization of `-1`. -/
+theorem parity_eq_secondQ_neg_one {n : Type*} [Fintype n] [DecidableEq n] :
+    (parity : Module.End ℂ (Fock n)) = secondQ (-1) := by
+  refine congrArg AlgHom.toLinearMap (?_ : (CliffordAlgebra.involute : Fock n →ₐ[ℂ] Fock n) =
+    ExteriorAlgebra.map (Matrix.toLin' (-1)))
+  refine CliffordAlgebra.hom_ext (LinearMap.ext fun v ↦ ?_)
+  refine (CliffordAlgebra.involute_ι v).trans ?_
+  refine Eq.trans ?_ (ExteriorAlgebra.map_apply_ι _ v).symm
+  change _ = ExteriorAlgebra.ι ℂ ((-1 : Matrix n n ℂ) *ᵥ v)
+  rw [neg_mulVec, one_mulVec, map_neg]
+
+/-- **If `-1` is among the matrices `D(g)`, then the invariant vectors of `Λ(D ⊕ D^∨)` have an even
+number of particles.** Source: arXiv:1607.08115, line 1350, for `SU(2)`. -/
+theorem parity_of_mem_invariants {z : G} (hz : D z = -1) {v : Fock (n ⊕ n)}
+    (hv : v ∈ (fockRep (pairHom D (dualHom D))).invariants) : parity v = v := by
+  have hz' : dualHom D z = -1 := by
+    have h : D z⁻¹ = -1 := by
+      refine left_inv_eq_right_inv (a := D z) ?_ (by rw [hz, neg_mul_neg, one_mul])
+      rw [← map_mul, inv_mul_cancel, map_one]
+    rw [dualHom_apply, h, transpose_neg, transpose_one]
+  have h := mem_invariants_fockRep_iff.mp hv z
+  change secondQ (fromBlocks (D z) 0 0 (dualHom D z)) v = v at h
+  rw [hz, hz', show fromBlocks (-1 : Matrix n n ℂ) 0 0 (-1) = -1 by
+    rw [← fromBlocks_one, fromBlocks_neg, neg_zero]] at h
+  rwa [parity_eq_secondQ_neg_one]
 
 /-- **If the matrices `D(g)` are closed under transposition, then the invariant vectors of
 `D ⊕ D^∨` and of `D^∨ ⊕ D` are the same.** Source: arXiv:1607.08115, lines 1343–1346, `𝒮_e = 𝒮_o`

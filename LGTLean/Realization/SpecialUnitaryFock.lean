@@ -272,6 +272,37 @@ theorem commutantFamily_inl_basis (k : Fin (Fintype.card n + 1)) (S : Finset n) 
     commutantFamily n (.inl k) (basis n S) = if S.card = k then basis n S else 0 :=
   (basis n).constr_basis ℂ _ S
 
+/-- The projection onto the states with `k` particles is the vector `Σ_{|S| = k} |S⟩ ⊠ |S⟩`. -/
+theorem pairVector_commutantFamily_inl (k : Fin (Fintype.card n + 1)) :
+    pairVector (commutantFamily n (.inl k)) =
+      ∑ S : Finset n with S.card = (k : ℕ), prodVec (basis n S) (basis n S) := by
+  rw [pairVector_apply, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun S _ ↦ ?_
+  rw [commutantFamily_inl_basis]
+  split_ifs
+  · rfl
+  · rw [map_zero, LinearMap.zero_apply]
+
+private theorem pairVector_coord_smulRight (S : Finset n) (x : Fock n) :
+    pairVector (((basis n).coord S).smulRight x) = prodVec x (basis n S) := by
+  rw [pairVector_apply, Finset.sum_eq_single S]
+  · rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
+      Finsupp.single_eq_same, one_smul]
+  · intro T _ hT
+    rw [LinearMap.smulRight_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
+      Finsupp.single_eq_of_ne hT.symm, zero_smul, map_zero, LinearMap.zero_apply]
+  · exact fun h ↦ absurd (Finset.mem_univ S) h
+
+/-- `|full⟩⟨Ω|` is the vector `|full⟩ ⊠ |Ω⟩`. -/
+theorem pairVector_commutantFamily_inr_zero :
+    pairVector (commutantFamily n (.inr 0)) = prodVec (basis n Finset.univ) (basis n ∅) :=
+  pairVector_coord_smulRight ∅ _
+
+/-- `|Ω⟩⟨full|` is the vector `|Ω⟩ ⊠ |full⟩`. -/
+theorem pairVector_commutantFamily_inr_one :
+    pairVector (commutantFamily n (.inr 1)) = prodVec (basis n ∅) (basis n Finset.univ) :=
+  pairVector_coord_smulRight Finset.univ _
+
 private theorem repr_sum_commutantFamily (z : Fin (Fintype.card n + 1) ⊕ Fin 2 → ℂ)
     (S T : Finset n) : (basis n).repr ((∑ x, z x • commutantFamily n x) (basis n S)) T =
       (if S = T then z (.inl ⟨S.card, Nat.lt_succ_of_le S.card_le_univ⟩) else 0) +
