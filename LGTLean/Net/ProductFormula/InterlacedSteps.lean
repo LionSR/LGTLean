@@ -466,6 +466,11 @@ theorem conjIsometry_pow_apply (R : unitary A) (n : ℕ) (X : A) :
     rw [ih, conjIsometry_apply, pow_succ]
     simp only [Submonoid.coe_mul, star_mul, mul_assoc]
 
+/-- The conjugation with a product: `X ↦ (R R')* X (R R')`. -/
+theorem conjIsometry_mul_apply (R R' : unitary A) (X : A) :
+    conjIsometry (R * R') X = conjIsometry R' (conjIsometry R X) := by
+  simp only [conjIsometry_apply, Submonoid.coe_mul, star_mul, mul_assoc]
+
 theorem conjIsometry_mul (R : unitary A) (X Y : A) :
     conjIsometry R (X * Y) = conjIsometry R X * conjIsometry R Y :=
   map_mul (Unitary.conjStarAlgAut ℂ A (star R)) X Y

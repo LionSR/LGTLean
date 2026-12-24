@@ -216,11 +216,6 @@ theorem exists_periodic_enumeration (X : Type*) [Fintype X] (x₀ : X) :
       (fun n ↦ f (e ⟨n % Fintype.card X, Nat.mod_lt _ h0⟩))]
     exact sum_congr rfl fun i _ ↦ by simp [Nat.mod_eq_of_lt i.isLt]
 
-/-- The conjugation with a product: `X ↦ (R R')* X (R R')`. -/
-theorem conjIsometry_mul_apply (R R' : unitary A) (X : A) :
-    conjIsometry (R * R') X = conjIsometry R' (conjIsometry R X) := by
-  simp only [conjIsometry_apply, Submonoid.coe_mul, star_mul, mul_assoc]
-
 /-- **The average over the colours.** Let the finite group `H` act at every site, let `c` colour the
 sites, and let `X` commute with the transformations that are trivial on a set `Z`. If the average of
 `X` over the group at one site `v` of `Z` vanishes, and no other site of `Z` has the colour of `v`,
