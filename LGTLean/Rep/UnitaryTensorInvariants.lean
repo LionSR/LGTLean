@@ -24,8 +24,8 @@ permutations (`PermutationRepresentation.mem_span_permOp`), and the determinant 
 unitary matrix is a scalar times a special unitary one, and the scalar acts by the same power on
 both sides.
 
-For `|I| ≠ |J|` the invariants of `SU(Ω)` also contain the determinants; they are not described
-here.
+For `|I| ≠ |J|` the invariants of `SU(Ω)` also contain the determinants; see
+`LGTLean/Rep/SpecialUnitaryInvariants.lean`.
 
 The statements mention no gauge theory and move to QICLean.
 -/
