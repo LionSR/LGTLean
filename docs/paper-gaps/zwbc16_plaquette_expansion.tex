@@ -85,10 +85,20 @@ $C$ independent of $\mathcal G$.\footnote{Formal declarations, in
 \leanid{LGT.PlaquetteExpansion.torusState_projectedState},
 \leanid{LGT.PlaquetteExpansion.coeff_amplitude_four} and
 \leanid{LGT.PlaquetteExpansion.exists_norm_projectedState_sub_le}.} Every plaquette occurs
-once, with the coefficient $z^4/4$, as in (\ref{eq:zwbc16_pe_corrected}). The value
-(\ref{eq:zwbc16_pe_value}) then follows for one plaquette by (\ref{eq:zwbc16_pe_one}); its
-form for the normalized state on the lattice, which also needs the orthogonality of
-different plaquettes, is not stated here.
+once, with the coefficient $z^4/4$, as in (\ref{eq:zwbc16_pe_corrected}). For the
+normalized state on the lattice the Haar integrals of the traces of different plaquettes, and of
+products of two of them, vanish, because each of two different plaquettes has a link that the other
+does not use. Hence
+\begin{align}
+    \frac{\langle\psi|W_P|\psi\rangle}{\langle\psi|\psi\rangle}
+    =\tfrac12\operatorname{Re}z^4+O(|z|^5)
+    \label{eq:zwbc16_pe_lattice_value}
+\end{align}
+for every plaquette $P$, which is (\ref{eq:zwbc16_pe_value}) for real $z$.\footnote{Formal
+declarations: \leanid{LGT.PlaquetteExpansion.expect_wilsonLoop_isBigO} in
+\path{LGTLean/Examples/PEPS/PlaquetteExpectation.lean}, and for loops on a lattice with a compact
+gauge group \leanid{LGT.CompactGroup.isBigO_integral_trace_holonomy_density} in
+\path{LGTLean/Realization/SmallCouplingLoops.lean}.}
 
 \section{Verdict}
 
