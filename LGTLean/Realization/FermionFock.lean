@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.JordanWigner
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.CliffordAlgebra.Conjugation
 import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
@@ -23,9 +23,10 @@ This file proves the canonical anticommutation relations, that the parity antico
 modes and commutes with the second quantization of every matrix, and that for any representation
 `D : G →* Matrix n n ℂ` the modes transform as the defining representation and its dual:
 `c†_a ↦ Σ_b c†_b D_{ba}` and `c_a ↦ Σ_b D(g⁻¹)_{ab} c_b`. The site is therefore the matter of a
-gauge system for any group, in particular for `U(N)` and `SU(N)` in their fundamental
-representations, with the parity as Jordan–Wigner string element. For two colours
+gauge system for any group (`LGTLean.Realization.FermionMatter`). For two colours
 `LGT.SU2Fermion` describes it in the basis of the sectors `ℂ ⊕ ℂ² ⊕ ℂ`.
+
+This file mentions no gauge theory and belongs in QICLean.
 
 Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–72 (the fermions `ψ_{x,m}` of `N` colours
 and their parity) and appendix A, lines 466–514 (the groups `U(N)` and `SU(N)`); Zohar and
@@ -36,12 +37,11 @@ Burrello, arXiv:1409.3085v2, lines 143–175 (the transformation of the matter).
 * `LGT.FermionFock.Fock` — the Fock space `Λ(ℂⁿ)`.
 * `LGT.FermionFock.cdag`, `LGT.FermionFock.c`, `LGT.FermionFock.parity`,
   `LGT.FermionFock.secondQ`.
-* `LGT.FermionFock.matter` — the site as matter of a gauge system.
 
 ## Main results
 
-* `LGT.FermionFock.isCAR`, `LGT.FermionFock.isJWString_parity` — the hypotheses of the
-  fermion elimination.
+* `LGT.FermionFock.c_c`, `LGT.FermionFock.cdag_cdag`, `LGT.FermionFock.c_cdag` — the canonical
+  anticommutation relations.
 * `LGT.FermionFock.secondQ_mul_cdag`, `LGT.FermionFock.secondQ_mul_c` — the transformation of
   the modes.
 -/
@@ -339,83 +339,39 @@ theorem secondQ_mul_cdag (M : Matrix n n ℂ) (a : n) :
     ExteriorAlgebra.map_apply_ι, hv, map_sum, map_smul, LinearMap.sum_apply,
     LinearMap.smul_apply, Finset.sum_mul, smul_mul_assoc]
 
-/-- The second quantization intertwines contractions: `Λ(M) (d ⌋ x) = (d ∘ N) ⌋ Λ(M) x` when
-`N M = 1`. -/
-theorem map_contractLeft {M N : Matrix n n ℂ} (h : N * M = 1) (d : Module.Dual ℂ (n → ℂ))
-    (x : Fock n) :
-    ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) d x) =
-      contractLeft (Q := 0) (d ∘ₗ Matrix.toLin' N) (ExteriorAlgebra.map (Matrix.toLin' M) x) := by
-  have hNM : ∀ m, Matrix.toLin' N (Matrix.toLin' M m) = m := fun m ↦ by
-    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← LinearMap.comp_apply, ← Matrix.mulVecLin_mul,
-      h, Matrix.mulVecLin_one, LinearMap.id_apply]
-  induction x using CliffordAlgebra.left_induction with
-  | algebraMap r => simp
-  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-  | ι_mul m x hx =>
-    rw [contractLeft_ι_mul, map_sub, map_smul, map_mul, hx, map_mul, ExteriorAlgebra.map_apply_ι,
-      contractLeft_ι_mul, LinearMap.comp_apply, hNM]
+/-- `c_a Λ(M) = Λ(M) Σ_b M_{ab} c_b`, for every matrix `M`. -/
+theorem c_mul_secondQ (M : Matrix n n ℂ) (a : n) :
+    c a * secondQ M = secondQ M * ∑ b, M a b • c b := by
+  have key : ∀ (d : Module.Dual ℂ (n → ℂ)) (x : Fock n),
+      contractLeft (Q := 0) d (ExteriorAlgebra.map (Matrix.toLin' M) x) =
+        ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) (d ∘ₗ Matrix.toLin' M) x) :=
+      fun d x ↦ by
+    induction x using CliffordAlgebra.left_induction with
+    | algebraMap r => simp
+    | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
+    | ι_mul m x hx =>
+      rw [map_mul, ExteriorAlgebra.map_apply_ι, contractLeft_ι_mul, contractLeft_ι_mul, hx, map_sub,
+        map_smul, map_mul, ExteriorAlgebra.map_apply_ι, LinearMap.comp_apply]
+  have hd : coord a ∘ₗ Matrix.toLin' M = ∑ b, M a b • coord b := by
+    ext v
+    simp [Matrix.mulVec, dotProduct]
+  refine LinearMap.ext fun x ↦ ?_
+  change contractLeft (Q := 0) (coord a) (ExteriorAlgebra.map (Matrix.toLin' M) x) = _
+  rw [key, hd, map_sum]
+  simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp]
+  rfl
 
 /-- `Λ(M) c_a = Σ_b N_{ab} c_b Λ(M)` when `N M = 1`: the annihilation operators transform as
 the dual representation. -/
 theorem secondQ_mul_c {M N : Matrix n n ℂ} (h : N * M = 1) (a : n) :
     secondQ M * c a = (∑ b, N a b • c b) * secondQ M := by
-  have hd : (coord a) ∘ₗ Matrix.toLin' N =
-      ∑ b, N a b • coord b := by
-    ext v
-    simp [Matrix.mulVec, dotProduct]
-  refine LinearMap.ext fun x ↦ ?_
-  change ExteriorAlgebra.map (Matrix.toLin' M) (contractLeft (Q := 0) (coord a) x) = _
-  rw [map_contractLeft h, hd, map_sum]
-  simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply, mul_apply_eq_comp]
-  rfl
-
-/-! ### The site as matter -/
-
-variable {G : Type*} [Group G] (D : G →* Matrix n n ℂ)
-
-/-- **The site of fermions with colours `n` as matter**: the gauge transformation `g` acts by the
-second quantization of `D(g)`, and the modes transform as the defining representation `D` and its
-dual. Source: arXiv:1409.3085v2, lines 148–153; arXiv:1805.05347, lines 66–72. -/
-def matter : Matter D (Module.End ℂ (Fock n)) where
-  charge := (chargeHom D).toHomUnits
-  ψ := c
-  ψdag := cdag
-  charge_ψdag g := by
-    funext a
-    simp only [Function.comp_apply]
-    refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) ?_
-    rw [MonoidHom.coe_toHomUnits]
-    change secondQ (D g) * cdag a = _ * secondQ (D g)
-    rw [secondQ_mul_cdag]
-    congr 1
-    simp only [Matrix.vecMul, dotProduct, liftMatrix_apply, Algebra.algebraMap_eq_smul_one,
-      mul_smul_comm, mul_one]
-  charge_ψ g := by
-    funext a
-    simp only [Function.comp_apply]
-    refine conjAlgEquiv_eq_of_mul_eq (𝕜 := ℂ) ?_
-    rw [MonoidHom.coe_toHomUnits]
-    change secondQ (D g) * c a = _ * secondQ (D g)
-    rw [secondQ_mul_c (N := D g⁻¹) (by rw [← map_mul, inv_mul_cancel, map_one])]
-    simp only [Matrix.mulVec, dotProduct, liftMatrix_apply, Algebra.algebraMap_eq_smul_one,
-      smul_mul_assoc, one_mul]
-
-theorem parity_mem_invariants : parity ∈ (matter D).invariants :=
-  (Matter.mem_invariants_iff _).mpr fun g ↦ (commute_parity_secondQ (D g)).symm
-
-/-- The site satisfies the canonical anticommutation relations. Source: arXiv:1805.05347,
-line 68. -/
-theorem isCAR : (matter D).IsCAR where
-  ψ_ψ := c_c
-  ψdag_ψdag := cdag_cdag
-  ψ_ψdag := c_cdag
-
-/-- The parity is a Jordan–Wigner string element. -/
-theorem isJWString_parity : (matter D).IsJWString parity where
-  mul_self := parity_mul_self
-  mem_invariants := parity_mem_invariants D
-  anticomm_ψ := parity_anticomm_c
-  anticomm_ψdag := parity_anticomm_cdag
+  have h' (d : n) : ∑ b, N a b * M b d = if a = d then 1 else 0 := by
+    rw [← Matrix.mul_apply, h, Matrix.one_apply]
+  simp only [Finset.sum_mul, smul_mul_assoc, c_mul_secondQ, ← mul_smul_comm, ← Finset.mul_sum]
+  simp only [Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_smul, h', ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true]
 
 end FermionFock
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.StaggeredFermion
+import LGTLean.Realization.FermionFockBasis
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Analysis.Isometry.CoisometricCompression
 
@@ -31,7 +31,8 @@ then `e^X C_a = Σ_b (e^q)_{ba} C_b e^X`) mentions no fermions; it belongs besid
 `Matrix.exp_kronecker_sum` in QICLean and is stated here until it moves there.
 
 With `D(g) = e^{iq}` this writes the gauge transformation of the staggered site as the source
-does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`.
+does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`
+(`LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge`).
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, Proposition 1 (lines 165–175, the
 operator `Θ^{Q,j}_g = e^{iψ†_a q_{ab}(g) ψ_b} det(g⁻¹)^N` with `q(g) = -i log D(g)`) and its
@@ -47,8 +48,6 @@ a logarithm of `D(g)`; here `q` is any matrix with `D(g) = e^{iq}`.
 * `LGT.FermionFock.oneBody_mul_cdag` — `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`.
 * `LGT.FermionFock.oneBody_apply_one` — `ψ†qψ |Ω⟩ = 0`.
 * `LGT.FermionFock.toMatrixAlgEquiv_secondQ_exp` — `Λ(e^q) = e^{ψ†qψ}`, in any basis.
-* `LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge` — Proposition 1:
-  `Θ_g = det(D(g⁻¹))^N e^{iψ†qψ}` when `D(g) = e^{iq}`.
 -/
 
 open Matrix CliffordAlgebra NormedSpace
@@ -191,24 +190,6 @@ theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
       simp only [← map_mul, oneBody_mul_cdag, map_add, map_sum, map_smul]) a
     have h' := congrArg τ.symm h
     simpa only [map_mul, map_sum, map_smul, AlgEquiv.symm_apply_apply] using h'
-
-/-! ### Proposition 1 -/
-
-section Staggered
-
-variable {n : Type*} [Fintype n] [LinearOrder n] {ι : Type*} [Fintype ι] [DecidableEq ι]
-  (v : Module.Basis ι ℂ (Fock n)) {G : Type*} [Group G] (D : G →* Matrix n n ℂ) (N : ℕ)
-
-/-- **Proposition 1**: when `D(g) = e^{iq}`, the gauge transformation of the staggered site is
-`Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`, in the matrices of any basis of the Fock space. Source:
-arXiv:1409.3085v2, lines 165–175. -/
-theorem toMatrixAlgEquiv_staggeredMatter_charge (g : G) (q : Matrix n n ℂ)
-    (hq : D g = exp (Complex.I • q)) :
-    LinearMap.toMatrixAlgEquiv v ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) =
-      (D g⁻¹).det ^ N • exp (Complex.I • LinearMap.toMatrixAlgEquiv v (oneBody q)) := by
-  rw [staggeredMatter_charge, map_smul, hq, toMatrixAlgEquiv_secondQ_exp, map_smul, map_smul]
-
-end Staggered
 
 end FermionFock
 

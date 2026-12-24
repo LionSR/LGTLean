@@ -601,6 +601,7 @@ import LGTLean.Realization.FermionGaussian.ParentHamiltonian
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
 import LGTLean.Realization.FermionGaussian.TwoBlockProjection
+import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.FermionNeutral
 import LGTLean.Realization.FermionNumber
 import LGTLean.Realization.FermionPairing
