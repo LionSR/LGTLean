@@ -995,8 +995,10 @@ import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.HaarMean
+import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
 import LGTLean.Net.LightConeHamiltonian
+import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
