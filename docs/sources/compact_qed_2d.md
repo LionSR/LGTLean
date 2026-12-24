@@ -61,7 +61,7 @@ Corollaries. (i) `Σ E² ≥ L² m² + Σ E_L²` with the static charges, a Coul
 
 ### 1.5 The variational part (180–320, 440–500, 701–905)
 
-Not a target. Read completely; doubtful formulas are A3–A9 below. The low-`γ` prefactor (after 275), the Wilson-loop formula and the TDVP equation (497–500) were read without finding a reason for doubt, which is no confirmation.
+Read completely; doubtful formulas are A3–A9 below, now decided in Lean. The second forms of the sums (`elinfinitesum`, `maginfinitesum` and lines 835–846, 885–891) and the Gram matrix are formalized with their corrections; the gradients of the energy, the second form of `⟨|N_k|²|N_k'|²⟩` (866–870) and that of the `sinh` average (894–898) are not. The low-`γ` prefactor (after 275), the Wilson-loop formula and the TDVP equation (497–500) were read without finding a reason for doubt, which is no confirmation.
 
 ## 2. Paper A: suspected errors and propositions for Lean
 
@@ -71,7 +71,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 ### 2.1 Suspected
 
-**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error for `g = 1` (`bezc20_theta_modular.tex`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5–A9 are undecided.
+**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error for `g = 1` (`bezc20_theta_modular.tex`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5 (`bezc20_poisson_summation_electric.tex`), A6 (`bezc20_half_shift_phase.tex`), A7 (`bezc20_magnetic_second_moment.tex`) and A8 (`bezc20_gram_matrix_sign.tex`) are errors; A9 is an omission of the static part (`bezc20_electric_field_static_part.tex`), while the two printed forms of the field agree. None of the suspicions was unfounded. The entries below are kept as they were written before the decision.
 
 **A1. `bezc20_torus_poisson_prefactor.tex`, `\gapnote{local-correction}{open}`.** Lines 632–634 and 653–657. (n)
 - Printed: for `Q : P → ℝ` with `Σ Q = 0`, the solution of `−Δφ = Q` is `φ(x) = (1/L) Σ_y Q(y) Σ_{k≠0} [k·(x−y)]/D(k)`; the same prefactor in the solution of `−Δε = rot E`, `rot E(x) = E_2(x+e_1) − E_2(x) − E_1(x+e_2) + E_1(x)`.
@@ -194,4 +194,4 @@ Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`.
 
 ## 5. Verdict
 
-Paper A is worth formalizing: first **Theorem 1 with Theorem 2 as its corollary**, on `squareTorus L`, for arbitrary static charges and all winding sectors, on finitely supported functions of `(ℤ^P/ℤ) × ℤ × ℤ`. Order: P1 (no analysis, any group `X`), then P2–P4 with an abstract Poisson solution, then P6. For the gap notes: A1 and A2 first (they stand in the statement of the Hamiltonian), A3 as the convention of the quotient, A4 because Mathlib already contains the corrected case `g = 1`. A5–A8 concern only the variational calculation. Paper B gives no target for the library.
+Paper A is worth formalizing: first **Theorem 1 with Theorem 2 as its corollary**, on `squareTorus L`, for arbitrary static charges and all winding sectors, on finitely supported functions of `(ℤ^P/ℤ) × ℤ × ℤ`. Order: P1 (no analysis, any group `X`), then P2–P4 with an abstract Poisson solution, then P6. For the gap notes: A1 and A2 first (they stand in the statement of the Hamiltonian), A3 as the convention of the quotient, A4 because Mathlib already contains the corrected case `g = 1`. A5–A9 concern only the variational calculation; they are decided in `Examples/CompactQED{Gaussian,Magnetic,HalfShift,Gram,Field}.lean`. Paper B gives no target for the library.

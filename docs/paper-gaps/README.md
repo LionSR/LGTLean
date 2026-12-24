@@ -470,6 +470,26 @@ Notes:
 - `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `bezc20_poisson_summation_electric.tex` (local correction, resolved): in the
+  second form of `⟨|N_k|²⟩` of arXiv:2006.10038v2 the first term is
+  `1/(2πγ_k)`, without the factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The printed
+  form fails at some momentum on every torus with `L ≥ 2`.
+- `bezc20_half_shift_phase.tex` (local correction, resolved): the modes of the half
+  shift in the magnetic sums of arXiv:2006.10038v2 are `(1/2L) e^{+ip·k}`, not
+  `(1/2L) e^{-ip·k}`. The print gives the average at the plaquette `-p`; it is
+  refuted for two static charges, and leaves the magnetic energy unchanged for
+  `γ^I = 0`.
+- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the second form of
+  `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` in arXiv:2006.10038v2 lacks the term
+  `1/(2πγ_k) ⟨(-1)^{N_p} cosh(…)⟩`. The print is refuted for all real parameters.
+- `bezc20_gram_matrix_sign.tex` (local correction, resolved): the Gram matrix of the
+  tangent vectors in arXiv:2006.10038v2 has `+ 4 r_k r_{k'}`, `r_k = γ_k^I / γ_k^R`,
+  not `- 4 r_k r_{k'}`. The corrected matrix is formalized, and the print is refuted
+  on the diagonal for `γ_k^I ≠ 0` without static charges.
+- `bezc20_electric_field_static_part.tex` (local correction, resolved): the printed
+  expectation value of the electric field in arXiv:2006.10038v2 is its transversal
+  part, which has no divergence. With static charges the Coulomb field and the
+  constant field are to be added.
 - `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
   the expectation value of the mass terms needs no average over the gauge field. It
   is an average with the weight `p(G)`, since the state of the fermions depends on
@@ -511,7 +531,7 @@ Notes:
 - `zwbc16_plaquette_expansion.tex` (local-correction, resolved): for `SU(2)` a Wilson loop is
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
   twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
-  once, with the coefficient `z⁴/4`.
+  once, with the coefficient `z⁴/4`, and its expectation value is `Re(z⁴)/2 + O(z⁵)`.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
