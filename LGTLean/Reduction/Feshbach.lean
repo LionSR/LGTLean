@@ -68,17 +68,24 @@ open scoped InnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {K : Submodule ℂ E}
 
+/-- **The gap on a vector of `Kᗮ`**: if `⟨y, H₀ y⟩ ≤ ‖y‖ (a ‖y‖ + b)` with `b ≥ 0`, then
+`(Δ - a) ‖y‖ ≤ b`. -/
+theorem sub_mul_norm_le_of_re_inner_le {H₀ : E →ₗ[ℂ] E} {Δ a b : ℝ}
+    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) {y : E} (hy : y ∈ Kᗮ) (hb : 0 ≤ b)
+    (h : RCLike.re ⟪y, H₀ y⟫_ℂ ≤ ‖y‖ * (a * ‖y‖ + b)) : (Δ - a) * ‖y‖ ≤ b := by
+  have hg := (hgap y hy).trans h
+  rcases (norm_nonneg y).eq_or_lt with h0 | hpos
+  · rwa [← h0, mul_zero]
+  · exact le_of_mul_le_mul_left (by linarith) hpos
+
 /-- **The gap bounds the inverse**: if `H₀ ≥ Δ` on `Kᗮ`, then `Δ ‖x‖ ≤ ‖H₀ x‖` for `x ∈ Kᗮ`.
 Bravyi–DiVincenzo–Loss, arXiv:1105.0675 (the reduced resolvent has norm `≤ 1 / Δ`). -/
 theorem mul_norm_le_norm_apply {H₀ : E →ₗ[ℂ] E} {Δ : ℝ}
     (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) {x : E} (hx : x ∈ Kᗮ) :
     Δ * ‖x‖ ≤ ‖H₀ x‖ := by
-  have h := (hgap x hx).trans (re_inner_le_norm x (H₀ x))
-  rcases (norm_nonneg x).eq_or_lt with h0 | hpos
-  · rw [← h0, mul_zero]
-    exact norm_nonneg _
-  · rw [sq, ← mul_assoc, mul_comm Δ, mul_assoc] at h
-    exact le_of_mul_le_mul_left h hpos
+  have h := sub_mul_norm_le_of_re_inner_le (a := 0) (b := ‖H₀ x‖) hgap hx (norm_nonneg _)
+    ((re_inner_le_norm x (H₀ x)).trans_eq (by ring))
+  rwa [sub_zero] at h
 
 /-- The eigenvalue equation `(H₀ + V)(φ + χ) = z (φ + χ)` with `H₀ φ = 0` and `H₀ χ₀ = -V φ`,
 written for `η = χ - χ₀`. -/
@@ -99,26 +106,16 @@ theorem sub_mul_norm_sub_le {H₀ V : E →ₗ[ℂ] E} (hK : ∀ x ∈ K, H₀ x
     (hχ₀ : χ₀ ∈ Kᗮ) (h₀ : H₀ χ₀ = -V φ) (hψ : H₀ (φ + χ) + V (φ + χ) = z • (φ + χ)) :
     (Δ - ‖z‖ - v) * ‖χ - χ₀‖ ≤ (‖z‖ + v) * ‖χ₀‖ := by
   have key := apply_sub_eq hK hφ h₀ hψ
-  set η := χ - χ₀
-  have hη : η ∈ Kᗮ := Submodule.sub_mem _ hχ hχ₀
-  set w := z • η + z • χ₀ - V η - V χ₀
-  have hw : ‖w‖ ≤ (‖z‖ + v) * ‖η‖ + (‖z‖ + v) * ‖χ₀‖ := by
-    have h1 := norm_sub_le (z • η + z • χ₀ - V η) (V χ₀)
-    have h2 := norm_sub_le (z • η + z • χ₀) (V η)
-    have h3 := norm_add_le (z • η) (z • χ₀)
-    rw [norm_smul, norm_smul] at h3
-    have := hv η
-    have := hv χ₀
-    nlinarith
-  have hre : RCLike.re ⟪η, H₀ η⟫_ℂ ≤ ‖η‖ * ‖w‖ := by
+  have hη : χ - χ₀ ∈ Kᗮ := Submodule.sub_mem _ hχ hχ₀
+  have hre : RCLike.re ⟪χ - χ₀, H₀ (χ - χ₀)⟫_ℂ ≤
+      ‖χ - χ₀‖ * ((‖z‖ + v) * ‖χ - χ₀‖ + (‖z‖ + v) * ‖χ₀‖) := by
     rw [key, inner_add_right, inner_smul_right, Submodule.inner_left_of_mem_orthogonal hφ hη,
       mul_zero, zero_add]
-    exact re_inner_le_norm η w
-  have hg := (hgap η hη).trans hre
-  rcases (norm_nonneg η).eq_or_lt with h0 | hpos
-  · rw [← h0, mul_zero]
-    exact mul_nonneg (add_nonneg (norm_nonneg _) hv0) (norm_nonneg _)
-  · nlinarith
+    exact (re_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
+      ((norm_sub_le_of_le (norm_sub_le_of_le (norm_add_le_of_le (norm_smul_le _ _)
+        (norm_smul_le _ _)) (hv _)) (hv _)).trans_eq (by ring)) (norm_nonneg _))
+  rw [sub_sub]
+  exact sub_mul_norm_le_of_re_inner_le hgap hη (by positivity) hre
 
 /-- A symmetric operator vanishing on `K` maps `Kᗮ` into `Kᗮ`. -/
 theorem apply_mem_orthogonal {H₀ : E →ₗ[ℂ] E} (hH₀ : H₀.IsSymmetric) (hK : ∀ x ∈ K, H₀ x = 0)
@@ -290,40 +287,26 @@ theorem norm_smul_sub_effective_le_cube [K.HasOrthogonalProjection] {H₀ V R : 
   have hs : 0 < s := norm_pos_iff.mpr hφ0
   have ha : 0 ≤ a := norm_nonneg z
   -- `a s ≤ v ρ + v η`
-  have h3 : a * s ≤ v * ρ + v * η := by
-    have := norm_sub_le (z • K.starProjection ψ) (effective K V R (K.starProjection ψ))
-    have h := norm_le_insert' (z • K.starProjection ψ) (effective K V R (K.starProjection ψ))
-    rw [norm_smul] at h
-    linarith
-  -- `Δ η ≤ 4 (a + v) ρ` and `Δ² η ≤ 4 (a + v) v s`
-  have h4 : Δ * η ≤ 4 * ((a + v) * ρ) := by nlinarith
-  have h5 : Δ ^ 2 * η ≤ 4 * (a + v) * (v * s) := by nlinarith
-  -- `3 Δ a ≤ 2 Δ v`, so `a ≤ v`
-  have h6 : Δ ^ 2 * (a * s) ≤ Δ * v ^ 2 * s + 4 * v ^ 2 * (a + v) * s := by
-    have h6a := mul_le_mul_of_nonneg_left h3 (sq_nonneg Δ)
-    have h6b := mul_le_mul_of_nonneg_left hρ (mul_nonneg hΔ.le hv0)
-    have h6c := mul_le_mul_of_nonneg_left h5 hv0
-    nlinarith
-  have h7 : Δ ^ 2 * a ≤ Δ * v ^ 2 + 4 * v ^ 2 * (a + v) := by
-    have : (Δ ^ 2 * a) * s ≤ (Δ * v ^ 2 + 4 * v ^ 2 * (a + v)) * s := by nlinarith
-    exact le_of_mul_le_mul_right this hs
-  have h8 : a ≤ v := by
-    have e0 : 16 * v ^ 2 ≤ Δ ^ 2 := by nlinarith
-    have e1 : 4 * v ^ 2 * a ≤ Δ ^ 2 * a / 4 := by nlinarith
-    have e2 : 4 * v ^ 3 ≤ Δ * v ^ 2 := by nlinarith
-    have e3 : Δ * (3 * Δ * a) ≤ Δ * (8 * v ^ 2) := by nlinarith
-    have e4 := le_of_mul_le_mul_left e3 hΔ
-    have e5 : Δ * (3 * a) ≤ Δ * (2 * v) := by nlinarith
-    have e6 := le_of_mul_le_mul_left e5 hΔ
-    linarith
-  have h9 : Δ ^ 2 * η ≤ 8 * v ^ 2 * s := by
-    have : 4 * (a + v) * (v * s) ≤ 4 * (2 * v) * (v * s) := by
-      have := mul_nonneg hv0 hs.le
-      nlinarith
-    nlinarith
+  have h3 : a * s ≤ v * η + v * ρ := by
+    have h := norm_add_le_of_le hres hH
+    rwa [sub_add_cancel, norm_smul] at h
+  -- `Δ η ≤ 4 (a + v) ρ ≤ 3 Δ ρ`, hence `Δ a s ≤ 4 v Δ ρ ≤ Δ v s` and `a ≤ v`
+  have h4 : Δ * η ≤ 4 * ((a + v) * ρ) := by
+    linarith [mul_le_mul_of_nonneg_right (by linarith : Δ / 4 ≤ Δ - a - v) hη0]
+  have h5 : η ≤ 3 * ρ := le_of_mul_le_mul_left
+    (by linarith [mul_le_mul_of_nonneg_right (by linarith : 4 * (a + v) ≤ 3 * Δ) hρ0]) hΔ
+  have h6 : a ≤ v := by
+    refine le_of_mul_le_mul_right (le_of_mul_le_mul_left ?_ hΔ) hs
+    calc Δ * (a * s) ≤ Δ * (v * (3 * ρ) + v * ρ) := by gcongr; exact h3.trans (by gcongr)
+      _ = 4 * v * (Δ * ρ) := by ring
+      _ ≤ Δ * (v * s) := by gcongr
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  have := mul_le_mul_of_nonneg_left h9 hv0
-  nlinarith
+  calc v * η * Δ ^ 2 = v * Δ * (Δ * η) := by ring
+    _ ≤ v * Δ * (4 * ((v + v) * ρ)) := by
+        exact mul_le_mul_of_nonneg_left (h4.trans (by gcongr)) (by positivity)
+    _ = 8 * v ^ 2 * (Δ * ρ) := by ring
+    _ ≤ 8 * v ^ 2 * (v * s) := by gcongr
+    _ = 8 * v ^ 3 * s := by ring
 
 /-- **An approximate eigenvalue of a symmetric operator is close to an eigenvalue**: on a
 finite-dimensional space, if `‖T φ - z φ‖ ≤ ε ‖φ‖` with `φ ≠ 0`, then `T` has an eigenvalue `μ`

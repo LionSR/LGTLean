@@ -231,17 +231,6 @@ private theorem norm_smul_le_of_le [NormedSpace ℂ E] {a : ℂ} {x : E} {α b :
 
 variable [K.HasOrthogonalProjection] {H₀ D V R G : E →ₗ[ℂ] E}
 
-omit [K.HasOrthogonalProjection] in
-/-- **The gap on a vector of `Kᗮ`**: if `⟨y, H₀ y⟩ ≤ ‖y‖ (a ‖y‖ + b)`, then
-`(Δ - a) ‖y‖ ≤ b`. -/
-private theorem sub_mul_norm_le_of_re_inner_le {Δ a b : ℝ}
-    (hgap : ∀ x ∈ Kᗮ, Δ * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, H₀ x⟫_ℂ) {y : E} (hy : y ∈ Kᗮ) (hb : 0 ≤ b)
-    (h : RCLike.re ⟪y, H₀ y⟫_ℂ ≤ ‖y‖ * (a * ‖y‖ + b)) : (Δ - a) * ‖y‖ ≤ b := by
-  have hg := (hgap y hy).trans h
-  rcases (norm_nonneg y).eq_or_lt with h0 | hpos
-  · rwa [← h0, mul_zero]
-  · nlinarith
-
 /-- **The truncated Neumann series of the Feshbach–Schur map**, with the operator `G = D - z` in
 place of `-z`. For `ψ = φ + χ` with `(H₀ + V + G) ψ = 0`, `φ ∈ K`, `P V φ = 0`, `G` commuting with
 `R`, and `ξ = R V φ`, `τ₁ = R (V ξ + G ξ)`, `τ₂ = R (V τ₁ + G τ₁)`, `η = χ + ξ - τ₁ + τ₂`,

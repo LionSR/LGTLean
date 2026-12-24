@@ -473,7 +473,6 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
   have hw1 : w ≤ 1 / 4 := by linarith
   set hT := isSymmetric_fourthOrderOn hH₀ hV hR h1
   set μ := hT.eigenvalues hm j
-  have hmn : m ≤ n := hm ▸ hn ▸ K.finrank_le
   -- `|μ| ≤ 9/8 v w`
   have hμ : |μ| ≤ 9 / 8 * v * w := by
     set f := hT.eigenvectorBasis hm j
@@ -500,7 +499,9 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
     have e2 := mul_le_mul_of_nonneg_left (hε₃.trans h3w) hvw
     have e3 := mul_le_mul_of_nonneg_left h3w hvw
     linarith [show v * w ^ 5 = v * w * w ^ 4 by ring, show v * w ^ 4 = v * w * w ^ 3 by ring]
-  have hS : ∀ ψ : K, 0 ≤ ‖(ψ : E)‖ ^ 2 := fun _ ↦ sq_nonneg _
+  have hεle : ∀ (ψ : K) {k : ℝ}, 0 ≤ k → k ≤ 32 → ∀ {l : ℝ}, l ≤ 8 →
+      (k * v * w ^ 5 + l * v * w * ε₃ + 2 * ε₅) * ‖(ψ : E)‖ ^ 2 ≤ ε * ‖(ψ : E)‖ ^ 2 :=
+    fun ψ k _ hk l hl ↦ mul_le_mul_of_nonneg_right (by rw [hεdef]; gcongr) (sq_nonneg _)
   -- the dressing `D ψ = ψ - ½ A ψ`
   set D : K →ₗ[ℂ] E := K.subtype - (2⁻¹ : ℂ) • (admixture K V R ∘ₗ K.subtype) with hD
   have hDapp : ∀ ψ : K, D ψ = (ψ : E) - (2⁻¹ : ℂ) • admixture K V R ψ := fun _ ↦ rfl
@@ -519,84 +520,35 @@ private theorem abs_eigenvalues_sub_le_aux (hH₀ : H₀.IsSymmetric) (hK : ∀ 
     have hw2 : w ^ 2 ≤ 1 / 16 := by nlinarith
     have h0 : ‖(ψ : E)‖ = 0 := le_antisymm (by nlinarith [norm_nonneg (ψ : E)]) (norm_nonneg _)
     exact Subtype.ext (norm_eq_zero.mp h0)
-  rw [abs_sub_le_iff]
+  rw [abs_sub_le_iff, sub_le_iff_le_add', sub_le_comm]
   constructor
-  · -- upper bound: the trial space `(1 - R V + R V R V) D W`, `W` spanned by `f_j, …, f_{m-1}`
-    set W := span ℂ (hT.eigenvectorBasis hm '' Set.Ici j)
-    set L : K →ₗ[ℂ] E := (LinearMap.id - R ∘ₗ V + R ∘ₗ V ∘ₗ R ∘ₗ V) ∘ₗ D
-    have hLapp : ∀ ψ : K, L ψ = D ψ - R (V (D ψ)) + R (V (R (V (D ψ)))) := fun _ ↦ rfl
-    have hLinj : Function.Injective L := by
-      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-      intro ψ hψ
-      have hP := congrArg K.starProjection hψ
-      have hP0 : ∀ x, K.starProjection (R x) = 0 := fun x ↦
+  · -- upper bound: the trial space `(1 - R V + R V R V) D W`
+    refine eigenvalues_le_of_lift (L := (LinearMap.id - R ∘ₗ V + R ∘ₗ V ∘ₗ R ∘ₗ V) ∘ₗ D) _ hT hn hm
+      hij (fun ψ ψ' h ↦ hDinj ?_) fun ψ hW ↦ ?_
+    · have hP0 : ∀ x, K.starProjection (R x) = 0 := fun x ↦
         (K.starProjection_apply_eq_zero_iff).mpr (hR x).1
-      rw [hLapp, map_add, map_sub, hP0, hP0, sub_zero, add_zero, map_zero,
-        starProjection_eq_self_iff.mpr (hDK ψ)] at hP
-      exact hDinj (hP.trans (map_zero D).symm)
-    have hdim : Module.finrank ℂ (W.map L) = m - j := by
-      rw [← (equivMapOfInjective L hLinj W).finrank_eq]
-      exact finrank_span_eigenvectorBasis_Ici hT hm j
-    have hl : |μ + ε| ≤ 2 * v * w := by
-      have := abs_add_le μ ε
-      rw [abs_of_nonneg hε0] at this
-      linarith
-    refine sub_le_iff_le_add'.mpr ((hH₀.add hV).eigenvalue_le_of_trial_subspace hn (W.map L)
-      (μ + ε) ?_ i (by rw [hdim]; omega))
-    rintro _ ⟨ψ, hψW, rfl⟩
-    have hup := upper_pointwise hH₀ hK hV hR h1 h3 hv0 hv hr hRb hw hw4 hε₃0 hε₅0 h3' h5' ψ.2
-      (hDapp ψ) hl
-    have hWψ := re_inner_apply_le_of_mem_span_Ici hT hm j hψW
-    rw [coe_inner, ← norm_coe] at hWψ
-    change RCLike.re ⟪(ψ : E), fourthOrder K V R ψ⟫_ℂ ≤ μ * ‖(ψ : E)‖ ^ 2 at hWψ
-    change RCLike.re ⟪L ψ, (H₀ + V) (L ψ)⟫_ℂ ≤ (μ + ε) * ‖L ψ‖ ^ 2
-    rw [hLapp]
-    have h7 : (7 * v * w ^ 5 + 5 * v * w * ε₃ + 2 * ε₅) * ‖(ψ : E)‖ ^ 2 ≤ ε * ‖(ψ : E)‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right (by
-        have : 0 ≤ v * w ^ 5 := by positivity
-        have : 0 ≤ v * w * ε₃ := by positivity
-        linarith) (hS ψ)
-    linarith
-  · -- lower bound: the trial space `D W ⊕ Kᗮ`, `W` spanned by `f_0, …, f_j`
-    set W := (span ℂ (hT.eigenvectorBasis hm '' Set.Iic j)).map D
-    have hdimW : Module.finrank ℂ W = j + 1 := by
-      rw [← (equivMapOfInjective D hDinj _).finrank_eq]
-      exact finrank_span_eigenvectorBasis_Iic hT hm j
-    have hdisj : W ⊓ Kᗮ = ⊥ := by
-      refine eq_bot_iff.mpr fun x hx ↦ ?_
-      obtain ⟨⟨ψ, -, rfl⟩, hy⟩ := hx
-      exact (mem_bot ℂ).mpr (inner_self_eq_zero.mp (inner_right_of_mem_orthogonal (hDK ψ) hy))
-    have hdim : Module.finrank ℂ ↥(W ⊔ Kᗮ) = j + 1 + (n - m) := by
-      have h1' := finrank_sup_add_finrank_inf_eq W Kᗮ
-      have h2' := K.finrank_add_finrank_orthogonal
-      rw [hdisj, finrank_bot, hdimW] at h1'
-      omega
+      simpa [hP0, starProjection_eq_self_iff.mpr (hDK _)] using congrArg K.starProjection h
+    · have hl : |μ + ε| ≤ 2 * v * w := by
+        linarith [abs_add_le μ ε, abs_of_nonneg hε0]
+      have hup := upper_pointwise hH₀ hK hV hR h1 h3 hv0 hv hr hRb hw hw4 hε₃0 hε₅0 h3' h5' ψ.2
+        (hDapp ψ) hl
+      change RCLike.re ⟪(ψ : E), fourthOrder K V R ψ⟫_ℂ ≤ μ * ‖(ψ : E)‖ ^ 2 at hW
+      change RCLike.re ⟪D ψ - R (V (D ψ)) + R (V (R (V (D ψ)))),
+        (H₀ + V) (D ψ - R (V (D ψ)) + R (V (R (V (D ψ)))))⟫_ℂ ≤
+          (μ + ε) * ‖D ψ - R (V (D ψ)) + R (V (R (V (D ψ))))‖ ^ 2
+      linarith [hεle ψ (k := 7) (by norm_num) (by norm_num) (l := 5) (by norm_num)]
+  · -- lower bound: the trial space `D W ⊕ Kᗮ`
+    refine le_eigenvalues_of_lift _ hT hn hm hij hDinj hDK fun ψ hW χ hχ ↦ ?_
     have hl : |μ - ε| ≤ 2 * v * w := by
-      have := abs_sub μ ε
-      rw [abs_of_nonneg hε0] at this
-      linarith
-    have hlow := le_eigenvalues_of_trial_subspace (hH₀.add hV) hn (W ⊔ Kᗮ) (μ - ε) ?_ i
-      (by rw [hdim]; omega)
-    · linarith
-    intro x hx
-    obtain ⟨y, ⟨ψ, hψW, rfl⟩, χ, hχ, rfl⟩ := mem_sup.mp hx
+      linarith [abs_sub μ ε, abs_of_nonneg hε0]
     have hθ : χ + R (V (D ψ)) - R (V (R (V (D ψ)))) ∈ Kᗮ :=
       sub_mem (add_mem hχ (hR _).1) (hR _).1
     have hlo := lower_pointwise hH₀ hK hV hR h1 h3 hΔ hgap hrΔ hv0 hv hv4 hr hRb hw hw4 hε₃0
       hε₅0 h3' h5' ψ.2 (hDapp ψ) hθ hl
     rw [show D ψ - R (V (D ψ)) + R (V (R (V (D ψ)))) +
       (χ + R (V (D ψ)) - R (V (R (V (D ψ))))) = D ψ + χ by abel] at hlo
-    have hWψ := le_re_inner_apply_of_mem_span_Iic hT hm j hψW
-    rw [coe_inner, ← norm_coe] at hWψ
-    change μ * ‖(ψ : E)‖ ^ 2 ≤ RCLike.re ⟪(ψ : E), fourthOrder K V R ψ⟫_ℂ at hWψ
-    change (μ - ε) * ‖D ψ + χ‖ ^ 2 ≤ RCLike.re ⟪D ψ + χ, (H₀ + V) (D ψ + χ)⟫_ℂ
-    have h30 : (30 * v * w ^ 5 + 5 * v * w * ε₃ + 2 * ε₅) * ‖(ψ : E)‖ ^ 2 ≤
-        ε * ‖(ψ : E)‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right (by
-        have : 0 ≤ v * w ^ 5 := by positivity
-        have : 0 ≤ v * w * ε₃ := by positivity
-        linarith) (hS ψ)
-    linarith
+    change μ * ‖(ψ : E)‖ ^ 2 ≤ RCLike.re ⟪(ψ : E), fourthOrder K V R ψ⟫_ℂ at hW
+    linarith [hεle ψ (k := 30) (by norm_num) (by norm_num) (l := 5) (by norm_num)]
 
 /-- **The low eigenvalues of `H = H₀ + V` are those of the fourth-order effective Hamiltonian,
 with multiplicities.** On a finite-dimensional space of dimension `n`, let `H₀` be symmetric with
