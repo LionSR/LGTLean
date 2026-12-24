@@ -305,8 +305,8 @@ theorem IsColourBasis.sum_mul_self_of_mem_iff_skew {G : Type*} [Group G] {D : G 
       module
   have h2 : ∑ x : n, Matrix.single x x (1 : ℂ) = 1 := by
     rw [Matrix.sum_single_eq_diagonal, Matrix.diagonal_one]
-  simp only [h1, Finset.sum_sub_distrib, ← Finset.smul_sum, Finset.sum_add_distrib, Finset.sum_const,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, h2, Finset.card_univ,
+  simp only [h1, Finset.sum_sub_distrib, ← Finset.smul_sum, Finset.sum_add_distrib,
+    Finset.sum_const, Finset.sum_ite_eq, Finset.mem_univ, ite_true, h2, Finset.card_univ,
     ← Nat.cast_smul_eq_nsmul ℂ]
   simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]
   push_cast
@@ -342,7 +342,8 @@ theorem continuous_specialOrthogonalHom : Continuous (specialOrthogonalHom n) :=
 
 theorem specialOrthogonalHom_mul_transpose (g : specialOrthogonalGroup n ℝ) :
     specialOrthogonalHom n g * (specialOrthogonalHom n g)ᵀ = 1 := by
-  have h := congrArg (Complex.ofRealHom.mapMatrix) (mem_specialOrthogonal_iff_transpose.1 g.2).1
+  have h := congrArg (Complex.ofRealHom.mapMatrix)
+    (mem_specialOrthogonal_iff_transpose.1 g.property).1
   rwa [map_mul, map_one] at h
 
 theorem specialOrthogonalHom_mem_unitaryGroup (g : specialOrthogonalGroup n ℝ) :
@@ -491,7 +492,7 @@ private theorem isInComponent_reflection [Nontrivial n] {u v : EuclideanSpace �
     exact_mod_cast Fintype.one_lt_card (α := n)
   have := isConnected_iff_connectedSpace.1 hs
   let φ : Metric.sphere (0 : EuclideanSpace ℝ n) 1 → specialOrthogonalGroup n ℝ :=
-    fun w ↦ ⟨_, reflection_mem (mem_sphere_zero_iff_norm.1 w.2) hv⟩
+    fun w ↦ ⟨_, reflection_mem (mem_sphere_zero_iff_norm.1 w.property) hv⟩
   have hφ : Continuous φ := by
     refine Continuous.subtype_mk ?_ _
     unfold reflectionMatrix
@@ -530,8 +531,8 @@ instance connectedSpace_specialOrthogonal : ConnectedSpace (specialOrthogonalGro
       refine ⟨fun g h ↦ Subtype.ext ?_⟩
       ext i j
       have : Unique n := ⟨⟨i⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      have h1 := (mem_specialOrthogonal_iff_transpose.1 g.2).2
-      have h2 := (mem_specialOrthogonal_iff_transpose.1 h.2).2
+      have h1 := (mem_specialOrthogonal_iff_transpose.1 g.property).2
+      have h2 := (mem_specialOrthogonal_iff_transpose.1 h.property).2
       rw [det_unique] at h1 h2
       rw [Subsingleton.elim i default, Subsingleton.elim j default, h1, h2]
     infer_instance
@@ -562,7 +563,7 @@ instance connectedSpace_specialOrthogonal : ConnectedSpace (specialOrthogonalGro
       rfl
   have hall : ∀ g : specialOrthogonalGroup n ℝ, g ∈ Subgroup.connectedComponentOfOne
       (specialOrthogonalGroup n ℝ) := fun g ↦ by
-    have hg := mem_specialOrthogonal_iff_transpose.1 g.2
+    have hg := mem_specialOrthogonal_iff_transpose.1 g.property
     have hg' : g.valᵀ * g.val = 1 := mul_eq_one_comm.1 hg.1
     let φ : EuclideanSpace ℝ n →ₗᵢ[ℝ] EuclideanSpace ℝ n :=
       { toLinearMap := Matrix.toEuclideanLin g.val
