@@ -392,6 +392,7 @@ import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.PhysicalHamiltonian
+import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
@@ -478,6 +479,7 @@ import LGTLean.Net.GeneratedNet
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.InterlacedDrive
+import LGTLean.Net.InvariantProjection
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
@@ -806,6 +808,7 @@ import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
+import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator

@@ -53,6 +53,16 @@ theorem re_basisInner_self_pos {x : M} (hx : x ≠ 0) : 0 < (basisInner b x x).r
     exact hx (b.repr.injective (Finsupp.ext fun k ↦ by simpa using h k))
   exact lt_of_lt_of_le (by positivity) (norm_repr_sq_le (b := b) x k)
 
+/-- A bound depends on the inner product only and not on the orthonormal basis. -/
+theorem IsL2Bounded.of_basisInner_eq {κ' : Type*} {b' : Module.Basis κ' ℂ M}
+    (h : basisInner b' = basisInner b) {A : Module.End ℂ M} {K : ℝ} (hA : IsL2Bounded b A K) :
+    IsL2Bounded b' A K := by
+  have hn : ∀ x, ‖toL2 b' x‖ = ‖toL2 b x‖ := fun x ↦ by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← re_basisInner_self, ← re_basisInner_self, h]
+  intro x
+  rw [hn, hn]
+  exact hA x
+
 /-- The quadratic form of a bounded operator is bounded. -/
 theorem IsL2Bounded.abs_re_basisInner_le {A : Module.End ℂ M} {K : ℝ} (hA : IsL2Bounded b A K)
     (x : M) : |(basisInner b x (A x)).re| ≤ K * (basisInner b x x).re := by
@@ -110,6 +120,30 @@ theorem exists_re_basisInner_le_of_lt (hL : (minMaxBoundsOn b H L 0).Nonempty) {
   refine ⟨x, hWL hx, fun h ↦ hne (Subtype.ext h), (hWe x hx).trans ?_⟩
   gcongr
   exact re_basisInner_self_nonneg x
+
+/-- The Rayleigh bounds of an operator plus a real number. -/
+theorem add_mem_minMaxBoundsOn_iff {c e : ℝ} {k : ℕ} :
+    e + c ∈ minMaxBoundsOn b ((c : ℂ) • 1 + H) L k ↔ e ∈ minMaxBoundsOn b H L k := by
+  refine exists_congr fun W ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    forall₂_congr fun x _ ↦ ?_
+  rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, map_add, map_smul, smul_eq_mul,
+    Complex.add_re, Complex.re_ofReal_mul, add_mul, add_comm (c * _), add_le_add_iff_right]
+
+/-- The min–max values of an operator plus a real number. -/
+theorem minMaxValueOn_smul_one_add {c : ℝ} {k : ℕ} (hne : (minMaxBoundsOn b H L k).Nonempty)
+    (hbdd : BddBelow (minMaxBoundsOn b H L k)) :
+    minMaxValueOn b ((c : ℂ) • 1 + H) L k = minMaxValueOn b H L k + c := by
+  have h1 : minMaxBoundsOn b ((c : ℂ) • 1 + H) L k =
+      OrderIso.addRight c '' minMaxBoundsOn b H L k := by
+    ext e
+    constructor
+    · intro he
+      refine ⟨e - c, add_mem_minMaxBoundsOn_iff.1 (by rwa [sub_add_cancel]), ?_⟩
+      simp
+    · rintro ⟨e', he', rfl⟩
+      exact add_mem_minMaxBoundsOn_iff.2 he'
+  rw [minMaxValueOn, h1, ← OrderIso.map_csInf' _ hne hbdd]
+  rfl
 
 section Projection
 

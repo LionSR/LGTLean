@@ -85,6 +85,30 @@ theorem sign_mul_self (a : ZMod 2) : sign a * sign a = 1 := by
 theorem norm_sign (a : ZMod 2) : ‖sign a‖ = 1 := by
   simp [sign]
 
+theorem sign_one : sign 1 = -1 := by
+  rw [sign, ZMod.val_one, pow_one]
+
+theorem sign_injective : Function.Injective sign := by
+  have h : ∀ a : ZMod 2, sign a = if a = 0 then 1 else -1 := fun a ↦ by
+    have : a = 0 ∨ a = 1 := by
+      revert a
+      decide
+    rcases this with rfl | rfl <;> simp [sign_one]
+  intro a b hab
+  rw [h, h] at hab
+  have h1 : (1 : ℂ) ≠ -1 := by norm_num
+  split_ifs at hab with ha hb hb
+  · rw [ha, hb]
+  · exact absurd hab h1
+  · exact absurd hab.symm h1
+  · revert a b
+    decide
+
+/-- States with opposite signs differ by one in parity. -/
+theorem eq_add_one_of_neg_sign {a a' : ZMod 2} (h : -sign a = sign a') : a' = a + 1 := by
+  refine sign_injective ?_
+  rw [sign_add, ← h, sign_one, mul_neg, mul_one]
+
 variable {o : Config X}
 
 omit [Fintype E] in
