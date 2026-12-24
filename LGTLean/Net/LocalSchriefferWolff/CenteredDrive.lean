@@ -46,7 +46,7 @@ constant drives and kicks of finite length are included. The recursion needs a f
 
 **Comparison with the sources.** arXiv:1509.05386, `prop: slow heating`, lines 722–729, for slow
 heating; the constants there are not specified. For the symmetry acting on time: Else, Bauer and
-Nayak, arXiv:1607.05277 (`prethermal.tex`), `mainthm`, lines 235–277, consider
+Nayak, arXiv:1607.05277 (`prethermal.tex`), `mainthm`, lines 235–275, consider
 `H₀(t) + V(t)`, where `H₀` is a sum of terms on single sites whose evolution `X` over one period
 `τ` satisfies `X^N = 1`. In the interaction picture the drive `V` has the property above, with `β`
 the conjugation by `X` and the period `N τ`; their effective Hamiltonian commutes with `X`. The
