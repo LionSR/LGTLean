@@ -54,8 +54,8 @@ The operators `A(x)` are arbitrary even invariant operators; the source takes th
 Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`: `transver` (lines 122–128), `translink`
 (lines 131–140), the ungauged state (lines 143–153), `psiG` (lines 173–178) and appendix `appc`
 (lines 388–405); Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, Statements 2
-and 3 (lines 363–408); Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
-`globPEPS` (lines 153–178) and Statement `lemma:local` (lines 1411–1446).
+and 3 (lines 363–410); Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`,
+`globPEPS` (lines 153–178) and Statement `lemma:local` (lines 1411–1445).
 
 ## Main definitions
 
@@ -258,7 +258,7 @@ def linkAct (e : E) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
   modeAct (1, Pi.mulSingle e (Dout e g), Pi.mulSingle e (Din e g))
 
 /-- **The gauging operator `𝒰_g(e)`**, `Dout_e(g)⁻¹` on the virtual modes at the source of `e`.
-Source: arXiv:1710.11013, line 163. -/
+Source: arXiv:1710.11013, line 162. -/
 def gaugingOp (e : E) (g : G) : Module.End ℂ (Fock (Mode n r s)) :=
   modeAct (1, Pi.mulSingle e (Dout e g⁻¹), 1)
 
@@ -454,7 +454,7 @@ theorem matterAct_backgroundState (k : V → G) (g : E → G) :
         rfl
 
 /-- **Covariance after projecting out the virtual modes.** Source: arXiv:1507.08837, Statement
-`lemma:local`, lines 1411–1446, and arXiv:1607.08115, lines 940–974, for the states with the
+`lemma:local`, lines 1411–1445, and arXiv:1607.08115, lines 944–974, for the states with the
 virtual modes projected onto their vacuum. -/
 theorem matterAct_projectedState (k : V → G) (g : E → G) :
     matterAct Dm k (T.projectedState g) =
@@ -477,7 +477,7 @@ theorem backgroundState_one : T.backgroundState 1 = T.ungaugedState := by
   rw [backgroundState, h, ungaugedState, one_apply_eq_self]
 
 /-- **The ungauged state is invariant under the global symmetry**: `∏_x θ_g(x) |ψ₀⟩ = |ψ₀⟩`.
-Source: arXiv:1710.11013, lines 151–153; arXiv:1607.08115, Statement 3, lines 395–408. -/
+Source: arXiv:1710.11013, lines 151–153; arXiv:1607.08115, Statement 3, lines 395–410. -/
 theorem matterAct_ungaugedState (g : G) :
     matterAct Dm (fun _ ↦ g) T.ungaugedState = T.ungaugedState := by
   have h : GroupElement.gaugeAct (Λ := Λ) (fun _ : V ↦ g) 1 = 1 := by

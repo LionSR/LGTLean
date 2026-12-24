@@ -57,6 +57,8 @@ QICLean or Mathlib once the interface of lattices with plaquettes is settled the
 * `LGT.openRectanglePotential_mul` — a flat configuration is the coboundary of the potential.
 * `LGT.holonomy_eq_one_of_openRectanglePlaquette` — a configuration flat at the plaquettes has
   trivial holonomy around every closed path.
+* `LGT.Lattice.Path.exists_potential_iff_forall_holonomy_eq_one` — on every lattice the
+  coboundaries are the configurations with trivial holonomy around every closed path.
 * `LGT.holonomy_eq_of_openRectanglePlaquette` — in an abelian group, the holonomies around the
   plaquettes determine those around every closed path.
 -/
@@ -89,6 +91,27 @@ theorem holonomy_mul_eq_of_forall_holonomy_eq_one {o : V} (π : ∀ v, Λ.Path o
     (π (Λ.src e)).holonomy g * g e = (π (Λ.dst e)).holonomy g := by
   have h := hg ((π (Λ.src e)).append (.forward e (π (Λ.dst e)).reverse))
   rwa [holonomy_append, holonomy_forward, holonomy_reverse, ← mul_assoc, mul_inv_eq_one] at h
+
+/-- **A configuration is a coboundary exactly when its holonomy around every closed path is
+trivial**, on every lattice, connected or not: `K(v)` is the holonomy along a path to `v` from a
+chosen vertex of its connected component. -/
+theorem exists_potential_iff_forall_holonomy_eq_one (g : E → G) :
+    (∃ K : V → G, ∀ e, K (Λ.src e) * g e = K (Λ.dst e)) ↔
+      ∀ (x : V) (p : Λ.Path x x), p.holonomy g = 1 := by
+  refine ⟨fun ⟨K, hK⟩ x p ↦ by simp [holonomy_eq_inv_mul_of_potential g K hK p], fun h ↦ ?_⟩
+  let r : Setoid V := ⟨fun x y ↦ Nonempty (Λ.Path x y),
+    ⟨fun x ↦ ⟨.nil x⟩, fun ⟨p⟩ ↦ ⟨p.reverse⟩, fun ⟨p⟩ ⟨q⟩ ↦ ⟨p.append q⟩⟩⟩
+  let o : V → V := fun v ↦ (Quotient.mk r v).out
+  have π : ∀ v, Λ.Path (o v) v := fun v ↦ (Quotient.exact (Quotient.out_eq (Quotient.mk r v))).some
+  refine ⟨fun v ↦ (π v).holonomy g, fun e ↦ ?_⟩
+  have ho : o (Λ.src e) = o (Λ.dst e) :=
+    congrArg Quotient.out (Quotient.sound (s := r) ⟨.forward e (.nil _)⟩)
+  have key : ∀ {a b : V} (_ : a = b) (p : Λ.Path a (Λ.src e)) (q : Λ.Path b (Λ.dst e)),
+      p.holonomy g * g e = q.holonomy g := by
+    rintro a _ rfl p q
+    have h := h a (p.append (.forward e q.reverse))
+    rwa [holonomy_append, holonomy_forward, holonomy_reverse, ← mul_assoc, mul_inv_eq_one] at h
+  exact key ho _ _
 
 end Lattice.Path
 

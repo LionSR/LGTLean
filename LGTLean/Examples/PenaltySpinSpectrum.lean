@@ -250,7 +250,7 @@ theorem isSymmetric_effective (hlink : ∀ p, Function.Injective (link p)) (f : 
   - Ω²/(8λ) Σ_p Σ_i (L₊L₋ ⊗ L₋L₊ + L₋L₊ ⊗ L₊L₋)_{p,i} φ
   - Σ_e (β²/(2λ) (L₊L₋ + L₋L₊) + β/λ (L₊ Y† + L₋ Y) + (2λ)⁻¹ (Y Y† + Y† Y))_e φ`.
 
-Source: arXiv:1204.6574, lines 180–184 (`H_B` and `H_B'`); arXiv:1208.4299, lines 139–142 (`H_B`
+Source: arXiv:1204.6574, lines 181–182 (`H_B` and `H_B'`); arXiv:1208.4299, lines 139–142 (`H_B`
 and the minimal coupling `H_D`) and 385–395. -/
 theorem coe_effective_apply [Finite V] (h : IsPlaquettes Λ link vert)
     (hinj : Function.Injective (ends Λ)) (hY : IsHop Λ Q Y) (f : (E → ℕ) × K → ℝ) (Ω β l : ℝ)

@@ -4,7 +4,7 @@ Reading notes on the sources `1805.05190/LGTSU2_U1_prd.tex` (A) and `1702.05492/
 
 ## 1. Paper A: elimination of a nonabelian gauge field on an open chain
 
-- **Hamiltonian** (A, `HU`, line 152): `H = ε Σ_n (φ†_n U_n φ_{n+1} + h.c.) + m Σ_n (−1)^n φ†_n φ_n + (g²/2) Σ_{n<N} L_n²`, sites `1..N`, any compact group with a unitary representation.
+- **Hamiltonian** (A, `HU`, lines 151–157): `H = ε Σ_n (φ†_n U_n φ_{n+1} + h.c.) + m Σ_n (−1)^n φ†_n φ_n + (g²/2) Σ_{n<N} L_n²`, sites `1..N`, any compact group with a unitary representation.
 - **Generators** (A, `eq:commutation_LU_RU`): `[L^a, U] = T^a U`, `[R^a, U] = U T^a`, `[R_a,R_b] = i f R`, `[L_a,L_b] = −i f L`, `R = U^{Adj} L`. The sign of `L` is opposite to 1409.3085. With these relations `U^{Adj}` is the transpose of the matrix `Ad(U)_{ba}` defined by `U T^a U† = T^b Ad(U)_{ba}`; the appendix uses it consistently [checked].
 - **Gauss law** (A, `GU`): `G_n = L_n − R_{n−1} − 𝒬_n`, `𝒬_n = Q_n + q_n`, the static charge `q_n` being an operator (`σ/2` on a spin) in the nonabelian case.
 - **Transformation** (A, `thetamod`, `tranf`, lines 602–640): `Θ = W_1 W_2 ⋯`, `W_k = exp(i θ_k · Σ_{m>k} 𝒬_m)`, that is the matter at `n` is rotated by `D(g_n) = U_1 ⋯ U_{n−1}`. Group-valued, so stated without the angles `θ`: on wave functions of the links, `Θ` acts at the configuration `(u_1, …, u_{N−1})` by the gauge transformation of the matter with `g_n = u_1 ⋯ u_{n−1}` [not in paper].
@@ -19,10 +19,10 @@ Suspected errors in A.
 
 ## 2. Paper B: the abelian Higgs model
 
-- **Hamiltonian** (B, `eq:my_Hamiltonian`, line 150): `H = (1/2R²) Σ Q_n² − (R²/2) Σ (φ†_n U†_{n,k} φ_{n+k} + h.c.) + (g²/2) Σ E² − (1/2g²) Σ_p (U_p + h.c.)`, integer charges `Q_n` on the vertices, `φ†_n` raising `Q_n`, `U†` raising `E`.
+- **Hamiltonian** (B, `eq:my_Hamiltonian`, lines 149–155): `H = (1/2R²) Σ Q_n² − (R²/2) Σ (φ†_n U†_{n,k} φ_{n+k} + h.c.) + (g²/2) Σ E² − (1/2g²) Σ_p (U_p + h.c.)`, integer charges `Q_n` on the vertices, `φ†_n` raising `Q_n`, `U†` raising `E`.
 - **Gauss law** (B, `eq:gauss_law`): `G_n = Σ_k (E_{n,k} − E_{n−k,k}) − Q_n`, static charges `q_n` its eigenvalues. `[H, G_n] = 0` [checked].
-- **Charge 2 and higher** (B, appendix, lines 830–890): matter in the representation `q > 1`; the phases are quoted from Fradkin and Shenker, not derived.
-- **String breaking** (B, lines 222–233): described in words. No bound is stated.
+- **Charge 2 and higher** (B, appendix, lines 840–856): matter in the representation `q > 1`; the phases are quoted from Fradkin and Shenker, not derived.
+- **String breaking** (B, lines 216–232): described in words. No bound is stated.
 - Unitary gauge: not in B; it is arXiv:1905.00652, `LGTLean/Reduction/ScalarMatterRemoval.lean`.
 
 Suspected error in B: the transfer operator in the appendix has `exp[−a_τ (R²a^{d−2}/2) Σ cos(…)]`; from `e^{−S}` with the printed action the exponent is positive. The Hamiltonian that follows has the right sign [checked]. A misprint.

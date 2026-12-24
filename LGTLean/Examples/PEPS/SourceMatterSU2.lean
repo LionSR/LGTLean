@@ -29,7 +29,7 @@ wrong sign, while the pairing term of the printed Hamiltonian `parham` belongs t
 `docs/paper-gaps/zwbc16_bcs_sign.tex`. The energies depend only on `|g(k)|²`.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 569–664 and
-2126–2190.
+2126–2188.
 
 ## Main definitions
 

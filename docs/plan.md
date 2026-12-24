@@ -508,7 +508,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 11 | `Net/ProductFormula/`: `Basic`, `Order`, `CommutatorScaling`, `InterlacedSteps`; `Net/`: `Trotter`, `TrotterLocal`; `Net/ProductFormula/`: `LocalTerms`, `DiagonalTerms`, `SizedTerms`, `WeightedBracket`; `Net/`: `OnSitePropagation` | `Analysis/Exponential/`, `OnSitePropagation` `ManyBody/Dynamics/` | – | `ProductFormula.norm_lie_sub_exp_le` and `norm_strang_sub_exp_le`: the first is used here, the second is weaker than the second-order bound of `Net/Trotter` and is replaced by it; `lieEvolution`, `strangEvolution` are the two formulas of `Basic` for the lists of first and second order. `Circuit/ProductFormula.lean` has the circuits of these formulas |
 | 12 | `Net/`: `PeriodicAverage`, `GapKernel`, `GapAverage`; `Net/ProductFormula/`: `InterlacedEvolution` | `Spectral/Gap/`, the last `Analysis/Exponential/` | 11 | `sylvesterEquivOfQuadraticGap` for two ordered spectra; these files treat an arbitrary gap |
 | 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
-| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `FoldyWouthuysen`, `UnboundedFoldyWouthuysen` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
+| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `FoldyWouthuysen`, `UnboundedFoldyWouthuysen`, `SimpleLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
 | 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
@@ -674,7 +674,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   (`LGT.tensorPairing_tensorPerm`); the general scheme of arXiv:1905.00652 (`Uxdef`, `Udef`,
   `ucomm`, `Utrans`, `Qtrans`) as `LGT.controlledMatterPerm`, and the `1+1`-dimensional
   gauge-field removal as `LGT.controlledLinkPerm`; the transformed Gauss law is `−Q`, not `0`
-- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 179–190),
+- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 176–190),
   **`LGT.Schwinger.gaugeRemoval_comp_embed`** (`Wtrans`), `conj_symm_gaugeRemoval_fluxOp`
   (`𝒲†E𝒲 = E − Σ_{k≤e} Q_k`) and `conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux`; the printed
   `𝒲` is the inverse of the one satisfying `Wtrans`, and `y < x` should be `y ≤ x` (local fix
@@ -688,7 +688,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   617–645), any number of modes per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
   `η ↔ σ⁻`, `η† ↔ σ⁺` and link operators fixed (`Reduction/FermionElimination/HardCoreIntertwiner`,
   `SpinRepresentation.lean`, `LGT.GaugeSystem.etaRep`)
-- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 404–434): the
+- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 406–434): the
   transformed fermionic Hamiltonian acts on `b ↦ K((𝒰_B⁻¹W₀b) ⊗ ω)` as the Hamiltonian of the
   gauge field alone (`Models/FluxMatter/FermionSpinRepresentation.lean`,
   `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`)
@@ -1079,13 +1079,16 @@ Stage 9:
   at line 601 (`zfrc16_stator_plaquette.tex`)
 - [x] the full magnetic step (`Reduction/Digital/Magnetic.lean`): the plaquette steps compose in
   any order, with one reused control or one per plaquette, to `e^{-iH_Bτ}` exactly
-  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme on the `L × L` torus,
-  `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
+  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme `W_Be W_Bo = e^{-iH_Bτ}` for a
+  parity of the plaquettes and a move of the controls (`LGT.Digital.EvenOddSplitting`, lines
+  554–611), with the open `L × L` lattice of the source for every `L`, where one control may rest,
+  and the torus for even `L` as instances (`Reduction/Digital/SquareSplittings.lean`); the `ℤ_N`
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
 - [x] the gauge–matter step of 1607.08121 (lines 613–709): `𝒰_W` as the controlled gauge
   transformation `Σ_g P_g θ_g` with `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` and `EqHGM` for Jordan–Wigner
   fermions (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), the exact parallel step over
-  the link sets `eh, ev, oh, ov` of the even torus (`LGT.Digital.torus_gaugeMatter_evolution`),
+  the link sets `eh, ev, oh, ov` of a lattice with a parity of the vertices and two directions of the
+  links (`LGT.Digital.LinkSplitting`, `LGT.Digital.LinkSplitting.gaugeMatter_evolution`),
   its stator variant (`stator_gaugeMatter_sequence`), and `EqSeq` as the first-order product
   formula with its Trotter bound (`Reduction/Digital/GaugeMatter`, `GaugeMatterStator`,
   `Sequence`); the explicit `ℤ_N` Fourier transform `Ṽ_D`, the P-stator with it, and the `ℤ₃`
@@ -1094,12 +1097,12 @@ Stage 9:
 - [x] the `ℤ_N` interaction `e^{log Q ψ†ψ} = Q^s 𝒰_W` (line 856; `ZNGaugeMatter.lean`); the
   gauge–matter step through the P-stator, steps 1(a)–1(f), for every `N`, and
   `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
-  circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
+  circuits of one time step on a lattice with these splittings realize `W(τ)` of `EqSeq` exactly, and `n` steps
   approximate `e^{−iHt}` within the Trotter bound
   (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for every matrix
   gauge system of Jordan–Wigner fermions with the data `LGT.Digital.HasDigitalStep`
 - [x] the complete digital time step is unconditional for staggered fermions with a character
-  of a finite group on the even `L × L` torus
+  of a finite group on the open `L × L` lattice and on the even torus
   (`LGT.FiniteGroupFermion.hasDigitalStep`, `Models/FiniteGroupFermion/Digital.lean`, with
   `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`): the gauge
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
@@ -1113,13 +1116,15 @@ Stage 9:
 - [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
   give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
-  twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
-  `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [x] appendix B on the torus (`Reduction/Digital/PhaseCancellationTorus.lean`) for every fermion
+  twist exponents corrected; on the open lattice the potential is pure gauge for all angles, as the
+  source states (`isPhasePotential_rectangle`), and on the `L × L` torus iff
+  `e^{iLθ} = e^{iLθ'} = 1` (`exists_isPhasePotential_torus_iff`; `zfrc16_stator_plaquette.tex`,
+  items 7–8)
+- [x] appendix B on any such lattice (`Reduction/Digital/PhaseCancellationFermions.lean`) for every fermion
   system with a number operator at each site (`LGT.Digital.FermionNumber`): `H_k = F_k + B_k`,
   the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)` (and with `N_o`)
   (`isChargedHopping`, from `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`), and
-  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); for `e^{iLθ} = e^{iLθ'} = 1` the
+  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); the
   phased steps act on every state of `N` fermions as
   `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phasedGaugeMatterProduct_mulVec_eq`); the
   models with one mode and with `N` colours are instances, `V` diagonal on the configurations
@@ -1128,8 +1133,8 @@ Stage 9:
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
   `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
-  unconditional on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
+  unconditional on the open `L × L` lattice and on the even torus
+  (`Models/FiniteGroupFermion/SquareLattices.lean`, `LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
@@ -1283,16 +1288,18 @@ Stage 9:
   (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
   `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
   Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
-- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`, for finite range: the
-  evolution of a local observable under the terms in a ball, with the printed form of the error and
-  an explicit constant (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
-  `Net/ProductFormula/LightConeHamiltonian.lean`), and on any set of sites
-  (`ManyBody.norm_flow_sub_flow_ball_le`, `Net/LightConeHamiltonian.lean`, move to QICLean). The
-  proof is a Lieb–Robinson bound; the product formula enters only through its order, which is at
-  most the number of stages plus one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
-- [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
-  arXiv:1912.08854, `prop:pf-local-obs`, for power laws (`cstwz19_local_observables.tex`);
-  time-dependent Hamiltonians
+- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`: the evolution of a local
+  observable under the terms in a ball, for power laws of exponent `α > d + 1` and terms on at most
+  `m` sites, with the printed form of the error and explicit constants that do not depend on the
+  finite part of `ℤ^d` (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
+  `….norm_flow_sub_flow_lightCone_le_of_powerLaw`, `Net/ProductFormula/LightConeHamiltonian.lean`),
+  and on any set of sites (`ManyBody.norm_flow_sub_flow_ball_le_of_steps`,
+  `Net/LightConeSteps.lean`, from the bound for finite range `ManyBody.norm_flow_sub_flow_ball_le`,
+  `Net/LightConeHamiltonian.lean`; move to QICLean). The proof is a Lieb–Robinson bound in every
+  step; the product formula enters only through its order, which is at most the number of stages plus
+  one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
+- [ ] a polynomial light cone for power laws with `α > 2d` and a formula that is applied to the whole
+  Hamiltonian (`cstwz19_local_observables.tex`); time-dependent Hamiltonians
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1325,7 +1332,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `J†𝒢_Γ[O]J = |G|^{1-|Γ|} O`, the partial trace read as a compression
   (`LGT.GroupElement.gaugingMap_apply_eq_operatorGauging`, `ungauge_operatorGauging_tmul_vacuum`,
   `injOn_operatorGauging`; local fix `hvscv15_gauging_normalization.tex`)
-- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
+- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
@@ -1347,7 +1354,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`eq:vectore`), `Z_g` (`eq:Zmatrix`); the fusion trees of `W` coincide (`leftW_eq_rightW`,
   from injectivity)
 - [x] the local operators `û_g` of `eq:locsym` on `⊕_x ℂ^{χ_x} ⊗ ℂ^d ⊗ ⊕_x ℂ^{χ_x}`
-  (`States/MPOGauging/LocalOperator.lean`, lines 682–850): `û_{g₁}û_{g₂} = û_{g₁g₂}`
+  (`States/MPOGauging/LocalOperator.lean`, lines 682–847): `û_{g₁}û_{g₂} = û_{g₁g₂}`
   (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp`
   (`rightEdge_mul_leftEdge`), the local projector idempotent and absorbing `û_g`
   (`localProj_mul_self`, `localOp_mul_localProj`); note
@@ -1376,7 +1383,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`uhat_mul_localOp_mul_gaugingMap`), under the source's hypotheses
 - [ ] move the ordered-product lemmas of `States/MPOGauging/Chain.lean` to QICLean; identify an
   exact `eq:Ldef` scalar with TNLean's `lSymbol`
-- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
+- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–112 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
 - [x] `Examples/PEPS/RegularGroup.lean` uses QICLean's `permOp`: `LGT.PEPS.leftRegular` beside
@@ -2287,6 +2294,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
   `QuadraticLevels.lean`), with the electric levels of one link of `U(1)` and `SU(2)`
   (`Realization/LinkLevels.lean`)
+- [x] one `SU(2)` plaquette without a flux cutoff, on any lattice with one independent closed path:
+  the characters of all spins are an orthonormal basis of the Hilbert space of all gauge-invariant
+  vectors, the Hamiltonian is a tridiagonal matrix in it, and at strong coupling one unitary
+  transformation gives all eigenvalues with an error uniform in the spin
+  (`Realization/SU2Characters.lean`, `Realization/LinkSlice.lean`,
+  `Net/SchriefferWolff/SimpleLevels.lean`, `Models/YangMills/LoopCharacters.lean`,
+  `Models/YangMills/OnePlaquette.lean`)
 - [x] `U(1)` with bosonic matter of unbounded occupation, whose hopping grows with the occupation:
   self-adjointness, the unique ground state and its energy to second order, for on-site energies
   that grow at least linearly away from their minimum, as a mass or a repulsion
@@ -2405,7 +2419,7 @@ aside):
   (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
   with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
 - [x] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
-  lattice (Statements at lines 1472 and 1496): symmetries of a fermionic PEPS under an isomorphism
+  lattice (Statements at lines 1473 and 1497–1499): symmetries of a fermionic PEPS under an isomorphism
   of any lattice and of the gauged state of any compact group
   (`States/PEPS/Fermionic/Symmetry.lean`, `SymmetryCompact.lean`, `GaussianSymmetry.lean`,
   `Realization/CompactLatticeSymmetry.lean`), and the `U(1)` state on an even torus
@@ -2461,11 +2475,11 @@ aside):
   ground state, sum of local terms (`Realization/FermionGaussian/ParentHamiltonian.lean`); for the
   staggered state the finite range, the staggered charge, the gapless points and a gap that does not
   depend on the size of the torus (`Examples/PEPS/GaussianU1ParentHamiltonian.lean`;
-  `th:dispersion`, lines 1035–1080, corrected in `zbwc15_parent_hamiltonian.tex`)
+  `th:dispersion` with lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
 - [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
 - [x] the identity `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines
-  2400–2445), with `γ = (det(1 + T†T)/2⁸)²`, from an identity for any number of virtual modes
+  2406–2449), with `γ = (det(1 + T†T)/2⁸)²`, from an identity for any number of virtual modes
   (`Realization/FermionGaussian/PairingProjection.lean`, `GaussianMapDeterminant.lean`,
   `Examples/PEPS/GaussianU1Determinant.lean`)
 - [x] the remaining Statements of the appendices: `lemma:A4` (line 2086), the BCS form of a Gaussian

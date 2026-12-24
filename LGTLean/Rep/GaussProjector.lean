@@ -70,7 +70,7 @@ variable {𝒜 : Type*} [Ring 𝒜] [Algebra 𝕜 𝒜] (S : GaugeSystem Λ D AL
 
 /-- **The local projector at a vertex**, `P_v = |G|⁻¹ Σ_g Θ_{g at v}`: the average over `G` of
 the gauge transformations equal to `g` at `v` and to the identity elsewhere.
-Source: arXiv:1407.1025v2, lines 105–107. -/
+Source: arXiv:1407.1025v2, lines 105–108. -/
 noncomputable def gaussProjector (v : V) : 𝒜 :=
   ⅟(Fintype.card G : 𝕜) • ∑ g : G, (S.gauge (Pi.mulSingle v g) : 𝒜)
 
@@ -99,7 +99,7 @@ theorem gaussProjector_mul_gauge_mulSingle (v : V) (h : G) :
   rw [← Units.val_mul, ← map_mul, ← Pi.mulSingle_mul]
   rfl
 
-/-- **The local projector is idempotent.** Source: arXiv:1407.1025v2, lines 105–107. -/
+/-- **The local projector is idempotent.** Source: arXiv:1407.1025v2, lines 105–108. -/
 theorem isIdempotentElem_gaussProjector (v : V) : IsIdempotentElem (S.gaussProjector v) :=
   S.gaussProjector_mul_of_forall (S.gauge_mulSingle_mul_gaussProjector v)
 
@@ -226,7 +226,7 @@ variable {M : Type*} [AddCommGroup M] [Module 𝕜 M]
   (S : GaugeSystem Λ D AL AM (Module.End 𝕜 M))
 
 /-- **The Gauss law at a vertex**: `P_v ψ = ψ` exactly when `ψ` is invariant under the
-transformations at `v`. Source: arXiv:1407.1025v2, lines 105–107. -/
+transformations at `v`. Source: arXiv:1407.1025v2, lines 105–108. -/
 theorem gaussProjector_apply_eq_self_iff (v : V) (ψ : M) :
     S.gaussProjector v ψ = ψ ↔ ∀ g, (S.gauge (Pi.mulSingle v g) : Module.End 𝕜 M) ψ = ψ := by
   constructor

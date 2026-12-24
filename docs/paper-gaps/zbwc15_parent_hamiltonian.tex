@@ -25,15 +25,15 @@ Hamiltonian (\texttt{ham1}, lines 730--738) contains the pairing term
   \sum_{\mathbf x,\mathbf x'}\bigl(\hat\Delta_0(\mathbf x'-\mathbf x)
   \psi^\dagger_{\mathbf x}\psi^\dagger_{\mathbf x'}+\mathrm{H.c.}\bigr),
 \end{equation}
-and lines 1047--1050 give the coefficients ``up to a constant'' as
+and lines 1048--1051 give the coefficients ``up to a constant'' as
 \begin{equation}
   R_0(\mathbf k)=|\alpha(\mathbf k)|^2-|\beta(\mathbf k)|^2,\qquad
   \Delta_0(\mathbf k)=2\overline{\alpha}(\mathbf k)\beta(\mathbf k).
 \end{equation}
-Statement \texttt{th:dispersion} (line 991) says that the dispersion relation
+Statement \texttt{th:dispersion} (lines 991--996) says that the dispersion relation
 $\mathcal D(k)=\det(D-G_{\mathrm{in}}(k))$ is proportional to
 $E(k)=|\alpha(k)|^2+|\beta(k)|^2$. On the gapless points the source says (lines
-1064--1074) that band touching points may only exist for the unpaired momenta,
+1064--1067) that band touching points may only exist for the unpaired momenta,
 that $E(k)=0$ for some $k$ if and only if $\alpha_0=0$ or $\alpha_\pi=0$, with
 $\alpha_0=(1-(y+z)^2)^2(1-(y-z)^2)^2$ and $\alpha_\pi=(1-y^2+z^2)^4$, and that
 ``these results hold also for complex values of $y$ and $z$''.
@@ -80,8 +80,8 @@ $\beta=2t^2(1-i)(1+z^2)(1+z^4)=0$. The momentum belongs to every torus of side
 divisible by $4$, and the state vanishes there.
 
 \emph{The determinant.} The library takes $E$ as the dispersion relation of the
-parent Hamiltonian with the coefficients of lines 1047--1050. The identity
-$\det(D-G_{\mathrm{in}}(k))=E(k)/(256\gamma)$ of the appendix (lines 2400--2445)
+parent Hamiltonian with the coefficients of lines 1048--1051. The identity
+$\det(D-G_{\mathrm{in}}(k))=E(k)/(256\gamma)$ of the appendix (lines 2406--2449)
 holds for every matrix $T$ and every momentum. The source does not compute
 $\gamma$. If $|F\rangle$ is the state of one vertex, then
 \begin{equation}
@@ -89,7 +89,7 @@ $\gamma$. If $|F\rangle$ is the state of one vertex, then
   \langle F|F\rangle=\det(1+T^\dagger T).
 \end{equation}
 The powers of $2$ come from the formula for the norm of the output state (lines
-2404--2409). Its Pfaffian is that of $\tfrac12(\tilde D-\tilde G_{\mathrm{in}})$,
+2406--2414). Its Pfaffian is that of $\tfrac12(\tilde D-\tilde G_{\mathrm{in}})$,
 and for the $32$ Majorana modes of a pair of momenta the factor is $2^{-16}$.
 The Gaussian map contains $D+G_{\mathrm{in}}$
 (\texttt{zc17\_gaussian\_map\_sign.tex}). For this state the two determinants

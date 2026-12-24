@@ -29,11 +29,11 @@ with the matter tensor `Ã = A ⊗ 1_G`, `A` with a trivial bond space `ℂ[G]` 
 * **`eq:gaugedmps`** (`LGT.MPOGauging.gaugingMap_mulVec_mpv`): from the explicit form
   `eq:gaugeop` of the gauging map (`LGT.MPOGauging.gaugingMap_apply`), the stacked tensor
   `Σ_t (⊕_g T_g)^{st} ⊗ A^t` is `𝕎 (A^s ⊗ 1_G) 𝕍` with `𝕎 = ⊕_g W^A_g` and `𝕍 = ⊕_g V^A_g`
-  (`LGT.MPOGauging.sum_blockTensor_kronecker_eq`, the first equality of lines 1162–1218), and the
+  (`LGT.MPOGauging.sum_blockTensor_kronecker_eq`, the first equality of lines 1153–1218), and the
   cyclicity of the trace moves `𝕎` to the other side of the edge tensor:
   `B^y = |G|⁻¹ 𝕍 (E_y ⊗ 1) 𝕎` (`LGT.MPOGauging.gaugedBond`).
-* **`Btensor`** (`LGT.MPOGauging.gaugedBond_apply`, line 1220): if the two action trees of
-  `eq:Ldef` (lines 565–572) are proportional,
+* **`Btensor`** (`LGT.MPOGauging.gaugedBond_apply`, lines 1220–1230): if the two action trees of
+  `eq:Ldef` (lines 564–576) are proportional,
   `V^A_{gh} (W⁻¹_{g,h} ⊗ 1) = c_{g,h} V^A_g (1 ⊗ V^A_h)`, then `B^{(x, e)}` has the single block
   `(x h, h)` for every `h`, equal to `|G|⁻¹ c_{x,h} V^A_x(·, (e, ·))`: the action tensor of `x`
   with its operator leg fixed to `e`.
@@ -47,7 +47,7 @@ two sites (`LGTLean/States/MPOGauging/Chain.lean`).
 
 **Local fix (`Btensor`):** with `eq:Ldef` as printed, `fuse then act = L_{g,h} · act twice`, the
 factor of the block `(g, h)` of `B` is `L_{gh⁻¹,h}`; the source writes `(L_{gh⁻¹,h})⁻¹`
-(line 1220), which is the factor for the opposite reading `act twice = L_{g,h} · fuse then act`,
+(line 1221), which is the factor for the opposite reading `act twice = L_{g,h} · fuse then act`,
 the convention of TNLean's `MPOTensor.GroupFamily.ActionData.lSymbol`. Here the scalar is a
 variable `c` with `fuse then act = c_{g,h} · act twice`, so the source's `Btensor` is the case
 `c = L⁻¹`. Recorded in `docs/paper-gaps/gk22_onsite_scope.tex`.
@@ -86,7 +86,7 @@ variable {G : Type} [Group G] [Fintype G] [DecidableEq G] {α : Type*} [Fintype 
 
 /-! ### The action tensors -/
 
-/-- **Exact action tensors** (arXiv:2209.07355, `eq:actiontensors`, lines 536–551): every letter
+/-- **Exact action tensors** (arXiv:2209.07355, `eq:actiontensors`, lines 537–555): every letter
 of the action tensor `T_g · A`, `Σ_t T_g^{st} ⊗ A^t`, is `W^A_g A^s V^A_g`. -/
 def IsExactAction (ad : ActionData F A) : Prop :=
   ∀ g s, actTensor (F.tensor g) A s = ad.W g * A s * ad.V g
@@ -114,7 +114,7 @@ variable {fd : F.FusionData} {ad : ActionData F A}
 
 omit [Group G] [DecidableEq α] in
 /-- **Exact action on the direct sum** (arXiv:2209.07355, `eq:actiontensors`, the first equality
-of lines 1162–1218): `Σ_t (⊕_g T_g)^{st} ⊗ A^t = 𝕎 (A^s ⊗ 1_G) 𝕍`. -/
+of lines 1153–1218): `Σ_t (⊕_g T_g)^{st} ⊗ A^t = 𝕎 (A^s ⊗ 1_G) 𝕍`. -/
 theorem sum_blockTensor_kronecker_eq (hact : IsExactAction ad) (s : α) :
     ∑ t, blockTensor F (s, t) ⊗ₖ A t =
       actionW ad * (A s ⊗ₖ (1 : Matrix G G ℂ)) * actionV ad := by
@@ -196,8 +196,8 @@ theorem actV_apply (g h : G) (a : Fin D) (e : Fin (F.bondDim g)) (c : Fin (F.bon
   rw [mul_idKron_apply]
 
 omit [DecidableEq α] in
-/-- **The gauge-field tensor in the form `Btensor`** (arXiv:2209.07355, line 1220): if
-`V^A_{gh} (W⁻¹_{g,h} ⊗ 1) = c_{g,h} V^A_g (1 ⊗ V^A_h)` (`eq:Ldef`, lines 565–572), then
+/-- **The gauge-field tensor in the form `Btensor`** (arXiv:2209.07355, lines 1220–1230): if
+`V^A_{gh} (W⁻¹_{g,h} ⊗ 1) = c_{g,h} V^A_g (1 ⊗ V^A_h)` (`eq:Ldef`, lines 564–576), then
 `B^{(x, e)}` maps the copy `h` of `ℂ^D` to the copy `x h` by `|G|⁻¹ c_{x,h} V^A_x(·, (e, ·))`, the
 action tensor of `x` with its operator leg fixed to `e`, and has no other blocks. The source writes
 the factor `(L_{x,h})⁻¹`, which is `c_{x,h}` for `c = L⁻¹`; see the local fix of

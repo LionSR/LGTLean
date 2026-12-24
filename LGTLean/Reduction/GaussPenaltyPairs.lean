@@ -89,7 +89,7 @@ theorem starProjection_apply_eq_self {W : Module.End ℂ M} (hW : Shifts G W 0) 
 open scoped Classical in
 /-- **The second-order term is the sum over the pairs that restore the Gauss law**: if `V_k`
 shifts the generators by `δ_k`, then `P V V φ = Σ_{δ_k + δ_l = 0} V_k V_l φ` for gauge-invariant
-`φ`. Source: arXiv:1204.6574, lines 176–184. -/
+`φ`. Source: arXiv:1204.6574, lines 175–182. -/
 theorem starProjection_sum_sum_apply (hG : ∀ n, (G n).IsSymmetric) {κ : Type*} [Fintype κ]
     {V : κ → Module.End ℂ M} {δ : κ → ι → ℂ} (hV : ∀ k, Shifts G (V k) (δ k)) {x : M}
     (hx : x ∈ gaugeInvariant G) :
@@ -120,7 +120,7 @@ theorem apply_mem_gaugeInvariant {D : Module.End ℂ M} (hDG : ∀ n, Commute (G
 variable [Fintype ι] {κ : Type*} [Fintype κ]
 
 /-- **The effective Hamiltonian** `D - (λ c)⁻¹ P V² P` on the gauge-invariant subspace. Source:
-arXiv:1204.6574, lines 180–200 (`H_E` at first order, `H_B` and `H_B'` at second order). -/
+arXiv:1204.6574, lines 181–201 (`H_E` at first order, `H_B` and `H_B'` at second order). -/
 noncomputable def effectiveWith [(gaugeInvariant G).HasOrthogonalProjection] (D : Module.End ℂ M)
     (hDG : ∀ n, Commute (G n) D) (W : Module.End ℂ M) (l c : ℝ) :
     Module.End ℂ (gaugeInvariant G) :=

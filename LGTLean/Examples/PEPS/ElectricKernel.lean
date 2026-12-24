@@ -21,7 +21,7 @@ the link.
 instead of `-i r₁l₁`, and the first factor of `ω` is `1 + l†r†` instead of `1 + l†l`. See
 `docs/paper-gaps/ebcz20_electric_kernel.tex`.
 
-Source: arXiv:2008.00882 (`main.tex`), line 756 (the Majorana operators), lines 814–845 (the
+Source: arXiv:2008.00882 (`main.tex`), lines 754–758 (the Majorana operators), lines 814–845 (the
 operator and the matrix).
 
 ## Main definitions
@@ -112,7 +112,8 @@ factor of `ω` corrected: arXiv:2008.00882, lines 814–818. -/
 def kernel (r r' l l' : A) (Φ : ℝ) : A :=
   (1 + (exp (Φ * I) - 1) • (r' * r)) * ((1 + l' * r') * (r * r' * (l * l')) * (1 + r * l))
 
-/-- `𝒰ω = r l + r r† l l† + e^{iΦ} l†l r†r + e^{iΦ} l†r†`. Source: arXiv:2008.00882, line 818. -/
+/-- `𝒰ω = r l + r r† l l† + e^{iΦ} l†l r†r + e^{iΦ} l†r†`. Source: arXiv:2008.00882, lines 814–817.
+-/
 theorem kernel_eq (h : IsTwoModes r r' l l') (Φ : ℝ) :
     kernel r r' l l' Φ = r * l + r * r' * (l * l') + exp (Φ * I) • (l' * l * (r' * r)) +
       exp (Φ * I) • (l' * r') := by
@@ -121,7 +122,7 @@ theorem kernel_eq (h : IsTwoModes r r' l l') (Φ : ℝ) :
   module
 
 /-- The Majorana operators `r₁, r₂, l₁, l₂` with `c₁ = c + c†`, `c₂ = i(c - c†)`. Source:
-arXiv:2008.00882, line 756. -/
+arXiv:2008.00882, lines 754–758. -/
 def majorana (r r' l l' : A) : Fin 4 → A :=
   ![r + r', I • (r - r'), l + l', I • (l - l')]
 
@@ -145,7 +146,7 @@ def printedMatrix (t : ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
 
 /-- **`𝒰ω` in the Majorana operators**, with `p = 1 + e^{iΦ}` and `m = e^{iΦ} - 1`:
 `4𝒰ω = p - m r₁l₁ - ip r₁l₂ + m r₂l₂ - ip r₂l₁ - im (r₁r₂ + l₁l₂) - p r₁r₂l₁l₂`. Source, corrected:
-arXiv:2008.00882, lines 819–825. -/
+arXiv:2008.00882, lines 818–824. -/
 theorem four_smul_kernel (h : IsTwoModes r r' l l') (Φ : ℝ) (p m : ℂ)
     (hp : p = 1 + exp (Φ * I)) (hm : m = exp (Φ * I) - 1) :
     (4 : ℂ) • kernel r r' l l' Φ =

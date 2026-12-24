@@ -26,7 +26,7 @@ its tensors, and is not identified with this state.
 
 Sources: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025, file
 `gauge_manualbib.tex`, lines 249–283 (`L_e(-1) = R_e(-1) = τ^x`, the toric-code ground state
-`Ψ_TC`, lines 263–270, and bond dimension two, line 283); Zohar and Burrello, arXiv:1409.3085v2,
+`Ψ_TC`, lines 262–268, and bond dimension two, line 283); Zohar and Burrello, arXiv:1409.3085v2,
 `mag` (lines 387–390) and `discmag` (lines 593–601).
 
 **Scope restriction (torus):** the ground space is described on the torus; its dimension, four,
@@ -237,7 +237,7 @@ theorem even_card_plaquetteSign (g : (ZMod L × ZMod L) × Bool → ℤˣ) :
 /-- **The ground space of the toric-code limit**: for `β ≠ 0` a state has the energy
 `-β L²` of `-β Σ_p W_p` exactly when every plaquette operator fixes it. On the gauge-invariant
 subspace these are the ground states of the toric code, `A_v = B_p = 1`. Source:
-arXiv:1407.1025v2, lines 263–270 (the toric code ground state). -/
+arXiv:1407.1025v2, lines 262–268 (the toric code ground state). -/
 theorem toricCode_ground_iff {β : ℂ} (hβ : β ≠ 0) (ψ : StateSpace (ZMod L × ZMod L)
     ((ZMod L × ZMod L) × Bool)) :
     (couplings (L := L) 0 β).interaction.hamiltonian ψ = (-β * (L ^ 2 : ℕ)) • ψ ↔

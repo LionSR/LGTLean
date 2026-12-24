@@ -27,12 +27,12 @@ The Gauss law is `LGT.FermionicPEPS.SU2.staggeredState_projectedState_mem_physic
 this state is `LGT.FermionicPEPS.SU2.torus_mem_physical`.
 
 **Local fix (translation of the gauge field):** the printed rule for the translation of the group
-elements (lines 977–979) does not conjugate them, while the sentence that follows says that they
+elements (lines 977–980) does not conjugate them, while the sentence that follows says that they
 have to be conjugated; the operator here does. See
 `docs/paper-gaps/zwbc16_translation_conjugation.tex`.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 126–157, 490–560
-and 974–1026.
+and 976–1026.
 -/
 
 open Matrix MeasureTheory
@@ -66,7 +66,7 @@ def translationAut (v : ZMod M × ZMod N) : SU2 ≃ₜ* SU2 :=
   sublatticeAut (decide (Even (v.1.val + v.2.val)))
 
 /-- **The translations are symmetries of the state on a rectangular torus, for every matrix `T`.**
-Source: arXiv:1607.08115, lines 126–142 and 976–982. -/
+Source: arXiv:1607.08115, lines 126–141 and 976–982. -/
 theorem isSymmetry_translation (v : ZMod M × ZMod N) :
     IsSymmetry (rectangularTorusTranslation M N v)
       ((translationAut v).toMulEquiv : SU2 →* SU2)
@@ -168,7 +168,7 @@ theorem torus_rotation_gauged (hη : η ^ 4 = -1) (t x z : ℂ) :
     (isSymmetry_rotation hbip hη t x z)
     (fun _ ↦ continuous_stagger_doublet _) fun _ ↦ continuous_stagger_doublet _
 
-/-- **The Gauss law of the state on the torus.** Source: arXiv:1607.08115, lines 940–974. -/
+/-- **The Gauss law of the state on the torus.** Source: arXiv:1607.08115, lines 944–974. -/
 theorem torus_mem_physical (η t x z : ℂ) (k : ℕ) :
     ((torusState hbip η t x z).memLp_projectedState haarSU2
         (fun _ ↦ continuous_stagger_doublet _) 2).toLp (torusState hbip η t x z).projectedState ∈

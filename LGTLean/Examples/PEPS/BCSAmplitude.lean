@@ -23,7 +23,7 @@ For complex parameters the first and the last fail: for `y = 0` and `z² = i` on
 `α(0,0) = α(π,0) = -4`, and the energy vanishes on the whole line `k = (π/2, k_y)`. See
 `docs/paper-gaps/zbwc15_alpha_positive.tex`.
 
-Source: arXiv:1507.08837 (`U1PEPS.tex`), lines 1000–1027 (the amplitudes), lines 1039–1045
+Source: arXiv:1507.08837 (`U1PEPS.tex`), lines 999–1029 (the amplitudes), lines 1039–1045
 (positivity and extreme values), lines 1064–1067 (the condition for a vanishing energy).
 
 ## Main definitions
@@ -56,7 +56,7 @@ section Alpha
 variable (K : Type*) [Field K] [Algebra ℝ K]
 
 /-- The amplitude `α(k_x, k_y)` for parameters `y` and `z` in `ℝ` or `ℂ`. Source: arXiv:1507.08837,
-lines 1000–1004 and 1020–1023. -/
+lines 1000–1006 and 1020–1023. -/
 def alpha (y z : K) (kx ky : ℝ) : K :=
   ((1 + y ^ 4) ^ 2 - 4 * y ^ 6 * z ^ 2 + 3 * (1 + 2 * y ^ 4) * z ^ 4 - 4 * y ^ 2 * z ^ 6 + z ^ 8) +
     (-2 * z ^ 2 * (1 + y ^ 4 + z ^ 4 - 2 * y ^ 2 * (1 + z ^ 2))) *
@@ -174,7 +174,7 @@ end Reals
 section Energy
 
 /-- The amplitude `β(k_x, k_y)`, with the coefficients `B_1`, `B_2` and `B_2^*` as printed. Source:
-arXiv:1507.08837, lines 1006–1010 and 1024–1026. -/
+arXiv:1507.08837, lines 1008–1012 and 1024–1026. -/
 def beta (t : ℝ) (y z : ℂ) (kx ky : ℝ) : ℂ :=
   2 * t ^ 2 * ((1 + z ^ 2) * (1 + z ^ 4 - 2 * y * z ^ 3) + y ^ 2 * (1 + 2 * z ^ 2 - z ^ 4) +
       2 * z * y ^ 3 * (2 * z ^ 2 - 1) - y ^ 4 * (z ^ 2 - 1) + y ^ 5 * (y - 2 * z)) *
