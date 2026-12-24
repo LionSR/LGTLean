@@ -12,8 +12,8 @@ The gradient of the variational energy (`LGTLean/Examples/CompactQEDGradient.lea
 averages that the source also gives as sums over the integer vectors modulo the constant ones:
 
 * `⟨|N_k|² |N_k'|²⟩`, `k, k'` in the set of the momenta modulo the sign
-  (`LGT.CompactQED.electricMean_norm_mode_sq_mul`), here obtained by differentiating the dual form of `⟨|N_k|²⟩` in
-  the parameters;
+  (`LGT.CompactQED.electricMean_norm_mode_sq_mul`), here obtained by differentiating the dual form
+  of `⟨|N_k|²⟩` in the parameters;
 * `⟨(-1)^{N_p} Re(N_k e^{-ik·p}) sinh(π Σ_k' Re(N_k' b_k'^p))⟩`
   (`LGT.CompactQED.electricMean_signSinh`).
 
