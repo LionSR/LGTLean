@@ -28,7 +28,8 @@ evolution of the diagonal part `A = H_E + H_m` with those of the other two terms
 `S(τ) = e^{-i τ A / 2} e^{-i τ H_B} e^{-i τ K} e^{-i τ A / 2}`.
 
 As `H_B` and `K` commute, this is the second-order formula for the two parts `A` and `H_B + K`
-(`LGT.FluxMatter.strangStep_eq`).
+(`LGT.FluxMatter.strangStep_eq`). The step becomes a circuit of gates on single links, vertices and
+plaquettes in `LGTLean/Models/FluxMatter/TrotterCircuit.lean`.
 
 In the limit `g → 0` the norm of `H_B` grows as `1/g²`, and so do the bounds of the error by
 nested commutators in the operator norm; `H_E` has no norm at all without a truncation. On a state
@@ -61,12 +62,14 @@ own statement.
 ## Main definitions
 
 * `LGT.FluxMatter.hopWeight` — the amplitude of a hop, with its sign.
+* `LGT.FluxMatter.hoppingEnergy` — the hopping term of one link.
 * `LGT.FluxMatter.matterHopping` — the mass and the hopping terms as a coupling to the fluxes.
 
 ## Main results
 
 * `LGT.FluxMatter.hopWeight_mul_hopWeight` — two hops on disjoint links commute.
-* `LGT.FluxMatter.isLocal_matterHopping` — every hopping term commutes with all but `D` others.
+* `LGT.FluxMatter.matterHopping_comm`, `LGT.FluxMatter.isLocal_matterHopping` — the hopping terms
+  of disjoint links commute; each commutes with all but `D` others.
 * `LGT.FluxMatter.strangStep_eq` — one step with separate plaquettes and hops.
 * `LGT.FluxMatter.lowerBound_add_le` — the energy of the ground state, uniformly in `g`.
 * `LGT.FluxMatter.norm_trotter_evolution_sub_le` — **the error of the product formula**.
@@ -213,10 +216,11 @@ theorem conj_hopWeight (x y : V) (occ : V → Bool) :
   rw [hopWeight, hopSign, map_mul, map_mul, conj_paritySign, conj_paritySign, hopAmp]
   split_ifs <;> simp
 
-theorem norm_hopWeight_le (x y : V) (occ : V → Bool) : ‖hopWeight x y occ‖ ≤ 1 := by
+theorem norm_hopWeight {x y : V} {occ : V → Bool} (h : occ x = false ∧ occ y = true) :
+    ‖hopWeight x y occ‖ = 1 := by
   rw [hopWeight, norm_mul, hopSign, norm_mul, norm_paritySign, norm_paritySign, mul_one, mul_one,
     hopAmp]
-  split_ifs <;> simp
+  simp [h.1, h.2]
 
 theorem hopWeight_swapOcc (x y : V) (occ : V → Bool) :
     hopWeight x y (swapOcc x y occ) = hopWeight y x occ := by
@@ -261,6 +265,41 @@ theorem hopPerm_translate (x y : V) (e : E) (v : E → ℤ) (c : (V → Bool) ×
   Prod.ext rfl (add_right_comm _ _ _)
 
 omit [Fintype E] in
+/-- The amplitude of the hopping term of the link `e` from `x` to `y`, in the basis of occupations:
+`t_e` for the hop `x → y`, the conjugate for `y → x`, each with its Jordan–Wigner sign. -/
+def hopCoeff (e : E) (occ : V → Bool) : ℂ :=
+  t e * hopWeight (Λ.dst e) (Λ.src e) occ + conj (t e) * hopWeight (Λ.src e) (Λ.dst e) occ
+
+omit [DecidableEq E] [Fintype E] in
+/-- At most one of the two hops of a link is possible: its amplitude is zero or `|t_e|`. -/
+theorem hopCoeff_eq_zero_or (e : E) (occ : V → Bool) :
+    hopCoeff Λ t e occ = 0 ∨ ‖hopCoeff Λ t e occ‖ = ‖t e‖ := by
+  rw [hopCoeff]
+  by_cases h : occ (Λ.dst e) = false ∧ occ (Λ.src e) = true
+  · refine .inr ?_
+    rw [hopWeight_eq_zero (x := Λ.src e) (y := Λ.dst e) (by simp [h.1, h.2]), mul_zero, add_zero,
+      norm_mul, norm_hopWeight h, mul_one]
+  rw [hopWeight_eq_zero h, mul_zero, zero_add]
+  by_cases h' : occ (Λ.src e) = false ∧ occ (Λ.dst e) = true
+  · exact .inr (by rw [norm_mul, norm_hopWeight h', RCLike.norm_conj, mul_one])
+  · exact .inl (by rw [hopWeight_eq_zero h', mul_zero])
+
+omit [DecidableEq E] [Fintype E] in
+theorem norm_hopCoeff_le (e : E) (occ : V → Bool) : ‖hopCoeff Λ t e occ‖ ≤ ‖t e‖ := by
+  rcases hopCoeff_eq_zero_or Λ t e occ with h | h
+  · rw [h, norm_zero]
+    exact norm_nonneg _
+  · exact h.le
+
+omit [Fintype E] in
+/-- **The hopping term of one link**, `t_e ψ†_x U_e ψ_y + h.c.`, on the wave functions of the
+occupations and the fluxes: it exchanges the occupations of the ends of the link and changes its
+flux by their difference. -/
+def hoppingEnergy (e : E) : ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ) :=
+  hopOp (fun c ↦ hopCoeff Λ t e c.1) (fun c ↦ norm_hopCoeff_le Λ t e c.1)
+    (hopPerm (Λ.src e) (Λ.dst e) e)
+
+omit [Fintype E] in
 /-- **The mass term and the hopping terms of the fermions as a coupling to the fluxes**: the
 potential `Σ_v m_v n_v` and for every link `e` from `x` to `y` the hopping term
 `t_e ψ†_x U_e ψ_y + h.c.` in the basis of occupations and fluxes. -/
@@ -278,17 +317,10 @@ def matterHopping {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ
       · rwa [mul_zero, abs_zero]
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   perm e := hopPerm (Λ.src e) (Λ.dst e) e
-  coeff e c := t e * hopWeight (Λ.dst e) (Λ.src e) c.1 +
-    conj (t e) * hopWeight (Λ.src e) (Λ.dst e) c.1
+  coeff e c := hopCoeff Λ t e c.1
   bound := κ
   bound_nonneg := hκ0
-  norm_coeff_le e c := by
-    by_cases h : c.1 (Λ.dst e) = false ∧ c.1 (Λ.src e) = true
-    · rw [hopWeight_eq_zero (x := Λ.src e) (y := Λ.dst e) (by simp [h.1, h.2]), mul_zero, add_zero,
-        norm_mul]
-      exact (mul_le_of_le_one_right (norm_nonneg _) (norm_hopWeight_le _ _ _)).trans (hκ e)
-    · rw [hopWeight_eq_zero h, mul_zero, zero_add, norm_mul, RCLike.norm_conj]
-      exact (mul_le_of_le_one_right (norm_nonneg _) (norm_hopWeight_le _ _ _)).trans (hκ e)
+  norm_coeff_le e c := (norm_hopCoeff_le Λ t e c.1).trans (hκ e)
   stepBound := 2 * μ
   stepBound_nonneg := by positivity
   abs_pot_sub_le e c := by
@@ -300,8 +332,9 @@ def matterHopping {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ
     exact (mul_le_of_le_one_right (abs_nonneg _) h2).trans h1
   perm_perm e c := (hopPerm (Λ.src e) (Λ.dst e) e).symm_apply_apply c
   conj_coeff_perm e c := by
-    rw [hopPerm_apply, map_add, map_mul, map_mul, conj_hopWeight, conj_hopWeight, Complex.conj_conj,
-      hopWeight_swapOcc, swapOcc_symm, hopWeight_swapOcc, add_comm]
+    rw [hopPerm_apply, hopCoeff, hopCoeff, map_add, map_mul, map_mul, conj_hopWeight,
+      conj_hopWeight, Complex.conj_conj, hopWeight_swapOcc, swapOcc_symm, hopWeight_swapOcc,
+      add_comm]
   perm_translate e v c := hopPerm_translate _ _ e v c
   coeff_translate _ _ _ := rfl
   pot_translate _ _ := rfl
@@ -313,6 +346,12 @@ def matterHopping {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ
     rw [sub_add_cancel_left, abs_neg, Pi.single_eq_same]
     exact abs_occNum_sub_le _ _ _
 
+/-- The hopping terms alone, with no mass term, as a coupling to the fluxes. -/
+def masslessHopping : FluxHopping E ((V → Bool) × (E → ℤ)) :=
+  matterHopping Λ 0 t (κ := ∑ e, ‖t e‖) (μ := 0) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+    (fun e ↦ Finset.single_le_sum (f := fun e ↦ ‖t e‖) (fun _ _ ↦ norm_nonneg _)
+      (Finset.mem_univ e)) le_rfl fun _ ↦ by simp
+
 /-! ### The Hamiltonian -/
 
 section Hamiltonian
@@ -320,20 +359,29 @@ section Hamiltonian
 variable {Λ plaq g m t} {κ μ : ℝ} {hκ0 : 0 ≤ κ} {hκ : ∀ e, ‖t e‖ ≤ κ} {hμ0 : 0 ≤ μ}
   {hμ : ∀ v, |m v| ≤ μ}
 
-/-- **Hops on disjoint links commute.** If every link shares an end with at most `D` links, itself
-included, the hopping terms are local with this `D`. -/
-theorem isLocal_matterHopping {D : ℕ} (hD : ∀ e, (Finset.univ.filter fun e' ↦
-      ¬Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V)).card ≤ D) :
-    (matterHopping Λ m t hκ0 hκ hμ0 hμ).IsLocal D := by
-  refine fun e ↦ ⟨_, hD e, fun e' he' ↦ ?_⟩
-  rw [Finset.mem_filter, not_and, not_not] at he'
-  have hd := he' (Finset.mem_univ _)
+omit [Fintype E] in
+theorem hop_matterHopping (e : E) :
+    (matterHopping Λ m t hκ0 hκ hμ0 hμ).hop e = hoppingEnergy Λ t e :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ FluxHopping.hop_apply _ e ψ x
+
+theorem op_matterHopping :
+    (matterHopping Λ m t hκ0 hκ hμ0 hμ).op = ∑ e, hoppingEnergy Λ t e :=
+  Finset.sum_congr rfl fun e _ ↦ hop_matterHopping e
+
+omit [Fintype E] in
+/-- **Hops on disjoint links commute**, and do not change the energy that the mass term gains in the
+hop on the other link. -/
+theorem matterHopping_comm {e e' : E}
+    (hd : Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V))
+    (c : (V → Bool) × (E → ℤ)) : let 𝓚 := matterHopping Λ m t hκ0 hκ hμ0 hμ
+    𝓚.perm e (𝓚.perm e' c) = 𝓚.perm e' (𝓚.perm e c) ∧
+      𝓚.coeff e' c * 𝓚.coeff e (𝓚.perm e' c) = 𝓚.coeff e c * 𝓚.coeff e' (𝓚.perm e c) ∧
+        𝓚.potStep e (𝓚.perm e' c) = 𝓚.potStep e c := by
   have h1 : Λ.src e' ≠ Λ.src e := fun h ↦ by simp [h] at hd
   have h2 : Λ.src e' ≠ Λ.dst e := fun h ↦ by simp [h] at hd
   have h3 : Λ.dst e' ≠ Λ.src e := fun h ↦ by simp [h] at hd
   have h4 : Λ.dst e' ≠ Λ.dst e := fun h ↦ by simp [h] at hd
-  have he : e' ≠ e := fun h ↦ h1 (by rw [h])
-  refine ⟨he, fun c ↦ ⟨?_, ?_, ?_⟩⟩
+  refine ⟨?_, ?_, ?_⟩
   · change hopPerm _ _ e (hopPerm _ _ e' c) = hopPerm _ _ e' (hopPerm _ _ e c)
     refine Prod.ext (swapOcc_comm h1 h2 h3 h4 c.1) ?_
     change c.2 + Pi.single e' _ + Pi.single e _ = c.2 + Pi.single e _ + Pi.single e' _
@@ -362,21 +410,26 @@ theorem isLocal_matterHopping {D : ℕ} (hD : ∀ e, (Finset.univ.filter fun e' 
       occNum (swapOcc (Λ.src e') (Λ.dst e') c.1) _ : ℤ) : ℝ) = _
     rw [occNum_swapOcc_of_ne h1.symm h3.symm, occNum_swapOcc_of_ne h2.symm h4.symm]
 
-omit [Fintype P] in
-theorem diag_hopData : (hopData Λ plaq g m t).diag =
-    (matterHopping Λ m t hκ0 hκ hμ0 hμ).energy g :=
-  rfl
+/-- **The hopping terms are local**: if every link shares an end with at most `D` links, itself
+included, each hopping term commutes with all but `D`. -/
+theorem isLocal_matterHopping {D : ℕ} (hD : ∀ e, (Finset.univ.filter fun e' ↦
+      ¬Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V)).card ≤ D) :
+    (matterHopping Λ m t hκ0 hκ hμ0 hμ).IsLocal D := fun e ↦ by
+  refine ⟨_, hD e, fun e' he' ↦ ?_⟩
+  rw [Finset.mem_filter, not_and, not_not] at he'
+  have hd := he' (Finset.mem_univ _)
+  exact ⟨fun h ↦ by simp [h] at hd, matterHopping_comm hd⟩
 
 /-- **The part of the Hamiltonian that moves the configurations** is the sum of the magnetic
 energies of the plaquettes and of the hopping terms. -/
 theorem hoppingPart_eq :
     hoppingPart (hopData Λ plaq g m t) = ∑ p, cellEnergy g (plaq p).2.flow +
-      (matterHopping Λ m t hκ0 hκ hμ0 hμ).op := by
+      ∑ e, hoppingEnergy Λ t e := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
   have h := act_eq (hopData Λ plaq g m t) ψ x
   rw [HopData.act, add_right_inj] at h
-  rw [← h, add_apply, lp.coeFn_add, Pi.add_apply, FluxHopping.op_apply, Fintype.sum_sum_type,
-    sum_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [← h, add_apply, lp.coeFn_add, Pi.add_apply, Fintype.sum_sum_type, sum_apply, sum_apply,
+    lp.coeFn_sum, lp.coeFn_sum, Finset.sum_apply, Finset.sum_apply]
   congr 1
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [cellEnergy_apply, mul_add]
@@ -394,8 +447,8 @@ theorem hoppingPart_eq :
 theorem hoppingPart_add_eq :
     hoppingPart (hopData Λ plaq g m t) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1 =
       (matterHopping Λ m t hκ0 hκ hμ0 hμ).boundedPart (fun p ↦ (plaq p).2.flow) g := by
-  rw [hoppingPart_eq (hκ0 := hκ0) (hκ := hκ) (hμ0 := hμ0) (hμ := hμ), add_right_comm,
-    sum_cellEnergy_add, FluxHopping.boundedPart]
+  rw [hoppingPart_eq, add_right_comm, sum_cellEnergy_add, FluxHopping.boundedPart,
+    op_matterHopping]
 
 /-- **One step with separate plaquettes and hops.** The magnetic term and the hopping terms
 commute, so that the step of the product formula is exactly
@@ -404,10 +457,11 @@ term, `H_B` the magnetic term and `K` the hopping terms. -/
 theorem strangStep_eq (τ : ℝ) :
     strangStep (hopData Λ plaq g m t).diag (hoppingPart (hopData Λ plaq g m t)) τ =
       phase (hopData Λ plaq g m t).diag (τ / 2) *
-        (expI (∑ p, cellEnergy g (plaq p).2.flow) τ *
-          expI (matterHopping Λ m t hκ0 hκ hμ0 hμ).op τ) *
-            phase (hopData Λ plaq g m t).diag (τ / 2) := by
-  rw [strangStep, hoppingPart_eq (hκ0 := hκ0) (hκ := hκ) (hμ0 := hμ0) (hμ := hμ), expI_add]
+        (expI (∑ p, cellEnergy g (plaq p).2.flow) τ * expI (∑ e, hoppingEnergy Λ t e) τ) *
+          phase (hopData Λ plaq g m t).diag (τ / 2) := by
+  have h : (masslessHopping Λ t).op = ∑ e, hoppingEnergy Λ t e := op_matterHopping
+  rw [strangStep, hoppingPart_eq, expI_add]
+  rw [← h]
   exact Commute.sum_left _ _ _ fun p _ ↦
     (commute_cellEnergy_of_shift (FluxHopping.commute_op_shift _) g _).symm
 
