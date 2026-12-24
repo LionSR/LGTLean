@@ -280,6 +280,7 @@ theorem norm_lieStep_iterate_sub_le (x : (diagonalFlow ω).generatorGraph) (t : 
   rw [(hq.moment_eq i x).1]
   ring
 
+open scoped Classical in
 /-- **The symmetric second-order product formula for a quadratic energy of charges.** In the
 notation of `ManyBody.QuadraticCharges.norm_lieStep_iterate_sub_le`, with `Q_i = ‖(q_i - β_i) x‖`
 and `R_i = ‖(q_i - β_i)² x‖`, let a term change at most `L` charges, with the sum of the `m_i² a_i`
@@ -292,11 +293,10 @@ with
 * `K₂ = 4 g ∑_i χ_i m_i a_i (Q_i + m_i (1 + 2 χ_i |t|) ‖x‖)`,
 * `K₁ = ∑_i χ_i (4 L m_i² a_i² (R_i + 2 m_i χ_i |t| Q_i + m_i² χ_i |t| (χ_i |t| + 1) ‖x‖) +
   s m_i a_i (4 Q_i + m_i (1 + 4 χ_i |t|) ‖x‖))`. -/
-theorem norm_strangStep_iterate_sub_le {L : ℕ} {s : ℝ} [DecidableEq τ]
+theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     (hL : ∀ t, (Finset.univ.filter fun i ↦ t ∈ r i).card ≤ L)
-    (hs : ∀ t, ∑ i with t ∈ r i, m i ^ 2 * a i ≤ s) (hs0 : 0 ≤ s) {rel : τ → Finset τ} {g : ℝ}
-    (hrel : ∀ t, ∀ t' ∉ rel t, Commute (T t') (T t) ∧ ∀ i, t ∈ r i → t' ∉ r i)
-    (hg : ∀ t, ∑ t' ∈ rel t, c t' ≤ g) (hg0 : 0 ≤ g)
+    (hs : ∀ t, ∑ i with t ∈ r i, m i ^ 2 * a i ≤ s) (hs0 : 0 ≤ s) {g : ℝ}
+    (hg : ∀ t, ∑ t' with ¬Commute (T t') (T t) ∨ ∃ i, t ∈ r i ∧ t' ∈ r i, c t' ≤ g) (hg0 : 0 ≤ g)
     (x : (diagonalFlow ω).generatorGraph) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖(fun y ↦ diagonalFlow ω (t / N / 2) (W (t / N) (diagonalFlow ω (t / N / 2) y)))^[N] x.val.1 -
         U t x.val.1‖ ≤
@@ -313,7 +313,10 @@ theorem norm_strangStep_iterate_sub_le {L : ℕ} {s : ℝ} [DecidableEq τ]
   obtain ⟨hα, hA⟩ := hq.alpha_nonneg
   rw [hq.add_terms.eq_boundedFlow hW]
   refine (hq.chargeSteps.norm_strangStep_iterate_sub_le hq.add_terms hq.energy hα hA
-    hq.sq_deriv_le hU hL hs hs0 hrel hg hg0 x t hN).trans_eq ?_
+    hq.sq_deriv_le hU hL hs hs0 (fun t t' h ↦ ?_) hg hg0 x t hN).trans_eq ?_
+  · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_not, not_exists,
+      not_and] at h
+    exact h
   congr 2
   · congr 1
     rw [Finset.mul_sum, Finset.mul_sum]
