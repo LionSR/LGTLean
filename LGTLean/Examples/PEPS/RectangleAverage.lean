@@ -123,45 +123,45 @@ theorem integral_eq_integral_update {F : (E → SU2) → ℂ} (hF : Continuous F
 variable (be te ve : ℕ → E)
 
 /-- The matrices of a sequence of links. -/
-def linkMatrix (ℓ : ℕ → E) (g : E → SU2) (i : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
+def doubletAt (ℓ : ℕ → E) (g : E → SU2) (i : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
   doublet (g (ℓ i))
 
 /-- The holonomy around the first `n` plaquettes without the last rung. -/
 def openBoundary (g : E → SU2) : ℕ → Matrix (Fin 2) (Fin 2) ℂ
-  | 0 => (linkMatrix ve g 0).adjugate
-  | n + 1 => (linkMatrix te g n).adjugate * openBoundary g n * linkMatrix be g n
+  | 0 => (doubletAt ve g 0).adjugate
+  | n + 1 => (doubletAt te g n).adjugate * openBoundary g n * doubletAt be g n
 
 /-- The transfer recursion in a background field. -/
 def loopTransfer (g : E → SU2) (n : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  transfer (linkMatrix be g) (linkMatrix te g) (linkMatrix ve g) n
+  transfer (doubletAt be g) (doubletAt te g) (doubletAt ve g) n
 
 omit [Fintype E] [DecidableEq E] in
-theorem continuous_linkMatrix (ℓ : ℕ → E) (i : ℕ) : Continuous fun g ↦ linkMatrix ℓ g i :=
+theorem continuous_doubletAt (ℓ : ℕ → E) (i : ℕ) : Continuous fun g ↦ doubletAt ℓ g i :=
   continuous_doublet.comp (continuous_apply _)
 
 omit [Fintype E] [DecidableEq E] in
 theorem continuous_openBoundary (n : ℕ) : Continuous fun g ↦ openBoundary be te ve g n := by
   induction n with
-  | zero => exact (continuous_linkMatrix ve 0).matrix_adjugate
+  | zero => exact (continuous_doubletAt ve 0).matrix_adjugate
   | succ n ih =>
-    exact ((continuous_linkMatrix te n).matrix_adjugate.matrix_mul ih).matrix_mul
-      (continuous_linkMatrix be n)
+    exact ((continuous_doubletAt te n).matrix_adjugate.matrix_mul ih).matrix_mul
+      (continuous_doubletAt be n)
 
 omit [Fintype E] [DecidableEq E] in
 theorem continuous_loopTransfer (n : ℕ) : Continuous fun g ↦ loopTransfer be te ve g n := by
   induction n with
-  | zero => exact (continuous_linkMatrix ve 0).matrix_adjugate.const_smul (1 / 2 : ℂ)
+  | zero => exact (continuous_doubletAt ve 0).matrix_adjugate.const_smul (1 / 2 : ℂ)
   | succ n ih =>
-    have hv := continuous_linkMatrix ve (n + 1)
-    have hK := ((continuous_linkMatrix te n).matrix_adjugate.matrix_mul ih).matrix_mul
-      (continuous_linkMatrix be n)
+    have hv := continuous_doubletAt ve (n + 1)
+    have hK := ((continuous_doubletAt te n).matrix_adjugate.matrix_mul ih).matrix_mul
+      (continuous_doubletAt be n)
     exact (((hK.matrix_mul hv).matrix_trace.const_mul _).smul hv.matrix_adjugate).sub
       (((hv.matrix_mul hK).matrix_mul hv).matrix_adjugate.const_smul (1 / 4 : ℂ))
 
 omit [Fintype E] in
-theorem linkMatrix_update_of_ne {ℓ : ℕ → E} {i : ℕ} {e : E} (h : ℓ i ≠ e) (g : E → SU2) (x : SU2) :
-    linkMatrix ℓ (Function.update g e x) i = linkMatrix ℓ g i := by
-  rw [linkMatrix, Function.update_of_ne h, linkMatrix]
+theorem doubletAt_update_of_ne {ℓ : ℕ → E} {i : ℕ} {e : E} (h : ℓ i ≠ e) (g : E → SU2) (x : SU2) :
+    doubletAt ℓ (Function.update g e x) i = doubletAt ℓ g i := by
+  rw [doubletAt, Function.update_of_ne h, doubletAt]
 
 variable {be te ve} {l : ℕ} (hb : ∀ i < l, ∀ j < l, i ≠ j → be i ≠ be j)
   (ht : ∀ i < l, ∀ j < l, te j ≠ be i) (hv : ∀ i < l, ∀ j ≤ l, ve j ≠ be i)
@@ -171,10 +171,10 @@ omit [Fintype E] in
 theorem openBoundary_update {n m : ℕ} (hn : n < l) (hm : m ≤ n) (g : E → SU2) (x : SU2) :
     openBoundary be te ve (Function.update g (be n) x) m = openBoundary be te ve g m := by
   induction m with
-  | zero => rw [openBoundary, openBoundary, linkMatrix_update_of_ne (hv n hn 0 (by lia))]
+  | zero => rw [openBoundary, openBoundary, doubletAt_update_of_ne (hv n hn 0 (by lia))]
   | succ m ih =>
-    rw [openBoundary, openBoundary, ih (by lia), linkMatrix_update_of_ne (ht n hn m (by lia)),
-      linkMatrix_update_of_ne (hb m (by lia) n hn (by lia))]
+    rw [openBoundary, openBoundary, ih (by lia), doubletAt_update_of_ne (ht n hn m (by lia)),
+      doubletAt_update_of_ne (hb m (by lia) n hn (by lia))]
 
 omit [Fintype E] in
 theorem loopTransfer_update {n m : ℕ} (hn : n < l) (hm : m ≤ n) (g : E → SU2) (x : SU2) :
@@ -182,29 +182,29 @@ theorem loopTransfer_update {n m : ℕ} (hn : n < l) (hm : m ≤ n) (g : E → S
   induction m with
   | zero =>
     rw [loopTransfer, loopTransfer, transfer, transfer,
-      linkMatrix_update_of_ne (hv n hn 0 (by lia))]
+      doubletAt_update_of_ne (hv n hn 0 (by lia))]
   | succ m ih =>
     rw [loopTransfer, loopTransfer, transfer, transfer, ← loopTransfer, ← loopTransfer,
-      ih (by lia), linkMatrix_update_of_ne (ht n hn m (by lia)),
-      linkMatrix_update_of_ne (hb m (by lia) n hn (by lia)),
-      linkMatrix_update_of_ne (hv n hn (m + 1) (by lia))]
+      ih (by lia), doubletAt_update_of_ne (ht n hn m (by lia)),
+      doubletAt_update_of_ne (hb m (by lia) n hn (by lia)),
+      doubletAt_update_of_ne (hv n hn (m + 1) (by lia))]
 
 omit hb ht hv [Fintype E] in
 /-- The average of a product of two traces over the last bottom link. -/
 theorem average_link {n : ℕ} {A B : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ}
     (hA : ∀ g x, A (Function.update g (be n) x) = A g)
     (hB : ∀ g x, B (Function.update g (be n) x) = B g) (g : E → SU2) :
-    ∫ h, (linkMatrix be (Function.update g (be n) (h * g (be n))) n *
+    ∫ h, (doubletAt be (Function.update g (be n) (h * g (be n))) n *
           A (Function.update g (be n) (h * g (be n)))).trace *
-        (linkMatrix be (Function.update g (be n) (h * g (be n))) n *
+        (doubletAt be (Function.update g (be n) (h * g (be n))) n *
           B (Function.update g (be n) (h * g (be n)))).trace ∂haarSU2 =
       1 / 2 * ((A g).adjugate * B g).trace := by
-  have h1 : ∀ h : SU2, linkMatrix be (Function.update g (be n) (h * g (be n))) n =
-      doublet h * linkMatrix be g n := fun h ↦ by
-    rw [linkMatrix, Function.update_self, map_mul, linkMatrix]
+  have h1 : ∀ h : SU2, doubletAt be (Function.update g (be n) (h * g (be n))) n =
+      doublet h * doubletAt be g n := fun h ↦ by
+    rw [doubletAt, Function.update_self, map_mul, doubletAt]
   simp only [h1, hA, hB, Matrix.mul_assoc, integral_trace_mul_trace]
-  rw [adjugate_mul_distrib, Matrix.mul_assoc, ← Matrix.mul_assoc (linkMatrix be g n).adjugate,
-    linkMatrix, adjugate_doublet_mul, Matrix.one_mul]
+  rw [adjugate_mul_distrib, Matrix.mul_assoc, ← Matrix.mul_assoc (doubletAt be g n).adjugate,
+    doubletAt, adjugate_doublet_mul, Matrix.one_mul]
 
 omit hb ht hv in
 /-- One step of the recursion, with the last bottom link `b` written out. -/
@@ -262,27 +262,27 @@ theorem integral_openBoundary (n : ℕ) (hn : n < l) {R : (E → SU2) → Matrix
     rw [pow_zero, mul_one, ← integral_const_mul]
     refine integral_congr_ae (.of_forall fun g ↦ ?_)
     simp only [openBoundary, loopTransfer, transfer]
-    rw [adjugate_smul_two, adjugate_adjugate_two, Matrix.mul_smul, linkMatrix,
+    rw [adjugate_smul_two, adjugate_adjugate_two, Matrix.mul_smul, doubletAt,
       adjugate_doublet_mul, Matrix.smul_mul, Matrix.one_mul, trace_smul, smul_eq_mul]
   | succ n ih =>
     have hn' : n < l := by lia
-    have hv' := continuous_linkMatrix ve (n + 1)
-    have ht' := continuous_linkMatrix te n
+    have hv' := continuous_doubletAt ve (n + 1)
+    have ht' := continuous_doubletAt te n
     have hc : Continuous fun g ↦ (openBoundary be te ve g (n + 1) *
         (loopTransfer be te ve g (n + 1)).adjugate * R g).trace :=
       (((continuous_openBoundary be te ve (n + 1)).matrix_mul
         (continuous_loopTransfer be te ve (n + 1)).matrix_adjugate).matrix_mul hR).matrix_trace
     let A : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ := fun g ↦
-      linkMatrix ve g (n + 1) * (linkMatrix te g n).adjugate * loopTransfer be te ve g n
+      doubletAt ve g (n + 1) * (doubletAt te g n).adjugate * loopTransfer be te ve g n
     let B : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ := fun g ↦
-      linkMatrix ve g (n + 1) * R g * (linkMatrix te g n).adjugate * openBoundary be te ve g n
+      doubletAt ve g (n + 1) * R g * (doubletAt te g n).adjugate * openBoundary be te ve g n
     let R' : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ := fun g ↦
-      linkMatrix te g n * R g * (linkMatrix te g n).adjugate
+      doubletAt te g n * R g * (doubletAt te g n).adjugate
     have hR1 : Continuous R' := (ht'.matrix_mul hR).matrix_mul ht'.matrix_adjugate
-    have hv1 : ∀ g x, linkMatrix ve (Function.update g (be n) x) (n + 1) =
-        linkMatrix ve g (n + 1) := linkMatrix_update_of_ne (hv n hn' (n + 1) (by lia))
-    have ht1 : ∀ i < n + 1, ∀ g x, linkMatrix te (Function.update g (be i) x) n =
-        linkMatrix te g n := fun i hi ↦ linkMatrix_update_of_ne (ht i (by lia) n hn')
+    have hv1 : ∀ g x, doubletAt ve (Function.update g (be n) x) (n + 1) =
+        doubletAt ve g (n + 1) := doubletAt_update_of_ne (hv n hn' (n + 1) (by lia))
+    have ht1 : ∀ i < n + 1, ∀ g x, doubletAt te (Function.update g (be i) x) n =
+        doubletAt te g n := fun i hi ↦ doubletAt_update_of_ne (ht i (by lia) n hn')
     have hR2 : ∀ i < n + 1, ∀ g x, R' (Function.update g (be i) x) = R' g := fun i hi g x ↦ by
       simp only [R', ht1 i hi, hR' i hi]
     have hA : ∀ g x, A (Function.update g (be n) x) = A g := fun g x ↦ by
@@ -297,11 +297,11 @@ theorem integral_openBoundary (n : ℕ) (hn : n < l) {R : (E → SU2) → Matrix
         loopTransfer_update hb ht hv hn' le_rfl, hR2 n (by lia)]
     have hs : ∀ g, (openBoundary be te ve g (n + 1) *
         (loopTransfer be te ve g (n + 1)).adjugate * R g).trace =
-        1 / 4 * ((linkMatrix be g n * A g).trace * (linkMatrix be g n * B g).trace) +
+        1 / 4 * ((doubletAt be g n * A g).trace * (doubletAt be g n * B g).trace) +
           1 / 4 * C g := fun g ↦ step_identity _ _ _
     have hAB : ∀ g, ((A g).adjugate * B g).trace = C g := fun g ↦ by
       have h1 := adjugate_doublet_mul (g (ve (n + 1)))
-      simp only [A, B, C, R', linkMatrix, adjugate_mul_distrib, adjugate_adjugate_two]
+      simp only [A, B, C, R', doubletAt, adjugate_mul_distrib, adjugate_adjugate_two]
       generalize doublet (g (ve (n + 1))) = v at h1 ⊢
       generalize doublet (g (te n)) = t
       generalize loopTransfer be te ve g n = M
@@ -328,10 +328,10 @@ theorem integral_openBoundary (n : ℕ) (hn : n < l) {R : (E → SU2) → Matrix
           (hv'.matrix_mul ht'.matrix_adjugate).matrix_mul (continuous_loopTransfer be te ve n)
         have hB1 : Continuous B := ((hv'.matrix_mul hR).matrix_mul ht'.matrix_adjugate).matrix_mul
           (continuous_openBoundary be te ve n)
-        have hF : Continuous fun g ↦ 1 / 4 * ((linkMatrix be g n * A g).trace *
-            (linkMatrix be g n * B g).trace) :=
-          (((continuous_linkMatrix be n).matrix_mul hA1).matrix_trace.mul
-            ((continuous_linkMatrix be n).matrix_mul hB1).matrix_trace).const_mul _
+        have hF : Continuous fun g ↦ 1 / 4 * ((doubletAt be g n * A g).trace *
+            (doubletAt be g n * B g).trace) :=
+          (((continuous_doubletAt be n).matrix_mul hA1).matrix_trace.mul
+            ((continuous_doubletAt be n).matrix_mul hB1).matrix_trace).const_mul _
         exact (hF.comp (continuous_const.update (be n)
           (continuous_id.mul continuous_const))).integrable_of_hasCompactSupport
             (.of_compactSpace _)
@@ -341,37 +341,39 @@ theorem integral_openBoundary (n : ℕ) (hn : n < l) {R : (E → SU2) → Matrix
       R' g).trace ∂_ = _
     rw [h1]
     have h3 : ∀ g, (R' g).trace = (R g).trace := fun g ↦ by
-      simp only [R', linkMatrix]
+      simp only [R', doubletAt]
       rw [trace_mul_comm, ← Matrix.mul_assoc, adjugate_doublet_mul, Matrix.one_mul]
     simp only [h3]
     ring
 
+omit [DecidableEq E] in
 /-- **The average of the boundary trace against the loop configurations of the lowest order**: for a
 strip of `n + 1` plaquettes it is `½ (3/8)ⁿ`. -/
 theorem integral_boundary_mul_transfer (n : ℕ) (hn : n + 1 = l) :
-    ∫ g, (openBoundary be te ve g (n + 1) * linkMatrix ve g (n + 1)).trace *
-        ((linkMatrix te g n).adjugate * loopTransfer be te ve g n * linkMatrix be g n *
-          linkMatrix ve g (n + 1)).trace ∂Measure.pi (fun _ : E ↦ haarSU2) =
+    ∫ g, (openBoundary be te ve g (n + 1) * doubletAt ve g (n + 1)).trace *
+        ((doubletAt te g n).adjugate * loopTransfer be te ve g n * doubletAt be g n *
+          doubletAt ve g (n + 1)).trace ∂Measure.pi (fun _ : E ↦ haarSU2) =
       1 / 2 * (3 / 8) ^ n := by
+  classical
   have hn' : n < l := by lia
-  have hv' := continuous_linkMatrix ve (n + 1)
-  have ht' := continuous_linkMatrix te n
+  have hv' := continuous_doubletAt ve (n + 1)
+  have ht' := continuous_doubletAt te n
   let A : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ := fun g ↦
-    linkMatrix ve g (n + 1) * (linkMatrix te g n).adjugate * loopTransfer be te ve g n
+    doubletAt ve g (n + 1) * (doubletAt te g n).adjugate * loopTransfer be te ve g n
   let B : (E → SU2) → Matrix (Fin 2) (Fin 2) ℂ := fun g ↦
-    linkMatrix ve g (n + 1) * (linkMatrix te g n).adjugate * openBoundary be te ve g n
-  have hv1 : ∀ g x, linkMatrix ve (Function.update g (be n) x) (n + 1) =
-      linkMatrix ve g (n + 1) := linkMatrix_update_of_ne (hv n hn' (n + 1) (by lia))
-  have ht1 : ∀ g x, linkMatrix te (Function.update g (be n) x) n = linkMatrix te g n :=
-    linkMatrix_update_of_ne (ht n hn' n hn')
+    doubletAt ve g (n + 1) * (doubletAt te g n).adjugate * openBoundary be te ve g n
+  have hv1 : ∀ g x, doubletAt ve (Function.update g (be n) x) (n + 1) =
+      doubletAt ve g (n + 1) := doubletAt_update_of_ne (hv n hn' (n + 1) (by lia))
+  have ht1 : ∀ g x, doubletAt te (Function.update g (be n) x) n = doubletAt te g n :=
+    doubletAt_update_of_ne (ht n hn' n hn')
   have hA : ∀ g x, A (Function.update g (be n) x) = A g := fun g x ↦ by
     simp only [A, ht1, hv1, loopTransfer_update hb ht hv hn' le_rfl]
   have hB : ∀ g x, B (Function.update g (be n) x) = B g := fun g x ↦ by
     simp only [B, ht1, hv1, openBoundary_update hb ht hv hn' le_rfl]
-  have hs : ∀ g, (openBoundary be te ve g (n + 1) * linkMatrix ve g (n + 1)).trace *
-      ((linkMatrix te g n).adjugate * loopTransfer be te ve g n * linkMatrix be g n *
-        linkMatrix ve g (n + 1)).trace =
-      (linkMatrix be g n * A g).trace * (linkMatrix be g n * B g).trace := fun g ↦ by
+  have hs : ∀ g, (openBoundary be te ve g (n + 1) * doubletAt ve g (n + 1)).trace *
+      ((doubletAt te g n).adjugate * loopTransfer be te ve g n * doubletAt be g n *
+        doubletAt ve g (n + 1)).trace =
+      (doubletAt be g n * A g).trace * (doubletAt be g n * B g).trace := fun g ↦ by
     simp only [A, B, openBoundary]
     have h1 : ∀ T X b v : Matrix (Fin 2) (Fin 2) ℂ, (T * X * b * v).trace =
         (b * (v * T * X)).trace := fun T X b v ↦ by
@@ -382,14 +384,14 @@ theorem integral_boundary_mul_transfer (n : ℕ) (hn : n + 1 = l) :
     (hv'.matrix_mul ht'.matrix_adjugate).matrix_mul (continuous_loopTransfer be te ve n)
   have hB1 : Continuous B :=
     (hv'.matrix_mul ht'.matrix_adjugate).matrix_mul (continuous_openBoundary be te ve n)
-  have hF : Continuous fun g ↦ (linkMatrix be g n * A g).trace * (linkMatrix be g n * B g).trace :=
-    ((continuous_linkMatrix be n).matrix_mul hA1).matrix_trace.mul
-      ((continuous_linkMatrix be n).matrix_mul hB1).matrix_trace
+  have hF : Continuous fun g ↦ (doubletAt be g n * A g).trace * (doubletAt be g n * B g).trace :=
+    ((continuous_doubletAt be n).matrix_mul hA1).matrix_trace.mul
+      ((continuous_doubletAt be n).matrix_mul hB1).matrix_trace
   have hAB : ∀ g, ((A g).adjugate * B g).trace =
       (openBoundary be te ve g n * (loopTransfer be te ve g n).adjugate * 1).trace := fun g ↦ by
     have h1 := adjugate_doublet_mul (g (ve (n + 1)))
     have h2 := doublet_mul_adjugate (g (te n))
-    simp only [A, B, linkMatrix, adjugate_mul_distrib, adjugate_adjugate_two]
+    simp only [A, B, doubletAt, adjugate_mul_distrib, adjugate_adjugate_two]
     generalize doublet (g (ve (n + 1))) = v at h1 ⊢
     generalize doublet (g (te n)) = t at h2 ⊢
     generalize loopTransfer be te ve g n = M

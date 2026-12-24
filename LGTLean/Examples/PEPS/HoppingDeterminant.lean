@@ -13,7 +13,7 @@ For `t = x = 0` the state of arXiv:1607.08115 in the background field `𝒢` is 
 `a_𝒢(z)² = det(1 + zM)`, where `M` leads along a directed link and turns a corner at its end. After
 a change of the basis of the colours, the step along the directed link `(x, P)` followed by a turn
 into `Q` is `w(P, Q) D(𝒢(x, P))` with numbers `w(P, Q)` that do not depend on the vertex
-(`LGT.PlaquetteExpansion.eval_amplitude_sq`).
+(`LGT.PlaquetteExpansion.stepWeight`).
 
 Every step of `M` leads from one of the two directions of the lattice to the other one. Hence the
 directed links of the direction `!a` can be eliminated: `det(1 + zM) = det(1 - z²N)`, where `N`
@@ -177,7 +177,8 @@ private theorem colourBlock_mul (F G : ZMod L × ZMod L → TorusLeg → Matrix 
     simp [colourBlock, hr.symm]
   · simp
 
-private theorem hopMatrix_eq {K K' : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix (Fin 2) (Fin 2) ℂ}
+private theorem hopMatrix_eq
+    {K K' : ZMod L × ZMod L → TorusLeg → TorusLeg → Matrix (Fin 2) (Fin 2) ℂ}
     {F G : ZMod L × ZMod L → TorusLeg → Matrix (Fin 2) (Fin 2) ℂ}
     (h : ∀ x P Q, K x P Q = F x P * K' x P Q * G (nbr x P) Q) :
     (hopMatrix K : Matrix (((ZMod L × ZMod L) × TorusLeg) × Fin 2) _ ℂ) =
@@ -245,7 +246,8 @@ theorem eval_amplitude_sq_eq_bridge
     simp only [frameMatrix_mul_frameInv, colourBlock, of_apply, Matrix.one_apply, Prod.mk.injEq]
     split_ifs <;> simp_all
   rw [← eval_pow, amplitude, amplitudePoly_sq, h2, h1,
-    hopMatrix_eq (turn_eq hbip g), det_one_add_conj h3, ← det_submatrix_equiv_self (axisEquiv a)]
+    hopMatrix_eq (turn_eq hbip g), det_one_add_conj h3,
+    ← det_submatrix_equiv_self (axisEquiv a)]
   have h4 : (1 + z • hopMatrix fun x P Q ↦ stepWeight P Q • doublet (legElement g x P)).submatrix
       (axisEquiv a) (axisEquiv a) =
         fromBlocks 1 (z • stepBlock a (!a) g) (z • stepBlock (!a) a g) 1 := by
