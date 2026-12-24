@@ -608,3 +608,6 @@ Notes:
 - `qtflag19_noise_rate.tex` (local correction, resolved): white noise coupled by
   `√(2κ) Σ ξ G` gives the effective Hamiltonian `H - i κ Σ G²`; arXiv:1911.00003, line 999,
   prints `κ²`, which no normalization of the noise independent of `κ` gives.
+- `bccjs13_free_condensate_sign.tex` (local correction, resolved): the condensate of the free
+  staggered chain, for the operator defined in arXiv:1310.4118, lines 143–145, is not positive
+  in any ground state with positive mass; the printed value, lines 155–158, is positive.

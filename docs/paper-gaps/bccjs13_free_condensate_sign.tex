@@ -1,0 +1,94 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sign of the Chiral Condensate of the Free Staggered Chain}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac, Jansen and Saito~\cite{Banuls2013Matrix}, file
+\texttt{lat13-mps.tex}, use the spin form of the Schwinger model on $N$ sites
+(\texttt{eq:H}, lines 120--124). Without the electric energy it is
+\begin{align}
+    H=x\sum_{n=0}^{N-2}\bigl(\sigma^+_n\sigma^-_{n+1}+\sigma^-_n\sigma^+_{n+1}\bigr)
+    +\frac\mu2\sum_{n=0}^{N-1}\bigl(1+(-1)^n\sigma^z_n\bigr).
+    \label{eq:bccjs13_fc_h}
+\end{align}
+The condensate is the ground state expectation value of
+\begin{align}
+    \hat\Sigma=\frac{\sqrt x}{N}\sum_n(-1)^n\frac{1+\sigma^z_n}{2}
+    \label{eq:bccjs13_fc_sigma}
+\end{align}
+(lines 143--145). In the free case the ground state energy is
+\begin{align}
+    E_0=\frac\mu2N-\sum_{q=1}^{N/2}\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}},
+    \label{eq:bccjs13_fc_energy}
+\end{align}
+and the source computes from $dE_0/d\mu$ (lines 152--158, \texttt{eq:freecond})
+\begin{align}
+    \Sigma_{\mathrm{free}}=\frac{\sqrt x}{N}\sum_{q=1}^{N/2}
+    \frac{\mu}{\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}}.
+    \label{eq:bccjs13_fc_printed}
+\end{align}
+
+\section{Corrected statement}
+
+Let $N$ be even. If $E(\mu')$ bounds the energies of $H$ from below for every mass
+$\mu'$ and is attained in $\psi$ at the mass $\mu$, then
+\begin{align}
+    \langle\psi|\hat\Sigma|\psi\rangle=\frac{\sqrt x}{N}\Bigl(\frac{dE}{d\mu}-\frac N2\Bigr).
+    \label{eq:bccjs13_fc_derivative}
+\end{align}
+\footnote{Formal declaration: \leanid{LGT.Schwinger.condensate_eq_of_hasDerivAt}
+in \path{LGTLean/Models/Schwinger/FreeCondensate.lean}.}
+With the energy (\ref{eq:bccjs13_fc_energy}) this is $-\Sigma_{\mathrm{free}}$, with
+$\Sigma_{\mathrm{free}}$ as in (\ref{eq:bccjs13_fc_printed}).\footnote{Formal declarations:
+\leanid{LGT.Schwinger.hasDerivAt_sourceFreeEnergy},
+\leanid{LGT.Schwinger.condensate_eq_neg_printed} in the same file. That
+(\ref{eq:bccjs13_fc_energy}) is the ground state energy is a hypothesis of the second one.}
+
+\section{The printed sign}
+
+The exchange of occupied and empty sites preserves the hopping term and changes the sign
+of $\hat\Sigma$. Therefore
+\begin{align}
+    \langle\psi|\hat\Sigma|\psi\rangle\le0
+    \qquad\text{in every ground state }\psi\text{ of }H\text{ with }\mu>0 ,
+    \label{eq:bccjs13_fc_sign}
+\end{align}
+for every even $N$ and without the formula for the energy.\footnote{Formal declaration:
+\leanid{LGT.Schwinger.condensate_nonpos} in the same file.} The value
+(\ref{eq:bccjs13_fc_printed}) is positive for $x>0$ and $\mu>0$, so it is not the
+expectation value of (\ref{eq:bccjs13_fc_sigma}) in any ground
+state.\footnote{Formal declaration: \leanid{LGT.Schwinger.condensate_ne_printed} in the same
+file.}
+
+\section{What is not formalized}
+
+The energy (\ref{eq:bccjs13_fc_energy}) of the free chain is not proved. The source
+subtracts the free value from the interacting one; which overall sign its numerical
+values carry is not stated there, and no conclusion about them is drawn here.
+
+\section{Verdict}
+
+With the operator of lines 143--145, the right-hand side of \texttt{eq:freecond} is to
+carry a minus sign. Equivalently, the printed value belongs to $-\hat\Sigma$.
+
+\begin{thebibliography}{1}
+\bibitem{Banuls2013Matrix}
+M. C. Ba\~nuls, K. Cichy, J. I. Cirac, K. Jansen, and H. Saito,
+\emph{Matrix Product States for Lattice Field Theories},
+arXiv:1310.4118.
+\end{thebibliography}
+
+\end{document}
