@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FermionOccupation
 import LGTLean.Realization.FermionGaussian.MomentumBCS
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
@@ -49,60 +50,6 @@ open Matrix
 open scoped ComplexOrder
 
 noncomputable section
-
-/-! ### Linear combinations of commuting idempotents -/
-
-/-- Commuting idempotents `P_k` have a common eigenvector of the form `X v`, where `X` commutes with
-everything that commutes with all `P_k`. -/
-private theorem exists_mul_apply_ne_zero {κ M : Type*} [DecidableEq κ] [AddCommGroup M] [Module ℂ M]
-    {P : κ → Module.End ℂ M} (hP : ∀ k, P k * P k = P k) (hc : ∀ k l, Commute (P k) (P l)) {v : M}
-    (hv : v ≠ 0) (s : Finset κ) :
-    ∃ F ⊆ s, ∃ X : Module.End ℂ M, X v ≠ 0 ∧ (∀ Y, (∀ k, Commute Y (P k)) → Commute Y X) ∧
-      ∀ k ∈ s, P k * X = if k ∈ F then X else 0 := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨∅, subset_rfl, 1, hv, fun Y _ ↦ Commute.one_right Y, by simp⟩
-  | insert j s hj ih =>
-    obtain ⟨F, hF, X, hX, hY, h⟩ := ih
-    have hjF : j ∉ F := fun h' ↦ hj (hF h')
-    by_cases h0 : (P j * X) v = 0
-    · refine ⟨F, hF.trans (Finset.subset_insert _ _), X - P j * X, ?_, fun Y hY' ↦
-        (hY Y hY').sub_right ((hY' j).mul_right (hY Y hY')), fun k hk ↦ ?_⟩
-      · rwa [LinearMap.sub_apply, h0, sub_zero]
-      · rcases Finset.mem_insert.mp hk with rfl | hk
-        · rw [ite_eq_right hjF, mul_sub, ← mul_assoc, hP, sub_self]
-        · rw [mul_sub, ← mul_assoc, (hc k j).eq, mul_assoc, h k hk]
-          split_ifs <;> simp
-    · refine ⟨insert j F, Finset.insert_subset_insert _ hF, P j * X, h0, fun Y hY' ↦
-        (hY' j).mul_right (hY Y hY'), fun k hk ↦ ?_⟩
-      rcases Finset.mem_insert.mp hk with rfl | hk
-      · rw [ite_eq_left (Finset.mem_insert_self _ _), ← mul_assoc, hP]
-      · have hkj : k ≠ j := fun h' ↦ hj (h' ▸ hk)
-        rw [← mul_assoc, (hc k j).eq, mul_assoc, h k hk]
-        simp only [Finset.mem_insert, hkj, false_or]
-        split_ifs <;> simp
-
-/-- The eigenvalues of a linear combination of commuting idempotents are sums of its coefficients
-over subsets. -/
-private theorem exists_eq_sum_of_commute {κ M : Type*} [Fintype κ] [AddCommGroup M]
-    [Module ℂ M] {P : κ → Module.End ℂ M} (hP : ∀ k, P k * P k = P k)
-    (hc : ∀ k l, Commute (P k) (P l)) (a : κ → ℂ) {v : M} (hv : v ≠ 0) {z : ℂ}
-    (h : (∑ k, a k • P k) v = z • v) : ∃ F : Finset κ, z = ∑ k ∈ F, a k := by
-  classical
-  obtain ⟨F, -, X, hX, hY, hF⟩ := exists_mul_apply_ne_zero hP hc hv Finset.univ
-  refine ⟨F, ?_⟩
-  have h1 : Commute (∑ k, a k • P k) X :=
-    hY _ fun l ↦ Commute.sum_left _ _ _ fun k _ ↦ (hc k l).smul_left _
-  have h2 : (∑ k, a k • P k) * X = (∑ k ∈ F, a k) • X := by
-    rw [Finset.sum_mul, Finset.sum_smul, ← Finset.sum_subset (Finset.subset_univ F)]
-    · exact Finset.sum_congr rfl fun k hk ↦ by
-        rw [smul_mul_assoc, hF k (Finset.mem_univ k), ite_eq_left hk]
-    · exact fun k _ hk ↦ by
-        rw [smul_mul_assoc, hF k (Finset.mem_univ k), ite_eq_right hk, smul_zero]
-  have h3 : z • X v = (∑ k ∈ F, a k) • X v := by
-    rw [← map_smul, ← h, ← LinearMap.smul_apply, ← h2, h1.eq]
-    rfl
-  rw [← sub_eq_zero, ← sub_smul, smul_eq_zero] at h3
-  exact sub_eq_zero.mp (h3.resolve_right hX)
 
 namespace LGT
 
@@ -315,33 +262,22 @@ theorem bcsHamiltonian_mul_quasiCdag (k : κ) :
     Finset.sum_add_distrib, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ k)]
 
 omit [Fintype κ] in
-/-- The occupation number of a quasi-particle, `A†_k A_k / E(k)`, is an idempotent. -/
-private theorem quasiNumber_mul_self (k : κ) :
-    quasiCdag U ν α β k * quasiC U ν α β k * (quasiCdag U ν α β k * quasiC U ν α β k) =
-      (bcsEnergy α β k : ℂ) • (quasiCdag U ν α β k * quasiC U ν α β k) := by
-  have h : quasiC U ν α β k * quasiC U ν α β k = 0 := by
-    have h1 : (2 : ℂ) • (quasiC U ν α β k * quasiC U ν α β k) = 0 := by
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr (quasiC_mul_quasiC hα hβ hν hU k k)
-    exact (smul_eq_zero.mp h1).resolve_left two_ne_zero
-  rw [mul_assoc, ← mul_assoc (quasiC U ν α β k), quasiC_mul_quasiCdag hU hν.injective,
-    ite_eq_left rfl, sub_mul, mul_assoc _ (quasiC U ν α β k) (quasiC U ν α β k), h, mul_zero,
-    sub_zero, smul_mul_assoc, one_mul, mul_smul_comm]
-
-omit [Fintype κ] in
-private theorem commute_quasiNumber (k l : κ) :
-    Commute (quasiCdag U ν α β k * quasiC U ν α β k) (quasiCdag U ν α β l * quasiC U ν α β l) := by
-  rcases eq_or_ne k l with rfl | hkl
-  · exact Commute.refl _
-  have h1 : quasiCdag U ν α β k * quasiC U ν α β k * quasiCdag U ν α β l =
-      quasiCdag U ν α β l * (quasiCdag U ν α β k * quasiC U ν α β k) := by
-    rw [mul_assoc, quasiC_mul_quasiCdag hU hν.injective, ite_eq_right hkl, zero_sub, mul_neg,
-      ← mul_assoc, quasiCdag_mul_quasiCdag hα hβ hν hU, neg_mul, neg_neg, mul_assoc]
-  have h2 : quasiCdag U ν α β k * quasiC U ν α β k * quasiC U ν α β l =
-      quasiC U ν α β l * (quasiCdag U ν α β k * quasiC U ν α β k) := by
-    rw [mul_assoc, quasiC_mul_quasiC hα hβ hν hU k l, mul_neg, ← mul_assoc, ← mul_assoc,
-      quasiC_mul_quasiCdag hU hν.injective, ite_eq_right (Ne.symm hkl), zero_sub, neg_mul]
-  rw [Commute, SemiconjBy, ← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+/-- The quasi-particles with `E(k) ≠ 0` are fermionic modes, with the annihilators
+`E(k)⁻¹ A_k`. -/
+theorem isFermionModes_quasi :
+    ManyBody.IsFermionModes (Algebra.ofId ℂ (Module.End ℂ (Fock n)))
+      (fun k : {k // bcsEnergy α β k ≠ 0} ↦ quasiCdag U ν α β k)
+      (fun k ↦ (bcsEnergy α β k : ℂ)⁻¹ • quasiC U ν α β k) := by
+  refine .of_complex (fun k l ↦ ?_) (fun k l ↦ ?_) fun k l ↦ ?_
+  · rw [smul_mul_assoc, mul_smul_comm, ← smul_add, quasiC_mul_quasiCdag hU hν.injective,
+      sub_add_cancel]
+    by_cases h : k = l
+    · rw [ite_eq_left h, ite_eq_left (congrArg _ h),
+        inv_smul_smul₀ (Complex.ofReal_ne_zero.mpr k.property)]
+    · rw [ite_eq_right h, ite_eq_right (Subtype.coe_ne_coe.mpr h), smul_zero]
+  · rw [quasiCdag_mul_quasiCdag hα hβ hν hU, neg_add_cancel]
+  · rw [smul_mul_smul_comm, smul_mul_smul_comm, mul_comm, ← smul_add,
+      quasiC_mul_quasiC hα hβ hν hU, neg_add_cancel, smul_zero]
 
 omit [Fintype κ] in
 /-- **The state of BCS type is annihilated by all quasi-particle annihilators.** Source:
@@ -393,31 +329,6 @@ theorem exists_eq_smul_bcsState_of_bcsHamiltonian (hκ : Fintype.card κ = Finty
     rw [h0, zero_smul] at h3
     exact (smul_eq_zero.mp h3).resolve_left fun h4 ↦ hE k (bcsEnergy_eq_zero_iff.mpr ⟨h4, h0⟩)
 
-/-- The quasi-particle states `∏_{k ∈ F} A†_k v` over a vector `v` of energy zero. -/
-private theorem exists_quasiparticles {v : Fock n} (hv : v ≠ 0) (h : ∀ k, quasiC U ν α β k v = 0)
-    (F : Finset κ) (hF : ∀ k ∈ F, bcsEnergy α β k ≠ 0) :
-    ∃ w : Fock n, w ≠ 0 ∧ (∀ k, k ∉ F → quasiC U ν α β k w = 0) ∧
-      bcsHamiltonian U ν α β w = (∑ k ∈ F, (bcsEnergy α β k : ℂ)) • w := by
-  induction F using Finset.induction_on with
-  | empty => exact ⟨v, hv, fun k _ ↦ h k, by
-      rw [Finset.sum_empty, zero_smul, bcsHamiltonian_apply_eq_zero_iff]
-      exact h⟩
-  | insert j F hj ih =>
-    obtain ⟨w, hw, h1, h2⟩ := ih fun k hk ↦ hF k (Finset.mem_insert_of_mem hk)
-    have h3 : quasiC U ν α β j (quasiCdag U ν α β j w) = (bcsEnergy α β j : ℂ) • w := by
-      rw [← mul_apply_eq_comp, quasiC_mul_quasiCdag hU hν.injective, ite_eq_left rfl,
-        LinearMap.sub_apply, mul_apply_eq_comp, h1 j hj, map_zero, sub_zero]
-      rfl
-    refine ⟨quasiCdag U ν α β j w, fun h0 ↦ ?_, fun k hk ↦ ?_, ?_⟩
-    · rw [h0, map_zero, eq_comm, smul_eq_zero, Complex.ofReal_eq_zero] at h3
-      exact h3.elim (hF j (Finset.mem_insert_self _ _)) hw
-    · rw [Finset.mem_insert, not_or] at hk
-      rw [← mul_apply_eq_comp, quasiC_mul_quasiCdag hU hν.injective, ite_eq_right hk.1, zero_sub,
-        LinearMap.neg_apply, mul_apply_eq_comp, h1 k hk.2, map_zero, neg_zero]
-    · rw [← mul_apply_eq_comp, bcsHamiltonian_mul_quasiCdag hU hα hβ hν, LinearMap.add_apply,
-        mul_apply_eq_comp, h2, map_smul, LinearMap.smul_apply, ← add_smul, Finset.sum_insert hj,
-        add_comm]
-
 /-- **The spectrum of the parent Hamiltonian**: its eigenvalues are the sums `Σ_{k ∈ F} E(k)` over
 sets `F` of labels, so `E(k) = |α(k)|² + |β(k)|²` is the dispersion relation of its quasi-particles.
 Nothing is assumed on zeros of `E`, and the modes need not be complete. Source: arXiv:1507.08837,
@@ -425,50 +336,26 @@ Statement `th:dispersion`, lines 991–996, and lines 1052–1056. -/
 theorem hasEigenvalue_bcsHamiltonian_iff (z : ℂ) :
     Module.End.HasEigenvalue (bcsHamiltonian U ν α β) z ↔
       ∃ F : Finset κ, z = ∑ k ∈ F, (bcsEnergy α β k : ℂ) := by
+  have : Nontrivial (Fock n) := ExteriorAlgebra.instNontrivial
+  have h1 : bcsHamiltonian U ν α β = ∑ k : {k // bcsEnergy α β k ≠ 0},
+      (bcsEnergy α β k : ℂ) •
+        (quasiCdag U ν α β k * ((bcsEnergy α β k : ℂ)⁻¹ • quasiC U ν α β k)) := by
+    rw [bcsHamiltonian, ← Finset.sum_filter_add_sum_filter_not _ fun k ↦ bcsEnergy α β k ≠ 0,
+      Finset.sum_eq_zero (s := Finset.univ.filter fun k ↦ ¬ bcsEnergy α β k ≠ 0), add_zero,
+      ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [mul_smul_comm, smul_inv_smul₀ (Complex.ofReal_ne_zero.mpr k.property)]
+    · intro k hk
+      obtain ⟨h1, h2⟩ := bcsEnergy_eq_zero_iff.mp (not_not.mp (Finset.mem_filter.mp hk).2)
+      rw [quasiC, h1, h2, zero_smul, zero_smul, sub_zero, mul_zero]
+  rw [h1, (isFermionModes_quasi hU hα hβ hν).hasEigenvalue_iff]
   constructor
-  · intro h
-    obtain ⟨v, hv⟩ := h.exists_hasEigenvector
-    refine exists_eq_sum_of_commute
-      (P := fun k ↦ (bcsEnergy α β k : ℂ)⁻¹ • (quasiCdag U ν α β k * quasiC U ν α β k))
-      (fun k ↦ ?_) (fun k l ↦ ((commute_quasiNumber hU hα hβ hν k l).smul_left _).smul_right _)
-      (fun k ↦ (bcsEnergy α β k : ℂ)) hv.2 (z := z) ?_
-    · rw [smul_mul_assoc, mul_smul_comm, quasiNumber_mul_self hU hα hβ hν, smul_smul, smul_smul]
-      congr 1
-      by_cases h0 : (bcsEnergy α β k : ℂ) = 0
-      · rw [h0, _root_.inv_zero, zero_mul, zero_mul]
-      · rw [mul_assoc, inv_mul_cancel₀ h0, mul_one]
-    · rw [← hv.apply_eq_smul, bcsHamiltonian]
-      congr 1
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      by_cases h0 : bcsEnergy α β k = 0
-      · obtain ⟨h1, h2⟩ := bcsEnergy_eq_zero_iff.mp h0
-        rw [quasiC, h1, h2, zero_smul, zero_smul, sub_zero, mul_zero, smul_zero, smul_zero]
-      · rw [smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr h0), one_smul]
   · rintro ⟨F, rfl⟩
-    obtain ⟨S, hS, hS'⟩ := exists_representatives hν
-    let α' : κ → ℂ := fun k ↦ if bcsEnergy α β k = 0 then 1 else α k
-    have hE : ∀ k, bcsEnergy α β (ν k) = bcsEnergy α β k := fun k ↦ by
-      rw [bcsEnergy, hα, hβ, norm_neg, bcsEnergy]
-    have hα' : ∀ k, α' (ν k) = α' k := fun k ↦ by simp only [α', hE, hα]
-    have hne : bcsState U ν α' β S 1 ≠ 0 := by
-      refine bcsState_ne_zero hU hν hS (fun k _ ↦ modeC_one U k) (fun k _ ↦ ?_) one_ne_zero
-      by_cases h0 : bcsEnergy α β k = 0
-      · exact Or.inl (by simp only [α', h0, ite_true]; exact one_ne_zero)
-      · simp only [α', h0, ite_false]
-        by_contra h1
-        push Not at h1
-        exact h0 (bcsEnergy_eq_zero_iff.mpr h1)
-    have h1 : ∀ k, quasiC U ν α β k (bcsState U ν α' β S 1) = 0 := fun k ↦ by
-      by_cases h0 : bcsEnergy α β k = 0
-      · obtain ⟨h1, h2⟩ := bcsEnergy_eq_zero_iff.mp h0
-        rw [quasiC, h1, h2, zero_smul, zero_smul, sub_zero, LinearMap.zero_apply]
-      · have h2 := quasiC_bcsState hU hα' hβ hν hS hS' (modeC_one U) k
-        rwa [quasiC, show α' k = α k by simp only [α', h0, ite_false]] at h2
-    obtain ⟨w, hw, -, h2⟩ := exists_quasiparticles hU hα hβ hν hne h1
-      (F.filter fun k ↦ bcsEnergy α β k ≠ 0) fun k hk ↦ (Finset.mem_filter.mp hk).2
-    rw [Finset.sum_filter_of_ne fun k _ h ↦ by simpa using h] at h2
-    exact Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr h2, hw⟩
+    exact ⟨F.map (.subtype _), by simp⟩
+  · rintro ⟨F, rfl⟩
+    refine ⟨F.subtype _, ?_⟩
+    rw [Finset.sum_subtype_eq_sum_filter (f := fun k ↦ (bcsEnergy α β k : ℂ)),
+      Finset.sum_filter_of_ne fun k _ h ↦ by simpa using h]
 
 /-- **The gap**: a nonzero eigenvalue of the parent Hamiltonian is at least the smallest value of
 the dispersion relation. Source: arXiv:1507.08837, lines 1064–1073. -/

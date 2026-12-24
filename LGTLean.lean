@@ -482,6 +482,7 @@ import LGTLean.Net.CubeCocycle
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.FermionModes
+import LGTLean.Net.FermionOccupation
 import LGTLean.Net.Feshbach.FourthOrder
 import LGTLean.Net.Feshbach.FourthOrderConstants
 import LGTLean.Net.Feshbach.FourthOrderEigenvalues
@@ -739,6 +740,7 @@ import LGTLean.Realization.FermionGaussian.ParticleHole
 import LGTLean.Realization.FermionGaussian.Product
 import LGTLean.Realization.FermionGaussian.TrigonometricPolynomial
 import LGTLean.Realization.FermionGaussian.TwoBlockProjection
+import LGTLean.Realization.FreeFermion
 import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.FermionNeutral
 import LGTLean.Realization.FermionNumber
@@ -816,6 +818,7 @@ import LGTLean.Realization.SpinDecoupling
 import LGTLean.Realization.SpinDecouplingUnitary
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredDirac
+import LGTLean.Realization.StaggeredVacuum
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Realization.UnitaryGap
 import LGTLean.Realization.UnitaryLink
