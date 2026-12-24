@@ -17,7 +17,7 @@ so that `a_{2k} = (k + 1)²` and `a_{2k+1} = (k + 1) (k + 2)`, is not essentiall
 sequences of finite support (`ManyBody.JacobiCounterexample.not_isSelfAdjoint_closure`). The entries
 grow quadratically, and `T` is not bounded from below
 (`ManyBody.JacobiCounterexample.not_exists_lower_bound`). All other conditions of
-`ManyBody.isSelfAdjoint_closure_of_adjointPairs_quadratic` hold for `T`, with `K(n) = n + 1`, so
+`ManyBody.HasGrowth.isSelfAdjoint_closure_of_semibounded` hold for `T`, with `K(n) = n + 1`, so
 that the bound from below cannot be omitted there. The example shows as well that the linear growth
 in `ManyBody.isSelfAdjoint_closure_of_linear` cannot be replaced by a quadratic one.
 
@@ -161,17 +161,15 @@ theorem not_isSelfAdjoint_closure : ¬IsSelfAdjoint (operatorOn (toL2 basis) jac
   rw [inner_smul_left, inner_smul_right, inner_basis] at h2
   norm_num [solL2, sol, entry] at h2
 
-/-- **The matrix is not bounded from below.** It has all other properties that are required in
-`ManyBody.isSelfAdjoint_closure_of_adjointPairs_quadratic`, with `K(n) = n + 1`. -/
-theorem not_exists_lower_bound : ¬∃ A : ℝ, ∀ x, -A * ‖toL2 basis x‖ ^ 2 ≤
-    (⟪toL2 basis x, toL2 basis (jacobi x)⟫_ℂ).re := fun ⟨A, hA⟩ ↦ by
-  refine not_isSelfAdjoint_closure (isSelfAdjoint_closure_of_adjointPairs_quadratic
-    (fun _ ↦ ()) (ι := Unit) (ω := 0) (fun _ ↦ isAdjointPair) (fun _ _ _ ↦ rfl)
-    (fun n ↦ (n : ℝ) + 1) (fun n ↦ by simp) (fun _ R ↦ ?_) (c := fun _ ↦ 1) (d := fun _ ↦ 1)
-    (fun _ n _ ↦ by simp) (fun _ n ↦ ?_) (basis.ext fun n ↦ ?_) hA)
-  · refine (Set.finite_Iic ⌈R⌉₊).subset fun n hn ↦ ?_
-    have h1 : (n : ℝ) ≤ ⌈R⌉₊ := by linarith [hn.2, Nat.le_ceil R]
-    exact_mod_cast h1
+/-- The off-diagonal entries grow quadratically. -/
+theorem hasGrowth_jacobi : HasGrowth basis (fun _ ↦ ()) (fun n : ℕ ↦ (n : ℝ) + 1) 2 jacobi := by
+  have h := HasGrowth.of_adjointPairs (ι := Unit) (ω := 0) (m := 2) (fun _ : Unit ↦ isAdjointPair)
+    (comp := fun _ ↦ ()) (fun _ _ _ ↦ rfl) (K := fun n : ℕ ↦ (n : ℝ) + 1) (fun n ↦ by simp)
+    (c := fun _ ↦ 1) (d := fun _ ↦ 1) (fun _ n _ ↦ by simp) (fun _ n ↦ ?_)
+  · convert h using 1
+    refine basis.ext fun n ↦ ?_
+    rw [LinearMap.add_apply, diagonalEnd_basis]
+    simp [jacobi]
   · have h1 : ‖entry n‖ = ((n / 2 : ℕ) + 1 : ℝ) * (((n + 1) / 2 : ℕ) + 1) := by
       rw [entry, norm_mul, ← Nat.cast_add_one, ← Nat.cast_add_one, Complex.norm_natCast,
         Complex.norm_natCast, Nat.cast_add_one, Nat.cast_add_one]
@@ -183,8 +181,16 @@ theorem not_exists_lower_bound : ¬∃ A : ℝ, ∀ x, -A * ‖toL2 basis x‖ ^
       gcongr
     rw [h1, one_mul, sq]
     exact mul_le_mul h2 h3 (by positivity) (by positivity)
-  · rw [LinearMap.add_apply, diagonalEnd_basis]
-    simp [jacobi]
+
+/-- **The matrix is not bounded from below.** It has all other properties that are required in
+`ManyBody.HasGrowth.isSelfAdjoint_closure_of_semibounded`, with `K(n) = n + 1`. -/
+theorem not_exists_lower_bound : ¬∃ A : ℝ, ∀ x, -A * ‖toL2 basis x‖ ^ 2 ≤
+    (⟪toL2 basis x, toL2 basis (jacobi x)⟫_ℂ).re := fun ⟨A, hA⟩ ↦ by
+  refine not_isSelfAdjoint_closure (hasGrowth_jacobi.isSelfAdjoint_closure_of_semibounded
+    (fun n ↦ by simp) (fun _ R ↦ ?_) hA)
+  refine (Set.finite_Iic ⌈R⌉₊).subset fun n hn ↦ ?_
+  have h1 : (n : ℝ) ≤ ⌈R⌉₊ := by linarith [hn.2, Nat.le_ceil R]
+  exact_mod_cast h1
 
 end ManyBody.JacobiCounterexample
 

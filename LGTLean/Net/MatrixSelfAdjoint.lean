@@ -587,22 +587,61 @@ theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ �
   exact isSelfAdjoint_closure_of_linear hH comp h1 K hK hfin h2 fun k s hk ↦
     (h3 k s hk).trans (hsum k)
 
-/-- **The matrix elements of a real diagonal operator plus adjoint pairs of monomial operators**
-`H = ω + Σ_j (A_j + A_j†)`, with `A_j b_k = a_j(k) b_{σ_j k}`, for a function `K ≥ 1` of the
-configurations that `A_j` changes by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)^m`. The matrix is
-Hermitian, connects configurations in the same component with bounded differences of `K`, and the
-sum of the moduli of the off-diagonal elements in the column `k` is at most `C K(k)^m`. -/
-theorem exists_entries_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → ℝ}
+/-- **A Hermitian matrix with off-diagonal entries of growth `K^m`**, for a function `K` of the
+configurations: it connects only configurations in the same component, with bounded differences of
+`K`, and the sum of the moduli of the off-diagonal elements in the column `k` is at most `C K(k)^m`.
+There is no condition on the diagonal. -/
+structure HasGrowth (b : Module.Basis κ ℂ M) (comp : κ → Γ) (K : κ → ℝ) (m : ℕ)
+    (H : Module.End ℂ M) : Prop where
+  symm : ∀ x y, basisInner b (H x) y = basisInner b x (H y)
+  comp_eq : ∀ k j, b.repr (H (b k)) j ≠ 0 → comp j = comp k
+  exists_bound : ∃ C D : ℝ, (∀ k j, b.repr (H (b k)) j ≠ 0 → |K j - K k| ≤ D) ∧
+    ∀ k (s : Finset κ), k ∉ s → ∑ j ∈ s, ‖b.repr (H (b k)) j‖ ≤ C * K k ^ m
+
+namespace HasGrowth
+
+variable {comp} {K : κ → ℝ} {m n : ℕ} {H₁ H₂ : Module.End ℂ M}
+
+omit hcomp in
+theorem add (h₁ : HasGrowth b comp K m H₁) (h₂ : HasGrowth b comp K m H₂) :
+    HasGrowth b comp K m (H₁ + H₂) := by
+  have key : ∀ k j, b.repr ((H₁ + H₂) (b k)) j ≠ 0 →
+      b.repr (H₁ (b k)) j ≠ 0 ∨ b.repr (H₂ (b k)) j ≠ 0 := fun k j h ↦ by
+    by_contra! h0
+    exact h (by rw [LinearMap.add_apply, map_add, Finsupp.add_apply, h0.1, h0.2, add_zero])
+  obtain ⟨C₁, D₁, h3, h4⟩ := h₁.exists_bound
+  obtain ⟨C₂, D₂, h5, h6⟩ := h₂.exists_bound
+  refine ⟨(IsAdjoint.add h₁.symm h₂.symm :), fun k j h ↦ ?_, C₁ + C₂, max D₁ D₂, fun k j h ↦ ?_,
+    fun k s hk ↦ ?_⟩
+  · exact (key k j h).elim (h₁.comp_eq k j) (h₂.comp_eq k j)
+  · exact (key k j h).elim (fun h ↦ (h3 k j h).trans (le_max_left _ _))
+      fun h ↦ (h5 k j h).trans (le_max_right _ _)
+  · rw [add_mul]
+    refine le_trans ?_ (add_le_add (h4 k s hk) (h6 k s hk))
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    rw [LinearMap.add_apply, map_add, Finsupp.add_apply]
+    exact norm_add_le _ _
+
+omit hcomp in
+theorem mono (hK : ∀ k, 1 ≤ K k) (hmn : m ≤ n) (h : HasGrowth b comp K m H₁) :
+    HasGrowth b comp K n H₁ := by
+  obtain ⟨C, D, h3, h4⟩ := h.exists_bound
+  exact ⟨h.symm, h.comp_eq, |C|, D, h3, fun k s hk ↦ (h4 k s hk).trans (mul_le_mul (le_abs_self C)
+    (pow_le_pow_right₀ (hK k) hmn) (pow_nonneg (zero_le_one.trans (hK k)) m) (abs_nonneg C))⟩
+
+omit hcomp in
+/-- **A real diagonal operator plus adjoint pairs of monomial operators**
+`H = ω + Σ_j (A_j + A_j†)`, with `A_j b_k = a_j(k) b_{σ_j k}`, has the growth `K^m`, for a function
+`K ≥ 1` of the configurations that `A_j` changes by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)^m`. -/
+theorem of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → ℝ}
     {A A' : ι → Module.End ℂ M} {a a' : ι → κ → ℂ} {σ σ' : ι → κ → κ}
     (h : ∀ i, IsAdjointPair b (A i) (A' i) (a i) (a' i) (σ i) (σ' i))
-    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) {K : κ → ℝ} (hK : ∀ k, 1 ≤ K k)
-    {c d : ι → ℝ} (m : ℕ) (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i)
-    (hc : ∀ i k, ‖a i k‖ ≤ c i * K k ^ m) (hH : H = diagonalEnd b (fun k ↦ (ω k : ℂ)) +
-      ∑ i, (A i + A' i)) :
-    (∀ x y, basisInner b (H x) y = basisInner b x (H y)) ∧
-      (∀ k j, b.repr (H (b k)) j ≠ 0 → comp j = comp k) ∧
-      ∃ C D : ℝ, (∀ k j, b.repr (H (b k)) j ≠ 0 → |K j - K k| ≤ D) ∧
-        ∀ k (s : Finset κ), k ∉ s → ∑ j ∈ s, ‖b.repr (H (b k)) j‖ ≤ C * K k ^ m := by
+    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (hK : ∀ k, 1 ≤ K k)
+    {c d : ι → ℝ} (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i)
+    (hc : ∀ i k, ‖a i k‖ ≤ c i * K k ^ m) :
+    HasGrowth b comp K m (diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A i + A' i)) := by
+  set H : Module.End ℂ M := diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A i + A' i) with hH
   have hD : IsAdjointPair b (diagonalEnd b fun k ↦ (ω k : ℂ)) (diagonalEnd b fun k ↦ (ω k : ℂ))
       (fun k ↦ (ω k : ℂ)) (fun k ↦ (ω k : ℂ)) id id :=
     ⟨diagonalEnd_basis _, diagonalEnd_basis _, fun k _ ↦ ⟨rfl, (Complex.conj_ofReal _).symm⟩,
@@ -654,6 +693,17 @@ theorem exists_entries_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → �
     · exact (hd i k hk).trans (hle (.inl i))
     · exact (h2 i k hk).trans (hle (.inr i))
 
+/-- **A Hermitian matrix with off-diagonal entries of linear growth is essentially
+self-adjoint.** -/
+theorem isSelfAdjoint_closure (h : HasGrowth b comp K 1 H₁) (hK : ∀ k, 1 ≤ K k)
+    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) :
+    IsSelfAdjoint (operatorOn (toL2 b) H₁).closure := by
+  obtain ⟨C, D, h3, h4⟩ := h.exists_bound
+  exact isSelfAdjoint_closure_of_linear h.symm comp h.comp_eq K hK hfin h3
+    fun k s hk ↦ (h4 k s hk).trans_eq (by rw [pow_one])
+
+end HasGrowth
+
 /-- **A real diagonal operator plus adjoint pairs of monomial operators of linear growth is
 essentially self-adjoint.** Let `H = ω + Σ_j (A_j + A_j†)` with finitely many `j`, `ω` any real
 function of the configurations, and `A_j b_k = a_j(k) b_{σ_j k}`. Let `K ≥ 1` be a function of the
@@ -668,10 +718,8 @@ theorem isSelfAdjoint_closure_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ
     (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i) (hc : ∀ i k, ‖a i k‖ ≤ c i * K k) :
     IsSelfAdjoint (operatorOn (toL2 b)
       (diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A i + A' i))).closure := by
-  obtain ⟨h1, h2, C, D, h3, h4⟩ := exists_entries_of_adjointPairs comp h hcomp hK 1 hd
-    (fun i k ↦ by rw [pow_one]; exact hc i k) rfl
-  exact isSelfAdjoint_closure_of_linear h1 comp h2 K hK hfin h3
-    fun k s hk ↦ (h4 k s hk).trans_eq (by rw [pow_one])
+  exact (HasGrowth.of_adjointPairs h hcomp hK hd fun i k ↦ by
+    rw [pow_one]; exact hc i k).isSelfAdjoint_closure hK hfin
 
 end Entries
 

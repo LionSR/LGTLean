@@ -20,9 +20,10 @@ quadratic growth is allowed.
 
   Then the closure of `H` is self-adjoint (`ManyBody.isSelfAdjoint_closure_of_length_sq`).
 * **Quadratic growth.** Let `K ≥ 1` have finite level sets, let `|K_j - K_k| ≤ d` if `H_jk ≠ 0`, and
-  `Σ_{j ≠ k} |H_jk| ≤ c K_k²` (`ManyBody.isSelfAdjoint_closure_of_quadratic`). The version for sums
-  of adjoint pairs of monomial operators is
-  `ManyBody.isSelfAdjoint_closure_of_adjointPairs_quadratic`.
+  `Σ_{j ≠ k} |H_jk| ≤ c K_k²` (`ManyBody.isSelfAdjoint_closure_of_quadratic`,
+  `ManyBody.HasGrowth.isSelfAdjoint_closure_of_semibounded`). By
+  `ManyBody.HasGrowth.of_adjointPairs` this includes sums of a diagonal operator and adjoint pairs
+  of monomial operators.
 
 The diagonal of `H` is arbitrary apart from the bound from below. Level sets have to be finite in
 each component of `H` only, and the first two statements hold for blocks as well. The bound from
@@ -360,23 +361,15 @@ theorem isSelfAdjoint_closure_of_quadratic (K : κ → ℝ) (hK : ∀ k, 1 ≤ K
     (fun j k h ↦ hd k j (norm_ne_zero_iff.mp h)) hsum
 
 omit hcomp in
-/-- **A real diagonal operator plus adjoint pairs of monomial operators of quadratic growth is
-essentially self-adjoint if it is bounded from below.** Let `H = ω + Σ_j (A_j + A_j†)` with finitely
-many `j`, `ω` a real function of the configurations, and `A_j b_k = a_j(k) b_{σ_j k}`. Let `K ≥ 1`
-be a function of the configurations with finite level sets in each component, and let, for every
-`j`, `A_j` preserve the components, change `K` by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)²`. If
-`⟨x, H x⟩ ≥ -A ‖x‖²` for the finite combinations `x`, the closure of `H` is self-adjoint. -/
-theorem isSelfAdjoint_closure_of_adjointPairs_quadratic {ι : Type*} [Fintype ι] {ω : κ → ℝ}
-    {A₁ A₂ : ι → Module.End ℂ M} {a a' : ι → κ → ℂ} {σ σ' : ι → κ → κ}
-    (h : ∀ i, IsAdjointPair b (A₁ i) (A₂ i) (a i) (a' i) (σ i) (σ' i))
-    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
-    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {c d : ι → ℝ}
-    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i) (hc : ∀ i k, ‖a i k‖ ≤ c i * K k ^ 2)
-    (hH : H = diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A₁ i + A₂ i)) {A : ℝ}
+/-- **A Hermitian matrix that is bounded from below, with off-diagonal entries of quadratic growth,
+is essentially self-adjoint.** -/
+theorem HasGrowth.isSelfAdjoint_closure_of_semibounded {comp : κ → Γ} {K : κ → ℝ}
+    (h : HasGrowth b comp K 2 H) (hK : ∀ k, 1 ≤ K k)
+    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {A : ℝ}
     (hA : ∀ x, -A * ‖toL2 b x‖ ^ 2 ≤ (⟪toL2 b x, toL2 b (H x)⟫_ℂ).re) :
     IsSelfAdjoint (operatorOn (toL2 b) H).closure := by
-  obtain ⟨h1, h2, C, D, h3, h4⟩ := exists_entries_of_adjointPairs comp h hcomp hK 2 hd hc hH
-  exact isSelfAdjoint_closure_of_quadratic h1 hA comp h2 K hK hfin h3 h4
+  obtain ⟨C, D, h3, h4⟩ := h.exists_bound
+  exact isSelfAdjoint_closure_of_quadratic h.symm hA comp h.comp_eq K hK hfin h3 h4
 
 end Entries
 
