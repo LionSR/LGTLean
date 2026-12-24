@@ -112,6 +112,37 @@ theorem norm_toL2_productBasis {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
     inner_self_eq_norm_sq_to_K]
   norm_cast
 
+omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] [DecidableEq ι] in
+/-- **The Hamiltonian is diagonal up to the bounded symmetric terms of the plaquettes** in every
+orthonormal eigenbasis of the electric energy of a link. -/
+theorem isDiagonalAddTerms_couplingHamiltonian {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+    {ev : κ → ℝ} (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f')
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (a : E → ℝ) :
+    IsDiagonalAddTerms (productBasis bM fun _ : E ↦ b) (couplingHamiltonian Λ matter T a β plaq)
+      (fun q ↦ ∑ e, a e * ev (q.2 e)) (loopTerm matter β plaq)
+      fun p ↦ 2 * ‖β p‖ * Fintype.card n := by
+  refine ⟨fun q ↦ ?_, fun p ↦ by positivity, fun p x ↦ ?_, fun p x y ↦ ?_⟩
+  · rw [couplingHamiltonian, LinearMap.add_apply, LinearMap.sum_apply,
+      electric_link_productBasis bM Λ matter hev a]
+    rfl
+  · rw [norm_toL2_productBasis bM μ hD hU hb, norm_toL2_productBasis bM μ hD hU hb]
+    have h := norm_stateL2_magnetic_le bM μ hD matter hU (P := Unit) (fun _ ↦ β p)
+      (fun _ ↦ plaq p) x
+    simpa [magnetic, loopTerm] using h
+  · exact ((isAdjoint_wilsonLoop bM μ hD hU Λ matter hb (plaq p).2).smul (β p)).add_self x y
+
+omit [MeasurableSpace G] [BorelSpace G] in
+include hD hU in
+/-- Finitely many vectors of an eigenbasis have an electric energy below a given level. -/
+theorem finite_setOf_casimir_le {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    (hT : IsColourBasis T) (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (r : ℝ) :
+    {k | ev k ≤ r}.Finite := by
+  obtain ⟨W, hW, hWr⟩ := exists_finiteDimensional_casimir_le hD hU hT r
+  have hli : LinearIndependent ℂ fun k : {k | ev k ≤ r} ↦
+      (⟨b k, hWr _ _ k.property (hev k)⟩ : W) :=
+    LinearIndependent.of_comp W.subtype (b.linearIndependent.comp _ Subtype.val_injective)
+  exact Set.finite_coe_iff.1 hli.finite
+
 omit [Fintype V] [∀ v, Fintype (κM v)] in
 include hU in
 /-- **An orthonormal eigenbasis of the electric energy** in which the Hamiltonian is diagonal up to
@@ -134,21 +165,8 @@ theorem exists_basis_isDiagonalAddTerms [Finite V] [∀ v, Finite (κM v)] (hT :
     rw [hb, hev, map_smul, basisInner_basis] at h1
     simpa using h1
   rw [casimir_eq_casimir hT hT'] at hev
-  refine ⟨κ, b, ev, hb, hev, hev0, fun r ↦ ?_, fun a ↦ ⟨fun q ↦ ?_, fun p ↦ by positivity,
-    fun p x ↦ ?_, fun p x y ↦ ?_⟩⟩
-  · obtain ⟨W, hW, hWr⟩ := exists_finiteDimensional_casimir_le hD hU hT r
-    have hli : LinearIndependent ℂ fun k : {k | ev k ≤ r} ↦
-        (⟨b k, hWr _ _ k.property (hev k)⟩ : W) :=
-      LinearIndependent.of_comp W.subtype (b.linearIndependent.comp _ Subtype.val_injective)
-    exact Set.finite_coe_iff.1 hli.finite
-  · rw [couplingHamiltonian, LinearMap.add_apply, LinearMap.sum_apply,
-      electric_link_productBasis bM Λ matter hev a]
-    rfl
-  · rw [norm_toL2_productBasis bM μ hD hU hb, norm_toL2_productBasis bM μ hD hU hb]
-    have h := norm_stateL2_magnetic_le bM μ hD matter hU (P := Unit) (fun _ ↦ β p)
-      (fun _ ↦ plaq p) x
-    simpa [magnetic, loopTerm] using h
-  · exact ((isAdjoint_wilsonLoop bM μ hD hU Λ matter hb (plaq p).2).smul (β p)).add_self x y
+  exact ⟨κ, b, ev, hb, hev, hev0, finite_setOf_casimir_le hD hU hT hev,
+    isDiagonalAddTerms_couplingHamiltonian bM μ hD hU matter β plaq hb hev⟩
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [∀ v, Fintype (κM v)] in
 /-- Finitely many basis states have an electric energy below a given level. -/
