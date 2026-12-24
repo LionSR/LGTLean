@@ -47,6 +47,7 @@ Kogut–Susskind Hamiltonian: Zohar and Burrello, arXiv:1409.3085v2, `Hint` (lin
 * `LGT.GaugeSystem.isGaussLaw_vertexCharge`.
 * `LGT.GaugeSystem.wilsonLoop_mem_vertexNet`, `LGT.GaugeSystem.fermionHopping_mem_vertexNet`,
   `LGT.GaugeSystem.hopping_mem_vertexNet`.
+* `LGT.GaugeSystem.commute_linkEmb_of_mem_vertexNet`.
 * `LGT.GaugeSystem.KogutSusskind.fermionicTerm_mem_vertexNet` — every term of the Hamiltonian is
   localized in its support.
 -/
@@ -264,6 +265,20 @@ theorem localOp_mem_vertexNet (i : LocalOp AL τ) (h : localSupport Λ τ i ⊆ 
     S.localOp τ i ∈ (S.vertexNet hτ hQ).region Z :=
   LocalNet.mem_region_of_subset _ h
     (LocalNet.mem_generate (a := Sum.elim Q (S.localOp τ)) (Sum.inr i))
+
+/-- **An operator of a region commutes with the operators of the links that are not contained in the
+region**, if these commute with the Gauss laws. -/
+theorem commute_linkEmb_of_mem_vertexNet {X : 𝒜} (hX : X ∈ (S.vertexNet hτ hQ).region Z) {e : E}
+    (he : ¬Λ.linkEnds e ⊆ Z) {a : AL e} (ha : ∀ v, Commute (S.linkEmb e a) (Q v)) :
+    Commute X (S.linkEmb e a) := by
+  refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute hX ?_).symm
+  rintro _ ⟨v | ⟨e', b⟩ | ⟨v, b⟩ | ⟨p, q⟩, hi, rfl⟩
+  · exact ha v
+  · refine S.link_commute ?_ a b
+    rintro rfl
+    exact he hi
+  · exact S.link_matter_commute e v a b.val
+  · exact (commute_linkEmb_dressed e a _ _).mul_right (commute_linkEmb_dressed e a _ _)
 
 /-- An operator of a link is localized in the two ends of the link. -/
 theorem linkEmb_mem_vertexNet {e : E} (h : Λ.linkEnds e ⊆ Z) (a : AL e) :

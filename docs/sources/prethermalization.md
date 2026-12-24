@@ -13,11 +13,14 @@ operator belongs to a region if it commutes with the Gauss laws outside (`LGT.ga
 | `lem: main`, line 993 | `ManyBody.Potential.localNorm_conjPot_sub_le` | without the factor `1/κ'` |
 | `thm: mainstatic`, line 795 | `ManyBody.CommutatorSolution.exists_unitary`, `ManyBody.LocalSplitting.localNorm_offDiagPot_le_exp` | explicit constants; no logarithm in the exponent |
 | `thm: conservation d`, line 823 | `ManyBody.CommutatorSolution.norm_flow_dressed_charge_sub_le`, `.norm_flow_dressed_effective_sub_le`, `.norm_flow_charge_sub_le` | |
-| line 838, local observables | not formalized | false with a constant independent of the volume (`adhh15_local_observables.tex`); for local charges `.norm_flow_local_charge_sub_le` |
+| line 838, local observables | `ManyBody.CommutatorSolution.exists_local_approx` | corrected: the constant grows like the volume of the light cone, `(2 + v\|t\|)^d` (`adhh15_local_observables.tex`); for local charges `.norm_flow_local_charge_sub_le` |
 | `thm: main`, line 686, driven systems | `ManyBody.PeriodicDrive.exists_dressing`, `.localNorm_remainderPot_le_exp` | explicit constants; no logarithm; the integral equations of lines 650 and 694 lack the initial value `1` |
 | `prop: slow heating`, line 722 | `ManyBody.PeriodicDrive.exists_slow_heating`, `.norm_conj_effective_sub_le`, `.norm_conj_mean_sub_le` | constant `(‖D‖+‖V‖)‖V‖` in place of `C‖D‖‖V‖`, which would vanish for `D = 0` |
-| `prop: local approx` | not formalized | needs Lieb–Robinson bounds |
-| 2007.00668 lines 60–254, on lattice models | `LGT.FiniteGroupFermion.IsFermionSystem.penalty`, `.exists_linear_protection`, `LGT.TruncatedU1.penalty`, `.exists_linear_protection` | any finite group, any lattice; `U(1)` with a flux cutoff (`truncated_u1_protection.tex`) |
+| `prop: local approx`, line 736 | `ManyBody.PeriodicDrive.exists_local_approx`, `.norm_conj_sub_flow_le` | explicit light cone; also at times that are not multiples of the period |
+| `eq: start lr`, line 1182 | `ManyBody.norm_lie_flow_le`, `ManyBody.coneSum_lrRate_le` | for `e^{-μ dist}` decay on any net |
+| 2007.00668 lines 60–254, on lattice models | `LGT.FiniteGroupFermion.IsFermionSystem.penalty`, `.exists_linear_protection`, `LGT.TruncatedU1.penalty`, `.exists_linear_protection` | any finite group, any lattice; `U(1)` with a flux cutoff |
+| the same for `U(1)` with unbounded flux | `LGT.FluxMatter.exists_linear_protection`, `.exists_gaussLaw_violation_le`, `.mul_sum_norm_sq_gaussLaw_violation_le` | states of bounded flux, local perturbations with bounded change of the flux; `.gaussLaw_violation_of_resonance`: no threshold uniform in the flux (`truncated_u1_protection.tex`) |
+| 2007.00668 lines 239–247, local observables | `LGT.IsGaussFamily.exists_local_approx` | with the light cone; the source quotes the uncorrected statement |
 | 2007.00668 lines 128–148, size of the coefficients | `LGT.IsGaussFamily.exists_linear_protection_of_degree_le` | bounded independently of the volume |
 | 2007.00668 lines 197–254, linear protection | `LGT.IsGaussFamily.linear_protection`, `.linear_violation_le`, `.linear_protection_of_coloring` | with separation on small regions in place of `eq:c_j` (`hlmjh20_compliant_sequences.tex`) |
 | 2007.00668 `eq:c_j`, line 258 | `LGT.two_pow_card_le_of_compliant` | `2^L ≤ L max\|c\| + 1` |

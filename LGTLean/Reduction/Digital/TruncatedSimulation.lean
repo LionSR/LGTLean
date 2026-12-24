@@ -213,19 +213,28 @@ theorem card_termSites_linkPath_le {s : ℕ} (hs : 3 ≤ s) (hlen : ∀ p, (plaq
 omit [DecidableEq n] in
 /-- When the fermions hop along the links, the total norm of the terms is
 `n (2 ∑_{p ∋ e} |β_p| + |t_e|)` at a link and `n ∑_{e ∋ v} |t_e|` at a vertex. -/
-theorem sum_fluxTermBound_linkPath_le {χ : ℝ}
-    (hχE : ∀ e, Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖) ≤ χ)
-    (hχV : ∀ v, Fintype.card n * ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ χ) (i : E ⊕ V) :
-    ∑ a with i ∈ termSites plaq Λ.linkPath a, fluxTermBound n β t a ≤ χ := by
+theorem sum_fluxTermBound_linkPath (i : E ⊕ V) :
+    ∑ a with i ∈ termSites plaq Λ.linkPath a, fluxTermBound n β t a =
+      Sum.elim (fun e ↦ Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖))
+        (fun v ↦ Fintype.card n * ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖) i := by
   rcases i with e | v
-  · refine le_of_eq_of_le ?_ ((fluxConstant_linkPath plaq β t e).trans_le (hχE e))
+  · refine Eq.trans ?_ (fluxConstant_linkPath plaq β t e)
     rw [← sum_fluxTermsAt]
     refine Finset.sum_congr ?_ fun _ _ ↦ rfl
     ext a
     simp [mem_fluxTermsAt_iff]
-  · refine le_of_eq_of_le ?_ (hχV v)
-    rw [Finset.sum_filter, Fintype.sum_sum_type, Finset.mul_sum, Finset.sum_filter]
+  · rw [Finset.sum_filter, Fintype.sum_sum_type, Sum.elim_inr, Finset.mul_sum, Finset.sum_filter]
     simp [termSites, fluxTermBound, Lattice.linkPath, eq_comm]
+
+omit [DecidableEq n] in
+/-- A uniform bound for `LGT.GaugeSystem.sum_fluxTermBound_linkPath`. -/
+theorem sum_fluxTermBound_linkPath_le {χ : ℝ}
+    (hχE : ∀ e, Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖) ≤ χ)
+    (hχV : ∀ v, Fintype.card n * ∑ e with Λ.src e = v ∨ Λ.dst e = v, ‖t e‖ ≤ χ) (i : E ⊕ V) :
+    ∑ a with i ∈ termSites plaq Λ.linkPath a, fluxTermBound n β t a ≤ χ := by
+  rw [sum_fluxTermBound_linkPath]
+  rcases i with e | v
+  exacts [hχE e, hχV v]
 
 omit [DecidableEq V] [DecidableEq E] [DecidableEq n] in
 theorem sum_fluxTermBound : ∑ a, fluxTermBound n β t a =

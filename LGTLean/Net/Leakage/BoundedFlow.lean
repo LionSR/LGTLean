@@ -165,14 +165,6 @@ theorem extendL2_sum {ι : Type*} (s : Finset ι) {A : ι → Module.End ℂ M} 
     rw [_root_.sum_apply, LinearMap.sum_apply, map_sum]
     exact Finset.sum_congr rfl fun i hi ↦ extendL2_toL2 (h i hi) x
 
-theorem extendL2_mul {A B : Module.End ℂ M} {C C' : ℝ} (hC : 0 ≤ C) (hA : IsL2Bounded b A C)
-    (hB : IsL2Bounded b B C') : extendL2 b (A * B) = extendL2 b A * extendL2 b B :=
-  extendL2_eq_of_toL2 (A := A * B) (C := C * C') (fun x ↦ (hA (B x)).trans
-      ((mul_le_mul_of_nonneg_left (hB x) hC).trans_eq (mul_assoc _ _ _).symm)) fun x ↦ by
-    change extendL2 b A (extendL2 b B (toL2 b x)) = _
-    rw [extendL2_toL2 hB, extendL2_toL2 hA]
-    rfl
-
 /-- The extension of `P A P` is the compression of the extension of `A`. -/
 theorem extendL2_cutoff {A : Module.End ℂ M} {C : ℝ} (hC : 0 ≤ C) (hA : IsL2Bounded b A C)
     (p : κ → Prop) [DecidablePred p] : extendL2 b (cutoffEnd b p * A * cutoffEnd b p) =
