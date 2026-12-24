@@ -35,8 +35,8 @@ the source, by which left and right transformations are exchanged on odd sites, 
 choice of the representations.
 
 Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`: `treeven`, `treodd`,
-`treeven2`, `treodd2` (lines 1320–1335), `trfeven`, `trfodd`, `trfeven2`, `trfodd2` (lines
-1430–1441) and appendix `app:transfer` (lines 2200–2245).
+`treeven2`, `treodd2` (lines 1322–1330), `trfeven`, `trfodd`, `trfeven2`, `trfodd2` (lines
+1431–1439) and appendix `app:transfer` (lines 2190–2241).
 -/
 
 open Matrix MeasureTheory ManyBody
@@ -194,7 +194,7 @@ theorem star_sourceAct_mul_averagedLink_mul [μ.IsMulLeftInvariant]
   exact (T.star_sourceAct_mul_linkWeight_mul e h _).trans (by rw [inv_mul_cancel_left])
 
 /-- **Covariance at the target of a link**: `V_h† X(w) V_h = X(w(· h⁻¹))`. Source:
-arXiv:1607.08115, `trfeven`, lines 1430–1434. -/
+arXiv:1607.08115, `trfeven`, lines 1431–1434. -/
 theorem star_targetAct_mul_averagedLink_mul [μ.IsMulRightInvariant]
     (hDout : ∀ e, Continuous (Dout e)) (e : E) (h : G) {w : G → ℂ} (hw : Integrable w μ) :
     star (targetAct n r Din e h) * T.averagedLink μ e w * targetAct n r Din e h =
@@ -209,7 +209,7 @@ theorem star_targetAct_mul_averagedLink_mul [μ.IsMulRightInvariant]
 variable [IsFiniteMeasure μ]
 
 /-- **The integrated operator of a link is invariant at its source**, for unitary representations.
-Source: arXiv:1607.08115, `treeven` and `treodd`, lines 1320–1326. -/
+Source: arXiv:1607.08115, `treeven` and `treodd`, lines 1322–1325. -/
 theorem commute_sourceAct_averagedLink [μ.IsMulLeftInvariant] (hDout : ∀ e, Continuous (Dout e))
     (hU : ∀ e g, Dout e g ∈ unitaryGroup (r e) ℂ) (e : E) (h : G) (z : ℂ) :
     Commute (sourceAct n s Dout e h) (T.averagedLink μ e fun _ ↦ z) := by
@@ -221,7 +221,7 @@ theorem commute_sourceAct_averagedLink [μ.IsMulLeftInvariant] (hDout : ∀ e, C
     _ = _ := by rw [← mul_assoc, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
 
 /-- **The integrated operator of a link is invariant at its target**, for unitary representations.
-Source: arXiv:1607.08115, `treeven` and `treodd`, lines 1320–1326. -/
+Source: arXiv:1607.08115, `treeven` and `treodd`, lines 1322–1325. -/
 theorem commute_targetAct_averagedLink [μ.IsMulRightInvariant] (hDout : ∀ e, Continuous (Dout e))
     (hU : ∀ e g, Din e g ∈ unitaryGroup (s e) ℂ) (e : E) (h : G) (z : ℂ) :
     Commute (targetAct n r Din e h) (T.averagedLink μ e fun _ ↦ z) := by
@@ -262,7 +262,7 @@ theorem star_sourceAct_mul_averagedLink_matrixCoeff_mul [μ.IsMulLeftInvariant]
   simp only [map_mul, Matrix.mul_apply]
 
 /-- **… and at the target**: `V_h† X(D_{ab}) V_h = Σ_c D(h⁻¹)_{cb} X(D_{ac})`. Source:
-arXiv:1607.08115, `trfeven` and `trfodd`, lines 1430–1434. -/
+arXiv:1607.08115, `trfeven` and `trfodd`, lines 1431–1434. -/
 theorem star_targetAct_mul_averagedLink_matrixCoeff_mul [μ.IsMulRightInvariant]
     (hDout : ∀ e, Continuous (Dout e)) (hD : Continuous D) (e : E) (h : G) (a b : l) :
     star (targetAct n r Din e h) * T.averagedLink μ e (fun g ↦ D g a b) * targetAct n r Din e h =
@@ -290,7 +290,7 @@ theorem star_virtualGauge (hDm : ∀ x g, Dm x g ∈ unitaryGroup (n x) ℂ)
 
 /-- **The operator of a vertex is gauge invariant**: `O A(x) Ω(x) A(x)†` commutes with the gauge
 transformation of all the modes at `x`, for unitary representations and an observable `O` that
-commutes with it. Source: arXiv:1607.08115, `treeven2` and `treodd2`, lines 1327–1331. -/
+commutes with it. Source: arXiv:1607.08115, `treeven2` and `treodd2`, lines 1327–1330. -/
 theorem commute_virtualGauge_vertexWeight (hDm : ∀ x g, Dm x g ∈ unitaryGroup (n x) ℂ)
     (hDout : ∀ e g, Dout e g ∈ unitaryGroup (r e) ℂ)
     (hDin : ∀ e g, Din e g ∈ unitaryGroup (s e) ℂ) (x : V) (g : G)

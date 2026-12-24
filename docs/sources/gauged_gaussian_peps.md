@@ -48,7 +48,7 @@ Missing: a version of `gauge_invariant_iff` with matter, the truncation statemen
 - `A = exp(T_{ij}α†_iα†_j)` (289); bonds `H = ½exp(ε_{mn} l†_m(x+e₁)r†_n(x))`, `V` (293–307); `ω = HhH†` (311); state (325). Statements 1–3 (333–410): global invariance from the virtual Gauss law.
 - Form of `T`: `TSU2` (478), rotations (496–535), `Tgen` (551) with parameters `t, x, z`; `x = z = 0` if the particle number is conserved. BCS form, parent Hamiltonian (629–662), continuum limit (670–799).
 - Gauge field: `G_a` (862), `Θ^P` (866); gauging `r† ↦ Ur†` on even, `Ūr†` on odd vertices (888); Gauss law (944–974); truncation (1028–1096), `Uop` (1071).
-- Pure gauge theory: virtual particle–hole transformation, `(x,z) ↦ (x,z)/(x²−z²)` (1103–1201, `Hyptran`). Transfer matrices, Wilson loops, static charges, theory with matter (1210–1782): mostly numerical.
+- Pure gauge theory: virtual particle–hole transformation, `(x,z) ↦ (x,z)/(x²−z²)` (1103–1201, `Hyptran`). Transfer matrices (1227–1366, 1389–1507), Wilson loops (1516–1627), static charges (1629–1652), theory with matter (1654–1745): the formulas of the transfer operators and their covariance are exact; the gaps, the perimeter law, the static charges and the theory with matter are numerical or estimates.
 
 Conventions. The paper's `Θ_g|h⟩ = |hg⁻¹⟩` is the library's `right g`; its `Θ̃_g|h⟩ = |g⁻¹h⟩` is `left g⁻¹`, so `Θ̃` reverses products. The Gauss transformation at `x` by `g` is the library's gauge transformation by `g⁻¹`.
 On odd vertices the matter and `U` are in the conjugate representation.
