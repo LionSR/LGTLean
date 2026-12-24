@@ -224,6 +224,14 @@ theorem parity_hops [DecidableEq ι] (a i : ι) (u : E) :
 def word (l : List ι) (u : E) : E :=
   l.foldr (fun i y ↦ M.hops i y) u
 
+@[simp]
+theorem word_nil (u : E) : M.word [] u = u :=
+  rfl
+
+@[simp]
+theorem word_cons (i : ι) (l : List ι) (u : E) : M.word (i :: l) u = M.hops i (M.word l u) :=
+  rfl
+
 /-- `Πₐ W_l u = (-1) ^ c W_l Πₐ u`, with `c` the number of hops of the ancilla `a` in the
 word `l`. -/
 theorem parity_word [DecidableEq ι] (a : ι) (l : List ι) (u : E) :
@@ -305,7 +313,7 @@ theorem starProjection_hops_three (i j k : ι) :
   classical
   have hw : ∀ a, Odd (List.count a [k, j, i]) →
       M.lowSpace.starProjection (M.hops k (M.hops j (M.hops i u))) = 0 :=
-    fun a ha ↦ M.starProjection_word_eq_zero hu ha
+    fun a ha ↦ by simpa only [word_cons, word_nil] using M.starProjection_word_eq_zero hu ha
   by_cases hji : j = i
   · subst j
     by_cases hki : k = i
@@ -350,7 +358,7 @@ theorem starProjection_hops_four [DecidableEq ι] (i j m n : ι) :
           (if m = j ∧ n = i then u else 0)) := by
   have hw : ∀ a, Odd (List.count a [m, n, j, i]) →
       M.lowSpace.starProjection (M.hops m (M.hops n (M.hops j (M.hops i u)))) = 0 :=
-    fun a ha ↦ M.starProjection_word_eq_zero hu ha
+    fun a ha ↦ by simpa only [word_cons, word_nil] using M.starProjection_word_eq_zero hu ha
   by_cases hji : j = i
   · subst j
     by_cases hnm : n = m

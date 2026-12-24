@@ -191,7 +191,7 @@ theorem rep_mul (k : ℕ) (M N : Matrix (Fin 2) (Fin 2) ℂ) :
     rep k (M * N) = rep k M * rep k N := by
   rw [rep, rep, rep, ← mat_comp (L := (subst Nᵀ).toLinearMap)
     fun p hp ↦ isHomogeneous_subst _ hp]
-  congr 1
+  refine congrArg (mat k k) ?_
   rw [← AlgHom.comp_toLinearMap, subst_mul, Matrix.transpose_mul]
 
 theorem rep_one (k : ℕ) : rep k 1 = 1 := by

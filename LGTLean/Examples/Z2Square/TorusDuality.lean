@@ -225,9 +225,8 @@ theorem wilsonLoop_comp_torusDualityMap (s : ℤˣ × ℤˣ) (p : ZMod L × ZMod
       exact wilsonLoop_tensorBasis' _ (squareTorusPlaquettes L p).2 q.2) (torusDualityMap s x) q
   have h2 := (dualBasis _).repr_apply_eq_mul_of_apply_eq_smul (dualZ p)
     (fun μ ↦ ((μ p : ℤ) : ℂ)) (dualZ_dualBasis p) x (Φ q.2)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply]
-  erw [h1]
-  rw [configBasis_repr_torusDualityMap, configBasis_repr_torusDualityMap, h2]
+  refine h1.trans ?_
+  rw [LinearMap.comp_apply, configBasis_repr_torusDualityMap, configBasis_repr_torusDualityMap, h2]
   simp only [fluxMap]
   ring
 

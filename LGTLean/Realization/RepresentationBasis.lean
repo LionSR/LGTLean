@@ -283,6 +283,13 @@ def gaugeLink : GaugeLink Dj (Module.End ℂ (Space d)) where
       Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, Urev]
     rw [rightHom_mul_blockOp D g C.nbr _ (fun J K ↦ C.ψ'_eq g J K _), sum_smul_blockOp_right]
 
+/-- The left translation by `g` and the right translation by `h` on a state in the block `J`. -/
+theorem gaugeLink_leftRight_single (g h : G) (J : ι) (X : Matrix (d J) (d J) ℂ) :
+    (C.gaugeLink.leftRight (g, h) : Module.End ℂ (Space d)) (DFinsupp.single J X) =
+      DFinsupp.single J ((D J g⁻¹)ᵀ * (X * (D J h)ᵀ)) := by
+  rw [← leftHom_single, ← rightHom_single]
+  rfl
+
 /-- **The truncation of a coupling** to the pairs of blocks in `S`, for instance the pairs with
 `J, K ≤ J_max`, with any weights `c_{JK}`: it is again a coupling, so the truncated link is a
 gauge link. Source: arXiv:1409.3085v2, lines 569–573; arXiv:1503.02312v2, lines 2238–2245. -/

@@ -268,15 +268,6 @@ theorem col_eq_sum (Q : Matrix (Fin 3) (Fin 3) ℂ) (β : Fin 3) :
   funext i
   simp [Pi.single_apply, Finset.sum_apply]
 
-/-- The link without flux is gauge invariant. -/
-theorem leftRight_linkVacuum (g h : G) :
-    ((normCoupling D hD).gaugeLink.leftRight (g, h) :
-      Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) linkVacuum = linkVacuum := by
-  simp only [GaugeLink.leftRight_apply, Units.val_mul]
-  change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-  rw [linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
-  simp [irrep_apply, rep_zero]
-
 /-- **A gauge transformation on the product state** acts by `D¹(k x)` on the charge at `x` and
 `D¹(k y)` on the charge at `y`. -/
 theorem gauge_productState (hxy : x ≠ y) (k : V → G) (β γ : Fin 3) :

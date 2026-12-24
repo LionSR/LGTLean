@@ -320,8 +320,11 @@ theorem toTensor_exists_gl_of_pair_invariant (hCF : IsLeftCanonicalBNTPresentati
       ∀ i, ∑ j, L i j • P.toTensor j =
         (↑(copyBlockDiagonalGL P X)⁻¹ : Matrix _ _ ℂ) * P.toTensor i := by
   choose X hXR hXL using basis_exists_gl_of_pair_invariant hCF R L h
-  exact ⟨X, hXR, hXL, sum_smul_toTensor_eq_mul_copyBlockDiagonal R _ hXR,
-    sum_smul_toTensor_eq_copyBlockDiagonal_mul L _ hXL⟩
+  refine ⟨X, hXR, hXL, ?_, ?_⟩
+  · rw [coe_copyBlockDiagonalGL]
+    exact sum_smul_toTensor_eq_mul_copyBlockDiagonal R _ hXR
+  · rw [coe_copyBlockDiagonalGL_inv]
+    exact sum_smul_toTensor_eq_copyBlockDiagonal_mul L _ hXL
 
 omit [Fintype α] in
 /-- The multiplier law of `⊕_j ⊕_q X_j(g)` from the multiplier laws of the blocks. -/
@@ -363,10 +366,11 @@ theorem toTensor_exists_projective_of_gauge_invariant (hCF : IsLeftCanonicalBNTP
         γ (g, h) •
         (copyBlockDiagonalGL P (fun b ↦ X b (g * h)) : Matrix _ _ ℂ) := by
   obtain ⟨X, hXR, hXL, hX⟩ := basis_exists_projective_of_gauge_invariant hCF γ R L hR hsym
-  exact ⟨X, hXR, hXL, hX,
-    fun g ↦ sum_smul_toTensor_eq_mul_copyBlockDiagonal (R g) _ fun b ↦ hXR b g,
-    fun g ↦ sum_smul_toTensor_eq_copyBlockDiagonal_mul (L g) _ fun b ↦ hXL b g,
-    copyBlockDiagonalGL_mul γ X hX⟩
+  refine ⟨X, hXR, hXL, hX, fun g ↦ ?_, fun g ↦ ?_, copyBlockDiagonalGL_mul γ X hX⟩
+  · rw [coe_copyBlockDiagonalGL]
+    exact sum_smul_toTensor_eq_mul_copyBlockDiagonal (R g) _ fun b ↦ hXR b g
+  · rw [coe_copyBlockDiagonalGL_inv]
+    exact sum_smul_toTensor_eq_copyBlockDiagonal_mul (L g) _ fun b ↦ hXL b g
 
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a canonical form, with unitarity.** For a unitary
 projective representation `𝓡` with multiplier `γ` and any `𝓛` such that `𝓡(g) ⊗ 𝓛(g)` on two

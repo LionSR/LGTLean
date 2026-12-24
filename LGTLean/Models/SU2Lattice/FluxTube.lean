@@ -233,6 +233,13 @@ theorem electric_wilsonLoop_vacuum (g2 : ℂ) {x : V} (p : Λ.Path x x)
 
 variable [Fintype V]
 
+/-- The link without flux is gauge invariant. -/
+theorem leftRight_linkVacuum (g h : G) :
+    ((normCoupling D hD).gaugeLink.leftRight (g, h) :
+      Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) linkVacuum = linkVacuum := by
+  rw [linkVacuum, LGT.RepBasis.Coupling.gaugeLink_leftRight_single]
+  simp [irrep_apply, rep_zero]
+
 /-- **The state without flux is gauge invariant** when the matter state of every vertex is. -/
 theorem gauge_vacuum {φ : V → SU2Fermion.Site}
     (hφ : ∀ v g, SU2Fermion.secondQ (D g) (φ v) = φ v) (g : V → G) :
@@ -241,13 +248,8 @@ theorem gauge_vacuum {φ : V → SU2Fermion.Site}
       vacuum φ := by
   rw [RepBasis.system, vacuum, GaugeSystem.tensor_gauge_tprod]
   congr 2
-  · funext v
-    exact hφ v (g v)
-  · funext e
-    simp only [GaugeLink.leftRight_apply, Units.val_mul]
-    change LGT.RepBasis.leftHom _ _ (LGT.RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-    rw [linkVacuum, LGT.RepBasis.rightHom_single, LGT.RepBasis.leftHom_single]
-    simp [irrep_apply, rep_zero]
+  · exact funext fun v ↦ hφ v (g v)
+  · exact funext fun e ↦ leftRight_linkVacuum D hD _ _
 
 /-- **The excited loop is gauge invariant**: the Wilson loop of a closed path applied to the
 state without flux is invariant under every gauge transformation when the matter state is.
