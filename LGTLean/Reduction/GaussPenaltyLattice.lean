@@ -43,8 +43,8 @@ the dimension of the link and matter spaces and of the gauge group. Hence:
 The perturbations `W_j` can contain link operators, even matter operators and hopping without the
 link variable, `ψ†_x ψ_y`, also for fermions.
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254, for the
-gauge groups `U(1)` and `ℤ₂`. The Kogut–Susskind Hamiltonian is that of
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280, for
+commuting generators, with `U(1)` as the example. The Kogut–Susskind Hamiltonian is that of
 `LGT.GaugeSystem.KogutSusskind`.
 
 ## Main definitions

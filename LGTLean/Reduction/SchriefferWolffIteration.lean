@@ -26,7 +26,8 @@ most `z` others; the present one holds for potentials with exponentially decayin
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: `T₂` is the second-order term of arXiv:1105.0675, section on the local Schrieffer–Wolff
-transformation, lines 1799–2145; the iteration is that of arXiv:1509.05386, lines 922–1100.
+transformation, lines 1799–2145; the iteration is that of arXiv:1509.05386, lines 922–1082 and
+1236–1300.
 
 ## Main results
 

@@ -20,7 +20,7 @@ evolved observable enters, not the norm of `K - D`.
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source: arXiv:1509.05386, `eq: start lr`, line 1182. There the integrand is printed as
+Source: arXiv:1509.05386, `eq: start lr`, line 1188. There the integrand is printed as
 `W(s)* [V̂(s), τ_s(O)] W(s)` with `W(s) = U(s)⁻¹ U(t)`; the times are to be read as above. This
 does not change the bound.
 
@@ -113,7 +113,7 @@ theorem isEvolution_exp (G : A) :
 /-- **Duhamel's formula for an observable**: for the evolution `U` of a bounded self-adjoint
 time-dependent generator `K`, a self-adjoint `D` with the evolution `τ`, and `B` with
 `‖[K(s) - D, τ_{t-s}(B)]‖ ≤ C` for `s` between `0` and `t`, `‖U(t)* B U(t) - τ_t(B)‖ ≤ |t| C`.
-Source: arXiv:1509.05386, `eq: start lr`, line 1182. -/
+Source: arXiv:1509.05386, `eq: start lr`, line 1188. -/
 theorem IsEvolution.norm_conj_sub_flow_le {K U : ℝ → A} {M : ℝ}
     (hK : AEStronglyMeasurable K volume) (hM : ∀ t, ‖K t‖ ≤ M) (hs : ∀ t, IsSelfAdjoint (K t))
     (hU : IsEvolution K U) {D : A} (hD : IsSelfAdjoint D) (B : A) {t C : ℝ}

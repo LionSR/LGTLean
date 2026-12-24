@@ -27,9 +27,10 @@ with the matrix elements `cos(φ - τ (ω_j - ω_k)) X_{jk}` is the mean of two 
 
 These statements mention no gauge theory and belong in QICLean.
 
-*Source.* arXiv:2110.06942 (Tong, Albert, McClean, Preskill and Su), `main_quantum.tex`, uses that
-`[H, ·]` is smaller than `H` for bosons in the section `sec:bounding_the_nested_commutators`; the
-estimate for functions of the configurations is not in the source.
+*Source.* arXiv:2110.06942 (Tong, Albert, McClean, Preskill and Su), `main_quantum.tex`, uses for
+the energy `H` of bosons that `[H, ·]` is smaller than `H`, in the section
+`sec:bounding_the_nested_commutators`; the estimate for functions of the configurations is not in
+the source.
 -/
 
 open ManyBody LGT

@@ -37,7 +37,7 @@ item is that theorem, with `2 · 2^{-n}` and explicit products in place of `C (2
 the source notes (line 831), `N` differs from the conserved quantity `G / λ` by `H / λ`, so that
 `‖τ_t(N) - N‖ ≤ 2 ‖H‖ / λ` holds at all times (`norm_flow_sub_le_of_norm`), which for `F = N`
 is stronger than the second item.
-The theorem on local observables of the source (lines 838–846) is not used; see
+The theorem on local observables of the source (lines 838–842) is not used; see
 `docs/paper-gaps/adhh15_local_observables.tex`.
 
 This file mentions no gauge theory and belongs in QICLean.
@@ -115,7 +115,7 @@ theorem norm_flow_sub_le_of_conj {G B W X Y : A} (hG : IsSelfAdjoint G) (hY : Y 
   linarith
 
 /-- **Conservation of the leading term by the energy**: for `G = λ N + H` and every `t`,
-`‖τ_t(N) - N‖ ≤ 2 ‖H‖ / λ`. Source: arXiv:1509.05386, `eq: n dominates h`, line 831. -/
+`‖τ_t(N) - N‖ ≤ 2 ‖H‖ / λ`. Source: arXiv:1509.05386, `eq: n dominates h`, line 832. -/
 theorem norm_flow_sub_le_of_norm {N H : A} {lam : ℝ} (hl : 0 < lam)
     (hG : IsSelfAdjoint (lam • N + H)) (t : ℝ) :
     ‖flow (lam • N + H) t N - N‖ ≤ 2 * ‖H‖ / lam := by
@@ -508,7 +508,7 @@ include hC hN hcl hH hHs hl hκ' h hn hlam hHf
 
 /-- **The dressed charge** `Y* N Y` is conserved per site up to
 `2 |t| 2^{-n} ‖N‖_0 ‖V‖_{κ₀}`, if `N` is the sum of a local potential `F`. For `N = Σ_x N_x`,
-`‖F‖_0 = sup_x ‖N_x‖`. Compare arXiv:1509.05386, `eq: slowheating2static`, line 828. -/
+`‖F‖_0 = sup_x ‖N_x‖`. Compare arXiv:1509.05386, `eq: slowheating2static`, line 827. -/
 theorem norm_flow_dressed_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 F)
     (hFf : HasFiniteNorm 0 F) (hFN : totalOn Λ F = N Λ) (t : ℝ) :
     ‖flow (lam • N Λ + totalOn Λ H) t
@@ -535,7 +535,7 @@ theorem norm_flow_dressed_charge_sub_le {F : Finset V → A} (hF : IsLocal 𝔄 
 
 /-- **The effective Hamiltonian** `Y* D̂ Y` is conserved per site up to
 `2 |t| 2^{-n} (‖D‖_{κ₀} + ‖V‖_{κ₀}) ‖V‖_{κ₀}`. Compare arXiv:1509.05386, `eq: slowheatingstatic`,
-line 827. -/
+line 826. -/
 theorem norm_flow_dressed_effective_sub_le (t : ℝ) :
     ‖flow (lam • N Λ + totalOn Λ H) t
           (star (C.rotationOn lam H Λ n) * totalOn Λ (C.diagPot lam H n) * C.rotationOn lam H Λ n) -

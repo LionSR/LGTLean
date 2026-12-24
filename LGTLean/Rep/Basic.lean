@@ -20,7 +20,7 @@ sector of the trivial character is the gauge-invariant subspace (the physical Hi
 * over a field, the sectors of distinct characters intersect trivially.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, lines 367–370 (gauge invariance of the physical
-states, `[H, Θ_g] = 0`) and the discussion of static charges, lines 380–392.
+states, `[H, Θ_g] = 0`) and the discussion of static charges, lines 366–371.
 
 ## Main definitions
 

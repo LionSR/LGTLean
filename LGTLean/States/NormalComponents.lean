@@ -28,7 +28,7 @@ components are `A_χ^i B_χ^j`; an operator on adjacent sites is extended by the
 pairs of sites, as in the source's proof (lines 2296–2307). By translation invariance `O` acts on
 the first `k` sites. Normality of `B_χA_χ` is not used.
 
-The canonical form is any expansion `eq:BNTexpansion` (line 433) in a basis of normal tensors,
+The canonical form is any expansion `eq:BNTexpansion` (line 430) in a basis of normal tensors,
 with gauges and phases on the copies and basis tensors in any gauge; TNLean's left-canonical
 presentation is the case of `LGT.MPS.isLeftCanonicalBNTExpansion_copyTensor`. The weights are
 nonzero and there is a basis tensor, the library's conventions. See
@@ -108,7 +108,7 @@ variable {A : (p : Σ j, Fin (P.copies j)) → MPTensor α (Fin (P.basisDim p.1)
 `u_s` and `v` be words of the same length `k` with `Σ_s c_s tr(A^{u_s} A^w) = tr(A^v A^w)` for
 every word `w`. Then `Σ_s c_s B_j^{u_s} = B_j^v` for every basis tensor `B_j`. Source:
 arXiv:1708.00362v2, `lem:BAAAA_CFequ` (line 1367, proof at lines 1400–1443, the case `k = 1`) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem basis_sum_smul_evalWord_eq (hE : IsBNTExpansion P A) {ι : Type*} [Fintype ι] {k : ℕ}
     (c : ι → ℂ) (u : ι → List α) (hu : ∀ s, (u s).length = k) (v : List α) (hv : v.length = k)
     (h : ∀ (n : ℕ) (w : Fin n → α),
@@ -132,7 +132,7 @@ theorem basis_sum_smul_evalWord_eq (hE : IsBNTExpansion P A) {ι : Type*} [Finty
 normal tensors `B_j`, on the chain of `k + n` sites for every `n`, then
 `Σ_{v'} O_{v v'} B_j^{v'} = B_j^v` for every basis tensor `B_j` and every word `v` of length `k`.
 Source: arXiv:1708.00362v2, `prop:EveryNormCompInv` (line 1168, proof at lines 2281–2313) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem basis_sum_smul_evalWord_eq_of_local_invariant (hE : IsBNTExpansion P A)
     {k : ℕ} (O : Matrix (Fin k → α) (Fin k → α) ℂ)
     (h : ∀ (n : ℕ) (v : Fin k → α) (w : Fin n → α),
@@ -146,7 +146,7 @@ theorem basis_sum_smul_evalWord_eq_of_local_invariant (hE : IsBNTExpansion P A)
 /-- **Proposition `prop:EveryNormCompInv`.** In the setting of
 `LGT.MPS.IsBNTExpansion.basis_sum_smul_evalWord_eq_of_local_invariant`, `O` on the first `k`
 sites fixes the matrix product vector of every basis tensor `B_j`, for every length. Source:
-arXiv:1708.00362v2, `prop:EveryNormCompInv` (line 1168) and `eq:BNTexpansion` (line 433). -/
+arXiv:1708.00362v2, `prop:EveryNormCompInv` (line 1168) and `eq:BNTexpansion` (line 430). -/
 theorem basis_mpv_eq_of_local_invariant (hE : IsBNTExpansion P A) {k : ℕ}
     (O : Matrix (Fin k → α) (Fin k → α) ℂ)
     (h : ∀ (n : ℕ) (v : Fin k → α) (w : Fin n → α),

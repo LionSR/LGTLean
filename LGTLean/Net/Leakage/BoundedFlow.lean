@@ -25,8 +25,8 @@ commutators of `LGTLean.Net.ProductFormula.CommutatorScaling` apply.
 These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* arXiv:2110.06942 (Tong, Albert, McClean, Preskill and Su), `main_quantum.tex`, lines
-1187–1240, for product formulas of truncated Hamiltonians; arXiv:1912.08854 (Childs, Su, Tran,
-Wiebe and Zhu), `prelim.tex`, lines 129–151, for product formulas.
+1217–1265, for product formulas of truncated Hamiltonians; arXiv:1912.08854 (Childs, Su, Tran,
+Wiebe and Zhu), `prelim.tex`, lines 126–151, for product formulas.
 -/
 
 open LGT ProductFormula Filter Topology

@@ -12,13 +12,13 @@ The links of a `ℤ₂` gauge theory are qubits: on the space of the links, with
 configurations `l : E → ZMod 2` of fluxes, `Z_e` is the sign `(-1)^{l_e}` (the operator `P_e` of
 the source), `X_e` flips the flux of `e` (the operator `U_e`), and `Y_e = i X_e Z_e`. The Gauss
 operator `G(v) = ∏ Z_e` over the links at `v` is `(-1)^{div l (v)}`, and `Π_{±1}(v) = (1 ± G(v))/2`.
-Source: Irmejs, Bañuls and Cirac, arXiv:2206.08909, lines 139–166 and 219–222.
+Source: Irmejs, Bañuls and Cirac, arXiv:2206.08909, lines 141–166 and 219–222.
 
 In these operators this file writes the terms of `LGT.FluxMatter.z2Hamiltonian` for a staggered
 background, on any finite lattice whose links join sites of opposite parity:
 
 * the mass term, up to a constant (`LGT.FluxMatter.z2Mass_eq`);
-* the hopping terms, with the projectors `Π_{-1}` and `Π_1` of arXiv:2206.08909, lines 207–216
+* the hopping terms, with the projectors `Π_{-1}` and `Π_1` of arXiv:2206.08909, lines 207–212
   (`LGT.FluxMatter.z2Hop_eq_projectors`).
 
 ## Main definitions
@@ -144,7 +144,7 @@ theorem z2Sign_z2Charge (l : E → ZMod 2) (v : V) :
 omit [DecidableEq E] in
 /-- **The mass term of staggered fermions on the links alone** is `(m/2) Σ_v (1 - G(v))`, up to
 the constant `(m/2) Σ_v ((-1)^{s(v)} - 1)`, minus the mass of the odd sites. Source:
-arXiv:2206.08909, lines 208–216 and 223–226, which drop the constant. -/
+arXiv:2206.08909, lines 208–210 and 223–226, which drop the constant. -/
 theorem z2Mass_eq [Fintype V] (m : ℂ) :
     (diagEnd fun l : E → ZMod 2 ↦
         ∑ v, z2Sign (s v) * m * if z2Charge Λ s l v = 1 then 1 else 0) =
@@ -215,7 +215,7 @@ theorem z2Hop_single (e : E) (l : E → ZMod 2) (a : ℂ) :
 `e` from `x` to `y` whose ends have opposite parities,
 `ψ†_x U_e ψ_y + h.c. = -i (-1)^{s(x)} (ξ_e Π_{-1}(x) U_e Π_1(y) - Π_1(y) U_e Π_{-1}(x) ξ_e)`; the
 second term is `h.c.` The sign `(-1)^{s(x)}` comes from the background of the odd sites. Source:
-arXiv:2206.08909, lines 207–216. -/
+arXiv:2206.08909, lines 207–212. -/
 theorem z2Hop_eq_projectors (e : E) (he : z2Sign (s (Λ.dst e)) = -z2Sign (s (Λ.src e))) :
     z2Hop O s e = (-Complex.I * z2Sign (s (Λ.src e))) •
       (diagEnd (linkSign (O.xiLinks e)) * gaussProj Λ (-1) (Λ.src e) * linkX e *

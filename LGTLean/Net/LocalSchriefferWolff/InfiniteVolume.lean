@@ -28,7 +28,7 @@ with `Y`.
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source: arXiv:1509.05386, `thm: mainstatic`, lines 795–813, for finite systems; the infinite system
+Source: arXiv:1509.05386, `thm: mainstatic`, lines 795–811, for finite systems; the infinite system
 is not treated there.
 
 ## Main definitions
@@ -160,7 +160,7 @@ such that
 `λ N_Λ + D̂_Λ + V̂_Λ` has a dynamics `τ'`, and an isometric automorphism `α` of the quasi-local
 algebra, compatible with the adjoint, with `τ'_t ∘ α = α ∘ τ_t` and
 `‖α(X) - X‖ ≤ (λ₀ / λ) e^{(κ₀ - κ') |S|} ‖X‖` for `X ∈ 𝔄(S)`. Source, for finite systems and with
-other constants: arXiv:1509.05386, `thm: mainstatic`, lines 795–813. -/
+other constants: arXiv:1509.05386, `thm: mainstatic`, lines 795–811. -/
 theorem exists_automorphism {n : ℕ} {u : Finset V → ℝ} (hu : IsWeight u)
     (hHf : HasFiniteNorm κ₀ H u) (hl : 0 < lam) (hκ' : 0 ≤ κ') (h : κ' < κ₀) (hn : 0 < n)
     (hlam : n * C.scale H κ₀ κ' u ≤ lam)

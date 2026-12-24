@@ -33,7 +33,7 @@ These statements mention no gauge theory and belong in QICLean, next to
 `LGTLean.Net.Leakage.Configurations`.
 
 *Source.* The bounds are those behind the constants `χ` of Tong, Albert, McClean, Preskill and Su,
-arXiv:2110.06942, `main_quantum.tex`, lines 648–672.
+arXiv:2110.06942, `main_quantum.tex`, lines 650–670.
 -/
 
 open scoped lp

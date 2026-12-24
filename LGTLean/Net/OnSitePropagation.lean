@@ -43,7 +43,8 @@ These statements mention no gauge theory and belong in QICLean.
 
 *Sources.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, section
 `sec:LR_veclocity_on_site`, for the independence of the Lieb–Robinson velocity of the on-site terms;
-the bound summed over the distant terms with exponential weights replaces their path expansion.
+the bound summed over the distant terms with exponential weights replaces their interaction picture
+and the bound for a region that they cite.
 -/
 
 open NormedSpace ProductFormula Set

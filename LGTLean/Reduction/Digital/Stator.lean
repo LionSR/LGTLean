@@ -31,7 +31,7 @@ layer and `QICLean.Analysis.Exponential.KroneckerExponential`, once its interfac
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`,
 section "Stators", lines 455–499: the stator (lines 458–463), its Kraus expansion and isometry
-(lines 464–466), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for
+(lines 463–467), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for
 digital evolution (lines 476–499).
 
 **Scope restriction (finite dimensions):** the source works with arbitrary Hilbert spaces; here
@@ -113,7 +113,7 @@ def stator (U : Matrix (a × b) (a × b) 𝕜) (v : b → 𝕜) : Matrix (a × b
   U * attachKet v
 
 /-- **The action of a stator on a state**: `S |ψ⟩ = U (|ψ⟩ ⊗ |v⟩)`.
-Source: arXiv:1607.08121, lines 464–466. -/
+Source: arXiv:1607.08121, line 467. -/
 theorem stator_mulVec (U : Matrix (a × b) (a × b) 𝕜) (v : b → 𝕜) (ψ : a → 𝕜) :
     stator U v *ᵥ ψ = U *ᵥ fun p ↦ ψ p.1 * v p.2 := by
   rw [stator, ← mulVec_mulVec, attachKet_mulVec]
@@ -231,7 +231,7 @@ theorem IsStatorEigenpair.ancilla_conj [DecidableEq b] {V V' : Matrix b b 𝕜} 
 /-- **Steps that each preserve the ancilla compose**: if every `W i` acts on `|ψ⟩ ⊗ |v⟩` as
 `A i` on the system and returns the ancilla to `|v⟩`, then so does every product of the `W i`,
 as the product of the `A i` in the same order. This is the reuse of one ancilla for a sequence
-of digital steps. Source: arXiv:1607.08121, lines 497–499 and 554–556. -/
+of digital steps. Source: arXiv:1607.08121, lines 494–499 and 554–556. -/
 theorem list_prod_mul_attachKet [DecidableEq b] {ι : Type*} {W : ι → Matrix (a × b) (a × b) 𝕜}
     {A' : ι → Matrix a a 𝕜} {v : b → 𝕜} (h : ∀ i, W i * attachKet v = attachKet v * A' i)
     (l : List ι) : (l.map W).prod * attachKet v = attachKet v * (l.map A').prod := by
@@ -266,7 +266,7 @@ theorem sum_conjTranspose_statorKraus_mul (S : Matrix (a × b) a 𝕜) :
   exact Finset.sum_comm
 
 /-- **A stator is an isometry** when `U` is unitary and `v` is a unit vector.
-Source: arXiv:1607.08121, lines 464–466. -/
+Source: arXiv:1607.08121, line 467. -/
 theorem conjTranspose_stator_mul_stator [DecidableEq a] [DecidableEq b]
     {U : Matrix (a × b) (a × b) 𝕜} {v : b → 𝕜} (hU : Uᴴ * U = 1) (hv : star v ⬝ᵥ v = 1) :
     (stator U v)ᴴ * stator U v = 1 := by
@@ -274,7 +274,7 @@ theorem conjTranspose_stator_mul_stator [DecidableEq a] [DecidableEq b]
     conjTranspose_attachKet_mul_attachKet, hv, one_smul]
 
 /-- **The Kraus operators of a stator are normalized**, `Σ_j M_j† M_j = 1`, when `U` is unitary
-and `v` is a unit vector. Source: arXiv:1607.08121, lines 464–466. -/
+and `v` is a unit vector. Source: arXiv:1607.08121, line 467. -/
 theorem sum_conjTranspose_statorKraus_mul_statorKraus [DecidableEq a] [DecidableEq b]
     {U : Matrix (a × b) (a × b) 𝕜} {v : b → 𝕜} (hU : Uᴴ * U = 1) (hv : star v ⬝ᵥ v = 1) :
     ∑ j, (statorKraus (stator U v) j)ᴴ * statorKraus (stator U v) j = 1 := by

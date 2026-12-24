@@ -11,10 +11,10 @@ import LGTLean.States.UnitaryReducibility
 /-!
 # Haar averages and complete reducibility for compact groups
 
-The proofs of Propositions `prop:HBsturct` and `lem:WigEckClassA` of arXiv:1708.00362v2 quote
-complete reducibility for "a finite group or a compact Lie group" (line 446). For a finite group
-it is proved by averaging over the group; for a compact group the sum becomes the integral
-against the Haar measure of total mass one (`Matrix.entrywiseIntegral`,
+Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, use without proof that a finite dimensional
+projective representation of a finite or compact group is fully reducible (lines 481–486). For a
+finite group it is proved by averaging over the group; for a compact group the sum becomes the
+integral against the Haar measure of total mass one (`Matrix.entrywiseIntegral`,
 `LGTLean/Rep/EntrywiseIntegral.lean`). This file provides that average for matrices.
 
 * `Matrix.conjAverage μ T T' P = ∫ T(g) P T'(g) dμ(g)`, with `T'(g)` the inverse of `T(g)`:
@@ -37,8 +37,9 @@ and moves there with the next QICLean pin, together with `LGTLean.States.Unitary
 and `LGTLean.States.CompleteReducibility`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446 (`G` finite or compact Lie),
-and the proofs of `prop:HBsturct` (lines 1940–1949) and `lem:WigEckClassA` (lines 2320–2336),
-which quote complete reducibility from the literature.
+and the proofs of `prop:HBsturct` (lines 1940–1949), where complete reducibility (stated without
+proof at lines 481–486) is used, and of `lem:WigEckClassA` (lines 2320–2336), where the
+decomposition of a tensor product is used.
 
 ## Main results
 

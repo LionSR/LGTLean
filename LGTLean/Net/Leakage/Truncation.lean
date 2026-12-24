@@ -21,7 +21,7 @@ error of the truncation comes only from the part of the state that has left `K`:
 so it is at most the integral of `‖P W (1 - P) U(s) x‖`
 (`ManyBody.UnitaryFlow.IsEvolution.norm_starProjection_sub_perturb_le`). This is first order in the
 coupling `P W (1 - P)` between `K` and its complement; the proof of theorem `thm:truncate_ham` of
-arXiv:2110.06942 (`main_quantum.tex`, lines 954–1078) goes through a second-order formula and
+arXiv:2110.06942 (`main_quantum.tex`, lines 954–1076) goes through a second-order formula and
 bounds the error by the norm of the commutator `[H, H̃]`, which contains the unbounded part.
 
 *Many quantum numbers.* For finitely many filtrations `F ν`, `ν ∈ ι`, with commuting projections,

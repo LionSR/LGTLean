@@ -23,7 +23,8 @@ J(κ) = 2 d e^{2 κ} (ε + 2 t d_U) + e^κ μ + 4 d (d - 1) e^{4 κ} |λ_B| d_U 
 for every `L` and every truncation of the links. The electric energy enters through its norm `ε` on
 one link.
 
-Source: arXiv:2007.00668, lines 160–281, for commuting generators in one dimension.
+Source: arXiv:2007.00668, lines 148–280, for commuting generators, with a numerical example in
+one dimension.
 
 ## Main results
 

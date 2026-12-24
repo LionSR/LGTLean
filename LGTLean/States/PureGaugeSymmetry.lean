@@ -30,7 +30,7 @@ the source's proof of `thm:InvFieldTensor` invokes and which is false as printed
 (`docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`).
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Definition `def:BBSymm`
-(lines 644–653), Lemma `thm:InvFieldTensor` (line 1665, proof at lines 1696–1834) and
+(lines 644–651), Lemma `thm:InvFieldTensor` (line 1665, proof at lines 1696–1834) and
 Theorem `thm:OnlyFieldGaugeGroup` (line 848, proof at lines 1838–1892).
 
 **Scope restriction (normal tensors):** the source states Theorem `thm:OnlyFieldGaugeGroup`
@@ -240,7 +240,7 @@ variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {B : MPTenso
 /-- **The local symmetry of a gauge-field state** (`def:BBSymm`) on the first two sites of the
 chain of `n + 2` sites: `𝓡` on the first site and `𝓛` on the second fix the matrix product vector
 of `B`, `Σ_{j,l} 𝓡_{ij} 𝓛_{kl} ψ(j, l, w) = ψ(i, k, w)`. By translation invariance the position of
-the pair is immaterial. Source: arXiv:1708.00362v2, `def:BBSymm` (lines 644–653). -/
+the pair is immaterial. Source: arXiv:1708.00362v2, `def:BBSymm` (lines 644–651). -/
 def PairInvariant (R L : Matrix α α ℂ) (B : MPTensor α β) (n : ℕ) : Prop :=
   ∀ (i k : α) (w : Fin n → α),
     ∑ j, ∑ l, R i j * L k l * mpv B (Fin.cons j (Fin.cons l w)) =
@@ -357,7 +357,7 @@ any `𝓛` such that `𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites fixes the m
 virtual action is a unitary projective representation `X` with multiplier `γ`, and
 `𝓡(g) · B = B X(g)`, `𝓛(g) · B = X(g)⁻¹ B`. Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup`, line 848 (the source's projective representations are unitary,
-lines 457–463). -/
+lines 459–463). -/
 theorem exists_unitary_projectiveRepresentation_of_gauge_invariant (γ : ScalarCocycle G)
     (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
     (hRu : ∀ g, R g ∈ Matrix.unitaryGroup α ℂ) (hB : Kraus.IsNBlkInjective B (N + 1))

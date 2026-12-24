@@ -50,7 +50,7 @@ integrals is not stated. Documented in `docs/paper-gaps/cstwz19_commutator_expan
 These statements mention no gauge theory and belong in QICLean.
 
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
-`theory.tex`: `thm:comm_exp_conj` (line 221), `thm:trotter_error_comm_scaling` (lines 268–282),
+`theory.tex`: `thm:comm_exp_conj` (line 221), `thm:trotter_error_comm_scaling` (lines 269–282),
 `cor:trotter_number_comm_scaling` (line 283); `rep.tex` for the proof.
 
 ## Main definitions
@@ -892,7 +892,7 @@ theorem norm_productFormula_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [
   field_simp
 
 /-- **Trotter error with commutator scaling** (arXiv:1912.08854, `theory.tex`,
-`thm:trotter_error_comm_scaling`, lines 268–282), with an explicit constant. Let
+`thm:trotter_error_comm_scaling`, lines 269–282), with an explicit constant. Let
 `𝒮(t) = ∏_j e^{t a_j A_{k_j}}` be a product formula of order `p ≥ 1` for `H`, let
 `‖e^{uA_k}‖ ≤ e^{|u| ω_k}` and `∑_{j : k_j = k} |a_j| ≤ c` for every `k`. Then for every real `t`
 `‖𝒮(t) - e^{tH}‖ ≤ c^{p+1}/(p+1) |t|^{p+1} α̃_comm e^{|t| ∑_k c_k ω_k}`, where

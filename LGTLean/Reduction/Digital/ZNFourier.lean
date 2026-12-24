@@ -35,7 +35,7 @@ of lines 846–849, which gives the stator relation `Q̃ S_Q = S_Q Q†`, is
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the `ℤ_N`
 operators (lines 806–813), the `ℤ_N` interaction (lines 846–849), the `ℤ_3` interaction and
-its logarithmic forms (lines 893–906), the transformation `V_D` with `Q = V_D† P V_D` and the
+its logarithmic forms (lines 894–909), the transformation `V_D` with `Q = V_D† P V_D` and the
 P-stator (lines 899–923).
 
 ## Main definitions
@@ -79,7 +79,7 @@ theorem zmodClock_apply_self (m : ZMod N) :
     zmodClock N m m = Complex.exp (2 * Real.pi * Complex.I * m.val / N) := by
   rw [zmodClock, diagonal_apply_eq, stdAddChar_apply, toCircle_apply]
 
-/-- **`P^N = 1`.** Source: arXiv:1607.08121, line 810. -/
+/-- **`P^N = 1`.** Source: arXiv:1607.08121, line 809. -/
 theorem zmodClock_pow : zmodClock N ^ N = 1 := by
   rw [zmodClock, diagonal_pow, ← diagonal_one]
   congr 1
@@ -177,7 +177,7 @@ theorem exp_mul_I_sub_exp_neg_mul_I (θ : ℂ) :
   ring
 
 /-- **The `ℤ_3` logarithm**: `log P = (2π/(3√3)) (P - P†)`, entrywise with the principal
-logarithm on the diagonal. Source: arXiv:1607.08121, line 903. -/
+logarithm on the diagonal. Source: arXiv:1607.08121, line 905. -/
 theorem zmodClock_three_log :
     ((2 * Real.pi / (3 * √3) : ℝ) : ℂ) • (zmodClock 3 - (zmodClock 3)ᴴ) =
       diagonal fun m ↦ Complex.log (stdAddChar m) := by
@@ -236,7 +236,7 @@ theorem ctrlPow_zmodClock_conjTranspose :
 /-- **The exponential of the product of the logarithms of the clock is the controlled power of
 the inverse clock**: `e^{i (N/2π) log P ⊗ log P̃} = Σ_m P^{-m} ⊗ |m̃⟩⟨m̃|`. The interaction
 `𝒰'_i = V_D 𝒰_i V_D† = Σ_m P^m ⊗ |m̃⟩⟨m̃|` is therefore `e^{-i (N/2π) log P ⊗ log P̃}`; the source
-writes `e^{+i (3/2π) log P log P̃}` for `N = 3`. Source: arXiv:1607.08121, lines 895–906. -/
+writes `e^{+i (3/2π) log P log P̃}` for `N = 3`. Source: arXiv:1607.08121, lines 894–909. -/
 theorem exp_log_zmodClock_kronecker :
     NormedSpace.exp ((Complex.I * N / (2 * Real.pi) : ℂ) •
         ((diagonal fun m : ZMod N ↦ Complex.log (stdAddChar m)) ⊗ₖ
@@ -261,7 +261,7 @@ theorem exp_log_zmodClock_kronecker :
 /-- **The `ℤ_3` interaction in terms of the clock**: `e^{i (2π/9) (P - P†) ⊗ (P̃ - P̃†)}`, the
 form of `𝒰'_i` in the source, is the controlled power of the inverse clock
 `Σ_m P^{-m} ⊗ |m̃⟩⟨m̃|`; the interaction `Σ_m P^m ⊗ |m̃⟩⟨m̃|` has the opposite sign in the exponent.
-Source: arXiv:1607.08121, lines 902–906. -/
+Source: arXiv:1607.08121, lines 905–909. -/
 theorem exp_zmodClock_three_kronecker :
     NormedSpace.exp ((Complex.I * (2 * Real.pi / 9) : ℂ) •
         ((zmodClock 3 - (zmodClock 3)ᴴ) ⊗ₖ (zmodClock 3 - (zmodClock 3)ᴴ))) =

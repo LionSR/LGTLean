@@ -34,7 +34,8 @@ two-colour fermions, is `LGT.SU2Lattice.RepBasis.globalConj_hamiltonian` in
 `LGTLean.Models.SU2Lattice.FermionElimination` (`docs/paper-gaps/zc18_bulk_sign_factors.tex`).
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 201–220, `Urtrans` (lines 244–255), `etadef`
-(line 267) and the transformed Hamiltonian (lines 278–302); appendix A, lines 466–514.
+(line 267) and the transformed Hamiltonian (lines 278–302); appendix A, lines 466–514 (the
+operator `P` for `U(1)` and `ℤ_{2N}`).
 
 ## Main definitions
 

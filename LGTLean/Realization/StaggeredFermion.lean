@@ -29,13 +29,13 @@ The representation `D` is arbitrary: the group is not required to be a subgroup 
 except in the last, unitary, form of the hole law.
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`: Proposition 1 (lines 165–175, the
-operator `Θ^{Q,j}_g = e^{iψ†_a q_{ab}(g) ψ_b} det(g⁻¹)^N`), the vacuum (lines 236–243),
-Proposition 2 (lines 245–258, the full site, with the proof at lines 260–276) and the single
-fermion and single hole (lines 284–300). The source writes the unitary part of `Θ^{Q,j}_g` as the
+operator `Θ^{Q,j}_g = e^{iψ†_a q_{ab}(g) ψ_b} det(g⁻¹)^N`), the vacuum (lines 238–244),
+Proposition 2 (lines 246–258, the full site, with the proof at lines 260–276) and the single
+fermion and single hole (lines 284–301). The source writes the unitary part of `Θ^{Q,j}_g` as the
 exponential `e^{iψ†qψ}` of the one-body operator of `q = -i log D(g)`, and shows (lines 181–221)
 that it implements `ψ†_a ↦ ψ†_b D_{ba}(g)`; the library writes it as the second quantization
 `Λ(D(g))`, which implements the same law (`LGT.FermionFock.secondQ_mul_cdag`) and needs no
-choice of logarithm. The full site `(1/n!) ε_{i_1 ⋯ i_n} ψ†_{i_1} ⋯ ψ†_{i_n} |Ω⟩` of line 251 is
+choice of logarithm. The full site `(1/n!) ε_{i_1 ⋯ i_n} ψ†_{i_1} ⋯ ψ†_{i_n} |Ω⟩` of line 249 is
 the ordered product `ψ†_1 ⋯ ψ†_n |Ω⟩`, the basis vector of the set of all colours.
 
 ## Main definitions
@@ -94,14 +94,14 @@ theorem staggeredMatter_charge_one (g : G) :
   rw [staggeredMatter_charge, LinearMap.smul_apply, secondQ_apply, map_one]
 
 /-- **Proposition 2: the full site** `|n⟩ = ψ†_1 ⋯ ψ†_n |Ω⟩` is multiplied by
-`det(D(g)) det(D(g⁻¹))^N`. Source: arXiv:1409.3085v2, lines 245–258. -/
+`det(D(g)) det(D(g⁻¹))^N`. Source: arXiv:1409.3085v2, lines 246–258. -/
 theorem staggeredMatter_charge_basis_univ (g : G) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (basis n Finset.univ) =
       ((D g).det * (D g⁻¹).det ^ N) • basis n Finset.univ := by
   rw [staggeredMatter_charge, LinearMap.smul_apply, secondQ_basis_univ, smul_smul, mul_comm]
 
 /-- **A single fermion** `|a⟩ = ψ†_a |Ω⟩` goes to `Σ_b D_{ba}(g) det(D(g⁻¹))^N |b⟩`. Source:
-arXiv:1409.3085v2, lines 284–292. -/
+arXiv:1409.3085v2, lines 284–293. -/
 theorem staggeredMatter_charge_cdag_one (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (cdag a 1) =
       (D g⁻¹).det ^ N • ∑ b, D g b a • cdag b 1 := by
@@ -110,7 +110,7 @@ theorem staggeredMatter_charge_cdag_one (g : G) (a : n) :
   simp only [LinearMap.smul_apply]
 
 /-- **A single hole** `|a'⟩ = ψ_a |n⟩` goes to `Σ_b D_{ab}(g⁻¹) det(D(g)) det(D(g⁻¹))^N |b'⟩`.
-Source: arXiv:1409.3085v2, lines 293–298 (the first line of the display). -/
+Source: arXiv:1409.3085v2, lines 294–301 (the first line of the display). -/
 theorem staggeredMatter_charge_c_basis_univ (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (c a (basis n Finset.univ)) =
       ((D g).det * (D g⁻¹).det ^ N) • ∑ b, D g⁻¹ a b • c b (basis n Finset.univ) := by
@@ -122,7 +122,7 @@ theorem staggeredMatter_charge_c_basis_univ (g : G) (a : n) :
 
 /-- **A single hole of a unitary representation** goes to `Σ_b D_{ba}(g)* det(D(g))^{1-N} |b'⟩`:
 it transforms in the conjugate representation, with the determinant factor of the opposite
-sublattice. Source: arXiv:1409.3085v2, lines 293–298 (the second line of the display). -/
+sublattice. Source: arXiv:1409.3085v2, lines 294–301 (the second line of the display). -/
 theorem staggeredMatter_charge_c_basis_univ_of_unitary (hD : ∀ g, D g ∈ unitaryGroup n ℂ)
     (g : G) (a : n) :
     ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) (c a (basis n Finset.univ)) =

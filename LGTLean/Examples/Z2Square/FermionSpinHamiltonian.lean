@@ -66,7 +66,7 @@ variable {M N : ℕ}
 
 /-- **The background of the odd sites**: `s(x, y) = x + y` modulo two, `0` on the even and `1` on
 the odd sites. The charge of a site is `n - s`, so that an occupied odd site is neutral and an
-empty one carries the antiparticle. Source: arXiv:2206.08909, lines 122 and 178–190. -/
+empty one carries the antiparticle. Source: arXiv:2206.08909, lines 122 and 179–184. -/
 def background (v : ZMod M × ZMod N) : ℤ :=
   ((v.1.val + v.2.val) % 2 : ℕ)
 
@@ -132,7 +132,8 @@ theorem gaussSign_rect (v : ZMod M × ZMod N) :
 
 /-- **The plaquette term** `Y_{p₁} Y_{p₂} X_{p₃} X_{p₄} Z_{p₅} Z_{p₆}` of the plaquette with lower
 left corner `v`: `p₁, p₂, p₃, p₄` are its lower, right, upper and left links, and `p₅, p₆` the
-links up and to the left at its upper left corner. Source: arXiv:2206.08909, lines 248–251. -/
+links up and to the left at its upper left corner. Source: arXiv:2206.08909, lines 248–251, with the
+labels of its first figure (`LatFig`). -/
 def plaquetteTerm (v : ZMod M × ZMod N) :
     Module.End ℂ (((ZMod M × ZMod N) × Bool → ZMod 2) →₀ ℂ) :=
   linkY (v, false) * linkY ((v.1 + 1, v.2), true) * linkX ((v.1, v.2 + 1), false) *
@@ -327,7 +328,7 @@ theorem z2Hamiltonian_rect (hM : Even M) (hN : Even N) (lE lB m ε : ℂ) :
 
 /-- **The hopping terms on the torus with the projectors of the Gauss law**: for the link `e` from
 `x` to `y`, right or up, the hopping term and its adjoint are
-`-i (-1)^{s(x)} ξ_e Π_{-1}(x) X_e Π_1(y) + h.c.` Source: arXiv:2206.08909, lines 207–216. -/
+`-i (-1)^{s(x)} ξ_e Π_{-1}(x) X_e Π_1(y) + h.c.` Source: arXiv:2206.08909, lines 207–212. -/
 theorem z2Hop_rect_eq_projectors (hM : Even M) (hN : Even N) (e : (ZMod M × ZMod N) × Bool) :
     z2Hop (rectOrder M N) background e = (-Complex.I * stagger e.1) •
       (diagEnd (linkSign ((rectOrder M N).xiLinks e)) *

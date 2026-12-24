@@ -49,7 +49,7 @@ system and the couplings are arbitrary here: the hypotheses are the properties
 matrices, have them.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the
-Hamiltonian and its parts (lines 389–452), the parallel magnetic sequence (lines 554–611), the
+Hamiltonian and its parts (lines 381–452), the parallel magnetic sequence (lines 554–611), the
 gauge–matter steps (lines 613–686), the local terms (lines 699–701) and `EqSeq` (lines 703–709).
 
 **Scope restriction (finite groups, even torus):** as in `LGTLean.Reduction.Digital.Magnetic`
@@ -190,7 +190,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {X C : Type*} [Fintyp
 /-- **The parallel magnetic step**: every control `j` is translated by the holonomy `hol j` of its
 plaquette, the controls evolve by `e^{s Σ_j f_j(h_j)}`, and the translation is undone. For the
 plaquette term of the source, `f_j(h) = λ (Tr D(h) + Tr D(h)†)` is the control Hamiltonian
-`H̃_B` of lines 543–546. Source: arXiv:1607.08121, lines 536–599. -/
+`H̃_B` of lines 540–542. Source: arXiv:1607.08121, lines 536–604. -/
 def plaquetteStep (hol : C → X → G) (f : C → G → ℂ) (s : ℂ) :
     Matrix (X × (C → G)) (X × (C → G)) ℂ :=
   (ctrlMul ℂ fun x j ↦ hol j x)ᴴ *
@@ -199,7 +199,7 @@ def plaquetteStep (hol : C → X → G) (f : C → G → ℂ) (s : ℂ) :
 
 /-- **The parallel magnetic step is exact**: on the controls in `|e⟩` it acts on the system as
 `e^{s Σ_j f_j(hol_j)}` and returns the controls to `|e⟩`. Source: arXiv:1607.08121,
-`WBedef`, lines 593–608. -/
+`WBedef`, lines 597–609. -/
 theorem plaquetteStep_mul_attachKet (hol : C → X → G) (f : C → G → ℂ) (s : ℂ) :
     plaquetteStep hol f s * attachKet (Pi.single (1 : C → G) (1 : ℂ)) =
       attachKet (Pi.single (1 : C → G) (1 : ℂ)) *
@@ -234,7 +234,7 @@ theorem linkPart_ne_magnetic (e : (ZMod L × ZMod L) × Bool) {k : DigitalPart}
   rcases hk with rfl | rfl <;> split_ifs <;> simp
 
 /-- **A magnetic part on the torus** is the sum of the magnetic terms of the plaquettes of its
-parity, in both orientations. Source: arXiv:1607.08121, lines 433–446. -/
+parity, in both orientations. Source: arXiv:1607.08121, lines 435–447. -/
 theorem partHamiltonian_torusPart_magnetic {k : DigitalPart}
     (hk : k = magneticEven ∨ k = magneticOdd) :
     K.partHamiltonian sgn (torusPart hL) k =
@@ -253,7 +253,7 @@ theorem partHamiltonian_torusPart_magnetic {k : DigitalPart}
 
 /-- **The magnetic part of the even plaquettes**,
 `H_{Be} = Σ_{x even} (β_{x,+} Tr U_□(x) + β_{x,-} Tr U_□̄(x))`, the plaquettes in both
-orientations. Source: arXiv:1607.08121, lines 437–446. -/
+orientations. Source: arXiv:1607.08121, lines 437–442. -/
 theorem partHamiltonian_magneticEven :
     K.partHamiltonian sgn (torusPart hL) magneticEven =
       ∑ j : EvenPlaquette hL, ∑ b : Bool,
@@ -268,7 +268,7 @@ theorem partHamiltonian_magneticEven :
         (by simp)]
 
 /-- **The magnetic part of the odd plaquettes**, `H_{Bo}`, indexed by the even plaquettes moved
-one plaquette to the right, in both orientations. Source: arXiv:1607.08121, lines 437–446
+one plaquette to the right, in both orientations. Source: arXiv:1607.08121, lines 437–442
 and 611. -/
 theorem partHamiltonian_magneticOdd :
     K.partHamiltonian sgn (torusPart hL) magneticOdd =
@@ -288,14 +288,14 @@ variable (D) in
 /-- **The control Hamiltonian of a plaquette** `v`, as a function of the group element `h` of the
 control: `β_{v,+} Tr D(h) + β_{v,-} Tr D(h⁻¹)`, with `β_{v,+}`, `β_{v,-}` the couplings of the
 plaquette in its two orientations. For `β_{v,±} = λ_B` and a unitary `D` it is
-`H̃_B = λ_B Tr(Ũ + Ũ†)`. Source: arXiv:1607.08121, lines 543–546. -/
+`H̃_B = λ_B Tr(Ũ + Ũ†)`. Source: arXiv:1607.08121, lines 540–542. -/
 def plaquetteControl (v : ZMod L × ZMod L) (h : G) : ℂ :=
   K.plaquetteCoupling (v, false) * (D h).trace + K.plaquetteCoupling (v, true) * (D h⁻¹).trace
 
 /-- **The plaquettes are listed in both orientations**: the closed path of `(v, true)` has the
 inverse holonomy of that of `(v, false)`, as for the plaquette followed backwards
 (`LGT.Lattice.Path.holonomy_reverse`). Then the two magnetic terms of `v` are
-`β_{v,+} Tr U_□ + β_{v,-} Tr U_□†`. Source: arXiv:1607.08121, lines 437–446. -/
+`β_{v,+} Tr U_□ + β_{v,-} Tr U_□†`. Source: arXiv:1607.08121, lines 389–398. -/
 def HasReversedPlaquettes : Prop :=
   ∀ v (g : (ZMod L × ZMod L) × Bool → G),
     (K.plaquette (v, true)).2.holonomy g = ((K.plaquette (v, false)).2.holonomy g)⁻¹

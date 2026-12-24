@@ -38,7 +38,7 @@ most the rest of the series:
 
 Both hold for all times. The short-time and long-time leakage bounds of Tong, Albert, McClean,
 Preskill and Su (arXiv:2110.06942, `main_quantum.tex`, lemma `lem:short_time_bound`, lines
-698–787, and theorem `thm:long_time_bound`, lines 825–833) are proved there by cutting the time
+698–784, and theorem `thm:long_time_bound`, lines 825–836) are proved there by cutting the time
 into pieces short enough for the series to be geometric; a single expansion makes this
 unnecessary.
 

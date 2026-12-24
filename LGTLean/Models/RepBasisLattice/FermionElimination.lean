@@ -50,7 +50,8 @@ the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_e
 
 The matter `m` is a hypothesis here; for the fermion sites of `N` colours it is
 `LGT.FermionFock.matter`. Source: Zohar and Cirac,
-arXiv:1805.05347, lines 201–220 and 278–302 and appendix A, lines 466–514.
+arXiv:1805.05347, lines 201–220 and 278–302 and appendix A, lines 466–514 (the operator `P` from
+the element `z`).
 -/
 
 open scoped TensorProduct
