@@ -12,16 +12,16 @@ import LGTLean.Rep.Basic
 # `SU(N)` through an auxiliary `U(1)` gauge field
 
 Zohar and Cirac eliminate the fermions of an `SU(N)` lattice gauge theory by embedding it into a
-`U(N)` theory (arXiv:1905.00652, lines 764–833): an auxiliary `U(1)` gauge field without dynamics
+`U(N)` theory (arXiv:1905.00652, lines 752–833): an auxiliary `U(1)` gauge field without dynamics
 on every link, the link variables `U' = U e^{iφ}`, and the Hamiltonian `H_{U(N)}` obtained by
 replacing `U` by `U'` everywhere. The enlarged gauge group `G × U(1)` has the central element
 `(1, -1)`, represented by `-1` on the fermions, so the fermion elimination of arXiv:1805.05347
-applies to the enlarged theory (lines 766–768: "the `U(1)` auxiliary field should be introduced
-before converting the fermions to bosons").
+applies to the enlarged theory (arXiv:1905.00652, line 752: "the `U(1)` auxiliary field should be
+introduced before converting the fermions to bosons").
 
 The source relates the two theories through the configuration `|{φ = 0}⟩` of the auxiliary field
 and the group average `|Ψ⟩ = 𝒩^{-1/2} ∫ 𝒟α e^{-i√(2N) Σ_x (D_0(x) - Q_0(x)) α(x)} |ψ⟩ ⊗ |{φ = 0}⟩`
-(`Psi`, lines 782–790), normalized by `𝒩 = δ(0)^{N_L - N_V} (2π)^{N_V}` (line 812). In the flux
+(`Psi`, lines 764–770), normalized by `𝒩 = δ(0)^{N_L - N_V} (2π)^{N_V}` (line 809). In the flux
 basis, where the auxiliary links carry finitely supported wave functions of an integer flux,
 `|{φ = 0}⟩ = Σ_l |l⟩` is not a state and `δ(0)` has no meaning. This file states the content of
 the source's argument without either: the source's `|Ψ⟩` is determined by its pairings
@@ -34,12 +34,12 @@ functions (`LGT.AuxiliaryU1.phiZeroAll`). On the physical states of the enlarged
 
 The statements are about the evaluation map `ev : M ⊗ ℱ → M`, `m ⊗ χ_aux ↦ ⟨{φ = 0}|χ_aux⟩ m`:
 
-* `ev H_{U(N)} = H_{SU(N)} ev` on every state (lines 770–776 and 818–826: `H_{U(N)}` commutes
+* `ev H_{U(N)} = H_{SU(N)} ev` on every state (lines 758–762 and 818–826: `H_{U(N)}` commutes
   with all `φ`, and `⟨{φ = 0}|H_{U(N)}|{φ = 0}⟩ = H_{SU(N)}`), so
   `⟨Ψ_1|H_{U(N)}|χ⟩ = ⟨ψ_1|H_{SU(N)} ev χ⟩`, the source's preservation of the matrix elements of
   the Hamiltonian in the dual form;
 * `ev Θ'_{(g, 1)} = Θ_g ev`: `ev` maps the states invariant under `G × U(1)` to states invariant
-  under `G` (line 790: "`|Ψ⟩` ... has the complete `U(N)` gauge invariance").
+  under `G` (line 770: "`|Ψ⟩` ... has the complete `U(N)` gauge invariance").
 
 ## Main definitions
 
@@ -69,7 +69,7 @@ Recorded in `docs/paper-gaps/zc19_auxiliary_u1_average.tex`.
   Hamiltonians and the gauge transformations without normalization.
 * The auxiliary gauge group is `G × U(1)`, not `U(N) = (SU(N) × U(1))/ℤ_N`; both have the same
   invariant states, and `U(N)` is the image of `G × U(1)` under the representation
-  `D'(g, θ) = θ D(g)` (the quotient is ignored in the source as well, line 768).
+  `D'(g, θ) = θ D(g)` (the quotient is ignored in the source as well, lines 754–758).
 
 The image and the kernel of `ev` on the physical states, and the isomorphism of the physical
 spaces claimed at lines 828–833, are in `AuxiliaryU1Physical.lean`.
@@ -94,7 +94,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
 
 /-- **The system enlarged by the auxiliary `U(1)` field** in the flux basis: the gauge group
 `G × U(1)`, the link `AL e ⊗ End(ℤ →₀ ℂ)` with `U' = U e^{iφ}`, the matter coupled to `U(1)`
-through `c`. Source: arXiv:1905.00652, lines 764–772. -/
+through `c`. Source: arXiv:1905.00652, lines 752–758. -/
 abbrev u1Extension :
     GaugeSystem Λ (auxRep D circleRep) (fun e ↦ AL e ⊗[ℂ] Module.End ℂ (ℤ →₀ ℂ)) AM
       (Module.End ℂ M ⊗[ℂ] Module.End ℂ (FluxSpace E)) :=
@@ -114,7 +114,7 @@ abbrev u1ExtensionRep :
   (GS.u1Extension c).map (tensorRep M E)
 
 /-- **The enlarged Hamiltonian** `H_{U(N)}`: the couplings of `K` with the link variables
-`U' = U e^{iφ}` (arXiv:1905.00652, line 770). The mass terms must commute with the auxiliary
+`U' = U e^{iφ}` (arXiv:1905.00652, line 758). The mass terms must commute with the auxiliary
 charges. -/
 abbrev KogutSusskind.u1Extension {GS : GaugeSystem Λ D AL AM (Module.End ℂ M)} {P H : Type*}
     (K : GS.KogutSusskind P H) (c : ∀ v, (GS.matter v).AuxCharge circleRep)
@@ -125,7 +125,7 @@ abbrev KogutSusskind.u1Extension {GS : GaugeSystem Λ D AL AM (Module.End ℂ M)
 variable (M E) [Fintype E]
 
 /-- **The evaluation of the auxiliary field at `φ = 0`**, `m ⊗ χ ↦ ⟨{φ = 0}|χ⟩ m`: the
-finitely supported form of the pairing with `|{φ = 0}⟩` of arXiv:1905.00652, lines 772–776. -/
+finitely supported form of the pairing with `|{φ = 0}⟩` of arXiv:1905.00652, lines 760–762. -/
 def evalPhiZero : M ⊗[ℂ] FluxSpace E →ₗ[ℂ] M :=
   TensorProduct.rid ℂ M ∘ₗ LinearMap.lTensor M (phiZeroAll E)
 
@@ -155,7 +155,7 @@ theorem phiZeroAll_comp_phiZeroOp : phiZeroAll E ∘ₗ phiZeroOp E = phiZeroAll
 /-- **`ev H_{U(N)} = H_{SU(N)} ev`.** Evaluating the auxiliary field at `φ = 0` after the enlarged
 Hamiltonian is the same as evaluating it before the original Hamiltonian, on every state of
 `M ⊗ ℱ`. This is the identity `⟨{φ = 0}|H_{U(N)}|{φ = 0}⟩ = H_{SU(N)}` of arXiv:1905.00652,
-lines 770–776, and gives `⟨Ψ_1|H_{U(N)}|Ψ_2⟩ = ⟨ψ_1|H_{SU(N)}|ψ_2⟩` (lines 818–826) in the dual
+lines 758–762, and gives `⟨Ψ_1|H_{U(N)}|Ψ_2⟩ = ⟨ψ_1|H_{SU(N)}|ψ_2⟩` (lines 818–830) in the dual
 form `ev (H_{U(N)} χ) = H_{SU(N)} (ev χ)`, with no normalization. -/
 theorem evalPhiZero_comp_fermionicHamiltonian [LinearOrder V] [Fintype V] {P H : Type*}
     [Fintype P] [Fintype H] (τ : ∀ v, AM v) (K : GS.KogutSusskind P H)
@@ -189,7 +189,7 @@ theorem evalPhiZero_comp_gauge_inl [Fintype V] (g : V → G) :
 
 /-- **The evaluation at `φ = 0` maps physical states to physical states**: a state of `M ⊗ ℱ`
 invariant under `G × U(1)` evaluates to a state invariant under `G`. Source:
-arXiv:1905.00652, lines 788–790. -/
+arXiv:1905.00652, lines 769–770. -/
 theorem evalPhiZero_mem_physical [Fintype V] {χ : M ⊗[ℂ] FluxSpace E}
     (hχ : χ ∈ (GS.u1ExtensionRep c).physical) : evalPhiZero E M χ ∈ GS.physical := by
   refine (GS.mem_physical_iff _).2 fun g ↦ ?_
@@ -213,7 +213,7 @@ theorem one_neg_one_mul_self_circle : ((1 : G), (-1 : Circle)) * (1, -1) = 1 := 
 
 /-- **The fermion elimination of the system enlarged by the auxiliary `U(1)`**, with
 `z = (1, -1)`: "the `U(1)` auxiliary field should be introduced before converting the fermions
-to bosons" (arXiv:1905.00652, lines 766–768). -/
+to bosons" (arXiv:1905.00652, lines 752–754). -/
 abbrev u1EliminationSetup (τ : ∀ v, AM v) (hτ : ∀ v, τ v * τ v = 1) (O : LinkOrder Λ) :
     Setup O (AuxAlgebra (Module.End ℂ M ⊗[ℂ] Module.End ℂ (FluxSpace E)) V E) :=
   (GS.u1Extension c).eliminationSetup τ ((1 : G), (-1 : Circle)) O hτ
@@ -221,7 +221,7 @@ abbrev u1EliminationSetup (τ : ∀ v, AM v) (hτ : ∀ v, τ v * τ v = 1) (O :
 
 /-- **The transformed enlarged Hamiltonian**: the fermion elimination of arXiv:1805.05347 applied
 to `H_{U(N)}`, for any group `G`, in particular `SU(N)` for every `N`. Source:
-arXiv:1905.00652, lines 764–768 and 830–833, with arXiv:1805.05347, lines 275–302. -/
+arXiv:1905.00652, lines 752–754 and 833, with arXiv:1805.05347, lines 275–302. -/
 theorem u1Extension_globalConj_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fintype P]
     [Fintype H] (τ : ∀ v, AM v) (hJW : ∀ v, (GS.matter v).IsJWString (τ v))
     (hτc : ∀ v x, Commute (τ v) ((c v).charge x)) (O : LinkOrder Λ) (K : GS.KogutSusskind P H)

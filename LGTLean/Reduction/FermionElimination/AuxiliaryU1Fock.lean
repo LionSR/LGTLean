@@ -117,7 +117,7 @@ theorem iSup_auxChargeSpace_tensor_fock_eq_top :
 /-- **The image of `ev` for fermion Fock sites**: a state is the evaluation at `φ = 0` of a
 physical state of the enlarged theory exactly when it is physical and of total charge zero, on a
 lattice in which every vertex is joined to a root. This is the map `|ψ⟩ ↦ |Ψ⟩` of
-arXiv:1905.00652, `Psi` (lines 782–790), read through `ev`, with the condition `Q_tot = 0` of
+arXiv:1905.00652, `Psi` (lines 764–770), read through `ev`, with the condition `Q_tot = 0` of
 lines 806–810. -/
 theorem mem_map_evalPhiZero_physical_iff_tensor_fock {r : V} (p : ∀ v, Λ.Path v r)
     (ψ : (⨂[ℂ] _ : V, FermionFock.Fock n) ⊗[ℂ] (⨂[ℂ] e, ML e)) :
@@ -141,7 +141,7 @@ theorem map_evalPhiZero_physical_tensor_fock {r : V} (p : ∀ v, Λ.Path v r) :
   exact map_evalPhiZero_physical _ _ (iSup_auxChargeSpace_tensor_fock_eq_top Λ link) p
 
 /-- **The twirl for fermion Fock sites is the projection onto the states invariant under every
-auxiliary transformation** `(1, a)`: the average of arXiv:1905.00652, `Psi` (lines 782–790). -/
+auxiliary transformation** `(1, a)`: the average of arXiv:1905.00652, `Psi` (lines 764–770). -/
 theorem range_auxTwirl_tensor_fock :
     LinearMap.range (((GaugeSystem.tensor Λ link fun _ ↦ FermionFock.matter D).auxTwirl
         (fun _ ↦ fockCharge D) (iSup_auxChargeSpace_tensor_fock_eq_top Λ link))) =

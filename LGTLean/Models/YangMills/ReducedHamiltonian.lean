@@ -29,7 +29,7 @@ charge the electric energy of a tree is the interaction of all pairs of charges
 
 where `d(v, w)` is the length of the path from `v` to `w` in the tree, a link `e` counting `c_e`.
 
-Source: arXiv:1805.05190, `HQT` and `He` (lines 236–241), for `SU(N)` on the open chain.
+Source: arXiv:1805.05190, `H` (line 236) and `He`, for `SU(N)` on the open chain.
 
 ## Main definitions
 
@@ -207,7 +207,7 @@ variable [DecidableEq ι] (hρ : ∀ v, IsRegularRep D (matter v).representation
 
 include hQ ht hK hτ in
 /-- **The elimination of the gauge field along a spanning tree**: `H W χ = W (H_red χ)`, for every
-group, every matter and every connected lattice. Source: arXiv:1805.05190, `HQT`, line 236, for the
+group, every matter and every connected lattice. Source: arXiv:1805.05190, `H`, line 236, for the
 open chain. -/
 theorem fermionicHamiltonian_embed (χ : (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : T.Cotree, Space D)) :
     K.fermionicHamiltonian τ (embed T hρ χ) =
@@ -243,7 +243,7 @@ theorem reducedHamiltonian_constant (hT : ∀ e, e ∈ T.links) (m : ⨂[𝕜] v
 
 include hQ ht hK hτ in
 /-- **The elimination of the gauge field on a tree**: `H Θ⁻¹(m ⊗ 1) = Θ⁻¹(H_tree m ⊗ 1)`, with an
-operator `H_tree` of the matter alone. Source: arXiv:1805.05190, `HQT`, line 236, for the open
+operator `H_tree` of the matter alone. Source: arXiv:1805.05190, `H`, line 236, for the open
 chain. -/
 theorem fermionicHamiltonian_removal_symm_constant (hT : ∀ e, e ∈ T.links) (m : ⨂[𝕜] v, MM v) :
     K.fermionicHamiltonian τ ((removal T hρ).symm (constant m)) =

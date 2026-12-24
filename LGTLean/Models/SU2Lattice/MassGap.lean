@@ -34,9 +34,9 @@ all spins and at order zero in the magnetic term. See
 `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`. The cutoff is removed, for the min–max values,
 in `LGTLean/Models/SU2Lattice/UntruncatedGap.lean`.
 
-Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`, with `β = -1/(2g²)`; of the strong-coupling
-picture: lines 1075–1157. The bounds with the magnetic term are ours, by the expansion of
-`LGTLean/Reduction/ProductVacuum/Gap.lean`.
+Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`, with `β = -1/(2g²)`; of the
+strong-coupling picture: lines 1075–1157. The bounds with the magnetic term are ours, by the
+expansion of `LGTLean/Reduction/ProductVacuum/Gap.lean`.
 
 ## Main definitions
 
@@ -77,7 +77,7 @@ variable (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D) 
 /-- **The couplings of the Kogut–Susskind Hamiltonian of `SU(2)`** without mass and hopping terms:
 the electric energy `(g²/2) j(j+1)` on every link and `β` for both orientations of every plaquette.
 The coupling `C` of the links is that of all spins (`LGT.SU2Irreps.normCoupling`) or the one cut off
-at `j ≤ N/2` (`LGT.SU2Irreps.truncatedCoupling`). Source: arXiv:1503.02312v2, `KS_Ham`, with
+at `j ≤ N/2` (`LGT.SU2Irreps.truncatedCoupling`). Source: arXiv:1503.02312v2, `eq:KS_Ham`, with
 `β = -1/(2g²)`. -/
 def gaugeCouplings :
     (GaugeSystem.tensor Λ (fun _ : E ↦ C.gaugeLink) matter).KogutSusskind (P ⊕ P) Empty where
@@ -94,7 +94,7 @@ def gaugeCouplings :
 `H = (g²/2) Σ_e j_e(j_e + 1) + β Σ_p (Tr U_p + Tr U_p†)`, for a coupling `C` of the links, with all
 spins or with the spins cut off, on the states of the links and of matter that does not enter `H`:
 no matter (`LGT.RepBasis.pureSystem`) or static charges
-(`LGT.SU2Lattice.Untruncated.staticSystem`). Source: arXiv:1503.02312v2, `KS_Ham`. -/
+(`LGT.SU2Lattice.Untruncated.staticSystem`). Source: arXiv:1503.02312v2, `eq:KS_Ham`. -/
 def gaugeHamiltonian : Module.End ℂ
     ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) :=
   (gaugeCouplings C Λ plaq g2 β matter).interaction.hamiltonian
