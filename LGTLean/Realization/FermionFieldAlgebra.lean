@@ -60,6 +60,7 @@ theorem linkMatterOperator_single (X : (E → G) → Module.End ℂ 𝓗) (g : E
     linkMatterOperator X (Finsupp.single g φ) = Finsupp.single g (X g φ) := by
   simp [linkMatterOperator]
 
+omit [Group G] in
 theorem linkMatterOperator_injective :
     Function.Injective (linkMatterOperator (E := E) (G := G) (𝓗 := 𝓗)) := fun X Y h ↦ by
   funext g
