@@ -475,6 +475,13 @@ theorem conjTranspose_J : (J l ℂ)ᴴ = -J l ℂ := by
   rw [conjTranspose, J_transpose, Matrix.map_neg _ (fun _ ↦ star_neg _)]
   exact congrArg _ (map_J l (starRingEnd ℂ))
 
+/-- The Lie algebra `sp_{2N}(ℂ)` is closed under the adjoint. -/
+private theorem conjTranspose_mul_J_add {X : Matrix (l ⊕ l) (l ⊕ l) ℂ}
+    (hX : X * J l ℂ + J l ℂ * Xᵀ = 0) : Xᴴ * J l ℂ + J l ℂ * Xᴴᵀ = 0 := by
+  refine (mul_J_add_eq_zero_iff _).2 fun x y ↦ ?_
+  rw [conjTranspose_apply, conjTranspose_apply, (mul_J_add_eq_zero_iff _).1 hX y x, star_mul',
+    star_neg, star_mul', star_blockSign, star_blockSign, mul_comm (blockSign y)]
+
 /-- **The complexified Lie algebra of `Sp(N)`** is `sp_{2N}(ℂ) = {X | X J + J Xᵀ = 0}`. -/
 theorem mem_lieAlgebra_compactSymplectic (X : Matrix (l ⊕ l) (l ⊕ l) ℂ) :
     X ∈ lieAlgebra (compactSymplecticHom l) ↔ X * J l ℂ + J l ℂ * Xᵀ = 0 := by
@@ -503,10 +510,7 @@ theorem mem_lieAlgebra_compactSymplectic (X : Matrix (l ⊕ l) (l ⊕ l) ℂ) :
       ⟨⟨exp ((t * Complex.I : ℂ) • T), exp_mem_unitaryGroup hT t⟩,
         mem_compactSymplecticGroup_iff.2 (SymplecticGroup.mem_iff.1 (hE t))⟩)
       ⟨Subtype.ext (Subtype.ext (by simp)), fun t ↦ rfl⟩
-  have h1 : Xᴴ * J l ℂ + J l ℂ * Xᴴᵀ = 0 := by
-    refine (mul_J_add_eq_zero_iff _).2 fun x y ↦ ?_
-    rw [conjTranspose_apply, conjTranspose_apply, (mul_J_add_eq_zero_iff _).1 hX y x, star_mul',
-      star_neg, star_mul', star_blockSign, star_blockSign, mul_comm (blockSign y)]
+  have h1 := conjTranspose_mul_J_add hX
   refine mem_of_hermitian_parts (key _ (isHermitian_add_conjTranspose X) ?_)
     (key _ (isHermitian_I_smul_sub_conjTranspose X) ?_)
   · rw [transpose_add, Matrix.add_mul, Matrix.mul_add]
@@ -515,6 +519,14 @@ theorem mem_lieAlgebra_compactSymplectic (X : Matrix (l ⊕ l) (l ⊕ l) ℂ) :
       Matrix.mul_sub, ← smul_add]
     rw [show X * J l ℂ - Xᴴ * J l ℂ + (J l ℂ * Xᵀ - J l ℂ * Xᴴᵀ) =
       (X * J l ℂ + J l ℂ * Xᵀ) - (Xᴴ * J l ℂ + J l ℂ * Xᴴᵀ) by abel, hX, h1, sub_zero, smul_zero]
+
+/-- **`Sp(N)` has normalized Hermitian generators**, `tr(T_a T_b) = δ_{ab}/2`. -/
+theorem exists_isColourBasis_compactSymplectic :
+    ∃ (m : ℕ) (T : Fin m → lieAlgebra (compactSymplecticHom l)),
+      (∀ a, (T a).val.IsHermitian) ∧ IsColourBasis T :=
+  exists_isColourBasis_of_conjTranspose_mem fun X hX ↦
+    (mem_lieAlgebra_compactSymplectic _).2
+      (conjTranspose_mul_J_add ((mem_lieAlgebra_compactSymplectic X).1 hX))
 
 /-! ### `Sp(N)` is connected -/
 

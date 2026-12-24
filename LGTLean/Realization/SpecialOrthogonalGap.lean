@@ -593,6 +593,14 @@ instance connectedSpace_specialOrthogonal : ConnectedSpace (specialOrthogonalGro
 
 /-! ### The gap for `SO(N)` -/
 
+/-- **`SO(N)` has normalized Hermitian generators**, `tr(T_a T_b) = δ_{ab}/2`. -/
+theorem exists_isColourBasis_specialOrthogonal :
+    ∃ (m : ℕ) (T : Fin m → lieAlgebra (specialOrthogonalHom n)),
+      (∀ a, (T a).val.IsHermitian) ∧ IsColourBasis T :=
+  exists_isColourBasis_of_conjTranspose_mem fun X hX ↦ by
+    rw [mem_lieAlgebra_specialOrthogonal] at hX ⊢
+    rw [← conjTranspose_transpose_eq_transpose_conjTranspose, hX, conjTranspose_neg]
+
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra (specialOrthogonalHom n)}
 
 /-- **The Casimir number of the defining representation of `SO(N)`** is `(N - 1)/4`. -/
