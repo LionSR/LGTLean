@@ -136,6 +136,7 @@ import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
 import LGTLean.Gauge.Conj
+import LGTLean.Gauge.CutPotential
 import LGTLean.Gauge.CycleDecomposition
 import LGTLean.Gauge.CyclicCover
 import LGTLean.Gauge.DiracSea
@@ -166,6 +167,7 @@ import LGTLean.Gauge.Lattices.HypercubicTermBalls
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.HypercubicTorusBridgeless
 import LGTLean.Gauge.Lattices.HypercubicTorusConnected
+import LGTLean.Gauge.Lattices.LevelCuts
 import LGTLean.Gauge.Lattices.OpenBridgeless
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
@@ -370,6 +372,7 @@ import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
+import LGTLean.Models.YangMills.CoulombLowerBound
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.CutoffSpectrum
 import LGTLean.Models.YangMills.CutoffStrongCoupling
@@ -395,9 +398,11 @@ import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalSpace
+import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaticCharges
@@ -518,6 +523,7 @@ import LGTLean.Net.MinMax
 import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
+import LGTLean.Net.ModulusTrial
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OperatorFlow
 import LGTLean.Net.OrthonormalCoordinateBasis
@@ -655,6 +661,7 @@ import LGTLean.Realization.CompactSymplecticGap
 import LGTLean.Realization.Compression
 import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.ConfigurationValue
+import LGTLean.Realization.ConjugateDerivative
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionCharge
