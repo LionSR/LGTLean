@@ -42,6 +42,10 @@ For a tridiagonal matrix with off-diagonal entries `a_n > 0`, the function
 `ℓ(n) = Σ_{m < n} 1 / a_m` has the required bound with `c = 2`, and its level sets are finite if
 `Σ 1 / a_n = ∞`.
 
+For matrices that are bounded from below, `|ℓ_j - ℓ_k|²` can take the place of `|ℓ_j - ℓ_k|`, and a
+quadratic growth is allowed: see `LGTLean/Net/SemiboundedSelfAdjoint.lean`. Without the bound from
+below a quadratic growth is not sufficient: see `LGTLean/Net/JacobiCounterexample.lean`.
+
 This file mentions no gauge theory and belongs in QICLean. The statements are not taken from a
 source.
 
@@ -107,6 +111,50 @@ theorem norm_toL2_cutoffMap_le (h1 : ∀ k, |χ k| ≤ 1) (ψ : ℓ²(κ, ℂ)) 
   rw [toL2_apply, repr_cutoffMap, norm_mul, Complex.norm_real]
   exact mul_le_of_le_one_left (norm_nonneg _) (h1 k)
 
+omit hχ in
+/-- Functions of finite support with values in `[-1, 1]` that tend to `1` pointwise tend to `1`
+strongly. -/
+theorem tendsto_toL2_cutoffMap {ι : Type*} {l : Filter ι} {χ : ι → κ → ℝ}
+    (hχ : ∀ i, (Function.support (χ i)).Finite) (h1 : ∀ i k, |χ i k| ≤ 1)
+    (hlim : ∀ k, Tendsto (fun i ↦ χ i k) l (𝓝 1)) (ψ : ℓ²(κ, ℂ)) :
+    Tendsto (fun i ↦ toL2 b (cutoffMap b (χ i) (hχ i) ψ)) l (𝓝 ψ) := by
+  have h2 : ∀ x : M, Tendsto (fun i ↦ toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) l
+      (𝓝 (toL2 b x)) := fun x ↦ by
+    simp only [cutoffMap_toL2]
+    induction b.mem_span x using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨k, rfl⟩ := hy
+      simp only [diagonalEnd_basis, map_smul]
+      have h3 := ((Complex.continuous_ofReal.tendsto 1).comp (hlim k)).smul_const (toL2 b (b k))
+      rwa [Complex.ofReal_one, one_smul] at h3
+    | zero => simp [tendsto_const_nhds]
+    | add y z _ _ hy hz => simpa only [map_add] using hy.add hz
+    | smul a y _ hy => simpa only [map_smul] using hy.const_smul a
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨x, hx⟩ := (denseRange_toL2 b).exists_dist_lt ψ (show 0 < ε / 3 by positivity)
+  filter_upwards [Metric.tendsto_nhds.mp (h2 x) (ε / 3) (by positivity)] with i hi
+  have h3 : dist (toL2 b (cutoffMap b (χ i) (hχ i) ψ))
+      (toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) ≤ dist ψ (toL2 b x) := by
+    rw [dist_eq_norm, dist_eq_norm, ← map_sub, ← map_sub]
+    exact norm_toL2_cutoffMap_le (hχ i) (h1 i) _
+  have h4 := dist_triangle4 (toL2 b (cutoffMap b (χ i) (hχ i) ψ))
+    (toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) (toL2 b x) ψ
+  rw [dist_comm (toL2 b x) ψ] at h4
+  linarith
+
+/-- A linear map after the product with a function of finite support is continuous. -/
+theorem continuous_map_cutoffMap {N : Type*} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
+    [ContinuousAdd N] [ContinuousSMul ℂ N] (L : M →ₗ[ℂ] N) :
+    Continuous fun ψ ↦ L (cutoffMap b χ hχ ψ) := by
+  have h : ∀ ψ : ℓ²(κ, ℂ), L (cutoffMap b χ hχ ψ) =
+      ∑ k ∈ hχ.toFinset, ((χ k : ℂ) * lp.evalCLM ℂ (fun _ : κ ↦ ℂ) 2 k ψ) • L (b k) := fun ψ ↦ by
+    change L (∑ k ∈ hχ.toFinset, ((χ k : ℂ) * ψ k) • b k) = _
+    simp only [map_sum, map_smul]
+    rfl
+  simp only [h]
+  fun_prop
+
 /-- **Essential self-adjointness from cutoffs that are functions of the configuration.** Let `χ_i`
 be functions of finite support with values in `[-1, 1]` that tend to `1` pointwise, and let the
 commutators of `H` with them be bounded by `C_i → 0`. Then the closure of `H` is self-adjoint. -/
@@ -119,31 +167,7 @@ theorem isSelfAdjoint_closure_of_diagonal_cutoffs {H : Module.End ℂ M}
   refine isSelfAdjoint_closure_of_cutoffs (denseRange_toL2 b)
     (fun x y ↦ by rw [inner_toL2, inner_toL2, hH]) (fun i ↦ cutoffMap b (χ i) (hχ i))
     (fun i ↦ inner_cutoffMap (hχ i)) (fun ψ ↦ ?_) hC fun i x ↦ ?_
-  · -- strong convergence, first on the finite combinations
-    have h2 : ∀ x : M, Tendsto (fun i ↦ toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) l
-        (𝓝 (toL2 b x)) := fun x ↦ by
-      simp only [cutoffMap_toL2]
-      induction b.mem_span x using Submodule.span_induction with
-      | mem y hy =>
-        obtain ⟨k, rfl⟩ := hy
-        simp only [diagonalEnd_basis, map_smul]
-        have h3 := ((Complex.continuous_ofReal.tendsto 1).comp (hlim k)).smul_const (toL2 b (b k))
-        rwa [Complex.ofReal_one, one_smul] at h3
-      | zero => simp
-      | add y z _ _ hy hz => simpa only [map_add] using hy.add hz
-      | smul a y _ hy => simpa only [map_smul] using hy.const_smul a
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    obtain ⟨x, hx⟩ := (denseRange_toL2 b).exists_dist_lt ψ (show 0 < ε / 3 by positivity)
-    filter_upwards [Metric.tendsto_nhds.mp (h2 x) (ε / 3) (by positivity)] with i hi
-    have h3 : dist (toL2 b (cutoffMap b (χ i) (hχ i) ψ))
-        (toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) ≤ dist ψ (toL2 b x) := by
-      rw [dist_eq_norm, dist_eq_norm, ← map_sub, ← map_sub]
-      exact norm_toL2_cutoffMap_le (hχ i) (h1 i) _
-    have h4 := dist_triangle4 (toL2 b (cutoffMap b (χ i) (hχ i) ψ))
-      (toL2 b (cutoffMap b (χ i) (hχ i) (toL2 b x))) (toL2 b x) ψ
-    rw [dist_comm (toL2 b x) ψ] at h4
-    linarith
+  · exact tendsto_toL2_cutoffMap hχ h1 hlim ψ
   · rw [cutoffMap_toL2, cutoffMap_toL2, ← map_sub]
     exact hcomm i x
 
@@ -275,6 +299,51 @@ private theorem abs_ramp_sub_le {n : ℝ} (hn : 0 < n) (t t' : ℝ) :
   rw [sub_self, abs_zero, sub_sub_sub_cancel_left, ← sub_div, abs_div, abs_of_pos hn]
   exact max_le (div_nonneg (abs_nonneg _) hn.le) le_rfl
 
+/-- **Cutoffs from a length function.** Let `ℓ` be a function of the blocks with finitely many
+configurations below every level in each component. There are functions `χ_i` of the blocks with
+values in `[-1, 1]` and finite support in the configurations that tend to `1` pointwise, with
+`|χ_i β - χ_i β'| ≤ |ℓ β' - ℓ β| / (n + 1)` for blocks in the same component. Here `n` is the first
+part of the index `i`, which tends to infinity. -/
+theorem exists_cutoffs_of_length {Γ : Type*} (comp : B → Γ) (ℓ : B → ℝ)
+    (hfin : ∀ γ R, {k | comp (π k) = γ ∧ ℓ (π k) ≤ R}.Finite) :
+    ∃ χ : ℕ × Finset Γ → B → ℝ, (∀ i, (Function.support fun k ↦ χ i (π k)).Finite) ∧
+      (∀ i β, |χ i β| ≤ 1) ∧ (∀ β, Tendsto (fun i ↦ χ i β) atTop (𝓝 1)) ∧
+      ∀ i β' β, comp β' = comp β → |χ i β - χ i β'| ≤ |ℓ β' - ℓ β| / (i.1 + 1) := by
+  classical
+  have hn : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n ↦ by positivity
+  refine ⟨fun i β ↦ if comp β ∈ i.2 then ramp (i.1 + 1) (ℓ β) else 0, fun i ↦ ?_, fun i β ↦ ?_,
+    fun β ↦ ?_, fun i β' β h ↦ ?_⟩
+  · refine (i.2.finite_toSet.biUnion fun γ _ ↦ hfin γ (2 * (i.1 + 1))).subset fun k hk ↦ ?_
+    simp only [Function.mem_support, ne_eq, ite_eq_right_iff, Classical.not_imp] at hk
+    refine Set.mem_biUnion hk.1 ⟨rfl, ?_⟩
+    by_contra! h1
+    refine hk.2 (max_eq_right ((min_le_right _ _).trans ?_))
+    rw [sub_nonpos, le_div_iff₀ (hn _)]
+    exact h1.le
+  · dsimp only
+    split_ifs
+    · exact abs_ramp_le _ _
+    · simp
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop (⌈ℓ β⌉₊, {comp β})] with i hi
+    have h1 : ℓ β ≤ i.1 + 1 :=
+      (Nat.le_ceil _).trans ((Nat.cast_le.mpr hi.1).trans (by linarith))
+    rw [ite_eq_left (hi.2 (Finset.mem_singleton_self _)), ramp, min_eq_left,
+      max_eq_left zero_le_one]
+    have h2 : ℓ β / (i.1 + 1) ≤ 1 := (div_le_one (hn _)).mpr h1
+    linarith
+  · simp only [h]
+    split_ifs
+    · exact abs_ramp_sub_le (hn _) _ _
+    · rw [sub_self, abs_zero]
+      exact div_nonneg (abs_nonneg _) (hn _).le
+
+theorem tendsto_div_fst_add_one {Γ : Type*} (c : ℝ) :
+    Tendsto (fun i : ℕ × Finset Γ ↦ c / ((i.1 : ℝ) + 1)) atTop (𝓝 0) :=
+  (tendsto_const_nhds.div_atTop
+    (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)).comp
+      (tendsto_fst (g := (atTop : Filter (Finset Γ))) |>.mono_left prod_atTop_atTop_eq.ge)
+
 variable {H : Module.End ℂ M} (hH : ∀ x y, basisInner b (H x) y = basisInner b x (H y))
   {Γ : Type*} (comp : B → Γ) {a : B → B → ℝ} (ha0 : ∀ β' β, 0 ≤ a β' β)
   (hsymm : ∀ β' β, a β' β = a β β')
@@ -293,35 +362,11 @@ theorem isSelfAdjoint_closure_of_blockLength (ℓ : B → ℝ)
     (hsum : ∀ β (s : Finset B), ∑ β' ∈ s, a β' β * |ℓ β' - ℓ β| ≤ c) :
     IsSelfAdjoint (operatorOn (toL2 b) H).closure := by
   classical
-  set χ : ℕ × Finset Γ → B → ℝ := fun i β ↦
-    if comp β ∈ i.2 then ramp (i.1 + 1) (ℓ β) else 0 with hχ
+  obtain ⟨χ, hsupp, h1, hlim, hlip⟩ := exists_cutoffs_of_length π comp ℓ hfin
   have hn : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n ↦ by positivity
   refine isSelfAdjoint_closure_of_diagonal_cutoffs hH (l := atTop) (χ := fun i k ↦ χ i (π k))
-    (fun i ↦ ?_) (fun i k ↦ ?_) (fun k ↦ ?_) (C := fun i ↦ max c 0 / ((i.1 : ℝ) + 1)) ?_
-    fun i ↦ ?_
-  · refine (i.2.finite_toSet.biUnion fun γ _ ↦ hfin γ (2 * (i.1 + 1))).subset fun k hk ↦ ?_
-    simp only [hχ, Function.mem_support, ne_eq, ite_eq_right_iff, Classical.not_imp] at hk
-    refine Set.mem_biUnion hk.1 ⟨rfl, ?_⟩
-    by_contra! h1
-    refine hk.2 (max_eq_right ((min_le_right _ _).trans ?_))
-    rw [sub_nonpos, le_div_iff₀ (hn _)]
-    exact h1.le
-  · simp only [hχ]
-    split_ifs
-    · exact abs_ramp_le _ _
-    · simp
-  · refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop (⌈ℓ (π k)⌉₊, {comp (π k)})] with i hi
-    have h1 : ℓ (π k) ≤ i.1 + 1 :=
-      (Nat.le_ceil _).trans ((Nat.cast_le.mpr hi.1).trans (by linarith))
-    simp only [hχ]
-    rw [ite_eq_left (hi.2 (Finset.mem_singleton_self _)), ramp, min_eq_left,
-      max_eq_left zero_le_one]
-    have h2 : ℓ (π k) / (i.1 + 1) ≤ 1 := (div_le_one (hn _)).mpr h1
-    linarith
-  · exact (tendsto_const_nhds.div_atTop
-      (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)).comp
-        (tendsto_fst (g := (atTop : Filter (Finset Γ))) |>.mono_left prod_atTop_atTop_eq.ge)
+    hsupp (fun i k ↦ h1 i (π k)) (fun k ↦ hlim (π k)) (C := fun i ↦ max c 0 / ((i.1 : ℝ) + 1))
+    (tendsto_div_fst_add_one _) fun i ↦ ?_
   · -- the Schur test for the commutator
     have hw : ∀ β (s : Finset B), ∑ β' ∈ s, a β' β * |ℓ β' - ℓ β| / (i.1 + 1) ≤
         max c 0 / (i.1 + 1) := fun β s ↦ by
@@ -346,19 +391,14 @@ theorem isSelfAdjoint_closure_of_blockLength (ℓ : B → ℝ)
       · rw [h0, zero_mul] at h2
         rw [h0, zero_mul, zero_div, zero_mul]
         exact (mul_nonpos_of_nonneg_of_nonpos (abs_nonneg _) h2)
-      have h3 : |χ i β - χ i β'| ≤ |ℓ β' - ℓ β| / (i.1 + 1) := by
-        simp only [hχ, hcomp β' β h0]
-        split_ifs
-        · exact abs_ramp_sub_le (hn _) _ _
-        · rw [sub_self, abs_zero]
-          exact div_nonneg (abs_nonneg _) (hn _).le
+      have h3 := hlip i β' β (hcomp β' β h0)
       calc _ ≤ |ℓ β' - ℓ β| / (i.1 + 1) * (a β' β * ‖toL2 b (blockPart b π β x)‖) := by gcongr
         _ = _ := by ring
     · refine le_of_eq_of_le (Finset.sum_congr rfl fun β _ ↦ ?_) (hw β' s)
       rw [hsymm, abs_sub_comm]
 
 /-- The logarithm is a length function for a linear growth. -/
-private theorem abs_log_sub_log_le {x y d : ℝ} (hx : 1 ≤ x) (hy : 1 ≤ y) (h : |y - x| ≤ d) :
+theorem abs_log_sub_log_le {x y d : ℝ} (hx : 1 ≤ x) (hy : 1 ≤ y) (h : |y - x| ≤ d) :
     |Real.log y - Real.log x| ≤ d * (1 + d) / x := by
   have hx0 : 0 < x := by linarith
   have hy0 : 0 < y := by linarith
@@ -482,19 +522,18 @@ theorem isSelfAdjoint_closure_of_linear (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
     (fun j k h ↦ hcomp k j (norm_ne_zero_iff.mp h)) K hK hfin
     (fun j k h ↦ hd k j (norm_ne_zero_iff.mp h)) hsum
 
-include hH in
 omit hcomp in
-/-- **A diagonal operator plus monomial operators of linear growth is essentially self-adjoint.**
-Let `H b_k = ω_k b_k + Σ_j a_j(k) b_{σ_j k}` be symmetric, with finitely many `j`. Let `K ≥ 1` be a
-function of the configurations with finite level sets in each component. If `a_j(k) ≠ 0` only for
-`σ_j k` in the component of `k` with `|K(σ_j k) - K(k)| ≤ d`, and `Σ_j |a_j(k)| ≤ c K(k)`, then the
-closure of `H` is self-adjoint. The function `ω` is arbitrary. -/
-theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {a : ι → κ → ℂ}
+/-- The matrix elements of a diagonal operator plus finitely many monomial operators. If
+`a_j(k) ≠ 0` only for `σ_j k` in the component of `k` with `|K(σ_j k) - K(k)| ≤ d`, then all matrix
+elements connect configurations with these properties, and the sum of the moduli of the off-diagonal
+elements in a column is at most `Σ_j |a_j(k)|`. -/
+theorem entries_of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {a : ι → κ → ℂ}
     {σ : ι → κ → κ} (hHb : ∀ k, H (b k) = ω k • b k + ∑ i, a i k • b (σ i k))
-    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
-    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {c d : ℝ}
-    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d) (hsum : ∀ k, ∑ i, ‖a i k‖ ≤ c * K k) :
-    IsSelfAdjoint (operatorOn (toL2 b) H).closure := by
+    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) {K : κ → ℝ} {d : ℝ}
+    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d) :
+    (∀ k j, b.repr (H (b k)) j ≠ 0 → comp j = comp k) ∧
+      (∀ k j, b.repr (H (b k)) j ≠ 0 → |K j - K k| ≤ |d|) ∧
+      ∀ k (s : Finset κ), k ∉ s → ∑ j ∈ s, ‖b.repr (H (b k)) j‖ ≤ ∑ i, ‖a i k‖ := by
   classical
   have h1 : ∀ k j, j ≠ k → b.repr (H (b k)) j = ∑ i, if σ i k = j then a i k else 0 :=
     fun k j h ↦ by
@@ -509,8 +548,7 @@ theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ �
       obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h0
       rw [ne_eq, ite_eq_right_iff, Classical.not_imp] at hi
       exact ⟨i, hi.2, hi.1⟩
-  refine isSelfAdjoint_closure_of_linear hH comp (fun k j h ↦ ?_) K hK hfin (c := c) (d := |d|)
-    (fun k j h ↦ ?_) fun k s hk ↦ ?_
+  refine ⟨fun k j h ↦ ?_, fun k j h ↦ ?_, fun k s hk ↦ ?_⟩
   · rcases eq_or_ne j k with rfl | hj
     · rfl
     · obtain ⟨i, hi, rfl⟩ := h2 k j hj h
@@ -519,8 +557,7 @@ theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ �
     · simp
     · obtain ⟨i, hi, rfl⟩ := h2 k j hj h
       exact (hd i k hi).trans (le_abs_self d)
-  · refine le_trans ?_ (hsum k)
-    calc _ ≤ ∑ j ∈ s, ∑ i, if σ i k = j then ‖a i k‖ else 0 :=
+  · calc _ ≤ ∑ j ∈ s, ∑ i, if σ i k = j then ‖a i k‖ else 0 :=
           Finset.sum_le_sum fun j hj ↦ by
             rw [h1 k j fun h ↦ hk (h ▸ hj)]
             refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_)
@@ -533,20 +570,39 @@ theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ �
           · rfl
           · exact norm_nonneg _
 
-/-- **A real diagonal operator plus adjoint pairs of monomial operators of linear growth is
-essentially self-adjoint.** Let `H = ω + Σ_j (A_j + A_j†)` with finitely many `j`, `ω` any real
-function of the configurations, and `A_j b_k = a_j(k) b_{σ_j k}`. Let `K ≥ 1` be a function of the
-configurations with finite level sets in each component, and let, for every `j`, `A_j` preserve the
-components, change `K` by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)`. Then the closure of `H` is
-self-adjoint. No condition relates `ω` to the other terms. -/
-theorem isSelfAdjoint_closure_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → ℝ}
+include hH in
+omit hcomp in
+/-- **A diagonal operator plus monomial operators of linear growth is essentially self-adjoint.**
+Let `H b_k = ω_k b_k + Σ_j a_j(k) b_{σ_j k}` be symmetric, with finitely many `j`. Let `K ≥ 1` be a
+function of the configurations with finite level sets in each component. If `a_j(k) ≠ 0` only for
+`σ_j k` in the component of `k` with `|K(σ_j k) - K(k)| ≤ d`, and `Σ_j |a_j(k)| ≤ c K(k)`, then the
+closure of `H` is self-adjoint. The function `ω` is arbitrary. -/
+theorem isSelfAdjoint_closure_of_monomials {ι : Type*} [Fintype ι] {ω : κ → ℂ} {a : ι → κ → ℂ}
+    {σ : ι → κ → κ} (hHb : ∀ k, H (b k) = ω k • b k + ∑ i, a i k • b (σ i k))
+    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
+    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {c d : ℝ}
+    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d) (hsum : ∀ k, ∑ i, ‖a i k‖ ≤ c * K k) :
+    IsSelfAdjoint (operatorOn (toL2 b) H).closure := by
+  obtain ⟨h1, h2, h3⟩ := entries_of_monomials comp hHb hcomp hd
+  exact isSelfAdjoint_closure_of_linear hH comp h1 K hK hfin h2 fun k s hk ↦
+    (h3 k s hk).trans (hsum k)
+
+/-- **The matrix elements of a real diagonal operator plus adjoint pairs of monomial operators**
+`H = ω + Σ_j (A_j + A_j†)`, with `A_j b_k = a_j(k) b_{σ_j k}`, for a function `K ≥ 1` of the
+configurations that `A_j` changes by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)^m`. The matrix is
+Hermitian, connects configurations in the same component with bounded differences of `K`, and the
+sum of the moduli of the off-diagonal elements in the column `k` is at most `C K(k)^m`. -/
+theorem exists_entries_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → ℝ}
     {A A' : ι → Module.End ℂ M} {a a' : ι → κ → ℂ} {σ σ' : ι → κ → κ}
     (h : ∀ i, IsAdjointPair b (A i) (A' i) (a i) (a' i) (σ i) (σ' i))
-    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
-    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {c d : ι → ℝ}
-    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i) (hc : ∀ i k, ‖a i k‖ ≤ c i * K k) :
-    IsSelfAdjoint (operatorOn (toL2 b)
-      (diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A i + A' i))).closure := by
+    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) {K : κ → ℝ} (hK : ∀ k, 1 ≤ K k)
+    {c d : ι → ℝ} (m : ℕ) (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i)
+    (hc : ∀ i k, ‖a i k‖ ≤ c i * K k ^ m) (hH : H = diagonalEnd b (fun k ↦ (ω k : ℂ)) +
+      ∑ i, (A i + A' i)) :
+    (∀ x y, basisInner b (H x) y = basisInner b x (H y)) ∧
+      (∀ k j, b.repr (H (b k)) j ≠ 0 → comp j = comp k) ∧
+      ∃ C D : ℝ, (∀ k j, b.repr (H (b k)) j ≠ 0 → |K j - K k| ≤ D) ∧
+        ∀ k (s : Finset κ), k ∉ s → ∑ j ∈ s, ‖b.repr (H (b k)) j‖ ≤ C * K k ^ m := by
   have hD : IsAdjointPair b (diagonalEnd b fun k ↦ (ω k : ℂ)) (diagonalEnd b fun k ↦ (ω k : ℂ))
       (fun k ↦ (ω k : ℂ)) (fun k ↦ (ω k : ℂ)) id id :=
     ⟨diagonalEnd_basis _, diagonalEnd_basis _, fun k _ ↦ ⟨rfl, (Complex.conj_ofReal _).symm⟩,
@@ -565,14 +621,28 @@ theorem isSelfAdjoint_closure_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ
     rintro (i | i) <;>
       exact (le_abs_self _).trans (Finset.single_le_sum (f := fun i ↦ |d i|)
         (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i))
-  refine isSelfAdjoint_closure_of_monomials (fun x y ↦ ?_) comp (ω := fun k ↦ (ω k : ℂ))
-    (a := Sum.elim a a') (σ := Sum.elim σ σ') (fun k ↦ ?_) ?_ K hK hfin (d := ∑ i, |d i|)
-    (c := ∑ i, |c i| + ∑ i, |c i| * (1 + |d i|)) ?_ fun k ↦ ?_
-  · rw [LinearMap.add_apply, LinearMap.add_apply, map_add, map_add, LinearMap.add_apply,
-      hD.basisInner_apply]
-    simp only [LinearMap.sum_apply, map_sum]
-    exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ (h i).basisInner_add_apply x y)
-  · rw [LinearMap.add_apply, diagonalEnd_basis, LinearMap.sum_apply, Fintype.sum_sum_type,
+  have h3 := entries_of_monomials (H := H) (b := b) comp (ω := fun k ↦ (ω k : ℂ))
+    (a := Sum.elim a a') (σ := Sum.elim σ σ') (fun k ↦ ?_) ?_ (K := K) (d := ∑ i, |d i|) ?_
+  · refine ⟨fun x y ↦ ?_, h3.1, ∑ i, |c i| + ∑ i, |c i| * (1 + |d i|) ^ m, _, h3.2.1,
+      fun k s hk ↦ (h3.2.2 k s hk).trans ?_⟩
+    · rw [hH, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add, LinearMap.add_apply,
+        hD.basisInner_apply]
+      simp only [LinearMap.sum_apply, map_sum]
+      exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ (h i).basisInner_add_apply x y)
+    · rw [Fintype.sum_sum_type, add_mul, Finset.sum_mul, Finset.sum_mul]
+      refine add_le_add (Finset.sum_le_sum fun i _ ↦ ?_) (Finset.sum_le_sum fun i _ ↦ ?_)
+      · exact (hc i k).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (pow_pos (hK0 k) m).le)
+      · change ‖a' i k‖ ≤ _
+        by_cases hk : a' i k = 0
+        · rw [hk, norm_zero]
+          exact mul_nonneg (by positivity) (pow_pos (hK0 k) m).le
+        have h3 : K (σ' i k) ≤ (1 + |d i|) * K k := by
+          have h4 := (le_abs_self _).trans ((h2 i k hk).trans (le_abs_self _))
+          nlinarith [mul_le_mul_of_nonneg_left (hK k) (abs_nonneg (d i))]
+        rw [← (h1 i k hk).2.2, mul_assoc, ← mul_pow]
+        exact (hc i _).trans (mul_le_mul (le_abs_self _) (pow_le_pow_left₀ (hK0 _).le h3 m)
+          (pow_pos (hK0 _) m).le (abs_nonneg _))
+  · rw [hH, LinearMap.add_apply, diagonalEnd_basis, LinearMap.sum_apply, Fintype.sum_sum_type,
       ← Finset.sum_add_distrib]
     exact congrArg _ (Finset.sum_congr rfl fun i _ ↦
       congrArg₂ (· + ·) ((h i).left k) ((h i).right k))
@@ -583,18 +653,25 @@ theorem isSelfAdjoint_closure_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ
   · rintro (i | i) k hk
     · exact (hd i k hk).trans (hle (.inl i))
     · exact (h2 i k hk).trans (hle (.inr i))
-  · rw [Fintype.sum_sum_type, add_mul, Finset.sum_mul, Finset.sum_mul]
-    refine add_le_add (Finset.sum_le_sum fun i _ ↦ ?_) (Finset.sum_le_sum fun i _ ↦ ?_)
-    · exact (hc i k).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (hK0 k).le)
-    · change ‖a' i k‖ ≤ _
-      by_cases hk : a' i k = 0
-      · rw [hk, norm_zero]
-        exact mul_nonneg (by positivity) (hK0 k).le
-      have h3 : K (σ' i k) ≤ (1 + |d i|) * K k := by
-        have h4 := (le_abs_self _).trans ((h2 i k hk).trans (le_abs_self _))
-        nlinarith [mul_le_mul_of_nonneg_left (hK k) (abs_nonneg (d i))]
-      rw [← (h1 i k hk).2.2, mul_assoc]
-      exact (hc i _).trans (mul_le_mul (le_abs_self _) h3 (hK0 _).le (abs_nonneg _))
+
+/-- **A real diagonal operator plus adjoint pairs of monomial operators of linear growth is
+essentially self-adjoint.** Let `H = ω + Σ_j (A_j + A_j†)` with finitely many `j`, `ω` any real
+function of the configurations, and `A_j b_k = a_j(k) b_{σ_j k}`. Let `K ≥ 1` be a function of the
+configurations with finite level sets in each component, and let, for every `j`, `A_j` preserve the
+components, change `K` by at most `d_j`, and `|a_j(k)| ≤ c_j K(k)`. Then the closure of `H` is
+self-adjoint. No condition relates `ω` to the other terms. -/
+theorem isSelfAdjoint_closure_of_adjointPairs {ι : Type*} [Fintype ι] {ω : κ → ℝ}
+    {A A' : ι → Module.End ℂ M} {a a' : ι → κ → ℂ} {σ σ' : ι → κ → κ}
+    (h : ∀ i, IsAdjointPair b (A i) (A' i) (a i) (a' i) (σ i) (σ' i))
+    (hcomp : ∀ i k, a i k ≠ 0 → comp (σ i k) = comp k) (K : κ → ℝ) (hK : ∀ k, 1 ≤ K k)
+    (hfin : ∀ γ R, {k | comp k = γ ∧ K k ≤ R}.Finite) {c d : ι → ℝ}
+    (hd : ∀ i k, a i k ≠ 0 → |K (σ i k) - K k| ≤ d i) (hc : ∀ i k, ‖a i k‖ ≤ c i * K k) :
+    IsSelfAdjoint (operatorOn (toL2 b)
+      (diagonalEnd b (fun k ↦ (ω k : ℂ)) + ∑ i, (A i + A' i))).closure := by
+  obtain ⟨h1, h2, C, D, h3, h4⟩ := exists_entries_of_adjointPairs comp h hcomp hK 1 hd
+    (fun i k ↦ by rw [pow_one]; exact hc i k) rfl
+  exact isSelfAdjoint_closure_of_linear h1 comp h2 K hK hfin h3
+    fun k s hk ↦ (h4 k s hk).trans_eq (by rw [pow_one])
 
 end Entries
 
