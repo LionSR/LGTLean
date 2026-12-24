@@ -426,17 +426,18 @@ commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts wi
 exponentials `e^{-iuH_k}` (self-adjoint parts in a C*-algebra, for instance), a relation
 `r` such that local terms that are not related commute, and bounds `‖[f_a, f_b]‖ ≤ ν a b` for the
 related pairs with `a` in an earlier part than `b`,
-`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`. This is `Firstorder` of arXiv:1804.02082
-(lines 536–541) for the splitting `Trott` (line 560). -/
+`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`, for the parts applied in any order `σ`.
+This is `Firstorder` of arXiv:1804.02082 (lines 536–541) for the splitting `Trott` (line 560). -/
 theorem norm_exp_sub_trotter_fermionic_le {ν : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → ℝ}
     (hν : ∀ a b, splitGroup cls a < splitGroup cls b → r a b →
-      ‖⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆‖ ≤ ν a b) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+      ‖⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆‖ ≤ ν a b) (σ : Equiv.Perm (Fin (q + 3)))
+    (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
-        trotter (K.fermionicParts τ grp cls) t N‖ ≤
+        trotter (K.fermionicParts τ grp cls ∘ σ) t N‖ ≤
       t ^ 2 / (2 * N) * ∑ a, ∑ b with splitGroup cls a < splitGroup cls b ∧ r a b, ν a b := by
   rw [← K.sum_splitTerm τ grp cls, ← sum_filter_splitTerm]
   exact norm_exp_sub_trotter_le_of_local _ _ r hr
-    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν t hN
+    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν σ t hN
 
 /-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local nested
 commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts with contractive

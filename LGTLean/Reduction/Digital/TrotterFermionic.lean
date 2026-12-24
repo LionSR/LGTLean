@@ -339,12 +339,12 @@ include hb hHB hHE hHM hE hB hμ hlam
 /-- **The first-order Trotter error of the fermionic Kogut–Susskind Hamiltonian with unitary
 bonds**: `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) (2 β ε Σ_p #p + 2 ε λ d_U Σ_l #l + 2 M λ d_U #L +
 λ² d_U #{(l, l') : l' in a later class than l and meeting it})`, with `#p` and `#l` the numbers of
-links of a plaquette and of a bond. The constants are those of arXiv:1804.02082, lines 1120, 1136,
-1143 and 1150. -/
-theorem norm_exp_sub_trotter_fermionic_le_unitaryBond {q : ℕ} (cls : L → Fin q) (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+links of a plaquette and of a bond, for the parts applied in any order `σ`. The constants are those
+of arXiv:1804.02082, lines 1120, 1136, 1143 and 1150. -/
+theorem norm_exp_sub_trotter_fermionic_le_unitaryBond {q : ℕ} (cls : L → Fin q)
+    (σ : Equiv.Perm (Fin (q + 3))) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
-        trotter (K.fermionicParts τ grp cls) t N‖ ≤
+        trotter (K.fermionicParts τ grp cls ∘ σ) t N‖ ≤
       t ^ 2 / (2 * N) *
         (2 * β * ε * ∑ p, ((K.plaquette p).2.links.card : ℝ) +
           2 * ε * (lam * Fintype.card n) * ∑ l, ((K.bondLinks grp l).card : ℝ) +
@@ -353,7 +353,7 @@ theorem norm_exp_sub_trotter_fermionic_le_unitaryBond {q : ℕ} (cls : L → Fin
             ¬Disjoint (bond l).verts (bond l').verts).card : ℝ)) := by
   refine (K.norm_exp_sub_trotter_fermionic_le τ grp cls _ (fun _ _ ↦ hb.commute_splitTerm)
     (fun k ↦ norm_exp_neg_I_smul_le_one (hb.isSelfAdjoint_fermionicParts cls hHB hHE hHM k))
-    (hb.norm_lie_splitTerm_le hE hB hμ hlam cls) t hN).trans_eq ?_
+    (hb.norm_lie_splitTerm_le hE hB hμ hlam cls) σ t hN).trans_eq ?_
   have h2 : ∀ l, (bond l).verts.card = 2 := fun l ↦ Finset.card_pair (bond l).src_ne_dst
   rw [sum_commutatorWeight]
   simp only [h2, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -495,15 +495,16 @@ the `2d` classes of links be matchings, as on a hypercubic lattice in `d` dimens
 or open boundary conditions. Then `‖𝒰(t) - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ ε d_U +
 M λ d_U + (2d - 1)/2 λ² d_U)` with `𝒩_links` the number of links. arXiv:1804.02082,
 lines 567–573, with the gauge–matter constant `(2d - 1)/2` in place of the printed
-`(2d - 1)/4`. -/
-theorem norm_exp_sub_trotter_fermionic_le_closedForm (t : ℝ) {N : ℕ} (hN : 0 < N) :
+`(2d - 1)/4`. The parts may be applied in any order `σ`. -/
+theorem norm_exp_sub_trotter_fermionic_le_closedForm (σ : Equiv.Perm (Fin (2 * d + 3))) (t : ℝ)
+    {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
-        trotter (K.fermionicParts τ grp cls) t N‖ ≤
+        trotter (K.fermionicParts τ grp cls ∘ σ) t N‖ ≤
       t ^ 2 * Fintype.card E / N *
         (4 * (d - 1) * ε * β + lam * ε * Fintype.card n + M * lam * Fintype.card n +
           (2 * d - 1) / 2 * lam ^ 2 * Fintype.card n) := by
-  refine (norm_exp_sub_trotter_fermionic_le_unitaryBond hb hHB hHE hHM hE hB hμ hlam cls t
-    hN).trans ?_
+  refine (norm_exp_sub_trotter_fermionic_le_unitaryBond hb hHB hHE hHM hE hB hμ hlam cls σ
+    t hN).trans ?_
   simp only [hbl, hlinks, Finset.card_singleton, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   have h1 := mul_le_mul_of_nonneg_left

@@ -235,13 +235,15 @@ include hc hH
 /-- **The first-order Trotter error of a sum of local terms.** Let the terms `f a` be grouped into
 parts `H_k = ∑_{grp a = k} f a` with contractive exponentials `e^{-iuH_k}` and let `f a` and `f b`
 commute unless `r a b`. If `‖[f a, f b]‖ ≤ ν a b` whenever `a` lies in an earlier part than `b`,
-then `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_a ∑_{b > a, r a b} ν a b`. This is `Firstorder` of
-arXiv:1804.02082 (lines 532–541), with every commutator replaced by the sum of the local ones. -/
+then `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_a ∑_{b > a, r a b} ν a b`, for the parts applied in any order
+`σ`. This is `Firstorder` of arXiv:1804.02082 (lines 532–541), with every commutator replaced by
+the sum of the local ones. -/
 theorem norm_exp_sub_trotter_le_of_local {ν : T → T → ℝ}
-    (hν : ∀ a b, grp a < grp b → r a b → ‖⁅f a, f b⁆‖ ≤ ν a b) (t : ℝ) {N : ℕ} (hN : 0 < N) :
-    ‖exp ((-Complex.I * t) • ∑ a, f a) - trotter (fun k ↦ ∑ a with grp a = k, f a) t N‖ ≤
+    (hν : ∀ a b, grp a < grp b → r a b → ‖⁅f a, f b⁆‖ ≤ ν a b) (σ : Equiv.Perm (Fin p)) (t : ℝ)
+    {N : ℕ} (hN : 0 < N) :
+    ‖exp ((-Complex.I * t) • ∑ a, f a) - trotter ((fun k ↦ ∑ a with grp a = k, f a) ∘ σ) t N‖ ≤
       t ^ 2 / (2 * N) * ∑ a, ∑ b with grp a < grp b ∧ r a b, ν a b := by
-  have h := norm_exp_sub_trotter_le (fun k ↦ ∑ a with grp a = k, f a) hH t hN
+  have h := norm_exp_sub_trotter_perm_le (fun k ↦ ∑ a with grp a = k, f a) hH σ t hN
   rw [Finset.sum_fiberwise] at h
   refine h.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   rw [← Finset.sum_fiberwise Finset.univ grp]

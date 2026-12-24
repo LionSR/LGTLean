@@ -1,7 +1,10 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
+import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodEffective
@@ -58,6 +61,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
@@ -104,6 +108,7 @@ import LGTLean.Gauge.LatticeIsoConfig
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Leafless
+import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenBridgeless
@@ -123,6 +128,7 @@ import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkMatter
+import LGTLean.Gauge.LinkPhase
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterFactor
@@ -146,6 +152,7 @@ import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
 import LGTLean.Models.FiniteGroupFermion.GaussProtectionHypercubic
+import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
@@ -192,6 +199,7 @@ import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
+import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
 import LGTLean.Models.PureGauge.QuantumDoubleSurface
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
 import LGTLean.Models.PureGauge.Ring
@@ -201,6 +209,7 @@ import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
+import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
@@ -410,6 +419,7 @@ import LGTLean.Realization.GroupElementUnitary
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.ProductL2
@@ -447,11 +457,14 @@ import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.SiteResolution
+import LGTLean.Reduction.Digital.ControlledGaugeMatter
+import LGTLean.Reduction.Digital.FockExp
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
 import LGTLean.Reduction.Digital.Hermitian
 import LGTLean.Reduction.Digital.LinkEntries
+import LGTLean.Reduction.Digital.HypercubicStep
 import LGTLean.Reduction.Digital.Magnetic
 import LGTLean.Reduction.Digital.PhaseCancellation
 import LGTLean.Reduction.Digital.PhaseCancellationTorus
@@ -487,6 +500,8 @@ import LGTLean.Reduction.FermionElimination.Global
 import LGTLean.Reduction.FermionElimination.GlobalTerms
 import LGTLean.Reduction.FermionElimination.HardCore
 import LGTLean.Reduction.FermionElimination.HardCoreIntertwiner
+import LGTLean.Reduction.FermionElimination.HypercubicHamiltonian
+import LGTLean.Reduction.FermionElimination.HypercubicOrder
 import LGTLean.Reduction.FermionElimination.LeftDownTerms
 import LGTLean.Reduction.FermionElimination.LocalFermion
 import LGTLean.Reduction.FermionElimination.MajoranaVacuum
@@ -506,6 +521,7 @@ import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.FermionElimination.Z2Equivalence
 import LGTLean.Reduction.FermionElimination.Z2GaugeRange
 import LGTLean.Reduction.FermionElimination.Z2Gauss
+import LGTLean.Reduction.FermionElimination.Z2HypercubicSectors
 import LGTLean.Reduction.FermionElimination.Z2LoopBasis
 import LGTLean.Reduction.FermionElimination.Z2Loops
 import LGTLean.Reduction.FermionElimination.Z2OpenLattice
@@ -516,6 +532,7 @@ import LGTLean.Reduction.FermionElimination.RectangularTorusOrder
 import LGTLean.Reduction.FermionElimination.Z2Phase
 import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
+import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GaussPenaltyColouring

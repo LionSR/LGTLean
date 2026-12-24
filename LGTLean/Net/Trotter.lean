@@ -67,6 +67,7 @@ the statement here carries `|t|³` and holds for every real `t`.
 * `ProductFormula.norm_strang_sub_exp_le_nested` — the second-order formula for contractive
   exponentials, in nested commutators.
 * `ProductFormula.norm_exp_sub_trotter_le` — `Firstorder`, as stated in the source.
+* `ProductFormula.norm_exp_sub_trotter_perm_le` — the same bound for every order of the factors.
 * `ProductFormula.norm_exp_sub_symmetricTrotter_le` — `Secondorder`, as stated in the source.
 -/
 
@@ -302,6 +303,18 @@ theorem commSum_ofFn : ∀ {p : ℕ} (f : Fin p → κ),
     simp only [sum_filter_succ_lt _ fun k ↦ ‖A (f _) * A (f k) - A (f k) * A (f _)‖]
     rfl
 
+/-- **The sum of the commutators does not depend on the order of the generators**, since
+`‖[A_j, A_k]‖ = ‖[A_k, A_j]‖`. -/
+theorem commSum_perm {l l' : List κ} (h : l.Perm l') : commSum A l = commSum A l' := by
+  induction h with
+  | nil => rfl
+  | cons a h ih => rw [commSum_cons, commSum_cons, ih, (h.map _).sum_eq]
+  | swap a b l =>
+    simp only [commSum_cons, List.map_cons, List.sum_cons]
+    rw [norm_sub_rev]
+    ring
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 variable [NormedAlgebra ℂ 𝔸]
 
 private theorem smul_mul_smul_sub (d e : ℂ) (x y : 𝔸) :
@@ -486,6 +499,22 @@ theorem symmetricTrotter_eq_productFormula {p : ℕ} (H : Fin p → 𝔸) (t : �
   simp only [List.map_append, List.map_map, List.map_reverse, List.reverse_append,
     List.reverse_reverse, List.prod_append, Function.comp_def, smul_neg_I_smul]
 
+/-- **The product formula in the order of a list**: if every part occurs once in `order`, then
+`(∏_{j ∈ order} e^{-i H_j t/N})^N` is `𝒰_N(t)` for a permutation of the parts. -/
+theorem exists_trotter_comp_perm_eq {order : List (Fin p)}
+    (h : order.Perm (List.finRange p)) : ∃ σ : Equiv.Perm (Fin p), ∀ (t : ℝ) (N : ℕ),
+      trotter (H ∘ σ) t N =
+        (order.map fun j ↦ exp ((-Complex.I * (t / N : ℝ)) • H j)).prod ^ N := by
+  have hp : order.length = p := by rw [h.length_eq, List.length_finRange]
+  have hinj : Function.Injective fun i : Fin p ↦ order.get (i.cast hp.symm) := fun i j hij ↦
+    Fin.cast_injective _ (List.nodup_iff_injective_get.mp
+      (h.nodup_iff.mpr (List.nodup_finRange p)) hij)
+  refine ⟨Equiv.ofBijective _ (Finite.injective_iff_bijective.mp hinj), fun t N ↦ ?_⟩
+  have e : List.ofFn (fun i : Fin p ↦ order.get (i.cast hp.symm)) = order :=
+    List.ext_get (by simp [hp]) fun i _ _ ↦ by simp
+  conv_rhs => rw [← e, List.map_ofFn]
+  rfl
+
 end Formula
 
 /-! ### The bounds of arXiv:1804.02082 -/
@@ -533,6 +562,18 @@ theorem norm_exp_sub_trotter_le (t : ℝ) {N : ℕ} (hN : 0 < N) :
     simp only [Fin.revPerm_apply, Fin.rev_lt_rev, norm_sub_rev (H j.rev * _)]
   rwa [hprod, gen_smul, hgen, commSum_smul, hcomm, norm_sub_rev, Complex.coe_smul,
     smul_neg_I_smul, norm_neg, Complex.norm_I, one_pow, one_mul] at h
+
+/-- **First-order Trotter error in every order of the factors.** The bound of
+`ProductFormula.norm_exp_sub_trotter_le` is a sum over unordered pairs, and holds with the same
+right-hand side for the product formula with the factors `H_{σ 1}, …, H_{σ p}`. The source
+(arXiv:1804.02082) uses the two orders `sequence` (line 520) and `Trott` (line 560). -/
+theorem norm_exp_sub_trotter_perm_le (σ : Equiv.Perm (Fin p)) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    ‖exp ((-Complex.I * t) • ∑ j, H j) - trotter (H ∘ σ) t N‖ ≤
+      t ^ 2 / (2 * N) * ∑ j, ∑ k with j < k, ‖H j * H k - H k * H j‖ := by
+  have h := norm_exp_sub_trotter_le (H ∘ σ) (fun j ↦ hH (σ j)) t hN
+  have e := (commSum_ofFn H σ).symm.trans
+    ((commSum_perm H (Equiv.Perm.ofFn_comp_perm σ id)).trans (commSum_ofFn H id))
+  exact (Equiv.sum_comp σ H ▸ h).trans_eq (congrArg _ e)
 
 /-- **Second-order Trotter error** (arXiv:1804.02082, `ZweiteOrdnung` and `Secondorder`,
 lines 543–557). For elements `H_1, …, H_p` of a complete normed algebra whose exponentials

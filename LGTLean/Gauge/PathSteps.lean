@@ -100,6 +100,13 @@ theorem steps_backward (e : E) {w : V} (p : Λ.Path (Λ.src e) w) :
     (backward e p).steps = (e, true) :: p.steps :=
   rfl
 
+/-- Replacing the end points of a path by equal vertices does not change its steps. -/
+@[simp]
+theorem steps_cast {x y x' y' : V} (p : Λ.Path x y) (hx : x = x') (hy : y = y') :
+    (p.cast hx hy).steps = p.steps := by
+  subst hx hy
+  rfl
+
 @[simp]
 theorem length_steps : ∀ {x y : V} (p : Λ.Path x y), p.steps.length = p.length
   | _, _, nil _ => rfl

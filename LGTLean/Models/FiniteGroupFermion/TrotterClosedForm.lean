@@ -121,12 +121,14 @@ include hρ hlamE hm helecH hlinks hdeg hcls
 
 /-- **The first-order Trotter error on a bipartite lattice with square plaquettes**:
 `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε + M λ_GM + (2d - 1)/2 λ_GM²)`, for `2d`
-gauge–matter parts whose links are matchings and at most `4(d - 1)` plaquette terms at a link.
+gauge–matter parts whose links are matchings and at most `4(d - 1)` plaquette terms at a link, and
+for the parts applied in any order `σ`.
 `firstordertrott` of arXiv:1804.02082 (lines 567–573) for `d_U = 1`, with the gauge–matter
 constant `(2d - 1)/2` in place of the printed `(2d - 1)/4`. -/
-theorem norm_exp_sub_trotter_le_lattice (t : ℝ) {N : ℕ} (hN : 0 < N) :
+theorem norm_exp_sub_trotter_le_lattice (σ : Equiv.Perm (Fin (2 * d + 3))) (t : ℝ) {N : ℕ}
+    (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls) t N‖ ≤
+        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls ∘ σ) t N‖ ≤
       t ^ 2 * Fintype.card E / N *
         (4 * (d - 1) * (𝕂).electricNorm * (𝕂).magneticNorm + ‖lamGM‖ * (𝕂).electricNorm +
           ‖m‖ * ‖lamGM‖ + (2 * d - 1) / 2 * ‖lamGM‖ ^ 2) := by
@@ -141,7 +143,7 @@ theorem norm_exp_sub_trotter_le_lattice (t : ℝ) {N : ℕ} (hN : 0 < N) :
     (KogutSusskind.isSelfAdjoint_electric _ hterm) (KogutSusskind.isSelfAdjoint_mass _ hterm)
     (𝕂).magneticNorm_nonneg (𝕂).electricNorm_nonneg (𝕂).norm_electric_le (𝕂).norm_magnetic_le
     (norm_mul_staggeredSign_le π m) (lam := ‖lamGM‖) (fun _ ↦ le_rfl)
-    (KogutSusskind.bondLinks_linkHopping _ _ _ _ _ _ _ _) hlinks hdeg hcls t hN
+    (KogutSusskind.bondLinks_linkHopping _ _ _ _ _ _ _ _) hlinks hdeg hcls σ t hN
   simpa only [Fintype.card_unit, Nat.cast_one, mul_one] using h
 
 /-- **The second-order Trotter error on a bipartite lattice with square plaquettes**: under the
@@ -366,15 +368,15 @@ local notation "𝕂" => model c hL elec helec lamE lamB lamGM m
 
 include hlamE hm helecH in
 /-- **The first-order Trotter error on the torus in closed form**: on the even `L × L` torus
-with `L > 2` and the four gauge–matter parts of the source (in any order),
+with `L > 2` and the seven parts of the Hamiltonian applied in any order `σ`,
 `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4 ε β + λ_GM ε + M λ_GM + (3/2) λ_GM²)` with
 `𝒩_links = 2L²`: `norm_exp_sub_trotter_le_lattice` at `d = 2`. -/
 theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
     {cls : (ZMod L × ZMod L) × Bool → Fin 4}
-    (hcls : ∀ e e', cls e = cls e' ↔ linkPart hL e = linkPart hL e') (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+    (hcls : ∀ e e', cls e = cls e' ↔ linkPart hL e = linkPart hL e')
+    (σ : Equiv.Perm (Fin (4 + 3))) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls) t N‖ ≤
+        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls ∘ σ) t N‖ ≤
       t ^ 2 * (2 * L ^ 2) / N *
         (4 * (𝕂).electricNorm * (𝕂).magneticNorm + ‖lamGM‖ * (𝕂).electricNorm + ‖m‖ * ‖lamGM‖ +
           3 / 2 * ‖lamGM‖ ^ 2) := by
@@ -383,7 +385,7 @@ theorem norm_exp_sub_trotter_le_closedForm (hL2 : 2 < L)
     (isOrientationReversal_orientedPlaquette lamB) hlamE hm helecH (d := 2)
     (fun p ↦ (congrArg _ (links_orientedPlaquette p)).trans (card_plaquetteLinks p.1))
     (fun e ↦ (card_filter_mem_links_orientedPlaquette e).le)
-    (isMatchingSplitting_torus hL hL2 hcls) t hN).trans_eq ?_
+    (isMatchingSplitting_torus hL hL2 hcls) σ t hN).trans_eq ?_
   rw [card_links_torus]
   unfold model
   push_cast
