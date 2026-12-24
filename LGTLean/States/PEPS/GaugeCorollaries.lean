@@ -49,9 +49,6 @@ the reading adopted here. See `docs/paper-gaps/bgmpzc24_big_enough.tex`.
 (`LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`); see
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
 
-**Scope restriction (finite virtual and physical alphabets):** as in `LGT.PEPS.gaugeOp_gpeps`;
-see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main definitions
 
 * `LGT.PEPS.HasInvertibleNeighbourhoods` — invertible neighbourhoods of every link, with the far

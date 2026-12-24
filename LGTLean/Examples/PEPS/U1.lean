@@ -20,9 +20,10 @@ The state is gauge invariant, and its coefficients are explicit: the product of 
 `β` and `α` on configurations that satisfy the Gauss law `q_v = div τ (v)` at every vertex, and
 zero otherwise.
 
-**Scope restriction (finite virtual and physical alphabets):** the fluxes and charges range over
-finite sets `F` and `C` with values `f : F → ℤ` and `c : C → ℤ`, a truncation of `ℤ`. See
-`docs/paper-gaps/zb15_finite_alphabets.tex`.
+The fluxes on the virtual legs range over a finite set `F` with values `f : F → ℤ`, the finite bond
+dimension of the source, and the charges over a finite set `C` with values `c : C → ℤ`. The state
+on links that carry all fluxes `ℤ` is an instance of
+`LGT.PEPS.UntruncatedRep.tensorState_mem_physical`.
 
 Source: Zohar and Burrello, arXiv:1511.08426, lines 336–337 (the vertex tensor) and 443–444 (the
 link tensor), on the square lattice; here on an arbitrary lattice.

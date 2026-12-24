@@ -28,8 +28,9 @@ sector, the representation basis, transformed by `D(g⁻¹)ᵀ` on `m` at the so
 The physical link space is here the span of all pairs `|m n⟩`; the link tensor vanishes on pairs
 in different sectors, so the state lies in the representation basis.
 
-**Scope restriction (finite virtual and physical alphabets):** see
-`docs/paper-gaps/zb15_finite_alphabets.tex`.
+The link space here is the finite one spanned by the pairs of the sectors on the virtual legs; the
+state on the untruncated link space of all irreducible representations is
+`LGT.PEPS.UntruncatedRep.tensorState_mem_physical`.
 
 Source: Zohar and Burrello, arXiv:1511.08426, lines 306–311 (`eqsym1`), 372–384 (the
 transformations of the link), 403–411 (`eqsym2`) and 434–437 (`eqBten2`, "straightforward").

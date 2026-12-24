@@ -43,10 +43,10 @@ Molnár, Pérez-García, Zohar and Cirac, arXiv:2410.18947, `eqB` (lines 447–4
 Burrello. On an arbitrary lattice the sufficiency is the same computation; the sources state it
 for the square lattice.
 
-**Scope restriction (finite virtual and physical alphabets):** the contraction is a finite
-sum, so the virtual, matter and link alphabets are finite. For compact groups this is the
-truncated setting of arXiv:1511.08426 (lines 334, 439), in which the relations stay exact. See
-`docs/paper-gaps/zb15_finite_alphabets.tex`.
+The virtual alphabets are finite, as the bond dimension of the sources is. The coefficients here
+are over finite matter and link alphabets as well; `LGTLean/States/PEPS/TensorState.lean` deduces
+the invariance of the state as a vector for arbitrary matter and link spaces, those of an
+untruncated compact group included.
 
 ## Main definitions
 

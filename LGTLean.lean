@@ -26,6 +26,7 @@ import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
@@ -360,6 +361,7 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
+import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

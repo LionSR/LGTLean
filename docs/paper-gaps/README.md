@@ -84,10 +84,10 @@ Notes:
   the Dyck condition of line 360 is stated with the inequality reversed, and the
   dimension `phys_subspace` (line 368) counts all values of the final flux; the
   sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
-- `zb15_finite_alphabets.tex` (scope restriction, open): the gauge invariance
-  of gauge-invariant projected entangled pair states (arXiv:1511.08426,
-  arXiv:2410.18947) is formalized with finite virtual, matter and link
-  alphabets, that is for finite groups or truncations of compact ones.
+- `zb15_finite_alphabets.tex` (scope restriction, resolved): the gauge invariance
+  of gauge-invariant projected entangled pair states of finite bond dimension
+  (arXiv:1511.08426) is formalized for arbitrary matter and link spaces, the
+  untruncated link space of a compact group included.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected

@@ -40,9 +40,6 @@ statements here, with the hypothesis, are the corrected ones. See
 is assumed nonzero. It also gives the nonempty virtual alphabets that `lem:union-injective`
 needs (`LGT.PEPS.nonempty_of_gpeps_ne_zero`). Same note.
 
-**Scope restriction (finite virtual and physical alphabets):** as in
-`LGT.PEPS.gaugeOp_gpeps`; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.vertexTensor_eq_of_gpeps_eq` — a vertex tensor is determined by the state when an
