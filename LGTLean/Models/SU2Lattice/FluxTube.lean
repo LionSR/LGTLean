@@ -151,7 +151,7 @@ theorem commute_electric_blockProj (g2 : ℂ) :
 
 /-- **`L² U_{mm'} |0⟩ = (3/4) U_{mm'} |0⟩`**: exciting a link by the link variable of the
 fundamental representation costs the Casimir `C₂(½) = 3/4`. Source: arXiv:1503.02312v2,
-lines 1118–1121. -/
+lines 1120–1124. -/
 theorem electric_U_linkVacuum (g2 : ℂ) (a b : Fin 2) :
     LGT.RepBasis.electric (casimir g2) ((normCoupling D hD).U a b linkVacuum) =
       (g2 / 2 * (3 / 4)) • (normCoupling D hD).U a b linkVacuum := by
@@ -214,7 +214,7 @@ theorem electric_wilsonLine_vacuum (g2 : ℂ) {x y : V} (p : Λ.Path x y)
 
 /-- **The energy of a Wilson loop.** For a closed path that follows no link twice, the Wilson loop
 applied to the state without flux is an eigenvector of the electric term with eigenvalue
-`(g²/2) · (3/4) · |p|`. Source: arXiv:1503.02312v2, lines 1127–1131: `N` links with a single
+`(g²/2) · (3/4) · |p|`. Source: arXiv:1503.02312v2, lines 1131–1132: `N` links with a single
 excitation have the energy `N (g²/2) C₂(r)`. -/
 theorem electric_wilsonLoop_vacuum (g2 : ℂ) {x : V} (p : Λ.Path x x)
     (hp : p.links.card = p.length) (φ : V → SU2Fermion.Site) :
@@ -273,7 +273,7 @@ theorem gauge_wilsonLoop_vacuum {φ : V → SU2Fermion.Site}
 Wilson loop of a plaquette applied to the state without flux is an eigenvector of the electric
 term with eigenvalue `4 · (g²/2) · (3/4)`, one quantum of flux on each of its four links; it is
 gauge invariant when the matter state is (`LGT.SU2Lattice.Untruncated.gauge_wilsonLoop_vacuum`).
-Source: arXiv:1503.02312v2, lines 1127–1131. -/
+Source: arXiv:1503.02312v2, lines 1131–1132. -/
 theorem electric_rectanglePlaquette_vacuum (g2 : ℂ) {m n : ℕ} (q : Fin m × Fin n)
     (φ : Fin (m + 1) × Fin (n + 1) → SU2Fermion.Site) :
     (RepBasis.system D (normCoupling D hD) (squareRectangle m n)).electric

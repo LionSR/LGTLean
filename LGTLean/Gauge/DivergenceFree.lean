@@ -57,7 +57,7 @@ variable {V E : Type*} (Λ : Lattice V E)
 /-- **A divergence-free flux**, with values in an additive commutative group `X`: at every
 vertex the flux leaving it equals the flux entering it. For integer fluxes this is the Gauss law
 without charges in the flux basis, arXiv:1503.02312v2, lines 1095–1104; for `X = ZMod N` it is
-the `ℤ_N` Gauss law `G_n = 1` of lines 869–876. -/
+the `ℤ_N` Gauss law `G_n = 1` of lines 871–884. -/
 def IsDivergenceFree [DecidableEq V] [Fintype E] {X : Type*} [AddCommGroup X] (l : E → X) :
     Prop :=
   ∀ v, Λ.divergence l v = 0

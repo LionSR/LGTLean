@@ -79,7 +79,7 @@ theorem electric_tensorBasis (g2 : ℂ) (occ : V → Bool) (l : E → ℤ) :
 omit [Fintype E] in
 /-- **The flux tube**: the Wilson line of a path from `x` to `y`, applied to a state of no flux,
 gives the state whose flux is the flow of the path. Source: arXiv:1503.02312v2,
-lines 1131–1137. -/
+lines 1131–1140. -/
 theorem wilsonLine_vacuum {x y : V} (p : Λ.Path x y) (occ : V → Bool) :
     (system c Λ s).wilsonLine p () () (basisState occ 0) = basisState occ p.flow := by
   rw [basisState, wilsonLine_tensorBasis]
@@ -89,7 +89,7 @@ theorem wilsonLine_vacuum {x y : V} (p : Λ.Path x y) (occ : V → Bool) :
 
 /-- **The energy of the flux tube**: for a path that follows no link twice,
 `H_E W_p |Ω⟩ = g²/2 · length · W_p |Ω⟩`, the energy `g²/2 · C₂ · R` of the source with `C₂ = 1`.
-Source: arXiv:1503.02312v2, lines 1144–1150. -/
+Source: arXiv:1503.02312v2, lines 1149–1152. -/
 theorem electric_fluxTube (g2 : ℂ) {x y : V} (p : Λ.Path x y) (hp : p.links.card = p.length)
     (occ : V → Bool) :
     electric c Λ s g2 ((system c Λ s).wilsonLine p () () (basisState occ 0)) =
@@ -107,7 +107,7 @@ theorem basisState_ne_zero [Finite V] [Finite E] (occ : V → Bool) (l : E → �
 
 omit [Fintype E] in
 /-- **The flux tube is nonzero**: it is the product basis state whose flux is the flow of the
-path. Source: arXiv:1503.02312v2, lines 1131–1137. -/
+path. Source: arXiv:1503.02312v2, lines 1131–1140. -/
 theorem fluxTube_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x y) (occ : V → Bool) :
     (system c Λ s).wilsonLine p () () (basisState occ 0) ≠ 0 := by
   rw [wilsonLine_vacuum]
@@ -115,7 +115,7 @@ theorem fluxTube_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x y) (occ 
 
 /-- **The flux tube is an eigenvector of `H_E`**: for a path that follows no link twice,
 `W_p |Ω⟩` is a nonzero eigenvector with eigenvalue `g²/2 · length`. Source:
-arXiv:1503.02312v2, lines 1131–1150. -/
+arXiv:1503.02312v2, lines 1131–1152. -/
 theorem hasEigenvector_electric_fluxTube [Finite V] (g2 : ℂ) {x y : V} (p : Λ.Path x y)
     (hp : p.links.card = p.length) (occ : V → Bool) :
     Module.End.HasEigenvector (electric c Λ s g2) (g2 / 2 * p.length)

@@ -74,7 +74,7 @@ and moves with it to QICLean, once its interface is settled.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 815–887 (the
 `ℤ_N` theory: `P`, `Q` and `δ` at lines 825–851, `P = e^{iδE}` and the `N → ∞` limit at
-lines 856–861, the Hamiltonian at lines 864–866, the Gauss law at lines 869–884), and
+lines 856–861, the Hamiltonian at lines 864–866, the Gauss law at lines 871–884), and
 `eq:abKS` (line 726) with the Gauss law of compact QED (lines 749–758).
 
 ## Main definitions
@@ -458,7 +458,7 @@ noncomputable abbrev hamiltonianZN (N : ℕ) (lam β : ℝ) : Module.End ℂ ((E
 omit [Fintype V] [Fintype E] in
 /-- **The electric term of the `ℤ_N` Hamiltonian is `-(λ/2)(P_e + P_e†)`**, with `P_e` the clock
 operator `LGT.ZNClock.clock` of the link `e` for `ω = e^{2πi/N}` and `P_e† = P_e⁻¹` its inverse.
-Source: arXiv:1503.02312, lines 838 and 864. -/
+Source: arXiv:1503.02312, lines 838 and 865. -/
 theorem linkEmb_electric_eq_clock [Finite V] [Finite E] (N : ℕ) [NeZero N] (lam : ℝ) (e : E) :
     (PureFlux.system (zmodPairing N (zmodChar N) (zmodChar_pow N)) 1
         (zmodPairing_one N (zmodChar N) (zmodChar_pow N)) Λ).linkEmb e
@@ -686,7 +686,7 @@ fluxes with `|l_e| ≤ M` on every link (the window `W_M`, or its gauge-invarian
 With `λ = g² / δ²`, `δ = 2π / N`, and the plaquette coupling `1 / g²`, sort the eigenvalues of the
 compression of `H_N + λ |E|` to the `ℤ_N` fluxes `s mod N` and of the compression of `H_KS` to
 `s` decreasingly: the `i`-th ones differ by at most `|E| g² (2π)² M⁴ / (24 N²)`. Source:
-arXiv:1503.02312, lines 856–866 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
+arXiv:1503.02312, lines 856–868 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
 theorem abs_eigenvalues_compressAlong_sub_le {N M K : ℕ} (hN : 2 * M + K < N)
     (hw : ∀ p e, |(plaq p).2.flow e| ≤ K) (g : ℝ) {s : Finset (E → ℤ)}
     (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) {n : ℕ} (hn : Module.finrank ℂ (EuclideanSpace ℂ s) = n)
@@ -703,7 +703,7 @@ theorem abs_eigenvalues_compressAlong_sub_le {N M K : ℕ} (hN : 2 * M + K < N)
 
 /-- **The spectra converge as `N → ∞`**, for a fixed flux window: the `i`-th eigenvalue of the
 compression of `H_N + λ |E|` to the `ℤ_N` fluxes `s mod N` tends to the `i`-th eigenvalue of the
-compression of `H_KS` to `s`. Source: arXiv:1503.02312, lines 856–866. -/
+compression of `H_KS` to `s`. Source: arXiv:1503.02312, lines 856–868. -/
 theorem tendsto_eigenvalues_compressAlong {M K : ℕ} (hw : ∀ p e, |(plaq p).2.flow e| ≤ K)
     (g : ℝ) {s : Finset (E → ℤ)} (hs : ∀ l ∈ s, ∀ e, |l e| ≤ M) {n : ℕ}
     (hn : Module.finrank ℂ (EuclideanSpace ℂ s) = n) (i : Fin n) :
@@ -777,7 +777,7 @@ theorem mem_gaugeWindow {q : V → ℤ} {M : ℕ} {l : E → ℤ} :
 reductions modulo `N` of the gauge-invariant window of compact QED are the reductions of the
 window that satisfy the `ℤ_N` Gauss law `div l ≡ q (mod N)`, the Gauss law
 `G_n |φ⟩ = e^{-iδ q_n} |φ⟩` of `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` on flux basis states. Source:
-arXiv:1503.02312, lines 749–758 and 869–884. -/
+arXiv:1503.02312, lines 749–758 and 871–884. -/
 theorem image_reduce_gaugeWindow {N M : ℕ} (q : V → ℤ)
     (hq : ∀ v, (2 * Fintype.card E * M : ℤ) + |q v| < N) :
     (gaugeWindow Λ q M).image (reduce E N) =

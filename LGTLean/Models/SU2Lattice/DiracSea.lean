@@ -17,7 +17,7 @@ those of positive sign empty; for `m ≠ 0` the states of energy `-2m #{v | σ v
 `|sea⟩ ⊗ φ`, for any state `φ` of the links. This is the instance of
 `LGT.GaugeSystem.tensor_staggeredMass_eq_smul_iff` for a two-colour site.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 973–977 ("the Dirac sea is the
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 973–978 ("the Dirac sea is the
 case with empty even vertices and fully occupied (by two fermions) odd vertices"); Kühn, Zohar,
 Cirac and Bañuls, arXiv:1505.04441, lines 74–78.
 
@@ -64,7 +64,7 @@ variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀
 `m ≠ 0`, the states of energy `-2m #{v | σ v = -1}` are exactly `|sea⟩ ⊗ φ`, with the vertices of
 negative sign doubly occupied and those of positive sign empty. For `m > 0` every other
 eigenvalue is `-2m #{v | σ v = -1} + m k` with `k ≥ 1`
-(`LGT.GaugeSystem.tensor_staggeredMass_eigenvalue`). Source: arXiv:1503.02312v2, lines 973–977.
+(`LGT.GaugeSystem.tensor_staggeredMass_eigenvalue`). Source: arXiv:1503.02312v2, lines 973–978.
 -/
 theorem staggeredMass_eq_smul_iff {m : ℂ} (hm : m ≠ 0) (ψ : StateSpace V E) :
     (system D hD Λ).staggeredMass σ (fun _ ↦ siteNumber) m ψ =

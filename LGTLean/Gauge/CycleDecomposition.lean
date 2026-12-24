@@ -25,7 +25,7 @@ lattice need not be connected.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 807–812 (gauge
 invariant operators are closed and open loops) and lines 815–887 (the `ℤ_N` theory, its Gauss
-law `G_n = Π P†_{l+} Π P_{l-}` at lines 869–876). The decomposition proving the statement for
+law `G_n = Π P†_{l+} Π P_{l-}` at lines 871–884). The decomposition proving the statement for
 `ℤ_N` is ours here.
 
 This file mentions only graphs and abelian groups; it belongs in QICLean or Mathlib with

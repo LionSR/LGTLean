@@ -31,7 +31,7 @@ and occurs through `1 / (n + 1)!`.
 The leakage bound is that of Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
 `main_quantum.tex`, `thm:truncate_ham`, lines 954–971. The comparison with fluxes modulo `N` is not
 stated there; it is the finite-time form of the limit `N → ∞` of Zohar, Cirac and Reznik,
-arXiv:1503.02312v2, `progrep.tex`, lines 856–866.
+arXiv:1503.02312v2, `progrep.tex`, lines 856–868.
 -/
 
 open scoped TensorProduct lp Nat

@@ -24,7 +24,7 @@ and for the generators `T_α = σ_α / 2` of `SU(2)`:
   so a link excited by `U` costs the energy `g²/2 · C₂(½)`, and a flux tube of `R` excited links
   costs `g²/2 · C₂(½) · R`.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1104–1125 (`L² U |0⟩ = [L², U] |0⟩
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1102–1124 (`L² U |0⟩ = [L², U] |0⟩
 = C₂ U |0⟩`, and `¾` for `SU(2)`); Zohar and Burrello, arXiv:1409.3085v2, `generators`
 (lines 111–129) for the generator relations.
 
@@ -133,13 +133,13 @@ theorem casimirL_eq_casimirR : casimirL = casimirR :=
 def vacuum : Space :=
   (1, 0)
 
-/-- `L² |0⟩ = 0`: no electric field. Source: arXiv:1503.02312v2, line 1103. -/
+/-- `L² |0⟩ = 0`: no electric field. Source: arXiv:1503.02312v2, line 1102. -/
 theorem casimirL_vacuum : casimirL vacuum = 0 := by
   rw [casimirL_apply]
   simp [vacuum]
 
 /-- **The strong-coupling energy of an excited link**: `L² U_{ab} |0⟩ = ¾ U_{ab} |0⟩`, with
-`¾ = C₂(½)`. Source: arXiv:1503.02312v2, lines 1112–1122. -/
+`¾ = C₂(½)`. Source: arXiv:1503.02312v2, lines 1112–1124. -/
 theorem casimirL_U_vacuum (a b : Fin 2) :
     casimirL (U a b vacuum) = (3 / 4 : ℂ) • U a b vacuum := by
   rw [casimirL_apply]

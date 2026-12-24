@@ -25,7 +25,7 @@ The global fermions satisfy the canonical anticommutation relations on the whole
 the Hamiltonian is gauge invariant for every representation `D` with values of determinant one.
 The open chain of `LGT.SU2Chain` is the instance on `LGT.Schwinger.chain`.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 2180–2260 (the `SU(2)` link
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 2190–2353 (the `SU(2)` link
 truncated at `J_max = ½`) and lines 450–530 (fermionic matter); Kühn, Zohar, Cirac and Bañuls,
 arXiv:1505.04441, `KogutSusskindHamiltonian`, lines 61–67 (the one-dimensional model).
 
@@ -145,7 +145,7 @@ theorem hamiltonian_eq (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2
 
 /-- **Gauge invariance** of `SU(2)` lattice gauge theory with fermions, on every lattice, for
 every ordering of the vertices and every representation `D` of determinant one. Source:
-arXiv:1503.02312v2, lines 2180–2260; arXiv:1505.04441, lines 68–72. -/
+arXiv:1503.02312v2, lines 2190–2251; arXiv:1505.04441, lines 68–72. -/
 theorem commute_gauge_hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℂ)
     (m : V → ℂ) (t t' : E → ℂ) (g : V → G) :
     Commute ((system D hD Λ).gauge g : Module.End ℂ (StateSpace V E))

@@ -2083,7 +2083,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Rep/KetBraSector.lean` keeps only the identification of blocks with arrays on
   `Λ.sum Λ.reverse`, used for finite groups; `Matter.chargeMatrix` is in `Gauge/Matter.lean`,
   `SU2Fermion.siteBasis` in `Realization/SU2Fermion.lean`
-- [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
+- [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–868,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
   `|E| g² (2π)² M⁴/(24N²)` eigenvalue by eigenvalue, also on the gauge-invariant window, and
@@ -2096,13 +2096,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   states of the untruncated `ℤ_N` theory to the window `|m_e| ≤ M`, uniformly in `N`, with
   weight `O(1/M)` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le`)
 - [x] for the `ℤ_N` limit, convergence of the low spectrum on the whole flux space
-  (1503.02312 lines 856–866, `Examples/ZNLimitSpectrum.lean`): with `λ = g²/δ²`, the `k`-th
+  (1503.02312 lines 856–868, `Examples/ZNLimitSpectrum.lean`): with `λ = g²/δ²`, the `k`-th
   eigenvalue of `H_N + λ|E|` on `ℓ²(E → ℤ_N)` tends to the `k`-th min–max value of `H_KS` over
   finitely supported wave functions (`LGT.Compression.minMaxValue`, Courant–Fischer
   `minMaxValue_eq_eigenvalues`), for every `k`, by comparing trial spaces in both directions
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`, `eventually_abs_eigenvalues_sub_minMaxValue_lt`)
 - [x] for the `ℤ_N` limit, convergence of the low spectrum on the Gauss law sectors of the whole
-  flux space (1503.02312 lines 856–866 and 871–884, `Examples/ZNLimitGauss.lean`): min–max
+  flux space (1503.02312 lines 856–868 and 871–884, `Examples/ZNLimitGauss.lean`): min–max
   values relative to a set of basis states (`LGT.Compression.minMaxValue T S k`, Courant–Fischer
   on any finite set), the trial-space comparison for sets compatible with reduction modulo `N`
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and the `k`-th eigenvalue of

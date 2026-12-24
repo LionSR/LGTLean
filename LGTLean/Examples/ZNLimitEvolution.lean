@@ -29,7 +29,7 @@ is absent for a `ℤ_N` theory with the electric energy `(g²/2) l²`
 (`LGT.ZNLimit.tendsto_evolution_hamiltonianZN`): the strong convergence of the dynamics, for which
 the source gives no argument. The constant `λ|E|` multiplies the evolution by a phase.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, `progrep.tex`, lines 856–866, for the two
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, `progrep.tex`, lines 856–868, for the two
 Hamiltonians and the limit; Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942,
 `main_quantum.tex`, `thm:truncate_ham`, lines 954–971, for the leakage bound.
 -/

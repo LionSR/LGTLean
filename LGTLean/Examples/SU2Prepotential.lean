@@ -94,7 +94,7 @@ def UR : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
 def URdag : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
   !![fR * an 2, -(fR * cr 3); fR * an 3, fR * cr 2]
 
-/-- The link variable `U = U_L U_R`. Source: arXiv:1503.02312v2, lines 2133–2147. -/
+/-- The link variable `U = U_L U_R`. Source: arXiv:1503.02312v2, lines 2133–2149. -/
 def U : Matrix (Fin 2) (Fin 2) (Module.End ℂ Space) :=
   UL * UR
 
@@ -406,7 +406,7 @@ theorem one_sub_QL_matrix :
   fin_cases i <;> fin_cases j <;> simp
 
 /-- **`U U† = 1` on the physical states** `N_L = N_R`. Source: arXiv:1503.02312v2,
-lines 2127–2147. -/
+lines 2124–2149. -/
 theorem U_mul_Udag_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) (z : ℂ) :
     (U * Udag) i j (Finsupp.single n z) = if i = j then Finsupp.single n z else 0 := by
   have h : U * Udag = 1 - UL * !![PR, 0; 0, 0] * ULdag := by
@@ -418,7 +418,7 @@ theorem U_mul_Udag_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) 
       PR_an_left (Or.inl rfl) hn, PR_an_left (Or.inr rfl) hn, -Finsupp.single_mul]
 
 /-- **`U† U = 1` on the physical states** `N_L = N_R`. Source: arXiv:1503.02312v2,
-lines 2127–2147. -/
+lines 2124–2149. -/
 theorem Udag_mul_U_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) (z : ℂ) :
     (Udag * U) i j (Finsupp.single n z) = if i = j then Finsupp.single n z else 0 := by
   have h : Udag * U = 1 - URdag * !![0, 0; 0, QL] * UR := by
@@ -448,12 +448,12 @@ theorem rm_injective : Function.Injective rm := by
   fin_cases i <;> fin_cases j <;> simp_all [rm]
 
 /-- The left generator `L_T = Σ a†_i T_{ji} a_j`; for `T = σ_α/2` this is
-`L_α = ½ Σ a†_i (σ_α)_{ji} a_j`. Source: arXiv:1503.02312v2, line 2115. -/
+`L_α = ½ Σ a†_i (σ_α)_{ji} a_j`. Source: arXiv:1503.02312v2, line 2118. -/
 def leftGen (T : Matrix (Fin 2) (Fin 2) ℂ) : Module.End ℂ Space :=
   bilin lm Tᵀ
 
 /-- The right generator `R_T = Σ b†_i T_{ij} b_j`; for `T = σ_α/2` this is
-`R_α = ½ Σ b†_i (σ_α)_{ij} b_j`. Source: arXiv:1503.02312v2, line 2120. -/
+`R_α = ½ Σ b†_i (σ_α)_{ij} b_j`. Source: arXiv:1503.02312v2, line 2122. -/
 def rightGen (T : Matrix (Fin 2) (Fin 2) ℂ) : Module.End ℂ Space :=
   bilin rm T
 

@@ -17,7 +17,7 @@ For `X = ℤ` and the flux basis of a `U(1)` theory it is the electric part of t
 `X = ZMod N` it is the exponent of the `ℤ_N` Gauss law `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 749–752 (`div_n L`
-in the Abelian Gauss law) and lines 869–876 (the `ℤ_N` Gauss law).
+in the Abelian Gauss law) and lines 871–884 (the `ℤ_N` Gauss law).
 
 ## Main definitions
 
