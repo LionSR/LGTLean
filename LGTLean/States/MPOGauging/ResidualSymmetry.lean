@@ -99,8 +99,8 @@ theorem uhatEdge_apply_eq_zero (g : G) (b b' : Fin (F.bondDim g)) {p q : EdgeInd
   rw [uhatEdge, leftEdge_mul_rightEdge_apply]
   simp [h]
 
-/-- **The edge operators under the group law** (arXiv:2209.07355, the display proving
-`eq:Uhatgrouprop`, lines 1919–1968): contracting `(L_g^{b₁'} R_g^{b₁}) (L_h^{b₂'} R_h^{b₂})` with
+/-- **The edge operators under the group law** (arXiv:2209.07355, lines 1919–1968,
+the display proving `eq:Uhatgrouprop`): contracting `(L_g^{b₁'} R_g^{b₁}) (L_h^{b₂'} R_h^{b₂})` with
 `W⁻¹_{g,h}` on `(b₁, b₂)` and with `W_{g,h}` on `(b₁', b₂')` gives `L_{gh}^{c'} R_{gh}^c`. -/
 theorem sum_smul_uhatEdge_mul_uhatEdge
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
@@ -327,8 +327,8 @@ theorem sum_kronecker_blockTensor (hfus : IsExactFusion fd) (g : G) (σ τ : α)
     simp [blockTensor, Matrix.blockDiagonal'_apply_ne _ _ _ hm,
       Matrix.blockDiagonal'_apply_ne _ _ _ hm']
 
-/-- **The edge tensors under `Û_g`** (arXiv:2209.07355, the display proving `eq:UhatGNprop`,
-lines 1970–2094): stacking the edge matrices of `Û_g` on the edge tensors `E_w` of the gauged
+/-- **The edge tensors under `Û_g`** (arXiv:2209.07355, lines 1970–2094, the display proving
+`eq:UhatGNprop`): stacking the edge matrices of `Û_g` on the edge tensors `E_w` of the gauged
 state and fusing with `W_{g,·}` gives back the edge tensor:
 `W⁻¹_g (Σ_w K_g(z, w) ⊗ E_w) W_g = E_z`. -/
 theorem leftFusionV_mul_sum_mul_leftFusionW

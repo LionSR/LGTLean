@@ -41,8 +41,9 @@ These statements mention no gauge theory and belong in QICLean.
 
 *Source.* Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854,
 `app.tex`, `prop:pf-local-obs`, compares the two evolutions for power laws of exponent `α > 2d`, by
-way of a product formula. For terms of finite range the comparison is made here directly, and is
-turned into the bound of the source in `LGTLean.Net.ProductFormula.LightConeHamiltonian`. See
+way of a product formula. For terms of finite range the comparison is made here directly. It is
+extended to terms of unbounded range in `LGTLean.Net.LightConeSteps` and turned into the bound of
+the source in `LGTLean.Net.ProductFormula.LightConeHamiltonian`. See
 `docs/paper-gaps/cstwz19_local_observables.tex`.
 -/
 

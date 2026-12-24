@@ -20,7 +20,10 @@ which are counted but are not problems:
 
 * a range that begins or ends in the middle of a displayed equation or a
   figure and goes beyond it;
-* a single line that is empty or only begins or ends an environment.
+* a single line that is empty or only begins or ends an environment;
+* a label with line numbers, as in `` `lem:name`, lines 10-20``, whose ``\\label``
+  is not in this range, unless the range begins in the environment, the section or the
+  proof to which the label belongs.
 
 A paper that has not been downloaded is reported once and its citations are
 skipped. The exit status is 1 if there is a problem.
@@ -43,6 +46,8 @@ LABEL = re.compile(
 DIRECT = re.compile(r"\)?,?\s+(?:Eq\.|eq\.|equations?|Theorem|Lemma)?\s*`([A-Za-z][\w: \-+*']*)`((?:(?:,|\s+and|,\s+and)\s+`[A-Za-z][\w: \-+*']*`)*)")
 LINES = re.compile(r"\b(?:lines?|L\.)\s+(\d+)(?:\s*(?:–|--?)\s*(\d+))?")
 LOCATED = re.compile(r"`([A-Za-z][\w:'*+-]*)`\s*(?:\(|,\s*)(?:lines?|L\.)\s+\d+")
+PLACED = re.compile(r"(?:`|\\texttt\{)([^`{}]+)(?:`|\})\s*(?:\(|,)?\s*(?:lines?|L\.)[\s~]+(\d+)"
+                    r"(?:\s*(?:–|--?)\s*(\d+))?((?:(?:,|,?\s+and)\s+\d+(?:\s*(?:–|--?)\s*\d+)?)*)")
 OPERATOR = re.compile(r"[A-Za-z]|[A-Za-z]_\w+")
 
 
@@ -84,8 +89,61 @@ def imprecise(first: int, last: int, lines: list[str], shown: list[tuple[int, in
     return None
 
 
+def extents(lines: list[str]) -> dict[str, list[tuple[int, int]]]:
+    """For every label the first and last lines of the passages that it names: the line of the label,
+    then the innermost environment or display around it, with a proof that follows, or the section
+    or paragraph; and the proofs that refer to it or stand after a repetition of the statement."""
+    lines = [re.sub(r"(?<!\\)%.*", "", line) for line in lines]
+    levels = ["section", "subsection", "subsubsection", "paragraph"]
+    spans, begun, headings, proofs, repeated = displays(lines), [], [], [], {}
+    for k, line in enumerate(lines, 1):
+        for m in re.finditer(r"\\(begin|end)\{(\w+\*?)\}(?:.*?\]?\{\w+\}\{(\w+)\})?", line):
+            if m.group(1) == "begin":
+                begun.append((m.group(2), k))
+                if m.group(2) == "restatable" and m.group(3):
+                    repeated[m.group(3)] = k
+            elif begun and begun[-1][0] == m.group(2):
+                name, first = begun.pop()
+                if name == "proof":
+                    spans = [(a, k) if first - 3 <= b < first else (a, b) for a, b in spans]
+                    proofs.append((first, k))
+                elif name not in {"document", "abstract", "widetext", "appendix"}:
+                    spans.append((first, k))
+        if m := re.match(r"\s*\\(" + "|".join(levels) + r")\b", line):
+            headings.append((k, levels.index(m.group(1))))
+    ends = {h: min((g for g, other in headings if g > h and other <= level), default=len(lines))
+            for h, level in headings}
+    starts = [k for k, line in enumerate(lines, 1) if re.search(r"Proofs? of\b.*ref\{", line)]
+    announced = [(k, min((n for n in [*starts, *ends] if n > k), default=len(lines))) for k in starts]
+    result: dict[str, list[tuple[int, int]]] = {}
+    for k, line in enumerate(lines, 1):
+        for label in re.findall(r"(?:label|\\be[aq]*l?)\s*\{([^}]*)\}", line):
+            around = [(a, b) for a, b in spans if a <= k <= b]
+            above = [h for h, _ in headings if k - 2 <= h <= k]
+            passages = result.setdefault(label, [])
+            passages.append((k, k))
+            if around:
+                passages.append(max(around))
+            elif above:
+                passages.append((above[-1], ends[above[-1]]))
+            else:
+                passages.append((k, next((n for n in range(k, len(lines)) if not lines[n].strip()),
+                                         len(lines))))
+            for first, last in [*proofs, *ends.items(), *announced]:
+                if re.search(r"ref\{" + re.escape(label) + r"\}", lines[first - 1]):
+                    passages.append((first, last))
+            for name, place in repeated.items():
+                if around and place == max(around)[0]:
+                    for n, other in enumerate(lines, 1):
+                        if re.match(r"\s*\\" + name + r"\*", other):
+                            passages.append((n, min((b for a, b in proofs if n < a <= n + 4),
+                                                    default=n)))
+    return result
+
+
 def load(papers: Path) -> dict[str, tuple[set[str], int, str, list]]:
-    """The labels, the greatest number of lines of a file, the text, and the displays of each file."""
+    """The labels, the greatest number of lines of a file, the text, and for each file its
+    lines, the displays, and the passages of the labels."""
     result = {}
     for ident in PAPERS:
         files = sorted((papers / ident).rglob("*.tex"))
@@ -98,7 +156,8 @@ def load(papers: Path) -> dict[str, tuple[set[str], int, str, list]]:
         for file in files:
             text = file.read_text(encoding="utf-8", errors="replace")
             contents.append(text)
-            shown.append((text.split("\n"), displays(text.split("\n"))))
+            lines = text.split("\n")
+            shown.append((lines, displays(lines), extents(lines)))
             labels |= set(re.findall(r"label\s*\{([^}]*)\}", text))
             labels |= set(re.findall(r"\\be[aq]*l?\{([^}]*)\}", text))
             length = max(length, text.count("\n") + 1)
@@ -136,6 +195,19 @@ def check(path: Path, sources: dict[str, tuple[set[str], int, str, list]],
             name = m.group(1)
             if not OPERATOR.fullmatch(name) and not any(name in sources[c][2] for c in cited):
                 report(m.start(), f"{name} does not occur in a source cited here")
+    for m in PLACED.finditer(text):
+        label = m.group(1).replace("\\_", "_")
+        ranges = [(int(a), int(b or a)) for a, b in re.findall(
+            r"(\d+)(?:\s*(?:–|--?)\s*(\d+))?", m.group(0)[m.start(2) - m.start():])]
+        places = [(ident, e[label]) for ident in sorted(cited & sources.keys())
+                  for _, _, e in sources[ident][3] if label in e]
+        if places and not any(first <= passages[0][0] <= last or
+                              any(a <= first <= b for a, b in passages)
+                              for _, passages in places for first, last in ranges):
+            line = text.count("\n", 0, m.start()) + 1
+            warnings.append(f"{path.relative_to(ROOT)}:{line}: warning: "
+                            f"{' '.join(m.group(0).split())}, but the label is in line "
+                            f"{places[0][1][0][0]} of {places[0][0]}")
     for k, m in enumerate(marks):
         if m.group(1) not in sources:
             continue
@@ -156,7 +228,7 @@ def check(path: Path, sources: dict[str, tuple[set[str], int, str, list]],
             if last > length or int(n.group(1)) > last:
                 report(m.end() + n.start(), f"{n.group(0)} of {m.group(1)}, which has {length} lines")
             elif len(sources[m.group(1)][3]) == 1:
-                reason = imprecise(int(n.group(1)), last, *sources[m.group(1)][3][0])
+                reason = imprecise(int(n.group(1)), last, *sources[m.group(1)][3][0][:2])
                 if reason:
                     line = text.count("\n", 0, m.end() + n.start()) + 1
                     warnings.append(f"{path.relative_to(ROOT)}:{line}: warning: "

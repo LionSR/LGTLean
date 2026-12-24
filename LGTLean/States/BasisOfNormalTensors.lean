@@ -36,7 +36,7 @@ proves that the two agree.
   linear independence is the uniqueness of `def:BNT` for the normal tensors `B_j` of the copies,
   and TNLean's left-canonical presentation is a left-canonical BNT in the sense of the source.
 
-Every basis tensor occurring in the expansion (`eq:BNTexpansion`, line 433, with `r_j ≥ 1`) is
+Every basis tensor occurring in the expansion (`eq:BNTexpansion`, lines 430–432, with `r_j ≥ 1`) is
 the reading of `def:BNT` in which the basis is that of the expansion; a basis tensor that occurs
 nowhere is constrained by nothing in the definition. In a sector decomposition every basis tensor
 has a positive number of copies, so the hypothesis holds there.

@@ -405,14 +405,14 @@ Notes:
   coefficients and both norm bounds on the remainder; the remainder as a sum of
   integrals is not stated. Trotter error with commutator scaling is proved with
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
-- `cstwz19_local_observables.tex` (scope restriction, open): the error of a
-  product formula on a local observable, `prop:pf-local-obs` of
-  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
-  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
-  polynomial in time for finite range and exponential decay, but exponential in
-  time for power laws. The evolution under the light cone Hamiltonian of the
-  source is compared for finite range, with an explicit constant; for power
-  laws it is open. The lemma `lem:norm_delta_H` of the source needs
+- `cstwz19_local_observables.tex` (scope restriction, resolved): the evolution
+  of a local observable under the light cone Hamiltonian, `prop:pf-local-obs`
+  of arXiv:1912.08854, is compared on every finite part of `ℤ^d`, with explicit
+  constants that do not depend on it, for power laws with `α > d + 1`. For the
+  product formula applied to the whole Hamiltonian there is a different
+  volume-independent bound, on any set of sites, that tends to zero as `N^{-p}`
+  in every dimension; it is polynomial in time for finite range and exponential
+  decay, but exponential in time for power laws. The lemma `lem:norm_delta_H` of the source needs
   `α > d + 1` in place of `α > d`, by a computation that is not in Lean; the
   proposition assumes `α > 2d`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter

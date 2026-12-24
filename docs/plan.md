@@ -1288,16 +1288,18 @@ Stage 9:
   (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
   `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
   Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
-- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`, for finite range: the
-  evolution of a local observable under the terms in a ball, with the printed form of the error and
-  an explicit constant (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
-  `Net/ProductFormula/LightConeHamiltonian.lean`), and on any set of sites
-  (`ManyBody.norm_flow_sub_flow_ball_le`, `Net/LightConeHamiltonian.lean`, move to QICLean). The
-  proof is a Lieb–Robinson bound; the product formula enters only through its order, which is at
-  most the number of stages plus one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
-- [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
-  arXiv:1912.08854, `prop:pf-local-obs`, for power laws (`cstwz19_local_observables.tex`);
-  time-dependent Hamiltonians
+- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`: the evolution of a local
+  observable under the terms in a ball, for power laws of exponent `α > d + 1` and terms on at most
+  `m` sites, with the printed form of the error and explicit constants that do not depend on the
+  finite part of `ℤ^d` (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
+  `….norm_flow_sub_flow_lightCone_le_of_powerLaw`, `Net/ProductFormula/LightConeHamiltonian.lean`),
+  and on any set of sites (`ManyBody.norm_flow_sub_flow_ball_le_of_steps`,
+  `Net/LightConeSteps.lean`, from the bound for finite range `ManyBody.norm_flow_sub_flow_ball_le`,
+  `Net/LightConeHamiltonian.lean`; move to QICLean). The proof is a Lieb–Robinson bound in every
+  step; the product formula enters only through its order, which is at most the number of stages plus
+  one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
+- [ ] a polynomial light cone for power laws with `α > 2d` and a formula that is applied to the whole
+  Hamiltonian (`cstwz19_local_observables.tex`); time-dependent Hamiltonians
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -2466,7 +2468,7 @@ aside):
   ground state, sum of local terms (`Realization/FermionGaussian/ParentHamiltonian.lean`); for the
   staggered state the finite range, the staggered charge, the gapless points and a gap that does not
   depend on the size of the torus (`Examples/PEPS/GaussianU1ParentHamiltonian.lean`;
-  `th:dispersion`, lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
+  `th:dispersion` with lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
 - [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
 - [x] the identity `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines
