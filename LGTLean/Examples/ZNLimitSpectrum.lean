@@ -264,9 +264,9 @@ the sector `S`; `S = Set.univ` is the whole space. For a finite set `S` it is th
 eigenvalue of the compression of `T` to `S` (`LGT.Compression.minMaxValue_eq_eigenvalues`). For
 an unbounded Hamiltonian such as `H_KS` on `ℓ²(ℤ^E)`, it is the `k`-th min–max value of the
 closure of `T` from the finitely supported wave functions, its `k`-th eigenvalue below the
-essential spectrum when there is one; this statement is not formalized, the min–max value being
-the library's definition of the low spectrum. When `S` has at most `k` elements there is no
-Rayleigh bound and the value is `sInf ∅ = 0`. -/
+essential spectrum when there is one. For `H_KS` with `g ≠ 0` these are the eigenvalues of the
+self-adjoint closure (`LGTLean/Examples/StrongCouplingU1Spectrum.lean`). When `S` has at most `k`
+elements there is no Rayleigh bound and the value is `sInf ∅ = 0`. -/
 noncomputable def minMaxValue (T : Module.End ℂ (X →₀ ℂ)) (S : Set X) (k : ℕ) : ℝ :=
   sInf (minMaxBounds T S k)
 
