@@ -24,10 +24,10 @@ of order `|t|³ / N²` with a constant of the same kind, which contains `‖(q_i
 (`ManyBody.QuadraticCharges.norm_strangStep_iterate_sub_le`). No cutoff of the charges appears, and
 the constants are sums over the charges.
 
-This is the form of the energy of every lattice gauge theory in the literature: the flux of a link
-in a background field `b_i` for `U(1)`, twice the spin of a link for `SU(2)`, where
-`j (j + 1) = ((2 j + 1)² - 1) / 4`, and the weights of the representation for `SU(N)`, whose
-quadratic Casimir operator is a sum of squares. The terms may change the charge by any amount, as do
+The Kogut–Susskind electric energy has this form: the flux of a link in a background field `b_i`
+for `U(1)`, twice the spin of a link for `SU(2)`, where `j (j + 1) = ((2 j + 1)² - 1) / 4`, and for
+`SU(N)` the components of the highest weight, whose quadratic Casimir operator is a sum of squares.
+The terms may change the charge by any amount, as do
 loops that wind several times around a link and matter of higher charge.
 
 Bounded diagonal terms, such as the masses of fermions, can be counted among the terms `T_a`
@@ -89,40 +89,6 @@ theorem IsDiagonalAddTerms.sum_diagonal {J : Type*} [Fintype J] {μ : J → κ �
       by_cases hkl : k = l
       · subst hkl; simp
       · simp [hkl]
-
-/-- An operator without a diagonal part is the sum of its terms. -/
-theorem IsDiagonalAddTerms.eq_sum (h : IsDiagonalAddTerms b H 0 T c) : H = ∑ a, T a :=
-  b.ext fun k ↦ by rw [h.apply_basis, LinearMap.sum_apply]; simp
-
-/-- **The unitary group of a sum of bounded terms** is the only one that the sum generates. -/
-theorem IsDiagonalAddTerms.eq_boundedFlow (h : IsDiagonalAddTerms b H ω T c)
-    {W : UnitaryFlow ℓ²(κ, ℂ)} (hW : IsGeneratedBy b W (∑ a, T a)) :
-    W = boundedFlow (extendL2 b (∑ a, T a)) (h.isSymmetric_sum _) := by
-  have h1 : IsDiagonalAddTerms b (∑ a, T a) 0 T c :=
-    { h with apply_basis := fun k ↦ by rw [LinearMap.sum_apply]; simp }
-  rw [hW.eq_perturb h1.apply_basis' (h1.isL2Bounded_sum _) (h1.isSymmetric_sum _)]
-  have h2 : diagonalFlow (0 : κ → ℝ) = trivialFlow ℓ²(κ, ℂ) := by
-    refine UnitaryFlow.ext fun t x ↦ lp.ext (funext fun k ↦ ?_)
-    rw [diagonalFlow_apply]
-    simp [trivialFlow]
-  rw [h2]
-  rfl
-
-/-- **Symmetric terms change a height by at most one**: if the terms in `s` raise the height `f` by
-at most one and the others do not raise it, then they change it by at most one, and not at all. -/
-theorem IsDiagonalAddTerms.isStep_of_isHeight (h : IsDiagonalAddTerms b H ω T c) {f : κ → ℕ}
-    {s : Finset τ} (hf : IsHeight b T f s) :
-    (∀ a ∈ s, IsStep b (fun k ↦ (f k : ℝ)) 1 (T a)) ∧
-      ∀ a ∉ s, ∀ k j, b.repr (T a (b k)) j ≠ 0 → f j = f k := by
-  have h1 : ∀ {a : τ} {k j : κ}, b.repr (T a (b k)) j ≠ 0 → b.repr (T a (b j)) k ≠ 0 :=
-    fun {a k j} hj h0 ↦ hj (by
-      rw [← basisInner_basis_left, ← h.symm, ← star_basisInner, basisInner_basis_left, h0,
-        star_zero])
-  refine ⟨fun a ha k j hj ↦ ?_, fun a ha k j hj ↦ le_antisymm (hf.le_of_notMem a ha k j hj)
-    (hf.le_of_notMem a ha j k (h1 hj))⟩
-  have h2 : (f j : ℝ) ≤ f k + 1 := by exact_mod_cast hf.le_of_mem a ha k j hj
-  have h3 : (f k : ℝ) ≤ f j + 1 := by exact_mod_cast hf.le_of_mem a ha j k (h1 hj)
-  exact abs_le.2 ⟨by linarith, by linarith⟩
 
 end Diagonal
 
@@ -274,7 +240,8 @@ theorem norm_lieStep_iterate_sub_le (x : (diagonalFlow ω).generatorGraph) (t : 
   obtain ⟨hα, hA⟩ := hq.alpha_nonneg
   rw [hq.add_terms.eq_boundedFlow hW]
   refine (hq.chargeSteps.norm_lieStep_iterate_sub_le hq.add_terms hq.energy hα hA hq.sq_deriv_le hU
-    x t hN).trans_eq ?_
+    (fun _ ↦ le_rfl) x t hN).trans_eq ?_
+  unfold ChargeSteps.lieConstant
   congr 2
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [(hq.moment_eq i x).1]
@@ -313,10 +280,11 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
   obtain ⟨hα, hA⟩ := hq.alpha_nonneg
   rw [hq.add_terms.eq_boundedFlow hW]
   refine (hq.chargeSteps.norm_strangStep_iterate_sub_le hq.add_terms hq.energy hα hA
-    hq.sq_deriv_le hU hL hs hs0 (fun t t' h ↦ ?_) hg hg0 x t hN).trans_eq ?_
+    hq.sq_deriv_le hU (fun _ ↦ le_rfl) hL hs hs0 (fun t t' h ↦ ?_) hg hg0 x t hN).trans_eq ?_
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_not, not_exists,
       not_and] at h
     exact h
+  unfold ChargeSteps.strangConstant
   congr 2
   · congr 1
     rw [Finset.mul_sum, Finset.mul_sum]

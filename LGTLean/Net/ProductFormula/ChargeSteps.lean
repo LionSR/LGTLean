@@ -110,6 +110,20 @@ theorem abs_sub_le_of_isHeight_natAbs {q : κ → ℤ} {s : Finset τ}
   · have := (hf (q k)).le_of_notMem a ha k j hj
     omega
 
+/-- **The unitary group of a sum of bounded terms** is the only one that the sum generates. -/
+theorem IsDiagonalAddTerms.eq_boundedFlow (h : IsDiagonalAddTerms b H ω T c)
+    {W : UnitaryFlow ℓ²(κ, ℂ)} (hW : IsGeneratedBy b W (∑ a, T a)) :
+    W = boundedFlow (extendL2 b (∑ a, T a)) (h.isSymmetric_sum _) := by
+  have h1 : IsDiagonalAddTerms b (∑ a, T a) 0 T c :=
+    { h with apply_basis := fun k ↦ by rw [LinearMap.sum_apply]; simp }
+  rw [hW.eq_perturb h1.apply_basis' (h1.isL2Bounded_sum _) (h1.isSymmetric_sum _)]
+  have h2 : diagonalFlow (0 : κ → ℝ) = trivialFlow ℓ²(κ, ℂ) := by
+    refine UnitaryFlow.ext fun t x ↦ lp.ext (funext fun k ↦ ?_)
+    rw [diagonalFlow_apply]
+    simp [trivialFlow]
+  rw [h2]
+  rfl
+
 namespace ChargeSteps
 
 variable [Fintype I] {E h : I → κ → ℝ} {σ : I → ℝ} {r : I → Finset τ}
@@ -324,6 +338,57 @@ variable (b ω h) in
 def moment₂ (i : I) (x : (diagonalFlow ω).generatorGraph) : ℝ :=
   ‖graphMul b ω (fun k ↦ h i k ^ 2) x‖
 
+/-! ### The constants of the product formulas -/
+
+section Constants
+
+variable {χ χ' : I → ℝ}
+
+variable (b ω h σ χ) in
+/-- **The constant of the first-order formula**,
+`(1/2) ∑_i χ_i (‖h_i x‖ + σ_i (1 + 2 χ_i |t|) ‖x‖)`. -/
+def lieConstant (x : (diagonalFlow ω).generatorGraph) (t : ℝ) : ℝ :=
+  (∑ i, χ i * (moment b ω h i x + σ i * (1 + 2 * χ i * |t|) * ‖x.val.1‖)) / 2
+
+variable (b ω h σ χ) in
+/-- **The constant of the symmetric second-order formula**, `K₂ / 12 + K₁ / 24` with
+* `K₂ = 2 g ∑_i χ_i (‖h_i x‖ + 2 σ_i (1 + 2 χ_i |t|) ‖x‖)`,
+* `K₁ = ∑_i χ_i (L m_i + 2 s (‖h_i x‖ + 2 σ_i χ_i |t| ‖x‖) + s σ_i ‖x‖)`,
+* `m_i = ‖h_i² x‖ + 4 σ_i χ_i |t| ‖h_i x‖ + 4 σ_i² χ_i |t| (χ_i |t| + 1) ‖x‖`. -/
+def strangConstant (L : ℕ) (s g : ℝ) (x : (diagonalFlow ω).generatorGraph) (t : ℝ) : ℝ :=
+  (2 * g * ∑ i, χ i * (moment b ω h i x + 2 * σ i * (1 + 2 * χ i * |t|) * ‖x.val.1‖)) / 12 +
+    (∑ i, χ i * (L * (moment₂ b ω h i x + 4 * σ i * χ i * |t| * moment b ω h i x +
+        4 * σ i ^ 2 * χ i * |t| * (χ i * |t| + 1) * ‖x.val.1‖) +
+      2 * s * (moment b ω h i x + 2 * σ i * χ i * |t| * ‖x.val.1‖) + s * σ i * ‖x.val.1‖)) / 24
+
+variable (hσ : ∀ i, 0 ≤ σ i) (h0 : ∀ i, 0 ≤ χ i) (hχ : ∀ i, χ i ≤ χ' i)
+include hσ h0 hχ
+
+theorem lieConstant_mono (x : (diagonalFlow ω).generatorGraph) (t : ℝ) :
+    lieConstant b ω h σ χ x t ≤ lieConstant b ω h σ χ' x t := by
+  have h1 : ∀ i, 0 ≤ moment b ω h i x := fun _ ↦ norm_nonneg _
+  have h2 := fun i ↦ (h0 i).trans (hχ i)
+  refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ ?_) zero_le_two
+  have := hσ i; have := h0 i; have := hχ i; have := h1 i; have := h2 i
+  refine mul_le_mul (hχ i) ?_ (by positivity) (h2 i)
+  gcongr
+
+theorem strangConstant_mono {L : ℕ} {s g : ℝ} (hs : 0 ≤ s) (hg : 0 ≤ g)
+    (x : (diagonalFlow ω).generatorGraph) (t : ℝ) :
+    strangConstant b ω h σ χ L s g x t ≤ strangConstant b ω h σ χ' L s g x t := by
+  have h1 : ∀ i, 0 ≤ moment b ω h i x := fun _ ↦ norm_nonneg _
+  have h2 : ∀ i, 0 ≤ moment₂ b ω h i x := fun _ ↦ norm_nonneg _
+  have h3 := fun i ↦ (h0 i).trans (hχ i)
+  refine add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)) (by norm_num))
+    (div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ ?_) (by norm_num))
+  all_goals
+    have := hσ i; have := h0 i; have := hχ i; have := h1 i; have := h2 i; have := h3 i
+    refine mul_le_mul (hχ i) ?_ (by positivity) (h3 i)
+    gcongr
+
+end Constants
+
 omit [Fintype I] in
 include hrel in
 private theorem abs_deriv_le (i : I) (k : κ) :
@@ -436,19 +501,20 @@ include hU
 
 /-- **The first-order product formula for an unbounded energy of charges.** Let
 `H = D + ∑_a T_a` with `D = ∑_i E_i`, where the terms in `r_i` change the energy `E_i` with the
-derivative `h_i` and the curvature `σ_i`, and the other terms do not change it. With
-`χ_i = ∑_{a ∈ r_i} c_a`, for every `x` in the domain of `D`
+derivative `h_i` and the curvature `σ_i`, and the other terms do not change it, and let
+`∑_{a ∈ r_i} c_a ≤ χ_i`. For every `x` in the domain of `D`
 
 `‖(e^{-itD/N} e^{-itB/N})^N x - e^{-itH} x‖ ≤
   ∑_i χ_i (‖h_i x‖ + σ_i (1 + 2 χ_i |t|) ‖x‖) t² / (2 N)`. -/
-theorem norm_lieStep_iterate_sub_le (x : (diagonalFlow ω).generatorGraph) (t : ℝ) {N : ℕ}
-    (hN : 0 < N) :
+theorem norm_lieStep_iterate_sub_le {χ : I → ℝ} (hχ₀ : ∀ i, ∑ a ∈ r i, c a ≤ χ i)
+    (x : (diagonalFlow ω).generatorGraph) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖(fun y ↦ diagonalFlow ω (t / N) (boundedFlow (extendL2 b (∑ a, T a)) (hH.isSymmetric_sum _)
         (t / N) y))^[N] x.val.1 - U t x.val.1‖ ≤
-      (∑ i, (∑ a ∈ r i, c a) * (moment b ω h i x +
-        σ i * (1 + 2 * (∑ a ∈ r i, c a) * |t|) * ‖x.val.1‖)) / 2 * (|t| ^ 2 / N) := by
+      lieConstant b ω h σ χ x t * (|t| ^ 2 / N) := by
   have hσ0 := hs.nonneg
   have hχ : ∀ i, 0 ≤ ∑ a ∈ r i, c a := fun i ↦ hH.sum_nonneg _
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right (lieConstant_mono hσ0 hχ hχ₀ x t) (by positivity))
+  unfold lieConstant
   rw [hU.eq_perturb hH.apply_basis' (hH.isL2Bounded_sum _) (hH.isSymmetric_sum _)]
   obtain ⟨C, hC, -, h1⟩ := hs.exists_isCommutator hH hω hα hA hrel
   refine (diagonalFlow ω).norm_lieStep_iterate_sub_perturb_le _ _ t (fun ρ s hst ↦ ?_) hN
@@ -481,11 +547,9 @@ or do not commute with it have total norm at most `g`. For every `x` in the doma
 
 `‖(e^{-itD/2N} e^{-itB/N} e^{-itD/2N})^N x - e^{-itH} x‖ ≤ (K₂ / 12 + K₁ / 24) |t|³ / N²`
 
-with
-* `K₂ = 2 g ∑_i χ_i (‖h_i x‖ + 2 σ_i (1 + 2 χ_i |t|) ‖x‖)`,
-* `K₁ = ∑_i χ_i (L m_i + 2 s (‖h_i x‖ + 2 σ_i χ_i |t| ‖x‖) + s σ_i ‖x‖)`,
-* `m_i = ‖h_i² x‖ + 4 σ_i χ_i |t| ‖h_i x‖ + 4 σ_i² χ_i |t| (χ_i |t| + 1) ‖x‖`. -/
-theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
+with the constants of `ManyBody.ChargeSteps.strangConstant`. -/
+theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {χ : I → ℝ}
+    (hχ₀ : ∀ i, ∑ a ∈ r i, c a ≤ χ i) {L : ℕ} {s : ℝ}
     (hL : ∀ a, (Finset.univ.filter fun i ↦ a ∈ r i).card ≤ L)
     (hsσ : ∀ a, ∑ i with a ∈ r i, σ i ≤ s) (hs0 : 0 ≤ s) {rel : τ → Finset τ} {g : ℝ}
     (hcomm : ∀ a, ∀ a' ∉ rel a, Commute (T a') (T a) ∧ ∀ i, a ∈ r i → a' ∉ r i)
@@ -494,15 +558,12 @@ theorem norm_strangStep_iterate_sub_le [DecidableEq τ] {L : ℕ} {s : ℝ}
     ‖(fun y ↦ diagonalFlow ω (t / N / 2) (boundedFlow (extendL2 b (∑ a, T a))
         (hH.isSymmetric_sum _) (t / N) (diagonalFlow ω (t / N / 2) y)))^[N] x.val.1 -
           U t x.val.1‖ ≤
-      ((2 * g * ∑ i, (∑ a ∈ r i, c a) * (moment b ω h i x +
-          2 * σ i * (1 + 2 * (∑ a ∈ r i, c a) * |t|) * ‖x.val.1‖)) / 12 +
-        (∑ i, (∑ a ∈ r i, c a) *
-          (L * (moment₂ b ω h i x + 4 * σ i * (∑ a ∈ r i, c a) * |t| * moment b ω h i x +
-              4 * σ i ^ 2 * (∑ a ∈ r i, c a) * |t| * ((∑ a ∈ r i, c a) * |t| + 1) * ‖x.val.1‖) +
-            2 * s * (moment b ω h i x + 2 * σ i * (∑ a ∈ r i, c a) * |t| * ‖x.val.1‖) +
-            s * σ i * ‖x.val.1‖)) / 24) * (|t| ^ 3 / N ^ 2) := by
+      strangConstant b ω h σ χ L s g x t * (|t| ^ 3 / N ^ 2) := by
   have hσ0 := hs.nonneg
   have hχ : ∀ i, 0 ≤ ∑ a ∈ r i, c a := fun i ↦ hH.sum_nonneg _
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (strangConstant_mono hσ0 hχ hχ₀ hs0 hg0 x t) (by positivity))
+  unfold strangConstant
   set hD := isInvariantCore_diagonalEnd b ω
   rw [hU.eq_perturb hH.apply_basis' (hH.isL2Bounded_sum _) (hH.isSymmetric_sum _)]
   obtain ⟨C, hC, hC', -⟩ := hs.exists_isCommutator hH hω hα hA hrel

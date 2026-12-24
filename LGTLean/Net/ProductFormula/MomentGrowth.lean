@@ -201,6 +201,13 @@ theorem norm_le_norm_of_apply_le {x y : ℓ²(κ, ℂ)} (h : ∀ k, ‖x k‖ �
   have := h k
   gcongr
 
+/-- Multiplication by a constant. -/
+theorem graphMul_const {ω : κ → ℝ} (c : ℝ) (z : (diagonalFlow ω).generatorGraph) :
+    graphMul b ω (fun _ ↦ c) z = (c : ℂ) • z.val.1 := by
+  ext k
+  rw [graphMul_apply le_rfl (abs_nonneg c) (fun _ ↦ by simp), lp.coeFn_smul, Pi.smul_apply,
+    smul_eq_mul]
+
 /-- Multiplication by a multiple of a function. -/
 theorem graphMul_const_mul {ω f : κ → ℝ} {α A : ℝ} (hα : 0 ≤ α) (hA : 0 ≤ A)
     (hf : ∀ k, |f k| ≤ α * |ω k| + A) (c : ℝ) (z : (diagonalFlow ω).generatorGraph) :
