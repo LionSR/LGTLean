@@ -2248,13 +2248,21 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the same for two blocks that are both unbounded (Foldy–Wouthuysen), without a condition on the
   growth of the levels, and for infinitely many clusters of any degeneracy with summable weights
   `min (|e_j|, |e_k|) / |e_j - e_k|`; geometric growth of simple levels is sufficient, and
-  necessary for a bounded first-order generator, with a counterexample for equal gaps; the bimodule
+  necessary for a bounded first-order generator, with a counterexample for levels `n^p`; the bimodule
   of the operators bounded relative to `H₀` on both sides, and the failure of the one-sided bound
   (`HalfLines.lean`, `Clusters.lean`,
   `ClusterGrowth.lean`, `ResolventBimodule.lean`, `ResolventOperator.lean`,
   `TriangularTruncation.lean`, `PositiveSylvester.lean`, `Net/BlockSchurTest.lean`)
-- [ ] models whose hopping grows with the occupation, as an application of the relatively bounded
-  theorems
+- [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
+  perturbation, and of their square roots for one bounded relative to the square root
+  (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
+  `QuadraticLevels.lean`), with the electric levels of one link of `U(1)` and `SU(2)`
+  (`Realization/LinkLevels.lean`)
+- [x] `U(1)` with bosonic matter of unbounded occupation, whose hopping grows with the occupation:
+  self-adjointness, the unique ground state and its energy to second order, for on-site energies
+  that grow at least linearly away from their minimum, as a mass or a repulsion
+  (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
+  `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms

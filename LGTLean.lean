@@ -203,6 +203,8 @@ import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
+import LGTLean.Models.BoseMatter.Defs
+import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
@@ -557,16 +559,22 @@ import LGTLean.Net.SchriefferWolff.DirectRotation
 import LGTLean.Net.SchriefferWolff.DirectRotationProduct
 import LGTLean.Net.SchriefferWolff.DomainConjugation
 import LGTLean.Net.SchriefferWolff.EffectiveHamiltonian
+import LGTLean.Net.SchriefferWolff.FactorizedResolvent
 import LGTLean.Net.SchriefferWolff.GapInverse
 import LGTLean.Net.SchriefferWolff.GeneralGapInverse
 import LGTLean.Net.SchriefferWolff.GraphNorm
 import LGTLean.Net.SchriefferWolff.HalfLines
+import LGTLean.Net.SchriefferWolff.LevelInverse
 import LGTLean.Net.SchriefferWolff.Perturbation
 import LGTLean.Net.SchriefferWolff.PositiveSylvester
+import LGTLean.Net.SchriefferWolff.QuadraticLevels
+import LGTLean.Net.SchriefferWolff.RelativeDiagonal
+import LGTLean.Net.SchriefferWolff.RelativeLevel
 import LGTLean.Net.SchriefferWolff.RelativelyBounded
 import LGTLean.Net.SchriefferWolff.ResolventBimodule
 import LGTLean.Net.SchriefferWolff.ResolventOperator
 import LGTLean.Net.SchriefferWolff.SecondOrder
+import LGTLean.Net.SchriefferWolff.SeparatedLevels
 import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection
 import LGTLean.Net.SchriefferWolff.TriangularTruncation
@@ -583,6 +591,7 @@ import LGTLean.Realization.AbelianFluxStagger
 import LGTLean.Realization.AuxiliaryU1
 import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Boson
+import LGTLean.Realization.BosonMatter
 import LGTLean.Realization.CompactBackground
 import LGTLean.Realization.CompactConvolution
 import LGTLean.Realization.CompactElectric
@@ -679,6 +688,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.LinkGap
+import LGTLean.Realization.LinkLevels
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.LinkMPO
 import LGTLean.Realization.MultilinearIntegral
