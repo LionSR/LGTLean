@@ -10,6 +10,7 @@ import LGTLean.Net.Leakage.Window
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.OnSiteFlowComparison
 import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.QuasiLocalPropagator
 
 /-!
@@ -41,7 +42,7 @@ that decays exponentially with the distance from `S₀` will do.
 `ManyBody.norm_flow_onSite_sub_flow_onSite_le` bounds the difference of the evolutions in two
 regions, uniformly in `R`. For `R → ∞` the unitary groups converge strongly
 (`ManyBody.tendsto_onSiteFlow_clip`), and the bound is preserved
-(`ManyBody.norm_onSite_heisenberg_sub_le`).
+(`ManyBody.norm_conj_onSiteFlow_sub_le`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -58,19 +59,6 @@ namespace ManyBody
 namespace UnitaryFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (V : UnitaryFlow E)
-
-/-- The bounded operator `V t`. -/
-def toCLM (t : ℝ) : E →L[ℂ] E := (V t).toContinuousLinearMap
-
-@[simp]
-theorem toCLM_apply (t : ℝ) (x : E) : V.toCLM t x = V t x := rfl
-
-/-- **The Heisenberg picture** of the unitary group `V t = e^{-itH}`: the evolved observable
-`e^{itH} X e^{-itH}`. -/
-def heisenberg (t : ℝ) (X : E →L[ℂ] E) : E →L[ℂ] E := V.toCLM (-t) * X * V.toCLM t
-
-theorem heisenberg_apply (t : ℝ) (X : E →L[ℂ] E) (x : E) :
-    V.heisenberg t X x = V (-t) (X (V t x)) := rfl
 
 theorem toCLM_mul (s t : ℝ) : V.toCLM s * V.toCLM t = V.toCLM (s + t) :=
   ContinuousLinearMap.ext fun x ↦ (V.map_add s t x).symm
@@ -102,13 +90,13 @@ theorem eq_of_forall_mem {U : UnitaryFlow E} {B : E → E}
   simp only [neg_one_mul, neg_zero, UnitaryFlow.map_zero] at h2
   rw [← V.apply_neg_apply t (U t x), h2]
 
-theorem ofBounded_heisenberg {H : E →L[ℂ] E} (hH : IsSelfAdjoint H) (t : ℝ) (X : E →L[ℂ] E) :
-    (ofBounded H hH).heisenberg t X = flow H t X := by
+theorem conj_ofBounded {H : E →L[ℂ] E} (hH : IsSelfAdjoint H) (t : ℝ) (X : E →L[ℂ] E) :
+    (ofBounded H hH).conj t X = flow H t X := by
   have h1 : ∀ s : ℝ, (ofBounded H hH).toCLM s =
       NormedSpace.exp ((-s) • (Complex.I • H)) := fun s ↦ by
     refine ContinuousLinearMap.ext fun x ↦ (ofBounded_apply' H hH s x).trans ?_
     rw [neg_smul, neg_smul, smul_neg]
-  rw [heisenberg, h1, h1, neg_neg, flow]
+  rw [conj, h1, h1, neg_neg, flow]
 
 end UnitaryFlow
 
@@ -123,10 +111,10 @@ theorem norm_sub_le_of_tendsto {E I : Type*} [NormedAddCommGroup E] [NormedSpace
       (X i - Y i).le_of_opNorm_le (h i) x)
 
 /-- The Heisenberg pictures of strongly convergent unitary groups converge strongly. -/
-theorem UnitaryFlow.tendsto_heisenberg {E I : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+theorem UnitaryFlow.tendsto_conj {E I : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {l : Filter I} {V : I → UnitaryFlow E} {V₀ : UnitaryFlow E}
     (h : ∀ t x, Tendsto (fun i ↦ V i t x) l (𝓝 (V₀ t x))) (t : ℝ) (X : E →L[ℂ] E) (x : E) :
-    Tendsto (fun i ↦ (V i).heisenberg t X x) l (𝓝 (V₀.heisenberg t X x)) := by
+    Tendsto (fun i ↦ (V i).conj t X x) l (𝓝 (V₀.conj t X x)) := by
   have h1 : Tendsto (fun i ↦ V i (-t) (X (V i t x) - X (V₀ t x))) l (𝓝 0) := by
     refine squeeze_zero_norm (fun i ↦ ((V i (-t)).norm_map _).le) ?_
     exact tendsto_iff_norm_sub_tendsto_zero.1 ((X.continuous.tendsto _).comp (h t x))
@@ -294,9 +282,9 @@ theorem onSiteFlow_mem (Λ : Finset 𝔼) (t : ℝ) :
   rw [NormedSpace.expSeries_apply_eq]
   exact Subalgebra.smul_mem _ (pow_mem (Subalgebra.smul_mem _ h1 _) m) _
 
-theorem onSiteFlow_heisenberg_mem (Λ : Finset 𝔼) (t : ℝ) {X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+theorem conj_onSiteFlow_mem (Λ : Finset 𝔼) (t : ℝ) {X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (hX : X ∈ (configNet 𝔼 κ).quasiLocal) :
-    (onSiteFlow E hΦs Λ).heisenberg t X ∈ (configNet 𝔼 κ).quasiLocal :=
+    (onSiteFlow E hΦs Λ).conj t X ∈ (configNet 𝔼 κ).quasiLocal :=
   have h := fun t ↦ LocalNet.region_le_quasiLocal _ _ (onSiteFlow_mem E hΦs hΦ Λ t)
   mul_mem (mul_mem (h _) hX) (h _)
 
@@ -309,16 +297,16 @@ include hω hJ hωJ hS hX
 /-- **The evolutions in two regions, for unbounded on-site energies.** For an observable `X` in
 `S₀ ⊆ Λ ⊆ Λ'` the difference of the evolutions at the time `t` is at most
 `|t| · 2 ‖X‖ e^{2 J |t|} Σ_{Z ⊆ Λ', Z ⊄ Λ} ‖Φ_Z‖ Σ_{x ∈ Z} ω(x)`. -/
-theorem norm_onSite_heisenberg_sub_le (hSΛ : S₀ ⊆ Λ) (hΛ : Λ ⊆ Λ') (t : ℝ) :
-    ‖(onSiteFlow E hΦs Λ').heisenberg t X - (onSiteFlow E hΦs Λ).heisenberg t X‖ ≤
+theorem norm_conj_onSiteFlow_sub_le (hSΛ : S₀ ⊆ Λ) (hΛ : Λ ⊆ Λ') (t : ℝ) :
+    ‖(onSiteFlow E hΦs Λ').conj t X - (onSiteFlow E hΦs Λ).conj t X‖ ≤
       |t| * (2 * ‖X‖ * (Real.exp (2 * J * |t|) *
         ∑ Z ∈ Λ'.powerset \ Λ.powerset, ‖Φ Z‖ * ∑ x ∈ Z, ω x)) := by
   have h0 : 0 ≤ ∑ Z ∈ Λ'.powerset \ Λ.powerset, ‖Φ Z‖ * ∑ x ∈ Z, ω x :=
     Finset.sum_nonneg fun Z _ ↦ mul_nonneg (norm_nonneg _) (Finset.sum_nonneg fun x _ ↦ hω x)
   refine norm_sub_le_of_tendsto (l := atTop) (by positivity)
-    (UnitaryFlow.tendsto_heisenberg (tendsto_onSiteFlow_clip E hΦs Λ') t X)
-    (UnitaryFlow.tendsto_heisenberg (tendsto_onSiteFlow_clip E hΦs Λ) t X) fun R ↦ ?_
-  rw [UnitaryFlow.ofBounded_heisenberg, UnitaryFlow.ofBounded_heisenberg]
+    (UnitaryFlow.tendsto_conj (tendsto_onSiteFlow_clip E hΦs Λ') t X)
+    (UnitaryFlow.tendsto_conj (tendsto_onSiteFlow_clip E hΦs Λ) t X) fun R ↦ ?_
+  rw [UnitaryFlow.conj_ofBounded, UnitaryFlow.conj_ofBounded]
   exact norm_flow_onSite_sub_flow_onSite_le hΦ hΦs hω hJ hωJ hS hX (clippedEnergy_mem E R)
     (isSelfAdjoint_clippedEnergy E R) hSΛ hΛ t
 
@@ -346,8 +334,8 @@ namespace IsDecayingPotential
 variable (h : IsDecayingPotential Φ)
 
 /-- **The evolutions of a local observable converge in the norm.** -/
-theorem exists_tendsto_heisenberg (hX : X ∈ (configNet 𝔼 κ).region S₀) (t : ℝ) :
-    ∃ Y, Tendsto (fun Λ ↦ (onSiteFlow E h.star_eq Λ).heisenberg t X) atTop (𝓝 Y) := by
+theorem exists_tendsto_conj (hX : X ∈ (configNet 𝔼 κ).region S₀) (t : ℝ) :
+    ∃ Y, Tendsto (fun Λ ↦ (onSiteFlow E h.star_eq Λ).conj t X) atTop (𝓝 Y) := by
   obtain ⟨ω, J, hω, hJ, hS, hωJ, hsum⟩ := h.exists_weight S₀
   refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_)
   set M := |t| * (2 * ‖X‖ * Real.exp (2 * J * |t|)) with hM
@@ -355,7 +343,7 @@ theorem exists_tendsto_heisenberg (hX : X ∈ (configNet 𝔼 κ).region S₀) (
   obtain ⟨F, hF⟩ := summable_iff_vanishing_norm.1 hsum (ε / (M + 1)) (by positivity)
   refine ⟨S₀ ∪ F.sup id, fun Λ' hΛ' ↦ ?_⟩
   rw [dist_eq_norm]
-  refine (norm_onSite_heisenberg_sub_le E h.star_eq h.isLocal hω hJ (hωJ _) hS hX
+  refine (norm_conj_onSiteFlow_sub_le E h.star_eq h.isLocal hω hJ (hωJ _) hS hX
     Finset.subset_union_left hΛ' t).trans_lt ?_
   have h1 := hF (Λ'.powerset \ (S₀ ∪ F.sup id).powerset) (by
     refine Finset.disjoint_left.2 fun Z hZ hZF ↦ (Finset.mem_sdiff.1 hZ).2 ?_
@@ -371,8 +359,8 @@ theorem exists_tendsto_heisenberg (hX : X ∈ (configNet 𝔼 κ).region S₀) (
 private theorem conj_eq (Λ : Finset 𝔼) (s t : ℝ) (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
     (onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t)) * X *
       star ((onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t))) =
-      (onSiteFlow E h.star_eq Λ).heisenberg (s - t) X := by
-  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul, UnitaryFlow.star_toCLM, UnitaryFlow.heisenberg]
+      (onSiteFlow E h.star_eq Λ).conj (s - t) X := by
+  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul, UnitaryFlow.star_toCLM, UnitaryFlow.conj]
   congr 2 <;> [congr 1; skip] <;> ring
 
 /-- **The evolutions in finite regions have a limit in infinite volume.** -/
@@ -383,10 +371,10 @@ theorem hasPropagator : HasPropagator (configNet 𝔼 κ)
     (Unitary.star_mem (UnitaryFlow.toCLM_mem_unitary _ _))) (configNet 𝔼 κ).isClosed_quasiLocal
     (fun Λ X hX ↦ ?_) (configNet 𝔼 κ).coe_quasiLocal.subset fun X hX ↦ ?_
   · rw [h.conj_eq]
-    exact onSiteFlow_heisenberg_mem E h.star_eq h.isLocal Λ _ hX
+    exact conj_onSiteFlow_mem E h.star_eq h.isLocal Λ _ hX
   · obtain ⟨S₀, hS₀⟩ := Set.mem_iUnion.1 hX
     simp only [h.conj_eq]
-    exact h.exists_tendsto_heisenberg E hS₀ _
+    exact h.exists_tendsto_conj E hS₀ _
 
 /-- **The dynamics of the infinite system**: the automorphism
 `τ_t(X) = lim_Λ e^{itH_Λ} X e^{-itH_Λ}` of the quasi-local algebra, for unbounded on-site
@@ -396,7 +384,7 @@ def dynamics (t : ℝ) : (configNet 𝔼 κ).quasiLocal ≃ₐ[ℂ] (configNet �
 
 /-- **The dynamics is the limit in the norm of the evolutions in the finite regions.** -/
 theorem tendsto_dynamics (t : ℝ) (X : (configNet 𝔼 κ).quasiLocal) :
-    Tendsto (fun Λ ↦ (onSiteFlow E h.star_eq Λ).heisenberg t (X : ConfigL2 𝔼 κ →L[ℂ] _)) atTop
+    Tendsto (fun Λ ↦ (onSiteFlow E h.star_eq Λ).conj t (X : ConfigL2 𝔼 κ →L[ℂ] _)) atTop
       (𝓝 (h.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) := by
   have h1 := (h.hasPropagator E).tendsto_propagator t 0 X
   simp only [h.conj_eq, sub_zero] at h1

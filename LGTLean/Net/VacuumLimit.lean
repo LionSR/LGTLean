@@ -93,10 +93,10 @@ end UnitaryFlow
 
 omit [CompleteSpace E] in
 /-- A shift of the energy does not change the Heisenberg picture. -/
-theorem UnitaryFlow.rotate_heisenberg (W : UnitaryFlow E) (r t : ℝ) (X : E →L[ℂ] E) :
-    (W.rotate r).heisenberg t X = W.heisenberg t X := by
+theorem UnitaryFlow.conj_rotate (W : UnitaryFlow E) (r t : ℝ) (X : E →L[ℂ] E) :
+    (W.rotate r).conj t X = W.conj t X := by
   refine ContinuousLinearMap.ext fun x ↦ ?_
-  rw [heisenberg_apply, heisenberg_apply, rotate_apply, rotate_apply, map_smul, map_smul, smul_smul,
+  rw [conj_apply, conj_apply, rotate_apply, rotate_apply, map_smul, map_smul, smul_smul,
     ← Complex.exp_add]
   simp
 
@@ -122,7 +122,7 @@ structure IsVacuumLimit (l : Filter I) (π : A →⋆ₐ[ℂ] (E →L[ℂ] E)) (
   /-- The expectation values converge. -/
   tendsto_state : ∀ X, Tendsto (fun i ↦ ⟪Ω i, π X (Ω i)⟫_ℂ) l (𝓝 (ω X))
   /-- The evolutions converge. -/
-  tendsto_flow : ∀ t X, Tendsto (fun i ↦ (N i).heisenberg t (π X)) l (𝓝 (π (τ t X)))
+  tendsto_flow : ∀ t X, Tendsto (fun i ↦ (N i).conj t (π X)) l (𝓝 (π (τ t X)))
   /-- At time zero nothing happens. -/
   zero : ∀ X, τ 0 X = X
   /-- The group law. -/
@@ -152,8 +152,8 @@ theorem tendsto_of_tendsto {Z : I → E →L[ℂ] E} {X : A} (hZ : Tendsto Z l (
 /-- The correlation functions of the finite systems. -/
 theorem inner_apply (i : I) (t : ℝ) (X Y : A) :
     ⟪π Y (Ω i), N i t (π X (Ω i))⟫_ℂ =
-      ⟪Ω i, (π (star Y) * (N i).heisenberg (-t) (π X)) (Ω i)⟫_ℂ := by
-  rw [mul_apply_eq_comp, UnitaryFlow.heisenberg_apply, neg_neg, h.fixed, map_star,
+      ⟪Ω i, (π (star Y) * (N i).conj (-t) (π X)) (Ω i)⟫_ℂ := by
+  rw [mul_apply_eq_comp, UnitaryFlow.conj_apply, neg_neg, h.fixed, map_star,
     ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
 
 /-- **The correlation functions converge.** -/
@@ -170,7 +170,7 @@ variable [l.NeBot]
 theorem apply_eq (t : ℝ) (X : A) : ω (τ t X) = ω X := by
   refine tendsto_nhds_unique (h.tendsto_of_tendsto (h.tendsto_flow t X))
     ((h.tendsto_state X).congr fun i ↦ ?_)
-  rw [UnitaryFlow.heisenberg_apply, h.fixed, ← (N i).inner_apply_left, h.fixed]
+  rw [UnitaryFlow.conj_apply, h.fixed, ← (N i).inner_apply_left, h.fixed]
 
 theorem apply_one : ω 1 = 1 := by
   refine tendsto_nhds_unique (h.tendsto_state 1) (tendsto_const_nhds.congr fun i ↦ ?_)

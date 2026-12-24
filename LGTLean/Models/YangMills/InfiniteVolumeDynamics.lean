@@ -189,7 +189,7 @@ def IsLinkBasis.infiniteVolumeDynamics (a : ℝ) (β : ℂ) (t : ℝ) :
 /-- **The evolutions in finite regions converge in the norm.** -/
 theorem IsLinkBasis.tendsto_infiniteVolumeDynamics (a : ℝ) (β : ℂ) (t : ℝ)
     (X : quasiLocalStarAlgebra (IntLink d) κ) :
-    Tendsto (fun Λ ↦ (hb.regionFlow d a β Λ).heisenberg t X.val) atTop
+    Tendsto (fun Λ ↦ (hb.regionFlow d a β Λ).conj t X.val) atTop
       (𝓝 (hb.infiniteVolumeDynamics d a β t X).val) :=
   (hb.isDecayingPotential (d := d) β).tendsto_dynamics _ t ⟨X.val, X.property⟩
 
@@ -301,7 +301,7 @@ theorem IsLinkBasis.exists_isVacuumLimit :
   · rw [LinearIsometry.norm_map, (hΩ L).norm_eq_one]
   · rw [← hJN, UnitaryFlow.mem_generator_graph_zero_iff.1 (h0 L)]
   · exact (hb.tendsto_openVacuumExpectation hs X.property).congr fun L ↦ hexp L X.val
-  · simp only [hN, UnitaryFlow.rotate_heisenberg]
+  · simp only [hN, UnitaryFlow.conj_rotate]
     exact (hb.tendsto_infiniteVolumeDynamics a β t X).comp tendsto_boxLinks
   rintro ⟨O, C⟩ hp
   obtain ⟨B, hO, K, hK, hC⟩ := hp
