@@ -187,7 +187,7 @@ Notes:
   explicit bounds at all times; for `r = 0`, the case of gauge theories, the
   printed statement is correct.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
-  arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
+  arXiv:1503.02312 (lines 856–868) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
   `λ|E|` subtracted, the compressions to a flux window `|l_e| ≤ M` have
   eigenvalues within `|E| g² (2π)² M⁴/(24N²)`, also on the gauge-invariant
@@ -216,7 +216,7 @@ Notes:
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
 - `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
-  line 789, the perturbed interval must have its margins around the eigenvalues
+  line 783, the perturbed interval must have its margins around the eigenvalues
   in `I₀`, not around `I₀`.
 - `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
   equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other

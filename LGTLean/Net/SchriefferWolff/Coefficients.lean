@@ -28,7 +28,7 @@ algebra by `ManyBody.evalSeries`, multiplicatively where the series converge abs
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `coth` (line 959), `tanh` (line 988) and the table `fig:ab` (line 1031).
+`longSWpaper_v5.tex`, `coth` (line 961), `tanh` (line 988) and the table `fig:ab` (line 1048).
 
 ## Main definitions
 
@@ -44,7 +44,7 @@ namespace ManyBody
 /-! ### The coefficients -/
 
 /-- The Taylor coefficients of `x coth x`: `a_n = 2ⁿ B_n / n!` for even `n`, and zero for odd
-`n`. Source: arXiv:1105.0675, `coth`, line 959. -/
+`n`. Source: arXiv:1105.0675, `coth`, line 961. -/
 noncomputable def cothCoeff (n : ℕ) : ℝ :=
   if Even n then 2 ^ n * (bernoulli n : ℝ) / n ! else 0
 

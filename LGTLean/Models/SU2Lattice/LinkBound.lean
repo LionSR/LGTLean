@@ -517,7 +517,7 @@ theorem truncatedIndex_injective {N : ℕ} :
   funext fun e ↦ TruncatedLabel.toLabel_injective (congrFun (Prod.ext_iff.mp h).2 e)
 
 /-- The electric energy is diagonal in the orthonormal product basis. Source:
-arXiv:1503.02312v2, lines 1127–1131. -/
+arXiv:1503.02312v2, lines 1090–1092. -/
 theorem electric_pureBasis (C : RepBasis.Coupling (d := fun k : ℕ ↦ Fin (k + 1)) (irrep D) D)
     (f : ℕ → ℂ) (p : (V → Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
     (RepBasis.pureSystem C Λ).electric (fun _ ↦ RepBasis.electric f) (pureBasis V E p) =

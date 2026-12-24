@@ -358,7 +358,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] (D : G �
   {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
 
 /-- **A static quark at `x` and a static antiquark at `y`.**
-Source: arXiv:1503.02312v2, lines 1127–1137. -/
+Source: arXiv:1503.02312v2, lines 1087–1093. -/
 def quarkPair (x y : V) (v : V) :
     Matter D (Module.End ℂ ((pairColour x y v).Index n → ℂ)) :=
   Matter.static D ((pairColour x y v).hom D)

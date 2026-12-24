@@ -63,7 +63,7 @@ variable {G : Type*} [Group G] {ι : Type*} [DecidableEq ι] {d : ι → Type*}
 /-! ### The electric Hamiltonian on the sectors -/
 
 /-- **The electric Hamiltonian on the state `|j, a⟩`** is the energy `Σ_e f(j_e)`. Source:
-arXiv:1503.02312v2, lines 1127–1131. -/
+arXiv:1503.02312v2, lines 1126–1132. -/
 theorem electric_labelBasis (f : ι → ℂ) (j : E → ι) (a : ∀ e, d (j e) × d (j e)) :
     (pureSystem C Λ).electric (fun _ ↦ electric f) (labelBasis d V E ⟨j, a⟩) =
       (∑ e, f (j e)) • labelBasis d V E ⟨j, a⟩ := by

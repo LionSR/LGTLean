@@ -26,7 +26,7 @@ matrices on `ℂ^Ω`:
   loops.
 
 Source of the Hilbert space and of the link variables: arXiv:1503.02312v2, lines 921–960 and
-2226–2284. The passage to matrices is ours.
+2198–2251. The passage to matrices is ours.
 
 ## Main definitions
 

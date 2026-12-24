@@ -296,7 +296,7 @@ theorem spinRep_kronecker_mul_cgPair (g : G) :
 
 /-- **The transposed Clebsch–Gordan matrix is an intertwiner** from the product representation
 onto the coupled one: `D(g) Cᵀ = Cᵀ (D(g) ⊗ D(g))`. Source: arXiv:1511.08426, Appendix A
-(lines 815–820). -/
+(lines 811–821). -/
 theorem spinRep_mul_transpose_cgPair (g : G) :
     spinRep ρ t g * (cgPair s₁ s₂ t)ᵀ = (cgPair s₁ s₂ t)ᵀ * (spinRep ρ s₁ g ⊗ₖ spinRep ρ s₂ g) := by
   ext ⟨k, b⟩ x
@@ -312,11 +312,11 @@ section Vertex
 
 /-- The equivalence `η ↦ (η (σ 0), η (σ 1))` of configurations on a two-element set with
 pairs, as the configurations `(l, d)` and `(r, u)` of arXiv:1511.08426, `phindef`
-(lines 248–251). -/
+(lines 249–254). -/
 def pairEquiv {S X : Type*} (σ : Fin 2 ≃ S) : (S → X) ≃ X × X :=
   (Equiv.arrowCongr σ.symm (Equiv.refl X)).trans (piFinTwoEquiv fun _ ↦ X)
 
-/-- `pairEquiv σ η = (η (σ 0), η (σ 1))`; arXiv:1511.08426, `phindef` (lines 248–251). -/
+/-- `pairEquiv σ η = (η (σ 0), η (σ 1))`; arXiv:1511.08426, `phindef` (lines 249–254). -/
 @[simp]
 theorem pairEquiv_apply {S X : Type*} (σ : Fin 2 ≃ S) (η : S → X) :
     pairEquiv σ η = (η (σ 0), η (σ 1)) :=

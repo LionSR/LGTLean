@@ -12,7 +12,7 @@ The two corollaries after `thm:2` of Blanik, Garre-Rubio, Molnár, Pérez-Garcí
 (arXiv:2410.18947, lines 1011–1041).
 
 * **Unital link tensors** (lines 1011–1025). For a normal state on a *big enough* graph with
-  unital link tensors (`Σ_i x_i B^i = 1`, `def:lri` (i), lines 201–229), gauge invariance forces
+  unital link tensors (`Σ_i x_i B^i = 1`, `def:lri` (iv), lines 201–229), gauge invariance forces
   the intertwiner relations of `thm:1` on every link and `eq:13` at every vertex. The proof
   (lines 1020–1024) reads "big enough" as: the injective regions given by normality do not
   overlap and form invertible neighbourhoods (`def:inj-nbhd`, lines 836–852) of every link, so
@@ -92,7 +92,7 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E} {D : E
 /-! ### Unital link tensors -/
 
 /-- A **unital** family of matrices, `Σ_t x_t M_t = 1`, is left injective. Source:
-arXiv:2410.18947, `def:lri` (i) and the remark at lines 230–232. -/
+arXiv:2410.18947, `def:lri` (iv) and the remark at lines 230–232. -/
 theorem isLeftInjective_of_sum_smul_eq_one {κ n : Type*} [Fintype κ] [Fintype n]
     [DecidableEq n] {M : κ → Matrix n n ℂ} {x : κ → ℂ} (hx : ∑ t, x t • M t = 1) :
     IsLeftInjective M := by
@@ -101,7 +101,7 @@ theorem isLeftInjective_of_sum_smul_eq_one {κ n : Type*} [Fintype κ] [Fintype 
     _ = 0 := by simp [Matrix.sum_mulVec, Matrix.smul_mulVec, hv]
 
 /-- A **unital** family of matrices, `Σ_t x_t M_t = 1`, is right injective. Source:
-arXiv:2410.18947, `def:lri` (i) and the remark at lines 230–232. -/
+arXiv:2410.18947, `def:lri` (iv) and the remark at lines 230–232. -/
 theorem isRightInjective_of_sum_smul_eq_one {κ n : Type*} [Fintype κ] [Fintype n]
     [DecidableEq n] {M : κ → Matrix n n ℂ} {x : κ → ℂ} (hx : ∑ t, x t • M t = 1) :
     IsRightInjective M := by

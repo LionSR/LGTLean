@@ -36,15 +36,15 @@ component in which every change has the same sign has at least `N` of them, and 
 removed by a junction; when all changes vanish the transfer is a cycle and a product of Wilson
 loops (`LGT.FluxMatter.exists_mem_closure_apply_tensorBasis_zmod`).
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`. Lines 807–812 state, for
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`. Lines 807–813 state, for
 the `U(1)` theory with staggered fermions, that "the only two possibilities of contracting gauge
 invariant operators are traces of products of group elements along closed loops, or along open
 loops, bounded by two fermionic operators on the edges", and that "the same considerations apply
 as well to other lattice gauge theories". The `ℤ_N` section, lines 815–887, treats static charges
-only (the Gauss law of lines 869–876) and refers to other work for dynamical matter; it makes no
+only (the Gauss law of lines 871–884) and refers to other work for dynamical matter; it makes no
 statement about the gauge-invariant operators of `ℤ_N` with dynamical matter. The
 characterization here is therefore an extension, not a formalization of a source statement, and
-the counterexample shows that the remark of lines 811–812, read for `ℤ_N` with dynamical matter,
+the counterexample shows that the remark of line 813, read for `ℤ_N` with dynamical matter,
 needs the junctions. Documented in `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
 
 **Scope restriction (`ℤ_N` flux basis, hard-core bosonic matter, finitely many flux transfers):**

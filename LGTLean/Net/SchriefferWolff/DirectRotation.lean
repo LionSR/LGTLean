@@ -34,8 +34,8 @@ give `w = r₀ r = exp (2 S')`.
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, section `sec:crot`: the direct rotation `U` (line 545), `lemma:d>1` (line
-551), `cor:d>1` (line 595), `lemma:S` (line 597). There the space is finite-dimensional, and the
+`longSWpaper_v5.tex`, section `sec:crot`: the direct rotation `U` (line 531), `lemma:d>1` (line
+537), `cor:d>1` (line 574), `lemma:S` (line 597). There the space is finite-dimensional, and the
 exact value `arcsin ‖p - p₀‖` of the norm of the generator is not stated.
 
 ## Main definitions
@@ -135,7 +135,7 @@ theorem reflection_mul_self (hp : IsStarProjection p) : (2 * p - 1) * (2 * p - 1
   rwa [star_reflection hp] at this
 
 /-- The product of the two reflections `(2 p₀ - 1) (2 p - 1)`. Source: arXiv:1105.0675, line
-545. -/
+532. -/
 def doubleReflection (p₀ p : A) : A :=
   (2 * p₀ - 1) * (2 * p - 1)
 
@@ -159,11 +159,11 @@ theorem norm_doubleReflection_sub_one (hp₀ : IsStarProjection p₀) (p : A) :
 /-! ### The generator and the rotation -/
 
 /-- **The generator of the direct rotation** from `p` to `p₀`: half the principal logarithm of
-the product of the two reflections. Source: arXiv:1105.0675, `lemma:S`, line 619. -/
+the product of the two reflections. Source: arXiv:1105.0675, `lemma:S`, line 597. -/
 noncomputable def generator (p₀ p : A) : A :=
   (I / 2) • cfc (fun z : ℂ ↦ (arg z : ℂ)) (doubleReflection p₀ p)
 
-/-- **The direct rotation** from `p` to `p₀`. Source: arXiv:1105.0675, line 545. -/
+/-- **The direct rotation** from `p` to `p₀`. Source: arXiv:1105.0675, lines 526–535. -/
 noncomputable def rotation (p₀ p : A) : A :=
   exp (generator p₀ p)
 
@@ -205,7 +205,7 @@ theorem rotation_mul_self : rotation p₀ p * rotation p₀ p = doubleReflection
   rw [rotation, exp_mul_self, exp_two_smul_generator hp₀ hp h]
 
 /-- **The norm of the generator**, `‖S‖ = arcsin ‖p - p₀‖`: the largest angle between the two
-subspaces. The source has `‖S‖ < π / 2` (arXiv:1105.0675, `cor:d>1`, line 595). -/
+subspaces. The source has `‖S‖ < π / 2` (arXiv:1105.0675, `cor:d>1`, line 574). -/
 theorem norm_generator : ‖generator p₀ p‖ = Real.arcsin ‖p - p₀‖ := by
   have h1 := Unitary.two_mul_one_sub_cos_norm_argSelfAdjoint
     (u := ⟨_, doubleReflection_mem_unitary hp₀ hp⟩) (norm_sub_one_lt hp₀ h)
@@ -253,7 +253,7 @@ private theorem conj_generator {r : A} (hr : r ∈ unitary A) (hrr : r * r = 1)
   exact smul_right_injective A two_ne_zero h1
 
 /-- **`S` is block-off-diagonal with respect to `p₀`.** Source: arXiv:1105.0675, `cor:d>1`, line
-595. -/
+574. -/
 theorem isOffDiag_generator : IsOffDiag p₀ (generator p₀ p) := by
   rw [isOffDiag_iff_reflection hp₀.isIdempotentElem]
   refine conj_generator hp₀ hp h hp₀.two_mul_sub_one_mem_unitary (reflection_mul_self hp₀) ?_
@@ -261,7 +261,7 @@ theorem isOffDiag_generator : IsOffDiag p₀ (generator p₀ p) := by
     one_mul]
 
 /-- **`S` is block-off-diagonal with respect to `p`.** Source: arXiv:1105.0675, `cor:d>1`, line
-595. -/
+574. -/
 theorem isOffDiag_generator_right : IsOffDiag p (generator p₀ p) := by
   rw [isOffDiag_iff_reflection hp.isIdempotentElem]
   refine conj_generator hp₀ hp h hp.two_mul_sub_one_mem_unitary (reflection_mul_self hp) ?_
@@ -292,7 +292,7 @@ private theorem conj_reflection (S p : A) :
   rw [h, exp_mul_exp_neg]
 
 /-- **The direct rotation maps `p` to `p₀`**, `u p u* = p₀`. Source: arXiv:1105.0675,
-`lemma:d>1`, line 551. -/
+`lemma:d>1`, line 537. -/
 theorem exp_generator_conj (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p)
     (h : ‖p - p₀‖ < 1) : exp (generator p₀ p) * p * exp (-generator p₀ p) = p₀ := by
   apply eq_of_reflection_eq
@@ -335,7 +335,7 @@ theorem norm_sub_eq_sin (hp₀ : IsStarProjection p₀) (hS : star S = -S) (hO :
 /-- **Uniqueness of the generator**: an antihermitian `S` with `‖S‖ < π / 2` that is
 block-off-diagonal with respect to `p₀` and satisfies `e^S p e^{-S} = p₀` is the generator of the
 direct rotation; the hypothesis `‖p - p₀‖ < 1` is not needed, and follows by
-`ManyBody.DirectRotation.norm_sub_eq_sin`. Source: arXiv:1105.0675, `lemma:S`, line 619. -/
+`ManyBody.DirectRotation.norm_sub_eq_sin`. Source: arXiv:1105.0675, `lemma:S`, line 597. -/
 theorem eq_generator (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p) (hS : star S = -S)
     (hO : IsOffDiag p₀ S) (hc : exp S * p * exp (-S) = p₀) (hn : ‖S‖ < Real.pi / 2) :
     S = generator p₀ p := by
@@ -353,7 +353,7 @@ theorem eq_generator (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p) (
   exact smul_right_injective A two_ne_zero h3
 
 /-- The existence and the uniqueness of the generator in one statement. Source: arXiv:1105.0675,
-`lemma:S`, line 619, there in finite dimension. -/
+`lemma:S`, line 597, there in finite dimension. -/
 theorem existsUnique_generator (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p)
     (h : ‖p - p₀‖ < 1) :
     ∃! S : A, star S = -S ∧ IsOffDiag p₀ S ∧ exp S * p * exp (-S) = p₀ ∧ ‖S‖ < Real.pi / 2 :=
@@ -362,7 +362,7 @@ theorem existsUnique_generator (hp₀ : IsStarProjection p₀) (hp : IsStarProje
 
 /-- **The direct rotation is the principal square root** of the product of the two reflections:
 `u = w^{1/2}` in the continuous functional calculus of the unitary `w`. Source: arXiv:1105.0675,
-line 545. -/
+lines 526–535. -/
 theorem rotation_eq_cfc (hp₀ : IsStarProjection p₀) (hp : IsStarProjection p)
     (h : ‖p - p₀‖ < 1) :
     rotation p₀ p = cfc (fun z : ℂ ↦ z ^ (1 / 2 : ℂ)) (doubleReflection p₀ p) := by
