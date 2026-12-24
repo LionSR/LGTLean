@@ -23,7 +23,7 @@ instance the principal ones. Since `ψ†ψ` is idempotent and commutes with the
 The library defines the interaction as the controlled gauge transformation
 `𝒰_W = Σ_g P_g θ_g` (`LGT.GaugeSystem.gaugeMatterUnit`). For a staggered fermion the gauge
 transformation is `θ_g = c(g)^{ψ†ψ - s}`, with the background charge `s = 0` on even and `s = 1`
-on odd vertices (lines 190–200 and 815–823), so the two forms differ by the link operator
+on odd vertices (lines 189–205 and 815–823), so the two forms differ by the link operator
 `Σ_g c(g)^s P_g = Q^s`: `e^{log Q ψ†ψ} = Q^s 𝒰_W` (`LGT.GaugeSystem.exp_logU_mul_eq_U_pow_mul`).
 On even vertices they agree; on odd ones the factor `Q = det D(g)` is diagonal in the
 group-element basis of the link and commutes with the free tunnelling `H_t` and the gauge–matter
@@ -36,8 +36,8 @@ for an idempotent `q` (`LGT.Digital.exp_smul_of_isIdempotentElem`), and
 (`LGT.Digital.exp_sum_smul_of_orthogonal`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the staggered
-gauge transformation of the matter (lines 190–200), the `ℤ_N` operators and gauge
-transformation (lines 806–823) and the `ℤ_N` gauge–matter interaction (lines 853–857).
+gauge transformation of the matter (lines 189–205), the `ℤ_N` operators and gauge
+transformation (lines 806–823) and the `ℤ_N` gauge–matter interaction (lines 854–857).
 
 **Local fix (definition of `𝒰_W`):** `e^{log Q ψ†ψ} = Q^s 𝒰_W`, with `Q^s` the phase `det D(g)`
 of the odd vertices recorded in `LGTLean.Reduction.Digital.GaugeMatter`. Documented in
@@ -125,7 +125,7 @@ theorem isIdempotentElem_number : IsIdempotentElem (number 𝕜) := by
   cases o <;> simp
 
 /-- **The gauge transformation of a staggered site**: `θ_g = c(g)^{-s} (1 + (c(g) - 1) n)`, that
-is `c(g)^{n - s}`, with the background charge `s`. Source: arXiv:1607.08121, lines 190–200
+is `c(g)^{n - s}`, with the background charge `s`. Source: arXiv:1607.08121, lines 189–205
 and 815–823. -/
 theorem charge_eq (c : G →* 𝕜ˣ) (s : ℤ) (g : G) :
     ((matter c s).charge g : Module.End 𝕜 (Bool →₀ 𝕜)) =
@@ -161,7 +161,7 @@ theorem smul_linkEmb_eq_mul_algebraMap [Ring 𝒜] [Algebra ℂ 𝒜] (S : Gauge
 include hP in
 /-- **The exponential of a function of the link times an idempotent of the matter**: for
 `log Q = Σ_g ℓ(g) P_g` and an idempotent `n` at a vertex,
-`e^{log Q n} = Σ_g P_g (1 + (e^{ℓ(g)} - 1) n)`. Source: arXiv:1607.08121, lines 853–857. -/
+`e^{log Q n} = Σ_g P_g (1 + (e^{ℓ(g)} - 1) n)`. Source: arXiv:1607.08121, lines 854–857. -/
 theorem exp_logLink_mul_matterEmb (x : V) {num : AM x} (hnum : IsIdempotentElem num)
     (ℓ : G → ℂ) :
     exp ((∑ g, ℓ g • S.linkEmb e (P g)) * S.matterEmb x num) =
@@ -187,7 +187,7 @@ include hP in
 /-- **The source's interaction and the controlled gauge transformation**: if the gauge
 transformation of the matter at `x` is `θ_g = a(g) (1 + (c(g) - 1) n)` with `n` idempotent, then
 `e^{log Q n} = (Σ_g a(g)⁻¹ P_g) 𝒰_W` for `log Q = Σ_g ℓ(g) P_g` with `e^{ℓ(g)} = c(g)`. The
-factor `Σ_g a(g)⁻¹ P_g` acts on the link alone. Source: arXiv:1607.08121, lines 853–857. -/
+factor `Σ_g a(g)⁻¹ P_g` acts on the link alone. Source: arXiv:1607.08121, lines 854–857. -/
 theorem exp_logLink_mul_matterEmb_eq (x : V) {num : AM x} (hnum : IsIdempotentElem num)
     {a c ℓ : G → ℂ} (ha : ∀ g, a g ≠ 0)
     (hθ : ∀ g, ((S.matter x).charge g : AM x) = a g • (1 + (c g - 1) • num))
@@ -216,7 +216,7 @@ include hP in
 `x` to `y ≠ x` and the interaction `e^{log Q n}` of `e` with the matter at `x`, where
 `θ_g = a(g) (1 + (c(g) - 1) n)` and `e^{ℓ(g)} = c(g)`, `e^{log Q n} H_t = H_GM e^{log Q n}`: the
 link factor `Σ_g a(g)⁻¹ P_g` by which it differs from `𝒰_W` commutes with `H_t` and `H_GM`.
-Source: arXiv:1607.08121, lines 640–648 and 853–857. -/
+Source: arXiv:1607.08121, lines 640–648 and 854–857. -/
 theorem exp_logLink_mul_matterEmb_mul_hoppingTerm [LinearOrder V] [Fintype V] (τ : ∀ v, AM v)
     (hτ : ∀ v, τ v ∈ (S.matter v).invariants) (he : Λ.src e ≠ Λ.dst e) {num : AM (Λ.src e)}
     (hnum : IsIdempotentElem num) {a c ℓ : G → ℂ} (ha : ∀ g, a g ≠ 0)
@@ -263,7 +263,7 @@ theorem sum_smul_linkEmb_mul_sum_smul_linkEmb (f f' : G → ℂ) :
 staggered fermion with background charge `s` (`s = 0` on even and `s = 1` on odd vertices):
 `e^{log Q ψ†ψ} = Q^s 𝒰_W`, where `Q = U_e` is the link variable, `log Q = Σ_g ℓ(g) P_g` with
 `e^{ℓ(g)} = c(g)` (for instance the principal logarithm), and `𝒰_W = Σ_g P_g θ_g`. On even
-vertices the two interactions agree. Source: arXiv:1607.08121, lines 815–823 and 853–857. -/
+vertices the two interactions agree. Source: arXiv:1607.08121, lines 815–823 and 854–857. -/
 theorem exp_logU_mul_eq_U_pow_mul {c : G →* ℂˣ} {S : GaugeSystem Λ (AbelianFlux.charRep c) AL AM 𝒜}
     {P : G → AL e} (hP : (S.link e).IsGroupElementBasis P) (x : V) {num : AM x}
     (hnum : IsIdempotentElem num) (s : ℕ)
@@ -291,7 +291,7 @@ theorem exp_logU_mul_eq_U_pow_mul {c : G →* ℂˣ} {S : GaugeSystem Λ (Abelia
 if the matter at `x` is the staggered fermion `HardCoreBoson.matter c s` read through an
 algebra map `ι` (so that `θ_g` and `ψ†ψ` are the images of those of the site), then
 `e^{Log Q ψ†ψ} = Q^s 𝒰_W` with `Log Q = Σ_g Log c(g) P_g`. Source: arXiv:1607.08121,
-lines 815–823 and 853–857. -/
+lines 815–823 and 854–857. -/
 theorem exp_log_mul_number_eq_U_pow_mul {c : G →* ℂˣ}
     {S : GaugeSystem Λ (AbelianFlux.charRep c) AL AM 𝒜} {P : G → AL e}
     (hP : (S.link e).IsGroupElementBasis P) (x : V) (s : ℕ)

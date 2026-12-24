@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ProductFormula.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.CStarAlgebra.Exponential
@@ -68,7 +69,7 @@ namespace LGT
 
 namespace PeriodicAverage
 
-open NormedSpace MeasureTheory Set
+open NormedSpace MeasureTheory ProductFormula Set
 
 open scoped Real
 
@@ -83,16 +84,6 @@ theorem smul_lie' (c : ℂ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := b
 
 theorem real_smul_lie (c : ℝ) (x y : A) : ⁅c • x, y⁆ = c • ⁅x, y⁆ := by
   rw [Ring.lie_def, Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub]
-
-private theorem exp_smul_mul_exp_neg_smul (x : A) (u : ℝ) :
-    exp (u • x) * exp ((-u) • x) = 1 := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  rw [← exp_add_of_commute (((Commute.refl x).smul_left u).smul_right (-u)), ← add_smul,
-    add_neg_cancel, zero_smul, exp_zero]
-
-private theorem exp_neg_smul_mul_exp_smul (x : A) (u : ℝ) :
-    exp ((-u) • x) * exp (u • x) = 1 := by
-  simpa only [neg_neg] using exp_smul_mul_exp_neg_smul x (-u)
 
 /-! ### The evolution -/
 

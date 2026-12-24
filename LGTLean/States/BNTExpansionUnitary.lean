@@ -11,7 +11,7 @@ import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 # Canonical form II fixes the gauges up to unitaries, and the virtual action is unitary
 
 Kull, Molnár, Zohar and Cirac write a tensor in canonical form in a basis of normal tensors with a
-gauge on every copy (`eq:BNTexpansion`, line 433),
+gauge on every copy (`eq:BNTexpansion`, line 430),
 
   `A^i = ⊕_j ⊕_q μ_{j,q} A_{j,q}^i`,  `A_{j,q} = e^{iφ_{j,q}} V_{j,q}⁻¹ A_j V_{j,q}`,
 
@@ -38,7 +38,7 @@ unitary `⊕_j ⊕_q X_j`. This file adds the trace preservation of canonical fo
   action of the left-canonical copy `A_{j,q}` under the unitary `𝓡(g)`.
 
 So, with the source's hypotheses, `X` is unitary as `thm:InvFieldTensor` (line 1665) and
-`thm:OnlyFieldGaugeGroup` (line 848, projective representations unitary by lines 457–463) state.
+`thm:OnlyFieldGaugeGroup` (line 848, projective representations unitary by lines 459–463) state.
 The positive diagonal fixed point of canonical form II is not used. Without the trace preservation
 of the copies the conclusion fails: for one block and one copy, `A = V⁻¹ B V` with `B` normal and
 left-canonical and `V` not proportional to a unitary is in canonical form but not in canonical
@@ -53,9 +53,9 @@ unitary.
 next to `SchwarzMap.fixed_eq_scalar_of_irreducible_unital`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:CFII`
-(lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 433), `eq:BsBlockStructure`
+(lines 404–406), `def:BNT` (line 424), `eq:BNTexpansion` (line 430), `eq:BsBlockStructure`
 (lines 840–845), Theorem `thm:OnlyFieldGaugeGroup` (line 848, `eq:XStruct1` at line 870) and
-Lemma `thm:InvFieldTensor` (lines 1665–1693).
+Lemma `thm:InvFieldTensor` (lines 1665–1694).
 
 ## Main results
 
@@ -106,7 +106,7 @@ theorem eq_smul_one_of_sum_conjTranspose_mul_mul_eq {B : MPTensor α (Fin D)}
 `Σ_i (B^i)† B^i = 1`, and let `A = ζ V⁻¹ B V` with `|ζ| = 1` (a copy of `B` in the sense of
 `def:BNT`) also satisfy `Σ_i (A^i)† A^i = 1`. Then `V† V = c · 1` with `c > 0`: `V` is `√c` times
 a unitary. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `def:BNT` (line 424) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem exists_conjTranspose_mul_self_eq_smul_one_of_isLeftCanonical {A B : MPTensor α (Fin D)}
     (hB : IsNormalTensor B) (hBLC : IsLeftCanonical B) (hALC : IsLeftCanonical A)
     (V : GL (Fin D) ℂ) (ζ : ℂ) (hζ : ζ * star ζ = 1)
@@ -155,7 +155,7 @@ theorem exists_conjTranspose_mul_self_eq_smul_one_of_isLeftCanonical {A B : MPTe
 
 /-- **A positive multiple of a unitary can be rescaled to a unitary with the same conjugation.**
 If `V† V = c · 1` with `c > 0`, then `U = V / √c` is unitary and `U⁻¹ M U = V⁻¹ M V` for every
-`M`: the gauge of a copy in `eq:BNTexpansion` (arXiv:1708.00362v2, line 433) can be taken
+`M`: the gauge of a copy in `eq:BNTexpansion` (arXiv:1708.00362v2, line 430) can be taken
 unitary. -/
 theorem exists_unitary_conj_eq_of_conjTranspose_mul_self_eq_smul_one (V : GL (Fin D) ℂ) {c : ℝ}
     (hc : 0 < c) (hV : (V : Matrix (Fin D) (Fin D) ℂ)ᴴ * V = (c : ℂ) • 1) :
@@ -198,7 +198,7 @@ variable {α : Type*} [Fintype α] {P : SectorDecomposition α}
 copy `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` is left-canonical (`def:CFII`), `𝓡` is unitary and
 `B_j` transforms by `X_j`, then `⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}` is unitary: each block is the
 virtual action of the left-canonical copy `A_{j,q}`. No unitarity of `X_j` or of `V_{j,q}` is
-used. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `eq:BNTexpansion` (line 433) and
+used. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `eq:BNTexpansion` (line 430) and
 `eq:XStruct1` (line 870). -/
 theorem IsCopyGauge.copyVirtual_mem_unitaryGroup [DecidableEq α] (hV : IsCopyGauge P A V ζ)
     (hA : ∀ p, IsLeftCanonical (A p)) {R L : Matrix α α ℂ} (hRu : R ∈ unitaryGroup α ℂ)
@@ -216,7 +216,7 @@ unitary.** If the copies `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` of a cano
 left-canonical, as canonical form II requires of every normal tensor of the expansion, then
 `V_{j,q}† V_{j,q} = c_{j,q} · 1` with `c_{j,q} > 0`, for any choice of the gauges. Source:
 arXiv:1708.00362v2, `def:CFII` (lines 404–406), `def:BNT` (line 424) and `eq:BNTexpansion`
-(line 433). -/
+(line 430). -/
 theorem gauge_conjTranspose_mul_self_eq_smul_one (hE : IsLeftCanonicalBNTExpansion P A)
     (hA : ∀ p, IsLeftCanonical (A p)) (hV : IsCopyGauge P A V ζ) (p) :
     ∃ c : ℝ, 0 < c ∧ (V p : Matrix (Fin (P.basisDim p.1)) (Fin (P.basisDim p.1)) ℂ)ᴴ * V p =
@@ -229,7 +229,7 @@ of a canonical form written in a left-canonical basis of normal tensors are left
 copy is `A_{j,q} = ζ_{j,q} V_{j,q}⁻¹ B_j V_{j,q}` with `V_{j,q}` unitary and `|ζ_{j,q}| = 1`; the
 gauge `⊕_j ⊕_q V_{j,q}` taking the presentation `eq:BsBlockStructure` (lines 840–845) to the
 tensor is then unitary. Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406), `def:BNT`
-(line 424) and `eq:BNTexpansion` (line 433). -/
+(line 424) and `eq:BNTexpansion` (line 430). -/
 theorem exists_unitary_gauge_phase (hE : IsLeftCanonicalBNTExpansion P A)
     (hA : ∀ p, IsLeftCanonical (A p)) :
     ∃ V ζ, IsCopyGauge P A V ζ ∧
@@ -246,8 +246,8 @@ left-canonical basis tensors and left-canonical copies (`def:CFII`), and let `�
 neighbouring sites fix its matrix product vectors, with `𝓡` unitary. Then `B_j` transforms by a
 unitary `X_j` and `A` by the unitary `X = ⊕_j ⊕_q V_{j,q}⁻¹ X_j V_{j,q}`. This holds for every
 choice of the gauges, and they can be chosen unitary (`exists_unitary_gauge_phase`). Source:
-arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1693, "`X` is a unitary matrix with the
-same block structure as `B^i`"), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 433). -/
+arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1665–1694, "`X` is a unitary matrix with the
+same block structure as `B^i`"), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 430). -/
 theorem copySum_exists_unitary_of_pair_invariant [DecidableEq α]
     (hE : IsLeftCanonicalBNTExpansion P A) (hA : ∀ p, IsLeftCanonical (A p))
     (hV : IsCopyGauge P A V ζ) {R L : Matrix α α ℂ} (hRu : R ∈ unitaryGroup α ℂ)
@@ -271,7 +271,7 @@ projective representation `X_j` with multiplier `γ`, and `A` by the unitary pro
 representation `X(g) = ⊕_j ⊕_q V_{j,q}⁻¹ X_j(g) V_{j,q}`. This holds for every choice of the gauges,
 and they can be chosen unitary (`exists_unitary_gauge_phase`). Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup` (line 848, `eq:XStruct1` at line 870; the projective representations
-are unitary, lines 457–463), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 433). -/
+are unitary, lines 459–463), `def:CFII` (lines 404–406) and `eq:BNTexpansion` (line 430). -/
 theorem copySum_exists_unitary_of_gauge_invariant [DecidableEq α]
     (hE : IsLeftCanonicalBNTExpansion P A) (hA : ∀ p, IsLeftCanonical (A p))
     (hV : IsCopyGauge P A V ζ) {G : Type} [Group G] (γ : ScalarCocycle G)

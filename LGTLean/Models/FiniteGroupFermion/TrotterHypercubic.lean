@@ -159,7 +159,7 @@ include hlamE hm helecH in
 `J` at least the norms `ε`, `β`, `|M|` and `|λ_GM|`, `N` steps of Suzuki's formula `𝒮₄` over the
 parts differ from `e^{-iHt}` by at most
 `(24/5) (7/3)^5 |t|^5/N^4 (2(4d + 2)J)^4 J (d² + d + 1) L^d`: proportional to the volume. From the
-bound with nested commutators of arXiv:1912.08854, `theory.tex`, lines 268–291. -/
+bound with nested commutators of arXiv:1912.08854, `theory.tex`, lines 269–290. -/
 theorem norm_suzukiFour_sub_exp_le_hypercubic (hL2 : 2 < L)
     {cls : (Fin d → ZMod L) × Fin d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
@@ -192,7 +192,7 @@ section Open
 /-- **The `2d` gauge–matter parts have `𝒩_links/(2d)` links each**, for `d ≥ 2` or `L` odd:
 for classes `cls` with the link sets of arXiv:1804.02082 (the links of one direction starting at
 even or at odd vertices, line 401), `2d` times the number of links of a class is `𝒩_links`.
-The factor `𝒩_links/(2d)` of lines 1120 and 1171. -/
+This gives the factor `𝒩_links/d` of lines 1120 and 1171. -/
 theorem two_mul_mul_card_filter_hypercubicOpenClass (hdL : 2 ≤ d ∨ Odd L)
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔

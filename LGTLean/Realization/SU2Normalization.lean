@@ -12,9 +12,9 @@ import QICLean.Analysis.Real.ComplexSqrt
 
 The link variable of the fundamental representation of `SU(2)` in the representation basis is,
 on functions on the group, the operator of multiplication by the matrix element `U_{mm'}(g)`
-(arXiv:1409.3085v2, Proposition 3 and lines 460–493). The relations of `SU(2)` that make the
-untruncated link invertible are `Σ_{ab} ε_{ab} U_{am'} U_{bm''} = ε_{m'm''}` and
-`Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`, that is `Uᵀ ε U = U ε Uᵀ = ε`, the statement
+(arXiv:1409.3085v2, `gUh`, lines 452–454, and Proposition 3, lines 458–483). The relations of
+`SU(2)` that make the untruncated link invertible are `Σ_{ab} ε_{ab} U_{am'} U_{bm''} = ε_{m'm''}`
+and `Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`, that is `Uᵀ ε U = U ε Uᵀ = ε`, the statement
 `det U = 1` read both ways. With the reverse link variable `U' = ε U εᵀ` they give `U U' = 1` and
 `U' U = 1`.
 
@@ -62,10 +62,6 @@ namespace LGT
 namespace SU2Irreps
 
 /-! ### Maps between degrees -/
-
-theorem mapsDeg_add {k n : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L)
-    (hL' : MapsDeg k n L') : MapsDeg k n (L + L') :=
-  fun p hp ↦ (hL p hp).add (hL' p hp)
 
 theorem mapsDeg_smul {k n : ℕ} (c : ℂ) {L : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L) :
     MapsDeg k n (c • L) := fun p hp ↦ by
@@ -593,7 +589,7 @@ theorem normCoupling_Urev (m m' : Fin 2) :
 
 /-- **The normalized untruncated `SU(2)` link is invertible**: `U U' = U' U = 1`, so the reverse
 link variable is the inverse of the link variable, as for the group element `U ∈ SU(2)` it
-represents. Source: arXiv:1409.3085v2, lines 460–493 (the link variable of the representation
+represents. Source: arXiv:1409.3085v2, lines 458–483 (the link variable of the representation
 basis), and the identities `U ε Uᵀ = Uᵀ ε U = ε` of `SU(2)`. -/
 theorem normCoupling_isInvertible : (normCoupling D hD).gaugeLink.IsInvertible := by
   set U := (normCoupling D hD).U

@@ -110,7 +110,7 @@ theorem tmul_zString_mul_of_hypercubicSector (w : Fin d → ℤˣ) {Ψ : 𝒜 �
 
 /-- **`W_w` is an isometry on the even states**: `W_w' W_w = 2^{L^d} (1 + Γ) ⊗ |w⟩⟨w|` for the
 projection `|w⟩⟨w|` onto the reference configuration of the sector. Source: arXiv:1805.05347,
-lines 431–436 and 446, for `d = 2`, and line 457. -/
+lines 433–443 and 446, for `d = 2`, and line 457. -/
 theorem isometry_z2Average_hypercubicSector (w : Fin d → ℤˣ) :
     (1 ⊗ₜ zConfigProj q hq (tupleConfig w)) * GS.z2Average hJW q hq ∅ *
         GS.z2Average hJW q hq ∅ * (1 ⊗ₜ zConfigProj q hq (tupleConfig w)) =
@@ -120,7 +120,7 @@ theorem isometry_z2Average_hypercubicSector (w : Fin d → ℤˣ) :
 
 /-- **`W_w` maps onto the enlarged physical space of the sector `w`**: every `Ψ'` obeying the
 `ℤ₂` Gauss laws, the dual Gauss law at every plaquette and with the windings `w` satisfies
-`(Σ_s Θ_s)(1 ⊗ |w⟩⟨w|) Ψ' = 2 Ψ'`. Source: arXiv:1805.05347, lines 414–431 and 446, for `d = 2`,
+`(Σ_s Θ_s)(1 ⊗ |w⟩⟨w|) Ψ' = 2 Ψ'`. Source: arXiv:1805.05347, lines 414–436 and 446, for `d = 2`,
 and line 457. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_hypercubic (w : Fin d → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)

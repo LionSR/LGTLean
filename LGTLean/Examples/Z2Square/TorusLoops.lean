@@ -31,7 +31,7 @@ the Wegner duality of `LGTLean/Examples/Z2Square/TorusDuality.lean` is the joint
 the two 't Hooft loops in the gauge-invariant subspace, with eigenvalues `s.1` and `s.2`.
 
 The plaquette operator and the Wilson loops are those of arXiv:1409.3085v2, `mag` (lines
-387–390) and `discmag` (lines 588–601), and of arXiv:1407.1025, `gauge_manualbib.tex` lines
+387–390) and `discmag` (lines 593–601), and of arXiv:1407.1025, `gauge_manualbib.tex` lines
 249–283, which identifies the `ℤ₂` gauge theory with the toric code. Neither source defines the
 't Hooft loops, the loop algebra on the ground space or the sectors of the duality; the classical
 reference, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources of this library.

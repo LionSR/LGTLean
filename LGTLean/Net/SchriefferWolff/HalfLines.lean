@@ -12,10 +12,12 @@ import LGTLean.Net.SchriefferWolff.ResolventOperator
 
 Let `T` be self-adjoint and `p₀` a projection that commutes with `T`, with `T ≥ c + m` on the range
 of `p₀` and `T ≤ c - m` on the kernel (`ManyBody.IsGapSplitting`). Both blocks may be unbounded, as
-for the Dirac operator, where the transformation is the one of Foldy and Wouthuysen. Let `V` be
-symmetric on the domain of `T` with `‖V x‖ ≤ a ‖x‖ + b ‖(T - c) x‖`, and let `v = a / m + b`. If
-`15 v ≤ 1`, there are a bounded antihermitian block-off-diagonal `S` and a symmetric block-diagonal
-`K` with `e^S (T + V) e^{-S} = T + K`, with equality of the domains, and
+for the Dirac operator, where the transformation is the one of Foldy and Wouthuysen; the exact
+transformation for an odd operator of any size is in
+`LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen`. Let `V` be symmetric on the domain of `T`
+with `‖V x‖ ≤ a ‖x‖ + b ‖(T - c) x‖`, and let `v = a / m + b`. If `15 v ≤ 1`, there are a bounded
+antihermitian block-off-diagonal `S` and a symmetric block-diagonal `K` with
+`e^S (T + V) e^{-S} = T + K`, with equality of the domains, and
 
 `‖S‖ ≤ 3 v`,  `‖K x‖ ≤ 2 v ‖(T - c) x‖`,  `‖(K - 𝒟 V) x‖ ≤ 30 v² ‖(T - c) x‖`
 

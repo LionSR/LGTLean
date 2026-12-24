@@ -30,7 +30,7 @@ representation when `X` and `Y` are projective representations with the same mul
 (`ProjectiveRepresentation.contragredientKronecker`), unitary when they are and continuous when
 they are.
 
-The representations of the source are unitary (lines 457–463), and
+The representations of the source are unitary (lines 459–463), and
 `LGT.MPS.hasClebschGordanForm_of_unitary` has its hypotheses, for any group.
 **Scope restriction (continuous representations):**
 `LGT.MPS.hasClebschGordanForm_of_continuous` takes `X` and `Y` continuous for a compact
@@ -270,7 +270,7 @@ theorem hasClebschGordanForm_of_hasInvariantComplements (hΘ : IsIrreducibleActi
 and with no topology. For unitary `X` and `Y` the representation `X^∨ ⊗ Y` is
 `\overline{X} ⊗ Y` and unitary, so its invariant subspaces have invariant orthogonal complements.
 Source: arXiv:1708.00362v2, `lem:WigEckClassA` (line 1200); the representations of the source are
-unitary and finite dimensional (lines 457–463). -/
+unitary and finite dimensional (lines 459–463). -/
 theorem hasClebschGordanForm_of_unitary (hΘ : IsIrreducibleAction Θ)
     (X : ProjectiveRepresentation (D := D₁) γ) (Y : ProjectiveRepresentation (D := D₂) γ)
     (hXu : ∀ g, (X.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)

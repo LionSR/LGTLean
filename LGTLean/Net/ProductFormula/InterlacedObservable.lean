@@ -48,7 +48,8 @@ This file mentions no gauge theory and belongs in QICLean.
 
 *Source.* Simulations with interlaced symmetry transformations are due to Tran, Su, Carney and
 Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315, who bound the error of the evolution
-operator. The bounds for local observables and the symmetric sequences are not in the source.
+operator (`lem:pf1finalbound`, lines 479–491). The bounds for local observables and the symmetric
+sequences are not in the source.
 -/
 
 open Finset NormedSpace ProductFormula LGT.PeriodicAverage

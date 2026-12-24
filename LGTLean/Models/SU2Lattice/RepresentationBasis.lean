@@ -28,8 +28,8 @@ The statements hold for every coupling satisfying the intertwining relations; th
 Clebsch–Gordan coupling of `SU(2)` for every `J` is `LGT.SU2Irreps.coupling`, and the theory with
 it is `LGT.SU2Lattice.Untruncated`.
 
-Sources: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3 (`CGS`), lines 460–493 and 569–573;
-Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and lines 450–530
+Sources: Zohar and Burrello, arXiv:1409.3085v2, Propositions 3 and 4, lines 458–493, and lines
+569–573; Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and lines 450–530
 (fermionic matter).
 
 The functions of the representation on a link (`LGT.RepBasis.electric`, `LGT.RepBasis.blockProj`)

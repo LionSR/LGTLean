@@ -229,7 +229,7 @@ Notes:
   that is not normal; the norm of the reduced resolvent replaces `1/Δ`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
-  constant independent of the volume, the form quoted by 2007.00668, for times
+  constant independent of the volume, as line 684 requires and 2007.00668 quotes, for times
   of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
   conservation laws are not affected.
 - `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
@@ -379,14 +379,14 @@ Notes:
   spaces, and the digital plaquette step (lines 501–551) for a finite group
   and any path, exactly; the operator `𝒰_pe` of `Upedef` (lines 583–585)
   applies the controlled interactions in the order opposite to `S_□`
-  (line 524), which changes the holonomy for a nonabelian group, and the
+  (line 525), which changes the holonomy for a nonabelian group, and the
   final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant. The
   gauge–matter step (lines 613–697) is formalized for a finite group, with
   `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
   `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
   commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
-  interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 849 is `e^{-i (N/2π) log Q log P̃}`,
-  where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 895–906) write `+i`.
+  interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 848 is `e^{-i (N/2π) log Q log P̃}`,
+  where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 894–909) write `+i`.
   In appendix B three of the four twist exponents are misprinted (the
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
@@ -441,7 +441,7 @@ Notes:
   cutoff; the upper bound `g²/2` holds at every coupling.
 - `zb14_staggered_determinant.tex` (scope restriction, open): in the `U(N)`
   theory with fermions the factor `det(g⁻¹)` of the odd vertices
-  (arXiv:1409.3085v2, `theta`, lines 167–175) is not included in the gauge
+  (arXiv:1409.3085v2, `theta`, lines 170–175) is not included in the gauge
   transformations; it is trivial for `SU(N)`.
 - `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
   and the linear confinement of `SU(2)` with the magnetic term are proved on

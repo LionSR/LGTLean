@@ -31,7 +31,7 @@ on all links that end there. Products of transformations by group elements are t
 `LGTLean.Models.FiniteGroupFermion.GaussSchedule`; there the bound grows linearly with the time.
 
 Source: the scheme of one transformation after every step is that of Tran, Su, Carney and Taylor,
-arXiv:2006.16248 (`main-arxiv.tex`), lines 722–850, for the group `U(1)`. The case of a finite
+arXiv:2006.16248 (`main-arxiv.tex`), lines 722–852, for the group `U(1)`. The case of a finite
 group with the projections in place of the generators is not in the source.
 
 ## Main results

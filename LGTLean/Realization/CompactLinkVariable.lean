@@ -21,7 +21,7 @@ algebra of bounded operators on `L²(G)` (`LGT.CompactGroup.gaugeLink`):
 In the representation basis `|j m n⟩ = √(dim j) D^j_{mn}` its matrix elements are Haar integrals of
 three matrix coefficients (`LGT.CompactGroup.IrrepFamily.inner_U_repState`), and the
 Clebsch–Gordan series evaluates them: **Proposition 3** of arXiv:1409.3085v2 (equation `Uj`, lines
-460–483),
+458–483),
 `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J / dim K) Σ_α ⟨J M j m | K N α⟩ ⟨K N' α | J M' j m'⟩`,
 for every compact group (`LGT.CompactGroup.IrrepFamily.inner_U_repState_eq_sum`).
 
@@ -270,7 +270,7 @@ theorem gaugeLink_Urev (D : G →* Matrix n n ℂ) (hD : Continuous D)
   change mulOp μ _ = _
   congr 1
   ext g
-  exact inv_apply_eq_star hU g m' m
+  exact map_inv_apply_eq_star _ (hU g) m' m
 
 end Link
 
@@ -295,7 +295,7 @@ variable [Group G] [IsTopologicalGroup G] [IsProbabilityMeasure μ] [μ.IsMulLef
   {n : Type*} [Fintype n] [DecidableEq n] (Dj : G →* Matrix n n ℂ) (hDj : Continuous Dj)
 
 /-- **The link variable in the representation basis** (arXiv:1409.3085v2, Proposition 3, the matrix
-element from which the proof starts, lines 469–474, with the Haar measure of mass one):
+element from which the proof starts, lines 470–478, with the Haar measure of mass one):
 `⟨K N N'| U^j_{mm'} |J M M'⟩ =
 √(dim J) √(dim K) ∫ conj D^K_{NN'}(g) D^j_{mm'}(g) D^J_{MM'}(g) dμ(g)`. -/
 theorem inner_U_repState (m m' : n) (J K : ι) (M M' : d J) (N N' : d K) :
@@ -351,10 +351,10 @@ theorem integral_three_coeff (hUj : ∀ g, Dj g ∈ unitaryGroup n ℂ) (J K : �
         have h2 : (D.rep K g⁻¹ * C b)ᴴ = (C b * E g⁻¹)ᴴ := by rw [hC, hE]
         have h3 : ∀ g, (D.rep K g⁻¹)ᴴ = D.rep K g := fun g ↦ by
           ext x y
-          rw [conjTranspose_apply, inv_apply_eq_star (D.unitary K), star_star]
+          rw [conjTranspose_apply, map_inv_apply_eq_star _ (D.unitary K _), star_star]
         have h4 : ∀ g, (E g⁻¹)ᴴ = E g := fun g ↦ by
           ext x y
-          rw [conjTranspose_apply, inv_apply_eq_star hEU, star_star]
+          rw [conjTranspose_apply, map_inv_apply_eq_star _ (hEU _), star_star]
         rw [conjTranspose_mul, conjTranspose_mul, h3, h4] at h2
         rw [Matrix.mul_assoc, h2, ← Matrix.mul_assoc, ← map_mul, inv_mul_cancel, map_one,
           Matrix.one_mul]
@@ -383,8 +383,8 @@ theorem integral_three_coeff (hUj : ∀ g, Dj g ∈ unitaryGroup n ℂ) (J K : �
   have hint : ∫ g, star (D.rep K g N N') * Dj g m m' * D.rep J g M M' ∂μ =
       ∫ g, (starRingEnd ℂ) (D.rep K g N N' * E g⁻¹ (M', m') (M, m)) ∂μ := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
-    simp only [inv_apply_eq_star hEU, map_mul, hE, Matrix.kronecker_apply, Complex.star_def,
-      Complex.conj_conj]
+    simp only [map_inv_apply_eq_star _ (hEU _), map_mul, hE, Matrix.kronecker_apply,
+      Complex.star_def, Complex.conj_conj]
     ring
   rw [hint, ← h', map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_

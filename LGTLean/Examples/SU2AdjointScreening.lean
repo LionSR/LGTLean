@@ -65,7 +65,7 @@ use its covariance and that it sends the singlet block into the block of spin `�
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 and lines 1150–1157 (`E₀ = (g²/2) C₂(r) R`). The Clebsch–Gordan maps of `SU(2)` in the monomial
-bases: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3 and lines 460–493. The screening
+bases: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3, lines 458–483. The screening
 example is ours.
 
 The file sets `maxSynthPendingDepth` to `5`: the ring structure on the operators of the tensor

@@ -8,6 +8,7 @@ import LGTLean.Realization.FermionFockInner
 import LGTLean.Realization.FermionMatter
 import LGTLean.Realization.GroupElementMatrixAdjoint
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # The unitary gauge action of a finite group on the configuration matrices
@@ -24,8 +25,8 @@ for
 * fermions with several colours in a unitary representation `D`, on whose Fock space `g` acts by
   `χ(g) Λ(D(g))` (`LGT.FermionFock.hasUnitaryCharge`), as `Λ(U)† = Λ(U†)`.
 
-Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–84 (unitary representations
-and operators `Θ_g`), and Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 180–205 (the
+Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, lines 77–86 (unitary representations
+and operators `Θ_g`), and Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 158–211 (the
 transformation of the fermions).
 
 ## Main definitions
@@ -135,10 +136,7 @@ theorem hasUnitaryCharge_of_star {D : G →* Matrix n n ℂ}
     (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {χ : G →* ℂˣ}
     (hχ : ∀ g, (χ g⁻¹ : ℂ) = star (χ g : ℂ)) :
     GroupElement.HasUnitaryCharge (basisMatter D χ) := fun g s t ↦ by
-  have h1 : D g⁻¹ = (D g)ᴴ := by
-    have h2 : (D g)ᴴ * D g = 1 := (Matrix.mem_unitaryGroup_iff').mp (hD g)
-    calc D g⁻¹ = (D g)ᴴ * D g * D g⁻¹ := by rw [h2, Matrix.one_mul]
-      _ = (D g)ᴴ := by rw [Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
+  have h1 : D g⁻¹ = (D g)ᴴ := D.map_inv_eq_star (hD g)
   rw [basisMatter_charge, basisMatter_charge, LinearMap.smul_apply, LinearMap.smul_apply,
     Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, star_mul',
     hχ, basisConj_single_eq_fockInner, basisConj_single_eq_fockInner, h1,

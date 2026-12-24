@@ -62,7 +62,7 @@ Hilbert basis and the transform belong in QICLean and move there with the Peter�
 
 * E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 76–110.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426, lines 188–193.
-* J. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 905–919.
+* I. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 909–919.
 -/
 
 open Matrix MeasureTheory
@@ -158,7 +158,7 @@ theorem inner_repState (J : ι) (m n : d J) (f : Lp ℂ 2 μ) :
 variable [IsTopologicalGroup G] [μ.IsMulLeftInvariant]
 
 /-- **The representation states are orthonormal**, "the normalization follows from the great
-orthogonality theorem" (arXiv:1409.3085v2, lines 97–98). -/
+orthogonality theorem" (arXiv:1409.3085v2, line 98). -/
 theorem orthonormal_repState : Orthonormal ℂ (D.repState μ) := by
   classical
   rw [orthonormal_iff_ite]
@@ -328,7 +328,7 @@ omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] 
 /-- `conj D^J_{mn}(g⁻¹) = D^J_{nm}(g)` for a unitary representation. -/
 theorem star_rep_inv (J : ι) (g : G) (m n : d J) :
     (starRingEnd ℂ) (D.rep J g⁻¹ m n) = D.rep J g n m := by
-  rw [inv_apply_eq_star (D.unitary J), Complex.star_def, Complex.conj_conj]
+  rw [map_inv_apply_eq_star _ (D.unitary J _), Complex.star_def, Complex.conj_conj]
 
 /-- **The Fourier transform intertwines the left actions**: the left translation
 `(λ_h f)(g) = f(h⁻¹ g)` of `L²(G)` is `Ψ_J ↦ D^J(h⁻¹)ᵀ Ψ_J` on the blocks, the left action

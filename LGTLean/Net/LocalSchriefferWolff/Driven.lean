@@ -455,7 +455,7 @@ theorem norm_conj_dressing_totalOn_sub_le {F : Finset V → A} (hF : IsLocal �
   rfl
 
 /-- **The dressing of one local operator**: `‖Y(t) K Y(t)* - K‖ ≤ (ν₀ / ν) e^{(κ₀ - κ') |S₀|} ‖K‖`
-for `K ∈ 𝔄(S₀)`. The source states this without a constant, arXiv:1509.05386, line 709. -/
+for `K ∈ 𝔄(S₀)`. The source says only that the left side is small, arXiv:1509.05386, line 709. -/
 theorem norm_conj_dressing_sub_le {S₀ : Finset V} (hS : S₀.Nonempty) (hSΛ : S₀ ⊆ Λ) {K : A}
     (hK : K ∈ 𝔄.region S₀) (t : ℝ) :
     ‖dressing hT hcl H Λ n t * K * star (dressing hT hcl H Λ n t) - K‖ ≤

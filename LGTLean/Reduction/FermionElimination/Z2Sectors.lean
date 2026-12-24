@@ -69,7 +69,7 @@ open Z2Extension
 namespace Z2Extension
 
 /-- `X^s X^t X^{-s} = X^t`: the strings `A_hor`, `A_vert` of `X` commute with the operators
-`A_x` (arXiv:1805.05347, lines 393 and 446). -/
+`A_x` (arXiv:1805.05347, lines 397 and 446). -/
 theorem conjAlgEquiv_flip_flip (s t : ℤˣ) :
     conjAlgEquiv ℂ (flip s) (flip t : Qubit) = flip t := by
   rw [conjAlgEquiv_apply, (commute_flip s t).eq, mul_assoc, Units.mul_inv, mul_one]
@@ -132,7 +132,7 @@ theorem twistQubit_apply (c : E → ℤˣ) (e : E) (a : Qubit) :
 
 include hq in
 /-- The embeddings of a sector commute on different links, like the qubits of the auxiliary
-field (arXiv:1805.05347, lines 376–379). -/
+field (arXiv:1805.05347, line 380). -/
 theorem twistQubit_commute (c : E → ℤˣ) :
     Pairwise fun e e' ↦ ∀ a b, Commute (twistQubit q c e a) (twistQubit q c e' b) :=
   fun _ _ h _ _ ↦ hq h _ _
@@ -202,7 +202,7 @@ theorem z2Gauge_twistQubit (c : E → ℤˣ) (s : V → ℤˣ) :
   GS.z2Extension_twistQubit_gauge hJW q hq c _
 
 /-- The sum of the `ℤ₂` gauge transformations is the same in every sector (arXiv:1805.05347,
-lines 414–431 and 446). -/
+lines 414–436 and 446). -/
 theorem z2Average_twistQubit [DecidableEq V] (c : E → ℤˣ) (S : Finset V) :
     GS.z2Average hJW (twistQubit q c) (twistQubit_commute q hq c) S = GS.z2Average hJW q hq S :=
   Finset.sum_congr rfl fun s _ ↦ GS.z2Gauge_twistQubit hJW q hq c s
@@ -236,7 +236,7 @@ theorem zConfigProj_mul_self (c : E → ℤˣ) :
   zeroLoop_mul_self (twistQubit q c) (twistQubit_commute q hq c)
 
 /-- The sector of the configuration without loops is that of `|L = 0⟩` (arXiv:1805.05347,
-lines 417 and 446). -/
+lines 418 and 446). -/
 theorem zConfigProj_one : zConfigProj q hq 1 = zeroLoop q hq := by
   have h : twistQubit q 1 = q := funext fun e ↦ AlgHom.ext fun a ↦ by
     rw [twistQubit_apply, Pi.one_apply, map_one, conjAlgEquiv_apply]
@@ -261,7 +261,7 @@ variable [DecidableEq V]
 
 /-- **`W_c` is an isometry on the even sector**: on a connected lattice without outside vertices,
 `W_c' W_c = 2^{N_v} (1 + Γ) ⊗ |c⟩⟨c|` for `W_c = (Σ_s Θ_s)(1 ⊗ |c⟩⟨c|)`. Source:
-arXiv:1805.05347, lines 431–436 and 446, in the sector `c`. -/
+arXiv:1805.05347, lines 433–443 and 446, in the sector `c`. -/
 theorem isometry_z2Average_zConfigProj [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (c : E → ℤˣ) :
     (1 ⊗ₜ zConfigProj q hq c) * GS.z2Average hJW q hq ∅ * GS.z2Average hJW q hq ∅ *
@@ -272,7 +272,7 @@ theorem isometry_z2Average_zConfigProj [Nonempty V] (hconn : ∀ x y : V, Nonemp
     (zeroLoop_mul_self _ _) hconn
 
 /-- **`W_c` is an isometry with an outside vertex**: `W_c' W_c = |fixingSet {o}| (1 ⊗ |c⟩⟨c|)`.
-Source: arXiv:1805.05347, lines 431–436, with the dangling links of Fig. 3a, in the sector
+Source: arXiv:1805.05347, lines 433–443, with the dangling links of Fig. 3a, in the sector
 `c`. -/
 theorem isometry_z2Average_zConfigProj_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) (c : E → ℤˣ) :
@@ -294,7 +294,7 @@ theorem tmul_zString_twistQubit_mul (c : E → ℤˣ) {x : V} (p : Λ.Path x x) 
 /-- **`W_c` maps onto the enlarged physical space of the sector `c`**: on a connected lattice,
 every `Ψ'` obeying the `ℤ₂` Gauss laws and the dual Gauss law `(∏_{ℓ ∈ p} Z_ℓ) Ψ' = c(p) Ψ'` of
 the sector on every closed path satisfies `(Σ_s Θ_s)(1 ⊗ |c⟩⟨c|) Ψ' = 2 Ψ'`. Source:
-arXiv:1805.05347, lines 414–431 and 446. -/
+arXiv:1805.05347, lines 414–436 and 446. -/
 theorem z2Average_mul_tmul_zConfigProj_mul [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (c : E → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q} (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = sgn (p.holonomy c) • Ψ) :
@@ -305,7 +305,7 @@ theorem z2Average_mul_tmul_zConfigProj_mul [Nonempty V] (hconn : ∀ x y : V, No
     fun x p ↦ tmul_zString_twistQubit_mul q c p (hZ x p)
 
 /-- **`W_c` maps onto the enlarged physical space of the sector `c` with an outside vertex**:
-`(Σ_s Θ_s)(1 ⊗ |c⟩⟨c|) Ψ' = Ψ'`. Source: arXiv:1805.05347, lines 414–431, with the dangling
+`(Σ_s Θ_s)(1 ⊗ |c⟩⟨c|) Ψ' = Ψ'`. Source: arXiv:1805.05347, lines 414–436, with the dangling
 links of Fig. 3a. -/
 theorem z2Average_mul_tmul_zConfigProj_mul_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) (c : E → ℤˣ) {Ψ : 𝒜 ⊗[ℂ] Q}

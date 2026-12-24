@@ -23,7 +23,7 @@ loops and the hops have norm at most `u`. For a finite group with a unitary repr
 dimension `d_U` one has `u = d_U`; for a link variable of one component with norm at most one, as
 for a truncated `U(1)`, `u = 1`.
 
-Hamiltonian: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 389–425.
+Hamiltonian: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, lines 381–425.
 
 ## Main definitions
 

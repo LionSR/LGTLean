@@ -33,7 +33,7 @@ its colour among those of `T_j`.
 This file mentions no gauge theory and belongs in QICLean.
 
 *Source.* Products of random or chosen gauge transformations between the steps are used by Tran, Su,
-Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–850. The statement is
+Carney and Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 247–315 and 722–852. The statement is
 not in the source.
 -/
 

@@ -104,7 +104,7 @@ theorem rectOrder_links_plaquette (v : ZMod M × ZMod N) :
     rfl
 
 /-- **The coefficient of a plaquette is `1`.** Source: arXiv:1805.05347, `HBtr`,
-lines 294–301; arXiv:2206.08909, line 194. -/
+lines 294–301; arXiv:2206.08909, line 196. -/
 theorem rectOrder_pathCoeff_plaquette (v : ZMod M × ZMod N) :
     (rectOrder M N).pathCoeff (rectangularPlaquette v) = 1 := by
   obtain ⟨h₀, h₁, h₂, h₃⟩ := rectOrder_links_plaquette v

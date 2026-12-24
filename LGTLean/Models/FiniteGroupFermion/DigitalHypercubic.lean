@@ -312,7 +312,7 @@ private theorem prod_map_reverse_trottOrder {R : Type*} [Monoid R] (f : CubePart
 
 include hl hmem hlamE hm helecH in
 /-- **The error of the digital simulation in the order of `Trott`**, with the bound of
-`firstordertrott`. arXiv:1804.02082, lines 556–573. -/
+`firstordertrott`. arXiv:1804.02082, lines 558–573. -/
 theorem norm_trott_pow_mul_attachKet_sub_le (hL2 : 2 < L) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖digitalSequence c hL elec helec lamE lamB lamGM m κ mediated (trottOrder l)
             (-Complex.I * (t / N : ℝ)) ^ N * 𝕔 -

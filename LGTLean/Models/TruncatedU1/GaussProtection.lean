@@ -41,11 +41,11 @@ through `ε`, the coefficients `c_v` and `‖Q_v‖ ≤ g f + |s_v| + 1`
 untruncated link of `U(1)` the generators `Q_v` and the electric terms are unbounded and these
 estimates, which are in operator norm, do not apply; the protection of states of bounded flux in the
 untruncated theory is in `LGTLean.Models.FluxMatter.GaussProtection`. The example of the source has
-links with two states, `K = {0, 1}` in `LGT.FluxLink.weighted`, and is written there after a
-particle–hole transformation of every second vertex. See
+links with two states, `K = {0, 1}` in `LGT.FluxLink.weighted`, and is related to the model here by
+a particle–hole transformation of every second vertex, which the source does not mention. See
 `docs/paper-gaps/truncated_u1_protection.tex`.
 
-Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 60–254. The
+Source: Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668, lines 148–280. The
 Hamiltonian is that of Zohar and Burrello, arXiv:1409.3085v2, with the truncation of
 lines 569–573.
 
@@ -143,7 +143,7 @@ variable {P : Type*} (h : ∀ e, X e → ℝ) (m : V → ℝ) (plaq : P → Σ x
 /-- **The Hamiltonian of the truncated theory**: a real function `h_e` of the flux on every link, a
 mass `m_v` at every vertex, the plaquettes `plaq` with couplings `β`, and the hopping
 `t_e ψ†_x U_e ψ_y + h.c.` along every link. Source: arXiv:1409.3085v2, `Hint` (lines 343–351),
-`mag` (lines 387–390), with the truncation of lines 569–573. -/
+`mag` (lines 387–390) and `electricp` (lines 403–406), with the truncation of lines 569–573. -/
 def model : (system c Λ F s).KogutSusskind P (E × Bool) :=
   KogutSusskind.linkHopping (system c Λ F s) (fun e ↦ diagEnd fun x ↦ (h e x : ℂ))
     (fun e ↦ (F e).diagEnd_mem_invariants c _) (fun v ↦ (m v : ℂ) • number ℂ)

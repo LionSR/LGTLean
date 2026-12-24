@@ -14,8 +14,8 @@ import LGTLean.Realization.FermionNumber
 For a representation `D : G →* Matrix n n ℂ` the Fock space `Λ(ℂⁿ)` of `LGT.FermionFock` is a
 matter site (`LGT.FermionFock.matter`): the gauge transformation `g` acts by the second
 quantization `Λ(D(g))`, and the modes transform as the defining representation and its dual. The
-group is arbitrary; the sources treat `U(N)` and `SU(N)` in their fundamental representations. The
-parity is a Jordan–Wigner string element, and the number of fermions is gauge invariant.
+group is arbitrary; arXiv:1805.05347 treats `U(N)` and `SU(N)` in the fundamental representation.
+The parity is a Jordan–Wigner string element, and the number of fermions is gauge invariant.
 
 Written in the occupation basis, as operators on `Finset n →₀ ℂ`, it is a matter site of the form
 required by the configuration matrices of `LGT.GroupElement.matrixSystem`
@@ -26,9 +26,9 @@ determinant factor `det(D(g⁻¹))` of the staggered fermions on the odd vertice
 The operators themselves are in `LGTLean.Realization.FermionFock` and
 `LGTLean.Realization.FermionFockBasis`, which mention no gauge theory.
 
-Sources: Zohar and Cirac, arXiv:1805.05347, lines 66–72 and appendix A, lines 466–514; Zohar and
-Burrello, arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
-`DigSimLong_Final.tex`, lines 180–205.
+Sources: Zohar and Cirac, arXiv:1805.05347, lines 68 and 78–79; Zohar and Burrello,
+arXiv:1409.3085v2, lines 143–175; Zohar, Farace, Reznik and Cirac, arXiv:1607.08121,
+`DigSimLong_Final.tex`, lines 184–205.
 
 ## Main definitions
 
@@ -63,7 +63,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ)
 
 /-- **The site of fermions with colours `n` as matter**: the gauge transformation `g` acts by the
 second quantization of `D(g)`, and the modes transform as the defining representation `D` and its
-dual. Source: arXiv:1409.3085v2, lines 148–153; arXiv:1805.05347, lines 66–72. -/
+dual. Source: arXiv:1409.3085v2, lines 148–153. -/
 def matter : Matter D (Module.End ℂ (Fock n)) where
   charge := (chargeHom D).toHomUnits
   ψ := c
@@ -119,7 +119,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n] (D : G →* Matrix n n ℂ) (χ
 /-- **The site of fermions with colours `n` in the occupation basis**: the matter
 `LGT.FermionFock.matter` of the representation `D`, with the gauge action twisted by the
 character `χ`, written as operators on `Finset n →₀ ℂ`. The gauge transformation `g` acts by
-`χ(g) Λ(D(g))`. Source: arXiv:1607.08121, lines 180–205. -/
+`χ(g) Λ(D(g))`. Source: arXiv:1607.08121, lines 158–163 and 189–205. -/
 def basisMatter : Matter D (Module.End ℂ (Finset n →₀ ℂ)) :=
   ((matter D).twist χ).map (basisConj n).toAlgHom
 
@@ -144,7 +144,7 @@ theorem parity_mem_basisMatter_invariants :
   exact Matter.map_mem_invariants _ _ (Matter.mem_twist_invariants _ _ (parity_mem_invariants D))
 
 /-- **The number operator `|s|` is gauge invariant**: it is `Σ_a ψ†_a ψ_a`. Source:
-arXiv:1607.08121, lines 400–405. -/
+arXiv:1607.08121, line 374. -/
 theorem number_mem_basisMatter_invariants :
     diagEnd (fun s : Finset n ↦ (s.card : ℂ)) ∈ (basisMatter D χ).invariants := by
   have h : (basisMatter D χ).ψdag ⬝ᵥ (basisMatter D χ).ψ =

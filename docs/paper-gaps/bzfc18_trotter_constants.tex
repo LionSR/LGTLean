@@ -164,7 +164,7 @@ with the fermions (\texttt{LGT.GaugeSystem.UnitaryBond}).
   $\psi^\dagger_yW\psi_z=\sum_b\varphi_b^\dagger\psi_{z,b}$, and each
   $\varphi_b^\dagger\psi_{z,b}\mp\mathrm{h.c.}$ has norm at most one since its square is
   $\mp(n_\varphi+n_\psi-2n_\varphi n_\psi)$, a projection. Hence a gauge--matter term has
-  norm at most $\lambda_{GM}d_U$ (line 1122;
+  norm at most $\lambda_{GM}d_U$ (line 1123;
   \texttt{LGT.norm\_star\_dotProduct\_mulVec\_sub\_star\_le} in
   \texttt{LGTLean/Net/FermionModes.lean}, \texttt{norm\_unitaryBondTerm\_le}). The
   change of modes replaces the conjugation by $\mathcal U_W$ of the source
@@ -300,12 +300,12 @@ and $\lambda^3$ need the two families of vanishing triples: counting every tripl
 terms gives $8(d-1)(8d-11)$ and $\frac{(2d-1)(4d-1)}{2}$ instead. At $d=3$ the bracket is
 $64\beta\varepsilon^2+64\beta^2\varepsilon+16\beta\varepsilon\lambda+22\varepsilon\lambda^2
 +\varepsilon^2\lambda+2\varepsilon M\lambda+12M\lambda^2+M^2\lambda+\frac{125}{6}\lambda^3$,
-and the printed bound of lines 621--624 is $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
+and the printed bound of lines 624--630 is $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
 the same bracket without $16\beta\varepsilon\lambda+2\varepsilon M\lambda$, with
 $\varepsilon=2\lambda_E$, $\beta=\lambda_B$ and $\mathcal N_{\mathrm{links}}=3(L-1)L^2$. Whether
 further triples vanish for particular groups is not examined.
 
-\paragraph{The cubic-lattice bounds of lines 616--629.} With $d=3$, $d_U=1$ and
+\paragraph{The cubic-lattice bounds of lines 616--630.} With $d=3$, $d_U=1$ and
 $\mathcal N_{\mathrm{links}}=3(L-1)L^2$, the printed $\mathbb Z_N$ bounds are the
 general ones with $\max_j|f(j)|=2$, the value for $\mathbb Z_3$, where
 $f(j)=1-2\cos(2\pi j/N)$ (line 609; for even $N$ the maximum is $3$). The first-order line

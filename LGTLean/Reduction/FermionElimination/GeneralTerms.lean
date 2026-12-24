@@ -39,11 +39,11 @@ The source states the transformation only for the link terms (`Urtrans`), the pl
 and the horizontal meson (`mestr`), on the bulk of the square lattice. It says that Wilson loops
 and mesons "transform similarly to the plaquette and link interactions" (line 304) and
 announces the transformation of other gauge invariant observables in appendix B (line 302), which
-treats only the plaquette (lines 591–615). The statements for vertical strings, general strings
+treats only the plaquette (lines 584–615). The statements for vertical strings, general strings
 and general Wilson loops are extensions of the source.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `HBtr`
-(lines 294–301), `mes0` and `mestr` (lines 303–316), Fig. 2c–2e, and appendix B, lines 545–615.
+(lines 294–301), `mes0` and `mestr` (lines 303–316), Fig. 2c–2e, and appendix B, lines 543–615.
 
 ## Main definitions
 
@@ -156,7 +156,7 @@ omit [DecidableEq ι] [Algebra ℂ S] in
 /-- **The sign factors of a horizontal string multiply to `ξ_𝓜`**: for the order `h, v, h', v'`
 in the bulk, `∏_{0 ≤ j < L} ξ_{h_{j+1}} = ξ_𝓜`, the operators `P` of the lower links of the inner
 vertices occurring twice. Source: arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr`
-(lines 312–316) and Fig. 2e. -/
+(lines 310–315) and Fig. 2e. -/
 theorem prod_range_xiHor {P : ι → S} (hP : IsParityFamily P) (hor up down : ℕ → ι) {L : ℕ}
     (hL : L ≠ 0) :
     ((List.range L).map fun j ↦ xiHor P (up j) (hor j) (down j) (down (j + 1))).prod =
@@ -232,7 +232,7 @@ variable {Λ : Lattice V E} (O : LinkOrder Λ) [DecidableEq E]
 /-- **The links after `ℓ` in the order at `x`**: the list `A` with `O.links x = B ++ ℓ :: A`, empty
 if `ℓ` is not at `x`. For the order `h, v, h', v'` of the square lattice and a vertex `x` of the
 bulk, the links after the right link `h` are the upper, left and lower links. Source:
-arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 225–236, and lines 545–551. -/
+arXiv:1805.05347, `Ulocdef` and `VVdef`, lines 226–236, and lines 543–551. -/
 def after (x : V) (ℓ : E) : List E :=
   ((O.links x).dropWhile fun e ↦ decide (e ≠ ℓ)).tail
 
@@ -443,7 +443,7 @@ variable [DecidableEq E] [Fintype V]
 /-- **`Urtrans` with the links after `ℓ`**: an operator `w` on the link `ℓ` that commutes with
 the Majorana modes transforms as `Φ(w) = i ξ_ℓ (1 - 2 f_ℓ f_ℓ†) c_x w c_y`, with `ξ_ℓ` the
 product of the operators `P` of `O.xiLinks ℓ`, the links after `ℓ` in the orders at its two ends.
-Source: arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 545–551. -/
+Source: arXiv:1805.05347, `Urtrans`, lines 244–255, and lines 543–551. -/
 theorem globalConj_linkOp_after {ℓ : E} {w : R} (hw : IsLinkOp S.P ℓ w)
     (hwm : S.CommutesWithModes w) :
     S.globalConj w = Complex.I • (((O.xiLinks ℓ).map S.P).prod * S.linkF ℓ *
@@ -511,7 +511,7 @@ on the boundary of the lattice enters.
 The source states this for the plaquette only (`HBtr`); the general Wilson loop is an extension,
 in line with the remark of line 304 that Wilson loops transform similarly to the plaquette.
 Source: arXiv:1805.05347, `Urtrans` (lines 244–255), `HBtr` (lines 294–302), line 304, and
-appendix B, lines 591–615. -/
+appendix B, lines 584–615. -/
 theorem globalConj_wilsonLoop {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ → Bool}
     (hends : ∀ j < N, Λ.src (ℓ j) = v (if rev j then j + 1 else j) ∧
       Λ.dst (ℓ j) = v (if rev j then j else j + 1)) (hclosed : v N = v 0)
@@ -645,7 +645,7 @@ left links that exist). Then `Φ(Tr(U_a U_b W_c W_d)) Ω = ξ_p Tr(U_a U_b W_c W
 `ξ_p = P_a P_b ∏_{M₃} P`, for `W` the adjoint link variables (`W_ℓ = U_ℓ†` in the source). In the
 bulk `M₃ = [e, f]` and this is the `ξ_p` of Fig. 2d; at the left and upper boundary the missing
 links drop out. The source treats the bulk only. Source: arXiv:1805.05347, `HBtr`,
-lines 294–301, Fig. 2d, and lines 591–615. -/
+lines 294–301, Fig. 2d, and lines 584–615. -/
 theorem globalConj_plaquette_of_order {a b c d : E} {x₀ x₁ x₂ x₃ : V}
     (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)
     (hc : Λ.src c = x₃ ∧ Λ.dst c = x₂) (hd : Λ.src d = x₀ ∧ Λ.dst d = x₃)
@@ -704,7 +704,7 @@ left links that exist). Then `Φ(Tr(U_a U_b W_c W_d)) Ω = ξ_p Tr(U_a U_b W_c W
 `ξ_p = P_a P_b ∏_{M₃} P`, for `W` the adjoint link variables (`W_ℓ = U_ℓ†` in the source). In the
 bulk `M₃ = [e, f]` and this is the `ξ_p` of Fig. 2d; at the left and upper boundary the missing
 links drop out. The source treats the bulk only. Source: arXiv:1805.05347, `HBtr`,
-lines 294–301, Fig. 2d, and lines 591–615. -/
+lines 294–301, Fig. 2d, and lines 584–615. -/
 theorem globalConj_plaquette_adjoint_of_order {a b c d : E} {x₀ x₁ x₂ x₃ : V}
     (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)
     (hc : Λ.src c = x₃ ∧ Λ.dst c = x₂) (hd : Λ.src d = x₀ ∧ Λ.dst d = x₃)

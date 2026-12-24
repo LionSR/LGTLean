@@ -257,7 +257,7 @@ section Gauging
 variable {D : ℕ}
 
 /-- The gauge-field tensor of the matrix units, `B^{(m,n)} = |m⟩⟨n|` on the physical space
-`ℂ^D ⊗ ℂ^D`. Source: arXiv:1708.00362v2, proof of `thm:GaugeGlobSymm` (line 2578), without
+`ℂ^D ⊗ ℂ^D`. Source: arXiv:1708.00362v2, proof of `thm:GaugeGlobSymm` (line 2579), without
 the restriction to the diagonal sectors of a decomposition of `X`. -/
 def matrixUnitTensor (D : ℕ) : Fin D × Fin D → Matrix (Fin D) (Fin D) ℂ :=
   fun p ↦ Matrix.single p.1 p.2 1

@@ -47,10 +47,10 @@ join different vertices, as do plaquettes and links of a lattice of length at le
 direction.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, lines
-954–971 (`thm:truncate_ham`) for the truncation, and lines 1187–1380 for the combination with
+954–971 (`thm:truncate_ham`) for the truncation, and lines 1187–1383 for the combination with
 product formulas, there for bosons coupled to fermions and with asymptotic constants; for lattice
-gauge theories the source uses another algorithm (lines 1095–1150). Childs, Su, Tran, Wiebe and Zhu,
-arXiv:1912.08854, `theory.tex`, lines 268–291, for the product formula. The bound for lattice gauge
+gauge theories the source uses another algorithm (lines 1094–1135). Childs, Su, Tran, Wiebe and Zhu,
+arXiv:1912.08854, `theory.tex`, lines 269–290, for the product formula. The bound for lattice gauge
 theories is in neither.
 
 ## Main definitions

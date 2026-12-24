@@ -150,15 +150,6 @@ theorem wigner_coe_mul (k : ℕ) (g h : SU2) :
     wigner k ↑(g * h) = wigner k g * wigner k h :=
   wigner_mul k g h
 
-/-- On `SU(2)` the Wigner matrices are unitary: `D^j(g⁻¹) = D^j(g)†`. -/
-theorem wigner_coe_inv (k : ℕ) (g : SU2) : wigner k ↑g⁻¹ = (wigner k g)ᴴ := by
-  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.property.1)
-  calc wigner k ↑g⁻¹ = ((wigner k g)ᴴ * wigner k g) * wigner k ↑g⁻¹ := by
-        rw [hU, Matrix.one_mul]
-    _ = (wigner k g)ᴴ := by
-        rw [Matrix.mul_assoc, ← wigner_coe_mul, mul_inv_cancel, OneMemClass.coe_one, wigner_one,
-          Matrix.mul_one]
-
 /-- The Wigner representation `g ↦ D^j(g)` of `SU(2)`, `j = k / 2`. -/
 def wignerHom (k : ℕ) : SU2 →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
   toFun g := wigner k g

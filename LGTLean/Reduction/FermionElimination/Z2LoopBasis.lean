@@ -36,7 +36,7 @@ the `t` with `t_o = 1` are the `2^{N_v}` operators `A_L` of the source; on the o
 whose sector is defined by the law at its bulk, boundary and corner plaquettes
 (`LGT.Z2Extension.mem_auxSpace_openRectangle_iff`), the dimension is `2^{N_v}` for the
 `N_v = (m + 1)(k + 1)` vertices of the rectangle (`LGT.Z2Extension.finrank_auxSpace_openRectangle`,
-line 425).
+line 418).
 
 ## Main definitions
 
@@ -76,7 +76,7 @@ open GaugeSystem Matrix
 /-! ### The product basis -/
 
 /-- The labelling of the basis states of a qubit by signs, `|0⟩` by `1` and `|1⟩` by `-1`, the
-eigenvalues of `Z` (arXiv:1805.05347, lines 376–379). -/
+eigenvalues of `Z` (arXiv:1805.05347, line 380). -/
 def signEquiv : ℤˣ ≃ Fin 2 where
   toFun u := if u = 1 then 0 else 1
   invFun i := if i = 0 then 1 else -1
@@ -84,20 +84,20 @@ def signEquiv : ℤˣ ≃ Fin 2 where
   right_inv i := by fin_cases i <;> decide
 
 /-- **The basis of a qubit labelled by signs**: `|0⟩` for `1` and `|1⟩` for `-1`, with
-`Z|0⟩ = |0⟩` and `X|0⟩ = |1⟩` (arXiv:1805.05347, lines 376–379). -/
+`Z|0⟩ = |0⟩` and `X|0⟩ = |1⟩` (arXiv:1805.05347, line 380). -/
 def qubitBasis : Module.Basis ℤˣ ℂ (Fin 2 → ℂ) :=
   (Pi.basisFun ℂ (Fin 2)).reindex signEquiv.symm
 
 theorem qubitBasis_apply (u : ℤˣ) : qubitBasis u = Pi.single (signEquiv u) 1 := by
   simp [qubitBasis]
 
-/-- `Z |u⟩ = u |u⟩` (arXiv:1805.05347, lines 376–379). -/
+/-- `Z |u⟩ = u |u⟩` (arXiv:1805.05347, line 380). -/
 theorem pauliZ_mulVec_qubitBasis (u : ℤˣ) :
     pauliZ *ᵥ qubitBasis u = sgn u • qubitBasis u := by
   rcases Int.units_eq_one_or u with rfl | rfl <;>
     ext j <;> fin_cases j <;> simp [qubitBasis_apply, signEquiv, pauliZ, sgn]
 
-/-- `X^s |u⟩ = |s u⟩`: the operator `X` flips the qubit (arXiv:1805.05347, lines 376–379). -/
+/-- `X^s |u⟩ = |s u⟩`: the operator `X` flips the qubit (arXiv:1805.05347, line 380). -/
 theorem flip_mulVec_qubitBasis (s u : ℤˣ) :
     (flip s : Qubit) *ᵥ qubitBasis u = qubitBasis (s * u) := by
   rcases Int.units_eq_one_or s with rfl | rfl
@@ -111,7 +111,7 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 variable (E) in
 /-- **The configuration basis of the auxiliary field**: the product states
 `|z⟩ = ⨂_ℓ |z_ℓ⟩` of `⨂_ℓ ℂ²`, labelled by the configurations `z : E → ℤˣ` (arXiv:1805.05347,
-lines 376–379 and 414–418). -/
+lines 380 and 414–418). -/
 def configBasis : Module.Basis (E → ℤˣ) ℂ (QubitSpace E) :=
   Basis.piTensorProduct fun _ ↦ qubitBasis
 
@@ -128,14 +128,14 @@ theorem qubitSite_tprod (e : E) (a : Qubit) (v : E → Fin 2 → ℂ) :
   simp only [qubitSite, AlgHom.comp_apply, ManyBody.siteEnd_tprod]
   rfl
 
-/-- `Z_ℓ |z⟩ = z_ℓ |z⟩` (arXiv:1805.05347, lines 376–379). -/
+/-- `Z_ℓ |z⟩ = z_ℓ |z⟩` (arXiv:1805.05347, line 380). -/
 theorem qubitSite_pauliZ_configBasis (e : E) (z : E → ℤˣ) :
     qubitSite E e pauliZ (configBasis E z) = sgn (z e) • configBasis E z := by
   rw [configBasis_apply, qubitSite_tprod, pauliZ_mulVec_qubitBasis,
     MultilinearMap.map_update_smul, RingHom.id_apply, Function.update_eq_self]
 
 /-- `X_ℓ^s |z⟩ = |z'⟩` with `z'_ℓ = s z_ℓ` and `z'` equal to `z` at the other links
-(arXiv:1805.05347, lines 376–379). -/
+(arXiv:1805.05347, line 380). -/
 theorem qubitSite_flip_configBasis (e : E) (s : ℤˣ) (z : E → ℤˣ) :
     qubitSite E e (flip s) (configBasis E z) = configBasis E (Function.update z e (s * z e)) := by
   rw [configBasis_apply, configBasis_apply, qubitSite_tprod, flip_mulVec_qubitBasis]
@@ -169,7 +169,7 @@ variable (Λ) in
 /-- **The operator `A_t`** of a function `t : V → ℤˣ`: `X_ℓ^{t(src ℓ) t(dst ℓ)}` on every link,
 the product of the operators `A_x = X_h X_v X_{h'} X_{v'}` of the vertices with `t_x = -1`, each
 link flipped once for every end at such a vertex. These are the operators `A_L` of
-arXiv:1805.05347, lines 389–393 and 418–425. -/
+arXiv:1805.05347, lines 394–398 and 418–425. -/
 def vertexFlip (t : V → ℤˣ) : Module.End ℂ (QubitSpace E) :=
   PiTensorProduct.map fun e ↦ Matrix.toLin' (flip (t (Λ.src e) * t (Λ.dst e)) : Qubit)
 
@@ -325,7 +325,7 @@ theorem loopBasis_apply (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V) (c
 
 omit [Fintype E] in
 /-- **The dimension of the sector `c`** is the number of functions `t : V → ℤˣ` with `t_o = 1`,
-`2^{N_v - 1}` on a connected lattice of `N_v` vertices (arXiv:1805.05347, line 425). -/
+`2^{N_v - 1}` on a connected lattice of `N_v` vertices (arXiv:1805.05347, line 418). -/
 theorem finrank_auxSpace [Finite E] [Fintype V] [DecidableEq V]
     (hconn : ∀ x y : V, Nonempty (Λ.Path x y)) (o : V) (c : E → ℤˣ) :
     Module.finrank ℂ (auxSpace Λ c) = Fintype.card {t : V → ℤˣ // t o = 1} := by
@@ -360,7 +360,7 @@ theorem card_subtype_apply_none_eq_one {W : Type*} [Fintype W] [DecidableEq W] :
 dual Gauss law of the sector `c` at the bulk, boundary and corner plaquettes of Fig. 3a have the
 basis `A_L |c⟩`, for the `2^{N_v}` products `A_L` of the operators `A_x` at the
 `N_v = (m + 1)(k + 1)` vertices of the rectangle. For `c = 1` this is `dim ℋ_aux = 2^{N_v}` of
-arXiv:1805.05347, line 425. -/
+arXiv:1805.05347, line 418. -/
 theorem finrank_auxSpace_openRectangle (m k : ℕ) (c : OpenRectangleLink m k → ℤˣ) :
     Module.finrank ℂ (auxSpace (openRectangle m k) c) = 2 ^ ((m + 1) * (k + 1)) := by
   rw [finrank_auxSpace (openRectangle_connected m k) none c, card_subtype_apply_none_eq_one]

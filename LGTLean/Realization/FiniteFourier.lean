@@ -339,11 +339,8 @@ variable {D}
 omit [Fintype G] in
 /-- For a unitary representation `D(g⁻¹) = D(g)†`. -/
 theorem map_inv_eq_conjTranspose (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ) (J : ι) (g : G) :
-    D J g⁻¹ = (D J g)ᴴ := by
-  have h1 : D J g⁻¹ * D J g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  have h2 : D J g * (D J g)ᴴ = 1 := (mem_unitaryGroup_iff.mp (hU J g))
-  calc D J g⁻¹ = D J g⁻¹ * (D J g * (D J g)ᴴ) := by rw [h2, Matrix.mul_one]
-    _ = (D J g)ᴴ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
+    D J g⁻¹ = (D J g)ᴴ :=
+  (D J).map_inv_eq_star (hU J g)
 
 /-- **The great orthogonality theorem, inequivalent representations**:
 `Σ_g D^K_{m'n'}(g) D^J_{mn}(g)^* = 0` for `J ≠ K`. -/
@@ -429,7 +426,7 @@ variable {D} [DecidableEq ι]
 
 /-- **The representation states are orthonormal**: the columns of the Fourier matrix are
 orthonormal. This is the normalization of arXiv:1409.3085v2, `Fourier`, which "follows from the
-great orthogonality theorem" (lines 97–98); it needs only irreducibility and pairwise
+great orthogonality theorem" (line 98); it needs only irreducibility and pairwise
 inequivalence. -/
 theorem fourierMatrix_conjTranspose_mul_self (hU : ∀ J g, D J g ∈ unitaryGroup (d J) ℂ)
     (hD : Function.Surjective (groupAlgebraMap D)) :
@@ -624,7 +621,7 @@ theorem fourier_rightHom (h : G) (Ψ : RepBasis.Space d) :
     ← Matrix.mul_assoc, Matrix.trace_mul_cycle (Ψ J)ᵀ]
 
 /-- **The link variable in the representation basis** (arXiv:1409.3085v2, Proposition 3, the
-matrix element from which the proof starts, lines 469–474): the link variable `U^j_{mm'}` of
+matrix element from which the proof starts, lines 470–478): the link variable `U^j_{mm'}` of
 the group-element basis, `⟨g| U^j_{mm'} |h⟩ = D^j_{mm'}(g) δ_{gh}` (`gUh`), has the matrix
 elements
 `⟨K N N'| U^j_{mm'} |J M M'⟩ = √(dim J dim K)/|G| Σ_g D^K_{NN'}(g)^* D^j_{mm'}(g) D^J_{MM'}(g)`.
