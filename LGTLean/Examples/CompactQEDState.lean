@@ -160,9 +160,9 @@ variable {g h : ZMod L × ZMod L → ℝ}
 
 omit [NeZero L] in
 theorem zParam_ne_zero {k : ZMod L × ZMod L} (hk : 0 < g k) : zParam g h k ≠ 0 := fun e ↦ by
-  have := congrArg re e
-  simp [zParam] at this
-  exact hk.ne' this
+  have h1 : (zParam g h k).re = g k := by simp [zParam]
+  rw [e, zero_re] at h1
+  exact hk.ne h1
 
 /-- `2 Re(π/(2 z_k)) = π/γ_k`. -/
 theorem two_mul_re_stateParam (h0 : ∀ k ≠ 0, 0 < g k) (k : Momentum L) :
@@ -436,7 +436,8 @@ theorem Momentum.neg_neg (k : Momentum L) : k.neg.neg = k :=
   Subtype.ext (_root_.neg_neg _)
 
 /-- There is a set of representatives. -/
-theorem exists_isHalfSystem : ∃ s : Finset (Momentum L), IsHalfSystem fun k : s ↦ (k : Momentum L) := by
+theorem exists_isHalfSystem :
+    ∃ s : Finset (Momentum L), IsHalfSystem fun k : s ↦ (k : Momentum L) := by
   classical
   let S : Setoid (Momentum L) :=
     ⟨fun k l ↦ l = k ∨ l = k.neg, fun k ↦ .inl rfl, by
@@ -467,7 +468,8 @@ theorem eq_zero_of_sum_mul_norm_mode_sq_eq {ι : Type*} [Fintype ι] {ρ : ι �
       ∑ i, d i * ((‖mode (fun p ↦ (n p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) = β) : d = 0 := by
   classical
   have hL : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
-  have h1 : ∀ q : ZMod L × ZMod L, ∑ i, d i * (wave (ρ i).val q + conj (wave (ρ i).val q)) = 0 := fun q ↦ by
+  have h1 : ∀ q : ZMod L × ZMod L,
+      ∑ i, d i * (wave (ρ i).val q + conj (wave (ρ i).val q)) = 0 := fun q ↦ by
     let u : ZMod L × ZMod L → ℤ := Pi.single 0 1
     let v : ZMod L × ZMod L → ℤ := Pi.single q 1
     have h2 : ∀ i, d i * ((‖mode (fun p ↦ ((u + v) p : ℂ) + ε p) (ρ i)‖ ^ 2 : ℝ) : ℂ) -
@@ -495,11 +497,13 @@ theorem eq_zero_of_sum_mul_norm_mode_sq_eq {ι : Type*} [Fintype ι] {ρ : ι �
     rw [sum_add_distrib, sum_sub_distrib, sum_sub_distrib, hd, hd, hd, hd, ← mul_sum] at h3
     simpa [hL] using h3.symm
   funext j
-  have h2 : ∑ q, conj (wave (ρ j).val q) * ∑ i, d i * (wave (ρ i).val q + conj (wave (ρ i).val q)) = 0 := by
+  have h2 : ∑ q, conj (wave (ρ j).val q) *
+      ∑ i, d i * (wave (ρ i).val q + conj (wave (ρ i).val q)) = 0 := by
     simp only [h1, mul_zero, sum_const_zero]
   simp only [mul_sum] at h2
   rw [sum_comm] at h2
-  have h3 : ∀ i, ∑ q, conj (wave (ρ j).val q) * (d i * (wave (ρ i).val q + conj (wave (ρ i).val q))) =
+  have h3 : ∀ i, ∑ q, conj (wave (ρ j).val q) *
+      (d i * (wave (ρ i).val q + conj (wave (ρ i).val q))) =
       d i * ((if (ρ i : ZMod L × ZMod L) = ρ j then (L : ℂ) ^ 2 else 0) +
         if -(ρ i : ZMod L × ZMod L) = ρ j then (L : ℂ) ^ 2 else 0) := fun i ↦ by
     rw [← sum_wave_mul_conj, ← sum_wave_mul_conj, ← sum_add_distrib, mul_sum]
@@ -525,9 +529,10 @@ theorem eq_zero_of_sum_mul_norm_mode_sq_eq {ι : Type*} [Fintype ι] {ρ : ι �
 /-- **The projected tangent vectors are linearly independent** if one momentum of each class
 `{k, -k}` is taken. Source: arXiv:2006.10038v2, line 496, stated without proof. -/
 theorem linearIndependent_orthPart_tangentVec {g h : ZMod L × ZMod L → ℝ} (h0 : ∀ k ≠ 0, 0 < g k)
-    (ε : ZMod L × ZMod L → ℝ) {ι : Type*} [Fintype ι] {ρ : ι → Momentum L}
+    (ε : ZMod L × ZMod L → ℝ) {ι : Type*} [Finite ι] {ρ : ι → Momentum L}
     (hρ : IsHalfSystem ρ) : LinearIndependent ℂ fun i ↦
       orthPart (gaussianState g h ε) (tangentVec g h ε (ρ i)) := by
+  have := Fintype.ofFinite ι
   rw [Fintype.linearIndependent_iff]
   intro c hc
   simp only [← map_smul, ← map_sum] at hc
