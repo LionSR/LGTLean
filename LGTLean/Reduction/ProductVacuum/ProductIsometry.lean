@@ -100,13 +100,12 @@ theorem productVector_apply_of_ne {x y : 𝔼 → κ} (h : ∃ t ∉ B, x t ≠ 
   refine embedL2_apply_of_notMem _ _ fun z hz ↦ hxy ?_
   rw [← hz, fillConfig_apply_of_notMem y z ht]
 
-theorem orthonormal_productVector
-    (hw : ∀ t f f', basisInner b (w t f) (w t f') = basisInner b f f') :
-    Orthonormal ℂ (productVector b w B) := by
-  classical
-  rw [orthonormal_iff_ite]
-  intro y y'
-  by_cases h : ∀ t ∉ B, y t = y' t
+open Classical in
+/-- The inner products of the images of two basis vectors. -/
+theorem inner_productVector (w w' : 𝔼 → Module.End ℂ S) (y y' : 𝔼 → κ) :
+    ⟪productVector b w B y, productVector b w' B y'⟫_ℂ = if ∀ t ∉ B, y t = y' t then
+      ∏ t ∈ B, basisInner b (w t (b (y t))) (w' t (b (y' t))) else 0 := by
+  split_ifs with h
   · have h1 : fillConfig B y = fillConfig B y' := by
       refine Function.Embedding.ext fun z ↦ funext fun t ↦ ?_
       by_cases ht : t ∈ B
@@ -114,20 +113,28 @@ theorem orthonormal_productVector
       · rw [fillConfig_apply_of_notMem y z ht, fillConfig_apply_of_notMem y' z ht, h t ht]
     rw [productVector, productVector, h1, LinearIsometry.inner_map_map, inner_toL2,
       basisInner_tprod]
-    simp only [hw, basisInner_basis]
-    by_cases hy : y = y'
-    · simp [hy]
-    · obtain ⟨t, ht⟩ := Function.ne_iff.1 hy
-      rw [ite_eq_right hy]
-      exact Finset.prod_eq_zero (Finset.mem_univ ⟨t, by_contra fun htB ↦ ht (h t htB)⟩)
-        (ite_eq_right ht)
+    exact Finset.prod_coe_sort B fun t ↦ basisInner b (w t (b (y t))) (w' t (b (y' t)))
   · push Not at h
     obtain ⟨t, ht, hne⟩ := h
-    rw [ite_eq_right fun h2 ↦ hne (by rw [h2]), lp.inner_eq_tsum]
+    rw [lp.inner_eq_tsum]
     refine (tsum_congr fun x ↦ ?_).trans tsum_zero
     by_cases hx : x t = y t
     · rw [productVector_apply_of_ne (x := x) (y := y') ⟨t, ht, hx ▸ hne⟩, inner_zero_right]
     · rw [productVector_apply_of_ne (x := x) (y := y) ⟨t, ht, hx⟩, inner_zero_left]
+
+theorem orthonormal_productVector
+    (hw : ∀ t f f', basisInner b (w t f) (w t f') = basisInner b f f') :
+    Orthonormal ℂ (productVector b w B) := by
+  classical
+  rw [orthonormal_iff_ite]
+  intro y y'
+  simp only [inner_productVector, hw, basisInner_basis]
+  by_cases hy : y = y'
+  · simp [hy]
+  · rw [ite_eq_right hy]
+    refine ite_eq_right_iff.2 fun h ↦ ?_
+    obtain ⟨t, ht⟩ := Function.ne_iff.1 hy
+    exact Finset.prod_eq_zero (by_contra fun htB ↦ ht (h t htB)) (ite_eq_right ht)
 
 variable (B) in
 /-- **The product `∏_{t ∈ B} w_t`** on the square-summable functions of the configuration, for maps
