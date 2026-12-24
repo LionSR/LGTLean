@@ -23,9 +23,9 @@ import Mathlib.Data.Matrix.Block
 
 This file mentions no gauge theory; it belongs in QICLean with the Fock space.
 
-Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appd`, lines 434–449 (the direct
-sum) and lines 476–503 (the orthogonal transformations); Zohar, Burrello, Wahl and Cirac,
-arXiv:1507.08837, `U1PEPS.tex`, lines 2085–2160.
+Sources: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appd`, lines 435–443 (the direct
+sum) and lines 475–502 (the orthogonal transformations); Zohar, Burrello, Wahl and Cirac,
+arXiv:1507.08837, `U1PEPS.tex`, lines 2065–2078 and 2162–2181.
 
 ## Main definitions
 
@@ -208,7 +208,7 @@ theorem corr_gaussianState_blockDiagonal [Finite β] (σ : (Σ x, m x) ≃ n)
 
 omit [Fintype β] in
 /-- **The covariance matrix of a pairing state without pairs between different sets of modes is
-the direct sum of those of the sets**, `M = ⨁_x M(x)`. Source: arXiv:1710.11013, lines 440–449. -/
+the direct sum of those of the sets**, `M = ⨁_x M(x)`. Source: arXiv:1710.11013, lines 439–443. -/
 theorem covMajorana_gaussianState_blockDiagonal [Finite β] (σ : (Σ x, m x) ≃ n)
     (T : ∀ x, Matrix (m x) (m x) ℂ) :
     (covMajorana (gaussianState ((blockDiagonal' T).submatrix σ.symm σ.symm))).submatrix

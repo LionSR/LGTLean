@@ -369,7 +369,7 @@ theorem isSymmetry_translation {s : ZMod L × ZMod L → ℤˣ} {v : ZMod L × Z
 /-! ### The staggered state -/
 
 /-- **The staggering sign** `s_x = (-1)^{x₁+x₂}` on a torus of even length. Source:
-arXiv:1507.08837, lines 107–110. -/
+arXiv:1507.08837, lines 114–118. -/
 def stagger (hL : 2 ∣ L) (x : ZMod L × ZMod L) : ℤˣ :=
   if ZMod.castHom hL (ZMod 2) (x.1 + x.2) = 0 then 1 else -1
 

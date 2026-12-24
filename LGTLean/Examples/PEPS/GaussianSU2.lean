@@ -54,7 +54,7 @@ theorem continuous_doublet : Continuous doublet :=
 theorem doublet_mem_unitaryGroup (g : SU2) : doublet g ∈ unitaryGroup (Fin 2) ℂ :=
   g.property.1
 
-/-- `g ε gᵀ = det(g) ε = ε`. Source: arXiv:1607.08115, lines 412–440. -/
+/-- `g ε gᵀ = det(g) ε = ε`. Source: arXiv:1607.08115, line 443. -/
 theorem doublet_mul_eps_mul_transpose (g : SU2) :
     doublet g * eps * (doublet g)ᵀ = eps := by
   rw [mul_eps_mul_transpose, show (doublet g).det = 1 from g.property.2, one_smul]

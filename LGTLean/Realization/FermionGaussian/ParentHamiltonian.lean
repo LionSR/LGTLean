@@ -345,7 +345,7 @@ private theorem commute_quasiNumber (k l : κ) :
 
 omit [Fintype κ] in
 /-- **The state of BCS type is annihilated by all quasi-particle annihilators.** Source:
-arXiv:1507.08837, line 725. -/
+arXiv:1507.08837, line 724. -/
 theorem quasiC_bcsState {S : Finset κ} (hS : ∀ k ∈ S, ν k ∉ S)
     (hS' : ∀ k, ν k ≠ k → k ∈ S ∨ ν k ∈ S) {x₀ : Fock n} (hx : ∀ k, modeC U k x₀ = 0) (k : κ) :
     quasiC U ν α β k (bcsState U ν α β S x₀) = 0 := by
@@ -364,14 +364,14 @@ theorem quasiC_bcsState {S : Finset κ} (hS : ∀ k ∈ S, ν k ∉ S)
       rwa [hν k, hα, hβ, neg_smul, neg_neg] at h1
 
 /-- **The state of BCS type is a ground state of its parent Hamiltonian**, of energy zero. Source:
-arXiv:1507.08837, line 725. -/
+arXiv:1507.08837, line 724. -/
 theorem bcsHamiltonian_bcsState {S : Finset κ} (hS : ∀ k ∈ S, ν k ∉ S)
     (hS' : ∀ k, ν k ≠ k → k ∈ S ∨ ν k ∈ S) {x₀ : Fock n} (hx : ∀ k, modeC U k x₀ = 0) :
     bcsHamiltonian U ν α β (bcsState U ν α β S x₀) = 0 :=
   (bcsHamiltonian_apply_eq_zero_iff _).mpr (quasiC_bcsState hU hα hβ hν hS hS' hx)
 
 /-- **The ground state is unique** if `E(k) ≠ 0` for all `k` and the family of modes is complete.
-Source: arXiv:1507.08837, lines 1064–1080. -/
+Source: arXiv:1507.08837, lines 946–950. -/
 theorem exists_eq_smul_bcsState_of_bcsHamiltonian (hκ : Fintype.card κ = Fintype.card n)
     (hE : ∀ k, bcsEnergy α β k ≠ 0) {S : Finset κ} (hS : ∀ k ∈ S, ν k ∉ S)
     (hS' : ∀ k, ν k ≠ k → k ∈ S ∨ ν k ∈ S) {v : Fock n} (hv : v ≠ 0)
@@ -606,7 +606,7 @@ theorem siteC_bcsState (e : K × p ≃ n) {α β : AddChar K ℂ → ℂ} {a b :
 
 /-- **Diagonal symmetries of the parent Hamiltonian**: a transformation `c_x ↦ d_x c_x` by phases
 commutes with `H` if every local annihilator is multiplied by one phase `φ_x`. Source:
-arXiv:1507.08837, lines 750–754. -/
+arXiv:1507.08837, lines 745–747. -/
 theorem commute_bcsHamiltonian_secondQ (e : K × p ≃ n) {α β : AddChar K ℂ → ℂ} {a b : K → ℂ}
     (hα : ∀ χ, α χ = ∑ y, a y * χ y) (hβ : ∀ χ, β χ = ∑ y, b y * χ y) {d φ : K → ℂ}
     (hd : ∀ x, star (d x) * d x = 1) (hφ : ∀ x, star (φ x) * φ x = 1)
