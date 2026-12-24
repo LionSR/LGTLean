@@ -552,6 +552,7 @@ import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
 import LGTLean.Net.ProductFormula.ChirpedCharges
 import LGTLean.Net.ProductFormula.ChirpedEvolution
+import LGTLean.Net.ProductFormula.ChirpedProjections
 import LGTLean.Net.ProductFormula.ChirpedSteps
 import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
@@ -795,6 +796,7 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
@@ -1033,6 +1035,7 @@ import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.FermionOneBody
+import LGTLean.Net.FixedProjection
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
