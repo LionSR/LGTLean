@@ -26,10 +26,12 @@ what to read first, the theorems to prove next and an open problem. Agents start
   as compressions of the untruncated model. For compact groups the untruncated
   Hamiltonian on a finite lattice is also treated as a self-adjoint operator on
   the closure of the algebraic states in `L²` of the gauge group, with its
-  spectrum.
-- **Out of scope.** The Euclidean (path-integral) formulation, the continuum
-  limit and the infinite lattice. All statements about gaps are at a fixed
-  lattice spacing.
+  spectrum and, at strong coupling, a gap uniform in the volume.
+- **Planned.** Gaps uniform in the volume at every coupling in two space
+  dimensions, infinite volume, the Euclidean formulation and the continuum
+  limit. All statements about gaps so far are at a fixed lattice spacing;
+  the target theorems are in [`docs/mass_gap.md`](docs/mass_gap.md). The mass
+  gap of the four-dimensional continuum theory is open and is not claimed.
 
 ## Layout
 
@@ -115,7 +117,11 @@ sources are in `docs/sources/`.
 | Product formulas for local observables: the error of a Wilson loop or of a meson string does not depend on the size of the lattice | `ProductFormula.norm_heisenberg_productFormula_pow_sub_le`, `LGT.GaugeSystem.KogutSusskind.norm_heisenberg_suzuki_wilsonLoop_le_unitaryBond` | not in the sources; compare arXiv:1912.08854, `prop:pf-local-obs` (another statement, not formalized) |
 | Trotter error of the pure `U(1)` theory without a flux cutoff, first and second order | `LGT.PureFlux.norm_lieStep_iterate_sub_le`, `norm_strangStep_iterate_sub_le` | not in the sources |
 | Protection of the Gauss law by an energy penalty, for every finite gauge group and any finite lattice, with explicit constants independent of the volume; for a periodic drive, slow heating with explicit constants | `LGT.FiniteGroupFermion.IsFermionSystem.exists_linear_protection`, `ManyBody.PeriodicDrive.exists_slow_heating` | arXiv:2007.00668, lines 60–254, for `U(1)` and `ℤ₂`; arXiv:1509.05386, `thm: main`, `prop: slow heating` |
+| Protection of the Gauss law of `U(1)` with unbounded flux: with a quadratic penalty the violation is of order `1/λ` at all times; with a linear penalty the coefficients depend on the flux of the initial state, and for any coefficients a resonance violates the law completely in some background | `LGT.FluxMatter.mul_sum_norm_sq_gaussLaw_violation_le`, `exists_gaussLaw_violation_le`, `gaussLaw_violation_of_resonance`, `exists_resonance` | arXiv:2007.00668, lines 60–254, for finite links; unbounded links not in the source |
+| Local observables up to exponentially long times: under a fast periodic drive, and under a large penalty with an error that grows with the light cone | `ManyBody.PeriodicDrive.exists_local_approx`, `ManyBody.CommutatorSolution.exists_local_approx` | arXiv:1509.05386, `prop: local approx`; the static theorem of lines 838–848 corrected |
 | Truncation of the link spaces: the error of the evolution decreases like `(χ\|t\|)^M/M!` in the cutoff, for an unbounded electric energy, on any finite lattice, for `U(1)` and `SU(2)` with matter | `ManyBody.IsGeneratedBy.truncation`, `LGT.FluxMatter.truncation_u1_fermionicHamiltonian`, `LGT.SU2Lattice.Untruncated.truncation` | arXiv:2110.06942, `thm:truncate_ham` |
+| Digital simulation of the untruncated `U(1)` and `SU(2)` theories with fermions: truncation of the link spaces and product formula of any order in one bound, with an explicit cutoff and number of steps for an error `ε` | `ManyBody.IsGeneratedBy.norm_sub_formula_pow_le`, `LGT.FluxMatter.norm_sub_suzuki_pow_le_of_le`, `LGT.SU2Lattice.Untruncated.norm_sub_suzuki_pow_le_of_le` | not in the sources; compare arXiv:2110.06942, `sec:boson_fermion_trotter` |
+| Truncation of the link spaces for a bounded local observable: the error does not depend on the size of the lattice | `ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncation_le`, `LGT.FluxMatter.norm_inner_sub_inner_cutoff_le`, `LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_cutoff_le` | a question raised in arXiv:2110.06942, line 486; unbounded observables are not covered |
 | The dynamics of the `ℤ_N` theory converges to that of compact QED, for every state and time | `LGT.ZNLimit.tendsto_evolution_hamiltonianZN` | arXiv:1503.02312, lines 856–866 |
 | The vacuum energy of untruncated compact QED at strong coupling, with an error bound and uniqueness of the ground state | `LGT.PureFlux.exists_vacuum_u1`, `exists_vacuum_squareTorus` | arXiv:1503.02312, lines 1077–1104 (no error bound there) |
 | Gaussian fermionic PEPS: the probability of a gauge field configuration is a normalized `√det` of covariance matrices | `LGT.FermionicPEPS.configProb_gaussian` | arXiv:1710.11013, `appd` |

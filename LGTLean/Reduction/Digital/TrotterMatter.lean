@@ -100,22 +100,7 @@ theorem commute_linkEmb_wilsonLine_apply [DecidableEq E] {e : E} (a : AL e) {x y
 
 variable (τ : ∀ v, AM v)
 
-theorem commute_wilsonLine_jwStringOn {x y : V} (p : Λ.Path x y) (i j : n) (s : Finset V) :
-    Commute (S.wilsonLine p i j) (S.jwStringOn τ s) :=
-  Finset.noncommProd_commute _ _ _ _ fun l _ ↦
-    (S.commute_matterEmb_wilsonLine l (τ l) p i j).symm
-
 variable [LinearOrder V] [Fintype V]
-
-theorem commute_wilsonLine_jwCreation {x y : V} (p : Λ.Path x y) (i j : n) (z : V) (c : n) :
-    Commute (S.wilsonLine p i j) (S.jwCreation τ z c) :=
-  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
-    (S.commute_matterEmb_wilsonLine z _ p i j).symm
-
-theorem commute_wilsonLine_jwAnnihilation {x y : V} (p : Λ.Path x y) (i j : n) (z : V)
-    (c : n) : Commute (S.wilsonLine p i j) (S.jwAnnihilation τ z c) :=
-  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
-    (S.commute_matterEmb_wilsonLine z _ p i j).symm
 
 theorem commute_matterEmb_jwCreation {N : ∀ v, AM v} (hN : ∀ v, Commute (N v) (τ v)) {v x : V}
     (hx : v ≠ x) (c : n) : Commute (S.matterEmb v (N v)) (S.jwCreation τ x c) :=
@@ -441,17 +426,18 @@ commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts wi
 exponentials `e^{-iuH_k}` (self-adjoint parts in a C*-algebra, for instance), a relation
 `r` such that local terms that are not related commute, and bounds `‖[f_a, f_b]‖ ≤ ν a b` for the
 related pairs with `a` in an earlier part than `b`,
-`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`. This is `Firstorder` of arXiv:1804.02082
-(lines 536–541) for the splitting `Trott` (line 560). -/
+`‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) Σ_a Σ_{b > a, r a b} ν a b`, for the parts applied in any order `σ`.
+This is `Firstorder` of arXiv:1804.02082 (lines 536–541) for the splitting `Trott` (line 560). -/
 theorem norm_exp_sub_trotter_fermionic_le {ν : P ⊕ E ⊕ V ⊕ L → P ⊕ E ⊕ V ⊕ L → ℝ}
     (hν : ∀ a b, splitGroup cls a < splitGroup cls b → r a b →
-      ‖⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆‖ ≤ ν a b) (t : ℝ) {N : ℕ} (hN : 0 < N) :
+      ‖⁅K.splitTerm τ grp a, K.splitTerm τ grp b⁆‖ ≤ ν a b) (σ : Equiv.Perm (Fin (q + 3)))
+    (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖exp ((-Complex.I * t) • K.fermionicHamiltonian τ) -
-        trotter (K.fermionicParts τ grp cls) t N‖ ≤
+        trotter (K.fermionicParts τ grp cls ∘ σ) t N‖ ≤
       t ^ 2 / (2 * N) * ∑ a, ∑ b with splitGroup cls a < splitGroup cls b ∧ r a b, ν a b := by
   rw [← K.sum_splitTerm τ grp cls, ← sum_filter_splitTerm]
   exact norm_exp_sub_trotter_le_of_local _ _ r hr
-    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν t hN
+    (fun k u ↦ by rw [congrFun (K.sum_filter_splitTerm τ grp cls) k]; exact hH k u) hν σ t hN
 
 /-- **The second-order Trotter error of the fermionic Kogut–Susskind Hamiltonian from local nested
 commutators.** For the splitting `H_B + H_E + H_M + Σ_i H_{GM,i}` into parts with contractive

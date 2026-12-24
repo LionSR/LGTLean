@@ -97,8 +97,8 @@ local notation "𝕂" => hypercubicModel (d := d) c hL elec helec lamE lamB lamG
 
 include hlamE hm helecH in
 /-- **The first-order Trotter error on the hypercubic torus in closed form**: on the periodic
-hypercubic lattice `(ℤ_L)^d` with `L > 2` even and the `2d` gauge–matter parts of the source
-(in any order), `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε + M λ_GM
+hypercubic lattice `(ℤ_L)^d` with `L > 2` even and the `2d + 3` parts of the Hamiltonian applied
+in any order `σ`, `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε + M λ_GM
 + (2d - 1)/2 λ_GM²)` with `𝒩_links = d L^d`. This is `firstordertrott` of arXiv:1804.02082
 (lines 567–573) for `d_U = 1`, with the gauge–matter constant `(2d - 1)/2` in place of the printed
 `(2d - 1)/4`. -/
@@ -106,9 +106,9 @@ theorem norm_exp_sub_trotter_le_hypercubic (hL2 : 2 < L)
     {cls : (Fin d → ZMod L) × Fin d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
       e.2 = e'.2 ∧ hypercubicParity hL e.1 = hypercubicParity hL e'.1)
-    (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    (σ : Equiv.Perm (Fin (2 * d + 3))) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls) t N‖ ≤
+        trotter ((𝕂).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls ∘ σ) t N‖ ≤
       t ^ 2 * (d * L ^ d) / N *
         (4 * (d - 1) * (𝕂).electricNorm * (𝕂).magneticNorm + ‖lamGM‖ * (𝕂).electricNorm +
           ‖m‖ * ‖lamGM‖ + (2 * d - 1) / 2 * ‖lamGM‖ ^ 2) := by
@@ -117,7 +117,7 @@ theorem norm_exp_sub_trotter_le_hypercubic (hL2 : 2 < L)
   exact norm_exp_sub_trotter_le_lattice c _ _ helec lamGM (isOrientationReversal_hypercubic G lamB)
     hlamE hm helecH (fun p ↦ card_links_hypercubicPlaquette _ p.2.property)
     (fun e ↦ (card_filter_mem_links_hypercubicPlaquette e).le)
-    (isMatchingSplitting_hypercubic hL hL2 hcls) t hN
+    (isMatchingSplitting_hypercubic hL hL2 hcls) σ t hN
 
 include hlamE hm helecH in
 /-- **The second-order Trotter error on the hypercubic torus with the constants of the source**:
@@ -240,8 +240,8 @@ local notation "𝕂ₒ" => hypercubicOpenModel (L := L) (d := d) c elec helec l
 
 include hlamE hm helecH in
 /-- **The first-order Trotter error on the open hypercubic lattice in closed form, for every `d`
-and `L`**: on `{0, …, L - 1}^d` with open boundary conditions and the `2d` gauge–matter parts of
-the source in any order (line 401), `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε
+and `L`**: on `{0, …, L - 1}^d` with open boundary conditions and the `2d + 3` parts of the
+Hamiltonian applied in any order `σ`, `‖e^{-iHt} - 𝒰_N(t)‖ ≤ t² 𝒩_links/N (4(d - 1) ε β + λ_GM ε
 + M λ_GM + (2d - 1)/2 λ_GM²)` with `𝒩_links = d (L - 1) L^{d-1}` (line 587). This is
 `firstordertrott` of arXiv:1804.02082 (lines 567–573) for `d_U = 1`, with the gauge–matter
 constant `(2d - 1)/2` in place of the printed `(2d - 1)/4`. -/
@@ -249,16 +249,17 @@ theorem norm_exp_sub_trotter_le_hypercubicOpen
     {cls : HypercubicOpenLink L d → Fin (2 * d)}
     (hcls : ∀ e e', cls e = cls e' ↔
       e.val.2 = e'.val.2 ∧ hypercubicOpenParity e.val.1 = hypercubicOpenParity e'.val.1)
-    (t : ℝ) {N : ℕ} (hN : 0 < N) :
+    (σ : Equiv.Perm (Fin (2 * d + 3))) (t : ℝ) {N : ℕ} (hN : 0 < N) :
     ‖NormedSpace.exp ((-Complex.I * t) • (𝕂ₒ).fermionicHamiltonian (fun _ ↦ parity ℂ)) -
-        trotter ((𝕂ₒ).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls) t N‖ ≤
+        trotter ((𝕂ₒ).fermionicParts (fun _ ↦ parity ℂ) Prod.fst cls ∘ σ) t N‖ ≤
       t ^ 2 * ((d * (L - 1) * L ^ (d - 1) : ℕ) : ℝ) / N *
         (4 * (d - 1) * (𝕂ₒ).electricNorm * (𝕂ₒ).magneticNorm + ‖lamGM‖ * (𝕂ₒ).electricNorm +
           ‖m‖ * ‖lamGM‖ + (2 * d - 1) / 2 * ‖lamGM‖ ^ 2) := by
   rw [mul_assoc d, ← card_hypercubicOpenLink]
   exact norm_exp_sub_trotter_le_lattice c _ _ helec lamGM
     (isOrientationReversal_hypercubicOpen G lamB) hlamE hm helecH card_links_hypercubicOpenPlaquette
-    card_filter_mem_links_hypercubicOpenPlaquette_le (isMatchingSplitting_hypercubicOpen hcls) t hN
+    card_filter_mem_links_hypercubicOpenPlaquette_le (isMatchingSplitting_hypercubicOpen hcls)
+    σ t hN
 
 include hlamE hm helecH in
 /-- **The second-order Trotter error on the open hypercubic lattice with the constants of the

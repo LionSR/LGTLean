@@ -19,6 +19,8 @@ when the basis vectors are not permuted among each other.
   (`ManyBody.sum_norm_sq_mulVec`), its trace has norm at most `n`
   (`ManyBody.isL2Bounded_trace`), and `∑_{ab} c†_a W_{ab} c_b` has norm at most `n` for contractions
   `c†_a`, `c_b` (`ManyBody.isL2Bounded_dotProduct_mulVec`).
+* If `c_a` anticommutes with `ψ†_a` then `‖∑_a (ψ†_a c_a + c†_a ψ_a)‖` is half the bound of the two
+  sums separately (`ManyBody.isL2Bounded_sum_add_of_anticomm`).
 * If `A† = B` and `A B + B A = 1`, then `A` and `B` are contractions
   (`ManyBody.IsAdjoint.isL2Bounded_of_car`).
 * The amount by which an operator raises a function of the basis vectors is subadditive under
@@ -135,6 +137,81 @@ theorem isL2Bounded_trace (h : ∀ i j, IsAdjoint b (W i j) (W' j i)) (h1 : W' *
     IsL2Bounded b W.trace (Fintype.card n) := by
   have := IsL2Bounded.sum Finset.univ fun i (_ : i ∈ Finset.univ) ↦ isL2Bounded_entry h h1 i i
   simpa [Matrix.trace] using this
+
+/-- **A sum of products of anticommuting operators with its adjoint.** Let `A' i`, `B' i` be the
+adjoints of `A i`, `B i`, let `A' i` anticommute with `B i`, and let
+`∑_i (A A' + A' A + B B' + B' B) = 2c`. Then `‖∑_i (A' i B i + B' i A i)‖ ≤ c`, half the bound that
+one gets for `∑_i A' i B i` and its adjoint separately. -/
+theorem isL2Bounded_sum_add_of_anticomm {ι : Type*} [Fintype ι] {A A' B B' : ι → Module.End ℂ M}
+    (hA : ∀ i, IsAdjoint b (A i) (A' i)) (hB : ∀ i, IsAdjoint b (B i) (B' i))
+    (hAB : ∀ i, A' i * B i = -(B i * A' i)) (hBA : ∀ i, B' i * A i = -(A i * B' i)) {c : ℝ}
+    (hc : ∑ i, (A i * A' i + A' i * A i + B i * B' i + B' i * B i) = ((2 * c : ℝ) : ℂ) • 1) :
+    IsL2Bounded b (∑ i, (A' i * B i + B' i * A i)) c := fun x ↦ by
+  set Z := ∑ i, (A' i * B i + B' i * A i) with hZ
+  have hN : ∀ z, ∑ i, (‖toL2 b (A' i z)‖ ^ 2 + ‖toL2 b (A i z)‖ ^ 2 + ‖toL2 b (B' i z)‖ ^ 2 +
+      ‖toL2 b (B i z)‖ ^ 2) = 2 * c * ‖toL2 b z‖ ^ 2 := fun z ↦ by
+    have h1 : ((∑ i, (‖toL2 b (A' i z)‖ ^ 2 + ‖toL2 b (A i z)‖ ^ 2 + ‖toL2 b (B' i z)‖ ^ 2 +
+        ‖toL2 b (B i z)‖ ^ 2) : ℝ) : ℂ) = ((2 * c * ‖toL2 b z‖ ^ 2 : ℝ) : ℂ) := by
+      have h2 := congr_arg (fun T : Module.End ℂ M ↦ basisInner b z (T z)) hc
+      simp only [LinearMap.sum_apply, map_sum, LinearMap.add_apply, map_add, LinearMap.smul_apply,
+        one_apply_eq_self, map_smul, smul_eq_mul, ← ofReal_norm_toL2_sq] at h2
+      rw [Complex.ofReal_mul, ← h2, Complex.ofReal_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Complex.ofReal_add, Complex.ofReal_add, Complex.ofReal_add, (hA i).symm.norm_sq_eq,
+        (hA i).norm_sq_eq, (hB i).symm.norm_sq_eq, (hB i).norm_sq_eq]
+    exact_mod_cast h1
+  set y := Z x with hy
+  -- twice the matrix element, as a sum of four products for every index
+  have h3 : ((2 * ‖toL2 b y‖ ^ 2 : ℝ) : ℂ) = ∑ i, (basisInner b (A i y) (B i x) +
+      basisInner b (B i y) (A i x) - basisInner b (B' i y) (A' i x) -
+        basisInner b (A' i y) (B' i x)) := by
+    have e : (2 : ℂ) • Z = ∑ i, (A' i * B i + B' i * A i - B i * A' i - A i * B' i) := by
+      rw [hZ, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [show A' i * B i + B' i * A i - B i * A' i - A i * B' i =
+        (A' i * B i + B' i * A i) + (-(B i * A' i) + -(A i * B' i)) by abel, ← hAB, ← hBA, two_smul]
+    have h2 := congr_arg (fun T : Module.End ℂ M ↦ basisInner b y (T x)) e
+    simp only [LinearMap.sum_apply, map_sum, LinearMap.add_apply, map_add, LinearMap.smul_apply,
+      map_smul, smul_eq_mul, LinearMap.sub_apply, map_sub, mul_apply_eq_comp] at h2
+    rw [Complex.ofReal_mul, ofReal_norm_toL2_sq, Complex.ofReal_ofNat]
+    refine h2.trans (Finset.sum_congr rfl fun i _ ↦ ?_)
+    rw [hA i, hB i, (hB i).symm, (hA i).symm]
+  have hcs : ∀ u v : M, ‖basisInner b u v‖ ≤ ‖toL2 b u‖ * ‖toL2 b v‖ := fun u v ↦ by
+    rw [← inner_toL2]; exact norm_inner_le_norm _ _
+  have h4 : 2 * ‖toL2 b y‖ ^ 2 ≤ ∑ i, (‖toL2 b (A i y)‖ * ‖toL2 b (B i x)‖ +
+      ‖toL2 b (B i y)‖ * ‖toL2 b (A i x)‖ + ‖toL2 b (B' i y)‖ * ‖toL2 b (A' i x)‖ +
+        ‖toL2 b (A' i y)‖ * ‖toL2 b (B' i x)‖) := by
+    have h5 := congr_arg norm h3
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)] at h5
+    rw [h5]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+    refine (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add
+      ((norm_add_le _ _).trans (add_le_add (hcs _ _) (hcs _ _))) (hcs _ _))) (hcs _ _))
+  set r := ‖toL2 b x‖ with hr
+  set s := ‖toL2 b y‖ with hs
+  have hr0 : 0 ≤ r := norm_nonneg _
+  have hs0 : 0 ≤ s := norm_nonneg _
+  rcases hr0.eq_or_lt with h0 | h0
+  · have hx : x = 0 := (toL2 b).map_eq_zero_iff (toL2_injective b) |>.1 (norm_eq_zero.1 h0.symm)
+    rw [hs, hy, hx, map_zero, map_zero, norm_zero, ← h0, mul_zero]
+  have h6 : 2 * (r * s) * (2 * s ^ 2) ≤ r ^ 2 * (2 * c * s ^ 2) + s ^ 2 * (2 * c * r ^ 2) := by
+    rw [← hN x, ← hN y, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine (mul_le_mul_of_nonneg_left h4 (by positivity)).trans ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    nlinarith [sq_nonneg (r * ‖toL2 b (A i y)‖ - s * ‖toL2 b (B i x)‖),
+      sq_nonneg (r * ‖toL2 b (B i y)‖ - s * ‖toL2 b (A i x)‖),
+      sq_nonneg (r * ‖toL2 b (B' i y)‖ - s * ‖toL2 b (A' i x)‖),
+      sq_nonneg (r * ‖toL2 b (A' i y)‖ - s * ‖toL2 b (B' i x)‖)]
+  have hc0 : 0 ≤ c := by
+    have h7 : 0 ≤ 2 * c * r ^ 2 := by rw [← hN x]; positivity
+    by_contra h8
+    nlinarith [mul_pos (neg_pos.2 (not_le.1 h8)) (pow_pos h0 2)]
+  rcases hs0.eq_or_lt with h1 | h1
+  · rw [← h1]; positivity
+  · have h7 : 0 < 4 * r * s ^ 2 := by positivity
+    refine le_of_mul_le_mul_left ?_ h7
+    linarith
 
 /-- **A bilinear in contractions through a unitary matrix of operators has norm at most `n`**:
 `‖∑_{ab} c†_a W_{ab} c_b‖ ≤ n`. -/

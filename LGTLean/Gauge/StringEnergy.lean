@@ -133,6 +133,32 @@ theorem commute_linkEmb_wilsonLine [DecidableEq E] {e : E} (a : AL e) :
     exact Commute.sum_right _ _ _ fun k _ ↦
       (S.link_commute h.1 _ _).mul_right (commute_linkEmb_wilsonLine a p h.2 k j)
 
+section Strings
+
+variable (τ : ∀ v, AM v)
+
+/-- The entries of a Wilson line commute with the strings. -/
+theorem commute_wilsonLine_jwStringOn {x y : V} (p : Λ.Path x y) (i j : n) (s : Finset V) :
+    Commute (S.wilsonLine p i j) (S.jwStringOn τ s) :=
+  Finset.noncommProd_commute _ _ _ _ fun l _ ↦
+    (S.commute_matterEmb_wilsonLine l (τ l) p i j).symm
+
+variable [LinearOrder V] [Fintype V]
+
+/-- The entries of a Wilson line commute with the global creation operators. -/
+theorem commute_wilsonLine_jwCreation {x y : V} (p : Λ.Path x y) (i j : n) (z : V) (c : n) :
+    Commute (S.wilsonLine p i j) (S.jwCreation τ z c) :=
+  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
+    (S.commute_matterEmb_wilsonLine z _ p i j).symm
+
+/-- The entries of a Wilson line commute with the global annihilation operators. -/
+theorem commute_wilsonLine_jwAnnihilation {x y : V} (p : Λ.Path x y) (i j : n) (z : V)
+    (c : n) : Commute (S.wilsonLine p i j) (S.jwAnnihilation τ z c) :=
+  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
+    (S.commute_matterEmb_wilsonLine z _ p i j).symm
+
+end Strings
+
 section Mass
 
 variable [LinearOrder V] [Fintype V] (τ : ∀ v, AM v) (N : ∀ v, AM v)

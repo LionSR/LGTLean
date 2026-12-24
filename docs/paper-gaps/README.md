@@ -172,9 +172,11 @@ Notes:
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
   with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
-- `truncated_u1_protection.tex` (scope restriction, open): the protection of the
-  Gauss law of `U(1)` (2007.00668) is formalized for links with finitely many
-  flux states; the constants grow with the cutoff.
+- `truncated_u1_protection.tex` (scope restriction, resolved): the protection of the
+  Gauss law of `U(1)` (2007.00668) is formalized for unbounded flux and states of
+  bounded flux; the threshold of the linear penalty grows with the flux, which a
+  resonance shows to be necessary (formalized). The quadratic penalty bounds the
+  mean violation at all times.
 - `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
   bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
   (a path of three levels has leakage `0.422` against the bound `0.354`), and
@@ -192,6 +194,20 @@ Notes:
   supported wave functions. The same holds on every Gauss law sector, for every
   `k`. Identifying the min–max values with the spectrum of the closure is out of
   scope.
+- `zcr13_staggered_phases.tex` (false-source, resolved): the statement of
+  arXiv:1303.5040 (lines 1614–1616) that the phases of the hopping terms needed
+  for the Dirac equation can be achieved by canonical transformations of the
+  fermions holds in one space dimension and is false in two or more: the
+  hopping operators with and without phases are not similar. With a gauge field
+  the phases are equivalent to the opposite sign of the plaquette terms.
+- `zcr16_zn_self_duality.tex` (scope restriction, open): arXiv:1503.02312
+  (lines 1046–1050) and arXiv:1303.5040 (lines 1622–1624) derive the phases of
+  the `ℤ_N` theory in `3 + 1` dimensions from its self-duality, stated without
+  proof. The self-duality is proved exactly on the periodic cubic lattice
+  `(ℤ_L)^3`, for the gauge-invariant states without electric flux around the
+  torus, and with 't Hooft's twists for every electric flux. The phase
+  transition and the value `N_c ≈ 6` are not formalized; self-duality alone
+  does not imply them.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
@@ -314,9 +330,9 @@ Notes:
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
   orbits of flat configurations; its dimension, not in the sources, is
-  computed on the `L × L` square torus only (commuting pairs up to
-  conjugation), and its identification with the ground space of `H_B` is not
-  formalized.
+  computed on the `L × L` square torus (commuting pairs up to conjugation), on
+  the hypercubic torus of any dimension (commuting tuples) and on closed
+  surfaces.
 - `z2_square_scope.tex` (scope restriction, open): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
   finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
@@ -359,6 +375,12 @@ Notes:
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
+- `bzfc18_d3_implementation.tex` (false source, resolved): the plaquette
+  isometry of `D_3` in arXiv:1804.02082 (lines 777–789) adds the group
+  elements of the links in `ℤ_3 × ℤ_2` instead of multiplying them in `D_3`;
+  a flip of the control's rotation controlled by the link's reflection
+  repairs it. Three misprints of the electric term (lines 952, 968, 1071)
+  are corrected.
 - `cstwz19_commutator_expansion.tex` (scope restriction, open): the commutator
   expansion `thm:comm_exp_conj` of arXiv:1912.08854 is formalized with its
   coefficients and both norm bounds on the remainder; the remainder as a sum of

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.PathSteps
+import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonColumnSum
 import LGTLean.Net.Leakage.Adjoint
@@ -16,7 +17,7 @@ Let the gauge group be any group `G` with a representation of dimension `n`, and
 the fermions act on a complex vector space with a basis that is orthonormal, so that
 
 * the link variable of every link is a unitary `n × n` matrix of operators,
-  `(U_{ij})† = (U†)_{ji}`, `U† U = U U† = 1`;
+  `(U_{ij})† = (U†)_{ji}`, `U† U = U U† = 1`, and so is its transpose;
 * the fermions satisfy the canonical anticommutation relations and `(ψ_a)† = ψ†_a`
   (`LGT.GaugeSystem.IsUnitary`);
 * the basis vectors have a *flux* `f_e ∈ ℕ` on every link `e`, raised by at most one by the entries
@@ -29,10 +30,14 @@ Then in the Hamiltonian
 `H = D + ∑_p (β_p tr W(p) + h.c.) + ∑_h (t_h ψ†_x W(h) ψ_y + h.c.)`
 
 with any operator `D` diagonal in the basis, such as the electric energy and the masses, any closed
-paths `p` and any paths `h`, the loop term has norm at most `2 n |β_p|` and the hopping term norm at
-most `2 n |t_h|` (`LGT.GaugeSystem.IsUnitary.isDiagonalAddTerms`). Therefore, with
+paths `p` and any paths `h` between different vertices, none using a link twice, the loop term has
+norm at most `2 n |β_p|` and the hopping term norm at most `n |t_h|`
+(`LGT.GaugeSystem.IsUnitary.isDiagonalAddTerms`). The two parts of the hopping term have norm
+`n |t_h|` each; that their sum has the same norm is a consequence of the anticommutation relations
+(`LGT.GaugeSystem.IsUnitary.isL2Bounded_fermionHopping_add`), and uses that the transposed link
+variable is unitary as well, as for commuting matrix entries. Therefore, with
 
-`χ_e = 2 n (∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`,
+`χ_e = n (2 ∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`,
 
 `H` generates one unitary group, the flux of a link leaks from values at most `k` to values above
 `k + m` within time `t` with amplitude at most `(χ_e |t|)^{m+1} / (m+1)!`, and truncating the flux
@@ -45,7 +50,9 @@ of all links at `k + m` changes the evolution by at most
 
 ## Main results
 
-* `LGT.GaugeSystem.IsUnitary.isL2Bounded_wilsonLoop`, `.isL2Bounded_fermionHopping` — the norms.
+* `LGT.GaugeSystem.IsUnitary.isL2Bounded_wilsonLoop`,
+  `LGT.GaugeSystem.IsUnitary.isL2Bounded_fermionHopping`,
+  `LGT.GaugeSystem.IsUnitary.isL2Bounded_fermionHopping_add` — the norms.
 * `LGT.GaugeSystem.IsUnitary.existsUnique_isGeneratedBy` — the evolution exists.
 * `LGT.GaugeSystem.IsUnitary.leakage`, `LGT.GaugeSystem.IsUnitary.truncation`.
 * `LGT.GaugeSystem.isUnitary_tensor`, `LGT.GaugeSystem.isFluxHeight_tensor` — for a tensor product
@@ -76,6 +83,9 @@ structure IsUnitary : Prop where
   link_adjoint : ∀ e i j, IsAdjoint b (S.U e i j) (S.Urev e j i)
   /-- The links are untruncated. -/
   link_invertible : ∀ e, (S.link e).IsInvertible
+  /-- The transposed links are untruncated; for the matrix entries of a group element, which
+  commute, this is `link_invertible`. -/
+  link_transpose : ∀ e, (S.U e)ᵀ * (S.Urev e)ᵀ = 1 ∧ (S.Urev e)ᵀ * (S.U e)ᵀ = 1
   /-- The adjoint of the annihilation operators. -/
   matter_adjoint : ∀ v a, IsAdjoint b (S.annihilation v a) (S.creation v a)
   /-- The strings are self-adjoint. -/
@@ -98,6 +108,38 @@ structure IsFluxHeight [DecidableEq E] (f : E → κ → ℕ) : Prop where
 variable {S τ b}
 
 /-! ### Norms and adjoints -/
+
+/-- Removing a pair of transposed inverse matrices around commuting entries. -/
+private theorem sum_mul_mul_eq {R : Type*} [Ring R] {A A' W W' : Matrix n n R}
+    (h : ∀ k l, ∑ a, A a k * A' l a = if k = l then 1 else 0)
+    (hW : ∀ a k l l', Commute (A a k) (W l l')) (hW' : ∀ a k l l', Commute (A a k) (W' l l'))
+    (i j : n) : ∑ a, (A * W) a i * (W' * A') j a = ∑ a, W a i * W' j a := by
+  have h1 : ∀ a k l, A a k * W k i * (W' j l * A' l a) = W k i * W' j l * (A a k * A' l a) :=
+    fun a k l ↦ by
+      rw [mul_assoc, ← mul_assoc (W k i), ← mul_assoc (A a k),
+        ((hW a k k i).mul_right (hW' a k j l)).eq, mul_assoc]
+  simp only [Matrix.mul_apply, Finset.sum_mul_sum, h1]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Finset.sum_comm]
+  simp only [← Finset.mul_sum, h]
+  simp
+
+omit [Fintype n] [DecidableEq n] in
+/-- The one-link paths, along which the fermions hop. -/
+def _root_.LGT.Lattice.linkPath {V E : Type*} (Λ : Lattice V E) (e : E) : Σ x y : V, Λ.Path x y :=
+  ⟨Λ.src e, Λ.dst e, .forward e (.nil (Λ.dst e))⟩
+
+/-- A link is on a path if it occurs in the list of its links. -/
+theorem _root_.LGT.Lattice.Path.mem_links_iff [DecidableEq E] {e : E} :
+    ∀ {x y : V} (p : Λ.Path x y), e ∈ p.links ↔ e ∈ p.linkList
+  | _, _, .nil _ => by simp [Lattice.Path.links]
+  | _, _, .forward e' p => by
+    rw [Lattice.Path.links, Lattice.Path.linkList_forward, Finset.mem_insert, List.mem_cons,
+      mem_links_iff p]
+  | _, _, .backward e' p => by
+    rw [Lattice.Path.links, Lattice.Path.linkList_backward, Finset.mem_insert, List.mem_cons,
+      mem_links_iff p]
 
 namespace IsUnitary
 
@@ -185,6 +227,144 @@ theorem isAdjoint_fermionHopping {x y : V} (p : Λ.Path x y) :
     (h.isAdjoint_jwAnnihilation x i).symm.mul
       ((h.isAdjoint_wilsonLine p i j).mul (h.isAdjoint_jwAnnihilation y j))
 
+omit [LinearOrder V] [Fintype V] in
+/-- **The transposed Wilson line of a path that uses no link twice is invertible**:
+`∑_a W(p)_{ab} W(p⁻¹)_{ca} = δ_{bc}`. -/
+theorem sum_wilsonLine_mul_reverse : ∀ {x y : V} (p : Λ.Path x y)
+    (_ : p.linkList.Nodup) (i j : n),
+    ∑ a, S.wilsonLine p a i * S.wilsonLine p.reverse j a = if i = j then 1 else 0
+  | _, _, .nil _, _, i, j => by
+    simp only [wilsonLine_nil, Lattice.Path.reverse_nil, Matrix.one_apply]
+    simp [eq_comm]
+  | _, _, .forward e p, hp, i, j => by
+    classical
+    rw [Lattice.Path.linkList_forward, List.nodup_cons] at hp
+    have he : e ∉ p.links := fun h ↦ hp.1 ((Lattice.Path.mem_links_iff p).1 h)
+    have he' : e ∉ p.reverse.links := fun h ↦ hp.1 (by
+      rwa [Lattice.Path.mem_links_iff, Lattice.Path.linkList_reverse, List.mem_reverse] at h)
+    have h1 : ∀ k l, ∑ a, S.U e a k * S.Urev e l a = if k = l then 1 else 0 := fun k l ↦ by
+      have := congr_fun₂ (h.link_transpose e).1 k l
+      simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using this
+    rw [wilsonLine_forward, wilsonLine_reverse_forward, ← sum_wilsonLine_mul_reverse p hp.2 i j]
+    exact sum_mul_mul_eq h1 (fun a k l l' ↦ S.commute_linkEmb_wilsonLine _ p he l l')
+      (fun a k l l' ↦ S.commute_linkEmb_wilsonLine _ p.reverse he' l l') i j
+  | _, _, .backward e p, hp, i, j => by
+    classical
+    rw [Lattice.Path.linkList_backward, List.nodup_cons] at hp
+    have he : e ∉ p.links := fun h ↦ hp.1 ((Lattice.Path.mem_links_iff p).1 h)
+    have he' : e ∉ p.reverse.links := fun h ↦ hp.1 (by
+      rwa [Lattice.Path.mem_links_iff, Lattice.Path.linkList_reverse, List.mem_reverse] at h)
+    have h1 : ∀ k l, ∑ a, S.Urev e a k * S.U e l a = if k = l then 1 else 0 := fun k l ↦ by
+      have := congr_fun₂ (h.link_transpose e).2 k l
+      simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using this
+    rw [wilsonLine_backward, wilsonLine_reverse_backward, ← sum_wilsonLine_mul_reverse p hp.2 i j]
+    exact sum_mul_mul_eq h1 (fun a k l l' ↦ S.commute_linkEmb_wilsonLine _ p he l l')
+      (fun a k l l' ↦ S.commute_linkEmb_wilsonLine _ p.reverse he' l l') i j
+
+/-- **A hopping term plus its adjoint has norm at most the dimension of the representation**:
+`‖t ψ†_x W(p) ψ_y + h.c.‖ ≤ n |t|` for a path `p` between different vertices that uses no link
+twice. -/
+theorem isL2Bounded_fermionHopping_add {x y : V} (hxy : x ≠ y) (p : Λ.Path x y)
+    (hp : p.linkList.Nodup) (t : ℂ) :
+    IsL2Bounded b (t • S.fermionHopping τ p + star t • S.fermionHopping τ p.reverse)
+      (Fintype.card n * ‖t‖) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simpa using isL2Bounded_zero (b := b)
+  obtain ⟨u, hu, hut⟩ : ∃ u : ℂ, u * star u = 1 ∧ t = ‖t‖ * u := by
+    have h0 : (‖t‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 ht
+    refine ⟨t / ‖t‖, ?_, by field_simp⟩
+    have h1 : t * star t = (‖t‖ : ℂ) ^ 2 := by
+      rw [← starRingEnd_apply, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
+    rw [star_div₀, div_mul_div_comm, h1, ← starRingEnd_apply, Complex.conj_ofReal, sq,
+      div_self (mul_ne_zero h0 h0)]
+  have hcomm := S.jwAnnihilation_jwCreation h.string h.car
+  -- the annihilation operators at `y` transported to `x`, and their adjoints
+  let Y : n → Module.End ℂ M := fun i ↦
+    u • ∑ j, S.wilsonLine p i j * S.jwAnnihilation τ y j
+  let Y' : n → Module.End ℂ M := fun i ↦
+    star u • ∑ j, S.jwCreation τ y j * S.wilsonLine p.reverse j i
+  have hYY : ∀ i, IsAdjoint b (Y i) (Y' i) := fun i ↦ IsAdjoint.smul
+    (IsAdjoint.sum _ fun j _ ↦
+      (h.isAdjoint_wilsonLine p i j).mul (h.isAdjoint_jwAnnihilation y j)) u
+  have h1 : ∀ i, S.jwCreation τ x i * Y i = -(Y i * S.jwCreation τ x i) := fun i ↦ by
+    simp only [Y, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul, ← smul_neg,
+      ← Finset.sum_neg_distrib]
+    refine congr_arg _ (Finset.sum_congr rfl fun j _ ↦ ?_)
+    have e := hcomm y x j i
+    rw [ite_eq_right fun h ↦ hxy h.1.symm] at e
+    rw [← mul_assoc, ← (S.commute_wilsonLine_jwCreation τ p i j x i).eq, mul_assoc,
+      eq_neg_of_add_eq_zero_right e, mul_neg, mul_assoc]
+  have h2 : ∀ i, Y' i * S.jwAnnihilation τ x i = -(S.jwAnnihilation τ x i * Y' i) := fun i ↦ by
+    simp only [Y', mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul, ← smul_neg,
+      ← Finset.sum_neg_distrib]
+    refine congr_arg _ (Finset.sum_congr rfl fun j _ ↦ ?_)
+    have e := hcomm x y i j
+    rw [ite_eq_right fun h ↦ hxy h.1] at e
+    rw [mul_assoc, (S.commute_wilsonLine_jwAnnihilation τ p.reverse j i x i).eq, ← mul_assoc,
+      eq_neg_of_add_eq_zero_right e, neg_mul, mul_assoc]
+  -- the number of modes
+  have h3 : ∑ i, Y' i * Y i = ∑ j, S.jwCreation τ y j * S.jwAnnihilation τ y j := by
+    have e : ∀ j k, ∑ i, S.wilsonLine p.reverse j i * S.wilsonLine p i k =
+        if j = k then 1 else 0 := fun j k ↦ by
+      have := congr_fun₂ (S.wilsonLine_reverse_mul h.link_invertible p) j k
+      rwa [Matrix.mul_apply, Matrix.one_apply] at this
+    calc _ = ∑ j, ∑ k, S.jwCreation τ y j * (∑ i, S.wilsonLine p.reverse j i *
+          S.wilsonLine p i k) * S.jwAnnihilation τ y k := by
+          have e1 : ∀ i, Y' i * Y i = ∑ j, ∑ k, S.jwCreation τ y j * S.wilsonLine p.reverse j i *
+              (S.wilsonLine p i k * S.jwAnnihilation τ y k) := fun i ↦ by
+            simp only [Y', Y, smul_mul_smul_comm, mul_comm (star u), hu, one_smul]
+            rw [Finset.sum_mul_sum]
+          simp only [e1]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [Finset.sum_comm]
+          simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+      _ = _ := by simp [e]
+  have h4 : ∑ i, Y i * Y' i = ∑ j, S.jwAnnihilation τ y j * S.jwCreation τ y j := by
+    calc _ = ∑ j, ∑ k, S.jwAnnihilation τ y j * S.jwCreation τ y k * (∑ i, S.wilsonLine p i j *
+          S.wilsonLine p.reverse k i) := by
+          have e1 : ∀ i, Y i * Y' i = ∑ j, ∑ k, S.wilsonLine p i j * S.jwAnnihilation τ y j *
+              (S.jwCreation τ y k * S.wilsonLine p.reverse k i) := fun i ↦ by
+            simp only [Y', Y, smul_mul_smul_comm, hu, one_smul]
+            rw [Finset.sum_mul_sum]
+          simp only [e1]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [mul_assoc, ← mul_assoc (S.jwAnnihilation τ y j), ← mul_assoc,
+            ((S.commute_wilsonLine_jwAnnihilation τ p i j y j).mul_right
+              (S.commute_wilsonLine_jwCreation τ p i j y k)).eq, mul_assoc]
+      _ = _ := by simp [h.sum_wilsonLine_mul_reverse p hp]
+  have h5 : ∑ i, (S.jwAnnihilation τ x i * S.jwCreation τ x i +
+      S.jwCreation τ x i * S.jwAnnihilation τ x i + Y i * Y' i + Y' i * Y i) =
+      ((2 * (Fintype.card n : ℝ) : ℝ) : ℂ) • 1 := by
+    have e : ∀ z i, S.jwAnnihilation τ z i * S.jwCreation τ z i +
+        S.jwCreation τ z i * S.jwAnnihilation τ z i = 1 := fun z i ↦ by simpa using hcomm z z i i
+    simp only [e, add_assoc]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, h3, h4, ← Finset.sum_add_distrib]
+    simp only [e, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ, ← add_smul]
+    congr 1; push_cast; ring
+  have key := isL2Bounded_sum_add_of_anticomm (h.isAdjoint_jwAnnihilation x) hYY h1 h2 h5
+  have h6 : t • S.fermionHopping τ p + star t • S.fermionHopping τ p.reverse =
+      (‖t‖ : ℂ) • ∑ i, (S.jwCreation τ x i * Y i + Y' i * S.jwAnnihilation τ x i) := by
+    have e1 : u • S.fermionHopping τ p = ∑ i, S.jwCreation τ x i * Y i := by
+      simp only [Y, fermionHopping, dotProduct, mulVec, mul_smul_comm, ← Finset.smul_sum]
+    have e2 : star u • S.fermionHopping τ p.reverse = ∑ i, Y' i * S.jwAnnihilation τ x i := by
+      simp only [Y', fermionHopping, dotProduct, mulVec, smul_mul_assoc, ← Finset.smul_sum]
+      refine congr_arg _ ?_
+      simp only [Finset.sum_mul, Finset.mul_sum, mul_assoc]
+      exact Finset.sum_comm
+    rw [Finset.sum_add_distrib, ← e1, ← e2, smul_add, smul_smul, smul_smul, ← hut]
+    congr 2
+    conv_lhs => rw [hut]
+    rw [star_mul', ← starRingEnd_apply (‖t‖ : ℂ), Complex.conj_ofReal]
+  rw [h6]
+  refine (key.smul (‖t‖ : ℂ)).mono (le_of_eq ?_)
+  rw [Complex.norm_real, norm_norm, mul_comm]
+
 end Order
 
 end IsUnitary
@@ -253,9 +433,9 @@ def fluxTerms : P ⊕ H → Module.End ℂ M :=
       star (t h) • S.fermionHopping τ (hop h).2.2.reverse
 
 variable (n) in
-/-- The bounds of the terms: `2 n |β_p|` and `2 n |t_h|`. -/
+/-- The bounds of the terms: `2 n |β_p|` and `n |t_h|`. -/
 def fluxTermBound : P ⊕ H → ℝ :=
-  Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖) fun h ↦ 2 * Fintype.card n * ‖t h‖
+  Sum.elim (fun p ↦ 2 * Fintype.card n * ‖β p‖) fun h ↦ Fintype.card n * ‖t h‖
 
 variable [Fintype P] [Fintype H]
 
@@ -265,17 +445,28 @@ def fluxTermsAt [DecidableEq E] (e : E) : Finset (P ⊕ H) :=
     (Finset.univ.filter fun h ↦ e ∈ (hop h).2.2.linkList)
 
 variable (n) in
-/-- **The constant of a link**: `χ_e = 2 n (∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`, the sums over the
+/-- **The constant of a link**: `χ_e = n (2 ∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`, the sums over the
 closed paths and the hopping paths containing the link `e`. -/
 def fluxConstant [DecidableEq E] (e : E) : ℝ :=
-  2 * Fintype.card n * (∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ +
+  Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ +
     ∑ h with e ∈ (hop h).2.2.linkList, ‖t h‖)
 
 omit [Fintype V] [LinearOrder V] [DecidableEq n] in
 theorem sum_fluxTermsAt [DecidableEq E] (e : E) :
     ∑ a ∈ fluxTermsAt plaq hop e, fluxTermBound n β t a = fluxConstant n plaq β hop t e := by
-  rw [fluxTermsAt, Finset.sum_disjSum, fluxConstant, mul_add, Finset.mul_sum, Finset.mul_sum]
+  rw [fluxTermsAt, Finset.sum_disjSum, fluxConstant, mul_add, ← mul_assoc, Finset.mul_sum,
+    Finset.mul_sum, mul_comm (Fintype.card n : ℝ) 2]
   rfl
+
+omit [Fintype V] [LinearOrder V] [DecidableEq n] in
+/-- **The constant of a link when the fermions hop along the links**,
+`χ_e = n (2 ∑_{p ∋ e} |β_p| + |t_e|)`. -/
+theorem fluxConstant_linkPath [DecidableEq E] [Fintype E] (t : E → ℂ) (e : E) :
+    fluxConstant n plaq β Λ.linkPath t e =
+      Fintype.card n * (2 * ∑ p with e ∈ (plaq p).2.linkList, ‖β p‖ + ‖t e‖) := by
+  have h : ∑ e' with e ∈ (Λ.linkPath e').2.2.linkList, ‖t e'‖ = ‖t e‖ := by
+    rw [Finset.sum_filter, Finset.sum_eq_single e] <;> simp [Lattice.linkPath, eq_comm]
+  rw [fluxConstant, h]
 
 variable {D₀ : Module.End ℂ M} {ω : κ → ℝ} (hD : ∀ k, D₀ (b k) = (ω k : ℂ) • b k)
 
@@ -285,11 +476,11 @@ variable (h : S.IsUnitary τ b)
 
 include h hD
 
-/-- **The Hamiltonian is a diagonal operator plus terms bounded by `2 n |β_p|` and
-`2 n |t_h|`.** -/
-theorem isDiagonalAddTerms :
+/-- The Hamiltonian is a diagonal operator plus terms bounded by `2 n |β_p|` and `2 n |t_h|`, for
+paths of any form. -/
+theorem isDiagonalAddTerms_two_mul :
     IsDiagonalAddTerms b (D₀ + ∑ a, fluxTerms S τ plaq β hop t a) ω (fluxTerms S τ plaq β hop t)
-      (fluxTermBound n β t) where
+      (fluxTermBound n β fun p ↦ 2 * t p) where
   apply_basis k := by rw [LinearMap.add_apply, hD, LinearMap.sum_apply]
   nonneg := by rintro (p | p) <;> simp only [fluxTermBound, Sum.elim_inl, Sum.elim_inr] <;>
     positivity
@@ -301,17 +492,32 @@ theorem isDiagonalAddTerms :
       exact le_of_eq (by ring)
     · refine (((h.isL2Bounded_fermionHopping (hop p).2.2).smul (t p)).add
         ((h.isL2Bounded_fermionHopping (hop p).2.2.reverse).smul (star (t p)))).mono ?_
-      rw [norm_star, fluxTermBound, Sum.elim_inr]
+      rw [norm_star, fluxTermBound, Sum.elim_inr, norm_mul, Complex.norm_ofNat]
       exact le_of_eq (by ring)
   symm := by
     rintro (p | p) x y
     · exact ((h.isAdjoint_wilsonLoop (plaq p).2).smul (β p)).add_self x y
     · exact ((h.isAdjoint_fermionHopping (hop p).2.2).smul (t p)).add_self x y
 
+/-- **The Hamiltonian is a diagonal operator plus terms bounded by `2 n |β_p|` and `n |t_h|`**, for
+hopping paths between different vertices that use no link twice. -/
+theorem isDiagonalAddTerms (hhop : ∀ p, (hop p).2.2.linkList.Nodup)
+    (hne : ∀ p, (hop p).1 ≠ (hop p).2.1) :
+    IsDiagonalAddTerms b (D₀ + ∑ a, fluxTerms S τ plaq β hop t a) ω (fluxTerms S τ plaq β hop t)
+      (fluxTermBound n β t) where
+  apply_basis := (h.isDiagonalAddTerms_two_mul plaq β hop t hD).apply_basis
+  nonneg := by rintro (p | p) <;> simp only [fluxTermBound, Sum.elim_inl, Sum.elim_inr] <;>
+    positivity
+  bounded := by
+    rintro (p | p)
+    · exact (h.isDiagonalAddTerms_two_mul plaq β hop t hD).bounded (.inl p)
+    · exact h.isL2Bounded_fermionHopping_add (hne p) (hop p).2.2 (hhop p) (t p)
+  symm := (h.isDiagonalAddTerms_two_mul plaq β hop t hD).symm
+
 /-- **Lattice gauge theory generates exactly one unitary group**, for every electric energy. -/
 theorem existsUnique_isGeneratedBy :
     ∃! U, IsGeneratedBy b U (D₀ + ∑ a, fluxTerms S τ plaq β hop t a) :=
-  (h.isDiagonalAddTerms plaq β hop t hD).existsUnique_isGeneratedBy
+  (h.isDiagonalAddTerms_two_mul plaq β hop t hD).existsUnique_isGeneratedBy
 
 omit h hD in
 /-- **The flux of a link is a height**, raised only by the terms whose path contains the link, when
@@ -338,19 +544,20 @@ theorem isHeight [DecidableEq E] {f : E → κ → ℕ} (hf : S.IsFluxHeight b f
 
 variable [DecidableEq E] {f : E → κ → ℕ} (hf : S.IsFluxHeight b f)
   (hplaq : ∀ p, (plaq p).2.linkList.Nodup) (hhop : ∀ p, (hop p).2.2.linkList.Nodup)
-  {U U' : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (D₀ + ∑ a, fluxTerms S τ plaq β hop t a))
+  (hne : ∀ p, (hop p).1 ≠ (hop p).2.1) {U U' : UnitaryFlow ℓ²(κ, ℂ)}
+  (hU : IsGeneratedBy b U (D₀ + ∑ a, fluxTerms S τ plaq β hop t a))
 
-include hf hplaq hhop hU
+include hf hplaq hhop hne hU
 
 /-- **Leakage of the flux of a link.** For a state `x` of flux at most `k` on the link `e`, the part
 of `e^{-iTH} x` of flux greater than `k + m` on `e` has norm at most `(χ_e|T|)^{m+1} / (m+1)! ‖x‖`,
-`χ_e = 2 n (∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`. -/
+`χ_e = n (2 ∑_{p ∋ e} |β_p| + ∑_{h ∋ e} |t_h|)`. -/
 theorem leakage (e : E) {k : ℕ} {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace fun q ↦ f e q ≤ k) (m : ℕ)
     (T : ℝ) :
     ‖U T x - (cutoffSpace fun q ↦ f e q ≤ k + m).starProjection (U T x)‖ ≤
       (fluxConstant n plaq β hop t e * |T|) ^ (m + 1) / (m + 1)! * ‖x‖ := by
   rw [← sum_fluxTermsAt]
-  exact hU.leakage (h.isDiagonalAddTerms plaq β hop t hD)
+  exact hU.leakage (h.isDiagonalAddTerms plaq β hop t hD hhop hne)
     (isHeight plaq β hop t hf hplaq hhop e) hx m T
 
 /-- **Truncation of the flux of all links.** Let `P` be the projection onto fluxes at most `k + m`
@@ -364,7 +571,7 @@ theorem truncation [Fintype E] {χ : ℝ} (hχ0 : 0 ≤ χ)
     {x : ℓ²(κ, ℂ)} (hx : ∀ e, x ∈ cutoffSpace fun q ↦ f e q ≤ k) (T : ℝ) :
     ‖U T x - U' T x‖ ≤ (√(Fintype.card E) * ((χ * |T|) ^ (m + 1) / (m + 1)!) +
       Fintype.card E * ((χ * |T|) ^ (m + 2) / (m + 2)!)) * ‖x‖ :=
-  hU.truncation (h.isDiagonalAddTerms plaq β hop t hD)
+  hU.truncation (h.isDiagonalAddTerms plaq β hop t hD hhop hne)
     (fun e ↦ isHeight plaq β hop t hf hplaq hhop e) hχ0
     (fun e ↦ (sum_fluxTermsAt plaq β hop t e).trans_le (hχ e)) hU' hx T
 
@@ -438,12 +645,20 @@ the orthonormal bases of the factors. -/
 theorem isUnitary_tensor {τ : ∀ v, Module.End ℂ (MM v)}
     (hU : ∀ e i j, IsAdjoint (bL e) ((link e).U i j) ((link e).Urev j i))
     (hinv : ∀ e, (link e).IsInvertible)
+    (hinv' : ∀ e, (link e).Uᵀ * (link e).Urevᵀ = 1 ∧ (link e).Urevᵀ * (link e).Uᵀ = 1)
     (hψ : ∀ v a, IsAdjoint (bM v) ((matter v).ψ a) ((matter v).ψdag a))
     (hτ : ∀ v, IsAdjoint (bM v) (τ v) (τ v)) (hs : ∀ v, (matter v).IsJWString (τ v))
     (hc : ∀ v, (matter v).IsCAR) :
     (GaugeSystem.tensor Λ link matter).IsUnitary τ (productBasis bM bL) where
   link_adjoint e i j := (isFactorAction_linkEmb Λ link matter bM bL e).isAdjoint (hU e i j)
   link_invertible := hinv
+  link_transpose e := by
+    have h1 : ∀ A B : Matrix n n (Module.End ℂ (ML e)), Aᵀ * Bᵀ = 1 →
+        (A.map ((GaugeSystem.tensor Λ link matter).linkEmb e))ᵀ *
+          (B.map ((GaugeSystem.tensor Λ link matter).linkEmb e))ᵀ = 1 := fun A B hAB ↦ by
+      rw [← Matrix.transpose_map, ← Matrix.transpose_map, ← Matrix.map_mul, hAB,
+        Matrix.map_one _ (map_zero _) (map_one _)]
+    exact ⟨h1 _ _ (hinv' e).1, h1 _ _ (hinv' e).2⟩
   matter_adjoint v a := (isFactorAction_matterEmb Λ link matter bM bL v).isAdjoint (hψ v a)
   string_adjoint v := (isFactorAction_matterEmb Λ link matter bM bL v).isAdjoint (hτ v)
   string := hs

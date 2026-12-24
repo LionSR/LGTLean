@@ -15,7 +15,7 @@ to prove or refute. Verdicts `\gapnote{..}{..}` are proposals, conditional on th
 also unverified. (Before this rule was set, small numerical scripts had been run on some of the formulas. Their output is not used as evidence here.)
 
 **Citations.** `grep` for the four arXiv numbers in `TNLean`, `QICLean` and `LGTLean`: none of the three libraries cites any of the papers in Lean, blueprint or paper-gap notes.
-The only mention is `docs/plan.md` of LGTLean, lines 330–334 (target 4 of Stage 11).
+The only mention is `docs/plan.md` of LGTLean, target 4 of Stage 17.
 
 ## 0. The four questions
 

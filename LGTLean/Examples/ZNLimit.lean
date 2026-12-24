@@ -64,7 +64,9 @@ with the error growing with the number of links and with `M⁴`. The convergence
 spectrum on the whole flux space, where the electric term `-λ cos(δ E)` of the `ℤ_N` theory is
 bounded while `(g²/2) E²` is not, is `LGTLean.Examples.ZNLimitSpectrum`, from the confinement of
 `LGTLean.Examples.ZNLimitConfinement`, and on the Gauss law sectors of the whole flux space
-`LGTLean.Examples.ZNLimitGauss`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+`LGTLean.Examples.ZNLimitGauss`. The convergence of the time evolution on the whole flux space, for
+every state and every time and with an explicit error, is `LGTLean.Examples.ZNLimitEvolution`. See
+`docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the compression `LGT.Compression.compressAlong` along a map of
 basis sets, Hermitian kernels) states no gauge theory; it extends `LGTLean.Realization.Compression`
