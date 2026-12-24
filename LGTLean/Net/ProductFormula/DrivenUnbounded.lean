@@ -44,8 +44,8 @@ moments of the weight `w_i` would be needed.
 that of the means. The latter is an integral of the commutators of `H(s)` with the primitive of its
 deviation from the mean (`ManyBody.norm_apply_evolution_sub_le_of_primitive`). Both are sums with
 coefficients, and their commutator is bounded on states with moments by constants that do not
-contain the bounds of the energies (`ManyBody.WeightedSteps.seminorm_lie_le`). The general case is the limit
-of clipped energies (`ManyBody.WeightedSteps.tendsto_clip_driven`).
+contain the bounds of the energies (`ManyBody.WeightedSteps.seminorm_lie_le`). The general case is
+the limit of clipped energies (`ManyBody.WeightedSteps.tendsto_clip_driven`).
 
 These statements mention no gauge theory and belong in QICLean. They are not taken from a source.
 -/
