@@ -554,7 +554,7 @@ theorem quasiCdag_momentumModes (e : K × p ≃ n) {α β : AddChar K ℂ → �
   exact h _
 
 /-- The Plancherel identity for families of operators. -/
-private theorem sum_addChar_mul {R : Type*} [Ring R] [Algebra ℂ R] (A B : K → R) :
+theorem sum_addChar_mul {R : Type*} [Ring R] [Algebra ℂ R] (A B : K → R) :
     ∑ χ : AddChar K ℂ, (∑ x, χ (-x) • A x) * ∑ y, χ y • B y =
       (Fintype.card K : ℂ) • ∑ x, A x * B x := by
   classical
