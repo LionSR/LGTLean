@@ -1978,8 +1978,28 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   matter, with staggered fermions and with hard-core bosons
   (`Net/SchriefferWolff/DiagonalOperator.lean`, `Models/PureFlux/StrongCoupling.lean`,
   `Models/FluxMatter/StrongCoupling.lean`); the bounds contain the sum of all couplings
-- [ ] the same uniformly in the volume, and an inverse of the commutator with an unbounded `H₀` in
-  general position
+- [x] the vacuum energy at strong coupling to second order with an error proportional to the volume,
+  for a local vacuum without degeneracy (1105.0675, lines 1799–2145, scope restriction
+  `bdl11_local_vacuum.tex`): untruncated `U(1)` without matter, with staggered fermions and with
+  hard-core bosons, and static charges for any compact group, with `SU(2)` on the square lattice as
+  an instance (`Net/SchriefferWolff/LocalTerms.lean`, `VacuumEnergy.lean`,
+  `VacuumConfigurations.lean`, `Models/PureFlux/VacuumEnergy.lean`,
+  `Models/FluxMatter/VacuumEnergy.lean`, `Gauge/VacuumEnergy.lean`,
+  `Models/SU2Lattice/VacuumEnergy.lean`); the uniform gap for block-diagonal terms
+  (`Net/SchriefferWolff/LocalBlocks.lean`)
+- [ ] the same at higher orders, for a degenerate local ground space and for `SU(2)` with dynamical
+  matter; a gap uniform in the volume for general terms; an inverse of the commutator with an
+  unbounded `H₀` in general position
+- [x] the exact Schrieffer–Wolff transformation in any complete normed algebra, without star, for
+  any block-diagonal part `𝒟` and any bounded `L` with `δ(L X) = X - 𝒟(X)` for a closed derivation
+  `δ`: existence, uniqueness, the series and its truncation at every order, closed forms to order
+  four, invariant subspaces (`Net/SchriefferWolff/Splitting*.lean`)
+- [x] its instances: finite families of blocks; all eigenspaces of an operator with a gap or with a
+  periodic evolution, clusters of the spectrum, with constants independent of their number
+  (`SplittingBlocks.lean`, `SplittingSpectral.lean`); parts of a spectrum in a Banach algebra, by
+  Rosenblum's theorem (`Sylvester.lean`, `SplittingSylvester.lean`); effective generators of
+  dissipative evolutions with an error bound (1205.5440; `EffectiveGenerator.lean`)
+- [ ] the transformation for a perturbation bounded relative to `H₀`
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms

@@ -209,6 +209,13 @@ Notes:
   equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
   case needs the roles exchanged; the proposition holds, with
   `1 - ‖pq - p₀q₀‖² ≥ (1 - ‖p - p₀‖²)(1 - ‖q - q₀‖²)`.
+- `bdl11_local_vacuum.tex` (scope restriction, open): the theorem on the ground
+  state energy of 1105.0675, line 1938, is formalized at second order for a
+  single ground state at every site, with the generator a product of
+  exponentials; the note lists the lattice models to which it applies.
+- `kessler12_nonnormal_gap.tex` (false-source, resolved): in 1205.5440, line 168,
+  the condition `Δ > 2ε‖V‖` on the spectral gap does not suffice for a generator
+  that is not normal; the norm of the reduced resolvent replaces `1/Δ`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times

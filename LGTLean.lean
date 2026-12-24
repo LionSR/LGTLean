@@ -148,6 +148,7 @@ import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.UnitaryGauge
+import LGTLean.Gauge.VacuumEnergy
 import LGTLean.Gauge.VertexNet
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.WilsonLineAdjoint
@@ -170,6 +171,7 @@ import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.FiniteFlux
+import LGTLean.Models.FluxMatter.FlipHops
 import LGTLean.Models.FluxMatter.FluxCutoff
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
@@ -190,6 +192,7 @@ import LGTLean.Models.FluxMatter.DigitalLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.UntruncatedLocalObservable
+import LGTLean.Models.FluxMatter.VacuumEnergy
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.FluxMatter.Z2FermionElimination
@@ -198,6 +201,7 @@ import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.Leakage
 import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureFlux.Trotter
+import LGTLean.Models.PureFlux.VacuumEnergy
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -240,6 +244,7 @@ import LGTLean.Models.SU2Lattice.DigitalLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
+import LGTLean.Models.SU2Lattice.VacuumEnergy
 import LGTLean.Models.SU2Lattice.UntruncatedLocalObservable
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
@@ -275,6 +280,22 @@ import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.SchriefferWolff.ConjugationStep
+import LGTLean.Net.SchriefferWolff.EffectiveGenerator
+import LGTLean.Net.SchriefferWolff.LocalBlocks
+import LGTLean.Net.SchriefferWolff.LocalTerms
+import LGTLean.Net.SchriefferWolff.LowestEnergy
+import LGTLean.Net.SchriefferWolff.NestedCommutators
+import LGTLean.Net.SchriefferWolff.Splitting
+import LGTLean.Net.SchriefferWolff.SplittingBlocks
+import LGTLean.Net.SchriefferWolff.SplittingInvariance
+import LGTLean.Net.SchriefferWolff.SplittingOrders
+import LGTLean.Net.SchriefferWolff.SplittingSpectral
+import LGTLean.Net.SchriefferWolff.SplittingSylvester
+import LGTLean.Net.SchriefferWolff.SplittingUniqueness
+import LGTLean.Net.SchriefferWolff.Sylvester
+import LGTLean.Net.SchriefferWolff.VacuumConfigurations
+import LGTLean.Net.SchriefferWolff.VacuumEnergy
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites
 import LGTLean.Net.WeightVectors

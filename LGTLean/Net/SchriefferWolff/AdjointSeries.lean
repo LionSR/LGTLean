@@ -59,6 +59,10 @@ theorem isAbsSummable_sinhSeries : IsAbsSummable sinhSeries := by
   rw [sinhSeries, coeff_mk]
   split_ifs <;> simp
 
+theorem isAbsSummable_exp : IsAbsSummable (exp ℝ) := by
+  refine summable_inv_factorial.of_nonneg_of_le (fun _ ↦ abs_nonneg _) fun n ↦ ?_
+  simp [coeff_exp]
+
 private theorem isAbsSummable_of_eq_zero {f : ℝ⟦X⟧} (h : ∀ n, 1 < n → coeff n f = 0) :
     IsAbsSummable f :=
   summable_of_ne_finset_zero (s := range 2) fun n hn ↦ by
