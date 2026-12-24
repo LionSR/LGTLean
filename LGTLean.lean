@@ -1,4 +1,5 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
@@ -324,6 +325,7 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxTail
 import LGTLean.Reduction.FluxTailBasis
 import LGTLean.Reduction.FluxTailDynamics
@@ -341,6 +343,7 @@ import LGTLean.Reduction.UniformTrotter.FluxShift
 import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
+import LGTLean.Reduction.UniformTrotter.TruncatedGates
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl

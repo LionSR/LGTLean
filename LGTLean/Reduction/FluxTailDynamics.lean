@@ -89,10 +89,11 @@ theorem hasDerivAt_exp_apply (T : 𝓔 →L[ℂ] 𝓔) {w : ℝ → 𝓔} {w' : 
     (f := fun s : ℝ ↦ (NormedSpace.exp ((s : ℂ) • T), w s)) s h2 (h1.prodMk hw)
   exact h3.congr_deriv (by rw [map_add]; exact add_comm _ _)
 
-/-- **Duhamel's bound.** If `w' = -i k` and `T w - k` has norm at most `c` at all times, with `T`
-bounded and self-adjoint, then `‖w(t) - e^{-i t T} w(0)‖ ≤ c |t|`. -/
-theorem norm_sub_exp_le {T : 𝓔 →L[ℂ] 𝓔} (hT : IsSelfAdjoint T) {w k : ℝ → 𝓔}
-    (hw : ∀ t, HasDerivAt w (-Complex.I • k t) t) {c : ℝ} (hc : ∀ t, ‖T (w t) - k t‖ ≤ c) (t : ℝ) :
+/-- **Duhamel's bound.** If `w' = -i k` and `T w - k` has norm at most `c` between the times `0`
+and `t`, with `T` bounded and self-adjoint, then `‖w(t) - e^{-i t T} w(0)‖ ≤ c |t|`. -/
+theorem norm_sub_exp_le_of_uIcc {T : 𝓔 →L[ℂ] 𝓔} (hT : IsSelfAdjoint T) {w k : ℝ → 𝓔}
+    (hw : ∀ t, HasDerivAt w (-Complex.I • k t) t) {c t : ℝ}
+    (hc : ∀ s ∈ Set.uIcc 0 t, ‖T (w s) - k s‖ ≤ c) :
     ‖w t - NormedSpace.exp ((-t : ℂ) • (Complex.I • T)) (w 0)‖ ≤ c * |t| := by
   -- the interaction picture
   set v : ℝ → 𝓔 := fun s ↦ NormedSpace.exp ((s : ℂ) • (Complex.I • T)) (w s) with hv
@@ -100,14 +101,14 @@ theorem norm_sub_exp_le {T : 𝓔 →L[ℂ] 𝓔} (hT : IsSelfAdjoint T) {w k : 
       (NormedSpace.exp ((s : ℂ) • (Complex.I • T)) (Complex.I • (T (w s) - k s))) s := fun s ↦
     (hasDerivAt_exp_apply (Complex.I • T) (hw s)).congr_deriv (by
       rw [smul_apply, smul_sub, neg_smul, sub_eq_add_neg])
-  have hbound : ∀ s : ℝ,
-      ‖NormedSpace.exp ((s : ℂ) • (Complex.I • T)) (Complex.I • (T (w s) - k s))‖ ≤ c := fun s ↦ by
-    rw [norm_exp_smul_apply hT, norm_smul, Complex.norm_I, one_mul]
-    exact hc s
+  have hbound : ∀ s ∈ Set.uIcc 0 t,
+      ‖NormedSpace.exp ((s : ℂ) • (Complex.I • T)) (Complex.I • (T (w s) - k s))‖ ≤ c :=
+    fun s hs ↦ by
+      rw [norm_exp_smul_apply hT, norm_smul, Complex.norm_I, one_mul]
+      exact hc s hs
   have hmv : ‖v t - v 0‖ ≤ c * ‖t - 0‖ :=
-    convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun s _ ↦ (hderiv s).hasDerivWithinAt) (fun s _ ↦ hbound s) (Set.mem_univ _)
-      (Set.mem_univ _)
+    (convex_uIcc 0 t).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun s _ ↦ (hderiv s).hasDerivWithinAt) hbound Set.left_mem_uIcc Set.right_mem_uIcc
   -- back to the Schrödinger picture
   have hinv : NormedSpace.exp ((-t : ℂ) • (Complex.I • T)) *
       NormedSpace.exp ((t : ℂ) • (Complex.I • T)) = 1 := by
@@ -122,6 +123,12 @@ theorem norm_sub_exp_le {T : 𝓔 →L[ℂ] 𝓔} (hT : IsSelfAdjoint T) {w k : 
     rw [map_sub, h0, h1]
   rw [hback, show (-t : ℂ) = ((-t : ℝ) : ℂ) by push_cast; rfl, norm_exp_smul_apply hT]
   simpa using hmv
+
+/-- **Duhamel's bound**, with the defect bounded at all times. -/
+theorem norm_sub_exp_le {T : 𝓔 →L[ℂ] 𝓔} (hT : IsSelfAdjoint T) {w k : ℝ → 𝓔}
+    (hw : ∀ t, HasDerivAt w (-Complex.I • k t) t) {c : ℝ} (hc : ∀ t, ‖T (w t) - k t‖ ≤ c) (t : ℝ) :
+    ‖w t - NormedSpace.exp ((-t : ℂ) • (Complex.I • T)) (w 0)‖ ≤ c * |t| :=
+  norm_sub_exp_le_of_uIcc hT hw fun s _ ↦ hc s
 
 /-- `Σ_k (A_k + A_k†)` is self-adjoint. -/
 theorem isSelfAdjoint_sum_add_adjoint (A : K → 𝓔 →L[ℂ] 𝓔) :

@@ -1720,8 +1720,16 @@ pure gauge theory):
   single links and single plaquettes (`strangStep_eq_gates`)
 - [ ] the same with matter: the hopping term commutes with the magnetic term and is bounded by the
   energy, but its commutator with the electric term needs a bound of its own
-- [ ] the same for the gates of truncated link variables, by a flux tail for the state in the
-  middle of a step
+- [x] the flux of a link spreads at a rate that sees only the terms at the link, not the lattice,
+  the diagonal term or the energy (`Reduction/FluxSpread.lean`, `norm_weight_le`,
+  `norm_cut_le_of_support`) (to QICLean)
+- [x] gates of truncated links (`Reduction/UniformTrotter/TruncatedGates.lean`): each plaquette gate
+  is replaced by a gate on the truncated links of that plaquette, in any order, and the circuit acts
+  on the register `|l_e| < M` (`norm_truncStep_sub_le`, `commute_cut_truncStep`) (to QICLean)
+- [x] compact QED on a finite register against the untruncated dynamics
+  (`Examples/CompactQEDCircuit.lean`, `norm_circuit_sub_le_of_register`): the error above plus `δ`
+  for `M ≥ 6√n/g² + 4√ω/|g| + 1/g² + 3 log(1 + 4κ/δ) + 3`, `κ = 2|P|√q t/g² + √|E|`; the number of
+  steps does not depend on `g ≤ 1` and the number of qubits for a link grows as `log(1/g²)`
 - [ ] an error of local observables that does not grow with the volume
 
 Notes for whoever continues:
