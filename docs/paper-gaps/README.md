@@ -239,8 +239,8 @@ Notes:
   every genus.
 - `z2_square_scope.tex` (scope restriction, resolved): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for every
-  gauge group with links in the representation basis, on every finite lattice
-  and with every matter. The spectrum, gap, ground-space degeneracy, loop
+  gauge group with links in the representation basis, on every lattice, finite or
+  infinite, and with every matter. The spectrum, gap, ground-space degeneracy, loop
   operators and duality of the `ℤ₂` theory go beyond the sources.
 - `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,

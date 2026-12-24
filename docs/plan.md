@@ -339,8 +339,10 @@ lattice, with the exact gap and the vortices on the torus (`Models/PureGauge/`).
 group: the vacuum, the flux of a Wilson line and the minimality of the straight
 flux tube when a central element acts nontrivially
 (`Models/RepBasisLattice/`), with the `S₃` and adjoint `SU(2)` counterexamples to
-the statement without that hypothesis. For compact QED on `ℤ^d`, `d ≥ 2`, the gap is `2g²`
-(`Examples/StrongCouplingU1Infinite.lean`).
+the statement without that hypothesis. The same statements hold on an infinite lattice, for
+the states with flux on finitely many links
+(`Models/RepBasisLattice/InfiniteLattice.lean`, `Models/SU2Lattice/InfiniteLattice.lean`). For
+compact QED on `ℤ^d`, `d ≥ 2`, the gap is `2g²` (`Examples/StrongCouplingU1Infinite.lean`).
 
 **Tensor network states** (stages 4, 8; `States/`). The theorems of
 arXiv:1708.00362 on matrix product states with global, local and gauge
@@ -391,6 +393,7 @@ auxiliary `U(1)` of arXiv:1905.00652.
    Fourier transforms with `Matrix.mulVecRepresentation`, the Feshbach–Schur bounds,
    `Reduction/EffectiveSeries.lean`, `Reduction/FilledFermionBilinear.lean`,
    `Rep/UnitaryTensorInvariants.lean`, `Rep/IntertwiningMatrices.lean`, `Net/SectorBlocks.lean`,
+   `Net/ProductFunctional.lean`,
    `Submodule.exists_basis_star_dotProduct_eq_ite`, `QuantumCircuit.productSubmodule`
    and the ordered products of `States/MPOGauging/Chain.lean`.
 3. Moving to TNLean the word and trace lemmas of `States/MatterCoupling.lean` and the

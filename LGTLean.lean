@@ -153,6 +153,7 @@ import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
+import LGTLean.Models.RepBasisLattice.InfiniteLattice
 import LGTLean.Models.RepBasisLattice.StrongCoupling
 import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
@@ -166,6 +167,7 @@ import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Models.SU2Lattice.InfiniteLattice
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
@@ -188,6 +190,7 @@ import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
+import LGTLean.Net.ProductFunctional
 import LGTLean.Net.SectorBlocks
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.TensorSites

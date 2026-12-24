@@ -32,7 +32,8 @@ representation and proved when a central element acts nontrivially on the charge
 (`LGTLean/Models/RepBasisLattice/FluxTubeMinimal.lean`).
 
 The source works on the infinite lattice, where the vacuum is a product state over all links;
-the statements here are for finite lattices, the scope of the library.
+the statements here are for finite lattices, and those for infinite lattices are in
+`LGTLean/Models/RepBasisLattice/InfiniteLattice.lean`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1075–1157.
 

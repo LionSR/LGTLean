@@ -39,14 +39,17 @@ F.~J.~Wegner, J.~Math.~Phys.~12 (1971) 2259, and J.~B.~Kogut, Rev.~Mod.~Phys.~51
 
 \section{Deviation}
 
-No source statement remains restricted, apart from the infinite lattice.
+The statements hold on the infinite lattice of the source, except that the
+string with dynamical fermions of its footnote (lines 1141--1145) is formalized
+on finite lattices only: its Jordan--Wigner string is a product over the
+vertices before a given one, defined in the library for finitely many vertices.
 Items 2--7 record results for $\mathbb{Z}_2$ that go beyond the sources, with
 their settings.
 
 \begin{enumerate}
 \item The strong-coupling statements are formalized for every gauge group
   with links in the representation basis $\bigoplus_J V_J\otimes V_J^*$, on
-  every finite lattice and with every matter. Let $f(J)$ be the electric
+  every lattice, finite or infinite, and with every matter. Let $f(J)$ be the electric
   energy of the representation $J$, with $f(J_0)=0$ for the trivial
   representation and $f(J)>0$ for the others, as for $\frac{g^2}2C_2(J)$. The
   states with $H_E\Psi=0$ are exactly $a\otimes|0\rangle^{\otimes E}$ with
@@ -58,8 +61,19 @@ their settings.
   are eigenvalue equations; that the states do not vanish depends on the
   link variable and is proved for $SU(2)$. That the direct line has minimal
   energy is false for a general representation; see
-  \texttt{zcr16\_flux\_tube\_minimality.tex}. The infinite lattice is outside
-  the scope of the library, which treats finite lattices.
+  \texttt{zcr16\_flux\_tube\_minimality.tex}. When a central element acts
+  nontrivially on the charge at $x$ and on no charge other than those at $x$ and
+  $y$, every eigenvalue of $H_E$ is at least $c\,\mathrm{dist}(x,y)$, with $c$
+  the least energy of a representation on which that element acts nontrivially.
+
+  On an infinite lattice the states are the finite combinations of products of
+  a matter state with a product state of the links equal to $|0\rangle$ on all
+  but finitely many links; these are the states that link operators generate
+  from the vacuum. On them $H_E=\sum_ef(J_e)$ is a finite sum. The gauge
+  transformations act on all factors at once, and the Gauss law is invariance
+  under those of every single vertex. The statements above hold there as on a
+  finite lattice; in the bound, a cut may be replaced by a finite one, because
+  finitely many links carry flux.
 \item For $\mathbb{Z}_2$ the whole gauge-invariant spectrum of
   $\kappa\sum_e(1-X_e)$ is determined: it is $\{2\kappa|c|\}$ over the closed
   fluxes $c$. This is not in the source.
@@ -135,7 +149,17 @@ their settings.
 \texttt{LGT.RepBasis.Coupling.$\varphi$\_eq\_zero\_of\_forall\_eq\_zero} (in
 \texttt{LGTLean/Models/RepBasisLattice/StrongCoupling.lean});
 \texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_le} (in
-\texttt{FluxTubeMinimal.lean} there);
+\texttt{FluxTubeMinimal.lean} there). On every lattice, finite or infinite (in
+\texttt{InfiniteLattice.lean} there):
+\texttt{LGT.RepBasis.electricFiniteFlux\_eq\_zero\_iff},
+\texttt{LGT.RepBasis.electricFiniteFlux\_wilsonLine\_vacuum},
+\texttt{LGT.RepBasis.electricFiniteFlux\_wilsonLoop\_vacuum},
+\texttt{LGT.RepBasis.tensorGauge\_wilsonLoop\_vacuum} and
+\texttt{LGT.RepBasis.exists\_eigenvalue\_eq\_and\_le\_of\_finiteFlux}; for $SU(2)$, with
+states that do not vanish,
+\texttt{hasEigenvector\_electricFiniteFlux\_wilsonLine\_vacuum} and
+\texttt{hasEigenvector\_electricFiniteFlux\_wilsonLoop\_vacuum} (in
+\texttt{LGTLean/Models/SU2Lattice/InfiniteLattice.lean}). For $\mathbb Z_2$:
 \texttt{LGT.Z2.exists\_physical\_eigenvector\_iff},
 \texttt{LGT.Z2.electricHamiltonian\_eq\_zero\_iff},
 \texttt{LGT.Z2.electricHamiltonian\_wilsonLoop\_vacuum} and
