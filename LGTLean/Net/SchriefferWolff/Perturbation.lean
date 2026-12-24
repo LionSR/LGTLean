@@ -44,7 +44,7 @@ The file states no gauge theory and belongs in QICLean.
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, lines 768–1090 (the section `sec:SW` and the perturbative expansion), in
 finite dimension and for an interval. The source treats the series as formal and proves
-convergence in `subs:convergence`; it states the remainder as `O(ε⁵)` (line 1083).
+convergence in `subs:convergence`; it states the remainder as `O(ε⁵)` (line 1073).
 
 ## Main definitions
 
@@ -83,7 +83,7 @@ namespace SchriefferWolff
 variable {A : Type*} [CStarAlgebra A]
 
 /-- The coefficients `S_n` of the generator, for the perturbation `V`. Source: arXiv:1105.0675,
-`Seq2`, line 966. -/
+`Seq2`, line 970. -/
 noncomputable def generatorCoeff (p₀ : A) (L : A →L[ℂ] A) (V : A) : ℕ → A :=
   ManyBody.generatorCoeff L (diag p₀ V) (offDiag p₀ V)
 
@@ -95,7 +95,7 @@ noncomputable def effectiveCoeff (p₀ : A) (L : A →L[ℂ] A) (V : A) (n : ℕ
   p₀ * transformedCoeff L (diag p₀ V) (offDiag p₀ V) (n - 1) * p₀
 
 /-- The spectral projection of `H₀ + ε V` for the spectrum within `Δ / 2` of that of `H₀` in `s`.
-Source: arXiv:1105.0675, line 789, with the correction of
+Source: arXiv:1105.0675, lines 783–786, with the correction of
 `docs/paper-gaps/bdl11_interval_margins.tex`. -/
 noncomputable def perturbedProj (H₀ V : A) (s : Set ℝ) (Δ ε : ℝ) : A :=
   spectralProj (nearSpectrum H₀ s (Δ / 2)) (H₀ + (ε : ℂ) • V)
@@ -119,12 +119,12 @@ private theorem nestedLie_one {R : Type*} [Ring R] (S : ℕ → R) (X : R) (n : 
 theorem generatorCoeff_zero : generatorCoeff p₀ L V 0 = 0 :=
   ManyBody.generatorCoeff_zero _ _ _
 
-/-- `S_1 = L V`. Source: arXiv:1105.0675, line 964. -/
+/-- `S_1 = L V`. Source: arXiv:1105.0675, line 967. -/
 theorem generatorCoeff_one (hL : IsDerivationInverse p₀ δ κ L) : generatorCoeff p₀ L V 1 = L V := by
   rw [generatorCoeff, ManyBody.generatorCoeff_succ, ManyBody.generatorCoeff_zero]
   simp [cothCoeff_zero, nestedLie, Ring.lie_def, hL.apply_offDiag]
 
-/-- `S_2 = -L [V_d, S_1]`. Source: arXiv:1105.0675, line 965. -/
+/-- `S_2 = -L [V_d, S_1]`. Source: arXiv:1105.0675, line 968. -/
 theorem generatorCoeff_two :
     generatorCoeff p₀ L V 2 = -L ⁅diag p₀ V, generatorCoeff p₀ L V 1⁆ := by
   rw [generatorCoeff, ManyBody.generatorCoeff_succ]
@@ -160,7 +160,7 @@ private theorem nestedLie_three_four (S : ℕ → A) (h0 : S 0 = 0) (X : A) :
     Ring.lie_def]
   noncomm_ring
 
-/-- `S_3 = -L [V_d, S_2] + (1 / 3) L [S_1, [S_1, V_od]]`. Source: arXiv:1105.0675, line 1000. -/
+/-- `S_3 = -L [V_d, S_2] + (1 / 3) L [S_1, [S_1, V_od]]`. Source: arXiv:1105.0675, line 996. -/
 theorem generatorCoeff_three :
     generatorCoeff p₀ L V 3 = -L ⁅diag p₀ V, generatorCoeff p₀ L V 2⁆ + (1 / 3 : ℂ) •
       L ⁅generatorCoeff p₀ L V 1, ⁅generatorCoeff p₀ L V 1, offDiag p₀ V⁆⁆ := by
@@ -173,7 +173,7 @@ theorem generatorCoeff_three :
   simp [nestedLie]
 
 /-- `S_4 = -L [V_d, S_3] + (1 / 3) L ([S_1, [S_2, V_od]] + [S_2, [S_1, V_od]])`. Source:
-arXiv:1105.0675, line 1001. -/
+arXiv:1105.0675, line 997. -/
 theorem generatorCoeff_four :
     generatorCoeff p₀ L V 4 = -L ⁅diag p₀ V, generatorCoeff p₀ L V 3⁆ + (1 / 3 : ℂ) •
       L (⁅generatorCoeff p₀ L V 1, ⁅generatorCoeff p₀ L V 2, offDiag p₀ V⁆⁆ +
@@ -253,7 +253,7 @@ theorem effectiveCoeff_three' (hL : IsDerivationInverse p₀ δ κ L) : effectiv
 /-- The fourth order in terms of `S_1`:
 `H_{eff,4} = p₀ (-(1 / 2) [V_od, L [V_d, L [V_d, S_1]]] - (1 / 6) [V_od, L [S_1, [S_1, V_od]]]
 - (1 / 24) [S_1, [S_1, [S_1, V_od]]]) p₀`. Source: arXiv:1105.0675, `Heff4`, line 1022, with the
-values of the coefficients inserted (line 1080). -/
+values of the coefficients inserted (lines 1066–1074). -/
 theorem effectiveCoeff_four' (hL : IsDerivationInverse p₀ δ κ L) : effectiveCoeff p₀ L V 4 =
     -((1 / 2 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅diag p₀ V, L ⁅diag p₀ V, L V⁆⁆⁆ * p₀) +
       (1 / 6 : ℂ) • (p₀ * ⁅offDiag p₀ V, L ⁅L V, ⁅L V, offDiag p₀ V⁆⁆⁆ * p₀) +
@@ -437,7 +437,7 @@ theorem isOffDiag_generatorSum : IsOffDiag p₀ (generatorSum p₀ L V ε) := by
   obtain ⟨h2, h3, h4⟩ := setup hp hε
   exact isOffDiag_generatorSeries hκ hL h2 h3 h4
 
-/-- The generator is antihermitian. Source: arXiv:1105.0675, `Sseries`, line 953. -/
+/-- The generator is antihermitian. Source: arXiv:1105.0675, `Sseries`, line 956. -/
 theorem star_generatorSum (hδ : IsSkewSymmetric δ) (hV : IsSelfAdjoint V) :
     star (generatorSum p₀ L V ε) = -generatorSum p₀ L V ε := by
   obtain ⟨h2, h3, h4⟩ := setup hp hε
@@ -528,7 +528,7 @@ theorem hasSum_effectivePerturbation :
 
 /-- **The truncation error of the effective perturbation**: after the order `N + 1` it is at most
 `(5 / 8) ‖ε V‖ (5 κ ‖ε V‖)^{N+1}`, for every `N`. The source has `O(ε⁵)` after the fourth order,
-arXiv:1105.0675, line 1083. -/
+arXiv:1105.0675, line 1073. -/
 theorem norm_effectivePerturbation_sub_sum_le (N : ℕ) :
     ‖effectivePerturbation p₀ L V ε - ((ε : ℂ) • (p₀ * V * p₀) +
         ∑ n ∈ range (N + 2), (ε : ℂ) ^ n • effectiveCoeff p₀ L V n)‖ ≤
@@ -634,7 +634,7 @@ theorem isStarProjection_perturbedProj : IsStarProjection (perturbedProj H₀ V 
       (by linarith : Δ / 4 ≤ _)) (by linarith)
 
 /-- **The series is the generator of the direct rotation** from the perturbed spectral projection
-to the unperturbed one. Source: arXiv:1105.0675, lines 895–900 and 948–985. -/
+to the unperturbed one. Source: arXiv:1105.0675, lines 880–882 and 944–984. -/
 theorem generator_eq : DirectRotation.generator (spectralProj s H₀) (perturbedProj H₀ V s Δ ε) =
     generatorSum (spectralProj s H₀) L V ε := by
   have hp := isStarProjection_spectralProj hs hΔ
@@ -674,7 +674,7 @@ theorem effective_eq :
 
 /-- **The truncation error of the effective Hamiltonian**: after the order `N + 1` it is at most
 `(5 / 8) ‖ε V‖ (5 κ ‖ε V‖)^{N+1}`, for every `N`. The source has `O(ε⁵)` after the fourth order,
-arXiv:1105.0675, line 1083. -/
+arXiv:1105.0675, line 1073. -/
 theorem norm_effective_sub_sum_le (N : ℕ) :
     ‖DirectRotation.effective (spectralProj s H₀) (perturbedProj H₀ V s Δ ε)
           (H₀ + (ε : ℂ) • V) -

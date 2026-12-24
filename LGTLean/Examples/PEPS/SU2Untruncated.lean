@@ -249,7 +249,7 @@ theorem one_allSpins_apply (K : ℕ) (a b : Fin (K + 1)) :
     exact one_apply_ne fun h' ↦ h (eq_of_heq (Sigma.mk.inj h').2).symm
 
 /-- **The left translations in the basis `|j m n⟩`**: `D^j(g⁻¹)ᵀ ⊗ 1`. Source: arXiv:1511.08426,
-lines 403–409. -/
+lines 371–375. -/
 theorem basisMatrix_link_left (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) :
     basisMatrix linkBasis (C.gaugeLink.left g : Module.End ℂ _) =
       (RepBasis.leftMatrix (spinMatrix ρ allSpins) g).submatrix linkPair linkPair := by
@@ -270,7 +270,7 @@ theorem basisMatrix_link_left (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) 
     simp [hK]
 
 /-- **The right translations in the basis `|j m n⟩`**: `1 ⊗ D^j(g)`. Source: arXiv:1511.08426,
-lines 403–409. -/
+lines 371–379. -/
 theorem basisMatrix_link_right (C : LGT.RepBasis.Coupling (irrep ρ) ρ) (g : G) :
     basisMatrix linkBasis (C.gaugeLink.right g : Module.End ℂ _) =
       (RepBasis.rightMatrix (spinMatrix ρ allSpins) g).submatrix linkPair linkPair := by

@@ -24,7 +24,7 @@ Nothing in this file mentions gauge theory. It belongs in QICLean, next to the b
 matrices, and is here until its interface is settled.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-700–707 and 742–748, where the finite range of a parent Hamiltonian is deduced from the degrees of
+701–706 and 743, where the finite range of a parent Hamiltonian is deduced from the degrees of
 trigonometric polynomials.
 -/
 

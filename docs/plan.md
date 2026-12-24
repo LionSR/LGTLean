@@ -440,7 +440,8 @@ diagrams from simulations and experimental proposals are not. In order of priori
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
    `LGT.Schwinger.speciesHamiltonian_comp_speciesEmbed`). The one-flavour theorems are instances. The printed
-   Hamiltonian is right.
+   Hamiltonian is right. The crossing point of the lowest levels of two blocks, line 195, is corrected
+   (`Models/Schwinger/FlavourCrossing.lean`, `bccjk16_crossing_point.tex`).
 6. [x] **`ℤ₂` with fermions as a spin model.** arXiv:2206.08909v2: the simplified hopping and
    magnetic terms on the Gauss-law states (`Examples/Z2Square/FermionSpinHamiltonian.lean`). The digital scheme of
    arXiv:1607.03656v2 is the `ℤ₂` case of Stage 9.
@@ -460,8 +461,10 @@ diagrams from simulations and experimental proposals are not. In order of priori
    `Examples/PenaltySpin*.lean`, `LGT.PenaltySpin.abs_eigenvalues_sub_le`). Three printed coefficients are corrected
    (`zcr12_spin_penalty_coefficients.tex`). The claim of arXiv:1211.2241 that the flux never exceeds `j = 1/2` is
    refuted: the simulation is exact to the third order and not in the fourth (`Examples/SU2FluxBound.lean`,
-   `zcr12c_flux_bound.tex`). Open: the first step of 1204.6574, from atoms to the exchange, and the hopping
-   `σ_k` of 1208.4299 on the torus as an instance.
+   `zcr12c_flux_bound.tex`). The first step of 1204.6574, from atoms to the exchange,
+   is proved with an explicit remainder; the electric coefficient is `μ − Ω²/λ` (`Examples/PenaltySpinAtoms{,Lattice}.lean`,
+   `zcr12_atomic_exchange.tex`). The hopping `σ_k` of 1208.4299 on the torus and its form with `χ_n` are right as printed
+   (`Examples/PenaltySpinDirac{,Alternative}.lean`). Open: an error bound for the spectrum of the atomic Hamiltonian.
 9. [x] **Small theorems.** No nonzero product over the links obeys the Gauss law and has trivial holonomy around a
    plaquette, for every nontrivial group (`Models/PureGauge/ProductStates.lean`), against arXiv:2007.11630
    (`rbc20_weak_coupling_product_state.tex`). The Coulomb form of the electric energy at total charge zero is in target 2.
@@ -511,23 +514,23 @@ or replaces that declaration, and does not put a second one beside it.
 | 4 | `Net/`: `MatrixCommutant` | `Representation/Character/` | – | `Matrix.isScalar_of_commute_span_eq_top`, the scalar commutant of a spanning set |
 | 5 | `Net/`: `MinMax`, `SpectralSubspace` | `Spectral/Eigenvalue/`, `Spectral/LowEnergy/` | – | `LinearMap.IsSymmetric.eigenvalue_le_of_trial_subspace`, one of the two inequalities; imported by `MinMax` |
 | 6 | `Net/`: `CompactResolvent`, `MinMaxSpectrum`, `MinMaxValue`, `BoundedPerturbation` | a new directory `Analysis/UnboundedOperator/` | 3 | none; QICLean has bounded operators only |
-| 7 | `Net/`: `WeakLimit`, `BlockSchurTest`, `HermitianNorm` | `Analysis/Norm/` | – | none |
+| 7 | `Net/`: `WeakLimit`, `BlockSchurTest`, `HermitianNorm`, `MatrixContraction`, `HaarMean` | `Analysis/Norm/` | – | none |
 | 8 | `Net/Leakage/`: `CommutingProjections` | `Analysis/Projection/` | – | `isProj_ker_sum_listProd_one_sub`: the product of the complements of commuting projections, in finite dimension |
 | 9 | `Net/Feshbach/`: `Resolvent`, `SecondOrder`, `SelfEnergy`, `SecondOrderEigenvalues`, `FourthOrderConstants`, `FourthOrderTerms`, `FourthOrder`, `FourthOrderEigenvalues` | `Spectral/Perturbation/` | 5, 8 | none |
 | 10 | `Reduction/`: `WeylPerturbation` | `Spectral/Perturbation/` | 9 | `Matrix.IsHermitian.abs_eigenvalues₀_sub_le`, the bound for matrices and `W = 1` |
-| 11 | `Net/ProductFormula/`: `Basic`, `Order`, `CommutatorScaling`, `InterlacedSteps`; `Net/`: `Trotter`, `TrotterLocal`; `Net/ProductFormula/`: `LocalTerms`, `DiagonalTerms`, `SizedTerms`, `WeightedBracket`; `Net/`: `OnSitePropagation` | `Analysis/Exponential/`, `OnSitePropagation` `ManyBody/Dynamics/` | – | `ProductFormula.norm_lie_sub_exp_le` and `norm_strang_sub_exp_le`: the first is used here, the second is weaker than the second-order bound of `Net/Trotter` and is replaced by it; `lieEvolution`, `strangEvolution` are the two formulas of `Basic` for the lists of first and second order. `Circuit/ProductFormula.lean` has the circuits of these formulas |
+| 11 | `Net/ProductFormula/`: `Basic`, `Order`, `CommutatorScaling`, `InterlacedSteps`, `OrderBound`; `Net/`: `Trotter`, `TrotterLocal`; `Net/ProductFormula/`: `LocalTerms`, `DiagonalTerms`, `SizedTerms`, `WeightedBracket`; `Net/`: `OnSitePropagation` | `Analysis/Exponential/`, `OnSitePropagation` `ManyBody/Dynamics/` | – | `ProductFormula.norm_lie_sub_exp_le` and `norm_strang_sub_exp_le`: the first is used here, the second is weaker than the second-order bound of `Net/Trotter` and is replaced by it; `lieEvolution`, `strangEvolution` are the two formulas of `Basic` for the lists of first and second order. `Circuit/ProductFormula.lean` has the circuits of these formulas |
 | 12 | `Net/`: `PeriodicAverage`, `GapKernel`, `GapAverage`; `Net/ProductFormula/`: `InterlacedEvolution` | `Spectral/Gap/`, the last `Analysis/Exponential/` | 11 | `sylvesterEquivOfQuadraticGap` for two ordered spectra; these files treat an arbitrary gap |
-| 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
-| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `FoldyWouthuysen`, `UnboundedFoldyWouthuysen` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
+| 13 | `Net/SchriefferWolff/`: `Blocks`, `Coefficients`, `AdjointSeries`, `DirectRotation`, `SpectralProjection`, `DirectRotationProduct`, `EffectiveHamiltonian`, `ClosedDerivation`, `NestedCommutators`, `ConjugationStep`, `LocalTerms`, `GapInverse`, `GeneralGapInverse`, `Series`, `Perturbation`, `SecondOrder`, `Splitting`, `SplittingOrders`, `SplittingUniqueness`, `SplittingInvariance`, `SplittingComparison`, `SplittingBlocks`, `SplittingSpectral`, `EffectiveGenerator`, `Sylvester`, `SplittingSylvester`, `Bimodule`, `ResolventBimodule`, `PositiveSylvester`, `TriangularTruncation`, `LevelInverse`; `Net/`: `PeriodicKernel` | a new directory `Spectral/SchriefferWolff/` | 7, 12 | `sylvesterEquivOfQuadraticGap` (ordered spectra), `Spectral/Gap/InterlacedSylvester.lean` (constant one fails for interlaced spectra): matrices, to be derived from or placed beside `Sylvester` and `GeneralGapInverse` |
+| 14 | `Net/SchriefferWolff/`: `UnboundedOperator`, `LowestEnergy`, `VacuumEnergy`, `LocalBlocks`, `FoldyWouthuysen`; `Net/`: `KatoRellich`; `Net/SchriefferWolff/`: `DomainConjugation`, `GraphNorm`, `RelativelyBounded`, `ResolventOperator`, `HalfLines`, `Clusters`, `UnboundedFoldyWouthuysen`, `FactorizedResolvent`, `RelativeLevel`, `SeparatedLevels` | `Spectral/SchriefferWolff/`, `KatoRellich` `Analysis/UnboundedOperator/` | 7, 11, 13 | none |
 | 15 | `Net/Leakage/`: `Dyson`, `DysonSum`, `Evolution`, `Existence`, `Sublinear`; `Net/ProductFormula/`: `GeneratorGraph` | `Analysis/Exponential/` | – | `dyson_series_eq` for semigroups of bounded maps on matrices, with no filtration |
-| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
+| 16 | `Net/Leakage/`: `Generator`, `DiagonalEnd`, `Resonance`, `Truncation`, `Configurations`, `Monomial`, `StepHeight`, `Adjoint`, `Comparison`, `Eigenstate`, `BoundedFlow`, `StrongLimit`; `Net/ProductFormula/`: `Unbounded`, `ChargeCommutators`, `DiagonalCommutator`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`; `Net/Leakage/`: `DigitalSimulation`; `Net/ProductFormula/`: `ChargeTerms`; `Net/Leakage/`: `LocalObservable`, `UnboundedObservable`; `Net/`: `ResolventFlow`, `GeneratorClosure`, `MinMaxEigenvalues`; `Net/SchriefferWolff/`: `DiagonalOperator`, `ClusterGrowth`, `VacuumConfigurations`, `RelativeDiagonal`, `QuadraticLevels`, `MonomialFamily`, `SimpleLevels`; `Net/`: `BasisCompression` | a new directory `ManyBody/Configurations/` | 3, 6, 8, 11, 14, 15 | none; `Circuit/Simulation/TruncatedProductFormula.lean` truncates the region, not the configurations |
 | 17 | `Net/`: `LocalNet`, `SiteAlgebras`, `GeneratedNet`, `TensorSites`, `MatrixNet`, `OperatorFlow` | `ManyBody/Sites/`, the interactions `ManyBody/Dynamics/`, `OperatorFlow` `Analysis/Calculus/` | – | `ManyBody.Interaction`, which becomes the interactions on `matrixNet X`; `Interaction.netEquiv` is deleted. The only row that changes a definition of QICLean |
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
-| 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `FlowComparison`, `CommutantPropagation`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
-| 21 | `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalObservable`, `LightConeObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalChargeSteps` | `ManyBody/Dynamics/` | 11–13, 16, 19, 20 | none |
-| 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 12, 13, 17–20 | none |
-| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
+| 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
+| 21 | `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `LocalChargeOrder`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
+| 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
+| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
 | 25 | `Net/`: `ConditionalProjection`, `ConvolutionPower`, `ChainMixing` | `Probability/` | – | none |
 | 26 | `Net/TensorNetwork/`: `SiteExpectations`, `Transfer`, `CyclicProduct`; `Realization/`: `MultilinearIntegral`, `VectorIntegral`, `LayerAverage` | `ManyBody/Sites/`, the files of `Realization/` `Analysis/Calculus/` | – | `ManyBody.regionExpectation`, the normalized partial trace of matrices, is the model of `SiteExpectations`. `Transfer` can also go to `Network/` of TNLean |
@@ -535,7 +538,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 28 | `Realization/`: `CompactRegularRep`, `CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
 | 29 | `Rep/`: `MatrixRepresentation`; `Realization/`: `SU2Irreps` | `Representation/` | – | `Algebra/Unitary/SingletMatrix.lean`, imported; `Representation/SchurWeyl/` has the tensor powers, not these representations |
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
-| 31 | `Net/`: `FermionModes`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 30 | none; QICLean has no exterior algebra |
+| 31 | `Net/`: `FermionModes`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
@@ -684,7 +687,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   (`LGT.tensorPairing_tensorPerm`); the general scheme of arXiv:1905.00652 (`Uxdef`, `Udef`,
   `ucomm`, `Utrans`, `Qtrans`) as `LGT.controlledMatterPerm`, and the `1+1`-dimensional
   gauge-field removal as `LGT.controlledLinkPerm`; the transformed Gauss law is `−Q`, not `0`
-- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 179–190),
+- [x] `Models/Schwinger/GaugeRemoval.lean`: the unitary `𝒲` (1905.00652, lines 176–190),
   **`LGT.Schwinger.gaugeRemoval_comp_embed`** (`Wtrans`), `conj_symm_gaugeRemoval_fluxOp`
   (`𝒲†E𝒲 = E − Σ_{k≤e} Q_k`) and `conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux`; the printed
   `𝒲` is the inverse of the one satisfying `Wtrans`, and `y < x` should be `y ≤ x` (local fix
@@ -698,7 +701,7 @@ term, the mass term `Σ_v m_v [gaussCharge l v = 1]`, and a hop along `e` that r
   617–645), any number of modes per vertex: the intertwiner `K = Σ_S η†_S p σ⁻_S`, injective, with
   `η ↔ σ⁻`, `η† ↔ σ⁺` and link operators fixed (`Reduction/FermionElimination/HardCoreIntertwiner`,
   `SpinRepresentation.lean`, `LGT.GaugeSystem.etaRep`)
-- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 404–434): the
+- [x] fermionic matter removed in two steps, composed (arXiv:1905.00652, lines 406–434): the
   transformed fermionic Hamiltonian acts on `b ↦ K((𝒰_B⁻¹W₀b) ⊗ ω)` as the Hamiltonian of the
   gauge field alone (`Models/FluxMatter/FermionSpinRepresentation.lean`,
   `LGT.FluxMatter.globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval`)
@@ -1089,13 +1092,16 @@ Stage 9:
   at line 601 (`zfrc16_stator_plaquette.tex`)
 - [x] the full magnetic step (`Reduction/Digital/Magnetic.lean`): the plaquette steps compose in
   any order, with one reused control or one per plaquette, to `e^{-iH_Bτ}` exactly
-  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme on the `L × L` torus,
-  `L` even: `W_Be W_Bo = e^{-iH_Bτ}` (`evenOdd_magnetic_evolution`, lines 554–611); the `ℤ_N`
+  (`LGT.Digital.list_prod_magneticStep_mul_attachKet`); the even–odd scheme `W_Be W_Bo = e^{-iH_Bτ}` for a
+  parity of the plaquettes and a move of the controls (`LGT.Digital.EvenOddSplitting`, lines
+  554–611), with the open `L × L` lattice of the source for every `L`, where one control may rest,
+  and the torus for even `L` as instances (`Reduction/Digital/SquareSplittings.lean`); the `ℤ_N`
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
 - [x] the gauge–matter step of 1607.08121 (lines 613–709): `𝒰_W` as the controlled gauge
   transformation `Σ_g P_g θ_g` with `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` and `EqHGM` for Jordan–Wigner
   fermions (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), the exact parallel step over
-  the link sets `eh, ev, oh, ov` of the even torus (`LGT.Digital.torus_gaugeMatter_evolution`),
+  the link sets `eh, ev, oh, ov` of a lattice with a parity of the vertices and two directions of the
+  links (`LGT.Digital.LinkSplitting`, `LGT.Digital.LinkSplitting.gaugeMatter_evolution`),
   its stator variant (`stator_gaugeMatter_sequence`), and `EqSeq` as the first-order product
   formula with its Trotter bound (`Reduction/Digital/GaugeMatter`, `GaugeMatterStator`,
   `Sequence`); the explicit `ℤ_N` Fourier transform `Ṽ_D`, the P-stator with it, and the `ℤ₃`
@@ -1104,12 +1110,12 @@ Stage 9:
 - [x] the `ℤ_N` interaction `e^{log Q ψ†ψ} = Q^s 𝒰_W` (line 856; `ZNGaugeMatter.lean`); the
   gauge–matter step through the P-stator, steps 1(a)–1(f), for every `N`, and
   `V_D = e^{−iH_Dπ/(2√3)}` for the source's `H_D` (`ZNGaugeMatterStator.lean`); the eight digital
-  circuits of one time step on the even torus realize `W(τ)` of `EqSeq` exactly, and `n` steps
+  circuits of one time step on a lattice with these splittings realize `W(τ)` of `EqSeq` exactly, and `n` steps
   approximate `e^{−iHt}` within the Trotter bound
   (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`, `FullStep.lean`), for every matrix
   gauge system of Jordan–Wigner fermions with the data `LGT.Digital.HasDigitalStep`
 - [x] the complete digital time step is unconditional for staggered fermions with a character
-  of a finite group on the even `L × L` torus
+  of a finite group on the open `L × L` lattice and on the even torus
   (`LGT.FiniteGroupFermion.hasDigitalStep`, `Models/FiniteGroupFermion/Digital.lean`, with
   `LGT.Digital.tendsto_digitalStep_pow_mul_attachKet`): the gauge
   system on configuration matrices is the tensor-product system moved by `LGT.GaugeSystem.map`
@@ -1123,13 +1129,15 @@ Stage 9:
 - [x] appendix B in a normed algebra with the charge relations as hypotheses: the `V_{W'}` phases
   give a global phase times a flat `U(1)` potential (`LGT.Digital.phase_product_mul_eq_conj`,
   `phaseFactor_curl`, `Reduction/Digital/PhaseCancellation.lean`); three of the source's four
-  twist exponents corrected, and on the `L × L` torus the potential is pure gauge iff
-  `e^{iLθ} = e^{iLθ'} = 1` (`exists_phaseGauge_iff`; `zfrc16_stator_plaquette.tex`, items 7–8)
-- [x] appendix B on the torus (`Reduction/Digital/PhaseCancellationTorus.lean`) for every fermion
+  twist exponents corrected; on the open lattice the potential is pure gauge for all angles, as the
+  source states (`isPhasePotential_rectangle`), and on the `L × L` torus iff
+  `e^{iLθ} = e^{iLθ'} = 1` (`exists_isPhasePotential_torus_iff`; `zfrc16_stator_plaquette.tex`,
+  items 7–8)
+- [x] appendix B on any such lattice (`Reduction/Digital/PhaseCancellationFermions.lean`) for every fermion
   system with a number operator at each site (`LGT.Digital.FermionNumber`): `H_k = F_k + B_k`,
   the charge relations `N_e F_k = F_k (N_e + 1)`, `N_e B_k = B_k (N_e − 1)` (and with `N_o`)
   (`isChargedHopping`, from `LGT.GaugeSystem.isLadder_sum_matterEmb_fermionHopping`), and
-  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); for `e^{iLθ} = e^{iLθ'} = 1` the
+  `V = Π_x u_x^{N_x}` removing the twists (`isPhaseGauge`); the
   phased steps act on every state of `N` fermions as
   `e^{−i(2θ+2θ')N} V W_{oh}W_{ov}W_{eh}W_{ev} V⁻¹` (`phasedGaugeMatterProduct_mulVec_eq`); the
   models with one mode and with `N` colours are instances, `V` diagonal on the configurations
@@ -1138,8 +1146,8 @@ Stage 9:
   in any representation `D : G →* Matrix n n ℂ`, each site the Fock space `Λ(ℂⁿ)` in its
   occupation basis (`LGT.FermionFock.basisMatter`, `Realization/FermionFockBasis.lean`), with
   `θ_g = Λ(D(g)) det D(g⁻¹)^{N_x}` (lines 191–205, `LGT.Matter.twist`); the complete step is
-  unconditional on the even `L × L` torus
-  (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
+  unconditional on the open `L × L` lattice and on the even torus
+  (`Models/FiniteGroupFermion/SquareLattices.lean`, `LGT.FiniteGroupFermion.Colour.hasDigitalStep`, the same general theorem); for unitary `D` the
   parts are Hermitian and the `t²/(2n)` bound holds; appendix B with `N_x = |s_x|` and
   `V = Π_x u_x^{|s_x|}` (`phased_gaugeMatter_mulVec_eq`,
   `Models/FiniteGroupFermion/Colour.lean`, `PhaseCancellation.lean`)
@@ -1293,16 +1301,27 @@ Stage 9:
   (`ProductFormula.norm_heisenberg_onSite_productFormula_pow_sub_le_of_graph`,
   `Net/ProductFormula/SizedTerms.lean`, `LightConeObservable.lean`); the fermionic Kogut–Susskind
   Hamiltonian (`KogutSusskind.norm_heisenberg_fermionic_le_of_ballGrowth`)
-- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`, for finite range: the
-  evolution of a local observable under the terms in a ball, with the printed form of the error and
-  an explicit constant (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
-  `Net/ProductFormula/LightConeHamiltonian.lean`), and on any set of sites
-  (`ManyBody.norm_flow_sub_flow_ball_le`, `Net/LightConeHamiltonian.lean`, move to QICLean). The
-  proof is a Lieb–Robinson bound; the product formula enters only through its order, which is at
-  most the number of stages plus one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
-- [ ] a polynomial light cone for power laws with `α > 2d` and the light cone Hamiltonian of
-  arXiv:1912.08854, `prop:pf-local-obs`, for power laws (`cstwz19_local_observables.tex`);
-  time-dependent Hamiltonians
+- [x] the light cone Hamiltonian of arXiv:1912.08854, `prop:pf-local-obs`: the evolution of a local
+  observable under the terms in a ball, for power laws of exponent `α > d + 1` and terms on at most
+  `m` sites, with the printed form of the error and explicit constants that do not depend on the
+  finite part of `ℤ^d` (`ProductFormula.norm_flow_sub_flow_lightCone_le`,
+  `….norm_flow_sub_flow_lightCone_le_of_powerLaw`, `Net/ProductFormula/LightConeHamiltonian.lean`),
+  and on any set of sites (`ManyBody.norm_flow_sub_flow_ball_le_of_steps`,
+  `Net/LightConeSteps.lean`, from the bound for finite range `ManyBody.norm_flow_sub_flow_ball_le`,
+  `Net/LightConeHamiltonian.lean`; move to QICLean). The proof is a Lieb–Robinson bound in every
+  step; the product formula enters only through its order, which is at most the number of stages plus
+  one (`ProductFormula.IsFormulaOfOrder.le_stages_add_one`)
+- [ ] a polynomial light cone for power laws with `α > 2d` and a formula that is applied to the whole
+  Hamiltonian (`cstwz19_local_observables.tex`)
+- [x] time-dependent Hamiltonians with bounded terms: one constant Hamiltonian in every step, the
+  mean of `H(s)` or samples of it, with an error of the first order in `1/N` for terms that are only
+  measurable and of the second order for Lipschitz terms, plus the error of the formula for
+  time-independent terms; in the norm (`ProductFormula.norm_drivenFormula_sub_le`) and for a local
+  observable by the volume of its light cone (`ProductFormula.norm_heisenberg_drivenFormula_sub_le`,
+  `….norm_heisenberg_drivenFormula_sub_le_of_graph`, `…_of_powerLaw`, `Net/AveragedGenerator.lean`,
+  `Net/ProductFormula/DrivenTerms.lean`, `LightConeObservable.lean`; move to QICLean)
+- [ ] time-dependent Hamiltonians with an electric energy `g(s)² E²` that is not bounded, and the
+  Kogut–Susskind models
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
@@ -1335,7 +1354,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `J†𝒢_Γ[O]J = |G|^{1-|Γ|} O`, the partial trace read as a compression
   (`LGT.GroupElement.gaugingMap_apply_eq_operatorGauging`, `ungauge_operatorGauging_tmul_vacuum`,
   `injOn_operatorGauging`; local fix `hvscv15_gauging_normalization.tex`)
-- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
+- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
@@ -1357,7 +1376,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`eq:vectore`), `Z_g` (`eq:Zmatrix`); the fusion trees of `W` coincide (`leftW_eq_rightW`,
   from injectivity)
 - [x] the local operators `û_g` of `eq:locsym` on `⊕_x ℂ^{χ_x} ⊗ ℂ^d ⊗ ⊕_x ℂ^{χ_x}`
-  (`States/MPOGauging/LocalOperator.lean`, lines 682–850): `û_{g₁}û_{g₂} = û_{g₁g₂}`
+  (`States/MPOGauging/LocalOperator.lean`, lines 682–847): `û_{g₁}û_{g₂} = û_{g₁g₂}`
   (`LGT.MPOGauging.localOp_mul`), `eq:commUsimp`
   (`rightEdge_mul_leftEdge`), the local projector idempotent and absorbing `û_g`
   (`localProj_mul_self`, `localOp_mul_localProj`); note
@@ -1386,7 +1405,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`uhat_mul_localOp_mul_gaugingMap`), under the source's hypotheses
 - [ ] move the ordered-product lemmas of `States/MPOGauging/Chain.lean` to QICLean; identify an
   exact `eq:Ldef` scalar with TNLean's `lSymbol`
-- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
+- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–112 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
 - [x] `Examples/PEPS/RegularGroup.lean` uses QICLean's `permOp`: `LGT.PEPS.leftRegular` beside
@@ -1880,11 +1899,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `LGT.LoopMethodLattice.Lattice.abs_eigenvalues_sub_electric_le`,
   `Examples/LoopMethodSpectrum.lean`; scope restriction
   `docs/paper-gaps/zcr13_loop_electric_term.tex`)
-- [ ] for the loop method: fermions of one species on a whole lattice (neighbouring ancillas
-  sharing hop vertices, Pauli blocking) and ancillas with non-commuting hops (a linked-cluster
-  bound); for the electric term, the explicit mixed terms
-  (`δH_E` and the third-order divergence term) and an unbounded `H_E`; the fermionic loop
-  method with infinite-dimensional (`U(1)`) link spaces
+- [x] the loop method on the whole torus `(ℤ/L)^d`, `L ≥ 6` even, with an error per site: ancillas
+  of any species that share the sites they hop to, for links that are unitary matrices of commuting
+  operators on a space of any dimension (`Models/CompactGroupFermion/LoopMethod.lean`,
+  `LGT.GaugeSystem.exists_loopMethod_hypercubic`): the plaquettes with the coefficient `-ε⁴/λ³` for
+  every species of a plane, `-2ε⁴/λ³` for the two species of [AngMom]; the hypotheses for every
+  finite group and unitary representation (`Models/FiniteGroupFermion/LoopMethod.lean`)
+- [ ] for the loop method: link matrices with non-commuting entries, as for a truncated group
+  (1503.02312 lines 2396–2401); for the electric term, the explicit mixed terms
+  (`δH_E` and the third-order divergence term) and an unbounded `H_E`
 - [x] the fermionic ancillas of the loop method on the Fock space (arXiv:1303.5040v3,
   lines 1042–1139; `Reduction/FermionFockCAR.lean`, `Examples/LoopMethodFermionFock.lean`): the
   orthonormal occupation basis of `Λ(ℂⁿ)` gives fermionic modes `c_a ⊗ 1` on `ℓ²(2ⁿ × κ)`
@@ -2093,7 +2116,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Rep/KetBraSector.lean` keeps only the identification of blocks with arrays on
   `Λ.sum Λ.reverse`, used for finite groups; `Matter.chargeMatrix` is in `Gauge/Matter.lean`,
   `SU2Fermion.siteBasis` in `Realization/SU2Fermion.lean`
-- [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–866,
+- [x] the large-`N` limit of the `ℤ_N` theory on flux windows (1503.02312 lines 856–868,
   `Examples/ZNLimit.lean`): with the scaling `λ = g²/δ²` the source leaves unstated, the
   compressions of `H_N + λ|E|` and `H_KS` to `|l_e| ≤ M` agree up to
   `|E| g² (2π)² M⁴/(24N²)` eigenvalue by eigenvalue, also on the gauge-invariant window, and
@@ -2106,13 +2129,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   states of the untruncated `ℤ_N` theory to the window `|m_e| ≤ M`, uniformly in `N`, with
   weight `O(1/M)` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le`)
 - [x] for the `ℤ_N` limit, convergence of the low spectrum on the whole flux space
-  (1503.02312 lines 856–866, `Examples/ZNLimitSpectrum.lean`): with `λ = g²/δ²`, the `k`-th
+  (1503.02312 lines 856–868, `Examples/ZNLimitSpectrum.lean`): with `λ = g²/δ²`, the `k`-th
   eigenvalue of `H_N + λ|E|` on `ℓ²(E → ℤ_N)` tends to the `k`-th min–max value of `H_KS` over
   finitely supported wave functions (`LGT.Compression.minMaxValue`, Courant–Fischer
   `minMaxValue_eq_eigenvalues`), for every `k`, by comparing trial spaces in both directions
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`, `eventually_abs_eigenvalues_sub_minMaxValue_lt`)
 - [x] for the `ℤ_N` limit, convergence of the low spectrum on the Gauss law sectors of the whole
-  flux space (1503.02312 lines 856–866 and 871–884, `Examples/ZNLimitGauss.lean`): min–max
+  flux space (1503.02312 lines 856–868 and 871–884, `Examples/ZNLimitGauss.lean`): min–max
   values relative to a set of basis states (`LGT.Compression.minMaxValue T S k`, Courant–Fischer
   on any finite set), the trial-space comparison for sets compatible with reduction modulo `N`
   (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_of_compatible`), and the `k`-th eigenvalue of
@@ -2237,6 +2260,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   for truncated `U(1)` and any finite group (`Models/TruncatedU1/GaussRotation.lean`,
   `Models/FiniteGroupFermion/GaussRotation.lean`); a schedule through `ℤ₂ × ℤ₂` for which it fails
   (`Net/ProductFormula/AlternatingSchedule.lean`)
+- [x] the same without a flux cutoff: with rotation angles that grow linearly from step to step the
+  Gauss laws of `U(1)` with fermions, and the third component of that of `SU(2)`, are conserved up
+  to `O(√(τ ln (1/τ)))` at a fixed time, uniformly in the fluxes or spins, the electric energies and
+  the volume (`Net/ProductFormula/ChirpedCharges.lean`, `Models/FluxMatter/ChirpedProtection.lean`,
+  `Models/SU2Lattice/ChirpedProtection.lean`); one repeated gauge transformation gives no bound
+  uniform in the flux (`Models/FluxMatter/RotationResonance.lean`)
+- [x] the full Gauss law of a compact group, abelian or not, for truncated links: one unitary
+  `Π_v e^{-(2πi/M) a_v (1 - P_v)}` after every step conserves all projections `P_v` onto the
+  invariant states at a vertex for a time exponential in `R₀`, uniformly in the volume
+  (`Reduction/CompactGroupRotation.lean`, `Models/CompactGroupFermion/Rotation.lean`), with `SU(2)`
+  with fermions and spins `≤ N/2` as an instance (`Models/SU2Lattice/TruncatedRotation.lean`)
+- [ ] the same for all spins, by rotations of growing angle generated by `1 - P_v`
 - [x] protection by gauge transformations of a finite group between the steps, linear in the time,
   with the period `|G|²` on the hypercubic torus of even size
   (`Reduction/GaussScheduleProtection.lean`, `Models/FiniteGroupFermion/GaussSchedule.lean`)
@@ -2297,11 +2332,38 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
   `QuadraticLevels.lean`), with the electric levels of one link of `U(1)` and `SU(2)`
   (`Realization/LinkLevels.lean`)
+- [x] one `SU(2)` plaquette without a flux cutoff, on any lattice with one independent closed path:
+  the characters of all spins are an orthonormal basis of the Hilbert space of all gauge-invariant
+  vectors, the Hamiltonian is a tridiagonal matrix in it, and at strong coupling one unitary
+  transformation gives all eigenvalues with an error uniform in the spin
+  (`Realization/SU2Characters.lean`, `Realization/LinkSlice.lean`,
+  `Net/SchriefferWolff/SimpleLevels.lean`, `Models/YangMills/LoopCharacters.lean`,
+  `Models/YangMills/OnePlaquette.lean`)
 - [x] `U(1)` with bosonic matter of unbounded occupation, whose hopping grows with the occupation:
   self-adjointness, the unique ground state and its energy to second order, for on-site energies
   that grow at least linearly away from their minimum, as a mass or a repulsion
   (`Net/SchriefferWolff/RelativeLevel.lean`, `RelativeDiagonal.lean`,
   `Realization/BosonMatter.lean`, `Models/BoseMatter/`)
+- [x] essential self-adjointness without conditions on the couplings: a Hermitian matrix with an
+  arbitrary real diagonal is essentially self-adjoint on the finite combinations if its off-diagonal
+  entries grow at most linearly in a function with finite level sets, also for blocks
+  (`Net/EssentialSelfAdjoint.lean`, `Net/MatrixSelfAdjoint.lean`, `Net/CosetLength.lean`); hence the
+  Hamiltonians with one bosonic mode and with a charged scalar field for all energies and couplings
+  and any flux group (`Models/BoseMatter/SelfAdjoint.lean`, `Models/ChargedScalar/SelfAdjoint.lean`)
+- [x] `U(1)` with a charged scalar field `φ = a + b†`, two bosonic modes of unbounded occupation at
+  every vertex, whose hopping creates pairs: the relative bound of the hopping, pair and magnetic
+  terms, the domain, the unique ground state and its energy to second order
+  (`Net/SchriefferWolff/MonomialFamily.lean`, `Gauge/TensorAdjointPair.lean`,
+  `Realization/ChargedScalar.lean`, `Models/ChargedScalar/`). The conditions contain the sum of all
+  couplings, and the lattice is fixed. The constants are not optimal
+- [ ] the ground state of the charged scalar field with on-site energies `A (n^a + n^b + 1)` and pair
+  terms `B (a†b† + b a)`, `|B| < A`, as for the mass and kinetic energies of the field in
+  1909.12657v3, `eq:Hamil3`: the Bogoliubov transformation of the two modes on the Fock space, which
+  gives the form without pair term, `eq:Hamil4`. A term `M φ†φ` alone (`A = B`) is the boundary case
+- [ ] the charged scalar field with a quartic term `(φ†φ)²`, whose part that changes the occupations
+  is quadratic in them; the present relative bounds do not cover it
+- [ ] a scalar field in a representation of a general compact gauge group, without a cutoff of the
+  representations or of the occupations
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 785–1100 and
   1236–1300) on any net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms
@@ -2389,6 +2451,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge-invariant space for the Gauss-law penalty (`Reduction/GaussPenaltyEffective.lean`); for
   `U(1)` at strong coupling on the states without flux, explicitly
   (`Models/TruncatedU1/StrongCouplingSecondOrder.lean`)
+- [x] the effective Hamiltonian on an eigenspace of `N` to fourth order with an error per site, for
+  a perturbation `F + D + a + b` whose parts `a`, `b` change `N` by `±1`: the orders three and four
+  of the general theorem (`Net/LocalSchriefferWolff/FourthOrder.lean`), their closed form
+  `-λ⁻¹ b a + λ⁻² (b D a - ½ {b a, D}) + λ⁻³ ([b, D] [a, D] + b a b a - ½ b² a²)`
+  (`Net/LocalSchriefferWolff/KernelFourthOrder.lean`), and its value for a quadratic fermion
+  Hamiltonian with coefficients in a commutative algebra, a trace over closed walks of at most four
+  hops (`Net/FermionOneBody.lean`); for hops on a finite abelian group, the trace around the
+  plaquettes (`Net/CovariantShift.lean`, `Net/AncillaFermions.lean`, `Net/AncillaLoops.lean`), and on the hypercubic torus
+  (`Models/CompactGroupFermion/LoopMethod.lean`)
 - [x] the protection of the Gauss law of a compact gauge group, abelian or not, with links with
   finitely many representations, by the projections `1 - P_v` (`Rep/CompactGaussProjector.lean`,
   `Reduction/ContractiveLinkNorms.lean`, `Reduction/CompactGroupProtection.lean`,
@@ -2415,7 +2486,7 @@ aside):
   (`Examples/PEPS/FermionicSU2Vertex.lean`, `FermionicGaugedVertex.lean`); `AFermSU2` of 1511.08426
   with its Gauss law and parity (`Examples/PEPS/FermionicSU2ClebschGordan.lean`)
 - [x] rotation, translation and charge conjugation of the projected states of 1507.08837 on a
-  lattice (Statements at lines 1472 and 1496): symmetries of a fermionic PEPS under an isomorphism
+  lattice (Statements at lines 1473 and 1497–1499): symmetries of a fermionic PEPS under an isomorphism
   of any lattice and of the gauged state of any compact group
   (`States/PEPS/Fermionic/Symmetry.lean`, `SymmetryCompact.lean`, `GaussianSymmetry.lean`,
   `Realization/CompactLatticeSymmetry.lean`), and the `U(1)` state on an even torus
@@ -2471,11 +2542,11 @@ aside):
   ground state, sum of local terms (`Realization/FermionGaussian/ParentHamiltonian.lean`); for the
   staggered state the finite range, the staggered charge, the gapless points and a gap that does not
   depend on the size of the torus (`Examples/PEPS/GaussianU1ParentHamiltonian.lean`;
-  `th:dispersion`, lines 1035–1080, corrected in `zbwc15_parent_hamiltonian.tex`)
+  `th:dispersion` with lines 1039–1073, corrected in `zbwc15_parent_hamiltonian.tex`)
 - [x] the family `T(t, y, z)` of `th:Tmatrix` is not the most general one on any even torus of
   length at least four (`Examples/PEPS/GaussianU1RotationFamily.lean`)
 - [x] the identity `det(D - G_in(k)) = E(k)/(256γ)` in the proof of `th:dispersion` (lines
-  2400–2445), with `γ = (det(1 + T†T)/2⁸)²`, from an identity for any number of virtual modes
+  2406–2449), with `γ = (det(1 + T†T)/2⁸)²`, from an identity for any number of virtual modes
   (`Realization/FermionGaussian/PairingProjection.lean`, `GaussianMapDeterminant.lean`,
   `Examples/PEPS/GaussianU1Determinant.lean`)
 - [x] the remaining Statements of the appendices: `lemma:A4` (line 2086), the BCS form of a Gaussian
@@ -2494,7 +2565,20 @@ aside):
   of a nearest-neighbour Hamiltonian with `E(k) = 1 + 4t⁴(sin² k₁ + sin² k₂)`
   (`Examples/PEPS/SourceMatterSU2.lean`, with `Realization/FermionGaussian/MatterPairing.lean` and
   `MomentumSpecies.lean`, no gauge theory, to QICLean)
-- [ ] the duality `Hyptran` and the dimension of the invariant space of a link for `j ≤ 1/2`
+- [x] the exchange of the virtual particles and holes: for a Gaussian fermionic PEPS with matter, on
+  any finite graph, with any gauge group and any representations, the state in a background field is
+  that of the exchanged matrices up to the factor `∏ₗ det D_out(𝒢ₗ)⁻¹`
+  (`LGT.FermionicPEPS.exists_projectedState_eq_smul_gaussianHole`,
+  `States/PEPS/Fermionic/ParticleHole.lean`, with `Realization/FermionGaussian/ParticleHole.lean`, no
+  gauge theory, to QICLean); for the `SU(2)` state the map of the parameters with matter, the duality
+  `Hyptran` for `t = 0` and the region between the hyperbolae
+  (`Examples/PEPS/SourceParticleHoleSU2.lean`; 1607.08115, lines 1103–1201, 1599)
+- [ ] the dimension of the invariant space of a link for `j ≤ 1/2`. Done, without gauge theory and to
+  QICLean: the invariant vectors of `Λ(D ⊕ D^∨)` as the operators that commute with `Λ(D)`, for any
+  group, and their number as `∫ det(1 + R(g)) dg` for a compact group
+  (`Realization/FermionInvariant.lean`); the commutant of `SU(N)` and `U(N)` on the Fock space, of
+  dimension `N + 3` and `N + 1` (`Realization/SpecialUnitaryFock.lean`). Open: the statement for the
+  link ends of the state of 1607.08115 (dimension five, lines 1342–1350) and for a row (line 1365)
 - [x] transfer operators of a gauged fermionic PEPS with observables at the vertices and Wilson loops
   as matrix product operators, for any compact group, finite lattice and increasing sequence of sets
   of vertices, and their covariance at the link ends (`Net/TensorNetwork/`,

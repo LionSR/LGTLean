@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.ProductFormula.OnSiteObservable
+import LGTLean.Net.ProductFormula.StepObservable
 
 /-!
 # Trotter error of a local observable
@@ -43,7 +44,7 @@ steps, so that, with the best width of the shells, the bound tends to zero as `r
 set of sites and for any parts; the error tends to zero as `N^{-p}` for every `p`, with explicit
 constants. It is polynomial in `t` for finite range and exponential decay. For power laws it holds
 for every `α > d`, but the bound is exponential in `t`; in this case the source's bound is better at
-long times, and its proposition is not formalized as stated
+long times. The proposition itself is in `LGTLean.Net.ProductFormula.LightConeHamiltonian`
 (`docs/paper-gaps/cstwz19_local_observables.tex`).
 
 These statements mention no gauge theory and belong in QICLean.
@@ -103,29 +104,16 @@ theorem norm_conj_productFormula_pow_sub_le_of_step {A : κ → 𝔸}
             have := h1 l.reverse (-τ)
             gcongr)
         _ = _ := by ring
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    set S := productFormula A l τ with hSdef
-    set S' := productFormula A l.reverse (-τ) with hS'def
-    set E := exp ((N * τ) • H) * B * exp ((-(N * τ)) • H) with hE
-    have h1 : exp (((N + 1 : ℕ) * τ) • H) * B * exp ((-((N + 1 : ℕ) * τ)) • H) =
-        exp (τ • H) * E * exp ((-τ) • H) := by
-      have h2 : ∀ u v : ℝ, exp ((u + v) • H) = exp (u • H) * exp (v • H) := fun u v ↦ by
-        rw [add_smul, exp_add_of_commute (((Commute.refl H).smul_left u).smul_right v)]
-      rw [show ((N + 1 : ℕ) * τ) = τ + N * τ by push_cast; ring, h2,
-        show -(τ + N * τ) = -(N * τ) + -τ by ring, h2, hE]
+  have h2 : ∀ u v : ℝ, exp ((u + v) • H) = exp (u • H) * exp (v • H) := fun u v ↦ by
+    rw [add_smul, exp_add_of_commute (((Commute.refl H).smul_left u).smul_right v)]
+  simpa using norm_conj_sub_le_of_steps (P := fun n ↦ productFormula A l τ ^ n)
+    (P' := fun n ↦ productFormula A l.reverse (-τ) ^ n)
+    (E := fun m ↦ exp ((m * τ) • H) * B * exp ((-(m * τ)) • H)) (pow_zero _) (pow_zero _)
+    (fun n ↦ pow_succ' _ n) (fun n ↦ pow_succ _ n) (fun _ ↦ hS) N fun m hm ↦ by
+      refine (congrArg norm (congrArg _ ?_)).trans_le (hε m hm)
+      rw [show ((m + 1 : ℕ) * τ) = τ + m * τ by push_cast; ring, h2,
+        show -(τ + m * τ) = -(m * τ) + -τ by ring, h2]
       simp only [mul_assoc]
-    have h3 : S ^ (N + 1) * B * S' ^ (N + 1) - exp (τ • H) * E * exp ((-τ) • H) =
-        S * (S ^ N * B * S' ^ N - E) * S' + (S * E * S' - exp (τ • H) * E * exp ((-τ) • H)) := by
-      rw [pow_succ', pow_succ]
-      noncomm_ring
-    rw [h1, h3]
-    have h4 := ih fun m hm ↦ hε m (hm.trans (Nat.lt_succ_self N))
-    have h5 := hε N (Nat.lt_succ_self N)
-    refine (norm_add_le _ _).trans ((add_le_add ((hS _).trans h4) h5).trans_eq ?_)
-    push_cast
-    ring
 
 /-- **The error of a product formula on one observable, by the commutators with the evolved
 observables.** The hypotheses are those of

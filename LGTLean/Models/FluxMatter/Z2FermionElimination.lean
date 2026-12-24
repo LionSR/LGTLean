@@ -368,7 +368,7 @@ electric energies, the masses as functions of the Gauss charges, the plaquettes 
 factors `ξ_p` and coefficients, and for every link the flip of its flux with the sign factor
 `ξ_e`, the coefficient `∓ i`, and the projectors on the configurations between which a particle
 can hop. Source: arXiv:2206.08909, lines 193–212 (the transformed Hamiltonian and the
-elimination of the matter); arXiv:1905.00652, lines 404–434. -/
+elimination of the matter); arXiv:1905.00652, lines 406–434. -/
 def z2Hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : E → ZMod 2 → ℂ)
     (m : V → ℂ) (t t' : E → ℂ) : Module.End ℂ ((E → ZMod 2) →₀ ℂ) :=
   diagEnd (fun l ↦ ∑ e, f e (l e)) +
@@ -401,7 +401,7 @@ every background, `H W = W H'`: `W` maps the space of the links isometrically
 (`LGT.FluxMatter.basisInner_z2Embed`) onto the states satisfying the Gauss law
 (`LGT.FluxMatter.mem_range_z2Embed_iff`), and there the Hamiltonian with fermionic matter is
 `H'`. On the torus this holds in all sectors of the Wilson loops around it. Source:
-arXiv:2206.08909, lines 191–212; arXiv:1805.05347 and arXiv:1905.00652, lines 404–434. -/
+arXiv:2206.08909, lines 191–212; arXiv:1805.05347 and arXiv:1905.00652, lines 406–434. -/
 theorem fermionicHamiltonian_comp_z2Embed (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (f : E → ZMod 2 → ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     fermionicHamiltonian χ 1 hc Λ s plaq β f m t t' ∘ₗ z2Embed Λ s (z2Phase s O) =

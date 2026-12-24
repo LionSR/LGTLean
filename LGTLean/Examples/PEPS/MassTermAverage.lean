@@ -31,7 +31,7 @@ and the configuration `g` multiplies `r†(x)` by `g(x)`. The result is
 holonomy `g₀ g₁ = -1`.
 
 Source: arXiv:1710.11013 (`MC.tex`), line 607 (the mass terms), lines 107–179 (the construction,
-`transver`, `translink`, `psiG`), lines 194–205 (the weight).
+`transver`, `translink`, `psiG`), lines 197–205 (the weight).
 
 ## Main definitions
 

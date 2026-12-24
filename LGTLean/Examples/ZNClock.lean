@@ -86,7 +86,7 @@ theorem clock_single [NeZero N] (l : ZMod N) (a : ℂ) :
     clock N c hcN g₀ (Finsupp.single l a) = Finsupp.single l ((c g₀ : ℂ) ^ l.val * a) := by
   simp [clock, diagEnd_single, fluxChar, zmodPairing_ofAdd]
 
-/-- `Q |m⟩ = |m - 1⟩`. Source: arXiv:1503.02312v2, line 848. -/
+/-- `Q |m⟩ = |m - 1⟩`. Source: arXiv:1503.02312v2, line 847. -/
 theorem shift_single (l : ZMod N) (a : ℂ) :
     shift N (Finsupp.single l a) = Finsupp.single (l - 1) a :=
   lower_single _ _ _
@@ -164,7 +164,7 @@ theorem clockInv_mul_shift_mul_clock :
 
 /-- The electric term `P + P⁻¹` is the function `c(g₀)^m + c(g₀)^{-m}` of the flux, which is
 `2 cos(2πm/N)` for `c(g₀) = e^{2πi/N}`; it lies in the electric terms of the link. Source:
-arXiv:1503.02312v2, line 864. -/
+arXiv:1503.02312v2, line 865. -/
 theorem clock_add_clockInv_mem_invariants :
     clock N c hcN g₀ + clockInv N c hcN g₀ ∈ (zmodLink N c hcN).invariants := by
   exact Subalgebra.add_mem _ (fluxOperator_mem_invariants _ _ _ _)

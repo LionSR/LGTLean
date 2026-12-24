@@ -48,7 +48,7 @@ Notes:
   the fermion Fock sites of the source: physical states modulo the loop-flux
   differences are isomorphic to the physical states of total charge zero.
 - `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
-  `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
+  `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 184–190) raises the flux of a
   physical state; its inverse removes it, and the Gauss law gives
   `E(x) = Σ_{y≤x} Q(y)`, not `y < x`. Also the transformed Gauss law is `−Q`
   (line 257) and the scalar phase is `θ(x+e_i) − θ(x)` (line 285).
@@ -56,7 +56,7 @@ Notes:
   representation of `η = cψ` by spins after `c` is removed (arXiv:1805.05347,
   lines 617–645) is formalized through the intertwiner `K = Σ_S η†_S p σ⁻_S`,
   and composes the fermion removal with the matter removal of
-  arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
+  arXiv:1905.00652 (lines 406–434). The case of `N` modes per vertex is
   formalized through local fermion families and the on-site Jordan–Wigner strings
   (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
 - `gk22_onsite_scope.tex` (local correction, resolved): the gauging map of
@@ -151,6 +151,8 @@ Notes:
   multiplicities, are close to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
+  On the whole torus the same holds with an error per site, for unitary links on a
+  space of any dimension.
   The explicit mixed terms and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
@@ -191,7 +193,7 @@ Notes:
   explicit bounds at all times; for `r = 0`, the case of gauge theories, the
   printed statement is correct.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
-  arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
+  arXiv:1503.02312 (lines 856–868) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
   `λ|E|` subtracted, the compressions to a flux window `|l_e| ≤ M` have
   eigenvalues within `|E| g² (2π)² M⁴/(24N²)`, also on the gauge-invariant
@@ -220,7 +222,7 @@ Notes:
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
 - `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
-  line 789, the perturbed interval must have its margins around the eigenvalues
+  line 783, the perturbed interval must have its margins around the eigenvalues
   in `I₀`, not around `I₀`.
 - `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
   equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
@@ -332,7 +334,7 @@ Notes:
 - `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
   rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
   must invert the electric field of the links that it reverses; with the printed
-  rule the Statement at line 1472 is false.
+  rule the Statement at line 1473 is false.
 - `zbwc15_translation_condition.tex` (false source, resolved): the condition
   `eqtau` of arXiv:1507.08837 (lines 637–640) is not necessary for translation
   invariance, and the family of Statement `th:Tmatrix` is not the most general
@@ -340,12 +342,12 @@ Notes:
   formalized.
 - `zbwc15_parent_hamiltonian.tex` (false source, resolved): the pairing term of the
   parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
-  gapless points (lines 1064–1074) holds for real and fails for complex
+  gapless points (lines 1064–1067) holds for real and fails for complex
   parameters, and the gap can close at paired momenta. The identity
   `det(D - G_in(k)) = E(k)/(256γ)` is proved, with `γ` computed.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
-  the invariance under left ones (line 136). This needs `D(G)` closed under
+  the invariance under left ones (line 140). This needs `D(G)` closed under
   transposition; a counterexample is formalized, and the formal definition asks
   on each link for the condition that is used there.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the
@@ -390,12 +392,15 @@ Notes:
   gauge–matter step (lines 613–697) is formalized for a finite group, with
   `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
   `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
-  commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
+  commutes with `H_t`), and the link sets of `EqSeq` on any lattice with
+  an even–odd splitting, the open `L × L` lattice of the source for every `L`
+  and the torus for even `L`; the
   interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 848 is `e^{-i (N/2π) log Q log P̃}`,
   where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 894–909) write `+i`.
   In appendix B three of the four twist exponents are misprinted (the
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
-  on the torus the flat potential is gauged away only when
+  the flat potential is gauged away on the open lattice for all angles, as the
+  source states, and on the torus only when
   `e^{iLθ} = e^{iLθ'} = 1`.
 - `bzfc18_d3_implementation.tex` (false source, resolved): the plaquette
   isometry of `D_3` in arXiv:1804.02082 (lines 777–789) adds the group
@@ -408,14 +413,16 @@ Notes:
   coefficients and both norm bounds on the remainder; the remainder as a sum of
   integrals is not stated. Trotter error with commutator scaling is proved with
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
-- `cstwz19_local_observables.tex` (scope restriction, open): the error of a
-  product formula on a local observable, `prop:pf-local-obs` of
-  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
-  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
-  polynomial in time for finite range and exponential decay, but exponential in
-  time for power laws. The evolution under the light cone Hamiltonian of the
-  source is compared for finite range, with an explicit constant; for power
-  laws it is open.
+- `cstwz19_local_observables.tex` (scope restriction, resolved): the evolution
+  of a local observable under the light cone Hamiltonian, `prop:pf-local-obs`
+  of arXiv:1912.08854, is compared on every finite part of `ℤ^d`, with explicit
+  constants that do not depend on it, for power laws with `α > d + 1`. For the
+  product formula applied to the whole Hamiltonian there is a different
+  volume-independent bound, on any set of sites, that tends to zero as `N^{-p}`
+  in every dimension; it is polynomial in time for finite range and exponential
+  decay, but exponential in time for power laws. The lemma `lem:norm_delta_H` of the source needs
+  `α > d + 1` in place of `α > d`, by a computation that is not in Lean; the
+  proposition assumes `α > 2d`.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
@@ -577,7 +584,7 @@ Notes:
   error for spins of any size and matter on any finite lattice with plaquettes.
 - `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
   state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
-  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` lines 38–39).
   For every nontrivial group and every finite lattice without loops no nonzero
   product over the links obeys the Gauss law and has trivial holonomy around a
   plaquette that follows some link once.

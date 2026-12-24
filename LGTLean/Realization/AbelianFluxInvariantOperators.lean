@@ -40,7 +40,7 @@ Abelian Gauss law in the flux basis, without dynamical matter) and lines 807–8
 possibilities of contracting gauge invariant operators are traces of products of group elements
 along closed loops, or along open loops, bounded by two fermionic operators on the edges"), here
 without matter, where only the closed loops remain, and lines 815–887 (the `ℤ_N` theory with
-static charges, its Gauss law at lines 869–876). The source asserts the statement.
+static charges, its Gauss law at lines 871–884). The source asserts the statement.
 
 **Scope restriction (abelian flux basis, finitely many flux transfers):** the statement is
 proved for the untruncated `U(1)` theory and for any abelian flux group, `ℤ_N` included, in the
@@ -330,7 +330,7 @@ section ZMod
 
 /-! ### The `ℤ_N` theory
 
-For `ℤ_N` the Gauss law of arXiv:1503.02312v2, lines 869–876, is
+For `ℤ_N` the Gauss law of arXiv:1503.02312v2, lines 871–884, is
 `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` with the clock operator `P |m⟩ = e^{imδ} |m⟩`: in the flux
 basis it is the diagonal operator `l ↦ ω ^ div_n l` for the primitive `N`-th root of unity
 `ω = e^{-iδ}` (`LGT.ZNClock` identifies `P` with the library's `ℤ_N` link). The Wilson loop of a
@@ -382,7 +382,7 @@ diagonal operators.** On a finite lattice, an operator on the flux basis of `ℤ
 many flux transfers commutes with the clock Gauss law `l ↦ ω ^ div_v l` at every vertex, for a
 primitive `N`-th root of unity `ω`, if and only if it is a linear combination of products of
 Wilson loops of closed paths after diagonal operators. Source: arXiv:1503.02312v2, lines 807–812
-and 869–876. -/
+and 871–884. -/
 theorem commute_clock_iff_mem_span_zmodLoopDiagSet [Finite V] [IsDomain 𝕜] [NeZero N] {ω : 𝕜}
     (hω : IsPrimitiveRoot ω N) (T : Module.End 𝕜 ((E → ZMod N) →₀ 𝕜))
     (U : Finset (E → ZMod N)) (hU : ∀ l l', T (Finsupp.single l 1) l' ≠ 0 → l' - l ∈ U) :

@@ -7,17 +7,18 @@ are not refereed proofs.
 
 ## 1. Position
 
-Reported by others, and not checked here beyond the sources named:
+Reported by others, and not checked here beyond the sources named. The entries `hexagon:` are
+preprints on hexagonmath.org, of which the abstract pages were read on 2026-12-24; none is refereed:
 
 | Statement | Source | Hypotheses left |
 |---|---|---|
 | Existence of a four-dimensional continuum Yang–Mills theory, in Lean; no mass gap | OpenAI, October–November 2026, with an assessment by the Yang–Mills group. Known here from the index of delphi.science and secondary reports; code and assessment not read | not checked |
-| "One averaged estimate in a single cube" gives the gap of every continuum limit in 4D | Bhattacharjee et al., hexagon:2610.00341v7 (abstract) | that estimate |
+| "One averaged estimate in a single cube" gives the gap of every continuum limit in 4D | Bhattacharjee et al., hexagon:2610.00341v7 (abstract) | that estimate, and the existence of a nontrivial continuum limit |
 | 3D `SU(2)`, Wilson action, `0 ≤ β ≤ 1.80`: transfer-matrix gap uniform in the volume | Francescato, hexagon:2612.00919v3 | stated arithmetic and implementation hypotheses of a computer certificate; "no human has yet reviewed it" |
-| `SU(2)` plaquette ladder, Kogut–Susskind, bounded range of couplings | Strinz, hexagon:2611.01036v1 | physical realization and cutoff limit are paper arguments |
+| `SU(2)` plaquette ladder, Kogut–Susskind, bounded range of couplings | Strinz, hexagon:2611.01036v1 | physical realization and cutoff limit are "paper arguments"; by its own statement not checked by any human |
 | 2D `SU(N)` log-Sobolev inequality at every `β`, uniform in the volume; not `U(1)` | Piazza–Shen, arXiv:2610.35286v1, Theorem 1.1, Remark 1.2 | none |
 | 3D gap with one coupling arbitrary and the others small | Shen, arXiv:2611.39042v1, Theorem 1.1 | none |
-| 4D `ℤ₂` heat-bath generator, `tanh β ≤ 0.206` | hexagon:2612.05612v1 | computer algebra |
+| 4D `ℤ₂`, `tanh β ≤ 0.206`: relaxation gap of the heat-bath generator, at least `1/2500`; not the gap of the transfer matrix | "Whetstone Math", hexagon:2612.05612v1 | computer algebra |
 
 The four-dimensional reductions are crowded and conditional. The Hamiltonian
 side is less so. This library aims at theorems that are **unconditional, stated

@@ -29,7 +29,9 @@ diagonal part `H₀` of `H` and its least value `e₀` (`LGT.BoseMatter.isRelL2B
 
 * If `Σ_e |t_e| < μ`, then `H` is self-adjoint on the domain of `H₀`, for any flux group and any
   electric energies with their minimum at the flux `0`
-  (`LGT.BoseMatter.isSelfAdjoint_hilbertHamiltonian`).
+  (`LGT.BoseMatter.isSelfAdjoint_hilbertHamiltonian`). The condition is needed for the domain only:
+  the closure of `H` on the finite combinations of the product states is self-adjoint for all
+  energies and couplings, see `LGTLean/Models/BoseMatter/SelfAdjoint.lean`.
 * Let `Δ ≤ g² / 2`, `Δ ≤ μ` and `10 v ≤ Δ` for
   `v = Σ_e |t_e| (N_{src e} + N_{dst e} + 2) + 2 Σ_p |β_p|`. Then `H` has a ground state, unique up
   to a factor, all other eigenvalues are at least `e₀ + Δ - 2 v`, and the ground state energy is
@@ -74,15 +76,15 @@ variable {G : Type*} [Group G] {F : Type*} [AddCommGroup F]
   (f : E → F → ℝ) (W : V → ℕ → ℝ) (t : E → ℂ)
 
 /-- The state without flux and with `N v` bosons at the vertex `v`. -/
-def groundConfig (N : V → ℕ) : Config F V E :=
+def groundConfig (N : V → ℕ) : Config Unit F V E :=
   (fun v _ ↦ N v, 0)
 
 /-- **The Hamiltonian on the Hilbert space** of the square-summable functions of occupations and
 fluxes, without a truncation: the electric and on-site energies with their maximal domain, plus the
 operator defined by the magnetic and hopping terms on this domain. -/
-def hilbertHamiltonian : ℓ²(Config F V E, ℂ) →ₗ.[ℂ] ℓ²(Config F V E, ℂ) :=
+def hilbertHamiltonian : ℓ²(Config Unit F V E, ℂ) →ₗ.[ℂ] ℓ²(Config Unit F V E, ℂ) :=
   addOn (diagonalOperator (diagEnergy f W))
-    (relExtension (configBasis F V E) (diagEnergy f W) (∑ a, flowTerms χ u hc Λ s plaq β t a))
+    (relExtension (configBasis Unit F V E) (diagEnergy f W) (∑ a, flowTerms χ u hc Λ s plaq β t a))
 
 variable {f W} {N : V → ℕ} {μ : ℝ}
 
@@ -93,7 +95,7 @@ omit [DecidableEq V] [DecidableEq E]
 /-- The energy above that of the state without flux and with `N v` bosons at `v` is at least the
 electric energy plus `μ` times the number of bosons added or removed. -/
 theorem le_diagEnergy_sub (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n)
-    (q : Config F V E) :
+    (q : Config Unit F V E) :
     ∑ e, (f e (q.2 e) - f e 0) + μ * ∑ v, |(q.1 v () : ℝ) - N v| ≤
       diagEnergy f W q - diagEnergy f W (groundConfig N) := by
   have h1 : ∑ v, (W v (N v) + μ * |(q.1 v () : ℝ) - N v|) ≤ ∑ v, W v (q.1 v ()) :=
@@ -117,7 +119,7 @@ theorem norm_hopAmp_le (x y : V) (n : V → Unit → ℕ) :
 /-- **The amplitude of a hop is bounded by the energy.** -/
 theorem norm_hopAmp_le_energy (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 0 < μ)
     (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) {x y : V} (hxy : x ≠ y)
-    (q : Config F V E) :
+    (q : Config Unit F V E) :
     ‖hopAmp x y q.1‖ ≤ ((N x : ℝ) + N y + 1) / 2 +
       (2 * μ)⁻¹ * |diagEnergy f W q - diagEnergy f W (groundConfig N)| := by
   classical
@@ -151,10 +153,10 @@ include hloop
 with the constants `Σ_e |t_e| (N_{src e} + N_{dst e} + 1) + 2 Σ_p |β_p|` and `Σ_e |t_e| / μ`. -/
 theorem isRelL2Bounded_flowTerms (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 0 < μ)
     (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) :
-    IsRelL2Bounded (configBasis F V E) (diagEnergy f W) (diagEnergy f W (groundConfig N))
+    IsRelL2Bounded (configBasis Unit F V E) (diagEnergy f W) (diagEnergy f W (groundConfig N))
       (∑ a, flowTerms χ u hc Λ s plaq β t a)
       (∑ e, ‖t e‖ * (N (Λ.src e) + N (Λ.dst e) + 1) + 2 * ∑ p, ‖β p‖) ((∑ e, ‖t e‖) / μ) := by
-  have h1 : ∀ a : E ⊕ P, IsRelL2Bounded (configBasis F V E) (diagEnergy f W)
+  have h1 : ∀ a : E ⊕ P, IsRelL2Bounded (configBasis Unit F V E) (diagEnergy f W)
       (diagEnergy f W (groundConfig N)) (flowTerms χ u hc Λ s plaq β t a)
       (Sum.elim (fun e ↦ ‖t e‖ * (N (Λ.src e) + N (Λ.dst e) + 1)) (fun p ↦ 2 * ‖β p‖) a)
       (Sum.elim (fun e ↦ ‖t e‖ / μ) (fun _ ↦ 0) a) := by
@@ -175,8 +177,9 @@ theorem isRelL2Bounded_flowTerms (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 0 < μ)
       have h4 : 2 * (‖t e‖ * (2 * μ)⁻¹) = ‖t e‖ / μ := by field_simp
       rw [h3, h4] at h2
       exact h2
-    · exact .of_isL2Bounded (((isAdjointPair_wilsonLoop χ u hc Λ s (plaq p).2).smul
-        (β p)).isL2Bounded_add_two (norm_nonneg _) fun q ↦ by simp)
+    · exact .of_isL2Bounded (((isAdjointPair_wilsonLoop χ u hc Λ
+        (fun v ↦ BosonMatter.matter c (s v)) (plaq p).2).smul (β p)).isL2Bounded_add_two
+          (norm_nonneg _) fun q ↦ by simp)
   have h2 := IsRelL2Bounded.sum Finset.univ fun a _ ↦ h1 a
   rw [Fintype.sum_sum_type (Sum.elim _ _), Fintype.sum_sum_type (Sum.elim _ _)] at h2
   simpa only [Sum.elim_inl, Sum.elim_inr, ← Finset.mul_sum, Finset.sum_const_zero, add_zero,
@@ -184,14 +187,15 @@ theorem isRelL2Bounded_flowTerms (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 0 < μ)
 
 omit [Fintype V] in
 /-- The hopping and magnetic terms are symmetric. -/
-theorem flowTerms_symm [Finite V] (x y : StateSpace F V E) :
-    basisInner (configBasis F V E) ((∑ a, flowTerms χ u hc Λ s plaq β t a) x) y =
-      basisInner (configBasis F V E) x ((∑ a, flowTerms χ u hc Λ s plaq β t a) y) := by
+theorem flowTerms_symm [Finite V] (x y : StateSpace Unit F V E) :
+    basisInner (configBasis Unit F V E) ((∑ a, flowTerms χ u hc Λ s plaq β t a) x) y =
+      basisInner (configBasis Unit F V E) x ((∑ a, flowTerms χ u hc Λ s plaq β t a) y) := by
   simp only [LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl ?_
   rintro (e | p) -
   · exact ((isAdjointPair_hopping χ u hc Λ s e (hloop e)).smul (t e)).basisInner_add_apply x y
-  · exact ((isAdjointPair_wilsonLoop χ u hc Λ s (plaq p).2).smul (β p)).basisInner_add_apply x y
+  · exact ((isAdjointPair_wilsonLoop χ u hc Λ
+      (fun v ↦ BosonMatter.matter c (s v)) (plaq p).2).smul (β p)).basisInner_add_apply x y
 
 /-- **The Hamiltonian is self-adjoint** on the domain of the electric and on-site energies if the
 sum of the hopping amplitudes is less than the growth rate `μ` of the on-site energies. The magnetic
@@ -209,9 +213,9 @@ theorem isSelfAdjoint_hilbertHamiltonian (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 
 
 /-- It extends the Hamiltonian on the finite combinations of the product states. -/
 theorem toL2_mem_graph_hilbertHamiltonian (hf : ∀ e l, f e 0 ≤ f e l) (hμ : 0 < μ)
-    (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) (x : StateSpace F V E) :
-    (toL2 (configBasis F V E) x,
-        toL2 (configBasis F V E) (hermitianHamiltonian χ u hc Λ s plaq β f W t x)) ∈
+    (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) (x : StateSpace Unit F V E) :
+    (toL2 (configBasis Unit F V E) x,
+        toL2 (configBasis Unit F V E) (hermitianHamiltonian χ u hc Λ s plaq β f W t x)) ∈
       (hilbertHamiltonian χ u hc Λ s plaq β f W t).graph := by
   rw [hermitianHamiltonian_eq]
   exact (isRelL2Bounded_flowTerms χ u hc Λ s plaq β t hloop hf hμ hW).toL2_mem_graph
@@ -246,12 +250,12 @@ def secondOrderEnergy (g2 : ℝ) : ℝ :=
 
 omit [DecidableEq V] [DecidableEq E] in
 theorem diagEnergy_groundConfig (g2 : ℝ) :
-    diagEnergy (u1Electric g2) W (groundConfig N : Config ℤ V E) = ∑ v, W v (N v) := by
-  simp [diagEnergy, groundConfig, u1Electric]
+    diagEnergy (u1Electric g2) W (groundConfig N : Config Unit ℤ V E) = ∑ v, W v (N v) := by
+  simp [diagEnergy, fockEnergy, groundConfig, u1Electric]
 
 /-- The energy of the state with one boson moved across a link. -/
 theorem diagEnergy_hop {x y : V} (hxy : x ≠ y) (e : E) {i : ℤ} (hi : i ^ 2 = 1) :
-    diagEnergy (u1Electric g2) W ((hopCfg x y fun v _ ↦ N v, Pi.single e i) : Config ℤ V E) -
+    diagEnergy (u1Electric g2) W ((hopCfg x y fun v _ ↦ N v, Pi.single e i) : Config Unit ℤ V E) -
       ∑ v, W v (N v) = hopEnergy W N g2 x y := by
   have h1 : ∑ e', u1Electric g2 e' ((Pi.single e i : E → ℤ) e') = g2 / 2 := by
     rw [Finset.sum_eq_single e]
@@ -278,9 +282,9 @@ theorem diagEnergy_hop {x y : V} (hxy : x ≠ y) (e : E) {i : ℤ} (hi : i ^ 2 =
 omit [DecidableEq V] [DecidableEq E] in
 /-- **The gap of the electric and on-site energies.** -/
 theorem groundConfig_add_le (hg : 0 < g2) (hμ : 0 < μ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ ≤ μ)
-    (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) {q : Config ℤ V E}
+    (hW : ∀ v (n : ℕ), W v (N v) + μ * |(n : ℝ) - N v| ≤ W v n) {q : Config Unit ℤ V E}
     (hq : q ≠ groundConfig N) :
-    diagEnergy (u1Electric g2) W (groundConfig N : Config ℤ V E) + Δ ≤
+    diagEnergy (u1Electric g2) W (groundConfig N : Config Unit ℤ V E) + Δ ≤
       diagEnergy (u1Electric g2) W q := by
   classical
   have h1 := le_diagEnergy_sub (f := u1Electric (E := E) g2) hW q
@@ -321,10 +325,10 @@ theorem exists_groundState_u1 (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ 
     (hne : ∀ p, (plaq p).2.flow ≠ 0) :
     IsSelfAdjoint (hilbertHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β
       (u1Electric g2) W t) ∧
-    ∃ (ε₀ : ℝ) (x₀ : ℓ²(Config ℤ V E, ℂ)), ‖x₀‖ = 1 ∧
+    ∃ (ε₀ : ℝ) (x₀ : ℓ²(Config Unit ℤ V E, ℂ)), ‖x₀‖ = 1 ∧
       (x₀, (ε₀ : ℂ) • x₀) ∈ (hilbertHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s
         plaq β (u1Electric g2) W t).graph ∧
-      (∀ (z : ℂ) (x : ℓ²(Config ℤ V E, ℂ)), x ≠ 0 →
+      (∀ (z : ℂ) (x : ℓ²(Config Unit ℤ V E, ℂ)), x ≠ 0 →
         (x, z • x) ∈ (hilbertHamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β
           (u1Electric g2) W t).graph →
           z.im = 0 ∧ (z = ε₀ ∧ x ∈ Submodule.span ℂ {x₀} ∨
@@ -352,7 +356,7 @@ theorem exists_groundState_u1 (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ 
     linarith
   -- the terms on the state with the least diagonal energy
   set o : V → Unit → ℕ := fun v _ ↦ N v with ho
-  set S : (E ⊕ E) ⊕ (P ⊕ P) → Config ℤ V E := Sum.elim
+  set S : (E ⊕ E) ⊕ (P ⊕ P) → Config Unit ℤ V E := Sum.elim
     (Sum.elim (fun e ↦ (hopCfg (Λ.src e) (Λ.dst e) o, Pi.single e 1))
       fun e ↦ (hopCfg (Λ.dst e) (Λ.src e) o, Pi.single e (-1)))
     fun p ↦ (o, (Sum.elim (fun p ↦ (plaq p).2.flow) fun p ↦ -(plaq p).2.flow : P ⊕ P → E → ℤ) p)
@@ -362,7 +366,7 @@ theorem exists_groundState_u1 (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ 
       fun e ↦ star (t e) * hopAmp (Λ.dst e) (Λ.src e) o)
     (Sum.elim β fun p ↦ star (β p)) with ha
   have hvec : (∑ a, flowTerms (integerPairing c) 1 (integerPairing_one c) Λ s plaq β t a)
-      (configBasis ℤ V E (groundConfig N)) = ∑ q, a q • configBasis ℤ V E (S q) := by
+      (configBasis Unit ℤ V E (groundConfig N)) = ∑ q, a q • configBasis Unit ℤ V E (S q) := by
     rw [LinearMap.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type,
       Fintype.sum_sum_type, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     congr 1
@@ -373,8 +377,8 @@ theorem exists_groundState_u1 (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ 
       simp only [groundConfig, Pi.zero_apply, zero_add, zero_sub]
       rfl
     · refine Finset.sum_congr rfl fun p _ ↦ ?_
-      have h1 := (isAdjointPair_wilsonLoop (integerPairing c) 1 (integerPairing_one c) Λ s
-        (plaq p).2).smul (β p)
+      have h1 := (isAdjointPair_wilsonLoop (integerPairing c) 1 (integerPairing_one c) Λ
+        (fun v ↦ BosonMatter.matter c (s v)) (plaq p).2).smul (β p)
       refine (congrArg₂ (· + ·) (h1.left _) (h1.right _)).trans ?_
       simp only [groundConfig, Pi.zero_apply, zero_add, zero_sub, smul_eq_mul, mul_one]
       rfl
@@ -432,22 +436,23 @@ theorem exists_groundState_u1 (hΔ : 0 < Δ) (hΔg : Δ ≤ g2 / 2) (hΔμ : Δ 
     congr 1
     · refine Finset.sum_congr rfl fun e _ ↦ ?_
       change ‖t e * hopAmp (Λ.src e) (Λ.dst e) o‖ ^ 2 / (diagEnergy (u1Electric g2) W
-          ((hopCfg (Λ.src e) (Λ.dst e) o, Pi.single e 1) : Config ℤ V E) - _) +
+          ((hopCfg (Λ.src e) (Λ.dst e) o, Pi.single e 1) : Config Unit ℤ V E) - _) +
         ‖star (t e) * hopAmp (Λ.dst e) (Λ.src e) o‖ ^ 2 / (diagEnergy (u1Electric g2) W
-          ((hopCfg (Λ.dst e) (Λ.src e) o, Pi.single e (-1)) : Config ℤ V E) - _) = _
+          ((hopCfg (Λ.dst e) (Λ.src e) o, Pi.single e (-1)) : Config Unit ℤ V E) - _) = _
       rw [diagEnergy_hop (hloop e) e (by norm_num), diagEnergy_hop (hloop e).symm e (by norm_num),
         norm_mul, norm_mul, norm_star, mul_pow, mul_pow, hamp, hamp]
       ring
     · refine Finset.sum_congr rfl fun p _ ↦ ?_
-      have h6 : ∀ l : E → ℤ, diagEnergy (u1Electric g2) W ((o, l) : Config ℤ V E) -
+      have h6 : ∀ l : E → ℤ, diagEnergy (u1Electric g2) W ((o, l) : Config Unit ℤ V E) -
           ∑ v, W v (N v) = g2 / 2 * ((∑ e, l e ^ 2 : ℤ) : ℝ) := fun l ↦ by
         rw [← electricEnergy_eq]
         exact add_sub_cancel_right _ _
       have h9 : ∑ e, (-(plaq p).2.flow) e ^ 2 = ∑ e, (plaq p).2.flow e ^ 2 :=
         Finset.sum_congr rfl fun e _ ↦ neg_sq _
-      change ‖β p‖ ^ 2 / (diagEnergy (u1Electric g2) W ((o, (plaq p).2.flow) : Config ℤ V E) - _) +
+      change ‖β p‖ ^ 2 /
+          (diagEnergy (u1Electric g2) W ((o, (plaq p).2.flow) : Config Unit ℤ V E) - _) +
         ‖star (β p)‖ ^ 2 /
-          (diagEnergy (u1Electric g2) W ((o, -(plaq p).2.flow) : Config ℤ V E) - _) = _
+          (diagEnergy (u1Electric g2) W ((o, -(plaq p).2.flow) : Config Unit ℤ V E) - _) = _
       rw [h6, h6, norm_star, h9, ← two_mul]
       ring
   rw [hsum, sub_sub_cancel] at h5

@@ -9,10 +9,10 @@ Reading notes on `Papers/2006.10038/main.tex` (A: Bender, Emonts, Zohar, Cirac, 
 ### 1.1 The model (lines 125–178)
 
 - `L × L` torus, link `(x,i)` from `x` to `x + e_i`, `U = e^{iθ}`.
-- `kogutsusskind` (127–130): `H = (g²/2) Σ E² + (1/2g²) Σ_p (2 − U_p − U_p†)`, `U_p = U_{x,1} U_{x+e1,2} U†_{x+e2,1} U†_{x,2}`, `x` the lower left corner. This is the library's `squarePlaquette`.
+- `kogutsusskind` (127–131): `H = (g²/2) Σ E² + (1/2g²) Σ_p (2 − U_p − U_p†)`, `U_p = U_{x,1} U_{x+e1,2} U†_{x+e2,1} U†_{x,2}`, `x` the lower left corner. This is the library's `squarePlaquette`.
 - `[E,U] = U`, `[θ,E] = i`: `U` raises the flux by one, as in `Models/PureFlux/Defs.lean` with `F = ℤ`, `u = 1`.
 - Gauss law (143–146): `Σ_i (E_i(x) − E_i(x−e_i)) = Q(x)`, i.e. `Λ.divergence E = Q`, the library's sign.
-- Plaquette variables `L_p, U_p` with the relations of a link (152–158); two loops around the torus `θ_1, L_1, θ_2, L_2`; the winding sector is conserved; the paper takes `L_1 = L_2 = 0` (160–162).
+- Plaquette variables `L_p, U_p` with the relations of a link (152–159); two loops around the torus `θ_1, L_1, θ_2, L_2`; the winding sector is conserved; the paper takes `L_1 = L_2 = 0` (160–162).
 - `Hamiltonianref` (163–172): `H = E_C + g⁻² Σ_p (1 − cos θ_p) + (g²/2) Σ_p Σ_i (L_p − L_{p−e_i} + ε_p − ε_{p−e_i})²`.
 - `globalconstraint` (174–176): `∏_p U_p |phys⟩ = |phys⟩`.
 
@@ -86,7 +86,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 - Reason: `E_C` is what remains of `Σ E²` after the orthogonal decomposition three lines earlier; and the sum of a discrete gradient over a closed lattice vanishes, so the printed Coulomb energy would not depend on `φ`.
 - Lean: (i) `∑ x, ∑ i, (φ (x + e i) − φ x) = 0` for every `φ : P → ℝ` (`Finset.sum` shifted by `Equiv.addRight`); (ii) the energy identity P3 below, which contains the squared form; (iii) for the refutation, `L = 2`, `Q` as in A1: `∑ x, ∑ i, E_i^L(x)^2 ≠ 0`.
 
-**A3. `bezc20_plaquette_constraint.tex`, `\gapnote{local-correction}{open}`** (a convention, one page). Lines 152–158 and 174–176.
+**A3. `bezc20_plaquette_constraint.tex`, `\gapnote{local-correction}{open}`** (a convention, one page). Lines 152–159 and 174–176.
 - Printed: operators `L_p, U_p` for every plaquette with `[L_p, U_{p'}] = δ_{pp'} U_{p'}`, and physical states with `∏_p U_p |phys⟩ = |phys⟩`.
 - Proposed: the wave functions are functions of `n ∈ ℤ^P / ℤ(1,…,1)`. On them `U_p` (the shift by `δ_p`) and the differences `L_p − L_{p'}` act, and `∏ U_p = 1` is an identity. `L_p` alone does not act.
 - Reason: in the electric basis `ℓ²(ℤ^P)` the product `∏ U_p` is the shift by `(1,…,1)`, whose orbits are infinite. The authors' meaning is clear from the factor `δ(Σθ_p − 2πN_p)` in the wave function (207–211).
@@ -102,7 +102,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 **A5. `bezc20_poisson_summation_electric.tex`, `\gapnote{local-correction}{open}`.** Lines 306–312, second form of `elinfinitesum`. (n)
 - Printed: `⟨|N_k|²⟩ = (1/2π) γ_k⁻¹ (4 − 2cos(2πk₁/L) − 2cos(2πk₂/L)) − γ_k⁻² ⟨|N_k − ε_k|²⟩'`, with `⟨·⟩'` the average over `ℤ^P/ℤ(1,…,1)` with weight `exp(−π Σ_k |N_k − ε_k|²/γ_k)`.
 - Proposed: without the factor `(4 − 2cos − 2cos)`.
-- Reason: the first form has no lattice Laplacian in it; that factor belongs to the electric energy, where it stands outside the average (line 303).
+- Reason: the first form has no lattice Laplacian in it; that factor belongs to the electric energy, where it stands outside the average (line 301).
 - Lean, one variable: for `γ > 0`, `ε ∈ ℝ`, `(Σ_n n² e^{2πiεn} e^{−πγn²})/(Σ_n e^{2πiεn} e^{−πγn²}) = 1/(2πγ) − γ⁻² (Σ_n (n−ε)² e^{−π(n−ε)²/γ})/(Σ_n e^{−π(n−ε)²/γ})`. It is the logarithmic `γ`-derivative of the functional equation, so `jacobiTheta₂` and `hasDerivAt_jacobiTheta₂_snd` serve. The one-variable identity shows only that no further factor arises; the printed formula itself concerns `L² − 1` coupled variables. To decide it exactly, take `L = 2` and one `k`.
 
 **A6. `bezc20_half_shift_phase.tex`, `\gapnote{local-correction}{open}`.** Lines 315, 811, 842. (n)
@@ -129,7 +129,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 - Reason: the decomposition 680–685 has three parts, and the figure text (558) quotes a nonzero Coulomb field on a link.
 - Lean: the first component of P2; nothing separate.
 
-**Without a note** (slips that no formalization meets): `f_1` (224–228) has `e^{+2πiεN}` where the definition suggests `e^{−2πiεN}`; line 336 `ξ̃(z) ≡ ξ(θ/2)`; line 459 lets `U†` raise `m`, line 153 lets `U` raise it; the index `i` missing at 618–621.
+**Without a note** (slips that no formalization meets): `f_1` (228–232) has `e^{+2πiεN}` where the definition suggests `e^{−2πiεN}`; line 342 `ξ̃(z) ≡ ξ(θ/2)`; line 459 lets `U†` raise `m`, line 156 lets `U` raise it; the index `i` missing at 618–621.
 
 **Assertion without proof**: line 447, `−½ < ε < ½`. Proposition: for `1 ≤ d < L` let `ε` be the zero-mean solution of `−Δε = rot S`, `S` the unit string of length `d` on one row (the row flow of `d` links); then `|ε(x)| < ½` for all `x`. Undecided; it is not used in the paper's formulas and not needed for section 4.
 

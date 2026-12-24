@@ -46,7 +46,7 @@ is applied to the finitely many spins of a configuration of the legs, which give
 spins.
 
 Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqsym1`
-(lines 306–311) and Appendix A (lines 790–830).
+(lines 306–311) and Appendix A (lines 788–866).
 
 ## Main definitions
 

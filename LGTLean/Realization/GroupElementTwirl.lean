@@ -43,7 +43,7 @@ The partial trace of the source, `tr_g[X (1 ⊗ ⊗_{e ∈ Γ} |1⟩⟨1|_e)]`, 
 so the inverse is stated for `J† X J` (`LGT.GroupElement.ungauge`).
 
 Source: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2, lines 118–137:
-the twirl and the gauged operator (lines 119–127), its action on `⊗_e |1⟩_e` (lines 128–131),
+the twirl and the gauged operator (lines 118–128), its action on `⊗_e |1⟩_e` (lines 129–132),
 `G O ψ = 𝒢_Γ[O] G ψ` for symmetric `O` (line 133), and the partial-trace inverse
 (lines 133–137). Orientation as in `LGT.GroupElement.gaugingMap_eq_sum`.
 
@@ -195,7 +195,7 @@ theorem commute_gauge_operatorGauging {s : Finset V} {O : Module.End 𝕜 (⨂[�
 
 /-- **The gauged operator on `φ ⊗ ⊗_e |1⟩_e`**, on every region: the average over the
 transformations `k` supported in `s` that agree at the two ends of every link of `s` of the
-conjugates `u(k) O u(k)⁻¹`. Source: arXiv:1407.1025v2, lines 128–131. -/
+conjugates `u(k) O u(k)⁻¹`. Source: arXiv:1407.1025v2, lines 129–132. -/
 theorem operatorGauging_tmul_vacuum (s : Finset V) (O : Module.End 𝕜 (⨂[𝕜] v, MM v))
     (φ : ⨂[𝕜] v, MM v) :
     operatorGauging matter Λ s O (φ ⊗ₜ basisVec 𝕜 (1 : E → G)) =
@@ -240,7 +240,7 @@ theorem eq_of_path_of_internal {s : Finset V} {K : V → G}
 
 /-- **The gauged operator on `φ ⊗ ⊗_e |1⟩_e`, for a connected region**: the conjugation
 average `|G|^{-|s|} Σ_g U_s(g) O U_s(g)⁻¹ φ ⊗ ⊗_e |1⟩_e`.
-Source: arXiv:1407.1025v2, lines 128–131.
+Source: arXiv:1407.1025v2, lines 129–132.
 
 **Local fix (normalization and connectedness):** the source states
 `𝒢_Γ[O] ⊗|1⟩ = ⊗|1⟩ ⊗ ∫dg U_Γ(g) O U_Γ(g)†` with no hypothesis on `Γ`; with the orthonormal
@@ -283,7 +283,7 @@ theorem operatorGauging_tmul_vacuum_of_connected {s : Finset V} (hne : s.Nonempt
 
 /-- **The gauged operator of a symmetric operator on `φ ⊗ ⊗_e |1⟩_e`**: on a connected region,
 `𝒢_s[O] (φ ⊗ ⊗_e |1⟩_e) = |G|^{1-|s|} O φ ⊗ ⊗_e |1⟩_e` when `O` commutes with `U_s`.
-Source: arXiv:1407.1025v2, lines 128–133; carries the **Local fix** of
+Source: arXiv:1407.1025v2, lines 129–133; carries the **Local fix** of
 `LGT.GroupElement.operatorGauging_tmul_vacuum_of_connected`
 (`docs/paper-gaps/hvscv15_gauging_normalization.tex`). -/
 theorem operatorGauging_tmul_vacuum_of_commute {s : Finset V} (hne : s.Nonempty)

@@ -178,6 +178,18 @@ def physicalIsoMatrix (φ : Λ.Iso Λ') (K : V → Matrix N N ℂ) :
     Matrix (SiteMode V E N M) (SiteMode V E N M) ℂ :=
   fromBlocks (monomial (isoPhysical N φ) (fun _ ↦ 1) * blockDiagonal' K) 0 0 1
 
+omit [Fintype E] [Fintype M] in
+/-- The change of the physical modes over the identity of the lattice, without matrices, is the
+identity. -/
+theorem physicalIsoMatrix_refl_one :
+    physicalIsoMatrix (Lattice.Iso.refl Λ) (1 : V → Matrix N N ℂ) =
+      (1 : Matrix (SiteMode V E N M) _ ℂ) := by
+  have h : monomial (isoPhysical N (Lattice.Iso.refl Λ)) (fun _ ↦ (1 : ℂ)) = 1 := by
+    ext i j
+    rw [monomial_apply, Matrix.one_apply]
+    rfl
+  rw [physicalIsoMatrix, blockDiagonal'_one, Matrix.mul_one, h, fromBlocks_one]
+
 section Action
 
 variable {G G' : Type*} [Group G] [Group G']

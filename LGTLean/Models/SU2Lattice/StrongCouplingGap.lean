@@ -166,7 +166,7 @@ theorem pure_fluxFree_vacuum (s : Finset E) :
 
 omit [Fintype V] in
 /-- **The energy of a Wilson loop on the vacuum** is `(g²/2)(3/4)` for every link, for a closed
-path that follows no link twice. Source: arXiv:1503.02312v2, lines 1127–1131. -/
+path that follows no link twice. Source: arXiv:1503.02312v2, lines 1131–1132. -/
 theorem pure_electric_wilsonLoop_vacuum (g2 : ℂ) {x : V} (p : Λ.Path x x)
     (hp : p.links.card = p.length) :
     pureElectric D hD Λ g2 ((pureTheory D hD Λ).wilsonLoop p (pureVacuum V E)) =

@@ -56,7 +56,7 @@ variable {𝕜 : Type*} [Field 𝕜] [CharZero 𝕜] {G : Type*} [Group G] {n : 
 
 /-- **Generators of the matrix group in the normalization of the sources**: matrices `T_a` in its
 Lie algebra with `tr(T_a T_b) = δ_{ab}/2`, spanning it. For `SU(2)` they are half the Pauli
-matrices (arXiv:1503.02312v2, lines 1119–1122), for `SU(3)` half the Gell-Mann matrices. -/
+matrices (arXiv:1503.02312v2, lines 909–912), for `SU(3)` half the Gell-Mann matrices. -/
 structure IsColourBasis (T : ι → lieAlgebra D) : Prop where
   trace_mul : ∀ a b, ((T a).val * (T b).val).trace = if a = b then 1 / 2 else 0
   span_eq : Submodule.span 𝕜 (Set.range T) = ⊤
@@ -187,7 +187,7 @@ theorem sum_mul_self_of_top (hT : IsColourBasis T) (hD : ∀ X, X ∈ lieAlgebra
 
 /-- **The quadratic Casimir of the defining representation of `SU(N)`**:
 `Σ_a T_a T_a = C_F = (N² - 1)/(2N)`. For `N = 2` it is `3/4` (arXiv:1503.02312v2,
-lines 1119–1122). -/
+lines 1120–1124). -/
 theorem sum_mul_self_of_trace [Nonempty n] (hT : IsColourBasis T)
     (hD : ∀ X, X ∈ lieAlgebra D ↔ X.trace = 0) :
     ∑ a, (T a).val * (T a).val =

@@ -248,7 +248,7 @@ theorem covMajorana_gaussianState_blockDiagonal [Finite β] (σ : (Σ x, m x) �
   rfl
 
 /-- The determinant of a block-diagonal matrix is the product of those of the blocks. -/
-private theorem det_blockDiagonal'_eq_prod
+theorem det_blockDiagonal'_eq_prod
     (M : ∀ x, Matrix (m x) (m x) ℂ) : (blockDiagonal' M).det = ∏ x, (M x).det := by
   let : LinearOrder β := LinearOrder.lift' (Fintype.equivFin β) (Fintype.equivFin β).injective
   have h : BlockTriangular (blockDiagonal' M) Sigma.fst := fun ⟨i, i'⟩ ⟨j, j'⟩ h ↦

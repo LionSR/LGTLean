@@ -39,7 +39,7 @@ second already at the real point `y = 1`, `z = 0`, where `E` vanishes on lines
 `docs/paper-gaps/zbwc15_parent_hamiltonian.tex`.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-709–760, 991–996 and 1035–1080.
+709–747, 991–996 and 1039–1073.
 -/
 
 open Matrix
@@ -126,7 +126,7 @@ variable [NeZero L]
 
 /-- **The parent Hamiltonian** `H = Σ_k A†_k A_k`, `A_k = α(k) ψ_k - β(k) ψ†_{-k}`, of the staggered
 state without gauge field, on the Fock space of the matter modes. Source: arXiv:1507.08837, lines
-709–760 and 1046–1058. -/
+709–747 and 1048–1056. -/
 def parentHamiltonian (L : ℕ) [NeZero L] (T : Matrix (Fin 5) (Fin 4) ℂ) :
     Module.End ℂ (Fock (Σ _ : ZMod L × ZMod L, Unit)) :=
   bcsHamiltonian (momentumModes (matterModes L)) (- ·) (alpha T) (beta T)
@@ -185,7 +185,7 @@ theorem parentHamiltonian_state (h₁ : ∀ x, s (x + (1, 0)) = -s x)
 the sites `x` of nonnegative terms `A†_x A_x`, where `A_x` is a combination of the operators
 `c_{x-y}` for sums `y` of four unit steps and `c†_{x-y}` for sums `y` of three unit steps. The range
 does not depend on the size of the torus. In particular `H` commutes with the global transformations
-`c_x ↦ g^{s(x)} c_x`. Source: arXiv:1507.08837, lines 726–754. -/
+`c_x ↦ g^{s(x)} c_x`. Source: arXiv:1507.08837, lines 725–747. -/
 theorem parentHamiltonian_eq_sum (T : Matrix (Fin 5) (Fin 4) ℂ) :
     ∃ a b : ZMod L × ZMod L → ℂ,
       (∀ y, a y ≠ 0 → y ∈ 4 • unitSteps L) ∧ (∀ y, b y ≠ 0 → y ∈ 3 • unitSteps L) ∧
@@ -315,7 +315,7 @@ private theorem min_le_mul (p q r a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) :
   exact h8.trans_eq (by ring)
 
 /-- **For real `y, z` the function `α` is real, nonnegative, and has its minimum at one of the
-unpaired momenta**: `α(k) ≥ min(α₀, α_π)`. Source: arXiv:1507.08837, lines 1037–1046. -/
+unpaired momenta**: `α(k) ≥ min(α₀, α_π)`. Source: arXiv:1507.08837, lines 1039–1045. -/
 theorem min_le_bcsAlphaFun (y z kx ky : ℝ) :
     ∃ r : ℝ, bcsAlphaFun y z kx ky = r ∧
       min ((1 - (y + z) ^ 2) ^ 2 * (1 - (y - z) ^ 2) ^ 2) ((1 - y ^ 2 + z ^ 2) ^ 4) ≤ r := by
@@ -330,7 +330,7 @@ theorem min_le_bcsAlphaFun (y z kx ky : ℝ) :
 
 /-- **The gapless points for real parameters**: `E(k) = 0` for some momentum if and only if
 `α₀ = 0` or `α_π = 0`, that is, on the four lines `z = ±1 ± y` and on the hyperbola `y² - z² = 1`.
-Source: arXiv:1507.08837, lines 1064–1074. For complex `y, z` this is false
+Source: arXiv:1507.08837, lines 1064–1067. For complex `y, z` this is false
 (`exists_bcsEnergyFun_eq_zero`). -/
 theorem exists_bcsEnergyFun_eq_zero_iff (t : ℂ) (y z : ℝ) :
     (∃ kx ky : ℝ, bcsEnergyFun t y z kx ky = 0) ↔
@@ -365,7 +365,7 @@ theorem exists_bcsEnergyFun_eq_zero_iff (t : ℂ) (y z : ℝ) :
         ring
 
 /-- **The gap for real parameters, uniformly in the size of the torus**: every nonzero eigenvalue of
-the parent Hamiltonian is at least `min(α₀, α_π)²`. Source: arXiv:1507.08837, lines 1064–1090. -/
+the parent Hamiltonian is at least `min(α₀, α_π)²`. Source: arXiv:1507.08837, lines 1064–1088. -/
 theorem gap_parentHamiltonian (t : ℂ) (y z : ℝ) {E : ℂ} (hE : E ≠ 0)
     (h : (parentHamiltonian L
       (U1.translationForm (Complex.exp (Real.pi / 4 * Complex.I)) t y z)).HasEigenvalue E) :

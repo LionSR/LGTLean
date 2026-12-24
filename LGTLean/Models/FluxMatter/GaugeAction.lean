@@ -14,7 +14,7 @@ transformation `k : V → G` on a product basis state `|occ, l⟩`: it multiplie
 `Π_v χ_{d_v}(k_v)`, where `d_v = q_v u - div_v l` is the *Gauss defect* of the vertex `v`, the
 charge `q_v = occ_v - s_v` of the matter times the flux `u` raised by a link variable, minus the
 divergence of the fluxes. The Gauss law says that the defect vanishes; for `ℤ_N` it is the clock
-Gauss law `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` of arXiv:1503.02312v2, lines 869–876, with the
+Gauss law `G_n = Π_{l+} P†_{l+} Π_{l-} P_{l-}` of arXiv:1503.02312v2, lines 871–884, with the
 static charges replaced by dynamical matter.
 
 Two consequences describe the operators commuting with every gauge transformation.
@@ -32,7 +32,7 @@ The shift predicate is stated for any function `Q` of the product basis labels, 
 records conservation of the particle number.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 749–760 (the
-abelian Gauss law in the flux basis) and lines 869–876 (the `ℤ_N` Gauss law); the gauge
+abelian Gauss law in the flux basis) and lines 871–884 (the `ℤ_N` Gauss law); the gauge
 transformations of the library are those of Zohar and Burrello, arXiv:1409.3085v2, `gaugetr`,
 lines 356–358.
 
@@ -166,7 +166,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {F : Type*} [AddCo
 `occ v - s v` of the matter times the flux `u` raised by a link variable, minus the divergence of
 the fluxes. The Gauss law says that it vanishes. For integer flux and `u = 1` it is minus the
 eigenvalue of `LGT.FluxMatter.gaussOp`; for `ℤ_N` it is the residue of the clock Gauss law
-of arXiv:1503.02312v2, lines 869–876, with dynamical matter in place of the static charges. -/
+of arXiv:1503.02312v2, lines 871–884, with dynamical matter in place of the static charges. -/
 def gaussDefect (occ : V → Bool) (l : E → F) (v : V) : F :=
   chargeOf (s v) (occ v) • u - Λ.divergence l v
 

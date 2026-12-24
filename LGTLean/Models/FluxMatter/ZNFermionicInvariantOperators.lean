@@ -38,15 +38,15 @@ products of Wilson loops and fermionic strings after diagonal operators
 (`LGT.FluxMatter.fermionPairCreation_commute_gauge_and_notMem_span`): those keep the total particle
 number, the pair string does not.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`. Lines 807–812 state, for
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`. Lines 807–813 state, for
 the `U(1)` theory with staggered fermions, that "the only two possibilities of contracting gauge
 invariant operators are traces of products of group elements along closed loops, or along open
 loops, bounded by two fermionic operators on the edges", and that "the same considerations apply
 as well to other lattice gauge theories". The `ℤ_N` section, lines 815–887, treats static charges
-only (the Gauss law of lines 869–876) and makes no statement about the gauge-invariant operators
+only (the Gauss law of lines 871–884) and makes no statement about the gauge-invariant operators
 of `ℤ_N` with dynamical matter. The characterization here is therefore an extension, not a
 formalization of a source statement, and the counterexample shows that the remark of
-lines 811–812, read for `ℤ_N` with dynamical fermions, needs the junctions. Documented in
+line 813, read for `ℤ_N` with dynamical fermions, needs the junctions. Documented in
 `docs/paper-gaps/zcr16_gauge_invariant_operators.tex`.
 
 **Scope restriction (`ℤ_N` flux basis, one fermionic mode per vertex, finitely many flux
@@ -393,7 +393,7 @@ omit [Fintype E] in
 and a path `p` between distinct vertices `x` and `y`, the fermionic pair string `ψ†_x U(p) ψ†_y`
 commutes with every gauge transformation and is not a linear combination of products of Wilson
 loops and fermionic strings `ψ†U ψ` after diagonal operators. The remark of arXiv:1503.02312v2,
-lines 811–812, read for `ℤ_2` with dynamical fermions, needs the strings `ψ†U ψ†` and `U ψ ψ`. -/
+line 813, read for `ℤ_2` with dynamical fermions, needs the strings `ψ†U ψ†` and `U ψ ψ`. -/
 theorem fermionPairCreation_commute_gauge_and_notMem_span [Fintype E] [CharZero 𝕜]
     (χ : Multiplicative (ZMod 2) →* G →* 𝕜ˣ) (hc : χ (Multiplicative.ofAdd 1) = c) {x y : V}
     (hxy : x ≠ y) (p : Λ.Path x y) :

@@ -105,7 +105,7 @@ theorem matterGauge_tprod (k : V → G) (m : ∀ v, MM v) :
       PiTensorProduct.tprod 𝕜 fun v ↦ ((matter v).charge (k v) : Module.End 𝕜 (MM v)) (m v) :=
   PiTensorProduct.map_tprod _ _
 
-/-- **The global symmetry** `U(g) = ⊗_v u_v(g)`. Source: arXiv:1407.1025v2, line 100. -/
+/-- **The global symmetry** `U(g) = ⊗_v u_v(g)`. Source: arXiv:1407.1025v2, line 101. -/
 def globalAction : Representation 𝕜 G (⨂[𝕜] v, MM v) :=
   (matterGauge matter).comp (Pi.constMonoidHom V G)
 
@@ -231,7 +231,7 @@ def matterHopping (x y : V) : Module.End 𝕜 (⨂[𝕜] v, MM v) :=
 variable [Fintype G] [Invertible (Fintype.card G : 𝕜)]
 
 /-- **The gauging map** `G ψ = P (ψ ⊗ ⊗_e |1⟩_e)`, with `P = ∏_v P_v` the projector onto the
-gauge-invariant subspace. Source: arXiv:1407.1025v2, lines 111–113. -/
+gauge-invariant subspace. Source: arXiv:1407.1025v2, lines 111–112. -/
 def gaugingMap :
     (⨂[𝕜] v, MM v) →ₗ[𝕜] (⨂[𝕜] v, MM v) ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜)) :=
   (𝒮).gaugeProjector ∘ₗ (TensorProduct.mk 𝕜 _ _).flip (basisVec 𝕜 (1 : E → G))

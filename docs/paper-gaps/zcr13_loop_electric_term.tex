@@ -18,22 +18,22 @@
 
 Zohar, Cirac and Reznik, Phys.\ Rev.\ A 88, 023617 (2013), arXiv:1303.5040v3,
 source file \texttt{Gauge.tex}, lines 1031--1139. The electric energy is
-$H_E=\frac{g^2}{2}\sum_{\mathbf n,k}E_{\mathbf n,k}^2$ (line 1037), the ancillary
-fermions $\psi,\chi$ hop with $H_{int}$ (lines 1042--1046), with unitary link
+$H_E=\frac{g^2}{2}\sum_{\mathbf n,k}E_{\mathbf n,k}^2$ (line 1038), the ancillary
+fermions $\psi,\chi$ hop with $H_{int}$ (lines 1042--1047), with unitary link
 operators ($N_0\to\infty$, line 1043), and are confined to their rest vertices by
-the constraint $H_C$ of strength $\lambda$ (\texttt{Hc}, lines 1048--1052). The
-perturbation is $H_1=H_E+H_{int}$ (line 1075), with $\mu=g^2/2$. The source
+the constraint $H_C$ of strength $\lambda$ (\texttt{Hc}, lines 1049--1053). The
+perturbation is $H_1=H_E+H_{int}$ (line 1074), with $\mu=g^2/2$. The source
 asserts:
 \begin{itemize}
 \item first order: $P_0H_1P_0=H_E$ (line 1080);
 \item second order: a constant (lines 1081--1083);
-\item third order (lines 1094--1115): the anticommutator term is
+\item third order (lines 1094--1112): the anticommutator term is
   $-\mathcal N\frac{\epsilon^2}{\lambda^2}H_E$, the connected term gives
   $\frac{\epsilon^2}{\lambda^2}UH_EU^\dagger$ on positive and
   $\frac{\epsilon^2}{\lambda^2}U^\dagger H_EU$ on negative links; the $H_E$ parts
   cancel and $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}_{\mathbf n}E$
   remains, a constant on gauge-invariant states by the Gauss law;
-\item fourth order (lines 1117--1134): the terms with $H_E$ give constants by the
+\item fourth order (lines 1115--1135): the terms with $H_E$ give constants by the
   Gauss law and the renormalization
   $\delta H_E=\frac{\mu^2\epsilon^2}{\lambda^3}\sum E_{\mathbf n,k}^2$, the reason for
   the second species $\chi$; the plaquette term
@@ -90,6 +90,18 @@ the error $O(v^6/\Delta^5)$: the mixed terms are of order $v^6/\Delta^5$ there,
 below the plaquette term $v^4/\Delta^3$. The source's $\delta H_E$ is
 $\mu\epsilon^2/\lambda^3$ times $H_E$, and its third-order term is of order
 $\mu\epsilon^2\lVert E\rVert/\lambda^2$; both are within the error bound.
+
+On the whole torus $(\mathbb Z/L)^d$, with $L\ge6$ even, the same is proved with an
+error per site
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}). There the ancillas of a
+species share the vertices they hop to, the links are unitary matrices of commuting
+operators on a Hilbert space of any dimension, and the electric energy is replaced by
+any sum $F$ of bounded local terms that commute with the occupation numbers of the
+ancillas, of strength $J_0$ at a vertex. The coefficient of the plaquettes is
+$-2\epsilon^4/\lambda^3$ for the two species of the source
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_two\_species}). The mixed terms are bounded
+there by $\frac1{10}(\lambda_1/\lambda)^2J_0$ per vertex, with $\lambda_1$ proportional
+to $J_0+J_1$ and $J_1$ to $\sum_t|\epsilon_t|$; the restriction to a bounded $F$ remains.
 
 \section{Elimination plan}
 

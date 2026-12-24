@@ -37,7 +37,7 @@ staggered states are multiples of the vacuum
 one with a counterexample.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837 (`Papers/1507.08837/U1PEPS.tex`), lines
-498–532 and 612–663. The refuted statement is recorded in
+498–534 and 615–662. The refuted statement is recorded in
 `docs/paper-gaps/zbwc15_translation_condition.tex`.
 -/
 

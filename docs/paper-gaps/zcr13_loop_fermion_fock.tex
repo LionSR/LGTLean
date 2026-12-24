@@ -21,8 +21,8 @@ source file \texttt{Gauge.tex}, lines 1031--1139. Two species $\psi,\chi$ of
 fermions hop with $H_{int}=\epsilon\sum(\psi^\dagger_{\mathbf n}U_{\mathbf n,k}
 \psi_{\mathbf n+\hat k}+\chi^\dagger_{\mathbf n}U_{\mathbf n,k}\chi_{\mathbf
 n+\hat k}+h.c.)$ on link operators assumed unitary, ``$N_0\to\infty$''
-(lines 1042--1046), and are held at their rest vertices by the constraint $H_C$
-of strength $\lambda$ (lines 1048--1052). In the ground sector $\mathcal M_0$ of
+(lines 1042--1047), and are held at their rest vertices by the constraint $H_C$
+of strength $\lambda$ (lines 1049--1053). In the ground sector $\mathcal M_0$ of
 $H_C$ (lines 1067--1069) the fourth order gives $H_B=-\frac{2\epsilon^4}
 {\lambda^3}\sum(U_\square+U_\square^\dagger)=-\frac{4\epsilon^4}{\lambda^3}
 \sum\cos\phi_\square$ (lines 1124--1131). The link Hilbert space is that of
@@ -60,6 +60,12 @@ space for $U(1)$ is infinite-dimensional, with unitary link operators only in th
 idealization $N_0\to\infty$. The other restrictions, one plaquette and no
 electric term, are recorded in \texttt{zcr16\_penalty\_second\_order.tex} and
 \texttt{zcr13\_loop\_electric\_term.tex}.
+
+For unitary links on a Hilbert space of any dimension, in particular $L^2$ of the gauge
+group, the effective Hamiltonian itself, instead of its levels, is obtained on the whole
+lattice with an error per site
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}), for an abstract representation
+of the ancillas and the links and a bounded electric term.
 
 \section{Elimination plan}
 
