@@ -352,17 +352,45 @@ variable {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M lam : ℝ} {H : Fin
 include hC
 
 omit [DecidableEq V] in
-/-- `𝒟_Λ [𝒮_Λ X, 𝒟_Λ Y] = 0`. -/
-theorem diag_lie_prim_diag (hN : N Λ ∈ 𝔄.region Λ) {X Y : A} (hX : X ∈ 𝔄.region Λ)
+/-- `𝒟_Λ [N_Λ, X] = 0`. -/
+theorem diag_lie {X : A} (hX : X ∈ 𝔄.region Λ) (h : ⁅N Λ, X⁆ ∈ 𝔄.region Λ) :
+    C.diag Λ ⁅N Λ, X⁆ = 0 := by
+  have h1 := C.lie_prim (Finset.Subset.refl Λ) h
+  have h2 := (C.commute_diag (Finset.Subset.refl Λ) hX).eq
+  have h3 : ⁅X - C.diag Λ X, N Λ⁆ = -⁅N Λ, X⁆ := by
+    rw [Ring.lie_def, Ring.lie_def, sub_mul, mul_sub, h2]
+    abel
+  rw [hC.prim_lie hX h, h3] at h1
+  exact sub_eq_neg_self.mp h1.symm
+
+omit [DecidableEq V] in
+/-- `𝒟_Λ [𝒮_Λ X, 𝒟_Λ Y] = 0`: the commutator is `[N_Λ, [𝒮_Λ 𝒮_Λ X, 𝒟_Λ Y]]`. -/
+theorem diag_lie_prim_diag {X Y : A} (hX : X ∈ 𝔄.region Λ)
     (hY : Y ∈ 𝔄.region Λ) : C.diag Λ ⁅C.prim Λ X, C.diag Λ Y⁆ = 0 := by
-  have hP := isReduced_toBlockSplitting hC hN
-  have hd := isClosedDerivation_inner (⟨N Λ, hN⟩ : 𝔄.region Λ)
-  have hk := diag_mem_graph_toBlockSplitting (C := C) hN
-  exact congrArg Subtype.val (BlockSplitting.diag_lie_prim_diag _ hP (hP.diag_diag_mul hd hk)
-    (hP.diag_mul_diag hd hk) ⟨X, hX⟩ ⟨Y, hY⟩)
+  have hs := C.prim_mem hX
+  have hD := C.diag_mem hY
+  have hlie : ∀ {X Y : A}, X ∈ 𝔄.region Λ → Y ∈ 𝔄.region Λ → ⁅X, Y⁆ ∈ 𝔄.region Λ := fun h h' ↦ by
+    rw [Ring.lie_def]
+    exact sub_mem (mul_mem h h') (mul_mem h' h)
+  have h1 := C.lie_prim (Finset.Subset.refl Λ) hs
+  rw [hC.diag_prim hX, zero_sub, Ring.lie_def] at h1
+  have h2 := (C.commute_diag (Finset.Subset.refl Λ) hY).eq
+  have h3 : ⁅N Λ, ⁅C.prim Λ (C.prim Λ X), C.diag Λ Y⁆⁆ = ⁅C.prim Λ X, C.diag Λ Y⁆ := by
+    set s := C.prim Λ X
+    set t := C.prim Λ s
+    set D := C.diag Λ Y
+    calc ⁅N Λ, ⁅t, D⁆⁆ = -(t * N Λ - N Λ * t) * D + D * (t * N Λ - N Λ * t) +
+          (t * (N Λ * D - D * N Λ) - (N Λ * D - D * N Λ) * t) := by
+          simp only [Ring.lie_def]
+          noncomm_ring
+      _ = ⁅s, D⁆ := by
+          rw [h1, h2, Ring.lie_def]
+          noncomm_ring
+  rw [← h3]
+  exact diag_lie hC (hlie (C.prim_mem hs) hD) (by rw [h3]; exact hlie hs hD)
 
 /-- `K₂(Z) = (1 / 2) 𝒟_Z ([S_0, V]_Z)`. -/
-theorem secondPot_eq (hN : ∀ Z, N Z ∈ 𝔄.region Z) (hH : IsLocal 𝔄 H) (Z : Finset V) :
+theorem secondPot_eq (hH : IsLocal 𝔄 H) (Z : Finset V) :
     C.secondPot lam H Z =
       (1 / 2 : ℝ) • C.diag Z (adPot (C.genPot lam H 0) (C.offDiagPot lam H 0) Z) := by
   have h1 : C.diag Z (adPot (C.genPot lam H 0) (C.diagPot lam H 0) Z) = 0 := by
@@ -376,7 +404,7 @@ theorem secondPot_eq (hN : ∀ Z, N Z ∈ 𝔄.region Z) (hH : IsLocal 𝔄 H) (
     change C.diag Z ⁅lam⁻¹ • C.prim p.1 (H p.1 - C.diag p.1 (H p.1)), C.diag p.2 (H p.2)⁆ = 0
     rw [← prim_eq_of_subset hC h2 h4, ← diag_eq_of_subset hC h3 (hH _), Ring.lie_def,
       smul_mul_assoc, mul_smul_comm, ← smul_sub, ← Ring.lie_def, ← Complex.coe_smul, map_smul,
-      diag_lie_prim_diag hC (hN Z) (𝔄.mem_region_of_subset h2 h4)
+      diag_lie_prim_diag hC (𝔄.mem_region_of_subset h2 h4)
         (𝔄.mem_region_of_subset h3 (hH _)), smul_zero]
   rw [secondPot, adPot_add_smul, Pi.add_apply, Pi.smul_apply, map_add, h1, zero_add,
     ← Complex.coe_smul, map_smul, Complex.coe_smul]
@@ -414,7 +442,7 @@ theorem totalOn_secondPot (hN : N Λ ∈ 𝔄.region Λ) (hl : lam ≠ 0) (hH : 
   rw [totalOn_adPot hQl hsum, totalOn_genPot_zero hC hH, h3,
     BlockSplitting.effectiveCoeff_two _ (BlockSplitting.diag_lie_prim_diag _ hP
       (hP.diag_diag_mul hd hk) (hP.diag_mul_diag hd hk)), BlockSplitting.generatorCoeff_one]
-  have h5 := diag_lie_prim_diag hC hN hT hT
+  have h5 := diag_lie_prim_diag hC hT hT
   have h6 : (((1 / 2 : ℂ) • (C.toBlockSplitting hN).diag
       ⁅(C.toBlockSplitting hN).prim ((lam⁻¹ : ℂ) • regionPot hH Λ),
         (lam⁻¹ : ℂ) • regionPot hH Λ -

@@ -220,6 +220,7 @@ import LGTLean.Models.ChargedScalar.Defs
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
@@ -229,6 +230,7 @@ import LGTLean.Models.FiniteGroupFermion.GaussSchedule
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
 import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
+import LGTLean.Models.FiniteGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
@@ -515,11 +517,13 @@ import LGTLean.Net.LocalSchriefferWolff.DrivenInfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.DrivenSplitting
 import LGTLean.Net.LocalSchriefferWolff.Exponential
 import LGTLean.Net.LocalSchriefferWolff.Family
+import LGTLean.Net.LocalSchriefferWolff.FourthOrder
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.InterlacedProtection
 import LGTLean.Net.LocalSchriefferWolff.Iteration
+import LGTLean.Net.LocalSchriefferWolff.KernelFourthOrder
 import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
@@ -1019,6 +1023,10 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.AncillaFermions
+import LGTLean.Net.AncillaLoops
+import LGTLean.Net.CovariantShift
+import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell

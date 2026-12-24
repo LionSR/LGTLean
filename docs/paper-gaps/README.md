@@ -145,6 +145,8 @@ Notes:
   multiplicities, are close to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
+  On the whole torus the same holds with an error per site, for unitary links on a
+  space of any dimension.
   The explicit mixed terms and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
