@@ -151,6 +151,7 @@ import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
+import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
 import LGTLean.Models.FluxMatter.FermionElimination
@@ -158,6 +159,7 @@ import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
 import LGTLean.Models.FluxMatter.FiniteFlux
+import LGTLean.Models.FluxMatter.FluxCutoff
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
@@ -169,6 +171,8 @@ import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.StrongCoupling
 import LGTLean.Models.FluxMatter.TorusFermionElimination
+import LGTLean.Models.FluxMatter.TruncatedLocalObservable
+import LGTLean.Models.FluxMatter.TruncatedSimulation
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.FluxMatter.Z2FermionElimination
@@ -212,11 +216,14 @@ import LGTLean.Models.SU2Lattice.OrthonormalSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinNetworkL2
+import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
+import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
 import LGTLean.Models.Schwinger.Flux
+import LGTLean.Models.Schwinger.FluxCutoff
 import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.GaugeFixed
 import LGTLean.Models.Schwinger.GaugeRemoval
@@ -234,6 +241,7 @@ import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LocalNet
 import LGTLean.Net.MatrixCommutant
+import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
 import LGTLean.Net.SiteAlgebras
@@ -254,16 +262,19 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.Leakage.Adjoint
+import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.CommutingProjections
 import LGTLean.Net.Leakage.Comparison
 import LGTLean.Net.Leakage.Configurations
 import LGTLean.Net.Leakage.Counterexample
+import LGTLean.Net.Leakage.DigitalSimulation
 import LGTLean.Net.Leakage.Dyson
 import LGTLean.Net.Leakage.DysonSum
 import LGTLean.Net.Leakage.Eigenstate
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.Sublinear
 import LGTLean.Net.Leakage.Truncation
@@ -280,6 +291,8 @@ import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.CommutatorScaling
+import LGTLean.Net.ProductFormula.DiagonalCommutator
+import LGTLean.Net.ProductFormula.DiagonalTerms
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
@@ -432,6 +445,8 @@ import LGTLean.Reduction.Digital.TrotterGauge
 import LGTLean.Reduction.Digital.TrotterLocalObservable
 import LGTLean.Reduction.Digital.TrotterMatter
 import LGTLean.Reduction.Digital.TrotterSplitting
+import LGTLean.Reduction.Digital.TruncatedLocalObservable
+import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter
