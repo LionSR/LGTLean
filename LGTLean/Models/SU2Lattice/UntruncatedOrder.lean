@@ -61,7 +61,8 @@ variable {V E : Type*} [DecidableEq E] {G : Type*} [Group G]
   (hU : IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t))
 
 omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
-private theorem abs_halfSecondDiff_chargeEnergy_le' (i : E ⊕ V) (l : ℤ) :
+/-- Half the second differences of the electric and mass energies are at most `|g²| / 8`. -/
+theorem abs_halfSecondDiff_chargeEnergy_le' (i : E ⊕ V) (l : ℤ) :
     |halfSecondDiff (chargeEnergy g2 m i) l| ≤ |g2| / 8 := by
   rw [halfSecondDiff_chargeEnergy]
   rcases i with e | v
@@ -71,7 +72,7 @@ private theorem abs_halfSecondDiff_chargeEnergy_le' (i : E ⊕ V) (l : ℤ) :
 omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
 include hμ0 hμ hdV in
 /-- The moments of the energies from those of `2 j_e + 1`. -/
-private theorem mulNormLE_centralDiff_chargeEnergy {p : ℕ}
+theorem mulNormLE_centralDiff_chargeEnergy {p : ℕ}
     {x : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)} (i : E ⊕ V)
     (hx : ∀ e, i = .inl e → MulNormLE (fun q ↦ (((q.2 e).1 : ℝ) + 1) ^ p) (μ ^ p * ‖x‖) x) :
     MulNormLE (fun q ↦ |centralDiff (chargeEnergy g2 m i) (charge V E i q)| ^ p)

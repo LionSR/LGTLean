@@ -513,7 +513,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 16 | `Net/PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 15 | none |
 | 17 | `Net/ConnectedColouring` | `ManyBody/Dynamics/` | – | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 18 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `LocalTerms`, `Covariance`, `Theorem`, `Solutions`, `Conservation`, `InfiniteDynamics`, `InfiniteSolutions`, `InfiniteVolume`, `RegionComparison`, `RegionSplitting`, `SecondOrder`, `SeveralCharges`, `Weights`; `Net/HermitianNorm`, `Net/CenteredPrimitive`; `Net/QuasiLocal`, `Net/QuasiLocalDynamics`, `Net/QuasiLocalPropagator`; `Net/CommutingCharges`, `Net/DrivenEvolution`, `Net/LocalSchriefferWolff/Driven`, `CenteredDrive`, `DrivenSplitting`, `DrivenDynamics`, `DrivenInfiniteVolume`, `Net/ProductFormula/LocalObservable` | `ManyBody/Hamiltonian/`, the last and `DrivenEvolution` `ManyBody/Dynamics/` | 9, 11, 15–17 | `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra |
-| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `LocalUnboundedOrder`, `LocalChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable` | `ManyBody/Dynamics/` | 11, 14 | none |
+| 19 | `Net/Leakage/`: `DiagonalEnd`, `Resonance`, `BoundedFlow`; `Net/ProductFormula/`: `DiagonalCommutator`, `ChargeCommutators`, `MomentGrowth`, `ChargeSteps`, `QuadraticCharges`, `WeightedBracket`, `Weights`, `PowerMoments`, `UnboundedOrder`, `ChargeOrder`, `LocalOrder`, `LocalUnboundedOrder`, `LocalChargeOrder`; `Net/Leakage/DigitalSimulation`, `Net/ProductFormula/ChargeTerms`, `Net/Leakage/LocalObservable`, `Net/Leakage/LightConeTruncation`, `Net/Leakage/LightConeSimulation` | `ManyBody/Dynamics/` | 11, 14 | none |
 | 20 | `Net/FlowComparison`, `Net/LiebRobinson`, `Net/LightCone`, `Net/LocalSchriefferWolff/LocalObservables`, `LocalObservablesOptimality`; `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`; `Net/ProductFormula/`: `SizedTerms`, `LightConeObservable` | `ManyBody/Dynamics/` | 9, 10, 14, 15, 17–19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow |
 | 21 | `Realization/ProductL2`, `Realization/FibreOperator` | `Analysis/TensorProduct/` | – | none |
 | 22 | `Realization/CompactRegularRep`, `Realization/CompactConvolution` | `Representation/` | – | `Representation/Character/Delta.lean` has the regular representation of a finite group only |
@@ -2165,6 +2165,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   gauge group with unitary links (`Reduction/Digital/DigitalLocalObservable.lean`), and for `U(1)`
   and `SU(2)` with fermions (`Models/FluxMatter/DigitalLocalObservable.lean`,
   `Models/SU2Lattice/DigitalLocalObservable.lean`)
+- [x] the same for a bounded local observable from the state in the light cone only: the truncation
+  error with small heights only on the terms of any set `R`
+  (`ManyBody.IsGeneratedBy.norm_inner_sub_inner_truncatedTerm_le`,
+  `Net/Leakage/LightConeTruncation.lean`), and an explicit cutoff, logarithmic in `1/ε`, and number
+  of steps, polynomial in time and without the cutoff
+  (`ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_light_cone`,
+  `Net/Leakage/LightConeSimulation.lean`, move to QICLean), for any gauge group with unitary links
+  (`Reduction/Digital/LightConeSimulation.lean`) and for `U(1)` and `SU(2)` with fermions
+  (`Models/*/LightConeSimulation.lean`). For a state known by its moments of order `j` only the
+  cutoff is a power `ε^{-1/j}` (`ManyBody.exists_mem_cutoffSpace_of_moments`)
+- [ ] the same for an unbounded local observable
 - [x] the violation of the Gauss law as a third term of the total error: any bound `η` of the
   error of the exact evolution is a hypothesis, for a local observable
   (`ManyBody.IsGeneratedBy.norm_sub_inner_formula_pow_le_of_le`, error `η + ε`) and for the violation
