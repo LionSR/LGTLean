@@ -11,7 +11,8 @@ import LGTLean.Net.LocalSchriefferWolff.Iteration
 Let `φ : A → A'` be a continuous homomorphism of Banach algebras that carries the maps `𝒟`, `𝒮` of
 a local splitting of `A` to those of a local splitting of `A'`. Then it carries every term of the
 recursion for `H` to that of the recursion for `φ(H)`
-(`ManyBody.LocalSplitting.map_diagPot`, `ManyBody.LocalSplitting.map_offDiagPot`).
+(`ManyBody.LocalSplitting.map_diagPot`, `ManyBody.LocalSplitting.map_offDiagPot`,
+`ManyBody.LocalSplitting.map_rotationOn`).
 
 In particular, if `φ` and `ψ` are two such homomorphisms and `φ(H_Z) = ψ(H_Z)` for all `Z`, then
 `φ` and `ψ` agree on every term of the effective Hamiltonian
@@ -102,6 +103,22 @@ theorem map_offDiagPot (Z : Finset V) :
     φ (C.offDiagPot lam H n Z) = C'.offDiagPot lam (fun Z ↦ φ (H Z)) n Z :=
   (map_pairPot hφ hd hp lam H n).2 Z
 
+/-- **The transformation is covariant**, in every finite region. -/
+theorem map_rotationOn (Λ : Finset V) :
+    φ (C.rotationOn lam H Λ n) = C'.rotationOn lam (fun Z ↦ φ (H Z)) Λ n := by
+  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
+  let _ : NormedAlgebra ℚ A' := NormedAlgebra.restrictScalars ℚ ℂ A'
+  induction n with
+  | zero => exact map_one φ
+  | succ n ih =>
+    have h : φ (totalOn Λ (C.genPot lam H n)) =
+        totalOn Λ (C'.genPot lam (fun Z ↦ φ (H Z)) n) := by
+      rw [totalOn, map_sum]
+      refine sum_congr rfl fun Z _ ↦ ?_
+      rw [genPot, genPot, gen, gen, ← Complex.coe_smul, map_smul, hp,
+        map_offDiagPot hφ hd hp, Complex.coe_smul]
+    rw [rotationOn, rotationOn, map_mul, ih, NormedSpace.map_exp φ hφ, h]
+
 /-- **Symmetries of the effective Hamiltonian**: two homomorphisms that are compatible with the
 splittings and agree on the terms of `H` agree on the terms of the effective Hamiltonian. -/
 theorem map_diagPot_eq_of_map_eq {ψ : A →ₐ[ℂ] A'} (hψ : Continuous ψ)
@@ -109,6 +126,24 @@ theorem map_diagPot_eq_of_map_eq {ψ : A →ₐ[ℂ] A'} (hψ : Continuous ψ)
     {H : Finset V → A} (h : ∀ Z, φ (H Z) = ψ (H Z)) (Z : Finset V) :
     φ (C.diagPot lam H n Z) = ψ (C.diagPot lam H n Z) := by
   rw [map_diagPot hφ hd hp, map_diagPot hψ hd' hp']
+  simp only [h]
+
+/-- Two homomorphisms that are compatible with the splittings and agree on the terms of `H` agree
+on the terms of the remainder. -/
+theorem map_offDiagPot_eq_of_map_eq {ψ : A →ₐ[ℂ] A'} (hψ : Continuous ψ)
+    (hd' : ∀ Z X, ψ (C.diag Z X) = C'.diag Z (ψ X)) (hp' : ∀ Z X, ψ (C.prim Z X) = C'.prim Z (ψ X))
+    {H : Finset V → A} (h : ∀ Z, φ (H Z) = ψ (H Z)) (Z : Finset V) :
+    φ (C.offDiagPot lam H n Z) = ψ (C.offDiagPot lam H n Z) := by
+  rw [map_offDiagPot hφ hd hp, map_offDiagPot hψ hd' hp']
+  simp only [h]
+
+/-- Two homomorphisms that are compatible with the splittings and agree on the terms of `H` agree
+on the transformation. -/
+theorem map_rotationOn_eq_of_map_eq {ψ : A →ₐ[ℂ] A'} (hψ : Continuous ψ)
+    (hd' : ∀ Z X, ψ (C.diag Z X) = C'.diag Z (ψ X)) (hp' : ∀ Z X, ψ (C.prim Z X) = C'.prim Z (ψ X))
+    {H : Finset V → A} (h : ∀ Z, φ (H Z) = ψ (H Z)) (Λ : Finset V) :
+    φ (C.rotationOn lam H Λ n) = ψ (C.rotationOn lam H Λ n) := by
+  rw [map_rotationOn hφ hd hp, map_rotationOn hψ hd' hp']
   simp only [h]
 
 end LocalSplitting
