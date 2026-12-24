@@ -7,6 +7,7 @@ import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.HaarValue
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Realization.CasimirProper
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.SpecificCodomains.WithLp
@@ -42,15 +43,6 @@ open scoped TensorProduct InnerProductSpace
 noncomputable section
 
 namespace LGT
-
-/-- **The electric energy of a link has finitely many eigenvalues below every level**, counted with
-multiplicity: for every `r`, a finite-dimensional space contains the eigenfunctions of `E²` with
-the eigenvalues at most `r`. -/
-def RepFunctions.IsProperCasimir {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-    {D : G →* Matrix n n ℂ} {ι : Type*} [Fintype ι] (T : ι → RepFunctions.lieAlgebra D) : Prop :=
-  ∀ r : ℝ, ∃ W : Submodule ℂ (RepFunctions.Space D), FiniteDimensional ℂ W ∧
-    ∀ (t : ℝ) (f : RepFunctions.Space D), t ≤ r →
-      RepFunctions.casimir T f = (t : ℂ) • f → f ∈ W
 
 namespace YangMills
 

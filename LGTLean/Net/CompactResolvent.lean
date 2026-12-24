@@ -20,7 +20,7 @@ where the vectors `J T x + s J x` are dense. When it exists,
   (`ManyBody.IsCompactResolvent.isSelfAdjoint_closure`), and `R` is the inverse of `H + s`
   (`ManyBody.IsCompactResolvent.mem_graph_closure_iff`);
 * the Hilbert space has an orthonormal basis of eigenvectors of `H`, with real eigenvalues of which
-  finitely many lie below every level (`ManyBody.IsCompactResolvent.exists_hilbertBasis`);
+  finitely many lie below every level (`ManyBody.IsCompactResolvent.exists_hilbertBasis_resolvent`);
 * the spectrum of `H` is the set of the eigenvalues
   (`ManyBody.IsCompactResolvent.mem_spectrumSet_iff`).
 
