@@ -120,38 +120,49 @@ private theorem commute_exp_smul {A B : 𝔸} (h : Commute A B) (t : ℝ) :
 
 variable [CompleteSpace 𝔸]
 
+/-- The part of the generator that commutes with `B` drops out of the conjugation of `B`. -/
+theorem exp_conj_eq_of_commute {X Z B : 𝔸} (hZ : Commute Z X) (hB : Commute B (X - Z)) (t : ℝ) :
+    exp (t • X) * B * exp ((-t) • X) = exp (t • Z) * B * exp ((-t) • Z) := by
+  let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
+  have hZX : Commute Z (X - Z) := hZ.sub_right (Commute.refl _)
+  have h1 : ∀ u : ℝ, exp (u • X) = exp (u • Z) * exp (u • (X - Z)) := fun u ↦ by
+    rw [← exp_add_of_commute ((hZX.smul_left u).smul_right u), ← smul_add, add_sub_cancel]
+  have h3 := (commute_exp_smul hB.symm t).eq
+  have h5 : exp ((-t) • X) = exp ((-t) • (X - Z)) * exp ((-t) • Z) := by
+    rw [h1]
+    exact (commute_exp_smul (commute_exp_smul hZX.symm (-t)).symm (-t)).eq
+  rw [h1 t, h5, mul_assoc (exp (t • Z)), h3]
+  simp only [mul_assoc]
+  congr 2
+  rw [← mul_assoc, exp_smul_mul_exp_neg_smul, one_mul]
+
+omit [CompleteSpace 𝔸] in
+/-- An element that commutes with the generator and with `B` commutes with the conjugation of
+`B`. -/
+theorem commute_exp_conj {Z B C : 𝔸} (hZ : Commute Z C) (hB : Commute B C) (t : ℝ) :
+    Commute (exp (t • Z) * B * exp ((-t) • Z)) C :=
+  ((commute_exp_smul hZ t).mul_left hB).mul_left (commute_exp_smul hZ (-t))
+
+omit [CompleteSpace 𝔸] in
+/-- Conjugation by contractions does not increase the norm. -/
+theorem norm_exp_conj_le {X : 𝔸} (hX : ExpGrowth X 0) (B : 𝔸) (t : ℝ) :
+    ‖exp (t • X) * B * exp ((-t) • X)‖ ≤ ‖B‖ := by
+  rw [expGrowth_zero_iff] at hX
+  calc _ ≤ ‖exp (t • X)‖ * ‖B‖ * ‖exp ((-t) • X)‖ := norm_mul₃_le
+    _ ≤ 1 * ‖B‖ * 1 := by have := hX t; have := hX (-t); gcongr
+    _ = ‖B‖ := by ring
+
 /-- **The elements with the locality of a term are invariant under the on-site evolution.** -/
 theorem conj_mem_localElements (hX₀ : ExpGrowth X₀ 0) {a : τ} (hY : Commute (Y a) X₀)
     (hYT : ∀ b, ¬rel a b → Commute (Y a) (T b)) (hYO : a ∉ s → Commute (Y a) O) {B : 𝔸}
     (hB : B ∈ localElements X₀ Y T c rel s O a) (t : ℝ) :
     exp (t • X₀) * B * exp ((-t) • X₀) ∈ localElements X₀ Y T c rel s O a := by
-  let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
-  have hYX : Commute (Y a) (X₀ - Y a) := hY.sub_right (Commute.refl _)
-  have h1 : ∀ u : ℝ, exp (u • X₀) = exp (u • Y a) * exp (u • (X₀ - Y a)) := fun u ↦ by
-    rw [← exp_add_of_commute ((hYX.smul_left u).smul_right u), ← smul_add, add_sub_cancel]
-  have h2 : exp (t • X₀) * B * exp ((-t) • X₀) =
-      exp (t • Y a) * B * exp ((-t) • Y a) := by
-    have h3 := (commute_exp_smul hB.2.1.symm t).eq
-    have h4 := (commute_exp_smul (hYX.symm) (-t)).eq
-    have h5 : exp ((-t) • X₀) = exp ((-t) • (X₀ - Y a)) * exp ((-t) • Y a) := by
-      rw [h1]
-      exact (commute_exp_smul (commute_exp_smul hYX.symm (-t)).symm (-t)).eq
-    rw [h1 t, h5, mul_assoc (exp (t • Y a)), h3]
-    simp only [mul_assoc]
-    rw [← mul_assoc (exp (t • (X₀ - Y a))), exp_smul_mul_exp_neg_smul, one_mul]
-  have key : ∀ C, Commute (Y a) C → Commute B C →
-      Commute (exp (t • X₀) * B * exp ((-t) • X₀)) C := fun C hC hBC ↦ by
-    rw [h2]
-    exact ((commute_exp_smul hC t).mul_left hBC).mul_left (commute_exp_smul hC (-t))
-  refine ⟨?_, key _ hYX hB.2.1, fun b hb ↦ key _ (hYT b hb) (hB.2.2.1 b hb),
-    fun ha ↦ key _ (hYO ha) (hB.2.2.2 ha)⟩
-  rw [expGrowth_zero_iff] at hX₀
-  calc _ ≤ ‖exp (t • X₀)‖ * ‖B‖ * ‖exp ((-t) • X₀)‖ := norm_mul₃_le
-    _ ≤ 1 * c a * 1 := by
-      have := hX₀ t; have := hX₀ (-t); have := hB.1
-      have := (norm_nonneg B).trans hB.1
-      gcongr
-    _ = c a := by ring
+  have h2 := exp_conj_eq_of_commute hY hB.2.1 t
+  refine ⟨(norm_exp_conj_le hX₀ B t).trans hB.1, ?_⟩
+  rw [h2]
+  exact ⟨commute_exp_conj (hY.sub_right (Commute.refl _)) hB.2.1 t,
+    fun b hb ↦ commute_exp_conj (hYT b hb) (hB.2.2.1 b hb) t,
+    fun ha ↦ commute_exp_conj (hYO ha) (hB.2.2.2 ha) t⟩
 
 /-! ### The growth of the commutators -/
 
@@ -171,31 +182,28 @@ theorem hasDerivAt_conj_exp (X B : 𝔸) (θ u : ℝ) :
     mul_assoc]
   abel
 
-section Growth
-
-variable [Fintype τ] [DecidableRel rel] (hX₀ : ExpGrowth X₀ 0)
-  (hX : ExpGrowth (X₀ + ∑ b, T b) 0) (hY : ∀ a, Commute (Y a) X₀)
-  (hYT : ∀ a b, ¬rel a b → Commute (Y a) (T b)) (hYO : ∀ a, a ∉ s → Commute (Y a) O)
-  (hT : ∀ a, T a ∈ localElements X₀ Y T c rel s O a)
-
-include hX₀ hX hY hYT hYO hT
-
-/-- **The influence of one term.** With `z(s) = e^{-θsX} O e^{θsX}`,
-`Q_a(z(s)) ≤ Q_a(O) + 2|θ| ∫_0^s ∑_{b : rel a b} (c_b Q_a(z(u)) + c_a Q_b(z(u))) du`. -/
-theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) :
-    commutatorSup (localElements X₀ Y T c rel s O a)
-        (exp ((-(θ * t)) • (X₀ + ∑ b, T b)) * O * exp ((θ * t) • (X₀ + ∑ b, T b))) ≤
-      commutatorSup (localElements X₀ Y T c rel s O a) O +
-        ∫ u in (0 : ℝ)..t, |θ| * ∑ b with rel a b, 2 *
-          (c b * commutatorSup (localElements X₀ Y T c rel s O a)
-              (exp ((-(θ * u)) • (X₀ + ∑ b, T b)) * O * exp ((θ * u) • (X₀ + ∑ b, T b))) +
-            c a * commutatorSup (localElements X₀ Y T c rel s O b)
-              (exp ((-(θ * u)) • (X₀ + ∑ b, T b)) * O * exp ((θ * u) • (X₀ + ∑ b, T b)))) := by
-  set X := X₀ + ∑ b, T b with hXdef
-  set P := localElements X₀ Y T c rel s O with hP
+/-- **The influence of one term, for general sets of test elements.** Let `P_a` be sets of elements
+of norm at most `c_a`, invariant under the conjugation by `e^{uX₀}`, that contain `T_a` and commute
+with the terms `T_b`, `b ∈ t₀`, unrelated to `a`, and let `Q_a(z) = sup_{B ∈ P_a} ‖[B, z]‖`. With
+`X = X₀ + ∑_{b ∈ t₀} T_b` and `z(s) = e^{-θsX} O e^{θsX}`,
+`Q_a(z(s)) ≤ Q_a(O) + 2|θ| ∫_0^s ∑_{b ∈ t₀ : rel a b} (c_b Q_a(z(u)) + c_a Q_b(z(u))) du`. -/
+theorem commutatorSup_conj_le_integral {P : τ → Set 𝔸} [DecidableRel rel] {t₀ : Finset τ}
+    (hX : ExpGrowth (X₀ + ∑ b ∈ t₀, T b) 0)
+    (hPc : ∀ a, ∀ B ∈ P a, ‖B‖ ≤ c a) (hT : ∀ a, T a ∈ P a)
+    (hPX₀ : ∀ a, ∀ B ∈ P a, ∀ u : ℝ, exp (u • X₀) * B * exp ((-u) • X₀) ∈ P a)
+    (hPT : ∀ a, ∀ B ∈ P a, ∀ b ∈ t₀, ¬rel a b → Commute B (T b)) (θ : ℝ) (a : τ) {t : ℝ}
+    (ht : 0 ≤ t) :
+    commutatorSup (P a)
+        (exp ((-(θ * t)) • (X₀ + ∑ b ∈ t₀, T b)) * O * exp ((θ * t) • (X₀ + ∑ b ∈ t₀, T b))) ≤
+      commutatorSup (P a) O +
+        ∫ u in (0 : ℝ)..t, |θ| * ∑ b ∈ t₀ with rel a b, 2 *
+          (c b * commutatorSup (P a) (exp ((-(θ * u)) • (X₀ + ∑ b ∈ t₀, T b)) * O *
+              exp ((θ * u) • (X₀ + ∑ b ∈ t₀, T b))) +
+            c a * commutatorSup (P b) (exp ((-(θ * u)) • (X₀ + ∑ b ∈ t₀, T b)) * O *
+              exp ((θ * u) • (X₀ + ∑ b ∈ t₀, T b)))) := by
+  set X := X₀ + ∑ b ∈ t₀, T b with hXdef
   set z : ℝ → 𝔸 := fun u ↦ exp ((-(θ * u)) • X) * O * exp ((θ * u) • X) with hz
-  have hc : ∀ a, 0 ≤ c a := fun a ↦ (norm_nonneg _).trans (hT a).1
-  have hPc : ∀ a, ∀ B ∈ P a, ‖B‖ ≤ c a := fun a B hB ↦ hB.1
+  have hc : ∀ a, 0 ≤ c a := fun a ↦ (norm_nonneg _).trans (hPc a _ (hT a))
   let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
   have hexp : ∀ (Z : 𝔸) {f : ℝ → ℝ}, Continuous f → Continuous fun u ↦ exp (f u • Z) :=
     fun Z f hf ↦ NormedSpace.exp_continuous.comp (hf.smul continuous_const)
@@ -203,7 +211,7 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
     (hexp X (by fun_prop))
   have hQc : ∀ a, Continuous fun u ↦ commutatorSup (P a) (z u) := fun a ↦
     (continuous_commutatorSup (hc a) (hPc a)).comp hzc
-  set G : ℝ → ℝ := fun u ↦ |θ| * ∑ b with rel a b, 2 *
+  set G : ℝ → ℝ := fun u ↦ |θ| * ∑ b ∈ t₀ with rel a b, 2 *
     (c b * commutatorSup (P a) (z u) + c a * commutatorSup (P b) (z u)) with hG
   have hGc : Continuous G := continuous_const.mul (continuous_finsetSum _ fun b _ ↦
     continuous_const.mul ((continuous_const.mul (hQc a)).add (continuous_const.mul (hQc b))))
@@ -214,8 +222,7 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
     (intervalIntegral.integral_nonneg ht fun u _ ↦ hG0 u)) fun B hB ↦ ?_
   -- the path from `B` conjugated by the full evolution to `B` conjugated by the on-site one
   set β : ℝ → 𝔸 := fun u ↦ exp ((θ * (t - u)) • X₀) * B * exp ((-(θ * (t - u))) • X₀) with hβ
-  have hβP : ∀ u, β u ∈ P a := fun u ↦
-    conj_mem_localElements hX₀ (hY a) (hYT a) (hYO a) hB (θ * (t - u))
+  have hβP : ∀ u, β u ∈ P a := fun u ↦ hPX₀ a B hB (θ * (t - u))
   set R : ℝ → 𝔸 := fun u ↦ exp ((θ * u) • X) * β u * exp ((-(θ * u)) • X) with hR
   have hβd : ∀ u, HasDerivAt β (-(θ • ⁅X₀, β u⁆)) u := fun u ↦ by
     have h1 := (hasDerivAt_conj_exp X₀ B θ (t - u)).scomp u ((hasDerivAt_id u).const_sub t)
@@ -231,7 +238,7 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
     rw [← mul_assoc _ X₀ B, h2]
     simp only [mul_assoc, h3]
   have hRd : ∀ u, HasDerivAt R
-      (θ • (exp ((θ * u) • X) * ⁅∑ b with rel a b, T b, β u⁆ * exp ((-(θ * u)) • X))) u :=
+      (θ • (exp ((θ * u) • X) * ⁅∑ b ∈ t₀ with rel a b, T b, β u⁆ * exp ((-(θ * u)) • X))) u :=
     fun u ↦ by
     have h1 : HasDerivAt (fun u : ℝ ↦ exp ((θ * u) • X)) (θ • (exp ((θ * u) • X) * X)) u :=
       (hasDerivAt_exp_smul_const (𝕂 := ℝ) X (θ * u)).scomp u
@@ -241,14 +248,14 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
       (hasDerivAt_exp_smul_const' (𝕂 := ℝ) X (-(θ * u))).scomp (h := fun u : ℝ ↦ -(θ * u)) u
         (by simpa using ((hasDerivAt_id u).const_mul θ).fun_neg)
     refine ((h1.mul (hβd u)).mul h2).congr_deriv ?_
-    have h3 : ⁅∑ b with rel a b, T b, β u⁆ = ⁅X, β u⁆ - ⁅X₀, β u⁆ := by
-      have h4 : ⁅X, β u⁆ - ⁅X₀, β u⁆ = ⁅∑ b, T b, β u⁆ := by
+    have h3 : ⁅∑ b ∈ t₀ with rel a b, T b, β u⁆ = ⁅X, β u⁆ - ⁅X₀, β u⁆ := by
+      have h4 : ⁅X, β u⁆ - ⁅X₀, β u⁆ = ⁅∑ b ∈ t₀, T b, β u⁆ := by
         rw [hXdef]; simp only [Ring.lie_def]; noncomm_ring
       rw [h4, sum_lie_right, sum_lie_right, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      refine Finset.sum_congr rfl fun b hbt ↦ ?_
       split_ifs with hb
       · rfl
-      · rw [Ring.lie_def, ((hβP u).2.2.1 b hb).eq, sub_self]
+      · rw [Ring.lie_def, (hPT a _ (hβP u) b hbt hb).eq, sub_self]
     rw [h3, Ring.lie_def X]
     simp only [Pi.mul_apply, neg_smul, smul_mul_assoc, mul_smul_comm, mul_sub, sub_mul, smul_sub,
       mul_assoc, mul_neg, neg_mul, add_mul]
@@ -271,11 +278,11 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
       _ ≤ 1 * ‖C‖ * 1 := by have := hX u; have := hX (-u); gcongr
       _ = ‖C‖ := by ring
   have hder : ∀ u, HasDerivAt (fun u ↦ ⁅R u, O⁆)
-      (θ • (exp ((θ * u) • X) * ⁅⁅∑ b with rel a b, T b, β u⁆, z u⁆ *
+      (θ • (exp ((θ * u) • X) * ⁅⁅∑ b ∈ t₀ with rel a b, T b, β u⁆, z u⁆ *
         exp ((-(θ * u)) • X))) u := fun u ↦ by
     refine (((hRd u).mul_const O).sub ((hRd u).const_mul O)).congr_deriv ?_
     rw [← hconj, Ring.lie_def (_ * _ * _), smul_sub, smul_mul_assoc, mul_smul_comm]
-  have hbound : ∀ u, ‖θ • (exp ((θ * u) • X) * ⁅⁅∑ b with rel a b, T b, β u⁆, z u⁆ *
+  have hbound : ∀ u, ‖θ • (exp ((θ * u) • X) * ⁅⁅∑ b ∈ t₀ with rel a b, T b, β u⁆, z u⁆ *
         exp ((-(θ * u)) • X))‖ ≤ G u := fun u ↦ by
     rw [norm_smul, Real.norm_eq_abs]
     refine mul_le_mul_of_nonneg_left ((hcontr _ _).trans ?_) (abs_nonneg θ)
@@ -290,7 +297,7 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
       _ ≤ 2 * ‖T b‖ * ‖⁅β u, z u⁆‖ + 2 * ‖β u‖ * ‖⁅T b, z u⁆‖ :=
         add_le_add (norm_lie_le_two_mul _ _) (norm_lie_le_two_mul _ _)
       _ ≤ 2 * c b * commutatorSup (P a) (z u) + 2 * c a * commutatorSup (P b) (z u) := by
-        have := (hT b).1; have := (hβP u).1; have := hc a; have := hc b
+        have := hPc b _ (hT b); have := hPc a _ (hβP u); have := hc a; have := hc b
         gcongr
       _ = _ := by ring
   have h0 : R 0 = β 0 := by simp [hR]
@@ -315,6 +322,32 @@ theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) 
       hGc.aestronglyMeasurable.stronglyMeasurableAtFilter hGc.continuousAt).const_add _)
     (fun u _ ↦ hbound u) ⟨ht, le_rfl⟩
   exact ht'.trans hmv
+
+section Growth
+
+variable [Fintype τ] [DecidableRel rel] (hX₀ : ExpGrowth X₀ 0)
+  (hX : ExpGrowth (X₀ + ∑ b, T b) 0) (hY : ∀ a, Commute (Y a) X₀)
+  (hYT : ∀ a b, ¬rel a b → Commute (Y a) (T b)) (hYO : ∀ a, a ∉ s → Commute (Y a) O)
+  (hT : ∀ a, T a ∈ localElements X₀ Y T c rel s O a)
+
+include hX₀ hX hY hYT hYO hT
+
+/-- **The influence of one term.** With `z(s) = e^{-θsX} O e^{θsX}`,
+`Q_a(z(s)) ≤ Q_a(O) + 2|θ| ∫_0^s ∑_{b : rel a b} (c_b Q_a(z(u)) + c_a Q_b(z(u))) du`. -/
+theorem commutatorSup_evolution_le (θ : ℝ) (a : τ) {t : ℝ} (ht : 0 ≤ t) :
+    commutatorSup (localElements X₀ Y T c rel s O a)
+        (exp ((-(θ * t)) • (X₀ + ∑ b, T b)) * O * exp ((θ * t) • (X₀ + ∑ b, T b))) ≤
+      commutatorSup (localElements X₀ Y T c rel s O a) O +
+        ∫ u in (0 : ℝ)..t, |θ| * ∑ b with rel a b, 2 *
+          (c b * commutatorSup (localElements X₀ Y T c rel s O a)
+              (exp ((-(θ * u)) • (X₀ + ∑ b, T b)) * O * exp ((θ * u) • (X₀ + ∑ b, T b))) +
+            c a * commutatorSup (localElements X₀ Y T c rel s O b)
+              (exp ((-(θ * u)) • (X₀ + ∑ b, T b)) * O * exp ((θ * u) • (X₀ + ∑ b, T b)))) := by
+  classical
+  exact commutatorSup_conj_le_integral (t₀ := Finset.univ)
+    (P := localElements X₀ Y T c rel s O) hX (fun a B hB ↦ hB.1) hT
+    (fun a B hB ↦ conj_mem_localElements hX₀ (hY a) (hYT a) (hYO a) hB)
+    (fun a B hB b _ hab ↦ hB.2.2.1 b hab) θ a ht
 
 /-- **Propagation of a local observable, with an on-site term of any size.** Let
 `X = X₀ + ∑_b T_b`, let `Q_a(z)` be the largest commutator of `z` with the elements of norm at most

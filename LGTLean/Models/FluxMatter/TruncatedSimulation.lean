@@ -173,20 +173,6 @@ theorem abs_chargeEnergy_sub_le {N : ℕ} {d : ℝ}
     push_cast
     congr 1; ring
 
-omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
-/-- The electric and mass energies are bounded in the cutoff theory. -/
-theorem exists_chargeEnergy_le (N : ℕ) (i : E ⊕ V) :
-    ∃ B, ∀ q : Config ℤ V E, (∀ e, (q.2 e).natAbs ≤ N) →
-      |chargeEnergy f m i (charge V E i q)| ≤ B := by
-  rcases i with e | v
-  · refine ⟨∑ l ∈ Finset.Icc (-N : ℤ) N, |f e l|, fun q hq ↦ ?_⟩
-    exact Finset.single_le_sum (f := fun l ↦ |f e l|) (fun _ _ ↦ abs_nonneg _)
-      (Finset.mem_Icc.2 (by have := hq e; simp only [Sum.elim_inl]; omega))
-  · refine ⟨|m v|, fun q _ ↦ ?_⟩
-    simp only [chargeEnergy, Sum.elim_inr, abs_mul, occupationCharge]
-    refine mul_le_of_le_one_right (abs_nonneg _) ?_
-    split_ifs <;> simp
-
 /-! ### The errors -/
 
 section Error
@@ -236,7 +222,7 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
     (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by simp [add_comm])).trans (hχE e)) fun v ↦ by simpa using hχV v)
     (GaugeSystem.card_termSites_linkPath_le plaq hn hlen) hd0
-    (abs_chargeEnergy_sub_le f m hdE hdV) (exists_chargeEnergy_le f m (k + r)) grpD grp hW hγ hl hp
+    (abs_chargeEnergy_sub_le f m hdE hdV) grpD grp hW hγ hl hp
     hS hU T hN hx
 
 /-- **The cost of a digital simulation of `U(1)` lattice gauge theory with error `ε`.** In the
@@ -263,7 +249,7 @@ theorem norm_sub_suzuki_pow_le_of_le {order : List K} (horder : order.Perm Finse
     (GaugeSystem.sum_fluxTermBound_linkPath_le plaq β t
       (fun e ↦ (le_of_eq (by simp [add_comm])).trans (hχE e)) fun v ↦ by simpa using hχV v)
     (GaugeSystem.card_termSites_linkPath_le plaq hn hlen) hd0
-    (abs_chargeEnergy_sub_le f m hdE hdV) (exists_chargeEnergy_le f m (k + r)) grpD grp hW horder j
+    (abs_chargeEnergy_sub_le f m hdE hdV) grpD grp hW horder j
     hU hε hr hr' hN hN' hx
 
 end Error
