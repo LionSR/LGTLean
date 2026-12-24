@@ -605,3 +605,6 @@ Notes:
   `√2`. The second-order term is `-(ε²/λ) Σ (U U† + U† U)`, twice the printed one (line
   1091), and the plaquette has the coefficient `-11 ε⁴/λ³`, not `-(5/2) ε⁴/λ³` (lines 517
   and 1138); the printed values belong to matrix elements equal to one.
+- `qtflag19_noise_rate.tex` (local correction, resolved): white noise coupled by
+  `√(2κ) Σ ξ G` gives the effective Hamiltonian `H - i κ Σ G²`; arXiv:1911.00003, line 999,
+  prints `κ²`, which no normalization of the noise independent of `κ` gives.

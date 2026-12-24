@@ -29,8 +29,8 @@ between two bosons and one. The coefficients are `(w 2)²/(2λ)` and
 `((w 2)⁶ + 3 (w 2)⁴ + (w 2)²)/(2λ³)`. For `w 2 = √2` they are those above. The printed ones,
 `1/(2λ)` and `(5/2)/λ³`, belong to `w 2 = 1`, for which `χ†χ` is not the number of bosons.
 
-**Local fix (bosonic matrix elements):** arXiv:1702.05492, lines 542 and 1091 (second order), 517 and
-1138 (fourth order), prints half the second-order term and `5/2` in place of `11`. See
+**Local fix (bosonic matrix elements):** arXiv:1702.05492, lines 542 and 1091 (second order), 517
+and 1138 (fourth order), prints half the second-order term and `5/2` in place of `11`. See
 `docs/paper-gaps/gzc17_bosonic_enhancement.tex`.
 
 ## Main definitions
