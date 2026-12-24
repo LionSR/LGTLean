@@ -309,13 +309,6 @@ def spinVector (hsP : ∀ N, {i | sP i ≤ N}.Finite) (hβ : ∀ e, (support (β
     LGT.RepBasis.MatterSpace (fun k : ℕ ↦ Fin (k + 1)) E MM :=
   basisState bM (fun _ ↦ linkBasis) (spinState o sP α β) (finite_support_spinState o hsP hβ)
 
-/-- The coefficients of the vector are those of the state. -/
-theorem repr_spinVector (hsP : ∀ N, {i | sP i ≤ N}.Finite) (hβ : ∀ e, (support (β e)).Finite)
-    (σ : V → SpinBasis sP) (τ : E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
-    (productBasis bM fun _ ↦ linkBasis).repr (spinVector o α bM hsP hβ) (σ, τ) =
-      spinState o sP α β σ τ :=
-  repr_basisState _ _ _ σ τ
-
 /-- **The untruncated `SU(2)` state is a nonzero vector** if for one doubled spin `J` the weights
 `β^J` of the links do not vanish, nor the weights `α` with `J` on the four legs, the intermediate
 spins at their maximum `2J` and spin zero of the matter. -/
@@ -417,22 +410,15 @@ theorem basisMatrix_fermion (g : G) :
 /-- **The `SU(2)` state with fermions is a physical state of the untruncated Kogut–Susskind
 theory**: with a site of two-colour fermions on every vertex and the untruncated link with all
 spins and the normalized Clebsch–Gordan link variable on every link, the state lies in the
-physical subspace of the gauge system of `LGT.SU2Lattice.Untruncated.hamiltonian`. Source:
-arXiv:1511.08426, `Lsym` (lines 341–345) and `CGtensor` (lines 325–331). -/
+physical subspace of the gauge system of `LGT.SU2Lattice.Untruncated.hamiltonian`. For the gauge
+group `SU(2)` itself `ρ` is `LGT.fundamentalRep`. Source: arXiv:1511.08426, `Lsym` (lines 341–345)
+and `CGtensor` (lines 325–331). -/
 theorem fermionVector_mem_physical (α : V → ℕ → ℕ → ℕ → ℕ → Fin 3 → ℕ → ℕ → ℂ)
     (hβ : ∀ e, (support (β e)).Finite) :
     spinVector o α (fun _ ↦ fermionBasis) (fun _ ↦ Set.toFinite _) hβ ∈
       (SU2Lattice.RepBasis.system ρ (normCoupling ρ hρ) Λ).physical :=
   spinVector_mem_physical o _ hρ (normCoupling ρ hρ) (fun _ ↦ SU2Fermion.matter ρ)
     (fun _ ↦ basisMatrix_fermion hρ) _ hβ
-
-/-- The state with fermions for the gauge group `SU(2)` itself. -/
-theorem fermionVector_mem_physical_SU2 (α : V → ℕ → ℕ → ℕ → ℕ → Fin 3 → ℕ → ℕ → ℂ)
-    (hβ : ∀ e, (support (β e)).Finite) :
-    spinVector o α (fun _ ↦ fermionBasis) (fun _ ↦ Set.toFinite _) hβ ∈
-      (SU2Lattice.RepBasis.system fundamentalRep
-        (normCoupling fundamentalRep fun g ↦ g.property.2) Λ).physical :=
-  fermionVector_mem_physical o _ α hβ
 
 /-- The matter of the pure gauge theory: one state of spin zero. -/
 abbrev pureSpins : Unit → ℕ :=

@@ -320,12 +320,11 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
   {AM : ZMod L × ZMod L → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)]
   [∀ v, Algebra ℂ (AM v)] [LinearOrder (ZMod L × ZMod L)]
   {S : GaugeSystem (squareTorus L) D AL AM (Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)}
-  (sgn : ∀ v, AM v)
-  (K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool))
-  {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
-  (hdiag : IsLinkDiagonal S Q) (hrev : HasReversedPlaquettes K)
+  {sgn : ∀ v, AM v}
+  {K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool)}
+  {Q : ∀ e, G → AL e} {t t' : (ZMod L × ZMod L) × Bool → ℂ} (h : HasDigitalStep S sgn Q K t t')
 
-include hdiag hrev in
+include h in
 /-- **The Trotter error of the digital simulation for a Hermitian Hamiltonian**: if the eight
 parts `H_k` are Hermitian, then `n` digital steps of time `r/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as
 `e^{-iHr} ⊗ |e, …, e⟩` up to `r²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the commutators taken in the order of
@@ -333,14 +332,11 @@ parts `H_k` are Hermitian, then `n` digital steps of time `r/n` act on `|ψ⟩ �
 factor, which is `1` for unitary steps. Source: arXiv:1607.08121, lines 449–452, 703–709
 and 1478–1484. -/
 theorem norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian
-    (hτ : ∀ v, sgn v ∈ (S.matter v).invariants) (t t' : (ZMod L × ZMod L) × Bool → ℂ)
-    (hK : K = KogutSusskind.linkHopping S K.electric K.electric_mem K.mass K.mass_mem
-      K.plaquette K.plaquetteCoupling t t')
     (hH : ∀ k, (K.partHamiltonian sgn (torusPart hL) k).IsHermitian) (r : ℝ) {m : ℕ}
     (hm : 0 < m) :
-    ‖digitalStep hL sgn K hQ t t' ((-Complex.I * r) / m) ^ m *
-          attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) -
-        attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
+    ‖digitalStep hL sgn K h.isGroupElementBasis t t' ((-Complex.I * r) / m) ^ m *
+          controlsKet hL G (TorusConfig L G M) -
+        controlsKet hL G (TorusConfig L G M) *
           NormedSpace.exp ((-Complex.I * r) • K.fermionicHamiltonian sgn)‖ ≤
       r ^ 2 / (2 * m) * commSum (K.partHamiltonian sgn (torusPart hL)) digitalOrder := by
   have hz : (-Complex.I * r) / m = -Complex.I * ((r / m : ℝ) : ℂ) := by
@@ -348,7 +344,7 @@ theorem norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian
     ring
   have hM := expBound_neg_I_mul_one hH digitalOrder (r / m)
   rw [← hz] at hM
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL sgn K hQ hdiag hrev hτ t t' hK hm hM
+  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL h hm hM
     le_rfl).trans_eq ?_
   rw [one_pow, norm_mul, norm_neg, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul,
     sq_abs]

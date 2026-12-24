@@ -64,7 +64,8 @@ the physical states (lines 356–370). Zohar, Cirac and Reznik, arXiv:1503.02312
 describe the decomposition into sectors of the Gauss law. Haegeman et al., arXiv:1407.1025v2,
 line 171, relate the projector onto the gauge-invariant subspace to spin networks (citing Baez,
 arXiv:gr-qc/9411007). The vertex-by-vertex form of the gauge action on a sector is Lemma `lem2` of
-Baez (`main.tex`, lines 277–289), stated there for a compact Lie group.
+Baez (`main.tex`, lines 277–289), stated there for a compact Lie group, with `ρ_e` at the source of
+the link and `ρ_e^*` at its target; the convention here is the opposite one.
 
 ## Main definitions
 

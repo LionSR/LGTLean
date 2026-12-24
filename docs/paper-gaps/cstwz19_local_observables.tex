@@ -1,0 +1,79 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Trotter Error of Local Observables: Finite Strength in Place of a Light Cone}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Childs, Su, Tran, Wiebe and Zhu, \emph{A Theory of Trotter Error},
+arXiv:1912.08854, file \texttt{app.tex}, lines 199--310, Proposition
+\texttt{prop:pf-local-obs}, with the proof in \texttt{local-observable.tex}.
+For a power-law Hamiltonian on $\mathbb Z^d$ with exponent $\alpha>2d$ and an
+observable $A$ supported in a ball of radius $x_0$, the source constructs from
+$r$ steps of a formula of order $p$ with $\Gamma=\Upsilon+1$ shells of width
+$\ell$ a Hamiltonian $H_{\mathrm{lc}}$ supported in the ball of radius
+$x_0+r\Gamma\ell$, with
+\[
+  \bigl\|e^{itH}Ae^{-itH}-e^{itH_{\mathrm{lc}}}Ae^{-itH_{\mathrm{lc}}}\bigr\|
+  =O\!\left(t\,(x_0+r\Gamma\ell)^{d-1}
+    \Bigl(\frac1{\ell^{\alpha-d-1}}+\ell\,\frac{t^p}{r^p}\Bigr)\right).
+\]
+The steps of the proof were checked: the truncation error
+(\texttt{lem:norm\_delta\_H}), the count of the nested commutators
+(\texttt{lem:norm\_nested\_comm}, which uses $[H_1,H_\Gamma]=0$, hence
+$\Gamma\ge3$) and the cancellation of the outer exponentials for
+$\Gamma=\Upsilon+1$ are correct. The bound is independent of the volume. As
+$r\to\infty$, with the best $\ell$, it tends to zero only for
+$p>(\alpha-d)(d-1)/(\alpha-2d)$, as the source notes.
+
+\section{Deviation}
+
+\texttt{LGTLean/Net/ProductFormula/LocalObservable.lean} proves a different
+statement, \texttt{ProductFormula.norm\_heisenberg\_productFormula\_pow\_sub\_le}.
+Let $H=\sum_a h_a$ be a finite sum of elements of a C*-algebra such that $h_a$
+and $h_b$ commute unless $a\sim b$, with $\sum_{b\sim a}\|h_b\|\le g$ for every
+$a$, and let $\mathcal S$ be a formula of order $p$ over self-adjoint parts of
+$H$, in which the coefficients of each part have absolute values with sum at most
+$c$. If $O$ commutes with $h_a$ for $a\notin s$ and $N\ge 8gc|t|$, then
+\[
+  \bigl\|\mathcal S(t/N)^{*N}O\,\mathcal S(t/N)^N-e^{itH}Oe^{-itH}\bigr\|
+  \le 2c\,p!\,(2gc)^p\,\frac{|t|^{p+1}}{N^p}\,e^{8gc|t|}\,\|O\|\sum_{a\in s}\|h_a\|.
+\]
+It compares $\mathcal S$ with the evolution of the full Hamiltonian and does not
+construct $H_{\mathrm{lc}}$.
+
+\begin{itemize}
+\item It applies to any index set and any relation, in particular to power laws
+  with $\alpha>d$, where $g$ is finite, and it tends to zero as $N^{-p}$ for
+  every $p$ and $d$, with explicit constants.
+\item Its dependence on $t$ is exponential, whereas that of the source is
+  polynomial. For times that are large compared with $1/g$ the source's bound
+  is the stronger one.
+\end{itemize}
+
+\section{Consequences}
+
+The gate counts of the source for local observables, which are polynomial in $t$,
+do not follow from the Lean statement. For times of order $1/g$ the number of
+steps needed for a fixed accuracy is independent of the volume by either bound.
+
+\section{Elimination}
+
+Formalize the light cone: for a formula whose parts are the shells around the
+observable, the exponentials outside the first $\Upsilon$ shells cancel. The
+truncation error needs the geometry of $\mathbb Z^d$ and the decay of the
+interaction, and the Trotter error follows from
+\texttt{ProductFormula.norm\_productFormula\_pow\_sub\_exp\_le} for the shells.
+
+\end{document}

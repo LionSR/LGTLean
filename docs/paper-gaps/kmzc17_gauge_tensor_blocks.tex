@@ -446,9 +446,9 @@ Wigner--Eckart theorem \texttt{thm:GenWigEck} in matrix form),
 coefficients),
 \texttt{LGT.MPS.sum\_smul\_eq\_mul\_mul\_iff} (the transformation law as an
 intertwining relation),
-\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum},
-\texttt{LGT.MPS.elementaryABlock\_iff\_exists\_eq\_sum\_of\_unitary} and
-\texttt{LGT.MPS.finrank\_elementaryABlock} (Proposition \texttt{lem:WigEckClassA}
+\texttt{LGT.MPS.mem\_elementaryABlocks\_iff\_exists\_eq\_sum},
+\texttt{LGT.MPS.mem\_elementaryABlocks\_iff\_exists\_eq\_sum\_of\_unitary} and
+\texttt{LGT.MPS.finrank\_elementaryABlocks} (Proposition \texttt{lem:WigEckClassA}
 and the dimension of the solution space).
 
 In \texttt{LGTLean/States/CompleteReducibility.lean}:
@@ -458,11 +458,11 @@ complements), \texttt{ProjectiveRepresentation.contragredientKronecker}
 \texttt{ProjectiveRepresentation.contragredientKronecker\_mem\_unitaryGroup}
 (it is unitary when $X$ and $Y$ are), and Proposition
 \texttt{lem:WigEckClassA} with the dimension of the solution space:
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_hasInvariantComplements}
+\texttt{LGT.MPS.hasClebschGordanForm\_of\_hasInvariantComplements}
 (from invariant complements),
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_unitary\_of\_unitary} (for unitary
+\texttt{LGT.MPS.hasClebschGordanForm\_of\_unitary} (for unitary
 $X$, $Y$ of an arbitrary group) and
-\texttt{LGT.MPS.exists\_elementaryABlock\_iff\_of\_continuous} (for a compact group).
+\texttt{LGT.MPS.hasClebschGordanForm\_of\_continuous} (for a compact group).
 
 In \texttt{LGTLean/States/UnitaryReducibility.lean}:
 \texttt{Matrix.HasInvariantComplements} (invariant subspaces have invariant

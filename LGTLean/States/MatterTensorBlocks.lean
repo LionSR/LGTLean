@@ -52,7 +52,8 @@ multiplier `γ` of `X` (compare lines 579 and 1000), and only then does `\overli
 the trivial multiplier of `𝓒`. The proof at line 2333 writes `D^j = D^{J₀}` for
 `D^J = D^{J₀}`. The formal statements carry no multipliers, so neither misprint enters them.
 The source decomposes `\overline{X} ⊗ Y`; here the contragredient `X^∨ = (X⁻¹)ᵀ` is decomposed,
-which is `\overline{X}` for unitary `X` (`LGT.MPS.elementaryABlock_iff_exists_eq_sum_of_unitary`).
+which is `\overline{X}` for unitary `X`
+(`LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum_of_unitary`).
 The source's convention of one representative in each class (`rem:uniqueCoice`) is the
 hypothesis that every block of the decomposition is `D^{J₀}` itself or irreducible and not
 equivalent to it (by an invertible intertwiner, as in
@@ -63,6 +64,9 @@ Irreducibility of `X` and `Y` is not used. See `docs/paper-gaps/kmzc17_gauge_ten
 
 * `Matrix.IsotypicDecomposition` — a decomposition of a family of matrices into copies of one
   irreducible family and irreducible families not equivalent to it.
+* `LGT.MPS.elementaryABlocks` — the space of solutions of `eq:AGroupTrans`.
+* `LGT.MPS.HasClebschGordanForm` — the conclusion of Proposition `lem:WigEckClassA`; it is proved
+  from complete reducibility in `LGTLean.States.CompleteReducibility`.
 
 ## Main results
 
@@ -71,11 +75,11 @@ Irreducibility of `X` and `Y` is not used. See `docs/paper-gaps/kmzc17_gauge_ten
   coefficients are unique.
 * `LGT.MPS.sum_smul_eq_mul_mul_iff` — the transformation law `eq:AGroupTrans` as an
   intertwining relation of `𝒜`.
-* `LGT.MPS.elementaryABlock_iff_exists_eq_sum` — Proposition `lem:WigEckClassA` with the
-  contragredient, as an equivalence; `LGT.MPS.finrank_elementaryABlock` — the dimension of the
+* `LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum` — Proposition `lem:WigEckClassA` with the
+  contragredient, as an equivalence; `LGT.MPS.finrank_elementaryABlocks` — the dimension of the
   space of solutions is the multiplicity of `D^{J₀}`.
-* `LGT.MPS.elementaryABlock_iff_exists_eq_sum_of_unitary` — Proposition `lem:WigEckClassA` with
-  `\overline{X}` for unitary `X`.
+* `LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum_of_unitary` — Proposition `lem:WigEckClassA`
+  with `\overline{X}` for unitary `X`.
 -/
 
 open Matrix
@@ -243,6 +247,27 @@ variable {G 𝔍₀ 𝔍₁ : Type*} [Fintype 𝔍₀] [DecidableEq 𝔍₀] [Fi
   {d D₁ D₂ : ℕ} {Θ : G → Matrix (Fin d) (Fin d) ℂ} {X : G → GL (Fin D₁) ℂ}
   {Y : G → Matrix (Fin D₂) (Fin D₂) ℂ}
 
+variable (Θ X Y) in
+/-- **The elementary blocks of the matter tensor**: the space of the `A` with
+`Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)` for all `g` and `i`, the solutions of `eq:AGroupTrans`.
+Source: arXiv:1708.00362v2, `eq:AGroupTrans` (line 1146) and `def:ElementaryAblock`
+(line 1191). -/
+def elementaryABlocks : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) where
+  carrier := {A | ∀ g i, ∑ i', Θ g i i' • A i' =
+    (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g}
+  add_mem' hA hB g i := by
+    simp only [Pi.add_apply, smul_add, Finset.sum_add_distrib, hA g i, hB g i, Matrix.mul_add,
+      Matrix.add_mul]
+  zero_mem' g i := by simp
+  smul_mem' c A hA g i := by
+    simp only [Pi.smul_apply, smul_comm _ c, ← Finset.smul_sum, hA g i, Matrix.mul_smul,
+      Matrix.smul_mul]
+
+theorem mem_elementaryABlocks {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
+    A ∈ elementaryABlocks Θ X Y ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
+      (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g :=
+  Iff.rfl
+
 /-- **Proposition `lem:WigEckClassA`.** Let `𝓒 = D^{J₀}` be irreducible, and let the invertible
 `U` decompose `X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, into copies of `D^{J₀}` indexed by `𝔍₀` and
 irreducible blocks `D^J`, `J ∈ 𝔍₁`, not equivalent to `D^{J₀}`. Then `A` satisfies
@@ -252,27 +277,38 @@ irreducible blocks `D^J`, `J ∈ 𝔍₁`, not equivalent to `D^{J₀}`. Then `A
 multipliers and the irreducibility of `X` and `Y` are not used. Source: arXiv:1708.00362v2,
 `def:ElementaryAblock` (line 1191) and `lem:WigEckClassA` (line 1200, proof at
 lines 2320–2336), with `thm:GenWigEck` (line 560). -/
-theorem elementaryABlock_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
+theorem mem_elementaryABlocks_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
     (E : IsotypicDecomposition Θ
       (fun g ↦ (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) 𝔍₀ 𝔍₁)
     {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
-    (∀ g i, ∑ i', Θ g i i' • A i' = (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g) ↔
+    A ∈ elementaryABlocks Θ X Y ↔
       ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (Sum.inl (M, J)) (m, n) := by
-  simp only [sum_smul_eq_mul_mul_iff]
+  simp only [mem_elementaryABlocks, sum_smul_eq_mul_mul_iff]
   rw [hΘ.intertwines_iff_exists_eq_sum E]
   simp only [Prod.forall, of_apply]
+
+/-- **Proposition `lem:WigEckClassA` as printed**, for unitary `X`: the decomposition is that of
+`\overline{X} ⊗ Y`, and `A^M_{mn} = Σ_{J ∈ 𝔍₀} α_J U_{(M,J),(m,n)}`. Source: arXiv:1708.00362v2,
+`lem:WigEckClassA` (line 1200, proof at lines 2320–2336); the representations of the source are
+unitary (lines 457–463). -/
+theorem mem_elementaryABlocks_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction Θ)
+    (hXu : ∀ g, (X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)
+    (E : IsotypicDecomposition Θ
+      (fun g ↦ (X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ Y g) 𝔍₀ 𝔍₁)
+    {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
+    A ∈ elementaryABlocks Θ X Y ↔
+      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (Sum.inl (M, J)) (m, n) :=
+  mem_elementaryABlocks_iff_exists_eq_sum hΘ
+    { E with mul_eq := fun g ↦ by rw [inv_transpose_eq_map_conj (hXu g)]; exact E.mul_eq g }
 
 /-- **The multiplicity in Proposition `lem:WigEckClassA`.** For `𝓒` of positive dimension the
 solutions `A` of `eq:AGroupTrans` form a space of dimension `|𝔍₀|`, the multiplicity of `D^{J₀}`
 in `X^∨ ⊗ Y`: the constants `α_J` are unique. Source: arXiv:1708.00362v2, `lem:WigEckClassA`
 (line 1200), where the `α_J` are "arbitrary constants", one for each copy of `D^{J₀}`. -/
-theorem finrank_elementaryABlock [NeZero d] (hΘ : IsIrreducibleAction Θ)
+theorem finrank_elementaryABlocks [NeZero d] (hΘ : IsIrreducibleAction Θ)
     (E : IsotypicDecomposition Θ
-      (fun g ↦ (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) 𝔍₀ 𝔍₁)
-    {S : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ)}
-    (hS : ∀ A, A ∈ S ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
-      (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g) :
-    Module.finrank ℂ S = Fintype.card 𝔍₀ := by
+      (fun g ↦ (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) 𝔍₀ 𝔍₁) :
+    Module.finrank ℂ (elementaryABlocks Θ X Y) = Fintype.card 𝔍₀ := by
   let L : (𝔍₀ → ℂ) →ₗ[ℂ] (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) :=
     { toFun := fun c M ↦ Matrix.of fun m n ↦ ∑ J, c J * E.U (.inl (M, J)) (m, n)
       map_add' := fun c c' ↦ by
@@ -283,26 +319,28 @@ theorem finrank_elementaryABlock [NeZero d] (hΘ : IsIrreducibleAction Θ)
         simp [Finset.mul_sum, mul_assoc] }
   have hL : Function.Injective L := fun c c' h ↦ E.eq_of_forall_sum_mul_eq fun M x ↦ by
     simpa [L] using congrFun (congrFun (congrFun h M) x.1) x.2
-  have hSL : S = LinearMap.range L := by
+  have hSL : elementaryABlocks Θ X Y = LinearMap.range L := by
     ext A
-    rw [hS, elementaryABlock_iff_exists_eq_sum hΘ E, LinearMap.mem_range]
+    rw [mem_elementaryABlocks_iff_exists_eq_sum hΘ E, LinearMap.mem_range]
     exact exists_congr fun c ↦ ⟨fun hc ↦ funext fun M ↦ Matrix.ext fun m n ↦ (hc M m n).symm,
       fun h M m n ↦ by rw [← h]; rfl⟩
   rw [hSL, LinearMap.finrank_range_of_inj hL, Module.finrank_fintype_fun_eq_card]
 
-/-- **Proposition `lem:WigEckClassA` as printed**, for unitary `X`: the decomposition is that of
-`\overline{X} ⊗ Y`, and `A^M_{mn} = Σ_{J ∈ 𝔍₀} α_J U_{(M,J),(m,n)}`. Source: arXiv:1708.00362v2,
-`lem:WigEckClassA` (line 1200, proof at lines 2320–2336); the representations of the source are
-unitary (lines 457–463). -/
-theorem elementaryABlock_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction Θ)
-    (hXu : ∀ g, (X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)
-    (E : IsotypicDecomposition Θ
-      (fun g ↦ (X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ Y g) 𝔍₀ 𝔍₁)
-    {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
-    (∀ g i, ∑ i', Θ g i i' • A i' = (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g) ↔
-      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (Sum.inl (M, J)) (m, n) :=
-  elementaryABlock_iff_exists_eq_sum hΘ
-    { E with mul_eq := fun g ↦ by rw [inv_transpose_eq_map_conj (hXu g)]; exact E.mul_eq g }
+variable (Θ X Y) in
+/-- **The conclusion of Proposition `lem:WigEckClassA`**, for a representation `ρ` that is
+`X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, or, for unitary `X`, `\overline{X} ⊗ Y`. There is a
+decomposition `U` of `ρ` into `k₀` copies of `𝓒 = D^{J₀}` and irreducible blocks `D^J` of positive
+dimension not equivalent to `D^{J₀}`, and `A` satisfies
+`Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)` (`eq:AGroupTrans`) if and only if
+`A^M_{mn} = Σ_{J < k₀} α_J U_{(M,J),(m,n)}` for some constants `α_J`. When `𝓒` has positive
+dimension the solutions `A` form a space whose dimension is the multiplicity `k₀` of `D^{J₀}` in
+`ρ`, so the `α_J` are unique. Source: arXiv:1708.00362v2, `def:ElementaryAblock` (line 1191) and
+`lem:WigEckClassA` (line 1200). -/
+def HasClebschGordanForm (ρ : G → Matrix (Fin D₁ × Fin D₂) (Fin D₁ × Fin D₂) ℂ) : Prop :=
+  ∃ (k₀ k₁ : ℕ) (E : IsotypicDecomposition Θ ρ (Fin k₀) (Fin k₁)), (∀ J, 0 < E.n J) ∧
+    (∀ A, A ∈ elementaryABlocks Θ X Y ↔
+      ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (.inl (M, J)) (m, n)) ∧
+    (d ≠ 0 → Module.finrank ℂ (elementaryABlocks Θ X Y) = k₀)
 
 end ElementaryABlock
 

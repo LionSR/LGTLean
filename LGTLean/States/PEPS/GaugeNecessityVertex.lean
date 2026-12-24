@@ -29,7 +29,7 @@ Theorems `thm:1` and `thm:2` of Blanik, Garre-Rubio, Molnár, Pérez-García, Zo
 at the transformed end. The source reduces to this case "without loss of generality" (lines
 872–876) by removing such links from the far region; removing a link from an injective region
 need not keep it injective, and without the hypothesis `thm:1` and `thm:2` are false.
-`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor` and
+`LGT.PEPS.FarRegion.not_forall_exists_linkTensor` and
 `LGT.PEPS.FarRegion.not_forall_exists_gaugeAction` (`LGTLean.Examples.PEPS.FarRegionCounterexample`)
 give a nonzero gauge-invariant state of the Klein four-group on two vertices joined by two links,
 with injective link tensors and invertible neighbourhoods, for which both conclusions fail. The
@@ -252,7 +252,7 @@ proof (lines 871–938), where the links at the target are added to `Rt` by `lem
 
 **Corrected (false-source, far region):** `Ro` contains no link at the target of `e₀`. The
 source removes such links from `Ro` "without loss of generality" (lines 872–876); without the
-hypothesis the theorem is false (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`). See
+hypothesis the theorem is false (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
 theorem exists_mul_linkTensor_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
@@ -291,9 +291,8 @@ and the proof (lines 871–938), where the links at the source are added to `Ro`
 `lem:injective`.
 
 **Corrected (false-source, far region):** `Rt` contains no link at the source of `e₀`; without
-it the theorem fails by the mirror image of the counterexample to
-`exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
-(`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`). See
+it the theorem is false, by the counterexample to `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
+with the links reversed (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
 theorem exists_linkTensor_mul_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
