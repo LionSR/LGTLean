@@ -16,14 +16,14 @@ import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 
 Zohar and Cirac embed an `SU(N)` lattice gauge theory into a `U(N)` one by an auxiliary `U(1)`
 gauge field on every link, without dynamics, with the link variables `U' = U e^{iφ}`
-(arXiv:1905.00652, lines 766–772). This file realizes that field in the flux basis, where its
+(arXiv:1905.00652, lines 752–758). This file realizes that field in the flux basis, where its
 link space is the space `ℤ →₀ ℂ` of finitely supported wave functions of an integer flux and
 `e^{iφ}` raises the flux by one (`LGT.AbelianFlux.integerLink`), and the coupling of a fermion
 site to it, `θ ↦ θ^{n}` with `n` the number of fermions.
 
 The source compares the two theories through the configuration `|{φ = 0}⟩` of the auxiliary
-field (lines 770–776). In the flux basis `|φ = 0⟩ = Σ_l |l⟩` is not a finitely supported wave
-function; the source's normalization `δ(0)^{N_L - N_V}` (lines 805–812) is the trace of this.
+field (lines 758–762). In the flux basis `|φ = 0⟩ = Σ_l |l⟩` is not a finitely supported wave
+function; the source's normalization `δ(0)^{N_L - N_V}` (lines 801–811) is the trace of this.
 What is defined on finitely supported wave functions is the functional `⟨φ = 0|`, the sum of
 the coefficients in the flux basis (`LGT.AuxiliaryU1.phiZero`), and the relation
 `⟨φ = 0| e^{iφ} = ⟨φ = 0|` holds for it exactly. Every statement of this library about the
@@ -68,7 +68,7 @@ namespace LGT
 namespace AuxiliaryU1
 
 /-- **The defining character of `U(1)`**, `θ ↦ θ`, as a one-dimensional representation: the
-auxiliary `U(1)` of arXiv:1905.00652, line 768, under which `e^{iφ}` has charge one. -/
+auxiliary `U(1)` of arXiv:1905.00652, lines 754–758, under which `e^{iφ}` has charge one. -/
 abbrev circleRep : Circle →* Matrix Unit Unit ℂ :=
   AbelianFlux.charRep Circle.toUnits
 
@@ -78,7 +78,7 @@ theorem circleRep_apply (θ : Circle) (i j : Unit) : circleRep θ i j = θ :=
 
 /-- **The auxiliary `U(1)` link** in the flux basis: the link space `ℤ →₀ ℂ`, the flux `l`
 carrying the character `θ ↦ θ^l`, and `V = e^{iφ}` raising the flux by one. Source:
-arXiv:1905.00652, lines 766–768 ("an additional `U(1)` gauge field, with electric field `E` and
+arXiv:1905.00652, lines 752–754 ("an additional `U(1)` gauge field, with electric field `E` and
 phase operator `φ`"), with the flux basis of lines 85–97. -/
 abbrev link : GaugeLink circleRep (Module.End ℂ (ℤ →₀ ℂ)) :=
   AbelianFlux.integerLink Circle.toUnits
@@ -104,7 +104,7 @@ theorem phiZero_single (l : ℤ) (a : ℂ) : phiZero (Finsupp.single l a) = a :=
   simp [phiZero]
 
 /-- `⟨φ = 0| e^{iφ} = ⟨φ = 0|`: the source's `⟨φ = 0|U'|φ = 0⟩ = U` (arXiv:1905.00652,
-line 770) on one link. -/
+line 758) on one link. -/
 theorem phiZero_comp_raise : phiZero ∘ₗ AbelianFlux.raise (𝕜 := ℂ) (1 : ℤ) = phiZero :=
   Finsupp.lhom_ext fun l a ↦ by simp
 

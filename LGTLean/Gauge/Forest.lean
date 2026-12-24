@@ -19,7 +19,7 @@ path is a nonzero divergence-free flux.
 
 In the flux basis of a `U(1)` gauge theory the divergence is the electric part of the Gauss
 law; these facts describe the solutions of the Gauss law for given charges. They are used for
-the auxiliary `U(1)` field of arXiv:1905.00652, lines 782–833, where the physical states of the
+the auxiliary `U(1)` field of arXiv:1905.00652, lines 764–833, where the physical states of the
 enlarged theory carry, for each charge distribution of the matter, the fluxes of that
 divergence.
 

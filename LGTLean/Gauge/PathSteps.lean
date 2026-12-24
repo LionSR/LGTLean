@@ -155,6 +155,27 @@ theorem linkList_reverse : ∀ {x y : V} (p : Λ.Path x y),
     rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_forward,
       linkList_nil, linkList_backward, List.reverse_cons]
 
+theorem steps_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
+    (p.append r).steps = p.steps ++ r.steps
+  | _, _, _, .nil _, _ => rfl
+  | _, _, _, .forward e p, r => by
+    simp only [Lattice.Path.append, steps_forward, steps_append p r, List.cons_append]
+  | _, _, _, .backward e p, r => by
+    simp only [Lattice.Path.append, steps_backward, steps_append p r, List.cons_append]
+
+/-- The steps of a reversed path are the opposite steps in the opposite order. -/
+theorem steps_reverse : ∀ {x y : V} (p : Λ.Path x y),
+    p.reverse.steps = (p.steps.map (Prod.map id not)).reverse
+  | _, _, .nil _ => rfl
+  | _, _, .forward e p => by
+    rw [Lattice.Path.reverse, steps_append, steps_reverse p, steps_backward, steps_nil,
+      steps_forward, List.map_cons, List.reverse_cons]
+    rfl
+  | _, _, .backward e p => by
+    rw [Lattice.Path.reverse, steps_append, steps_reverse p, steps_forward, steps_nil,
+      steps_backward, List.map_cons, List.reverse_cons]
+    rfl
+
 /-- The number of steps of a path taken backwards. -/
 def backwardCount {x y : V} (p : Λ.Path x y) : ℕ :=
   p.steps.countP Prod.snd

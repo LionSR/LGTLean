@@ -60,12 +60,12 @@ expressed by min–max values, which are its eigenvalues by
 `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
 For the link space of the representative functions of a compact group, and in particular of `SU(2)`,
-`LGT.YangMills.strongCoupling_hypercubicTorus` gives the same statements under the weaker condition
+`LGT.YangMills.strongCoupling_specialUnitary` gives the same statements under the weaker condition
 `g⁴ ≥ (1280/3) e (n - 1)`: there the operator norm of a Wilson loop, at most `2`, replaces the bound
 `(5/2)^k` on its column sums.
 
-Source of the Hamiltonian: arXiv:1503.02312v2, `KS_Ham`, with `β = -1/(2g²)`; of the strong-coupling
-picture: lines 1075–1157. The bounds with the magnetic term are ours.
+Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`, with `β = -1/(2g²)`; of the
+strong-coupling picture: lines 1075–1157. The bounds with the magnetic term are ours.
 
 ## Main definitions
 
@@ -486,7 +486,7 @@ theorem hypercubic_untruncated (hL : 4 ≤ L) (hn : 2 ≤ n)
 /-- **The coupling of Kogut and Susskind**: `LGT.SU2Lattice.Untruncated.hypercubic_untruncated` for
 `β = -1/(2g²)`. For `g⁴ ≥ (6250/3) e (n - 1)` the constant is
 `δ = (3/8) g² - (625/4) e (n - 1)/g² ≥ (4/5)(3/8) g²`. Source of the Hamiltonian:
-arXiv:1503.02312v2, `KS_Ham`. -/
+arXiv:1503.02312v2, `eq:KS_Ham`. -/
 theorem hypercubic_untruncated_kogutSusskind (hL : 4 ≤ L) (hn : 2 ≤ n)
     (hSU : ∀ M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ, ∃ g, D g = M) {g : ℝ} (hg : g ≠ 0)
     (hstrong : 6250 / 3 * Real.exp 1 * (n - 1 : ℕ) ≤ g ^ 4) :

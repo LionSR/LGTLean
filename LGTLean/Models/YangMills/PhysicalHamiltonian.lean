@@ -26,9 +26,12 @@ the full space, by `LGTLean/Models/YangMills/PhysicalSpace.lean`. Hence, for a f
   eigenvectors whose eigenvalues are the min–max values on algebraic states
   (`LGT.YangMills.exists_hilbertBasis_physicalOperatorL2`);
 * the mass gap and the bounds on the static potential at strong coupling hold in the physical
-  Hilbert space, with unchanged constants (`LGT.YangMills.strongCoupling_physicalL2_hypercubicTorus`
-  and `LGT.YangMills.strongCoupling_physicalL2_hypercubicOpen` for a compact group with a link gap,
-  and their cases for `SU(N)` and `U(N)`).
+  Hilbert space, with unchanged constants (`LGT.YangMills.hasMassGap_of_hasLinkGap`,
+  `LGT.YangMills.hasLinearPotential_of_hasLinkGap`). They are stated for a compact group with a link
+  gap in three forms at once: as min–max values, as the spectrum on the closure of the
+  gauge-invariant algebraic states, and as the spectrum on the physical Hilbert space
+  (`LGT.YangMills.HasMassGap`, `LGT.YangMills.HasLinearPotential`). For the constants of the
+  classical groups see `LGTLean/Models/YangMills/ClassicalStrongCoupling.lean`.
 
 **The evolution.** For every `D`, faithful or not, and every space `L` of algebraic states preserved
 by the electric and by the magnetic term, there is exactly one strongly continuous unitary group on
@@ -305,201 +308,100 @@ abbrev kogutSusskindPhysicalL2 {V E : Type*} [DecidableEq V] [DecidableEq E] [Fi
     (couplingHamiltonian Λ matter T (fun _ ↦ g2 / 2) (fun _ ↦ -(1 / (2 * (g2 : ℂ)))) plaq)
     (couplingHamiltonian_mem_physical matter hT _ _ plaq)
 
-section Hypercubic
+section General
 
-variable (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (hinj : Function.Injective D)
-  {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D} (μ : Measure G)
-  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {L d : ℕ}
-  (hT : IsColourBasis T) {c : ℝ} (hc : HasLinkGap T c) (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-  (hstrong : 160 * Real.exp 1 * Fintype.card n * (d - 1 : ℕ) ≤ c * g2 ^ 2) [Nonempty n] {C : ℝ}
-  (hC : ∑ a, (T a).val * (T a).val = (C : ℂ) • 1) {z : G} (hz : z ∈ Subgroup.center G) {ζ : ℂ}
-  (hζ : ζ ≠ 1) (hzζ : D z = ζ • 1)
+variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+  {Λ : Lattice V E} {P : Type*} [Fintype P] (hD : Continuous D) {ι : Type*} [Fintype ι]
+  [DecidableEq ι] {T : ι → lieAlgebra D} (μ : Measure G) [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hT : IsColourBasis T) (g2 : ℝ)
+  (plaq : P → Σ x : V, Λ.Path x x)
 
-include hU hinj hc hd hg hstrong hC hz hζ hzζ
+/-- The infimum `E₀` of the energy over the gauge-invariant states without charges, for the
+untruncated Kogut–Susskind Hamiltonian. -/
+abbrev vacuumGroundEnergy : ℝ :=
+  groundEnergy Λ (noMatter V D) (noMatterBasis V) μ (hamiltonian Λ hT g2 plaq)
 
-/-- **Mass gap and confinement on the physical Hilbert space, hypercubic torus**:
-`LGT.YangMills.strongCoupling_spectrum_hypercubicTorus` for the self-adjoint Kogut–Susskind
-Hamiltonian on all gauge-invariant vectors of `L²(G^E; ℂ^m)`, for a faithful representation, with
-the same constants. -/
-theorem strongCoupling_physicalL2_hypercubicTorus [NeZero L] (hL : 4 ≤ L) :
-    let Λ := hypercubicTorus L d
-    let δ := excitedLinkEnergy (Fintype.card n) c g2 (d - 1)
-    let E₀ := groundEnergy Λ (noMatter _ D) (noMatterBasis _) μ
-      (hamiltonian Λ hT g2 (hypercubicSquares L d))
-    4 / 5 * (g2 / 2 * c) ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 hD μ hT (noMatter _ D) (noMatterBasis _) g2
-        (hypercubicSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → ZMod L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * C * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 hD μ hT (quarkPair D x y) (pairBasis n x y) g2
-            (hypercubicSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicTorus hD hU μ hT hc hd hg hstrong hC hz hζ hzζ hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 hU hinj h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 hU hinj h1⟩
+/-- **The untruncated Kogut–Susskind Hamiltonian without charges has a simple lowest energy `E₀` and
+the mass gap `Δ`**, in three forms: the infimum of the energy over all states is the one over the
+gauge-invariant states, and the second min–max value on these is at least `E₀ + Δ`; the self-adjoint
+Hamiltonian on the closure of the gauge-invariant algebraic states has the simple lowest eigenvalue
+`E₀` and the rest of its spectrum in `[E₀ + Δ, ∞)`; and so has the self-adjoint Hamiltonian on the
+physical Hilbert space, the gauge-invariant vectors of `L²(G^E)`, if the representation is
+faithful. -/
+structure HasMassGap (Δ : ℝ) : Prop where
+  minMaxValue_zero : minMaxValue (noMatterBasis V) μ (hamiltonian Λ hT g2 plaq) ⊤ 0 =
+    vacuumGroundEnergy μ hT g2 plaq
+  le_minMaxValue_one : vacuumGroundEnergy μ hT g2 plaq + Δ ≤
+    minMaxValue (noMatterBasis V) μ (hamiltonian Λ hT g2 plaq) (system Λ (noMatter V D)).physical 1
+  spectrum : IsGappedOperator
+    (kogutSusskindOperator hD μ hT (noMatter V D) (noMatterBasis V) g2 plaq)
+    (vacuumGroundEnergy μ hT g2 plaq) Δ
+  physicalL2 : Function.Injective D → IsGappedOperator
+    (kogutSusskindPhysicalL2 hD μ hT (noMatter V D) (noMatterBasis V) g2 plaq)
+    (vacuumGroundEnergy μ hT g2 plaq) Δ
 
-/-- **Mass gap and confinement on the physical Hilbert space, open hypercubic lattice**
-`{0, …, L - 1}^d` with `L ≥ 2`, `d ≥ 2`: the statements and the constants of
-`LGT.YangMills.strongCoupling_physicalL2_hypercubicTorus`. -/
-theorem strongCoupling_physicalL2_hypercubicOpen (hL : 2 ≤ L) :
-    let Λ := hypercubicOpen L d
-    let δ := excitedLinkEnergy (Fintype.card n) c g2 (d - 1)
-    let E₀ := groundEnergy Λ (noMatter _ D) (noMatterBasis _) μ
-      (hamiltonian Λ hT g2 (hypercubicOpenSquares L d))
-    4 / 5 * (g2 / 2 * c) ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 hD μ hT (noMatter _ D) (noMatterBasis _) g2
-        (hypercubicOpenSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → Fin L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * C * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 hD μ hT (quarkPair D x y) (pairBasis n x y) g2
-            (hypercubicOpenSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicOpen hD hU μ hT hc hd hg hstrong hC hz hζ hzζ hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 hU hinj h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 hU hinj h1⟩
+/-- **The static potential of the defining charge is linear within the slopes `δ` and `σ`**: for a
+static quark at `x` and a static antiquark at `y ≠ x` joined by a shortest path of `R` links, the
+infimum `E` of the energy over the gauge-invariant states lies in `[E₀ + δ R, E₀ + σ R]`, and it is
+the least point of the spectrum of the self-adjoint Hamiltonian, both on the closure of the
+gauge-invariant algebraic states and, if the representation is faithful, on the physical Hilbert
+space. -/
+def HasLinearPotential (δ σ : ℝ) : Prop :=
+  ∀ (x y : V) (p : Λ.Path x y), x ≠ y → (∀ q : Λ.Path x y, p.length ≤ q.length) →
+    let E := groundEnergy Λ (quarkPair D x y) (pairBasis n x y) μ
+      (staticHamiltonian Λ (quarkPair D x y) T g2 plaq)
+    E ∈ Set.Icc (vacuumGroundEnergy μ hT g2 plaq + δ * p.length)
+        (vacuumGroundEnergy μ hT g2 plaq + σ * p.length) ∧
+      IsGroundEnergy (kogutSusskindOperator hD μ hT (quarkPair D x y) (pairBasis n x y) g2 plaq) E ∧
+      (Function.Injective D → IsGroundEnergy
+        (kogutSusskindPhysicalL2 hD μ hT (quarkPair D x y) (pairBasis n x y) g2 plaq) E)
 
-end Hypercubic
+variable {g2 plaq} [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {c : ℝ} (hc : HasLinkGap T c)
+  {C : ℝ} (hC : ∑ a, (T a).val * (T a).val = (C : ℂ) • 1)
+  {m : ℕ} (hΛ : IsSquareLattice Λ plaq m) (hg : 0 < g2)
+  (hstrong : 160 * Real.exp 1 * Fintype.card n * m ≤ c * g2 ^ 2)
 
-/-! ### The special unitary groups -/
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [DecidableEq ι] in
+include hC in
+/-- A representation with a nonzero Casimir number is not trivial. -/
+theorem exists_ne_one_of_sum_mul_self (hC0 : C ≠ 0) : ∃ g, D g ≠ 1 := by
+  by_contra! h
+  obtain ⟨i⟩ := (inferInstance : Nonempty n)
+  have h1 : coeff D i i = 1 := Subtype.ext (funext fun g ↦ by simp [h g])
+  have h2 := casimir_coeff_of_eq_smul hC i i
+  rw [h1, show casimir T (1 : Space D) = 0 by simpa using casimir_algebraMap T (1 : ℂ)] at h2
+  rcases smul_eq_zero.1 h2.symm with h2 | h2
+  · exact hC0 (by exact_mod_cast h2)
+  · exact one_ne_zero (congrArg (fun f : Space D ↦ f.val 1) h2)
 
-section SpecialUnitary
+include hU hc hC hΛ hg hstrong
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace (specialUnitaryGroup n ℂ)]
-  [BorelSpace (specialUnitaryGroup n ℂ)] (ν : Measure (specialUnitaryGroup n ℂ))
-  [IsProbabilityMeasure ν] [ν.IsMulLeftInvariant] [ν.IsOpenPosMeasure] [Nontrivial n]
-  {S : ι → lieAlgebra (specialUnitaryHom n)} (hS : IsColourBasis S) {L d : ℕ} (hd : 2 ≤ d)
-  {g2 : ℝ} (hg : 0 < g2)
-  (hstrong : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * (d - 1 : ℕ) ≤
-    ((Fintype.card n : ℝ) ^ 2 - 1) * g2 ^ 2)
+/-- **The mass gap at strong coupling** of a compact group with the link gap `c` and a unitary
+representation of dimension `N` with a nonzero Casimir number, for `160 e N m ≤ c g⁴`: it is
+at least `4 δ` with `δ = (g²/2) c - 16 e N m/g² ≥ (4/5) (g²/2) c`. -/
+theorem hasMassGap_of_hasLinkGap (hC0 : C ≠ 0) :
+    4 / 5 * (g2 / 2 * c) ≤ excitedLinkEnergy (Fintype.card n) c g2 m ∧
+      HasMassGap hD μ hT g2 plaq (4 * excitedLinkEnergy (Fintype.card n) c g2 m) := by
+  obtain ⟨h1, h2, h3⟩ := massGap_of_isSquareLattice hD hU Λ μ hT hc hC hΛ hg hstrong
+    (exists_ne_one_of_sum_mul_self hC hC0)
+  have h4 := massGap_spectrum_of_isSquareLattice hD hU μ hT hc hΛ hg hstrong
+  exact ⟨h1, h2, h3, h4, fun hinj ↦ isGappedOperator_physicalOperatorL2 hU hinj h4⟩
 
-omit [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
-  [Nontrivial n] in
-theorem specialUnitaryHom_injective : Function.Injective (specialUnitaryHom n) :=
-  Subtype.val_injective
+/-- **Linear confinement at strong coupling** of a compact group with the link gap `c` and a
+unitary representation of dimension `N` with the Casimir number `C`, if a central element
+is represented by a number `ζ ≠ 1`: for `160 e N m ≤ c g⁴` the static potential is linear within the
+slopes `(g²/2) c - 16 e N m/g²` and `(g²/2) C`. -/
+theorem hasLinearPotential_of_hasLinkGap {z : G} (hz : z ∈ Subgroup.center G) {ζ : ℂ} (hζ : ζ ≠ 1)
+    (hzζ : D z = ζ • 1) :
+    HasLinearPotential hD μ hT g2 plaq (excitedLinkEnergy (Fintype.card n) c g2 m)
+      (g2 / 2 * C) := by
+  intro x y p hxy hp
+  have h1 := isGroundEnergy_quarkPair hD hU μ hT hg plaq hxy p
+  exact ⟨groundEnergy_quarkPair_mem_Icc_of_isSquareLattice hD hU Λ μ hT hc hC hΛ hg hstrong hz hζ
+    hzζ p hxy hp, h1, fun hinj ↦ isGroundEnergy_physicalOperatorL2 hU hinj h1⟩
 
-include hd hg hstrong
-
-/-- **Mass gap and confinement of `SU(N)` on the physical Hilbert space, hypercubic torus**:
-`LGT.YangMills.strongCoupling_spectrum_hypercubicTorus_specialUnitary` for the self-adjoint
-Hamiltonian on all gauge-invariant vectors of `L²(SU(N)^E; ℂ^m)`, with the same constants. The
-lattice spacing is fixed; this is not a statement about the continuum theory. -/
-theorem strongCoupling_physicalL2_hypercubicTorus_specialUnitary [NeZero L] (hL : 4 ≤ L) :
-    let Λ := hypercubicTorus L d
-    let δ := stringGap n g2 (d - 1)
-    let E₀ := groundEnergy Λ (noMatter _ (specialUnitaryHom n)) (noMatterBasis _) ν
-      (hamiltonian Λ hS g2 (hypercubicSquares L d))
-    4 / 5 * (g2 / 2 * fundamentalCasimir n) ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 continuous_specialUnitaryHom ν hS (noMatter _ _)
-        (noMatterBasis _) g2 (hypercubicSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → ZMod L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * fundamentalCasimir n * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 continuous_specialUnitaryHom ν hS
-            (quarkPair _ x y) (pairBasis n x y) g2 (hypercubicSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicTorus_specialUnitary ν hS hd hg hstrong hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 specialUnitaryHom_mem_unitaryGroup
-    specialUnitaryHom_injective h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 specialUnitaryHom_mem_unitaryGroup
-    specialUnitaryHom_injective h1⟩
-
-/-- **Mass gap and confinement of `SU(N)` on the physical Hilbert space, open hypercubic lattice**
-`{0, …, L - 1}^d` with `L ≥ 2`, `d ≥ 2`: the statements and the constants of
-`LGT.YangMills.strongCoupling_physicalL2_hypercubicTorus_specialUnitary`. -/
-theorem strongCoupling_physicalL2_hypercubicOpen_specialUnitary (hL : 2 ≤ L) :
-    let Λ := hypercubicOpen L d
-    let δ := stringGap n g2 (d - 1)
-    let E₀ := groundEnergy Λ (noMatter _ (specialUnitaryHom n)) (noMatterBasis _) ν
-      (hamiltonian Λ hS g2 (hypercubicOpenSquares L d))
-    4 / 5 * (g2 / 2 * fundamentalCasimir n) ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 continuous_specialUnitaryHom ν hS (noMatter _ _)
-        (noMatterBasis _) g2 (hypercubicOpenSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → Fin L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * fundamentalCasimir n * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 continuous_specialUnitaryHom ν hS
-            (quarkPair _ x y) (pairBasis n x y) g2 (hypercubicOpenSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicOpen_specialUnitary ν hS hd hg hstrong hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 specialUnitaryHom_mem_unitaryGroup
-    specialUnitaryHom_injective h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 specialUnitaryHom_mem_unitaryGroup
-    specialUnitaryHom_injective h1⟩
-
-end SpecialUnitary
-
-/-! ### The unitary groups -/
-
-section Unitary
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace (unitaryGroup n ℂ)]
-  [BorelSpace (unitaryGroup n ℂ)] (ν : Measure (unitaryGroup n ℂ)) [IsProbabilityMeasure ν]
-  [ν.IsMulLeftInvariant] [ν.IsOpenPosMeasure] [Nonempty n] {S : ι → lieAlgebra (unitaryHom n)}
-  (hS : IsColourBasis S) {L d : ℕ} (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-  (hstrong : 320 * Real.exp 1 * (d - 1 : ℕ) ≤ g2 ^ 2)
-
-omit [MeasurableSpace (unitaryGroup n ℂ)] [BorelSpace (unitaryGroup n ℂ)] [Nonempty n] in
-theorem unitaryHom_injective : Function.Injective (unitaryHom n) :=
-  Subtype.val_injective
-
-include hd hg hstrong
-
-/-- **Mass gap and confinement of `U(N)` on the physical Hilbert space, hypercubic torus**:
-`LGT.YangMills.strongCoupling_spectrum_hypercubicTorus_unitary` for the self-adjoint Hamiltonian on
-all gauge-invariant vectors of `L²(U(N)^E; ℂ^m)`, with the same constants. The lattice spacing is
-fixed; this is not a statement about the continuum theory. -/
-theorem strongCoupling_physicalL2_hypercubicTorus_unitary [NeZero L] (hL : 4 ≤ L) :
-    let Λ := hypercubicTorus L d
-    let δ := Fintype.card n * (g2 / 4 - 16 * Real.exp 1 * (d - 1 : ℕ) / g2)
-    let E₀ := groundEnergy Λ (noMatter _ (unitaryHom n)) (noMatterBasis _) ν
-      (hamiltonian Λ hS g2 (hypercubicSquares L d))
-    g2 * Fintype.card n / 5 ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 continuous_unitaryHom ν hS (noMatter _ _)
-        (noMatterBasis _) g2 (hypercubicSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → ZMod L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 * Fintype.card n / 4 * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 continuous_unitaryHom ν hS (quarkPair _ x y)
-            (pairBasis n x y) g2 (hypercubicSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicTorus_unitary ν hS hd hg hstrong hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 unitaryHom_mem_unitaryGroup
-    unitaryHom_injective h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 unitaryHom_mem_unitaryGroup
-    unitaryHom_injective h1⟩
-
-/-- **Mass gap and confinement of `U(N)` on the physical Hilbert space, open hypercubic lattice**
-`{0, …, L - 1}^d` with `L ≥ 2`, `d ≥ 2`: the statements and the constants of
-`LGT.YangMills.strongCoupling_physicalL2_hypercubicTorus_unitary`. -/
-theorem strongCoupling_physicalL2_hypercubicOpen_unitary (hL : 2 ≤ L) :
-    let Λ := hypercubicOpen L d
-    let δ := Fintype.card n * (g2 / 4 - 16 * Real.exp 1 * (d - 1 : ℕ) / g2)
-    let E₀ := groundEnergy Λ (noMatter _ (unitaryHom n)) (noMatterBasis _) ν
-      (hamiltonian Λ hS g2 (hypercubicOpenSquares L d))
-    g2 * Fintype.card n / 5 ≤ δ ∧
-      IsGappedOperator (kogutSusskindPhysicalL2 continuous_unitaryHom ν hS (noMatter _ _)
-        (noMatterBasis _) g2 (hypercubicOpenSquares L d)) E₀ (4 * δ) ∧
-      ∀ (x y : Fin d → Fin L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        ∃ E ∈ Set.Icc (E₀ + δ * p.length) (E₀ + g2 * Fintype.card n / 4 * p.length),
-          IsGroundEnergy (kogutSusskindPhysicalL2 continuous_unitaryHom ν hS (quarkPair _ x y)
-            (pairBasis n x y) g2 (hypercubicOpenSquares L d)) E := by
-  intro Λ δ E₀
-  have h := strongCoupling_spectrum_hypercubicOpen_unitary ν hS hd hg hstrong hL
-  refine ⟨h.1, isGappedOperator_physicalOperatorL2 unitaryHom_mem_unitaryGroup
-    unitaryHom_injective h.2.1, fun x y p hxy hp ↦ ?_⟩
-  obtain ⟨E, hE, h1⟩ := h.2.2 x y p hxy hp
-  exact ⟨E, hE, isGroundEnergy_physicalOperatorL2 unitaryHom_mem_unitaryGroup
-    unitaryHom_injective h1⟩
-
-end Unitary
+end General
 
 end YangMills
 
