@@ -23,10 +23,10 @@ These statements mention no gauge theory and belong in QICLean.
 
 Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912.08854:
 `order.tex`, line 13 (the conditions on the derivatives) and line 76 (rules for order
-conditions); `theory.tex`, lines 58–85 (the three types of error) and 105–125 (the equivalent order
+conditions); `theory.tex`, lines 57–82 (the three types of error) and 103–120 (the equivalent order
 conditions); `prelim.tex`, lines 134–151 (order `2k` of `𝒮_{2k}`, which the source quotes from
 Suzuki). The conditions are proved for curves with `p + 1` continuous derivatives at `0`, where the
-source assumes infinitely many.
+rule of line 76 and the theorem of lines 103–120 assume infinitely many.
 
 ## Main definitions
 
@@ -182,7 +182,7 @@ section Order
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
 
 /-- **Order `p`**: `S(t) = e^{tH} + O(t^{p+1})` as `t → 0` (arXiv:1912.08854, `prelim.tex`,
-line 151). -/
+lines 148–151). -/
 def IsOrder (S : ℝ → 𝔸) (H : 𝔸) (p : ℕ) : Prop :=
   (fun t : ℝ ↦ S t - exp (t • H)) =O[𝓝 0] fun t : ℝ ↦ t ^ (p + 1)
 
@@ -219,7 +219,7 @@ private theorem analyticAt_exp_neg_smul (X : 𝔸) :
     AnalyticAt ℝ (fun t : ℝ ↦ exp ((-t) • X)) 0 := by
   simpa only [neg_smul, smul_neg] using analyticAt_exp_smul (-X) 0
 
-/-- **The equivalent order conditions** (arXiv:1912.08854, `theory.tex`, lines 105–125). Let `S` be
+/-- **The equivalent order conditions** (arXiv:1912.08854, `theory.tex`, lines 103–120). Let `S` be
 a curve with `p + 1` continuous derivatives at `0`, with `S(0) = 1` and with inverse `R` continuous
 at `0`. With the additive,
 exponentiated and multiplicative errors

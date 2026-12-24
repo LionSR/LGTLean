@@ -47,7 +47,7 @@ itself.
 
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`, line 699; of the truncation,
 arXiv:1409.3085v2, `LGT.tex`, lines 569–573; of the penalty, for commuting generators,
-arXiv:2007.00668, lines 160–254.
+arXiv:2007.00668, lines 148–280.
 
 ## Main definitions
 

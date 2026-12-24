@@ -42,8 +42,8 @@ These statements mention no gauge theory and belong in QICLean.
 
 *Source.* Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, `main_quantum.tex`, line 486,
 raise the question of the error of unbounded observables, naming "the boson occupation number and
-the electric field value". The amplitude of large heights is that of `thm:truncate_ham`, lines
-954–971.
+the electric field value". The amplitude of large heights is that of `thm:long_time_bound2`, lines
+898–904.
 -/
 
 open LGT ProductFormula

@@ -23,7 +23,7 @@ diagonal operators that uses only such changes holds for unbounded ones.
 
 These statements mention no gauge theory and belong in QICLean.
 
-*Source.* The interaction picture is that of arXiv:2110.06942, `main_quantum.tex`, lines 1735–1782;
+*Source.* The interaction picture is that of arXiv:2110.06942, `main_quantum.tex`, lines 710–719;
 the convergence statement is standard (Reed and Simon, *Methods of Modern Mathematical Physics I*,
 section VIII.7), proved here from the integral equation of the interaction picture.
 -/

@@ -26,7 +26,7 @@ initial state, and let `η = 2 ((λ₁ / λ) e^{κ₀ - κ'} + 10 |τ| S e^{-κ'
 Neither the bounds nor the coefficients `a_v` depend on the size of the lattice.
 
 *Sources.* The protection is that of Halimeh, Lang, Mildenberger, Jiang and Hauke, arXiv:2007.00668,
-lines 60–254; truncation and product formulas are treated in arXiv:2110.06942 and arXiv:1912.08854.
+lines 148–280; truncation and product formulas are treated in arXiv:2110.06942 and arXiv:1912.08854.
 The combination is not in these sources.
 -/
 

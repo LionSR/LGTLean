@@ -35,7 +35,7 @@ every order of the formula, and `λ` grows with the precision, since the violati
 truncation error, since it is a statement about the simulation with the cutoff.
 
 *Sources.* Gauge transformations between the steps of a product formula: Tran, Su, Carney and
-Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 722–850, with numerical results for the local
+Taylor, arXiv:2006.16248, `main-arxiv.tex`, lines 722–852, with numerical results for the local
 transformations. The protection by a linear penalty is that of arXiv:2007.00668. The bounds are not
 in these sources.
 -/

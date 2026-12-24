@@ -27,7 +27,7 @@ The largest admissible `n` is `⌊λ / λ₀⌋`, so that the remainder is at mo
 `2 e^{-(ln 2) λ / λ₀} ‖V‖_{κ₀}`: exponentially small in `λ`, with constants independent of the
 number of sites, of the geometry and of the norms of the terms of `N`.
 
-**Comparison with the source** (arXiv:1509.05386, `thm: mainstatic`, lines 777–813). There
+**Comparison with the source** (arXiv:1509.05386, `thm: mainstatic`, lines 785–811). There
 `ν₀ = 54 π κ₀⁻² (‖D‖ + 2 ‖V‖)`, `n_* = ⌊(ν / ν₀) / (1 + ln (ν / ν₀))³⌋ - 2`, the factor is
 `(2 / 3)^{n_*}`, the final decay rate is `κ₀ / (1 + log (n_* + 1))`, `ν ≥ 9 π ‖V‖ / κ₀` is a
 further condition, and the constants of the other two bounds are not specified. For
@@ -370,7 +370,7 @@ theorem hasFiniteNorm_pairPot (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u) 
       (rate_le_decayRate h hn)).hasFiniteNorm⟩
 
 /-- **The remainder after `n` steps**: `‖V_n‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}` for `λ ≥ n λ₀`. Compare
-arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
+arXiv:1509.05386, `eq: diff d hatd static`, line 806. -/
 theorem localNorm_offDiagPot_le_half_pow (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     localNorm κ' (C.offDiagPot lam H n) u ≤
@@ -389,7 +389,7 @@ theorem normLE_diagPot_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H 
     (C.rotationSize_zero_le hl h n hu)
 
 /-- **The effective Hamiltonian after `n` steps**: `‖D_n - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}` for
-`λ ≥ n λ₀`. Compare arXiv:1509.05386, `eq: diff d hatd static`, line 808. -/
+`λ ≥ n λ₀`. Compare arXiv:1509.05386, `eq: diff d hatd static`, line 806. -/
 theorem localNorm_diagPot_sub_le_scale (hu : IsWeight u := by region_weight)
     (hHf : HasFiniteNorm κ₀ H u := by finite_norm) :
     localNorm κ' (C.diagPot lam H n - fun Z ↦ C.diag Z (H Z)) u ≤
@@ -421,7 +421,7 @@ theorem normLE_offDiagPot_half_pow (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ 
 
 /-- **The transformation is close to the identity**: `‖Y Φ Y⁻¹ - Φ‖_{κ'} ≤ λ₀ / λ ‖Φ‖_{κ₀}` for
 every potential `Φ` and `λ ≥ n λ₀`. Compare arXiv:1509.05386, item 3 of `thm: mainstatic`,
-line 811. -/
+line 808. -/
 theorem normLE_conjRotation_sub_scale (hu : IsWeight u) (hHf : HasFiniteNorm κ₀ H u)
     {Φ : Finset V → A} {p : ℝ} (hΦ : NormLE κ₀ Φ p u) :
     NormLE κ' (C.conjRotation lam H Φ n - Φ) (C.scale H κ₀ κ' u / lam * p) u := by
@@ -491,7 +491,7 @@ theorem half_pow_floor_le (x : ℝ) :
 
 /-- **The remainder for the best number of steps** `n = ⌊λ / λ₀⌋`: for `λ ≥ λ₀ > 0`,
 `‖V̂‖_{κ'} ≤ 2 e^{-(ln 2) λ / λ₀} ‖V‖_{κ₀}`, exponentially small in `λ`. In arXiv:1509.05386,
-line 789, the exponent carries in addition the factor `(1 + ln (ν / ν₀))⁻³`. -/
+line 791, the exponent carries in addition the factor `(1 + ln (ν / ν₀))⁻³`. -/
 theorem localNorm_offDiagPot_le_exp [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
     {𝔄 : LocalNet ℂ V A} {c M : ℝ} (C : LocalSplitting 𝔄 c M) {lam : ℝ} {u : Finset V → ℝ}
     {H : Finset V → A} {κ₀ κ' : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ₀) (h0 : 0 < C.scale H κ₀ κ' u)
@@ -556,7 +556,7 @@ for every finite region `Λ` a unitary `Y_Λ` with `Y_Λ (λ N_Λ + H_Λ) Y_Λ* 
 `‖V̂‖_{κ'} ≤ 2^{-n} ‖V‖_{κ₀}`, `‖D̂ - D‖_{κ'} ≤ λ₀ / (2 λ) ‖V‖_{κ₀}`, and every local potential `Φ`
 has a potential `Ψ` with `Ψ_Λ = Y_Λ Φ_Λ Y_Λ*` for all `Λ` and `‖Ψ - Φ‖_{κ'} ≤ λ₀ / λ ‖Φ‖_{κ₀}`. The
 potentials do not depend on `Λ`. Source, for finite systems, a contraction `𝒟` and with other
-constants: arXiv:1509.05386, `thm: mainstatic`, lines 795–813. -/
+constants: arXiv:1509.05386, `thm: mainstatic`, lines 795–811. -/
 theorem exists_unitaryOn [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [StarRing A]
     [ContinuousStar A] [StarModule ℂ A] {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M : ℝ}
     {C : LocalBlockSplitting 𝔄 N c M} (hC : C.IsStar) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A))

@@ -33,7 +33,7 @@ The set of sites may be infinite.
 
 This file mentions no gauge theory and belongs in QICLean.
 
-Source: arXiv:1509.05386, `lem: lr`, line 1192, and `eq: integrals`, line 1212.
+Source: arXiv:1509.05386, `lem: lr`, line 1192, and `eq: integrals`, line 1210.
 
 ## Main definitions
 
@@ -169,7 +169,7 @@ theorem IsSlowWeight.norm_lie_flow_le {Z : Finset V} {X : A} (hX : X ∈ 𝔄.re
 
 /-- **The commutators of an evolved local observable with all terms of a potential** are bounded
 by the volume of the light cone: `Σ_{Z ⊆ Λ} ‖[Ψ_Z, τ_t(B)]‖ ≤ 2 ‖B‖ ‖Ψ‖_0 L(t)`. Compare
-arXiv:1509.05386, `eq: integrals`, line 1212. -/
+arXiv:1509.05386, `eq: integrals`, line 1210. -/
 theorem IsSlowWeight.sum_norm_lie_flow_le {Ψ : Finset V → A} (hΨ : IsLocal 𝔄 Ψ) {C : ℝ}
     (hΨC : NormLE 0 Ψ C) (t : ℝ) :
     ∑ Z ∈ Λ.powerset, ‖⁅Ψ Z, flow (totalOn Λ Φ) t B⁆‖ ≤

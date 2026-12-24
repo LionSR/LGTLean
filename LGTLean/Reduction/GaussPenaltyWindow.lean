@@ -45,7 +45,7 @@ terms at a vertex, with `ε_d` for `Ω_d` and `c_i` for `T_i`, and `ε_m(t)` is 
 (`ManyBody.norm_sub_starProjection_le_of_commutator`).
 
 This file mentions no gauge field; the instance is `LGTLean.Models.FluxMatter.GaussProtection`. The
-source, arXiv:2007.00668, lines 60–254, considers finite-dimensional links.
+source, arXiv:2007.00668, lines 148–280, considers finite-dimensional links.
 
 ## Main definitions
 

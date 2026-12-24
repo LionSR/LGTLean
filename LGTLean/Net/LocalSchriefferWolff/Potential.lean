@@ -67,7 +67,7 @@ norms; on a finite set of sites this hypothesis is filled in automatically.
 This file mentions no gauge theory and belongs in QICLean.
 
 Source: Abanin, De Roeck, Ho and Huveneers, arXiv:1509.05386
-(`slowheating_nonperturbative_submitted.tex`), §"Locality and potentials", lines 658–684, for a
+(`slowheating_nonperturbative_submitted.tex`), §"Locality and potentials", lines 656–673, for a
 finite system and `u = 1`. The commutator bound is implicit there; the source expands all orders at
 once by a cluster expansion.
 
@@ -215,7 +215,7 @@ noncomputable def siteNorm (κ : ℝ) (Φ : Finset V → A) (x : V) (u : Finset 
 
 omit [DecidableEq V] in
 /-- **The norm `‖Φ‖_{κ, u} = sup_x Σ_{Z ∋ x} u(Z) e^{κ |Z|} ‖Φ_Z‖`** of a potential, with `u = 1` by
-default. Source: arXiv:1509.05386, lines 674–677. -/
+default. Source: arXiv:1509.05386, lines 666–669. -/
 noncomputable def localNorm (κ : ℝ) (Φ : Finset V → A) (u : Finset V → ℝ := 1) : ℝ :=
   ⨆ x, siteNorm κ Φ x u
 
@@ -491,7 +491,7 @@ def SupportedOn (P : Finset V → Prop) (Φ : Finset V → A) : Prop := ∀ Z, �
 
 /-- **The potential of a commutator**:
 `[Q, Φ]_Z = Σ_{Z₁ ∪ Z₂ = Z, Z₁ ∩ Z₂ ≠ ∅} [Q_{Z₁}, Φ_{Z₂}]`. Source: arXiv:1509.05386, lines
-667–671. -/
+660–664. -/
 def adPot (Q Φ : Finset V → A) (Z : Finset V) : A :=
   ∑ p ∈ Z.powerset ×ˢ Z.powerset with ¬Disjoint p.1 p.2 ∧ p.1 ∪ p.2 = Z, ⁅Q p.1, Φ p.2⁆
 
@@ -774,7 +774,7 @@ theorem localNorm_adPot_le {u : Finset V → ℝ} (hκ' : 0 ≤ κ') (h : κ' < 
   exact ((hQ.normLE hu).adPot (hΦ.normLE hu) hu hκ' h).localNorm_le (by positivity) hu
 
 /-- **The norm of a commutator of two potentials in a finite region**, without loss of decay rate:
-`‖[Q_Λ, Φ_Λ]‖ ≤ 2 |Λ| ‖Q‖_0 ‖Φ‖_0`. Source: arXiv:1509.05386, lines 1149–1153. -/
+`‖[Q_Λ, Φ_Λ]‖ ≤ 2 |Λ| ‖Q‖_0 ‖Φ‖_0`. Source: arXiv:1509.05386, line 1167. -/
 theorem NormLE.norm_lie_totalOn_le [Algebra ℂ A] {𝔄 : LocalNet ℂ V A} {C C' : ℝ}
     (hQn : NormLE 0 Q C) (hΦn : NormLE 0 Φ C') (hQ : IsLocal 𝔄 Q) (hΦ : IsLocal 𝔄 Φ)
     (Λ : Finset V) : ‖⁅totalOn Λ Q, totalOn Λ Φ⁆‖ ≤ 2 * #Λ * (C * C') := by
