@@ -152,7 +152,7 @@ Notes:
   operators is formalized for finite groups and, in the representation basis,
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks. Open: compact groups with matter.
-- `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
+- `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
   `λ|E|` subtracted, the compressions to a flux window `|l_e| ≤ M` have
@@ -161,8 +161,9 @@ Notes:
   theory lie in the window uniformly in `N`, and on the whole flux space the
   `k`-th eigenvalue converges to the `k`-th min–max value of `H_KS` over finitely
   supported wave functions. The same holds on every Gauss law sector, for every
-  `k`. Identifying the min–max values with the spectrum of the closure is out of
-  scope.
+  `k`, and the operators converge on every finitely supported wave function,
+  with no cutoff. Identifying the min–max values with the spectrum of the closure
+  is out of scope.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
@@ -240,11 +241,11 @@ Notes:
   toric-code limit (arXiv:1407.1025, lines 249–283) on the torus without the
   ground-space degeneracy; Wegner's duality, not in the sources, under two
   hypotheses on the plaquettes that hold on the open rectangle.
-- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, open): the
+- `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
-  lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of
-  the plaquette excitation on the `L × L` torus for `L ≥ 4`; the pure gauge
-  theory is the sector without charges of the theory with hard-core matter.
+  lines 1075–1132) is formalized on every lattice, finite or infinite, with the
+  gap `2g²` of the plaquette excitation on `ℤ^d`, `d ≥ 2`, and on the `L × L`
+  torus for `L ≥ 4` (for `L ≤ 3` winding lines are shorter).
 - `ks75_staggered_shift.tex` (scope restriction, resolved): the shift symmetry
   of staggered fermions on a ring of even length (Kogut–Susskind 1975, not
   local; arXiv:1305.3765, lines 530–549) is formalized for a translation of the

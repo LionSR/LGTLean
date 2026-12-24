@@ -46,6 +46,7 @@ import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
+import LGTLean.Examples.StrongCouplingU1Infinite
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.U1Square
@@ -62,6 +63,7 @@ import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNLimitGauss
+import LGTLean.Examples.ZNLimitOperator
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField

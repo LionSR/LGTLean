@@ -660,8 +660,9 @@ Stage 5:
   bridgeless set of links of the `L × L` torus has at least four links for `L ≥ 4`
   (`Gauge/Lattices/SquareTorusBridgeless.lean`, shared with `ℤ₂`); without charges the energies
   of `H_E` are `g²/2 Σ_e l_e²`, the vacuum is the unique ground state, and on the torus the gap
-  is exactly `2g²`, attained by the plaquette (`Examples/StrongCouplingU1Gap.lean`; scope note
-  `zcr16_u1_strong_coupling_gap.tex`)
+  is exactly `2g²`, attained by the plaquette (`Examples/StrongCouplingU1Gap.lean`); the same
+  gap on the infinite lattice `ℤ^d`, `d ≥ 2`, for fluxes on finitely many links
+  (`Examples/StrongCouplingU1Infinite.lean`; note `zcr16_u1_strong_coupling_gap.tex`, resolved)
 - [x] the four-fold ground-space degeneracy of the toric code on the `L × L` torus, `L ≥ 1`:
   every flat configuration is gauge equivalent to exactly one of four, labelled by its two
   windings (`Examples/Z2Square/TorusGroundSpace.lean`)
@@ -1642,6 +1643,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   and on a lattice whose closed paths have zero flow divergence-free fluxes vanish
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
+- [x] the `ℤ_N` Hamiltonian tends to `H_KS` as an operator: `(H_N + λ|E|)` on the reduction
+  modulo `N` of any finitely supported wave function `x` tends to the reduction of `H_KS x`
+  (`LGT.ZNLimit.tendsto_hamiltonianZN`, `Examples/ZNLimitOperator.lean`; note
+  `zcr16_zn_large_n_limit.tex`, resolved)
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
 Notes for whoever continues:

@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -51,7 +51,7 @@ correspond to cQED's conjugate electric field and vector potential''
   to $H_{KS}$. Since $g^2H_N(\lambda/g^2,1/g^2)=H_N(\lambda,1)$, this is the
   source's $H_N$ at $\lambda=g^4/\delta^2=g^4N^2/(4\pi^2)$, measured in units
   of $g^2$ and shifted by the constant $\lambda|E|$.
-\item \emph{The limit is proved on a flux window only.} Let
+\item \emph{The limit on a flux window, with an explicit error.} Let
   $W_M=\{l:|l_e|\le M\ \forall e\}$ and let the flows of the plaquettes,
   closed paths of the lattice, satisfy $|w_{p,e}|\le K$. For $2M+K<N$, reduction modulo $N$ is injective on $W_M$,
   and a plaquette shift moves a state of $W_M$ onto a state of $W_M$ modulo
@@ -148,11 +148,23 @@ correspond to cQED's conjugate electric field and vector potential''
   $\mathbb{Z}_N$ is a sum of flows of closed paths weighted by elements of
   $\mathbb{Z}_N$, hence zero, and $S^N_q$ has at most one element.
 
-  What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
+
+  That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
   of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
   functions (which has compact resolvent) belongs to the analytic theory of
-  the untruncated Hamiltonian and is outside the library's scope. The
-  convergence of eigenvectors and of resolvents is not formalized.
+  the untruncated Hamiltonian and is outside the library's scope, as is the
+  convergence of the resolvents. The source claims neither.
+\item \emph{The limit of the operators, without a window.} Let
+  $R_N|l\rangle=|l\bmod N\rangle$. For every finitely supported wave function
+  $x$ of the integer fluxes,
+  \begin{equation}
+    \bigl\|(H_N+\lambda|E|)R_Nx-R_NH_{KS}x\bigr\|\longrightarrow0
+    \qquad(N\to\infty)
+  \end{equation}
+  in $\ell^2(\mathbb{Z}_N^E)$, and $R_N$ is isometric on $x$ for large $N$. The
+  plaquette terms agree exactly for every $N$; the electric terms contribute
+  $\sum_l|x_l|\,|E|g^2\delta^2M_l^4/24$ with $M_l=\max_e|l_e|$. This is the
+  statement that $H_N$ tends to $H_{KS}$ on the domain of $H_{KS}$.
 \end{enumerate}
 
 \section{Formal status}
@@ -223,10 +235,12 @@ is) and
 \texttt{LGT.Lattice.IsDivergenceFree.eq\_zero\_of\_flow\_eq\_zero} (without
 closed paths of nonzero flow, divergence-free fluxes vanish).
 
-Elimination: the scaling of item~1 is a permanent reading of the source. For
-item~3, the spectral statement is proved on the whole flux space and on every
-Gauss law sector, for every $k$; what remains, beyond the library's scope, is
-the identification of $\mu_k(H_{KS})$ with the spectrum of the self-adjoint
-closure.
+\texttt{LGTLean/Examples/ZNLimitOperator.lean}:
+\texttt{LGT.ZNLimit.hamiltonianZN\_mapDomain} (the two Hamiltonians for a fixed
+$N$) and \texttt{LGT.ZNLimit.tendsto\_hamiltonianZN} (item~4).
+
+The scaling of item~1 is a permanent reading of the source. With it, the
+convergence of the operators (item~4) and of the low spectrum (item~3) is
+proved with no flux cutoff, on every finite lattice.
 
 \end{document}
