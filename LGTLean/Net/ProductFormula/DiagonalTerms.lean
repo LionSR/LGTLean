@@ -204,11 +204,11 @@ end Bracket
 
 section Sum
 
-variable {𝔸 : Type*} [NormedRing 𝔸] {T I : Type*} [Fintype T] [Fintype I] {h : T → 𝔸}
-  {D : I → 𝔸} {c : T → ℝ} {d : T → I → ℝ} {δ g : ℝ} {r : T → T → Prop} [DecidableRel r]
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] {T I : Type*} [Fintype T] [Fintype I]
+  {h : T → 𝔸} {D : I → 𝔸} {c : T → ℝ} {d : T → I → ℝ} {δ g : ℝ} {r : T → T → Prop} [DecidableRel r]
 
 theorem nestedNorm_neg {κ : Type*} [Fintype κ] (A : κ → 𝔸) (w : κ → ℝ) (n : ℕ) (X : 𝔸) :
-    nestedNorm A w n (-X) = nestedNorm A w n X := by
+    nestedNorm (normSeminorm ℝ 𝔸) A w n (-X) = nestedNorm (normSeminorm ℝ 𝔸) A w n X := by
   induction n generalizing X with
   | zero => exact norm_neg X
   | succ n ih =>
@@ -217,7 +217,8 @@ theorem nestedNorm_neg {κ : Type*} [Fintype κ] (A : κ → 𝔸) (w : κ → �
     rw [show ⁅A k, -X⁆ = -⁅A k, X⁆ by simp only [Ring.lie_def]; noncomm_ring, ih]
 
 theorem nestedNorm_list_sum_le {κ : Type*} [Fintype κ] (A : κ → 𝔸) (n : ℕ) (l : List 𝔸) :
-    nestedNorm A (fun _ ↦ 1) n l.sum ≤ (l.map (nestedNorm A (fun _ ↦ 1) n)).sum := by
+    nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) n l.sum ≤
+      (l.map (nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) n)).sum := by
   induction l with
   | nil => simp [nestedNorm_zero]
   | cons X l ih =>
@@ -232,7 +233,7 @@ include hc hd hb hδ hr hg
 
 /-- The nested commutators of `n` terms with an expression of `m` letters. -/
 theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Bracket T I) :
-    nestedNorm (Sum.elim h D) (fun _ ↦ 1) n (e.eval h D) ≤
+    nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n (e.eval h D) ≤
       e.bound c d * (2 * g + δ) ^ n * e.letters.length.ascFactorial n := by
   classical
   induction n generalizing e with
@@ -243,7 +244,7 @@ theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Brac
     have hB0 : 0 ≤ B := Bracket.bound_nonneg hc hd e
     set K : ℝ := (2 * g + δ) ^ n * (m + 1).ascFactorial n with hK
     have hK0 : 0 ≤ K := by positivity
-    have h1 : ∀ b, nestedNorm (Sum.elim h D) (fun _ ↦ 1) n ⁅h b, e.eval h D⁆ ≤
+    have h1 : ∀ b, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅h b, e.eval h D⁆ ≤
         (if ∃ a ∈ e.letters, r a b then c b else 0) * (2 * B * K) := fun b ↦ by
       split_ifs with hrb
       · refine (ih (.lie (.term b []) e)).trans_eq ?_
@@ -269,10 +270,11 @@ theorem nestedNorm_eval_le (hδ0 : 0 ≤ δ) (hg0 : 0 ≤ g) (n : ℕ) (e : Brac
           push_cast
           linarith [hg a]
       exact key _
-    have h4 : ∑ i, nestedNorm (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤ m * δ * B * K := by
+    have h4 : ∑ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
+        m * δ * B * K := by
       have hle : (m.ascFactorial n : ℝ) ≤ (m + 1).ascFactorial n :=
         Nat.cast_le.mpr (Nat.ascFactorial_le n (Nat.le_succ m))
-      have h5 : ∀ i, nestedNorm (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
+      have h5 : ∀ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) n ⁅D i, e.eval h D⁆ ≤
           ((e.derive i).map (Bracket.bound c d)).sum * K := fun i ↦ by
         rw [Bracket.lie_eval]
         refine (nestedNorm_list_sum_le _ n _).trans ?_
@@ -311,11 +313,11 @@ theorem commutatorSum_le_of_diagonal (hD : ∀ i j, Commute (D i) (D j)) {p : �
   have hg0 : 0 ≤ g := (sum_nonneg fun b _ ↦ hc b).trans (hg a₀)
   have hC : 0 ≤ ∑ a, c a := sum_nonneg fun a _ ↦ hc a
   obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0)
-  have h1 : ∀ a, nestedNorm (Sum.elim h D) (fun _ ↦ 1) (q + 1) (h a) ≤
+  have h1 : ∀ a, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) (q + 1) (h a) ≤
       c a * ((2 * g + δ) ^ (q + 1) * (q + 1)!) := fun a ↦ by
     simpa [Bracket.eval, Bracket.bound, Bracket.letters, Nat.one_ascFactorial, mul_assoc] using
       nestedNorm_eval_le hc hd hb hδ hr hg hδ0 hg0 (q + 1) (.term a [])
-  have h2 : ∀ i, nestedNorm (Sum.elim h D) (fun _ ↦ 1) (q + 1) (D i) ≤
+  have h2 : ∀ i, nestedNorm (normSeminorm ℝ 𝔸) (Sum.elim h D) (fun _ ↦ 1) (q + 1) (D i) ≤
       ∑ a, d a i * (c a * ((2 * g + δ) ^ q * q !)) := fun i ↦ by
     simp only [nestedNorm, one_mul, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
       (hD _ _).lie_eq, nestedNorm_zero, sum_const_zero, add_zero]

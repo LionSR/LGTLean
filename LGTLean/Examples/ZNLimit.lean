@@ -3,11 +3,11 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.PenaltyPlaquetteSector
 import LGTLean.Examples.ZNClock
 import LGTLean.Gauge.Divergence
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.Compression
 import LGTLean.Reduction.WeylPerturbation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.Circle
@@ -69,9 +69,8 @@ every state and every time and with an explicit error, is `LGTLean.Examples.ZNLi
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the compression `LGT.Compression.compressAlong` along a map of
-basis sets, Hermitian kernels, the bound on a compressed diagonal operator) states no gauge
-theory; it extends the compressions of `LGTLean.Examples.PenaltyPlaquetteSector` and moves with
-them, next to `LGTLean.Realization.FinsuppOperator` or to QICLean, once their interface is settled.
+basis sets, Hermitian kernels) states no gauge theory; it extends `LGTLean.Realization.Compression`
+and moves with it to QICLean, once its interface is settled.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 815–887 (the
 `ℤ_N` theory: `P`, `Q` and `δ` at lines 825–851, `P = e^{iδE}` and the `N → ∞` limit at
@@ -255,18 +254,6 @@ theorem compressAlong_conj_eq_compress_image [DecidableEq Y] {ι : X → Y} (hι
     Equiv.symm_apply_apply, compressAlong_apply, compress_apply, coe_imageEquiv_apply]
   exact Fintype.sum_equiv (imageEquiv hι) _ _ fun c ↦ by
     simp only [Equiv.symm_apply_apply, coe_imageEquiv_apply]
-
-/-- **A bound on a diagonal operator compressed to `s`**: if `‖f c‖ ≤ η` on `s`, the compression
-of the diagonal operator of `f` has norm at most `η`. -/
-theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf : ∀ c ∈ s, ‖f c‖ ≤ η)
-    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ η * ‖x‖ := by
-  have h2 : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (η * ‖x‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.property) 2) (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h2
 
 end Compression
 

@@ -546,8 +546,10 @@ theorem gaugeOp_eq_applyProduct (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
 /-- **Gauge invariance of the state.** If the link matrices satisfy
 `Θᴸ_g B = B Vt(g)` and `Θᴿ_g B = Vh(g) B` (`eqsym2`, `eqB`), and the vertex tensors satisfy
 `Q_g A = gaugeAction Wh Wt g A` (`eqsym1`, `eq:13`) with `Wh(g) Vh(g) = 1` and
-`Vt(g) Wt(g) = 1`, then the state is invariant under every gauge transformation.
-Sources: arXiv:1511.08426, lines 403–432; arXiv:2410.18947, `eqB` and `eq:13`, lines 447–486. -/
+`Vt(g) Wt(g) = 1`, then the state is invariant under every gauge transformation; for
+`k = Pi.mulSingle v g` this is the local symmetry `Û_v |Ψ⟩ = |Ψ⟩`.
+Sources: arXiv:1511.08426, `Lsym`, lines 341–345 and 403–432; arXiv:2410.18947, `eq:local-sym`,
+lines 337–347, `eqB` and `eq:13`, lines 447–486. -/
 theorem gaugeOp_gpeps (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
     (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) {Vt Wt Vh Wh : (e : E) → G → Matrix (D e) (D e) ℂ}
@@ -567,20 +569,6 @@ theorem gaugeOp_gpeps (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v →
     simp [Matrix.sum_apply]
   · rw [finMul_eq_mul, ← hR, finsum_eq_sum_of_fintype]
     simp [Matrix.sum_apply]
-
-/-- **Invariance under the transformation at one vertex**: the local symmetry
-`Û_v |Ψ⟩ = |Ψ⟩`. Source: arXiv:2410.18947, `eq:local-sym`, lines 337–347; arXiv:1511.08426,
-`Lsym`, lines 341–345. -/
-theorem gaugeOp_single_gpeps (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-    (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
-    (Lk Rk : (e : E) → G →* Matrix (K e) (K e) ℂ) {Vt Wt Vh Wh : (e : E) → G → Matrix (D e) (D e) ℂ}
-    (hVt : ∀ e g, Vt e g * Wt e g = 1) (hVh : ∀ e g, Wh e g * Vh e g = 1)
-    (hL : ∀ e g τ, ∑ τ', Lk e g τ τ' • B e τ' = B e τ * Vt e g)
-    (hR : ∀ e g τ, ∑ τ', Rk e g τ τ' • B e τ' = Vh e g * B e τ)
-    (hA : ∀ v g η s, ∑ s', Q v g s s' * A v η s' =
-      ∑ η', gaugeAction Λ D Wh Wt g v η η' * A v η' s) (v : V) (g : G) :
-    gaugeOp Λ Q Lk Rk (Pi.mulSingle v g) (gpeps Λ D A B) = gpeps Λ D A B :=
-  gaugeOp_gpeps Λ D A B Q Lk Rk hVt hVh hL hR hA _
 
 end PEPS
 

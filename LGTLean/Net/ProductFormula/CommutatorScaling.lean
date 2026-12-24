@@ -27,6 +27,11 @@ bounded by the nested commutators of length `p + 1` (`thm:comm_exp_conj`). Order
 the polynomials add up to `H`, so that `𝒮' - H 𝒮` is the sum of the remainders, and integrating
 `d/ds (e^{(t-s)H} 𝒮(s))` gives the bound.
 
+The estimates are carried out for the action of the algebra on a vector of a normed space, with an
+arbitrary seminorm on the algebra that bounds its elements along the path of the vector. The bound
+in norm is the case where the algebra acts on itself; the case where the generators act by
+commutators gives local observables (`LGTLean.Net.ProductFormula.LocalObservable`).
+
 Two points differ from the source.
 
 * The remainder is estimated together with the factor `𝒮` that it multiplies. This gives the
@@ -46,13 +51,19 @@ Source: Childs, Su, Tran, Wiebe and Zhu, "A Theory of Trotter Error", arXiv:1912
 
 ## Main definitions
 
-* `ProductFormula.alphaComm r p B` — `α_comm(A_s, …, A_1, B)` for the list `r = [A_1, …, A_s]`.
+* `ProductFormula.alphaComm ν r p B` — `α_comm(A_s, …, A_1, B)` for the list `r = [A_1, …, A_s]`
+  and a seminorm `ν`.
 * `ProductFormula.conjCoeff r n B` — the coefficient `C_n` of the expansion of the conjugation.
 * `ProductFormula.commutatorSum A p` — the sum `α̃_comm` of the norms of the nested commutators of
   length `p + 1`.
+* `ProductFormula.PathBound` — a seminorm that bounds the elements of the algebra along the path of
+  a vector under a product of exponentials.
 
 ## Main results
 
+* `ProductFormula.norm_productFormula_sub_exp_smul_le` — the error on one vector of a normed space
+  on which the algebra acts, with the nested commutators measured by a seminorm adapted to the
+  path of the vector. The norm bounds below are the case of the vector `1` of the algebra itself.
 * `ProductFormula.norm_conj_sub_sum_le` — the commutator expansion `thm:comm_exp_conj`.
 * `ProductFormula.isOrder_iff_genCoeff` — order `p` as algebraic equations.
 * `ProductFormula.norm_expProd_sub_exp_le` — the error in terms of `alphaComm`.
@@ -73,26 +84,29 @@ variable {𝔸 : Type*} [NormedRing 𝔸]
 
 section Expansion
 
-/-- **`α_comm(A_s, …, A_1, B)`** for the list `[A_1, …, A_s]`:
-`∑_{q_1 + ⋯ + q_s = p} (p choose q_1, …, q_s) ‖ad_{A_s}^{q_s} ⋯ ad_{A_1}^{q_1} B‖`
-(arXiv:1912.08854, `theory.tex`, lines 217–219), by the recursion on `s` that splits off `q_1`. -/
-noncomputable def alphaComm : List 𝔸 → ℕ → 𝔸 → ℝ
-  | [], n, B => if n = 0 then ‖B‖ else 0
-  | X :: r, n, B => ∑ i ∈ range (n + 1), n.choose i * alphaComm r (n - i) ((⁅X, ·⁆)^[i] B)
+variable [NormedAlgebra ℝ 𝔸]
 
-@[simp] theorem alphaComm_zero (r : List 𝔸) (B : 𝔸) : alphaComm r 0 B = ‖B‖ := by
+/-- **`α_comm(A_s, …, A_1, B)`** for the list `[A_1, …, A_s]` and a seminorm `ν`:
+`∑_{q_1 + ⋯ + q_s = p} (p choose q_1, …, q_s) ν(ad_{A_s}^{q_s} ⋯ ad_{A_1}^{q_1} B)`
+(arXiv:1912.08854, `theory.tex`, lines 217–219, for the norm), by the recursion on `s` that splits
+off `q_1`. -/
+noncomputable def alphaComm (ν : Seminorm ℝ 𝔸) : List 𝔸 → ℕ → 𝔸 → ℝ
+  | [], n, B => if n = 0 then ν B else 0
+  | X :: r, n, B => ∑ i ∈ range (n + 1), n.choose i * alphaComm ν r (n - i) ((⁅X, ·⁆)^[i] B)
+
+@[simp] theorem alphaComm_zero (ν : Seminorm ℝ 𝔸) (r : List 𝔸) (B : 𝔸) :
+    alphaComm ν r 0 B = ν B := by
   induction r generalizing B with
   | nil => simp [alphaComm]
   | cons X r ih => simp [alphaComm, ih]
 
-theorem alphaComm_nonneg (r : List 𝔸) (n : ℕ) (B : 𝔸) : 0 ≤ alphaComm r n B := by
+theorem alphaComm_nonneg (ν : Seminorm ℝ 𝔸) (r : List 𝔸) (n : ℕ) (B : 𝔸) :
+    0 ≤ alphaComm ν r n B := by
   induction r generalizing n B with
-  | nil => rw [alphaComm]; split_ifs <;> positivity
+  | nil => rw [alphaComm]; split_ifs; exacts [apply_nonneg ν B, le_rfl]
   | cons X r ih =>
     rw [alphaComm]
     exact sum_nonneg fun i _ ↦ mul_nonneg (Nat.cast_nonneg _) (ih _ _)
-
-variable [NormedAlgebra ℝ 𝔸]
 
 /-- **The coefficient `C_n`** of `t^n` in the expansion of
 `e^{tA_s} ⋯ e^{tA_1} B e^{-tA_1} ⋯ e^{-tA_s}`:
@@ -106,16 +120,66 @@ noncomputable def conjCoeff : List 𝔸 → ℕ → 𝔸 → 𝔸
   | nil => simp [conjCoeff]
   | cons X r ih => simp [conjCoeff, ih]
 
-variable [CompleteSpace 𝔸]
+/-! ### Bounds along the path of a vector -/
 
-/-- The remainder of order `p` of one conjugation, multiplied by a later exponential:
-`‖(e^{sX} B e^{-sX} - ∑_{i<p} s^i/i! ad_X^i B) e^{tX}‖ ≤ (|t| u)^p/p! ‖ad_X^p B‖ e^{|t| ω}` for
-`s = t u`, `0 ≤ u ≤ 1`. -/
-private theorem norm_conj_remainder_mul_exp_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowth X ω) (t : ℝ) :
+section Path
+
+variable {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+
+/-- **Bounds along the path of a vector.** The product of exponentials `e^{tX_s} ⋯ e^{tX_1}` moves
+the vector `y` along the path `e^{t u X_j} e^{tX_{j-1}} ⋯ e^{tX_1} y`, `0 ≤ u ≤ 1`. The seminorm `ν`
+bounds the elements of the algebra along this path if `‖T z‖ ≤ M e^{τ} ν(T)` for every `T` and
+every point `z` of it, where `τ` is the sum of the `|t| ω_i` over the part of the path before `z`.
+For the norm this holds with `M = ‖y‖` if `‖e^{uX_j}‖ ≤ e^{|u| ω_j}`
+(`ProductFormula.PathBound.of_norm_le`). A seminorm smaller than the norm, adapted to the path, is
+what gives the error for one state or one local observable. -/
+inductive PathBound (ν : Seminorm ℝ 𝔸) (t : ℝ) : List 𝔸 → List ℝ → E → ℝ → Prop
+  | nil {y : E} {M : ℝ} (h : ∀ T : 𝔸, ‖T • y‖ ≤ M * ν T) : PathBound ν t [] [] y M
+  | cons {X : 𝔸} {ω : ℝ} {r : List 𝔸} {ws : List ℝ} {y : E} {M : ℝ}
+      (h : ∀ u ∈ Icc (0 : ℝ) 1, ∀ T : 𝔸,
+        ‖T • exp ((t * u) • X) • y‖ ≤ M * Real.exp (|t| * u * ω) * ν T)
+      (hr : PathBound ν t r ws (exp (t • X) • y) (M * Real.exp (|t| * ω))) :
+      PathBound ν t (X :: r) (ω :: ws) y M
+
+variable [IsBoundedSMul 𝔸 E]
+
+/-- The norm bounds the elements of the algebra along every path. -/
+theorem PathBound.of_norm_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
+    (t : ℝ) {y : E} {M : ℝ} (hy : ‖y‖ ≤ M) :
+    PathBound (normSeminorm ℝ 𝔸) t r ws y M := by
+  induction hr generalizing y M with
+  | nil =>
+    exact .nil fun T ↦ (norm_smul_le T y).trans (by
+      rw [mul_comm]; exact mul_le_mul_of_nonneg_right hy (norm_nonneg T))
+  | @cons X ω r ws hX hr ih =>
+    have h : ∀ v : ℝ, ‖exp (v • X) • y‖ ≤ M * Real.exp (|v| * ω) := fun v ↦
+      (norm_smul_le _ _).trans (by
+        rw [mul_comm]
+        exact mul_le_mul hy (hX v) (norm_nonneg _) ((norm_nonneg y).trans hy))
+    refine .cons (fun u hu T ↦ (norm_smul_le _ _).trans ?_) (ih (h t))
+    rw [mul_comm]
+    refine mul_le_mul_of_nonneg_right ((h (t * u)).trans_eq ?_) (norm_nonneg T)
+    rw [abs_mul, abs_of_nonneg hu.1]
+
+variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E] [CompleteSpace 𝔸]
+
+omit [CompleteSpace 𝔸] in
+/-- A differentiable curve in the algebra moves a vector differentiably. -/
+theorem hasDerivAt_smul_vector {f : ℝ → 𝔸} {f' : 𝔸} {u : ℝ} (h : HasDerivAt f f' u) (y : E) :
+    HasDerivAt (fun u ↦ f u • y) (f' • y) u :=
+  (((LinearMap.toSpanSingleton 𝔸 E y).restrictScalars ℝ).mkContinuous ‖y‖ fun T ↦
+    (norm_smul_le T y).trans_eq (mul_comm _ _)).hasFDerivAt.comp_hasDerivAt u h
+
+/-- The remainder of order `p` of one conjugation, multiplied by a later exponential and applied to
+a vector: `‖(e^{sX} B e^{-sX} - ∑_{i<p} s^i/i! ad_X^i B) e^{tX} y‖ ≤
+(|t| u)^p/p! ν(ad_X^p B) M e^{|t| ω}` for `s = t u`, `0 ≤ u ≤ 1`. -/
+private theorem norm_conj_remainder_smul_le {X : 𝔸} {ω : ℝ} (hX : ExpGrowth X ω) (t : ℝ)
+    {ν : Seminorm ℝ 𝔸} {y : E} {M : ℝ} (hy : ∀ u ∈ Icc (0 : ℝ) 1, ∀ T : 𝔸,
+      ‖T • exp ((t * u) • X) • y‖ ≤ M * Real.exp (|t| * u * ω) * ν T) :
     ∀ (p : ℕ) (B : 𝔸), ∀ u ∈ Icc (0 : ℝ) 1,
-      ‖(exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
-          ∑ i ∈ range p, ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X)‖ ≤
-        |t| ^ p * ‖(⁅X, ·⁆)^[p] B‖ * Real.exp (|t| * ω) * (u ^ p / p !)
+      ‖((exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
+          ∑ i ∈ range p, ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X)) • y‖ ≤
+        |t| ^ p * ν ((⁅X, ·⁆)^[p] B) * (M * Real.exp (|t| * ω)) * (u ^ p / p !)
   | 0, B, u, hu => by
     have e : exp ((-(t * u)) • X) * exp (t • X) = exp ((t * (1 - u)) • X) := by
       let _ : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
@@ -124,20 +188,16 @@ private theorem norm_conj_remainder_mul_exp_le {X : 𝔸} {ω : ℝ} (hX : ExpGr
       ring
     simp only [range_zero, sum_empty, sub_zero, pow_zero, Function.iterate_zero, id_eq, one_mul,
       Nat.factorial_zero, Nat.cast_one, div_one, mul_one]
-    rw [mul_assoc, e]
+    rw [mul_assoc, e, mul_smul, mul_smul]
     have h1 := hX (t * u)
-    have h2 := hX (t * (1 - u))
+    have h2 := hy (1 - u) ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩ B
     rw [abs_mul, abs_of_nonneg hu.1] at h1
-    rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hu.2)] at h2
-    calc _ ≤ Real.exp (|t| * u * ω) * ‖B‖ * Real.exp (|t| * (1 - u) * ω) :=
-          (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans
-            (mul_le_mul_of_nonneg_right h1 (norm_nonneg _))) h2 (norm_nonneg _) (by positivity))
-      _ = ‖B‖ * Real.exp (|t| * ω) := by
-        rw [mul_right_comm, ← Real.exp_add, mul_comm]
-        congr 2
-        ring
+    refine (norm_smul_le _ _).trans ((mul_le_mul h1 h2 (norm_nonneg _)
+      (Real.exp_pos _).le).trans_eq ?_)
+    rw [show |t| * ω = |t| * u * ω + |t| * (1 - u) * ω by ring, Real.exp_add]
+    ring
   | p + 1, B, u, hu => by
-    set K := |t| ^ (p + 1) * ‖(⁅X, ·⁆)^[p + 1] B‖ * Real.exp (|t| * ω) with hK
+    set K := |t| ^ (p + 1) * ν ((⁅X, ·⁆)^[p + 1] B) * (M * Real.exp (|t| * ω)) with hK
     let f : ℝ → 𝔸 := fun u ↦ (exp ((t * u) • X) * B * exp ((-(t * u)) • X) -
           ∑ i ∈ range (p + 1), ((t * u) ^ i / i !) • (⁅X, ·⁆)^[i] B) * exp (t • X)
     let f' : ℝ → 𝔸 := fun u ↦ t • ((exp ((t * u) • X) * ⁅X, B⁆ * exp ((-(t * u)) • X) -
@@ -176,41 +236,46 @@ private theorem norm_conj_remainder_mul_exp_le {X : 𝔸} {ω : ℝ} (hX : ExpGr
       simp only [Ring.lie_def, smul_mul_assoc, mul_smul_comm, neg_smul, sub_mul, mul_sub,
         add_mul, smul_sub, neg_mul, mul_neg, mul_assoc]
       abel
-    have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary (f := f) (f' := f')
+    have hdy := fun u ↦ hasDerivAt_smul_vector (hd u) y
+    have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary
+      (f := fun u ↦ f u • y) (f' := fun u ↦ f' u • y)
       (B := fun u ↦ K * (u ^ (p + 1) / (p + 1)!)) (B' := fun u ↦ K * (u ^ p / p !))
-      (fun u _ ↦ (hd u).continuousAt.continuousWithinAt) (fun u _ ↦ (hd u).hasDerivWithinAt)
+      (fun u _ ↦ (hdy u).continuousAt.continuousWithinAt) (fun u _ ↦ (hdy u).hasDerivWithinAt)
       (by simp [f, sum_range_succ']) (fun u ↦ by
         refine (((hasDerivAt_pow (p + 1) u).div_const _).const_mul K).congr_deriv ?_
         rw [Nat.factorial_succ]
         push_cast
         field_simp) (fun u hu ↦ by
-        rw [norm_smul, Real.norm_eq_abs]
-        refine (mul_le_mul_of_nonneg_left (norm_conj_remainder_mul_exp_le hX t p ⁅X, B⁆ u
+        rw [smul_assoc, norm_smul, Real.norm_eq_abs]
+        refine (mul_le_mul_of_nonneg_left (norm_conj_remainder_smul_le hX t hy p ⁅X, B⁆ u
           ⟨hu.1, hu.2.le⟩) (abs_nonneg t)).trans_eq ?_
         rw [hK, Function.iterate_succ_apply, pow_succ]
         ring) hu
     exact h
 
-/-- **The commutator expansion, one-sided form.** For `P(t) = e^{tA_s} ⋯ e^{tA_1}` and the
-coefficients `C_n` of the expansion of `P(t) B P(t)⁻¹`,
-`‖P(t) B - (∑_{n<p} t^n C_n) P(t)‖ ≤ α_comm(A_s, …, A_1, B) |t|^p/p! e^{|t| ∑ ω}`. -/
-theorem norm_expProd_mul_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
-    (t : ℝ) (p : ℕ) (B : 𝔸) :
-    ‖expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t‖ ≤
-      |t| ^ p / p ! * alphaComm r p B * Real.exp (|t| * ws.sum) := by
-  induction hr generalizing p B with
+/-- **The commutator expansion, applied to a vector.** For `P(t) = e^{tA_s} ⋯ e^{tA_1}`, the
+coefficients `C_n` of the expansion of `P(t) B P(t)⁻¹` and a seminorm `ν` that bounds the elements
+of the algebra along the path of `y`,
+`‖(P(t) B - (∑_{n<p} t^n C_n) P(t)) y‖ ≤ |t|^p/p! α_comm(A_s, …, A_1, B) M e^{|t| ∑ ω}`. -/
+theorem norm_expProd_mul_sub_smul_le {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸}
+    {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {t : ℝ} {y : E} {M : ℝ}
+    (hy : PathBound ν t r ws y M) (p : ℕ) (B : 𝔸) :
+    ‖(expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t) • y‖ ≤
+      |t| ^ p / p ! * alphaComm ν r p B * (M * Real.exp (|t| * ws.sum)) := by
+  induction hr generalizing p B y M with
   | nil =>
+    obtain ⟨h⟩ := hy
     rcases p with - | p
-    · simp
+    · simpa [mul_comm] using h B
     · simp [conjCoeff, alphaComm]
   | @cons X ω r ws hX hr ih =>
+    obtain - | ⟨hy, hyr⟩ := hy
     set P := expProd r t with hP
     set e := exp (t • X) with he
     set L := ws.sum
-    have hPn : ‖P‖ ≤ Real.exp (|t| * L) := norm_expProd_le hX.norm_one_le hr t
-    have hen : ‖e‖ ≤ Real.exp (|t| * ω) := hX t
+    have hPn : ‖P‖ ≤ Real.exp (|t| * L) := norm_expProd_le h1 hr t
     -- the remainder of the first conjugation
-    have hR := norm_conj_remainder_mul_exp_le hX t p B 1 (right_mem_Icc.mpr zero_le_one)
+    have hR := norm_conj_remainder_smul_le hX t hy p B 1 (right_mem_Icc.mpr zero_le_one)
     simp only [mul_one, one_pow, sub_mul] at hR
     rw [mul_assoc, exp_neg_smul_mul_exp_smul, mul_one] at hR
     have key : expProd (X :: r) t * B -
@@ -235,31 +300,44 @@ theorem norm_expProd_mul_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Foral
       simp only [sub_mul, smul_sub, sum_sub_distrib, mul_sub, sum_mul, mul_sum, smul_mul_assoc,
         mul_smul_comm, mul_assoc, ← hP, ← he]
       abel
-    rw [key, alphaComm, List.sum_cons, sum_range_succ]
+    rw [key, alphaComm, List.sum_cons, sum_range_succ, add_smul, sum_smul]
     have hexp : Real.exp (|t| * (ω + L)) = Real.exp (|t| * L) * Real.exp (|t| * ω) := by
       rw [← Real.exp_add]; ring_nf
-    have hA : ‖P * (e * B - (∑ i ∈ range p, (t ^ i / i !) • (⁅X, ·⁆)^[i] B) * e)‖ ≤
-        |t| ^ p / p ! * ‖(⁅X, ·⁆)^[p] B‖ * Real.exp (|t| * (ω + L)) := by
-      refine (norm_mul_le _ _).trans ((mul_le_mul hPn hR (norm_nonneg _)
+    have hA : ‖(P * (e * B - (∑ i ∈ range p, (t ^ i / i !) • (⁅X, ·⁆)^[i] B) * e)) • y‖ ≤
+        |t| ^ p / p ! * ν ((⁅X, ·⁆)^[p] B) * (M * Real.exp (|t| * (ω + L))) := by
+      rw [mul_smul]
+      refine (norm_smul_le _ _).trans ((mul_le_mul hPn hR (norm_nonneg _)
         (Real.exp_pos _).le).trans_eq ?_)
       rw [hexp]
       ring
-    have hB : ∀ i ∈ range p, ‖(t ^ i / i !) • ((P * (⁅X, ·⁆)^[i] B -
-          (∑ n ∈ range (p - i), t ^ n • conjCoeff r n ((⁅X, ·⁆)^[i] B)) * P) * e)‖ ≤
-        |t| ^ p / p ! * (p.choose i * alphaComm r (p - i) ((⁅X, ·⁆)^[i] B)) *
-          Real.exp (|t| * (ω + L)) := by
+    have hB : ∀ i ∈ range p, ‖((t ^ i / i !) • ((P * (⁅X, ·⁆)^[i] B -
+          (∑ n ∈ range (p - i), t ^ n • conjCoeff r n ((⁅X, ·⁆)^[i] B)) * P) * e)) • y‖ ≤
+        |t| ^ p / p ! * (p.choose i * alphaComm ν r (p - i) ((⁅X, ·⁆)^[i] B)) *
+          (M * Real.exp (|t| * (ω + L))) := by
       intro i hi
       have hip := (mem_range.mp hi).le
-      rw [norm_smul, norm_div, norm_pow, Real.norm_eq_abs, Real.norm_natCast]
-      refine (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans (mul_le_mul
-        (ih (p - i) ((⁅X, ·⁆)^[i] B)) hen (norm_nonneg _) (mul_nonneg (mul_nonneg (by positivity)
-          (alphaComm_nonneg _ _ _)) (Real.exp_pos _).le))) (by positivity)).trans_eq ?_
+      rw [smul_assoc, mul_smul, norm_smul, norm_div, norm_pow, Real.norm_eq_abs, Real.norm_natCast]
+      refine (mul_le_mul_of_nonneg_left (ih hyr (p - i) ((⁅X, ·⁆)^[i] B))
+        (by positivity)).trans_eq ?_
       rw [hexp, Nat.cast_choose ℝ hip, ← pow_mul_pow_sub |t| hip]
       field_simp
     refine (norm_add_le _ _).trans ((add_le_add hA ((norm_sum_le _ _).trans
       (sum_le_sum hB))).trans_eq ?_)
     rw [Nat.sub_self, alphaComm_zero, Nat.choose_self, Nat.cast_one, one_mul,
       mul_add (|t| ^ p / (p ! : ℝ)), add_mul, mul_sum, sum_mul, add_comm]
+
+end Path
+
+variable [CompleteSpace 𝔸]
+
+/-- **The commutator expansion, one-sided form.** For `P(t) = e^{tA_s} ⋯ e^{tA_1}` and the
+coefficients `C_n` of the expansion of `P(t) B P(t)⁻¹`,
+`‖P(t) B - (∑_{n<p} t^n C_n) P(t)‖ ≤ α_comm(A_s, …, A_1, B) |t|^p/p! e^{|t| ∑ ω}`. -/
+theorem norm_expProd_mul_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
+    (h1 : ‖(1 : 𝔸)‖ ≤ 1) (t : ℝ) (p : ℕ) (B : 𝔸) :
+    ‖expProd r t * B - (∑ n ∈ range p, t ^ n • conjCoeff r n B) * expProd r t‖ ≤
+      |t| ^ p / p ! * alphaComm (normSeminorm ℝ 𝔸) r p B * Real.exp (|t| * ws.sum) := by
+  simpa using norm_expProd_mul_sub_smul_le h1 hr (PathBound.of_norm_le hr t h1) p B
 
 /-- **Commutator expansion of a conjugation of exponentials** (arXiv:1912.08854,
 `thm:comm_exp_conj`, `theory.tex`, line 221). For `P(t) = e^{tA_s} ⋯ e^{tA_1}`,
@@ -270,7 +348,7 @@ a C*-algebra: the two cases of the source. -/
 theorem norm_conj_sub_sum_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
     (h1 : ‖(1 : 𝔸)‖ ≤ 1) (t : ℝ) (p : ℕ) (B : 𝔸) :
     ‖expProd r t * B * expProd r.reverse (-t) - ∑ n ∈ range p, t ^ n • conjCoeff r n B‖ ≤
-      alphaComm r p B * (|t| ^ p / p !) * Real.exp (2 * |t| * ws.sum) := by
+      alphaComm (normSeminorm ℝ 𝔸) r p B * (|t| ^ p / p !) * Real.exp (2 * |t| * ws.sum) := by
   have hrev := norm_expProd_le h1 (List.forall₂_reverse_iff.mpr hr) (-t)
   rw [abs_neg, List.sum_reverse] at hrev
   have e : expProd r t * B * expProd r.reverse (-t) - ∑ n ∈ range p, t ^ n • conjCoeff r n B =
@@ -278,8 +356,8 @@ theorem norm_conj_sub_sum_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall�
         expProd r.reverse (-t) := by
     rw [sub_mul, mul_assoc _ (expProd r t), expProd_mul_reverse_neg, mul_one]
   rw [e]
-  refine (norm_mul_le _ _).trans ((mul_le_mul (norm_expProd_mul_sub_le hr t p B) hrev
-    (norm_nonneg _) (mul_nonneg (mul_nonneg (by positivity) (alphaComm_nonneg _ _ _))
+  refine (norm_mul_le _ _).trans ((mul_le_mul (norm_expProd_mul_sub_le hr h1 t p B) hrev
+    (norm_nonneg _) (mul_nonneg (mul_nonneg (by positivity) (alphaComm_nonneg _ _ _ _))
       (Real.exp_pos _).le)).trans_eq ?_)
   rw [mul_assoc, ← Real.exp_add]
   ring_nf
@@ -290,18 +368,18 @@ end Expansion
 
 section Error
 
+variable [NormedAlgebra ℝ 𝔸]
+
 /-- `∑_j α_comm(X_s, …, X_{j+1}, X_j)` for the list `[X_1, …, X_s]` of the exponents of a product of
 exponentials: the constant of the error of order `p`. -/
-noncomputable def betaComm : List 𝔸 → ℕ → ℝ
+noncomputable def betaComm (ν : Seminorm ℝ 𝔸) : List 𝔸 → ℕ → ℝ
   | [], _ => 0
-  | X :: r, p => betaComm r p + alphaComm r p X
+  | X :: r, p => betaComm ν r p + alphaComm ν r p X
 
-theorem betaComm_nonneg (r : List 𝔸) (p : ℕ) : 0 ≤ betaComm r p := by
+theorem betaComm_nonneg (ν : Seminorm ℝ 𝔸) (r : List 𝔸) (p : ℕ) : 0 ≤ betaComm ν r p := by
   induction r with
   | nil => exact le_rfl
-  | cons X r ih => exact add_nonneg ih (alphaComm_nonneg r p X)
-
-variable [NormedAlgebra ℝ 𝔸]
+  | cons X r ih => exact add_nonneg ih (alphaComm_nonneg ν r p X)
 
 /-- The coefficient of `t^n` in the expansion of `𝒮'(t) 𝒮(t)⁻¹` for the product of exponentials
 `𝒮` of the list. -/
@@ -316,14 +394,18 @@ theorem genCoeff_zero (r : List 𝔸) : genCoeff r 0 = r.sum := by
 
 variable [CompleteSpace 𝔸]
 
-/-- The logarithmic derivative of a product of exponentials up to order `p`. -/
-theorem norm_expProdDeriv_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
-    (t : ℝ) (p : ℕ) :
-    ‖expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t‖ ≤
-      |t| ^ p / p ! * betaComm r p * Real.exp (|t| * ws.sum) := by
-  induction hr with
+/-- The logarithmic derivative of a product of exponentials up to order `p`, applied to a vector. -/
+theorem norm_expProdDeriv_sub_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
+    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {t : ℝ} {y : E} {M : ℝ}
+    (hy : PathBound ν t r ws y M) (p : ℕ) :
+    ‖(expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t) • y‖ ≤
+      |t| ^ p / p ! * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) := by
+  induction hr generalizing y M with
   | nil => simp [expProdDeriv, genCoeff, betaComm]
   | @cons X ω r ws hX hr ih =>
+    obtain - | ⟨-, hyr⟩ := hy
     have key : expProdDeriv (X :: r) t -
         (∑ n ∈ range p, t ^ n • genCoeff (X :: r) n) * expProd (X :: r) t =
         (expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t) * exp (t • X) +
@@ -332,16 +414,19 @@ theorem norm_expProdDeriv_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Fora
       simp only [expProdDeriv, genCoeff, expProd_cons, smul_add, sum_add_distrib]
       noncomm_ring
     have hexp : Real.exp (|t| * (ω + ws.sum)) =
-        Real.exp (|t| * ws.sum) * Real.exp (|t| * ω) := by
+        Real.exp (|t| * ω) * Real.exp (|t| * ws.sum) := by
       rw [← Real.exp_add]; ring_nf
-    rw [key, betaComm, List.sum_cons, hexp]
-    refine (norm_add_le _ _).trans ((add_le_add
-      ((norm_mul_le _ _).trans (mul_le_mul ih (hX t) (norm_nonneg _)
-        (mul_nonneg (mul_nonneg (by positivity) (betaComm_nonneg _ _)) (Real.exp_pos _).le)))
-      ((norm_mul_le _ _).trans (mul_le_mul (norm_expProd_mul_sub_le hr t p X) (hX t)
-        (norm_nonneg _) (mul_nonneg (mul_nonneg (by positivity) (alphaComm_nonneg _ _ _))
-          (Real.exp_pos _).le)))).trans_eq ?_)
+    rw [key, betaComm, List.sum_cons, hexp, add_smul, mul_smul, mul_smul]
+    refine (norm_add_le _ _).trans ((add_le_add (ih hyr)
+      (norm_expProd_mul_sub_smul_le h1 hr hyr p X)).trans_eq ?_)
     ring
+
+/-- The logarithmic derivative of a product of exponentials up to order `p`. -/
+theorem norm_expProdDeriv_sub_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
+    (h1 : ‖(1 : 𝔸)‖ ≤ 1) (t : ℝ) (p : ℕ) :
+    ‖expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t‖ ≤
+      |t| ^ p / p ! * betaComm (normSeminorm ℝ 𝔸) r p * Real.exp (|t| * ws.sum) := by
+  simpa using norm_expProdDeriv_sub_smul_le h1 hr (PathBound.of_norm_le hr t h1) p
 
 /-- **The order conditions as equations.** A product of exponentials has order `p ≥ 1` for `H`
 exactly when the coefficients `G_n` of `t^n`, `n < p`, in the expansion of `𝒮'(t) 𝒮(t)⁻¹` are
@@ -355,16 +440,16 @@ theorem isOrder_iff_genCoeff (h1 : ‖(1 : 𝔸)‖ ≤ 1) (r : List 𝔸) (H : 
   -- `𝒮' - (∑_{n<p} t^n G_n) 𝒮 = O(t^p)`
   have hD : (fun t ↦ expProdDeriv r t - (∑ n ∈ range p, t ^ n • genCoeff r n) * expProd r t)
       =O[𝓝 0] fun t : ℝ ↦ t ^ p := by
-    refine IsBigO.of_bound (betaComm r p / p ! * Real.exp |L|) ?_
+    refine IsBigO.of_bound (betaComm (normSeminorm ℝ 𝔸) r p / p ! * Real.exp |L|) ?_
     filter_upwards [Metric.ball_mem_nhds (0 : ℝ) one_pos] with t ht
     rw [mem_ball_zero_iff, Real.norm_eq_abs] at ht
-    refine (norm_expProdDeriv_sub_le hr t p).trans ?_
+    refine (norm_expProdDeriv_sub_le hr h1 t p).trans ?_
     have h2 : Real.exp (|t| * L) ≤ Real.exp |L| := Real.exp_le_exp.mpr <|
       (mul_le_mul_of_nonneg_left (le_abs_self L) (abs_nonneg t)).trans
         (mul_le_of_le_one_left (abs_nonneg L) ht.le)
     rw [norm_pow, Real.norm_eq_abs]
-    calc _ ≤ |t| ^ p / p ! * betaComm r p * Real.exp |L| :=
-          mul_le_mul_of_nonneg_left h2 (mul_nonneg (by positivity) (betaComm_nonneg _ _))
+    calc _ ≤ |t| ^ p / p ! * betaComm (normSeminorm ℝ 𝔸) r p * Real.exp |L| :=
+          mul_le_mul_of_nonneg_left h2 (mul_nonneg (by positivity) (betaComm_nonneg _ _ _))
       _ = _ := by ring
   have hrev : ∀ t, expProd r.reverse (-t) * expProd r t = 1 := fun t ↦ by
     simpa using expProd_mul_reverse_neg r.reverse (-t)
@@ -395,20 +480,30 @@ theorem isOrder_iff_genCoeff (h1 : ‖(1 : 𝔸)‖ ≤ 1) (r : List 𝔸) (H : 
     rw [sum_eq_zero fun n hn ↦ by rw [h n (mem_range.mp hn), sub_self, smul_zero]] at h2
     rw [← sub_eq_zero.mp h2.symm]
 
-private theorem norm_expProd_sub_exp_le_aux (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : List 𝔸} {ws : List ℝ}
-    (hr : List.Forall₂ ExpGrowth r ws) {H : 𝔸} {p : ℕ} (hp : 1 ≤ p)
-    (hS : IsOrder (expProd r) H p) (t : ℝ) :
-    ‖expProd r t - exp (t • H)‖ ≤
-      |t| ^ (p + 1) / (p + 1)! * betaComm r p * Real.exp (|t| * ws.sum) := by
+/-- **Trotter error on a vector, in terms of `α_comm`.** If the product of exponentials
+`𝒮(t) = ∏_j e^{tX_j}` has order `p ≥ 1` for `H`, `‖e^{uX_j}‖ ≤ e^{|u| ω_j}`, and the seminorm `ν`
+bounds the elements of the algebra along the path of the vector `y` for the times between `0` and
+`t`, then
+`‖(𝒮(t) - e^{tH}) y‖ ≤ |t|^{p+1}/(p+1)! ∑_j α_comm(X_s, …, X_{j+1}, X_j) M e^{|t| ∑_j ω_j}`,
+with `α_comm` formed with `ν`. -/
+theorem norm_expProd_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
+    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws) {H : 𝔸} {p : ℕ} (hp : 1 ≤ p)
+    (hS : IsOrder (expProd r) H p) {t : ℝ} {y : E} {M : ℝ}
+    (hy : ∀ u ∈ Icc (0 : ℝ) 1, PathBound ν (t * u) r ws y M) :
+    ‖(expProd r t - exp (t • H)) • y‖ ≤
+      |t| ^ (p + 1) / (p + 1)! * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) := by
   have hsum : r.sum = H := (isOrder_one_iff r H).mp (hS.mono hp)
   have hH : ExpGrowth H ws.sum := hsum ▸ expGrowth_sum h1 hr
   have hG := (isOrder_iff_genCoeff h1 r H hp).mp hS
-  have hdefect : ∀ s : ℝ, ‖expProdDeriv r s - H * expProd r s‖ ≤
-      |s| ^ p / p ! * betaComm r p * Real.exp (|s| * ws.sum) := fun s ↦ by
-    have h := norm_expProdDeriv_sub_le hr s p
+  have hdefect : ∀ u ∈ Icc (0 : ℝ) 1,
+      ‖(expProdDeriv r (t * u) - H * expProd r (t * u)) • y‖ ≤
+        |t * u| ^ p / p ! * betaComm ν r p * (M * Real.exp (|t * u| * ws.sum)) := fun u hu ↦ by
+    have h := norm_expProdDeriv_sub_smul_le h1 hr (hy u hu) p
     rwa [sum_congr rfl fun n hn ↦ by rw [hG n (mem_range.mp hn), smul_ite, smul_zero],
       sum_ite_eq' (range p) 0, ite_eq_left (mem_range.mpr hp), pow_zero, one_smul] at h
-  set K := |t| ^ (p + 1) * betaComm r p * Real.exp (|t| * ws.sum) with hK
+  set K := |t| ^ (p + 1) * betaComm ν r p * (M * Real.exp (|t| * ws.sum)) with hK
   have hd : ∀ u : ℝ, HasDerivAt (fun u : ℝ ↦ exp ((t * (1 - u)) • H) * expProd r (t * u))
       (t • (exp ((t * (1 - u)) • H) *
         (expProdDeriv r (t * u) - H * expProd r (t * u)))) u := fun u ↦ by
@@ -425,21 +520,22 @@ private theorem norm_expProd_sub_exp_le_aux (h1 : ‖(1 : 𝔸)‖ ≤ 1) {r : L
     refine (h4.fun_mul h5).congr_deriv ?_
     simp only [smul_mul_assoc, mul_smul_comm, neg_smul, mul_sub, smul_sub, neg_mul, mul_assoc]
     abel
+  have hdy := fun u ↦ hasDerivAt_smul_vector ((hd u).sub_const (exp (t • H))) y
   have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary
-    (f := fun u : ℝ ↦ exp ((t * (1 - u)) • H) * expProd r (t * u) - exp (t • H))
+    (f := fun u : ℝ ↦ (exp ((t * (1 - u)) • H) * expProd r (t * u) - exp (t • H)) • y)
     (B := fun u ↦ K * (u ^ (p + 1) / (p + 1)!)) (B' := fun u ↦ K * (u ^ p / p !))
-    (fun u _ ↦ ((hd u).sub_const _).continuousAt.continuousWithinAt)
-    (fun u _ ↦ ((hd u).sub_const _).hasDerivWithinAt) (by simp [expProd_zero]) (fun u ↦ by
+    (fun u _ ↦ (hdy u).continuousAt.continuousWithinAt)
+    (fun u _ ↦ (hdy u).hasDerivWithinAt) (by simp [expProd_zero]) (fun u ↦ by
       refine (((hasDerivAt_pow (p + 1) u).div_const _).const_mul K).congr_deriv ?_
       rw [Nat.factorial_succ]
       push_cast
       field_simp) (fun u hu ↦ by
       have h6 := hH (t * (1 - u))
-      have h7 := hdefect (t * u)
+      have h7 := hdefect u ⟨hu.1, hu.2.le⟩
       rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hu.2.le)] at h6
       rw [abs_mul, abs_of_nonneg hu.1] at h7
-      rw [norm_smul, Real.norm_eq_abs]
-      refine (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans (mul_le_mul h6 h7
+      rw [smul_assoc, mul_smul, norm_smul, Real.norm_eq_abs]
+      refine (mul_le_mul_of_nonneg_left ((norm_smul_le _ _).trans (mul_le_mul h6 h7
         (norm_nonneg _) (Real.exp_pos _).le)) (abs_nonneg t)).trans_eq ?_
       have h8 : Real.exp (|t| * ws.sum) =
           Real.exp (|t| * (1 - u) * ws.sum) * Real.exp (|t| * u * ws.sum) := by
@@ -459,12 +555,14 @@ given formula. -/
 theorem norm_expProd_sub_exp_le {r : List 𝔸} {ws : List ℝ} (hr : List.Forall₂ ExpGrowth r ws)
     {H : 𝔸} {p : ℕ} (hp : 1 ≤ p) (hS : IsOrder (expProd r) H p) (t : ℝ) :
     ‖expProd r t - exp (t • H)‖ ≤
-      |t| ^ (p + 1) / (p + 1)! * betaComm r p * Real.exp (|t| * ws.sum) := by
+      |t| ^ (p + 1) / (p + 1)! * betaComm (normSeminorm ℝ 𝔸) r p * Real.exp (|t| * ws.sum) := by
   have hsum : r.sum = H := (isOrder_one_iff r H).mp (hS.mono hp)
   rcases hr with - | ⟨hX, hr⟩
   · rw [← hsum]
     simp [betaComm]
-  exact norm_expProd_sub_exp_le_aux hX.norm_one_le (.cons hX hr) hp hS t
+  have h1 := hX.norm_one_le
+  simpa using norm_expProd_sub_exp_smul_le h1 (.cons hX hr) hp hS (y := (1 : 𝔸))
+    fun u _ ↦ PathBound.of_norm_le (.cons hX hr) (t * u) h1
 
 end Error
 
@@ -472,13 +570,15 @@ end Error
 
 section Words
 
-variable {κ : Type*} [Fintype κ] (A : κ → 𝔸)
+variable {κ : Type*} [Fintype κ] [NormedAlgebra ℝ 𝔸] (ν : Seminorm ℝ 𝔸) (A : κ → 𝔸)
 
-/-- `∑_{k_1, …, k_n} c_{k_1} ⋯ c_{k_n} ‖[A_{k_n}, … [A_{k_1}, X]]‖`, by recursion on `n`. -/
+/-- `∑_{k_1, …, k_n} c_{k_1} ⋯ c_{k_n} ν([A_{k_n}, … [A_{k_1}, X]])` for a seminorm `ν`,
+by recursion on `n`. -/
 noncomputable def nestedNorm (c : κ → ℝ) : ℕ → 𝔸 → ℝ
-  | 0, X => ‖X‖
+  | 0, X => ν X
   | n + 1, X => ∑ k, c k * nestedNorm c n ⁅A k, X⁆
 
+omit [NormedAlgebra ℝ 𝔸] in
 /-- **`α̃_comm`**: the sum `∑_{k_1, …, k_{p+1}} ‖[A_{k_{p+1}}, … [A_{k_2}, A_{k_1}]]‖` over all
 words of length `p + 1` (arXiv:1912.08854, `theory.tex`, line 272). -/
 noncomputable def commutatorSum (p : ℕ) : ℝ :=
@@ -486,9 +586,9 @@ noncomputable def commutatorSum (p : ℕ) : ℝ :=
     ‖(List.ofFn (Fin.tail k)).foldl (fun X j ↦ ⁅A j, X⁆) (A (k 0))‖
 
 /-- Nested norms with weight `1` as sums over words. -/
-theorem sum_norm_foldl_lie (n : ℕ) (X : 𝔸) :
-    ∑ k : Fin n → κ, ‖(List.ofFn k).foldl (fun X j ↦ ⁅A j, X⁆) X‖ =
-      nestedNorm A (fun _ ↦ 1) n X := by
+theorem sum_foldl_lie (n : ℕ) (X : 𝔸) :
+    ∑ k : Fin n → κ, ν ((List.ofFn k).foldl (fun X j ↦ ⁅A j, X⁆) X) =
+      nestedNorm ν A (fun _ ↦ 1) n X := by
   induction n generalizing X with
   | zero => simp [nestedNorm]
   | succ n ih =>
@@ -497,26 +597,28 @@ theorem sum_norm_foldl_lie (n : ℕ) (X : 𝔸) :
     refine sum_congr rfl fun k _ ↦ sum_congr rfl fun w _ ↦ ?_
     simp [Fin.consEquiv, List.ofFn_succ]
 
+omit ν in
 /-- `α̃_comm = ∑_k ∑_{k_2, …, k_{p+1}} ‖[A_{k_{p+1}}, … [A_{k_2}, A_k]]‖`. -/
 theorem commutatorSum_eq (p : ℕ) :
-    commutatorSum A p = ∑ k, nestedNorm A (fun _ ↦ 1) p (A k) := by
+    commutatorSum A p = ∑ k, nestedNorm (normSeminorm ℝ 𝔸) A (fun _ ↦ 1) p (A k) := by
   rw [commutatorSum, ← (Fin.consEquiv fun _ : Fin (p + 1) ↦ κ).sum_comp, Fintype.sum_prod_type]
-  simp only [← sum_norm_foldl_lie]
+  simp only [← sum_foldl_lie, coe_normSeminorm]
   refine sum_congr rfl fun k _ ↦ sum_congr rfl fun w _ ↦ ?_
   simp [Fin.consEquiv]
 
+omit [NormedAlgebra ℝ 𝔸] in
 theorem commutatorSum_nonneg (p : ℕ) : 0 ≤ commutatorSum A p :=
   sum_nonneg fun _ _ ↦ norm_nonneg _
 
-variable {A} {c c' : κ → ℝ}
+variable {ν A} {c c' : κ → ℝ}
 
-theorem nestedNorm_nonneg (hc : ∀ k, 0 ≤ c k) (n : ℕ) (X : 𝔸) : 0 ≤ nestedNorm A c n X := by
+theorem nestedNorm_nonneg (hc : ∀ k, 0 ≤ c k) (n : ℕ) (X : 𝔸) : 0 ≤ nestedNorm ν A c n X := by
   induction n generalizing X with
-  | zero => exact norm_nonneg X
+  | zero => exact apply_nonneg ν X
   | succ n ih => exact sum_nonneg fun k _ ↦ mul_nonneg (hc k) (ih _)
 
 theorem nestedNorm_mono (hc : ∀ k, 0 ≤ c k) (hcc' : ∀ k, c k ≤ c' k) (n : ℕ) (X : 𝔸) :
-    nestedNorm A c n X ≤ nestedNorm A c' n X := by
+    nestedNorm ν A c n X ≤ nestedNorm ν A c' n X := by
   induction n generalizing X with
   | zero => exact le_rfl
   | succ n ih =>
@@ -525,22 +627,22 @@ theorem nestedNorm_mono (hc : ∀ k, 0 ≤ c k) (hcc' : ∀ k, c k ≤ c' k) (n 
 
 /-- Constant weights factor out. -/
 theorem nestedNorm_const (C : ℝ) (n : ℕ) (X : 𝔸) :
-    nestedNorm A (fun _ ↦ C) n X = C ^ n * nestedNorm A (fun _ ↦ 1) n X := by
+    nestedNorm ν A (fun _ ↦ C) n X = C ^ n * nestedNorm ν A (fun _ ↦ 1) n X := by
   induction n generalizing X with
   | zero => simp [nestedNorm]
   | succ n ih =>
     simp only [nestedNorm, ih, one_mul, mul_sum]
     exact sum_congr rfl fun k _ ↦ by ring
 
-theorem nestedNorm_zero (n : ℕ) : nestedNorm A c n 0 = 0 := by
+theorem nestedNorm_zero (n : ℕ) : nestedNorm ν A c n 0 = 0 := by
   induction n with
-  | zero => exact norm_zero
+  | zero => exact map_zero ν
   | succ n ih => simp [nestedNorm, Ring.lie_def, ih]
 
 theorem nestedNorm_add_le (hc : ∀ k, 0 ≤ c k) (n : ℕ) (X Y : 𝔸) :
-    nestedNorm A c n (X + Y) ≤ nestedNorm A c n X + nestedNorm A c n Y := by
+    nestedNorm ν A c n (X + Y) ≤ nestedNorm ν A c n X + nestedNorm ν A c n Y := by
   induction n generalizing X Y with
-  | zero => exact norm_add_le X Y
+  | zero => exact map_add_le_add ν X Y
   | succ n ih =>
     rw [nestedNorm, nestedNorm, nestedNorm, ← sum_add_distrib]
     refine sum_le_sum fun k _ ↦ ?_
@@ -549,15 +651,13 @@ theorem nestedNorm_add_le (hc : ∀ k, 0 ≤ c k) (n : ℕ) (X Y : 𝔸) :
     exact mul_le_mul_of_nonneg_left (ih _ _) (hc k)
 
 theorem nestedNorm_sum_le (hc : ∀ k, 0 ≤ c k) (n : ℕ) {ι : Type*} (s : Finset ι) (f : ι → 𝔸) :
-    nestedNorm A c n (∑ i ∈ s, f i) ≤ ∑ i ∈ s, nestedNorm A c n (f i) :=
+    nestedNorm ν A c n (∑ i ∈ s, f i) ≤ ∑ i ∈ s, nestedNorm ν A c n (f i) :=
   le_sum_of_subadditive _ (nestedNorm_zero n).le (nestedNorm_add_le hc n) s f
 
-variable [NormedAlgebra ℝ 𝔸]
-
 theorem nestedNorm_smul (a : ℝ) (n : ℕ) (X : 𝔸) :
-    nestedNorm A c n (a • X) = |a| * nestedNorm A c n X := by
+    nestedNorm ν A c n (a • X) = |a| * nestedNorm ν A c n X := by
   induction n generalizing X with
-  | zero => exact norm_smul a X
+  | zero => exact map_smul_eq_mul ν a X
   | succ n ih =>
     simp only [nestedNorm, mul_sum]
     refine sum_congr rfl fun k _ ↦ ?_
@@ -569,8 +669,8 @@ variable [DecidableEq κ]
 
 private theorem sum_nestedNorm_iterate_le (hc : ∀ k, 0 ≤ c k) (a : ℝ) (j : κ)
     (hc' : ∀ k, c' k = (if j = k then |a| else 0) + c k) (n : ℕ) (B : 𝔸) :
-    ∑ i ∈ range (n + 1), nestedNorm A c (n - i) ((⁅a • A j, ·⁆)^[i] B) ≤
-      nestedNorm A c' n B := by
+    ∑ i ∈ range (n + 1), nestedNorm ν A c (n - i) ((⁅a • A j, ·⁆)^[i] B) ≤
+      nestedNorm ν A c' n B := by
   have hcc' : ∀ k, c k ≤ c' k := fun k ↦ by
     rw [hc' k]; split_ifs <;> simp
   induction n generalizing B with
@@ -588,7 +688,7 @@ private theorem sum_nestedNorm_iterate_le (hc : ∀ k, 0 ≤ c k) (a : ℝ) (j :
 
 /-- `α_comm` of the exponents of a product formula in terms of words of indices. -/
 theorem alphaComm_exponents_le (l : List (ℝ × κ)) (n : ℕ) (B : 𝔸) :
-    alphaComm (exponents A l) n B ≤ n ! * nestedNorm A (weight l) n B := by
+    alphaComm ν (exponents A l) n B ≤ n ! * nestedNorm ν A (weight l) n B := by
   induction l generalizing n B with
   | nil =>
     rw [exponents_nil, alphaComm]
@@ -598,10 +698,10 @@ theorem alphaComm_exponents_le (l : List (ℝ × κ)) (n : ℕ) (B : 𝔸) :
   | cons x l ih =>
     rw [exponents_cons, alphaComm]
     calc _ ≤ ∑ i ∈ range (n + 1), (n ! : ℝ) *
-          nestedNorm A (weight l) (n - i) ((⁅x.1 • A x.2, ·⁆)^[i] B) := by
+          nestedNorm ν A (weight l) (n - i) ((⁅x.1 • A x.2, ·⁆)^[i] B) := by
           refine sum_le_sum fun i hi ↦ ?_
           have hin := Nat.lt_succ_iff.mp (mem_range.mp hi)
-          have h0 := nestedNorm_nonneg (A := A) (weight_nonneg l) (n - i)
+          have h0 := nestedNorm_nonneg (ν := ν) (A := A) (weight_nonneg l) (n - i)
             ((⁅x.1 • A x.2, ·⁆)^[i] B)
           refine (mul_le_mul_of_nonneg_left (ih (n - i) _) (Nat.cast_nonneg _)).trans ?_
           rw [← mul_assoc]
@@ -615,20 +715,20 @@ theorem alphaComm_exponents_le (l : List (ℝ × κ)) (n : ℕ) (B : 𝔸) :
 
 /-- The constant of the error of order `p` in terms of words of indices. -/
 theorem betaComm_exponents_le (l : List (ℝ × κ)) (p : ℕ) :
-    betaComm (exponents A l) p ≤ p ! * ∑ k, weight l k * nestedNorm A (weight l) p (A k) := by
+    betaComm ν (exponents A l) p ≤ p ! * ∑ k, weight l k * nestedNorm ν A (weight l) p (A k) := by
   induction l with
   | nil => simp [betaComm]
   | cons x l ih =>
     have hcc' : ∀ k, weight l k ≤ weight (x :: l) k := fun k ↦ by
       rw [weight_cons]; split_ifs <;> simp
-    have h1 := alphaComm_exponents_le (A := A) l p (x.1 • A x.2)
+    have h1 := alphaComm_exponents_le (ν := ν) (A := A) l p (x.1 • A x.2)
     rw [nestedNorm_smul] at h1
     rw [exponents_cons, betaComm]
-    calc _ ≤ (p ! : ℝ) * (∑ k, weight l k * nestedNorm A (weight l) p (A k) +
-          |x.1| * nestedNorm A (weight l) p (A x.2)) := by linarith
-      _ ≤ (p ! : ℝ) * (∑ k, weight l k * nestedNorm A (weight (x :: l)) p (A k) +
-          |x.1| * nestedNorm A (weight (x :: l)) p (A x.2)) := by
-        have hm := nestedNorm_mono (A := A) (weight_nonneg l) hcc' p
+    calc _ ≤ (p ! : ℝ) * (∑ k, weight l k * nestedNorm ν A (weight l) p (A k) +
+          |x.1| * nestedNorm ν A (weight l) p (A x.2)) := by linarith
+      _ ≤ (p ! : ℝ) * (∑ k, weight l k * nestedNorm ν A (weight (x :: l)) p (A k) +
+          |x.1| * nestedNorm ν A (weight (x :: l)) p (A x.2)) := by
+        have hm := nestedNorm_mono (ν := ν) (A := A) (weight_nonneg l) hcc' p
         refine mul_le_mul_of_nonneg_left (add_le_add (sum_le_sum fun k _ ↦
           mul_le_mul_of_nonneg_left (hm _) (weight_nonneg l k))
           (mul_le_mul_of_nonneg_left (hm _) (abs_nonneg _))) (Nat.cast_nonneg _)
@@ -639,12 +739,13 @@ theorem betaComm_exponents_le (l : List (ℝ × κ)) (p : ℕ) :
           ite_true]
         ring
 
-/-- The constant of the error of order `p` in terms of `α̃_comm`. -/
-theorem betaComm_exponents_le_commutatorSum (l : List (ℝ × κ)) {c : ℝ}
+/-- The constant of the error of order `p` in terms of the nested commutators of the elements. -/
+theorem betaComm_exponents_le_nestedNorm (l : List (ℝ × κ)) {c : ℝ}
     (hl : ∀ k, weight l k ≤ c) (p : ℕ) :
-    betaComm (exponents A l) p ≤ p ! * (c ^ (p + 1) * commutatorSum A p) := by
+    betaComm ν (exponents A l) p ≤
+      p ! * (c ^ (p + 1) * ∑ k, nestedNorm ν A (fun _ ↦ 1) p (A k)) := by
   refine (betaComm_exponents_le l p).trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
-  rw [commutatorSum_eq, mul_sum]
+  rw [mul_sum]
   refine sum_le_sum fun k _ ↦ ?_
   have hc := (weight_nonneg l k).trans (hl k)
   refine (mul_le_mul (hl k) (nestedNorm_mono (weight_nonneg l) hl p (A k))
@@ -674,6 +775,32 @@ private theorem sum_map_abs_mul_eq [Fintype κ] (l : List (ℝ × κ)) (ω : κ 
 
 include hA hl hp hS
 
+/-- **Trotter error on a vector, with commutator scaling.** Let `𝒮(t) = ∏_j e^{t a_j A_{k_j}}` be a
+product formula of order `p ≥ 1` for `H`, as in `norm_productFormula_sub_exp_le`, let the algebra
+act on a normed space, and let the seminorm `ν` bound the elements of the algebra along the path of
+the vector `y` (`ProductFormula.PathBound`) for the times between `0` and `t`. Then
+`‖(𝒮(t) - e^{tH}) y‖ ≤ c^{p+1}/(p+1) |t|^{p+1} M e^{|t| ∑_k c_k ω_k}
+∑_{k_1, …, k_{p+1}} ν([A_{k_{p+1}}, … [A_{k_2}, A_{k_1}]])`. The action of the algebra on itself,
+with `y = 1` and the norm for `ν`, is the bound of the source; the action of an algebra by
+commutators gives the error of a local observable
+(`LGTLean.Net.ProductFormula.LocalObservable`). -/
+theorem norm_productFormula_sub_exp_smul_le {E : Type*} [NormedAddCommGroup E] [Module 𝔸 E]
+    [IsBoundedSMul 𝔸 E] [NormedSpace ℝ E] [IsScalarTower ℝ 𝔸 E]
+    {ν : Seminorm ℝ 𝔸} (h1 : ‖(1 : 𝔸)‖ ≤ 1)
+    {t : ℝ} {y : E} {M : ℝ} (hM : 0 ≤ M) (hy : ∀ u ∈ Icc (0 : ℝ) 1,
+      PathBound ν (t * u) (exponents A l) (l.map fun x ↦ |x.1| * ω x.2) y M) :
+    ‖(productFormula A l t - exp (t • H)) • y‖ ≤
+      c ^ (p + 1) / (p + 1) * |t| ^ (p + 1) * (∑ k, nestedNorm ν A (fun _ ↦ 1) p (A k)) *
+        (M * Real.exp (|t| * ∑ k, weight l k * ω k)) := by
+  have h := norm_expProd_sub_exp_smul_le h1 (expGrowth_exponents hA l) hp hS hy
+  rw [sum_map_abs_mul_eq] at h
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (mul_nonneg hM (Real.exp_pos _).le))
+  refine (mul_le_mul_of_nonneg_left (betaComm_exponents_le_nestedNorm l hl p)
+    (by positivity)).trans_eq ?_
+  rw [Nat.factorial_succ]
+  push_cast
+  field_simp
+
 /-- **Trotter error with commutator scaling** (arXiv:1912.08854, `theory.tex`,
 `thm:trotter_error_comm_scaling`, lines 268–282), with an explicit constant. Let
 `𝒮(t) = ∏_j e^{t a_j A_{k_j}}` be a product formula of order `p ≥ 1` for `H`, let
@@ -686,14 +813,14 @@ theorem norm_productFormula_sub_exp_le (t : ℝ) :
     ‖productFormula A l t - exp (t • H)‖ ≤
       c ^ (p + 1) / (p + 1) * |t| ^ (p + 1) * commutatorSum A p *
         Real.exp (|t| * ∑ k, weight l k * ω k) := by
-  have h := norm_expProd_sub_exp_le (expGrowth_exponents hA l) hp hS t
-  rw [sum_map_abs_mul_eq] at h
-  refine h.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
-  refine (mul_le_mul_of_nonneg_left (betaComm_exponents_le_commutatorSum l hl p)
-    (by positivity)).trans_eq ?_
-  rw [Nat.factorial_succ]
-  push_cast
-  field_simp
+  have hsum : (exponents A l).sum = H := (isOrder_one_iff _ H).mp (hS.mono hp)
+  rcases isEmpty_or_nonempty κ with hκ | ⟨⟨k⟩⟩
+  · obtain rfl : l = [] := List.eq_nil_iff_forall_not_mem.mpr fun x _ ↦ hκ.elim x.2
+    rw [← hsum]
+    simp [commutatorSum_eq]
+  have h1 := (hA k).norm_one_le
+  simpa [commutatorSum_eq] using norm_productFormula_sub_exp_smul_le hA hl hp hS h1 (y := (1 : 𝔸))
+    zero_le_one fun u _ ↦ PathBound.of_norm_le (expGrowth_exponents hA l) (t * u) h1
 
 /-- **The multiplicative error** `ℳ(t) = e^{-tH} 𝒮(t) - 1` (arXiv:1912.08854, `theory.tex`,
 `thm:trotter_error_comm_scaling`): the bound of `norm_productFormula_sub_exp_le` with one more

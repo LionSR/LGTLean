@@ -22,8 +22,8 @@ physical subspace of the gauge system.
 
 Everything is stated for arbitrary matter and link spaces `MM v` and `ML e` with a basis indexed by
 `P v` and `K e` (`LGT.PEPS.basisState`), such as the link space of `SU(2)` in the representation
-basis with its orthonormal basis `|j m n⟩`; finitely supported wave functions with the states
-`|x⟩` as basis are the case `LGT.PEPS.toState`.
+basis with its orthonormal basis `|j m n⟩`, or finitely supported wave functions with the states
+`|x⟩` as basis (`Finsupp.basisSingleOne`).
 
 The state has finitely many nonzero coefficients when the vertex tensors take finitely supported
 values and every link tensor has finitely many nonzero entries over all link states together. For
@@ -43,16 +43,16 @@ Source: Zohar and Burrello, arXiv:1511.08426, lines 341–345 (`Lsym`) and 382�
 
 * `LGT.basisMatrix`, `LGT.opMatrix` — the matrix of an operator in a basis of any size, and of an
   operator on finitely supported wave functions.
-* `LGT.PEPS.basisState`, `LGT.PEPS.toState` — the vector with given coefficients.
+* `LGT.PEPS.basisState` — the vector with given coefficients.
 
 ## Main results
 
 * `LGT.PEPS.finite_support_gpeps` — conditions on the tensors under which the state has finitely
   many nonzero coefficients.
-* `LGT.PEPS.repr_gauge_basisState`, `LGT.PEPS.repr_gauge_toState` — gauge transformations act on
-  the coefficients by `LGT.PEPS.rowGaugeOp`.
-* `LGT.PEPS.basisState_mem_physical_iff`, `LGT.PEPS.toState_mem_physical_iff` — a vector is
-  physical exactly when its coefficients are invariant under every `LGT.PEPS.rowGaugeOp`.
+* `LGT.PEPS.repr_gauge_basisState` — gauge transformations act on the coefficients by
+  `LGT.PEPS.rowGaugeOp`.
+* `LGT.PEPS.basisState_mem_physical_iff` — a vector is physical exactly when its
+  coefficients are invariant under every `LGT.PEPS.rowGaugeOp`.
 -/
 
 open scoped TensorProduct
@@ -70,12 +70,6 @@ variable {X M : Type*} [AddCommGroup M] [Module ℂ M] (b : Module.Basis X ℂ M
 the basis vector `x` in the image of the basis vector `y`. -/
 noncomputable def basisMatrix (T : Module.End ℂ M) : Matrix X X ℂ :=
   fun x y ↦ b.repr (T (b y)) x
-
-/-- The matrix of an operator in a basis is column finite. -/
-theorem rowFinite_transpose_basisMatrix (T : Module.End ℂ M) :
-    RowFinite (basisMatrix b T).transpose :=
-  fun y ↦ (b.repr (T (b y))).support.finite_toSet.subset fun _ hx ↦
-    Finsupp.mem_support_iff.mpr hx
 
 theorem repr_apply_eq_finsum_basisMatrix (T : Module.End ℂ M) (ψ : M) (x : X) :
     b.repr (T ψ) x = ∑ᶠ y, basisMatrix b T x y * b.repr ψ y := by
@@ -178,13 +172,6 @@ noncomputable def basisState (Ψ : ((v : V) → P v) → ((e : E) → K e) → �
     (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e) :=
   (productBasis bM bL).repr.symm (Finsupp.ofSupportFinite (fun q ↦ Ψ q.1 q.2) h)
 
-/-- The vector of the state space `(⨂ v, P v →₀ ℂ) ⊗ (⨂ e, K e →₀ ℂ)` with the coefficients `Ψ` in
-the basis of the states `|σ, τ⟩`. -/
-noncomputable def toState (Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ)
-    (h : (support fun q : ((v : V) → P v) × ((e : E) → K e) ↦ Ψ q.1 q.2).Finite) :
-    (⨂[ℂ] v, (P v →₀ ℂ)) ⊗[ℂ] (⨂[ℂ] e, (K e →₀ ℂ)) :=
-  basisState (fun _ ↦ Finsupp.basisSingleOne) (fun _ ↦ Finsupp.basisSingleOne) Ψ h
-
 variable {Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ}
   (h : (support fun q : ((v : V) → P v) × ((e : E) → K e) ↦ Ψ q.1 q.2).Finite)
 
@@ -202,14 +189,6 @@ theorem basisState_eq_zero_iff : basisState bM bL Ψ h = 0 ↔ Ψ = 0 := by
     rw [repr_basisState bM bL h, h0, map_zero]
     rfl
 
-@[simp]
-theorem repr_toState (σ : (v : V) → P v) (τ : (e : E) → K e) :
-    (tensorBasisBasis ℂ P K).repr (toState Ψ h) (σ, τ) = Ψ σ τ :=
-  repr_basisState _ _ h σ τ
-
-theorem toState_eq_zero_iff : toState Ψ h = 0 ↔ Ψ = 0 :=
-  basisState_eq_zero_iff _ _ h
-
 end Support
 
 /-! ### The gauge transformations of the lattice -/
@@ -219,8 +198,6 @@ section Gauge
 variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
   {P : V → Type*} {K : E → Type*} {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   {ρ : G →* Matrix n n ℂ}
-
-section Bases
 
 variable {MM : V → Type*} {ML : E → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
   [∀ e, AddCommGroup (ML e)] [∀ e, Module ℂ (ML e)] (bM : (v : V) → Module.Basis (P v) ℂ (MM v))
@@ -286,36 +263,6 @@ theorem basisState_mem_physical_iff {Ψ : ((v : V) → P v) → ((e : E) → K e
   · rw [← repr_gauge_basisState Λ bM bL link matter h, hk, repr_basisState]
   · refine (productBasis bM bL).repr.injective (Finsupp.ext fun q ↦ ?_)
     rw [repr_gauge_basisState Λ bM bL link matter h, hk, repr_basisState]
-
-end Bases
-
-variable (link : ∀ e, GaugeLink ρ (Module.End ℂ (K e →₀ ℂ)))
-  (matter : ∀ v, Matter ρ (Module.End ℂ (P v →₀ ℂ)))
-
-/-- **Gauge transformations act on the coefficients** of a vector of finitely supported wave
-functions by the matrices of the charges and of the left and right translations. Source:
-arXiv:1511.08426, `GaussOp`, lines 393–400. -/
-theorem repr_gauge_toState {Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ}
-    (h : (support fun q : ((v : V) → P v) × ((e : E) → K e) ↦ Ψ q.1 q.2).Finite) (k : V → G)
-    (σ : (v : V) → P v) (τ : (e : E) → K e) :
-    (tensorBasisBasis ℂ P K).repr
-        (((GaugeSystem.tensor Λ link matter).gauge k : Module.End ℂ _) (toState Ψ h)) (σ, τ) =
-      rowGaugeOp Λ (fun v g ↦ opMatrix ((matter v).charge g : Module.End ℂ (P v →₀ ℂ)))
-        (fun e g ↦ opMatrix ((link e).left g : Module.End ℂ (K e →₀ ℂ)))
-        (fun e g ↦ opMatrix ((link e).right g : Module.End ℂ (K e →₀ ℂ))) k Ψ σ τ :=
-  repr_gauge_basisState Λ _ _ link matter h k σ τ
-
-/-- **The physical states with given coefficients**: the vector with the coefficients `Ψ` is
-gauge invariant exactly when `Ψ` is invariant under every gauge transformation of the
-coefficients. Source: arXiv:1511.08426, `Lsym`, lines 341–345. -/
-theorem toState_mem_physical_iff {Ψ : ((v : V) → P v) → ((e : E) → K e) → ℂ}
-    (h : (support fun q : ((v : V) → P v) × ((e : E) → K e) ↦ Ψ q.1 q.2).Finite) :
-    toState Ψ h ∈ (GaugeSystem.tensor Λ link matter).physical ↔
-      ∀ k : V → G, rowGaugeOp Λ
-        (fun v g ↦ opMatrix ((matter v).charge g : Module.End ℂ (P v →₀ ℂ)))
-        (fun e g ↦ opMatrix ((link e).left g : Module.End ℂ (K e →₀ ℂ)))
-        (fun e g ↦ opMatrix ((link e).right g : Module.End ℂ (K e →₀ ℂ))) k Ψ = Ψ :=
-  basisState_mem_physical_iff Λ _ _ link matter h
 
 end Gauge
 

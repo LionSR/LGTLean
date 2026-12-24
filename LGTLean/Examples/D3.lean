@@ -150,10 +150,6 @@ variable {L : ℕ} [NeZero L]
 /-- The pure `D₃` gauge theory on the `L × L` square torus, links in the group-element basis. -/
 abbrev system := GroupElement.pureSystem (𝕜 := ℂ) rep (squareTorus L)
 
-/-- The character of the two-dimensional representation is a class function. -/
-theorem trace_rep_conj (g k : DihedralGroup 3) : (rep (k * g * k⁻¹)).trace = (rep g).trace := by
-  rw [map_mul, map_mul, Matrix.trace_mul_cycle, ← map_mul, ← map_mul, inv_mul_cancel, one_mul]
-
 /-- A Kogut–Susskind Hamiltonian of the pure `D₃` theory: on every link the electric operator of
 a class function `c`, and at every vertex the plaquette term with coupling `-β`. -/
 def couplings (c : DihedralGroup 3 → ℂ) (hc : ∀ g k, c (k * g * k⁻¹) = c g) (β : ℂ) :

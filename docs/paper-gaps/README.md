@@ -109,9 +109,8 @@ Notes:
   false when the far region of a link contains another link at the
   transformed end: a nonzero gauge-invariant state of the Klein four-group on
   two vertices joined by two links, with injective link tensors, violates both
-  conclusions, at the target of a link and, by the mirror image, at its source
-  (`Examples/PEPS/FarRegionCounterexample.lean`,
-  `Examples/PEPS/FarRegionCounterexampleSource.lean`). The source's
+  conclusions, at the target of a link and, with the links reversed, at its
+  source (`Examples/PEPS/FarRegionCounterexample.lean`). The source's
   "without loss of generality" (lines 872–876) removes such links from an
   injective region, which need not keep it injective. The corrected statements
   assume left and right injective link tensors (as the proof and the caption
@@ -131,8 +130,9 @@ Notes:
   limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
   arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized for a
-  bounded electric term commuting with the constraint: the eigenvalues of
-  `H₀ + H_E + V` in the low window are close, with multiplicities, to those of
+  bounded electric term commuting with the constraint: the low min–max levels of
+  `H₀ + H_E + V`, in finite dimension its eigenvalues in the low window with
+  multiplicities, are close to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
   The explicit mixed terms and an unbounded `H_E` are open.
@@ -162,6 +162,9 @@ Notes:
   for any group (`SU(2)` with all spins), the spanning statement for operators
   with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
   with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
+- `truncated_u1_protection.tex` (scope restriction, open): the protection of the
+  Gauss law of `U(1)` (2007.00668) is formalized for links with finitely many
+  flux states; the constants grow with the cutoff.
 - `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
   bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
   (a path of three levels has leakage `0.422` against the bound `0.354`), and
@@ -186,6 +189,10 @@ Notes:
 - `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
   line 789, the perturbed interval must have its margins around the eigenvalues
   in `I₀`, not around `I₀`.
+- `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
+  equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
+  case needs the roles exchanged; the proposition holds, with
+  `1 - ‖pq - p₀q₀‖² ≥ (1 - ‖p - p₀‖²)(1 - ‖q - q₀‖²)`.
 - `adhh15_local_observables.tex` (false-source, resolved): the theorem of
   1509.05386 on local observables under `νN + D̂` (line 838) fails with a
   constant independent of the volume, the form quoted by 2007.00668, for times
@@ -197,13 +204,13 @@ Notes:
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
-  with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
-  `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
-  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
-  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
-  sorted eigenvalues in that window, exactly `dim K` of them, are within
-  `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
-  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. A local
+  with the surviving pairs, and, for `‖V‖ ≤ v`, `4v ≤ λg`, by a Feshbach–Schur
+  bound in both directions: the min–max levels of `H_G + V` below `dim K` are
+  within `2v³/(λg)²` of those of `-(λ c)⁻¹ P V² P` on the gauge-invariant
+  subspace `K`, in any dimension; in finite dimension they are the eigenvalues
+  with `2|e| ≤ λg`, exactly `dim K` of them. The bosonic proposal is covered on
+  the sector of `N` atoms for hops of any amplitudes `t_k`, with
+  `v = Σ|t_k|(N+1)/2` and `g = 1`. A local
   Schrieffer–Wolff rotation gives an error per hop that does not depend on the
   lattice; the ground energies are then equal at every size for a `ℤ_m` Gauss
   law, and for bosons only an upper bound is proved at every size. The odd
@@ -217,8 +224,8 @@ Notes:
   with global bounds, and with bounds uniform in the size of the lattice (error
   per plaquette, multiplicities, gap per excited ancilla); one species on a
   whole lattice and non-commuting hops are open. With hop amplitudes
-  `κ₀/N₀` the bounds hold uniformly in
-  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  `t_k/N₀` the bounds hold uniformly in
+  `N₀` (`v = Σ|t_k|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
   carried to the atomic spectrum. The canonical transformation `eq:cantrans` is
@@ -263,10 +270,11 @@ Notes:
   equivalence with the fermionic theory is proved for the corrected sign,
   with the additive constant that the source drops.
 - `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
-  fermionic states of arXiv:1710.11013 and the probability density of the
-  gauge field are formalized for a finite group on a finite lattice; the
-  source treats compact groups with the Haar measure as well. The covariance
-  of the states in a background field holds for every group.
+  fermionic states of arXiv:1710.11013, the probability density of the gauge
+  field and the averages for Wilson loops and mesons are formalized for every
+  compact group with its Haar measure on a finite lattice. Electric operators
+  are formalized as convolutions with integrable functions; the electric energy
+  of the source is unbounded for an infinite group and is not covered.
 - `zbwc15_gaussian_vacuum.tex` (local correction, resolved): in Statement
   `th:gauss` of arXiv:1507.08837 the Gaussian state must have a nonzero vacuum
   amplitude; without it a Gaussian state such as `b†b†|Ω⟩` can carry charge.
@@ -274,7 +282,19 @@ Notes:
   matrix of the Gaussian map in arXiv:1710.11013 (lines 465–471) and
   arXiv:1507.08837 (`eq:Gaussian_map`) has `M_D + Γ_in`, not `M_D - Γ_in`, for
   the covariance matrices as defined there; the overlap formula of the first
-  source agrees with the corrected sign.
+  source agrees with the corrected sign. The momentum-space form is included.
+- `zbwc15_bcs_vacuum_amplitude.tex` (local correction, resolved): the pairing
+  function `g = β/α` of the BCS form of arXiv:1507.08837 (`BCSfuncs0`) needs a
+  nonzero vacuum amplitude, which can fail for a nonzero state with complex
+  parameters; the product form with `α` and `β` is proved without it.
+- `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
+  rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
+  must invert the electric field of the links that it reverses; with the printed
+  rule the Statement at line 1472 is false.
+- `zbwc15_translation_condition.tex` (false source, open): the condition `eqtau`
+  of arXiv:1507.08837 (lines 637–640) is not necessary for translation
+  invariance, and by a numerical computation the family of Statement
+  `th:Tmatrix` is not the most general one.
 - `zc17_translink_left_right.tex` (local correction, resolved): the source says
   that the invariance of the link operators under right transformations implies
   the invariance under left ones (line 136). This needs `D(G)` closed under
@@ -334,6 +354,12 @@ Notes:
   coefficients and both norm bounds on the remainder; the remainder as a sum of
   integrals is not stated. Trotter error with commutator scaling is proved with
   the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
+- `cstwz19_local_observables.tex` (scope restriction, open): the error of a
+  product formula on a local observable, `prop:pf-local-obs` of
+  arXiv:1912.08854, is replaced by a different volume-independent bound, for
+  any terms of finite strength, that tends to zero as `N^{-p}` in every
+  dimension but grows exponentially in time; the light cone Hamiltonian of the
+  source is not constructed.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with

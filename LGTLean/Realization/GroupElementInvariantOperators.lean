@@ -125,11 +125,12 @@ theorem matrixSystem_gauge_apply (k : V → G) (q q' : (E → G) × (∀ v, XM v
         ∏ v, ((matter v).charge (k v) : Module.End 𝕜 (XM v →₀ 𝕜))
           (Finsupp.single (q'.2 v) 1) (q.2 v)
       else 0 := by
-  unfold matrixSystem
+  unfold matrixSystem configurationSystem
   rw [GaugeSystem.coe_map_gauge]
   change LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E XM)
     ((system Λ matter).gauge k : Module.End 𝕜 _) q q' = _
   rw [LinearMap.toMatrixAlgEquiv_apply, system_gauge_configBasis, configBasis,
+    configurationBasis,
     Module.Basis.repr_reindex_apply, tensorBasisBasis, ← basisVecBasis_apply,
     show (Equiv.prodComm _ _).symm q = (q.2, q.1) from rfl,
     Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self, basisVecBasis,

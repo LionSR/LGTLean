@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PEPS.U1
 import LGTLean.Gauge.LinkMatter
-import LGTLean.Realization.AuxiliaryU1
+import LGTLean.Realization.AbelianFlux
 import LGTLean.States.PEPS.StateVector
 
 /-!
@@ -183,33 +183,34 @@ variable (α) in
 and integer fluxes on the links, for link weights with finite support. -/
 def integerVector (hβ : ∀ e, (support (β e)).Finite) :
     (⨂[ℂ] _ : V, (ℤ →₀ ℂ)) ⊗[ℂ] (⨂[ℂ] _ : E, (ℤ →₀ ℂ)) :=
-  toState (integerState Λ α β) (finite_support_integerState Λ hβ)
+  basisState (fun _ ↦ Finsupp.basisSingleOne) (fun _ ↦ Finsupp.basisSingleOne) (integerState Λ α β)
+    (finite_support_integerState Λ hβ)
 
 /-- **The untruncated `U(1)` state lies in the physical subspace** of the gauge system with the
 link of integer flux on every link and the integer charge on every vertex, for every gauge group
-with a character `χ`. Source: arXiv:1511.08426, `Lsym`, lines 341–345. -/
+with a character `χ`, such as `U(1)` itself with `Circle.toUnits`. Source: arXiv:1511.08426,
+`Lsym`, lines 341–345. -/
 theorem integerVector_mem_physical (hβ : ∀ e, (support (β e)).Finite) :
     integerVector Λ α hβ ∈ (GaugeSystem.tensor Λ (fun _ ↦ AbelianFlux.integerLink χ)
       (fun _ ↦ integerCharge χ)).physical := by
-  refine (toState_mem_physical_iff Λ _ _ _).mpr fun k ↦ ?_
-  have hQ : ∀ g, opMatrix ((integerCharge χ).charge g : Module.End ℂ (ℤ →₀ ℂ)) =
-      charMatrix χ id g := opMatrix_integerLink_right χ
-  simp only [hQ, opMatrix_integerLink_right, opMatrix_integerLink_left]
+  refine (basisState_mem_physical_iff Λ _ _ _ _ _).mpr fun k ↦ ?_
+  have hR : ∀ g, basisMatrix Finsupp.basisSingleOne
+      ((AbelianFlux.integerLink χ).right g : Module.End ℂ (ℤ →₀ ℂ)) = charMatrix χ id g :=
+    opMatrix_integerLink_right χ
+  have hL : ∀ g, basisMatrix Finsupp.basisSingleOne
+      ((AbelianFlux.integerLink χ).left g : Module.End ℂ (ℤ →₀ ℂ)) =
+        charMatrix χ (fun l ↦ -l) g := opMatrix_integerLink_left χ
+  have hQ : ∀ g, basisMatrix Finsupp.basisSingleOne
+      ((integerCharge χ).charge g : Module.End ℂ (ℤ →₀ ℂ)) = charMatrix χ id g := hR
+  simp only [hQ, hR, hL]
   exact integerState_invariant Λ α β χ k
-
-/-- The untruncated `U(1)` state for the gauge group `U(1)` itself, the unit circle. Source:
-arXiv:1511.08426, lines 336–345 and 443–444. -/
-theorem integerVector_mem_physical_circle (hβ : ∀ e, (support (β e)).Finite) :
-    integerVector Λ α hβ ∈ (GaugeSystem.tensor Λ (fun _ ↦ AuxiliaryU1.link)
-      (fun _ ↦ integerCharge Circle.toUnits)).physical :=
-  integerVector_mem_physical Λ Circle.toUnits hβ
 
 omit [DecidableEq E] in
 /-- **The untruncated `U(1)` state is a nonzero vector** if the weights of the configuration
 without flux and charge do not vanish. -/
 theorem integerVector_ne_zero (hβ : ∀ e, (support (β e)).Finite) (hβ0 : ∀ e, β e 0 ≠ 0)
     (hα0 : ∀ v, α v (fun _ ↦ 0) 0 ≠ 0) : integerVector Λ α hβ ≠ 0 :=
-  (toState_eq_zero_iff _).not.mpr (integerState_ne_zero Λ hβ0 hα0)
+  (basisState_eq_zero_iff _ _ _).not.mpr (integerState_ne_zero Λ hβ0 hα0)
 
 end Vector
 

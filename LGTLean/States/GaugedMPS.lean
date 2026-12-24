@@ -5,8 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.States.PEPS.Gauging
+import LGTLean.States.WordProducts
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Tensor.Defs
 
 /-!
 # Gauging a matrix product state with an on-site symmetry
@@ -152,18 +152,6 @@ theorem network_ringVertex (A : P → Matrix β β ℂ) (M : Fin (N + 1) → Mat
     ringVertex, endpointSiteEquiv_apply, ringLeft, ringRight, sub_add_cancel, finRotate_apply]
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ ↦ mul_comm _ _
-
-/-- A word of a family of matrices evaluates to the product of the list of its letters. -/
-theorem evalWord_eq_prod (K : P → Matrix β β ℂ) (w : List P) :
-    Kraus.evalWord K w = (w.map K).prod := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => rw [Kraus.evalWord_cons, ih, List.map_cons, List.prod_cons]
-
-theorem mpv_eq_trace_prod (A : P → Matrix β β ℂ) (σ : Fin (N + 1) → P) :
-    mpv A σ = (List.ofFn fun i ↦ A (σ i)).prod.trace := by
-  rw [mpv_eq, coeff_eq, evalWord_eq_prod, List.map_ofFn]
-  rfl
 
 /-- **The matrix product state is the network of the ring with identity bonds.** -/
 theorem network_ringVertex_one (A : P → Matrix β β ℂ) (σ : Fin (N + 1) → P) :

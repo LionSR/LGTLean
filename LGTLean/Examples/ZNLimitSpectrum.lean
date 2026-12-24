@@ -64,9 +64,8 @@ the convergence of eigenvectors and of the resolvents are not formalized. See
 
 The section `LGT.Compression` (the embedding along a map of basis sets, min–max values on
 finitely supported wave functions, Courant–Fischer on a finite basis, and the convergence of
-infima) states no gauge theory; it moves with the compressions of
-`LGTLean.Examples.PenaltyPlaquetteSector` and `LGTLean.Examples.ZNLimit`, next to
-`LGTLean.Realization.FinsuppOperator` or to QICLean, once their interface is settled.
+infima) states no gauge theory; it moves with `LGTLean.Realization.Compression` to QICLean, once
+its interface is settled.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`) and line 726 (`eq:abKS`).

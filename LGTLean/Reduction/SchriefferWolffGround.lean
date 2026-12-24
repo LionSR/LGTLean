@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.CommonEigenvector
-import LGTLean.Reduction.FeshbachConverse
+import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Reduction.SchriefferWolff
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 

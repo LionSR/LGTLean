@@ -241,7 +241,7 @@ theorem loopOn_occupiedLow (v : EuclideanSpace ℂ κ) :
 the Fock space, if `8 Σ_s |ε_s| ≤ Δ` and `ν` is an eigenvalue of `W_□ + W_□†`, then
 `H = H₀ + V` on the sector of one fermion of each species has an eigenvalue within
 `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν`. Source:
-arXiv:1303.5040v3, lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+arXiv:1303.5040v3, lines 1114–1139. -/
 theorem exists_eigenvalue_fockPlaquette {Δ : ℝ} (hΔ : 0 < Δ) (ε : σ → ℝ)
     (h8 : 8 * ∑ s, |ε s| ≤ Δ) {ν : ℝ} {v : EuclideanSpace ℂ κ} (hv : v ≠ 0)
     (hν : toEuclideanLin (plaquetteMatrix W + (plaquetteMatrix W)ᴴ) v = (ν : ℂ) • v) :
@@ -389,7 +389,7 @@ eigenvalues of `H = H₀ + V` on the sector decreasingly, `λ₀ ≥ ⋯ ≥ λ_
 plaquette `W_□ + W_□†` on `ℂ^κ` decreasingly, `ν₀ ≥ ⋯ ≥ ν_{|κ|-1}`. Then the `k`-th lowest
 eigenvalue `λ_{N-1-k}` of `H` lies within `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of
 `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν_k`. Source: arXiv:1303.5040v3,
-lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+lines 1114–1139. -/
 theorem abs_eigenvalues_fockPlaquette_sub_le (he : Function.Surjective e) {Δ : ℝ} (hΔ : 0 < Δ)
     (ε : σ → ℝ) (h8 : 8 * ∑ s, |ε s| ≤ Δ) {N : ℕ}
     (hN : Module.finrank ℂ (fockPlaquette e rest hW hWW).sector = N) {i : Fin N}

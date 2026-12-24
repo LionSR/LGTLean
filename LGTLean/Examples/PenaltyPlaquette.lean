@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattice
 import LGTLean.Realization.Boson
 import LGTLean.Reduction.GaussPenalty
+import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Plaquettes from a Gauss-law penalty: bosons on the links
@@ -41,12 +42,13 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760), 
 
 * `LGT.PenaltyPlaquette.inc` — the number of times a link meets a vertex.
 * `LGT.PenaltyPlaquette.gauss` — the sum Gauss law `G_n`.
+* `LGT.PenaltyPlaquette.HopFamily` — the hops of the proposal, with arbitrary amplitudes.
 
 ## Main results
 
 * `LGT.PenaltyPlaquette.shifts_hop` — a hop shifts the Gauss law by `inc p - inc q`.
-* `LGT.PenaltyPlaquette.secondOrder_eq` — the second-order term of a sum of hops between
-  neighbouring links is `-(2λ)⁻¹ P V² P`.
+* `LGT.PenaltyPlaquette.HopFamily.secondOrder_eq` — the second-order term of a sum of hops
+  between neighbouring links is `-(2λ)⁻¹ P V² P`.
 * `LGT.PenaltyPlaquette.isGaugeInvariant_plaquette`, `LGT.PenaltyPlaquette.isGaugeInvariant_back`
   — the plaquettes and the back-and-forth hops restore the Gauss law.
 -/
@@ -120,21 +122,111 @@ theorem sum_sq_shift {p q : E} {a b c : V} (hac : a ≠ c)
   simp only [h, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   norm_num
 
-/-- **The second-order term of the hops is `-(2λ)⁻¹ P V² P`**: for a family of hops
-`a†_{p k} a_{q k}` between links `p k`, `q k` meeting `a k, b k` and `b k, c k` with
-`a k ≠ c k`, and any operator `R` inverting the penalty on its eigenspace `2λ`. Source:
-arXiv:1503.02312, lines 1749–1760 and 1815–1834. -/
-theorem secondOrder_eq {κ : Type*} [Fintype κ] (Δ : V → ℂ) (lam : ℂ) (p q : κ → E)
-    (a b c : κ → V) (hpq : ∀ k, p k ≠ q k) (hac : ∀ k, a k ≠ c k)
+/-- **The hops of the proposal**: a family of hops `t_k a†_{p k} a_{q k}` between distinct links,
+closed under reversal with conjugate amplitudes, so that their sum is Hermitian, and each changing
+the Gauss law by a vector of squared length `2`. The last condition holds for links sharing one
+vertex (`LGT.PenaltyPlaquette.sum_sq_shift`), as in `LGT.PenaltyPlaquette.HopFamily.uniform`. The
+amplitudes may be complex and depend on the hop. Source: arXiv:1503.02312,
+`fig:Generation-of-plaquette` (lines 1815–1834). -/
+structure HopFamily (κ : Type*) where
+  /-- The link that receives the atom. -/
+  p : κ → E
+  /-- The link that gives the atom. -/
+  q : κ → E
+  /-- The amplitude of the hop. -/
+  amp : κ → ℂ
+  /-- The reversal of the hops. -/
+  rev : κ ≃ κ
+  /-- The two links are distinct. -/
+  ne (k : κ) : p k ≠ q k
+  /-- The reversed hop ends where the hop starts. -/
+  p_rev (k : κ) : p (rev k) = q k
+  /-- The reversed hop starts where the hop ends. -/
+  q_rev (k : κ) : q (rev k) = p k
+  /-- The reversed hop has the conjugate amplitude. -/
+  amp_rev (k : κ) : amp (rev k) = starRingEnd ℂ (amp k)
+  /-- A hop violates the Gauss law by a vector of squared length `2`. -/
+  sum_sq (k : κ) : ∑ v, (inc Λ v (p k) - inc Λ v (q k)) ^ 2 = 2
+
+namespace HopFamily
+
+variable {Λ} {κ : Type*}
+
+/-- **Hops of one real amplitude between links meeting `a k, b k` and `b k, c k`**, `a k ≠ c k`,
+closed under reversal: the hops of arXiv:1503.02312, `fig:Generation-of-plaquette`. -/
+@[simps]
+def uniform (κ₀ : ℝ) {p q : κ → E} {a b c : κ → V} (hpq : ∀ k, p k ≠ q k) (hac : ∀ k, a k ≠ c k)
     (hp : ∀ k v, inc Λ v (p k) = (if v = a k then 1 else 0) + (if v = b k then 1 else 0))
     (hq : ∀ k v, inc Λ v (q k) = (if v = b k then 1 else 0) + (if v = c k then 1 else 0))
-    (P R : Module.End ℂ (Fock E))
+    (σ : κ ≃ κ) (hσ : ∀ k, p (σ k) = q k ∧ q (σ k) = p k) : HopFamily Λ κ where
+  p := p
+  q := q
+  amp _ := κ₀
+  rev := σ
+  ne := hpq
+  p_rev k := (hσ k).1
+  q_rev k := (hσ k).2
+  amp_rev _ := (Complex.conj_ofReal κ₀).symm
+  sum_sq k := sum_sq_shift Λ (hac k) (hp k) (hq k)
+
+/-- The hops with all amplitudes multiplied by a real number `s`. -/
+@[simps]
+def scale (h : HopFamily Λ κ) (s : ℝ) : HopFamily Λ κ :=
+  { h with
+    amp := fun k ↦ s * h.amp k
+    amp_rev := fun k ↦ by simp [h.amp_rev] }
+
+variable [Fintype κ]
+
+section Weight
+
+omit [Fintype E] [DecidableEq E]
+
+/-- The total amplitude `Σ_k |t_k|` of the hops; `|κ₀| |κ|` for hops of one amplitude `κ₀`. -/
+noncomputable def weight (h : HopFamily Λ κ) : ℝ :=
+  ∑ k, ‖h.amp k‖
+
+theorem weight_nonneg (h : HopFamily Λ κ) : 0 ≤ h.weight :=
+  Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+
+theorem weight_scale (h : HopFamily Λ κ) (s : ℝ) : (h.scale s).weight = |s| * h.weight := by
+  simp [weight, Finset.mul_sum]
+
+/-- A sum weighted by the amplitudes is bounded by the total amplitude. -/
+theorem norm_sum_smul_le (h : HopFamily Λ κ) {F : Type*} [SeminormedAddCommGroup F]
+    [NormedSpace ℂ F] {f : κ → F} {B : ℝ} (hf : ∀ k, ‖f k‖ ≤ B) :
+    ‖∑ k, h.amp k • f k‖ ≤ h.weight * B := by
+  rw [weight, Finset.sum_mul]
+  refine norm_sum_le_of_le _ fun k _ ↦ ?_
+  rw [norm_smul]
+  exact mul_le_mul_of_nonneg_left (hf k) (norm_nonneg _)
+
+open scoped InnerProductSpace in
+/-- **A sum of operators over the hops is symmetric** when reversed hops have adjoint
+operators. -/
+theorem isSymmetric_sum_smul (h : HopFamily Λ κ) {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {Y : κ → Module.End ℂ F}
+    (hY : ∀ k x y, ⟪Y k x, y⟫_ℂ = ⟪x, Y (h.rev k) y⟫_ℂ) : (∑ k, h.amp k • Y k).IsSymmetric := by
+  intro x y
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, sum_inner, inner_sum, inner_smul_left,
+    inner_smul_right, hY, ← h.amp_rev]
+  exact Equiv.sum_comp h.rev fun k ↦ h.amp k * ⟪x, Y k y⟫_ℂ
+
+end Weight
+
+/-- **The second-order term of the hops is `-(2λ)⁻¹ P V² P`** on the Fock space, for
+`V = Σ_k t_k a†_{p k} a_{q k}` and any operator `R` inverting the penalty on its eigenspace `2λ`.
+Source: arXiv:1503.02312, lines 1749–1760 and 1815–1834. -/
+theorem secondOrder_eq (h : HopFamily Λ κ) (Δ : V → ℂ) (lam : ℂ) (P R : Module.End ℂ (Fock E))
     (hR : ∀ w, penalty (gauss Λ Δ) lam w = (lam * 2) • w → R w = (lam * 2)⁻¹ • w) {ψ : Fock E}
     (hψ : IsGaugeInvariant (gauss Λ Δ) ψ) :
-    -(P * (∑ k, cr (p k) * an (q k)) * R * (∑ k, cr (p k) * an (q k))) ψ =
-      -(lam * 2)⁻¹ • (P * (∑ k, cr (p k) * an (q k)) * (∑ k, cr (p k) * an (q k))) ψ :=
-  GaussPenalty.secondOrder_eq lam 2 (fun k ↦ shifts_hop Λ Δ (hpq k))
-    (fun k ↦ sum_sq_shift Λ (hac k) (hp k) (hq k)) P R hR hψ
+    -(P * (∑ k, h.amp k • (cr (h.p k) * an (h.q k))) * R *
+        (∑ k, h.amp k • (cr (h.p k) * an (h.q k)))) ψ =
+      -(lam * 2)⁻¹ • (P * (∑ k, h.amp k • (cr (h.p k) * an (h.q k))) *
+        (∑ k, h.amp k • (cr (h.p k) * an (h.q k)))) ψ :=
+  GaussPenalty.secondOrder_eq lam 2 (fun k ↦ (shifts_hop Λ Δ (h.ne k)).smul _) h.sum_sq P R hR hψ
+
+end HopFamily
 
 omit [Fintype V] in
 /-- **The plaquette restores the Gauss law**: around a plaquette with links `e₁` (between `a` and

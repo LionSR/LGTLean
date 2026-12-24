@@ -450,14 +450,6 @@ theorem card_flatOrbit_blockedTorus :
   rw [← GroupElement.finrank_quantumDoubleGroundSpace ℂ G (blockedTorus w h) blockedPlaquette,
     finrank_quantumDoubleGroundSpace_blockedTorus, Nat.card_congr (commutingPairClassEquiv G)]
 
-/-- For an abelian group the ground space on the blocked torus has dimension `|G|²`. -/
-theorem finrank_quantumDoubleGroundSpace_blockedTorus_of_comm (A : Type*) [CommGroup A]
-    [Fintype A] [DecidableEq A] :
-    Module.finrank ℂ (quantumDoubleGroundSpace ℂ A (blockedTorus w h) blockedPlaquette) =
-      Fintype.card A ^ 2 := by
-  rw [← map_ker_quantumDoubleKHamiltonian, LinearEquiv.finrank_map_eq,
-    finrank_ker_quantumDoubleKHamiltonian_of_commGroup]
-
 end Dimensions
 
 end QuantumDouble

@@ -19,7 +19,8 @@ otherwise; the terms need no bound.
 
 * If `exp (2 π i N) = 1`, that is, if the spectrum of `N` is integer, the constant is `π / 2`.
 * If different points of the spectrum of `N` are at a distance at least `Δ`, the constant is
-  `2 √3 / Δ`. This allows spectra that do not lie in a multiple of `ℤ`.
+  `π / (2 Δ)` (`CommutatorSolution.ofGap`; `CommutatorSolution.gap` is the same solution with the
+  larger constant `2 √3 / Δ`). This allows spectra that do not lie in a multiple of `ℤ`.
 
 Source: arXiv:1509.05386, lines 1247–1271 (integer spectrum, `N` a sum of commuting terms on
 single sites of a spin system or of a system of fermions).
@@ -29,12 +30,12 @@ This file mentions no gauge theory and belongs in QICLean.
 ## Main definitions
 
 * `ManyBody.IsLocallyGenerated` — the hypothesis on `N`.
-* `ManyBody.CommutatorSolution.periodic`, `ManyBody.CommutatorSolution.gap` — the two solutions.
+* `ManyBody.CommutatorSolution.periodic`, `ManyBody.CommutatorSolution.ofGap` — the two solutions.
 
 ## Main results
 
 * `ManyBody.isLocallyGenerated_sum` — sums of terms on single sites.
-* `ManyBody.CommutatorSolution.isStar_periodic`, `ManyBody.CommutatorSolution.isStar_gap`.
+* `ManyBody.CommutatorSolution.isStar_periodic`, `ManyBody.CommutatorSolution.isStar_ofGap`.
 -/
 
 namespace ManyBody
@@ -89,10 +90,11 @@ theorem isStar_periodic (hN : IsSelfAdjoint N)
     (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) : (periodic hN hper hloc hcl).IsStar :=
   ⟨fun X ↦ PeriodicAverage.star_average X hN, fun X ↦ PeriodicAverage.star_primitive X hN⟩
 
-/-- **The solution for a generator with the spectral gap `Δ`**, with the constant `2 √3 / Δ`. -/
-noncomputable def gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
-    (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
-    CommutatorSolution 𝔄 N (2 * √3 / Δ) where
+/-- **The solution for a generator with the spectral gap `Δ`**, with the constant `π / (2 Δ)`. -/
+noncomputable def ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ)
+    (hgap : GapAverage.HasGap N Δ) (hloc : IsLocallyGenerated 𝔄 N)
+    (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
+    CommutatorSolution 𝔄 N (Real.pi / (2 * Δ)) where
   diag := GapAverage.average hN hΔ
   prim := GapAverage.primitive hN hΔ
   nonneg := by positivity
@@ -100,7 +102,7 @@ noncomputable def gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : G
   diag_diag X := GapAverage.average_of_commute hN hΔ
     (GapAverage.commute_average_self hN hΔ X hgap).symm
   lie_prim X := GapAverage.lie_primitive hN hΔ X
-  norm_diag_le X := GapAverage.norm_average_le hN hΔ X
+  norm_diag_le X := GapAverage.norm_average_le hN hΔ X hgap
   norm_prim_le X := GapAverage.norm_primitive_le hN hΔ X
   diag_mem Z X hX := by
     obtain ⟨M, hM, h⟩ := hloc Z
@@ -109,9 +111,9 @@ noncomputable def gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : G
     obtain ⟨M, hM, h⟩ := hloc Z
     exact GapAverage.primitive_mem hN hΔ (hcl Z) hM hX (h M hM) (h X hX)
 
-theorem isStar_gap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
+theorem isStar_ofGap {Δ : ℝ} (hN : IsSelfAdjoint N) (hΔ : 0 < Δ) (hgap : GapAverage.HasGap N Δ)
     (hloc : IsLocallyGenerated 𝔄 N) (hcl : ∀ Z, IsClosed (𝔄.region Z : Set A)) :
-    (gap hN hΔ hgap hloc hcl).IsStar :=
+    (ofGap hN hΔ hgap hloc hcl).IsStar :=
   ⟨GapAverage.star_average hN hΔ, GapAverage.star_primitive hN hΔ⟩
 
 end CommutatorSolution

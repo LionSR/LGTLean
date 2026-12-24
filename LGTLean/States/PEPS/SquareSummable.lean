@@ -153,12 +153,6 @@ def gaugeUnitary : (V → G) →* RowFiniteUnitary (((v : V) → P v) × ((e : E
       rw [Pi.mul_apply, Pi.mul_apply, map_mul, map_mul]
       exact (hLR e _ _).symm.mul_mul_mul_comm _ _ |>.symm
 
-theorem gaugeUnitary_matrix_apply (k : V → G) (q q' : ((v : V) → P v) × ((e : E) → K e)) :
-    (gaugeUnitary Λ Q L R hLR k).matrix q q' =
-      (∏ v, (Q v (k v)).matrix (q.1 v) (q'.1 v)) *
-        ∏ e, finMul (L e (k (Λ.src e))).matrix (R e (k (Λ.dst e))).matrix (q.2 e) (q'.2 e) :=
-  rfl
-
 /-- **The unitary representation of the gauge group** `V → G` on the Hilbert space of the
 configurations of the matter and the links. Source: arXiv:1511.08426, `GaussOp`, lines 393–400. -/
 def gaugeL2 : (V → G) →* (ℓ²(((v : V) → P v) × ((e : E) → K e), ℂ) ≃ₗᵢ[ℂ]

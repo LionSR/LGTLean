@@ -300,10 +300,11 @@ theorem intervalIntegrable_smul_flow :
   ((continuous_id.sub continuous_const).smul (continuous_flow N X)).intervalIntegrable _ _
 
 /-- The commutator with `K`, as a continuous real-linear map. -/
-noncomputable def adCLM (K : A) : A →L[ℝ] A :=
-  ContinuousLinearMap.mul ℝ A K - (ContinuousLinearMap.mul ℝ A).flip K
+noncomputable def adCLM {B : Type*} [NormedRing B] [NormedAlgebra ℝ B] (K : B) : B →L[ℝ] B :=
+  ContinuousLinearMap.mul ℝ B K - (ContinuousLinearMap.mul ℝ B).flip K
 
-theorem adCLM_apply (K Y : A) : adCLM K Y = ⁅K, Y⁆ := rfl
+theorem adCLM_apply {B : Type*} [NormedRing B] [NormedAlgebra ℝ B] (K Y : B) :
+    adCLM K Y = ⁅K, Y⁆ := rfl
 
 /-- **`𝒟(X)` commutes with `N`.** -/
 theorem commute_average_self (hper : exp ((2 * π) • (Complex.I • N)) = 1) :
