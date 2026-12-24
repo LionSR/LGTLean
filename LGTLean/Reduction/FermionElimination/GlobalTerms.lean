@@ -24,7 +24,7 @@ The vacuum `Ω` of the modes of type II enters through `f_ℓ f_ℓ† Ω = Ω` 
 `f_ℓ Ω_II = 0`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–301), `mes0` and
-`mestr` (lines 303–316), Fig. 2a, 2d, 2e, and appendix B, lines 591–615.
+`mestr` (lines 303–316), Fig. 2a, 2d, 2e, and appendix B, lines 584–615.
 
 ## Main results
 
@@ -106,7 +106,7 @@ variable [DecidableEq E] {S : Type*} [Ring S] {P : E → S}
 /-- **The sign factor of a horizontal string in the bulk is `ξ_𝓜`**: for the order
 `h, v, h', v'` along the string of `L ≥ 1` links `hor (j + 1)` from `z_j` to `z_{j+1}`, the
 product of the operators `P` over the lists `xiLinks (hor (j + 1))` is `ξ_𝓜`. Source:
-arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr` (lines 312–316) and Fig. 2e. -/
+arXiv:1805.05347, `sgnfactors` (lines 250–253), `mestr` (lines 310–315) and Fig. 2e. -/
 theorem prod_xiLinks_horString (hP : IsParityFamily P) {hor up down : ℕ → E} {z : ℕ → V}
     {L : ℕ} (hL : L ≠ 0)
     (hz : ∀ j < L, Λ.src (hor (j + 1)) = z j ∧ Λ.dst (hor (j + 1)) = z (j + 1))
@@ -182,7 +182,7 @@ from `x₁` to `x₂`, `c` from `x₃` to `x₂` and `d` from `x₀` to `x₃`; 
 left link at `x₃`, `g`, `k` the left and lower link at `x₀`, and `m` the lower link at `x₁`
 (Fig. 1b, 2d). This is `LGT.FermionElimination.Setup.globalConj_plaquette_of_order` with
 `M₃ = [e, f]`; that statement also covers the plaquettes at the boundary. Source:
-arXiv:1805.05347, `HBtr`, lines 294–301, and lines 591–615. -/
+arXiv:1805.05347, `HBtr`, lines 294–301, and lines 584–615. -/
 theorem globalConj_plaquette {a b c d e f g k m : E} (hnd : [a, b, c, d, e, f, g, k, m].Nodup)
     {x₀ x₁ x₂ x₃ : V} (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)
     (hc : Λ.src c = x₃ ∧ Λ.dst c = x₂) (hd : Λ.src d = x₀ ∧ Λ.dst d = x₃) {B₁ B₂ : List E}
@@ -203,7 +203,7 @@ theorem globalConj_plaquette {a b c d e f g k m : E} (hnd : [a, b, c, d, e, f, g
 part of `HBtr`: under the hypotheses of `LGT.FermionElimination.Setup.globalConj_plaquette`,
 `Φ(Tr(U_d U_c W_b W_a)) Ω = ξ_p Tr(U_d U_c W_b W_a) Ω` (with `W = U†` this is the Hermitian
 conjugate of `Tr(U_a U_b U_c† U_d†)`). Source: arXiv:1805.05347, `HBtr`, lines 294–301, and
-lines 591–615. -/
+lines 584–615. -/
 theorem globalConj_plaquette_adjoint {a b c d e f g k m : E}
     (hnd : [a, b, c, d, e, f, g, k, m].Nodup) {x₀ x₁ x₂ x₃ : V}
     (ha : Λ.src a = x₀ ∧ Λ.dst a = x₁) (hb : Λ.src b = x₁ ∧ Λ.dst b = x₂)

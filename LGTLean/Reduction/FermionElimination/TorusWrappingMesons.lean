@@ -143,7 +143,7 @@ the torus and pass a link several times,
 `ξ_𝓜 = ∏_{0 ≤ j < N} P_{up j} P_{hor j} · P_{down 0} P_{down N}` as in
 `LGT.FermionElimination.Setup.globalConj_torusMeson`. The extra sign is `1` for `N ≤ L + 1`; in
 particular for `N = L` the string closes, `y = x`. An extension of the source, which does not
-discuss periodic boundary conditions. Source: arXiv:1805.05347, `Urtrans` and `sgnfactors`
+discuss strings around the torus. Source: arXiv:1805.05347, `Urtrans` and `sgnfactors`
 (lines 244–255), `mes0` and `mestr` (lines 303–316). -/
 theorem globalConj_torusWrapMeson {a b : ZMod L} {N : ℕ} (hN : N ≠ 0)
     {U : _ → Matrix k k R}
@@ -230,7 +230,7 @@ operators `P` of the links up from the row and of the links of the row: the two 
 `down 0` and `down L` of `ξ_𝓜` coincide and cancel. The coefficient differs from that of the
 contractible plaquettes, `1`.
 An extension of the source (line 304). Source: arXiv:1805.05347, `Urtrans` and `sgnfactors`
-(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 591–615). -/
+(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 584–615). -/
 theorem globalConj_torusWilsonLoop_hor {a b : ZMod L} {U : _ → Matrix k k R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j))
     {Ω : R} (hΩ : ∀ ℓ, S.ffDag ℓ * Ω = Ω) :
@@ -264,7 +264,7 @@ theorem globalConj_torusWilsonLoop_hor {a b : ZMod L} {U : _ → Matrix k k R}
 `Φ(Tr(U_1 ⋯ U_L)) Ω = -i^L ξ Tr(U_1 ⋯ U_L) Ω` with `ξ = ∏_{0 ≤ j < L} P_{left j} P_{down j}`,
 the operators `P` of the links to the left of the column and of the links of the column. An
 extension of the source (line 304). Source: arXiv:1805.05347, `Urtrans` and `sgnfactors`
-(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 591–615). -/
+(lines 244–255), `HBtr` (lines 294–302) and appendix B (lines 584–615). -/
 theorem globalConj_torusWilsonLoop_vert {a b : ZMod L} {U : _ → Matrix k k R}
     (hU : ∀ ℓ i j, IsLinkOp S.P ℓ (U ℓ i j) ∧ S.CommutesWithModes (U ℓ i j))
     {Ω : R} (hΩ : ∀ ℓ, S.ffDag ℓ * Ω = Ω) :

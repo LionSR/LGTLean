@@ -201,7 +201,7 @@ theorem alpha_ofReal (y z kx ky : ℝ) : alpha ℂ (y : ℂ) z kx ky = (alpha �
   ring
 
 /-- **For real `y` and `z` the energy vanishes at some momentum if and only if `α(0,0) = 0` or
-`α(π,0) = 0`.** Source: arXiv:1507.08837, lines 1064–1066. -/
+`α(π,0) = 0`.** Source: arXiv:1507.08837, lines 1066–1067. -/
 theorem energy_eq_zero_iff (t y z : ℝ) :
     (∃ kx ky, energy t y z kx ky = 0) ↔ alpha ℝ y z 0 0 = 0 ∨ alpha ℝ y z π 0 = 0 := by
   constructor

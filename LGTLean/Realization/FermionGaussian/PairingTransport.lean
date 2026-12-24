@@ -61,7 +61,7 @@ theorem mul_submatrix_one_of_forall_mem_range (ha' : Function.Injective a')
 
 /-- **A change of modes carries a pairing operator to the one with the transformed matrix**:
 `Λ(W) V = V' Λ(W)` if `N (T - Tᵀ) Nᵀ = T' - T'ᵀ`. Source: arXiv:1507.08837, `projrot`, lines
-498–532. -/
+479–486. -/
 theorem secondQ_mul_exp_pairingOf (ha' : Function.Injective a')
     (hW : ∀ i p, W i (a p) ≠ 0 → i ∈ Set.range a') {T : Matrix ι ι ℂ} {T' : Matrix ι' ι' ℂ}
     (h : W.submatrix a' a * (T - Tᵀ) * (W.submatrix a' a)ᵀ = T' - T'ᵀ) :
@@ -124,7 +124,7 @@ theorem secondQ_mul_emptyProj_of_forall_iff {S S' : Set n}
       simp [hj, hi]
 
 /-- **A unitary change of modes carries the bond projectors `V Ω V†` to each other.** Source:
-arXiv:1507.08837, `projrot`, lines 498–532. -/
+arXiv:1507.08837, `projrot`, lines 479–486. -/
 theorem secondQ_mul_bond (hU : Wᴴ * W = 1) (ha' : Function.Injective a')
     (hW : ∀ i j, W i j ≠ 0 → (i ∈ Set.range a' ↔ j ∈ Set.range a))
     {B : Matrix ι ι ℂ} {B' : Matrix ι' ι' ℂ}

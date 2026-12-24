@@ -24,7 +24,7 @@ These statements mention no gauge theory and move to QICLean with
 `LGTLean.Net.Trotter`.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: `Firstorder` and
-`Secondorder` (lines 532–557) and the counts of Appendix `App:error` (lines 1099–1182).
+`Secondorder` (lines 531–555) and the counts of Appendix `App:error` (lines 1099–1182).
 
 ## Main definitions
 
@@ -181,7 +181,7 @@ variable {grp r ν}
 
 /-- **The count with a uniform weight and degree**: if every weight is at most `κ` and every term
 is related to at most `Δ` terms, the count is at most `2 κ Δ² #T`. On a lattice of bounded degree
-this is the scaling with `𝒩_links` of `secondordertrott` (arXiv:1804.02082, lines 579–590). -/
+this is the scaling with `𝒩_links` of `secondordertrott` (arXiv:1804.02082, lines 579–587). -/
 theorem nestedCommutatorSum_le_of_degree {κ : ℝ} (hκ : 0 ≤ κ) {Δ : ℕ}
     (hν : ∀ a b c, ν a b c ≤ κ) (hΔ : ∀ a, (Finset.univ.filter (r a)).card ≤ Δ) :
     nestedCommutatorSum grp r ν ≤ 2 * κ * Δ ^ 2 * Fintype.card T := by
@@ -236,7 +236,7 @@ include hc hH
 parts `H_k = ∑_{grp a = k} f a` with contractive exponentials `e^{-iuH_k}` and let `f a` and `f b`
 commute unless `r a b`. If `‖[f a, f b]‖ ≤ ν a b` whenever `a` lies in an earlier part than `b`,
 then `‖𝒰(t) - 𝒰_N(t)‖ ≤ t²/(2N) ∑_a ∑_{b > a, r a b} ν a b`, for the parts applied in any order
-`σ`. This is `Firstorder` of arXiv:1804.02082 (lines 532–541), with every commutator replaced by
+`σ`. This is `Firstorder` of arXiv:1804.02082 (lines 531–540), with every commutator replaced by
 the sum of the local ones. -/
 theorem norm_exp_sub_trotter_le_of_local {ν : T → T → ℝ}
     (hν : ∀ a b, grp a < grp b → r a b → ‖⁅f a, f b⁆‖ ≤ ν a b) (σ : Equiv.Perm (Fin p)) (t : ℝ)

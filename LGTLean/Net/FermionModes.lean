@@ -19,7 +19,7 @@ steps of arXiv:1804.02082, lines 1104–1122, that mention no gauge theory; they
 with the product formulas of `Trotter.lean`.
 
 **Local fix (rewriting by `𝒰_W`):** the source reduces the gauge–matter terms to pure fermionic
-tunnelling by conjugation with the unitaries `𝒰_W` (lines 1104–1118). Here the same reduction is
+tunnelling by conjugation with the unitaries `𝒰_W` (lines 1104–1116). Here the same reduction is
 the unitary change of modes `φ_b = Σ_a W̄_{ab} ψ_a`, which needs only that the coefficients commute
 with one another, with their adjoints and with the fermions, and that `W† W = 1`. Documented in
 `docs/paper-gaps/bzfc18_trotter_constants.tex`.
@@ -44,7 +44,7 @@ namespace LGT
 /-- **The commutator of two fermion bilinears**: if `a₁` and `c₂` anticommute to `s`, `a₂` and
 `c₁` to `s'`, the creation operators `c₁, c₂` anticommute and so do the annihilation operators
 `a₁, a₂`, then `[c₁ a₁, c₂ a₂] = c₁ s a₂ - c₂ s' a₁`. This is the step from the four-fermion
-products to the tunnelling terms in arXiv:1804.02082, lines 1104–1118. -/
+products to the tunnelling terms in arXiv:1804.02082, lines 1104–1116. -/
 theorem mul_mul_sub_mul_mul_of_anticomm {R : Type*} [Ring R] {c₁ a₁ c₂ a₂ s s' : R}
     (h₁ : a₁ * c₂ + c₂ * a₁ = s) (h₂ : a₂ * c₁ + c₁ * a₂ = s') (hc : c₁ * c₂ + c₂ * c₁ = 0)
     (ha : a₁ * a₂ + a₂ * a₁ = 0) :

@@ -103,7 +103,7 @@ variable [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- **The Gaussian operator of a vertex** `A(x) = exp(Σ_{ij} T_{ij} a†_i a†_j)`, with `a†_i` the
 creation operators, physical and virtual, of the modes at `x`. Source: arXiv:1710.11013,
-lines 118–121; arXiv:1507.08837, `fst`, lines 122–130. -/
+lines 122–123; arXiv:1507.08837, `fst`, lines 129–137. -/
 def gaussianVertexOp (Λ : Lattice V E) (x : V)
     (T : Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ) :
     Module.End ℂ (Fock (Mode n r s)) :=
@@ -120,7 +120,7 @@ variable (Λ : Lattice V E) (Dm : ∀ x, G →* Matrix (n x) (n x) ℂ)
 
 /-- **The matrix `D̂_x(g)` of a group element on the modes at the vertex `x`**: `Dm x` on the
 physical modes, `Dout e` on the virtual modes of the links leaving `x` and `Din e` on those of the
-links entering `x`. Source: arXiv:1710.11013, lines 113–116. -/
+links entering `x`. Source: arXiv:1710.11013, lines 117–120. -/
 def vertexRep (x : V) (g : G) : Matrix (VertexMode n r s Λ x) (VertexMode n r s Λ x) ℂ :=
   (localMatrix (fun x ↦ Dm x g, fun e ↦ Dout e g, fun e ↦ Din e g)).submatrix Subtype.val
     Subtype.val

@@ -18,7 +18,7 @@ hops are closed under commutators:
 The number operator of a vertex is the dressed hop from the vertex to itself with `W = 1`, so its
 commutators are a special case. In a C*-algebra the Hermitian and the anti-Hermitian part of a
 dressed hop with a unitary matrix `W` have norm at most `d_U`, the number of components. These are
-the computations of arXiv:1804.02082, lines 1104–1136, for the gauge–matter terms.
+the computations of arXiv:1804.02082, lines 1104–1138, for the gauge–matter terms.
 
 Source: Bender, Zohar, Farace and Cirac, arXiv:1804.02082, `main.tex`: Appendix `App:error`
 (lines 1099–1182).
@@ -51,7 +51,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   {D : G →* Matrix n n 𝕜} {A : Type*} [Ring A] [Algebra 𝕜 A] (m : Matter D A)
 
 /-- **The number operator** `N = Σ_a ψ†_a ψ_a` of a matter site, summed over the components of
-the multiplet. The mass term of arXiv:1804.02082 is `M (-1)^x N(x)` (line 1131). -/
+the multiplet. The mass term of arXiv:1804.02082 is `M (-1)^x N(x)` (line 1128). -/
 def number : A :=
   ∑ a, m.ψdag a * m.ψ a
 
@@ -83,7 +83,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
 
 /-- **The dressed hop** `ψ†_x W ψ_y = Σ_{ab} ψ†_{x a} W_{ab} ψ_{y b}` with an arbitrary matrix
 `W` of operators. For the Wilson line of a path it is the fermionic hopping term; for
-`W = 1` the free tunnelling `ψ†_x · ψ_y` of arXiv:1804.02082, lines 1112–1118. -/
+`W = 1` the free tunnelling `ψ†_x · ψ_y` of arXiv:1804.02082, lines 1112–1113. -/
 def dressedHop (x : V) (W : Matrix n n 𝒜) (y : V) : 𝒜 :=
   S.jwCreation τ x ⬝ᵥ (W *ᵥ S.jwAnnihilation τ y)
 
@@ -103,7 +103,7 @@ theorem dressedHop_eq_sum {x y : V} {W : Matrix n n 𝒜}
 /-- **An algebra of coefficients** for the fermions: a subalgebra whose elements commute with one
 another and with every global fermion operator. With commuting link entries the entries of the
 Wilson lines lie in such an algebra; in the group-element basis it is spanned by the
-projections `|g⟩⟨g|` of the links (arXiv:1804.02082, lines 1104–1118, where the link
+projections `|g⟩⟨g|` of the links (arXiv:1804.02082, lines 1104–1116, where the link
 operators are moved through the fermions). -/
 structure IsCoefficientAlgebra (A : Subalgebra 𝕜 𝒜) : Prop where
   /-- The coefficients commute with one another. -/
@@ -143,7 +143,7 @@ theorem sum_mul_ite_anticomm_eq {A : Subalgebra 𝕜 𝒜} (hA : S.IsCoefficient
 coefficients in an algebra of coefficients and fermions satisfying the canonical
 anticommutation relations,
 `[ψ†_x W ψ_y, ψ†_{x'} W' ψ_{y'}] = δ_{y x'} ψ†_x W W' ψ_{y'} - δ_{y' x} ψ†_{x'} W' W ψ_y`.
-This is the computation of arXiv:1804.02082, lines 1104–1118: the commutator of two
+This is the computation of arXiv:1804.02082, lines 1104–1116: the commutator of two
 gauge–matter terms meeting at a vertex is a tunnelling term along the composed path. -/
 theorem lie_dressedHop_dressedHop (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     (hc : ∀ v, (S.matter v).IsCAR) {A : Subalgebra 𝕜 𝒜} (hA : S.IsCoefficientAlgebra τ A)
@@ -199,7 +199,7 @@ theorem lie_smul_add_smul (t t' s s' : 𝕜) (a a' b b' : 𝒜) :
 variable (S τ) in
 /-- **A dressed bond** `t ψ†_x W ψ_y + t' ψ†_y W' ψ_x`: a hop and its reverse. For the link
 variable `W = U_e`, `W' = U_e†` and `t' = t̄` it is the gauge–matter term
-`λ (ψ†_x U ψ_y + h.c.)` of arXiv:1804.02082, lines 1104–1106. -/
+`λ (ψ†_x U ψ_y + h.c.)` of arXiv:1804.02082, line 1109. -/
 def dressedBond (t t' : 𝕜) (x : V) (W W' : Matrix n n 𝒜) (y : V) : 𝒜 :=
   t • S.dressedHop τ x W y + t' • S.dressedHop τ y W' x
 
@@ -211,7 +211,7 @@ theorem dressedBond_comm (t t' : 𝕜) (x : V) (W W' : Matrix n n 𝒜) (y : V) 
 /-- **The commutator of two dressed bonds meeting at one vertex**: for bonds from `v` to `y` and
 from `v` to `z`, with `v, y, z` distinct,
 `[t A + t' A', s B + s' B'] = t' s ψ†_y W' X ψ_z - t s' ψ†_z X' W ψ_y`, a single tunnelling term
-from `y` to `z` along the path through `v` and its reverse. arXiv:1804.02082, lines 1104–1118;
+from `y` to `z` along the path through `v` and its reverse. arXiv:1804.02082, lines 1104–1116;
 the bonds `H_{GM,i}` and `H_{GM,j}` meeting at `x` give `ψ†_n(x + k_i) U† U ψ_n(x + k_j) - h.c.`.
 -/
 theorem lie_dressedBond_dressedBond (hτ : ∀ v, (S.matter v).IsJWString (τ v))
@@ -247,7 +247,7 @@ theorem matterEmb_number_eq_dressedHop (hτ : ∀ v, (S.matter v).IsJWString (τ
 
 /-- **The number operator of a vertex and a dressed bond**:
 `[N_v, t A + t' A'] = (δ_{vx} - δ_{vy}) (t A - t' A')` for the bond from `x` to `y` with
-coefficients in an algebra of coefficients. arXiv:1804.02082, lines 1125–1133. -/
+coefficients in an algebra of coefficients. arXiv:1804.02082, lines 1125–1131. -/
 theorem lie_matterEmb_number_dressedBond (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     (hc : ∀ v, (S.matter v).IsCAR) {A : Subalgebra 𝕜 𝒜} (hA : S.IsCoefficientAlgebra τ A)
     {W W' : Matrix n n 𝒜} (hW : ∀ a b, W a b ∈ A) (hW' : ∀ a b, W' a b ∈ A) (v x y : V)
@@ -307,7 +307,7 @@ theorem star_dressedHop (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwC
 omit [StarModule ℂ 𝒜] in
 /-- **The norm of the number operator of a vertex** is at most the number `d_U = #n` of
 components: each `ψ†_a ψ_a` is a projection. The mass term `M (-1)^x N(x)` of arXiv:1804.02082
-(line 1131) therefore has norm at most `|M| d_U`. -/
+(line 1128) therefore has norm at most `|M| d_U`. -/
 theorem norm_matterEmb_number_le (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     (hc : ∀ v, (S.matter v).IsCAR)
     (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a) (v : V) :
@@ -329,9 +329,9 @@ theorem norm_matterEmb_number_le (hτ : ∀ v, (S.matter v).IsJWString (τ v))
 anticommutation relations in a C*-algebra and a matrix `W` with `W† W = 1` and entries in a
 commutative star algebra of coefficients, `‖t ψ†_x W ψ_y ± t̄ ψ†_y W† ψ_x‖ ≤ |t| d_U` for `x ≠ y`,
 `d_U = #n` the dimension of the representation. With the sign `+` this is the norm
-`λ_{GM} d_U` of the gauge–matter term of a link, arXiv:1804.02082, line 1122; with the sign `-`,
+`λ_{GM} d_U` of the gauge–matter term of a link, arXiv:1804.02082, line 1123; with the sign `-`,
 multiplied by the mass difference `±2M` of the end points, it is the commutator `[H_M, H_GM(e)]`
-of lines 1125–1136. -/
+of lines 1125–1138. -/
 theorem norm_dressedBond_le (hτ : ∀ v, (S.matter v).IsJWString (τ v))
     (hc : ∀ v, (S.matter v).IsCAR)
     (hstar : ∀ x a, star (S.jwAnnihilation τ x a) = S.jwCreation τ x a)

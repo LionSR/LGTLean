@@ -56,7 +56,7 @@ link interactions" (line 304); the statements of this file are extensions of the
 
 Source: Zohar and Cirac, arXiv:1805.05347, `Urtrans` and `sgnfactors` (lines 244–255), `etadef`
 (line 267), `HBtr` (lines 294–302), `mes0` and `mestr` (lines 303–316), line 304, and appendix B,
-lines 591–615.
+lines 584–615.
 
 ## Main definitions
 
@@ -362,7 +362,7 @@ Majorana modes, the product `W` of `U e` over the steps along `e` followed forwa
 lists `xiLinks` of the links of `p`, `k = listCrossings`, `N` the length and `r` the number of
 steps taken backwards. This is `LGT.FermionElimination.Setup.globalConj_wilsonLoop` for lattice
 paths. Source: arXiv:1805.05347, `Urtrans` (lines 244–255), `HBtr` (lines 294–302), line 304, and
-appendix B, lines 591–615; an extension of the source. -/
+appendix B, lines 584–615; an extension of the source. -/
 theorem globalConj_trace_path {x : V} (p : Λ.Path x x) {U Urev : E → Matrix n n R}
     (hU : ∀ e a b, IsLinkOp S.P e (U e a b) ∧ S.CommutesWithModes (U e a b))
     (hUrev : ∀ e a b, IsLinkOp S.P e (Urev e a b) ∧ S.CommutesWithModes (Urev e a b))
@@ -459,7 +459,7 @@ modes, then for every closed path `p` of length `N`,
 `Φ(Tr W(p)) Ω = (-1)^k (-i)^N (-1)^r ξ Tr W(p) Ω` with `ξ` the product of the operators `P` over
 the lists `xiLinks` of the links of `p`, `k = listCrossings` and `r` the number of steps taken
 backwards. For the plaquette this is `HBtr`. Source: arXiv:1805.05347, `Urtrans`
-(lines 244–255), `HBtr` (lines 294–302), line 304, and appendix B, lines 591–615; an extension
+(lines 244–255), `HBtr` (lines 294–302), line 304, and appendix B, lines 584–615; an extension
 of the source. -/
 theorem globalConj_wilsonLoop_path {x : V} (p : Λ.Path x x)
     (hU : ∀ e a b, IsLinkOp S.P e (GS.U e a b) ∧ S.CommutesWithModes (GS.U e a b))

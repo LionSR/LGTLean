@@ -221,7 +221,7 @@ abbrev u1EliminationSetup (τ : ∀ v, AM v) (hτ : ∀ v, τ v * τ v = 1) (O :
 
 /-- **The transformed enlarged Hamiltonian**: the fermion elimination of arXiv:1805.05347 applied
 to `H_{U(N)}`, for any group `G`, in particular `SU(N)` for every `N`. Source:
-arXiv:1905.00652, lines 752–754 and 833, with arXiv:1805.05347, lines 275–302. -/
+arXiv:1905.00652, lines 752–754 and 833, with arXiv:1805.05347, lines 278–302. -/
 theorem u1Extension_globalConj_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fintype P]
     [Fintype H] (τ : ∀ v, AM v) (hJW : ∀ v, (GS.matter v).IsJWString (τ v))
     (hτc : ∀ v x, Commute (τ v) ((c v).charge x)) (O : LinkOrder Λ) (K : GS.KogutSusskind P H)

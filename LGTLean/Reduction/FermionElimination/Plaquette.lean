@@ -16,7 +16,7 @@ projecting the auxiliary modes of type II onto their vacuum `Ω_II`,
 `ξ_p = e^{iπ(E_a + E_b + E_e + E_f)}`, where `e` and `f` are the upper and the left link at the
 upper left corner of the plaquette (Fig. 2d).
 
-The derivation of the source (appendix B, lines 591–615) applies `Urtrans` to the four link
+The derivation of the source (appendix B, lines 584–615) applies `Urtrans` to the four link
 variables, observes that the Majorana modes of type I cancel in pairs and that the factors
 `i(1 - 2 f f†)` give one on the vacuum, and collects the sign factors. The statements below carry
 out these steps in any complex algebra, from `Urtrans` for the four links, the relations `PU` of
@@ -36,7 +36,7 @@ at `x₁`. By `sgnfactors`, `ξ_a = P_d P_g P_k P_m`, `ξ_b = P_a P_m`, `ξ_c = 
 `ξ_d = P_g P_k`. At a boundary a missing link carries `P = 1`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `HB` (line 107), `HBtr` (lines 294–301), Fig. 1b and
-Fig. 2d, and appendix B, lines 591–615.
+Fig. 2d, and appendix B, lines 584–615.
 
 ## Main results
 
@@ -185,7 +185,7 @@ open Matrix
 variable {ι n R : Type*} [Ring R]
 
 /-- `x` commutes with the operators `P` and with the entries of the link variables `U`, as the
-Majorana modes and the fermionic factors `1 - 2 f f†` do. Source: arXiv:1805.05347, lines 66–69
+Majorana modes and the fermionic factors `1 - 2 f f†` do. Source: arXiv:1805.05347, lines 66–68
 (the gauge field and the fermions act on different factors). -/
 def CommutesWithLinks (P : ι → R) (U : ι → Matrix n n R) (x : R) : Prop :=
   ∀ ℓ, Commute x (P ℓ) ∧ ∀ i j, Commute x (U ℓ i j)
@@ -264,7 +264,7 @@ link variables of the plaquette by `Urtrans`, then
 `Φ(Tr(U_a U_b V_c V_d)) Ω = ξ_p Tr(U_a U_b V_c V_d) Ω` with `ξ_p = P_a P_b P_e P_f`, for `V` the
 adjoint link variables (`V_ℓ = U_ℓ†` in the source) and `Ω` the vacuum of the modes of type II.
 The links are named as in the module docstring (Fig. 1b and 2d of the source), and `F_r` stands
-for `1 - 2 f_r f_r†`. Source: arXiv:1805.05347, `HBtr`, lines 294–301, and lines 591–615. -/
+for `1 - 2 f_r f_r†`. Source: arXiv:1805.05347, `HBtr`, lines 294–301, and lines 584–615. -/
 theorem plaquette_transform (Φ : R →+* R) {P : ι → R} (hP : IsParityFamily P)
     {a b c d e f g k m : ι} (hnd : [a, b, c, d, e, f, g, k, m].Nodup)
     {U V : ι → Matrix n n R} (hU : ∀ ℓ i j, IsLinkOp P ℓ (U ℓ i j))
@@ -324,7 +324,7 @@ theorem plaquette_transform (Φ : R →+* R) {P : ι → R} (hP : IsParityFamily
 /-- **The transformed Hermitian conjugate plaquette operator**, the `h.c.` part of `HBtr`: under
 the same hypotheses, now for the link variables of `Tr(U_d U_c V_b V_a)` (with `V = U†` this is
 `Tr(U_a U_b U_c† U_d†)†`), `Φ(Tr(U_d U_c V_b V_a)) Ω = ξ_p Tr(U_d U_c V_b V_a) Ω`. Source:
-arXiv:1805.05347, `HBtr`, lines 294–301, and lines 591–615. -/
+arXiv:1805.05347, `HBtr`, lines 294–301, and lines 584–615. -/
 theorem plaquette_adjoint_transform (Φ : R →+* R) {P : ι → R} (hP : IsParityFamily P)
     {a b c d e f g k m : ι} (hnd : [a, b, c, d, e, f, g, k, m].Nodup)
     {U V : ι → Matrix n n R} (hU : ∀ ℓ i j, IsLinkOp P ℓ (U ℓ i j))

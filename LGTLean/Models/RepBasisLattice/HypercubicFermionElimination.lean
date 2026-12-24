@@ -95,7 +95,7 @@ of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`, where `H̃` has the same 
 plaquette terms multiplied by `ξ_p` with coefficient `1`, and the hopping terms of the hard-core
 bosons `η = c ψ` with the factors `-i ξ_e` and `i ξ_e`. The operators `P_ℓ` are the signs of `z` in
 the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_eq_electric`).
-Source: arXiv:1805.05347, lines 275–302, for the square lattice, and line 457. -/
+Source: arXiv:1805.05347, lines 278–302, for the square lattice, and line 457. -/
 theorem globalConj_hypercubicHamiltonian {z : G} (hz : z * z = 1) (hDz : Dj z = -1) :
     letI S := fockEliminationSetup C (hypercubicTorus L δ) (hypercubicOrder L δ) hz
     S.globalConj (physEmb _ _ _
@@ -127,7 +127,7 @@ particular for `SU(3)` with three colours in `3 + 1` dimensions: with a qubit on
 the vacuum of the modes of type II, `𝒰 H' 𝒰† Ω = H̃' Ω`, where `H̃'` has the same electric and mass
 terms, and the plaquette and hopping terms are multiplied by the operators `Z` of the links of
 their path and by `ξ_p`, `∓ i ξ_e`, products of the operators `X`. Source: arXiv:1805.05347,
-lines 364–408, for the square lattice, and line 457. -/
+lines 364–411, for the square lattice, and line 457. -/
 theorem fockZ2_globalConj_hypercubicHamiltonian :
     letI S := fockZ2EliminationSetup C (hypercubicTorus L δ) (hypercubicOrder L δ)
     letI q := qubitSite ((Fin δ → ZMod L) × Fin δ)

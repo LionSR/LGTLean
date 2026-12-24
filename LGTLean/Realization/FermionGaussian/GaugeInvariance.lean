@@ -232,7 +232,7 @@ private theorem exists_charge_aux (s : n → ℤ) {v : Fock n} (hv : v ≠ 0) :
 
 end Basis
 
-/-- **The charges are integers.** Source: arXiv:1507.08837, line 1968. -/
+/-- **The charges are integers.** Source: arXiv:1507.08837, line 1967. -/
 theorem exists_int_of_charge (s : n → ℤ) {v : Fock n} (hv : v ≠ 0) {q : ℂ}
     (hq : chargeOp (fun i ↦ (s i : ℂ)) v = q • v) : ∃ z : ℤ, q = z := by
   let := modeOrder n

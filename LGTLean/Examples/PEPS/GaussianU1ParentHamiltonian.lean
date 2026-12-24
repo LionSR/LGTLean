@@ -145,8 +145,8 @@ theorem hasEigenvalue_parentHamiltonian_iff (T : Matrix (Fin 5) (Fin 4) ℂ) (z 
 variable {s : ZMod L × ZMod L → ℤˣ}
 
 /-- **The staggered state is a ground state of the parent Hamiltonian**, of energy zero, and the
-only one if `E(k) ≠ 0` for all momenta of the torus. Source: arXiv:1507.08837, line 725 and lines
-1064–1080. -/
+only one if `E(k) ≠ 0` for all momenta of the torus. Source: arXiv:1507.08837, lines 724 and
+946–950. -/
 theorem parentHamiltonian_state (h₁ : ∀ x, s (x + (1, 0)) = -s x)
     (h₂ : ∀ x, s (x + (0, 1)) = -s x) (T : Matrix (Fin 5) (Fin 4) ℂ) :
     ∃ w, (state s T).projectedState 1 = prodVec w 1 ∧ parentHamiltonian L T w = 0 ∧
@@ -223,7 +223,7 @@ theorem sign_sub_of_mem_nsmul (h₁ : ∀ x, s (x + (1, 0)) = -s x) (h₂ : ∀ 
     rw [← sub_sub, h4 v hv, ih hu, pow_succ, mul_neg_one, neg_mul]
 
 /-- **The parent Hamiltonian conserves the staggered charge** `Σ_x s(x) ψ†_x ψ_x`. Source:
-arXiv:1507.08837, lines 750–754. -/
+arXiv:1507.08837, lines 745–747. -/
 theorem commute_parentHamiltonian_charge (h₁ : ∀ x, s (x + (1, 0)) = -s x)
     (h₂ : ∀ x, s (x + (0, 1)) = -s x) (T : Matrix (Fin 5) (Fin 4) ℂ) (g : Circle) :
     Commute (parentHamiltonian L T)
@@ -386,7 +386,7 @@ theorem gap_parentHamiltonian (t : ℂ) (y z : ℝ) {E : ℂ} (hE : E ≠ 0)
 
 /-- **The intersection point `y = 1`, `z = 0`**: `α = 16 sin²k_x sin²k_y` and
 `β = 16t² sin k_x sin k_y (sin k_y - i sin k_x)`, so `E` vanishes on the lines `sin k_x = 0` and
-`sin k_y = 0`, and not only at the unpaired momenta. Source: arXiv:1507.08837, lines 1251–1259. -/
+`sin k_y = 0`, and not only at the unpaired momenta. Source: arXiv:1507.08837, lines 1244–1250. -/
 theorem bcs_intersectionPoint (t kx ky : ℂ) :
     bcsAlphaFun 1 0 kx ky = 16 * Complex.sin kx ^ 2 * Complex.sin ky ^ 2 ∧
       bcsBetaFun t 1 0 kx ky = 16 * t ^ 2 * Complex.sin kx * Complex.sin ky *
@@ -402,7 +402,7 @@ theorem bcs_intersectionPoint (t kx ky : ℂ) :
 
 /-- **For complex parameters the gap can close at a paired momentum only**: for `y = 0` and
 `z = e^{iπ/4}` the values `α₀` and `α_π` are not zero, and `E(π/2, π/2) = 0`. This refutes the claim
-of arXiv:1507.08837, lines 1068–1074, for complex `y, z`. -/
+of arXiv:1507.08837, lines 1066–1067, for complex `y, z`. -/
 theorem exists_bcsEnergyFun_eq_zero (t : ℂ) :
     bcsAlphaFun 0 (Complex.exp (Real.pi / 4 * Complex.I)) 0 0 ≠ 0 ∧
       bcsAlphaFun 0 (Complex.exp (Real.pi / 4 * Complex.I)) Real.pi 0 ≠ 0 ∧
