@@ -125,8 +125,8 @@ term is bounded, of finite range, and of relative size `g⁻⁴`; truncation is 
 compression and does not increase its norm. The general stability theorem with
 constants independent of the local dimension is formalized
 (`LGTLean/Reduction/ProductVacuum/`), and with it the target for `ℤ_N`, truncated
-`U(1)`, truncated `SU(2)`, and `SU(N)`, `U(N)` without truncation (Stage 16 of
-`plan.md`). Finite nonabelian groups are left.
+`U(1)`, truncated `SU(2)`, and `SU(N)`, `U(N)` without truncation, and for `SU(N)` with massive
+staggered fermions (Stage 16 of `plan.md`). Finite nonabelian groups are left.
 The result is known on paper in closely related forms (Osterwalder–Seiler for the
 Euclidean theory, Yarotsky for perturbed classical lattice systems).
 

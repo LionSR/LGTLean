@@ -2269,7 +2269,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Models/SU2Lattice/VacuumEnergy.lean`); the uniform gap for block-diagonal terms
   (`Net/SchriefferWolff/LocalBlocks.lean`)
 - [ ] the same at higher orders, for a degenerate local ground space and for `SU(2)` with dynamical
-  matter; a gap uniform in the volume for general terms; an inverse of the commutator with an
+  matter (its gap, uniform in the volume, is done in Stage 16); a gap uniform in the volume for general terms; an inverse of the commutator with an
   unbounded `H₀` in general position
 - [x] the exact Schrieffer–Wolff transformation in any complete normed algebra, without star, for
   any block-diagonal part `𝒟` and any bounded `L` with `δ(L X) = X - 𝒟(X)` for a closed derivation
@@ -2609,6 +2609,17 @@ Stage 16, started:
   Casimir and a central element acting by a number `≠ 1` (the mass gap without the last), when `c g⁴ ≥ 160 e N(d − 1)`; `U(N)`,
   `N ≥ 1`, when `g⁴ ≥ 320 e(d − 1)` (`Models/YangMills/{ElectricGap,StaticPotential,StrongCoupling,UnitaryStrongCoupling}.lean`)
 - [ ] values of the link gap for `SO(N)` and `Sp(N)`
+- [x] **the gap and the vacuum with dynamical fermions at strong coupling, uniform in the volume, without truncation of the
+  links**: for a compact group with a continuous unitary matrix representation of dimension `N` and link gap `c`, on every
+  finite lattice with plaquettes of at most four links and at most `z` links at a vertex, masses `m_x` of either sign,
+  `Δ ≤ a_e c`, `Δ ≤ |m_x|` and `80 e z v ≤ Δ`, where `N|β_p|, N|ε_e| ≤ v`: the self-adjoint Hamiltonian has a unique ground
+  state, gauge invariant, and the gap `Δ − 16 e z v` (`Models/YangMills/StaggeredMassGap.lean`,
+  `LGT.YangMills.massGap_massiveFermions`); the hypercubic torus and `SU(N)` with staggered fermions
+  (`massGap_staggered_hypercubicTorus`, `massGap_staggered_specialUnitary`). General matter with a gapped vertex energy:
+  `Models/YangMills/DynamicalMatter.lean`, `LGT.YangMills.IsWeaklyCoupled.hasGappedVacuum`; the fermion statistics enter through
+  exchange factors of the local states (`Reduction/ProductVacuum/{LocalOperators,DynamicalMatter}.lean`). The Hamiltonian
+  with fermions has a compact resolvent at every coupling (`Models/YangMills/FermionSpectrum.lean`)
+- [ ] the static potential with dynamical matter is bounded (screening), at every coupling
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple

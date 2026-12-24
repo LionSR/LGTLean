@@ -143,6 +143,7 @@ import LGTLean.Gauge.Forest
 import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
+import LGTLean.Gauge.HermitianCouplings
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
@@ -374,9 +375,11 @@ import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
+import LGTLean.Models.YangMills.DynamicalMatter
 import LGTLean.Models.YangMills.ElectricGap
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeReduction
@@ -396,6 +399,7 @@ import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
+import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
 import LGTLean.Models.YangMills.StaticFermions
 import LGTLean.Models.YangMills.StaticFermionsUnitary
