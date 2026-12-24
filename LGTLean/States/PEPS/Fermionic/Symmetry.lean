@@ -33,7 +33,7 @@ Rotations, translations and charge conjugations of one state are the case in whi
 agree. No assumption on `W` is needed; in applications it is unitary.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 184–265, 512–534,
-615–643 and 1472–1500.
+615–642 and 1472–1500.
 -/
 
 open Matrix

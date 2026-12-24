@@ -74,7 +74,7 @@ def modeKind (t : ℤˣ) (i : Fin 4) (σ : ℤˣ) : Fin 4 ⊕ Fin 4 :=
 
 /-- **The relabelling of the virtual modes**: the modes at the vertex `x` are listed as
 `a₁, …, a₄, b₁, …, b₄`, with the signs exchanged on one sublattice. In these coordinates the pairing
-matrices do not depend on the sublattice. Source: arXiv:1507.08837, lines 615–643 and 2328–2342. -/
+matrices do not depend on the sublattice. Source: arXiv:1507.08837, lines 615–642 and 2328–2342. -/
 def virtualModes (s : ZMod L × ZMod L → ℤˣ) :
     (ZMod L × ZMod L) × (Fin 4 ⊕ Fin 4) ≃
       (Σ _ : (ZMod L × ZMod L) × Bool, ℤˣ) ⊕ (Σ _ : (ZMod L × ZMod L) × Bool, ℤˣ) where

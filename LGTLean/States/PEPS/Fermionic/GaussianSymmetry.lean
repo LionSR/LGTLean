@@ -242,7 +242,7 @@ private theorem localMatrix_endMatrix_diagonalRep (b : Bool) (e : E)
 phases: the vertices and the links have to satisfy
 `T'_{πi,πj} - T'_{πj,πi} = η_i η_j (T_{ij} - T_{ji})`, and the images of the virtual modes at the
 source of a link have to carry the phase of these modes. Source: arXiv:1507.08837, lines 201–216,
-460–535 and 615–643. -/
+460–535 and 615–642. -/
 theorem isSymmetry_gaussian_monomial {π : Equiv.Perm (Mode n r s)} {η : Mode n r s → ℂ}
     (hη : ∀ i, star (η i) * η i = 1)
     (hv : ∀ i, modeVertex Λ' (π i) = φ.vertex (modeVertex Λ i))

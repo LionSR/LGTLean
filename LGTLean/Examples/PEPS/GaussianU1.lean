@@ -154,7 +154,7 @@ theorem density_eq {T : ∀ x, Matrix (VertexMode n r s Λ x) (VertexMode n r s 
 
 /-- **Permutations of the modes with phases as symmetries of Gaussian states with symmetry
 `U(1)`**, over an isomorphism of lattices and a homomorphism `α` of `U(1)`, such as the identity
-or the charge conjugation. Source: arXiv:1507.08837, lines 201–216, 460–535 and 615–643. -/
+or the charge conjugation. Source: arXiv:1507.08837, lines 201–216, 460–535 and 615–642. -/
 theorem isSymmetry_gaussian {Λ' : Lattice V E} {φ : Λ.Iso Λ'} {α : Circle →* Circle}
     {p₂ : ∀ x, n x → ℤ} {q₂ : ∀ e, r e → ℤ} {q₂' : ∀ e, s e → ℤ} {π : Equiv.Perm (Mode n r s)}
     {η : Mode n r s → ℂ} (hη : ∀ i, star (η i) * η i = 1)

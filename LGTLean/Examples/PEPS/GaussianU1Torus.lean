@@ -339,7 +339,7 @@ def signAut (ε : ℤˣ) : Circle ≃ₜ* Circle where
 /-- **Translations and charge conjugation are symmetries of the state on the torus, for every
 matrix `T`**: a translation that multiplies the staggering signs by `ε`, together with the exchange
 of the positive and the negative virtual modes and the charge conjugation of `U(1)` if `ε = -1`.
-Source: arXiv:1507.08837, lines 615–643, where `T` is restricted by `eqtau`. -/
+Source: arXiv:1507.08837, lines 615–642, where `T` is restricted by `eqtau`. -/
 theorem isSymmetry_translation {s : ZMod L × ZMod L → ℤˣ} {v : ZMod L × ZMod L} {ε : ℤˣ}
     (hs : ∀ x, s (x + v) = ε * s x) (T : Matrix (Fin 5) (Fin 4) ℂ) :
     IsSymmetry (squareTorusTranslation L v) ((signAut ε).toMulEquiv : Circle →* Circle)
