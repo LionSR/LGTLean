@@ -457,7 +457,7 @@ theorem openOrder_pathCoeff_topRight :
   obtain ⟨A, hn, h, h', hnd, hA⟩ := openOrder_after_topRight (m := m) (n := n)
   rw [LinkOrder.pathCoeff]
   change (-1 : ℂ) ^ listCrossings _ [_, _] * (-Complex.I) ^ 2 * (-1) ^ 1 = _
-  simp [listCrossings_two, openOrder_xiLinks, h, 
+  simp [listCrossings_two, openOrder_xiLinks, h,
     @List.count_eq_one_of_mem _ instBEqOfDecidableEq _ _ _ hnd hA]
 
 /-- The order at the four corners of a plaquette of the rectangle, in the form of

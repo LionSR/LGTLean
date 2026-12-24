@@ -279,7 +279,7 @@ theorem exists_linkEntry_of_gpeps_eq
     (r₁ := (restrictCut hR · 1)) (R := fun γ ↦ blocked Λ D A B _ (ρ 2) (restrictCut hR γ 2))
     (M := fun k ↦ linkEntry bg (B e₀ k)) (M' := fun k ↦ linkEntry bg (B' e₀ k))
     (T := blocked Λ D A B Rg)
-    (by simp [pg, ps, qg, qs]) (fun γ γ' h0 h1 ↦ funext fun p ↦ ?_) 
+    (by simp [pg, ps, qg, qs]) (fun γ γ' h0 h1 ↦ funext fun p ↦ ?_)
     (fun γ y ↦ restrictCut_update_of_not hR γ ps y 0 (hb _ 0 hg hsRg)) (fun _ _ h ↦ congrFun h qs)
     (fun γ x ↦ restrictCut_update_of_not hR γ pg x 1 (hb _ 1 hs hgRs)) (fun γ γ' y h ↦ ?_)
     hinjs hinjg (hγ₀ 2)
