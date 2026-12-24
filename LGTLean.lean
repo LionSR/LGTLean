@@ -1052,8 +1052,11 @@ import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
+import LGTLean.Net.CutoffFlow
+import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.FermionOneBody
 import LGTLean.Net.FixedProjection
+import LGTLean.Net.FlowConvergence
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
