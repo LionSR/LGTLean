@@ -1056,5 +1056,8 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.SmearedOperator
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
+import LGTLean.Realization.CompactIsotypic
+import LGTLean.States.PEPS.Fermionic.ElectricInsertion
