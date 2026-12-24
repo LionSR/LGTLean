@@ -1325,7 +1325,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `J†𝒢_Γ[O]J = |G|^{1-|Γ|} O`, the partial trace read as a compression
   (`LGT.GroupElement.gaugingMap_apply_eq_operatorGauging`, `ungauge_operatorGauging_tmul_vacuum`,
   `injOn_operatorGauging`; local fix `hvscv15_gauging_normalization.tex`)
-- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
+- [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
@@ -1376,7 +1376,7 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`uhat_mul_localOp_mul_gaugingMap`), under the source's hypotheses
 - [ ] move the ordered-product lemmas of `States/MPOGauging/Chain.lean` to QICLean; identify an
   exact `eq:Ldef` scalar with TNLean's `lSymbol`
-- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–113 and 257):
+- [x] the `ℤ₂` gauge–Higgs gauged state is the gauging map (1407.1025, lines 111–112 and 257):
   `LGT.Z2GaugeHiggs.gaugeAverage_eq_gaugingMap`, `gaugeAverage_vacuum_eq_gaugingMap`, and
   `cnot_gaugingMap_plus` (`G|+⟩^{⊗V}` is the toric code after the CNOT circuit)
 - [x] `Examples/PEPS/RegularGroup.lean` uses QICLean's `permOp`: `LGT.PEPS.leftRegular` beside
