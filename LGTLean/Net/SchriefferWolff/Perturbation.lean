@@ -437,15 +437,6 @@ theorem isOffDiag_generatorSum : IsOffDiag p₀ (generatorSum p₀ L V ε) := by
   obtain ⟨h2, h3, h4⟩ := setup hp hε
   exact isOffDiag_generatorSeries hκ hL h2 h3 h4
 
-/-- **Truncation of the generator**: the error after the order `N` is at most
-`(5 κ ‖ε V‖)^{N+1} / 2`. -/
-theorem norm_generatorSum_sub_sum_le (N : ℕ) :
-    ‖generatorSum p₀ L V ε - ∑ n ∈ range (N + 1), (ε : ℂ) ^ n • generatorCoeff p₀ L V n‖ ≤
-      (5 * κ * ‖V‖ * |ε|) ^ (N + 1) / 2 := by
-  obtain ⟨h2, h3, h4⟩ := setup hp hε
-  have := norm_generatorSeries_sub_sum_le hκ hL h2 h3 h4 N
-  rwa [Complex.norm_real, Real.norm_eq_abs] at this
-
 /-- The generator is antihermitian. Source: arXiv:1105.0675, `Sseries`, line 953. -/
 theorem star_generatorSum (hδ : IsSkewSymmetric δ) (hV : IsSelfAdjoint V) :
     star (generatorSum p₀ L V ε) = -generatorSum p₀ L V ε := by
@@ -568,17 +559,6 @@ theorem norm_effectivePerturbation_sub_second_order_le :
   simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
   exact h.trans_eq (by ring)
 
-/-- **Fourth order with error bound**: the error after the terms of the orders two, three and four
-is at most `(3125 / 8) κ⁴ ‖ε V‖⁵`. -/
-theorem norm_effectivePerturbation_sub_fourth_order_le :
-    ‖effectivePerturbation p₀ L V ε - ((ε : ℂ) • (p₀ * V * p₀) +
-        ((ε : ℂ) ^ 2 • effectiveCoeff p₀ L V 2 + (ε : ℂ) ^ 3 • effectiveCoeff p₀ L V 3 +
-          (ε : ℂ) ^ 4 • effectiveCoeff p₀ L V 4))‖ ≤ 3125 / 8 * κ ^ 4 * (|ε| * ‖V‖) ^ 5 := by
-  have h := norm_effectivePerturbation_sub_sum_le hp hL hκ hε 3
-  have h5 : effectiveCoeff p₀ L V 0 = 0 := effectiveCoeff_one V
-  simp only [sum_range_succ, sum_range_zero, h5, effectiveCoeff_one, smul_zero, zero_add] at h
-  exact h.trans_eq (by ring)
-
 end General
 
 /-! ### Elements of the algebra -/
@@ -678,10 +658,6 @@ theorem norm_perturbedProj_sub_le :
     (exp_generatorSum_conj_perturbedProj hH hV hs hΔ hL hκ hε)
     (by linarith [Real.pi_gt_three])]
   exact (Real.sin_le (norm_nonneg _)).trans h5
-
-theorem norm_perturbedProj_sub_lt_one :
-    ‖perturbedProj H₀ V s Δ ε - spectralProj s H₀‖ < 1 :=
-  (norm_perturbedProj_sub_le hH hV hs hΔ hL hκ hε).trans_lt (by linarith)
 
 /-- **The effective Hamiltonian of the direct rotation** is `p₀ H₀` plus the effective
 perturbation, so that the expansion `ManyBody.SchriefferWolff.hasSum_effectivePerturbation` and its
