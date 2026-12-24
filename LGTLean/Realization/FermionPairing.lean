@@ -472,7 +472,7 @@ by the representation `D`, the state `exp(Σ T_{ij} c†_i c†_j) |Ω⟩` trans
 if and only if `χ = 1` and `D(g) A D(g)ᵀ = A` for all `g`, with `A = T - Tᵀ`. A static charge is
 therefore impossible. -/
 theorem charge_gaussianState_eq_smul_iff (T : Matrix n n ℂ) (χ : G → ℂ) :
-    (∀ g, ((matter D).charge g : Module.End ℂ (Fock n)) (gaussianState T) =
+    (∀ g, secondQ (D g) (gaussianState T) =
         χ g • gaussianState T) ↔
       (∀ g, χ g = 1) ∧ ∀ g, D g * (T - Tᵀ) * (D g)ᵀ = T - Tᵀ := by
   rw [← forall_and]
@@ -482,7 +482,7 @@ theorem charge_gaussianState_eq_smul_iff (T : Matrix n n ℂ) (χ : G → ℂ) :
 `exp(Σ T_{ij} c†_i c†_j) |Ω⟩` is fixed by the action of `G` on the modes if and only if
 `D(g) T D(g)ᵀ = T` for all `g`. -/
 theorem charge_gaussianState_eq_iff {T : Matrix n n ℂ} (hT : Tᵀ = -T) :
-    (∀ g, ((matter D).charge g : Module.End ℂ (Fock n)) (gaussianState T) = gaussianState T) ↔
+    (∀ g, secondQ (D g) (gaussianState T) = gaussianState T) ↔
       ∀ g, D g * T * (D g)ᵀ = T := by
   refine forall_congr' fun g ↦ (secondQ_gaussianState_eq_iff (D g) T).trans ?_
   rw [hT, sub_neg_eq_add, Matrix.mul_add, Matrix.add_mul, ← two_smul ℂ, ← two_smul ℂ,

@@ -34,7 +34,7 @@ The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
 `longSWpaper_v5.tex`, `L0inv` (line 931), for the operator; Bhatia, Davis and McIntosh, Linear
-Algebra Appl. 52 (1983) 45, for the kernel and the constant.
+Algebra Appl. 52–53 (1983) 45, for the kernel and the constant.
 
 ## Main results
 

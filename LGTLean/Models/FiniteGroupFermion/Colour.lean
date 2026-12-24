@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FiniteGroupFermion.Digital
-import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionMatter
 
 /-!
 # The digital simulation with fermions in a representation of any dimension

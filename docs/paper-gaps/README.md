@@ -514,6 +514,10 @@ Notes:
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
   twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
   once, with the coefficient `z⁴/4`.
+- `zwbc16_wilson_line_rate.tex` (local-correction, resolved): the rate of decay of a long Wilson
+  line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
+  operator with the line, but the ratio of its leading eigenvalue to that of the row operator
+  without the line.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to

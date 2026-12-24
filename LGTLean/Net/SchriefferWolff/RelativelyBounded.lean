@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.SchriefferWolff.DomainConjugation
 import LGTLean.Net.SchriefferWolff.GraphNorm
 
 /-!
@@ -117,53 +118,16 @@ private theorem norm_add_le_of_orthogonal [CompleteSpace E] (hp : IsStarProjecti
   rw [h3, mul_pow, h4, mul_add, ← mul_pow, ← mul_pow]
   gcongr
 
-/-- **The Schrieffer–Wolff transformation of `T + V`.** The bounded operator `S` is antihermitian
-and block-off-diagonal, `K` is a symmetric operator on the domain of `T` that commutes with `p₀`,
-the unitary `e^S` maps the domain of `T` onto itself, `e^S (T + V) e^{-S} = T + K`, and both sums
-are self-adjoint on the domain of `T`. -/
+/-- **The Schrieffer–Wolff transformation of `T + V`** for two blocks: `e^S (T + V) e^{-S} = T + K`
+in the sense of `ManyBody.IsDomainConjugation`, with `S` block-off-diagonal and `K` commuting with
+`p₀`. -/
 structure IsBlockDiagonalization [CompleteSpace E] (T : E →ₗ.[ℂ] E) (p₀ : E →L[ℂ] E)
-    (V : T.domain →ₗ[ℂ] E) (S : E →L[ℂ] E) (K : T.domain →ₗ[ℂ] E) : Prop where
-  /-- `S` is antihermitian. -/
-  star_eq : star S = -S
+    (V : T.domain →ₗ[ℂ] E) (S : E →L[ℂ] E) (K : T.domain →ₗ[ℂ] E) : Prop
+    extends IsDomainConjugation T V S K where
   /-- `S` is block-off-diagonal. -/
   isOffDiag : IsOffDiag p₀ S
-  /-- `e^S (T + V) e^{-S} = T + K`, with the domains. -/
-  mem_graph_iff {x y : E} : (x, y) ∈ (addOn T V).graph ↔
-    (NormedSpace.exp S x, NormedSpace.exp S y) ∈ (addOn T K).graph
-  /-- `K` is symmetric. -/
-  symm (x y : T.domain) : ⟪K x, y⟫_ℂ = ⟪(x : E), K y⟫_ℂ
   /-- `K` commutes with `p₀`. -/
   map_proj (x : T.domain) (hx : p₀ x ∈ T.domain) : K ⟨p₀ x, hx⟩ = p₀ (K x)
-  /-- `T + V` is self-adjoint. -/
-  isSelfAdjoint_perturbed : IsSelfAdjoint (addOn T V)
-  /-- `T + K` is self-adjoint. -/
-  isSelfAdjoint_effective : IsSelfAdjoint (addOn T K)
-
-namespace IsBlockDiagonalization
-
-variable [CompleteSpace E] {V K : T.domain →ₗ[ℂ] E} {S : E →L[ℂ] E}
-  (hS : IsBlockDiagonalization T p₀ V S K)
-include hS
-
-/-- `e^S` is unitary. -/
-theorem exp_mem_unitary : NormedSpace.exp S ∈ unitary (E →L[ℂ] E) :=
-  let _ : NormedAlgebra ℚ (E →L[ℂ] E) := NormedAlgebra.restrictScalars ℚ ℂ _
-  NormedSpace.exp_mem_unitary_of_mem_skewAdjoint hS.star_eq
-
-/-- `e^S` maps the domain of `T` onto itself. -/
-theorem exp_mem_domain_iff {x : E} : NormedSpace.exp S x ∈ T.domain ↔ x ∈ T.domain := by
-  constructor
-  · intro hx
-    have h1 := mem_graph_addOn_self K ⟨_, hx⟩
-    set w := T ⟨_, hx⟩ + K ⟨_, hx⟩
-    have h2 : NormedSpace.exp S (star (NormedSpace.exp S) w) = w := by
-      rw [← mul_apply_eq_comp, Unitary.mul_star_self_of_mem hS.exp_mem_unitary, one_apply_eq_self]
-    rw [← h2] at h1
-    exact (mem_graph_addOn.mp (hS.mem_graph_iff.mpr h1)).choose
-  · intro hx
-    exact (mem_graph_addOn.mp (hS.mem_graph_iff.mp (mem_graph_addOn_self V ⟨x, hx⟩))).choose
-
-end IsBlockDiagonalization
 
 namespace IsSpectralSeparation
 
@@ -766,8 +730,8 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
     refine ContinuousLinearMap.ext fun x ↦ ext_inner_left ℂ fun y ↦ ?_
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right, hSs y x,
       neg_apply, inner_neg_right]
-  refine ⟨onSpace S, K, ⟨hSstar, ho, fun {x y} ↦ ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩, hKsym,
-    fun x hx ↦ ?_, ?_, ?_⟩, (norm_onSpace_le S).trans hSn, hnorm (h.domainPinching s Y) hKn,
+  refine ⟨onSpace S, K, ⟨⟨hSstar, fun {x y} ↦ ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩, hKsym,
+    ?_, ?_⟩, ho, fun x hx ↦ ?_⟩, (norm_onSpace_le S).trans hSn, hnorm (h.domainPinching s Y) hKn,
     fun x hx ↦ ?_⟩
   · have h1 := mem_graph_addOn_of_smul_eq hs0 (V := ofRelBounded T c s V hV ha hb) hconj hxy
     rwa [onSpace_exp] at h1
@@ -778,8 +742,6 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
         (Commute.neg_left (Commute.refl _)), neg_add_cancel, NormedSpace.exp_zero,
         one_apply_eq_self]
     rwa [onSpace_exp, map_neg, h2, h2] at h1
-  · rw [hK, toDomainMap_apply, hproj, toDomainMap_apply,
-      h.domainPinching_domainProj hp.isIdempotentElem]
   · refine isSelfAdjoint_addOn_of_sub hT hs hb ?_ hV
     nlinarith
   · have hk : 2 * v * (r + Δ)⁻¹ < 1 := by
@@ -790,6 +752,8 @@ theorem exists_isBlockDiagonalization (hr : 0 ≤ r) (hΔ : 0 < Δ) {V : T.domai
     rw [mul_assoc (2 * v), ← mul_add]
     gcongr
     exact max_le_add_of_nonneg (norm_nonneg _) (by positivity)
+  · rw [hK, toDomainMap_apply, hproj, toDomainMap_apply,
+      h.domainPinching_domainProj hp.isIdempotentElem]
   · refine le_trans (le_of_eq (congrArg norm ?_)) (hnorm _ hK1 x)
     rw [hK, toDomainMap_apply, toDomainMap_apply]
     change _ = h.domainPinching s Y _ - h.domainPinching s _ _
@@ -914,16 +878,16 @@ theorem exists_isBlockDiagonalization_add (hr : 0 ≤ r) (hΔ : 0 < Δ) {V W : T
   subst hK'
   have h5 : ∀ x y : T.domain, ⟪K' x, y⟫_ℂ = ⟪(x : E), K' y⟫_ℂ := h1.symm
   have h6 : ∀ (x : T.domain) (hx : p₀ x ∈ T.domain), K' ⟨p₀ x, hx⟩ = p₀ (K' x) := h1.map_proj
-  refine ⟨S, K', ⟨h1.star_eq, h1.isOffDiag, fun {x y} ↦ ?_, fun x y ↦ ?_, fun x hx ↦ ?_, ?_, ?_⟩,
+  refine ⟨S, K', ⟨⟨h1.star_eq, fun {x y} ↦ ?_, fun x y ↦ ?_, ?_, ?_⟩, h1.isOffDiag, fun x hx ↦ ?_⟩,
     h2, h3, h4⟩
   · rw [← addOn_addOn V W, ← addOn_addOn V K']
     exact h1.mem_graph_iff
   · rw [LinearMap.add_apply, LinearMap.add_apply, inner_add_left, inner_add_right, hVs, h5]
-  · rw [LinearMap.add_apply, LinearMap.add_apply, map_add, hVp, h6]
   · rw [← addOn_addOn V W]
     exact h1.isSelfAdjoint_perturbed
   · rw [← addOn_addOn V K']
     exact h1.isSelfAdjoint_effective
+  · rw [LinearMap.add_apply, LinearMap.add_apply, map_add, hVp, h6]
 
 end IsSpectralSeparation
 
