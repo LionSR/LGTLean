@@ -1067,9 +1067,17 @@ Stage 9:
   inversion of the control's rotation that the source omits; without it a plaquette is measured in
   `ℤ_3 × ℤ_2` (`shiftGate_plaquette`, `exists_trace_plaquette_ne`); the magnetic, gauge–matter and
   electric terms (`docs/paper-gaps/bzfc18_d3_implementation.tex`)
+- [x] bounded local observables without a cutoff, first and second order, on every state in the
+  domain of the energy: only the moments of the charges in the light cone of the observable enter,
+  so for bounded moments the error is independent of the volume and polynomial in time
+  (`Net/CommutantPropagation.lean`, `Net/ProductFormula/LocalUnbounded.lean`,
+  `LocalChargeSteps.lean`, move to QICLean); lattice gauge theory with fermions
+  (`GaugeSystem.IsUnitary.norm_inner_lieStep_iterate_sub_le_volume`,
+  `norm_inner_strangStep_iterate_sub_le_volume`, `Reduction/Digital/UntruncatedLocalObservable.lean`)
+  with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [ ] the light cone of a product formula and the polynomial dependence on time of arXiv:1912.08854,
   `prop:pf-local-obs`; time-dependent Hamiltonians; unbounded parts at order greater
-  than two, and local observables for them; one bound for truncation, Trotter error and gauge
+  than two, on states and in local observables; one bound for truncation, Trotter error and gauge
   violation together
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):

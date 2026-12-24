@@ -188,6 +188,7 @@ import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.TruncatedLocalObservable
 import LGTLean.Models.FluxMatter.TruncatedSimulation
+import LGTLean.Models.FluxMatter.UntruncatedLocalObservable
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.FluxMatter.Z2FermionElimination
@@ -237,6 +238,7 @@ import LGTLean.Models.SU2Lattice.Trotter
 import LGTLean.Models.SU2Lattice.TruncatedLocalObservable
 import LGTLean.Models.SU2Lattice.TruncatedSimulation
 import LGTLean.Models.SU2Lattice.Untruncated
+import LGTLean.Models.SU2Lattice.UntruncatedLocalObservable
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
@@ -254,6 +256,7 @@ import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Net.BasisInner
+import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.FlowComparison
@@ -324,8 +327,10 @@ import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
 import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.ProductFormula.LocalChargeSteps
 import LGTLean.Net.ProductFormula.LocalObservable
 import LGTLean.Net.ProductFormula.LocalTerms
+import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.ProductFormula.MomentGrowth
 import LGTLean.Net.ProductFormula.Order
 import LGTLean.Net.ProductFormula.QuadraticCharges
@@ -489,6 +494,7 @@ import LGTLean.Reduction.Digital.TrotterSplitting
 import LGTLean.Reduction.Digital.TruncatedLocalObservable
 import LGTLean.Reduction.Digital.TruncatedSimulation
 import LGTLean.Reduction.Digital.UnitaryBond
+import LGTLean.Reduction.Digital.UntruncatedLocalObservable
 import LGTLean.Reduction.Digital.UntruncatedTrotter
 import LGTLean.Reduction.Digital.ZNFourier
 import LGTLean.Reduction.Digital.ZNGaugeMatter

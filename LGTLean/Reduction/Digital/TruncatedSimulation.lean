@@ -368,14 +368,13 @@ variable {k m : ℕ} (hc : S'.IsCutoffOf S b f (k + m)) {D₀ : E ⊕ V → Modu
   (hd : ∀ i j j', (∀ e, f e j ≤ k + m) → (∀ e, f e j' ≤ k + m) →
     Sum.elim qE qV i j = Sum.elim qE qV i j' + 1 →
       |F i (Sum.elim qE qV i j) - F i (Sum.elim qE qV i j')| ≤ d)
-  (hB : ∀ i, ∃ B, ∀ j, (∀ e, f e j ≤ k + m) → |F i (Sum.elim qE qV i j)| ≤ B)
   {K : Type*} [Fintype K] [DecidableEq K] (grpD : E ⊕ V → K) (grp : P ⊕ H → K)
   {W : K → UnitaryFlow ℓ²(κ, ℂ)}
   (hW : ∀ κ, IsGeneratedBy b (W κ) (∑ i with grpD i = κ, D₀ i +
     ∑ a with grp a = κ, fluxTerms S' τ plaq β hop t a))
   {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ) (hl : ∀ k, weight l k ≤ γ) {p : ℕ} (hp : 1 ≤ p)
   (hS : ∀ A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ), IsOrder (productFormula A l) (∑ k, A k) p)
-include hc hD hχ0 hχ hs hd0 hd hB hW hγ hl hp hS
+include hc hD hχ0 hχ hs hd0 hd hW hγ hl hp hS
 
 /-- **The error of a product formula for lattice gauge theory with truncated links.** Let `U'` be
 the unitary group of the Hamiltonian with link variables truncated at flux `Λ = k + m`, and `𝒮` a
@@ -395,7 +394,7 @@ theorem norm_formula_pow_truncated_le {U' : UnitaryFlow ℓ²(κ, ℂ)}
   have hT := h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU' hW
   refine hT.norm_sub_formula_pow_le (d := fun _ ↦ d) (g := s * χ) (δ := s * d) (fun _ ↦ hd0)
-    hd hB (fun a ↦ ?_) (fun a ↦ ?_) grpD grp hW hU' hγ hl hp hS T hN hx
+    hd (fun a ↦ ?_) (fun a ↦ ?_) grpD grp hW hU' hγ hl hp hS T hN hx
   · exact sum_not_disjoint_le plaq hop hT.nonneg hχ hχ0 hs a
   · rw [Finset.sum_const, nsmul_eq_mul]
     refine mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_trans (le_of_eq ?_) (hs a))) hd0
@@ -424,7 +423,7 @@ theorem norm_sub_formula_pow_le {U : UnitaryFlow ℓ²(κ, ℂ)}
     (fun e ↦ (sum_fluxTermsAt plaq β hop t e).symm.trans_le (le_of_eq_of_le
       (Finset.sum_congr (by ext a; simp [mem_fluxTermsAt_iff]) fun _ _ ↦ rfl) (hχ (.inl e)))) hx T
   have h2 := h.norm_formula_pow_truncated_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW hγ hl hp hS hU' T hN
+    hd0 hd grpD grp hW hγ hl hp hS hU' T hN
     fun e ↦ monotone_cutoffSpace (f e) (Nat.le_add_right k m) (hx e)
   rw [add_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
@@ -443,7 +442,7 @@ theorem norm_sub_formula_pow_le_of_le {U : UnitaryFlow ℓ²(κ, ℂ)}
         (1 / (p : ℝ)) ≤ N) {x : ℓ²(κ, ℂ)} (hx : ∀ e, x ∈ cutoffSpace fun q ↦ f e q ≤ k) :
     ‖U T x - (UnitaryFlow.formula W l (T / N) ^ N) x‖ ≤ ε * ‖x‖ := by
   refine (h.norm_sub_formula_pow_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW hγ hl hp hS hU T hN hx).trans
+    hd0 hd grpD grp hW hγ hl hp hS hU T hN hx).trans
       (mul_le_mul_of_nonneg_right ?_ (norm_nonneg x))
   have hsum : 0 ≤ ∑ a, fluxTermBound n β t a := Finset.sum_nonneg fun a _ ↦
     (h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD).nonneg a
@@ -481,7 +480,7 @@ theorem norm_sub_suzuki_pow_le_of_le
     rw [horder.count_eq, List.count_eq_one_of_mem (Finset.nodup_toList _)
       (Finset.mem_toList.mpr (Finset.mem_univ i))]
   refine h.norm_sub_formula_pow_le_of_le hf hqE hqV plaq β hop t hplaq hhop hne hc hD hχ0 hχ hs
-    hd0 hd hB grpD grp hW (γ := (7 / 3) ^ j) (by positivity)
+    hd0 hd grpD grp hW (γ := (7 / 3) ^ j) (by positivity)
     (fun i ↦ by simpa [hcount i] using weight_suzukiList_le order j i) (p := 2 * j + 2) (by omega)
     (fun A ↦ by simpa only [gen_eq_sum A horder] using isOrder_suzukiList A order j) hU hε hm hm'
     hN ?_ hx

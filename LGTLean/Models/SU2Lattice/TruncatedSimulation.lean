@@ -216,22 +216,6 @@ theorem abs_chargeEnergy_sub_le {N : ℕ} {d : ℝ} (hdE : |g2| * (2 * N + 1) / 
     push_cast
     congr 1; ring
 
-omit [DecidableEq E] [LinearOrder V] [Fintype V] [Fintype E] in
-/-- The electric and mass energies are bounded in the cutoff theory. -/
-theorem exists_chargeEnergy_le (N : ℕ) (i : E ⊕ V) :
-    ∃ B, ∀ q : (V → SiteLabel) × (E → LinkLabel), (∀ e, (q.2 e).1 ≤ N) →
-      |chargeEnergy g2 m i (charge V E i q)| ≤ B := by
-  rcases i with e | v
-  · refine ⟨∑ l ∈ Finset.range (N + 1), |g2 / 2 * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1))|,
-      fun q hq ↦ ?_⟩
-    simpa [chargeEnergy] using Finset.single_le_sum
-      (f := fun l : ℕ ↦ |g2 / 2 * ((l : ℝ) / 2 * ((l : ℝ) / 2 + 1))|) (fun _ _ ↦ abs_nonneg _)
-      (Finset.mem_range.2 (Nat.lt_succ_of_le (hq e)))
-  · refine ⟨|m v| * 2, fun q _ ↦ ?_⟩
-    simp only [chargeEnergy, Sum.elim_inr, abs_mul]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    rcases q.1 v with k | k | k <;> simp [fermionNumber]
-
 /-! ### The errors -/
 
 section Error
@@ -280,7 +264,7 @@ theorem norm_sub_formula_pow_le {l : List (ℝ × K)} {γ : ℝ} (hγ : 0 ≤ γ
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
     (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
-    (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW hγ hl hp hS hU T hN hx
+    grpD grp hW hγ hl hp hS hU T hN hx
 
 /-- **The cost of a digital simulation of `SU(2)` lattice gauge theory with error `ε`.** In the
 situation of `LGT.SU2Lattice.Untruncated.norm_sub_formula_pow_le`, let `𝒮` be Suzuki's formula of
@@ -306,7 +290,7 @@ theorem norm_sub_suzuki_pow_le_of_le {order : List K} (horder : order.Perm Finse
       (fun e ↦ (le_of_eq (by push_cast [Fintype.card_fin]; ring)).trans (hχE e)) hχV)
     (GaugeSystem.card_termSites_linkPath_le plaq hs hlen) hd0
     (fun i q q' hq _ ↦ abs_chargeEnergy_sub_le g2 m hdE hdV i q q' hq)
-    (exists_chargeEnergy_le g2 m (k + r)) grpD grp hW horder j hU hε hr hr' hN hN' hx
+    grpD grp hW horder j hU hε hr hr' hN hN' hx
 
 end Error
 
