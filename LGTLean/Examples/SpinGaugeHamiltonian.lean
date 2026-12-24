@@ -290,7 +290,8 @@ theorem wilsonLine_single : ∀ {x y : V} (p : Λ.Path x y), p.linkList.Nodup �
       · subst h; simp [Lattice.Path.flow, h0]
       · simp [Lattice.Path.flow, h]
     · rw [loopWeight, loopWeight, ← Finset.mul_prod_erase _ _ (Finset.mem_univ e),
-        ← Finset.mul_prod_erase _ (fun e' ↦ stepWeight ℓ ((Lattice.Path.forward e p).flow e') (l e'))
+        ← Finset.mul_prod_erase _
+          (fun e' ↦ stepWeight ℓ ((Lattice.Path.forward e p).flow e') (l e'))
           (Finset.mem_univ e), h0]
       have h3 : ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ ((Lattice.Path.forward e p).flow e')
           (l e') = ∏ e' ∈ Finset.univ.erase e, stepWeight ℓ (p.flow e') (l e') :=
@@ -429,7 +430,7 @@ theorem isDiagonalAddTerms_hamiltonian :
     simp only [loopTerm, LinearMap.smul_apply, map_smulₛₗ, RingHom.id_apply, Complex.conj_ofReal]
     rw [h]
 
-omit [Fintype P] in
+omit [Fintype V] [Fintype P] in
 /-- **The difference of a plaquette of the spin-gauge model and of compact QED**, as a form: it is
 bounded by the squares of the fluxes on the links of the plaquette. -/
 theorem norm_basisInner_loopTerm_sub_le (p : P) (x : (E → ℤ) →₀ ℂ) :
@@ -473,8 +474,10 @@ theorem norm_basisInner_loopTerm_sub_le (p : P) (x : (E → ℤ) →₀ ℂ) :
       exact one_sub_loopWeight_le hℓ hf (l - f)) x
   have h3 : loopTerm ℓ Λ plaq g p x -
       PureFlux.loopTerm 1 Λ plaq (fun _ ↦ ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ)) p x =
-      ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) • (((system ℓ Λ).wilsonLoop (plaq p).2 - raise f : Module.End ℂ ((E → ℤ) →₀ ℂ)) x +
-        ((system ℓ Λ).wilsonLoop (plaq p).2.reverse - lower f : Module.End ℂ ((E → ℤ) →₀ ℂ)) x) := by
+      ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ) •
+        (((system ℓ Λ).wilsonLoop (plaq p).2 - raise f : Module.End ℂ ((E → ℤ) →₀ ℂ)) x +
+          ((system ℓ Λ).wilsonLoop (plaq p).2.reverse - lower f :
+            Module.End ℂ ((E → ℤ) →₀ ℂ)) x) := by
     simp only [loopTerm, PureFlux.loopTerm, smul_eq_mul, mul_one, ← hfdef, LinearMap.smul_apply,
       LinearMap.add_apply, LinearMap.sub_apply, smul_add, smul_sub, Complex.star_def,
       Complex.conj_ofReal]
@@ -569,9 +572,9 @@ theorem _root_.LGT.StrongCoupling.PreservesFluxes.add_flow_mem {S : Set (E → �
     rcases hl' with rfl | rfl <;> simp at h3
   exact ⟨key _ (Or.inl rfl), key _ (Or.inr rfl)⟩
 
-omit [Fintype P] in
-/-- A set of fluxes that contains the final fluxes of all nonzero matrix elements is preserved by the
-plaquettes. -/
+omit [Fintype V] [Fintype P] in
+/-- A set of fluxes that contains the final fluxes of all nonzero matrix elements is preserved by
+the plaquettes. -/
 theorem loopTerm_mem_supported {S : Set (E → ℤ)}
     (hS : ∀ p, ∀ l ∈ S, (loopWeight ℓ (plaq p).2.flow l ≠ 0 → l + (plaq p).2.flow ∈ S) ∧
       (loopWeight ℓ (-(plaq p).2.flow) l ≠ 0 → l - (plaq p).2.flow ∈ S)) (p : P) :

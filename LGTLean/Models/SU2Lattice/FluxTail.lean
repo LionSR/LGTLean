@@ -22,6 +22,9 @@ At every coupling, for closed paths that use no link twice:
 * a gauge-invariant eigenvector `Ψ` with eigenvalue `t` has a part with `j_e > N/2` on a given link
   of norm at most `θ_{N+1}(t) ‖Ψ‖`
   (`LGT.SU2Lattice.Untruncated.norm_sub_starProjection_spin_le`);
+* the expectation value of a bounded operator `A` in `Ψ` changes by at most
+  `2 ‖A‖ √|R| θ_{N+1}(t) ‖Ψ‖²` when only the links of a region `R` are cut off
+  (`LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_region_le`);
 * the `k`-th eigenvalue at the cutoff `j_e ≤ N/2` on all links is at most
   `μ_k + |E| ((μ_k - E₀) θ_{N+1}² + 2 w θ_N θ_{N+1}) / (1 - |E| θ_{N+1}²)`
   (`LGT.SU2Lattice.Untruncated.minMaxValueOn_truncated_le_card`);
@@ -141,6 +144,30 @@ theorem norm_sub_starProjection_spin_le {Ψ : L2Closure 𝔟 (spinStates hD Λ m
       have := hm j hj
       rw [← hcost] at this
       linarith
+  simpa only [hcost] using h
+
+/-- **Local observables with a spin cutoff on the links of a region.** The expectation value of a
+bounded operator in a gauge-invariant eigenvector changes by at most
+`2 ‖A‖ √|R| ∏_{m ≤ j ≤ N} w / Δ_j(t - E₀) ‖Ψ‖²` when the links of the region `R` are cut off at
+`j_e ≤ N/2`. The bound does not depend on the volume. -/
+theorem norm_inner_sub_inner_region_le {Ψ : L2Closure 𝔟 (spinStates hD Λ matter)} {t : ℝ}
+    (hΨ : (Ψ, (t : ℂ) • Ψ) ∈ (physicalSpinOperator hD plaq g2 β matter bM).graph)
+    {m : ℕ} (N : ℕ) (hm : ∀ j ∈ Finset.Ico m (N + 1), 0 < spinCost g2 (4 * |β| * d) (t - E₀) j)
+    (R : Finset E) (A : ℓ²((∀ v, κM v) × (E → LinkLabel), ℂ) →L[ℂ]
+      ℓ²((∀ v, κM v) × (E → LinkLabel), ℂ)) :
+    let Φ := (cutoffSpace fun q : (∀ v, κM v) × (E → LinkLabel) ↦
+      ∀ e : R, (q.2 e).1 ≤ N).starProjection (Ψ : ℓ²((∀ v, κM v) × (E → LinkLabel), ℂ))
+    ‖inner ℂ (Ψ : ℓ²((∀ v, κM v) × (E → LinkLabel), ℂ)) (A Ψ) - inner ℂ Φ (A Φ)‖ ≤
+      2 * ‖A‖ * √R.card * (∏ j ∈ Finset.Ico m (N + 1),
+        4 * |β| * d / spinCost g2 (4 * |β| * d) (t - E₀) j) * ‖Ψ‖ ^ 2 := by
+  have hcost : ∀ j : ℕ, E₀ + (excludedEnergy g2 j - 2 * (4 * |β| * d)) - t =
+      spinCost g2 (4 * |β| * d) (t - E₀) j := fun j ↦ by rw [spinCost]; ring
+  have h := HasTailEnergy.norm_inner_sub_inner_starProjection_le
+    (fun e ↦ hasTailEnergy_spin (hD := hD) (β := β) (matter := matter) (bM := bM) hg hplaq hd e)
+    hΨ (m := m) N (fun j hj ↦ by
+      have := hm j hj
+      rw [← hcost] at this
+      linarith) R A
   simpa only [hcost] using h
 
 /-- **The error of the spin cutoff is proportional to the number of links**, with a factor that does

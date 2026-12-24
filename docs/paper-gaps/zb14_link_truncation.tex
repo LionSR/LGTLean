@@ -8,7 +8,7 @@
 
 \title{Truncated Links in Place of the Links of a Compact Group}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -57,6 +57,30 @@ the bounds are uniform in the cutoff; see
 \texttt{zcr16\_u1\_strong\_coupling\_gap.tex} and
 \texttt{zcr16\_su2\_mass\_gap\_confinement.tex}.
 
+\paragraph{Limit of a large cutoff (item 3).} On the periodic hypercubic lattice, in the sector
+without charges and at every coupling, the gap with the cutoff converges to that of the compact
+group; at strong coupling both are bounded below uniformly in the cutoff. This is
+\texttt{LGT.StrongCoupling.hypercubic\_gap\_window} for $U(1)$,
+\texttt{LGT.SU2Lattice.Untruncated.hypercubic\_gap\_truncated} for $SU(2)$, and
+\texttt{LGT.YangMills.hypercubic\_gap\_cutoff} for a compact group with a cutoff on the Casimir
+operator. On every finite lattice the cutoff that gives a prescribed error of an eigenvalue at
+fixed excitation energy grows at most like $\log|E|/\log\log|E|$ with the number $|E|$ of links
+(\texttt{LGT.StrongCoupling.exists\_card\_cutoff\_le} for $U(1)$).
+
+\paragraph{Matrix elements that depend on the flux (item 2).} Let $H$ be the Hamiltonian of compact
+QED on a finite lattice whose plaquettes use no link twice, $d$ the largest number of plaquettes at
+a link, and $H_\ell$ the spin-gauge Hamiltonian. For every finitely supported wave function $x$,
+\[
+  |\langle x,(H_\ell-H)x\rangle|\le\frac{4d}{g^4\,\ell(\ell+1)}\,
+  \Bigl\langle x,\tfrac{g^2}{2}\textstyle\sum_e E_e^2\,x\Bigr\rangle
+\]
+(\texttt{LGT.SpinGauge.abs\_re\_basisInner\_sub\_le}). Hence, at every coupling $g\ne0$ and on
+every set of fluxes that $H$ preserves, the eigenvalues and the gap of $H_\ell$ differ from those of
+$H$ by $O(\ell^{-2})$, and the projections onto the eigenvectors of an isolated group of lowest
+eigenvalues by $O(\ell^{-1})$ in norm (\texttt{LGT.SpinGauge.isBigO\_eigenvalue\_sub},
+\texttt{LGT.SpinGauge.isBigO\_gap\_sub}, \texttt{LGT.SpinGauge.isBigO\_spanProjection\_sub}, in
+\texttt{LGTLean/Examples/SpinGaugeLimit.lean}). The constants depend on the lattice.
+
 \section{Formal status}
 
 \texttt{LGT.AbelianFlux.cutoffLink} and
@@ -67,7 +91,12 @@ the bounds are uniform in the cutoff; see
 \texttt{LGT.SU2Lattice} and \texttt{LGT.SU2Chain} with $J_{\max}=\frac12$ are
 those of their sources, arXiv:1503.02312 and arXiv:1505.04441. Elimination: a
 statement cited for the compact group is proved on the untruncated link, or
-with bounds uniform in the cutoff. Open: the convergence of the spin-gauge
-model to compact QED as $\ell\to\infty$.
+with bounds uniform in the cutoff.
+
+Items 2 and 3 are dealt with for the eigenvalues and gaps of the pure theories on finite lattices.
+Open: item 1, since no theorem here transfers a change of variables that divides by the link
+variable from the compact group to a truncated link or back; statements about phases, which need
+bounds uniform in the volume as well as in the cutoff, away from strong coupling; and the models
+with $J_{\max}=\frac12$, which are studied at that cutoff only.
 
 \end{document}

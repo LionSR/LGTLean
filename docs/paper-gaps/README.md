@@ -75,7 +75,9 @@ Notes:
 - `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
   arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
   for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
-  exact or the bounds are uniform in it. Open: the spin-gauge model at large `ℓ`.
+  exact, the bounds are uniform in it, or the limit of a large cutoff is proved.
+  Open: changes of variables that divide by the link variable, phases away from
+  strong coupling, and the models at `J_max = 1/2`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups and, with the Haar measure, for every compact

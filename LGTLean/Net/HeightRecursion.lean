@@ -25,6 +25,13 @@ the norm of *all* other terms. This is too weak for a system of many sites, wher
 extensive. Here only the energy of the tails enters, and `LGTLean/Net/SiteTail.lean` bounds it from
 below by the ground energy of `H` plus the energy of one site minus a local constant.
 
+**Comparison.** The theorem of Tong, Albert, McClean, Preskill and Su, arXiv:2110.06942, lines
+1693–1705, bounds the tail of an eigenvector for a simple eigenvalue isolated by a gap `δ`, in terms
+of `δ` and of the mean of the height (in this library `LGTLean/Net/Leakage/Eigenstate.lean`). The
+couplings may there grow with the height, and no growth of the diagonal is used. Here no gap, no
+isolation and no mean are assumed; the hypothesis is instead that the energy `Λ n` of the tails
+passes `μ`, and the bound decreases faster than exponentially when `Λ` grows without bound.
+
 This file mentions no gauge theory and belongs in QICLean.
 -/
 
