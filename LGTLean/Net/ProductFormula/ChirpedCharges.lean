@@ -33,6 +33,12 @@ the change of the `g_i` and `G_v` by these terms, and `ν_a = 2 Σ_{a'} c_{a'}` 
 `a`. The bound contains neither the functions `f_i`, nor the values of the charges, nor the size of
 the system.
 
+**The common form.** The estimate is proved for an arbitrary rotation flow and an arbitrary bounded
+operator `K` that commutes with it and with `ω`: it suffices that `[Σ_a T_a, K]` is a sum of parts
+that the rotations multiply by phases (`ManyBody.norm_conj_chirped_shift_sub_le`). The case of
+projections that are not functions of the configuration is treated in
+`LGTLean.Net.ProductFormula.ChirpedProjections`.
+
 **Weights.** For a colouring `χ` of the charges with `N` colours, injective on every `Z_a`, one can
 take `w_v = (r + 1)^{χ(v)}` and `μ = (r + 1)^N` (`ManyBody.abs_sum_pow_mul_mem_Icc`). This gives
 one set of weights for all energies and all terms with a given range `r` and connected supports of a
@@ -167,6 +173,88 @@ theorem IsDiagonalAddTerms.add_terms {ω : κ → ℝ} (h : IsDiagonalAddTerms b
   bounded := by rintro (i | j); exacts [h.bounded i, hW j]
   symm := by rintro (i | j); exacts [h.symm i, hs j]
 
+/-- **Conservation of an operator under steps with an unbounded energy, interlaced with rotations of
+linearly growing angle**, for the Hamiltonian `H = Σ_i f_i(g_i) + Σ_a T_a` with integer functions
+`g_i` of the configuration, arbitrary functions `f_i` and symmetric terms of norm at most `c_a`. Let
+the rotations `R(θ) = e^{-iθN}` commute with the conserved operator `K`, let both commute with the
+functions of the `g_i`, and let `[Σ_a T_a, K] = Σ_p C_p` be a sum of shifts:
+* `C_p` changes every `g_i` by a fixed number `d_{p,i}`;
+* `R(-θ) C_p R(θ) = e^{iθ m_p} C_p` with `1 ≤ |m_p| ≤ μ`.
+
+Let the terms outside `rel p` commute with `C_p` and preserve the `g_i` that `C_p` changes. Then the
+circuit `𝒞` of `n ≥ 1` steps `e^{-iτH}`, the step `k` followed by `R(2π (2k + 1) / (4 μ n))`,
+satisfies with `t = n τ` and `ν_p = 2 Σ_{a ∈ rel p} c_a`
+`‖𝒞* K 𝒞 - K‖ ≤ Σ_p ‖C_p‖ (√(|t| |τ| (1 + 2 μ (1 + ln n))) (1 + ν_p |t|) + ν_p |t| |τ| / 2)`.
+The operators `N` and `K` need not be functions of the configuration: for the generators of an
+abelian gauge group they are (`ManyBody.norm_conj_chirped_charge_sub_le`), for the projections of a
+nonabelian one they are not (`LGTLean.Net.ProductFormula.ChirpedProjections`). -/
+theorem norm_conj_chirped_shift_sub_le
+    (hH : IsDiagonalAddTerms b H (fun k ↦ ∑ i, f i (g i k)) T c)
+    {R : UnitaryFlow ℓ²(κ, ℂ)} {K : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)}
+    (hRg : ∀ (φ : (I → ℤ) → ℝ) (s t : ℝ),
+      Commute ((diagonalFlow fun k ↦ φ fun i ↦ g i k).toCLM s) (R.toCLM t))
+    (hKg : ∀ (φ : (I → ℤ) → ℝ) (s : ℝ),
+      Commute ((diagonalFlow fun k ↦ φ fun i ↦ g i k).toCLM s) K)
+    (hRK : ∀ s, Commute (R.toCLM s) K) {β : Type*} [Fintype β]
+    {C : β → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} (hC : ∑ a, ⁅extendL2 b (T a), K⁆ = ∑ p, C p)
+    {d : β → I → ℤ}
+    (hd : ∀ p k j, C p (toL2 b (b k)) j ≠ 0 → ∀ i, g i j = g i k + d p i)
+    {m : β → ℝ} (hm : ∀ p t, R.conj t (C p) = Complex.exp (Complex.I * (t * m p : ℝ)) • C p)
+    {μ : ℝ} (hmμ : ∀ p, |m p| ∈ Set.Icc 1 μ) {rel : β → Finset ι}
+    (hfar : ∀ p, ∀ a ∉ rel p, Commute (extendL2 b (T a)) (C p))
+    (hfarg : ∀ p, ∀ a ∉ rel p, ∀ i, d p i ≠ 0 → ∀ k j, b.repr (T a (b k)) j ≠ 0 → g i j = g i k)
+    {U : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U H) {n : ℕ} (hn : 0 < n) (τ : ℝ) :
+    ‖conjIsometry (chirpedCircuit R U μ τ n) K - K‖ ≤
+      ∑ p, ‖C p‖ * (√(|n * τ| * |τ| * (1 + 2 * μ * (1 + Real.log n))) *
+          (1 + 2 * (∑ a ∈ rel p, c a) * |n * τ|) +
+        2 * (∑ a ∈ rel p, c a) * |n * τ| * |τ| / 2) := by
+  set ω : κ → ℝ := fun k ↦ ∑ i, f i (g i k) with hω
+  let S : ι → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun a ↦ extendL2 b (T a)
+  have hSe : ∀ a k j, S a (toL2 b (b k)) j = b.repr (T a (b k)) j := fun a k j ↦ by
+    rw [show S a (toL2 b (b k)) = toL2 b (T a (b k)) from extendL2_toL2 (hH.bounded a) _,
+      toL2_apply]
+  -- the evolution
+  have hsum := hH.isL2Bounded_sum univ
+  have hWs := hH.isSymmetric_sum univ
+  have hWS : extendL2 b (∑ a, T a) = ∑ a, S a := extendL2_sum univ fun a _ ↦ hH.bounded a
+  have hWs' : ((∑ a, S a : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) : ℓ²(κ, ℂ) →ₗ[ℂ] ℓ²(κ, ℂ)).IsSymmetric := by
+    rw [← hWS]; exact hWs
+  have hU' : U = (diagonalFlow ω).perturb (∑ a, S a) hWs' := by
+    rw [hU.eq_perturb (ω := ω) (A := ∑ a, T a) hH.apply_basis' hsum hWs]
+    congr 1
+  -- the change of the energy
+  let Δ : β → κ → ℝ := fun p k ↦ ∑ i, (f i (g i k) - f i (g i k + d p i))
+  have hΔ : ∀ p k j, C p (toL2 b (b k)) j ≠ 0 → ω j - ω k = -Δ p k := fun p k j hj ↦ by
+    simp only [hω, Δ, ← sum_sub_distrib, ← sum_neg_distrib]
+    exact sum_congr rfl fun i _ ↦ by rw [hd p k j hj i, neg_sub]
+  have hmain := norm_conj_chirped_sub_le (V := diagonalFlow ω) (T := S) (c := c)
+    (fun a ↦ norm_extendL2_le (hH.nonneg a) (hH.bounded a)) hWs' (R := R)
+    (hRg fun l ↦ ∑ i, f i (l i)) (K := K) (hKg fun l ↦ ∑ i, f i (l i)) hRK (C := C) (by
+      rw [← hC]
+      simp only [S, Ring.lie_def, sum_mul, mul_sum, sum_sub_distrib])
+    (Θ := fun p ↦ diagonalFlow (Δ p))
+    (fun p s ↦ ext_matrixElement b fun j k ↦ by
+      rw [conj_diagonalFlow_apply, mul_apply_eq_comp]
+      change _ = C p (diagonalFlow (Δ p) s (toL2 b (b k))) j
+      rw [diagonalFlow_toL2_basis, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+      by_cases hj : C p (toL2 b (b k)) j = 0
+      · rw [hj, mul_zero, mul_zero]
+      · rw [hΔ p k j hj]
+        congr 2
+        push_cast
+        ring)
+    (fun p s t ↦ commute_diagonalFlow _ _ _ _)
+    (fun p s t ↦ (hRg (fun l ↦ ∑ i, (f i (l i) - f i (l i + d p i))) t s).symm)
+    hm (fun p ↦ (hmμ p).1) (fun p ↦ (hmμ p).2) (near := rel) hfar
+    (fun p a ha s ↦ (commute_toCLM_diagonalFlow (b := b) (fun k j hj ↦ by
+      rw [hSe] at hj
+      refine sum_congr rfl fun i _ ↦ ?_
+      by_cases hi : d p i = 0
+      · rw [hi, add_zero, add_zero, sub_self, sub_self]
+      · rw [hfarg p a ha i hi k j hj]) s).symm)
+    hn τ
+  rwa [← hU'] at hmain
+
 /-- **Conservation of local charges under steps with an unbounded energy, interlaced with rotations
 of linearly growing angle.** Let `H = Σ_i f_i(g_i) + Σ_a T_a` with symmetric terms of norm at most
 `c_a` that change the charges `g_i` and `G_v` locally (`ManyBody.IsLocalChange`). Let the terms
@@ -196,7 +284,6 @@ theorem norm_conj_chirped_charge_sub_le
           (1 + 2 * (∑ a' ∈ rel a, c a') * |n * τ|) +
         2 * (∑ a' ∈ rel a, c a') * |n * τ| * |τ| / 2)) := by
   classical
-  set ω : κ → ℝ := fun k ↦ ∑ i, f i (g i k) with hω
   set N : κ → ℝ := fun k ↦ ∑ v, w v * G v k with hN
   set K : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := diagonalL2 fun k ↦ h (G x k) with hK
   let S : ι → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := fun a ↦ extendL2 b (T a)
@@ -205,21 +292,6 @@ theorem norm_conj_chirped_charge_sub_le
     rw [show S a (toL2 b (b k)) = toL2 b (T a (b k)) from extendL2_toL2 (hH.bounded a) _,
       toL2_apply]
   have hSn : ∀ a, ‖S a‖ ≤ c a := fun a ↦ norm_extendL2_le (hH.nonneg a) (hH.bounded a)
-  -- the evolution
-  have hsum := IsL2Bounded.sum univ fun a _ ↦ hH.bounded a
-  have hsymm : ∀ y z, basisInner b ((∑ a, T a) y) z = basisInner b y ((∑ a, T a) z) :=
-    fun y z ↦ by
-      simp only [LinearMap.sum_apply, map_sum, LinearMap.sum_apply, hH.symm]
-  have hWS : extendL2 b (∑ a, T a) = ∑ a, S a := extendL2_eq_of_toL2 hsum fun y ↦ by
-    rw [_root_.sum_apply, LinearMap.sum_apply, map_sum]
-    exact sum_congr rfl fun a _ ↦ extendL2_toL2 (hH.bounded a) _
-  have hWs := isSymmetric_extendL2 hsum hsymm
-  have hU' := hU.eq_perturb (ω := ω) (A := ∑ a, T a)
-    (fun k ↦ by rw [hH.apply_basis, LinearMap.sum_apply]) hsum hWs
-  have hWs' : ((∑ a, S a : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) : ℓ²(κ, ℂ) →ₗ[ℂ] ℓ²(κ, ℂ)).IsSymmetric := by
-    rw [← hWS]; exact hWs
-  have hU'' : U = (diagonalFlow ω).perturb (∑ a, S a) hWs' := by
-    rw [hU']; congr 1
   -- the pieces of the violating terms
   let J : ι → Type _ := fun a ↦ {i // i ∈ Y a} ⊕ {v // v ∈ Z a}
   let ch : ∀ a, J a → κ → ℤ := fun a ↦ Sum.elim (fun i ↦ g i) fun v ↦ G v
@@ -274,25 +346,19 @@ theorem norm_conj_chirped_charge_sub_le
           gcongr
           exact hH.nonneg _
       _ = _ := by rw [mul_one]
-  have hC : ⁅∑ a, S a, K⁆ = ∑ p, C p := by
-    have h1 : ⁅∑ a, S a, K⁆ = ∑ a, ⁅S a, K⁆ := by
-      simp only [Ring.lie_def, sum_mul, mul_sum, sum_sub_distrib]
+  have hC : ∑ a, ⁅S a, K⁆ = ∑ p, C p := by
     have h2 : ∑ a, ⁅S a, K⁆ = ∑ a ∈ B, ⁅S a, K⁆ :=
       (sum_subset (subset_univ B) fun a _ ha ↦ ext_matrixElement b fun j k ↦ by
         rw [lie_diagonalL2_apply hhx, hSe]
         by_cases hj : b.repr (T a (b k)) j = 0
         · rw [hj, mul_zero]; rfl
         · rw [hB a ha k j hj, sub_self, zero_mul]; rfl).symm
-    rw [h1, h2, ← sum_coe_sort B, Fintype.sum_sigma]
+    rw [h2, ← sum_coe_sort B, Fintype.sum_sigma]
     refine sum_congr rfl fun a _ ↦ ?_
     rw [hP a]
     simp only [Ring.lie_def, sum_mul, mul_sum, sum_sub_distrib, C]
-  -- the changes of the energy and of the rotated charge
-  let Δ : β → κ → ℝ := fun p k ↦ ∑ i, (f i (g i k) - f i (g i k + dg p i))
+  -- the change of the rotated charge
   let m : β → ℝ := fun p ↦ if C p = 0 then 1 else ∑ v, w v * dG p v
-  have hΔ : ∀ p k j, C p (toL2 b (b k)) j ≠ 0 → ω j - ω k = -Δ p k := fun p k j hj ↦ by
-    simp only [hω, Δ, ← sum_sub_distrib, ← sum_neg_distrib]
-    exact sum_congr rfl fun i _ ↦ by rw [hdg p k j (hCe p k j hj).1 i, neg_sub]
   have hm : ∀ p k j, C p (toL2 b (b k)) j ≠ 0 → N j - N k = m p := fun p k j hj ↦ by
     have h1 : C p ≠ 0 := fun h ↦ hj (by rw [h]; rfl)
     simp only [hN, m, ite_eq_right h1, ← sum_sub_distrib]
@@ -316,27 +382,15 @@ theorem norm_conj_chirped_charge_sub_le
     rcases i with i | v
     · exact hT.energy_eq a i (disjoint_right.1 (hT.disjoint_energy _ a ha) i.property) k j hj
     · exact hT.charge_eq a v (disjoint_right.1 (hT.disjoint_charge _ a ha) v.property) k j hj
-  have hmain := norm_conj_chirped_sub_le (V := diagonalFlow ω) (T := S) (c := c) hSn hWs'
-    (R := diagonalFlow N) (fun s t ↦ commute_diagonalFlow _ _ _ _) (K := K)
-    (fun s ↦ commute_diagonalFlow_diagonalL2 _ _ hhx)
-    (fun s ↦ commute_diagonalFlow_diagonalL2 _ _ hhx) hC (Θ := fun p ↦ diagonalFlow (Δ p))
-    (fun p s ↦ ext_matrixElement b fun j k ↦ by
-      rw [conj_diagonalFlow_apply, mul_apply_eq_comp]
-      change _ = C p (diagonalFlow (Δ p) s (toL2 b (b k))) j
-      rw [diagonalFlow_toL2_basis, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-      by_cases hj : C p (toL2 b (b k)) j = 0
-      · rw [hj, mul_zero, mul_zero]
-      · rw [hΔ p k j hj]
-        congr 2
-        push_cast
-        ring)
-    (fun p s t ↦ commute_diagonalFlow _ _ _ _) (fun p s t ↦ commute_diagonalFlow _ _ _ _)
-    (m := m) (fun p t ↦ ext_matrixElement b fun j k ↦ by
+  have hmain := norm_conj_chirped_shift_sub_le hH (R := diagonalFlow N) (K := K)
+    (fun φ s t ↦ commute_diagonalFlow _ _ _ _) (fun φ s ↦ commute_diagonalFlow_diagonalL2 _ _ hhx)
+    (fun s ↦ commute_diagonalFlow_diagonalL2 _ _ hhx) hC (d := dg)
+    (fun p k j hj ↦ hdg p k j (hCe p k j hj).1) (m := m) (fun p t ↦ ext_matrixElement b fun j k ↦ by
       rw [conj_diagonalFlow_apply, smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
       by_cases hj : C p (toL2 b (b k)) j = 0
       · rw [hj, mul_zero, mul_zero]
       · rw [hm p k j hj])
-    (fun p ↦ (hmμ p).1) (fun p ↦ (hmμ p).2) (near := fun p ↦ rel p.1)
+    hmμ (rel := fun p ↦ rel p.1)
     (fun p a ha ↦ by
       by_cases h0 : C p = 0
       · rw [h0]
@@ -358,13 +412,10 @@ theorem norm_conj_chirped_charge_sub_le
         · rw [hT.charge_eq a x (disjoint_right.1 (hT.disjoint_charge _ a ha) hxZ) k j hj,
             sub_self, zero_mul]; rfl
       exact (h1.mul_right h2).sub_right (h2.mul_right h1))
-    (fun p a ha s ↦ (commute_toCLM_diagonalFlow (b := b) (fun k j hj ↦ by
-      refine sum_congr rfl fun i _ ↦ ?_
-      by_cases hi : i ∈ Y p.1
-      · rw [show g i j = g i k from hfar1 p a ha (.inl ⟨i, hi⟩) k j hj]
-      · rw [show dg p i = 0 from dite_eq_right hi, add_zero, add_zero, sub_self, sub_self]) s).symm)
-    hn τ
-  rw [← hU''] at hmain
+    (fun p a ha i hi k j hj ↦ hT.energy_eq a i (disjoint_right.1 (hT.disjoint_energy _ a ha) (by
+      by_contra h
+      exact hi (dite_eq_right h))) k j hj)
+    hU hn τ
   refine hmain.trans ?_
   have hlog : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hc0 : ∀ a, 0 ≤ ∑ a' ∈ rel a, c a' := fun a ↦ sum_nonneg fun _ _ ↦ hH.nonneg _
@@ -380,6 +431,43 @@ theorem norm_conj_chirped_charge_sub_le
   rw [card_univ, Fintype.card_fin, hcard, nsmul_eq_mul]
   push_cast
   rfl
+
+/-- If a unitary operator `𝒞` conserves `K` up to an error and `K y = 0`, then `K 𝒞 y` is small. -/
+theorem norm_apply_le_of_conjIsometry {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] (𝒞 : unitary (E →L[ℂ] E)) {K : E →L[ℂ] E} {y : E} (hy : K y = 0) :
+    ‖K ((𝒞 : E →L[ℂ] E) y)‖ ≤ ‖conjIsometry 𝒞 K - K‖ * ‖y‖ := by
+  have h4 : (𝒞 : E →L[ℂ] E) ((conjIsometry 𝒞 K - K) y) = K ((𝒞 : E →L[ℂ] E) y) := by
+    rw [sub_apply, hy, sub_zero, conjIsometry_apply, mul_assoc]
+    change ((𝒞 : E →L[ℂ] E) * (star (𝒞 : E →L[ℂ] E) * (K * (𝒞 : E →L[ℂ] E)))) y = _
+    rw [← mul_assoc, Unitary.mul_star_self_of_mem 𝒞.property, one_mul]
+    rfl
+  rw [← h4]
+  calc _ ≤ ‖(𝒞 : E →L[ℂ] E)‖ * ‖(conjIsometry 𝒞 K - K) y‖ := ContinuousLinearMap.le_opNorm _ _
+    _ ≤ 1 * (‖conjIsometry 𝒞 K - K‖ * ‖y‖) :=
+        mul_le_mul (CStarRing.norm_le_one_of_mem_unitary 𝒞.property)
+          (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _) zero_le_one
+    _ = _ := one_mul _
+
+/-- The sum of the bounds of the terms, with a uniform bound of the strength of the terms near each
+of them. -/
+theorem sum_mul_chirp_le {J : Type*} {s : Finset J} {C δ S : J → ℝ} {C₀ δ₀ ν₀ q t τ : ℝ}
+    (hC : ∀ j ∈ s, C j ≤ C₀) (hC₀ : 0 ≤ C₀) (hδ : ∀ j ∈ s, 0 ≤ δ j) (hδ₀ : ∑ j ∈ s, δ j ≤ δ₀)
+    (hS : ∀ j ∈ s, 0 ≤ S j) (hν : ∀ j ∈ s, 2 * S j ≤ ν₀) (hν₀ : 0 ≤ ν₀) (hq : 0 ≤ q) :
+    ∑ j ∈ s, C j * (δ j * (q * (1 + 2 * S j * |t|) + 2 * S j * |t| * |τ| / 2)) ≤
+      C₀ * (δ₀ * (q * (1 + ν₀ * |t|) + ν₀ * |t| * |τ| / 2)) := by
+  calc _ ≤ ∑ j ∈ s, δ j * (C₀ * (q * (1 + ν₀ * |t|) + ν₀ * |t| * |τ| / 2)) := by
+        refine sum_le_sum fun j hj ↦ ?_
+        have h2 := hν j hj
+        have h3 := hδ j hj
+        have h4 := hS j hj
+        calc _ ≤ C₀ * (δ j * (q * (1 + ν₀ * |t|) + ν₀ * |t| * |τ| / 2)) := by
+              gcongr
+              exact hC j hj
+          _ = _ := by ring
+    _ ≤ δ₀ * (C₀ * (q * (1 + ν₀ * |t|) + ν₀ * |t| * |τ| / 2)) := by
+        rw [← sum_mul]
+        exact mul_le_mul_of_nonneg_right hδ₀ (by positivity)
+    _ = _ := by ring
 
 /-- **From conserved functions of a charge to the states with a definite charge.** If a unitary
 operator `𝒞` conserves all functions `h(G)`, `|h| ≤ 1`, up to `δ` in the norm, and `G = n` in the
@@ -397,22 +485,8 @@ theorem norm_sub_starProjection_le_of_conjIsometry {κ α : Type*}
   have h2 := h (fun l ↦ if l = n then 0 else 1) h1
   set K : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ) := diagonalL2 fun k ↦ if G k = n then 0 else 1 with hK
   have h3 : K y = 0 := diagonalL2_apply_eq_zero (fun k ↦ h1 (G k)) (fun k hk ↦ ite_eq_left hk) hy
-  have h4 : (𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) ((conjIsometry 𝒞 K - K) y) =
-      K ((𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) y) := by
-    rw [sub_apply, h3, sub_zero, conjIsometry_apply, mul_assoc]
-    change ((𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) * (star (𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) *
-      (K * (𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ))))) y = _
-    rw [← mul_assoc, Unitary.mul_star_self_of_mem 𝒞.property, one_mul]
-    rfl
-  have h5 : ‖(𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ))‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary 𝒞.property
-  rw [sub_starProjection_cutoffSpace, ← hK, ← h4]
-  calc _ ≤ ‖(𝒞 : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ))‖ * ‖(conjIsometry 𝒞 K - K) y‖ :=
-        ContinuousLinearMap.le_opNorm _ _
-    _ ≤ 1 * (‖conjIsometry 𝒞 K - K‖ * ‖y‖) :=
-        mul_le_mul h5 (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _) zero_le_one
-    _ ≤ δ * ‖y‖ := by
-        rw [one_mul]
-        exact mul_le_mul_of_nonneg_right h2 (norm_nonneg _)
+  rw [sub_starProjection_cutoffSpace, ← hK]
+  exact (norm_apply_le_of_conjIsometry 𝒞 h3).trans (mul_le_mul_of_nonneg_right h2 (norm_nonneg _))
 
 /-! ### One set of weights for all local perturbations -/
 
@@ -537,25 +611,17 @@ theorem exists_chirped_charge_protection_le (Γ : SimpleGraph V) {z N : ℕ}
       (√(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) *
         (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)))
   · exact ⟨h1, norm_sub_starProjection_le_of_conjIsometry fun h hh ↦ h1 hh⟩
-  · set q₀ := √(|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))) with hq₀
-    have hq0 : 0 ≤ q₀ := Real.sqrt_nonneg _
-    calc _ ≤ ∑ j with x ∈ Z j, δ j * ((2 * r + 1 : ℝ) ^ p * (2 *
-          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
-          refine sum_le_sum fun j _ ↦ ?_
-          have h2 := hν j
-          have h3 : 0 ≤ δ j := hH.nonneg (.inr j)
-          have h4 : 0 ≤ ∑ i ∈ rel (.inr j), Sum.elim c δ i := sum_nonneg fun i _ ↦ hH.nonneg i
-          calc _ ≤ (2 * r + 1 : ℝ) ^ p * (2 * δ j *
-                (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2)) := by
-                gcongr
-                · linarith [show (0 : ℝ) ≤ 2 * r by positivity]
-                · exact hp j
-            _ = _ := by ring
-      _ ≤ δ₀ * ((2 * r + 1 : ℝ) ^ p * (2 *
-          (q₀ * (1 + ν₀ * |n * τ|) + ν₀ * |n * τ| * |τ| / 2))) := by
-          rw [← sum_mul]
-          exact mul_le_mul_of_nonneg_right (hδ x) (by positivity)
-      _ = _ := by ring
+  · have h2 := sum_mul_chirp_le (s := {j | x ∈ Z j}) (t := n * τ) (τ := τ)
+      (C := fun j ↦ (2 * r + 1 : ℝ) ^ (#(Y j) + #(Z j)) * 2) (C₀ := (2 * r + 1 : ℝ) ^ p * 2)
+      (δ := δ)
+      (S := fun j ↦ ∑ i ∈ rel (.inr j), Sum.elim c δ i) (fun j _ ↦ by
+        gcongr
+        · linarith [show (0 : ℝ) ≤ 2 * r by positivity]
+        · exact hp j) (by positivity)
+      (fun j _ ↦ hH.nonneg (.inr j)) (hδ x) (fun j _ ↦ sum_nonneg fun i _ ↦ hH.nonneg i)
+      (fun j _ ↦ hν j) hν0
+      (Real.sqrt_nonneg (|n * τ| * |τ| * (1 + 2 * (r + 1 : ℝ) ^ N * (1 + Real.log n))))
+    simpa only [mul_assoc] using h2
 
 end Weights
 
