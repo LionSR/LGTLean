@@ -555,6 +555,7 @@ import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
 import LGTLean.Net.ProductFormula.DiagonalCommutator
 import LGTLean.Net.ProductFormula.DiagonalTerms
+import LGTLean.Net.ProductFormula.DrivenTerms
 import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.InterlacedEvolution
@@ -580,6 +581,7 @@ import LGTLean.Net.ProductFormula.PowerMoments
 import LGTLean.Net.ProductFormula.QuadraticCharges
 import LGTLean.Net.ProductFormula.QuadraticPhases
 import LGTLean.Net.ProductFormula.SizedTerms
+import LGTLean.Net.ProductFormula.StepObservable
 import LGTLean.Net.ProductFormula.SymmetryProtection
 import LGTLean.Net.ProductFormula.Unbounded
 import LGTLean.Net.ProductFormula.UnboundedOrder
@@ -1025,6 +1027,7 @@ import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean

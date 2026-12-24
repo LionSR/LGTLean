@@ -87,14 +87,6 @@ theorem stepProd_add {R : Type*} [Monoid R] (S : ℕ → R) (m n : ℕ) :
   | zero => simp
   | succ n ih => rw [← add_assoc, stepProd_succ, ih, stepProd_succ, mul_assoc]
 
-theorem stepProd_congr {R : Type*} [Monoid R] {S S' : ℕ → R} {n : ℕ} (h : ∀ k < n, S k = S' k) :
-    stepProd S n = stepProd S' n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [stepProd_succ, stepProd_succ, h n (Nat.lt_succ_self n),
-      ih fun k hk ↦ h k (hk.trans (Nat.lt_succ_self n))]
-
 /-- A product over the numbers `n q + i`, `i < q`, as a double product. -/
 theorem stepProd_mul {R : Type*} [Monoid R] (hq : 0 < q) (f : ℕ → ℕ → R) (n : ℕ) :
     stepProd (fun m ↦ f (m / q) (m % q)) (n * q) = stepProd (fun k ↦ stepProd (f k) q) n := by
