@@ -15,9 +15,9 @@ Let `P_j`, `j ∈ κ`, be a resolution of the identity on a Hilbert space
 graph `{(x, y) | P_j y = f_j P_j x for all j}` (`ManyBody.IsProjectionFamily.diagonal`). It is
 self-adjoint (`ManyBody.IsProjectionFamily.isSelfAdjoint_diagonal`), it commutes with every bounded
 operator that commutes with the projections, and on a vector with finitely many nonzero components
-it is the finite sum. A self-adjoint operator whose graph is contained in that of `Σ_j f_j P_j` is
-equal to it, and the closure of the restriction to a dense subspace of the domain that the
-projections preserve is `Σ_j f_j P_j` (`ManyBody.IsProjectionFamily.closure_eq_diagonal`).
+it is the finite sum. If an operator is contained in `Σ_j f_j P_j` and has a dense domain that the
+projections preserve, its closure is `Σ_j f_j P_j`
+(`ManyBody.IsProjectionFamily.closure_eq_diagonal`).
 
 If `P^e_j` are finitely many resolutions of the identity that commute with one another, the products
 `∏_e P^e_{j e}` form a resolution of the identity indexed by the functions `j`
@@ -136,13 +136,6 @@ theorem isSelfAdjoint_diagonal : IsSelfAdjoint (hP.diagonal f) := by
       rw [hP.inner_apply, hP.apply_apply]
     refine (h1 w x).unique ((h1 u y).congr_fun fun j ↦ ?_)
     rw [h, huw, inner_smul_left, inner_smul_right, Complex.conj_ofReal]
-
-/-- A self-adjoint operator contained in `Σ_j f_j P_j` is equal to it. -/
-theorem eq_diagonal_of_graph_le {A : E →ₗ.[ℂ] E} (hA : IsSelfAdjoint A)
-    (h : A.graph ≤ (hP.diagonal f).graph) : A = hP.diagonal f := by
-  refine LinearPMap.eq_of_eq_graph (le_antisymm h fun p hp ↦ ?_)
-  rw [hA.mem_graph_iff_inner]
-  exact fun x y hxy ↦ (hP.isSelfAdjoint_diagonal f).mem_graph_iff_inner.mp hp x y (h hxy)
 
 theorem isClosed_diagonal : (hP.diagonal f).IsClosed :=
   (hP.isSelfAdjoint_diagonal f).isClosed

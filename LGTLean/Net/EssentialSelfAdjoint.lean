@@ -102,33 +102,10 @@ theorem isSelfAdjoint_closure_operatorOn [CompleteSpace 𝓗]
       q ∈ (operatorOn J T).closure.graph → ⟪p.2, q.1⟫_ℂ = ⟪p.1, q.2⟫_ℂ := fun hp hq ↦
     inner_symm_of_mem_topologicalClosure hJ hT (hgr ▸ hp) (hgr ▸ hq)
   have key : ∀ μ : ℝ, |μ| = 1 → ∀ w, ∃ x y, (x, y) ∈ (operatorOn J T).closure.graph ∧
-      y + (μ * Complex.I) • x = w := fun μ hμ w ↦ by
-    set G := (operatorOn J T).closure.graph with hG
-    have hcl : IsClosed (G : Set (𝓗 × 𝓗)) := by
-      rw [← hgr]
-      exact Submodule.isClosed_topologicalClosure _
-    have : CompleteSpace G := hcl.completeSpace_coe
-    set F : G →L[ℂ] 𝓗 := (ContinuousLinearMap.snd ℂ 𝓗 𝓗 +
-      (μ * Complex.I) • ContinuousLinearMap.fst ℂ 𝓗 𝓗) ∘L G.subtypeL with hF
-    have hμ2 : μ ^ 2 = 1 := by rw [← sq_abs, hμ, one_pow]
-    have hsq : ∀ z : G, ‖F z‖ ^ 2 = ‖z.val.2‖ ^ 2 + ‖z.val.1‖ ^ 2 := fun z ↦
-      (norm_add_smul_I_sq (hsym z.property z.property) μ).trans (by rw [hμ2, one_mul])
-    have hanti : AntilipschitzWith 1 F := by
-      refine AddMonoidHomClass.antilipschitz_of_bound F fun z ↦ ?_
-      rw [NNReal.coe_one, one_mul]
-      exact max_le
-        (le_of_sq_le_sq (le_of_le_of_eq (le_add_of_nonneg_left (sq_nonneg _)) (hsq z).symm)
-          (norm_nonneg _))
-        (le_of_sq_le_sq (le_of_le_of_eq (le_add_of_nonneg_right (sq_nonneg _)) (hsq z).symm)
-          (norm_nonneg _))
-    have hr : F.range = ⊤ := by
-      have : CompleteSpace F.range :=
-        (hanti.isClosed_range F.uniformContinuous).completeSpace_coe
-      rw [← Submodule.orthogonal_eq_bot_iff, Submodule.eq_bot_iff]
-      exact fun ψ hψ ↦ h μ hμ ψ fun x ↦ (Submodule.mem_orthogonal _ _).mp hψ _
-        ⟨⟨(J x, J (T x)), mem_graph_closure_operatorOn hJ hT x⟩, rfl⟩
-    obtain ⟨z, hz⟩ : w ∈ F.range := hr ▸ Submodule.mem_top
-    exact ⟨z.val.1, z.val.2, z.property, hz⟩
+      y + (μ * Complex.I) • x = w := fun μ hμ ↦
+    exists_add_smul_I_eq_of_isClosed (hgr ▸ Submodule.isClosed_topologicalClosure _)
+      (fun _ _ hxy ↦ hsym hxy hxy) (abs_ne_zero.mp (hμ ▸ one_ne_zero)) fun ψ hψ ↦
+      h μ hμ ψ fun x ↦ hψ _ _ (mem_graph_closure_operatorOn hJ hT x)
   refine isSelfAdjoint_of_surjective (μ := 1) (hJ.mono ?_) (fun x y a b hxy hab ↦ hsym hab hxy)
     (fun w ↦ key 1 (by simp) w) fun w ↦ ?_
   · rintro _ ⟨x, rfl⟩

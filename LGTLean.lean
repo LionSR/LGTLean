@@ -216,10 +216,13 @@ import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
+import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
 import LGTLean.Models.BoseMatter.StrongCoupling
+import LGTLean.Models.ChargedScalar.Bogoliubov
 import LGTLean.Models.ChargedScalar.Bounds
 import LGTLean.Models.ChargedScalar.Defs
+import LGTLean.Models.ChargedScalar.Dynamics
 import LGTLean.Models.ChargedScalar.GroundState
 import LGTLean.Models.ChargedScalar.SelfAdjoint
 import LGTLean.Models.ChargedScalar.StrongCoupling
@@ -311,6 +314,7 @@ import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.ChargeSupport
+import LGTLean.Models.SU2Lattice.ChirpedGaussLaw
 import LGTLean.Models.SU2Lattice.ChirpedProtection
 import LGTLean.Models.SU2Lattice.Confinement
 import LGTLean.Models.SU2Lattice.Defs
@@ -503,6 +507,7 @@ import LGTLean.Net.Leakage.DiagonalEnd
 import LGTLean.Net.Leakage.DigitalLocalObservable
 import LGTLean.Net.Leakage.Existence
 import LGTLean.Net.Leakage.Generator
+import LGTLean.Net.Leakage.Isometry
 import LGTLean.Net.Leakage.KickedResonance
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
@@ -559,6 +564,7 @@ import LGTLean.Net.ProductFormula.ChargeSteps
 import LGTLean.Net.ProductFormula.ChargeTerms
 import LGTLean.Net.ProductFormula.ChirpedCharges
 import LGTLean.Net.ProductFormula.ChirpedEvolution
+import LGTLean.Net.ProductFormula.ChirpedProjections
 import LGTLean.Net.ProductFormula.ChirpedSteps
 import LGTLean.Net.ProductFormula.CommutatorScaling
 import LGTLean.Net.ProductFormula.Conjugation
@@ -808,6 +814,7 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
@@ -951,6 +958,7 @@ import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.MatterVertexRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.SectorBasis
+import LGTLean.Rep.SectorDynamics
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
@@ -1048,7 +1056,11 @@ import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
+import LGTLean.Net.CutoffFlow
+import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.FermionOneBody
+import LGTLean.Net.FixedProjection
+import LGTLean.Net.FlowConvergence
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell
@@ -1059,6 +1071,7 @@ import LGTLean.Net.MatrixContraction
 import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.SmearedOperator
+import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
 import LGTLean.Realization.CompactIsotypic
