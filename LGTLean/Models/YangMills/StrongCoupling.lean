@@ -236,22 +236,18 @@ section KogutSusskind
 variable {c : ℝ}
 
 omit [DecidableEq V] [Fintype V] [Fintype E] in
-/-- **The condition of strong coupling for plaquettes of four links**, at most `2 m` of them at a
-link, for `N × N` matrices and the link gap `c`: `160 e N m ≤ c g⁴`. -/
-theorem isStrongCoupling_of_length_le_four (N : ℕ) (hc : 0 < c)
+/-- **The condition of strong coupling for plaquettes of four links with equal couplings** `a` of
+the electric and `β` of the magnetic energy, at most `2 m` plaquettes at a link, for `N × N`
+matrices and the link gap `c`: `160 e N m |β| ≤ c a`. -/
+theorem isStrongCoupling_const (N : ℕ) (hc : 0 < c)
     {plaq : P → Σ x : V, Λ.Path x x} (hlen : ∀ p, (plaq p).2.length ≤ 4) {m : ℕ}
-    (hcard : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * m) {g2 : ℝ}
-    (hg : 0 < g2) (hstrong : 160 * Real.exp 1 * N * m ≤ c * g2 ^ 2) :
-    IsStrongCoupling Λ N (fun _ : E ↦ g2 / 2) plaq (fun _ ↦ -(1 / (2 * (g2 : ℂ)))) c (g2 / 2 * c)
-      (N / g2) 4 (2 * m) where
+    (hcard : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * m) {a : ℝ}
+    (ha : 0 < a) {β : ℂ} (hstrong : 160 * Real.exp 1 * N * m * ‖β‖ ≤ c * a) :
+    IsStrongCoupling Λ N (fun _ : E ↦ a) plaq (fun _ ↦ β) c (a * c) (2 * ‖β‖ * N) 4 (2 * m) where
   pos := by positivity
   le_link _ := le_rfl
   nonneg := by positivity
-  plaquette_le _ := by
-    rw [norm_neg, norm_div, norm_one, norm_mul, Complex.norm_ofNat, Complex.norm_real,
-      Real.norm_of_nonneg hg.le]
-    refine le_of_eq ?_
-    field_simp
+  plaquette_le _ := le_rfl
   one_le := by norm_num
   length_le := hlen
   card_le := hcard
@@ -261,9 +257,24 @@ theorem isStrongCoupling_of_length_le_four (N : ℕ) (hc : 0 < c)
       norm_num
     rw [h4]
     push_cast
-    rw [show 2 * Real.exp 1 * (4 * ((N : ℝ) / g2)) * (2 * m) * (4 + 1) =
-      80 * Real.exp 1 * N * m / g2 by ring, div_le_iff₀ hg]
     linarith
+
+omit [DecidableEq V] [Fintype V] [Fintype E] in
+/-- **The condition of strong coupling for plaquettes of four links**, at most `2 m` of them at a
+link, for `N × N` matrices and the link gap `c`: `160 e N m ≤ c g⁴`. -/
+theorem isStrongCoupling_of_length_le_four (N : ℕ) (hc : 0 < c)
+    {plaq : P → Σ x : V, Λ.Path x x} (hlen : ∀ p, (plaq p).2.length ≤ 4) {m : ℕ}
+    (hcard : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * m) {g2 : ℝ}
+    (hg : 0 < g2) (hstrong : 160 * Real.exp 1 * N * m ≤ c * g2 ^ 2) :
+    IsStrongCoupling Λ N (fun _ : E ↦ g2 / 2) plaq (fun _ ↦ -(1 / (2 * (g2 : ℂ)))) c (g2 / 2 * c)
+      (N / g2) 4 (2 * m) := by
+  have hβ : ‖-(1 / (2 * (g2 : ℂ)))‖ = 1 / (2 * g2) := by
+    rw [norm_neg, norm_div, norm_one, norm_mul, Complex.norm_ofNat, Complex.norm_real,
+      Real.norm_of_nonneg hg.le]
+  have h := isStrongCoupling_const (β := -(1 / (2 * (g2 : ℂ)))) Λ N hc hlen hcard (half_pos hg) (by
+    rw [hβ, mul_one_div, div_le_iff₀ (by positivity)]
+    linarith)
+  rwa [hβ, show 2 * (1 / (2 * g2)) * N = N / g2 by field_simp] at h
 
 /-- **The energy of an excited link** at strong coupling, `δ = (g²/2) c - 16 e N m/g²`, for `N × N`
 matrices with the link gap `c` and plaquettes of four links, at most `2 m` at a link. -/

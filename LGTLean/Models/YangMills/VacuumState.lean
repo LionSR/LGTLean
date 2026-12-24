@@ -3,9 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.YangMills.CutoffSpectrum
 import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.MassGap
-import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroundVectorExistence
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
 import LGTLean.Reduction.ProductVacuum.GroundVector
 
@@ -78,29 +79,36 @@ structure IsLinkBasis (μ : Measure G) [IsFiniteMeasure μ] (hD : Continuous D)
   ev_vacuum : ev o = 0
   /-- The other states have an electric energy of at least `c`. -/
   le_ev : ∀ k ≠ o, c ≤ ev k
+  /-- Finitely many states lie below every level of the electric energy. -/
+  finite : ∀ r, {k | ev k ≤ r}.Finite
 
 /-- **A link basis exists** for every compact matrix group with a gap of the electric energy of a
 link. -/
-theorem exists_isLinkBasis (μ : Measure G) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-    [μ.IsOpenPosMeasure] (hD : Continuous D) (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
-    {T : ι → lieAlgebra D} (hTh : ∀ i, (T i).val.IsHermitian) {c : ℝ} (hc : HasLinkGap T c) :
+theorem exists_isLinkBasis [DecidableEq ι] (μ : Measure G) [IsProbabilityMeasure μ]
+    [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hD : Continuous D)
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {T : ι → lieAlgebra D} (hT : IsColourBasis T) {c : ℝ}
+    (hc : HasLinkGap T c) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ),
       IsLinkBasis μ hD hU T b ev o c := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
   obtain ⟨F, hF, h1⟩ := exists_isCutoff_mem (1 : Space D)
   obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh hF
+  have hcas := h.casimir_eq
+  rw [casimir_eq_casimir hT hT'] at hcas
   have hev0 : ∀ k, ev k = 0 ↔ ∃ r, b k = algebraMap ℂ (Space D) r := fun k ↦ by
     constructor
     · intro h0
-      refine (hc.le_of_apply_eq _ _ (h.casimir_eq k)).resolve_right fun h2 ↦ ?_
-      exact absurd hc.pos (by rw [h0] at h2; exact h2.not_gt)
+      refine (hc.le_of_apply_eq _ _ (hcas k)).resolve_right fun h2 ↦ ?_
+      rw [h0] at h2
+      exact h2.not_gt hc.pos
     · rintro ⟨r, hr⟩
-      have h2 := h.casimir_eq k
+      have h2 := hcas k
       rw [hr, casimir_algebraMap, ← hr, eq_comm, smul_eq_zero] at h2
       exact_mod_cast h2.resolve_right (b.ne_zero k)
   obtain ⟨o, ho⟩ := h.exists_vacuum h1 hev0
-  exact ⟨κ, b, ev, o, h.haarInner_eq, h.casimir_eq, (hev0 _).1 ((ho _).2 rfl), (ho _).2 rfl,
-    fun k hk ↦ (hc.le_of_apply_eq _ _ (h.casimir_eq k)).resolve_left fun h0 ↦
-      hk ((ho k).1 ((hev0 k).2 h0))⟩
+  exact ⟨κ, b, ev, o, h.haarInner_eq, hcas, (hev0 _).1 ((ho _).2 rfl), (ho _).2 rfl,
+    fun k hk ↦ (hc.le_of_apply_eq _ _ (hcas k)).resolve_left fun h0 ↦
+      hk ((ho k).1 ((hev0 k).2 h0)), finite_setOf_casimir_le hD hU hT hcas⟩
 
 variable {μ : Measure G} [IsFiniteMeasure μ] {hD : Continuous D}
   {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {κ : Type*} [DecidableEq κ]
@@ -185,6 +193,18 @@ theorem cutoffHamiltonian_eq_of (hev : ∀ k, casimir T (b k) = (ev k : ℂ) •
     mul_one, Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply] at h'
   rw [Matrix.of_apply, ← h', pureBasis, productBasis_apply, Basis.piTensorProduct_apply]
   rfl
+
+/-- **The Hamiltonian has a ground vector**, for all couplings `a_e > 0` and `β_p`. -/
+theorem IsLinkBasis.exists_isGroundVector {μ : Measure G} [IsProbabilityMeasure μ]
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 ≤ c) (ha : ∀ e, 0 < a e) :
+    ∃ E₀ Ω, IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀ Ω := by
+  have : Nonempty ((V → Unit) × (E → κ)) := ⟨(fun _ ↦ (), fun _ ↦ o)⟩
+  refine (isDiagonalAddTerms_couplingHamiltonian (noMatterBasis V) μ hD hU (noMatter V D) β plaq
+    hb.haarInner_eq hb.casimir_eq a).exists_isGroundVector
+    (finite_sum_mul_le (fun k ↦ ?_) hb.finite ha)
+  by_cases hk : k = o
+  · rw [hk, hb.ev_vacuum]
+  · exact hc.trans (hb.le_ev k hk)
 
 /-! ### The vacuum state -/
 
