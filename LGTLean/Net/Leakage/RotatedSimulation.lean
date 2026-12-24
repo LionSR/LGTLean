@@ -191,6 +191,31 @@ theorem commute_conjIsometry_unitaryRotation {X Y : ℓ²(κ, ℂ) →L[ℂ] ℓ
   rw [hs X, hX, hs Y, ← hc, hY]
   exact h1
 
+/-- **On a set of configurations that the evolutions preserve, the simulation with interlaced
+rotations is a product of unitary elements.** -/
+theorem rotated_formula_pow_apply_eq {q : κ → Prop} {W : K → UnitaryFlow ℓ²(κ, ℂ)}
+    {A : K → ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)} (hP : ∀ k, (W k).Preserves (cutoffSpace q))
+    (hA : ∀ k t, ∀ y ∈ cutoffSpace q, W k t y = NormedSpace.exp ((-Complex.I * t) • A k) y)
+    (l : List (ℝ × K)) (t θ : ℝ) (m : κ → ℤ) {S : unitary (ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ))}
+    (hS : (S : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) = productFormula (fun k ↦ (-Complex.I) • A k) l t)
+    {x : ℓ²(κ, ℂ)} (hx : x ∈ cutoffSpace q) (n : ℕ) :
+    ((chargeRotation θ m * UnitaryFlow.formula W l t) ^ n) x =
+        (((unitaryRotation θ m * S) ^ n : unitary _) : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) x ∧
+      ((chargeRotation θ m * UnitaryFlow.formula W l t) ^ n) x ∈ cutoffSpace q := by
+  induction n with
+  | zero => exact ⟨rfl, hx⟩
+  | succ n ih =>
+    obtain ⟨h1, h2⟩ := ih
+    set y := ((chargeRotation θ m * UnitaryFlow.formula W l t) ^ n) x with hy
+    obtain ⟨h3, h4⟩ := UnitaryFlow.formula_apply_eq hP hA l t h2
+    have h5 : ((chargeRotation θ m * UnitaryFlow.formula W l t) ^ (n + 1)) x =
+        chargeRotation θ m (UnitaryFlow.formula W l t y) := by
+      rw [pow_succ']; rfl
+    rw [h5]
+    refine ⟨?_, fun k hk ↦ by rw [chargeRotation_apply, h4 k hk, mul_zero]⟩
+    rw [h3, h1, pow_succ', ← hS]
+    rfl
+
 /-! ### Conserved charges -/
 
 namespace ChargeTerms
@@ -305,29 +330,9 @@ theorem norm_rotated_formula_pow_sub_starProjection_le (h : ChargeTerms b D T c 
   -- the evolution on the window
   let S : unitary (ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) :=
     ⟨productFormula (fun k ↦ (-Complex.I) • A k) l (t / N), productFormula_mem_unitary hAsa l _⟩
-  have hstep : ∀ n : ℕ, ((chargeRotation (2 * Real.pi / M₀) m *
-      UnitaryFlow.formula W l (t / N)) ^ n) x =
-        (((R * S) ^ n : unitary _) : ℓ²(κ, ℂ) →L[ℂ] ℓ²(κ, ℂ)) x ∧
-      ((chargeRotation (2 * Real.pi / M₀) m * UnitaryFlow.formula W l (t / N)) ^ n) x ∈
-        cutoffSpace fun j ↦ ∀ i, f i j ≤ L := fun n ↦ by
-    induction n with
-    | zero => exact ⟨rfl, hxw⟩
-    | succ n ih =>
-      obtain ⟨h1, h2⟩ := ih
-      set y := ((chargeRotation (2 * Real.pi / M₀) m * UnitaryFlow.formula W l (t / N)) ^ n) x
-        with hy
-      obtain ⟨h3, h4⟩ := UnitaryFlow.formula_apply_eq (W := W)
-        (S := cutoffSpace fun j ↦ ∀ i, f i j ≤ L)
-        (A := A) (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2)
-        (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).1) l (t / N) h2
-      have h5 : ((chargeRotation (2 * Real.pi / M₀) m *
-          UnitaryFlow.formula W l (t / N)) ^ (n + 1)) x =
-          chargeRotation (2 * Real.pi / M₀) m (UnitaryFlow.formula W l (t / N) y) := by
-        rw [pow_succ']; rfl
-      rw [h5]
-      refine ⟨?_, fun k hk ↦ by rw [chargeRotation_apply, h4 k hk, mul_zero]⟩
-      rw [h3, h1, pow_succ']
-      rfl
+  have hstep := rotated_formula_pow_apply_eq (W := W) (q := fun j ↦ ∀ i, f i j ≤ L) (A := A)
+    (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).2) (fun k t y hy ↦ ((key _ _).2 (hW k) t y hy).1) l
+    (t / N) (2 * Real.pi / M₀) m (S := S) rfl hxw
   -- the bound for the observable
   rcases isEmpty_or_nonempty κ with hκ | hκ
   · have h1 : ∀ y : ℓ²(κ, ℂ), y = 0 := fun y ↦ lp.ext (funext fun k ↦ hκ.elim k)
