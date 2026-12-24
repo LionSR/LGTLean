@@ -49,12 +49,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*}
 section General
 
 variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {𝔄 : LocalNet ℂ V A} {N : A}
-  {c : ℝ} (C : CommutatorSolution 𝔄 N c) {lam : ℝ}
+  {c : ℝ} (C : CommutatorSolution 𝔄 (fun _ ↦ N) c) {lam : ℝ}
 
 /-- The terms of `W` linear in the generator, `[Q, D] + ½ [Q, V]`. -/
 noncomputable def linTerms (lam : ℝ) (D Ψ : Finset V → A) : Finset V → A :=
   adPot (C.gen lam Ψ) D + (1 / 2 : ℝ) • adPot (C.gen lam Ψ) Ψ
 
+omit [Fintype V] in
 private theorem adSeries_eq_linear {a : ℕ → ℝ} (ha : ∀ m, |a m| ≤ (m.factorial : ℝ)⁻¹)
     (h0 : a 0 = 0) (Q Φ : Finset V → A) :
     adSeries a Q Φ = a 1 • adPot Q Φ + adSeries (fun m ↦ if m < 2 then 0 else a m) Q Φ := by
@@ -77,10 +78,12 @@ private theorem adSeries_eq_linear {a : ℕ → ℝ} (ha : ∀ m, |a m| ≤ (m.f
   | 1 => simp
   | m + 2 => simp
 
+omit [Fintype V] in
 /-- **The new terms to first order in the generator**: with `r = 4 c e^{-κ'} ‖V‖_κ / (λ (κ - κ'))`,
 `‖W - ([Q, D] + ½ [Q, V])‖_{κ'} ≤ r² / (1 - r) (‖D‖_κ + ‖V‖_κ)`. -/
 theorem localNorm_newTerms_sub_le (hl : 0 < lam) {κ κ' : ℝ} (hκ' : 0 ≤ κ') (h : κ' < κ)
-    (D Ψ : Finset V → A) (hr : stepRate c lam κ κ' * localNorm κ Ψ < 1) :
+    (D Ψ : Finset V → A) (hr : stepRate c lam κ κ' * localNorm κ Ψ < 1)
+    (hD : HasFiniteNorm κ D := by finite_norm) (hΨ : HasFiniteNorm κ Ψ := by finite_norm) :
     localNorm κ' (C.newTerms lam D Ψ - C.linTerms lam D Ψ) ≤
       (stepRate c lam κ κ' * localNorm κ Ψ) ^ 2 / (1 - stepRate c lam κ κ' * localNorm κ Ψ) *
         (localNorm κ D + localNorm κ Ψ) := by
@@ -104,12 +107,23 @@ theorem localNorm_newTerms_sub_le (hl : 0 < lam) {κ κ' : ℝ} (hκ' : 0 ≤ κ
     rw [h2]
     simp only [one_ne_zero, ite_false, Nat.factorial_one, Nat.cast_one, inv_one, one_smul]
     abel
-  have hr' := C.rate_gen_le hl h Ψ
+  have hQf : HasFiniteNorm κ (C.gen lam Ψ) := (C.normLE_gen hl hΨ.normLE .one).hasFiniteNorm
+  have hr' : 4 * Real.exp (-κ') * localNorm κ (C.gen lam Ψ) / (κ - κ') ≤
+      stepRate c lam κ κ' * localNorm κ Ψ := by
+    have hδ : 0 < κ - κ' := sub_pos.mpr h
+    refine le_trans ?_ (rate_gen_eq c lam κ κ' (localNorm κ Ψ)).le
+    gcongr
+    exact C.localNorm_gen_le hl κ Ψ
   have hz : ∀ a : ℕ → ℝ, ∀ m < 2, (if m < 2 then 0 else a m) = 0 := fun a m hm ↦ ite_eq_left hm
-  have e2 := localNorm_adSeries_le_pow (hb _ ha) (hz _) hκ' h Q D hr' hr
-  have e3 := localNorm_adSeries_le_pow (hb _ abs_gapCoeff_le) (hz _) hκ' h Q Ψ hr' hr
+  have e2 := NormLE.adSeries_pow (hb _ ha) (hz _) (hQf.normLE .one) (hD.normLE .one) .one hκ' h
+    hr' hr
+  have e3 := NormLE.adSeries_pow (hb _ abs_gapCoeff_le) (hz _) (hQf.normLE .one) (hΨ.normLE .one)
+    .one hκ' h hr' hr
   rw [e1, mul_add]
-  exact (localNorm_add_le _ _ _).trans (add_le_add e2 e3)
+  have hr0 : 0 ≤ (stepRate c lam κ κ' * localNorm κ Ψ) ^ 2 /
+      (1 - stepRate c lam κ κ' * localNorm κ Ψ) := div_nonneg (sq_nonneg _) (sub_pos.mpr hr).le
+  exact (e2.add e3 .one).localNorm_le (add_nonneg (mul_nonneg hr0 (localNorm_nonneg _ _))
+    (mul_nonneg hr0 (localNorm_nonneg _ _)))
 
 end General
 
@@ -131,8 +145,8 @@ theorem linTerms_total :
       SchriefferWolff.generator N (total H) lam := by
     rw [SchriefferWolff.generator, total, total, map_sum, smul_sum]
     refine sum_congr rfl fun Z _ ↦ ?_
-    have h2 : C.prim (C.diag (H Z)) = 0 :=
-      PeriodicAverage.primitive_of_commute (C.commute_diag (H Z)).symm
+    have h2 : C.prim Z (C.diag Z (H Z)) = 0 :=
+      PeriodicAverage.primitive_of_commute (C.commute_diag (Subset.refl Z) (hH Z)).symm
     rw [gen, offDiagPot_zero, map_sub, h2, sub_zero]
     rfl
   have h2 : total (C.diagPot lam H 0) = PeriodicAverage.average N (total H) := by

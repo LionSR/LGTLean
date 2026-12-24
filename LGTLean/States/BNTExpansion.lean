@@ -155,11 +155,6 @@ noncomputable def copyDiagonalGL (P : SectorDecomposition α)
       copyDiagonal P fun p ↦ (↑(V p)⁻¹ : Matrix _ _ ℂ) :=
   rfl
 
-/-- `copyDiagonalGL` is multiplicative. -/
-theorem copyDiagonalGL_mul (V W : (p : Σ j, Fin (P.copies j)) → GL (Fin (P.basisDim p.1)) ℂ) :
-    copyDiagonalGL P V * copyDiagonalGL P W = copyDiagonalGL P fun p ↦ V p * W p :=
-  Units.ext (copyDiagonal_mul _ _)
-
 end CopyDiagonal
 
 section CopySum

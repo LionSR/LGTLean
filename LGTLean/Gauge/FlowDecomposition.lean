@@ -60,10 +60,6 @@ variable [DecidableEq V] [Fintype E]
 
 variable {Λ}
 
-theorem isDivergenceFree_iff_divergence_eq_zero {l : E → ℤ} :
-    Λ.IsDivergenceFree l ↔ ∀ v, Λ.divergence l v = 0 :=
-  Iff.rfl
-
 /-- A vertex that no flux step leaves has nonpositive divergence. -/
 theorem divergence_nonpos_of_forall_not_isFluxStep {l : E → ℤ} {v : V}
     (h : ∀ w e, ¬ Λ.IsFluxStep l v w e) : Λ.divergence l v ≤ 0 := by

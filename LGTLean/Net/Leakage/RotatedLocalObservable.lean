@@ -324,7 +324,7 @@ theorem IsGeneratedBy.norm_inner_sub_inner_rotated_formula_pow_le_of_le
       ∀ k j, O (toL2 b (b k)) j ≠ 0 → m₂ j = m₂ k)
     {t : ℝ} {N : ℕ} (hN : 0 < N) (hN' : 8 * g * γ * |t| ≤ N) {x : ℓ²(κ, ℂ)}
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) {R : ℕ} {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| + Real.log (8 * (∑ a ∈ o₀, c a) * |t| / ε) ≤ R)
+    (hR : 2 * Real.exp 1 * g * |t| + Real.log (8 * (∑ a ∈ o₀, c a) * |t| / ε) ≤ R)
     (hm₁ : Real.exp 2 * (χ * |t|) ≤ m₁)
     (hm₁' : Real.log (8 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m₁) :
     ‖⟪U t x, O (U t x)⟫_ℂ - ⟪((chargeRotation (2 * Real.pi / M₀) m *

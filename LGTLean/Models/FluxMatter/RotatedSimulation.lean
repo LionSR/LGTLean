@@ -419,7 +419,7 @@ without the `W_j`. Let at most `g` links end at a vertex, let the terms that cha
 link have total norm at most `χ`, and let `D` be a distance of the terms from `X`. Let `x` be a
 state with `|E_e - ℓ_e| ≤ r k` on every link. If
 
-* `ρ ≥ 2(1 + e) z S|τ| + log(8 (Σ_{i near X} c_i) |τ| / ε)`;
+* `ρ ≥ 2 e z S|τ| + log(8 (Σ_{i near X} c_i) |τ| / ε)`;
 * `m ≥ e² χ|τ|` and `m ≥ log(8 √(z g) (Σ_{D_i < ρ} c_i) |τ| / ε)`,
 
 then `|⟨U(τ)x, O U(τ)x⟩ - ⟨y, O y⟩| ≤
@@ -441,7 +441,7 @@ theorem norm_inner_sub_inner_rotated_formula_pow_le_of_le [Nonempty V] {k m : �
     {C : ℝ} (hOC : IsL2Bounded (configBasis ℤ V E) O C) {x : ℓ²(Config ℤ V E, ℂ)}
     (hx : ∀ e, x ∈ cutoffSpace fun q ↦ |q.2 e - ℓ e| ≤ (r * k : ℕ)) {τ : ℝ} {N : ℕ} (hN : 0 < N)
     (hN' : 8 * (z * S) * γ * |τ| ≤ N) {ρ : ℕ} {ε : ℝ} (hε : 0 < ε)
-    (hρ : 2 * (1 + Real.exp 1) * (z * S) * |τ| + Real.log (8 *
+    (hρ : 2 * Real.exp 1 * (z * S) * |τ| + Real.log (8 *
       (∑ i with ¬Disjoint (termSupport Λ plaq T i) X, Sum.elim (termBound β t) δ i) * |τ| / ε) ≤ ρ)
     (hm : Real.exp 2 * (χ * |τ|) ≤ m)
     (hm' : Real.log (8 * √(z * g : ℕ) * (∑ i with D i < ρ, Sum.elim (termBound β t) δ i) * |τ| /

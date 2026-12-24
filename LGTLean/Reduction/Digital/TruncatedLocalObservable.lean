@@ -15,7 +15,7 @@ vertices changes by an amount that does not depend on the size of the lattice
 (`LGT.GaugeSystem.IsUnitary.norm_inner_sub_inner_truncation_le`): for a state of flux at most `k`,
 the cutoff `k + m`, any `μ ≥ 1` and any radius `R` the error is at most
 
-`4 ‖O‖ (√s C_R |T| (χ|T|)^m / (m+1)! + C_X |T| e^{2(1+μ)sχ|T|} / μ^R)`,
+`4 ‖O‖ (√s C_R |T| (χ|T|)^m / (m+1)! + C_X |T| e^{2μsχ|T|} / μ^R)`,
 
 where the terms at every link and vertex have total norm at most `χ`, a term acts on at most `s`
 links and vertices, `C_R` is the total norm of the terms at distance less than `R` from `X`, and
@@ -126,7 +126,7 @@ vertices. Let the bounded observable `O` be on the set `X` of links and vertices
 distance of the terms from `X`. For a state `x` of flux at most `k` on every link, all times `T`,
 `μ ≥ 1` and every radius `R`
 `|⟨U(T)x, O U(T)x⟩ - ⟨U'(T)x, O U'(T)x⟩| ≤ 4 ‖O‖ (√s ∑_{d_a < R} c_a |T| (χ|T|)^m / (m+1)! +
-  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)sχ|T|} / μ^R) ‖x‖²`,
+  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μsχ|T|} / μ^R) ‖x‖²`,
 with `c_a = 2 n |β_p|` for the loops and `n |t_h|` for the hopping terms. The electric and mass
 energies do not enter. -/
 theorem norm_inner_sub_inner_truncation_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ) {x : ℓ²(κ, ℂ)}
@@ -135,7 +135,7 @@ theorem norm_inner_sub_inner_truncation_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ)
       4 * ‖O‖ * (√s * (∑ a with d a < R, fluxTermBound n β t a) *
           (|T| * (χ * |T|) ^ m / (m + 1)!) +
         (∑ a with ¬Disjoint (termSites plaq hop a) X, fluxTermBound n β t a) *
-          (|T| * (Real.exp (2 * ((1 + μ) * (s * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
+          (|T| * (Real.exp (2 * (μ * (s * χ)) * |T|) / μ ^ R))) * ‖x‖ ^ 2 := by
   classical
   have hT := h.chargeTerms hf hqE hqV plaq β hop t hplaq hhop hne hD
   simp only [hc.fluxTerms_eq h hf plaq β hop t hplaq hhop] at hU'
@@ -149,11 +149,11 @@ theorem norm_inner_sub_inner_truncation_le {μ : ℝ} (hμ : 1 ≤ μ) (R : ℕ)
 
 /-- **The cutoff for a local observable in lattice gauge theory, independent of the size of the
 lattice.** The error of `LGT.GaugeSystem.IsUnitary.norm_inner_sub_inner_truncation_le` is at most
-`ε ‖O‖ ‖x‖²` if `R ≥ 2(1 + e) s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `m ≥ e² χ|T|` and
+`ε ‖O‖ ‖x‖²` if `R ≥ 2 e s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `m ≥ e² χ|T|` and
 `m ≥ log(8 √s ∑_{d_a < R} c_a |T| / ε)`. -/
 theorem norm_inner_sub_inner_truncation_le_of_le {R : ℕ} {x : ℓ²(κ, ℂ)}
     (hx : ∀ e, x ∈ cutoffSpace fun q ↦ f e q ≤ k) {T ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (termSites plaq hop a) X, fluxTermBound n β t a) *
         |T| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |T|) ≤ m)
@@ -178,7 +178,7 @@ fluxes and occupations in `X`, with `|w| ≤ Γ(l)` when the fluxes of the links
 `l`, for an increasing `Γ ≥ 0`. The expectation value of `w` in the state `U(T) x` converges if the
 series below does, and differs from that in the state `U'(T) x` by at most
 `(4 Γ(k + m) (√s ∑_{d_a < R} c_a |T| (χ|T|)^m/(m+1)! +
-  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)sχ|T|}/μ^R) + |Y| ∑_{l > m} Γ(k + l) ((χ|T|)^l/l!)²) ‖x‖²`. -/
+  ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μsχ|T|}/μ^R) + |Y| ∑_{l > m} Γ(k + l) ((χ|T|)^l/l!)²) ‖x‖²`. -/
 theorem abs_tsum_sub_tsum_truncation_le {w : κ → ℝ}
     (hwX : ∀ j j', (∀ i ∈ X, Sum.elim qE qV i j = Sum.elim qE qV i j') → w j = w j')
     {Y : Finset E} (hY : ∀ e ∈ Y, .inl e ∈ X) {Γ : ℕ → ℝ} (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ)
@@ -191,7 +191,7 @@ theorem abs_tsum_sub_tsum_truncation_le {w : κ → ℝ}
       (4 * Γ (k + m) * (√s * (∑ a with d a < R, fluxTermBound n β t a) *
           (|T| * (χ * |T|) ^ m / (m + 1)!) +
         (∑ a with ¬Disjoint (termSites plaq hop a) X, fluxTermBound n β t a) *
-          (|T| * (Real.exp (2 * ((1 + μ) * (s * χ)) * |T|) / μ ^ R))) +
+          (|T| * (Real.exp (2 * (μ * (s * χ)) * |T|) / μ ^ R))) +
         Y.card * ∑' l, Γ (k + (m + 1 + l)) *
           ((χ * |T|) ^ (m + 1 + l) / (m + 1 + l)!) ^ 2) * ‖x‖ ^ 2 := by
   classical
@@ -214,14 +214,14 @@ of the lattice.** In the situation of
 `LGT.GaugeSystem.IsUnitary.abs_tsum_sub_tsum_truncation_le`, let `Γ` grow by at most the factor `K`
 in one step beyond the cutoff `k + m`. The error is at most
 `(ε Γ(k + m) + 2 |Y| e^{-2(m+1)} Γ(k + m + 1)) ‖x‖²` if
-`R ≥ 2(1 + e) s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `m ≥ e² χ|T|`,
+`R ≥ 2 e s χ|T| + log(8 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`, `m ≥ e² χ|T|`,
 `m ≥ log(8 √s ∑_{d_a < R} c_a |T| / ε)` and `(m + 2)² ≥ 2 K (χ|T|)²`. -/
 theorem abs_tsum_sub_tsum_truncation_le_of_le {w : κ → ℝ}
     (hwX : ∀ j j', (∀ i ∈ X, Sum.elim qE qV i j = Sum.elim qE qV i j') → w j = w j')
     {Y : Finset E} (hY : ∀ e ∈ Y, .inl e ∈ X) {Γ : ℕ → ℝ} (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ)
     (hw : ∀ j, |w j| ≤ Γ (Y.sup fun e ↦ f e j)) {R : ℕ} {x : ℓ²(κ, ℂ)}
     (hx : ∀ e, x ∈ cutoffSpace fun q ↦ f e q ≤ k) {T ε K : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (8 * (∑ a with ¬Disjoint (termSites plaq hop a) X, fluxTermBound n β t a) *
         |T| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |T|) ≤ m)

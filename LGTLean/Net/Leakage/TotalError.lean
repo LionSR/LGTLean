@@ -157,14 +157,14 @@ include hO hz
 `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le`, let the expectation value of `O` in
 the state `U(t) x` differ from a number `z`, such as the expectation value in another theory, by at
 most `η ‖O‖ ‖x‖²`. That in the state `𝒮(t/N)^N x` differs from `z` by at most
-`(η + 4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+`(η + 4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖O‖ ‖x‖²`: the error of `U`, of the
 cutoff and of the product formula. -/
 theorem IsGeneratedBy.norm_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
     ‖z - ⟪(UnitaryFlow.formula W l (t / N) ^ N) x,
         O ((UnitaryFlow.formula W l (t / N) ^ N) x)⟫_ℂ‖ ≤
       (η + (4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
           2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
             Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a)) *
         ‖O‖ * ‖x‖ ^ 2 := by
@@ -177,7 +177,7 @@ theorem IsGeneratedBy.norm_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) 
 number of steps of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le`, the error of
 `ManyBody.IsGeneratedBy.norm_sub_inner_formula_pow_le` is at most `(η + ε) ‖O‖ ‖x‖²`. -/
 theorem IsGeneratedBy.norm_sub_inner_formula_pow_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)
@@ -205,13 +205,13 @@ be a function of the configuration that the terms outside `t₀` do not change, 
 the Gauss law at one vertex, and let the part of the state `U(t) x` with `q ≠ n₀` have norm at most
 `η ‖x‖`. The part of `𝒮(t/N)^N x` with `q ≠ n₀` satisfies
 `‖(1 - P) 𝒮(t/N)^N x‖² ≤ (η² +
-  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2(1+μ)g|t|}/μ^R) +
+  4 (√n ∑_{ℓ_a < R} c_a |t| (χ|t|)^m/(m+1)! + ∑_{a ∈ t₀} c_a |t| e^{2μg|t|}/μ^R) +
   2 γ p! (2(g + δ)γ)^p |t|^{p+1}/N^p e^{8gγ|t|} ∑_{a ∈ t₀} c_a) ‖x‖²`. -/
 theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le {μ : ℝ} (hμ : 1 ≤ μ) :
     ‖(UnitaryFlow.formula W l (t / N) ^ N) x - (cutoffSpace fun j ↦ q j = n₀).starProjection
         ((UnitaryFlow.formula W l (t / N) ^ N) x)‖ ^ 2 ≤
       (η ^ 2 + (4 * (√n * (∑ a with ℓ a < R, c a) * (|t| * (χ * |t|) ^ m / (m + 1)!) +
-            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * ((1 + μ) * g) * |t|) / μ ^ R))) +
+            (∑ a with a ∈ t₀, c a) * (|t| * (Real.exp (2 * (μ * g) * |t|) / μ ^ R))) +
           2 * γ * p ! * (2 * (g + δ) * γ) ^ p * (|t| ^ (p + 1) / N ^ p) *
             Real.exp (8 * g * γ * |t|) * ∑ a with a ∈ t₀, c a)) *
         ‖x‖ ^ 2 := by
@@ -228,7 +228,7 @@ theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le {μ : ℝ} (hμ 
 and the number of steps of `ManyBody.IsGeneratedBy.norm_inner_sub_inner_formula_pow_le_of_le`, the
 part of `𝒮(t/N)^N x` with `q ≠ n₀` has norm at most `(η² + ε)^{1/2} ‖x‖`. -/
 theorem IsGeneratedBy.norm_sub_starProjection_formula_pow_sq_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (16 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (16 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m)
@@ -308,7 +308,7 @@ theorem IsGeneratedBy.norm_sub_starProjection_sq_le_of_le [Finite ι] {U : Unita
     (hn : ∀ a, {i | a ∈ s i}.ncard ≤ n) (hg0 : 0 ≤ g) {ℓ : τ → ℕ}
     (hℓ : ∀ a a', rel a a' → ℓ a' ≤ ℓ a + 1) (hℓ₀ : ∀ a ∈ t₀, ℓ a = 0)
     (hx : ∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) {R : ℕ} {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * g * |t| +
+    (hR : 2 * Real.exp 1 * g * |t| +
       Real.log (8 * (∑ a with a ∈ t₀, c a) * |t| / ε) ≤ R)
     (hm : Real.exp 2 * (χ * |t|) ≤ m)
     (hm' : Real.log (8 * √n * (∑ a with ℓ a < R, c a) * |t| / ε) ≤ m) :

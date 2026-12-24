@@ -15,7 +15,7 @@ with link variables cut off at the spin `2 j ≤ k + r`. For an observable `O` o
 and vertices and a state of spins `2 j_e ≤ k`, the two expectation values at time `T` differ by at
 most `ε ‖O‖` if
 
-* `r ≥ e² χT`, `r ≥ log(16 √s C_R T / ε)`, where `R ≥ 2(1 + e) s χT + log(16 C_X T / ε)`;
+* `r ≥ e² χT`, `r ≥ log(16 √s C_R T / ε)`, where `R ≥ 2 e s χT + log(16 C_X T / ε)`;
 * `N ≥ 8 s χ γ T`, `N ≥ (2 C T^{p+1} / ε)^{1/p}`, where
   `C = 2 γ p! (2 s (χ + δ) γ)^p e^{8sχγT} C_X`
 
@@ -85,7 +85,7 @@ section Bounded
 variable {O : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ) →L[ℂ]
     ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hO : ∀ a, Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X → IsAwayFrom (configBasis V E)
-    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity)
+    (GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity)
       plaq β Λ.linkPath t) (charge V E)
     (fun i ↦ Finset.univ.filter fun a ↦ i ∈ GaugeSystem.termSites plaq Λ.linkPath a)
     (fun e q ↦ (q.2 e).1) (GaugeSystem.fluxTermsAt plaq Λ.linkPath) O a)
@@ -98,7 +98,7 @@ and `𝒮` a product formula of order `p ≥ 1` over the parts. Let `O` be a bou
 set `X` of links and vertices and `d_a` a distance of the terms from `X`. For a state `x` with
 `2 j_e ≤ k` on every link, `μ ≥ 1`, every `R` and `N ≥ 8 s χ γ |T|`
 `|⟨U(T)x, O U(T)x⟩ - ⟨𝒮(T/N)^N x, O 𝒮(T/N)^N x⟩| ≤ (
-  4 (√s ∑_{d_a < R} c_a |T| (χ|T|)^r/(r+1)! + ∑_{a ∩ X ≠ ∅} c_a |T| e^{2(1+μ)sχ|T|}/μ^R) +
+  4 (√s ∑_{d_a < R} c_a |T| (χ|T|)^r/(r+1)! + ∑_{a ∩ X ≠ ∅} c_a |T| e^{2μsχ|T|}/μ^R) +
   2 γ p! (2 s (χ + δ) γ)^p |T|^{p+1}/N^p e^{8sχγ|T|} ∑_{a ∩ X ≠ ∅} c_a) ‖O‖ ‖x‖²`,
 with `c_a = 4 |β_p|` for a plaquette and `2 |t_e|` for a hopping term. -/
 theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
@@ -108,7 +108,7 @@ theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
             (|T| * (χ * |T|) ^ r / (r + 1)!) +
           (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
             GaugeSystem.fluxTermBound (Fin 2) β t a) *
-            (|T| * (Real.exp (2 * ((1 + μ) * (s * χ)) * |T|) / μ ^ R))) +
+            (|T| * (Real.exp (2 * (μ * (s * χ)) * |T|) / μ ^ R))) +
         2 * γ * p ! * (2 * (s * χ + s * δ) * γ) ^ p * (|T| ^ (p + 1) / N ^ p) *
           Real.exp (8 * (s * χ) * γ * |T|) *
           ∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
@@ -127,12 +127,12 @@ theorem norm_inner_sub_inner_formula_pow_le {μ : ℝ} (hμ : 1 ≤ μ) :
 independent of the size of the lattice.** The error of
 `LGT.SU2Lattice.Untruncated.norm_inner_sub_inner_formula_pow_le` is at most `ε ‖O‖ ‖x‖²` if
 
-* `R ≥ 2(1 + e) s χ|T| + log(16 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`;
+* `R ≥ 2 e s χ|T| + log(16 ∑_{a ∩ X ≠ ∅} c_a |T| / ε)`;
 * `r ≥ e² χ|T|` and `r ≥ log(16 √s ∑_{d_a < R} c_a |T| / ε)`;
 * `N ≥ 8 s χ γ |T|` and `N ≥ (2 C |T|^{p+1} / ε)^{1/p}` with
   `C = 2 γ p! (2 s (χ + δ) γ)^p e^{8sχγ|T|} ∑_{a ∩ X ≠ ∅} c_a`. -/
 theorem norm_inner_sub_inner_formula_pow_le_of_le {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -164,7 +164,7 @@ value is at most `(ε Γ(k + r) + 2 e^{-2(r+1)} Γ(k + r + 1)) ‖x‖²`. -/
 theorem abs_tsum_flux_sub_formula_pow_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {w : ℕ → ℝ}
     {Γ : ℕ → ℝ} (hΓ0 : 0 ≤ Γ 0) (hΓ : Monotone Γ) (hw : ∀ l, |w l| ≤ Γ l) {K' : ℝ}
     (hK4 : K' ≤ 4) (hK : ∀ l, k + r < l → Γ (l + 1) ≤ K' * Γ l) {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)
@@ -199,7 +199,7 @@ the theory with all spins and in the simulation differ by at most
 `(ε E(k + r) + 2 e^{-2(r+1)} E(k + r + 1)) ‖x‖²`, with `E(l) = a (l/2)(l/2 + 1)`. -/
 theorem abs_tsum_electricEnergy_sub_formula_pow_le_of_le {e₀ : E} (he₀ : .inl e₀ ∈ X) {a : ℝ}
     (ha : 0 ≤ a) {ε : ℝ} (hε : 0 < ε)
-    (hR : 2 * (1 + Real.exp 1) * (s * χ) * |T| +
+    (hR : 2 * Real.exp 1 * (s * χ) * |T| +
       Real.log (16 * (∑ a with ¬Disjoint (GaugeSystem.termSites plaq Λ.linkPath a) X,
         GaugeSystem.fluxTermBound (Fin 2) β t a) * |T| / ε) ≤ R)
     (hr : Real.exp 2 * (χ * |T|) ≤ r)

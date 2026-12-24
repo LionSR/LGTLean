@@ -392,7 +392,7 @@ term change at most `n` heights and act on at most `z` vertices, and let `ℓ` b
 terms from `v`. Let `x` be a state of heights at most `k` in which the Gauss law at `v` has the
 value `n₀`. If
 
-* `ρ ≥ 2(1 + e) z J|t| + log(8 ∑_{i : v ∈ S_i} c_i |t| / ε)`;
+* `ρ ≥ 2 e z J|t| + log(8 ∑_{i : v ∈ S_i} c_i |t| / ε)`;
 * `m ≥ e² χ|t|` and `m ≥ log(8 √n ∑_{ℓ_i < ρ} c_i |t| / ε)`,
 
 then the part of `U(t) x` with `G_v ≠ n₀` has norm at most `(η² + ε)^{1/2} ‖x‖` with
@@ -427,7 +427,7 @@ theorem exists_linear_protection_local [Finite ι] {k m : ℕ} (hL : L = k + m) 
         (∀ i, x ∈ cutoffSpace fun j ↦ f i j ≤ k) → x ∈ cutoffSpace (fun j ↦ q v j = n₀) →
         -- the radius and the cutoff
         0 < ε' →
-        2 * (1 + Real.exp 1) * (z * J) * |t| +
+        2 * Real.exp 1 * (z * J) * |t| +
           Real.log (8 * (∑ i with v ∈ S' i, c i) * |t| / ε') ≤ ρ →
         Real.exp 2 * (χ * |t|) ≤ m →
         Real.log (8 * √n * (∑ i with ℓ i < ρ, c i) * |t| / ε') ≤ m →

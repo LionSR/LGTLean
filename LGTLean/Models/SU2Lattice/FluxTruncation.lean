@@ -108,29 +108,21 @@ end Link
 
 /-- The creation operators are the adjoints of the annihilation operators in the occupation
 basis. -/
-theorem isAdjoint_c (a : Fin 2) : IsAdjoint SU2Fermion.siteBasis (SU2Fermion.c a)
-    (SU2Fermion.cdag a) := by
-  refine basisInner_apply_of_basis fun k j ↦ ?_
-  rw [← star_basisInner, basisInner_basis_left, basisInner_basis_left]
-  fin_cases a <;> rcases k with k | k | k <;> rcases j with j | j | j <;>
-    fin_cases k <;> fin_cases j <;>
-    simp [SU2Fermion.siteBasis, SU2Half.ε, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+theorem isAdjoint_c (a : Fin 2) :
+    IsAdjoint SU2Fermion.siteBasis (FermionFock.c a) (FermionFock.cdag a) := fun u v ↦ by
+  rw [SU2Fermion.basisInner_siteBasis, FermionFock.fockInner_c_left]
 
 theorem isAdjoint_parity :
-    IsAdjoint SU2Fermion.siteBasis SU2Fermion.parity SU2Fermion.parity := by
-  refine basisInner_apply_of_basis fun k j ↦ ?_
-  rw [← star_basisInner, basisInner_basis_left, basisInner_basis_left]
-  rcases k with k | k | k <;> rcases j with j | j | j <;>
-    fin_cases k <;> fin_cases j <;>
-    simp [SU2Fermion.siteBasis]
+    IsAdjoint SU2Fermion.siteBasis FermionFock.parity FermionFock.parity := fun u v ↦ by
+  rw [SU2Fermion.basisInner_siteBasis, FermionFock.fockInner_parity_left]
 
 /-- The number of fermions of an occupation state. -/
 def occupation : SiteLabel → ℝ := Sum.elim (fun _ ↦ 0) (Sum.elim (fun _ ↦ 1) fun _ ↦ 2)
 
 theorem siteNumber_siteBasis (k : SiteLabel) :
     siteNumber (SU2Fermion.siteBasis k) = (occupation k : ℂ) • SU2Fermion.siteBasis k := by
-  rcases k with k | k | k <;> refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
-    simp [SU2Fermion.siteBasis, siteNumber, occupation]
+  rw [siteNumber, SU2Fermion.totalNumber_siteBasis]
+  rcases k with k | k | k <;> simp [occupation, SU2Fermion.siteOccupation]
 
 /-! ### The lattice -/
 
@@ -146,15 +138,15 @@ variable (V E) in
 states of the sites and the states `|j m n⟩` of the links. -/
 abbrev configBasis : Module.Basis ((V → SiteLabel) × (E → LinkLabel)) ℂ
     (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :=
-  GaugeSystem.productBasis (fun _ ↦ SU2Fermion.siteBasis) fun _ ↦ linkBasis
+  LGT.productBasis (fun _ ↦ SU2Fermion.siteBasis) fun _ ↦ linkBasis
 
 /-- **The untruncated `SU(2)` theory has unitary links and canonical fermions.** -/
 theorem isUnitary : (RepBasis.system D (normCoupling D hD) Λ).IsUnitary
-    (fun _ ↦ SU2Fermion.parity) (configBasis V E) :=
+    (fun _ ↦ FermionFock.parity) (configBasis V E) :=
   GaugeSystem.isUnitary_tensor Λ _ _ _ _ (fun _ ↦ isAdjoint_U hD)
     (fun _ ↦ normCoupling_isInvertible hD) (fun _ ↦ normCoupling_transpose_isInvertible hD)
     (fun _ ↦ isAdjoint_c) (fun _ ↦ isAdjoint_parity)
-    (fun _ ↦ SU2Fermion.isJWString_parity D) fun _ ↦ SU2Fermion.isCAR D
+    (fun _ ↦ FermionFock.isJWString_parity D) fun _ ↦ FermionFock.isCAR D
 
 /-- **Twice the spin of a link is its flux.** -/
 theorem isFluxHeight : (RepBasis.system D (normCoupling D hD) Λ).IsFluxHeight (configBasis V E)
@@ -209,7 +201,7 @@ theorem mass_siteBasis (v : V) (k : SiteLabel) :
 theorem diagTerm_configBasis (q : (V → SiteLabel) × (E → LinkLabel)) :
     diagTerm D hD Λ g2 m (configBasis V E q) = (diagEnergy g2 m q : ℂ) • configBasis V E q :=
   GaugeSystem.sum_linkEmb_add_sum_matterEmb_apply Λ
-    (fun _ ↦ (normCoupling D hD).gaugeLink) (fun _ ↦ SU2Fermion.matter D)
+    (fun _ ↦ (normCoupling D hD).gaugeLink) (fun _ ↦ FermionFock.matter D)
     (fun _ ↦ SU2Fermion.siteBasis) (fun _ ↦ linkBasis)
     (A := fun _ ↦ LGT.RepBasis.electric (casimir (g2 : ℂ))) (a := fun _ ↦ spinEnergy g2)
     (B := fun v ↦ (m v : ℂ) • siteNumber) (c := fun v k ↦ m v * occupation k)
@@ -220,7 +212,7 @@ adjoints.** -/
 theorem hermitianHamiltonian_eq :
     hermitianHamiltonian D hD Λ plaq β g2 m t = diagTerm D hD Λ g2 m +
       ∑ a, GaugeSystem.fluxTerms (RepBasis.system D (normCoupling D hD) Λ)
-        (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a := by
+        (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t a := by
   rw [hermitianHamiltonian, hamiltonian, RepBasis.hamiltonian_eq]
   simp only [Fintype.sum_sum_type, PureFlux.withReverse, Sum.elim_inl, Sum.elim_inr,
     GaugeSystem.fluxTerms, Finset.sum_add_distrib, diagTerm]

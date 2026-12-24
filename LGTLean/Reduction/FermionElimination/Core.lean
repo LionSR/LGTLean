@@ -57,10 +57,6 @@ section Projectors
 
 /-! ### Computations with the two spectral projectors of `C` -/
 
-theorem vOp_eq (C P : R) :
-    vOp C P = (1 / 2 : ℂ) • (1 + C) + (1 / 2 : ℂ) • (1 - C) * P :=
-  rfl
-
 omit [Algebra ℂ R] in
 theorem proj_mul_self_add (a b P : R) (hab : a + b = 1) (ha : a * a = a) (hb : b * b = b)
     (hab0 : a * b = 0) (hba0 : b * a = 0) (hPa : Commute P a) (hPb : Commute P b)

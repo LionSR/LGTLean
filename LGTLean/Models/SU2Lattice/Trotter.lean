@@ -93,7 +93,7 @@ variable (hplaq : ∀ p, (plaq p).2.linkList.Nodup) (hloop : ∀ e, Λ.src e ≠
   {U W : UnitaryFlow ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
   (hU : IsGeneratedBy (configBasis V E) U (hermitianHamiltonian D hD Λ plaq β g2 m t))
   (hW : IsGeneratedBy (configBasis V E) W (∑ a, GaugeSystem.fluxTerms
-    (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ SU2Fermion.parity) plaq β Λ.linkPath t a))
+    (RepBasis.system D (normCoupling D hD) Λ) (fun _ ↦ FermionFock.parity) plaq β Λ.linkPath t a))
 
 include hg hplaq hloop hU hW
 

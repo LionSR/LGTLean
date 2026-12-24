@@ -31,6 +31,11 @@ Source: Sala, Shi, Kühn, Bañuls, Demler and Cirac, arXiv:1707.06434v2, lines 1
 (`gauss_law_reduced_basis`), 160–172 (`jk_recursion`, `eq:redbasis`), 174 (the physical
 configurations for `j_0 = 0`), and 388–394 (`eq:nk`, `eq:qk`).
 
+**Local fix (wording of the counting argument):** the source's appendix (line 360) describes the
+paths it counts by the opposite of its own condition at lines 174 and 357; the condition used here
+is the one of those lines, which keeps the flux nonnegative. Recorded in
+`docs/paper-gaps/sskbdc17_dyck_condition.tex`.
+
 ## Main definitions
 
 * `LGT.ColourSinglet.LocalState` — the four site states `|0⟩, |1₋⟩, |1₊⟩, |2⟩`.

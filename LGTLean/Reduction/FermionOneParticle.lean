@@ -220,10 +220,6 @@ def count (m : X → ι) : Module.End ℂ 𝓗 :=
 theorem count_apply (m : X → ι) (u : 𝓗) : F.count m u = ∑ x, F.number (m x) u := by
   simp [count, LinearMap.coe_sum, Finset.sum_apply]
 
-/-- `N_m` is symmetric. -/
-theorem isSymmetric_count (m : X → ι) : (F.count m).IsSymmetric :=
-  LinearMap.isSymmetric_sum _ fun x _ ↦ F.isSymmetric_number (m x)
-
 variable {m : X → ι}
 
 /-- `N_m c_{m x} = c_{m x} N_m - c_{m x}`: an annihilation lowers the number by one. -/

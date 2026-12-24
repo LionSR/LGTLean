@@ -38,13 +38,15 @@ section 3.2.
 
 ## Main definitions
 
-* `ManyBody.IsClosedDerivation` — closed derivations with `1` in the domain.
+* `ManyBody.IsClosedDerivation` — closed derivations with `1` in the domain, with values in a
+  bimodule.
 * `ManyBody.innerDerivation` — `X ↦ [H₀, X]`.
 * `ManyBody.IsSkewSymmetric` — `δ(X*) = -δ(X)*`.
 
 ## Main results
 
-* `ManyBody.IsClosedDerivation.exp_mem` — Duhamel's formula.
+* `ManyBody.IsClosedDerivation.exp_mem_tsum`, `ManyBody.IsClosedDerivation.exp_mem` — Duhamel's
+  formula.
 * `ManyBody.IsClosedDerivation.exp_mem_of_eq` — the block-diagonalizing equation.
 -/
 
@@ -59,16 +61,25 @@ section Def
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- **A closed derivation** `δ`, defined on a subspace: the graph is closed, `δ(1) = 0`, and the
-domain contains the products of its elements, with `δ(X Y) = δ(X) Y + X δ(Y)`. -/
-structure IsClosedDerivation (δ : A →ₗ.[ℂ] A) : Prop where
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [Module A E] [Module Aᵐᵒᵖ E]
+
+/-- **A closed derivation** `δ` of the algebra `A` with values in a bimodule `E`, defined on a
+subspace: the graph is closed, `δ(1) = 0`, and the domain contains the products of its elements,
+with `δ(X Y) = δ(X) Y + X δ(Y)`. The case `E = A` is that of a derivation of `A`
+(`ManyBody.IsClosedDerivation.mul_mem`). -/
+structure IsClosedDerivation (δ : A →ₗ.[ℂ] E) : Prop where
   /-- The graph is closed. -/
   isClosed : δ.IsClosed
   /-- `δ(1) = 0`. -/
-  one_mem : ((1 : A), (0 : A)) ∈ δ.graph
+  one_mem : ((1 : A), (0 : E)) ∈ δ.graph
   /-- The Leibniz rule. -/
-  mul_mem {X X' Y Y' : A} (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) :
-    (X * Y, X' * Y + X * Y') ∈ δ.graph
+  leibniz {X Y : A} {X' Y' : E} (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) :
+    (X * Y, MulOpposite.op Y • X' + X • Y') ∈ δ.graph
+
+/-- The Leibniz rule for a derivation of `A`. -/
+theorem IsClosedDerivation.mul_mem {δ : A →ₗ.[ℂ] A} (hδ : IsClosedDerivation δ) {X X' Y Y' : A}
+    (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) : (X * Y, X' * Y + X * Y') ∈ δ.graph :=
+  hδ.leibniz hX hY
 
 /-- **The derivation `X ↦ [H₀, X]`** of an element `H₀`, defined everywhere. -/
 noncomputable def innerDerivation (H₀ : A) : A →ₗ.[ℂ] A :=
@@ -91,16 +102,17 @@ theorem isClosedDerivation_inner (H₀ : A) : IsClosedDerivation (innerDerivatio
     rw [LinearPMap.IsClosed, h]
     exact isClosed_eq ((adMap H₀).continuous.comp continuous_fst) continuous_snd
   one_mem := mem_graph_innerDerivation.mpr (by rw [Ring.lie_def, mul_one, one_mul, sub_self])
-  mul_mem hX hY := by
+  leibniz hX hY := by
     rw [mem_graph_innerDerivation] at *
     rw [← hX, ← hY]
-    simp only [Ring.lie_def]
+    simp only [Ring.lie_def, op_smul_eq_mul, smul_eq_mul]
     noncomm_ring
 
+omit [Module A E] [Module Aᵐᵒᵖ E] in
 /-- The sum of a convergent series of elements of the graph is in the graph. -/
-theorem _root_.LinearPMap.IsClosed.hasSum_mem {δ : A →ₗ.[ℂ] A} (hδ : δ.IsClosed) {ι : Type*}
-    {f g : ι → A} {X Y : A} (hf : HasSum f X) (hg : HasSum g Y) (h : ∀ i, (f i, g i) ∈ δ.graph) :
-    (X, Y) ∈ δ.graph :=
+theorem _root_.LinearPMap.IsClosed.hasSum_mem {δ : A →ₗ.[ℂ] E} (hδ : δ.IsClosed) {ι : Type*}
+    {f : ι → A} {g : ι → E} {X : A} {Y : E} (hf : HasSum f X) (hg : HasSum g Y)
+    (h : ∀ i, (f i, g i) ∈ δ.graph) : (X, Y) ∈ δ.graph :=
   hδ.mem_of_tendsto (hf.prodMk hg) (.of_forall fun _ ↦ sum_mem fun i _ ↦ h i)
 
 /-- **Skew-symmetry** `δ(X*) = -δ(X)*`, which the commutator with a self-adjoint operator has. -/
@@ -221,28 +233,52 @@ private theorem IsClosedDerivation.pow_mem (hδ : IsClosedDerivation δ) {S S' :
 
 variable [CompleteSpace A]
 
-/-- **Duhamel's formula** `δ(e^S) = Σ_k (ad S)^k (δ(S)) / (k + 1)! · e^S`. -/
+omit [CompleteSpace A] in
+theorem norm_adMap_pow_apply_le_pow (S : A) (k : ℕ) (Y : A) :
+    ‖(adMap S ^ k) Y‖ ≤ ‖adMap S‖ ^ k * ‖Y‖ := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
+    exact ((adMap S).le_opNorm _).trans (by gcongr)
+
+omit [CompleteSpace A] in
+/-- The series `Σ_k (ad S)^k (Y) / (k + 1)!` converges absolutely. -/
+theorem summable_norm_adMap_pow_div (S Y : A) :
+    Summable fun k ↦ ‖(((k + 1)! : ℂ)⁻¹) • (adMap S ^ k) Y‖ := by
+  refine ((Real.summable_pow_div_factorial ‖adMap S‖).mul_right ‖Y‖).of_nonneg_of_le
+    (fun _ ↦ norm_nonneg _) fun k ↦ ?_
+  rw [norm_smul, norm_inv, Complex.norm_natCast, div_eq_inv_mul, mul_assoc]
+  have h1 : ((k + 1)! : ℝ)⁻¹ ≤ (k ! : ℝ)⁻¹ := by
+    gcongr
+    exact k.le_succ
+  have h2 := norm_adMap_pow_apply_le_pow S k Y
+  gcongr
+
+/-- **Duhamel's formula** `δ(e^S) = Σ_k (ad S)^k (δ(S)) / (k + 1)! · e^S`, for every `S` in the
+domain. -/
+theorem IsClosedDerivation.exp_mem_tsum (hδ : IsClosedDerivation δ) {S S' : A}
+    (hS : (S, S') ∈ δ.graph) :
+    (NormedSpace.exp S,
+      (∑' k, (((k + 1)! : ℂ)⁻¹) • (adMap S ^ k) S') * NormedSpace.exp S) ∈ δ.graph := by
+  have h1 := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) S
+  have hs1 : Summable fun n ↦ ‖((n ! : ℂ)⁻¹) • S ^ n‖ :=
+    NormedSpace.norm_expSeries_summable' (𝕂 := ℂ) S
+  have hs2 := summable_norm_adMap_pow_div S S'
+  have h3 := (summable_norm_sum_mul_antidiagonal_of_summable_norm hs2 hs1).of_norm.hasSum
+  rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hs2 hs1, h1.tsum_eq] at h3
+  have h4 := (hasSum_nat_add_iff' 1).mpr h1
+  have h5 := hδ.isClosed.hasSum_mem h4 h3 fun n ↦ hδ.pow_mem hS n
+  have h7 := δ.graph.add_mem h5 hδ.one_mem
+  simpa using h7
+
+/-- Duhamel's formula with the value of the power series of `(e^x - 1) / x`, for
+`‖S‖ ≤ 1 / 2`. -/
 theorem IsClosedDerivation.exp_mem (hδ : IsClosedDerivation δ) {S S' : A} (hn : ‖S‖ ≤ 1 / 2)
     (hS : (S, S') ∈ δ.graph) :
     (NormedSpace.exp S, evalSeries expDivSeries (adMap S) S' * NormedSpace.exp S) ∈ δ.graph := by
-  have h1 := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) S
-  have h2 := hasSum_evalSeries_adMap hn isAbsSummable_expDivSeries S'
-  have hs1 : Summable fun n ↦ ‖((n ! : ℂ)⁻¹) • S ^ n‖ :=
-    NormedSpace.norm_expSeries_summable' (𝕂 := ℂ) S
-  have hs2 : Summable fun k ↦ ‖((coeff k expDivSeries : ℝ) : ℂ) • (adMap S ^ k) S'‖ := by
-    refine (isAbsSummable_expDivSeries.mul_right ‖S'‖).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-      fun k ↦ ?_
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_left (norm_adMap_pow_apply_le hn k S') (abs_nonneg _)
-  have h3 := (summable_norm_sum_mul_antidiagonal_of_summable_norm hs2 hs1).of_norm.hasSum
-  rw [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hs2 hs1, h2.tsum_eq,
-    h1.tsum_eq] at h3
-  have h4 := (hasSum_nat_add_iff' 1).mpr h1
-  have h5 := hδ.isClosed.hasSum_mem h4 h3 fun n ↦ by
-    have h6 := hδ.pow_mem hS n
-    simpa [expDivSeries] using h6
-  have h7 := δ.graph.add_mem h5 hδ.one_mem
-  simpa using h7
+  rw [← (hasSum_evalSeries_adMap hn isAbsSummable_expDivSeries S').tsum_eq]
+  simpa [expDivSeries] using hδ.exp_mem_tsum hS
 
 /-- **The block-diagonalizing equation.** If `δ(S) = -[D, S] + (ad S) coth (ad S) (W)` and
 `‖S‖ ≤ 1 / 2`, then `δ(e^S) = e^S (D + W) - (D + tanh (ad S / 2) (W)) e^S`. Source:
@@ -274,15 +310,9 @@ theorem IsClosedDerivation.exp_mem_of_eq (hδ : IsClosedDerivation δ) {S D W : 
       have h5 : IsAbsSummable (expDivSeries * cothSeries) := by
         have h6 : expDivSeries * cothSeries = exp ℝ + -tanhSeries := by
           rw [← expDivSeries_mul_cothSeries, add_neg_cancel_right]
-        have h7 : IsAbsSummable (exp ℝ) := by
-          rw [← coshSeries_add_sinhSeries]
-          exact (isAbsSummable_coshSeries.add isAbsSummable_sinhSeries).of_nonneg_of_le
-            (fun _ ↦ abs_nonneg _) fun n ↦ by
-              rw [map_add]
-              exact abs_add_le _ _
         rw [h6]
-        refine (h7.add isAbsSummable_tanhSeries).of_nonneg_of_le (fun _ ↦ abs_nonneg _)
-          fun n ↦ ?_
+        refine (isAbsSummable_exp.add isAbsSummable_tanhSeries).of_nonneg_of_le
+          (fun _ ↦ abs_nonneg _) fun n ↦ ?_
         rw [map_add, map_neg, ← abs_neg (coeff n tanhSeries)]
         exact abs_add_le _ _
       rw [← evalSeries_mul hT isAbsSummable_expDivSeries isAbsSummable_cothSeries,

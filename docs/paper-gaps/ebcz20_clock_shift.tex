@@ -1,0 +1,70 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Phase of the Clock and Shift Relation}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Emonts, Ba\~nuls, Cirac and Zohar~\cite{Emonts2020Variational}, file
+\texttt{main.tex}, lines 229--234 and 260--266, use on each link of a $\mathbb Z_N$ gauge
+theory, with $\delta=2\pi/N$, the operators
+\begin{align}
+    Q|q\rangle=e^{i\delta q}|q\rangle,\qquad P|q\rangle=|q-1\rangle ,
+    \label{eq:ebcz20_cs_operators}
+\end{align}
+and print the relation
+\begin{align}
+    P^\dagger QP=e^{i\delta Q}\qquad\text{(as printed)}.
+    \label{eq:ebcz20_cs_printed}
+\end{align}
+The operator $Q$ belongs outside the exponent: the relation meant is
+$P^\dagger QP=e^{i\delta}Q$.
+
+\section{Corrected statement}
+
+For the operators (\ref{eq:ebcz20_cs_operators})
+\begin{align}
+    P^\dagger QP=e^{-i\delta}Q ,
+    \label{eq:ebcz20_cs_corrected}
+\end{align}
+and for $N\geq3$ this differs from $e^{i\delta}Q$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/ClockShift.lean}: \leanid{LGT.ClockShift.conj_shift} and
+\leanid{LGT.ClockShift.conj_shift_ne}.} The printed phase belongs to
+$P|q\rangle=|q+1\rangle$, or to the relation with $P$ and $Q$ exchanged,
+\begin{align}
+    Q^\dagger PQ=e^{i\delta}P .
+    \label{eq:ebcz20_cs_exchanged}
+\end{align}
+\footnote{Formal declaration, in \path{LGTLean/Examples/ZNClock.lean}:
+\leanid{LGT.ZNClock.clockInv_mul_shift_mul_clock}, where $P$ and $Q$ have the
+exchanged names.}
+
+\section{Consequences}
+
+None for the results of the source: the Hamiltonian contains $P+P^\dagger$ and
+$Q+Q^\dagger$, and the calculations use (\ref{eq:ebcz20_cs_operators}).
+
+\section{Verdict}
+
+The phase in (\ref{eq:ebcz20_cs_printed}) is $e^{-i\delta}$ for the operators of the
+source.
+
+\begin{thebibliography}{1}
+\bibitem{Emonts2020Variational}
+P. Emonts, M. C. Ba\~nuls, J. I. Cirac and E. Zohar,
+\emph{Variational Monte Carlo simulation with tensor networks of a pure
+$\mathbb Z_3$ gauge theory in $(2+1)$D}, arXiv:2008.00882.
+\end{thebibliography}
+
+\end{document}

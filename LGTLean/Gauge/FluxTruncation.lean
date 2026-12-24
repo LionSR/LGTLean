@@ -7,6 +7,7 @@ import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.StringEnergy
 import LGTLean.Gauge.TensorSystem
+import LGTLean.Gauge.WilsonColumnSum
 import LGTLean.Net.Leakage.Adjoint
 
 /-!
@@ -589,18 +590,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   (matter : ∀ v, Matter D (Module.End ℂ (MM v))) [Finite V] [Finite E]
   {XL : E → Type*} {XM : V → Type*} (bM : ∀ v, Module.Basis (XM v) ℂ (MM v))
   (bL : ∀ e, Module.Basis (XL e) ℂ (ML e))
-
-/-- **The product basis** of bases of the matter spaces of the vertices and of the link spaces. -/
-def productBasis : Module.Basis ((∀ v, XM v) × (∀ e, XL e)) ℂ
-    ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e)) :=
-  (Basis.piTensorProduct bM).tensorProduct (Basis.piTensorProduct bL)
-
-omit [DecidableEq V] [DecidableEq E] in
-theorem productBasis_apply (q : (∀ v, XM v) × (∀ e, XL e)) :
-    productBasis bM bL q =
-      (⨂ₜ[ℂ] v, bM v (q.1 v)) ⊗ₜ[ℂ] (⨂ₜ[ℂ] e, bL e (q.2 e)) := by
-  rw [productBasis, Module.Basis.tensorProduct_apply, Basis.piTensorProduct_apply,
-    Basis.piTensorProduct_apply]
 
 omit [Finite V] [Finite E] in
 /-- An operator of one site on a product of basis vectors. -/

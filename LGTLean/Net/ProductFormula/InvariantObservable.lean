@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.ProductFormula.InterlacedEvolution
+import LGTLean.Net.SchriefferWolff.ConjugationStep
 
 /-!
 # An observable under a sequence of evolutions
@@ -59,31 +60,6 @@ theorem norm_conjIsometry_stepProd_sub_le_of_corrector (E : ℕ → unitary A) (
   rw [LinearIsometryEquiv.norm_map]
   linarith
 
-/-! ### One step -/
-
-/-- **The evolution of an observable to first order**:
-`‖e^{itN} X e^{-itN} - X - i t [N, X]‖ ≤ (t² / 2) ‖[N, [N, X]]‖`. -/
-theorem norm_flow_sub_sub_le {N : A} (hN : IsSelfAdjoint N) (X : A) {t : ℝ} (ht : 0 ≤ t) :
-    ‖flow N t X - X - t • (Complex.I • ⁅N, X⁆)‖ ≤ t ^ 2 / 2 * ‖⁅N, ⁅N, X⁆⁆‖ := by
-  have hd : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ flow N s X - X - s • (Complex.I • ⁅N, X⁆))
-      (Complex.I • (flow N s ⁅N, X⁆ - ⁅N, X⁆)) s := fun s ↦ by
-    have h1 := ((hasDerivAt_flow N X s).sub_const X).fun_sub
-      ((hasDerivAt_id s).smul_const (Complex.I • ⁅N, X⁆))
-    refine h1.congr_deriv ?_
-    rw [lie_smul_flow, smul_lie', flow_smul, one_smul, smul_sub]
-  have hB : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ s ^ 2 / 2 * ‖⁅N, ⁅N, X⁆⁆‖) (s * ‖⁅N, ⁅N, X⁆⁆‖) s :=
-    fun s ↦ by
-      refine (((hasDerivAt_pow 2 s).div_const 2).mul_const _).congr_deriv ?_
-      push_cast
-      ring
-  refine image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := t)
-    (f := fun s ↦ flow N s X - X - s • (Complex.I • ⁅N, X⁆))
-    (f' := fun s ↦ Complex.I • (flow N s ⁅N, X⁆ - ⁅N, X⁆))
-    (fun s _ ↦ (hd s).continuousAt.continuousWithinAt) (fun s _ ↦ (hd s).hasDerivWithinAt)
-    (by simp) hB (fun s hs ↦ ?_) (Set.right_mem_Icc.2 ht)
-  rw [norm_smul, Complex.norm_I, one_mul]
-  exact (norm_flow_sub_le _ s hN).trans_eq (by rw [abs_of_nonneg hs.1])
-
 /-! ### Many steps -/
 
 /-- **An observable under a sequence of evolutions.** Let `E_n = e^{-iH_n}` with self-adjoint
@@ -118,7 +94,15 @@ theorem norm_conjIsometry_stepProd_sub_le {H : ℕ → A} (hH : ∀ n, IsSelfAdj
   rw [h1]
   refine (norm_sub_le _ _).trans ?_
   rw [norm_smul, Complex.norm_I, one_mul, add_comm]
-  refine add_le_add ((norm_flow_sub_le _ 1 (hH n)).trans_eq (by rw [abs_one, one_mul]))
-    ((norm_flow_sub_sub_le (hH n) O zero_le_one).trans_eq (by ring))
+  refine add_le_add ((norm_flow_sub_le _ 1 (hH n)).trans_eq (by rw [abs_one, one_mul])) ?_
+  have h3 : star (Complex.I • H n) = -(Complex.I • H n) := by
+    rw [star_smul, (hH n).star_eq, Complex.star_def, Complex.conj_I, neg_smul]
+  have h4 := norm_flow_sub_sub_le h3 O zero_le_one
+  have h5 : -Complex.I • Complex.I • H n = H n := by rw [smul_smul]; simp
+  simp only [h5, smul_lie', norm_smul, Complex.norm_I, one_mul] at h4
+  rw [show ⁅H n, Complex.I • ⁅H n, O⁆⁆ = Complex.I • ⁅H n, ⁅H n, O⁆⁆ by
+    rw [Ring.lie_def (H n), Ring.lie_def (H n) ⁅H n, O⁆, mul_smul_comm, smul_mul_assoc, smul_sub],
+    norm_smul, Complex.norm_I, one_mul] at h4
+  exact h4.trans_eq (by ring)
 
 end ManyBody

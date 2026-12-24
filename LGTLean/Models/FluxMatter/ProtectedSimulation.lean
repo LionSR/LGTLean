@@ -187,7 +187,7 @@ volume.** In the setting of `LGT.FluxMatter.exists_linear_protection`, with inte
 distance of the terms from `v`, and let `x` be a state with `|E_e - ℓ_e| ≤ r k` on every link and
 `Q_v = n₀`. If, with the bounds `c_i` of the terms,
 
-* `ρ ≥ 2(1 + e) z S|τ| + log(8 ∑_{i ∋ v} c_i |τ| / ε)`;
+* `ρ ≥ 2 e z S|τ| + log(8 ∑_{i ∋ v} c_i |τ| / ε)`;
 * `m ≥ e² χ|τ|` and `m ≥ log(8 √(z g) ∑_{d_i < ρ} c_i |τ| / ε)`,
 
 then the part of `e^{-iτH} x` with `Q_v ≠ n₀` has norm at most `(η² + ε)^{1/2} ‖x‖` with
@@ -215,7 +215,7 @@ theorem exists_linear_protection_local (Γ : SimpleGraph V)
             plaq β f μ t + ∑ j, W j)) →
         (∀ e, x ∈ cutoffSpace fun q ↦ |q.2 e - ℓ e| ≤ r * k) →
         x ∈ cutoffSpace (fun q ↦ gaussValue Λ s v q = n₀) → 0 < ε' →
-        2 * (1 + Real.exp 1) * (z * S) * |τ| +
+        2 * Real.exp 1 * (z * S) * |τ| +
           Real.log (8 * (∑ i with v ∈ termSupport Λ plaq T i, Sum.elim (termBound β t) δ i) * |τ| /
             ε') ≤ ρ →
         Real.exp 2 * (χ * |τ|) ≤ m →

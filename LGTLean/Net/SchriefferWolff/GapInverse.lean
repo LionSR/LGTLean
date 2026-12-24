@@ -60,7 +60,10 @@ open Set
 
 namespace ManyBody
 
-variable {A : Type*} [CStarAlgebra A] {p₀ H₀ X Y : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ} {L : A →L[ℂ] A}
+section Def
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {p₀ H₀ X Y : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ}
+  {L : A →L[ℂ] A}
 
 /-- **The inverse of the derivation `δ` on the block-off-diagonal elements**, extended by zero to
 the block-diagonal ones, with norm at most `κ`. Source: arXiv:1105.0675, `L0inv` and `L0inv'`,
@@ -96,17 +99,6 @@ theorem apply_eq_zero (hp : IsIdempotentElem p₀) (hX : Commute p₀ X) : L X =
 theorem eq_iff (hY : IsOffDiag p₀ Y) : L X = Y ↔ (Y, offDiag p₀ X) ∈ δ.graph :=
   ⟨fun h ↦ h ▸ hL.mem_graph X, fun h ↦ by rw [← hL.apply_offDiag, hL.apply_eq hY h]⟩
 
-/-- `L` maps self-adjoint elements to antihermitian ones if `δ` is skew-symmetric. Source:
-arXiv:1105.0675, line 947. -/
-theorem apply_star (hp : IsSelfAdjoint p₀) (hδ : IsSkewSymmetric δ) (X : A) :
-    L (star X) = -star (L X) := by
-  have h1 : IsOffDiag p₀ (star (L X)) := by
-    have := congrArg star (hL.isOffDiag X)
-    rwa [star_add, star_mul, star_mul, hp.star_eq, add_comm] at this
-  rw [hL.eq_iff h1.neg, ← star_offDiag hp]
-  have h2 := δ.graph.neg_mem (hδ (hL.mem_graph X))
-  rwa [Prod.neg_mk, neg_neg] at h2
-
 theorem mono {κ' : ℝ} (h : κ ≤ κ') : IsDerivationInverse p₀ δ κ' L :=
   { hL with norm_le := fun X ↦ (hL.norm_le X).trans (by gcongr) }
 
@@ -135,6 +127,22 @@ theorem IsClosedDerivation.isOffDiag (hδ : IsClosedDerivation δ) (hp₀ : (p�
   have h1 := δ.graph.add_mem (hδ.mul_mem hp₀ h) (hδ.mul_mem h hp₀)
   have h2 := δ.mem_graph_snd_inj h1 h hY
   rwa [zero_mul, mul_zero, zero_add, add_zero] at h2
+
+end Def
+
+variable {A : Type*} [CStarAlgebra A] {p₀ H₀ X Y : A} {δ : A →ₗ.[ℂ] A} {κ : ℝ} {L : A →L[ℂ] A}
+
+/-- `L` maps self-adjoint elements to antihermitian ones if `δ` is skew-symmetric. Source:
+arXiv:1105.0675, line 947. -/
+theorem IsDerivationInverse.apply_star (hL : IsDerivationInverse p₀ δ κ L) (hp : IsSelfAdjoint p₀)
+    (hδ : IsSkewSymmetric δ) (X : A) :
+    L (star X) = -star (L X) := by
+  have h1 : IsOffDiag p₀ (star (L X)) := by
+    have := congrArg star (hL.isOffDiag X)
+    rwa [star_add, star_mul, star_mul, hp.star_eq, add_comm] at this
+  rw [hL.eq_iff h1.neg, ← star_offDiag hp]
+  have h2 := δ.graph.neg_mem (hδ (hL.mem_graph X))
+  rwa [Prod.neg_mk, neg_neg] at h2
 
 /-! ### Existence -/
 

@@ -45,7 +45,12 @@ for any group, coupling and matter, when a central element acts nontrivially on
 the charge at $x$ and trivially away from $x,y$;
 \texttt{LGT.SU2Lattice.Untruncated.exists\_eigenvalue\_eq\_and\_le} gives
 $\frac{g^2}{2}\cdot\frac34\cdot\mathrm{dist}(x,y)$ for $SU(2)$, attained by the
-string (\texttt{Models/SU2Lattice/FluxTubeMinimal.lean}). The $U(1)$ case is in
+string (\texttt{Models/SU2Lattice/FluxTubeMinimal.lean}). The statement on the set of
+excited links alone, without a Hamiltonian, is
+\texttt{LGT.RepBasis.le\_card\_excitedLinks\_of\_repr\_ne\_zero}, and for
+static $SU(2)$ charges
+\texttt{LGT.SU2Lattice.Untruncated.le\_card\_excitedLinks\_static}
+(\texttt{Models/SU2Lattice/ChargeSupport.lean}). The $U(1)$ case is in
 \texttt{Examples/StrongCouplingU1.lean}.
 
 The counterexample is \texttt{LGT.S3Screening.screenedState\_rectangle} and

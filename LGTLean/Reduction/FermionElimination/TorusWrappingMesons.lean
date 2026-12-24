@@ -219,12 +219,6 @@ theorem globalConj_torusWrapVertMeson {a b : ZMod L} {N : ℕ} (hN : N ≠ 0)
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   rw [Nat.add_sub_cancel, neg_one_pow_mul_neg_I_pow]
 
-/-- `(-1)^(N - 1) (-i)^N = -i^N` for `N ≠ 0`. -/
-private theorem neg_one_pow_mul_neg_I_pow_self {N : ℕ} (hN : N ≠ 0) :
-    (-1 : ℂ) ^ (N - 1) * (-Complex.I) ^ N = -(Complex.I ^ N) := by
-  obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
-  simpa using neg_one_pow_mul_neg_I_pow M 0
-
 /-- `⌊t / L⌋ = 0` for `t < L - 1`. -/
 private theorem sum_range_div_self (L : ℕ) : ∑ t ∈ range (L - 1), t / L = 0 :=
   sum_eq_zero fun t ht ↦ Nat.div_eq_of_lt (by simp at ht; omega)
@@ -263,7 +257,7 @@ theorem globalConj_torusWilsonLoop_hor {a b : ZMod L} {U : _ → Matrix k k R}
   rw [h, torusOrder_crossings_hor, hξ, xiMeson, ZMod.natCast_self, Nat.cast_zero,
     S.parity.mul_self, mul_one, sum_range_div_self]
   simp only [List.countP_false, Function.const_apply, pow_zero, mul_one, add_zero]
-  rw [neg_one_pow_mul_neg_I_pow_self hL]
+  rw [neg_one_pow_pred_mul_neg_I_pow hL]
 
 /-- **The transformed Wilson loop around the torus along a column.** For the closed string of the
 `L` vertical links of the column `a`, on the vacuum `Ω` of the modes of type II,
@@ -295,7 +289,7 @@ theorem globalConj_torusWilsonLoop_vert {a b : ZMod L} {U : _ → Matrix k k R}
   simp only [torusDown_natCast_succ] at hξ
   rw [h, torusOrder_crossings_vert, hξ, xiVertMeson, sum_range_div_self]
   simp only [List.countP_false, Function.const_apply, pow_zero, mul_one, add_zero]
-  rw [neg_one_pow_mul_neg_I_pow_self (by have := (Fact.out : 1 < L); omega)]
+  rw [neg_one_pow_pred_mul_neg_I_pow (by have := (Fact.out : 1 < L); omega)]
 
 end Setup
 
