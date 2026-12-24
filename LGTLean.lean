@@ -501,11 +501,13 @@ import LGTLean.Net.LocalSchriefferWolff.DrivenInfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.DrivenSplitting
 import LGTLean.Net.LocalSchriefferWolff.Exponential
 import LGTLean.Net.LocalSchriefferWolff.Family
+import LGTLean.Net.LocalSchriefferWolff.FourthOrder
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.InterlacedProtection
 import LGTLean.Net.LocalSchriefferWolff.Iteration
+import LGTLean.Net.LocalSchriefferWolff.KernelFourthOrder
 import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
@@ -991,6 +993,7 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.FermionOneBody
 import LGTLean.Net.HaarMean
 import LGTLean.Net.LatticeShell
 import LGTLean.Net.LightConeHamiltonian
