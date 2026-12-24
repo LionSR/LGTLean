@@ -1,0 +1,471 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.LocalSchriefferWolff.LocalTerms
+import LGTLean.Net.LocalSchriefferWolff.SecondOrder
+import LGTLean.Net.PeriodicKernel
+
+/-!
+# The effective Hamiltonian on an eigenspace of the leading term, to second order
+
+Let `Y (λ N + H) Y* = λ N + D̂ + V̂` be the local Schrieffer–Wolff transformation for a sum
+`H = Σ_i h_i` of local terms and a self-adjoint `N` with integer spectrum. Let `P` be the projection
+onto the eigenspace `N = q` and `R` the inverse of `N - q` on its complement. On this eigenspace the
+terms of first and second order of `D̂` are those of the perturbation theory of a degenerate level,
+```
+P 𝒟(H) P = P H P,    P K₂ P = - λ⁻¹ P H R H P,
+```
+where `K₂` is the local potential of second order of `D̂`
+(`ManyBody.CommutatorSolution.proj_mul_totalOn_secondPot_mul_proj`). So
+```
+‖Y (λ N + H) Y* P - (λ q P + P H P - λ⁻¹ P H R H P)‖
+  ≤ |V| (2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J),
+```
+for every `n ≥ 1` with `λ ≥ n λ₁`: the error is of the third order for each site and grows only as
+the number of sites, although the norm of `H` does and the perturbation series of the whole system
+need not converge. With `n` a multiple of `log (λ / λ₁)` the first term is of the third order also.
+
+The identity for `K₂` is algebraic. It holds for every solution of `[𝒮(X), N] = 𝒟(X) - X` with
+`𝒟 𝒮 = 0`, in every finite region of a finite or infinite system.
+
+This file mentions no gauge theory and belongs in QICLean.
+
+Source of the transformation: arXiv:1509.05386, `thm: mainstatic`, lines 777–813. The statement on
+the terms of second order is ours.
+
+## Main definitions
+
+* `ManyBody.IsSecondOrderEffectiveHamiltonian` — an effective Hamiltonian with the local potential
+  `K` of the second order of `D̂`, which equals `- λ⁻¹ P H R H P` on an eigenspace of `N`.
+
+## Main results
+
+* `ManyBody.LocalBlockSplitting.proj_mul_diag_mul_proj` — `P 𝒟(X) P = P X P`.
+* `ManyBody.CommutatorSolution.proj_mul_totalOn_secondPot_mul_proj`.
+* `ManyBody.proj_mul_sum_mul_inv_mul_sum_mul_proj` — only pairs of terms whose supports meet
+  contribute to the second order.
+* `ManyBody.exists_isSecondOrderEffectiveHamiltonian`.
+-/
+
+open Finset NormedSpace LGT LGT.PeriodicAverage
+
+namespace ManyBody
+
+namespace IsReducedResolvent
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] {G P R S X Y : A} {z : ℂ}
+  (h : IsReducedResolvent P G z R)
+  (hS : S * G - G * S = Y - X)
+include h hS
+
+/-- A solution `S` of `[S, G] = Y - X` for a `Y` with `P Y P = P X P`. -/
+theorem proj_mul_mul_proj_of_lie : P * Y * P = P * X * P := by
+  have h1 : P * (S * G - G * S) * P = 0 := by
+    rw [mul_sub, sub_mul, ← mul_assoc P G, h.proj_mul, smul_mul_assoc, smul_mul_assoc,
+      mul_assoc, mul_assoc S, h.mul_proj, mul_smul_comm, mul_smul_comm, ← mul_assoc, sub_self]
+  rwa [hS, mul_sub, sub_mul, sub_eq_zero] at h1
+
+theorem proj_mul_mul_compl_of_lie : P * S * (1 - P) = P * (Y - X) * R := by
+  symm
+  calc P * (Y - X) * R = P * S * (G * R) - P * G * (S * R) := by rw [← hS]; noncomm_ring
+    _ = P * S * (1 - P) := by
+      rw [h.mul_res, h.proj_mul, mul_add, smul_mul_assoc, mul_smul_comm, ← mul_assoc P S R,
+        add_sub_cancel_right]
+
+theorem compl_mul_mul_proj_of_lie : (1 - P) * S * P = R * (X - Y) * P := by
+  symm
+  calc R * (X - Y) * P = R * G * (S * P) - R * S * (G * P) := by
+        rw [← neg_sub Y, ← hS]; noncomm_ring
+    _ = (1 - P) * S * P := by
+      rw [h.res_mul, h.mul_proj, add_mul, smul_mul_assoc, mul_smul_comm, mul_assoc R S P,
+        add_sub_cancel_right, mul_assoc]
+
+omit hS in
+/-- **The part of the perturbation that commutes with the leading term does not contribute to the
+second order**: `P (X + Y) R (X + Y) P = P Y R Y P` if `X` commutes with `G`. -/
+theorem second_order_of_commute (hX : Commute G X) :
+    P * (X + Y) * R * (X + Y) * P = P * Y * R * Y * P := by
+  have h1 := h.commute_proj hX
+  have h2 : P * (X + Y) * R = P * Y * R := by
+    rw [mul_add, add_mul, h1.eq, mul_assoc X, h.proj_mul_res, mul_zero, zero_add]
+  rw [h2, mul_add, add_mul, mul_assoc _ X P, ← h1.eq, ← mul_assoc, mul_assoc _ R P, h.res_mul_proj,
+    mul_zero, zero_mul, zero_add]
+
+end IsReducedResolvent
+
+open Potential CommutatorSolution
+
+section Algebra
+
+variable {V : Type*} [DecidableEq V] {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+  {𝔄 : LocalNet ℂ V A} {N : Finset V → A} {c M lam : ℝ} {q : ℂ} {Z Λ : Finset V} {P R : A}
+
+namespace LocalBlockSplitting
+
+variable (C : LocalBlockSplitting 𝔄 N c M)
+  (hP : IsReducedResolvent P (N Λ) q R)
+include hP
+
+omit [DecidableEq V]
+
+/-- **On an eigenspace of `N` the diagonal part is the compression**: `P 𝒟(X) P = P X P`. -/
+theorem proj_mul_diag_mul_proj (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
+    P * C.diag Z X * P = P * X * P :=
+  hP.proj_mul_mul_proj_of_lie (C.lie_prim hZ hX)
+
+/-- `P 𝒮(X) (1 - P) = P (𝒟(X) - X) R`. -/
+theorem proj_mul_prim_mul (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
+    P * C.prim Z X * (1 - P) = P * (C.diag Z X - X) * R :=
+  hP.proj_mul_mul_compl_of_lie (C.lie_prim hZ hX)
+
+/-- `(1 - P) 𝒮(X) P = R (X - 𝒟(X)) P`. -/
+theorem prim_mul_proj_mul (hZ : Z ⊆ Λ) {X : A} (hX : X ∈ 𝔄.region Z) :
+    (1 - P) * C.prim Z X * P = R * (X - C.diag Z X) * P :=
+  hP.compl_mul_mul_proj_of_lie (C.lie_prim hZ hX)
+
+end LocalBlockSplitting
+
+namespace CommutatorSolution
+
+variable (C : CommutatorSolution 𝔄 N c M) {H : Finset V → A}
+
+/-- **The second order of the effective Hamiltonian on an eigenspace of `N`**:
+`P (K₂)_Λ P = - λ⁻¹ P H_Λ R H_Λ P`, with `P` the projection onto the eigenspace and `R` the inverse
+of `N_Λ - q` on its complement. -/
+theorem proj_mul_totalOn_secondPot_mul_proj
+    (hC : ∀ ⦃Z X⦄, X ∈ 𝔄.region Z → C.diag Z (C.prim Z X) = 0)
+    (hP : IsReducedResolvent P (N Λ) q R) (hH : IsLocal 𝔄 H) :
+    P * totalOn Λ (C.secondPot lam H) * P =
+      -(lam⁻¹ • (P * totalOn Λ H * R * totalOn Λ H * P)) := by
+  set D := totalOn Λ (C.diagPot lam H 0) with hD
+  set W := totalOn Λ (C.offDiagPot lam H 0) with hW
+  set S := totalOn Λ (C.genPot lam H 0) with hS
+  have hDl : IsLocal 𝔄 (C.diagPot lam H 0) := fun Z ↦ C.diag_mem (hH Z)
+  have hWl : IsLocal 𝔄 (C.offDiagPot lam H 0) := fun Z ↦ sub_mem (hH Z) (C.diag_mem (hH Z))
+  have hSl : IsLocal 𝔄 (C.genPot lam H 0) := fun Z ↦ by
+    change lam⁻¹ • C.prim Z _ ∈ _
+    rw [← Complex.coe_smul]
+    exact (𝔄.region Z).smul_mem (C.prim_mem (hWl Z)) _
+  have hDW : totalOn Λ H = D + W := by
+    rw [hD, hW, totalOn, totalOn, totalOn, ← sum_add_distrib]
+    exact sum_congr rfl fun Z _ ↦ (add_sub_cancel _ _).symm
+  -- The operators of the generator and of the off-diagonal part.
+  have hDP : Commute P D := hP.commute_proj <| by
+    refine Commute.sum_right _ _ _ fun Z hZ ↦ ?_
+    exact (C.commute_diag (mem_powerset.mp hZ) (hH Z))
+  have hsum : ∀ (Φ : Finset V → A) (X Y : A), X * totalOn Λ Φ * Y =
+      ∑ Z ∈ Λ.powerset, X * Φ Z * Y := fun Φ X Y ↦ by rw [totalOn, mul_sum, sum_mul]
+  have hdW : ∀ Z, C.diag Z (C.offDiagPot lam H 0 Z) = 0 := fun Z ↦ by
+    change C.diag Z (H Z - C.diag Z (H Z)) = 0
+    rw [map_sub, C.diag_diag, sub_self]
+  have hPSP : P * S * P = 0 := by
+    rw [hS, hsum]
+    refine sum_eq_zero fun Z hZ ↦ ?_
+    change P * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * P = 0
+    rw [mul_smul_comm, smul_mul_assoc, ← C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ)
+      (C.prim_mem (hWl Z)), hC (hWl Z), mul_zero, zero_mul, smul_zero]
+  have hPWP : P * W * P = 0 := by
+    rw [hW, hsum]
+    refine sum_eq_zero fun Z hZ ↦ ?_
+    rw [← C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ) (hWl Z), hdW, mul_zero, zero_mul]
+  have hPS : P * S = -(lam⁻¹ • (P * W * R)) := by
+    have h1 : P * S * (1 - P) = -(lam⁻¹ • (P * W * R)) := by
+      rw [hS, hW, hsum, hsum, smul_sum, ← sum_neg_distrib]
+      refine sum_congr rfl fun Z hZ ↦ ?_
+      change P * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * (1 - P) = _
+      rw [mul_smul_comm, smul_mul_assoc, C.proj_mul_prim_mul hP (mem_powerset.mp hZ) (hWl Z), hdW,
+        zero_sub, mul_neg, neg_mul, smul_neg]
+    rwa [mul_sub, mul_one, hPSP, sub_zero] at h1
+  have hSP : S * P = lam⁻¹ • (R * W * P) := by
+    have h1 : (1 - P) * S * P = lam⁻¹ • (R * W * P) := by
+      rw [hS, hW, hsum, hsum, smul_sum]
+      refine sum_congr rfl fun Z hZ ↦ ?_
+      change (1 - P) * (lam⁻¹ • C.prim Z (C.offDiagPot lam H 0 Z)) * P = _
+      rw [mul_smul_comm, smul_mul_assoc, C.prim_mul_proj_mul hP (mem_powerset.mp hZ) (hWl Z), hdW,
+        sub_zero]
+    rwa [sub_mul, one_mul, sub_mul, hPSP, sub_zero] at h1
+  -- The operator of the second order.
+  have h3 : IsLocal 𝔄 (C.diagPot lam H 0 + (1 / 2 : ℝ) • C.offDiagPot lam H 0) := fun Z ↦ by
+    refine add_mem (hDl Z) ?_
+    change (1 / 2 : ℝ) • C.offDiagPot lam H 0 Z ∈ _
+    rw [← Complex.coe_smul]
+    exact (𝔄.region Z).smul_mem (hWl Z) _
+  have h1 : P * totalOn Λ (C.secondPot lam H) * P = P * ⁅S, D + (1 / 2 : ℝ) • W⁆ * P := by
+    have h2 : ⁅S, D + (1 / 2 : ℝ) • W⁆ = totalOn Λ (adPot (C.genPot lam H 0)
+        (C.diagPot lam H 0 + (1 / 2 : ℝ) • C.offDiagPot lam H 0)) := by
+      rw [totalOn_adPot hSl h3, hD, hW, totalOn, totalOn, totalOn, totalOn, smul_sum,
+        ← sum_add_distrib]
+      rfl
+    rw [h2, hsum, hsum]
+    refine sum_congr rfl fun Z hZ ↦ ?_
+    refine C.proj_mul_diag_mul_proj hP (mem_powerset.mp hZ) ?_
+    exact hSl.adPot h3 Z
+  have hR : R * D * P = 0 := by rw [mul_assoc, ← hDP.eq, ← mul_assoc, hP.res_mul_proj, zero_mul]
+  have hR' : P * D * R = 0 := by rw [hDP.eq, mul_assoc, hP.proj_mul_res, mul_zero]
+  have hA : P * ⁅S, D⁆ * P = 0 := by
+    have h2 : P * (S * D) * P = P * S * P * D := by
+      simp only [mul_assoc, hDP.eq]
+    have h3 : P * (D * S) * P = D * (P * S * P) := by
+      rw [← mul_assoc, hDP.eq]
+      simp only [mul_assoc]
+    rw [Ring.lie_def, mul_sub, sub_mul, h2, h3, hPSP, zero_mul, mul_zero, sub_zero]
+  have hB : P * ⁅S, W⁆ * P = -((2 * lam⁻¹) • (P * W * R * W * P)) := by
+    have h2 : P * (S * W) * P = -(lam⁻¹ • (P * W * R * W * P)) := by
+      rw [← mul_assoc, hPS, neg_mul, neg_mul, smul_mul_assoc, smul_mul_assoc]
+    have h3 : P * (W * S) * P = lam⁻¹ • (P * W * R * W * P) := by
+      rw [mul_assoc P, mul_assoc W, hSP, mul_smul_comm, mul_smul_comm]
+      simp only [mul_assoc]
+    rw [Ring.lie_def, mul_sub, sub_mul, h2, h3, two_mul, add_smul, neg_add, sub_eq_add_neg]
+  have hE : P * totalOn Λ H * R * totalOn Λ H * P = P * W * R * W * P := by
+    have h2 : P * (D + W) * R = P * W * R := by rw [mul_add, add_mul, hR', zero_add]
+    have h4 : P * W * R * D * P = 0 := by
+      rw [mul_assoc, mul_assoc, ← mul_assoc R, hR, mul_zero]
+    rw [hDW, h2, mul_add, add_mul, h4, zero_add]
+  have hL : ⁅S, D + (1 / 2 : ℝ) • W⁆ = ⁅S, D⁆ + ⁅S, (1 / 2 : ℝ) • W⁆ := by
+    simp only [Ring.lie_def, mul_add, add_mul]
+    abel
+  rw [h1, hE, hL, mul_add, add_mul, hA, zero_add]
+  have h4 : ⁅S, (1 / 2 : ℝ) • W⁆ = (1 / 2 : ℝ) • ⁅S, W⁆ := by
+    rw [Ring.lie_def, Ring.lie_def, mul_smul_comm, smul_mul_assoc, smul_sub]
+  rw [h4, mul_smul_comm, smul_mul_assoc, hB, smul_neg, smul_smul]
+  congr 2
+  ring
+
+omit [DecidableEq V] in
+/-- **Two operators in disjoint regions do not contribute together to the second order**:
+`P X R X' P = - P X' R X P`. -/
+theorem proj_mul_inv_mul_proj_of_disjoint
+    (hC : ∀ ⦃Z X⦄, X ∈ 𝔄.region Z → C.diag Z (C.prim Z X) = 0)
+    (hP : IsReducedResolvent P (N Λ) q R) {Z' : Finset V} (hZ' : Z' ⊆ Λ)
+    (hd : Disjoint Z Z') {X X' : A} (hX : X ∈ 𝔄.region Z) (hX' : X' ∈ 𝔄.region Z') :
+    P * X * R * X' * P = -(P * X' * R * X * P) := by
+  have hDP : Commute P (C.diag Z' X') := hP.commute_proj
+    (C.commute_diag hZ' hX')
+  have h0 : P * C.prim Z' X' * P = 0 := by
+    rw [← C.proj_mul_diag_mul_proj hP hZ' (C.prim_mem hX'), hC hX', mul_zero, zero_mul]
+  have h1 : C.prim Z' X' * P = R * X' * P := by
+    have h := C.prim_mul_proj_mul hP hZ' hX'
+    rw [sub_mul, one_mul, sub_mul, h0, sub_zero, mul_sub, sub_mul, mul_assoc R (C.diag Z' X'),
+      ← hDP.eq, ← mul_assoc, hP.res_mul_proj, zero_mul, sub_zero] at h
+    exact h
+  have h2 : P * C.prim Z' X' = -(P * X' * R) := by
+    have h := C.proj_mul_prim_mul hP hZ' hX'
+    rw [mul_sub, mul_one, h0, sub_zero, mul_sub, sub_mul, hDP.eq, mul_assoc _ P R, hP.proj_mul_res,
+      mul_zero, zero_sub] at h
+    exact h
+  have h3 : Commute X (C.prim Z' X') := 𝔄.commute_of_disjoint hd hX (C.prim_mem hX')
+  calc P * X * R * X' * P = P * X * (C.prim Z' X' * P) := by rw [h1]; simp only [mul_assoc]
+    _ = P * C.prim Z' X' * X * P := by
+      rw [mul_assoc P, ← mul_assoc X, h3.eq]
+      simp only [mul_assoc]
+    _ = _ := by rw [h2, neg_mul, neg_mul]
+
+end CommutatorSolution
+
+end Algebra
+
+/-! ### A finite family of local terms -/
+
+section Terms
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A}
+  {N : A} {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A} {κ₀ κ' lam J : ℝ} {n : ℕ}
+
+/-- **An effective Hamiltonian with its second order**: an effective Hamiltonian
+`Y (λ N + H) Y* = λ N + D̂ + V̂`, `H = Σ_i h_i`, and a local potential `K` with the properties
+below, where `λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')`. The projection onto an eigenspace `N = q` and the
+inverse of `N - q` on its complement are the `P` and `R` of
+`ManyBody.IsReducedResolvent P N q R`. -/
+structure IsSecondOrderEffectiveHamiltonian (𝔄 : LocalNet ℂ V A) (N : A) (T : ι → Finset V)
+    (h : ι → A) (lam κ₀ κ' J : ℝ) (n : ℕ) (Y : A) (D' V' K : Finset V → A) : Prop
+    extends IsEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n Y D' V' where
+  /-- `K_Z` is localized in `Z`. -/
+  isLocal_second : IsLocal 𝔄.closure K
+  /-- `[N, K_Z] = 0`. -/
+  commute_second : ∀ Z, Commute N (K Z)
+  /-- `D̂` is the average of the terms over the period of `N` plus `K`, up to
+  `(5 / 8) n (λ₁ / λ)² J` per site. -/
+  localNorm_diag_sub_second_le : localNorm κ' (D' - (gather T fun i ↦ average N (h i)) - K) ≤
+    5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J
+  /-- On the eigenspace `N = q` the operator of `K` is `- λ⁻¹ P H R H P`. -/
+  proj_mul_total_mul_proj : ∀ {q : ℂ} {P R : A}, IsReducedResolvent P N q R →
+    P * total K * P = -(lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P))
+  /-- On the eigenspace `N = q` the Hamiltonian is unitarily equivalent to
+  `λ q + P H P - λ⁻¹ P H R H P`, up to `2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J` per site. -/
+  norm_conj_mul_proj_sub_le : ∀ {q : ℝ} {P R : A},
+    IsReducedResolvent P N q R →
+    ‖Y * (lam • N + ∑ i, h i) * star Y * P -
+      ((lam * q) • P + P * (∑ i, h i) * P -
+        lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P))‖ ≤
+      Fintype.card V * ((1 / 2) ^ n * (2 * J) +
+        5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J)
+
+omit [Fintype V] in
+/-- **The second order is a sum over the pairs of terms whose supports meet**: two terms with
+disjoint supports contribute zero together. -/
+theorem proj_mul_sum_mul_inv_mul_sum_mul_proj (hN : IsSelfAdjoint N)
+    (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄.closure N)
+    (hh : ∀ i, h i ∈ 𝔄.region (T i)) {q : ℂ} {P R : A}
+    (hP : IsReducedResolvent P N q R) :
+    P * (∑ i, h i) * R * (∑ i, h i) * P =
+      ∑ p : ι × ι with ¬Disjoint (T p.1) (T p.2), P * h p.1 * R * h p.2 * P := by
+  have h1 : P * (∑ i, h i) * R * (∑ i, h i) * P = ∑ p : ι × ι, P * h p.1 * R * h p.2 * P := by
+    rw [Fintype.sum_prod_type]
+    simp only [mul_sum, sum_mul]
+    exact sum_comm
+  set X := ∑ p : ι × ι with Disjoint (T p.1) (T p.2), P * h p.1 * R * h p.2 * P with hX
+  have h2 : X = -X := by
+    rw [hX, ← sum_neg_distrib]
+    refine sum_nbij' Prod.swap Prod.swap (fun p hp ↦ ?_) (fun p hp ↦ ?_) (fun _ _ ↦ rfl)
+      (fun _ _ ↦ rfl) fun p hp ↦ ?_
+    · simpa [disjoint_comm] using hp
+    · simpa [disjoint_comm] using hp
+    · exact (periodic hN hper hloc 𝔄.isClosed_closure).proj_mul_inv_mul_proj_of_disjoint
+        (Λ := T p.1 ∪ T p.2) (fun Z X _ ↦ average_primitive hN hper X) hP subset_union_right
+        (mem_filter.mp hp).2 (𝔄.region_le_closure _ (hh p.1)) (𝔄.region_le_closure _ (hh p.2))
+  have h3 : X = 0 := by
+    have h4 : (2 : ℂ) • X = 0 := by rw [two_smul]; nth_rw 1 [h2]; exact neg_add_cancel X
+    exact (smul_eq_zero_iff_right two_ne_zero).mp h4
+  rw [h1, ← sum_filter_add_sum_filter_not univ fun p : ι × ι ↦ Disjoint (T p.1) (T p.2), ← hX,
+    h3, zero_add]
+
+variable (hN : IsSelfAdjoint N) (hs : star (gather T h) = gather T h) (hl : 0 < lam)
+  (hper : exp ((2 * Real.pi) • (Complex.I • N)) = 1) (hloc : IsLocallyGenerated 𝔄.closure N)
+  (hh : ∀ i, h i ∈ 𝔄.region (T i)) (hT : ∀ i, (T i).Nonempty) (hκ' : 0 ≤ κ') (hκ : κ' < κ₀)
+  (hn : 0 < n) (hJ0 : 0 ≤ J)
+  (hJ : ∀ x, ∑ i with x ∈ T i, Real.exp (κ₀ * #(T i)) * ‖h i‖ ≤ J)
+  (hlam : n * energyScale J κ₀ κ' ≤ lam)
+include hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam
+
+/-- **The effective Hamiltonian of a finite family of local terms to second order, uniformly in the
+size of the system.** Under the hypotheses of `ManyBody.exists_isEffectiveHamiltonian` the effective
+Hamiltonian has the second order `- λ⁻¹ P H R H P` on every eigenspace of `N`, with an error
+`(5 / 8) n (λ₁ / λ)² J` in the norm per site. -/
+theorem exists_isSecondOrderEffectiveHamiltonian :
+    ∃ Y D' V' K, IsSecondOrderEffectiveHamiltonian 𝔄 N T h lam κ₀ κ' J n Y D' V' K := by
+  set H := gather T h with hHdef
+  have hH : IsLocal 𝔄.closure H := isLocal_gather fun i ↦ 𝔄.region_le_closure _ (hh i)
+  have hcl := 𝔄.isClosed_closure
+  set C := CommutatorSolution.periodic hN hper hloc hcl with hCdef
+  have hE := isEffectiveHamiltonian_periodic hN hs hl hper hloc hh hT hκ' hκ hn hJ0 hJ hlam
+  have hHn : localNorm κ₀ H ≤ J := localNorm_gather_le hJ0 hJ
+  have hHf : HasFiniteNorm κ₀ H := .of_finite _ _ _
+  have hH0 : H ∅ = 0 := gather_empty hT h
+  have hsl := scale_div_le_protectionScale one_pos (by ring) C.toLocalSplitting H hκ hl hHf
+  rw [one_mul] at hsl
+  have hP : protectionScale H κ₀ κ' ≤ energyScale J κ₀ κ' := energyScale_mono hHn hκ
+  have hsl' : C.scale H κ₀ κ' / lam ≤ energyScale J κ₀ κ' / lam :=
+    hsl.trans (div_le_div_of_nonneg_right hP hl.le)
+  have hlam' : n * C.scale H κ₀ κ' ≤ lam :=
+    mul_scale_le_of_protectionScale one_pos (by ring) C.toLocalSplitting H hκ
+      (by rw [one_mul]; exact (mul_le_mul_of_nonneg_left hP (Nat.cast_nonneg _)).trans hlam) hHf
+  have hV : localNorm κ₀ (fun Z ↦ H Z - C.diag Z (H Z)) ≤ 2 * J := by
+    linarith [(localNorm_parts_le C.toLocalSplitting κ₀ H hHf).2]
+  have hes : 0 ≤ C.scale H κ₀ κ' := C.scale_nonneg hκ
+  have ht : ∑ i, h i = totalOn univ H := by rw [totalOn_univ, total_gather]
+  have hav : (gather T fun i ↦ average N (h i)) = fun Z ↦ C.diag Z (H Z) := funext fun Z ↦
+    (map_sum (average N) _ _).symm
+  have hKl : IsLocal 𝔄.closure (C.secondPot lam H) := fun Z ↦ C.diag_mem <| by
+    have h1 : IsLocal 𝔄.closure (C.offDiagPot lam H 0) := fun Z ↦
+      sub_mem (hH Z) (C.diag_mem (hH Z))
+    refine IsLocal.adPot (fun Z ↦ ?_) (fun Z ↦ add_mem (C.diag_mem (hH Z)) ?_) Z
+    · change lam⁻¹ • C.prim Z _ ∈ _
+      rw [← Complex.coe_smul]
+      exact (𝔄.closure.region Z).smul_mem (C.prim_mem (h1 Z)) _
+    · change (1 / 2 : ℝ) • C.offDiagPot lam H 0 Z ∈ _
+      rw [← Complex.coe_smul]
+      exact (𝔄.closure.region Z).smul_mem (h1 Z) _
+  have hK1 : localNorm κ' (C.diagPot lam H n - (gather T fun i ↦ average N (h i)) -
+      C.secondPot lam H) ≤ 5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J := by
+    rw [hav]
+    have h0 := localNorm_nonneg κ₀ (fun Z ↦ H Z - C.diag Z (H Z))
+    refine ((C.normLE_diagPot_sub_secondPot_scale hl hκ' hκ hn hlam' (by region_weight)
+      hHf).localNorm_le (mul_nonneg (by positivity) h0)).trans ?_
+    calc _ ≤ 5 / 16 * n * (energyScale J κ₀ κ' / lam) ^ 2 * (2 * J) := by gcongr
+      _ = _ := by ring
+  have hK2 : ∀ {q : ℂ} {P R : A}, IsReducedResolvent P N q R →
+      P * total (C.secondPot lam H) * P =
+        -(lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P)) := fun hP ↦ by
+    rw [ht, ← totalOn_univ]
+    exact C.proj_mul_totalOn_secondPot_mul_proj (Λ := univ)
+      (fun Z X _ ↦ average_primitive hN hper X) hP hH
+  refine ⟨_, _, _, C.secondPot lam H, ⟨hE, hKl, fun Z ↦ ?_, hK1, hK2, fun {q P R} hP ↦ ?_⟩⟩
+  · exact commute_average_self _ hper
+  · set Y := C.rotationOn lam H univ n with hY
+    set Φ := C.diagPot lam H n - (gather T fun i ↦ average N (h i)) - C.secondPot lam H with hΦ
+    have hPs : IsStarProjection P := ⟨hP.isIdempotentElem, hP.isSelfAdjoint_proj hN <|
+      by rw [IsSelfAdjoint, Complex.star_def, Complex.conj_ofReal]⟩
+    have hDP : total (C.diagPot lam H n) * P = P * total (C.diagPot lam H n) * P := by
+      have h1 : Commute P (total (C.diagPot lam H n)) := hP.commute_proj <|
+        Commute.sum_right _ _ _ fun Z _ ↦ hE.commute_diag Z
+      rw [h1.eq, mul_assoc, hP.isIdempotentElem.eq]
+    have hDt : total (C.diagPot lam H n) = (∑ i, average N (h i)) + total (C.secondPot lam H) +
+        total Φ := by
+      rw [← total_gather T fun i ↦ average N (h i), total, total, total, total, ← sum_add_distrib,
+        ← sum_add_distrib]
+      refine sum_congr rfl fun Z _ ↦ ?_
+      rw [hΦ, Pi.sub_apply, Pi.sub_apply]
+      abel
+    have hPH : P * (∑ i, average N (h i)) * P = P * (∑ i, h i) * P := by
+      simp only [mul_sum, sum_mul]
+      exact sum_congr rfl fun i _ ↦ C.proj_mul_diag_mul_proj (Λ := univ) hP (subset_univ (T i))
+        (𝔄.region_le_closure _ (hh i))
+    have hΦ0 : Φ ∅ = 0 := by
+      have h1 : C.secondPot lam H ∅ = 0 := by
+        change C.diag ∅ (adPot _ _ ∅) = 0
+        rw [adPot_empty, map_zero]
+      rw [hΦ, Pi.sub_apply, Pi.sub_apply, C.diagPot_empty, hH0, map_zero, gather_empty hT, h1,
+        sub_zero, sub_zero]
+    have hΦn : ‖total Φ‖ ≤ Fintype.card V * (5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+      refine (norm_total_le hΦ0).trans ?_
+      gcongr
+      exact (localNorm_mono hκ' Φ .one (.of_finite _ _ _)).trans hK1
+    have hVn : ‖total (C.offDiagPot lam H n)‖ ≤ Fintype.card V * ((1 / 2) ^ n * (2 * J)) := by
+      have h1 := (norm_totalOn_pairPot_le (Λ := univ) hl hκ' hκ hn hlam' hHf hH0).2
+      rw [totalOn_univ, card_univ] at h1
+      refine h1.trans ?_
+      gcongr
+    have hdiff : Y * (lam • N + ∑ i, h i) * star Y * P - ((lam * q) • P + P * (∑ i, h i) * P -
+        lam⁻¹ • (P * (∑ i, h i) * R * (∑ i, h i) * P)) =
+        P * total Φ * P + total (C.offDiagPot lam H n) * P := by
+      rw [hE.conj_eq, add_mul, add_mul, hDP, hDt, mul_add, mul_add, add_mul, add_mul, hPH, hK2 hP,
+        smul_mul_assoc, hP.mul_proj, Complex.coe_smul, smul_smul]
+      abel
+    rw [hdiff, mul_add, add_comm (_ * _ : ℝ)]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · refine le_trans ?_ hΦn
+      calc _ ≤ ‖P‖ * ‖total Φ‖ * ‖P‖ := (norm_mul_le _ _).trans (by gcongr; exact norm_mul_le _ _)
+        _ ≤ 1 * ‖total Φ‖ * 1 := by gcongr <;> exact hPs.norm_le
+        _ = _ := by rw [one_mul, mul_one]
+    · refine le_trans ?_ hVn
+      calc _ ≤ ‖total (C.offDiagPot lam H n)‖ * ‖P‖ := norm_mul_le _ _
+        _ ≤ _ := mul_le_of_le_one_right (norm_nonneg _) hPs.norm_le
+
+omit hs hT hκ' hκ hn hJ0 hJ hlam hl hh in
+/-- **The effective Hamiltonian on an eigenspace of `N` for a Hamiltonian `H₀ + Σ_j W_j` with
+`[N, H₀] = 0`**, `H₀ = Σ_i h_i`: up to `2^{-n} · 2 J + (5 / 8) n (λ₁ / λ)² J` per site it is
+`λ q + H₀ + P W P - λ⁻¹ Σ_{j, k} P W_j R W_k P` with the sum over the pairs of terms whose supports
+meet. -/
+theorem IsSecondOrderEffectiveHamiltonian.norm_conj_mul_proj_sub_le_of_commute {ι' : Type*}
+    [Fintype ι'] {T' : ι' → Finset V} {W : ι' → A} {Y : A} {D' V' K : Finset V → A}
+    (H : IsSecondOrderEffectiveHamiltonian 𝔄 N (Sum.elim T T') (Sum.elim h W) lam κ₀ κ' J n
+      Y D' V' K)
+    (hW : ∀ j, W j ∈ 𝔄.region (T' j)) (hc : Commute N (∑ i, h i)) {q : ℝ} {P R : A}
+    (hP : IsReducedResolvent P N q R) :
+    ‖Y * (lam • N + (∑ i, h i + ∑ j, W j)) * star Y * P -
+      ((lam * q) • P + (∑ i, h i) * P + P * (∑ j, W j) * P -
+        lam⁻¹ • ∑ p : ι' × ι' with ¬Disjoint (T' p.1) (T' p.2), P * W p.1 * R * W p.2 * P)‖ ≤
+      Fintype.card V * ((1 / 2) ^ n * (2 * J) +
+        5 / 8 * n * (energyScale J κ₀ κ' / lam) ^ 2 * J) := by
+  have h1 := H.norm_conj_mul_proj_sub_le hP
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] at h1
+  rw [hP.second_order_of_commute hc, proj_mul_sum_mul_inv_mul_sum_mul_proj hN hper hloc hW hP,
+    mul_add P, add_mul (P * _), (hP.commute_proj hc).eq, mul_assoc _ P P,
+    hP.isIdempotentElem.eq, ← add_assoc ((lam * q) • P)] at h1
+  exact h1
+
+end Terms
+
+end ManyBody

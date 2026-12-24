@@ -129,10 +129,11 @@ theorem basisConj_single_eq_fockInner (K : Module.End ℂ (Fock n)) (s t : Finse
   rw [fockInner_eq_basisInner, ManyBody.basisInner_apply, Module.Basis.repr_self,
     Finsupp.sum_single_index (by simp), basisConj_single, one_smul, star_one, one_mul]
 
-/-- **Fermions in a unitary representation of a finite group have unitary gauge transformations**
-`χ(g) Λ(D(g))`. -/
-theorem hasUnitaryCharge [Finite G] {D : G →* Matrix n n ℂ}
-    (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (χ : G →* ℂˣ) :
+/-- **Fermions in a unitary representation have unitary gauge transformations** `χ(g) Λ(D(g))`,
+for any group and any character `χ` with values of modulus one. -/
+theorem hasUnitaryCharge_of_star {D : G →* Matrix n n ℂ}
+    (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {χ : G →* ℂˣ}
+    (hχ : ∀ g, (χ g⁻¹ : ℂ) = star (χ g : ℂ)) :
     GroupElement.HasUnitaryCharge (basisMatter D χ) := fun g s t ↦ by
   have h1 : D g⁻¹ = (D g)ᴴ := by
     have h2 : (D g)ᴴ * D g = 1 := (Matrix.mem_unitaryGroup_iff').mp (hD g)
@@ -140,8 +141,15 @@ theorem hasUnitaryCharge [Finite G] {D : G →* Matrix n n ℂ}
       _ = (D g)ᴴ := by rw [Matrix.mul_assoc, ← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
   rw [basisMatter_charge, basisMatter_charge, LinearMap.smul_apply, LinearMap.smul_apply,
     Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, star_mul',
-    coe_inv_eq_star_of_finite, basisConj_single_eq_fockInner, basisConj_single_eq_fockInner, h1,
+    hχ, basisConj_single_eq_fockInner, basisConj_single_eq_fockInner, h1,
     ← fockInner_secondQ_left, star_fockInner]
+
+/-- **Fermions in a unitary representation of a finite group have unitary gauge transformations**
+`χ(g) Λ(D(g))`. -/
+theorem hasUnitaryCharge [Finite G] {D : G →* Matrix n n ℂ}
+    (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (χ : G →* ℂˣ) :
+    GroupElement.HasUnitaryCharge (basisMatter D χ) :=
+  hasUnitaryCharge_of_star hD (coe_inv_eq_star_of_finite χ)
 
 /-- The colours satisfy the canonical anticommutation relations in the occupation basis. -/
 theorem isCAR_basisMatter (D : G →* Matrix n n ℂ) (χ : G →* ℂˣ) : (basisMatter D χ).IsCAR where

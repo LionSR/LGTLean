@@ -176,7 +176,8 @@ Notes:
   Gauss law of `U(1)` (2007.00668) is formalized for unbounded flux and states of
   bounded flux; the threshold of the linear penalty grows with the flux, which a
   resonance shows to be necessary (formalized). The quadratic penalty bounds the
-  mean violation at all times.
+  mean violation at all times. For a compact nonabelian group, with the projections
+  `1 - P_v` in place of the generators, links with a cutoff only.
 - `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
   bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
   (a path of three levels has leakage `0.422` against the bound `0.354`), and

@@ -189,6 +189,7 @@ import LGTLean.Gauge.MatterAlone
 import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.MatterSystem
+import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PrescribedDivergence
@@ -213,6 +214,7 @@ import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
+import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.GaussProtection
@@ -315,6 +317,7 @@ import LGTLean.Models.SU2Lattice.SpinNetworkL2
 import LGTLean.Models.SU2Lattice.StaticString
 import LGTLean.Models.SU2Lattice.StrongCouplingEffective
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
+import LGTLean.Models.SU2Lattice.TruncatedFermions
 import LGTLean.Models.SU2Lattice.TruncatedMatrix
 import LGTLean.Models.SU2Lattice.Trotter
 import LGTLean.Models.SU2Lattice.DigitalLocalObservable
@@ -355,6 +358,7 @@ import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
+import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CutoffHamiltonian
 import LGTLean.Models.YangMills.DecoupledCharges
@@ -390,6 +394,7 @@ import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
+import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.CenteredPrimitive
@@ -500,6 +505,7 @@ import LGTLean.Net.LocalSchriefferWolff.InfiniteSolutions
 import LGTLean.Net.LocalSchriefferWolff.InfiniteVolume
 import LGTLean.Net.LocalSchriefferWolff.InterlacedProtection
 import LGTLean.Net.LocalSchriefferWolff.Iteration
+import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 import LGTLean.Net.LocalSchriefferWolff.LocalTerms
 import LGTLean.Net.LocalSchriefferWolff.Potential
 import LGTLean.Net.LocalSchriefferWolff.RegionComparison
@@ -615,6 +621,7 @@ import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CompactRegularRep
 import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.CompactSpinNetwork
+import LGTLean.Realization.CompressedLink
 import LGTLean.Realization.Compression
 import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.ConfigurationValue
@@ -751,6 +758,8 @@ import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
+import LGTLean.Reduction.CompactGroupProtection
+import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.Digital.DressedHop
 import LGTLean.Reduction.GaussPenaltyObservables
@@ -874,8 +883,10 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.CompactGaussProjector
 import LGTLean.Rep.ConfigEmbedding
 import LGTLean.Rep.EntrywiseIntegral
 import LGTLean.Rep.GaugeTwirl
@@ -977,6 +988,9 @@ import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Triad
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.HaarMean
 import LGTLean.Net.LineInsertion
+import LGTLean.Net.MatrixContraction
+import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
