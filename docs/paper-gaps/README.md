@@ -206,14 +206,13 @@ Notes:
   `eq:BsBlockStructure`, and for `eq:BNTexpansion` with gauges `V_{j,q}`, by a
   proof that avoids `thm:GlobalSymmUnitary`; Theorem `thm:VirtualGroupTrans`
   is formalized without restriction.
-- `kmzc17_gauge_tensor_blocks.tex` (scope restriction, open): Proposition
-  `prop:ElemBBlock` of arXiv:1708.00362 is formalized with linear equivalence
-  of representations and the contragredient `(Y⁻¹)ᵀ` for `\overline{Y}`;
-  Proposition `prop:BstructGeneral` for one normal block; Proposition
-  `prop:HBsturct` for a finite group on the span of the vectors `φ_{αβ}`, its
-  statement for the whole physical space being false; of Proposition
-  `prop:RedToNormal` the reduction to irreducible pairs, by a triangular form in
-  place of orthogonal projections.
+- `kmzc17_gauge_tensor_blocks.tex` (scope restriction, resolved): the structure of the
+  gauge-field and matter tensors of arXiv:1708.00362 (`prop:ElemBBlock`,
+  `prop:BstructGeneral`, `thm:GenWigEck`, `lem:WigEckClassA`, `prop:RXLYconnectionNormal`,
+  `prop:HBsturct`, `prop:RedToNormal`, `prop:EveryNormCompInv`) is formalized with the
+  source's hypotheses. The note keeps the corrections: `prop:HBsturct` is false for the whole
+  physical space and holds on the span of the vectors `φ_{αβ}`; `prop:RedToNormal` needs a
+  triangular form in place of orthogonal projections; misprints in `lem:WigEckClassA`.
 - `kmzc17_global_symmetry_q_blocks.tex` (false source, resolved): Corollary
   `thm:GlobalSymmUnitary` of arXiv:1708.00362 claims the permutation does not
   permute the `q` blocks; `A = [1] ⊕ [-1]` with `Θ = -1` is a counterexample
@@ -225,13 +224,12 @@ Notes:
   and any group, and as stated for a preconnected group
   (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
   trivial.
-- `qd_torus_scope.tex` (scope restriction, open): the ground space of the
-  quantum double of a finite group in the gauge-invariant sector
-  (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
-  orbits of flat configurations; its dimension, not in the sources, is
-  computed on the `L × L` square torus only (commuting pairs up to
-  conjugation), and its identification with the ground space of `H_B` is not
-  formalized.
+- `qd_torus_scope.tex` (scope restriction, resolved): the ground state of the magnetic
+  Hamiltonian of a finite group in the gauge-invariant sector is that of the quantum double
+  (arXiv:1409.3085, lines 585–605), on every finite lattice and family of plaquettes, with the
+  whole spectrum. The ground-space dimension, not in the sources, is `|Hom(π₁, G)/G|` on every
+  connected lattice, computed on the square torus and on square cellulations of the surfaces of
+  every genus.
 - `z2_square_scope.tex` (scope restriction, open): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
   finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
@@ -250,13 +248,13 @@ Notes:
   translation is constructed for the tensor product realization as the cyclic
   permutation of the tensor factors, and the shift symmetry holds for the
   lattice Schwinger model on the ring with the staggered background charges.
-- `zc18_bulk_sign_factors.tex` (scope restriction, open): the transformed
+- `zc18_bulk_sign_factors.tex` (scope restriction, resolved): the transformed
   plaquette `HBtr` and horizontal meson `mestr` of arXiv:1805.05347 under the
-  assembled transformation `𝒰` were formalized only for plaquettes and strings
-  whose neighbouring links all exist. They now hold at every plaquette and
-  string, with the sign factor a product over the links after each link of the
-  path; general Wilson loops and strings, vertical strings included, are
-  extensions of the source.
+  assembled transformation `𝒰`, first formalized only where all neighbouring links
+  exist, hold at every plaquette and string of any finite lattice, with the sign factor a
+  product over the links after each link of the path; the `ℤ₂` construction of Section 4 is
+  formalized on the source's open lattice through an outside vertex. General Wilson loops and
+  strings, and periodic lattices, are extensions of the source.
 - `zfrc16_stator_plaquette.tex` (scope restriction, open): the stators of
   arXiv:1607.08121 (lines 455–499) are formalized for finite-dimensional
   spaces, and the digital plaquette step (lines 501–551) for a finite group

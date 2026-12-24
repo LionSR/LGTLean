@@ -34,13 +34,12 @@ of genus `n` is not stated in the source; the classical reference is A. Yu. Kita
 ground space on a closed surface is described by flat connections up to gauge. Here it is proved
 for the one-vertex cellulation.
 
-**Scope restriction (one-vertex cellulation):** the degeneracy on a surface of genus `n` is
-computed here for the minimal cellulation by the `4n`-gon. On every connected lattice with a
-spanning tree it is `|Hom(π₁, G) / G|` for the fundamental group of the lattice with its
-plaquettes (`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`), and this group is unchanged
-by the subdivision of a plaquette by a diagonal and, in genus one, by the refinement to the
-`L × L` square torus; its identification with the surface group for an arbitrary cellulation of
-the surface of genus `n` is not proved. See `docs/paper-gaps/qd_torus_scope.tex`.
+**Other cellulations.** On every connected lattice the degeneracy is `|Hom(π₁, G) / G|` for the
+fundamental group of the lattice with its plaquettes
+(`LGTLean/Models/PureGauge/QuantumDoubleGeneral.lean`). For the square cellulations of the
+surface of genus `n ≥ 1` this group is the surface group and the degeneracy is the one computed
+here (`LGTLean/Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean`). See
+`docs/paper-gaps/qd_torus_scope.tex`.
 
 ## Main definitions
 
