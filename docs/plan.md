@@ -2185,7 +2185,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`SplittingBlocks.lean`, `SplittingSpectral.lean`); parts of a spectrum in a Banach algebra, by
   Rosenblum's theorem (`Sylvester.lean`, `SplittingSylvester.lean`); effective generators of
   dissipative evolutions with an error bound (1205.5440; `EffectiveGenerator.lean`)
-- [ ] the transformation for a perturbation bounded relative to `H₀`
+- [x] the transformation for a perturbation in a Banach bimodule, with the constants of the bounded
+  case, by the square-zero extension (`Net/SchriefferWolff/Bimodule.lean`), and for a symmetric
+  perturbation bounded relative to an unbounded self-adjoint `H₀` with one block of bounded energy:
+  `e^S` is unitary and preserves the domain, both Hamiltonians are self-adjoint by the Kato–Rellich
+  theorem, and only the part that couples the blocks has to be small
+  (`RelativelyBounded.lean`, `GraphNorm.lean`, `Net/KatoRellich.lean`)
+- [ ] the same for many clusters of the spectrum with gaps that grow with the energy, and models whose
+  hopping grows with the occupation
 - [x] the local Schrieffer–Wolff transformation at every order (1509.05386 lines 777–1100) on any
   net of closed local algebras in a C*-algebra, for a generator with integer spectrum or with a
   spectral gap: remainder `2^{-n}` for `λ ≥ n λ₀`, explicit constants, no logarithms

@@ -16,7 +16,9 @@ Let `δ` be a closed derivation of a complete normed algebra with a reduced spli
 
 (`ManyBody.BlockSplitting.existsUnique`); for `δ = [H₀, ·]` this is
 `e^S (H₀ + V) e^{-S} = H₀ + K` (`ManyBody.BlockSplitting.existsUnique_conj`). The number of blocks
-is arbitrary.
+is arbitrary. If only `L 𝒟 = 0` is known, the statement holds with `L (δ S) = S` in place of
+`𝒟 S = 0` (`ManyBody.BlockSplitting.existsUnique_of_prim_diag`); this form has a meaning also when
+`δ` has its values in a bimodule.
 
 The condition `𝒟 S = 0` is a choice. Every `u` with `δ(u) = 0` gives another
 transformation `u e^S` with the perturbation `u K u⁻¹` (`ManyBody.BlockSplitting.mul_mem_graph`).
@@ -261,11 +263,17 @@ private theorem exp_neg_mul_exp (S : A) : NormedSpace.exp S * NormedSpace.exp (-
   rw [← NormedSpace.exp_add_of_commute (Commute.neg_right (Commute.refl _)), add_neg_cancel,
     NormedSpace.exp_zero]
 
-/-- The equation of the generator for an arbitrary solution: with `δ S = Y`, `𝒟 S = 0` and
+omit [CompleteSpace A] in
+/-- For a reduced splitting, `L (δ S) = S` is equivalent to `𝒟 S = 0`. -/
+theorem IsReduced.prim_eq_self_iff (hP : P.IsReduced) {S Y : A} (hS : (S, Y) ∈ δ.graph) :
+    P.prim Y = S ↔ P.diag S = 0 := by
+  rw [hP.prim_apply hS, sub_eq_self]
+
+/-- The equation of the generator for an arbitrary solution: with `δ S = Y`, `L Y = S` and
 `Z = K + Y`, one has `Y = Z - 𝒟 Z`, `S = L Z` and
 `Z = e^{ad S}(V) - Σ_{k ≥ 1} (ad S)^k (Y) / (k + 1)!`. -/
-private theorem solution_eq (hP : P.IsReduced) (hδ : IsClosedDerivation δ) {S Y V K : A}
-    (hn : ‖S‖ ≤ 1 / 2) (hS : (S, Y) ∈ δ.graph) (hS0 : P.diag S = 0)
+private theorem solution_eq (hP : ∀ X, P.prim (P.diag X) = 0) (hδ : IsClosedDerivation δ)
+    {S Y V K : A} (hn : ‖S‖ ≤ 1 / 2) (hS : (S, Y) ∈ δ.graph) (hS0 : P.prim Y = S)
     (hK : K ∈ Set.range P.diag)
     (h : (NormedSpace.exp S, NormedSpace.exp S * V - K * NormedSpace.exp S) ∈ δ.graph) :
     Y = K + Y - P.diag (K + Y) ∧ S = P.prim (K + Y) ∧
@@ -273,8 +281,14 @@ private theorem solution_eq (hP : P.IsReduced) (hδ : IsClosedDerivation δ) {S 
         evalSeries (PowerSeries.mk expTailCoeff) (adMap S) Y := by
   obtain ⟨X, rfl⟩ := hK
   refine ⟨?_, ?_, ?_⟩
-  · rw [map_add, hP.diag_diag, hP.diag_eq_zero hS hS0, add_zero, add_sub_cancel_left]
-  · rw [map_add, hP.prim_diag, zero_add, hP.prim_apply hS, hS0, sub_zero]
+  · have h1 := P.mem_graph Y
+    rw [hS0] at h1
+    have h2 := LinearPMap.mem_graph_snd_inj δ hS h1 rfl
+    have h3 := P.mem_graph (P.diag X)
+    rw [hP] at h3
+    rw [map_add, ← sub_eq_zero.mp (LinearPMap.graph_fst_eq_zero_snd δ h3 rfl),
+      sub_eq_self.mp h2.symm, add_zero, add_sub_cancel_left]
+  · rw [map_add, hP, zero_add, hS0]
   · have h1 := LinearPMap.mem_graph_snd_inj δ h (hδ.exp_mem hn hS) rfl
     have h2 := congrArg (· * NormedSpace.exp (-S)) h1
     simp only [sub_mul, mul_assoc _ (NormedSpace.exp S), exp_neg_mul_exp, mul_one] at h2
@@ -285,14 +299,15 @@ private theorem solution_eq (hP : P.IsReduced) (hδ : IsClosedDerivation δ) {S 
 
 variable {q ℓ : ℝ}
 
-/-- **Uniqueness**: for `5 (1 + q) ℓ ‖V‖ ≤ 1`, two elements `S`, `S'` of the domain with
-`𝒟 S = 𝒟 S' = 0` and norm at most `1 / (2 (1 + q))` that block-diagonalize `V` are equal. -/
-theorem eq_of_mem_graph (hP : P.IsReduced) (hδ : IsClosedDerivation δ) (hB : P.HasBounds q ℓ)
-    {V : A} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1) {S Y K S' Y' K' : A}
-    (hS : (S, Y) ∈ δ.graph) (hS0 : P.diag S = 0) (hn : ‖S‖ ≤ 1 / (2 * (1 + q)))
+/-- **Uniqueness**: let `L 𝒟 = 0` and `5 (1 + q) ℓ ‖V‖ ≤ 1`. Two elements `S`, `S'` of the domain
+with `L (δ S) = S`, `L (δ S') = S'` and norm at most `1 / (2 (1 + q))` that block-diagonalize `V`
+are equal. -/
+theorem eq_of_mem_graph (hP : ∀ X, P.prim (P.diag X) = 0) (hδ : IsClosedDerivation δ)
+    (hB : P.HasBounds q ℓ) {V : A} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1) {S Y K S' Y' K' : A}
+    (hS : (S, Y) ∈ δ.graph) (hS0 : P.prim Y = S) (hn : ‖S‖ ≤ 1 / (2 * (1 + q)))
     (hK : K ∈ Set.range P.diag)
     (h : (NormedSpace.exp S, NormedSpace.exp S * V - K * NormedSpace.exp S) ∈ δ.graph)
-    (hS' : (S', Y') ∈ δ.graph) (hS0' : P.diag S' = 0) (hn' : ‖S'‖ ≤ 1 / (2 * (1 + q)))
+    (hS' : (S', Y') ∈ δ.graph) (hS0' : P.prim Y' = S') (hn' : ‖S'‖ ≤ 1 / (2 * (1 + q)))
     (hK' : K' ∈ Set.range P.diag)
     (h' : (NormedSpace.exp S', NormedSpace.exp S' * V - K' * NormedSpace.exp S') ∈ δ.graph) :
     S = S' := by
@@ -374,6 +389,29 @@ private theorem two_ell_le (hB : P.HasBounds q ℓ) {v : ℝ} (hV : 5 * (1 + q) 
   rw [le_div_iff₀ (by positivity)]
   linarith
 
+/-- **Existence and uniqueness of the Schrieffer–Wolff generator**, with the normalization
+`L (δ S) = S`. Let `δ` be a closed derivation of a complete normed algebra with a splitting such
+that `L 𝒟 = 0`, `‖X - 𝒟 X‖ ≤ q ‖X‖`, `‖L X‖ ≤ ℓ ‖X‖`, and let `5 (1 + q) ℓ ‖V‖ ≤ 1`. There is
+exactly one `S` in the domain of `δ` with `L (δ S) = S` and `‖S‖ ≤ 1 / (2 (1 + q))` such that
+`δ(e^S) = e^S V - K e^S` for some `K` in the range of `𝒟`. -/
+theorem existsUnique_of_prim_diag (hP : ∀ X, P.prim (P.diag X) = 0) (hδ : IsClosedDerivation δ)
+    (hB : P.HasBounds q ℓ) {V : A} (hV : 5 * (1 + q) * ℓ * ‖V‖ ≤ 1) :
+    ∃! S : A, ((∃ Y, (S, Y) ∈ δ.graph ∧ P.prim Y = S) ∧ ‖S‖ ≤ 1 / (2 * (1 + q))) ∧
+      ∃ K ∈ Set.range P.diag,
+        (NormedSpace.exp S, NormedSpace.exp S * V - K * NormedSpace.exp S) ∈ δ.graph := by
+  have hV' : 5 * (1 + q) * ℓ * ‖V‖ * ‖(1 : ℂ)‖ ≤ 1 := by rwa [norm_one, mul_one]
+  have h1 := P.exp_generator_smul_mem_graph hB hV' hδ
+  have h2 := P.norm_generator_smul_le hB hV'
+  rw [one_smul] at h1
+  rw [norm_one, mul_one] at h2
+  have h3 : P.prim (P.series (Pi.single 1 V) 1 - P.diag (P.series (Pi.single 1 V) 1)) =
+      P.generator (Pi.single 1 V) 1 := by rw [map_sub, hP, sub_zero, generator]
+  refine ⟨P.generator (Pi.single 1 V) 1, ⟨⟨⟨_, P.mem_graph _, h3⟩,
+    h2.trans (two_ell_le hB hV)⟩, _, ⟨_, rfl⟩, h1⟩, ?_⟩
+  rintro S ⟨⟨⟨Y, hS, hS0⟩, hn⟩, K, hK, hS'⟩
+  exact eq_of_mem_graph hP hδ hB hV hS hS0 hn hK hS' (P.mem_graph _) h3
+    (h2.trans (two_ell_le hB hV)) ⟨_, rfl⟩ h1
+
 /-- **Existence and uniqueness of the Schrieffer–Wolff generator.** Let `δ` be a closed derivation
 of a complete normed algebra with a reduced splitting, `‖X - 𝒟 X‖ ≤ q ‖X‖`, `‖L X‖ ≤ ℓ ‖X‖`, and let
 `5 (1 + q) ℓ ‖V‖ ≤ 1`. There is exactly one `S` in the domain of `δ` with `𝒟 S = 0` and
@@ -383,16 +421,13 @@ theorem existsUnique (hP : P.IsReduced) (hδ : IsClosedDerivation δ) (hB : P.Ha
     ∃! S : A, ((∃ Y, (S, Y) ∈ δ.graph) ∧ P.diag S = 0 ∧ ‖S‖ ≤ 1 / (2 * (1 + q))) ∧
       ∃ K ∈ Set.range P.diag,
         (NormedSpace.exp S, NormedSpace.exp S * V - K * NormedSpace.exp S) ∈ δ.graph := by
-  have hV' : 5 * (1 + q) * ℓ * ‖V‖ * ‖(1 : ℂ)‖ ≤ 1 := by rwa [norm_one, mul_one]
-  have h1 := P.exp_generator_smul_mem_graph hB hV' hδ
-  have h2 := P.norm_generator_smul_le hB hV'
-  rw [one_smul] at h1
-  rw [norm_one, mul_one] at h2
-  refine ⟨P.generator (Pi.single 1 V) 1, ⟨⟨⟨_, P.mem_graph _⟩, hP.diag_prim _,
-    h2.trans (two_ell_le hB hV)⟩, _, ⟨_, rfl⟩, h1⟩, ?_⟩
-  rintro S ⟨⟨⟨Y, hS⟩, hS0, hn⟩, K, hK, hS'⟩
-  exact eq_of_mem_graph hP hδ hB hV hS hS0 hn hK hS' (P.mem_graph _) (hP.diag_prim _)
-    (h2.trans (two_ell_le hB hV)) ⟨_, rfl⟩ h1
+  refine (existsUnique_congr fun S ↦ and_congr_left fun _ ↦ ?_).mp
+    (existsUnique_of_prim_diag hP.prim_diag hδ hB hV)
+  constructor
+  · rintro ⟨⟨Y, h1, h2⟩, h3⟩
+    exact ⟨⟨Y, h1⟩, (hP.prim_eq_self_iff h1).mp h2, h3⟩
+  · rintro ⟨⟨Y, h1⟩, h2, h3⟩
+    exact ⟨⟨Y, h1, (hP.prim_eq_self_iff h1).mpr h2⟩, h3⟩
 
 omit [CompleteSpace A] in
 /-- `(T, T V - K T)` is in the graph of `[H₀, ·]` if and only if `T (H₀ + V) = (H₀ + K) T`. -/

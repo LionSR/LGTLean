@@ -421,6 +421,7 @@ import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GeneratedNet
+import LGTLean.Net.KatoRellich
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
 import LGTLean.Net.Leakage.CommutingProjections
@@ -484,6 +485,7 @@ import LGTLean.Net.ProductFormula.UnboundedOrder
 import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.SchriefferWolff.AdjointSeries
+import LGTLean.Net.SchriefferWolff.Bimodule
 import LGTLean.Net.SchriefferWolff.Blocks
 import LGTLean.Net.SchriefferWolff.ClosedDerivation
 import LGTLean.Net.SchriefferWolff.Coefficients
@@ -493,7 +495,9 @@ import LGTLean.Net.SchriefferWolff.DirectRotationProduct
 import LGTLean.Net.SchriefferWolff.EffectiveHamiltonian
 import LGTLean.Net.SchriefferWolff.GapInverse
 import LGTLean.Net.SchriefferWolff.GeneralGapInverse
+import LGTLean.Net.SchriefferWolff.GraphNorm
 import LGTLean.Net.SchriefferWolff.Perturbation
+import LGTLean.Net.SchriefferWolff.RelativelyBounded
 import LGTLean.Net.SchriefferWolff.SecondOrder
 import LGTLean.Net.SchriefferWolff.Series
 import LGTLean.Net.SchriefferWolff.SpectralProjection

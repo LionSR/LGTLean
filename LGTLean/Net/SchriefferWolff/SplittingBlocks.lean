@@ -331,12 +331,14 @@ private theorem ofInverse_eq (V : A) : ∃ r : ℝ, 0 < r ∧ ∀ ε : ℂ, ‖�
     rw [le_div_iff₀ (by positivity)]
     linarith
   rw [diag_add_offDiag] at h3
+  have hSg := generatorSeries_mem_graph (norm_nonneg L) hL' hDn hWn h2 hδ.isClosed hp hD hW
   have hS : P.generator (Pi.single 1 V) ε =
       generatorSeries L (ManyBody.diag p₀ V) (offDiag p₀ V) ε :=
-    eq_of_mem_graph hred hδ hB (V := ε • V) (by rw [norm_smul]; linarith)
-    (P.mem_graph _) (hred.diag_prim _) (h6.trans (hhalf (by linarith))) ⟨_, rfl⟩ h5
-    (generatorSeries_mem_graph (norm_nonneg L) hL' hDn hWn h2 hδ.isClosed hp hD hW)
-    (pinching_eq_zero (.of_isIdempotentElem hp) (i := 0) hSoff)
+    eq_of_mem_graph hred.prim_diag hδ hB (V := ε • V) (by rw [norm_smul]; linarith)
+    (P.mem_graph _) ((hred.prim_eq_self_iff (P.mem_graph _)).mpr (hred.diag_prim _))
+    (h6.trans (hhalf (by linarith))) ⟨_, rfl⟩ h5 hSg
+    ((hred.prim_eq_self_iff hSg).mpr
+      (pinching_eq_zero (.of_isIdempotentElem hp) (i := 0) hSoff))
     (h4.trans (hhalf (by linarith)))
     ⟨_, (ofInverse_diag hL _).trans (diag_eq_self hp hK)⟩ h3
   refine ⟨h1, h2, hS, ?_⟩

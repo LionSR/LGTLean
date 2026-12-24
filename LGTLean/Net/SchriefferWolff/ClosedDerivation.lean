@@ -38,7 +38,8 @@ section 3.2.
 
 ## Main definitions
 
-* `ManyBody.IsClosedDerivation` — closed derivations with `1` in the domain.
+* `ManyBody.IsClosedDerivation` — closed derivations with `1` in the domain, with values in a
+  bimodule.
 * `ManyBody.innerDerivation` — `X ↦ [H₀, X]`.
 * `ManyBody.IsSkewSymmetric` — `δ(X*) = -δ(X)*`.
 
@@ -60,16 +61,25 @@ section Def
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- **A closed derivation** `δ`, defined on a subspace: the graph is closed, `δ(1) = 0`, and the
-domain contains the products of its elements, with `δ(X Y) = δ(X) Y + X δ(Y)`. -/
-structure IsClosedDerivation (δ : A →ₗ.[ℂ] A) : Prop where
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [Module A E] [Module Aᵐᵒᵖ E]
+
+/-- **A closed derivation** `δ` of the algebra `A` with values in a bimodule `E`, defined on a
+subspace: the graph is closed, `δ(1) = 0`, and the domain contains the products of its elements,
+with `δ(X Y) = δ(X) Y + X δ(Y)`. The case `E = A` is that of a derivation of `A`
+(`ManyBody.IsClosedDerivation.mul_mem`). -/
+structure IsClosedDerivation (δ : A →ₗ.[ℂ] E) : Prop where
   /-- The graph is closed. -/
   isClosed : δ.IsClosed
   /-- `δ(1) = 0`. -/
-  one_mem : ((1 : A), (0 : A)) ∈ δ.graph
+  one_mem : ((1 : A), (0 : E)) ∈ δ.graph
   /-- The Leibniz rule. -/
-  mul_mem {X X' Y Y' : A} (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) :
-    (X * Y, X' * Y + X * Y') ∈ δ.graph
+  leibniz {X Y : A} {X' Y' : E} (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) :
+    (X * Y, MulOpposite.op Y • X' + X • Y') ∈ δ.graph
+
+/-- The Leibniz rule for a derivation of `A`. -/
+theorem IsClosedDerivation.mul_mem {δ : A →ₗ.[ℂ] A} (hδ : IsClosedDerivation δ) {X X' Y Y' : A}
+    (hX : (X, X') ∈ δ.graph) (hY : (Y, Y') ∈ δ.graph) : (X * Y, X' * Y + X * Y') ∈ δ.graph :=
+  hδ.leibniz hX hY
 
 /-- **The derivation `X ↦ [H₀, X]`** of an element `H₀`, defined everywhere. -/
 noncomputable def innerDerivation (H₀ : A) : A →ₗ.[ℂ] A :=
@@ -92,16 +102,17 @@ theorem isClosedDerivation_inner (H₀ : A) : IsClosedDerivation (innerDerivatio
     rw [LinearPMap.IsClosed, h]
     exact isClosed_eq ((adMap H₀).continuous.comp continuous_fst) continuous_snd
   one_mem := mem_graph_innerDerivation.mpr (by rw [Ring.lie_def, mul_one, one_mul, sub_self])
-  mul_mem hX hY := by
+  leibniz hX hY := by
     rw [mem_graph_innerDerivation] at *
     rw [← hX, ← hY]
-    simp only [Ring.lie_def]
+    simp only [Ring.lie_def, op_smul_eq_mul, smul_eq_mul]
     noncomm_ring
 
+omit [Module A E] [Module Aᵐᵒᵖ E] in
 /-- The sum of a convergent series of elements of the graph is in the graph. -/
-theorem _root_.LinearPMap.IsClosed.hasSum_mem {δ : A →ₗ.[ℂ] A} (hδ : δ.IsClosed) {ι : Type*}
-    {f g : ι → A} {X Y : A} (hf : HasSum f X) (hg : HasSum g Y) (h : ∀ i, (f i, g i) ∈ δ.graph) :
-    (X, Y) ∈ δ.graph :=
+theorem _root_.LinearPMap.IsClosed.hasSum_mem {δ : A →ₗ.[ℂ] E} (hδ : δ.IsClosed) {ι : Type*}
+    {f : ι → A} {g : ι → E} {X : A} {Y : E} (hf : HasSum f X) (hg : HasSum g Y)
+    (h : ∀ i, (f i, g i) ∈ δ.graph) : (X, Y) ∈ δ.graph :=
   hδ.mem_of_tendsto (hf.prodMk hg) (.of_forall fun _ ↦ sum_mem fun i _ ↦ h i)
 
 /-- **Skew-symmetry** `δ(X*) = -δ(X)*`, which the commutator with a self-adjoint operator has. -/
