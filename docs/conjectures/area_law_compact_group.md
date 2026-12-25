@@ -1,7 +1,10 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25; step 2, the charges, and step 3, the cutoffs, are proved. Nothing in this file is proved in
-Lean unless a declaration is named.** The arguments marked
+**Status, 2026-12-25: the target below is proved in Lean**, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`
+(`Examples/CompactGroupAreaLaw.lean`), for every compact matrix group. **The gap on the gauge-invariant states is a hypothesis.** At
+strong coupling it is not needed: `LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le`, and for `SU(N)` with
+`160 e N < g⁴ C_F` `LGT.YangMills.exists_configEntropy_le_specialUnitary`. The file was written before the proof, as a plan, and later
+sections use the words of a plan. Nothing in it is proved in Lean unless a declaration is named. The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
 
@@ -30,8 +33,8 @@ empty; whether its geometry and its range of couplings fit the statement above h
 
 - (Amp\*), `LGT.AreaLawInterface.exists_amplificationAt`: proved.
 - (Scan\*), `LGT.AreaLawInterface.scanStatement`: proved, and so are its two uses (`States/ScanBounds.lean`). See `area_law_scan.md`. With
-  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is stated, not proved, in
-  `area_law_general.md`.
+  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is
+  proved as well (`area_law_general.md`).
 - The reduction to these bounds, `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`, and `States/ScanEntropies.lean`.
 - `Net/ProductTerms`: sub-volume law, entropy of a site, positive constraints with large on-site terms. They ask for on-site
   terms that are diagonal, and for other terms of bounded norm that are sums of few products. They do not ask for
@@ -42,7 +45,7 @@ empty; whether its geometry and its range of couplings fit the statement above h
 - **The frame for the cutoffs**, `LGT.LocalCutoff.IsLocalInteraction` (`Reduction/{LocalCutoff,LocalTail}.lean`): see the next
   section.
 
-So the work is the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
+So the work was the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
 
 ## The cutoffs: one frame for abelian and nonabelian groups
 
@@ -79,8 +82,8 @@ raise the electric energy of a link. Each term is a sum of a bounded number of p
 `R_x`. **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
 states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
 `IsVertexTerm` and is a sum of at most `3 abs s` products, because a gauge transformation at a vertex is one product over the links there
-(`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexGaugeL2`). **Still open for the area law:** the general theorem itself. The gap on the
-gauge-invariant states is a hypothesis, proved at strong coupling only.
+(`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexGaugeL2`). With the general theorem `LGT.LocalCutoff.exists_configEntropy_le`
+this gives the area law. The gap on the gauge-invariant states is a hypothesis, proved at strong coupling only.
 
 **Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
 the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact
