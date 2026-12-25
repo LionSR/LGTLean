@@ -1,5 +1,5 @@
 import LGTLean.Examples.OneLink.IntegerExpansion
-import LGTLean.Examples.OneLink.SimplicialDensity
+import LGTLean.Examples.OneLink.SimplicialExistence
 
 /-!
 # The `1/d` expansion of the simplicial chiral models at criticality
@@ -9,6 +9,9 @@ expansion, and the coefficients of the expansion are found numerically to be int
 order `d ^ {-8}`." Here the coefficients are proved to be integers to all orders
 (`LGT.OneLink.exists_integer_expansion`), for the solutions `LGT.OneLink.IsCriticalDensity` of the
 critical equation whose support shrinks as `d → ∞`, which is the regime of the source's expansion.
+Such solutions exist for all large `d` (`LGT.OneLink.exists_isCriticalDensity`), so the coefficients
+are unique: real coefficients of an expansion of `(a + b)/2` or of `a b` are integers
+(`LGT.OneLink.integer_of_expansion`).
 
 ## The proof
 
@@ -548,7 +551,8 @@ theorem mem_succ_of_inv_g {f : ι → ℝ} (h : S.g⁻¹ * f ∈ S.E M) : f ∈ 
 
 /-- The moments other than the zeroth are multiples of `1/d`. -/
 theorem inv_g_mul_ν_mem (h : S.Order M) (n : ℕ) : S.g⁻¹ * S.ν (n + 1) ∈ S.E M := by
-  have h1 := pair_mem (K_mem_A h.c (q_mem h.p) (isBigO_one_of_mem_intExp _ h.p)) K_good (n + 1) 0 isBigO_inv_g fun i j ↦ by
+  have h1 := pair_mem (K_mem_A h.c (q_mem h.p) (isBigO_one_of_mem_intExp _ h.p)) K_good
+    (n + 1) 0 isBigO_inv_g fun i j ↦ by
     rw [← mul_assoc, ← add_assoc]
     exact Subring.mul_mem _ (inv_g_mul_m_mem h.p _) (h.ν _)
   have h2 : S.g⁻¹ * S.ν (n + 1) = S.p * (2 * (S.g⁻¹ * S.m (n + 1)) - (1 - 2 * S.g) *
@@ -790,7 +794,71 @@ theorem exists_integer_expansion : ∃ C D : ℕ → ℤ,
     rw [hab'] at hx
     exact hx.2.trans (div_le_div_of_nonneg_right (le_max_right _ _) hp.le)
 
-/-- **A misprint or a fitting error in the source.** hep-th/9508015, Section "Simplicial models at
+/-- A function of `d` has at most one asymptotic expansion in powers of `1/d`. -/
+theorem eq_zero_of_expansion {e : ℕ → ℝ}
+    (h : ∀ M, ∃ A d₀ : ℝ, ∀ d, d₀ ≤ d → |∑ n ∈ Finset.range M, e n / d ^ n| ≤ A / d ^ M) (n : ℕ) :
+    e n = 0 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    obtain ⟨A, d₀, hA⟩ := h (n + 1)
+    have h1 : ∀ᶠ d : ℝ in atTop, |e n| ≤ A / d := by
+      filter_upwards [eventually_ge_atTop d₀, eventually_gt_atTop 0] with d hd hd0
+      have h2 := hA d hd
+      rw [Finset.sum_range_succ, Finset.sum_eq_zero fun k hk ↦ by
+        rw [ih k (Finset.mem_range.1 hk), zero_div], zero_add, abs_div,
+        abs_of_pos (pow_pos hd0 n), pow_succ, ← div_div, div_right_comm] at h2
+      exact (div_le_div_iff_of_pos_right (pow_pos hd0 n)).1 h2
+    have h3 := ge_of_tendsto (tendsto_const_nhds.div_atTop tendsto_id) h1
+    exact abs_nonpos_iff.1 h3
+
+/-- **The source's statement**: if `(a + b)/2` and `a b` have expansions in powers of `1/d` with
+real coefficients at criticality, these coefficients are integers. -/
+theorem integer_of_expansion {C D : ℕ → ℝ}
+    (h : ∀ M, ∃ A δ d₀ : ℝ, 0 < δ ∧ ∀ (d a b : ℝ) (ρ : ℝ → ℝ), IsCriticalDensity d a b ρ →
+      d₀ ≤ d → b - a ≤ δ →
+      |(a + b) / 2 - ∑ n ∈ Finset.range M, C n / d ^ n| ≤ A / d ^ M ∧
+      |a * b - ∑ n ∈ Finset.range M, D n / d ^ n| ≤ A / d ^ M) (n : ℕ) :
+    (∃ k : ℤ, C n = k) ∧ ∃ k : ℤ, D n = k := by
+  obtain ⟨C', D', -, h'⟩ := exists_integer_expansion
+  have key : ∀ M, ∃ A d₀ : ℝ, ∀ d, d₀ ≤ d →
+      |∑ n ∈ Finset.range M, (C n - C' n) / d ^ n| ≤ A / d ^ M ∧
+      |∑ n ∈ Finset.range M, (D n - D' n) / d ^ n| ≤ A / d ^ M := by
+    intro M
+    obtain ⟨A, δ, d₀, hδ, h1⟩ := h M
+    obtain ⟨A', δ', d₀', hδ', h2⟩ := h' M
+    have hm : 0 < min δ δ' := lt_min hδ hδ'
+    refine ⟨A' + A, max (max d₀ d₀') (max (400000 ^ 2) ((32 / min δ δ') ^ 2)), fun d hd ↦ ?_⟩
+    simp only [max_le_iff] at hd
+    obtain ⟨⟨hd1, hd2⟩, hd3, hd4⟩ := hd
+    obtain ⟨a, b, ρ, hcr, hab⟩ := exists_isCriticalDensity_of_le hd3
+    have hs0 : 0 < √d := Real.sqrt_pos.2 (lt_of_lt_of_le (by norm_num) hd3)
+    have hw : 32 / √d ≤ min δ δ' := by
+      have := Real.le_sqrt_of_sq_le hd4
+      rw [div_le_iff₀ hm] at this
+      rw [div_le_iff₀ hs0]
+      linarith
+    have h3 := h1 d a b ρ hcr hd1 (hab.trans (hw.trans (min_le_left _ _)))
+    have h4 := h2 d a b ρ hcr hd2 (hab.trans (hw.trans (min_le_right _ _)))
+    constructor
+    · rw [show ∑ n ∈ Finset.range M, (C n - C' n) / d ^ n =
+        ((a + b) / 2 - ∑ n ∈ Finset.range M, C' n / d ^ n) -
+          ((a + b) / 2 - ∑ n ∈ Finset.range M, C n / d ^ n) by
+        simp only [sub_div, Finset.sum_sub_distrib]; ring, add_div A' A]
+      exact (abs_sub _ _).trans (add_le_add h4.1 h3.1)
+    · rw [show ∑ n ∈ Finset.range M, (D n - D' n) / d ^ n =
+        (a * b - ∑ n ∈ Finset.range M, D' n / d ^ n) -
+          (a * b - ∑ n ∈ Finset.range M, D n / d ^ n) by
+        simp only [sub_div, Finset.sum_sub_distrib]; ring, add_div A' A]
+      exact (abs_sub _ _).trans (add_le_add h4.2 h3.2)
+  constructor
+  · refine ⟨C' n, sub_eq_zero.1 (eq_zero_of_expansion (e := fun n ↦ C n - C' n) (fun M ↦ ?_) n)⟩
+    obtain ⟨A, d₀, hA⟩ := key M
+    exact ⟨A, d₀, fun d hd ↦ (hA d hd).1⟩
+  · refine ⟨D' n, sub_eq_zero.1 (eq_zero_of_expansion (e := fun n ↦ D n - D' n) (fun M ↦ ?_) n)⟩
+    obtain ⟨A, d₀, hA⟩ := key M
+    exact ⟨A, d₀, fun d hd ↦ (hA d hd).2⟩
+
+/-- **An error in the source's fit.** hep-th/9508015, Section "Simplicial models at
 criticality", gives `1, 2, 2, 0, -6, -20, -48, -92` as the first coefficients of `(a + b)/2` and
 `-694` as the coefficient of `d ^ {-7}` of `a b`. By the congruence modulo `16` of
 `exists_integer_expansion` these exclude each other. The value from the exact recursion is `-696`
