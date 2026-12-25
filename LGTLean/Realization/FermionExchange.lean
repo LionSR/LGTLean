@@ -136,42 +136,44 @@ theorem charge_mul {R : Type*} [Ring R] [Algebra ℂ R] {N K L : R} {p q : ℂ}
 
 end General
 
-/-! ### Sites and flavours -/
+/-! ### Modes on sites -/
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {n : Type*} [Fintype n] [DecidableEq n]
+variable {V : Type*} [Fintype V] [DecidableEq V] {m : Type*} [Fintype m] [DecidableEq m] (p : m → V)
 
-/-- The part of the matrix `f` between the sites `x` and `y`. -/
-def sitePart (f : Matrix (V × n) (V × n) ℂ) (x y : V) : Matrix (V × n) (V × n) ℂ :=
-  of fun i j ↦ if i.1 = x ∧ j.1 = y then f i j else 0
+/-- The part of the matrix `f` between the sites `x` and `y`, for modes `i` on the sites `p i`. -/
+def sitePart (f : Matrix m m ℂ) (x y : V) : Matrix m m ℂ :=
+  of fun i j ↦ if p i = x ∧ p j = y then f i j else 0
 
-omit [Fintype n] [DecidableEq n] in
-theorem sum_sitePart (f : Matrix (V × n) (V × n) ℂ) : ∑ x, ∑ y, sitePart f x y = f := by
+omit [Fintype m] [DecidableEq m] in
+theorem sum_sitePart (f : Matrix m m ℂ) : ∑ x, ∑ y, sitePart p f x y = f := by
   ext i j
   simp only [Matrix.sum_apply, sitePart, of_apply, ite_and]
   simp
 
-variable (n) in
-/-- The number `Σ_α ψ†_{x,α} ψ_{x,α}` of the fermions of the site `x`. -/
-def siteNumber (x : V) : Module.End ℂ (Fock (V × n)) :=
-  oneBody (diagonal fun i ↦ if i.1 = x then 1 else 0)
+/-- The number `Σ_{p i = x} ψ†_i ψ_i` of the fermions of the site `x`. -/
+def siteNumber (x : V) : Module.End ℂ (Fock m) :=
+  oneBody (diagonal fun i ↦ if p i = x then 1 else 0)
 
-theorem siteNumber_mul_sitePart_sub (f : Matrix (V × n) (V × n) ℂ) (z x y : V) :
-    siteNumber n z * oneBody (sitePart f x y) - oneBody (sitePart f x y) * siteNumber n z =
-      (((if x = z then 1 else 0) - if y = z then 1 else 0 : ℤ) : ℂ) • oneBody (sitePart f x y) := by
+omit [Fintype V] in
+theorem siteNumber_mul_sitePart_sub (f : Matrix m m ℂ) (z x y : V) :
+    siteNumber p z * oneBody (sitePart p f x y) - oneBody (sitePart p f x y) * siteNumber p z =
+      (((if x = z then 1 else 0) - if y = z then 1 else 0 : ℤ) : ℂ) •
+        oneBody (sitePart p f x y) := by
   refine oneBody_diagonal_mul_sub _ _ fun i j h ↦ ?_
   rw [sitePart, of_apply] at h
   obtain ⟨⟨rfl, rfl⟩, -⟩ := ite_ne_right_iff.mp h
   push_cast
   rfl
 
-variable {Ψ : Fock (V × n)} {ν : V → ℂ}
+variable {Ψ : Fock m} {ν : V → ℂ}
 
+omit [Fintype V] in
 /-- Two parts of a matrix have an expectation value in a state with fixed occupations only if the
 second one returns the fermion that the first one moves. -/
 theorem expect_sitePart_mul_eq_zero (hν : ∀ x, star (ν x) = ν x)
-    (hΨ : ∀ x, siteNumber n x Ψ = ν x • Ψ) (f g : Matrix (V × n) (V × n) ℂ) {x x' y y' : V}
+    (hΨ : ∀ x, siteNumber p x Ψ = ν x • Ψ) (f g : Matrix m m ℂ) {x x' y y' : V}
     (h : ¬((x' = x ∧ y' = y) ∨ (x' = y ∧ y' = x))) :
-    expect Ψ (oneBody (sitePart f x x') * oneBody (sitePart g y y')) = 0 := by
+    expect Ψ (oneBody (sitePart p f x x') * oneBody (sitePart p g y y')) = 0 := by
   obtain ⟨z, hz⟩ : ∃ z, ((if x = z then 1 else 0) - (if x' = z then 1 else 0) +
       ((if y = z then 1 else 0) - if y' = z then 1 else 0) : ℤ) ≠ 0 := by
     by_cases h1 : x' = x
@@ -184,8 +186,8 @@ theorem expect_sitePart_mul_eq_zero (hν : ∀ x, star (ν x) = ν x)
     · refine ⟨x, ?_⟩
       simp only [h1, h2, ite_true, ite_false]
       split_ifs <;> norm_num
-  have hc := charge_mul (siteNumber_mul_sitePart_sub f z x x')
-    (siteNumber_mul_sitePart_sub g z y y')
+  have hc := charge_mul (siteNumber_mul_sitePart_sub p f z x x')
+    (siteNumber_mul_sitePart_sub p g z y y')
   rw [← Int.cast_add] at hc
   refine expect_eq_zero_of_charge ?_ (hν z) (hΨ z) hc (Int.cast_ne_zero.mpr hz)
   funext i
@@ -196,27 +198,27 @@ theorem expect_sitePart_mul_eq_zero (hν : ∀ x, star (ν x) = ν x)
 `⟨(ψ† f ψ)(ψ† g ψ)⟩ = Σ_{x,y} ⟨B_{xx} B_{yy}⟩ + Σ_{x ≠ y} ⟨B_{xy} B_{yx}⟩`.
 Source: arXiv:2304.05916, lines 885–887. -/
 theorem expect_oneBody_mul_oneBody (hν : ∀ x, star (ν x) = ν x)
-    (hΨ : ∀ x, siteNumber n x Ψ = ν x • Ψ) (f g : Matrix (V × n) (V × n) ℂ) :
+    (hΨ : ∀ x, siteNumber p x Ψ = ν x • Ψ) (f g : Matrix m m ℂ) :
     expect Ψ (oneBody f * oneBody g) =
-      ∑ x, ∑ y, expect Ψ (oneBody (sitePart f x x) * oneBody (sitePart g y y)) +
+      ∑ x, ∑ y, expect Ψ (oneBody (sitePart p f x x) * oneBody (sitePart p g y y)) +
         ∑ x, ∑ y ∈ Finset.univ.erase x,
-          expect Ψ (oneBody (sitePart f x y) * oneBody (sitePart g y x)) := by
-  have h : ∀ x x' y y', expect Ψ (oneBody (sitePart f x x') * oneBody (sitePart g y y')) =
+          expect Ψ (oneBody (sitePart p f x y) * oneBody (sitePart p g y x)) := by
+  have h : ∀ x x' y y', expect Ψ (oneBody (sitePart p f x x') * oneBody (sitePart p g y y')) =
       (if x' = x then if y' = y then
-        expect Ψ (oneBody (sitePart f x x) * oneBody (sitePart g y y)) else 0 else 0) +
+        expect Ψ (oneBody (sitePart p f x x) * oneBody (sitePart p g y y)) else 0 else 0) +
       if y = x' then if y' = x then if x' = x then 0 else
-        expect Ψ (oneBody (sitePart f x x') * oneBody (sitePart g x' x)) else 0 else 0 := by
+        expect Ψ (oneBody (sitePart p f x x') * oneBody (sitePart p g x' x)) else 0 else 0 := by
     intro x x' y y'
     by_cases h1 : x' = x
     · subst h1
       by_cases h2 : y' = y
       · subst h2; simp
-      · rw [expect_sitePart_mul_eq_zero hν hΨ f g (by grind)]
+      · rw [expect_sitePart_mul_eq_zero p hν hΨ f g (by grind)]
         simp [h2]
     · by_cases h2 : y = x' ∧ y' = x
       · obtain ⟨rfl, rfl⟩ := h2
         simp [h1]
-      · rw [expect_sitePart_mul_eq_zero hν hΨ f g (by grind)]
+      · rw [expect_sitePart_mul_eq_zero p hν hΨ f g (by grind)]
         rw [not_and] at h2
         simp only [h1, ite_false, zero_add]
         split_ifs with h3 h4
@@ -224,8 +226,8 @@ theorem expect_oneBody_mul_oneBody (hν : ∀ x, star (ν x) = ν x)
         · rfl
         · rfl
   have h' : expect Ψ (oneBody f * oneBody g) = ∑ x, ∑ x', ∑ y, ∑ y',
-      expect Ψ (oneBody (sitePart f x x') * oneBody (sitePart g y y')) := by
-    conv_lhs => rw [← sum_sitePart f, ← sum_sitePart g]
+      expect Ψ (oneBody (sitePart p f x x') * oneBody (sitePart p g y y')) := by
+    conv_lhs => rw [← sum_sitePart p f, ← sum_sitePart p g]
     simp only [map_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun x' _ ↦ ?_
     simp only [Finset.mul_sum, map_sum]
@@ -261,7 +263,7 @@ def totalSpinZ : Module.End ℂ (Fock (V × Fin 2)) :=
   oneBody (diagonal fun i ↦ if i.2 = 0 then 1 / 2 else -(1 / 2))
 
 theorem oneBody_sitePart (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (x y : V) :
-    oneBody (sitePart f x y) =
+    oneBody (sitePart Prod.fst f x y) =
       ∑ α, ∑ β, f (x, α) (y, β) • (cdag (x, α) * c (y, β)) := by
   rw [oneBody_apply, Fintype.sum_prod_type, Finset.sum_eq_single x (fun z _ hz ↦ ?_) (by simp)]
   · refine Finset.sum_congr rfl fun α _ ↦ ?_
@@ -271,7 +273,7 @@ theorem oneBody_sitePart (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (x y : V) :
   · simp [sitePart, hz]
 
 theorem oneBody_sitePart_self (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (x : V) :
-    oneBody (sitePart f x x) = ∑ α, ∑ β, f (x, α) (x, β) • flavourOp x α β :=
+    oneBody (sitePart Prod.fst f x x) = ∑ α, ∑ β, f (x, α) (x, β) • flavourOp x α β :=
   oneBody_sitePart f x x
 
 theorem oneBody_single (i j : V × Fin 2) :
@@ -281,7 +283,7 @@ theorem oneBody_single (i j : V × Fin 2) :
     single_apply_same, one_smul]
 
 theorem siteNumber_eq (x : V) :
-    siteNumber (Fin 2) x = flavourOp x 0 0 + flavourOp x 1 1 := by
+    siteNumber Prod.fst x = flavourOp x 0 0 + flavourOp x 1 1 := by
   have h : (diagonal fun i : V × Fin 2 ↦ if i.1 = x then (1 : ℂ) else 0) =
       single (x, 0) (x, 0) 1 + single (x, 1) (x, 1) 1 := by
     ext ⟨a, α⟩ ⟨b, β⟩
@@ -351,10 +353,10 @@ theorem flavourOp_mul_self_swap [Finite V] (x : V) :
 
 variable {Ψ : Fock (V × Fin 2)} {σ : ℂ}
 
-theorem expect_siteNumber_mul (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ) (x : V)
+theorem expect_siteNumber_mul (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ) (x : V)
     (K : Module.End ℂ (Fock (V × Fin 2))) :
-    expect Ψ (siteNumber (Fin 2) x * K) = expect Ψ K ∧
-      expect Ψ (K * siteNumber (Fin 2) x) = expect Ψ K := by
+    expect Ψ (siteNumber Prod.fst x * K) = expect Ψ K ∧
+      expect Ψ (K * siteNumber Prod.fst x) = expect Ψ K := by
   constructor
   · have h := fockInner_oneBody_left (diagonal fun i : V × Fin 2 ↦ if i.1 = x then 1 else 0) Ψ (K Ψ)
     have hs : (star fun i : V × Fin 2 ↦ if i.1 = x then (1 : ℂ) else 0) =
@@ -393,7 +395,7 @@ theorem expect_flavourOp_eq_zero (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ
   exact expect_eq_zero_of_spin hσ hz h1 h
 
 /-- The occupations of one site: `⟨n_{x,0}⟩ = ½ + ⟨S^z_x⟩`, `⟨n_{x,1}⟩ = ½ - ⟨S^z_x⟩`. -/
-theorem expect_flavourOp_diag (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ) (x : V) :
+theorem expect_flavourOp_diag (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ) (x : V) :
     expect Ψ (flavourOp x 0 0) = 1 / 2 + expect Ψ (spinZ x) ∧
       expect Ψ (flavourOp x 1 1) = 1 / 2 - expect Ψ (spinZ x) := by
   have h := (expect_siteNumber_mul h1 x 1).1
@@ -402,7 +404,7 @@ theorem expect_flavourOp_diag (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber (Fin 2) x
   constructor <;> linear_combination (1 / 2 : ℂ) * h
 
 /-- The products of two occupations in terms of the correlations of `S^z`. -/
-theorem expect_flavourOp_diag_mul (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ) (x y : V) :
+theorem expect_flavourOp_diag_mul (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ) (x y : V) :
     expect Ψ (flavourOp x 0 0 * flavourOp y 0 0) = 1 / 4 + 1 / 2 * expect Ψ (spinZ x) +
         1 / 2 * expect Ψ (spinZ y) + expect Ψ (spinZ x * spinZ y) ∧
       expect Ψ (flavourOp x 0 0 * flavourOp y 1 1) = 1 / 4 + 1 / 2 * expect Ψ (spinZ x) -
@@ -480,7 +482,7 @@ summed over all pairs of sites, the exchange terms over pairs of distinct sites,
 Source: arXiv:2304.05916, lines 889–901, with the corrections of
 `docs/paper-gaps/bec23_heisenberg_exchange.tex`. -/
 theorem expect_oneBody_mul_self_spin (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (hΨ : Ψ ≠ 0)
-    (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ) (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ • Ψ) :
+    (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ) (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ • Ψ) :
     expect Ψ (oneBody f * oneBody f) =
       ∑ x, ∑ y, directTerm f Ψ x y + ∑ x, ∑ y ∈ Finset.univ.erase x, exchangeTerm f Ψ x y -
         2 * ∑ x, expect Ψ (spinZ x) * (f (x, 0) (x, 1) * f (x, 1) (x, 0)) := by
@@ -502,7 +504,8 @@ theorem expect_oneBody_mul_self_spin (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) 
       exact (((commute_flavourOp h _ _ _ _).sub_right (commute_flavourOp h _ _ _ _)).sub_left
         ((commute_flavourOp h _ _ _ _).sub_right (commute_flavourOp h _ _ _ _))).smul_left _
         |>.smul_right _
-  have hD : ∑ x, ∑ y, expect Ψ (oneBody (sitePart f x x) * oneBody (sitePart f y y)) =
+  have hD : ∑ x, ∑ y,
+      expect Ψ (oneBody (sitePart Prod.fst f x x) * oneBody (sitePart Prod.fst f y y)) =
       ∑ x, ∑ y, (directTerm f Ψ x y -
         if y = x then 2 * expect Ψ (spinZ x) * (f (x, 0) (x, 1) * f (x, 1) (x, 0)) else 0) := by
     refine sum_sum_eq_of_antisymm (fun x y ↦
@@ -532,7 +535,7 @@ theorem expect_oneBody_mul_self_spin (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) 
     · subst h; ring
     · ring
   have hE : ∑ x, ∑ y ∈ Finset.univ.erase x,
-      expect Ψ (oneBody (sitePart f x y) * oneBody (sitePart f y x)) =
+      expect Ψ (oneBody (sitePart Prod.fst f x y) * oneBody (sitePart Prod.fst f y x)) =
       ∑ x, ∑ y ∈ Finset.univ.erase x, exchangeTerm f Ψ x y := by
     refine sum_sum_erase_eq_of_antisymm (fun x y ↦
       1 / 2 * expect Ψ (spinZ x) * (f (x, 0) (y, 0) * f (y, 0) (x, 0)) -
@@ -563,7 +566,7 @@ theorem expect_oneBody_mul_self_spin (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) 
       map_zero, z0, z1, z2, z3, z4, z5, z6, z7, z8, z9,
       v1, v2, v3, v4, hx, u0, u1, w0, w1, exchangeTerm, hzc y x]
     ring
-  rw [expect_oneBody_mul_oneBody (ν := fun _ ↦ 1) (fun _ ↦ star_one _)
+  rw [expect_oneBody_mul_oneBody Prod.fst (ν := fun _ ↦ 1) (fun _ ↦ star_one _)
     (fun x ↦ by rw [h1, one_smul]), hD, hE]
   simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.mul_sum]
   ring_nf
@@ -573,7 +576,7 @@ theorem expect_oneBody_mul_self_spin (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) 
 /-- **The printed sum over all pairs of sites** differs from the expectation value by the exchange
 terms at `x = y` and the term of `S^z_x`. Source: arXiv:2304.05916, lines 889–901. -/
 theorem printed_sub_expect (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (hΨ : Ψ ≠ 0)
-    (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ) (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ • Ψ) :
+    (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ) (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ • Ψ) :
     ∑ x, ∑ y, (directTerm f Ψ x y + exchangeTerm f Ψ x y) - expect Ψ (oneBody f * oneBody f) =
       ∑ x, (exchangeTerm f Ψ x x +
         2 * expect Ψ (spinZ x) * (f (x, 0) (x, 1) * f (x, 1) (x, 0))) := by
@@ -586,7 +589,7 @@ theorem printed_sub_expect (f : Matrix (V × Fin 2) (V × Fin 2) ℂ) (hΨ : Ψ 
 
 /-- For `f = 1`, where `ψ† f ψ` is the number of fermions, the printed sum is too small by twice the
 number of fermions of the first flavour. -/
-theorem printed_sub_expect_one (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ)
+theorem printed_sub_expect_one (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ)
     (hσ : star σ = σ) (hz : totalSpinZ V Ψ = σ • Ψ) :
     ∑ x, ∑ y, (directTerm 1 Ψ x y + exchangeTerm 1 Ψ x y) -
         expect Ψ (oneBody (1 : Matrix (V × Fin 2) (V × Fin 2) ℂ) * oneBody 1) =
@@ -607,14 +610,14 @@ theorem printed_sub_expect_one (hΨ : Ψ ≠ 0) (h1 : ∀ x, siteNumber (Fin 2) 
 /-- **The printed formula fails** on every nonempty lattice: for the state with one fermion of the
 first flavour on every site and `f = 1`. -/
 theorem exists_printed_ne [Nonempty V] :
-    ∃ Ψ : Fock (V × Fin 2), Ψ ≠ 0 ∧ (∀ x, siteNumber (Fin 2) x Ψ = Ψ) ∧
+    ∃ Ψ : Fock (V × Fin 2), Ψ ≠ 0 ∧ (∀ x, siteNumber Prod.fst x Ψ = Ψ) ∧
       (∃ σ : ℝ, totalSpinZ V Ψ = (σ : ℂ) • Ψ) ∧
       expect Ψ (oneBody (1 : Matrix (V × Fin 2) (V × Fin 2) ℂ) * oneBody 1) ≠
         ∑ x, ∑ y, (directTerm 1 Ψ x y + exchangeTerm 1 Ψ x y) := by
   obtain ⟨Ψ, hΨ, hw⟩ := exists_occupied (Finset.univ.image fun x : V ↦ (x, (0 : Fin 2)))
   have hinj : Function.Injective fun x : V ↦ (x, (0 : Fin 2)) := fun x y h ↦ (Prod.ext_iff.mp h).1
   simp only [Finset.sum_image hinj.injOn] at hw
-  have h1 : ∀ x, siteNumber (Fin 2) x Ψ = Ψ := fun x ↦ by simp [siteNumber, hw]
+  have h1 : ∀ x, siteNumber Prod.fst x Ψ = Ψ := fun x ↦ by simp [siteNumber, hw]
   have hz : totalSpinZ V Ψ = ((Fintype.card V * (1 / 2) : ℝ) : ℂ) • Ψ := by simp [totalSpinZ, hw]
   refine ⟨Ψ, hΨ, h1, ⟨_, hz⟩, fun h ↦ ?_⟩
   have h2 := printed_sub_expect_one hΨ h1 (Complex.conj_ofReal _) hz

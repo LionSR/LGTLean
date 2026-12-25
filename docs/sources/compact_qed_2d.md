@@ -24,10 +24,10 @@ Backward and forward differences `∇⁻_i f(x) = f(x) − f(x−e_i)`, `∇⁺_
 |---|---|---|
 | 618–621 | `E^L_i = −∇⁺_i φ` | looks right (index `i` missing on `∇` in print) |
 | 622–630 | `div E^L = Q`, `−Δφ = Q` | looks right |
-| 632–634 | `φ = (1/L) Σ_y Q(y) Σ_{k≠0} e^{2πi k(x−y)/L}/(4 − 2cos − 2cos)` | **suspected**: prefactor `1/L²` (A1) |
+| 632–634 | `φ = (1/L) Σ_y Q(y) Σ_{k≠0} e^{2πi k(x−y)/L}/(4 − 2cos − 2cos)` | **error, decided**: prefactor `1/L²` (A1) |
 | 641–645 | `E^T_i = ε_ij ∇⁻_j ε` | looks right; it is the field raised by `U_p`: `L_p` enters `E_1(x)` with `+` and `E_2(x)` with `−` |
 | 646–651 | `−Δε = rot E` | looks right, sign included (`rot curl = −Δ`, `rot E^L = 0`) |
-| 653–657 | solution for `ε` | **suspected**: prefactor `1/L²` (A1) |
+| 653–657 | solution for `ε` | **error, decided**: prefactor `1/L²` (A1) |
 | 659 | `rot` of the string is `+1` above, `−1` below | looks right |
 | 660 | `Ẽ_1(k = 0) = d/L` | looks right in the convention `Ẽ(k) = L⁻¹ Σ_x` (line 194); the mean field is `d/L²` |
 | 663–671 | `ε_const` | looks right for every `d_2`, `d_2 = 0` included |
@@ -35,7 +35,7 @@ Backward and forward differences `∇⁻_i f(x) = f(x) − f(x−e_i)`, `∇⁺_
 | 680–685 | decomposition of `E` | looks right |
 | 686–687 | `L(x)`, `L_poly` have integer eigenvalues | looks right in the sense of 1.3; `L(x)` is defined only up to a common integer |
 | 690–696 | `H_E = E_C + (g²/2) Σ (…)²` in the sector `L_poly = 0` | looks right |
-| 697 | `E_C = (g²/2)(d²/L² + Σ E_i^L)` | **suspected**: `E_i^L` should be squared (A2) |
+| 697 | `E_C = (g²/2)(d²/L² + Σ E_i^L)` | **error, decided**: `E_i^L` should be squared (A2) |
 | 698–699 | orthogonality of the three parts | looks right |
 
 "Looks right" is the reader's judgement, not a verification: Lean decides. The entries a formalization uses are listed as propositions in section 2.2.
@@ -155,18 +155,23 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 ### 3.1 Exact statements
 
-| Statement | Paper | Library | Missing | Difficulty |
-|---|---|---|---|---|
-| Gauge invariance of the ansatz: if `ξ(θ^g) = g ξ(θ) g†` and `Ψ_G` is invariant, the state has the charge of `Ψ_0` | asserted (287) | Fock space, gauge action in the group basis for finite `G` | a state as a function of `θ`; continuous group | medium, low value |
-| On a bipartite lattice `h_GM(θ)` anticommutes with the sublattice sign, so its spectrum is symmetric and `w_± = (w_e ± w_o)/√2` | asserted (301–309) | staggering lemmas | small matrix lemma | easy |
-| `f = V(α − e^{iξ̃} α e^{−iξ̃})V†`, `α = −iV†∂V` | derived (755–791) | none | differentiability of `V` | not needed |
-| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | `Reduction/Feshbach.lean` | the second-order computation | medium; see 4 |
+| Statement | Paper | Lean |
+|---|---|---|
+| The Hamiltonian with several flavours | 118–127 | `LGT.CompactQED.fermionHamiltonian`, on every lattice (`Models/FluxMatter/CompactQEDFlavours.lean`) |
+| Elimination of the Gauss law for given static charges: the fluxes of the links outside a spanning tree remain | not in the paper; the ansatz satisfies the law instead | proved: `LGT.SpeciesMatter.hamiltonian_comp_closedEmbed`, `mem_range_closedEmbed_iff` (`Models/FluxMatter/ClosedFluxElimination.lean`), `LGT.CompactQED.fermionHamiltonian_comp_closedEmbed` |
+| Isospin conservation | 678 | proved: `LGT.CompactQED.commute_flavourGenerator` (every matrix on the flavours that commutes with the mass and chemical potentials), `commute_flavourNumber` |
+| Gauge covariance of the ansatz | asserted (290) | the algebraic step, with the covariance of `ξ(θ)` as hypothesis: `LGT.FermionFock.secondQ_gauge` (`Realization/FermionVariation.lean`) |
+| On a bipartite lattice the eigenvectors of `h_GM(θ)` form pairs `±λ`, `w_± = (w_e ± w_o)/√2` | asserted (301–309) | proved: `LGT.PairRotation.mulVec_sign_mulVec`, `sum_sign_mul_norm_sq` |
+| The electric energy of the ansatz is the sum of `gg` and `ff`; the cross term vanishes for real `α`, `β` | derived (380–430, 750–796) | proved: `LGT.FermionFock.norm_deriv_sq`, `integral_electric`; `∫⟨Ψ,−Ψ''⟩ = ∫‖Ψ'‖²` over a period: `LGT.integral_inner_neg_deriv_two` |
+| `f = V(α − e^{iξ̃} α e^{−iξ̃})V†`, `α = −iV†∂V`, and `α_{kl}` for `λ_k ≠ λ_l` | derived (433–446, 765–784) | proved, with a differentiable `V` as hypothesis: `hasDerivAt_secondQ_conj`, `generator_conj`, `connection_apply` |
+| `⟨(ψ†fψ)²⟩ = Tr((1−Γ)f)² + Tr((1−Γ)fΓf)` | stated (455–462) | proved: `expect_oneBody_mul_oneBody_filled` |
+| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | not done |
 
 "Its eigenstates are gauge-invariant" (287) means covariant: `V(θ^g) = gV(θ)` up to phases and up to a rotation in degenerate eigenspaces. `ξ̃` is not diagonal (it mixes `w_{k+}` and `w_{k−}`), so covariance of `ξ(θ)` also needs the relative phase of `w_{k±}`, fixed by the form `(w_e ± w_o)/√2`, and nondegenerate `|λ_k|`, which holds almost everywhere only. A formal statement would take the covariance as hypothesis, or define `ξ = f(h)` and `ξ = i·sign·f(h)` through the functional calculus, for which covariance is immediate [not in paper].
 
 ### 3.2 Suspected errors
 
-None is met by a target of the library, so notes are needed only if a statement is formalized. Key `bec23`. Items marked (n) were compared numerically before the change of instruction; not evidence for a note.
+All entries but the last are decided.
 
 | Line | Printed | Proposed | Why doubtful | Lean-ready proposition | Proposed note |
 |---|---|---|---|---|---|
@@ -179,7 +184,7 @@ None is met by a target of the library, so notes are needed only if a statement 
 | 885–900 | exchange terms summed over all `x, y` | over `x ≠ y`, with the additional `−2Σ_x⟨S^z_x⟩\|f_{12,xx}\|²` | `x = y` belongs to both cases of 885–886 | **confirmed**: `LGT.FermionFock.expect_oneBody_mul_self_spin`, `printed_sub_expect_one`, `exists_printed_ne` (`Realization/FermionExchange.lean`) | `bec23_heisenberg_exchange.tex`, local-correction |
 | 920 | `4 − 2cos k_x − 2cos k_x` | second `k_y` | Laplacian on the square lattice | as in A1 | not needed |
 
-Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`. Line 762 ("the derivative of `f` … vanishes") is doubtful as a pointwise statement; the text gives no argument.
+Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`. Line 762 ("the derivative of `f` … vanishes"): `∂²U_F = (i ψ†f'ψ − (ψ†fψ)²)U_F`, and `f'` need not vanish at a given `θ`, but its term is imaginary and together with the cross term it is the derivative of a periodic function; the energy does not contain it (`norm_deriv_sq` uses no assumption on `f'`). No note.
 
 ## 4. Candidate theorems
 
@@ -194,4 +199,4 @@ Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`.
 
 ## 5. Verdict
 
-Paper A is worth formalizing: first **Theorem 1 with Theorem 2 as its corollary**, on `squareTorus L`, for arbitrary static charges and all winding sectors, on finitely supported functions of `(ℤ^P/ℤ) × ℤ × ℤ`. Order: P1 (no analysis, any group `X`), then P2–P4 with an abstract Poisson solution, then P6. For the gap notes: A1 and A2 first (they stand in the statement of the Hamiltonian), A3 as the convention of the quotient, A4 because Mathlib already contains the corrected case `g = 1`. A5–A9 concern only the variational calculation; they are decided in `Examples/CompactQED{Gaussian,Magnetic,HalfShift,Gram,Field}.lean`. Paper B gives no target for the library.
+Paper A is worth formalizing: first **Theorem 1 with Theorem 2 as its corollary**, on `squareTorus L`, for arbitrary static charges and all winding sectors, on finitely supported functions of `(ℤ^P/ℤ) × ℤ × ℤ`. Order: P1 (no analysis, any group `X`), then P2–P4 with an abstract Poisson solution, then P6. For the gap notes: A1 and A2 first (they stand in the statement of the Hamiltonian), A3 as the convention of the quotient, A4 because Mathlib already contains the corrected case `g = 1`. A5–A9 concern only the variational calculation; they are decided in `Examples/CompactQED{Gaussian,Magnetic,HalfShift,Gram,Field}.lean`. Of paper B the Hamiltonian, the elimination of the Gauss law, the flavour symmetry and the energy formulas of the ansatz are formalized (3.1); the numerical results are not a target.
