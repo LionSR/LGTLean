@@ -171,6 +171,26 @@ theorem UnitaryFlow.inner_conj_apply (V : UnitaryFlow (ConfigL2 𝔼 κ)) (t : �
   rw [V.inner_apply_left]
   rfl
 
+/-- **The dynamics of the infinite system in a finite region.** For a weight `ω ≥ 1` on the sites
+`S₀ ⊆ Λ` of the observable `X`, the evolution of the region `Λ` differs from the one of the infinite
+system by at most `2 |t| e^{2J|t|} q ‖X‖`, `q` a bound of the weight of the terms outside `Λ`. -/
+theorem IsDecayingPotential.norm_dynamics_sub_conj_le (h : IsDecayingPotential Φ)
+    {ω : 𝔼 → ℝ} (hω : ∀ x, 0 ≤ ω x) {J : ℝ}
+    (hJ : 0 ≤ J) (hωJ : ∀ x, ∑ Y ∈ Λ.powerset with x ∈ Y, ‖Φ Y‖ * ∑ y ∈ Y, ω y ≤ J * ω x)
+    {S₀ : Finset 𝔼} (hS : ∀ x ∈ S₀, 1 ≤ ω x) (hSΛ : S₀ ⊆ Λ) {q : ℝ}
+    (hq : ∀ Λ', Λ ⊆ Λ' → ∑ Z ∈ Λ'.powerset \ Λ.powerset, ‖Φ Z‖ * ∑ x ∈ Z, ω x ≤ q)
+    {X : (configNet 𝔼 κ).quasiLocal}
+    (hX : (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∈ (configNet 𝔼 κ).region S₀) (t : ℝ) :
+    ‖(h.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) -
+        (onSiteFlow E h.star_eq Λ).conj t (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ ≤
+      2 * |t| * Real.exp (2 * J * |t|) * q * ‖(X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ := by
+  refine le_of_tendsto (((h.tendsto_dynamics E t X).sub_const _).norm)
+    ((eventually_ge_atTop Λ).mono fun Λ' hΛ' ↦ ?_)
+  refine (norm_conj_onSiteFlow_sub_le E h.star_eq h.isLocal hω hJ hωJ hS hX hSΛ hΛ' t).trans ?_
+  calc _ ≤ |t| * (2 * ‖(X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ * (Real.exp (2 * J * |t|) * q)) := by
+        gcongr; exact hq Λ' hΛ'
+    _ = _ := by ring
+
 /-- **The dynamics of the infinite system on a finite register.** Let `Φ` be a decaying potential
 that raises the heights of the sites by at most one, with terms of total norm at most `χ` at every
 site of `Λ`. Let `ω` be a weight for the Lieb–Robinson bound with `ω ≥ 1` on the sites `S₀ ⊆ Λ` of
@@ -201,12 +221,8 @@ theorem IsDecayingPotential.norm_inner_dynamics_sub_register_le (h : IsDecayingP
   set δ := cutoffError Λ.card (χ * |t|) m with hδ
   -- the infinite system and the region
   have h1 : ‖(h.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) - U.conj t Y‖ ≤
-      2 * |t| * Real.exp (2 * J * |t|) * q * ‖Y‖ := by
-    refine le_of_tendsto (((h.tendsto_dynamics E t X).sub_const (U.conj t Y)).norm)
-      ((eventually_ge_atTop Λ).mono fun Λ' hΛ' ↦ ?_)
-    refine (norm_conj_onSiteFlow_sub_le E h.star_eq h.isLocal hω hJ hωJ hS hX hSΛ hΛ' t).trans ?_
-    calc _ ≤ |t| * (2 * ‖Y‖ * (Real.exp (2 * J * |t|) * q)) := by gcongr; exact hq Λ' hΛ'
-      _ = _ := by ring
+      2 * |t| * Real.exp (2 * J * |t|) * q * ‖Y‖ :=
+    h.norm_dynamics_sub_conj_le E hω hJ hωJ hS hSΛ hq hX t
   have h2 : ‖⟪ψ, ((h.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) - U.conj t Y) ψ'⟫_ℂ‖ ≤
       2 * |t| * Real.exp (2 * J * |t|) * q * ‖Y‖ * ‖ψ‖ * ‖ψ'‖ := by
     refine (norm_inner_le_norm _ _).trans ?_

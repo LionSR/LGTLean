@@ -233,9 +233,11 @@ def heightSpace (m : ℕ) : Submodule ℂ (L1 (Config X)) where
 
 variable {h} {m : ℕ}
 
+omit [(e : E) → DecidableEq (X e)] in
 theorem isClosed_heightSpace : IsClosed (heightSpace h m : Set (L1 (Config X))) :=
   Submodule.isClosed_of_finiteDimensional _
 
+omit [DecidableEq E] [(e : E) → Fintype (X e)] in
 theorem ket_vacuum_mem_heightSpace (hh : ∀ e, h e (o e) = 0) (m : ℕ) :
     ket o ∈ heightSpace h m := fun x ⟨e, he⟩ ↦ by
   rw [ket_apply, ite_eq_right]
@@ -270,9 +272,11 @@ theorem creation_mem_heightSpace {T : Config X → ℂ} (hT : WithLp.toLp 1 T �
     · exact absurd he (not_lt.2 (hx e))
   · exact Submodule.zero_mem _
 
+omit [Fintype E] [DecidableEq E] [(e : E) → Fintype (X e)] [(e : E) → DecidableEq (X e)] in
 theorem heightSpace_mono {m m' : ℕ} (hm : m ≤ m') :
     heightSpace (X := X) h m ≤ heightSpace h m' := fun _ hf x ⟨e, he⟩ ↦ hf x ⟨e, hm.trans_lt he⟩
 
+omit [(e : E) → DecidableEq (X e)] in
 /-- A matrix that raises the heights by at most one. -/
 theorem ofMatrix_mem_heightSpace {A : Matrix (Config X) (Config X) ℂ}
     (hA : ∀ x y, A x y ≠ 0 → ∀ e, h e (x e) ≤ h e (y e) + 1) {f : L1 (Config X)}
