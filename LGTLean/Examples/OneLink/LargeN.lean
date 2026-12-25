@@ -17,9 +17,9 @@ Summary) that
 **The reading proved here.** `log H_N(h, q)` is a formal power series in `h`. For every `j`, the
 coefficient of `h^j` in `N⁻² log H_N(h, q)` converges to the coefficient of `h^j` in
 `h² / 4 - P(x)`, whenever `N → ∞` and `q / N → x` with `0 ≤ x < 1`
-(`LGT.OneLink.tendsto_coeff_log_seriesH`). For `x ≥ 1` the series `Px_def` in `x` is not available; the limit still exists for every `x ≥ 0` and is
-the rational function of `x` that the series sums to for `x < 1`
-(`LGT.OneLink.exists_tendsto_coeff_log_seriesH`).
+(`LGT.OneLink.tendsto_coeff_log_seriesH`). For `x ≥ 1` the series `Px_def` in `x` is not
+available; the limit still exists for every `x ≥ 0` and is the rational function of `x` that the
+series sums to for `x < 1` (`LGT.OneLink.exists_tendsto_coeff_log_seriesH`).
 
 Not proved: anything uniform in the order of `h`, that is a limit of the function `H_N(h, q)` at a
 fixed real `h ≠ 0`. The displayed equation is not an identity at finite `N`: the corrections to the
