@@ -63,8 +63,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
 gauge-invariant states.** For all bounds `0 < a₀ ≤ a₁` and `B` of the couplings and every `Δ > 0`
 there is `C ≥ 0` with the following property. Let `Ω` be a normalized gauge-invariant vector with
 `H Ω = E₀ Ω` and `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for the gauge-invariant algebraic
-states `y`. Then for every set `A` of vertices the entropy of `Ω` on the links that begin in `A` is at most
-`C |∂A|`, with `|∂A|` the number of links between `A` and its complement.
+states `y`. Then for every set `A` of vertices the entropy of `Ω` on the links that begin in `A` is
+at most `C |∂A|`, with `|∂A|` the number of links between `A` and its complement.
 
 `C` does not depend on the size `L`, on the couplings within the bounds, on `Ω` or on `A`. **The gap
 `Δ` is a hypothesis.** -/
