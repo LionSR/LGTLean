@@ -3375,7 +3375,7 @@ functions and a bound of every height with probability `3/4`** (`Reduction/{Plan
 (`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`). The same two hypotheses give nearby gauge-invariant projected entangled pair states
 (`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`), and the area law and fermionic projected entangled pair states with fermions of any mass at any coupling
 for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,CompactGroupFermionPhysicalGapPEPS,SpecialUnitaryLightFermions}.lean`,
-`LGT.YangMills.exists_lightFermions_specialUnitary`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
+`LGT.YangMills.exists_lightFermions_specialUnitary`; the area law also on the open square with all links between neighbours, `Examples/OpenSquare{Placed,Filled,LightFermions}.lean`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
 (`Examples/{CompactGroupSignFermions,CompactGroupSignFermionAreaLaw,SpecialUnitaryLightFermionAreaLaw}.lean`, `Models/YangMills/{SignCover,SignIsometry,SignStates,SignEntropy,FluxSymmetry}.lean`,
 `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`); the general parts (`Net/BranchEntropy.lean`, `Reduction/{InvolutionFamily,GroundStateIsometry,GroundStateSectorOn}.lean`, `States/PEPS/SquareClosedLinks.lean`) are to be
 moved to QICLean. **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the

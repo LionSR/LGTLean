@@ -112,6 +112,9 @@ import LGTLean.Examples.OneLink.LimitCoeff
 import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OpenChainCondensate
+import LGTLean.Examples.OpenSquareFilled
+import LGTLean.Examples.OpenSquareLightFermions
+import LGTLean.Examples.OpenSquarePlaced
 import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
