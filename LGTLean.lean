@@ -28,6 +28,7 @@ import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
 import LGTLean.Examples.OneLink.FreeEnergy
 import LGTLean.Examples.OneLink.GroupComparison
+import LGTLean.Examples.OneLink.HaarMoment
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LimitCoeff

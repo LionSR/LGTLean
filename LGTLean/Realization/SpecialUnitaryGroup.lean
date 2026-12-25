@@ -22,7 +22,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 instance instIsTopologicalGroup : IsTopologicalGroup (specialUnitaryGroup n ℂ) where
   continuous_inv := by
     refine Continuous.subtype_mk ?_ _
-    exact continuous_star.comp continuous_subtypeVal
+    exact continuous_star.comp continuous_subtype_val
 
 /-- **`SU(n)` is compact**: a closed set of matrices with entries of modulus at most one. -/
 instance instCompactSpace : CompactSpace (specialUnitaryGroup n ℂ) := by
