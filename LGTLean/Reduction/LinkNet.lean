@@ -80,21 +80,36 @@ theorem ext_kernel {A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (h : ∀ x z, k
   refine ContinuousLinearMap.ext_ring ?_
   exact lp.ext <| funext fun x ↦ h x z
 
+theorem mulOp_single {G : X → ℝ} {C : ℝ} (hG : ∀ x, |G x| ≤ C) (z : X) :
+    mulOp G C hG (lp.single 2 z 1) = (G z : ℂ) • (lp.single 2 z (1 : ℂ) : ℓ²(X, ℂ)) := by
+  refine lp.ext <| funext fun y ↦ ?_
+  rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  by_cases hy : y = z
+  · rw [hy]
+  · rw [lp.single_apply_ne _ _ _ hy, mul_zero, mul_zero]
+
 /-- An operator that commutes with a bounded function `G` has no matrix elements between
 configurations with different values of `G`. -/
 theorem eq_of_kernel_ne_zero {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {G : X → ℝ} {C : ℝ}
     {hG : ∀ x, |G x| ≤ C} (h : Commute (mulOp G C hG) A) {x z : X} (hA : kernel A x z ≠ 0) :
     G x = G z := by
-  have h1 : mulOp G C hG (lp.single 2 z 1) = (G z : ℂ) • (lp.single 2 z (1 : ℂ) : ℓ²(X, ℂ)) := by
-    refine lp.ext <| funext fun y ↦ ?_
-    rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-    by_cases hy : y = z
-    · rw [hy]
-    · rw [lp.single_apply_ne _ _ _ hy, mul_zero, mul_zero]
   have h2 := congrArg (fun T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) ↦ T (lp.single 2 z 1) x) h.eq
   change (G x : ℂ) * kernel A x z = A (mulOp G C hG (lp.single 2 z 1)) x at h2
-  rw [h1, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at h2
+  rw [mulOp_single, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at h2
   exact_mod_cast mul_right_cancel₀ hA h2
+
+/-- An operator without matrix elements between configurations with different values of a bounded
+function `G` commutes with `G`. -/
+theorem commute_mulOp_of_kernel {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {G : X → ℝ} {C : ℝ}
+    (hG : ∀ x, |G x| ≤ C) (h : ∀ x z, kernel A x z ≠ 0 → G x = G z) :
+    Commute A (mulOp G C hG) := by
+  refine ext_kernel fun x z ↦ ?_
+  change A (mulOp G C hG (lp.single 2 z 1)) x = (G x : ℂ) * kernel A x z
+  rw [mulOp_single, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  by_cases h1 : kernel A x z = 0
+  · rw [h1, show A (lp.single 2 z 1) x = 0 from h1, mul_zero, mul_zero]
+  · rw [h x z h1]
+    rfl
 
 end Kernel
 
