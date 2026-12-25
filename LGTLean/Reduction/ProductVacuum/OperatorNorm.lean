@@ -65,6 +65,52 @@ theorem sum_norm_sq_block (g : Config X → ℂ) :
     simp [Ne.symm hI]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
+/-- A matrix that changes the set of excited sites only within a set of at most `k` sites maps a
+function with one set of excited sites to at most `2^k` blocks, so that the sum of the norms of the
+blocks is at most `2^{k/2}` times the norm. -/
+theorem blockNorm_two_mulVec_le_norm {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
+    (hA : ∀ x y, A x y ≠ 0 → ∀ e ∉ s, (x e = o e ↔ y e = o e)) {k : ℕ} (hk : s.card ≤ k)
+    {I : Finset E} {g : Config X → ℂ} (hg : ∀ x, g x ≠ 0 → excited o x = I) :
+    blockNorm 2 o (A *ᵥ g) ≤ √2 ^ k * ‖WithLp.toLp 2 (A *ᵥ g)‖ := by
+  set a : Finset E → ℝ := fun J ↦
+    ‖WithLp.toLp 2 fun x ↦ if excited o x = J then (A *ᵥ g) x else 0‖ with ha
+  set 𝒥 := s.powerset.image fun t ↦ I \ s ∪ t with h𝒥
+  have hcard : (𝒥.card : ℝ) ≤ 2 ^ k := by
+    have h1 : 𝒥.card ≤ 2 ^ s.card := by
+      rw [← Finset.card_powerset]
+      exact Finset.card_image_le
+    calc (𝒥.card : ℝ) ≤ 2 ^ s.card := by exact_mod_cast h1
+      _ ≤ 2 ^ k := pow_le_pow_right₀ one_le_two hk
+  have hzero : ∀ J ∉ 𝒥, a J = 0 := by
+    intro J hJ
+    rw [ha, norm_eq_zero]
+    ext x
+    change (if excited o x = J then (A *ᵥ g) x else 0) = 0
+    split_ifs with hx
+    · refine Finset.sum_eq_zero fun y _ ↦ ?_
+      by_contra h
+      have h1 := hg y (right_ne_zero_of_mul h)
+      refine hJ (Finset.mem_image.mpr ⟨J ∩ s, Finset.mem_powerset.mpr
+        Finset.inter_subset_right, ?_⟩)
+      ext e
+      by_cases he : e ∈ s
+      · simp [he]
+      · have h2 := hA x y (left_ne_zero_of_mul h) e he
+        simp [he, ← hx, ← h1, h2]
+    · rfl
+  have h1 : blockNorm 2 o (A *ᵥ g) = ∑ J ∈ 𝒥, a J := by
+    rw [blockNorm_eq_sum]
+    exact (Finset.sum_subset (Finset.subset_univ _) fun J _ hJ ↦ hzero J hJ).symm
+  have h2 : ∑ J ∈ 𝒥, a J ^ 2 ≤ ‖WithLp.toLp 2 (A *ᵥ g)‖ ^ 2 := by
+    rw [← sum_norm_sq_block o]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
+  rw [h1]
+  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+  calc (∑ J ∈ 𝒥, a J) ^ 2 ≤ 𝒥.card * ∑ J ∈ 𝒥, a J ^ 2 := sq_sum_le_card_mul_sum_sq
+    _ ≤ 2 ^ k * ‖WithLp.toLp 2 (A *ᵥ g)‖ ^ 2 :=
+        mul_le_mul hcard h2 (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity)
+    _ = _ := by rw [mul_pow (√2 ^ k), ← pow_mul, mul_comm k, pow_mul, Real.sq_sqrt zero_le_two]
+
 /-- **A local matrix in the norm `Σ_I ‖P_I f‖₂`**: a matrix that changes the set of excited sites
 only within a set of at most `k` sites, of operator norm at most `v`, has norm at most `2^{k/2} v`,
 whatever the dimensions of the sites. It couples a set of excited sites to at most `2^k` others. -/
@@ -77,50 +123,10 @@ theorem blockNorm_two_mulVec_le {A : Matrix (Config X) (Config X) ℂ} {s : Fins
   have key : ∀ (I : Finset E) (g : Config X → ℂ), (∀ x, g x ≠ 0 → excited o x = I) →
       blockNorm 2 o (A *ᵥ g) ≤ √2 ^ k * v * ‖WithLp.toLp 2 g‖ := by
     intro I g hg
-    set a : Finset E → ℝ := fun J ↦
-      ‖WithLp.toLp 2 fun x ↦ if excited o x = J then (A *ᵥ g) x else 0‖ with ha
-    set 𝒥 := s.powerset.image fun t ↦ I \ s ∪ t with h𝒥
-    have hcard : (𝒥.card : ℝ) ≤ 2 ^ k := by
-      have h1 : 𝒥.card ≤ 2 ^ s.card := by
-        rw [← Finset.card_powerset]
-        exact Finset.card_image_le
-      calc (𝒥.card : ℝ) ≤ 2 ^ s.card := by exact_mod_cast h1
-        _ ≤ 2 ^ k := pow_le_pow_right₀ one_le_two hk
-    have hzero : ∀ J ∉ 𝒥, a J = 0 := by
-      intro J hJ
-      rw [ha, norm_eq_zero]
-      ext x
-      change (if excited o x = J then (A *ᵥ g) x else 0) = 0
-      split_ifs with hx
-      · refine Finset.sum_eq_zero fun y _ ↦ ?_
-        by_contra h
-        have h1 := hg y (right_ne_zero_of_mul h)
-        refine hJ (Finset.mem_image.mpr ⟨J ∩ s, Finset.mem_powerset.mpr
-          Finset.inter_subset_right, ?_⟩)
-        ext e
-        by_cases he : e ∈ s
-        · simp [he]
-        · have h2 := hA x y (left_ne_zero_of_mul h) e he
-          simp [he, ← hx, ← h1, h2]
-      · rfl
-    have h1 : blockNorm 2 o (A *ᵥ g) = ∑ J ∈ 𝒥, a J := by
-      rw [blockNorm_eq_sum]
-      exact (Finset.sum_subset (Finset.subset_univ _) fun J _ hJ ↦ hzero J hJ).symm
-    have h2 : ∑ J ∈ 𝒥, a J ^ 2 ≤ ‖WithLp.toLp 2 (A *ᵥ g)‖ ^ 2 := by
-      rw [← sum_norm_sq_block o]
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
-    have h3 : ‖WithLp.toLp 2 (A *ᵥ g)‖ ≤ v * ‖WithLp.toLp 2 g‖ :=
-      (A.l2_opNorm_mulVec (WithLp.toLp 2 g)).trans (by gcongr)
-    rw [h1]
-    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-    calc (∑ J ∈ 𝒥, a J) ^ 2 ≤ 𝒥.card * ∑ J ∈ 𝒥, a J ^ 2 := sq_sum_le_card_mul_sum_sq
-      _ ≤ 2 ^ k * (v * ‖WithLp.toLp 2 g‖) ^ 2 := by
-          refine mul_le_mul hcard (h2.trans ?_) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-            (by positivity)
-          gcongr
-      _ = _ := by
-          rw [mul_assoc (√2 ^ k), mul_pow (√2 ^ k), ← pow_mul, mul_comm k, pow_mul,
-            Real.sq_sqrt zero_le_two]
+    refine (blockNorm_two_mulVec_le_norm o hA hk hg).trans ?_
+    rw [mul_assoc]
+    gcongr
+    exact (A.l2_opNorm_mulVec (WithLp.toLp 2 g)).trans (by gcongr)
   set P : Finset E → Config X → ℂ := fun I x ↦ if excited o x = I then f x else 0 with hP
   have hsum : A *ᵥ f = ∑ I, A *ᵥ P I := by
     rw [← Matrix.mulVec_sum]

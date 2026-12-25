@@ -1442,6 +1442,7 @@ import LGTLean.Reduction.ProductVacuum.CutConfiguration
 import LGTLean.Reduction.ProductVacuum.CutNorm
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
+import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap

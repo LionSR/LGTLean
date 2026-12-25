@@ -161,51 +161,6 @@ def cutSeminorm : Seminorm ℂ (L1 (Config X)) :=
 
 theorem cutSeminorm_apply (f : L1 (Config X)) : cutSeminorm X A f = cutNorm A f := rfl
 
-/-! ### Exponentials and seminorms -/
-
-/-- A continuous seminorm that an operator `B` increases at most by the factor `b` is increased by
-`e^B` at most by the factor `e^b`. -/
-theorem seminorm_exp_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
-    {N : Seminorm ℂ V} (hN : Continuous N) {B : V →L[ℂ] V} {b : ℝ} (hb : 0 ≤ b)
-    (h : ∀ f, N (B f) ≤ b * N f) (f : V) : N (NormedSpace.exp B f) ≤ Real.exp b * N f := by
-  have hpow : ∀ n : ℕ, N ((B ^ n) f) ≤ b ^ n * N f := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
-      exact (h _).trans (mul_le_mul_of_nonneg_left ih hb)
-  have h1 := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) B).mapL
-    (ContinuousLinearMap.apply ℂ V f)
-  have h2 := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) b).mul_right (N f)
-  rw [← Real.exp_eq_exp_ℝ] at h2
-  refine le_of_tendsto_of_tendsto' ((hN.tendsto _).comp h1.tendsto_sum_nat) h2.tendsto_sum_nat
-    fun n ↦ ?_
-  refine (Finset.le_sum_of_subadditive N (map_zero N).le (map_add_le_add N) _ _).trans
-    (Finset.sum_le_sum fun i _ ↦ ?_)
-  change N (((i.factorial : ℂ)⁻¹ • B ^ i) f) ≤ _
-  rw [smul_apply, map_smul_eq_mul, norm_inv, Complex.norm_natCast, smul_eq_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hpow i) (by positivity)
-
-/-- A seminorm on the functions on a finite set is continuous. -/
-theorem continuous_seminorm {Ω : Type*} [Finite Ω] (N : Seminorm ℂ (PiLp 1 fun _ : Ω ↦ ℂ)) :
-    Continuous N := by
-  classical
-  have := Fintype.ofFinite Ω
-  set C := ∑ x, N (ket x) with hC
-  have hC0 : 0 ≤ C := Finset.sum_nonneg fun _ _ ↦ apply_nonneg N _
-  have h : ∀ f, N f ≤ C * ‖f‖ := fun f ↦ by
-    conv_lhs => rw [← sum_smul_ket f]
-    refine (Finset.le_sum_of_subadditive N (map_zero N).le (map_add_le_add N) _ _).trans ?_
-    rw [hC, Finset.sum_mul]
-    refine Finset.sum_le_sum fun x _ ↦ ?_
-    rw [map_smul_eq_mul, mul_comm]
-    exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le f x) (apply_nonneg N _)
-  have hL : LipschitzWith C.toNNReal N := LipschitzWith.of_dist_le_mul fun f g ↦ by
-    rw [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal _ hC0]
-    exact (abs_sub_map_le_sub N f g).trans (h _)
-  exact hL.continuous
-
 /-! ### Creation operators are products of contractions -/
 
 /-- The configuration `z` with the excitations of `x` removed. -/
