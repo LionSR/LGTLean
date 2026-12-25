@@ -1,7 +1,12 @@
 # The area law with matter: plan and first obstacle
 
-Status: a plan. Nothing in this file is proved in Lean unless a declaration is named. The pure theory is in
-`area_law_compact_group.md`, the general theory in `area_law_general.md`.
+**Status, 2026-12-25: step 1 of the order below is proved in Lean**, for matter that commutes between vertices:
+`LGT.YangMills.IsLinkBasis.exists_groundState_matter` (`Examples/CompactGroupMatter.lean`). For a compact matrix group with a gap `c > 0` of the
+electric energy of a link, `320 e N B < Δ₀ ≤ a₀ c` and a mass of at least `Δ₀`, the Hamiltonian with plaquettes and hopping terms has a ground
+state with a gap of at least `(4/5) Δ₀` on all states. It is gauge invariant, and its entropy on the sites in `A` is at most `C |∂A|`, for
+every size of the lattice and without a cutoff. No gap and no penalty is assumed. An example are hard-core bosons in the representation of the group
+(`isMassive_hardCore`). Everything else in this file is a plan; nothing is proved in Lean unless a declaration is named.
+The pure theory is in `area_law_compact_group.md`, the general theory in `area_law_general.md`.
 
 **The Hamiltonian.** `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_v m_v + Σ_h t_h ψ†_x U_e ψ_y` on the square lattice, for a compact
 matrix group. The matter space `M` of a vertex is finite-dimensional with a unitary action `Q` of the group, `m_v` commutes with `Q`,
@@ -12,7 +17,7 @@ and matter operators at different vertices commute (spins, hard-core bosons). `�
 
 | Part | Judgement |
 |---|---|
-| Hopping term as a local term | expected: it is a sum of `N²` products of an entry of `U_e` and two bounded matter operators, and raises the height of one link by at most one |
+| Hopping term as a local term | proved, `LGT.YangMills.MatterSites.isSiteTerm_hopping`: it is a sum of `N²` products of an entry of `U_e` and two bounded matter operators, and raises the height of one link by at most one |
 | Mass term | bounded, one site, height zero |
 | Finitely many group elements (`exists_finset_forall_norm_sq_le`) | the theorem is about any representation with `IsSlowRep`. The matter adds a bounded number to the size of the generators, so it should apply |
 | Cost of a large charge (`charge_cost`) | the theorem allows matter spaces, but `couplingHamiltonian` has no hopping. See below |
@@ -73,12 +78,14 @@ and grows with it. This has not been worked out.
 1. **Strong coupling with massive matter, without penalty and without (S).** If `m_v` has one lowest state, invariant under the group, with a gap, and `t` and `β`
    are small compared with the gaps of `a E²` and `m`, the gap holds on **all** states for min–max values on the algebraic states:
    `LGT.GaugeSystem.KogutSusskind.IsWeak.add_gap_le_of_mem_minMaxBoundsOn` (`Reduction/ProductVacuum/DynamicalMatter.lean`), used for
-   Yang–Mills in `Models/YangMills/DynamicalMatter.lean`. These theorems are for the fermionic Hamiltonian; for commuting matter the same
-   proof with the trivial exchange factor is expected to work and is not written. To do: the ground vector in `ℓ²`, as in
-   `Models/YangMills/StrongCouplingGroundVector.lean`, and the hopping term in `IsPlanarHamiltonian`. With the general theorem this gives the area law for
-   this class without a hypothesis on the gap.
-2. **The gap on all states as the hypothesis**, for any coupling: only the second part of step 1 is needed.
-   *Labels of the sites:* `κ × m` for all sites, with idle factors, whose on-site energy is at least the gap off one state.
+   Yang–Mills in `Models/YangMills/DynamicalMatter.lean`, with fermions. For commuting matter **done**, with the ground vector in `ℓ²`: the gap from
+   `LGT.LocalCutoff.exists_isGappedGroundState_of_isWeakCoupling_symm`, a statement on local terms on any set of states of a site
+   (`Reduction/WeakCouplingGroundState.lean`, `Reduction/GroundStateSymmetry.lean`), and the terms from `Models/YangMills/MatterSites.lean`.
+   *Labels of the sites:* `κ × m` for all sites, with idle factors, whose on-site energy is at least the gap off one state. The ground state
+   vanishes where an idle factor is in another state, so the entropies are those of the theory without idle factors
+   (this last step is a remark, not a statement in Lean).
+2. **The gap on all states as the hypothesis**, for any coupling: follows from `LGT.YangMills.MatterSites.IsMassive.isPlanarHamiltonian` and the
+   general theorem; not stated separately.
 3. **The gap on the gauge-invariant states as the hypothesis**: needs (S), as a named hypothesis or for a class of matter in which it can be proved.
 
 **Fermions.** Matter operators at different vertices anticommute, so a hopping term is not in the algebra of its sites in

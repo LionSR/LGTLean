@@ -11,6 +11,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupGap
+import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactQEDAreaLaw
@@ -1177,6 +1178,7 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HaarHolonomy
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.HardCoreMultiplet
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
