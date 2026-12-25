@@ -1896,10 +1896,55 @@ vector potential on the group):
   charge `q₀` at distance `R` from all others costs at least `(g²/16) q₀² log(2R + 1)`
   (`add_log_le_groundEnergy_charges`)
 - [ ] a linear static potential in 2 + 1 dimensions at every coupling (Göpfert and Mack prove it for
-  the Euclidean theory with the action of Villain)
+  the Euclidean theory with the action of Villain); at strong coupling see the next group
 - [ ] the same with fermions: the diamagnetic inequality has no analogue for the ground state of
   fermions
 - [ ] `SU(2)`: a background field in the representation basis
+
+Strong coupling: confinement and the mass gap, with constants that depend neither on the volume nor
+on a truncation of the fluxes (the library's own statements for the Hamiltonian; for the Euclidean
+theory these are the classical strong-coupling expansions):
+
+- [x] the ground state as an exponential of local excitations: the algebra of excitations
+  (`Reduction/ClusterAlgebra.lean`) and the solution of the ground state equation in it by a fixed
+  point (`Reduction/ClusterEquation.lean`,
+  `LGT.ClusterAlgebra.IsClusterSystem.eq_smul_or_exists`), in the spirit of Kirkwood and Thomas and
+  of Yarotsky (to QICLean)
+- [x] the least energies of the sectors of a conserved homomorphism, for shifts on the functions on
+  `G^E` with `G` a commutative group (`Reduction/StrongCoupling.lean`), the gap above a unique
+  ground state (`Reduction/StrongCouplingGap.lean`) and the gap from finite truncations
+  (`Reduction/GroundStateGap.lean`) (to QICLean)
+- [x] on every finite lattice with a commutative group (`Reduction/StrongCouplingLattice.lean`): the
+  energy of static charges in terms of the shortest flux that ends on them, the gap in terms of the
+  shortest closed flux
+- [x] compact QED and `ℤ_N` on the open hypercubic lattice in any dimension
+  (`Examples/CompactQEDStrongCoupling.lean`): for `g⁴ > 48 e (d - 1)` and
+  `σ = g²/2 - 4 e (d - 1)/g²` the potential of two opposite charges `q₀` at the distance `r` lies
+  between `σ |q₀| r` and `(g²/2) q₀² r` (`LGT.CompactQED.groundEnergy_chargePair_mem_Icc`), and the
+  gap without charges is at least `4 σ` (`exists_isGappedGroundStateOn_gauss`); for `ℤ_N` uniformly
+  in `N`
+- [x] shifts with coefficients that depend on few variables, on a set of configurations given by a
+  constraint (`Reduction/LocalShiftSystem.lean`, `Reduction/ClusterSystemGap.lean`,
+  `LGT.FluxTail.IsLocalShiftSystem.exists_isGappedGroundStateOn`); the energies of some variables may
+  vanish as long as the energy of the configurations that occur grows with the number of excited
+  variables (to QICLean)
+- [x] the signs of the fermions as local signs in the basis of fluxes, on every finite lattice and for
+  arbitrary static charges, by the quadratic form of `Gauge/SignForm.lean`
+  (`Models/FluxMatter/FluxSigns.lean`, `LGT.FluxMatter.isFluxSign`); the elimination of
+  Zohar and Cirac, 1805.05347, for `U(1)` in this basis
+- [x] `U(1)` gauge theory with fermions on every finite lattice, the masses zero included
+  (`Models/FluxMatter/StrongCoupling.lean`,
+  `LGT.FluxMatter.exists_isGappedGroundStateOn_vacuumSector`): a unique ground state with the static
+  charges of the state without flux, and a gap uniform in the volume; lattice QED with staggered
+  fermions in any dimension (`Examples/StaggeredQEDStrongCoupling.lean`)
+- [x] the lattice Schwinger model for `g² > 120 e κ` with a gap of at least `g²/2 - 12 e κ` for every
+  length (`Models/Schwinger/StrongCoupling.lean`), and hence matrix product states of
+  quasi-polynomial bond dimension for its ground state with no hypothesis on the gap
+  (`States/GroundStateMPS/SchwingerStrongCoupling.lean`,
+  `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_strongCoupling`)
+- [ ] the breaking of the string between static charges by dynamical matter
+- [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
+- [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
@@ -1952,7 +1997,19 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the same with fermions and for `SU(2)`: the net of `Models/FluxMatter/LocalNet.lean` needs
   finitely many vertices; on an infinite lattice take finite sets of occupied vertices and finitely
   supported fluxes
-- [ ] ground states of compact QED in infinite volume
+- [x] ground states of compact QED in infinite volume, untruncated, for every `g ≠ 0`: ground states
+  of finite volumes that exhaust the lattice have a subsequence that converges on every local
+  observable to a ground state for the dynamics in infinite volume; the limit has the flux tails of
+  the finite volumes, is locally normal with an explicit rate, obeys Gauss' law without static
+  charges if the finite volumes do, and no local operator between bounded fluxes lowers its energy
+  (`Net/State.lean`, `Reduction/PositiveEnergy.lean`, `Reduction/LimitState.lean`,
+  `Reduction/InfiniteVolumeGroundState.lean`, `Reduction/FiniteVolume.lean`,
+  `Reduction/LocalStability.lean`, to QICLean; `Gauge/Sublattice.lean`,
+  `Gauge/Lattices/HypercubicFlow.lean`, `Examples/CompactQEDVolumeGroundState.lean`,
+  `Examples/CompactQEDInfiniteGroundState.lean`)
+- [ ] a translation-invariant ground state on `ℤ^d` whose energy per site is
+  `CompactQED.energyDensity`
+- [ ] the GNS representation of a ground state and its positive Hamiltonian
 
 Notes for whoever continues:
 

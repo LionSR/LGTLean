@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattices.HypercubicOpenL1
+import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
+import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.InfiniteVolume
 import LGTLean.Realization.SU2LinkColumns
@@ -81,8 +82,8 @@ limit.
   lattice.
 * `LGT.SU2Lattice.Untruncated.add_mul_sub_le_energy_of_gauge` — the same for gauge-invariant states
   with two static fermions.
-* `LGT.SU2Lattice.Untruncated.add_mul_l1Dist_le_energy`,
-  `LGT.SU2Lattice.Untruncated.add_mul_l1Dist_le_energy_of_gauge` — the same on the hypercubic
+* `LGT.SU2Lattice.Untruncated.add_mul_sumDist_le_energy`,
+  `LGT.SU2Lattice.Untruncated.add_mul_sumDist_le_energy_of_gauge` — the same on the hypercubic
   lattice in any dimension.
 -/
 
@@ -459,13 +460,13 @@ one at `x` and `y` and zero at all other vertices, and let `8192 e (d - 1) |β| 
 energy of every state is at least
 `E₀ + (3 g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|`, for every size `L` of the lattice, with or
 without a bound on the spins. -/
-theorem add_mul_l1Dist_le_energy (hg : 0 < g2)
+theorem add_mul_sumDist_le_energy (hg : 0 < g2)
     (hβ : 8192 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖ < g2) (hx : q x ≠ 0)
     (hq : ∀ v, v ≠ x → v ≠ y → q v = 0)
     {u : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) (Fin d → Fin L) (HypercubicOpenLink L d)}
     (hu : ∀ s, (orthoBasis _ _).repr u s ≠ 0 → s ∈ centreSector (hypercubicOpen L d) q M) :
     (cubeEnergy D hD d g2 μ β 0 L M +
-        (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * l1Dist x y) *
+        (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * sumDist x y) *
           (basisInner (orthoBasis _ _) u u).re ≤
       (basisInner (orthoBasis _ _) u (hermitianHamiltonian D hD (hypercubicOpen L d)
         hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ μ) (fun _ ↦ 0) u)).re := by
@@ -474,9 +475,9 @@ theorem add_mul_l1Dist_le_energy (hg : 0 < g2)
     (by norm_num) (fun p ↦ by rw [length_hypercubicOpenSquare]; norm_num)
     (fun p ↦ (length_hypercubicOpenSquare p).le) card_filter_mem_links_hypercubicOpenSquare_le
     (norm_nonneg β) (fun _ ↦ le_rfl) (by rw [sqrt_eight_pow_four]; push_cast; linarith) hx hq
-    (l1Dist x) (fun e ↦ (abs_l1Dist_sub_eq x e).le) hu
+    (fun v ↦ sumDist v x) (fun e ↦ by have := sumDist_step x e; rw [abs_le]; omega) hu
   refine le_of_eq_of_le ?_ h
-  rw [l1Dist_self, sub_zero, sqrt_eight_pow_four, cubeEnergy]
+  rw [sumDist_self, Nat.cast_zero, sub_zero, sumDist_comm y x, sqrt_eight_pow_four, cubeEnergy]
   push_cast
   ring
 
@@ -484,7 +485,7 @@ theorem add_mul_l1Dist_le_energy (hg : 0 < g2)
 dimension `d`: the energy of a gauge-invariant state with an odd number of fermions at `x` and `y`
 and an even number at all other vertices is at least
 `E₀ + (3 g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|`, for every size `L` of the lattice. -/
-theorem add_mul_l1Dist_le_energy_of_gauge {z : G} (hz : D z = -1) (hg : 0 < g2)
+theorem add_mul_sumDist_le_energy_of_gauge {z : G} (hz : D z = -1) (hg : 0 < g2)
     (hβ : 8192 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖ < g2)
     {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) (Fin d → Fin L) (HypercubicOpenLink L d)}
     (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).gauge g :
@@ -494,11 +495,11 @@ theorem add_mul_l1Dist_le_energy_of_gauge {z : G} (hz : D z = -1) (hg : 0 < g2)
     (heven : ∀ v, v ≠ x → v ≠ y → (RepBasis.system D (normCoupling D hD)
       (hypercubicOpen L d)).matterEmb v SU2Fermion.parity Ψ = Ψ) :
     (cubeEnergy D hD d g2 μ β 0 L ⊤ +
-        (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * l1Dist x y) *
+        (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * sumDist x y) *
           (basisInner (orthoBasis _ _) Ψ Ψ).re ≤
       (basisInner (orthoBasis _ _) Ψ (hermitianHamiltonian D hD (hypercubicOpen L d)
         hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ μ) (fun _ ↦ 0) Ψ)).re :=
-  add_mul_l1Dist_le_energy hg hβ (q := fun v ↦ if v = x ∨ v = y then 1 else 0) (by simp)
+  add_mul_sumDist_le_energy hg hβ (q := fun v ↦ if v = x ∨ v = y then 1 else 0) (by simp)
     (fun v h1 h2 ↦ by simp [h1, h2]) fun _ hs ↦ mem_centreSector_of_gauge hz hΨ hodd heven hs
 
 end Hypercubic

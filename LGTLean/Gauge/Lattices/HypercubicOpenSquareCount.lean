@@ -6,19 +6,13 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 
 /-!
-# The distance on the open hypercubic lattice
+# The squares at a link of the open hypercubic lattice
 
-The number of links between two vertices of the open hypercubic lattice `{0, …, L - 1}^d` is at
-least `Σ_i |x_i - y_i|`, which changes by exactly one along a link (`LGT.abs_l1Dist_sub_eq`). A link
-lies in at most `2 (d - 1)` squares (`LGT.card_filter_mem_links_hypercubicOpenSquare_le`).
-
-## Main definitions
-
-* `LGT.l1Dist` — the distance `Σ_i |x_i - y_i|`.
+A link of the open hypercubic lattice `{0, …, L - 1}^d` lies in at most `2 (d - 1)` squares
+(`LGT.card_filter_mem_links_hypercubicOpenSquare_le`), each a closed path with four links.
 
 ## Main results
 
-* `LGT.abs_l1Dist_sub_eq` — the distance changes by one along a link.
 * `LGT.card_filter_mem_links_hypercubicOpenSquare_le` — the number of squares at a link.
 -/
 
@@ -27,35 +21,6 @@ open Finset
 namespace LGT
 
 variable {L d : ℕ}
-
-/-- **The distance `Σ_i |x_i - y_i|`** of two vertices of the hypercubic lattice. -/
-def l1Dist (x y : Fin d → Fin L) : ℤ := ∑ i, |(x i : ℤ) - y i|
-
-theorem l1Dist_self (x : Fin d → Fin L) : l1Dist x x = 0 := by simp [l1Dist]
-
-theorem l1Dist_nonneg (x y : Fin d → Fin L) : 0 ≤ l1Dist x y := sum_nonneg fun _ _ ↦ abs_nonneg _
-
-theorem l1Dist_comm (x y : Fin d → Fin L) : l1Dist x y = l1Dist y x :=
-  sum_congr rfl fun _ _ ↦ abs_sub_comm _ _
-
-/-- **The distance from a vertex changes by one along a link.** -/
-theorem abs_l1Dist_sub_eq (x : Fin d → Fin L) (e : HypercubicOpenLink L d) :
-    |l1Dist x ((hypercubicOpen L d).src e) - l1Dist x ((hypercubicOpen L d).dst e)| = 1 := by
-  obtain ⟨⟨y, μ⟩, hy⟩ := e
-  change |l1Dist x y - l1Dist x (hypercubicOpenStep y μ hy)| = 1
-  rw [l1Dist, l1Dist, ← sum_sub_distrib, sum_eq_single μ]
-  · rw [hypercubicOpenStep_self]
-    push_cast
-    rcases le_or_gt ((x μ : ℕ) : ℤ) (y μ) with h | h
-    · rw [abs_of_nonpos (by omega : (x μ : ℤ) - y μ ≤ 0),
-        abs_of_nonpos (by omega : (x μ : ℤ) - (y μ + 1) ≤ 0)]
-      norm_num
-    · rw [abs_of_nonneg (by omega : 0 ≤ (x μ : ℤ) - y μ),
-        abs_of_nonneg (by omega : 0 ≤ (x μ : ℤ) - (y μ + 1))]
-      norm_num
-  · intro i _ hi
-    rw [hypercubicOpenStep_of_ne _ _ hi, sub_self]
-  · exact fun h ↦ absurd (mem_univ μ) h
 
 /-- **Every link lies in at most `2 (d - 1)` squares.** -/
 theorem card_filter_mem_links_hypercubicOpenSquare_le (e : HypercubicOpenLink L d) :
