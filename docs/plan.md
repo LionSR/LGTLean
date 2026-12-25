@@ -1812,6 +1812,17 @@ volume
 - [x] hence the physical ground state energy densities of `ℤ_N` and `U(1)` differ by at most `ε` for
   `N ≥ N₀(g, n, ε)` on every finite lattice (`Examples/CompactQEDPhysicalEnergy.lean`,
   `LGT.ZNLimit.abs_groundEnergy_gauss_sub_le`, `exists_forall_abs_groundEnergy_gauss_sub_le`)
+- [x] infinite volume: the energy of a system made of blocks (`Reduction/BlockEnergy.lean`,
+  `LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul`, `le_groundEnergy_of_blocks`,
+  `exists_tendsto_div_pow`) (to QICLean); on the open hypercubic lattice `E(L)/L^d → e` with
+  `e ≤ E(L)/L^d ≤ e + 2c d(d-1)/L` for every abelian theory with an electric energy `φ ≥ 0`,
+  `φ(0) = 0` (`Reduction/HypercubicEnergyDensity.lean`, `LGT.FluxTail.exists_energyDensity`)
+- [x] for compact QED and `ℤ_N`, without static charges, in any dimension and at any coupling
+  (`Examples/CompactQEDThermodynamicLimit.lean`): the limits `N → ∞` and `L → ∞` commute
+  (`LGT.ZNLimit.tendsto_cubeEnergy`, `tendsto_energyDensity`), and finite matrices give the energy
+  density of infinite volume with the error `d ε + d(d-1)/(g² L)`
+  (`LGT.ZNLimit.abs_cubeEnergy_div_sub_le`, `LGT.CompactQED.register_le_energyDensity`)
+- [ ] the same with fermions and for periodic boundary conditions
 - [ ] `SU(2)` in the representation basis
 - [ ] the free energy density at positive temperature
 - [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
