@@ -331,6 +331,7 @@ import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.NoncompliantProtection
 import LGTLean.Models.QuantumLink.NoncompliantResonance
+import LGTLean.Models.QuantumLink.SecondOrderAmplitude
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
