@@ -3,17 +3,17 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.TorusMatterAreaLaw
+import LGTLean.Examples.TorusPlaced
 
 /-!
 # The area law on the torus for couplings with a period
 
-This is the theorem of `LGTLean/Examples/TorusMatterAreaLaw.lean` for a Hamiltonian that is
-invariant only under the translations by the multiples of a period `ℓ`, in every direction: the
-electric and magnetic couplings, the hopping amplitudes, the mass and the matter may be different
-at the vertices of a unit cell of `ℓ × ℓ` vertices (`LGT.YangMills.MatterLattice.IsPeriodic`). The
-period divides the length `L` of the torus. A staggered mass `(-1)^(x + y) M` is the case `ℓ = 2`,
-`L` even; the matter is commuting matter.
+The Hamiltonian of a compact matrix group with commuting matter on the `L × L` torus is, in this
+file, invariant only under the translations by the multiples of a period `ℓ`, in every direction:
+the electric and magnetic couplings, the hopping amplitudes, the mass and the matter may be
+different at the vertices of a unit cell of `ℓ × ℓ` vertices
+(`LGT.YangMills.MatterLattice.IsPeriodic`). The period divides the length `L` of the torus. A
+staggered mass `(-1)^(x + y) M` is the case `ℓ = 2`, `L` even; the matter is commuting matter.
 
 * `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeriodic` — **the area law** for
   every rectangle, with the gap on the gauge-invariant states as the only hypothesis on the ground
@@ -71,6 +71,36 @@ theorem injective_mul_cast {L ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
   rw [Nat.mod_eq_of_lt (h1 i), Nat.mod_eq_of_lt (h1 j)] at h2
   exact Fin.ext (Nat.eq_of_mul_eq_mul_left hℓ h2)
 
+/-- **The translations by the multiples of the period**, one for every unit cell. -/
+def cellVector {L : ℕ} (ℓ : ℕ) (w : Fin (L / ℓ) × Fin (L / ℓ)) : ZMod L × ZMod L :=
+  ℓ • ((w.1.val : ZMod L), (w.2.val : ZMod L))
+
+theorem injective_cellVector {L ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    Function.Injective (cellVector (L := L) ℓ) := fun w w' h ↦ by
+  have hs (w : Fin (L / ℓ) × Fin (L / ℓ)) : cellVector (L := L) ℓ w =
+      (((ℓ * w.1.val : ℕ) : ZMod L), ((ℓ * w.2.val : ℕ) : ZMod L)) := by
+    simp [cellVector, nsmul_eq_mul]
+  rw [hs, hs, Prod.mk.injEq] at h
+  exact Prod.ext (injective_mul_cast hℓ h.1) (injective_mul_cast hℓ h.2)
+
+/-- There are `ℓ²` vertices in a unit cell. -/
+theorem card_torus_eq_mul_card_cells {L ℓ : ℕ} [NeZero L] (hℓ : ℓ ∣ L) :
+    (Fintype.card (ZMod L × ZMod L) : ℝ) =
+      (ℓ : ℝ) ^ 2 * Fintype.card (Fin (L / ℓ) × Fin (L / ℓ)) := by
+  rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_fin]
+  have h1 : (L : ℝ) = ℓ * (L / ℓ : ℕ) := by exact_mod_cast (Nat.mul_div_cancel' hℓ).symm
+  push_cast
+  conv_lhs => rw [h1]
+  ring
+
+/-- There are three plaquettes and links for every vertex. -/
+theorem card_torus_loops_eq {L : ℕ} [NeZero L] :
+    (Fintype.card (ZMod L × ZMod L ⊕ (ZMod L × ZMod L) × Bool) : ℝ) =
+      3 * Fintype.card (ZMod L × ZMod L) := by
+  rw [Fintype.card_sum, Fintype.card_prod (ZMod L × ZMod L) Bool, Fintype.card_bool]
+  push_cast
+  ring
+
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
@@ -103,29 +133,14 @@ theorem _root_.LGT.YangMills.IsLinkBasis.mean_electric_energy_torus_le_of_isPeri
   obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
   have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
   have hℓ1 : 1 ≤ ℓ := Nat.pos_of_dvd_of_pos hℓ (by omega)
-  -- the translations by the multiples of the period
-  let s (w : Fin (L / ℓ) × Fin (L / ℓ)) : ZMod L × ZMod L :=
-    ℓ • ((w.1.val : ZMod L), (w.2.val : ZMod L))
-  have hs (w) : s w = (((ℓ * w.1.val : ℕ) : ZMod L), ((ℓ * w.2.val : ℕ) : ZMod L)) := by
-    simp [s, nsmul_eq_mul]
-  have hinj : Function.Injective s := fun w w' h0 ↦ by
-    rw [hs, hs, Prod.mk.injEq] at h0
-    exact Prod.ext (injective_mul_cast hℓ1 h0.1) (injective_mul_cast hℓ1 h0.2)
-  refine h.mean_electric_energy_le_of_cells (isSquareLattice_squareTorus hL)
+  exact h.mean_electric_energy_le_of_cells (isSquareLattice_squareTorus hL)
     (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2) hT
     hb.casimir_eq hf hb.vacuum hb.ev_vacuum hev hb.finite ha₀ hB hΔ hχ0 hχ
-    (fun w ↦ isLatticeSymmetry_squareTorus (s w)) (fun w v ↦ hper.matter _ v)
+    (fun w ↦ isLatticeSymmetry_squareTorus (cellVector ℓ w)) (fun w v ↦ hper.matter _ v)
     (fun w e ↦ hper.electric _ e.1 e.2) (fun w p ↦ hper.plaquette _ p)
-    (fun w e ↦ hper.hopping _ e.1 e.2) (fun w v ↦ hper.mass _ v) (le_of_eq ?_) (le_of_eq ?_) hΩ e
-    fun w w' h0 ↦ hinj (add_left_cancel (congrArg Prod.fst h0))
-  · rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_fin]
-    have h1 : (L : ℝ) = ℓ * (L / ℓ : ℕ) := by exact_mod_cast (Nat.mul_div_cancel' hℓ).symm
-    push_cast
-    conv_lhs => rw [h1]
-    ring
-  · rw [Fintype.card_sum, Fintype.card_prod (ZMod L × ZMod L) Bool, Fintype.card_bool]
-    push_cast
-    ring
+    (fun w e ↦ hper.hopping _ e.1 e.2) (fun w v ↦ hper.mass _ v)
+    (card_torus_eq_mul_card_cells hℓ).le card_torus_loops_eq.le hΩ e
+    fun w w' h0 ↦ injective_cellVector hℓ1 (add_left_cancel (congrArg Prod.fst h0))
 
 /-- **The area law on the torus for couplings with a period, from a gap on the gauge-invariant
 states.** For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every period `ℓ` there is
@@ -161,20 +176,24 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeri
     hΔ (4 * (2 * (ℓ : ℝ) ^ 2 * (M₁ + 2 * Fintype.card n * B * 3) / a₀ + 1))
   refine ⟨C, hC, ?_⟩
   intro L _ hL hℓ matter a β t M χ Ω E₀ h hper hχ0 hχ hΩ s a' b' ha haL hb' hbL
-  obtain ⟨r, hr, c', k, k', hk, hmem⟩ := exists_foldPos_mem_corner_iff ha haL hb' hbL s
-  have h1 := H (preconnected_rectangularDomain L) (isPlacedLattice_squareTorus hL hr c') h hΩ
-    (fun e ↦ by
-      obtain ⟨h2, h3⟩ := hb.mean_electric_energy_torus_le_of_isPeriodic hT hTh ha₀ hB hΔ hL hℓ h
-        hper hχ0 hχ hΩ e
-      exact hb.norm_cut_electric_sq_le hTh h2 h3) (corner L k k')
-  have h2 : sitesOver (torusPos r c') (corner L k k') = sitesFrom (torusRectangle s a' b') := by
-    ext x
-    rw [mem_sitesOver, sitesFrom, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    exact hmem _
-  rw [h2] at h1
-  refine h1.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ hC))
-  exact_mod_cast (card_edgeBoundary_corner_le k k').trans hk
+  obtain ⟨pos, A, hΛ, hA, -, hk⟩ := exists_isPlacedLattice_rectangle hL s ha haL hb' hbL
+  rw [← hA]
+  refine (H (preconnected_rectangularDomain L) hΛ h hΩ (fun e ↦ ?_) A).trans
+    (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (by exact_mod_cast hk) hC))
+  obtain ⟨h2, h3⟩ := hb.mean_electric_energy_torus_le_of_isPeriodic hT hTh ha₀ hB hΔ hL hℓ h
+    hper hχ0 hχ hΩ e
+  exact hb.norm_cut_electric_sq_le hTh h2 h3
+
+/-- Couplings and matter that are the same everywhere have the period one. -/
+theorem isPeriodic_one {L : ℕ} (matter : Matter D (Module.End ℂ Mm)) (a : Bool → ℝ) (β : ℂ)
+    (t : Bool → ℂ) (M : m → ℝ) :
+    IsPeriodic (L := L) 1 (fun _ ↦ matter) (fun e ↦ a e.2) (fun _ ↦ β) (fun e ↦ t e.2)
+      fun _ ↦ M where
+  matter _ _ := rfl
+  electric _ _ _ := rfl
+  plaquette _ _ := rfl
+  hopping _ _ _ := rfl
+  mass _ _ := rfl
 
 end MatterLattice
 

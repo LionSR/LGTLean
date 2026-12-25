@@ -3,10 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.MatterLatticePlanar
+import LGTLean.Examples.TorusUnitCell
 import LGTLean.Gauge.Lattices.HypercubicTorus
-import LGTLean.Gauge.Lattices.SquareTorusSymmetry
-import LGTLean.Gauge.Lattices.TorusFoldingPlane
 
 /-!
 # The area law on the torus, with the gap on the gauge-invariant states as the only hypothesis
@@ -41,16 +39,15 @@ on the matter is always satisfied.
 `d` the mean of the electric energy of every link is bounded by a function of `d` and of the
 couplings, not of `L` or `Δ`, if there is any gap on the gauge-invariant states.
 
-*Proof of the area law.* The torus is folded in both directions with the centres of the foldings at
-the centre of the rectangle. The folded torus lies in a square of the plane with at most twelve
-links and vertices at a position, all terms stay between near positions, and the rectangle is the
-set of the sites with positions in a rectangle at the corner of the square
-(`LGT.TorusFolding.exists_foldPos_mem_corner_iff`). The Hamiltonian need not be invariant under a
-reflection. By the bound of the mean energy and Markov's inequality the electric energy of every
-link is bounded with probability `3/4`, and the area law in the plane applies
+*Proof of the area law.* This is the case `ℓ = 1` of couplings with a period
+(`LGTLean/Examples/TorusUnitCell.lean`). The torus is folded in both directions with the centres of
+the foldings at the centre of the rectangle (`LGTLean/Examples/TorusPlaced.lean`). By the bound of
+the mean energy and Markov's inequality the electric energy of every link is bounded with
+probability `3/4`, and the area law for lattices placed in the plane applies
 (`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_placed`).
 
-**Not covered**: fermions, couplings with a larger unit cell, and `L = 1`, where a link is a loop.
+**Not covered**: `L = 1`, where a link is a loop. For fermions see
+`LGTLean/Examples/TorusFermionElectric.lean`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -66,100 +63,6 @@ namespace YangMills
 namespace MatterLattice
 
 open RepFunctions MatterSites
-
-/-! ### The torus as a placed lattice -/
-
-section Torus
-
-variable {L : ℕ}
-
-theorem one_ne_zero_zmod (hL : 2 ≤ L) : (1 : ZMod L) ≠ 0 := by
-  have : Fact (1 < L) := ⟨hL⟩
-  exact one_ne_zero
-
-/-- For `L ≥ 2` a plaquette of the torus has four different links. -/
-theorem isSquareLattice_squareTorus (hL : 2 ≤ L) :
-    IsSquareLattice (squareTorus L) (squareTorusPlaquettes L) where
-  src_ne_dst := by
-    rintro ⟨v, _ | _⟩ h
-    · exact one_ne_zero_zmod hL (left_eq_add.1 (congrArg Prod.fst h))
-    · exact one_ne_zero_zmod hL (left_eq_add.1 (congrArg Prod.snd h))
-  length_eq _ := rfl
-  nodup v := by
-    have h1 := one_ne_zero_zmod hL
-    simp [squarePlaquette, Prod.ext_iff, h1]
-
-/-- **The translations are symmetries of the torus.** -/
-theorem isLatticeSymmetry_squareTorus (w : ZMod L × ZMod L) :
-    IsLatticeSymmetry (squareTorus L) (squareTorusPlaquettes L) (squareTorusTranslation L w).vertex
-      (squareTorusTranslation L w).link (Equiv.addRight w) where
-  src _ := rfl
-  dst := by
-    rintro ⟨⟨x, y⟩, _ | _⟩ <;> refine Prod.ext ?_ ?_ <;> simp [squareTorusTranslation] <;> abel
-  steps v := by
-    simp [squarePlaquette, squareTorusTranslation, Prod.ext_iff, add_right_comm]
-
-/-- The position of a link or a vertex of the folded torus: a link is at the position of the vertex
-where it begins. -/
-def torusPos [NeZero L] (r : ℕ × ℕ) (c : ZMod L × ZMod L)
-    (s : (ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) : ↥(rectangularDomain L L) :=
-  foldPos r c (Sum.elim Prod.fst id s)
-
-/-- **The folded torus is a placed lattice**, with at most twelve links and vertices at a
-position. -/
-theorem isPlacedLattice_squareTorus [NeZero L] (hL : 2 ≤ L) {r : ℕ × ℕ} (hr : r.1 ≤ 1 ∧ r.2 ≤ 1)
-    (c : ZMod L × ZMod L) :
-    IsPlacedLattice (squareTorus L) (squareTorusPlaquettes L) (torusPos r c) 12 4 where
-  toIsSquareLattice := isSquareLattice_squareTorus hL
-  card_pos_le p := by
-    classical
-    refine (Finset.card_le_card_of_injOn (t := (Finset.univ.filter fun v ↦ foldPos r c v = p) ×ˢ
-      (Finset.univ : Finset (Option Bool)))
-      (fun s ↦ (Sum.elim Prod.fst id s, Sum.elim (fun e ↦ some e.2) (fun _ ↦ none) s))
-      (fun s hs ↦ ?_) fun s _ s' _ h ↦ ?_).trans ?_
-    · exact Finset.mem_product.2 ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _,
-        (Finset.mem_filter.1 hs).2⟩, Finset.mem_univ _⟩
-    · rcases s with ⟨v, d⟩ | v <;> rcases s' with ⟨v', d'⟩ | v' <;>
-        simp_all only [Sum.elim_inl, Sum.elim_inr, id_eq, Prod.mk.injEq, Option.some.injEq,
-          reduceCtorEq, and_false]
-    · rw [Finset.card_product]
-      exact Nat.mul_le_mul (card_foldPos_le hr c p) le_rfl
-  card_loop_le e := by
-    classical
-    refine (Finset.card_le_card (t := {e.1, (e.1.1 - 1, e.1.2), (e.1.1, e.1.2 - 1)})
-      fun p hp ↦ ?_).trans (Finset.card_le_three.trans (by norm_num))
-    have h1 := (Finset.mem_filter.1 hp).2
-    simp only [squarePlaquette, Lattice.Path.links, Finset.mem_insert, Finset.notMem_empty,
-      or_false] at h1
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    rcases h1 with rfl | rfl | rfl | rfl <;> simp
-  card_link_le v := by
-    classical
-    refine (Finset.card_le_card (t := {(v, false), (v, true), ((v.1 - 1, v.2), false),
-      ((v.1, v.2 - 1), true)}) fun e he ↦ ?_).trans Finset.card_le_four
-    have h1 := (Finset.mem_filter.1 he).2
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    rcases e with ⟨w, _ | _⟩ <;> rcases h1 with rfl | rfl <;> simp
-  exists_edist_le v := by
-    refine ⟨foldPos r c v, fun e he ↦ ?_⟩
-    simp only [squarePlaquette, Lattice.Path.links, Finset.mem_insert, Finset.notMem_empty,
-      or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact (SimpleGraph.edist_self).trans_le zero_le_one
-    · exact edist_foldPos_fst_le hr.1 c v
-    · exact edist_foldPos_snd_le hr.2 c v
-    · exact (SimpleGraph.edist_self).trans_le zero_le_one
-  edist_src_le e := (SimpleGraph.edist_self).trans_le zero_le_one
-  edist_dst_le := by
-    rintro ⟨v, _ | _⟩ <;> rw [SimpleGraph.edist_comm]
-    exacts [edist_foldPos_fst_le hr.1 c v, edist_foldPos_snd_le hr.2 c v]
-
-/-- The matter at the vertices of a set `R`, and the links that begin there. -/
-def sitesFrom [NeZero L] (R : Finset (ZMod L × ZMod L)) :
-    Finset ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) :=
-  Finset.univ.filter fun s ↦ Sum.elim Prod.fst id s ∈ R
-
-end Torus
 
 /-! ### The theorems -/
 
@@ -191,13 +94,9 @@ theorem _root_.LGT.YangMills.IsLinkBasis.mean_electric_energy_torus_le [Finite m
         (fun _ ↦ β) (fun e ↦ t e.2) p) Ω E₀ Δ) (e : (ZMod L × ZMod L) × Bool) :
     (Summable fun k ↦ ev (k (.inl e)).1 * ‖Ω k‖ ^ 2) ∧
       ∑' k, ev (k (.inl e)).1 * ‖Ω k‖ ^ 2 ≤ 2 * (M₁ + 2 * Fintype.card n * B * 3) / a₀ := by
-  refine hb.mean_electric_energy_le hT hTh h (isSquareLattice_squareTorus hL) ha₀ hB hΔ
-    (χ := fun _ ↦ χ) (fun _ ↦ hχ0) (fun _ ↦ hχ) isLatticeSymmetry_squareTorus (fun _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (le_of_eq ?_) hΩ e
-    fun w w' h0 ↦ add_left_cancel (congrArg Prod.fst h0)
-  rw [Fintype.card_sum, Fintype.card_prod (ZMod L × ZMod L) Bool, Fintype.card_bool]
-  push_cast
-  ring
+  have h1 := hb.mean_electric_energy_torus_le_of_isPeriodic hT hTh ha₀ hB hΔ hL (one_dvd L) h
+    (isPeriodic_one matter a β t M) (χ := fun _ ↦ χ) (fun _ ↦ hχ0) (fun _ ↦ hχ) hΩ e
+  simpa only [Nat.cast_one, one_pow, mul_one] using h1
 
 /-- **The area law on the torus, from a gap on the gauge-invariant states.** Let `b` be an
 eigenbasis of the electric energy of a link of a compact matrix group. For all bounds
@@ -228,24 +127,10 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus [Finite m
           (fun _ ↦ β) (fun e ↦ t e.2) p) Ω E₀ Δ →
       ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
         configEntropy Ω (sitesFrom (torusRectangle s a' b')) ≤ ENNReal.ofReal (C * (a' + b')) := by
-  classical
-  obtain ⟨C, hC, H⟩ := hb.exists_configEntropy_le_of_placed (M₁ := M₁) hT hTh bm μ₀ 12 4 ha₀ ha₁ hB
-    hΔ (4 * (2 * (M₁ + 2 * Fintype.card n * B * 3) / a₀ + 1))
-  refine ⟨C, hC, ?_⟩
-  intro L _ hL matter a β t M χ Ω E₀ h hχ0 hχ hΩ s a' b' ha haL hb' hbL
-  obtain ⟨r, hr, c', k, k', hk, hmem⟩ := exists_foldPos_mem_corner_iff ha haL hb' hbL s
-  have h1 := H (preconnected_rectangularDomain L) (isPlacedLattice_squareTorus hL hr c') h hΩ
-    (fun e ↦ by
-      obtain ⟨h2, h3⟩ := hb.mean_electric_energy_torus_le hT hTh ha₀ hB hΔ hL h hχ0 hχ hΩ e
-      exact hb.norm_cut_electric_sq_le hTh h2 h3) (corner L k k')
-  have h2 : sitesOver (torusPos r c') (corner L k k') = sitesFrom (torusRectangle s a' b') := by
-    ext x
-    rw [mem_sitesOver, sitesFrom, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    exact hmem _
-  rw [h2] at h1
-  refine h1.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ hC))
-  exact_mod_cast (card_edgeBoundary_corner_le k k').trans hk
+  obtain ⟨C, hC, H⟩ := hb.exists_configEntropy_le_torus_of_isPeriodic (M₁ := M₁) hT hTh bm μ₀ ha₀
+    ha₁ hB hΔ 1
+  exact ⟨C, hC, fun {L _} hL {matter a β t M χ Ω E₀} h hχ0 hχ hΩ ↦ H hL (one_dvd L) h
+    (isPeriodic_one matter a β t M) (χ := fun _ ↦ χ) (fun _ ↦ hχ0) (fun _ ↦ hχ) hΩ⟩
 
 /-! ### The theory without matter -/
 

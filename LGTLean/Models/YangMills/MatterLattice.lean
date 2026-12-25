@@ -40,6 +40,66 @@ namespace LGT
 
 namespace YangMills
 
+/-! ### Terms with few sites that are close to each other -/
+
+namespace MatterSites
+
+open RepFunctions
+
+variable {κ m V E Pq : Type*}
+
+/-- The bounded operators `z_p X_p + z̄_p X'_p` with the couplings `β` of the plaquettes and `t` of
+the links. -/
+def couplingTerm (X X' : Pq ⊕ E → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)) (β : Pq → ℂ) (t : E → ℂ)
+    (p : Pq ⊕ E) : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m) :=
+  hermitianTerm (Sum.elim β t p) (X p) (X' p)
+
+variable [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+
+/-- **Terms made of operators on few sites that are close to each other**, for links and vertices
+with the positions `pos` in a region of the plane. `X_p` and its adjoint `X'_p` are sums of at most
+`N'` products over the sites in `S_p`, have norm at most `N`, and raise the heights by at most one.
+A term acts on at most `k` sites, at most `d` terms act at a site, and the positions of the sites of
+a term are within distance `R`. The theorems on the gap and the entropy use these properties of the
+plaquettes and the hopping terms only. -/
+structure IsCloseTerms {P : Type*} [Fintype P] {Λ' : Finset (ℤ × ℤ)} (pos : E ⊕ V → ↥Λ')
+    (f : κ → ℕ) (S : P → Finset (E ⊕ V)) (X X' : P → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ))
+    (N N' k d R : ℕ) : Prop where
+  /-- The terms are made of operators on single sites. -/
+  isSiteTerm : ∀ p, IsSiteTerm (fun x : κ × m ↦ f x.1) (S p) (X p) (X' p) N N'
+  /-- The number of sites of a term. -/
+  card_le : ∀ p, (S p).card ≤ k
+  /-- The number of terms at a site. -/
+  degree_le : ∀ s, (Finset.univ.filter fun p ↦ s ∈ S p).card ≤ d
+  /-- The diameter of a term. -/
+  edist_le : ∀ p, ∀ s ∈ S p, ∀ s' ∈ S p, (planeDomainGraph Λ').edist (pos s) (pos s') ≤ R
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
+  {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
+
+/-- **Gauge-invariant close terms**: close terms (`LGT.YangMills.MatterSites.IsCloseTerms`) that
+commute with the gauge transformations and do not act on the idle factors. -/
+structure IsGaugeCloseTerms (b : Module.Basis κ ℂ (Space D)) (bm : Module.Basis m ℂ Mm)
+    (Λ : Lattice V E) (matter : V → Matter D (Module.End ℂ Mm)) (o : κ) (μ₀ : m) {P : Type*}
+    [Fintype P] {Λ' : Finset (ℤ × ℤ)} (pos : E ⊕ V → ↥Λ')
+    (f : κ → ℕ) (S : P → Finset (E ⊕ V)) (X X' : P → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ))
+    (N N' k d R : ℕ) : Prop extends IsCloseTerms pos f S X X' N N' k d R where
+  /-- The terms are gauge invariant. -/
+  gauge : ∀ g p, LGT.conjAlgEquiv ℂ ((siteSystem b bm Λ matter).gauge g) (X p) = X p ∧
+    LGT.conjAlgEquiv ℂ ((siteSystem b bm Λ matter).gauge g) (X' p) = X' p
+  /-- The terms do not act on the idle factors. -/
+  idle : ∀ s p, Commute (idleSign b bm o μ₀ s) (X p) ∧ Commute (idleSign b bm o μ₀ s) (X' p)
+
+theorem IsGaugeCloseTerms.mono_degree {b : Module.Basis κ ℂ (Space D)} {bm : Module.Basis m ℂ Mm}
+    {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)} {o : κ} {μ₀ : m} {P : Type*}
+    [Fintype P] {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'} {f : κ → ℕ} {S : P → Finset (E ⊕ V)}
+    {X X' : P → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {N N' k d d' R : ℕ}
+    (h : IsGaugeCloseTerms b bm Λ matter o μ₀ pos f S X X' N N' k d R) (hd : d ≤ d') :
+    IsGaugeCloseTerms b bm Λ matter o μ₀ pos f S X X' N N' k d' R :=
+  { h with degree_le := fun s ↦ (h.degree_le s).trans hd }
+
+end MatterSites
+
 namespace MatterLattice
 
 open RepFunctions MatterSites
@@ -69,7 +129,7 @@ def loopEndAdjoint : Pq ⊕ E → Module.End ℂ ((E ⊕ V → κ × m) →₀ �
 `t_e ψ†_x U_e ψ_y + h.c.` -/
 def latticeTerm (β : Pq → ℂ) (t : E → ℂ) (p : Pq ⊕ E) :
     ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m) :=
-  hermitianTerm (Sum.elim β t p) (loopEnd b bm Λ pl matter p) (loopEndAdjoint b bm Λ pl matter p)
+  couplingTerm (loopEnd b bm Λ pl matter) (loopEndAdjoint b bm Λ pl matter) β t p
 
 end Terms
 
@@ -144,6 +204,36 @@ theorem isSiteTerm_loopEnd (hΛ : IsSquareLattice Λ pl) {f : κ → ℕ}
     rw [hΛ.length_eq p] at h1
     exact h1.mono le_rfl (le_max_left _ _)
   · exact (isSiteTerm_hopping hf hM e (hΛ.src_ne_dst e)).mono le_rfl (le_max_right _ _)
+
+/-- **The gauge transformations commute with the plaquettes and the hopping terms.** -/
+theorem conj_gauge_loopEnd (g : V → G) (p : Pq ⊕ E) :
+    LGT.conjAlgEquiv ℂ ((siteSystem b bm Λ matter).gauge g) (loopEnd b bm Λ pl matter p) =
+        loopEnd b bm Λ pl matter p ∧
+      LGT.conjAlgEquiv ℂ ((siteSystem b bm Λ matter).gauge g) (loopEndAdjoint b bm Λ pl matter p) =
+        loopEndAdjoint b bm Λ pl matter p := by
+  rcases p with p | e
+  · exact ⟨GaugeSystem.conj_gauge_wilsonLoop _ g _, GaugeSystem.conj_gauge_wilsonLoop _ g _⟩
+  · exact ⟨GaugeSystem.conj_gauge_hopping _ g _, GaugeSystem.conj_gauge_hopping _ g _⟩
+
+omit [Fintype V] [Fintype E] in
+/-- The signs of the idle factors commute with the plaquettes and the hopping terms. -/
+theorem commute_idleSign_loopEnd (o : κ) (μ₀ : m) (s : E ⊕ V) (p : Pq ⊕ E) :
+    Commute (idleSign b bm o μ₀ s) (loopEnd b bm Λ pl matter p) ∧
+      Commute (idleSign b bm o μ₀ s) (loopEndAdjoint b bm Λ pl matter p) := by
+  obtain ⟨h1, h2⟩ := commute_idleSign (b := b) (bm := bm) o μ₀ s
+  have hl : ∀ e A, linkAlg V b bm e A ∈
+      Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} := fun e A ↦
+    Subalgebra.mem_centralizer_iff ℂ |>.2 (by rintro _ rfl; exact (h1 e A).eq)
+  have hm : ∀ v A, matterAlg E b bm v A ∈
+      Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} := fun v A ↦
+    Subalgebra.mem_centralizer_iff ℂ |>.2 (by rintro _ rfl; exact (h2 v A).eq)
+  have key : ∀ X ∈ Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s},
+      Commute (idleSign b bm o μ₀ s) X := fun X hX ↦
+    (Subalgebra.mem_centralizer_iff ℂ).1 hX _ rfl
+  rcases p with p | e
+  · exact ⟨key _ (sum_mem fun i _ ↦ wilsonLine_mem hl _ i i),
+      key _ (sum_mem fun i _ ↦ wilsonLine_mem hl _ i i)⟩
+  · exact ⟨key _ (hopping_mem hl hm _), key _ (hopping_mem hl hm _)⟩
 
 end
 
@@ -309,7 +399,7 @@ theorem relabelL2_sum_latticeTerm [Finite V] [Fintype Pq] (hΛ : IsSquareLattice
     rw [map_add, map_smul, map_smul, h2, h3]
   have h5 := (h1 (Equiv.sumCongr σP σE p)).isL2Bounded_smul_add (Sum.elim β t p)
   rw [← h4] at h5
-  rw [latticeTerm, latticeTerm, hermitianTerm, hermitianTerm, hz,
+  rw [latticeTerm, latticeTerm, couplingTerm, couplingTerm, hermitianTerm, hermitianTerm, hz,
     relabelL2_extendL2 _ ((h1 p).isL2Bounded_smul_add _) h5, h4]
 
 end IsLatticeSymmetry

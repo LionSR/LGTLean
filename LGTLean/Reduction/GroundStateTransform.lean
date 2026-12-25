@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.GroundStateSymmetry
 
 /-!
@@ -54,6 +55,39 @@ theorem isGappedGroundStateOn_top :
     IsGappedGroundStateOn ⊤ d T Ω E₀ Δ ↔ IsGappedGroundState d T Ω E₀ Δ :=
   ⟨fun h ↦ ⟨h.norm_eq_one, h.eigen, fun y ↦ h.gap y Submodule.mem_top⟩,
     fun h ↦ ⟨Submodule.mem_top, h.norm_eq_one, h.eigen, fun y _ ↦ h.gap y⟩⟩
+
+/-- **A bounded diagonal operator may be counted as a part of the energy or of the interaction**,
+and the energy matters on the functions of the subspace only. -/
+theorem IsGappedGroundStateOn.of_diagonal {X : Type*} {K : Submodule ℂ ℓ²(X, ℂ)} {d d' g : X → ℝ}
+    {T Q : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
+    (h : IsGappedGroundStateOn K d T Ω E₀ Δ) (hQ : ∀ ψ x, Q ψ x = (g x : ℂ) * ψ x)
+    (hd : ∀ ψ ∈ K, ∀ x, ψ x ≠ 0 → d x = d' x + g x) :
+    IsGappedGroundStateOn K d' (T + Q) Ω E₀ Δ where
+  mem := h.mem
+  norm_eq_one := h.norm_eq_one
+  eigen x := by
+    rw [_root_.add_apply, lp.coeFn_add, Pi.add_apply, hQ, ← h.eigen x]
+    by_cases hx : Ω x = 0
+    · simp [hx]
+    · rw [hd Ω h.mem x hx]
+      push_cast
+      ring
+  gap y hy hy' h0 := by
+    refine (h.gap y hy hy' h0).trans (le_of_eq ?_)
+    have h1 : (⟪y, Q y⟫_ℂ).re = ∑' x, g x * ‖y x‖ ^ 2 := by
+      rw [lp.inner_eq_tsum, Complex.re_tsum (lp.summable_inner y (Q y))]
+      refine tsum_congr fun x ↦ ?_
+      rw [hQ, RCLike.inner_apply, mul_assoc, Complex.mul_conj', ← Complex.ofReal_pow,
+        ← Complex.ofReal_mul, Complex.ofReal_re]
+    rw [_root_.add_apply, inner_add_right, Complex.add_re, h1, ← add_assoc,
+      add_right_comm, ← (LocalCutoff.summable_diag hy' d').tsum_add
+        (LocalCutoff.summable_diag hy' g)]
+    congr 1
+    refine tsum_congr fun x ↦ ?_
+    by_cases hx : y x = 0
+    · simp [hx]
+    · rw [hd y hy x hx]
+      ring
 
 /-- An isometry that commutes with `d` preserves the energy of `d`. -/
 theorem tsum_mul_norm_sq_map (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ)

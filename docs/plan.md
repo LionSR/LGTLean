@@ -3372,10 +3372,14 @@ for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,Com
 `LGT.YangMills.exists_lightFermions_specialUnitary`). **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the
 ground state, and the area law for rectangles follows by folding the torus into the plane (`Examples/{TorusMatterAreaLaw,MatterLatticePlanar}.lean`,
 `Models/YangMills/{MatterLattice,MatterLatticeMeanEnergy}.lean`, `Gauge/Lattices/{TorusFolding,TorusFoldingPlane}.lean`,
-`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`); also for couplings with a period (`Examples/TorusUnitCell.lean`); for groups without a parity element, such as `SU(3)`, the area law
-with light fermions follows from a gap on one parity sector (`Examples/CompactGroupSignFermionAreaLaw.lean`,
-`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`); left are fermions on the torus, tensor networks for these groups, and one
-definition of the terms for the open square and general lattices in place of two.
+`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`); also for couplings with a period (`Examples/TorusUnitCell.lean`); for fermions and a group
+with a parity element the area law on the torus is proved with the second hypothesis (`Examples/{FermionLatticePlanar,TorusPlaced,TorusFermionElectric}.lean`,
+`Models/YangMills/FermionDressing.lean`). The open square and the torus are cases of the theorems for lattices placed in the plane, with one definition of the terms.
+For groups without a parity element, such as `SU(3)`, the area law with light fermions on the open square follows from a gap on one parity sector
+(`Examples/CompactGroupSignFermionAreaLaw.lean`, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`);
+With a parity element the area law for fermions on the torus follows from the gap alone (`Examples/{TorusFermionEnergy,TorusFermionAreaLaw}.lean`,
+`Models/YangMills/FermionTranslation.lean`, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus`);
+left are fermions on the torus for the other groups, and tensor networks for the groups without a parity element.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre

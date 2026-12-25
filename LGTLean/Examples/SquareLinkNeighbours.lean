@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupMatter
-import LGTLean.Models.YangMills.FermionSites
+import LGTLean.Models.YangMills.FermionDressing
 
 /-!
 # The links that touch a plaquette or a link of the square lattice
@@ -151,16 +151,15 @@ theorem card_filter_touching_plaquette_le (e : Link L) :
 
 /-- The sites of a dressed term: the links that touch the plaquette, or the ends of the link and the
 links that touch it. -/
-def dressedSites : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L) :=
-  Sum.elim (fun p ↦ ((squareLinks L).touching (plaquette p).links).map Function.Embedding.inl)
-    (dressedHopSites (squareLinks L))
+abbrev dressedSites : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L) :=
+  dressedTermSites (squareLinks L) (plaquettes L)
 
 theorem card_dressedSites_le (p : Corner L ⊕ Link L) : (dressedSites p).card ≤ 12 := by
   classical
   rcases p with p | e
-  · rw [dressedSites, Sum.elim_inl, Finset.card_map]
+  · rw [dressedSites, dressedTermSites, Sum.elim_inl, Finset.card_map]
     exact card_touching_plaquette_le p
-  · rw [dressedSites, Sum.elim_inr, dressedHopSites, Finset.card_disjSum]
+  · rw [dressedSites, dressedTermSites, Sum.elim_inr, dressedHopSites, Finset.card_disjSum]
     have h1 := card_touching_singleton_le e
     have h2 := Finset.card_le_two (a := (squareLinks L).src e) (b := (squareLinks L).dst e)
     omega

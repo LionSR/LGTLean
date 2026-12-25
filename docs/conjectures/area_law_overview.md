@@ -21,6 +21,7 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 | PEPS for the same theory from the same two hypotheses, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap` |
 | canonical fermions of any mass in place of the commuting matter, for a group with a parity element, any coupling, from the same two hypotheses | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap`, `exists_hasFermionicPEPS_of_physical_gap`; `SU(N)`, `N` even: `LGT.YangMills.exists_lightFermions_specialUnitary` |
 | canonical fermions of any mass for a group without a parity element, `SU(3)` included, any coupling, from a gap on the gauge-invariant states of one parity sector and the same bound of the electric energy; the area law | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap` |
+| **`S ≤ C (a + b)` for every rectangle of the `L × L` torus with canonical fermions of any mass, couplings with a period, a group with a parity element, from a gap on the gauge-invariant states alone** | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
 
