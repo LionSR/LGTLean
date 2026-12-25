@@ -21,9 +21,10 @@ coefficient of `h^j` in `N⁻² log H_N(h, q)` converges to the coefficient of `
 available; the limit still exists for every `x ≥ 0` and is the rational function of `x` that the
 series sums to for `x < 1` (`LGT.OneLink.exists_tendsto_coeff_log_seriesH`).
 
-Not proved: anything uniform in the order of `h`, that is a limit of the function `H_N(h, q)` at a
-fixed real `h ≠ 0`. The displayed equation is not an identity at finite `N`: the corrections to the
-coefficients of `N⁻² log H_N` are of relative order `N⁻²`.
+The displayed equation is not an identity at finite `N`: the corrections to the coefficients of
+`N⁻² log H_N` are of relative order `N⁻²` (observed numerically, not proved here). The limit of the
+function `N⁻² log H_N(h, q)` at a fixed real `h` is in
+`LGTLean.Examples.OneLink.SmallCouplingLimit`.
 
 **The proof.** The Toda equation `LGT.OneLink.seriesHt_toda` determines the coefficient of `t^{k+1}`
 in `log H_N`, `t = (N h / 2)²`, from the second differences in `N` of the lower ones

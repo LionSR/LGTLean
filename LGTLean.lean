@@ -16,12 +16,15 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OneLink.ChargeConcavity
+import LGTLean.Examples.OneLink.ChargeWeight
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.Defs
 import LGTLean.Examples.OneLink.DiscretePainleve
 import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
+import LGTLean.Examples.OneLink.FreeEnergy
 import LGTLean.Examples.OneLink.GroupComparison
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN

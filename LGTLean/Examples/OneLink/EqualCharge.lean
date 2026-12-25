@@ -174,7 +174,8 @@ theorem coeffA_le' (N q : ℕ) : (q : ℝ) ^ (q * N) * coeffA N q ≤ Real.exp q
     simp only [card_range]
     refine Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) fun i _ ↦ ?_
     rw [div_le_iff₀ (by positivity), ← div_eq_inv_mul, le_div_iff₀ (by positivity), mul_comm]
-    exact_mod_cast Nat.le_of_dvd (Nat.factorial_pos _) (Nat.factorial_mul_factorial_dvd_factorial_add q i)
+    exact_mod_cast Nat.le_of_dvd (Nat.factorial_pos _)
+      (Nat.factorial_mul_factorial_dvd_factorial_add q i)
   have h2 : (q : ℝ) ^ q / q ! ≤ Real.exp q := Real.pow_div_factorial_le_exp _ (by positivity) q
   calc (q : ℝ) ^ (q * N) * coeffA N q ≤ (q : ℝ) ^ (q * N) * ((q ! : ℝ) ^ N)⁻¹ := by gcongr
     _ = ((q : ℝ) ^ q / q !) ^ N := by rw [div_pow, div_eq_mul_inv, pow_mul]
@@ -201,8 +202,9 @@ theorem sunTerm_le_of_large (N : ℕ) (hN : 0 < N) {h : ℝ} (hh : 0 ≤ h) (q :
       rw [pow_mul, ← Real.exp_nat_mul 1, mul_one]
     rw [e2] at h2
     have hpos : (0 : ℝ) < (q.natAbs : ℝ) ^ (q.natAbs * N) := by positivity
-    have e3 : (N * h / 2 : ℝ) ^ (q.natAbs * N) * coeffA N q.natAbs * (q.natAbs : ℝ) ^ (q.natAbs * N)
-        ≤ (1 / 2) ^ (q.natAbs * N) * (q.natAbs : ℝ) ^ (q.natAbs * N) := by
+    have e3 : (N * h / 2 : ℝ) ^ (q.natAbs * N) * coeffA N q.natAbs *
+        (q.natAbs : ℝ) ^ (q.natAbs * N) ≤
+        (1 / 2) ^ (q.natAbs * N) * (q.natAbs : ℝ) ^ (q.natAbs * N) := by
       calc _ = (N * h / 2 : ℝ) ^ (q.natAbs * N) *
             ((q.natAbs : ℝ) ^ (q.natAbs * N) * coeffA N q.natAbs) := by ring
         _ ≤ (N * h / 2 : ℝ) ^ (q.natAbs * N) * Real.exp 1 ^ (q.natAbs * N) := by gcongr
