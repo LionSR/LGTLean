@@ -81,6 +81,11 @@ What does not work:
 
 * `C_T` is not tridiagonal in the naive basis (it has four diagonals on each side), nor in the bases
   that use `det a · det b` as one of the two generators.
+* Flags. Let `F_k` be the elements of the sector that are, modulo `J`, divisible by `g^k`, for `g` one of
+  `det a · det b`, `N_12 N_23 N_31`, `N_13 N_21 N_32`. If `C_T F_k ⊆ F_{k-1}` held for all `k`, then `C_T` would be a
+  Jacobi matrix in an orthonormal basis adapted to the flag. In exact arithmetic the smallest `j` with
+  `C_T F_k ⊆ F_{k-j}` for all `k` is, for each of the three flags, `3, 4, 4, 4, 4, 4` in the sectors `(n,…,n)`,
+  `n = 3, …, 8`. For `n = 3` and `n = 4` this is the largest value possible.
 * `C_T²` is totally nonnegative for the sectors `(n,…,n)` with `n ≤ 4`, which would give simplicity by the
   theorem of Gantmacher and Krein; for `n = 5` it is not, and `C_T³` fails for `n = 8`.
 * The corner cofactor of `λ - C_T` has coefficients of both signs, so it is not
