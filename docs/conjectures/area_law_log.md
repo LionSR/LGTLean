@@ -84,8 +84,10 @@ estimate. The continuity bound is applied to the windows `M + j` and `M + j + 1`
 is `exp (-j / 8)` times a logarithm of the dimension that grows linearly in `j`, and the sum over `j`
 is finite.
 
-The entropy of `Ω` itself is not defined in the library. On paper it is at most the limit inferior of
-the entropies of its restrictions, by lower semicontinuity.
+The entropy of `Ω` itself is defined as the supremum of the weighted entropies of its finite sections
+(`LGT.SiteEntropy.entanglementEntropy`). For a Schmidt decomposition `Ω = Σ √p_i u_i ⊗ v_i` it is `-Σ p_i log p_i`
+(`LGT.SiteEntropy.entanglementEntropy_eq_tsum`), and it is the limit of the entropies of the restrictions as all heights
+tend to infinity (`LGT.CompactQED.tendsto_regionEntropy_heightState`).
 
 The order `log L / log log L` is not new. arXiv:2611.14188 (`setup.tex`, line 84) has it for the
 states of a low-energy window on the three-dimensional periodic lattice, and arXiv:2110.06942
