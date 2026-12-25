@@ -270,14 +270,7 @@ assumes at most `μ` constraints at *every* site of the domain, and `μ` enters 
 `exp (v t - γ r^α)` through `v`. With `O((log (n + d))²)` constraints at distance `d` the supremum grows with
 `L`, and so does the radius `r`. An additive error `n^{-s}` does not help.
 
-*Repair, on paper.* Take the weighted row sum with a weight `exp (b_t ρ^α)` in the distance `ρ` from the
-support, with `b_t` decreasing by a factor two over the running time `t_*`. The decrease absorbs the number of
-constraints as soon as `ρ^α ≥ C t_* (log (n + ρ))²`, that is beyond a radius `ρ₀` of order
-`(t_* (log n)²)^{1/α}`; inside it the rate is `O((log n)²)`. As `t_*` is at most `n^{1-ε}` up to
-logarithms, `ρ₀` stays below a power of `n` smaller than one when `α` is close to one, and `L` does not enter.
-This needs new versions of the weighted row, spatial omission and lattice omission lemmas.
-
-*Repair, in Lean.* The weight that depends on the time is not needed (`LGTLean/Net/PoissonWordOmission.lean`).
+*Repair, proved in Lean* (`LGTLean/Net/PoissonWordOmission.lean`).
 The difference of the full and of the retained word is an integral over the time of the omitted event, and
 only retained events occur before it. So the rate `v` contains the number `μ` of the *retained* constraints at
 a site, those within the distance `r` of the support, and is linear in `μ`. The number of all constraints at
@@ -299,14 +292,15 @@ proof in between. The norms are used only through the constraints: a finite fami
 `0 ≤ k_i ≤ 1`, `k_i Ω = 0`, `Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)`, and the truncation estimate of Prop. 4.5.
 
 1. Prop. 4.5 (`latticeFiniteSetTruncation_of_locality`, `card_label_shell_le`) for a number of constraints that
-   grows with the distance.
+   grows with the distance. **Done**, for sites of different dimensions: `LGT.ProductTerms.exists_truncation`.
 2. Lemma 3.1 for the Hamiltonian (`surprisalTail_regionState_le`), with the norms of the terms that cross the
    cut only.
 3. The terms of the scanner (`Scanner/Statuses/ActualEnergyTerms.lean`) from a family of constraints in place of a
    Hamiltonian, and their consumers.
 4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
    The proof counts no others.
-5. The omission estimate above.
+5. The omission estimate above. **Done** for one `q`, which does not enter the constants; its use in the
+   amplification remains.
 6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
    47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
    largest item, and is work on the statements rather than mathematics.
