@@ -237,4 +237,70 @@ theorem exists_coeff (h0 : ∀ t, g t ≠ 0) (h : ∀ M, f ∈ intExp hg M) :
     exact (hle (by simp at hn; omega)).const_mul_left _
   exact ((hP M).add hQ).congr_left fun t ↦ by ring
 
+/-- `f` has the asymptotic expansion `∑ C n * g ^ n`. -/
+def HasIntExpansion (l : Filter ι) (g f : ι → ℝ) (C : ℕ → ℤ) : Prop :=
+  ∀ M, (fun t ↦ f t - ∑ n ∈ Finset.range M, C n * g t ^ n) =O[l] fun t ↦ g t ^ M
+
+/-- The integer polynomial with the first `M` coefficients of a sequence. -/
+noncomputable def truncPoly (C : ℕ → ℤ) (M : ℕ) : ℤ[X] :=
+  ∑ n ∈ Finset.range M, Polynomial.monomial n (C n)
+
+theorem coeff_truncPoly (C : ℕ → ℤ) (M n : ℕ) :
+    (truncPoly C M).coeff n = if n < M then C n else 0 := by
+  simp [truncPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
+
+theorem aeval_truncPoly (C : ℕ → ℤ) (M : ℕ) (x : ℝ) :
+    aeval x (truncPoly C M) = ∑ n ∈ Finset.range M, C n * x ^ n := by
+  simp [truncPoly, Polynomial.aeval_monomial]
+
+include hg in
+theorem isBigO_aeval_of_coeff {P : ℤ[X]} (h : ∀ n < M, P.coeff n = 0) :
+    (fun t ↦ aeval (g t) P) =O[l] fun t ↦ g t ^ M := by
+  obtain ⟨Q, rfl⟩ := Polynomial.X_pow_dvd_iff.2 h
+  have h5 : Tendsto (fun t ↦ aeval (g t) Q) l (𝓝 (aeval (0 : ℝ) Q)) :=
+    (Q.continuous_aeval.tendsto 0).comp hg
+  simpa using (isBigO_refl (fun t ↦ g t ^ M) l).mul (h5.isBigO_one ℝ)
+
+include hg in
+/-- **Products**: the expansion of a product has the Cauchy product as coefficients. -/
+theorem HasIntExpansion.mul {f' : ι → ℝ} {C C' : ℕ → ℤ} (h : HasIntExpansion l g f C)
+    (h' : HasIntExpansion l g f' C') : HasIntExpansion l g (f * f')
+      fun n ↦ ∑ x ∈ Finset.antidiagonal n, C x.1 * C' x.2 := by
+  intro M
+  set P := truncPoly C M
+  set P' := truncPoly C' M
+  have hb : ∀ Q : ℤ[X], (fun t ↦ aeval (g t) Q) =O[l] (1 : ι → ℝ) := fun Q ↦
+    (((Q.continuous_aeval.tendsto 0).comp hg).isBigO_one ℝ)
+  have h1 : (fun t ↦ f t - aeval (g t) P) =O[l] fun t ↦ g t ^ M := by
+    simpa only [P, aeval_truncPoly] using h M
+  have h2 : (fun t ↦ f' t - aeval (g t) P') =O[l] fun t ↦ g t ^ M := by
+    simpa only [P', aeval_truncPoly] using h' M
+  have hf : f =O[l] (1 : ι → ℝ) := (h 0).congr (fun _ ↦ by simp) fun _ ↦ pow_zero _
+  have h3 := isBigO_aeval_of_coeff hg (M := M) (P := P * P' -
+    truncPoly (fun n ↦ ∑ x ∈ Finset.antidiagonal n, C x.1 * C' x.2) M) fun n hn ↦ by
+      rw [Polynomial.coeff_sub, Polynomial.coeff_mul, coeff_truncPoly, ite_eq_left hn, sub_eq_zero]
+      refine Finset.sum_congr rfl fun x hx ↦ ?_
+      have := Finset.mem_antidiagonal.1 hx
+      rw [coeff_truncPoly, coeff_truncPoly, ite_eq_left (by omega), ite_eq_left (by omega)]
+  have h4 := ((hf.mul h2).congr_right fun _ ↦ one_mul _).add
+    (((h1.mul (hb P')).congr_right fun _ ↦ mul_one _).add h3)
+  refine h4.congr_left fun t ↦ ?_
+  simp only [map_sub, map_mul, aeval_truncPoly, Pi.mul_apply]
+  ring
+
+theorem HasIntExpansion.sub_const_mul {f' : ι → ℝ} {C C' : ℕ → ℤ} (h : HasIntExpansion l g f C)
+    (k : ℤ) (h' : HasIntExpansion l g f' C') :
+    HasIntExpansion l g (fun t ↦ f t - k * f' t) fun n ↦ C n - k * C' n := by
+  intro M
+  refine ((h M).sub ((h' M).const_mul_left (k : ℝ))).congr_left fun t ↦ ?_
+  rw [mul_sub, Finset.mul_sum, sub_sub_sub_comm, ← Finset.sum_sub_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  push_cast; ring
+
+/-- The bound behind `HasIntExpansion`, along a composition of filters. -/
+theorem HasIntExpansion.comp_tendsto {κ : Type*} {l' : Filter κ} {u : κ → ι} {C : ℕ → ℤ}
+    (h : HasIntExpansion l g f C) (hu : Tendsto u l' l) :
+    HasIntExpansion l' (g ∘ u) (f ∘ u) C := fun M ↦ (h M).comp_tendsto hu
+
 end LGT.OneLink
