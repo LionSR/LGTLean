@@ -1044,6 +1044,7 @@ import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Bogoliubov
 import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
+import LGTLean.Realization.CasimirCounting
 import LGTLean.Realization.CasimirCutoff
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.ChargedScalar
