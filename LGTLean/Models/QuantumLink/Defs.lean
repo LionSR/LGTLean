@@ -251,6 +251,16 @@ def linkZ (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
 def linkX (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
   (1 / 2 : ℂ) • (linkMove j true + linkMove j false)
 
+/-- `(sᶻ)² = 1 / 4` for the spin `1/2`: the electric energy is a constant. -/
+theorem linkZ_sq (j : Fin L) : linkZ j ^ 2 = (1 / 4 : ℂ) • 1 := by
+  rw [linkZ, pow_two, diagonal_mul_diagonal]
+  ext a b
+  by_cases h : a = b
+  · subst h
+    simp only [diagonal_apply_eq, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul]
+    split_ifs <;> norm_num
+  · simp [h]
+
 theorem conjTranspose_matterMove (j : Fin L) (v : Bool) :
     (matterMove j v)ᴴ = matterMove j (!v) :=
   conjTranspose_moveMatrix fun a b ↦ setMatter_eq_some_iff j v a b
@@ -547,6 +557,132 @@ theorem diagonalReal_mul_errorRaise_sub (L : ℕ) [NeZero L] :
   push_cast at h1 h2
   rw [mul_add, add_mul, add_sub_add_comm, matterMove, matterMove, linkMove, h1, mul_smul_comm,
     smul_mul_assoc, ← smul_sub, h2, smul_add, smul_comm]
+
+/-- `[Σ_j c_j G_j, H₁⁻] = 2 H₁⁻`. -/
+theorem diagonalReal_mul_conjTranspose_errorRaise_sub (L : ℕ) [NeZero L] :
+    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * (errorRaise L)ᴴ -
+      (errorRaise L)ᴴ * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
+        (2 : ℂ) • (errorRaise L)ᴴ := by
+  have h := congrArg conjTranspose (diagonalReal_mul_errorRaise_sub L)
+  rw [conjTranspose_sub, conjTranspose_mul, conjTranspose_mul,
+    (isHermitian_diagonalReal _).eq, conjTranspose_smul] at h
+  rw [← neg_sub, h, ← neg_smul]
+  simp
+
+/-- The error has no matrix element between equal values of `Σ_j c_j G_j`: there is no resonance of
+first order. -/
+theorem levelPart_errorTerm (L : ℕ) [NeZero L] :
+    levelPart (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorTerm L) = 0 := by
+  rw [errorTerm_eq, levelPart_add,
+    levelPart_of_shift (r := -2) (by norm_num) (by
+      rw [diagonalReal_mul_errorRaise_sub]
+      norm_num),
+    levelPart_of_shift (r := 2) (by norm_num) (by
+      rw [diagonalReal_mul_conjTranspose_errorRaise_sub]
+      norm_num), add_zero]
+
+theorem levelPrimitive_errorTerm (L : ℕ) [NeZero L] :
+    levelPrimitive (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorTerm L) =
+      (1 / 2 : ℂ) • errorRaise L - (1 / 2 : ℂ) • (errorRaise L)ᴴ := by
+  rw [errorTerm_eq, levelPrimitive_add,
+    levelPrimitive_of_shift (r := -2) (by
+      rw [diagonalReal_mul_errorRaise_sub]
+      norm_num),
+    levelPrimitive_of_shift (r := 2) (by
+      rw [diagonalReal_mul_conjTranspose_errorRaise_sub]
+      norm_num), sub_eq_add_neg, ← neg_smul]
+  norm_num
+
+/-- The Hamiltonian commutes with the protection. -/
+theorem commute_protection_hamiltonian (J a μ g : ℝ) :
+    Commute (protection L) (hamiltonian L J a μ g) :=
+  Commute.sum_left _ _ _ fun j _ ↦ ((commute_hamiltonian_gaussOp J a μ g j).symm).smul_left _
+
+theorem isHermitian_faultyHamiltonian (J a μ g lam V : ℝ) :
+    (faultyHamiltonian L J a μ g lam V).IsHermitian := by
+  have h : (protection L).IsHermitian := by
+    rw [protection_eq]
+    exact isHermitian_diagonalReal _
+  rw [Matrix.IsHermitian, faultyHamiltonian, conjTranspose_add, conjTranspose_add,
+    conjTranspose_smul, conjTranspose_smul, (isHermitian_hamiltonian J a μ g).eq,
+    (isHermitian_errorTerm L).eq, h.eq, star_trivial V, Complex.star_def, Complex.conj_ofReal]
+
+/-! ### The gauge violation -/
+
+/-- The mean over `[0, t]` of a continuous nonnegative function is at least half of a lower bound
+that holds on `[t / 2, t]`. -/
+theorem half_le_mean {F : ℝ → ℝ} (hc : Continuous F) (h0 : ∀ s, 0 ≤ F s) {t c : ℝ} (ht : 0 < t)
+    (h : ∀ s ∈ Set.Icc (t / 2) t, c ≤ F s) : c / 2 ≤ (1 / t) * ∫ s in (0 : ℝ)..t, F s := by
+  have h1 : c * (t / 2) ≤ ∫ s in (t / 2)..t, F s := by
+    have h2 := intervalIntegral.integral_mono_on (by linarith : t / 2 ≤ t)
+      (intervalIntegrable_const (c := c)) (hc.intervalIntegrable (μ := MeasureTheory.volume) _ _) h
+    rw [intervalIntegral.integral_const, smul_eq_mul] at h2
+    linarith
+  have h2 : 0 ≤ ∫ s in (0 : ℝ)..(t / 2), F s :=
+    intervalIntegral.integral_nonneg (by linarith) fun s _ ↦ h0 s
+  have h3 := intervalIntegral.integral_add_adjacent_intervals
+    (hc.intervalIntegrable (μ := MeasureTheory.volume) 0 (t / 2)) (hc.intervalIntegrable (t / 2) t)
+  rw [← h3, one_div, ← div_eq_inv_mul, le_div_iff₀ ht]
+  linarith
+
+section Violation
+
+variable {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (ψ : Config L → ℂ)
+include hH
+
+/-- The gauge violation as a sum of squared lengths. -/
+theorem gaugeViolation_eq (t : ℝ) :
+    gaugeViolation H ψ t = (1 / L) * ∑ j : Fin L,
+      ‖WithLp.toLp 2 (gaussOp j *ᵥ (exp ((-t) • (Complex.I • H)) *ᵥ ψ))‖ ^ 2 := by
+  let _ : NormedAlgebra ℚ (Matrix (Config L) (Config L) ℂ) :=
+    NormedAlgebra.restrictScalars ℚ ℂ _
+  rw [gaugeViolation]
+  congr 1
+  refine sum_congr rfl fun j _ ↦ ?_
+  have h1 : exp (t • (Complex.I • H)) = (exp ((-t) • (Complex.I • H)))ᴴ := by
+    rw [← star_eq_conjTranspose, star_exp, star_smul, star_smul, star_eq_conjTranspose H, hH.eq,
+      Complex.star_def, Complex.conj_I, star_trivial (-t), neg_smul, neg_smul, smul_neg, neg_neg]
+  set v := exp ((-t) • (Complex.I • H)) *ᵥ ψ with hv
+  have h2 : star ψ ⬝ᵥ flow H t (gaussOp j * gaussOp j) *ᵥ ψ =
+      star (gaussOp j *ᵥ v) ⬝ᵥ gaussOp j *ᵥ v := by
+    rw [flow, ← mulVec_mulVec, ← mulVec_mulVec, ← hv, ← mulVec_mulVec, h1, dotProduct_mulVec,
+      ← star_mulVec, ← hv, star_dotProduct_mulVec_of_isHermitian (isHermitian_gaussOp j)]
+  rw [h2, dotProduct_comm, ← EuclideanSpace.inner_toLp_toLp, inner_self_eq_norm_sq_to_K]
+  norm_cast
+
+theorem gaugeViolation_nonneg (t : ℝ) : 0 ≤ gaugeViolation H ψ t := by
+  rw [gaugeViolation_eq hH]
+  positivity
+
+/-- **A component in another gauge sector is a gauge violation**: if `G_j φ = z φ`, then
+`ε ≥ |z|² |⟨φ, ψ(t)⟩|² / (L ‖φ‖²)`. -/
+theorem le_gaugeViolation {j : Fin L} {φ : Config L → ℂ} {z : ℂ}
+    (hφ : gaussOp j *ᵥ φ = z • φ) (t : ℝ) :
+    ‖z‖ ^ 2 * ‖star φ ⬝ᵥ exp ((-t) • (Complex.I • H)) *ᵥ ψ‖ ^ 2 ≤
+      L * ‖WithLp.toLp 2 φ‖ ^ 2 * gaugeViolation H ψ t := by
+  set v := exp ((-t) • (Complex.I • H)) *ᵥ ψ with hv
+  have h1 : ‖z‖ * ‖star φ ⬝ᵥ v‖ ≤ ‖WithLp.toLp 2 φ‖ * ‖WithLp.toLp 2 (gaussOp j *ᵥ v)‖ := by
+    have h := norm_star_dotProduct_le φ (gaussOp j *ᵥ v)
+    rwa [star_dotProduct_mulVec_of_isHermitian (isHermitian_gaussOp j), hφ, star_smul,
+      smul_dotProduct, norm_smul, norm_star] at h
+  have h2 : ‖WithLp.toLp 2 (gaussOp j *ᵥ v)‖ ^ 2 ≤ L * gaugeViolation H ψ t := by
+    rw [gaugeViolation_eq hH, ← mul_assoc, mul_one_div_cancel (by exact_mod_cast NeZero.ne L),
+      one_mul]
+    exact single_le_sum (f := fun j ↦ ‖WithLp.toLp 2 (gaussOp j *ᵥ v)‖ ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (mem_univ j)
+  calc _ = (‖z‖ * ‖star φ ⬝ᵥ v‖) ^ 2 := by ring
+    _ ≤ (‖WithLp.toLp 2 φ‖ * ‖WithLp.toLp 2 (gaussOp j *ᵥ v)‖) ^ 2 := by gcongr
+    _ = ‖WithLp.toLp 2 φ‖ ^ 2 * ‖WithLp.toLp 2 (gaussOp j *ᵥ v)‖ ^ 2 := by ring
+    _ ≤ ‖WithLp.toLp 2 φ‖ ^ 2 * (L * gaugeViolation H ψ t) := by gcongr
+    _ = _ := by ring
+
+omit hH in
+theorem continuous_gaugeViolation : Continuous (gaugeViolation H ψ) := by
+  unfold gaugeViolation
+  refine continuous_const.mul (continuous_finsetSum _ fun j _ ↦ Complex.continuous_re.comp ?_)
+  exact continuous_const.dotProduct ((continuous_flow H _).matrix_mulVec continuous_const)
+
+end Violation
 
 end QuantumLink
 
