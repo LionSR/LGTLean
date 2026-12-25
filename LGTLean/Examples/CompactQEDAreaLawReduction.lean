@@ -3,9 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDConstraints
-import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDSubvolumeLaw
+import LGTLean.Examples.CompactQEDVertexState
 import LGTLean.States.AreaLawScan
 import QICLean.ManyBody.Sites.Lattice.RectangleColumns
 
@@ -16,9 +15,10 @@ import QICLean.ManyBody.Sites.Lattice.RectangleColumns
 `L × L` square lattice, with integer fluxes and no cutoff, among the states without static charges,
 and let the energy have a gap `Δ` above it among these states. Let `Ψ` be the normalized restriction
 of `Ω` to the fluxes `|l_e| ≤ M_e`, on the vertices of the lattice, each with its two outgoing
-links. If `Ψ` satisfies the two bounds of the scan and the amplification bound for a set `A` of
-vertices, then `S_Ψ(A) ≤ C |∂A|`, and `C` depends on `g`, `Δ` and the constants of the three bounds
-only, not on `L`, `A` or the heights `M` (`LGT.CompactQED.exists_regionEntropy_le_of_scan`).
+links (`LGT.CompactQED.vertexVector`). If `Ψ` satisfies the two bounds of the scan and the
+amplification bound for a set `A` of vertices, then `S_Ψ(A) ≤ C |∂A|`, and `C` depends on `g`, `Δ`
+and the constants of the three bounds only, not on `L`, `A` or the heights `M`
+(`LGT.CompactQED.exists_regionEntropy_le_of_scan`).
 
 **The gap and the three bounds are hypotheses.** The bounds, `LGT.AreaLawInterface.RoughScanBound`,
 `LGT.AreaLawInterface.SharpScanBound` and `LGT.AreaLawInterface.Amplification`, are open for compact
@@ -42,13 +42,8 @@ the part of the lattice in `Q` is connected.
 above `⌈log (n + d(e, c))⌉`, for one `n ≥ n₀(g, Δ)` and one point `c`, and every `L`
 (`LGT.CompactQED.exists_norm_cut_compl_heightEmb_le`).
 
-## Main definitions
-
-* `LGT.CompactQED.vertexVector` — a vector of the links as a vector of the vertices.
-
 ## Main results
 
-* `LGT.CompactQED.regionEntropy_vertexVector` — the entropy of vertices is that of their links.
 * `LGT.CompactQED.exists_vertex_bounds` — the two bounds of the entropy.
 * `LGT.CompactQED.exists_regionEntropy_le_of_scan` — **the reduction**.
 -/
@@ -173,110 +168,13 @@ theorem rectRegion_eq_of_isSafe {A : Finset ↥(rectangularDomain L L)} {D₀ : 
 
 end Graph
 
-/-! ### Vectors of the links and vectors of the vertices -/
+/-! ### The links of the vertices in a rectangle -/
 
-section Regroup
-
-variable {m n m' n' : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-  [Fintype m'] [DecidableEq m'] [Fintype n'] [DecidableEq n']
-
-omit [DecidableEq n] [DecidableEq n'] in
-/-- The weighted entropy does not depend on the names of the states. -/
-theorem weightedEntropy_submatrix_of_bijective (M : Matrix m n ℂ) {f : m' → m} {g : n' → n}
-    (hf : Function.Bijective f) (hg : Function.Bijective g) :
-    weightedEntropy (M.submatrix f g) = weightedEntropy M := by
-  classical
-  refine (entropy_submatrix_le M hf.1 hg.1).antisymm ?_
-  have h := entropy_submatrix_le (M.submatrix f g) (Equiv.ofBijective f hf).symm.injective
-    (Equiv.ofBijective g hg).symm.injective
-  rwa [Matrix.submatrix_submatrix, show f ∘ (Equiv.ofBijective f hf).symm = id from
-    funext (Equiv.ofBijective f hf).apply_symm_apply, show g ∘ (Equiv.ofBijective g hg).symm = id
-    from funext (Equiv.ofBijective g hg).apply_symm_apply, Matrix.submatrix_id_id] at h
-
-variable {L : ℕ} {M : Link L → ℕ}
-
-/-- **A vector of the links as a vector of the vertices**, each with its two outgoing links. -/
-def vertexVector (χ : EuclideanSpace ℂ (Config (Window M))) : EuclideanSpace ℂ (VertexConfig M) :=
-  WithLp.toLp 2 fun σ ↦ χ ((windowEquiv M).symm σ)
-
-theorem norm_vertexVector (χ : EuclideanSpace ℂ (Config (Window M))) : ‖vertexVector χ‖ = ‖χ‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  exact (windowEquiv M).symm.sum_comp fun l ↦ ‖χ l‖ ^ 2
-
-/-- The outgoing links of a set of vertices. -/
-def outgoingLinks (A : Finset ↥(rectangularDomain L L)) : Finset (Link L) :=
-  Finset.univ.filter fun e ↦ rectangleSiteEquiv L L e.1 ∈ A
-
-theorem mem_outgoingLinks {A : Finset ↥(rectangularDomain L L)} {e : Link L} :
-    e ∈ outgoingLinks A ↔ rectangleSiteEquiv L L e.1 ∈ A := by
-  simp [outgoingLinks]
-
-theorem outgoingLinks_rectRegion (Q : IntRect) :
-    outgoingLinks (rectRegion Finset.univ Q) = boxLinks L Q := by
+theorem linksOf_rectRegion {L : ℕ} (Q : IntRect) :
+    linksOf (rectRegion Finset.univ Q) = boxLinks L Q := by
   ext e
-  rw [mem_outgoingLinks, mem_rectRegion, rectangleSiteEquiv_val]
+  rw [mem_linksOf, mem_rectRegion, rectangleSiteEquiv_val]
   simp [boxLinks, boxVertices]
-
-theorem windowOf_congr {σ τ : VertexConfig M} {e : Link L}
-    (h : σ (rectangleSiteEquiv L L e.1) = τ (rectangleSiteEquiv L L e.1)) :
-    windowOf σ e = windowOf τ e :=
-  Subtype.ext (by simp only [windowOf, fluxOf, h])
-
-/-- **The entropy of a set of vertices is that of their outgoing links.** -/
-theorem regionEntropy_vertexVector {χ : EuclideanSpace ℂ (Config (Window M))} (hχ : ‖χ‖ = 1)
-    (A : Finset ↥(rectangularDomain L L)) :
-    regionEntropy (vertexVector χ) A = regionEntropy χ (outgoingLinks A) := by
-  classical
-  have hΨ : ‖vertexVector χ‖ = 1 := (norm_vertexVector χ).trans hχ
-  obtain ⟨σ₀⟩ : Nonempty (VertexConfig M) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have : vertexVector χ = 0 := by ext σ; exact h.elim σ
-    rw [this, norm_zero] at hΨ
-    exact zero_ne_one hΨ
-  set B := outgoingLinks A
-  set c := cutEquiv (fun u ↦ Fin (vertexDim M u)) A
-  set c' := cutEquiv (Window M) B
-  obtain ⟨a₀, b₀⟩ := c σ₀
-  let f := fun a ↦ (c' (windowOf (c.symm (a, b₀)))).1
-  let g := fun b ↦ (c' (windowOf (c.symm (a₀, b)))).2
-  have hfg : ∀ a b, windowOf (c.symm (a, b)) = c'.symm (f a, g b) := fun a b ↦ by
-    funext e
-    by_cases he : e ∈ B
-    · have h1 : rectangleSiteEquiv L L e.1 ∈ A := mem_outgoingLinks.1 he
-      have h2 : c'.symm (f a, g b) e = windowOf (c.symm (a, b₀)) e := by
-        simp [c', f, he, cutEquiv]
-      rw [h2]
-      exact windowOf_congr (by simp [c, h1])
-    · have h1 : rectangleSiteEquiv L L e.1 ∉ A := fun h ↦ he (mem_outgoingLinks.2 h)
-      have h2 : c'.symm (f a, g b) e = windowOf (c.symm (a₀, b)) e := by
-        simp [c', g, he, cutEquiv]
-      rw [h2]
-      exact windowOf_congr (by simp [c, h1])
-  have hbij : Function.Bijective (Prod.map f g) := by
-    have h1 : Prod.map f g = c' ∘ windowOf ∘ c.symm := by
-      funext ⟨a, b⟩
-      simp only [Function.comp_apply, hfg, Equiv.apply_symm_apply, Prod.map_apply]
-    rw [h1]
-    exact c'.bijective.comp (windowOf_bijective.comp c.symm.bijective)
-  have hf : Function.Bijective f := by
-    refine ⟨fun a a' h ↦ congrArg Prod.fst (hbij.1 (Prod.ext h rfl :
-      Prod.map f g (a, b₀) = Prod.map f g (a', b₀))), fun y ↦ ?_⟩
-    obtain ⟨x, hx⟩ := hbij.2 (y, g b₀)
-    exact ⟨x.1, congrArg Prod.fst hx⟩
-  have hg : Function.Bijective g := by
-    refine ⟨fun b b' h ↦ congrArg Prod.snd (hbij.1 (Prod.ext rfl h :
-      Prod.map f g (a₀, b) = Prod.map f g (a₀, b'))), fun y ↦ ?_⟩
-    obtain ⟨x, hx⟩ := hbij.2 (f a₀, y)
-    exact ⟨x.2, congrArg Prod.snd hx⟩
-  rw [← weightedEntropy_cutMatrix_of_norm_eq_one hΨ, ← weightedEntropy_cutMatrix_of_norm_eq_one hχ,
-    ← weightedEntropy_submatrix_of_bijective _ hf hg]
-  congr 1
-  ext a b
-  exact congrArg (WithLp.ofLp χ) (hfg a b)
-
-end Regroup
 
 /-! ### The entropy with heights that depend on the link -/
 
@@ -388,17 +286,17 @@ theorem exists_vertex_bounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) 
         (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
           (fluxSector (squareLinks L) 0) Ω E₀ Δ →
         ∀ M : Link L → ℕ, ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2 →
-          (∀ x, regionEntropy (vertexVector (heightState Ω M)) {x} ≤ s) ∧
+          (∀ x, regionEntropy (vertexVector M (heightState Ω M)) {x} ≤ s) ∧
           ∀ (A : Finset ↥(rectangularDomain L L)) (D₀ : ℕ),
-            SafeBoxBound (vertexVector (heightState Ω M)) A D₀ e₀ C₀ := by
+            SafeBoxBound (vertexVector M (heightState Ω M)) A D₀ e₀ C₀ := by
   obtain ⟨C, e₀, hC, h0, h1, H⟩ := exists_entropy_restrictVector_le_rpow hg hΔ
   refine ⟨4 * C, 4 * C, e₀, by positivity, by positivity, h0, h1, fun L Ω E₀ hsec M hM ↦ ?_⟩
   have hΩ := hsec.norm_eq_one
   have hunit := norm_heightState hΩ hM
   have key (Q : IntRect) :
-      regionEntropy (vertexVector (heightState Ω M)) (rectRegion Finset.univ Q) ≤
+      regionEntropy (vertexVector M (heightState Ω M)) (rectRegion Finset.univ Q) ≤
         4 * C * (Q.size : ℝ) ^ (1 + e₀) := by
-    rw [regionEntropy_vertexVector hunit, outgoingLinks_rectRegion, mul_assoc]
+    rw [regionEntropy_vertexVector, linksOf_rectRegion, mul_assoc]
     exact regionEntropy_heightState_le hΩ hM fun K n hn hnK ↦ H L Ω E₀ hsec Q K n hn hnK
   refine ⟨fun x ↦ ?_, fun A D₀ Q hQ ↦ ?_⟩
   · let Q : IntRect := ⟨x.val.1, x.val.1, x.val.2, x.val.2, le_rfl, le_rfl⟩
@@ -415,7 +313,7 @@ theorem exists_vertex_bounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) 
     have h2 := key Q
     rwa [hx, hs, Nat.cast_one, Real.one_rpow, mul_one] at h2
   · rcases rectRegion_eq_of_isSafe hQ with h | h
-    · rw [h, regionEntropy_empty _ _ ((norm_vertexVector _).trans hunit)]
+    · rw [h, regionEntropy_empty _ _ ((norm_vertexVector (M := M) _).trans hunit)]
       positivity
     · rw [h]
       exact key Q
@@ -440,10 +338,10 @@ theorem exists_regionEntropy_le_of_scan {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ
           (fluxSector (squareLinks L) 0) Ω E₀ Δ →
         ∀ M : Link L → ℕ, ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2 →
         ∀ A : Finset ↥(rectangularDomain L L),
-          RoughScanBound (vertexVector (heightState Ω M)) A e₀ ℓ θ a N →
-          SharpScanBound (vertexVector (heightState Ω M)) A K N' →
-          (∀ C₁, Amplification (vertexVector (heightState Ω M)) A C₁ (C₂ C₁) (N₂ C₁)) →
-          regionEntropy (vertexVector (heightState Ω M)) A ≤
+          RoughScanBound (vertexVector M (heightState Ω M)) A e₀ ℓ θ a N →
+          SharpScanBound (vertexVector M (heightState Ω M)) A K N' →
+          (∀ C₁, Amplification (vertexVector M (heightState Ω M)) A C₁ (C₂ C₁) (N₂ C₁)) →
+          regionEntropy (vertexVector M (heightState Ω M)) A ≤
             C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card := by
   obtain ⟨s, C₀, e₀, hs, hC₀, h0, h1, H⟩ := exists_vertex_bounds hg hΔ
   refine ⟨e₀, h0, h1, fun hℓ hℓ1 hθ hθ1 ha N K N' C₂ N₂ ↦ ?_⟩
@@ -452,7 +350,8 @@ theorem exists_regionEntropy_le_of_scan {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ
   refine ⟨C, hC, fun L Ω E₀ hsec M hM A hrough hsharp hamp ↦ ?_⟩
   obtain ⟨hsite, hbox⟩ := H L Ω E₀ hsec M hM
   exact harea _ (preconnected_rectangularDomain L) _ _
-    ((norm_vertexVector _).trans (norm_heightState hsec.norm_eq_one hM)) hsite A (hbox A 1) hrough
+    ((norm_vertexVector (M := M) _).trans (norm_heightState hsec.norm_eq_one hM)) hsite A (hbox A 1)
+    hrough
     hsharp hamp
 
 end CompactQED
