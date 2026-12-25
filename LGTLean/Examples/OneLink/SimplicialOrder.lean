@@ -102,8 +102,10 @@ noncomputable def scMin (N : ℕ) (d β : ℝ) : ℝ := ⨅ x : scDomain N, scS 
 
 theorem IsMinimizer.scMin_eq (hm : IsMinimizer β d x) : scMin N d β = scS β d x := by
   have : Nonempty (scDomain N) := ⟨⟨x, hm.mem⟩⟩
-  exact le_antisymm (ciInf_le ⟨scS β d x, by rintro _ ⟨y, rfl⟩; exact hm.le y y.2⟩ ⟨x, hm.mem⟩)
-    (le_ciInf fun y : scDomain N ↦ hm.le y.1 y.2)
+  have hb : BddBelow (Set.range fun y : scDomain N ↦ scS β d y.1) :=
+    ⟨scS β d x, by rintro _ ⟨y, rfl⟩; exact hm.le y.1 y.2⟩
+  refine le_antisymm (ciInf_le hb ⟨x, hm.mem⟩) (le_ciInf fun y ↦ ?_)
+  exact hm.le y.1 y.2
 
 theorem scMin_le (hN : 0 < N) (hβ : 0 < β) (hd : 0 < d) (hx : x ∈ scDomain N) :
     scMin N d β ≤ scS β d x := by
