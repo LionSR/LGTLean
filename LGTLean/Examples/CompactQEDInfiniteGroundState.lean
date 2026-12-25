@@ -34,10 +34,11 @@ charges, which exist (`LGT.CompactQED.exists_isVolumeGroundState`).
   transformations `G` at finitely many vertices, in particular `ω(G) = 1`, and `ω` is invariant
   under all gauge transformations (`LGT.CompactQED.obeysGaussLaw_of_tendsto`).
 * No local operator lowers the energy (`LGT.CompactQED.isLocallyStable_of_tendsto`). Let `A` be
-  localized in `Y` and act between fluxes `|l_e| ≤ M`, `A = P A P`. Its commutator with the formal
-  Hamiltonian of the infinite lattice is that with the bounded local observable
-  `P (g²/2) Σ_{e ∈ Y} l_e² P - (1/(2g²)) Σ_p (U_p + U_p†)`, the sum over the plaquettes with a link
-  in `Y`, and `ω(A* [H, A]) ≥ 0`.
+  localized in `Y` and act, up to a multiple of the identity, between fluxes `|l_e| ≤ M`. Its
+  commutator with the formal Hamiltonian of the infinite lattice is that with the bounded local
+  observable `h = P (g²/2) Σ_{e ∈ Y} l_e² P - (1/(2g²)) Σ_p (U_p + U_p†)`, the sum over the
+  plaquettes with a link in `Y`, and `ω(A* [h, A]) ≥ 0`. For a unitary operator `U` of this kind
+  `ω(h) ≤ ω(U* h U)` (`LGT.CompactQED.IsLocallyStable.apply_le_conj`).
 
 In particular there is a ground state in infinite volume with all these properties
 (`LGT.CompactQED.exists_isGroundState`), for example on `ℤ^d`, `d ≥ 2`, with `n = 2 (d - 1)`
@@ -214,16 +215,31 @@ def localHamiltonian (Y : Finset E) (M : ℕ) (T : Finset P) : observables E :=
 
 variable (Λ plaq g) in
 /-- **No local operator lowers the energy** of the state `ω`: `ω(A* [H, A]) ≥ 0` for every `A` that
-is localized in a finite set `Y` of links and acts between fluxes `|l_e| ≤ M` on them, `A = P A P`.
-The commutator with the formal Hamiltonian `H` of the infinite lattice is that with
-`LGT.CompactQED.localHamiltonian`, for any finite set `T` that contains all plaquettes with a link
-in `Y`. In a finite volume `ω(A* [H, A])` is the energy of `A ψ` above the ground state `ψ`. -/
+is localized in a finite set `Y` of links and is, up to a multiple of the identity, an operator
+between fluxes `|l_e| ≤ M` on them, `A - z = P (A - z) P`. The commutator with the formal
+Hamiltonian `H` of the infinite lattice is that with `LGT.CompactQED.localHamiltonian`, for any
+finite set `T` that contains all plaquettes with a link in `Y`. In a finite volume `ω(A* [H, A])` is
+the energy of `A ψ` above the ground state `ψ`. -/
 def IsLocallyStable (ω : observables E →L[ℂ] ℂ) : Prop :=
   ∀ (Y : Finset E) (M : ℕ) (T : Finset P), (∀ p ∉ T, Disjoint (plaq p).2.finsuppFlow.support Y) →
-    ∀ A : observables E,
+    ∀ (A : observables E) (z : ℂ),
       (A : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ)) ∈ (fluxNet (FluxConfig.finsupp E ℤ)).region Y →
-      boxProj Y M * A * boxProj Y M = A →
+      boxProj Y M * (A - z • 1) * boxProj Y M = A - z • 1 →
       0 ≤ ω (star A * (localHamiltonian Λ plaq g Y M T * A - A * localHamiltonian Λ plaq g Y M T))
+
+/-- **No local unitary operator lowers the energy.** Let the isometry `U`, for example a unitary
+operator, be localized in a finite set `Y` of links and differ from the identity only between fluxes
+`|l_e| ≤ M`, and let `h` be the local Hamiltonian of the links of `Y` and of finitely many
+plaquettes, among them all that meet `Y`. Then `ω(h) ≤ ω(U* h U)`. -/
+theorem IsLocallyStable.apply_le_conj {ω : observables E →L[ℂ] ℂ}
+    (h : IsLocallyStable Λ plaq g ω) {Y : Finset E} {M : ℕ} {T : Finset P}
+    (hT : ∀ p ∉ T, Disjoint (plaq p).2.finsuppFlow.support Y) {U : observables E}
+    (hU : star U * U = 1)
+    (hY : (U : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ)) ∈ (fluxNet (FluxConfig.finsupp E ℤ)).region Y)
+    (hM : boxProj Y M * (U - 1) * boxProj Y M = U - 1) :
+    ω (localHamiltonian Λ plaq g Y M T) ≤ ω (star U * localHamiltonian Λ plaq g Y M T * U) := by
+  have h1 := h Y M T hT U 1 hY (by rw [one_smul]; exact hM)
+  rwa [mul_sub, ← mul_assoc, ← mul_assoc, hU, one_mul, map_sub, sub_nonneg] at h1
 
 /-! ### Limits of ground states of finite volumes -/
 
@@ -290,13 +306,17 @@ theorem obeysGaussLaw_of_tendsto
         (phase (gaugePhase Λ α) s (ψ i))))
     rw [(hG i).inner_phase, (hG i).phase_apply]
 
-/-- **Local stability of the limit**: no local operator lowers the energy of a limit of ground
-states of finite volumes that exhaust the lattice. -/
-theorem isLocallyStable_of_tendsto (hF : Tendsto F l atTop)
-    (hlim : ∀ A, Tendsto (fun i ↦ vectorState (observables E) (ψ i) A) l (𝓝 (ω A)))
-    (hψ : ∀ i, IsVolumeGroundState plaq g (F i) (ψ i)) : IsLocallyStable Λ plaq g ω := by
-  classical
-  intro Y M T hT A hA hP
+variable (Λ plaq g) in
+/-- The commutator with the electric energy of the whole lattice is that with the electric energy
+of the links in `Y` and the fluxes `|l_e| ≤ M`. -/
+theorem isDiagCommutator_boxEnergy [DecidableEq E] {Y : Finset E} {M : ℕ}
+    {A : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ)}
+    (hA : A ∈ (fluxNet (FluxConfig.finsupp E ℤ)).region Y) {z : ℂ}
+    (hP : (boxProj Y M : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ)) * (A - z • 1) * boxProj Y M =
+      A - z • 1) :
+    IsDiagCommutator (hopDataFinsupp Λ plaq g).diag A
+      (mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M) * A -
+        A * mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M)) := by
   have hd : ∀ l : E →₀ ℤ, (hopDataFinsupp Λ plaq g).diag l =
       g ^ 2 / 2 * ∑ e ∈ Y, (l e : ℝ) ^ 2 +
         ∑ e ∈ l.support \ Y, g ^ 2 / 2 * (l e : ℝ) ^ 2 := fun l ↦ by
@@ -310,8 +330,22 @@ theorem isLocallyStable_of_tendsto (hF : Tendsto F l atTop)
     refine sum_congr (Finset.ext fun e ↦ ?_) fun e he ↦ by rw [h1 e (Finset.mem_sdiff.1 he).2]
     rw [Finset.mem_sdiff, Finset.mem_sdiff, Finsupp.mem_support_iff, Finsupp.mem_support_iff]
     exact and_congr_left fun he ↦ by rw [h1 e he]
-  have h1 := isDiagCommutator_of_compressed hd hd₂ (abs_boxEnergy_le g Y M) hA
-    (congrArg Subtype.val hP)
+  have h1 := isDiagCommutator_of_compressed hd hd₂ (abs_boxEnergy_le g Y M)
+    (sub_mem hA (Subalgebra.smul_mem _ (one_mem _) z)) hP
+  have h2 : ∀ K : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ),
+      K * (A - z • 1) - (A - z • 1) * K = K * A - A * K := fun K ↦ by
+    rw [mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul, sub_sub_sub_cancel_right]
+  rw [h2] at h1
+  exact h1.of_sub_smul_one
+
+/-- **Local stability of the limit**: no local operator lowers the energy of a limit of ground
+states of finite volumes that exhaust the lattice. -/
+theorem isLocallyStable_of_tendsto (hF : Tendsto F l atTop)
+    (hlim : ∀ A, Tendsto (fun i ↦ vectorState (observables E) (ψ i) A) l (𝓝 (ω A)))
+    (hψ : ∀ i, IsVolumeGroundState plaq g (F i) (ψ i)) : IsLocallyStable Λ plaq g ω := by
+  classical
+  intro Y M T hT A z hA hP
+  have h1 := isDiagCommutator_boxEnergy Λ plaq g hA (congrArg Subtype.val hP)
   set K : observables E := ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M),
     mem_quasiLocal_of_mem_region (Y := Y) _
       (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩ with hK

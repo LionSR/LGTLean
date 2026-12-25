@@ -86,6 +86,16 @@ theorem inner_of_isMul {y φ : ℓ²(X, ℂ)} (h : IsMul d y φ) :
 def IsDiagCommutator [DecidableEq X] (d : X → ℝ) (A D : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : Prop :=
   ∀ x z, kernel D x z = ((d x - d z : ℝ) : ℂ) * kernel A x z
 
+/-- Adding a multiple of the identity does not change the commutator. -/
+theorem IsDiagCommutator.of_sub_smul_one [DecidableEq X] {A D : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {z : ℂ}
+    (h : IsDiagCommutator d (A - z • 1) D) : IsDiagCommutator d A D := fun x y ↦ by
+  rw [h x y]
+  by_cases hxy : x = y
+  · rw [hxy, sub_self, Complex.ofReal_zero, zero_mul, zero_mul]
+  · have h1 : kernel (A - z • 1) x y =
+        kernel A x y - z * (lp.single 2 y (1 : ℂ) : ℓ²(X, ℂ)) x := rfl
+    rw [h1, lp.single_apply_ne 2 y _ hxy, mul_zero, sub_zero]
+
 /-- An operator with a bounded commutator with `d` maps the domain of `d` into itself,
 `d A χ = A d χ + [d, A] χ`. -/
 theorem IsDiagCommutator.apply_of_isMul [DecidableEq X] {A D : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
