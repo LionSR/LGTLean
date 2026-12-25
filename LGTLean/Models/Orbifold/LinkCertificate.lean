@@ -302,8 +302,8 @@ theorem exists_newton [Nonempty n] {κ : ℝ} (hκ : 0 < κ) :
   have hIn : ‖Complex.I • Z‖ ≤ e := by rw [norm_I_smul]; exact hZn
   have hσ : ‖sharp φ‖ ≤ 1 * ‖φ‖ := by rw [one_mul]; exact norm_sharp_le φ
   rw [map_displacement, map_recovery]
-  exact recovery_arithmetic hκ hN1 ha0 he0 zero_le_one (linkPotential_nonneg hκ.le Z) (norm_nonneg _)
-    hβ hρ h1' hσ h2 h3 (abs_apply_le φ hZn) (abs_apply_le φ hIn)
+  exact recovery_arithmetic hκ hN1 ha0 he0 zero_le_one (linkPotential_nonneg hκ.le Z)
+    (norm_nonneg _) hβ hρ h1' hσ h2 h3 (abs_apply_le φ hZn) (abs_apply_le φ hIn)
 
 /-- For `κ > 0` the link potential grows quadratically away from `SU(N)`, and the approximate
 displacement in the certificate is `displacement`. -/
