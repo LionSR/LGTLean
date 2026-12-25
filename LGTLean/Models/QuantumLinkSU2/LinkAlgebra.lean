@@ -11,7 +11,7 @@ import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 The `SU(2)` quantum link model replaces the entries of the link matrix by operators:
 `U = U⁰ 1 + i U^a τ^a`, which together with the left and right electric operators `L_a`, `R_a`
-generate the Lie algebra of `SO(5)` (`LGT.QuantumLinkSU2.IsLinkAlgebra`; Maibach, Klein and Urbach,
+generate the Lie algebra of `SO(5)` (`LGT.QuantumLinkSU2.IsLinkAlgebra`; Ludwig, Jakobs and Urbach,
 arXiv:2602.23213v3, `main.tex`, lines 244–268, together with `eq:ULR`). The relations of the source
 with the tensor `ε` are written here with cyclic indices in `Fin 3`: `ε_{a,a+1,a+2} = 1`.
 

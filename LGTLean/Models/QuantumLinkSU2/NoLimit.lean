@@ -10,7 +10,7 @@ import LGTLean.Models.SU2Lattice.CutoffSpectrum
 # `SU(2)` quantum links without the Kogut–Susskind limit
 
 The `SU(2)` quantum link model has a representation of the Lie algebra of `SO(5)` on every link and
-the Hamiltonian `H = g² ∑_e (L_e² + R_e²) + (1/g²) ∑_P Tr (U_P + U_P†)` (Maibach, Klein and Urbach,
+the Hamiltonian `H = g² ∑_e (L_e² + R_e²) + (1/g²) ∑_P Tr (U_P + U_P†)` (Ludwig, Jakobs and Urbach,
 arXiv:2602.23213v3, `main.tex`, `eq:KSH` and lines 268–270). The source expects that the
 Kogut–Susskind theory is recovered when the representation becomes large (lines 146–151), without
 naming a family of representations. This file shows that the family matters.

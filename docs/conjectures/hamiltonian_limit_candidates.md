@@ -189,7 +189,7 @@ estimated and not computed.
 
 ## Quantum link models in large representations
 
-Checked 2026-12-26 in the TeX sources; the numbers are from exact diagonalization, not from Lean.
+Checked 2026-12-25 in the TeX sources; the numbers are from exact diagonalization, not from Lean.
 
 **Wording.**
 
@@ -202,7 +202,14 @@ Checked 2026-12-26 in the TeX sources; the numbers are from exact diagonalizatio
   (lines 694-699), and the argument is a coherent-state path integral.
 * `SU(2)`: arXiv:2602.23213v3, `main.tex`, lines 146-151: after an embedding in "for instance SO(5), for which a
   finite-dimensional representation `N_r` needs then to be chosen", the target theory "is recovered either by
-  dimensional reduction or by taking the limit `N_r → ∞`". No family is named.
+  dimensional reduction or by taking the limit `N_r → ∞`". No family is named. Lines 268-277: "the `{4}`
+  representation has many interesting properties", but "its link states possess different `SU(2)` representations
+  on each of their ends marking the representation as decidedly non-Wilson-like"; the `{5}` is used since "it
+  offers the advantage of containing only states that have the same `SU(2)` representation on either end of a
+  link, a universal feature of Wilson theories". So `L² = R²` is a remark on the choice of the `{5}` and not a
+  condition for `N_r → ∞`. Line 1154: "it appears promising and interesting to also investigate larger
+  representations of SO(5)".
+* hep-lat/0012014 has no such condition for `SU(2)` from `SO(5)`: its representations are those of `SU(2N)`.
 
 **`U(1)` is done.** `LGT.SpinGauge.isBigO_eigenvalue_sub` (`Examples/SpinGaugeLimit.lean`) proves for integer
 spin `ℓ`, on every finite lattice and with Gauss's law, that every level converges with an error `O(1/ℓ²)`, with
@@ -218,8 +225,8 @@ explicit constants. So the rate is `1/S²` for fixed coupling and not `1/S`. Fer
 * Every other family with highest weight `(n+k, k)`, `k > 0` fixed, among them the spinor 4 and the
   adjoint 10: the states have `j_L + j_R ≥ k`, so every link has a positive electric energy. For large `n`
   the link is the Kogut–Susskind link with a static charge of spin `k`. Since the vacuum of the
-  Kogut–Susskind theory without fluxes has energy zero, the levels cannot agree at strong coupling, for any
-  normalization of `U`. So "`N_r → ∞`" is false without a condition on the family.
+  Kogut–Susskind theory without fluxes has energy zero, the levels cannot agree at every coupling, for any
+  normalization of `U` that does not depend on `g`. So "`N_r → ∞`" is false without a condition on the family.
 
 One plaquette with four links and Gauss's law, `H = (g²/2) ∑ (L² + R²) - (1/g²) Re Tr U_P`, `g² = 1`:
 
@@ -235,10 +242,29 @@ For `n = 1, 2` the full diagonalization agrees with the tridiagonal matrix from 
 shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for the first three levels, up to
 `n = 64`.
 
-**Statement to prove.** On a finite lattice whose plaquettes pass at most once through every link, with links in
-the symmetric representation of rank `n` and `U` divided by `√(n(n+3))`, every level with Gauss's law
-converges to that of the `SU(2)` Kogut–Susskind Hamiltonian with an error `O(1/n²)`. The proof is that of
-`U(1)`: the cutoff theorem and a relative bound of the form by the electric energy.
+**In Lean** (`Models/QuantumLinkSU2/`, 2026-12-25).
+
+* *No limit without a condition* (`NoLimit.lean`). In an irreducible representation of the link algebra in which
+  `L² ≠ R²`, no state is without flux, so `L² + R² ≥ 3/4` (`IsLinkAlgebra.le_inner_electric_of_ne`; the proof
+  uses the relations only, no branching rules). On a finite lattice with at least one link, for every sequence of
+  such representations and all subspaces `K_n ≠ 0`, for example the gauge-invariant states, the lowest energies
+  do not converge at every coupling to that of the Kogut–Susskind Hamiltonian
+  (`not_forall_tendsto_groundEnergy_of_isAsymmetric`). This holds for **any** magnetic term, so for any
+  normalization of `U` that depends on the representation and not on `g`. Two couplings are enough
+  (`defect_le`): `(3/4)|E|(g⁴ - g'⁴) - 8|P| ≤ g² |error(g)| + g'² |error(g')|`.
+  Not covered: a normalization that depends on `g`, and an additive constant proportional to `g²`.
+* *An explicit family* (`SymmetricPower.lean`): the symmetric powers of the spinor representation, with the 4 for
+  `N = 1` and the 10 for `N = 2` and dimensions that grow without bound
+  (`not_forall_tendsto_groundEnergy_rishonRep`). That their gauge-invariant states on a plaquette are not zero is a
+  hypothesis in Lean; it is seen in the table for the 4 and the 10.
+* *The symmetric family has the limit* (`SymmetricLimit.lean`): on a finite lattice, for closed paths that use no
+  link twice, every level with Gauss's law and any static charges converges with an error `O(1/n²)`, with an
+  explicit constant (`abs_symmetricLevel_sub_le`, `isBigO_symmetricLevel_sub`).
+* *The matrix elements are those of a representation* (`SymmetricRepresentation.lean`): with the factor above and
+  `√(n(n+3))`, all relations of the link algebra hold and the operators are symmetric
+  (`hasLinkRelations_symmetric`, `isAdjoint_symmetricU`, `isAdjoint_electric_symmetric`). That this is the
+  representation with highest weight `(n, 0)` follows from its dimension and the classification, which is not in
+  Lean.
 
 For `SU(N)` with rectangular tableaux of `n` columns the restriction to `U(N) × U(N)` is again a cutoff of
 `L²(U(N))` with multiplicity one. The matrix elements were not computed, except for `N = 1`, which is the spin

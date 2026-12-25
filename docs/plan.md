@@ -2731,5 +2731,14 @@ level of the Kogut–Susskind Hamiltonian (`LGT.TransferMatrix.tendsto_transferE
 arXiv:2611.11534. To be moved to QICLean: `Models/TransferMatrix/TranslationModulus.lean` and
 `Models/TransferMatrix/TranslateMean.lean`. Left: other temporal weights, `U(1)`, a rate, matter.
 
+**`SU(2)` quantum links in large representations** (`Models/QuantumLinkSU2/`). The link algebra is that of
+arXiv:2602.23213v3 (`SO(5)`). For irreducible representations with `L² ≠ R²` the lowest energies do not converge
+to those of the Kogut–Susskind Hamiltonian, for any magnetic term
+(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`); for the symmetric family every level
+converges with an error `O(1/n²)` (`LGT.QuantumLinkSU2.isBigO_symmetricLevel_sub`), and its operators satisfy the
+relations of the link algebra (`LGT.QuantumLinkSU2.hasLinkRelations_symmetric`). To be moved to QICLean:
+`Net/MultiplierFormBound.lean` and `Models/QuantumLinkSU2/AngularMomentum.lean`. Left: the classification of the
+representations, `SU(N)` from `SU(2N)`, matter.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.
