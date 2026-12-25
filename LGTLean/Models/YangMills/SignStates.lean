@@ -311,8 +311,7 @@ theorem signIsometry_mem_flatSubspace (hq : ∀ v ν, τ v (bm ν) = q v ν • 
     signIsometry κ Λ σ q ψ ∈ flatSubspace h b bm plaq := fun p ↦ by
   have h1 := (covers_signProduct (h := h) (b := b) (bm := bm) (τ := τ)
     (plaq p).2).extendL2_signIsometry (Λ := Λ) (σ := σ) (q := q) (C := 1) (C' := 1)
-    (matterAlg_basis hq) (fun v ↦ by rw [vertexSign_pathBits, Bool.xor_self])
-    (isL2Bounded_signProduct _) .one ψ
+    (matterAlg_basis hq) (fun v ↦ by rw [vertexSign_pathBits, Bool.xor_self]) (isL2Bounded_signProduct _) .one ψ
   rw [extendL2_eq_of_toL2 (T := 1) .one fun _ ↦ rfl] at h1
   exact h1
 

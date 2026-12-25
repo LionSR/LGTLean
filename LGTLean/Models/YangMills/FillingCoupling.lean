@@ -384,7 +384,7 @@ theorem IsLinkBasis.isFillingPerturbation_cutoff [Finite V] [DecidableEq κ] [De
       (pos_of_mul_pos_left (hΔ.trans_le (ha e)) hc.le).le)
   · simpa using hΔ.le
   · exact mulVec_clusterStep (fixesVacuum_cutoffGauge Λ hs hT (o := ⟨o, ho⟩)
-      (fun k hk ↦ (hev0 k).1 hk ▸ hb.vacuum) hev0 g)
+      (fun k hk ↦ (hev0 k).1 hk ▸ hb.vacuum) hev0 g) ExchangeFactor.isPreservedBy_trivial
       (fun e j j' hjj ↦ congrArg (a e * ·) (ev_eq_of_cutoffGauge_ne_zero Λ hs hT hjj))
       (Commute.sum_right _ _ _ fun p _ ↦
         ((commute_cutoffGauge_cutoffLoop Λ hs hF g _).smul_right _).add_right
@@ -429,7 +429,8 @@ theorem IsLinkBasis.exists_cutoff_groundVector_of_vacuumLinks [DecidableEq ι]
     (fun k hk ↦ (hev0 k).1 hk ▸ hb.vacuum) hev0 g
   rw [Matrix.mulVec_smul]
   congr 1
-  have h1 := (commute_ofMatrix_piKronecker_creation hw (hf g)).exp_right
+  have h1 := (commute_ofMatrix_piKronecker_creation hw ExchangeFactor.isPreservedBy_trivial
+    (hf g)).exp_right
   have h2 := congrArg (fun A : L1 (Config fun _ : E ↦ s) →L[ℂ] L1 (Config fun _ : E ↦ s) ↦
     A (ket fun _ : E ↦ (⟨o, ho⟩ : s))) h1.eq
   simp only [mul_apply_eq_comp, ofMatrix_piKronecker_vacuum hw] at h2

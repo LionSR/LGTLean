@@ -191,11 +191,11 @@ There is no condition of strong coupling or heavy fermions; the two properties o
 
 - `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`: the area law from a gap on the gauge-invariant states of one parity sector and `P(ev(k_e) > ε) ≤ 1/4` for every link.
 - `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap_of_hasSign`: the same from a gap on all gauge-invariant states. Such a ground state lies in one parity sector (`exists_mem_paritySector`), so that this gap implies the other.
-- `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`: `SU(N)` for every `N ≥ 2`, any `g ≠ 0`, any bounded masses and hopping amplitudes.
+- `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`: `SU(N)` for every `N ≥ 2`, any `g ≠ 0`, any bounded masses and hopping amplitudes, from a gap on all gauge-invariant states; `exists_lightFermions_areaLaw_specialUnitary_of_sector_gap`: the same from a gap on one parity sector.
 
 **Both properties of `Ψ`, the gap and the bound of the electric energy, are hypotheses here too.**
 
-*Which parity.* Every link has two ends, so the number of the fermions modulo two is conserved on every connected component of the lattice. The sector (`paritySector`) fixes it by signs `σ_v`: the product of the parities over a set of vertices that no link leaves is that of the `σ_v` (`prod_eq_of_mem_paritySector`). The lattice `squareLinks L` has two components, the last corner, which has no link, and all other vertices.
+*Which parity.* Every link has two ends, so the number of the fermions modulo two is conserved on every connected component of the lattice. The sector (`paritySector`) fixes it by signs `σ_v`: the product of the parities over a set of vertices that no link leaves is that of the `σ_v` (`prod_eq_of_mem_paritySector`). The lattice `squareLinks L` has two components, the last corner, which has no link, and all other vertices. For a group with a parity element, such as `SU(N)` with `N` even, the Gauss law fixes the sector (`physicalSubspace_le_paritySector`, `Models/YangMills/ParitySectorGauss.lean`), and a gap on the sector of a nonzero state is one on all gauge-invariant states. For odd `N` there are gauge-invariant states of both parities, and the gap on one sector is the weaker hypothesis. On a torus two more conditions would be needed: there the closed sets of links are not sums of plaquettes, and the `ℤ₂` flux around the two cycles is free.
 
 *The argument.*
 

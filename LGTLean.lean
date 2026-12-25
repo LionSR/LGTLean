@@ -267,6 +267,7 @@ import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.CentralParity
 import LGTLean.Gauge.ChargeDistance
+import LGTLean.Gauge.ClosedPathLinks
 import LGTLean.Gauge.Conj
 import LGTLean.Gauge.Contraction
 import LGTLean.Gauge.ContractionSign
@@ -674,6 +675,7 @@ import LGTLean.Models.YangMills.GaugeAlgebraSectors
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
+import LGTLean.Models.YangMills.GaugeProductSymmetry
 import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaussLaw
@@ -709,6 +711,7 @@ import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
+import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
@@ -1557,6 +1560,7 @@ import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState
+import LGTLean.Reduction.ProductSymmetry
 import LGTLean.Reduction.ProductVacuum.Analytic
 import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
