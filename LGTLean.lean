@@ -849,6 +849,7 @@ import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OperatorFlow
+import LGTLean.Net.OrbitAverage
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
@@ -1128,6 +1129,7 @@ import LGTLean.Realization.FermionRing
 import LGTLean.Realization.FermionScreening
 import LGTLean.Realization.FermionVariation
 import LGTLean.Realization.FibreOperator
+import LGTLean.Realization.FiniteDisplacement
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
 import LGTLean.Realization.FluxLink

@@ -36,6 +36,8 @@ This file mentions no gauge field; it is stated with the representations of
 
 * `LGT.RepFunctions.exists_isOneParameter_of_tendsto` — tangent directions of a compact group
   generate one-parameter groups.
+* `LGT.RepFunctions.exists_forall_mem_of_isOneParameter` — the statement for the balls of a length
+  on the group.
 * `LGT.RepFunctions.eventually_norm_sub_le` — the elements near the identity move `f` by at most
   `ε q(f)`.
 * `LGT.RepFunctions.exists_openSubgroup_norm_sub_le`.
@@ -159,6 +161,111 @@ variable {M : Type*} [NormedAddCommGroup M] [NormedSpace ℂ M]
 def smallMotions (L : G →* Module.End ℂ M) (q : M → ℝ) (r : ℝ) : Set G :=
   {g | ∀ f, ‖L g f - f‖ ≤ r * q f}
 
+section Balls
+
+variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **A neighbourhood of the identity lies in the ball of radius one**, for every family of sets
+`B r` that behaves like the balls of a length on the group, if the one-parameter groups move at most
+with the speed `K ‖X‖`. -/
+theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
+    (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {B : ℝ → Set G} (hmono : Monotone B)
+    (hmul : ∀ {r s : ℝ} {g h : G}, g ∈ B r → h ∈ B s → g * h ∈ B (r + s))
+    (hclosed : IsClosed {p : ℝ × G | p.2 ∈ B p.1}) (hker : ∀ g, D g = 1 → g ∈ B 0) {K : ℝ}
+    (hK : 0 ≤ K) (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ, γ s ∈ B (K * |s| * ‖X‖)) :
+    ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ B 1 := by
+  by_contra! hcon
+  choose g hg hgn using fun k : ℕ ↦ hcon (1 / ((k : ℝ) + 1)) (by positivity)
+  set C := 2 * (K + 1) with hC
+  have hC0 : 0 < C := by positivity
+  -- the compact set of small motions
+  let S : Set (ℝ × G) := {p | p.1 ∈ Set.Icc (0 : ℝ) 1 ∧ p.2 ∈ B p.1}
+  have hS : IsCompact S := by
+    refine (isCompact_Icc.prod isCompact_univ).of_isClosed_subset ?_ fun p hp ↦ ⟨hp.1, trivial⟩
+    have h1 : IsClosed ((Prod.fst : ℝ × G → ℝ) ⁻¹' Set.Icc 0 1) :=
+      isClosed_Icc.preimage continuous_fst
+    exact h1.inter hclosed
+  have h01 : ((0 : ℝ), (1 : G)) ∈ S :=
+    ⟨⟨le_rfl, zero_le_one⟩, hker _ (map_one D)⟩
+  let J : ℕ → ℝ × G → ℝ := fun k p ↦ C * ‖D (p.2⁻¹ * g k) - 1‖ + p.1
+  have hJ : ∀ k, Continuous (J k) := fun k ↦
+    (continuous_const.mul ((hD.comp ((continuous_snd.inv).mul continuous_const)).sub
+      continuous_const).norm).add continuous_fst
+  choose p hpS hpmin using fun k ↦ hS.exists_isMinOn ⟨_, h01⟩ (hJ k).continuousOn
+  let u : ℕ → G := fun k ↦ (p k).2⁻¹ * g k
+  let a : ℕ → ℝ := fun k ↦ ‖D (u k) - 1‖
+  have hle : ∀ k, C * a k + (p k).1 ≤ C * (1 / ((k : ℝ) + 1)) := fun k ↦ by
+    have h1 : J k (p k) ≤ J k (0, 1) := hpmin k h01
+    simp only [J, inv_one, one_mul, add_zero] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_left (hg k).le hC0.le)
+  have hlim : Tendsto (fun k : ℕ ↦ C * (1 / ((k : ℝ) + 1))) atTop (𝓝 0) := by
+    simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
+  have hr0 : Tendsto (fun k ↦ (p k).1) atTop (𝓝 0) :=
+    squeeze_zero (fun k ↦ (hpS k).1.1) (fun k ↦ by
+      have := hle k
+      have : 0 ≤ C * a k := mul_nonneg hC0.le (norm_nonneg _)
+      linarith) hlim
+  have ha0 : Tendsto a atTop (𝓝 0) := by
+    refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ ?_)
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    have h1 := hle k
+    have h2 := (hpS k).1.1
+    exact le_of_mul_le_mul_left (by linarith) hC0
+  have ha : ∀ k, 0 < a k := fun k ↦ by
+    refine (norm_nonneg _).lt_of_ne' fun h ↦ hgn k ?_
+    have h1 : D (u k) = 1 := sub_eq_zero.1 (norm_eq_zero.1 h)
+    have h2 := hmul (hpS k).2 (hker _ h1)
+    rw [show (p k).2 * u k = g k from mul_inv_cancel_left _ _, add_zero] at h2
+    exact hmono (hpS k).1.2 h2
+  -- the direction of the rest
+  have hYs : ∀ k, (a k)⁻¹ • (D (u k) - 1) ∈ Metric.sphere (0 : Matrix n n ℂ) 1 := fun k ↦ by
+    rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, Real.norm_of_nonneg (ha k).le]
+    exact inv_mul_cancel₀ (ha k).ne'
+  obtain ⟨Y, hY, φ, hφ, hlimY⟩ := (isCompact_sphere (0 : Matrix n n ℂ) 1).tendsto_subseq hYs
+  have ha' : Tendsto (a ∘ φ) atTop (𝓝 0) := ha0.comp hφ.tendsto_atTop
+  obtain ⟨γ, hγ⟩ := exists_isOneParameter_of_tendsto hD hU (u := u ∘ φ) (δ := a ∘ φ)
+    (fun k ↦ ha _) ha' hlimY
+  have hX : ‖-Complex.I • Y‖ = 1 := by
+    rw [norm_smul, mem_sphere_zero_iff_norm.1 hY]
+    simp
+  have h1 := (hlimY.sub (tendsto_inv_smul_exp_sub_one Y (fun k ↦ ha (φ k)) ha')).norm
+  rw [sub_self, norm_zero] at h1
+  have h2 : Tendsto (fun k ↦ (p (φ k)).1 + K * a (φ k)) atTop (𝓝 0) := by
+    simpa using (hr0.comp hφ.tendsto_atTop).add (ha'.const_mul K)
+  obtain ⟨k, hk1, hk2⟩ := ((h1.eventually_lt_const (show (0 : ℝ) < 1 / 2 by norm_num)).and
+    (h2.eventually_lt_const zero_lt_one)).exists
+  set j := φ k
+  -- a step along the one-parameter group lowers the functional
+  have hmem : ((p j).1 + K * a j, (p j).2 * γ (a j)) ∈ S := by
+    refine ⟨⟨add_nonneg (hpS j).1.1 (mul_nonneg hK (ha j).le), hk2.le⟩, ?_⟩
+    have h3 := hflow _ _ hγ (a j)
+    rw [hX, mul_one, abs_of_pos (ha j)] at h3
+    exact hmul (hpS j).2 h3
+  have h3 : J j (p j) ≤ J j ((p j).1 + K * a j, (p j).2 * γ (a j)) := hpmin j hmem
+  have h4 : D (γ (a j)) = exp (a j • Y) := by
+    rw [hγ.apply, smul_smul, mul_neg, mul_assoc, Complex.I_mul_I, mul_neg_one, neg_neg,
+      Complex.coe_smul]
+  have h5 : ‖D (((p j).2 * γ (a j))⁻¹ * g j) - 1‖ ≤ a j * (1 / 2) := by
+    have h6 : D (((p j).2 * γ (a j))⁻¹ * g j) - 1 =
+        D (γ (a j))⁻¹ * (D (u j) - D (γ (a j))) := by
+      rw [mul_sub, ← map_mul, ← map_mul, inv_mul_cancel, map_one, _root_.mul_inv_rev, mul_assoc]
+    rw [h6]
+    refine (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
+      (norm_le_one_of_mem_unitaryGroup (hU _))).trans ?_)
+    have h7 : ‖D (u j) - exp (a j • Y)‖ =
+        a j * ‖(a j)⁻¹ • (D (u j) - 1) - (a j)⁻¹ • (exp (a j • Y) - 1)‖ := by
+      rw [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
+        Real.norm_of_nonneg (ha j).le, mul_inv_cancel_left₀ (ha j).ne']
+    rw [h4, h7]
+    exact mul_le_mul_of_nonneg_left hk1.le (ha j).le
+  have h6 : C * a j + (p j).1 ≤ C * (a j * (1 / 2)) + ((p j).1 + K * a j) :=
+    h3.trans (add_le_add_left (mul_le_mul_of_nonneg_left h5 hC0.le) _)
+  rw [hC] at h6
+  nlinarith [ha j]
+
+end Balls
+
 section Motions
 
 variable {L : G →* Module.End ℂ M} {q : M → ℝ} (hq : ∀ f, 0 ≤ q f) (hL : ∀ g f, ‖L g f‖ = ‖f‖)
@@ -189,6 +296,17 @@ theorem inv_mem_smallMotions {r : ℝ} {g : G} (hg : g ∈ smallMotions L q r) :
 
 variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
 
+omit [CompactSpace G] [IsTopologicalGroup G] in
+theorem isClosed_smallMotions (hLc : ∀ f, Continuous fun g ↦ L g f) :
+    IsClosed {p : ℝ × G | p.2 ∈ smallMotions L q p.1} := by
+  have h : {p : ℝ × G | p.2 ∈ smallMotions L q p.1} =
+      ⋂ f, {p : ℝ × G | ‖L p.2 f - f‖ ≤ p.1 * q f} := by
+    ext p
+    simp [smallMotions]
+  rw [h]
+  exact isClosed_iInter fun f ↦ isClosed_le
+    ((((hLc f).comp continuous_snd).sub continuous_const).norm) (continuous_fst.mul_const _)
+
 open scoped Matrix.Norms.L2Operator in
 include hq hL in
 /-- **A neighbourhood of the identity moves every vector `f` by at most `q(f)`**, if the
@@ -197,103 +315,10 @@ theorem exists_forall_mem_smallMotions (hD : Continuous D) (hU : ∀ g, D g ∈ 
     (hLc : ∀ f, Continuous fun g ↦ L g f) (hker : ∀ g, D g = 1 → L g = 1) {K : ℝ} (hK : 0 ≤ K)
     (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ,
       γ s ∈ smallMotions L q (K * |s| * ‖X‖)) :
-    ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ smallMotions L q 1 := by
-  by_contra! hcon
-  choose g hg hgn using fun k : ℕ ↦ hcon (1 / ((k : ℝ) + 1)) (by positivity)
-  set C := 2 * (K + 1) with hC
-  have hC0 : 0 < C := by positivity
-  -- the compact set of small motions
-  let S : Set (ℝ × G) := {p | p.1 ∈ Set.Icc (0 : ℝ) 1 ∧ p.2 ∈ smallMotions L q p.1}
-  have hS : IsCompact S := by
-    refine (isCompact_Icc.prod isCompact_univ).of_isClosed_subset ?_ fun p hp ↦ ⟨hp.1, trivial⟩
-    have h1 : IsClosed ((Prod.fst : ℝ × G → ℝ) ⁻¹' Set.Icc 0 1) :=
-      isClosed_Icc.preimage continuous_fst
-    refine h1.inter (s₂ := {p : ℝ × G | p.2 ∈ smallMotions L q p.1}) ?_
-    have h2 : {p : ℝ × G | p.2 ∈ smallMotions L q p.1} =
-        ⋂ f, {p : ℝ × G | ‖L p.2 f - f‖ ≤ p.1 * q f} := by
-      ext p
-      simp [smallMotions]
-    rw [h2]
-    exact isClosed_iInter fun f ↦ isClosed_le
-      ((((hLc f).comp continuous_snd).sub continuous_const).norm) (continuous_fst.mul_const _)
-  have h01 : ((0 : ℝ), (1 : G)) ∈ S :=
-    ⟨⟨le_rfl, zero_le_one⟩, mem_smallMotions_zero (map_one L)⟩
-  let J : ℕ → ℝ × G → ℝ := fun k p ↦ C * ‖D (p.2⁻¹ * g k) - 1‖ + p.1
-  have hJ : ∀ k, Continuous (J k) := fun k ↦
-    (continuous_const.mul ((hD.comp ((continuous_snd.inv).mul continuous_const)).sub
-      continuous_const).norm).add continuous_fst
-  choose p hpS hpmin using fun k ↦ hS.exists_isMinOn ⟨_, h01⟩ (hJ k).continuousOn
-  let u : ℕ → G := fun k ↦ (p k).2⁻¹ * g k
-  let a : ℕ → ℝ := fun k ↦ ‖D (u k) - 1‖
-  have hle : ∀ k, C * a k + (p k).1 ≤ C * (1 / ((k : ℝ) + 1)) := fun k ↦ by
-    have h1 : J k (p k) ≤ J k (0, 1) := hpmin k h01
-    simp only [J, inv_one, one_mul, add_zero] at h1
-    exact h1.trans (mul_le_mul_of_nonneg_left (hg k).le hC0.le)
-  have hlim : Tendsto (fun k : ℕ ↦ C * (1 / ((k : ℝ) + 1))) atTop (𝓝 0) := by
-    simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
-  have hr0 : Tendsto (fun k ↦ (p k).1) atTop (𝓝 0) :=
-    squeeze_zero (fun k ↦ (hpS k).1.1) (fun k ↦ by
-      have := hle k
-      have : 0 ≤ C * a k := mul_nonneg hC0.le (norm_nonneg _)
-      linarith) hlim
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ ?_)
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    have h1 := hle k
-    have h2 := (hpS k).1.1
-    exact le_of_mul_le_mul_left (by linarith) hC0
-  have ha : ∀ k, 0 < a k := fun k ↦ by
-    refine (norm_nonneg _).lt_of_ne' fun h ↦ hgn k ?_
-    have h1 : D (u k) = 1 := sub_eq_zero.1 (norm_eq_zero.1 h)
-    have h2 := mul_mem_smallMotions hL (hpS k).2
-      (mem_smallMotions_zero (q := q) (hker _ h1))
-    rw [show (p k).2 * u k = g k from mul_inv_cancel_left _ _, add_zero] at h2
-    exact smallMotions_mono hq (hpS k).1.2 h2
-  -- the direction of the rest
-  have hYs : ∀ k, (a k)⁻¹ • (D (u k) - 1) ∈ Metric.sphere (0 : Matrix n n ℂ) 1 := fun k ↦ by
-    rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, Real.norm_of_nonneg (ha k).le]
-    exact inv_mul_cancel₀ (ha k).ne'
-  obtain ⟨Y, hY, φ, hφ, hlimY⟩ := (isCompact_sphere (0 : Matrix n n ℂ) 1).tendsto_subseq hYs
-  have ha' : Tendsto (a ∘ φ) atTop (𝓝 0) := ha0.comp hφ.tendsto_atTop
-  obtain ⟨γ, hγ⟩ := exists_isOneParameter_of_tendsto hD hU (u := u ∘ φ) (δ := a ∘ φ)
-    (fun k ↦ ha _) ha' hlimY
-  have hX : ‖-Complex.I • Y‖ = 1 := by
-    rw [norm_smul, mem_sphere_zero_iff_norm.1 hY]
-    simp
-  have h1 := (hlimY.sub (tendsto_inv_smul_exp_sub_one Y (fun k ↦ ha (φ k)) ha')).norm
-  rw [sub_self, norm_zero] at h1
-  have h2 : Tendsto (fun k ↦ (p (φ k)).1 + K * a (φ k)) atTop (𝓝 0) := by
-    simpa using (hr0.comp hφ.tendsto_atTop).add (ha'.const_mul K)
-  obtain ⟨k, hk1, hk2⟩ := ((h1.eventually_lt_const (show (0 : ℝ) < 1 / 2 by norm_num)).and
-    (h2.eventually_lt_const zero_lt_one)).exists
-  set j := φ k
-  -- a step along the one-parameter group lowers the functional
-  have hmem : ((p j).1 + K * a j, (p j).2 * γ (a j)) ∈ S := by
-    refine ⟨⟨add_nonneg (hpS j).1.1 (mul_nonneg hK (ha j).le), hk2.le⟩, ?_⟩
-    have h3 := hflow _ _ hγ (a j)
-    rw [hX, mul_one, abs_of_pos (ha j)] at h3
-    exact mul_mem_smallMotions hL (hpS j).2 h3
-  have h3 : J j (p j) ≤ J j ((p j).1 + K * a j, (p j).2 * γ (a j)) := hpmin j hmem
-  have h4 : D (γ (a j)) = exp (a j • Y) := by
-    rw [hγ.apply, smul_smul, mul_neg, mul_assoc, Complex.I_mul_I, mul_neg_one, neg_neg,
-      Complex.coe_smul]
-  have h5 : ‖D (((p j).2 * γ (a j))⁻¹ * g j) - 1‖ ≤ a j * (1 / 2) := by
-    have h6 : D (((p j).2 * γ (a j))⁻¹ * g j) - 1 =
-        D (γ (a j))⁻¹ * (D (u j) - D (γ (a j))) := by
-      rw [mul_sub, ← map_mul, ← map_mul, inv_mul_cancel, map_one, _root_.mul_inv_rev, mul_assoc]
-    rw [h6]
-    refine (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
-      (norm_le_one_of_mem_unitaryGroup (hU _))).trans ?_)
-    have h7 : ‖D (u j) - exp (a j • Y)‖ =
-        a j * ‖(a j)⁻¹ • (D (u j) - 1) - (a j)⁻¹ • (exp (a j • Y) - 1)‖ := by
-      rw [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
-        Real.norm_of_nonneg (ha j).le, mul_inv_cancel_left₀ (ha j).ne']
-    rw [h4, h7]
-    exact mul_le_mul_of_nonneg_left hk1.le (ha j).le
-  have h6 : C * a j + (p j).1 ≤ C * (a j * (1 / 2)) + ((p j).1 + K * a j) :=
-    h3.trans (add_le_add_left (mul_le_mul_of_nonneg_left h5 hC0.le) _)
-  rw [hC] at h6
-  nlinarith [ha j]
+    ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ smallMotions L q 1 :=
+  exists_forall_mem_of_isOneParameter hD hU (fun _ _ h ↦ smallMotions_mono hq h)
+    (mul_mem_smallMotions hL) (isClosed_smallMotions hLc)
+    (fun g hg ↦ mem_smallMotions_zero (hker g hg)) hK hflow
 
 open scoped Matrix.Norms.L2Operator in
 include hq hL in
