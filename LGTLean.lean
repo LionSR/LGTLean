@@ -22,6 +22,7 @@ import LGTLean.Examples.OneLink.ChargeSlope
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.CriticalLine
 import LGTLean.Examples.OneLink.Defs
+import LGTLean.Examples.OneLink.DetCondition
 import LGTLean.Examples.OneLink.DiscretePainleve
 import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
