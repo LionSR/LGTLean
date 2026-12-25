@@ -44,6 +44,7 @@ import LGTLean.Examples.OneLink.LimitCoeff
 import LGTLean.Examples.OneLink.MeanFieldParam
 import LGTLean.Examples.OneLink.MeanFieldSaddle
 import LGTLean.Examples.OneLink.MeanFieldSolve
+import LGTLean.Examples.OneLink.OneLinkZeros
 import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.PolyakovLattice
 import LGTLean.Examples.OneLink.Scaling

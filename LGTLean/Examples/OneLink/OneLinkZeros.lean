@@ -33,36 +33,38 @@ namespace LGT.OneLink
 /-! ### Power series at a complex point -/
 
 /-- The value at a complex point of a power series. -/
-noncomputable def evalC (f : ℝ⟦X⟧) (z : ℂ) : ℂ := ∑' n, (coeff n f : ℂ) * z ^ n
+noncomputable def evalC (f : ℝ⟦X⟧) (z : ℂ) : ℂ := ∑' n, ((coeff n f : ℝ) : ℂ) * z ^ n
 
 private theorem summable_norm_evalC {f : ℝ⟦X⟧} (hf : f ∈ entire) (z : ℂ) :
-    Summable fun n ↦ ‖(coeff n f : ℂ) * z ^ n‖ :=
+    Summable fun n ↦ ‖((coeff n f : ℝ) : ℂ) * z ^ n‖ :=
   (hf ‖z‖).congr fun n ↦ by simp
+
+theorem evalC_add {f g : ℝ⟦X⟧} (hf : f ∈ entire) (hg : g ∈ entire) (z : ℂ) :
+    evalC (f + g) z = evalC f z + evalC g z := by
+  simp only [evalC, map_add, Complex.ofReal_add, add_mul]
+  exact (summable_norm_evalC hf z).of_norm.tsum_add (summable_norm_evalC hg z).of_norm
+
+theorem evalC_mul {f g : ℝ⟦X⟧} (hf : f ∈ entire) (hg : g ∈ entire) (z : ℂ) :
+    evalC (f * g) z = evalC f z * evalC g z := by
+  rw [evalC, evalC, evalC, tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
+    (summable_norm_evalC hf z) (summable_norm_evalC hg z)]
+  refine tsum_congr fun m ↦ ?_
+  rw [coeff_mul, Complex.ofReal_sum, sum_mul]
+  refine sum_congr rfl fun p hp ↦ ?_
+  rw [← mem_antidiagonal.mp hp, pow_add]
+  push_cast; ring
 
 /-- Evaluation at a complex point, as a ring homomorphism. -/
 noncomputable def evalCHom (z : ℂ) : entire →+* ℂ where
   toFun f := evalC f z
   map_one' := by
+    change evalC 1 z = 1
     rw [evalC, tsum_eq_single 0 fun m hm ↦ by simp [coeff_one, hm]]; simp
-  map_zero' := by simp [evalC]
-  map_add' f g := by
-    simp only [evalC, Subring.coe_add, map_add, Complex.ofReal_add, add_mul]
-    exact (summable_norm_evalC f.2 z).of_norm.tsum_add (summable_norm_evalC g.2 z).of_norm
-  map_mul' f g := by
-    simp only [evalC]
-    rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm (summable_norm_evalC f.2 z)
-      (summable_norm_evalC g.2 z)]
-    refine tsum_congr fun m ↦ ?_
-    rw [Subring.coe_mul, coeff_mul, Complex.ofReal_sum, sum_mul]
-    refine sum_congr rfl fun p hp ↦ ?_
-    rw [← mem_antidiagonal.mp hp, pow_add]
-    push_cast; ring
-
-theorem evalC_mul {f g : ℝ⟦X⟧} (hf : f ∈ entire) (hg : g ∈ entire) (z : ℂ) :
-    evalC (f * g) z = evalC f z * evalC g z := map_mul (evalCHom z) ⟨f, hf⟩ ⟨g, hg⟩
-
-theorem evalC_add {f g : ℝ⟦X⟧} (hf : f ∈ entire) (hg : g ∈ entire) (z : ℂ) :
-    evalC (f + g) z = evalC f z + evalC g z := map_add (evalCHom z) ⟨f, hf⟩ ⟨g, hg⟩
+  map_zero' := by
+    change evalC 0 z = 0
+    simp [evalC]
+  map_add' f g := evalC_add f.2 g.2 z
+  map_mul' f g := evalC_mul f.2 g.2 z
 
 theorem evalC_X_pow (n : ℕ) (z : ℂ) : evalC (X ^ n) z = z ^ n := by
   rw [evalC, tsum_eq_single n fun m hm ↦ by simp [coeff_X_pow, hm]]; simp
@@ -95,7 +97,7 @@ theorem besselI_zero_right (k : ℤ) : besselI k 0 = if k = 0 then 1 else 0 := b
       rw [evalC, tsum_eq_single 0 fun m hm ↦ by simp [hm]]
       simp [bessel, rfac]
     simp [besselI, this]
-  · simp [besselI, zero_zpow _ h]
+  · simp [besselI, _root_.zero_zpow _ h]
 
 theorem besselI_neg (k : ℤ) (x : ℂ) : besselI (-k) x = besselI k x := by
   rcases eq_or_ne x 0 with rfl | hx
@@ -105,7 +107,7 @@ theorem besselI_neg (k : ℤ) (x : ℂ) : besselI (-k) x = besselI k x := by
     rw [besselI, besselI, bessel_neg, evalC_mul (pow_mem X_mem_entire n) (bessel_mem_entire _),
       evalC_X_pow, ← mul_assoc]
     congr 1
-    rw [zpow_neg, zpow_natCast, ← pow_mul, two_mul, pow_add, inv_mul_cancel_left₀ (pow_ne_zero _ hx')]
+    rw [_root_.zpow_neg, zpow_natCast, ← pow_mul, two_mul, pow_add, inv_mul_cancel_left₀ (pow_ne_zero _ hx')]
   obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
   · exact key n
   · rw [neg_neg, key n]
@@ -152,11 +154,11 @@ theorem besselI_zero_one {x : ℂ} (hx : x ≠ 0) : ¬ (besselI 0 x = 0 ∧ bess
   -- the series is dominated by its first term
   have hs := (summable_norm_evalC (bessel_mem_entire n) z)
   rw [evalC, hs.of_norm.tsum_eq_zero_add] at h2
-  have e0 : (coeff 0 (bessel n) : ℂ) * z ^ 0 = ((n ! : ℝ)⁻¹ : ℝ) := by
+  have e0 : ((coeff 0 (bessel n) : ℝ) : ℂ) * z ^ 0 = ((n ! : ℝ)⁻¹ : ℝ) := by
     simp [bessel, rfac]
   rw [e0] at h2
   have hn0 : (0 : ℝ) < n ! := by positivity
-  have hle : ∀ m : ℕ, ‖(coeff (m + 1) (bessel n) : ℂ) * z ^ (m + 1)‖ ≤
+  have hle : ∀ m : ℕ, ‖((coeff (m + 1) (bessel n) : ℝ) : ℂ) * z ^ (m + 1)‖ ≤
       ((n + 1) * (n ! : ℝ))⁻¹ * (‖z‖ ^ (m + 1) / (m + 1)!) := by
     intro m
     have h3 : (((n + 1) * n ! : ℕ) : ℝ) ≤ ((m + 1 + n)! : ℝ) := by
@@ -176,10 +178,12 @@ theorem besselI_zero_one {x : ℂ} (hx : x ≠ 0) : ¬ (besselI 0 x = 0 ∧ bess
   have h3 := tsum_of_norm_bounded hsum.hasSum hle
   rw [tsum_mul_left] at h3
   have h4 : ∑' m : ℕ, ‖z‖ ^ (m + 1) / (m + 1)! ≤ Real.exp ‖z‖ := by
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div,
-      (Real.summable_pow_div_factorial ‖z‖).tsum_eq_zero_add]
+    have h5 := (Real.summable_pow_div_factorial ‖z‖).tsum_eq_zero_add
+    have h6 : Real.exp ‖z‖ = ∑' n : ℕ, ‖z‖ ^ n / n ! := by
+      rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+    rw [h6, h5]
     simp
-  have h5 : ∑' m : ℕ, (coeff (m + 1) (bessel n) : ℂ) * z ^ (m + 1) = -((n ! : ℝ)⁻¹ : ℝ) := by
+  have h5 : ∑' m : ℕ, ((coeff (m + 1) (bessel n) : ℝ) : ℂ) * z ^ (m + 1) = -((n ! : ℝ)⁻¹ : ℝ) := by
     linear_combination h2
   rw [h5, norm_neg, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_inv] at h3
   have h6 : (n ! : ℝ)⁻¹ * ((n : ℝ) + 1) ≤ (n ! : ℝ)⁻¹ * Real.exp ‖z‖ := by
@@ -194,7 +198,7 @@ theorem besselI_zero_one {x : ℂ} (hx : x ≠ 0) : ¬ (besselI 0 x = 0 ∧ bess
 theorem conj_besselI (k : ℤ) (y : ℝ) :
     conj (besselI k (Complex.I * y)) = (-1) ^ k * besselI k (Complex.I * y) := by
   have h : conj (Complex.I * y / 2) = -1 * (Complex.I * y / 2) := by
-    simp [map_div₀]; ring
+    rw [map_div₀, map_mul, Complex.conj_I, Complex.conj_ofReal, Complex.conj_ofNat]; ring
   rw [besselI, map_mul, map_zpow₀, conj_evalC, map_pow, h, mul_zpow, mul_pow]
   norm_num; ring
 
@@ -252,7 +256,8 @@ theorem integral_exp_mul_re_trace (x : ℂ) :
   have hinj : Function.Injective fun r : ℕ ↦ (r, r) := fun a b h ↦ congrArg Prod.fst h
   rw [← hinj.hasSum_iff (fun p hp ↦ by
     have hne : p.1 ≠ p.2 := fun h ↦ hp ⟨p.1, Prod.ext rfl h⟩
-    have := integral_pow_mul_pow_U_eq_zero μ (k := star ∘ fun g ↦ (inclU N g).trace) htr
+    have := integral_pow_mul_pow_U_eq_zero μ (f := fun g ↦ (inclU N g).trace)
+      (k := star ∘ fun g ↦ (inclU N g).trace) htr
       (fun c g ζ h ↦ by simp only [Function.comp_apply]; rw [htr c g ζ h, star_mul']) hne
     rw [this, mul_zero])] at h1
   rw [evalC]
@@ -289,10 +294,10 @@ theorem integral_cos_pos (hN : Even N) (y : ℝ) :
   obtain ⟨r, hr, h⟩ := integral_exp_I_mul_pos μ hN y
   have hcont : Continuous fun g ↦ (inclU N g).trace := (continuous_inclU (N := N)).matrix_trace
   have hi : Integrable (fun g ↦ Complex.exp (Complex.I * y * (inclU N g).trace.re)) μ :=
-    integrable_of_continuous' μ (by fun_prop)
+    Continuous.integrable_of_hasCompactSupport (by fun_prop) (HasCompactSupport.of_compactSpace _)
   have h1 : ∫ g, Real.cos (y * (inclU N g).trace.re) ∂μ =
       (∫ g, Complex.exp (Complex.I * y * (inclU N g).trace.re) ∂μ).re := by
-    rw [← RCLike.re_eq_complex_re, ← integral_re hi]
+    refine Eq.trans ?_ (integral_re (𝕜 := ℂ) hi)
     refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
     simp only [RCLike.re_eq_complex_re]
     rw [show Complex.I * y * ((inclU N g).trace.re : ℂ) =

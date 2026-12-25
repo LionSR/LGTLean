@@ -47,7 +47,8 @@ variable {a : ℤ → K}
 /-! ### The Desnanot–Jacobi identity -/
 
 private theorem sq_det_submatrix {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
-    [DecidableEq n] (M : Matrix m m K) (e₁ e₂ : n ≃ m) : (M.submatrix e₁ e₂).det ^ 2 = M.det ^ 2 := by
+    [DecidableEq n] (M : Matrix m m K) (e₁ e₂ : n ≃ m) :
+    (M.submatrix e₁ e₂).det ^ 2 = M.det ^ 2 := by
   have h : M.submatrix e₁ e₂ = (M.submatrix e₂ e₂).submatrix (e₁.trans e₂.symm) id := by
     ext i j; simp
   rw [h, det_permute, det_submatrix_equiv_self, mul_pow]
@@ -78,7 +79,8 @@ private def full (n : ℕ) : Fin n ⊕ Fin 2 ≃ Fin (n + 2) :=
       ((Equiv.sumComm _ _).trans (finSumFinEquiv.trans (finCongr (add_comm 1 n))))
       (Equiv.refl _)))).trans finSumFinEquiv
 
-private theorem full_val (n : ℕ) (i : Fin n ⊕ Fin 2) : ((full n i : Fin (n + 2)) : ℤ) = idx n i := by
+private theorem full_val (n : ℕ) (i : Fin n ⊕ Fin 2) :
+    ((full n i : Fin (n + 2)) : ℤ) = idx n i := by
   rcases i with i | i
   · simp [full, idx]
   · fin_cases i
@@ -144,7 +146,8 @@ private theorem eq_zero_of_rows {n : ℕ} (hD : toepD a n ≠ 0) {z : Fin (n + 1
 
 /-- **No common zero** of `D (n+1)` and `E (n+1)` when `D n ≠ 0`. -/
 theorem not_toepD_toepE_eq_zero [CharZero K] {c : K} (hs : ∀ k, a (-k) = a k)
-    (hr : ∀ k : ℤ, (k : K) * a k = c * (a (k - 1) - a (k + 1))) (h01 : ¬ (a 0 = 0 ∧ a 1 = 0)) {n : ℕ}
+    (hr : ∀ k : ℤ, (k : K) * a k = c * (a (k - 1) - a (k + 1)))
+    (h01 : ¬ (a 0 = 0 ∧ a 1 = 0)) {n : ℕ}
     (hD : toepD a n ≠ 0) : ¬ (toepD a (n + 1) = 0 ∧ toepE a (n + 1) = 0) := by
   rintro ⟨hD1, hE1⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -238,7 +241,8 @@ theorem not_toepD_toepE_eq_zero [CharZero K] {c : K} (hs : ∀ k, a (-k) = a k)
 
 /-- **Two consecutive determinants do not vanish together.** -/
 theorem toepD_consecutive [CharZero K] {c : K} (hs : ∀ k, a (-k) = a k)
-    (hr : ∀ k : ℤ, (k : K) * a k = c * (a (k - 1) - a (k + 1))) (h01 : ¬ (a 0 = 0 ∧ a 1 = 0)) (n : ℕ) :
+    (hr : ∀ k : ℤ, (k : K) * a k = c * (a (k - 1) - a (k + 1)))
+    (h01 : ¬ (a 0 = 0 ∧ a 1 = 0)) (n : ℕ) :
     ¬ (toepD a n = 0 ∧ toepD a (n + 1) = 0) := by
   induction n with
   | zero => simp
@@ -265,7 +269,8 @@ private theorem conj_det (hc : ∀ k, conj (a k) = (-1) ^ k * a k) (n : ℕ) (s 
   rw [RingHom.map_det]
   have e : (starRingEnd ℂ).mapMatrix (of fun i j : Fin n ↦ a ((i : ℤ) - j + s)) =
       ((-1 : ℂ) ^ s) • (diagonal (fun i : Fin n ↦ (-1 : ℂ) ^ (i : ℤ)) *
-        (of fun i j : Fin n ↦ a ((i : ℤ) - j + s)) * diagonal fun i : Fin n ↦ (-1 : ℂ) ^ (i : ℤ)) := by
+        (of fun i j : Fin n ↦ a ((i : ℤ) - j + s)) *
+          diagonal fun i : Fin n ↦ (-1 : ℂ) ^ (i : ℤ)) := by
     ext i j
     simp only [RingHom.mapMatrix_apply, map_apply, of_apply, hc, Matrix.smul_apply, mul_diagonal,
       diagonal_mul, smul_eq_mul]
@@ -298,7 +303,8 @@ theorem toepD_even_pos {c : ℂ} (hs : ∀ k, a (-k) = a k)
     change conj (toepD a (2 * n + 1)) = toepD a (2 * n + 1) at h2
     change conj (toepE a (2 * n + 1)) = -1 * toepE a (2 * n + 1) at h3
     have h4 : toepD a (2 * n + 1) ^ 2 - toepE a (2 * n + 1) ^ 2 =
-        ((Complex.normSq (toepD a (2 * n + 1)) + Complex.normSq (toepE a (2 * n + 1)) : ℝ) : ℂ) := by
+        ((Complex.normSq (toepD a (2 * n + 1)) +
+          Complex.normSq (toepE a (2 * n + 1)) : ℝ) : ℂ) := by
       push_cast
       rw [Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_conj_mul_self, h2, h3]; ring
     have h5 : 0 < Complex.normSq (toepD a (2 * n + 1)) + Complex.normSq (toepE a (2 * n + 1)) := by
