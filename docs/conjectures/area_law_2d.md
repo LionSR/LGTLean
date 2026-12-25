@@ -252,6 +252,26 @@ and `Δ` only. To be done:
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
    the stopping scale of the two families, is a fixed scale and must stay one here.
 
+**An obstruction in the amplification, found by an audit of the later steps.** With the lemmas as they are
+formalized the recursion does not close. The omission estimate of Lemma 10.1, in QICLean
+`domain_integrable_and_integral_channelWordOmissionDefect_le` (`ManyBody/PoissonWord/LatticeOmission.lean`),
+assumes at most `μ` constraints at *every* site of the domain, and `μ` enters the exponent
+`exp (v t - γ r^α)` through `v`. With `O((log (n + d))²)` constraints at distance `d` the supremum grows with
+`L`, and so does the radius `r`. An additive error `n^{-s}` does not help.
+
+*Repair, on paper.* Take the weighted row sum with a weight `exp (b_t ρ^α)` in the distance `ρ` from the
+support, with `b_t` decreasing by a factor two over the running time `t_*`. The decrease absorbs the number of
+constraints as soon as `ρ^α ≥ C t_* (log (n + ρ))²`, that is beyond a radius `ρ₀` of order
+`(t_* (log n)²)^{1/α}`; inside it the rate is `O((log n)²)`. As `t_*` is at most `n^{1-ε}` up to
+logarithms, `ρ₀` stays below a power of `n` smaller than one when `α` is close to one, and `L` does not enter.
+This needs new versions of the weighted row, spatial omission and lattice omission lemmas.
+
+The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
+while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
+`p ≥ 1`. In the other steps the audit found only powers of `log n`. It read the statements and the constants;
+the proofs of the scanner estimates in Prop. 9.5 and 9.6 were not read, and a uniform hypothesis of the same
+kind may be hidden there.
+
 The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
 amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
 QED a plaquette changes a flux by one.
