@@ -99,14 +99,14 @@ def CollarBound (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (D₀ Ct
       C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))
 
 /-- **The amplification bound for a state** (Proposition 10.2): at every scale `n ≥ N`, for every
-set `T` that contains a site of `A` and is clear at the scale `n`, whose collar has at most `10 n²`
-sites and boundaries of at most `8 n` edges, a bound `C₀ n^(1-ε)` of the mutual information of the
-target and of the complement of the collar implies that every part of the target has mutual
-information at most `C n^(-100)` with every set outside the `2r`-neighborhood of the collar, for
-some `r ≤ C n^((1-ε)/α)`. -/
+set `T` of diameter at most `n` in the maximum distance that contains a site of `A` and is clear at
+the scale `n`, whose collar has at most `10 n²` sites and boundaries of at most `8 n` edges, a bound
+`C₀ n^(1-ε)` of the mutual information of the target and of the complement of the collar implies
+that every part of the target has mutual information at most `C n^(-100)` with every set outside the
+`2r`-neighborhood of the collar, for some `r ≤ C n^((1-ε)/α)`. -/
 def Amplification (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (C₀ C : ℝ) (N : ℕ) : Prop :=
-  ∀ n : ℕ, N ≤ n → ∀ T : Finset (ℤ × ℤ), (target A T).Nonempty → IsClear A T n →
-    (collar A T n).card ≤ 10 * n ^ 2 →
+  ∀ n : ℕ, N ≤ n → ∀ T : Finset (ℤ × ℤ), (∀ x ∈ T, ∀ y ∈ T, supDist x y ≤ n) →
+    (target A T).Nonempty → IsClear A T n → (collar A T n).card ≤ 10 * n ^ 2 →
     (edgeBoundary (planeDomainGraph Λ) (target A T)).card ≤ 8 * n →
     (edgeBoundary (planeDomainGraph Λ) (collar A T n \ target A T)).card ≤ 8 * n →
     (edgeBoundary (planeDomainGraph Λ) (collar A T n)).card ≤ 8 * n →
@@ -201,7 +201,11 @@ theorem exists_regionEntropy_le {s D₀ Ctpl : ℝ} (hs0 : 0 ≤ s) (hD₀ : 1 �
       rwa [hell] at this
     have hTne : (target A (T i).points).Nonempty := (hne i).mono (hsub i)
     obtain ⟨hX, hS, hY, hcard⟩ := (T i).collar_cut_card_le hCtpl Λ A (hsep i) hD₀ hLs
-    obtain ⟨r, hr, hinfo⟩ := hamp (n i) (hN₂.trans hni) (T i).points hTne (hclear i) hcard
+    obtain ⟨r, hr, hinfo⟩ := hamp (n i) (hN₂.trans hni) (T i).points
+      (fun x hx y hy ↦ by
+        have h := (T i).diameter x hx y hy
+        rw [← cast_supDist] at h
+        exact_mod_cast h) hTne (hclear i) hcard
       (hX.trans (by omega)) hY (hS.trans (by omega))
       (hcol (n i) (t i) (hN₁.trans hni) (T i) (hsep i) hLs hTne (hclear i))
     have hsmall :=
@@ -257,7 +261,7 @@ theorem amplification_of_amplificationBoundAt {q R : ℕ} {J Δ C₀ C : ℝ} {N
     {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1) (hgap : IsGapped H.hamiltonian E₀ Δ)
     (hspan : groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset ↥Λ) :
     Amplification (X := fun _ ↦ Fin q) Ω A C₀ C (max 2 N) := by
-  intro n hn T _ _ hcard hX hY hS hI
+  intro n hn T _ _ _ hcard hX hY hS hI
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have h10 : (10 : ℝ) ≤ max C₀ 10 := le_max_right _ _
   have h8 {m : ℕ} (hm : m ≤ 8 * n) : (m : ℝ) ≤ max C₀ 10 * n := by

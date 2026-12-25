@@ -7,15 +7,17 @@ different dimensions. Together with the gap they are the only open inputs that a
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
-- the amplification of `area_law_amplification.md` follows from **(Amp\*)**.
+- the amplification of `area_law_amplification.md` follows from **(Amp\*)** (proved in Lean,
+  `LGT.CompactQED.exists_amplification`).
 
-These derivations are arguments on paper, but the parts of the first one that do not look into the scan are in Lean:
+The first derivation is an argument on paper, but its parts that do not look into the scan are in Lean:
 `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` derives the area law of a unit vector, on sites of arbitrary
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
-the theorem, except the amplification, are proved (`LGT.CompactQED.exists_regionEntropy_le_of_scan`). The end of the proof is
+the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
+`LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -88,6 +90,10 @@ of `q`. The proof is that of TNLean with the omission estimate for a growing num
 retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
 dependence of the dimension on the site.
 
+*For compact QED.* `LGT.AreaLawInterface.AmplificationStatement` is (Amp\*) for all regions and all `q`. **It implies
+the amplification bound for the ground state of compact QED** with a gap, with a threshold that depends on `g`, `Δ` and
+the input constant only: `LGT.CompactQED.exists_amplification`. So this derivation is no longer an argument on paper.
+
 ## (Amp\*) without a change in QICLean and TNLean
 
 `LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
@@ -114,6 +120,41 @@ constraint per site suffices if `g ≤ 1`, `μ ≥ 1` and `ν ≥ 1`; this is to
 `N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
 table below need no change.
 
+## (Scan\*) without a change in QICLean and TNLean
+
+**Plan.** The transport theorem of TNLean (`FiniteFamilyTransportBound`) is stated for sites of arbitrary
+dimensions, and its energy has labels of its own. This allows a formulation in which the far sites do not enter.
+
+- *The scan has the near labels only*: those whose designated support meets `S₀`. Their anchors are within `r₀` of
+  `S₀`. So the number of constraints has to be bounded there only, and not at all depths in `[1, L]`, and the 14
+  files with the number of constraints, `AncestryCover` and `LabelPaths` are used as they are.
+- *The energy has all terms.* A site outside `S₀` has the same status at all times, so that a term whose support avoids `S₀`
+  never splits, whatever its support and the dimensions there, and does not enter the error of the energy.
+- *An upper bound `q₀`* of the dimensions within distance `2 r₀` of `S₀` suffices for the sites that move and for the
+  terms that split. `SubsystemDimension`, `SubsystemDimensionScale` and `TransportDimension` are used with `q₀`.
+
+*Proved in Lean* (`LGTLean/States/PEPS/SiteDimensions/RoundTransport.lean`): the transport for all rounds of the scan in this
+form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
+statement needed a new hypothesis.
+
+*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
+new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
+theorems for one `q`; until then the module docstrings say so.
+
+| Part | Files | Remark |
+|---|---|---|
+| c | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | changes of coordinates; the only place where dependent types may be a difficulty |
+| b | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance`, `ActualEndpointRoughBudget`, `ActualSharpUpper`, `ActualScanMeasures` | mostly calls of general lemmas |
+| d | `GenericChargeEnergy`, `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | comparisons and numbers |
+| e | `SourceRoughSelection`, `SourceSelectedSharpComparison` | the assembly, (Scan\*) itself |
+
+*Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
+as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
+application `augmentedDims q aux`; the energy is `E : EnergyTerms (↥Λ ⊕ Bool) n ι` with its own labels `ι`; the hypotheses `hE`
+and `hdim` are those of `actualRounds_transport_sites`. The bounds are explicit in `q₀`, in the number of constraints
+and in the budget of the cuts. `augmentOperator`, `energyTerms` and `HasStatusMoments` are in the same directory.
+
 ## The reading of the proofs
 
 *(Scan\*).* The proofs of the 26 files and of the 14 with the number of constraints were read in full, for sites of
@@ -129,7 +170,7 @@ different dimensions and data that are bounded near the target only. No step fai
 *(Amp\*).* `AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` and the truncation in `LocalConstraintProducts` were
 read. The other files have not had a reading of this kind.
 
-Nothing of this is compiled. The modules that are used as they are were taken from the dependency graph.
+This reading was made before the reformulation above, which avoids the first point.
 
 ## What has to change in TNLean and QICLean
 
