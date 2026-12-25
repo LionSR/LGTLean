@@ -29,12 +29,10 @@ The multipliers of `𝓡` and `𝓛` need not be inverse to each other, and the 
 The representations of the source are unitary (lines 457–463), and for unitary `𝓡` and `𝓛`
 complete reducibility holds by orthogonal complements, for any group
 (`LGTLean.States.UnitaryReducibility`): `LGT.MPS.exists_physicalSpace_decomposition_of_unitary`
-has the hypotheses of the source. For a finite or compact group, as in the source (line 1947),
-complete reducibility of continuous representations is proved by the Haar average
-(`LGTLean.States.CompactReducibility`). **Scope restriction (continuous representations):**
-`LGT.MPS.exists_physicalSpace_decomposition_of_continuous` takes `𝓡` and `𝓛` continuous in place
-of unitary; the source requires only the multipliers of a compact Lie group to be continuous
-(line 456). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+has the hypotheses of the source. The companion
+`LGT.MPS.exists_physicalSpace_decomposition_of_continuous` takes `𝓡` and `𝓛` continuous for
+a compact group in place of unitary, with complete reducibility by the Haar average
+(`LGTLean.States.CompactReducibility`).
 
 **Local fix (`ℋ` in place of `ℋ_B`):** the proposition decomposes the whole physical space
 `ℋ_B`, but its proof decomposes `ℋ` after replacing `ℋ_B` by `ℋ` (line 1930), and the statement

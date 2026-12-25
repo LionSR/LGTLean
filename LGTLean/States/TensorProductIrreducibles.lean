@@ -59,11 +59,8 @@ That the coefficient matrices `D^{l_k}`, `D^{r_k}` carry the multipliers of `L` 
 
 The representations of the source are unitary (lines 457–463), and
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` has its hypotheses, for any
-group. **Scope restriction (continuous representations):**
-`ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` takes `L` and `R`
-continuous as maps to the invertible matrices in place of unitary, for a compact group; the
-source allows finite or compact Lie groups (line 446) and requires the multipliers of a compact
-Lie group to be continuous (line 456). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+group. The companion `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous` takes `L`
+and `R` continuous for a compact group in place of unitary.
 
 This file mentions no gauge theory; it belongs in QICLean next to `ProjectiveRepresentation` and
 `Matrix.IsIrreducibleAction`, and moves there with the next QICLean pin, together with

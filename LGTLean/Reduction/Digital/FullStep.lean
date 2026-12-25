@@ -51,8 +51,7 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 Hamiltonian and its parts (lines 389–452), the parallel magnetic sequence (lines 554–611), the
 gauge–matter steps (lines 613–686), the local terms (lines 699–701) and `EqSeq` (lines 703–709).
 
-**Scope restriction (finite groups, even torus):** as in `LGTLean.Reduction.Digital.Magnetic`
-and `LGTLean.Reduction.Digital.Sequence`. Documented in
+**Scope restriction (finite groups):** as in `LGTLean.Reduction.Digital.Plaquette`. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions

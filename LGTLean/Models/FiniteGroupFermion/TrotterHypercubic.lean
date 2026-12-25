@@ -33,19 +33,15 @@ and the `2d` classes of links are perfect matchings.
 Here `ε` and `β` are the largest norms of the electric and the magnetic terms
 (`λ_E max_j |f(j)|` and `λ_B` in the source), and `M`, `λ_GM` the norms of the mass and of the
 coupling. The source writes `𝒩_links = d (L - 1) L^{d-1}` (line 587), the number of links with
-open boundary conditions; on the periodic lattice `𝒩_links = d L^d`. At `d = 2` the bounds are
-those of `LGTLean.Models.FiniteGroupFermion.TrotterClosedForm` and
-`LGTLean.Models.FiniteGroupFermion.TrotterClosedFormSharp`.
+open boundary conditions; on the periodic lattice `𝒩_links = d L^d`. 
 
 **Local fix (constants of the nested commutators):** the second-order bound contains the
 triples `β ε λ` and `ε M λ` that the source omits, and the first-order constant of `λ_GM²` is
 twice the printed one. Documented in `docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
-**Scope restriction (finite groups, one-dimensional representation, even hypercubic torus with
-`L > 2`):** the source states the bounds for `U(1)` and `SU(2)` on a cubic lattice; here the
-group is finite, the representation a character (`d_U = 1`) and the lattice the periodic
-hypercubic lattice of even side `L > 2`. Documented in
-`docs/paper-gaps/bzfc18_trotter_constants.tex`.
+The periodic lattice of even side `L > 2` is not the lattice of the source, which has open
+boundary conditions; the bounds of the source, for a unitary representation of any dimension, are
+those of `LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen`.
 
 ## Main definitions
 
@@ -115,14 +111,6 @@ parity `π` in the direction `μ`, the `2d` parts `H_{GM,i}` of arXiv:1804.02082
 direction starting at even or at odd vertices, line 401 and `Trott`, line 560). -/
 def hypercubicClass (hL : 2 ∣ L) (e : (Fin d → ZMod L) × Fin d) : Fin (2 * d) :=
   finProdFinEquiv (⟨(hypercubicParity hL e.1).val, ZMod.val_lt _⟩, e.2)
-
-/-- Two links are in the same class of `hypercubicClass` exactly when they have the same
-direction and start at vertices of the same parity. -/
-theorem hypercubicClass_eq_iff (hL : 2 ∣ L) (e e' : (Fin d → ZMod L) × Fin d) :
-    hypercubicClass hL e = hypercubicClass hL e' ↔
-      e.2 = e'.2 ∧ hypercubicParity hL e.1 = hypercubicParity hL e'.1 := by
-  rw [hypercubicClass, hypercubicClass, finProdFinEquiv.injective.eq_iff, Prod.mk.injEq,
-    Fin.mk.injEq, (ZMod.val_injective 2).eq_iff, and_comm]
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] (c : G →* ℂˣ) [NeZero L] (hL : 2 ∣ L)
   (elec : Module.End ℂ (G →₀ ℂ))

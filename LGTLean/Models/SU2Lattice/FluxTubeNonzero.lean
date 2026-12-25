@@ -37,10 +37,7 @@ the excited loop (lines 1127–1131), the flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'
 1131–1137) and the string `ψ†_n Π U ψ_{n+R}` of footnote lines 1141–1145. The review does not
 state that these states are nonzero; it takes them as the eigenstates of the strong-coupling limit.
 
-**Scope restriction (normalization and basis):** as in `FluxTube.lean`, the link variable is
-that of `LGT.SU2Irreps.normCoupling`, equal to that of the sources up to a nonzero factor on
-every pair of blocks and a change of basis on every block; nonvanishing is insensitive to both.
-See `docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`.
 
 ## Main definitions
 
@@ -93,7 +90,8 @@ theorem U_linkVacuum (a b : Fin 2) :
   rw [RepBasis.Coupling.U, RepBasis.blockOp_single_apply,
     ite_eq_left (by simp [coupling])] at h
   refine DFinsupp.ext fun K ↦ ?_
-  rw [linkVacuum, RepBasis.Coupling.U, RepBasis.blockOp_single_apply, normCoupling_nbr]
+  rw [linkVacuum, LGT.RepBasis.linkVacuum, RepBasis.Coupling.U,
+    RepBasis.blockOp_single_apply, normCoupling_nbr]
   rcases K with _ | _ | K
   · simp [normCoupling_φ_zero_zero]
   · rw [ite_eq_left (by simp), normCoupling_φ, normCoupling_ψ, DFinsupp.single_eq_same,
@@ -125,7 +123,7 @@ def linkFunctional (X : Matrix (Fin 2) (Fin 2) ℂ) :
 
 theorem linkFunctional_linkVacuum (X : Matrix (Fin 2) (Fin 2) ℂ) :
     linkFunctional X linkVacuum = 1 := by
-  simp [linkFunctional, linkVacuum]
+  simp [linkFunctional, LGT.RepBasis.linkVacuum]
 
 theorem linkFunctional_single_one (X : Matrix (Fin 2) (Fin 2) ℂ) (j l : Fin 2) :
     linkFunctional X (DFinsupp.single 1 (pairWeight 0 • Matrix.single j l (1 : ℂ))) =
@@ -195,7 +193,8 @@ theorem tensorFunctional_wilsonLine_vacuum (g : V → Module.Dual ℂ SU2Fermion
     tensorFunctional g (fun _ : E ↦ linkFunctional 1)
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLine p i j (vacuum φ)) =
       (∏ v, g v (φ v)) * pairWeight 0 ^ p.length * (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := by
-  rw [vacuum, RepBasis.system, GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
+  rw [vacuum, LGT.RepBasis.vacuum, RepBasis.system,
+    GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
     Lattice.Path.transport_eq_pow (c := pairWeight 0 • 1) p fun e _ ↦ ?_]
   · simp [linkFunctional_linkVacuum, smul_pow, mul_assoc]
   · simp only [RepBasis.Coupling.gaugeLink, Matrix.of_apply]
@@ -237,7 +236,8 @@ theorem wilsonLine_vacuum_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x
     fun e ↦ linkFunctional (if e = e₀ then allOnes else 1)
   intro h
   have h' := congrArg (tensorFunctional g f) h
-  rw [vacuum, RepBasis.system, GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
+  rw [vacuum, LGT.RepBasis.vacuum, RepBasis.system,
+    GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
     map_zero] at h'
   refine mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun v _ ↦ hg v)
     (Finset.prod_ne_zero_iff.mpr fun e _ ↦ by simp [f, linkFunctional_linkVacuum]))
@@ -283,7 +283,10 @@ theorem hasEigenvector_electric_vacuum [Finite V] (g2 : ℂ) {φ : V → SU2Ferm
     Module.End.HasEigenvector ((RepBasis.system D (normCoupling D hD) Λ).electric
       (fun _ ↦ LGT.RepBasis.electric (casimir g2))) 0 (vacuum φ) := by
   have := Fintype.ofFinite V
-  exact ⟨Module.End.mem_eigenspace_iff.mpr (by rw [electric_vacuum, zero_smul]),
+  exact ⟨Module.End.mem_eigenspace_iff.mpr (by
+      rw [zero_smul]
+      exact LGT.RepBasis.electric_vacuum (normCoupling D hD) Λ (fun _ ↦ SU2Fermion.matter D)
+        (casimir_zero g2) φ),
     tprod_tmul_tprod_ne_zero hφ fun _ ↦ linkVacuum_ne_zero⟩
 
 omit [Fintype V] in
@@ -355,7 +358,8 @@ theorem jwAnnihilation_vacuum {φ : V → SU2Fermion.Site}
     (RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation τ y b (vacuum φ) =
       vacuum (Function.update φ y (SU2Fermion.c b (φ y))) := by
   rw [GaugeSystem.jwAnnihilation, Module.End.mul_apply, GaugeSystem.annihilation,
-    Function.comp_apply, vacuum, vacuum, RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
+    Function.comp_apply, vacuum, vacuum, LGT.RepBasis.vacuum, LGT.RepBasis.vacuum,
+    RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
     GaugeSystem.jwString, GaugeSystem.jwStringOn]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod]
   congr 2

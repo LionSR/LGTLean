@@ -56,10 +56,9 @@ assumes a central element acting nontrivially on the charge; line 1136 read for 
 representation is refuted by `LGTLean/Examples/S3Screening.lean` and
 `LGTLean/Examples/SU2AdjointScreening.lean`. See `docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
 
-**Scope restriction (normalization and basis):** the `SU(2)` statements use the link variable of
-`LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`; the bound only uses the representations on
-the blocks and holds for every basis of every block. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The `SU(2)` statements use the link variable of `LGT.SU2Irreps.normCoupling`, as in
+`FluxTube.lean`; the bound only uses the representations on the blocks and holds for every basis
+of every block.
 
 ## Main results
 

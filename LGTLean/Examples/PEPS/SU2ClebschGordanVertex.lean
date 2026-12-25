@@ -34,11 +34,9 @@ The legs are ordered as in the source: the two legs at the targets of their link
 `d`, coupled in this order, and the two at the sources are `r` and `u`
 (`LGT.PEPS.SU2CG.LegOrder`). On the square lattice of the source, links point right and up.
 
-**Scope restriction (finite virtual and physical alphabets):** each virtual leg and the matter at
-each vertex carry finitely many spins (`ι`, `ιP` finite), as the finite bond dimension `D` and
-physical dimension `d` of the source (line 254) require; see
-`docs/paper-gaps/zb15_finite_alphabets.tex`. The intermediate spins `j₁`, `j₂` are not truncated
-(`LGT.PEPS.SU2CG.cgTensor`).
+Each virtual leg and the matter at each vertex carry finitely many spins (`ι`, `ιP` finite), the
+finite bond dimension `D` and physical dimension `d` of the source (line 254). The intermediate
+spins `j₁`, `j₂` are not truncated (`LGT.PEPS.SU2CG.cgTensor`).
 
 Source: Zohar and Burrello, arXiv:1511.08426, `CGtensor` (lines 325–331), `eqsym1`
 (lines 306–311), Appendix A (lines 788–866), `eqBten2` (lines 434–437).

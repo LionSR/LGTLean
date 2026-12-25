@@ -36,7 +36,7 @@ The file also names the contragredient `g ↦ D(g⁻¹)ᵀ` of a matrix represen
 
 The statements mention no gauge theory. They live in this layer only until they move to QICLean
 (`QICLean/Representation/`), together with `Matrix.mulVecRepresentation`
-(`docs/plan.md`, Status).
+(`docs/plan.md`, section 5.3).
 
 ## Main definitions
 

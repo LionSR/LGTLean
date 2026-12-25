@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -39,13 +39,23 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
 \section{Deviation}
 
 \begin{enumerate}
-\item \emph{Finite groups.} The transform is formalized for a finite group,
-  where $|G|$ and $\sum_g$ have their literal meaning. For a compact Lie group
-  the source's $|G|$ and $\sum_g$ stand for the Haar measure; this case is
-  formalized only for $\mathrm{SU}(2)$, on finitely supported wave functions
-  and with the Haar measure of mass one (the note on
-  \texttt{LGTLean/Realization/SU2PeterWeyl.lean}). The general compact group is
-  not formalized.
+\item \emph{Finite groups} (resolved). The transform was first formalized for a
+  finite group, where $|G|$ and $\sum_g$ have their literal meaning. For a
+  compact group they stand for the Haar measure $dg$, normalized to mass one:
+  the link space is $L^2(G)$, $\langle g|jmn\rangle=\sqrt{\dim j}\,D^j_{mn}(g)$,
+  and $U^j_{mm'}$ is the operator of multiplication by $D^j_{mm'}$. For every
+  compact topological group and the family of its irreducible continuous unitary
+  representations, one in each equivalence class, the states $|jmn\rangle$ are an
+  orthonormal basis of $L^2(G)$. Orthonormality is the great orthogonality
+  theorem, by averaging a matrix unit over the group and Schur's lemma.
+  Completeness is the Peter--Weyl theorem, proved from the spectral theorem for
+  the compact self-adjoint convolutions
+  $(T_kf)(x)=\int k(xy^{-1})f(y)\,dy$ with $k(z^{-1})=\overline{k(z)}$: their
+  eigenspaces for nonzero eigenvalues are finite-dimensional spaces of
+  continuous functions invariant under right translations, hence spanned by
+  matrix coefficients; a function orthogonal to all coefficients satisfies
+  $T_kf=0$, and $(T_kf)(1)=\langle k,f\rangle$. Such a family of
+  representations exists for every compact group.
 \item \emph{The family of irreducible representations} (resolved). The sum
   over ``the irreducible representations $j$'' is formalized by a finite family
   of unitary matrix representations $D_J$ such that the map
@@ -94,7 +104,9 @@ $\langle KNN'|U^j_{mm'}|JMM'\rangle=\frac{\sqrt{\dim J\dim K}}{|G|}
   The proof is the source's: the twirl
   $X\mapsto\sum_gD^K(g)X(D^J\otimes D^j)(g^{-1})$ of a matrix unit is $|G|$
   times the orthogonal projection onto the intertwiners, expanded in the basis
-  $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed.
+  $C_\alpha$. With a single $\alpha$ this is \texttt{Uj} as printed. The
+  statement and proof for a compact group are the same with $\int dg$ in place of
+  $|G|^{-1}\sum_g$.
 \end{enumerate}
 
 The extension of \texttt{Fourier} to all links, the gauge action in the
@@ -109,9 +121,17 @@ $SU(2)$ with all spins (\texttt{RepresentationBasisSpinNetwork.lean},
 \texttt{Models/SU2Lattice/SpinNetwork.lean}); there the restriction does not
 apply.
 
-\section{Elimination}
+\section{Formal status}
 
-Items~2 and~3 are resolved. Item~1 remains: the general compact group, with
-$|G|$ and $\sum_g$ read as the Haar measure.
+Finite groups: \texttt{LGTLean/Realization/FiniteFourier.lean}. Compact groups:
+\texttt{LGT.CompactGroup.topologicalClosure\_span\_coeff} (Peter--Weyl),
+\texttt{LGT.CompactFourier.representationBasis} (the basis $|jmn\rangle$),
+\texttt{LGT.CompactFourier.isIrrepFamily\_out} (existence of the family),
+\texttt{LGT.CompactFourier.inner\_linkVariable\_eq\_sum} and
+\texttt{LGT.CompactFourier.inner\_linkVariable\_eq\_mul} (Proposition~3). No restriction
+remains on the statements of the source; the multiplicity label of item~3 is a
+local fix. The extension to all links of a lattice and the spin networks in the
+group-element basis, described above, are not statements of the source and are
+formalized for finite groups.
 
 \end{document}

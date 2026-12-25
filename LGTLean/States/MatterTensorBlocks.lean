@@ -63,6 +63,8 @@ Irreducibility of `X` and `Y` is not used. See `docs/paper-gaps/kmzc17_gauge_ten
 
 * `Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum` — the Wigner–Eckart theorem
   `thm:GenWigEck` in matrix form.
+* `LGT.MPS.vectorOperator_eq_zero_of_multiplier_ne`, `LGT.MPS.vectorOperator_iff_exists_eq_sum` —
+  `thm:GenWigEck` for vector operators, both parts, as printed.
 * `LGT.MPS.sum_smul_eq_mul_mul_iff` — the transformation law `eq:AGroupTrans` as an
   intertwining relation of `𝒜`.
 * `LGT.MPS.elementaryABlock_iff_exists_eq_sum` — Proposition `lem:WigEckClassA` with the
@@ -246,6 +248,124 @@ theorem elementaryABlock_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction
     exact hU g
 
 end ElementaryABlock
+
+/-! ### The Wigner–Eckart theorem for vector operators -/
+
+section WignerEckart
+
+variable {G : Type*} {d D₁ D₂ : ℕ} {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ}
+
+/-- **The Wigner–Eckart theorem, incompatible multipliers**: let `κ`, `π`, `η` be projective
+representations with multipliers `γ`, `γ'`, `γ''`. If `γ γ'' ≠ γ'`, every vector operator
+`Σ_{i'} κ(g)_{i'i} A^{i'} = π(g) A^i η(g)⁻¹` vanishes. Irreducibility is not used. Source:
+arXiv:1708.00362v2, `thm:GenWigEck` (line 560), first part, with `def:VecOp` (line 547) for the
+basis vectors `v`. -/
+theorem vectorOperator_eq_zero_of_multiplier_ne [Mul G] {κ : G → Matrix (Fin d) (Fin d) ℂ}
+    {π : G → GL (Fin D₁) ℂ} {η : G → GL (Fin D₂) ℂ} {γ γ' γ'' : G → G → ℂ}
+    (hκ : ∀ g h, κ g * κ h = γ g h • κ (g * h))
+    (hπ : ∀ g h, (π g * π h : Matrix (Fin D₁) (Fin D₁) ℂ) = γ' g h • ↑(π (g * h)))
+    (hη : ∀ g h, (η g * η h : Matrix (Fin D₂) (Fin D₂) ℂ) = γ'' g h • ↑(η (g * h)))
+    (hne : ∃ g h, γ g h * γ'' g h ≠ γ' g h)
+    (hA : ∀ g i, ∑ i', κ g i' i • A i' =
+      (π g : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * (↑(η g)⁻¹ : Matrix (Fin D₂) (Fin D₂) ℂ))
+    (i : Fin d) : A i = 0 := by
+  obtain ⟨g, h, hgh⟩ := hne
+  -- the law without inverses
+  have hA' : ∀ g i, (∑ i', κ g i' i • A i') * (η g : Matrix (Fin D₂) (Fin D₂) ℂ) =
+      (π g : Matrix (Fin D₁) (Fin D₁) ℂ) * A i := fun g i ↦ by
+    rw [hA, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
+  have h1 : (∑ i', (κ g * κ h) i' i • A i') * (η g * η h : Matrix (Fin D₂) (Fin D₂) ℂ) =
+      (π g * π h : Matrix (Fin D₁) (Fin D₁) ℂ) * A i := by
+    have : ∑ i', (κ g * κ h) i' i • A i' = ∑ k, κ h k i • ∑ i', κ g i' k • A i' := by
+      simp only [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]
+    rw [this, ← Matrix.mul_assoc, Matrix.sum_mul]
+    simp only [Matrix.smul_mul, hA']
+    rw [Matrix.mul_assoc, ← hA' h i, ← Matrix.mul_assoc, Matrix.mul_sum]
+    simp only [Matrix.mul_smul]
+  rw [hκ, hπ, hη] at h1
+  have h2 : ((γ g h * γ'' g h - γ' g h) • ((π (g * h) : Matrix (Fin D₁) (Fin D₁) ℂ) * A i)) =
+      0 := by
+    rw [sub_smul, sub_eq_zero, ← Matrix.smul_mul (γ' g h), ← h1, ← hA' (g * h) i]
+    simp only [Matrix.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum, Matrix.smul_mul,
+      Matrix.mul_smul]
+    rw [smul_comm]
+  have h3 := (smul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 hgh)
+  calc A i = (↑(π (g * h))⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) *
+        ((π (g * h) : Matrix (Fin D₁) (Fin D₁) ℂ) * A i) := by
+        rw [← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
+    _ = 0 := by rw [h3, Matrix.mul_zero]
+
+variable {𝔍₀ 𝔍₁ : Type*} [Fintype 𝔍₀] [DecidableEq 𝔍₀] [Fintype 𝔍₁] [DecidableEq 𝔍₁]
+  {n : 𝔍₁ → ℕ} {D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ}
+  {U : Matrix ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ}
+  {V : Matrix (Fin D₁ × Fin D₂) ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ}
+
+/-- **The Wigner–Eckart theorem for vector operators**, as printed: let `κ = D^{J₀}` be irreducible
+and unitary, `π` and `η` unitary, and let the invertible `U`, with entries
+`U_{(M,J),(m,n)} = ⟨J, M | j, m; l̄, n⟩`, decompose `π ⊗ \overline{η}` into copies of `D^{J₀}`
+indexed by `𝔍₀` and irreducible blocks not equivalent to it. Then `A` is a vector operator,
+`Σ_{i'} κ(g)_{i'i} A^{i'} = π(g) A^i η(g)⁻¹`, if and only if
+`A^M = Σ_J α_J Σ_{m,n} ⟨j, m; l̄, n | J, M⟩ |m⟩⟨n|`. Source: arXiv:1708.00362v2, `thm:GenWigEck`
+(line 560, `eq:WignerEckartVectorOP`), second part; there `π` and `η` are irreducible, which is
+not used. -/
+theorem vectorOperator_iff_exists_eq_sum {κ : G → Matrix (Fin d) (Fin d) ℂ}
+    (hκ : IsIrreducibleAction κ) (hκu : ∀ g, κ g ∈ unitaryGroup (Fin d) ℂ)
+    (hD : ∀ J, IsIrreducibleAction (D J))
+    (hne : ∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
+      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, κ g * P = P * D J g)
+    {π : G → Matrix (Fin D₁) (Fin D₁) ℂ} (hπ : ∀ g, π g ∈ unitaryGroup (Fin D₁) ℂ)
+    {η : G → Matrix (Fin D₂) (Fin D₂) ℂ} (hη : ∀ g, η g ∈ unitaryGroup (Fin D₂) ℂ)
+    (hUV : U * V = 1) (hVU : V * U = 1)
+    (hU : ∀ g, U * (π g ⊗ₖ (η g).map (starRingEnd ℂ)) =
+      fromBlocks (blockDiagonal fun _ ↦ κ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) :
+    (∀ g i, ∑ i', κ g i' i • A i' = π g * A i * (η g)ᴴ) ↔
+      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * star (U (Sum.inl (M, J)) (m, n)) := by
+  let T : Matrix (Fin d) (Fin D₁ × Fin D₂) ℂ := Matrix.of fun i p ↦ star (A i p.1 p.2)
+  have hT : T.map (starRingEnd ℂ) = Matrix.of fun i p ↦ A i p.1 p.2 := by
+    ext i p
+    simp [T]
+  have key : ∀ g, (∀ i, ∑ i', (κ g)ᵀ i i' • A i' = π g * A i * (η g)ᴴ) ↔
+      κ g * T = T * (π g ⊗ₖ (η g).map (starRingEnd ℂ)) := fun g ↦ by
+    rw [sum_smul_eq_mul_mul_iff, ← hT]
+    have hK : (π g ⊗ₖ (η g).map (starRingEnd ℂ)) ∈ unitaryGroup (Fin D₁ × Fin D₂) ℂ :=
+      Matrix.kronecker_mem_unitary (hπ g) (Matrix.map_star_mem_unitaryGroup_iff.2 (hη g))
+    have hconj : (κ g)ᵀ * T.map (starRingEnd ℂ) = ((κ g)ᴴ * T).map (starRingEnd ℂ) := by
+      rw [Matrix.map_mul]
+      congr 1
+      ext i j
+      simp
+    have hconj' : T.map (starRingEnd ℂ) * ((π g)ᵀ ⊗ₖ (η g)ᴴ) =
+        (T * (π g ⊗ₖ (η g).map (starRingEnd ℂ))ᴴ).map (starRingEnd ℂ) := by
+      rw [Matrix.map_mul]
+      congr 1
+      ext i j
+      simp
+    rw [hconj, hconj', (Matrix.map_injective (starRingEnd ℂ).injective).eq_iff]
+    generalize π g ⊗ₖ (η g).map (starRingEnd ℂ) = K at hK
+    have hκ1 : κ g * (κ g)ᴴ = 1 := mem_unitaryGroup_iff.1 (hκu g)
+    have hκ2 : (κ g)ᴴ * κ g = 1 := mem_unitaryGroup_iff'.1 (hκu g)
+    have hK1 : K * Kᴴ = 1 := mem_unitaryGroup_iff.1 hK
+    have hK2 : Kᴴ * K = 1 := mem_unitaryGroup_iff'.1 hK
+    constructor <;> intro h
+    · calc κ g * T = κ g * (T * Kᴴ) * K := by
+            rw [Matrix.mul_assoc, Matrix.mul_assoc T, hK2, Matrix.mul_one]
+        _ = T * K := by rw [← h, ← Matrix.mul_assoc, hκ1, Matrix.one_mul]
+    · calc (κ g)ᴴ * T = (κ g)ᴴ * (T * K) * Kᴴ := by
+            rw [Matrix.mul_assoc, Matrix.mul_assoc T, hK1, Matrix.mul_one]
+        _ = T * Kᴴ := by rw [← h, ← Matrix.mul_assoc, hκ2, Matrix.one_mul]
+  refine (forall_congr' key).trans ((hκ.intertwines_iff_exists_eq_sum hD hne hUV hVU hU).trans ?_)
+  constructor
+  · rintro ⟨c, hc⟩
+    refine ⟨fun J ↦ star (c J), fun M m n ↦ ?_⟩
+    have h := congrArg star (hc M (m, n))
+    simpa [T, mul_comm] using h
+  · rintro ⟨c, hc⟩
+    refine ⟨fun J ↦ star (c J), fun M x ↦ ?_⟩
+    simp [T, hc, mul_comm]
+
+end WignerEckart
 
 end MPS
 

@@ -28,8 +28,6 @@ Hamiltonian of a finite group is that of Kitaev's quantum double) and lines 645�
 `D₃`). The degeneracy on a surface of genus two is not stated in the source (Kitaev, Ann. Phys.
 303 (2003) 2); here it is computed.
 
-**Scope restriction (one-vertex cellulation):** see `docs/paper-gaps/qd_torus_scope.tex`.
-
 ## Main results
 
 * `LGT.D3.card_hom_surfaceGroup_two` — there are `486` homomorphisms from the fundamental group of

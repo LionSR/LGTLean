@@ -45,7 +45,7 @@ appendix B, `App:B` (lines 1758–1819).
 **Local fix (twisted phases):** the source gives the twists `e^{i(2θ+2θ')}` on `eh`, `e^{-iθ}` on
 `oh` and `e^{-i(2θ+2θ')}` on `ov`; moving the phases through the steps gives `e^{i(2θ+θ')}`,
 `e^{-iθ'}` and `e^{-i(θ+2θ')}`. The two agree only for `θ = θ' = 0`, and both have trivial lattice
-curl. **Scope restriction (torus):** on the `L × L` torus a flat potential is a gauge
+curl. **Local fix (holonomies):** on the `L × L` torus a flat potential is a gauge
 transformation only when its holonomies around the two cycles are trivial, here
 `e^{iLθ} = e^{iLθ'} = 1`; the source does not specify the boundary, and on an open lattice a flat
 potential is always a gauge transformation. Documented in

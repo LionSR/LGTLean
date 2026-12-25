@@ -3,8 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.SU2Lattice.Untruncated
+import LGTLean.Realization.RepresentationBasisMatterOperators
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
-import LGTLean.Realization.SU2Normalization
 
 /-!
 # Gauge-invariant operators of the untruncated pure `SU(2)` gauge theory
@@ -28,7 +29,11 @@ finitely supported wave functions, the link variable being the normalized Clebsc
   operator is block by block a combination of them
   (`LGT.SU2Lattice.commute_gauge_iff_sectorOp_mem_span`);
 * the intertwining blocks of `(j, j')` have dimension `Π_v dim Inv_v(j, j')`
-  (`LGT.SU2Lattice.finrank_blockIntertwiners`).
+  (`LGT.SU2Lattice.finrank_blockIntertwiners`);
+* with two-colour fermions on the vertices, the gauge-invariant operators with finitely many
+  nonzero blocks are spanned by the operator spin networks with an intertwiner of the fermions and
+  the link ends at every vertex
+  (`LGT.SU2Lattice.commute_fermionGauge_iff_mem_span_sectorSpinNetwork`).
 
 The gauge group is any group `G` mapped into `SL(2, ℂ)` by `D`, in particular `SU(2)` itself. The
 blocks are written in the monomial bases of `LGT.SU2Irreps`; the orthonormal bases differ from
@@ -55,7 +60,7 @@ namespace LGT
 
 namespace SU2Lattice
 
-open RepBasis
+open LGT.RepBasis ManyBody
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] (Λ : Lattice V E)
@@ -66,7 +71,8 @@ theorem commute_gauge_iff_mem_blockIntertwiners
     (O : Module.End ℂ (PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) :
     (∀ k : V → G, Commute ((pureSystem (SU2Irreps.normCoupling D hD) Λ).gauge k :
         Module.End ℂ (PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) O) ↔
-      ∀ j j' : E → ℕ, block _ V E j j' O ∈ blockIntertwiners Λ (SU2Irreps.irrep D) j j' :=
+      ∀ j j' : E → ℕ, sectorBlock (labelBasis _ V E) j j' O ∈
+        blockIntertwiners Λ (SU2Irreps.irrep D) j j' :=
   RepBasis.commute_gauge_iff_mem_blockIntertwiners _ Λ O
 
 /-- **Gauge invariance of an operator of the untruncated pure `SU(2)` theory, vertex by vertex**:
@@ -77,7 +83,7 @@ theorem commute_gauge_iff_vertexRep
     (∀ k : V → G, Commute ((pureSystem (SU2Irreps.normCoupling D hD) Λ).gauge k :
         Module.End ℂ (PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) O) ↔
       ∀ j j' : E → ℕ,
-        (fun c ↦ ketBraVec _ j j' (block _ V E j j' O)
+        (fun c ↦ ketBraVec _ j j' (sectorBlock (labelBasis _ V E) j j' O)
             ((vertexEquiv (Λ.sum Λ.reverse) (Sum.elim j j')).symm c)) ∈
           (Matrix.mulVecRepresentation (Matrix.piKroneckerHom fun v ↦
             vertexRep (Λ.sum Λ.reverse) (SU2Irreps.irrep D) (Sum.elim j j') v)).invariants :=
@@ -99,7 +105,7 @@ theorem commute_gauge_iff_sectorOp_mem_span
     (O : Module.End ℂ (PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) :
     (∀ k : V → G, Commute ((pureSystem (SU2Irreps.normCoupling D hD) Λ).gauge k :
         Module.End ℂ (PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) O) ↔
-      ∀ j j' : E → ℕ, sectorOp _ V E j j' (block _ V E j j' O) ∈
+      ∀ j j' : E → ℕ, sectorOp (labelBasis _ V E) j j' (sectorBlock (labelBasis _ V E) j j' O) ∈
         Submodule.span ℂ {O' | ∃ T : ∀ v, VertexIdx (Λ.sum Λ.reverse) (fun k ↦ Fin (k + 1))
             (Sum.elim j j') v → ℂ,
           (∀ v, T v ∈ intertwiners (Λ.sum Λ.reverse) (SU2Irreps.irrep D) (Sum.elim j j') v) ∧
@@ -114,6 +120,28 @@ theorem finrank_blockIntertwiners (j j' : E → ℕ) :
       ∏ v, Module.finrank ℂ
         (intertwiners (Λ.sum Λ.reverse) (SU2Irreps.irrep D) (Sum.elim j j') v) :=
   LGT.finrank_blockIntertwiners Λ (SU2Irreps.irrep D) j j'
+
+/-- **The gauge-invariant operators of the untruncated `SU(2)` theory with fermions**, with two
+colours at every vertex and all spins on every link: the operators with finitely many nonzero
+blocks that commute with every gauge transformation are the finite combinations of the operator
+spin networks with an `SU(2)` intertwiner of the fermions and the link ends at every vertex. The
+matter at a vertex is written in any finite basis `bκ` of its Fock space. -/
+theorem commute_fermionGauge_iff_mem_span_sectorSpinNetwork {κ : Type*} [Fintype κ]
+    [DecidableEq κ] (bκ : Module.Basis κ ℂ SU2Fermion.Site)
+    (O : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) :
+    (O ∈ finiteBlockOperators (matterBasis _ Λ (oneMultiplet fun _ : V ↦ bκ)) ∧
+        ∀ k : V → G, Commute ((RepBasis.system D (SU2Irreps.normCoupling D hD) Λ).gauge k :
+          Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) O) ↔
+      O ∈ Submodule.span ℂ {O' | ∃ (s s' : (V → Unit) × (E → ℕ)) (T : ∀ v,
+            Matrix (MatterVertexIdx (fun k ↦ Fin (k + 1)) (fun (_ : V) _ ↦ κ) Λ s v)
+              (MatterVertexIdx (fun k ↦ Fin (k + 1)) (fun (_ : V) _ ↦ κ) Λ s' v) ℂ),
+          (∀ v, T v ∈ Matrix.intertwiningMatrices
+            (matterVertexRep (SU2Irreps.irrep D) Λ
+              (fun v _ ↦ chargeMatrix (fun _ : V ↦ bκ) (fun _ ↦ SU2Fermion.matter D) v) s v)
+            (matterVertexRep (SU2Irreps.irrep D) Λ
+              (fun v _ ↦ chargeMatrix (fun _ : V ↦ bκ) (fun _ ↦ SU2Fermion.matter D) v) s' v)) ∧
+              O' = sectorSpinNetwork (matterBasis _ Λ (oneMultiplet fun _ : V ↦ bκ)) s s' T} :=
+  commute_finiteMatterGauge_iff_mem_span_sectorSpinNetwork Λ _ _ O
 
 end SU2Lattice
 

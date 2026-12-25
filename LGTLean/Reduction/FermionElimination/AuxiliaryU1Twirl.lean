@@ -116,11 +116,6 @@ def auxChargeSpace (q : V → ℤ) : Submodule ℂ M :=
   sector (GS.auxCharges c).toHomUnits (chargeCharUnits q)
 
 omit [DecidableEq V] [Fintype E] [DecidableEq E] in
-theorem mem_auxChargeSpace_iff {q : V → ℤ} {ψ : M} :
-    ψ ∈ GS.auxChargeSpace c q ↔ GS.HasAuxCharge c q ψ :=
-  Iff.rfl
-
-omit [DecidableEq V] [Fintype E] [DecidableEq E] in
 /-- **The subspaces of distinct auxiliary charges are independent**: weight vectors of distinct
 characters of `U(1)^V`. -/
 theorem iSupIndep_auxChargeSpace : iSupIndep (GS.auxChargeSpace c) := by
@@ -352,12 +347,6 @@ states invariant under every auxiliary transformation `(1, a)`. -/
 theorem auxTwirl_eq_self_iff (χ : M ⊗[ℂ] FluxSpace E) :
     GS.auxTwirl c hW χ = χ ↔ χ ∈ sector (GS.auxGauge c) 1 :=
   ⟨fun h ↦ h ▸ GS.auxTwirl_mem_sector_one c hW χ, GS.auxTwirl_of_mem_sector_one c hW⟩
-
-omit [DecidableEq E] in
-theorem auxTwirl_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) :
-    GS.auxTwirl c hW (GS.auxTwirl c hW χ) = GS.auxTwirl c hW χ := by
-  classical
-  exact GS.auxTwirl_of_mem_sector_one c hW (GS.auxTwirl_mem_sector_one c hW χ)
 
 theorem range_auxTwirl : LinearMap.range (GS.auxTwirl c hW) = sector (GS.auxGauge c) 1 :=
   le_antisymm (LinearMap.range_le_iff_comap.2 (eq_top_iff.2 fun χ _ ↦

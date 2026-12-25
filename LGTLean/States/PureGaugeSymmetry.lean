@@ -31,11 +31,9 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Definition `def:BBSy
 (lines 644–653), Lemma `thm:InvFieldTensor` (line 1665, proof at lines 1696–1834) and
 Theorem `thm:OnlyFieldGaugeGroup` (line 848, proof at lines 1838–1892).
 
-**Scope restriction (normal tensors):** the source states Theorem `thm:OnlyFieldGaugeGroup`
-for a tensor in canonical form II, `B = ⊕_{j,q} μ_{j,q} B_j` with several normal blocks. This
-file proves it for a normal tensor, which is the canonical form with one block (the weight of
-the block cancels from the statement); the canonical form with several blocks is in
-`LGTLean/States/PureGaugeSymmetryCF.lean`. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
+This file treats a normal tensor, the canonical form with one block (the weight of the block
+cancels from the statement). The theorem as stated in the source, for a tensor in canonical form
+II with several normal blocks, is in `LGTLean/States/PureGaugeSymmetryCF.lean`.
 
 The lemmas on words of a block-injective family (`exists_sum_smul_mul_evalWord_eq_one` to
 `exists_gl_of_mul_eq_mul`) and on unitary mixing (`sum_conjTranspose_twist_mul_twist`) mention

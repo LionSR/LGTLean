@@ -38,8 +38,7 @@ and `K₂` may carry several copies of an irreducible representation, as the sou
 The intertwining lemmas of the first section mention no gauge theory and move to QICLean with
 the next QICLean pin.
 
-**Scope restriction (finite virtual and physical alphabets):** see
-`docs/paper-gaps/zb15_finite_alphabets.tex`. The instance with the Clebsch–Gordan coefficients
+The instance with the Clebsch–Gordan coefficients
 of `SU(2)` (`LGTLean/TauCeti/RepresentationTheory/SU2/ClebschGordan/`), which intertwine the
 Wigner matrices, is `LGTLean/Examples/PEPS/SU2ClebschGordanVertex.lean`.
 

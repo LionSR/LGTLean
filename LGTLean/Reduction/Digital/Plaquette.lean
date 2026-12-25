@@ -34,7 +34,9 @@ plaquette stator `S_□ = U₁ U₂ U₃† U₄† |in⟩` with the eigenoperat
 (lines 514–531), and the plaquette step `U_p` (lines 536–551).
 
 **Scope restriction (finite groups):** the source treats compact or finite groups, with the
-group element stator `∫ dg |g⟩⟨g| ⊗ |g⟩`; here `G` is finite and the integral is a sum.
+group element stator `∫ dg |g⟩⟨g| ⊗ |g⟩`; here `G` is finite and the integral is a sum. For an
+infinite compact group the initial state `|e⟩` of the control is not a vector of `L²(G)`, and the
+step is outside the scope of the library.
 **Local fix (operator order):** the sequence follows `S_□ = U₁ U₂ U₃† U₄† |in⟩` (line 524);
 the operator `𝒰_pe = 𝒰†_{4e} 𝒰†_{3e} 𝒰_{2e} 𝒰_{1e}` of `Upedef` (lines 583–585) applies the
 interactions in the opposite order and, for a nonabelian group, produces the holonomy

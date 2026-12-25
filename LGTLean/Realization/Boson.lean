@@ -56,12 +56,6 @@ theorem sq_mul_sq (x : ℕ) : sq x * sq x = x := by
   push_cast
   rfl
 
-theorem sq_ne_zero {x : ℕ} (hx : x ≠ 0) : sq x ≠ 0 := by
-  intro h
-  have := sq_mul_sq x
-  rw [h, zero_mul] at this
-  exact hx (by exact_mod_cast this.symm)
-
 /-- The occupation of one mode, `e_i`. -/
 def e (i : ι) : ι → ℕ :=
   Pi.single i 1

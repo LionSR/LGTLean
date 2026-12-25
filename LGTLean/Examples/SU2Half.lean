@@ -32,8 +32,7 @@ Clebsch–Gordan coefficients (lines 714–715), the `J_max = ½` truncation wit
 the matrix `U^{½}` (lines 725–739), and `Tr(U^{j†} U^j) = 2j + 1 - f_j(J_max) P_{J_max}` with
 `f_{½}(½) = 3/2` (`trace`, line 720).
 
-**Scope restriction (truncation):** these are statements about the truncated link, as in the
-source's example.
+As in the source's example, these are statements about the truncated link.
 
 ## Main definitions
 
