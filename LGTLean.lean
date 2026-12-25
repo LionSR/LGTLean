@@ -588,6 +588,7 @@ import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FluxTail
+import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
@@ -673,6 +674,7 @@ import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
+import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
@@ -710,6 +712,7 @@ import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
+import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet

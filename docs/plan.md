@@ -3226,6 +3226,10 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   (`Models/YangMills/RegisterSize.lean`, `Models/YangMills/VacuumCorrelationCircuit.lean`,
   `exists_circuit_vacuumCorrelation`, `exists_noisy_vacuumCorrelation`); for Wilson loops without a
   condition on the heights (`Models/YangMills/LoopHeights.lean`)
+- [x] an upper bound for the mass gap of the infinite lattice at strong coupling from finitely many
+  values of a circuit on a finite register, without an assumption on overlaps, and its converse for
+  a known overlap (`Net/GapNormBound.lean`, `Net/CorrelationFilter.lean`,
+  `Models/YangMills/GapFromRegister.lean`, `exists_register_gap`)
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
