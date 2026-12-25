@@ -96,5 +96,6 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
 - Two-dimensional lattices with `N_t ≥ 4`.
 - How often negative weights occur in the ensemble, that is, whether they matter in simulations.
 
-A search in December 2026 found no published proof or refutation. A published erratum to the source
-(Phys. Rev. D 93, 039907) came up in the search; it was not read.
+A search in December 2026 found no published proof or refutation. The journal lists a publisher's
+note to the source (Phys. Rev. D 93, 039907), which was not read. The text used here is version 2 on
+arXiv, marked there "as published".
