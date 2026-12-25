@@ -34,6 +34,7 @@ sites near `S₀` only.
   contractions that annihilate it, with a gap and with tails.
 * `LGT.AreaLawInterface.AmplificationAt` — the amplification for a region of the plane and for given
   numbers of states at the sites.
+* `LGT.AreaLawInterface.AmplificationStatement` — the same for all regions and numbers of states.
 
 ## Main results
 
@@ -110,6 +111,13 @@ def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v�
     ∀ X' ⊆ X, ∀ J : Finset ↥Λ,
       Disjoint J (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)) →
         regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X' J ≤ 24 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹
+
+/-- **The statement (Amp*)**: the amplification for all regions of the plane and all numbers of
+states at the sites, with constants that depend on the tails of the constraints only. **It is not
+proved**; the case of one number of states is `LGT.AreaLawInterface.amplificationAt_const`. -/
+def AmplificationStatement : Prop :=
+  ∀ C c α : ℝ, 0 ≤ C → 0 < c → 0 < α → α ≤ 1 → ∃ A v₁ γ : ℝ, 0 ≤ A ∧ 0 ≤ v₁ ∧ 0 < γ ∧
+    ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ), AmplificationAt Λ q C c α A v₁ γ
 
 /-! ### Sites of one dimension -/
 

@@ -143,7 +143,7 @@ theorem exists_time_radius {g c A v₁ γ C₀ : ℝ} (hg : 0 < g) (hc : 0 < c) 
 /-- **The tail at a cut** with at most `8 n` edges, for the width `n^{3/5}`, a ratio `ϑ` of the norm
 of the terms and of the gap, and a bound `λ_n` of the logarithm of the number of states of a site
 that is bounded by a power of `log n`, is at most `n^{-s}` for `n` large. -/
-theorem eventually_tail_le {ϑ : ℝ} (hϑ : 0 ≤ ϑ) {lam : ℕ → ℝ} (hlam0 : ∀ n, 0 ≤ lam n)
+theorem eventually_tail_le {ϑ : ℝ} (hϑ : 0 ≤ ϑ) {lam : ℕ → ℝ}
     (hlam : PolyLog atTop (fun n : ℕ ↦ n) lam) (s : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∀ b : ℕ, b ≤ 8 * n →
       2 * Real.exp (Real.exp 1 / 2) * Real.exp (-((n : ℝ) ^ ((3 : ℝ) / 5) /
@@ -177,7 +177,8 @@ theorem eventually_tail_le {ϑ : ℝ} (hϑ : 0 ≤ ϑ) {lam : ℕ → ℝ} (hlam
     Real.sqrt_pos.2 (by positivity)
   have h6 : (32 * √Y)⁻¹ * (n : ℝ) ^ ((1 : ℝ) / 10) ≤ (n : ℝ) ^ ((3 : ℝ) / 5) /
       (32 * √((1 + ϑ) * (1 + 216 * b * (1 + 4 * lam n) ^ 2))) := by
-    rw [le_div_iff₀ (by positivity), inv_mul_eq_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    rw [le_div_iff₀ (by positivity), inv_mul_eq_div, div_mul_eq_mul_div,
+      div_le_iff₀ (by positivity)]
     calc (n : ℝ) ^ ((1 : ℝ) / 10) * (32 * √((1 + ϑ) * (1 + 216 * b * (1 + 4 * lam n) ^ 2)))
         ≤ (n : ℝ) ^ ((1 : ℝ) / 10) * (32 * (√Y * (n : ℝ) ^ ((1 : ℝ) / 2))) := by gcongr
       _ = ((n : ℝ) ^ ((1 : ℝ) / 10) * (n : ℝ) ^ ((1 : ℝ) / 2)) * (32 * √Y) := by ring

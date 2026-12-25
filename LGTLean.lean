@@ -9,6 +9,7 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDChargePenalty
@@ -1447,6 +1448,7 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.States.AmplificationScales
 import LGTLean.States.AmplificationStatement
 import LGTLean.States.AreaLawInterface
 import LGTLean.States.AreaLawScan

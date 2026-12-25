@@ -7,15 +7,17 @@ different dimensions. Together with the gap they are the only open inputs that a
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
-- the amplification of `area_law_amplification.md` follows from **(Amp\*)**.
+- the amplification of `area_law_amplification.md` follows from **(Amp\*)** (proved in Lean,
+  `LGT.CompactQED.exists_amplification`).
 
-These derivations are arguments on paper, but the parts of the first one that do not look into the scan are in Lean:
+The first derivation is an argument on paper, but its parts that do not look into the scan are in Lean:
 `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` derives the area law of a unit vector, on sites of arbitrary
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
-the theorem, except the amplification, are proved (`LGT.CompactQED.exists_regionEntropy_le_of_scan`). The end of the proof is
+the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
+`LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -87,6 +89,10 @@ constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` it
 of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
 retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
 dependence of the dimension on the site.
+
+*For compact QED.* `LGT.AreaLawInterface.AmplificationStatement` is (Amp\*) for all regions and all `q`. **It implies
+the amplification bound for the ground state of compact QED** with a gap, with a threshold that depends on `g`, `Δ` and
+the input constant only: `LGT.CompactQED.exists_amplification`. So this derivation is no longer an argument on paper.
 
 ## (Amp\*) without a change in QICLean and TNLean
 
