@@ -73,9 +73,9 @@ least `e`, `64 n² / g⁸` and `log (2 √(8|E|) (1 + 2|P| / (g² Δ)) / δ)`.
   (`LGT.CompactQED.exists_isGapped_neutralMatrix`, `exists_isGapped_neutralMatrix_square`). No
   penalty is needed here. On all fluxes, which is the tensor product of the spaces of the links, the
   same holds with the diagonal penalty of `LGT.CompactQED.isGappedGroundState_penalized`.
-* **Transfer of the entropy.** For a set `B` of links and every `M' ≥ M`, the entropy of the
-  normalized restriction of `Ω` to `|l_e| ≤ M'` differs from that of `Φ` by at most
-  `500 √δ (1 + |B| log (2 M + 3))` (`exists_abs_regionEntropy_windowState_sub_le`, and
+* **Transfer of the entropy.** For a set `B` of links and all heights `M'_e ≥ M`, the entropy of the
+  normalized restriction of `Ω` to `|l_e| ≤ M'_e` differs from that of `Φ` by at most
+  `500 √δ (1 + |B| log (2 M + 3))` (`exists_abs_regionEntropy_heightState_sub_le`, and
   `…_penalized` on all fluxes). The bound does not depend on `M'`. As `|B| ≤ 2 L²`, the error is at
   most of order `L^(2 - k/2) log M`, a negative power of `L` for `k > 4`.
 

@@ -2944,8 +2944,11 @@ Operators, strong coupling and effective Hamiltonians for general gauge groups:
 - [x] a cutoff of order `log L / log log L` for a gapped ground state of compact QED, with explicit
   constants, at any coupling (`Examples/CompactQEDCutoff.lean`): the truncated Hamiltonian has a
   unique ground state close to the exact one and half the gap; and a bound of its entropy is one of
-  the entropy of the exact ground state (`Examples/CompactQEDCutoffEntropy.lean`). The gap, among the
-  states without static charges, is a hypothesis
+  the entropy of the exact ground state (`Examples/CompactQEDCutoffEntropy.lean`). With heights
+  `⌈log (n + d(e, c))⌉` in place of one cutoff the error for links at distance at most `n` from `c` is
+  `n^{-s}` with constants that do not depend on `L`
+  (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`). The gap, among the states without
+  static charges, is a hypothesis
 - [ ] gauge-invariant operators on an infinite lattice for abelian groups with matter, finite groups
   and the representation basis (`docs/paper-gaps/zcr16_gauge_invariant_operators.tex`)
 - [ ] the digital plaquette step for an infinite compact group, whose control starts in a state that

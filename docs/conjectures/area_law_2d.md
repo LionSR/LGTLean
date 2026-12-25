@@ -245,8 +245,14 @@ and `Δ` only. To be done:
    constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
    `‖h‖ ≤ J`.
 2. The Hamiltonian now depends on the region and on the scale. Each estimate has to be made for the
-   Hamiltonian of its scale and carried over to `Ω`, by the distance `n^{-s}` and the continuity of the
-   entropy; the part of `Ω` outside the cutoff needs the tails of the links.
+   Hamiltonian of its scale and carried over to `Ω`. **For the entropy the transfer is proved**
+   (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`): for a set `B` of links at distance at
+   most `n` from `c`, the entropies on `B` of `Φ_n` and of the normalized restriction of `Ω` to
+   `|l_e| ≤ M'_e` differ by at most `n^{-s}`, for all heights `M'` above `⌈log (n + d(e, c))⌉`, for
+   `n ≥ n₀(g, Δ, s)` and every `L`. Only the tails of the links of `B` enter, because the heights of the
+   other links can be raised without changing the dimension of the space of `B`. It remains to use this
+   at every scale, for the regions of the proof; quantities other than the entropy of a region are not
+   covered. The entropy of `Ω` itself is not defined in the library.
 3. A check that no constant of the later steps is exponential in the number of states, in the number of
    constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
