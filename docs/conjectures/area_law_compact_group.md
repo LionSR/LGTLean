@@ -38,8 +38,39 @@ empty; whether its geometry and its range of couplings fit the statement above h
 - `Net/EntanglementEntropy`, `Net/SchmidtEntropy`: the entropy of a vector on two arbitrary index sets.
 - `LGT.FluxTail.IsGappedGroundState`, `exists_isGapped_boxMatrix_of_crossing` (`Reduction/GroundStateBox.lean`): a diagonal term
   plus **any** bounded self-adjoint operator.
+- **The frame for the cutoffs**, `LGT.LocalCutoff.IsLocalInteraction` (`Reduction/{LocalCutoff,LocalTail}.lean`): see the next
+  section.
 
 So the work is the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
+
+## The cutoffs: one frame for abelian and nonabelian groups
+
+Step 3 of the order below is proved in Lean, with the gap on all states as a hypothesis. Nothing in it fails for a nonabelian group.
+
+The states are `ℓ²(𝔼 → κ)`, with a height `f : κ → ℕ`, and `H = Σ_e u_e(k_e) + Σ_p T_p`. The `u_e` grow without bound with the
+height. `T_p` is an **arbitrary** self-adjoint operator in the local algebra of the links in `S_p`, with `‖T_p‖ ≤ τ`; at most `n` terms
+act on a link, and a term raises the height of a link by at most one (`LGT.LocalCutoff.IsLocalInteraction`). That the plaquettes
+of compact QED are permutations of the configurations is used in two places only, and in both a term may be replaced by any
+operator that commutes with the operators on the other links.
+
+| Statement | Declaration |
+|---|---|
+| **Tail.** If `H Ω = E₀ Ω` for a lower bound `E₀` of `H` on all states, then `‖1_{f(k_e) > M} Ω‖ ≤ e^{-A M}` for `M ≥ M₀`. `M₀` depends on `A`, `τ`, `n` and the growth of the `u_e` only | `LGT.LocalCutoff.exists_norm_cut_height_le` |
+| **Gap of the cut Hamiltonian**, one height `M_e` for every link. The error is the sum `w` of the tails: gap `Δ/2`, distance `2 w + 4 n τ w / Δ` | `LGT.LocalCutoff.exists_isGapped_boxMatrix_of_tails` |
+| **Cutoff `⌈log (n + d(e, c))⌉`** on the square lattice, for every `L`: gap `Δ/2`, distance `n^(-s)` | `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight` |
+| Compact QED as an instance, with the same statement as before | `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` |
+| The plaquettes of a compact group as an instance: `τ = 2 N abs β`, height `⌈√(E²/C)⌉` | `LGT.YangMills.IsLinkBasis.isLocalInteraction_magneticOperator` |
+| Tail and cutoff `⌈log (n + d(e, c))⌉` for a compact group | `LGT.YangMills.IsLinkBasis.exists_norm_cut_casimirHeight_le`, `…exists_isGapped_boxMatrix_logHeight` |
+
+**What step 2 has to deliver for this.** (a) The least energy `E₀` on the gauge-invariant states is a lower bound on all states, and `Ω` is
+an eigenvector. (b) A bounded self-adjoint `R` that commutes with the cutoffs of the height, such that `Ω` is a ground state of `H + R`
+with the gap `Δ` on **all** states of `ℓ²(𝔼 → κ)`. If the penalty terms are counted among the `T_p`, (b) alone is enough, since the energy
+of a gapped ground state is a lower bound (`LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight_of_gap`); they then have to be local and
+to raise the heights by at most one. The gap on a subspace does not enter the frame. For compact QED the penalty is a
+diagonal term, and the statement allows for this: the diagonal term in the gap need not be `Σ_e u_e`.
+
+The instance uses `LGT.YangMills.IsLinkBasis`, which has a gap of `E²` above the constant function. For a group with several
+components a version without this field is needed; the frame itself asks for one state of bounded energy only.
 
 ## What the library has already for every compact group
 
@@ -64,8 +95,8 @@ The values `j (j + 1)` for `SU(2)` are in `Realization/SU2ElectricValues.lean`.
 | `Reduction/FluxTail`, `HopData` | the terms are weighted **permutations** of the configurations `E → ℤ` | `ℓ²(E → κ)`, diagonal term `(g²/2) ∑ ev(k_e)`, plaquettes a bounded operator | a small interface: a plaquette term commutes with the cutoffs of the links outside the plaquette |
 | `Reduction/GroundStateSector`, `IsGappedGroundStateOn` | the sector without charges is a **set of configurations** | the gauge-invariant states are a closed subspace, not spanned by configurations | the definition of the gap on a subspace, and the passage to the whole space |
 | `CompactQEDChargePenalty` | shift of a flux by one unit; the charge is an integer; phases `e^{2πi ρ/K}` | step 2 below | **yes, the main new argument** |
-| `CompactQEDCutoff` | flux tail; one height | `infDist_link_le` and `exists_isGapped_boxMatrix_of_crossing` | the translation between eigenvectors in `StateSpace` and vectors of `ℓ²(E → κ)` |
-| `CompactQEDLocalCutoff` | heights `⌈log (n + d(e, c))⌉` for the flux | the same heights for `√(E²/C)`, `C` the Casimir number of `D` | none in the idea; the sum over the plane is reused |
+| `CompactQEDCutoff` | flux tail; one height | `LGT.LocalCutoff.exists_norm_cut_height_le`, directly on `ℓ²(E → κ)`, and `exists_isGapped_boxMatrix_of_tails` | none; **done** |
+| `CompactQEDLocalCutoff` | heights `⌈log (n + d(e, c))⌉` for the flux | the same heights for `√(E²/C)`, `C` a bound of `E²` on the entries of `D` | none; **done** |
 | `States/PEPS/SubvolumeGauge`, `CompactQEDSubvolumeLaw` | a plaquette is two products of partial permutations; `∑_l e^{-β g² l²/2} < ∞` | a plaquette is at most `2 N⁴` products of compressed matrix entries of norm at most one; `∑_k e^{-β ev_k} < ∞` | the decomposition into products; the convergence of the sum, step 1 |
 | `CompactQEDConstraints` | `2 M + 1` states of a link; the relation of the plaquette shift | the number of `k` with `ev_k ≤ C M²` | the interaction on vertices; a bound of the number of states, step 1 |
 | `CompactQEDCutoffEntropy` | `log (2 M + 3)` | `log` of the number of states up to a height | a version for arbitrary finite sets `K_M ⊆ κ`, increasing in `M`, with `log` of their size at most `C (1 + M)` |
@@ -152,9 +183,10 @@ translation into a ground vector of the closed operator, in the form in which st
 2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
    (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved,
    (iii) for min–max values.
-3. **The cutoffs**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
+3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
-4. **The initial bound**: the plaquette as `2 N⁴` products, the penalty as `2 r + 1`; the sub-volume law
+4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
+   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `2 r + 1`; the sub-volume law
    (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`) with an exponent that depends on `N`, `r`, `Δ`.
 5. **The entropies**: `CutoffEntropy` and `Entropy` for index sets with heights. This part mentions no gauge theory and should be
    stated so, with `ℤ` as an instance.

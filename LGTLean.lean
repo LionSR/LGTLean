@@ -620,6 +620,7 @@ import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPicture
+import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopOperator
@@ -635,6 +636,7 @@ import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
+import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
@@ -1001,6 +1003,7 @@ import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
@@ -1387,7 +1390,9 @@ import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
+import LGTLean.Reduction.LocalCutoff
 import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
@@ -1508,6 +1513,7 @@ import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
+import LGTLean.States.PEPS.CompactGroupCutoff
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.Fermionic.BondProjector
 import LGTLean.States.PEPS.Fermionic.Defs
@@ -1545,6 +1551,7 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
+import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
