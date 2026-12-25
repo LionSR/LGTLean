@@ -4,6 +4,7 @@ import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDInfiniteGroundState
 import LGTLean.Examples.CompactQEDInfiniteVolume
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDPhysicalEnergy
@@ -99,6 +100,7 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicBlocks
+import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
 import LGTLean.Gauge.Lattices.HypercubicTorus

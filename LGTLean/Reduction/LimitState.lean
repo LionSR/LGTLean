@@ -32,8 +32,8 @@ The limit is a state, and it inherits every bound that is uniform in `n`. If the
 `|ω(A) - ω(P A P)| ≤ 2 ‖A‖ √δ` for all `A` (`LGT.FluxTail.norm_limit_one_sub_fluxProj_le`,
 `LGT.FluxTail.norm_limit_sub_compress_le`): up to `2 √δ` the limit is on the operators of `Y` a
 functional on finite matrices. This is the quantitative form of the statement that the limit is
-locally normal. Regularity of a limit of states of finite volumes is proved for gauge theories with
-a compact gauge group in arXiv:1512.06319, Lemma 3.7, by other means and with no rate.
+locally normal. For quantum chromodynamics on `ℤ³` a related property of the limits of ground states
+of cubes, regularity, is Lemma 3.7 of arXiv:1512.06319, proved by other means and with no rate.
 
 The statements mention no gauge theory beyond the fluxes; the file moves to QICLean with
 `LGT.FluxTail.fluxNet`.
