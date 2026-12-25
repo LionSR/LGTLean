@@ -41,3 +41,35 @@ There are two claims.
 | 1806.04049 | Rényi transition for a general block | entanglement, asymptotic |
 | 2407.19181, Section on the basis | linear independence and completeness of the naive loop-string-hadron kets, called an empirical observation there | the sequel argues for it; it is treated together with the chosen target |
 | 2212.11740, 2205.08541, 2112.00756, 2207.03301, 2611.26415, hep-lat/9809084 | conjectured phase diagrams or universality classes | not finite statements |
+
+## Second search (later on 25 December 2026)
+
+A second search with wider wording ("we believe", "empirical", "approaches", "do not prove") read the sources of
+195 further papers on Hamiltonian lattice gauge theories, loop and dual formulations, scars and fragmentation. The
+best two are the following. Neither arXiv number occurs on the branches of LGTLean or QICLean apart from this list.
+
+**1. arXiv:2601.15377v4 (`supplement.tex`, lines 753–757), after arXiv:1108.1699v2.** "On the cylinder we generally have
+`S_∞(L) = -log p_max = -log [Z_cyl(L_x/2,L_y)² / Z_cyl(L_x,L_y)]`", with the footnote "Formally, we do not prove the
+second equality, though it holds intuitively and numerically". The statement: among all boundary configurations at a cut
+of a cylinder the one without dimers across the cut is the most probable. Equivalently, for a half cylinder `G` of
+circumference `L`, removing a set `S` of vertices of the last row does not increase the partition function:
+`v^{|S|/2} Z(G ∖ S) ≤ Z(G)`, where `v` is the weight of a dimer across the cut.
+
+* Numerics (exact, `L ≤ 7`, up to six rows): true for the square and triangular lattices with unit weights
+  whenever `Z(G) ≠ 0`. It is **false for some weights**: square lattice, `v = 1`, weight `1/3` along the rows, `L = 6`: with
+  one, three and five rows the largest `Z(G ∖ S)` is `13.5`, `2.21` and `1.04` times `Z(G)`, at `S` = the whole
+  row. So a hypothesis on the weights or on the number of rows is needed.
+* Idea for the square lattice, `L` even. Cut the cylinder by two opposite vertical lines through bond centres. The
+  partition function is `Σ_A f(A) f(θA)` over the dimers across the lines, so Cauchy–Schwarz holds, and the
+  chessboard estimate gives `Z(G ∖ S) ≤ Z(G)^{1-|S|/L} Z(G ∖ row)^{|S|/L}`. The last factor is at most `Z(G)`,
+  because the row has a perfect matching. The triangular lattice, the case of the source, is not
+  reflection positive in this way and needs another argument.
+
+**2. arXiv:2505.18143v1 (line 735).** "We additionally observe that the fraction of fragments that remain completely frozen
+appears to rapidly approach `1/3`"; the caption says "a finite value close to `1/3`".
+
+* From the counting formula of the source: a fragment is a word in blocks of lengths 3 and 4, and it is frozen when the
+  blocks fill the chain, so the limit is `1 - ρ⁻²` with `ρ⁴ = ρ + 1`, `ρ = 1.2207…`. This is `0.32896`, close to `1/3` but not
+  equal to it. The same `ρ` is the growth rate `1.22` of the number of fragments, which the source reads off a plot.
+* Idea: the number of words satisfies `f(n+4) = f(n+1) + f(n)`, and the number of fragments is the sum of `f` over every
+  second length. This is short.

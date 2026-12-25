@@ -145,12 +145,12 @@ theorem rangeNestedPatch_minimizer_marginal_closeness {Λ : Finset (ℤ × ℤ)}
   rw [hρ, ← normalizedRegularizedPatchOutput_eq_patchState (n := fun _ : ↥Λ ↦ q)]
   exact h1
 
-/-- **The supply of adaptive patches from a gap on the invariant vectors.** Let `Ω` be an eigenvector
-of a Hamiltonian of range `R` on the `L × L` square with `q` states at a site, whose terms across a
-cut are sums of at most `N²` products with the bound `J`, the on-site terms being arbitrary. Let `Ω`
+/-- **The supply of adaptive patches from a gap on the invariant vectors.** Let `Ω` be an
+eigenvector of a Hamiltonian of range `R` on the `L × L` square with `q` states at a site, whose
+terms across a cut are sums of at most `N²` products with the bound `J`, the on-site terms being arbitrary. Let `Ω`
 be invariant under an on-site symmetry `G`, with a gap `Δ` **on the invariant vectors**. Let the
-squares of a family of states, with `Ω` among them, satisfy an area law with the constant `C_A`. Then
-`Ω` has adaptive patches at all scales up to `B₀ log L` with the error `L^(-p)`, the prefactor
+squares of a family of states, with `Ω` among them, satisfy an area law with the constant `C_A`.
+Then `Ω` has adaptive patches at all scales up to `B₀ log L` with the error `L^(-p)`, the prefactor
 `adaptivePatchPrefactor q B₀` and the exponent `patchExponent R N J Δ B₀ p C_A`.
 
 **The gap and the area law are hypotheses.** Nothing is assumed about the energy of vectors that are
@@ -210,8 +210,8 @@ theorem adaptivePatchSupply_of_invariantGap {q R N : ℕ} {J Δ C_A : ℝ}
       (a := fun _ ↦ patchFilterExponent R N J Δ / (rangeNestedPatchCount R u : ℝ))
       (fun _ ↦ div_pos hκ hm) hΩG hΩ hC hu hR1
       (fun j ↦ hA.rangeNestedPatch_entropy_le R L Ω hG z u hu j)
-      fun r x hx hmin j ↦ rangeNestedPatch_minimizer_marginal_closeness hR hΔ H hh G hΩ hΩG heig hgap
-        z u _ hu (Real.exp_pos (-r)) x hx hmin _
+      fun r x hx hmin j ↦ rangeNestedPatch_minimizer_marginal_closeness hR hΔ H hh G hΩ hΩG heig
+        hgap z u _ hu (Real.exp_pos (-r)) x hx hmin _
     refine ⟨S, v, fun j ↦ (hdim j).trans_eq ?_, hv, herr.trans ?_⟩
     · rw [Real.rpow_def_of_pos hL1, mul_comm]
     · have hsum : ∑ _j : Fin (rangeNestedPatchCount R u),

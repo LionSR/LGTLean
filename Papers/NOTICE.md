@@ -159,6 +159,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1411.5815v1](https://arxiv.org/abs/1411.5815v1) | Duality in generalized Ising models | F. J. Wegner | `Ising_arXiv.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2509.02850v3](https://arxiv.org/abs/2509.02850v3) | Geometric analysis of Ising models, Part III | M. Aizenman | `Aiz_Ising_GA_III_F.tex` | CC BY 4.0 |
 | [arXiv:2110.03521v1](https://arxiv.org/abs/2110.03521v1) | The missing label of $\mathfrak{su}_3$ and its symmetry | Nicolas Crampé, Loïc Poulain d'Andecy, Luc Vinet | `MissingLabel-v2-04102021.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1108.1699v2](https://arxiv.org/abs/1108.1699v2) | Rényi entanglement entropies in quantum dimer models: from criticality to topological order | Jean-Marie Stéphan, Grégoire Misguich, Vincent Pasquier | `ee_t.tex` | arXiv non-exclusive |
+| [arXiv:2505.18143v1](https://arxiv.org/abs/2505.18143v1) | Statistical Localization in a Rydberg Simulator of $U(1)$ Lattice Gauge Theory | Prithvi Raj Datla, Luheng Zhao, Wen Wei Ho, Natalie Klco, Huanqian Loh | `main.tex` | arXiv non-exclusive |
+| [arXiv:2601.15377v4](https://arxiv.org/abs/2601.15377v4) | Exactly Solvable Topological Phase Transition in a Quantum Dimer Model | Laura Shou, Jeet Shah, Matthew Lerner-Brecher, Amol Aggarwal, Alexei Borodin, Victor Galitski | `supplement.tex` | arXiv non-exclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
