@@ -10,8 +10,8 @@ import LGTLean.Models.Z2Staircase.Defs
 
 The hopping term, the field term and the four parts of the gauge-breaking error of
 `LGTLean/Models/Z2Staircase/Defs.lean` have integer matrix elements, up to a factor `1/2`. This file
-writes their action on a wave function with integer values as a function that the kernel can evaluate
-(`LGT.Z2Staircase.hamiltonian_mulVec`, `LGT.Z2Staircase.errorTerm_mulVec`).
+writes their action on a wave function with integer values as a function that the kernel can
+evaluate (`LGT.Z2Staircase.hamiltonian_mulVec`, `LGT.Z2Staircase.errorTerm_mulVec`).
 
 ## Main definitions
 

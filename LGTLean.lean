@@ -467,8 +467,13 @@ import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.Z2Staircase.Action
 import LGTLean.Models.Z2Staircase.Defs
 import LGTLean.Models.Z2Staircase.FinalPlateau
+import LGTLean.Models.Z2Staircase.FourSites
+import LGTLean.Models.Z2Staircase.FourSitesCertificates
+import LGTLean.Models.Z2Staircase.FourSitesMomentumPi
+import LGTLean.Models.Z2Staircase.FourSitesMomentumZero
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner

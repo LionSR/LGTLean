@@ -10,8 +10,8 @@ import LGTLean.Models.Z2Staircase.Action
 
 For `L = 4` sites and `H₀ = J_a (A - f X)`, where `A` is the hopping term, `X = Σ_j τˣ_{j,j+1}` and
 `f = J_f / J_a`, this file gives vectors `y`, `z`, `u`, `w` whose components are polynomials in `f`
-with integer coefficients, such that `y` and `z` have the energy zero and, for the four parts `E_i` of
-the gauge-breaking error,
+with integer coefficients, such that `y` and `z` have the energy zero and, for the four parts `E_i`
+of the gauge-breaking error,
 ```
 d(f) E_i y = e(f) z + (A - f X) u,    d'(f) E_i z = e'(f) y + (A - f X) w.
 ```
@@ -21,7 +21,8 @@ on one configuration of each orbit of the translation. They were found by linear
 field of rational functions of `f`, by the script `scripts/staircase_four_sites.py`.
 
 The vectors are in `LGTLean/Models/Z2Staircase/FourSitesMomentumZero.lean` and
-`LGTLean/Models/Z2Staircase/FourSitesMomentumPi.lean`. The consequences for the dynamics are in `LGTLean/Models/Z2Staircase/FourSites.lean`.
+`LGTLean/Models/Z2Staircase/FourSitesMomentumPi.lean`. The consequences for the dynamics are in
+`LGTLean/Models/Z2Staircase/FourSites.lean`.
 
 ## Main definitions
 

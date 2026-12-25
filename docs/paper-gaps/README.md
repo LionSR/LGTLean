@@ -24,6 +24,10 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
+- `hh20_staircase_initial_state.tex` (false source, resolved): the statement of
+  arXiv:2004.07254 that for every gauge-invariant initial state the maximal
+  violation is delayed to times of the order `λ^{-L/2}` is false for `L = 4`: an
+  explicit superposition reaches full violation at times of the order `1/λ`.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
