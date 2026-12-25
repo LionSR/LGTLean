@@ -17,13 +17,14 @@ G_j = 1 - (-1)^j τˣ_{j-1,j} e^{iπ n_j} τˣ_{j,j+1},
 H₁ = Σ_j [ c₁ a†_j τ⁺_{j,j+1} a_{j+1} + c₂ a†_j τ⁻_{j,j+1} a_{j+1} + h.c.
            + n_j (c₃ τᶻ_{j,j+1} - c₄ τᶻ_{j-1,j}) ]
 ```
-(`eq:H0`, `eq:Gauss`, `eq:H1` of `prethPRB.tex`), with arbitrary real `c₁, …, c₄`. The configurations
-are those of `LGT.QuantumLink.Config`: the links are written in the eigenbasis of `τˣ`, where `true`
-is the eigenvalue `1`, and `true` at a site is an occupied site. The sites are `0, …, L - 1`, where
-`0` is the site `L` of the source, and `L` is even.
+(`eq:H0`, `eq:Gauss`, `eq:H1` of `prethPRB.tex`), with arbitrary real `c₁, …, c₄`. The
+configurations are those of `LGT.QuantumLink.Config`: the links are written in the eigenbasis of
+`τˣ`, where `true` is the eigenvalue `1`, and `true` at a site is an occupied site. The sites are
+`0, …, L - 1`, where `0` is the site `L` of the source, and `L` is even. The number of
+bosons is conserved by `H₀` and `H₁` (`LGT.Z2Staircase.commute_numberProj_total`).
 
-**The translation by one site** commutes with `H₀` and with `H₁`, and because of the sign `(-1)^j` it
-exchanges the two eigenvalues `0` and `2` of the generators: `S G_j = (2 - G_{j+1}) S`
+**The translation by one site** commutes with `H₀` and with `H₁`, and because of the sign `(-1)^j`
+it exchanges the two eigenvalues `0` and `2` of the generators: `S G_j = (2 - G_{j+1}) S`
 (`LGT.Z2Staircase.translation_mul_gaussOp`). The source notes the symmetry of the spectra of `H₀`
 between the sectors.
 
@@ -260,9 +261,125 @@ theorem translation_mul_gaussOp (hL : Even L) (j : Fin L) :
   have h2 : translation L * tauX (j - 1) = tauX (j + 1 - 1) * translation L := by
     rw [translation_mul_tauX, sub_add_cancel, add_sub_cancel_right]
   rw [gaussOp, gaussOp, mul_sub, mul_one, mul_smul_comm,
-    translation_mul_mul (translation_mul_mul h2 (translation_mul_sitePar j)) (translation_mul_tauX j),
+    translation_mul_mul (translation_mul_mul h2 (translation_mul_sitePar j))
+      (translation_mul_tauX j),
     neg_one_pow_add_one hL, sub_mul, sub_mul, two_mul, one_mul, smul_mul_assoc, neg_smul]
   abel
+
+/-! ### The number of bosons -/
+
+omit [NeZero L] in
+/-- The number of bosons of a configuration. -/
+def bosons (b : Config L) : ℕ := ∑ j, (b.2 j).toNat
+
+omit [NeZero L] in
+/-- The projection onto the states with `n` bosons. -/
+def numberProj (L n : ℕ) : Matrix (Config L) (Config L) ℂ :=
+  diagonal fun b ↦ if bosons b = n then 1 else 0
+
+/-- The number of bosons is invariant under the translation. -/
+theorem bosons_shift (b : Config L) : bosons (shift b) = bosons b :=
+  Equiv.sum_comp (Equiv.subRight 1) fun j : Fin L ↦ (b.2 j).toNat
+
+theorem commute_translation_numberProj (n : ℕ) :
+    Commute (translation L) (numberProj L n) :=
+  translation_mul_diagonal fun b ↦ by rw [bosons_shift]
+
+omit [NeZero L] in
+/-- A matrix that commutes with the number of bosons commutes with the projections. -/
+theorem commute_numberProj {n : ℕ} {X : Matrix (Config L) (Config L) ℂ}
+    (h : Commute (diagonalReal fun b ↦ (bosons b : ℝ)) X) : Commute (numberProj L n) X := by
+  rw [commute_iff_eq]
+  ext a b
+  rw [numberProj, diagonal_mul, mul_diagonal]
+  by_cases hab : bosons a = bosons b
+  · rw [hab, mul_comm]
+  · rw [commute_diagonalReal_iff.mp h a b (by exact_mod_cast hab), mul_zero, zero_mul]
+
+omit [NeZero L] in
+private theorem commute_number_diagonal (d : Config L → ℂ) :
+    Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (diagonal d) := by
+  rw [commute_iff_eq, diagonalReal, diagonal_mul_diagonal, diagonal_mul_diagonal]
+  simp only [mul_comm]
+
+omit [NeZero L] in
+private theorem commute_number_linkMove (j : Fin L) (v : Bool) :
+    Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (linkMove j v) := by
+  refine commute_diagonalReal_iff.mpr fun a b hab ↦ ?_
+  rw [linkMove, moveMatrix, of_apply, ite_eq_right]
+  intro h
+  rw [setLink] at h
+  split_ifs at h
+  exact hab (by rw [← Option.some.inj h]; rfl)
+
+omit [NeZero L] in
+private theorem number_mul_matterMove (j : Fin L) (v : Bool) :
+    diagonalReal (fun b : Config L ↦ (bosons b : ℝ)) * matterMove j v -
+      matterMove j v * diagonalReal (fun b : Config L ↦ (bosons b : ℝ)) =
+        ((if v then 1 else -1 : ℝ) : ℂ) • matterMove j v := by
+  refine diagonalReal_mul_moveMatrix_sub fun a b h ↦ ?_
+  rw [setMatter] at h
+  split_ifs at h with h1
+  rw [← Option.some.inj h]
+  have h2 : (∑ k, ((Function.update b.2 j v k).toNat : ℝ)) =
+      ∑ k, ((b.2 k).toNat : ℝ) + if v then 1 else -1 := by
+    rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase univ (fun k ↦ ((b.2 k).toNat : ℝ))
+      (mem_univ j), Function.update_self]
+    have h3 : ∑ k ∈ univ.erase j, ((Function.update b.2 j v k).toNat : ℝ) =
+        ∑ k ∈ univ.erase j, ((b.2 k).toNat : ℝ) :=
+      sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (ne_of_mem_erase hk)]
+    rw [h3]
+    cases v <;> cases h' : b.2 j <;> simp_all <;> ring
+  simp only [bosons]
+  push_cast
+  exact h2
+
+private theorem commute_number_hopWith (j : Fin L) {X : Matrix (Config L) (Config L) ℂ}
+    (hX : Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) X) :
+    Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (hopWith j X) := by
+  set D := diagonalReal fun b : Config L ↦ (bosons b : ℝ)
+  have h1 := number_mul_matterMove j true
+  have h2 := number_mul_matterMove (j + 1) false
+  simp only [ite_true, Bool.false_eq_true, ite_false, Complex.ofReal_one, one_smul,
+    Complex.ofReal_neg, neg_smul] at h1 h2
+  rw [commute_iff_eq, ← sub_eq_zero, hopWith]
+  calc D * (matterMove j true * X * matterMove (j + 1) false) -
+        matterMove j true * X * matterMove (j + 1) false * D =
+      (D * matterMove j true - matterMove j true * D) * X * matterMove (j + 1) false +
+        matterMove j true * (D * X - X * D) * matterMove (j + 1) false +
+        matterMove j true * X * (D * matterMove (j + 1) false - matterMove (j + 1) false * D) := by
+          noncomm_ring
+    _ = 0 := by
+        rw [h1, h2, hX.eq, sub_self, mul_zero, zero_mul, mul_neg, add_zero, add_neg_cancel]
+
+omit [NeZero L] in
+private theorem commute_number_conjTranspose {X : Matrix (Config L) (Config L) ℂ}
+    (hX : Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) X) :
+    Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) Xᴴ := by
+  have h := hX.star_star
+  rwa [star_eq_conjTranspose, star_eq_conjTranspose, (isHermitian_diagonalReal _).eq] at h
+
+/-- **The number of bosons is conserved** by `H₀ + λ H₁`. -/
+theorem commute_numberProj_total (n : ℕ) (Ja Jf c₁ c₂ c₃ c₄ lam : ℝ) :
+    Commute (numberProj L n) (hamiltonian L Ja Jf + (lam : ℂ) • errorTerm L c₁ c₂ c₃ c₄) := by
+  refine commute_numberProj ?_
+  have hz : ∀ j : Fin L, Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (tauZ j) :=
+    fun j ↦ (commute_number_linkMove j true).add_right (commute_number_linkMove j false)
+  have hx : ∀ j : Fin L, Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (tauX j) :=
+    fun j ↦ commute_number_diagonal _
+  have hpm : ∀ (j : Fin L) (v : Bool),
+      Commute (diagonalReal fun b : Config L ↦ (bosons b : ℝ)) (tauPM j v) := fun j v ↦
+    ((hx j).add_right (((hz j).mul_right (hx j)).smul_right _)).smul_right _
+  refine Commute.add_right (Commute.sum_right _ _ _ fun j _ ↦ ?_)
+    ((Commute.sum_right _ _ _ fun j _ ↦ ?_).smul_right _)
+  · have h1 := commute_number_hopWith j (hz j)
+    exact ((h1.add_right (commute_number_conjTranspose h1)).smul_right _).sub_right
+      ((hx j).smul_right _)
+  · have h1 := ((commute_number_hopWith j (hpm j true)).smul_right (c₁ : ℂ)).add_right
+      ((commute_number_hopWith j (hpm j false)).smul_right (c₂ : ℂ))
+    exact (h1.add_right (commute_number_conjTranspose h1)).add_right
+      ((commute_number_diagonal _).mul_right
+        (((hz j).smul_right _).sub_right ((hz (j - 1)).smul_right _)))
 
 end Z2Staircase
 

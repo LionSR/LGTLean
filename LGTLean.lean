@@ -468,6 +468,7 @@ import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.Z2Staircase.Defs
+import LGTLean.Models.Z2Staircase.FinalPlateau
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
