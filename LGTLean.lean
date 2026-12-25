@@ -310,6 +310,8 @@ import LGTLean.Models.Orbifold.Action
 import LGTLean.Models.Orbifold.Determinant
 import LGTLean.Models.Orbifold.DeterminantDensity
 import LGTLean.Models.Orbifold.Diamagnetic
+import LGTLean.Models.Orbifold.GaugeInvariantEnergy
+import LGTLean.Models.Orbifold.GaugeInvariantLattice
 import LGTLean.Models.Orbifold.GroundScaling
 import LGTLean.Models.Orbifold.GroupGradient
 import LGTLean.Models.Orbifold.GroupTrial
@@ -331,6 +333,7 @@ import LGTLean.Models.Orbifold.OneLinkLower
 import LGTLean.Models.Orbifold.OneLinkRotor
 import LGTLean.Models.Orbifold.OneLinkUpper
 import LGTLean.Models.Orbifold.PolarEstimate
+import LGTLean.Models.Orbifold.Symmetrization
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.FunctionPicture
 import LGTLean.Models.PureFlux.Leakage

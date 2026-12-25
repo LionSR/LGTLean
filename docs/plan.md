@@ -2708,7 +2708,8 @@ fixed ratio of the masses (`LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_
 `U(N)` (`Models/Orbifold/Determinant.lean`). To be moved to QICLean: `Net/LaplaceZeroSet.lean` and
 `Net/LaplaceProduct.lean`. In the Hamiltonian formulation the lowest energy on a finite lattice,
 minus that of the scalars, tends to the lowest energy of the Kogut–Susskind form
-(`LGT.Orbifold.tendsto_orbifold_groundEnergy`, `Models/Orbifold/HamiltonianLattice.lean`), and for one
+(`LGT.Orbifold.tendsto_orbifold_groundEnergy`, `Models/Orbifold/HamiltonianLattice.lean`), also on
+gauge-invariant functions (`Models/Orbifold/GaugeInvariantLattice.lean`), and for one
 `U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`); both are
 statements on infima of Rayleigh quotients. Left: excited levels, the dynamics and a rate for `SU(N)`.
 
