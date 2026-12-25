@@ -63,6 +63,17 @@ the sites, the terms, `Ψ`, `T`, `A` and the eigenvectors; the sequence of label
 (a) holds with `η` in place of the remainders, and (b), (c) hold at every stage, with the same `δ`. The dimension of
 the whole system enters the size of `k` and nothing else. So no statement may tie `k` to `n`.
 
+*In Lean.* `LGT.AreaLawInterface.ScanStatement` (`LGTLean/States/ScanStatement.lean`) is a definition of this statement;
+**nothing is proved about it**, also not for one `q`: the theorems of TNLean are for the ground state of a Hamiltonian,
+and a family of terms as here does not follow from them. Three points differ from the text above.
+
+- The terms are given in two families: `t_i` with an anchor within distance `r₀` of `S₀`, on the ball of radius `r₀`,
+  and terms outside `S₀`. The scan runs over the first family. At most `μ₀` anchors at a site are asked for in this
+  family only, and nothing for the second.
+- All coefficients (`C (log n)^{C_l}`, `G`, `B_m / (n D)`) are the same `C (log n)^k`, with `C`, `k` depending on
+  `F, P, g', C_T, B₀, b`.
+- The tree is any tree on the terminal partitions.
+
 ## (Amp\*)
 
 *Data.* `Λ`, `q v` as above; a unit vector `Ω`; a finite family with anchors, `0 ≤ k_i ≤ 1`, `k_i Ω = 0`,
