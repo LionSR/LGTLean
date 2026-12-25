@@ -22,11 +22,10 @@ the states with `2j ≤ n`.
 With `LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric` this answers for which
 representations the statement of arXiv:2602.23213v3, `main.tex`, lines 146–151, holds that the
 Kogut–Susskind theory is the limit of large representations: it holds for the symmetric family and
-fails for every family with `L² ≠ R²`.
+fails for every family of irreducible representations with `L² ≠ R²`.
 
-**Scope restriction (matrix elements):** the symmetric family is defined by its matrix elements; see
-`LGTLean/Models/QuantumLinkSU2/SymmetricFamily.lean` and
-`docs/paper-gaps/mku26_quantum_link_limit.tex`.
+The symmetric family is defined by its matrix elements; that they satisfy the relations of the link
+algebra is `LGT.QuantumLinkSU2.hasLinkRelations_symmetric`.
 -/
 
 open ManyBody LGT.SU2Lattice LGT.SU2Lattice.Untruncated LGT.SU2Irreps Filter Topology Asymptotics

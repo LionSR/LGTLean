@@ -25,9 +25,11 @@ most `d` of them through every link, the quadratic forms differ by at most
 `64 · 2^L d |β| / (g² n (n + 3))` times the electric energy
 (`LGT.QuantumLinkSU2.abs_re_basisInner_symmetricHamiltonian_sub_le`).
 
-**Scope restriction (matrix elements):** that these matrix elements are those of the representation
-`(n, 0)` of the Lie algebra of `SO(5)` is not proved here; see
-`docs/paper-gaps/mku26_quantum_link_limit.tex`.
+That these matrix elements, times `√(n (n + 3))`, satisfy all relations of the link algebra of the
+source is proved in `LGTLean/Models/QuantumLinkSU2/SymmetricRepresentation.lean`
+(`LGT.QuantumLinkSU2.hasLinkRelations_symmetric`). The states `|j m m'⟩` with `2j ≤ n` span a space
+of dimension `∑_{l ≤ n} (l + 1)²`, that of the representation `(n, 0)`; the classification of the
+representations of `SO(5)` is not used.
 -/
 
 open ManyBody LGT.SU2Lattice LGT.SU2Lattice.Untruncated LGT.SU2Irreps
