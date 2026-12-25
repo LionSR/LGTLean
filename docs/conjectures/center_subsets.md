@@ -29,7 +29,18 @@ at `m = 0` there is a configuration of center elements with the weight, for `X =
 (`subsetWeight_eq`). At `e^μ = 3/2` it is negative (`exists_subsetWeight_neg`). By continuity the
 weight is negative on a nonempty open set of configurations (`isOpen_nonempty_subsetWeight_neg`).
 
-The proof of the source for `N_t = 2` is not affected.
+The counterexample extends to every lattice `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` spatial
+directions of extent two (`AllLattices.lean`). With the links above on the first four time slices of one
+plane and all other links `1`, the weight at `m = 0` is (`subsetWeight_planeLink`)
+
+`σ(ν) · ((20 + e^{12ν} + e^{-12ν})⁴)^{2^{d-2} - 1}`,  `ν = N_t μ / 4`,
+
+with the polynomial `σ` above. For each of these lattices there are links and a `μ > 0` such that the
+weight is negative for all sufficiently small masses, including zero
+(`exists_subsetWeight_neg_of_even`).
+
+The proof of the source for `N_t = 2` is not affected, so for spatial extents two and `d ≥ 2` the
+question is settled: positive for `N_t = 2`, not always positive for even `N_t ≥ 4`.
 
 ## The configuration
 
@@ -65,6 +76,11 @@ The Lean proof evaluates the sum in the kernel. The following computation gives 
 
    `σ = (20 + X + X⁻¹)⁴ - 729 (1 + X)⁴ (X⁻¹ + X⁻³) + 729² + 729 · 6⁴ + 59049 · 2⁴`.
 
+For a longer time extent, two adjacent time slices without spatial hopping are eliminated by a Schur
+complement, which multiplies three consecutive temporal links into one. This leaves four slices with the
+total `N_t μ`. On further directions of extent two the hopping with links `1` cancels, so the planes
+decouple. A plane without spatial hopping has the weight `(20 + X + X⁻¹)⁴ > 0`.
+
 The negative term is the interference of the spiral with the straight Polyakov loops. Its sign depends
 on the phase of the four spatial hoppings.
 
@@ -77,6 +93,9 @@ All in `LGTLean/CenterSubsets/`, namespace `LGT.CenterSubsets`.
 | `Defs.lean` | `dirac`, `subsetWeight`, `CenterSubsetPositivity`: the definitions for every lattice |
 | `PhasePolynomial.lean` | Laurent polynomials in the center phases, determinants, the average over the center |
 | `Counterexample.lean` | `subsetWeight_eq`, `exists_subsetWeight_neg`, `not_centerSubsetPositivity` |
+| `FreeWeight.lean` | `sum_det_scalarDirac_zero`: the weight without spatial hopping |
+| `TimeSlices.lean` | `det_chainMat`: elimination of time slices without spatial hopping |
+| `AllLattices.lean` | `subsetWeight_planeLink`, `exists_subsetWeight_neg_of_even`: all `N_t × 2^d` |
 | `Neighborhood.lean` | `continuous_subsetWeight`, `isOpen_nonempty_subsetWeight_neg` |
 
 The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -87,13 +106,25 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
   (`-1.196 · 10⁸`).
 - For this configuration the weight is negative for about `0.234 < |μ| < 0.540`.
 - Other configurations of diagonal links on the same lattice have a relatively more negative weight.
-- With one spatial direction of extent two (`N_t = 4, 6, 8`, diagonal links; for `N_t = 4` also a few
-  minimizations over general links) no negative weight was found. The conjecture may be true there.
+- One spatial direction of extent two, `m = 0`: no negative weight was found. The search minimized the
+  ratio of the weight to the sum of the moduli of its terms, over `0 ≤ μ < 3`, by random changes of
+  diagonal links; the numbers count evaluated configurations.
+
+  | Lattice | center-type links | general diagonal links | smallest ratio |
+  |---|---|---|---|
+  | `4 × 2` | about 155 000 | about 168 000 | 0.064 |
+  | `6 × 2` | about 149 000 | about 316 000 | 0.049 |
+  | `8 × 2` | about 44 000 | about 345 000 | 0.049 |
+
+  For general `SU(3)` links on `4 × 2` there were only 16 gradient descents, stopped before they
+  converged. The conjecture may be true for two-dimensional lattices of spatial extent two.
   Two-dimensional lattices of larger spatial extent were not examined.
 
 ## Not settled
 
 - Two-dimensional lattices with `N_t ≥ 4`.
+- Lattices with `N_t ≥ 4` and a spatial extent of at least four. There the hopping between two neighbors
+  is a single link and cannot be switched off, so the construction does not apply.
 - How often negative weights occur in the ensemble, that is, whether they matter in simulations.
 
 A search in December 2026 found no published proof or refutation. The journal lists a publisher's

@@ -1652,8 +1652,8 @@ Outside the scope and the stages, at the request of the repository owner:
   conjectured in arXiv:2612.00849 (Euclidean, one-loop formula taken as the definition);
   self-contained, record in `docs/conjectures/torelon_splitting.md`
 - [x] `CenterSubsets/`: the weights of the center subsets of `SU(3)` configurations with staggered
-  quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexample on the
-  `4 × 2 × 2` lattice (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
+  quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexamples on
+  the lattices `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
 
 Notes for whoever continues:
 
