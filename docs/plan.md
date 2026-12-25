@@ -2717,7 +2717,8 @@ All are statements on quadratic forms. To be moved to QICLean as well: `Net/Dive
 this is `LGT.Orbifold.tendsto_orbifold_gaugeLevel` (`Models/Orbifold/GaugeInvariantLevels.lean`). Left: the
 dynamics and a rate for `SU(N)`.
 
-Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`): on a finite
+Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`), a second proof of the
+limit of `Examples/ZNLimitGauss.lean` that allows any continuous potential: on a finite
 lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
 to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to

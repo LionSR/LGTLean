@@ -20,7 +20,9 @@ set `W` of vertices (`LGT.Digitization.tendsto_gridLevel`), in particular for th
 The levels are the min-max values of the energy forms over gauge-invariant functions, all of them
 for `ℤ_N` and the `C¹` ones for `U(1)`. The functions are real; the Hamiltonians have real
 coefficients, so this does not change the min-max values. No rate is given and the lattice is fixed.
-No source with a precise statement and a proof was found (`docs/conjectures/`).
+For plaquette terms the convergence of every level, also with static charges, is already in
+`LGTLean/Examples/ZNLimitGauss.lean` (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`), by a
+comparison in the flux basis; the statement here allows any continuous potential.
 
 The upper bound samples `C¹` functions at the grid points. The lower bound interpolates functions on
 the grid without a gain of energy (`LGT.Digitization.exists_gaugeInterpolation`).
