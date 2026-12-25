@@ -131,14 +131,14 @@ gives `z = 1/(2N² + 2)`, `Z = e` and the constant `b` above.
 
 This section treats only the signs of the network. That the expansion of sections 1–3 holds for heavy fermions with the fermionic exchange factor is assumed here.
 
-Let the sites be the vertices, with fermions, and the links, with the gauge field. Let the dressing be a function on configurations of even fermion number. Then the creation operators `a†(T)` of its parts commute, every cluster `J` with a configuration `y` gives an operator of even parity, `K_J(y) a†_y`, and
+Let the sites be the vertices, with fermions, and the links, with the gauge field. **The graph of the network** has these sites as its vertices: a site is a vertex or a link of the lattice, and a bond of the network is a half link, between a link and one of its two ends. So the trees below are trees in this graph. Let the dressing be a function on configurations of even fermion number. Then the creation operators `a†(T)` of its parts commute, every cluster `J` with a configuration `y` gives an operator of even parity, `K_J(y) a†_y`, and
 `Φ_M = ∑ ∏_i (∑_y K_{J_i}(y) a†_y) |o⟩`, the sum over the sets of pairwise disjoint clusters. The question is whether this is a *fermionic* tensor network with even tensors.
 
 **Claim.** It is, with the labels of section 4 and no additional bond dimension. The Gauss law is not used, so that `N` may be odd.
 
-*Proof.* Choose for every cluster `J` a spanning tree of the graph of its sites, depending on `J` only, and let `p_v(y)` be the parity of the fermion number of `y` at the vertex `v`. For an edge `e` of the tree let `q_e(J, y)` be the sum of the `p_v` on one side of `e`. As `∑_v p_v = 0`, the side does not matter, and
-`p_v + ∑_{e ∋ v} q_e = 0` for every vertex, by comparing the sides of the edges at `v`. Give the label `(J, y)` the parity `q_e(J, y)` on the edges of the tree and zero on the other edges, and "no label" the parity zero. Then the tensor of every vertex is even. The contraction of the
-tensors of one cluster in the fixed labels `(J, y)` is a product of one fermion operator for each vertex and of pairs of virtual fermions for the edges; it equals `± a†_y`, with a sign `η(J, y)` that depends on `(J, y)` and the order conventions only. Put the weight `η(J, y) K_J(y)` at the root of `J`.
+*Proof.* Choose for every cluster `J` a spanning tree of the graph of its sites, depending on `J` only, and let `p_v(y)` be the parity of the fermion number of `y` at the site `v`, zero if `v` is a link of the lattice. For an edge `e` of the tree let `q_e(J, y)` be the sum of the `p_v` on one side of `e`. As `∑_v p_v = 0`, the side does not matter, and
+`p_v + ∑_{e ∋ v} q_e = 0` for every site, by comparing the sides of the edges at `v`. Give the label `(J, y)` the parity `q_e(J, y)` on the edges of the tree and zero on the other edges, and "no label" the parity zero. Then the tensor of every site is even. For a link of the lattice `p_v = 0`, so the parities on its two bonds are equal: the tensors on the links are even as well. The contraction of the
+tensors of one cluster in the fixed labels `(J, y)` is a product of one fermion operator for each site and of pairs of virtual fermions for the edges; it equals `± a†_y`, with a sign `η(J, y)` that depends on `(J, y)` and the order conventions only. Put the weight `η(J, y) K_J(y)` at the root of `J`.
 The contracted clusters are even, so they commute, and there is no sign between different clusters. ∎
 
 The parity `q_e` is a function of the label at `e`. This is the reason why the bond dimension does not change. For the construction from the Gauss law the parity at `e` has to be a function of the state of the link, which fails for odd `N`; here it is not needed.
