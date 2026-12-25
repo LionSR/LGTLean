@@ -146,8 +146,8 @@ rotation matrix with the rows `(3, 4)/5`, `(-4, 3)/5`. The constant is then a mi
 
 *An alternative without the bound for large charges; not in Lean.* For elements of `SU(2)` with algebraic entries that generate a
 free subgroup, the average over the elements and their inverses has a spectral gap on `L²(SU(2))` (J. Bourgain and A. Gamburd,
-Invent. Math. 171 (2008), 83–121; the statement was checked in their announcement, C. R. Acad. Sci. Paris 2006,
-doi:10.1016/j.crma.2006.02.032, not in the paper). This would bound the penalty from below on all charges at once. Its proof is far
+Invent. Math. 171 (2008), 83–121; the statement is taken from a search summary of their announcement, C. R. Acad. Sci.
+Paris 2006, doi:10.1016/j.crma.2006.02.032; neither text was opened). This would bound the penalty from below on all charges at once. Its proof is far
 from Mathlib, and it is not needed here.
 
 **Large charges cost electric energy. Proved in Lean for every compact group**, `LGT.YangMills.charge_cost`
