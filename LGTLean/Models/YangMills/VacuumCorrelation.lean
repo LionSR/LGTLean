@@ -235,7 +235,9 @@ theorem IsLinkBasis.norm_vacuumCorrelation_sub_register_le {L N r ℓ m : ℕ}
     hF.norm_dynamics_sub_conj_le Eₗ subset_rfl hS hrℓ (X := X) hB t
   have hYmem : Y ∈ (configNet (IntLink d) κ).region (hF.ball ℓ) :=
     conj_onSiteFlow_mem Eₗ hF.star_eq hF.isLocal _ t ((configNet (IntLink d) κ).mono hSball hB)
-  have hYn : ‖Y‖ ≤ ‖B.val‖ := (UnitaryFlow.norm_conj _ t B.val).le
+  have hYn : ‖Y‖ ≤ ‖B.val‖ := by
+    rw [hY, UnitaryFlow.conj, CStarRing.norm_mul_mem_unitary _ (UnitaryFlow.toCLM_mem_unitary _ _),
+      CStarRing.norm_mem_unitary_mul _ (UnitaryFlow.toCLM_mem_unitary _ _)]
   have hAY : A.val * Y ∈ (configNet (IntLink d) κ).region (hF.ball ℓ) :=
     mul_mem ((configNet (IntLink d) κ).mono hSball hA) hYmem
   have hq : ∀ {O : ConfigL2 (IntLink d) κ →L[ℂ] ConfigL2 (IntLink d) κ} {S : Finset (IntLink d)},
