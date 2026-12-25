@@ -1538,6 +1538,7 @@ import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
+import LGTLean.States.PEPS.SiteDimensions.ChargeEnergyScales
 import LGTLean.States.PEPS.SiteDimensions.ChargeSelection
 import LGTLean.States.PEPS.SiteDimensions.EndpointRoughBudget
 import LGTLean.States.PEPS.SiteDimensions.EnergyBalance
