@@ -212,7 +212,8 @@ This route needs no further hypothesis and was chosen.
 | 3. Locality of the filtered terms (Prop. 4.3) | **proved here**, `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`: velocity and prefactor without the on-site terms |
 | 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
 | 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
-| 5. Truncation near a set, bootstrap, collar, amplification (Prop. 4.5, 9.5, 9.6, 10.2) | **open**: to be repeated with constants that are powers of `log n` at the scale `n`, see below |
+| 5a. Truncation near a set, amplification (Prop. 4.5, 10.2) | **proved here for compact QED**, `LGT.CompactQED.exists_truncated_constraints`, `LGT.CompactQED.exists_amplification`: data that are powers of `log n` at the scale `n` |
+| 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **open**: reduced to the two bounds of the scan, `RoughScanBound` and `SharpScanBound`, see below |
 | 6. Geometry of the two families (Prop. 11.2) | the constants before enter through the stopping scale `S_*`, and not polynomially (`area_law_log.md`). Harmless here, where `S_*` is a function of `g` and `Δ`; not harmless for a cutoff that grows with `L` |
 
 *Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
@@ -281,8 +282,8 @@ distance `d` may grow as `ν e^{δ d^α}`, `δ` a fixed fraction of the decay ra
 `ν` (`ManyBody.domain_channelWordOmissionDefect_le_of_growth`, and
 `ManyBody.domainConstraintWord_omission_of_growth` for the products of the roots). `ManyBody.sq_log_add_le`
 gives `ν = O((log n)²)` for a number `O((log (n + d))²)`, and `ManyBody.exp_channelOmissionRate_le` the radius,
-`r^α ≥ (2/γ) (μ v₁ + 1) t_*`. `L` does not enter. The use of this bound in the amplification is not a part of
-the file.
+`r^α ≥ (2/γ) (μ v₁ + 1) t_*`. `L` does not enter. The bound is used in `LGT.AreaLawInterface.amplificationAt`,
+the amplification with these data.
 
 The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
 while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
@@ -303,8 +304,8 @@ proof in between. The norms are used only through the constraints: a finite fami
    dimensions (`LGTLean/States/PEPS/SiteDimensions/`, see `area_law_site_dimensions.md`).
 4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
    The proof counts no others.
-5. The omission estimate above. **Done** for one `q`, which does not enter the constants; its use in the
-   amplification remains.
+5. The omission estimate above and its use in the amplification. **Done**, for sites of different dimensions
+   (`LGT.AreaLawInterface.amplificationAt`).
 6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
    47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
    largest item, and is work on the statements rather than mathematics. It touches QICLean as well. The plan, with
@@ -332,16 +333,14 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
    `LGT.AreaLawInterface.SharpScanBound`, the second use of the scan
    (`LGT.AreaLawInterface.collarBound_of_sharpScanBound`).
    The statement, and the check on paper that it needs one lemma of the scan only, are in `area_law_collar.md`;
-3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
-   is not applied yet. The statement, and the check on paper that the radius closes, are in
-   `area_law_amplification.md`.
+3. ~~the amplification~~ **proved** (`LGT.CompactQED.exists_amplification`), with the omission lemma of
+   `LGTLean/Net/PoissonWordOmission.lean` and a padding of the sites to one dimension; see `area_law_amplification.md`.
 
-**These three are the only open inputs, in Lean.** `LGT.CompactQED.exists_regionEntropy_le_of_scan`
-(`LGTLean/Examples/CompactQEDAreaLawReduction.lean`): for the ground state of compact QED with a gap, restricted to fluxes
-`|l_e| ≤ M_e` with a weight of at most `1/4` outside, `RoughScanBound`, `SharpScanBound` and `Amplification` imply
-`S(A) ≤ C |∂A|`, with `C` independent of `L` and of the heights `M`. The entropy of a vertex, the initial bound
-`C₀ r^{1 + e₀}` and the connectedness of the lattice are proved there. It is an implication and not an area law. With the three bounds for
-all large `M` the conclusion holds for the entropy of the ground state itself (`LGT.CompactQED.exists_fluxEntropy_le_of_scan`).
+**The two bounds of the scan are the only open inputs, in Lean.** `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`
+(`LGTLean/Examples/CompactQEDAmplification.lean`): for the ground state `Ω` of compact QED with a gap, `RoughScanBound` and
+`SharpScanBound` for the restrictions of `Ω` to all large heights imply `S(A) ≤ C |∂A|` for the entropy of `Ω` itself, with
+`C` independent of `L`. It is an implication and not an area law. `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is the
+same for the restriction to fluxes `|l_e| ≤ M_e`.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a

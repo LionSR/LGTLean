@@ -21,12 +21,11 @@ a site that may grow with the distance from `S₀` (`LGT.AreaLawInterface.Amplif
 The running time `t`, the radius `r` and the width `w` are not chosen: the three conditions which
 the choice has to satisfy are hypotheses.
 
-**What is proved, and what is not.** The statement is proved if all sites have the same number of
-states (`LGT.AreaLawInterface.amplificationAt_const`), with constants that do not depend on this
-number. The general case, the statement (Amp*) of `docs/conjectures/area_law_scan.md`, is proved
-from it in `LGTLean.States.AmplificationPadding`, with other constants
-(`LGT.AreaLawInterface.amplificationStatement`). The proof for one dimension is that of TNLean with
-two changes: the omission of the distant constraints is estimated by
+The statement is that of (Amp*) in `docs/conjectures/area_law_scan.md`. It is proved here if all
+sites have the same number of states (`LGT.AreaLawInterface.amplificationAt_const`), with constants
+that do not depend on this number. The general case follows from this one in
+`LGTLean/States/AmplificationPadding.lean`. The proof for one dimension is that of TNLean with two
+changes: the omission of the distant constraints is estimated by
 `ManyBody.domainConstraintWord_omission_of_growth`, and the retained constraints are counted at the
 sites near `S₀` only.
 
@@ -36,7 +35,6 @@ sites near `S₀` only.
   contractions that annihilate it, with a gap and with tails.
 * `LGT.AreaLawInterface.AmplificationAt` — the amplification for a region of the plane and for given
   numbers of states at the sites.
-* `LGT.AreaLawInterface.AmplificationStatement` — the same for all regions and numbers of states.
 
 ## Main results
 
@@ -116,14 +114,6 @@ def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v�
     ∀ X' ⊆ X, ∀ J : Finset ↥Λ,
       Disjoint J (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)) →
         regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X' J ≤ 24 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹
-
-/-- **The statement (Amp*)**: the amplification for all regions of the plane and all numbers of
-states at the sites, with constants that depend on the tails of the constraints only. The case of
-one number of states is `LGT.AreaLawInterface.amplificationAt_const`, and the statement is proved in
-`LGT.AreaLawInterface.amplificationStatement`. -/
-def AmplificationStatement : Prop :=
-  ∀ C c α : ℝ, 0 ≤ C → 0 < c → 0 < α → α ≤ 1 → ∃ A v₁ γ : ℝ, 0 ≤ A ∧ 0 ≤ v₁ ∧ 0 < γ ∧
-    ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ), AmplificationAt Λ q C c α A v₁ γ
 
 /-! ### Sites of one dimension -/
 

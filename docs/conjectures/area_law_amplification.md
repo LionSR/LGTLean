@@ -1,12 +1,10 @@
 # The amplification for compact QED without a cutoff
 
-**Status.** In the form of the interface (`LGT.AreaLawInterface.Amplification`) the statement (Amp) below **follows in
-Lean from the gap**: `LGT.CompactQED.exists_amplification` derives it from the gap and from (Amp\*) of
-`area_law_scan.md`, and (Amp\*) is proved for sites of different dimensions
-(`LGT.AreaLawInterface.amplificationStatement`). The gap is a hypothesis. (Amp) was the third of the open statements listed
-in `area_law_2d.md` under "What is left". The argument below is the one on paper that preceded the Lean proof, from a
-reading of the formalized proof for spins (`AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` in TNLean,
-`PoissonWord/LocalConstraintProducts` in QICLean).
+**Status: proved**, with the gap as a hypothesis, in the form of the interface (`LGT.AreaLawInterface.Amplification`):
+`LGT.CompactQED.exists_amplification` (`LGTLean/Examples/CompactQEDAmplification.lean`). It follows from (Amp\*) of
+`area_law_scan.md`, a statement about a unit vector and a family of local constraints, which is proved in
+`LGTLean/States/AmplificationPadding.lean`. It was the third of the statements listed in `area_law_2d.md` under "What is
+left". The rest of this note is the plan of the proof as it was made before, and says "to be proved" accordingly.
 
 ## The statement
 
@@ -26,7 +24,7 @@ The constants, each a function of the ones before it:
 5. the power `s ≥ M + 2` of the transfer between `Ω` and `Φ_n`;
 6. `N`, which does not depend on `L`, `Ω`, `A`, `T`.
 
-**Statement (Amp).** Let `n ≥ N`, `(L, Ω) ∈ 𝒢(g, Δ)`, `A` a set of vertices, `T` a nonempty set of points of
+**Statement (Amp), open.** Let `n ≥ N`, `(L, Ω) ∈ 𝒢(g, Δ)`, `A` a set of vertices, `T` a nonempty set of points of
 diameter at most `n`, `c ∈ T`, `X = A ∩ T`, `S₀ = A ∩ T_{⌊n^(1-ε)⌋}`. Assume
 
 - `|S₀| ≤ C₀ n²`, and `X`, `S₀ ∖ X`, `S₀` have at most `C₀ n` boundary edges;

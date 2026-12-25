@@ -1,8 +1,8 @@
 # The two statements that carry the strict area law
 
-**Status.** **(Amp\*) is proved in Lean** (`LGT.AreaLawInterface.amplificationStatement`). (Scan\*) is not proved for
-sites of different dimensions. They are formulated from the formalized proof for spins in TNLean, for one unit
-vector and a finite family of local terms, on sites of different dimensions. Together with the gap, (Scan\*) is the
+**Status.** (Amp\*) is proved in Lean (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is stated in Lean
+(`LGT.AreaLawInterface.ScanStatement`) and **not proved**. Both are formulated from the formalized proof for spins in TNLean,
+for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the gap (Scan\*) is the
 only open input that is known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
@@ -17,7 +17,8 @@ have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have th
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
 the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
-`LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification`). The end of the proof is
+`LGT.CompactQED.exists_regionEntropy_le_of_scanBounds`,
+`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` for the entropy of `Ω` itself). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -95,21 +96,20 @@ is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`
 
 *In Lean.* `LGT.AreaLawInterface.AmplificationAt Λ q C₃ c₃ α A v₁ γ₀` (`LGTLean/States/AmplificationStatement.lean`) is this
 statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_v ≤ C₂ n²` in place of `log q v ≤ λ₀` and
-`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
-constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
-of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
-retained constraints counted near `S₀` only. The general case is proved from it by padding, see the next section.
+`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved** (`LGT.AreaLawInterface.amplificationAt`,
+`LGT.AreaLawInterface.exists_amplificationAt`), for `g ≤ 1`, `μ ≥ 1`, `ν ≥ 1`, every `α` with `0 < α ≤ 1`, every `q` and every
+family of constraints; `A`, `v₁`, `γ₀` depend on `C₃`, `c₃`, `α` only. The proof for one dimension is that of TNLean with
+the omission estimate for a growing number of constraints and with the retained constraints counted near `S₀` only.
 
-*For compact QED.* `LGT.AreaLawInterface.AmplificationStatement` is (Amp\*) for all regions and all `q`. **It implies
-the amplification bound for the ground state of compact QED** with a gap, with a threshold that depends on `g`, `Δ` and
-the input constant only: `LGT.CompactQED.exists_amplification`. So this derivation is no longer an argument on paper.
+*For compact QED.* **The amplification bound for the ground state of compact QED with a gap is proved**, with a threshold
+that depends on `g`, `Δ` and the input constant only: `LGT.CompactQED.exists_amplification`.
 
 ## (Amp\*) without a change in QICLean and TNLean
 
 `LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
 contain `q`. **For sites of different dimensions it follows by padding the sites to one dimension**
-(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplificationAt`), with `2 A` and `2 v₁` in place of
-`A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
+(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplificationAt`), if `g ≤ 1`,
+`1 ≤ μ` and `1 ≤ ν`, with `2 A` and `2 v₁` in place of `A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
 
 1. Let `N = ∏ q v`, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and
    add at every site the constraint `1 - |0⟩⟨0|` of the second factor (`LGTLean/Net/PaddedSites.lean`).
@@ -125,9 +125,9 @@ contain `q`. **For sites of different dimensions it follows by padding the sites
 
 `N` depends on the size of the lattice, and it enters no estimate. No file of QICLean or TNLean is changed.
 
-**The hypotheses `g ≤ 1`, `1 ≤ μ`, `1 ≤ ν`** are needed for this proof. For `g > 1` one would need `⌈g⌉` copies of the
-new constraints, and `μ + ⌈g⌉` is not bounded by a constant times `μ`. A family with a gap `g > 1` has the gap `1` too,
-and then the condition on the time has to hold with `g = 1`.
+**The three hypotheses.** For `g > 1` one would need `⌈g⌉` copies of the new constraints, and `μ + ⌈g⌉` is not bounded by a
+constant times `μ`. A family with a gap `g > 1` has the gap `1` too, and then the condition on the time has to hold
+with `g = 1`. Whether the three hypotheses can be removed is open.
 
 A second route to item 2, for the operators only, is `LGTLean/Net/PoissonWordOmissionSites.lean`: the omission and the
 truncation of distant channels for sites of different dimensions
@@ -150,34 +150,29 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
-*Open.* The rest of the scan between this theorem and (Scan\*). When the plan was made it used 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
-new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
-theorems for one `q`; until then the module docstrings say so.
+*Proved in Lean as well*: general versions of all 14 files of parts b, c and d of the plan below, and of the one lemma
+of QICLean. The selection of a charge with its entropy defect and its energy is `exists_charge_selection_sites`; the
+error of the energy at a charge is bounded in `actualCharge_energyError_le_sites` and, at the scales of the source, in
+`charge_energy_coefficients_of_threshold_le`. The steps after the scan, from its three comparisons to entropies of
+regions, are in `LGTLean/States/ScanEntropies.lean`.
 
-*Proved for sites of different dimensions so far*, besides the transport. In the last column, files of
-`LGTLean/States/PEPS/SiteDimensions/`.
+These are new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of
+the theorems for one `q`; the module docstrings say so.
 
-| File of TNLean or QICLean | General version |
-|---|---|
-| `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
-| `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
-| `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector` | `RoughLowerPrevector`, `SharpLowerPrevector` |
-| `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
-| `ActualSharpUpper`, `ActualSharpComparison` | `SharpUpper`, `SharpComparison` |
-| `GlobalSchmidtBell` (the lemma used by the scan) | `SchmidtBellPrevector` |
+| Part | Files of TNLean | General version |
+|---|---|---|
+| near labels | – | `NearTerms`, `ScanRounds` |
+| c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| b, rounds | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance` | `ChargeSelection`, `EnergyBalance` |
+| b, rounds | `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
+| b, upper bounds | `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
+| b, upper bounds | `ActualSharpUpper` | `SharpUpper`; the choice of the labels is `SchmidtBellPrevector`, in place of `GlobalSchmidtBell` of QICLean |
+| d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
+| d, energy | `GenericChargeEnergy` | `ChargeEnergyScales`; the threshold does not depend on the dimensions |
+| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
 
 `exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
 the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
-
-The parts as planned:
-
-| Part | Files | Remark |
-|---|---|---|
-| c | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | changes of coordinates; the only place where dependent types may be a difficulty |
-| b | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance`, `ActualEndpointRoughBudget`, `ActualSharpUpper`, `ActualScanMeasures` | mostly calls of general lemmas |
-| d | `GenericChargeEnergy`, `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | comparisons and numbers |
-| e | `SourceRoughSelection`, `SourceSelectedSharpComparison` | the assembly, (Scan\*) itself |
 
 *Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
 as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
@@ -195,7 +190,7 @@ different dimensions and data that are bounded near the target only. No step fai
   Without it the general statements are false.
 - The thresholds have to be used in the form `threshold n ≤ n` with explicit constants, not as "for all large `n`",
   which fixes `μ₀`, `λ₀` first.
-- Several changes of coordinates are proved by `rfl` for one `Fin q`. Whether these proofs survive is not known.
+- Several changes of coordinates are proved by `rfl` for one `Fin q`. These proofs hold for `Fin (q v)` as well.
 
 *(Amp\*).* `AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` and the truncation in `LocalConstraintProducts` were
 read. The other files have not had a reading of this kind.
