@@ -26,6 +26,11 @@ eigenbasis `b` of the electric energy of a link, `E² b_k = ev_k b_k`
   closed Hamiltonian, with an explicit product in place of the exponential, is
   `LGT.YangMills.infDist_link_le`; here the ground state is a vector of `ℓ²(𝔼 → κ)`, the form in
   which the cutoffs of `LGTLean/Reduction/LocalCutoff.lean` use it.
+
+**No gap of the electric energy of a link is needed.** Both statements hold for
+`LGT.YangMills.IsLinkBasis` with every value of its lower bound `c`, and with `c = 0` such a basis
+exists for every compact matrix group, also with several components
+(`LGT.YangMills.exists_isLinkBasis_zero`).
 -/
 
 open ManyBody MeasureTheory Filter LGT.FluxTail LGT.LocalCutoff
@@ -93,6 +98,36 @@ theorem IsLinkBasis.isLocalInteraction_magneticOperator {𝔼 P : Type*} [Decida
     have h3 := hb.raisesHeights_loopOperator h (l := reverseSteps (l p)) fun x ↦
       (count_map_fst_reverseSteps (l p) x).trans_le (h1 x)
     exact ((h2.smul (β p)).add (h3.smul (star (β p)))).cut_eq_zero e N ψ
+
+/-- **A link basis exists for every compact matrix group**, with the bound `0` in place of a gap of
+the electric energy above the constant function. For a group with several components the electric
+energy vanishes on more functions than the constants, and there is no gap. -/
+theorem exists_isLinkBasis_zero [DecidableEq ι] (μ : Measure G) [IsProbabilityMeasure μ]
+    [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hD : Continuous D)
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {T : ι → lieAlgebra D} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ),
+      IsLinkBasis μ hD hU T b ev o 0 := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
+  obtain ⟨κ, b, ev, s, h⟩ := exists_isAdaptedBasis μ hD hU hTh (isCutoff_span_one D)
+  have hcas := h.casimir_eq
+  rw [casimir_eq_casimir hT hT'] at hcas
+  have hs : s.Nonempty := by
+    refine Finset.ne_empty_iff_nonempty.1 ?_
+    rintro rfl
+    have h1 := h.span_eq
+    rw [Finset.coe_empty, Set.image_empty, Submodule.span_empty] at h1
+    have h2 : (1 : Space D) ∈ (⊥ : Submodule ℂ (Space D)) :=
+      h1 ▸ Submodule.mem_span_singleton_self _
+    simpa using congrArg (fun f : Space D ↦ f.val 1) ((Submodule.mem_bot ℂ).1 h2)
+  obtain ⟨o, ho⟩ := hs
+  obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.1 (h.basis_mem ⟨o, ho⟩)
+  have hvac : b o = algebraMap ℂ (Space D) r := by rw [Algebra.algebraMap_eq_smul_one, hr]
+  refine ⟨κ, b, ev, o, h.haarInner_eq, hcas, ⟨r, hvac⟩, ?_, fun k _ ↦
+    casimir_eigenvalue_nonneg hD hU μ hTh h.haarInner_eq h.casimir_eq k,
+    finite_setOf_casimir_le hD hU hT hcas⟩
+  have h2 := hcas o
+  rw [hvac, casimir_algebraMap, ← hvac, eq_comm, smul_eq_zero] at h2
+  exact_mod_cast h2.resolve_right (b.ne_zero o)
 
 /-- The electric energy of a link grows with the square of the height. -/
 theorem mul_sq_le_of_casimirHeight {C a₀ a x : ℝ} (hC : 0 < C) (ha₀ : 0 ≤ a₀) (ha : a₀ ≤ a)

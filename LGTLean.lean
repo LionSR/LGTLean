@@ -9,6 +9,7 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
@@ -36,6 +37,7 @@ import LGTLean.Examples.CompactQEDMagneticBasis
 import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDPhysicalEnergy
+import LGTLean.Examples.CompactQEDPlanar
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDScan
 import LGTLean.Examples.CompactQEDState
@@ -1045,6 +1047,7 @@ import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Bogoliubov
 import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
+import LGTLean.Realization.CasimirCounting
 import LGTLean.Realization.CasimirCutoff
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.ChargedScalar
@@ -1393,6 +1396,7 @@ import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalCutoff
+import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
