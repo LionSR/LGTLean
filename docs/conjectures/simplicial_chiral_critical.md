@@ -71,6 +71,13 @@ the limit of `r`. For `d ≤ 4` it is zero, at the rate `1/N` at least.
 | **For `d > 4` there is `c > 0` with `min x_i + r ≥ c` at every minimizer at `βd = 1`, for every `N`** | `exists_critical_ge` |
 | **For `d > 4` no limit of `min S_d / N²` as `N → ∞`, along any subsequence, is differentiable in `β` at `1/d`** | `not_differentiableAt_limit_of_four_lt` |
 
+**The limit exists**, `LGTLean/Examples/OneLink/SimplicialLimit.lean`:
+
+| Statement | Declaration |
+|---|---|
+| `min S_d / N²` converges as `N → ∞`, for all `β, d > 0` | `exists_tendsto_scMin`, `scFree` |
+| **For every `d > 4` the limit is not differentiable in `β` at `1/d`** | `simplicial_first_order` |
+
 With explicit constants for large `d`, `SimplicialFirstOrder.lean`:
 
 | Statement | Declaration |
@@ -81,8 +88,7 @@ With explicit constants for large `d`, `SimplicialFirstOrder.lean`:
 So for the source's effective action the transition is of first order at `N = ∞` for all `d > 4`, and
 `r → 0` for `d ≤ 4`: the critical value `d = 4` of the source is proved in this sense.
 
-**Not proved.** (a) That `min S_d / N²` converges as `N → ∞`, which `not_differentiableAt_limit_of_four_lt` takes as
-a hypothesis; the bound on `r` does not need it. (b) That the minimizers at `βd = 1` are unique up to
+**Not proved.** (a) A formula for the limit. (b) That the minimizers at `βd = 1` are unique up to
 translation, which would turn the bound of `jump_ge` into an equality. (c) That the transition for `d < 4`
 is of third order. (d) A useful value of `c` near `d = 4`: the constant of the proof is far too small.
 
@@ -100,6 +106,10 @@ and for decreasing `ψ`
 `N⁻¹ Σ 1/w_k ≤ d/(d−4)`. With `ψ = −log w` the weight `N⁻¹ Σ_{w_k<s} 1/w_k` is at most `C/log(1/s)`. With cut-off
 functions the weight below `s(1+2^{−m})/2` is at most `4^{−m}` times a constant, for `s` small, so that no eigenvalue
 lies below `s/2`. The constants depend on `d` only.
+
+**Proof of the convergence.** Remove one of the `N+1` eigenvalues of a minimizer and average over the choice. At fixed
+`x` the derivative of `W(x+ρ) − ρ/4` in `ρ` is `−(1−J)²/4`, and `J ≤ 1 + 1/N` after the removal, so the change of `r` costs `O(1)`.
+Hence `(N+1) min S_N ≤ (N−1) min S_{N+1} + C(N+1)`, and `min S_N/(N(N−1)) − C/(N−1)` is monotone and bounded.
 
 **Proof of the explicit bound.** At the same minimizer the condition on each eigenvalue is an equality, since the
 conditions are inequalities whose sum vanishes. By convexity it gives
