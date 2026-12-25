@@ -59,6 +59,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaggeredQEDStrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
@@ -125,6 +126,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PrescribedDivergence
+import LGTLean.Gauge.SignForm
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
@@ -154,6 +156,7 @@ import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
 import LGTLean.Models.FluxMatter.Fermionic
+import LGTLean.Models.FluxMatter.FluxSigns
 import LGTLean.Models.FluxMatter.FluxTail
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
@@ -166,6 +169,7 @@ import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
+import LGTLean.Models.FluxMatter.StrongCoupling
 import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.Trotter
 import LGTLean.Models.FluxMatter.TrotterCircuit
@@ -220,6 +224,7 @@ import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.Models.Schwinger.Source
+import LGTLean.Models.Schwinger.StrongCoupling
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
 import LGTLean.Models.StaggeredRing.Translation
@@ -296,6 +301,7 @@ import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
+import LGTLean.Reduction.ClusterSystemGap
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
@@ -406,6 +412,7 @@ import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalDynamics
+import LGTLean.Reduction.LocalShiftSystem
 import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
@@ -461,6 +468,7 @@ import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
+import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF

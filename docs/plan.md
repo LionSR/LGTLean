@@ -1923,6 +1923,26 @@ theory these are the classical strong-coupling expansions):
   between `σ |q₀| r` and `(g²/2) q₀² r` (`LGT.CompactQED.groundEnergy_chargePair_mem_Icc`), and the
   gap without charges is at least `4 σ` (`exists_isGappedGroundStateOn_gauss`); for `ℤ_N` uniformly
   in `N`
+- [x] shifts with coefficients that depend on few variables, on a set of configurations given by a
+  constraint (`Reduction/LocalShiftSystem.lean`, `Reduction/ClusterSystemGap.lean`,
+  `LGT.FluxTail.IsLocalShiftSystem.exists_isGappedGroundStateOn`); the energies of some variables may
+  vanish as long as the energy of the configurations that occur grows with the number of excited
+  variables (to QICLean)
+- [x] the signs of the fermions as local signs in the basis of fluxes, on every finite lattice and for
+  arbitrary static charges, by the quadratic form of `Gauge/SignForm.lean`
+  (`Models/FluxMatter/FluxSigns.lean`, `LGT.FluxMatter.isFluxSign`); the elimination of
+  Zohar and Cirac, 1805.05347, for `U(1)` in this basis
+- [x] `U(1)` gauge theory with fermions on every finite lattice, the masses zero included
+  (`Models/FluxMatter/StrongCoupling.lean`,
+  `LGT.FluxMatter.exists_isGappedGroundStateOn_vacuumSector`): a unique ground state with the static
+  charges of the state without flux, and a gap uniform in the volume; lattice QED with staggered
+  fermions in any dimension (`Examples/StaggeredQEDStrongCoupling.lean`)
+- [x] the lattice Schwinger model for `g² > 120 e κ` with a gap of at least `g²/2 - 12 e κ` for every
+  length (`Models/Schwinger/StrongCoupling.lean`), and hence matrix product states of
+  quasi-polynomial bond dimension for its ground state with no hypothesis on the gap
+  (`States/GroundStateMPS/SchwingerStrongCoupling.lean`,
+  `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_strongCoupling`)
+- [ ] the breaking of the string between static charges by dynamical matter
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
 - [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 

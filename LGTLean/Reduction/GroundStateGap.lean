@@ -29,6 +29,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main results
 
 * `LGT.FluxTail.energy_eq_of_apply_eq` — the energy of an eigenvector.
+* `LGT.FluxTail.add_mul_norm_sq_le_energy_of_alternative` — **the gap from the eigenvectors**.
 * `LGT.FluxTail.tendsto_energy_cut` — the energies of the restrictions to finite sets.
 * `LGT.FluxTail.add_mul_norm_sq_le_energy_of_eventually` — **the gap from finite truncations**.
 * `LGT.FluxTail.HopData.isGappedGroundStateOn_of_le` — the inequality gives a gapped ground state
@@ -48,28 +49,106 @@ open Finset Filter Topology
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
 /-- The mean value of `d` in an eigenvector of `d + T` is finite. -/
-theorem summable_diag_of_apply_eq {ψ : ℓ²(X, ℂ)} {E : ℝ}
-    (hψ : ∀ x, d x * ψ x + T ψ x = E * ψ x) : Summable fun x ↦ d x * ‖ψ x‖ ^ 2 := by
-  have h1 : Summable fun x ↦ inner ℂ (ψ x) (((E : ℂ) • ψ - T ψ) x) := lp.summable_inner ψ _
+theorem summable_diag_of_apply_eq {ψ : ℓ²(X, ℂ)} {z : ℂ}
+    (hψ : ∀ x, d x * ψ x + T ψ x = z * ψ x) : Summable fun x ↦ d x * ‖ψ x‖ ^ 2 := by
+  have h1 : Summable fun x ↦ inner ℂ (ψ x) ((z • ψ - T ψ) x) := lp.summable_inner ψ _
   refine (Complex.hasSum_re h1.hasSum).summable.congr fun x ↦ ?_
-  have h2 : ((E : ℂ) • ψ - T ψ) x = (d x : ℂ) * ψ x := by
+  have h2 : (z • ψ - T ψ) x = (d x : ℂ) * ψ x := by
     rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ← hψ x]
     ring
   rw [h2, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     ← Complex.ofReal_mul, Complex.ofReal_re]
 
-/-- **The energy of an eigenvector** of `d + T` with the eigenvalue `E` is `E ‖ψ‖²`. -/
-theorem energy_eq_of_apply_eq {ψ : ℓ²(X, ℂ)} {E : ℝ}
-    (hψ : ∀ x, d x * ψ x + T ψ x = E * ψ x) : energy d T ψ = E * ‖ψ‖ ^ 2 := by
+/-- **The energy of an eigenvector** of `d + T` with the eigenvalue `z` is `Re z ‖ψ‖²`. -/
+theorem energy_eq_of_apply_eq {ψ : ℓ²(X, ℂ)} {z : ℂ}
+    (hψ : ∀ x, d x * ψ x + T ψ x = z * ψ x) : energy d T ψ = z.re * ‖ψ‖ ^ 2 := by
   have h1 := summable_diag_of_apply_eq hψ
-  have h2 : ∀ x, (inner ℂ (ψ x) (T ψ x)).re = E * ‖ψ x‖ ^ 2 - d x * ‖ψ x‖ ^ 2 := fun x ↦ by
-    have h3 : T ψ x = (E : ℂ) * ψ x - d x * ψ x := by rw [← hψ x]; ring
+  have h2 : ∀ x, (inner ℂ (ψ x) (T ψ x)).re = z.re * ‖ψ x‖ ^ 2 - d x * ‖ψ x‖ ^ 2 := fun x ↦ by
+    have h3 : T ψ x = z * ψ x - d x * ψ x := by rw [← hψ x]; ring
     rw [h3, RCLike.inner_apply, sub_mul, mul_assoc, mul_assoc, Complex.mul_conj,
-      Complex.normSq_eq_norm_sq, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.sub_re,
-      Complex.ofReal_re, Complex.ofReal_re]
+      Complex.normSq_eq_norm_sq, ← Complex.ofReal_mul, Complex.sub_re, Complex.re_mul_ofReal,
+      Complex.ofReal_re]
   rw [energy, lp.inner_eq_tsum, Complex.re_tsum (lp.summable_inner ψ (T ψ)), tsum_congr h2,
-    ((summable_norm_sq ψ).mul_left E).tsum_sub h1, tsum_mul_left, tsum_norm_sq]
+    ((summable_norm_sq ψ).mul_left z.re).tsum_sub h1, tsum_mul_left, tsum_norm_sq]
   ring
+
+/-- **The gap from the eigenvectors.** Let the diagonal term tend to infinity, let the self-adjoint
+`T` preserve the functions supported in `S`, and let `χ` be a normalized eigenvector there with the
+eigenvalue `E₁`. If every other eigenvector supported in `S` with a real eigenvalue is a multiple of
+`χ` or has an eigenvalue of at least `E₁ + m`, then
+`(E₁ + m) ‖y‖² ≤ ⟨y, H y⟩ + m |⟨χ, y⟩|²` for the states `y` of finite support in `S`: the least
+eigenvalue of `H + m |χ⟩⟨χ|` is at least `E₁ + m`. -/
+theorem add_mul_norm_sq_le_energy_of_alternative (hd : Tendsto d cofinite atTop)
+    (hT : IsSelfAdjoint T) {S : Set X}
+    (hTS : ∀ y : ℓ²(X, ℂ), (∀ x ∉ S, y x = 0) → ∀ x ∉ S, T y x = 0) {χ : ℓ²(X, ℂ)} {E₁ m : ℝ}
+    (h1 : ‖χ‖ = 1) (h2 : ∀ x ∉ S, χ x = 0) (h3 : ∀ x, d x * χ x + T χ x = E₁ * χ x)
+    (key : ∀ ψ : ℓ²(X, ℂ), (∀ x ∉ S, ψ x = 0) → ∀ z : ℝ,
+      (∀ x, d x * ψ x + T ψ x = z * ψ x) → (∃ a : ℂ, ψ = a • χ) ∨ E₁ + m ≤ z)
+    {y : ℓ²(X, ℂ)} (hy : y ∈ trialStates S) :
+    (E₁ + m) * ‖y‖ ^ 2 ≤ energy d T y + m * ‖inner ℂ χ y‖ ^ 2 := by
+  have hne : S.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty] at h
+    have h4 : χ = 0 := lp.ext (funext fun x ↦ h2 x (by simp [h]))
+    rw [h4, norm_zero] at h1
+    exact zero_ne_one h1
+  -- the Hamiltonian with the projection on `χ` added
+  set Q : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) := (m : ℂ) • InnerProductSpace.rankOne ℂ χ χ with hQ
+  have hQa : ∀ y, Q y = ((m : ℂ) * inner ℂ χ y) • χ := fun y ↦ by
+    rw [hQ, _root_.smul_apply, InnerProductSpace.rankOne_apply, smul_smul]
+  have hQs : IsSelfAdjoint Q := by
+    rw [ContinuousLinearMap.isSelfAdjoint_iff', hQ, map_smulₛₗ,
+      InnerProductSpace.adjoint_rankOne, Complex.conj_ofReal]
+  have hQe : ∀ y, energy d (T + Q) y = energy d T y + m * ‖inner ℂ χ y‖ ^ 2 := fun y ↦ by
+    rw [energy, energy, _root_.add_apply, inner_add_right, Complex.add_re, add_assoc, hQa,
+      inner_smul_right, mul_assoc, ← inner_conj_symm y χ, Complex.mul_conj,
+      Complex.normSq_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
+  obtain ⟨y₁, h4, h5, h6⟩ := exists_apply_eq_groundEnergy hd (hT.add hQs) hne fun y hy x hx ↦ by
+    rw [_root_.add_apply, lp.coeFn_add, Pi.add_apply, hTS y hy x hx, hQa, lp.coeFn_smul,
+      Pi.smul_apply, h2 x hx, smul_zero, add_zero]
+  set E₂ := groundEnergy d (T + Q) S with hE₂
+  have h6' : ∀ x, d x * y₁ x + T y₁ x + (m : ℂ) * inner ℂ χ y₁ * χ x = E₂ * y₁ x := fun x ↦ by
+    rw [← h6 x, _root_.add_apply, lp.coeFn_add, Pi.add_apply, hQa, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul, add_assoc]
+  have hE₂ : E₁ + m ≤ E₂ := by
+    by_cases hin : inner ℂ χ y₁ = 0
+    · have h7 : ∀ x, d x * y₁ x + T y₁ x = E₂ * y₁ x := fun x ↦ by
+        rw [← h6' x, hin, mul_zero, zero_mul, add_zero]
+      refine (key y₁ h5 E₂ h7).resolve_left fun ⟨a, ha⟩ ↦ ?_
+      rw [ha, inner_smul_right, inner_self_eq_norm_sq_to_K, h1] at hin
+      have h9 : a = 0 := by simpa using hin
+      rw [ha, h9, zero_smul, norm_zero] at h4
+      exact zero_ne_one h4
+    · -- the overlap with `χ`
+      have h7 : inner ℂ χ (T y₁) = inner ℂ (T χ) y₁ :=
+        ((ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hT) χ y₁).symm
+      have h8 : inner ℂ χ ((E₂ : ℂ) • y₁ - T y₁ - ((m : ℂ) * inner ℂ χ y₁) • χ) =
+          inner ℂ ((E₁ : ℂ) • χ - T χ) y₁ := by
+        refine (lp.inner_eq_tsum _ _).trans (Eq.trans (tsum_congr fun x ↦ ?_)
+          (lp.inner_eq_tsum _ _).symm)
+        have h9 : ((E₂ : ℂ) • y₁ - T y₁ - ((m : ℂ) * inner ℂ χ y₁) • χ) x = d x * y₁ x := by
+          rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
+            lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul, ← h6' x]
+          ring
+        have h10 : ((E₁ : ℂ) • χ - T χ) x = d x * χ x := by
+          rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ← h3 x]
+          ring
+        rw [h9, h10, RCLike.inner_apply, RCLike.inner_apply, map_mul, Complex.conj_ofReal]
+        ring
+      rw [inner_sub_right, inner_sub_right, inner_sub_left, inner_smul_right, inner_smul_right,
+        inner_smul_left, h7, Complex.conj_ofReal, inner_self_eq_norm_sq_to_K, h1] at h8
+      have h9 : (((E₂ - m - E₁ : ℝ)) : ℂ) * inner ℂ χ y₁ = 0 := by
+        push_cast
+        push_cast at h8
+        linear_combination h8
+      have h10 : E₂ - m - E₁ = 0 := by
+        exact_mod_cast (mul_eq_zero.1 h9).resolve_right hin
+      linarith
+  have : Nonempty X := ⟨hne.some⟩
+  obtain ⟨x₀, hx₀⟩ := hd.exists_forall_le
+  have h7 := groundEnergy_mul_le (d := d) hx₀ (T + Q) hy
+  rw [hQe] at h7
+  exact (mul_le_mul_of_nonneg_right hE₂ (sq_nonneg _)).trans h7
 
 /-- **The energies of the restrictions to finite sets** converge to the energy of the state. -/
 theorem tendsto_energy_cut {y : ℓ²(X, ℂ)} (hy : Summable fun x ↦ d x * ‖y x‖ ^ 2) :
