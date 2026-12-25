@@ -122,6 +122,7 @@ theorem hasDerivAt_evalR (hf : f ∈ entire) (t : ℝ) :
       have hy' : |y| ≤ |t| + 1 := by simpa using (mem_ball_zero_iff.mp hy).le
       rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs y, Real.norm_natCast]
       gcongr) (by simp) (hf t).of_norm (by simp)
+  change HasDerivAt (fun z ↦ ∑' n : ℕ, coeff n f * z ^ n) _ t
   convert h using 1
   rw [((deriv_term_le hf (abs_nonneg t)).of_norm_bounded fun n ↦ by
     rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs t, Real.norm_natCast]).tsum_eq_zero_add]
@@ -138,8 +139,7 @@ theorem bessel_mem_entire (ν : ℤ) : bessel ν ∈ entire := fun t ↦ by
     rw [rfac]
     split_ifs
     · rw [abs_of_nonneg (by positivity)]
-      exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr
-        (Nat.factorial_ne_zero _))
+      exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.factorial_pos _)
     · simp
   rw [bessel, coeff_mk, norm_mul, norm_mul, norm_pow, Real.norm_eq_abs t, Real.norm_eq_abs (rfac _),
     Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (n ! : ℝ)⁻¹), div_eq_inv_mul]
@@ -183,7 +183,8 @@ theorem one_le_realH (N q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 1 ≤ realH N q t :=
     rw [seriesHt, coeff_mk]
     exact mul_nonneg (div_nonneg (coeffB_nonneg _ _ _) (by positivity)) (by positivity)
   have h2 := (seriesHt_mem_entire N q t).of_norm.le_tsum 0 fun n _ ↦ h1 n
-  simpa [constantCoeff_seriesHt] using h2
+  simp only [pow_zero, mul_one, coeff_zero_eq_constantCoeff_apply, constantCoeff_seriesHt] at h2
+  exact h2
 
 theorem realH_pos (N q : ℕ) {t : ℝ} (ht : 0 ≤ t) : 0 < realH N q t :=
   one_pos.trans_le (one_le_realH N q ht)
@@ -251,11 +252,11 @@ theorem hasDerivAt_realR (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   have m3 := theta_mem_entire hH
   have m4 := seriesHt_mem_entire (n + 1) q
   have m5 := seriesHt_mem_entire (n - 1) q
-  simp only at h2
   rw [evalR_sub (entire.mul_mem m1 hH) (entire.mul_mem m3 m2), evalR_mul m1 hH, evalR_mul m3 m2,
     evalR_mul (C_mem_entire _) (entire.mul_mem m4 m5), evalR_mul m4 m5, evalR_C] at h2
-  convert h using 1
-  rw [realV, realH, realH, realH, ← h2]
+  refine h.congr_deriv ?_
+  rw [h2]
+  simp only [realV, realH]
 
 theorem hasDerivAt_realBeta (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (realBeta n q) (realV (n + 1) q t - realV n q t) t :=
@@ -325,7 +326,6 @@ theorem realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   have s1 := entire.mul_mem (C_mem_entire ((n + 1 : ℝ) + q)) m012
   have s2 := entire.mul_mem mB1 m0
   have s3 := entire.mul_mem mB0 m2
-  simp only at h4
   rw [evalR_mul mV (entire.add_mem s1 (entire.add_mem s2 s3)), evalR_add s1 (entire.add_mem s2 s3),
     evalR_add s2 s3, evalR_mul (C_mem_entire _) m012, evalR_mul mB1 m0, evalR_mul mB0 m2,
     evalR_mul (C_mem_entire _) (entire.mul_mem (entire.mul_mem m1 m1) m012),
@@ -372,7 +372,6 @@ theorem one_sub_realV_mul {q : ℕ} (hq : 0 < q) (n : ℕ) {t : ℝ} (ht : 0 ≤
   have s1 := entire.sub_mem (entire.mul_mem m0 m0) (mV n)
   have s2 := entire.sub_mem (entire.mul_mem m1 m1) (mV (n + 1))
   have s3 := entire.mul_mem (C_mem_entire (q : ℝ)) (entire.mul_mem m0 m1)
-  simp only at h4
   rw [evalR_mul X_mem_entire (entire.mul_mem s1 s2), evalR_X, evalR_mul s1 s2,
     evalR_sub (entire.mul_mem m0 m0) (mV n), evalR_sub (entire.mul_mem m1 m1) (mV (n + 1)),
     evalR_mul mB (entire.add_mem mB s3), evalR_add mB s3, evalR_mul (C_mem_entire _)
@@ -446,7 +445,7 @@ private theorem signs {q : ℕ} (hq : 0 < q) (n : ℕ) :
       have h4 := one_sub_realV_mul hq n ht
       have h5 : 0 < t * ((1 - realV n q t) * (1 - realV (n + 1) q t)) := by
         rw [h4]; positivity
-      have h6 := pos_of_mul_pos_of_pos_left h5 ht
+      have h6 := (mul_pos_iff_of_pos_left ht').mp h5
       have h7 : 0 < 1 - realV (n + 1) q t :=
         (pos_iff_pos_of_mul_pos h6).mp (sub_pos.mpr (hv t ht))
       linarith
