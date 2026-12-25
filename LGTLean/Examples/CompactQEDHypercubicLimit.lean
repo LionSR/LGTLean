@@ -28,8 +28,9 @@ Let `d ≥ 2` and `g⁴ > 48 e (d - 1)`. For compact QED on `ℤ^d`, with no tru
   only (`LGT.CompactQED.exists_norm_sub_vectorState_le_hypercubic`). The shape of `F` does not
   enter.
 
-The limits of the method, and what is known for the Euclidean theory, are described in
-`LGTLean/Examples/CompactQEDUniqueLimit.lean`.
+The energy per site of `ω` is the ground state energy density of the finite cubes
+(`LGTLean/Examples/CompactQEDEnergyPerSite.lean`). The limits of the method, and what is known for
+the Euclidean theory, are described in `LGTLean/Examples/CompactQEDUniqueLimit.lean`.
 
 ## Main definitions
 

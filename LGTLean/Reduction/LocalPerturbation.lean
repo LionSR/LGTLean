@@ -37,7 +37,7 @@ close to `⟨ψ, A ψ⟩ ⟨ψ, ψ'⟩`.
 
 That a perturbation of a system with a gap changes the ground state only in its neighbourhood is
 known for quantum spin systems: S. Bachmann, S. Michalakis, B. Nachtergaele and R. Sims,
-arXiv:1102.0842, Section 6 on local perturbations, under the assumption of a gap along a path of
+arXiv:1102.0842, Section 3, Theorem 3.4, under the assumption of a gap along a path of
 Hamiltonians. Here no path is used, but the overlap of the two ground states, which is large because
 the terms are small compared with the gap and are added one by one. This argument, the statement for
 unbounded on-site terms and the constants are the library's own; the constants are not optimal.

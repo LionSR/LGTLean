@@ -23,12 +23,14 @@ region `Y` the error of a finite volume is at most
 
 (`LGT.norm_sub_vectorState_le_tsum`).
 
-For quantum spin systems the uniqueness of the limit is known under the assumption of a gap along a
-path of Hamiltonians, S. Bachmann, S. Michalakis, B. Nachtergaele and R. Sims, arXiv:1102.0842. The
-statement for unbounded on-site terms under the condition `‖h_k‖ ≤ m/4`, and the constants, are the
-library's own. The statement says that the *limits of ground states of finite volumes with these
-boundary conditions* agree. It does not say that there are no other ground states in infinite
-volume.
+For quantum spin systems with a gap along a path of Hamiltonians S. Bachmann, S. Michalakis,
+B. Nachtergaele and R. Sims, arXiv:1102.0842, Theorem 5.5, prove that the flow which connects the
+ground states of the finite volumes along the path has a limit in infinite volume and maps the
+limits of ground states at one end to those at the other. The statement here is a different one: the
+volume changes, not the interaction, there is no path, and the on-site terms are unbounded. It, the
+condition `‖h_k‖ ≤ m/4` and the constants are the library's own. The statement says that the *limits
+of ground states of finite volumes with these boundary conditions* agree. It does not say that there
+are no other ground states in infinite volume.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
