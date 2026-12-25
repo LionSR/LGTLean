@@ -1547,6 +1547,7 @@ import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
+import LGTLean.States.ScanStatement
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
