@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.States.AreaLawScan
 import LGTLean.States.PowerScales
 import LGTLean.States.ScanEntropies
-import LGTLean.States.ScanStatement
+import LGTLean.States.ScanProof
 
 /-!
 # The two uses of the scan, from one statement
@@ -14,11 +14,9 @@ import LGTLean.States.ScanStatement
 The proof of the area law uses the scan of a collar twice, in the bootstrap and in the collar bound.
 Here both uses are derived from one statement, `LGT.AreaLawInterface.ScanStatement`, for a vector
 with a family of local terms whose data near the region are at most powers of `log n`
-(`LGT.AreaLawInterface.ScanTerms`). The sites have arbitrary numbers of states.
-
-**`ScanStatement` is a hypothesis of the main results and is not proved.** What is proved here is
-that its numbers suffice: the losses by powers of `log n` are absorbed by the margins of the
-exponents at large scales.
+(`LGT.AreaLawInterface.ScanTerms`). The sites have arbitrary numbers of states. The statement is
+proved in `LGTLean.States.ScanProof`. The losses by powers of `log n` are absorbed by the margins of
+the exponents at large scales. The gap of the sum of the terms is a hypothesis.
 
 *The first use.* The weight is `4` and the exponents are those of the bootstrap in TNLean. The
 energy bound gives `δ ≤ n^(-ν/2)`, and the comparison (b) with `τ = n^(-ν/4)` gives the entropy of
@@ -264,8 +262,8 @@ theorem ScanTerms.typical_bounds {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ}
 /-- **The scan at large scales**, from the statement of the scan. The interval is
 `[n^(-ν), 2 n^(-ν)]`, the error is `1/n` and the selected eigenvectors are the typical ones. The
 energy bound gives `δ ≤ n^(-ζ)`, and the two comparisons are those of the statement. -/
-theorem exists_scan_at_scale (hS : ScanStatement) (F : ScannerExponents) {g P e ω ζ x B₀ : ℝ}
-    (b : ℕ) (hg : 0 < g) (hB₀ : 0 ≤ B₀) {W : ℕ → ℝ} (hW : PowLog ω W) (hW1 : ∀ n, 1 ≤ n → 1 ≤ W n)
+theorem exists_scan_at_scale (F : ScannerExponents) {g P e ω ζ x B₀ : ℝ} (b : ℕ)
+    (hg : 0 < g) (hB₀ : 0 ≤ B₀) {W : ℕ → ℝ} (hW : PowLog ω W) (hW1 : ∀ n, 1 ≤ n → 1 ≤ W n)
     (hω : 0 ≤ ω) (hωK : ω < 1 - F.ell - F.mu) (he : F.kappa ≤ e)
     (hx1 : F.nu + e - F.mu + ω ≤ -x) (hx2 : F.nu + ω + (ω - (1 - F.ell - F.mu)) / 4 ≤ -x)
     (h1 : 2 * ω + F.ell + 2 * F.kappa - x / 8 < -ζ) (h2 : 2 * ω + F.ell + 2 * F.kappa - P < -ζ)
@@ -300,7 +298,7 @@ theorem exists_scan_at_scale (hS : ScanStatement) (F : ScannerExponents) {g P e 
                 Real.log z / a +
                 δ / τ * max 0 (2 * selectedEntropy Ψ X E + maxGap Ψ S (n * F.m n)) +
                 (n : ℝ) ^ (-1 : ℝ)) := by
-  obtain ⟨ct, C, k, N, hct, hC, H⟩ := hS F P g 9 B₀ b hg (by norm_num) hB₀
+  obtain ⟨ct, C, k, N, hct, hC, H⟩ := scanStatement F P g 9 B₀ b hg (by norm_num) hB₀
   refine ⟨C, k, hC, fun c hc ↦ ?_⟩
   -- the bounds of the data
   let Λ₀ : ℕ → ℝ := fun n ↦ B₀ * Real.log n ^ b
@@ -400,9 +398,9 @@ theorem exists_scan_at_scale (hS : ScanStatement) (F : ScannerExponents) {g P e 
 /-- **The bound of the entropy of the target from the statement of the scan.** For `2 · 10⁻⁶ < e₀`
 and all bounds `B₀ (log n)^b` of the data there are `a` and `N` such that every vector with the
 input of the scan and with terms as in `LGT.AreaLawInterface.ScanTerms` satisfies
-`S(T) ≤ a (1 + c) n^(1 + (1 - ℓ) η)` for `n ≥ N(c)`. **The statement of the scan is a
-hypothesis.** -/
-theorem exists_regionEntropy_target_le (hS : ScanStatement) {e₀ g B₀ : ℝ} (b : ℕ)
+`S(T) ≤ a (1 + c) n^(1 + (1 - ℓ) η)` for `n ≥ N(c)`. The gap `g` of the terms is
+a hypothesis. -/
+theorem exists_regionEntropy_target_le {e₀ g B₀ : ℝ} (b : ℕ)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀1 : e₀ < 1) (hg : 0 < g) (hB₀ : 0 ≤ B₀) :
     ∃ N : ℝ → ℕ, ∀ c : ℝ, 0 ≤ c → ∀ n : ℕ, N c ≤ n →
       ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (Ψ : EuclideanSpace ℂ (∀ v, Fin (q v))) (A : Finset ↥Λ)
@@ -430,7 +428,7 @@ theorem exists_regionEntropy_target_le (hS : ScanStatement) {e₀ g B₀ : ℝ} 
   have eℓ' : BootstrapParameters.ell e₀ = BootstrapParameters.nu e₀ / 100 := rfl
   set ν := BootstrapParameters.nu e₀ with hν
   have hν0 : 0 < ν := by linarith
-  obtain ⟨C, k, -, H⟩ := exists_scan_at_scale hS F (P := 100) (e := e₀) (ω := 0) (ζ := ν / 2)
+  obtain ⟨C, k, -, H⟩ := exists_scan_at_scale F (P := 100) (e := e₀) (ω := 0) (ζ := ν / 2)
     (x := 100 * ν) (W := fun _ ↦ 4) b hg hB₀ (PowLog.const 4) (fun _ _ ↦ by norm_num) le_rfl
     (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by linarith)
     (by linarith) (by linarith)
@@ -757,9 +755,9 @@ theorem ScanTerms.two_mutualInformation_le (F : ScannerExponents) {Λ : Finset (
 /-- **The bound of the mutual information from the statement of the scan.** For all bounds
 `B₀ (log n)^b` of the data there is `N` such that every vector with the input of the scan and with
 terms as in `LGT.AreaLawInterface.ScanTerms`, for collars of the width `⌊n^(1 - ε)⌋`, satisfies
-`I(T : complement of the collar) ≤ n^(1 - ε)` for `n ≥ N(c)`. **The statement of the scan is a
-hypothesis.** -/
-theorem exists_regionMutualInformation_collar_le (hS : ScanStatement) {g B₀ : ℝ} (b : ℕ)
+`I(T : complement of the collar) ≤ n^(1 - ε)` for `n ≥ N(c)`. The gap `g` of the terms is
+a hypothesis. -/
+theorem exists_regionMutualInformation_collar_le {g B₀ : ℝ} (b : ℕ)
     (hg : 0 < g) (hB₀ : 0 ≤ B₀) :
     ∃ N : ℝ → ℕ, ∀ c : ℝ, 0 ≤ c → ∀ n : ℕ, N c ≤ n →
       ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (Ψ : EuclideanSpace ℂ (∀ v, Fin (q v))) (A : Finset ↥Λ)
@@ -770,7 +768,7 @@ theorem exists_regionMutualInformation_collar_le (hS : ScanStatement) {g B₀ : 
           (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
   obtain ⟨e1, e2, e3, e4⟩ := final_exponents
   have e5 : (Exponents.boxError : ℝ) = 1 / 500000 := by norm_num [Exponents.boxError]
-  obtain ⟨C, k, hC, H⟩ := exists_scan_at_scale hS finalSharpScannerExponents (P := 1)
+  obtain ⟨C, k, hC, H⟩ := exists_scan_at_scale finalSharpScannerExponents (P := 1)
     (e := (Exponents.boxError : ℝ)) (ω := 1 / 20000) (ζ := 1 / 2000) (x := 18 / 100)
     (W := sharpWeight) b hg hB₀ (PowLog.self _)
     (fun n hn ↦ Real.one_le_rpow (by exact_mod_cast hn) (by norm_num)) (by norm_num)
