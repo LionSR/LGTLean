@@ -43,8 +43,8 @@ noncomputable def symChar (l : IrrepLabel (Equiv.Perm (Fin r))) (σ : Equiv.Perm
   (IrrepLabel.block l (MonoidAlgebra.single σ 1)).trace
 
 /-- **The `SU(N)` Weingarten function**, equation `Wgn_SUN` of arXiv:1812.06069. The sum is over
-the partitions of `r` with at most `N` rows, `d(λ + q^N)` is `LGT.OneLink.dimSym` and `s_λ(1^N)`, the
-dimension of the representation `λ` of `U(N)`, is the multiplicity of `λ` in `(ℂ^N)^{⊗r}`. -/
+the partitions of `r` with at most `N` rows, `d(λ + q^N)` is `LGT.OneLink.dimSym` and `s_λ(1^N)`,
+the dimension of the representation `λ` of `U(N)`, is the multiplicity of `λ` in `(ℂ^N)^{⊗r}`. -/
 noncomputable def weingartenSU (N q : ℕ) (σ : Equiv.Perm (Fin r)) : ℂ :=
   open Classical in
   1 / ((r ! : ℂ) * (r + N * q)!) *
@@ -304,7 +304,8 @@ theorem weingartenSU_asymptotics (q : ℕ) (σ : Equiv.Perm (Fin r)) :
 /-! ### The printed formula -/
 
 /-- The quotient of the printed and the correct prefactor. -/
-private noncomputable def ratio (N q : ℕ) : ℝ := (N ! : ℝ) ^ q * ∏ j ∈ range q, ((j ! : ℝ) / (N + j)!)
+private noncomputable def ratio (N q : ℕ) : ℝ :=
+  (N ! : ℝ) ^ q * ∏ j ∈ range q, ((j ! : ℝ) / (N + j)!)
 
 private theorem ratio_eq (N q : ℕ) :
     ratio N q = ∏ j ∈ range q, ((N ! : ℝ) * j ! / (N + j)!) := by
