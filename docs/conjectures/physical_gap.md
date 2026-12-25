@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Steps 1 and 2 of the order are proved in Lean, as statements on matrices and vectors that do not mention the Gauss law; the area law from a physical gap is not proved. The question: the area law and the
+**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Steps 1, 2 and 3 of the order are proved in Lean, as statements on matrices and vectors that do not mention the Gauss law; the area law from a physical gap is not proved. The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -129,6 +129,15 @@ gauge-invariant filters. Let `𝒜_D` be the algebra of the operators on `D` tha
 
 QICLean's proofs (`ManyBody/Entropy/Filter/{Optimizer,Stationarity,Maximizer,Chain,BufferDiscount}.lean`) are written for all filters and have to be repeated for `𝒜_D`. The same holds for `PatchStationarity.lean` in step 11, where no trial projection occurs.
 
+**Proved in Lean** (`Net/InvariantFilter/{Symmetry,Stationarity,Optimum,Pins}.lean`). An on-site symmetry `G` is a set of unitary matrices, closed under the adjoint, that map the operators on each region to operators on the same region, such as products `⊗_v u_v`. `𝒜_D` is the set of the matrices on `D` that commute with `G`, and it need not be given otherwise.
+
+- `Entropy.forall_clipped_of_max_invariant`: the filters that maximize the norm in the algebras `𝒜_{D_j}` commute with the states and are clipped. This contains QICLean's theorem for all filters.
+- `Entropy.HasInvariantPins`: the cost of the symmetry on a region `X`, `Σ λ_i d_i log d_i` for a resolution of the identity by projections `p_i ∈ 𝒜_X` of rank `d_i` on eigenspaces of the state of `X`; the number `λ_i d_i` is the probability of `p_i`.
+- `LGT.ProductTerms.two_mul_condEntropy_le`: the discount from a buffer with a gap **on the invariant vectors** and the cost `δ` of `X` as an additional term. The coefficient of `δ` is one.
+- `LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`: **the sub-volume law from a gap on the invariant vectors**, if the cost of a rectangle of side `r` is at most `L r`. The theorems for a gap on all vectors are now the case of the trivial symmetry, where the cost is zero (`Entropy.hasInvariantPins_trivial`).
+
+Not proved in Lean: that the cost is at most `L r` for a gauge theory, which needs the representation theory above and (M).
+
 ## The reset
 
 Let `F` be the exchange of the copies on `A`, and `V` the operator on the buffer that TNLean chooses, with `⟨F(Ω⊗Ω), V(Ω⊗Ω)⟩` not too small. Let `Q` be the product of the projections `F (P_v ⊗ P_v) F` over the vertices `v` near the buffer. Put `V' = Q V`. Then
@@ -151,7 +160,8 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 
 1. The concentration of the height from the physical gap ("The cutoff"). **Done.**
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
-3. The filters in `𝒜_D` (step 6). The largest piece; the area law with a physical gap needs it.
+3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
+   Then the bound of this cost for a gauge theory.
 4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.

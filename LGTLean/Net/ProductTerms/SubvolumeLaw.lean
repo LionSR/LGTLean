@@ -32,9 +32,15 @@ in `N² J / Δ`. The later steps of the proof of the area law are not reproved h
 
 The proofs are those of QICLean (`QICLean/ManyBody/Entropy/Filter/BufferedRectangleEntropy.lean`)
 and TNLean (`TNLean/PEPS/AreaLaw/Polygons/SafeRectangles/InitialBoxEstimate.lean`), adapted: the
-entropies are those of one fixed ground state, not suprema over all Hamiltonians, the constants are
+entropies are those of one fixed state, not suprema over all Hamiltonians, the constants are
 those of
 `HasProductTerms`, and the entropy of a site takes the place of `log q`.
+
+**A gap on the invariant vectors is enough.** Let `Ω` be invariant under an on-site symmetry, such
+as the gauge transformations. The same law holds if the gap is assumed on the invariant vectors
+only, with a constant that also depends on a bound `L r` of the cost of the symmetry on a rectangle
+of side `r` (`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`). The statements
+for a gap on all vectors are the case of the trivial symmetry.
 
 ## Main definitions
 
@@ -45,7 +51,9 @@ those of
 ## Main results
 
 * `LGT.SubvolumeLaw.condEntropy_le` — the conditional entropy of a rectangle in a buffer.
-* `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` — **the sub-volume law**.
+* `LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap` — **the sub-volume law from
+  a gap on the invariant vectors**.
+* `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` — the sub-volume law from a gap on all vectors.
 
 ## References
 
@@ -106,7 +114,7 @@ theorem bufferConst_nonneg (R N : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ
   positivity
 
 variable {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} {R N : ℕ} {J Δ E₀ : ℝ}
-  {Ω : EuclideanSpace ℂ (∀ x, Fin (q x))}
+  {Ω : EuclideanSpace ℂ (∀ x, Fin (q x))} {G : OnsiteSymmetry fun x ↦ Fin (q x)} {L : ℝ}
   {A : Finset ↥Λ} {D₀ : ℕ}
 
 /-! ### The discount for a rectangle -/
@@ -118,20 +126,19 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
     (hCZ : (2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * Zmin) ≤ Cpad + 1)
     (hRD₀ : R < D₀) (h : SiteInteraction Λ q R)
     (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hΩ : ‖Ω‖ = 1) (hΩG : G.IsInvariantVector Ω)
+    (heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω)
+    (hgap : Entropy.HasInvariantGap G h.hamiltonian Ω E₀ Δ)
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r)
-    {Q₀ : IntRect} (hQ₀ : Q₀.size ≤ r) (hpad : (Q₀.dilate (Cpad * r)).toFinset ⊆ Q.toFinset) :
+    {Q₀ : IntRect} (hQ₀ : Q₀.size ≤ r) {δ : ℝ}
+    (hpin : Entropy.HasInvariantPins G Ω (rectRegion A Q₀) δ)
+    (hpad : (Q₀.dilate (Cpad * r)).toFinset ⊆ Q.toFinset) :
     ManyBody.regionEntropy Ω (rectRegion A Q₀ ∪
         (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀)) -
       ManyBody.regionEntropy Ω (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀) ≤
     ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 +
-      (1024 * Real.exp 1 * (J / Δ) * budgetConst R N + Cpad) / 2 * r := by
+      (1024 * Real.exp 1 * (J / Δ) * budgetConst R N + Cpad) / 2 * r + δ / 2 := by
   classical
-  have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω :=
-    ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
-  replace hgap := hgap.posSemidef_sub_smul_one
-      (ManyBody.Interaction.isHermitian_hamiltonian hh.isHermitian) hΩ hspan
   set K := bufferCrossConst R
   set K' := budgetConst R N
   have hK : 0 ≤ K := bufferCrossConst_nonneg R
@@ -302,7 +309,7 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
     simp only [T, hj, ↓reduceIte, Tbuf]
     exact Finset.sdiff_subset_sdiff (rectRegion_dilate_mono A Q₀ (hdle j hj)) le_rfl
   -- the finite-dimensional discount
-  have key := two_mul_condEntropy_le hh X T hT hdisj a ha0 ha2 hΩ hsingle hΔ heig hgap
+  have key := two_mul_condEntropy_le hh X T hT hdisj a ha0 ha2 hΩ hΩG hpin hsingle hΔ heig hgap
     (by linarith) hE hu hmass Finset.disjoint_sdiff hTbuf
   -- the error terms
   have herr : ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (J / Δ) *
@@ -341,29 +348,32 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
   have hE1r : 1024 * Real.exp 1 * (J / Δ) * K' ≤ 1024 * Real.exp 1 * (J / Δ) * K' * r :=
     le_mul_of_one_le_right hE1 hr1
   change 2 * (ManyBody.regionEntropy Ω (X ∪ Tbuf) - ManyBody.regionEntropy Ω Tbuf) ≤
-    ManyBody.regionEntropy Ω X + _ - _ at key
+    ManyBody.regionEntropy Ω X + _ - _ + δ at key
   rw [sub_eq_add_neg] at key
   have := add_le_add herr hlog
   linarith
 
-/-- **The conditional entropy of a rectangle in a buffer.** Let `Ω` be the gapped ground state of an
-interaction of range `R` with product terms, `Q` a rectangle at a distance more than `D₀ size(Q)`
+/-- **The conditional entropy of a rectangle in a buffer.** Let the invariant unit vector `Ω` be an
+eigenvector, with a gap `Δ` on the invariant vectors, of an interaction of range `R` with product
+terms, `Q` a rectangle at a distance more than `D₀ size(Q)`
 from the boundary of `A`, `D₀ > 2R + 10`, and `Q₀` a rectangle of side at most `r` such that its
-dilation by `paddingConst r` lies in `Q`. Then `S(X | T) ≤ S(X)/2 + bufferConst r` for
-`X = A ∩ Q₀` and `T` the part of `A` in the dilation outside `Q₀`. The constants depend on `R`, `N`
+dilation by `paddingConst r` lies in `Q`. Then `S(X | T) ≤ S(X)/2 + (bufferConst + L/2) r` for
+`X = A ∩ Q₀` and `T` the part of `A` in the dilation outside `Q₀`, where `L r` bounds the cost of
+the symmetry on `X`. The constants depend on `R`, `N`
 and `J / Δ` only. -/
 theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀) (h : SiteInteraction Λ q R)
     (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hΩ : ‖Ω‖ = 1) (hΩG : G.IsInvariantVector Ω)
+    (heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω)
+    (hgap : Entropy.HasInvariantGap G h.hamiltonian Ω E₀ Δ)
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r) {Q₀ : IntRect}
-    (hQ₀ : Q₀.size ≤ r)
+    (hQ₀ : Q₀.size ≤ r) (hpin : Entropy.HasInvariantPins G Ω (rectRegion A Q₀) (L * r))
     (hpad : (Q₀.dilate (paddingConst R N J Δ * r)).toFinset ⊆ Q.toFinset) :
     ManyBody.regionEntropy Ω (rectRegion A Q₀ ∪
         (rectRegion A (Q₀.dilate (paddingConst R N J Δ * r)) \ rectRegion A Q₀)) -
       ManyBody.regionEntropy Ω
         (rectRegion A (Q₀.dilate (paddingConst R N J Δ * r)) \ rectRegion A Q₀) ≤
-    ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 + bufferConst R N J Δ * r := by
+    ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 + (bufferConst R N J Δ + L / 2) * r := by
   have hCZ : (2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * paddingScale R N J Δ) ≤
       paddingConst R N J Δ + 1 := by
     have := Nat.le_ceil ((2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * paddingScale R N J Δ))
@@ -376,9 +386,11 @@ theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀) (h : SiteInter
     have : 0 < ⌈(2 + ((R + 1 : ℕ) : ℝ)) *
         Real.exp ((R + 1 : ℕ) * paddingScale R N J Δ)⌉₊ := Nat.ceil_pos.2 (by positivity)
     omega
-  exact condEntropy_le_of_constants hΔ (le_max_left _ _)
+  refine (condEntropy_le_of_constants hΔ (le_max_left _ _)
     ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
-    hCR hCZ (by omega) h hh hΩ hgap hspan hsafe hr hQ₀ hpad
+    hCR hCZ (by omega) h hh hΩ hΩG heig hgap hsafe hr hQ₀ hpin hpad).trans_eq ?_
+  rw [bufferConst]
+  ring
 
 /-! ### The largest entropy of a rectangle -/
 
@@ -650,10 +662,11 @@ def ratio (R N : ℕ) (J Δ : ℝ) : ℝ := (1 - gain R N J Δ / 2) * (scale R N
 and depends on `R`, `N` and `J / Δ` only. -/
 def exponent (R N : ℕ) (J Δ : ℝ) : ℝ := Real.log (ratio R N J Δ) / Real.log (scale R N J Δ) - 1
 
-/-- **The constant of the sub-volume law** for a bound `s` of the entropy of a single site. -/
-def constant (R N : ℕ) (J Δ s : ℝ) : ℝ :=
-  Entropy.scaleRecurrenceConst s (bufferConst R N J Δ * (scale R N J Δ : ℝ) ^ 2) (ratio R N J Δ)
-    (scale R N J Δ)
+/-- **The constant of the sub-volume law** for a bound `s` of the entropy of a single site and a
+bound `L r` of the cost of the symmetry on a rectangle of side `r`. -/
+def constant (R N : ℕ) (J Δ s L : ℝ) : ℝ :=
+  Entropy.scaleRecurrenceConst s ((bufferConst R N J Δ + L / 2) * (scale R N J Δ : ℝ) ^ 2)
+    (ratio R N J Δ) (scale R N J Δ)
 
 theorem gain_pos_and_le_half (R N : ℕ) (J Δ : ℝ) : 0 < gain R N J Δ ∧ gain R N J Δ ≤ 1 / 2 := by
   have h1 : (1 : ℝ) ≤ ((2 * paddingConst R N J Δ + 1) ^ 2 : ℕ) := by
@@ -685,25 +698,32 @@ theorem exponent_pos_and_lt_one (R N : ℕ) (J Δ : ℝ) :
   unfold exponent
   constructor <;> linarith [hexp.1, hexp.2]
 
-/-- **The sub-volume law at named constants.** Let `Ω` be the unique ground state, with gap `Δ`, of
-an interaction of range `R` with product terms with constants `J` and `N` on a finite set of sites
-of the square lattice, and let the entropy of every site be at most `s`. Then the entropy of `Ω` on
-`A ∩ Q` is at most `constant R N J Δ s * size(Q)^(1 + exponent R N J Δ)`, for every region `A` and
-every rectangle `Q` at a distance more than `D₀ size(Q)`, `D₀ > 2R + 10`, from the boundary of `A`.
-Neither the numbers `q x` of states of the sites nor the on-site terms enter the constants. -/
-theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
+/-- **The sub-volume law from a gap on the invariant vectors, at named constants.** Let `Ω` be a
+unit vector that is invariant under an on-site symmetry `G`, and an eigenvector of an interaction of
+range `R` with product terms with constants `J` and `N` on a finite set of sites of the square
+lattice, with a gap `Δ` **on the invariant vectors**. Nothing is assumed about the energy of the
+other vectors. Let the entropy of every site be at most `s`, and let the cost of the symmetry
+(`Entropy.HasInvariantPins`) on `A ∩ Q'` be at most `L size(Q')` for the rectangles `Q'` at a
+distance more than `D₀ size(Q')` from the boundary of `A`. Then the entropy of `Ω` on `A ∩ Q` is at
+most `constant R N J Δ s L * size(Q)^(1 + exponent R N J Δ)` for all these rectangles `Q`. -/
+theorem regionEntropy_le_constant_mul_rpow_of_invariantGap (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
     (h : SiteInteraction Λ q R)
     (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {s : ℝ} (hs : 0 ≤ s)
+    (hΩ : ‖Ω‖ = 1) (hΩG : G.IsInvariantVector Ω)
+    (heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω)
+    (hgap : Entropy.HasInvariantGap G h.hamiltonian Ω E₀ Δ) (hL : 0 ≤ L)
+    (hpin : ∀ Q' : IntRect, IsSafe Λ A D₀ Q' →
+      Entropy.HasInvariantPins G Ω (rectRegion A Q') (L * Q'.size)) {s : ℝ} (hs : 0 ≤ s)
     (hsite : ∀ x, ManyBody.regionEntropy Ω {x} ≤ s) {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) :
     ManyBody.regionEntropy Ω (rectRegion A Q) ≤
-      constant R N J Δ s * (Q.size : ℝ) ^ (1 + exponent R N J Δ) := by
+      constant R N J Δ s L * (Q.size : ℝ) ^ (1 + exponent R N J Δ) := by
   obtain ⟨hp0, hp1⟩ := gain_pos_and_le_half R N J Δ
-  have hbuf0 := bufferConst_nonneg R N hh.pos.le hΔ
+  have hbuf0 : 0 ≤ bufferConst R N J Δ + L / 2 := by
+    have := bufferConst_nonneg R N hh.pos.le hΔ
+    positivity
   have hrec : ∀ r, 1 ≤ r → boxSup Ω A D₀ (scale R N J Δ * r) ≤
       ratio R N J Δ * boxSup Ω A D₀ r +
-        bufferConst R N J Δ * (scale R N J Δ : ℝ) ^ 2 * r := fun r hr ↦ by
+        (bufferConst R N J Δ + L / 2) * (scale R N J Δ : ℝ) ^ 2 * r := fun r hr ↦ by
     have hF0 := boxSup_nonneg (A := A) (D₀ := D₀) hΩ r
     have hcoef : (1 - gain R N J Δ) * (scale R N J Δ : ℝ) ^ 2 +
         gain R N J Δ * (2 * (2 * paddingConst R N J Δ + 1) * scale R N J Δ) ≤ ratio R N J Δ := by
@@ -722,9 +742,16 @@ theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < 
       have h2 : 0 ≤ ratio R N J Δ := by linarith
       positivity)
     obtain ⟨Q', hsafe', hQ', rfl⟩ := ht
-    refine (regionEntropy_le_of_children hbuf0 (fun Q hsafe r hr Q₀ hQ₀ hpad ↦
-      condEntropy_le hΔ hD₀ h hh hΩ hgap hspan hsafe hr hQ₀ hpad) hΩ hsafe' hr hQ').trans ?_
-    exact add_le_add (mul_le_mul_of_nonneg_right hcoef hF0) le_rfl
+    refine (regionEntropy_le_of_children (Cpad := paddingConst R N J Δ) hbuf0
+      (fun Q hsafe r hr Q₀ hQ₀ hpad ↦ ?_) hΩ hsafe' hr hQ').trans ?_
+    · have hsub : Q₀.toFinset ⊆ Q.toFinset := by
+        have := Q₀.toFinset_dilate_mono (Nat.zero_le (paddingConst R N J Δ * r))
+        rw [IntRect.dilate_zero] at this
+        exact this.trans hpad
+      refine condEntropy_le hΔ hD₀ h hh hΩ hΩG heig hgap hsafe hr hQ₀ ((hpin Q₀ (hsafe.mono hsub
+        (IntRect.size_le_of_subset hsub))).mono ?_) hpad
+      exact mul_le_mul_of_nonneg_left (by exact_mod_cast hQ₀) hL
+    · exact add_le_add (mul_le_mul_of_nonneg_right hcoef hF0) le_rfl
   have hF1 : |boxSup Ω A D₀ 1| ≤ s := by
     rw [abs_of_nonneg (boxSup_nonneg hΩ 1)]
     exact boxSup_one_le hΩ hs hsite
@@ -734,19 +761,62 @@ theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < 
   refine (regionEntropy_le_boxSup hsafe le_rfl).trans (key.trans_eq ?_)
   rw [constant, exponent, Entropy.scaleRecurrenceExponent, add_sub_cancel]
 
-/-- The constant is nonnegative and grows at most linearly with the entropy of a site. -/
-theorem constant_le (R N : ℕ) {J Δ s : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs : 0 ≤ s) :
-    0 ≤ constant R N J Δ 1 ∧ constant R N J Δ s ≤ constant R N J Δ 1 * (1 + s) := by
+/-- **The sub-volume law at named constants.** Let `Ω` be the unique ground state, with gap `Δ`, of
+an interaction of range `R` with product terms with constants `J` and `N` on a finite set of sites
+of the square lattice, and let the entropy of every site be at most `s`. Then the entropy of `Ω` on
+`A ∩ Q` is at most `constant R N J Δ s 0 * size(Q)^(1 + exponent R N J Δ)`, for every region `A` and
+every rectangle `Q` at a distance more than `D₀ size(Q)`, `D₀ > 2R + 10`, from the boundary of `A`.
+Neither the numbers `q x` of states of the sites nor the on-site terms enter the constants. This is
+the case of the trivial symmetry. -/
+theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
+    (h : SiteInteraction Λ q R)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
+    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {s : ℝ} (hs : 0 ≤ s)
+    (hsite : ∀ x, ManyBody.regionEntropy Ω {x} ≤ s) {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) :
+    ManyBody.regionEntropy Ω (rectRegion A Q) ≤
+      constant R N J Δ s 0 * (Q.size : ℝ) ^ (1 + exponent R N J Δ) :=
+  regionEntropy_le_constant_mul_rpow_of_invariantGap (G := .trivial _) hΔ hD₀ h hh hΩ
+    OnsiteSymmetry.isInvariantVector_trivial
+    (mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω))
+    (.of_posSemidef (hgap.posSemidef_sub_smul_one
+      (Interaction.isHermitian_hamiltonian hh.isHermitian) hΩ hspan)) le_rfl
+    (fun Q' _ ↦ (Entropy.hasInvariantPins_trivial Ω _).mono (by simp)) hs hsite hsafe
+
+/-- The constant is nonnegative and grows at most linearly with the entropy of a site and with the
+cost of the symmetry. -/
+theorem constant_le (R N : ℕ) {J Δ s L : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs : 0 ≤ s) (hL : 0 ≤ L) :
+    0 ≤ constant R N J Δ 1 0 ∧ constant R N J Δ s L ≤ constant R N J Δ 1 0 * (1 + s + L) := by
   have h1 := sub_pos.2 (scale_lt_ratio_and_lt_sq R N J Δ).1
   have h2 : 0 ≤ bufferConst R N J Δ * (scale R N J Δ : ℝ) ^ 2 / (ratio R N J Δ - scale R N J Δ) :=
     div_nonneg (mul_nonneg (bufferConst_nonneg R N hJ hΔ) (sq_nonneg _)) h1.le
   have h3 : 0 ≤ (scale R N J Δ : ℝ) ^
       Entropy.scaleRecurrenceExponent (scale R N J Δ) (ratio R N J Δ) :=
     Real.rpow_nonneg (Nat.cast_nonneg _) _
+  -- the padding makes the buffer constant at least one half
+  have h4 : 1 / 2 ≤ bufferConst R N J Δ := by
+    have h5 : (1 : ℝ) ≤ paddingConst R N J Δ := by exact_mod_cast one_le_paddingConst R N J Δ
+    have h6 : 0 ≤ 1024 * Real.exp 1 * (J / Δ) * budgetConst R N := by
+      have h7 := zero_le_one.trans (one_le_budgetConst R N)
+      have h8 : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
+      positivity
+    unfold bufferConst
+    linarith
   unfold constant Entropy.scaleRecurrenceConst
+  rw [zero_div, add_zero]
   refine ⟨by positivity, ?_⟩
   rw [mul_right_comm]
-  exact mul_le_mul_of_nonneg_right (by nlinarith) h3
+  refine mul_le_mul_of_nonneg_right ?_ h3
+  set x := bufferConst R N J Δ * (scale R N J Δ : ℝ) ^ 2 / (ratio R N J Δ - scale R N J Δ) with hx
+  have h5 : (bufferConst R N J Δ + L / 2) * (scale R N J Δ : ℝ) ^ 2 /
+      (ratio R N J Δ - scale R N J Δ) ≤ x * (1 + L) := by
+    rw [hx, div_mul_eq_mul_div]
+    refine div_le_div_of_nonneg_right ?_ h1.le
+    have h6 : bufferConst R N J Δ + L / 2 ≤ bufferConst R N J Δ * (1 + L) := by nlinarith
+    calc _ ≤ bufferConst R N J Δ * (1 + L) * (scale R N J Δ : ℝ) ^ 2 :=
+          mul_le_mul_of_nonneg_right h6 (sq_nonneg _)
+      _ = _ := by ring
+  nlinarith [mul_nonneg h2 hs]
 
 /-- **A sub-volume law in the plane, without the local dimension.** For every range `R`, number `N`,
 bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let
@@ -770,14 +840,15 @@ theorem exists_regionEntropy_le_rpow (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ 
             ManyBody.regionEntropy Ω (rectRegion Finset.univ Q) ≤
               C * (1 + s) * (Q.size : ℝ) ^ (1 + e₀) := by
   obtain ⟨he0, he1⟩ := exponent_pos_and_lt_one R N J Δ
-  refine ⟨constant R N J Δ 1, exponent R N J Δ, (constant_le R N hJ.le hΔ le_rfl).1, he0, he1,
-    fun Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite Q ↦ ?_⟩
+  refine ⟨constant R N J Δ 1 0, exponent R N J Δ, (constant_le R N hJ.le hΔ le_rfl le_rfl).1, he0,
+    he1, fun Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite Q ↦ ?_⟩
   have hsafe : IsSafe Λ Finset.univ (2 * R + 11) Q := fun e he ↦ by
     simp [edgeBoundary] at he
   refine (regionEntropy_le_constant_mul_rpow hΔ (by omega) h hh hΩ hgap hspan hs hsite
     hsafe).trans ?_
-  exact mul_le_mul_of_nonneg_right (constant_le R N hJ.le hΔ hs).2
-    (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  have h1 := (constant_le R N hJ.le hΔ hs le_rfl).2
+  rw [add_zero] at h1
+  exact mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
 end SubvolumeLaw
 
