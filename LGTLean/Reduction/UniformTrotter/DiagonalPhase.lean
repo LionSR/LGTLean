@@ -79,6 +79,46 @@ theorem const_mul (c : ℝ) (h : IsMul f ψ φ) : IsMul (fun x ↦ c * f x) ψ (
     rw [lp.coeFn_smul, Pi.smul_apply, h x, smul_eq_mul, Complex.ofReal_mul]
     ring
 
+/-- If `h` is bounded by a constant plus a multiple of `|f|`, the domain of `f` lies in the domain
+of `h`. -/
+theorem exists_of_le {h : X → ℝ} (H : IsMul f ψ φ) {C C' : ℝ}
+    (hle : ∀ x, |h x| ≤ C + C' * |f x|) : ∃ η, IsMul h ψ η := by
+  have hm : Memℓp (fun x ↦ (h x : ℂ) * ψ x) 2 := by
+    rw [memℓp_two_iff]
+    refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun x ↦ ?_)
+      (((summable_norm_sq ψ).mul_left (2 * C ^ 2)).add
+        ((summable_norm_sq φ).mul_left (2 * C' ^ 2)))
+    rw [H x, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+      Real.norm_eq_abs, mul_pow, mul_pow]
+    have h1 : |h x| ^ 2 ≤ 2 * C ^ 2 + 2 * C' ^ 2 * |f x| ^ 2 :=
+      (pow_le_pow_left₀ (abs_nonneg _) (hle x) 2).trans
+        (by nlinarith [sq_nonneg (C - C' * |f x|)])
+    calc |h x| ^ 2 * ‖ψ x‖ ^ 2 ≤ (2 * C ^ 2 + 2 * C' ^ 2 * |f x| ^ 2) * ‖ψ x‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right h1 (by positivity)
+      _ = _ := by ring
+  exact ⟨⟨_, hm⟩, fun x ↦ rfl⟩
+
+/-- **The domain of `f`** consists of the states `ψ` with `Σ_x f(x)² |ψ(x)|² < ∞`. -/
+theorem exists_iff : (∃ φ, IsMul f ψ φ) ↔ Summable fun x ↦ (f x * ‖ψ x‖) ^ 2 := by
+  have h : ∀ x, ‖(f x : ℂ) * ψ x‖ ^ 2 = (f x * ‖ψ x‖) ^ 2 := fun x ↦ by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs]
+  constructor
+  · rintro ⟨φ, hφ⟩
+    exact (summable_norm_sq φ).congr fun x ↦ by rw [hφ x, h]
+  · intro hs
+    exact ⟨⟨fun x ↦ f x * ψ x, memℓp_two_iff.2 (hs.congr fun x ↦ (h x).symm)⟩, fun x ↦ rfl⟩
+
+/-- The domain of `f` is dense: it contains the states of finite support. -/
+theorem dense_domain (f : X → ℝ) : Dense {ψ : ℓ²(X, ℂ) | ∃ φ, IsMul f ψ φ} := by
+  classical
+  refine fun ψ ↦ mem_closure_of_tendsto (lp.hasSum_single (by norm_num) ψ)
+    (Eventually.of_forall fun S ↦ ⟨∑ x ∈ S, (f x : ℂ) • lp.single 2 x (ψ x), ?_⟩)
+  refine sum S fun y _ x ↦ ?_
+  rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, lp.single_apply]
+  by_cases hx : x = y
+  · rw [hx]
+  · rw [Pi.single_eq_of_ne hx, mul_zero, mul_zero]
+
 end IsMul
 
 /-! ### The phases -/

@@ -337,7 +337,9 @@ import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
+import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation

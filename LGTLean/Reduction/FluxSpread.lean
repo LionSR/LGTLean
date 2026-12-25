@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.FluxTailDynamics
+import LGTLean.Reduction.Propagator
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -23,7 +23,10 @@ size of the lattice, nor on the electric energy, nor on the energy of the state.
 
 With `f` a ramp of slope one between the heights `a` and `a + D`, the state that starts below the
 height `a` is found above `a + D` with amplitude at most `exp(2 |t| sinh(1) v - D)`, `v` the sum of
-the `B_k` over the terms that move the height (`LGT.FluxTail.norm_cut_le_of_support`).
+the `B_k` over the terms that move the height (`LGT.FluxTail.norm_cut_le_of_support`). For the
+dynamics `U(t) = e^{-i t H}` of `LGTLean/Reduction/Propagator.lean` this holds for every initial
+state below the height `a`, whether or not it has a finite energy
+(`LGT.FluxTail.norm_cut_propagator_le`).
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -35,7 +38,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.FluxTail.abs_im_inner_weight_le` — the commutator of the hopping with a weight.
 * `LGT.FluxTail.norm_weight_le` — **the growth of a weight under the dynamics**.
-* `LGT.FluxTail.norm_cut_le_of_support` — **the spreading of a flux**.
+* `LGT.FluxTail.norm_cut_le_of_support`, `LGT.FluxTail.norm_cut_propagator_le` — **the spreading of
+  a flux**.
 -/
 
 open scoped ENNReal ComplexConjugate lp
@@ -319,6 +323,41 @@ theorem norm_cut_le_of_support {m : X → ℤ} (hm : ∀ k x, |m (𝓗.perm k x)
     linarith
   rw [Real.exp_sub, div_mul_eq_mul_div, le_div_iff₀ (Real.exp_pos _), mul_comm]
   exact h4
+
+/-- **The spreading of a flux under the dynamics** `U(t) = e^{-i t H}`. Let the permutations of the
+hopping terms change the height `m` by at most one, and let `v` be at least the sum of the bounds
+`B_k` over the terms that change the height at all. For every state `ψ ∈ ℓ²(X)` supported below the
+height `a`, the part of `U(t) ψ` above the height `a + D` has norm at most
+`exp(2 sinh(1) v |t| - D) ‖ψ‖`. The diagonal term need not be bounded on the support of `ψ`: the
+states in its domain are dense, and both sides are continuous in `ψ`. -/
+theorem norm_cut_propagator_le {m : X → ℤ} (hm : ∀ k x, |m (𝓗.perm k x) - m x| ≤ 1) {v : ℝ}
+    {S : Finset K} (hS : ∀ k ∉ S, ∀ x, m (𝓗.perm k x) = m x) (hv : ∑ k ∈ S, |𝓗.bound k| ≤ v)
+    {a : ℤ} {ψ : ℓ²(X, ℂ)} (h0 : ∀ x, a ≤ m x → ψ x = 0) (D : ℕ) (t : ℝ) :
+    ‖cut {x | a + D ≤ m x} (𝓗.propagator t ψ)‖ ≤
+      Real.exp (2 * Real.sinh 1 * v * |t| - D) * ‖ψ‖ := by
+  have key : ∀ χ : ℓ²(X, ℂ), ‖cut {x | a + D ≤ m x} (𝓗.propagator t (cut {x | m x < a} χ))‖ ≤
+      Real.exp (2 * Real.sinh 1 * v * |t| - D) * ‖cut {x | m x < a} χ‖ := by
+    refine isClosed_property (UniformTrotter.IsMul.dense_domain 𝓗.diag).denseRange_val
+      (isClosed_le ?_ ?_) ?_
+    · exact ((cut _).continuous.comp ((𝓗.propagator t).continuous.comp (cut _).continuous)).norm
+    · exact (cut _).continuous.norm.const_mul _
+    · rintro ⟨χ, φ, hφ⟩
+      obtain ⟨h, hh⟩ := HopData.exists_act_iff.2 (UniformTrotter.IsMul.exists_iff.1
+        ⟨cut {x | m x < a} φ, (fun x ↦ by
+          by_cases hx : x ∈ {x | m x < a}
+          · rw [cut_apply_of_mem hx, cut_apply_of_mem hx, hφ]
+          · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx, mul_zero] :
+          UniformTrotter.IsMul 𝓗.diag (cut {x | m x < a} χ) (cut {x | m x < a} φ))⟩)
+      have h1 := norm_cut_le_of_support 𝓗 hm hS hv (HopData.hasDerivAt_propagator hh)
+        (HopData.propagator_act hh) (a := a) (fun x hx ↦ by
+          rw [propagator_zero]
+          exact cut_apply_of_notMem (by simpa using hx) χ) D t
+      rwa [propagator_zero] at h1
+  have hψ : cut {x | m x < a} ψ = ψ := lp.ext <| funext fun x ↦ by
+    by_cases hx : x ∈ {x | m x < a}
+    · rw [cut_apply_of_mem hx]
+    · rw [cut_apply_of_notMem hx, h0 x (by simpa using hx)]
+  simpa only [hψ] using key ψ
 
 end FluxTail
 
