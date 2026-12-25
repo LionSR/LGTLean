@@ -328,11 +328,11 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 * `LGT.AreaLawInterface.Amplification`: such a bound implies `I ≤ C₂ n^{-100}` outside a neighborhood of the collar.
 
 **The strict area law, given the gap, is proved in Lean for compact QED at every coupling**
-(`LGT.CompactQED.exists_fluxEntropy_le_edgeBoundary`, `LGTLean/Examples/CompactQEDScan.lean`; see `area_law_result.md`): for
+(`LGT.CompactQED.exists_fluxEntropy_le`, `LGTLean/Examples/CompactQEDScan.lean`; see `area_law_result.md`): for
 every `g ≠ 0` and `Δ > 0` there is `C` with `S(A) ≤ C |∂A|` for every `L`, every ground state with a gap `Δ` among the
 states without static charges, and every set `A` of vertices with their outgoing links. **The gap is a hypothesis.** For
 `g⁴ ≥ 40 e` it is proved, and so is the area law without a hypothesis
-(`LGT.CompactQED.exists_fluxEntropy_le_edgeBoundary_of_strong`).
+(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`).
 
 Its inputs besides the gap, all proved:
 

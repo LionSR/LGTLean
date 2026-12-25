@@ -1,9 +1,9 @@
 # A gap implies the area law for compact QED in 2+1 dimensions, without a cutoff
 
-**Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le_edgeBoundary`
+**Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le`
 (`LGTLean/Examples/CompactQEDScan.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
 hypothesis.** Where the gap is proved, at `g⁴ ≥ 40 e`, there is no hypothesis left
-(`LGT.CompactQED.exists_fluxEntropy_le_edgeBoundary_of_strong`). Every step below names its declaration.
+(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). Every step below names its declaration.
 
 ## The theorem
 
@@ -15,7 +15,7 @@ of all links, and
 
 with `U_p` the shift of the fluxes around the plaquette `p` by one. There is no matter and no bound on the fluxes.
 
-**Theorem** (`LGT.CompactQED.exists_fluxEntropy_le_edgeBoundary`)**.** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
+**Theorem** (`LGT.CompactQED.exists_fluxEntropy_le`)**.** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
 Let `L` be any size, and `Ω` a normalized eigenvector of `H` without static charges, with eigenvalue `E₀`, such that every
 finitely supported state without static charges that is orthogonal to `Ω` has energy at least `E₀ + Δ`. Then for every set `A` of
 vertices
