@@ -93,8 +93,11 @@ the two families come after it.
    TNLean a term is labelled by its support, with one term for each. The scan itself (`CollarScan`) takes an
    arbitrary set of labels, and the transport estimate (`FiniteFamilyTransportBound`) takes arbitrary
    dimensions, so the change is in the statements between them.
-2. The cut budget for sites of different dimensions. The version of QICLean for a general graph,
-   `ManyBody.cutLogBudget_designatedSupport_le`, has the factor `m` and assumes equal dimensions; the one for
-   the lattice, `ManyBody.cutLogBudget_le_latticeCutCoefficient`, has a number that depends on the range.
-3. The transfer of `S_Ω` to `Φ_n` and back, for heights that depend on the link. The rounds use
-   `|S_{Φ_n}(X) - S_Ω(X)| ≤ n^(-247)` for `|X| ≤ C n²`.
+2. The bound of the surprisal for the truncated constraints. The cut budget is **proved** for sites of
+   different dimensions and a number of constraints that depends on the site
+   (`LGT.ProductTerms.cutLogBudget_le`); only the sites within distance `2 r₀` of the cut region enter.
+3. The transfer from `S_Ω` to `Φ_n` and back at every scale. It is **proved** for the entropy of one region and
+   one scale (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`).
+
+What comes after the bootstrap is reduced to two bounds of the mutual information of `Ω`
+(`LGT.AreaLawInterface.exists_regionEntropy_le`, see `area_law_2d.md`).
