@@ -46,7 +46,7 @@ Gauss law (lines 143–155), the state `|D⟩` (lines 260–264) and the chemica
 
 ## Main results
 
-* `LGT.CompactQED.magneticTerm_tensorBasis` — the magnetic term is
+* `LGT.CompactQED.fermionMagneticEnergy_tensorBasis` — the magnetic term is
   `g_mag Σ_p (1 - cos θ_p)`.
 * `LGT.CompactQED.commute_gauge_fermionHamiltonian` — **gauge invariance**.
 * `LGT.CompactQED.fermionHamiltonian_comp_closedEmbed` — **elimination of the constraints**.
@@ -85,7 +85,7 @@ abbrev fermionSystem :=
 
 /-- The magnetic term `g_mag Σ_p (1 - cos θ_p)` with `cos θ_p = (W(p) + W(p)†) / (2 N_f)`: the trace
 of the Wilson loop over the flavours has the factor `N_f`. -/
-def magneticTerm {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (gmag : ℝ) :
+def fermionMagneticEnergy {P : Type*} [Fintype P] (plaq : P → Σ x : V, Λ.Path x x) (gmag : ℝ) :
     Module.End ℂ (StateSpace ℂ ℤ (fun _ : V ↦ Finset Φ) E) :=
   (gmag * Fintype.card P : ℂ) • 1 +
     ∑ p, (-gmag / (2 * Fintype.card Φ) : ℂ) • ((fermionSystem c Λ bg).wilsonLoop (plaq p).2 +
@@ -238,8 +238,8 @@ variable {P : Type*} [Fintype P]
 
 /-- **`1 - cos θ_p` on the product basis states**: `cos θ_p` is half the sum of the two shifts of
 the electric fields by the flow of the plaquette. -/
-theorem magneticTerm_tensorBasis [Finite V] [Nonempty Φ] (gmag : ℝ) (s : V → Finset Φ) (l : E → ℤ) :
-    magneticTerm c Λ bg plaq gmag (tensorBasis ℂ s l) =
+theorem fermionMagneticEnergy_tensorBasis [Finite V] [Nonempty Φ] (gmag : ℝ) (s : V → Finset Φ) (l : E → ℤ) :
+    fermionMagneticEnergy c Λ bg plaq gmag (tensorBasis ℂ s l) =
       (gmag : ℂ) • ∑ p, (tensorBasis ℂ s l - (1 / 2 : ℂ) •
         (tensorBasis ℂ s (l + (plaq p).2.flow) + tensorBasis ℂ s (l - (plaq p).2.flow))) := by
   have h : ∀ {x : V} (p : Λ.Path x x), (fermionSystem c Λ bg).wilsonLoop p (tensorBasis ℂ s l) =
@@ -252,7 +252,7 @@ theorem magneticTerm_tensorBasis [Finite V] [Nonempty Φ] (gmag : ℝ) (s : V �
     funext e
     simp
   have hΦ : (Fintype.card Φ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  rw [magneticTerm, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
+  rw [fermionMagneticEnergy, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     LinearMap.sum_apply, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, smul_sub,
     sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
   congr 1
@@ -290,12 +290,12 @@ theorem fermionHamiltonian_eq :
       ∑ e, (fermionSystem c Λ bg).linkEmb e (fluxOperator fun l : ℤ ↦ g ^ 2 / 2 * (l : ℂ) ^ 2) +
         ∑ v, (fermionSystem c Λ bg).matterEmb v
           (flavourBilinear (diagonal fun α ↦ ((m v + μ α : ℝ) : ℂ))) +
-        magneticTerm c Λ bg plaq gmag +
+        fermionMagneticEnergy c Λ bg plaq gmag +
         (∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ flavourParity Φ) (-(t : ℂ) • 1)
             (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e)) +
           ∑ e, (fermionSystem c Λ bg).diracHopping (fun _ ↦ flavourParity Φ) (-(t : ℂ) • 1)
             (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))) := by
-  rw [fermionHamiltonian, SpeciesMatter.hamiltonian, magneticTerm, Fintype.sum_prod_type]
+  rw [fermionHamiltonian, SpeciesMatter.hamiltonian, fermionMagneticEnergy, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, bothDirections, smul_add, add_comm
     ((-gmag / (2 * Fintype.card Φ) : ℂ) • (fermionSystem c Λ bg).wilsonLoop (plaq _).2.reverse)]
   abel
