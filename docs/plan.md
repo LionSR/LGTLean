@@ -1857,6 +1857,9 @@ vector potential on the group):
   `E₀ + (g²/2) Σ_e ⟨l_e⟩²` (`LGT.CompactQED.sum_meanFlux_sq_le`)
 - [x] exponential moments of an observable whose mean value costs energy, in an eigenstate
   (`Reduction/TiltedState.lean`, `LGT.FluxTail.tsum_exp_mul_le`) (to QICLean)
+- [x] the ground state exists in every sector when the diagonal term tends to infinity
+  (`Reduction/GroundStateExistence.lean`, `LGT.FluxTail.HopData.exists_act_eq_groundEnergy`)
+  (to QICLean)
 - [x] the flux of a link in the physical ground state (`Examples/CompactQEDPhysicalFluxTail.lean`):
   `⟨l_e²⟩ ≤ √n/(2g²)` and `P(|l_e| ≥ m) ≤ 2 (e√n/(g²m))^{4m}` for a link in at most `n`
   plaquettes, with no gap, no uniqueness and no dependence on the volume

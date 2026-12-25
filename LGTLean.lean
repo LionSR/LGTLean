@@ -370,6 +370,7 @@ import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateExistence
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.LeastSector
