@@ -9,10 +9,10 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
-import LGTLean.Examples.CompactGroupSubvolume
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
@@ -695,8 +695,6 @@ import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
-import LGTLean.Net.ConfigEntropy
-import LGTLean.Net.ConfigEntropyBasis
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
@@ -750,6 +748,7 @@ import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
@@ -937,7 +936,6 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
-import LGTLean.Net.ProductTerms.GroupedSubvolumeLaw
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
@@ -1016,7 +1014,6 @@ import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
-import LGTLean.Net.SiteGrouping
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
@@ -1262,6 +1259,8 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BoxEntropy
+import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -1413,7 +1412,6 @@ import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
-import LGTLean.Reduction.PlanarSubvolume
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.Analytic
@@ -1596,7 +1594,13 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PlanarAmplification
+import LGTLean.States.PlanarAreaLaw
+import LGTLean.States.PlanarConstraints
 import LGTLean.States.PlanarCutoff
+import LGTLean.States.PlanarEntropy
+import LGTLean.States.PlanarInitial
+import LGTLean.States.PlanarScan
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

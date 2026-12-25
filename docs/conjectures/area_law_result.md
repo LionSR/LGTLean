@@ -143,7 +143,7 @@ chains (abstract read), and the theorem in one space dimension above.
 
 1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. The missing
    estimates are listed in `compact_qed_gap.md`, section 3.
-2. **Nonabelian groups**, first `SU(2)`. A plan is in `area_law_compact_group.md`. The later steps of the chain do not mention the group.
+2. **Nonabelian groups. Done** for every compact matrix group, given the gap, and for `SU(N)` at strong coupling without it: `Examples/CompactGroupAreaLaw.lean`, see `area_law_compact_group.md`. The later steps of the chain do not mention the group.
 3. **A general theorem**: on-site energies `f` with `∑_a exp(-β f(a)) ≤ Z` and interactions that change the on-site level by a bounded
    amount. Compact QED would be one case, and rotors another. Without the last condition the logarithmic cutoff is not
    available (`area_law_2d.md`).

@@ -1,8 +1,10 @@
 # The area law from a gap for infinite-dimensional sites in the plane: the statement behind compact QED
 
-**Status, 2026-12-25: a proposal, before the refactoring. The theorem is not proved. Proved are the decay of the weight at large
-level and the cutoff, rows A, B and D of the list** (`LGTLean/Reduction/{LocalCutoff,LocalTail}.lean`), for compact QED and for the
-plaquettes of a compact group. Nothing else in this file is proved in Lean unless a declaration is named.
+**Status, 2026-12-25: proved in Lean.** The theorem is `LGT.LocalCutoff.exists_configEntropy_le` in
+`LGTLean/States/PlanarAreaLaw.lean`, under (H1)–(H6). **The gap (H6) is a hypothesis.** The same file has
+`exists_configEntropy_le_of_initial`, with the initial bound `C₀ r^(1 + e₀)` as a hypothesis in place of (H2). What is left is to replace the
+proofs for compact QED by the general one (step 3 below). The file was written before the proof, as a proposal; the table and the list
+are kept as a record of where the proof for compact QED used more.
 The theorem for compact QED is `LGT.CompactQED.exists_fluxEntropy_le` (`area_law_result.md`). This note states the theorem of which it
 should be an instance, and lists the places where the proof for compact QED uses more. It comes from a reading of
 `CompactQED{FluxTail,ChargePenalty,LocalCutoff,CutoffEntropy,Constraints,VertexState,SubvolumeLaw,AreaLawReduction,Entropy,Amplification,Scan}.lean`.
@@ -89,9 +91,9 @@ Kinds: *names* (only the types change), *lemma* (a short new general lemma), **a
 | H | `Constraints.plaquetteTerm_mem`, `penaltyTerm_mem`, `norm_vertexInteraction_le`, `card_filter_mem_termSupport_le`, `edist_le_of_mem_termSupport` | the form of the two kinds of terms; the numbers 4, 6 and 2 | the compression of `t_j` to a box of levels has the support, the norm and the products of `t_j` | lemma |
 | I | `Constraints.norm_electricTerm_le`, `card_filter_anchor_le` | `g² h²`, giving `(1 + log n)² (d + 1)²` constraints | `c (1 + h)^a`, giving the power `a`; `exists_truncation` asks for `(d + 1)²`, which has to be reached by `log (n + d) ≤ (1 + log n)(1 + log (1 + d))` | lemma |
 | J | `VertexState.card_crossingTerms_termSupport_le`, `surprisalTail_vertexVector_le` | the constant 216, the range 2 | a constant from `R` and `m` | lemma |
-| K | `SubvolumeLaw.exists_entropy_restrictVector_le_rpow`, `States/PEPS/SubvolumeGauge` | the plaquette as two products of partial permutations; one finite set of fluxes for all links | (H2), (H3) and `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`, which is general. **Proved**, for `IsPlanarHamiltonian` and `HasSiteProducts`: `LGT.LocalCutoff.exists_configEntropy_le_rpow` for the state itself and `LGT.LocalCutoff.exists_positionState_bounds` for finitely many states at every link, in the form in which `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` asks for it (`Reduction/PlanarSubvolume.lean`). The sites may have different dimensions, so no padding is needed; the links at a position are taken together inside the proof (`Net/SiteGrouping.lean`) | done |
+| K | `SubvolumeLaw.exists_entropy_restrictVector_le_rpow`, `States/PEPS/SubvolumeGauge` | the plaquette as two products of partial permutations; one finite set of fluxes for all links | (H2), (H3) and `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`, which is general; the sites have to be padded to one dimension | lemma |
 | L | `Amplification.log_vertexDim_logHeight_le`, and the data in `exists_amplification`, `exists_scan_vector` | `4 (3 + log n)`; `(1 + log n)²` | powers of `log n`. The class `PolyLog` and the statements on `ScanTerms` ask for no more | names |
-| M | `Entropy.fluxMatrix`, `fluxEntropy`, `tendsto_regionEntropy_heightState` | rows and columns indexed by integer fluxes | `ManyBody.configEntropy` (`Net/ConfigEntropy.lean`), of which `fluxEntropy` is the case `κ = ℤ`; the limit in the heights is left | names |
+| M | `Entropy.fluxMatrix`, `fluxEntropy`, `tendsto_regionEntropy_heightState` | rows and columns indexed by integer fluxes | `LGT.SiteEntropy.entanglementEntropy` of the matrix of a vector on `∏_v X v`; it has arbitrary index sets already | names |
 | N | `ChargePenalty` | divergence, shift by a unit of flux | stays with the gauge group, outside of the general theorem | — |
 
 `CompactQEDScan` uses compact QED through C, F, G, I and L only. `States/` (scan, amplification, bootstrap, assembly) uses none of it.
@@ -104,14 +106,24 @@ Let `P_h` be the projection onto `ℓ_v ≥ h`, `T_v` the sum of the terms that 
 flux nor a gap is used, and the constants do not depend on `Λ`. This is `LGT.LocalCutoff.exists_norm_cut_height_le`; it was
 found and proved in Lean independently of this note.
 
-## Order of the work
+## Where the steps are in Lean
 
-The definitions, B, D and K are done. Left are:
+| Rows | File | Declarations |
+|---|---|---|
+| B, D | `Reduction/LocalTail.lean`, `Reduction/LocalCutoff.lean` | `exists_norm_cut_height_le`, `exists_isGapped_boxMatrix_of_tails` |
+| C, I | `States/PlanarCutoff.lean` | `posHeight`, `exists_isGapped_boxMatrix_posHeight` |
+| A, E, M | `Reduction/BoxEntropy.lean`, `States/PlanarEntropy.lean` | `LGT.BoxEntropy.configEntropy`, `abs_regionEntropy_boxState_sub_le`, `exists_abs_regionEntropy_posHeight_sub_le` |
+| G | `Net/GroupedSites.lean` | `ManyBody.groupEquiv`, `regionEntropy_groupVector` |
+| H, I, J | `States/PlanarConstraints.lean` | `exists_constraints_of_isGapped`, `surprisalTail_groupVector_le` |
+| K | `States/PlanarInitial.lean`, `Net/ProductTerms/SubvolumeLaw.lean` | `exists_configEntropy_le_rpow` |
+| F, L | `States/PlanarAmplification.lean`, `States/PlanarScan.lean` | `exists_amplification`, `exists_roughScanBound`, `exists_sharpScanBound` |
+| the theorem | `States/PlanarAreaLaw.lean` | `exists_configEntropy_le_of_initial`, `exists_configEntropy_le` |
 
-1. H and I: the constraints of the Hamiltonian with cut levels, near and far from a region. E: the entropies. K, the initial bound, is done.
-2. F, L, J: reduction, amplification and scan, with the present files as the text.
-3. Compact QED as an instance: G once, on the level of `ℓ²`. **The present statements of `CompactQED*` stay as corollaries with their names,
-   and their proofs are replaced**, so that there is one proof and no second definition.
+Row K needed no padding of the sites to one dimension: the sub-volume law now allows a number of states that depends on the site. The
+count of the constraints uses `(1 + log x)^a ≤ 3 a! x²`.
+
+**Left:** compact QED as an instance. The present statements of `CompactQED*` stay as corollaries with their names, and their proofs are
+replaced, so that there is one proof and no second definition.
 
 ## What can fail
 

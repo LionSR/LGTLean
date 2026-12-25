@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDAreaLawReduction
-import LGTLean.Net.ConfigEntropy
+import LGTLean.Net.EntanglementEntropy
 
 /-!
 # The entropy of a state of integer fluxes without a cutoff, and of the ground state of compact QED
@@ -56,14 +56,13 @@ variable {E : Type*} [DecidableEq E]
 
 /-- The coefficients of a function of the fluxes, with the fluxes of the links of `B` as rows and
 those of the other links as columns. -/
-abbrev fluxMatrix (Ω : (E → ℤ) → ℂ) (B : Finset E) (a : {e // e ∈ B} → ℤ) (b : {e // e ∉ B} → ℤ) :
-    ℂ :=
-  configCoeffs Ω B a b
+def fluxMatrix (Ω : (E → ℤ) → ℂ) (B : Finset E) (a : {e // e ∈ B} → ℤ) (b : {e // e ∉ B} → ℤ) : ℂ :=
+  Ω fun e ↦ if h : e ∈ B then a ⟨e, h⟩ else b ⟨e, h⟩
 
 /-- **The entropy of a set `B` of links** for a state of integer fluxes without a cutoff, in
 `[0, ∞]`. -/
-abbrev fluxEntropy (Ω : (E → ℤ) → ℂ) (B : Finset E) : ℝ≥0∞ :=
-  configEntropy Ω B
+def fluxEntropy (Ω : (E → ℤ) → ℂ) (B : Finset E) : ℝ≥0∞ :=
+  entanglementEntropy (fluxMatrix Ω B)
 
 variable [Fintype E]
 
@@ -120,7 +119,7 @@ theorem tendsto_weightedEntropy_heightEmb (Ω : ℓ²(E → ℤ, ℂ)) (B : Fins
   refine h.congr fun M ↦ ?_
   congr 2
   ext a b
-  rw [Matrix.of_apply, cutMatrix, Matrix.of_apply, fluxMatrix, configCoeffs]
+  rw [Matrix.of_apply, cutMatrix, Matrix.of_apply, fluxMatrix]
   refine congrArg (fun x ↦ Ω x) (funext fun e ↦ ?_)
   change _ = ((cutEquiv _ B).symm (a, b) e : ℤ)
   by_cases he : e ∈ B <;> simp [he]

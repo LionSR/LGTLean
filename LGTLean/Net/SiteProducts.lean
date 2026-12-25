@@ -19,9 +19,9 @@ The operator `O` on `ℓ²(𝔼 → κ)`, `𝔼` finite and `κ` arbitrary, is a
 of a site. It passes to every cutoff of the states of the sites, one finite set of states for each
 site, with the same numbers `J` and `N`:
 
-* the matrix of `O` on the cutoff is a sum of at most `N` Kronecker products of contractions
-  (`ManyBody.HasKroneckerTerms`, `ManyBody.HasSiteProducts.hasKroneckerTerms`), of norm at most
-  `N J` (`ManyBody.HasSiteProducts.norm_compressMatrix_le`);
+* the matrix of `O` on the cutoff is a sum of at most `N` Kronecker products
+  (`ManyBody.HasSiteProducts.compressMatrix_eq`), of norm at most `N J`
+  (`ManyBody.HasSiteProducts.norm_compressMatrix_le`);
 * **across every cut of the sites it is a sum of at most `N` products `c ⊗ d` with
   `‖c‖ ‖d‖ ≤ J`** (`ManyBody.HasSiteProducts.hasProductDecomposition`), as the sub-volume law of
   `LGTLean/Net/ProductTerms/` asks for.
@@ -163,6 +163,18 @@ theorem _root_.ManyBody.boxConfig_injective :
 def _root_.ManyBody.boxConfig (s : 𝔼 → Finset κ) : (∀ e, s e) ↪ (𝔼 → κ) :=
   ⟨fun x e ↦ x e, boxConfig_injective⟩
 
+/-- **The cutoff of a sum of products** is a sum of Kronecker products of contractions. -/
+theorem compressMatrix_eq [DecidableEq κ] (h : HasSiteProducts S O J N) :
+    ∃ (ι : Type) (_ : Fintype ι) (z : ι → ℂ) (K : ι → ∀ e, Matrix (s e) (s e) ℂ),
+      Fintype.card ι ≤ N ∧ (∀ a, ‖z a‖ ≤ J) ∧ (∀ a e, ‖K a e‖ ≤ 1) ∧
+        compressMatrix (boxConfig s) O = ∑ a, z a • piKronecker (K a) := by
+  obtain ⟨ι, _, z, K, h1, h2, h3, h4, h5⟩ := h
+  refine ⟨ι, inferInstance, z, fun a e ↦ compressMatrix (Function.Embedding.subtype _) (K a e), h1,
+    h2, fun a e ↦ (norm_compressMatrix_le _ _).trans (h3 a e), ?_⟩
+  ext x y
+  rw [compressMatrix_apply, h5, Matrix.sum_apply]
+  rfl
+
 end HasSiteProducts
 
 /-! ### Kronecker products across a cut -/
@@ -217,124 +229,6 @@ theorem norm_piKronecker_le_one {V : Type*} [Fintype V] [DecidableEq V] {X : V �
 
 end Cut
 
-/-! ### Sums of Kronecker products of contractions -/
-
-section Terms
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
-
-/-- **A sum of at most `N` Kronecker products of contractions** `Y = Σ_a z_a ⊗_v K_{a,v}`, with
-`|z_a| ≤ J` and `K_{a,v} = 1` for the sites outside `S`. -/
-def HasKroneckerTerms (S : Finset V) (Y : Matrix (∀ v, X v) (∀ v, X v) ℂ) (J : ℝ) (N : ℕ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (z : ι → ℂ) (K : ι → ∀ v, Matrix (X v) (X v) ℂ),
-    Fintype.card ι ≤ N ∧ (∀ a, ‖z a‖ ≤ J) ∧ (∀ a v, ‖K a v‖ ≤ 1) ∧ (∀ a, ∀ v ∉ S, K a v = 1) ∧
-      Y = ∑ a, z a • piKronecker (K a)
-
-namespace HasKroneckerTerms
-
-variable {S S' : Finset V} {Y Y' : Matrix (∀ v, X v) (∀ v, X v) ℂ} {J : ℝ} {N N' : ℕ}
-
-omit [DecidableEq V] in
-theorem zero : HasKroneckerTerms S (0 : Matrix (∀ v, X v) (∀ v, X v) ℂ) J 0 :=
-  ⟨Empty, inferInstance, Empty.elim, fun a ↦ a.elim, by simp, fun a ↦ a.elim, fun a ↦ a.elim,
-    fun a ↦ a.elim, by simp⟩
-
-omit [DecidableEq V] in
-theorem mono (h : HasKroneckerTerms S Y J N) (hS : S ⊆ S') {J' : ℝ} (hJ : J ≤ J') (hN : N ≤ N') :
-    HasKroneckerTerms S' Y J' N' := by
-  obtain ⟨ι, _, z, K, h1, h2, h3, h4, h5⟩ := h
-  exact ⟨ι, inferInstance, z, K, h1.trans hN, fun a ↦ (h2 a).trans hJ, h3,
-    fun a e he ↦ h4 a e fun h ↦ he (hS h), h5⟩
-
-omit [DecidableEq V] in
-theorem add (h : HasKroneckerTerms S Y J N) (h' : HasKroneckerTerms S Y' J N') :
-    HasKroneckerTerms S (Y + Y') J (N + N') := by
-  obtain ⟨ι, _, z, K, h1, h2, h3, h4, rfl⟩ := h
-  obtain ⟨ι', _, z', K', h1', h2', h3', h4', rfl⟩ := h'
-  refine ⟨ι ⊕ ι', inferInstance, Sum.elim z z', Sum.elim K K', ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Fintype.card_sum]; omega
-  · rintro (a | a); exacts [h2 a, h2' a]
-  · rintro (a | a); exacts [h3 a, h3' a]
-  · rintro (a | a); exacts [h4 a, h4' a]
-  · rw [Fintype.sum_sum_type]; rfl
-
-omit [DecidableEq V] in
-theorem sum {α : Type*} (s : Finset α) {Y : α → Matrix (∀ v, X v) (∀ v, X v) ℂ}
-    (h : ∀ i ∈ s, HasKroneckerTerms S (Y i) J N) :
-    HasKroneckerTerms S (∑ i ∈ s, Y i) J (s.card * N) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.card_insert_of_notMem hi, add_mul, one_mul, add_comm (_ * N)]
-    exact (h i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
-
-theorem norm_le (h : HasKroneckerTerms S Y J N) (hJ : 0 ≤ J) : ‖Y‖ ≤ N * J := by
-  obtain ⟨ι, _, z, K, h1, h2, h3, -, rfl⟩ := h
-  refine (norm_sum_le_of_le _ fun a _ ↦ (norm_smul_le _ _).trans (mul_le_mul (h2 a)
-    (norm_piKronecker_le_one (h3 a)) (norm_nonneg _) hJ)).trans ?_
-  rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast h1) hJ
-
-/-- **Across every cut** the matrix is a sum of at most `N` products. -/
-theorem hasProductDecomposition (h : HasKroneckerTerms S Y J N) (B : Finset V) :
-    Matrix.HasProductDecomposition (cutOperator B Y) J N := by
-  obtain ⟨ι, _, z, K, h1, h2, h3, -, rfl⟩ := h
-  let q := (Fintype.equivFin ι).symm
-  refine ⟨Fintype.card ι, fun a ↦ z (q a) • piKronecker (fun v : {v // v ∈ B} ↦ K (q a) v),
-    fun a ↦ piKronecker (fun v : {v // v ∉ B} ↦ K (q a) v), h1, ?_, fun a ↦ ?_⟩
-  · have h5 : cutOperator B (∑ a, z a • piKronecker (K a)) =
-        ∑ a, z a • cutOperator B (piKronecker (K a)) := by
-      ext x y
-      simp only [cutOperator, reindex_apply, submatrix_apply, Matrix.sum_apply, Matrix.smul_apply]
-    rw [h5, ← q.sum_comp]
-    exact Finset.sum_congr rfl fun a _ ↦ by rw [cutOperator_piKronecker, smul_kronecker]
-  · have h5 := norm_piKronecker_le_one (K := fun v : {v // v ∈ B} ↦ K (q a) v) fun v ↦ h3 _ _
-    have h6 := norm_piKronecker_le_one (K := fun v : {v // v ∉ B} ↦ K (q a) v) fun v ↦ h3 _ _
-    rw [norm_smul, mul_assoc]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (by nlinarith [norm_nonneg (piKronecker
-      fun v : {v // v ∈ B} ↦ K (q a) v)])).trans (h2 _)
-
-/-- The matrix acts on the sites in `S`. -/
-theorem mem_supportedOperators (h : HasKroneckerTerms S Y J N) : Y ∈ supportedOperators X S := by
-  obtain ⟨ι, _, z, K, -, -, -, h4, rfl⟩ := h
-  have h5 : ∀ a, piKronecker (K a) ∈ supportedOperators X S := fun a ↦ by
-    refine mem_supportedOperators_iff.2 ⟨?_, ?_⟩
-    · rintro σ τ ⟨v, hv, hne⟩
-      rw [piKronecker_apply]
-      exact Finset.prod_eq_zero (Finset.mem_univ v) (by rw [h4 a v hv, one_apply_ne hne])
-    · intro σ τ σ' τ' hσ hτ h1 h2
-      rw [piKronecker_apply, piKronecker_apply]
-      refine Finset.prod_congr rfl fun v _ ↦ ?_
-      by_cases hv : v ∈ S
-      · rw [hσ v hv, hτ v hv]
-      · rw [h4 a v hv, h1 v hv, h2 v hv, one_apply_eq, one_apply_eq]
-  exact Subalgebra.sum_mem _ fun a _ ↦ Subalgebra.smul_mem _ (h5 a) _
-
-end HasKroneckerTerms
-
-end Terms
-
-/-- **The cutoff of a sum of products over the sites**, for one finite set of states for each
-site. -/
-theorem HasSiteProducts.hasKroneckerTerms [DecidableEq 𝔼] [DecidableEq κ]
-    {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J : ℝ} {N : ℕ}
-    (h : HasSiteProducts S O J N) (s : 𝔼 → Finset κ) :
-    HasKroneckerTerms S (compressMatrix (boxConfig s) O) J N := by
-  obtain ⟨ι, _, z, K, h1, h2, h3, h4, h5⟩ := h
-  refine ⟨ι, inferInstance, z, fun a e ↦ compressMatrix (Function.Embedding.subtype _) (K a e), h1,
-    h2, fun a e ↦ (ManyBody.norm_compressMatrix_le _ _).trans (h3 a e), fun a e he ↦ ?_, ?_⟩
-  · ext x y
-    change compressMatrix _ (K a e) x y = _
-    rw [compressMatrix_apply, h4 a e he, one_apply_eq_self, ketL2_apply, Matrix.one_apply]
-    split_ifs with h6 h7 h7
-    exacts [rfl, absurd (Subtype.ext h6) h7, absurd (congrArg _ h7) h6, rfl]
-  · ext x y
-    rw [compressMatrix_apply, h5, Matrix.sum_apply]
-    rfl
-
 namespace HasSiteProducts
 
 variable {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J : ℝ} {N : ℕ} [DecidableEq 𝔼]
@@ -342,14 +236,33 @@ variable {S : Finset 𝔼} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J 
 
 /-- **The norm of every cutoff** is at most `N J`. -/
 theorem norm_compressMatrix_le (h : HasSiteProducts S O J N) (hJ : 0 ≤ J) (s : 𝔼 → Finset κ) :
-    ‖compressMatrix (boxConfig s) O‖ ≤ N * J :=
-  (h.hasKroneckerTerms s).norm_le hJ
+    ‖compressMatrix (boxConfig s) O‖ ≤ N * J := by
+  obtain ⟨ι, _, z, K, h1, h2, h3, h4⟩ := h.compressMatrix_eq s
+  rw [h4]
+  refine (norm_sum_le_of_le _ fun a _ ↦ (norm_smul_le _ _).trans (mul_le_mul (h2 a)
+    (norm_piKronecker_le_one (h3 a)) (norm_nonneg _) hJ)).trans ?_
+  rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast h1) hJ
 
 /-- **Across every cut, every cutoff is a sum of at most `N` products** `c ⊗ d` with
 `‖c‖ ‖d‖ ≤ J`. Neither the number of the states of a site nor the number of the sites enters. -/
 theorem hasProductDecomposition (h : HasSiteProducts S O J N) (s : 𝔼 → Finset κ) (B : Finset 𝔼) :
-    Matrix.HasProductDecomposition (cutOperator B (compressMatrix (boxConfig s) O)) J N :=
-  (h.hasKroneckerTerms s).hasProductDecomposition B
+    Matrix.HasProductDecomposition (cutOperator B (compressMatrix (boxConfig s) O)) J N := by
+  obtain ⟨ι, _, z, K, h1, h2, h3, h4⟩ := h.compressMatrix_eq s
+  let q := (Fintype.equivFin ι).symm
+  refine ⟨Fintype.card ι, fun a ↦ z (q a) • piKronecker (fun v : {v // v ∈ B} ↦ K (q a) v),
+    fun a ↦ piKronecker (fun v : {v // v ∉ B} ↦ K (q a) v), h1, ?_, fun a ↦ ?_⟩
+  · have h5 : cutOperator B (∑ a, z a • piKronecker (K a)) =
+        ∑ a, z a • cutOperator B (piKronecker (K a)) := by
+      ext x y
+      simp only [cutOperator, reindex_apply, submatrix_apply, Matrix.sum_apply, Matrix.smul_apply]
+    rw [h4, h5, ← q.sum_comp]
+    exact Finset.sum_congr rfl fun a _ ↦ by rw [cutOperator_piKronecker, smul_kronecker]
+  · have h5 := norm_piKronecker_le_one (K := fun v : {v // v ∈ B} ↦ K (q a) v) fun v ↦ h3 _ _
+    have h6 := norm_piKronecker_le_one (K := fun v : {v // v ∉ B} ↦ K (q a) v) fun v ↦ h3 _ _
+    rw [norm_smul, mul_assoc]
+    exact (mul_le_of_le_one_right (norm_nonneg _) (by nlinarith [norm_nonneg (piKronecker
+      fun v : {v // v ∈ B} ↦ K (q a) v)])).trans (h2 _)
 
 end HasSiteProducts
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.PenaltyOperator
-import LGTLean.Net.ConfigEntropyBasis
+import LGTLean.Reduction.BoxEntropyBasis
 
 /-!
 # The entropy of a set of links does not depend on the eigenbasis of a link
@@ -24,7 +24,7 @@ in `LGT.YangMills.IsLinkBasis`, for the same normalized Haar measure, satisfy th
 (`LGT.YangMills.IsLinkBasis.configEntropy_eq`).
 -/
 
-open ManyBody MeasureTheory
+open ManyBody MeasureTheory LGT.BoxEntropy
 open scoped TensorProduct Matrix lp InnerProductSpace
 
 noncomputable section

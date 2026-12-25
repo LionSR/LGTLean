@@ -3,17 +3,18 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.ConfigEntropy
+import LGTLean.Net.SchmidtEntropy
+import LGTLean.Reduction.BoxEntropy
 
 /-!
 # The entropy of a set of sites does not depend on the basis of a site
 
-`ManyBody.configEntropy Ω A` is defined from the coefficients `Ω k`, `k : 𝔼 → κ`, of a vector in a
-product basis. Let `Ω' k'`, `k' : 𝔼 → κ'`, be the coefficients in the product basis of another
+`LGT.BoxEntropy.configEntropy Ω A` is defined from the coefficients `Ω k`, `k : 𝔼 → κ`, of a vector
+in a product basis. Let `Ω' k'`, `k' : 𝔼 → κ'`, be the coefficients in the product basis of another
 orthonormal basis of the states of a site, each of whose vectors is a finite combination of the
-first. Then the entropy of `Ω'` is at most that of `Ω` (`ManyBody.configEntropy_le_of_change`); with
-the two bases exchanged, it is the same. The entropy is therefore that of the vector in the tensor
-product of the spaces of the sites.
+first. Then the entropy of `Ω'` is at most that of `Ω`
+(`LGT.BoxEntropy.configEntropy_le_of_change`); with the two bases exchanged, it is the same. The
+entropy is therefore that of the vector in the tensor product of the spaces of the sites.
 
 *Proof.* A finite section of the coefficients of `Ω'` is `U M Vᵀ` with a finite section `M` of the
 coefficients of `Ω` and matrices `U`, `V` with orthonormal rows, and contractions do not increase
@@ -22,12 +23,14 @@ the weighted entropy (`LGT.SiteEntropy.weightedEntropy_mul_le`).
 This file mentions no gauge theory and belongs in QICLean.
 -/
 
-open Matrix LGT.SiteEntropy
+open Matrix ManyBody LGT.SiteEntropy
 open scoped ENNReal Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace ManyBody
+namespace LGT
+
+namespace BoxEntropy
 
 variable {𝔼 κ κ' : Type*}
 
@@ -84,7 +87,7 @@ theorem configEntropy_le_of_change {r : κ' → κ → ℂ} {S : κ' → Finset 
   let U : Matrix (Fin k) ({e // e ∈ A} → s) ℂ := Matrix.of fun i x ↦ ∏ e, r (f i e) (x e)
   let V : Matrix (Fin l) ({e // e ∉ A} → s) ℂ := Matrix.of fun j y ↦ ∏ e, star (r (g j e) (y e))
   let M : Matrix ({e // e ∈ A} → s) ({e // e ∉ A} → s) ℂ :=
-    Matrix.of fun x y ↦ configCoeffs Ω A (fun e ↦ x e) fun e ↦ y e
+    Matrix.of fun x y ↦ splitMatrix Ω A (fun e ↦ x e) fun e ↦ y e
   have hU : ‖U‖ ≤ 1 := norm_of_prod_le_one f.injective fun i i' e ↦ by
     rw [hr s _ _ (hf i e) (hf i' e)]
   have hV : ‖V‖ ≤ 1 := norm_of_prod_le_one (r := fun l j ↦ star (r l j)) g.injective
@@ -94,9 +97,9 @@ theorem configEntropy_le_of_change {r : κ' → κ → ℂ} {S : κ' → Finset 
       simp only [star_mul', star_star] at h1 ⊢
       rw [h1]
       split_ifs <;> simp
-  have hM : (Matrix.of fun i j ↦ configCoeffs Ω' A (f i) (g j)) = U * M * Vᴴ := by
+  have hM : (Matrix.of fun i j ↦ splitMatrix Ω' A (f i) (g j)) = U * M * Vᴴ := by
     ext i j
-    rw [of_apply, configCoeffs, hΩ s _ fun e ↦ ?_, Matrix.mul_apply]
+    rw [of_apply, splitMatrix, hΩ s _ fun e ↦ ?_, Matrix.mul_apply]
     swap
     · by_cases he : e ∈ A
       · rw [dite_eq_left he]; exact hf i _
@@ -130,12 +133,14 @@ theorem configEntropy_le_of_change {r : κ' → κ → ℂ} {S : κ' → Finset 
   refine (ENNReal.ofReal_le_ofReal ((weightedEntropy_mul_le _ ?_).trans
     (weightedEntropy_mul_left_le M hU))).trans ?_
   · rwa [l2_opNorm_conjTranspose]
-  · exact ofReal_weightedEntropy_le (configCoeffs Ω A)
+  · exact ofReal_weightedEntropy_le (splitMatrix Ω A)
       (f := fun (x : {e // e ∈ A} → s) e ↦ (x e : κ))
       (g := fun (y : {e // e ∉ A} → s) e ↦ (y e : κ))
       (fun a a' h ↦ funext fun e ↦ Subtype.ext (congrFun h e))
       fun a a' h ↦ funext fun e ↦ Subtype.ext (congrFun h e)
 
-end ManyBody
+end BoxEntropy
+
+end LGT
 
 end

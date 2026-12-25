@@ -45,9 +45,7 @@ those of
 ## Main results
 
 * `LGT.SubvolumeLaw.condEntropy_le` — the conditional entropy of a rectangle in a buffer.
-* `LGT.SubvolumeLaw.exists_regionEntropy_rectRegion_le_rpow` — **the sub-volume law** for the
-  rectangles far from the boundary of a region.
-* `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` — **the sub-volume law** for all rectangles.
+* `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` — **the sub-volume law**.
 
 ## References
 
@@ -750,36 +748,6 @@ theorem constant_le (R N : ℕ) {J Δ s : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs
   rw [mul_right_comm]
   exact mul_le_mul_of_nonneg_right (by nlinarith) h3
 
-/-- **A sub-volume law in the plane for the rectangles far from the boundary of a region.** For
-every range `R`, number `N`, bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with
-the following property. Let `H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the
-square lattice, with any numbers `q x` of states of the sites, whose terms across a cut have norm at
-most `J` and are sums of at most `N²` products of norm at most `J`, **the on-site terms being
-arbitrary**. Let `Ω` be its unique ground state, with gap `Δ`, and let the entropy of every single
-site be at most `s`. Then `S(A ∩ Q) ≤ C (1 + s) r^(1 + e₀)` for every set `A` of sites and every
-rectangle `Q` of side `r` at a distance more than `(2R + 11) r` from the boundary of `A`. -/
-theorem exists_regionEntropy_rectRegion_le_rpow (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ) :
-    ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (h : SiteInteraction Λ q R),
-        HasProductTerms (n := q) h.term (fun X ↦ X.1) J N →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (∀ x, Fin (q x))), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ s : ℝ, 0 ≤ s → (∀ x, ManyBody.regionEntropy Ω {x} ≤ s) →
-            ∀ (A : Finset ↥Λ) (Q : IntRect), IsSafe Λ A (2 * R + 11) Q →
-              ManyBody.regionEntropy Ω (rectRegion A Q) ≤
-                C * (1 + s) * (Q.size : ℝ) ^ (1 + e₀) := by
-  obtain ⟨he0, he1⟩ := exponent_pos_and_lt_one R N J Δ
-  refine ⟨constant R N J Δ 1, exponent R N J Δ, (constant_le R N hJ.le hΔ le_rfl).1, he0, he1,
-    fun Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite A Q hsafe ↦ ?_⟩
-  refine (regionEntropy_le_constant_mul_rpow hΔ (by omega) h hh hΩ hgap hspan hs hsite
-    hsafe).trans ?_
-  exact mul_le_mul_of_nonneg_right (constant_le R N hJ.le hΔ hs).2
-    (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-
-/-- No rectangle meets the boundary of the set of all sites. -/
-theorem isSafe_univ (Λ : Finset (ℤ × ℤ)) (D₀ : ℕ) (Q : IntRect) : IsSafe Λ Finset.univ D₀ Q :=
-  fun e he ↦ by simp [edgeBoundary] at he
-
 /-- **A sub-volume law in the plane, without the local dimension.** For every range `R`, number `N`,
 bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let
 `H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square lattice, with any
@@ -801,9 +769,15 @@ theorem exists_regionEntropy_le_rpow (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ 
           ∀ s : ℝ, 0 ≤ s → (∀ x, ManyBody.regionEntropy Ω {x} ≤ s) → ∀ Q : IntRect,
             ManyBody.regionEntropy Ω (rectRegion Finset.univ Q) ≤
               C * (1 + s) * (Q.size : ℝ) ^ (1 + e₀) := by
-  obtain ⟨C, e₀, hC, h0, h1, H⟩ := exists_regionEntropy_rectRegion_le_rpow R N hJ hΔ
-  exact ⟨C, e₀, hC, h0, h1, fun Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite Q ↦
-    H Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite Finset.univ Q (isSafe_univ Λ _ Q)⟩
+  obtain ⟨he0, he1⟩ := exponent_pos_and_lt_one R N J Δ
+  refine ⟨constant R N J Δ 1, exponent R N J Δ, (constant_le R N hJ.le hΔ le_rfl).1, he0, he1,
+    fun Λ q h hh E₀ Ω hΩ hgap hspan s hs hsite Q ↦ ?_⟩
+  have hsafe : IsSafe Λ Finset.univ (2 * R + 11) Q := fun e he ↦ by
+    simp [edgeBoundary] at he
+  refine (regionEntropy_le_constant_mul_rpow hΔ (by omega) h hh hΩ hgap hspan hs hsite
+    hsafe).trans ?_
+  exact mul_le_mul_of_nonneg_right (constant_le R N hJ.le hΔ hs).2
+    (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
 end SubvolumeLaw
 
