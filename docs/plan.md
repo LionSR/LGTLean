@@ -3389,7 +3389,8 @@ with a parity element the area law on the torus is proved with the second hypoth
 `Models/YangMills/FermionDressing.lean`). The open square and the torus are cases of the theorems for lattices placed in the plane, with one definition of the terms.
 With a parity element the area law for fermions on the torus follows from the gap alone (`Examples/{TorusFermionEnergy,TorusFermionAreaLaw}.lean`,
 `Models/YangMills/FermionTranslation.lean`, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus`);
-left are fermions on the torus for the other groups, and tensor networks for the groups without a parity element.
+left are fermions on the torus for the other groups, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
+they are proved (`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
 At a temperature above zero the mutual information obeys an area law without a gap, on all states of the links and vertices
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
 the gauge-invariant states and tensor networks are next, see `docs/conjectures/thermal_states.md`.

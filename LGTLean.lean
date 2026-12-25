@@ -30,6 +30,7 @@ import LGTLean.Examples.CompactGroupMatterPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupSignFermionAreaLaw
+import LGTLean.Examples.CompactGroupSignFermionPEPS
 import LGTLean.Examples.CompactGroupSignFermions
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactGroupSymmetricPEPS
@@ -216,6 +217,7 @@ import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
+import LGTLean.Examples.SpecialUnitaryLightFermionPEPS
 import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
@@ -742,6 +744,7 @@ import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.Screening
+import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.Models.YangMills.SignCover
 import LGTLean.Models.YangMills.SignEntropy
 import LGTLean.Models.YangMills.SignIsometry
