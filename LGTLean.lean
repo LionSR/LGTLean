@@ -724,6 +724,7 @@ import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
+import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection

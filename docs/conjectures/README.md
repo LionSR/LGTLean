@@ -81,10 +81,6 @@ The `ℤ₂` gauge theory in `2 + 1` dimensions with a gap in both phases, an ar
 
 Gap, topological entanglement and confinement in the plane: `gap_and_confinement.md`. In Lean: if a static charge is invisible on the two halves of an annulus, an open 't Hooft line with any dressing has expectation value zero (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`); a gap on the gauge-invariant states gives exponential clustering on every finite lattice (`LGT.YangMills.IsLinkBasis.exists_clustering`), and on a torus winding Wilson loops with mean zero and decaying correlations (`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`). On paper: a deconfined static charge forces a topological term in the ground state, and without that term a charge is visible in every annulus around it. That the energy then grows needs a stability hypothesis beyond the gap.
 
-PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), with symmetric tensors as a corollary. With heavy fermions, for every `N`: fermionic PEPS with a gauge-invariant state, in Lean (`LGT.YangMills.exists_groundVector_fermionicNetwork_specialUnitary`, `exists_groundVector_fermionicNetwork_hypercubic`).
-
-Thermal states, at every coupling, mass and temperature, without a gap: `thermal_states.md`. The area law of the mutual information on all states is in Lean, without a cutoff (`LGT.YangMills.exists_thermalState_specialUnitary`), by the known argument; the gauge-invariant states and tensor networks are open in Lean.
-
 The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 
 ## Candidates
