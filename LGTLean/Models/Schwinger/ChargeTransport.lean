@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.FluxMatter.ChargeTransport
 import LGTLean.Models.Schwinger.Flux
-import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
@@ -27,13 +27,9 @@ Bañuls, Cichy, Cirac, Jansen and Kühn, arXiv:1611.00705, the elimination leadi
 ## Main definitions
 
 * `LGT.Schwinger.gaussEmbed` — the map `W`.
-* `LGT.Schwinger.Transports` — an operator of the matter that changes the charges by `δ`.
-* `LGT.Schwinger.Lifts` — an operator of the gauge theory that acts on the matter as `T` and on
-  the fluxes by a map.
 
 ## Main results
 
-* `LGT.diagEnd_sum` — the diagonal operator of a sum of functions.
 * `LGT.Schwinger.comp_gaussEmbed_of_neutral`, `LGT.Schwinger.comp_gaussEmbed_forward`,
   `LGT.Schwinger.comp_gaussEmbed_backward` — **`K ∘ W = W ∘ T`** for neutral operators and for
   the two directions of hopping.
@@ -45,113 +41,10 @@ namespace LGT
 
 namespace Schwinger
 
-variable {𝕜 : Type*} [CommRing 𝕜] {Λ : Type*} {L : ℕ} {S H : Type*}
+open SpeciesMatter (Transports Lifts)
 
-omit [CommRing 𝕜] in
-/-- The diagonal operator of a sum of functions is the sum of their diagonal operators. -/
-theorem _root_.LGT.diagEnd_sum [CommSemiring 𝕜] {ι : Type*} (J : Finset ι) (f : ι → S → 𝕜) :
-    diagEnd (fun s ↦ ∑ i ∈ J, f i s) = ∑ i ∈ J, diagEnd (f i) :=
-  Finsupp.lhom_ext fun s a ↦ by
-    rw [diagEnd_single, LinearMap.sum_apply, Finset.sum_mul, Finsupp.single_finsetSum]
-    simp only [diagEnd_single]
-
-/-! ### Operators of the matter that move charge -/
-
-/-- The operator `T` changes the charge `Q` of the basis states by `δ`: its matrix element between
-two basis states vanishes unless their charges differ by `δ`. The charge may be an integer, as for
-one site, or the integers of all sites. -/
-def Transports {A : Type*} [AddCommGroup A] (Q : S → A) (δ : A) (T : Module.End 𝕜 (S →₀ 𝕜)) :
-    Prop :=
-  ∀ s s', T (Finsupp.single s 1) s' ≠ 0 → Q s' = Q s + δ
-
-namespace Transports
-
-variable {A : Type*} [AddCommGroup A] {Q : S → A} {δ δ' : A} {T T' : Module.End 𝕜 (S →₀ 𝕜)}
-
-theorem mul (hT : Transports Q δ T) (hT' : Transports Q δ' T') :
-    Transports Q (δ + δ') (T * T') := by
-  intro s s' h
-  have hexp : T (T' (Finsupp.single s 1)) =
-      (T' (Finsupp.single s 1)).sum fun t a ↦ a • T (Finsupp.single t 1) := by
-    conv_lhs => rw [← Finsupp.sum_single (T' (Finsupp.single s 1))]
-    rw [map_finsuppSum]
-    exact Finsupp.sum_congr fun t _ ↦ by rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
-  rw [mul_apply_eq_comp, hexp, Finsupp.sum_apply, Finsupp.sum] at h
-  obtain ⟨t, _, ht⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  rw [Finsupp.smul_apply, smul_eq_mul] at ht
-  rw [hT t s' (right_ne_zero_of_mul ht), hT' s t (left_ne_zero_of_mul ht)]
-  abel
-
-theorem smul (hT : Transports Q δ T) (a : 𝕜) : Transports Q δ (a • T) := fun s s' h ↦
-  hT s s' (right_ne_zero_of_mul (by simpa using h))
-
-theorem sum {ι : Type*} (J : Finset ι) {T : ι → Module.End 𝕜 (S →₀ 𝕜)}
-    (hT : ∀ i ∈ J, Transports Q δ (T i)) : Transports Q δ (∑ i ∈ J, T i) := by
-  intro s s' h
-  rw [LinearMap.sum_apply, Finsupp.finsetSum_apply] at h
-  obtain ⟨i, hi, h'⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  exact hT i hi s s' h'
-
-theorem one : Transports Q 0 (1 : Module.End 𝕜 (S →₀ 𝕜)) := by
-  classical
-  intro s s' h
-  rw [one_apply_eq_self, Finsupp.single_apply] at h
-  rw [add_zero, (ite_ne_right_iff.mp h).1]
-
-/-- A diagonal operator preserves every charge. -/
-theorem diagEnd (g : S → 𝕜) : Transports Q 0 (LGT.diagEnd g) := by
-  classical
-  intro s s' h
-  rw [diagEnd_single, Finsupp.single_apply] at h
-  rw [add_zero, (ite_ne_right_iff.mp h).1]
-
-/-- A product of commuting neutral operators is neutral. -/
-theorem noncommProd {ι : Type*} (J : Finset ι) {T : ι → Module.End 𝕜 (S →₀ 𝕜)}
-    (hc : (J : Set ι).Pairwise fun i j ↦ Commute (T i) (T j))
-    (hT : ∀ i ∈ J, Transports Q 0 (T i)) : Transports Q 0 (J.noncommProd T hc) :=
-  Finset.noncommProd_induction J T hc (Transports Q 0)
-    (fun _ _ h h' ↦ by simpa using h.mul h') one hT
-
-end Transports
-
-/-! ### Operators of the gauge theory -/
-
-variable [AddCommGroup H] [Module 𝕜 H] (b : S → (Fin L → Λ) → H)
-
-/-- The operator `K` of the gauge theory acts on the states `b s l`, with matter configuration `s`
-and fluxes `l`, as the operator `T` on the matter and as the map `σ` on the fluxes. -/
-def Lifts (σ : (Fin L → Λ) → Fin L → Λ) (K : Module.End 𝕜 H) (T : Module.End 𝕜 (S →₀ 𝕜)) :
-    Prop :=
-  ∀ s l, K (b s l) = Finsupp.linearCombination 𝕜 (fun s' ↦ b s' (σ l)) (T (Finsupp.single s 1))
-
-namespace Lifts
-
-variable {b} {σ σ' : (Fin L → Λ) → Fin L → Λ} {K K' : Module.End 𝕜 H}
-  {T T' : Module.End 𝕜 (S →₀ 𝕜)}
-
-theorem mul (h : Lifts b σ K T) (h' : Lifts b σ' K' T') :
-    Lifts b (σ ∘ σ') (K * K') (T * T') := by
-  intro s l
-  rw [mul_apply_eq_comp, h' s l, mul_apply_eq_comp]
-  generalize T' (Finsupp.single s 1) = ψ
-  induction ψ using Finsupp.induction_linear with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | single t a =>
-    rw [Finsupp.linearCombination_single, map_smul, h t (σ' l), ← map_smul, ← map_smul,
-      Finsupp.smul_single, smul_eq_mul, mul_one]
-    rfl
-
-theorem smul (h : Lifts b σ K T) (a : 𝕜) : Lifts b σ (a • K) (a • T) := fun s l ↦ by
-  rw [LinearMap.smul_apply, h s l, LinearMap.smul_apply, map_smul]
-
-theorem sum {ι : Type*} (J : Finset ι) {K : ι → Module.End 𝕜 H}
-    {T : ι → Module.End 𝕜 (S →₀ 𝕜)} (h : ∀ i ∈ J, Lifts b σ (K i) (T i)) :
-    Lifts b σ (∑ i ∈ J, K i) (∑ i ∈ J, T i) := fun s l ↦ by
-  rw [LinearMap.sum_apply, LinearMap.sum_apply, map_sum]
-  exact Finset.sum_congr rfl fun i hi ↦ h i hi s l
-
-end Lifts
+variable {𝕜 : Type*} [CommRing 𝕜] {Λ : Type*} {L : ℕ} {S H : Type*} [AddCommGroup H] [Module 𝕜 H]
+  (b : S → (Fin L → Λ) → H)
 
 /-! ### The states determined by the Gauss law -/
 
@@ -187,25 +80,6 @@ theorem comp_gaussEmbed (hK : Lifts b σ K T)
   rw [gaussEmbed_single, one_smul, hK, gaussEmbed, Finsupp.linearCombination_apply,
     Finsupp.linearCombination_apply]
   exact Finsupp.sum_congr fun s' hs' ↦ by rw [hσ s s' (Finsupp.mem_support_iff.mp hs')]
-
-section Intertwine
-
-variable {W : (S →₀ 𝕜) →ₗ[𝕜] H} {K' : Module.End 𝕜 H} {T' : Module.End 𝕜 (S →₀ 𝕜)}
-
-omit [AddCommGroup Λ] in
-theorem intertwine_add (h : K ∘ₗ W = W ∘ₗ T) (h' : K' ∘ₗ W = W ∘ₗ T') :
-    (K + K') ∘ₗ W = W ∘ₗ (T + T') := by
-  rw [LinearMap.add_comp, LinearMap.comp_add, h, h']
-
-omit [AddCommGroup Λ] in
-theorem intertwine_sum {ι : Type*} (J : Finset ι) {K : ι → Module.End 𝕜 H}
-    {T : ι → Module.End 𝕜 (S →₀ 𝕜)} (h : ∀ i ∈ J, K i ∘ₗ W = W ∘ₗ T i) :
-    (∑ i ∈ J, K i) ∘ₗ W = W ∘ₗ ∑ i ∈ J, T i := by
-  refine LinearMap.ext fun ψ ↦ ?_
-  simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
-  exact Finset.sum_congr rfl fun i hi ↦ LinearMap.congr_fun (h i hi) ψ
-
-end Intertwine
 
 /-- An operator that changes neither the charges nor the fluxes. -/
 theorem comp_gaussEmbed_of_neutral (hK : Lifts b id K T) (hT : Transports Q 0 T) :

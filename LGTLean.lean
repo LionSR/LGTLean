@@ -10,6 +10,7 @@ import LGTLean.Examples.CompactQEDGram
 import LGTLean.Examples.CompactQEDHalfShift
 import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDOperator
+import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDTorus
@@ -151,6 +152,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
@@ -226,6 +228,7 @@ import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Gauge.Lattices.SquareTorusPoisson
 import LGTLean.Gauge.Lattices.SquareTorusRectangle
 import LGTLean.Gauge.Lattices.SquareTorusSeparation
+import LGTLean.Gauge.Lattices.SquareTorusString
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
@@ -297,7 +300,10 @@ import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
 import LGTLean.Models.FiniteGroupFermion.TrotterLocalObservable
+import LGTLean.Models.FluxMatter.ChargeTransport
 import LGTLean.Models.FluxMatter.ChirpedProtection
+import LGTLean.Models.FluxMatter.ClosedFluxElimination
+import LGTLean.Models.FluxMatter.CompactQEDFlavours
 import LGTLean.Models.FluxMatter.Cutoff
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DigitalLocalObservable
@@ -819,6 +825,7 @@ import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionCharge
 import LGTLean.Realization.FermionCut
 import LGTLean.Realization.FermionEmbedding
+import LGTLean.Realization.FermionExchange
 import LGTLean.Realization.FermionExpectation
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
@@ -869,6 +876,7 @@ import LGTLean.Realization.FermionNumber
 import LGTLean.Realization.FermionPairing
 import LGTLean.Realization.FermionPairingGauged
 import LGTLean.Realization.FermionRing
+import LGTLean.Realization.FermionVariation
 import LGTLean.Realization.FibreOperator
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator

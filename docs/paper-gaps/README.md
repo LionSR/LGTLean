@@ -631,3 +631,14 @@ Notes:
   time is not named in arXiv:1505.00279, lines 706–722.
 - `sskbdc18_pos_coulomb_constant.tex` (local correction, resolved): the linear potential between
   the charges in arXiv:1811.04899, line 102, lacks the factor `g²/2` of the electric term.
+- `bec23_staggered_charge.tex` (local correction, resolved): the background charge of the staggered
+  fermions in arXiv:2304.05916, line 150, stands on the even sites instead of the odd ones.
+- `bec23_isospin_sign.tex` (local correction, resolved): the isospin chemical potential in
+  arXiv:2304.05916, lines 678 and 690–694, has the wrong sign for the definitions given there.
+- `bec23_villain_sign.tex` (local correction, resolved): a sign is missing in the exponent of the
+  Villain approximation in arXiv:2304.05916, line 212.
+- `bec23_pair_rotation.tex` (local correction, resolved): the Gaussian operator of
+  arXiv:2304.05916, lines 268, 286 and 801–822, has a factor `½` too much, and the text and the
+  printed angle fill opposite eigenvectors of the hopping matrix.
+- `bec23_heisenberg_exchange.tex` (local correction, resolved): the exchange terms of the electric
+  energy at half filling in arXiv:2304.05916, lines 889–901, are to be summed over distinct sites.

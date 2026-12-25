@@ -415,6 +415,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    gradients, the time-dependent variational principle and the equations of motion are proved as printed
    (`Net/VariationalPrinciple.lean`, `Examples/CompactQED{Gradient,State,StateEnergy,EquationsOfMotion}.lean`). Open: existence
    of solutions.
+   arXiv:2304.05916, compact QED with several flavours of fermions: the Hamiltonian on any lattice, the elimination of the
+   Gauss law for given static charges, the flavour symmetry, and the electric energy of the states `g(θ) Λ(U(θ)) Φ`
+   (`Models/FluxMatter/{ChargeTransport,ClosedFluxElimination,CompactQEDFlavours}.lean`,
+   `Realization/{FermionVariation,FermionExchange}.lean`, `Examples/{CompactQEDPairRotation,VillainApproximation}.lean`); five
+   printed formulas are corrected (`bec23_*.tex`). Open: the strong-coupling limit at second order.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -476,7 +481,7 @@ diagrams from simulations and experimental proposals are not. In order of priori
    space, and unitarity of the elimination of target 2
    (`Models/YangMills/{HilbertSpace,StrongCouplingSpectrum,EliminationUnitary,StaticFermionsUnitary}.lean`).
 
-No target, after reading: arXiv:2304.05916, 2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
+No target, after reading: arXiv:2104.08170, 1412.0596, 1511.00794, 1611.01458, 1611.04791
 (numerical), 1407.4995 (gauge invariance without a penalty), 1810.12838 and 1911.00003 (reviews).
 
 The paper-gap protocol applies to each: a note as soon as a statement differs from its source,
