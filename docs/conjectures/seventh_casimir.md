@@ -99,3 +99,38 @@ basis consists, up to a factor, of the coefficients at `N_II = N'_II = 0` of
 
 and `C_T` times this matrix is the same sum with the extra factor `Π_i ℓ_i (ℓ_i + k)`. Both
 matrices were totally nonnegative in those sectors.
+
+## A seventh Casimir with all the properties asked for
+
+The source (lines 687–691) asks for a Hermitian operator that (i) commutes with all `P_I` and `Q_I`,
+(ii) has a nondegenerate spectrum in every sector, and (iii) has eigenstates that can be constructed
+systematically, and says that (iii) remains open. The cubic missing-label operator does this. With the electric
+fields `E(I)_{ij} = A†_i(I) A_j(I) - B†_j(I) B_i(I)`,
+
+    X = tr E(1)E(1)E(2) + tr E(2)E(1)E(1) - tr E(1)E(2)E(2) - tr E(2)E(2)E(1).
+
+On a naive ket with the quanta `ℓ₁₂ ℓ₂₃ ℓ₃₁; ℓ₂₁ ℓ₃₂ ℓ₁₃`, `|t|` it has three terms: a diagonal one
+(`diagonalCoefficient`, the same for both signs of `t`), `-4 ℓ₁₂ ℓ₂₃ ℓ₃₁` times the neighbour with these three lowered
+and the others raised by one, and `4 ℓ₂₁ ℓ₃₂ ℓ₁₃` times the other neighbour. The coefficients do not vanish between
+two kets of a sector.
+
+Proved in Lean, for every sector (`CubicOperator.lean`, `CubicNormalForm.lean`, `CubicAction.lean`,
+`CubicSpectrum.lean`):
+
+* `cubicOperator_ket` — the three-term action;
+* `inner_cubicOperator`, `cubicOperator_mem_sector` — `X` is symmetric and preserves the sectors;
+* `finrank_sector_inf_cubic_eigenspace_le_one` — the spectrum is nondegenerate;
+* `exists_orthonormal_cubic` — an orthonormal basis of eigenvectors with distinct real eigenvalues;
+* `cubicOperator_sum_chainKet` — the three-term recurrence for the coordinates of the eigenvectors;
+* `linearIndependent_chainKet`, `finrank_sector` — the naive kets of a sector are linearly independent, which the
+  source calls an empirical observation, and the dimension is the length of the chain.
+
+**What is not new.** The operator and the fact that its eigenvalues on the multiplicity space of a tensor product
+of two irreps are distinct are classical: Pluhař, Smirnov and Tolstoy, J. Phys. A 19 (1986) 21 (known to us
+only through its citation), and Crampé, Poulain d'Andecy and Vinet, arXiv:2110.03521v1, lines 292–350, who give
+tridiagonal matrices whose off-diagonal entries are also products of three linear factors. What we did not find in
+the literature is the statement for the naive loop-string-hadron kets, and that it answers the question of the source.
+The eigenvalues themselves have no closed form in general, as arXiv:2110.03521 remarks.
+
+The three-term action was suggested by a floating-point computation in another session. It was confirmed in exact
+arithmetic for 60 kets with both signs of `t` (`numerics/cubic_operator.py`) before it was proved.

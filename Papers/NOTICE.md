@@ -88,6 +88,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2603.03062v1](https://arxiv.org/abs/2603.03062v1) | Exact stabilizer scars in two-dimensional $U(1)$ lattice gauge theory | Sabhyata Gupta, Piotr Sierant, Luis Santos, Paolo Stornati | `main.tex` | CC BY 4.0 |
 | [arXiv:2407.19181v2](https://arxiv.org/abs/2407.19181v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory: I. Hilbert space of a trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-1_arxiv-v2.tex` | CC BY 4.0 |
 | [arXiv:2512.11796v2](https://arxiv.org/abs/2512.11796v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory, II: Operator representation for the trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-2.tex` | CC BY 4.0 |
+| [arXiv:2110.03521v1](https://arxiv.org/abs/2110.03521v1) | The missing label of $\mathfrak{su}_3$ and its symmetry | Nicolas Crampé, Loïc Poulain d'Andecy, Luc Vinet | `main.tex` | arXiv non-exclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

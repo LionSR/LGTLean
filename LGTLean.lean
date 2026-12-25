@@ -389,6 +389,7 @@ import LGTLean.Models.SU2Prepotential.FluxBound
 import LGTLean.Models.SU3Vertex.CubicAction
 import LGTLean.Models.SU3Vertex.CubicNormalForm
 import LGTLean.Models.SU3Vertex.CubicOperator
+import LGTLean.Models.SU3Vertex.CubicSpectrum
 import LGTLean.Models.SU3Vertex.Defs
 import LGTLean.Models.SU3Vertex.Expansion
 import LGTLean.Models.SU3Vertex.Harmonic
