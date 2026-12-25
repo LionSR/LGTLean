@@ -21,8 +21,8 @@ solution `α` of discrete Painlevé II, the coefficient of `N^{-m}` in `⟨Tr U�
 * `genus_zero`, `genus_one`, `genus_odd` : the coefficients of `N^0` and `N^{-2}` are
   `1 - 1/(2g)` and `-1/(8 g (g - 1))`, and those of odd order vanish.
 
-Together these are Eq. (3.43) of M. Beccaria and coauthors, arXiv:1707.09625, which is stated there
-as an observation on the first terms and used as an ansatz; the end of Section 3.6 says that "such
+Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, which is stated there
+as an observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
 expressions should be proved rigorously".  As in the source, `W_1` is the formal series obtained
 from the recursion of Periwal and Shevitz.  That this series is asymptotic to the integral as
 `N → ∞` at fixed `g > 1` is **not** proved here.
@@ -249,12 +249,76 @@ theorem exists_polynomial {a : ℤ} {n : ℕ} {F : Lau} (hF : F ∈ lau a (a + 2
       rw [ev_T, Polynomial.eval_pow, Polynomial.eval_X, ← pow_mul, e, zpow_add₀ u.ne_zero,
         zpow_natCast]
 
+/-- `s = √(1 - 1/g)` for `g > 1`. -/
+noncomputable def sUnit (g : ℝ) (hg : 1 < g) : ℝˣ :=
+  Units.mk0 √(1 - 1 / g) (Real.sqrt_ne_zero'.2 (sub_pos.2 ((div_lt_one (by linarith)).2 hg)))
+
+/-- A Laurent polynomial in `s` with even exponents between `-2 b` and `2 (n + 1 - b)` that vanishes
+at `s = 1` is `(g / (g - 1))^b P(g) / g^{n+1}` with a polynomial `P` of degree at most `n`. -/
+theorem exists_form {F : Lau} {b n : ℕ} {a c : ℤ} (hF : F ∈ lau a c 0) (ha : -2 * (b : ℤ) ≤ a)
+    (hc : c ≤ 2 * ((n : ℤ) + 1 - b)) (h1 : ev 1 F = 0) :
+    ∃ P : ℝ[X], P.natDegree ≤ n ∧ ∀ g (hg : 1 < g),
+      ev (sUnit g hg) F = (g / (g - 1)) ^ b * (P.eval g / g ^ (n + 1)) := by
+  have h2 : F ∈ lau (-2 * b) (-2 * b + 2 * ((n + 1 : ℕ) : ℤ)) (-2 * b) :=
+    lau_mono ha (by push_cast; omega) (by omega) hF
+  obtain ⟨q, hq, hq'⟩ := exists_polynomial h2
+  have hq1 : q.IsRoot 1 := by
+    have := hq' 1
+    rw [h1] at this
+    simpa using this.symm
+  obtain ⟨r, rfl⟩ := Polynomial.dvd_iff_isRoot.2 hq1
+  have hr : r.natDegree ≤ n := by
+    rcases eq_or_ne r 0 with rfl | h0
+    · simp
+    rw [Polynomial.natDegree_mul (Polynomial.X_sub_C_ne_zero 1) h0,
+      Polynomial.natDegree_X_sub_C] at hq
+    omega
+  refine ⟨∑ i ∈ range (n + 1), Polynomial.C (-r.coeff i) *
+    ((Polynomial.X - Polynomial.C 1) ^ i * Polynomial.X ^ (n - i)), ?_, fun g hg ↦ ?_⟩
+  · refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i hi ↦ ?_
+    refine (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_mul_le.trans ?_)
+    rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C]
+    have := mem_range.1 hi
+    omega
+  · have hg0 : 0 < g := by linarith
+    have hg1 : 0 < g - 1 := by linarith
+    have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
+    have hs' : 1 - 1 / g = (g - 1) / g := by field_simp
+    have e1 : √(1 - 1 / g) ^ (-2 * (b : ℤ)) = (g / (g - 1)) ^ b := by
+      rw [show (-2 * (b : ℤ)) = 2 * (-(b : ℤ)) by ring, zpow_mul,
+        zpow_ofNat, Real.sq_sqrt hs.le, zpow_neg, zpow_natCast, hs', ← inv_pow, inv_div]
+    rw [hq', sUnit, Units.val_mk0, Real.sq_sqrt hs.le, e1, Polynomial.eval_mul,
+      Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_finsetSum,
+      Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hr), hs']
+    have e3 : g ^ n * ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) / g) ^ i =
+        ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) ^ i * g ^ (n - i)) := by
+      rw [mul_sum]
+      refine sum_congr rfl fun i hi ↦ ?_
+      have : g ^ n = g ^ i * g ^ (n - i) := by
+        rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 (mem_range.1 hi))]
+      rw [this, div_pow]
+      field_simp
+    have e4 : ∑ i ∈ range (n + 1), (Polynomial.C (-r.coeff i) *
+        ((Polynomial.X - Polynomial.C 1) ^ i * Polynomial.X ^ (n - i))).eval g =
+          -∑ i ∈ range (n + 1), r.coeff i * ((g - 1) ^ i * g ^ (n - i)) := by
+      rw [← sum_neg_distrib]
+      refine sum_congr rfl fun i _ ↦ ?_
+      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_sub,
+        Polynomial.eval_X]
+      ring
+    rw [e4, ← e3]
+    set R := ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) / g) ^ i
+    field_simp
+    ring
+
+/-- The coefficient of `N^{-m}` in `F / (2 N h)`, `F = ∑ F_m h^m`, at coupling `g = 1/ξ`; note that
+`h = 1/(N g)`. -/
+noncomputable def traceCoeff (F : Ser) (m : ℕ) (g : ℝ) (hg : 1 < g) : ℝ :=
+  (1 / g) ^ ((m : ℤ) - 1) / 2 * ev (sUnit g hg) (coeff m F)
+
 /-- The coefficient of `N^{-m}` in `⟨Tr U⟩ / N` at coupling `g = 1/ξ`, for a formal solution `f` of
 discrete Painlevé II. -/
-noncomputable def wilsonCoeff (f : Ser) (m : ℕ) (g : ℝ) (hg : 1 < g) : ℝ :=
-  (1 / g) ^ ((m : ℤ) - 1) / 2 *
-    ev (Units.mk0 (√(1 - 1 / g)) (Real.sqrt_ne_zero'.2 (sub_pos.2 ((div_lt_one (by linarith)).2 hg))))
-      (coeff m (wilsonSer f))
+noncomputable def wilsonCoeff (f : Ser) : ℕ → ∀ g : ℝ, 1 < g → ℝ := traceCoeff (wilsonSer f)
 
 theorem coeff_rest {m : ℕ} (hm : 3 ≤ m) : coeff m (1 - y ^ 2 + (X * half) ^ 2 : Ser) = 0 := by
   have h1 : (X * half) ^ 2 = X ^ 2 * PowerSeries.C (LaurentPolynomial.C (1 / 2) ^ 2) := by
@@ -273,62 +337,17 @@ theorem genus_form (hf : IsGenusSolution f) {p : ℕ} (hp : 2 ≤ p) :
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hp
   have h1 := hf.bd_wilson (2 * (n + 2))
   rw [map_sub, coeff_rest (by omega), sub_zero] at h1
-  have h2 : coeff (2 * (n + 2)) (wilsonSer f) ∈
-      lau (-8 - 6 * n) (-8 - 6 * n + 2 * ((n + 1 : ℕ) : ℤ)) (-8 - 6 * n) :=
-    lau_mono (by push_cast; omega) (by push_cast; omega) (by omega) h1
-  obtain ⟨q, hq, hq'⟩ := exists_polynomial h2
-  have hq1 : q.IsRoot 1 := by
-    have := hq' 1
-    rw [hf.ev_one] at this
-    simpa using this.symm
-  obtain ⟨r, rfl⟩ := Polynomial.dvd_iff_isRoot.2 hq1
-  have hr : r.natDegree ≤ n := by
-    rcases eq_or_ne r 0 with rfl | h0
-    · simp
-    rw [Polynomial.natDegree_mul (Polynomial.X_sub_C_ne_zero 1) h0,
-      Polynomial.natDegree_X_sub_C] at hq
-    omega
-  refine ⟨∑ i ∈ range (n + 1), Polynomial.C (-r.coeff i / 2) *
-    ((Polynomial.X - Polynomial.C 1) ^ i * Polynomial.X ^ (n - i)), ?_, fun g hg ↦ ?_⟩
-  · refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i hi ↦ ?_
-    refine (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_mul_le.trans ?_)
-    rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C]
-    have := mem_range.1 hi
-    omega
-  · have hg0 : 0 < g := by linarith
-    have hg1 : 0 < g - 1 := by linarith
-    have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
-    have hs' : 1 - 1 / g = (g - 1) / g := by field_simp
-    have e1 : √(1 - 1 / g) ^ (-8 - 6 * (n : ℤ)) = (g / (g - 1)) ^ (4 + 3 * n) := by
-      rw [show (-8 - 6 * (n : ℤ)) = 2 * (-((4 + 3 * n : ℕ) : ℤ)) by push_cast; ring, zpow_mul,
-        zpow_ofNat, Real.sq_sqrt hs.le, zpow_neg, zpow_natCast, hs', ← inv_pow, inv_div]
-    have e2 : (1 / g) ^ (((2 * (n + 2) : ℕ) : ℤ) - 1) = (1 / g) ^ (2 * n + 3) := by
-      rw [show ((2 * (n + 2) : ℕ) : ℤ) - 1 = ((2 * n + 3 : ℕ) : ℤ) by push_cast; ring, zpow_natCast]
-    rw [wilsonCoeff, hq', Units.val_mk0, Real.sq_sqrt hs.le, e1, e2, Polynomial.eval_mul,
-      Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_finsetSum,
-      Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hr), hs',
-      show 3 * (n + 2) - 2 = 4 + 3 * n by omega]
-    have e3 : g ^ n * ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) / g) ^ i =
-        ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) ^ i * g ^ (n - i)) := by
-      rw [mul_sum]
-      refine sum_congr rfl fun i hi ↦ ?_
-      have : g ^ n = g ^ i * g ^ (n - i) := by
-        rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 (mem_range.1 hi))]
-      rw [this, div_pow]
-      field_simp
-    have e4 : ∑ i ∈ range (n + 1), (Polynomial.C (-r.coeff i / 2) *
-        ((Polynomial.X - Polynomial.C 1) ^ i * Polynomial.X ^ (n - i))).eval g =
-          -(1 / 2) * ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) ^ i * g ^ (n - i)) := by
-      rw [mul_sum]
-      refine sum_congr rfl fun i _ ↦ ?_
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_sub,
-        Polynomial.eval_X]
-      ring
-    rw [e4, ← e3]
-    set R := ∑ i ∈ range (n + 1), r.coeff i * ((g - 1) / g) ^ i
-    rw [div_pow, div_pow, one_pow]
-    field_simp
-    ring
+  obtain ⟨P, hP, hP'⟩ := exists_form (b := 3 * n + 4) (n := n) h1 (by push_cast; omega)
+    (by push_cast; omega) (hf.ev_one _)
+  refine ⟨Polynomial.C (1 / 2) * P, (Polynomial.natDegree_C_mul_le _ _).trans hP, fun g hg ↦ ?_⟩
+  have hg0 : 0 < g := by linarith
+  have hg1 : 0 < g - 1 := by linarith
+  have e2 : (1 / g) ^ (((2 * (n + 2) : ℕ) : ℤ) - 1) = (1 / g) ^ (2 * n + 3) := by
+    rw [show ((2 * (n + 2) : ℕ) : ℤ) - 1 = ((2 * n + 3 : ℕ) : ℤ) by push_cast; ring, zpow_natCast]
+  rw [wilsonCoeff, traceCoeff, hP', e2, Polynomial.eval_mul, Polynomial.eval_C,
+    show 3 * (n + 2) - 2 = 3 * n + 4 by omega, div_pow, div_pow, one_pow]
+  field_simp
+  ring
 
 /-- The coefficients of odd order vanish. -/
 theorem genus_odd (hf : IsGenusSolution f) {m : ℕ} (hm : Odd m) (g : ℝ) (hg : 1 < g) :
@@ -351,7 +370,7 @@ theorem genus_odd (hf : IsGenusSolution f) {m : ℕ} (hm : Odd m) (g : ℝ) (hg 
   have h3 := congrArg (coeff m) h2
   rw [coeff_refl, hm.neg_one_pow, neg_one_mul] at h3
   have h4 : (2 : ℝ) • coeff m (wilsonSer f) = 0 := by rw [two_smul]; linear_combination -h3
-  rw [wilsonCoeff, (smul_eq_zero.1 h4).resolve_left two_ne_zero, map_zero, mul_zero]
+  rw [wilsonCoeff, traceCoeff, (smul_eq_zero.1 h4).resolve_left two_ne_zero, map_zero, mul_zero]
 
 theorem lau_eq_zero {a b e : ℤ} (h : b < a) {F : Lau} (hF : F ∈ lau a b e) : F = 0 := by
   induction hF using Submodule.span_induction with
@@ -369,7 +388,7 @@ theorem genus_zero (hf : IsGenusSolution f) (g : ℝ) (hg : 1 < g) :
     simp [y, half]
   rw [map_sub, sub_eq_zero, h2] at h1
   have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
-  rw [wilsonCoeff, h1, map_sub, map_one, map_pow, ev_T, Units.val_mk0, zpow_ofNat,
+  rw [wilsonCoeff, traceCoeff, h1, map_sub, map_one, map_pow, ev_T, sUnit, Units.val_mk0, zpow_ofNat,
     Real.sq_sqrt hs.le]
   simp only [Nat.cast_zero, zero_sub, zpow_neg_one, one_div, inv_inv]
   field_simp
@@ -396,7 +415,7 @@ theorem genus_one (hf : IsGenusSolution f) (g : ℝ) (hg : 1 < g) :
   rw [hf.ev_one] at h3
   simp only [Units.val_one, one_zpow, one_mul] at h3
   have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
-  rw [wilsonCoeff, sub_eq_iff_eq_add.1 (hq' _), ← h3, Units.val_mk0, zpow_neg, zpow_ofNat,
+  rw [wilsonCoeff, traceCoeff, sub_eq_iff_eq_add.1 (hq' _), ← h3, sUnit, Units.val_mk0, zpow_neg, zpow_ofNat,
     Real.sq_sqrt hs.le, show 1 - 1 / g = (g - 1) / g by field_simp]
   norm_num
   field_simp
