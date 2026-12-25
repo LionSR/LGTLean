@@ -544,7 +544,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
 | 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `DrivenChargeOrder`, `LocalChargeOrder`, `DrivenSymmetry`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
 | 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `FirstOrderConservation`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
-| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `SecondOrderResonance`, `ResonanceOrder`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
+| 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `SecondOrderResonance`, `ResonanceOrder`, `SeparatedSector`, `OddObservable`, `FirstOrderResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
 | 25 | `Net/`: `ConditionalProjection`, `ConvolutionPower`, `ChainMixing` | `Probability/` | – | none |
 | 26 | `Net/TensorNetwork/`: `SiteExpectations`, `Transfer`, `CyclicProduct`; `Realization/`: `MultilinearIntegral`, `VectorIntegral`, `LayerAverage` | `ManyBody/Sites/`, the files of `Realization/` `Analysis/Calculus/` | – | `ManyBody.regionExpectation`, the normalized partial trace of matrices, is the model of `SiteExpectations`. `Transfer` can also go to `Network/` of TNLean |
@@ -2497,8 +2497,22 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `Models/QuantumLinkRing/NoncompliantProtection.lean`), and not longer, by a resonance of second order
   on six sites (`Net/Leakage/SecondOrderResonance.lean`,
   `Models/QuantumLinkRing/NoncompliantResonance.lean`); a charge is conserved up to `V^k` if the first
-  resonance is of the order `V^{-k}`, for matrices (`Net/Leakage/ResonanceOrder.lean`). See
+  resonance is of the order `V^{-k}`, for matrices (`Net/Leakage/ResonanceOrder.lean`); the initial
+  state of the source violates the Gauss law by a constant at `μ = 0` on ten sites
+  (`Models/QuantumLinkRing/SourceState.lean`) and by `C / V²` at most for all times at `μ ≠ 0` on four
+  sites (`Net/Leakage/SeparatedSector.lean`, `Models/QuantumLinkRing/IndefiniteProtection.lean`). See
   `docs/conjectures/noncompliant_protection.md`
+- [x] staircase prethermalization of the `ℤ₂` theory of arXiv:2004.07254: the final plateau is full
+  violation, by the translation symmetry, for every even number of sites under a condition on the
+  degeneracies (`Net/Leakage/OddObservable.lean`, `Models/Z2Staircase/FinalPlateau.lean`); on four
+  sites a gauge-invariant state reaches it at times of the order `1/λ`, by a resonance of first
+  order with explicit frequencies (`Net/Leakage/FirstOrderResonance.lean`,
+  `Models/Z2Staircase/FourSites.lean`), and for `J_f² ≥ 3 J_a²` and a special error so does the
+  staggered product state (`Models/Z2Staircase/ProductState.lean`). See `docs/conjectures/staircase_prethermalization.md`
+- [x] local pseudogenerators with the noncompliant sequence of arXiv:2108.02203: they
+  do not protect the gauge symmetry beyond times of order `V`, for every `L ≥ 3` and every even
+  number of bosons `2 ≤ N < L`, by a resonance of second order
+  (`Models/Z2Pseudogenerator/`). See `docs/conjectures/pseudogenerator_sequence.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the

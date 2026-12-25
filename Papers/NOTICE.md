@@ -167,6 +167,18 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2302.00689v2](https://arxiv.org/abs/2302.00689v2) | Universal lower bound on topological entanglement entropy | I. H. Kim, M. Levin, T.-C. Lin, D. Ranard, B. Shi | `PRL_arxiv_v2.tex` | CC BY-SA 4.0 |
 | [arXiv:2311.16235v2](https://arxiv.org/abs/2311.16235v2) | Entanglement Properties of Gauge Theories from Higher-Form Symmetries | W.-T. Xu, T. Rakovszky, M. Knap, F. Pollmann | `main2.tex` | CC BY 4.0 |
 | [arXiv:2408.04592v2](https://arxiv.org/abs/2408.04592v2) | Physical proof of the topological entanglement entropy inequality | M. Levin | `tee_ineq_proof_v3.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2004.07248v2](https://arxiv.org/abs/2004.07248v2) | Staircase Prethermalization and Constrained Dynamics in Lattice Gauge Theories | J. C. Halimeh, P. Hauke | `prethermalization.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2004.07254v2](https://arxiv.org/abs/2004.07254v2) | Origin of staircase prethermalization in lattice gauge theories | J. C. Halimeh, P. Hauke | `prethPRB.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2001.00024v1](https://arxiv.org/abs/2001.00024v1) | Reliability of lattice gauge theories | J. C. Halimeh, P. Hauke | `arXivVersion.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2009.07848v1](https://arxiv.org/abs/2009.07848v1) | Fate of Lattice Gauge Theories Under Decoherence | J. C. Halimeh, V. Kasper, P. Hauke | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2010.00009v1](https://arxiv.org/abs/2010.00009v1) | Diffusive-to-ballistic crossover of symmetry violation in open many-body systems | J. C. Halimeh, P. Hauke | `out.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2108.02203v2](https://arxiv.org/abs/2108.02203v2) | Stabilizing lattice gauge theories through simplified local pseudogenerators | J. C. Halimeh, L. Homeier, C. Schweizer, M. Aidelsburger, P. Hauke, F. Grusdt | `manuscript.tex` | CC BY 4.0 |
+| [arXiv:2110.08041v1](https://arxiv.org/abs/2110.08041v1) | Suppressing nonperturbative gauge errors in the thermodynamic limit using local pseudogenerators | M. Van Damme, J. Mildenberger, F. Grusdt, P. Hauke, J. C. Halimeh | `LPGthermodynamic.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2203.01338v3](https://arxiv.org/abs/2203.01338v3) | Disorder-free localization with Stark gauge protection | H. Lang, P. Hauke, J. Knolle, F. Grusdt, J. C. Halimeh | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2403.14656v1](https://arxiv.org/abs/2403.14656v1) | Stabilizing Quantum Simulators Of Gauge Theories Against 1/f Noise | B. Kumar | `journalmain.tex` | CC BY 4.0 |
+| [arXiv:2404.16454v2](https://arxiv.org/abs/2404.16454v2) | Stabilizing quantum simulations of lattice gauge theories by dissipation | T. Schmale, H. Weimer | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2405.18504v3](https://arxiv.org/abs/2405.18504v3) | Symmetry-protection Zeno phase transition in monitored lattice gauge theories | M. M. Wauters, E. Ballini, A. Biella, P. Hauke | `main.tex` | CC BY 4.0 |
+| [arXiv:2510.12800v3](https://arxiv.org/abs/2510.12800v3) | Prethermal gauge structure and surface growth in ℤ₂ lattice gauge theories | L. Homeier, A. Pizzi, H. Zhao, J. C. Halimeh, F. Grusdt, A. M. Rey | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

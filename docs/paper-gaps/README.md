@@ -33,6 +33,16 @@ Notes:
   two blocks of the Schwinger model with two flavours, from one energy in each block
   (arXiv:1611.00705, line 195), needs the numbers of the second block in the products
   with its chemical potentials; the printed value is off by `ν̄₀ - ν̄₁`.
+- `hh20_staircase_initial_state.tex` (false source, resolved): the statement of
+  arXiv:2004.07254 that for every gauge-invariant initial state the maximal
+  violation is delayed to times of the order `λ^{-L/2}` is false for `L = 4`: an
+  explicit superposition reaches full violation at times of the order `1/λ`, and
+  for `J_f² ≥ 3 J_a²` and a special error so does the product state of the source.
+- `hhsahg21_pseudogenerator_sequence.tex` (false source, resolved): the statement of
+  arXiv:2108.02203 that a noncompliant sequence of local pseudogenerators
+  protects the gauge symmetry over indefinite times for generic initial states
+  is false for every `L ≥ 3` and every even number `N` of bosons with
+  `2 ≤ N < L`, by a resonance of second order.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in

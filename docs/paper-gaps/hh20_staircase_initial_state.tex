@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Staircase Prethermalization and the Choice of the Initial State}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Halimeh and Hauke, \emph{Origin of staircase prethermalization in lattice gauge
+theories}, arXiv:2004.07254v2, \texttt{prethPRB.tex}, lines 387--498. The
+$\mathbb Z_2$ gauge theory $H_0$ (\texttt{eq:H0}) with the gauge-breaking error
+$\lambda H_1$ (\texttt{eq:H1}) is studied by exact diagonalization for initial
+product states. After three such states the source concludes (line 498) that
+``regardless of what initial state we start in within the (super)sector of $g_j=0$,
+$\forall j$, a staircase of prethermal plateaus emerges and the maximal violation is
+always delayed by a timescale $\lambda^{-L/2}$''. The violation is the mean over the
+time of $\frac1L\sum_j\langle G_j\rangle$, and its maximal plateau is $1$.
+
+\section{The statement is false for four sites}
+
+Let $L=4$, $J_a\ne0$, $J_f\ne0$. There is a normalized state $\psi$ with two bosons,
+$G_j\psi=0$ for all $j$ and $H_0\psi=0$, such that for all real $c_1,\dots,c_4$
+\[
+  \tfrac14\sum_j\langle G_j\rangle(s/\lambda)
+  =1-\cos(\omega_0s)\cos(\omega_\pi s)+O\bigl(|\lambda|(1+|s|)\bigr),
+\]
+\[
+  \omega_0^2=\frac{4J_a^2(c_3^2-c_3c_4+c_4^2)}{3(J_a^2+J_f^2)},\qquad
+  \omega_\pi^2=\frac{4\bigl((c_1+c_2)J_f-(c_3-c_4)J_a\bigr)^2}{3(J_a^2+J_f^2)}
+\]
+(\texttt{LGT.Z2Staircase.exists\_abs\_violation\_sub\_le}). If
+$\omega_0\ne\omega_\pi$, the violation exceeds $1$ at the time
+$\pi/((\omega_0+\omega_\pi)\lambda)$
+(\texttt{LGT.Z2Staircase.exists\_one\_add\_le\_violation}), and its mean over
+$[0,S/\lambda]$ is $1+O(1/S+\lambda(1+S))$
+(\texttt{LGT.Z2Staircase.exists\_abs\_meanViolation\_sub\_one\_le\_four}). So the
+time average reaches full violation at times of the order $\lambda^{-1}$, and not
+only at $\lambda^{-L/2}=\lambda^{-2}$.
+
+The reason is a resonance of first order. The state has the energy zero, and is the
+sum of two states with the momenta $0$ and $\pi$. In each of the two momentum
+sectors $H_1$ couples it to a state of energy zero in which two of the four Gauss
+laws are violated, and that state back to it.
+
+\section{What the source may have intended}
+
+The state $\psi$ is a superposition of ten product states, whereas the source
+computes product states, with $J_f/J_a=0.54$ and one family of coefficients
+$c_1,\dots,c_4$, and it mostly considers the mean over the time.
+
+\paragraph{The product state of the source, other parameters.} Let $L=4$,
+$J_f^2\ge3J_a^2>0$, $c_1+c_2=0$ and $c_3=c_4=c\ne0$. The violation of the
+staggered product state is at least $1+\frac1{25}$ at the time $s/\lambda$ with
+$s=2\pi/(3\omega)$, $\omega^2=4c^2J_a^2/(3(J_a^2+J_f^2))$, for all small $\lambda$
+(\texttt{LGT.Z2Staircase.exists\_le\_violation\_sourceState\_of\_le}). So also for
+this initial state the violation at the time $t$ is not always delayed. The theorem
+does not concern the mean over the time.
+
+\paragraph{The parameters of the source.} No theorem here covers them. The
+numerical results are in \texttt{docs/conjectures/staircase\_prethermalization.md}:
+for $L=6$ they agree with the picture of the source.
+
+\end{document}

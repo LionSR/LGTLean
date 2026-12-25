@@ -46,7 +46,8 @@ transformation.
   generators approximately.
 * `ManyBody.exists_average` — a Hermitian matrix is an average over the evolution of `H₀` plus a
   commutator with `H₀`.
-* `ManyBody.exists_norm_exp_sub_exp_le`, `ManyBody.exists_le_norm_transition`.
+* `ManyBody.exists_norm_exp_sub_exp_le`, `ManyBody.exists_le_norm_transition`,
+  `ManyBody.exists_norm_transition_le`.
 -/
 
 open LGT LGT.PeriodicAverage Matrix NormedSpace ProductFormula
@@ -749,6 +750,38 @@ theorem exists_le_norm_transition {n : ι → ℝ} {H₀ E : Matrix ι ι ℂ} (
       _ = _ := by ring
   rw [h9] at h13
   linarith
+
+/-- **What is orthogonal to the eigenvectors of `H₀` does not reach them**: if `φ` is an eigenvector
+of `H₀` with the eigenvalue `e`, then the amplitude `⟨φ, e^{-it(H₀ + E + V N)} (H₀ - e) y⟩` is at
+most `C (1 / V + |t| / V²)`. Together with `exists_le_norm_transition` this treats initial states
+that are not eigenvectors of `H₀`. -/
+theorem exists_norm_transition_le {n : ι → ℝ} {H₀ E : Matrix ι ι ℂ} (hH₀ : H₀.IsHermitian)
+    (hN : Commute (diagonalReal n) H₀) (hE : E.IsHermitian) (hE0 : levelPart n E = 0)
+    {φ : ι → ℂ} {e : ℝ} (hφ : H₀ *ᵥ φ = (e : ℂ) • φ) (y : ι → ℂ) :
+    ∃ C, 0 ≤ C ∧ ∀ V : ℝ, 1 ≤ V → ∀ t : ℝ,
+      ‖star φ ⬝ᵥ exp ((-t) • (Complex.I • (H₀ + E + V • diagonalReal n))) *ᵥ
+        (H₀ *ᵥ y - (e : ℂ) • y)‖ ≤ C * (1 / V + |t| / V ^ 2) := by
+  obtain ⟨B, Z, h1, h2, h3, h4, C, hC, h5⟩ := exists_norm_exp_sub_exp_le hH₀ hN hE hE0
+  set z := H₀ *ᵥ y - (e : ℂ) • y with hz
+  refine ⟨C * (‖toLp 2 φ‖ * ‖toLp 2 z‖), by positivity, fun V hV t ↦ ?_⟩
+  set P := exp ((-t) • (Complex.I • (H₀ + E + V • diagonalReal n)))
+  set Q := exp ((-t) • (Complex.I • (H₀ + V • diagonalReal n + V⁻¹ • B)))
+  have h6 : Commute H₀ Q :=
+    ((((Commute.refl H₀).add_right (hN.symm.smul_right V)).add_right
+      (h2.smul_right V⁻¹)).smul_right Complex.I |>.smul_right (-t)).exp_right
+  have h7 : star φ ⬝ᵥ Q *ᵥ z = 0 := by
+    rw [hz, mulVec_sub, mulVec_mulVec, ← h6.eq, ← mulVec_mulVec, dotProduct_sub,
+      star_dotProduct_mulVec_of_isHermitian hH₀, hφ, mulVec_smul, dotProduct_smul, star_smul,
+      smul_dotProduct]
+    simp
+  have h8 : star φ ⬝ᵥ P *ᵥ z = star φ ⬝ᵥ (P - Q) *ᵥ z := by
+    rw [sub_mulVec, dotProduct_sub, h7, sub_zero]
+  rw [h8]
+  refine (norm_star_dotProduct_le _ _).trans ?_
+  calc _ ≤ ‖toLp 2 φ‖ * ((C * (1 / V + |t| / V ^ 2)) * ‖toLp 2 z‖) := by
+        gcongr
+        exact (norm_toLp_mulVec_le _ _).trans (by gcongr; exact h5 V hV t)
+    _ = _ := by ring
 
 end Vectors
 
