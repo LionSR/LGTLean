@@ -1435,6 +1435,7 @@ import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
+import LGTLean.Reduction.HeightConcentration
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.LeastSector

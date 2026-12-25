@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** The question: the area law and the
+**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Step 1 of the order is proved in Lean: `LGT.LocalCutoff.exists_norm_cut_height_sq_le`. The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -13,7 +13,7 @@ physical. `area_law_matter.md`, "The first obstacle", reduces one to the other b
 
   **(M)** `⟨Ω, u_e Ω⟩ ≤ ε` for every site `e`: the mean electric energy of a link is bounded.
 
-  Given (M), the gap on the gauge-invariant states gives exponential tails of the flux, see "The cutoff".
+  Given (M), the gap on the gauge-invariant states gives exponential tails of the flux, see "The cutoff". In the general theorem it is stated for the heights, `⟨f_e⟩ ≤ ε`, with heights that may depend on the site. It is a condition next to the gap and not a part of it.
 - **So, on paper: area law and PEPS from the gap on the gauge-invariant states and (M).** For both the argument is changed in several places, and the changes are not small.
 
 (M) holds in the pure theory (its least energy is that of a gauge-invariant state) and whenever (S) holds for pairs. If all links are equivalent under symmetries of the Hamiltonian, as on a torus, it holds with
@@ -56,6 +56,9 @@ physical. It holds for links and commuting matter, and for the transformed fermi
 
 ## The cutoff
 
+**Proved in Lean** (`Reduction/HeightConcentration.lean`): `LGT.LocalCutoff.exists_norm_cut_height_sq_le`. The gap is assumed for the vectors `F Ω` only, `F` a real function of the heights (`HasHeightGap`). If `f_e` exceeds `m` with probability at most `1/4`, it exceeds `M` with
+probability at most `16 e^{-t (M - m)}`, `t > 0` a function of `n`, `τ` and `Δ`. The bound `m` follows from (M) by `norm_cut_height_sq_le_of_mean_energy`. The argument, with one step in place of the recursion:
+
 Let `f_e` be the height of the site `e`, `g` a bounded real function and `ψ = g(f_e) Ω`. **`ψ` is gauge invariant**, since the heights are. With `T_p` changing `f_e` by at most one and at most `n` terms at `e`,
 
 `⟨ψ, (H - E₀) ψ⟩ = ½ Σ_{p ∋ e} Σ_{x,y} (g(x) - g(y))² \overline{Ω(x)} T_p(x,y) Ω(y)`,
@@ -64,11 +67,32 @@ so with the gap `Δ ‖ψ - ⟨Ω, ψ⟩ Ω‖² ≤ ⟨ψ, (H - E₀) ψ⟩`. F
 
 `(1 - C n τ t² / Δ) M(t) ≤ M(t/2)²`.
 
-This is the inequality of the surprisal in step 5. If `f_e ≤ m` with probability at least `1/2`, it follows that `f_e` exceeds `m + M` with probability at most `C e^{-c M}`, `c = c(n τ / Δ) > 0`. The bound `m` comes from (M) and the growth of `u_e`. Three remarks.
+This is the inequality of the surprisal in step 5. If `f_e ≤ m` with probability at least `3/4`, then `M(t/2) ≤ e^{t m/2} + M(t)^{1/2}/2`, so that `M(t) ≤ 16 e^{t m}` for small `t`, and the tail follows. The bound `m` comes from (M) and the growth of `u_e`. Three remarks.
 
-- The rate `c` is fixed, while the proof uses `‖1_{f_e > M} Ω‖ ≤ e^{-A M}` for any `A`. This is harmless: `⌊f_e / k⌋` is also changed by at most one, grows, and its power bound is as before. So one replaces the height by it, and nothing else changes.
+- The rate `t` is fixed, while the proof uses `‖1_{f_e > M} Ω‖ ≤ e^{-A M}` for any `A`. This is harmless: `⌊f_e / k⌋` is also changed by at most one, grows, and its power bound is as before. So one replaces the height by it, and nothing else changes.
 - The gap alone cannot bound `m`: it says that the flux of a link is concentrated, not where.
 - For the PEPS on the `L × L` square alone, a bound of `m` by a power of `L` would be enough for the number of states, and it holds without (M). But the constants of the area law, which the PEPS theorem uses, need (M).
+
+## Abelian groups: does (M) follow from the gap?
+
+*The idea.* For `U(1)` a term changes the flux `l_e` itself, not only `|l_e|`, by at most one, and `F(l_e) Ω` is gauge invariant. So the gap gives `Δ Var(l_e) ≤ C n τ` and exponential moments of `l_e - m_e`, `m_e` an integer next to the mean. With the height `f_e(l) = |l - m_e|`
+one has `⟨f_e⟩ ≤ ε(Δ, n, τ)`, and `#{f_e ≤ M} = 2 M + 1` whatever `m_e` is. *This part is correct*, and so are the consequences for the cutoff, the number of states, and the entropy of a site, `S(e) ≤ ⟨f_e⟩ + log Σ_l e^{-f_e(l)}`, where the energy does not enter.
+
+*What is missing: the number of the constraints.* The on-site energy enters in one more place. In `exists_positiveConstraints_onsite` a term `K_x` on one site is divided into about `‖K_x‖ / J` copies, each with its own constraint, and the scan and the amplification need at most a power of `log n` constraints at a site
+(`PlanarBounds.countConst`, from `IsPlanarHamiltonian.energy_le`). In the window `|l - m_e| ≤ M` one may subtract `a m_e²`, and what is left is `a (l - m_e)² + 2 a m_e (l - m_e)`. The first part is bounded by `a M²`, but **the slope `2 a m_e` is not bounded** by the gap.
+
+*A partial way out; paper argument.* The slopes `λ_e = 2 a_e m_e` matter only up to the Gauss law.
+
+- For a closed path `C` the Wilson loop `W_C` is unitary and gauge invariant, so `W_C Ω` and `W_C† Ω` have at least the energy `E₀`. The energy changes by `± Σ_C λ_e` up to `C₁ |C|`. So `|Σ_C λ_e| ≤ C₁ |C|` for **every** closed path.
+- Then there is a function `φ` on the vertices with `|λ_e - (dφ)_e| ≤ C₁` for every link (a potential exists, since no closed path has a negative weight for the weights `C₁ ± λ_e`).
+- By the Gauss law `Σ_e (dφ)_e l_e` is a sum `Σ_v φ_v q_v` over the charges of the matter, up to a sign. So on the gauge-invariant states `H` equals a Hamiltonian with bounded slopes on the links and the additional on-site terms `φ_v q_v`.
+
+**Without matter this removes the slopes**, and the pure `U(1)` theory needs no (M). (There (M) is proved already.) **With matter the potentials `φ_v` remain**, and we have no bound of them. Where `φ_v` is large one expects `q_v` to be almost constant, so that the term should do no harm, but this is not worked out.
+So for `U(1)` with matter the hypothesis can be weakened, from a bound of the flux to one of the slopes `λ_e` up to a gradient and of `φ`, but not removed.
+
+*`ℤ_N`.* For fixed `N` the heights are bounded and (M) is empty; the constants depend on `N`.
+
+*Nonabelian groups.* There (M) is not an artefact. The entropy of a set of links contains `⟨log dim⟩` of the representations at the cut. If the mean height of the links at the cut is large, so is this part of the entropy in general.
 
 ## The constraints
 
@@ -113,7 +137,7 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 
 ## Order
 
-1. The concentration of the height from the physical gap ("The cutoff"). Independent of the rest.
+1. The concentration of the height from the physical gap ("The cutoff"). **Done.**
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5).
 3. The filters in `𝒜_D` (step 6). The largest piece; the area law with a physical gap needs it.
 4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
