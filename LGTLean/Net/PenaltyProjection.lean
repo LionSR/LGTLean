@@ -85,17 +85,20 @@ theorem exists_projection_of_commuting {ι : Type*} {P : ι → Module.End ℂ M
     ∃ R : Module.End ℂ M, IsAdjoint b R R ∧ R * R = R ∧
       (∀ Y, (∀ i ∈ s, Commute (P i) Y) → Commute R Y) ∧
       (∀ y, R y = y ↔ ∀ i ∈ s, P i y = y) ∧
+      (∀ φ : M →ₗ[ℂ] ℂ, (∀ i ∈ s, ∀ y, φ (P i y) = φ y) → ∀ y, φ (R y) = φ y) ∧
       ∀ y, R y = 0 → m * (basisInner b y y).re ≤ (basisInner b y (X y)).re := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-    refine ⟨1, .one, one_mul 1, fun Y _ ↦ .one_left Y, fun y ↦ by simp, fun y hy ↦ ?_⟩
+    refine ⟨1, .one, one_mul 1, fun Y _ ↦ .one_left Y, fun y ↦ by simp, fun _ _ _ ↦ rfl,
+      fun y hy ↦ ?_⟩
     rw [one_apply_eq_self] at hy
     simp [hy]
   | insert i s hi ih =>
-    obtain ⟨R, hR, hR2, hRc, hRf, hRb⟩ := ih
+    obtain ⟨R, hR, hR2, hRc, hRf, hRφ, hRb⟩ := ih
     have hc : Commute R (P i) := hRc _ fun j _ ↦ hPP j i
-    refine ⟨P i * R, ?_, ?_, fun Y hY ↦ ?_, fun y ↦ ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩, fun y hy ↦ ?_⟩
+    refine ⟨P i * R, ?_, ?_, fun Y hY ↦ ?_, fun y ↦ ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩,
+      fun φ hφ y ↦ ?_, fun y hy ↦ ?_⟩
     · have h1 := (hP i).mul hR
       rwa [hc.eq] at h1
     · rw [mul_assoc, ← mul_assoc R, hc.eq, mul_assoc, hR2, ← mul_assoc, hP2]
@@ -108,6 +111,8 @@ theorem exists_projection_of_commuting {ι : Type*} {P : ι → Module.End ℂ M
       exact fun j hj ↦ (Finset.mem_insert.1 hj).elim (fun h ↦ h ▸ h1) fun h ↦ (hRf y).1 h2 j h
     · rw [mul_apply_eq_comp, (hRf y).2 fun j hj ↦ hy j (Finset.mem_insert_of_mem hj),
         hy i (Finset.mem_insert_self _ _)]
+    · rw [mul_apply_eq_comp, hφ i (Finset.mem_insert_self _ _),
+        hRφ φ fun j hj ↦ hφ j (Finset.mem_insert_of_mem hj)]
     · -- split `y` with `P i`
       have h1 : P i (P i y) = P i y := by rw [← mul_apply_eq_comp, hP2]
       have h2 : P i (y - P i y) = 0 := by rw [map_sub, h1, sub_self]
@@ -117,6 +122,23 @@ theorem exists_projection_of_commuting {ι : Type*} {P : ι → Module.End ℂ M
       rw [h3, h4, mul_add]
       refine add_le_add (hRb _ ?_) (h i _ h2)
       rw [← mul_apply_eq_comp, hc.eq, hy]
+
+/-- **A bound on the kernel of a functional.** Let `X` commute with the projection `P` and satisfy
+`X ≥ m` on the kernel of `P`, and on the vectors of the range on which the functional `φ` vanishes.
+If `φ (P y) = φ y`, then `X ≥ m` on the kernel of `φ`. -/
+theorem mul_le_of_projection_of_functional (hP : IsAdjoint b P P) (hP2 : P * P = P)
+    (hPX : Commute P X) {m : ℝ} {φ : M →ₗ[ℂ] ℂ} (hφ : ∀ y, φ (P y) = φ y)
+    (hrange : ∀ y, P y = y → φ y = 0 →
+      m * (basisInner b y y).re ≤ (basisInner b y (X y)).re)
+    (hker : ∀ y, P y = 0 → m * (basisInner b y y).re ≤ (basisInner b y (X y)).re) {y : M}
+    (hy : φ y = 0) : m * (basisInner b y y).re ≤ (basisInner b y (X y)).re := by
+  have h1 : P (P y) = P y := by rw [← mul_apply_eq_comp, hP2]
+  have h2 : P (y - P y) = 0 := by rw [map_sub, h1, sub_self]
+  have h3 := re_basisInner_add_of_projection hP hPX h1 h2
+  have h4 := re_basisInner_add_of_projection (H := 1) hP (Commute.one_right _) h1 h2
+  simp only [one_apply_eq_self, add_sub_cancel] at h3 h4
+  rw [h3, h4, mul_add]
+  exact add_le_add (hrange _ h1 ((hφ y).trans hy)) (hker _ h2)
 
 /-! ### Min–max values -/
 
