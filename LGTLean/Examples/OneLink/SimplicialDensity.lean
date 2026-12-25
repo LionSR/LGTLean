@@ -88,10 +88,9 @@ theorem pairing_add {F G : ℝ → ℝ → ℝ}
     pairing a b ρ (fun u v ↦ F u v + G u v) = pairing a b ρ F + pairing a b ρ G := by
   have hab := h.lt.le
   have hs := (continuous_semicircle a b).continuousOn (s := Icc a b)
-  unfold pairing
-  rw [← intervalIntegral.integral_add
+  refine Eq.trans ?_ (intervalIntegral.integral_add
     ((hs.mul (h.continuousOn_inner hF)).intervalIntegrable_of_Icc hab)
-    ((hs.mul (h.continuousOn_inner hG)).intervalIntegrable_of_Icc hab)]
+    ((hs.mul (h.continuousOn_inner hG)).intervalIntegrable_of_Icc hab))
   refine intervalIntegral.integral_congr fun z hz ↦ ?_
   rw [uIcc_of_le hab] at hz
   have hm : MapsTo (fun y ↦ ((z - (a + b) / 2) / 2, (y - (a + b) / 2) / 2)) (Icc a b)
@@ -116,7 +115,6 @@ theorem pairing_congr {F G : ℝ → ℝ → ℝ}
   have hab := h.lt.le
   refine intervalIntegral.integral_congr fun z hz ↦ ?_
   rw [uIcc_of_le hab] at hz
-  simp only
   congr 1
   refine intervalIntegral.integral_congr fun y hy ↦ ?_
   rw [uIcc_of_le hab] at hy
@@ -216,7 +214,6 @@ theorem moment_eq (hd : 0 < d) {f : ℝ → ℝ} (hf : Continuous f) :
     rw [uIcc_of_le hab] at hz
     have h0 : b - a ≠ 0 := by linarith
     have := Real.pi_ne_zero
-    simp only
     rw [h.eq z hz, hker z hz]
     simp only [semicircle]
     field_simp
