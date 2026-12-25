@@ -308,6 +308,7 @@ import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.DecayOfCorrelations
+import LGTLean.Reduction.LocalPerturbation
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator

@@ -127,8 +127,8 @@ theorem norm_mul_sub_le_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {F : �
 omit [Countable E] hZY hr0 hr in
 /-- **Compact QED at strong coupling has a ground state in infinite volume with a gap and
 exponentially decaying correlations**: in addition to the properties of
-`LGT.CompactQED.exists_hasGap`, the bound of `LGT.CompactQED.norm_mul_sub_le_of_tendsto` holds in the
-same state for all finite sets of links and all bounded operators on them. -/
+`LGT.CompactQED.exists_hasGap`, the bound of `LGT.CompactQED.norm_mul_sub_le_of_tendsto` holds in
+the same state for all finite sets of links and all bounded operators on them. -/
 theorem exists_decay [Countable E] [Countable P] (hflow : ∀ p e, |(plaq p).2.finsuppFlow e| ≤ 1)
     (hn0 : 0 < n) :
     ∃ ω : observables E →L[ℂ] ℂ, IsGroundState (fun t A ↦ dynamics g hn hq t A) ω ∧
