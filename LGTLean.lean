@@ -20,6 +20,7 @@ import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDualMoments
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
+import LGTLean.Examples.CompactQEDEntropy
 import LGTLean.Examples.CompactQEDEquationsOfMotion
 import LGTLean.Examples.CompactQEDField
 import LGTLean.Examples.CompactQEDFlow
@@ -695,6 +696,7 @@ import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
+import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes
@@ -932,6 +934,7 @@ import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
+import LGTLean.Net.SchmidtEntropy
 import LGTLean.Net.SchriefferWolff.AdjointSeries
 import LGTLean.Net.SchriefferWolff.Bimodule
 import LGTLean.Net.SchriefferWolff.Blocks
