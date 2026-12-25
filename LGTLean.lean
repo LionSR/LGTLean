@@ -513,6 +513,8 @@ import LGTLean.Net.DimerStrip
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
+import LGTLean.Net.EulerianCount
+import LGTLean.Net.EulerianRelations
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes
 import LGTLean.Net.Feshbach.FourthOrder
