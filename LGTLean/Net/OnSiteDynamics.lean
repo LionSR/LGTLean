@@ -9,6 +9,7 @@ import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Window
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.OnSiteFlowComparison
+import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.QuasiLocalPropagator
@@ -60,21 +61,10 @@ namespace UnitaryFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (V : UnitaryFlow E)
 
-theorem toCLM_mul (s t : ℝ) : V.toCLM s * V.toCLM t = V.toCLM (s + t) :=
-  ContinuousLinearMap.ext fun x ↦ (V.map_add s t x).symm
-
-theorem toCLM_zero : V.toCLM 0 = 1 := ContinuousLinearMap.ext V.map_zero
-
 variable [CompleteSpace E]
 
-theorem star_toCLM (t : ℝ) : star (V.toCLM t) = V.toCLM (-t) := by
-  rw [ContinuousLinearMap.star_eq_adjoint, eq_comm, ContinuousLinearMap.eq_adjoint_iff]
-  intro x y
-  change ⟪V (-t) x, y⟫_ℂ = ⟪x, V t y⟫_ℂ
-  rw [V.inner_apply_left, neg_neg]
-
 theorem toCLM_mem_unitary (t : ℝ) : V.toCLM t ∈ unitary (E →L[ℂ] E) := by
-  rw [Unitary.mem_iff, star_toCLM, toCLM_mul, toCLM_mul, neg_add_cancel, add_neg_cancel, toCLM_zero]
+  rw [Unitary.mem_iff, star_toCLM, toCLM_mul_toCLM, toCLM_mul_toCLM, neg_add_cancel, add_neg_cancel, toCLM_zero]
   exact ⟨rfl, rfl⟩
 
 omit [CompleteSpace E] in
@@ -360,7 +350,7 @@ private theorem conj_eq (Λ : Finset 𝔼) (s t : ℝ) (X : ConfigL2 𝔼 κ →
     (onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t)) * X *
       star ((onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t))) =
       (onSiteFlow E h.star_eq Λ).conj (s - t) X := by
-  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul, UnitaryFlow.star_toCLM, UnitaryFlow.conj]
+  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul_toCLM, UnitaryFlow.star_toCLM, UnitaryFlow.conj]
   congr 2 <;> [congr 1; skip] <;> ring
 
 /-- **The evolutions in finite regions have a limit in infinite volume.** -/
