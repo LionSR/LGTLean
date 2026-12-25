@@ -1,0 +1,109 @@
+# PEPS of `SU(N)` at strong coupling from the expansion, in any dimension
+
+**Status, 2026-12-25: a proof on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** The mechanism is not new, see "Literature".
+
+**Claim.** Let `N ≥ 2`, `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)` on a finite lattice with `K` links, whose plaquettes have four different links, with at most `d ≥ 2` plaquettes at a link. Put
+
+`λ = g⁴ C_F / (400 e d (3d + 1) N)`, `b = 4 e⁵ d (2N² + 1)⁴`, `w = log b / log λ`, `e = exp 1`,
+
+and suppose `λ > 1`. For every `0 < ε ≤ 1` there is a gauge-invariant vector within `ε` of a normalized ground vector `Ω` that is the state of a network with tensors on the vertices and the links (`LGT.PEPS.gpeps`) of bond dimension at
+most `1 + (K/ε)^w`. There is no cutoff in `H`, and no assumption on the geometry. On the hypercubic lattice of dimension `D`, `d = 2(D - 1)` and `K ≤ D L^D`. The lattice spacing is fixed, and nothing is said about a continuum limit.
+
+The exponent decreases with the coupling: `w ≤ w₀` if `λ ≥ b^{1/w₀}`. For `SU(2)`:
+
+| `D` | `log b` | `w = 16` | `w = 8` | `w = 4` |
+|---|---|---|---|---|
+| 2 | 15.9 | `g⁴ ≥ 1.1·10⁵` | `g⁴ ≥ 3.0·10⁵` | `g⁴ ≥ 2.2·10⁶` |
+| 3 | 16.6 | `g⁴ ≥ 4.3·10⁵` | `g⁴ ≥ 1.2·10⁶` | `g⁴ ≥ 9.5·10⁶` |
+
+The theorem from the gap (`peps_without_cutoff.md`) needs only `20 N ≤ g⁴ C_F`, but it is planar, has the error `3/(2L)`, and an exponent of the order of `10¹⁷`.
+
+## 1. The orders of the dressing
+
+Keep a finite set of states of a link, all those of height at most `h`; no constant depends on `h`. The *height* of a state is the degree of the polynomials in the matrix elements and their conjugates that are needed for it: the polynomials of degree at most `h` form a
+finite-dimensional space, invariant under left and right translations and under `E²`, and the basis is adapted to these spaces. There are at most `C(2N² + h - 1, h)` states of height `h`. Multiplication by a matrix element raises the height by at most one, also after compression.
+
+Let `ρ < 1` be such that the terms divided by `ρ` satisfy the condition for `p = 2`, `2 e v d (k + 1) ≤ Δ`, with `k = 4`, `v = 8 N/(2g²)`, `Δ = g² C_F/2`. This is `ρ = 80 e d N/(g⁴ C_F)`. The dressing `T(z)` at the couplings `z` times these terms is analytic in `|z| < 1`, with
+`∑_{I ∋ e} |I| ‖P_I T(z)‖_2 ≤ 1/8` for every link `e`, and `Ω ∝ e^{a†(T(ρ))} |o⟩`. Write `T(z) = ∑_{n ≥ 1} z^n T^{(n)}`. By Cauchy's estimate for this norm,
+
+(1) `∑_{I ∋ e} |I| ‖P_I T^{(n)}‖_2 ≤ 1/8`.
+
+(2) *Support.* If `P_I T^{(n)} ≠ 0`, then `I` lies in the union of a connected set of at most `n` plaquettes (two are neighbours if they share a link), and the total height, summed over the links, of every configuration in the support is at most `4n`.
+
+Proof of (2) by induction. The equation is `T = -ε^{-1} P e^{-a†(T)} V e^{a†(T)} |o⟩`. In the term of a plaquette `p` only the parts `T_j` of `T` that are excited on `p` occur, since the others commute with `V_p`. The result has its excited links in `p ∪ ⋃ I_j`, each `I_j` meets `p`, and the order is
+`1 + ∑ n_j`. The plaquette changes four heights by at most one each. The denominators and `P` do not change the support. ∎
+
+So the order controls the size and the total height at once. A separate weight for the height is not needed.
+
+## 2. Polymers
+
+A *polymer* is a pair `γ = (I, n)`, with `τ_γ = ρ^n a†(P_I T^{(n)})`, `n(γ) = n`, and `J(γ) ⊇ I` the set of links of a chosen connected set of at most `n` plaquettes that covers `I`, the choice depending on `I` only. So `|J(γ)| ≤ 3n + 1 ≤ 4n`. The `τ_γ` commute, `‖τ_γ‖ ≤ w_γ := ρ^n ‖P_I T^{(n)}‖_2`, and
+`τ_γ τ_{γ'} = 0` if the excited sets meet, in particular `τ_γ² = 0`. Hence
+
+`Φ := e^{a†(T)} |o⟩ = ∏_γ (1 + τ_γ) |o⟩ = ∑_F τ^F |o⟩`, `F` the finite sets of polymers, `τ^F = ∏_{γ ∈ F} τ_γ`.
+
+Call `F` *connected* if the graph on `F` in which `γ, γ'` are joined when `J(γ) ∩ J(γ') ≠ ∅` is connected. Every `F` is the disjoint union of its connected components, and the sets `J(C) = ⋃_{γ ∈ C} J(γ)` of different components `C` are disjoint. Put `n(C) = ∑_{γ ∈ C} n(γ)`.
+
+**The truncation.** `Φ_M := ∑ τ^F |o⟩` over the `F` all of whose components have `n(C) ≤ M`.
+
+## 3. The error
+
+**Lemma 1.** `Φ_M = G Φ` with `‖G - 1‖ ≤ exp(∑_{C connected, n(C) > M} ∏_{γ ∈ C} 2 w_γ) - 1`.
+
+*Proof.* Let `g(F) = 1` if all components of `F` have `n ≤ M`, and `0` otherwise, and let `ĝ(F) = ∑_{F' ⊆ F} (-1)^{|F \ F'|} g(F')`, so that `g(F) = ∑_{F' ⊆ F} ĝ(F')`. Put `G = ∑_F ĝ(F) τ^F`. As `τ_γ² = 0`, `G ∏_γ (1 + τ_γ) = ∑_F (∑_{F' ⊆ F} ĝ(F')) τ^F = ∑_F g(F) τ^F`.
+A component of a subset `F'` lies in a component of `F`, so `g` and `ĝ` are products over the components of `F`. If a component `C` has `n(C) ≤ M`, then `g = 1` on all its subsets and `ĝ(C) = 0`. So `ĝ(F) = 0` unless all components of `F` have `n > M`, and always `|ĝ(C)| ≤ 2^{|C|}`. The sum over sets of
+such components is at most the exponential of the sum over one. ∎
+
+**Lemma 2.** Let `v_γ ≥ 0` and `β ≥ 0` with `∑_{γ : e ∈ J(γ)} v_γ e^{4 n(γ) β} ≤ β` for every link `e`. Then `∑_{C connected, e ∈ J(C)} ∏_{γ ∈ C} v_γ ≤ e^β - 1` for every `e`.
+
+*Proof.* By induction on the largest number of polymers in `C`. Let `B ≠ ∅` be the set of the `γ ∈ C` with `e ∈ J(γ)`. Every component of `C \ B` meets a link of some `J(γ)`, `γ ∈ B`; choose one. Different components are at different links, since their `J` are disjoint. So the sum is at most
+`∑_{B ≠ ∅} ∏_{γ ∈ B} v_γ ∏_{f ∈ J(γ)} (1 + (e^β - 1)) ≤ ∑_{B ≠ ∅} ∏_{γ ∈ B} v_γ e^{4 n(γ) β} ≤ e^β - 1`. ∎
+
+*The numbers.* Let `e ∈ J(I)`, with `n` the order. Some `e' ∈ I` is at most `n` steps from `e`, a step going from a link to a link of a common plaquette. There are at most `(3d + 1)^n` such `e'`. By (1), `∑_{γ : e ∈ J(γ)} w_γ x^{n(γ)} ≤ (1/8) ∑_n (x ρ (3d + 1))^n`. Take `β = 1/8` and
+`v_γ = 2 w_γ λ^{n(γ)}`. The hypothesis of Lemma 2 holds if `q = e^{1/2} λ ρ (3d + 1) ≤ 1/3`, and `λ = 1/(5 ρ (3d + 1))` is sufficient, since `3 e^{1/2} < 5`. This is the `λ` of the claim. Since `e^{1/8} - 1 < 1/7`, the sum in Lemma 1 is at most `K λ^{-(M+1)}/7`.
+
+With `M + 1 = ⌈log(K/ε)/log λ⌉` (and `M = 0` if this is `0`) one gets `‖Φ_M - Φ‖ ≤ (e^{ε/7} - 1) ‖Φ‖ ≤ (ε/6) ‖Φ‖`. So `Ψ = Φ_M/‖Φ‖` is within `ε/6` of the normalized ground vector at the cutoff `h`. For large `h` that vector is within `ε/2` of `Ω` up to a phase, by the gap. The numbers of states in the
+network below do not depend on `h`.
+
+## 4. The network
+
+Group the terms of `Φ_M` by the sets `J(C)`. For a set `J` of links let `K_J` be the function of the configurations, excited in `J` only, given by `∑ τ^C |o⟩` over the connected `C` with `J(C) = J` and `n(C) ≤ M`. Then
+
+`Φ_M(x) = ∑ ∏_i K_{J_i}(x|_{J_i})`, the sum over the sets `{J_1, …, J_r}` of pairwise disjoint `J_i`, with `x` in the vacuum outside `⋃ J_i`.
+
+A *label* is a pair `(J, y)` with `K_J(y) ≠ 0`. A link `e` carries either no label and is in the state `o`, or a label with `e ∈ J`, and is in the state `y_e`. The tensor of a vertex checks, for the links at the vertex: if one has the label `(J, y)`, then all of those that are in `J` have this label. Every `J` is connected through vertices, so the
+assignments that pass are exactly the sets of labels with pairwise disjoint `J`. The factor `K_J(y)` is put at the first link of `J` in a fixed order. No tree is needed.
+
+*The bond dimension.* `J` is the union of a connected set of at most `M` plaquettes, one of which contains `e`. A plaquette has at most `4(d - 1)` neighbours, so there are at most `d ∑_{m ≤ M} (4e(d - 1))^{m-1} ≤ (4ed)^M` sets `J` (the number of connected sets of `m` vertices that contain a given one, in a graph of degree at most `δ`, is
+at most `(eδ)^{m-1}`). The configuration `y` lives on at most `4M` links and has total height at most `4M`. With `z = 1/(2N² + 1)` the number of these is at most `z^{-4M} (1 - z)^{-2N²·4M} ≤ (e (2N² + 1))^{4M}`. Together with "no label" the bond dimension is at most `1 + b^M ≤ 1 + (K/ε)^w`. ∎
+
+*Gauge invariance.* A gauge transformation is a product of unitaries on the links that fix `o` and preserve the heights. It commutes with every step of the recursion for `T^{(n)}`, so every `P_I T^{(n)}` is invariant. `J(γ)` depends on `I` only. So all `K_J`, and `Φ_M`, are invariant, and no projection is needed. That the tensors can be chosen
+symmetric is then `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq`, with a factor `|K|²` in the bond dimension, `K` the states of a link of height at most `4M`; this factor is a power of `log(K/ε)`.
+
+## Literature
+
+For Gibbs operators `e^{-βH}` of local spin Hamiltonians on graphs, arXiv:1406.2973, section "Poly(N) bond dimensional approximation" (`Intro_v4.tex`, lines 464–568), truncates a cluster expansion to clusters of size at most `L = O(log K)`, with the error `exp(K x^L/(1 - x)) - 1` (theorem `thm:kliesch`,
+lines 488–493, which it quotes from other work), and codes the result as a tensor network by giving every edge the cluster to which it belongs, with the consistency checked at the vertices. Lemma 1, with its Möbius transform, and the network of section 4 are of the same kind. The bond dimension there is
+`N^{O(β)}`; for ground states the paper obtains `N^{O(log N)}`, under a condition on the density of states (lines 461 and 130). What differs here: the expansion is that of the dressing of a ground vector, so that the bound is polynomial at zero temperature; the links have infinitely many states and the electric energy is
+unbounded; and the order of the expansion controls the total height of a cluster. Two short searches of the web found no statement of this kind for a lattice gauge theory. Ground states of weakly perturbed product states of spins, for which the same argument works, were not searched for in detail.
+
+## 5. What did not work
+
+- *Truncating the load of each link separately.* The first plan was to drop the families in which the polymers through some link have total size more than `CR`, with a bound for each link by Cauchy's estimate. The bound for one link is right. But the parts of `Φ` for different links are not orthogonal, and are not a partition: to write "the load is at most `CR` at every
+  link" as a sum of errors, one needs the norm of a vector with constraints at all previous links, and the products of the single projections lose a factor for each link. Lemma 1 avoids this: the constraint for all links together is multiplication by an operator `G` near one.
+- *A bound by the sum over all families*, `∑_F ∏ w_γ`, instead of `G Φ`: it is exponential in the volume compared with `‖Φ‖`.
+- *Labels for the single polymers*, with trees: possible, but a link carries several labels. With the components a link carries at most one.
+
+The constants are not optimized. `(3d + 1)^n` for the number of links within `n` steps is exponential, while on a hypercubic lattice it is a polynomial in `n`; this would replace `3d + 1` in `λ` by a constant near one, at the cost of a prefactor.
+
+*A check by computer.* For 300 random systems of 8 polymers on a ring of 7 links, with one excited state for each link, the bound of Lemma 1 holds (the left side is at most 0.25 of the right side), and so does that of Lemma 2 where its hypothesis holds.
+
+## 6. A plan for Lean
+
+| Step | Content |
+|---|---|
+| 1 | Lemmas 1 and 2 for a finite family of commuting elements of a normed algebra with `τ_γ² = 0` and finite sets `J(γ)`. This mentions no gauge theory and belongs in QICLean |
+| 2 | The coefficients `T^{(n)}`: (1) by Cauchy's estimate from the bound of the dressing, and (2) by the recursion |
+| 3 | The network for a sum over disjoint labelled sets, `LGT.PEPS.gpeps`, on any finite lattice |
+| 4 | The count of the labels |
+| 5 | The limit without a cutoff, gauge invariance, `SU(N)`, the hypercubic lattice |
