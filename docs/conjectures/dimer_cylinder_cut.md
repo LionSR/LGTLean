@@ -17,10 +17,11 @@ the row at the cut. The sources use that the configuration without dimers across
 | Square, one row in each half, `2a^ℓ < 1` | false, proved in Lean: `cutPartition_one_empty_lt_univ` |
 | Triangular, every number of rows, weight `a ≥ 1` along the row at the cut, equal weights between this row and the next one, arbitrary weights elsewhere | `Z(S) ≤ Z(∅)` proved in Lean: `Triangular.cutPartition_le` |
 | Triangular with the weights of the sources (`t ≠ 0, 1`; `α ≠ 1`) | open; true in computations, except for a cut through the bonds of weight `α` |
-| Triangular, largest eigenvalue of the reduced density matrix when the crossing bonds belong to one subsystem | open, also for equal weights; true in computations |
+| Triangular, largest eigenvalue of the reduced density matrix when the crossing bonds belong to one subsystem, row weight `a ≥ 2` at the cut | proved in Lean: `Triangular.densityEigenvalue_le` |
+| The same for `a < 2`, in particular for equal weights | open; true in computations |
 
 So the result is **partial** for the second source, whose lattice is triangular with a weight `α` near 3, and it covers
-the square lattice and `t = 1` of the first source up to the last line of the table. The remaining scope is in
+the square lattice and `t = 1` of the first source up to the last two lines of the table. The remaining scope is in
 `docs/paper-gaps/smp12_ssla26_dimer_cut_weights.tex`. A short search found no earlier proof.
 
 ## Proofs

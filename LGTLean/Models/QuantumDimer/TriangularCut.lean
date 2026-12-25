@@ -393,37 +393,45 @@ theorem mul_cutPartition_le (hw : Weights n w a b) (h : 0 < n) (ha : 0 ≤ a) (h
   rw [h4, h5] at h3
   exact h3
 
+/-- A set with at least two elements has two neighbouring ones, which can be removed. -/
+theorem exists_removable (hw : Weights n w a b) (h : 0 < n) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (S : Set (ZMod L)) (hS : 1 < S.ncard) : ∃ (x₀ : ZMod L) (k : ℕ),
+      a * cutPartition n w S ≤ cutPartition n w (S \ {x₀, x₀ + (k : ZMod L)}) ∧
+        (S \ {x₀, x₀ + (k : ZMod L)}).ncard + 2 = S.ncard := by
+  have hfin : S.Finite := Set.toFinite S
+  obtain ⟨x₀, h0, y, hy, hne⟩ := (Set.one_lt_ncard hfin).mp hS
+  have hex : ∃ i : ℕ, 1 ≤ i ∧ x₀ + (i : ZMod L) ∈ S ∧ i < L := by
+    refine ⟨(y - x₀).val, ?_, ?_, ZMod.val_lt _⟩
+    · refine Nat.one_le_iff_ne_zero.mpr fun h1 ↦ hne ?_
+      exact (sub_eq_zero.mp ((ZMod.val_eq_zero _).mp h1)).symm
+    · rwa [ZMod.natCast_zmod_val, add_sub_cancel]
+  let k := Nat.find hex
+  obtain ⟨hk1, hkS, hkL⟩ := Nat.find_spec hex
+  have hkmin : ∀ i, 1 ≤ i → i < k → x₀ + (i : ZMod L) ∉ S := fun i hi hik hiS ↦
+    Nat.find_min hex hik ⟨hi, hiS, hik.trans hkL⟩
+  have h1 := mul_cutPartition_le hw h ha hb hk1 hkL h0 hkS hkmin
+  have hne' : x₀ ≠ x₀ + (k : ZMod L) := fun h2 ↦ by
+    have h3 : (k : ZMod L) = 0 := by simpa using h2.symm
+    have h4 := congrArg ZMod.val h3
+    rw [ZMod.val_natCast_of_lt hkL, ZMod.val_zero] at h4
+    omega
+  have h2 : (S \ {x₀, x₀ + (k : ZMod L)}).ncard + 2 = S.ncard := by
+    rw [← Set.ncard_pair hne']
+    refine Set.ncard_sdiff_add_ncard_of_subset ?_ hfin
+    rintro v (rfl | rfl)
+    exacts [h0, hkS]
+  exact ⟨x₀, k, h1, h2⟩
+
 /-- An even number of monomers can be removed. -/
 theorem cutPartition_le_of_even_ncard (hw : Weights n w a b) (h : 0 < n) (ha : 1 ≤ a)
     (hb : 0 ≤ b) (S : Set (ZMod L)) (hS : Even S.ncard) :
     cutPartition n w S ≤ cutPartition n w ∅ := by
   induction hc : S.ncard using Nat.strong_induction_on generalizing S with
   | _ c ih =>
-    have hfin : S.Finite := Set.toFinite S
     rcases Nat.eq_zero_or_pos c with rfl | hpos
-    · rw [(Set.ncard_eq_zero hfin).mp hc]
+    · rw [(Set.ncard_eq_zero (Set.toFinite S)).mp hc]
     · obtain ⟨m, hm⟩ := hS
-      obtain ⟨x₀, h0, y, hy, hne⟩ := (Set.one_lt_ncard hfin).mp (by omega : 1 < S.ncard)
-      have hex : ∃ i : ℕ, 1 ≤ i ∧ x₀ + (i : ZMod L) ∈ S ∧ i < L := by
-        refine ⟨(y - x₀).val, ?_, ?_, ZMod.val_lt _⟩
-        · refine Nat.one_le_iff_ne_zero.mpr fun h1 ↦ hne ?_
-          exact (sub_eq_zero.mp ((ZMod.val_eq_zero _).mp h1)).symm
-        · rwa [ZMod.natCast_zmod_val, add_sub_cancel]
-      let k := Nat.find hex
-      obtain ⟨hk1, hkS, hkL⟩ := Nat.find_spec hex
-      have hkmin : ∀ i, 1 ≤ i → i < k → x₀ + (i : ZMod L) ∉ S := fun i hi hik hiS ↦
-        Nat.find_min hex hik ⟨hi, hiS, hik.trans hkL⟩
-      have h1 := mul_cutPartition_le hw h (zero_le_one.trans ha) hb hk1 hkL h0 hkS hkmin
-      have hne' : x₀ ≠ x₀ + (k : ZMod L) := fun h2 ↦ by
-        have h3 : (k : ZMod L) = 0 := by simpa using h2.symm
-        have h4 := congrArg ZMod.val h3
-        rw [ZMod.val_natCast_of_lt hkL, ZMod.val_zero] at h4
-        omega
-      have h2 : (S \ {x₀, x₀ + (k : ZMod L)}).ncard + 2 = S.ncard := by
-        rw [← Set.ncard_pair hne']
-        refine Set.ncard_sdiff_add_ncard_of_subset ?_ hfin
-        rintro v (rfl | rfl)
-        exacts [h0, hkS]
+      obtain ⟨x₀, k, h1, h2⟩ := exists_removable hw h (zero_le_one.trans ha) hb S (by omega)
       refine le_trans ?_ (ih (S \ {x₀, x₀ + (k : ZMod L)}).ncard (by omega) _
         ⟨m - 1, by omega⟩ rfl)
       refine le_trans (le_mul_of_one_le_left ?_ ha) h1
@@ -490,6 +498,15 @@ theorem even_card_of_isCover (hL : 2 ≤ L) {S : Set (ZMod L)} {M : Finset (Edge
   rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul]
   exact even_two.mul_left _
 
+/-- An odd number of monomers is not possible. -/
+theorem cutPartition_eq_zero_of_odd (hL : 2 ≤ L) (h : 0 < n) (hLn : Even (L * n))
+    {S : Set (ZMod L)} (hS : ¬ Even S.ncard) : cutPartition n w S = 0 := by
+  refine Finset.sum_eq_zero fun M _ ↦ ite_eq_right fun hM ↦ hS ?_
+  have h1 := even_card_of_isCover hL hM
+  have h2 := card_remainingFinset h S
+  rw [← h2, Nat.even_add] at hLn
+  exact hLn.mp h1
+
 /-- **The boundary configuration without dimers across the cut is the most probable one**, for a
 cylinder of the triangular lattice with an even number of vertices: `Z_n(S) ≤ Z_n(∅)`. The weights
 are arbitrary up to the conditions at the cut, that the weight along the row `0` is a constant
@@ -498,13 +515,7 @@ theorem cutPartition_le (hL : 2 ≤ L) (hw : Weights n w a b) (h : 0 < n) (ha : 
     (hLn : Even (L * n)) (S : Set (ZMod L)) : cutPartition n w S ≤ cutPartition n w ∅ := by
   by_cases hS : Even S.ncard
   · exact cutPartition_le_of_even_ncard hw h ha hb S hS
-  · have h0 : cutPartition n w S = 0 := by
-      refine Finset.sum_eq_zero fun M _ ↦ ite_eq_right fun hM ↦ hS ?_
-      have h1 := even_card_of_isCover hL hM
-      have h2 := card_remainingFinset h S
-      rw [← h2, Nat.even_add] at hLn
-      exact hLn.mp h1
-    rw [h0]
+  · rw [cutPartition_eq_zero_of_odd hL h hLn hS]
     exact Dimer.partition_nonneg _ hw.nonneg _
 
 /-- **The triangular lattice with equal weights**: the case `t = 1` of arXiv:1108.1699 and the case
