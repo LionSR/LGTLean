@@ -16,6 +16,7 @@ import LGTLean.Examples.CompactGroupExpansionPEPS
 import LGTLean.Examples.CompactGroupExpansionSymmetricPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionExpansion
+import LGTLean.Examples.CompactGroupFermionExpansionPEPS
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.CompactGroupFermionPhysicalGap
 import LGTLean.Examples.CompactGroupFermionPhysicalGapPEPS
@@ -648,6 +649,7 @@ import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.Models.YangMills.FermionLocality
 import LGTLean.Models.YangMills.FermionModes
+import LGTLean.Models.YangMills.FermionNetworkSites
 import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
@@ -1139,6 +1141,7 @@ import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
+import LGTLean.Net.TruncationOrder
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
@@ -1676,10 +1679,12 @@ import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.CutoffTranslations
 import LGTLean.States.PEPS.ExpansionNetwork
 import LGTLean.States.PEPS.Fermionic.BondProjector
+import LGTLean.States.PEPS.Fermionic.ClusterNetwork
 import LGTLean.States.PEPS.Fermionic.ClusterSign
 import LGTLean.States.PEPS.Fermionic.Defs
 import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion
+import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
 import LGTLean.States.PEPS.Fermionic.Fermionization
 import LGTLean.States.PEPS.Fermionic.Gauged
 import LGTLean.States.PEPS.Fermionic.GaugedCompact
@@ -1689,6 +1694,7 @@ import LGTLean.States.PEPS.Fermionic.GaussianMultiplet
 import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
 import LGTLean.States.PEPS.Fermionic.GraphNetwork
+import LGTLean.States.PEPS.Fermionic.GroundVectorNetwork
 import LGTLean.States.PEPS.Fermionic.LocalSymmetry
 import LGTLean.States.PEPS.Fermionic.MatterPairing
 import LGTLean.States.PEPS.Fermionic.OccupiedState

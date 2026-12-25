@@ -74,6 +74,70 @@ theorem isConnectedFamily_biUnion_links {ι : Type*} [DecidableEq ι] {S : ι �
 
 end Paths
 
+/-! ### The number of labels -/
+
+section Count
+
+variable {E : Type*} [Fintype E] [DecidableEq E] {α : Type*} [Fintype α] [DecidableEq α] {o : α}
+  {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Finset E}
+
+open Classical in
+/-- **The number of the labels of a site**: of the pairs of a cluster `J ∋ e`, the union of the
+supports of a connected set of at most `M` terms, and a configuration in `J` of total height at most
+`r M`. Every term has at most `k` sites, and at most `d` terms act on a site. -/
+theorem card_labels_le {k d M r : ℕ} (hk : 1 ≤ k) (hS : ∀ i, (S i).card ≤ k) (hd1 : 1 ≤ d)
+    (hd : ∀ e, (univ.filter fun i ↦ e ∈ S i).card ≤ d) {f : α → ℕ} (hfo : f o = 0) {z Z : ℝ}
+    (hz : 0 < z) (hz1 : z ≤ 1) (hZ : ∑ a, z ^ f a ≤ Z) (e : E) {𝓛e : Finset (ClusterLabel E α)}
+    (h𝓛 : ∀ l ∈ 𝓛e, (∃ Q : Finset ι, IsConnectedFamily S Q ∧ Q.card ≤ M ∧ l.1 = Q.biUnion S) ∧
+      e ∈ l.1 ∧ (∀ e' ∉ l.1, l.2 e' = o) ∧ ∑ e', f (l.2 e') ≤ r * M) :
+    (𝓛e.card : ℝ) ≤ 2 * (Real.exp 1 * k * d * (Z ^ k / z ^ r)) ^ M := by
+  have hZ1 : 1 ≤ Z := by
+    refine le_trans ?_ ((single_le_sum (f := fun a ↦ z ^ f a) (fun _ _ ↦ by positivity)
+      (mem_univ o)).trans hZ)
+    simp [hfo]
+  set 𝓙e := 𝓛e.image Prod.fst
+  have hJe : ∀ J ∈ 𝓙e, ∃ Q : Finset ι, IsConnectedFamily S Q ∧ Q.card ≤ M ∧ J = Q.biUnion S ∧
+      e ∈ J := fun J hJ ↦ by
+    obtain ⟨l, hl, rfl⟩ := mem_image.1 hJ
+    obtain ⟨⟨Q, h1, h2, h3⟩, h4, -⟩ := h𝓛 l hl
+    exact ⟨Q, h1, h2, h3, h4⟩
+  choose! q hq1 hq2 hq3 hq4 using hJe
+  -- The number of the clusters.
+  have h1 : (𝓙e.card : ℝ) ≤ 2 * (Real.exp 1 * k * d) ^ M := by
+    have h2 : (𝓙e.image q).card = 𝓙e.card := card_image_of_injOn fun J hJ J' hJ' hqq ↦ by
+      rw [hq3 J hJ, hq3 J' hJ']
+      exact congrArg (fun Q ↦ Q.biUnion S) hqq
+    rw [← h2]
+    refine card_connected_le hk hS hd1 hd M e fun Q hQ ↦ ?_
+    obtain ⟨J, hJ, rfl⟩ := mem_image.1 hQ
+    exact ⟨hq1 J hJ, hq3 J hJ ▸ hq4 J hJ, hq2 J hJ⟩
+  -- The number of the configurations on a cluster.
+  have h2 : ∀ J ∈ 𝓙e, (((𝓛e.filter fun l ↦ l.1 = J).card : ℕ) : ℝ) ≤ Z ^ (M * k) / z ^ (r * M) :=
+    fun J hJ ↦ by
+      have h3 : ((𝓛e.filter fun l ↦ l.1 = J).image Prod.snd).card =
+          (𝓛e.filter fun l ↦ l.1 = J).card := card_image_of_injOn fun l hl l' hl' hll ↦
+        Prod.ext ((mem_filter.1 hl).2.trans (mem_filter.1 hl').2.symm) hll
+      rw [← h3]
+      refine card_height_le (o := o) (J := J) hz hz1 hZ1 hZ hfo ?_ fun y hy ↦ ?_
+      · rw [hq3 J hJ]
+        exact (card_biUnion_le_card_mul _ _ _ fun i _ ↦ hS i).trans
+          (Nat.mul_le_mul_right k (hq2 J hJ))
+      · obtain ⟨l, hl, rfl⟩ := mem_image.1 hy
+        obtain ⟨hl1, rfl⟩ := mem_filter.1 hl
+        exact (h𝓛 l hl1).2.2
+  calc ((𝓛e.card : ℕ) : ℝ) = ∑ J ∈ 𝓙e, ((𝓛e.filter fun l ↦ l.1 = J).card : ℝ) := by
+        rw [card_eq_sum_card_image Prod.fst 𝓛e]
+        push_cast
+        rfl
+    _ ≤ ∑ _J ∈ 𝓙e, Z ^ (M * k) / z ^ (r * M) := sum_le_sum h2
+    _ = 𝓙e.card * (Z ^ (M * k) / z ^ (r * M)) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ 2 * (Real.exp 1 * k * d) ^ M * (Z ^ (M * k) / z ^ (r * M)) := by gcongr
+    _ = _ := by
+        rw [mul_pow (Real.exp 1 * k * d) (Z ^ k / z ^ r), div_pow, ← pow_mul, ← pow_mul,
+          mul_comm M k, mul_assoc]
+
+end Count
+
 /-! ### The network -/
 
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {α : Type*}
@@ -152,67 +216,13 @@ theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
       exact ite_eq_right he
   · rw [card_clusterBond, Nat.cast_add, Nat.cast_one, add_comm]
     refine add_le_add_right ?_ 1
-    have hZ1 : 1 ≤ Z := by
-      refine le_trans ?_ ((single_le_sum (f := fun a ↦ z ^ f a) (fun _ _ ↦ by positivity)
-        (mem_univ o)).trans hZ)
-      simp [hfo]
-    set 𝓛e := 𝓛.filter fun l ↦ e ∈ l.1
-    set 𝓙e := 𝓛e.image Prod.fst
-    have hJe : ∀ J ∈ 𝓙e, ∃ Q : Finset ι, IsConnectedFamily S Q ∧ Q.card ≤ M ∧ J = Q.biUnion S ∧
-        e ∈ J := fun J hJ ↦ by
-      obtain ⟨l, hl, rfl⟩ := mem_image.1 hJ
-      obtain ⟨hl1, hl2⟩ := mem_filter.1 hl
-      obtain ⟨⟨Q, h1, h2, h3⟩, -⟩ := hspec l hl1
-      exact ⟨Q, h1, h2, h3, hl2⟩
-    choose! q hq1 hq2 hq3 hq4 using hJe
-    -- The number of the clusters.
-    have h1 : (𝓙e.card : ℝ) ≤ 2 * (Real.exp 1 * k * d) ^ M := by
-      have h2 : (𝓙e.image q).card = 𝓙e.card := card_image_of_injOn fun J hJ J' hJ' hqq ↦ by
-        rw [hq3 J hJ, hq3 J' hJ']
-        exact congrArg (fun Q ↦ Q.biUnion S) hqq
-      rw [← h2]
-      refine card_connected_le h.one_le h.card_support_le hd1 h.card_terms_le M e fun Q hQ ↦ ?_
-      obtain ⟨J, hJ, rfl⟩ := mem_image.1 hQ
-      exact ⟨hq1 J hJ, hq3 J hJ ▸ hq4 J hJ, hq2 J hJ⟩
-    -- The number of the configurations on a cluster.
-    have h2 : ∀ J ∈ 𝓙e, (((𝓛e.filter fun l ↦ l.1 = J).card : ℕ) : ℝ) ≤ Z ^ (M * k) / z ^ (r * M) :=
-      fun J hJ ↦ by
-        have h3 : ((𝓛e.filter fun l ↦ l.1 = J).image Prod.snd).card =
-            (𝓛e.filter fun l ↦ l.1 = J).card := card_image_of_injOn fun l hl l' hl' hll ↦
-          Prod.ext ((mem_filter.1 hl).2.trans (mem_filter.1 hl').2.symm) hll
-        rw [← h3]
-        refine card_height_le (o := o) (J := J) hz hz1 hZ1 hZ hfo ?_ fun y hy ↦ ?_
-        · rw [hq3 J hJ]
-          exact (card_biUnion_le_card_mul _ _ _ fun i _ ↦ h.card_support_le i).trans
-            (Nat.mul_le_mul_right k (hq2 J hJ))
-        · obtain ⟨l, hl, rfl⟩ := mem_image.1 hy
-          obtain ⟨hl1, rfl⟩ := mem_filter.1 hl
-          have hl2 := (mem_filter.1 hl1).1
-          exact ⟨((hmem l).1 hl2).2.2, (hspec l hl2).2⟩
-    calc ((𝓛e.card : ℕ) : ℝ) = ∑ J ∈ 𝓙e, ((𝓛e.filter fun l ↦ l.1 = J).card : ℝ) := by
-          rw [card_eq_sum_card_image Prod.fst 𝓛e]
-          push_cast
-          rfl
-      _ ≤ ∑ _J ∈ 𝓙e, Z ^ (M * k) / z ^ (r * M) := sum_le_sum h2
-      _ = 𝓙e.card * (Z ^ (M * k) / z ^ (r * M)) := by rw [sum_const, nsmul_eq_mul]
-      _ ≤ 2 * (Real.exp 1 * k * d) ^ M * (Z ^ (M * k) / z ^ (r * M)) := by gcongr
-      _ = _ := by
-          rw [mul_pow (Real.exp 1 * k * d) (Z ^ k / z ^ r), div_pow, ← pow_mul, ← pow_mul,
-            mul_comm M k, mul_assoc]
-  · -- A link that is not in the vacuum state belongs to a cluster.
-    rw [truncatedVacuum_eq h (isCentralCharge_trivial _) hc hρ0 hρ] at hx
-    obtain ⟨𝒥, -, h𝒥⟩ := exists_ne_zero_of_sum_ne_zero hx
-    have h1 := (ite_ne_right_iff.1 (left_ne_zero_of_mul h𝒥)).1
-    by_cases he : x e = o
-    · rw [he, hfo]
-      exact Nat.zero_le _
-    · obtain ⟨J, hJ, heJ⟩ := mem_biUnion.1 (h1 ((mem_excited oE).2 he))
-      have h2 := prod_ne_zero_iff.1 (right_ne_zero_of_mul h𝒥) J hJ
-      have h3 := (clusterFun_ne_zero h (isCentralCharge_trivial _) hc hρ0 hρ h2).2.2
-        (fun _ ↦ f) r (fun _ ↦ hfo) hr
-      refine le_trans ?_ ((single_le_sum (f := fun e ↦ f (keep oE J x e))
-        (fun _ _ ↦ Nat.zero_le _) (mem_univ e)).trans h3)
-      rw [keep, ite_eq_left (show e ∈ J from heJ)]
+    refine card_labels_le h.one_le h.card_support_le hd1 h.card_terms_le hfo hz hz1 hZ e
+      fun l hl ↦ ?_
+    obtain ⟨hl1, hl2⟩ := mem_filter.1 hl
+    obtain ⟨⟨Q, h1, h2, h3⟩, h4⟩ := hspec l hl1
+    exact ⟨⟨Q, h1, h2, h3⟩, hl2, ((hmem l).1 hl1).2.2, h4⟩
+  · exact height_le_of_truncatedVacuum_ne_zero h (isCentralCharge_trivial _) hc hρ0 hρ
+      (ht := fun _ ↦ f) (fun _ ↦ hfo) hr hx e
 
 end PEPS
 

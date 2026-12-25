@@ -399,6 +399,50 @@ theorem dressingCoeff_eq_zero (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
 
 end IsWeakPerturbationIn
 
+/-! ### Heights -/
+
+/-- **A total height bounds the order**: if every term raises the total height `Σ_e ht e (x e)` by at
+most `r`, the total height divided by `r`, rounded up, bounds the order. -/
+theorem isOrder_height {ht : ∀ e, X e → ℕ} (h0 : ∀ e, ht e (o e) = 0) {r : ℕ} (hr : 1 ≤ r)
+    (hA : ∀ i x y, A i x y ≠ 0 → ∑ e, ht e (x e) ≤ ∑ e, ht e (y e) + r) :
+    IsOrder o S A (fun x ↦ (∑ e, ht e (x e) + (r - 1)) / r)
+      (fun _ x ↦ (∑ e, ht e (x e) + (r - 1)) / r) 1 0 where
+  vacuum _ := by
+    simp only [h0, Finset.sum_const_zero, zero_add]
+    exact Nat.div_eq_of_lt (by omega)
+  join_le _ w y _ _ := by
+    have h1 : ∑ e, ht e (join o w y e) ≤ ∑ e, ht e (w e) + ∑ e, ht e (y e) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun e _ ↦ ?_
+      rw [join]
+      split_ifs
+      · exact Nat.le_add_left _ _
+      · exact Nat.le_add_right _ _
+    have h2 := Nat.div_add_mod (∑ e, ht e (y e) + (r - 1)) r
+    have h3 := Nat.mod_lt (∑ e, ht e (y e) + (r - 1)) hr
+    rw [← Nat.add_mul_div_left _ _ hr]
+    refine Nat.div_le_div_right ?_
+    omega
+  term_le i x y hxy := by
+    rw [← Nat.add_div_right _ hr]
+    exact Nat.div_le_div_right (by have := hA i x y hxy; omega)
+  le _ _ := le_rfl
+  add_le := le_rfl
+
+/-- **In the order `n` of the dressing the total height is at most `r n`.** -/
+theorem IsWeakPerturbationIn.sum_height_le_of_dressingCoeff_ne_zero
+    (h : IsWeakPerturbationIn σ p ε S A Δ v k d) (hq : IsCentralCharge σ A q)
+    {ht : ∀ e, X e → ℕ} (h0 : ∀ e, ht e (o e) = 0) {r : ℕ} (hr : 1 ≤ r)
+    (hA : ∀ i x y, A i x y ≠ 0 → ∑ e, ht e (x e) ≤ ∑ e, ht e (y e) + r) {c : ι → ℂ}
+    (hc : ‖c‖ ≤ 1) {n : ℕ} {x : Config X} (hx : dressingCoeff σ ε A c n x ≠ 0) :
+    ∑ e, ht e (x e) ≤ r * n := by
+  by_contra h1
+  refine hx (h.dressingCoeff_eq_zero hq (isOrder_height h0 hr hA) hc ?_)
+  refine (Nat.lt_div_iff_mul_lt hr).2 ?_
+  rw [Nat.add_sub_cancel]
+  rw [mul_comm]
+  exact not_le.1 h1
+
 /-! ### The support -/
 
 section Cover

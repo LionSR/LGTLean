@@ -434,10 +434,9 @@ theorem nonempty_of_polymerFun_ne_zero (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {γ : Fi
     obtain ⟨h2, h3, -⟩ := covers_of_partNorm_ne_zero h hch hc h1
     exact ⟨h2, h3, fun h4 ↦ absurd h4 hn⟩
 
-/-- **The function of a polymer is central.** -/
-theorem isCentralFun_polymerFun (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (γ : Finset E × ℕ) :
-    σ.IsCentralFun (polymerFun σ ε A c ρ M γ) := by
-  refine hch.isCentralFun fun x hx ↦ ?_
+/-- **The function of a polymer is neutral.** -/
+theorem polymerFun_eq_zero_of_charge (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (γ : Finset E × ℕ) {x : Config X}
+    (hx : χ x ≠ 0) : polymerFun σ ε A c ρ M γ x = 0 := by
   have h1 := fun n ↦ h.dressingCoeff_eq_zero_of_charge hch hc n hx
   have h2 := h.dressingWith_eq_zero hch (norm_smul_lt_one hc (z := (ρ : ℂ))
     (by rwa [Complex.norm_real, Real.norm_of_nonneg hρ0])) x hx
@@ -449,6 +448,11 @@ theorem isCentralFun_polymerFun (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (γ : Finset E 
     · rw [Pi.sub_apply, h2, Finset.sum_apply, zero_sub, neg_eq_zero]
       exact sum_eq_zero fun j _ ↦ by rw [Pi.smul_apply, h1, smul_zero]
   · rfl
+
+/-- **The function of a polymer is central.** -/
+theorem isCentralFun_polymerFun (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (γ : Finset E × ℕ) :
+    σ.IsCentralFun (polymerFun σ ε A c ρ M γ) :=
+  hch.isCentralFun fun _ hx ↦ polymerFun_eq_zero_of_charge h hch hc hρ0 hρ γ hx
 
 theorem of_polymerFun_sq (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {γ : Finset E × ℕ} (hγ2 : γ.2 ≤ M + 1) :
     CreationAlgebra.of σ (polymerFun σ ε A c ρ M γ) ^ 2 = 0 := by
@@ -825,6 +829,41 @@ theorem clusterFun_ne_zero (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {J : Finset E} {y : 
       split_ifs
       · exact Nat.le_add_left _ _
       · exact Nat.le_add_right _ _
+
+/-- **The heights of the truncated vacuum**: a height that vanishes at the vacuum and whose sum is
+at most `r n` in the order `n` of the dressing is at most `r M` at every site. -/
+theorem height_le_of_truncatedVacuum_ne_zero (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {ht : ∀ e, X e → ℕ}
+    {r : ℕ} (h0 : ∀ e, ht e (o e) = 0)
+    (hr : ∀ n x, dressingCoeff σ ε A c n x ≠ 0 → ∑ e, ht e (x e) ≤ r * n) {x : Config X}
+    (hx : truncatedVacuum S σ ε A c ρ M x ≠ 0) (e : E) : ht e (x e) ≤ r * M := by
+  classical
+  rw [truncatedVacuum_eq h hch hc hρ0 hρ] at hx
+  obtain ⟨𝒥, -, h𝒥⟩ := exists_ne_zero_of_sum_ne_zero hx
+  have h1 := (ite_ne_right_iff.1 (left_ne_zero_of_mul h𝒥)).1
+  by_cases he : x e = o e
+  · rw [he, h0]
+    exact Nat.zero_le _
+  · obtain ⟨J, hJ, heJ⟩ := mem_biUnion.1 (h1 ((mem_excited o).2 he))
+    have h2 := prod_ne_zero_iff.1 (right_ne_zero_of_mul h𝒥) J hJ
+    have h3 := (clusterFun_ne_zero h hch hc hρ0 hρ h2).2.2 ht r h0 hr
+    refine le_trans ?_ ((single_le_sum (f := fun e ↦ ht e (keep o J x e))
+      (fun _ _ ↦ Nat.zero_le _) (mem_univ e)).trans h3)
+    rw [keep, ite_eq_left (show e ∈ J from heJ)]
+
+/-- **The function of the clusters is neutral.** For fermions the clusters have an even parity. -/
+theorem clusterFun_eq_zero_of_charge (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {J : Finset E} {y : Config X}
+    (hy : χ y ≠ 0) : clusterFun S σ ε A c ρ M J y = 0 := by
+  classical
+  by_contra h0
+  rw [clusterFun, clusterElem, CreationAlgebra.vec_sum, Finset.sum_apply] at h0
+  obtain ⟨C, -, hCy⟩ := exists_ne_zero_of_sum_ne_zero h0
+  refine hy (CreationAlgebra.vec_prod_induction (P := fun _ y ↦ χ y = 0) ?_ ?_ hCy)
+  · have h1 := hch.join_eq o o fun _ ↦ .inl rfl
+    rwa [join_vacuum, left_eq_add] at h1
+  · intro F _ γ _ _ x y hxy hx hy
+    rw [polymerElem, CreationAlgebra.vec_of (isCentralFun_polymerFun h hch hc hρ0 hρ _)] at hx
+    rw [hch.join_eq x y hxy, hy, add_zero]
+    exact not_not.1 fun h1 ↦ hx (polymerFun_eq_zero_of_charge h hch hc hρ0 hρ γ h1)
 
 end Polymers
 

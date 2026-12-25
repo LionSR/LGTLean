@@ -125,13 +125,24 @@ gives `z = 1/(2N² + 2)`, `Z = e` and the constant `b` above.
 
 *Symmetric tensors.* The network of order `M` lives on the states of degree at most `4 M`, of which there are at most `(4M + 1)^{2N²}`, and they are invariant under the translations. So the bond dimension is multiplied by `(4M + 1)^{4N²}`, with `M = ⌈log(K/ε)/log λ⌉ - 1`.
 
-*Open*: heavy fermions, see section 7; the infinite volume.
+*Open*: the infinite volume; with heavy fermions (section 7) the gauge invariance of the network.
 
-## 7. Heavy fermions: the signs (the expansion and the signs between clusters in Lean, the network on paper)
+## 7. Heavy fermions: the signs (in Lean)
 
 **In Lean.** The expansion of sections 1–3 holds for every exchange factor `σ`, if the terms are local for `σ` and preserve a charge whose neutral configurations are central, for fermions the parity: the bound of the error (`LGT.ProductVacuum.norm_truncatedVacuum_sub_le`),
-the form as a sum over disjoint clusters with the factor `familyFactor` of their order (`truncatedVacuum_eq`), and the bounds for the clusters (`clusterFun_ne_zero`). The statements for `σ = 1` are cases of these, not separate theorems. Two steps of the proof below are proved as well: the parities `q_e` exist
-(`LGT.FermionicPEPS.exists_chain`), and the interlaced bonds of disjoint clusters give the sign of the order of their fermions (`LGT.FermionicPEPS.pairSignValue_sum`). The network itself, and the application to the Hamiltonian with heavy fermions, are not in Lean.
+the form as a sum over disjoint clusters with the factor `familyFactor` of their order (`truncatedVacuum_eq`), and the bounds for the clusters (`clusterFun_ne_zero`). The statements for `σ = 1` are cases of these, not separate theorems. **The network is in Lean as well**: for terms that act on sets of sites connected
+by the bonds of a graph, the truncated expansion is the state of a fermionic projected entangled pair state on this graph, with even tensors, a tensor at every site that depends on the states of this site only, and a bond space of dimension at most `4 (1 + 2 (e k d Z^k / z^r)^M)`
+(`LGT.FermionicPEPS.exists_projectedState_eq_truncatedVacuum`, from `projectedState_clusterTensor` for any sum over disjoint clusters). 
+
+**The theorem** (`LGT.YangMills.exists_groundVector_fermionicNetwork_specialUnitary` in `LGTLean/Examples/CompactGroupFermionExpansionPEPS.lean`; for a compact group of matrices `LGT.YangMills.IsLinkBasis.exists_groundVector_fermionicNetwork`). Let `N ≥ 2`, let the masses, of either sign, satisfy `|m_v| ≥ M₀ > 0`, let `|t_e| ≤ t₀`, `lam > 1`, and
+
+`23040 e d² N² max(1/(2g²), t₀) lam ≤ min(M₀, (g²/2) C_F)`.
+
+Then the Hamiltonian of `SU(N)` with fermions, without a cutoff and on any finite lattice, has a normalized gauge-invariant ground vector `Ω` with a gap on all states, and for every `0 < ε ≤ 1` a vector within `ε` of `Ω` is a multiple of the state of a fermionic projected entangled pair state
+on the links and vertices with a bond space of dimension at most `4 (1 + 2 (K/ε)^w)`, `w = log(128 e⁹ d 256^N (N²+1)⁴) / log lam`, `K` the number of links and vertices, `d` the number of terms at a site, a plaquette counted at its links and vertices. `SU(3)` is included; no element of the group has to act as the parity of the fermions.
+
+*Not proved:* that the vector near `Ω` is gauge invariant. For `σ = 1` this is `LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`; with fermions one needs that the gauge transformations commute with the creation operators of invariant functions for the fermionic exchange factor, which should hold because they preserve
+the parity at every vertex. The hypercubic lattices are not stated separately. The constants are not optimized. No search of the literature for this statement was made.
 
 Let the sites be the vertices, with fermions, and the links, with the gauge field. **The graph of the network** has these sites as its vertices: a site is a vertex or a link of the lattice, and a bond of the network is a half link, between a link and one of its two ends. So the trees below are trees in this graph. Let the dressing be a function on configurations of even fermion number. Then the creation operators `a†(T)` of its parts commute, every cluster `J` with a configuration `y` gives an operator of even parity, `K_J(y) a†_y`, and
 `Φ_M = ∑ ∏_i (∑_y K_{J_i}(y) a†_y) |o⟩`, the sum over the sets of pairwise disjoint clusters. The question is whether this is a *fermionic* tensor network with even tensors.
@@ -145,10 +156,10 @@ The contracted clusters are even, so they commute, and there is no sign between 
 
 The parity `q_e` is a function of the label at `e`. This is the reason why the bond dimension does not change. For the construction from the Gauss law the parity at `e` has to be a function of the state of the link, which fails for odd `N`; here it is not needed.
 
-Points for the rest of a proof in Lean, with the networks of `LGTLean/States/PEPS/Fermionic/`:
+How the proof in Lean uses the networks of `LGTLean/States/PEPS/Fermionic/`:
 
 - *The bond space.* There a bond is a set of virtual modes, with the same modes on every edge. A label has to be encoded as a subset with the prescribed parity. For `q` labels this needs `2^(m-1) ≥ q` for `m` modes, so `2^m < 4 q` for the least such `m`.
 - *The sign `η`.* The sign of a term is a product over pairs of interlaced odd edges and one sign for each vertex. The part from pairs inside one cluster depends on `(J, y)` only and can be divided out at the root.
 - *Two clusters.* **Done.** The sign has also pairs of interlaced edges from two different clusters. For parities `q`, `q'` of the edges without a common vertex their number is, modulo two, the number of pairs `u < v` of sites with odd parity of `q` at `v` and of `q'` at `u` (`LGT.Lattice.sum_interlaced_eq`). Neither parity has to be even for this.
-- *Connected clusters.* A plaquette acts on its four links only, and these are connected through vertices that are not sites of the term. Then two disjoint clusters can have a common vertex in their trees. This is avoided by adding the four vertices to the support of a plaquette, with larger constants in the condition of weak coupling.
+- *Connected clusters.* A plaquette acts on its four links only, and these are connected through vertices that are not sites of the term. Then two disjoint clusters can have a common vertex in their trees. In Lean the supports have to be connected by the bonds (`LGT.FermionicPEPS.IsSiteConnected`). For a plaquette this means to add its four vertices to the support, with larger constants in the condition of weak coupling.
 - *The gauge field.* The physical index of these networks consists of fermion modes. The states of the links enter as a tensor for each configuration of the links, and the sites that are links have no fermion modes.
