@@ -67,9 +67,10 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
   obtain ⟨C₀, e₀, hC₀, h0, h1, HI⟩ := exists_configEntropy_le_rpow D J N hΔ
   obtain ⟨CA, hCA, HA⟩ := exists_configEntropy_le D J N hΔ
   obtain ⟨-, -, hℓ, hℓ1, -⟩ := Scan.BootstrapParameters.parameter_bounds h0 h1
-  obtain ⟨M₁, H₁⟩ := exists_roughScanBound D hΔ h0 h1
-  obtain ⟨M₂, H₂⟩ := exists_sharpScanBound D hΔ
-  obtain ⟨M₃, H₃⟩ := exists_amplification D hΔ 4
+  obtain ⟨m, Hm⟩ := exists_isPlanarGroundState D D.tailPower
+  obtain ⟨M₁, H₁⟩ := exists_roughScanBound D hΔ m h0 h1
+  obtain ⟨M₂, H₂⟩ := exists_sharpScanBound D hΔ m
+  obtain ⟨M₃, H₃⟩ := exists_amplification D hΔ m 4
   have h4C : 0 ≤ 4 * C₀ := by positivity
   obtain ⟨Cb, hCb, hboot⟩ := exists_safeBoxBound h4C h4C h0 h1 hℓ hℓ1 (sub_pos.2 hℓ1)
     (sub_lt_self 1 hℓ) (by norm_num : (0 : ℝ) ≤ 77) M₁
@@ -120,9 +121,11 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
     rwa [hx, h3, Real.one_rpow, mul_one] at h2
   have hcol : CollarBound Ψ Finset.univ ((2 * D.R + 11 : ℕ) : ℝ) 24 2 (M₂ (Cb * coverConstant)) :=
     collarBound_of_sharpScanBound hunit hD₀ le_rfl hCb
-      (hboot Λ _ Ψ hunit hsite _ _ hD₀ (hbox _) (H₁ hne hΛ hS h hΩ s' hsuff hcut _))
-      (H₂ hne hΛ hS h hΩ s' hsuff hcut _)
-  have hamp : Amplification Ψ Finset.univ 4 1 M₃ := H₃ hne hΛ hS h hΩ s' hsuff hcut _
+      (hboot Λ _ Ψ hunit hsite _ _ hD₀ (hbox _)
+        (H₁ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _))
+      (H₂ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _)
+  have hamp : Amplification Ψ Finset.univ 4 1 M₃ :=
+    H₃ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _
   -- the powers of the scale
   have hpow1 {m : ℕ} (hm : 1 ≤ m) :
       (1 : ℝ) ≤ (m : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) :=

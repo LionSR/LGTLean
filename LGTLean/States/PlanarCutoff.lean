@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.LocalHamiltonian
+import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.States.PEPS.LogHeightCutoff
 
 /-!
@@ -11,17 +11,20 @@ import LGTLean.States.PEPS.LogHeightCutoff
 
 Let `H = Σ_e u_e(k_e) + Σ_p T_p` be a planar Hamiltonian
 (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite region `Λ` of the plane, of any shape
-and size, and let `Ω` be a normalized ground state with a gap `Δ` on all states. Cut the height of
-the link `e` at
+and size, and let `Ω` be a normalized eigenvector that is invariant under a local symmetry of `H`,
+with a gap `Δ` on the invariant functions, and with exponential tails of the heights
+(`LGT.LocalCutoff.IsPlanarGroundState`). A ground state with a gap on all functions is of this kind,
+for the symmetry without members. Cut the height of the link `e` at
 
 `M_e = ⌈log (n + d(e, c))⌉`,
 
 with `d(e, c)` the distance of the position of `e` from a point `c`
-(`LGT.LocalCutoff.posHeight`). **The Hamiltonian that remains has a gap `Δ/2` and a ground state
-within `n^{-s}` of `Ω`**, for `n ≥ n₀`, with `n₀` a function of the bounds of the Hamiltonian, of
-`Δ` and of `s` only (`LGT.LocalCutoff.exists_isGapped_boxMatrix_posHeight`). The weight of `Ω` on
-heights above `M_e + j` at a link is at most `(n + d(e, c))^{-s} e^{-s j}`
-(`LGT.LocalCutoff.exists_norm_cut_posHeight_le`).
+(`LGT.LocalCutoff.posHeight`). **The Hamiltonian that remains has an invariant ground state within
+`n^{-s}` of `Ω`, with a gap `Δ/2` on the invariant functions**, for `n ≥ n₀`, with `n₀` a function
+of the bounds of the Hamiltonian, of the tails, of `Δ` and of `s` only
+(`LGT.LocalCutoff.exists_isInvariantGroundState_posHeight`). The weight of `Ω` on heights above
+`M_e + j` at a link is at most `(n + d(e, c))^{-s} e^{-s j}`
+(`LGT.LocalCutoff.IsPlanarGroundState.norm_cut_posHeight_le`).
 
 This is `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight` with an arbitrary region in place of
 the square lattice. **The gap is a hypothesis.** The statements mention no gauge theory.
@@ -147,49 +150,56 @@ end Heights
 
 /-! ### The tails and the cutoff -/
 
-/-- **The weight above the cutoff at a link.** For every power `s` there is `n₀`, which depends on
-the bounds of the Hamiltonian and on `s` only, such that for `n ≥ n₀` the part of the ground state
-on heights above `M_e + j` at the link `e` has norm at most `e^{-s (M_e + j)}`. -/
-theorem exists_norm_cut_posHeight_le (D : PlanarBounds) (s : ℕ) :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
-      {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ Δ : ℝ},
-      IsPlanarHamiltonian D pos T S f u o → 0 ≤ Δ →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
-      ∀ (c : ℤ × ℤ) (e : 𝔼) (j : ℕ),
-        ‖cut {k : 𝔼 → κ | posHeight pos n c e + j < f (k e)} Ω‖ ≤
-          Real.exp (-((s : ℝ) * ((posHeight pos n c e + j : ℕ) : ℝ))) := by
-  obtain ⟨M₀, hM₀⟩ := exists_norm_cut_height_le_of_gap D.tendsto_growth 0 D.τ_nonneg D.n (s : ℝ)
-  obtain ⟨n₁, hn₁⟩ := exists_nat_ge (Real.exp M₀)
-  refine ⟨n₁, fun n hn 𝔼 κ P _ _ _ Λ pos T S f u o Ω E₀ Δ h hΔ hΩ c e j ↦ ?_⟩
-  exact hM₀ h.toIsLocalInteraction h.growth_le (fun e ↦ (h.energy_vacuum e).le) hΔ hΩ e _
-    ((le_posHeight (hn₁.trans (by exact_mod_cast hn)) c e).trans (Nat.le_add_right _ _))
+section GroundState
+
+variable {𝔼 κ P W : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P] [Fintype W]
+  {D : PlanarBounds} {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+  {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {p m : ℕ}
+  {Ω : ConfigL2 𝔼 κ} {E₀ Δ : ℝ}
+
+/-- **The weight above the cutoff at a link.** For `s ≤ p` and `n ≥ e^m` the part of the ground
+state on heights above `M_e + j` at the link `e` has norm at most `e^{-s (M_e + j)}`. -/
+theorem IsPlanarGroundState.norm_cut_posHeight_le
+    (hΩ : IsPlanarGroundState D pos T f u 𝒰 Sg p m Ω E₀ Δ) {s : ℕ} (hs : s ≤ p) {n : ℕ}
+    (hn : Real.exp m ≤ n) (c : ℤ × ℤ) (e : 𝔼) (j : ℕ) :
+    ‖cut {k : 𝔼 → κ | posHeight pos n c e + j < f (k e)} Ω‖ ≤
+      Real.exp (-((s : ℝ) * ((posHeight pos n c e + j : ℕ) : ℝ))) := by
+  refine (hΩ.norm_cut_le e _ ((le_posHeight hn c e).trans (Nat.le_add_right _ _))).trans ?_
+  gcongr
+
+end GroundState
 
 /-- **A cutoff of the order of `log n` near a region of size `n`, without the size of `Λ`.** For all
-bounds `D`, every gap `Δ > 0` and every power `s` there is `n₀` with the following property. Let `Ω`
-be a normalized ground state with gap `Δ` of a planar Hamiltonian with the bounds `D`, on links in
-any finite region `Λ`. Let `n ≥ n₀`, let `c` be a point, and cut the height of every link `e` at
-`⌈log (n + d(e, c))⌉`. The Hamiltonian that remains has a unique ground state `Φ`, with a gap of at
-least `Δ/2`, and `‖Ω - Φ‖ ≤ n^{-s}`. **The gap `Δ` is a hypothesis.** -/
-theorem exists_isGapped_boxMatrix_posHeight (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
-      [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+bounds `D`, every gap `Δ > 0`, every power `s` and all numbers `p ≥ 2 (s + 3)` and `m` there is `n₀`
+with the following property. Let `Ω` be a ground state of a planar Hamiltonian with the bounds `D`,
+on links in any finite region `Λ`, that is invariant under a local symmetry, with the gap `Δ` on the
+invariant functions and with the tails `e^{-p M}`, `M ≥ m`. Let `n ≥ n₀`, let `c` be a point, and
+cut the height of every link `e` at `⌈log (n + d(e, c))⌉`. The Hamiltonian that remains has an
+invariant ground state `Φ`, with a gap of at least `Δ/2` on the invariant functions, and
+`‖Ω - Φ‖ ≤ n^{-s}`. **The gap `Δ` is a hypothesis.** -/
+theorem exists_isInvariantGroundState_posHeight (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ)
+    {s p : ℕ} (hp : 2 * (s + 1 + 2) ≤ p) (m : ℕ) :
+    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P W : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
+      [Fintype P] [Fintype W] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
+      {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
+      {o : κ} {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → IsPlanarHamiltonian D pos T S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
-      ∀ c : ℤ × ℤ, ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (∀ e, states f (posHeight pos n c e))),
-        ‖Φ‖ = 1 ∧
-        IsGapped (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ (Δ / 2) ∧
-        groundSpace (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ = Submodule.span ℂ {Φ} ∧
-        ‖Ω - boxIncl (boxConfig fun e ↦ states f (posHeight pos n c e)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ := by
-  obtain ⟨n₂, htail⟩ := exists_norm_cut_posHeight_le D (2 * (s + 1 + 2))
+      ∀ (hΩ : IsPlanarGroundState D pos T f u 𝒰 Sg p m Ω E₀ Δ) (c : ℤ × ℤ),
+        ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (Config fun e ↦ ↥(states f (posHeight pos n c e)))),
+          IsInvariantGroundState (hΩ.symmetry.boxSymmetry (posHeight pos n c))
+            (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
+              (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E₁ (Δ / 2) ∧
+          ‖Ω - boxIncl (boxConfig fun e ↦ states f (posHeight pos n c e)) Φ‖ ≤
+            ((n : ℝ) ^ s)⁻¹ := by
   set B : ℝ := 2 + 4 * (D.n * D.τ) / Δ with hB
   have hτ := D.τ_nonneg
   have hB0 : 0 < B := by positivity
   obtain ⟨n₁, hn₁⟩ := exists_nat_ge (16 * D.b * B)
-  refine ⟨max (max n₁ n₂) 1, fun n hn 𝔼 κ P _ _ _ _ Λ pos T S f u o Ω E₀ hne h hΩ c ↦ ?_⟩
+  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (Real.exp m)
+  refine ⟨max (max n₁ n₂) 1, fun n hn {𝔼 κ P W} _ _ _ _ _ {Λ pos T S f u o 𝒰 Sg Ω E₀} hne h hΩ
+    c ↦ ?_⟩
+  have hnm : Real.exp m ≤ n :=
+    hn₂.trans (by exact_mod_cast (le_max_right n₁ n₂).trans ((le_max_left _ _).trans hn))
   have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hbig : 16 * D.b * B ≤ n :=
@@ -198,8 +208,7 @@ theorem exists_isGapped_boxMatrix_posHeight (D : PlanarBounds) {Δ : ℝ} (hΔ :
   have hw0 : 0 ≤ w := by positivity
   have hsum : ∑ e, ‖cut (aboveHeight f (posHeight pos n c) e) Ω‖ ≤ w :=
     (Finset.sum_le_sum fun e _ ↦ by
-      simpa [aboveHeight] using htail n
-        ((le_max_right n₁ n₂).trans ((le_max_left _ _).trans hn)) h hΔ.le hΩ c e 0).trans
+      simpa [aboveHeight] using hΩ.norm_cut_posHeight_le hp hnm c e 0).trans
       (sum_exp_posHeight_le h.card_pos_le hn1 c (s + 1))
   have hwB : w * B ≤ ((n : ℝ) ^ s)⁻¹ := by
     calc _ = 16 * D.b * B * ((n : ℝ) ^ (2 * (s + 1)))⁻¹ := by rw [hw]; ring
@@ -211,16 +220,9 @@ theorem exists_isGapped_boxMatrix_posHeight (D : PlanarBounds) {Δ : ℝ} (hΔ :
   have hle1 : ((n : ℝ) ^ s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hn1')
   have hsplit : w * B = 2 * w + 4 * (D.n * D.τ * w) / Δ := by rw [hB]; ring
   have hpos : 0 ≤ 4 * (D.n * D.τ * w) / Δ := by positivity
-  have hT : IsSelfAdjoint (∑ p, T p) :=
-    isSelfAdjoint_sum (R := ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) _ fun p _ ↦ h.isSelfAdjoint p
-  obtain ⟨E₁, Φ, -, hΦ, hgap, hspan, hdist⟩ := exists_isGapped_boxMatrix_of_tails (R := 0)
-    (f := f) (M := posHeight pos n c)
-    (by rw [add_zero]; exact hT) h.mem h.norm_le hτ h.card_le
-    (fun ψ ↦ by simp) hΔ (by rw [add_zero]; exact hΩ) hsum (by linarith)
-    (by rw [← div_le_one hΔ]; linarith) (boxConfig fun e ↦ states f (posHeight pos n c e))
-    (h.range_boxConfig_states _)
-  rw [add_zero] at hgap hspan
-  exact ⟨E₁, Φ, hΦ, hgap, hspan, hdist.trans (hsplit.symm.le.trans hwB)⟩
+  obtain ⟨E₁, Φ, hΦ, hdist⟩ := hΩ.symmetry.exists_isInvariantGroundState_of_tails h hΔ hΩ.ground
+    (M := posHeight pos n c) hsum (by linarith) (by rw [← div_le_one hΔ]; linarith)
+  exact ⟨E₁, Φ, hΦ, hdist.trans (hsplit.symm.le.trans hwB)⟩
 
 end LocalCutoff
 

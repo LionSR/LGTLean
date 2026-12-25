@@ -3356,7 +3356,10 @@ fermionic projected entangled pair state (`Examples/{CompactGroupFermionPEPS,Sta
 `Gauge/ContractionSign.lean`, `States/PEPS/Fermionic/{TensorNetwork,Fermionization}.lean`); left are light matter
 (`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
 gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
-(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis; the area law is not.
+(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis. **For planar Hamiltonians with a local symmetry the area law follows from the gap on the invariant
+functions and exponentially small probabilities of large heights** (`Reduction/{PlanarSymmetry,GroundStateBoxOn}.lean`, `Net/InvariantFilter/`,
+`States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`); left are the second hypothesis from a bounded
+mean electric energy, which holds on a torus, and the instance of the gauge transformations of a compact group with matter.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group

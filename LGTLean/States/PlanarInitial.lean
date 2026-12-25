@@ -7,26 +7,31 @@ import LGTLean.Net.ProductTerms.ShiftTerms
 import LGTLean.Net.ProductTerms.SiteEntropy
 import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.States.PlanarAmplification
+import LGTLean.States.PlanarSymmetryCost
 
 /-!
 # A sub-volume law for planar Hamiltonians whose terms are sums of few products
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
-(`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite region `Λ`. **Let every term be a sum
-of at most `N` products of contractions of the links, with coefficients of at most `J`**
-(`ManyBody.HasSiteProducts`). Then the entropy of `Ω` on the links with positions in a rectangle of
-side `r` is at most `C r^(1 + e₀)` with `e₀ < 1`, and `C`, `e₀` depend on the bounds of the
-Hamiltonian, on `J`, `N` and `Δ` only (`LGT.LocalCutoff.exists_configEntropy_le_rpow`). There is no
-cutoff in the statement.
+Let `Ω` be a ground state of a planar Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links
+in a finite region `Λ`, invariant under a local symmetry, with a gap `Δ` **on the invariant
+functions** and with exponential tails of the heights (`LGT.LocalCutoff.IsPlanarGroundState`). **Let
+every term be a sum of at most `N` products of contractions of the links, with coefficients of at
+most `J`** (`ManyBody.HasSiteProducts`). Then the entropy of `Ω` on the links with positions in a
+rectangle of side `r` is at most `C r^(1 + e₀)` with `e₀ < 1`, and `C`, `e₀` depend on the bounds of
+the Hamiltonian and of the tails, on `J`, `N` and `Δ` only
+(`LGT.LocalCutoff.exists_configEntropy_le_rpow_of_groundState`). There is no cutoff in the
+statement. For a gap on all functions the tails are a theorem
+(`LGT.LocalCutoff.exists_configEntropy_le_rpow`).
 
 This is the initial bound of the area law. The number of products of a term is used here and nowhere
 else in the proof of the area law.
 
 *Proof.* With the heights cut off at `⌈log (n + d(e, c))⌉` the sub-volume law
-`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow` applies. Its constants depend on the entropy
-of a site, which is bounded by the partition function of its links
-(`LGT.SiteEntropy.regionEntropy_singleton_le`), and neither on the number of states of a site nor on
-the on-site energies. The entropy with the cutoff tends to that of `Ω` as `n` grows.
+`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap` applies. Its constants depend
+on the entropy of a site and on the cost of the symmetry on a rectangle. Both are bounded by the
+mean of a power of the heights (`LGTLean/States/PlanarSymmetryCost.lean`), the first with the
+partition function of the links of the site, and neither depends on the number of states of a site
+or on the on-site energies. The entropy with the cutoff tends to that of `Ω` as `n` grows.
 
 **Scope restriction (sub-volume law):** this is not an area law, since `1 + e₀ > 1`. The gap,
 uniform in the size of the region, is a hypothesis. See `docs/paper-gaps/area_law_subvolume.tex`.
@@ -75,20 +80,15 @@ def siteEnergy (pos : 𝔼 → ↥Λ) (s : 𝔼 → Finset κ) (u : 𝔼 → κ 
   ∑ e : {e // pos e = v}, u e ((groupState (fun e ↦ s e) pos v).symm a e)
 
 omit [Fintype P] in
-theorem siteTerm_eq (s : 𝔼 → Finset κ) (v : ↥Λ) :
-    siteTerm pos s u v = diagonal fun σ ↦ (siteEnergy pos s u v (σ v) : ℂ) := by
-  have h (σ : SiteConfig pos s) : ∑ e with pos e = v,
-      u e ((groupEquiv (fun e ↦ s e) pos).symm σ e) = siteEnergy pos s u v (σ v) := by
-    rw [siteEnergy, Finset.sum_subtype (p := fun e ↦ pos e = v) _ (by simp)]
-    refine Finset.sum_congr rfl fun ⟨e, he⟩ _ ↦ ?_
-    subst he
-    rfl
-  ext σ τ
-  rw [siteTerm, reindex_apply, submatrix_apply, diagonal_apply, diagonal_apply]
-  simp only [(groupEquiv (fun e ↦ s e) pos).symm.injective.eq_iff]
-  split_ifs
-  · exact congrArg _ (h σ)
-  · rfl
+omit [DecidableEq κ] in
+/-- The energy of the links at a site. -/
+theorem sum_energy_eq_siteEnergy (s : 𝔼 → Finset κ) (v : ↥Λ) (σ : SiteConfig pos s) :
+    ∑ e with pos e = v, u e ((groupEquiv (fun e ↦ s e) pos).symm σ e) =
+      siteEnergy pos s u v (σ v) := by
+  rw [siteEnergy, Finset.sum_subtype (p := fun e ↦ pos e = v) _ (by simp)]
+  refine Finset.sum_congr rfl fun ⟨e, he⟩ _ ↦ ?_
+  subst he
+  rfl
 
 namespace IsPlanarHamiltonian
 
@@ -114,59 +114,48 @@ theorem sum_exp_siteEnergy_le [Nonempty 𝔼] (s : 𝔼 → Finset κ) (v : ↥�
   · rw [Finset.prod_const, Finset.card_univ, Fintype.card_subtype]
     exact pow_le_pow_right₀ hZ (h.card_pos_le v)
 
-/-- A bound of the entropy of a site. -/
-theorem regionEntropy_site_le [Nonempty 𝔼] {s : 𝔼 → Finset κ} (ho : ∀ e, o ∈ s e) {δ E : ℝ}
-    (hδ : 0 ≤ δ) {Φ : EuclideanSpace ℂ (Config fun e ↦ s e)} (hΦ : ‖Φ‖ = 1)
-    (hgap : IsGapped (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E δ)
-    (hspan : groundSpace (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E =
-      Submodule.span ℂ {Φ}) (v : ↥Λ) :
-    regionEntropy (groupVector pos Φ) {v} ≤
-      2 * D.β * (D.degree * D.strength) + D.b * Real.log D.Z := by
+omit [DecidableEq κ] in
+/-- **The entropy of a site** is bounded by the mean of `(1 + f(k_e))^a` for the links there and by
+the partition function of these links. -/
+theorem regionEntropy_site_le [Nonempty 𝔼] {s : 𝔼 → Finset κ}
+    {Φ : EuclideanSpace ℂ (Config fun e ↦ ↥(s e))} (hΦ : ‖Φ‖ = 1) {μ : ℝ} (hμ0 : 0 ≤ μ)
+    (hμ : ∀ e, ∑ x, ‖Φ x‖ ^ 2 * (1 + (f (x e) : ℝ)) ^ D.a ≤ μ) (v : ↥Λ) :
+    regionEntropy (groupVector pos Φ) {v} ≤ D.β * (D.b * (D.c * μ)) + D.b * Real.log D.Z := by
   classical
-  obtain ⟨hΨ, heig, hpsd⟩ := gap_terms_of_isGapped (pos := pos) h.mem h.isSelfAdjoint s hΦ hgap
-    hspan (Ψ := groupVector pos Φ) rfl
-  let t : ↥Λ ⊕ P → Matrix (SiteConfig pos s) (SiteConfig pos s) ℂ :=
-    Sum.elim (siteTerm pos s u) (siteInteraction h.mem pos s).term
-  have hsum : ∑ i, t i = ∑ v, siteTerm pos s u v + ∑ p, (siteInteraction h.mem pos s).term p :=
-    Fintype.sum_sum_type _
-  have hP : (1 - vecMulVec (WithLp.ofLp (groupVector pos Φ))
-      (star (WithLp.ofLp (groupVector pos Φ)))).PosSemidef := by
-    have hP : IsStarProjection (vecMulVec (WithLp.ofLp (groupVector pos Φ))
-        (star (WithLp.ofLp (groupVector pos Φ)))) :=
-      Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΨ)
-    exact Matrix.nonneg_iff_posSemidef.1 hP.one_sub.nonneg
-  have hpos : ((∑ i, t i) - (E : ℂ) • 1).PosSemidef := by
-    rw [hsum]
-    have h1 := hpsd.add (hP.smul (show (0 : ℂ) ≤ (δ : ℂ) by exact_mod_cast hδ))
-    rwa [sub_add_cancel] at h1
-  have h1 := SiteEntropy.regionEntropy_singleton_le (h := t)
-    (S := Sum.elim (fun v ↦ {v}) (termPositions pos S)) (x := v) (E₀ := E) (i₀ := Sum.inl v)
-    (o := groupState (fun e ↦ s e) pos v fun e ↦ ⟨o, ho e⟩) (f := siteEnergy pos s u v)
-    (k := D.degree * D.strength) (by
-      rintro (w | p)
-      · exact siteTerm_mem s u w
-      · exact (siteInteraction h.mem pos s).mem p) hΨ
-    (by
-      apply WithLp.ofLp_injective 2
-      rw [hsum]
-      exact heig) hpos
-    (by simp only [siteEnergy, Equiv.symm_apply_apply, h.energy_vacuum, Finset.sum_const_zero])
-    (siteTerm_eq s v) (by
-      refine le_trans (le_of_eq ?_) (h.sum_norm_siteInteraction_le s v)
-      rw [Finset.sum_filter, Fintype.sum_sum_type, Finset.sum_filter]
-      rw [Finset.sum_eq_zero fun w _ ↦ ?_, zero_add]
-      · refine Finset.sum_congr rfl fun p _ ↦ ?_
-        simp only [Sum.elim_inr, ne_eq, reduceCtorEq, not_false_eq_true, and_true]
-        rfl
-      · refine ite_eq_right ?_
-        rintro ⟨h2, h3⟩
-        exact h3 (congrArg Sum.inl (Finset.mem_singleton.1 h2).symm)) D.β_nonneg
-  refine h1.trans (add_le_add le_rfl ?_)
-  rw [← Real.log_pow]
-  have : Nonempty (Fin (groupDim (fun e ↦ s e) pos v)) :=
-    ⟨groupState (fun e ↦ s e) pos v fun e ↦ ⟨o, ho e⟩⟩
-  exact Real.log_le_log (Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty)
-    (h.sum_exp_siteEnergy_le s v)
+  have hΨ : ‖groupVector pos Φ‖ = 1 := (norm_groupVector Φ).trans hΦ
+  refine (SiteEntropy.regionEntropy_singleton_le_mean hΨ (siteEnergy pos s u v) D.β).trans
+    (add_le_add (mul_le_mul_of_nonneg_left ?_ D.β_nonneg) ?_)
+  · calc ∑ σ, ‖groupVector pos Φ σ‖ ^ 2 * siteEnergy pos s u v (σ v)
+        = ∑ σ, ‖groupVector pos Φ σ‖ ^ 2 *
+            ∑ e with pos e = v, u e ((groupEquiv (fun e ↦ s e) pos).symm σ e) :=
+          Finset.sum_congr rfl fun σ _ ↦ by rw [sum_energy_eq_siteEnergy]
+      _ = ∑ x, ‖Φ x‖ ^ 2 * ∑ e with pos e = v, u e (x e) :=
+          (groupEquiv (fun e ↦ ↥(s e)) pos).symm.sum_comp fun x ↦
+            ‖Φ x‖ ^ 2 * ∑ e with pos e = v, u e (x e)
+      _ = ∑ e with pos e = v, ∑ x, ‖Φ x‖ ^ 2 * u e (x e) := by
+          simp only [Finset.mul_sum]
+          rw [Finset.sum_comm]
+      _ ≤ ∑ e with pos e = v, D.c * μ := Finset.sum_le_sum fun e _ ↦ by
+          refine le_trans ?_ (mul_le_mul_of_nonneg_left (hμ e) D.c_nonneg)
+          rw [Finset.mul_sum]
+          refine Finset.sum_le_sum fun x _ ↦ ?_
+          calc _ ≤ ‖Φ x‖ ^ 2 * (D.c * (1 + (f (x e) : ℝ)) ^ D.a) :=
+                mul_le_mul_of_nonneg_left (h.energy_le e _) (sq_nonneg _)
+            _ = _ := by ring
+      _ ≤ D.b * (D.c * μ) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+          exact mul_le_mul_of_nonneg_right (by exact_mod_cast h.card_pos_le v)
+            (mul_nonneg D.c_nonneg hμ0)
+  · obtain ⟨σ⟩ : Nonempty (SiteConfig pos s) := by
+      by_contra hcon
+      rw [not_nonempty_iff] at hcon
+      have : groupVector pos Φ = 0 := Subsingleton.elim _ _
+      rw [this, norm_zero] at hΨ
+      exact zero_ne_one hΨ
+    have : Nonempty (Fin (groupDim (fun e ↦ s e) pos v)) := ⟨σ v⟩
+    rw [← Real.log_pow]
+    exact Real.log_le_log (Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty)
+      (h.sum_exp_siteEnergy_le s v)
 
 /-! ### The terms by their supports -/
 
@@ -277,10 +266,11 @@ end Sites
 /-! ### Terms that act on no link -/
 
 /-- A multiple of the identity in the bounded operator is a shift of the energy. -/
-theorem _root_.LGT.FluxTail.IsGappedGroundState.sub_smul_one {X : Type*} {d : X → ℝ}
-    {T T' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ r : ℝ}
-    (hT : T = T' + (r : ℂ) • 1) (h : FluxTail.IsGappedGroundState d T Ω E₀ Δ) :
-    FluxTail.IsGappedGroundState d T' Ω (E₀ - r) Δ where
+theorem _root_.LGT.FluxTail.IsGappedGroundStateOn.sub_smul_one {X : Type*}
+    {K : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ} {T T' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)}
+    {E₀ Δ r : ℝ} (hT : T = T' + (r : ℂ) • 1) (h : IsGappedGroundStateOn K d T Ω E₀ Δ) :
+    IsGappedGroundStateOn K d T' Ω (E₀ - r) Δ where
+  mem := h.mem
   norm_eq_one := h.norm_eq_one
   eigen x := by
     have h1 := h.eigen x
@@ -288,8 +278,8 @@ theorem _root_.LGT.FluxTail.IsGappedGroundState.sub_smul_one {X : Type*} {d : X 
     change (d x : ℂ) * Ω x + (T' Ω x + (r : ℂ) * Ω x) = _ at h1
     push_cast
     linear_combination h1
-  gap y hy hy0 := by
-    have h1 := h.gap y hy hy0
+  gap y hyK hy hy0 := by
+    have h1 := h.gap y hyK hy hy0
     have h2 : (⟪y, T y⟫_ℂ).re = (⟪y, T' y⟫_ℂ).re + r * ‖y‖ ^ 2 := by
       rw [hT]
       change (⟪y, T' y + (r : ℂ) • y⟫_ℂ).re = _
@@ -325,15 +315,15 @@ theorem exists_eq_smul_one_of_mem_region_empty {𝔼 κ : Type*} {O : ConfigL2 �
   rw [h2]
   exact h1
 
-/-- **Terms that act on no link may be left out**, and the others may be numbered. -/
-theorem exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P : Type*} [Fintype 𝔼]
+/-- **Terms that act on no link may be left out**, and the others may be numbered: their sum differs
+by a multiple of the identity. -/
+theorem exists_nonempty_terms_sum {D : PlanarBounds} {𝔼 κ P : Type*} [Fintype 𝔼]
     [DecidableEq 𝔼] [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
     {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
-    {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ} (h : IsPlanarHamiltonian D pos T S f u o)
-    (hΩ : FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ) :
-    ∃ (m : ℕ) (g : Fin m → P) (E₁ : ℝ), (∀ i, (S (g i)).Nonempty) ∧
+    {o : κ} (h : IsPlanarHamiltonian D pos T S f u o) :
+    ∃ (k : ℕ) (g : Fin k → P) (r : ℝ), (∀ i, (S (g i)).Nonempty) ∧
       IsPlanarHamiltonian D pos (T ∘ g) (S ∘ g) f u o ∧
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ i, (T ∘ g) i) Ω E₁ Δ := by
+      ∑ p, T p = ∑ i, (T ∘ g) i + (r : ℂ) • 1 := by
   classical
   let e := (Fintype.equivFin {p // (S p).Nonempty}).symm
   let g : Fin (Fintype.card {p // (S p).Nonempty}) → P := fun i ↦ (e i).val
@@ -353,8 +343,7 @@ theorem exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P : Type*} 
       exact Finset.sum_subtype _ (by simp) T
     · rw [Finset.sum_congr rfl fun p hp ↦ hr p (Finset.mem_filter.1 hp).2, ← Finset.sum_smul,
         Complex.ofReal_sum]
-  refine ⟨_, g, E₀ - ∑ p with ¬(S p).Nonempty, r p, fun i ↦ (e i).property, ?_,
-    hΩ.sub_smul_one hsum⟩
+  refine ⟨_, g, ∑ p with ¬(S p).Nonempty, r p, fun i ↦ (e i).property, ?_, hsum⟩
   exact
     { mem := fun i ↦ h.mem _
       isSelfAdjoint := fun i ↦ h.isSelfAdjoint _
@@ -370,12 +359,160 @@ theorem exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P : Type*} 
       energy_le := h.energy_le
       sum_exp_le := h.sum_exp_le }
 
+/-- The terms that act on no link may be left out, for a ground state with a gap on all
+functions. -/
+theorem exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P : Type*} [Fintype 𝔼]
+    [DecidableEq 𝔼] [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
+    {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
+    {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ} (h : IsPlanarHamiltonian D pos T S f u o)
+    (hΩ : FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ) :
+    ∃ (k : ℕ) (g : Fin k → P) (E₁ : ℝ), (∀ i, (S (g i)).Nonempty) ∧
+      IsPlanarHamiltonian D pos (T ∘ g) (S ∘ g) f u o ∧
+      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ i, (T ∘ g) i) Ω E₁ Δ := by
+  obtain ⟨k, g, r, hS, h', hsum⟩ := exists_nonempty_terms_sum h
+  exact ⟨k, g, E₀ - r, hS, h',
+    isGappedGroundStateOn_top.1 ((isGappedGroundStateOn_top.2 hΩ).sub_smul_one hsum)⟩
+
+/-- The terms that act on no link may be left out, for an invariant ground state. -/
+theorem IsPlanarGroundState.exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P W : Type*}
+    [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P] [Fintype W] {Λ : Finset (ℤ × ℤ)}
+    {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ}
+    {u : 𝔼 → κ → ℝ} {o : κ} {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {p m : ℕ}
+    {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ} (hΩ : IsPlanarGroundState D pos T f u 𝒰 Sg p m Ω E₀ Δ)
+    (h : IsPlanarHamiltonian D pos T S f u o) :
+    ∃ (k : ℕ) (g : Fin k → P) (E₁ : ℝ), (∀ i, (S (g i)).Nonempty) ∧
+      IsPlanarHamiltonian D pos (T ∘ g) (S ∘ g) f u o ∧
+      IsPlanarGroundState D pos (T ∘ g) f u 𝒰 Sg p m Ω E₁ Δ := by
+  obtain ⟨k, g, r, hS, h', hsum⟩ := exists_nonempty_terms_sum h
+  have hU := hΩ.symmetry
+  exact ⟨k, g, E₀ - r, hS, h',
+    { symmetry :=
+        { eq_of_ne_zero := hU.eq_of_ne_zero
+          unitary := hU.unitary
+          star_mem := hU.star_mem
+          eq_one := hU.eq_one
+          commute := hU.commute
+          commute_term := fun w m hm i M ↦ hU.commute_term w m hm (g i) M
+          nonempty := hU.nonempty
+          edist_le := hU.edist_le
+          card_le := hU.card_le }
+      ground := hΩ.ground.sub_smul_one hsum
+      norm_cut_le := hΩ.norm_cut_le }⟩
+
 /-! ### The sub-volume law -/
 
-/-- **A sub-volume law for planar Hamiltonians without a cutoff.** For all bounds `D`, every `J`,
-`N` and every gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let `Ω`
-be a normalized ground state with a gap `Δ` on all states of a planar Hamiltonian with the bounds
-`D`, on links in any finite region `Λ`, whose terms are sums of at most
+/-- **A sub-volume law for planar Hamiltonians without a cutoff, from a gap on the invariant
+functions.** For all bounds `D`, every `J`, `N`, every gap `Δ > 0` and every threshold `m` of the
+tails there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let `Ω` be a ground state of
+a planar Hamiltonian with the bounds `D`, on links in any finite region `Λ`, that is invariant under
+a local symmetry, with the gap `Δ` on the invariant functions and with exponential tails of the
+heights (`LGT.LocalCutoff.IsPlanarGroundState`). Let the terms be sums of at most `N` products of
+contractions of the links with coefficients of at most `J`. For every set `A` of sites and every
+rectangle `Q` of side `r` far from the boundary of `A`, the entropy of `Ω` on the links with
+positions in `A ∩ Q` is at most `C r^(1 + e₀)`.
+
+**The gap `Δ` and the tails are hypotheses.** -/
+theorem exists_configEntropy_le_rpow_of_groundState (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ}
+    (hΔ : 0 < Δ) (m : ℕ) :
+    ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
+      ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
+        {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+        {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+        {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+        IsPlanarHamiltonian D pos T S f u o →
+        IsPlanarGroundState D pos T f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
+        (∀ p, HasSiteProducts (S p) (T p) J N) →
+        ∀ (A : Finset ↥Λ) (Q : IntRect), IsSafe Λ A (2 * D.R + 11) Q →
+          configEntropy Ω (sitesOver pos (rectRegion A Q)) ≤
+            ENNReal.ofReal (C * (Q.size : ℝ) ^ (1 + e₀)) := by
+  classical
+  have hΔ2 := half_pos hΔ
+  set J' := max J (D.degree * D.strength) + 1
+  set N' := D.degree * N + 1
+  have hJ' : 0 < J' := by
+    have : 0 ≤ D.degree * D.strength := mul_nonneg (Nat.cast_nonneg _) D.strength_pos.le
+    positivity
+  -- the moment of the heights, the entropy of a site and the cost of the symmetry
+  set μ := D.moment m
+  have hμ0 : 0 ≤ μ := D.moment_nonneg m
+  set s₀ : ℝ := max 0 (D.β * (D.b * (D.c * μ)) + D.b * Real.log D.Z)
+  have hs₀ : 0 ≤ s₀ := le_max_left _ _
+  set L : ℝ := D.b * (2 * D.supportCard * 48) * (D.logStates * μ) with hLdef
+  have hL : 0 ≤ L := by have := D.logStates_nonneg; positivity
+  obtain ⟨he0, he1⟩ := SubvolumeLaw.exponent_pos_and_lt_one D.R N' J' (Δ / 2)
+  obtain ⟨hc0, hc1⟩ := SubvolumeLaw.constant_le D.R N' hJ'.le hΔ2 hs₀ hL
+  set C := SubvolumeLaw.constant D.R N' J' (Δ / 2) 1 0 * (1 + s₀ + L)
+  have hC : 0 ≤ C := by positivity
+  obtain ⟨n₀, H⟩ := exists_isInvariantGroundState_entropy D hΔ (s := D.a + 1) (p := D.tailPower)
+    (by unfold PlanarBounds.tailPower; omega) m
+  refine ⟨C + 1, SubvolumeLaw.exponent D.R N' J' (Δ / 2), by positivity, he0, he1,
+    fun {𝔼 κ P₀} _ _ _ _ {Λ pos T₀ S₀ f u o W} _ {𝒰 Sg Ω E₀} h₀ hΩ₀ hprod₀ A Q hQ ↦ ?_⟩
+  have hΩ1 := hΩ₀.ground.norm_eq_one
+  rcases isEmpty_or_nonempty 𝔼 with hE | hne
+  · rw [Finset.eq_empty_of_isEmpty (sitesOver pos _), configEntropy_empty hΩ1]
+    exact zero_le
+  obtain ⟨k, g, E₁, hS, h, hΩ⟩ := hΩ₀.exists_nonempty_terms h₀
+  set T := T₀ ∘ g
+  set S := S₀ ∘ g
+  have hprod : ∀ p, HasSiteProducts (S p) (T p) J N := fun p ↦ hprod₀ (g p)
+  -- a scale at which the region is small
+  set n := max (max n₀ m) (max (extent Λ) 1)
+  have hn1 : 1 ≤ n := (le_max_right _ _).trans (le_max_right _ _)
+  obtain ⟨e₁⟩ := id hne
+  set c := (pos e₁).val
+  have hdist (e : 𝔼) : supDist (pos e).val c ≤ n :=
+    (supDist_le_extent (pos e) (pos e₁)).trans ((le_max_left _ _).trans (le_max_right _ _))
+  obtain ⟨E, Φ, hΦ, hd, Htr⟩ := H n ((le_max_left _ _).trans (le_max_left _ _)) hne h hΩ c
+  set s : 𝔼 → Finset κ := fun e ↦ states f (posHeight pos n c e) with hs
+  have hμ (e : 𝔼) : ∑ x, ‖Φ x‖ ^ 2 * (1 + (f (x e) : ℝ)) ^ D.a ≤ μ := by
+    refine sum_mul_one_add_height_pow_le D hn1 ((le_max_right _ _).trans (le_max_left _ _))
+      (fun M hM ↦ (hΩ.norm_cut_le e M hM).trans ?_) (fun l hl ↦ ?_) hΦ.norm_eq_one hd
+    · rw [Real.exp_le_exp]
+      have h1 : (1 : ℝ) ≤ D.tailPower := by
+        exact_mod_cast (by unfold PlanarBounds.tailPower; omega : 1 ≤ D.tailPower)
+      nlinarith [(Nat.cast_nonneg M : (0 : ℝ) ≤ M)]
+    · have h1 := posHeight_le_two_mul hn1 (hdist e)
+      exact (h.mem_states.1 hl).trans (by exact_mod_cast h1)
+  have hG := h.gap_terms hΩ.symmetry hΦ
+  have hham := h.hamiltonian_rangeInteraction hS s
+  have hpin (Q' : IntRect) (hQ' : IsSafe Λ A (2 * D.R + 11) Q') : Entropy.HasInvariantPins
+      ((hΩ.symmetry.boxSymmetry (posHeight pos n c)).group pos).toOnsite (groupVector pos Φ)
+        (rectRegion A Q') (L * Q'.size) := by
+    refine (h.hasInvariantPins hΩ.symmetry hΦ.isInvariantVector hμ0 hμ _).mono ?_
+    have h1 : ((edgeBoundary (planeDomainGraph Λ) (rectRegion A Q')).card : ℝ) ≤
+        48 * Q'.size := by
+      exact_mod_cast TNLean.PEPS.AreaLaw.card_edgeBoundary_rectRegion_le_of_disjoint Λ A Q'
+        (Finset.disjoint_left.2 fun x hx hx' ↦ by
+          obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hx'
+          obtain ⟨e, he, hz⟩ := Finset.mem_biUnion.1 hz
+          have h2 := hQ' e he z (Sym2.mem_toFinset.1 hz) _ hx
+          simp [supDist] at h2)
+    have h2 : 0 ≤ D.logStates * μ := mul_nonneg D.logStates_nonneg hμ0
+    calc _ ≤ D.b * (2 * D.supportCard * (48 * (Q'.size : ℝ))) * (D.logStates * μ) := by gcongr
+      _ = _ := by rw [hLdef]; ring
+  have h1 := SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap hΔ2 (by omega)
+    (h.rangeInteraction s) (h.hasProductTerms_rangeInteraction hprod s) hG.norm_eq_one
+    hG.isInvariantVector (E₀ := E) (by rw [hham]; exact hG.eigen) (by rw [hham]; exact hG.gap) hL
+    hpin hs₀ (fun x ↦ (h.regionEntropy_site_le hΦ.norm_eq_one hμ0 hμ x).trans (le_max_right _ _)) hQ
+  have hr : (1 : ℝ) ≤ (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) :=
+    Real.one_le_rpow (by exact_mod_cast Q.one_le_size) (by linarith)
+  refine configEntropy_le_of_eventually hΩ1 ?_
+  filter_upwards [eventually_ge_atTop s] with s' hs'
+  have h2 := (abs_le.1 (Htr (sitesOver pos (rectRegion A Q)) (fun e _ ↦ hdist e) s' hs').1).2
+  rw [← regionEntropy_groupVector Φ] at h2
+  have h3 : ((n : ℝ) ^ (D.a + 1))⁻¹ ≤ 1 :=
+    inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
+  have h4 := mul_le_mul_of_nonneg_right hc1 (zero_le_one.trans hr)
+  have h5 : (C + 1) * (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) =
+      C * (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) +
+        (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) := by ring
+  rw [h5]
+  linarith
+
+/-- **A sub-volume law for planar Hamiltonians without a cutoff, from a gap on all functions.** For
+all bounds `D`, every `J`, `N` and every gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the
+following property. Let `Ω` be a normalized ground state with a gap `Δ` on all states of a planar
+Hamiltonian with the bounds `D`, on links in any finite region `Λ`, whose terms are sums of at most
 `N` products of contractions of the links with coefficients of at most `J`. For every set `A` of
 sites and every rectangle `Q` of side `r` far from the boundary of `A`, the entropy of `Ω` on the
 links with positions in `A ∩ Q` is at most `C r^(1 + e₀)`.
@@ -393,66 +530,9 @@ theorem exists_configEntropy_le_rpow (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ 
           configEntropy Ω (sitesOver pos (rectRegion A Q)) ≤
             ENNReal.ofReal (C * (Q.size : ℝ) ^ (1 + e₀)) := by
   classical
-  have hΔ2 := half_pos hΔ
-  set J' := max J (D.degree * D.strength) + 1
-  set N' := D.degree * N + 1
-  have hJ' : 0 < J' := by
-    have : 0 ≤ D.degree * D.strength := mul_nonneg (Nat.cast_nonneg _) D.strength_pos.le
-    positivity
-  set s₀ : ℝ := max 0 (2 * D.β * (D.degree * D.strength) + D.b * Real.log D.Z)
-  have hs₀ : 0 ≤ s₀ := le_max_left _ _
-  obtain ⟨he0, he1⟩ := SubvolumeLaw.exponent_pos_and_lt_one D.R N' J' (Δ / 2)
-  obtain ⟨hc0, hc1⟩ := SubvolumeLaw.constant_le D.R N' hJ'.le hΔ2 hs₀ le_rfl
-  rw [add_zero] at hc1
-  set C := SubvolumeLaw.constant D.R N' J' (Δ / 2) 1 0 * (1 + s₀)
-  have hC : 0 ≤ C := by positivity
-  obtain ⟨n₀, H⟩ := exists_abs_regionEntropy_posHeight_sub_le D hΔ 1
-  refine ⟨C + 1, SubvolumeLaw.exponent D.R N' J' (Δ / 2), by positivity, he0, he1,
-    fun {𝔼 κ P₀} _ _ _ {Λ pos T₀ S₀ f u o Ω E₀} h₀ hΩ₀ hprod₀ A Q hQ ↦ ?_⟩
-  rcases isEmpty_or_nonempty 𝔼 with hE | hne
-  · rw [Finset.eq_empty_of_isEmpty (sitesOver pos _), configEntropy_empty hΩ₀.norm_eq_one]
-    exact zero_le
-  obtain ⟨m, g, E₁, hS, h, hΩ⟩ := exists_nonempty_terms h₀ hΩ₀
-  set T := T₀ ∘ g
-  set S := S₀ ∘ g
-  have hprod : ∀ p, HasSiteProducts (S p) (T p) J N := fun p ↦ hprod₀ (g p)
-  -- a scale at which the cutoff contains the state `o` and the region is small
-  obtain ⟨n₁, hn₁⟩ := exists_nat_ge (Real.exp (f o))
-  set n := max (max n₀ n₁) (max (extent Λ) 1)
-  have hn1 : 1 ≤ n := (le_max_right _ _).trans (le_max_right _ _)
-  obtain ⟨e₁⟩ := id hne
-  set c := (pos e₁).val
-  obtain ⟨E, Φ, hΦ, hgap, hspan, -, Htr⟩ := H n ((le_max_left _ _).trans (le_max_left _ _)) hne h
-    hΩ c
-  set s : 𝔼 → Finset κ := fun e ↦ states f (posHeight pos n c e) with hs
-  have ho : ∀ e, o ∈ s e := fun e ↦ h.mem_states.2 (le_posHeight (hn₁.trans (by
-    exact_mod_cast (le_max_right n₀ n₁).trans (le_max_left _ _))) c e)
-  obtain ⟨hΨ, -, -⟩ := gap_terms_of_isGapped (pos := pos) h.mem h.isSelfAdjoint s hΦ hgap
-    hspan (Ψ := groupVector pos Φ) rfl
-  have hham : (h.rangeInteraction s).hamiltonian =
-      reindex (groupEquiv (fun e ↦ s e) pos) (groupEquiv (fun e ↦ s e) pos)
-        (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) := by
-    rw [h.hamiltonian_rangeInteraction hS, sum_terms_eq_boxMatrix]
-  have h1 := SubvolumeLaw.regionEntropy_le_constant_mul_rpow hΔ2 (by omega)
-    (h.rangeInteraction s) (h.hasProductTerms_rangeInteraction hprod s) hΨ (E₀ := E)
-    (by rw [hham]; exact (isGapped_reindex_iff _).2 hgap)
-    (by rw [hham]; exact groundSpace_reindex_eq_span _ hspan) hs₀
-    (fun x ↦ (h.regionEntropy_site_le ho hΔ2.le hΦ hgap hspan x).trans (le_max_right _ _)) hQ
-  have hr : (1 : ℝ) ≤ (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) :=
-    Real.one_le_rpow (by exact_mod_cast Q.one_le_size) (by linarith)
-  refine configEntropy_le_of_eventually hΩ.norm_eq_one ?_
-  filter_upwards [eventually_ge_atTop s] with s' hs'
-  have h2 := (abs_le.1 (Htr (sitesOver pos (rectRegion A Q)) (fun e _ ↦
-    (supDist_le_extent (pos e) (pos e₁)).trans ((le_max_left _ _).trans (le_max_right _ _)))
-      s' hs').1).2
-  rw [← regionEntropy_groupVector Φ] at h2
-  have h3 : ((n : ℝ) ^ 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
-  have h4 := mul_le_mul_of_nonneg_right hc1 (zero_le_one.trans hr)
-  have h5 : (C + 1) * (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) =
-      C * (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) +
-        (Q.size : ℝ) ^ (1 + SubvolumeLaw.exponent D.R N' J' (Δ / 2)) := by ring
-  rw [h5]
-  linarith
+  obtain ⟨m, Hm⟩ := exists_isPlanarGroundState D D.tailPower
+  obtain ⟨C, e₀, hC, h0, h1, H⟩ := exists_configEntropy_le_rpow_of_groundState D J N hΔ m
+  exact ⟨C, e₀, hC, h0, h1, fun h hΩ hprod A Q hQ ↦ H h (Hm h hΔ.le hΩ) hprod A Q hQ⟩
 
 end LocalCutoff
 

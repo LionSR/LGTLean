@@ -27,7 +27,7 @@ the theorem, the amplification from (Amp\*) (`LGT.LocalCutoff.exists_amplificati
 `LGT.LocalCutoff.exists_configEntropy_le_of_initial` for the entropy of `Ω` itself). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
-`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped` and `LGT.LocalCutoff.exists_scan_vector`.
+`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints` and `LGT.LocalCutoff.exists_scan_vector`.
 
 In TNLean the scan is called once for each of the two: `sourceTarget_selected_actualCharge_rough_comparison_explicit` by
 the bootstrap, `sourceTarget_selected_actualCharge_sharp_comparison_explicit` by the collar bound. Both use the same

@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Steps 1, 2 and 3 of the order are proved in Lean, as statements on matrices and vectors that do not mention the Gauss law; the area law from a physical gap is not proved. The question: the area law and the
+**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. Not yet in Lean: the corollary for a compact group with matter from the physical gap and (M), and everything on PEPS (steps 11 and 12). The arguments of this file are paper arguments, unrefereed, unless a declaration is named. The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -143,7 +143,7 @@ QICLean's proofs (`ManyBody/Entropy/Filter/{Optimizer,Stationarity,Maximizer,Cha
 
 For a gauge theory `c(σ)` consists of the states of the links that only the vertices inside of `X` act on, and of the heights of the other links of `X`. So the cost is at most `Σ_e ⟨log N(f_e)⟩`, the sum over the links of `X` at its boundary, with `N(m)` the number of states of a link with height `m`. This is of the order of the boundary by (M).
 
-Not proved in Lean: this last step, for a gauge theory, with the cutoff.
+The last step is proved in Lean for planar Hamiltonians (`States/PlanarSymmetryCost.lean`): `LGT.LocalCutoff.IsPlanarHamiltonian.hasInvariantPins`, with the mean of `(1 + f)^a` bounded by the tails (`LGT.LocalCutoff.sum_mul_one_add_height_pow_le`).
 
 ## The reset
 
@@ -157,6 +157,16 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 
 ## The general theorem
 
+**Proved in Lean** (`States/PlanarAreaLaw.lean`): `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`. Hypotheses:
+
+- a planar Hamiltonian `Σ_e u_e + Σ_p T_p` (`IsPlanarHamiltonian`, unchanged), on a finite connected region, with terms that are sums of at most `N` products;
+- a local symmetry (`IsPlanarSymmetry`): for every `w` a set of products `⊗_e m_e` of matrices, closed under the adjoint, that preserve the height and the energy of a link, are unitary at bounded height, act on the links of `w` only, commute for different `w`, and commute with all `T_p`;
+- `Ω` is a normalized invariant eigenvector with the gap `Δ` **on the invariant functions** (`IsGappedGroundStateOn`);
+- tails: `‖1_{f(k_e) > M} Ω‖ ≤ e^{-p M}` for `M ≥ m`, with `p = 8 a + 422` (`IsPlanarGroundState`).
+
+Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and `N`. No energy of a function that is not invariant occurs, neither as a hypothesis nor in `C`. For a gap on all functions the tails are a theorem (`exists_isPlanarGroundState`), and the previous theorem is a corollary; there is one proof. The tails follow from the physical gap and (M) at a small rate ("The cutoff"); the rate `p` is then reached with the height `⌊f/k⌋`. This last step is not yet in Lean.
+
+
 *Data.* A planar Hamiltonian as in `LGT.LocalCutoff.IsPlanarHamiltonian`, `HasSiteProducts` for its terms, and unitary operators `Θ_v(g)`, products over sites near the position `v`, that commute for different `v`, are closed under the adjoint, and commute with the terms and with the heights.
 
 *Hypotheses.* `Ω` is normalized, `H Ω = E₀ Ω`, `Θ_v(g) Ω = Ω`; `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for the finitely supported `y ⟂ Ω` with `Θ_v(g) y = y`; and (M) with the constant `ε`. For a nonabelian group also a bound of the dimension of the representations of a site by the exponential of its height.
@@ -169,6 +179,6 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
    The cost for a local symmetry: **done** at the abstract level.
-4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
+4. The assembly for the area law: **done** for planar Hamiltonians with tails as a hypothesis. Next the tails from (M), and the instances. Then PEPS (steps 11 and 12).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.

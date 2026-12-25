@@ -10,8 +10,9 @@ import LGTLean.States.PlanarConstraints
 /-!
 # The amplification for a planar Hamiltonian without a cutoff
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
-(`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite connected region `Λ`. **The
+Let `Ω` be a ground state of a planar Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links
+in a finite connected region `Λ`, invariant under a local symmetry, with a gap `Δ` on the invariant
+functions and with exponential tails of the heights (`LGT.LocalCutoff.IsPlanarGroundState`). **The
 normalized restriction of `Ω` to every large box satisfies the amplification bound of the area law**
 (`LGT.LocalCutoff.exists_amplification`), for every set of sites of `Λ`, with a threshold that
 depends on the bounds of the Hamiltonian, on `Δ` and on the input constant only.
@@ -19,7 +20,7 @@ depends on the bounds of the Hamiltonian, on `Δ` and on the input constant only
 *Proof.* Let `T` be a region at the scale `n` and `c` a point of `T`. The ground state `Φ_n` of the
 Hamiltonian with the heights cut off at `⌈log (n + d(e, c))⌉` has the same mutual information as `Ω`
 up to `n^{-101}`, for regions within distance `n` of `c`
-(`LGT.LocalCutoff.exists_abs_regionEntropy_posHeight_sub_le`). It has positive constraints with a
+(`LGT.LocalCutoff.exists_isInvariantGroundState_entropy`). It has positive constraints with a
 gap that does not depend on `n`, at the power `2 · 10⁶`. A site near the region has a power of
 `log n` of them, the logarithm of the number of its states is a power of `log n`, and the number of
 the constraints of a site grows at most as the square of the distance. The spectrum of `Φ_n` at the
@@ -136,15 +137,6 @@ theorem supDist_le_of_mem_graphNeighborhood_collar {A : Finset ↥Λ} {T : Finse
   omega
 
 end Region
-
-/-- A smaller gap: `γ (1 - |Ψ⟩⟨Ψ|) ≤ γ' (1 - |Ψ⟩⟨Ψ|)` for `γ ≤ γ'`. -/
-theorem smul_groundComplement_mono {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {Ψ : EuclideanSpace ℂ ι} (hΨ : ‖Ψ‖ = 1) {γ γ' : ℝ} (h : γ ≤ γ') :
-    (γ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) ≤
-      (γ' : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) := by
-  have hP : IsStarProjection (vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) :=
-    Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΨ)
-  exact smul_le_smul_of_nonneg_right (by exact_mod_cast h) hP.one_sub.nonneg
 
 /-- A square is at most a constant times a stretched exponential. -/
 theorem mul_add_one_sq_le {θ α d m : ℝ} (hθ : 0 < θ) (hα : 0 < α) (hd : 0 ≤ d) (hm : 0 ≤ m) :
@@ -275,26 +267,29 @@ end Planar
 /-! ### The amplification -/
 
 /-- **The amplification for a planar Hamiltonian without a cutoff.** For all bounds `D`, every
-`Δ > 0` and every `C₀` there is `N` with the following property. Let `Ω` be a normalized ground
-state with a gap `Δ` on all states of a planar Hamiltonian with the bounds `D`, on links in any
-finite connected region `Λ`. Let `s'` be a box that contains all states with heights of at most
+`Δ > 0`, every threshold `m` of the tails and every `C₀` there is `N` with the following property.
+Let `Ω` be a ground state as in `LGT.LocalCutoff.IsPlanarGroundState`, with a gap `Δ` on the
+invariant functions, of a planar Hamiltonian with the bounds `D`, on links in any finite connected
+region `Λ`. Let `s'` be a box that contains all states with heights of at most
 `sufficientHeight Λ`, with a weight of at most `1/4` outside. Then the normalized restriction of `Ω`
 to `s'`, on the sites of `Λ`, satisfies for every set `A` of sites the amplification bound with the
 input constant `C₀`, the constant `1` and the threshold `N`.
 
 **The gap is a hypothesis.** -/
-theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ : ℝ) :
+theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ) (C₀ : ℝ) :
     ∃ N : ℕ, ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
       {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → (planeDomainGraph Λ).Preconnected → (∀ p, (S p).Nonempty) →
       IsPlanarHamiltonian D pos T S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      IsPlanarGroundState D pos T f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
       ∀ s' : 𝔼 → Finset κ, (∀ e, states f (sufficientHeight Λ) ⊆ s' e) →
         ‖cut (Set.range (boxConfig s'))ᶜ Ω‖ ≤ 1 / 2 →
       ∀ A : Finset ↥Λ, Amplification (groupVector pos (boxState Ω s')) A C₀ 1 N := by
   classical
-  obtain ⟨n₀, HT⟩ := exists_abs_regionEntropy_posHeight_sub_le D hΔ 101
+  obtain ⟨n₀, HT⟩ := exists_isInvariantGroundState_entropy D hΔ (s := 101) (p := D.tailPower)
+    (by unfold PlanarBounds.tailPower; omega) m
   set J := D.strength
   have hJ0 : 0 < J := D.strength_pos
   have hΔ2 : 0 < Δ / 2 := half_pos hΔ
@@ -302,17 +297,12 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
   have hα : 0 < constraintExponent := by rw [constraintExponent_eq]; norm_num
   have hα1 : constraintExponent ≤ 1 := by rw [constraintExponent_eq]; norm_num
   -- the constants of the constraints
-  set G₀ := Δ / 2 / SpectralFilter.positiveNormalization constraintPower (Δ / 2 / 2) J
-  set G := min G₀ 1
-  have hG : 0 < G :=
-    lt_min (div_pos hΔ2 (SpectralFilter.positiveNormalization_pos _ _ _)) one_pos
-  set C := SpectralFilter.positiveConstraintLocalityConst constraintPower (Δ / 2) J
-    (localizationPrefactor D.R 2 2) (1 / 2)
-  have hC : 0 ≤ C := SpectralFilter.positiveConstraintLocalityConst_nonneg _ _ _ _ _
-  set c₁ := SpectralFilter.positiveConstraintLocalityRate constraintPower (Δ / 2)
-    (localizationVelocity D.R D.supportCard (D.degree * J)) (1 / 2)
-  have hc₁ : 0 < c₁ := SpectralFilter.positiveConstraintLocalityRate_pos hp hΔ2
-    (localizationVelocity_pos _ _ _) one_half_pos
+  set G := D.constraintGap constraintPower (Δ / 2)
+  have hG : 0 < G := D.constraintGap_pos _ hΔ2
+  set C := D.constraintConst constraintPower (Δ / 2)
+  have hC : 0 ≤ C := D.constraintConst_nonneg _ _
+  set c₁ := D.constraintRate constraintPower (Δ / 2)
+  have hc₁ : 0 < c₁ := D.constraintRate_pos hp hΔ2
   obtain ⟨a, v₁, γ, ha, hv₁, hγ, hAmp⟩ := exists_amplificationAt hC hc₁ hα hα1
   -- the data at the scale `n`
   set B := D.countConst 3
@@ -342,8 +332,8 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
     101).and (eventually_tail_le hϑ D.polyLog_tailBound (2 * (4 * (101 + 2))))).and
       ((((PolyLog.const hN 25).add hN ((PolyLog.const hN 240).mul hd)).eventually_le_rpow hN
         one_pos).and (eventually_ge_atTop (max n₀ (max 2 D.R)))))
-  refine ⟨N, fun {𝔼 κ P} _ _ _ _ {Λ pos T' S' f u o Ω E₀} hne hΛ hS h hΩ s' hs' hcut A n hn T hdiam
-    hT hclear hcard hX hY hS₀ hI ↦ ?_⟩
+  refine ⟨N, fun {𝔼 κ P} _ _ _ _ {Λ pos T' S' f u o W} _ {𝒰 Sg Ω E₀} hne hΛ hS h hΩ s' hs' hcut A n
+    hn T hdiam hT hclear hcard hX hY hS₀ hI ↦ ?_⟩
   obtain ⟨⟨hscale, htail⟩, hout, hn01⟩ := hNall n hn
   have hn2 : 2 ≤ n := (le_max_left _ _).trans ((le_max_right _ _).trans hn01)
   have hnR' : D.R ≤ n := (le_max_right _ _).trans ((le_max_right _ _).trans hn01)
@@ -357,7 +347,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
     have hJ0 : J' = ∅ := Finset.eq_empty_of_forall_notMem fun y hy ↦
       Finset.disjoint_left.1 hJ' hy (subset_graphNeighborhood (Finset.mem_univ y))
     rw [hJ0, regionMutualInformation, Finset.union_empty, regionEntropy_empty _ _
-      ((norm_groupVector _).trans (norm_boxState hΩ.norm_eq_one hcut))]
+      ((norm_groupVector _).trans (norm_boxState hΩ.ground.norm_eq_one hcut))]
     have : (0 : ℝ) ≤ 1 * ((n : ℝ) ^ 100)⁻¹ := by positivity
     linarith
   -- a point of `T` and the truncated ground state
@@ -365,20 +355,20 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
   obtain ⟨hx₀A, hx₀T⟩ := Finset.mem_filter.1 hx₀
   set c := x₀.val with hc
   set s : 𝔼 → Finset κ := fun e ↦ states f (posHeight pos n c e) with hs
-  obtain ⟨E, Φ, hΦ, hgap, hspan, -, Htr⟩ := HT n ((le_max_left _ _).trans hn01) hne h hΩ c
+  obtain ⟨E, Φ, hΦ, -, Htr⟩ := HT n ((le_max_left _ _).trans hn01) hne h hΩ c
   have hss' : ∀ e, s e ⊆ s' e := fun e ↦
     (h.states_mono (posHeight_le_sufficientHeight hn1 (by omega) hsmall x₀ e)).trans (hs' e)
-  obtain ⟨ι, _, an, K, hK, hKgap, hKtail, hKcount⟩ := h.exists_constraints_of_isGapped hS hΔ2 hp
-    (by norm_num : (0 : ℝ) ≤ 3) hn1 c (s := s) (fun e l hl ↦ h.mem_states.1 hl) hΦ hgap hspan
+  obtain ⟨ι, _, an, K, hK, hKgap, hKtail, hKcount⟩ := h.exists_constraints hΩ.symmetry hS hΔ2 hp
+    (by norm_num : (0 : ℝ) ≤ 3) hn1 c (fun e l hl ↦ h.mem_states.1 hl) hΦ
   set Ψ : EuclideanSpace ℂ (SiteConfig pos s) := groupVector pos Φ with hΨ
-  have hΨ1 : ‖Ψ‖ = 1 := (norm_groupVector _).trans hΦ
+  have hΨ1 : ‖Ψ‖ = 1 := (norm_groupVector _).trans hΦ.norm_eq_one
   let F : ConstraintFamily (q := groupDim (fun e ↦ s e) pos) Ψ ι G C c₁ constraintExponent :=
     { anchor := an
       term := K
       nonneg := fun i ↦ (hK i).1
       le_one := fun i ↦ (hK i).2.1
       mulVec_eq_zero := fun i ↦ (hK i).2.2
-      gap := (smul_groundComplement_mono hΨ1 (min_le_left _ _)).trans hKgap
+      gap := hKgap
       tail := hKtail }
   set X := target A T with hXdef
   set S₀ := collar A T n with hS₀def
@@ -433,7 +423,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
     have h1 := hKcount x y hy hx
     exact le_trans (le_of_eq (by rw [ConstraintFamily.count])) h1
   have hmain := hAmp _ _ ι G Ψ hΨ1 F X S₀ hXS 101 n r t ((n : ℝ) ^ ((3 : ℝ) / 5)) (μ n) (ν n)
-    (10 * d n) hn2 (min_le_right _ _) ht (by positivity) (hμ1 n)
+    (10 * d n) hn2 (D.constraintGap_le_one _ _) ht (by positivity) (hμ1 n)
     (hν1 n) ?_ ?_ ?_ ?_ b1 b2 b3 X' hX' J' hJ'
   · -- back to `Ω`
     have hdisj' : Disjoint X' J' := (hJ'.mono_right
@@ -479,7 +469,7 @@ theorem exists_amplification (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ 
       simp only [Finset.mem_insert, Finset.mem_singleton] at hZ
       rcases hZ with rfl | rfl | rfl
       exacts [hX, hY, hS₀]
-    refine (h.surprisalTail_groupVector_le s hΔ2 hΦ hgap hspan Z (hd0 n) (fun p hp v hv ↦ ?_)
+    refine (h.surprisalTail_groupVector_le hΩ.symmetry hΔ2 hΦ Z (hd0 n) (fun p hp v hv ↦ ?_)
       (by positivity)).trans (le_trans ?_ (htail _ hZb))
     · obtain ⟨y, hyZ, h2⟩ := h.exists_supDist_le_of_mem_crossingTerms hp hv
       have h3 := hS₀c y (hZS hyZ)

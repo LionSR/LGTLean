@@ -229,6 +229,61 @@ theorem re_inner_boxMatrix (v : EuclideanSpace ℂ I) :
   rw [RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.re_ofReal_mul, Complex.ofReal_re,
     Complex.normSq_eq_norm_sq]
 
+/-- **The restriction of an eigenvector to a box as a trial state.** Let `Ω` be a normalized
+eigenvector of `H = d + T` on `ℓ²(X)` with the eigenvalue `E₀`. Let the weight of `Ω` outside a
+finite box `B` be at most `η²`, `η ≤ 1/2`, and let `‖1_B T 1_{Bᶜ} Ω‖ ≤ ρ`. The normalized
+restriction `φ` of `Ω` to the box satisfies `‖H_B φ - E₀ φ‖ ≤ 2 ρ` and `‖Ω - φ‖ ≤ 2 η`. -/
+theorem exists_trial_state_of_crossing {Ω : ℓ²(X, ℂ)} {E₀ : ℝ} (hΩ : ‖Ω‖ = 1)
+    (heigen : ∀ x, d x * Ω x + T Ω x = E₀ * Ω x) {η ρ : ℝ}
+    (hη : ‖cut (Set.range e)ᶜ Ω‖ ≤ η) (hη2 : η ≤ 1 / 2)
+    (hρ : ‖cut (Set.range e) (T (cut (Set.range e)ᶜ Ω))‖ ≤ ρ) :
+    ∃ (c : ℂ) (φ : EuclideanSpace ℂ I), c ≠ 0 ∧ φ = c • boxRestr e Ω ∧ ‖φ‖ = 1 ∧
+      ‖toEuclideanLin (boxMatrix e d T) φ - (E₀ : ℂ) • φ‖ ≤ 2 * ρ ∧
+      ‖Ω - boxIncl e φ‖ ≤ 2 * η := by
+  have hρ0 : 0 ≤ ρ := (norm_nonneg _).trans hρ
+  set ψ : EuclideanSpace ℂ I := boxRestr e Ω with hψ
+  have hJψ : boxIncl e ψ = cut (Set.range e) Ω := boxIncl_boxRestr e Ω
+  have hsub : Ω - boxIncl e ψ = cut (Set.range e)ᶜ Ω := by rw [hJψ, sub_cut_apply]
+  -- the norm of the trial state
+  have hn : 1 / 2 ≤ ‖ψ‖ := by
+    have h1 := norm_sub_norm_le Ω (boxIncl e ψ)
+    rw [hsub, hΩ, (boxIncl e).norm_map] at h1
+    linarith
+  have hn0 : 0 < ‖ψ‖ := by linarith
+  have hψ0 : ψ ≠ 0 := norm_pos_iff.1 hn0
+  set φ : EuclideanSpace ℂ I := (‖ψ‖ : ℂ)⁻¹ • ψ with hφ
+  have hφ1 : ‖φ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) hψ0
+  -- the residual
+  have hres0 : toEuclideanLin (boxMatrix e d T) ψ - (E₀ : ℂ) • ψ =
+      -boxRestr e (T (cut (Set.range e)ᶜ Ω)) := by
+    ext i
+    have h2 : T (boxIncl e ψ) = T Ω - T (cut (Set.range e)ᶜ Ω) := by
+      rw [← map_sub, ← hsub, sub_sub_cancel]
+    have h3 : T (boxIncl e ψ) (e i) = T Ω (e i) - T (cut (Set.range e)ᶜ Ω) (e i) := by
+      rw [h2]
+      rfl
+    have h4 := heigen (e i)
+    change toEuclideanLin (boxMatrix e d T) ψ i - (E₀ : ℂ) * ψ i =
+      -T (cut (Set.range e)ᶜ Ω) (e i)
+    rw [toEuclideanLin_boxMatrix, h3, hψ, boxRestr_apply]
+    linear_combination h4
+  have hres : ‖toEuclideanLin (boxMatrix e d T) φ - (E₀ : ℂ) • φ‖ ≤ 2 * ρ := by
+    have h2 : toEuclideanLin (boxMatrix e d T) φ - (E₀ : ℂ) • φ =
+        (‖ψ‖ : ℂ)⁻¹ • -boxRestr e (T (cut (Set.range e)ᶜ Ω)) := by
+      rw [← hres0, hφ, map_smul, smul_sub, smul_comm (E₀ : ℂ)]
+    have h3 : ‖boxRestr e (T (cut (Set.range e)ᶜ Ω))‖ ≤ ρ := by
+      rw [← (boxIncl e).norm_map, boxIncl_boxRestr]
+      exact hρ
+    rw [h2, norm_smul, norm_neg, norm_inv, Complex.norm_real, Real.norm_of_nonneg hn0.le,
+      inv_mul_le_iff₀ hn0]
+    nlinarith
+  refine ⟨(‖ψ‖ : ℂ)⁻¹, φ, inv_ne_zero (by exact_mod_cast hn0.ne'), hφ, hφ1, hres, ?_⟩
+  have h6 := norm_inv_norm_smul_sub_le_two_mul hΩ (Φ := boxIncl e ψ)
+    (norm_pos_iff.1 (by rw [(boxIncl e).norm_map]; exact hn0))
+  rw [(boxIncl e).norm_map, ← map_smul, ← hφ, norm_sub_rev, norm_sub_rev (boxIncl e ψ),
+    hsub] at h6
+  linarith
+
 /-- **The truncated Hamiltonian has a gapped ground state close to the exact one**, with an error
 that sees the terms across the boundary of the box only. Let `Ω` be a normalized ground state of
 `H = d + T` on `ℓ²(X)` with energy `E₀` and gap `Δ`, `T` bounded and self-adjoint. Let the weight of
@@ -245,48 +300,14 @@ theorem exists_isGapped_boxMatrix_of_crossing (hT : IsSelfAdjoint T) {Ω : ℓ²
       groundSpace (boxMatrix e d T) E = Submodule.span ℂ {Φ} ∧
       ‖Ω - boxIncl e Φ‖ ≤ 2 * η + 4 * ρ / Δ := by
   have hρ0 : 0 ≤ ρ := (norm_nonneg _).trans hρ
-  set ψ : EuclideanSpace ℂ I := boxRestr e Ω with hψ
-  have hJψ : boxIncl e ψ = cut (Set.range e) Ω := boxIncl_boxRestr e Ω
-  have hsub : Ω - boxIncl e ψ = cut (Set.range e)ᶜ Ω := by rw [hJψ, sub_cut_apply]
-  -- the norm of the trial state
-  have hn : 1 / 2 ≤ ‖ψ‖ := by
-    have h1 := norm_sub_norm_le Ω (boxIncl e ψ)
-    rw [hsub, h.norm_eq_one, (boxIncl e).norm_map] at h1
-    linarith
-  have hn0 : 0 < ‖ψ‖ := by linarith
-  have hψ0 : ψ ≠ 0 := norm_pos_iff.1 hn0
-  set φ : EuclideanSpace ℂ I := (‖ψ‖ : ℂ)⁻¹ • ψ with hφ
-  have hφ1 : ‖φ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) hψ0
-  -- the residual
-  have hres0 : toEuclideanLin (boxMatrix e d T) ψ - (E₀ : ℂ) • ψ =
-      -boxRestr e (T (cut (Set.range e)ᶜ Ω)) := by
-    ext i
-    have h2 : T (boxIncl e ψ) = T Ω - T (cut (Set.range e)ᶜ Ω) := by
-      rw [← map_sub, ← hsub, sub_sub_cancel]
-    have h3 : T (boxIncl e ψ) (e i) = T Ω (e i) - T (cut (Set.range e)ᶜ Ω) (e i) := by
-      rw [h2]
-      rfl
-    have h4 := h.eigen (e i)
-    change toEuclideanLin (boxMatrix e d T) ψ i - (E₀ : ℂ) * ψ i =
-      -T (cut (Set.range e)ᶜ Ω) (e i)
-    rw [toEuclideanLin_boxMatrix, h3, hψ, boxRestr_apply]
-    linear_combination h4
-  have hres : ‖toEuclideanLin (boxMatrix e d T) φ - (E₀ : ℂ) • φ‖ ≤ 2 * ρ := by
-    have h2 : toEuclideanLin (boxMatrix e d T) φ - (E₀ : ℂ) • φ =
-        (‖ψ‖ : ℂ)⁻¹ • -boxRestr e (T (cut (Set.range e)ᶜ Ω)) := by
-      rw [← hres0, hφ, map_smul, smul_sub, smul_comm (E₀ : ℂ)]
-    have h3 : ‖boxRestr e (T (cut (Set.range e)ᶜ Ω))‖ ≤ ρ := by
-      rw [← (boxIncl e).norm_map, boxIncl_boxRestr]
-      exact hρ
-    rw [h2, norm_smul, norm_neg, norm_inv, Complex.norm_real, Real.norm_of_nonneg hn0.le,
-      inv_mul_le_iff₀ hn0]
-    nlinarith
+  obtain ⟨c, φ, hc, hφ, hφ1, hres, h5⟩ :=
+    exists_trial_state_of_crossing h.norm_eq_one h.eigen hη hη2 hρ
   -- vectors on the box orthogonal to the trial state
   have horth (v : EuclideanSpace ℂ I) (hv : ⟪φ, v⟫_ℂ = 0) :
       (E₀ + Δ) * ‖v‖ ^ 2 ≤ (⟪v, toEuclideanLin (boxMatrix e d T) v⟫_ℂ).re := by
-    have h2 : ⟪ψ, v⟫_ℂ = 0 := by
+    have h2 : ⟪boxRestr e Ω, v⟫_ℂ = 0 := by
       rw [hφ, inner_smul_left] at hv
-      exact (mul_eq_zero.1 hv).resolve_left (by simpa using hψ0)
+      exact (mul_eq_zero.1 hv).resolve_left (by simpa using hc)
     have h3 : ⟪Ω, boxIncl e v⟫_ℂ = 0 := by
       rw [← inner_conj_symm, inner_boxIncl, inner_conj_symm]
       exact h2
@@ -296,12 +317,6 @@ theorem exists_isGapped_boxMatrix_of_crossing (hT : IsSelfAdjoint T) {Ω : ℓ²
   obtain ⟨E, Φ, hE, hΦ, hgap, hspan, hdist⟩ :=
     exists_isGapped_of_trial_state (isHermitian_boxMatrix hT) hlt hφ1 hres horth
   refine ⟨E, Φ, hE, hΦ, hgap.mono (by linarith), hspan, ?_⟩
-  have h5 : ‖Ω - boxIncl e φ‖ ≤ 2 * η := by
-    have h6 := norm_inv_norm_smul_sub_le_two_mul h.norm_eq_one (Φ := boxIncl e ψ)
-      (norm_pos_iff.1 (by rw [(boxIncl e).norm_map]; exact hn0))
-    rw [(boxIncl e).norm_map, ← map_smul, ← hφ, norm_sub_rev, norm_sub_rev (boxIncl e ψ),
-      hsub] at h6
-    linarith
   have h7 : ‖Ω - boxIncl e Φ‖ ≤ ‖Ω - boxIncl e φ‖ + ‖φ - Φ‖ := by
     rw [← (boxIncl e).norm_map (φ - Φ), map_sub]
     exact norm_sub_le_norm_sub_add_norm_sub _ _ _

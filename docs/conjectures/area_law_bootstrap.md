@@ -104,7 +104,7 @@ the two families come after it.
 What comes after the bootstrap is reduced to two bounds of the mutual information of `Ω`
 (`LGT.AreaLawInterface.exists_regionEntropy_le`, see `area_law_2d.md`).
 
-**The starting point is proved** (`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped`,
+**The starting point is proved** (`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints`,
 `LGT.LocalCutoff.exists_scan_vector`; compact QED is a planar Hamiltonian): for the heights `logHeight n c` and with the links grouped by vertices,
 the constraints of `Φ_n`, their gap, their tails for every `p ≥ 1`, their number at a vertex, and their truncation
 near a set of `O(n²)` vertices, with constants that depend on `g` and `Δ` only.
