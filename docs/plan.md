@@ -413,8 +413,9 @@ diagrams from simulations and experimental proposals are not. In order of priori
    Four printed formulas are refuted and corrected, and the static part of `⟨E⟩` is added (`bezc20_{poisson_summation_electric,
    half_shift_phase,magnetic_second_moment,gram_matrix_sign,electric_field_static_part}.tex`). The energy
    gradients, the time-dependent variational principle and the equations of motion are proved as printed
-   (`Net/VariationalPrinciple.lean`, `Examples/CompactQED{Gradient,State,StateEnergy,EquationsOfMotion}.lean`). Open: existence
-   of solutions.
+   (`Net/VariationalPrinciple.lean`, `Examples/CompactQED{Gradient,State,StateEnergy,EquationsOfMotion}.lean`). Solutions
+   exist for a short time, are unique, conserve the energy, and continue while the parameters stay in a compact set
+   (`Examples/CompactQEDFlow.lean`). Open: existence for all times.
    arXiv:2304.05916, compact QED with several flavours of fermions: the Hamiltonian on any lattice, the elimination of the
    Gauss law for given static charges, the flavour symmetry, and the electric energy of the states `g(θ) Λ(U(θ)) Φ`
    (`Models/FluxMatter/{ChargeTransport,ClosedFluxElimination,CompactQEDFlavours}.lean`,
@@ -2704,6 +2705,8 @@ Stage 16, started:
   (`Models/YangMills/{Diamagnetic,InvariantVacuum}.lean`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
+- [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and
+  of the integer spin (`Examples/{StrongCouplingWeighted,SpinGaugeStrongCoupling}.lean`)
 - [x] the infinite-volume vacuum at strong coupling: convergence independent of the boundary conditions, translation
   invariance, exponential decay of correlations (`Models/YangMills/{VacuumState,BoxComparison,InfiniteVolume}.lean`,
   `Reduction/ProductVacuum/{Locality,Subsystem}.lean`)

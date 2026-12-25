@@ -4,6 +4,7 @@ import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDDualMoments
 import LGTLean.Examples.CompactQEDEquationsOfMotion
 import LGTLean.Examples.CompactQEDField
+import LGTLean.Examples.CompactQEDFlow
 import LGTLean.Examples.CompactQEDGaussian
 import LGTLean.Examples.CompactQEDGradient
 import LGTLean.Examples.CompactQEDGram
@@ -137,6 +138,7 @@ import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
+import LGTLean.Examples.SpinGaugeStrongCoupling
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaticChargeSinglet
 import LGTLean.Examples.StatorMagneticAngle
@@ -148,6 +150,7 @@ import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.StrongCouplingU1Spectrum
 import LGTLean.Examples.StrongCouplingUntruncated
+import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
@@ -350,6 +353,7 @@ import LGTLean.Models.PureFlux.Leakage
 import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureFlux.Trotter
 import LGTLean.Models.PureFlux.VacuumEnergy
+import LGTLean.Models.PureFlux.WeightedLinks
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -619,6 +623,7 @@ import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LocalCore
+import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
 import LGTLean.Net.LocalSchriefferWolff.Conservation
