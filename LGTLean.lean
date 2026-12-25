@@ -149,6 +149,7 @@ import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNLimitEvolution
 import LGTLean.Examples.ZNLimitGauss
+import LGTLean.Examples.ZNLimitRate
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField

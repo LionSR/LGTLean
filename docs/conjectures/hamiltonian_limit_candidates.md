@@ -10,7 +10,7 @@ not exhaustive.
 | The spectrum of the vertex discretization of the `SU(2)` Laplacian converges, by an operator `Δ_P` on `L²(SU(2))` that is "a well-defined map" | Jakobs et al., arXiv:2304.02322v2, App. `app:gapconvergence` | **The argument has a gap**: no such operator exists, `LGT.Digitization.stiffness_eq_zero`. Whether the eigenvalues of the finite matrix converge is a separate question, open here |
 | "with sufficiently uniform partitionings the low lying eigenvalues of the discretised Laplace-Beltrami operator converge towards their continuum counterparts" | same, Conclusion; numerical | Open in Lean. Finite elements with a lumped mass matrix; to be compared with the literature on surface finite elements before any claim of novelty |
 | The same for the interacting Hamiltonian ("In the future we will investigate the SU(2) discretisation proposed in this paper beyond the free theory") | same; numerical study in arXiv:2503.03397 | Open. The natural statement is the convergence of the min-max values for a product of meshes with a continuous potential |
-| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | arXiv:1503.02312v2, `progrep.tex`, lines 856–866 ("tends to") | **Was already proved in this library** for plaquette terms, every level and every static charge: `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss` (`Examples/ZNLimitGauss.lean`, 2026-12-16). `LGT.Digitization.tendsto_gridLevel` is a second proof, for any continuous potential |
+| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | arXiv:1503.02312v2, `progrep.tex`, lines 856–866 ("tends to") | **Was already proved in this library** for plaquette terms, every level and every static charge: `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss` (`Examples/ZNLimitGauss.lean`, 2026-12-16), now with the rate `O(1/N²)` (`Examples/ZNLimitRate.lean`). `LGT.Digitization.tendsto_gridLevel` is a second proof, for any continuous potential |
 
 Not taken: the convergence of electric cutoffs, which this library already has
 (`Models/YangMills/CutoffSpectrum.lean`), and `SU(2)_k → SU(2)`, which is in the register on another
@@ -21,15 +21,22 @@ branch. No conjecture on monotonicity of the gap in the coupling was found.
 **Correction, 2026-12-26.** This section was written without knowing that the library already had the limit in
 the flux basis (`Examples/ZNLimit*.lean`). For plaquette terms `tendsto_gridLevel_plaquette` is not a new
 result. What it adds is any continuous gauge-invariant potential and Gauss's law at a chosen set of
-vertices; it has no static charges, which the earlier theorem has. Neither has a rate for the levels of the
-untruncated theory.
+vertices; it has no static charges, which the earlier theorem has.
+
+**Rate, 2026-12-25.** For plaquette terms every level of the untruncated `ℤ_N` theory with Gauss's law and static
+charges differs from that of `U(1)` by `O(1/N²)`
+(`LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`, `Examples/ZNLimitRate.lean`), and so does the gap. From
+above: `1 - cos x ≤ x²/2` on a window of fluxes that grows like `N`, and the error of the cutoff. From below: on
+the span of the first eigenvectors the electric term is bounded in norm, uniformly in `N`, which bounds the
+fourth moments of the fluxes. The constant grows with the lattice. The source states no rate. Before, the
+library had this rate for a fixed flux window only. For a general continuous potential there is no rate.
 
 `H_N = (a N² / 2) ∑_l (2 - P_l - P_lᴴ) + S` on `(ℤ_N)^L` and `H = -(a / 2) ∑_l ∂_l² + S` on the torus, with
 angles in units of `2 π`, the same continuous gauge-invariant potential `S ≥ 0`, `a > 0`, and Gauss's
 law at the vertices of any set `W`. Every min-max level of `H_N` converges to that of `H`
 (`LGT.Digitization.tendsto_gridLevel`, `Models/Digitization/TorusLevels.lean`); with plaquette terms
 this is `tendsto_gridLevel_plaquette`, and without Gauss's law `tendsto_gridLevel_empty`. The lattice
-is fixed and there is no rate. The one hypothesis on the lattice is a nonzero integer combination of
+is fixed and there is no rate for a general potential. The one hypothesis on the lattice is a nonzero integer combination of
 links without boundary in `W`; a plaquette is one.
 
 * Upper bound: `C¹` functions are sampled at the grid points, and the forms converge.

@@ -2722,7 +2722,9 @@ limit of `Examples/ZNLimitGauss.lean` that allows any continuous potential: on a
 lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
 to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
-QICLean: `Models/Digitization/ShiftAverage.lean`. Left: a rate, and meshes of `SU(2)`.
+QICLean: `Models/Digitization/ShiftAverage.lean`. For plaquette terms and static charges the error is `O(1/N²)`
+(`LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`, `Examples/ZNLimitRate.lean`). Left: a rate for a
+general potential, and meshes of `SU(2)`.
 
 The limit of continuous time (same record): on a finite graph every energy `-(1/τ) log λ_k` of the
 transfer matrix of `SU(N)` lattice gauge theory with the Wilson weight and Gauss's law converges to the
