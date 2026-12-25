@@ -11,12 +11,12 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 
 The pure Kogut–Susskind Hamiltonians `(g²/2) Σ_e L_e² - (1/g²) Σ_p cos θ_p` of compact QED, with
 the flux of every link cut off at `|l_e| ≤ M`, and `-λ Σ_e cos(2π l_e/N) - β Σ_p cos θ_p` of the
-`ℤ_N` theory, with no cutoff, on an arbitrary finite lattice whose plaquettes have at most `k` links and
-whose links lie in at most `d` plaquettes. At strong coupling the entropy of the ground state on a
-set `A` of links is at most `4 ρ / k` times the number of links of `A` that share a plaquette with a
-link outside `A`, with `ρ` the ratio of the magnetic to the electric term in the units of the
-convergence condition. The bound does not depend on the size of the lattice, the dimension of
-space, the cutoff `M`, or, with the couplings of the limit `N → ∞`, on `N`.
+`ℤ_N` theory, with no cutoff, on an arbitrary finite lattice whose plaquettes have at most `k`
+links and whose links lie in at most `d` plaquettes. At strong coupling the entropy of the ground
+state on a set `A` of links is at most `4 ρ / k` times the number of links of `A` that share a
+plaquette with a link outside `A`, with `ρ` the ratio of the magnetic to the electric term in the
+units of the convergence condition. The bound does not depend on the size of the lattice, the
+dimension of space, the cutoff `M`, or, with the couplings of the limit `N → ∞`, on `N`.
 
 The entropy is that of the tensor product of the spaces of the links in the flux basis. The
 Hamiltonian acts on all of this space, without the Gauss law; its ground state is unique and has no
@@ -24,8 +24,9 @@ charges (`LGTLean/Examples/StrongCouplingConfinement.lean`).
 
 **Scope restriction (strong coupling, fixed lattice spacing, flux cutoff):** the coupling `g` is
 larger than an explicit constant, and compact QED is treated with a flux cutoff, with a bound
-uniform in it. That the gapped ground states of two-dimensional gauge theories obey an area law is an
-assumption of the tensor network literature; see `docs/conjectures/area_law_2d.md`.
+uniform in it. That the gapped ground states of two-dimensional gauge theories obey an area law is
+an assumption of the tensor network literature; see
+`docs/paper-gaps/area_law_strong_coupling.tex` and `docs/conjectures/area_law_2d.md`.
 
 ## Main definitions
 
@@ -97,9 +98,9 @@ theorem configMatrix_add_smul_one (K : Finset F)
 energy.** Let `K` be a finite set of fluxes containing `0`, and let `T` be the sum of the electric
 energy `Σ_e f(l_e)`, with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes of `K`, and of the magnetic
 term `Σ_p c (|l + w_p⟩⟨l| + |l - w_p⟩⟨l|)`, with `w_p` zero outside a set `S p` of at most `k`
-links, at most `d` of these sets containing any link. If `4 e |c| d (k + 1) ≤ Δ`, the matrix of `T` is the
-electric energy plus an interaction with Hermitian terms that is a weak perturbation of the state
-without flux. -/
+links, at most `d` of these sets containing any link. If `4 e |c| d (k + 1) ≤ Δ`, the matrix of `T`
+is the electric energy plus an interaction with Hermitian terms that is a weak perturbation of the
+state without flux. -/
 theorem exists_isWeakPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E}
     {w : P → E → F} {c : ℝ} {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
     (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) +
@@ -301,8 +302,8 @@ theorem hasAreaLaw_hamiltonianZN_of_le {N : ℕ} [NeZero N] {lam β Δ : ℝ} (h
 
 /-- **The area law of the `ℤ_N` theory at strong coupling**, `N ≥ 2`, with no truncation: if
 `2 e |β| d (k + 1) ≤ ρ λ (1 - cos(2π/N))`, `λ > 0`, `0 < ρ < 1` and `2 ρ k d ≤ 1`, the ground state
-is unique and its entropy on every set `A` of links is at most `4 ρ / k` times the number of links of
-`A` that share a plaquette with a link outside. -/
+is unique and its entropy on every set `A` of links is at most `4 ρ / k` times the number of links
+of `A` that share a plaquette with a link outside. -/
 theorem hasAreaLaw_hamiltonianZN {N : ℕ} [NeZero N] (hN : 2 ≤ N) {lam β : ℝ} (hlam : 0 < lam)
     {k d : ℕ} (hk : 1 ≤ k) (hplaq : ∀ p, (plaq p).2.links.card ≤ k)
     (hlink : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d) {ρ : ℝ} (hρ0 : 0 < ρ)

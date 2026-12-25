@@ -24,7 +24,8 @@ state.
 **Scope restriction (strong coupling, cutoff):** `C` and `c` depend on the couplings and **on the
 number of states of a link, hence on the cutoff**, in contrast with the area law in
 `LGTLean/Reduction/ProductVacuum/EntropyBound.lean`. The approximating state is not shown to be
-gauge invariant. See `docs/conjectures/area_law_2d.md`.
+gauge invariant. See
+`docs/paper-gaps/area_law_strong_coupling.tex` and `docs/conjectures/area_law_2d.md`.
 
 ## Main definitions
 
@@ -106,8 +107,8 @@ theorem mem_links_plaquette {p : Corner L} {e : Link L} : e ∈ (plaquette p).li
     Corner.up]
   tauto
 
-theorem Corner.ext_val {p p' : Corner L} (h1 : (p.val.1 : ℕ) = p'.val.1) (h2 : (p.val.2 : ℕ) = p'.val.2) :
-    p = p' :=
+theorem Corner.ext_val {p p' : Corner L} (h1 : (p.val.1 : ℕ) = p'.val.1)
+    (h2 : (p.val.2 : ℕ) = p'.val.2) : p = p' :=
   Subtype.ext (Prod.ext (Fin.ext h1) (Fin.ext h2))
 
 /-- Every link lies in at most two plaquettes. -/
@@ -124,7 +125,8 @@ theorem card_filter_mem_links_plaquette_le (e : Link L) :
 
 /-- The vertices of a plaquette, with the outgoing links that belong to it. -/
 theorem mem_vertices_plaquette {p : Corner L} {u : SquareLatticeVertex L L} :
-    rectangleSiteEquiv L L u ∈ vertices (plaquette p).links ↔ u = p.val ∨ u = p.right ∨ u = p.up := by
+    rectangleSiteEquiv L L u ∈ vertices (plaquette p).links ↔
+      u = p.val ∨ u = p.right ∨ u = p.up := by
   rw [vertices, links_plaquette]
   simp only [Finset.image_insert, Finset.image_singleton, Finset.mem_insert, Finset.mem_singleton,
     EmbeddingLike.apply_eq_iff_eq]

@@ -404,12 +404,13 @@ theorem IsWeakPerturbationIn.regionEntropy_le_boundary (h : IsWeakPerturbationIn
 
 open Classical in
 /-- **The area law for the ground state of `Σ_e ε_e + Σ_i V_i`, uniform in the number of sites and
-in their dimensions.** Let the terms `V_i` be a weak perturbation of a product vacuum, with column sums
-at most `v`, supports of at most `k` sites and at most `d` terms at a site, and let
+in their dimensions.** Let the terms `V_i` be a weak perturbation of a product vacuum, with column
+sums at most `v`, supports of at most `k` sites and at most `d` terms at a site, and let
 `2 e v d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and `2 ρ k d ≤ 1`. If the Hamiltonian is Hermitian, it has
-a unique ground state with gap at least `Δ k / (k + 1)`, and the entropy of the ground state on every
-set `A` of sites is at most `4 ρ / k` times the number of sites of `A` in a common term with a site
-outside. The bound holds for the Rényi entropy of order `1/2`, hence for the von Neumann entropy. -/
+a unique ground state with gap at least `Δ k / (k + 1)`, and the entropy of the ground state on
+every set `A` of sites is at most `4 ρ / k` times the number of sites of `A` in a common term with
+a site outside. The bound holds for the Rényi entropy of order `1/2`, hence for the von Neumann
+entropy. -/
 theorem IsWeakPerturbation.exists_areaLaw (h : IsWeakPerturbation o ε Φ Δ v k d) {ρ : ℝ}
     (hρ0 : 0 < ρ) (hρ : ρ < 1) (hstrong : 2 * Real.exp 1 * v * d * (k + 1) ≤ ρ * Δ)
     (hρk : 2 * ρ * (k * d) ≤ 1)

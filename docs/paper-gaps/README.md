@@ -575,3 +575,8 @@ Notes:
   `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
   `t² log r / r`, are false for every odd `r` at short times. The bounds with
   two terms hold.
+- `area_law_strong_coupling.tex` (scope restriction, open): the entanglement area
+  law conjectured for gapped ground states (arXiv:2203.16012, `TEXT_main.tex`
+  line 6) is proved for gauge theories at strong coupling, with a constant
+  independent of the volume and of the cutoff, and otherwise with the gap as a
+  hypothesis and a constant that depends on the cutoff.
