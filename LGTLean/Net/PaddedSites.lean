@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.NearProductState
+import LGTLean.Net.PoissonWordOmissionSites
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Channel.Schmidt.SurprisalMoment
@@ -15,14 +16,14 @@ import QICLean.ManyBody.Sites.RegionExpectation
 Let the space of every site `v` of a finite system be a product, `Z_v ≃ X_v × Y_v` on the basis
 labels. For a vector `Ω` of the system with the sites `X_v` and a configuration `y₀` of the `Y_v`
 we consider the **padded vector** `Ω' = Ω ⊗ |y₀⟩` (`ManyBody.paddedVector`), and for an operator
-`A` the operator `A ⊗ 1` (`ManyBody.paddedOperator`).
+`A` the operator `A ⊗ 1` (`ManyBody.padOperator`).
 
 * The state of `Ω'` on a region is that of `Ω`, with the state `|y₀⟩` of the additional factors. So
   the entropies, the mutual informations and the tails of the spectra are the same
   (`ManyBody.regionEntropy_paddedVector`, `ManyBody.regionMutualInformation_paddedVector`,
   `ManyBody.surprisalTail_paddedVector`).
 * The region expectation is a normalized partial trace, and commutes with `A ↦ A ⊗ 1`
-  (`ManyBody.regionExpectation_paddedOperator`).
+  (`ManyBody.regionExpectation_padOperator` in `LGTLean.Net.PoissonWordOmissionSites`).
 * If the state of `Ω'` on two regions is close to a product state, so is that of `Ω`, with the same
   error: the partial trace over the additional factors maps product states to product states
   (`ManyBody.IsNearProduct.of_paddedVector`).
@@ -81,15 +82,8 @@ section Split
 
 variable {ι : Type*} {X Y Z : ι → Type*} (ε : ∀ i, Z i ≃ X i × Y i)
 
-/-- A configuration of the sites `Z_i ≃ X_i × Y_i` as a pair of configurations. -/
-def splitConfig : (∀ i, Z i) ≃ (∀ i, X i) × (∀ i, Y i) where
-  toFun c := (fun i ↦ (ε i (c i)).1, fun i ↦ (ε i (c i)).2)
-  invFun p i := (ε i).symm (p.1 i, p.2 i)
-  left_inv c := by funext i; simp
-  right_inv p := by simp
-
-theorem splitConfig_apply (c : ∀ i, Z i) :
-    splitConfig ε c = (fun i ↦ (ε i (c i)).1, fun i ↦ (ε i (c i)).2) := rfl
+theorem splitSites_apply (c : ∀ i, Z i) :
+    splitSites ε c = (fun i ↦ (ε i (c i)).1, fun i ↦ (ε i (c i)).2) := rfl
 
 end Split
 
@@ -100,20 +94,20 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X Y Z : V → Type*}
 
 /-- The configurations of a region as pairs. -/
 def splitRegion (D : Finset V) : RegionConfig Z D ≃ RegionConfig X D × RegionConfig Y D :=
-  splitConfig fun v : {v // v ∈ D} ↦ ε v
+  splitSites fun v : {v // v ∈ D} ↦ ε v
 
 /-- The configurations outside a region as pairs. -/
 def splitCompl (D : Finset V) : ComplConfig Z D ≃ ComplConfig X D × ComplConfig Y D :=
-  splitConfig fun v : {v // v ∉ D} ↦ ε v
+  splitSites fun v : {v // v ∉ D} ↦ ε v
 
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)] [∀ v, Fintype (Z v)]
   [∀ v, DecidableEq (X v)] [∀ v, DecidableEq (Y v)] [∀ v, DecidableEq (Z v)] in
-theorem splitConfig_cutEquiv_symm (D : Finset V) (a : RegionConfig Z D) (d : ComplConfig Z D) :
-    splitConfig ε ((cutEquiv Z D).symm (a, d)) =
+theorem splitSites_cutEquiv_symm (D : Finset V) (a : RegionConfig Z D) (d : ComplConfig Z D) :
+    splitSites ε ((cutEquiv Z D).symm (a, d)) =
       ((cutEquiv X D).symm ((splitRegion ε D a).1, (splitCompl ε D d).1),
         (cutEquiv Y D).symm ((splitRegion ε D a).2, (splitCompl ε D d).2)) := by
   refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;>
-  · rw [splitConfig_apply]
+  · rw [splitSites_apply]
     by_cases hv : v ∈ D
     · dsimp only
       rw [cutEquiv_symm_apply_mem _ _ hv, cutEquiv_symm_apply_mem _ _ hv]
@@ -133,13 +127,13 @@ def complPart (y : ∀ v, Y v) (D : Finset V) : ComplConfig Y D := fun v ↦ y v
 /-- **The padded vector** `Ω ⊗ |y₀⟩`. -/
 def paddedVector (y₀ : ∀ v, Y v) (Ω : EuclideanSpace ℂ (∀ v, X v)) :
     EuclideanSpace ℂ (∀ v, Z v) :=
-  WithLp.toLp 2 fun c ↦ if (splitConfig ε c).2 = y₀ then Ω (splitConfig ε c).1 else 0
+  WithLp.toLp 2 fun c ↦ if (splitSites ε c).2 = y₀ then Ω (splitSites ε c).1 else 0
 
 variable {ε} {y₀ : ∀ v, Y v} {Ω : EuclideanSpace ℂ (∀ v, X v)}
 
 theorem norm_paddedVector : ‖paddedVector ε y₀ Ω‖ = ‖Ω‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
-    EuclideanSpace.norm_sq_eq, ← (splitConfig ε).symm.sum_comp, Fintype.sum_prod_type]
+    EuclideanSpace.norm_sq_eq, ← (splitSites ε).symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Finset.sum_eq_single y₀]
   · simp [paddedVector]
@@ -159,7 +153,7 @@ theorem regionState_paddedVector (D : Finset V) (a b : RegionConfig Z D) :
     rw [Equiv.symm_apply_eq, Prod.ext_iff]
     rfl
   simp only [regionState, regionMatrix_apply, vecMulVec_apply, Pi.star_apply, paddedVector,
-    splitConfig_cutEquiv_symm, hcut]
+    splitSites_cutEquiv_symm, hcut]
   rw [← (splitCompl ε D).symm.sum_comp, Fintype.sum_prod_type]
   simp only [Equiv.apply_symm_apply]
   by_cases ha : (splitRegion ε D a).2 = regionPart y₀ D
@@ -276,47 +270,21 @@ theorem IsNearProduct.of_paddedVector {D J : Finset V} (hDJ : Disjoint D J) (hΩ
 
 /-! ### Operators -/
 
-variable (ε) in
-/-- **The operator `A ⊗ 1`** on the padded sites. -/
-def paddedOperator (A : Matrix (∀ v, X v) (∀ v, X v) ℂ) : Matrix (∀ v, Z v) (∀ v, Z v) ℂ :=
-  (A ⊗ₖ (1 : Matrix (∀ v, Y v) (∀ v, Y v) ℂ)).submatrix (splitConfig ε) (splitConfig ε)
+theorem padOperator_eq_ite (A : Matrix (∀ v, X v) (∀ v, X v) ℂ) (a b : ∀ v, Z v) :
+    padOperator ε A a b = if (splitSites ε a).2 = (splitSites ε b).2 then
+      A (splitSites ε a).1 (splitSites ε b).1 else 0 := by
+  rw [padOperator_apply, mul_ite, mul_one, mul_zero]
+  exact if_congr funext_iff.symm rfl rfl
 
-theorem paddedOperator_apply (A : Matrix (∀ v, X v) (∀ v, X v) ℂ) (a b : ∀ v, Z v) :
-    paddedOperator ε A a b = if (splitConfig ε a).2 = (splitConfig ε b).2 then
-      A (splitConfig ε a).1 (splitConfig ε b).1 else 0 := by
-  rw [paddedOperator]
-  simp only [submatrix_apply, kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero]
-
-theorem paddedOperator_sub (A B : Matrix (∀ v, X v) (∀ v, X v) ℂ) :
-    paddedOperator ε (A - B) = paddedOperator ε A - paddedOperator ε B := by
-  ext a b
-  simp [paddedOperator, sub_mul]
-
-theorem paddedOperator_one : paddedOperator ε (1 : Matrix (∀ v, X v) (∀ v, X v) ℂ) = 1 := by
-  rw [paddedOperator, one_kronecker_one, submatrix_one_equiv]
-
-theorem paddedOperator_nonneg {A : Matrix (∀ v, X v) (∀ v, X v) ℂ} (hA : 0 ≤ A) :
-    0 ≤ paddedOperator ε A :=
-  nonneg_iff_posSemidef.2 (((nonneg_iff_posSemidef.1 hA).kronecker PosSemidef.one).submatrix _)
-
-theorem paddedOperator_le_one {A : Matrix (∀ v, X v) (∀ v, X v) ℂ} (hA : A ≤ 1) :
-    paddedOperator ε A ≤ 1 := by
-  have h1 := paddedOperator_nonneg (ε := ε) (sub_nonneg.2 hA)
-  rwa [paddedOperator_sub, paddedOperator_one, sub_nonneg] at h1
-
-theorem norm_paddedOperator_le (A : Matrix (∀ v, X v) (∀ v, X v) ℂ) :
-    ‖paddedOperator ε A‖ ≤ ‖A‖ :=
-  (norm_submatrix_equiv_le _ _).trans (l2_opNorm_kronecker_one_le A)
-
-theorem paddedOperator_mulVec_paddedVector {A : Matrix (∀ v, X v) (∀ v, X v) ℂ}
+theorem padOperator_mulVec_paddedVector {A : Matrix (∀ v, X v) (∀ v, X v) ℂ}
     (hA : A *ᵥ WithLp.ofLp Ω = 0) :
-    paddedOperator ε A *ᵥ WithLp.ofLp (paddedVector ε y₀ Ω) = 0 := by
+    padOperator ε A *ᵥ WithLp.ofLp (paddedVector ε y₀ Ω) = 0 := by
   funext a
-  rw [mulVec, dotProduct, ← (splitConfig ε).symm.sum_comp, Fintype.sum_prod_type]
-  have h1 := congrFun hA (splitConfig ε a).1
+  rw [mulVec, dotProduct, ← (splitSites ε).symm.sum_comp, Fintype.sum_prod_type]
+  have h1 := congrFun hA (splitSites ε a).1
   rw [mulVec, dotProduct] at h1
-  simp only [paddedOperator_apply, paddedVector, WithLp.ofLp_toLp, Equiv.apply_symm_apply]
-  by_cases ha : (splitConfig ε a).2 = y₀
+  simp only [padOperator_eq_ite, paddedVector, WithLp.ofLp_toLp, Equiv.apply_symm_apply]
+  by_cases ha : (splitSites ε a).2 = y₀
   · refine Eq.trans (Finset.sum_congr rfl fun x _ ↦ ?_) h1
     rw [Finset.sum_eq_single y₀]
     · rw [ite_eq_left ha, ite_eq_left rfl]
@@ -327,52 +295,6 @@ theorem paddedOperator_mulVec_paddedVector {A : Matrix (∀ v, X v) (∀ v, X v)
     by_cases hy : y = y₀
     · rw [ite_eq_right fun h ↦ ha (h.trans hy), zero_mul]
     · rw [ite_eq_right hy, mul_zero]
-
-/-- **The region expectation commutes with the padding**: it is a normalized partial trace. -/
-theorem regionExpectation_paddedOperator (D : Finset V) [∀ v, Nonempty (Y v)]
-    (A : Matrix (∀ v, X v) (∀ v, X v) ℂ) :
-    regionExpectation D (paddedOperator ε A) = paddedOperator ε (regionExpectation D A) := by
-  ext a b
-  have hcardY : (Fintype.card (ComplConfig Y D) : ℂ) ≠ 0 := by
-    exact_mod_cast Fintype.card_ne_zero
-  have hcard : (Fintype.card (ComplConfig Z D) : ℂ) =
-      Fintype.card (ComplConfig X D) * Fintype.card (ComplConfig Y D) := by
-    rw [Fintype.card_congr (splitCompl ε D), Fintype.card_prod, Nat.cast_mul]
-  have hcond : (∀ v ∉ D, a v = b v) ↔ (∀ v ∉ D, (splitConfig ε a).1 v = (splitConfig ε b).1 v) ∧
-      ∀ v ∉ D, (splitConfig ε a).2 v = (splitConfig ε b).2 v := by
-    rw [← forall₂_and]
-    refine forall₂_congr fun v _ ↦ ?_
-    rw [← (ε v).injective.eq_iff, Prod.ext_iff]
-    rfl
-  have hreg : ∀ c : ∀ v, Z v, splitRegion ε D ((cutEquiv Z D c).1) =
-      ((cutEquiv X D (splitConfig ε c).1).1, (cutEquiv Y D (splitConfig ε c).2).1) := fun _ ↦ rfl
-  rw [regionExpectation_apply, paddedOperator_apply, regionExpectation_apply, hcard]
-  simp only [paddedOperator_apply, splitConfig_cutEquiv_symm, hreg]
-  rw [← (splitCompl ε D).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [Equiv.apply_symm_apply, (cutEquiv Y D).symm.injective.eq_iff, Prod.mk.injEq, and_true]
-  by_cases h1 : ∀ v ∉ D, (splitConfig ε a).1 v = (splitConfig ε b).1 v
-  · by_cases h2 : (splitConfig ε a).2 = (splitConfig ε b).2
-    · have h3 : ∀ v ∉ D, a v = b v := hcond.2 ⟨h1, fun v _ ↦ congrFun h2 v⟩
-      rw [ite_eq_left h3, ite_eq_left h2, ite_eq_left h1]
-      simp only [h2, ite_true, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum]
-      rw [mul_inv]
-      field_simp
-    · have h4 : ¬((∀ v ∉ D, a v = b v) ∧
-          (cutEquiv Y D (splitConfig ε a).2).1 = (cutEquiv Y D (splitConfig ε b).2).1) := by
-        rintro ⟨h3, h5⟩
-        refine h2 (funext fun v ↦ ?_)
-        by_cases hv : v ∈ D
-        · exact congrFun h5 ⟨v, hv⟩
-        · exact (hcond.1 h3).2 v hv
-      rw [ite_eq_right h2]
-      by_cases h3 : ∀ v ∉ D, a v = b v
-      · have h5 := fun h ↦ h4 ⟨h3, h⟩
-        rw [ite_eq_left h3]
-        refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦ ?_)
-        exact ite_eq_right fun h ↦ h5 h
-      · rw [ite_eq_right h3, mul_zero]
-  · rw [ite_eq_right h1, ite_eq_right fun h ↦ h1 (hcond.1 h).1]
-    simp
 
 /-! ### The constraints that fix the additional factors -/
 
@@ -392,7 +314,7 @@ theorem padConstraint_mulVec (v : V) :
     padConstraint ε y₀ v *ᵥ WithLp.ofLp (paddedVector ε y₀ Ω) = 0 := by
   funext a
   rw [padConstraint, mulVec_diagonal]
-  by_cases ha : (splitConfig ε a).2 = y₀
+  by_cases ha : (splitSites ε a).2 = y₀
   · have h1 : (ε v (a v)).2 = y₀ v := congrFun ha v
     simp [h1]
   · simp [paddedVector, ha]
@@ -417,7 +339,7 @@ theorem padded_gap {Q : Matrix (∀ v, X v) (∀ v, X v) ℂ} (hQ : 0 ≤ Q) {g 
     (h : (g : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ Q) :
     (g : ℂ) • (1 - vecMulVec (WithLp.ofLp (paddedVector ε y₀ Ω))
       (star (WithLp.ofLp (paddedVector ε y₀ Ω)))) ≤
-        paddedOperator ε Q + ∑ v, padConstraint ε y₀ v := by
+        padOperator ε Q + ∑ v, padConstraint ε y₀ v := by
   classical
   let e₀ : (∀ v, Y v) → ℂ := fun y ↦ if y = y₀ then 1 else 0
   let e₁ : (∀ v, Y v) → ℂ := fun y ↦ if y = y₀ then 0 else 1
@@ -443,30 +365,30 @@ theorem padded_gap {Q : Matrix (∀ v, X v) (∀ v, X v) ℂ} (hQ : 0 ≤ Q) {g 
     · exact posSemidef_diagonal_iff.2 hk
   rw [← sub_nonneg]
   refine nonneg_iff_posSemidef.2 ?_
-  convert h1.submatrix (splitConfig ε) using 1
+  convert h1.submatrix (splitSites ε) using 1
   ext a b
-  have hab : a = b ↔ (splitConfig ε a).1 = (splitConfig ε b).1 ∧
-      (splitConfig ε a).2 = (splitConfig ε b).2 := by
-    rw [← Prod.ext_iff, (splitConfig ε).injective.eq_iff]
+  have hab : a = b ↔ (splitSites ε a).1 = (splitSites ε b).1 ∧
+      (splitSites ε a).2 = (splitSites ε b).2 := by
+    rw [← Prod.ext_iff, (splitSites ε).injective.eq_iff]
   have hsum : (∑ v, padConstraint ε y₀ v) a b = if a = b then
-      ∑ v, (if (splitConfig ε a).2 v = y₀ v then (0 : ℂ) else 1) else 0 := by
+      ∑ v, (if (splitSites ε a).2 v = y₀ v then (0 : ℂ) else 1) else 0 := by
     rw [Matrix.sum_apply]
     simp only [padConstraint, diagonal_apply]
     split_ifs with h
     · rfl
     · simp
-  simp only [Matrix.sub_apply, Matrix.add_apply, hsum, paddedOperator_apply, submatrix_apply,
+  simp only [Matrix.sub_apply, Matrix.add_apply, hsum, padOperator_eq_ite, submatrix_apply,
     kroneckerMap_apply, Matrix.smul_apply, Matrix.one_apply, vecMulVec_apply, Pi.star_apply,
     paddedVector, diagonal_apply, hab, smul_eq_mul, k, e₀, e₁]
-  by_cases h2 : (splitConfig ε a).2 = (splitConfig ε b).2
-  · by_cases h3 : (splitConfig ε b).2 = y₀
-    · by_cases h4 : (splitConfig ε a).1 = (splitConfig ε b).1 <;> simp [h2, h3, h4]
-    · by_cases h4 : (splitConfig ε a).1 = (splitConfig ε b).1
+  by_cases h2 : (splitSites ε a).2 = (splitSites ε b).2
+  · by_cases h3 : (splitSites ε b).2 = y₀
+    · by_cases h4 : (splitSites ε a).1 = (splitSites ε b).1 <;> simp [h2, h3, h4]
+    · by_cases h4 : (splitSites ε a).1 = (splitSites ε b).1
       · simp [h2, h3, h4]
         ring
       · simp [h2, h3, h4]
-  · by_cases h3 : (splitConfig ε a).2 = y₀
-    · have h5 : (splitConfig ε b).2 ≠ y₀ := fun h ↦ h2 (h3.trans h.symm)
+  · by_cases h3 : (splitSites ε a).2 = y₀
+    · have h5 : (splitSites ε b).2 ≠ y₀ := fun h ↦ h2 (h3.trans h.symm)
       simp [h2, h5]
     · simp [h2, h3]
 

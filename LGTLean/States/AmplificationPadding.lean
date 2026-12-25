@@ -72,19 +72,19 @@ def ConstraintFamily.padded (F : ConstraintFamily Ω κ g C c α) (hC : 0 ≤ C)
     ConstraintFamily (q := fun _ ↦ N) (paddedVector (Z := fun _ ↦ Fin N) ε y₀ Ω) (κ ⊕ ↥Λ) g C c α
     where
   anchor := Sum.elim F.anchor id
-  term := Sum.elim (fun i ↦ paddedOperator (Z := fun _ ↦ Fin N) ε (F.term i))
+  term := Sum.elim (fun i ↦ padOperator (X := fun _ ↦ Fin N) ε (F.term i))
     fun v ↦ padConstraint (Z := fun _ ↦ Fin N) ε y₀ v
   nonneg := by
     rintro (i | v)
-    · exact paddedOperator_nonneg (F.nonneg i)
+    · exact padOperator_nonneg _ (F.nonneg i)
     · exact padConstraint_nonneg v
   le_one := by
     rintro (i | v)
-    · exact paddedOperator_le_one (F.le_one i)
+    · exact padOperator_le_one _ (F.le_one i)
     · exact padConstraint_le_one v
   mulVec_eq_zero := by
     rintro (i | v)
-    · exact paddedOperator_mulVec_paddedVector (F.mulVec_eq_zero i)
+    · exact padOperator_mulVec_paddedVector (F.mulVec_eq_zero i)
     · exact padConstraint_mulVec v
   gap := by
     have h1 := padded_gap (Z := fun _ ↦ Fin N) (ε := ε) (y₀ := y₀)
@@ -93,16 +93,16 @@ def ConstraintFamily.padded (F : ConstraintFamily Ω κ g C c α) (hC : 0 ≤ C)
     rw [Fintype.sum_sum_type]
     congr 1
     ext a b
-    simp only [paddedOperator, submatrix_apply, kroneckerMap_apply, Matrix.sum_apply, Sum.elim_inl,
+    simp only [padOperator, submatrix_apply, kroneckerMap_apply, Matrix.sum_apply, Sum.elim_inl,
       Finset.sum_mul]
   tail := by
     have hY : ∀ v, Nonempty (Fin (m v)) := fun v ↦ ⟨y₀ v⟩
     rintro (i | v) l
-    · have h1 := regionExpectation_paddedOperator (Z := fun _ ↦ Fin N) (ε := ε)
+    · have h1 := regionExpectation_padOperator (X := fun _ ↦ Fin N) ε
         (graphBall (planeDomainGraph Λ) (F.anchor i) l) (F.term i)
       simp only [Sum.elim_inl]
-      rw [h1, ← paddedOperator_sub]
-      exact (norm_paddedOperator_le _).trans (F.tail i l)
+      rw [h1, ← padOperator_sub]
+      exact (norm_padOperator_le _ _).trans (F.tail i l)
     · have hmem : v ∈ graphBall (planeDomainGraph Λ) v l := by
         simp [graphBall]
       simp only [Sum.elim_inr, id]
@@ -135,8 +135,8 @@ be a unit vector with a family of constraints of gap `g ≤ 1` and tails `C e^{-
 site within distance `r` of `S₀`, and at most `ν e^{θ d(x, s)^α}` at every site `x`, for `s ∈ S₀`,
 with `θ = min (c / 2) (c / (4 · 2^α)) / 2` and `1 ≤ μ`, `1 ≤ ν`. Let the spectra on `X`, `S₀ ∖ X`
 and `S₀` have the tails of `LGT.AreaLawInterface.AmplificationAt`, and let the three conditions on
-the time `t` and the radius `r` hold, with the constants `2 A` and `2 v₁` in place of `A` and `v₁` of
-`LGT.AreaLawInterface.amplificationAt_const`. Then every part of `X` has mutual information at most
+the time `t` and the radius `r` hold, with the constants `2 A` and `2 v₁` in place of `A` and `v₁`
+of `LGT.AreaLawInterface.amplificationAt_const`. Then every part of `X` has mutual information at most
 `24 (1 + C₂) n^{-M}` with every set outside the `2 r`-neighborhood of `S₀`.
 
 The constants depend on `C`, `c` and `α` only: not on the region, on the numbers `q v`, `μ` or
