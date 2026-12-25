@@ -743,6 +743,7 @@ import LGTLean.Net.BasisL2
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
