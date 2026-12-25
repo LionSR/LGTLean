@@ -11,6 +11,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupPlanar
+import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
@@ -657,6 +658,7 @@ import LGTLean.Models.YangMills.StaticQuarks
 import LGTLean.Models.YangMills.StringTensionUpper
 import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
+import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
