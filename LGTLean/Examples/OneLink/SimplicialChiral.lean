@@ -19,10 +19,10 @@ weak-coupling phase they satisfy the saddle-point equation (`simpl-SP` of hep-la
 
 `z_i / (2 β) - d = (1/N) Σ_{j ≠ i} ((4 - d) z_i + d z_j) / (z_i² - z_j²)`,
 
-and the phase ends where the constraint `(1/N) Σ_i 1 / z_i ≤ 1` becomes an equality. Brower, Rossi
-and Tan (hep-th/9508015, Introduction) state "a conjecture about the location of the critical
-surface", `β_c = 1 / d` for all `d`, from numerical solutions; for `d > 4` there is no closed
-solution.
+and the phase ends where the constraint `(1/N) Σ_i 1 / z_i ≤ 1` becomes an equality. Brower,
+Campostrini, Orginos, Rossi, Tan and Vicari (hep-th/9508015, Introduction) state "a conjecture
+about the location of the critical surface", `β_c = 1 / d` for all `d`, from numerical solutions;
+for `d > 4` there is no closed solution.
 
 With `J = (1/N) Σ_i 1 / z_i` every solution satisfies the exact identity `1 / (β d) = 2 J - J² +
 N⁻² Σ_i 1 / z_i²` (`LGT.OneLink.simplicial_identity`): divide the equation by `z_i`, sum, and

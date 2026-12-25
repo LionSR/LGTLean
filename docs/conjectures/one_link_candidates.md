@@ -18,7 +18,7 @@ keyword; the search was not exhaustive.
 ## Second search, 2026-12-25
 
 The later papers of the same authors, and the literature on principal chiral and Polyakov-loop models at
-large `N`. The keyword search covered the TeX sources of eleven papers.
+large `N`. The keyword search covered the TeX sources of about a dozen papers.
 
 | Claim | Source | Remark |
 |---|---|---|
