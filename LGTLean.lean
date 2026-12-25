@@ -306,6 +306,13 @@ import LGTLean.Models.FluxMatter.Z2FermionElimination
 import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
+import LGTLean.Models.Orbifold.Action
+import LGTLean.Models.Orbifold.InfiniteMass
+import LGTLean.Models.Orbifold.LinkCertificate
+import LGTLean.Models.Orbifold.LinkDerivative
+import LGTLean.Models.Orbifold.LinkOrbit
+import LGTLean.Models.Orbifold.LinkPotential
+import LGTLean.Models.Orbifold.PolarEstimate
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.FunctionPicture
 import LGTLean.Models.PureFlux.Leakage
@@ -513,6 +520,8 @@ import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
+import LGTLean.Net.LaplaceProduct
+import LGTLean.Net.LaplaceZeroSet
 import LGTLean.Net.LatticeShell
 import LGTLean.Net.Leakage.Adjoint
 import LGTLean.Net.Leakage.BoundedFlow
