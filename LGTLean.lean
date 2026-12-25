@@ -254,6 +254,7 @@ import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.Digitization.VertexForm
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
