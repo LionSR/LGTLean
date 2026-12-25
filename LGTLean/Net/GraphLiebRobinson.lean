@@ -54,7 +54,7 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜]
 variable {H : 𝒜}
 
 /-- The evolution with the time as a complex number. -/
-theorem flow_eq_exp (H : 𝒜) (t : ℝ) (A : 𝒜) :
+theorem flow_eq_exp_mul_mul_exp (H : 𝒜) (t : ℝ) (A : 𝒜) :
     flow H t A = NormedSpace.exp ((t : ℂ) • (Complex.I • H)) * A *
       NormedSpace.exp ((-t : ℂ) • (Complex.I • H)) := by
   rw [flow, ← Complex.ofReal_neg, Complex.coe_smul, Complex.coe_smul]
@@ -82,7 +82,7 @@ theorem flow_flow_neg (H : 𝒜) (t : ℝ) (A : 𝒜) : flow H t (flow H (-t) A)
 
 theorem flow_mul (H : 𝒜) (t : ℝ) (A B : 𝒜) : flow H t (A * B) = flow H t A * flow H t B := by
   have h := exp_neg_mul_exp H t
-  rw [flow_eq_exp, flow_eq_exp, flow_eq_exp]
+  rw [flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp]
   calc _ = NormedSpace.exp ((t : ℂ) • (Complex.I • H)) * A * 1 * B *
         NormedSpace.exp ((-t : ℂ) • (Complex.I • H)) := by simp only [mul_assoc, one_mul]
     _ = _ := by rw [← h]; simp only [mul_assoc]

@@ -593,6 +593,7 @@ import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
 import LGTLean.Models.YangMills.HilbertSpace
+import LGTLean.Models.YangMills.InfiniteLatticeRegister
 import LGTLean.Models.YangMills.InfiniteVolume
 import LGTLean.Models.YangMills.InfiniteVolumeClassical
 import LGTLean.Models.YangMills.InfiniteVolumeCore
@@ -898,6 +899,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
@@ -956,6 +958,7 @@ import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 import LGTLean.Net.SchriefferWolff.VacuumEnergy
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
+import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
@@ -1017,6 +1020,7 @@ import LGTLean.Realization.CompactRegularRep
 import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.CompactSpinNetwork
 import LGTLean.Realization.CompactSymplecticGap
+import LGTLean.Realization.CompactUnitaryLink
 import LGTLean.Realization.CompressedLink
 import LGTLean.Realization.Compression
 import LGTLean.Realization.ConfigurationMatrix
@@ -1118,12 +1122,15 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
+import LGTLean.Realization.InfiniteLattice
 import LGTLean.Realization.LayerAverage
 import LGTLean.Realization.LinkFunctionAlgebra
 import LGTLean.Realization.LinkGap
 import LGTLean.Realization.LinkLevels
 import LGTLean.Realization.LinkMPO
 import LGTLean.Realization.LinkSlice
+import LGTLean.Realization.LoopOperator
+import LGTLean.Realization.LoopPotential
 import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MatterFieldAlgebra
 import LGTLean.Realization.MatterLoopAlgebra

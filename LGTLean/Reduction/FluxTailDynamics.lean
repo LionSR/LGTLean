@@ -234,6 +234,19 @@ theorem cut_apply_of_mem {B : Set X} {x : X} (hx : x ∈ B) (ψ : ℓ²(X, ℂ))
 theorem cut_apply_of_notMem {B : Set X} {x : X} (hx : x ∉ B) (ψ : ℓ²(X, ℂ)) : cut B ψ x = 0 := by
   simp [cut, hx]
 
+/-- The restrictions of a square-summable function to finite sets converge to it. -/
+theorem tendsto_cut (u : ℓ²(X, ℂ)) :
+    Tendsto (fun S : Finset X ↦ cut (S : Set X) u) atTop (𝓝 u) := by
+  classical
+  refine (lp.hasSum_single (p := 2) (by norm_num) u).congr fun S ↦ ?_
+  refine lp.ext <| funext fun x ↦ ?_
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  by_cases hx : x ∈ S
+  · rw [cut_apply_of_mem (Finset.mem_coe.2 hx), Finset.sum_eq_single_of_mem x hx fun y _ hy ↦
+      lp.single_apply_ne _ _ _ hy.symm, lp.single_apply_self]
+  · rw [cut_apply_of_notMem (fun h ↦ hx (Finset.mem_coe.1 h))]
+    exact Finset.sum_eq_zero fun y hy ↦ lp.single_apply_ne _ _ _ fun h ↦ hx (h ▸ hy)
+
 theorem norm_cut_apply_le (B : Set X) (ψ : ℓ²(X, ℂ)) : ‖cut B ψ‖ ≤ ‖ψ‖ := by
   refine abs_le_of_sq_le_sq' ?_ (norm_nonneg _) |>.2
   rw [← tsum_norm_sq, ← tsum_norm_sq]

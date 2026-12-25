@@ -69,7 +69,7 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜]
 theorem flow_self (H : 𝒜) (t : ℝ) : flow H t H = H := by
   have hc : Commute (NormedSpace.exp ((t : ℂ) • (Complex.I • H))) H :=
     (((Commute.refl H).smul_left Complex.I).smul_left (t : ℂ)).exp_left
-  rw [flow_eq_exp, hc.eq, mul_assoc, exp_mul_exp_neg, mul_one]
+  rw [flow_eq_exp_mul_mul_exp, hc.eq, mul_assoc, exp_mul_exp_neg, mul_one]
 
 theorem flow_neg_flow (H : 𝒜) (t : ℝ) (A : 𝒜) :
     flow H (-t) (flow H t A) = A := by
@@ -148,7 +148,7 @@ theorem norm_flow_eq_add_sub_le {A B : 𝒜} (hA : IsSelfAdjoint A) (hB : IsSelf
         Complex.I • ⁅B, flow B s Z⁆) =
         Complex.I • (⁅flow A s A, W s⁆ + ⁅flow A s B, W s⁆) := by
       rw [← flow_lie, ← flow_lie, ← smul_add]
-      simp only [flow_eq_exp, mul_smul_comm, smul_mul_assoc, mul_add, add_mul]
+      simp only [flow_eq_exp_mul_mul_exp, mul_smul_comm, smul_mul_assoc, mul_add, add_mul]
     rw [h3, flow_self, ← smul_add]
     congr 1
     simp only [Ring.lie_def]
@@ -226,7 +226,7 @@ def circuitStep (D : 𝒜) (h : K → 𝒜) (l : List K) (τ : ℝ) : 𝒜 :=
 theorem flow_eq_star_mul {H : 𝒜} (hH : IsSelfAdjoint H) (t : ℝ) (A : 𝒜) :
     flow H t A = star (NormedSpace.exp ((-t : ℂ) • (Complex.I • H))) * A *
       NormedSpace.exp ((-t : ℂ) • (Complex.I • H)) := by
-  rw [star_exp_neg hH, flow_eq_exp]
+  rw [star_exp_neg hH, flow_eq_exp_mul_mul_exp]
 
 theorem gateStep_eq {h : K → 𝒜} (hh : ∀ k, IsSelfAdjoint (h k)) (τ : ℝ) (l : List K) (Z : 𝒜) :
     gateStep h τ l Z = star (gateCircuit h τ l) * Z * gateCircuit h τ l := by

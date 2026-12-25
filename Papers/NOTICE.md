@@ -126,6 +126,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2611.26720v1](https://arxiv.org/abs/2611.26720v1) | Improved Digitization Bounds for U(1) Lattice Gauge Theory via Semiclassical Analysis | Di Fang, Yu Tong | `main_arXiv.tex` | CC BY 4.0 |
 | [arXiv:2611.38488v1](https://arxiv.org/abs/2611.38488v1) | Area law for three-dimensional U(1) lattice gauge theory with the Wilson action at every coupling | Tejasvi Singh Tomar | `main.tex` | CC BY 4.0 |
 | [arXiv:2612.00849v1](https://arxiv.org/abs/2612.00849v1) | Glueball bound state and mass gap at weak coupling in SU(2) lattice gauge theory on $\mathbb R^2 \times T^2$ with 't Hooft flux | Tatsuhiro Misumi | `draft_MassGap_v1.tex` | CC BY 4.0 |
+| [arXiv:1410.8174v1](https://arxiv.org/abs/1410.8174v1) | On the dynamics of lattice systems with unbounded on-site terms in the Hamiltonian | B. Nachtergaele, R. Sims | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2206.14736v3](https://arxiv.org/abs/2206.14736v3) | Effective light cone and digital quantum simulation of interacting bosons | T. Kuwahara, T. V. Vu, K. Saito | `boson_main_rev3.tex` | CC BY 4.0 |
+| [arXiv:2611.41799v1](https://arxiv.org/abs/2611.41799v1) | On the Lattice φ⁴ Model: Lieb–Robinson Bounds and Digital Quantum Simulation | M. Lemm, O. Siebert | `phi4_main_onsite_bcd.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
