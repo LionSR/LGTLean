@@ -36,8 +36,8 @@ variable {X : Type*} {d : X → ℝ} {T T' W : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, 
   {K : Submodule ℂ ℓ²(X, ℂ)}
 
 /-- `Ω` is **a normalized ground state with the gap `Δ` on the subspace `K`** of `H = d + T`: it
-lies in `K`, `H Ω = E₀ Ω`, and `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for every finitely supported `y` in `K` that is
-orthogonal to `Ω`. For `K` the whole space this is `LGT.FluxTail.IsGappedGroundState`. -/
+lies in `K`, `H Ω = E₀ Ω`, and `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for every finitely supported `y` in `K`
+that is orthogonal to `Ω`. For `K` the whole space this is `LGT.FluxTail.IsGappedGroundState`. -/
 structure IsGappedGroundStateOn (K : Submodule ℂ ℓ²(X, ℂ)) (d : X → ℝ)
     (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (Ω : ℓ²(X, ℂ)) (E₀ Δ : ℝ) : Prop where
   /-- The vector lies in the subspace. -/
@@ -77,8 +77,8 @@ theorem tsum_mul_norm_sq_map (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ�
 
 /-- **The transformation of a ground state.** Let `W` be a unitary involution that commutes with `d`
 and maps finitely supported functions to such, and let `T ψ = W T' W ψ` for `ψ` in `K`. If `Ω` is a
-ground state of `d + T'` with the gap `Δ` on all states and `W Ω` lies in `K`, then `W Ω` is a ground
-state of `d + T` with the gap `Δ` on `K`. -/
+ground state of `d + T'` with the gap `Δ` on all states and `W Ω` lies in `K`, then `W Ω` is a
+ground state of `d + T` with the gap `Δ` on `K`. -/
 theorem IsGappedGroundState.transform (h : IsGappedGroundState d T' Ω E₀ Δ)
     (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (hW2 : ∀ ψ, W (W ψ) = ψ)
     (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
@@ -107,6 +107,68 @@ theorem IsGappedGroundState.transform (h : IsGappedGroundState d T' Ω E₀ Δ)
       exact_mod_cast h3
     rwa [tsum_mul_norm_sq_map hWi hWc hfin, h2, ← hWi (W y), hW2, ← hT y hy] at h1
 
+/-- **The energy of a gapped ground state is the lowest eigenvalue**: if `H u = E u` with a
+square-summable `u ≠ 0`, then `E₀ ≤ E`. -/
+theorem IsGappedGroundState.le_of_eigen (h : IsGappedGroundState d T' Ω E₀ Δ) (hΔ : 0 < Δ)
+    {u : ℓ²(X, ℂ)} (hu : u ≠ 0) {E : ℝ} (he : ∀ x, d x * u x + T' u x = E * u x) : E₀ ≤ E := by
+  by_contra hlt
+  push Not at hlt
+  have h1 := h.mul_norm_sq_le (u := u) (r := ((E - E₀ : ℝ) : ℂ) • u) fun x ↦ by
+    change _ = (E₀ : ℂ) * u x + ((E - E₀ : ℝ) : ℂ) * u x
+    rw [he]
+    push_cast
+    ring
+  set v := u - ⟪Ω, u⟫_ℂ • Ω with hv
+  have h2 : ⟪v, Ω⟫_ℂ = 0 := by
+    rw [hv, inner_sub_left, inner_smul_left, inner_self_eq_norm_sq_to_K, h.norm_eq_one,
+      inner_conj_symm]
+    simp
+  have h3 : ⟪v, u⟫_ℂ = ((‖v‖ ^ 2 : ℝ) : ℂ) := by
+    have h4 : u = v + ⟪Ω, u⟫_ℂ • Ω := by rw [hv, sub_add_cancel]
+    conv_lhs => rw [h4]
+    rw [inner_add_right, inner_smul_right, h2, mul_zero, add_zero, inner_self_eq_norm_sq_to_K]
+    norm_num
+  rw [inner_smul_right, h3, ← Complex.ofReal_mul, Complex.ofReal_re] at h1
+  have h5 : ‖v‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖v‖]
+  have h6 : u = ⟪Ω, u⟫_ℂ • Ω :=
+    sub_eq_zero.1 (norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h5))
+  have h7 : ⟪Ω, u⟫_ℂ ≠ 0 := fun h7 ↦ hu (by rw [h6, h7, zero_smul])
+  have h8 : Ω ≠ 0 := fun h8 ↦ by simpa [h8] using h.norm_eq_one
+  obtain ⟨x, hx⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    exact h8 (lp.ext (funext hcon))
+  have h9 := he x
+  have h10 := h.eigen x
+  rw [h6, map_smul] at h9
+  change d x * (⟪Ω, u⟫_ℂ * Ω x) + ⟪Ω, u⟫_ℂ * T' Ω x = E * (⟪Ω, u⟫_ℂ * Ω x) at h9
+  have h11 : ((E₀ : ℂ) - E) * (⟪Ω, u⟫_ℂ * Ω x) = 0 := by linear_combination h9 - ⟪Ω, u⟫_ℂ * h10
+  rcases mul_eq_zero.1 h11 with h12 | h12
+  · exact hlt.ne (by exact_mod_cast (sub_eq_zero.1 h12).symm)
+  · exact mul_ne_zero h7 hx h12
+
+/-- An eigenvector of `d + T` in `K` gives one of `d + T'`. -/
+theorem eigen_transform (hW2 : ∀ ψ, W (W ψ) = ψ)
+    (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
+    (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) {Ψ : ℓ²(X, ℂ)} (hΨ : Ψ ∈ K) {E : ℝ}
+    (hΨe : ∀ x, d x * Ψ x + T Ψ x = E * Ψ x) (x : X) :
+    d x * W Ψ x + T' (W Ψ) x = E * W Ψ x := by
+  have h2 := apply_diag_of_commute_cut hWc (ψ := Ψ) (φ := (E : ℂ) • Ψ - T Ψ) (fun x ↦ by
+    change (E : ℂ) * Ψ x - T Ψ x = _
+    linear_combination -hΨe x) x
+  rw [map_sub, map_smul, hT _ hΨ, hW2] at h2
+  change (E : ℂ) * W Ψ x - T' (W Ψ) x = _ at h2
+  linear_combination -h2
+
+/-- **The energy of the ground state is the lowest eigenvalue on the subspace.** -/
+theorem IsGappedGroundState.le_of_eigen_transform (h : IsGappedGroundState d T' Ω E₀ Δ)
+    (hΔ : 0 < Δ) (hW2 : ∀ ψ, W (W ψ) = ψ)
+    (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
+    (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) {Ψ : ℓ²(X, ℂ)} (hΨ : Ψ ∈ K) (hΨ0 : Ψ ≠ 0) {E : ℝ}
+    (hΨe : ∀ x, d x * Ψ x + T Ψ x = E * Ψ x) : E₀ ≤ E :=
+  h.le_of_eigen hΔ (fun h0 ↦ hΨ0 (by rw [← hW2 Ψ, h0, map_zero]))
+    (eigen_transform hW2 hWc hT hΨ hΨe)
+
 /-- **The ground state on the subspace is unique up to a factor**: every vector `Ψ` in `K` with
 `H Ψ = E₀ Ψ` is a multiple of `W Ω`. -/
 theorem IsGappedGroundState.eq_smul_transform (h : IsGappedGroundState d T' Ω E₀ Δ) (hΔ : 0 < Δ)
@@ -114,13 +176,7 @@ theorem IsGappedGroundState.eq_smul_transform (h : IsGappedGroundState d T' Ω E
     (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
     (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) {Ψ : ℓ²(X, ℂ)} (hΨ : Ψ ∈ K)
     (hΨe : ∀ x, d x * Ψ x + T Ψ x = E₀ * Ψ x) : Ψ = ⟪Ω, W Ψ⟫_ℂ • W Ω := by
-  have h1 := h.eq_smul hΔ (u := W Ψ) fun x ↦ by
-    have h2 := apply_diag_of_commute_cut hWc (ψ := Ψ) (φ := (E₀ : ℂ) • Ψ - T Ψ) (fun x ↦ by
-      change (E₀ : ℂ) * Ψ x - T Ψ x = _
-      linear_combination -hΨe x) x
-    rw [map_sub, map_smul, hT _ hΨ, hW2] at h2
-    change (E₀ : ℂ) * W Ψ x - T' (W Ψ) x = _ at h2
-    linear_combination -h2
+  have h1 := h.eq_smul hΔ (eigen_transform hW2 hWc hT hΨ hΨe)
   rw [← map_smul, ← h1, hW2]
 
 end FluxTail

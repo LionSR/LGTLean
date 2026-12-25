@@ -614,8 +614,8 @@ variable {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {bm : Mo
 
 include hX hsymm
 
-/-- **The Gauss law**: the ground state is fixed by the gauge transformations, if the terms are gauge
-invariant. -/
+/-- **The Gauss law**: the ground state is fixed by the gauge transformations, if the terms are
+gauge invariant. -/
 theorem IsMassive.gaugeL2_eq (h : IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁)
     (hg : ∀ (g : Vertex L → G) p,
       conjAlgEquiv ℂ ((siteSystem b bm (squareLinks L) matter).gauge g) (X p) = X p ∧
@@ -751,8 +751,9 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_matter [Finite m]
   have h5 : ((4 : ℕ) : ℝ) / ((4 : ℕ) + 1) = 4 / 5 := by norm_num
   rw [h5] at hΩ
   have hX := isCloseTerms_termEnd (bm := bm) hf h.unitary
-  exact ⟨Ω, E₀, hΩ, h.gaugeL2_eq hX hsymm conj_gauge_termEnd (fun g ↦ (hb.isAdjoint_translations g).1)
-      (fun g ↦ (hb.isAdjoint_translations g).2) hT hb.casimir_eq hb.vacuum,
+  exact ⟨Ω, E₀, hΩ, h.gaugeL2_eq hX hsymm conj_gauge_termEnd
+      (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2) hT
+      hb.casimir_eq hb.vacuum,
     fun k s hk ↦ IsFixedBySymmetries.eq_zero_of_idleValue hX hsymm
       (commute_idleSign_termEnd (b := b) (bm := bm) o μ₀) hk, hA⟩
 

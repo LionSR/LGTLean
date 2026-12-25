@@ -64,6 +64,29 @@ theorem IsProductSum.smul {𝔼 κ : Type*} [Fintype 𝔼] {S : Finset 𝔼}
   obtain ⟨⟨C, hC, h1⟩, -⟩ := h
   exact ⟨‖z‖ * C, by positivity, h1.smul z⟩
 
+/-- The sign of a set of pairs of commuting self-adjoint operators is self-adjoint. -/
+theorem isAdjoint_pairSign {κ M E : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
+    {P : E → Module.End ℂ M} (hc : ∀ e e', Commute (P e) (P e'))
+    (h : ∀ e, IsAdjoint b (P e) (P e)) (s : Finset (Sym2 E)) :
+    IsAdjoint b (pairSign ℂ hc s) (pairSign ℂ hc s) := by
+  classical
+  have h2 : ∀ p, IsAdjoint b (pairSignFactor ℂ hc p) (pairSignFactor ℂ hc p) := fun p ↦ by
+    induction p with
+    | _ e e' =>
+      have h3 := (h e).mul (h e')
+      rw [(hc e' e).eq] at h3
+      have h4 := (((IsAdjoint.one.add (h e)).add (h e')).add (h3.smul (-1))).smul (⅟2 : ℂ)
+      rwa [show star (⅟2 : ℂ) = ⅟2 by simp, show star (-1 : ℂ) = -1 by simp, neg_one_smul,
+        ← sub_eq_add_neg] at h4
+  induction s using Finset.induction_on with
+  | empty => rw [pairSign_empty]; exact .one
+  | insert p s hp ih =>
+    have h3 : Commute (pairSign ℂ hc s) (pairSignFactor ℂ hc p) :=
+      commute_pairSignFactor ℂ hc fun _ _ ↦ (commute_pairSign ℂ hc fun _ _ _ _ ↦ hc _ _).symm
+    have h4 := (h2 p).mul ih
+    rw [h3.eq] at h4
+    rwa [pairSign_insert ℂ hc hp]
+
 end ManyBody
 
 namespace LGT
@@ -171,36 +194,37 @@ theorem hasDefect_parity : HasDefect b (leftHom D z) (leftHom D z) := by
   · rw [← map_mul, hz2, map_one]
 
 omit [Fintype V] [Fintype E] in
-theorem isAdjoint_linkParityOn (s : Finset E) :
-    IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).linkParityOn z s) ((𝐒).linkParityOn z s) := by
+theorem isAdjoint_centralParityOn (s : Finset E) :
+    IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).centralParityOn z s)
+      ((𝐒).centralParityOn z s) := by
   induction s using Finset.induction_on with
-  | empty => rw [linkParityOn, involutionProd_empty]; exact .one
+  | empty => rw [centralParityOn, involutionProd_empty]; exact .one
   | insert e s he ih =>
     have h1 := (isAdjoint_linkAlg (V := V) (bm := bm) e (hasDefect_parity hz2 hl).isAdjoint).mul ih
-    have h2 : Commute ((𝐒).linkParity z e) (involutionProd ((𝐒).commute_linkParity z) s) :=
-      commute_involutionProd _ fun _ _ ↦ (𝐒).commute_linkParity z _ _
-    rw [linkParityOn, involutionProd_insert _ he]
+    have h2 : Commute ((𝐒).centralParity z e) (involutionProd ((𝐒).commute_centralParity z) s) :=
+      commute_involutionProd _ fun _ _ ↦ (𝐒).commute_centralParity z _ _
+    rw [centralParityOn, involutionProd_insert _ he]
     nth_rw 2 [h2.eq]
     exact h1
 
 omit hl [Fintype V] [Fintype E] in
-theorem linkParityOn_mul_self (s : Finset E) :
-    (𝐒).linkParityOn z s * (𝐒).linkParityOn z s = 1 := by
+theorem centralParityOn_mul_self (s : Finset E) :
+    (𝐒).centralParityOn z s * (𝐒).centralParityOn z s = 1 := by
   refine involutionProd_mul_self _ (fun e ↦ ?_) s
   change linkAlg V b bm e (leftHom D z) * linkAlg V b bm e (leftHom D z) = 1
   rw [← map_mul, ← map_mul, hz2, map_one, map_one]
 
 /-- Multiplication with parities of links does not change the number of products. -/
-theorem isProductSum_mul_linkParityOn {S : Finset (E ⊕ V)}
+theorem isProductSum_mul_centralParityOn {S : Finset (E ⊕ V)}
     {A : Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {N : ℕ} (h : IsProductSum S A N) (s : Finset E)
-    (hs : ∀ e ∈ s, .inl e ∈ S) : IsProductSum S (A * (𝐒).linkParityOn z s) N := by
+    (hs : ∀ e ∈ s, .inl e ∈ S) : IsProductSum S (A * (𝐒).centralParityOn z s) N := by
   induction s using Finset.induction_on with
-  | empty => rwa [linkParityOn, involutionProd_empty, mul_one]
+  | empty => rwa [centralParityOn, involutionProd_empty, mul_one]
   | insert e s he ih =>
     have h1 := ih fun e' he' ↦ hs e' (Finset.mem_insert_of_mem he')
-    have h2 : Commute ((𝐒).linkParity z e) (involutionProd ((𝐒).commute_linkParity z) s) :=
-      commute_involutionProd _ fun _ _ ↦ (𝐒).commute_linkParity z _ _
-    rw [linkParityOn, involutionProd_insert _ he, h2.eq, ← mul_assoc]
+    have h2 : Commute ((𝐒).centralParity z e) (involutionProd ((𝐒).commute_centralParity z) s) :=
+      commute_involutionProd _ fun _ _ ↦ (𝐒).commute_centralParity z _ _
+    rw [centralParityOn, involutionProd_insert _ he, h2.eq, ← mul_assoc]
     have h3 : HasDefect (b.tensorProduct bm) ((leftHom D z).rTensor Mm)
         ((leftHom D z).rTensor Mm) :=
       (hasDefect_parity hz2 hl).map (b' := b.tensorProduct bm)
@@ -209,13 +233,13 @@ theorem isProductSum_mul_linkParityOn {S : Finset (E ⊕ V)}
       (hs e (Finset.mem_insert_self _ _)) h3
 
 omit hz2 hl [Fintype V] [Fintype E] in
-theorem raisesBy_linkParityOn {f : κ → ℕ} (hP : RaisesBy b f 0 (leftHom D z)) (s : Finset E)
+theorem raisesBy_centralParityOn {f : κ → ℕ} (hP : RaisesBy b f 0 (leftHom D z)) (s : Finset E)
     (x : E ⊕ V) : RaisesBy (configBasisL2 (E ⊕ V) (κ × m)) (fun k ↦ f (k x).1) 0
-      ((𝐒).linkParityOn z s) := by
+      ((𝐒).centralParityOn z s) := by
   induction s using Finset.induction_on with
-  | empty => rw [linkParityOn, involutionProd_empty]; exact .one
+  | empty => rw [centralParityOn, involutionProd_empty]; exact .one
   | insert e s he ih =>
-    rw [linkParityOn, involutionProd_insert _ he]
+    rw [centralParityOn, involutionProd_insert _ he]
     refine ((raisesBy_linkAlg (V := V) (bm := bm) e hP x).mul ih).mono ?_
     split_ifs <;> simp
 
@@ -225,16 +249,16 @@ theorem isSiteTerm_of_dressed {f : κ → ℕ} (hP : RaisesBy b f 0 (leftHom D z
     (h : IsSiteTerm (fun a : κ × m ↦ f a.1) S Y Y' C N) (hS : S ⊆ S')
     (hX : IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) X X') {s s' : Finset E}
     (hs : ∀ e ∈ s, .inl e ∈ S') (hs' : ∀ e ∈ s', .inl e ∈ S') {ε ε' : ℂ} (hε : ε * ε = 1)
-    (hε' : ε' * ε' = 1) (h1 : X = ε • (Y * (𝐒).linkParityOn z s))
-    (h2 : X' = ε' • (Y' * (𝐒).linkParityOn z s')) :
+    (hε' : ε' * ε' = 1) (h1 : X = ε • (Y * (𝐒).centralParityOn z s))
+    (h2 : X' = ε' • (Y' * (𝐒).centralParityOn z s')) :
     IsSiteTerm (fun a : κ × m ↦ f a.1) S' X X' C N := by
   have hnorm : ∀ {ε : ℂ}, ε * ε = 1 → ‖ε‖ = 1 := fun {ε} hε ↦ by
     have h3 := congrArg norm hε
     rw [norm_mul, norm_one] at h3
     nlinarith [norm_nonneg ε]
-  have hbd : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).linkParityOn z s) 1 :=
-    (HasDefect.of_involution (isAdjoint_linkParityOn hz2 hl s)
-      (linkParityOn_mul_self hz2 s)).isL2Bounded
+  have hbd : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).centralParityOn z s) 1 :=
+    (HasDefect.of_involution (isAdjoint_centralParityOn hz2 hl s)
+      (centralParityOn_mul_self hz2 s)).isL2Bounded
   exact
     { isAdjoint := hX
       nonneg := h.nonneg
@@ -244,50 +268,25 @@ theorem isSiteTerm_of_dressed {f : κ → ℕ} (hP : RaisesBy b f 0 (leftHom D z
         rw [hnorm hε, one_mul, mul_one]
       products := by
         rw [h1]
-        exact (isProductSum_mul_linkParityOn hz2 hl (h.products.mono hS le_rfl) s hs).smul
+        exact (isProductSum_mul_centralParityOn hz2 hl (h.products.mono hS le_rfl) s hs).smul
           (hnorm hε).le
       products_adjoint := by
         rw [h2]
-        exact (isProductSum_mul_linkParityOn hz2 hl (h.products_adjoint.mono hS le_rfl) s' hs').smul
-          (hnorm hε').le
+        exact (isProductSum_mul_centralParityOn hz2 hl (h.products_adjoint.mono hS le_rfl) s'
+          hs').smul (hnorm hε').le
       raisesBy x := by
         rw [h1]
-        exact ((h.raisesBy x).mul (raisesBy_linkParityOn hP s x)).smul ε
+        exact ((h.raisesBy x).mul (raisesBy_centralParityOn hP s x)).smul ε
       raisesBy_adjoint x := by
         rw [h2]
-        exact ((h.raisesBy_adjoint x).mul (raisesBy_linkParityOn hP s' x)).smul ε' }
-
-omit [Fintype V] [Fintype E] in
-theorem isAdjoint_pairSign (s : Finset (Sym2 E)) :
-    IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) (pairSign ℂ ((𝐒).commute_linkParity z) s)
-      (pairSign ℂ ((𝐒).commute_linkParity z) s) := by
-  have hc := (𝐒).commute_linkParity z
-  have h1 : ∀ e, IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).linkParity z e)
-      ((𝐒).linkParity z e) := fun e ↦
-    isAdjoint_linkAlg (V := V) (bm := bm) e (hasDefect_parity hz2 hl).isAdjoint
-  have h2 : ∀ p, IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) (pairSignFactor ℂ hc p)
-      (pairSignFactor ℂ hc p) := fun p ↦ by
-    induction p with
-    | _ e e' =>
-      have h3 := (h1 e).mul (h1 e')
-      rw [(hc e' e).eq] at h3
-      have h4 := (((IsAdjoint.one.add (h1 e)).add (h1 e')).add (h3.smul (-1))).smul (⅟2 : ℂ)
-      rwa [show star (⅟2 : ℂ) = ⅟2 by simp, show star (-1 : ℂ) = -1 by simp, neg_one_smul,
-        ← sub_eq_add_neg] at h4
-  induction s using Finset.induction_on with
-  | empty => rw [pairSign_empty]; exact .one
-  | insert p s hp ih =>
-    have h3 : Commute (pairSign ℂ hc s) (pairSignFactor ℂ hc p) :=
-      commute_pairSignFactor ℂ hc fun _ _ ↦ (commute_pairSign ℂ hc fun _ _ _ _ ↦ hc _ _).symm
-    have h4 := (h2 p).mul ih
-    rw [h3.eq] at h4
-    rwa [pairSign_insert ℂ hc hp]
+        exact ((h.raisesBy_adjoint x).mul (raisesBy_centralParityOn hP s' x)).smul ε' }
 
 /-- The sign that absorbs the strings is self-adjoint. -/
 theorem isAdjoint_interlacingSign :
     IsAdjoint (configBasisL2 (E ⊕ V) (κ × m)) ((𝐒).interlacingSign z)
       ((𝐒).interlacingSign z) :=
-  isAdjoint_pairSign hz2 hl _
+  isAdjoint_pairSign _ (fun e ↦
+    isAdjoint_linkAlg (V := V) (bm := bm) e (hasDefect_parity hz2 hl).isAdjoint) _
 
 end Parity
 

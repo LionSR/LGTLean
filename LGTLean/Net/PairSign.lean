@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.Algebra.Algebra.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Data.Finset.SymmDiff
 import Mathlib.Data.Sym.Sym2
@@ -308,6 +309,14 @@ theorem controlledValue_mk (s : E → 𝕜) (e e' : E) :
     controlledValue s s(e, e') = ⅟2 * (1 + s e + s e' - s e * s e') :=
   rfl
 
+/-- The value on a pair depends on the numbers of its elements only. -/
+theorem controlledValue_congr {s s' : E → 𝕜} {p : Sym2 E} (h : ∀ e ∈ p, s e = s' e) :
+    controlledValue s p = controlledValue s' p := by
+  induction p with
+  | _ e e' =>
+    rw [controlledValue_mk, controlledValue_mk, h e (Sym2.mem_mk_left e e'),
+      h e' (Sym2.mem_mk_right e e')]
+
 /-- The product of the controlled signs of the numbers `s_e` over a set of pairs. -/
 def pairSignValue (S : Finset (Sym2 E)) (s : E → 𝕜) : 𝕜 :=
   ∏ p ∈ S, controlledValue s p
@@ -325,6 +334,21 @@ theorem pairSignValue_mul_self (S : Finset (Sym2 E)) {s : E → 𝕜} (hs : ∀ 
     pairSignValue S s * pairSignValue S s = 1 := by
   rw [pairSignValue, ← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun p _ ↦ controlledValue_mul_self hs p
+
+/-- The sign of a symmetric difference is the product of the signs. -/
+theorem pairSignValue_mul [DecidableEq E] {s : E → 𝕜} (hs : ∀ e, s e * s e = 1)
+    (S S' : Finset (Sym2 E)) :
+    pairSignValue S s * pairSignValue S' s = pairSignValue (symmDiff S S') s := by
+  have h1 : pairSignValue S s = pairSignValue (S \ S') s * pairSignValue (S ∩ S') s := by
+    simp only [pairSignValue]
+    rw [mul_comm, Finset.prod_inter_mul_prod_sdiff]
+  have h2 : pairSignValue S' s = pairSignValue (S' \ S) s * pairSignValue (S ∩ S') s := by
+    simp only [pairSignValue]
+    rw [mul_comm, Finset.inter_comm, Finset.prod_inter_mul_prod_sdiff]
+  have h3 : pairSignValue (symmDiff S S') s =
+      pairSignValue (S \ S') s * pairSignValue (S' \ S) s :=
+    Finset.prod_union disjoint_sdiff_sdiff
+  rw [h1, h2, h3, mul_mul_mul_comm, pairSignValue_mul_self _ hs, mul_one]
 
 /-- **The sign on a common eigenvector.** -/
 theorem pairSign_apply_of_eigen (S : Finset (Sym2 E)) {s : E → 𝕜} {v : M}

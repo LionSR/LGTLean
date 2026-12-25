@@ -11,6 +11,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
+import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
@@ -324,6 +325,7 @@ import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.RectangleIntegration
+import LGTLean.Gauge.Reordering
 import LGTLean.Gauge.ShortestPath
 import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SiteIntertwiner
@@ -605,6 +607,8 @@ import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.FermionEntropy
+import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
@@ -706,6 +710,7 @@ import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
+import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
