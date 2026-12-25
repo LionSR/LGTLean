@@ -226,6 +226,132 @@ theorem exists_blockDecomposition [Nonempty X₁] (i : ι) (Ψ : M) :
     rw [hFr r hr, hFr r' hr']
     exact fun h ↦ hne h.symm
 
+/-! ### Configurations of two kinds of sites -/
+
+section Configurations
+
+variable {V V₁ E E₁ Y Z : Type*}
+
+/-- **The functions on a set that contains copies of `E₁`**, embedded by `f`: a function on the rest
+and a function on each copy. -/
+def piBlockEquiv (Z : Type*) {f : ι × E₁ → E} (hf : Function.Injective f) :
+    (E → Z) ≃ ({e // e ∉ Set.range f} → Z) × (ι → E₁ → Z) := by
+  classical
+  exact
+  { toFun := fun l ↦ (fun e ↦ l e, fun i e ↦ l (f (i, e)))
+    invFun := fun p e ↦ if h : e ∈ Set.range f then p.2 h.choose.1 h.choose.2 else p.1 ⟨e, h⟩
+    left_inv := fun l ↦ funext fun e ↦ by
+      by_cases h : e ∈ Set.range f
+      · exact (dite_eq_left h).trans (congrArg l h.choose_spec)
+      · exact dite_eq_right h
+    right_inv := fun p ↦ Prod.ext (funext fun e ↦ dite_eq_right e.2)
+      (funext fun i ↦ funext fun e ↦ by
+        have h : f (i, e) ∈ Set.range f := ⟨_, rfl⟩
+        refine (dite_eq_left h).trans ?_
+        rw [hf h.choose_spec]) }
+
+/-- **The configurations of two kinds of sites `V` and `E`** that contain copies of `V₁` and `E₁`,
+such as the vertices and the links of a lattice that contains copies of a smaller one. -/
+def blockEquiv (Y Z : Type*) {fV : ι × V₁ → V} {fE : ι × E₁ → E} (hV : Function.Injective fV)
+    (hE : Function.Injective fE) : (V → Y) × (E → Z) ≃
+      (({v // v ∉ Set.range fV} → Y) × ({e // e ∉ Set.range fE} → Z)) ×
+        (ι → (V₁ → Y) × (E₁ → Z)) where
+  toFun x := ((((piBlockEquiv Y hV) x.1).1, ((piBlockEquiv Z hE) x.2).1),
+    fun i ↦ (((piBlockEquiv Y hV) x.1).2 i, ((piBlockEquiv Z hE) x.2).2 i))
+  invFun p := ((piBlockEquiv Y hV).symm (p.1.1, fun i ↦ (p.2 i).1),
+    (piBlockEquiv Z hE).symm (p.1.2, fun i ↦ (p.2 i).2))
+  left_inv x := by simp
+  right_inv p := by simp
+
+variable {fV : ι × V₁ → V} {fE : ι × E₁ → E} (hV : Function.Injective fV)
+  (hE : Function.Injective fE) (i : ι) (x : (V → Y) × (E → Z)) (a : (V₁ → Y) × (E₁ → Z))
+
+theorem putBlock_blockEquiv_fst (j : ι) (v : V₁) :
+    (putBlock (blockEquiv Y Z hV hE) i x a).1 (fV (j, v)) =
+      if j = i then a.1 v else x.1 (fV (j, v)) := by
+  have h := congrArg (fun q ↦ (q.2 j).1 v) (equiv_putBlock (blockEquiv Y Z hV hE) i x a)
+  refine h.trans ?_
+  dsimp only
+  rw [Function.update_apply]
+  split_ifs <;> rfl
+
+theorem putBlock_blockEquiv_snd (j : ι) (e : E₁) :
+    (putBlock (blockEquiv Y Z hV hE) i x a).2 (fE (j, e)) =
+      if j = i then a.2 e else x.2 (fE (j, e)) := by
+  have h := congrArg (fun q ↦ (q.2 j).2 e) (equiv_putBlock (blockEquiv Y Z hV hE) i x a)
+  refine h.trans ?_
+  dsimp only
+  rw [Function.update_apply]
+  split_ifs <;> rfl
+
+theorem putBlock_blockEquiv_fst_of_notMem {w : V} (hw : w ∉ Set.range fV) :
+    (putBlock (blockEquiv Y Z hV hE) i x a).1 w = x.1 w :=
+  congrArg (fun q ↦ q.1.1 ⟨w, hw⟩) (equiv_putBlock (blockEquiv Y Z hV hE) i x a)
+
+theorem putBlock_blockEquiv_snd_of_notMem {w : E} (hw : w ∉ Set.range fE) :
+    (putBlock (blockEquiv Y Z hV hE) i x a).2 w = x.2 w :=
+  congrArg (fun q ↦ q.1.2 ⟨w, hw⟩) (equiv_putBlock (blockEquiv Y Z hV hE) i x a)
+
+/-- A vertex outside the copy `i` keeps its label. -/
+theorem putBlock_blockEquiv_fst_of_ne {w : V} (hw : ∀ v, fV (i, v) ≠ w) :
+    (putBlock (blockEquiv Y Z hV hE) i x a).1 w = x.1 w := by
+  by_cases h : w ∈ Set.range fV
+  · obtain ⟨⟨j, v⟩, rfl⟩ := h
+    rw [putBlock_blockEquiv_fst, ite_eq_right]
+    rintro rfl
+    exact hw v rfl
+  · exact putBlock_blockEquiv_fst_of_notMem hV hE i x a h
+
+theorem update_putBlock_blockEquiv_fst [DecidableEq V] [DecidableEq V₁] (v : V₁) (y : Y) :
+    (Function.update (putBlock (blockEquiv Y Z hV hE) i x a).1 (fV (i, v)) y,
+        (putBlock (blockEquiv Y Z hV hE) i x a).2) =
+      putBlock (blockEquiv Y Z hV hE) i x (Function.update a.1 v y, a.2) := by
+  refine Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_)
+  · by_cases hw : w ∈ Set.range fV
+    · obtain ⟨⟨j, v'⟩, rfl⟩ := hw
+      rw [putBlock_blockEquiv_fst]
+      dsimp only
+      rw [Function.update_apply, putBlock_blockEquiv_fst]
+      by_cases hj : j = i
+      · simp [hj, Function.update_apply, hV.eq_iff]
+      · simp [hj, hV.eq_iff]
+    · rw [putBlock_blockEquiv_fst_of_notMem hV hE i x _ hw]
+      dsimp only
+      rw [Function.update_of_ne, putBlock_blockEquiv_fst_of_notMem hV hE i x _ hw]
+      rintro rfl
+      exact hw ⟨_, rfl⟩
+  · by_cases hw : w ∈ Set.range fE
+    · obtain ⟨⟨j, e⟩, rfl⟩ := hw
+      rw [putBlock_blockEquiv_snd, putBlock_blockEquiv_snd]
+    · rw [putBlock_blockEquiv_snd_of_notMem hV hE i x _ hw,
+        putBlock_blockEquiv_snd_of_notMem hV hE i x _ hw]
+
+theorem update_putBlock_blockEquiv_snd [DecidableEq E] [DecidableEq E₁] (e : E₁) (z : Z) :
+    ((putBlock (blockEquiv Y Z hV hE) i x a).1,
+        Function.update (putBlock (blockEquiv Y Z hV hE) i x a).2 (fE (i, e)) z) =
+      putBlock (blockEquiv Y Z hV hE) i x (a.1, Function.update a.2 e z) := by
+  refine Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_)
+  · by_cases hw : w ∈ Set.range fV
+    · obtain ⟨⟨j, v⟩, rfl⟩ := hw
+      rw [putBlock_blockEquiv_fst, putBlock_blockEquiv_fst]
+    · rw [putBlock_blockEquiv_fst_of_notMem hV hE i x _ hw,
+        putBlock_blockEquiv_fst_of_notMem hV hE i x _ hw]
+  · by_cases hw : w ∈ Set.range fE
+    · obtain ⟨⟨j, e'⟩, rfl⟩ := hw
+      rw [putBlock_blockEquiv_snd]
+      dsimp only
+      rw [Function.update_apply, putBlock_blockEquiv_snd]
+      by_cases hj : j = i
+      · simp [hj, Function.update_apply, hE.eq_iff]
+      · simp [hj, hE.eq_iff]
+    · rw [putBlock_blockEquiv_snd_of_notMem hV hE i x _ hw]
+      dsimp only
+      rw [Function.update_of_ne, putBlock_blockEquiv_snd_of_notMem hV hE i x _ hw]
+      rintro rfl
+      exact hw ⟨_, rfl⟩
+
+end Configurations
+
 /-! ### Product states -/
 
 omit [DecidableEq ι] in
@@ -235,19 +361,18 @@ theorem basisInner_smul_smul (z : ℂ) (φ : M₁) (A : Module.End ℂ M₁) :
   have h : basisInner b₁ (z • φ) = star z • basisInner b₁ φ := (basisInner b₁).map_smulₛₗ z φ
   rw [h, LinearMap.smul_apply, map_smul A, map_smul, smul_eq_mul, smul_eq_mul, mul_assoc]
 
-variable [Fintype ι]
-
 variable {b b₁} in
 /-- **Product states.** For a normalized state `φ` of one copy there is a normalized state `Ψ` with
 the rest in the configuration `r₀` in which every copy is in the state `φ`: the expectation value of
 an operator that acts on a copy as `B₁` is `⟨φ, B₁ φ⟩`. -/
-theorem exists_productState {φ : M₁} (hφ : basisInner b₁ φ φ = 1) (r₀ : R) :
+theorem exists_productState [Finite ι] {φ : M₁} (hφ : basisInner b₁ φ φ = 1) (r₀ : R) :
     ∃ Ψ, basisInner b Ψ Ψ = 1 ∧
       (∀ x, b.repr Ψ x ≠ 0 → (σ x).1 = r₀ ∧ ∀ i, b₁.repr φ ((σ x).2 i) ≠ 0) ∧
       ∀ (i : ι) {B : Module.End ℂ M} {B₁ : Module.End ℂ M₁},
         (∀ x, Intertwines (blockMap σ b b₁ i x) 1 B B₁) →
           basisInner b Ψ (B Ψ) = basisInner b₁ φ (B₁ φ) := by
   classical
+  have := Fintype.ofFinite ι
   obtain ⟨a₀, ha₀⟩ : ∃ a₀, b₁.repr φ a₀ ≠ 0 := by
     by_contra h
     push Not at h
@@ -358,6 +483,28 @@ theorem groundEnergyOn_mul_le {e : ℝ}
               Complex.ofReal_one])⟩, rfl⟩
     rwa [hsm, Complex.re_ofReal_mul, inv_mul_eq_div, le_div_iff₀ h0] at h1
 
+omit [DecidableEq ι] in
+/-- The expectation value of an operator bounded by `c` is at least `-c`. -/
+theorem neg_mul_le_re_of_isBoundedBy {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (Ψ : M) :
+    -(c * (basisInner b Ψ Ψ).re) ≤ (basisInner b Ψ (A Ψ)).re := by
+  rw [← norm_sq_toL2, ← inner_toL2]
+  refine (neg_le_neg ?_).trans (neg_le_of_abs_le (Complex.abs_re_le_norm _))
+  refine (norm_inner_le_norm _ _).trans ((mul_le_mul_of_nonneg_left (hA Ψ)
+    (norm_nonneg _)).trans_eq ?_)
+  ring
+
+omit [DecidableEq ι] in
+/-- The energy `d + A` with `d ≥ d₀` and `A` bounded by `c` is at least `d₀ - c`. -/
+theorem sub_mul_le_of_isBoundedBy {d : X → ℝ} {d₀ : ℝ} (hd : ∀ x, d₀ ≤ d x) {A : Module.End ℂ M}
+    {c : ℝ} (hA : IsBoundedBy b A c) (Ψ : M) :
+    (d₀ - c) * (basisInner b Ψ Ψ).re ≤ (basisInner b Ψ ((diagOp b d + A) Ψ)).re := by
+  have h1 := weightSum_mono (b := b) hd Ψ
+  have h2 : weightSum b (fun _ ↦ d₀) Ψ = d₀ * (basisInner b Ψ Ψ).re := by
+    rw [weightSum, re_basisInner_self, ← Finset.mul_sum]
+  have h3 := neg_mul_le_re_of_isBoundedBy hA Ψ
+  rw [LinearMap.add_apply, map_add, Complex.add_re, re_basisInner_diagOp, sub_mul]
+  linarith
+
 /-- The states of finite support in a nonempty set are not empty. -/
 theorem nonempty_groundEnergyOn (hT : T.Nonempty) :
     ((fun y ↦ (basisInner b y (H y)).re) ''
@@ -368,6 +515,8 @@ theorem nonempty_groundEnergyOn (hT : T.Nonempty) :
   rw [b.repr_self, Finsupp.single_eq_of_ne]
   rintro rfl
   exact hx' hx
+
+variable [Fintype ι]
 
 /-- **The energy of a system made of blocks is at most the sum of the energies of the blocks**, if
 in the states in which the rest has the configuration `r₀` the energy is at most that of the

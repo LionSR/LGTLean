@@ -274,6 +274,7 @@ import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -381,6 +382,7 @@ import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.TrialGroundState
+import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation
 import LGTLean.Reduction.UniformTrotter.DiagonalPhase
