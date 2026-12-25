@@ -82,3 +82,83 @@ The proposals follow as they were made. All numbers below are numerical, with th
 - arXiv:2211.01380, `U(1)` theory in `2 + 1` dimensions with an emergent linear protection: read by
   keyword. It gives perturbation theory and a numerical benchmark, and no sentence about indefinite
   times was found.
+
+## arXiv:2505.18143 (version 1): statistical localization in a Rydberg simulator
+
+Line numbers refer to `main.tex`. The model is a `U(1)` quantum link chain with constrained hopping,
+`PPXPQ + QPXPP` on the configurations of `N` atoms without neighbouring excitations, with two atoms in
+the ground state added at each end. The source derives the sizes and numbers of the fragments (lines
+702-735) and reads the asymptotic statements from plots:
+
+- "the number of Krylov fragments grows exponentially, as `N_Krylov ∝ 1.22^{N_a}`", "the dimension of
+  the largest fragment vanishes relative to the entire Hilbert space dimension […], verifying strong
+  fragmentation", "the fraction of fragments that remain completely frozen appears to rapidly approach
+  `1/3`" (all line 735);
+- "SLIOM widths in the bulk, normalized to the system size, scale approximately as `N^{-1/2}`", while
+  "the normalized width of boundary charge clusters is observed to scale almost exactly as `N^{-1}`"
+  (line 140; the fits are `0.48` and `1.00`, line 120).
+
+A web search found no proof of these statements. The checks are in `scripts/rydberg_fragments.py`.
+Nothing below is proved in Lean.
+
+### Proposal 1: the constants of the strong fragmentation
+
+Let `η = 1.22074…` be the positive root of `η⁴ = η + 1` and `φ` the golden ratio. Then
+
+- the number of fragments is of the order `η^N`;
+- the largest fragment has at most `C η^{2N}` states, and `η² = 1.4902… < φ`, so that its fraction of
+  the Hilbert space is at most `C (η² / φ)^N = C (0.921…)^N`;
+- the fraction of frozen fragments converges to `1 - η⁻² = 0.32896…`, which is close to `1/3` but not
+  equal to it. This corrects the reading of the plot.
+
+Proof on paper, from the formulas of the source. With `T = N + 5`, a fragment is a word of blocks of
+lengths `3` and `4` together with `k` pairs, `T = 3 q + 4 r + 2 k`. If `a_n` counts the words of length `n`,
+then `a_n = a_{n-3} + a_{n-4}`, whose dominant root is `η`, and it is simple. The number of fragments is
+`Σ_k a_{T-2k}` and the frozen ones are those with `k = 0`, which gives the first and the third claim.
+A fragment has `binom(k + 2(q+r) - 2, k)` states, which is at most `x^{-2k} (1 - x²)^{-2(q+r)+1}` for every
+`0 < x < 1`. At `x = η⁻²` one has `x³ = (1 - x²)²`, since `η⁻³ = 1 - η⁻⁴`, so that `x^{-2k} (1 - x²)^{-2(q+r)}
+= x^{-T} x^r ≤ η^{2T}`.
+
+Checked: the components of the moves agree with the formula for `N ≤ 16`, and for `N = 400` the frozen
+fraction agrees with the limit to ten digits. One block (`q + r = 1`, `k > 0`) also has one state, but
+there are at most two such fragments for each `N`.
+
+For a faithful statement the fragments should be defined in Lean as the components of the moves of the
+Hamiltonian; that they are the patterns of net charges is then a theorem to prove as well.
+
+### Proposal 2: the localization of the clusters
+
+In the uniform measure on all configurations, let `X_k` be the end of the `k`-th block (a cluster with
+the vacuum up to the next one). There is a constant `C`, independent of `N` and `k`, with
+
+`E[(X_k - k √5 φ²)² ; there are more than k blocks] ≤ C k`.
+
+So the `k`-th cluster from the boundary has a width of the order `√k`: bounded for the boundary clusters,
+and at most `C √N` in the bulk. This one inequality contains the upper bounds behind both exponents.
+
+Proof on paper: the weight `φ^{-length}` makes the blocks independent and identically distributed,
+because `(x³ + x⁴) / (1 - x²)² = 1` at `x = φ⁻¹`. A block has the mean `√5 φ² = 5.854…` and the variance
+`6 + √5 = 8.236…`. The uniform measure is this renewal process conditioned on a renewal at the end of
+the chain, an event whose probability is bounded below since the number of configurations is a
+Fibonacci number. Conditioning multiplies the second moment `k (6 + √5)` by at most a constant.
+
+Numerically `X_k` has the mean `k √5 φ²` and the variance `k (6 + √5)` to four digits up to the middle of
+the chain, for `N = 100, 200, 400`. The lower bound of the order `√N` in the bulk, which would make the
+exponent exactly `1/2`, should follow from the same convergence but is not written out.
+The mean also explains the source's "roughly every six increments" (line 835): the density of clusters
+is `1 / (√5 φ²) = 1 / 5.854…`.
+
+### Reserve: random gauge transformations
+
+- arXiv:2005.12688 (version 1), `suppression.tex`, line 143: with a random gauge transformation after
+  each step "the growth of errors is `O(ε √(t/δ))`", from the argument that the phases are uncorrelated.
+- A short proof on paper for a finite or compact group: the average removes the coherences between
+  the physical subspace and its complement, and the averaged state outside grows by at most `ε²` in
+  each step if `‖(1 - P) U P‖ ≤ ε`. So the probability outside is at most `n ε²` after `n` steps.
+- arXiv:2409.04395 (version 2), `main.tex`, line 315: the data "provides evidence suggesting that it is
+  unnecessary to fully randomly generate a new gauge transformation every time one is needed".
+  For a finite abelian group, a set of transformations that does not generate the group leaves some
+  unphysical states without any phase, and an error into these is not suppressed. So two
+  transformations cannot protect against all errors on a lattice with three or more independent `ℤ₂` factors.
+- Ranked lower, because arXiv:2006.16248 already proves bounds for Trotter errors with random and with
+  repeated symmetry transformations. How far these cover the errors here was not compared in detail.
