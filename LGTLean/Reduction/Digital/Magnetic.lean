@@ -47,9 +47,10 @@ product over plaquettes and the even–odd split (lines 554–556), the parallel
 `U1edef`–`WBedef` (lines 559–611), and `W_B = W_{Be} W_{Bo}`, `[W_{Be}, W_{Bo}] = 0` in `EqSeq`
 (lines 704–709).
 
-**Scope restriction (finite groups, even torus):** `G` is finite, as in
-`LGTLean.Reduction.Digital.Plaquette`; the even–odd split is stated on the `L × L` torus with
-`L` even, where the parity of a plaquette is defined; the source leaves the lattice unspecified.
+**Scope restriction (finite groups):** `G` is finite, as in
+`LGTLean.Reduction.Digital.Plaquette`. The even–odd split, which the source uses without
+specifying the lattice, is stated on the `L × L` torus with `L` even, where the parity of a
+plaquette is defined.
 **Local fix (operator order):** `𝒰_□e` is `𝒰_{1e} 𝒰_{2e} 𝒰†_{3e} 𝒰†_{4e}`, the order of
 `S_□` at line 524, not the reversed order of `Upedef` (lines 583–585), whose second equality is a
 product of the `𝒰_□(x)`, not of the `𝒰_p(x)`. Both are documented in

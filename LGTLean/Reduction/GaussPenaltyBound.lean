@@ -23,12 +23,13 @@ eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the ga
 component of its eigenvector is an approximate eigenvector with the same error. This is the
 Feshbach–Schur bound of `LGT.Feshbach` with the scalar resolvent `R = (λ c)⁻¹`.
 
-**Scope restriction (finite dimension, bounded perturbation):** the bound is stated on a
-finite-dimensional inner product space with `‖V‖ ≤ v`; the bosonic Fock space of
-`LGT.PenaltyPlaquette`, with unbounded hops, is covered only after restriction to a sector of
-fixed atom number (`LGTLean.Examples.PenaltyPlaquetteSector`); the quantum-rotor approximation
-`a ≈ √N₀ e^{iθ}` is proved on states near the condensate occupation
-(`LGTLean.Examples.PenaltyPlaquetteRotor`). See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The source states no error bound. The effective Hamiltonian itself is formalized over any vector
+space (`LGT.GaussPenalty.first_add_second_apply`); the bound here is on a finite-dimensional inner
+product space with `‖V‖ ≤ v`; the bosonic Fock space of `LGT.PenaltyPlaquette`, with unbounded hops,
+is covered only after restriction to a sector of fixed atom number
+(`LGTLean.Examples.PenaltyPlaquetteSector`); the quantum-rotor approximation `a ≈ √N₀ e^{iθ}` is
+proved on states near the condensate occupation (`LGTLean.Examples.PenaltyPlaquetteRotor`). See
+`docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, `eq:HG` (lines 1749–1760: "an effective
 Hamiltonian for the ground sector has been introduced") and `fig:Generation-of-plaquette`

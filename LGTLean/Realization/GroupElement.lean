@@ -32,7 +32,6 @@ is not printed there; it follows from `gUh` and the transformation laws of lines
 
 ## Main results
 
-* `LGT.GroupElement.U_apply_single` — the link variable is diagonal in the group-element basis.
 * `LGT.GroupElement.electric_mem_invariants` — the electric operator of a class function commutes
   with all translations (arXiv:1409.3085v2, `electricp`, lines 403–407).
 -/

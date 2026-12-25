@@ -55,14 +55,14 @@ for every `δ > 0` and `g > 0`: the low spectra of the atomic and of the rotor e
 agree in both directions, with multiplicity. For eigenvalues at most `E` and `δ ~ √N₀` the error
 is `O(N₀^{-1/2})` at fixed `λ`, `g`, `E` and lattice.
 
-**Scope restriction (rotor limit of the effective theories, window of `δ`, fixed lattice):** the
-spectral comparison is between the second-order effective Hamiltonians on the gauge-invariant
-subspace, with the electric energy `g Σ_e δ_e²` added to them; the electric energy is not part of
-the atomic Hamiltonian `H_G + V` of the Feshbach–Schur bounds, so the chain from `H_G + V + g Σ δ²`
-to `H_rot` is not closed. The comparison of the compressions to `K_δ` holds for every `g`; that
-of the untruncated effective theories needs `g > 0`, and its error is small only for eigenvalues
-small compared with `g δ²`. The constants grow with the number of links (`|κ|` and `C ≳ |E|`),
-so nothing is uniform in the size of the lattice. See
+The source gives no estimate for the rotor approximation. The spectral comparison is between the
+second-order effective Hamiltonians on the gauge-invariant subspace, with the electric energy
+`g Σ_e δ_e²` added to them; the electric energy is not part of the atomic Hamiltonian `H_G + V` of
+the Feshbach–Schur bounds, and the chain from `H_G + V + g Σ δ²` to `H_rot` is closed in
+`LGTLean.Examples.PenaltyPlaquetteElectric`. The comparison of the compressions to `K_δ` holds for
+every `g`; that of the untruncated effective theories needs `g > 0`, and its error is small only for
+eigenvalues small compared with `g δ²`. The constants grow with the number of links (`|κ|` and
+`C ≳ |E|`), so nothing is uniform in the size of the lattice. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 1773–1793 (condensates of `N₀` atoms,

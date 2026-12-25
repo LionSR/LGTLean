@@ -72,7 +72,8 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDim
   {T : F →ₗ[ℂ] F} {n : ℕ}
 
 omit [FiniteDimensional ℂ F] in
-private theorem finrank_span_image (b : OrthonormalBasis (Fin n) ℂ F) (S : Set (Fin n)) :
+/-- The span of a subfamily of an orthonormal basis has the dimension of the subfamily. -/
+theorem finrank_span_image (b : OrthonormalBasis (Fin n) ℂ F) (S : Set (Fin n)) :
     Module.finrank ℂ (span ℂ (b '' S)) = Nat.card S := by
   classical
   let : Fintype S := Fintype.ofFinite S

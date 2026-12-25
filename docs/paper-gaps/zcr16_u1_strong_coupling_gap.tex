@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -46,13 +46,21 @@ $\operatorname{div} E = 0$. This is an identification, not a restriction.
   $\{\frac{g^2}{2}\sum_e l_e^2\}$ over the divergence-free integer fluxes
   $l$, and the uniqueness of the vacuum as ground state for $g^2 \ne 0$ are
   proved on every finite lattice.
-\item The gap $2g^2$ is proved on the $L\times L$ square torus for $L\ge4$.
-  For $L\le3$ a flux line winding around the torus has $L < 4$ links, and
-  the gap is $\frac{g^2}{2}L$. On the infinite lattice of the source the
-  bound $\sum_e l_e^2 \ge 4$ for a nonzero divergence-free flux of finite
-  support holds by the same argument (the links carrying flux form a
-  nonempty bridgeless set, which on the square lattice has at least four
-  links), but the infinite lattice is not formalized.
+\item On the infinite lattice $\mathbb{Z}^d$ of the source, with no restriction
+  on $d$, a nonzero divergence-free integer flux on finitely many links has
+  $\sum_e l_e^2 \ge 4$. The flux through the links between two neighbouring
+  layers $x_\mu = k$ and $x_\mu = k+1$ vanishes, so a direction with a link
+  carrying flux has two of them; and a flux on links of one direction only is
+  constant along the lines of that direction, hence zero. For $d \ge 2$ the
+  flux around one plaquette attains the bound, and the least nonzero energy of
+  a gauge-invariant state is $2g^2$. The states are the finite superpositions
+  of product states with flux on finitely many links, those generated from
+  $|\Omega\rangle$ by the link operators, on which $\sum_e E_e^2$ is a finite
+  sum.
+\item On the $L\times L$ square torus the gap is $2g^2$ for $L\ge4$, also with
+  hard-core matter present. For $L\le3$ a flux line winding around the torus
+  has $L < 4$ links, and the gap is $\frac{g^2}{2}L$; the restriction is a
+  property of the torus.
 \end{enumerate}
 
 \section{Formal status}
@@ -68,8 +76,14 @@ bounds \texttt{LGT.Lattice.IsDivergenceFree.isBridgeless},
 \texttt{LGT.Lattice.IsDivergenceFree.exists\_closed\_path} (in
 \texttt{LGTLean/Gauge/DivergenceFree.lean}) and
 \texttt{LGT.four\_le\_sum\_sq\_of\_isDivergenceFree} (in
-\texttt{LGTLean/Gauge/Lattices/SquareTorusBridgeless.lean}). Elimination:
-the infinite lattice is outside the scope of the library (finite lattices);
-the restriction to $L\ge4$ is sharp.
+\texttt{LGTLean/Gauge/Lattices/SquareTorusBridgeless.lean}). On infinite lattices, in
+\texttt{LGTLean/Examples/StrongCouplingU1Infinite.lean}:
+\texttt{LGT.StrongCouplingU1.exists\_eigenvector\_finsupp\_iff} (the
+spectrum) and
+\texttt{LGT.StrongCouplingU1.electricFinsupp\_eq\_zero\_iff} (the vacuum) on
+any lattice,
+\texttt{LGT.ZLattice.four\_le\_sum\_sq\_of\_divergenceFinsupp\_eq\_zero} and
+\texttt{LGT.StrongCouplingU1.isLeast\_strongCoupling\_gap\_infinite} on
+$\mathbb{Z}^d$.
 
 \end{document}

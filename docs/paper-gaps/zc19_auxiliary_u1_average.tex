@@ -168,9 +168,19 @@ path. The components of a physical state in the kernel cancel within each
 charge, and two fluxes of the same divergence differ by a sum of integer
 multiples of flows of closed paths.
 
-Not formalized: the hypothesis that the states are sums of states of definite
-auxiliary charges, derived for a concrete system of fermion Fock sites; the
-quotient isomorphism stated as a linear equivalence.
+The corrected isomorphism, in
+\texttt{LGTLean/Reduction/FermionElimination/AuxiliaryU1Equiv.lean}. The physical
+states of the enlarged theory modulo the span of the loop-flux differences are
+linearly equivalent, through $\mathrm{ev}$, to the physical states of total
+charge zero, on a lattice in which every vertex is joined to a root; on a forest
+the quotient is by zero. The hypothesis that the states are sums of states of
+definite auxiliary charges follows from the same property of every matter site:
+if $1=\sum_kP_{v,k}$ is a finite sum with $c_v(\theta)P_{v,k}=\theta^kP_{v,k}$ on
+every site, every state is the sum of its images under the products
+$\prod_vP_{v,q_v}$. It holds for fermion Fock sites, on which $\theta^n$ is
+diagonal in the occupation number basis, so for fermion sites of $N$ colours and
+links in the representation basis of any group the equivalence has no hypothesis
+on the states.
 
 \section{Lean declarations}
 
@@ -212,6 +222,12 @@ quotient isomorphism stated as a linear equivalence.
 \texttt{LGT.GaugeSystem.mem\_map\_evalPhiZero\_physical\_iff},
 \texttt{LGT.GaugeSystem.mem\_physical\_iff\_coeffs},
 \texttt{LGT.GaugeSystem.loopFluxDifferences},
-\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero}.
+\texttt{LGT.GaugeSystem.physical\_inf\_ker\_evalPhiZero},
+\texttt{LGT.GaugeSystem.iSup\_auxChargeSpace\_eq\_top},
+\texttt{LGT.GaugeSystem.iSup\_auxChargeSpace\_eq\_top\_of\_fock},
+\texttt{LGT.GaugeSystem.neutralPhysical},
+\texttt{LGT.GaugeSystem.physicalQuotEquiv},
+\texttt{LGT.GaugeSystem.physicalEquivOfIsForest},
+\texttt{LGT.RepBasisLattice.fockPhysicalQuotEquiv}.
 
 \end{document}

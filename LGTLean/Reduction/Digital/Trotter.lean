@@ -223,12 +223,14 @@ section Sums
 
 variable {M : Type*} [AddCommMonoid M]
 
-private theorem sum_filter_zero_lt {p : ℕ} (g : Fin (p + 1) → M) :
+/-- A sum over the positions after the first one. -/
+theorem sum_filter_zero_lt {p : ℕ} (g : Fin (p + 1) → M) :
     ∑ j with (0 : Fin (p + 1)) < j, g j = ∑ j : Fin p, g j.succ := by
   rw [Finset.sum_filter, Fin.sum_univ_succ]
   simp [Fin.succ_pos]
 
-private theorem sum_filter_succ_lt {p : ℕ} (i : Fin p) (g : Fin (p + 1) → M) :
+/-- A sum over the positions after `i + 1`. -/
+theorem sum_filter_succ_lt {p : ℕ} (i : Fin p) (g : Fin (p + 1) → M) :
     ∑ j with i.succ < j, g j = ∑ j with i < j, g j.succ := by
   rw [Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_succ]
   simp [Fin.succ_lt_succ_iff]

@@ -69,9 +69,6 @@ abbrev Config (V E : Type*) : Type _ :=
 abbrev lowerCharge : Equiv.Perm ℤ :=
   Equiv.addRight (-1)
 
-theorem lowerCharge_zpow_apply (k q : ℤ) : (lowerCharge ^ k) q = q - k :=
-  charge_zpow_apply lowerCharge id (fun x ↦ by simp [sub_eq_add_neg]) k q
-
 /-- **The unitary gauge** `𝒰 = Π_x e^{-iθ(x) D(x)}` as a permutation of the configurations:
 `(q, l) ↦ (q - D(l), l)`. Source: arXiv:1905.00652v2, lines 273–276. -/
 def unitaryGauge : Equiv.Perm (Config V E) :=

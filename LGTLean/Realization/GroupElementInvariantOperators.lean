@@ -267,15 +267,6 @@ to the second: the orbits of the gauge group on pairs of configurations. -/
 abbrev configPairSetoid : Setoid (((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :=
   @MulAction.orbitRel _ _ _ (@Prod.mulAction _ _ _ _ (configAction G Λ XM) (configAction G Λ XM))
 
-omit [Fintype G] [DecidableEq G] [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-  [∀ v, Fintype (XM v)] [∀ v, DecidableEq (XM v)] in
-/-- Two pairs of configurations are in the same orbit when one gauge transformation maps the
-second to the first. -/
-theorem configPairSetoid_iff (x y : ((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :
-    configPairSetoid G Λ XM x y ↔
-      ∃ k : V → G, (gaugeConfig (Λ := Λ) k y.1, gaugeConfig (Λ := Λ) k y.2) = x :=
-  Iff.rfl
-
 variable (hm : ∀ v (g : G) (x : XM v),
   ((matter v).charge g : Module.End 𝕜 (XM v →₀ 𝕜)) (Finsupp.single x 1) = Finsupp.single (g • x) 1)
 include hm

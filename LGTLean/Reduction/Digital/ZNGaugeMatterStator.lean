@@ -45,9 +45,7 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 1336–1341), the sequence on the P-stator (lines 1343–1349), and steps 1(a)–1(f) of the
 complete sequence (lines 1379–1397).
 
-**Scope restriction (finite dimensions):** as in `LGTLean.Reduction.Digital.Stator`. The source
-states the sequence for `ℤ_3`; it is stated here for every `N`. Documented in
-`docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+The source states the sequence for `ℤ_3`; it is stated here for every `N`.
 
 ## Main definitions
 
@@ -364,11 +362,6 @@ theorem zmodFlip_mul_diagonal_single_mul_zmodFlip (k : ZMod N) :
   · subst hij
     simp [Pi.single_apply, neg_eq_iff_eq_neg]
   · simp [hij]
-
-theorem zmodFlip_mul_self : (zmodFlip : Matrix (ZMod N) (ZMod N) ℂ) * zmodFlip = 1 := by
-  ext i j
-  rw [zmodFlip_mul_apply, one_apply]
-  simp [zmodFlip, neg_eq_iff_eq_neg]
 
 omit [NeZero N] in
 theorem conjTranspose_zmodFlip : (zmodFlip : Matrix (ZMod N) (ZMod N) ℂ)ᴴ = zmodFlip := by

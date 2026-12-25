@@ -27,7 +27,7 @@ to the configurations of the matter and the gauge field (`LGT.MPOGauging.couplin
   `W⁻¹_{x, g_{i+1}}` of the block `x = g_i g_{i+1}⁻¹`, contracted with the right leg of `T_{g_i}`
   and the left leg of `T_{g_{i+1}}`:
   `⟨σ, x| 𝒢 |τ⟩ = |G|^{-L} Σ_{g, b, b'} Π_i (T_{g_i}^{σ_i τ_i})_{b_i b'_i}
-    W⁻¹_{x_i, g_{i+1}}(b'_i, (x_i, b_{i+1}))` (`LGT.MPOGauging.gaugingMap_apply_eq_sum`). In
+    W⁻¹_{x_i, g_{i+1}}(b'_i, (x_i, b_{i+1}))`. In
   terms of the direct sum `𝕋 = ⊕_g T_g` (`LGT.MPOGauging.blockTensor`) and the matrices
   `E_y(β', β) = L_β(y, β')` of the edges (`LGT.MPOGauging.edgeTensor`), this is the periodic
   operator `|G|^{-L} tr(Π_i 𝕋^{σ_i τ_i} E_{x_i})` (`LGT.MPOGauging.gaugingMap_apply`);
@@ -44,7 +44,7 @@ The hypotheses are the source's: exact fusion tensors (`eq:fusiontensors`), the 
 associator (`3cocytriv`), the matrices `Z_g` (`eq:Zmatrix`, for the commutation of the local
 operators), and `|v⟩` (`eq:vectore`, of which only the contraction with `W_{g,e}` is used).
 Injectivity of the tensors `T_g` and the group law `U_g U_h = U_{gh}` are not used. The chain has
-at least two sites (`LGT.MPOGauging.Chain`).
+at least two sites (`LGTLean.States.MPOGauging.Chain`).
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 852–988.
 
@@ -57,8 +57,11 @@ Source: Garre-Rubio and Kull, arXiv:2209.07355v2, lines 852–988.
 
 ## Main results
 
-* `LGT.MPOGauging.gaugeProj_eq_sum` — `𝒫` expanded over the local terms.
-* `LGT.MPOGauging.gaugingMap_apply_eq_sum`, `LGT.MPOGauging.gaugingMap_apply` — `eq:gaugeop`.
+* `LGT.MPOGauging.list_prod_placeOp_eq_sum` — products of local operators over the chain, expanded
+  over the local terms.
+* `LGT.MPOGauging.weightedProd_mul_coupling_apply`, `LGT.MPOGauging.gaugingMap_apply` —
+  `eq:gaugeop`, with a weight for every site and group element and for `𝒢`.
+* `LGT.MPOGauging.weightedProd_mul_coupling_mul_mpo` — `U_h` relabels the weights (`eq:calc1`).
 * `LGT.MPOGauging.gaugingMap_mul_mpo` — `𝒢 U_h = 𝒢` (`MPOgaugedinv`).
 * `LGT.MPOGauging.placeOp_localOp_mul_gaugingMap` — `û^{[i]}_g 𝒢 = 𝒢`.
 -/
@@ -147,55 +150,22 @@ theorem kronecker_mul_couplingSite (v : Fin (F.bondDim 1) → ℂ) (B : Matrix �
 
 /-! ### The explicit form of the projector and of the gauging map -/
 
-/-- The terms of `Σ_g û_g`, indexed by two basis vectors of `⊕_x ℂ^{χ_x}`:
-`L_β ⊗ 𝕋_{ββ'} ⊗ R_{β'}`. -/
-noncomputable def localTerm (fd : F.FusionData) (c : EdgeIndex F × EdgeIndex F) :
-    Matrix (EdgeIndex F × α × EdgeIndex F) (EdgeIndex F × α × EdgeIndex F) ℂ :=
-  leftEdge fd c.1.1 c.1.2 ⊗ₖ (blockSlice F c.1 c.2 ⊗ₖ rightEdge fd c.2.1 c.2.2)
-
-omit [DecidableEq α] in
-/-- `Σ_g û_g` as a sum of the local terms. -/
-theorem sum_localTerm : ∑ c, localTerm fd c = ∑ g, localOp fd g := by
-  rw [Fintype.sum_prod_type, Fintype.sum_sigma]
-  refine Finset.sum_congr rfl fun g _ ↦ ?_
-  simp only [localOp]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [Fintype.sum_sigma, Finset.sum_eq_single g]
-  · refine Finset.sum_congr rfl fun b' _ ↦ ?_
-    have : blockSlice F ⟨g, b⟩ ⟨g, b'⟩ = physicalSlice (F.tensor g) b b' := by
-      ext s t
-      simp [blockSlice, blockTensor, physicalSlice]
-    simp [localTerm, this]
-  · intro g' _ hg
-    refine Finset.sum_eq_zero fun b' _ ↦ ?_
-    have : blockSlice F ⟨g, b⟩ ⟨g', b'⟩ = 0 := by
-      ext s t
-      simp [blockSlice, blockTensor, Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hg)]
-    simp [localTerm, this]
-  · simp
-
-/-- **The projector expanded** (arXiv:2209.07355, lines 848–857): `𝒫` is `|G|^{-L}` times the sum
-over the choices `(β_i, β'_i)` at every site of the Kronecker products of `𝕋_{β_i β'_i}` at the
-site `i` and `L_{β_{i+1}} R_{β'_i}` at the edge `i`. -/
-theorem gaugeProj_eq_sum (hL : 1 < L)
-    {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
-    (htriv : IsTrivialAssociator fd) :
-    gaugeProj fd L = ∑ c : Fin L → EdgeIndex F × EdgeIndex F, ((Fintype.card G : ℂ)⁻¹) ^ L •
-      Matrix.piKronecker fun k ↦ blockSlice F (c k).1 (c k).2 ⊗ₖ
-        (leftEdge fd (c (k + 1)).1.1 (c (k + 1)).1.2 * rightEdge fd (c k).2.1 (c k).2.2) := by
-  have hP : ∀ i : Fin L, placeOp L i (localProj fd) =
-      ∑ c : EdgeIndex F × EdgeIndex F, (Fintype.card G : ℂ)⁻¹ •
-      Matrix.piKronecker (placeFactor i (leftEdge fd c.1.1 c.1.2) (blockSlice F c.1 c.2)
-        (rightEdge fd c.2.1 c.2.2)) := by
-    intro i
-    rw [localProj, ← sum_localTerm, map_smul, map_sum, Finset.smul_sum]
-    simp only [localTerm, placeOp_kronecker hL]
-  rw [gaugeProj]
-  simp only [hP]
+omit [Group G] in
+/-- **Products of local terms over the chain**: if the local operator at the site `i` is
+`Σ_c A_c ⊗ B_i(c) ⊗ C_c` and the operators `C_c` and `A_{c'}` on a shared edge commute, the product
+of the local operators over the chain is the sum over the choices `c_i` at every site of the
+Kronecker products of `B_i(c_i)` at the site `i` and `A_{c_{i+1}} C_{c_i}` at the edge `i`. -/
+theorem list_prod_placeOp_eq_sum (hL : 1 < L) {κ : Type*} [Fintype κ]
+    (A C : κ → Matrix (EdgeIndex F) (EdgeIndex F) ℂ)
+    (B : Fin L → κ → Matrix α α ℂ) (hAC : ∀ c c', Commute (C c) (A c')) :
+    (List.ofFn fun i ↦ placeOp L i (∑ c, A c ⊗ₖ (B i c ⊗ₖ C c))).prod =
+      ∑ c : Fin L → κ, Matrix.piKronecker fun k ↦ B k (c k) ⊗ₖ (A (c (k + 1)) * C (c k)) := by
+  classical
+  simp only [map_sum, placeOp_kronecker hL]
   rw [List.prod_ofFn_sum]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [list_prod_ofFn_smul, List.ofFn_eq_map, Matrix.list_prod_map_piKronecker]
-  congr 2
+  rw [List.ofFn_eq_map, Matrix.list_prod_map_piKronecker]
+  congr 1
   funext k
   rw [← List.ofFn_eq_map]
   simp only [placeFactor]
@@ -210,29 +180,86 @@ theorem gaugeProj_eq_sum (hL : 1 < L)
         simp [this, Ne.symm hi'])]
     · simp [hk]
     · simp only [add_sub_cancel_right, ite_true, hk, ite_false]
-      exact (rightEdge_mul_leftEdge hZ htriv _ _ _ _).symm
+      exact (hAC _ _).symm
 
-/-- **The explicit form of the gauging map** (arXiv:2209.07355, `eq:gaugeop`, lines 859–881):
-`⟨σ, x| 𝒢 |τ⟩ = |G|^{-L} Σ_{β, β'} Π_i 𝕋^{σ_i τ_i}_{β_i β'_i} L_{β_{i+1}}(x_i, β'_i)`, where
-`𝕋 = ⊕_g T_g` forces the blocks of `β_i` and `β'_i` to agree. For `β_i = (g_i, b_i)`, the edge
-factor is the fusion tensor `W⁻¹_{x_i, g_{i+1}}(b'_i, (x_i, b_{i+1}))`, with `x_i` in the block
-`g_i g_{i+1}⁻¹`. -/
-theorem gaugingMap_apply_eq_sum (hL : 1 < L)
+omit [DecidableEq α] in
+/-- `Σ_g w(g) û_g` as a sum of local terms indexed by two basis vectors of `⊕_x ℂ^{χ_x}`:
+`Σ_{β, β'} L_β ⊗ w(β) 𝕋_{ββ'} ⊗ R_{β'}`, where `w(β)` depends only on the block of `β`. -/
+theorem sum_smul_localOp (w : G → ℂ) :
+    ∑ g, w g • localOp fd g = ∑ c : EdgeIndex F × EdgeIndex F, leftEdge fd c.1.1 c.1.2 ⊗ₖ
+      ((w c.1.1 • blockSlice F c.1 c.2) ⊗ₖ rightEdge fd c.2.1 c.2.2) := by
+  symm
+  rw [Fintype.sum_prod_type, Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun g _ ↦ ?_
+  simp only [localOp, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [Fintype.sum_sigma, Finset.sum_eq_single g]
+  · refine Finset.sum_congr rfl fun b' _ ↦ ?_
+    have : blockSlice F ⟨g, b⟩ ⟨g, b'⟩ = physicalSlice (F.tensor g) b b' := by
+      ext s t
+      simp [blockSlice, blockTensor, physicalSlice]
+    simp [this, Matrix.smul_kronecker, Matrix.kronecker_smul]
+  · intro g' _ hg
+    refine Finset.sum_eq_zero fun b' _ ↦ ?_
+    have : blockSlice F ⟨g, b⟩ ⟨g', b'⟩ = 0 := by
+      ext s t
+      simp [blockSlice, blockTensor, Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hg)]
+    simp [this]
+  · simp
+
+variable (fd) in
+/-- **The product of weighted sums of the local operators**: `Π_i Σ_g w_i(g) û^{[i]}_g`. The
+projector `𝒫` is the case `w_i = |G|⁻¹`, and the projector of a subgroup `N` acts as the case
+`w_i = |N|⁻¹ 1_N`. -/
+noncomputable def weightedProd (w : Fin L → G → ℂ) :
+    Matrix (Fin L → α × EdgeIndex F) (Fin L → α × EdgeIndex F) ℂ :=
+  (List.ofFn fun i ↦ placeOp L i (∑ g, w i g • localOp fd g)).prod
+
+/-- The projector `𝒫` is the weighted product with the weights `|G|⁻¹`. -/
+theorem gaugeProj_eq_weightedProd :
+    gaugeProj fd L = weightedProd fd fun _ _ ↦ (Fintype.card G : ℂ)⁻¹ := by
+  simp only [gaugeProj, weightedProd, localProj, Finset.smul_sum]
+
+/-- **The explicit form of the weighted gauging maps** (arXiv:2209.07355, `eq:gaugeop`, lines
+859–881): with `𝕋 = ⊕_g T_g` and the edge tensors `E_y`,
+`⟨σ, x| Π_i (Σ_g w_i(g) û^{[i]}_g) (|τ⟩ ⊗ |v⟩^{⊗L}) = tr(Π_i w_i 𝕋^{σ_i τ_i} E_{x_i})`. -/
+theorem weightedProd_mul_coupling_apply (hL : 1 < L)
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
     (htriv : IsTrivialAssociator fd) {v : Fin (F.bondDim 1) → ℂ} (hv : IsUnitVector fd v)
-    (p : Fin L → α × EdgeIndex F) (τ : Fin L → α) :
-    gaugingMap fd v L p τ = ((Fintype.card G : ℂ)⁻¹) ^ L *
-      ∑ c : Fin L → EdgeIndex F × EdgeIndex F, ∏ k, blockTensor F ((p k).1, τ k) (c k).1 (c k).2 *
-        leftEdge fd (c (k + 1)).1.1 (c (k + 1)).1.2 (p k).2 (c k).2 := by
-  rw [gaugingMap, gaugeProj_eq_sum hL hZ htriv, coupling, Matrix.sum_mul, Matrix.sum_apply,
-    Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Matrix.smul_mul, Matrix.piKronecker_mul, Matrix.smul_apply, Matrix.piKronecker_apply,
-    smul_eq_mul]
-  congr 1
-  refine Finset.prod_congr rfl fun k _ ↦ ?_
-  rw [kronecker_mul_couplingSite, Matrix.of_apply, ← Matrix.mulVec_mulVec,
-    rightEdge_mulVec_unitEdge hv, Matrix.mulVec_single_one]
+    (w : Fin L → G → ℂ) (p : Fin L → α × EdgeIndex F) (τ : Fin L → α) :
+    (weightedProd fd w * coupling L v) p τ = (List.ofFn fun k ↦
+      Matrix.diagonal (fun β : EdgeIndex F ↦ w k β.1) *
+        (blockTensor F ((p k).1, τ k) * edgeTensor fd (p k).2)).prod.trace := by
+  have hsum : (weightedProd fd w * coupling L v) p τ =
+      ∑ c : Fin L → EdgeIndex F × EdgeIndex F, ∏ k,
+        (w k (c k).1.1 * blockTensor F ((p k).1, τ k) (c k).1 (c k).2) *
+          leftEdge fd (c (k + 1)).1.1 (c (k + 1)).1.2 (p k).2 (c k).2 := by
+    simp only [weightedProd, sum_smul_localOp]
+    rw [list_prod_placeOp_eq_sum hL
+      (fun c : EdgeIndex F × EdgeIndex F ↦ leftEdge fd c.1.1 c.1.2)
+      (fun c ↦ rightEdge fd c.2.1 c.2.2) (fun k c ↦ w k c.1.1 • blockSlice F c.1 c.2)
+      fun c c' ↦ rightEdge_mul_leftEdge hZ htriv _ _ _ _, coupling, Matrix.sum_mul,
+      Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [Matrix.piKronecker_mul, Matrix.piKronecker_apply]
+    refine Finset.prod_congr rfl fun k _ ↦ ?_
+    rw [kronecker_mul_couplingSite, Matrix.of_apply, ← Matrix.mulVec_mulVec,
+      rightEdge_mulVec_unitEdge hv, Matrix.mulVec_single_one]
+    rfl
+  have hM : ∀ k, Matrix.diagonal (fun β : EdgeIndex F ↦ w k β.1) *
+      (blockTensor F ((p k).1, τ k) * edgeTensor fd (p k).2) = Matrix.of fun β β' ↦
+        ∑ γ, w k β.1 * blockTensor F ((p k).1, τ k) β γ * edgeTensor fd (p k).2 γ β' :=
+    fun k ↦ by
+      ext β β'
+      rw [Matrix.diagonal_mul]
+      simp only [Matrix.mul_apply, Finset.mul_sum, Matrix.of_apply, mul_assoc]
+  simp only [hsum, hM]
+  obtain ⟨n, rfl⟩ : ∃ n, L = n + 1 := ⟨L - 1, (Nat.succ_pred_eq_of_pos (NeZero.pos L)).symm⟩
+  rw [Matrix.trace_ofFn_prod_eq_sum_cyclic,
+    ← (Equiv.arrowProdEquivProdArrow (Fin (n + 1)) (fun _ ↦ EdgeIndex F)
+      (fun _ ↦ EdgeIndex F)).symm.sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  simp only [Matrix.of_apply, finRotate_apply, Finset.prod_univ_sum]
   rfl
 
 /-- **The explicit form of the gauging map as a periodic operator** (arXiv:2209.07355,
@@ -244,15 +271,12 @@ theorem gaugingMap_apply (hL : 1 < L)
     (p : Fin L → α × EdgeIndex F) (τ : Fin L → α) :
     gaugingMap fd v L p τ = ((Fintype.card G : ℂ)⁻¹) ^ L *
       (List.ofFn fun k ↦ blockTensor F ((p k).1, τ k) * edgeTensor fd (p k).2).prod.trace := by
-  rw [gaugingMap_apply_eq_sum hL hZ htriv hv]
-  congr 1
-  obtain ⟨n, rfl⟩ : ∃ n, L = n + 1 := ⟨L - 1, (Nat.succ_pred_eq_of_pos (NeZero.pos L)).symm⟩
-  rw [Matrix.trace_ofFn_prod_eq_sum_cyclic,
-    ← (Equiv.arrowProdEquivProdArrow (Fin (n + 1)) (fun _ ↦ EdgeIndex F)
-      (fun _ ↦ EdgeIndex F)).symm.sum_comp, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun β _ ↦ ?_
-  simp only [Matrix.mul_apply, finRotate_apply, Finset.prod_univ_sum]
-  rfl
+  rw [gaugingMap, gaugeProj_eq_weightedProd, weightedProd_mul_coupling_apply hL hZ htriv hv]
+  have h : ∀ k, Matrix.diagonal (fun _ : EdgeIndex F ↦ (Fintype.card G : ℂ)⁻¹) *
+      (blockTensor F ((p k).1, τ k) * edgeTensor fd (p k).2) = (Fintype.card G : ℂ)⁻¹ •
+        (blockTensor F ((p k).1, τ k) * edgeTensor fd (p k).2) := fun k ↦ by
+    rw [← Matrix.smul_eq_diagonal_mul]
+  simp only [h, list_prod_ofFn_smul, Matrix.trace_smul, smul_eq_mul]
 
 /-! ### Invariance under the symmetry -/
 
@@ -375,44 +399,77 @@ theorem trace_list_prod_ofFn_mul_comm {m n : Type*} [Fintype m] [DecidableEq m] 
     Matrix.trace_mul_comm Q]
   simp only [Matrix.mul_assoc, list_prod_ofFn_mul_mul]
 
+omit [DecidableEq α] in
+/-- The fusion tensors `W_{g,h}` carry weights of the block `g h` to weights of the block `g`. -/
+theorem diagonal_kronecker_one_mul_fusionW (h : G) (w : G → ℂ) :
+    (Matrix.diagonal (fun β : EdgeIndex F ↦ w β.1) ⊗ₖ
+        (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ)) * fusionW fd h =
+      fusionW fd h * Matrix.diagonal fun β : EdgeIndex F ↦ w (β.1 * h⁻¹) := by
+  rw [← Matrix.diagonal_one, Matrix.diagonal_kronecker_diagonal]
+  ext ⟨⟨g, b⟩, c⟩ ⟨g', a⟩
+  rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
+  by_cases e : g * h = g'
+  · subst e
+    simp [mul_comm]
+  · simp [fusionW, e]
+
+/-- **The symmetry relabels the weights** (arXiv:2209.07355, `eq:calc1`, lines 883–988): with `U_h`
+the periodic matrix product operator of `T_h`, applying `U_h` before the weighted gauging map
+replaces the weights `w_i(g)` by `w_i(g h⁻¹)`. Stacking `T_h` under `T_{g_i}` gives `T_{g_i h}` up
+to the fusion tensors (`eq:fusiontensors`), which are absorbed into the edge tensors
+(`3cocytriv`). -/
+theorem weightedProd_mul_coupling_mul_mpo (hL : 1 < L) (hfus : IsExactFusion fd)
+    (htriv : IsTrivialAssociator fd)
+    {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
+    {v : Fin (F.bondDim 1) → ℂ} (hv : IsUnitVector fd v) (w : Fin L → G → ℂ) (h : G) :
+    weightedProd fd w * coupling L v * mpo (F.tensor h) L =
+      weightedProd fd (fun i g ↦ w i (g * h⁻¹)) * coupling L v := by
+  ext p τ
+  rw [Matrix.mul_apply, weightedProd_mul_coupling_apply hL hZ htriv hv]
+  simp only [weightedProd_mul_coupling_apply hL hZ htriv hv, mpo_apply, mpoMatrixEntry,
+    evalWord_ofFn]
+  let D : Fin L → Matrix (EdgeIndex F) (EdgeIndex F) ℂ :=
+    fun k ↦ Matrix.diagonal fun β ↦ w k β.1
+  have hkey : ∀ σ' : Fin L → α,
+      (List.ofFn fun k ↦ D k * (blockTensor F ((p k).1, σ' k) *
+          edgeTensor fd (p k).2)).prod.trace *
+        (List.ofFn fun k ↦ F.tensor h (σ' k, τ k)).prod.trace =
+      (List.ofFn fun k ↦ (D k * (blockTensor F ((p k).1, σ' k) * edgeTensor fd (p k).2)) ⊗ₖ
+        F.tensor h (σ' k, τ k)).prod.trace := fun σ' ↦ by
+    rw [← Matrix.trace_kronecker, ← list_prod_ofFn_kronecker]
+  have hsum := List.prod_ofFn_sum fun k s ↦
+    (D k * (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2)) ⊗ₖ F.tensor h (s, τ k)
+  rw [Finset.sum_congr rfl fun σ' _ ↦ hkey σ', ← Matrix.trace_sum, ← hsum]
+  have hfac : ∀ k, ∑ s, (D k * (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2)) ⊗ₖ
+      F.tensor h (s, τ k) = fusionW fd h * ((Matrix.diagonal fun β : EdgeIndex F ↦
+        w k (β.1 * h⁻¹)) * (blockTensor F ((p k).1, τ k) * fusionV fd h *
+        (edgeTensor fd (p k).2 ⊗ₖ (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ)))) := by
+    intro k
+    have hs : ∀ s, (D k * (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2)) ⊗ₖ
+        F.tensor h (s, τ k) =
+        (D k ⊗ₖ (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ)) *
+          ((blockTensor F ((p k).1, s) ⊗ₖ F.tensor h (s, τ k)) *
+          (edgeTensor fd (p k).2 ⊗ₖ (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ))) :=
+      fun s ↦ by
+        rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+    rw [Finset.sum_congr rfl fun s _ ↦ hs s, ← Matrix.mul_sum, ← Matrix.sum_mul,
+      sum_blockTensor_kronecker hfus]
+    simp only [← Matrix.mul_assoc]
+    rw [diagonal_kronecker_one_mul_fusionW]
+  simp only [hfac]
+  rw [trace_list_prod_ofFn_mul_comm]
+  simp only [Matrix.mul_assoc, fusionV_mul_edgeTensor_mul_fusionW htriv]
+
 /-- **Gauge invariance of the gauging map** (arXiv:2209.07355, `MPOgaugedinv` and `eq:calc1`,
 lines 883–988): `𝒢 U_h = 𝒢`, with `U_h` the periodic matrix product operator of `T_h` on the
-chain of `L` sites. Stacking `T_h` under `T_{g_i}` gives `T_{g_i h}` up to the fusion tensors
-(`eq:fusiontensors`), which are absorbed into the edge tensors (`3cocytriv`); what remains is the
-relabelling `g_i h → g_i`. -/
+chain of `L` sites: `U_h` relabels `g_i h → g_i`, and the weights of `𝒢` are constant. -/
 theorem gaugingMap_mul_mpo (hL : 1 < L) (hfus : IsExactFusion fd)
     (htriv : IsTrivialAssociator fd)
     {Z : ∀ g : G, Matrix (Fin (F.bondDim g⁻¹)) (Fin (F.bondDim g)) ℂ} (hZ : IsZMatrix fd Z)
     {v : Fin (F.bondDim 1) → ℂ} (hv : IsUnitVector fd v) (h : G) :
     gaugingMap fd v L * mpo (F.tensor h) L = gaugingMap fd v L := by
-  ext p τ
-  rw [Matrix.mul_apply, gaugingMap_apply hL hZ htriv hv]
-  simp only [gaugingMap_apply hL hZ htriv hv, mpo_apply, mpoMatrixEntry, evalWord_ofFn, mul_assoc,
-    ← Finset.mul_sum]
-  congr 1
-  have hkey : ∀ σ' : Fin L → α,
-      (List.ofFn fun k ↦ blockTensor F ((p k).1, σ' k) * edgeTensor fd (p k).2).prod.trace *
-        (List.ofFn fun k ↦ F.tensor h (σ' k, τ k)).prod.trace =
-      (List.ofFn fun k ↦ (blockTensor F ((p k).1, σ' k) * edgeTensor fd (p k).2) ⊗ₖ
-        F.tensor h (σ' k, τ k)).prod.trace := fun σ' ↦ by
-    rw [← Matrix.trace_kronecker, ← list_prod_ofFn_kronecker]
-  have hsum := List.prod_ofFn_sum fun k s ↦
-    (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2) ⊗ₖ F.tensor h (s, τ k)
-  simp only [hkey]
-  rw [← Matrix.trace_sum, ← hsum]
-  have hfac : ∀ k, ∑ s, (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2) ⊗ₖ
-      F.tensor h (s, τ k) = fusionW fd h * (blockTensor F ((p k).1, τ k) * fusionV fd h *
-        (edgeTensor fd (p k).2 ⊗ₖ (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ))) := by
-    intro k
-    have hs : ∀ s, (blockTensor F ((p k).1, s) * edgeTensor fd (p k).2) ⊗ₖ F.tensor h (s, τ k) =
-        (blockTensor F ((p k).1, s) ⊗ₖ F.tensor h (s, τ k)) *
-          (edgeTensor fd (p k).2 ⊗ₖ (1 : Matrix (Fin (F.bondDim h)) (Fin (F.bondDim h)) ℂ)) :=
-      fun s ↦ by rw [← Matrix.mul_kronecker_mul, Matrix.mul_one]
-    rw [Finset.sum_congr rfl fun s _ ↦ hs s, ← Matrix.sum_mul, sum_blockTensor_kronecker hfus,
-      Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
-  simp only [hfac]
-  rw [trace_list_prod_ofFn_mul_comm]
-  simp only [Matrix.mul_assoc, fusionV_mul_edgeTensor_mul_fusionW htriv]
+  rw [gaugingMap, gaugeProj_eq_weightedProd,
+    weightedProd_mul_coupling_mul_mpo hL hfus htriv hZ hv]
 
 /-- **The gauged states are invariant under the local operators** (arXiv:2209.07355, lines
 852–857): `û^{[i]}_g 𝒢 = 𝒢`, since `û^{[i]}_g 𝒫 = 𝒫`. -/

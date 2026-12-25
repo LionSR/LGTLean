@@ -137,14 +137,6 @@ def vertexEquiv (j : E → ι) : (∀ e, d (j e) × d (j e)) ≃ ∀ v, VertexId
     funext v x
     rcases x with ⟨e, rfl⟩ | ⟨e, rfl⟩ <;> rfl
 
-theorem vertexEquiv_inl (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.src e = v}) : vertexEquiv Λ j a v (.inl e) = (a e.1).1 :=
-  rfl
-
-theorem vertexEquiv_inr (j : E → ι) (a : ∀ e, d (j e) × d (j e)) {v : V}
-    (e : {e // Λ.dst e = v}) : vertexEquiv Λ j a v (.inr e) = (a e.1).2 :=
-  rfl
-
 variable [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] (D : ∀ J, G →* Matrix (d J) (d J) ℂ)
 
 /-- The representation at a link end: the contragredient `D^∨_{j_e}` at an outgoing link and

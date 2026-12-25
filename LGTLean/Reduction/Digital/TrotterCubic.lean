@@ -15,23 +15,15 @@ plaquettes have four links and meet the same number `μ` of plaquette terms, who
 links, and whose `q` classes of bonds are perfect matchings (`LGT.IsMatchingSplitting`), as on
 the periodic hypercubic lattice of even side `L > 2` with `q = 2d`.
 
-The weighted count of the nested commutators of the second-order formula with the sharp weights
-`KogutSusskind.sharpNestedWeight` is
-`#P (64 β ε² + 16 β ε λ d_U + 8 μ β² ε) + #E (4 ε M λ d_U + 4 (2q - 1) ε λ² d_U² + 2 ε² λ d_U)
-+ #V q (2q M λ² d_U + M² λ d_U) + #V q (q - 1) (2q - 1)/2 λ³ d_U`
-(`LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_sharpNestedWeight_eq`); the counts of the
-first-order formula are `4 #P`, `#E` and `#V q (q - 1)/2`. Against the commutator bounds of
-lines 1120–1180 these agree for `[[H_B, H_E], H_E]`, `[[H_E, H_GM], H_GM]`, `[[H_E, H_GM], H_E]`,
-`[[H_M, H_GM], H_GM]` and `[[H_M, H_GM], H_M]`; they exceed the source for `[[H_B, H_E], H_B]`
-(the plaquettes sharing any link with `p`, not only those containing `e`) and for the triples of
-bonds (three bonds through one vertex are counted); and they contain the triples
-`[[H_B, H_E], H_GM]` and `[[H_E, H_GM], H_M]`, which the source omits. The comparison is in
-`docs/paper-gaps/bzfc18_trotter_constants.tex`.
+The first-order counts are `4 #P` pairs of a link and a plaquette, `#E` pairs of a link and its
+bond, and `#V q (q - 1)/2` meeting pairs of bonds in different classes. For the second-order
+formula the contributions of a link and of a vertex to the count of the nested commutators are
+evaluated here; the count itself, without the triples whose nested commutators vanish, is
+`LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_vanishingNestedWeight_eq` in
+`LGTLean.Reduction.Digital.TrotterVanishing`.
 
-**Local fix (constants of the nested commutators):** the counts are those of the relation
-`TermsInteract` (sharing a vertex or a link), not of the nonvanishing nested commutators, so the
-coefficients of `β² ε` and `λ³` exceed those of the source, and they contain the triples
-`[[H_B, H_E], H_GM]` and `[[H_E, H_GM], H_M]` that the source omits. Documented in
+**Local fix (omitted triples):** the counts contain the triples `[[H_B, H_E], H_GM]` and
+`[[H_E, H_GM], H_M]` that the source omits. Documented in
 `docs/paper-gaps/bzfc18_trotter_constants.tex`.
 
 ## Main results
@@ -39,8 +31,6 @@ coefficients of `β² ε` and `λ³` exceed those of the source, and they contai
 * `LGT.IsMatchingSplitting` — classes of bonds that are perfect matchings, with the counts of
   meeting bonds.
 * `ProductFormula.nestedCommutatorSum_eq_sum` — the weighted count as a sum over the first term.
-* `LGT.GaugeSystem.KogutSusskind.nestedCommutatorSum_sharpNestedWeight_eq` — the closed form of
-  the second-order count.
 * `LGT.GaugeSystem.KogutSusskind.sum_card_filter_mem_links`,
   `LGT.GaugeSystem.KogutSusskind.sum_card_bondLinks`,
   `LGT.GaugeSystem.KogutSusskind.sum_card_meet_lt` — the first-order counts.
@@ -210,106 +200,6 @@ theorem card_meet_lt (l : E) :
   congr 2
   ext l'
   simp [and_comm]
-
-/-- **The bonds meeting one of two meeting bonds**: for different bonds `l` and `l'` sharing the
-end point `u`, the bonds meeting `l` or `l'` are those at `u` and at the two other end points,
-and `Σ_c g(cls c) + g(cls l) + g(cls l') = 3 Σ_k g(k)`. arXiv:1804.02082, lines 1171–1180. -/
-theorem sum_meet_or_add {l l' : E} (hll' : ¬Disjoint (ends l) (ends l'))
-    (hne : l ≠ l') (g : Fin q → ℝ) :
-    ∑ c with ¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c), g (cls c) +
-        g (cls l) + g (cls l') = 3 * ∑ k, g k := by
-  classical
-  obtain ⟨u, hu, hu'⟩ := Finset.not_disjoint_iff.mp hll'
-  obtain ⟨x, hxu, ex⟩ := h.exists_eq_pair hu
-  obtain ⟨y, hyu, ey⟩ := h.exists_eq_pair hu'
-  have hxy : x ≠ y := by
-    rintro rfl
-    exact hne (h.ends_injective (ex.trans ey.symm))
-  set A := univ.filter fun c ↦ u ∈ ends c
-  set B := univ.filter fun c ↦ x ∈ ends c
-  set C := univ.filter fun c ↦ y ∈ ends c
-  have hu : (univ.filter fun c ↦ ¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c)) =
-      A ∪ B ∪ C := by
-    ext c
-    simp only [ex, ey, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, A, B, C,
-      Finset.disjoint_insert_left, Finset.disjoint_singleton_left, not_and_or, not_not]
-    tauto
-  have hAB : A ∩ B = {l} := by
-    ext c
-    simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_singleton, A, B]
-    refine ⟨fun hc ↦ h.eq_of_mem hxu.symm hc.1 hc.2 (by simp [ex]) (by simp [ex]), ?_⟩
-    rintro rfl
-    simp [ex]
-  have hABC : (A ∪ B) ∩ C = {l'} := by
-    ext c
-    simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_singleton, A, B, C]
-    refine ⟨?_, ?_⟩
-    · rintro ⟨hc | hc, hcy⟩
-      · exact h.eq_of_mem hyu.symm hc hcy (by simp [ey]) (by simp [ey])
-      · exfalso
-        have hlc : ¬Disjoint (ends l) (ends c) :=
-          Finset.not_disjoint_iff.mpr ⟨x, by simp [ex], hc⟩
-        have hl'c : ¬Disjoint (ends l') (ends c) :=
-          Finset.not_disjoint_iff.mpr ⟨y, by simp [ey], hcy⟩
-        obtain ⟨w, hw⟩ := h.triangle l l' c hll' hlc hl'c
-        simp only [Finset.mem_inter, ex, ey, Finset.mem_insert, Finset.mem_singleton] at hw
-        obtain ⟨⟨hw1, hw2⟩, hw3⟩ := hw
-        have hwu : w = u := by
-          rcases hw1 with rfl | rfl
-          · rfl
-          · rcases hw2 with rfl | rfl
-            · rfl
-            · exact absurd rfl hxy
-        subst hwu
-        have hcl : c = l := h.eq_of_mem hxu.symm hw3 hc (by simp [ex]) (by simp [ex])
-        subst hcl
-        have : y ∈ ({w, x} : Finset V) := ex ▸ hcy
-        simp only [Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with rfl | rfl
-        · exact hyu rfl
-        · exact hxy rfl
-    · rintro rfl
-      exact ⟨Or.inl (by simp [ey]), by simp [ey]⟩
-  have h1 := Finset.sum_union_inter (s₁ := A ∪ B) (s₂ := C) (f := fun c ↦ g (cls c))
-  have h2 := Finset.sum_union_inter (s₁ := A) (s₂ := B) (f := fun c ↦ g (cls c))
-  rw [hABC, Finset.sum_singleton] at h1
-  rw [hAB, Finset.sum_singleton] at h2
-  rw [hu]
-  simp only [A, B, C, h.sum_star] at h1 h2
-  linarith
-
-/-- **The third bonds of a triple of bonds**: for meeting bonds `l`, `l'` with `cls l < cls l'`,
-the bonds meeting `l` or `l'` in later classes, plus half those in the class of `l`, number
-`3 n`, with `n` the number of classes after that of `l`. arXiv:1804.02082, lines 1171–1180. -/
-theorem card_meet_or {l l' : E} (hll' : ¬Disjoint (ends l) (ends l'))
-    (hlt : cls l < cls l') :
-    ((univ.filter fun c ↦ cls l < cls c ∧
-        (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c))).card : ℝ) +
-      ((univ.filter fun c ↦ cls c = cls l ∧
-        (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c))).card : ℝ) / 2 =
-      3 * (univ.filter fun k ↦ cls l < k).card := by
-  classical
-  have hne : l ≠ l' := fun e ↦ (ne_of_lt hlt) (congrArg cls e)
-  have e := h.sum_meet_or_add hll' hne fun k ↦
-    (if cls l < k then 1 else 0) + (if k = cls l then 1 else 0) / 2
-  simp only [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_boole, Finset.filter_filter,
-    lt_self_iff_false, ite_false, ite_true, hlt, (ne_of_lt hlt).symm,
-    Finset.filter_eq', Finset.mem_univ, Finset.card_singleton] at e
-  have h1 : (univ.filter fun c ↦ cls l < cls c ∧
-      (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c))) =
-      univ.filter fun c ↦ (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c)) ∧
-        cls l < cls c := by
-    ext; simp [and_comm]
-  have h2 : (univ.filter fun c ↦ cls c = cls l ∧
-      (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c))) =
-      univ.filter fun c ↦ (¬Disjoint (ends l) (ends c) ∨ ¬Disjoint (ends l') (ends c)) ∧
-        cls c = cls l := by
-    ext; simp [and_comm]
-  rw [h1, h2]
-  push_cast at e
-  linarith
 
 end IsMatchingSplitting
 
@@ -559,40 +449,6 @@ local notation "𝒩" => ProductFormula.nestedCommutatorSumAt (splitGroup cls) (
   (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c)
   (sharpNestedWeight β ε M lam d)
 
-/-- **The triples starting with a plaquette**: for a plaquette with four links meeting `μ`
-plaquette terms, the triples `[[B_p, E_e], E_{e'}]`, `[[B_p, E_e], h_e]` and `[[B_p, E_e], B_{p'}]`
-contribute `4 (16 β ε² + 4 β ε λ d_U + 2 μ β² ε)`. arXiv:1804.02082, lines 1159–1160. -/
-theorem nestedCommutatorSumAt_inl (hlinks : ∀ p, (K.plaquette p).2.links.card = 4) {μ : ℕ}
-    (hmeet : ∀ p, (univ.filter fun p' ↦
-      ¬Disjoint (K.plaquette p).2.links (K.plaquette p').2.links).card = μ)
-    (hbl : ∀ l, K.bondLinks grp l = {l}) (p : P) :
-    𝒩 (.inl p) = 4 * (16 * β * ε ^ 2 + 4 * β * ε * lam * d + 2 * μ * β ^ 2 * ε) := by
-  rw [ProductFormula.nestedCommutatorSumAt]
-  simp only [sum_filter_sum_elim]
-  simp only [Fin.lt_def, val_splitGroup, Sum.elim_inl, lt_self_iff_false, termsInteract_inl_inl,
-    false_and, filter_false, sum_empty, Sum.elim_inr, Order.lt_one_iff, termsInteract_inl_link,
-    true_and, zero_add, Order.lt_two_iff, zero_le, termsInteract_inl_vertex, or_self, and_false,
-    add_zero, lt_add_iff_pos_left, add_pos_iff, Nat.ofNat_pos, or_true, termsInteract_inl_bond,
-    Fin.ext_iff, one_ne_zero, OfNat.ofNat_ne_zero, and_self, Nat.add_eq_zero_iff, subset_univ,
-    filter_mem_eq_of_subset, termsInteract_link_inl, sharpNestedWeight_inl_link_inl, sum_const,
-    card_empty, termsInteract_link_link, sharpNestedWeight_inl_link_link,
-    nsmul_eq_mul, termsInteract_link_vertex, termsInteract_link_bond, hbl, mem_singleton,
-    false_or, sharpNestedWeight_inl_link_bond, termsInteract_vertex_inl, or_false,
-    termsInteract_vertex_link, termsInteract_vertex_vertex, termsInteract_vertex_bond,
-    termsInteract_bond_inl, termsInteract_bond_link, termsInteract_bond_vertex,
-    termsInteract_bond_bond, disjoint_singleton_left, Decidable.not_not]
-  rw [Finset.sum_congr rfl (g := fun _ ↦ 4 * (4 * β * ε * ε) + 4 * β * ε * (lam * d) +
-    μ * (4 * β * ε * β) / 2) fun e he ↦ ?_]
-  · rw [Finset.sum_const, hlinks, nsmul_eq_mul]
-    push_cast
-    ring
-  · rw [Finset.filter_congr (q := (· ∈ (K.plaquette p).2.links)) fun e' _ ↦
-      or_iff_left_of_imp fun (h : e = e') ↦ h ▸ he]
-    rw [Finset.filter_congr (q := fun p' ↦ ¬Disjoint (K.plaquette p).2.links
-      (K.plaquette p').2.links) fun p' _ ↦ or_iff_left_of_imp fun h ↦
-        Finset.not_disjoint_iff.mpr ⟨e, he, h⟩]
-    simp [hlinks, hmeet, Finset.filter_eq]
-
 /-- **The triples starting with an electric term**: for a link whose bond meets `2q - 1` bonds,
 the triples `[[E_e, h_e], M_v]`, `[[E_e, h_e], h_{l'}]` and `[[E_e, h_e], E_e]` contribute
 `4 ε M λ d_U + 4 (2q - 1) ε λ² d_U² + 2 ε² λ d_U`. arXiv:1804.02082, lines 1161–1162. -/
@@ -661,74 +517,6 @@ theorem nestedCommutatorSumAt_vertex (hbl : ∀ l, K.bondLinks grp l = {l})
         split_ifs <;> ring), Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
     hm.card_meet, Finset.sum_ite_eq, ite_eq_left (by simpa using hm.not_disjoint_self l)]
   push_cast
-  ring
-
-/-- **The triples of three bonds**: for a bond of the class `k` and `n = #{j | k < j}` later
-classes, the triples `[[h_l, h_{l'}], h_{l''}]` contribute `6 n² λ³ d_U`.
-arXiv:1804.02082, lines 1171–1180. -/
-theorem nestedCommutatorSumAt_bond (hbl : ∀ l, K.bondLinks grp l = {l})
-    (hm : IsMatchingSplitting (K.bondVertices grp) cls) (l : E) :
-    𝒩 (.inr (.inr (.inr l))) =
-      6 * ((univ.filter fun k ↦ cls l < k).card : ℝ) ^ 2 * lam ^ 3 * d := by
-  rw [ProductFormula.nestedCommutatorSumAt]
-  simp only [sum_filter_sum_elim]
-  simp only [Fin.lt_def, val_splitGroup, Sum.elim_inr, Sum.elim_inl, not_lt_zero,
-    termsInteract_bond_inl, and_self, filter_false, termsInteract_inl_inl, false_or, false_and,
-    sum_empty, Order.lt_one_iff, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false,
-    termsInteract_bond_link, hbl, mem_singleton, termsInteract_inl_link, add_zero,
-    Order.lt_two_iff, Nat.reduceLeDiff, termsInteract_bond_vertex, termsInteract_inl_vertex,
-    or_false, add_lt_add_iff_right, termsInteract_bond_bond, disjoint_singleton_left,
-    Decidable.not_not, termsInteract_inl_bond, zero_add, Fin.ext_iff, Nat.right_eq_add,
-    one_ne_zero, Nat.add_right_cancel_iff, termsInteract_link_inl, termsInteract_link_link,
-    termsInteract_link_vertex, termsInteract_link_bond, termsInteract_vertex_inl, or_self,
-    termsInteract_vertex_link, termsInteract_vertex_vertex, termsInteract_vertex_bond,
-    sharpNestedWeight_bond_bond_bond, sum_const, nsmul_eq_mul]
-  simp only [← Fin.lt_def, ← Fin.ext_iff, hm.not_disjoint_or_eq_iff]
-  rw [Finset.sum_congr rfl (g := fun _ ↦ 3 * ((univ.filter fun k ↦ cls l < k).card : ℝ) *
-    (lam ^ 3 * d)) fun l' hl' ↦ ?_]
-  · rw [Finset.sum_const, nsmul_eq_mul, hm.card_meet_lt]
-    ring
-  obtain ⟨hlt, hll'⟩ := (Finset.mem_filter.mp hl').2
-  rw [← hm.card_meet_or hll' hlt]
-  ring
-
-/-- **The weighted count of the nested commutators of the second-order formula on a regular
-lattice.** Let every plaquette have four links and meet `μ` plaquette terms, let the bonds be the
-links (`bondLinks l = {l}`), and let their classes be perfect matchings
-(`IsMatchingSplitting`, as for the `2d` classes of arXiv:1804.02082, line 401). Then the count
-of `TermsInteract` with the sharp weights `sharpNestedWeight` is
-`#P (64 β ε² + 16 β ε λ d_U + 8 μ β² ε) + #E (4 ε M λ d_U + 4 (2q - 1) ε λ² d_U² + 2 ε² λ d_U)
-+ #V q (2q M λ² d_U + M² λ d_U) + #V q (q - 1) (2q - 1)/2 λ³ d_U`. This is the evaluation of
-`secondordertrott` (lines 579–586) from the nested commutators of lines 1157–1182: on the
-periodic hypercubic lattice `#E = 𝒩_links`, `#P = (d - 1) 𝒩_links` (both orientations),
-`#V = 𝒩_links/d`, `q = 2d` and `μ = 16d - 22`. -/
-theorem nestedCommutatorSum_sharpNestedWeight_eq
-    (hlinks : ∀ p, (K.plaquette p).2.links.card = 4) {μ : ℕ}
-    (hmeet : ∀ p, (univ.filter fun p' ↦
-      ¬Disjoint (K.plaquette p).2.links (K.plaquette p').2.links).card = μ)
-    (hbl : ∀ l, K.bondLinks grp l = {l}) (hm : IsMatchingSplitting (K.bondVertices grp) cls) :
-    ProductFormula.nestedCommutatorSum (splitGroup cls) (K.TermsInteract grp)
-        (fun a b c ↦ K.TermsInteract grp a c ∨ K.TermsInteract grp b c)
-        (sharpNestedWeight β ε M lam d) =
-      Fintype.card P * (64 * β * ε ^ 2 + 16 * β * ε * lam * d + 8 * μ * β ^ 2 * ε) +
-        Fintype.card E * (4 * ε * M * lam * d + 4 * (2 * q - 1) * ε * lam ^ 2 * d ^ 2 +
-          2 * ε ^ 2 * lam * d) +
-        Fintype.card V * q * (2 * q * M * lam ^ 2 * d + M ^ 2 * lam * d) +
-        Fintype.card V * (q * (q - 1) * (2 * q - 1) / 2) * lam ^ 3 * d := by
-  rw [ProductFormula.nestedCommutatorSum_eq_sum, Fintype.sum_sum_type, Fintype.sum_sum_type,
-    Fintype.sum_sum_type]
-  simp only [nestedCommutatorSumAt_inl K grp cls β ε M lam d hlinks hmeet hbl,
-    nestedCommutatorSumAt_link K grp cls β ε M lam d hbl hm,
-    nestedCommutatorSumAt_vertex K grp cls β ε M lam d hbl hm,
-    nestedCommutatorSumAt_bond K grp cls β ε M lam d hbl hm, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul]
-  have h := hm.two_mul_sum fun k ↦ ((univ.filter fun j ↦ k < j).card : ℝ) ^ 2
-  rw [sum_card_lt_sq] at h
-  have h' : ∑ l, 6 * ((univ.filter fun k ↦ cls l < k).card : ℝ) ^ 2 * lam ^ 3 * d =
-      3 * lam ^ 3 * d * (2 * ∑ l, ((univ.filter fun k ↦ cls l < k).card : ℝ) ^ 2) := by
-    rw [Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  rw [h', h]
   ring
 
 omit [LinearOrder V] [Fintype H] [Fintype V] in

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.RepBasisLattice.FermionElimination
+import LGTLean.Reduction.FermionElimination.AuxiliaryU1Equiv
 import LGTLean.Realization.FermionFock
 import LGTLean.Reduction.FermionElimination.AuxiliaryZ2
 
@@ -29,6 +30,8 @@ arXiv:1805.05347:
 * `LGT.RepBasisLattice.fockEliminationSetup` — its fermion elimination with an element `z`.
 * `LGT.RepBasisLattice.fockZ2EliminationSetup` — its fermion elimination through the auxiliary
   `ℤ₂` gauge field.
+* `LGT.RepBasisLattice.fockPhysicalQuotEquiv` — the physical states of the theory with an
+  auxiliary `U(1)` field, modulo the loop fluxes, are the physical states of total charge zero.
 
 ## Main results
 
@@ -151,6 +154,26 @@ theorem fockZ2_globalConj_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fi
                   physEmb _ V E (1 ⊗ₜ GaugeSystem.zString (qubitSite E) (K.hop h).2.2)))))) *
         (fockZ2EliminationSetup C Λ O).vacuum :=
   (fockSystem C Λ).z2Extension_globalConj_fermionicHamiltonian _ _ _ O K hmass
+
+/-! ### The auxiliary `U(1)` gauge field -/
+
+section AuxiliaryU1
+
+variable {G n ι V E : Type*} [Group G] [Fintype n] [LinearOrder n] [DecidableEq ι]
+  {Dj : G →* Matrix n n ℂ} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+  {DJ : ∀ J, G →* Matrix (d J) (d J) ℂ} (C : Coupling DJ Dj) [Fintype V] [DecidableEq V]
+  [Fintype E] [DecidableEq E] (Λ : Lattice V E)
+
+/-- **The physical states of the theory with an auxiliary `U(1)` field, modulo the loop fluxes,
+are the physical states of total charge zero**, for fermion sites of `N` colours coupled by
+`θ^{n}` and links in the representation basis of any group: `LGT.GaugeSystem.physicalQuotEquiv`
+without a hypothesis on the states. Source: arXiv:1905.00652, lines 828–833, corrected on
+lattices with closed paths. -/
+def fockPhysicalQuotEquiv {r : V} (p : ∀ v, Λ.Path v r) :=
+  (fockSystem C Λ).physicalQuotEquiv (fun _ ↦ AuxiliaryU1.fockCharge Dj)
+    ((fockSystem C Λ).iSup_auxChargeSpace_eq_top_of_fock _ fun _ _ ↦ rfl) p
+
+end AuxiliaryU1
 
 end RepBasisLattice
 

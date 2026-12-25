@@ -50,11 +50,10 @@ line 1220) through the action tensor of the matrix product operator of `g h⁻¹
 is written directly as `V_g⁻¹ V_h`, with no use of the group law of `V`. The normalization
 `|G|⁻¹` of the counting measure is put in `B'`.
 
-**Scope restriction (on-site symmetry):** the source states `eq:gaugedmps` for a matrix product
-state symmetric under a non-anomalous symmetry by matrix product operators (lines 1118–1231);
-this file treats an on-site symmetry, the source's reduction of lines 1085–1116, on the ring with
-periodic boundary conditions, for a finite group. Recorded in
-`docs/paper-gaps/gk22_onsite_scope.tex`. Neither injectivity of `A` nor the group law of `V` is
+This file treats an on-site symmetry of a finite group, the source's reduction of lines
+1085–1116, on the ring with periodic boundary conditions; `eq:gaugedmps` for a matrix product
+state symmetric under a non-anomalous symmetry by matrix product operators is
+`LGT.MPOGauging.gaugingMap_mulVec_mpv`. Neither injectivity of `A` nor the group law of `V` is
 used.
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2: the matrix product state and `eq:onsym`,
@@ -238,8 +237,7 @@ with the matter `ℂ[P]` at every site of the ring, on which the charges act by 
 the gauging map sends `ψ_A = Σ_σ tr(A^{σ_0} ⋯ A^{σ_N}) |σ⟩` to the state with coefficients
 `tr(Ã^{σ_0} B^{τ_0} ⋯ Ã^{σ_N} B^{τ_N})`, the matrix product state of the pair tensor
 `(ÃB)^{(s,τ)} = Ã^s B^τ`. No symmetry of `A` is needed. Source: arXiv:2209.07355v2,
-`eq:gaugedmps`, lines 1118–1231, in the on-site case of lines 1085–1116; carries the
-**Scope restriction (on-site symmetry)** of the module docstring. -/
+`eq:gaugedmps`, lines 1118–1231, in the on-site case of lines 1085–1116. -/
 theorem gaugingMap_mpv [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β β ℂ)
     (Q : G →* Matrix P P ℂ)
     (hQ : ∀ v g s', ((matter v).charge g : Module.End ℂ (P →₀ ℂ)) (Finsupp.single s' 1) =
@@ -312,8 +310,7 @@ matter tensor `A ⊗ 1_G`, `A` with a trivial bond space added, alternating with
 tensor `B'^τ = |G|⁻¹ Σ_{g h⁻¹ = τ} V_g⁻¹ V_h ⊗ |g⟩⟨h|`. The pair tensors `Ã B` and `(A ⊗ 1) B'` are
 related by the gauge transformation `X = Σ_g V_g ⊗ |g⟩⟨g|`. Neither the group law of `V` nor
 injectivity of `A` is used. Source: arXiv:2209.07355v2, `eq:gaugedmps` and `Btensor`,
-lines 1118–1231 (`Ã = A ⊗ 1_G`, line 1231), in the on-site case of lines 1085–1116; carries the
-**Scope restriction (on-site symmetry)** of the module docstring. -/
+lines 1118–1231 (`Ã = A ⊗ 1_G`, line 1231), in the on-site case of lines 1085–1116. -/
 theorem gaugingMap_mpv_of_intertwine [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β β ℂ)
     (Q : G →* Matrix P P ℂ)
     (hQ : ∀ v g s', ((matter v).charge g : Module.End ℂ (P →₀ ℂ)) (Finsupp.single s' 1) =

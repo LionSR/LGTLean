@@ -28,7 +28,7 @@ terms, the electric terms, the mass terms and the bond terms of `TrotterMatter`;
 when they share a vertex or a link, and terms that do not meet commute. The mass terms enter
 shifted by scalars, as in `norm_mass_mul_gaugeMatter_sub_le`.
 
-**Scope restriction (constants of `secondordertrott`):** the bound is the weighted count of the
+The bound is the weighted count of the
 overlapping triples of local terms, `4 ‖f_a‖ ‖f_b‖ ‖f_c‖` for each, in place of the constants of
 arXiv:1804.02082, lines 579–586 and 1157–1182. On the cubic lattice the triples of a plaquette
 and two of its electric terms give `64(d - 1) λ_B λ_E² max_j |f(j)|² d_U 𝒩_links`, the bound of

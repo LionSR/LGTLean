@@ -44,18 +44,16 @@ The section `LGT.Compression` (weighted shifts) and `abs_sqrt_mul_sqrt_div_sub_o
 gauge theory; they belong next to `LGT.FinsuppOperator`, or in QICLean, once the compression
 interface is settled.
 
-**Scope restriction (rotor limit on states supported near `N₀`, no electric term):** the rotor
-approximation is proved for vectors supported on occupations within `δ` of `N₀` at every link,
-a sharp version of the source's small expectation and uncertainty of `δ`; it is an estimate on
-such vectors, not an operator-norm bound on the sector, so the spectral comparison runs only
-from approximate eigenvectors of the rotor model supported near `N₀` to the atomic spectrum.
-The comparison of the effective theories in both directions, with the electric energy, is in
-`LGTLean.Examples.PenaltyPlaquetteRotorWindow`.
-The constant `C` with `N + 1 ≤ C N₀` grows with the number of links, so the bound is uniform in
-`N₀` but not in the size of the lattice. The electric energy of the proposal (scattering terms)
-is not part of the Hamiltonian here; the canonical transformation `eq:cantrans` is the exact
-relabelling of `LGTLean.Examples.PenaltyPlaquetteCQED`. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The source gives no estimate for the rotor approximation. The rotor approximation is proved for
+vectors supported on occupations within `δ` of `N₀` at every link, a sharp version of the source's
+small expectation and uncertainty of `δ`; it is an estimate on such vectors, not an operator-norm
+bound on the sector, so the spectral comparison runs only from approximate eigenvectors of the rotor
+model supported near `N₀` to the atomic spectrum. The comparison of the effective theories in both
+directions, with the electric energy, is in `LGTLean.Examples.PenaltyPlaquetteRotorWindow`. The
+constant `C` with `N + 1 ≤ C N₀` grows with the number of links, so the bound is uniform in `N₀` but
+not in the size of the lattice. The electric energy of the proposal (scattering terms) is not part
+of the Hamiltonian here; the canonical transformation `eq:cantrans` is the exact relabelling of
+`LGTLean.Examples.PenaltyPlaquetteCQED`. See `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 1773–1793 (condensates of `N₀` atoms,
 `N = N₀ + δ`, `a ≈ √N₀ e^{iθ}`), `eq:HG` (lines 1749–1760), `fig:Generation-of-plaquette`

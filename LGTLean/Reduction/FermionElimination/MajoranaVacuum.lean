@@ -174,10 +174,6 @@ def majoranaSetup (O : LinkOrder Λ) : Setup O (MajoranaAlgebra (V ⊕ V × E)) 
   P_c _ _ := Commute.one_left _
   P_ζ _ _ _ := Commute.one_left _
 
-theorem majoranaSetup_ffDag (O : LinkOrder Λ) (ℓ : E) :
-    (majoranaSetup O).ffDag ℓ = pairProj (.inr (Λ.src ℓ, ℓ)) (.inr (Λ.dst ℓ, ℓ)) :=
-  rfl
-
 /-- **The vacuum projection of the modes of type II is nonzero** in the Clifford algebra: the
 pairs `(ζ_{x,ℓ}, ζ_{y,ℓ})` of the links are disjoint. Source: arXiv:1805.05347, lines 205–220
 and 257–265. -/

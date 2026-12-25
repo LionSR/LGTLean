@@ -31,9 +31,10 @@ The proof of `eq:UhatGNprop` is the source's argument in the explicit form of th
 `k : V → N` to that of `g k g⁻¹`, the conjugation moves the link configuration `k(src e) k(dst e)⁻¹`
 to that of `g k g⁻¹`, and `k ↦ g k g⁻¹` permutes the gauge transformations.
 
-**Scope restriction (on-site symmetry):** the source proves `eq:Uhatgrouprop` and
+**On-site symmetry.** The source proves `eq:Uhatgrouprop` and
 `eq:UhatGNprop` (lines 1015–1083, proofs in the appendix at lines 1919–2094) for a non-anomalous
-symmetry by matrix product operators; this file treats an on-site symmetry
+symmetry by matrix product operators, which is
+`LGTLean.States.MPOGauging.ResidualSymmetry`; this file treats an on-site symmetry
 `U(g) = ⊗_v u_v(g)`, the case stated without proof in the background section (lines 397–407) and
 reached by the source's reduction to on-site symmetries (lines 1085–1116, the matrix product
 operator tensor `u_g ⊗ |g⟩⟨g|` of bond dimension one per group element and `|v⟩ = |e⟩`). The
@@ -136,13 +137,6 @@ omit [N.Normal] in
 theorem matterGauge_comap (k : V → N) :
     matterGauge (fun v ↦ Matter.comap (Subgroup.subtype N) (matter v)) k =
       matterGauge matter fun v ↦ (k v : G) :=
-  rfl
-
-omit [N.Normal] in
-/-- The global symmetry of the restricted matter is that of the inclusion. -/
-theorem globalAction_comap (x : N) :
-    globalAction (fun v ↦ Matter.comap (Subgroup.subtype N) (matter v)) x =
-      globalAction matter (x : G) :=
   rfl
 
 /-- The global symmetry moves the matter part of a gauge transformation `k` to that of

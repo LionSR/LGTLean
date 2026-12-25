@@ -27,11 +27,12 @@ polynomials: by Euler's identity, `Σ_{ab} ε_{ab} Φ_b Φ_a` and `Σ_{ab} ε_{a
 scalars `-k` and `k + 2` on the two sides of the block `k`, and the difference of the two orders of
 `∂` and multiplication by a linear form is the scalar `(k + 1) ε_{m'm''}`.
 
-**Scope restriction (normalization and basis):** the coupling is that of
-`LGT.SU2Irreps.coupling`, in the monomial bases of the spaces of homogeneous polynomials, which
-are not orthonormal; the reverse link variable is therefore the inverse of the link variable, not
-its adjoint, and the rescaling is not the Clebsch–Gordan normalization of the source. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The blocks are written in the monomial bases of the spaces of homogeneous polynomials, which are
+not orthonormal. In the orthonormal bases `x^α / √α!` the rescaled blocks are the Clebsch–Gordan
+coefficients times `√(dim J / dim K)`, the link variable of the source
+(`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`), and the reverse link variable is the
+adjoint of the link variable for the inner product of the link space
+(`LGT.SU2Irreps.linkInnerHom_Urev`). See `docs/paper-gaps/su2_monomial_coupling.tex`.
 
 The lemmas on maps between spaces of homogeneous polynomials mention no gauge theory and belong
 in QICLean; they move there together with `LGT.SU2Irreps`.
@@ -61,10 +62,6 @@ namespace LGT
 namespace SU2Irreps
 
 /-! ### Maps between degrees -/
-
-theorem mapsDeg_add {k n : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L)
-    (hL' : MapsDeg k n L') : MapsDeg k n (L + L') :=
-  fun p hp ↦ (hL p hp).add (hL' p hp)
 
 theorem mapsDeg_smul {k n : ℕ} (c : ℂ) {L : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L) :
     MapsDeg k n (c • L) := fun p hp ↦ by
@@ -381,7 +378,7 @@ theorem pairWeight_mul_self (J : ℕ) :
 
 /-- The weights of the pairs of blocks: `1 / √((J + 1)(J + 2))` on both factors between `J` and
 `J + 1`, and `1` otherwise. The weights are symmetric (`LGT.SU2Irreps.weight_comm`), which makes
-the reverse link variable the adjoint of the link variable (`LGT.SU2Irreps.normCoupling_Urev_eq`);
+the reverse link variable the adjoint of the link variable (`LGT.SU2Irreps.linkInnerHom_Urev`);
 invertibility needs only their products. -/
 def weight (J K : ℕ) : ℂ :=
   if K = J + 1 then pairWeight J else if J = K + 1 then pairWeight K else 1

@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -41,13 +41,12 @@ e$, and $\hat u_g=R_g\otimes u_g\otimes L_g$ (lines 1085--1116): the
 construction is that of Haegeman et al., arXiv:1407.1025. The background
 section states the normal-subgroup result in this case (lines 397--407).
 
-\section{Deviation}
+\section{Former deviation}
 
-Both results are formalized for on-site symmetries, for a finite group. For
-matrix product operator symmetries the gauged matrix product state is now
-formalized as well, and of the normal-subgroup statements the invariance of
-$\mathcal G_N$ under $U_n$ and $\hat u^{[i]}_n$ (see the elimination plan); the
-relations of $\hat U_g$ remain on-site only.
+Both results were first formalized for on-site symmetries only. They are now
+proved for matrix product operator symmetries with the hypotheses of the
+source, on the periodic chain of $L\ge2$ sites. The on-site theorems are kept,
+because they hold beyond the chain or with weaker hypotheses:
 \begin{itemize}
   \item The normal-subgroup statements are proved on every finite lattice,
     with the group-element links $\mathbb C[N]$ and
@@ -68,21 +67,17 @@ relations of $\hat U_g$ remain on-site only.
     formalized $B'$ uses $V_g^{-1}V_h$ directly. Neither injectivity of $A$
     nor the group law of $V$ is used.
 \end{itemize}
-The hypotheses of the formalized statements are those of the on-site case
-of the source or weaker; the restriction is to the class of symmetries.
 
-\section{Elimination}
+\section{The general case}
 
-The general case needs matrix product operator symmetries with fusion
-tensors $W_{g,h}$, the vector $\ket v$ of \texttt{eq:vectore}, the matrices
-$Z_g$ of \texttt{eq:Zmatrix}, and the local operators $\hat u_g$ of
-\texttt{eq:locsym} on the edge spaces $\bigoplus_g\mathbb C^{\chi_g}$. Their
-group law and the commutation of neighbouring $\hat u_g$ (lines 709--842) are
-the first step; the gauging map on the periodic chain, its explicit form
-\texttt{eq:gaugeop} and $\mathcal G U_g=\mathcal G$ (lines 852--988) the
-second. Both are now formalized (below), and so are the gauged matrix product
-state and the restriction to a subgroup (below). The relations of the operators
-$\hat U_g$ of \texttt{eq:defUhat} remain open.
+The general case is built on the fusion tensors $W_{g,h}$, the vector $\ket v$
+of \texttt{eq:vectore}, the matrices $Z_g$ of \texttt{eq:Zmatrix}, and the local
+operators $\hat u_g$ of \texttt{eq:locsym} on the edge spaces
+$\bigoplus_g\mathbb C^{\chi_g}$. Its first step is their group law and the
+commutation of neighbouring $\hat u_g$ (lines 709--842), its second the gauging
+map on the periodic chain, the explicit form \texttt{eq:gaugeop} and
+$\mathcal G U_g=\mathcal G$ (lines 852--988); the gauged matrix product state,
+the restriction to a subgroup and the operators $\hat U_g$ follow.
 
 The first step uses only hypotheses of the source: a finite group (line
 588), injective tensors $T_g$ (line 452), exact fusion tensors
@@ -137,6 +132,18 @@ and $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$ for $n\in N$ (lines 1079--1080);
 the second uses the group law of the local operators and with it injectivity
 of the tensors $T_g$ (line 452). Normality of $N$ is not used for these.
 
+For a normal subgroup $N$, the edge factor of \texttt{eq:defUhat} is
+$W^{-1}_{x,g}W_{g,y}=L_g^{b}R_g^{b'}$ with $xg=gy$, so on the gauge field of $G$ the
+closed form \texttt{eq:defUhat} is the product $\prod_i\hat u^{[i]}_g$. By normality this
+product preserves the states whose edges lie in the blocks of $N$, and $\hat U_g$
+is its restriction to them. This gives \texttt{eq:Uhatgrouprop} from the group law
+of the local operators. For \texttt{eq:UhatGNprop}, $\mathcal G_N$ is the restriction of
+$\prod_i\bigl(\lvert N\rvert^{-1}\sum_{n\in N}\hat u^{[i]}_n\bigr)$ applied to
+$\psi\otimes\ket v^{\otimes L}$; the factor $\prod_i\hat u^{[i]}_g$ on the left and
+$U_g$ on the right both replace the average over $N$ by the average over $gN=Ng$.
+The source argues with the diagrams of $\hat U_g$ instead; the statements are the
+same.
+
 In \texttt{eq:vectore} the source writes $\bra v$ on the leg of $W_{g,e}$
 pointing left; this is read as the contraction with the components $v_l$,
 which is how $\ket v$ enters the gauging map (lines 852--857).
@@ -168,7 +175,7 @@ chain), $\mathcal P=\prod_i\mathcal P^{[i]}$
 \texttt{LGTLean/States/MPOGauging/GaugingMap.lean}:
 $\mathcal G\psi=\mathcal P(\psi\otimes\ket v^{\otimes L})$
 (\texttt{LGT.MPOGauging.gaugingMap}), \texttt{eq:gaugeop}
-(\texttt{gaugingMap\_apply\_eq\_sum}, \texttt{gaugingMap\_apply}) and
+(\texttt{gaugingMap\_apply}) and
 $\mathcal G U_g=\mathcal G$ (\texttt{gaugingMap\_mul\_mpo}),
 $\hat u^{[i]}_g\mathcal G=\mathcal G$
 (\texttt{placeOp\_localOp\_mul\_gaugingMap}).
@@ -181,8 +188,12 @@ along a homomorphism (\texttt{LGT.MPOGauging.isExactFusion\_comap},
 \texttt{isZMatrix\_comap}), $\mathcal G_NU_n=\mathcal G_N$
 (\texttt{gaugingMap\_subtype\_mul\_mpo}) and
 $\hat u^{[i]}_n\mathcal G_N=\mathcal G_N$
-(\texttt{placeOp\_localOp\_mul\_gaugingMap\_subtype}). Open: the operators
-$\hat U_g$ of \texttt{eq:defUhat} and the relations \texttt{eq:Uhatgrouprop}
-and \texttt{eq:UhatGNprop} for matrix product operator symmetries.
+(\texttt{placeOp\_localOp\_mul\_gaugingMap\_subtype}). \texttt{LGTLean/States/MPOGauging/ResidualSymmetry.lean}: $\hat U_g$ of
+\texttt{eq:defUhat} (\texttt{LGT.MPOGauging.residualOp}),
+\texttt{eq:Uhatgrouprop} (\texttt{LGT.MPOGauging.residualOp\_mul}),
+\texttt{eq:UhatGNprop} (\texttt{LGT.MPOGauging.residualOp\_mul\_gaugingMap}) and the
+display after it
+(\texttt{LGT.MPOGauging.residualOp\_mul\_localOps\_mul\_gaugingMap}). No
+restriction remains.
 
 \end{document}

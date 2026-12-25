@@ -34,7 +34,7 @@ Here:
   of links starting at distinct vertices, none of which ends a link of the same set
   (`LGT.Digital.src_ne_dst_of_linkPart_eq`, `LGT.Digital.eq_of_linkPart_eq_of_src_eq`), the
   condition under which the gauge–matter step of a set is one parallel step
-  (`LGT.GaugeSystem.conj_parallelGaugeMatterUnit`). With hopping along every link in both
+  (`LGT.GaugeSystem.conj_list_prod_gaugeMatterUnit`). With hopping along every link in both
   directions, the gauge–matter part of each set is realized exactly by that parallel step
   (`LGT.Digital.torus_gaugeMatter_evolution`). The magnetic parts are realized exactly by
   `LGT.Digital.evenOdd_magnetic_evolution`, and the electric and mass parts are sums of
@@ -44,9 +44,8 @@ Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex
 parts and the Trotter formula (lines 430–452), the four link sets (lines 660–665), the local
 terms (lines 699–701) and `EqSeq` (lines 703–709).
 
-**Scope restriction (even torus):** as in `LGTLean.Reduction.Digital.Magnetic`, the parities of
-the vertices are defined on the `L × L` torus with `L` even; the source leaves the lattice
-unspecified. Documented in `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+The parities of the vertices, which the source uses without specifying the lattice, are defined
+on the `L × L` torus for `L` even.
 
 ## Main definitions
 
@@ -383,8 +382,9 @@ theorem torus_gaugeMatter_evolution {G : Type*} [Group G] [Fintype G] {n : Type*
           t t') (torusPart hL) k) := by
   rw [partHamiltonian_torusPart_linkHopping hL S τ electric electric_mem mass mass_mem plaquette
     β t t' hk]
-  exact S.parallelGaugeMatter_evolution τ hτ hQ t t' c _ (nodup_map_src_partLinks hL k)
-    (src_ne_dst_of_mem_partLinks hL)
+  exact S.parallelGaugeMatter_evolution τ hτ
+    (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) (Λ := squareTorus L) _) t t' c _
+    (nodup_map_src_partLinks hL k) (src_ne_dst_of_mem_partLinks hL)
 
 end Digital
 
