@@ -23,7 +23,8 @@ the translations of `x` inside the strong-coupling phase. For every `N ≥ 1` an
 So the transition is of first order at every finite `N`, and its order at `N → ∞` is decided by
 the limit of `r`. For `0 < d ≤ 4`, every minimizer at `β = 1/d` has `min_i x_i + r ≤ 1/N`
 (`LGT.OneLink.IsMinimizer.critical_le`), so that this jump, divided by `N²`, vanishes in
-the limit. For `d > 4` the source finds `r → a_c² > 0` numerically; this is not proved here.
+the limit. For `d > 4` the source finds `r → a_c² > 0` numerically; a lower bound of
+`r` uniform in `N` is proved in `LGTLean.Examples.OneLink.SimplicialGap`.
 -/
 
 open Finset Filter
