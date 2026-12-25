@@ -568,6 +568,7 @@ import LGTLean.Models.SU2Lattice.VacuumEnergy
 import LGTLean.Models.SU2Prepotential.Comparison
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
+import LGTLean.Models.SU3Vertex.CubicOperator
 import LGTLean.Models.SU3Vertex.Defs
 import LGTLean.Models.SU3Vertex.Expansion
 import LGTLean.Models.SU3Vertex.Harmonic
