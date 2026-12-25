@@ -252,7 +252,7 @@ Laplacian is close to the zero-point energy near the group. -/
 theorem exists_truncatedProfile [Nonempty n] (hκ : 0 < κ) (h : IsProfile n κ α β γ) {δ : ℝ}
     (hδ : 0 < δ) : ∃ Φ : (L → Matrix n n ℂ) → ℝ, ContDiff ℝ 2 Φ ∧ (∀ Y, 0 ≤ Φ Y) ∧
       (∀ (u : L → specialUnitaryGroup n ℂ) Y, Φ (act u Y) = Φ Y) ∧
-      (∃ C : ℝ, 0 ≤ C ∧ ∀ Y, Φ Y ≤ C * massPotential κ Y) ∧
+      (∀ Y, Φ Y ≤ (α + β * ‖(1 : Matrix n n ℂ)‖ ^ 2 + γ * κ⁻¹) * massPotential κ Y) ∧
       ∃ t₀ : ℝ, ∀ t : ℝ, t₀ ≤ t → ∀ Y, t * (zeroPoint n L α β γ - δ) ≤
         t ^ 2 * massPotential κ Y - 1 / 2 * t ^ 2 * sqF (grad Φ Y) + t * halfLaplacian Φ Y := by
   set Φ₀ : (L → Matrix n n ℂ) → ℝ := profile α β γ with hΦ₀
@@ -365,10 +365,8 @@ theorem exists_truncatedProfile [Nonempty n] (hκ : 0 < κ) (h : IsProfile n κ 
   obtain ⟨B, hB⟩ := hls.exists_bound_of_continuous hlc
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   refine ⟨Φ, hΦc, fun Y ↦ mul_nonneg (by linarith) (trunc_nonneg (hΦ0 Y)), hΦinv,
-    ⟨α + β * ‖(1 : Matrix n n ℂ)‖ ^ 2 + γ * κ⁻¹, ?_, fun Y ↦ ?_⟩,
+    fun Y ↦ ?_,
     max 1 ((B + |e₀ - δ|) / (ρ * c₃)), fun t ht Y ↦ ?_⟩
-  · have := h.α_pos; have := h.β_nonneg; have := h.γ_pos
-    positivity
   · refine le_trans ?_ (profile_le hκ h Y)
     have h1 := trunc_le (η := η) (hΦ0 Y)
     have h2 := trunc_nonneg (η := η) (hΦ0 Y)

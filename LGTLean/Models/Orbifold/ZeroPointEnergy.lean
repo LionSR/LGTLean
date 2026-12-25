@@ -331,7 +331,7 @@ theorem exists_groundEnergy_le_zeroPoint [Nonempty n] (hκ : 0 < κ) (h : IsProf
 theorem exists_excess_bound [Nonempty n] (hκ : 0 < κ) (h : IsProfile n κ α β γ) {δ : ℝ}
     (hδ : 0 < δ) : ∃ Φ : (L → Matrix n n ℂ) → ℝ, ContDiff ℝ 2 Φ ∧ (∀ Y, 0 ≤ Φ Y) ∧
       (∀ (u : L → specialUnitaryGroup n ℂ) Y, Φ (act u Y) = Φ Y) ∧
-      (∃ C : ℝ, 0 ≤ C ∧ ∀ Y, Φ Y ≤ C * massPotential κ Y) ∧
+      (∀ Y, Φ Y ≤ (α + β * ‖(1 : Matrix n n ℂ)‖ ^ 2 + γ * κ⁻¹) * massPotential κ Y) ∧
       ∃ t₀ : ℝ, ∀ t : ℝ, t₀ ≤ t → ∀ ψ, IsTest ψ →
         1 / 2 * (∫ Y, sqF (grad ψ Y + (t * ψ Y) • grad Φ Y) ∂μ) ≤
           formOf μ (fun Y ↦ t ^ 2 * massPotential κ Y) ψ -
