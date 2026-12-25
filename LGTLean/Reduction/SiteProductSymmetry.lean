@@ -157,6 +157,12 @@ theorem unique (h : IsSiteProduct B X A) (h' : IsSiteProduct B X' A) : X = X' :=
     Finsupp.ext fun x ↦ (h x y).trans (h' x y).symm
 
 omit [DecidableEq 𝔼] in
+/-- Products of commuting operators on the sites commute. -/
+theorem commute (h : IsSiteProduct B X A) (h' : IsSiteProduct B X' A')
+    (hc : ∀ s, Commute (A s) (A' s)) : Commute X X' :=
+  (h.mul h').unique (by rw [show A * A' = A' * A from funext fun s ↦ (hc s).eq]; exact h'.mul h)
+
+omit [DecidableEq 𝔼] in
 theorem isAdjoint (h : IsSiteProduct B X A) (h' : IsSiteProduct B X' A')
     (hA : ∀ s, IsAdjoint B (A s) (A' s)) : IsAdjoint (configBasisL2 𝔼 κ) X X' :=
   isAdjoint_iff.2 fun y x ↦ by
@@ -218,8 +224,8 @@ structure IsUnitaryProductFamily (D : PlanarBounds) {Λ : Finset (ℤ × ℤ)} (
     f l = f l' ∧ u s l = u s l'
   /-- A member acts on its sites only. -/
   eq_one : ∀ w, ∀ a ∈ 𝒜 w, ∀ s ∉ Sg w, a.2 s = 1
-  /-- Different members commute. -/
-  commute : ∀ w w', w ≠ w' → ∀ a ∈ 𝒜 w, ∀ a' ∈ 𝒜 w', ∀ s, Commute (a.2 s) (a'.2 s)
+  /-- Different members commute; the factors at a site need not commute. -/
+  commute : ∀ w w', w ≠ w' → ∀ a ∈ 𝒜 w, ∀ a' ∈ 𝒜 w', Commute a.1 a'.1
   /-- The members commute with the terms. -/
   commute_term : ∀ w, ∀ a ∈ 𝒜 w, ∀ p, Commute (extendL2 (configBasisL2 𝔼 κ) a.1) (T p)
   /-- Every member has a site. -/
@@ -328,14 +334,20 @@ theorem isPlanarSymmetry : IsPlanarSymmetry D pos T f u (factorMatrices B 𝒜) 
     rintro w _ ⟨a, ha, rfl⟩ s hs
     exact (congrArg _ (h𝒜.eq_one w a ha s hs)).trans (basisMatrix_one B)
   commute := by
-    rintro w w' hw _ ⟨a, ha, rfl⟩ _ ⟨a', ha', rfl⟩ s M
-    have : Nonempty 𝔼 := ⟨s⟩
-    have h2 : ∀ {w a}, a ∈ 𝒜 w → ∀ j ∈ states f M, ∀ l, B.repr (a.2 s (B j)) l ≠ 0 →
-        l ∈ states f M := fun ha j hj l hl ↦ h.mem_states.2
-      ((h𝒜.eq_of_ne_zero _ _ ha s _ _ hl).1.trans_le (h.mem_states.1 hj))
+    rintro w w' hw _ ⟨a, ha, rfl⟩ _ ⟨a', ha', rfl⟩ M
+    have h2 : ∀ {w a}, a ∈ 𝒜 w → ∀ s, ∀ j ∈ states f (M s), ∀ l, B.repr (a.2 s (B j)) l ≠ 0 →
+        l ∈ states f (M s) := fun ha s j hj l hl ↦ by
+      have : Nonempty 𝔼 := ⟨s⟩
+      exact h.mem_states.2 ((h𝒜.eq_of_ne_zero _ _ ha s _ _ hl).1.trans_le (h.mem_states.1 hj))
     change _ * _ = _ * _
-    rw [restrictMatrix_basisMatrix_mul B (h2 ha'), restrictMatrix_basisMatrix_mul B (h2 ha),
-      (h𝒜.commute w w' hw a ha a' ha' s).eq]
+    rw [piKronecker_mul, piKronecker_mul]
+    simp only [restrictMatrix_basisMatrix_mul B (h2 ha' _),
+      restrictMatrix_basisMatrix_mul B (h2 ha _)]
+    ext x y
+    have h3 := (h𝒜.product w a ha).mul (h𝒜.product w' a' ha') (fun s ↦ x s) fun s ↦ y s
+    have h4 := (h𝒜.product w' a' ha').mul (h𝒜.product w a ha) (fun s ↦ x s) fun s ↦ y s
+    rw [(h𝒜.commute w w' hw a ha a' ha').eq] at h3
+    exact h3.symm.trans h4
   commute_term := by
     rintro w _ ⟨a, ha, rfl⟩ p M
     have : Nonempty 𝔼 := ⟨(h𝒜.nonempty w).choose⟩

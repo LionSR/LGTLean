@@ -75,15 +75,16 @@ theorem tsum_mul_norm_sq_map (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ�
   rw [key (W y) (W φ) h1, key y φ fun x ↦ rfl] at h2
   exact_mod_cast h2
 
-/-- **The transformation of a ground state.** Let `W` be a unitary involution that commutes with `d`
-and maps finitely supported functions to such, and let `T ψ = W T' W ψ` for `ψ` in `K`. If `Ω` is a
-ground state of `d + T'` with the gap `Δ` on all states and `W Ω` lies in `K`, then `W Ω` is a
-ground state of `d + T` with the gap `Δ` on `K`. -/
-theorem IsGappedGroundState.transform (h : IsGappedGroundState d T' Ω E₀ Δ)
+/-- **The transformation of a ground state on a subspace.** Let `W` be a unitary involution that
+commutes with `d`, maps finitely supported functions to such and `K` to `K'`, and let
+`T ψ = W T' W ψ` for `ψ` in `K`. If `Ω` is a ground state of `d + T'` with the gap `Δ` on `K'` and
+`W Ω` lies in `K`, then `W Ω` is a ground state of `d + T` with the gap `Δ` on `K`. -/
+theorem IsGappedGroundStateOn.transform {K' : Submodule ℂ ℓ²(X, ℂ)}
+    (h : IsGappedGroundStateOn K' d T' Ω E₀ Δ)
     (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (hW2 : ∀ ψ, W (W ψ) = ψ)
     (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
     (hWs : ∀ y : ℓ²(X, ℂ), (Function.support y).Finite → (Function.support (W y)).Finite)
-    (hK : W Ω ∈ K) (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) :
+    (hWK : ∀ y ∈ K, W y ∈ K') (hK : W Ω ∈ K) (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) :
     IsGappedGroundStateOn K d T (W Ω) E₀ Δ where
   mem := hK
   norm_eq_one := by
@@ -100,12 +101,24 @@ theorem IsGappedGroundState.transform (h : IsGappedGroundState d T' Ω E₀ Δ)
     rw [hT _ hK, hW2]
     linear_combination -h1
   gap y hy hfin h0 := by
-    have h1 := h.gap (W y) (hWs y hfin) (by rw [← hWi, hW2, h0])
+    have h1 := h.gap (W y) (hWK y hy) (hWs y hfin) (by rw [← hWi, hW2, h0])
     have h2 : ‖W y‖ ^ 2 = ‖y‖ ^ 2 := by
       have h3 := hWi y y
       rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h3
       exact_mod_cast h3
     rwa [tsum_mul_norm_sq_map hWi hWc hfin, h2, ← hWi (W y), hW2, ← hT y hy] at h1
+
+/-- **The transformation of a ground state.** Let `W` be a unitary involution that commutes with `d`
+and maps finitely supported functions to such, and let `T ψ = W T' W ψ` for `ψ` in `K`. If `Ω` is a
+ground state of `d + T'` with the gap `Δ` on all states and `W Ω` lies in `K`, then `W Ω` is a
+ground state of `d + T` with the gap `Δ` on `K`. -/
+theorem IsGappedGroundState.transform (h : IsGappedGroundState d T' Ω E₀ Δ)
+    (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) (hW2 : ∀ ψ, W (W ψ) = ψ)
+    (hWc : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ))
+    (hWs : ∀ y : ℓ²(X, ℂ), (Function.support y).Finite → (Function.support (W y)).Finite)
+    (hK : W Ω ∈ K) (hT : ∀ ψ ∈ K, T ψ = W (T' (W ψ))) :
+    IsGappedGroundStateOn K d T (W Ω) E₀ Δ :=
+  (isGappedGroundStateOn_top.2 h).transform hWi hW2 hWc hWs (fun _ _ ↦ Submodule.mem_top) hK hT
 
 /-- **The energy of a gapped ground state is the lowest eigenvalue**: if `H u = E u` with a
 square-summable `u ≠ 0`, then `E₀ ≤ E`. -/

@@ -17,6 +17,8 @@ import LGTLean.Examples.CompactGroupExpansionSymmetricPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionExpansion
 import LGTLean.Examples.CompactGroupFermionPEPS
+import LGTLean.Examples.CompactGroupFermionPhysicalGap
+import LGTLean.Examples.CompactGroupFermionPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
@@ -203,6 +205,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpecialUnitaryFermions
+import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit

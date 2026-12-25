@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. The tails follow from (M) (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). **The corollary for a compact matrix group with commuting matter at every coupling** is `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` (`Examples/CompactGroupMatterPhysicalGap.lean`), with the gap on the gauge-invariant states and (M) as the two hypotheses on the ground state. **The approximation by projected entangled pair states** follows from the same two hypotheses, for planar Hamiltonians (`LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le`, section "PEPS") and for a compact matrix group with commuting matter at every coupling, where the network is gauge invariant (`LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`). The arguments of this file are paper arguments, unrefereed, unless a declaration is named.
+**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. The tails follow from (M) (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). **The corollary for a compact matrix group with commuting matter at every coupling** is `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` (`Examples/CompactGroupMatterPhysicalGap.lean`), with the gap on the gauge-invariant states and (M) as the two hypotheses on the ground state. **The approximation by projected entangled pair states** follows from the same two hypotheses, for planar Hamiltonians (`LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le`, section "PEPS") and for a compact matrix group with commuting matter at every coupling, where the network is gauge invariant (`LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`). **Fermions of any mass at any coupling**, for a group with a parity element such as `SU(N)` with `N` even: the same two hypotheses give the area law and a nearby fermionic projected entangled pair state (section "Fermions"). The arguments of this file are paper arguments, unrefereed, unless a declaration is named.
 
 The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
@@ -173,12 +173,26 @@ The number of states of a site with height at most `M` has to be at most `C e^(a
 
 *Compact matrix groups with commuting matter.* `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`: with the hypotheses of the area law `exists_configEntropy_le_matter_of_physical_gap` and `L ≥ 1`, a gauge-invariant unit vector within `3/(2 (L + 1))` of `Ω` is a multiple of a projected entangled pair state with bond dimensions at most `A (L + 1)^w`. The single tensors are not shown to be symmetric.
 
+## Fermions
+
+**Proved in Lean** (`Examples/CompactGroupFermionPhysicalGap.lean`, `Examples/CompactGroupFermionPhysicalGapPEPS.lean`), for canonical fermions and a compact matrix group with a central element `z`, `z² = 1`, `D(z) = -1`, that acts on the fermions as their parity (`IsFermionic`):
+
+- `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap`: let `Ψ` be an eigenvector in the physical states with a gap `Δ` on them, and `P(ev(k_e) > ε) ≤ 1/4` for every link. Then the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`.
+- `LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_physical_gap`: under the same hypotheses and for `L ≥ 1`, `Ψ` is within `3/(2 (L + 1))` of a gauge-invariant fermionic projected entangled pair state with bond spaces of dimension at most `A (L + 1)^w`.
+- `LGT.YangMills.exists_lightFermions_specialUnitary` (`Examples/SpecialUnitaryLightFermions.lean`): both for `SU(N)` with `N` even and the Kogut–Susskind couplings, any `g ≠ 0`, any bounded masses `m_v`, zero or staggered, and any bounded hopping amplitudes.
+
+There is no condition of strong coupling or heavy fermions; the two properties of `Ψ` are hypotheses, and for light fermions we know of no coupling at which they are proved.
+
+*The argument.* The sign `W` of `area_law_matter.md` maps the Hamiltonian on the physical states to one with commuting matter and close terms. `W` is diagonal, of modulus one, and commutes with the gauge transformations. So it preserves the physical states, the gap on them, and the probabilities of the heights, and the dressed terms are gauge invariant. The theorems above hold for all terms that are close, gauge invariant and do not act on the idle factors (`IsGaugeCloseTerms`, `exists_configEntropy_le_closeTerms_of_physical_gap`, `exists_hasGaussPEPS_closeTerms_of_physical_gap`), so they apply to `W Ψ`. For the entropy of `A` one uses the order of the vertices in which `A` comes first; `W` then costs `log 2` for every link of the boundary. The uniqueness of the ground state is not needed.
+
+**Not covered**: groups without a parity element, in particular `SU(3)`. The condition that the members of a local symmetry commute is only one on the products and not on the factors at a site (`IsPlanarSymmetry.commute`), so that conditions such as the absence of a `ℤ₂` flux can be added to the Gauss law.
+
 ## The general theorem
 
 **Proved in Lean** (`States/PlanarAreaLaw.lean`): `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`. Hypotheses:
 
 - a planar Hamiltonian `Σ_e u_e + Σ_p T_p` (`IsPlanarHamiltonian`, unchanged), on a finite connected region, with terms that are sums of at most `N` products;
-- a local symmetry (`IsPlanarSymmetry`): for every `w` a set of products `⊗_e m_e` of matrices, closed under the adjoint, that preserve the height and the energy of a link, are unitary at bounded height, act on the links of `w` only, commute for different `w`, and commute with all `T_p`;
+- a local symmetry (`IsPlanarSymmetry`): for every `w` a set of products `⊗_e m_e` of matrices, closed under the adjoint, that preserve the height and the energy of a link, are unitary at bounded height, act on the links of `w` only, commute for different `w` as products, and commute with all `T_p`;
 - `Ω` is a normalized invariant eigenvector with the gap `Δ` **on the invariant functions** (`IsGappedGroundStateOn`);
 - tails: `‖1_{f(k_e) > M} Ω‖ ≤ e^{-p M}` for `M ≥ m`, with `p = 8 a + 422` (`IsPlanarGroundState`).
 
@@ -200,6 +214,6 @@ Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and 
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
    The cost for a local symmetry: **done** at the abstract level.
-4. The assembly for the area law: **done** for planar Hamiltonians with (M) as a hypothesis, in the weak form of heights bounded with probability `3/4`. The instance for a compact matrix group with commuting matter: **done**. The theories without matter and with heavy matter use the case of a gap on all states of the same theorem. Then PEPS: steps 10–12, the assembly for planar Hamiltonians and the same instance: **done**. Left: fermions, and (M).
+4. The assembly for the area law: **done** for planar Hamiltonians with (M) as a hypothesis, in the weak form of heights bounded with probability `3/4`. The instance for a compact matrix group with commuting matter: **done**. The theories without matter and with heavy matter use the case of a gap on all states of the same theorem. Then PEPS: steps 10–12, the assembly for planar Hamiltonians and the same instance: **done**. Fermions with a parity element: **done**, area law and PEPS. Left: groups without a parity element, and (M).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.
