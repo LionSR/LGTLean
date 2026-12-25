@@ -674,6 +674,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
@@ -697,6 +698,7 @@ import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
@@ -876,6 +878,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
 import LGTLean.Net.SchriefferWolff.AdjointSeries

@@ -3143,6 +3143,12 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
 - [ ] the same with matter
 - [ ] the same for `SU(2)`
+- [x] an infinite system on a finite register: for a potential of finite range that raises a height
+  of every site by at most one, with arbitrary on-site energies, the dynamics of the infinite system
+  on local observables exists (`Net/OnSiteDynamics.lean`) and its matrix elements are those of a
+  finite matrix (`Net/InfiniteVolumeRegister.lean`, `Net/RegisterMatrix.lean`); the radius of the
+  register is `O(χT + r + log(1/ε))` and its cutoff `O(χT + log(n/ε))`, `n` the number of sites of
+  the ball (`Net/FiniteRangeRegister.lean`, `registerError_le`)
 - [ ] the limit of infinite volume of the untruncated dynamics on local observables
 
 Notes for whoever continues:
