@@ -740,6 +740,7 @@ import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
@@ -1248,6 +1249,7 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -1580,7 +1582,13 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PlanarAmplification
+import LGTLean.States.PlanarAreaLaw
+import LGTLean.States.PlanarConstraints
 import LGTLean.States.PlanarCutoff
+import LGTLean.States.PlanarEntropy
+import LGTLean.States.PlanarInitial
+import LGTLean.States.PlanarScan
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

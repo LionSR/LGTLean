@@ -18,12 +18,12 @@ unique ground state `Ω` and a gap `Δ`. The first step of the two-dimensional a
 of `Ω` on a rectangle of side `r` by `C r^(1 + e₀)` with `e₀ < 1`. There `C` and `e₀` depend on the
 number `q` of states of a site and on the norm of all terms.
 
-This file proves the same power law with constants that depend neither on `q` nor on the on-site
-terms (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow`). The hypotheses are
+This file proves the same power law with constants that depend neither on the numbers of states of
+the sites, which may differ from site to site, nor on the on-site terms
+(`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow`). The hypotheses are
 `LGT.ProductTerms.HasProductTerms`: a term that crosses a cut has norm at most `J` and is a sum of
-at most `N²` products of norm at most `J`. The exponent depends on the range `R`, on `N` and on
-`J / Δ`; the constant is proportional to `1 + s`, with `s` a bound of the entropy of every single
-site.
+at most `N²` products of norm at most `J`. The exponent depends on the range `R`, on `N` and on `J /
+Δ`; the constant is proportional to `1 + s`, with `s` a bound of the entropy of every single site.
 
 **What is not proved.** This is not an area law: `1 + e₀ > 1`, and `1 - e₀` is exponentially small
 in `N² J / Δ`. The later steps of the proof of the area law are not reproved here; see
@@ -98,8 +98,8 @@ theorem bufferConst_nonneg (R N : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ
   unfold bufferConst
   positivity
 
-variable {Λ : Finset (ℤ × ℤ)} {q R N : ℕ} {J Δ E₀ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
-  {A : Finset ↥Λ} {D₀ : ℕ}
+variable {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} {R N : ℕ} {J Δ E₀ : ℝ}
+  {Ω : EuclideanSpace ℂ (∀ v, Fin (q v))} {A : Finset ↥Λ} {D₀ : ℕ}
 
 /-! ### The discount for a rectangle -/
 
@@ -108,8 +108,8 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
     (hZT : 128 * Real.sqrt ((1 + J / Δ) * budgetConst R N) ≤ Zmin) {Cpad : ℕ}
     (hCR : R + 2 < Cpad)
     (hCZ : (2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * Zmin) ≤ Cpad + 1)
-    (hRD₀ : R < D₀) (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+    (hRD₀ : R < D₀) (h : Interaction (fun v ↦ Fin (q v)) fun X : AdmissibleSupport Λ R ↦ X.val)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.val) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r)
@@ -344,8 +344,9 @@ from the boundary of `A`, `D₀ > 2R + 10`, and `Q₀` a rectangle of side at mo
 dilation by `paddingConst r` lies in `Q`. Then `S(X | T) ≤ S(X)/2 + bufferConst r` for
 `X = A ∩ Q₀` and `T` the part of `A` in the dilation outside `Q₀`. The constants depend on `R`, `N`
 and `J / Δ` only. -/
-theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀) (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
+    (h : Interaction (fun v ↦ Fin (q v)) fun X : AdmissibleSupport Λ R ↦ X.val)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.val) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r) {Q₀ : IntRect}
@@ -388,7 +389,7 @@ theorem card_rectRegion_le {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (Q : In
 
 /-- The largest entropy of `Ω` on the regions `A ∩ Q`, for the rectangles `Q` of side at most `r` at
 a distance more than `D₀ size(Q)` from the boundary of `A`. -/
-def boxSup (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (A : Finset ↥Λ) (D₀ r : ℕ) : ℝ :=
+def boxSup (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))) (A : Finset ↥Λ) (D₀ r : ℕ) : ℝ :=
   sSup {s | ∃ Q : IntRect, IsSafe Λ A D₀ Q ∧ Q.size ≤ r ∧
     s = ManyBody.regionEntropy Ω (rectRegion A Q)}
 
@@ -466,6 +467,191 @@ theorem card_filter_not_interior_le (n C : ℕ) :
   have := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   simp only [Finset.card_map, Finset.card_range, Nat.card_Ico] at this
   omega
+
+/-- **The chain rule averaged over rotated color orders.** Let `Ω` be a unit vector, `X_i`
+pairwise disjoint regions, and `col i < N` colors. Suppose every `i ∈ good` has a buffer `T_i`
+contained in the union of the regions of the other colors, with
+`S(X_i | T_i) ≤ S(X_i)/2 + β`. Then
+`S(⋃ X_i) ≤ ∑_i S(X_i) - (1/(2N)) ∑_{i ∈ good} S(X_i) + |good| β / N`.
+
+This is `ManyBody.regionEntropy_biUnion_le_rotations` of QICLean, with its proof, for a number of
+states that depends on the site. -/
+private theorem regionEntropy_biUnion_le_rotations (Ω : EuclideanSpace ℂ (∀ v, Fin (q v)))
+    (hΩ : ‖Ω‖ = 1) {ι : Type*} [Fintype ι] (Xs : ι → Finset ↥Λ)
+    (hdisj : Pairwise fun i j ↦ Disjoint (Xs i) (Xs j)) {N : ℕ} (col : ι → ℕ)
+    (hcol : ∀ i, col i < N) (good : Finset ι) (T : ι → Finset ↥Λ) (β : ℝ)
+    (hT : ∀ i ∈ good, T i ⊆ (Finset.univ.filter fun j ↦ col j ≠ col i).biUnion Xs)
+    (hbuf : ∀ i ∈ good, ManyBody.regionEntropy Ω (Xs i ∪ T i) - ManyBody.regionEntropy Ω (T i) ≤
+      ManyBody.regionEntropy Ω (Xs i) / 2 + β) :
+    ManyBody.regionEntropy Ω (Finset.univ.biUnion Xs) ≤
+      ∑ i, ManyBody.regionEntropy Ω (Xs i) -
+        (∑ i ∈ good, ManyBody.regionEntropy Ω (Xs i)) / (2 * N) + good.card * β / N := by
+  classical
+  -- `N > 0` unless the index set is empty
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · obtain rfl : good = ∅ := Finset.eq_empty_of_isEmpty good
+    simp [Finset.univ_eq_empty, ManyBody.regionEntropy_empty _ Ω hΩ]
+  have hN : 0 < N := lt_of_le_of_lt (Nat.zero_le _) (hcol (Classical.arbitrary ι))
+  set S : Finset ↥Λ → ℝ := ManyBody.regionEntropy Ω
+  -- the key of the `k`-th rotation
+  set e := Fintype.equivFin ι
+  set κ : ℕ → ι → Lex (ℕ × ℕ) := fun k i ↦ toLex ((col i + k) % N, (e i : ℕ))
+  have hκ : ∀ k, Function.Injective (κ k) := fun k i j h ↦ by
+    have := congrArg (fun p : Lex (ℕ × ℕ) ↦ (ofLex p).2) h
+    simp only [κ, ofLex_toLex] at this
+    exact e.injective (Fin.ext this)
+  set pre : ℕ → ι → Finset ↥Λ := fun k i ↦
+    (Finset.univ.filter fun j ↦ κ k j < κ k i).biUnion Xs
+  set term : ℕ → ι → ℝ := fun k i ↦ S (Xs i ∪ pre k i) - S (pre k i)
+  -- the chain rule for each rotation
+  have hchain : ∀ k, S (Finset.univ.biUnion Xs) = ∑ i, term k i := by
+    intro k
+    have h := sum_sub_filter_key_eq (κ k) (hκ k) (fun s ↦ S (s.biUnion Xs)) Finset.univ
+    simp only [Finset.biUnion_empty] at h
+    rw [show S ∅ = 0 from ManyBody.regionEntropy_empty _ Ω hΩ, sub_zero] at h
+    rw [← h]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hins : (Finset.univ.filter fun j ↦ κ k j ≤ κ k i) =
+        insert i (Finset.univ.filter fun j ↦ κ k j < κ k i) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+      constructor
+      · intro hj
+        rcases hj.lt_or_eq with hj | hj
+        · exact Or.inr hj
+        · exact Or.inl (hκ k hj)
+      · rintro (rfl | hj)
+        exacts [le_rfl, hj.le]
+    simp only [term, pre]
+    rw [hins, Finset.biUnion_insert]
+  -- disjointness from the predecessors
+  have hpre : ∀ k i, Disjoint (Xs i) (pre k i) := fun k i ↦ by
+    refine (Finset.disjoint_biUnion_right _ _ _).mpr fun j hj ↦ hdisj ?_
+    rintro rfl
+    simp at hj
+  have hterm : ∀ k i, term k i ≤ S (Xs i) := fun k i ↦ by
+    have := Entropy.regionEntropy_cond_anti (n := q) (hpre k i)
+      (Finset.empty_subset (pre k i)) Ω
+    simpa [term, S, ManyBody.regionEntropy_empty _ Ω hΩ] using this
+  -- the good rotation of a good index
+  have hgood : ∀ i ∈ good, term (N - 1 - col i) i ≤ S (Xs i) / 2 + β := by
+    intro i hi
+    set k := N - 1 - col i
+    have hci := hcol i
+    have hki : (col i + k) % N = N - 1 := by
+      rw [show col i + k = N - 1 by omega]; exact Nat.mod_eq_of_lt (by omega)
+    have hsub : T i ⊆ pre k i := by
+      refine (hT i hi).trans (Finset.biUnion_subset_biUnion_of_subset_left _ ?_)
+      intro j hj
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+      have hcj := hcol j
+      have hne : (col j + k) % N ≠ N - 1 := by
+        intro h
+        have h1 : (col j + k) % N = (col i + k) % N := by rw [h, hki]
+        have := Nat.ModEq.add_right_cancel' k h1
+        exact hj (by rwa [Nat.ModEq, Nat.mod_eq_of_lt hcj, Nat.mod_eq_of_lt hci] at this)
+      have hlt : (col j + k) % N < N - 1 := by
+        have := Nat.mod_lt (col j + k) hN; omega
+      simp only [κ]
+      exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl (by rw [hki]; exact hlt))
+    have hdisjT : Disjoint (Xs i) (pre k i) := hpre k i
+    have := Entropy.regionEntropy_cond_anti (n := q) hdisjT hsub Ω
+    exact this.trans (hbuf i hi)
+  -- sum over the rotations
+  have hsumk : (N : ℝ) * S (Finset.univ.biUnion Xs) =
+      ∑ i, ∑ k ∈ Finset.range N, term k i := by
+    calc (N : ℝ) * S (Finset.univ.biUnion Xs) =
+          ∑ k ∈ Finset.range N, S (Finset.univ.biUnion Xs) := by
+          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      _ = ∑ k ∈ Finset.range N, ∑ i, term k i := Finset.sum_congr rfl fun k _ ↦ hchain k
+      _ = _ := Finset.sum_comm
+  have hbound : ∀ i, ∑ k ∈ Finset.range N, term k i ≤
+      N * S (Xs i) - (if i ∈ good then S (Xs i) / 2 - β else 0) := by
+    intro i
+    by_cases hi : i ∈ good
+    · rw [ite_eq_left hi]
+      have hk : N - 1 - col i ∈ Finset.range N := Finset.mem_range.mpr (by omega)
+      rw [← Finset.add_sum_erase _ _ hk]
+      have hrest : ∑ k ∈ (Finset.range N).erase (N - 1 - col i), term k i ≤
+          ((N : ℝ) - 1) * S (Xs i) := by
+        refine (Finset.sum_le_sum fun k _ ↦ hterm k i).trans ?_
+        rw [Finset.sum_const, Finset.card_erase_of_mem hk, Finset.card_range, nsmul_eq_mul,
+          Nat.cast_sub (by omega), Nat.cast_one]
+      have := hgood i hi
+      linarith
+    · rw [ite_eq_right hi, sub_zero]
+      refine (Finset.sum_le_sum fun k _ ↦ hterm k i).trans ?_
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  have htot := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hbound i
+  rw [← hsumk, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_mem,
+    Finset.univ_inter, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+    ← Finset.sum_div] at htot
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have key : S (Finset.univ.biUnion Xs) ≤ (N * ∑ i, S (Xs i) -
+      (∑ i ∈ good, S (Xs i)) / 2 + good.card * β) / N := by
+    rw [le_div_iff₀ hNpos]; linarith
+  refine key.trans (le_of_eq ?_)
+  field_simp
+
+/-- The arithmetic of one parent: the discount for the good children. -/
+private theorem le_of_children_bounds {ι : Type*} [Fintype ι] [DecidableEq ι] {s : ι → ℝ}
+    {F Cbuf S : ℝ} (hF : 0 ≤ F) (hCbuf : 0 ≤ Cbuf) {Cpad M r : ℕ} (good : Finset ι)
+    (hcard : (Finset.univ : Finset ι).card ≤ M ^ 2)
+    (hbad : (Finset.univ \ good).card ≤ 2 * (2 * Cpad + 1) * M) (hXF : ∀ i, s i ≤ F)
+    (key : S ≤ ∑ i, s i - (∑ i ∈ good, s i) / (2 * ((2 * Cpad + 1) ^ 2 : ℕ)) +
+      good.card * (Cbuf * r) / ((2 * Cpad + 1) ^ 2 : ℕ)) :
+    S ≤ ((1 - 1 / (2 * ((2 * Cpad + 1) ^ 2 : ℕ))) * M ^ 2 +
+        1 / (2 * ((2 * Cpad + 1) ^ 2 : ℕ)) * (2 * (2 * Cpad + 1) * M)) * F +
+          Cbuf * M ^ 2 * r := by
+  set P : ℕ := 2 * Cpad + 1
+  set N : ℕ := P ^ 2
+  have hP : 0 < P := by omega
+  set p : ℝ := 1 / (2 * (N : ℝ))
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_pow _ _ hP
+  have hp0 : 0 ≤ p := by positivity
+  have hp1 : p ≤ 1 := by
+    simp only [p]; rw [div_le_one (by positivity)]; linarith
+  have hsplit : ∑ i, s i -
+      (∑ i ∈ good, s i) / (2 * N) =
+      (1 - p) * ∑ i ∈ good, s i +
+        ∑ i ∈ Finset.univ \ good, s i := by
+    rw [← Finset.sum_sdiff (Finset.subset_univ good)]
+    simp only [p]
+    field_simp
+    ring
+  have hg : ∑ i ∈ good, s i ≤ good.card * F := by
+    rw [← nsmul_eq_mul]; exact Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hXF i
+  have hb : ∑ i ∈ Finset.univ \ good, s i ≤
+      (Finset.univ \ good).card * F := by
+    rw [← nsmul_eq_mul]; exact Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hXF i
+  have hgb : (good.card : ℝ) + (Finset.univ \ good).card ≤ M ^ 2 := by
+    have h1 := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ good)
+    have : (((Finset.univ \ good).card + good.card : ℕ) : ℝ) ≤ (M : ℝ) ^ 2 := by
+      rw [h1]; exact_mod_cast hcard
+    push_cast at this
+    linarith
+  have hbad' : ((Finset.univ \ good).card : ℝ) ≤ 2 * (2 * Cpad + 1) * M := by
+    exact_mod_cast hbad
+  have hgood' : (good.card : ℝ) * (Cbuf * r) / N ≤ Cbuf * M ^ 2 * r := by
+    rw [div_le_iff₀ (by linarith)]
+    have hgM : (good.card : ℝ) ≤ M ^ 2 := by
+      have : (0 : ℝ) ≤ (Finset.univ \ good).card := Nat.cast_nonneg _
+      linarith
+    have h0 : 0 ≤ Cbuf * r := by positivity
+    calc (good.card : ℝ) * (Cbuf * r) ≤ M ^ 2 * (Cbuf * r) :=
+          mul_le_mul_of_nonneg_right hgM h0
+      _ ≤ M ^ 2 * (Cbuf * r) * N := le_mul_of_one_le_right (by positivity) hN1
+      _ = Cbuf * M ^ 2 * r * N := by ring
+  have hfinal : (1 - p) * (good.card * F) + (Finset.univ \ good).card * F ≤
+      ((1 - p) * M ^ 2 + p * (2 * (2 * Cpad + 1) * M)) * F := by
+    have : (1 - p) * (good.card * F) + (Finset.univ \ good).card * F =
+        ((1 - p) * (good.card + (Finset.univ \ good).card) +
+          p * (Finset.univ \ good).card) * F := by ring
+    rw [this]
+    gcongr
+  rw [hsplit] at key
+  have := mul_le_mul_of_nonneg_left hg (by linarith : 0 ≤ 1 - p)
+  linarith
 
 /-- **One parent.** A rectangle of side at most `M r` is divided into at most `M²` rectangles of
 side at most `r`, and the buffer discount holds for a fixed fraction of them. -/
@@ -579,53 +765,7 @@ theorem regionEntropy_le_of_children {Cpad : ℕ} {Cbuf : ℝ} (hCbuf : 0 ≤ Cb
     have := Nat.mul_le_mul h1 hny
     have := Nat.mul_le_mul hnx h2
     nlinarith
-  -- assemble
-  set p : ℝ := 1 / (2 * (N : ℝ))
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_pow _ _ hP
-  have hp0 : 0 ≤ p := by positivity
-  have hp1 : p ≤ 1 := by
-    simp only [p]; rw [div_le_one (by positivity)]; linarith
-  have hsplit : ∑ i, ManyBody.regionEntropy Ω (Xs i) -
-      (∑ i ∈ good, ManyBody.regionEntropy Ω (Xs i)) / (2 * N) =
-      (1 - p) * ∑ i ∈ good, ManyBody.regionEntropy Ω (Xs i) +
-        ∑ i ∈ Finset.univ \ good, ManyBody.regionEntropy Ω (Xs i) := by
-    rw [← Finset.sum_sdiff (Finset.subset_univ good)]
-    simp only [p]
-    field_simp
-    ring
-  have hg : ∑ i ∈ good, ManyBody.regionEntropy Ω (Xs i) ≤ good.card * F := by
-    rw [← nsmul_eq_mul]; exact Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hXF i
-  have hb : ∑ i ∈ Finset.univ \ good, ManyBody.regionEntropy Ω (Xs i) ≤
-      (Finset.univ \ good).card * F := by
-    rw [← nsmul_eq_mul]; exact Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hXF i
-  have hgb : (good.card : ℝ) + (Finset.univ \ good).card ≤ M ^ 2 := by
-    have h1 := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ good)
-    have : (((Finset.univ \ good).card + good.card : ℕ) : ℝ) ≤ (M : ℝ) ^ 2 := by
-      rw [h1]; exact_mod_cast hcard
-    push_cast at this
-    linarith
-  have hbad' : ((Finset.univ \ good).card : ℝ) ≤ 2 * (2 * Cpad + 1) * M := by
-    exact_mod_cast hbad
-  have hgood' : (good.card : ℝ) * (Cbuf * r) / N ≤ Cbuf * M ^ 2 * r := by
-    rw [div_le_iff₀ (by linarith)]
-    have hgM : (good.card : ℝ) ≤ M ^ 2 := by
-      have : (0 : ℝ) ≤ (Finset.univ \ good).card := Nat.cast_nonneg _
-      linarith
-    have h0 : 0 ≤ Cbuf * r := by positivity
-    calc (good.card : ℝ) * (Cbuf * r) ≤ M ^ 2 * (Cbuf * r) :=
-          mul_le_mul_of_nonneg_right hgM h0
-      _ ≤ M ^ 2 * (Cbuf * r) * N := le_mul_of_one_le_right (by positivity) hN1
-      _ = Cbuf * M ^ 2 * r * N := by ring
-  have hfinal : (1 - p) * (good.card * F) + (Finset.univ \ good).card * F ≤
-      ((1 - p) * M ^ 2 + p * (2 * (2 * Cpad + 1) * M)) * F := by
-    have : (1 - p) * (good.card * F) + (Finset.univ \ good).card * F =
-        ((1 - p) * (good.card + (Finset.univ \ good).card) +
-          p * (Finset.univ \ good).card) * F := by ring
-    rw [this]
-    gcongr
-  rw [hsplit] at key
-  have := mul_le_mul_of_nonneg_left hg (by linarith : 0 ≤ 1 - p)
-  linarith
+  exact le_of_children_bounds hF hCbuf good hcard hbad hXF key
 
 /-! ### The power law -/
 
@@ -684,8 +824,8 @@ of the square lattice, and let the entropy of every site be at most `s`. Then th
 every rectangle `Q` at a distance more than `D₀ size(Q)`, `D₀ > 2R + 10`, from the boundary of `A`.
 Neither the number `q` of states of a site nor the on-site terms enter the constants. -/
 theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
-    (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+    (h : Interaction (fun v ↦ Fin (q v)) fun X : AdmissibleSupport Λ R ↦ X.val)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.val) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {s : ℝ} (hs : 0 ≤ s)
     (hsite : ∀ x, ManyBody.regionEntropy Ω {x} ≤ s) {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) :
@@ -743,11 +883,10 @@ theorem constant_le (R N : ℕ) {J Δ s : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs
 /-- **A sub-volume law in the plane, without the local dimension.** For every range `R`, number `N`,
 bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let
 `H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square lattice, with any
-number
-`q` of states of a site, whose terms across a cut have norm at most `J` and are sums of at most `N²`
-products of norm at most `J`, **the on-site terms being arbitrary**. Let `Ω` be its unique ground
-state, with gap `Δ`, and let the entropy of every single site be at most `s`. Then for every
-rectangle `Q` of side `r`
+numbers `q x` of states of the sites, whose terms across a cut have norm at most `J` and are sums of
+at most `N²` products of norm at most `J`, **the on-site terms being arbitrary**. Let `Ω` be its
+unique ground state, with gap `Δ`, and let the entropy of every single site be at most `s`. Then for
+every rectangle `Q` of side `r`
 
 `S(Λ ∩ Q) ≤ C (1 + s) r^(1 + e₀)`.
 
@@ -755,9 +894,10 @@ The trivial bound is `s r²`. Only a global gap is assumed. The number of states
 on-site terms and the size of `Λ` do not enter `C` and `e₀`. -/
 theorem exists_regionEntropy_le_rpow (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ) :
     ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q : ℕ) (h : PlaneInteraction Λ q R),
-        HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+      ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ)
+        (h : Interaction (fun v ↦ Fin (q v)) fun X : AdmissibleSupport Λ R ↦ X.val),
+        HasProductTerms (n := q) h.term (fun X ↦ X.val) J N →
+        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
           ∀ s : ℝ, 0 ≤ s → (∀ x, ManyBody.regionEntropy Ω {x} ≤ s) → ∀ Q : IntRect,
             ManyBody.regionEntropy Ω (rectRegion Finset.univ Q) ≤
