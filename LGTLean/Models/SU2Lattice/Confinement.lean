@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicOpenL1
+import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.InfiniteVolume
 import LGTLean.Realization.SU2LinkColumns
 import LGTLean.Reduction.StaticCharges
@@ -207,6 +208,168 @@ theorem add_mul_sub_le_energy {x y : V} (hx : q x ≠ 0) (hq : ∀ v, v ≠ x �
 
 end Charges
 
+/-! ### Static fermions -/
+
+section Fermions
+
+variable {z : G} (hz : D z = -1)
+
+include hz
+
+omit [DecidableEq V] [DecidableEq E] [Fintype E] [LinearOrder V] [Fintype V] in
+/-- The central element `-1` and the identity act on the states of a link by signs. -/
+theorem leftRight_linkBasis {a b : G} {i j : ℕ}
+    (hi : a = z ∧ i = 1 ∨ a = 1 ∧ i = 0) (hj : b = z ∧ j = 1 ∨ b = 1 ∧ j = 0)
+    (l : Σ K : ℕ, Fin (K + 1) × Fin (K + 1)) :
+    ((normCoupling D hD).gaugeLink.leftRight (a, b) : Module.End ℂ
+      (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) (linkBasis l) =
+        (-1 : ℂ) ^ (l.1 * (i + j)) • linkBasis l := by
+  have hz' : D z⁻¹ = -1 := by
+    have h : D z⁻¹ * D z = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
+    rw [hz, mul_neg, mul_one] at h
+    rw [← h, neg_neg]
+  have h1 : irrep D l.1 a⁻¹ = (-1 : ℂ) ^ (l.1 * i) • 1 := by
+    rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [irrep_apply, hz', rep_neg_one, mul_one]
+    · simp
+  have h2 : irrep D l.1 b = (-1 : ℂ) ^ (l.1 * j) • 1 := by
+    rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [irrep_apply, hz, rep_neg_one, mul_one]
+    · simp
+  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  change LGT.RepBasis.leftHom _ _ (LGT.RepBasis.rightHom _ _ _) = _
+  rw [linkBasis_apply, LGT.RepBasis.rightHom_single, LGT.RepBasis.leftHom_single, h1, h2]
+  simp only [Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.mul_smul,
+    Matrix.one_mul, Matrix.mul_one, smul_smul]
+  rw [← pow_add, ← mul_add, add_comm j i, DFinsupp.single_smul]
+
+omit [LinearOrder V] in
+/-- **The central element at one vertex** acts on a basis state by `(-1)^{n_v + Σ 2 j_e}`, the sum
+over the links at the vertex, a link from the vertex to itself counted twice. -/
+theorem gauge_orthoBasis (v : V)
+    (s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
+    ((RepBasis.system D (normCoupling D hD) Λ).gauge (Function.update 1 v z) :
+        Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) (orthoBasis V E s) =
+      (-1 : ℂ) ^ (siteOccupation (s.1 v) +
+        ∑ e, (s.2 e).1 * ((if Λ.src e = v then 1 else 0) + if Λ.dst e = v then 1 else 0)) •
+          orthoBasis V E s := by
+  have hu : ∀ w, Function.update (1 : V → G) v z w = z ∧ (if w = v then 1 else 0) = 1 ∨
+      Function.update (1 : V → G) v z w = 1 ∧ (if w = v then 1 else 0) = 0 := fun w ↦ by
+    by_cases h : w = v
+    · subst h
+      simp
+    · simp [h]
+  rw [orthoBasis_apply, RepBasis.system, GaugeSystem.tensor_gauge_tprod]
+  have hM : (fun w ↦ ((SU2Fermion.matter D).charge (Function.update (1 : V → G) v z w) :
+      Module.End ℂ SU2Fermion.Site) (siteBasis (s.1 w))) =
+        fun w ↦ ((if w = v then (-1 : ℂ) ^ siteOccupation (s.1 v) else 1) •
+          siteBasis (s.1 w)) := by
+    funext w
+    change SU2Fermion.secondQ (D (Function.update (1 : V → G) v z w)) _ = _
+    by_cases h : w = v
+    · subst h
+      rw [Function.update_self, hz, secondQ_neg_one, parity_siteBasis, ite_eq_left rfl]
+      congr 1
+      rcases s.1 w with _ | _ | _ <;> simp [siteSign, siteOccupation]
+    · rw [Function.update_of_ne h, Pi.one_apply, map_one, ite_eq_right h, one_smul]
+      simp [SU2Fermion.secondQ_apply]
+  have hL : (fun e ↦ (((normCoupling D hD).gaugeLink.leftRight
+      (Function.update (1 : V → G) v z (Λ.src e), Function.update (1 : V → G) v z (Λ.dst e)) :
+        Module.End ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) (linkBasis (s.2 e)))) =
+      fun e ↦ (-1 : ℂ) ^ ((s.2 e).1 * ((if Λ.src e = v then 1 else 0) +
+        if Λ.dst e = v then 1 else 0)) • linkBasis (s.2 e) :=
+    funext fun e ↦ leftRight_linkBasis hz (hu _) (hu _) _
+  rw [hM, hL, MultilinearMap.map_smul_univ, MultilinearMap.map_smul_univ,
+    TensorProduct.smul_tmul_smul, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ v),
+    Finset.prod_pow_eq_pow_sum, ← pow_add]
+
+omit [LinearOrder V] in
+/-- **Gauss' law for the centre**: in a gauge-invariant state the charge of the centre at every
+vertex is the parity of the number of fermions. -/
+theorem centreCharge_eq_siteOccupation
+    {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
+    (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
+    {s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
+    (hs : (orthoBasis V E).repr Ψ s ≠ 0) (v : V) :
+    centreCharge Λ s.2 v = siteOccupation (s.1 v) := by
+  have h := repr_of_diagonal (gauge_orthoBasis (hD := hD) (Λ := Λ) hz v) Ψ s
+  rw [hΨ, eq_comm, mul_eq_right₀ hs, neg_one_pow_eq_one_iff_even (by norm_num)] at h
+  have h1 := (ZMod.natCast_eq_zero_iff_even).2 h
+  have h2 : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
+  push_cast at h1
+  have h3 : ∀ a b : ZMod 2, a - b = a + b := by decide
+  rw [h2 _ _ h1, centreCharge, Lattice.divergence, h3, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  simp [mul_add]
+
+omit [LinearOrder V] in
+/-- A gauge-invariant state with an odd number of fermions at `x` and `y` and an even number at all
+other vertices lies in the sector of the charge of the centre that is one at `x` and `y` and zero at
+all other vertices. -/
+theorem mem_centreSector_of_gauge {x y : V}
+    {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
+    (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
+    (hodd : ∀ v, v = x ∨ v = y →
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = -Ψ)
+    (heven : ∀ v, v ≠ x → v ≠ y →
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = Ψ)
+    {s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))}
+    (hs : (orthoBasis V E).repr Ψ s ≠ 0) :
+    s ∈ centreSector Λ (fun v ↦ if v = x ∨ v = y then 1 else 0) ⊤ := by
+  have hpar : ∀ v (s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))),
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity (orthoBasis V E s) =
+        (-1 : ℂ) ^ siteOccupation (s.1 v) • orthoBasis V E s := fun v s ↦ by
+    rw [orthoBasis_apply]
+    refine GaugeSystem.tensor_matterEmb_tprod_of_eq_smul Λ _ _ v _ _ _ ?_
+    rw [parity_siteBasis]
+    congr 1
+    rcases s.1 v with _ | _ | _ <;> simp [siteSign, siteOccupation]
+  refine ⟨by rw [spinCutoff_top]; exact Set.mem_univ s, funext fun v ↦ ?_⟩
+  rw [centreCharge_eq_siteOccupation hz hΨ hs v]
+  have h := repr_of_diagonal (hpar v) Ψ s
+  split_ifs with hv
+  · rw [hodd v hv, map_neg, Finsupp.neg_apply] at h
+    have h1 := mul_right_cancel₀ hs ((neg_one_mul _).trans h)
+    exact ZMod.natCast_eq_one_iff_odd.2
+      ((neg_one_pow_eq_neg_one_iff_odd (R := ℂ) (by norm_num)).1 h1.symm)
+  · rw [not_or] at hv
+    rw [heven v hv.1 hv.2, eq_comm, mul_eq_right₀ hs,
+      neg_one_pow_eq_one_iff_even (by norm_num)] at h
+    exact ZMod.natCast_eq_zero_iff_even.2 h
+
+/-- **Two static fermions in the fundamental representation are confined** in untruncated `SU(2)`
+lattice gauge theory at strong coupling. Let `G` contain an element `z` with `D z = -1`, as `SU(2)`
+does. Let `Ψ` be a gauge-invariant state with an odd number of fermions at `x` and `y` and an even
+number at all other vertices, on an arbitrary finite lattice, for vanishing hopping. Its energy is
+at least `E₀ + (3 g²/8 - 4 e n √8^k β₀) (ϕ(y) - ϕ(x))` for every function `ϕ` of the vertices that
+changes by at most one along a link. For `β = 0` this is
+`LGT.SU2Lattice.Untruncated.exists_eigenvalue_eq_and_le`. -/
+theorem add_mul_sub_le_energy_of_gauge (hg : 0 < g2) {n k : ℕ} (hk : 0 < k)
+    (hp : ∀ p, 0 < (plaq p).2.length) (hpk : ∀ p, (plaq p).2.length ≤ k)
+    (hn : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ n) {β₀ : ℝ} (hβ₀ : 0 ≤ β₀)
+    (hβ : ∀ p, ‖β p‖ ≤ β₀) (hsmall : 32 * (k + 2) * Real.exp 1 * n * √8 ^ k * β₀ < 3 * g2)
+    {x y : V} (ϕ : V → ℤ) (hϕ : ∀ e, |ϕ (Λ.src e) - ϕ (Λ.dst e)| ≤ 1)
+    {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
+    (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
+    (hodd : ∀ v, v = x ∨ v = y →
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = -Ψ)
+    (heven : ∀ v, v ≠ x → v ≠ y →
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity Ψ = Ψ) :
+    (groundEnergy D hD Λ plaq β g2 m (fun _ ↦ 0) Set.univ +
+        (3 * g2 / 8 - 4 * Real.exp 1 * n * √8 ^ k * β₀) * (ϕ y - ϕ x : ℤ)) *
+          (basisInner (orthoBasis V E) Ψ Ψ).re ≤
+      (basisInner (orthoBasis V E) Ψ
+        (hermitianHamiltonian D hD Λ plaq β g2 m (fun _ ↦ 0) Ψ)).re := by
+  rw [← spinCutoff_top]
+  exact add_mul_sub_le_energy hg hk hp hpk hn hβ₀ hβ hsmall
+    (q := fun v ↦ if v = x ∨ v = y then 1 else 0) (by simp) (fun v h1 h2 ↦ by simp [h1, h2]) ϕ hϕ
+    fun s hs ↦ mem_centreSector_of_gauge hz hΨ hodd heven hs
+
+end Fermions
+
 /-! ### The hypercubic lattice -/
 
 section Hypercubic
@@ -242,6 +405,27 @@ theorem add_mul_l1Dist_le_energy (hg : 0 < g2)
   rw [l1Dist_self, sub_zero, h8, cubeEnergy]
   push_cast
   ring
+
+/-- **Two static fermions on the hypercubic lattice are confined** at strong coupling, in any
+dimension `d`: the energy of a gauge-invariant state with an odd number of fermions at `x` and `y`
+and an even number at all other vertices is at least
+`E₀ + (3 g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|`, for every size `L` of the lattice. -/
+theorem add_mul_l1Dist_le_energy_of_gauge {z : G} (hz : D z = -1) (hg : 0 < g2)
+    (hβ : 8192 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖ < g2)
+    {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) (Fin d → Fin L) (HypercubicOpenLink L d)}
+    (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) (hypercubicOpen L d)).gauge g :
+      Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) _ _)) Ψ = Ψ)
+    (hodd : ∀ v, v = x ∨ v = y → (RepBasis.system D (normCoupling D hD)
+      (hypercubicOpen L d)).matterEmb v SU2Fermion.parity Ψ = -Ψ)
+    (heven : ∀ v, v ≠ x → v ≠ y → (RepBasis.system D (normCoupling D hD)
+      (hypercubicOpen L d)).matterEmb v SU2Fermion.parity Ψ = Ψ) :
+    (cubeEnergy D hD d g2 μ β 0 L ⊤ +
+        (3 * g2 / 8 - 512 * Real.exp 1 * (d - 1 : ℕ) * ‖β‖) * l1Dist x y) *
+          (basisInner (orthoBasis _ _) Ψ Ψ).re ≤
+      (basisInner (orthoBasis _ _) Ψ (hermitianHamiltonian D hD (hypercubicOpen L d)
+        hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ μ) (fun _ ↦ 0) Ψ)).re :=
+  add_mul_l1Dist_le_energy hg hβ (q := fun v ↦ if v = x ∨ v = y then 1 else 0) (by simp)
+    (fun v h1 h2 ↦ by simp [h1, h2]) fun _ hs ↦ mem_centreSector_of_gauge hz hΨ hodd heven hs
 
 end Hypercubic
 

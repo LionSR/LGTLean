@@ -100,6 +100,7 @@ import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
+import LGTLean.Gauge.Lattices.HypercubicOpenL1
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
@@ -184,6 +185,7 @@ import LGTLean.Models.SU2Chain.Defs
 import LGTLean.Models.SU2Chain.DiracSea
 import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
+import LGTLean.Models.SU2Lattice.Confinement
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.Dynamics
@@ -406,6 +408,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformSystem
