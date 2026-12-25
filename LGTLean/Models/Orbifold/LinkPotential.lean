@@ -153,6 +153,8 @@ theorem contDiff_norm_sq_matrix {f : F → Matrix n n ℂ} (hf : ContDiff ℝ m 
   simp_rw [← inn_self]
   exact contDiff_inn hf hf
 
+theorem contDiff_matrix_det : ContDiff ℝ m (det : Matrix n n ℂ → ℂ) := contDiff_det contDiff_id
+
 /-! ### The two terms of the potential -/
 
 /-- The defect `Z Zᴴ - 1` of unitarity. -/
