@@ -1,8 +1,9 @@
 # Signs of the dual weights of pure Yang–Mills theory
 
 **Status: refuted.** Proved in Lean for every `SU(N)`, `N ≥ 2`, on every periodic lattice of dimension
-`d ≥ 4` and extent `L ≥ 3`: some `W(n, n̄)` equals `-N^{-33}`. The terms with fixed `λ` are negative already in
-three dimensions for `U(2), …, U(5)`; this is a paper argument with a numerical check and is not formalized.
+`d ≥ 4` and extent `L ≥ 3`: some `W(n, n̄)` equals `-N^{-33}`, so some term `W(n, n̄, λ)` is negative. Proved in
+Lean for `U(2)` and `SU(2)` and `d ≥ 3`: some term `W(n, n̄, λ)` equals `-2^{-17}`. The same for `U(3)`, `U(4)`,
+`U(5)` with four cubes is a paper argument with a numerical check.
 
 | Statement | Declaration in `LGTLean/DualWeights/` |
 |---|---|
@@ -15,9 +16,16 @@ three dimensions for `U(2), …, U(5)`; this is a paper argument with a numerica
 | `SU(2)`, `SU(3)`, with occupation numbers `0` and `1` | `exists_weight_two`, `exists_weight_three` |
 | Not all `W(n, n̄)` are nonnegative | `not_weight_nonneg` |
 
-No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. The theorem concerns
-`W(n, n̄)`. That a negative sum over `λ` has a negative term is immediate and is not a separate declaration,
-since the decomposition over `λ` is not defined in Lean.
+| The irreducible representations as blocks of the group algebra; they sum to `1` | `Block`, `sum_block` |
+| `W(n, n̄, λ)` of equation `final_form`, for `SU(N)` and `U(N)` | `resolvedWeight`, `unitaryResolvedWeight` |
+| `∑_λ W(n, n̄, λ) = W(n, n̄)` for `SU(N)` | `sum_resolvedWeight` |
+| Some `W(n, n̄, λ)` is negative, `SU(N)`, `N ≥ 2`, `d ≥ 4` | `exists_resolvedWeight_neg` |
+| `W(n, n̄, λ) = -2^{-17}`, `SU(2)`, `d ≥ 3`, occupation numbers `0` and `1` | `resolvedWeight_cubes` |
+| The same for `U(2)` | `unitaryResolvedWeight_cubes` |
+
+No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. The definition of
+`W(n, n̄, λ)` inserts the central projector of `λ_ℓ` at every link. That this is the sum over `a_ℓ, b_ℓ` printed in
+the source is shown on paper in `docs/paper-gaps/dual_weights_resolved_terms.tex`.
 
 ## The claim
 

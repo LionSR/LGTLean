@@ -29,6 +29,9 @@ term `W(n, n̄, {λ_ℓ})` is therefore the integral of the color sum with `p_{�
 link (`resolvedIntegrand`). The label `λ_ℓ` is a block of the group algebra of the permutations of
 the forward strands of `ℓ` (`Block`). The source restricts to `λ` with at most `N` rows. The other
 blocks act as zero on the color indices and contribute zero terms.
+
+**Scope restriction (definition of the terms):** that the inserted projector gives the printed sum
+over `a_ℓ, b_ℓ` is shown on paper in `docs/paper-gaps/dual_weights_resolved_terms.tex` only.
 -/
 
 open MeasureTheory Finset
@@ -116,14 +119,14 @@ theorem sum_corners (q : Plaquette d L × Bool) (X Y : Link d L → Matrix (Fin 
   obtain ⟨p, b⟩ := q
   cases b
   · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag,
-Matrix.mul_apply,       Matrix.conjTranspose_apply, rowCorner, colCorner]
+      Matrix.mul_apply, Matrix.conjTranspose_apply, rowCorner, colCorner]
     simp only [Finset.sum_mul]
     refine sum_congr rfl fun c0 _ ↦ sum_congr rfl fun c1 _ ↦ sum_congr rfl fun c2 _ ↦
       sum_congr rfl fun c3 _ ↦ ?_
     simp
     ring
   · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag,
-Matrix.mul_apply,       Matrix.conjTranspose_apply, rowCorner, colCorner]
+      Matrix.mul_apply, Matrix.conjTranspose_apply, rowCorner, colCorner]
     simp only [Finset.sum_mul]
     refine sum_congr rfl fun c0 _ ↦ ?_
     have hcomm (g : Fin N → Fin N → Fin N → ℂ) :

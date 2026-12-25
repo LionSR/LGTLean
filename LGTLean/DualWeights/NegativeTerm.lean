@@ -41,7 +41,8 @@ theorem conj_entry_two (U : SU 2) (a b : Fin 2) :
     (starRingEnd ℂ) (entry U a b) = (if a = b then 1 else -1) * entry U (1 - a) (1 - b) := by
   have hdet := U.2.2
   change (U : Matrix (Fin 2) (Fin 2) ℂ).det = 1 at hdet
-  have h : (U : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = (U : Matrix (Fin 2) (Fin 2) ℂ).adjugate := by
+  have h : (U : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose =
+      (U : Matrix (Fin 2) (Fin 2) ℂ).adjugate := by
     have h1 : (U : Matrix (Fin 2) (Fin 2) ℂ) * (U : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = 1 :=
       Matrix.mem_unitaryGroup_iff.mp U.2.1
     have h2 : (U : Matrix (Fin 2) (Fin 2) ℂ).adjugate * (U : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by

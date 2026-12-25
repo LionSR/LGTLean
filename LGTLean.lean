@@ -11,6 +11,7 @@ import LGTLean.DualWeights.NegativeTerm
 import LGTLean.DualWeights.NegativeWeight
 import LGTLean.DualWeights.ResolvedWeight
 import LGTLean.DualWeights.SpecialUnitaryHaar
+import LGTLean.DualWeights.UnitaryTerm
 import LGTLean.Euclidean.ImaginaryUnits
 import LGTLean.Euclidean.LatticePolygon
 import LGTLean.Euclidean.Octonion
