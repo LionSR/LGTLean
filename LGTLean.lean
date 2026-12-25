@@ -819,6 +819,7 @@ import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
 import LGTLean.Net.InvariantFilter.PatchMinimum
 import LGTLean.Net.InvariantFilter.PatchStationarity
+import LGTLean.Net.InvariantFilter.Penalty
 import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
 import LGTLean.Net.InvariantFilter.ProductSymmetry
@@ -1010,8 +1011,10 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
+import LGTLean.Net.ProductTerms.DressedLocalization
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PaddedSites
+import LGTLean.Net.ProductTerms.PaddedSymmetry
 import LGTLean.Net.ProductTerms.Padding
 import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints

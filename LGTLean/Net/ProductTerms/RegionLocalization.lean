@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ProductTerms.DressedLocalization
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 
@@ -19,7 +20,9 @@ included.
 
 From this we obtain the Gaussian integral of `ManyBody.supported_gaussian_integral`, an operator on
 a neighbourhood which intertwines two Hamiltonians that differ on a region, with the same
-improvement of the constants (`LGT.ProductTerms.supported_gaussian_integral_onsite`).
+improvement of the constants (`LGT.ProductTerms.supported_gaussian_integral_onsite`). The two
+Hamiltonians may have parts `N'` and `N` that commute with the rest: if `e^{itN'} W e^{-itN}` acts
+on a fixed region, **the norms of these parts do not enter** either.
 
 The statements mention no gauge theory and belong in QICLean.
 
@@ -198,48 +201,52 @@ theorem region_localization_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J) (h : PlaneInter
 
 /-- **An intertwiner of two Hamiltonians on a neighbourhood of their difference, with constants that
 do not see the on-site terms.** This is `ManyBody.supported_gaussian_integral` with a bound `J` for
-the terms of `g` on two or more sites only. Here `H` is a second Hamiltonian, `g.hamiltonian - H`
-acts on `Z`, and `W` acts on `Q`. The operator `M` acts on the neighbourhood of radius `l` of
-`Q ∪ Z`, and it differs from the truncated Gaussian average of `e^{itg} W e^{-itH}` by at most
-`2 C ‖W‖ |Λ| (1 + ‖g - H‖ T) e^{v T - l/2}`. -/
+the terms of `g` on two or more sites only, and with commuting parts. Here `H` is a second
+Hamiltonian, `g.hamiltonian - H` acts on `Z`, `N'` commutes with `g.hamiltonian` and `N` with `H`,
+and `e^{itN'} W e^{-itN}` acts on `Q` for all `t`. The operator `M` acts on the neighbourhood of
+radius `l` of `Q ∪ Z`, and it differs from the truncated Gaussian average of
+`e^{it(g + N')} W e^{-it(H + N)}` by at most `2 C ‖W‖ |Λ| (1 + ‖g - H‖ T) e^{v T - l/2}`. -/
 theorem supported_gaussian_integral_onsite (hq : 1 ≤ q) (hJ : 0 ≤ J) (g : PlaneInteraction Λ q R)
     (hg : ∀ X, (g.term X).IsHermitian)
     (hgJ : ∀ X : AdmissibleSupport Λ R, 2 ≤ X.val.card → ‖g.term X‖ ≤ J)
-    {H W : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ} (hH : H.IsHermitian) {Q Z : Finset ↥Λ}
-    (hW : W ∈ supportedOperators (fun _ ↦ Fin q) Q)
+    {H W N' N : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ} (hH : H.IsHermitian) (hN' : N'.IsHermitian)
+    (hN : N.IsHermitian) (hc' : Commute g.hamiltonian N') (hc : Commute H N) {Q Z : Finset ↥Λ}
+    (hW : ∀ t, hermitianUnitaryPath N' t * W * hermitianUnitaryPath N (-t) ∈
+      supportedOperators (fun _ ↦ Fin q) Q)
     (hD : g.hamiltonian - H ∈ supportedOperators (fun _ ↦ Fin q) Z) (l : ℕ) (η : ℝ≥0) {T : ℝ}
     (hT : 0 ≤ T) :
     ∃ M ∈ supportedOperators (fun _ ↦ Fin q) (graphNeighborhood (planeDomainGraph Λ) (Q ∪ Z) l),
       ‖M‖ ≤ ‖W‖ ∧
-      ‖M - GaussianFilter.gaussianIntertwinerTruncated η T g.hamiltonian H W‖ ≤
+      ‖M - GaussianFilter.gaussianIntertwinerTruncated η T (g.hamiltonian + N') (H + N) W‖ ≤
         ‖W‖ * (2 * onsitePrefactor R) * (Λ.card : ℝ) * (1 + ‖g.hamiltonian - H‖ * T) *
           Real.exp (onsiteVelocity R J * T - 1 / 2 * l) := by
   classical
   have : NeZero q := ⟨by omega⟩
-  set B := graphNeighborhood (planeDomainGraph Λ) (Q ∪ Z) l
   set v := onsiteVelocity R J
   have hC := onsitePrefactor_nonneg R
   have hv : 0 ≤ v := (onsiteVelocity_pos R J).le
-  obtain ⟨U, -, -, -, -, haverage⟩ :=
-    exists_supported_gaussian_integral_of_projection_bounds
-      (Interaction.isHermitian_hamiltonian hg) hH B
   have hnear (A : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ)
       (hA : A ∈ supportedOperators (fun _ ↦ Fin q) (Q ∪ Z : Finset ↥Λ)) (t : ℝ) (ht : |t| ≤ T) :
       ‖heisenbergEvolution g.hamiltonian t A -
-        regionExpectation B (heisenbergEvolution g.hamiltonian t A)‖ ≤
+        regionExpectation (graphNeighborhood (planeDomainGraph Λ) (Q ∪ Z) l)
+          (heisenbergEvolution g.hamiltonian t A)‖ ≤
         ‖A‖ * (2 * onsitePrefactor R * (Λ.card : ℝ) * Real.exp (v * T - 1 / 2 * l)) := by
     refine (region_localization_onsite hq hJ g hg hgJ (Q ∪ Z) hA l t).trans
       (mul_le_mul_of_nonneg_left ((min_le_right _ _).trans ?_) (norm_nonneg A))
     gcongr
-  obtain ⟨hMs, hMn, hMe⟩ := haverage B B (fun _ hx ↦ hx) (fun _ hx ↦ hx) W η T hT
-    (2 * onsitePrefactor R * (Λ.card : ℝ) * Real.exp (v * T - 1 / 2 * l))
-    (‖g.hamiltonian - H‖ *
+  obtain ⟨M, hMs, hMn, hMe⟩ := exists_supported_gaussian_integral_dressed
+    (Interaction.isHermitian_hamiltonian hg) hH hN' hN hc' hc
+    (Bobs := graphNeighborhood (planeDomainGraph Λ) (Q ∪ Z) l)
+    (Bgen := graphNeighborhood (planeDomainGraph Λ) (Q ∪ Z) l) (fun _ hx ↦ hx) (fun _ hx ↦ hx) W η
+    hT (εobs := 2 * onsitePrefactor R * (Λ.card : ℝ) * Real.exp (v * T - 1 / 2 * l))
+    (εgen := ‖g.hamiltonian - H‖ *
       (2 * onsitePrefactor R * (Λ.card : ℝ) * Real.exp (v * T - 1 / 2 * l)))
     (by positivity) (by positivity)
-    (hnear W (supportedOperators_mono (fun _ hx ↦ Finset.mem_union_left Z hx) hW))
+    (fun t ht ↦ (hnear _ (supportedOperators_mono (fun _ hx ↦ Finset.mem_union_left Z hx) (hW t)) t
+      ht).trans_eq (by rw [GaussianFilter.norm_intertwinerIntegrand hN' hN W t]))
     (hnear (g.hamiltonian - H)
       (supportedOperators_mono (fun _ hx ↦ Finset.mem_union_right Q hx) hD))
-  exact ⟨_, hMs, hMn, hMe.trans_eq (by ring)⟩
+  exact ⟨M, hMs, hMn, hMe.trans_eq (by ring)⟩
 
 end ProductTerms
 
