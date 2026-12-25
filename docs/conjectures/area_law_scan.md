@@ -149,18 +149,53 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
+<<<<<<< HEAD
 *Proved in Lean as well*, the first four files of part b: the selection of a charge with its entropy defect and its
 energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`, in place of `ActualRoundEntropy`,
 `ActualChargeEntropySum` and `ActualSelectedChargeEnergy`) and the error of the energy at a charge
 (`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
 comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
+||||||| merged common ancestors
+*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
+new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
+theorems for one `q`; until then the module docstrings say so.
+=======
+*Open.* The rest of the scan between this theorem and (Scan\*). When the plan was made it used 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
+new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
+theorems for one `q`; until then the module docstrings say so.
+>>>>>>> origin/claude/volume-uniform-simulation-v437
 
+<<<<<<< HEAD
 *The rest of the scan* between this theorem and (Scan\*) uses 16 more files of TNLean with one `Fin q`, about
 6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are new files in
 `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the theorems for one
 `q`; until then the module docstrings say so.
 
 | Part | Files of TNLean | General version |
+||||||| merged common ancestors
+| Part | Files | Remark |
+=======
+*Proved for sites of different dimensions so far*, besides the transport. In the last column, files of
+`LGTLean/States/PEPS/SiteDimensions/`.
+
+| File of TNLean or QICLean | General version |
+|---|---|
+| `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
+| `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector` | `RoughLowerPrevector`, `SharpLowerPrevector` |
+| `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
+| `ActualSharpUpper`, `ActualSharpComparison` | `SharpUpper`, `SharpComparison` |
+| `GlobalSchmidtBell` (the lemma used by the scan) | `SchmidtBellPrevector` |
+
+`exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
+the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
+
+The parts as planned:
+
+| Part | Files | Remark |
+>>>>>>> origin/claude/volume-uniform-simulation-v437
 |---|---|---|
 | near labels | – | `NearTerms`, `ScanRounds` |
 | c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
