@@ -33,7 +33,7 @@ which this state violates the Gauss law at every site. See
 **Local fix (isospin chemical potential):** the source prints `-½ μ₋ ΔN`. See
 `docs/paper-gaps/bec23_isospin_sign.tex`.
 
-Source: Bender, Emonts and Cirac, arXiv:2304.05916: equation `full_hamiltonian` (lines 118–127), the
+Source: Bender, Emonts and Cirac, arXiv:2304.05916: `eq:full_hamiltonian` (lines 118–127), the
 Gauss law (lines 143–155), the state `|D⟩` (lines 260–264) and the chemical potentials
 (lines 674–694).
 
@@ -194,7 +194,7 @@ def staggeredBackground (v : V) : ℤ :=
   if odd v then Fintype.card Φ else 0
 
 /-- The configuration of the state `|D⟩`: the odd sites are filled, the even sites are empty.
-Source: arXiv:2304.05916, equation `diracstate`, lines 260–264. -/
+Source: arXiv:2304.05916, `eq:diracstate`, lines 260–264. -/
 def oddFilling (v : V) : Finset Φ :=
   if odd v then Finset.univ else ∅
 
@@ -272,7 +272,7 @@ variable [LinearOrder V] [Fintype V] [Fintype E]
 
 /-- **The Kogut–Susskind Hamiltonian of compact QED with the flavours `Φ`**, with masses `m x` of
 the sites and chemical potentials `μ α` of the flavours.
-Source: arXiv:2304.05916, equation `full_hamiltonian`, lines 118–127. -/
+Source: arXiv:2304.05916, `eq:full_hamiltonian`, lines 118–127. -/
 def fermionHamiltonian (g gmag t : ℝ) (m : V → ℝ) (μ : Φ → ℝ) :
     Module.End ℂ (StateSpace ℂ ℤ (fun _ : V ↦ Finset Φ) E) :=
   (gmag * Fintype.card P : ℂ) • 1 +

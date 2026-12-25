@@ -29,7 +29,7 @@ every commutative ring and with fluxes in every additive group. On a tree `z = 0
 chain is the case of `LGTLean.Models.Schwinger.Species`. On the torus `z` is given by integer
 heights of the plaquettes modulo constants and two windings (`LGT.SquareTorus.heightEquiv`).
 
-Source: Bender, Emonts and Cirac, arXiv:2304.05916, section II, lines 100–160 (the Hamiltonian and
+Source: Bender, Emonts and Cirac, arXiv:2304.05916, section II, lines 100–156 (the Hamiltonian and
 the Gauss law); the change to variables without constraint is that of Bender and Zohar, cited there
 at line 233, extended from plaquettes to all closed fluxes. The states are treated here in the flux
 basis, for finitely supported wave functions.
