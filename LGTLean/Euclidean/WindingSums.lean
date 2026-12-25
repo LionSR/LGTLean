@@ -38,8 +38,10 @@ the other eigenvalues the weight `-1`. For `K ≥ 2 N_f + N_c` all monomials the
 same strict sign, so none is constant on the torus, and the integral vanishes. No series and no
 analytic continuation is needed. The partition function is positive (`partitionFunction_pos`).
 
-The average over `SU(N_c)` is taken in the eigenvalue representation of the source (Appendix
-`app:eigrep`), with the Jacobian `J`. The Weyl integration formula behind it is not proved here.
+**Scope restriction (eigenvalue representation):** the average over `SU(N_c)` is defined by the
+eigenvalue representation of the source (Appendix `app:eigrep`), with the Jacobian `J`. The Weyl
+integration formula, which identifies it with the average over the Haar measure, is not proved here.
+See `docs/paper-gaps/winding_sums_eigenvalues.tex`.
 -/
 
 open MeasureTheory Finset

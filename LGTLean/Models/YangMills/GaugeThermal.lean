@@ -114,21 +114,6 @@ theorem cutLinks_subset (A : Finset V) :
 
 /-! ### The symmetries -/
 
-/-- The sign of an idle factor multiplies every component by its value. -/
-theorem idleSignL2_apply (o : κ) (μ₀ : m) (s : E ⊕ V) (ψ : ConfigL2 (E ⊕ V) (κ × m))
-    (k : E ⊕ V → κ × m) :
-    extendL2 𝐁 (idleSign b bm o μ₀ s) ψ k = idleValue o μ₀ s k * ψ k := by
-  have h3 : idleSign b bm o μ₀ s = diagonalEnd 𝐁 (idleValue o μ₀ s) :=
-    (𝐁).ext fun k ↦ by rw [idleSign_basis, diagonalEnd_basis]
-  rw [h3]
-  exact extendL2_diagonalEnd_apply (C := 1) zero_le_one (fun k ↦ by
-    rcases idleValue_cases o μ₀ s k with h | h <;> simp [h]) ψ k
-
-theorem isL2Bounded_idleSign (o : κ) (μ₀ : m) (s : E ⊕ V) :
-    IsL2Bounded 𝐁 (idleSign b bm o μ₀ s) 1 :=
-  isL2Bounded_of_mem_isometrySubmonoid
-    ((isAdjoint_idleSign o μ₀ s).1.mem_isometrySubmonoid (isAdjoint_idleSign o μ₀ s).2)
-
 variable (b bm Λ matter) in
 /-- **The symmetries that define the physical states**: the gauge transformations at the vertices
 and the signs of the idle factors, as operators on the square-summable functions. -/
@@ -279,7 +264,7 @@ theorem physicalSymmetries_conserve (hl : ∀ g, IsAdjoint b (leftHom D g) (left
       exact isSiteProduct_gauge _ x y
     rw [h1]
     exact Finset.prod_eq_zero (Finset.mem_univ s) (not_not.1 fun h2 ↦ hs (hu _ _ _ _ h2))
-  · rw [idleSignL2_apply, ketL2_apply, ite_eq_right (by rintro rfl; exact hs rfl), mul_zero]
+  · rw [extendL2_idleSign_apply, ketL2_apply, ite_eq_right (by rintro rfl; exact hs rfl), mul_zero]
 
 /-! ### The area law -/
 
@@ -310,8 +295,8 @@ theorem commute_reorderL2_physicalSymmetries (hl : ∀ g, IsAdjoint b (leftHom D
       ((𝐒).commute_reorderSign_gauge h.string r r' (Pi.mulSingle v g))
     exact (DFunLike.congr_fun h1.eq x).symm
   · refine lp.ext (funext fun k ↦ ?_)
-    rw [idleSignL2_apply, reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string,
-      reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string, idleSignL2_apply]
+    rw [extendL2_idleSign_apply, reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string,
+      reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string, extendL2_idleSign_apply]
     ring
 
 variable (hU : IsUnitaryLink b f (linkU D) (linkUrev D))

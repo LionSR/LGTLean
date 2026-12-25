@@ -3427,11 +3427,16 @@ with a parity element the area law on the torus is proved with the second hypoth
 `Models/YangMills/FermionDressing.lean`). The open square and the torus are cases of the theorems for lattices placed in the plane, with one definition of the terms.
 With a parity element the area law for fermions on the torus follows from the gap alone (`Examples/{TorusFermionEnergy,TorusFermionAreaLaw}.lean`,
 `Models/YangMills/FermionTranslation.lean`, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus`);
-left are fermions on the torus for the other groups, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
+**for every compact matrix group, `SU(3)` included, it follows from the gap alone as well** (`Examples/{PlaneEdgeField,PlacedFermionTerms,PlacedFermionGap,PlacedFermionAreaLaw,OpenSquarePlane,TorusEveryGroup}.lean`,
+`Reduction/{EdgeSymmetry,EdgeSymmetryFactors,EdgeSymmetryFamily,EdgeLift,EdgeDressing,PositionSign,PositionParity,PositionParityGap,PositionParityEntropy}.lean`, `Models/YangMills/PositionTerms.lean`, `Gauge/LocalHopping.lean`,
+`LGT.YangMills.exists_fermionEntropy_le_torus_specialUnitary`), by an auxiliary `ℤ₂` field on the edges of the plane; the general statement is for lattices placed in a region of the plane without holes;
+left are the corollary on the open square for odd `N`, one treatment of the auxiliary field instead of two (`SignIsometry` and `EdgeLift`), tensor networks on the torus, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
 they are proved (`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
 At a temperature above zero the mutual information obeys an area law without a gap, on all states of the links and vertices
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
-the gauge-invariant states and tensor networks are next, see `docs/conjectures/thermal_states.md`.
+on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,
+`Models/YangMills/GaugeThermal.lean`, `Examples/{CompactGroupPhysicalThermal,SpecialUnitaryPhysicalThermal}.lean`, `LGT.YangMills.exists_physicalThermalState_specialUnitary`);
+tensor networks for the thermal state are on paper only, see `docs/conjectures/thermal_states.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre

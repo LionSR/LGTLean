@@ -26,8 +26,8 @@ Let `G` commute with `N`. If `G` commutes with `D_0, …, D_{k-1}`, so that the 
 ```
 for all times and all large `V` (`ManyBody.exists_norm_flow_sub_le_of_order`): `G` is conserved for
 times that are small against `V^k`. For `k = 1` the example in
-`LGTLean.Models.QuantumLinkRing.NoncompliantResonance` shows that the power is optimal. The constant `C`
-depends on the size of the matrices; for `k = 1` and local terms
+`LGTLean.Models.QuantumLinkRing.NoncompliantResonance` shows that the power is optimal. The constant
+`C` depends on the size of the matrices; for `k = 1` and local terms
 `LGTLean.Net.LocalSchriefferWolff.FirstOrderConservation` has a bound uniform in the volume.
 
 This file mentions no gauge theory and belongs in QICLean.

@@ -434,7 +434,7 @@ theorem IsLinkBasis.exists_clustering_fermions (hb : IsLinkBasis μ hD hU T b ev
     (fun p ↦ ⟨fun g ↦ commute_gaugeL2_hermitianTerm hl hr h.unitary (hterm p) _ g
       (conj_gauge_dress hF r g (fun p ↦ (conj_gauge_fermionTerm hF r g p).1) p)
       (conj_gauge_dress hF r g (fun p ↦ (conj_gauge_fermionTerm hF r g p).2) p), fun s ↦
-      commute_extendL2_hermitianTerm (hterm p) (isL2Bounded_idleSign s)
+      commute_extendL2_hermitianTerm (hterm p) (isL2Bounded_idleSign o μ₀ s)
         (commute_idleSign_dress hF r hΛ o μ₀ s p).1 (commute_idleSign_dress hF r hΛ o μ₀ s p).2 _⟩)
     (fun p ↦ ?_) hΩ' hd hY hℓ hZ hB₁ hB₂ hX₁
   · have h2 {A A₁ : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}

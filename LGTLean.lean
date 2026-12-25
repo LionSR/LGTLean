@@ -130,6 +130,7 @@ import LGTLean.Examples.OpenChainCondensate
 import LGTLean.Examples.OpenSquareFilled
 import LGTLean.Examples.OpenSquareLightFermions
 import LGTLean.Examples.OpenSquarePlaced
+import LGTLean.Examples.OpenSquarePlane
 import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
@@ -220,6 +221,10 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PlacedFermionAreaLaw
+import LGTLean.Examples.PlacedFermionGap
+import LGTLean.Examples.PlacedFermionTerms
+import LGTLean.Examples.PlaneEdgeField
 import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
@@ -266,6 +271,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusDeconfinedInformation
+import LGTLean.Examples.TorusEveryGroup
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusFermionEnergy
@@ -377,6 +383,7 @@ import LGTLean.Gauge.LinkPhase
 import LGTLean.Gauge.LinkSubdivision
 import LGTLean.Gauge.LinkSupport
 import LGTLean.Gauge.LinkTail
+import LGTLean.Gauge.LocalHopping
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterAlone
 import LGTLean.Gauge.MatterFactor
@@ -817,6 +824,7 @@ import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
+import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.RegisterSize
@@ -1587,6 +1595,11 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DirectRotationFeshbach
 import LGTLean.Reduction.DressedEnergy
+import LGTLean.Reduction.EdgeDressing
+import LGTLean.Reduction.EdgeLift
+import LGTLean.Reduction.EdgeSymmetry
+import LGTLean.Reduction.EdgeSymmetryFactors
+import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
@@ -1691,6 +1704,10 @@ import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PlanarSymmetry
+import LGTLean.Reduction.PositionParity
+import LGTLean.Reduction.PositionParityEntropy
+import LGTLean.Reduction.PositionParityGap
+import LGTLean.Reduction.PositionSign
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState

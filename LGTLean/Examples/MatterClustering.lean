@@ -70,24 +70,6 @@ variable {b : Module.Basis κ ℂ (Space D)} {bm : Module.Basis m ℂ Mm} {Λ : 
 
 local notation "𝐒" => siteSystem b bm Λ matter
 
-omit [Fintype V] [Fintype E] in
-/-- The signs of the idle factors on the square-summable functions. -/
-theorem extendL2_idleSign_apply (s : E ⊕ V) (ψ : ConfigL2 (E ⊕ V) (κ × m))
-    (k : E ⊕ V → κ × m) :
-    extendL2 (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s) ψ k =
-      idleValue o μ₀ s k * ψ k := by
-  have h3 : idleSign b bm o μ₀ s =
-      diagonalEnd (configBasisL2 (E ⊕ V) (κ × m)) (idleValue o μ₀ s) :=
-    (configBasisL2 (E ⊕ V) (κ × m)).ext fun k ↦ by rw [idleSign_basis, diagonalEnd_basis]
-  rw [h3, extendL2_diagonalEnd_apply (C := 1) zero_le_one fun k ↦ ?_]
-  rcases idleValue_cases o μ₀ s k with h | h <;> simp [h]
-
-omit [Fintype V] [Fintype E] in
-theorem isL2Bounded_idleSign (s : E ⊕ V) :
-    IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s) 1 :=
-  isL2Bounded_of_mem_isometrySubmonoid
-    ((isAdjoint_idleSign o μ₀ s).1.mem_isometrySubmonoid (isAdjoint_idleSign o μ₀ s).2)
-
 /-- A gauge-invariant operator preserves the physical states. -/
 theorem IsPhysicalOperator.apply_mem
     {B : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
@@ -145,7 +127,8 @@ theorem IsPhysicalOperator.star
   idle s := by
     have h1 := (h.idle s).star_star
     rwa [ContinuousLinearMap.star_eq_adjoint (extendL2 _ _),
-      adjoint_extendL2 zero_le_one (isL2Bounded_idleSign s) (isAdjoint_idleSign o μ₀ s).1] at h1
+      adjoint_extendL2 zero_le_one (isL2Bounded_idleSign o μ₀ s)
+        (isAdjoint_idleSign o μ₀ s).1] at h1
 
 /-- **A gauge-invariant operator commutes with the projection onto the physical states.** -/
 theorem IsPhysicalOperator.commute_starProjection
@@ -163,7 +146,7 @@ theorem isPhysicalOperator_extendL2 {A : Module.End ℂ ((E ⊕ V → κ × m) �
     IsPhysicalOperator b bm Λ matter o μ₀ (extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A) where
   gauge g := commute_extendL2 (isL2Bounded_gauge hl hr hM g) hA
     (commute_of_conjAlgEquiv_apply_eq (hg g))
-  idle s := commute_extendL2 (isL2Bounded_idleSign s) hA (hi s)
+  idle s := commute_extendL2 (isL2Bounded_idleSign o μ₀ s) hA (hi s)
 
 /-- The physical states are stable under the restriction to a set of configurations given by the
 total energy. -/
@@ -423,7 +406,7 @@ theorem IsLinkBasis.exists_clustering_matter (hb : IsLinkBasis μ hD hU T b ev o
     (fun p ↦ ((hterm p).hasSiteProducts _).mem_region) (fun p ↦ (hterm p).isSelfAdjoint _)
     (fun p ↦ ⟨fun g ↦ commute_gaugeL2_hermitianTerm hl hr h.unitary (hterm p) _ g
       (conj_gauge_loopEnd g p).1 (conj_gauge_loopEnd g p).2, fun s ↦
-      commute_extendL2_hermitianTerm (hterm p) (isL2Bounded_idleSign s)
+      commute_extendL2_hermitianTerm (hterm p) (isL2Bounded_idleSign o μ₀ s)
         (commute_idleSign_loopEnd o μ₀ s p).1 (commute_idleSign_loopEnd o μ₀ s p).2 _⟩)
     (fun p ↦ ?_) hΩ hd hY hr1 hZ hB hBp hX
   refine (sum_near_le_sum_sites (fun p ↦ norm_nonneg _) p).trans ?_

@@ -68,8 +68,8 @@ theorem continuous_subsetWeight (μ m : ℝ) :
   have h1 := (continuous_dirac (Nt := Nt) (N := N) μ m).comp h
   exact h1.matrix_det
 
-/-- If one configuration has a negative weight, then the configurations with a negative weight form a
-nonempty open set. -/
+/-- If one configuration has a negative weight, then the configurations with a negative weight form
+a nonempty open set. -/
 theorem isOpen_nonempty_of_neg {μ m r : ℝ} {U₀ : Site Nt N → SU3} {U : Fin d → Site Nt N → SU3}
     (hr : r < 0) (h : subsetWeight U₀ U μ m = r) :
     IsOpen {U : (Site Nt N → SU3) × (Fin d → Site Nt N → SU3) |

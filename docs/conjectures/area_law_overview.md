@@ -24,6 +24,8 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 | fermionic PEPS for the same groups and hypotheses, bond dimension `A (L + 1)^w`, error `3/(L + 1)`, gauge invariant; **only for an even number of fermions** | `LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_sector_gap`; `SU(N)`, every `N ≥ 2`: `LGT.YangMills.exists_lightFermions_hasFermionicPEPS_specialUnitary` |
 | the area law of the row before the last with the gap on all gauge-invariant states; `SU(N)` for every `N ≥ 2`. The square has a corner without links, whose mass `m` then satisfies `Δ ≤ N \|m\|`, see `physical_gap.md` | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap_of_hasSign`, `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary` |
 | **`S ≤ C (a + b)` for every rectangle of the `L × L` torus with canonical fermions of any mass, couplings with a period, a group with a parity element, from a gap on the gauge-invariant states alone** | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus` |
+| **the same for every compact matrix group, without a parity element, `SU(3)` included, from a gap on the gauge-invariant states alone** | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus_of_isFermionMatter`; `SU(N)`, every `N ≥ 2`: `LGT.YangMills.exists_fermionEntropy_le_torus_specialUnitary` |
+| canonical fermions of any mass and every compact matrix group on a finite lattice placed in a region of the plane without holes, from the gap and the bound of the electric energy | `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_isPlaneGraph` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
 
