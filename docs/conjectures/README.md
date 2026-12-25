@@ -57,7 +57,8 @@ The statements were read against the sources; the branches were not built again 
 ## In work
 
 The entanglement area law in two space dimensions at any coupling, from a gap alone, with a constant
-that does not depend on the cutoff of the links, on `claude/area-law-no-cutoff`.
+that does not depend on the cutoff of the links, on `claude/area-law-no-cutoff`. A weaker form with a
+power of `log L`, for compact QED, has a plan of proof on paper: `area_law_log.md`.
 
 ## Candidates
 
