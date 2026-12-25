@@ -12,6 +12,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
+import LGTLean.Examples.CompactQEDConstraints
 import LGTLean.Examples.CompactQEDCutoff
 import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDualMoments
@@ -838,6 +839,7 @@ import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
+import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -910,7 +912,6 @@ import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
-import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
