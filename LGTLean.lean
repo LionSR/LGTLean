@@ -718,6 +718,7 @@ import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
+import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.ExponentialFamily
@@ -941,6 +942,8 @@ import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
+import LGTLean.Net.ProductTerms.PaddedSites
+import LGTLean.Net.ProductTerms.Padding
 import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RegionLocalization
@@ -1589,6 +1592,7 @@ import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.InvariantProjection
+import LGTLean.States.PEPS.InvariantSites
 import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
@@ -1596,6 +1600,7 @@ import LGTLean.States.PEPS.PlanarApproximation
 import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
+import LGTLean.States.PEPS.SiteApproximation
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
 import LGTLean.States.PEPS.SiteDimensions.ChargeEnergyScales
 import LGTLean.States.PEPS.SiteDimensions.ChargeSelection
