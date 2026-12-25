@@ -88,8 +88,7 @@ def matter (D : G →* Matrix n n ℂ) : Matter D (Module.End ℂ (Option n →�
       rw [Matrix.mul_apply, Matrix.one_apply] at h2
       simp [Matrix.mul_apply, chargeMatrix, Matrix.single_apply, Fintype.sum_option,
         Matrix.sum_apply, h2]
-    · simp [Matrix.mul_apply, chargeMatrix, Matrix.single_apply, Fintype.sum_option,
-        Matrix.sum_apply]
+    · simp [Matrix.mul_apply, chargeMatrix, Matrix.sum_apply]
     · simp [Matrix.mul_apply, chargeMatrix, Matrix.single_apply, Fintype.sum_option,
         Matrix.sum_apply]
 

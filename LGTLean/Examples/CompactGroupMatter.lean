@@ -29,8 +29,9 @@ is one of strong coupling **and** heavy matter. It is sufficient and not sharp.
 (`LGTLean/Models/YangMills/MatterSites.lean`): `κ` for the gauge field and `m` for the matter. The
 factor `m` of a link and the factor `κ` of a vertex are idle. They have an energy of their own, `Δ₀`
 or `a₀ ev(k)`, that vanishes on one state only. The ground state vanishes on the configurations with
-an idle factor in another state, which is part of the theorem. So it is the ground state of the
-gauge theory times a product state, and the entropies are those of the gauge theory.
+an idle factor in another state, which is part of the theorem. So it is a state of the links and the
+matter times a product state of the idle factors, which does not change the entropies; this last
+remark is not stated in Lean.
 
 *The lattice.* `Link L` are the links that begin at the vertices of an `L × L` square, as in
 `LGTLean/States/PEPS/StrongCouplingPEPS.lean`, with their ends among `(L + 1) × (L + 1)` vertices.
