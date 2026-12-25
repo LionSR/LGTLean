@@ -1312,6 +1312,7 @@ import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
+import LGTLean.Reduction.CoarseHeight
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
