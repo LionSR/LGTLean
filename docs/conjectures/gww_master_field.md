@@ -16,6 +16,7 @@ exponentially small quantities.
 ## What is proved in Lean
 
 `LGTLean/Examples/OneLink/MasterField.lean`. `μ` is a finite measure on the circle, positive on open sets;
+no symmetry of the weight is assumed;
 `(M_f)_{ij} = ∫ conj(z^i) f z^j dμ`; `X = M_1^{-1} M_z`, and its adjoint for the inner product of `L²(μ)` is `M_1^{-1} M_{z^{-1}}`.
 
 | Statement | Declaration |
@@ -23,6 +24,7 @@ exponentially small quantities.
 | `⟨Tr f(U)⟩ = Tr M_1^{-1} M_f` (`eq:exact-tr` of the source for `f = z^k`), from Andréief's identity | `traceAverage_eq`, `integral_det_mul_det` |
 | **`\|⟨Tr U^k⟩ − Tr X^k\| ≤ k − 1`**, for every `N` and `μ` | `norm_traceAverage_pow_sub_le` |
 | **For every word in `U`, `U†` and the same word in `X`, `X†` the traces differ by at most the length minus one** | `norm_traceAverage_sub_le` |
+| `M_1^{-1} M_{z^{-e}}` is the adjoint of `M_1^{-1} M_{z^e}` for the inner product of `L²(μ)` | `compress_adjoint` |
 | The planar limit for the weight `exp(x Re z)`, any sequence of couplings `x = x_N` | `tendsto_gww_master_field` |
 | For the constant weight `X` is singular for every `N ≥ 1`, so inverse powers of `X` are not covered in general | `det_compress_haar` |
 

@@ -30,7 +30,7 @@ transposition. For every finite measure `μ` that is positive on open sets and e
 * `|⟨Tr U^k⟩ - Tr X^k| ≤ k - 1`, `X = M_0^{-1} M_1`
   (`LGT.OneLink.norm_traceAverage_pow_sub_le`), and more generally the bound `length - 1` for every
   word in `U`, `U†` and the same word in `X` and its adjoint `M_0^{-1} M_{-1}` for the inner
-  product of `L²(μ)` (`LGT.OneLink.norm_traceAverage_sub_le`).
+  product of `L²(μ)` (`LGT.OneLink.norm_traceAverage_sub_le`, `LGT.OneLink.compress_adjoint`).
 
 So the relation holds after division by `N` in the limit `N → ∞`, for the Gross–Witten–Wadia model
 at every coupling (`LGT.OneLink.tendsto_gww_master_field`). The source states it in this limit;
@@ -317,6 +317,31 @@ def letter (b : Bool) : ℤ := if b then 1 else -1
 
 /-- The winding number of a word. -/
 def winding (l : List Bool) : ℤ := (l.map letter).sum
+
+omit [IsFiniteMeasure μ] [μ.IsOpenPosMeasure] in
+theorem circleMat_conjTranspose (f : Circle → ℂ) :
+    (circleMat μ N f)ᴴ = circleMat μ N fun z ↦ conj (f z) := by
+  ext i j
+  simp only [conjTranspose_apply, circleMat, of_apply, Complex.star_def]
+  rw [← integral_conj]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  simp only [map_mul, Complex.conj_conj]
+  ring
+
+/-- **The adjoint**: `M_0⁻¹ M_{z^{-e}}` is the adjoint of `M_0⁻¹ M_{z^e}` for the inner product with
+the Gram matrix `M_0`, that of `L²(μ)` on polynomials. -/
+theorem compress_adjoint (e : ℤ) :
+    (compress μ N (czpow e))ᴴ * (circleMat μ N fun _ ↦ 1) =
+      (circleMat μ N fun _ ↦ 1) * compress μ N (czpow (-e)) := by
+  have h1 : (circleMat μ N fun _ ↦ 1)ᴴ = circleMat μ N fun _ ↦ 1 := by
+    rw [circleMat_conjTranspose]; simp
+  have h2 : (circleMat μ N (czpow e))ᴴ = circleMat μ N (czpow (-e)) := by
+    rw [circleMat_conjTranspose]
+    congr 1
+    funext z
+    rw [czpow, czpow, zpow_neg, Circle.coe_inv_eq_conj]
+  rw [compress, compress, conjTranspose_mul, conjTranspose_nonsing_inv, h1, h2, Matrix.mul_assoc,
+    nonsing_inv_mul _ (unit_mat μ), Matrix.mul_one, mul_nonsing_inv_cancel_left _ _ (unit_mat μ)]
 
 /-- A monomial times a letter, if the product is again of degree less than `N`. -/
 private theorem compress_single {e : ℤ} {j k : Fin N} (hjk : (j : ℤ) + e = k) :
